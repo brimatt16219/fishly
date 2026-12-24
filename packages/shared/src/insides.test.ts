@@ -34,6 +34,7 @@ const everything: Done = {
   places: HIDDEN_PLACES.map(({ id }) => id),
   time: 'night',
   dreams: true,
+  rods: CONTENT.rods,
 };
 const door = (id: string, side: 'a' | 'b'): Threshold => {
   const found = doors.find((one) => one.door.id === id && one.side === side);

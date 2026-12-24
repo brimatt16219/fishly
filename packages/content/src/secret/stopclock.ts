@@ -16,7 +16,8 @@ export const STOPCLOCK_SECRETS: Readonly<Record<string, FishSecret>> = {
   'second-hand': {
     habitats: ['still-hour'],
     share: 0.8,
-    prefers: { bait: ['peeler-crab'] },
+    prefers: { weather: ['clear', 'wind'], bait: ['peeler-crab'] },
+    even: ['weather'],
     fight: { behaviours: ['circler', 'sulker'], tempo: 0.4, stamina: 0.35 },
   },
   cockcrow: {

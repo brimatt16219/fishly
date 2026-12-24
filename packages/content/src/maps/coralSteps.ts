@@ -259,6 +259,8 @@ const BEACH: readonly Row[] = [
 ];
 
 const STEP_ONE: readonly Row[] = [
+  // The way down to the Borrowed Light, in the riser (`insides/caveInsides.ts`).
+  ['light-door', -34.7, ONE, 1.9, 0],
   // Stalls on the green side of the village, under the lamps.
   ['step-stall', -13.4, ONE, 6.2, 0, 0],
   ['step-stall', -8.6, ONE, 6.2, 0, 1],
@@ -597,6 +599,7 @@ export const CORAL_STEPS_BLOCKING: Readonly<Record<string, number>> = {
   palm: 0.5,
   bougainvillea: 0.6,
   'step-stall': 0.95,
+  'light-door': 1,
   'nursery-rack': 0.95,
   'parasol-table': 0.4,
   'rope-lift': 0.5,

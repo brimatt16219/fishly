@@ -136,6 +136,9 @@ const KEPT = { hearts: 1, falls: 0, meals: 0, turns: 0 };
 /** What the gold stuck to fish out of lava comes to for each one landed. No rod, bait or variant changes it. */
 const { slag } = CONTENT.rules;
 const GOLD = slag.chance * ((slag.coins.least + slag.coins.most) / 2);
+/** And the coins that the fish of the pool of Undersold have swallowed. */
+const { swallowed } = CONTENT.market;
+const SWALLOWED = swallowed.chance * ((swallowed.coins.least + swallowed.coins.most) / 2);
 
 /** What casts in Windfall Orchard land among, for a player who goes from tree to tree. */
 const GRAFTED = ['apple', 'pear', 'plum', 'apple', 'pear', 'plum', 'golden'];
@@ -168,7 +171,13 @@ function besides(spots, now, habitat, often) {
     { ...spot, share: spot.share * (1 - often) },
     ...shares.map(({ id, share }) => ({
       share: spot.share * often * share,
-      now: { ...spot.now, seen: id, wait: Math.min(spot.now.wait ?? 1, CONTENT.passerOdds.wait) },
+      // Small fry are nearly always a school, and what lives on them is near.
+      now: {
+        ...spot.now,
+        seen: id,
+        ...(id === 'fry' && { prey: [id] }),
+        wait: Math.min(spot.now.wait ?? 1, CONTENT.passerOdds.wait),
+      },
       walk: LOOKS.walk,
       giants: id === 'great' ? CONTENT.passerOdds.greatGives.giants : 1,
     })),
@@ -281,8 +290,8 @@ function layOut({
       const gear = gearIn(rod, loadout, { area: area.id, time, sky });
       if (gear.leaves) gear.coats.push({ from: 'rod', ...gear.leaves.coat });
       const held = heldAs(gear.stats, gear);
-      // A second fish is worth what the first is, and takes no time of its own.
-      const more = 1 + gear.second;
+      // A second fish, or the same one again, is worth what the first is, and takes no time of its own.
+      const more = 1 + gear.second + gear.again;
       // A helper comes after so many clean catches, so what it brings is counted by them.
       const helped = gear.helper ? 1 / gear.helper.every : 0;
       const giants = (sky.effects.giants ?? 1) * gear.giants;
@@ -297,7 +306,7 @@ function layOut({
             (hoursIn(time) * often * (water.open?.[time] ?? 1) * (water.often ?? 1)) /
             SEASONS.length;
           if (open === 0) continue;
-          const gold = water.liquid === 'lava' ? GOLD : 0;
+          const gold = water.liquid === 'lava' ? GOLD : area.id === swallowed.area ? SWALLOWED : 0;
           const own = water.wait?.[time] ?? (typeof water.wait === 'number' ? water.wait : 1);
           const times = wait * Math.min(own, CONTENT.quickWaters[water.id] ?? 1);
           const spots = besides(
@@ -340,7 +349,13 @@ function layOut({
                 );
               const xp = (isClean) =>
                 (more + (isClean ? helped : 0)) *
-                catchXp(area.baseXp, xpOf.get(fish.rarity), isClean, CONTENT.rules, gear.xp);
+                catchXp(
+                  water.baseXp ?? area.baseXp,
+                  xpOf.get(fish.rarity),
+                  isClean,
+                  CONTENT.rules,
+                  gear.xp,
+                );
               const brings = {
                 xp: xp(false),
                 cleanXp: xp(true),

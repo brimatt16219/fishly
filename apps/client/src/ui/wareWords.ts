@@ -5,8 +5,12 @@ import type { BagTab } from './BagPanel';
 import { smallIcon } from './cameWith';
 import { coinCount } from './GameWindow';
 
+/** What a shop has. The stalls of Undersold have more, and a window of their own (`market/StallPanel.ts`). */
+export type ShopWare = Exclude<Ware['kind'], 'look' | 'decor' | 'relic'>;
+export const isShopWare = (kind: Ware['kind']): kind is ShopWare => kind in WARE_TABS;
+
 /** Where in the shop each kind of thing at a stall is found. */
-export const WARE_TABS: Record<Ware['kind'], BagTab> = {
+export const WARE_TABS: Record<ShopWare, BagTab> = {
   rod: 'rods',
   bobber: 'bobbers',
   bait: 'bait',
@@ -15,7 +19,7 @@ export const WARE_TABS: Record<Ware['kind'], BagTab> = {
 
 /** What the tag over a thing at a stall says: its name, and its price or that it is one's own. */
 export function wareWords(
-  kind: Ware['kind'],
+  kind: ShopWare,
   id: string,
   bag: Pick<BagView, 'rods' | 'bobbers' | 'keys'> | undefined,
 ): WareWords {

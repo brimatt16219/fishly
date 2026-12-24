@@ -1,6 +1,7 @@
 import { GREAT_WATERS } from './fish/greatFish.ts';
 import { OFF_THE_TOP_WATERS } from './fish/offTheTop.ts';
 import { POT_LUCK_WATERS } from './fish/potLuck.ts';
+import { TRAVEL_WATERS } from './travellers.ts';
 import type { Area } from './types.ts';
 
 /**
@@ -154,6 +155,14 @@ export const AREAS: readonly Area[] = [
     baseXp: 34,
     habitats: [{ id: 'sunk-light', name: 'The Sunk Light' }],
   },
+  // Below the harbour of Lanternquay, from dusk to dawn (`undersold.ts`): the pool that everybody throws a coin in.
+  {
+    id: 'undersold',
+    name: 'Undersold',
+    levels: null,
+    baseXp: 26,
+    habitats: [{ id: 'coin-pool', name: 'The Coin Pool' }],
+  },
   // No place at all, but a page of the book for what comes up only in a trap (`fish/potLuck.ts`).
   {
     id: 'pot-luck',
@@ -199,6 +208,10 @@ export const AREAS: readonly Area[] = [
       { id: 'humming-water', name: 'Humming Water' },
       { id: 'stirred-water', name: 'Stirred Water' },
       { id: 'shell-pond', name: 'The Shell Pond' },
+      { id: 'between-neighbours', name: 'Between the Neighbours' },
+      { id: 'cap-shade', name: 'Cap Shade' },
+      { id: 'half-light', name: 'The Half-Light' },
+      { id: 'toad-light', name: 'Down by the Light' },
     ],
   },
   {
@@ -285,5 +298,32 @@ export const AREAS: readonly Area[] = [
     levels: null,
     baseXp: 24,
     habitats: GREAT_WATERS,
+  },
+  // The caves under the old islands (`insides/caveInsides.ts`), one page for all of them, as one root
+  // grows through all. Each lies under an island of its own, and gives the XP of that.
+  {
+    id: 'one-root',
+    name: 'One Root',
+    levels: null,
+    baseXp: 26,
+    habitats: [
+      { id: 'first-water', name: 'The First Water', takes: 'driftwood-rod', baseXp: 19 },
+      { id: 'dull-light', name: 'The Dull Pool', baseXp: 26 },
+      { id: 'rose-light', name: 'By Rose Light', baseXp: 26 },
+      { id: 'gold-light', name: 'By Gold Light', baseXp: 26 },
+      { id: 'green-light', name: 'By Green Light', baseXp: 26 },
+      { id: 'blue-light', name: 'By Blue Light', baseXp: 26 },
+      { id: 'peat-heart', name: 'The Heart of the Peat', baseXp: 28 },
+      { id: 'left-spring', name: 'His Left Side', baseXp: 32 },
+      { id: 'right-spring', name: 'His Right Side', baseXp: 32 },
+    ],
+  },
+  // The page of the fish that are on their way: in another water every day of the week (`travellers.ts`).
+  {
+    id: 'wayfarers',
+    name: 'The Wayfarers',
+    levels: null,
+    baseXp: 24,
+    habitats: TRAVEL_WATERS,
   },
 ];

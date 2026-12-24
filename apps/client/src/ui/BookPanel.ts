@@ -13,7 +13,9 @@ import {
   PASSERS,
   pageOf,
   RARITIES,
+  type TellsOf,
   TITLES,
+  TRAVELS,
   VARIANTS,
   WEATHER,
 } from '@fishly/content';
@@ -21,6 +23,7 @@ import {
   type BookEntry,
   type BookMessage,
   type BossRecord,
+  type DarkShapes,
   type FishVariant,
   type HuntRecord,
   masterTitle,
@@ -70,10 +73,17 @@ const BIG_SCALE = 2;
 
 /** Lines of an entry that say when and where a fish bites, which only its hunt says of a great one. */
 const OF_WATERS =
-  /^(When it bites|Its season|Exact odds|Bites best|In weather|In season|Likes|Chance )/;
+  /^(It (comes|minds) |Its (bait|hour|weather|season): |Exact odds|Bites best|In weather|In season|Likes|Chance )/;
 
 /** Pages of waters that the game says nothing of until something has been caught there. */
-const UNTOLD: readonly string[] = ['room-below', 'scullery', 'mistmere-within', 'emberjaw-within'];
+const UNTOLD: readonly string[] = [
+  'room-below',
+  'scullery',
+  'mistmere-within',
+  'emberjaw-within',
+  'undersold',
+  'one-root',
+];
 /** The areas that have fish: each is a page of the book. */
 const PAGES = AREAS.filter((area) => FISH.some((fish) => fish.area === area.id));
 
@@ -108,14 +118,24 @@ export function looksCaught(entry: BookEntry): FishVariant[] {
 function variantLines(entry: BookEntry): string[] {
   const { shiny, coats } = VARIANTS;
   const left = Math.max(1, shiny.guarantee - entry.sinceShiny);
-  const found = coats.filter((coat) => entry.coats.includes(coat.id)).map((coat) => coat.name);
+  const ordinary = coats.filter(({ famous }) => !famous);
+  const found = ordinary.filter((coat) => entry.coats.includes(coat.id)).map((coat) => coat.name);
   return [
     `Shiny: ${entry.shiny ? 'caught' : 'not yet'}   Blessed: ${entry.blessed ? 'caught' : 'not yet'}`,
     `Shiny is 1 in ${Math.round(1 / shiny.chance)}, and certain ${
       left === 1 ? 'on the next one' : `within ${left} more`
     }`,
-    `Coats: ${found.length} of ${coats.length}${found.length > 0 ? `. ${found.join(', ')}` : ''}`,
+    `Coats: ${found.length} of ${ordinary.length}${found.length > 0 ? `. ${found.join(', ')}` : ''}`,
   ];
+}
+
+/** The one of its kind that has a name: that there is one, or who it is, once it has been caught. */
+export function famousLines({ fishId, coats }: BookEntry): string[] {
+  const one = VARIANTS.coats.find(({ famous }) => famous?.fish === fishId);
+  if (!one?.famous) return [];
+  return coats.includes(one.id)
+    ? [`You have met ${one.name}, the famous one. ${one.famous.story}`]
+    : ['One of them is famous. You will know it when you have it.'];
 }
 
 /** The names of the listed ids, in the order of the game data. */
@@ -124,6 +144,51 @@ const namesOf = (all: readonly { id: string; name: string }[], ids: readonly str
 
 const fruitNames = (ids: readonly string[]): string[] =>
   namesOf(ORCHARD.fruits, ids).map((name) => name.toLowerCase());
+
+const travellerOf = (fishId: string) => TRAVELS.travellers.find(({ fish }) => fish === fishId);
+const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+/** Caught as often as this, its whole round is known. */
+const KNOWS_ROUND = 3;
+
+/** Where a fish that travels goes: that people hear of it at first, and in the end every day of its week. */
+export function roundLines(fishId: string, catches: number): string[] {
+  const traveller = travellerOf(fishId);
+  if (!traveller) return [];
+  if (catches < KNOWS_ROUND) {
+    const more = catches > 0 ? ` Its round: told at ${KNOWS_ROUND} caught.` : '';
+    return [`In another water every day of the week. People hear where it is.${more}`];
+  }
+  return traveller.round.map(({ where }, day) => `${WEEKDAYS[day] ?? ''}: ${where}`);
+}
+
+/**
+ * What it likes, one line for each thing the book tells, and after how many catches it
+ * tells the next. Until all is told there is the riddle.
+ */
+export function likingLines({ prefers = {}, riddle }: BookEntry): string[] {
+  const { tells } = BOOK;
+  const baits = BAITS.filter((bait) => prefers.bait?.includes(bait.id)).map((bait) => bait.name);
+  const { kinds, seasons } = WEATHER;
+  const told: Readonly<Record<TellsOf, { says: string; what: string }>> = {
+    bait: { says: `Likes: ${either(baits, 'no bait above another')}`, what: 'bait' },
+    time: { says: `Bites best: ${either(prefers.time ?? [], 'at any time')}`, what: 'hour' },
+    weather: {
+      says: `In weather: ${either(namesOf(kinds, prefers.weather ?? []), 'any')}`,
+      what: 'weather',
+    },
+    season: {
+      says: `In season: ${either(namesOf(seasons, prefers.season ?? []), 'all year')}`,
+      what: 'season',
+    },
+  };
+  const order = (Object.keys(told) as TellsOf[]).sort((a, b) => tells[a] - tells[b]);
+  const next = order.find((of) => !prefers[of]);
+  return [
+    ...(next && riddle ? [riddle] : []),
+    ...order.flatMap((of) => (prefers[of] ? [told[of].says] : [])),
+    ...(next ? [`Its ${told[next].what}: told at ${tells[next]} caught`] : []),
+  ];
+}
 
 /**
  * What the book says of one caught species, line by line. What mastery has
@@ -138,32 +203,21 @@ export function entryLines(entry: BookEntry): string[] {
     ...carriedWords(entry.fishId),
     `Giant: ${entry.giant ? 'caught' : 'not yet'}   Tiny: ${entry.tiny ? 'caught' : 'not yet'}`,
     ...variantLines(entry),
+    ...famousLines(entry),
     entry.nextTier === undefined
       ? `Mastery ${entry.tier} of ${mastery.length}, the highest`
       : `Mastery ${entry.tier} of ${mastery.length}. Next at ${entry.nextTier.toLocaleString('en-GB')} caught`,
   ];
-  const prefers = entry.prefers;
-  if (prefers?.time && prefers.weather) {
-    if (prefers.only) lines.push('Bites only while the Spirit Bell rings');
-    if (prefers.under)
-      lines.push(`Comes up only for fallen fruit: ${either(fruitNames(prefers.under), '')}`);
-    if (prefers.poured) lines.push(`Comes only with a pour of ${prefers.poured} jugs or more`);
-    lines.push(`Bites best: ${either(prefers.time, 'at any time')}`);
-    lines.push(`In weather: ${either(namesOf(WEATHER.kinds, prefers.weather), 'any')}`);
-  } else {
-    lines.push(`When it bites best: shown at ${at(reveal.timeAndWeather)} caught`);
-  }
+  const prefers = entry.prefers ?? {};
+  if (prefers.only) lines.push('Bites only while the Spirit Bell rings');
+  if (prefers.under)
+    lines.push(`Comes up only for fallen fruit: ${either(fruitNames(prefers.under), '')}`);
+  if (prefers.poured) lines.push(`Comes only with a pour of ${prefers.poured} jugs or more`);
+  lines.push(...likingLines(entry));
   if (entry.outlines) {
     const names = PASSERS.outlines.filter(({ id }) => entry.outlines?.includes(id));
     const [first, ...more] = names.map(({ name }) => name);
     lines.push(`In the water it looks like ${either([first ?? '', ...more], '')}`);
-  }
-  if (prefers?.season && prefers.bait) {
-    const liked = BAITS.filter((bait) => prefers.bait?.includes(bait.id)).map((bait) => bait.name);
-    lines.push(`In season: ${either(namesOf(WEATHER.seasons, prefers.season), 'all year')}`);
-    lines.push(`Likes: ${either(liked, 'no bait above another')}`);
-  } else {
-    lines.push(`Its season and bait: shown at ${at(reveal.seasonAndBait)} caught`);
   }
   if (entry.odds) {
     const area = AREAS.find(
@@ -174,15 +228,15 @@ export function entryLines(entry: BookEntry): string[] {
         area?.habitats.find((habitat) => habitat.id === row.habitat)?.name ?? row.habitat;
       return `${name} ${percent(row.chance)}`;
     });
-    const when = prefers?.only
+    const when = prefers.only
       ? 'while it rings'
-      : prefers?.under
+      : prefers.under
         ? 'among its fruit'
-        : prefers?.poured
+        : prefers.poured
           ? 'in its pour'
           : 'now';
     lines.push(`Chance ${when}, with your gear: ${waters.join(', ')}`);
-  } else {
+  } else if (!travellerOf(entry.fishId)) {
     lines.push(`Exact odds: shown at ${at(reveal.odds)} caught`);
   }
   const { quickReel, sale, title } = BOOK;
@@ -211,6 +265,8 @@ export function entryLines(entry: BookEntry): string[] {
 export class BookPanel extends ListPanel {
   private readonly options: BookPanelOptions;
   private book: Map<string, BookEntry> | undefined;
+  /** What else each bait draws, by its shape alone. */
+  dark: DarkShapes = {};
   /** The title the room says the player wears. */
   private worn: string | undefined;
   /** The area whose page is open, or the boss. */
@@ -292,6 +348,7 @@ export class BookPanel extends ListPanel {
   update(message: BookMessage): void {
     this.book = new Map(message.entries.map((entry) => [entry.fishId, entry]));
     this.worn = message.title;
+    this.dark = message.dark ?? {};
     this.refresh();
   }
 
@@ -436,13 +493,14 @@ export class BookPanel extends ListPanel {
     if (entry) {
       const looks = looksCaught(entry);
       if (looks.length > 1) body.push(this.lookRow(looks));
-      const own = entryLines(entry);
+      const own = [...entryLines(entry), ...roundLines(species.id, entry.catches)];
       // A great fish has a page of its own to read, and nothing to say of hours, baits and odds.
       const rest = great.length > 0 ? own.filter((words) => !OF_WATERS.test(words)) : own;
       body.push(...[...great, ...rest].map((words) => this.text(words)));
       if (species.fact) body.push(this.text(species.fact, 'label'));
     } else {
-      body.push(this.text(species.hint), ...great.map((words) => this.text(words, 'label')));
+      const more = [...great, ...roundLines(species.id, 0)];
+      body.push(this.text(species.hint), ...more.map((words) => this.text(words, 'label')));
     }
     return {
       title: entry ? species.name : 'Not yet caught',

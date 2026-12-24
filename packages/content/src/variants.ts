@@ -1,3 +1,4 @@
+import { FAMOUS } from './famous.ts';
 import type { VariantRules } from './types.ts';
 
 /**
@@ -991,5 +992,7 @@ export const VARIANTS: VariantRules = {
         ],
       },
     },
+    // The ten fish with a name of their own, which are no coats.
+    ...FAMOUS,
   ],
 };

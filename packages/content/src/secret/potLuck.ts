@@ -25,7 +25,8 @@ export const POT_LUCK_SECRETS: Readonly<Record<string, FishSecret>> = {
   'kettleback-lobster': {
     habitats: ['lanternquay'],
     share: 1,
-    prefers: { bait: ['peeler-crab', 'eel-strip'] },
+    prefers: { season: ['autumn', 'winter'], bait: ['peeler-crab', 'eel-strip'] },
+    even: ['season'],
     fight: NO_FIGHT,
   },
   'tile-urchin': {
@@ -37,7 +38,8 @@ export const POT_LUCK_SECRETS: Readonly<Record<string, FishSecret>> = {
   'banister-shrimp': {
     habitats: ['coral-steps'],
     share: 1,
-    prefers: { bait: ['glow-grub'] },
+    prefers: { time: ['dawn', 'day'], bait: ['glow-grub'] },
+    even: ['time'],
     fight: NO_FIGHT,
   },
   'curtsy-scallop': {
@@ -61,7 +63,8 @@ export const POT_LUCK_SECRETS: Readonly<Record<string, FishSecret>> = {
   anchorclaw: {
     habitats: ['open-sea'],
     share: 1,
-    prefers: { bait: ['eel-strip'] },
+    prefers: { season: ['autumn', 'winter'], bait: ['eel-strip'] },
+    even: ['season'],
     fight: NO_FIGHT,
   },
 };

@@ -1024,7 +1024,16 @@ export class PlayerStore {
    */
   async make(
     who: Who,
-    { id, makes, parts, coins, xp }: Pick<Recipe, 'id' | 'makes' | 'parts' | 'coins' | 'xp'>,
+    {
+      id,
+      makes,
+      parts,
+      coins,
+      xp,
+    }: Pick<Recipe, 'id' | 'parts' | 'coins' | 'xp'> & {
+      /** The clothes of a stall of Undersold are kept as a guild's gifts are. */
+      makes: Omit<Recipe['makes'], 'kind'> & { kind: Recipe['makes']['kind'] | 'look' };
+    },
     times: number,
     fish: readonly string[],
   ): Promise<void> {

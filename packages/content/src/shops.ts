@@ -4,6 +4,7 @@ import { inSea, onShip } from './places/lashings/at.ts';
 import { wreckAngle } from './places/lashings/ships.ts';
 import { onSwelter } from './places/swelter/at.ts';
 import type { ShopRules } from './types.ts';
+import { MARKET } from './undersold.ts';
 
 /**
  * Where fish are sold and rods, bait, bobbers and bags bought. A place is a spot on an island and how near a player must stand to use it;
@@ -33,6 +34,8 @@ export const SHOPS: ShopRules = {
     { area: 'lanternquay', ...onBoot(0, 25), reach: 1.9 },
     // Leopold Sodden's boards on the square under the leaf of Swelter.
     { area: 'lanternquay', ...onSwelter(3.8, 89), reach: 2 },
+    // Before the stall of Sexton Moult in Undersold.
+    { area: 'lanternquay', x: MARKET.buyer.x, z: MARKET.buyer.z, reach: MARKET.buyer.reach },
   ],
   // In front of the tackle shop on the rise.
   rodShops: [

@@ -17,6 +17,7 @@ export const LONG_LEGS_FISH: readonly FishSpecies[] = [
     area: 'midway-isles',
     rarity: 'common',
     hint: 'Do not stroke it that way. Do not stroke it the other way.',
+    fact: 'Scorpionfish shed their skin now and then, much as snakes do.',
     weight: { min: 0.1, max: 0.7 },
     pricePerKg: 24,
     look: {
@@ -124,6 +125,7 @@ export const LONG_LEGS_FISH: readonly FishSpecies[] = [
     area: 'midway-isles',
     rarity: 'uncommon',
     hint: 'Comes up under the shirts, and takes a colour home.',
+    fact: 'Some wrasses sleep in a bag of slime that they make anew each night.',
     weight: { min: 0.3, max: 1.6 },
     pricePerKg: 26,
     look: {
@@ -156,6 +158,7 @@ export const LONG_LEGS_FISH: readonly FishSpecies[] = [
     area: 'midway-isles',
     rarity: 'rare',
     hint: 'It was here first. The village got the idea from it.',
+    fact: 'The tripod fish stands on the deep sea floor on three long fins, and waits.',
     weight: { min: 0.5, max: 3 },
     pricePerKg: 49,
     look: {
@@ -290,6 +293,7 @@ export const WINCH_FISH: readonly FishSpecies[] = [
     area: 'pot-luck',
     rarity: 'common',
     hint: 'Somebody lost a mop. It has done well for itself.',
+    fact: 'A starfish that has lost an arm can grow it again.',
     weight: { min: 0.03, max: 0.25 },
     pricePerKg: 68,
     look: {
@@ -326,6 +330,7 @@ export const WINCH_FISH: readonly FishSpecies[] = [
     area: 'pot-luck',
     rarity: 'uncommon',
     hint: 'Lives in a barrel, alone, and does not wish to be asked.',
+    fact: 'A pistol shrimp snaps its claw so fast that the bubble makes a faint flash.',
     weight: { min: 0.01, max: 0.06 },
     pricePerKg: 700,
     look: {
@@ -375,6 +380,7 @@ export const WINCH_FISH: readonly FishSpecies[] = [
     area: 'pot-luck',
     rarity: 'rare',
     hint: 'It is cold down there. Its grandmother worries.',
+    fact: 'The mitten crab has fur on its claws, and can walk far inland.',
     weight: { min: 0.2, max: 1.1 },
     pricePerKg: 130,
     look: {
@@ -408,6 +414,7 @@ export const WINCH_FISH: readonly FishSpecies[] = [
     area: 'pot-luck',
     rarity: 'common',
     hint: 'It walks about on the bottom of the world, tidying.',
+    fact: 'Sea pigs are a kind of sea cucumber, and walk the deep sea floor in herds.',
     weight: { min: 0.1, max: 0.6 },
     pricePerKg: 27,
     look: {
@@ -458,6 +465,7 @@ export const WINCH_FISH: readonly FishSpecies[] = [
     area: 'pot-luck',
     rarity: 'uncommon',
     hint: 'All legs, and it is not sure about most of them.',
+    fact: 'Sea spiders have so little body that parts of the stomach are in the legs.',
     weight: { min: 0.2, max: 1.4 },
     pricePerKg: 31,
     look: {
@@ -499,6 +507,7 @@ export const WINCH_FISH: readonly FishSpecies[] = [
     area: 'pot-luck',
     rarity: 'rare',
     hint: 'Hold it to your ear. It knows a song and most of the words.',
+    fact: 'What one hears in a shell is the room around one, humming in it.',
     weight: { min: 0.6, max: 3.4 },
     pricePerKg: 42,
     look: {
@@ -548,6 +557,7 @@ export const WINCH_FISH: readonly FishSpecies[] = [
     area: 'pot-luck',
     rarity: 'epic',
     hint: 'You have woken it. It would like to know why.',
+    fact: 'The dumbo octopus swims with two fins that look like ears.',
     weight: { min: 12, max: 40 },
     pricePerKg: 10,
     look: {

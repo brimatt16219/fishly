@@ -64,6 +64,8 @@ export interface When {
   met?: 'first' | 'long';
   /** A rank they have with one of the crews of Lashings, or a higher one. */
   rank?: { crew: CrewId; least: number };
+  /** A fish that travels, by its species: the line may have `{where}` it is today, and `{next}` for tomorrow. */
+  traveller?: string;
   /** A friend of theirs stands by. */
   friend?: true;
 }

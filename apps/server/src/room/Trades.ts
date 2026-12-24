@@ -101,7 +101,9 @@ export const WAITS_FOR_TRADE: Readonly<Record<keyof typeof ROOM, boolean>> = {
   boat: false,
   // Both are refused with a word of their own while a trade is open.
   door: true,
+  market: true,
   cups: true,
+  caves: true,
   within: true,
   lamps: true,
   bell: false,

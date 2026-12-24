@@ -77,6 +77,7 @@ export function trapFish(
         habitat,
         rod: gearless(trap.kind.heaviest),
         unheld: true,
+        skyless: true,
         ...(at.bait && { bait: at.bait }),
       },
       seed,

@@ -15,19 +15,22 @@ export const WEIGHHOUSE_SECRETS: Readonly<Record<string, FishSecret>> = {
   pennyweight: {
     habitats: ['level-water'],
     share: 1,
-    prefers: { bait: ['shore-shrimp'] },
+    prefers: { time: ['dawn', 'day'], bait: ['shore-shrimp'] },
+    even: ['time'],
     fight: { behaviours: ['darter', 'feinter'], tempo: 0.55, stamina: 0.25 },
   },
   avoirdupois: {
     habitats: ['level-water'],
     share: 1,
-    prefers: { bait: ['eel-strip', 'peeler-crab'] },
+    prefers: { time: ['dusk', 'night'], bait: ['eel-strip', 'peeler-crab'] },
+    even: ['time'],
     fight: { behaviours: ['diver', 'thrasher'], tempo: 0.45, stamina: 0.7 },
   },
   equipoise: {
     habitats: ['level-water'],
     share: 1,
-    prefers: { bait: ['glow-grub'] },
+    prefers: { weather: ['clear', 'fog'], bait: ['glow-grub'] },
+    even: ['weather'],
     fight: { behaviours: ['circler', 'feinter'], tempo: 0.65, stamina: 0.75 },
   },
 };

@@ -12,7 +12,7 @@ import type {
   TimeOfDay,
   WeatherKind,
 } from '@fishly/content';
-import { pageOf, RARITY_IDS } from '@fishly/content';
+import { FAMOUS, pageOf, RARITY_IDS } from '@fishly/content';
 import { type BookRecord, masteryTier } from './book.ts';
 import type { CrewRanks } from './crews.ts';
 
@@ -171,7 +171,15 @@ export function earnProgress(
         earn.species,
       );
     case 'coats':
-      return out(new Set(records.flatMap((record) => record.coats)).size, earn.coats);
+      // A famous fish is kept as a coat is, and is none.
+      return out(
+        new Set(
+          records.flatMap(({ coats }) =>
+            coats.filter((id) => !FAMOUS.some((one) => one.id === id)),
+          ),
+        ).size,
+        earn.coats,
+      );
     case 'chests':
       return out(deeds.chests ?? 0, earn.chests);
     case 'lost':
@@ -182,6 +190,9 @@ export function earnProgress(
     case 'swap':
     case 'whiteout':
       return out(0, 1);
+    // Clothes bought at Undersold are kept with a guild's gifts, and are told by them.
+    case 'stall':
+      return out(deeds.guild?.includes(earn.thing) ? 1 : 0, 1);
     case 'level':
       return out(deeds.level ?? 1, earn.level);
     case 'fish':

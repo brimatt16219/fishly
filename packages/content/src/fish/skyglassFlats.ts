@@ -16,6 +16,7 @@ export const SKYGLASS_FLATS_FISH: readonly FishSpecies[] = [
     area: 'far-isles',
     rarity: 'common',
     hint: 'Somebody has dropped a pin. It swam off.',
+    fact: 'Some pupfish live in water several times as salty as the sea.',
     weight: { min: 0.03, max: 0.3 },
     pricePerKg: 61,
     look: {
@@ -94,6 +95,7 @@ export const SKYGLASS_FLATS_FISH: readonly FishSpecies[] = [
     area: 'far-isles',
     rarity: 'common',
     hint: 'Laid for tea. Nobody came, so it went.',
+    fact: 'Stingrays shed their stings, and grow new ones behind.',
     weight: { min: 8, max: 40 },
     pricePerKg: 0.42,
     look: {
@@ -184,6 +186,7 @@ export const SKYGLASS_FLATS_FISH: readonly FishSpecies[] = [
     area: 'far-isles',
     rarity: 'uncommon',
     hint: 'From above it is part of the sky. It is counting on that.',
+    fact: 'A halibut can weigh more than two hundred kilograms, all of it flat.',
     weight: { min: 6, max: 24 },
     pricePerKg: 1.55,
     look: {
@@ -221,6 +224,7 @@ export const SKYGLASS_FLATS_FISH: readonly FishSpecies[] = [
     area: 'far-isles',
     rarity: 'rare',
     hint: 'It was in one piece a moment ago, and it is again now.',
+    fact: 'Silver on a fish is a stack of tiny crystals that throw back the light.',
     weight: { min: 0.1, max: 0.7 },
     pricePerKg: 225,
     look: {
@@ -271,6 +275,7 @@ export const SKYGLASS_FLATS_FISH: readonly FishSpecies[] = [
     area: 'far-isles',
     rarity: 'epic',
     hint: 'Looks quite all right in the water. That gives it away.',
+    fact: 'Things in water look nearer than they are, and a little to one side.',
     weight: { min: 2, max: 9 },
     pricePerKg: 48,
     look: {
@@ -301,6 +306,7 @@ export const SKYGLASS_FLATS_FISH: readonly FishSpecies[] = [
     area: 'far-isles',
     rarity: 'legendary',
     hint: 'Look for two moons. Cast to the one lying down.',
+    fact: 'The ocean sunfish lies on its side at the surface to warm up in the sun.',
     weight: { min: 25, max: 140 },
     pricePerKg: 11.6,
     look: {

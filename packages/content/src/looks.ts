@@ -1,4 +1,5 @@
 import type { LookCatalogue } from './types.ts';
+import { UNDERSOLD_LOOKS } from './undersoldGear.ts';
 
 /** Colours for clothes, hats and back items: blues, greens, reds, yellows, browns, then plain ones. */
 const CLOTH = [
@@ -136,6 +137,7 @@ export const LOOKS: LookCatalogue = {
         showsHair: true,
         earn: { by: 'crew', crew: 'overdue', rank: 2 },
       },
+      ...UNDERSOLD_LOOKS.hat,
     ],
     glasses: [
       { id: 'none', name: 'None' },
@@ -149,6 +151,7 @@ export const LOOKS: LookCatalogue = {
       { id: 'mask', name: 'Dive mask' },
       { id: 'blank', name: 'Blank face', earn: { by: 'places', ids: ['room-of-faces'] } },
       { id: 'hollow', name: 'Hollow Mask', earn: { by: 'boss', boss: 'ithmere', wins: 3 } },
+      ...UNDERSOLD_LOOKS.glasses,
     ],
     ears: [
       { id: 'none', name: 'None' },
@@ -170,6 +173,7 @@ export const LOOKS: LookCatalogue = {
       { id: 'shells', name: 'Shells' },
       { id: 'pendant', name: 'Pendant' },
       { id: 'medal', name: 'Medal', earn: { by: 'catches', catches: 1000 } },
+      ...UNDERSOLD_LOOKS.neck,
     ],
     topStyle: [
       { id: 'shirt', name: 'Shirt' },
@@ -260,6 +264,7 @@ export const LOOKS: LookCatalogue = {
         name: 'Long lights',
         earn: { by: 'hunt', hunt: 'long-lantern', landings: 7 },
       },
+      ...UNDERSOLD_LOOKS.back,
     ],
   },
   swatches: {

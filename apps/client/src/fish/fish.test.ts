@@ -84,6 +84,7 @@ describe('a curved body', () => {
       'baluster-eel',
       'banister-shrimp',
       'bathplug',
+      'bedspring-eel',
       'blackdamp',
       'bourdon',
       'brollyfish',
@@ -95,6 +96,7 @@ describe('a curved body', () => {
       'dropstitch',
       'earworm',
       'ensign-fry',
+      'fairy-ring-eel',
       'farrier-eel',
       'fernfeather',
       'firedog',
@@ -121,7 +123,9 @@ describe('a curved body', () => {
       'loosestone-octopus',
       'mainspring',
       'marestail-seahorse',
+      'moneybelt-eel',
       'nightcap-octopus',
+      'ninth-wave',
       'noodlewhip',
       'pilgrim-snail',
       'plumbline',
@@ -132,11 +136,14 @@ describe('a curved body', () => {
       'ropelength',
       'ropewalker',
       'seamsplitter',
+      'sevenlight',
       'simmerling',
       'snuffercap',
+      'somebody-home',
       'splint-eel',
       'stair-loach',
       'staybehind',
+      'steepling',
       'stokestoat',
       'stowaway-eel',
       'strungalong',
@@ -147,6 +154,7 @@ describe('a curved body', () => {
       'threadbare',
       'toothbrush-goby',
       'tremolo-dace',
+      'twanger',
       'unrung',
       'volute-seahorse',
       'wedding-guest',
@@ -230,7 +238,10 @@ describe('variants', () => {
         {},
         { shiny: true as const },
         { blessed: true as const },
-        ...VARIANTS.coats.map(({ id }) => ({ coat: id })),
+        // A famous one is of one species alone.
+        ...VARIANTS.coats
+          .filter(({ famous }) => !famous || famous.fish === design.id)
+          .map(({ id }) => ({ coat: id })),
       ].map((variant) => dress(design, variant).colors.side);
       expect(new Set(looks).size, design.name).toBe(looks.length);
     }

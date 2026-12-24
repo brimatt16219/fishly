@@ -168,6 +168,8 @@ export {
   readBossRequest,
 } from './boss/messages.ts';
 export { Stir } from './boss/stir.ts';
+export { type CallMoment, callKindOf, pickCall } from './calls.ts';
+export * from './caps.ts';
 export { castDistance, castLanding, castRulesWith, chargeAfter } from './cast.ts';
 export {
   type Catch,
@@ -177,6 +179,7 @@ export {
   rollCatch,
   rollWait,
 } from './catch.ts';
+export * from './caves.ts';
 export {
   type Bearing,
   bearings,
@@ -237,6 +240,7 @@ export {
   nudgedOff,
   type Walking,
 } from './dawdler.ts';
+export { type DarkShapes, darkShapes } from './draws.ts';
 export * from './dreams.ts';
 export {
   type BedView,
@@ -502,7 +506,7 @@ export {
 export * from './lampRound.ts';
 export * from './leaving.ts';
 export { nextLight } from './light.ts';
-export { type Liquid, liquidOf, mayCastInto, slagOf, WOULD_BURN } from './liquid.ts';
+export { type Liquid, liquidOf, mayCastInto, refusedHere, slagOf, WOULD_BURN } from './liquid.ts';
 export {
   baitKept,
   charmSlots,
@@ -524,6 +528,22 @@ export {
   wardrobeDistance,
 } from './look.ts';
 export { luckMultiplier, tierChances } from './luck.ts';
+export {
+  halfOf,
+  type MarketBuyer,
+  type MarketMessage,
+  type MarketProblem,
+  type MarketRequest,
+  type MarketWord,
+  nightAfter,
+  readMarketRequest,
+  sayWord,
+  swallowedBy,
+  wallOf,
+  waresOn,
+  whyNotSold,
+  wordOfNight,
+} from './market.ts';
 export {
   type CaughtFish,
   CLOSE_HELD,
@@ -614,6 +634,7 @@ export {
   FACES,
   FINDINGS_RECORD,
   freshPuzzle,
+  hasReached,
   holdsNow,
   isFresh,
   isTicked,
@@ -658,6 +679,7 @@ export {
   type Wish,
   type WithPerson,
   waitLeft,
+  whereNow,
 } from './quests.ts';
 export {
   berthOf,
@@ -871,6 +893,7 @@ export {
   type TrapView,
 } from './trapMessages.ts';
 export { type TrapSet, trapAfter, trapHolds } from './traps.ts';
+export { abroad, stopOf, visitorsTo } from './travellers.ts';
 export {
   type CoatConditions,
   coatChances,

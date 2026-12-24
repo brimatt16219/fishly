@@ -1,3 +1,4 @@
+import { CAVE_DOORS } from '../insides/caveInsides.ts';
 import { LOW_DOOR } from '../insides/quayInsides.ts';
 import { LAMP_ROUND } from '../lamps.ts';
 import { INN_BLOCKING } from './innThings.ts';
@@ -15,6 +16,7 @@ export const QUAY_THINGS: readonly Row[] = [
   ['ivy-lamp', LAMP_ROUND.tenth.x, LAMP_ROUND.tenth.y, LAMP_ROUND.tenth.z, 60],
   ['lamp-barrow', 13.9, LAWN, -4.1, -20],
   ['low-door', LOW_DOOR.x, LAWN, LOW_DOOR.z, LOW_DOOR.turn],
+  ['rods-door', CAVE_DOORS.rods.x, CAVE_DOORS.rods.y, CAVE_DOORS.rods.z, 0],
   ['lane-grate', 9.1, LAWN, -7.4, 4],
   ['lane-grate', 11.2, LAWN, -12.4, -3],
   ['lane-grate', 9.5, LAWN, -15.6, 2],
@@ -30,6 +32,7 @@ export const QUAY_BLOCKING: Readonly<Record<string, number>> = {
   'ivy-lamp': 0.6,
   'lamp-barrow': 0.9,
   'low-door': 1,
+  'rods-door': 1,
   ...POST_BLOCKING,
   ...INN_BLOCKING,
 };

@@ -10,6 +10,7 @@ import type {
   Rarity,
   RequestRules,
   TimeOfDay,
+  Townsperson,
   Weather,
 } from '@fishly/content';
 import type { PuzzleAnswer } from '@fishly/content/secret';
@@ -82,6 +83,29 @@ export function mayTake(
 /** Whether a task takes something from the player that they would have to find again: fish or coins. */
 const takes = (task: QuestTask): boolean =>
   task.by === 'bring' || (task.by === 'talk' && (task.coins ?? 0) > 0);
+
+/** Whether a quest has come as far as a step of it, counted from 0, or is done. */
+export function hasReached(
+  records: Iterable<Pick<QuestRecord, 'quest' | 'step' | 'done'>>,
+  quest: string,
+  step: number,
+): boolean {
+  for (const record of records) {
+    if (record.quest === quest) return record.done || record.step >= step;
+  }
+  return false;
+}
+
+/** Where somebody is for a player who has finished these quests. */
+export function whereNow<P extends Pick<Townsperson, 'x' | 'y' | 'z' | 'turn' | 'later'>>(
+  person: P,
+  done: readonly string[],
+): P {
+  const { later } = person;
+  if (!later || !done.includes(later.quest)) return person;
+  const { x, y, z, turn } = later;
+  return { ...person, x, y, z, turn };
+}
 
 /** The kinds of quest that may be given up. The tale of a place, and the long riddle, only wait. */
 const GIVEN_UP_KINDS: ReadonlySet<Quest['kind']> = new Set(['errand', 'chain', 'deed', 'job']);
@@ -223,6 +247,8 @@ export type QuestEvent =
   /** Seeing to one of the spots, standing at it. */
   | { type: 'used'; spot: string; time?: TimeOfDay; weather?: Weather; bell?: number }
   | { type: 'solved'; puzzle: string }
+  /** A line was thrown and came down here. */
+  | { type: 'posted'; x: number; z: number }
   /** So many moths in one swing of a net. */
   | { type: 'netted'; count: number }
   /** The diving bird brought up a fish. */
@@ -354,6 +380,9 @@ function taskAfter(
       if (!(since > 0)) return { count, found: [String(event.now)] };
       return event.now - since >= task.days * event.day ? 'done' : undefined;
     }
+    case 'post':
+      if (event.type !== 'posted' || !isNear(event, task.x, task.z, task.reach)) return undefined;
+      return 'done';
     case 'net':
       return event.type === 'netted' ? counted(event.count, task.count) : undefined;
     case 'dive':

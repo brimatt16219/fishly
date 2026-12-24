@@ -109,6 +109,7 @@ export type TierContent = Pick<
   | 'homes'
   | 'levels'
   | 'looks'
+  | 'market'
   | 'nets'
   | 'parts'
   | 'quests'
@@ -295,6 +296,11 @@ export function tiersOf(content: TierContent): Tiers {
         return { level: levelsOf('frostspire-reach').from };
       case 'swap':
         return { level: levelsOf(content.raftmarket.area).from };
+      // As anything else for coins and looks: by what it costs.
+      case 'stall': {
+        const wares = content.market.stalls.flatMap((stall) => stall.wares);
+        return { level: byPrice(wares.find((ware) => ware.id === earn.thing)?.price ?? 1) };
+      }
       case 'blown':
         return { level: levelsOf('ember-isles').from };
       case 'crew': {

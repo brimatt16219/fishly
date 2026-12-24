@@ -20,6 +20,8 @@ import {
   type BookMessage,
   type BossMessage,
   type BossRequest,
+  type CaveMessage,
+  type CaveRequest,
   type CharacterLook,
   type ChartMessage,
   type ChatMessage,
@@ -65,6 +67,8 @@ import {
   type LampRequest,
   type LineSight,
   type LookAnswer,
+  type MarketMessage,
+  type MarketRequest,
   type MidwayMessage,
   type MidwayRequest,
   type Move,
@@ -167,6 +171,8 @@ export interface PlayerView {
   towing: boolean;
   /** The plumage of the diving bird that is with them, by its id, or empty. */
   bird: string;
+  /** The colour that a coral of the Borrowed Light has lent their bobber, or empty. */
+  lent: string;
   /** Who sits on their other shoulder: the Purser of Lashings, by his id, or empty. */
   rider: string;
   /** On the lamplighter's round, with a flame on a pole in place of the rod. */
@@ -232,8 +238,12 @@ export interface IslandView {
   speed: number;
   /** Whether the lamp of the Snuffed Light burns. */
   beam: boolean;
+  /** Which corners of the Cuttings have a lamp left on them, as bits. */
+  hooks: number;
   /** Which of the old lamps of Lanternquay burn, as bits, in the order of `lamps.ts`. */
   lamps: number;
+  /** Which night it is, or comes next, for Undersold. */
+  night: number;
   /** Strokes of the lullaby struck since the giant of Emberjaw began to stir, and whether his warm breath hangs there. */
   lullaby: number;
   sighs: boolean;
@@ -314,8 +324,10 @@ export interface RoomEvents {
   within(message: HomeMessage | DreamMessage): void;
   /** The lamplighter's round, for the player alone. */
   lamps(message: LampMessage): void;
+  caves(message: CaveMessage): void;
   /** The crews of Lashings, Jethro's barrow and the Purser. */
   crews(message: CrewMessage): void;
+  market(message: MarketMessage): void;
   /** Where the hands of Stopclock stand for this player. */
   hands(message: HandsMessage): void;
   /** How long the player's basin at the Weighhouse holds water. */
@@ -550,6 +562,10 @@ export class Connection implements FishingLink {
     if (this.available) this.room?.send(ROOM.door, request);
   }
 
+  askCave(request: CaveRequest): void {
+    if (this.available) this.room?.send(ROOM.caves, request);
+  }
+
   /** Asks a crew of Lashings for work, haggles, or has the Purser come along. */
   askCrew(request: CrewRequest): void {
     if (this.available) this.room?.send(ROOM.crews, request);
@@ -579,6 +595,11 @@ export class Connection implements FishingLink {
   }
 
   /** Gives a stall of Raftmarket its fish for something. */
+  /** Undersold: reads the chalk, says the word, or buys something off a stall. */
+  askMarket(request: MarketRequest): void {
+    if (this.available) this.room?.send(ROOM.market, request);
+  }
+
   askSwap(request: SwapRequest): void {
     if (this.available) this.room?.send(ROOM.swap, request);
   }
@@ -843,10 +864,12 @@ export class Connection implements FishingLink {
     on(ROOM.finds, (message: FindsMessage) => this.events.finds(message));
     on(ROOM.course, (message: CourseMessage) => this.events.course(message));
     on(ROOM.swap, (message: SwapMessage) => this.events.swap(message));
+    on(ROOM.market, (message: MarketMessage) => this.events.market(message));
     on(ROOM.door, (message: DoorMessage) => this.events.door(message));
     on(ROOM.cups, (message: CupMessage) => this.events.cups(message));
     on(ROOM.within, (message: HomeMessage | DreamMessage) => this.events.within(message));
     on(ROOM.lamps, (message: LampMessage) => this.events.lamps(message));
+    on(ROOM.caves, (message: CaveMessage) => this.events.caves(message));
     on(ROOM.crews, (message: CrewMessage) => this.events.crews(message));
     on(ROOM.hands, (message: HandsMessage) => this.events.hands(message));
     on(ROOM.scales, (message: ScalesMessage) => this.events.scales(message));

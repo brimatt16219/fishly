@@ -90,7 +90,8 @@ describe('what a bait draws', () => {
     new Map(catchTable(CONTENT, conditions).map((row) => [row.fish.id, row.chance]));
 
   it('makes the fish that prefer it likelier, at most twice as likely, and the rest less', () => {
-    for (const { id, draw } of CONTENT.baits) {
+    for (const { id, draw, plain: isPlain } of CONTENT.baits) {
+      if (isPlain) continue;
       for (const habitat of ['harbour', 'shallows', 'rocks']) {
         const plain = chances({ ...cast, habitat });
         const baited = chances({ ...cast, habitat, bait: id });

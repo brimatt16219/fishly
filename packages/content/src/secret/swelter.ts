@@ -30,7 +30,8 @@ export const SWELTER_SECRETS: Readonly<Record<string, FishSecret>> = {
   gutterling: {
     habitats: ['risen-river'],
     share: 1,
-    prefers: { bait: ['shore-shrimp'] },
+    prefers: { time: ['day', 'dusk'], bait: ['shore-shrimp'] },
+    even: ['time'],
     fight: { behaviours: ['darter', 'diver'], tempo: 0.54, stamina: 0.36 },
   },
   'downspout-eel': {

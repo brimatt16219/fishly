@@ -4,6 +4,7 @@ import {
   FLIGHT_ROOMS,
   type Flight,
   flightOver,
+  INSIDE_ROOMS,
   OFF_CHART,
   RAFTMARKET,
   SEA,
@@ -22,7 +23,7 @@ const HOME = SEA.places[0]?.id ?? '';
 /** A place is still being landed on this far past its edge, in metres. */
 const ROUND = 12;
 
-const PLACES = [...SEA.places, ...OFF_CHART];
+const PLACES = [...SEA.places, ...OFF_CHART, ...INSIDE_ROOMS.map(({ sea }) => sea)];
 const placeOf = (id: string) => PLACES.find((place) => place.id === id);
 const nameOf = (id: string): string =>
   [...PLACES, DAWDLER, RAFTMARKET].find((place) => place.id === id)?.name ?? '';

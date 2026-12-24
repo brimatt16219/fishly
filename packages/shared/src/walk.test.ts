@@ -308,22 +308,23 @@ describe('the paths of Lanternquay', () => {
   });
 
   // One test for each, as the search for a way takes seconds on a busy computer.
-  // Whoever is in the Bellows is walked up to in `bellows.test.ts`.
-  it.each(TOWNSFOLK.people.filter(({ x, z }) => insideOf(x, z) === undefined))(
-    'can walk up to $name, who stands in the way',
-    { timeout: 30_000 },
-    (person) => {
-      expect(walk.fits(person.x, person.z)).toBe(false);
-      // Some spot within talking reach can be walked to from the spawn, or the islet's landing.
-      const near = Array.from({ length: 16 }, (_, i) => ({
-        x: person.x + (person.reach - 0.6) * Math.sin((i * Math.PI) / 8),
-        z: person.z + (person.reach - 0.6) * Math.cos((i * Math.PI) / 8),
-      })).filter((spot) => walk.fits(spot.x, spot.z));
-      expect(near.some((spot) => walk.route(startFor(person), spot, 0.5, 320) !== undefined)).toBe(
-        true,
-      );
-    },
-  );
+  // Whoever is in the Bellows is walked up to in `bellows.test.ts`, and the castaways of Seven
+  // Alone, who come to supper and have only planks to them, in `sevenAlone.test.ts`.
+  it.each(
+    TOWNSFOLK.people.filter(
+      ({ x, z }) => insideOf(x, z) === undefined && placeAt(SEA, x, z)?.id !== 'seven-alone',
+    ),
+  )('can walk up to $name, who stands in the way', { timeout: 30_000 }, (person) => {
+    expect(walk.fits(person.x, person.z)).toBe(false);
+    // Some spot within talking reach can be walked to from the spawn, or the islet's landing.
+    const near = Array.from({ length: 16 }, (_, i) => ({
+      x: person.x + (person.reach - 0.6) * Math.sin((i * Math.PI) / 8),
+      z: person.z + (person.reach - 0.6) * Math.cos((i * Math.PI) / 8),
+    })).filter((spot) => walk.fits(spot.x, spot.z));
+    expect(near.some((spot) => walk.route(startFor(person), spot, 0.5, 320) !== undefined)).toBe(
+      true,
+    );
+  });
 
   it('can walk out along the boat dock to its end and both berths', { timeout: 30_000 }, () => {
     for (const goal of [

@@ -296,9 +296,12 @@ Experts should be able to name the fish from its movement before the reveal. The
 | Blackdamp           | Exotic    | Warm Shore and Slowfire, Emberjaw Caldera | 40 to 160  | 7,500        | Dusk, night      |
 | Sundog              | Prismatic | Under the Floes, Frostspire Reach         | 30 to 120  | 10,000       | Dawn, day; clear |
 | Last Ferry Home     | Secret    | The harbour of Lanternquay, for any rod   | 5 to 9.5   | 12,000       | Night            |
+| Barefoot            | Secret    | The lagoon of Coral Steps, for any rod    | 5 to 9.5   | 12,000       | Night            |
+| Somebody Home       | Secret    | The Drowned Lanes of the Fen, for any rod | 5 to 9.5   | 12,000       | Dusk, night      |
+| Ninth Wave          | Secret    | The open sea, all of it, for any rod      | 5 to 9.5   | 12,000       | Wind, storm      |
 | Undelivered Morning | Divine    | The melted sky, Frostspire Reach          | 60 to 240  | 25,000       | Night, dawn      |
 
-Each tier has an aura of its own whatever the fish wears: black with a thin cold rim that shows on a night sea, seven bands of colour that run outward, moonlight with signs in it and what the fish was a moment ago, and a sunrise. It is held up for 8 to 12 seconds, two to three of them before its card, has a sound that nothing else makes and is told in chat; a Secret or a Divine one also puts a banner before the whole sea. A fish may carry one true fact (`fact`), told in the book once it is caught.
+Each tier has an aura of its own whatever the fish wears: black with a thin cold rim that shows on a night sea, seven bands of colour that run outward, moonlight with signs in it and what the fish was a moment ago, and a sunrise. It is held up for 8 to 12 seconds, two to three of them before its card, has a sound that nothing else makes and is told in chat; a Secret or a Divine one also puts a banner before the whole sea. Every fish that is made after a real one, or after a real thing, carries one true fact (`fact`, 80 letters at most), told in the book once it is caught: 236 of them (task 5.94).
 
 **Built (task 5.113): the tier of a thing follows from the climb, and nobody writes one down** (`packages/content/src/tiers.ts`). The eight areas have the first eight tiers, from Common at Lanternquay to Prismatic in the Godsdeep, and a thing has the tier of where on that climb somebody comes by it: by its level, or, for what is only looks, by when a tenth of all the coins earned so far would pay for it, or by what earns it, in hours of fishing. What is seldom found, comes by luck or is won from a boss stands a step or two higher. Rods, bait, bobbers, charms, parts, relics, boats, bags, traps, nets, decorations and every style of a look have one. The name of a thing stands in its tier's colour with its mark in the bag, the shops, at the bench, in trades, at the altar, the kiln, the wardrobe, in the hall, on the catch card, on the player panel and in chat. All eleven colours have a contrast of at least 4.5 on the panels, measured by a test. A tier changes nothing that a thing does.
 
@@ -361,6 +364,18 @@ A species is one entry of data in `packages/content`, in two halves.
 Each area has a few kinds of water. Lanternquay has shallows, harbour and rocks. Every water must have a Common fish with no preferences, so a cast always has something to catch.
 
 Preferences shift odds; they do not lock fish out. A fish at the wrong time of day is much less likely, not impossible: proposed, it keeps a quarter of its usual chance for each preference it misses, and what it gives up goes to the other fish in that water. Hard locks are saved for a few landmark fish. This keeps every session productive.
+
+**Built (tasks 5.96 and 5.120.1; the numbers are proposed): every fish from Uncommon up is a small riddle,** with two things at least that it likes: a bait, and an hour, a sky or a season. Of the Common fish 21 of 94 like an hour or a sky besides their bait, which is every one that can: each water keeps one Common fish that minds nothing, and most of the small waters have only one. A liking that a fish got after players knew it without is `even`: it is mild, about twice as likely in its hours as out of them, and takes nothing away over the days. What such a fish gives up outside its hours it has back within them, at the cost of the plain Common fish of that water alone, so every other fish bites exactly as often at every hour as before. A test holds each rarity in each water to that.
+
+**The book tells it bit by bit:** its bait and a riddle at the first catch ("It comes once the lamps are lit, when hats come off."), its hour at 4 catches, its weather at 10 and its season at 25. This is sooner than the mastery tiers told it.
+
+**Hunters and prey:** 21 fish live on others. Within 9 m of a school of what one eats it is a third likelier, and a great outline comes by twice as often where a school is about. Nothing says which fish hunt.
+
+**Travellers:** four fish on a page of their own, the Wayfarers, are in another water every day of the week, by the clock (`packages/content/src/travellers.ts`), and nine people say where one is today or will be tomorrow. Caught three times, the book has its whole round. The Journeyman Salmon (Uncommon) keeps to the early waters; Poste Restante (Rare), the Tinker Turtle (Epic) and the Big Top Ray (Legendary) go farther. The chance is out of all casts there that day (4%, 2.5%, 1.2%, 0.5%), off the Common fish alone.
+
+**The famous one among its kind:** ten Common and Uncommon species have one with a name, one in 300 of them, such as Nelson the Dock Sprat. It looks its part, sells for four times the price, is told in chat and has a line in the book. It is kept as a coat is, but is counted among none, and nothing brings it sooner.
+
+**What one calls out (task 5.94):** the catcher shouts something over the fish, in a bubble that those near read too: about 160 lines by how rare it is, what animal it is and what is special about it, in capitals from Legendary up, never the same twice running. The room picks it. Mute and block hold for it.
 
 ### The first fish
 
@@ -537,6 +552,44 @@ Within Emberjaw are sixteen: four in the warm water of the giant's ear, and thre
 | Last Yawn      | Legendary | 28 to 120    | 13           | Dream of the night | Night, dawn | Circler, drifter, sulker |
 
 By `pnpm places`, without bait and without the shorter waits by a lit window and at the end of a dream: within Mistmere 6,810 coins an hour at level 45, 3% below the middle place of its level, where the Fen itself brings 9,280; within Emberjaw 8,630 at level 60, 11,900 at 75 and 13,240 at 90, which is 15%, 23% and 6% above the middle. Nothing in them pays more than the best place outdoors of its level.
+
+### The fish of One Root
+
+**Proposed (task 5.117.2), built.** 17, on one page for the four caves under the old islands, which is there once one of them has been caught. Each cave gives the XP of the island above it: 19, 26, 28 and 32 for a Common fish.
+
+| Fish          | Tier      | Weight, kg  | Coins per kg | Water                     | Prefers     | Fights as                 |
+| ------------- | --------- | ----------- | ------------ | ------------------------- | ----------- | ------------------------- |
+| Snuffback     | Common    | 7 to 34     | 0.5          | The First Water           |             | Drifter, sulker           |
+| Bygone Bream  | Uncommon  | 8 to 46     | 0.89         | The First Water           |             | Circler, drifter          |
+| Taperwhisker  | Rare      | 9 to 75     | 2.08         | The First Water           | Dusk, night | Sulker, diver             |
+| Old Hundredth | Epic      | 9.5 to 160  | 3.13         | The First Water           |             | Drifter, thrasher, sulker |
+| Dimling       | Common    | 0.1 to 0.7  | 25           | The Dull Pool, any colour |             | Drifter, darter           |
+| Blushgill     | Uncommon  | 0.4 to 2.4  | 17           | Rose, gold                |             | Circler, drifter          |
+| Verdigrim     | Rare      | 1.2 to 7    | 21.2         | Rose, green               |             | Sulker, feinter           |
+| Noonday Ray   | Epic      | 4 to 22     | 20.4         | Gold, blue                | Day         | Diver, circler            |
+| Sevenlight    | Legendary | 14 to 70    | 22.8         | Green, blue               | Dusk, night | Circler, feinter, darter  |
+| Steepling     | Common    | 0.15 to 0.9 | 19           | The Heart of the Peat     |             | Drifter, circler          |
+| Stumblefin    | Uncommon  | 0.5 to 3.1  | 13.3         | The Heart of the Peat     |             | Sulker, drifter           |
+| Wickmouth     | Rare      | 2 to 11     | 13.4         | The Heart of the Peat     | Night, dawn | Sulker, feinter           |
+| Tannin King   | Legendary | 16 to 90    | 18           | The Heart of the Peat     |             | Diver, thrasher, sulker   |
+| Twanger       | Common    | 0.3 to 1.7  | 10           | His left and right side   |             | Darter, drifter           |
+| Rustcheek     | Rare      | 3 to 16     | 9.2          | His left side             |             | Sulker, thrasher          |
+| Steamfrill    | Epic      | 8 to 45     | 10           | His right side            |             | Circler, feinter          |
+| Bedspring Eel | Legendary | 20 to 110   | 14.7         | His left side             |             | Darter, circler, diver    |
+
+The four of the First Rods are the heaviest fish of the first hours. The lightest of each is still within the 10 kg of a Driftwood Rod, so a first rod can hook every one of them, and no other rod may be cast there.
+
+By `pnpm places` an hour in a cave is worth about what one on the island above it is, for a player with nothing mastered:
+
+| Cave               | Level | Rod         | Coins, cave | XP, cave | Coins, island | XP, island |
+| ------------------ | ----- | ----------- | ----------- | -------- | ------------- | ---------- |
+| The First Rods     | 3     | Driftwood   | 3,060       | 3,880    | 2,610         | 3,870      |
+| The First Rods     | 10    | Driftwood   | 3,060       | 3,880    | 3,640         | 4,930      |
+| The Borrowed Light | 20    | Stairwright | 3,950       | 6,140    | 3,890         | 6,250      |
+| The Cuttings       | 45    | Ferrypole   | 6,530       | 9,590    | 9,280         | 12,160     |
+| The Springs        | 75    | Moonrake    | 12,380      | 12,590   | 9,380         | 13,680     |
+
+The Cuttings are reckoned with half of their lamps lit, and are as good as the other small places of those levels; the Fen itself has the better of them because its drifting light counts there.
 
 ### The fish of Emberjaw Caldera
 
@@ -1055,12 +1108,14 @@ Fisch's level 1,000 is estimated at hundreds of hours, so this is the same order
 | 10    | Lashings             | Lamplighter | 3,270  | 4,930  | 4,390               | 7,010            |
 | 10    | Kettle Rock          | Lamplighter | 2,990  | 4,850  | 4,060               | 6,570            |
 | 20    | Mothwick Wood        | Stairwright | 5,340  | 7,000  | 7,330               | 9,690            |
+| 20    | Seven Alone          | Stairwright | 5,260  | 7,350  | 7,010               | 9,650            |
 | 20    | Long Legs            | Stairwright | 5,050  | 6,400  | 6,930               | 8,940            |
 | 20    | Drizzle End          | Stairwright | 5,040  | 6,050  | 6,570               | 7,670            |
 | 20    | The Snuffed Light    | Stairwright | 4,910  | 6,200  | 6,580               | 8,130            |
 | 20    | The open sea         | Stairwright | 4,760  | 6,440  | 6,820               | 9,320            |
 | 20    | The Scullery         | Stairwright | 5,030  | 7,270  | 6,570               | 9,210            |
 | 20    | The Whistling Arches | Stairwright | 4,370  | 7,260  | 6,070               | 9,920            |
+| 20    | Toadstools           | Stairwright | 3,990  | 6,090  | 6,040               | 10,110           |
 | 20    | Coral Steps          | Stairwright | 3,890  | 6,280  | 5,510               | 9,250            |
 | 20    | The Dawdler          | Stairwright | 3,840  | 6,240  | 5,730               | 9,910            |
 | 20    | Windfall Orchard     | Stairwright | 3,830  | 6,300  | 5,230               | 8,610            |
@@ -1068,11 +1123,13 @@ Fisch's level 1,000 is estimated at hundreds of hours, so this is the same order
 | 20    | Kettle Rock          | Stairwright | 3,410  | 5,370  | 4,720               | 7,360            |
 | 30    | Mothwick Wood        | Reefheart   | 7,930  | 8,520  | 11,020              | 11,530           |
 | 30    | The open sea         | Reefheart   | 7,780  | 7,860  | 11,340              | 11,160           |
+| 30    | Seven Alone          | Reefheart   | 7,790  | 8,840  | 10,550              | 11,520           |
 | 30    | Long Legs            | Reefheart   | 7,560  | 8,000  | 10,420              | 10,740           |
 | 30    | Quarterholm          | Reefheart   | 7,530  | 8,970  | 9,910               | 11,610           |
 | 30    | Raftmarket           | Reefheart   | 6,780  | 9,810  | 9,170               | 12,700           |
 | 30    | The Scullery         | Reefheart   | 7,470  | 8,770  | 9,750               | 10,960           |
 | 30    | The Whistling Arches | Reefheart   | 6,530  | 8,810  | 9,280               | 12,030           |
+| 30    | Toadstools           | Reefheart   | 5,950  | 7,610  | 9,150               | 12,020           |
 | 30    | Coral Steps          | Reefheart   | 5,800  | 7,620  | 8,380               | 11,170           |
 | 30    | Lashings             | Reefheart   | 5,670  | 7,160  | 7,750               | 9,550            |
 | 30    | The Dawdler          | Reefheart   | 5,600  | 7,610  | 8,670               | 11,890           |
@@ -1197,10 +1254,10 @@ A cast fishes with what was on the line when it was thrown. Changing gear while 
 
 ### Bait
 
-**Decided (task 2.5):** sixteen baits, sold by 1, 10 or 50 at the tackle shop.
+**Decided (task 2.5):** baits are sold by 1, 10 or 50 at the tackle shop: sixteen at first, and six more with task 5.96.
 
 - **The bite takes the bait.** Landed, lost or missed, one piece is gone. Pulling in before a bite keeps it. When the last piece goes, the hook is bare and the player is told.
-- **Some baits draw certain fish.** The shop hints at which; the book names a species' favourites at mastery tier 2. A drawn fish counts for up to twice its usual share. That can bring rare fish more often too, but no rarity can pass the same ceiling that holds for luck.
+- **Some baits draw certain fish.** The shop and the bag show whom: pictures of the fish of these waters that the player knows, and dark shapes of those they do not, by outline and number alone, so that nothing says which fish it is (task 5.96). The book names a species' favourite at its first catch. A drawn fish counts for up to twice its usual share. That can bring rare fish more often too, but no rarity can pass the same ceiling that holds for luck.
 - **Some trade one stat for another.**
 - **Some give coats, and six coats come only from bait.** The owner asked for this. A fish that already has an ordinary coat keeps it.
 
@@ -1222,6 +1279,12 @@ A cast fishes with what was on the line when it was thrown. Changing gear while 
 | Glowpaste       | 12    | 12    | 4% chance of Neon, 4 times                     |
 | Goldleaf Minnow | 18    | 15    | 2.5% chance of Gilded, 6 times. Luck +10       |
 | Bloodmoon Leech | 25    | 18    | 2% chance of Bloodmoon, 8 times. Lure -10      |
+| Cold Porridge   | 2     | 2     | Common fish are twice as likely beside others  |
+| Bookworm        | 12    | 9     | XP +25%, Lure -12                              |
+| Suet Pudding    | 15    | 13    | Nearer their top weight, giants +50%, Lure -10 |
+| Raw Onion       | 3     | 5     | Nothing. Everybody near is in tears            |
+| Fizzing Lozenge | 4     | 7     | Nothing. The fish and you have the hiccups     |
+| Squeaky Duck    | 5     | 10    | Nothing. It squeaks                            |
 
 The prices and strengths are proposed. By `pnpm pacing`, every bait costs a little more than it brings in at Lanternquay, so bait is chosen for the fish, the coat or the XP, never as a way to make coins. The most any adds to XP is about 15%, with Dancing Midge.
 
@@ -1465,8 +1528,8 @@ Every species gains mastery as it is caught.
 
 | Tier | Catches | Reward                                                                          |
 | ---- | ------- | ------------------------------------------------------------------------------- |
-| 1    | 10      | The book shows its preferred time and weather                                   |
-| 2    | 50      | The book shows its preferred bait and season                                    |
+| 1    | 10      | The book has told its bait, hour and weather by now (since task 5.96)           |
+| 2    | 50      | The book has told its season too, at 25                                         |
 | 3    | 200     | The book shows exact odds. Quick-reel (Common and Uncommon). 5% more sale value |
 | 4    | 750     | Higher aquarium income for this species                                         |
 | 5    | 2,500   | Golden book entry, a title, and an aquarium ornament                            |
@@ -1633,12 +1696,23 @@ The Sunken Choir is reached by diving, and fishing there is done with a rod from
 - **Lost Property,** in the warehouse. All that the sea mislays, on shelves, with a blue label on everything, and Cordelia Trove behind a counter. The errand Unclaimed takes three things home, and they stay where they are taken: Pip's boat on the pond, a tin cock on the woodcutter's roof, a parasol on Nell's beach.
 - **The low door,** for a late player. An iron door in a stone hood beside the market, three dark lamps over it, warm light under it; and gratings in the market lane that glow after dark. Everybody walks past it from the first day. From level 60, and once they have been to the Caldera, Amos tells what opens it: a light from the great stair, one from the marsh and one from the mountain. They hang there from then on.
 - **The low harbour** below is what the town was built on. All the light that its lamps ever let fall on the water has run down there: a deep green hall round one basin of gold, with lamp posts that stand in it, still lit. Up its steps is a room where everybody who ever lit the town has hung their lamp on the last evening. The player hangs up theirs, and all of them take light, for good.
+- **Undersold** (first version, tasks 5.72.1 and 5.105; the idea and the password decided, values proposed) is a market below the harbour that is there only by night. The way down is under an old boat on the sand, lit round its edge from dusk to dawn. It asks for a word of two halves, such as "Reluctant Soup", which is chalked on one of seven walls in town, another each night, and is the same for everybody in one sea: so one finds it, or a friend tells one and one picks it from two lists. The notice board says on which wall it is. Whoever is below at dawn may stay. Its two rows are lit by what they sell and by a pool. Over each stall hangs a great thing in place of words: a hook, a candle, a hat, a worm, a jar, a float, a fish's bones. Its keepers are four people, a moth in a waistcoat, a toad and a cormorant, and each wants one odd thing. **Half of the goods change with every night** and come back the night after; three rods and two relics are always there. All of it is for coins at one price, for looks, or a small joke; nothing is random, sold out or gone, and nobody needs to come. Prices run from 1 to 120,000 coins, the Two-Faced Relic at 30,000 and the Star Relic at 600,000. The three rods stand behind the main rods that cost as much: _Nightjar_ (120,000, level 50; from dusk to dawn fish bite a fifth sooner), _Second Knock_ (400,000, level 80; let a bite go by, and the next fish is a Giant three times as often) and _Say Again_ (1,750,000, level 130; a fifth of catches come up twice). The last two were 2 and 12 million in the study, and came down by the measure of `docs/research/m5-more-places.md`, with their levels. Four fish live in the pool and nowhere else, on a page of their own; one in five has swallowed 5 to 40 coins, paid on the card, and by `pnpm places` an hour there brings about what the other places of its levels do. No relic copies an enchant, by the owner's choice. One stall is shut and kept for a haggler.
 - **Six hidden places:** the frame; the long rail, which is the quick way down; the harbourmaster, whose card says BACK IN FIVE and who is, at five; a shelf for what is not lost yet; a tenth lamp, to be counted from the gallery; and what one sees looking up through a grating. All six give a title.
 
 Rules:
 
 - New areas never reset progress, add a second currency, or weaken old rods. Fisch's Second Sea did all three; 76% of about 45,000 poll votes backed removing it, and it was deleted after five months.
 - Shoals drift about the open sea (task 2.9). Proposed: a spot that is fished hard slowly gives less until it recovers. This spreads players out and makes standing still for hours pay less.
+
+### Under the old islands
+
+**Decided (2026-12-24):** a cave under each old island, with one root growing through all of them. No letters, no villain, no boss. **Proposed (task 5.117.2), and built as a first version** for the four oldest; the Ice Larder under Frostspire Reach and what the pieces build are task 5.117.3.
+
+- **What all have in common.** One hue, one pool, a page shared by all. The door asks to see a rod made on its island, looks it over and hands it back, so an old rod opens something for good. The root comes in, passes the water and goes out again towards the next cave, with pale shoots on it that stand closer the nearer it is to the way out; whoever follows it with a hand reads where it goes. In its grip is a piece of a great boat. The root lets go once the player has done what is done in that cave and nowhere else, and the piece floats off. It is each player's own, pays once, and is kept.
+- **The First Rods, under Lanternquay.** Everybody who ever fished from the old quay has laid their first rod here. Candle yellow, and one blue flame in the stern lamp of the boat. Only a Driftwood Rod works, for everybody alike. The lamp comes free after five fish.
+- **The Borrowed Light, under Coral Steps.** Dull rock, and every colour low round one pool. Touch one of four corals, and it lends its light to the bobber for ten minutes, for all to see; each colour brings two fish of its own. The bung comes free for a fish in each colour.
+- **The Cuttings, under Mistmere Fen.** Peat drinks light: one sees as far as a lamp reaches. On nine hooks anybody may leave a lamp, which burns for everybody until dawn, and with every one of them fish bite sooner in the heart, up to 30%. The way on is always the lighter one, by foxfire that shines from the next turn. The rope is made fast in three corners where it is darkest.
+- **The Springs, under Emberjaw Caldera.** The mattress he lies on, from within: rust red, coils as high as towers, and two turquoise pools. Every three minutes the iron groans and he turns over; one pool sinks as the other fills, and everybody moves across. The rudder iron lies at the bottom of one, to be hauled out by its chain while that is dry: 12 seconds alone, 6 for two.
 
 ### The open sea
 
@@ -1917,6 +1991,14 @@ Proposed (task 5.19): the first of the four late areas, and the example for the 
 **The second ways to the coats.** The Felted Coat is sewn from forty tufts of down, which come up with the fish that anybody can catch from the shelf. The Down Suit is a tale of three warm things from three other islands.
 
 **Its rods** (section 7): the Sledge Runner keeps a hole open for good; the Shinbone is the steadiest, for the heaviest; the Clearpane minds the hour less; the **Slowfrost**, on the main path at 1,600,000 for half the page, lets frost creep over the fish's marker while the bar is on it and melt while it is off, and after seven seconds the Rimeclad coat, worth five times, is certain. It does so in the waters of the Reach alone, as gold is in lava alone: everywhere else it has to be worth its price without. The Fortieth Step is not sold. It lies in the ice of the lake by the doors, for everybody to walk over, until one is asked to saw it out.
+
+### Seven Alone, Toadstools and the sea marks
+
+Proposed (tasks 5.73.1, 5.73.2 and the marks of 5.73.7). Every name is a placeholder. Both places are near home and ask for no level, and their fish are on the page of the Midway Isles.
+
+- **Seven Alone.** Seven rocks of sand in a ring, a palm and a castaway to each. Each is sure to be the only one, and too polite to say otherwise. A letter goes from rock to rock by rod: a cast that comes down in the net beside the next rock delivers it, and the player turns towards the net by themselves as they wind up. Whoever has had a letter lays a plank back, so the way round opens with the post. After the seventh there is a raft in the middle, a table and strings of lights, and all seven stand round it. Planks and supper are each player's own and stay for good. From the first letter on the quest cannot be given up, as one may be standing behind a plank. The secret is behind the captain's leaves: a sound boat with seven seats.
+- **Toadstools.** A ring of eight caps over a bog that is lit from below, let by toads. Six of them go down by 10 cm every 4 seconds under whoever keeps still, 14 steps in all, and up again at 0.8 seconds a step while nobody does. One bog is three waters by how far down one is: the shade of the caps, the half-light from the fifth step, and down by the light from the twelfth, where bites come after 75% of the wait. The room keeps the caps, the same for everybody, and says only which has turned and when. The secret, a door, shows only from the lowest steps of one cap.
+- **The sea marks.** A post, a doorframe, a stone nose, a chain that goes up, a chair on a rock, six steps down, a signpost and a tap that has been left running. Within 14 m of one its fish is 14 times likelier beside the others of its rarity, that rarity at most 1.4 times likelier and never past its ceiling, and bites come after 85% of the wait. What is said of a mark hints at its fish and never names it. They are on no chart. On nights of fog somebody sits on the chair with a light, and is gone once a boat is within 11 m.
 
 ### Swelter
 

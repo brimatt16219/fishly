@@ -85,7 +85,7 @@ export function toldBurst(
 }
 
 /** A ramp of a special fish's own colours, which are game data, from white-hot. */
-const rampOf = (colors: readonly number[]): THREE.Color[] => [
+export const rampOf = (colors: readonly number[]): THREE.Color[] => [
   new THREE.Color(PALETTE.sparkWhite),
   ...colors.map((color) => new THREE.Color(color)),
 ];

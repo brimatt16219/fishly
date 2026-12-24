@@ -16,6 +16,7 @@ export const GLASSWRACK_FISH: readonly FishSpecies[] = [
     area: 'ember-isles',
     rarity: 'common',
     hint: 'Keeps a marble in each cheek. It is winning.',
+    fact: 'Some gobies climb waterfalls, holding on with mouth and belly by turns.',
     weight: { min: 0.05, max: 0.4 },
     pricePerKg: 42,
     look: {
@@ -58,6 +59,7 @@ export const GLASSWRACK_FISH: readonly FishSpecies[] = [
     area: 'ember-isles',
     rarity: 'uncommon',
     hint: 'You have looked straight through it twice today.',
+    fact: 'A young flatfish is as clear as glass before it settles on the sand.',
     weight: { min: 0.4, max: 2.4 },
     pricePerKg: 17,
     look: {
@@ -101,6 +103,7 @@ export const GLASSWRACK_FISH: readonly FishSpecies[] = [
     area: 'ember-isles',
     rarity: 'rare',
     hint: 'Went in to read the message. Has not found the way out.',
+    fact: 'An octopus can pass through any gap that its beak will go through.',
     weight: { min: 0.8, max: 4 },
     pricePerKg: 36,
     look: {
@@ -157,6 +160,7 @@ export const GLASSWRACK_FISH: readonly FishSpecies[] = [
     area: 'ember-isles',
     rarity: 'epic',
     hint: 'If it snows inside, be home by dark.',
+    fact: 'Storm glasses were meant to tell the weather. They are wrong as often as right.',
     weight: { min: 2, max: 9 },
     pricePerKg: 48,
     look: {
@@ -202,6 +206,7 @@ export const GLASSWRACK_FISH: readonly FishSpecies[] = [
     area: 'ember-isles',
     rarity: 'legendary',
     hint: 'Count from the flash. That is how far down it is.',
+    fact: 'Lightning makes glass out of sand where it strikes a beach.',
     weight: { min: 6, max: 30 },
     pricePerKg: 52,
     look: {

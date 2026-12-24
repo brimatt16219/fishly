@@ -127,6 +127,14 @@ export class Quests {
     return this.records.values();
   }
 
+  /** Whether something a player is about to do would move a quest of theirs on. */
+  expects(event: QuestEvent): boolean {
+    return this.content.quests.some((quest) => {
+      const record = this.records.get(quest.id);
+      return record !== undefined && questAfter(quest, record, event, this.content) !== undefined;
+    });
+  }
+
   /** The puzzles solved, by id. */
   get solved(): string[] {
     return this.content.puzzles.filter((puzzle) => this.isSolved(puzzle)).map(({ id }) => id);
