@@ -351,6 +351,7 @@ export type {
   StatChange,
   Tank,
   TankHabitat,
+  TellsOf,
   TimeOfDay,
   Title,
   TownsfolkRules,

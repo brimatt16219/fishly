@@ -9,12 +9,14 @@ import {
   type RarityId,
   type RodStats,
   type Season,
+  type TellsOf,
   type TimeOfDay,
   type Weather,
 } from '@fishly/content';
 import type { Content } from '@fishly/content/secret';
 import { type CatchConditions, catchTable } from './catch.ts';
 import { kindsOf } from './passers.ts';
+import { riddleOf, tellsNow } from './riddle.ts';
 import type { FishVariant } from './variants.ts';
 import type { FishSize } from './weight.ts';
 
@@ -23,8 +25,8 @@ import type { FishSize } from './weight.ts';
  * their mastery of it lets the book show.
  *
  * Only species the player has caught are ever sent. A species' secrets (when
- * it bites best, and the odds) come from the server, a little at each
- * mastery tier, so a browser never holds more than the player has earned.
+ * it bites best, and the odds) come from the server, a little at a time as
+ * more of it are caught, so a browser never holds more than the player has earned.
  */
 
 /** What the server keeps about one species for one player. */
@@ -51,8 +53,10 @@ export interface BookEntry extends BookRecord {
   tier: number;
   /** The catches that reach the next tier; left out at the top tier. */
   nextTier?: number;
+  /** What it likes, as a riddle (`riddle.ts`). There from the first catch on. */
+  riddle?: string;
   /**
-   * When it bites best, once mastery shows it. An empty list means it has no
+   * What it likes, bit by bit (`tells` in the rules). An empty list means it has no
    * preference; a list left out is not shown yet.
    */
   prefers?: {
@@ -173,26 +177,26 @@ export function bookEntry(content: Content, record: BookRecord, now: BookConditi
   if (!species || !secret) return entry;
 
   const { reveal } = rules;
-  if (tier >= reveal.timeAndWeather || tier >= reveal.seasonAndBait) {
-    const prefers: NonNullable<BookEntry['prefers']> = {};
-    if (tier >= reveal.timeAndWeather) {
-      prefers.time = secret.prefers.time ?? [];
-      prefers.weather = secret.prefers.weather ?? [];
-      if (secret.only) prefers.only = secret.only;
-      if (secret.under) prefers.under = secret.under;
-      if (secret.poured) prefers.poured = secret.poured;
-      const all = secret.habitats.flatMap((habitat) =>
-        Object.entries(kindsOf(content, species.area, habitat)).flatMap(([id, kind]) =>
-          kind.includes(species.id) ? [id as OutlineId] : [],
-        ),
-      );
-      if (all.length > 0) entry.outlines = [...new Set(all)];
-    }
-    if (tier >= reveal.seasonAndBait) {
-      prefers.season = secret.prefers.season ?? [];
-      prefers.bait = secret.prefers.bait ?? [];
-    }
-    entry.prefers = prefers;
+  const tells = (of: TellsOf): boolean => tellsNow(rules, of, record.catches);
+  entry.riddle = riddleOf(content, secret);
+  const { time = [], weather = [], season = [], bait = [] } = secret.prefers;
+  entry.prefers = {
+    ...(tells('bait') && { bait }),
+    ...(tells('time') && { time }),
+    ...(tells('weather') && { weather }),
+    ...(tells('season') && { season }),
+    // What it cannot do without, whoever has caught one has seen for themselves.
+    ...(secret.only && { only: secret.only }),
+    ...(secret.under && { under: secret.under }),
+    ...(secret.poured && { poured: secret.poured }),
+  };
+  if (tells('time')) {
+    const all = secret.habitats.flatMap((habitat) =>
+      Object.entries(kindsOf(content, species.area, habitat)).flatMap(([id, kind]) =>
+        kind.includes(species.id) ? [id as OutlineId] : [],
+      ),
+    );
+    if (all.length > 0) entry.outlines = [...new Set(all)];
   }
   if (tier >= reveal.odds) {
     entry.odds = secret.habitats.map((habitat) => {

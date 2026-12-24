@@ -21,13 +21,15 @@ export const MISTMERE_FEN_SECRETS: Readonly<Record<string, FishSecret>> = {
   'doormat-sole': {
     habitats: ['drowned-lanes'],
     share: 1,
-    prefers: { bait: ['lugworm'] },
+    prefers: { weather: ['rain', 'fog', 'storm'], bait: ['lugworm'] },
+    even: ['weather'],
     fight: { behaviours: ['diver', 'sulker'], tempo: 0.4, stamina: 0.35 },
   },
   thatchdrift: {
     habitats: ['candlereeds'],
     share: 1.2,
-    prefers: { bait: ['shore-shrimp'] },
+    prefers: { weather: ['wind', 'storm'], bait: ['shore-shrimp'] },
+    even: ['weather'],
     fight: { behaviours: ['drifter', 'diver'], tempo: 0.35, stamina: 0.3 },
   },
   'latchkey-tadpole': {

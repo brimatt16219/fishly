@@ -18,7 +18,8 @@ export const OPEN_SEA_SECRETS: Readonly<Record<string, FishSecret>> = {
   'ropeback-mackerel': {
     habitats: ['channels', 'deep'],
     share: 1,
-    prefers: { bait: ['shore-shrimp'] },
+    prefers: { time: ['dawn', 'day'], bait: ['shore-shrimp'] },
+    even: ['time'],
     fight: { behaviours: ['drifter', 'darter'], tempo: 0.4, stamina: 0.25 },
   },
   'hullhead-cod': {
@@ -36,7 +37,8 @@ export const OPEN_SEA_SECRETS: Readonly<Record<string, FishSecret>> = {
   'anchor-grouper': {
     habitats: ['reef'],
     share: 1,
-    prefers: { bait: ['peeler-crab'] },
+    prefers: { weather: ['wind', 'storm'], bait: ['peeler-crab'] },
+    even: ['weather'],
     fight: { behaviours: ['sulker', 'diver'], tempo: 0.35, stamina: 0.5 },
   },
   'longhaul-tuna': {

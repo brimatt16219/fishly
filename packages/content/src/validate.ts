@@ -770,6 +770,7 @@ function checkSecrets({ fish, areas, secrets, rods, beds }: Content, problems: s
       continue;
     }
     const waters = areas.find((area) => area.id === species.area)?.habitats ?? [];
+    checkLikings(species, secret, bloomWaters(beds), entry);
     checkSecret(
       secret,
       waters.map((habitat) => habitat.id),
@@ -809,6 +810,22 @@ function checkSecrets({ fish, areas, secrets, rods, beds }: Content, problems: s
   }
 }
 
+/**
+ * From Uncommon up a fish is a small riddle: at least two things that it likes, or one that it
+ * cannot do without and one more. A great fish has the clock of its hunt instead.
+ */
+function checkLikings(
+  { area, rarity }: FishSpecies,
+  { prefers, only, under, poured, habitats }: FishSecret,
+  blooms: readonly string[],
+  entry: Entry,
+): void {
+  if (area === GREAT_AREA || rarity === 'common') return;
+  const needs = only || under || poured || habitats.every((id) => blooms.includes(id)) ? 1 : 0;
+  const likes = Object.values(prefers).filter((wish) => wish !== undefined).length + needs;
+  if (likes < 2) entry.fail(`it likes ${likes} thing(s), but from Uncommon up a fish likes two.`);
+}
+
 function checkSecret(secret: FishSecret, waters: readonly string[], entry: Entry): void {
   if (secret.habitats.length === 0) entry.fail('habitats is empty, so it could never be caught.');
   else entry.choices('habitats', secret.habitats, waters);
@@ -826,6 +843,10 @@ function checkSecret(secret: FishSecret, waters: readonly string[], entry: Entry
     } else if (entry.choices(label, chosen, all) && chosen.length === all.length) {
       entry.fail(`${label} lists every choice, which is no preference. Leave it out.`);
     }
+  }
+
+  for (const liking of secret.even ?? []) {
+    if (!secret.prefers[liking]) entry.fail(`even names ${show(liking)}, which it does not like.`);
   }
 
   const { behaviours, tempo, stamina } = secret.fight;
@@ -865,6 +886,11 @@ function checkOdds({ odds }: Content, problems: string[]): void {
   }
   if (!(odds.offPreference > 0 && odds.offPreference < 1)) {
     entry.fail(`offPreference is ${show(odds.offPreference)} but must be between 0 and 1.`);
+  }
+  if (!(odds.offEven >= odds.offPreference && odds.offEven < 1)) {
+    entry.fail(
+      `offEven is ${show(odds.offEven)} but must be between offPreference (${odds.offPreference}) and 1.`,
+    );
   }
   if (!(odds.borrowed > odds.offSeason && odds.borrowed < 1)) {
     entry.fail(`borrowed is ${show(odds.borrowed)} but must be above offSeason and under 1.`);

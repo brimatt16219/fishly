@@ -108,7 +108,7 @@ describe('the book in the room', () => {
     await until(() => page.last()?.entries[0]?.catches === 10);
     const entry = page.last()?.entries[0];
     expect(entry?.tier).toBe(1);
-    expect(entry?.prefers).toEqual({ time: ['dusk', 'night'], weather: [] });
+    expect(entry?.prefers).toEqual({ bait: ['glow-grub'], time: ['dusk', 'night'], weather: [] });
     expect(entry?.odds).toBeUndefined();
 
     const before = page.books.length;

@@ -107,10 +107,10 @@ describe('the book', () => {
     );
     expect(lines.slice(6)).toEqual([
       'Mastery 5 of 5, the highest',
+      'Likes: Lugworm or Eel Strip',
       'Bites best: dawn or dusk',
       'In weather: Storm or Falling stars',
       'In season: Autumn',
-      'Likes: Lugworm or Eel Strip',
       'Chance now, with your gear: Rocks 6.1%, Shallows none',
       'Quick-reel: lands at once, as a clean catch',
       'Sells for 5% more',

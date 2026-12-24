@@ -15,7 +15,8 @@ export const OPEN_PALM_SECRETS: Readonly<Record<string, FishSecret>> = {
   'ringfinger-wrasse': {
     habitats: ['hollow', 'closed-hand'],
     share: 1,
-    prefers: { bait: ['shore-shrimp'] },
+    prefers: { weather: ['clear', 'wind'], bait: ['shore-shrimp'] },
+    even: ['weather'],
     fight: { behaviours: ['darter'], tempo: 0.4, stamina: 0.3 },
   },
   'knucklebone-goby': {
@@ -27,7 +28,8 @@ export const OPEN_PALM_SECRETS: Readonly<Record<string, FishSecret>> = {
   'fortune-fin': {
     habitats: ['closed-hand'],
     share: 1,
-    prefers: { bait: ['glow-grub'] },
+    prefers: { weather: ['rain', 'fog', 'storm'], bait: ['glow-grub'] },
+    even: ['weather'],
     fight: { behaviours: ['feinter', 'drifter'], tempo: 0.5, stamina: 0.45 },
   },
   lifeline: {

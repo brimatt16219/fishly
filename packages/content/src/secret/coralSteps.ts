@@ -18,13 +18,15 @@ export const CORAL_STEPS_SECRETS: Readonly<Record<string, FishSecret>> = {
   clingcap: {
     habitats: ['pools'],
     share: 1,
-    prefers: { bait: ['shore-shrimp'] },
+    prefers: { weather: ['rain', 'wind', 'storm'], bait: ['shore-shrimp'] },
+    even: ['weather'],
     fight: { behaviours: ['sulker'], tempo: 0.35, stamina: 0.3 },
   },
   masonbeak: {
     habitats: ['lagoon'],
     share: 1.2,
-    prefers: { bait: ['peeler-crab'] },
+    prefers: { time: ['dawn', 'day'], bait: ['peeler-crab'] },
+    even: ['time'],
     fight: { behaviours: ['drifter'], tempo: 0.4, stamina: 0.35 },
   },
   sunbrick: {

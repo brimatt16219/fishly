@@ -14,7 +14,8 @@ export const RAFTMARKET_SECRETS: Readonly<Record<string, FishSecret>> = {
   awningfin: {
     habitats: ['raft-shade'],
     share: 1,
-    prefers: { bait: ['shore-shrimp'] },
+    prefers: { weather: ['clear', 'wind'], bait: ['shore-shrimp'] },
+    even: ['weather'],
     fight: { behaviours: ['darter', 'drifter'], tempo: 0.45, stamina: 0.35 },
   },
   haggler: {

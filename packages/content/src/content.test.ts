@@ -886,14 +886,28 @@ describe('bad data is refused in plain words', () => {
 
   it('refuses preferences that are empty, repeated or list everything', () => {
     const problems = changed((content) => {
-      secret(content, 'lantern-bream').prefers = { time: [] };
-      secret(content, 'reed-lancer').prefers = { time: ['day', 'day'] };
-      secret(content, 'kelp-wrasse').prefers = { season: ['spring', 'summer', 'autumn', 'winter'] };
+      secret(content, 'lantern-bream').prefers = { time: [], bait: ['lugworm'] };
+      secret(content, 'reed-lancer').prefers = { time: ['day', 'day'], bait: ['lugworm'] };
+      secret(content, 'kelp-wrasse').prefers = {
+        season: ['spring', 'summer', 'autumn', 'winter'],
+        bait: ['lugworm'],
+      };
     });
     expect(problems).toEqual([
       'Fish "lantern-bream": prefers.time is empty. Leave it out for no preference.',
       'Fish "reed-lancer": prefers.time lists "day" twice.',
       'Fish "kelp-wrasse": prefers.season lists every choice, which is no preference. Leave it out.',
+    ]);
+  });
+
+  it('refuses a fish from Uncommon up that is no riddle, and an even liking of nothing', () => {
+    const problems = changed((content) => {
+      secret(content, 'lantern-bream').prefers = { bait: ['glow-grub'] };
+      secret(content, 'dock-sprat').even = ['weather'];
+    });
+    expect(problems).toEqual([
+      'Fish "dock-sprat": even names "weather", which it does not like.',
+      'Fish "lantern-bream": it likes 1 thing(s), but from Uncommon up a fish likes two.',
     ]);
   });
 

@@ -694,6 +694,12 @@ export interface FishSecret {
     /** Baits, by id. These only help: a fish bites as ever on any other, or on none. */
     bait?: readonly string[];
   };
+  /**
+   * Of the likings above, those that take nothing away over the days: what the fish gives up
+   * outside of one it has back within it. Every liking is one that a fish gets once players
+   * know it without.
+   */
+  even?: readonly ('time' | 'weather' | 'season')[];
   fight: {
     /** One to three, combined. */
     behaviours: readonly Behaviour[];
@@ -713,6 +719,8 @@ export interface CatchOdds {
   tiers: Readonly<Record<RarityId, { chance: number; most: number }>>;
   /** A fish outside its hours or its weather has its share multiplied by this, for each. */
   offPreference: number;
+  /** The same for an even liking (`FishSecret.even`), which is mild: a fish is about twice as likely in its hours as out of them. */
+  offEven: number;
   /** The same outside its season. Gentler, since a season is hours away and not minutes. */
   offSeason: number;
   /** The same where the place has the hour, weather or season it wishes for, and the real sky has not. */
@@ -1014,16 +1022,25 @@ export interface LevelUnlock {
 }
 
 /** The collection book: when mastery rises, and what each tier shows. */
+/** What the book tells of a species' likings, one after another. */
+export type TellsOf = 'bait' | 'time' | 'weather' | 'season';
+
+/** The words the book hints with at what a fish likes: a phrase for each, and for some choices of several (`secret/riddles.ts`). */
+export interface RiddleWords {
+  time: Readonly<Record<TimeOfDay, string> & Record<string, string>>;
+  weather: Readonly<Record<Weather, string> & Record<string, string>>;
+  season: Readonly<Record<Season, string> & Record<string, string>>;
+  /** For one that has none of the three. */
+  none: string;
+}
+
 export interface BookRules {
   /** Catches of one species that reach each mastery tier, from tier 1 up. */
   mastery: readonly number[];
-  /** The tier at which the book shows each secret about a species. */
-  reveal: {
-    timeAndWeather: number;
-    /** The season it prefers, and its baits. */
-    seasonAndBait: number;
-    odds: number;
-  };
+  /** After how many catches of a species the book says plainly what it likes. From the first there is a riddle. */
+  tells: Readonly<Record<TellsOf, number>>;
+  /** The tier at which the book shows its exact odds. */
+  reveal: { odds: number };
   /** From this tier a hooked fish of these rarities is landed at once, as a clean catch. */
   quickReel: { tier: number; rarities: readonly RarityId[] };
   /** From this tier merchants pay this many times as much for the species. */
@@ -1200,6 +1217,7 @@ export interface Content {
   flotsamOdds: FlotsamOdds;
   shoals: ShoalRules;
   lights: LightRules;
+  riddles: RiddleWords;
   quickWaters: QuickWaters;
   isles: IslesRules;
   sleeper: SleeperRules;

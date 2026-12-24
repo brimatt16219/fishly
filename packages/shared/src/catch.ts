@@ -11,6 +11,7 @@ import {
   type Weather,
 } from '@fishly/content';
 import type { CatchRules, Content, FishSecret } from '@fishly/content/secret';
+import { likesNow, makeRoom } from './likings.ts';
 import { luckMultiplier, tierChances, wonderChance } from './luck.ts';
 import { kindsOf } from './passers.ts';
 import { stream } from './random.ts';
@@ -63,6 +64,8 @@ export interface CatchConditions {
   poured?: number;
   /** Nothing holds the line: a trap or a net, which no wonder ever goes into. */
   unheld?: true;
+  /** Nobody knows what the sky was, as with a trap (`likings.ts`). */
+  skyless?: true;
   /** The great fish of a hunt have a base XP each, in place of their area's. */
   hunt?: { baseXp: number };
 }
@@ -96,7 +99,8 @@ export interface Catch {
  * shares. A fish outside one of its preferences then keeps only a fraction
  * of its part, for each preference it misses. Whatever is given up that
  * way, or by a rarity with no fish here, goes to all the other fish in
- * proportion, so the table always adds up to 1.
+ * proportion, so the table always adds up to 1. A liking that is `even` takes
+ * nothing away over the days (`likings.ts`).
  *
  * A bait then draws the fish that prefer it: each is up to twice as likely,
  * though a rarity as a whole is never drawn past the ceiling luck has. The
@@ -144,11 +148,15 @@ export function catchTable(content: Content, conditions: CatchConditions): Catch
     tierShare.set(species.rarity, (tierShare.get(species.rarity) ?? 0) + share);
   }
 
-  const parts = local.map((species) => {
+  const wholes = local.map((species) => {
     const { share } = secretOf(content, species);
-    const whole = (tiers[species.rarity] * share) / (tierShare.get(species.rarity) ?? 1);
-    return whole * inSeason(content, species, conditions);
+    return (tiers[species.rarity] * share) / (tierShare.get(species.rarity) ?? 1);
   });
+  const parts = local.map((species, i) => (wholes[i] ?? 0) * suits(content, species, conditions));
+  const without = local.map(
+    (species, i) => (wholes[i] ?? 0) * suits(content, species, conditions, 'uneven'),
+  );
+  makeRoom(content, local, parts, without);
   drawWithBait(content, conditions.bait, conditions.gear?.baitStronger ?? 1, local, parts);
   drawAsSeen(content, conditions, local, parts);
   const all = parts.reduce((sum, part) => sum + part, 0);
@@ -171,7 +179,7 @@ function withWonders(
     const likes = bait && secretOf(content, fish).prefers.bait?.includes(bait.id);
     const drawn = likes ? 1 + ((bait.draw ?? 0) * (conditions.gear?.baitStronger ?? 1)) / 100 : 1;
     const { most } = odds.tiers[fish.rarity];
-    const plain = wonderChance(odds, fish.rarity, luck) * inSeason(content, fish, conditions);
+    const plain = wonderChance(odds, fish.rarity, luck) * suits(content, fish, conditions);
     return { fish, chance: Math.min(most, plain * drawn) };
   });
   const isCommon = ({ fish }: CatchChance): boolean => fish.rarity === 'common';
@@ -252,26 +260,13 @@ function secretOf(content: Content, species: FishSpecies): FishSecret {
   return secret;
 }
 
-/** 1 for a fish in all its preferences; a fraction for each one it misses. */
-function inSeason(content: Content, species: FishSpecies, conditions: CatchConditions): number {
-  const { prefers } = secretOf(content, species);
-  const { time, weather, season, borrowed = {}, gear } = conditions;
-  const { odds } = content;
-  // Some gear makes a fish mind less what it wishes for.
-  const times = gear?.outOfHours ?? 1;
-  const offPreference = Math.min(1, odds.offPreference * times);
-  const offSeason = Math.min(1, odds.offSeason * times);
-  /** Whole under the sky it wishes for, less under a borrowed one, and a fraction under any other. */
-  const part = <T>(wish: readonly T[] | undefined, real: T, lent: T | undefined, off: number) => {
-    if (!wish || wish.includes(real)) return 1;
-    return lent !== undefined && wish.includes(lent) ? Math.max(odds.borrowed, off) : off;
-  };
-  return (
-    part(prefers.time, time, borrowed.time, offPreference) *
-    part(prefers.weather, weather, borrowed.weather, offPreference) *
-    part(prefers.season, season, borrowed.season, offSeason)
-  );
-}
+/** How well the moment suits a fish (`likings.ts`). */
+const suits = (
+  content: Content,
+  species: FishSpecies,
+  conditions: CatchConditions,
+  of?: 'uneven',
+): number => likesNow(content, species, conditions, conditions.gear?.outOfHours, of);
 
 /** Raises the parts of the fish that prefer the bait, in place. */
 function drawWithBait(

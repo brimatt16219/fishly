@@ -17,19 +17,22 @@ export const OFF_THE_TOP_SECRETS: Readonly<Record<string, FishSecret>> = {
   'needle-in-haste': {
     habitats: [HARBOUR, NEAR, MIDWAY, SEA],
     share: 1,
-    prefers: { time: ['dawn', 'day'] },
+    prefers: { time: ['dawn', 'day'], weather: ['clear', 'fog'] },
+    even: ['weather'],
     fight: NO_FIGHT,
   },
   'hem-runner': {
     habitats: [CORAL, FEN, FAR],
     share: 1,
-    prefers: { season: ['spring', 'summer'] },
+    prefers: { time: ['dawn', 'day'], season: ['spring', 'summer'] },
+    even: ['time'],
     fight: NO_FIGHT,
   },
   'paper-dart': {
     habitats: [HARBOUR, NEAR, MIDWAY, SEA],
     share: 1,
-    prefers: { weather: ['wind', 'clear'] },
+    prefers: { time: ['day', 'dusk'], weather: ['wind', 'clear'] },
+    even: ['time'],
     fight: NO_FIGHT,
   },
   'late-swallow': {
@@ -41,7 +44,8 @@ export const OFF_THE_TOP_SECRETS: Readonly<Record<string, FishSecret>> = {
   'fast-colours': {
     habitats: [NEAR, CORAL, FAR],
     share: 1,
-    prefers: { weather: ['rain', 'rainbow'] },
+    prefers: { weather: ['rain', 'rainbow'], season: ['spring', 'summer'] },
+    even: ['season'],
     fight: NO_FIGHT,
   },
   'regatta-sailfin': {

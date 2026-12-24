@@ -13,6 +13,7 @@ import {
   PASSERS,
   pageOf,
   RARITIES,
+  type TellsOf,
   TITLES,
   VARIANTS,
   WEATHER,
@@ -70,7 +71,7 @@ const BIG_SCALE = 2;
 
 /** Lines of an entry that say when and where a fish bites, which only its hunt says of a great one. */
 const OF_WATERS =
-  /^(When it bites|Its season|Exact odds|Bites best|In weather|In season|Likes|Chance )/;
+  /^(It (comes|minds) |Its (bait|hour|weather|season): |Exact odds|Bites best|In weather|In season|Likes|Chance )/;
 
 /** Pages of waters that the game says nothing of until something has been caught there. */
 const UNTOLD: readonly string[] = ['room-below', 'scullery', 'mistmere-within', 'emberjaw-within'];
@@ -126,6 +127,35 @@ const fruitNames = (ids: readonly string[]): string[] =>
   namesOf(ORCHARD.fruits, ids).map((name) => name.toLowerCase());
 
 /**
+ * What it likes, one line for each thing the book tells, and after how many catches it
+ * tells the next. Until all is told there is the riddle.
+ */
+export function likingLines({ prefers = {}, riddle }: BookEntry): string[] {
+  const { tells } = BOOK;
+  const baits = BAITS.filter((bait) => prefers.bait?.includes(bait.id)).map((bait) => bait.name);
+  const { kinds, seasons } = WEATHER;
+  const told: Readonly<Record<TellsOf, { says: string; what: string }>> = {
+    bait: { says: `Likes: ${either(baits, 'no bait above another')}`, what: 'bait' },
+    time: { says: `Bites best: ${either(prefers.time ?? [], 'at any time')}`, what: 'hour' },
+    weather: {
+      says: `In weather: ${either(namesOf(kinds, prefers.weather ?? []), 'any')}`,
+      what: 'weather',
+    },
+    season: {
+      says: `In season: ${either(namesOf(seasons, prefers.season ?? []), 'all year')}`,
+      what: 'season',
+    },
+  };
+  const order = (Object.keys(told) as TellsOf[]).sort((a, b) => tells[a] - tells[b]);
+  const next = order.find((of) => !prefers[of]);
+  return [
+    ...(next && riddle ? [riddle] : []),
+    ...order.flatMap((of) => (prefers[of] ? [told[of].says] : [])),
+    ...(next ? [`Its ${told[next].what}: told at ${tells[next]} caught`] : []),
+  ];
+}
+
+/**
  * What the book says of one caught species, line by line. What mastery has
  * not yet shown says how many catches will show it.
  */
@@ -142,28 +172,16 @@ export function entryLines(entry: BookEntry): string[] {
       ? `Mastery ${entry.tier} of ${mastery.length}, the highest`
       : `Mastery ${entry.tier} of ${mastery.length}. Next at ${entry.nextTier.toLocaleString('en-GB')} caught`,
   ];
-  const prefers = entry.prefers;
-  if (prefers?.time && prefers.weather) {
-    if (prefers.only) lines.push('Bites only while the Spirit Bell rings');
-    if (prefers.under)
-      lines.push(`Comes up only for fallen fruit: ${either(fruitNames(prefers.under), '')}`);
-    if (prefers.poured) lines.push(`Comes only with a pour of ${prefers.poured} jugs or more`);
-    lines.push(`Bites best: ${either(prefers.time, 'at any time')}`);
-    lines.push(`In weather: ${either(namesOf(WEATHER.kinds, prefers.weather), 'any')}`);
-  } else {
-    lines.push(`When it bites best: shown at ${at(reveal.timeAndWeather)} caught`);
-  }
+  const prefers = entry.prefers ?? {};
+  if (prefers.only) lines.push('Bites only while the Spirit Bell rings');
+  if (prefers.under)
+    lines.push(`Comes up only for fallen fruit: ${either(fruitNames(prefers.under), '')}`);
+  if (prefers.poured) lines.push(`Comes only with a pour of ${prefers.poured} jugs or more`);
+  lines.push(...likingLines(entry));
   if (entry.outlines) {
     const names = PASSERS.outlines.filter(({ id }) => entry.outlines?.includes(id));
     const [first, ...more] = names.map(({ name }) => name);
     lines.push(`In the water it looks like ${either([first ?? '', ...more], '')}`);
-  }
-  if (prefers?.season && prefers.bait) {
-    const liked = BAITS.filter((bait) => prefers.bait?.includes(bait.id)).map((bait) => bait.name);
-    lines.push(`In season: ${either(namesOf(WEATHER.seasons, prefers.season), 'all year')}`);
-    lines.push(`Likes: ${either(liked, 'no bait above another')}`);
-  } else {
-    lines.push(`Its season and bait: shown at ${at(reveal.seasonAndBait)} caught`);
   }
   if (entry.odds) {
     const area = AREAS.find(
@@ -174,11 +192,11 @@ export function entryLines(entry: BookEntry): string[] {
         area?.habitats.find((habitat) => habitat.id === row.habitat)?.name ?? row.habitat;
       return `${name} ${percent(row.chance)}`;
     });
-    const when = prefers?.only
+    const when = prefers.only
       ? 'while it rings'
-      : prefers?.under
+      : prefers.under
         ? 'among its fruit'
-        : prefers?.poured
+        : prefers.poured
           ? 'in its pour'
           : 'now';
     lines.push(`Chance ${when}, with your gear: ${waters.join(', ')}`);

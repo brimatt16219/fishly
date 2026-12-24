@@ -96,6 +96,7 @@ import { PUZZLE_ANSWERS } from './secret/puzzles.ts';
 import { QUARTERHOLM_SECRETS } from './secret/quarterholm.ts';
 import { QUICK_WATERS } from './secret/quickWaters.ts';
 import { RAFTMARKET_SECRETS } from './secret/raftmarket.ts';
+import { RIDDLES } from './secret/riddles.ts';
 import { ROOM_BELOW_SECRETS } from './secret/roomBelow.ts';
 import { CATCH_RULES } from './secret/rules.ts';
 import { SCULLERY_SECRETS } from './secret/scullery.ts';
@@ -242,6 +243,7 @@ export const CONTENT: Content = {
   shoals: SHOAL_RULES,
   lights: DRIFTING_LIGHTS,
   quickWaters: QUICK_WATERS,
+  riddles: RIDDLES,
   isles: ISLES,
   sleeper: SLEEPER,
   shadows: SHADOWS,
