@@ -263,6 +263,7 @@ describe('the bag in the room', () => {
       type: 'earned',
       things: [
         { kind: 'charm', id: 'harbour-knot' },
+        { kind: 'charm', id: 'worn-cork' },
         { kind: 'charm', id: 'moth-jar' },
         { kind: 'charm', id: 'salt-compass' },
         { kind: 'charm', id: 'keepers-pebble' },
@@ -350,6 +351,7 @@ describe('the bag in the room', () => {
       'thimble-bell',
       'unmelting-pane',
       'warm-penny',
+      'worn-cork',
     ]);
     await page.room.leave();
     // Back again: all as it was, and nothing is earned twice.
@@ -359,6 +361,7 @@ describe('the bag in the room', () => {
       bobber: 'bath-duck',
       charms: [
         'harbour-knot',
+        'worn-cork',
         'moth-jar',
         'salt-compass',
         'keepers-pebble',

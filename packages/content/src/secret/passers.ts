@@ -1,4 +1,5 @@
 import { GREAT_WATERS } from '../fish/greatFish.ts';
+import { OFF_THE_TOP_WATERS } from '../fish/offTheTop.ts';
 import { POT_LUCK_WATERS } from '../fish/potLuck.ts';
 import { ISLETS } from '../maps/islets.ts';
 import type { PasserOdds } from '../passerTypes.ts';
@@ -47,6 +48,7 @@ export const PASSER_ODDS: PasserOdds = {
     'cinderposy-pool': 'What comes to a flower comes once.',
     'kindlecrown-pool': 'What comes to a flower comes once.',
     ...every(POT_LUCK_WATERS, 'What comes up in a trap lies deeper than anybody sees.'),
+    ...every(OFF_THE_TOP_WATERS, 'They are seen in the waters of each area, and are its skimmers.'),
     ...every(GREAT_WATERS, 'A great fish shows itself (`hunts.ts`).'),
   },
   about: { usual: 2.4, least: 1, most: 3 },
@@ -66,6 +68,7 @@ export const PASSER_ODDS: PasserOdds = {
     ribbon: ['shade', 'edge'],
     round: ['edge'],
     great: ['open'],
+    skim: ['open'],
   },
   lasts: { least: 150, most: 330 },
   rest: { least: 12, most: 35 },

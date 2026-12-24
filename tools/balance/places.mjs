@@ -10,11 +10,13 @@
 // `pnpm places moonrake-rod` plays every place with that rod alone, `pnpm places waters`
 // prints each water on its own at the middle of its place's levels, and `pnpm places rods`
 // every rod side by side. `pnpm places seen` plays each place by somebody who casts beside no
-// fish that is seen, by one who does half of the time, and by one who always does. What it leaves out: sailing there, walking about but for
+// fish that is seen, by one who does half of the time, and by one who always does, and
+// `pnpm places bird` says what the diving bird brings beside a rod. What it leaves out: sailing there, walking about but for
 // what `walk` says, traps, moths and quests (`docs/design-bible.md`).
 
 import { AREAS, ISLES, ITHMERE, RODS } from '../../packages/content/src/index.ts';
 import { CONTENT, ODD_DAY_WAIT } from '../../packages/content/src/secret.ts';
+import { averageGrams, birdTable, outlineShares } from '../../packages/shared/src/index.ts';
 import { leastSure, playAll } from './play.mjs';
 import { rodsAt } from './targets.mjs';
 
@@ -434,10 +436,88 @@ async function printSeen() {
   console.log(`Out by less than ${leastSure(played)}, 19 times of 20. An hour.`);
 }
 
+/** Of a person's dives, so many bring up a fish; and of those, so many are let go over a skimmer. */
+const BIRD_HITS = 0.75;
+const BIRD_SKIMS = 0.35;
+
+/**
+ * What the diving bird brings in an hour, beside the best rod of the level fishing all of
+ * it in the same area: for somebody who sends it out whenever it is rested, and as if it
+ * never tired at all. Plain fish, so a coat now and then comes on top, as with the traps.
+ */
+async function printBird() {
+  const { bird, areas, rarities, rules } = CONTENT;
+  const hours = 3600 / bird.rests;
+  const asked = [
+    ['Lanternquay', 26],
+    ['Long Legs', 26],
+    ['Coral Steps', 30],
+    ['The open sea', 35],
+    ['Mistmere Fen', 45],
+    ['Quarterholm', 45],
+  ].map(([name, level]) => {
+    const place = PLACES.find((one) => one.name === name);
+    return { place, level, rods: rodsAt(level) };
+  });
+  const { best } = await playPlaces(asked);
+  const worth = (into, seen) =>
+    birdTable(CONTENT, into, seen).reduce(
+      (sum, { fish, chance }) => {
+        const { baseXp } = areas.find(({ id }) => id === fish.area);
+        const { xp } = rarities.find(({ id }) => id === fish.rarity);
+        sum.coins += (chance * fish.pricePerKg * averageGrams(fish, rules)) / 1000;
+        sum.xp += chance * baseXp * xp * bird.xp;
+        sum.all += chance;
+        return sum;
+      },
+      { coins: 0, xp: 0, all: 0 },
+    );
+  const rows = best.map(({ place, level, rod, rates }) => {
+    const { area, habitats } = watersOf(place);
+    const sums = { coins: 0, xp: 0, share: 0 };
+    for (const { id: habitat } of habitats) {
+      for (const time of ['dawn', 'day', 'dusk', 'night']) {
+        const into = { area: area.id, habitat, time, weather: 'clear', season: 'summer' };
+        const shares = [
+          ...outlineShares(CONTENT, into).filter(({ id }) => id !== 'great'),
+          { id: 'skim', share: BIRD_SKIMS / (1 - BIRD_SKIMS) },
+        ];
+        for (const { id, share } of shares) {
+          const one = worth(into, id);
+          if (one.all === 0) continue;
+          sums.coins += share * one.coins;
+          sums.xp += share * one.xp;
+          sums.share += share;
+        }
+      }
+    }
+    const [coins, xp] = [sums.coins / sums.share, sums.xp / sums.share];
+    const fishes = hourOf({ ...place, boss: undefined }, rates.fresh);
+    const an = (each) => round(hours * BIRD_HITS * each);
+    return {
+      place: place.name,
+      level,
+      'dives an hour': hours,
+      coins: an(coins),
+      XP: an(xp),
+      rod: rod.name,
+      'its coins': round(fishes.coins),
+      'its XP': round(fishes.xp),
+      'bird beside it': `${Math.round((100 * hours * BIRD_HITS * coins) / fishes.coins)}% / ${Math.round((100 * hours * BIRD_HITS * xp) / fishes.xp)}%`,
+      'if it never tired': `${Math.round((100 * (3600 / DIVE_SECONDS) * BIRD_HITS * coins) / fishes.coins)}% / ${Math.round((100 * (3600 / DIVE_SECONDS) * BIRD_HITS * xp) / fishes.xp)}%`,
+    };
+  });
+  console.table(rows);
+  console.log('The first six dives of an hour are more, once: a rested bird is good for six.');
+}
+/** From holding the button to the fish on its card, and on to the next fish one sees. */
+const DIVE_SECONDS = 14;
+
 if (import.meta.main) {
   const asked = process.argv[2];
   if (!asked) await printLevels();
   else if (asked === 'seen') await printSeen();
+  else if (asked === 'bird') await printBird();
   else if (asked === 'rods') await printRods();
   else if (asked === 'waters') {
     const each = PLACES.flatMap((place) => {

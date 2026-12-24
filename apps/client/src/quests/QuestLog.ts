@@ -505,6 +505,7 @@ export class QuestLog {
         return person && { x: person.x, z: person.z, reach: person.reach, person: person.id };
       }
       case 'catch':
+      case 'dive':
       case 'wait':
       case 'gather':
         return undefined;

@@ -84,6 +84,7 @@ The book reveals a fish's conditions and odds as a player masters it, so those f
 | `src/calderaQuests.ts`      | Its quests, the chimes, its hidden places and titles                                                                                                                                    |
 | `src/isles.ts`              | What the small places do by the hour of the day: the boil, the closing hand, the beam                                                                                                   |
 | `src/shadows.ts`            | The shadows of Skyglass Flats: the kinds, what each sees and minds. How many is in `secret/shadows.ts`                                                                                  |
+| `src/bird.ts`               | The diving bird: its rules, names and plumages. Its skimmers are `src/fish/offTheTop.ts`                                                                                                |
 | `src/passers.ts`            | Fish one can see in every other water: the five outlines. How many is in `secret/passers.ts`                                                                                            |
 | `src/insides/`              | Rooms under the ground and behind doors, with the people, quests and secrets that belong to them                                                                                        |
 | `src/cups.ts`               | The cups that float down Coral Steps: their two ways, how fast, and the water beside them                                                                                               |
@@ -309,6 +310,7 @@ says: [
 | `still`                        | Stands within `reach` of a spot without a step for so many `seconds`                                                                                                        |
 | `gather`                       | Does several `parts` in any order, each ticked off in the quest book. A part is any of `talk`, `bring`, `show`, `catch`, `visit`, `emote`, `still` and `net`                |
 | `net`, `sail`, `lull`, `lamps` | What one does in one place only: moths, the arches, the giant's lullaby, the lamplighter's round                                                                            |
+| `dive`                         | Has the diving bird bring up so many fish                                                                                                                                   |
 
 A step already in the game keeps its place in its quest, and a part its `id`: players are in the middle of them.
 
@@ -332,6 +334,17 @@ Outlines swim about in every water, alone or in schools, two or three about each
 - **The rule that must hold:** a page is told what it draws and no more. No fish is chosen for an outline, so none can be told; how long one stays, and when a bobber will be taken, is never sent.
 
 Whatever hunts or calls them asks the room's `passers`: `near(x, z, now, within)` gives every fish near a spot that no line has, the nearest first, with its outline and its water; `take(id, fish)` takes one out for good, and is false if somebody was quicker; `call(x, z, now, { kind, count, lasts })` brings a school to a spot; `scare(x, z, within, now)` sends off what is there. The page's `Passers.near` has the same fish in the same places, to aim by. What a caught one is has to be rolled by the room, as for a cast, with `seen` set to its outline (`catchTable`).
+
+## The diving bird
+
+`src/bird.ts` has its rules, names and plumages, `src/secret/bird.ts` how long it is under and how often skimmers come by, and `src/places/lookout.ts` Philippa Stint and the errand it is won by.
+
+- **What it brings from a water** needs nothing added: the kinds of the outline it comes down on, if they grow no heavier than `carries`.
+- **A skimmer** goes in `src/fish/offTheTop.ts` and `src/secret/offTheTop.ts`. Its waters are the page's own, one for each area that has skimmers (`only.waters` in `bird.ts`): each needs a Common one without preferences, and two kinds or more. It has no fight. No hook takes one, because no real water is one of its waters.
+- **A plumage** is a line in `looks` and a version of every `plummet-` model in `tools/models/plummet.py`.
+- After changing how often it dives, what it carries or a skimmer's price, run `pnpm places bird`: it stays clearly below a rod of the same level, also if it never tired.
+
+A step `{ by: 'dive', count }` of a quest has it bring up fish.
 
 ## Adding a hunt
 

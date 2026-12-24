@@ -56,6 +56,7 @@ import {
 } from './types.ts';
 import { checkAltarAndWeek } from './validateAltar.ts';
 import { checkBellows } from './validateBellows.ts';
+import { checkBird } from './validateBird.ts';
 import { checkBosses } from './validateBosses.ts';
 import { checkDeeds } from './validateDeeds.ts';
 import { bloomWaters, checkEmber } from './validateEmber.ts';
@@ -116,6 +117,7 @@ export function validate(content: Content): string[] {
   checkQuickWaters(content, problems);
   checkFar(content, problems);
   checkPassers(content, problems);
+  checkBird(content, problems);
   checkInsides(content, problems);
   checkLamps(content, problems);
   checkSlagwater(content, problems);
@@ -1377,9 +1379,9 @@ function cornersFinite(corners: readonly Corner[]): boolean {
  * Each island map: in a real area, with land, sensible wading, waters whose
  * habitats the area has, and every model it places with a known footprint.
  */
-function checkMaps({ maps, areas, traps }: Content, problems: string[]): void {
-  // Pages of the book that are no place: for what comes up in traps, and for the great fish.
-  const NO_PLACE: readonly string[] = [traps.only.area, GREAT_AREA];
+function checkMaps({ maps, areas, traps, bird }: Content, problems: string[]): void {
+  // Pages of the book that are no place: for what comes up in traps, or with the bird, and for the great fish.
+  const NO_PLACE: readonly string[] = [traps.only.area, bird.only.area, GREAT_AREA];
   // An area is fished once it has waters, and from then on it needs a map.
   for (const area of areas) {
     const mapped = maps.some(
@@ -2139,6 +2141,9 @@ function checkQuests(content: Content, problems: string[]): void {
       }
       case 'net':
         entry.whole('the count of moths', task.count, 1, 50);
+        break;
+      case 'dive':
+        entry.whole('the count of fish brought up', task.count, 1, 6);
         break;
       case 'sail':
       case 'lull':

@@ -4,6 +4,7 @@ import {
   BAITS,
   type BagSize,
   type Bait,
+  BIRD,
   BOATS,
   BOBBERS,
   BOOK,
@@ -41,6 +42,7 @@ import {
   type BagProblem,
   type BagRequest,
   type BagView,
+  type BirdView,
   type BookRecord,
   charmSlots,
   type Deeds,
@@ -55,6 +57,7 @@ import {
   type TrapRequest,
   type TrapView,
 } from '@fishly/shared';
+import { restWords } from '../bird/birdWords';
 import {
   BOAT_PICTURE,
   BOBBER_PICTURE,
@@ -65,6 +68,7 @@ import {
 import { formatWeight } from '../fishing/format';
 import type { TrapBook } from '../traps/TrapBook';
 import { wornLines } from './altarWords';
+import { BIRD_PICTURE } from './BirdPanel';
 import { nextSort, reachWords, SORT_NAMES, type Sort, someOf, sorted, stepReach } from './bagList';
 import { trapWords } from './benchWords';
 import { baitWords, boatWords, charmWords, earnWords, rodCoatWords, rodLine } from './gear';
@@ -159,6 +163,12 @@ export interface BagPanelOptions {
   askNet: (request: NetRequest) => void;
   /** The traps near enough to see to. */
   trapsNear: () => readonly TrapView[];
+  /** The player's diving bird, if it is theirs, and the panel where it is seen to. */
+  bird?: {
+    view: () => BirdView | null;
+    picture: (look: string) => Promise<ImageData>;
+    open: () => void;
+  };
   /** At a winch: the hooks of its rope with nothing of the player's on them. Nothing anywhere else. */
   winch?: () => readonly HookIndex[] | undefined;
   /** A small picture of a trap or a net, by its model. */
@@ -732,11 +742,22 @@ export class BagPanel extends ListPanel {
     return bag.baits.some(({ id }) => id === baitId) ? baitId : null;
   }
 
+  /** The diving bird, for whoever has one: it is seen to in a panel of its own. */
+  private birdRow(): HTMLElement[] {
+    const { bird } = this.options;
+    const own = bird?.view();
+    if (!bird || own?.has !== 'own') return [];
+    const see = this.button('See to it', () => bird.open());
+    const picture = this.modelPicture(bird.picture(own.look), BIRD_PICTURE);
+    const words = own.out ? restWords(own, BIRD.dives) : 'At home';
+    return [this.row(picture, own.name || 'The plummet', [words], see)];
+  }
+
   /** The places, one by one, then what can be let down here, and the nets. */
   private trapRows(bag: BagView): HTMLElement[] {
     const { traps, level } = this.options;
     const { open, next } = traps.places(level());
-    const rows: HTMLElement[] = [];
+    const rows: HTMLElement[] = this.birdRow();
     if (open > 0) rows.push(this.text(`In the water: ${traps.all.length} of ${open}`, 'group'));
     rows.push(...traps.all.map((trap) => this.trapRow(trap)));
     if (next !== undefined) rows.push(this.text(`One more place at level ${next}`, 'detail'));
