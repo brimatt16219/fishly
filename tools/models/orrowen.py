@@ -89,6 +89,8 @@ TINES = [
     ([BEAM[4], (4.75, 4.3, -0.4), (5.45, 5.35, -0.1)], [0.14, 0.12, 0.08]),
     ([BEAM[4], (2.85, 4.45, -0.15), (2.45, 5.4, 0.2)], [0.13, 0.11, 0.07]),
     ([BEAM[5], (4.35, 5.65, 0.1), (4.45, 6.55, 0.35)], [0.12, 0.1, 0.07]),
+    ([BEAM[3], (2.35, 3.35, -0.35), (1.65, 4.3, 0.0)], [0.14, 0.12, 0.08]),
+    ([(4.75, 4.3, -0.4), (5.6, 4.35, -0.75), (6.1, 4.95, -0.8)], [0.12, 0.1, 0.07]),
 ]
 
 
@@ -189,13 +191,12 @@ def chest(m, v):
     tube(m, [(0, 0.3, 2.34), (0, 1.5, 2.26), (0, 2.75, 1.9)], [0.12, 0.13, 0.16], 4, "snow")
     # A mantle of snow over the shoulders, in long locks.
     for k in range(9):
-        a = math.radians(-20 - k * 17.5)
-        for s in ((-1, 1) if k else (1, -1)):
-            x, z = math.cos(a) * 1.55, 0.1 + math.sin(a) * -1.35
+        for s in (-1, 1):
+            # From the edge of the ribs round to the back, and none before the light.
             back = k / 8
             top = 3.05 + back * 0.4
             long = 1.9 - back * 0.5 + (k % 2) * 0.35
-            x, z = math.cos(math.radians(72 - k * 20)) * 1.5 * s, 0.1 + math.sin(math.radians(72 - k * 20)) * 1.4
+            x, z = math.cos(math.radians(38 - k * 15.5)) * 1.5 * s, 0.1 + math.sin(math.radians(38 - k * 15.5)) * 1.4
             nx, nz = x / 1.5, (z - 0.1) / 1.4
             tx, tz = -nz, nx
             w = 0.36
@@ -280,8 +281,9 @@ def tree(m, v):
         s = side if v % 2 == 0 else -side
         foot = trunk[at]
         tined(m, [foot, (foot[0] + s * mid[0] * 0.8, mid[1] * k, mid[2]), (foot[0] + s * end[0], end[1] * k, end[2])], [0.18, 0.13, 0.08], "iceSheet" if i % 2 else "snow", sides=4)
-    for x, y, long in ((0.55, 1.18, 0.5), (-0.5, 2.0, 0.45), (0.3, 2.8, 0.4)):
-        spike(m, (x, y * k, 0.1), (x, y * k - long, 0.1), 0.08, "iceBlue")
+        if i < 3:
+            x = foot[0] + s * mid[0] * 0.8
+            spike(m, (x, mid[1] * k, mid[2]), (x, mid[1] * k - 0.5, mid[2]), 0.1, "iceBlue")
     broken(m, 0.55, 7, 0.55, v)
 
 
