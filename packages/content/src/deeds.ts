@@ -2,7 +2,7 @@ import { emberjaw } from './caldera.ts';
 import { STEPS } from './maps/coralSteps.ts';
 import { JAW } from './maps/emberjawCaldera.ts';
 import { DECK, LAWN, SAND } from './maps/rows.ts';
-import { byRibs, onBoot, LEVEL as REACH } from './places/frostspireReach/at.ts';
+import { byRibs, LEVEL as REACH } from './places/frostspireReach/at.ts';
 import { KETTLE, KETTLE_ROCK } from './places/kettleRock.ts';
 import { QUARTERHOLM_AT } from './places/quarterholm.ts';
 import { SEA } from './sea.ts';
@@ -23,6 +23,9 @@ export const FERRY_WAIT = { x: 41.9, z: 36.6 } as const;
 
 /** Beside the lowest fall of Coral Steps, on the way to the cove, where the tip of the Reefheart is planted. */
 const PLANTED = { x: 142.3, y: SAND, z: 395.8 } as const;
+
+/** The spire of old ice on the bank of the lake of Frostspire Reach (`frostspireReach/ribs.ts`). */
+const SPIRE = byRibs(28.6, 18.4);
 
 /**
  * A deed for every main rod: what its shop asks beside the coins (`Quest.opens`).
@@ -652,12 +655,12 @@ export const DEEDS: readonly Quest[] = [
     name: 'Do Not Let Go',
     kind: 'deed',
     opens: 'slowfrost-rod',
-    stands: { ...onBoot(8.1, 23.2), y: REACH.welt, turn: 20 },
+    stands: { x: 68.2, y: REACH.welt, z: -905.3, turn: 45 },
     giver: 'halvard',
     needs: { level: 126, visited: 'frostspire-reach' },
     ask: [
       'It freezes what is on it, if you stay. Everybody hears the first half of that and gets out their purse.',
-      'So I ask one thing. Break a splinter off the old ice of the lake, and hold it. In your hand. No mitten.',
+      'So I ask one thing. Break a splinter off the oldest ice by the lake, and hold it. In your hand. No mitten.',
       'It will burn, and then it will hurt, and then it will do neither. Most people put it down just before that.',
     ],
     replies: [
@@ -675,26 +678,26 @@ export const DEEDS: readonly Quest[] = [
     off: 'Left hand! You need the right!',
     steps: [
       {
-        goal: 'Break a splinter off the old ice',
+        goal: 'Break a splinter off the blue spire',
         waiting:
-          'Out on the lake, where it is oldest. Not a new piece. New ice gives up as soon as you do.',
+          'A tall blue spire, on the bank of the lake. It stood there before the lake did. New ice gives up too soon.',
         task: {
           by: 'find',
           label: 'Break off a splinter',
           reach: 2.2,
-          spots: [{ id: 'splinter', ...byRibs(4, -9), y: REACH.top + 0.1 }],
+          spots: [{ id: 'splinter', ...SPIRE, y: REACH.top + 0.8 }],
           reads: [
             'It comes away with a sound like a small bell. It is as long as a finger, and bluer than it need be.',
           ],
         },
       },
       {
-        goal: 'Stand on the lake and hold it',
+        goal: 'Stand quite still there and hold it',
         waiting:
           'You are back early. Show me the hand. ... No. That is a hand that has let go of something.',
         task: {
           by: 'still',
-          ...byRibs(4, -9),
+          ...SPIRE,
           reach: 6,
           seconds: 40,
           reads: [

@@ -2278,16 +2278,16 @@ When each has the main rods, by level and hour:
 | Rod          | Coins     | Fisher        | Collector     |
 | ------------ | --------- | ------------- | ------------- |
 | Quayside     | 500       | 4, in 0.3 h   | 4, in 0.3 h   |
-| Lamplighter  | 2,500     | 8, in 1.1 h   | 11, in 1.8 h  |
-| Stairwright  | 10,000    | 17, in 3.8 h  | 23, in 5.9 h  |
-| Reefheart    | 30,000    | 31, in 9.0 h  | 38, in 12 h   |
-| Ferrypole    | 75,000    | 44, in 15 h   | 64, in 28 h   |
-| Moonrake     | 200,000   | 69, in 28 h   | 96, in 55 h   |
-| Cradlerail   | 400,000   | 87, in 40 h   | 120, in 78 h  |
-| Hundredheat  | 800,000   | 108, in 58 h  | 144, in 108 h |
-| Frostspire's | 1,600,000 | 135, in 90 h  | 178, in 155 h |
-| Stormcrown's | 3,500,000 | 181, in 132 h | 224, in 200 h |
-| The Choir's  | 7,000,000 | 242, in 192 h | 275, in 256 h |
+| Lamplighter  | 2,500     | 8, in 1.1 h   | 11, in 1.6 h  |
+| Stairwright  | 10,000    | 17, in 3.2 h  | 23, in 4.8 h  |
+| Reefheart    | 30,000    | 30, in 7.2 h  | 38, in 9.4 h  |
+| Ferrypole    | 75,000    | 44, in 12 h   | 65, in 22 h   |
+| Moonrake     | 200,000   | 69, in 23 h   | 98, in 48 h   |
+| Cradlerail   | 400,000   | 88, in 34 h   | 133, in 91 h  |
+| Hundredheat  | 800,000   | 112, in 54 h  | 157, in 122 h |
+| Slowfrost    | 1,600,000 | 144, in 92 h  | 193, in 177 h |
+| Stormcrown's | 3,500,000 | 181, in 138 h | 240, in 233 h |
+| The Choir's  | 7,000,000 | 243, in 208 h | 287, in 292 h |
 
 **Whether the levels on rods hold anybody up (task 5.84).** The level each kind of player is at when they first have the coins for a main rod, and its half of a page where it asks for one:
 
@@ -2295,12 +2295,13 @@ When each has the main rods, by level and hour:
 | ----------- | -------------- | ---------------- | ---------- | --------------------- | ------------------------------------- |
 | Quayside    | none           | 4                | 4          | 4                     | 4                                     |
 | Lamplighter | 6              | 8                | 8          | 8                     | 8                                     |
-| Stairwright | 15             | 16               | 17         | 17                    | 16                                    |
-| Reefheart   | 24             | 28               | 31         | 29                    | 27                                    |
+| Stairwright | 15             | 19               | 17         | 17                    | 16                                    |
+| Reefheart   | 24             | 28               | 30         | 29                    | 27                                    |
 | Ferrypole   | 38             | 44               | 44         | 43                    | 39                                    |
-| Moonrake    | 60             | 66               | 69         | 71                    | 60                                    |
-| Cradlerail  | 78             | 93               | 87         | 88                    | 77                                    |
-| Hundredheat | 98             | 118              | 111        | 106                   | 97, waits 12 min                      |
+| Moonrake    | 60             | 74               | 69         | 72                    | 60                                    |
+| Cradlerail  | 78             | 93               | 88         | 86                    | 80                                    |
+| Hundredheat | 98             | 118              | 112        | 107                   | 100                                   |
+| Slowfrost   | 126            | 151              | 144        | 138                   | 127                                   |
 
 So whoever fishes has the level before the coins, and a level only ever stands in the way of coins that came out of tanks. The last player is one nobody can be, with every tank their level opens given to them. The script now takes the time of each deed as well, 4 to 20 minutes in which nothing is caught.
 

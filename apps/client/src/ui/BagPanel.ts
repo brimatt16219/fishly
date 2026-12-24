@@ -336,7 +336,9 @@ export class BagPanel extends ListPanel {
     }
     this.panel.append(list);
     const hint = this.hint(bag);
-    if (hint && !this.note) this.panel.append(this.text(hint, 'hint'));
+    // Rods take many lines each: what is said of them goes under the last one, to leave them the room.
+    if (hint && !this.note)
+      (this.tab === 'rods' ? list : this.panel).append(this.text(hint, 'hint'));
     if (this.note) this.panel.append(this.text(this.note, 'warning'));
 
     const buttons: HTMLButtonElement[] = [];
