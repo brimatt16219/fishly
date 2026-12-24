@@ -186,10 +186,10 @@ describe('the Springs', () => {
     expect(springsAt(CAVES, every + turns * 2)).toMatchObject({ state: 'still', full: 1 });
   });
 
-  it('have a fish of their own on each side', () => {
+  it('have fish of their own on each side', () => {
     const [one, two] = [idsIn(left, 'pothook-rod'), idsIn(right, 'pothook-rod')];
-    expect(one.filter((id) => !two.includes(id))).toHaveLength(1);
-    expect(two.filter((id) => !one.includes(id))).toHaveLength(1);
+    expect(one.filter((id) => !two.includes(id))).toEqual(['rustcheek', 'bedspring-eel']);
+    expect(two.filter((id) => !one.includes(id))).toEqual(['steamfrill']);
   });
 
   it('leave every other water alone', () => {

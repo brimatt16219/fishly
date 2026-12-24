@@ -329,7 +329,14 @@ function layOut({
                   gear.heavier,
                 );
               const xp = (isClean) =>
-                more * catchXp(area.baseXp, xpOf.get(fish.rarity), isClean, CONTENT.rules, gear.xp);
+                more *
+                catchXp(
+                  water.baseXp ?? area.baseXp,
+                  xpOf.get(fish.rarity),
+                  isClean,
+                  CONTENT.rules,
+                  gear.xp,
+                );
               const brings = {
                 xp: xp(false),
                 cleanXp: xp(true),

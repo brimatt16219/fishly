@@ -538,6 +538,44 @@ Within Emberjaw are sixteen: four in the warm water of the giant's ear, and thre
 
 By `pnpm places`, without bait and without the shorter waits by a lit window and at the end of a dream: within Mistmere 6,810 coins an hour at level 45, 3% below the middle place of its level, where the Fen itself brings 9,280; within Emberjaw 8,630 at level 60, 11,900 at 75 and 13,240 at 90, which is 15%, 23% and 6% above the middle. Nothing in them pays more than the best place outdoors of its level.
 
+### The fish of One Root
+
+**Proposed (task 5.117.2), built.** 17, on one page for the four caves under the old islands, which is there once one of them has been caught. Each cave gives the XP of the island above it: 19, 26, 28 and 32 for a Common fish.
+
+| Fish          | Tier      | Weight, kg  | Coins per kg | Water                     | Prefers     | Fights as                 |
+| ------------- | --------- | ----------- | ------------ | ------------------------- | ----------- | ------------------------- |
+| Snuffback     | Common    | 7 to 34     | 0.5          | The First Water           |             | Drifter, sulker           |
+| Bygone Bream  | Uncommon  | 8 to 46     | 0.89         | The First Water           |             | Circler, drifter          |
+| Taperwhisker  | Rare      | 9 to 75     | 2.08         | The First Water           | Dusk, night | Sulker, diver             |
+| Old Hundredth | Epic      | 9.5 to 160  | 3.13         | The First Water           |             | Drifter, thrasher, sulker |
+| Dimling       | Common    | 0.1 to 0.7  | 25           | The Dull Pool, any colour |             | Drifter, darter           |
+| Blushgill     | Uncommon  | 0.4 to 2.4  | 17           | Rose, gold                |             | Circler, drifter          |
+| Verdigrim     | Rare      | 1.2 to 7    | 21.2         | Rose, green               |             | Sulker, feinter           |
+| Noonday Ray   | Epic      | 4 to 22     | 20.4         | Gold, blue                | Day         | Diver, circler            |
+| Sevenlight    | Legendary | 14 to 70    | 22.8         | Green, blue               | Dusk, night | Circler, feinter, darter  |
+| Steepling     | Common    | 0.15 to 0.9 | 19           | The Heart of the Peat     |             | Drifter, circler          |
+| Stumblefin    | Uncommon  | 0.5 to 3.1  | 13.3         | The Heart of the Peat     |             | Sulker, drifter           |
+| Wickmouth     | Rare      | 2 to 11     | 13.4         | The Heart of the Peat     | Night, dawn | Sulker, feinter           |
+| Tannin King   | Legendary | 16 to 90    | 18           | The Heart of the Peat     |             | Diver, thrasher, sulker   |
+| Twanger       | Common    | 0.3 to 1.7  | 10           | His left and right side   |             | Darter, drifter           |
+| Rustcheek     | Rare      | 3 to 16     | 9.2          | His left side             |             | Sulker, thrasher          |
+| Steamfrill    | Epic      | 8 to 45     | 10           | His right side            |             | Circler, feinter          |
+| Bedspring Eel | Legendary | 20 to 110   | 14.7         | His left side             |             | Darter, circler, diver    |
+
+The four of the First Rods are the heaviest fish of the first hours. The lightest of each is still within the 10 kg of a Driftwood Rod, so a first rod can hook every one of them, and no other rod may be cast there.
+
+By `pnpm places` an hour in a cave is worth about what one on the island above it is, for a player with nothing mastered:
+
+| Cave               | Level | Rod         | Coins, cave | XP, cave | Coins, island | XP, island |
+| ------------------ | ----- | ----------- | ----------- | -------- | ------------- | ---------- |
+| The First Rods     | 3     | Driftwood   | 3,060       | 3,880    | 2,610         | 3,870      |
+| The First Rods     | 10    | Driftwood   | 3,060       | 3,880    | 3,640         | 4,930      |
+| The Borrowed Light | 20    | Stairwright | 3,950       | 6,140    | 3,890         | 6,250      |
+| The Cuttings       | 45    | Ferrypole   | 6,530       | 9,590    | 9,280         | 12,160     |
+| The Springs        | 75    | Moonrake    | 12,380      | 12,590   | 9,380         | 13,680     |
+
+The Cuttings are reckoned with half of their lamps lit, and are as good as the other small places of those levels; the Fen itself has the better of them because its bell counts there.
+
 ### The fish of Emberjaw Caldera
 
 **Built (task 4.10), names, preferences and numbers proposed.** 17, on a page of their own. Each is a thing that somebody needs for a good night: on the shore his bath and what he wears, in the Slowfire his hearth and his smithy, and in the Throat what he swallowed, what he snores and what he dreams. **From Rare up they are asleep,** with their eyes shut, all but the last, which is a toy.
@@ -1607,6 +1645,16 @@ Rules:
 
 - New areas never reset progress, add a second currency, or weaken old rods. Fisch's Second Sea did all three; 76% of about 45,000 poll votes backed removing it, and it was deleted after five months.
 - Shoals drift about the open sea (task 2.9). Proposed: a spot that is fished hard slowly gives less until it recovers. This spreads players out and makes standing still for hours pay less.
+
+### Under the old islands
+
+**Decided (2026-12-24):** a cave under each old island, with one root growing through all of them. No letters, no villain, no boss. **Proposed (task 5.117.2), and built as a first version** for the four oldest; the Ice Larder under Frostspire Reach and what the pieces build are task 5.117.3.
+
+- **What all have in common.** One hue, one pool, a page shared by all. The door asks to see a rod made on its island, looks it over and hands it back, so an old rod opens something for good. The root comes in, passes the water and goes out again towards the next cave, with pale shoots on it that stand closer the nearer it is to the way out; whoever follows it with a hand reads where it goes. In its grip is a piece of a great boat. The root lets go once the player has done what is done in that cave and nowhere else, and the piece floats off. It is each player's own, pays once, and is kept.
+- **The First Rods, under Lanternquay.** Everybody who ever fished from the old quay has laid their first rod here. Candle yellow, and one blue flame in the stern lamp of the boat. Only a Driftwood Rod works, for everybody alike. The lamp comes free after five fish.
+- **The Borrowed Light, under Coral Steps.** Dull rock, and every colour low round one pool. Touch one of four corals, and it lends its light to the bobber for ten minutes, for all to see; each colour brings two fish of its own. The bung comes free for a fish in each colour.
+- **The Cuttings, under Mistmere Fen.** Peat drinks light: one sees as far as a lamp reaches. On nine hooks anybody may leave a lamp, which burns for everybody until dawn, and with every one of them fish bite sooner in the heart, up to 30%. The way on is always the lighter one, by foxfire that shines from the next turn. The rope is made fast in three corners where it is darkest.
+- **The Springs, under Emberjaw Caldera.** The mattress he lies on, from within: rust red, coils as high as towers, and two turquoise pools. Every three minutes the iron groans and he turns over; one pool sinks as the other fills, and everybody moves across. The rudder iron lies at the bottom of one, to be hauled out by its chain while that is dry: 12 seconds alone, 6 for two.
 
 ### The open sea
 
