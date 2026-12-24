@@ -12,6 +12,7 @@
 import type { BreathRules } from './bellowsTypes.ts';
 import type { BirdOdds, BirdRules } from './birdTypes.ts';
 import type { Boss, BossSecret } from './bossTypes.ts';
+import type { CrewId, CrewRules, HaggleRules, ParrotRules } from './crewTypes.ts';
 import type { CupRules } from './cupTypes.ts';
 import type { DreamRules } from './dreamTypes.ts';
 import type { BedRules, Blown, KilnRules, KiteRules } from './emberTypes.ts';
@@ -38,6 +39,7 @@ import type { HuntRules, HuntSecret } from './huntTypes.ts';
 import type { Inside } from './insideTypes.ts';
 import type { LampRules } from './lampTypes.ts';
 import type { Dye } from './maps/dyes.ts';
+import type { MarketRules } from './marketTypes.ts';
 import type { FruitId } from './orchard.ts';
 import type { PasserOdds, PasserRules } from './passerTypes.ts';
 import type { JobRules, PostRules, Town } from './postTypes.ts';
@@ -51,6 +53,7 @@ import type { RaftmarketRules, StopclockRules, WeighhouseRules } from './tradeTy
 import type { ArchesRules, DawdlerRules } from './wanderTypes.ts';
 
 export type * from './birdTypes.ts';
+export type * from './crewTypes.ts';
 export type * from './cupTypes.ts';
 export type * from './dreamTypes.ts';
 export type * from './frostTypes.ts';
@@ -92,6 +95,7 @@ export const AREA_IDS = [
   'mistmere-within',
   'emberjaw-within',
   'low-harbour',
+  'undersold',
   'pot-luck',
   'off-the-top',
   'near-isles',
@@ -574,6 +578,8 @@ export type Earn =
   | { by: 'blown' }
   /** Given for fish at a stall of Raftmarket (`raftmarket.ts`). Nothing gives it by itself. */
   | { by: 'swap' }
+  /** Bought at a stall of Undersold (`undersold.ts`). `thing` is its own id. Nothing gives it by itself. */
+  | { by: 'stall'; thing: string }
   /** Bought out of the hatch of Frostspire Reach that opens only in a blizzard (`frost.ts`). Nothing gives it by itself. */
   | { by: 'whiteout' }
   /** All of these fish caught, which belong together: `name` as in "the fish of the marrow". */
@@ -592,7 +598,11 @@ export type Earn =
   | { by: 'boss'; boss: string; wins: number; unhurt?: true }
   /** One of the great fish of a hunt landed so many times, or so many different ones. */
   | { by: 'hunt'; hunt: string; landings: number }
-  | { by: 'hunts'; kinds: number };
+  | { by: 'hunts'; kinds: number }
+  /** This rank with one of the crews of Lashings (`places/crews`). */
+  | { by: 'crew'; crew: CrewId; rank: number }
+  /** So many things had of Jethro Knockdown for the least he takes. */
+  | { by: 'bargains'; count: number };
 
 /** A few words to wear under one's name, for something other than mastering a fish. */
 export interface Title {
@@ -625,6 +635,8 @@ export interface HiddenPlace {
   dream?: string;
   /** The hours of the day at which there is anything to it, and what is said at any other. */
   hours?: { from: number; to: number; else: string };
+  /** It shows only from a cap of Toadstools that has sunk so many steps, and what is said until then. */
+  low?: { cap: string; steps: number; else: string };
   /** What is to be seen there during those hours. */
   shows?: { model: string; x: number; y: number; z: number; turn: number };
   /** It takes the flame of the lantern that the mist of its island asks for. */
@@ -1254,6 +1266,8 @@ export interface Content {
   cups: CupRules;
   homes: HomeRules;
   dreams: DreamRules;
+  /** Undersold, the night market below the harbour. */
+  market: MarketRules;
   lamps: LampRules;
   titles: readonly Title[];
   /** Emotes, seats, friends and trading. */
@@ -1283,6 +1297,9 @@ export interface Content {
   jobs: JobRules;
   post: PostRules;
   hazards: HazardRules;
+  crews: CrewRules;
+  haggle: HaggleRules;
+  parrot: ParrotRules;
 }
 
 // ---------------------------------------------------------------- looks
@@ -1449,7 +1466,8 @@ export type WayKey =
   | { by: 'bell' }
   | { by: 'breath' }
   | { by: 'awake'; boss: string }
-  | { by: 'quest'; quest: string }
+  /** A quest finished, or with `step`, come as far as that step of it, counted from 0. */
+  | { by: 'quest'; quest: string; step?: number }
   | { by: 'puzzle'; puzzle: string };
 
 /**
@@ -1814,6 +1832,8 @@ export type Boat = {
   posts: readonly DeckPost[];
   /** It has sails: two more models, `-set` for under way and `-furled` for lying still. */
   sails?: true;
+  /** One sees through it, and it leaves no wake. */
+  ghost?: true;
 } & ({ soldIn: AreaId; price: number; earn?: undefined } | { soldIn: null; price: 0; earn: Earn });
 
 /** A place where a boat lies when it is called. `turn` is in degrees, 0 with its bow to +z. */
@@ -1930,6 +1950,11 @@ export interface Townsperson extends Place {
   neck?: number;
   /** The hours they sleep, if they do: chin on chest, where they are. A talk wakes them for a while. */
   asleep?: readonly TimeOfDay[];
+  /**
+   * Where they are instead for a player who has finished a quest, and for good.
+   * Such a one stands in nobody's way, as the map is the same for everybody.
+   */
+  later?: { quest: string; x: number; y: number; z: number; turn: number };
 }
 
 /** Every island's townsfolk, and how near a player comes before they speak. */
@@ -1981,9 +2006,10 @@ export interface GuideRules {
 /**
  * An errand is one small favour, a chain several steps for one prize, a main
  * quest the tale of a place, a riddle the long one across every island, and a
- * deed the small adventure that a main rod asks for (`deeds.ts`).
+ * deed the small adventure that a main rod asks for (`deeds.ts`). A job is one of a crew's,
+ * which is never in the list of quests and may come again (`crewTypes.ts`).
  */
-export const QUEST_KINDS = ['errand', 'chain', 'main', 'riddle', 'deed'] as const;
+export const QUEST_KINDS = ['errand', 'chain', 'main', 'riddle', 'deed', 'job'] as const;
 export type QuestKind = (typeof QUEST_KINDS)[number];
 
 /** Somewhere a quest leads: a spot in the world, with the height of the ground there. */
@@ -2110,6 +2136,8 @@ export type QuestTask =
       sight?: QuestSight;
     }
   | { by: 'solve'; puzzle: string }
+  /** Cast something somewhere: a letter, into the net beside another rock. The spot is in water. */
+  | { by: 'post'; x: number; z: number; reach: number }
   /** Catch so many moths in Mothwick Wood. */
   | { by: 'net'; count: number }
   /** Have the diving bird bring up so many fish (`bird.ts`). It comes along for as long as the step lasts. */

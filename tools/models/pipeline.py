@@ -122,6 +122,7 @@ MODULES = (
     "orrowen",
     "place_lashings",
     "place_lashings_folk",
+    "place_lashings_crews",
     "weather_gear",
     "place_swelter",
     "place_swelter_things",
@@ -130,6 +131,11 @@ MODULES = (
     "place_swelter_insides",
     "place_swelter_more",
     "place_swelter_rods",
+    "place_seven_alone",
+    "place_toadstools",
+    "place_sea_marks",
+    "undersold",
+    "undersold_folk",
 )
 COLLECTION = "Fishly models"
 # Space between models where they stand in the Blender scene, for looking at.

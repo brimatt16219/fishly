@@ -1017,7 +1017,16 @@ export class PlayerStore {
    */
   async make(
     who: Who,
-    { id, makes, parts, coins, xp }: Pick<Recipe, 'id' | 'makes' | 'parts' | 'coins' | 'xp'>,
+    {
+      id,
+      makes,
+      parts,
+      coins,
+      xp,
+    }: Pick<Recipe, 'id' | 'parts' | 'coins' | 'xp'> & {
+      /** The clothes of a stall of Undersold are kept as a guild's gifts are. */
+      makes: Omit<Recipe['makes'], 'kind'> & { kind: Recipe['makes']['kind'] | 'look' };
+    },
     times: number,
     fish: readonly string[],
   ): Promise<void> {
@@ -1497,11 +1506,14 @@ export class PlayerStore {
       pay,
       things = [],
       counted = false,
+      price = 0,
     }: {
       given?: readonly string[];
       pay?: Pay;
       things?: readonly Thing[];
       counted?: boolean;
+      /** Coins that go for it. */
+      price?: number;
     } = {},
   ): Promise<void> {
     await this.change(who, async (tx, playerId) => {
@@ -1520,6 +1532,7 @@ export class PlayerStore {
         .returning({ questId: quests.questId });
       if (kept.length === 0) throw new Error(`Player ${playerId} has finished ${questId} already`);
       await handOver(tx, playerId, given);
+      if (price > 0) await coinsChange(tx, playerId, -price, `quest ${questId}`);
       if (pay) await payOut(tx, playerId, pay, `quest ${questId}`);
       await giveThings(tx, playerId, things);
     });

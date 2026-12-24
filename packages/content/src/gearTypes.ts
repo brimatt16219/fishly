@@ -75,6 +75,10 @@ export interface GearGives {
   xp?: number;
   /** The chance that a second fish of the same water comes up with the first. */
   second?: number;
+  /** The chance that another of the very same kind comes up with it. It counts with `second` towards the most of both. */
+  again?: number;
+  /** After a bite that was let go by, the next fish is so many times as likely to be a Giant. */
+  knock?: number;
   /** The chance that a bite leaves the bait, and how many times as strong bait is. */
   bait?: { kept: number; stronger: number };
   /** Times as many parts. Never relics. */

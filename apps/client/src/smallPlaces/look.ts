@@ -1,0 +1,207 @@
+import { SEA } from '@fishly/content';
+import type { PlaceLook } from '../fen/look';
+import { HOURS_PER_DAY, type Rgb, wrapHour } from '../sky/dayCycle';
+import type { PlaceWater } from '../water/Water';
+
+/**
+ * The light and the water of small places that have their own. A new one is a
+ * line in `LOOKS`: a look for the day, the two halves of the twilight and the
+ * night, and how far out it is felt. It is only a look; the clock is the same
+ * as everywhere.
+ */
+const hex = (value: number): Rgb => [
+  ((value >> 16) & 255) / 255,
+  ((value >> 8) & 255) / 255,
+  (value & 255) / 255,
+];
+
+interface SmallLook {
+  day: PlaceLook;
+  dusk: PlaceLook;
+  night: PlaceLook;
+  water: PlaceWater;
+  /** Metres from its middle at which a boat first sees some of it, and from which it is whole. */
+  from: number;
+  whole: number;
+}
+
+/** Seven Alone: a noon in pale gold that goes on too long, on water as clear as a glass. */
+const SEVEN_DAY: PlaceLook = {
+  light: 1.06,
+  ambient: 1.04,
+  saturation: 1.08,
+  tint: [1.03, 1.01, 0.96],
+  sun: hex(0xffe9b8),
+  sunShare: 0.55,
+  sky: hex(0xc8ece4),
+  skyShare: 0.35,
+  shafts: 0.6,
+  mist: 0,
+  mistTop: 1,
+  mistColor: hex(0xf4e6c8),
+  glow: hex(0xc4f0e4),
+  glowShare: 0.35,
+  lanterns: 0,
+  houses: 0,
+  bell: 0,
+};
+const SEVEN_DUSK: PlaceLook = {
+  ...SEVEN_DAY,
+  light: 0.98,
+  ambient: 1.08,
+  tint: [1.04, 0.98, 1],
+  sun: hex(0xffb487),
+  sunShare: 0.5,
+  sky: hex(0xb890c0),
+  skyShare: 0.45,
+  mistColor: hex(0xf0b8a0),
+  glow: hex(0xf2a890),
+  glowShare: 0.45,
+  lanterns: 1,
+};
+const SEVEN_NIGHT: PlaceLook = {
+  ...SEVEN_DAY,
+  light: 0.94,
+  ambient: 1.12,
+  tint: [0.98, 1, 1.05],
+  sun: hex(0xb0c8f0),
+  sunShare: 0.5,
+  sky: hex(0x3a4a8a),
+  skyShare: 0.5,
+  glow: hex(0x36508a),
+  glowShare: 0.5,
+  lanterns: 1,
+};
+
+/** Toadstools: an evening under a violet roof at any hour, lit from below. */
+const TOADS_DAY: PlaceLook = {
+  light: 0.62,
+  ambient: 0.9,
+  saturation: 1.12,
+  tint: [0.98, 0.98, 1.08],
+  sun: hex(0xc8a8ff),
+  sunShare: 0.6,
+  sky: hex(0x5f78b8),
+  skyShare: 0.6,
+  shafts: 0.9,
+  mist: 0.14,
+  mistTop: 1.2,
+  mistColor: hex(0x7a8fd0),
+  glow: hex(0x5a6fc0),
+  glowShare: 0.75,
+  lanterns: 1,
+  houses: 0,
+  bell: 0,
+};
+const TOADS_DUSK: PlaceLook = {
+  ...TOADS_DAY,
+  light: 0.66,
+  ambient: 0.96,
+  sun: hex(0xff9ad0),
+  sunShare: 0.45,
+  sky: hex(0x6a5ab0),
+};
+const TOADS_NIGHT: PlaceLook = {
+  ...TOADS_DAY,
+  light: 0.84,
+  ambient: 1.12,
+  sun: hex(0x9fa8ff),
+  sky: hex(0x3f4a98),
+  skyShare: 0.55,
+  mistColor: hex(0x4a5aa8),
+  glow: hex(0x33408a),
+};
+
+const LOOKS: Readonly<Record<string, SmallLook>> = {
+  'seven-alone': {
+    day: SEVEN_DAY,
+    dusk: SEVEN_DUSK,
+    night: SEVEN_NIGHT,
+    water: {
+      shallow: 0xb4f0dc,
+      mid: 0x6cd8cc,
+      deep: 0x2fa8b4,
+      abyss: 0x1f6f94,
+      foam: 0xfffdf0,
+      limits: [0.75, 1.9, 3.4],
+      lively: 0.7,
+    },
+    from: 74,
+    whole: 42,
+  },
+  toadstools: {
+    day: TOADS_DAY,
+    dusk: TOADS_DUSK,
+    night: TOADS_NIGHT,
+    water: {
+      shallow: 0x5fc8c0,
+      mid: 0x2f9aa8,
+      deep: 0x245f8a,
+      abyss: 0x2a3a78,
+      foam: 0xd8fff4,
+      limits: [0.4, 1, 1.9],
+      // A bog lies quite still.
+      lively: 0.12,
+    },
+    from: 58,
+    whole: 27,
+  },
+};
+
+const HOURS: readonly (readonly [hour: number, look: 'day' | 'dusk' | 'night'])[] = [
+  [0, 'night'],
+  [4.8, 'night'],
+  [6.2, 'dusk'],
+  [7.8, 'day'],
+  [17, 'day'],
+  [18.6, 'dusk'],
+  [19.6, 'dusk'],
+  [21, 'night'],
+  [HOURS_PER_DAY, 'night'],
+];
+
+const mix = (a: number, b: number, t: number): number => a + (b - a) * t;
+
+/** One look on its way to another. */
+export function blend(a: PlaceLook, b: PlaceLook, t: number): PlaceLook {
+  const out: Record<string, number | Rgb> = {};
+  for (const [key, from] of Object.entries(a) as [keyof PlaceLook, number | Rgb][]) {
+    const to = b[key];
+    out[key] =
+      typeof from === 'number' || typeof to === 'number'
+        ? mix(from as number, to as number, t)
+        : [mix(from[0], to[0], t), mix(from[1], to[1], t), mix(from[2], to[2], t)];
+  }
+  return out as unknown as PlaceLook;
+}
+
+function lookAt(look: SmallLook, hour: number): PlaceLook {
+  const now = wrapHour(hour);
+  const next = Math.max(
+    1,
+    HOURS.findIndex(([at]) => at > now),
+  );
+  const [fromAt, from] = HOURS[next - 1] ?? [0, 'night'];
+  const [toAt, to] = HOURS[next] ?? [HOURS_PER_DAY, 'night'];
+  return blend(look[from], look[to], (now - fromAt) / (toAt - fromAt));
+}
+
+const PLACED = Object.entries(LOOKS).map(([id, look]) => {
+  const { x = 0, z = 0 } = SEA.places.find((place) => place.id === id) ?? {};
+  return { id, x, z, look };
+});
+
+/** The look and the water of the small place about a spot, and how much of it there is, 0 to 1. */
+export function smallPlace(
+  hour: number,
+  x: number,
+  z: number,
+): { look: PlaceLook; share: number; water: PlaceWater } | undefined {
+  for (const { x: atX, z: atZ, look } of PLACED) {
+    const far = Math.hypot(x - atX, z - atZ);
+    if (far >= look.from) continue;
+    const t = Math.min(1, (look.from - far) / (look.from - look.whole));
+    return { look: lookAt(look, hour), share: t * t * (3 - 2 * t), water: look.water };
+  }
+  return undefined;
+}

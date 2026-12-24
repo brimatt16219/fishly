@@ -64,6 +64,8 @@ export interface InsideShowOptions {
   /** How a room looks that is another in every dream (`caldera/DreamShow.ts`). */
   dreamt?: (room: string) => Partial<RoomLook> | undefined;
   ask: (request: DoorRequest) => void;
+  /** The door that wants the word of the night: asks for it, if anybody is behind it now, and says it. */
+  word?: { ask: () => boolean; said: () => void };
   say: (words: string) => void;
   /** Darkens the picture for so many seconds, from now. */
   darken: (seconds: number) => void;
@@ -176,10 +178,12 @@ export class InsideShow {
   /** The files and the rooms to have ready for a player at a spot: the one they are in, and those behind doors near them. */
   wanted(at: { x: number; z: number }): { packs: string[]; rooms: RoomsWanted } {
     const here = this.at(at);
-    const near = this.doors.filter(
-      ({ room, x, z }) =>
-        room === here?.room.id && Math.hypot(x - at.x, z - at.z) < (here ? 60 : FETCH_WITHIN),
-    );
+    // What is behind a word is sent for once they have it: everybody passes the old boat.
+    const isWaited = ({ door, side }: Threshold): boolean =>
+      side === 'b' || !door.opens?.word || this.options.done().word === true;
+    const near = this.doors
+      .filter((one) => one.room === here?.room.id && isWaited(one))
+      .filter(({ x, z }) => Math.hypot(x - at.x, z - at.z) < (here ? 60 : FETCH_WITHIN));
     const packOf = ({ pack }: Inside): string => `inside-${pack}`;
     const rooms = near
       .filter(({ x, z }) => Math.hypot(x - at.x, z - at.z) < BUILD_WITHIN)
@@ -212,11 +216,16 @@ export class InsideShow {
     if (this.isWaiting(seconds)) return;
     const { door, side } = threshold;
     if (!isOpen(threshold, this.options.done())) {
+      if (door.opens?.word && this.options.word?.ask()) {
+        this.options.play('latch');
+        return;
+      }
       this.options.play('rattle');
       this.options.say(door.shut ?? 'It is shut.');
       return;
     }
     this.asked = { door: door.id, until: seconds + ANSWER_WITHIN };
+    if (door.opens?.word && side === 'a') this.options.word?.said();
     this.options.play(SOUNDS[door.kind]);
     this.options.darken(DARK_SECONDS[door.kind]);
     this.options.ask({ type: 'through', door: door.id, side });

@@ -132,8 +132,8 @@ function checkHomes({ homes, areas, bell }: Content, problems: string[]): void {
 }
 
 function checkOpens(entry: Entry, opens: Opens, content: Content): void {
-  const { quest, found, time, dreams, rains } = opens;
-  if (!quest && found === undefined && !time && !dreams && !rains?.length) {
+  const { quest, found, time, dreams, rains, word } = opens;
+  if (!quest && found === undefined && !time && !dreams && !rains?.length && !word) {
     entry.fail('what opens it is nothing.');
   }
   if (time?.length === 0) entry.fail('it opens at no hour.');

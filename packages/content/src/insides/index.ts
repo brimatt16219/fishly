@@ -5,6 +5,7 @@ import { FEN_INSIDES } from './fenInsides.ts';
 import { FROST_INSIDES } from './frostInsides.ts';
 import { QUAY_INSIDES } from './quayInsides.ts';
 import { SWELTER_INSIDES } from './swelterInsides.ts';
+import { UNDERSOLD_INSIDES } from './undersoldInsides.ts';
 
 /**
  * Every inside of the game, and where its rooms lie. No chart shows them and
@@ -19,6 +20,7 @@ export const INSIDES: readonly Inside[] = [
   ...EMBER_INSIDES,
   ...FROST_INSIDES,
   ...SWELTER_INSIDES,
+  ...UNDERSOLD_INSIDES,
 ];
 
 /** The first row of rooms lies here, past the sea and everything else that is off the chart. */

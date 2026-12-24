@@ -43,6 +43,8 @@ export interface Opens {
   dreams?: true;
   /** All of these rains let back in at the temple of Swelter (`temple.ts`). */
   rains?: readonly RainId[];
+  /** Tonight's word said to whoever is behind it (`undersold.ts`): it holds until the next night. */
+  word?: true;
 }
 
 export interface InsideDoor {

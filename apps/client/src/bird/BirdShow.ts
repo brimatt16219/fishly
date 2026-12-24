@@ -478,7 +478,8 @@ export class BirdShow {
     });
   }
 
-  private readonly snap = (spot: THREE.Vector3): void => {
+  /** Puts a spot on whole pixels of the picture, as the camera stands in this frame. */
+  readonly snap = (spot: THREE.Vector3): void => {
     const [right, up, toward] = this.axes;
     const on = (value: number): number =>
       (Math.round(value * this.perMetre - 0.5) + 0.5) / this.perMetre;

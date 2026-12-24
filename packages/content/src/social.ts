@@ -13,6 +13,31 @@ const EMOTES: readonly Emote[] = [
   { id: 'sit', name: 'Sit', seconds: 0 },
   // At the great shell of Coral Steps, which cannot help but answer (`hunts.ts`).
   { id: 'yawn', name: 'Yawn', seconds: 2.8, handsFree: true, apart: true },
+  // The tools of the three crews of Lashings (`places/crews`). They do nothing, and everybody sees it.
+  {
+    id: 'bail',
+    name: 'Bail',
+    seconds: 3.2,
+    handsFree: true,
+    earn: { by: 'crew', crew: 'bailers', rank: 4 },
+    holds: 'bucket',
+  },
+  {
+    id: 'map',
+    name: 'Read map',
+    seconds: 4,
+    handsFree: true,
+    earn: { by: 'crew', crew: 'searchers', rank: 4 },
+    holds: 'map',
+  },
+  {
+    id: 'toast',
+    name: 'Toast',
+    seconds: 2.8,
+    handsFree: true,
+    earn: { by: 'crew', crew: 'overdue', rank: 4 },
+    holds: 'mug',
+  },
 ];
 
 /** Benches seat two. The dock edges were checked against the walk map: water below, boards behind, nothing in the way. */

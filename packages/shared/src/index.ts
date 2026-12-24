@@ -3,6 +3,7 @@
  * deterministic: fixed inputs give fixed outputs, with seeded randomness and
  * no clock.
  */
+
 export {
   type AltarMessage,
   type AltarProblem,
@@ -167,6 +168,7 @@ export {
   readBossRequest,
 } from './boss/messages.ts';
 export { Stir } from './boss/stir.ts';
+export * from './caps.ts';
 export { castDistance, castLanding, castRulesWith, chargeAfter } from './cast.ts';
 export {
   type Catch,
@@ -199,6 +201,29 @@ export {
   readChatRequest,
 } from './chat.ts';
 export { type BotHand, bestCourse, sailCourse } from './courseBot.ts';
+export {
+  anHour,
+  type CrewMessage,
+  type CrewPlayer,
+  type CrewProblem,
+  type CrewRanks,
+  type CrewRequest,
+  type CrewState,
+  type CrewView,
+  crewRank,
+  crewRecord,
+  fillJobs,
+  hasWork,
+  type JobView,
+  jobPay,
+  newCrewState,
+  type OpenJob,
+  planOf,
+  readCrewRecord,
+  readCrewRequest,
+  swapsLeft,
+  writeCrewRecord,
+} from './crews.ts';
 export * from './cups.ts';
 export {
   byTheWater,
@@ -334,6 +359,28 @@ export {
   tanksOpen,
   weekOf,
 } from './guild.ts';
+export {
+  type Barrow,
+  firstPrice,
+  HAGGLE_RECORD,
+  type Haggled,
+  type HaggleView,
+  type Haggling,
+  isBargain,
+  layOut,
+  type Mood,
+  makeOffer,
+  moodOf,
+  offered,
+  purseWords,
+  readBarrow,
+  said,
+  soldOff,
+  turnAway,
+  viewOf,
+  visitAt,
+  writeBarrow,
+} from './haggle.ts';
 export {
   BELLOWS_AT,
   type Floor,
@@ -480,6 +527,22 @@ export {
 } from './look.ts';
 export { luckMultiplier, tierChances } from './luck.ts';
 export {
+  halfOf,
+  type MarketBuyer,
+  type MarketMessage,
+  type MarketProblem,
+  type MarketRequest,
+  type MarketWord,
+  nightAfter,
+  readMarketRequest,
+  sayWord,
+  swallowedBy,
+  wallOf,
+  waresOn,
+  whyNotSold,
+  wordOfNight,
+} from './market.ts';
+export {
   type CaughtFish,
   CLOSE_HELD,
   CLOSE_RELOAD,
@@ -569,6 +632,7 @@ export {
   FACES,
   FINDINGS_RECORD,
   freshPuzzle,
+  hasReached,
   holdsNow,
   isTicked,
   isWithPerson,
@@ -611,6 +675,7 @@ export {
   touchPuzzle,
   type WithPerson,
   waitLeft,
+  whereNow,
 } from './quests.ts';
 export {
   berthOf,
@@ -852,6 +917,7 @@ export {
   weatherKind,
 } from './weather.ts';
 export {
+  bandOf,
   dealWeek,
   prizeParts,
   readWeekRequest,

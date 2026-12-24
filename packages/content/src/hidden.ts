@@ -7,11 +7,13 @@ import { CORAL_HIDDEN, CORAL_TITLES } from './insides/coralTale.ts';
 import { EAR_HIDDEN, EAR_TITLES } from './insides/emberTale.ts';
 import { FEN_WITHIN_HIDDEN, FEN_WITHIN_TITLES } from './insides/fenTale.ts';
 import { QUAY_HIDDEN, QUAY_TITLES } from './insides/quayTale.ts';
+import { UNDERSOLD_HIDDEN, UNDERSOLD_TITLES } from './insides/undersoldTale.ts';
 import { LEVEL_TITLES } from './levelTitles.ts';
 import { JAW } from './maps/emberjawCaldera.ts';
 import { NOTICING_TITLES } from './noticingQuests.ts';
 import { ORROWEN_TITLES } from './orrowenGear.ts';
 import { BELLOWS_HIDDEN } from './places/bellowsFolk.ts';
+import { CREW_TITLES } from './places/crews/crews.ts';
 import { EMBER_HIDDEN } from './places/emberQuests.ts';
 import { FAR_HIDDEN } from './places/farQuests.ts';
 import { LASHINGS_HIDDEN, LASHINGS_TITLES } from './places/lashingsQuests.ts';
@@ -19,7 +21,9 @@ import { LOOKOUT_TITLES } from './places/lookout.ts';
 import { ISLES_HIDDEN } from './places/midwayHidden.ts';
 import { NEAR_HIDDEN } from './places/nearQuests.ts';
 import { QUARTERHOLM_HIDDEN } from './places/quarterholmGives.ts';
+import { SEVEN_HIDDEN } from './places/sevenFolk.ts';
 import { SLAGWATER_HIDDEN } from './places/slagwaterFolk.ts';
+import { TOAD_HIDDEN } from './places/toadFolk.ts';
 import { SEA } from './sea.ts';
 import { SWELTER_HIDDEN } from './swelterFolk.ts';
 import { SWELTER_MORE_HIDDEN, SWELTER_TITLES } from './swelterTale.ts';
@@ -41,6 +45,7 @@ const at = (x: number, y: number, z: number, reach: number) => ({
  */
 export const HIDDEN_PLACES: readonly HiddenPlace[] = [
   ...QUAY_HIDDEN,
+  ...UNDERSOLD_HIDDEN,
   ...CORAL_HIDDEN,
   ...ISLES_HIDDEN,
   {
@@ -141,6 +146,8 @@ export const HIDDEN_PLACES: readonly HiddenPlace[] = [
   ...FROST_HIDDEN,
   ...SWELTER_HIDDEN,
   ...SWELTER_MORE_HIDDEN,
+  ...SEVEN_HIDDEN,
+  ...TOAD_HIDDEN,
   ...EAR_HIDDEN,
 ];
 
@@ -165,6 +172,7 @@ export const TITLES: readonly Title[] = [
   },
   { id: 'tenth-lamp', name: 'Lamp of Ten', earn: { by: 'quest', quest: 'a-step-down' } },
   ...QUAY_TITLES,
+  ...UNDERSOLD_TITLES,
   ...CORAL_TITLES,
   ...FEN_WITHIN_TITLES,
   ...CALDERA_TITLES,
@@ -184,4 +192,5 @@ export const TITLES: readonly Title[] = [
   ...NOTICING_TITLES,
   ...LOOKOUT_TITLES,
   ...LEVEL_TITLES,
+  ...CREW_TITLES,
 ];

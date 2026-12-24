@@ -11,6 +11,7 @@ import {
   type Boat,
   CHARMS,
   type Charm,
+  CREW_RULES,
   type Earn,
   FISH,
   GUILDS,
@@ -153,6 +154,8 @@ export function earnWords(earn: Earn): string {
       return 'Blow it at the kiln on Glasswrack';
     case 'swap':
       return 'Given for fish at Raftmarket';
+    case 'stall':
+      return 'Sold below the harbour, by night, every second one';
     case 'level':
       return `Reach level ${earn.level}`;
     case 'post':
@@ -200,6 +203,13 @@ export function earnWords(earn: Earn): string {
       const where = HUNTS.hunts.find(({ id }) => id === earn.hunt)?.words.where ?? 'at sea';
       return `Land the great fish that comes by ${earn.landings} times. ${where}`;
     }
+    case 'crew': {
+      const crew = CREW_RULES.crews.find(({ id }) => id === earn.crew);
+      const { title, trust = 0 } = crew?.ranks[earn.rank - 1] ?? {};
+      return `Be ${title} with ${(crew?.name ?? '').replace(/^The/, 'the')} of Lashings, at trust ${trust}`;
+    }
+    case 'bargains':
+      return `Have ${earn.count} things of Jethro Knockdown at Lashings for the least he takes`;
     case 'hunts':
       return `Land ${earn.kinds} different great fish as they come by`;
   }

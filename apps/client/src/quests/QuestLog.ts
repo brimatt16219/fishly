@@ -558,6 +558,7 @@ export class QuestLog {
       case 'visit':
       case 'emote':
       case 'still':
+      case 'post':
         return { x: task.x, z: task.z, reach: task.reach };
       case 'sail': {
         // To the mouth of the course, on the side it is entered from.

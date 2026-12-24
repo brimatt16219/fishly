@@ -809,9 +809,60 @@ export const BOAT_WAKES: Readonly<Record<string, readonly number[]>> = {
   'old-galleon': [0xe8fff0, 0x8ff0c0, 0x4fc0a8],
   bathtub: [0xffffff, 0xffe4f2, 0xd8f0ff],
   'paper-ship': [0xf4fbf6, 0xc4ccd8, 0x8a94ac],
+  'overdue-ship': [0xd8fff0, 0x7fdcc4, 0x3aa8a0],
 };
 
 export const BOAT_AURAS: Readonly<Record<string, GearAura>> = {
+  // Cold fire along her rail, mist at her foot, and somebody still going round the deck with a lamp.
+  'overdue-ship': {
+    power: 3,
+    layers: [
+      {
+        motion: 'rise',
+        shapes: ['ember', 'flame', 'flameLeft', 'flame', 'wisp', 'dot'],
+        inks: [
+          [0x5ff0c8, 0xe8fff4],
+          [0x3ac4d8, 0xb8f4ff],
+        ],
+        count: 14,
+        from: 0,
+        to: 1,
+        reach: 26,
+        sway: 3,
+        seconds: 3.4,
+        side: 1,
+        over: 0.5,
+      },
+      {
+        motion: 'run',
+        shapes: ['dot', 'steam', 'steam', 'steam', 'dot'],
+        inks: [
+          [0x7fdcc4, 0xd8fff0],
+          [0x4fb8c4, 0xb8f4ff],
+        ],
+        count: 12,
+        from: 1,
+        to: 0,
+        reach: 4,
+        sway: 4,
+        seconds: 9,
+        side: 1.5,
+        over: -0.7,
+      },
+      {
+        motion: 'ring',
+        shapes: ['wisp', 'dot', 'dot', 'wisp', 'dot', 'dot'],
+        inks: [[0xb8ffe4, WHITE]],
+        count: 6,
+        from: 0.5,
+        to: 0.5,
+        reach: 62,
+        tilt: 0.42,
+        seconds: 26,
+        over: 3.4,
+      },
+    ],
+  },
   // Built to win, and streaks run off it.
   'racing-cutter': {
     power: 1,

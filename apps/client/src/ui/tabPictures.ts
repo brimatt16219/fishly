@@ -153,6 +153,38 @@ export const TAB_PICTURES = {
     '...nnnnnnnn...',
   ],
 
+  // ------------------------------------------------------------------ the crews of Lashings
+  tallies: [
+    '......kk......',
+    '.....k..k.....',
+    '....k....k....',
+    '.nnnnnnnnnnnn.',
+    '.niiiiiiiiiin.',
+    '.niwiwiwiwiin.',
+    '.niwiwiwiwiin.',
+    '.nwwwwwwwwwin.',
+    '.niwiwiwiwiin.',
+    '.niiiiiiiiiin.',
+    '.niwiwiiiiiin.',
+    '.niiiiiiiiiin.',
+    '.nnnnnnnnnnnn.',
+  ],
+  ranks: [
+    'yy............',
+    'yyyy..........',
+    '..yyyy........',
+    '....yyyy......',
+    '......yyyy....',
+    'yy......yyyy..',
+    'yyyy......yyyy',
+    '..yyyy......yy',
+    '....yyyy......',
+    '......yyyy....',
+    '........yyyy..',
+    '..........yyyy',
+    '............yy',
+  ],
+
   // ------------------------------------------------------------------ the quest book
   underWay: [
     '..tttttttttt..',
@@ -844,6 +876,19 @@ export const TAB_PICTURES = {
     '..oyywwwyyoo..',
     '..ooywwwyoo...',
     '....oyyyoo....',
+  ],
+  undersold: [
+    '......tt......',
+    '....tttttt....',
+    '..bbbbbbbbbb..',
+    '.bbbbbbbbbbbb.',
+    'bbbbbbbbbbbbbb',
+    'wwwwwwwwwwwwww',
+    '..............',
+    'yyyyyyyyyyyyyy',
+    '.yyyyyyyyyyyy.',
+    '..............',
+    '...yy.yy.yy...',
   ],
   'low-harbour': [
     '.....ssss.....',

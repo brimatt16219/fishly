@@ -1,4 +1,4 @@
-import { FISH, tierOf, VARIANTS } from '@fishly/content';
+import { FISH, MARKET, tierOf, VARIANTS } from '@fishly/content';
 import { type CaughtFish, fishName } from '@fishly/shared';
 import { keepMoving } from '../effects/auras/picture';
 import { formatWeight } from '../fishing/format';
@@ -54,8 +54,15 @@ export function pictureOf(
   return canvas;
 }
 
+/** Lava leaves gold on a fish. Those of the pool of Undersold have swallowed theirs. */
+const goldWords = (fishId: string): string =>
+  FISH.find(({ id }) => id === fishId)?.area === MARKET.swallowed.area
+    ? 'It had swallowed'
+    : 'And gold stuck to it';
+
 /** What to say of it, a relic before a part. A second fish says all of itself on one line. */
 export function cameWithWords({
+  fishId,
   found = [],
   second,
   helper,
@@ -70,7 +77,7 @@ export function cameWithWords({
           },
         ]
       : []),
-    ...(gold ? [{ words: `And gold stuck to it: ${coins(gold)}` }] : []),
+    ...(gold ? [{ words: `${goldWords(fishId)}: ${coins(gold)}` }] : []),
     ...relicsFirst.map((id) => ({
       id,
       words: `Also: ${thingInPouch(id)?.name ?? id}`,

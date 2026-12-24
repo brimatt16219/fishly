@@ -108,6 +108,19 @@ export const PLACES = [
     levels: [15, 45],
     waters: { 'humming-water': { wait: CONTENT.arches.wait } },
   },
+  {
+    name: 'Seven Alone',
+    area: 'midway-isles',
+    levels: [12, 30],
+    waters: { 'between-neighbours': {} },
+  },
+  // Somebody who keeps still fishes on the way down and then stays by the light. Those in a hurry have the shade.
+  {
+    name: 'Toadstools',
+    area: 'midway-isles',
+    levels: [18, 40],
+    waters: { 'cap-shade': { often: 1 }, 'half-light': { often: 1.5 }, 'toad-light': { often: 4 } },
+  },
   // Water for the first rods. What the town has for the later ones is not built yet.
   { name: 'Lashings', area: 'lashings', levels: [5, 30], waters: { dregs: {} } },
   { name: 'Coral Steps', area: 'coral-steps', levels: [15, 35] },
@@ -118,6 +131,8 @@ export const PLACES = [
     levels: [15, 35],
     waters: { sink: {}, 'cup-wake': { wait: sooner(CONTENT.cups.wait, 0.67), walk: 4 } },
   },
+  // Down there by night alone, and whoever is in may stay.
+  { name: 'Undersold', area: 'undersold', levels: [20, 60], waters: { 'coin-pool': {} } },
   // Behind a door that opens at level 60.
   { name: 'The Low Harbour', area: 'low-harbour', levels: [60, 95], waters: { 'sunk-light': {} } },
   {

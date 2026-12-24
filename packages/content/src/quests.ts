@@ -5,11 +5,13 @@ import { CUP_QUESTS } from './insides/coralTale.ts';
 import { EAR_QUESTS } from './insides/emberTale.ts';
 import { FEN_TALE } from './insides/fenTale.ts';
 import { QUAY_QUESTS } from './insides/quayTale.ts';
+import { UNDERSOLD_QUESTS } from './insides/undersoldTale.ts';
 import { STEPS } from './maps/coralSteps.ts';
 import { CLIFF, LAWN, SAND, TERRACE } from './maps/rows.ts';
 import { NOTICING_QUESTS } from './noticingQuests.ts';
 import { SUNK_LAMPS } from './past.ts';
 import { BELLOWS_QUESTS } from './places/bellowsFolk.ts';
+import { CREW_QUESTS } from './places/crews/people.ts';
 import { EMBER_QUESTS } from './places/emberQuests.ts';
 import { FAR_QUESTS } from './places/farQuests.ts';
 import { LASHINGS_QUESTS } from './places/lashingsQuests.ts';
@@ -17,7 +19,9 @@ import { LOOKOUT_QUESTS } from './places/lookout.ts';
 import { ISLES_QUESTS } from './places/midwayQuests.ts';
 import { NEAR_QUESTS } from './places/nearQuests.ts';
 import { QUARTERHOLM_QUESTS } from './places/quarterholmGives.ts';
+import { SEVEN_QUESTS } from './places/sevenFolk.ts';
 import { SLAGWATER_QUESTS } from './places/slagwaterFolk.ts';
+import { TOAD_QUESTS } from './places/toadFolk.ts';
 import { TRADE_QUESTS } from './places/tradeQuests.ts';
 import { ROOM_BELOW, SEA } from './sea.ts';
 import { SWELTER_QUESTS } from './swelterFolk.ts';
@@ -525,6 +529,7 @@ export const QUESTS: readonly Quest[] = [
   },
   ...CUP_QUESTS,
   ...QUAY_QUESTS,
+  ...UNDERSOLD_QUESTS,
   // ------------------------------------------------------------ Mistmere Fen
   {
     id: 'the-second-bell',
@@ -1086,6 +1091,7 @@ export const QUESTS: readonly Quest[] = [
   ...NEAR_QUESTS,
   ...QUARTERHOLM_QUESTS,
   ...LASHINGS_QUESTS,
+  ...CREW_QUESTS,
   ...FAR_QUESTS,
   ...SLAGWATER_QUESTS,
   ...BELLOWS_QUESTS,
@@ -1094,6 +1100,8 @@ export const QUESTS: readonly Quest[] = [
   ...FROST_QUESTS,
   ...SWELTER_QUESTS,
   ...SWELTER_MORE_QUESTS,
+  ...SEVEN_QUESTS,
+  ...TOAD_QUESTS,
   ...EAR_QUESTS,
   ...TRADE_QUESTS,
   ...NOTICING_QUESTS,

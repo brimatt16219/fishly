@@ -1,4 +1,5 @@
 import { GUILDS } from '../guilds.ts';
+import { OLD_BOAT } from '../insides/undersoldInsides.ts';
 import type { Corner } from '../types.ts';
 import { QUAY_AFLOAT, QUAY_THINGS } from './quayThings.ts';
 import { CLIFF, DECK, LAWN, type Row, SAND } from './rows.ts';
@@ -129,7 +130,8 @@ export const ISLAND_PROPS: readonly Row[] = [
   ['bucket', 14.0, LAWN, 0.4, 10],
   ['flowers', 15.0, LAWN, 0.8, 0, 2],
   ['signpost', 18.6, LAWN, -1.6, -30],
-  ['rowboat', 10.0, SAND + 0.16, 5.7, 80, 2, 1, 8],
+  // Keel up, and shut by day: the way down to Undersold (`undersold.ts`).
+  ['old-boat', OLD_BOAT.x, OLD_BOAT.y, OLD_BOAT.z, OLD_BOAT.turn],
   // The boat dock: rope, crates and buckets, and a gull on the end.
   ['rope-coil', 20.4, DECK, 10.0, 30],
   ['bucket', 21.8, DECK, 14.4, 60],

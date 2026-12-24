@@ -89,7 +89,7 @@ export const KILN: KilnRules = {
       id: 'beads',
       name: 'Bubble',
       says: 'Four small bubbles keep each other company in it.',
-      baits: ['lugworm', 'bread-crust', 'dancing-midge', 'paper-moth', 'lead-dough'],
+      baits: ['lugworm', 'bread-crust', 'dancing-midge', 'paper-moth', 'lead-dough', 'used-worm'],
     },
     {
       id: 'flame',
@@ -101,19 +101,19 @@ export const KILN: KilnRules = {
       id: 'spark',
       name: 'Spark',
       says: 'A spark got in, and has decided to stay.',
-      baits: ['glow-grub', 'hot-crumb', 'glowpaste', 'goldleaf-minnow'],
+      baits: ['glow-grub', 'hot-crumb', 'glowpaste', 'goldleaf-minnow', 'warm-rumour'],
     },
     {
       id: 'flower',
       name: 'Flower',
       says: 'A flower is open in it, whatever the season.',
-      baits: ['sugared-fly', 'changeling-grub', 'fern-moth', 'nectar-drop'],
+      baits: ['sugared-fly', 'changeling-grub', 'fern-moth', 'nectar-drop', 'old-joke'],
     },
     {
       id: 'pearl',
       name: 'Pearl',
       says: 'Something round and white rolls about in it.',
-      baits: ['salted-roe', 'peeler-crab'],
+      baits: ['salted-roe', 'peeler-crab', 'loud-cheese'],
     },
     {
       id: 'minnow',

@@ -1060,12 +1060,14 @@ Fisch's level 1,000 is estimated at hundreds of hours, so this is the same order
 | 10    | Lashings             | Lamplighter | 3,270  | 4,930  | 4,390               | 7,010            |
 | 10    | Kettle Rock          | Lamplighter | 2,990  | 4,850  | 4,060               | 6,570            |
 | 20    | Mothwick Wood        | Stairwright | 5,340  | 7,000  | 7,330               | 9,690            |
+| 20    | Seven Alone          | Stairwright | 5,260  | 7,350  | 7,010               | 9,650            |
 | 20    | Long Legs            | Stairwright | 5,050  | 6,400  | 6,930               | 8,940            |
 | 20    | Drizzle End          | Stairwright | 5,040  | 6,050  | 6,570               | 7,670            |
 | 20    | The Snuffed Light    | Stairwright | 4,910  | 6,200  | 6,580               | 8,130            |
 | 20    | The open sea         | Stairwright | 4,760  | 6,440  | 6,820               | 9,320            |
 | 20    | The Scullery         | Stairwright | 5,030  | 7,270  | 6,570               | 9,210            |
 | 20    | The Whistling Arches | Stairwright | 4,370  | 7,260  | 6,070               | 9,920            |
+| 20    | Toadstools           | Stairwright | 3,990  | 6,090  | 6,040               | 10,110           |
 | 20    | Coral Steps          | Stairwright | 3,890  | 6,280  | 5,510               | 9,250            |
 | 20    | The Dawdler          | Stairwright | 3,840  | 6,240  | 5,730               | 9,910            |
 | 20    | Windfall Orchard     | Stairwright | 3,830  | 6,300  | 5,230               | 8,610            |
@@ -1073,11 +1075,13 @@ Fisch's level 1,000 is estimated at hundreds of hours, so this is the same order
 | 20    | Kettle Rock          | Stairwright | 3,410  | 5,370  | 4,720               | 7,360            |
 | 30    | Mothwick Wood        | Reefheart   | 7,930  | 8,520  | 11,020              | 11,530           |
 | 30    | The open sea         | Reefheart   | 7,780  | 7,860  | 11,340              | 11,160           |
+| 30    | Seven Alone          | Reefheart   | 7,790  | 8,840  | 10,550              | 11,520           |
 | 30    | Long Legs            | Reefheart   | 7,560  | 8,000  | 10,420              | 10,740           |
 | 30    | Quarterholm          | Reefheart   | 7,530  | 8,970  | 9,910               | 11,610           |
 | 30    | Raftmarket           | Reefheart   | 6,780  | 9,810  | 9,170               | 12,700           |
 | 30    | The Scullery         | Reefheart   | 7,470  | 8,770  | 9,750               | 10,960           |
 | 30    | The Whistling Arches | Reefheart   | 6,530  | 8,810  | 9,280               | 12,030           |
+| 30    | Toadstools           | Reefheart   | 5,950  | 7,610  | 9,150               | 12,020           |
 | 30    | Coral Steps          | Reefheart   | 5,800  | 7,620  | 8,380               | 11,170           |
 | 30    | Lashings             | Reefheart   | 5,670  | 7,160  | 7,750               | 9,550            |
 | 30    | The Dawdler          | Reefheart   | 5,600  | 7,610  | 8,670               | 11,890           |
@@ -1637,6 +1641,7 @@ The Sunken Choir is reached by diving, and fishing there is done with a rod from
 - **Lost Property,** in the warehouse. All that the sea mislays, on shelves, with a blue label on everything, and Cordelia Trove behind a counter. The errand Unclaimed takes three things home, and they stay where they are taken: Pip's boat on the pond, a tin cock on the woodcutter's roof, a parasol on Nell's beach.
 - **The low door,** for a late player. An iron door in a stone hood beside the market, three dark lamps over it, warm light under it; and gratings in the market lane that glow after dark. Everybody walks past it from the first day. From level 60, and once they have been to the Caldera, Amos tells what opens it: a light from the great stair, one from the marsh and one from the mountain. They hang there from then on.
 - **The low harbour** below is what the town was built on. All the light that its lamps ever let fall on the water has run down there: a deep green hall round one basin of gold, with lamp posts that stand in it, still lit. Up its steps is a room where everybody who ever lit the town has hung their lamp on the last evening. The player hangs up theirs, and all of them take light, for good.
+- **Undersold** (first version, tasks 5.72.1 and 5.105; the idea and the password decided, values proposed) is a market below the harbour that is there only by night. The way down is under an old boat on the sand, lit round its edge from dusk to dawn. It asks for a word of two halves, such as "Reluctant Soup", which is chalked on one of seven walls in town, another each night, and is the same for everybody in one sea: so one finds it, or a friend tells one and one picks it from two lists. The notice board says on which wall it is. Whoever is below at dawn may stay. Its two rows are lit by what they sell and by a pool. Over each stall hangs a great thing in place of words: a hook, a candle, a hat, a worm, a jar, a float, a fish's bones. Its keepers are four people, a moth in a waistcoat, a toad and a cormorant, and each wants one odd thing. **Half of the goods change with every night** and come back the night after; three rods and two relics are always there. All of it is for coins at one price, for looks, or a small joke; nothing is random, sold out or gone, and nobody needs to come. Prices run from 1 to 120,000 coins, the Two-Faced Relic at 30,000 and the Star Relic at 600,000. The three rods stand behind the main rods that cost as much: _Nightjar_ (120,000, level 50; from dusk to dawn fish bite a fifth sooner), _Second Knock_ (400,000, level 80; let a bite go by, and the next fish is a Giant three times as often) and _Say Again_ (1,750,000, level 130; a fifth of catches come up twice). The last two were 2 and 12 million in the study, and came down by the measure of `docs/research/m5-more-places.md`, with their levels. Four fish live in the pool and nowhere else, on a page of their own; one in five has swallowed 5 to 40 coins, paid on the card, and by `pnpm places` an hour there brings about what the other places of its levels do. No relic copies an enchant, by the owner's choice. One stall is shut and kept for a haggler.
 - **Six hidden places:** the frame; the long rail, which is the quick way down; the harbourmaster, whose card says BACK IN FIVE and who is, at five; a shelf for what is not lost yet; a tenth lamp, to be counted from the gallery; and what one sees looking up through a grating. All six give a title.
 
 Rules:
@@ -1922,6 +1927,14 @@ Proposed (task 5.19): the first of the four late areas, and the example for the 
 
 **Its rods** (section 7): the Sledge Runner keeps a hole open for good; the Shinbone is the steadiest, for the heaviest; the Clearpane minds the hour less; the **Slowfrost**, on the main path at 1,600,000 for half the page, lets frost creep over the fish's marker while the bar is on it and melt while it is off, and after seven seconds the Rimeclad coat, worth five times, is certain. It does so in the waters of the Reach alone, as gold is in lava alone: everywhere else it has to be worth its price without. The Fortieth Step is not sold. It lies in the ice of the lake by the doors, for everybody to walk over, until one is asked to saw it out.
 
+### Seven Alone, Toadstools and the sea marks
+
+Proposed (tasks 5.73.1, 5.73.2 and the marks of 5.73.7). Every name is a placeholder. Both places are near home and ask for no level, and their fish are on the page of the Midway Isles.
+
+- **Seven Alone.** Seven rocks of sand in a ring, a palm and a castaway to each. Each is sure to be the only one, and too polite to say otherwise. A letter goes from rock to rock by rod: a cast that comes down in the net beside the next rock delivers it, and the player turns towards the net by themselves as they wind up. Whoever has had a letter lays a plank back, so the way round opens with the post. After the seventh there is a raft in the middle, a table and strings of lights, and all seven stand round it. Planks and supper are each player's own and stay for good. From the first letter on the quest cannot be given up, as one may be standing behind a plank. The secret is behind the captain's leaves: a sound boat with seven seats.
+- **Toadstools.** A ring of eight caps over a bog that is lit from below, let by toads. Six of them go down by 10 cm every 4 seconds under whoever keeps still, 14 steps in all, and up again at 0.8 seconds a step while nobody does. One bog is three waters by how far down one is: the shade of the caps, the half-light from the fifth step, and down by the light from the twelfth, where bites come after 75% of the wait. The room keeps the caps, the same for everybody, and says only which has turned and when. The secret, a door, shows only from the lowest steps of one cap.
+- **The sea marks.** A post, a doorframe, a stone nose, a chain that goes up, a chair on a rock, six steps down, a signpost and a tap that has been left running. Within 14 m of one its fish is 14 times likelier beside the others of its rarity, that rarity at most 1.4 times likelier and never past its ceiling, and bites come after 85% of the wait. What is said of a mark hints at its fish and never names it. They are on no chart. On nights of fog somebody sits on the chair with a light, and is gone once a boat is within 11 m.
+
 ### Swelter
 
 Proposed (task 5.66.1): the jungle island, the first step of four. Every name is a placeholder.
@@ -1958,13 +1971,13 @@ At every parting in the Tangle a **blue flower** stands on the side of the templ
 
 **The temple from inside** (task 5.66.3). Its doors were never locked: in nine years of knocking nobody had pushed. Behind each lies a room with one colour and one trick, in any order and from the first day on, with 2,500 coins and 3,000 XP once in each. What it asks is drawn for each player by who they are, and a page is told only what can be seen or heard.
 
-| Room     | Colour    | The trick                                                                                                                                                               |
-| -------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Drizzle  | pale blue | Drops fall on thirty floor stones. Some ring gold: walk only on those that do not. One that rings sets one back at the door                                             |
-| Downpour | deep blue | One stands on a raft. A chain lets water in: the walls sink past, and at each of four heights a figure can be read. Touch them on the raft, from the lowest up          |
-| Steam    | rose      | Four vents, four plates, four dials. A plate can be read while steam from one of its two vents lies on it, not from both                                                |
-| Dew      | lime      | Five threads that hang one from another. Tilting one takes the next along. All right, and the drops run together into a bowl                                            |
-| Dry      | chalk     | Nothing happens. Whoever stands still for a minute, while a damp spot grows between their feet, hears the first drop                                                    |
+| Room     | Colour    | The trick                                                                                                                                                      |
+| -------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Drizzle  | pale blue | Drops fall on thirty floor stones. Some ring gold: walk only on those that do not. One that rings sets one back at the door                                    |
+| Downpour | deep blue | One stands on a raft. A chain lets water in: the walls sink past, and at each of four heights a figure can be read. Touch them on the raft, from the lowest up |
+| Steam    | rose      | Four vents, four plates, four dials. A plate can be read while steam from one of its two vents lies on it, not from both                                       |
+| Dew      | lime      | Five threads that hang one from another. Tilting one takes the next along. All right, and the drops run together into a bowl                                   |
+| Dry      | chalk     | Nothing happens. Whoever stands still for a minute, while a damp spot grows between their feet, hears the first drop                                           |
 
 None hurts, none has a clock, and the way out is always open. **Each rain that is back** runs over a stone cup at its door outside, for that player and for good. Behind the rooms lies **the round hall**. With all five its wheel turns, for oneself alone, and says what falls into **the cistern behind the fall**, another water for each rain. The **gardener's house**, under a root that has come in and sat down, opens as well.
 
@@ -1980,7 +1993,7 @@ None hurts, none has a clock, and the way out is always open. **Each rain that i
 
 ### Lashings
 
-Proposed (task 5.67.1): the first of the four large places that are no great area, and the only one that is open from the first boat on. Every name is a placeholder. Its whole design is section 2.2 of `docs/research/m5-more-places.md`. What stands so far is the ground, the people and the first water; hauling (5.67.2), the three crews (5.67.3), the tavern, the hold and the tale (5.67.4) and most of its fish (5.67.5) are to come.
+Proposed (tasks 5.67.1, 5.67.3 and 5.116.3): the first of the four large places that are no great area, and the only one that is open from the first boat on. Every name is a placeholder. Its whole design is section 2.2 of `docs/research/m5-more-places.md`. What stands so far is the ground, the people, the first water and the three crews; hauling (5.67.2), the tavern, the hold and the tale (5.67.4) and most of its fish (5.67.5) are to come.
 
 **What it is.** A town of old pirates who hid everything so well that they have been looking for it ever since, on eleven wrecks tied in a ring, because none of them floats by herself. Where the twelfth should lie is a quay with a sign that points up. She kept sinking, so they hung her over the lagoon, and she drips.
 
@@ -1995,9 +2008,27 @@ Proposed (task 5.67.1): the first of the four large places that are no great are
 
 **The first ten minutes.** Masts stand in the sea like the lamps of a lane, and no hazard lies on the way. The camera flies over the ring at the first landing. Wren tells a visitor to go once round and to fish off any edge. Orlo Brack, who is deaf, whispers at the top of his voice about three leaks: three corks, three fish out of the Dregs, 260 coins. The Purser buys fish.
 
-**The people** are seven, old, polite and sorry, and each has one odd thing that they never explain: Wren Orlop has never stood on anything that keeps still; Captain Brack of the Bailers hears no answer; Captain Maybury of the Searchers holds her map upside down; Mercy Windlass pours two cups every evening; Tully Splice will not have the word "nail" said; Nettie Broadbowl cooks for the living and the dead out of one pot; and the Purser, a parrot, keeps his captain's cabin quiet, who has been dead for nine years. Nobody has told him. That there are three crews, and that the third gangway is hauled in, one hears and sees; ranks come with task 5.67.3.
+**The people** are ten, old, polite and sorry, and each has one odd thing that they never explain: Wren Orlop has never stood on anything that keeps still; Captain Brack of the Bailers hears no answer; Captain Maybury of the Searchers holds her map upside down; Mercy Windlass pours two cups every evening; Tully Splice will not have the word "nail" said; Nettie Broadbowl cooks for the living and the dead out of one pot; and the Purser, a parrot, keeps his captain's cabin quiet, who has been dead for nine years. Nobody has told him. Dot Lately, who is late, stands at the third gangway; Jethro Knockdown suffers behind his barrow; and Kek, a gull, is the customs.
 
 **What moves:** the ship sways in steps, more in a wind, and thins out to a scatter of pixels when somebody walks behind her; a candle goes from window to window in her; she drips; smoke, steam, gulls, a pump, washing and a bell. Nothing of this decides anything, so the room is never asked.
+
+**The three crews (built, task 5.67.3; the owner chose crews in the manner of Fisch's pirates, open from the start).** The Bailers keep the town up, the Searchers look for what they hid, and the Overdue died owing. Each has five ranks with a title: Damp, Bailer, Stopper, Plank, Never Sunk; Blinker, Digger, Cornered, Getting Warmer, Found It; Late, Later, Long Overdue, Written Off, Quits. **Trust only grows,** nothing is bought with it, and work for one crew takes nothing away with another, so all three can be finished. The first two have work for anybody from the first landing. The third gangway is let down only for whoever has the last rank with both.
+
+Three jobs lie open with each crew, drawn from 11 to 20 that suit the rank, and one a day may be changed. A job done is paid at once, wherever it ends, and another lies in its place, also after the last rank. What the ranks give, beside the title: a hat, the crew's flag for one's boats, a tool of no power (a bucket, the map, a mug, as emotes that everybody sees) and a ship: the Patch, which is driven by what she pumps out; Eleven Paces, with a crane in the bow; and the Late Arrival, which one sees through and which leaves no wake. None is the fastest of her size.
+
+A job pays what fishing would have brought in the time it takes away from it, in the farthest area the player fishes in, and a fifth of that for the fishing in it (`pnpm crews`, with minutes that are guesses from the distances):
+
+| Crew      | Beside an hour of fishing | Jobs and hours of work to the last rank |
+| --------- | ------------------------- | --------------------------------------- |
+| Bailers   | 105 to 108%               | 44 jobs, 4 hours                        |
+| Searchers | 103 to 108%               | 60 jobs, 9 hours                        |
+| Overdue   | 104 to 108%               | 53 jobs, 11 hours                       |
+
+The design said 25, 35 and 35 jobs in 6, 15 and 25 hours. Jobs came out shorter than that, so there are more of them and fewer hours.
+
+**Jethro Knockdown (task 5.116.3).** Three things lie on his barrow for eight hours, bait and crafting parts, each player's own. He looks into one's purse first: his price is 1.4 times what a thing is worth for an empty one and 2.2 times for a full one. One offers less, politely, cheekily or rudely; the lower, the more he gives way and the less he can bear, and one word too many has him cover the barrow until the next. Whoever turns to go is called back once, for less. The least he takes does not go by the purse, and his face says how near he is to the end. All of it is drawn once and saved, so coming back changes nothing, and nothing he sells can be sold on for coins. Paying what he asks costs 140 to 220% of the usual price; four polite offers bring it to 92% for a poor player and 143% for a rich one. Ten bargains earn his gold tooth as a bobber.
+
+**The Purser** is told at last, in a tale that Wren begins, and it turns out that he knew. He comes along on a shoulder to four places his captain liked, and after that for twenty minutes whenever he is asked, with remarks.
 
 **What an hour there is worth** (`pnpm places`): with a Lamplighter Rod 3,270 coins and 4,930 XP, 6% and 4% under the middle of its neighbours, with a Stairwright 18% and 9% under, for the Dregs alone. Hauling is meant to make up for that with better rods.
 

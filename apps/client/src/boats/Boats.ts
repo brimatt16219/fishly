@@ -4,12 +4,14 @@ import * as THREE from 'three/webgpu';
 import type { AuraHolder, GearAuras } from '../effects/auras/GearAuras';
 import { boatAura } from '../effects/auras/wearing';
 import { CrestFlag } from '../guild/crestThings';
+import { flagDesign } from '../guild/crewFlag';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import type { BoatView } from '../online/Connection';
 import { Glide } from '../online/Glide';
 import { SternNet } from '../traps/SternNet';
 import { cutaway } from './cutaway';
 import { Follow } from './Follow';
+import { GhostShips } from './ghost';
 import { rideSwell } from './swell';
 import { Wake } from './Wake';
 
@@ -92,7 +94,7 @@ class Afloat {
   private set: THREE.Object3D | undefined;
   private furled: THREE.Object3D | undefined;
 
-  constructor(boat: Boat, models: ModelLibrary) {
+  constructor(boat: Boat, models: ModelLibrary, ghosts: GhostShips) {
     this.boat = boat;
     // Turned first, then tipped, so a boat pitches about its own beam.
     this.root.rotation.order = 'YXZ';
@@ -103,6 +105,7 @@ class Afloat {
       this.set.visible = false;
       this.root.add(this.set, this.furled);
     }
+    if (boat.ghost) ghosts.haunt(this.root, boat);
   }
 
   /** Hangs a spirit lantern at the bow, or takes it in. It is in the Fen's own file, sent for when needed. */
@@ -128,7 +131,7 @@ class Afloat {
     this.flag?.drop();
     this.flag = undefined;
     if (!flag) return;
-    this.flag = new CrestFlag(models, flag === 'plain' ? '' : flag);
+    this.flag = new CrestFlag(models, flagDesign(flag === 'plain' ? '' : flag));
     const { helm, length } = this.boat;
     const stern = -length / 2 + 0.35;
     // On the deck if it goes that far, or as high as the helm stands.
@@ -179,6 +182,7 @@ export class Boats {
   /** The boat the player is aboard, seen through where it hides them. */
   private seenThrough: string | undefined;
   private readonly cut = cutaway();
+  private readonly ghosts = new GhostShips(this.cut.hides);
   private readonly point = new THREE.Vector3();
   /** Where the room's reports put the boat being drawn. */
   private readonly reported: Pose = { x: 0, z: 0, facing: 0 };
@@ -202,7 +206,7 @@ export class Boats {
       this.depart(ownerId);
       const boat = BOATS.find((entry) => entry.id === view.kind);
       if (!boat) return;
-      afloat = new Afloat(boat, this.world.models);
+      afloat = new Afloat(boat, this.world.models, this.ghosts);
       // Known at once to whoever is put aboard in the same moment, before it is first drawn.
       Object.assign(afloat.at, { x: view.x, z: view.z, facing: view.facing });
       this.boats.set(ownerId, afloat);

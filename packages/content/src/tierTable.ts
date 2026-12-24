@@ -18,6 +18,7 @@ import { FISH } from './index.ts';
 import { LEVELS } from './levels.ts';
 import { LOOKS } from './looks.ts';
 import { PARTS } from './parts.ts';
+import { CREW_RULES } from './places/crews/crews.ts';
 import { QUESTS } from './quests.ts';
 import { RAFTMARKET } from './raftmarket.ts';
 import { RECIPES } from './recipes.ts';
@@ -27,6 +28,7 @@ import { lookId, type TieredKind, type TierId, type Tiers, tiersOf } from './tie
 import { TOWNSFOLK } from './townsfolk.ts';
 import { NETS, TRAPS } from './traps.ts';
 import type { LookStylePart } from './types.ts';
+import { MARKET } from './undersold.ts';
 
 let table: Tiers | undefined;
 
@@ -45,6 +47,7 @@ export function tierOf(kind: TieredKind | OtherKind, id: string): TierId | undef
     book: BOOK,
     bosses: BOSSES,
     charms: CHARMS,
+    crews: CREW_RULES,
     cups: CUPS,
     dreams: DREAMS,
     fish: FISH,
@@ -53,6 +56,7 @@ export function tierOf(kind: TieredKind | OtherKind, id: string): TierId | undef
     homes: HOMES,
     levels: LEVELS,
     looks: LOOKS,
+    market: MARKET,
     nets: NETS,
     parts: PARTS,
     quests: QUESTS,

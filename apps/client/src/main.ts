@@ -20,11 +20,13 @@ import {
   type CarrierRules,
   CHARMS,
   type CharacterLook,
+  CREW_RULES,
   CRUST,
   CUPS,
   DAWDLER,
   DREAMS,
   FISH,
+  FLIGHT_ROOMS,
   FLOTSAM,
   FROST,
   type GearEffect,
@@ -42,9 +44,11 @@ import {
   LAMP_ROUND,
   LEVELS,
   LOOKS,
+  MARKET,
   type MistRules,
   NOTICES,
   ORROWEN,
+  PARROT,
   PASSAGES,
   PASSERS,
   PAST_FOLK,
@@ -115,10 +119,12 @@ import {
   type HallMessage,
   HOLD_AT,
   hasOil,
+  hasReached,
   heaviestForStone,
   huntDeeds,
   inside,
   insideOf,
+  isEarned,
   isIndoors,
   isNews,
   isQuick,
@@ -187,7 +193,7 @@ import { Character } from './character/Character';
 import { matters, SUIT_PIECE } from './character/dress';
 import { FACE_PICTURE, FacePortraits } from './character/FacePortraits';
 import { FishingLine, type Flown } from './character/FishingLine';
-import { LookPortraits } from './character/LookPortraits';
+import { LOOK_PICTURE, LookPortraits } from './character/LookPortraits';
 import { DEFAULT_LOOK, randomLook } from './character/look';
 import {
   BOAT_PICTURE,
@@ -272,8 +278,11 @@ import { HoldShow, inHold } from './isles/Hold';
 import { IslesShow } from './isles/IslesShow';
 import { KiteCast } from './kitehook/KiteCast';
 import { KiteRig, watchKitesFrom } from './kitehook/KiteRig';
+import { CrewSide } from './lashings/CrewSide';
 import { LashShow } from './lashings/LashShow';
 import { LASHINGS_WATER, lashingsPlace } from './lashings/look';
+import { lastWords, MarketDesk, wareModel } from './market/MarketDesk';
+import { lookPartOf } from './market/words';
 import { Midway } from './midway/Midway';
 import { ModelLibrary } from './models/ModelLibrary';
 import { PALETTE } from './models/palette';
@@ -324,6 +333,8 @@ import { DAY_LENGTH_SECONDS, formatHour, HOURS_PER_DAY } from './sky/dayCycle';
 import { createLampLevel, lightNearest } from './sky/lamps';
 import { Sky } from './sky/Sky';
 import { Skyglass } from './skyglass/Skyglass';
+import { smallPlace } from './smallPlaces/look';
+import { SmallPlaces } from './smallPlaces/SmallPlaces';
 import { Actor, seatIn } from './social/Actor';
 import { SocialSide } from './social/SocialSide';
 import { SWELTER_WATER, swelterPlace } from './swelter/look';
@@ -371,7 +382,7 @@ import { readSettings, SETTINGS_STORE, type Settings, settingsText } from './ui/
 import { TopBar } from './ui/TopBar';
 import { VisitPanel } from './ui/VisitPanel';
 import { WhisperPanel } from './ui/WhisperPanel';
-import { WARE_TABS, wareWords } from './ui/wareWords';
+import { isShopWare, WARE_TABS, wareWords } from './ui/wareWords';
 import { doneWords } from './ui/weekWords';
 import { createRandom } from './util/random';
 import { Lookout } from './view/Lookout';
@@ -645,7 +656,9 @@ async function start(): Promise<void> {
   if (!drawn) throw new Error('There is nothing to draw');
   const { scene, lamps, plants } = drawn;
   // The character walks up steps and down onto the beach. The gallery is flat.
-  const footing = world ? new Footing(world.ground, world.decks, () => fen?.deck ?? []) : undefined;
+  const footing = world
+    ? new Footing(world.ground, world.decks, () => [...(fen?.deck ?? []), ...(small?.deck ?? [])])
+    : undefined;
   // Walls, deep water and the edges of the dock stop the player, by the same
   // map the room checks moves with. The gallery has no edges.
   const walk = world ? new WalkMap(SEA_MAP) : undefined;
@@ -1144,7 +1157,9 @@ async function start(): Promise<void> {
           time: timeOfDay(sky.hour),
           dreams: dreams?.dreams === true,
           rains: temple?.back ?? [],
+          word: market?.knows === true,
         }),
+        word: { ask: () => market?.ask() === true, said: () => market?.said() },
         past: () => pastRooms?.isPast === true,
         dreamt: (room) => (room === DREAMS.room ? dreams?.look : temple?.look(room)),
         ask: (request) => link.askDoor(request),
@@ -1309,6 +1324,18 @@ async function start(): Promise<void> {
       })
     : undefined;
   if (lashShow) isles?.group.add(lashShow.group);
+  /** Seven Alone, the Toadstools and the sea marks: what of them moves, or is each player's own. */
+  const small = world
+    ? new SmallPlaces({
+        models,
+        sound: (name, x, z, note) => sound.playAt(name, x, z, note === undefined ? {} : { note }),
+        splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
+        ripple: (x, z) => ripple(x, z),
+        stand: (person, turn) => townsfolk?.stand(person, turn),
+        say: (words, lasts) => say(words, lasts),
+      })
+    : undefined;
+  if (small) isles?.group.add(small.group);
   /** The mirror of Skyglass Flats with the shadows on it, and the inside of the wreck. */
   const skyglass = world ? new Skyglass(pipeline.reflection) : undefined;
   const hold = world ? new HoldShow(models, sparks) : undefined;
@@ -2260,6 +2287,8 @@ async function start(): Promise<void> {
   };
   /** Whether a line thrown from where the player stands would land in water here. */
   const isOpenWater = (x: number, z: number): boolean => {
+    // The net that a letter is for is as good as water.
+    if (small?.takesLetter(x, z)) return true;
     if (!works.isThere(walk?.waterAt(x, z))) return false;
     const level = poolLevel(x, z);
     const ground = groundAt(x, z);
@@ -2934,8 +2963,10 @@ async function start(): Promise<void> {
   const stillness = { x: 0, z: 0, seconds: 0 };
   /** The places landed on, as the room has them. */
   let landedOn: readonly string[] = [];
+  /** Every quest there is, and the jobs of the crews of Lashings, which are moved on as quests are. */
+  const allQuests = [...QUESTS, ...CREW_RULES.jobs.map(({ quest }) => quest)];
   const questLog = new QuestLog({
-    quests: QUESTS,
+    quests: allQuests,
     puzzles: PUZZLES,
     requests: REQUESTS,
     people: [...TOWNSFOLK.people, ...PAST_FOLK, ...carriers.flatMap(({ people }) => people)],
@@ -2970,6 +3001,35 @@ async function start(): Promise<void> {
     sky: () => ({ time: timeOfDay(sky.hour), weather: weatherSeen() }),
     still: () => stillness,
   });
+  /** The crews of Lashings, Jethro's barrow, and the Purser on the player's shoulder. */
+  const crewSide = new CrewSide({
+    models,
+    request: (request) => link.askCrew(request),
+    goal: (job) => questLog.underWay().find(({ quest }) => quest.id === job)?.goal,
+    followed: (job) => questLog.followed === job,
+    follow: (job) => {
+      questLog.follow(job);
+      questsDue = true;
+      unfollowRecipe();
+    },
+    say: (words, lasts) => say(words, lasts),
+    announce: (heading, title, lines, isRank) =>
+      banner.announce(heading, title, lines, () => {
+        sound.play('questDone');
+        if (isRank && !settings.lessFlashing) feel.flash('gold');
+      }),
+    play: (effect) => sound.play(effect),
+    changed: () => {
+      const { person } = PARROT;
+      if (crewSide.isAlong) townsfolk?.gone.add(person);
+      else townsfolk?.gone.delete(person);
+      bagPanel.refresh();
+      questPanel.refresh();
+    },
+    snap: birds.snap,
+  });
+  scene.add(crewSide.group);
+  for (const panel of crewSide.panels) document.body.append(panel.element);
   /** What people can notice about the player, all of which this page has been told anyway. */
   const noticed = (): Noticed => {
     const bag = bagPanel.view;
@@ -3003,6 +3063,7 @@ async function start(): Promise<void> {
       },
       huntsHere: heardOf.here,
       huntsOver: heardOf.over,
+      crews: crewSide.ranks,
       friend: near.some(({ id }) => socialMade?.people.isFriend(id)),
     };
   };
@@ -3024,7 +3085,7 @@ async function start(): Promise<void> {
   /** What the player has done besides catching fish, for things earned by it. */
   const deeds = (): Deeds => ({
     level: shownLevel ?? 1,
-    guild: socialMade?.guild.panel.things ?? [],
+    guild: [...(socialMade?.guild.panel.things ?? []), ...(market?.looks ?? [])],
     guildPoints: socialMade?.guild.panel.earned ?? 0,
     chests: chestsDug,
     cards: questPanel.cards,
@@ -3039,6 +3100,8 @@ async function start(): Promise<void> {
     ),
     bosses: bossDeeds(bossShow?.records ?? [], BOSSES),
     hunts: huntDeeds(hunts?.records ?? []),
+    crews: crewSide.ranks,
+    bargains: crewSide.bargains,
   });
   /** A fish somebody asks for: its portrait, or its shape alone until one is in the book. */
   const fishPicture = (fishId: string, variant?: FishVariant): HTMLElement | undefined => {
@@ -3313,6 +3376,7 @@ async function start(): Promise<void> {
       bell: bell.holds(seconds),
       breath: ledgesHold(BREATH, sky.hour),
       awake: bossShow?.ithmere.opensGate,
+      reached: (quest, step) => hasReached(questLog.records, quest, step),
       quests: questLog.done().map(({ id }) => id),
       puzzles: questLog.solved(),
     });
@@ -3326,6 +3390,15 @@ async function start(): Promise<void> {
         bell: false,
         quests: questLog.done().map(({ id }) => id),
         puzzles: questLog.solved(),
+      }),
+    );
+    small?.quests(
+      questLog.records,
+      openWays(SEA_MAP.ways, {
+        bell: false,
+        reached: (quest, step) => hasReached(questLog.records, quest, step),
+        quests: questLog.done().map(({ id }) => id),
+        puzzles: [],
       }),
     );
   };
@@ -3451,7 +3524,7 @@ async function start(): Promise<void> {
         movedOn.push(message.quest);
         break;
       case 'gaveUp': {
-        const giver = QUESTS.find(({ id }) => id === message.quest)?.giver;
+        const giver = allQuests.find(({ id }) => id === message.quest)?.giver;
         const { name } = questPeople.find(({ id }) => id === giver) ?? {};
         const words = GIVEN_UP[Math.floor(Math.random() * GIVEN_UP.length)] ?? '';
         const line = name ? `${name}: "${words}"` : words;
@@ -3460,6 +3533,8 @@ async function start(): Promise<void> {
         break;
       }
       case 'done':
+        // A crew says itself what a job of theirs brought.
+        if (CREW_RULES.jobs.some(({ quest }) => quest.id === message.quest)) break;
         // A new level from its XP has its banner before this, and what it earned after.
         banner.announce(
           'Quest done',
@@ -3534,6 +3609,7 @@ async function start(): Promise<void> {
     questThings?.set(questLog.things(), questLog.pieces());
     questUses = usesOfQuests();
     questsDue = true;
+    crewSide.work.refresh();
     // What a quest earns is listed with the things still to earn.
     bagPanel.refresh();
     hallPanel.refresh();
@@ -3671,6 +3747,7 @@ async function start(): Promise<void> {
     sound: (name) => sound.play(name),
     others: () => others.all,
     player: player.position,
+    hasEarned: (earn) => isEarned(earn, { fish: FISH, book: BOOK }, bookPanel.records, deeds()),
     isFree: () => island !== undefined && !loop.busy && !panelIsOpen(),
     makeWay: () => {
       if (loop.busy) return false;
@@ -3713,6 +3790,7 @@ async function start(): Promise<void> {
       works.hands,
       works.scales,
       swapPanel,
+      ...crewSide.panels,
       noticePanel,
       hallPanel,
       guildHallPanel,
@@ -3721,6 +3799,7 @@ async function start(): Promise<void> {
       settingsPanel,
       desk,
       social,
+      ...(market ? [market.stall, market.password] : []),
     ]) {
       panel.close();
     }
@@ -3744,6 +3823,7 @@ async function start(): Promise<void> {
       works.hands,
       works.scales,
       swapPanel,
+      ...crewSide.panels,
       bookPanel,
       questPanel,
       post.post,
@@ -3754,6 +3834,7 @@ async function start(): Promise<void> {
       settingsPanel,
       desk,
       social,
+      ...(market ? [market.stall, market.password] : []),
     ].some((panel) => panel.isOpen);
   /** Opens the panel. A cast or wait is called off; a fish on the line keeps it shut. */
   const openBag = (mode: BagMode, shop?: RodShop, thing?: BagThing): void => {
@@ -3764,6 +3845,48 @@ async function start(): Promise<void> {
     link.askBook();
     bagPanel.open(mode, shop, thing);
   };
+  /** Undersold: the word of the night and what is on its stalls. The gallery has none. */
+  const market = world
+    ? new MarketDesk({
+        models,
+        request: (request) => link.askMarket(request),
+        night: () => island?.night ?? 0,
+        hour: () => sky.hour,
+        level: () => shownLevel ?? 1,
+        picture: ({ kind, id }, isBig) => {
+          const part = kind === 'look' ? lookPartOf(id) : undefined;
+          if (kind !== 'look') return madePicture({ makes: { kind, id } }, isBig ? 'big' : 'cell');
+          return (
+            part &&
+            pictureOf(
+              lookPortraits.get(part, { ...look, [part]: id }),
+              LOOK_PICTURE,
+              pictureScale() * (isBig ? 2 : 1),
+            )
+          );
+        },
+        say: (words) => say(words, HELM_NOTE_SECONDS),
+        read: (title, lines) => {
+          shutPanels();
+          noticePanel.open(title, lines);
+        },
+        play: (effect) => sound.play(effect),
+        beforePanel: () => {
+          loop.walk();
+          shutPanels();
+        },
+        enter: () => {
+          const way = insides?.doors.find(
+            ({ door, side }) => door.id === MARKET.door && side === 'a',
+          );
+          if (way) insides?.go(way, seconds);
+        },
+      })
+    : undefined;
+  if (market) {
+    scene.add(market.group);
+    document.body.append(market.stall.element, market.password.element);
+  }
   /** What stands at the stalls, with a name and a price over the nearest. */
   const wares = world
     ? new Wares(WARES, {
@@ -3771,8 +3894,17 @@ async function start(): Promise<void> {
         bobber: (id) => bobbers.make(id).object,
         gear: (id) => coatOnStand(models, id),
         ground: (x, z) => footing?.topAt(x, z),
-        words: ({ kind, id }) => wareWords(kind, id, bagPanel.view),
+        other: (ware) => wareModel(models, ware),
+        lies: (stand) => market?.lies(stand) !== false,
+        words: (ware, stand) =>
+          isShopWare(ware.kind) && stand.shop !== 'market'
+            ? wareWords(ware.kind, ware.id, bagPanel.view)
+            : (market?.wareWords(ware, stand, bagPanel.view) ?? { name: '', price: '', key: '' }),
         open: (stand, { kind, id }) => {
+          if (stand.shop === 'market' || !isShopWare(kind)) {
+            if (!loop.busy) market?.openStall(stand.sells ?? '', id);
+            return;
+          }
           const shop = SHOPS.rodShops.find((one) => one.wares === stand.sells);
           openBag(stand.shop, shop, { tab: WARE_TABS[kind], id });
         },
@@ -3783,7 +3915,7 @@ async function start(): Promise<void> {
   /** The thing the player stands before, for a shop to open on. */
   const wareHere = (shop: WareStand['shop']): BagThing | undefined => {
     const near = wares?.near;
-    if (!near || near.stand.shop !== shop) return undefined;
+    if (!near || near.stand.shop !== shop || !isShopWare(near.ware.kind)) return undefined;
     return { tab: WARE_TABS[near.ware.kind], id: near.ware.id };
   };
   /** The book opens anywhere; a cast or wait is called off, as for the bag. */
@@ -3952,6 +4084,30 @@ async function start(): Promise<void> {
     ...wardrobe,
     reach: LOOKS.wardrobeReach,
   }));
+  /** What else there is to do beside somebody, with a button over the one for talking. */
+  const besideTalk = (person: string): Use['also'] => {
+    if (person === GUILDS.clerk) return { label: 'Guild books', use: () => social.openClerk() };
+    const isParrot = person === PARROT.person && questLog.isDone(PARROT.quest);
+    if (isParrot) {
+      const comes = !crewSide.isAlong;
+      return {
+        label: comes ? 'Come along?' : 'Set him down',
+        use: () => crewSide.askAlong(comes),
+      };
+    }
+    const more = crewSide.beside(person);
+    return (
+      more && {
+        label: more.label,
+        use: () => {
+          if (loop.busy) return;
+          loop.walk();
+          shutPanels();
+          more.use();
+        },
+      }
+    );
+  };
   interface Use {
     label: string;
     places: readonly Place[];
@@ -3959,6 +4115,11 @@ async function start(): Promise<void> {
     /** A second thing to do there, with a button of its own over the first. */
     also?: { label: string; use: () => void } | undefined;
   }
+  /** Talking to somebody across the boards that they sell over. */
+  const talkToKeeper = (id: string): Use['also'] => {
+    const person = TOWNSFOLK.people.find((one) => one.id === id);
+    return person && { label: `Talk to ${person.name}`, use: () => talkTo(person) };
+  };
   /** The player's own lamp in the hold, to be lit or put out. */
   const holdLamp = (): { label: string; use: () => void } => ({
     label: holdLit ? 'Put out lamp' : 'Light lamp',
@@ -4059,11 +4220,52 @@ async function start(): Promise<void> {
       },
     },
     { label: 'Change clothes', places: wardrobes, use: openWardrobe },
-    { label: 'Sell fish', places: SHOPS.merchants, use: () => openBag('merchant') },
+    {
+      label: 'Sell fish',
+      places: SHOPS.merchants.filter(({ x }) => x !== MARKET.buyer.x),
+      use: () => openBag('merchant'),
+    },
+    {
+      label: 'Sell fish',
+      places: [{ ...MARKET.buyer, area: 'lanternquay' as const }],
+      use: () => openBag('merchant'),
+      also: talkToKeeper(MARKET.buyer.person),
+    },
+    ...MARKET.stalls.map(({ id, person, name, x, z, reach }) => ({
+      label: name,
+      places: [{ area: 'lanternquay' as const, x, z, reach }],
+      use: () => {
+        if (loop.busy) return;
+        const near = wares?.near;
+        market?.openStall(id, near?.stand.sells === id ? near.ware.id : undefined);
+      },
+      also: talkToKeeper(person),
+    })),
+    {
+      label: 'Read the chalk',
+      get places(): readonly Place[] {
+        return market?.wall ?? [];
+      },
+      use: () => {
+        if (loop.busy) return;
+        loop.walk();
+        market?.readWall();
+      },
+    },
     ...SHOPS.rodShops.map((shop) => ({
       label: shop.name,
       places: [shop],
       use: () => openBag('shop', shop, wareHere('shop')),
+    })),
+    ...crewSide.boards.map(({ label, x, z, reach, crew: id }) => ({
+      label,
+      places: [{ area: 'lanternquay' as const, x, z, reach }],
+      use: () => {
+        if (loop.busy) return;
+        loop.walk();
+        shutPanels();
+        crewSide.openWork(id);
+      },
     })),
     {
       label: 'Buy bait',
@@ -4111,7 +4313,7 @@ async function start(): Promise<void> {
       use: () =>
         readNotices(
           'Notice board',
-          [...sightingNews(), ...raftNews(), ...NOTICES.tips],
+          [...sightingNews(), ...raftNews(), ...(market ? [market.news] : []), ...NOTICES.tips],
           forecast(),
         ),
       get also() {
@@ -4316,13 +4518,17 @@ async function start(): Promise<void> {
         askQuest({ type: 'passage', passage: id });
       },
     })),
-    ...HIDDEN_PLACES.flatMap(({ id, label, x, z, reach, hours }) =>
+    ...HIDDEN_PLACES.flatMap(({ id, label, x, z, reach, hours, low }) =>
       label === undefined
         ? []
         : [
             {
               label,
-              places: [{ area: 'lanternquay' as const, x, z, reach }],
+              // Nothing shows of one that is low down, but from as far down.
+              get places(): readonly Place[] {
+                if (low && (small?.toads.steps(low.cap) ?? 0) < low.steps) return [];
+                return [{ area: 'lanternquay' as const, x, z, reach }];
+              },
               use: () => {
                 if (loop.busy || seconds < pressAgainAt) return;
                 if (hours && !placeIsOpen({ hours }, sky.hour)) {
@@ -4361,9 +4567,9 @@ async function start(): Promise<void> {
       label: `Talk to ${person.name.replace(/^The /, 'the ')}`,
       places: [person],
       use: () => talkTo(person),
-      ...(person.id === GUILDS.clerk && {
-        also: { label: 'Guild books', use: () => social.openClerk() },
-      }),
+      get also() {
+        return besideTalk(person.id);
+      },
     })),
   ];
   /**
@@ -4662,7 +4868,9 @@ async function start(): Promise<void> {
     trapDesk.left();
     birds.forget();
     birdChanged();
+    crewSide.forget();
     midway.left();
+    small?.toads.clear();
     ember.left();
     frost?.left();
     quarterholm.left();
@@ -4734,7 +4942,7 @@ async function start(): Promise<void> {
           ? 'bellows'
           : isBelow(x, z)
             ? ROOM_BELOW.id
-            : undefined,
+            : FLIGHT_ROOMS.find((id) => id === insides?.at(player.position)?.room.id),
       atGlass: glass.on,
       isFramed:
         isFighting ||
@@ -4833,7 +5041,10 @@ async function start(): Promise<void> {
     },
     trap: (message) => trapDesk.hearTrap(message),
     passers: (message) => passers.hear(message),
-    midway: (message) => midway.hear(message, player.position),
+    midway: (message) => {
+      if (message.type === 'caps') small?.toads.hear(message.caps);
+      else midway.hear(message, player.position);
+    },
     ember: (message) => ember.hear(message),
     rods: (message) => rodDesk.hear(message),
     frost: (message) => frost?.hear(message),
@@ -4854,6 +5065,7 @@ async function start(): Promise<void> {
     finds: (message) => foundAtSea(message),
     course: (message) => arches?.hear(message),
     swap: (message) => swapPanel.hear(message),
+    market: (message) => market?.hear(message),
     door: (message) => insides?.hear(message),
     cups: (message) => cups?.hear(message),
     within: (message) => {
@@ -4869,6 +5081,7 @@ async function start(): Promise<void> {
       }
     },
     lamps: (message) => lampShow?.hear(message),
+    crews: (message) => crewSide.hear(message),
     hands: (message) => works.hearHands(message),
     scales: (message) => works.hearScales(message),
     boat: (message) => {
@@ -5071,6 +5284,8 @@ async function start(): Promise<void> {
           ember.update(message.bag);
           works.setBag(message.bag);
           swapPanel.setBag(message.bag);
+          crewSide.setBag(message.bag);
+          market?.stall.setBag(message.bag);
           showRodSparks();
           showBag();
           hallPanel.refresh();
@@ -5084,7 +5299,11 @@ async function start(): Promise<void> {
         case 'sold':
           sound.play('coin');
           bagPanel.say(
-            `Sold ${message.count} fish for ${message.coins.toLocaleString('en-GB')} coins.`,
+            `Sold ${message.count} fish for ${message.coins.toLocaleString('en-GB')} coins.${
+              Math.hypot(player.position.x - MARKET.buyer.x, player.position.z - MARKET.buyer.z) < 3
+                ? ` "${lastWords(message.coins, message.count)}"`
+                : ''
+            }`,
           );
           break;
         case 'bought': {
@@ -5440,7 +5659,10 @@ async function start(): Promise<void> {
         character.startReel();
       },
       pullIn: () => bringLineIn(false),
-      escaped: () => sound.play('escape'),
+      escaped: () => {
+        sound.play('escape');
+        crewSide.remark('lost');
+      },
       struck: (won) => {
         if (won) sound.play('tug');
       },
@@ -5595,9 +5817,11 @@ async function start(): Promise<void> {
       insides,
       cups,
       lampShow,
+      crewSide,
       glass,
       buoys,
       midway,
+      small,
       ember,
       kite,
       line,
@@ -5703,6 +5927,9 @@ async function start(): Promise<void> {
       const lines = fresh ? [...catchLines(fresh), ...bagLine(), ...goals] : [];
       const also = fresh ? cameWith(fresh) : [];
       showCard(design, variant, lines, stamp, also);
+      const { rarity } = FISH.find(({ id }) => id === design.id) ?? {};
+      const isRare = rarity !== 'common' && rarity !== 'uncommon';
+      crewSide.remark(isRare ? 'rare' : 'common');
       // Small beside the reveal, and before whatever else there is to hear.
       const { found = [] } = fresh ?? {};
       if (found.length > 0)
@@ -5735,6 +5962,11 @@ async function start(): Promise<void> {
     if (stern === undefined) who.shoulderAt(perchPoint);
     const { x, y, z } = perchPoint;
     return { x, y, z, facing: stern ?? way };
+  };
+  /** The shoulder that the diving bird leaves free. */
+  const otherShoulder = (who: Character, facing: number): Perch => {
+    const { x, y, z } = who.shoulderAt(perchPoint, -1);
+    return { x, y, z, facing };
   };
   /** Where the player's body is, which on a seat is not where they stood. */
   const bodyPoint = new THREE.Vector3();
@@ -5977,7 +6209,7 @@ async function start(): Promise<void> {
     } else if (loop.stage === 'charging') {
       // On the flats the player turns with the shadow they mean, a little ahead of it.
       const { x, z } = player.position;
-      const way = skyglass?.near ? skyglass.shadows.wayTo(x, z) : undefined;
+      const way = skyglass?.near ? skyglass.shadows.wayTo(x, z) : small?.letterWay(x, z, facing);
       if (way !== undefined) {
         const turn = Math.atan2(Math.sin(way - facing), Math.cos(way - facing));
         facing += turn * Math.min(1, delta * AIM_TURNS);
@@ -6447,6 +6679,7 @@ async function start(): Promise<void> {
       room: insides?.at(player.position)?.room.id,
     });
     hourThings?.update(sky.hour, glass.focus ?? player.position);
+    market?.update(glass.focus ?? player.position);
     character.setPole(lampShow?.carries === true);
     lampShow?.update(
       seconds,
@@ -6488,9 +6721,10 @@ async function start(): Promise<void> {
     const lashPlace = inHall
       ? undefined
       : lashingsPlace(sky.hour, player.position.x, player.position.z);
+    const nearPlace = inHall ? undefined : smallPlace(sky.hour, hereX, hereZ);
     sky.place = below
       ? { look: belowLook, share: 1 }
-      : (emberPlace ?? frostPlace ?? leafPlace ?? lashPlace ?? fenPlace);
+      : (emberPlace ?? frostPlace ?? leafPlace ?? lashPlace ?? nearPlace ?? fenPlace);
     // The water below is as dark and still as the Fen's.
     water.setPlace(
       emberPlace
@@ -6501,7 +6735,9 @@ async function start(): Promise<void> {
             ? SWELTER_WATER
             : lashPlace && !below
               ? LASHINGS_WATER
-              : FEN_WATER,
+              : nearPlace && !below
+                ? nearPlace.water
+                : FEN_WATER,
       sky.place?.share ?? 0,
     );
     const [green] = FEN_WATER.pools;
@@ -6573,6 +6809,11 @@ async function start(): Promise<void> {
       camera: rig.camera,
       isOut: island !== undefined && !inHall && !below,
     });
+    small?.update(
+      seconds,
+      player.position,
+      weatherSeen() === 'fog' && timeOfDay(sky.hour) === 'night',
+    );
     lashShow?.update({
       delta,
       seconds,
@@ -6581,6 +6822,20 @@ async function start(): Promise<void> {
       player: player.position,
       camera: rig.camera,
       isOut: island !== undefined && !inHall && !below,
+    });
+    crewSide.update({
+      seconds,
+      isOut: island !== undefined && !inHall && !below,
+      player: player.position,
+      own: otherShoulder(character, facing),
+      others: others.ridden.map((one) => ({
+        id: one.id,
+        rider: one.rider,
+        shoulder: otherShoulder(one.character, one.character.root.rotation.y),
+        visible: one.character.root.visible,
+      })),
+      weather: island && weatherSeen(),
+      isNight: timeOfDay(sky.hour) === 'night',
     });
     if (skyglass) {
       skyglass.update({
@@ -7394,6 +7649,7 @@ async function start(): Promise<void> {
           ...(raft?.lamps ?? []),
           ...(hunts?.lamps ?? []),
           ...(swelter?.lamps ?? []),
+          ...(small?.lamps ?? []),
         ];
         lightNearest({ ...lamps, spots }, rig.focus.x, rig.focus.z);
       }

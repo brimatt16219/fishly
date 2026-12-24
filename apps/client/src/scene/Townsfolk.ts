@@ -40,6 +40,8 @@ const TAG_ABOVE_NECK = 0.85;
 /** How far a sign bobs, in whole CSS pixels, and how often, in seconds: as the guide's marker does. */
 const BOB = 3;
 const BOB_SECONDS = 1.2;
+/** With more about the player than this, as round a table, only the nearest has their name shown. */
+const A_CROWD = 3;
 /** Kept clear under a sign, in CSS pixels, so that it never bobs into the name tag. */
 const SIGN_GAP = 4;
 
@@ -92,6 +94,8 @@ export class Townsfolk {
   voice: FolkVoice | undefined;
   /** Somebody the player is talking to, who looks at them all the while. */
   talking: string | undefined;
+  /** Whoever is not at their place for this player, such as a parrot who is on their shoulder. */
+  readonly gone = new Set<string>();
   private now = 0;
   /** Screen pixels to a CSS pixel, as the signs were painted for. */
   private ratio = window.devicePixelRatio;
@@ -162,6 +166,10 @@ export class Townsfolk {
 
   /** Has somebody stand there while a player is about, once their models are here, and not otherwise. */
   private attend(one: Standing, away: number): void {
+    if (this.gone.has(one.person.id)) {
+      one.body.visible = false;
+      return;
+    }
     if (one.body.visible ? away <= GONE_BEYOND : away > STANDS_WITHIN) return;
     if (one.body.visible) {
       one.body.visible = false;
@@ -242,12 +250,22 @@ export class Townsfolk {
       this.ratio = window.devicePixelRatio;
       for (const one of this.standing) this.paintSign(one);
     }
+    const about = player
+      ? this.standing
+          .map(({ person }) => ({
+            id: person.id,
+            away: Math.hypot(player.x - person.x, player.z - person.z),
+          }))
+          .filter(({ away }) => away <= this.greetReach)
+          .sort((a, b) => a.away - b.away)
+      : [];
+    const only = about.length > A_CROWD ? about[0]?.id : undefined;
     for (const one of this.standing) {
       const dx = player ? player.x - one.person.x : 0;
       const dz = player ? player.z - one.person.z : 0;
       const away = player ? Math.hypot(dx, dz) : Number.POSITIVE_INFINITY;
       this.attend(one, away);
-      const near = away <= this.greetReach;
+      const near = away <= this.greetReach && !this.gone.has(one.person.id);
       const { person } = one;
       const isTalking = person.id === this.talking;
       const isAsleep = this.sleeps(one, isTalking);
@@ -281,7 +299,8 @@ export class Townsfolk {
       const greeting = now < one.greetUntil;
       one.bubble.hidden = !greeting;
       const seen = (near || one.mark !== undefined) && this.inView(one.tagAt, camera);
-      const named = near && seen && one.person.id !== this.hushed;
+      const isLost = only !== undefined && only !== person.id;
+      const named = near && seen && person.id !== this.hushed && !isLost;
       const signed = one.mark !== undefined && seen;
       show(one.tag, named);
       show(one.sign, signed);
