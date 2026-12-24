@@ -199,7 +199,7 @@ function createMaterials(wind: Wind, lampLevel: LampLevel): Materials {
     .mul(lampLevel)
     .mul(0.62);
   window.emissiveNode = mix(windowLight.mul(0.9), papered, paper);
-  glows(window, mix(windowLight.mul(0.55), papered.mul(0.25), paper));
+  glows(window, mix(windowLight.mul(0.55), papered.mul(0.34), paper));
 
   return {
     solid,

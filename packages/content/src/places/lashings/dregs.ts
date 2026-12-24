@@ -121,12 +121,12 @@ const piece = (
 ): Row => [model, x, y, z, turn, variant, scale, lean, dye];
 
 export const dregsAfloat: Row[] = [
-  // The lane from the side one comes from: five masts, and the last of them at the pier.
+  // The lane from the side one comes from: five masts, and none of them before the pier.
   ['lash-lane-mast', 104, 0, -38, 30, 0],
   ['lash-lane-mast', 96.5, 0, -10, 200, 1],
   ['lash-lane-mast', 90, 0, 16, 60, 0],
-  ['lash-lane-mast', 78, 0, 40, 120, 1],
-  ['lash-lane-mast', 64, 0, 56, 20, 0],
+  ['lash-lane-mast', 82, 0, 38, 120, 1],
+  ['lash-lane-mast', 70, 0, 52, 20, 0],
   ['rig-hawser', 92, 0, -24, 70, 1],
   piece('hull-bow', 84, -1.5, -30, 250, 1, 1, 9),
   piece('hull-scrap', 76, 0, -6, 40, 2),

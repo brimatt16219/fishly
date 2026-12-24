@@ -77,6 +77,10 @@ export const TOWNSFOLK: TownsfolkRules = {
           line: 'Osric Lash has four hundred knots in that market of his. I would have used nine nails.',
         },
         {
+          when: { owns: 'rowboat', number: { of: 'places', least: 1, most: 4 } },
+          line: 'A boat, and where to? West, a little south. Lamps on masts. They are all mad there, but the soup is good.',
+        },
+        {
           when: { been: 'lashings' },
           line: 'Tully Splice does not hold with nails. I send him one every year, in a box, with a ribbon on it.',
         },

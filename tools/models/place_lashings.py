@@ -644,16 +644,20 @@ def bell_cup(m, v):
 
 @lash("drop-lamp", 2, sits="water")
 def drop_lamp(m, v):
-    """A cork float with a ring on it, from which a lamp hangs down into the Drop. The second is a tub turned over."""
+    """A cork float with a ring on it, from which a lamp hangs down into the Drop. The second is a ball of green glass in a net."""
     if v == 0:
         m.lathe([(0.34, -0.12), (0.42, 0.06), (0.32, 0.22)], 8).paint("canvasRed")
         m.lathe([(0.3, 0.2), (0.12, 0.3)], 8).paint("canvas")
         limb(m, [(0, 0.25, 0, 0.05), (0, 0.95, 0, 0.04)], "wreckHullTop", 4)
         m.loft([[(0.02, 0.92, z), (0.02, 0.6, z), (0.05, 0.6, z), (0.05, 0.92, z)] for z in (0.02, 0.4)]).paint("coralYellow").use("leaves")
     else:
-        m.lathe([(0.52, -0.14), (0.46, 0.2), (0.4, 0.3)], 8).paint("wreckDeck")
-        m.lathe([(0.55, 0.0), (0.56, 0.07), (0.54, 0.13)], 8).paint("iron")
-        m.ball(0.14).at(0.1, 0.28, 0).paint("paintWhite")
+        m.ball(0.5, 2).at(0, -0.34, 0).paint("glassGreen")
+        m.ball(0.13).at(-0.12, 0.42, 0.28).paint("glassPale")
+        for k in range(5):
+            x, _, z = polar(1, k / 5)
+            limb(m, [(x * r, y, z * r, 0.05) for r, y in ((0.51, 0.12), (0.46, 0.4), (0.26, 0.6), (0.03, 0.67))], "rope", 3)
+        m.lathe([(0.52, 0.06), (0.54, 0.11), (0.5, 0.17)], 9).paint("rope")
+        m.box(0.12, 0.2, 0.12).at(0, 0.6, 0).paint("woodPale")
     m.box(0.05, 1.2, 0.05).at(0, -1.3, 0).paint("rope")
     m.box(0.5, 0.6, 0.5).at(0, -1.8, 0).paint("lantern").use("flame")
     m.stands()
@@ -769,7 +773,7 @@ def chalk(m, v):
 def puddle(m, v):
     """Water that has come up through a deck and stayed. In the larger one lives a very small fish."""
     k = 0.6 if v else 1
-    for x, z, r, y, paint in ((0, 0, 0.95, 0.0, "fenStoneWet"), (0.7, 0.35, 0.55, 0.0, "fenStoneWet"), (0, 0, 0.84, 0.008, "poolDeep"), (0.68, 0.34, 0.44, 0.008, "poolDeep"), (-0.1, -0.06, 0.52, 0.016, "poolTurquoise")):
+    for x, z, r, y, paint in ((0, 0, 0.95, 0.0, "fenStoneWet"), (0.7, 0.35, 0.55, 0.0, "fenStoneWet"), (0, 0, 0.84, 0.008, "roofBlue"), (0.68, 0.34, 0.44, 0.008, "roofBlue"), (-0.1, -0.06, 0.52, 0.016, "wallBlue")):
         m.cylinder(r * k, 0.02, 10).scale(1, 1, 0.72).at(x * k, y, z * k).paint(paint)
     if v == 0:
         m.box(0.24, 0.02, 0.1).turn(24).at(-0.1, 0.03, 0.0).paint("coralOrange")

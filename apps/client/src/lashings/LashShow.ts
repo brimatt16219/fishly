@@ -35,7 +35,7 @@ const GULLS = 'flotsam';
 const { hung: HUNG, windows: WINDOWS, drop: DROP, pump: PUMP, bell: BELL } = LASHINGS_SHOW;
 const { chimneys: CHIMNEYS, chimneyTop: CHIMNEY_TOP, pot: POT } = LASHINGS_SHOW;
 /** Puffs a second out of each chimney, and off the pot. */
-const PUFFS = 0.7;
+const PUFFS = 1.6;
 const SOUP = 1.6;
 /** Her pieces, each built about the middle of her keel. */
 const PIECES: readonly (readonly [model: string, variant?: number])[] = [
@@ -78,7 +78,7 @@ export class LashShow {
   private readonly there = levelOf(1);
   private readonly shine = levelOf(0);
   private readonly time = levelOf(0);
-  private readonly smoke = new Steam(26, 0xb9b2aa);
+  private readonly smoke = new Steam(34, 0xb9b2aa);
   private readonly soup = new Steam(8, 0xf0e8d8);
   private gulls: Gulls | undefined;
   private puffs = { smoke: 0, soup: 0, chimney: 0 };
@@ -249,9 +249,9 @@ export class LashShow {
       const roof = CHIMNEYS[this.puffs.chimney++ % CHIMNEYS.length];
       if (!roof) continue;
       const vx = lean * (0.8 + Math.random() * 0.4);
-      const life = 2 + Math.random();
+      const life = 2.4 + Math.random() * 1.4;
       const from = { x: roof.x, y: CHIMNEY_TOP, z: roof.z };
-      this.smoke.add({ ...from, vx, vy: 0.8, vz: -vx * 0.6, life, from: 0.12, to: 0.4 });
+      this.smoke.add({ ...from, vx, vy: 0.8, vz: -vx * 0.6, life, from: 0.16, to: 0.5 });
     }
     for (this.puffs.soup += SOUP * delta; this.puffs.soup >= 1; ) {
       this.puffs.soup--;

@@ -87,8 +87,8 @@
     "dyeMain": "clothPurple",
     "dyeShade": "coralDark",
     "dyeTrim": "blossomLight",
-    "wreckDeck": "rustStone",
-    "wreckDeckDark": "bootLeather"
+    "wreckDeck": "kilnBrick",
+    "wreckDeckDark": "gardenWall"
   },
   "scrubbed": {
     "dyeMain": "canvasBlue",
