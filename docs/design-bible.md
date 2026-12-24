@@ -574,7 +574,7 @@ By `pnpm places` an hour in a cave is worth about what one on the island above i
 | The Cuttings       | 45    | Ferrypole   | 6,530       | 9,590    | 9,280         | 12,160     |
 | The Springs        | 75    | Moonrake    | 12,380      | 12,590   | 9,380         | 13,680     |
 
-The Cuttings are reckoned with half of their lamps lit, and are as good as the other small places of those levels; the Fen itself has the better of them because its bell counts there.
+The Cuttings are reckoned with half of their lamps lit, and are as good as the other small places of those levels; the Fen itself has the better of them because its drifting light counts there.
 
 ### The fish of Emberjaw Caldera
 
