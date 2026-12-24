@@ -81662,6 +81662,34 @@
    ]
   },
   {
+   "name": "bill-tray",
+   "group": "inside-lash",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bill-tray__0",
+     "triangles": 168,
+     "min": [
+      -0.304,
+      0.0,
+      -0.32
+     ],
+     "max": [
+      0.304,
+      0.21,
+      0.32
+     ],
+     "lights": [],
+     "feet": [
+      -0.304,
+      -0.32,
+      0.304,
+      0.32
+     ]
+    }
+   ]
+  },
+  {
    "name": "bill-candle",
    "group": "inside-lash",
    "sits": "ground",
