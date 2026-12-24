@@ -305,7 +305,7 @@ function idsOf(tab: BagTab, bag: BagView): string[] {
 /** How far something to earn has come, as short as a cell needs it. Nothing for what is done at one go. */
 const soFarWords = ({ have, need }: { have: number; need: number }): string | undefined =>
   need > 1 ? shareWords(have, need) : undefined;
-const levelWords = (level: number): string => `Lv ${level}`;
+export const levelWords = (level: number): string => `Lv ${level}`;
 
 function fishName(fish: BagFish): string {
   return nameOf(fish, { fish: FISH, variants: VARIANTS });

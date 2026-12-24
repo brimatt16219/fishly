@@ -66,9 +66,12 @@ export class PasswordPanel extends ListPanel {
         first !== undefined && second !== undefined
           ? `"${sayWord(MARKET, [first, second])}"`
           : `"${so.join(' ')}"`,
-      body: words.first.map((_, at) =>
-        this.packs(half(words.first, at, first), half(words.second, at, second)),
-      ),
+      // The first halves on the left and the second on the right, a pair to a line.
+      body: words.first.map((_, at) => {
+        const pair = this.packs(half(words.first, at, first), half(words.second, at, second));
+        pair.style.setProperty('--packs', '2');
+        return pair;
+      }),
       hint: 'It is chalked on a wall in town, and is the same for everybody here tonight.',
       foot: [this.closing(), say],
     };

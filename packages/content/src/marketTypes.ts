@@ -12,6 +12,8 @@ export interface MarketWare {
   level?: number;
   /** How many pieces of bait go at once. */
   packs?: readonly number[];
+  /** What its keeper says of it, for something that has no words of its own. */
+  says?: string;
   /** The nights it is out: the even ones or the odd. Every night if left out. */
   night?: 0 | 1;
 }

@@ -127,7 +127,7 @@ def market_arch(m, v):
                 [(side * 0.92, 1.0, 0.16), (side * 0.66, 1.0, 0.16), (side * 0.66, 1.0, 0.26), (side * 0.92, 1.0, 0.26)],
                 [(side * 0.94, 0.1, 0.16), (side * 0.56, 0.1, 0.16), (side * 0.56, 0.1, 0.28), (side * 0.94, 0.1, 0.28)]]).paint("clothPurple")
         m.box(0.34, 0.1, 0.16).at(side * 0.8, 0.98, 0.22).paint("sunGold")
-    m.light(0, 1.0, 0.5)
+    m.light(0, 1.0, 0.3)
 
 
 CLOTHS = (
@@ -207,6 +207,18 @@ def market_barrow(m, v):
     m.box(2.0, 0.08, 0.09).at(0, 2.16, -1.2).paint("woodPale")
     paper_lamp(m, -0.95, 2.16, -1.0, "lampSky", 1.0)
     m.stands(2.2, 0.95)
+
+
+@here("stair-light")
+def stair_light(m, v):
+    """What comes up the stair from the pool: a warm light on the floor, brighter to the arch, and a mat in it."""
+    for i, (wide, deep, colour) in enumerate(((2.1, 0.5, "lampRose"), (1.8, 0.5, "coralPink"), (1.4, 0.5, "coralDark"))):
+        m.box(wide, 0.02, deep).at(0, 0, 0.5 * i + 0.3).paint(colour)
+    m.box(1.3, 0.05, 0.6).at(0, 0, 0.6).paint("clothPurple")
+    for x in (-0.5, 0, 0.5):
+        m.box(0.12, 0.055, 0.6).at(x, 0, 0.6).paint("clothMustard")
+    m.light(0, 0.05, 0.4)
+    m.stands()
 
 
 # --- The great thing over each stall -------------------------------------------------
@@ -425,7 +437,7 @@ def figure_star(m, v):
     for turn in (0, 45):
         m.box(0.26, 0.26, 0.1).tilt(z=turn).at(0 if turn == 0 else 0.092, 0.1 if turn == 0 else 0.138, 0).paint("moonWhite").use("flame")
     m.box(0.07, 0.07, 0.06).at(0, 0.2, 0.05).paint("coralYellow").use("flame")
-    m.light(0, 0.3, 0.2)
+    m.light(0, 0.3, 0.05)
 
 
 # --- The lower row -------------------------------------------------------------------------
@@ -444,7 +456,7 @@ def market_flight(m, v):
             m.cylinder(0.07, 0.03, 7).at(0.84 * (1 if i % 4 else -1), high, tread * (i + 0.5)).paint("sunGold")
 
 
-@here("pool-kerb", sits="water")
+@here("pool-kerb")
 def pool_kerb(m, v):
     """The rim of the pool: worn stone, and all along it the coins that fell short."""
     with open(os.path.join(DATA, FILE), encoding="utf-8") as file:
@@ -479,7 +491,7 @@ def small_door(m, v):
     # A sign over it: a hook, a hat and a worm, each as long as a match.
     for x, c in ((-0.2, "fishSilver"), (0.0, "coralMagenta"), (0.2, "coralPink")):
         m.box(0.09, 0.09, 0.05).at(x, 0.63, 0.08).paint(c)
-    m.light(0, 0.3, 0.4)
+    m.light(0, 0.3, 0.14)
 
 
 # --- Out of doors --------------------------------------------------------------------------
@@ -501,7 +513,7 @@ def old_boat(m, v):
     m.stands(1.3, 3.2)
 
 
-@outside("boat-light", sits="ground")
+@outside("boat-light")
 def boat_light(m, v):
     """What shines out from under it after dark: a line of light on the sand, all the way round."""
     def ring(wide, reach):
@@ -512,23 +524,19 @@ def boat_light(m, v):
         part = m.loft([[(x, 0, z) for x, z in rows], [(x, high, z) for x, z in rows]]).paint(paint)
         if out < 1.3:
             part.use("lamp")
-    m.light(0.9, 0.3, 0)
+    m.light(0.9, 0.04, 0)
 
 
 @outside("chalk-word", sits="wall")
 def chalk_word(m, v):
-    """Chalk on a wall, low down: two words nobody can read from here, a small boat upside down, and a line under it all."""
-    with m.group() as g:
-        for y, w, x in ((0.42, 0.34, -0.3), (0.42, 0.24, 0.06), (0.24, 0.2, -0.36), (0.24, 0.42, 0.02)):
-            m.box(w, 0.07, 0.025).at(x, y, 0).paint("sparkWhite")
-        for x in (-0.42, -0.28, -0.02, 0.14):
-            m.box(0.05, 0.13, 0.025).at(x, 0.39, 0).paint("sparkWhite")
-        for x in (-0.36, 0.0, 0.16):
-            m.box(0.05, 0.13, 0.025).at(x, 0.21, 0).paint("sparkWhite")
-        # The boat, as a child would draw it, and wrong way up.
-        m.box(0.36, 0.045, 0.025).at(0.42, 0.02, 0).paint("sparkWhite")
-        for side in (-1, 1):
-            m.box(0.045, 0.2, 0.025).tilt(z=side * 32).at(0.42 + side * 0.18, 0.02, 0).paint("sparkWhite")
-        m.box(0.2, 0.045, 0.025).at(0.42, 0.17, 0).paint("sparkWhite")
-        m.box(0.62, 0.05, 0.025).tilt(z=3).at(-0.2, 0.08, 0).paint("lampRose")
-    g.at(0, 0, 0.03)
+    """
+    Chalk on a wall, low down: two words nobody can read from here, and under them a small
+    boat upside down. A patch of the wall is blackened for it, and the strokes are as broad
+    as two pixels of the game, so that it is seen from across a lane, also after dark.
+    """
+    m.box(1.45, 1.1, 0.03).at(0, -0.1, 0).paint("belowRock")
+    for y, x, w in ((0.76, -0.3, 0.5), (0.76, 0.34, 0.42), (0.52, -0.36, 0.38), (0.52, 0.22, 0.62)):
+        m.box(w, 0.13, 0.03).at(x, y, 0.02).paint("sparkWhite").use("lamp")
+    # The boat, as a child would draw it, and wrong way up.
+    m.loft([[(-0.52, 0.02, 0.02), (0.52, 0.02, 0.02), (0.52, 0.02, 0.05), (-0.52, 0.02, 0.05)],
+            [(-0.26, 0.34, 0.02), (0.26, 0.34, 0.02), (0.26, 0.34, 0.05), (-0.26, 0.34, 0.05)]]).paint("lampRose").use("lamp")

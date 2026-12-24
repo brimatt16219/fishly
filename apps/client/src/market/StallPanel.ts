@@ -7,6 +7,7 @@ import {
   waresOn,
   whyNotSold,
 } from '@fishly/shared';
+import { levelWords } from '../ui/BagPanel';
 import { coinCount, type Kept } from '../ui/GameWindow';
 import { baitWords, rodCoatWords, rodLine } from '../ui/gear';
 import { coins, type ListPage, ListPanel, type Row } from '../ui/ListPanel';
@@ -180,7 +181,7 @@ export class StallPanel extends ListPanel {
       locked: waits,
       cell: {
         ...art,
-        ...(waits ? { foot: `Level ${level}` } : this.priced(price)),
+        ...(waits ? { foot: levelWords(level) } : this.priced(price)),
         ...(held > 0 && { held }),
         ...(packs?.includes(TEN) && !why(TEN) && { quick: { picture: 'ten', press: buy(TEN) } }),
       },
@@ -200,7 +201,7 @@ export class StallPanel extends ListPanel {
   }
 
   /** What there is to say of a ware, what it does before how it looks. */
-  private does({ kind, id }: MarketWare): string[] {
+  private does({ kind, id, says }: MarketWare): string[] {
     switch (kind) {
       case 'rod': {
         const rod = RODS.find((one) => one.id === id);
@@ -215,7 +216,7 @@ export class StallPanel extends ListPanel {
       case 'relic':
         return [RELICS.find((one) => one.id === id)?.description ?? ''];
       default:
-        return [];
+        return says ? [says] : [];
     }
   }
 }

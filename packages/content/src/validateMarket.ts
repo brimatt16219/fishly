@@ -92,6 +92,13 @@ export function checkMarket(content: Content, problems: string[]): void {
       if (out.length > stall.shelf.length) one.fail('it has more than its boards hold.');
     }
     for (const ware of stall.wares) {
+      const isMute = ware.kind === 'look' || ware.kind === 'decor';
+      if (isMute !== (ware.says !== undefined)) {
+        one.fail(
+          `${show(ware.id)}: its keeper speaks for clothes and decorations, and for nothing else.`,
+        );
+      }
+      if (ware.says !== undefined) one.text(`what is said of ${ware.id}`, ware.says, 90);
       const why = wrong(ware);
       if (why) one.fail(`the ${ware.kind} ${show(ware.id)} ${why}.`);
       one.whole(`the price of ${ware.id}`, ware.price, 1, 10_000_000);

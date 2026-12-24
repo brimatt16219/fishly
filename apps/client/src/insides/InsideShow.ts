@@ -178,10 +178,12 @@ export class InsideShow {
   /** The files and the rooms to have ready for a player at a spot: the one they are in, and those behind doors near them. */
   wanted(at: { x: number; z: number }): { packs: string[]; rooms: RoomsWanted } {
     const here = this.at(at);
-    const near = this.doors.filter(
-      ({ room, x, z }) =>
-        room === here?.room.id && Math.hypot(x - at.x, z - at.z) < (here ? 60 : FETCH_WITHIN),
-    );
+    // What is behind a word is sent for once they have it: everybody passes the old boat.
+    const isWaited = ({ door, side }: Threshold): boolean =>
+      side === 'b' || !door.opens?.word || this.options.done().word === true;
+    const near = this.doors
+      .filter((one) => one.room === here?.room.id && isWaited(one))
+      .filter(({ x, z }) => Math.hypot(x - at.x, z - at.z) < (here ? 60 : FETCH_WITHIN));
     const packOf = ({ pack }: Inside): string => `inside-${pack}`;
     const rooms = near
       .filter(({ x, z }) => Math.hypot(x - at.x, z - at.z) < BUILD_WITHIN)
