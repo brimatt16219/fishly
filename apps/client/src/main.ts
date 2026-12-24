@@ -42,6 +42,7 @@ import {
   LOOKS,
   type MistRules,
   NOTICES,
+  ORROWEN,
   PASSAGES,
   PASSERS,
   PAST_FOLK,
@@ -169,7 +170,7 @@ import { Crew } from './boats/Crew';
 import { Hop } from './boats/Hop';
 import type { BossHooks } from './boss/BossShow';
 import { BossShows } from './boss/BossShows';
-import { HartShow } from './boss/HartShow';
+import { FAWN_CARD_MS, HartShow } from './boss/HartShow';
 import { IthmereShow } from './boss/IthmereShow';
 import { DreamShow } from './caldera/DreamShow';
 import { CALDERA_WATER, calderaPlace } from './caldera/look';
@@ -5169,7 +5170,8 @@ async function start(): Promise<void> {
   link.onMessage = (message) => {
     if (message.type === 'great') {
       // First they see how it ends: its card would lie over all of it.
-      setTimeout(() => takeGreat(message.fish, message.standing), GREAT_CARD_MS);
+      const wait = message.fish.fishId === ORROWEN.fish ? FAWN_CARD_MS : GREAT_CARD_MS;
+      setTimeout(() => takeGreat(message.fish, message.standing), wait);
       return;
     }
     loop.receive(message);

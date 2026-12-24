@@ -39,6 +39,8 @@ const STANDS = 2;
 const STANDS_AFTER = 4.1;
 /** In the entrance: when its antlers come through the middle, are up, and go down again. */
 const RISES = { from: 3.4, up: 4.4, down: 8.2, gone: 9.4 } as const;
+/** Milliseconds from a win until the fish that comes with it is shown: after it has gone, and the day is back. */
+export const FAWN_CARD_MS = (ENDS.gone + 4) * 1000;
 /** Seconds its antlers stand where it burst up. */
 const BURST = 1.7;
 const TINES_SECONDS = 1.1;
