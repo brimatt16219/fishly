@@ -194,6 +194,8 @@ describe('a breath', () => {
   });
 
   it('is fished down there, talked in and listened to, as out of doors', async () => {
+    // The doctor asks nobody below the level of the rod she gives.
+    await pages.player('chest-eight', undefined, { xp: 300_000 });
     const page = await pages.join('chest-eight');
     await goDown(page);
     const who = CONTENT.townsfolk.people.find(({ id }) => id === 'phyllida') ?? { x: 0, z: 0 };

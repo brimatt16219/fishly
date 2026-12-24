@@ -76,7 +76,8 @@ export const FROST_QUESTS: readonly Quest[] = [
     name: 'The Last Forty Steps',
     kind: 'main',
     giver: 'ottmar',
-    needs: { level: 60, visited: 'frostspire-reach' },
+    // As the rod at its end asks for.
+    needs: { level: 88, visited: 'frostspire-reach' },
     soon: 'There is something I would ask of somebody. Not yet of you. Fish a while longer first.',
     ask: [
       'Five of them went up to light his lamp. They stopped here for soles. I did all five pairs myself.',

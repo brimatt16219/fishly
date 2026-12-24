@@ -200,6 +200,7 @@ export {
   readEmberRequest,
 } from './ember.ts';
 export { type Fight, startFight } from './fight.ts';
+export * from './findings.ts';
 export {
   createFishPath,
   type FishFight,
@@ -511,12 +512,15 @@ export {
   seatNear,
   seatsOf,
 } from './people.ts';
+export * from './placetest/index.ts';
 export * from './playtest/index.ts';
 export * from './quarterholm.ts';
 export {
   bellHolds,
+  deedFor,
   drawnOrder,
   FACES,
+  FINDINGS_RECORD,
   freshPuzzle,
   holdsNow,
   isTicked,

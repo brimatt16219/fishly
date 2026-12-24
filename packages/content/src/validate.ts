@@ -57,6 +57,7 @@ import {
 import { checkAltarAndWeek } from './validateAltar.ts';
 import { checkBellows } from './validateBellows.ts';
 import { checkBosses } from './validateBosses.ts';
+import { checkDeeds } from './validateDeeds.ts';
 import { bloomWaters, checkEmber } from './validateEmber.ts';
 import { checkFar } from './validateFar.ts';
 import { checkGear } from './validateGear.ts';
@@ -106,6 +107,7 @@ export function validate(content: Content): string[] {
   checkSays(content, problems);
   checkGuide(content, problems);
   checkQuests(content, problems);
+  checkDeeds(content, problems);
   checkMaps(content, problems);
   checkSea(content, problems);
   checkLava(content, problems);
@@ -468,6 +470,9 @@ function checkEarn(entry: Entry, earn: Earn, content: Content): void {
       break;
     case 'cards':
       entry.whole('earn.cards', earn.cards, 1, 500);
+      break;
+    case 'level':
+      entry.whole('earn.level', earn.level, 2, content.levels.cap);
       break;
     // That a recipe makes it is checked with the recipes.
     case 'made':
@@ -2227,7 +2232,8 @@ function checkQuests(content: Content, problems: string[]): void {
 
     const last = quest.steps.at(-1)?.task;
     // A riddle keeps to itself where it ends.
-    if (last?.by !== 'talk' && last?.by !== 'bring' && quest.kind !== 'riddle') {
+    const beside = last?.by === 'talk' || last?.by === 'bring' || last?.by === 'show';
+    if (!beside && quest.kind !== 'riddle') {
       entry.fail('its last step must end beside a person, who gives the prize.');
     }
     // The page knows a thing in the world by its quest and its spot, whatever the step.

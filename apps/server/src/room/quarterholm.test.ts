@@ -112,6 +112,8 @@ describe('Quarterholm', () => {
   });
 
   it('has a gate with four riddles, a fifth, and a rod', async () => {
+    // It keeps its questions for level 20.
+    await pages.player('year-gate', undefined, { xp: 60_000 });
     const page = await pages.join('year-gate');
     const quest = 'five-good-questions';
     const ask = (request: QuestRequest, ...types: string[]) =>

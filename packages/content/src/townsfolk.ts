@@ -610,6 +610,10 @@ export const TOWNSFOLK: TownsfolkRules = {
       ],
       says: [
         {
+          when: { done: 'its-face-to-the-wall', days: 2 },
+          line: 'There is a clean patch on the wall, the shape of it. I dust that. I know. I know.',
+        },
+        {
           when: { rod: 'driftwood-rod' },
           line: 'Is that driftwood? Do not tell me who made it. The sea? Well. The sea has come on a great deal.',
         },
@@ -792,6 +796,10 @@ export const TOWNSFOLK: TownsfolkRules = {
       ],
       says: [
         {
+          when: { done: 'how-the-stair-is', days: 2 },
+          line: 'I have measured the NEW bit. Then I had lunch, and it was a different bit. This is going to take for ever.',
+        },
+        {
           when: { weather: ['rain'] },
           greet: 'It is filling UP!',
           line: 'When it rains the toes fill first, and then the heel, and then ME, because I was in it.',
@@ -918,6 +926,14 @@ export const TOWNSFOLK: TownsfolkRules = {
         line: 'We have stopped looking under things. The whole family is at a loss for what to do on Sundays.',
       },
       says: [
+        {
+          when: { done: 'the-last-crossing', days: 2 },
+          line: 'The pier is empty when the bell rings now. I go and stand there for a bit. Somebody should.',
+        },
+        {
+          when: { done: 'raking-for-the-moon', days: 2 },
+          line: 'I told the joke at supper, and nobody laughed. I think that you have used it up.',
+        },
         {
           when: { been: 'coral-steps' },
           line: 'Corin Vask PAINTS them. You cannot paint a reed. It stops listening, and then what have you got? A stick.',

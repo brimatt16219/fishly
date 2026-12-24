@@ -88,6 +88,8 @@ export interface EarnRules {
 
 /** What a player has done besides catching fish, for things earned by it. */
 export interface Deeds {
+  /** Their level. */
+  level?: number;
   /** Buried chests dug up. */
   chests?: number;
   /** Weekly cards filled. */
@@ -170,6 +172,8 @@ export function earnProgress(
     case 'swap':
     case 'whiteout':
       return out(0, 1);
+    case 'level':
+      return out(deeds.level ?? 1, earn.level);
     case 'fish':
       return out(
         some((record) => earn.fish.includes(record.fishId) && record.catches > 0),

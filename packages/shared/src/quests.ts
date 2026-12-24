@@ -14,6 +14,7 @@ import type {
 } from '@fishly/content';
 import type { PuzzleAnswer } from '@fishly/content/secret';
 import type { CourseMark } from './arches.ts';
+import type { Finding } from './findings.ts';
 import type { CaughtFish } from './messages.ts';
 import { stream } from './random.ts';
 import { isSuchFish, type SeenFish } from './says.ts';
@@ -44,6 +45,8 @@ export interface QuestStanding {
   level: number;
   visited: readonly string[];
   records: readonly QuestRecord[];
+  /** The rods they own, by id. The deed for one of those is not asked of them. */
+  rods?: readonly string[];
 }
 
 export const newQuest = (quest: string): QuestRecord => ({
@@ -63,8 +66,12 @@ export function stepOf(quest: Quest, record: QuestRecord): QuestStep | undefined
 }
 
 /** Whether a player may take a quest now. */
-export function mayTake(quest: Quest, { level, visited, records }: QuestStanding): boolean {
+export function mayTake(
+  quest: Quest,
+  { level, visited, records, rods = [] }: QuestStanding,
+): boolean {
   if (recordOf(records, quest.id)) return false;
+  if (quest.opens !== undefined && rods.includes(quest.opens)) return false;
   const { needs } = quest;
   if (needs?.level !== undefined && level < needs.level) return false;
   if (needs?.visited !== undefined && !visited.includes(needs.visited)) return false;
@@ -382,6 +389,12 @@ export const placeIsOpen = ({ hours }: Pick<HiddenPlace, 'hours'>, hour: number)
  * It is for what people say, and for nothing else (`says.ts`).
  */
 export const PEOPLE_RECORD = 'people-met';
+
+/**
+ * The places, rods and pages a player has had XP for (`findings.ts`), kept in
+ * the same way: `found` has each of them, and `count` how many there are.
+ */
+export const FINDINGS_RECORD = 'findings';
 /** The day kept for somebody known from before anybody counted. */
 export const LONG_KNOWN = 0;
 
@@ -444,8 +457,15 @@ export function mattersWith(
     else if (quest.giver === person) matters.push({ about: 'waiting', quest, step, record });
   }
   const order = ['tell', 'offer', 'waiting'];
-  return matters.sort((a, b) => order.indexOf(a.about) - order.indexOf(b.about));
+  // Of what they offer, the deed for a rod comes first: whoever comes from its shop has come for that.
+  const rank = ({ about, quest }: QuestMatter): number =>
+    order.indexOf(about) - (about === 'offer' && quest.opens !== undefined ? 0.5 : 0);
+  return matters.sort((a, b) => rank(a) - rank(b));
 }
+
+/** The deed that a rod asks for beside its coins, if it asks for one. */
+export const deedFor = (rodId: string, quests: readonly Quest[]): Quest | undefined =>
+  quests.find(({ opens }) => opens === rodId);
 
 // ---------------------------------------------------------------- puzzles
 
@@ -661,6 +681,8 @@ export type QuestMessage =
       xp: number;
       bait?: { id: string; count: number };
     }
+  /** XP for finding things: a place, a rod or a page that is new to the player. */
+  | { type: 'found'; found: Finding[] }
   | {
       type: 'paid';
       person: string;

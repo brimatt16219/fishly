@@ -173,7 +173,7 @@ export const NEAR_RODS: readonly Rod[] = [
     soldIn: null,
     price: 0,
     worth: 6_000,
-    level: 1,
+    level: 20,
     stats: { lure: 22, luck: 28, control: 9, calm: 15, strength: 850 },
     heatproof: true,
   },

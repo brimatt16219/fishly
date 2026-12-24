@@ -119,6 +119,10 @@ export const FROST_FOLK: readonly Townsperson[] = [
         line: 'There it goes with you. I said that I would not worry. I have been out to look for you twice.',
       },
       {
+        when: { done: 'do-not-let-go', days: 2 },
+        line: 'Does the line on your hand ache before snow? Mine does. It is always going to snow. It always aches.',
+      },
+      {
         when: { rod: 'fortieth-step-rod' },
         line: 'I know that one. I walked over it for years on my way to the doors. It is better than mine. Hm.',
       },
@@ -134,7 +138,7 @@ export const FROST_FOLK: readonly Townsperson[] = [
     lines: [
       'The Slowfrost freezes what is on it. Stay on the fish. Come off it, and it thaws faster than it froze.',
       'With a Sledge Runner in your hand the hole you fish through never skins over. That is all it knows.',
-      'My best wants half of our page in your book first. I do not sell it to people I would worry about.',
+      'My best wants half of our page in your book, and a hand that does not let go. I will tell you about the hand.',
     ],
   }),
   at(onBoot(0.1, 22.3), {

@@ -20,11 +20,13 @@ import {
   LAMP_ROUND,
   QUESTS,
   RARITIES,
+  RODS,
   type Rod,
+  SEA,
   TRAPS,
   VARIANTS,
 } from '@fishly/content';
-import type { Thing } from '@fishly/shared';
+import type { Finding, Thing } from '@fishly/shared';
 import { givesWords, statWords } from './givesWords';
 import { KEPT_SPACE } from './keptSpace';
 
@@ -138,6 +140,8 @@ export function earnWords(earn: Earn): string {
       return 'Blow it at the kiln on Glasswrack';
     case 'swap':
       return 'Given for fish at Raftmarket';
+    case 'level':
+      return `Reach level ${earn.level}`;
     case 'whiteout':
       return 'Sold on Frostspire Reach, from a hatch that opens only in a blizzard';
     case 'fish':
@@ -201,6 +205,29 @@ export function prizeWords(prize: {
     words.push(`${number(bait.count)} ${name}`);
   }
   return words;
+}
+
+/** What a deed opens: "For the Lamplighter Rod, which its shop then sells you". Nothing for any other quest. */
+export function deedWords(questId: string): string[] {
+  const opens = QUESTS.find(({ id }) => id === questId)?.opens;
+  const rod = RODS.find(({ id }) => id === opens);
+  return rod ? [`For the ${rod.name}, which its shop then sells you`] : [];
+}
+
+/** XP for finding things, such as "220 XP for landing at Coral Steps". */
+export function findingWords(found: readonly Finding[]): string {
+  const words = found.map(({ kind, id, xp }) => {
+    const nameIn = (list: readonly { id: string; name: string }[]): string | undefined =>
+      list.find((one) => one.id === id)?.name;
+    const what = {
+      // One that goes about is in no list of places.
+      place: `finding ${nameIn(SEA.places) ?? 'a place that moves'}`,
+      rod: `a rod of your own, the ${nameIn(RODS)}`,
+      page: `finishing the page of ${nameIn(AREAS)}`,
+    }[kind];
+    return `${number(xp)} XP for ${what}`;
+  });
+  return `${words.join(', ')}.`;
 }
 
 /** What a boat is like, such as "Fast, turns slowly, room for 3". */

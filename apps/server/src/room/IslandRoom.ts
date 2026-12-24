@@ -85,6 +85,7 @@ import {
   LAMPS_RECORD,
   type LandedIn,
   type LookAnswer,
+  levelAt,
   lightAt,
   liquidOf,
   type Maker,
@@ -210,6 +211,7 @@ import { COUNT_MS, Counts } from './Counts.ts';
 import { Cups } from './Cups.ts';
 import { Dreams } from './Dreams.ts';
 import { Bed, Ember } from './Ember.ts';
+import { Findings } from './Findings.ts';
 import { Finds, hourNow, type Taken } from './Finds.ts';
 import { Fleet } from './Fleet.ts';
 import { Guilds, type Scoring } from './Guilds.ts';
@@ -237,6 +239,7 @@ import { pickName } from './names.ts';
 import { Orchard } from './Orchard.ts';
 import { type Eye, Passers } from './Passers.ts';
 import { People, type Ticket } from './People.ts';
+import { PLACE_TICK_MS, PlaceTests } from './PlaceTests.ts';
 import { PLAYTEST_TICK_MS, Playtest } from './Playtest.ts';
 import { Quarterholm } from './Quarterholm.ts';
 import { type Moved, Quests } from './Quests.ts';
@@ -307,7 +310,12 @@ const bookings = new Allowance(8, 20_000);
 const ASKS_AT_ONCE = 60;
 const ASKS_A_SECOND = 10;
 /** Said many times a second by a page that does nothing out of the way. */
-const STEADY: ReadonlySet<string | number> = new Set([ROOM.move, ROOM.boss, ROOM.playtest]);
+const STEADY: ReadonlySet<string | number> = new Set([
+  ROOM.move,
+  ROOM.boss,
+  ROOM.playtest,
+  ROOM.placeTest,
+]);
 const isSteady = (channel: string | number, message: unknown): boolean => {
   const { type } = (message ?? {}) as { type?: unknown };
   if (channel === ROOM.fishing) return type !== 'equip' && type !== 'cast';
@@ -488,6 +496,8 @@ export interface Seat {
   hunts: SavedHuntRecord[];
   /** Their quests, and what people have asked them for. */
   quests: Quests;
+  /** What they have had XP for finding. */
+  findings: Findings;
   /** When they last took a step, by this server's own clock: for a quest that asks for a quiet moment. */
   stillSince?: number;
   /** Their traps in the water, and the net of their boat. */
@@ -878,6 +888,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     });
     this.onMessage(ROOM.clock, (client, message: unknown) => this.changeClock(client, message));
     if (islandSettings.devTools) this.playtest = this.makePlaytest();
+    if (islandSettings.devTools) this.placeTests = this.makePlaceTests();
   }
 
   /**
@@ -949,6 +960,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const bosses = (saved?.bosses ?? []).map((record) => ({ ...record }));
     const hunts = (saved?.hunts ?? []).map((record) => ({ ...record }));
     const titleDeeds = {
+      level: levelAt(saved?.xp ?? 0, content.levels).level,
       quests: quests.done,
       places: quests.places,
       cup: Number(saved?.quests.find(({ quest }) => quest === CUPS_RECORD)?.found[0] ?? 0),
@@ -978,10 +990,15 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const deeds = { chests: finds.chests, cards: week.cards, ...titleDeeds };
     const earned = [...bag.earn(book.values(), deeds), ...hall.earn(book.values(), deeds)];
     player.bobber = bag.gear.bobber;
+    // What they found, own or finished before there was XP in it pays now, and quietly.
+    const visited = chartOf(content.sea, saved?.visited ?? []);
+    const findings = new Findings(content, saved?.quests);
+    const owed = findings.take({ visited, rods: bag.rodIds, caught: book.keys() });
     // A rod saved before there was a shop, but never bought, goes back on the rack.
     const first = content.rods[0];
     const progress = saved && {
       ...saved,
+      xp: saved.xp + (owed?.xp ?? 0),
       rodId: bag.owns(saved.rodId) || !first ? saved.rodId : first.id,
     };
     player.rod = progress?.rodId ?? first?.id ?? '';
@@ -1115,9 +1132,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       blocks: saved ? [...saved.blocks] : [],
       guideStep: settledGuide(content.guide, saved?.guideStep ?? 0, (rodId) => bag.owns(rodId)),
       book,
-      visited: chartOf(content.sea, saved?.visited ?? []),
+      visited,
       finds,
       quests,
+      findings,
       guildThings,
       guildPoints,
       bosses,
@@ -1131,6 +1149,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     };
     this.seats.set(id, seat);
     host.start();
+    if (owed) this.keepFindings(seat, owed);
     this.give(seat, earned);
     this.sendBag(seat);
     this.sendBook(seat);
@@ -1696,6 +1715,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     // Their boat goes with them, and whoever was aboard is put ashore.
     this.putAway(client.sessionId);
     this.playtest?.left(client.sessionId, seconds());
+    this.placeTests?.leave(client.sessionId, seconds());
     this.tidyHalls();
     if (seat) {
       this.takeStock(seat);
@@ -2118,6 +2138,24 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     seat.visited = visited;
     this.write(seat, (store, who) => store.setVisited(who, visited.slice(1)));
     this.sendChart(seat, id);
+    this.payFindings(seat);
+  }
+
+  /** XP for a place, a rod or a page that is new to a player. Asked after whatever may have brought one. */
+  private payFindings(seat: Seat): void {
+    const { visited, bag, book } = seat;
+    const due = seat.findings.take({ visited, rods: bag.rodIds, caught: book.keys() });
+    if (!due) return;
+    this.keepFindings(seat, due);
+    seat.host.gainXp(due.xp);
+    this.tellQuest(seat, { type: 'found', found: due.found });
+  }
+
+  /** The database pays only for more than it has paid for before, so nothing is paid twice. */
+  private keepFindings(seat: Seat, { record, xp }: { record: QuestRecord; xp: number }): void {
+    this.write(seat, (store, who) =>
+      store.setQuest(who, record, { counted: true, pay: { coins: 0, xp } }),
+    );
   }
 
   private sendChart(seat: Seat, found?: string): void {
@@ -3570,6 +3608,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   /** What a player has done besides catching fish, for things earned by it. */
   private deeds(seat: Seat): Deeds {
     return {
+      level: seat.host.level,
       chests: seat.finds.chests,
       quests: seat.quests.done,
       places: seat.quests.places,
@@ -3615,6 +3654,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const { nets, altar } = seat;
     const more = { net: nets.worn, enchants: altar.view(), candle: this.candleFor(seat) };
     this.tell(seat, { type: 'bag', bag: { ...seat.bag.view(), ...more } });
+    // Whatever brings a rod or a last fish ends here: a purchase, a prize, a bench, a guild's gift, a landing.
+    this.payFindings(seat);
   }
 
   /**
@@ -3852,7 +3893,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         const { level } = seat.host;
         const [kind, bought] =
           request.type === 'buy'
-            ? (['rod', bag.buy(request.rodId, level, seat.book.values())] as const)
+            ? ([
+                'rod',
+                bag.buy(request.rodId, level, seat.book.values(), seat.quests.done),
+              ] as const)
             : request.type === 'buyBag'
               ? (['bag', bag.buyBag(request.bagId, level)] as const)
               : request.type === 'buyBoat'
@@ -4774,7 +4818,11 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         if (!giver) return 'unknown';
         if (!this.standsBy(seat, giver)) return 'away';
         const { level } = seat.host;
-        const record = quests.take(request.quest, { level, visited: seat.visited });
+        const record = quests.take(request.quest, {
+          level,
+          visited: seat.visited,
+          rods: bag.rodIds,
+        });
         if (!record) return 'unknown';
         this.write(seat, (store, who) => store.setQuest(who, record));
         this.questsAt(seat);
@@ -5287,6 +5335,29 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     return playtest;
   }
 
+  /** Development tools: four plain tests of places to come. A public server has none. */
+  private placeTests: PlaceTests | undefined;
+
+  private makePlaceTests(): PlaceTests {
+    const tests = new PlaceTests({
+      tell: (id, message) => this.clients.getById(id)?.send(ROOM.placeTest, message),
+      hinders: (id) => {
+        const seat = this.seats.get(id);
+        if (!seat) return 'You are not here.';
+        if (this.playtest?.has(id)) return 'End the other test first.';
+        if (seat.aboard) return 'Step ashore first.';
+        if (seat.inside) return 'Go outside first.';
+        return seat.host.busy ? 'Land your fish first.' : undefined;
+      },
+      seed: newSeed,
+    });
+    this.onMessage(ROOM.placeTest, (client, message: unknown) =>
+      tests.receive(client.sessionId, message, seconds()),
+    );
+    this.clock.setInterval(() => tests.tick(seconds()), PLACE_TICK_MS);
+    return tests;
+  }
+
   /** Development tools: what it takes to look at something without playing up to it. */
   private giveForLooking(
     seat: Seat,
@@ -5404,6 +5475,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     }
     if (boss !== undefined) this.boss.force(boss, seconds());
     if (seat) this.playtest?.choose(seat, raw, seconds());
+    if (seat) this.placeTests?.choose(seat.id, raw, seconds());
     if (hunt !== undefined) this.hunts.force(hunt, seconds());
     const lies = boatAt as { x?: unknown; z?: unknown } | undefined;
     const own = seat?.aboard?.ownerId === seat?.id ? this.fleet.of(seat?.id ?? '') : undefined;
