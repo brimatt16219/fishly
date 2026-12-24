@@ -16,8 +16,8 @@ Every one of these is long. Search for what the task touches and read that part.
 
 | File                   | What it holds                                                                                                        |
 | ---------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `docs/state.md`        | What stands today, with its files. Search it                                                                          |
-| `docs/dev-tools.md`    | Every command, address, key and test helper. Search it                                                                |
+| `docs/state.md`        | What stands today, with its files. Search it                                                                         |
+| `docs/dev-tools.md`    | Every command, address, key and test helper. Search it                                                               |
 | `docs/design-bible.md` | What the game is. Decisions, proposals, open questions, roadmap                                                      |
 | `docs/build-plan.md`   | Every milestone broken into tasks, with what "done" means and what only the owner can do                             |
 | `docs/rendering.md`    | How a frame is drawn, and a verdict on every graphics technique                                                      |
@@ -82,17 +82,17 @@ All others, addresses such as `?light` and `?quality=low`, keys, and `window.fis
 
 Run after a change, and copy what changed into the design bible:
 
-| Changed | Run |
-| --- | --- |
-| XP, prices, catch rates | `pnpm pacing` and `pnpm economy` |
-| An enchant, a rod, a charm | `pnpm gear`, `pnpm choosy`. An enchant may get better, never worse |
-| The reel, a fish's fight | `pnpm reel`, `pnpm choosy` |
-| A place, its waters or fish | `pnpm places` |
-| A boss, a hunt | `pnpm boss` and `pnpm boss orrowen`, `pnpm hunt` |
-| A board of jobs | `pnpm jobs` |
-| A boat, the arches | `pnpm arches` |
-| What the room sends | `pnpm load` and `pnpm load slow` |
-| A panel or its style | `pnpm windows`; a new one goes into `apps/client/src/tour/windows.ts` |
+| Changed                     | Run                                                                   |
+| --------------------------- | --------------------------------------------------------------------- |
+| XP, prices, catch rates     | `pnpm pacing` and `pnpm economy`                                      |
+| An enchant, a rod, a charm  | `pnpm gear`, `pnpm choosy`. An enchant may get better, never worse    |
+| The reel, a fish's fight    | `pnpm reel`, `pnpm choosy`                                            |
+| A place, its waters or fish | `pnpm places`                                                         |
+| A boss, a hunt              | `pnpm boss` and `pnpm boss orrowen`, `pnpm hunt`                      |
+| A board of jobs             | `pnpm jobs`                                                           |
+| A boat, the arches          | `pnpm arches`                                                         |
+| What the room sends         | `pnpm load` and `pnpm load slow`                                      |
+| A panel or its style        | `pnpm windows`; a new one goes into `apps/client/src/tour/windows.ts` |
 
 - After changing `apps/server/src/db/schema.ts`: `pnpm --filter @fishly/server db:generate`, and commit the migration. Never edit one that is merged.
 - `?light` in the address draws 12 frames a second: use it for looking at things. Never judge motion, the reel or frame times with it.
