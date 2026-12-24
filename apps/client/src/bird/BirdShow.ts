@@ -10,6 +10,7 @@ import {
 } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import type { Effect } from '../audio/recipes';
+import { DIVE, type Ribbons } from '../effects/Ribbons';
 import type { Sparks } from '../effects/Sparks';
 import { AimMark } from '../fishing/AimMark';
 import type { ModelLibrary } from '../models/ModelLibrary';
@@ -49,6 +50,7 @@ export interface Keeper {
 export interface BirdShowOptions {
   models: ModelLibrary;
   sparks: Sparks;
+  ribbons: Ribbons;
   passers: Pick<Passers, 'near'>;
   ownId: () => string | undefined;
   walk: () => WalkMap | undefined;
@@ -235,6 +237,11 @@ export class BirdShow {
     const { x, z, since } = this.hand;
     return { x, y: this.levelAt(x, z) + 1.1, z, since: this.seconds - since };
   }
+  /** A bird on its way down leaves a ribbon in the air. */
+  private trailOf(id: string, figure: BirdFigure): void {
+    if (figure.isDiving) this.options.ribbons.trail(`dive ${id}`, figure.root.position, DIVE);
+  }
+
   /** Minutes until it feels like one more dive, as of now. */
   get minutes(): number | undefined {
     const { next } = this.bird ?? {};
@@ -398,6 +405,7 @@ export class BirdShow {
       figure.wear(this.bird.look);
       figure.root.visible = true;
       figure.update(seconds, perch, isStorm || this.isTired, this.snap);
+      this.trailOf(own, figure);
     }
     for (const { id, plumage, perch: its, visible } of others) {
       if (!plumage) continue;
@@ -406,6 +414,7 @@ export class BirdShow {
       figure.wear(plumage);
       figure.root.visible = visible;
       figure.update(seconds, its, isStorm, this.snap);
+      if (visible) this.trailOf(id, figure);
     }
     for (const [id, figure] of this.figures) {
       if (seen.has(id)) continue;

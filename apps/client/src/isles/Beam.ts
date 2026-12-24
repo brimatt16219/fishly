@@ -75,7 +75,7 @@ export class Beam implements IsleShow {
       .add(0.16)
       .add(rim.mul(0.3))
       .mul(step(near, away));
-    lay(water, vec3(1, 0.93, 0.68), strength.mul(this.there), 0.33);
+    lay(water, vec3(1, 0.88, 0.54), strength.mul(this.there), 0.33);
     const lying = new THREE.Mesh(fan(near, far, LIES, LIES), water);
     lying.renderOrder = 2;
 
@@ -84,7 +84,7 @@ export class Beam implements IsleShow {
     air.fog = false;
     const along = away.div(far).oneMinus().clamp(0, 1).mul(3).ceil().div(3);
     const thins = along.mul(0.17).add(0.03).mul(within(0.8).mul(0.5).add(0.5));
-    lay(air, vec3(1, 0.95, 0.76), thins.mul(this.there), 0.2);
+    lay(air, vec3(1, 0.9, 0.62), thins.mul(this.there), 0.2);
     const sheet = new THREE.Mesh(fan(0.45, far, LAMP_HEIGHT, LIES + 0.05), air);
     sheet.renderOrder = 3;
     this.turning.add(lying, sheet);

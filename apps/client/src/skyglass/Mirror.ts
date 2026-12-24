@@ -247,9 +247,22 @@ export class Mirror {
     // --- The northern lights ---
     const wave = mx_noise_float(vec3(pixel.x.mul(0.018), t.mul(0.06), 2)).mul(26);
     const fall = fract(pixel.y.add(wave).div(76));
-    const curtain = inSteps(float(0.75).sub(fall.mul(1.3)).mul(this.aurora).clamp(0, 1), 3);
+    // Rays stand in it, and in places it is not lit at all, or it would be a stripe from side to side.
+    const rays = mx_noise_float(vec3(pixel.x.mul(0.11), t.mul(0.16), 7))
+      .mul(0.8)
+      .add(0.95);
+    const where = mx_noise_float(vec3(pixel.x.mul(0.012), pixel.y.div(76).floor(), t.mul(0.04)));
+    const curtain = inSteps(
+      float(1)
+        .sub(fall.mul(1.5))
+        .mul(rays)
+        .mul(where.mul(2.2).add(0.65).clamp(0, 1))
+        .mul(this.aurora)
+        .clamp(0, 1),
+      3,
+    );
     const green = mix(vec3(0.2, 0.85, 0.6), vec3(0.5, 0.36, 0.9), step(0.3, fall));
-    color = mix(color, green, curtain.mul(0.55)) as Vec3Node;
+    color = mix(color, green, curtain.mul(0.6)) as Vec3Node;
 
     // --- The sun or the moon ---
     const fromDisc = pixel.sub(this.discAt);

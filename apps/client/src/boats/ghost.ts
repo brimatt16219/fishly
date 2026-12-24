@@ -28,7 +28,7 @@ const SHADES = ['#0f3f55', '#17667a', '#2b9a9a', '#6ad8c0', '#d8fff0'] as const;
 /** The light that it lays on the water, near and farther off. */
 const GLOW = '#5ff0c8';
 /** How much of her covers what is behind her, and how much her foot does, which ends so high over the water. */
-const SOLID = 0.82;
+const SOLID = 0.86;
 const HEM = { solid: 0.5, ends: 0.34 } as const;
 
 const paint = (color: string): THREE.Node<'vec3'> => {

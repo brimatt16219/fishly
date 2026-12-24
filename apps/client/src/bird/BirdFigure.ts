@@ -71,6 +71,9 @@ export class BirdFigure {
   get isHome(): boolean {
     return this.doing.is === 'home';
   }
+  get isDiving(): boolean {
+    return this.doing.is === 'drops';
+  }
   get isUnder(): boolean {
     return this.doing.is === 'under';
   }

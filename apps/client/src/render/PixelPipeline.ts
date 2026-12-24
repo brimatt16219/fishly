@@ -123,7 +123,7 @@ const PATTER_RATE = 11;
 /** Game pixels in a metre. */
 const PIXELS_PER_METRE = 16;
 /** How much brighter the edge of a ghost is than the rest of it, where other things have a dark line. */
-const LIGHT_RIM = 0.9;
+const LIGHT_RIM = 1.6;
 
 /** What two meshes have in common that are drawn by the same shader: their surface, what their shape tells of each corner, and how they are lit. */
 function kindOf(mesh: THREE.Mesh, isMirrored: boolean): string {
