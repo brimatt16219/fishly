@@ -12,6 +12,7 @@ import {
   heldBy,
   insideAt,
   isShown,
+  isSunk,
   lentWater,
   NO_DEEDS,
   newQuest,
@@ -25,6 +26,8 @@ import {
 import type { Around } from './around.ts';
 import type { Seat } from './IslandRoom.ts';
 
+/** Hours the room allows a page whose clock is a moment behind or ahead of its own. */
+const SLACK = 0.02;
 /** How much farther than its page thinks a player may be from what they reach for, in metres. */
 const REACH_SLACK = 0.5;
 
@@ -48,6 +51,11 @@ export class Caves {
   private readonly now: () => number;
   /** The hour of the day in this sea. */
   private readonly hour: () => number;
+  /** Whose line lies in one of the springs, and in which. */
+  private readonly lines = new Map<string, string>();
+  /** Who hauls at the chain now, and how far it is in, in seconds of one pair of hands. */
+  private readonly haulers = new Set<string>();
+  private hauled = 0;
   /** The hooks of the Cuttings with a lamp on them, as the bits of a number. */
   private left = 0;
   /** Whether it was day when somebody last looked. */
@@ -89,6 +97,8 @@ export class Caves {
   }
 
   leave(seat: Seat): void {
+    this.lines.delete(seat.id);
+    this.haulers.delete(seat.id);
     this.lent.delete(seat.id);
     this.deeds.delete(seat.id);
   }
@@ -128,8 +138,95 @@ export class Caves {
   }
 
   /** What a cast finds in the caves, for whoever throws it. */
-  water<W extends { area: string; habitat: string }>(id: string, water: W): W {
-    return lentWater(this.rules, water, this.lent.get(id)?.colour);
+  water<W extends { area: string; habitat: string }>(id: string, water: W): W & { shut?: string } {
+    const { rules } = this;
+    if (water.area === rules.area && isSunk(rules, water.habitat, this.hour(), SLACK)) {
+      return { ...water, shut: rules.springs.sunk };
+    }
+    return lentWater(rules, water, this.lent.get(id)?.colour);
+  }
+
+  /** A line was thrown, into this water of the map. Only those in one of the springs matter. */
+  thrown(id: string, water: { area: string; habitat: string } | undefined): void {
+    const { area, springs } = this.rules;
+    if (water?.area === area && springs.waters.includes(water.habitat)) {
+      this.lines.set(id, water.habitat);
+    } else this.lines.delete(id);
+  }
+
+  /** It is in again, or there is a fish on it, which holds on whatever the water does. */
+  done(id: string): void {
+    this.lines.delete(id);
+  }
+
+  /** Lines whose pool has sunk under them come in, with the bait still on. */
+  private drain(): void {
+    for (const [id, habitat] of this.lines) {
+      if (!isSunk(this.rules, habitat, this.hour(), SLACK)) continue;
+      this.lines.delete(id);
+      this.room.seat(id)?.host.pullIn(this.rules.springs.drained);
+    }
+  }
+
+  /** Whether the pool that the rudder iron lies in has sunk. */
+  private get isDry(): boolean {
+    const [first] = this.rules.springs.waters;
+    return isSunk(this.rules, first, this.hour());
+  }
+
+  private haul(seat: Seat, on: boolean): CaveProblem | undefined {
+    const { chain, piece } = this.rules.springs;
+    if (!on) {
+      if (this.haulers.delete(seat.id)) this.tellHaul(seat, 0);
+      return undefined;
+    }
+    if (!this.room.stands(seat, chain, chain.reach + REACH_SLACK)) return 'away';
+    if (this.of(seat).freed.includes(piece)) return 'free';
+    if (!this.isDry) return 'deep';
+    this.haulers.add(seat.id);
+    for (const id of this.haulers) {
+      const one = this.room.seat(id);
+      if (one) this.tellHaul(one, this.haulers.size);
+    }
+    return undefined;
+  }
+
+  /** Once a second: each pair of hands on the chain brings it in by as much, and at its end it is everybody's who pulled. */
+  private pullChain(): void {
+    if (this.haulers.size === 0) {
+      this.hauled = 0;
+      return;
+    }
+    const { chain, piece } = this.rules.springs;
+    const isDry = this.isDry;
+    for (const id of this.haulers) {
+      const seat = this.room.seat(id);
+      const holds =
+        seat &&
+        isDry &&
+        !this.whyBusy(seat) &&
+        this.room.stands(seat, chain, chain.reach + REACH_SLACK);
+      if (holds) continue;
+      this.haulers.delete(id);
+      if (seat) this.tellHaul(seat, 0);
+    }
+    this.hauled += this.haulers.size;
+    const isIn = this.hauled >= chain.seconds;
+    for (const id of this.haulers) {
+      const seat = this.room.seat(id);
+      if (!seat) continue;
+      this.tellHaul(seat, isIn ? 0 : this.haulers.size);
+      if (isIn) this.free(seat, piece);
+    }
+    if (isIn) {
+      this.haulers.clear();
+      this.hauled = 0;
+    }
+  }
+
+  private tellHaul(seat: Seat, hands: number): void {
+    const of = this.rules.springs.chain.seconds;
+    this.tell(seat, { type: 'haul', done: Math.min(of, this.hauled), of, hands });
   }
 
   /** Once a second: lamps go out at dawn, and a colour goes back as its time is up, or as its player goes out. */
@@ -137,6 +234,8 @@ export class Caves {
     const isDay = halfDay(this.hour()) === 'day';
     if (isDay && !this.wasDay) this.left = 0;
     this.wasDay = isDay;
+    this.drain();
+    this.pullChain();
     for (const [id, { until }] of this.lent) {
       const seat = this.room.seat(id);
       if (seat?.host.busy) continue;
@@ -170,6 +269,8 @@ export class Caves {
         return this.hang(seat, request.hook);
       case 'untie':
         return this.untie(seat, request.knot);
+      case 'haul':
+        return this.haul(seat, request.on);
     }
   }
 

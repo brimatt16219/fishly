@@ -122,6 +122,8 @@ export interface RoomPool {
   shines?: readonly { x: number; y: number; z: number }[];
   /** What water it is, and how it looks, follows from what its player has whispered (`dreams.ts`). */
   dreamt?: true;
+  /** It rises and sinks, so the page draws it by itself. Its height on the map is its highest. */
+  moves?: true;
 }
 
 /** The outlines of a room, which Blender builds its shell from. */

@@ -89,4 +89,25 @@ export const ONE_ROOT_SECRETS: Readonly<Record<string, FishSecret>> = {
     tempo: 0.65,
     stamina: 1,
   }),
+  // Two of the four live on both sides of him, and one on each.
+  twanger: below(['left-spring', 'right-spring'], 'lugworm', {
+    behaviours: ['darter', 'drifter'],
+    tempo: 0.55,
+    stamina: 0.4,
+  }),
+  rustcheek: below(['left-spring'], 'peeler-crab', {
+    behaviours: ['sulker', 'thrasher'],
+    tempo: 0.6,
+    stamina: 0.7,
+  }),
+  steamfrill: below(['right-spring'], 'shore-shrimp', {
+    behaviours: ['circler', 'feinter'],
+    tempo: 0.65,
+    stamina: 0.8,
+  }),
+  'bedspring-eel': below(['left-spring', 'right-spring'], 'eel-strip', {
+    behaviours: ['darter', 'circler', 'diver'],
+    tempo: 0.75,
+    stamina: 1,
+  }),
 };

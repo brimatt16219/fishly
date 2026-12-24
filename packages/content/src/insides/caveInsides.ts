@@ -10,6 +10,7 @@ import { CUT_DOOR, onMoss } from '../maps/highMoss.ts';
 import { LAWN } from '../maps/rows.ts';
 import shapes from './caveInsides.json' with { type: 'json' };
 import { CUTTING_BANKS, CUTTING_HOOKS } from './cuttings.ts';
+import { EMBER_AT } from './emberInsides.ts';
 import { FEN_AT } from './fenInsides.ts';
 
 const rooms = shapes.rooms as unknown as Record<string, RoomShape>;
@@ -29,6 +30,8 @@ const CORAL = { x: 128, z: 380 } as const;
 export const CAVE_DOORS = {
   rods: { x: -13.4, y: LAWN, z: 4.1 },
   light: { x: CORAL.x - 34.7, z: CORAL.z + 1.9 },
+  // Under his chin, where the hem of the mattress shows. It looks straight out to sea.
+  springs: { x: EMBER_AT.x - 1.2, z: EMBER_AT.z + 30.9 },
 } as const;
 
 /** A spot on the High Moss as that is written, in the sea's metres. */
@@ -224,6 +227,99 @@ const theCuttings: InsideRoom = {
   blocking: { 'peat-bank': 1, 'lamp-hook': 0.6, 'turf-barrow': 0.8, 'peat-heap': 0.8 },
 };
 
+/** Where one hauls at the chain of the rudder iron, and the bottom of the pool that this lies in. */
+export const CHAIN = { x: -6.2, z: 4 } as const;
+export const SPRING_BED = -0.72;
+
+/** The great springs along the wall, each before the piece of wall it goes with: x, z, the way that looks, and which. */
+const TOWERS = [
+  [-10.2, -6.6, 59, 0],
+  [-7, -8, 21, 1],
+  [-2.4, -8.7, 0, 0],
+  [2.6, -8.7, 0, 2],
+  [7.2, -8, -21, 1],
+  [10.6, -6.2, -59, 0],
+  [12.1, -0.6, -90, 2],
+  [10.7, 5.4, -126, 1],
+  [6.4, 7.6, -161, 0],
+  [-7.2, 7.4, 161, 2],
+] as const;
+/** How far round the middle of one nobody walks. */
+const TOWER_ROOM = 0.8;
+
+const theSprings: InsideRoom = {
+  id: 'the-springs',
+  name: 'The Springs',
+  shape: shapeOf('the-springs'),
+  look: {
+    rules: 0xa4502e,
+    breaks: 0x5fe0d8,
+    wears: 'the hot water, on whichever side he is not lying',
+    light: { color: 0xffd8b8, strength: 0.7 },
+    soft: { above: 0xb87850, below: 0x6a3420, strength: 1.35 },
+    lamps: 0x9ff4ec,
+    lampsLit: 0.5,
+    dark: 0x140805,
+    underfoot: 'sand',
+    motes: [{ colors: [0xffffff, 0xe8c8b0, 0xa4502e], rise: 0.3, every: 1.6, shape: 'dot' }],
+    sounds: [
+      { effect: 'kettleTick', every: [6, 14] },
+      { effect: 'mumble', every: [30, 60], at: { x: 0, z: -9 } },
+    ],
+  },
+  pools: [
+    {
+      area: 'one-root',
+      habitat: 'left-spring',
+      pool: 'left',
+      moves: true,
+      glow: { rim: 0xb8fff6, deep: 0x1c98a4, light: 0xffffff },
+    },
+    {
+      area: 'one-root',
+      habitat: 'right-spring',
+      pool: 'right',
+      moves: true,
+      glow: { rim: 0xb8fff6, deep: 0x1c98a4, light: 0xffffff },
+    },
+  ],
+  things: [
+    ['root-springs', 0, CAVE_FLOOR, 0, 0],
+    ['spring-bed', 0, CAVE_FLOOR, 0, 0, 0],
+    ['spring-bed', 0, CAVE_FLOOR, 0, 0, 1],
+    ['chain-post', CHAIN.x, CAVE_FLOOR, CHAIN.z - 0.75, 0],
+    ['spring-tuft', 0.3, CAVE_FLOOR, -5.6, 0, 0],
+    ['spring-tuft', -10.6, CAVE_FLOOR, 4.6, 40, 1],
+    ['spring-tuft', 2.9, CAVE_FLOOR, 5.6, 120, 1],
+    ['spring-tuft', 11, CAVE_FLOOR, 2.6, 200, 0],
+    ['lost-in-bed', 4.6, CAVE_FLOOR, -6.7, -20, 0],
+    ['lost-in-bed', -2.9, CAVE_FLOOR, 7.4, 30, 1],
+    ['spring-mat', 0, CAVE_FLOOR, 8.9, 0],
+  ],
+  hung: TOWERS.map(
+    ([x, z, turn, variant]) => ['spring-tower', x, CAVE_FLOOR, z, turn, variant] as const,
+  ),
+  walls: [
+    ...TOWERS.map(([x, z]) =>
+      [0, 1, 2, 3, 4, 5, 6].map(
+        (i) =>
+          [
+            x + TOWER_ROOM * Math.cos((i / 6) * Math.PI * 2),
+            z + TOWER_ROOM * Math.sin((i / 6) * Math.PI * 2),
+          ] as const,
+      ),
+    ),
+    // Along the root.
+    [
+      [-12.9, 5.9],
+      [-11.9, 4],
+      [-11.8, -3.2],
+      [-12.6, -4.6],
+    ],
+  ],
+  blocking: { 'chain-post': 0.5, 'spring-tuft': 0.7, 'lost-in-bed': 0.8 },
+};
+
 export const CAVE_INSIDES: readonly Inside[] = [
   {
     id: 'under-the-quay',
@@ -310,6 +406,36 @@ export const CAVE_INSIDES: readonly Inside[] = [
           reach: 1,
           label: 'Up to the moss',
           stand: { x: -12, z: 10.6, facing: 180 },
+        },
+      },
+    ],
+  },
+  {
+    id: 'under-his-back',
+    name: 'Under his back',
+    of: 'emberjaw-caldera',
+    pack: 'the-springs',
+    rooms: [theSprings],
+    doors: [
+      {
+        id: 'spring-door',
+        kind: 'crawl',
+        opens: { shows: { soldIn: 'emberjaw-caldera', rods: ['pothook-rod'] } },
+        shut: 'The hem of a mattress. There is a slit in the seam, hot at the edges. A rod that fears heat will not do.',
+        a: {
+          x: CAVE_DOORS.springs.x,
+          z: CAVE_DOORS.springs.z + 1.2,
+          reach: 1.6,
+          label: 'Show a rod of the forge',
+          stand: { x: CAVE_DOORS.springs.x, z: CAVE_DOORS.springs.z + 2.2, facing: 0 },
+        },
+        b: {
+          room: 'the-springs',
+          x: 0,
+          z: 9,
+          reach: 1,
+          label: 'Out from under him',
+          stand: { x: 0, z: 7.6, facing: 180 },
         },
       },
     ],

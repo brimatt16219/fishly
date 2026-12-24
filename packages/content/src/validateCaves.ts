@@ -7,7 +7,7 @@ const LONGEST_LINE = 120;
 /** The checks of the caves under the old islands (`caves.ts`). */
 export function checkCaves({ caves, areas, insides }: Content, problems: string[]): void {
   const entry = new Entry('Caves', problems);
-  const { area, doors, pieces, first, lent, cuttings } = caves;
+  const { area, doors, pieces, first, lent, cuttings, springs } = caves;
   const waters = areas.find(({ id }) => id === area)?.habitats.map(({ id }) => id) ?? [];
   const known = insides.flatMap((inside) => inside.doors);
   for (const { door, takes } of doors) {
@@ -39,6 +39,18 @@ export function checkCaves({ caves, areas, insides }: Content, problems: string[
     entry.fail(`${show(cuttings.habitat)} is no water of ${area}.`);
   }
   if (!isPiece(cuttings.piece)) entry.fail(`${show(cuttings.piece)} is no piece.`);
+  if (!isPiece(springs.piece)) entry.fail(`${show(springs.piece)} is no piece.`);
+  for (const habitat of springs.waters) {
+    if (!waters.includes(habitat)) entry.fail(`${show(habitat)} is no water of ${area}.`);
+  }
+  // Both have their turn a whole number of times a day, or they would jump at midnight.
+  entry.whole('its turns in a day', 24 / (springs.every * 2), 1, 24);
+  entry.range('how long he turns', springs.turns, 0.05, springs.every / 4);
+  entry.range('how long he groans', springs.warns, 0.05, springs.every / 4);
+  entry.range('the level of a sunk pool', springs.level.low, -3, springs.level.high - 0.5);
+  entry.text('what is said of a sunk pool', springs.sunk, LONGEST_LINE);
+  entry.text('what is said as one sinks', springs.drained, LONGEST_LINE);
+  entry.whole('the seconds of hauling', springs.chain.seconds, 2, 60);
   // They are sent as the bits of a number.
   entry.whole('its hooks', cuttings.hooks.length, 1, 16);
   entry.range('the wait by all lamps', cuttings.wait.lit, 0.2, cuttings.wait.dark);

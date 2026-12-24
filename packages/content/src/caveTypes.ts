@@ -66,4 +66,21 @@ export interface CaveRules {
     /** What the wait is multiplied by with no lamp burning, and with all of them. */
     wait: { dark: number; lit: number };
   };
+  /** Emberjaw Caldera: two pools by the hour of the day, in hours, which are real minutes. */
+  springs: {
+    piece: string;
+    /** The first is full from hour 0 on, then the second, and so on by turns. */
+    waters: readonly [string, string];
+    every: number;
+    /** How long he takes to shift, and how long before it the iron groans. */
+    turns: number;
+    warns: number;
+    /** How high they stand. */
+    level: { low: number; high: number };
+    /** What is said of a cast into the pool that has sunk, and to whoever had a line in it. */
+    sunk: string;
+    drained: string;
+    /** The chain on the rudder iron, and seconds of hauling for one alone. */
+    chain: { x: number; z: number; reach: number; seconds: number };
+  };
 }

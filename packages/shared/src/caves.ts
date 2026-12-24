@@ -99,28 +99,72 @@ export function cuttingsWait(rules: CaveRules, bits: number): number {
   return wait.dark + (wait.lit - wait.dark) * (lampsLeft(rules, bits) / hooks.length);
 }
 
+/** What the two pools of the Springs do at an hour. */
+export interface Springs {
+  /** Which of the two is full, or filling: the first or the second. */
+  full: 0 | 1;
+  /** `groans`: he is about to turn over. `turns`: the one sinks and the other fills. */
+  state: 'still' | 'groans' | 'turns';
+  /** How high each stands, from 0 to 1. */
+  heights: readonly [number, number];
+  /** Hours until he begins to turn over again. */
+  left: number;
+}
+
+/** How the pools stand by the hour of the day alone, so that the room and every page agree. */
+export function springsAt({ springs }: CaveRules, hour: number): Springs {
+  const { every, turns, warns } = springs;
+  const both = every * 2;
+  const now = ((hour % both) + both) % both;
+  const full = now < every ? 0 : 1;
+  const since = now - full * every;
+  const share = Math.min(1, since / turns);
+  const left = every - since;
+  return {
+    full,
+    state: since < turns ? 'turns' : left <= warns ? 'groans' : 'still',
+    heights: full === 0 ? [share, 1 - share] : [1 - share, share],
+    left,
+  };
+}
+
+/**
+ * Whether a cast into one of the springs finds it sunk. While he turns over
+ * each counts as long as it is more than half full, so there is always one to
+ * fish in. The room allows `slack` hours, for a page a moment behind.
+ */
+export function isSunk(rules: CaveRules, habitat: string, hour: number, slack = 0): boolean {
+  const pool = rules.springs.waters.indexOf(habitat);
+  if (pool < 0) return false;
+  const stands = (at: number): boolean => (springsAt(rules, at).heights[pool as 0 | 1] ?? 0) >= 0.5;
+  return !(stands(hour) || stands(hour - slack) || stands(hour + slack));
+}
+
 /** From the browser: pull at a piece of the boat, touch a coral that lends its light, leave a lamp on a hook or untie the rope. */
 export type CaveRequest =
   | { type: 'pull'; piece: string }
   | { type: 'touch'; coral: LentColour }
   | { type: 'hang'; hook: number }
-  | { type: 'untie'; knot: string };
+  | { type: 'untie'; knot: string }
+  /** Begins to haul the chain on the rudder iron, or lets go of it. */
+  | { type: 'haul'; on: boolean };
 
 export function readCaveRequest(value: unknown): CaveRequest | undefined {
   if (typeof value !== 'object' || value === null) return undefined;
-  const { type, piece, coral, hook, knot } = value as Record<string, unknown>;
+  const { type, piece, coral, hook, knot, on } = value as Record<string, unknown>;
   if (type === 'pull' && typeof piece === 'string' && piece.length <= 40) return { type, piece };
   const lent = LENT_COLOURS.find((one) => one === coral);
   if (type === 'touch' && lent) return { type, coral: lent };
   if (type === 'hang' && Number.isInteger(hook) && (hook as number) >= 0 && (hook as number) < 16) {
     return { type, hook: hook as number };
   }
+  if (type === 'haul' && typeof on === 'boolean') return { type, on };
   if (type === 'untie' && typeof knot === 'string' && knot.length <= 40) return { type, knot };
   return undefined;
 }
 
-/** `held`: the root has not let go yet. `free`: they have it already. `lit`: a lamp burns there. */
-export type CaveProblem = 'away' | 'busy' | 'trading' | 'held' | 'free' | 'lit';
+/** `held`: the root has not let go yet. `free`: they have it already. `lit`: a lamp burns there. `deep`: water stands over it. */
+export type CaveProblem = 'away' | 'busy' | 'trading' | 'held' | 'free' | 'lit' | 'deep';
 
 /** From the room, to one player. */
 export type CaveMessage =
@@ -130,5 +174,7 @@ export type CaveMessage =
   | { type: 'shown'; door: string; rod: string }
   /** The colour their bobber has now and for how many seconds, or none any more. */
   | { type: 'lent'; colour?: LentColour; seconds: number }
+  /** How far the chain is in, in seconds of hauling, out of how many, and how many hands are on it. None: it was let go. */
+  | { type: 'haul'; done: number; of: number; hands: number }
   | { type: 'freed'; piece: string; coins: number; xp: number }
   | { type: 'refused'; problem: CaveProblem };

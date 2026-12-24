@@ -5329,6 +5329,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         this.reach.thrown(id, sight.x, sight.z, seconds(), this.flight, sight.bites / 1000);
         this.passers.thrown(id, sight.x, sight.z, seconds(), this.flight);
         this.hunts.cameDown(id);
+        this.caves.thrown(id, this.walk.waterAt(sight.x, sight.z));
         break;
       case 'bite':
         this.shadows.bitten(id);
@@ -5336,6 +5337,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         this.passers.bitten(id);
         this.hunts.bitten(id, seconds());
         this.slagwater.done(id);
+        this.caves.done(id);
         player.line = 'bite';
         player.splash = sight.tell.splash;
         player.motion = sight.tell.motion;
@@ -5349,6 +5351,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         this.passers.left(id);
         this.hunts.stowed(id);
         this.slagwater.done(id);
+        this.caves.done(id);
         player.line = 'stowed';
         break;
       case 'landed': {

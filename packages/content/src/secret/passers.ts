@@ -47,6 +47,8 @@ export const PASSER_ODDS: PasserOdds = {
     'wickbell-pool': 'What comes to a flower comes once.',
     'cinderposy-pool': 'What comes to a flower comes once.',
     'kindlecrown-pool': 'What comes to a flower comes once.',
+    'left-spring': 'It sinks as the other fills, and nothing may lie about in the dry.',
+    'right-spring': 'It sinks as the other fills, and nothing may lie about in the dry.',
     'dull-light': 'Its fish are as grey as it is, until a light is lent to them.',
     'rose-light': 'Every player lends it a light of their own.',
     'gold-light': 'Every player lends it a light of their own.',

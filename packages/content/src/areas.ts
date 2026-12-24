@@ -293,6 +293,8 @@ export const AREAS: readonly Area[] = [
       { id: 'green-light', name: 'By Green Light', baseXp: 26 },
       { id: 'blue-light', name: 'By Blue Light', baseXp: 26 },
       { id: 'peat-heart', name: 'The Heart of the Peat', baseXp: 28 },
+      { id: 'left-spring', name: 'His Left Side', baseXp: 32 },
+      { id: 'right-spring', name: 'His Right Side', baseXp: 32 },
     ],
   },
 ];

@@ -1,5 +1,5 @@
 import type { CaveRules, CuttingSpot, LendingCoral, LentColour } from './caveTypes.ts';
-import { CAVE_FLOOR, LENDERS } from './insides/caveInsides.ts';
+import { CAVE_FLOOR, CHAIN, LENDERS, SPRING_BED } from './insides/caveInsides.ts';
 import { CUTTING_GLOWS, CUTTING_HOOKS, CUTTING_KNOTS } from './insides/cuttings.ts';
 import { inRoom } from './insides/index.ts';
 import { placements } from './maps/rows.ts';
@@ -41,6 +41,11 @@ export const CAVES: CaveRules = {
       door: 'cut-door',
       takes:
         'Something in the peat runs a thumb along your {rod}. "Jory\'s," it says, and pushes it back to you.',
+    },
+    {
+      door: 'spring-door',
+      takes:
+        'You put your {rod} in the slit. The seam gives way, lets you by, and pushes the rod out after you.',
     },
   ],
   pieces: [
@@ -86,6 +91,20 @@ export const CAVES: CaveRules = {
       ],
       pay: { coins: 1_600, xp: 1_800 },
     },
+    {
+      id: 'rudder-iron',
+      name: 'rudder iron',
+      ...inRoom('the-springs', CHAIN.x, CHAIN.z),
+      reach: 1.8,
+      model: 'rudder-iron',
+      at: { ...inRoom('the-springs', -6, -0.9), y: SPRING_BED, turn: 30 },
+      held: 'It lies at the bottom, and there is a pool on top of it. He will turn over by and by.',
+      lines: [
+        'It comes up over the edge with the root still round it, and the root thinks better of it and lets go.',
+        'It is as long as a door is high. It slides off between two springs, and somewhere below it goes: twang.',
+      ],
+      pay: { coins: 2_800, xp: 3_000 },
+    },
   ],
   first: { habitat: 'first-water', piece: 'stern-lamp', tugs: 5 },
   lent: {
@@ -107,6 +126,17 @@ export const CAVES: CaveRules = {
     knots: CUTTING_KNOTS.map(inCuttings),
     reach: 1.6,
     wait: { dark: 1, lit: 0.7 },
+  },
+  springs: {
+    piece: 'rudder-iron',
+    waters: ['left-spring', 'right-spring'],
+    every: 3,
+    turns: 0.3,
+    warns: 0.25,
+    level: { low: -0.6, high: 0.7 },
+    sunk: 'That pool has sunk. The other one has filled: over there.',
+    drained: 'He turned over, and the water went from under your bobber. Your bait is still on it.',
+    chain: { ...inRoom('the-springs', CHAIN.x, CHAIN.z), reach: 1.8, seconds: 12 },
   },
 };
 
@@ -162,5 +192,20 @@ export const CAVE_HIDDEN: readonly HiddenPlace[] = [
       'It goes over your head and on to the east. The bark is warm on that side, and a little rusty.',
     ],
     prize: { coins: 400, xp: 500 },
+  },
+  {
+    id: 'root-springs',
+    island: 'emberjaw-caldera',
+    name: 'The root, warm',
+    hint: 'Among his springs is one thing that does not give.',
+    label: 'Follow the root',
+    ...inRoom('the-springs', -11.1, -3.6),
+    y: CAVE_FLOOR,
+    reach: 1.5,
+    lines: [
+      'It has grown through the middle of a spring, and holds that up now, or is held up by it.',
+      'It goes out to the north-west. You lay your hand on that end, and take it away again: it is as cold as ice.',
+    ],
+    prize: { coins: 700, xp: 800 },
   },
 ];
