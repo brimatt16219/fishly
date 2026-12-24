@@ -1,6 +1,6 @@
 import { matchMaker } from '@colyseus/core';
 import { Client, type Room } from '@colyseus/sdk';
-import { ITHMERE, LOOKS, WORLD_RULES } from '@fishly/content';
+import { ITHMERE, LOOKS, ORROWEN, WORLD_RULES } from '@fishly/content';
 import { CONTENT } from '@fishly/content/secret';
 import {
   BOT_SKILLS,
@@ -55,8 +55,10 @@ const QUICK = {
         end: 0.5,
       },
     },
+    ORROWEN,
   ],
   bossSecrets: {
+    ...CONTENT.bossSecrets,
     ithmere: {
       ...secret,
       phases: secret.phases.slice(0, 2).map((face) => ({ ...face, pullSeconds: 0.7, count: 1 })),

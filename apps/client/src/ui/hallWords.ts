@@ -141,14 +141,14 @@ export const KIND_NAMES: Record<DecorKind, string> = {
 const SWATCH = { width: 12, height: 14, scale: 4 } as const;
 
 /** A habitat's colours: its water in bands from the top down, over its bed. */
-export function swatch({ colors }: TankHabitat): HTMLCanvasElement {
+export function swatch({ colors }: TankHabitat, times = 1): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
   canvas.className = 'picture';
   canvas.setAttribute('aria-hidden', 'true');
   const { width, height, scale } = SWATCH;
   Object.assign(canvas, { width, height });
-  canvas.style.width = `${width * scale}px`;
-  canvas.style.height = `${height * scale}px`;
+  canvas.style.width = `${width * scale * times}px`;
+  canvas.style.height = `${height * scale * times}px`;
   const context = canvas.getContext('2d');
   if (!context) return canvas;
   const paint = (color: number, top: number, tall: number): void => {

@@ -54,6 +54,8 @@ export class RimeIce {
   private readonly dark = uniform(0);
   private readonly seconds = uniform(0);
   private waited = 0;
+  /** How much of what lies under the middle is there: it goes when it wakes. */
+  private readonly lies = uniform(1);
 
   constructor() {
     const { grid } = this;
@@ -111,6 +113,12 @@ export class RimeIce {
     return (square !== undefined && this.aims[square] === 1) || this.lit.value > 0.5;
   }
 
+  /** What lay under the middle has woken, or lies there again. */
+  takes(taken: boolean, delta: number): void {
+    const aim = taken ? 0 : 1;
+    this.lies.value += Math.max(-delta, Math.min(delta * 0.3, aim - this.lies.value));
+  }
+
   private set(square: number, aim: 0 | 1): void {
     if (square < 0 || square >= this.aims.length || this.aims[square] === aim) return;
     this.aims[square] = aim;
@@ -161,13 +169,13 @@ export class RimeIce {
     );
     const within = step(abs(there.x.sub(0.5)).max(abs(there.y.sub(0.5))), 0.5);
     const lies = texture(underTexture()).sample(there);
-    glass = mix(glass, color(0x1c3f61), lies.x.mul(within)) as Vec3Node;
+    glass = mix(glass, color(0x1c3f61), lies.x.mul(within).mul(this.lies)) as Vec3Node;
     // Its tips are not quite dark, and they breathe.
     const breath = sin(this.seconds.mul(0.7)).mul(0.5).add(0.5);
     glass = mix(
       glass,
       color(PALETTE.marrowGlow),
-      step(grainAt(xz), lies.y.mul(within).mul(breath.mul(0.45).add(0.1))),
+      step(grainAt(xz), lies.y.mul(within).mul(this.lies).mul(breath.mul(0.45).add(0.1))),
     ) as Vec3Node;
     const cell = floor(xz.mul(1.6));
     const inCell = fract(xz.mul(1.6)).sub(0.5);

@@ -34,8 +34,18 @@ export const WATCH = {
   /** Hours of fishing with no five quiet minutes in them. */
   longHours: 8,
   quietMs: 5 * 60_000,
+  /**
+   * Bites looked at together, how many of them must have been plain ones and rare ones, and
+   * the shares let go and taken from which on somebody picks by the mark. It wins nobody
+   * anything (`bite.wary` in the rules), and a person may do it: it only adds to a stronger sign.
+   */
+  bites: 150,
+  plainBites: 50,
+  rareBites: 8,
+  leaves: 0.6,
+  takes: 0.85,
   /** What each sign weighs. Enough for a flag only from two of them, one of them strong. */
-  weights: { fast: 2, even: 2, soon: 2, power: 1, pause: 1, long: 0.5 },
+  weights: { fast: 2, even: 2, soon: 2, power: 1, pause: 1, choosy: 1, long: 0.5 },
   flag: 3,
   /** Hours between two flags that count as two, days a limit lasts if nobody looks, days a person's word stands. */
   apartHours: 18,
@@ -60,6 +70,8 @@ export interface WatchNumbers {
   fits: number[];
   steps: number[];
   fights: number;
+  /** The last bites, a letter each: `r` and `R` for a rare one let go and taken, `p` and `P` for a plain one. Left out by what was saved before there was a mark. */
+  bites?: string;
   /** Since when they have fished with no quiet minutes, and when they last did anything. */
   since: number;
   last: number;
@@ -105,6 +117,25 @@ export const sawStrike = (numbers: WatchNumbers, now: number, after: number): Wa
   strikes: keep(numbers.strikes, after),
   last: now,
 });
+
+/** Called for each bite, whether or not it was taken. */
+export const sawBite = (numbers: WatchNumbers, rare: boolean, taken: boolean): WatchNumbers => {
+  const letter = rare ? 'r' : 'p';
+  const bites = (numbers.bites ?? '') + (taken ? letter.toUpperCase() : letter);
+  return { ...numbers, bites: bites.slice(-WATCH.bites) };
+};
+
+/** Of the plain and of the rare bites seen, how many there were and the share that was taken. */
+export function takenOf({
+  bites = '',
+}: WatchNumbers): Record<'plain' | 'rare', { of: number; share: number }> {
+  const count = (letter: string): number => bites.split(letter).length - 1;
+  const seen = (left: string, taken: string) => {
+    const of = count(left) + count(taken);
+    return { of, share: of === 0 ? 1 : count(taken) / of };
+  };
+  return { plain: seen('p', 'P'), rare: seen('r', 'R') };
+}
 
 /** A fight as it went, step by step: where the fish was, where the bar was and how fast, and whether it was held. */
 export interface FightTrace {
@@ -171,6 +202,15 @@ export function signsOf(numbers: WatchNumbers, now: number): Sign[] {
   if (delay !== undefined && delay <= WATCH.tooSoonMs) signs.push('soon');
   if (same >= WATCH.samePower) signs.push('power');
   if (full(pauses) && spread(pauses) < WATCH.tooEvenMs) signs.push('pause');
+  const { plain, rare } = takenOf(numbers);
+  if (
+    plain.of >= WATCH.plainBites &&
+    rare.of >= WATCH.rareBites &&
+    1 - plain.share >= WATCH.leaves &&
+    rare.share >= WATCH.takes
+  ) {
+    signs.push('choosy');
+  }
   if (now - since >= WATCH.longHours * 60 * 60_000) signs.push('long');
   return signs;
 }

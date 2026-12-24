@@ -1,5 +1,5 @@
-import { FISH, RARITIES } from '@fishly/content';
-import type { BagFish } from '@fishly/shared';
+import { AREAS, FISH, RARITIES } from '@fishly/content';
+import { type BagFish, isSpecial } from '@fishly/shared';
 
 /** The orders the bag can be shown in, first the one it starts with. */
 export const SORTS = ['newest', 'value', 'weight', 'rarity'] as const;
@@ -19,10 +19,7 @@ export function readSort(stored: string | null): Sort {
   return SORTS.find((sort) => sort === stored) ?? 'newest';
 }
 
-export function nextSort(sort: Sort): Sort {
-  return SORTS[(SORTS.indexOf(sort) + 1) % SORTS.length] ?? 'newest';
-}
-
+const SPECIES = new Map(FISH.map((fish) => [fish.id, fish]));
 const RANK = new Map<string, number>(
   FISH.map((fish) => [fish.id, RARITIES.findIndex((rarity) => rarity.id === fish.rarity)]),
 );
@@ -46,6 +43,68 @@ export function sorted(fish: readonly BagFish[], sort: Sort): BagFish[] {
   }
 }
 
+/** Which fish of the bag are shown. All of it has to hold. */
+export interface FishFilter {
+  favourite: boolean;
+  special: boolean;
+  /** Come in since the bag was last looked into. */
+  fresh: boolean;
+  rarity?: string | undefined;
+  area?: string | undefined;
+}
+
+export const NO_FILTER: FishFilter = { favourite: false, special: false, fresh: false };
+
+export const isFiltered = ({ favourite, special, fresh, rarity, area }: FishFilter): boolean =>
+  favourite || special || fresh || rarity !== undefined || area !== undefined;
+
+/** The fish a filter lets through, in the order they came. */
+export function filtered(
+  fish: readonly BagFish[],
+  filter: FishFilter,
+  isFresh: (id: string) => boolean,
+): BagFish[] {
+  return fish.filter((one) => {
+    const species = SPECIES.get(one.fishId);
+    return (
+      (!filter.favourite || one.favourite) &&
+      (!filter.special || isSpecial(one)) &&
+      (!filter.fresh || isFresh(one.id)) &&
+      (filter.rarity === undefined || species?.rarity === filter.rarity) &&
+      (filter.area === undefined || species?.area === filter.area)
+    );
+  });
+}
+
+/** One of the rarities or areas to choose from, and how many fish of the bag it has. */
+export interface Kind {
+  id: string;
+  name: string;
+  count: number;
+}
+
+const kindsOf = (
+  all: readonly { id: string; name: string }[],
+  ids: readonly (string | undefined)[],
+): Kind[] =>
+  all
+    .map(({ id, name }) => ({ id, name, count: ids.filter((one) => one === id).length }))
+    .filter(({ count }) => count > 0);
+
+/** The rarities there are in the bag, the rarest first. */
+export const raritiesIn = (fish: readonly BagFish[]): Kind[] =>
+  kindsOf(
+    [...RARITIES].reverse(),
+    fish.map(({ fishId }) => SPECIES.get(fishId)?.rarity),
+  );
+
+/** The areas the fish in the bag live in. */
+export const areasIn = (fish: readonly BagFish[]): Kind[] =>
+  kindsOf(
+    AREAS,
+    fish.map(({ fishId }) => SPECIES.get(fishId)?.area),
+  );
+
 /** How many fish a question names before it only counts them. */
 const NAMED = 3;
 
@@ -57,11 +116,12 @@ export function someOf(names: readonly string[]): string {
 
 /**
  * How far Sell all may reach: a rarity and all below it, or nothing for every
- * fish. The highest rarity is left out, as it would be the same as every fish.
+ * fish. Up to Mythic is as far as it goes: the few past that are sold with everything, which
+ * asks first, or one at a time.
  */
 export const REACHES: readonly (string | undefined)[] = [
   undefined,
-  ...RARITIES.slice(0, -1).map((rarity) => rarity.id),
+  ...RARITIES.filter(({ wonder }) => !wonder).map((rarity) => rarity.id),
 ];
 
 export function reachWords(upTo: string | undefined): string {

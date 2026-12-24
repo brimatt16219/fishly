@@ -1,3 +1,4 @@
+import { postThings } from '../../maps/postThings.ts';
 import type { Corner } from '../../types.ts';
 import type { PlacePart } from '../types.ts';
 import {
@@ -119,7 +120,7 @@ const SHELF_LAMPS: readonly Row[] = [
 ];
 const SHELF_THINGS: readonly Row[] = [
   ['landing-bell', 141.4, SHELF, 84.6, 20],
-  ['notice-board', 132, SHELF, 81.4, 45],
+  ...postThings('frostspire-reach'),
   ['reach-sledge', 128.4, SHELF, 85.4, 70, 1],
   ['crate', 143.4, SHELF, 84.4, 12, 1],
   ['barrel', 144.6, SHELF, 83.4],

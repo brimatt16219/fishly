@@ -82,7 +82,7 @@ export function birdTable(
   if (seen === 'great' || (seen === 'skim' && !own)) return [];
   const water = own ? { area: bird.only.area, habitat: own } : { area, habitat };
   const rod = { lure: 0, luck: 0, control: 0, calm: 0, strength: bird.carries };
-  const table = catchTable(content, { ...water, ...sky, rod }).filter(
+  const table = catchTable(content, { ...water, ...sky, rod, unheld: true }).filter(
     ({ fish }) => fish.weight.max <= bird.carries,
   );
   const kind = new Set(kindsOf(content, water.area, water.habitat)[seen] ?? []);

@@ -637,6 +637,16 @@ def hat_moonhood(m, v):
         second(m.box(w, h, 0.06).at(x, TOP + y, 0.25), "moonWhite")
 
 
+@hat("postcap")
+def hat_postcap(m, v):
+    """The cap of the post: a flat top, a peak that keeps the rain off the addresses, a brass horn."""
+    cloth(m.box(0.52, 0.16, 0.5).at(0, TOP - 0.06, -0.01), "clothNavy")
+    cloth(m.cylinder(0.33, 0.09, 8).at(0, TOP + 0.1, -0.02), "clothNavy")
+    second(m.box(0.54, 0.06, 0.52).at(0, TOP - 0.03, -0.01), "paintRed")
+    m.box(0.44, 0.04, 0.2).tilt(x=12).at(0, TOP - 0.07, 0.32).paint("iron")
+    m.box(0.13, 0.11, 0.04).at(0, TOP + 0.03, 0.25).paint("brass")
+
+
 @hat("crown")
 def hat_crown(m, v):
     m.cylinder(0.27, 0.1, 8).at(0, TOP - 0.02, 0).paint("sunGold")

@@ -79,14 +79,18 @@ export class CatchCard {
     details: readonly string[] = [],
     stamp?: string,
     aura?: Aura,
-    also: readonly { picture?: HTMLElement | undefined; words: string }[] = [],
+    also: readonly {
+      picture?: HTMLElement | undefined;
+      words: string;
+      tier?: string | undefined;
+    }[] = [],
   ): void {
     this.also.replaceChildren(
-      ...also.map(({ picture, words }) => {
+      ...also.map(({ picture, words, tier }) => {
         const line = document.createElement('div');
         if (picture) line.append(picture);
         line.append(words);
-        return line;
+        return rate(line, tier);
       }),
     );
     this.stamp.hidden = !stamp;

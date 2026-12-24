@@ -543,4 +543,68 @@ export const LANTERNQUAY_FISH: readonly FishSpecies[] = [
       ],
     },
   },
+  // ---- Secret. No part of the page.
+  {
+    id: 'last-ferry-home',
+    name: 'Last Ferry Home',
+    area: 'lanternquay',
+    rarity: 'secret',
+    hint: 'It calls here once in a long while. Nobody gets off.',
+    fact: 'Lanternfish carry rows of small lights, and each kind has its own.',
+    // Light enough for the rod everybody starts with.
+    weight: { min: 5, max: 9.5 },
+    pricePerKg: 1_750,
+    look: {
+      length: 1.3,
+      depth: 0.3,
+      girth: 0.86,
+      peak: 0.5,
+      snout: 0.5,
+      stalk: 0.4,
+      belly: 0.6,
+      boxy: 0.7,
+      // Bow and stern a little up, as of a small steamer.
+      profile: [
+        [0, 0.34],
+        [0.06, 0.7],
+        [0.16, 0.86],
+        [0.3, 0.9],
+        [0.7, 0.9],
+        [0.86, 0.8],
+        [1, 0.5],
+      ],
+      tail: { shape: 'fan', length: 0.14, spread: 0.12, edge: 0xffe08a },
+      // The wheelhouse, and the decks under it.
+      dorsal: { shape: 'steps', from: 0.2, to: 0.8, height: 0.13, edge: 0xfff4d0 },
+      anal: null,
+      pectoral: 0.1,
+      pelvic: 0,
+      sideFins: { shape: 'fan', edge: 0xf4ead0 },
+      eye: 0.14,
+      eyesAt: { along: 0.1, up: 0.1 },
+      colors: { back: 0xe8e2d0, side: 0x2c4470, belly: 0x8a3a3a, fin: 0xd8d2c0, eye: 0xfff0b0 },
+      pattern: { kind: 'dots', color: 0xffe08a, amount: 1, rows: [1, 2] },
+      marks: [
+        { color: 0xfff4d0, from: 0.04, to: 0.96, rows: [0, 0], glows: true },
+        { color: 0xffe9a0, from: 0.16, to: 0.88, rows: [1, 1], glows: true },
+      ],
+      seeThrough: 0.12,
+      parts: [
+        // Two funnels, and the lamp at the mast.
+        {
+          part: 'feelers',
+          at: 0.42,
+          up: 1,
+          way: 'up',
+          pairs: 1,
+          length: 0.24,
+          thick: 0.034,
+          color: 0xc04a3a,
+          bend: 6,
+        },
+        { part: 'lure', at: 0.1, length: 0.2, color: 0xffe9a0 },
+      ],
+      swim: 'still',
+    },
+  },
 ];

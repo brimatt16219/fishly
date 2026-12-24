@@ -21,7 +21,10 @@ export interface LineAttack {
   shown: number;
   from: number;
   until: number;
-  /** The stretch of the track it takes, in thousandths. For hands, the stretch they leave free. */
+  /**
+   * The stretch of the track it takes, in thousandths. For hands, the stretch they leave
+   * free; for a tine both are the spot it stands on; for a beat, the whole track.
+   */
   low: number;
   high: number;
 }
@@ -45,6 +48,10 @@ export interface LineSetup {
   burn: number;
   held: number;
   rest: number;
+  /** With a boss that has them: the share of its speed a bar has in rime, steps to lean on a tine, and what a beat costs. */
+  slow?: number;
+  lean?: number;
+  beat?: number;
 }
 
 export interface LineState {
@@ -59,8 +66,11 @@ export interface LineState {
   /** Steps the hands still hold the bar, and steps before they can again. */
   held: number;
   rest: number;
-  /** The start of the last beam that burnt it, so that one burns once. */
+  /** The start of the last beam or beat that burnt it, so that one burns once. */
   burnt: number;
+  /** Steps it has leant on the tine that stands, and the start of the last one it broke. */
+  leant: number;
+  broken: number;
   grace: number;
   inside: boolean;
   snapped: boolean;
@@ -71,7 +81,7 @@ export function lineSetup(
   { control }: Pick<RodStats, 'control'>,
   movement: number,
 ): LineSetup {
-  const { stepsPerSecond: rate, bar, grip, whirl, beam, hands } = rules;
+  const { stepsPerSecond: rate, bar, grip, whirl, beam, hands, rime, tine, beat } = rules;
   return {
     width: Math.min(bar.widest, Math.max(0.1, bar.width + control * bar.perControl)),
     movement,
@@ -89,6 +99,9 @@ export function lineSetup(
     burn: beam.cost,
     held: Math.round(hands.heldSeconds * rate),
     rest: Math.round(hands.restSeconds * rate),
+    ...(rime && { slow: rime.slow }),
+    ...(tine && { lean: Math.round(tine.leanSeconds * rate) }),
+    ...(beat && { beat: beat.cost }),
   };
 }
 
@@ -102,6 +115,8 @@ export function startLine(setup: LineSetup, step: number): LineState {
     held: 0,
     rest: 0,
     burnt: -1,
+    leant: 0,
+    broken: -1,
     grace: setup.grace,
     inside: true,
     snapped: false,
@@ -122,6 +137,23 @@ export function handsShut({ from, until }: LineAttack, step: number): number {
   return done > 2 * third ? (until - step) / third : 1;
 }
 
+/** A tine stands in the bar's way: the bar stops at it, on whichever side it is, and breaks it by leaning. */
+function leanOn(line: LineState, setup: LineSetup, { from, low }: LineAttack, half: number): void {
+  const at = low / TRACK;
+  const isLeft = line.bar < at;
+  const stop = isLeft ? at - half : at + half;
+  if (isLeft ? line.bar <= stop : line.bar >= stop) return;
+  line.leant++;
+  // With no room for the bar beside it, it does not hold.
+  if (line.leant >= (setup.lean ?? 0) || stop < half || stop > 1 - half) {
+    line.leant = 0;
+    line.broken = from;
+    return;
+  }
+  line.bar = stop;
+  line.speed = 0;
+}
+
 /** Plays one step. `path` is where the mark is, in thousandths. Does nothing once the line has snapped. */
 export function stepLine(
   line: LineState,
@@ -134,6 +166,8 @@ export function stepLine(
   let low = 0;
   let high = 1;
   let turning = false;
+  let topSpeed = setup.topSpeed;
+  let tine: LineAttack | undefined;
   for (const attack of attacks) {
     if (line.step < attack.from || line.step >= attack.until) continue;
     const from = attack.low / TRACK;
@@ -145,6 +179,16 @@ export function stepLine(
       if (line.burnt !== attack.from && line.bar + half > from && line.bar - half < to) {
         line.burnt = attack.from;
         line.grip -= setup.burn;
+      }
+    } else if (attack.kind === 'rime') {
+      if (line.bar > from && line.bar < to) topSpeed *= setup.slow ?? 1;
+    } else if (attack.kind === 'tine') {
+      if (line.step === attack.from) line.leant = 0;
+      if (line.broken !== attack.from) tine = attack;
+    } else if (attack.kind === 'beat') {
+      if (holding && line.burnt !== attack.from) {
+        line.burnt = attack.from;
+        line.grip -= setup.beat ?? 0;
       }
     } else {
       const shut = handsShut(attack, line.step);
@@ -163,8 +207,8 @@ export function stepLine(
     line.speed = 0;
   } else {
     let speed = line.speed + (holding ? setup.push : -setup.drift);
-    if (speed > setup.topSpeed) speed = setup.topSpeed;
-    if (speed < -setup.topSpeed) speed = -setup.topSpeed;
+    if (speed > topSpeed) speed = topSpeed;
+    if (speed < -topSpeed) speed = -topSpeed;
     line.bar += speed;
     line.speed = speed;
   }
@@ -176,6 +220,7 @@ export function stepLine(
     line.bar = high - half;
     if (line.speed > 0) line.speed = -line.speed * setup.bounce;
   }
+  if (tine) leanOn(line, setup, tine, half);
   if (touched && line.held === 0 && line.rest === 0) {
     line.held = setup.held;
     line.rest = setup.held + setup.rest;

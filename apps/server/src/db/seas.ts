@@ -4,7 +4,7 @@ import { seas } from './schema.ts';
 
 /**
  * What the players of a sea have filled together outlives it for a while: the
- * meter that wakes Ithmere, the lantern of Frostspire Reach and the lamps of
+ * meters that wake Ithmere and Orrowen, the lantern of Frostspire Reach and the lamps of
  * Lanternquay. A sea writes it now and then and as it closes, and the next one
  * to open takes it, once.
  */
@@ -18,6 +18,8 @@ export interface Filled {
   /** The meter that wakes Ithmere, from 0 to 1, and how much of it was gifts. */
   stir: number;
   gifted: number;
+  /** The one that wakes Orrowen, from 0 to 1. */
+  hart: number;
   /** The oil in the lantern of Frostspire Reach, from 0 to 1. */
   oil: number;
   /** Seconds that lantern still burns, and each lamp of Lanternquay, by its place in the list. */
@@ -25,8 +27,8 @@ export interface Filled {
   lamps: Readonly<Record<number, number>>;
 }
 
-export const isEmpty = ({ stir, oil, lantern, lamps }: Filled): boolean =>
-  stir <= 0 && oil <= 0 && lantern <= 0 && Object.keys(lamps).length === 0;
+export const isEmpty = ({ stir, hart, oil, lantern, lamps }: Filled): boolean =>
+  stir <= 0 && hart <= 0 && oil <= 0 && lantern <= 0 && Object.keys(lamps).length === 0;
 
 /** Keeps what a sea has filled under that sea's own id, or forgets it once there is nothing. */
 export async function keepFilled(
@@ -40,11 +42,12 @@ export async function keepFilled(
     await db.delete(seas).where(eq(seas.id, id));
     return;
   }
-  const { stir, gifted, oil, lantern, lamps } = filled;
+  const { stir, gifted, hart, oil, lantern, lamps } = filled;
   const until = (seconds: number): number => Math.round(now + seconds * 1000);
   const set = {
     stir,
     gifted,
+    hart,
     oil,
     lanternUntil: lantern > 0 ? new Date(until(lantern)) : null,
     lamps: Object.fromEntries(Object.entries(lamps).map(([lamp, left]) => [lamp, until(left)])),
@@ -80,6 +83,7 @@ export async function takeFilled(db: Database, now = Date.now()): Promise<Filled
   return {
     stir: row.stir,
     gifted: row.gifted,
+    hart: row.hart,
     oil: row.oil,
     lantern: left(row.lanternUntil?.getTime() ?? 0),
     lamps: Object.fromEntries(lamps),

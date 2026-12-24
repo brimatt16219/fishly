@@ -335,6 +335,24 @@ An earlier run won only 14 of 20 because the stand-ins looked for a way out on e
 
 On the page, the serpent added about 1.6 ms to a frame at high quality and 1.2 ms at low on the development computer, by the rough measure of `fishly.measure(24, 10)`. No real phone has been measured.
 
+### Twenty fight Orrowen
+
+`pnpm load boss orrowen`, 2026-12-23 (task 5.20), as for Ithmere: twenty stand-ins of mixed skill in one room, each behind a 100 ms round trip, from the rise to the end. Other copies of the project kept the computer busy.
+
+| What                            | Measured                      |
+| ------------------------------- | ----------------------------- |
+| Won and paid                    | 20 of 20, in 387 s            |
+| Hits, and times knocked out     | 4.8 and 1.2 each              |
+| Lines the room had to set right | none                          |
+| Server busy                     | 4% typical, 11.8% at most     |
+| Event loop, 99th percentile     | 20.8 ms                       |
+| Memory                          | 476 MB at most                |
+| Traffic for each player         | 0.8 kB/s down and 0.2 kB/s up |
+
+The floor is sent whole each time it changes, which is the half kilobyte more than with Ithmere.
+
+On the page, at 1600 by 1000 on the development computer, Orrowen added about 0.4 ms to a frame at high quality (3.1 against 2.7) and at low (1.7 against 1.3), by the rough measure of `fishly.measure(24, 10)` with the whole animal up and with none of it. No real phone has been measured.
+
 ### With every place of milestone 4 (task 4.17)
 
 Taken 2026-12-23, with the Caldera and twenty smaller places in the sea, **while other copies of the project kept the computer 60 to 100% busy.** So read the times as an upper bound.

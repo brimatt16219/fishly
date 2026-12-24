@@ -1,5 +1,6 @@
 import type { Boss } from '@fishly/content';
 import type { Random } from '../random.ts';
+import { type BotFeet, iceFeet, ringFeet } from './botFeet.ts';
 import type { BossEvent } from './fight.ts';
 import {
   type LineAttack,
@@ -10,7 +11,7 @@ import {
   stepLine,
   TRACK,
 } from './line.ts';
-import { angleTo, inLair, isHitBy, type Mark, outAlong, type Spot } from './marks.ts';
+import type { Mark, Spot } from './marks.ts';
 
 /**
  * A stand-in player for the balance tool, the load test and the tests: it
@@ -36,15 +37,16 @@ export const BOT_SKILLS: Readonly<Record<'sharp' | 'steady' | 'slow' | 'careless
 };
 
 export type BotAct =
-  { type: 'cast' } | { type: 'press'; turn: number; step: number; held: boolean };
+  | { type: 'cast' }
+  | { type: 'press'; turn: number; step: number; held: boolean }
+  | { type: 'saw'; facing: number };
 
 /** Seconds between two looks round for a way out of a mark. */
 const THINKS = 0.1;
+/** Steps before a beat at which it lets go. */
+const LETS_GO = 4;
 /** The fewest steps between a press and letting go. */
 const THUMB = 6;
-/** How near the edges of the ring it walks, as metres from the middle of the basin. */
-const NEAR = 10.4;
-const FAR = 14.2;
 
 export class BossBot {
   /** Where it stands, in the sea. */
@@ -54,8 +56,7 @@ export class BossBot {
   private readonly skill: BotSkill;
   private readonly random: Random;
   private readonly walks: number;
-  /** Where it goes back to when nothing strikes: an angle, and how far out. */
-  private readonly home: { angle: number; out: number };
+  private readonly feet: BotFeet;
 
   private turn = 0;
   private turnAt = 0;
@@ -66,8 +67,10 @@ export class BossBot {
   private hooked = false;
   private marks: { mark: Mark; at: number; from: number }[] = [];
   private downUntil = 0;
-  private goal: { angle: number; out: number } | undefined;
+  private goal: Spot | undefined;
   private thinksAt = 0;
+  /** It stands and saws until then. */
+  private sawsUntil = 0;
   /** Spots it walks to one after another before anything else, such as the way back from the shrine. */
   way: Spot[] = [];
 
@@ -76,14 +79,15 @@ export class BossBot {
     this.skill = skill;
     this.random = random;
     this.walks = walks;
-    this.home = { angle: random() * Math.PI * 2, out: 11 + random() * 2 };
-    const { x, z } = outAlong(boss, this.home.angle, this.home.out);
+    this.feet = boss.ground === 'ring' ? ringFeet(boss, random) : iceFeet(boss, random);
+    const { x, z } = this.feet.start;
     this.x = x;
     this.z = z;
   }
 
   /** Hears something the room said, `now` in seconds on its own clock. */
   hear(event: BossEvent, now: number): void {
+    this.feet.hear(event);
     switch (event.type) {
       case 'path':
         if (event.turn !== this.turn) {
@@ -128,10 +132,12 @@ export class BossBot {
         break;
       case 'wakes':
         // The room says where, which `put` passes on. From there back by the gate.
-        this.way = [
-          outAlong(this.boss, this.boss.arena.way.angle, 27),
-          outAlong(this.boss, this.boss.arena.way.angle, 14),
-        ];
+        this.way = this.feet.back(this);
+        break;
+      case 'lifted':
+        this.x = event.x;
+        this.z = event.z;
+        this.goal = undefined;
         break;
     }
   }
@@ -152,7 +158,17 @@ export class BossBot {
     this.walk(now, passed);
     if (!this.hooked) return [];
     if (!this.line) {
-      if (now < this.castAt || !inLair(this.boss, this)) return [];
+      if (now < this.castAt || now < this.sawsUntil || !this.feet.holds(this)) return [];
+      const first = this.feet.before(this);
+      if (first && 'go' in first) {
+        this.goal ??= first.go;
+        return [];
+      }
+      if (first && this.boss.ground === 'ice') {
+        this.goal = undefined;
+        this.sawsUntil = now + this.boss.hole.seconds + 0.5;
+        return [{ type: 'saw', facing: first.saw }];
+      }
       this.castAt = now + 1.5;
       return [{ type: 'cast' }];
     }
@@ -190,8 +206,8 @@ export class BossBot {
       this.z += (next.z - this.z) * share;
       return;
     }
-    // With a line out nobody walks.
-    if (this.line) {
+    // With a line out nobody walks, nor while sawing.
+    if (this.line || now < this.sawsUntil) {
       this.goal = undefined;
       return;
     }
@@ -201,38 +217,17 @@ export class BossBot {
     }
     const { goal } = this;
     if (!goal) return;
-    const angle = angleTo(this.boss, this);
-    const out = Math.hypot(this.x - this.boss.arena.x, this.z - this.boss.arena.z);
-    const turn = Math.atan2(Math.sin(goal.angle - angle), Math.cos(goal.angle - angle));
-    const metres = Math.hypot(turn * out, goal.out - out);
-    const share = metres > far ? far / metres : 1;
-    if (share === 1) this.goal = undefined;
-    const to = outAlong(this.boss, angle + turn * share, out + (goal.out - out) * share);
-    this.x = to.x;
-    this.z = to.z;
+    const { at, isThere } = this.feet.step(this, goal, far);
+    if (isThere) this.goal = undefined;
+    this.x = at.x;
+    this.z = at.z;
   }
 
   /** The nearest spot round it that nothing strikes, if it stands where something does. */
-  private wayOut(now: number): { angle: number; out: number } | undefined {
+  private wayOut(now: number): Spot | undefined {
     this.marks = this.marks.filter(({ mark, at }) => now < at + (mark.lasts ?? 0) + 0.5);
     const seen = this.marks.filter(({ from }) => now >= from).map(({ mark }) => mark);
-    if (seen.length === 0) return undefined;
-    const struck = (spot: Spot): boolean => seen.some((mark) => isHitBy(this.boss, mark, spot));
-    if (!struck(this)) return undefined;
-    const angle = angleTo(this.boss, this);
-    const out = Math.hypot(this.x - this.boss.arena.x, this.z - this.boss.arena.z);
-    let best: { angle: number; out: number } | undefined;
-    let least = Number.POSITIVE_INFINITY;
-    for (let i = -24; i <= 24; i++) {
-      for (const to of [NEAR, 11.2, 12.4, 13.4, FAR]) {
-        const turned = angle + (i * 0.5) / 12;
-        const metres = Math.hypot((i * 0.5 * out) / 12, to - out);
-        if (metres >= least || struck(outAlong(this.boss, turned, to))) continue;
-        least = metres;
-        best = { angle: turned, out: to };
-      }
-    }
-    return best;
+    return seen.length === 0 ? undefined : this.feet.wayOut(this, seen);
   }
 }
 
@@ -250,8 +245,15 @@ export function steerLine(
   { state, setup, holding, changed }: BotLine,
   path: readonly number[],
   attacks: readonly LineAttack[],
-  { reaction, heeds }: BotSkill,
+  { reaction, heeds, misses }: BotSkill,
 ): boolean {
+  // It lets go a little before the track lights up, and now and then it forgets.
+  for (const { kind, from, until } of heeds ? attacks : []) {
+    if (kind !== 'beat' || state.step < from - LETS_GO - reaction / 4 || state.step >= until) {
+      continue;
+    }
+    if (((from * 37) % 100) / 100 >= misses / 2) return false;
+  }
   // A thumb does not change its mind sixty times a second.
   if (state.step - changed < THUMB) return holding;
   let want = markFor(setup, path[Math.max(0, state.step - reaction)] ?? 500);
@@ -275,7 +277,7 @@ export function steerLine(
         const near = want - low < high - want ? low - 0.01 : high + 0.01;
         if (Math.abs(near - want) < half * 0.9) want = near;
       }
-    } else {
+    } else if (attack.kind === 'hands') {
       want = Math.min(high - half - 0.02, Math.max(low + half + 0.02, want));
     }
   }

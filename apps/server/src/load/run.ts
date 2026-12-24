@@ -1,7 +1,7 @@
 import { type ChildProcess, spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
-import { BossFightBot } from './bossBot.ts';
+import { BossFightBot, type LoadBoss } from './bossBot.ts';
 import { Bot, type Tally } from './bot.ts';
 import { startDelayProxy } from './delayProxy.ts';
 import { HuntLoadBot } from './huntBot.ts';
@@ -18,6 +18,7 @@ import { WalkBot } from './walkBot.ts';
  *                           the proving ground, 400 by 200 m (docs/results.md, section 6)
  *   pnpm load parts         what each thing costs that the room does by its clock, for a minute
  *   pnpm load boss          20 bots fight Ithmere in one room, from its call to its end
+ *   pnpm load boss orrowen  the same against Orrowen, on the ice
  *   pnpm load hunt          20 bots at Yawnshell in one room, from its coming to its end
  *   pnpm load slow          the reel on slow connections: a few bots at each delay
  *   pnpm load slow 1600     the same at one round trip, in milliseconds
@@ -255,14 +256,14 @@ async function clockwork(seconds: number): Promise<void> {
 }
 
 /** Twenty stand-ins fight the great boss in one room, each through a round trip of 100 ms. */
-async function boss(count: number): Promise<void> {
+async function boss(count: number, foe: LoadBoss): Promise<void> {
   const { child, samples } = await startServer();
   const target = { host: '127.0.0.1', port: PORT };
   const proxy = await startDelayProxy({ target, oneWayMs: 50, jitterMs: 15 });
   try {
     const bots = Array.from(
       { length: count },
-      (_, index) => new BossFightBot(proxy.endpoint, index, run),
+      (_, index) => new BossFightBot(proxy.endpoint, index, run, foe),
     );
     for (const bot of bots) await bot.start();
     const before = samples.length;
@@ -277,7 +278,9 @@ async function boss(count: number): Promise<void> {
     const each = (of: (tally: (typeof bots)[number]['tally']) => number) =>
       Math.round((bots.reduce((sum, { tally }) => sum + of(tally), 0) / count) * 10) / 10;
     const all = bots.filter(({ tally }) => tally.helped).length;
-    console.log(`\n${count} bots fought Ithmere in one room for ${Math.round(elapsed)} s`);
+    console.log(
+      `\n${count} bots fought ${foe === 'orrowen' ? 'Orrowen' : 'Ithmere'} in one room for ${Math.round(elapsed)} s`,
+    );
     console.log(
       `${bots.filter(({ tally }) => tally.won).length} won, ${all} were paid, in ${each(({ seconds }) => seconds)} s; hits ${each(({ hits }) => hits)}, falls ${each(({ falls }) => falls)} and shards ${each(({ shards }) => shards)} each`,
     );
@@ -370,8 +373,11 @@ function report(tally: Tally): void {
 const mode = process.argv[2];
 if (mode === 'slow')
   await slow(Number(process.argv[3]) > 0 ? [Number(process.argv[3]) / 2] : DELAYS);
-else if (mode === 'boss') await boss(Number(process.argv[3] ?? 20) || 20);
-else if (mode === 'hunt') await hunt(Number(process.argv[3] ?? 20) || 20);
+else if (mode === 'boss') {
+  const [foe, count] =
+    process.argv[3] === 'orrowen' ? ['orrowen' as const, 4] : ['ithmere' as const, 3];
+  await boss(Number(process.argv[count] ?? 20) || 20, foe);
+} else if (mode === 'hunt') await hunt(Number(process.argv[3] ?? 20) || 20);
 else if (mode === 'walk') {
   await walk(Number(process.argv[3] ?? 60) || 60, false);
   await walk(Number(process.argv[3] ?? 60) || 60, true);

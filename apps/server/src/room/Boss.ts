@@ -5,7 +5,8 @@ import {
   type BossEvent,
   BossFight,
   type BossMessage,
-  inLair,
+  comesBy,
+  isOnGround,
   readBossRequest,
   Stir,
 } from '@fishly/shared';
@@ -42,16 +43,19 @@ export interface BossHost {
   tell(id: string, message: BossMessage): void;
   /** Usual fishing ends for a player: it is awake where they fish. */
   bringIn(id: string): void;
-  /** Stands a player who was knocked out by the shrine. */
+  /** Stands a player who was knocked out where they wake. */
   wake(id: string): void;
+  /** The floor went from under a player: puts them on another piece of it. */
+  put(id: string, spot: { x: number; z: number }): void;
+  /** On ice: it begins to come, or its light goes from one spot to another and takes the snow with it. */
+  rises?(): void;
+  shines?(from: { x: number; z: number }, to: { x: number; z: number }): void;
   /** A player's line is on it, near this spot, or is in again: for the others to see. */
   line(id: string, at: { x: number; z: number } | undefined): void;
   /** Pays somebody, once, and tells them. */
   pay(id: string, outcome: BossOutcome): void;
 }
 
-/** What a player is told who throws a line where the boss is up. */
-export const BOSS_HOLDS = 'Ithmere is here. Nothing else bites in this water.';
 /** How often its place in time is written into the shared state, in seconds. */
 const WRITE_EVERY = 1;
 /** Waves sent and not yet acknowledged that are remembered. */
@@ -73,6 +77,8 @@ export class Boss {
   private readonly state: BossState;
   private readonly seed: () => number;
   private readonly now: () => number;
+  /** What a player is told who throws a line where it is up. */
+  private readonly holdsWords: string;
 
   private fight: BossFight | undefined;
   private fightId = '';
@@ -80,12 +86,16 @@ export class Boss {
   private risesAt: number | undefined;
   private hurried = false;
   private emptySince: number | undefined;
+  private warmUntil = Number.NEGATIVE_INFINITY;
   private moodAt = 0;
   private wroteAt = Number.NEGATIVE_INFINITY;
   /** Who went through the gate while it stood open: it lets them out again. */
   private readonly passed = new Set<string>();
   /** For each player, the waves of marks sent to them and when. */
   private readonly sent = new Map<string, Map<number, number>>();
+  /** Who has been told how its floor is, whether or not they fight. */
+  private readonly watching = new Set<string>();
+  private light: { x: number; z: number } | undefined;
 
   constructor(options: {
     content: Content;
@@ -108,6 +118,7 @@ export class Boss {
     this.now = now;
     this.host = host;
     this.stir = new Stir(boss, secret);
+    this.holdsWords = `${boss.name} is here. Nothing else bites in this water.`;
   }
 
   // -------------------------------------------------------------- the meter
@@ -116,6 +127,19 @@ export class Boss {
   caught(id: string, area: string, now: number, times = 1): void {
     if (area !== this.boss.area || this.awake) return;
     this.stir.caught(id, now, times);
+    this.stirred(now);
+  }
+
+  /** Somebody rubbed so many squares of ice clear, or lit the lantern of its area. */
+  rubbed(id: string, squares: number, now: number): void {
+    if (this.awake) return;
+    this.stir.rubbed(id, squares, now);
+    this.stirred(now);
+  }
+
+  lit(now: number): void {
+    if (this.awake) return;
+    this.stir.lit();
     this.stirred(now);
   }
 
@@ -162,6 +186,11 @@ export class Boss {
     return this.state.mood !== 'asleep';
   }
 
+  /** Whether nobody freezes where it is: while it is awake, and for a while after a fight. */
+  get warms(): boolean {
+    return this.awake || this.now() < this.warmUntil;
+  }
+
   /** Whether the gate stands open to a player: while it is awake, and on the way out after that. */
   opens(id: string): boolean {
     return this.awake || this.passed.has(id);
@@ -169,17 +198,17 @@ export class Boss {
 
   /** Why a player may not fish as usual, if they may not. */
   holds(x: number, z: number): string | undefined {
-    return this.awake && inLair(this.boss, { x, z }) ? BOSS_HOLDS : undefined;
+    return this.awake && isOnGround(this.boss, { x, z }) ? this.holdsWords : undefined;
   }
 
   /** Whether a spot is in its lair, where nobody goes while it sleeps. */
   isLair(x: number, z: number): boolean {
-    return inLair(this.boss, { x, z });
+    return isOnGround(this.boss, { x, z });
   }
 
   /** Whether it fights whoever stands here now. */
   fightsAt(x: number, z: number): boolean {
-    return this.fight !== undefined && !this.fight.isOver && inLair(this.boss, { x, z });
+    return this.fight !== undefined && !this.fight.isOver && isOnGround(this.boss, { x, z });
   }
 
   /** Whether a player lies knocked out, and does not move. */
@@ -196,7 +225,8 @@ export class Boss {
     if (request.type === 'cast') fight?.cast(id, now);
     else if (request.type === 'press') {
       fight?.press(id, request.turn, request.step, request.held);
-    } else {
+    } else if (request.type === 'saw') fight?.saw(id, request.facing, now);
+    else {
       const at = this.sent.get(id)?.get(request.id);
       if (at !== undefined) fight?.setLag(id, now - at);
     }
@@ -210,6 +240,7 @@ export class Boss {
     this.fight?.remove(id);
     this.passed.delete(id);
     this.sent.delete(id);
+    this.watching.delete(id);
     this.state.fighters.delete(id);
   }
 
@@ -224,7 +255,7 @@ export class Boss {
     this.enter('called', now);
     this.write(now);
     for (const { id, x, z } of this.host.players()) {
-      if (inLair(this.boss, { x, z })) this.host.bringIn(id);
+      if (isOnGround(this.boss, { x, z })) this.host.bringIn(id);
     }
   }
 
@@ -252,7 +283,7 @@ export class Boss {
   private wait(now: number): void {
     if (this.risesAt === undefined) return;
     const players = this.host.players();
-    const there = players.filter(({ onFoot, x, z }) => onFoot && inLair(this.boss, { x, z }));
+    const there = players.filter(({ onFoot, x, z }) => onFoot && isOnGround(this.boss, { x, z }));
     // With everybody on the server there already, nobody has to wait.
     if (!this.hurried && there.length > 0 && there.length === players.length) {
       this.hurried = true;
@@ -275,7 +306,10 @@ export class Boss {
       seed: this.seed(),
       now,
     });
+    this.light = undefined;
+    this.watching.clear();
     this.enter('entrance', now);
+    this.host.rises?.();
   }
 
   private play(fight: BossFight, now: number): void {
@@ -286,6 +320,12 @@ export class Boss {
       else if (fight.fighter(id)?.there) fight.put(id, this.boss.arena.x, 0, rod, now);
     }
     for (const { to, event } of fight.tick(now)) this.pass(event, to, now);
+    this.showGround(fight);
+    if (fight.stage === 'entrance' && this.boss.ground === 'ice') {
+      // It runs once round under the floor, and what it runs under is clear after that.
+      const since = now - fight.stageAt;
+      this.host.shines?.(comesBy(this.boss, Math.max(0, since - 0.1)), comesBy(this.boss, since));
+    }
     if (fight.stage !== this.state.mood) this.enter(fight.stage, now);
     this.show(fight, now);
     if (fight.isOver && !wasOver) this.reward(fight, now);
@@ -299,7 +339,14 @@ export class Boss {
     const { fight } = this;
     if (!fight) return;
     if (event.type === 'wakes') this.host.wake(event.to);
-    const all = to === undefined ? fight.everybody().map(({ id }) => id) : [to];
+    if (event.type === 'lifted') this.host.put(event.to, event);
+    if (event.type === 'floor') {
+      const { heart } = event;
+      const from = this.light ?? heart;
+      if (!this.light || from.x !== heart.x || from.z !== heart.z) this.host.shines?.(from, heart);
+      this.light = { ...heart };
+    }
+    const all = to === undefined ? this.hearers(event) : [to];
     for (const id of all) {
       this.host.tell(id, event);
       if (event.type !== 'marks') continue;
@@ -309,6 +356,30 @@ export class Boss {
       const [oldest] = waves.keys();
       if (waves.size > MOST_SENT && oldest !== undefined) waves.delete(oldest);
       this.sent.set(id, waves);
+    }
+  }
+
+  /**
+   * Who hears what is said to everybody: whoever is in the fight, and of a floor
+   * that changes also whoever only stands by, for they may walk out on to it.
+   */
+  private hearers(event: BossEvent): string[] {
+    const fighters = this.fight?.everybody().map(({ id }) => id) ?? [];
+    if (event.type === 'path') return fighters;
+    return [...new Set([...fighters, ...this.watching])];
+  }
+
+  /** Whoever comes near a floor that changes is told how it is. */
+  private showGround(fight: BossFight): void {
+    const { arena } = this.boss;
+    if (!('told' in arena)) return;
+    for (const { id, x, z } of this.host.players()) {
+      const near = Math.hypot(x - arena.x, z - arena.z) <= arena.told;
+      if (!near) this.watching.delete(id);
+      else if (!this.watching.has(id)) {
+        this.watching.add(id);
+        for (const event of fight.news()) this.host.tell(id, event);
+      }
     }
   }
 
@@ -331,6 +402,7 @@ export class Boss {
   }
 
   private sleep(won: boolean, now: number): void {
+    if (this.fight) this.warmUntil = now + (this.boss.seconds.warm ?? 0);
     this.fight = undefined;
     this.risesAt = undefined;
     this.state.fighters.clear();
@@ -350,7 +422,7 @@ export class Boss {
       this.state.phase = 0;
       this.state.strength = 1;
       this.state.turn = 0;
-      this.state.facing = this.boss.arena.way.angle;
+      this.state.facing = this.boss.ground === 'ring' ? this.boss.arena.way.angle : 0;
     }
   }
 
@@ -376,24 +448,18 @@ export class Boss {
       const shown = state.fighters.get(id) ?? new BossFighterState();
       shown.flames = flames;
       const line = fight.hasLine(id);
-      if (line !== shown.line) this.host.line(id, line ? this.headAt(fight.facing) : undefined);
+      if (line !== shown.line) this.host.line(id, line ? fight.headAt() : undefined);
       shown.line = line;
       shown.down = downUntil !== undefined && now < downUntil;
       if (!state.fighters.has(id)) state.fighters.set(id, shown);
     }
   }
 
-  /** About where its head lies while it is hooked. */
-  private headAt(facing: number): { x: number; z: number } {
-    const { x, z } = this.boss.arena;
-    return { x: x + Math.sin(facing) * 3.6, z: z + Math.cos(facing) * 3.6 };
-  }
-
   /** Keeps who is inside the gate, so that it lets them out whatever happens. */
   private letOut(): void {
     if (!this.awake && this.passed.size === 0) return;
     for (const { id, x, z, onFoot } of this.host.players()) {
-      if (onFoot && inLair(this.boss, { x, z })) this.passed.add(id);
+      if (onFoot && isOnGround(this.boss, { x, z })) this.passed.add(id);
       else this.passed.delete(id);
     }
   }

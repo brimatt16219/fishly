@@ -98,6 +98,7 @@ The server will not start without the first five. It says which are missing, nev
 - **A bad guild name:** `pnpm guild <tag>` shows a guild and `pnpm guild <tag> reset` gives it a plain name, tag and crest.
 - **Switches:** `pnpm switch` prints what can be turned off without a new version, and `pnpm switch trading off` does it within half a minute. `limits` starts off: turn it on once the numbers of the watch have been set.
 - **Players and trades:** `pnpm watch` lists players flagged for playing by script, and `pnpm trades <name>` a player's trades. Both read `DATABASE_URL` as `pnpm errors` does.
+- **A word to the players:** `pnpm post`, see "Writing a letter" below.
 - **One player's loss:** `pnpm mend <name>`, see "Giving back what somebody lost" below.
 - **A new version** of the server drops everyone from the room for a few seconds; pages join again by themselves. Players are then back where they stood, or at the helm of their boat as it lay, and a sea has Ithmere's meter, the lantern of Frostspire Reach and the lamps of Lanternquay as they were. Both are kept for a quarter of an hour.
 
@@ -117,6 +118,23 @@ Practise this once before the closed test, on a day when nothing is wrong. It ta
 A backup is a day old at the worst. To lose less than that, Supabase sells going back to any minute as an extra; the closed test does not need it.
 
 With every change GitHub makes a copy of a database that was played in, restores it elsewhere and compares the two, table by table ("Restore drill" in `.github/workflows/checks.yml`). That shows that our tables survive it. Only the drill above shows that the backups at Supabase are really there.
+
+## Writing a letter
+
+Letters wait in the mailbox of every large town until they are opened, and may bring something. `pnpm post` writes them into the database, with the address in `DATABASE_URL` or `apps/server/.env.production`; there is no way to it over the network. Nothing is sent without `do` at the end.
+
+1. **Write it** in a text file: the title (at most 40 letters), an empty line, then up to eight paragraphs. Plain letters only, as the game's font has no others; quotation marks and dashes of a word processor are put right by themselves.
+2. **See what would be sent,** to how many, and with what:
+
+   ```
+   pnpm post everybody letter.txt coins=200 bait=lugworm:10
+   pnpm post before=2027-01-01 letter.txt look=postcap until=2027-01-31
+   pnpm post player=Nell letter.txt fish=dock-sprat:shiny:mossback
+   ```
+
+   `everybody` is whoever has joined by now, `anybody` also whoever joins later, `before=` whoever was here before that day (UTC). With `until=` it goes from the mailboxes after that day if nobody has opened it. Presents: `coins=`, `bait=id:count`, `part=id:count`, `bobber=`, `look=`, `decor=` and `fish=id`, at most six.
+3. **Send it:** the same with `do` at the end. Whoever is playing sees the flag within a minute.
+4. **Look after it:** `pnpm post` lists the last letters with how many have opened and emptied each. `pnpm post back 12 do` takes one back from everybody who has not opened it; whoever has keeps it, with what is in it.
 
 ## Giving back what somebody lost
 

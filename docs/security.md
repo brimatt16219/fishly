@@ -73,6 +73,6 @@ Known, and told to the owner apart from this file:
 - How the hosts say where a request comes from has to be looked at once on the test copy.
 - Supabase's own door to the tables has to be shut by the owner (`hosting.md`, step 1).
 - One address can be kept from getting codes for a day by somebody who asks for them in its place. Whoever is signed in stays so for thirty days, and Google and Discord still work.
-- A script that plays like a person is for the watch (task 3.19), not for this.
+- A script that plays like a person is for the watch (task 3.19), not for this. Since the bite tells how rare a fish is (task 5.93), a script could leave every plain one alone. Played through with every main rod, that would have brought up to 36% more coins an hour late in the game; with the seconds that a fish let go costs (`bite.wary`) it brings 7% less at best, so there is nothing to win. The watch counts who does it all the same (`choosy` in `apps/server/src/watching/signs.ts`), as a weak sign, for a person may do it too.
 
 Go through all of it again before the launch, and after anything new that costs money.
