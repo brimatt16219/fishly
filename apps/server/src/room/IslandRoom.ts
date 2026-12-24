@@ -27,6 +27,7 @@ import {
   type AltarProblem,
   type AltarRequest,
   addToBook,
+  asksMore,
   type BagMessage,
   type BagProblem,
   type BagRequest,
@@ -723,7 +724,12 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     hour: () => this.state.hour,
     weather: () => this.state.weather,
     hourSeconds: () => islandSettings.content.world.dayLengthSeconds / 24,
-    has: (seat, gear) => seat.bag.ownsMade('key', gear),
+    holds: (seat, id) => {
+      const { hazards } = islandSettings.content;
+      const asked = hazards.gear.find((one) => one.id === id);
+      const owns = (one: string): boolean => seat.bag.ownsMade('key', one);
+      return asked !== undefined && !asksMore(hazards, owns, { ...asked, kind: asked.against });
+    },
     putAshore: (seat, spot) => this.putAshore(seat, spot),
     did: (seat, what) => this.quest(seat, { type: 'storm', what }),
   });

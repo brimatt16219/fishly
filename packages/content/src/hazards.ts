@@ -53,7 +53,8 @@ const GEAR: readonly SafeGear[] = [
   {
     id: 'glass-clogs',
     name: 'Glass Clogs',
-    description: 'Go with oilskins. Lightning looks for a way down, and it is not you.',
+    description:
+      'They come with a coat to match. Lightning looks for a way down, and it is not you.',
     against: 'storm',
     grade: 2,
     price: 150_000,

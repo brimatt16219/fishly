@@ -29,7 +29,8 @@ export interface StormWorld {
   weather(): Weather;
   hourSeconds(): number;
   /** Whether a player owns some gear. */
-  has(seat: Seat, gear: string): boolean;
+  /** Whether what they own holds in weather that asks for this gear: better gear does as well. */
+  holds(seat: Seat, gear: string): boolean;
   putAshore(seat: Seat, spot: { x: number; z: number }): void;
   /** Somebody has done something that quests count. */
   did(seat: Seat, what: StormDeed): void;
@@ -103,7 +104,7 @@ export class Storm {
     const weather = this.world.weather();
     for (const seat of [...this.room.seats()]) {
       if (!this.isOut(seat) || !isWashed(this.rules, seat.placed, weather)) continue;
-      if (this.world.has(seat, this.rules.gear)) {
+      if (this.world.holds(seat, this.rules.gear)) {
         this.world.did(seat, 'wave');
         this.send(seat, { type: 'stood' });
       } else {

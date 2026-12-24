@@ -22,11 +22,11 @@ const pass = async (page: Page, hour: number, weather?: string): Promise<void> =
   await new Promise((done) => setTimeout(done, 1200));
   await goTo(page, hour + 0.02, weather);
 };
-const own = (page: Page): void => {
+const own = (page: Page, ...gear: string[]): void => {
   (page.seat.bag as unknown as { ownsMade: (kind: string, id: string) => boolean }).ownsMade = (
     _,
     id,
-  ) => id === 'oilskins' || id === 'glass-clogs';
+  ) => gear.includes(id);
 };
 const ask = (page: Page, type: 'toll' | 'glass', answer: string): Promise<StormMessage> =>
   page.ask<StormMessage>(ROOM.storm, { type }, answer, 'refused');
@@ -41,8 +41,9 @@ describe('the seventh wave', () => {
       await pages.join('above'),
     ];
     if (!low || !high) throw new Error('No basins');
-    own(coated);
-    own(above);
+    own(coated, 'oilskins');
+    // The better gear holds by itself.
+    own(above, 'glass-clogs');
     bare.stand(low.x + 6, low.z);
     coated.stand(low.x + 6, low.z + 1);
     above.stand(high.x + 7, high.z);
@@ -107,7 +108,7 @@ describe('lightning', () => {
     const hour = clock.every * (8 + clock.strikes) + 0.05;
     const splinter = splinterOf(STORM, stormAt(STORM, hour));
     if (!splinter) throw new Error('No splinter');
-    own(page);
+    own(page, 'oilskins', 'glass-clogs');
     await goTo(page, hour);
     page.stand(splinter.x + 0.5, splinter.z);
     expect(await ask(page, 'glass', 'glass')).toEqual({ type: 'glass' });
@@ -124,8 +125,8 @@ describe('lightning', () => {
     const tree = treeOf(STORM, stormAt(STORM, hour + 0.02));
     const other = STORM.trees.find((one) => one !== tree);
     if (!tree || !other) throw new Error('No trees');
-    own(near);
-    own(off);
+    own(near, 'oilskins', 'glass-clogs');
+    own(off, 'oilskins', 'glass-clogs');
     near.stand(tree.x + 2, tree.z);
     off.stand(other.x + 2, other.z);
     await pass(near, hour);
