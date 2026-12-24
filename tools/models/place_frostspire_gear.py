@@ -132,7 +132,7 @@ def fortieth_step(m, v):
         ring_on(m, 0.46 + i * 0.13, "sunGold" if i == 6 else "boneOld", 0.074, 0.04, 5)
     # The head: a long pick that bites down, and a blade for cutting steps.
     m.box(0.14, 0.2, 0.18).at(0, -0.1, 1.58).paint("iron")
-    bent(m, [(1.6, -0.06), (1.58, -0.24), (1.48, -0.4), (1.34, -0.48)], ["iron", "fishSilver", "fishSilver"], 0.08, 0.044)
+    bent(m, [(1.6, -0.06), (1.58, -0.24), (1.48, -0.39), (1.34, -0.46)], ["iron", "fishSilver", "fishSilver"], 0.08, 0.044)
     plate(m, [(1.52, 0.08), (1.64, 0.08), (1.78, 0.36), (1.68, 0.42), (1.46, 0.4), (1.4, 0.32)], "fishSilver", 0.09)
     length(m, 0.062, 0.042, 1.62, TIP, "fishSilver", 5)
     # The loop for a wrist.

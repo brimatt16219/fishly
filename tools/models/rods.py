@@ -293,9 +293,10 @@ def wishribbon(m, v):
 @rod("spillway-rod")
 def spillway(m, v):
     # Water that has left its lip of stone and not yet come down: the rod itself is the fall.
-    curve = [(0.16, 0.0), (0.34, 0.2), (0.6, 0.33), (0.92, 0.38), (1.22, 0.33), (1.52, 0.21), (1.74, 0.09), (TIP, 0)]
+    curve = [(0.16, 0.0), (0.34, 0.2), (0.6, 0.33), (0.92, 0.38), (1.22, 0.33), (1.52, 0.21), (1.72, 0.09), (1.82, 0.02)]
     colors = ["poolDeep", "poolTurquoise", "poolTurquoise", "poolMint", "poolMint", "poolFilm", "sparkWhite"]
-    bent(m, curve, colors, 0.062, 0.042, 5)
+    bent(m, curve, colors, 0.062, 0.046, 5)
+    length(m, 0.046, 0.04, 1.8, TIP, "sparkWhite", 5, 0, 0.02, 0, 0)
     # What has come away from it.
     for z, y, r, color in ((0.72, 0.17, 0.06, "poolMint"), (1.02, 0.1, 0.05, "poolFilm"), (1.28, 0.13, 0.05, "sparkWhite")):
         m.ball(r).at(0, y - r, z).paint(color)

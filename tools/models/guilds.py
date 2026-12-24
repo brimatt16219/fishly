@@ -300,7 +300,7 @@ def manyhands(m, v):
         m.box(0.21, 0.09, 0.11).at(0, -0.12 - i * 0.1, 1.5).paint("crate" if i % 2 else "woodPale")
     bent(m, [(1.26, 0.1), (1.3, 0.32), (1.38, 0.45)], "crate", 0.085, 0.07)
     stick(m, (1.46, 0.07), (1.8, 0.03), "woodPale", 0.1, 0.082, 5)
-    stick(m, (1.78, 0.02), (1.9, 0.0), "woodPale", 0.07, 0.046, 5)
+    length(m, 0.07, 0.046, 1.78, 1.9, "woodPale", 5)
     grip(m, "canvas", 0.056)
     for i, thread in enumerate(("paintBlue", "canvasRed", "clothGreen")):
         length(m, 0.066, 0.066, -0.2 + i * 0.12, -0.14 + i * 0.12, thread, 5)
