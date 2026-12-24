@@ -489,7 +489,7 @@ export const LASH_TALES: readonly Quest[] = [
         task: {
           by: 'find',
           label: 'Look closely',
-          reach: 1.6,
+          reach: 2,
           spots: [
             table('plate-prints', 0.9, 0.01, 1.5, -30),
             table('plate-spoon', -1.15, 0.84, 0, -90),
