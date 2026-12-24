@@ -3,6 +3,7 @@ import { type QuestRecord, stepOf, whereNow } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import type { SmallEffect } from '../audio/smallRecipes';
 import type { ModelLibrary } from '../models/ModelLibrary';
+import { MarkShow } from './MarkShow';
 import { SevenShow } from './SevenShow';
 import { ToadShow } from './ToadShow';
 
@@ -27,6 +28,7 @@ export class SmallPlaces {
   readonly group = new THREE.Group();
   readonly seven: SevenShow;
   readonly toads: ToadShow;
+  readonly marks: MarkShow;
   /** Those who go elsewhere for a player who has finished something, as the game data has them. */
   private readonly movers = TOWNSFOLK.people
     .filter(({ later }) => later)
@@ -36,7 +38,8 @@ export class SmallPlaces {
     this.group.name = 'small-places';
     this.seven = new SevenShow(options);
     this.toads = new ToadShow(options);
-    this.group.add(this.seven.group, this.toads.group);
+    this.marks = new MarkShow(options);
+    this.group.add(this.seven.group, this.toads.group, this.marks.group);
   }
 
   /** Where a letter in hand is meant for, when the player winds up to throw one its way. */
@@ -86,8 +89,10 @@ export class SmallPlaces {
     }
   }
 
-  update(seconds: number, player: THREE.Vector3): void {
+  /** `foggy`: it is night, and there is fog. */
+  update(seconds: number, player: THREE.Vector3, foggy: boolean): void {
     this.seven.update(seconds, player.x, player.z);
     this.toads.update(seconds, player);
+    this.marks.update(seconds, player, foggy);
   }
 }

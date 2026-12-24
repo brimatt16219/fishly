@@ -239,6 +239,7 @@ import {
 import { LampRound } from './LampRound.ts';
 import { Lights } from './Lights.ts';
 import { Moths } from './Moths.ts';
+import { markWater } from './marks.ts';
 import { acceptDeckMove, acceptMove, type Placed, readMove, SPAWN } from './movement.ts';
 import { Nets } from './Nets.ts';
 import { Notes } from './Notes.ts';
@@ -1160,6 +1161,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           },
           ...this.shadowFor(id, water, x, z),
           ...this.orchard.under(x, z, seconds(), sooner.wait),
+          ...markWater(x, z, sooner.wait),
           ...hunted,
         };
         return { ...whole, ...this.passerFor(id, whole, x, z) };

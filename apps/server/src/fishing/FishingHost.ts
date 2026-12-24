@@ -8,7 +8,7 @@ import type {
   TimeOfDay,
   Weather,
 } from '@fishly/content';
-import type { Content } from '@fishly/content/secret';
+import type { Content, Plenty } from '@fishly/content/secret';
 import {
   type Catch,
   type CatchConditions,
@@ -98,6 +98,8 @@ export interface Water {
   past?: boolean;
   /** Only one fish is in it: none comes up beside it. */
   lone?: true;
+  /** A fish that is in plenty there. */
+  plenty?: Plenty;
   /** The fallen fruit it lies among, and the luck that golden fruit brings. */
   fruit?: FruitId;
   temporaryLuck?: number;

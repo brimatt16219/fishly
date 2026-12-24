@@ -69,7 +69,7 @@ def isle_toadstools(m, v):
 def isle_toadstools_green(m, v):
     """Blue moss over all of the bank, brighter where it is trodden least."""
     inner, outer = _corners(SHAPE["inner"]), _corners(SHAPE["outer"])
-    _band(m, grow(inner, 0.35), grow(outer, -0.45), LAWN + 0.03, LAWN - 0.1, "glimMoss")
+    _band(m, grow(inner, 0.35), grow(outer, -0.45), LAWN + 0.03, -0.1, "glimMoss")
     for i in range(24):
         a = i / 24 + m.between(-0.012, 0.012)
         x, _, z = polar(m.between(16.6, 18.4), a)
@@ -134,6 +134,7 @@ def toad_burrow(m, v):
     for x in (0.95, 1.15):
         m.box(0.13, 0.08, 0.26).turn(10).at(x, 0.0, 1.95).paint("paintRed")
     m.cylinder(0.26, 0.05, 8).tilt(x=78).at(0.86, 0.95, 1.36).paint("windowLit").use("window")
+    m.light(0.5, 1.1, 1.9)
 
 
 @model("toad-lodge", GROUP)
@@ -147,6 +148,7 @@ def toad_lodge(m, v):
     for x, z, t in ((0.82, 0.2, 76), (-0.8, 0.26, -72)):
         m.box(0.4, 0.42, 0.1).turn(t).at(x, 0.95, z).paint("fenRootTop")
         m.box(0.3, 0.32, 0.12).turn(t).at(x, 1.0, z).paint("windowLit").use("window")
+    m.light(0.9, 1.2, 0.5)
     # A second window in the cap itself, with a curtain drawn.
     with m.group() as attic:
         m.box(0.5, 0.42, 0.3).paint("fenRootTop")

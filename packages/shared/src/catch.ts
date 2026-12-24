@@ -9,7 +9,7 @@ import type {
   TimeOfDay,
   Weather,
 } from '@fishly/content';
-import type { CatchRules, Content, FishSecret } from '@fishly/content/secret';
+import type { CatchRules, Content, FishSecret, Plenty } from '@fishly/content/secret';
 import { luckMultiplier, tierChances } from './luck.ts';
 import { kindsOf } from './passers.ts';
 import { stream } from './random.ts';
@@ -58,6 +58,8 @@ export interface CatchConditions {
   past?: boolean;
   /** The fallen fruit the bobber lies among, in Windfall Orchard. */
   fruit?: FruitId;
+  /** A fish that is in plenty here, as about a sea mark. */
+  plenty?: Plenty;
   /** The great fish of a hunt have a base XP each, in place of their area's. */
   hunt?: { baseXp: number };
 }
@@ -140,6 +142,7 @@ export function catchTable(content: Content, conditions: CatchConditions): Catch
   });
   drawWithBait(content, conditions.bait, conditions.gear?.baitStronger ?? 1, local, parts);
   drawAsSeen(content, conditions, local, parts);
+  drawPlenty(content, conditions.plenty, local, parts);
   const all = parts.reduce((sum, part) => sum + part, 0);
   return local.map((fish, index) => ({ fish, chance: (parts[index] ?? 0) / all }));
 }
@@ -285,6 +288,33 @@ function drawAsSeen(
   local.forEach(({ rarity }, i) => {
     const { before, after } = sums.get(rarity) ?? { before: 1, after: 1 };
     if (after > 0) parts[i] = ((parts[i] ?? 0) * before) / after;
+  });
+}
+
+/**
+ * Has one fish crowd out the others of its rarity where it is in plenty, in
+ * place. The rarity as a whole is only so much likelier, and never past its
+ * ceiling, so this is no luck to speak of.
+ */
+function drawPlenty(
+  content: Content,
+  plenty: Plenty | undefined,
+  local: readonly FishSpecies[],
+  parts: number[],
+): void {
+  const one = plenty && local.findIndex(({ id }) => id === plenty.fish);
+  const rarity = one === undefined ? undefined : local[one]?.rarity;
+  if (!plenty || one === undefined || !rarity) return;
+  const sum = (): number =>
+    local.reduce((total, fish, i) => (fish.rarity === rarity ? total + (parts[i] ?? 0) : total), 0);
+  const before = sum();
+  parts[one] = (parts[one] ?? 0) * plenty.times;
+  const after = sum();
+  if (after <= 0) return;
+  const most = Math.max(before, content.odds.tiers[rarity].most);
+  const whole = Math.min(most, before * plenty.lift);
+  local.forEach((fish, i) => {
+    if (fish.rarity === rarity) parts[i] = ((parts[i] ?? 0) * whole) / after;
   });
 }
 

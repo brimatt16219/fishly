@@ -6282,7 +6282,11 @@ async function start(): Promise<void> {
       camera: rig.camera,
       isOut: island !== undefined && !inHall && !below,
     });
-    small?.update(seconds, player.position);
+    small?.update(
+      seconds,
+      player.position,
+      weatherSeen() === 'fog' && timeOfDay(sky.hour) === 'night',
+    );
     lashShow?.update({
       delta,
       seconds,

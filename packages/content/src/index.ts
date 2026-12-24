@@ -205,6 +205,7 @@ export { REEL_RULES } from './reel.ts';
 export { RODS } from './rods.ts';
 export { RULES } from './rules.ts';
 export { OFF_CHART, ROOM_BELOW, SEA } from './sea.ts';
+export { SEA_MARKS_RULES, type SeaMark, type SeaMarkRules } from './seaMarks.ts';
 export { SHADOWS } from './shadows.ts';
 export { SHOPS } from './shops.ts';
 export { SHRINE } from './shrine.ts';

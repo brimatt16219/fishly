@@ -8,6 +8,7 @@
 import { GUILDS } from '../guilds.ts';
 import { PUZZLES } from '../quests.ts';
 import { SEA } from '../sea.ts';
+import { SEA_MARKS_RULES } from '../seaMarks.ts';
 import { TOWNSFOLK } from '../townsfolk.ts';
 import type { Corner, Footprints, IslandMap } from '../types.ts';
 import footprintsData from './footprints.json' with { type: 'json' };
@@ -203,5 +204,11 @@ export const SEA_MAP: IslandMap = {
       (spot) => spot.model in BLOCKING,
     ),
   ],
-  afloat: [...LANTERNQUAY_MAP.afloat, ...ISLETS.flatMap(({ afloat }) => afloat)],
+  afloat: [
+    ...LANTERNQUAY_MAP.afloat,
+    ...ISLETS.flatMap(({ afloat }) => afloat),
+    ...placements(
+      SEA_MARKS_RULES.marks.map(({ id, x, z, turn }) => [`mark-${id}`, x, 0, z, turn] as const),
+    ),
+  ],
 };
