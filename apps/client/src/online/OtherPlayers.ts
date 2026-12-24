@@ -38,7 +38,8 @@ import { formatWeight } from '../fishing/format';
 import { Breath } from '../hazard/Breath';
 import type { KiteRig } from '../kitehook/KiteRig';
 import { Actor } from '../social/Actor';
-import { rarityOfFish, rate } from '../ui/rarity';
+import type { Named } from '../ui/ChatPanel';
+import { aOrAn, rarityOfFish, rate } from '../ui/rarity';
 import type { PlayerView } from './Connection';
 import { Glide, type Spot } from './Glide';
 
@@ -171,8 +172,8 @@ export interface OthersWorld {
   auras: WorldAuras;
   /** Whether a player inside this hall, or out in the world if empty, can be seen from where this one is. */
   sees(inside: string, x: number, z: number): boolean;
-  /** Called as they hold up a fish the whole island hears of. `rarity` is its id, for one past Mythic. */
-  news?(playerId: string, words: string, rarity?: string): void;
+  /** Called as they hold up a fish the whole island hears of, which the words end in the name of. */
+  news?(playerId: string, words: string, about: Named): void;
   /** And for one of the very rarest a banner: the rarity's name, the fish's and whose it is. */
   wonder?(playerId: string, rarity: string, name: string, whose: string): void;
 }
@@ -484,7 +485,8 @@ class Other {
     else this.world.sound?.('wonder', x, z, undefined, note);
     if (shown.news) {
       const fish = fishName(shown, { fish: FISH, variants: VARIANTS });
-      this.world.news?.(shown.playerId, `${this.name} caught a ${fish}`, rarest?.rarity);
+      const about = { name: fish, tier: rarityOfFish(shown.fishId) };
+      this.world.news?.(shown.playerId, `${this.name} caught ${aOrAn(fish)}`, about);
       if (rarest?.wonder.banner) {
         this.world.wonder?.(shown.playerId, rarest.name, fish, `${this.name} has it.`);
       }

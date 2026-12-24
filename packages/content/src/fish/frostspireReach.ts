@@ -1197,21 +1197,22 @@ export const FROSTSPIRE_REACH_FISH: readonly FishSpecies[] = [
       snout: 0.9,
       stalk: 0.2,
       belly: 0.52,
-      tail: { shape: 'lyre', length: 0.7, spread: 0.5, edge: 0xff9fb0 },
+      tail: { shape: 'fan', length: 0.42, spread: 0.36, edge: 0x9a4fd0 },
       // The sun, half over the edge of the world.
-      dorsal: { shape: 'rays', from: 0.12, to: 0.88, height: 0.3, edge: 0xfffbe0 },
-      anal: { shape: 'streamer', from: 0.5, to: 0.9, height: 0.34, edge: 0xc78af0 },
-      pectoral: 0.62,
+      dorsal: { shape: 'spikes', from: 0.1, to: 0.9, height: 0.24, edge: 0xfffbe0 },
+      anal: { shape: 'streamer', from: 0.5, to: 0.9, height: 0.14, edge: 0x9a4fd0 },
+      pectoral: 0.5,
       pelvic: 0.2,
       sideFins: { shape: 'wings', edge: 0xfff0a0 },
-      eye: 0.12,
-      eyesAt: { along: 0.2, up: 0.12 },
-      colors: { back: 0xffb03a, side: 0xffd862, belly: 0xff9fb0, fin: 0xffc23d, eye: 0x7a3a5a },
-      pattern: { kind: 'dots', color: 0xfffbe0, amount: 0.7, rows: [1, 3] },
+      eye: 0.19,
+      eyesAt: { along: 0.17, up: 0.02 },
+      colors: { back: 0xf07a2c, side: 0xffb84a, belly: 0xe05a90, fin: 0xe8586a, eye: 0x5a2a6a },
+      pattern: { kind: 'none', color: 0xfffbe0, amount: 0 },
       marks: [
-        { color: 0xfffbe0, from: 0.0, to: 0.98, rows: [0, 0], glows: true },
-        { color: 0xc78af0, from: 0.3, to: 0.95, rows: [4, 4], glows: true },
-        { color: 0xffffff, from: 0.04, to: 0.1, glows: true },
+        // Morning, in the order it comes: from the edge of the night to the sun itself.
+        { color: 0xfff6c0, from: 0.0, to: 0.98, rows: [0, 0], glows: true },
+        { color: 0xffd862, from: 0.0, to: 0.98, rows: [1, 1], glows: true },
+        { color: 0x7a3fb8, from: 0.24, to: 0.98, rows: [4, 4] },
       ],
       parts: [
         {

@@ -96,6 +96,9 @@ export function markOf(tier: string): Sprite | undefined {
 export const inksOf = (tier: string): readonly string[] =>
   tier === 'prismatic' ? ['', ...RAINBOW] : ['', isTier(tier) ? RARITY_COLORS[tier] : ''];
 
+/** The article before a name. */
+export const aOrAn = (name: string): string => (/^[AEIOU]/.test(name) ? 'an' : 'a');
+
 /** Gives a line of text the colour of a tier and its mark in front. */
 export function rate<T extends HTMLElement>(line: T, tier: string | undefined): T {
   const mark = tier === undefined ? undefined : markOf(tier);

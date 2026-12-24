@@ -1512,8 +1512,14 @@
       :is(.screen, #screen) [data-rarity='divine'] {
         color: #fff08a;
       }
-      /* A Prismatic name runs through its seven colours, in bands of whole pixels. */
-      [data-rarity='prismatic'] {
+      /*
+       * On a panel a Prismatic name runs through its seven colours, in bands of whole
+       * pixels. Over the world, where letters need a shadow, it has the one colour.
+       */
+      #catch [data-rarity='prismatic'],
+      #level-banner [data-rarity='prismatic'],
+      :is(.screen, #screen) [data-rarity='prismatic'] {
+        color: #ffc4f0;
         background-image: linear-gradient(
           90deg,
           #ff8080 0 8px,
@@ -1668,6 +1674,13 @@
         font-size: var(--title);
         line-height: 1.2;
         color: #fff8e2;
+      }
+      /* The name of a thing or a fish keeps the colour of its tier. */
+      #level-banner .banner-level[data-rarity='secret'] {
+        color: #ffffff;
+      }
+      #level-banner .banner-level[data-rarity='divine'] {
+        color: #fff08a;
       }
       #level-banner .banner-opened:empty {
         display: none;

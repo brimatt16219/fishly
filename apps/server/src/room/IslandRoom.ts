@@ -5572,6 +5572,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       boatAt,
       oil,
       bird,
+      next,
     } = raw as Record<string, unknown>;
     // The lantern of Frostspire Reach: full at 1, and lit above that.
     if (typeof oil === 'number') this.reach.fill(oil, seconds());
@@ -5590,6 +5591,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       if (seat.aboard) this.showLantern(seat.aboard.ownerId);
     }
     if (bell === true) this.bell.ready();
+    if (typeof next === 'string') seat?.host.bringNext(next);
     // The diving bird, for that visit, and rested.
     if (bird === true && seat) {
       seat.bag.made('key', islandSettings.content.bird.id, 1);

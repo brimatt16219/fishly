@@ -59,8 +59,14 @@ const MOST_LINES_KEPT = 60;
 /** Whose chat is on show: everybody's on this sea, or the player's guild's, wherever its members are. */
 export type ChatTab = 'sea' | 'guild';
 
+/** What a note names: a fish or a thing, and its tier. */
+export interface Named {
+  name: string;
+  tier: string | undefined;
+}
+
 /** One entry in the log: a line someone said, or a note only this player sees. */
-type Entry = { line: ChatLine } | { note: string; tier?: string };
+type Entry = { line: ChatLine } | { note: string; about?: Named };
 
 /** Stands for a speaker of guild chat, who has no id here: they may be on another sea. */
 const byName = (name: string): string => `guild ${name}`;
@@ -232,11 +238,12 @@ export class ChatPanel {
 
   /**
    * Word of a rare catch, in the log. `from` is whose it was, so a player
-   * muted or blocked is not heard of; left out for this player's own.
+   * muted or blocked is not heard of; left out for this player's own. `about` is what the
+   * line ends in the name of, which stands in the colour of its tier.
    */
-  news(words: string, from?: string, tier?: string): void {
+  news(words: string, from?: string, about?: Named): void {
     if (from !== undefined && (this.muted.has(from) || this.hidden.has(from))) return;
-    this.add({ note: words, ...(tier && { tier }) });
+    this.add({ note: words, ...(about && { about }) });
     this.render();
   }
 
@@ -324,7 +331,11 @@ export class ChatPanel {
       if ('note' in entry) {
         row.className = 'note';
         row.textContent = entry.note;
-        if (entry.tier) rate(row, entry.tier);
+        if (entry.about) {
+          const name = document.createElement('span');
+          name.textContent = entry.about.name;
+          row.append(' ', rate(name, entry.about.tier));
+        }
       } else {
         const { line } = entry;
         if (this.muted.has(line.from) || this.hidden.has(line.from)) continue;

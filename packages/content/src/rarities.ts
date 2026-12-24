@@ -56,8 +56,8 @@ export const RARITIES: readonly Rarity[] = [
     wonder: {
       // Half here: moonlight, signs that nobody can read, and what it was a moment ago.
       aura: [
-        { kind: 'haze', colors: [0xffffff, 0xc4d2f6, 0x6a80c4] },
-        { kind: 'echo', colors: [0xffffff, 0xb8c8f0, 0x7a8ed0] },
+        { kind: 'haze', colors: [0xb8c8f4, 0x7e94da, 0x465a9e] },
+        { kind: 'echo', colors: [0xdfe8ff, 0x9fb4ea, 0x6a80c4] },
         { kind: 'orbit', colors: [0xffffff, 0x9fb4ea, 0x5468a8], shape: 'rune', count: 5 },
       ],
       power: 3,
@@ -74,7 +74,7 @@ export const RARITIES: readonly Rarity[] = [
     wonder: {
       aura: [
         { kind: 'rays', colors: [0xffffff, 0xfff0a0, 0xffc23d], count: 12 },
-        { kind: 'haze', colors: [0xffffff, 0xffe97a, 0xff9f6a] },
+        { kind: 'haze', colors: [0xfff3b0, 0xffd257, 0xf58a5a] },
         { kind: 'curtain', colors: [0xfffbe0, 0xffd84a, 0xff9fb0, 0xc78af0] },
         { kind: 'orbit', colors: [0xffffff, 0xffe97a, 0xffb347], shape: 'star', count: 4 },
       ],

@@ -954,7 +954,7 @@ export const EMBERJAW_CALDERA_FISH: readonly FishSpecies[] = [
     pricePerKg: 84,
     look: {
       length: 2.9,
-      depth: 0.11,
+      depth: 0.17,
       girth: 0.9,
       peak: 0.15,
       snout: 0.75,
@@ -987,10 +987,10 @@ export const EMBERJAW_CALDERA_FISH: readonly FishSpecies[] = [
       pelvic: 0.06,
       sideFins: { shape: 'rays', edge: 0x3fe6cf },
       eye: 0.24,
-      colors: { back: 0x07060c, side: 0x14101e, belly: 0x2a2040, fin: 0x0e0b16, eye: 0xbafff2 },
+      colors: { back: 0x3a2e60, side: 0x6656a0, belly: 0xb4a4e0, fin: 0x4a3c78, eye: 0xbafff2 },
       pattern: { kind: 'none', color: 0x3fe6cf, amount: 0 },
       marks: [
-        { color: 0x3fe6cf, from: 0.12, to: 0.96, rows: [2, 2], glows: true },
+        { color: 0x3fe6cf, from: 0.12, to: 0.96, rows: [1, 1], glows: true },
         { color: 0x6a5a80, from: 0.0, to: 0.03 },
       ],
       parts: [

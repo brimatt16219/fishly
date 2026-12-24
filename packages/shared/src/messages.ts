@@ -266,6 +266,8 @@ export interface ClockChange extends TowChoice, PlaceChoice {
   bell?: true;
   /** Opens the basin of Quarterholm to this player. */
   oddDay?: true;
+  /** The next bite is this fish and comes at once, whatever water the line is in. */
+  next?: string;
   /** Puts the player down in the Low Hold, with no key. */
   hold?: true;
   /** And in the Bellows, with an empty page. */

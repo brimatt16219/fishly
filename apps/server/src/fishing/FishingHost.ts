@@ -17,6 +17,7 @@ import {
   type ClientMessage,
   castLanding,
   castRulesWith,
+  catchXp,
   type DropRoll,
   dearerCoat,
   type Fight,
@@ -40,6 +41,7 @@ import {
   rollNibbles,
   rollSecond,
   rollVariant,
+  rollWeight,
   type ServerMessage,
   type Standing,
   saleValue,
@@ -305,6 +307,8 @@ export class FishingHost {
   private stowedAt: number | undefined;
   /** Milliseconds that the next bite comes later, for a fish let go. Owed until there is one. */
   private wary = 0;
+  /** What bites next, for a tool of development. */
+  private next: string | undefined;
 
   constructor(options: HostOptions) {
     this.options = options;
@@ -447,7 +451,8 @@ export class FishingHost {
     }
     const { least, most } = hunt?.bites ?? { least: 0, most: 0 };
     const soon = Math.round(least + (most - least) * stream(seed, 'wait')());
-    const fish = { ...rolled, waitMs: hunt ? soon : rolled.waitMs + this.wary };
+    const usual = { ...rolled, waitMs: hunt ? soon : rolled.waitMs + this.wary };
+    const fish = this.called(usual, water) ?? usual;
     this.hooked = { seed, fish, water, worn, gear };
     this.stage = 'waiting';
     const { stowedAt } = this;
@@ -474,6 +479,32 @@ export class FishingHost {
       this.after(flight + at, () => send({ type: 'nibble' }));
     }
     this.after(flight + fish.waitMs, () => this.bite());
+  }
+
+  /** A tool of development: the next bite is this fish and comes at once. */
+  bringNext(fishId: string): void {
+    this.next = fishId;
+  }
+
+  private called(usual: Catch, water: Water): Catch | undefined {
+    const { fish, rarities, areas, rules } = this.options.content;
+    const species = fish.find(({ id }) => id === this.next);
+    this.next = undefined;
+    const xp = rarities.find(({ id }) => id === species?.rarity)?.xp;
+    const baseXp = areas.find(({ id }) => id === water.area)?.baseXp;
+    if (!species || xp === undefined || baseXp === undefined) return undefined;
+    const { grams, size } = rollWeight(species, rules, 0.5, 0.5);
+    return {
+      ...usual,
+      fishId: species.id,
+      rarity: species.rarity,
+      grams,
+      size,
+      value: saleValue(species.pricePerKg, grams, rules),
+      xp: catchXp(baseXp, xp, false, rules),
+      cleanXp: catchXp(baseXp, xp, true, rules),
+      waitMs: 1200,
+    };
   }
 
   private bite(): void {

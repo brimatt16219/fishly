@@ -334,7 +334,7 @@ import { LookMaker, lowerFirst } from './ui/LookMaker';
 import { NoticePanel } from './ui/NoticePanel';
 import { isRelic, stockList } from './ui/pouchWords';
 import { goalWords, QuestPanel } from './ui/QuestPanel';
-import { RAINBOW, RARITY_COLORS } from './ui/rarity';
+import { aOrAn, RAINBOW, RARITY_COLORS, rarityNamed, rarityOfFish } from './ui/rarity';
 import { SampleMenu } from './ui/SampleMenu';
 import { placesAhead, raftsAhead, SeaMarks, walkerAhead } from './ui/SeaMarks';
 import { type QualityChoice, SettingsPanel } from './ui/SettingsPanel';
@@ -877,7 +877,7 @@ async function start(): Promise<void> {
       levelUp: (x, y, z) => levelUpBurst(sparks, x, y, z),
       special: (x, y, z, colors, big) => specialBurst(sparks, x, y, z, colors, big),
       auras,
-      news: (id, words, rarity) => chatPanel.news(words, id, rarity),
+      news: (id, words, about) => chatPanel.news(words, id, about),
       wonder: (id, rarity, name, whose) => {
         if (!chatPanel.isMuted(id)) wonderBanner(rarity, name, whose);
       },
@@ -5013,7 +5013,7 @@ async function start(): Promise<void> {
   };
   /** The whole sea is told of one of the very rarest: what it is, and whose. */
   const wonderBanner = (rarity: string, name: string, whose: string): void =>
-    banner.announce(`${rarity} fish`, name, [whose]);
+    banner.announce(`${rarity} fish`, name, [whose], undefined, rarityNamed(rarity));
   /**
    * A special fish revealed: light in its colours over the player and a sound
    * of its own. A Shiny, a Blessed or the rarest coat also holds the picture
@@ -5037,7 +5037,7 @@ async function start(): Promise<void> {
     }
     if (big) {
       const name = fishName({ ...variant, fishId }, { fish: FISH, variants: VARIANTS });
-      chatPanel.news(`You caught a ${name}`, undefined, rarest?.rarity);
+      chatPanel.news(`You caught ${aOrAn(name)}`, undefined, { name, tier: rarityOfFish(fishId) });
       if (rarest?.wonder.banner) wonderBanner(rarest.name, name, 'You have it.');
     }
   };
