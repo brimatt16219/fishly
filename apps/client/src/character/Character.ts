@@ -132,6 +132,8 @@ export class Character {
   private sinceDoing = 0;
   /** An emote that needs both hands has put the rod away. */
   private hidesRod = false;
+  /** What an emote puts in their hand. */
+  private readonly tool = new THREE.Group();
   private readonly placeFrom = new THREE.Vector3();
   private readonly placeTo = new THREE.Vector3();
 
@@ -149,7 +151,7 @@ export class Character {
     this.rod.position.y = -FOREARM;
     this.net.position.y = -FOREARM;
     this.net.visible = false;
-    this.elbowR.add(this.rod, this.net, this.pole);
+    this.elbowR.add(this.rod, this.net, this.pole, this.tool);
     this.pole.position.y = -FOREARM;
     // Longer than it is built, and out to the side, so that it is seen beside a hat.
     this.pole.scale.set(1.3, 1.24, 1.3);
@@ -216,7 +218,18 @@ export class Character {
     this.doing = id === undefined ? undefined : { id, seat, seconds: emote?.seconds ?? 0 };
     this.sinceDoing = 0;
     this.hidesRod = emote?.handsFree ?? false;
+    this.take(emote?.holds);
     this.rod.visible = !this.hidesRod && !this.pole.visible;
+  }
+
+  /** Puts one of the crews' tools in their hands, or away. */
+  private take(tool: string | undefined): void {
+    this.tool.clear();
+    this.tool.visible = tool !== undefined;
+    if (tool === undefined) return;
+    this.tool.add(this.library.spawn(`prop-${tool}`));
+    // A map is held by both ends, before the middle of them.
+    this.tool.position.set(tool === 'map' ? 0.3 : 0, -FOREARM, tool === 'map' ? 0.06 : 0);
   }
 
   get isSitting(): boolean {
@@ -240,10 +253,10 @@ export class Character {
     return this.look && !this.suit ? auraOfLook(this.look) : undefined;
   }
 
-  /** Where something sits that has settled on their left shoulder. */
-  shoulderAt(out: THREE.Vector3): THREE.Vector3 {
+  /** Where something sits that has settled on their left shoulder, or on the other. */
+  shoulderAt(out: THREE.Vector3, side: 1 | -1 = 1): THREE.Vector3 {
     this.root.updateMatrixWorld();
-    return this.torso.localToWorld(out.set(ON_SHOULDER.x, ON_SHOULDER.y, ON_SHOULDER.z));
+    return this.torso.localToWorld(out.set(ON_SHOULDER.x * side, ON_SHOULDER.y, ON_SHOULDER.z));
   }
 
   /**
@@ -481,6 +494,8 @@ export class Character {
     this.kneeR.rotation.x = pose.legRKnee;
     this.rod.rotation.x = -pose.rodTilt;
     this.net.rotation.x = -pose.rodTilt;
+    // Upright in the hand too, but for what the emote tips it by.
+    this.tool.rotation.x = pose.armRSwing + pose.armRElbow - pose.rodTilt;
     // Upright, however the arm is, and a little forward.
     this.pole.rotation.x = pose.armRSwing + pose.armRElbow + POLE_LEANS;
   }

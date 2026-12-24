@@ -1957,7 +1957,7 @@ At every parting in the Tangle a **blue flower** stands on the side of the templ
 
 ### Lashings
 
-Proposed (task 5.67.1): the first of the four large places that are no great area, and the only one that is open from the first boat on. Every name is a placeholder. Its whole design is section 2.2 of `docs/research/m5-more-places.md`. What stands so far is the ground, the people and the first water; hauling (5.67.2), the three crews (5.67.3), the tavern, the hold and the tale (5.67.4) and most of its fish (5.67.5) are to come.
+Proposed (tasks 5.67.1, 5.67.3 and 5.116.3): the first of the four large places that are no great area, and the only one that is open from the first boat on. Every name is a placeholder. Its whole design is section 2.2 of `docs/research/m5-more-places.md`. What stands so far is the ground, the people, the first water and the three crews; hauling (5.67.2), the tavern, the hold and the tale (5.67.4) and most of its fish (5.67.5) are to come.
 
 **What it is.** A town of old pirates who hid everything so well that they have been looking for it ever since, on eleven wrecks tied in a ring, because none of them floats by herself. Where the twelfth should lie is a quay with a sign that points up. She kept sinking, so they hung her over the lagoon, and she drips.
 
@@ -1972,9 +1972,27 @@ Proposed (task 5.67.1): the first of the four large places that are no great are
 
 **The first ten minutes.** Masts stand in the sea like the lamps of a lane, and no hazard lies on the way. The camera flies over the ring at the first landing. Wren tells a visitor to go once round and to fish off any edge. Orlo Brack, who is deaf, whispers at the top of his voice about three leaks: three corks, three fish out of the Dregs, 260 coins. The Purser buys fish.
 
-**The people** are seven, old, polite and sorry, and each has one odd thing that they never explain: Wren Orlop has never stood on anything that keeps still; Captain Brack of the Bailers hears no answer; Captain Maybury of the Searchers holds her map upside down; Mercy Windlass pours two cups every evening; Tully Splice will not have the word "nail" said; Nettie Broadbowl cooks for the living and the dead out of one pot; and the Purser, a parrot, keeps his captain's cabin quiet, who has been dead for nine years. Nobody has told him. That there are three crews, and that the third gangway is hauled in, one hears and sees; ranks come with task 5.67.3.
+**The people** are ten, old, polite and sorry, and each has one odd thing that they never explain: Wren Orlop has never stood on anything that keeps still; Captain Brack of the Bailers hears no answer; Captain Maybury of the Searchers holds her map upside down; Mercy Windlass pours two cups every evening; Tully Splice will not have the word "nail" said; Nettie Broadbowl cooks for the living and the dead out of one pot; and the Purser, a parrot, keeps his captain's cabin quiet, who has been dead for nine years. Nobody has told him. Dot Lately, who is late, stands at the third gangway; Jethro Knockdown suffers behind his barrow; and Kek, a gull, is the customs.
 
 **What moves:** the ship sways in steps, more in a wind, and thins out to a scatter of pixels when somebody walks behind her; a candle goes from window to window in her; she drips; smoke, steam, gulls, a pump, washing and a bell. Nothing of this decides anything, so the room is never asked.
+
+**The three crews (built, task 5.67.3; the owner chose crews in the manner of Fisch's pirates, open from the start).** The Bailers keep the town up, the Searchers look for what they hid, and the Overdue died owing. Each has five ranks with a title: Damp, Bailer, Stopper, Plank, Never Sunk; Blinker, Digger, Cornered, Getting Warmer, Found It; Late, Later, Long Overdue, Written Off, Quits. **Trust only grows,** nothing is bought with it, and work for one crew takes nothing away with another, so all three can be finished. The first two have work for anybody from the first landing. The third gangway is let down only for whoever has the last rank with both.
+
+Three jobs lie open with each crew, drawn from 11 to 20 that suit the rank, and one a day may be changed. A job done is paid at once, wherever it ends, and another lies in its place, also after the last rank. What the ranks give, beside the title: a hat, the crew's flag for one's boats, a tool of no power (a bucket, the map, a mug, as emotes that everybody sees) and a ship: the Patch, which is driven by what she pumps out; Eleven Paces, with a crane in the bow; and the Late Arrival, which one sees through and which leaves no wake. None is the fastest of her size.
+
+A job pays what fishing would have brought in the time it takes away from it, in the farthest area the player fishes in, and a fifth of that for the fishing in it (`pnpm crews`, with minutes that are guesses from the distances):
+
+| Crew      | Beside an hour of fishing | Jobs and hours of work to the last rank |
+| --------- | ------------------------- | --------------------------------------- |
+| Bailers   | 105 to 108%               | 44 jobs, 4 hours                        |
+| Searchers | 103 to 108%               | 60 jobs, 9 hours                        |
+| Overdue   | 104 to 108%               | 53 jobs, 11 hours                       |
+
+The design said 25, 35 and 35 jobs in 6, 15 and 25 hours. Jobs came out shorter than that, so there are more of them and fewer hours.
+
+**Jethro Knockdown (task 5.116.3).** Three things lie on his barrow for eight hours, bait and crafting parts, each player's own. He looks into one's purse first: his price is 1.4 times what a thing is worth for an empty one and 2.2 times for a full one. One offers less, politely, cheekily or rudely; the lower, the more he gives way and the less he can bear, and one word too many has him cover the barrow until the next. Whoever turns to go is called back once, for less. The least he takes does not go by the purse, and his face says how near he is to the end. All of it is drawn once and saved, so coming back changes nothing, and nothing he sells can be sold on for coins. Paying what he asks costs 140 to 220% of the usual price; four polite offers bring it to 92% for a poor player and 143% for a rich one. Ten bargains earn his gold tooth as a bobber.
+
+**The Purser** is told at last, in a tale that Wren begins, and it turns out that he knew. He comes along on a shoulder to four places his captain liked, and after that for twenty minutes whenever he is asked, with remarks.
 
 **What an hour there is worth** (`pnpm places`): with a Lamplighter Rod 3,270 coins and 4,930 XP, 6% and 4% under the middle of its neighbours, with a Stairwright 18% and 9% under, for the Dregs alone. Hauling is meant to make up for that with better rods.
 

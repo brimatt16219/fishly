@@ -1,4 +1,4 @@
-import type { Emote } from '@fishly/content';
+import type { Earn, Emote } from '@fishly/content';
 import { EMOTE_PICTURES, SMILE } from './emotePictures';
 import { CREAM, DARK, GOLD, NAVY, PALETTE } from './palette';
 import { blank, disc, fill, overlay, paint, type Sprite, stamp } from './pixelArt';
@@ -21,7 +21,8 @@ function roundButton(lit: boolean): Sprite {
 }
 
 /**
- * The emote tray: nine pictures in three rows of three, over the thumb that
+ * The emote tray: nine pictures in three rows of three, and under them the tools of the
+ * crews of Lashings that the player has been given, over the thumb that
  * opens it on a phone and at the side on a computer. A press plays one and
  * shuts the tray; the number keys pick one too.
  */
@@ -29,7 +30,11 @@ export class EmoteTray {
   readonly element = document.createElement('div');
   /** The round button for a thumb, beside those that turn the camera. */
   readonly button = document.createElement('canvas');
-  private readonly pictures: { id: string; canvas: HTMLCanvasElement }[] = [];
+  private readonly pictures: {
+    id: string;
+    canvas: HTMLCanvasElement;
+    button: HTMLButtonElement;
+  }[] = [];
   private pixel = 3;
   private ratio = 1;
 
@@ -38,6 +43,8 @@ export class EmoteTray {
     private readonly play: (id: string) => void,
     /** Whether it may open now, as with nothing on the line. */
     private readonly mayOpen: () => boolean,
+    /** Whether the player has earned one that asks for it. */
+    private readonly has: (earn: Earn) => boolean,
   ) {
     this.element.id = 'emotes';
     this.element.hidden = true;
@@ -54,7 +61,7 @@ export class EmoteTray {
       button.append(canvas, words);
       button.addEventListener('click', () => this.pick(index));
       this.element.append(button);
-      this.pictures.push({ id, canvas });
+      this.pictures.push({ id, canvas, button });
     });
     this.button.className = 'button';
     this.button.setAttribute('role', 'button');
@@ -73,6 +80,10 @@ export class EmoteTray {
   toggle(): void {
     if (this.isOpen) this.close();
     else if (this.mayOpen()) {
+      this.emotes.forEach(({ earn }, i) => {
+        const { button } = this.pictures[i] ?? {};
+        if (button) button.hidden = earn !== undefined && !this.has(earn);
+      });
       this.element.hidden = false;
       this.paintButton();
     }
@@ -87,7 +98,7 @@ export class EmoteTray {
   /** Plays the emote at a place in the tray, and shuts it. */
   pick(index: number): void {
     const emote = this.emotes[index];
-    if (!emote) return;
+    if (!emote || (emote.earn && !this.has(emote.earn))) return;
     this.close();
     this.play(emote.id);
   }

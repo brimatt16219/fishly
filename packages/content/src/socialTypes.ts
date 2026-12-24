@@ -1,4 +1,4 @@
-import type { AreaId } from './types.ts';
+import type { AreaId, Earn } from './types.ts';
 
 /**
  * The shapes of what players do with each other: emotes and seats, friends
@@ -15,6 +15,9 @@ export interface Emote {
   seconds: number;
   /** The rod goes out of their hand, for anything done with both. */
   handsFree?: boolean;
+  /** What has to be earned before it is in the tray, and what is then in their right hand: a model, `prop-<id>`. */
+  earn?: Earn;
+  holds?: string;
   /** Not in the tray: they do it only where there is something it is for. */
   apart?: true;
 }

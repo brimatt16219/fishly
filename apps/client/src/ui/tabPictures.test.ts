@@ -47,6 +47,7 @@ describe('the pictures on tabs', () => {
     keeper: ['earnings', 'tanks', 'habitats', 'decor', 'doors'],
     people: ['here', 'friends', 'guild', 'members', 'news', 'run'],
     boards: ['rating', 'catches', 'rarest', 'heaviest'],
+    crew: ['tallies', 'ranks'],
     looks: ['body', 'face', 'hair', 'hat', 'top', 'bottom', 'shoes', 'extras', 'neck', 'back'],
   };
   it.each(Object.entries(windows))('of the window %s are unlike in outline', (_name, ids) => {
