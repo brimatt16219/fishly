@@ -19,6 +19,7 @@ import {
 import { DECOR_PICTURE } from '../character/ModelPortraits';
 import { formatWeight } from '../fishing/format';
 import { sorted } from './bagList';
+import { coinCount, type Kept } from './GameWindow';
 import { GUILD_PROBLEMS } from './guildWords';
 import {
   choicesFor,
@@ -30,18 +31,18 @@ import {
   setOut,
   swatch,
 } from './hallWords';
-import { coins, ListPanel } from './ListPanel';
-import { rateRow } from './rarity';
+import { coins, type ListPage, ListPanel, type Row } from './ListPanel';
+import type { TabPicture } from './tabPictures';
 
 type Tab = 'fish' | 'decorate' | 'water' | 'habitats' | 'decor' | 'doors';
 
-const TAB_NAMES: Record<Tab, string> = {
-  fish: 'Fish',
-  decorate: 'Decorate',
-  water: 'Habitat',
-  habitats: 'Habitats',
-  decor: 'Decor',
-  doors: 'Doors',
+const TAB_LOOKS: Record<Tab, { name: string; picture: TabPicture }> = {
+  fish: { name: 'Fish', picture: 'fish' },
+  decorate: { name: 'Decorate', picture: 'decorate' },
+  water: { name: 'Habitat', picture: 'habitats' },
+  habitats: { name: 'Habitats', picture: 'habitats' },
+  decor: { name: 'Decor', picture: 'decor' },
+  doors: { name: 'Doors', picture: 'doors' },
 };
 
 export interface GuildHallPanelOptions {
@@ -83,6 +84,8 @@ export class GuildHallPanel extends ListPanel {
 
   openTank(tankId: string): void {
     this.tankId = tankId;
+    // The tank is looked into meanwhile.
+    this.size = 'half';
     this.element.dataset.mode = 'tank';
     this.tab = 'fish';
     this.show();
@@ -90,6 +93,7 @@ export class GuildHallPanel extends ListPanel {
 
   openDesk(): void {
     this.tankId = undefined;
+    this.size = 'tall';
     this.element.dataset.mode = 'keeper';
     this.tab = 'habitats';
     this.show();
@@ -106,57 +110,54 @@ export class GuildHallPanel extends ListPanel {
     this.say(GUILD_PROBLEMS[problem]);
   }
 
-  protected override draw(): void {
+  /** The tabs there are for this player: officers see how a tank looks as well, and the doors. */
+  private get shownTabs(): readonly Tab[] {
+    const arranges = this.hall?.guild?.may === 'arrange';
+    if (this.tankId !== undefined) return arranges ? ['fish', 'decorate', 'water'] : ['fish'];
+    return ['habitats', 'decor', ...(arranges ? (['doors'] as const) : [])];
+  }
+
+  protected override get kept(): Kept {
+    return { tabs: this.shownTabs.length > 1, line: true };
+  }
+
+  protected override draw(): ListPage {
     const { hall } = this;
     const ofGuild = hall?.guild;
     const tank = this.options.rules.tanks.find(({ id }) => id === this.tankId);
     const view = hall?.tanks.find(({ id }) => id === this.tankId);
-    this.panel.append(this.heading(tank?.name ?? `Hall of ${ofGuild?.guild.name ?? 'the guild'}`));
-    const done = this.actions(this.button('Close', () => this.close()));
+    const place = tank?.name ?? `Hall of ${ofGuild?.guild.name ?? 'the guild'}`;
     if (!hall || !ofGuild || (tank && !view)) {
-      this.panel.append(this.text('That tank is not open.'), done);
-      return;
+      return { title: place, body: [this.text('That tank is not open.')] };
     }
     const { may, kept, each } = ofGuild;
-    this.panel.append(
-      this.text(
+    const tabs = this.shownTabs;
+    if (!tabs.includes(this.tab)) this.tab = tabs[0] ?? 'fish';
+    const hasTabs = tabs.length > 1;
+    return {
+      title: hasTabs ? TAB_LOOKS[this.tab].name : place,
+      of: hasTabs ? place : undefined,
+      tabs: this.turns(
+        tabs.map((id) => ({ id, ...TAB_LOOKS[id] })),
+        this.tab,
+        (id) => {
+          this.tab = id;
+        },
+      ),
+      line:
         tank && view
           ? `${view.fish.length} of ${tank.holds} fish, up to ${metres(tank.fits)}`
-          : coins(this.purse),
-        'summary',
-      ),
-    );
-    const tabs: Tab[] = tank
-      ? may === 'arrange'
-        ? ['fish', 'decorate', 'water']
-        : ['fish']
-      : ['habitats', 'decor', ...(may === 'arrange' ? (['doors'] as const) : [])];
-    if (!tabs.includes(this.tab)) this.tab = tabs[0] ?? 'fish';
-    if (tabs.length > 1) {
-      this.panel.append(
-        this.tabs(tabs, TAB_NAMES, this.tab, (tab) => {
-          this.tab = tab;
-        }),
-      );
-    }
-    if (this.asking) {
-      this.drawAsking(this.asking);
-      return;
-    }
-    const list = this.listBox();
-    if (tank && view) list.append(...this.tankRows(hall, ofGuild, tank, view));
-    else list.append(...this.deskRows(hall, ofGuild));
-    this.panel.append(list);
-    if (this.note) this.panel.append(this.text(this.note, 'warning'));
-    else if (tank && this.tab === 'fish' && may !== 'look') {
-      this.panel.append(
-        this.text(
-          `${kept} of your ${each} are here. They stay yours, and earn nothing here.`,
-          'hint',
-        ),
-      );
-    }
-    this.panel.append(done);
+          : undefined,
+      purse: tank ? undefined : this.purse,
+      body: tank && view ? this.tankRows(hall, ofGuild, tank, view) : this.deskRows(hall, ofGuild),
+      sides: this.tab === 'decorate' ? 2 : 1,
+      hint:
+        tank && this.tab === 'fish' && may !== 'look'
+          ? `${kept} of your ${each} are here. They stay yours, and earn nothing here.`
+          : tank
+            ? undefined
+            : `For ${ofGuild.guild.name}. It stays here if you leave.`,
+    };
   }
 
   // ------------------------------------------------------------ at a tank
@@ -166,7 +167,7 @@ export class GuildHallPanel extends ListPanel {
     { may, kept, each }: GuildHallView,
     tank: Tank,
     view: TankView,
-  ): HTMLElement[] {
+  ): (Row | HTMLElement)[] {
     if (this.tab === 'decorate') {
       return DECOR_KINDS.flatMap((kind) =>
         view.places[kind].map((id, place) => this.placeRow(hall, tank, kind, place, id)),
@@ -175,22 +176,24 @@ export class GuildHallPanel extends ListPanel {
     if (this.tab === 'water') {
       return this.options.rules.habitats
         .filter(({ id }) => hall.habitats.includes(id))
-        .map((habitat) =>
-          this.row(
-            swatch(habitat),
-            habitat.name,
-            [habitat.description],
-            this.useButton(habitat.name, view.habitat === habitat.id, () =>
-              this.options.request({ type: 'habitat', tankId: view.id, habitatId: habitat.id }),
-            ),
-          ),
+        .map(
+          (habitat): Row => ({
+            picture: swatch(habitat),
+            name: habitat.name,
+            details: [habitat.description],
+            buttons: [
+              this.useButton(habitat.name, view.habitat === habitat.id, () =>
+                this.options.request({ type: 'habitat', tankId: view.id, habitatId: habitat.id }),
+              ),
+            ],
+          }),
         );
     }
-    const rows: HTMLElement[] = [this.text('In the tank', 'label')];
+    const rows: (Row | HTMLElement)[] = [this.group('In the tank')];
     if (view.fish.length === 0) rows.push(this.text('Nothing swims here yet.'));
     for (const fish of view.fish) rows.push(this.lentRow(fish, may));
     if (may === 'look') return rows;
-    rows.push(this.text('Put in one of yours', 'label'));
+    rows.push(this.group('Put in one of yours'));
     const bag = sorted(this.options.bag()?.fish ?? [], 'value');
     if (bag.length === 0) rows.push(this.text('No fish in your bag.'));
     const isLong = (fish: BagFish): boolean => lengthOf(fish) > tank.fits;
@@ -202,30 +205,34 @@ export class GuildHallPanel extends ListPanel {
       );
       put.disabled = full || isLong(fish);
       put.setAttribute('aria-label', `Put ${name} in`);
-      const long = isLong(fish) ? ', too long for this tank' : '';
-      rows.push(
-        rateRow(this.row(undefined, name, [`${sizeWords(fish)}${long}`], put), fish.fishId),
-      );
+      rows.push({
+        key: fish.id,
+        name,
+        fishId: fish.fishId,
+        details: [...(isLong(fish) ? ['Too long for this tank'] : []), sizeWords(fish)],
+        buttons: [put],
+      });
     }
     return rows;
   }
 
-  private lentRow(fish: TankFish, may: GuildHallView['may']): HTMLElement {
+  private lentRow(fish: TankFish, may: GuildHallView['may']): Row {
     const name = nameOfFish(fish);
     const own = fish.lent?.own === true;
-    const lines = [
+    const details = [
       own ? 'Yours' : `${fish.lent?.owner ?? 'A member'}'s`,
       sizeWords(fish),
       ...(fish.catcher === undefined ? [] : [`Caught by ${fish.catcher}`]),
     ];
-    if (!own && may !== 'arrange') return rateRow(this.row(undefined, name, lines), fish.fishId);
+    const row: Row = { key: fish.id, name, fishId: fish.fishId, details };
+    if (!own && may !== 'arrange') return row;
     const back = this.button(own ? 'Take out' : 'Send back', () => {
       const go = (): void => this.options.request({ type: 'giveBack', itemId: fish.id });
       if (own) go();
       else this.ask(`Send the ${name} back to ${fish.lent?.owner ?? 'its owner'}?`, go);
     });
     back.setAttribute('aria-label', own ? `Take ${name} out` : `Send ${name} back`);
-    return this.row(undefined, name, lines, back);
+    return { ...row, buttons: [back] };
   }
 
   /** One place in the tank, with buttons that step through what can stand there. */
@@ -235,7 +242,7 @@ export class GuildHallPanel extends ListPanel {
     kind: DecorKind,
     place: number,
     now: string | null,
-  ): HTMLElement {
+  ): Row {
     const { rules, request } = this.options;
     const choices = choicesFor(rules, hall, kind, now);
     const label = placesIn(tank)[kind] > 1 ? `${KIND_NAMES[kind]} ${place + 1}` : KIND_NAMES[kind];
@@ -250,12 +257,12 @@ export class GuildHallPanel extends ListPanel {
       return button;
     };
     const words = now ? decorName(rules, now) : choices.length > 1 ? 'Empty' : 'None to set out';
-    return this.row(undefined, label, [words], step(-1), step(1));
+    return { name: label, details: [words], buttons: [step(-1), step(1)] };
   }
 
   // ------------------------------------------------------------ at the desk
 
-  private deskRows(hall: HallView, { may, guild }: GuildHallView): HTMLElement[] {
+  private deskRows(hall: HallView, { may, guild }: GuildHallView): (Row | HTMLElement)[] {
     const { rules, request, decor } = this.options;
     if (may === 'look') {
       return [this.text('Members set out their fish here, and buy what stands in the tanks.')];
@@ -264,45 +271,37 @@ export class GuildHallPanel extends ListPanel {
       const choice = (label: string, open: boolean): HTMLButtonElement => {
         const button = this.button(label, () => request({ type: 'doors', open }));
         button.setAttribute('aria-pressed', String(open === guild.open));
-        if (open === guild.open) button.className = 'go';
         return button;
       };
-      return [
-        this.text('Who may look at this hall'),
-        this.actions(choice('Everybody', true), choice('Members only', false)),
-      ];
+      const pick = document.createElement('div');
+      pick.className = 'pick';
+      pick.append(choice('Everybody', true), choice('Members only', false));
+      return [this.text('Who may look at this hall'), pick];
     }
-    const note = this.text(`For ${guild.name}. It stays here if you leave.`, 'hint');
     if (this.tab === 'habitats') {
-      return [note, ...rules.habitats.map((habitat) => this.habitatRow(hall, guild.name, habitat))];
+      return rules.habitats.map((habitat) => this.habitatRow(hall, guild.name, habitat));
     }
-    return [
-      note,
-      ...rules.decor
-        .filter(({ earn }) => !earn)
-        .map(({ id, name, price }) => {
-          const has = hall.decor[id] ?? 0;
-          return this.row(
-            this.modelPicture(decor(id), DECOR_PICTURE),
-            `${name}   ${coins(price)}`,
-            has > 0 ? [`The guild has ${has}, ${setOut(hall, id)} set out`] : [],
-            this.buyFor(guild.name, 'decor', id, name, price),
-          );
-        }),
-    ];
+    return rules.decor
+      .filter(({ earn }) => !earn)
+      .map(({ id, name, price }): Row => {
+        const has = hall.decor[id] ?? 0;
+        return {
+          picture: this.modelPicture(decor(id), DECOR_PICTURE),
+          name,
+          count: coinCount(price),
+          details: has > 0 ? [`The guild has ${has}, ${setOut(hall, id)} set out`] : [],
+          buttons: [this.buyFor(guild.name, 'decor', id, name, price)],
+        };
+      });
   }
 
-  private habitatRow(hall: HallView, guild: string, habitat: TankHabitat): HTMLElement {
+  private habitatRow(hall: HallView, guild: string, habitat: TankHabitat): Row {
     const { id, name, description, price } = habitat;
-    if (hall.habitats.includes(id)) {
-      return this.lockedRow(swatch(habitat), name, [description, 'The guild has it']);
-    }
-    return this.row(
-      swatch(habitat),
-      `${name}   ${coins(price)}`,
-      [description],
-      this.buyFor(guild, 'habitat', id, name, price),
-    );
+    const picture = swatch(habitat);
+    const details = [description];
+    if (hall.habitats.includes(id)) return { picture, name, count: 'Here', details, locked: true };
+    const buy = this.buyFor(guild, 'habitat', id, name, price);
+    return { picture, name, count: coinCount(price), details, buttons: [buy] };
   }
 
   private buyFor(

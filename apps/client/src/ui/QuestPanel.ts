@@ -13,7 +13,6 @@ import {
   WEEK,
 } from '@fishly/content';
 import {
-  insideAt,
   insideOf,
   requestGift,
   type WeekMessage,
@@ -21,8 +20,9 @@ import {
   type WeekView,
 } from '@fishly/shared';
 import type { QuestLog, UnderWay } from '../quests/QuestLog';
+import type { Kept, TabLook } from './GameWindow';
 import { deedWords, earnWords, prizeWords } from './gear';
-import { coins, KEPT_SPACE, ListPanel } from './ListPanel';
+import { coins, type Detail, KEPT_SPACE, type ListPage, ListPanel, type Row } from './ListPanel';
 import { partMark } from './questMarks';
 import {
   altarHint,
@@ -39,15 +39,16 @@ import {
 
 type Tab = 'underWay' | 'wanted' | 'places' | 'done' | 'week';
 
-const TABS: readonly Tab[] = ['underWay', 'wanted', 'places', 'done', 'week'];
-const TAB_NAMES: Record<Tab, string> = {
-  // On one line, however narrow the phone.
-  underWay: `Under${KEPT_SPACE}way`,
-  wanted: 'Wanted',
-  places: 'Places',
-  done: 'Done',
-  week: 'Tide Table',
-};
+const TABS = [
+  { id: 'underWay', name: 'Under way', picture: 'underWay' },
+  { id: 'wanted', name: 'Wanted', picture: 'wanted' },
+  { id: 'places', name: 'Places', picture: 'places' },
+  { id: 'done', name: 'Done', picture: 'done' },
+  { id: 'week', name: 'Tide Table', picture: 'week' },
+] as const satisfies readonly TabLook<Tab>[];
+
+/** What to do or what is wanted: the line that stands out from the ones after it. */
+const lead = (words: string): Detail => ({ words, as: 'todo' });
 
 const MINUTE = 60_000;
 
@@ -174,8 +175,6 @@ export class QuestPanel extends ListPanel {
   constructor(options: QuestPanelOptions) {
     super('quests');
     this.options = options;
-    // A click on its words leaves the keys here, so that they still shut it.
-    this.panel.tabIndex = -1;
     // The key that opens the book shuts it too, but not while it is still held from opening it.
     this.element.addEventListener('keydown', (event) => {
       if (event.code !== 'KeyZ' || event.repeat) return;
@@ -212,42 +211,45 @@ export class QuestPanel extends ListPanel {
     }
   }
 
-  protected override draw(): void {
+  protected override get kept(): Kept {
+    return { tabs: true, line: true };
+  }
+
+  protected override draw(): ListPage {
     window.clearTimeout(this.minute);
     const { log } = this.options;
-    const close = this.actions(this.button('Close', () => this.close()));
-    this.panel.append(this.heading('Quests'));
-    if (!log.ready) {
-      this.panel.append(this.text('Not connected to the game server.'), close);
-      return;
-    }
-    this.panel.append(
-      this.tabs(TABS, TAB_NAMES, this.tab, (id) => {
+    const { name } = TABS.find(({ id }) => id === this.tab) ?? TABS[0];
+    if (!log.ready) return { title: name, body: [this.text('Not connected to the game server.')] };
+    return {
+      title: name,
+      of: 'Quests',
+      tabs: this.turns(TABS, this.tab, (id) => {
         this.tab = id;
       }),
-    );
-    if (this.tab === 'done') {
-      this.panel.append(
-        this.text(`${log.done().length} of ${QUESTS.length}${KEPT_SPACE}done`, 'summary'),
-      );
+      line: this.lineOf(),
+      body: this.rows(),
+      hint: this.hint(),
+      ...((this.tab === 'underWay' || this.tab === 'places' || this.tab === 'week') && {
+        sides: 1 as const,
+      }),
+    };
+  }
+
+  /** The line under the tabs: how much of a tab is done. */
+  private lineOf(): string | undefined {
+    const { log } = this.options;
+    if (this.tab === 'done') return `${log.done().length} of ${QUESTS.length} done`;
+    if (this.tab === 'week' && this.week && this.options.level() >= WEEK.level) {
+      const { swapsLeft, tasks, secondsLeft } = this.week;
+      const swaps = `${swapsLeft} swap${swapsLeft === 1 ? '' : 's'}`;
+      return `${doneCount(this.week)} of ${tasks.length}, ${swaps}. ${newInWords(secondsLeft)}`;
     }
-    if (this.tab === 'week' && this.week) this.panel.append(this.weekSummary(this.week));
-    if (this.asking) {
-      this.drawAsking(this.asking);
-      return;
-    }
-    const list = document.createElement('div');
-    list.className = 'list';
-    list.append(...this.rows());
-    this.panel.append(list);
-    const hint = this.hint();
-    if (this.note) this.panel.append(this.text(this.note, 'warning'));
-    else if (hint) this.panel.append(this.text(hint, 'hint'));
-    this.panel.append(close);
+    if (this.tab === 'underWay') return `${log.underWay().length} under way`;
+    return undefined;
   }
 
   /** What the tab in hand lists. */
-  private rows(): HTMLElement[] {
+  private rows(): (Row | HTMLElement)[] {
     switch (this.tab) {
       case 'underWay':
         return this.underWay();
@@ -285,7 +287,7 @@ export class QuestPanel extends ListPanel {
   // ---------------------------------------------------------------- under way
 
   /** The quests under way, then whoever has another to offer: their mark may be far out of sight. */
-  private underWay(): HTMLElement[] {
+  private underWay(): (Row | HTMLElement)[] {
     const { log, people } = this.options;
     const isGuided = this.options.guided();
     const offers = isGuided ? [] : log.offers();
@@ -295,22 +297,22 @@ export class QuestPanel extends ListPanel {
       .filter(({ id }) => offers.some(({ giver }) => giver === id))
       // A deed for a rod is what most will be looking for.
       .sort((a, b) => hasDeed(b) - hasDeed(a));
-    const quests = log.underWay().map((one) => this.questRow(one));
+    const quests: (Row | HTMLElement)[] = log.underWay().map((one) => this.questRow(one));
     if (quests.length === 0) quests.push(this.text(noneWords(isGuided, askers.length)));
     if (askers.length === 0) return quests;
     return [
       ...quests,
-      this.text('People asking', 'label'),
+      this.group('People asking'),
       ...askers.map((person) => {
         const deed = offers.find(({ giver, opens }) => giver === person.id && opens);
         const rod = RODS.find(({ id }) => id === deed?.opens);
         const about = rod ? [`About the ${rod.name}`] : [];
-        return this.row(undefined, person.name, [roleWords(person), ...about]);
+        return { name: person.name, details: [...about, roleWords(person)] };
       }),
     ];
   }
 
-  private questRow(underWay: UnderWay): HTMLElement {
+  private questRow(underWay: UnderWay): Row {
     const { quest, goal, followed, parts, note, mayGiveUp } = underWay;
     const { log, prizeThing } = this.options;
     const giver = this.person(quest.giver);
@@ -324,68 +326,41 @@ export class QuestPanel extends ListPanel {
     });
     follow.setAttribute('aria-pressed', String(followed));
     follow.setAttribute('aria-label', `Follow ${quest.name}`);
-    const row = this.leadRow(
-      undefined,
-      quest.name,
-      goalWords(goal),
-      [
+    return {
+      key: quest.id,
+      name: quest.name,
+      details: [
+        lead(goalWords(goal)),
+        // What there is to do in any order, each with a tick once it is done.
+        ...parts.map((part): Detail => {
+          const picture = this.iconPicture(partMark(part.ticked));
+          const words = goalWords(part.goal);
+          return { words, as: part.ticked ? 'taken' : 'todo', picture };
+        }),
         ...(note ? [note] : []),
         ...(giver ? [giverWords(giver)] : []),
         paysWords([...prizeWords(quest.prize), ...(thing ? [thing] : [])]),
         ...deedWords(quest.id),
       ],
-      follow,
-    );
-    if (parts.length > 0) row.querySelector('.name + *')?.after(this.partList(parts));
-    if (mayGiveUp) row.querySelector('.words')?.append(this.giveUpButton(quest));
-    return row;
+      buttons: [follow],
+      more: mayGiveUp ? [this.giveUpButton(quest)] : [],
+    };
   }
 
-  /** Small, under all the rest of a quest, and it asks once more. */
+  /** It asks once more. */
   private giveUpButton({ id, name }: Quest): HTMLButtonElement {
     const button = this.button('Give it up', () => {
       const question = `Give up ${name}? What you have done for it is lost, and if you take it again it begins anew.`;
       this.ask(question, () => this.options.giveUp(id));
     });
-    button.className = 'small';
     button.setAttribute('aria-label', `Give up ${name}`);
     return button;
-  }
-
-  /** What there is to do in any order, each with a tick once it is done. */
-  private partList(parts: UnderWay['parts']): HTMLElement {
-    const list = document.createElement('ul');
-    list.className = 'parts';
-    for (const { goal, ticked } of parts) {
-      const item = document.createElement('li');
-      item.classList.toggle('ticked', ticked);
-      const mark = this.iconPicture(partMark(ticked));
-      const words = document.createElement('span');
-      words.textContent = goalWords(goal);
-      if (ticked) words.setAttribute('aria-label', `${goal}, done`);
-      item.append(...(mark ? [mark] : []), words);
-      list.append(item);
-    }
-    return list;
-  }
-
-  /** A row whose second line, what to do or what is wanted, stands out from the ones after it. */
-  private leadRow(
-    picture: HTMLElement | undefined,
-    name: string,
-    lead: string,
-    details: readonly string[],
-    ...buttons: HTMLElement[]
-  ): HTMLElement {
-    const row = this.row(picture, name, details, ...buttons);
-    row.querySelector('.name')?.after(this.text(lead));
-    return row;
   }
 
   // ------------------------------------------------------------------- wanted
 
   /** Everybody who asks for one fish after another, with how things stand between them. */
-  private wanted(): HTMLElement[] {
+  private wanted(): Row[] {
     const { log } = this.options;
     const rests = REQUESTS.people.map(({ person }) => log.restLeft(person));
     // The minutes count down while the panel is open, though nothing is heard from the room.
@@ -399,49 +374,45 @@ export class QuestPanel extends ListPanel {
     });
   }
 
-  private wantedRow(person: Townsperson): HTMLElement {
+  private wantedRow(person: Townsperson): Row {
     const { log, picture } = this.options;
     const request = log.request(person.id);
     const fish = FISH.find(({ id }) => id === request?.fish);
     const done = request?.done ?? 0;
-    const details: string[] = [];
-    // The short lines first, for they stand beside the picture.
+    const details: (string | Detail)[] = [lead(wantWords(fish?.name, log.restLeft(person.id)))];
     if (request && fish) {
-      const { coins, xp } = request;
+      const { coins: pay, xp } = request;
       const bait = requestGift(REQUESTS, done + 1);
       details.push(
         giveWords(log.toGive(fish.id).length),
-        paysWords(prizeWords({ coins, xp, bait })),
+        paysWords(prizeWords({ coins: pay, xp, bait })),
       );
     }
     details.push(roleWords(person), hadWords(done, REQUESTS.gift.every));
-    const shown = fish && picture(fish.id);
-    shown?.classList.add('picture');
-    return this.leadRow(
-      shown,
-      person.name,
-      wantWords(fish?.name, log.restLeft(person.id)),
-      details,
-    );
+    return { key: person.id, picture: fish && picture(fish.id), name: person.name, details };
   }
 
   // ------------------------------------------------------------------- places
 
   /** The hidden places of every island landed on, by their hints until they are found, and the titles they earn. */
-  private places(): HTMLElement[] {
+  private places(): (Row | HTMLElement)[] {
     const { log, landed, progress, title: worn, wear } = this.options;
     const islands = SEA.places.filter(({ id }) => landed().includes(id));
-    const rows = islands.flatMap(({ id, name }) => {
+    const rows = islands.flatMap(({ id, name }): (Row | HTMLElement)[] => {
       const here = HIDDEN_PLACES.filter(({ island }) => island === id);
       if (here.length === 0) return [];
       const found = here.filter((place) => log.places.includes(place.id));
       return [
-        this.text(`${name}: ${found.length} of ${here.length} found`, 'label'),
-        ...here.map((place) =>
-          found.includes(place)
-            ? this.row(undefined, place.name, [place.hint])
-            : this.lockedRow(undefined, 'Not found yet', [place.hint]),
-        ),
+        this.group(`${name}: ${found.length} of ${here.length} found`),
+        ...here.map((place): Row => {
+          const isFound = found.includes(place);
+          return {
+            key: place.id,
+            name: isFound ? place.name : 'Not found yet',
+            details: [place.hint],
+            locked: !isFound,
+          };
+        }),
       ];
     });
     if (rows.length === 0) return [this.text('None on the islands you have landed on.')];
@@ -453,39 +424,32 @@ export class QuestPanel extends ListPanel {
       (title) =>
         title.earn.by !== 'level' || title === next || title.earn.level <= this.options.level(),
     );
-    const titles = shown.map(({ id, name, earn }) => {
+    const titles = shown.map(({ id, name, earn }): Row => {
       const { have, need } = progress(earn);
-      if (have < need && earn.by === 'level') {
-        return this.lockedRow(undefined, 'The next title', [earnWords(earn)]);
-      }
       if (have < need) {
-        return this.lockedRow(undefined, name, [`${earnWords(earn)}: ${have} of ${need}`]);
+        return earn.by === 'level'
+          ? { key: id, name: 'The next title', details: [earnWords(earn)], locked: true }
+          : { key: id, name, details: [`${earnWords(earn)}: ${have} of ${need}`], locked: true };
       }
       const isWorn = worn() === id;
       const button = this.button(isWorn ? 'Take off' : 'Wear', () => wear(isWorn ? null : id));
       button.setAttribute('aria-label', `${isWorn ? 'Take off' : 'Wear'} the title ${name}`);
-      return this.row(undefined, name, ['A title to wear under your name'], button);
+      return { key: id, name, details: ['A title to wear under your name'], buttons: [button] };
     });
-    return [...rows, this.text('Titles', 'label'), ...titles];
+    return [...rows, this.group('Titles'), ...titles];
   }
 
   // ----------------------------------------------------------- the Tide Table
 
-  private weekSummary(week: WeekView): HTMLElement {
-    const swaps = `${week.swapsLeft}${KEPT_SPACE}swap${week.swapsLeft === 1 ? '' : 's'}`;
-    const done = `${doneCount(week)} of ${week.tasks.length}${KEPT_SPACE}done`;
-    return this.text(`${done}, ${swaps}. ${newInWords(week.secondsLeft)}`, 'summary');
-  }
-
   /** What each job pays, which is the same for all of a week. */
   private weekPay(): string | undefined {
     const [task] = this.week?.tasks ?? [];
-    if (!task) return undefined;
+    if (!task || this.options.level() < WEEK.level) return undefined;
     return `Each pays ${coins(task.coins)}, ${task.xp.toLocaleString('en-GB')}${KEPT_SPACE}XP at once.`;
   }
 
   /** The nine jobs in their groups, then what so many done bring. */
-  private weekRows(): HTMLElement[] {
+  private weekRows(): (Row | HTMLElement)[] {
     const { week } = this;
     if (this.options.level() < WEEK.level) {
       return [this.text(`Nine jobs a week, from level ${WEEK.level} on.`)];
@@ -496,27 +460,32 @@ export class QuestPanel extends ListPanel {
     const done = doneCount(week);
     return [
       ...groups.flatMap((group) => [
-        this.text(GROUP_NAMES[group], 'label'),
+        this.group(GROUP_NAMES[group]),
         ...jobs
           .filter((job) => job.group === group)
           .map(({ task, slot }) => this.jobRow(task, slot, week)),
       ]),
-      this.text('For so many done', 'label'),
-      ...WEEK.prizes.map(({ tasks }) => {
+      this.group('For so many done'),
+      ...WEEK.prizes.map(({ tasks }): Row => {
         const words = prizeRule(tasks, this.options.level());
         const line = `${words.charAt(0).toUpperCase()}${words.slice(1)}`;
-        const name = `${tasks} done`;
-        return done >= tasks
-          ? this.lockedRow(undefined, name, [line, 'Given'])
-          : this.row(undefined, name, [line]);
+        const isGiven = done >= tasks;
+        return {
+          name: `${tasks} done`,
+          details: isGiven ? ['Given', line] : [line],
+          locked: isGiven,
+        };
       }),
-      this.row(undefined, 'Cards', [cardWords(week.cards), 'They never run out.']),
+      { name: 'Cards', details: [cardWords(week.cards), 'They never run out.'] },
     ];
   }
 
-  private jobRow(task: WeekView['tasks'][number], slot: number, week: WeekView): HTMLElement {
+  private jobRow(task: WeekView['tasks'][number], slot: number, week: WeekView): Row {
     const words = taskWords(task);
-    if (task.count >= task.goal) return this.lockedRow(undefined, words, ['Done and paid']);
+    const key = `${slot} ${task.kindId}`;
+    if (task.count >= task.goal) {
+      return { key, name: words, details: ['Done and paid'], locked: true };
+    }
     const swap = this.button('Swap', () => {
       const left = week.swapsLeft - 1;
       const lost = task.count > 0 ? ' What you have done of it is lost.' : '';
@@ -526,23 +495,22 @@ export class QuestPanel extends ListPanel {
       );
     });
     swap.setAttribute('aria-label', `Swap: ${words}`);
-    return this.leadRow(
-      undefined,
-      words,
-      countWords(task),
-      altarHint(task.kindId),
-      ...(week.swapsLeft > 0 ? [swap] : []),
-    );
+    return {
+      key,
+      name: words,
+      details: [lead(countWords(task)), ...altarHint(task.kindId)],
+      buttons: week.swapsLeft > 0 ? [swap] : [],
+    };
   }
 
   // --------------------------------------------------------------------- done
 
-  private done(): HTMLElement[] {
+  private done(): (Row | HTMLElement)[] {
     const quests = this.options.log.done();
     if (quests.length === 0) return [this.text('None yet.')];
-    return quests.map(({ name, giver }) => {
+    return quests.map(({ id, name, giver }) => {
       const person = this.person(giver);
-      return this.row(undefined, name, person ? [giverWords(person)] : []);
+      return { key: id, name, details: person ? [giverWords(person)] : [] };
     });
   }
 }
