@@ -1,4 +1,4 @@
-import type { HaggleOffer, HaggleRules, Ware } from '@fishly/content';
+import type { BarrowWare, HaggleOffer, HaggleRules } from '@fishly/content';
 import type { QuestRecord } from './quests.ts';
 import { pick, stream } from './random.ts';
 
@@ -146,7 +146,7 @@ export function purseWords(rules: HaggleRules, barrow: Barrow, coins: number): s
 }
 
 const worthOf = ({ goods }: Pick<HaggleRules, 'goods'>, id: string): number =>
-  goods.find((ware: Ware) => ware.id === id)?.worth ?? 0;
+  goods.find((ware: BarrowWare) => ware.id === id)?.worth ?? 0;
 
 // ---------------------------------------------------------------- how it is kept
 

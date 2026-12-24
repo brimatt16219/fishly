@@ -1,5 +1,5 @@
-import type { Boss, MarkKind } from '@fishly/content';
-import type { WaveKind } from '@fishly/content/secret';
+import type { RingBoss as Boss, MarkKind, RingMark } from '@fishly/content';
+import type { RingWave } from '@fishly/content/secret';
 import type { Random } from '../random.ts';
 
 /**
@@ -35,6 +35,11 @@ export interface Mark {
   lasts?: number;
   /** The rounds of light that a grasp spares. */
   safe?: readonly Spot[];
+  /** On ice: how long a lane is from where it begins, and which plate it is. */
+  long?: number;
+  plate?: number;
+  /** A round that leaves a tree of antler standing. */
+  grows?: true;
 }
 
 export const EIGHTH = Math.PI / 4;
@@ -136,7 +141,7 @@ const FAN = EIGHTH * 0.62;
 /** One of the wells goes on turning this long after it broke out. */
 const WELL_LASTS = 4.5;
 
-function shuffled<T>(random: Random, list: readonly T[]): T[] {
+export function shuffled<T>(random: Random, list: readonly T[]): T[] {
   const left = [...list];
   const out: T[] = [];
   while (left.length > 0) out.push(...left.splice(Math.floor(random() * left.length), 1));
@@ -150,7 +155,7 @@ function sides({ facing, count }: WaveOf): number[] {
 }
 
 /** A mark round the middle of the basin. */
-function round(of: WaveOf, kind: MarkKind, angle: number, later = 0): Laid {
+function round(of: WaveOf, kind: RingMark, angle: number, later = 0): Laid {
   const { x, z } = of.boss.arena;
   const { size } = of.boss.marks[kind];
   const warning = of.warning(kind);
@@ -170,7 +175,7 @@ function circles(of: WaveOf, at: readonly Spot[], most: number): Laid[] {
 const isSame = (a: number, b: number): boolean => Math.cos(a - b) > 0.999;
 
 /** The marks of one wave. */
-export function layWave(kind: WaveKind, of: WaveOf): Laid[] {
+export function layWave(kind: RingWave, of: WaveOf): Laid[] {
   const { boss, random, spots, facing, count } = of;
   const most = mostMarks(count);
   const standing = shuffled(random, spots);

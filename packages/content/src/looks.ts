@@ -111,6 +111,7 @@ export const LOOKS: LookCatalogue = {
       },
       { id: 'crown', name: 'Gold crown', earn: { by: 'shiny', species: 10 } },
       { id: 'moonhood', name: 'Moon hood', earn: { by: 'cards', cards: 10 } },
+      { id: 'postcap', name: 'Postal cap', earn: { by: 'post', thing: 'postcap' } },
       {
         id: 'moon',
         name: 'Crescent',

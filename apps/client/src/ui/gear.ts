@@ -20,6 +20,7 @@ import {
   HUNTS,
   KEY_THINGS,
   LAMP_ROUND,
+  pageOf,
   QUESTS,
   RARITIES,
   RODS,
@@ -121,7 +122,7 @@ export function earnWords(earn: Earn): string {
     case 'page': {
       const page = `the ${AREAS.find((area) => area.id === earn.area)?.name ?? 'last'} page of the book`;
       if (earn.share === undefined) return `Catch every fish on ${page}`;
-      const species = FISH.filter((fish) => fish.area === earn.area).length;
+      const species = pageOf(FISH, earn.area).length;
       return `Catch ${Math.ceil(species * earn.share)} of the ${species} fish on ${page}`;
     }
     case 'mastery': {
@@ -152,6 +153,8 @@ export function earnWords(earn: Earn): string {
       return 'Given for fish at Raftmarket';
     case 'level':
       return `Reach level ${earn.level}`;
+    case 'post':
+      return 'It comes with a letter';
     case 'whiteout':
       return 'Sold on Frostspire Reach, from a hatch that opens only in a blizzard';
     case 'fish':

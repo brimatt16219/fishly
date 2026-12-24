@@ -41,8 +41,10 @@ import { HUNTS } from './hunts.ts';
 import { FISH } from './index.ts';
 import { INSIDES } from './insides/index.ts';
 import { ISLES } from './isles.ts';
+import { JOBS } from './jobs.ts';
 import { KITE } from './kitehook.ts';
 import { LAMP_ROUND } from './lamps.ts';
+import { POST } from './letters.ts';
 import { LEVELS } from './levels.ts';
 import { LOOKS } from './looks.ts';
 import { SEA_MAP } from './maps/lanternquay.ts';
@@ -116,6 +118,7 @@ import { SHRINE } from './shrine.ts';
 import { CRUST } from './slagwaterCut.ts';
 import { SOCIAL } from './social.ts';
 import { STOPCLOCK } from './stopclock.ts';
+import { TOWNS } from './towns.ts';
 import { TOWNSFOLK } from './townsfolk.ts';
 import { NETS, TRAPS } from './traps.ts';
 import type { Content, FishSecret } from './types.ts';
@@ -125,7 +128,13 @@ import { WEEK } from './week.ts';
 import { WEIGHHOUSE } from './weighhouse.ts';
 import { WORLD_RULES } from './world.ts';
 
-export type { BossPhaseSecret, BossSecret, WaveKind } from './bossTypes.ts';
+export type {
+  BossPhaseSecret,
+  BossSecret,
+  IceWave,
+  RingWave,
+  WaveKind,
+} from './bossTypes.ts';
 export type { HuntSecret } from './huntTypes.ts';
 export type { Haunt, Kinds, PasserOdds } from './passerTypes.ts';
 export { MOTH_ODDS } from './secret/moths.ts';
@@ -152,6 +161,7 @@ export type {
 } from './types.ts';
 export { BEHAVIOURS, SEASONS, TIMES_OF_DAY, WEATHERS } from './types.ts';
 export { validate } from './validate.ts';
+export { letterProblems } from './validatePost.ts';
 export { CATCH_ODDS, CATCH_RULES, FIGHT_RULES };
 
 /** The secret half of every species, by fish id. A new area adds its list here. */
@@ -283,6 +293,9 @@ export const CONTENT: Content = {
   enchants: ENCHANTS,
   altar: ALTAR,
   week: WEEK,
+  towns: TOWNS,
+  jobs: JOBS,
+  post: POST,
   hazards: HAZARDS,
   crews: CREW_RULES,
   haggle: HAGGLE,

@@ -357,6 +357,11 @@ export class Bag {
     return { ok: true, itemIds: laid.map(({ id }) => id), coins };
   }
 
+  /** Every fish in the bag. */
+  get carried(): SavedFish[] {
+    return [...this.fish.values()];
+  }
+
   /** A fish in the bag, by its item id. */
   fishOf(itemId: string): SavedFish | undefined {
     return this.fish.get(itemId);

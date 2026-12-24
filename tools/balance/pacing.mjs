@@ -3,7 +3,13 @@
 // It answers one question: do the XP curve, coin income and price ladder
 // add up to the 500 to 1,000 hour goal in docs/design-bible.md?
 
-import { BAGS, AREAS as CONTENT_AREAS, FISH, RODS } from '../../packages/content/src/index.ts';
+import {
+  BAGS,
+  AREAS as CONTENT_AREAS,
+  FISH,
+  pageOf,
+  RODS,
+} from '../../packages/content/src/index.ts';
 import { CONTENT } from '../../packages/content/src/secret.ts';
 import {
   averageGrams,
@@ -100,16 +106,16 @@ console.table(
 const written = CONTENT_AREAS.filter((area) => isWritten(area.id));
 const { income: INCOME } = CONTENT.aquarium;
 const hallOf = (areas, withMythics) => {
-  const fish = FISH.filter(
-    (species) =>
-      areas.some((area) => area.id === species.area) &&
-      (withMythics || species.rarity !== 'mythic'),
-  ).map((species) => ({
-    id: species.id,
-    fishId: species.id,
-    grams: averageGrams(species, CONTENT.rules),
-    habitat: '',
-  }));
+  // Nobody lives off a wonder, so none is counted.
+  const fish = areas
+    .flatMap(({ id }) => pageOf(FISH, id))
+    .filter(({ rarity }) => withMythics || rarity !== 'mythic')
+    .map((species) => ({
+      id: species.id,
+      fishId: species.id,
+      grams: averageGrams(species, CONTENT.rules),
+      habitat: '',
+    }));
   return totalRate(hallRates(fish, CONTENT, () => 0).values());
 };
 console.log(
@@ -157,7 +163,7 @@ for (const written of CONTENT_AREAS) {
     habitats: written.habitats.filter(({ id }) => !ONCE.includes(id)),
   };
   if (only && area.id !== only) continue;
-  const local = FISH.filter((species) => species.area === area.id);
+  const local = pageOf(FISH, area.id);
   // What comes only from a trap is on no hook.
   if (local.length === 0 || area.id === CONTENT.traps.only.area) continue;
   const target = TARGETS[area.id];

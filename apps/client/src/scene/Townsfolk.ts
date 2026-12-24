@@ -6,6 +6,7 @@ import { chooseInterfacePixel } from '../render/resolution';
 import { GEAR_COLORS } from '../ui/gearIcons';
 import { paint } from '../ui/pixelArt';
 import { questMark } from '../ui/questMarks';
+import { modelOfPerson, neckOf } from './folkModels';
 
 /**
  * The townsfolk standing about the island. Each stands in one spot, as the
@@ -16,21 +17,6 @@ import { questMark } from '../ui/questMarks';
  * board, and what they say is in `quests/QuestTalk.ts`.
  */
 
-/**
- * Height of the neck above the feet, where the head hangs, as
- * tools/models/townsfolk.py builds them: the players' own proportions, and
- * the child's shorter body.
- */
-const NECK = 1.26;
-const NECKS: Readonly<Record<string, number>> = {
-  pip: 0.84,
-  fig: 0.84,
-  wick: 0.84,
-  tib: 0.84,
-  midge: 0.84,
-  emlyn: 1.36,
-  posset: 1.16,
-};
 /** How far a head turns from the way the body faces, either way, in radians. */
 const MOST_TURN = (70 * Math.PI) / 180;
 /** The same for somebody with their back to the player: a good look over the shoulder. */
@@ -56,9 +42,6 @@ const BOB = 3;
 const BOB_SECONDS = 1.2;
 /** Kept clear under a sign, in CSS pixels, so that it never bobs into the name tag. */
 const SIGN_GAP = 4;
-
-const modelOf = ({ id, model }: Townsperson): string => `townsfolk-${model ?? id}`;
-const neckOf = ({ id, model, neck }: Townsperson): number => neck ?? NECKS[model ?? id] ?? NECK;
 
 /** Shows something or hides it, leaving the page alone when that changes nothing. */
 const show = (element: HTMLElement, on: boolean): void => {
@@ -191,7 +174,7 @@ export class Townsfolk {
       return;
     }
     if (!one.isMade) {
-      const name = modelOf(one.person);
+      const name = modelOfPerson(one.person);
       const pack = this.models.entry(name).group;
       if (!this.models.holds(pack)) {
         this.models.fetch(pack);

@@ -316,3 +316,9 @@
   margin: 4px 8px 14px 0;
   color: #b9c8d4;
 }
+
+/* ---------------------------------------------------------------------- the mailbox */
+#post .letter {
+  margin: 0 8px 12px 0;
+  overflow-wrap: anywhere;
+}

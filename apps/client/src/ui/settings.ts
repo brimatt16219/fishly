@@ -36,6 +36,8 @@ export interface Settings {
   wideHelm: boolean;
   firstLanding: FirstLandingChoice;
   sightings: SightingChoice;
+  /** The reel bar is dressed as the rod in hand dresses it, and not plain. */
+  rodBar: boolean;
   /** Volumes in whole steps. */
   master: number;
   effects: number;
@@ -49,6 +51,7 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = {
   wideHelm: true,
   firstLanding: 'glide',
   sightings: 'all',
+  rodBar: true,
   master: 8,
   effects: 10,
   ambience: 8,
@@ -93,6 +96,7 @@ export function readSettings(stored: string | null, wantsLessMotion = false): Se
     wideHelm: typeof found.wideHelm === 'boolean' ? found.wideHelm : DEFAULT_SETTINGS.wideHelm,
     firstLanding: firstLanding ?? DEFAULT_SETTINGS.firstLanding,
     sightings: sightings ?? DEFAULT_SETTINGS.sightings,
+    rodBar: typeof found.rodBar === 'boolean' ? found.rodBar : DEFAULT_SETTINGS.rodBar,
     master: volumeOf(found.master, DEFAULT_SETTINGS.master),
     effects: volumeOf(found.effects, DEFAULT_SETTINGS.effects),
     ambience: volumeOf(found.ambience, DEFAULT_SETTINGS.ambience),

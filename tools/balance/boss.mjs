@@ -5,25 +5,31 @@
 // away, so read the numbers as which group finds it harder than which: a real
 // slow player on a phone must win alone before the fight is called done.
 //
-// `node tools/balance/boss.mjs 40` plays 40 fights for each small group, and
-// `node tools/balance/boss.mjs 40 '{"tempo":0.1,"pull":0.9}'` tries other numbers.
+// `pnpm boss` plays Ithmere and `pnpm boss orrowen` the other. `pnpm boss orrowen 40` plays
+// 40 fights for each small group, and `pnpm boss orrowen 40 '{"tempo":0.1,"pull":0.9}'` tries
+// other numbers. A rod can be named as well: `'{"rod":"shinbone-rod"}'`.
 
-import { ITHMERE } from '../../packages/content/src/index.ts';
 import { CONTENT } from '../../packages/content/src/secret.ts';
 import { BOT_SKILLS, BossBot } from '../../packages/shared/src/boss/bot.ts';
 import { BossFight } from '../../packages/shared/src/boss/fight.ts';
 import { stream } from '../../packages/shared/src/random.ts';
 
 const TICK = 0.05;
-const ROD = { control: 14, calm: 14 };
+/** What a player of each one's levels has in hand: the least of the rods sold there. */
+const RODS = {
+  ithmere: { control: 14, calm: 14 },
+  orrowen: { control: 18, calm: 16 },
+};
 
 /** Plays one fight. `who` names the skill of each player, and `lag` is a round trip in seconds. */
 export function playBoss(
   who,
   seed,
-  { secret = CONTENT.bossSecrets.ithmere, rod = ROD, lag = 0.1 } = {},
+  { id = 'ithmere', secret = CONTENT.bossSecrets[id], rod = RODS[id], lag = 0.1 } = {},
 ) {
-  const boss = ITHMERE;
+  const boss = CONTENT.bosses.find((one) => one.id === id);
+  const wakes =
+    boss.ground === 'ice' ? boss.arena.wakes.map(([x, z]) => ({ x, z })) : CONTENT.shrine.wakes;
   const fight = new BossFight({ boss, secret, moves: CONTENT.fight, seed, now: 0 });
   const bots = who.map((skill, i) => ({
     id: `bot ${i}`,
@@ -42,6 +48,7 @@ export function playBoss(
       while (back[0] && back[0].at <= now) {
         const { act } = back.shift();
         if (act.type === 'cast') fight.cast(id, now);
+        else if (act.type === 'saw') fight.saw(id, act.facing, now);
         else fight.press(id, act.turn, act.step, act.held);
       }
       fight.put(id, bot.x, bot.z, rod, now);
@@ -54,7 +61,7 @@ export function playBoss(
         if (event.type === 'struck' && event.by === 'snap') snaps++;
         if (event.type === 'wakes') {
           falls++;
-          const { x, z } = CONTENT.shrine.wakes[0];
+          const { x, z } = wakes[0];
           one.bot.x = x;
           one.bot.z = z;
         }
@@ -91,6 +98,7 @@ export const GROUPS = [
   ['1 slow', ['slow']],
   ['1 careless', ['careless']],
   ['2 slow', ['slow', 'slow']],
+  ['4 mixed', ['sharp', 'steady', 'slow', 'careless']],
   ['5 steady', Array(5).fill('steady')],
   ['5 slow', Array(5).fill('slow')],
   ['5 mixed', ['sharp', 'steady', 'steady', 'slow', 'careless']],
@@ -101,8 +109,8 @@ export const GROUPS = [
 ];
 
 /** The same fight with some numbers changed: `tempo` added to each face's, `pull` times its strength. */
-function changed({ tempo = 0, pull = 1, waves = 0, ...more }) {
-  const secret = CONTENT.bossSecrets.ithmere;
+function changed(id, { tempo = 0, pull = 1, waves = 0, rod: _, ...more }) {
+  const secret = CONTENT.bossSecrets[id];
   return {
     ...secret,
     ...more,
@@ -115,12 +123,44 @@ function changed({ tempo = 0, pull = 1, waves = 0, ...more }) {
   };
 }
 
+/**
+ * About how often one wakes that light calls: by the catches of an hour on the Reach, the
+ * lantern that the same catches fill, and a window in ten of the seconds that may count.
+ */
+function wakesIn(boss, { catches, eachMore, lantern }) {
+  const PER_HOUR = 133;
+  const { fills, burns } = CONTENT.frost.lantern;
+  return [1, 2, 5, 10, 20].map((players) => {
+    const caught = PER_HOUR * players;
+    const oil = Math.min(fills.most, fills.least + fills.each * (players - 1));
+    const lit = 3600 / ((oil / caught) * 3600 + burns + 90);
+    const needed = catches + eachMore * (players - 1);
+    const an = (caught + 18 * players) / needed + lit * lantern;
+    const fight = (boss.seconds.called + 420) / 3600;
+    return {
+      players,
+      'lantern lit an hour': lit.toFixed(1),
+      minutes: Math.round((1 / an + fight) * 60),
+    };
+  });
+}
+
 if (import.meta.main) {
-  const fights = Number(process.argv[2] ?? 30);
-  const secret = changed(JSON.parse(process.argv[3] ?? '{}'));
+  const args = process.argv.slice(2);
+  const id = CONTENT.bosses.some((one) => one.id === args[0]) ? args.shift() : 'ithmere';
+  const boss = CONTENT.bosses.find((one) => one.id === id);
+  const fights = Number(args[0] ?? 30);
+  const other = JSON.parse(args[1] ?? '{}');
+  const secret = changed(id, other);
+  const rod = CONTENT.rods.find((one) => one.id === other.rod)?.stats ?? RODS[id];
+  const { catches, eachMore, lantern } = secret.stir;
+  const { control, calm } = rod;
+  console.log(`${boss.title}, with Control ${control} and Calm ${calm}`);
   const rows = GROUPS.map(([group, who]) => {
     const count = who.length > 5 ? Math.max(3, Math.round(fights / 8)) : fights;
-    const all = Array.from({ length: count }, (_, seed) => playBoss(who, seed + 1, { secret }));
+    const all = Array.from({ length: count }, (_, seed) =>
+      playBoss(who, seed + 1, { id, secret, rod }),
+    );
     const mean = (of) => all.reduce((sum, one) => sum + of(one), 0) / count;
     return {
       group,
@@ -131,10 +171,15 @@ if (import.meta.main) {
       falls: mean((one) => one.falls).toFixed(1),
       pulling: `${Math.round(mean((one) => one.pulling) * 100)}%`,
       turns: mean((one) => one.turns).toFixed(1),
-      unhurt: `${Math.round(mean((one) => (one.hits <= ITHMERE.prizes.unhurt ? 100 : 0)))}%`,
+      phases: boss.phases
+        .slice(1)
+        .map((_, i) => (mean((one) => one.phases[i] ?? one.seconds) / 60).toFixed(1))
+        .join(' '),
+      unhurt: `${Math.round(mean((one) => (one.hits <= boss.prizes.unhurt ? 100 : 0)))}%`,
     };
   });
   console.table(rows);
+  if (lantern) console.table(wakesIn(boss, { catches, eachMore, lantern }));
   console.log(
     'Hits, snaps of the line and falls are for each player. Pulling is the share of the fight with the mark in the bar.',
   );

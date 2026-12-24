@@ -249,7 +249,7 @@ export type QuestEvent =
   /** Time going by, here or away: the room's clock, and how long one of the game's days is, in milliseconds. */
   | { type: 'clock'; now: number; day: number };
 
-interface FishRules {
+export interface FishRules {
   fish: readonly FishSpecies[];
   rarities: readonly Rarity[];
 }
@@ -270,8 +270,9 @@ export function bellHolds(task: QuestTask, since: number | undefined): boolean {
   return from === undefined || (since !== undefined && since >= from);
 }
 
-function counts(
-  task: Extract<QuestTask, { by: 'catch' }>,
+/** Whether a landed fish is one that a task asks for. A board of jobs asks the same (`jobs.ts`). */
+export function counts(
+  task: Omit<Extract<QuestTask, { by: 'catch' }>, 'by' | 'count'>,
   fish: CaughtFish,
   water: LandedIn,
   rules: FishRules,

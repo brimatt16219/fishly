@@ -10,6 +10,7 @@ import { QUAY_HIDDEN, QUAY_TITLES } from './insides/quayTale.ts';
 import { LEVEL_TITLES } from './levelTitles.ts';
 import { JAW } from './maps/emberjawCaldera.ts';
 import { NOTICING_TITLES } from './noticingQuests.ts';
+import { ORROWEN_TITLES } from './orrowenGear.ts';
 import { BELLOWS_HIDDEN } from './places/bellowsFolk.ts';
 import { CREW_TITLES } from './places/crews/crews.ts';
 import { EMBER_HIDDEN } from './places/emberQuests.ts';
@@ -167,6 +168,7 @@ export const TITLES: readonly Title[] = [
   ...FEN_WITHIN_TITLES,
   ...CALDERA_TITLES,
   ...FROST_TITLES,
+  ...ORROWEN_TITLES,
   ...FROST_PLACE_TITLES,
   ...LASHINGS_TITLES,
   ...EAR_TITLES,

@@ -102,7 +102,7 @@ export interface CrewRules {
 // ---------------------------------------------------------------- haggling
 
 /** Something on the barrow. */
-export interface Ware {
+export interface BarrowWare {
   id: string;
   name: string;
   /** What he says of it. Some of it is so. */
@@ -136,7 +136,7 @@ export interface HaggleRules {
   /** Things that lie there at once, each player's own, and for how many hours by the calendar. */
   wares: number;
   hours: number;
-  goods: readonly Ware[];
+  goods: readonly BarrowWare[];
   /** His first price, times the worth: `first` for an empty purse, `full` for one with `purse` times the worth in it. */
   opens: { first: number; full: number; purse: number };
   /** The least he takes, times the worth, from and to. Chance decides it once for each thing. */

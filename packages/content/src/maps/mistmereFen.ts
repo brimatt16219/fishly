@@ -16,6 +16,7 @@ import type { Corner, Placement, Way, WayKey } from '../types.ts';
 import footprintsData from './footprints.json' with { type: 'json' };
 import { HIGH_MOSS, HIGH_MOSS_BLOCKING } from './highMoss.ts';
 import shape from './mistmereFen.json' with { type: 'json' };
+import { postThings } from './postThings.ts';
 import { insideOutline, placements, type Row, seeded } from './rows.ts';
 
 type Outline = readonly Corner[];
@@ -174,6 +175,7 @@ const LAMPS: readonly Row[] = [
 ];
 
 const THINGS: readonly Row[] = [
+  ...postThings('mistmere-fen'),
   // The tower in its black pool.
   ['belfry', 14.14, 0, 14.14, 45],
   // The head of a stair that goes down under it.

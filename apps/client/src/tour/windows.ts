@@ -42,7 +42,7 @@ import { GuildPanel } from '../ui/GuildPanel';
 import { GEAR_COLORS, gearIcon } from '../ui/gearIcons';
 import { HallPanel } from '../ui/HallPanel';
 import { HaulPanel } from '../ui/HaulPanel';
-import { ListPanel } from '../ui/ListPanel';
+import { ListPanel, pictureScale } from '../ui/ListPanel';
 import { LookMaker } from '../ui/LookMaker';
 import { NoticePanel } from '../ui/NoticePanel';
 import { PeoplePanel } from '../ui/PeoplePanel';
@@ -59,6 +59,7 @@ import { HandsPanel } from '../works/HandsPanel';
 import { ScalesPanel } from '../works/ScalesPanel';
 import { newWorks } from '../works/state';
 import { guildCards, LONG_NAME, type MadeUp } from './players';
+import { makePost } from './post';
 
 /** One window as a player can open it. `page.ts` goes through its tabs from there. */
 export interface Opening {
@@ -161,6 +162,8 @@ export function makeWindows(player: MadeUp): Opening[] {
       rodInUse: () => bag.rods[0],
       level: () => level,
       book: () => book,
+      fish: (_species, _variant, isBig) =>
+        isBig ? oval(128, 80) : oval(SMALL.shown.width, SMALL.shown.height),
       rod: () => oval(40, 40),
       bobber: () => oval(24, 24),
       traps,
@@ -199,12 +202,17 @@ export function makeWindows(player: MadeUp): Opening[] {
   );
   bookPanel.update({ entries: book } as Parameters<BookPanel['update']>[0]);
 
+  const post = makePost(isFull, { level, coins: bag.coins, name: LONG_NAME, picture: fishPicture });
   const questPanel = add(
     new QuestPanel({
+      jobs: (dropping) => post.rows(dropping),
+      dropJob: nothing,
       log,
       people: TOWNSFOLK.people,
       prizeThing: () => undefined,
-      picture: fishPicture,
+      prizePicture: () => canvasOf(24, 24, 1),
+      face: () => canvasOf(32, 32, pictureScale()),
+      picture: () => canvasOf(SMALL.shown.width, SMALL.shown.height, pictureScale()),
       coins: () => bag.coins,
       guided: () => !isFull,
       landed: () => player.landed,
@@ -219,6 +227,9 @@ export function makeWindows(player: MadeUp): Opening[] {
     }),
   );
   questPanel.hearWeek({ type: 'week', view: player.week } as Parameters<QuestPanel['hearWeek']>[0]);
+
+  add(post.post);
+  add(post.jobs);
 
   // ------------------------------------------------------------------- the halls
 
@@ -553,7 +564,12 @@ export function makeWindows(player: MadeUp): Opening[] {
   chart.setPixel(Math.max(1, Math.round(2 * ratio)), ratio);
   chart.setVisited(player.landed, isFull ? [] : ['mistmere-fen']);
   const looks = add(
-    new LookMaker({ preview: nothing, turn: nothing, submit: () => Promise.resolve(undefined) }),
+    new LookMaker({
+      picture: { key: (part, look) => String(look[part]), draw: () => oval(32, 32) },
+      preview: nothing,
+      turn: nothing,
+      submit: () => Promise.resolve(undefined),
+    }),
   );
   const settings = add(
     new SettingsPanel(DEFAULT_SETTINGS, {
@@ -568,6 +584,7 @@ export function makeWindows(player: MadeUp): Opening[] {
   settings.setDoors(true);
   settings.setPrivacy({ ...privacy });
   const notice = add(new NoticePanel());
+  notice.faceOf = () => canvasOf(32, 32, pictureScale());
   const note = add(new NotePanel({ send: () => true }));
   const word = add(new WordPanel(nothing));
   const talkers = [...TOWNSFOLK.people].sort(
@@ -577,7 +594,7 @@ export function makeWindows(player: MadeUp): Opening[] {
   const terse = talkers.at(-1);
 
   return [
-    { name: 'bag', open: () => bagPanel.open('bag') },
+    { name: 'bag', open: () => bagPanel.open('bag'), presses: ['Rarity', 'From', 'Order'] },
     { name: 'merchant', open: () => bagPanel.open('merchant') },
     ...SHOPS.rodShops.map((shop, i) => ({
       name: `shop-${i}`,
@@ -590,6 +607,8 @@ export function makeWindows(player: MadeUp): Opening[] {
     { name: 'book', open: () => bookPanel.open() },
     { name: 'book-fish', open: () => bookPanel.open(longestFish?.id) },
     { name: 'quests', open: () => questPanel.open() },
+    { name: 'mailbox', open: () => post.post.open(), presses: ['Read'] },
+    { name: 'jobs', open: () => post.jobs.open('frostspire-reach') },
     { name: 'tank', open: () => hallPanel.openTank(player.hall.tanks[0]?.id ?? '') },
     { name: 'keeper', open: () => hallPanel.openKeeper() },
     { name: 'guild-tank', open: () => guildHall.openTank(player.hall.tanks[0]?.id ?? '') },

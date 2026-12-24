@@ -24,4 +24,11 @@ export const GREAT_FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
     prefers: {},
     fight: { behaviours: ['drifter', 'diver'], tempo: 0.5, stamina: 0.5 },
   },
+  // It comes up with a win over Orrowen, and never fights.
+  'lake-fawn': {
+    habitats: ['orrowen'],
+    share: 1,
+    prefers: {},
+    fight: { behaviours: ['drifter'], tempo: 0.4, stamina: 0.5 },
+  },
 };

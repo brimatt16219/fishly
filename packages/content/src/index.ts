@@ -63,11 +63,18 @@ export {
   type BossLineRules,
   type BossPhase,
   type BossPrize,
+  ICE_MARKS,
+  type IceBoss,
+  type IceMark,
   ITHMERE,
   LINE_ATTACKS,
   type LineAttackKind,
-  MARK_KINDS,
   type MarkKind,
+  type MarkSizes,
+  ORROWEN,
+  RING_MARKS,
+  type RingBoss,
+  type RingMark,
 } from './bosses.ts';
 export { SLEEPER } from './caldera.ts';
 export { CAST_RULES } from './cast.ts';
@@ -141,9 +148,11 @@ export type {
   RoomSound,
 } from './insideTypes.ts';
 export { ISLES } from './isles.ts';
+export { JOBS } from './jobs.ts';
 export { KITE } from './kitehook.ts';
 export { LAMP_ROUND } from './lamps.ts';
 export type { LampRules, OldLamp } from './lampTypes.ts';
+export { POST } from './letters.ts';
 export { LEVELS } from './levels.ts';
 export { LOOKS } from './looks.ts';
 export { DYES, type Dye } from './maps/dyes.ts';
@@ -199,12 +208,35 @@ export {
   type TowWay,
   type WhirlRules,
 } from './playtest.ts';
+export type {
+  Favour,
+  JobAsk,
+  JobDeed,
+  JobNeed,
+  JobRules,
+  JobTag,
+  LetterText,
+  PostRules,
+  PostSpot,
+  Present,
+  Town,
+  TownId,
+} from './postTypes.ts';
+export { TOWN_IDS } from './postTypes.ts';
 export { QUARTERS, type QuarterRules } from './quarterholm.ts';
 export { GIVEN_UP, PASSAGES, PUZZLES, QUESTS, REQUESTS } from './quests.ts';
 export { RAFTMARKET, RAFTMARKET_SPOTS } from './raftmarket.ts';
-export { RARITIES } from './rarities.ts';
+export { isWonder, pageOf, RARITIES } from './rarities.ts';
 export { BENCH, KEY_THINGS, RECIPES } from './recipes.ts';
 export { REEL_RULES } from './reel.ts';
+export {
+  REEL_ART,
+  REEL_BARS,
+  REEL_PAINTS,
+  type ReelBar,
+  type ReelPaint,
+} from './reelBars.ts';
+export { ROD_PAINTS, type RodPaint } from './rodPaints.ts';
 export { RODS } from './rods.ts';
 export { RULES } from './rules.ts';
 export { OFF_CHART, ROOM_BELOW, SEA } from './sea.ts';
@@ -221,6 +253,9 @@ export { SWELTER_RAIN } from './swelterRain.ts';
 export type * from './swelterTypes.ts';
 export type * from './talkTypes.ts';
 export { NUMBERS, POSES } from './talkTypes.ts';
+export { lookId, THING_KINDS, TIER_IDS, TIERS, type TieredKind, type TierId } from './tiers.ts';
+export { tierOf, tierOfLook } from './tierTable.ts';
+export { TOWNS } from './towns.ts';
 export { TOWNSFOLK } from './townsfolk.ts';
 export type * from './tradeTypes.ts';
 export { NETS, TRAPS } from './traps.ts';
@@ -330,6 +365,7 @@ export type {
   WeatherKind,
   WeatherRules,
   Wish,
+  Wonder,
   WorldRules,
 } from './types.ts';
 export {
@@ -352,6 +388,7 @@ export {
 } from './types.ts';
 export { VARIANTS } from './variants.ts';
 export type * from './wanderTypes.ts';
+export { WARES, type Ware, type WareStand } from './wares.ts';
 export { WEATHER } from './weather.ts';
 export { WEEK } from './week.ts';
 export { WEIGHHOUSE } from './weighhouse.ts';

@@ -23,6 +23,7 @@ import {
 import { DECOR_PICTURE } from '../character/ModelPortraits';
 import { formatWeight } from '../fishing/format';
 import { sorted } from './bagList';
+import { shareWords } from './cellWords';
 import { coinCount, type Kept, type TabLook } from './GameWindow';
 import { earnWords } from './gear';
 import {
@@ -41,7 +42,8 @@ import {
   tankWords,
   trophySigns,
 } from './hallWords';
-import { coins, type ListPage, ListPanel, type Row } from './ListPanel';
+import { coins, type ListPage, ListPanel, ofThing, type Row } from './ListPanel';
+import type { Cell } from './ThingGrid';
 
 type Tab = 'fish' | 'decorate' | 'water' | 'earnings' | 'tanks' | 'habitats' | 'decor';
 
@@ -113,8 +115,9 @@ export class HallPanel extends ListPanel {
   }
 
   openKeeper(tab: (typeof KEEPER_TABS)[number]['id'] = 'earnings'): void {
+    for (const { id } of KEEPER_TABS) this.chooseNoCell(`/${id}`);
     this.tankId = undefined;
-    this.size = 'tall';
+    this.size = 'wide';
     this.element.dataset.mode = 'keeper';
     this.tab = tab;
     this.show();
@@ -161,6 +164,7 @@ export class HallPanel extends ListPanel {
       purse: hall.mine ? this.purse : undefined,
       body: tank && view ? this.tankRows(hall, tank, view) : this.wares(hall),
       sides: !hall.mine ? 0 : this.tab === 'decorate' ? 2 : 1,
+      ...(!tank && (this.tab === 'habitats' || this.tab === 'decor') && { grid: {} }),
       hint: this.hint(hall),
     };
   }
@@ -378,11 +382,16 @@ export class HallPanel extends ListPanel {
     const picture = swatch(habitat);
     const { id, name, description, price } = habitat;
     const details = [description];
+    const art = { art: id, now: true, draw: (isBig: boolean) => swatch(habitat, isBig ? 2 : 1) };
     if (!hall.habitats.includes(id)) {
       const buy = this.buy(name, price, { type: 'buyHabitat', habitatId: id });
-      return { picture, name, count: coinCount(price), details, buttons: [buy] };
+      const cell = { ...art, ...this.priced(price) };
+      return { picture, name, count: coinCount(price), details, buttons: [buy], cell };
     }
-    if (!view) return { picture, name, count: 'Yours', details };
+    if (!view) {
+      const cell = { ...art, foot: 'Yours', own: true };
+      return { picture, name, count: 'Yours', details, cell };
+    }
     const use = this.useButton(name, view.habitat === id, () =>
       this.options.request({ type: 'habitat', tankId: view.id, habitatId: id }),
     );
@@ -399,15 +408,15 @@ export class HallPanel extends ListPanel {
         this.group(`${KIND_NAMES[kind]}s`),
         ...rules.decor
           .filter((entry) => entry.kind === kind)
-          .map((entry) => this.ware(hall, entry)),
+          .map((entry) => ofThing('decor', entry.id, this.ware(hall, entry))),
       ]),
       this.group('Gold statues'),
       ...statues.map(
         (id): Row => ({
           key: id,
-          picture: this.picture(id),
           name: decorName(rules, id),
           details: [this.count(hall, id)],
+          cell: { ...this.art(id), held: hall.decor[id] ?? 0, foot: 'Yours', own: true },
         }),
       ),
       this.text(
@@ -418,12 +427,15 @@ export class HallPanel extends ListPanel {
   }
 
   private ware(hall: HallView, decor: Decor): Row {
-    const picture = this.picture(decor.id);
-    const { name } = decor;
-    const held = hall.decor[decor.id] ?? 0;
+    const { id: key, name } = decor;
+    const held = hall.decor[key] ?? 0;
+    const art = { ...this.art(key), ...(held > 0 && { held }) };
     const have = held > 0 ? [this.count(hall, decor.id)] : [];
     if (decor.earn) {
-      if (held > 0) return { picture, name, details: [...have, ...trophySigns(hall, decor.id)] };
+      if (held > 0) {
+        const cell = { ...art, foot: 'Yours', own: true };
+        return { key, name, details: [...have, ...trophySigns(hall, key)], cell };
+      }
       const { book, deeds } = this.options;
       const { have: done, need } = earnProgress(
         decor.earn,
@@ -433,17 +445,19 @@ export class HallPanel extends ListPanel {
       );
       const so = need > 1 ? `: ${done} of ${need}` : '';
       const words = `To earn: ${earnWords(decor.earn)}${so}`;
-      return { picture, name, details: [{ words, as: 'todo' }], locked: true };
+      const cell = { ...art, foot: need > 1 ? shareWords(done, need) : undefined };
+      return { key, name, details: [{ words, as: 'todo' }], locked: true, cell };
     }
     const buy = this.buy(name, decor.price, { type: 'buyDecor', decorId: decor.id });
-    return { picture, name, count: coinCount(decor.price), details: have, buttons: [buy] };
+    const cell = { ...art, ...this.priced(decor.price) };
+    return { key, name, count: coinCount(decor.price), details: have, buttons: [buy], cell };
   }
 
   private count(hall: HallView, id: string): string {
     return `You have ${hall.decor[id] ?? 0}, ${setOut(hall, id)} set out`;
   }
 
-  private picture(id: string): HTMLCanvasElement {
-    return this.modelPicture(this.options.decor(id), DECOR_PICTURE);
+  private art(id: string): Pick<Cell, 'art' | 'draw'> {
+    return { art: id, draw: this.modelCell(() => this.options.decor(id), DECOR_PICTURE) };
   }
 }

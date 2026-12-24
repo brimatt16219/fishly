@@ -1,10 +1,10 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { RodStats } from '@fishly/content';
+import { isWonder, type RarityId, type RodStats } from '@fishly/content';
 import { CONTENT, type Content } from '@fishly/content/secret';
 import { describe, expect, it } from 'vitest';
 import { type Catch, type CatchConditions, catchTable, rollCatch, rollWait } from './catch.ts';
-import { luckMultiplier, tierChances } from './luck.ts';
+import { luckMultiplier, tierChances, wonderChance } from './luck.ts';
 import { createRandom, stream, streamSeed } from './random.ts';
 import { catchXp, levelAt, saleValue, unlocksReached, xpToNext, xpToReach } from './reward.ts';
 import { hoursIn, timeOfDay } from './time.ts';
@@ -30,7 +30,10 @@ const cast = (change: Partial<CatchConditions> = {}): CatchConditions => ({
   ...change,
 });
 
-const chanceOf = (conditions: CatchConditions, fishId: string, content: Content = CONTENT) =>
+/** The game without its wonders, whose small chances would blur the sums below. */
+const PLAIN: Content = { ...CONTENT, fish: CONTENT.fish.filter(({ rarity }) => !isWonder(rarity)) };
+
+const chanceOf = (conditions: CatchConditions, fishId: string, content: Content = PLAIN) =>
   catchTable(content, conditions).find((entry) => entry.fish.id === fishId)?.chance ?? 0;
 
 const total = (numbers: readonly number[]): number => numbers.reduce((sum, n) => sum + n, 0);
@@ -121,7 +124,10 @@ describe('luck', () => {
   it('never passes a tier ceiling, however much luck', () => {
     const absurd = tierChances(odds, 1000);
     for (const [id, tier] of Object.entries(odds.tiers)) {
-      if (id !== 'common') expect(absurd[id as keyof typeof absurd]).toBe(tier.most);
+      if (id === 'common') continue;
+      const rarity = id as RarityId;
+      expect(absurd[rarity]).toBe(isWonder(rarity) ? 0 : tier.most);
+      if (isWonder(rarity)) expect(wonderChance(odds, rarity, 1000)).toBe(tier.most);
     }
     expect(absurd.common).toBeGreaterThan(0.2);
     expect(total(Object.values(absurd))).toBeCloseTo(1, 12);

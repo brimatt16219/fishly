@@ -6,7 +6,7 @@ and the bobbers and rods that come from there.
 from bobbers import bobber
 import math
 
-from rods import BUTT, length, rod, shaft
+from rods import BUTT, bent, grip, plate, ring_on, rod, round_plate, shaft, stick
 from townsfolk import (
     FRONT,
     HEAD,
@@ -276,15 +276,14 @@ def plumb_bell(m, v):
 
 @rod("derrick-rod")
 def derrick(m, v):
-    """The arm of a small winch: two spars laced together, a drum as big as a fist, a wheel at its end."""
-    for x in (-0.05, 0.05):
-        for i in range(5):
-            a, b = i / 5, (i + 1) / 5
-            length(m, 0.044 - a * 0.004, 0.044 - b * 0.004, -0.2 + a * 1.75, -0.2 + b * 1.75,
-                   ("plankDark", "trunk")[i % 2], 5, x * (1 - a), 0, x * (1 - b), 0)
-    length(m, 0.045, 0.04, 1.5, 1.9, "iron", 6)
-    for i in range(4):
-        m.box(0.17 - i * 0.02, 0.05, 0.05).at(0, -0.02, 0.35 + i * 0.32).turn(18).paint("rope")
+    """The arm of a small crane: a spar, the post that stays it, a drum as big as a fist, and a hook at its end."""
+    shaft(m, 0.062, 0.045, ["plankDark", "trunk"], z0=-0.2, pieces=6, sides=5)
+    # The post, and the stays from its head to both ends.
+    stick(m, (0.44, 0), (0.44, 0.42), "canvasRed", 0.062)
+    m.box(0.12, 0.08, 0.12).at(0, 0.38, 0.44).paint("iron")
+    stick(m, (0.44, 0.41), (1.08, 0.22), "rope", 0.046)
+    stick(m, (1.08, 0.22), (1.7, 0.03), "rope", 0.046)
+    stick(m, (0.44, 0.41), (0.02, 0.05), "rope", 0.046)
     # The drum, with far more line on it than anybody needs, and a crank.
     with m.group() as drum:
         m.cylinder(0.14, 0.18, 8).at(0, -0.09, 0).paint("rope")
@@ -292,9 +291,10 @@ def derrick(m, v):
             m.cylinder(0.17, 0.04, 8).at(0, y, 0).paint("canvasRed")
         m.box(0.05, 0.12, 0.05).at(0.09, 0.12, 0).paint("iron")
     drum.tilt(z=90).at(0, -0.17, 0.2)
-    with m.group() as wheel:
-        m.cylinder(0.09, 0.05, 8).at(0, -0.025, 0).paint("brass")
-    wheel.tilt(z=90).at(0, -0.09, 1.78)
+    # The wheel, and what hangs from it when it lifts no fish.
+    round_plate(m, 1.62, -0.05, 0.1, "brass", 0.09, 8)
+    stick(m, (1.54, -0.06), (1.54, -0.26), "rope", 0.046)
+    bent(m, [(1.54, -0.26), (1.44, -0.32), (1.47, -0.43), (1.59, -0.43), (1.63, -0.34)], "iron", 0.05)
     m.box(0.1, 0.1, 0.12).at(0, -0.05, -0.24).paint("iron")
 
 
@@ -359,22 +359,27 @@ def moth_lamp(m, v):
 
 @rod("mothwing-rod")
 def mothwing(m, v):
-    """A thin birch wand; two pale wings folded along the grip, and dust where they have been."""
-    shaft(m, 0.05, 0.04, ["birchBark", "birchBark", "lampSky"])
-    for z in (0.42, 0.74, 1.06, 1.4):
-        length(m, 0.054, 0.054, z - 0.02, z + 0.02, "hairDark")
-    length(m, 0.058, 0.058, BUTT, 0.12, "clothPurple")
-    length(m, 0.07, 0.07, BUTT - 0.03, BUTT + 0.03, "sunGold")
+    """A thin birch wand, and a great pale moth that has settled at the end of it and may stay."""
+    shaft(m, 0.05, 0.042, ["birchBark", "birchBark", "lampSky"], pieces=6, sides=5)
+    for z in (0.42, 0.74):
+        ring_on(m, z, "hairDark", 0.056, 0.05, 5)
+    grip(m, "clothPurple", 0.058)
+    ring_on(m, BUTT, "sunGold", 0.07, 0.06)
+    # Its body, and feelers like small ferns.
+    m.ball(0.1).scale(1, 0.9, 2.1).at(0, -0.09, 1.3).paint("lampPaper")
+    m.ball(0.08).at(0, -0.08, 1.54).paint("mothDusk")
+    # Four wings, spread as on a wall at night, and leaning out a little on either side.
+    front = [(1.2, 0.03), (1.48, 0.03), (1.7, 0.36), (1.62, 0.48), (1.36, 0.42), (1.2, 0.18)]
+    back = [(1.02, 0.03), (1.2, 0.03), (1.18, 0.24), (1.04, 0.4), (0.86, 0.34), (0.84, 0.14)]
     for side in (-1, 1):
-        flat = [(0.02, 0.12), (0.2, 0.2), (0.27, 0.46), (0.13, 0.62), (0.02, 0.4)]
-        inner = [(0.03, 0.17), (0.17, 0.23), (0.215, 0.44), (0.11, 0.55), (0.03, 0.38)]
-        for corners, low, high, colour in ((flat, 0.0, 0.03, "mothDusk"), (inner, -0.006, 0.036, "lampPaper")):
-            with m.group() as wing:
-                m.loft([[(side * x, low, z) for x, z in corners], [(side * x, high, z) for x, z in corners]]).paint(colour)
-            wing.tilt(z=side * -24).at(0, 0.05, 0)
-        m.box(0.05, 0.05, 0.05).at(side * 0.13, 0.12, 0.38).paint("sunGold")
+        with m.group() as wings:
+            plate(m, [(z, side * y) for z, y in front], "mothDusk", 0.06)
+            plate(m, [(z, side * y) for z, y in back], "lampSky", 0.06)
+            for z, y, r in ((1.5, 0.3, 0.08), (1.02, 0.24, 0.07)):
+                round_plate(m, z, side * y, r, "sunGold", 0.09, 6)
+        wings.tilt(z=-14)
+        stick(m, (1.56, side * 0.03), (1.76, side * 0.16), "hairDark", 0.046, 0.04)
     with m.group() as whole:
         m.cylinder(0.1, 0.11, 8).at(0, -0.055, 0).paint("sunGold")
         m.cylinder(0.06, 0.15, 6).at(0, -0.075, 0).paint("clothPurple")
     whole.tilt(z=90).at(0, -0.13, 0.2)
-    m.box(0.08, 0.1, 0.08).at(0, -0.1, 1.78).paint("lampRose").use("lamp")

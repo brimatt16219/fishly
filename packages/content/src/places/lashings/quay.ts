@@ -1,3 +1,4 @@
+import { postThings } from '../../maps/postThings.ts';
 import type { Row } from '../../maps/rows.ts';
 import type { Corner } from '../../types.ts';
 import { LEVEL, onShip, polar, QUAY, RING } from './at.ts';
@@ -118,6 +119,7 @@ export const quayLamps: Row[] = [
 
 export const quayThings: Row[] = [
   ...QUAY.rows([
+    ...postThings('lashings'),
     // Where she lay: a board that says so, and the ropes, which nobody has untied.
     ['lash-berth-board', 0, Q, 42.2, 0],
     ['lash-stay', -4.9, Q, 19.4, 12, 0, 1.12],

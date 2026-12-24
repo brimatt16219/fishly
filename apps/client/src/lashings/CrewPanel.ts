@@ -27,7 +27,7 @@ export const CREW_PROBLEMS: Readonly<Record<CrewProblem, string>> = {
 };
 
 const TABS: readonly TabLook<'work' | 'ranks'>[] = [
-  { id: 'work', name: 'Work', picture: 'jobs' },
+  { id: 'work', name: 'Work', picture: 'tallies' },
   { id: 'ranks', name: 'Ranks', picture: 'ranks' },
 ];
 

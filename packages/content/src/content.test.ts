@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { FISH, GOOD_NIGHTS, GREAT_PAGE, PUZZLES, RODS, SUNK_LAMPS } from './index.ts';
+import { FISH, GOOD_NIGHTS, GREAT_PAGE, PUZZLES, pageOf, RODS, SUNK_LAMPS } from './index.ts';
 import stair from './maps/coralSteps.json' with { type: 'json' };
 import footprints from './maps/footprints.json' with { type: 'json' };
 import { ISLETS } from './maps/islets.ts';
@@ -45,10 +45,11 @@ describe('the shipped data', () => {
     expect(validate(CONTENT)).toEqual([]);
   });
 
-  it('has seventeen Lanternquay fish, mostly common', () => {
+  it('has seventeen fish on the page of Lanternquay, mostly common', () => {
+    const page = pageOf(FISH, 'lanternquay');
     const count = (rarity: string): number =>
-      FISH.filter((species) => species.area === 'lanternquay' && species.rarity === rarity).length;
-    expect(FISH.filter((species) => species.area === 'lanternquay')).toHaveLength(17);
+      page.filter((species) => species.rarity === rarity).length;
+    expect(page).toHaveLength(17);
     expect(count('common')).toBe(5);
     expect(count('uncommon')).toBe(5);
     expect(count('rare')).toBe(3);
@@ -277,6 +278,7 @@ describe('bait, charms and bobbers', () => {
             'homes',
             'dreams',
             'bargains',
+            'boss',
           ].includes(earn?.by ?? ''),
       );
     expect(own(CONTENT.charms)).toHaveLength(10);
@@ -354,6 +356,10 @@ describe('bait, charms and bobbers', () => {
           'longvigil',
           'grandmoth',
           'the-sky-he-meant',
+          'blackdamp',
+          'sundog',
+          'last-ferry-home',
+          'undelivered-morning',
         ])
           fish(content, mythic).rarity = 'legendary';
         at(content.charms, 'moth-jar').earn = { by: 'rarity', rarity: 'mythic' };
@@ -463,7 +469,7 @@ describe('bad data is refused in plain words', () => {
       species.look.pattern = { kind: 'bars', color: 0x1000000, amount: 2.5 };
     });
     expect(problems).toEqual([
-      'Fish "rain-mullet": rarity is "ultra" but must be one of: common, uncommon, rare, epic, legendary, mythic.',
+      'Fish "rain-mullet": rarity is "ultra" but must be one of: common, uncommon, rare, epic, legendary, mythic, exotic, prismatic, secret, divine.',
       'Fish "rain-mullet": look.tail.shape is "whip" but must be one of: fork, fan, point, lyre, three, sickle, flukes, none.',
       'Fish "rain-mullet": look.pattern.color is 16777216 but must be a colour from 0x000000 to 0xffffff.',
       'Fish "rain-mullet": look.pattern.amount (bars) is 2.5 but must be a whole number from 1 to 8.',
@@ -1032,7 +1038,7 @@ describe('quests that cannot be followed are refused', () => {
     });
     expect(problems).toEqual([
       'Requests: least.common is 0 but must be a whole number from 1 to 10000.',
-      'Requests: a rarity in least is "shiny" but must be one of: common, uncommon, rare, epic, legendary, mythic.',
+      'Requests: a rarity in least is "shiny" but must be one of: common, uncommon, rare, epic, legendary, mythic, exotic, prismatic, secret, divine.',
     ]);
   });
 

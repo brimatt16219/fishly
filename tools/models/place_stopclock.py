@@ -15,7 +15,7 @@ import math
 from kit import model
 from near_kit import ring, shapes
 from place_kettle_rock import hoop
-from rods import grip, reel, ring_on, rod, shaft
+from rods import BUTT, grip, reel, ring_on, rod, round_plate, shaft, stick
 
 _SHAPE = shapes("stopclock")
 GROUP = "islet-stopclock"
@@ -329,23 +329,21 @@ def cuckoo(m, v):
 
 @rod("pendulum-rod")
 def pendulum_rod(m, v):
-    """A pendulum somebody has turned the right way up: a slim rod of brass and dark wood, its bob for a reel."""
-    shaft(m, 0.054, 0.042, ["door", "brass", "door", "door"], pieces=8)
+    """A pendulum somebody has turned the right way up: its grid of thin rods, and the great gold bob before the tip."""
+    shaft(m, 0.05, 0.044, ["door", "brass"], pieces=6, sides=5)
+    # The grid that keeps it true in any weather.
+    for y in (-0.16, 0.16):
+        for z0, z1, color in ((0.42, 0.72, "iron"), (0.72, 1.02, "clothGrey")):
+            stick(m, (z0, y), (z1, y), color, 0.046)
+    for z in (0.42, 1.02):
+        stick(m, (z, -0.2), (z, 0.2), "sunGold", 0.056)
+    # The bob, with a face on it, stopped at ten past ten.
+    round_plate(m, 1.4, 0, 0.3, "sunGold", 0.1, 12)
+    round_plate(m, 1.4, 0, 0.21, "porcelain", 0.14, 10)
+    for z, y in ((1.32, 0.12), (1.48, 0.1)):
+        stick(m, (1.4, -0.02), (z, y), "eye", 0.09, 0.09)
+    ring_on(m, 1.74, "sunGold", 0.065, 0.07, 5)
     grip(m, "clothNavy", 0.066)
     ring_on(m, 0.13, "sunGold", 0.082, 0.06)
-    # The bob, broad and round, hung where the reel is.
-    with m.group() as bob:
-        m.lathe([(0.02, -0.07), (0.16, -0.03), (0.19, 0.0), (0.16, 0.03), (0.02, 0.07)], 12).paint("sunGold")
-        m.cylinder(0.07, 0.17, 8).at(0, -0.085, 0).paint("brass")
-    bob.tilt(z=90).at(0, -0.21, 0.3)
-    m.box(0.04, 0.2, 0.05).at(0, -0.16, 0.3).paint("brass")
-    # A small white dial at the hand, stopped at ten past ten.
-    with m.group() as dial:
-        m.cylinder(0.1, 0.04, 10).paint("brass")
-        m.cylinder(0.08, 0.02, 10).at(0, 0.035, 0).paint("porcelain")
-        for turn in (-55, 55):
-            m.box(0.018, 0.015, 0.06).turn(-turn).at(0.026 * (1 if turn > 0 else -1), 0.05, 0.02).paint("eye")
-    dial.at(0, 0.06, 0.0)
-    for z in (0.78, 1.18, 1.55):
-        ring_on(m, z, "sunGold", 0.062, 0.05)
-    reel(m, "brass", "door", 0.05, 0.3, -0.21)
+    ring_on(m, BUTT, "sunGold", 0.085, 0.06)
+    reel(m, "brass", "door", 0.1, 0.22, -0.14)

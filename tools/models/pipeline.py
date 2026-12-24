@@ -25,6 +25,7 @@ PALETTE_PATH = os.path.join(REPO, "apps", "client", "src", "models", "palette.js
 OUT_DIR = os.path.join(REPO, "apps", "client", "public", "models")
 MODULES = (
     "props",
+    "post",
     "nature",
     "buildings",
     "boats",
@@ -118,6 +119,7 @@ MODULES = (
     "place_frostspire_more",
     "place_frostspire_folk",
     "place_frostspire_gear",
+    "orrowen",
     "place_lashings",
     "place_lashings_folk",
     "place_lashings_crews",

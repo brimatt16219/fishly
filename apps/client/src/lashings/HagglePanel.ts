@@ -1,4 +1,4 @@
-import { BAITS, HAGGLE, PARTS, type Ware } from '@fishly/content';
+import { BAITS, type BarrowWare, HAGGLE, PARTS } from '@fishly/content';
 import {
   type BagView,
   type CrewMessage,
@@ -82,10 +82,10 @@ const FACE_SCALE = 5;
 
 type Barrowed = Extract<CrewMessage, { type: 'barrow' }>;
 
-const goodOf = (id: string): Ware | undefined => HAGGLE.goods.find((one) => one.id === id);
+const goodOf = (id: string): BarrowWare | undefined => HAGGLE.goods.find((one) => one.id === id);
 
 /** What one really gets, such as "40 Glow Grubs". */
-export function giftOf({ gives: { kind, id, count } }: Ware): string {
+export function giftOf({ gives: { kind, id, count } }: BarrowWare): string {
   const list = kind === 'bait' ? BAITS : PARTS;
   return `${count} ${list.find((one) => one.id === id)?.name ?? ''}`;
 }
@@ -214,7 +214,11 @@ export class HagglePanel extends ListPanel {
     };
   }
 
-  private drawTalk(barrow: HaggleView, one: HaggleView['wares'][number], good: Ware): ListPage {
+  private drawTalk(
+    barrow: HaggleView,
+    one: HaggleView['wares'][number],
+    good: BarrowWare,
+  ): ListPage {
     const { ware, price, called } = one;
     const offers = HAGGLE.offers.map(({ id, label, share }) =>
       this.offerButton(label.replace('{n}', coins(offered({ share }, price))), () =>
