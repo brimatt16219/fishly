@@ -629,8 +629,13 @@ Proposed (tasks 5.66.1, 5.66.2 and 5.123.1). Twenty-three on one page so far, ba
 | Pouter              | Common    | The pool in the Huff                      | At any time                                        |
 | Cold Shoulder       | Rare      | The pool in the Huff                      | Dusk, autumn and winter, in wind, fog or clear sky |
 | The Last Word       | Epic      | The pool in the Huff                      | Night, in storm, wind or rain                      |
+| Chipling            | Common    | The cistern, under any rain               | At any time                                        |
+| Gulletspout         | Uncommon  | The cistern in drizzle or downpour        | Day and dusk                                       |
+| Misted Monocle      | Rare      | The cistern steaming                      | Dawn and dusk                                      |
+| String of Pearls    | Rare      | The cistern in dew                        | Night and dawn                                     |
+| Nothing Much        | Epic      | The cistern dry                           | Day and night, summer and winter                   |
 
-Each also likes a bait. The island's own coat is **Pitcherlit**, lime with a crimson rim and lamps of mint in it: 3 times the price, on 8 in 1,000 of the island's fish. The Rainstick is to bring it more often (5.66.4).
+Each also likes a bait. The island's own coat is **Pitcherlit**, lime with a crimson rim and lamps of mint in it: 3 times the price, on 8 in 1,000 of the island's fish. The Rainstick brings it more often.
 
 ### The fish of Lashings
 
@@ -1930,7 +1935,7 @@ Proposed (task 5.66.1): the jungle island, the first step of four. Every name is
 | Under the Leaf | deep green | umbrella red      | The town: six houses, four stalls and a square under one leaf 48 m wide, propped on poles, with lamps hung from its veins   |
 | The Tangle     | emerald    | one blue flower   | Paths between walls of leaves, ten small clearings with something in each, and a giant tree that fell over the river        |
 | The Pitchers   | lime       | crimson lips      | Four shelves of old stone, 1.6 m each, climbed from side to side, and thirty plants like jugs                               |
-| The Asking     | rust stone | turquoise water   | A wide wet court, a pool as clear as glass, five shut doors, and for a roof a bowl of stone 19 m wide, turned up to the sky |
+| The Asking     | rust stone | turquoise water   | A wide wet court, a pool as clear as glass, five doors, and for a roof      a bowl of stone 19 m wide, turned up to the sky |
 | The Night Bed  | violet     | white, gold moths | A garden shut up tight by day. After dusk it opens, bank after bank, and is the only light for 60 m                         |
 | The Dry Yard   | chalk      | one green shoot   | A round of white dust. A bench, a cracked jar, and nothing else                                                             |
 | The Huff       | plum       | gold eyes         | A grove that is offended, about a pool that has nothing to say. Behind the Night Bed                                        |
@@ -1949,9 +1954,27 @@ At every parting in the Tangle a **blue flower** stands on the side of the templ
 
 **The rain goes by the clock:** at three and at nine, by day and by night, for an hour and a half. Ten seconds before, the leaves roll all the way down the hill. The bowl runs over between its petals, the roof, all five steps and the edge of the court become one waterfall, the jugs light from the top shelf down, and the river comes up 34 cm, over its banks, three times as quick. It takes an hour to run off, while the ground steams. A post on the square with a float in it tells how long it is until the next. It all follows from the hour and the weather, so nothing is sent (`packages/content/src/swelterRain.ts`, `packages/shared/src/rain.ts`). **With the weather of the sea:** in rain the river never quite goes down between two rains, and in a storm one follows another every two hours and it stays up. Under the leaf and in the Dry Yard no rain falls, whosever it is. It is a borrowed sky, as everywhere: fish that wish for rain come sooner, and the coats of the rain do not.
 
-**Its people so far:** Henna Gusset, who has mended the same umbrella for thirty years and is the first whom one meets; Mayor Tuppence, a toucan, who repeats the last words of everything and is thought very wise; Leopold Sodden, who buys fish, weighs them wet and says so; and Cosima Recto, who has read four of the temple's five signs. One errand, _How Was It Up There?_, leads whoever has just landed up to the temple and has them fish in the risen river. Four hidden places.
+**The first four of its people:** Henna Gusset, who has mended the same umbrella for thirty years and is the first whom one meets; Mayor Tuppence, a toucan, who repeats the last words of everything and is thought very wise; Leopold Sodden, who buys fish, weighs them wet and says so; and Cosima Recto, who has read four of the temple's five signs. One errand, _How Was It Up There?_, leads whoever has just landed up to the temple and has them fish in the risen river. Four hidden places.
 
-**Still to come:** the temple's five rooms (5.66.3), and the rest of its people, the main tale and its rods (5.66.4).
+**The temple from inside** (task 5.66.3). Its doors were never locked: in nine years of knocking nobody had pushed. Behind each lies a room with one colour and one trick, in any order and from the first day on, with 2,500 coins and 3,000 XP once in each. What it asks is drawn for each player by who they are, and a page is told only what can be seen or heard.
+
+| Room     | Colour    | The trick                                                                                                                                                               |
+| -------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Drizzle  | pale blue | Drops fall on thirty floor stones. Some ring gold: walk only on those that do not. One that rings sets one back at the door                                             |
+| Downpour | deep blue | One stands on a raft. A chain lets water in: the walls sink past, and at each of four heights a figure can be read. Touch them on the raft, from the lowest up          |
+| Steam    | rose      | Four vents, four plates, four dials. A plate can be read while steam from one of its two vents lies on it, not from both                                                |
+| Dew      | lime      | Five threads that hang one from another. Tilting one takes the next along. All right, and the drops run together into a bowl                                            |
+| Dry      | chalk     | Nothing happens. Whoever stands still for a minute, while a damp spot grows between their feet, hears the first drop                                                    |
+
+None hurts, none has a clock, and the way out is always open. **Each rain that is back** runs over a stone cup at its door outside, for that player and for good. Behind the rooms lies **the round hall**. With all five its wheel turns, for oneself alone, and says what falls into **the cistern behind the fall**, another water for each rain. The **gardener's house**, under a root that has come in and sat down, opens as well.
+
+**Ten people more** (tasks 5.66.4 and 5.116.4): the One Asked, a stone idol that has been asked for rain and never how it is, and says one line a day; Keeper Placid, who is thinking; Madam Corolla, Mr Sepal and Bud, who are flowers and agree on no colour; Basil and Cyprian Frond, who mind a leaf, but not the same one; Hortensia Brew, who would like to serve one thing hot; Calliope Rattan, who makes rods; and Tuck, who is eight and has never seen dust.
+
+**The tale, _One Moment, Please_** (from level 95, nine steps): the five signs are no weathers but words, and the town has read them in the wrong order for nine hundred years. A bowl from Coral Steps, a dry stone from the Caldera and a word from Win Puddock are gathered, somebody asks the idol how it is, and all five are asked in the right order. It stops for a minute. Then they ask for it back, politely. The chain is _Offended_, about what was said to the trees of the Huff; the errands are _Do Not Wake Placid_, _A Jar of Dust_, _While It Is Hot_, a supper to be run up between two rains, and _Good Evening, Roots_; _Let It Drum_ is the trial at the reel. **What stays changed:** the cups at the doors, a bowl before the idol, an umbrella over the keeper, Tuck's jar, a flower beside the stumps, and the shoot in the Dry Yard, which grows a leaf for each rain and each of four quests, nine in all, and then blooms.
+
+**Its rods** (section 7): the **Rainstick**, 1,600,000 from level 126 for half of the page, is the twin of the Slowfrost: the same price and level, a deed of its own (_What Falls Out Last_, one pour from the highest shelf to the Basin by one hand), and nobody needs both. It lends rain to any water its line is in, and on Swelter whatever it holds for five seconds is Pitcherlit for certain. **Sprig** comes from the tale and grows a leaf, for Lure, with each new kind landed in a row; a kind that has just been takes them all off. The **Brolly Rod** (380,000, level 80) has a bite wait 60% longer for slow hands. **Nectar Drop** is a bait that has fish of the night bite by day.
+
+**What an hour is worth with them** (`pnpm places`): the Rainstick brings 20,450 coins on the river, 28,320 in the Basin, 34,750 in the Huff while it can be fished, 20,010 behind the fall and 9,610 on the Reach; the Slowfrost 27,520 on the Reach and 9,600 to 14,900 here. In Mistmere Fen the two are level. So each is best at home.
 
 **What stands before a player gives way** (proposed for every place). A leaf, a roof or a wall that the camera sees before the player, higher than their knees, is left out round them, whole pixels at a time: a clear round of 1.75 m, then dots that thicken in four steps to 3.1 m. The same lies about the bobber. Its foot and its shadow stay. Plants within a step are brushed aside. A roof wider than the picture, such as the town's leaf, opens all at once in six steps, and its rim and veins stay.
 
