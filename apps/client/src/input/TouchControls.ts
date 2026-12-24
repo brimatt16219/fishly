@@ -8,7 +8,7 @@ import { knobOffset, type Push, stickPush } from './stick';
 const STICK_SIZE = 36;
 const KNOB_SIZE = 16;
 const CAST_SIZE = 28;
-const TURN_SIZE = 17;
+const SMALL_SIZE = 17;
 const BIRD_SIZE = 20;
 /** How far the knob travels, as a share of the stick's radius. */
 const STICK_REACH = 0.75;
@@ -44,24 +44,24 @@ const BIRD = [
   '..##.##....',
 ] as const;
 
-/** An arrow curling clockwise. Mirrored for the other way. */
-const TURN = [
-  '..####...',
-  '.#....#.#',
-  '#......##',
-  '#.....###',
-  '#........',
-  '#........',
-  '#......#.',
-  '.#....#..',
-  '..####...',
+/** The rose of a compass. */
+const ROSE = [
+  '....#....',
+  '....#....',
+  '...###...',
+  '..##.##..',
+  '####.####',
+  '..##.##..',
+  '...###...',
+  '....#....',
+  '....#....',
 ] as const;
 
-function button(size: number, icon: readonly string[], pressed: boolean, flip = false): Sprite {
+function button(size: number, icon: readonly string[], pressed: boolean): Sprite {
   const sprite = disc(size, CREAM, DARK);
   const body = pressed ? GOLD : NAVY;
   overlay(sprite, disc(size - 4, body, body), 2, 2);
-  return stamp(sprite, icon, pressed ? DARK : CREAM, flip);
+  return stamp(sprite, icon, pressed ? DARK : CREAM);
 }
 
 function stickBase(): Sprite {
@@ -95,8 +95,9 @@ interface PressButton {
 
 /**
  * Controls for thumbs on a phone held upright: a stick in the lower left to
- * walk, a large button in the lower right to cast or reel, and two small
- * buttons above it to turn the camera.
+ * walk, a large button in the lower right to cast or reel, and a small one
+ * above it that sets the camera straight. A finger on the picture turns it
+ * (`CameraInput.ts`).
  *
  * The stick rests in its corner and jumps to wherever the left thumb lands,
  * so the player never has to look for it. The buttons press and hold the same
@@ -136,10 +137,9 @@ export class TouchControls {
     const { turns } = this;
     turns.className = 'turns';
     turns.append(
-      this.addButton('KeyQ', 'Turn camera left', (pressed) =>
-        button(TURN_SIZE, TURN, pressed, true),
+      this.addButton('KeyQ', 'Set the view straight', (pressed) =>
+        button(SMALL_SIZE, ROSE, pressed),
       ),
-      this.addButton('KeyE', 'Turn camera right', (pressed) => button(TURN_SIZE, TURN, pressed)),
     );
     // Beside the other, in reach of the same thumb.
     const hands = document.createElement('div');
@@ -163,7 +163,7 @@ export class TouchControls {
     this.redraw();
   }
 
-  /** Puts another round button beside those that turn the camera. */
+  /** Puts another round button beside the one for the camera. */
   addBeside(button: HTMLElement): void {
     this.turns.prepend(button);
   }

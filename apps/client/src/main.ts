@@ -239,6 +239,7 @@ import { shutDoorways, tankZoom } from './hall/layout';
 import { HazardDesk } from './hazard/HazardDesk';
 import { HuntsShow } from './hunts/HuntsShow';
 import { sightingLines } from './hunts/huntWords';
+import { CameraInput } from './input/CameraInput';
 import { Keys } from './input/Keys';
 import { ReelInput } from './input/reelInput';
 import { stickSteer } from './input/stick';
@@ -549,6 +550,9 @@ const QUEST_PROBLEMS: Record<QuestProblem, string> = {
   page: BREATH.locked,
   trading: 'Finish your trade first.',
 };
+
+/** How near the player likes the view, in steps from the usual one. */
+const ZOOM_STORE = 'fishly.zoom';
 
 /** Something this browser keeps, or nothing if storage is switched off. */
 function readStored(key: string): string | null {
@@ -1469,7 +1473,7 @@ async function start(): Promise<void> {
     ];
     if (!touch.visible) {
       lines.push(
-        'WASD move  Q/E turn camera',
+        'WASD move  E use  Right-drag turns the view  Wheel zooms  Q straightens it',
         'Hold Space or the mouse to cast, press at the bite, hold to reel\nHold B to send the bird out, if one is with you',
         'R next rod  C new look  Shift+F next fish  Shift+G next variant',
         '[ ] change hour  P pause time  hold T fast  (for everyone in the room)',
@@ -4354,6 +4358,7 @@ async function start(): Promise<void> {
   helmPrompt.id = 'helm';
   helmPrompt.type = 'button';
   helmPrompt.hidden = true;
+  helmPrompt.dataset.key = 'H';
   const changeHelm = (): void => {
     if (loop.busy) return;
     loop.walk();
@@ -4373,6 +4378,7 @@ async function start(): Promise<void> {
   placePrompt.id = 'place';
   placePrompt.type = 'button';
   placePrompt.hidden = true;
+  placePrompt.dataset.key = 'E';
   placePrompt.addEventListener('click', () => {
     // Some of its uses leave it there, and the next space is for casting, not for pressing it.
     placePrompt.blur();
@@ -4493,6 +4499,12 @@ async function start(): Promise<void> {
             ? ROOM_BELOW.id
             : undefined,
       atGlass: glass.on,
+      isFramed:
+        isFighting ||
+        closeUp ||
+        placeTest?.isOn === true ||
+        playtest?.isOn === true ||
+        (!glass.on && insides?.at(player.position) !== undefined),
       isFree:
         island !== undefined &&
         (!aboard || carrierUnder(aboard.ownerId) !== undefined) &&
@@ -5331,6 +5343,30 @@ async function start(): Promise<void> {
   }
   window.addEventListener('blur', () => actionPointers.clear());
 
+  // The camera is in the player's hand: how it is turned and how near it is.
+  wideView.chosen = Number(readStored(ZOOM_STORE) ?? 0);
+  new CameraInput({
+    canvas: pipeline.canvas,
+    rig,
+    zoom: (step) => {
+      if (wideView.zoom(step)) writeStored(ZOOM_STORE, String(wideView.chosen));
+    },
+    isFree: () => !panelIsOpen() && !views.landing.going,
+    isReeling: () => loop.busy || bossShow?.isReeling === true || hunts?.isReeling === true,
+  });
+  /** Shown while the view stands at an angle of its own. A phone has a button of its own for it. */
+  const straightPrompt = document.createElement('button');
+  straightPrompt.id = 'straighten';
+  straightPrompt.type = 'button';
+  straightPrompt.hidden = true;
+  straightPrompt.textContent = 'Straighten';
+  straightPrompt.dataset.key = 'Q';
+  straightPrompt.addEventListener('click', () => {
+    straightPrompt.blur();
+    rig.straighten();
+  });
+  document.body.append(straightPrompt);
+
   character.onRelease = () => {
     if (bossCast) {
       character.rodTip(rodTip);
@@ -5457,8 +5493,7 @@ async function start(): Promise<void> {
       baitGone = undefined;
     }
 
-    if (keys.wasPressed('KeyQ')) rig.turn(-1);
-    if (keys.wasPressed('KeyE')) rig.turn(1);
+    if (keys.wasPressed('KeyQ')) rig.straighten();
 
     rig.forward(forward);
     rig.rightward(right);
@@ -6567,11 +6602,10 @@ async function start(): Promise<void> {
       if (also) also.use();
       else if (helmHere) changeHelm();
     }
-    // Enter uses the place the player stands at, or else opens chat.
-    if (keys.wasPressed('Enter') && island && !panelOpen) {
-      if (here) here.use();
-      else chatPanel.show();
-    }
+    straightPrompt.hidden = rig.isStraight || touch.visible || panelOpen;
+    // E uses the place the player stands at, and Enter opens chat.
+    if (keys.wasPressed('KeyE') && island && !panelOpen) here?.use();
+    else if (keys.wasPressed('Enter') && island && !panelOpen) chatPanel.show();
 
     // Footsteps, one every stride, on whatever is underfoot.
     // Aboard, only their own steps count, not the way the boat makes.
