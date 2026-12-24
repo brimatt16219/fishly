@@ -25,6 +25,7 @@ import {
   RODS,
   type Rod,
   SEA,
+  TOWNSFOLK,
   TRAPS,
   VARIANTS,
 } from '@fishly/content';
@@ -164,6 +165,10 @@ export function earnWords(earn: Earn): string {
       return `Land a fish beside one cup on ${earn.waters} waters of Coral Steps`;
     case 'dreams':
       return `Land a fish in each of ${earn.count} dreams of the giant of Emberjaw`;
+    case 'asked': {
+      const name = TOWNSFOLK.people.find(({ id }) => id === earn.person)?.name ?? 'somebody';
+      return `Bring ${name} ${earn.count} fish that they asked for`;
+    }
     case 'homes':
       return `See somebody home to each of the ${earn.count} old houses of Mistmere Fen`;
     case 'lamps':

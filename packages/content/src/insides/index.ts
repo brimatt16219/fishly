@@ -4,6 +4,7 @@ import { EMBER_INSIDES } from './emberInsides.ts';
 import { FEN_INSIDES } from './fenInsides.ts';
 import { FROST_INSIDES } from './frostInsides.ts';
 import { QUAY_INSIDES } from './quayInsides.ts';
+import { INN_INSIDES } from './spareBlanket.ts';
 
 /**
  * Every inside of the game, and where its rooms lie. No chart shows them and
@@ -17,6 +18,7 @@ export const INSIDES: readonly Inside[] = [
   ...FEN_INSIDES,
   ...EMBER_INSIDES,
   ...FROST_INSIDES,
+  ...INN_INSIDES,
 ];
 
 /** The first row of rooms lies here, past the sea and everything else that is off the chart. */

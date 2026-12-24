@@ -86,6 +86,8 @@ export const WAITS_FOR_TRADE: Readonly<Record<keyof typeof ROOM, boolean>> = {
   // A job may want fish and pays coins, and a letter brings things.
   jobs: true,
   post: true,
+  // A bed costs nothing, but nobody lies down in the middle of a trade.
+  town: true,
   // Glass is blown out of a fish, a part, a bait and coins.
   ember: true,
   net: true,

@@ -118,6 +118,7 @@ import { SHRINE } from './shrine.ts';
 import { CRUST } from './slagwaterCut.ts';
 import { SOCIAL } from './social.ts';
 import { STOPCLOCK } from './stopclock.ts';
+import { FOLLOWERS, INNS, KNOWERS, WALKERS } from './townLife.ts';
 import { TOWNS } from './towns.ts';
 import { TOWNSFOLK } from './townsfolk.ts';
 import { NETS, TRAPS } from './traps.ts';
@@ -299,5 +300,9 @@ export const CONTENT: Content = {
   towns: TOWNS,
   jobs: JOBS,
   post: POST,
+  inns: INNS,
+  knowers: KNOWERS,
+  walkers: WALKERS,
+  followers: FOLLOWERS,
   hazards: HAZARDS,
 };

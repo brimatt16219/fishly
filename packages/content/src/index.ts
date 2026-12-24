@@ -254,8 +254,11 @@ export type * from './talkTypes.ts';
 export { NUMBERS, POSES } from './talkTypes.ts';
 export { lookId, THING_KINDS, TIER_IDS, TIERS, type TieredKind, type TierId } from './tiers.ts';
 export { tierOf, tierOfLook } from './tierTable.ts';
+export { FOLLOWERS, INNS, innOf, KNOWERS, WALKERS } from './townLife.ts';
 export { TOWNS } from './towns.ts';
 export { TOWNSFOLK } from './townsfolk.ts';
+export type * from './townTypes.ts';
+export { WALKER_ACTS, WALKER_THINGS } from './townTypes.ts';
 export type * from './tradeTypes.ts';
 export { NETS, TRAPS } from './traps.ts';
 export type {

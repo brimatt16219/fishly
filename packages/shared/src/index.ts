@@ -567,6 +567,7 @@ export {
   FINDINGS_RECORD,
   freshPuzzle,
   holdsNow,
+  isFresh,
   isTicked,
   isWithPerson,
   type LandedIn,
@@ -606,6 +607,7 @@ export {
   toDo,
   toHandOver,
   touchPuzzle,
+  type Wish,
   type WithPerson,
   waitLeft,
 } from './quests.ts';
@@ -765,6 +767,7 @@ export {
 } from './stopclock.ts';
 export { DAY_PARTS, hoursIn, timeOfDay } from './time.ts';
 export { masterTitle, titleEarned, titleWords } from './titles.ts';
+export * from './town.ts';
 export {
   mayTradeFish,
   newTrade,
@@ -816,6 +819,7 @@ export {
   variantWords,
 } from './variants.ts';
 export { BODY, inside, ROOM_SLACK, WALKWAY_EDGE, WalkMap } from './walk.ts';
+export * from './walkers.ts';
 export {
   DAWN_HOUR,
   DUSK_HOUR,

@@ -796,8 +796,8 @@ export const FROST_REQUESTS: readonly Requester[] = [
     person: 'runa',
     area: 'frostspire-reach',
     ask: [
-      'There is one I would like, and I will not say why. {fish}.',
-      '{fish}, if you see one. I have a customer who writes in capitals.',
+      'There are three I would like, and I will not say why. One is enough. Do not look so interested.',
+      'New out of the ice, mind. I have a customer who writes in capitals.',
     ],
     thanks: [
       'That is the one. That is EXACTLY the one. Do not look so pleased, I have to haggle now.',

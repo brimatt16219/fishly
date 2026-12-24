@@ -205,6 +205,7 @@ export class Bag {
       size: caught.size,
       clean: caught.clean,
       favourite: false,
+      landedAt: Date.now(),
       ...(!onLine && { offLine: true as const }),
       ...variantOf(caught),
     });
@@ -728,12 +729,16 @@ export class Bag {
     if (record) this.landedWith.set(rodId, record);
   }
 
-  view(): BagView {
+  /** What a page shows of it. `fresh` are the items that somebody has asked for. */
+  view(fresh: ReadonlySet<string> = new Set()): BagView {
     return {
       coins: this.coinsHeld,
       bagId: this.size.id,
       capacity: this.capacity,
-      fish: [...this.fish.values()].map((fish) => this.fishView(fish)),
+      fish: [...this.fish.values()].map((fish) => ({
+        ...this.fishView(fish),
+        ...(fresh.has(fish.id) && { fresh: true as const }),
+      })),
       rods: this.content.rods.filter((rod) => this.owns(rod.id)).map((rod) => rod.id),
       landedWith: Object.fromEntries(this.landedWith),
       baits: this.content.baits

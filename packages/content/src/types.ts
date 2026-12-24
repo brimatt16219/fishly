@@ -46,6 +46,7 @@ import type { CrustRules } from './slagwaterTypes.ts';
 import type { SocialRules } from './socialTypes.ts';
 import type { RainClock } from './swelterTypes.ts';
 import type { Pose, Reply, Say, SomeFish } from './talkTypes.ts';
+import type { Follower, Inn, Knower, Walker } from './townTypes.ts';
 import type { RaftmarketRules, StopclockRules, WeighhouseRules } from './tradeTypes.ts';
 import type { ArchesRules, DawdlerRules } from './wanderTypes.ts';
 
@@ -545,6 +546,8 @@ export type Earn =
   | { by: 'chests'; chests: number }
   /** A quest finished: the thing is its prize. */
   | { by: 'quest'; quest: string }
+  /** So many fish brought to somebody who asks for them (`REQUESTS`). */
+  | { by: 'asked'; person: string; count: number }
   /** From a guild: bought from the clerk, a gift or a trophy. `thing` is its own id. Nothing gives it by itself. */
   | { by: 'guild'; thing: string }
   /** Comes only with a letter from the maker of the game (`pnpm post`). `thing` is its own id. */
@@ -1267,6 +1270,11 @@ export interface Content {
   towns: readonly Town[];
   jobs: JobRules;
   post: PostRules;
+  /** Their inns, those who know it all, and whoever goes about their day. */
+  inns: readonly Inn[];
+  knowers: readonly Knower[];
+  walkers: readonly Walker[];
+  followers: readonly Follower[];
   hazards: HazardRules;
 }
 
@@ -2270,13 +2278,20 @@ export interface Requester {
   person: string;
   /** The page of the book they choose from. */
   area: AreaId;
-  /** What they say in asking, with `{fish}` for its name; and once they have it. */
+  /** What they say in asking, before the fish they would like are shown; and once they have one. */
   ask: readonly string[];
   thanks: readonly string[];
 }
 
+/**
+ * People who would like a fish: each shows a few they would be glad of, and has
+ * whichever a player likes to bring, landed since it was asked for. Nothing
+ * counts down. Things that cannot be bought come after so many (`Earn`, `asked`).
+ */
 export interface RequestRules {
   people: readonly Requester[];
+  /** How many fish they show at once. */
+  shows: number;
   /** Times what a fish stall gives for the fish. */
   pays: number;
   /** The least paid for one, by rarity. The smallest fish would else pay less than an ordinary cast brings. */
@@ -2285,8 +2300,6 @@ export interface RequestRules {
   rungs: readonly { from: number; rarities: readonly RarityId[] }[];
   /** Bait on top, every so many. */
   gift: { every: number; bait: { id: string; count: number } };
-  /** Minutes before the same person asks again. */
-  restMinutes: number;
 }
 
 // ---------------------------------------------------------------- the aquarium

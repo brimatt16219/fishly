@@ -1,5 +1,6 @@
 import { EMBERJAW_FOLK } from './caldera.ts';
 import { FROST_FOLK } from './frostFolk.ts';
+import { INN_FOLK } from './innFolk.ts';
 import { CUP_FOLK } from './insides/coralTale.ts';
 import { EAR_FOLK } from './insides/emberTale.ts';
 import { MOSS_FOLK } from './insides/fenTale.ts';
@@ -19,6 +20,7 @@ import { QUARTERHOLM_FOLK } from './places/quarterholmFolk.ts';
 import { SLAGWATER_FOLK } from './places/slagwaterFolk.ts';
 import { TRADE_FOLK } from './places/tradeFolk.ts';
 import { WHISTLING_ARCHES } from './places/whistlingArches.ts';
+import { QUAY_TOWNSFOLK } from './quayTown.ts';
 import { SWELTER_FOLK } from './swelterFolk.ts';
 import type { TownsfolkRules } from './types.ts';
 
@@ -1156,6 +1158,8 @@ export const TOWNSFOLK: TownsfolkRules = {
     ...BELLOWS_FOLK,
     ...EMBER_FOLK,
     ...TRADE_FOLK,
+    ...QUAY_TOWNSFOLK,
+    ...INN_FOLK,
     ...(globalThis.__FISHLY_PROVING__ ? provingFolk() : []),
   ],
 };

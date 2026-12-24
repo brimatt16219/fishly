@@ -5,6 +5,7 @@ import {
   type Rarity,
   type Say,
   type Season,
+  type Sent,
   type SomeFish,
   type TimeOfDay,
   type Weather,
@@ -44,6 +45,9 @@ export interface Noticed {
   /** The hunts near here, and those only just over, by id. */
   huntsHere: readonly string[];
   huntsOver: readonly string[];
+  /** Whether a letter waits, and what came with the last one opened, if any was. */
+  letterWaits: boolean;
+  sent?: Sent | undefined;
   friend: boolean;
 }
 
@@ -123,6 +127,8 @@ export function isTime(when: When, now: Noticed, known: Known, facts: FishFacts)
     const near = when.hunt === 'here' ? now.huntsHere : now.huntsOver;
     if (when.which === undefined ? near.length === 0 : !near.includes(when.which)) return false;
   }
+  if (when.post !== undefined && now.letterWaits !== (when.post === 'waits')) return false;
+  if (when.sent !== undefined && when.sent !== now.sent) return false;
   if (when.met === 'first' && known.days !== undefined) return false;
   if (when.met === 'long' && (known.days ?? 0) < LONG_DAYS) return false;
   return !when.friend || now.friend;
@@ -147,6 +153,8 @@ const TELLING: Readonly<Record<keyof When, number>> = {
   rod: 9,
   bobber: 9,
   owns: 8,
+  sent: 11,
+  post: 8,
   been: 7,
   weather: 6,
   season: 4,

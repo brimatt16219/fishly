@@ -24,6 +24,9 @@ export interface SomeFish {
 export const NUMBERS = ['landed', 'lost', 'kinds', 'places', 'quests', 'level', 'rods'] as const;
 export type NumberOf = (typeof NUMBERS)[number];
 
+/** What comes with a letter, as a postman could tell from outside. */
+export type Sent = 'coins' | 'bait' | 'fish' | 'thing' | 'words';
+
 /** When a line is said. Everything named must hold at once. */
 export interface When {
   time?: readonly TimeOfDay[];
@@ -52,6 +55,10 @@ export interface When {
   /** A hunt near here, under way or only just over; a certain one, or any. */
   hunt?: 'here' | 'over';
   which?: string;
+  /** Whether something waits for them in the mailbox. */
+  post?: 'waits' | 'none';
+  /** What came with the last letter they opened: `words` if nothing did. */
+  sent?: Sent;
   /** The first time they talk, or the first after a week or more. */
   met?: 'first' | 'long';
   /** A friend of theirs stands by. */

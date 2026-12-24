@@ -1,0 +1,153 @@
+import { FOLLOWERS, SEA, SEA_MAP, WALKERS, WORLD_RULES } from '@fishly/content';
+import { describe, expect, it } from 'vitest';
+import { WalkMap } from './walk.ts';
+import { followerAt, lagAt, layDay, walkerAt } from './walkers.ts';
+
+const HOUR = WORLD_RULES.dayLengthSeconds / 24;
+const middleOf = (town: string) => {
+  const place = SEA.places.find(({ id }) => id === town);
+  if (!place) throw new Error(`No ${town}`);
+  return place;
+};
+const days = WALKERS.map((walker) => ({
+  walker,
+  day: layDay(walker, middleOf(walker.town), HOUR),
+}));
+
+describe('somebody who goes about their day', () => {
+  const plain = layDay(
+    {
+      speed: 1,
+      day: [
+        { from: 6, there: [[0, 0, 1]], away: true },
+        {
+          from: 8,
+          there: [[10, 0]],
+          round: [{ to: [10, 5, 2] }, { act: 'sweep', seconds: 5, turn: 90 }],
+          rests: { act: 'look', turn: 180 },
+        },
+        { from: 9, there: [[0, 0]], away: true },
+      ],
+    },
+    { x: 100, z: 200 },
+    60,
+  );
+
+  it('walks there, goes round, and waits where the round begins', () => {
+    expect(walkerAt(plain, 7)).toMatchObject({ x: 100, z: 200, y: 1, away: true });
+    // Ten seconds there; then five up, five of sweeping and five back.
+    expect(walkerAt(plain, 8 + 5 / 60)).toMatchObject({
+      x: 105,
+      z: 200,
+      doing: 'walk',
+      away: false,
+    });
+    expect(walkerAt(plain, 8 + 17 / 60)).toMatchObject({ x: 110, z: 205, y: 2, doing: 'sweep' });
+    expect(walkerAt(plain, 8 + 17 / 60).facing).toBeCloseTo(Math.PI / 2);
+    // Three rounds of fifteen seconds fit into the fifty that are left, and five are over.
+    expect(walkerAt(plain, 8 + 57 / 60)).toMatchObject({ x: 110, z: 200, doing: 'look' });
+    expect(walkerAt(plain, 9 + 5 / 60)).toMatchObject({ x: 105, doing: 'walk' });
+    expect(walkerAt(plain, 12).away).toBe(true);
+  });
+
+  it('is the same on every day, whatever the clock counts', () => {
+    for (const hour of [0, 5.99, 8.2, 8.7, 23.5]) {
+      const stand = walkerAt(plain, hour);
+      for (const other of [hour + 24, hour - 48]) {
+        const { x, z, doing } = walkerAt(plain, other);
+        expect(doing).toBe(stand.doing);
+        expect(x).toBeCloseTo(stand.x);
+        expect(z).toBeCloseTo(stand.z);
+      }
+    }
+  });
+
+  it('counts the metres of a way for the feet, over every corner of it', () => {
+    const way = layDay(
+      {
+        speed: 1,
+        day: [
+          {
+            from: 0,
+            there: [
+              [0, 0, 0],
+              [3, 0],
+              [3, 4],
+            ],
+            rests: { act: 'stand' },
+          },
+        ],
+      },
+      { x: 0, z: 0 },
+      60,
+    );
+    // They begin the day where it ended: at the far end, five metres off.
+    expect(walkerAt(way, 7 / 60).gone).toBeCloseTo(7);
+    expect(walkerAt(way, 11 / 60).gone).toBeCloseTo(11);
+    expect(walkerAt(way, 1).gone).toBe(0);
+  });
+});
+
+describe('something that follows', () => {
+  const lags = [
+    { from: 8, seconds: -1 },
+    { from: 12, seconds: 2 },
+  ];
+
+  it('changes from before to behind over a few seconds', () => {
+    expect(lagAt(lags, 9, HOUR)).toBe(-1);
+    expect(lagAt(lags, 13, HOUR)).toBe(2);
+    expect(lagAt(lags, 3, HOUR)).toBe(2);
+    const half = lagAt(lags, 12 + 4 / HOUR, HOUR);
+    expect(half).toBeCloseTo(0.5);
+  });
+
+  it('keeps near whom it follows', () => {
+    for (const follower of FOLLOWERS) {
+      const whom = days.find(({ walker }) => walker.id === follower.after);
+      if (!whom) throw new Error(`${follower.id} follows nobody`);
+      for (let hour = 0; hour < 24; hour += 0.01) {
+        const [a, b] = [walkerAt(whom.day, hour), followerAt(follower, whom.day, hour)];
+        expect(Math.hypot(a.x - b.x, a.z - b.z), `${follower.id} at ${hour}`).toBeLessThan(6);
+      }
+    }
+  });
+});
+
+describe('the people of the towns who go about their day', () => {
+  const walk = new WalkMap(SEA_MAP);
+
+  it.each(days)('$walker.id goes only where a player could', ({ day }) => {
+    const wrong = new Set<string>();
+    for (const { a, b, doing, away } of day.pieces) {
+      if (away) continue;
+      const long = Math.hypot(b.x - a.x, b.z - a.z);
+      const steps = doing === 'walk' ? Math.ceil(long / 0.2) : 0;
+      for (let i = 0; i <= steps; i++) {
+        const t = steps === 0 ? 0 : i / steps;
+        const [x, z] = [a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t];
+        // Somebody who sits down to work has their box in the way of others.
+        if (!walk.fits(x, z, 0.12)) wrong.add(`${x.toFixed(1)} ${z.toFixed(1)}`);
+      }
+    }
+    expect([...wrong]).toEqual([]);
+  });
+
+  it.each(days)('$walker.id never jumps from one place to another', ({ walker, day }) => {
+    const step = 0.25;
+    for (let s = 0; s < 24 * HOUR; s += step) {
+      const [a, b] = [walkerAt(day, s / HOUR), walkerAt(day, (s + step) / HOUR)];
+      const long = Math.hypot(b.x - a.x, b.z - a.z);
+      expect(long, `at ${(s / HOUR).toFixed(2)}`).toBeLessThan(walker.speed * step + 0.01);
+    }
+  });
+
+  it('are about by day, and nearly all at home by night', () => {
+    const out = (hour: number) =>
+      days.filter(({ day }) => !walkerAt(day, hour).away).map(({ walker }) => walker.id);
+    expect(out(10).length).toBeGreaterThanOrEqual(5);
+    expect(out(23)).toEqual(['night-fisher']);
+    // Somebody is always there to be seen.
+    for (let hour = 0; hour < 24; hour += 0.25) expect(out(hour).length).toBeGreaterThan(0);
+  });
+});

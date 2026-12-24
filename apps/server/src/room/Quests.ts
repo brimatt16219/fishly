@@ -4,7 +4,6 @@ import type {
   Puzzle,
   Quest,
   Requester,
-  Season,
   TimeOfDay,
   Weather,
 } from '@fishly/content';
@@ -17,6 +16,7 @@ import {
   drawnOrder,
   FACES,
   freshPuzzle,
+  isFresh,
   isWithPerson,
   LONG_KNOWN,
   litPieces,
@@ -29,7 +29,6 @@ import {
   type PuzzleState,
   type PuzzleView,
   peopleMet,
-  pick,
   type QuestEvent,
   type QuestMessage,
   type QuestRecord,
@@ -83,8 +82,8 @@ export class Quests {
   /** Whom the player has talked to, and on which day; and how many fish have got away. */
   private readonly met = new Map<string, number>();
   private lost = 0;
-  /** The fish somebody was just told no to, by person. Kept only while the player is here. */
-  private readonly refused = new Map<string, string>();
+  /** The fish each person had last, by person. Kept only while the player is here. */
+  private readonly brought = new Map<string, string>();
   /** Puzzles as they stand, once touched on this visit. A solved one is a step done. */
   private readonly states = new Map<string, PuzzleState>();
 
@@ -139,8 +138,8 @@ export class Quests {
       type: 'quests',
       quests: [...this.records.values()],
       requests: this.content.requests.people.map(({ person }) => {
-        const request = this.requests.get(person) ?? newRequest(person);
-        return { ...request, ...this.payFor(request.fish) };
+        const { wants, done } = this.requests.get(person) ?? newRequest(person);
+        return { person, done, wants: wants.map((fish) => ({ fish, ...this.payFor(fish) })) };
       }),
       places: [...this.found],
       now,
@@ -396,37 +395,44 @@ export class Quests {
     return this.content.requests.people.find((one) => one.person === person);
   }
 
-  /** What somebody wants, chosen now if they want nothing yet. Nothing while they rest. */
+  /** What somebody would like, chosen now if they have not said yet, or have had one of it. */
   ask(
     requester: Requester,
-    {
-      now,
-      strongest,
-      heatproof,
-      season,
-    }: { now: number; strongest: number; heatproof: boolean; season: Season },
+    { now, strongest, heatproof }: { now: number; strongest: number; heatproof: boolean },
   ): { request: RequestRecord; isNew: boolean } | undefined {
     const before = this.requests.get(requester.person) ?? newRequest(requester.person);
-    if (before.fish && this.speciesOf(before.fish)) return { request: before, isNew: false };
-    if (before.restUntil > now) return undefined;
+    const { shows } = this.content.requests;
+    const kept = before.wants.filter((fish) => this.speciesOf(fish));
+    if (kept.length >= shows) return { request: before, isNew: false };
     const rarities = requestRarities(this.content.requests, before.done);
     const fits = this.content.fish.filter(
       (fish) =>
         fish.area === requester.area &&
         rarities.includes(fish.rarity) &&
+        !kept.includes(fish.id) &&
         canHook(fish, strongest * EASY_SHARE) &&
         // Nobody asks for what bites only while the bell rings.
         !this.content.secrets[fish.id]?.only &&
         // Nor for what lives in lava alone, of somebody with no rod for it.
         (heatproof || this.isInWater(fish)) &&
-        (this.content.secrets[fish.id]?.prefers.season?.includes(season) ?? true),
+        // Nor for what keeps to one season: what they would like has no end, and a season has.
+        !this.content.secrets[fish.id]?.prefers.season,
     );
-    if (fits.length === 0) return undefined;
-    // Told no, they do not ask for the same fish again, unless there is no other.
-    const others = fits.filter(({ id }) => id !== this.refused.get(requester.person));
-    const species = pick(stream(this.seed(), 'request'), others.length > 0 ? others : fits);
-    const request = { ...before, fish: species.id, restUntil: 0 };
-    this.refused.delete(requester.person);
+    if (fits.length === 0) {
+      return kept.length > 0 ? { request: before, isNew: false } : undefined;
+    }
+    // Not what they have just had, unless there are too few others.
+    const last = this.brought.get(requester.person);
+    const others = fits.filter(({ id }) => id !== last);
+    const from = others.length >= shows - kept.length ? others : fits;
+    const random = stream(this.seed(), 'request');
+    const wants = [...kept];
+    while (wants.length < shows && from.length > 0) {
+      const [one] = from.splice(Math.floor(random() * from.length), 1);
+      if (one) wants.push(one.id);
+    }
+    // What was asked for before there were three to choose from keeps its day.
+    const request = { ...before, wants, since: kept.length > 0 ? before.since : now };
     this.requests.set(requester.person, request);
     return { request, isNew: true };
   }
@@ -438,44 +444,51 @@ export class Quests {
     return waters.some((water) => !water.liquid && own.includes(water.id));
   }
 
-  /** The fish somebody is waiting for, if any. */
-  wanted(person: string): string | undefined {
-    return this.requests.get(person)?.fish ?? undefined;
+  /** The fish of a bag that somebody may have for one they would like: landed since they said so. */
+  freshFor<F extends { landedAt?: number }>(
+    person: string,
+    fish: string,
+    toGive: (fishId: string) => readonly F[],
+  ): F | undefined {
+    const request = this.requests.get(person);
+    if (!request?.wants.includes(fish)) return undefined;
+    return toGive(fish).find((one) => isFresh(one, request));
   }
 
-  /** They have their fish: what it pays, and how things stand after. */
-  deliver(person: string, now: number): { request: RequestRecord; pay: Pay } | undefined {
+  /** The items of a bag that somebody would have now, for the page to show. */
+  freshIn<F extends { id: string; landedAt?: number }>(
+    toGive: (fishId: string) => readonly F[],
+  ): Set<string> {
+    const fresh = [...this.requests.values()].flatMap((request) =>
+      request.wants.flatMap((fish) => toGive(fish).filter((one) => isFresh(one, request))),
+    );
+    return new Set(fresh.map(({ id }) => id));
+  }
+
+  /** They have a fish they wanted: what it pays, and how things stand after. */
+  deliver(person: string, fish: string): { request: RequestRecord; pay: Pay } | undefined {
     const before = this.requests.get(person);
-    if (!before?.fish) return undefined;
+    if (!before?.wants.includes(fish)) return undefined;
     const done = before.done + 1;
-    const pay = {
-      ...this.payFor(before.fish),
-      bait: requestGift(this.content.requests, done),
-    };
-    return { request: this.rest({ ...before, done }, now), pay };
+    const pay = { ...this.payFor(fish), bait: requestGift(this.content.requests, done) };
+    // The others go with it: next time they think of something else.
+    const request = { ...before, done, wants: [] };
+    this.brought.set(person, fish);
+    this.requests.set(person, request);
+    return { request, pay };
   }
 
-  /** The player says no: they rest, as after a delivery. */
-  pass(person: string, now: number): RequestRecord | undefined {
-    const before = this.requests.get(person);
-    if (!before?.fish) return undefined;
-    this.refused.set(person, before.fish);
-    return this.rest(before, now);
-  }
-
-  private rest(before: RequestRecord, now: number): RequestRecord {
-    const restUntil = now + this.content.requests.restMinutes * 60_000;
-    const request = { ...before, fish: null, restUntil };
-    this.requests.set(request.person, request);
-    return request;
+  /** How many fish each person has had, for what comes after so many. */
+  get broughtTo(): { person: string; done: number }[] {
+    return [...this.requests.values()].map(({ person, done }) => ({ person, done }));
   }
 
   /**
    * What a fish is worth to whoever asked: some times its usual price, or the
    * least paid for one so rare if that is more, and a catch's XP.
    */
-  private payFor(fishId: string | null): { coins: number; xp: number } {
-    const fish = fishId === null ? undefined : this.speciesOf(fishId);
+  private payFor(fishId: string): { coins: number; xp: number } {
+    const fish = this.speciesOf(fishId);
     if (!fish) return { coins: 0, xp: 0 };
     const { areas, rarities, rules, requests } = this.content;
     const area = areas.find(({ id }) => id === fish.area);

@@ -76,6 +76,7 @@ import { checkReplies, checkSays, checkSomeFish } from './validateSays.ts';
 import { checkSlagwater } from './validateSlagwater.ts';
 import { checkSocial } from './validateSocial.ts';
 import { checkTiers, checkWonders } from './validateTiers.ts';
+import { checkTowns } from './validateTown.ts';
 import { checkTrade } from './validateTrade.ts';
 import { checkWander } from './validateWander.ts';
 import { checkWares } from './validateWares.ts';
@@ -146,6 +147,7 @@ export function validate(content: Content): string[] {
   checkLargePlaces(LARGE_PLACES, problems);
   checkHazards(content, problems);
   checkPost(content, problems);
+  checkTowns(content, problems);
   checkWares(content, problems);
   return problems;
 }
@@ -520,6 +522,12 @@ function checkEarn(entry: Entry, earn: Earn, content: Content): void {
       break;
     case 'dreams':
       entry.whole('earn.count', earn.count, 1, content.dreams.words.length);
+      break;
+    case 'asked':
+      entry.whole('earn.count', earn.count, 1, 1000);
+      if (!content.requests.people.some(({ person }) => person === earn.person)) {
+        entry.fail(`earn names ${show(earn.person)}, who asks for no fish.`);
+      }
       break;
     case 'homes':
       entry.whole('earn.count', earn.count, 1, content.homes.houses.length);
@@ -2360,7 +2368,7 @@ function checkQuests(content: Content, problems: string[]): void {
     asked.oneOf('a rarity in least', rarity, RARITY_IDS);
     asked.whole(`least.${rarity}`, coins, 1, 10_000);
   }
-  asked.range('restMinutes', requests.restMinutes, 1, 24 * 60);
+  asked.whole('shows', requests.shows, 1, 5);
   asked.whole('gift.every', requests.gift.every, 1, 100);
   checkBait(asked, requests.gift.bait);
   if (requests.rungs[0]?.from !== 0) asked.fail('the first rung must be from 0.');
@@ -2368,10 +2376,10 @@ function checkQuests(content: Content, problems: string[]): void {
     if (!isPerson(person)) asked.fail(`${person} is not one of the townsfolk.`);
     checkLines(asked, `what ${person} asks`, ask);
     checkLines(asked, `the thanks of ${person}`, thanks);
-    if (!ask.some((line) => line.includes('{fish}'))) asked.fail(`${person} never names the fish.`);
     for (const { from, rarities } of requests.rungs) {
       const fits = fish.filter((one) => one.area === area && rarities.includes(one.rarity));
-      if (fits.length < 3) asked.fail(`${person} has too few fish to ask for from ${from}.`);
+      if (fits.length < requests.shows)
+        asked.fail(`${person} has too few fish to ask for from ${from}.`);
     }
   }
 }

@@ -1,0 +1,420 @@
+import { LOOKS } from './looks.ts';
+import { DECK, LAWN } from './maps/rows.ts';
+import type { Follower, Walker, WalkerLeg, WalkerSpot } from './townTypes.ts';
+import type { CharacterLook } from './types.ts';
+
+/**
+ * People who go about their day (task 5.115.1). They say nothing: whoever
+ * speaks stays where they are, by the owner's choice. Where each of them is
+ * follows from the hour, by `packages/shared/src/walkers.ts`, so all pages
+ * agree with nothing sent. A game hour is a minute, and somebody at 1.2 m/s
+ * goes about 70 m in one.
+ *
+ * To add one: a look out of what players wear, a speed, and the parts of their
+ * day. Write their ways along where a player can walk: a test walks them all.
+ * They go through doors by being `away` once they stand before one.
+ */
+
+const look = (change: Partial<CharacterLook>): CharacterLook => ({
+  ...LOOKS.starting,
+  hat: 'none',
+  back: 'none',
+  ...change,
+});
+
+const to = (x: number, z: number, y?: number): WalkerSpot => (y === undefined ? [x, z] : [x, z, y]);
+const back = (way: readonly WalkerSpot[]): WalkerSpot[] => [...way].reverse();
+const walks = (way: readonly WalkerSpot[], thing?: WalkerLeg['with']): WalkerLeg[] =>
+  way.map((spot) => ({ to: spot, ...(thing && { with: thing }) }));
+
+/** The doors of the houses they live in, a step before each. */
+const DOORS = {
+  /** The narrow house on the harbour lane. */
+  harbourLane: to(22.8, -21.7, LAWN),
+  /** The cottage over the lane from the aquarium. */
+  cottage: to(16.7, -34.8, LAWN),
+  /** The tall house and the narrow one on the path to the beach. */
+  beachPath: to(-1.1, -26.5, LAWN),
+  bakery: to(2.2, -33.8, LAWN),
+} as const;
+
+/** Up the harbour lane from the cottage to the shore by the mailbox. */
+const HARBOUR_LANE = [
+  to(19.4, -30),
+  to(20.4, -22),
+  to(21.2, -15),
+  to(20.6, -9.6),
+  to(19.9, -5),
+  to(20.2, 1),
+] as const;
+
+/** Where two sit with one net between them, on the shore before the harbourmaster's hut. */
+const NET = { left: to(12.4, 5.6), right: to(15.2, 5.9) } as const;
+
+const LAUNDRY_WAY = [to(-0.6, -25), to(-1.4, -23.6), to(-5.6, -23.8), to(-7.3, -25.2)] as const;
+const DOCK_WAY = [to(20.7, 6.6), to(21, 8.6, DECK)] as const;
+
+export const WALKERS: readonly Walker[] = [
+  {
+    // Up before everybody, down the lanes with a tray, and to bed before noon.
+    id: 'baker',
+    town: 'lanternquay',
+    speed: 1.25,
+    look: look({
+      build: 'round',
+      face: 'rosy',
+      hairStyle: 'buzz',
+      hair: 0x8a8a90,
+      hat: 'beret',
+      hatColor: 0xf2ece0,
+      hatTrim: 0xf2ece0,
+      topStyle: 'waistcoat',
+      top: 0xe6d8b8,
+      topTrim: 0xf2ece0,
+      bottomStyle: 'wide',
+      bottom: 0xc8b07a,
+      shoes: 0x5e4230,
+    }),
+    day: [
+      { from: 0, there: [DOORS.bakery], away: true },
+      {
+        from: 4.6,
+        there: [to(0.8, -33.4), to(0.4, -27), to(1.2, -20.4), to(5, -17.4), to(9.9, -16.4)],
+        with: 'tray',
+        round: [
+          { act: 'offer', seconds: 6, turn: 90, with: 'tray' },
+          ...walks([to(10.3, -10)], 'tray'),
+          { act: 'offer', seconds: 6, turn: -90, with: 'tray' },
+          ...walks([to(9.7, -4.6), to(8.6, -2.3), to(12, -1.8), to(19.4, 0.4)], 'tray'),
+          { act: 'offer', seconds: 7, turn: 40, with: 'tray' },
+          ...walks([to(19.9, -5), to(21, -13.6)], 'tray'),
+          { act: 'offer', seconds: 6, turn: 100, with: 'tray' },
+          ...walks([to(20.8, -19), to(14.6, -19.5), to(11.6, -19.3)], 'tray'),
+        ],
+      },
+      {
+        from: 9.2,
+        there: [to(5, -17.4), to(1.2, -20.4), to(0.4, -27), to(0.8, -33.4), DOORS.bakery],
+        away: true,
+      },
+      { from: 16.5, there: [to(0.6, -32.6)], rests: { act: 'look', turn: 0 } },
+      { from: 18.4, there: [DOORS.bakery], away: true },
+    ],
+  },
+  {
+    // Sweeps the market lane. The leaves are of another opinion.
+    id: 'sweeper',
+    town: 'lanternquay',
+    speed: 0.95,
+    look: look({
+      build: 'lean',
+      skin: 0x8a5a3a,
+      face: 'stern',
+      hairStyle: 'short',
+      hair: 0xd8d4cc,
+      beard: 'short',
+      hat: 'flatcap',
+      hatColor: 0x47708c,
+      topStyle: 'longcoat',
+      top: 0x2f7052,
+      topTrim: 0xd8a838,
+      bottom: 0x3a2c24,
+      shoeStyle: 'boots',
+    }),
+    day: [
+      { from: 0, there: [DOORS.beachPath], away: true },
+      {
+        from: 6.6,
+        there: [to(0.4, -26), to(1.2, -20.4), to(5, -17.4), to(9.4, -17.2)],
+        with: 'broom',
+        round: [
+          { act: 'sweep', seconds: 9, turn: 20, with: 'broom' },
+          ...walks([to(10.6, -13.6)], 'broom'),
+          { act: 'sweep', seconds: 11, turn: -20, with: 'broom' },
+          ...walks([to(10, -9.2)], 'broom'),
+          { act: 'sweep', seconds: 9, turn: 30, with: 'broom' },
+          ...walks([to(9.8, -5.2), to(8.4, -2.6)], 'broom'),
+          { act: 'sweep', seconds: 12, turn: -60, with: 'broom' },
+          // He turns round. They are all behind him.
+          { act: 'look', seconds: 5, turn: 160, with: 'broom' },
+          ...walks([to(9.8, -5.2), to(10.8, -11.6)], 'broom'),
+          { act: 'sweep', seconds: 8, turn: 190, with: 'broom' },
+        ],
+      },
+      {
+        from: 18.2,
+        there: [to(5, -17.4), to(1.2, -20.4), to(0.4, -26), DOORS.beachPath],
+        with: 'broom',
+        away: true,
+      },
+    ],
+  },
+  {
+    // The two who mend one net, from both its ends, and never look up.
+    id: 'mender-left',
+    town: 'lanternquay',
+    speed: 1.1,
+    look: look({
+      build: 'broad',
+      skin: 0xe0b088,
+      hairStyle: 'none',
+      beard: 'full',
+      hair: 0xb8482e,
+      hat: 'beanie',
+      hatColor: 0x2f3a52,
+      topStyle: 'jumper',
+      top: 0x47708c,
+      topTrim: 0xe6d8b8,
+      bottomStyle: 'waders',
+      bottom: 0x4a4038,
+      shoeStyle: 'wellies',
+    }),
+    day: [
+      { from: 0, there: [DOORS.cottage], away: true },
+      {
+        from: 7,
+        there: [...HARBOUR_LANE, to(19.2, 5.4), to(17.6, 5.6), to(13.4, 5.7), NET.left],
+        rests: { act: 'mend', turn: 74, with: 'net' },
+      },
+      {
+        from: 18.6,
+        there: [to(13.4, 5.7), to(17.6, 5.6), to(19.2, 5.4), ...back(HARBOUR_LANE), DOORS.cottage],
+        away: true,
+      },
+    ],
+  },
+  {
+    id: 'mender-right',
+    town: 'lanternquay',
+    speed: 1.1,
+    look: look({
+      build: 'broad',
+      skin: 0xe0b088,
+      hairStyle: 'braids',
+      hair: 0xb8482e,
+      hat: 'headscarf',
+      hatColor: 0xb5483a,
+      topStyle: 'jumper',
+      top: 0x8f3a34,
+      topTrim: 0xe6d8b8,
+      bottomStyle: 'waders',
+      bottom: 0x4a4038,
+      shoeStyle: 'wellies',
+    }),
+    day: [
+      { from: 0, there: [DOORS.harbourLane], away: true },
+      {
+        from: 7.4,
+        there: [...HARBOUR_LANE.slice(1), to(19.2, 5.4), to(17.6, 5.6), NET.right],
+        rests: { act: 'mend', turn: -106, with: 'net' },
+      },
+      {
+        from: 18.3,
+        there: [to(17.6, 5.6), to(19.2, 5.4), ...back(HARBOUR_LANE.slice(1)), DOORS.harbourLane],
+        away: true,
+      },
+    ],
+  },
+  {
+    // Runs after a gull, round and round, and for an hour at noon it is the other way about.
+    id: 'runner',
+    town: 'lanternquay',
+    speed: 2.5,
+    size: 0.68,
+    look: look({
+      build: 'slim',
+      skin: 0xb07a50,
+      face: 'grin',
+      hairStyle: 'curls',
+      hair: 0x2a2018,
+      topStyle: 'striped',
+      top: 0xd8a838,
+      topTrim: 0xf2ece0,
+      bottomStyle: 'shorts',
+      bottom: 0x3f6fb5,
+      shoeStyle: 'barefoot',
+    }),
+    day: [
+      { from: 0, there: [DOORS.beachPath], away: true },
+      {
+        from: 8,
+        there: [to(0.4, -25), to(1.2, -20.4), to(1.6, -18)],
+        round: [
+          ...walks([to(1.7, -13.8), to(1.2, -10.2), to(2.8, -9.4), to(5, -10)]),
+          { act: 'hop', seconds: 2 },
+          ...walks([to(5.1, -13.4), to(4.6, -17)]),
+          { act: 'look', seconds: 3 },
+        ],
+      },
+      {
+        from: 18.8,
+        there: [to(1.2, -20.4), to(0.4, -25), DOORS.beachPath],
+        away: true,
+      },
+    ],
+  },
+  {
+    // From the goods before the warehouse down to the boat dock, crate by crate.
+    id: 'porter',
+    town: 'lanternquay',
+    speed: 1.2,
+    spare: true,
+    look: look({
+      build: 'sturdy',
+      skin: 0x6e4630,
+      hairStyle: 'topknot',
+      hair: 0x2a2018,
+      hat: 'headband',
+      hatColor: 0xe0823a,
+      topStyle: 'tank',
+      top: 0xe6d8b8,
+      bottomStyle: 'rolled',
+      bottom: 0x47708c,
+      shoeStyle: 'sandals',
+      hands: 'wraps',
+      handsColor: 0xe6d8b8,
+    }),
+    day: [
+      { from: 0, there: [DOORS.harbourLane], away: true },
+      {
+        from: 7.8,
+        there: [...HARBOUR_LANE.slice(1), to(20.7, 4.6), to(22.4, 6.4)],
+        round: [
+          { act: 'lift', seconds: 3, turn: 130 },
+          ...walks([...DOCK_WAY, to(21, 17.6)], 'crate'),
+          { act: 'lift', seconds: 3, turn: -60 },
+          { act: 'look', seconds: 4, turn: 0 },
+          ...walks(back(DOCK_WAY)),
+        ],
+      },
+      {
+        from: 12.2,
+        there: [...DOCK_WAY, to(21.2, 16.8)],
+        rests: { act: 'look', turn: 30 },
+      },
+      {
+        from: 13.4,
+        there: [...back(DOCK_WAY), to(22.4, 6.4)],
+        round: [
+          { act: 'lift', seconds: 3, turn: 130 },
+          ...walks([...DOCK_WAY, to(21, 17.6)], 'crate'),
+          { act: 'lift', seconds: 3, turn: -60 },
+          ...walks(back(DOCK_WAY)),
+        ],
+      },
+      {
+        from: 17.6,
+        there: [to(20.7, 4.6), ...back(HARBOUR_LANE.slice(1)), DOORS.harbourLane],
+        away: true,
+      },
+    ],
+  },
+  {
+    // Hangs out the washing in the morning, and has it in again before the dew.
+    id: 'laundress',
+    town: 'lanternquay',
+    speed: 1.1,
+    spare: true,
+    look: look({
+      build: 'sturdy',
+      skin: 0xf6d6b8,
+      face: 'gentle',
+      hairStyle: 'bun',
+      hair: 0xc89a48,
+      topStyle: 'tee',
+      top: 0x8cc4e0,
+      topTrim: 0xf2ece0,
+      bottomStyle: 'longskirt',
+      bottom: 0x7a4f9a,
+      shoeStyle: 'clogs',
+      neck: 'none',
+    }),
+    day: [
+      { from: 0, there: [DOORS.beachPath], away: true },
+      ...[
+        { from: 8.4, home: 11.6 },
+        { from: 15.8, home: 17.9 },
+      ].flatMap(({ from, home }) => [
+        {
+          from,
+          there: LAUNDRY_WAY,
+          with: 'basket' as const,
+          round: [
+            { act: 'hang' as const, seconds: 11, turn: -90 },
+            ...walks([to(-7.3, -27)], 'basket'),
+            { act: 'hang' as const, seconds: 14, turn: -90 },
+            ...walks([to(-7.3, -28.8)], 'basket'),
+            { act: 'hang' as const, seconds: 11, turn: -90 },
+            { act: 'look' as const, seconds: 5, turn: 0, with: 'basket' as const },
+          ],
+        },
+        {
+          from: home,
+          there: [...back(LAUNDRY_WAY), DOORS.beachPath],
+          with: 'basket' as const,
+          away: true as const,
+        },
+      ]),
+    ],
+  },
+  {
+    // Fishes off the end of the boat dock while the rest are asleep, and has never been seen to catch anything.
+    id: 'night-fisher',
+    town: 'lanternquay',
+    speed: 1.05,
+    look: look({
+      build: 'slim',
+      skin: 0xd9a878,
+      face: 'sleepy',
+      hairStyle: 'long',
+      hair: 0x8a8a90,
+      beard: 'long',
+      hat: 'rainhat',
+      hatColor: 0xd8a838,
+      topStyle: 'raincoat',
+      top: 0xd8a838,
+      topTrim: 0x5e4230,
+      bottom: 0x2f3a52,
+      shoeStyle: 'wellies',
+      shoes: 0x2f3a52,
+    }),
+    day: [
+      {
+        from: 4.8,
+        there: [to(21, 17.2), ...back(DOCK_WAY), ...back(HARBOUR_LANE), DOORS.cottage],
+        with: 'rod',
+        away: true,
+      },
+      {
+        from: 18.9,
+        there: [...HARBOUR_LANE, ...DOCK_WAY, to(21, 17.2), to(19.6, 17.9)],
+        with: 'rod',
+        rests: { act: 'fish', turn: -20, with: 'rod' },
+      },
+    ],
+  },
+];
+
+export const FOLLOWERS: readonly Follower[] = [
+  {
+    // Two seconds before the child, and at noon two seconds after.
+    id: 'gull-ahead',
+    town: 'lanternquay',
+    model: 'gull',
+    after: 'runner',
+    beside: [0, 0.5],
+    lags: [
+      { from: 8, seconds: -1.1 },
+      { from: 12, seconds: 1.2 },
+      { from: 13.2, seconds: -1.1 },
+    ],
+  },
+  {
+    id: 'leaves-behind',
+    town: 'lanternquay',
+    model: 'walker-leaves',
+    after: 'sweeper',
+    beside: [-0.9, 0.2],
+    lags: [{ from: 0, seconds: 0.9 }],
+  },
+];

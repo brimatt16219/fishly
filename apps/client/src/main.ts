@@ -70,6 +70,7 @@ import {
   SUPPER_TALK,
   THAW,
   TITLES,
+  TOWNS,
   TOWNSFOLK,
   type Townsperson,
   TRAPS,
@@ -322,6 +323,9 @@ import { Actor, seatIn } from './social/Actor';
 import { SocialSide } from './social/SocialSide';
 import { SWELTER_WATER, swelterPlace } from './swelter/look';
 import { SwelterShow } from './swelter/SwelterShow';
+import { leftHere } from './town/leftHere';
+import { TownSide } from './town/TownSide';
+import { WalkersShow } from './town/WalkersShow';
 import { Buoys } from './traps/Buoys';
 import { hullAway, TrapBook } from './traps/TrapBook';
 import { TrapDesk } from './traps/TrapDesk';
@@ -935,6 +939,9 @@ async function start(): Promise<void> {
     ? new Townsfolk(models, TOWNSFOLK.people, TOWNSFOLK.greetReach, others.names)
     : undefined;
   if (townsfolk) scene.add(townsfolk.group);
+  /** Whoever goes about their day in a town, by the hour alone. */
+  const walkers = world ? new WalkersShow(models) : undefined;
+  if (walkers) scene.add(walkers.group);
   // The guild statues' plates, on the clerk's square.
   const statues = world ? new Statues(others.names) : undefined;
   let statuesShown = '';
@@ -2069,6 +2076,7 @@ async function start(): Promise<void> {
         child !== blueLight?.group &&
         child !== fen?.group &&
         child !== homes?.group &&
+        child !== walkers?.group &&
         child !== pastRooms?.group &&
         child !== dreams?.group &&
         child !== planks?.mesh &&
@@ -2948,6 +2956,8 @@ async function start(): Promise<void> {
       },
       huntsHere: heardOf.here,
       huntsOver: heardOf.over,
+      letterWaits: post.waiting > 0,
+      sent: post.sent,
       friend: near.some(({ id }) => socialMade?.people.isFriend(id)),
     };
   };
@@ -3070,6 +3080,46 @@ async function start(): Promise<void> {
       for (const one of folkShown) one.call(person, words);
     },
     held: (itemId) => link.act({ type: 'show', itemId }),
+    extras: (person) => town.extras(person),
+  });
+  /** The inns of the large towns, and those who know it all there. */
+  const town = new TownSide({
+    ask: (request) => link.askTown(request),
+    noticed,
+    carried: () => bagPanel.view?.fish ?? [],
+    picture: fishPicture,
+    left: ({ town: id }) => {
+      const own = TOWNS.find((one) => one.id === id);
+      if (!own) return [];
+      const kinds = FISH.filter(({ area }) => area === own.area);
+      const { records } = bookPanel;
+      const have = kinds.filter((fish) =>
+        records.some(({ fishId, catches }) => fishId === fish.id && catches > 0),
+      );
+      return leftHere({
+        town: own,
+        offers: questLog.offers(),
+        people: TOWNSFOLK.people.filter((person) => placeAt(SEA, person.x, person.z)?.id === id),
+        page: {
+          name: AREAS.find((area) => area.id === own.area)?.name ?? '',
+          kinds: kinds.length,
+          have: have.length,
+        },
+        hidden: HIDDEN_PLACES,
+        found: questLog.places,
+        brought: questLog.brought(),
+      });
+    },
+    mayRest: () => {
+      if (loop.busy) return false;
+      loop.walk();
+      return true;
+    },
+    dark: (long) => {
+      fade.classList.add('dark');
+      wakesAt = seconds + long;
+    },
+    say: (words) => say(words, HELM_NOTE_SECONDS),
   });
   noticePanel.closed = () => {
     questTalk.shut();
@@ -3986,6 +4036,7 @@ async function start(): Promise<void> {
     },
     ...works.uses,
     ...post.uses,
+    ...town.uses,
     {
       // Only the anvil that the lullaby comes to next, and only while the giant stirs.
       label: 'Strike the anvil',
@@ -4948,6 +4999,7 @@ async function start(): Promise<void> {
     },
     jobs: (message) => post.hearJobs(message),
     post: (message) => post.hearPost(message),
+    town: (message) => town.hear(message),
     shrine: (message) => {
       shrinePanel.hear(message);
       if (message.type === 'granted') {
@@ -5478,6 +5530,8 @@ async function start(): Promise<void> {
       aim,
       others,
       townsfolk,
+      walkers,
+      town,
       wares,
       guide: { bar: guideBar, step: () => guideAt },
       /** The camera: `views.held = true` holds the wide view open, and `views.found('coral-steps')` flies over it. */
@@ -7065,6 +7119,14 @@ async function start(): Promise<void> {
       if (townsfolk) townsfolk.hushed = statues.reads ? GUILDS.clerk : undefined;
     }
     townsfolk?.update(delta, frameNow, player.position, rig.camera, pipeline.canvas);
+    walkers?.update({
+      hour: sky.hour,
+      seconds,
+      delta: drawnDelta,
+      player: glass.focus ?? player.position,
+      isThin: quality === 'low',
+      casts: QUALITY[quality].shadowMapSize > 0,
+    });
     if (inHall) {
       indoors?.update({
         delta: drawnDelta,

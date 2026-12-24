@@ -394,13 +394,14 @@ export class QuestLog {
     return this.requests.find((request) => request.person === person);
   }
 
-  /**
-   * Milliseconds until somebody asks again. 0 when they may be asked. It goes
-   * by the room's clock, so a wrong one on this computer does not matter.
-   */
-  restLeft(person: string): number {
-    const until = this.request(person)?.restUntil ?? 0;
-    return Math.max(0, until - (this.options.now() + this.clockOffset));
+  /** How many fish each person who asks for some has had. */
+  brought(): { person: string; done: number }[] {
+    return this.requests.map(({ person, done }) => ({ person, done }));
+  }
+
+  /** A fish in the bag for somebody who asked for one: landed since, the lightest of them. */
+  toBring(fishId: string): BagFish | undefined {
+    return this.toGive(fishId).find(({ fresh }) => fresh);
   }
 
   /** The fish in the bag that may be handed over to somebody who wants them, the lightest first. */
@@ -428,8 +429,8 @@ export class QuestLog {
     const matters = this.matters(person);
     if (matters.some((matter) => matter.about === 'tell' && this.canTell(matter))) return 'tell';
     if (matters.some(({ about }) => about === 'offer')) return 'offer';
-    const fish = this.request(person)?.fish;
-    return fish && this.toGive(fish).length > 0 ? 'wanted' : undefined;
+    const wants = this.request(person)?.wants ?? [];
+    return wants.some(({ fish }) => this.toBring(fish)) ? 'wanted' : undefined;
   }
 
   // ---------------------------------------------------------------- the followed quest

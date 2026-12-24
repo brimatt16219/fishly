@@ -127,6 +127,8 @@ export const players = pgTable(
     leavesAt: when('leaves_at'),
     /** Where in the sea they last were, as `Whereabouts`: for a quarter of an hour the way back there. */
     whereabouts: jsonb('whereabouts'),
+    /** The town whose inn has their bed, where a visit begins after a longer break. The old quay if empty. */
+    inn: text('inn'),
     createdAt: created(),
     lastSeenAt: timestamp('last_seen_at', { withTimezone: true }).notNull().defaultNow(),
   },
@@ -284,7 +286,7 @@ export const quests = pgTable(
   (table) => [primaryKey({ columns: [table.playerId, table.questId] })],
 );
 
-/** The fish each person has asked a player for, one after another. */
+/** The fish each person would like of a player, and how many they have had. */
 export const requests = pgTable(
   'requests',
   {
@@ -293,10 +295,12 @@ export const requests = pgTable(
       .references(() => players.id, { onDelete: 'cascade' }),
     /** The townsperson who asks. */
     personId: text('person_id').notNull(),
-    /** What they want now, if anything, and how many they have had. */
-    fishId: text('fish_id'),
+    /** What they would like now, any one of them, and since when: only what was landed later is fresh. */
+    wants: text('wants').array().notNull().default(sql`'{}'::text[]`),
+    since: when('since'),
     done: integer('done').notNull().default(0),
-    /** Not before this do they ask again. */
+    /** From when they asked for one fish at a time, and rested between two. Read once, and never written. */
+    fishId: text('fish_id'),
     restUntil: timestamp('rest_until', { withTimezone: true }),
   },
   (table) => [primaryKey({ columns: [table.playerId, table.personId] })],

@@ -24,6 +24,7 @@ const plain: Noticed = {
   numbers: { landed: 0, lost: 0, kinds: 0, places: 0, quests: 0, level: 1, rods: 1 },
   huntsHere: [],
   huntsOver: [],
+  letterWaits: false,
   friend: false,
 };
 const met: Known = { days: 1 };

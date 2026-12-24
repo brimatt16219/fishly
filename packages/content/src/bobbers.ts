@@ -115,6 +115,14 @@ export const BOBBERS: readonly Bobber[] = [
     earn: { by: 'quest', quest: 'cups-that-went-under' },
   },
   {
+    id: 'price-tag',
+    name: 'Not for Sale',
+    description: 'It says so on the label. Petra Sallow wrote it, and crossed out the price.',
+    soldIn: null,
+    price: 0,
+    earn: { by: 'asked', person: 'petra', count: 10 },
+  },
+  {
     id: 'doorstep-lamp',
     name: 'Doorstep Lamp',
     description: 'Left out for whoever is still on the way.',

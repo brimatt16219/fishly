@@ -169,6 +169,8 @@ export const ROOM = {
   jobs: 'jobs',
   /** Browser to room: a PostRequest. Room to browser: a PostMessage. For the mailboxes. */
   post: 'post',
+  /** Browser to room: a TownRequest. Room to browser: a TownMessage. For the inns of the large towns. */
+  town: 'town',
   /** Browser to room: a BenchRequest. Room to browser: a BenchMessage. */
   bench: 'bench',
   /** Browser to room: a TrapRequest. Room to browser: a TrapMessage. */

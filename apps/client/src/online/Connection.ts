@@ -93,6 +93,8 @@ import {
   type ShrineRequest,
   type SwapMessage,
   type SwapRequest,
+  type TownMessage,
+  type TownRequest,
   type TradeMessage,
   type TradeRequest,
   type TrapMessage,
@@ -339,6 +341,7 @@ export interface RoomEvents {
   week(message: WeekMessage): void;
   jobs(message: JobMessage): void;
   post(message: PostMessage): void;
+  town(message: TownMessage): void;
   /** The spirit bell was rung, or what the room made of the player's asking. */
   bell(message: BellMessage): void;
   /** Something on one of the small places: the shadows of the flats, or the way in and out of the hold. */
@@ -605,6 +608,11 @@ export class Connection implements FishingLink {
     if (this.available) this.room?.send(ROOM.post, request);
   }
 
+  /** About a bed in one of the inns. */
+  askTown(request: TownRequest): void {
+    if (this.available) this.room?.send(ROOM.town, request);
+  }
+
   askWeek(request: WeekRequest): void {
     if (this.available) this.room?.send(ROOM.week, request);
   }
@@ -807,6 +815,7 @@ export class Connection implements FishingLink {
     on(ROOM.week, (message: WeekMessage) => this.events.week(message));
     on(ROOM.jobs, (message: JobMessage) => this.events.jobs(message));
     on(ROOM.post, (message: PostMessage) => this.events.post(message));
+    on(ROOM.town, (message: TownMessage) => this.events.town(message));
     on(ROOM.quest, (message: QuestMessage) => this.events.quest(message));
     on(ROOM.chart, (message: ChartMessage) => this.events.chart(message));
     on(ROOM.boat, (message: BoatMessage) => this.events.boat(message));

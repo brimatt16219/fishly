@@ -108,6 +108,8 @@ export interface Deeds {
   quickLamps?: boolean;
   /** What they have from guilds, by id, that is not kept with the bobbers, the rods or the decorations. */
   guild?: readonly string[];
+  /** How many fish they have brought to people who ask for them. */
+  brought?: readonly { person: string; done: number }[];
   /** Points earned for guilds, over all months. */
   guildPoints?: number;
   /** Bosses beaten: how often, and whether ever nearly unhurt. */
@@ -193,6 +195,11 @@ export function earnProgress(
       return out(earn.ids.filter((id) => deeds.places?.includes(id)).length, earn.ids.length);
     case 'quest':
       return out(deeds.quests?.includes(earn.quest) ? 1 : 0, 1);
+    case 'asked':
+      return out(
+        deeds.brought?.find(({ person }) => person === earn.person)?.done ?? 0,
+        earn.count,
+      );
     case 'guild':
     case 'post':
       return out(deeds.guild?.includes(earn.thing) ? 1 : 0, 1);

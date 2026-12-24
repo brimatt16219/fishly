@@ -24,6 +24,7 @@ import type { Corner, Placement } from '../types.ts';
 import { edgeWalls, type Opening, sideWalls } from './edges.ts';
 import shape from './emberjawCaldera.json' with { type: 'json' };
 import footprintsData from './footprints.json' with { type: 'json' };
+import { innThings } from './innThings.ts';
 import { postThings } from './postThings.ts';
 import { DECK, placements, type Row, SAND, scatter } from './rows.ts';
 
@@ -220,6 +221,7 @@ const ON_THE_LIP: readonly Row[] = [
 
 const BEACH: readonly Row[] = [
   ...postThings('emberjaw-caldera'),
+  ...innThings('emberjaw-caldera'),
   ['landing-bell', -2.6, SAND, 38.6, -10],
   ['signpost', 2.2, SAND, 37.4, 30],
   ['crate', -9.6, SAND, 37.4, 20, 1],

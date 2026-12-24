@@ -10,7 +10,6 @@ import {
 import { describe, expect, it } from 'vitest';
 import {
   giverWords,
-  giveWords,
   goalWords,
   hadWords,
   nextLevel,
@@ -53,23 +52,10 @@ describe('what the quest book says', () => {
     expect(words.split(' ')).toHaveLength(4);
   });
 
-  it('says what somebody wants, or when to ask', () => {
-    expect(wantWords('Dock Sprat', 0)).toBe('Wants a Dock Sprat');
-    expect(wantWords('Anchor Grouper', 0)).toBe('Wants an Anchor Grouper');
-    expect(wantWords(undefined, 0)).toBe('Wants a fish: go and ask which');
-  });
-
-  it('rounds a rest up to whole minutes, so it never says none are left', () => {
-    expect(plain(wantWords(undefined, 1))).toBe('Asks again in 1 min');
-    expect(plain(wantWords(undefined, 60_000))).toBe('Asks again in 1 min');
-    expect(plain(wantWords(undefined, 60_001))).toBe('Asks again in 2 min');
-    expect(plain(wantWords(undefined, 600_000))).toBe('Asks again in 10 min');
-  });
-
-  it('says whether the player has a fish to give', () => {
-    expect(giveWords(0)).toBe('You have none to give');
-    expect(giveWords(1)).toBe('You have one to give');
-    expect(giveWords(4)).toBe('You have 4 to give');
+  it("says whether somebody wants a fish, and whether one of the player's will do", () => {
+    expect(wantWords(0, undefined)).toBe('Wants a fish: go and ask which');
+    expect(wantWords(3, undefined)).toBe('Would like one of these, fresh');
+    expect(wantWords(3, 'Dock Sprat')).toBe('Your Dock Sprat will do');
   });
 
   it('counts what somebody has had, and says when bait comes too', () => {

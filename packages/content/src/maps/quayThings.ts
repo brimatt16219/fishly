@@ -1,5 +1,6 @@
 import { LOW_DOOR } from '../insides/quayInsides.ts';
 import { LAMP_ROUND } from '../lamps.ts';
+import { INN_BLOCKING } from './innThings.ts';
 import { POST_BLOCKING, postThings } from './postThings.ts';
 import { LAWN, type Row } from './rows.ts';
 
@@ -19,6 +20,8 @@ export const QUAY_THINGS: readonly Row[] = [
   ['lane-grate', 9.5, LAWN, -15.6, 2],
   // The mailbox and the board of jobs by the boat dock (task 5.107).
   ...postThings('lanternquay'),
+  // The sign of the Spare Blanket, over the door of the tall house on the harbour lane.
+  ['inn-sign', 23.6, LAWN, -15.6, -90],
 ];
 
 /** How much of its box each of them blocks. */
@@ -28,6 +31,7 @@ export const QUAY_BLOCKING: Readonly<Record<string, number>> = {
   'lamp-barrow': 0.9,
   'low-door': 1,
   ...POST_BLOCKING,
+  ...INN_BLOCKING,
 };
 
 /** Two marks out in the bay, one red and one green, that a boat comes in between. */

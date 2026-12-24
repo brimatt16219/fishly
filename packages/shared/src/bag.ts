@@ -19,6 +19,8 @@ export interface BagFish extends FishVariant {
   value: number;
   /** Never sold by Sell all, and not sold or let go until unmarked. */
   favourite: boolean;
+  /** Somebody would like one of these, and it was landed since they said so. */
+  fresh?: true;
   /** Who caught it, for one that came by a trade: their name today, or "another angler". */
   catcher?: string;
   /** Milliseconds until it may be traded on, for one that came by a trade a short while ago. */

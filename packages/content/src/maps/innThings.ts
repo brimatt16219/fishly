@@ -1,0 +1,69 @@
+import type { TownId } from '../postTypes.ts';
+import { TOWN_IDS } from '../postTypes.ts';
+import type { Row } from './rows.ts';
+
+/**
+ * Where the bed of each large town stands, who keeps it and where one wakes,
+ * written as that town's own file writes its things: round its own middle, and
+ * turned as it is. `inns.ts` says the same in the sea. The bed of Lanternquay is
+ * indoors, in the Spare Blanket (`insides/spareBlanket.ts`); the others are out
+ * where people walk by, each under a bit of roof of its own.
+ */
+
+export interface InnSpots {
+  bed: readonly [x: number, y: number, z: number, turn: number];
+  keeper: readonly [x: number, y: number, z: number, turn: number];
+  /** On the ground before the bed. */
+  wakes: readonly [x: number, z: number];
+}
+
+/** A town whose bed is out of doors. */
+export type OutdoorInn = Exclude<TownId, 'lanternquay'>;
+
+export const INN_SPOTS: Readonly<Record<OutdoorInn, InnSpots>> = {
+  // On the lowest step, its back to the wall behind the stalls.
+  'coral-steps': {
+    bed: [-11, 2.2, 8.5, 0],
+    keeper: [-13.2, 2.2, 9.6, 30],
+    wakes: [-11, 10.4],
+  },
+  // On the western isle, over the water from the quay.
+  'mistmere-fen': {
+    bed: [-3.5, 0.6, 28.5, 45],
+    keeper: [-1.2, 0.6, 27.7, 45],
+    wakes: [-2.2, 29.8],
+  },
+  // On the black sand, under his chin.
+  'emberjaw-caldera': {
+    bed: [-7.4, 0.5, 32.2, 0],
+    keeper: [-5.1, 0.5, 33.1, -15],
+    wakes: [-7.4, 34.1],
+  },
+  // On the welt of the boot, before one of its lace holes.
+  'frostspire-reach': {
+    bed: [13.1, 2, 16.8, -28],
+    keeper: [10.7, 2, 16.6, -5],
+    wakes: [12.1, 18.7],
+  },
+  // On the quay, where the gangways begin.
+  lashings: {
+    bed: [5.7, 0.8, 33.9, 0],
+    keeper: [3.8, 0.8, 34.9, 20],
+    wakes: [5.7, 35.7],
+  },
+  // Just in from the rain, under the leaf.
+  swelter: {
+    bed: [-11.5, 1.05, 102, 0],
+    keeper: [-9.2, 1.05, 103, -20],
+    wakes: [-11.5, 103.9],
+  },
+};
+
+/** The bed of a town as a row of its list. The version is the town's place among the towns after Lanternquay. */
+export function innThings(town: OutdoorInn): Row[] {
+  const [x, y, z, turn] = INN_SPOTS[town].bed;
+  return [['inn-bed', x, y, z, turn, TOWN_IDS.indexOf(town) - 1]];
+}
+
+/** It stands in the way, all of it. */
+export const INN_BLOCKING: Readonly<Record<string, number>> = { 'inn-bed': 1 };

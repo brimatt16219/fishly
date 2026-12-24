@@ -230,6 +230,7 @@ import { floorOf, Halls, hallIn, type Indoors, type Inside, onSeaMap } from './H
 import { Hazards } from './Hazards.ts';
 import { Homes } from './Homes.ts';
 import { type HuntHost, Hunts } from './Hunts.ts';
+import { Inns } from './Inns.ts';
 import { Insides } from './Insides.ts';
 import {
   BoatState,
@@ -718,25 +719,41 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     keep: (seat, fish, record) => this.keepDived(seat, fish, record),
   });
 
+  /** Whether somebody who has just come in can stand at a spot: on ground that holds, in no room and in no lair. */
+  private readonly canBeAt = (seat: Seat, { x, z }: { x: number; z: number }): boolean =>
+    insideOf(x, z) === undefined &&
+    this.insides.at(x, z) === undefined &&
+    !this.boss.isLair(x, z) &&
+    this.walkOf(seat, false).fits(x, z, ROOM_SLACK);
+
+  /** Stands somebody who has just come in somewhere, and tells their page. */
+  private readonly beginAt = (
+    seat: Seat,
+    { x, z, facing }: { x: number; z: number; facing: number },
+  ): void => {
+    seat.placed = { x, z, facing, at: performance.now() };
+    if (!seat.aboard) seat.firm = { x, z };
+    seat.putBack = true;
+    this.showPlace(seat);
+    this.tellPlace(seat);
+  };
+
   /** Where players were who have just come back, and what the sea before this one had filled. */
   private readonly returning = new Returning(this.around, {
     outside: (seat) => this.wayOut(seat) ?? this.insides.outside(seat),
-    holds: (seat, { x, z }) =>
-      insideOf(x, z) === undefined &&
-      this.insides.at(x, z) === undefined &&
-      !this.boss.isLair(x, z) &&
-      this.walkOf(seat, false).fits(x, z, ROOM_SLACK),
+    holds: this.canBeAt,
     wakesFrom: (seat, spot, afloat) => this.hazards.wakesFrom(seat, spot, afloat),
     isLit: (seat) => hasLight(seat) || this.boss.awake,
     isFighting: (seat) => this.inFight(seat) || this.bosses.isHeld(seat.id),
     showBoat: (seat, afloat) => this.launch(seat, afloat),
-    put: (seat, { x, z, facing }) => {
-      seat.placed = { x, z, facing, at: performance.now() };
-      if (!seat.aboard) seat.firm = { x, z };
-      seat.putBack = true;
-      this.showPlace(seat);
-      this.tellPlace(seat);
-    },
+    put: this.beginAt,
+  });
+  /** The beds of the large towns, where a visit begins after a longer break. */
+  private readonly inns = new Inns(this.around, {
+    holds: this.canBeAt,
+    isTooCold: (seat, spot) => this.hazards.wakesFrom(seat, spot, false) !== undefined,
+    isLit: (seat) => hasLight(seat),
+    put: this.beginAt,
   });
   private readonly seaKeeping = new SeaKeeping(
     this.around,
@@ -897,6 +914,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.onMessage(ROOM.post, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
       if (seat) this.post.receive(seat, message);
+    });
+    this.onMessage(ROOM.town, (client, message: unknown) => {
+      const seat = this.seats.get(client.sessionId);
+      if (seat) this.inns.receive(seat, message);
     });
     this.onMessage(ROOM.midway, (client, message: unknown) => this.midwayRequest(client, message));
     this.onMessage(ROOM.ember, (client, message: unknown) => {
@@ -1091,6 +1112,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       level: levelAt(saved?.xp ?? 0, content.levels).level,
       quests: quests.done,
       places: quests.places,
+      brought: quests.broughtTo,
       cup: Number(saved?.quests.find(({ quest }) => quest === CUPS_RECORD)?.found[0] ?? 0),
       homes: saved?.quests.find(({ quest }) => quest === HOMES_RECORD)?.found.length ?? 0,
       dreams: saved?.quests.find(({ quest }) => quest === DREAMS_RECORD)?.found.length ?? 0,
@@ -1315,8 +1337,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.lampRound.arrived(seat, saved?.quests);
     this.jobs.arrived(seat, saved?.jobs);
     this.post.arrived(seat);
+    const isBack = !joiner?.near && this.returning.back(seat, saved?.whereabouts);
     if (joiner?.near) this.putNear(seat, joiner.near);
-    else this.returning.back(seat, saved?.whereabouts);
+    this.inns.arrived(seat, saved?.inn, !joiner?.near && !isBack);
     this.keepForFriends();
   }
 
@@ -1839,6 +1862,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.birds.greet(seat);
     this.jobs.greet(seat);
     this.post.greet(seat);
+    this.inns.greet(seat);
     this.dreams.greet(seat);
     this.lampRound.greet(seat);
     this.jugs.greet(seat);
@@ -1887,6 +1911,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.birds.gone(seat);
       this.jobs.gone(seat);
       this.post.gone(seat);
+      this.inns.gone(seat);
       this.dreams.gone(seat);
       this.lampRound.left(seat);
       this.jugs.left(seat);
@@ -3858,6 +3883,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       quests: seat.quests.done,
       places: seat.quests.places,
       cup: this.cups.best(seat),
+      brought: seat.quests.broughtTo,
       homes: this.homes.count(seat),
       dreams: this.dreams.count(seat),
       quickLamps: this.lampRound.isQuick(seat),
@@ -3898,7 +3924,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private sendBag(seat: Seat): void {
     const { nets, altar } = seat;
     const more = { net: nets.worn, enchants: altar.view(), candle: this.candleFor(seat) };
-    this.tell(seat, { type: 'bag', bag: { ...seat.bag.view(), ...more } });
+    const fresh = seat.quests.freshIn((id) => seat.bag.toGive(id));
+    this.tell(seat, { type: 'bag', bag: { ...seat.bag.view(fresh), ...more } });
     // Whatever brings a rod or a last fish ends here: a purchase, a prize, a bench, a guild's gift, a landing.
     this.payFindings(seat);
   }
@@ -5223,42 +5250,29 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         return undefined;
       }
       case 'request':
+        return this.handleRequest(seat, request.person);
       case 'deliver':
-      case 'pass':
-        return this.handleRequest(seat, request.type, request.person);
+        return this.handleRequest(seat, request.person, request.fish);
     }
   }
 
-  /** Fish that people ask for one after another. */
-  private handleRequest(
-    seat: Seat,
-    type: 'request' | 'deliver' | 'pass',
-    person: string,
-  ): QuestProblem | undefined {
+  /** Fish that people would like: which, and one of them brought. */
+  private handleRequest(seat: Seat, person: string, fish?: string): QuestProblem | undefined {
     const { quests, bag } = seat;
     const requester = quests.requesterOf(person);
     if (!requester) return 'unknown';
     if (!this.standsBy(seat, person)) return 'away';
-    const now = Date.now();
-    if (type === 'request') {
+    if (fish === undefined) {
       const { strongest, hasHeatproof: heatproof } = bag;
-      const { season } = this.state;
-      const asked = quests.ask(requester, { now, strongest, heatproof, season });
+      const asked = quests.ask(requester, { now: Date.now(), strongest, heatproof });
       if (!asked) return 'rest';
       const { request, isNew } = asked;
       if (isNew) this.write(seat, (store, who) => store.setRequest(who, request));
       return undefined;
     }
-    if (type === 'pass') {
-      const request = quests.pass(person, now);
-      if (request) this.write(seat, (store, who) => store.setRequest(who, request));
-      return undefined;
-    }
-    const fish = quests.wanted(person);
-    if (!fish) return 'unknown';
-    const [given] = bag.toGive(fish);
+    const given = quests.freshFor(person, fish, (id) => bag.toGive(id));
     if (!given) return 'fish';
-    const delivered = quests.deliver(person, now);
+    const delivered = quests.deliver(person, fish);
     if (!delivered) return 'unknown';
     bag.handOver([given.id]);
     const { request, pay } = delivered;
@@ -5270,6 +5284,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     seat.host.gainXp(xp);
     this.tellQuest(seat, { type: 'paid', person, fish, xp, ...paid });
     this.weekly(seat, { on: 'brought' });
+    this.give(seat, this.earned(seat));
     this.sendBag(seat);
     return undefined;
   }
