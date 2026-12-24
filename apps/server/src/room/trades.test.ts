@@ -205,6 +205,11 @@ describe('a trade in the room', () => {
       within: [{ type: 'hand' }, { type: 'knock', house: 'potters' }],
       lamps: [{ type: 'take' }, { type: 'light', lamp: 0 }],
       bird: [{ type: 'dive', x: 0, z: 0 }, { type: 'call' }],
+      jobs: [
+        { type: 'take', at: 'lanternquay', day: 0, slot: 0 },
+        { type: 'hand', at: 'lanternquay', town: 'lanternquay', day: 0, slot: 0 },
+      ],
+      post: [{ type: 'take', id: 1 }],
     };
     for (const [channel, waiting] of Object.entries(WAITS_FOR_TRADE)) {
       const requests = asked[channel as keyof typeof ROOM];
@@ -214,6 +219,11 @@ describe('a trade in the room', () => {
         const { altar } = CONTENT.shrine;
         for (const page of [a, b]) page.stand(altar.x, altar.z);
       }
+      // Letters are had at the mailbox and jobs at the board.
+      const [town] = CONTENT.towns ?? [];
+      const spot =
+        channel === 'jobs' ? town?.board : channel === 'post' ? town?.mailbox : undefined;
+      if (spot) for (const page of [a, b]) page.stand(spot.x, spot.z);
       expect(requests, `requests to try on ${channel}`).toBeDefined();
       for (const request of requests ?? []) {
         const answer = await a.ask<{ problem: string }>(ROOM[channel as 'bag'], request, 'refused');

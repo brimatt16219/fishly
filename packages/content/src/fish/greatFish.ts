@@ -2,11 +2,12 @@ import type { FishSpecies, Habitat } from '../types.ts';
 
 const DARK_EYE = 0x1a2028;
 
-/** The page's waters, which are the hunts, by their ids (`hunts.ts`). */
+/** The page's waters, which are the hunts and the bosses that leave a fish, by their ids (`hunts.ts`, `bosses.ts`). */
 export const GREAT_WATERS: readonly Habitat[] = [
   { id: 'long-lantern', name: 'Round Lanternquay' },
   { id: 'yawnshell', name: "Coral Steps' lagoon" },
   { id: 'hum-below', name: 'Out in the open sea' },
+  { id: 'orrowen', name: 'Under the Rime Lake' },
 ];
 
 /**
@@ -14,7 +15,7 @@ export const GREAT_WATERS: readonly Habitat[] = [
  * a hook but in its hunt, so no other page waits for one. Each is kept and sold
  * like any fish; its price is what ten to fifteen minutes of fishing bring where
  * it comes by, and not what its rarity is worth elsewhere. Its lightest is the
- * Strength a rod needs.
+ * Strength a rod needs. A boss's own comes up with a win over it, and to no rod.
  */
 export const GREAT_FISH: readonly FishSpecies[] = [
   {
@@ -142,6 +143,58 @@ export const GREAT_FISH: readonly FishSpecies[] = [
           thick: 0.014,
           color: 0x4f7a4a,
           bend: 40,
+        },
+      ],
+    },
+  },
+  {
+    id: 'lake-fawn',
+    name: 'Lake Fawn',
+    area: 'great-fish',
+    rarity: 'epic',
+    hint: 'It comes up behind its mother, to see who is bowing.',
+    weight: { min: 7, max: 16 },
+    pricePerKg: 52,
+    look: {
+      length: 1.35,
+      depth: 0.27,
+      girth: 0.8,
+      peak: 0.3,
+      snout: 0.6,
+      stalk: 0.16,
+      belly: 0.5,
+      profile: [
+        [0, 0.34],
+        [0.07, 0.62],
+        [0.16, 0.78],
+        [0.24, 0.72],
+        [0.36, 1],
+        [0.6, 0.78],
+        [0.82, 0.42],
+        [1, 0.2],
+      ],
+      tail: { shape: 'fan', length: 0.2, spread: 0.2, edge: 0xc8ecfa },
+      dorsal: { shape: 'low', from: 0.3, to: 0.8, height: 0.07, edge: 0xc8ecfa },
+      anal: null,
+      pectoral: 0.16,
+      pelvic: 0.08,
+      eye: 0.11,
+      eyesAt: { along: 0.13, up: 0.2 },
+      colors: { back: 0x34557c, side: 0x6f9cc0, belly: 0xe6f0fa, fin: 0x8fc4de, eye: DARK_EYE },
+      pattern: { kind: 'dots', color: 0xe6f0fa, amount: 0.75, rows: [0, 2] },
+      marks: [{ color: 0xffd27a, from: 0.33, to: 0.4, rows: [2, 3], glows: true }],
+      parts: [
+        // Its antlers, which are not much yet.
+        {
+          part: 'feelers',
+          at: 0.16,
+          up: 1,
+          way: 'up',
+          pairs: 2,
+          length: 0.13,
+          thick: 0.02,
+          color: 0xc8ecfa,
+          bend: 24,
         },
       ],
     },

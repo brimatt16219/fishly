@@ -1,4 +1,4 @@
-import { VARIANTS, type VariantLook } from '@fishly/content';
+import { type AuraKind, VARIANTS, type VariantLook, type Wonder } from '@fishly/content';
 import type { FishVariant } from '@fishly/shared';
 import type { Aura, AuraPower } from '../aura/painter';
 import type { FishColors, FishDesign } from './design';
@@ -148,8 +148,12 @@ export function dress(design: FishDesign, variant: FishVariant): Dressed {
 /** White, pale gold and gold: what a Shiny fish throws off. */
 const SHINY_SPARKS = [0xffffff, 0xfff2b0, 0xffd84a] as const;
 
-/** The colours of the sparks a special fish throws, first to last, or nothing for a plain one. */
-export function sparkColors(variant: FishVariant): readonly [number, number, number] | undefined {
+/** The colours of the sparks a special fish throws, first to last, or nothing for a plain one. A wonder has its own. */
+export function sparkColors(
+  variant: FishVariant,
+  wonder?: Wonder,
+): readonly [number, number, number] | undefined {
+  if (wonder) return wonder.sparks;
   const looks = looksOf(variant);
   return looks[looks.length - 1]?.sparks ?? (variant.shiny ? SHINY_SPARKS : undefined);
 }
@@ -157,14 +161,19 @@ export function sparkColors(variant: FishVariant): readonly [number, number, num
 /** What a variant must sell for to have a full aura, and the greatest one. */
 const FULL_FROM = 3;
 const GREATEST_FROM = 7;
+/** The kinds of aura that lie all round the fish, of which it has one. */
+const HALOS: ReadonlySet<AuraKind> = new Set(['haze', 'shade', 'spectrum']);
 
 /**
  * What surrounds a special fish, or nothing for a plain one. It reaches
  * further the more its best variant sells for. A fish that is several things
  * at once has everything each brings, but only one halo and one set of beams,
  * from the variant worth most: two would only muddy each other.
+ *
+ * A wonder has an aura without any variant, and its halo stays its own whatever it wears: by
+ * that one knows an Exotic or a Prismatic fish across the harbour.
  */
-export function auraOf(variant: FishVariant): Aura | undefined {
+export function auraOf(variant: FishVariant, wonder?: Wonder): Aura | undefined {
   const coat = VARIANTS.coats.find((entry) => entry.id === variant.coat);
   const blessed = variant.blessed ? VARIANTS.blessed.look : undefined;
   const parts = [
@@ -173,14 +182,18 @@ export function auraOf(variant: FishVariant): Aura | undefined {
     ...(coat ? [{ price: coat.price, aura: coat.look.aura }] : []),
   ].sort((a, b) => b.price - a.price);
   const best = parts[0];
-  if (!best) return undefined;
-  const layers = parts.flatMap(({ aura }, index) =>
-    aura.filter(({ kind }) => index === 0 || (kind !== 'haze' && kind !== 'rays')),
+  if (!best && !wonder) return undefined;
+  const layers = [...(wonder ? [wonder] : []), ...parts].flatMap(({ aura }, index) =>
+    aura.filter(({ kind }) => index === 0 || (!HALOS.has(kind) && kind !== 'rays')),
   );
-  const power: AuraPower = best.price >= GREATEST_FROM ? 3 : best.price >= FULL_FROM ? 2 : 1;
+  const price = best?.price ?? 0;
+  const power: AuraPower = price >= GREATEST_FROM ? 3 : price >= FULL_FROM ? 2 : 1;
   // Beams lie furthest back, then the halo, then the rest.
-  const depth = (kind: string): number => (kind === 'rays' ? 0 : kind === 'haze' ? 1 : 2);
-  return { layers: layers.sort((a, b) => depth(a.kind) - depth(b.kind)), power };
+  const depth = (kind: AuraKind): number => (kind === 'rays' ? 0 : HALOS.has(kind) ? 1 : 2);
+  return {
+    layers: layers.sort((a, b) => depth(a.kind) - depth(b.kind)),
+    power: wonder && wonder.power > power ? wonder.power : power,
+  };
 }
 
 /** A Shiny fish's band of light crosses it once in this many seconds. */

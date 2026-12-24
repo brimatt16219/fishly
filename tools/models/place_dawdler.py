@@ -16,7 +16,7 @@ import math
 import os
 
 from kit import grow, model
-from rods import grip, ring_on, rod, shaft
+from rods import bent, grip, plate, reel, ring_on, rod, round_plate, shaft, stick
 
 _DATA = os.path.join(
     os.path.dirname(os.path.abspath(__file__)),
@@ -347,22 +347,22 @@ def little_dawdler(m, v):
 
 @rod("slowcoach-rod")
 def slowcoach(m, v):
-    """A bean pole that took root in the hand: a snail for a reel, two leaves, and a flower at the tip."""
-    shaft(m, 0.056, 0.042, ["reedStem", "fenMossSun", "reedStem"], pieces=6)
+    """A bean pole that took root in the hand, two leaves, a flower, and a snail that set out for it some time ago."""
+    shaft(m, 0.056, 0.044, ["reedStem", "fenMossSun"], pieces=6, sides=5)
     grip(m, "fenMoss", 0.06)
     ring_on(m, -0.28, "rope", 0.075, 0.09)
-    # The snail, whose shell the line winds round.
-    with m.group() as snail:
-        for r, d, colour in ((0.15, 0.13, "coralLavender"), (0.1, 0.17, "ivoryLight"), (0.05, 0.21, "clothPurple")):
-            m.cylinder(r, d, 9).at(0, -d / 2, 0).paint(colour)
-    snail.tilt(z=90).at(0, -0.15, 0.24)
-    m.box(0.07, 0.06, 0.36).at(0, -0.33, 0.27).paint("skinMid")
-    for x in (-0.03, 0.03):
-        m.box(0.02, 0.1, 0.02).at(x, -0.29, 0.43).paint("skinMid")
-    for z, side in ((0.72, 1), (1.12, -1), (1.45, 1)):
-        m.loft([[(0, -0.02, z)] * 4, [(side * 0.1, 0.03, z - 0.06), (side * 0.1, 0.07, z - 0.06), (side * 0.12, 0.07, z + 0.09), (side * 0.12, 0.03, z + 0.09)], [(side * 0.24, 0.02, z + 0.1)] * 4]).paint("palmLeaf")
+    # The snail.
+    bent(m, [(0.66, 0.07), (1.2, 0.07), (1.36, 0.2)], "skinMid", 0.066, 0.06)
+    for x in (-0.06, 0.06):
+        stick(m, (1.36, 0.2), (1.46, 0.36), "skinMid", 0.046, None, 4, 0, x)
+    round_plate(m, 0.94, 0.27, 0.225, "coralLavender", 0.16, 10)
+    round_plate(m, 0.95, 0.26, 0.145, "ivoryLight", 0.2, 8)
+    round_plate(m, 0.96, 0.25, 0.07, "clothPurple", 0.24, 6)
+    # Leaves below, where they are out of its way.
+    for z, x in ((0.56, 0.06), (1.12, -0.06)):
+        plate(m, [(z, 0.0), (z + 0.16, -0.06), (z + 0.26, -0.26), (z + 0.08, -0.22)], "palmLeaf", 0.08, x)
     for turn in range(5):
         a = turn / 5 * math.tau
-        m.box(0.075, 0.075, 0.05).at(0.07 * math.cos(a), 0.07 * math.sin(a) - 0.04, 1.78).paint("blossom")
-    ring_on(m, 1.8, "coralYellow", 0.055, 0.06)
-
+        m.box(0.09, 0.09, 0.06).at(0.08 * math.cos(a), 0.08 * math.sin(a) - 0.045, 1.72).paint("blossom")
+    ring_on(m, 1.75, "coralYellow", 0.06, 0.07)
+    reel(m, "rope", "fenMoss", 0.085, 0.2, -0.12)

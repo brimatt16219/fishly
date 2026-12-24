@@ -382,14 +382,28 @@ describe('what a sea has filled', () => {
     const { db } = pages.database;
     await db.delete(seas);
     const now = Date.now();
-    const filled = { stir: 0.4, gifted: 0.1, oil: 0.2, lantern: 60, lamps: { 0: 30, 4: 90 } };
+    const filled = {
+      stir: 0.4,
+      gifted: 0.1,
+      hart: 0.3,
+      oil: 0.2,
+      lantern: 60,
+      lamps: { 0: 30, 4: 90 },
+    };
     const id = crypto.randomUUID();
     await keepFilled(db, id, filled, false, now);
     expect(await takeFilled(db, now + 1000)).toBeUndefined();
     // Its server fell over.
     const later = now + SEA_SILENT_MS + 1000;
     const taken = await takeFilled(db, later);
-    expect(taken).toMatchObject({ stir: 0.4, gifted: 0.1, oil: 0.2, lantern: 0, lamps: {} });
+    expect(taken).toMatchObject({
+      stir: 0.4,
+      gifted: 0.1,
+      hart: 0.3,
+      oil: 0.2,
+      lantern: 0,
+      lamps: {},
+    });
     expect(await takeFilled(db, later)).toBeUndefined();
 
     await keepFilled(db, id, filled, true, now);
@@ -397,7 +411,13 @@ describe('what a sea has filled', () => {
     // Kept too long, it is gone, and an empty sea leaves nothing.
     await keepFilled(db, id, filled, true, now);
     expect(await takeFilled(db, now + SEA_KEEPS_MS + 1)).toBeUndefined();
-    await keepFilled(db, id, { stir: 0, gifted: 0, oil: 0, lantern: 0, lamps: {} }, true, now);
+    await keepFilled(
+      db,
+      id,
+      { stir: 0, gifted: 0, hart: 0, oil: 0, lantern: 0, lamps: {} },
+      true,
+      now,
+    );
     expect(await db.$count(seas)).toBe(0);
   });
 

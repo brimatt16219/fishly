@@ -3,6 +3,7 @@ import { FEN_OPEN, FEN_RECIPES } from './fenGear.ts';
 import { FROST_RECIPES } from './frostGear.ts';
 import type { BenchRules, KeyThing, Recipe } from './gearTypes.ts';
 import { GEAR_KEYS } from './hazards.ts';
+import { ORROWEN_RECIPES } from './orrowenGear.ts';
 import { onBoot } from './places/frostspireReach/at.ts';
 import { PLUMMET } from './places/lookout.ts';
 
@@ -270,6 +271,24 @@ export const RECIPES: readonly Recipe[] = [
     xp: 1_500,
     needs: { by: 'coats', coats: 12 },
   },
+  // ---- What the sea did not want either
+  {
+    id: 'hooks-put-straight',
+    makes: { kind: 'bait', id: 'silver-minnow', count: 5 },
+    level: 10,
+    area: 'lanternquay',
+    parts: [{ id: 'bent-hook', count: 4 }],
+    coins: 0,
+  },
+  {
+    id: 'worms-out-of-a-boot',
+    makes: { kind: 'bait', id: 'lugworm', count: 20 },
+    level: 10,
+    area: 'open-sea',
+    parts: [{ id: 'odd-boot', count: 3 }],
+    coins: 0,
+  },
   ...(FEN_OPEN ? FEN_RECIPES : []),
   ...FROST_RECIPES,
+  ...ORROWEN_RECIPES,
 ];

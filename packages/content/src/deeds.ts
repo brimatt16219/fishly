@@ -104,7 +104,7 @@ export const DEEDS: readonly Quest[] = [
     name: 'How the Stair Is',
     kind: 'deed',
     opens: 'stairwright-rod',
-    stands: { x: 126.4, y: STEPS.step1, z: 389.3, turn: 0 },
+    stands: { x: 126.4, y: STEPS.step1, z: 389.3, turn: 45 },
     giver: 'corin',
     needs: { level: 15, visited: 'coral-steps' },
     soon: 'The Stairwright? I have not got it to stand up yet. Fish a little longer, and then come and help me.',
@@ -219,7 +219,7 @@ export const DEEDS: readonly Quest[] = [
     name: 'Its Face to the Wall',
     kind: 'deed',
     opens: 'reefheart-rod',
-    stands: { x: 127.9, y: STEPS.step1, z: 389, turn: 0 },
+    stands: { x: 127.9, y: STEPS.step1, z: 389, turn: 45 },
     giver: 'corin',
     needs: { level: 24, visited: 'coral-steps' },
     ask: [

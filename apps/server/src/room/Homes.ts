@@ -41,6 +41,7 @@ export class Homes {
   private readonly lit = new Map<string, { home: LostHome; until: number }>();
   private readonly known = new Map<string, { houses: string[]; best: number }>();
   private readonly changed: (seat: Seat) => void;
+  private readonly brought: (seat: Seat) => void;
   private ring = 0;
 
   constructor(
@@ -48,11 +49,13 @@ export class Homes {
     now: () => number,
     left: () => number | undefined,
     changed: (seat: Seat) => void,
+    brought: (seat: Seat) => void = () => {},
   ) {
     this.room = room;
     this.now = now;
     this.left = left;
     this.changed = changed;
+    this.brought = brought;
   }
 
   private get rules(): HomeRules {
@@ -183,6 +186,7 @@ export class Homes {
     const count = run?.ring === ring ? run.count + 1 : 1;
     this.runs.set(seat.id, { ring, count });
     this.tell(seat, { type: 'home', house: home.house, seconds, count });
+    this.brought(seat);
     const { houses, best } = this.of(seat);
     if (houses.includes(home.house) && count <= best) return;
     const known = {

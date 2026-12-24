@@ -113,7 +113,9 @@ export function paint(
   canvas.height = sprite.height * pixel;
   canvas.style.width = `${canvas.width / devicePixelRatio}px`;
   canvas.style.height = `${canvas.height / devicePixelRatio}px`;
-  const context = canvas.getContext('2d');
+  // Kept in the processor's memory: small as they are they gain nothing from the graphics card, and
+  // reading one back from there waits until all else is drawn, seconds long while the world is loading.
+  const context = canvas.getContext('2d', { willReadFrequently: true });
   if (!context) return;
   context.clearRect(0, 0, canvas.width, canvas.height);
   // Neighbours of one colour in a row are painted as a single strip.

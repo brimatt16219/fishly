@@ -1,8 +1,11 @@
-import type { Boss, MarkKind, RodStats } from '@fishly/content';
+import type { Boss, MarkKind, MarkSizes, RodStats } from '@fishly/content';
 import type { BossPhaseSecret, BossSecret, FightRules } from '@fishly/content/secret';
 import { createFishPath, type FishPath, movementLeft } from '../fishPath.ts';
 import { type Random, stream, streamSeed } from '../random.ts';
 import { type AttackSource, createAttacks } from './attacks.ts';
+import type { BossGround, GroundTools } from './ground.ts';
+import type { IceFloor, Lifted } from './iceFloor.ts';
+import { IceGround } from './iceGround.ts';
 import {
   type LineAttack,
   type LineSetup,
@@ -12,18 +15,8 @@ import {
   stepLine,
   TRACK,
 } from './line.ts';
-import {
-  angleTo,
-  inLair,
-  isHitBy,
-  type Laid,
-  layLunge,
-  layTail,
-  layWave,
-  type Mark,
-  onWay,
-  sideAt,
-} from './marks.ts';
+import type { Laid, Mark, Spot } from './marks.ts';
+import { RingGround } from './ringGround.ts';
 
 /**
  * A whole fight with a great boss, from its rearing up to its end, for
@@ -34,6 +27,8 @@ import {
  * rolling replay: the room plays each player's line about a second behind now,
  * from the presses it has heard. A press for a step already played counts from
  * the next one, and the page is told where its line really stands.
+ *
+ * What it is fought on, and so how it strikes, is a `BossGround`.
  */
 
 export type BossStage = 'entrance' | 'line' | 'loose' | 'shatter' | 'won' | 'sunk';
@@ -52,14 +47,12 @@ const IDLE = 75;
 const NEWLY = 40;
 /** Seconds between two looks at who stands in a mark: only somebody inside both times is struck. */
 const LOOKS = 0.25;
+/** What is left of a phase that nothing but a line takes off it. */
+const LEAST_LEFT = 0.08;
 /** The most a slow connection is waited for, in seconds. */
 const MOST_LAG = 0.45;
 /** Seconds after a hit in which nothing else strikes. */
 const SPARED = 1.3;
-/** Waiting on the way in for this long brings the tail down. */
-const LINGERS = 3;
-/** Seconds after the lunge lands until it can be hooked again. */
-const HOOKED_AFTER = 0.5;
 
 /** What the fight has to say. `to` is one player; without it, everybody. */
 export type BossEvent =
@@ -72,7 +65,13 @@ export type BossEvent =
   | { type: 'marks'; marks: Mark[] }
   | { type: 'struck'; to: string; by: 'mark' | 'snap'; flames: number }
   /** A knocked-out player wakes, elsewhere. */
-  | { type: 'wakes'; to: string };
+  | { type: 'wakes'; to: string }
+  /** On ice: how the floor is now, who it has its eyes on and for how long, and somebody who has begun to saw. */
+  | ({ type: 'floor' } & IceFloor)
+  | { type: 'eyes'; on: string; seconds: number }
+  | { type: 'saws'; by: string; x: number; z: number; seconds: number }
+  /** The floor went from under a player, and they are put on another piece of it. */
+  | ({ type: 'lifted'; to: string } & Lifted);
 
 export interface BossFighter {
   id: string;
@@ -110,12 +109,13 @@ interface Fighter extends BossFighter {
   pulledAt: number;
   lag: number;
   sparedUntil: number;
-  onWaySince: number | undefined;
 }
 
 interface Landing {
   mark: Mark;
   at: number;
+  /** It has come down, and its ground has been told. */
+  isDown?: true;
   /** For each player, the looks taken so far and whether they stood in it at the last. */
   looks: Map<string, { taken: number; inside: boolean }>;
 }
@@ -139,12 +139,13 @@ export class BossFight {
   phase = 0;
   /** What is left of the face in front, from 1 to 0. */
   strength = 1;
-  /** The way it faces: the middle of one of the ring's sides. */
-  facing: number;
+  /** The way it faces. On a ring, the middle of one of its sides. */
+  facing = 0;
   /** Counts the turns on the line. */
   turn = 0;
 
   private readonly secret: BossSecret;
+  private readonly ground: BossGround;
   private readonly moves: FightRules;
   private readonly seed: number;
   private readonly random: Random;
@@ -160,10 +161,6 @@ export class BossFight {
   /** The strength at which it breaks loose in this turn: half way, and at the end. */
   private bound = 0.5;
 
-  private wavesLeft = 0;
-  private nextWaveAt = 0;
-  private lungeAt: number | undefined;
-  private tailUntil = 0;
   private landings: Landing[] = [];
   private marked = 0;
   private readonly seen = new Set<MarkKind>();
@@ -180,8 +177,37 @@ export class BossFight {
     this.startedAt = now;
     this.emptySince = now;
     this.last = now;
-    // It comes up looking down the way that everybody comes by.
-    this.facing = boss.arena.way.angle;
+    this.ground = this.groundOf(boss);
+  }
+
+  private groundOf(boss: Boss): BossGround {
+    const fight = this;
+    const tools = <B extends Boss>(own: B): GroundTools<B> => ({
+      boss: own,
+      secret: this.secret,
+      random: this.random,
+      phase: () => this.phaseSecret,
+      number: () => this.phase,
+      standing: () => this.standing(),
+      counted: () => this.counted,
+      warning: this.warningOf,
+      lay: (now, laid) => this.lay(now, laid),
+      say: (event) => this.events.push(event),
+      get facing() {
+        return fight.facing;
+      },
+      set facing(way) {
+        fight.facing = way;
+      },
+      weaken: (share) => {
+        this.strength = Math.min(this.strength, Math.max(LEAST_LEFT, this.strength - share));
+      },
+      hurt: (one, now) => {
+        const own = this.fighters.get(one.id);
+        if (own && now >= own.sparedUntil) this.hurt(own, 'mark', now);
+      },
+    });
+    return boss.ground === 'ring' ? new RingGround(tools(boss)) : new IceGround(tools(boss));
   }
 
   // -------------------------------------------------------------- the players
@@ -194,7 +220,7 @@ export class BossFight {
     rod: Pick<RodStats, 'control' | 'calm'>,
     now: number,
   ): void {
-    const inside = inLair(this.boss, { x, z });
+    const inside = this.ground.holds({ x, z });
     let one = this.fighters.get(id);
     if (!one) {
       if (!inside) return;
@@ -216,7 +242,6 @@ export class BossFight {
         pulledAt: Number.NEGATIVE_INFINITY,
         lag: 0,
         sparedUntil: 0,
-        onWaySince: undefined,
       };
       this.fighters.set(id, one);
       this.catchUp(id, now);
@@ -255,6 +280,23 @@ export class BossFight {
     return [...this.fighters.values()];
   }
 
+  /** Where its head lies, for lines thrown at it. */
+  headAt(): Spot {
+    return this.ground.headAt();
+  }
+
+  /** Everything about the ground that somebody has to know who comes to see it. */
+  news(): BossEvent[] {
+    return this.ground.news?.() ?? [];
+  }
+
+  /** A player begins to saw a hole before them, where there is ice to saw. */
+  saw(id: string, facing: number, now: number): void {
+    const one = this.fighters.get(id);
+    if (!one?.there || one.downUntil !== undefined || one.line || this.isOver) return;
+    this.ground.saw?.(one, facing, now);
+  }
+
   hasLine(id: string): boolean {
     return this.fighters.get(id)?.line !== undefined;
   }
@@ -291,7 +333,8 @@ export class BossFight {
   cast(id: string, now: number): boolean {
     const one = this.fighters.get(id);
     if (!one || this.stage !== 'line' || one.line || !one.there) return false;
-    if (one.downUntil !== undefined || now < one.recastAt) return false;
+    if (one.downUntil !== undefined || now < one.recastAt || !this.ground.mayCast(one))
+      return false;
     const from = this.stepAt(now) + TAKES_HOLD;
     const setup = lineSetup(this.boss.line, one.rod, movementLeft(one.rod.calm, this.moves));
     one.line = {
@@ -336,7 +379,7 @@ export class BossFight {
     this.sentUntil = 0;
     this.pathSent = 0;
     this.bound = this.strength > 0.5 ? 0.5 : 0;
-    this.facing = this.busiestSide();
+    this.ground.hook();
     for (const one of this.fighters.values()) one.line = undefined;
     this.sendPath(now);
   }
@@ -418,15 +461,8 @@ export class BossFight {
 
   private breakLoose(now: number): void {
     this.enter('loose', now);
-    for (const one of this.fighters.values()) {
-      one.line = undefined;
-      one.onWaySince = undefined;
-    }
-    this.wavesLeft = this.phaseSecret.count;
-    this.nextWaveAt = now + this.secret.firstStrike;
-    this.lungeAt = undefined;
-    this.tailUntil = 0;
-    this.facing = this.somebodysSide();
+    for (const one of this.fighters.values()) one.line = undefined;
+    this.ground.breakLoose(now);
   }
 
   private standing(): Fighter[] {
@@ -446,57 +482,25 @@ export class BossFight {
 
   /** The first time a fight shows a kind of mark it takes half as long again. */
   private readonly warningOf = (kind: MarkKind): number => {
-    const { warning } = this.boss.marks[kind];
+    const marks: Partial<MarkSizes<MarkKind>> = this.boss.marks;
+    const warning = marks[kind]?.warning ?? 2;
     return this.seen.has(kind) ? warning : warning * 1.5;
   };
-
-  private strike(now: number): void {
-    const { random, facing, boss, warningOf: warning } = this;
-    const onRing = this.standing().filter((one) => !onWay(boss, one));
-    const of = { boss, random, facing, spots: onRing, count: this.counted, warning };
-    if (now >= this.tailUntil && this.lungeAt === undefined) {
-      const waits = this.standing().some(
-        ({ onWaySince }) => onWaySince !== undefined && now - onWaySince > LINGERS,
-      );
-      if (waits) {
-        const tail = layTail(of);
-        this.tailUntil = now + tail.lands + 1.5;
-        this.lay(now, [tail]);
-      }
-    }
-    if (now < this.nextWaveAt) return;
-    const { waves, every, together } = this.phaseSecret;
-    if (this.wavesLeft > 0) {
-      this.wavesLeft--;
-      const first = Math.floor(random() * waves.length);
-      const kinds = [waves[first], waves[(first + 1) % waves.length]].slice(0, together);
-      const laid = kinds.flatMap((kind) => (kind ? layWave(kind, of) : []));
-      // A grasp takes the whole ring, so nothing else comes with it.
-      const grasp = laid.find(({ kind }) => kind === 'grasp');
-      const marks = grasp ? [grasp] : laid;
-      this.lay(now, marks);
-      const slowest = Math.max(...marks.map(({ lands }) => lands), 0);
-      this.nextWaveAt = now + Math.max(every, slowest + 0.7);
-      return;
-    }
-    if (this.lungeAt === undefined) {
-      this.facing = this.somebodysSide();
-      const lunge = layLunge({ ...of, facing: this.facing });
-      this.lungeAt = now + lunge.lands;
-      this.lay(now, [lunge]);
-    }
-  }
 
   private judge(now: number): void {
     for (const landing of this.landings) {
       const { mark, at, looks } = landing;
+      if (now >= at && !landing.isDown) {
+        landing.isDown = true;
+        this.ground.landed?.(mark, now);
+      }
       const most = 1 + Math.floor((mark.lasts ?? 0) / LOOKS);
       for (const one of this.standing()) {
         const look = looks.get(one.id) ?? { taken: 0, inside: false };
         looks.set(one.id, look);
         if (look.taken > most || now < at + one.lag + look.taken * LOOKS) continue;
         look.taken++;
-        const inside = isHitBy(this.boss, mark, one);
+        const inside = this.ground.isHit(mark, one);
         if (inside && look.inside && now >= one.sparedUntil) this.hurt(one, 'mark', now);
         look.inside = inside;
       }
@@ -523,7 +527,10 @@ export class BossFight {
     const passed = Math.max(0, now - this.last);
     this.last = now;
     for (const one of this.fighters.values()) this.keep(one, now, passed);
-    if (!this.isOver) this.play(now);
+    if (!this.isOver) {
+      this.ground.tick?.(now);
+      this.play(now);
+    }
     const out: { to?: string; event: BossEvent }[] = this.events.map((event) =>
       'to' in event ? { to: event.to, event } : { event },
     );
@@ -559,13 +566,18 @@ export class BossFight {
         }
         break;
       case 'loose':
-        this.strike(now);
-        this.judge(now);
-        if (this.lungeAt !== undefined && now >= this.lungeAt + HOOKED_AFTER) this.hook(now);
+        {
+          const isStill = this.ground.strike(now);
+          this.judge(now);
+          if (isStill) this.hook(now);
+        }
         break;
       case 'shatter':
         this.judge(now);
-        if (since >= seconds.shatter) this.hook(now);
+        if (since >= seconds.shatter) {
+          if (this.phaseSecret.loose) this.breakLoose(now);
+          else this.hook(now);
+        }
         break;
     }
   }
@@ -580,8 +592,7 @@ export class BossFight {
     }
     if (!one.there || one.downUntil !== undefined) return;
     one.stayed += passed;
-    if (!onWay(this.boss, one)) one.onWaySince = undefined;
-    else one.onWaySince ??= now;
+    this.ground.keep(one, now);
   }
 
   private breakMask(now: number): void {
@@ -597,6 +608,7 @@ export class BossFight {
     this.phase++;
     this.strength = 1;
     this.enter('shatter', now);
+    this.ground.phase?.(now);
   }
 
   private end(stage: 'won' | 'sunk', now: number): void {
@@ -606,6 +618,7 @@ export class BossFight {
       if (one.downUntil !== undefined) one.downUntil = now;
     }
     this.enter(stage, now);
+    this.ground.end?.();
   }
 
   private enter(stage: BossStage, now: number): void {
@@ -618,26 +631,5 @@ export class BossFight {
     const found = this.secret.phases[this.phase];
     if (!found) throw new Error(`${this.boss.id} has no phase ${this.phase}`);
     return found;
-  }
-
-  /** The side of the ring most players stand on, or as it faces if nobody does. */
-  private busiestSide(): number {
-    const sides = new Map<number, number>();
-    for (const one of this.standing()) {
-      const side = sideAt(angleTo(this.boss, one));
-      sides.set(side, (sides.get(side) ?? 0) + 1);
-    }
-    let most = 0;
-    let best = this.facing;
-    for (const [side, count] of sides) {
-      if (count > most) [most, best] = [count, side];
-    }
-    return best;
-  }
-
-  private somebodysSide(): number {
-    const there = this.standing();
-    const one = there[Math.floor(this.random() * there.length)];
-    return one ? sideAt(angleTo(this.boss, one)) : this.facing;
   }
 }

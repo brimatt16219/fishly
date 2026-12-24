@@ -1,16 +1,17 @@
-import type {
-  AreaId,
-  FishSpecies,
-  FruitId,
-  OutlineId,
-  RarityId,
-  RodStats,
-  Season,
-  TimeOfDay,
-  Weather,
+import {
+  type AreaId,
+  type FishSpecies,
+  type FruitId,
+  isWonder,
+  type OutlineId,
+  type RarityId,
+  type RodStats,
+  type Season,
+  type TimeOfDay,
+  type Weather,
 } from '@fishly/content';
 import type { CatchRules, Content, FishSecret } from '@fishly/content/secret';
-import { luckMultiplier, tierChances } from './luck.ts';
+import { luckMultiplier, tierChances, wonderChance } from './luck.ts';
 import { kindsOf } from './passers.ts';
 import { stream } from './random.ts';
 import { catchXp, saleValue } from './reward.ts';
@@ -60,6 +61,8 @@ export interface CatchConditions {
   fruit?: FruitId;
   /** How many jugs' water came down together where the bobber lies, in the Basin of Swelter. */
   poured?: number;
+  /** Nothing holds the line: a trap or a net, which no wonder ever goes into. */
+  unheld?: true;
   /** The great fish of a hunt have a base XP each, in place of their area's. */
   hunt?: { baseXp: number };
 }
@@ -103,6 +106,9 @@ export interface Catch {
  * beside the others of their rarity, and no rarity is likelier for it. Only a great one
  * adds a little luck, which counts with all the other luck of the moment.
  *
+ * A wonder is put into the finished table: its chance is out of all casts there, and comes
+ * from the Common fish beside it alone. No other fish is a hair rarer for it.
+ *
  * A species that bites only at some moment is left out at every other, and
  * one whose lightest fish is heavier than the rod's strength is left
  * out before any of this, as if it did not live here. If that leaves
@@ -114,13 +120,15 @@ export function catchTable(content: Content, conditions: CatchConditions): Catch
       species.area === conditions.area &&
       secretOf(content, species).habitats.includes(conditions.habitat) &&
       (conditions.past || !secretOf(content, species).only) &&
+      !(conditions.unheld && isWonder(species.rarity)) &&
       isUnder(secretOf(content, species), conditions.fruit) &&
       (secretOf(content, species).poured ?? 0) <= (conditions.poured ?? 0),
   );
   if (living.length === 0) {
     throw new Error(`No fish live in ${conditions.habitat} of ${conditions.area}`);
   }
-  const local = living.filter((species) => canHook(species, conditions.rod.strength));
+  const hooked = living.filter((species) => canHook(species, conditions.rod.strength));
+  const local = hooked.filter(({ rarity }) => !isWonder(rarity));
   if (local.length === 0) return [];
 
   const { effects } = weatherKind(content.weather, conditions.weather);
@@ -144,7 +152,39 @@ export function catchTable(content: Content, conditions: CatchConditions): Catch
   drawWithBait(content, conditions.bait, conditions.gear?.baitStronger ?? 1, local, parts);
   drawAsSeen(content, conditions, local, parts);
   const all = parts.reduce((sum, part) => sum + part, 0);
-  return local.map((fish, index) => ({ fish, chance: (parts[index] ?? 0) / all }));
+  const table = local.map((fish, index) => ({ fish, chance: (parts[index] ?? 0) / all }));
+  const wonders = hooked.filter(({ rarity }) => isWonder(rarity));
+  return wonders.length === 0 ? table : withWonders(content, conditions, luck, table, wonders);
+}
+
+/** The table with the wonders of the water in it, at the cost of its Common fish. */
+function withWonders(
+  content: Content,
+  conditions: CatchConditions,
+  luck: number,
+  table: readonly CatchChance[],
+  wonders: readonly FishSpecies[],
+): CatchChance[] {
+  const { odds, baits } = content;
+  const bait = baits.find(({ id }) => id === conditions.bait);
+  const wanted = wonders.map((fish): CatchChance => {
+    const likes = bait && secretOf(content, fish).prefers.bait?.includes(bait.id);
+    const drawn = likes ? 1 + ((bait.draw ?? 0) * (conditions.gear?.baitStronger ?? 1)) / 100 : 1;
+    const { most } = odds.tiers[fish.rarity];
+    const plain = wonderChance(odds, fish.rarity, luck) * inSeason(content, fish, conditions);
+    return { fish, chance: Math.min(most, plain * drawn) };
+  });
+  const isCommon = ({ fish }: CatchChance): boolean => fish.rarity === 'common';
+  const sum = (list: readonly CatchChance[]): number =>
+    list.reduce((total, { chance }) => total + chance, 0);
+  const common = sum(table.filter(isCommon));
+  // Where next to nothing Common bites there is as good as no wonder either.
+  const share = Math.min(1, common / 2 / sum(wanted));
+  const left = common > 0 ? 1 - (sum(wanted) * share) / common : 1;
+  return [
+    ...table.map((one) => (isCommon(one) ? { ...one, chance: one.chance * left } : one)),
+    ...wanted.map((one) => ({ ...one, chance: one.chance * share })),
+  ];
 }
 
 /**

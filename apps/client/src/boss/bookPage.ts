@@ -3,6 +3,7 @@ import type { BossRecord } from '@fishly/shared';
 import { PALETTE } from '../ui/palette';
 import { paint } from '../ui/pixelArt';
 import { drawFaces } from './drawLine';
+import { drawFloors } from './hartArt';
 
 /** What the book says of a great boss, line by line: before it is beaten, and after. `shards`: in the pouch. */
 export function bossLines(boss: Boss, record: BossRecord | undefined, shards = 0): string[] {
@@ -14,16 +15,21 @@ export function bossLines(boss: Boss, record: BossRecord | undefined, shards = 0
     ...book.met,
     `Beaten ${wins === 1 ? 'once' : `${wins} times`}, first on ${new Date(firstWon).toLocaleDateString('en-GB')}`,
     fewestHits <= prizes.unhurt
-      ? `Fewest hits: ${fewestHits}. The gold trophy is yours`
-      : `Fewest hits: ${fewestHits}. A gold trophy for ${most} at most`,
+      ? `Fewest hits: ${fewestHits}. The ${prizes.trophy} is yours`
+      : `Fewest hits: ${fewestHits}. A ${prizes.trophy} for ${most} at most`,
     `${shard.names} in your pouch: ${shards}. Its rod takes ${rod.shards}`,
   ];
 }
 
-/** Its four faces side by side, or their shapes alone until it is beaten. */
-export function bossPicture(met: boolean, pixel: number, ratio: number): HTMLCanvasElement {
+/** What it is known by, piece by piece side by side, or their shapes alone until it is beaten. */
+export function bossPicture(
+  boss: Pick<Boss, 'id'>,
+  met: boolean,
+  pixel: number,
+  ratio: number,
+): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
   canvas.setAttribute('aria-hidden', 'true');
-  paint(canvas, drawFaces(met), PALETTE, pixel, ratio);
+  paint(canvas, boss.id === 'orrowen' ? drawFloors(met) : drawFaces(met), PALETTE, pixel, ratio);
   return canvas;
 }

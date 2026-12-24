@@ -2,6 +2,7 @@ import {
   type AreaId,
   BIRD,
   type FishSpecies,
+  isWonder,
   OUTLINE_IDS,
   type Outline,
   type OutlineId,
@@ -82,7 +83,9 @@ function sortOut(content: Content, area: AreaId, habitat: string): Kinds {
 /** The same for the water's own fish. */
 function sortOwn({ fish, secrets, passerOdds }: Content, area: AreaId, habitat: string): Kinds {
   if (passerOdds.without[habitat] !== undefined) return {};
-  const local = fish.filter(({ area: its, id }) => {
+  const local = fish.filter(({ area: its, id, rarity }) => {
+    // No outline is ever a wonder's: it would say that one is there.
+    if (isWonder(rarity)) return false;
     const secret = secrets[id];
     const isAlways = !secret?.only && !secret?.under && !secret?.poured;
     return its === area && secret?.habitats.includes(habitat) && isAlways;
