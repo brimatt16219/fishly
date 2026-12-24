@@ -118,6 +118,8 @@ export class Wake {
     this.skipped -= 1;
     const patch = this.patches[this.next];
     this.next = (this.next + 1) % MOST;
+    // Colour is seen as it thins, so it is given longer for that.
+    if (colors.length > 1) life *= 1.5;
     if (patch) Object.assign(patch, { x, z, vx, vz, from, to, life, colors, age: 0, alive: true });
   }
 
@@ -144,7 +146,7 @@ export class Wake {
       this.mesh.setMatrixAt(i, this.matrix);
       this.left[i] = 1 - t;
       const { colors } = patch;
-      const step = Math.min(colors.length - 1, Math.floor(t * 1.4 * colors.length));
+      const step = Math.min(colors.length - 1, Math.floor(t * 2.4 * colors.length));
       this.mesh.setColorAt(i, this.paint(colors[step] ?? 0));
     });
     // One more drawing after the last is gone would show nothing.
