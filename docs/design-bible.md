@@ -323,8 +323,8 @@ Proposed chance of each tier on a plain cast, and the most that luck can raise i
 | Epic      | 2.4%         | 6%             | 6                       |
 | Legendary | 0.5%         | 1.5%           | 15                      |
 | Mythic    | 0.1%         | 0.4%           | 40                      |
-| Exotic    | 1 in 2,500   | twice that     | 60                      |
-| Prismatic | 1 in 5,000   | twice that     | 80                      |
+| Exotic    | 1 in 4,000   | twice that     | 60                      |
+| Prismatic | 1 in 6,250   | twice that     | 80                      |
 | Secret    | 1 in 10,000  | twice that     | 100                     |
 | Divine    | 1 in 25,000  | twice that     | 150                     |
 
