@@ -15,6 +15,12 @@ export interface Measured {
   foot?: Box | undefined;
   /** The rows of its list, and the last button of each that has one. */
   rows: { name: string; h: number; button?: { x: number; w: number } | undefined }[];
+  /** The cells of a page that has them, how large each is, and the parts round them. */
+  cells: { w: number; h: number }[];
+  grid?: Box | undefined;
+  thing?: Box | undefined;
+  /** Where the buttons of the thing chosen stand. */
+  does?: Box | undefined;
   /** Words that run out of the box they are in. */
   spilt: string[];
 }
@@ -48,7 +54,13 @@ export function measure(screen: HTMLElement | undefined): Measured | undefined {
       button: button && { x: button.x, w: button.w },
     };
   });
-  const worded = panel.querySelectorAll<HTMLElement>('button, h1, .top, .tabs, .actions, .words');
+  const cells = [...panel.querySelectorAll('.split .cell')].flatMap((cell) => {
+    const box = boxOf(cell);
+    return box ? { w: box.w, h: box.h } : [];
+  });
+  const worded = panel.querySelectorAll<HTMLElement>(
+    'button, h1, .top, .tabs, .actions, .words, .thing-cell > .foot',
+  );
   return {
     window,
     head: boxOf(panel.querySelector('.top') ?? panel.querySelector('h1')),
@@ -56,6 +68,10 @@ export function measure(screen: HTMLElement | undefined): Measured | undefined {
     list: boxOf(panel.querySelector('.list, .rows, .fish-grid')),
     foot: boxOf(lastOf(panel.querySelectorAll('.actions'))),
     rows,
+    cells,
+    grid: boxOf(panel.querySelector('.split > .grid')),
+    thing: boxOf(panel.querySelector('.split > .thing')),
+    does: boxOf(panel.querySelector('.split > .thing > .does')),
     spilt: [...worded]
       .filter(spills)
       .map((one) => `${one.className || one.tagName}: ${one.textContent?.slice(0, 40)}`),

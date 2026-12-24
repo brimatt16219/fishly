@@ -37,8 +37,8 @@ export interface BenchPanelOptions {
   level: () => number;
   book: () => Iterable<BookRecord>;
   deeds: () => Deeds;
-  /** A picture of what a recipe makes, for the list. */
-  picture: (recipe: Recipe) => HTMLElement | undefined;
+  /** A picture of what a recipe makes, for its cell or, larger, for the place beside the cells. */
+  picture: (recipe: Recipe, isBig: boolean) => HTMLElement | undefined;
   /** Something was made. */
   made: (recipe: Recipe) => void;
 }
@@ -55,7 +55,7 @@ export class BenchPanel extends ListPanel {
   private making: { recipe: Recipe; times: number } | undefined;
 
   constructor(private readonly options: BenchPanelOptions) {
-    super('bench');
+    super('bench', 'wide');
   }
 
   protected override get page(): string {
@@ -68,6 +68,7 @@ export class BenchPanel extends ListPanel {
 
   open(): void {
     this.making = undefined;
+    this.chooseNoCell(this.area);
     this.show();
   }
 
@@ -157,7 +158,8 @@ export class BenchPanel extends ListPanel {
       of: 'Workbench',
       tabs,
       purse: bag.coins,
-      packed: true,
+      sides: 2,
+      grid: {},
       body: inOrder.map((recipe) => this.recipeRow(recipe, bag)),
       hint: 'Parts come up beside the fish you land.',
     };
@@ -167,16 +169,20 @@ export class BenchPanel extends ListPanel {
     const stand = this.standOf(recipe, bag);
     const name = madeName(recipe);
     const does = doesWords(recipe, bag).filter(Boolean);
-    const picture = this.options.picture(recipe);
     const kind = kindWords(recipe);
-    const base = { key: recipe.id, picture, name };
+    const base = { key: recipe.id, name };
+    const art = {
+      art: recipe.id,
+      draw: (isBig: boolean) => this.options.picture(recipe, isBig),
+    };
     if (stand === 'made') {
-      return { ...base, count: 'Yours', details: [kind, ...does], locked: true };
+      const cell = { ...art, foot: 'Yours', own: true };
+      return { ...base, count: 'Yours', details: [kind, ...does], cell };
     }
     const followed = bag.recipe === recipe.id;
-    const follow = this.button(followed ? 'Unfollow' : 'Follow', () =>
-      this.options.request({ type: 'follow', recipeId: followed ? null : recipe.id }),
-    );
+    const turn = (): void =>
+      this.options.request({ type: 'follow', recipeId: followed ? null : recipe.id });
+    const follow = this.button(followed ? 'Unfollow' : 'Follow', turn);
     follow.setAttribute('aria-pressed', String(followed));
     follow.setAttribute('aria-label', `${followed ? 'Stop following' : 'Follow'} ${name}`);
     const make = this.goButton('Make', () => {
@@ -187,19 +193,34 @@ export class BenchPanel extends ListPanel {
     });
     make.disabled = stand !== 'ready';
     make.setAttribute('aria-label', `Make ${name}`);
+    const taken = takenBy(recipe, 1, bag);
+    const ready = taken.filter(({ have, need }) => have >= need).length;
     return {
       ...base,
+      cell: {
+        ...art,
+        // How much of what it takes is there, in kinds of things.
+        foot:
+          stand === 'level'
+            ? `Lv ${recipe.level}`
+            : stand === 'ready'
+              ? 'Ready'
+              : `${ready}/${taken.length}`,
+        own: stand === 'ready',
+        quick: { picture: followed ? 'flag' : 'flag-off', press: turn },
+        said: followed ? ['followed'] : [],
+      },
       count: recipe.coins > 0 ? coinCount(recipe.coins) : undefined,
       details: [
         ...(stand === 'level'
           ? [{ words: `Opens at level ${recipe.level}`, as: 'todo' } as const]
           : []),
-        ...takenBy(recipe, 1, bag).map((one) => this.takenLine(one)),
+        ...taken.map((one) => this.takenLine(one)),
         ...(recipe.needs ? [this.needsLine(recipe.needs)] : []),
         kind,
         ...does,
       ],
-      packs: [make, follow],
+      buttons: [make, follow],
       locked: stand === 'level',
     };
   }

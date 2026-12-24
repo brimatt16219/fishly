@@ -157,6 +157,8 @@ export function makeWindows(player: MadeUp): Opening[] {
       rodInUse: () => bag.rods[0],
       level: () => level,
       book: () => book,
+      fish: (_species, _variant, isBig) =>
+        isBig ? oval(128, 80) : oval(SMALL.shown.width, SMALL.shown.height),
       rod: () => oval(40, 40),
       bobber: () => oval(24, 24),
       traps,
@@ -501,7 +503,12 @@ export function makeWindows(player: MadeUp): Opening[] {
   chart.setPixel(Math.max(1, Math.round(2 * ratio)), ratio);
   chart.setVisited(player.landed, isFull ? [] : ['mistmere-fen']);
   const looks = add(
-    new LookMaker({ preview: nothing, turn: nothing, submit: () => Promise.resolve(undefined) }),
+    new LookMaker({
+      picture: { key: (part, look) => String(look[part]), draw: () => oval(32, 32) },
+      preview: nothing,
+      turn: nothing,
+      submit: () => Promise.resolve(undefined),
+    }),
   );
   const settings = add(
     new SettingsPanel(DEFAULT_SETTINGS, {

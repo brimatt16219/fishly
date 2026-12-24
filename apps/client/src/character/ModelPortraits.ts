@@ -13,6 +13,8 @@ export interface PortraitShape {
   scale: number | 'fit';
   /** Where the camera looks from. */
   from: readonly [x: number, y: number, z: number];
+  /** The height that is in the middle of the picture, in metres. Without it the middle of the model is. */
+  middle?: number;
 }
 
 /** A bobber's picture. At this scale the tallest and the widest of them both just fit. */
@@ -80,12 +82,13 @@ export class ModelPortraits {
     this.camera.updateMatrixWorld();
   }
 
-  get(id: string): Promise<ImageData> {
-    let found = this.kept.get(id);
+  /** The picture of a model. `key` is what it is kept under, where several ids give the same. */
+  get(id: string, key = id): Promise<ImageData> {
+    let found = this.kept.get(key);
     if (!found) {
       found = this.queue.then(() => this.draw(id));
       this.queue = found.catch(() => undefined);
-      this.kept.set(id, found);
+      this.kept.set(key, found);
     }
     return found;
   }
@@ -107,13 +110,20 @@ export class ModelPortraits {
       return cropMiddle(data, DRAWN, this.shape.width, this.shape.height);
     } finally {
       this.scene.remove(object);
+      // For whoever is made for one picture and has shapes of their own to throw away.
+      (object.userData.done as (() => void) | undefined)?.();
     }
   }
 
   /** Puts the model's middle in the picture's, and gives how many pixels a metre takes. */
   private frame(object: THREE.Object3D): number {
-    const { width, height, scale } = this.shape;
+    const { width, height, scale, middle: high } = this.shape;
     object.updateMatrixWorld(true);
+    if (high !== undefined && scale !== 'fit') {
+      // The camera looks at the middle of the world.
+      object.position.y -= high;
+      return scale;
+    }
     const seen = new THREE.Box3();
     const point = new THREE.Vector3();
     object.traverse((child) => {

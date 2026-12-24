@@ -176,6 +176,7 @@ import { Bobbers } from './character/Bobbers';
 import { Character } from './character/Character';
 import { matters, SUIT_PIECE } from './character/dress';
 import { FishingLine, type Flown } from './character/FishingLine';
+import { LookPortraits } from './character/LookPortraits';
 import { DEFAULT_LOOK, randomLook } from './character/look';
 import {
   BOAT_PICTURE,
@@ -325,6 +326,7 @@ import { HallPanel } from './ui/HallPanel';
 import { baitList, decorName, HALL_PROBLEMS } from './ui/hallWords';
 import { loadInterfaceFont, setTextSizes, TEXT_POINTS } from './ui/interfaceFont';
 import { LevelBanner } from './ui/LevelBanner';
+import { pictureScale } from './ui/ListPanel';
 import { LookMaker, lowerFirst } from './ui/LookMaker';
 import { NoticePanel } from './ui/NoticePanel';
 import { isRelic, stockList } from './ui/pouchWords';
@@ -2190,7 +2192,12 @@ async function start(): Promise<void> {
   let canRemake = false;
   let submitLook: (chosen: CharacterLook) => Promise<string | undefined> = async () => undefined;
   let answerLook: ((answer: LookAnswer) => void) | undefined;
+  const lookPortraits = new LookPortraits(pipeline.renderer, models);
   const lookMaker = new LookMaker({
+    picture: {
+      key: LookPortraits.key,
+      draw: (part, shown) => lookPortraits.get(part, shown),
+    },
     preview: (shown) => character.setLook(shown),
     turn: () => {
       dressTurn += Math.PI / 4;
@@ -2351,6 +2358,12 @@ async function start(): Promise<void> {
   };
   /** Its panel is to open, once whoever gave it has said what they had to say. */
   let namesDue = false;
+  /** Small pictures of fish, for the cells of the bag and the slots of a trade. Made when first wanted. */
+  let smallShelf: PortraitShelf | undefined;
+  const smallFish = (): PortraitShelf => {
+    smallShelf ??= new PortraitShelf(pipeline.renderer, SMALL);
+    return smallShelf;
+  };
   const bagPanel = new BagPanel({
     traps: trapBook,
     askTrap: (request) => link.askTrap(request),
@@ -2379,6 +2392,7 @@ async function start(): Promise<void> {
     rodInUse: () => loop.rodId,
     level: () => shownLevel ?? 1,
     book: () => bookPanel.records,
+    fish: (species, variant, isBig) => (isBig ? shelf : smallFish()).get(species, variant),
     rod: (id) => rodPortraits.get(id),
     bobber: (id) => bobberPortraits.get(id),
     boat: (id) => boatPortraits.get(id),
@@ -2543,19 +2557,23 @@ async function start(): Promise<void> {
   // --- The workbench ---
   // The room takes the parts and makes the thing; the panel asks and shows.
   /** A picture of something the workbench makes. */
-  const madePicture = ({ makes: { kind, id } }: Pick<Recipe, 'makes'>): HTMLElement | undefined => {
+  const madePicture = (
+    { makes: { kind, id } }: Pick<Recipe, 'makes'>,
+    size: 'usual' | 'cell' | 'big' = 'usual',
+  ): HTMLElement | undefined => {
+    const scale = size === 'usual' ? undefined : pictureScale() * (size === 'big' ? 2 : 1);
     switch (kind) {
       case 'rod':
-        return pictureOf(rodPortraits.get(id), ROD_PICTURE);
+        return pictureOf(rodPortraits.get(id), ROD_PICTURE, scale);
       case 'bobber':
-        return pictureOf(bobberPortraits.get(id), BOBBER_PICTURE);
+        return pictureOf(bobberPortraits.get(id), BOBBER_PICTURE, scale);
       case 'decor':
-        return pictureOf(decorPortraits.get(id), DECOR_PICTURE);
+        return pictureOf(decorPortraits.get(id), DECOR_PICTURE, scale);
       case 'trap':
       case 'net':
-        return pictureOf(trapPortraits.get(`${kind}-${id}`), TRAP_PICTURE);
+        return pictureOf(trapPortraits.get(`${kind}-${id}`), TRAP_PICTURE, scale);
       default:
-        return smallIcon(id, 3);
+        return smallIcon(id, { usual: 3, cell: 4, big: 8 }[size]);
     }
   };
   const benchPanel = new BenchPanel({
@@ -2568,7 +2586,7 @@ async function start(): Promise<void> {
     level: () => shownLevel ?? 1,
     book: () => bookPanel.records,
     deeds: () => deeds(),
-    picture: madePicture,
+    picture: (recipe, isBig) => madePicture(recipe, isBig ? 'big' : 'cell'),
     made: () => {
       sound.play('hammer');
       // Sparks over the bench the player stands at.
@@ -3411,8 +3429,6 @@ async function start(): Promise<void> {
   // --- Other people ---
   // Friends, emotes and finding one another. The room decides all of it.
   const ownActor = new Actor(character);
-  /** Small pictures of fish, for the slots of a trade. Made when there is a trade. */
-  let smallShelf: PortraitShelf | undefined;
   const social = new SocialSide({
     wayTo: (at) => insides?.wayTo(player.position, at),
     askPeople: (request) => link.askPeople(request),
@@ -3437,10 +3453,7 @@ async function start(): Promise<void> {
     },
     level: () => shownLevel ?? 1,
     bag: () => bagPanel.view,
-    smallFish: (species, variant) => {
-      smallShelf ??= new PortraitShelf(pipeline.renderer, SMALL);
-      return smallShelf.get(species, variant);
-    },
+    smallFish: (species, variant) => smallFish().get(species, variant),
     bobberPicture: (id) => bobberPortraits.get(id),
     moveTo: (ticket) => {
       loop.connectionLost();

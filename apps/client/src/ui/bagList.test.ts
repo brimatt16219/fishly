@@ -1,15 +1,6 @@
 import type { BagFish } from '@fishly/shared';
 import { describe, expect, it } from 'vitest';
-import {
-  nextSort,
-  REACHES,
-  reachWords,
-  readSort,
-  SORTS,
-  someOf,
-  sorted,
-  stepReach,
-} from './bagList';
+import { REACHES, reachWords, readSort, SORTS, someOf, sorted, stepReach } from './bagList';
 
 const fish = (id: string, fishId: string, grams: number, value: number): BagFish => ({
   id,
@@ -38,15 +29,8 @@ describe('the order of the bag', () => {
     expect(ids(bag)).toBe('abcd');
   });
 
-  it('steps through every order, and reads back only one it knows', () => {
-    let sort = readSort(null);
-    const seen = SORTS.map(() => {
-      const now = sort;
-      sort = nextSort(sort);
-      return now;
-    });
-    expect(seen).toEqual([...SORTS]);
-    expect(sort).toBe('newest');
+  it('reads back only an order it knows', () => {
+    expect(readSort(null)).toBe(SORTS[0]);
     expect(readSort('value')).toBe('value');
     expect(readSort('luck')).toBe('newest');
   });
