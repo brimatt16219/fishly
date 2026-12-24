@@ -30,8 +30,11 @@ import type { LookStylePart } from './types.ts';
 
 let table: Tiers | undefined;
 
+/** What can be made or named beside the tiered things, and has no tier: gear against the cold and the like. */
+type OtherKind = 'key' | 'fish';
+
 /** The tier of one of the game's things (`tiers.ts`), or nothing if there is no such thing. */
-export function tierOf(kind: TieredKind, id: string): TierId | undefined {
+export function tierOf(kind: TieredKind | OtherKind, id: string): TierId | undefined {
   table ??= tiersOf({
     aquarium: AQUARIUM,
     areas: AREAS,

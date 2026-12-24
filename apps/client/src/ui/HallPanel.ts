@@ -23,6 +23,7 @@ import {
 import { DECOR_PICTURE } from '../character/ModelPortraits';
 import { formatWeight } from '../fishing/format';
 import { sorted } from './bagList';
+import { coinCount, type Kept, type TabLook } from './GameWindow';
 import { earnWords } from './gear';
 import {
   baitList,
@@ -40,22 +41,21 @@ import {
   tankWords,
   trophySigns,
 } from './hallWords';
-import { coins, ListPanel } from './ListPanel';
-import { rateRow } from './rarity';
+import { coins, type ListPage, ListPanel, ofThing, type Row } from './ListPanel';
 
 type Tab = 'fish' | 'decorate' | 'water' | 'earnings' | 'tanks' | 'habitats' | 'decor';
 
-const TAB_NAMES: Record<Tab, string> = {
-  fish: 'Fish',
-  decorate: 'Decorate',
-  water: 'Habitat',
-  earnings: 'Earnings',
-  tanks: 'Tanks',
-  habitats: 'Habitats',
-  decor: 'Decor',
-};
-const TANK_TABS = ['fish', 'decorate', 'water'] as const;
-const KEEPER_TABS = ['earnings', 'tanks', 'habitats', 'decor'] as const;
+const TANK_TABS = [
+  { id: 'fish', name: 'Fish', picture: 'fish' },
+  { id: 'decorate', name: 'Decorate', picture: 'decorate' },
+  { id: 'water', name: 'Habitat', picture: 'habitats' },
+] as const satisfies readonly TabLook<Tab>[];
+const KEEPER_TABS = [
+  { id: 'earnings', name: 'Earnings', picture: 'earnings' },
+  { id: 'tanks', name: 'Tanks', picture: 'tanks' },
+  { id: 'habitats', name: 'Habitats', picture: 'habitats' },
+  { id: 'decor', name: 'Decor', picture: 'decor' },
+] as const satisfies readonly TabLook<Tab>[];
 /** A dearer purchase than this asks first. */
 const ASK_OVER = 5_000;
 
@@ -105,13 +105,16 @@ export class HallPanel extends ListPanel {
 
   openTank(tankId: string): void {
     this.tankId = tankId;
+    // The tank is looked into meanwhile.
+    this.size = 'half';
     this.element.dataset.mode = 'tank';
     this.tab = 'fish';
     this.show();
   }
 
-  openKeeper(tab: (typeof KEEPER_TABS)[number] = 'earnings'): void {
+  openKeeper(tab: (typeof KEEPER_TABS)[number]['id'] = 'earnings'): void {
     this.tankId = undefined;
+    this.size = 'tall';
     this.element.dataset.mode = 'keeper';
     this.tab = tab;
     this.show();
@@ -130,44 +133,36 @@ export class HallPanel extends ListPanel {
     this.say(HALL_PROBLEMS[problem]);
   }
 
-  protected override draw(): void {
+  protected override get kept(): Kept {
+    return { tabs: this.hall?.mine !== false, line: true };
+  }
+
+  protected override draw(): ListPage {
     const { hall } = this;
     const { rules } = this.options;
     const tank = rules.tanks.find((entry) => entry.id === this.tankId);
     const view = hall?.tanks.find((entry) => entry.id === this.tankId);
-    this.panel.append(this.heading(tank?.name ?? 'Your aquarium'));
-    const done = this.actions(this.button('Close', () => this.close()));
+    const place = tank?.name ?? 'Your aquarium';
     if (!hall || (tank && !view)) {
-      this.panel.append(this.text('Not connected to the game server.'), done);
-      return;
+      return { title: place, body: [this.text('Not connected to the game server.')] };
     }
-    const summary =
-      tank && view
-        ? `${view.fish.length} of ${tank.holds} fish, up to ${metres(tank.fits)}   `
-        : '';
-    this.panel.append(
-      this.text(hall.mine ? `${summary}${coins(this.purse)}` : `${hall.owner}'s hall`, 'summary'),
-    );
-    if (hall.mine) {
-      const choose = (id: Tab): void => {
-        this.tab = id;
-      };
-      this.panel.append(
-        this.tabs<Tab>(tank ? TANK_TABS : KEEPER_TABS, TAB_NAMES, this.tab, choose),
-      );
-    }
-    if (this.asking) {
-      this.drawAsking(this.asking);
-      return;
-    }
-    const list = document.createElement('div');
-    list.className = 'list';
-    list.append(...(tank && view ? this.tankRows(hall, tank, view) : this.wares(hall)));
-    this.panel.append(list);
-    const hint = this.note ? undefined : this.hint(hall);
-    if (hint) this.panel.append(this.text(hint, 'hint'));
-    if (this.note) this.panel.append(this.text(this.note, 'warning'));
-    this.panel.append(done);
+    const tabs: readonly TabLook<Tab>[] = tank ? TANK_TABS : KEEPER_TABS;
+    const held =
+      tank && view ? `${view.fish.length} of ${tank.holds} fish, up to ${metres(tank.fits)}` : '';
+    return {
+      title: hall.mine ? (tabs.find(({ id }) => id === this.tab)?.name ?? place) : place,
+      of: hall.mine ? place : `${hall.owner}'s hall`,
+      tabs: hall.mine
+        ? this.turns(tabs, this.tab, (id) => {
+            this.tab = id;
+          })
+        : undefined,
+      line: held,
+      purse: hall.mine ? this.purse : undefined,
+      body: tank && view ? this.tankRows(hall, tank, view) : this.wares(hall),
+      sides: !hall.mine ? 0 : this.tab === 'decorate' ? 2 : 1,
+      hint: this.hint(hall),
+    };
   }
 
   private hint(hall: HallView): string | undefined {
@@ -183,7 +178,7 @@ export class HallPanel extends ListPanel {
 
   // ---------------------------------------------------------------- at a tank
 
-  private tankRows(hall: HallView, tank: Tank, view: TankView): HTMLElement[] {
+  private tankRows(hall: HallView, tank: Tank, view: TankView): (Row | HTMLElement)[] {
     if (!hall.mine || this.tab === 'fish') return this.fishRows(hall, tank, view);
     if (this.tab === 'water') {
       return this.options.rules.habitats.map((habitat) => this.habitatRow(hall, habitat, view));
@@ -193,10 +188,10 @@ export class HallPanel extends ListPanel {
     );
   }
 
-  private fishRows(hall: HallView, tank: Tank, view: TankView): HTMLElement[] {
+  private fishRows(hall: HallView, tank: Tank, view: TankView): (Row | HTMLElement)[] {
     const line = (fish: BagFish): string =>
       `${formatWeight(fish.grams)}   ${metres(lengthOf(fish))}`;
-    const inTank = view.fish.map((fish) => {
+    const inTank = view.fish.map((fish): Row => {
       const name = nameOfFish(fish);
       const out = this.button('Take out', () =>
         this.options.request({ type: 'take', itemId: fish.id }),
@@ -204,29 +199,27 @@ export class HallPanel extends ListPanel {
       out.setAttribute('aria-label', `Take ${name} out`);
       const each = hall.income?.each[fish.id];
       const earns = each ? `Earns ${coins(each)} an hour` : 'Here for show';
-      return rateRow(
-        this.row(
-          undefined,
-          name,
-          [
-            line(fish),
-            ...(fish.catcher === undefined ? [] : [`Caught by ${fish.catcher}`]),
-            ...(hall.mine ? [earns] : []),
-          ],
-          ...(hall.mine ? [out] : []),
-        ),
-        fish.fishId,
-      );
+      return {
+        key: fish.id,
+        name,
+        fishId: fish.fishId,
+        details: [
+          ...(hall.mine ? [earns] : []),
+          line(fish),
+          ...(fish.catcher === undefined ? [] : [`Caught by ${fish.catcher}`]),
+        ],
+        buttons: hall.mine ? [out] : [],
+      };
     });
-    const rows = [
-      this.text('In the tank', 'label'),
+    const rows: (Row | HTMLElement)[] = [
+      this.group('In the tank'),
       ...(inTank.length > 0 ? inTank : [this.text('Nothing swims here yet.')]),
       ...this.signs(hall, view),
     ];
     if (!hall.mine) return rows;
     const bag = this.options.bag()?.fish ?? [];
     const full = view.fish.length >= tank.holds;
-    rows.push(this.text('In your bag', 'label'));
+    rows.push(this.group('In your bag'));
     if (bag.length === 0) rows.push(this.text('No fish in your bag.'));
     // Those too long for the tank come last.
     const isLong = (fish: BagFish): boolean => lengthOf(fish) > tank.fits;
@@ -239,26 +232,22 @@ export class HallPanel extends ListPanel {
       );
       put.disabled = full || long;
       put.setAttribute('aria-label', `Put ${name} in`);
-      rows.push(
-        rateRow(
-          this.row(
-            undefined,
-            name,
-            [`${line(fish)}${long ? ', too long for this tank' : ''}`],
-            put,
-          ),
-          fish.fishId,
-        ),
-      );
+      rows.push({
+        key: fish.id,
+        name,
+        fishId: fish.fishId,
+        details: [...(long ? ['Too long for this tank'] : []), line(fish)],
+        buttons: [put],
+      });
     }
     return rows;
   }
 
   /** What the signs of the trophies in a tank say, for whoever looks into it. */
-  private signs(hall: HallView, view: TankView): HTMLElement[] {
+  private signs(hall: HallView, view: TankView): Row[] {
     const set = view.places.ornament.filter((id) => id?.startsWith('trophy-'));
     return set.flatMap((id) =>
-      id ? [this.row(undefined, decorName(this.options.rules, id), trophySigns(hall, id))] : [],
+      id ? { name: decorName(this.options.rules, id), details: trophySigns(hall, id) } : [],
     );
   }
 
@@ -269,7 +258,7 @@ export class HallPanel extends ListPanel {
     kind: DecorKind,
     place: number,
     now: string | null,
-  ): HTMLElement {
+  ): Row {
     const { rules, request } = this.options;
     const choices = choicesFor(rules, hall, kind, now);
     const label = placesIn(tank)[kind] > 1 ? `${KIND_NAMES[kind]} ${place + 1}` : KIND_NAMES[kind];
@@ -284,12 +273,12 @@ export class HallPanel extends ListPanel {
       return button;
     };
     const words = now ? decorName(rules, now) : choices.length > 1 ? 'Empty' : 'None to set out';
-    return this.row(undefined, label, [words], step(-1), step(1));
+    return { name: label, details: [words], buttons: [step(-1), step(1)] };
   }
 
   // ---------------------------------------------------------------- at the keeper's
 
-  private wares(hall: HallView): HTMLElement[] {
+  private wares(hall: HallView): (Row | HTMLElement)[] {
     const { rules } = this.options;
     if (this.tab === 'earnings') return this.earnings(hall);
     if (this.tab === 'habitats') {
@@ -304,57 +293,61 @@ export class HallPanel extends ListPanel {
   }
 
   /** What waits to be collected, what an hour brings, and food for the fish. */
-  private earnings(hall: HallView): HTMLElement[] {
+  private earnings(hall: HallView): (Row | HTMLElement)[] {
     const { income } = hall;
     if (!income) return [];
     const { rules, request } = this.options;
     const { coins: ready, xp, bait, hours, most, hourly, food } = income;
-    const collect = this.button('Collect', () => request({ type: 'collect' }));
-    collect.className = 'go';
+    const collect = this.goButton('Collect', () => request({ type: 'collect' }));
     collect.disabled = ready === 0 && xp === 0 && bait.length === 0;
     const full = hours >= most - 0.001;
     const kept = full
       ? `Full: ${hoursLong(most)} of earnings. Collect to earn more`
       : `${hoursLong(hours)} of earnings. It keeps up to ${hoursLong(most)}`;
-    const waiting = this.row(
-      undefined,
-      `${coins(ready)}   ${xp.toLocaleString('en-GB')} XP`,
-      [...(bait.length > 0 ? [baitList(bait)] : []), kept],
-      collect,
-    );
+    const waiting: Row = {
+      key: 'ready',
+      name: 'Ready to collect',
+      count: coinCount(ready),
+      details: [
+        `${xp.toLocaleString('en-GB')} XP`,
+        ...(bait.length > 0 ? [baitList(bait)] : []),
+        kept,
+      ],
+      buttons: [collect],
+    };
     const { earners, hours: keeps } = rules.income;
     const earning = Object.keys(income.each).length;
-    const pace = this.row(undefined, `An hour brings ${coins(hourly.coins)}`, [
-      `${hourly.xp.toLocaleString('en-GB')} XP and ${hourly.bait} bait`,
-      `${earning} of ${earners} fish earning. The best ${earners} in the hall count, and a second of one kind earns less`,
-      `Each wing you open keeps ${keeps.wing} more hours`,
-    ]);
+    const pace: Row = {
+      key: 'pace',
+      name: 'An hour brings',
+      count: coinCount(hourly.coins),
+      details: [
+        `${hourly.xp.toLocaleString('en-GB')} XP and ${hourly.bait} bait`,
+        `${earning} of ${earners} fish earning. The best ${earners} in the hall count, and a second of one kind earns less`,
+        `Each wing you open keeps ${keeps.wing} more hours`,
+      ],
+    };
     const foods = rules.income.foods.map(
-      ({ id, name, description, price, multiplier, hours: lasts }) => {
+      ({ id, name, description, price, multiplier, hours: lasts }): Row => {
         const more = `${Math.round((multiplier - 1) * 100)}% more of everything for ${lasts} hours`;
         const now = food?.id === id;
         const better = rules.income.foods.find((one) => one.id === food?.id);
-        const details = [description, more, ...(now ? [`${hoursLong(food.hours)} left`] : [])];
+        const details = [...(now ? [`${hoursLong(food.hours)} left`] : []), more, description];
+        const count = coinCount(price);
         if (now || (better && better.multiplier >= multiplier)) {
           const fed = this.button(now ? 'Fed' : 'Feed', () => {});
           fed.disabled = true;
-          return this.row(undefined, name, details, fed);
+          return { name, count, details, buttons: [fed] };
         }
         const feed = this.buyButton('Feed', name, price, () => {
           const go = (): void => request({ type: 'feed', foodId: id });
           if (price <= ASK_OVER) go();
           else this.ask(`Buy ${name} for ${coins(price)}?`, go);
         });
-        return this.row(undefined, `${name}   ${coins(price)}`, details, feed);
+        return { name, count, details, buttons: [feed] };
       },
     );
-    return [
-      this.text('Ready to collect', 'label'),
-      waiting,
-      pace,
-      this.text('Fish food', 'label'),
-      ...foods,
-    ];
+    return [waiting, pace, this.group('Fish food'), ...foods];
   }
 
   private buy(name: string, price: number, request: HallRequest): HTMLButtonElement {
@@ -365,52 +358,57 @@ export class HallPanel extends ListPanel {
     });
   }
 
-  private tankRow(hall: HallView, tank: Tank, owned: boolean): HTMLElement {
+  private tankRow(hall: HallView, tank: Tank, owned: boolean): Row {
     const { rules, level } = this.options;
+    const { name, price } = tank;
     const room = rules.rooms.find((entry) => entry.id === tank.room)?.name ?? '';
-    const does = [tank.description, `${tankWords(tank)}. ${room}`];
-    if (owned) return this.row(undefined, tank.name, [...does, 'Yours']);
-    const name = `${tank.name}   ${coins(tank.price)}`;
+    const does = [`${tankWords(tank)}. ${room}`, tank.description];
+    if (owned) return { name, count: 'Yours', details: does };
+    const count = coinCount(price);
     const waits = tankWaits(rules, tank, hall, level());
-    if (waits) return this.lockedRow(undefined, name, [...does, waits]);
-    return this.row(
-      undefined,
-      name,
-      does,
-      this.buy(tank.name, tank.price, { type: 'buyTank', tankId: tank.id }),
-    );
+    if (waits) {
+      return { name, count, details: [{ words: waits, as: 'todo' }, ...does], locked: true };
+    }
+    const buy = this.buy(name, price, { type: 'buyTank', tankId: tank.id });
+    return { name, count, details: does, buttons: [buy] };
   }
 
   /** A habitat: to use in the tank stood at, or at the keeper's to buy. */
-  private habitatRow(hall: HallView, habitat: TankHabitat, view?: TankView): HTMLElement {
+  private habitatRow(hall: HallView, habitat: TankHabitat, view?: TankView): Row {
     const picture = swatch(habitat);
     const { id, name, description, price } = habitat;
+    const details = [description];
     if (!hall.habitats.includes(id)) {
       const buy = this.buy(name, price, { type: 'buyHabitat', habitatId: id });
-      return this.row(picture, `${name}   ${coins(price)}`, [description], buy);
+      return { picture, name, count: coinCount(price), details, buttons: [buy] };
     }
-    if (!view) return this.row(picture, name, [description, 'Yours']);
+    if (!view) return { picture, name, count: 'Yours', details };
     const use = this.useButton(name, view.habitat === id, () =>
       this.options.request({ type: 'habitat', tankId: view.id, habitatId: id }),
     );
-    return this.row(picture, name, [description], use);
+    return { picture, name, details, buttons: [use] };
   }
 
-  private decorRows(hall: HallView): HTMLElement[] {
+  private decorRows(hall: HallView): (Row | HTMLElement)[] {
     const { rules } = this.options;
     const statues = Object.keys(hall.decor).filter(
       (id) => !rules.decor.some((entry) => entry.id === id),
     );
     return [
       ...DECOR_KINDS.flatMap((kind) => [
-        this.text(`${KIND_NAMES[kind]}s`, 'label'),
+        this.group(`${KIND_NAMES[kind]}s`),
         ...rules.decor
           .filter((entry) => entry.kind === kind)
-          .map((entry) => this.ware(hall, entry)),
+          .map((entry) => ofThing('decor', entry.id, this.ware(hall, entry))),
       ]),
-      this.text('Gold statues', 'label'),
-      ...statues.map((id) =>
-        this.row(this.picture(id), decorName(rules, id), [this.count(hall, id)]),
+      this.group('Gold statues'),
+      ...statues.map(
+        (id): Row => ({
+          key: id,
+          picture: this.picture(id),
+          name: decorName(rules, id),
+          details: [this.count(hall, id)],
+        }),
       ),
       this.text(
         `Catch a species ${(BOOK.mastery[BOOK.title - 1] ?? 0).toLocaleString('en-GB')} times and its statue is yours.`,
@@ -419,12 +417,13 @@ export class HallPanel extends ListPanel {
     ];
   }
 
-  private ware(hall: HallView, decor: Decor): HTMLElement {
+  private ware(hall: HallView, decor: Decor): Row {
     const picture = this.picture(decor.id);
+    const { name } = decor;
     const held = hall.decor[decor.id] ?? 0;
     const have = held > 0 ? [this.count(hall, decor.id)] : [];
     if (decor.earn) {
-      if (held > 0) return this.row(picture, decor.name, [...have, ...trophySigns(hall, decor.id)]);
+      if (held > 0) return { picture, name, details: [...have, ...trophySigns(hall, decor.id)] };
       const { book, deeds } = this.options;
       const { have: done, need } = earnProgress(
         decor.earn,
@@ -433,14 +432,11 @@ export class HallPanel extends ListPanel {
         deeds(),
       );
       const so = need > 1 ? `: ${done} of ${need}` : '';
-      return this.lockedRow(picture, decor.name, [`To earn: ${earnWords(decor.earn)}${so}`]);
+      const words = `To earn: ${earnWords(decor.earn)}${so}`;
+      return { picture, name, details: [{ words, as: 'todo' }], locked: true };
     }
-    return this.row(
-      picture,
-      `${decor.name}   ${coins(decor.price)}`,
-      have,
-      this.buy(decor.name, decor.price, { type: 'buyDecor', decorId: decor.id }),
-    );
+    const buy = this.buy(name, decor.price, { type: 'buyDecor', decorId: decor.id });
+    return { picture, name, count: coinCount(decor.price), details: have, buttons: [buy] };
   }
 
   private count(hall: HallView, id: string): string {

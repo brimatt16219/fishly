@@ -1,6 +1,15 @@
+import type { tierOf } from '@fishly/content';
+import {
+  GameWindow,
+  type Page as Laid,
+  spriteCanvas,
+  type TabLook,
+  type WindowSize,
+} from './GameWindow';
 import { GEAR_COLORS } from './gearIcons';
 import { KEPT_SPACE } from './keptSpace';
-import { paint, type Sprite } from './pixelArt';
+import type { Sprite } from './pixelArt';
+import { rateFish, rateThing } from './rarity';
 
 export { KEPT_SPACE };
 
@@ -8,14 +17,79 @@ export function coins(amount: number): string {
   return `${amount.toLocaleString('en-GB')}${KEPT_SPACE}${amount === 1 ? 'coin' : 'coins'}`;
 }
 
-/** The same for a small picture drawn in letters (`gearIcons.ts`). */
+/** Screen pixels, in CSS terms, to each pixel of a small picture drawn in letters (`gearIcons.ts`). */
 const ICON_SCALE = 3;
-
-/** Screen pixels, in CSS terms, to each pixel of a model's or a fish's picture. */
-const PICTURE_SCALE = 2;
+/** The same for a model's or a fish's picture. Whole on every screen: 1.5 on a phone's, 2 on most computers'. */
+const pictureScale = (): number => {
+  const ratio = window.devicePixelRatio;
+  return Math.max(1, Math.round(1.5 * ratio)) / ratio;
+};
+/** Widths of the column at the right end by how many buttons stand in it side by side. Three are only pictures. */
+const SIDES = ['4.6em', '5.2em', '8em', '142px'] as const;
 
 const nameOfButton = (button: Element): string =>
   button.getAttribute('aria-label') ?? button.textContent ?? '';
+
+/** A line under a name, with a class to colour it by. */
+export interface Detail {
+  words: string;
+  as: 'todo' | 'taken' | 'taken short' | 'warning' | 'news-line';
+  picture?: HTMLElement | undefined;
+}
+
+/**
+ * One thing in a list. Every row of a list has the same height and columns:
+ * what does not fit in three lines is read by pressing the words, which shows
+ * the whole of it with its buttons in the foot. So put first what matters most.
+ */
+export interface Row {
+  /** Tells it from others with the same name. */
+  key?: string;
+  picture?: HTMLElement | undefined;
+  name: string;
+  /** A fish, whose rarity gives the name its colour and mark. */
+  fishId?: string;
+  /** A thing one can own, whose tier does the same. For a style of a look, `lookId`. */
+  thing?: { kind: ThingKind; id: string };
+  /** At the right end: a price, a weight, how many. */
+  count?: string | HTMLElement | undefined;
+  details?: readonly (string | Detail)[];
+  /** Beside the words, at the right edge, at most three: the last is under the last of the rows above. */
+  buttons?: readonly HTMLElement[];
+  /** On a line of their own under the words, for several amounts to choose from. */
+  packs?: readonly HTMLElement[];
+  /** Only in the foot when the whole of it is shown, for what nobody should press by accident. */
+  more?: readonly HTMLElement[];
+  /** Something the player cannot have yet, or is done with. */
+  locked?: boolean;
+  /** What pressing the words does, in place of showing the whole. */
+  press?: () => void;
+  /** For what cannot be pressed now, where `press` is what the row is for. */
+  off?: boolean;
+  className?: string;
+}
+
+/** A kind of thing that a row may name. */
+type ThingKind = Parameters<typeof tierOf>[0];
+
+/** The row with the name of what it is about in the colour of its tier. */
+export const ofThing = (kind: ThingKind, id: string, row: Row): Row => ({
+  ...row,
+  thing: { kind, id },
+});
+
+/** What a list panel shows: a page whose body may hold rows. */
+export interface ListPage extends Omit<Laid, 'body' | 'news' | 'foot'> {
+  body: readonly (Row | HTMLElement)[];
+  /** The foot, without which there is only a button to close it. */
+  foot?: readonly HTMLElement[];
+  /** Buttons side by side for which the rows keep room, where that differs between moments of one tab. */
+  sides?: 0 | 1 | 2 | 3;
+  /** Lines of words to a row: three, or fewer where no row has that much to say. */
+  lines?: 1 | 2;
+  /** The rows keep a line for `packs`, also while none has any. */
+  packed?: boolean;
+}
 
 /** A question waiting for yes or no before something goes ahead. */
 interface Asking {
@@ -23,49 +97,44 @@ interface Asking {
   yes: () => void;
 }
 
+const isRow = (one: Row | HTMLElement): one is Row => !(one instanceof HTMLElement);
+
+const pixels = (element: HTMLElement | undefined, side: 'width' | 'height'): number =>
+  Number.parseFloat(element?.style[side] ?? '') || 0;
+
 /**
- * A panel that lists things with buttons beside them: the bag and the shops,
+ * A window that lists things with buttons beside them: the bag and the shops,
  * and the tanks of an aquarium hall. Nothing is decided in one: each button
- * asks the room, and the panel is drawn again from what the room sends back.
+ * asks the room, and the page is drawn again from what the room sends back.
  */
-export abstract class ListPanel {
-  readonly element = document.createElement('div');
-  protected readonly panel = document.createElement('div');
+export abstract class ListPanel extends GameWindow {
   /** A short line, such as what a sale brought or why something was refused. */
   protected note = '';
   protected asking: Asking | undefined;
   /** The page last drawn, so that drawing it again keeps its place in the list. */
   private drawn: string | undefined;
+  /** The row whose whole text is shown in place of the list, and where the list was. */
+  private reading: { key: string; page: string; scrolled: number } | undefined;
 
-  constructor(id: string) {
-    this.element.id = id;
-    this.element.className = 'screen list-panel';
-    this.element.hidden = true;
-    this.panel.className = 'panel';
-    this.panel.setAttribute('role', 'dialog');
-    this.element.append(this.panel);
-    // Keys pressed here are for the panel, not for walking or fishing.
-    for (const type of ['keydown', 'keyup'] as const) {
-      this.element.addEventListener(type, (event) => {
-        event.stopPropagation();
-        if (type === 'keydown' && event.key === 'Escape') this.close();
-      });
-    }
+  constructor(id: string, size: WindowSize = 'tall') {
+    super(id, size);
+    this.element.classList.add('list-panel');
   }
 
-  /** Fills the empty panel. */
-  protected abstract draw(): void;
+  /** What there is to show now. */
+  protected abstract draw(): ListPage;
   /** Names what is listed now, such as the tab in hand. */
   protected abstract get page(): string;
   /** The coins the player has to spend. */
   protected abstract get purse(): number;
 
-  get isOpen(): boolean {
-    return !this.element.hidden;
-  }
-
   close(): void {
     this.element.hidden = true;
+  }
+
+  protected override key(event: KeyboardEvent): void {
+    if (event.key === 'Escape' && this.reading) this.stopReading();
+    else super.key(event);
   }
 
   /** Shows a short line, such as what a sale brought or why it was refused. */
@@ -92,24 +161,56 @@ export abstract class ListPanel {
   /** The next drawing starts at the top of the list. */
   protected fromTop(): void {
     this.drawn = undefined;
+    this.reading = undefined;
   }
 
   protected render(): void {
     // Drawing the panel again must not lose the place in a long list, nor the
     // button a keyboard was on.
     const { page } = this;
-    const scrolled = this.drawn === page ? (this.panel.querySelector('.list')?.scrollTop ?? 0) : 0;
+    if (this.reading && this.reading.page !== page) this.reading = undefined;
+    const scrolled = this.drawn === page ? this.scroller.scrollTop : 0;
     const active = this.panel.contains(document.activeElement) ? document.activeElement : null;
-    const focused = active && nameOfButton(active);
-    this.panel.replaceChildren();
-    this.draw();
+    const focused = active && active !== this.panel && nameOfButton(active);
+    this.lay(this.draw());
     this.drawn = page;
-    const list = this.panel.querySelector('.list');
-    if (list) list.scrollTop = scrolled;
+    this.scroller.scrollTop = scrolled;
     if (!focused || this.asking) return;
     const buttons = [...this.panel.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')];
     const same = buttons.find((button) => nameOfButton(button) === focused) ?? buttons.at(-1);
     same?.focus({ preventScroll: true });
+  }
+
+  /** Puts a page in its places: as it is, or the question that waits, or one row of it in full. */
+  private lay(page: ListPage): void {
+    const { body, foot = [this.closing()] } = page;
+    const rows = body.filter(isRow);
+    this.setColumns(rows, page);
+    const news = this.note;
+    if (this.asking) {
+      this.put({ ...page, ...this.question(this.asking) });
+      this.panel.querySelector<HTMLElement>(':scope > .actions > .go')?.focus();
+      return;
+    }
+    const read = rows.find((row) => (row.key ?? row.name) === this.reading?.key);
+    if (this.reading && !read) this.reading = undefined;
+    if (read) {
+      const back = this.button('Back', () => this.stopReading());
+      this.put({
+        ...page,
+        beside: undefined,
+        news,
+        body: [this.whole(read)],
+        foot: [back, ...(read.more ?? []), ...(read.buttons ?? [])],
+      });
+      return;
+    }
+    this.put({
+      ...page,
+      news,
+      body: body.map((one) => (isRow(one) ? this.rowOf(one) : one)),
+      foot,
+    });
   }
 
   /** Asks yes or no before doing something. */
@@ -118,81 +219,150 @@ export abstract class ListPanel {
     this.render();
   }
 
-  /** The question that is waiting, with its two buttons. */
-  protected drawAsking({ question, yes }: Asking): void {
-    const no = this.button('No', () => {
+  /** The question that waits in place of the list, with its two buttons in the foot. */
+  private question({ question, yes }: Asking): Pick<Laid, 'body' | 'foot' | 'news' | 'hint'> {
+    const answer = (then?: () => void) => (): void => {
       this.asking = undefined;
+      then?.();
       this.render();
-    });
-    const sure = this.button('Yes', () => {
-      this.asking = undefined;
-      yes();
-      this.render();
-    });
-    sure.className = 'go';
-    this.panel.append(this.text(question, 'warning'), this.actions(no, sure));
-    sure.focus();
+    };
+    return {
+      body: [this.text(question, 'warning')],
+      foot: [this.button('No', answer()), this.goButton('Yes', answer(yes))],
+      news: '',
+      hint: '',
+    };
   }
 
-  /** The panel's title, with room beside it for a button. A screen reader calls the panel by it. */
-  protected heading(words: string): HTMLElement {
-    this.panel.setAttribute('aria-label', words);
-    const title = document.createElement('h1');
-    title.textContent = words;
-    const top = document.createElement('div');
-    top.className = 'top';
-    top.append(title);
-    return top;
+  // --------------------------------------------------------------------- the rows
+
+  /** Shows all there is to say of a row, in place of the list. */
+  private read(row: Row): void {
+    this.reading = {
+      key: row.key ?? row.name,
+      page: this.page,
+      scrolled: this.scroller.scrollTop,
+    };
+    this.note = '';
+    this.render();
+    this.scroller.scrollTop = 0;
   }
 
-  protected tabs<T extends string>(
-    ids: readonly T[],
-    names: Readonly<Record<T, string>>,
-    chosen: T,
-    choose: (id: T) => void,
-  ): HTMLElement {
-    const tabs = document.createElement('div');
-    tabs.className = 'tabs';
-    tabs.setAttribute('role', 'tablist');
-    for (const id of ids) {
-      const tab = this.button(names[id], () => {
-        choose(id);
-        this.asking = undefined;
-        this.note = '';
-        this.render();
-      });
-      tab.setAttribute('role', 'tab');
-      tab.setAttribute('aria-selected', String(chosen === id));
-      tabs.append(tab);
-    }
-    return tabs;
+  private stopReading(): void {
+    const scrolled = this.reading?.scrolled ?? 0;
+    this.reading = undefined;
+    this.note = '';
+    this.render();
+    this.scroller.scrollTop = scrolled;
   }
 
-  /** A row with a picture, a name, lines under it and buttons. */
-  protected row(
-    picture: HTMLElement | undefined,
-    name: string,
-    details: readonly string[],
-    ...buttons: HTMLElement[]
-  ): HTMLElement {
-    const row = document.createElement('div');
-    row.className = 'item';
-    const words = document.createElement('div');
+  /** The columns, for the list as a whole: as wide as the widest picture and the most buttons need. */
+  private setColumns(rows: readonly Row[], page: ListPage): void {
+    const { scroller: list } = this;
+    const most = (of: (row: Row) => number): number => Math.max(0, ...rows.map(of));
+    // Rounded up, so that the column is the same for pictures nearly of one size.
+    const wide = Math.ceil(most(({ picture }) => pixels(picture, 'width')) / 12) * 12;
+    const high = most(({ picture }) => pixels(picture, 'height'));
+    const buttons = page.sides ?? most((row) => row.buttons?.length ?? 0);
+    const hasSide = buttons > 0 || rows.some(({ count }) => count !== undefined);
+    list.classList.toggle('pictures', wide > 0);
+    list.classList.toggle('sides', hasSide);
+    list.classList.toggle('close', buttons > 1);
+    list.classList.toggle('packed', page.packed ?? rows.some(({ packs }) => packs !== undefined));
+    list.style.setProperty('--row-lines', `${page.lines ?? 3}`);
+    list.style.setProperty('--picture', `${wide}px`);
+    list.style.setProperty('--picture-high', `${high}px`);
+    list.style.setProperty(
+      '--packs',
+      `${Math.max(
+        1,
+        most((row) => row.packs?.length ?? 0),
+      )}`,
+    );
+    list.style.setProperty('--buttons', `${Math.max(1, buttons)}`);
+    list.style.setProperty('--side', SIDES[Math.min(3, buttons)] ?? SIDES[1]);
+  }
+
+  /** A row as it stands in the list. */
+  private rowOf(row: Row): HTMLElement {
+    const { scroller: list } = this;
+    const box = document.createElement('div');
+    box.className = `item${row.locked ? ' locked' : ''}${row.className ? ` ${row.className}` : ''}`;
+    if (list.classList.contains('pictures')) box.append(place(row.picture));
+    const words = this.button('', row.press ?? (() => this.read(row)));
     words.className = 'words';
-    words.append(this.text(name, 'name'), ...details.map((line) => this.text(line, 'detail')));
-    row.append(...(picture ? [picture] : []), words, ...buttons);
-    return row;
+    words.disabled = row.off === true;
+    words.append(this.linesOf(row));
+    box.append(words);
+    if (list.classList.contains('sides')) {
+      const side = document.createElement('div');
+      side.className = 'side';
+      const does = document.createElement('div');
+      does.className = 'does';
+      does.append(...(row.buttons ?? []));
+      side.append(countOf(row), ...(row.buttons?.length ? [does] : []));
+      box.append(side);
+    }
+    if (row.packs) box.append(this.packs(...row.packs));
+    return box;
   }
 
-  /** A row for something the player cannot have yet, and why. */
-  protected lockedRow(
-    picture: HTMLElement | undefined,
-    name: string,
-    details: readonly string[],
-  ): HTMLElement {
-    const row = this.row(picture, name, details);
-    row.classList.add('locked');
-    return row;
+  /** All of a row: its picture, its name, every line whole and its amounts to choose from. */
+  private whole(row: Row): HTMLElement {
+    const box = document.createElement('div');
+    box.className = 'whole';
+    if (row.picture) box.append(place(row.picture));
+    const lines = this.linesOf(row);
+    box.append(lines);
+    if (row.count !== undefined) lines.querySelector('.name')?.after(countOf(row));
+    if (row.packs) box.append(this.packs(...row.packs));
+    return box;
+  }
+
+  private linesOf({ name, fishId, thing, details = [] }: Row): HTMLElement {
+    const lines = document.createElement('span');
+    lines.className = 'lines';
+    const title = document.createElement('span');
+    title.className = 'name';
+    title.textContent = name;
+    if (fishId !== undefined) rateFish(title, fishId);
+    else if (thing) rateThing(title, thing.kind, thing.id);
+    lines.append(
+      title,
+      ...details.map((one) => {
+        const line = document.createElement('span');
+        line.className = typeof one === 'string' ? 'detail' : one.as;
+        if (typeof one === 'string') line.textContent = one;
+        else line.append(...(one.picture ? [one.picture] : []), one.words);
+        return line;
+      }),
+    );
+    return lines;
+  }
+
+  // --------------------------------------------------------------------- pieces
+
+  /** Tabs that turn a page of this panel, with nothing left of the page before. */
+  protected turns<T extends string>(
+    all: readonly TabLook<T>[],
+    chosen: T | undefined,
+    choose: (id: T) => void,
+  ): HTMLElement[] {
+    return this.tabs(all, chosen, (id) => {
+      choose(id);
+      this.asking = undefined;
+      this.reading = undefined;
+      this.note = '';
+      this.render();
+    });
+  }
+
+  /** The name of a part of the list, over its rows. */
+  protected group(words: string): HTMLElement {
+    const line = document.createElement('h2');
+    line.className = 'group';
+    line.textContent = words;
+    return line;
   }
 
   /** The button that takes something up, or says it is in use. */
@@ -223,11 +393,8 @@ export abstract class ListPanel {
     colors: readonly string[] = GEAR_COLORS,
   ): HTMLCanvasElement | undefined {
     if (!sprite) return undefined;
-    const canvas = document.createElement('canvas');
+    const canvas = spriteCanvas(sprite, colors, ICON_SCALE);
     canvas.className = 'picture';
-    canvas.setAttribute('aria-hidden', 'true');
-    const ratio = window.devicePixelRatio;
-    paint(canvas, sprite, colors, Math.max(1, Math.round(ICON_SCALE * ratio)), ratio);
     return canvas;
   }
 
@@ -235,7 +402,7 @@ export abstract class ListPanel {
   protected modelPicture(
     picture: Promise<ImageData | undefined>,
     { width, height }: { width: number; height: number },
-    scale = PICTURE_SCALE,
+    scale = pictureScale(),
   ): HTMLCanvasElement {
     const canvas = document.createElement('canvas');
     canvas.className = 'picture';
@@ -259,31 +426,34 @@ export abstract class ListPanel {
     return canvas;
   }
 
-  protected actions(...buttons: HTMLButtonElement[]): HTMLElement {
+  /** Buttons one under another across the list, for things to do that need a few words each. */
+  protected choicesOf(...buttons: readonly HTMLElement[]): HTMLElement {
     const box = document.createElement('div');
-    box.className = 'actions';
+    box.className = 'choices';
     box.append(...buttons);
     return box;
   }
 
-  protected listBox(): HTMLElement {
-    const list = document.createElement('div');
-    list.className = 'list';
-    return list;
+  /** Buttons side by side, each as wide as the others. */
+  protected packs(...buttons: readonly HTMLElement[]): HTMLElement {
+    const box = document.createElement('div');
+    box.className = 'packs';
+    box.append(...buttons);
+    return box;
   }
+}
 
-  protected button(text: string, onPress: () => void): HTMLButtonElement {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.textContent = text;
-    button.addEventListener('click', onPress);
-    return button;
-  }
+/** The place of a picture, kept also for a row that has none. */
+function place(picture: HTMLElement | undefined): HTMLElement {
+  const box = document.createElement('div');
+  box.className = 'place';
+  if (picture) box.append(picture);
+  return box;
+}
 
-  protected text(words: string, className?: string): HTMLParagraphElement {
-    const line = document.createElement('p');
-    line.textContent = words;
-    if (className) line.className = className;
-    return line;
-  }
+function countOf({ count }: Row): HTMLElement {
+  const box = document.createElement('div');
+  box.className = 'count';
+  if (count !== undefined) box.append(count);
+  return box;
 }

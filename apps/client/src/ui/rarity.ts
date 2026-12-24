@@ -2,7 +2,6 @@ import {
   FISH,
   type LookStylePart,
   RARITIES,
-  type TieredKind,
   type TierId,
   tierOf,
   tierOfLook,
@@ -122,8 +121,11 @@ export const rateFish = <T extends HTMLElement>(line: T, fishId: string): T =>
   rate(line, rarityOfFish(fishId));
 
 /** The same for a line that names a rod, a bait, a part or anything else one can own. */
-export const rateThing = <T extends HTMLElement>(line: T, kind: TieredKind, id: string): T =>
-  rate(line, tierOf(kind, id));
+export const rateThing = <T extends HTMLElement>(
+  line: T,
+  kind: Parameters<typeof tierOf>[0],
+  id: string,
+): T => rate(line, tierOf(kind, id));
 
 /** The same for a line that names a style of a part of the player's look. */
 export const rateLook = <T extends HTMLElement>(line: T, part: LookStylePart, style: string): T =>
@@ -137,7 +139,11 @@ export function rateRow<T extends HTMLElement>(row: T, fishId: string): T {
 }
 
 /** The same for a row that names a thing. */
-export function rateThingRow<T extends HTMLElement>(row: T, kind: TieredKind, id: string): T {
+export function rateThingRow<T extends HTMLElement>(
+  row: T,
+  kind: Parameters<typeof tierOf>[0],
+  id: string,
+): T {
   const name = row.querySelector<HTMLElement>('.name');
   if (name) rateThing(name, kind, id);
   return row;

@@ -7,7 +7,9 @@ import type {
   Privacy,
   ReportReason,
 } from '@fishly/shared';
-import { ListPanel } from './ListPanel';
+import type { Kept, TabLook } from './GameWindow';
+import { type ListPage, ListPanel, type Row } from './ListPanel';
+import type { PeopleTab as AnyTab } from './peopleTabs';
 import { toldWords } from './tradeWords';
 
 export const PEOPLE_PROBLEMS: Record<PeopleProblem, string> = {
@@ -53,9 +55,10 @@ export interface PeoplePanelOptions {
   /** The friend the marker leads to, by their id in the room, and a way to choose one or none. */
   finding: () => string | undefined;
   find: (friend: { playerId: string; name: string } | undefined) => void;
+  /** The tabs, which the guild's panel shares, and going to one of those there. */
+  tabs: () => TabLook<AnyTab>[];
+  guild: (tab: Exclude<AnyTab, PeopleTab>) => void;
   /** Asks for the player's past trades, and reports one of them. */
-  /** Goes to the guild, which has a panel of its own under the same tabs. */
-  guild: () => void;
   askPast: () => void;
   reportTrade: (tradeId: string, reason: ReportReason) => void;
 }
@@ -158,56 +161,45 @@ export class PeoplePanel extends ListPanel {
     if (typing && this.name.isConnected) this.name.focus({ preventScroll: true });
   }
 
-  protected override draw(): void {
-    if (this.past) {
-      this.drawPast(this.past);
-      return;
-    }
-    if (this.chosen) {
-      this.drawPlayer(this.chosen);
-      return;
-    }
-    const asks = this.waiting;
-    this.panel.append(
-      this.heading('People'),
-      this.tabs(
-        ['here', 'friends', 'guild'],
-        {
-          here: 'Here',
-          friends: asks > 0 ? `Friends (${asks})` : 'Friends',
-          guild: 'Guild',
-        },
-        this.tab as PeopleTab | 'guild',
-        (tab) => {
-          if (tab === 'guild') this.options.guild();
-          else this.tab = tab;
-        },
-      ),
-    );
-    if (this.asking) this.drawAsking(this.asking);
-    else if (this.tab === 'here') this.drawHere();
-    else this.drawFriends();
-    this.drawFoot(
-      this.button('Past trades', () => {
-        this.past = 'looking';
-        this.wrong = undefined;
-        this.note = '';
-        this.options.askPast();
-        this.render();
-      }),
-      this.button('Close', () => this.close()),
-    );
+  protected override get kept(): Kept {
+    return { tabs: true };
   }
 
-  private drawPast(past: readonly PastTrade[] | 'looking'): void {
-    this.panel.append(this.heading('Past trades'));
-    const list = this.addList();
-    if (past === 'looking') list.append(this.text('Looking...'));
-    else if (past.length === 0) list.append(this.text('No trades in the last thirty days.'));
+  protected override draw(): ListPage {
+    const tabs = this.turns(this.options.tabs(), this.tab, (tab) => {
+      this.past = undefined;
+      this.chosen = undefined;
+      this.reporting = false;
+      if (tab === 'here' || tab === 'friends') this.tab = tab;
+      else this.options.guild(tab);
+    });
+    if (this.past) return { ...this.drawPast(this.past), tabs };
+    if (this.chosen) return { ...this.drawPlayer(this.chosen), tabs };
+    const past = this.button('Past trades', () => {
+      this.past = 'looking';
+      this.wrong = undefined;
+      this.note = '';
+      this.options.askPast();
+      this.render();
+    });
+    return {
+      title: this.tab === 'here' ? 'Here' : 'Friends',
+      of: 'People',
+      tabs,
+      ...(this.tab === 'here'
+        ? { body: this.drawHere(), lines: 2 as const }
+        : { body: this.drawFriends(), sides: 2 as const }),
+      foot: [past, this.closing()],
+    };
+  }
+
+  private drawPast(past: readonly PastTrade[] | 'looking'): ListPage {
+    const body: (Row | HTMLElement)[] = [];
+    if (past === 'looking') body.push(this.text('Looking...'));
+    else if (past.length === 0) body.push(this.text('No trades in the last thirty days.'));
     else {
       for (const { id, at, name, gave, got } of past) {
         const day = new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
-        const lines = [day, `You gave: ${toldWords(gave)}`, `You got: ${toldWords(got)}`];
         const report = this.button('Report', () => {
           this.wrong = id;
           this.render();
@@ -216,137 +208,124 @@ export class PeoplePanel extends ListPanel {
           'aria-label',
           `Report the trade with ${name ?? 'a player who is gone'}`,
         );
-        const row = this.row(undefined, name ?? 'A player who is gone', lines);
-        if (this.wrong === id) {
-          const reasons = document.createElement('div');
-          reasons.className = 'packs';
-          for (const [words, reason] of [
-            ['They cheated me', 'cheating'],
-            ['Something else', 'other'],
-          ] as const) {
-            reasons.append(
-              this.button(words, () => {
-                this.wrong = undefined;
-                this.options.reportTrade(id, reason);
-              }),
-            );
-          }
-          row.append(reasons);
-        } else if (name !== undefined) row.append(report);
-        list.append(row);
+        body.push({
+          key: id,
+          name: name ?? 'A player who is gone',
+          details: [day, `You gave: ${toldWords(gave)}`, `You got: ${toldWords(got)}`],
+          buttons: name === undefined ? [] : [report],
+        });
       }
-      list.append(
-        this.text(
-          'A trade is for good, and the game gives nothing back. A report is read by a person.',
-        ),
-      );
     }
-    this.drawFoot(
-      this.button('Back', () => {
-        this.past = undefined;
-        this.note = '';
-        this.render();
-      }),
-      this.button('Close', () => this.close()),
-    );
+    const reported = past !== 'looking' && past.find(({ id }) => id === this.wrong);
+    if (reported) return this.drawWrong(reported);
+    const back = this.button('Back', () => {
+      this.past = undefined;
+      this.note = '';
+      this.render();
+    });
+    return {
+      title: 'Past trades',
+      sides: 1,
+      body,
+      hint: 'A trade is for good. A person reads each report.',
+      foot: [back, this.closing()],
+    };
   }
 
-  private drawFoot(...buttons: HTMLButtonElement[]): void {
-    if (this.note) this.panel.append(this.text(this.note, 'warning'));
-    this.panel.append(this.actions(...buttons));
+  /** What was wrong with a trade that is being reported. */
+  private drawWrong({ id, name = 'a player' }: PastTrade): ListPage {
+    const reasons = [
+      ['They cheated me', 'cheating'],
+      ['Something else', 'other'],
+    ] as const;
+    const back = this.button('Back', () => {
+      this.wrong = undefined;
+      this.render();
+    });
+    return {
+      title: 'Report a trade',
+      body: [this.text(`What was wrong with the trade with ${name}?`)],
+      choices: reasons.map(([words, reason]) =>
+        this.button(words, () => {
+          this.wrong = undefined;
+          this.options.reportTrade(id, reason);
+          this.render();
+        }),
+      ),
+      foot: [back, this.closing()],
+    };
   }
 
-  private addList(): HTMLElement {
-    const list = this.listBox();
-    this.panel.append(list);
-    return list;
-  }
-
-  private drawHere(): void {
+  private drawHere(): (Row | HTMLElement)[] {
     const here = this.options.here().sort((a, b) => a.away - b.away);
     for (const { id, name } of here) this.rows.set(id, name);
-    const list = this.addList();
-    if (this.rows.size === 0) list.append(this.text('You have this sea to yourself just now.'));
-    for (const [id, name] of this.rows) {
+    if (this.rows.size === 0) return [this.text('You have this sea to yourself just now.')];
+    return [...this.rows].map(([id, name]): Row => {
       const player = here.find((one) => one.id === id);
-      const friend = this.isFriend(id) ? ['A friend'] : [];
-      if (!player) {
-        list.append(this.lockedRow(undefined, name, ['Has left']));
-        continue;
-      }
-      const row = this.button('', () => {
-        this.chosen = player;
-        this.reporting = false;
-        this.note = '';
-        this.render();
-      });
-      row.className = 'person';
-      row.append(this.text(name, 'name'), ...friend.map((line) => this.text(line, 'detail')));
-      list.append(row);
-    }
+      if (!player) return { key: id, name, details: ['Has left'], locked: true, off: true };
+      return {
+        key: id,
+        name,
+        details: this.isFriend(id) ? ['A friend'] : [],
+        press: () => {
+          this.chosen = player;
+          this.reporting = false;
+          this.note = '';
+          this.render();
+        },
+      };
+    });
   }
 
   /** Everything that can be done about one player, each on a row of its own. */
-  private drawPlayer(player: Here): void {
-    this.panel.append(this.heading(player.name));
+  private drawPlayer(player: Here): ListPage {
     const isHere = this.options.here().some(({ id }) => id === player.id);
     const back = this.button('Back', () => {
       if (this.reporting) this.reporting = false;
       else this.chosen = undefined;
-      this.asking = undefined;
       this.note = '';
       this.render();
     });
-    if (this.asking) this.drawAsking(this.asking);
-    else if (!isHere) this.panel.append(this.text('They are not here any more.'));
-    else {
-      const list = this.addList();
-      list.classList.add('choices');
-      if (this.reporting) this.drawReasons(list, player);
-      else {
-        for (const { label, why, sure, press } of this.options.acts(player)) {
-          const act = (): void => {
-            press();
-            this.render();
-          };
-          const button = this.button(why ? `${label}: ${why}` : label, () =>
-            sure ? this.ask(sure, act) : act(),
-          );
-          button.disabled = why !== undefined;
-          list.append(button);
-        }
-        list.append(
-          this.button('Report', () => {
-            this.reporting = true;
-            this.note = '';
-            this.render();
-          }),
-        );
-      }
-    }
-    this.drawFoot(
-      back,
-      this.button('Close', () => this.close()),
-    );
+    const page = { title: player.name, foot: [back, this.closing()] };
+    if (!isHere) return { ...page, body: [this.text('They are not here any more.')] };
+    if (this.reporting) return { ...page, ...this.reasons(player) };
+    const acts = this.options.acts(player).map(({ label, why, sure, press }) => {
+      const act = (): void => {
+        press();
+        this.render();
+      };
+      const button = this.button(why ? `${label}: ${why}` : label, () =>
+        sure ? this.ask(sure, act) : act(),
+      );
+      button.disabled = why !== undefined;
+      return button;
+    });
+    const report = this.button('Report', () => {
+      this.reporting = true;
+      this.note = '';
+      this.render();
+    });
+    return { ...page, body: [this.choicesOf(...acts, report)] };
   }
 
-  private drawReasons(list: HTMLElement, player: Here): void {
-    const report = (label: string, kind: 'name' | 'play', reason: ReportReason): void => {
-      list.append(
-        this.button(label, () => {
-          this.options.request({ type: 'report', playerId: player.id, kind, reason });
-          this.reporting = false;
-          this.render();
-        }),
-      );
+  private reasons(player: Here): Pick<ListPage, 'body'> {
+    const report = (label: string, kind: 'name' | 'play', reason: ReportReason) =>
+      this.button(label, () => {
+        this.options.request({ type: 'report', playerId: player.id, kind, reason });
+        this.reporting = false;
+        this.render();
+      });
+    return {
+      body: [
+        this.text('What is wrong? To report something they said, choose their line in chat.'),
+        this.choicesOf(
+          report('Their name is rude or hurtful', 'name', 'rude'),
+          report('Their name passes for somebody else', 'name', 'other'),
+          report('They play by a script or cheat', 'play', 'cheating'),
+          report('They spoil the game for others', 'play', 'other'),
+        ),
+      ],
     };
-    list.append(
-      this.text('What is wrong? To report something they said, choose their line in chat.'),
-    );
-    report('Their name is rude or hurtful', 'name', 'rude');
-    report('Their name passes for somebody else', 'name', 'other');
-    report('They play by a script or cheat', 'play', 'cheating');
-    report('They spoil the game for others', 'play', 'other');
   }
 
   private askByName(): void {
@@ -356,23 +335,25 @@ export class PeoplePanel extends ListPanel {
     this.options.request({ type: 'askName', name });
   }
 
-  private drawFriends(): void {
-    const list = this.addList();
+  private drawFriends(): (Row | HTMLElement)[] {
     const { people } = this;
-    if (!people) {
-      list.append(this.text('Looking...'));
-      return;
-    }
+    if (!people) return [this.text('Looking...')];
     const { friends, asks, sent } = people;
+    const bar = document.createElement('div');
+    bar.className = 'search';
+    bar.append(
+      this.name,
+      this.button('Ask', () => this.askByName()),
+    );
+    const body: (Row | HTMLElement)[] = [bar];
     for (const { id, name } of asks) {
       const answer = (yes: boolean) => (): void => {
         this.options.request({ type: 'answer', id, yes });
       };
-      const [no, yes] = [this.button('No', answer(false)), this.button('Yes', answer(true))];
+      const [no, yes] = [this.button('No', answer(false)), this.goButton('Yes', answer(true))];
       no.setAttribute('aria-label', `No to ${name}`);
       yes.setAttribute('aria-label', `Yes to ${name}`);
-      yes.className = 'go';
-      list.append(this.row(undefined, name, ['Wants to be friends'], no, yes));
+      body.push({ key: `ask ${id}`, name, details: ['Wants to be friends'], buttons: [no, yes] });
     }
     const rank = { here: 0, elsewhere: 1, away: 2 } as const;
     for (const { id } of [...friends].sort((a, b) => rank[a.where] - rank[b.where])) {
@@ -380,29 +361,23 @@ export class PeoplePanel extends ListPanel {
     }
     for (const id of this.friendRows) {
       const friend = friends.find((one) => one.id === id);
-      if (friend) list.append(this.friendRow(friend));
+      if (friend) body.push(this.friendRow(friend));
     }
     if (friends.length === 0 && asks.length === 0) {
-      list.append(
-        this.text('No friends yet. Press somebody under Here, or type the name of a player below.'),
+      body.push(
+        this.text('No friends yet. Press somebody under Here, or type the name of a player above.'),
       );
     }
-    if (sent.length > 0) list.append(this.text('Asked, and not answered', 'label'));
+    if (sent.length > 0) body.push(this.group('Asked, and not answered'));
     for (const { id, name } of sent) {
-      const back = this.button('Take back', () => this.options.request({ type: 'end', id }));
+      const back = this.button('Undo', () => this.options.request({ type: 'end', id }));
       back.setAttribute('aria-label', `Take back the ask to ${name}`);
-      list.append(this.row(undefined, name, [], back));
+      body.push({ key: `sent ${id}`, name, buttons: [back] });
     }
-    const bar = document.createElement('div');
-    bar.className = 'search';
-    bar.append(
-      this.name,
-      this.button('Ask', () => this.askByName()),
-    );
-    this.panel.append(bar);
+    return body;
   }
 
-  private friendRow({ id, name, where, joins, playerId }: FriendView): HTMLElement {
+  private friendRow({ id, name, where, joins, playerId }: FriendView): Row {
     const words = { here: 'In this sea', elsewhere: 'In another sea', away: 'Offline' }[where];
     const buttons: HTMLElement[] = [];
     if (where === 'here' && playerId) {
@@ -414,11 +389,9 @@ export class PeoplePanel extends ListPanel {
       });
       find.setAttribute('aria-label', found ? `Stop finding ${name}` : `Find ${name}`);
       buttons.push(find);
-    }
-    if (joins) {
-      const join = this.button('Join', () => this.options.request({ type: 'join', id }));
+    } else if (joins) {
+      const join = this.goButton('Join', () => this.options.request({ type: 'join', id }));
       join.setAttribute('aria-label', `Join ${name}`);
-      join.className = 'go';
       buttons.push(join);
     }
     const end = this.button('End', () =>
@@ -427,6 +400,6 @@ export class PeoplePanel extends ListPanel {
       ),
     );
     end.setAttribute('aria-label', `End your friendship with ${name}`);
-    return this.row(undefined, name, [words], ...buttons, end);
+    return { key: id, name, details: [words], buttons: [...buttons, end] };
   }
 }

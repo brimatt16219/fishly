@@ -10,7 +10,8 @@ import {
   whyNoSwap,
 } from '@fishly/shared';
 import { doesWords, madeName } from '../ui/benchWords';
-import { ListPanel } from '../ui/ListPanel';
+import type { Kept } from '../ui/GameWindow';
+import { type ListPage, ListPanel, type Row } from '../ui/ListPanel';
 import { minutesWords } from '../ui/ShrinePanel';
 
 export const SWAP_PROBLEMS: Readonly<Record<SwapProblem, string>> = {
@@ -97,60 +98,63 @@ export class SwapPanel extends ListPanel {
     });
   }
 
-  protected override draw(): void {
-    this.shown = this.options.stay();
-    const keeper = RAFTMARKET.people.find(({ id }) => id === this.person);
-    this.panel.append(
-      this.heading(keeper?.name ?? 'Raftmarket'),
-      this.text('No coins here, only fish. What is wanted changes at every berth.', 'hint'),
-    );
-    if (this.asking) {
-      this.drawAsking(this.asking);
-      return;
-    }
-    const list = this.listBox();
-    const { bag } = this;
-    for (const swap of bag ? RAFTMARKET.swaps : []) {
-      if (bag && swap.person === this.person) list.append(this.swapRow(swap, bag));
-    }
-    this.panel.append(list);
-    const notice = this.options.notice();
-    if (notice) {
-      this.panel.append(
-        this.text(`Here for ${minutesWords(notice.left)} more, then ${notice.next}.`, 'summary'),
-      );
-    }
-    if (this.note) this.panel.append(this.text(this.note, 'warning'));
-    this.panel.append(this.actions(this.button('Close', () => this.close())));
+  protected override get kept(): Kept {
+    return { line: true };
   }
 
-  private swapRow(swap: Swap, bag: BagView): HTMLElement {
+  protected override draw(): ListPage {
+    this.shown = this.options.stay();
+    const keeper = RAFTMARKET.people.find(({ id }) => id === this.person);
+    const { bag } = this;
+    const notice = this.options.notice();
+    return {
+      title: keeper?.name ?? 'Raftmarket',
+      line: notice && `${minutesWords(notice.left)} more, then ${notice.next}`,
+      sides: 1,
+      body: bag
+        ? RAFTMARKET.swaps
+            .filter(({ person }) => person === this.person)
+            .map((swap) => this.swapRow(swap, bag))
+        : [],
+      hint: 'No coins here, only fish. What is wanted changes at every berth.',
+    };
+  }
+
+  private swapRow(swap: Swap, bag: BagView): Row {
     const want = wantOf(swap, this.shown);
     const has = toHandOver(bag.fish, want.fish).length;
     const problem = this.problemOf(swap, bag);
     const makes = { makes: swap.gives };
+    const thing = { kind: swap.gives.kind, id: swap.gives.id };
     const name = madeName(makes);
     const picture = this.options.picture(makes);
     const does = swap.gives.kind === 'bait' ? doesWords(makes, bag) : [];
-    if (problem === 'owned') return this.lockedRow(picture, name, [...does, 'Yours']);
-    const row = this.row(picture, name, does);
-    const words = row.querySelector('.words');
-    const line = this.text(
-      `${nameOf(want.fish)} ${Math.min(has, want.count)}/${want.count}`,
-      has < want.count ? 'taken short' : 'taken',
-    );
-    words?.append(line);
-    if (problem === 'full') words?.append(this.text(SWAP_PROBLEMS.full, 'detail'));
-    const give = this.button('Swap', () => {
+    if (problem === 'owned') {
+      return { key: swap.id, picture, name, thing, count: 'Yours', details: does, locked: true };
+    }
+    const give = this.goButton('Swap', () => {
       const fish = `${want.count} ${nameOf(want.fish)}`;
       this.ask(`Give ${fish} for ${name}?`, () =>
         this.options.request({ swap: swap.id, stay: this.shown }),
       );
     });
-    give.classList.add('go');
     give.disabled = problem !== undefined;
     give.setAttribute('aria-label', `Swap for ${name}`);
-    row.append(give);
-    return row;
+    return {
+      key: swap.id,
+      picture,
+      name,
+      thing,
+      count: `${Math.min(has, want.count)}/${want.count}`,
+      details: [
+        {
+          words: `For ${want.count} ${nameOf(want.fish)}`,
+          as: has < want.count ? 'taken short' : 'taken',
+        },
+        ...(problem === 'full' ? [SWAP_PROBLEMS.full] : []),
+        ...does,
+      ],
+      buttons: [give],
+    };
   }
 }

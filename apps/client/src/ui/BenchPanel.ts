@@ -11,6 +11,7 @@ import {
   MOST_BAIT,
   whyNot,
 } from '@fishly/shared';
+import { areaPicture } from './areaPictures';
 import {
   BENCH_PROBLEMS,
   benchPages,
@@ -25,8 +26,9 @@ import {
   takenBy,
 } from './benchWords';
 import { smallIcon } from './cameWith';
+import { coinCount, type Kept, type TabLook } from './GameWindow';
 import { earnWords } from './gear';
-import { coins, ListPanel } from './ListPanel';
+import { type Detail, type ListPage, ListPanel, type Row } from './ListPanel';
 import { areaName } from './pouchWords';
 
 export interface BenchPanelOptions {
@@ -40,14 +42,6 @@ export interface BenchPanelOptions {
   /** Something was made. */
   made: (recipe: Recipe) => void;
 }
-
-/** The names of the pages, short enough for a row of tabs on a phone. */
-const PAGE_NAMES: Partial<Record<AreaId, string>> = {
-  lanternquay: 'Quay',
-  'open-sea': 'Sea',
-  'coral-steps': 'Coral',
-  'mistmere-fen': 'Fen',
-};
 
 /**
  * The workbench: every recipe there is, a page for each area, also those far above
@@ -139,88 +133,88 @@ export class BenchPanel extends ListPanel {
     }
   }
 
-  protected override draw(): void {
-    const { bag, making } = this;
-    if (!bag) {
-      this.panel.append(this.heading('Workbench'), this.text('Not connected to the game server.'));
-      this.panel.append(this.actions(this.button('Close', () => this.close())));
-      return;
-    }
-    if (making) {
-      this.drawMaking(making, bag);
-      return;
-    }
-    this.panel.append(this.heading('Workbench'), this.text(coins(bag.coins), 'summary'));
-    const pages = benchPages();
-    const names = Object.fromEntries(
-      pages.map((id) => [id, PAGE_NAMES[id] ?? areaName(id)]),
-    ) as Record<AreaId, string>;
-    this.panel.append(
-      this.tabs(pages, names, this.area, (id) => {
-        this.area = id;
-      }),
-    );
-    const list = this.listBox();
-    const recipes = RECIPES.filter(({ area }) => area === this.area);
-    const inOrder = inBenchOrder(recipes, (recipe) => this.standOf(recipe, bag));
-    list.append(...inOrder.map((recipe) => this.recipeRow(recipe, bag)));
-    this.panel.append(list);
-    if (this.note) this.panel.append(this.text(this.note, 'warning'));
-    else this.panel.append(this.text('Parts come up beside the fish you land.', 'hint'));
-    this.panel.append(this.actions(this.button('Close', () => this.close())));
+  protected override get kept(): Kept {
+    return { tabs: true, line: true };
   }
 
-  private recipeRow(recipe: Recipe, bag: BagView): HTMLElement {
+  protected override draw(): ListPage {
+    const { bag, making } = this;
+    if (!bag) {
+      return { title: 'Workbench', body: [this.text('Not connected to the game server.')] };
+    }
+    const looks = benchPages().map(
+      (id): TabLook<AreaId> => ({ id, name: areaName(id), picture: areaPicture(id) }),
+    );
+    const tabs = this.turns(looks, this.area, (id) => {
+      this.area = id;
+      this.making = undefined;
+    });
+    if (making) return { ...this.drawMaking(making, bag), tabs };
+    const recipes = RECIPES.filter(({ area }) => area === this.area);
+    const inOrder = inBenchOrder(recipes, (recipe) => this.standOf(recipe, bag));
+    return {
+      title: areaName(this.area),
+      of: 'Workbench',
+      tabs,
+      purse: bag.coins,
+      packed: true,
+      body: inOrder.map((recipe) => this.recipeRow(recipe, bag)),
+      hint: 'Parts come up beside the fish you land.',
+    };
+  }
+
+  private recipeRow(recipe: Recipe, bag: BagView): Row {
     const stand = this.standOf(recipe, bag);
-    const name = `${madeName(recipe)}   ${kindWords(recipe)}`;
+    const name = madeName(recipe);
     const does = doesWords(recipe, bag).filter(Boolean);
     const picture = this.options.picture(recipe);
-    if (stand === 'made') return this.lockedRow(picture, name, [...does, 'Yours']);
-    const row =
-      stand === 'level'
-        ? this.lockedRow(picture, name, [`Opens at level ${recipe.level}`, ...does])
-        : this.row(picture, name, does);
-    const words = row.querySelector('.words');
-    words?.append(...takenBy(recipe, 1, bag).map((one) => this.takenLine(one)));
-    if (recipe.coins > 0) words?.append(this.text(coins(recipe.coins), 'detail'));
-    if (recipe.needs) words?.append(this.needsLine(recipe.needs));
-
+    const kind = kindWords(recipe);
+    const { kind: makes, id } = recipe.makes;
+    const base = { key: recipe.id, picture, name, thing: { kind: makes, id } };
+    if (stand === 'made') {
+      return { ...base, count: 'Yours', details: [kind, ...does], locked: true };
+    }
     const followed = bag.recipe === recipe.id;
     const follow = this.button(followed ? 'Unfollow' : 'Follow', () =>
       this.options.request({ type: 'follow', recipeId: followed ? null : recipe.id }),
     );
     follow.setAttribute('aria-pressed', String(followed));
     follow.setAttribute('aria-label', `${followed ? 'Stop following' : 'Follow'} ${name}`);
-    const buttons = document.createElement('div');
-    buttons.className = 'packs';
-    if (stand !== 'level') {
-      const make = this.button('Make', () => {
-        this.making = { recipe, times: 1 };
-        this.note = '';
-        this.render();
-      });
-      make.classList.add('go');
-      make.disabled = stand !== 'ready';
-      make.setAttribute('aria-label', `Make ${name}`);
-      buttons.append(make);
-    }
-    buttons.append(follow);
-    row.append(buttons);
-    return row;
+    const make = this.goButton('Make', () => {
+      this.making = { recipe, times: 1 };
+      this.note = '';
+      this.fromTop();
+      this.render();
+    });
+    make.disabled = stand !== 'ready';
+    make.setAttribute('aria-label', `Make ${name}`);
+    return {
+      ...base,
+      count: recipe.coins > 0 ? coinCount(recipe.coins) : undefined,
+      details: [
+        ...(stand === 'level'
+          ? [{ words: `Opens at level ${recipe.level}`, as: 'todo' } as const]
+          : []),
+        ...takenBy(recipe, 1, bag).map((one) => this.takenLine(one)),
+        ...(recipe.needs ? [this.needsLine(recipe.needs)] : []),
+        kind,
+        ...does,
+      ],
+      packs: [make, follow],
+      locked: stand === 'level',
+    };
   }
 
   /** Such as "Sea Oak 5/8, sure within 12", with the part's picture. */
-  private takenLine({ id, name, have, need, hint }: Taken): HTMLElement {
-    const line = this.text(
-      `${name} ${have.toLocaleString('en-GB')}/${need}${hint ? `, ${hint}` : ''}`,
-      have < need ? 'taken short' : 'taken',
-    );
-    const icon = id === undefined ? undefined : smallIcon(id, 1.5);
-    if (icon) line.prepend(icon);
-    return line;
+  private takenLine({ id, name, have, need, hint }: Taken): Detail {
+    return {
+      words: `${name} ${have.toLocaleString('en-GB')}/${need}${hint ? `, ${hint}` : ''}`,
+      as: have < need ? 'taken short' : 'taken',
+      picture: id === undefined ? undefined : smallIcon(id, 1.5),
+    };
   }
 
-  private needsLine(needs: NonNullable<Recipe['needs']>): HTMLElement {
+  private needsLine(needs: NonNullable<Recipe['needs']>): Detail {
     const { have, need } = earnProgress(
       needs,
       { fish: FISH, book: BOOK },
@@ -228,53 +222,53 @@ export class BenchPanel extends ListPanel {
       this.options.deeds(),
     );
     const words = `First: ${earnWords(needs)}`;
-    if (have >= need) return this.text(`${words}. Done`, 'taken');
-    return this.text(need > 1 ? `${words}: ${have} of ${need}` : words, 'taken short');
+    if (have >= need) return { words: `${words}. Done`, as: 'taken' };
+    return { words: need > 1 ? `${words}: ${have} of ${need}` : words, as: 'taken short' };
   }
 
   /** One question before anything goes: what it takes, and for some things how many. */
-  private drawMaking(making: { recipe: Recipe; times: number }, bag: BagView): void {
+  private drawMaking(making: { recipe: Recipe; times: number }, bag: BagView): ListPage {
     const { recipe, times } = making;
-    this.panel.append(this.heading(`Make ${madeName(recipe, times)}?`));
-    const list = this.listBox();
-    list.append(...takenBy(recipe, times, bag).map((one) => this.takenLine(one)));
-    if (recipe.coins > 0) list.append(this.text(coins(recipe.coins * times)));
-    if (recipe.xp) list.append(this.text(`+${recipe.xp.toLocaleString('en-GB')} XP`, 'detail'));
-    this.panel.append(list);
-    if (isAgain(recipe)) this.panel.append(this.timesStepper(making, bag));
-    if (this.note) this.panel.append(this.text(this.note, 'warning'));
+    const body: HTMLElement[] = takenBy(recipe, times, bag).map((one) => {
+      const { words, as, picture } = this.takenLine(one);
+      const line = this.text(words, as);
+      if (picture) line.prepend(picture);
+      return line;
+    });
+    if (recipe.coins > 0) body.push(coinCount(recipe.coins * times));
+    if (recipe.xp) body.push(this.text(`+${recipe.xp.toLocaleString('en-GB')} XP`, 'label'));
+    if (isAgain(recipe)) body.push(this.timesStepper(making, bag));
     const no = this.button('Not now', () => {
       this.making = undefined;
       this.note = '';
       this.render();
     });
-    const go = this.button('Make', () => {
+    const go = this.goButton('Make', () => {
       this.options.request({ type: 'make', recipeId: recipe.id, times });
     });
-    go.classList.add('go');
     go.disabled = this.problemOf(recipe, times, bag) !== undefined;
-    this.panel.append(this.actions(no, go));
+    return {
+      title: `Make ${madeName(recipe, times)}?`,
+      purse: bag.coins,
+      body,
+      foot: [no, go],
+    };
   }
 
   private timesStepper(making: { recipe: Recipe; times: number }, bag: BagView): HTMLElement {
-    const step = (by: 1 | -1, words: string): HTMLButtonElement => {
-      const button = this.button(by < 0 ? '<' : '>', () => {
+    const can = (times: number): boolean => times >= 1 && times <= MOST_AT_ONCE;
+    const next = making.times + 1;
+    return this.stepper(
+      `${making.times} time${making.times === 1 ? '' : 's'}`,
+      { before: 'One fewer', after: 'One more' },
+      (by) => {
         making.times += by;
         this.render();
-      });
-      const next = making.times + by;
-      button.disabled =
-        next < 1 ||
-        next > MOST_AT_ONCE ||
-        (by > 0 && this.problemOf(making.recipe, next, bag) !== undefined);
-      button.setAttribute('aria-label', words);
-      return button;
-    };
-    const box = document.createElement('div');
-    box.className = 'stepper';
-    const words = this.text(`${making.times} time${making.times === 1 ? '' : 's'}`);
-    words.setAttribute('aria-live', 'polite');
-    box.append(step(-1, 'One fewer'), words, step(1, 'One more'));
-    return box;
+      },
+      {
+        before: can(making.times - 1),
+        after: can(next) && this.problemOf(making.recipe, next, bag) === undefined,
+      },
+    );
   }
 }

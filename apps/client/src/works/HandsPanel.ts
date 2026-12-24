@@ -1,6 +1,6 @@
 import type { TimeOfDay } from '@fishly/content';
 import { type HandsProblem, timeOfDay } from '@fishly/shared';
-import { ListPanel } from '../ui/ListPanel';
+import { type ListPage, ListPanel } from '../ui/ListPanel';
 import { PALETTE } from '../ui/palette';
 import { dialPicture } from './pictures';
 import type { WorksState } from './state';
@@ -33,7 +33,7 @@ export class HandsPanel extends ListPanel {
     private readonly set: (hour: number | null) => void,
     private readonly turned: () => void,
   ) {
-    super('hands');
+    super('hands', 'half');
   }
 
   protected override get page(): string {
@@ -68,10 +68,12 @@ export class HandsPanel extends ListPanel {
     this.close();
   }
 
-  protected override draw(): void {
+  protected override draw(): ListPage {
     const { state } = this;
     const hour = state.trying ?? Math.floor(this.now());
     const dial = this.iconPicture(dialPicture(hour), PALETTE);
+    const words = this.text(hourWords(hour), 'hour');
+    words.setAttribute('aria-live', 'polite');
     const face = document.createElement('div');
     face.className = 'dial';
     const back = this.button('Back', () => this.turn(-1));
@@ -79,27 +81,21 @@ export class HandsPanel extends ListPanel {
     const on = this.button('On', () => this.turn(1));
     on.setAttribute('aria-label', 'An hour on');
     face.append(back, ...(dial ? [dial] : []), on);
-    this.panel.append(
-      this.heading('The setting wheel'),
-      this.text(
-        'Here, and for you alone, it is whatever hour you leave it at. Its fish come for that too, though not as gladly as for the real one.',
-        'hint',
-      ),
-      face,
-      this.text(hourWords(hour), 'summary'),
-    );
-    if (this.note) this.panel.append(this.text(this.note, 'warning'));
-    const go = this.button('Stop it here', () => this.leave(hour));
-    go.className = 'go';
+    const go = this.goButton('Stop it here', () => this.leave(hour));
     go.disabled = state.hands === hour;
     const run = this.button('With the sun', () => this.leave(null));
     run.disabled = state.hands === null;
-    this.panel.append(
-      this.actions(
-        this.button('Close', () => this.close()),
-        run,
-        go,
-      ),
-    );
+    return {
+      title: 'The setting wheel',
+      body: [
+        face,
+        words,
+        this.text(
+          'Here, and for you alone, it is whatever hour you leave it at. Its fish come for that too, though not as gladly as for the real one.',
+          'label',
+        ),
+      ],
+      foot: [this.closing(), run, go],
+    };
   }
 }
