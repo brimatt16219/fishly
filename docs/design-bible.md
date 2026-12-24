@@ -1804,14 +1804,14 @@ Proposed (task 5.66.1): the jungle island, the first step of four. Every name is
 
 **Six parts,** about 200 by 230 m in all, eight heights, each part with a light of its own at every hour:
 
-| Part           | Rules       | Breaks it          | What it is                                                                                                                   |
-| -------------- | ----------- | ------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
-| Under the Leaf | deep green  | umbrella red       | The town: six houses, four stalls and a square under one leaf 48 m wide, propped on poles, with lamps hung from its veins    |
-| The Tangle     | emerald     | one blue flower    | Paths between walls of leaves, ten small clearings with something in each, and a giant tree that fell over the river         |
-| The Pitchers   | lime        | crimson lips       | Four shelves of old stone, 1.6 m each, climbed from side to side, and thirty plants like jugs                                |
-| The Asking     | rust stone  | turquoise water    | A wide wet court, a pool as clear as glass, five shut doors, and for a roof a bowl of stone 19 m wide, turned up to the sky  |
-| The Night Bed  | violet      | white, gold moths  | A garden shut up tight by day. After dusk it opens, bank after bank, and is the only light for 60 m                          |
-| The Dry Yard   | chalk       | one green shoot    | A round of white dust. A bench, a cracked jar, and nothing else                                                              |
+| Part           | Rules      | Breaks it         | What it is                                                                                                                  |
+| -------------- | ---------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Under the Leaf | deep green | umbrella red      | The town: six houses, four stalls and a square under one leaf 48 m wide, propped on poles, with lamps hung from its veins   |
+| The Tangle     | emerald    | one blue flower   | Paths between walls of leaves, ten small clearings with something in each, and a giant tree that fell over the river        |
+| The Pitchers   | lime       | crimson lips      | Four shelves of old stone, 1.6 m each, climbed from side to side, and thirty plants like jugs                               |
+| The Asking     | rust stone | turquoise water   | A wide wet court, a pool as clear as glass, five shut doors, and for a roof a bowl of stone 19 m wide, turned up to the sky |
+| The Night Bed  | violet     | white, gold moths | A garden shut up tight by day. After dusk it opens, bank after bank, and is the only light for 60 m                         |
+| The Dry Yard   | chalk      | one green shoot   | A round of white dust. A bench, a cracked jar, and nothing else                                                             |
 
 At every parting in the Tangle a **blue flower** stands on the side of the temple, and nobody has to know the way.
 
