@@ -40,5 +40,11 @@ export const LASHINGS_SHOW = {
   /** The gulls keep to whoever buys fish. */
   gulls: inSea(polar(wreckAngle('buyer'), 38)),
   pump: { ...inSea(pump.at(-1.4, 5.4)), y: LEVEL.deck + 2.44, turn: pump.turn + 180 },
+  /** The third gangway, at the bow of the square: in, or let down for whom both other crews swear by. */
+  gangway: {
+    ...inSea(onShip(wreckAngle('square')).at(0, 11)),
+    y: LEVEL.deck,
+    turn: onShip(wreckAngle('square')).turn,
+  },
   bell: { ...inSea(KEEL.at(-3.6, KEEL_END + 1.9)), y: 4.1, turn: KEEL.turn + 180 },
 } as const;

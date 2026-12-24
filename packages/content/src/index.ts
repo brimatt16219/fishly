@@ -82,6 +82,8 @@ export { SLEEPER } from './caldera.ts';
 export { CAST_RULES } from './cast.ts';
 export { CHARMS } from './charms.ts';
 export { BEDS } from './cinderbloom.ts';
+export type * from './crewTypes.ts';
+export { CREW_IDS, PARROT_SUBJECTS } from './crewTypes.ts';
 export { CUPS } from './cups.ts';
 export type * from './cupTypes.ts';
 export { DAWDLER, DAWDLER_JOINTS } from './dawdler.ts';
@@ -97,7 +99,23 @@ export { FROST } from './frost.ts';
 export { PERRIN_AT, THAW } from './frostFolk.ts';
 export type * from './frostTypes.ts';
 export {
+  AURA_MOTIONS,
+  type AuraInk,
+  type AuraMotion,
+  BOAT_AURAS,
+  BOAT_WAKES,
+  GEAR_AURA_SHAPES,
+  type GearAura,
+  type GearAuraLayer,
+  type GearAuraShape,
+  LEFT_AURAS,
+  LOOK_AURAS,
+  ROD_AURAS,
+} from './gearAuras.ts';
+export {
   type AltarRules,
+  BAIT_CLASSES,
+  type BaitClass,
   type BenchRules,
   type Drop,
   ENCHANT_POOLS,
@@ -108,9 +126,11 @@ export {
   type MadeKind,
   type NetKind,
   type NetRules,
+  NOTHING_KEPT,
   type Part,
   type Recipe,
   type Relic,
+  type RodKept,
   type StockRules,
   type TrapKind,
   type TrapRules,
@@ -180,6 +200,9 @@ export {
   SUPPER_TALK,
   TOLLS,
 } from './past.ts';
+export { CREW_RULES } from './places/crews/crews.ts';
+export { HAGGLE } from './places/crews/haggle.ts';
+export { PARROT } from './places/crews/people.ts';
 export { LASHINGS_SHOW } from './places/lashings/show.ts';
 export {
   type IsleDisc,

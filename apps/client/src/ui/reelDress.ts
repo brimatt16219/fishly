@@ -166,9 +166,10 @@ export class BarDress {
     return this.bar ? `${this.bar.cap.join('')}${this.picture(seconds)}` : '';
   }
 
-  /** Lets the foot of a dressed bar hang under where the plain one ends, so that the bar stays in its place. */
-  hang(canvas: HTMLCanvasElement, pixel: number, devicePixelRatio: number): void {
-    const under = this.bar ? `${(-DRESSED.foot * pixel) / devicePixelRatio}px` : '';
+  /** Lets the foot of a dressed bar, and `more` pixels under it, hang under where the plain one ends, so that the bar stays in its place. */
+  hang(canvas: HTMLCanvasElement, pixel: number, devicePixelRatio: number, more = 0): void {
+    const foot = (this.bar ? DRESSED.foot : 0) + more;
+    const under = foot > 0 ? `${(-foot * pixel) / devicePixelRatio}px` : '';
     if (canvas.style.marginBottom !== under) canvas.style.marginBottom = under;
     // What is said over the bar makes room for its ornament (index.html).
     canvas.classList.toggle('dressed', this.bar !== undefined);

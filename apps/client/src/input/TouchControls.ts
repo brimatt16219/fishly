@@ -29,6 +29,19 @@ const HOOK = [
   '......###..',
 ] as const;
 
+/** Two marks that close in, as they do on the reel bar at a beat. */
+const BEAT = [
+  '##.......##',
+  '.#.......#.',
+  '.#..###..#.',
+  '.#.#####.#.',
+  '.#.#####.#.',
+  '.#.#####.#.',
+  '.#..###..#.',
+  '.#.......#.',
+  '##.......##',
+] as const;
+
 /** The diving bird, from the side. */
 const BIRD = [
   '...####....',
@@ -115,6 +128,7 @@ export class TouchControls {
   private readonly buttons: PressButton[] = [];
   private readonly turns = document.createElement('div');
   private readonly bird: HTMLCanvasElement;
+  private readonly beat: HTMLCanvasElement;
   private pixel = 3;
   private devicePixelRatio = 1;
   private stickPointer: number | undefined;
@@ -154,6 +168,13 @@ export class TouchControls {
     );
     right.append(turns, hands);
     this.element.append(right);
+    // Where the stick is, for the thumb that has nothing to do in a fight.
+    this.beat = this.addButton('KeyE', 'Pull on the beat', (pressed) =>
+      button(CAST_SIZE, BEAT, pressed),
+    );
+    this.beat.classList.add('beat');
+    this.beat.hidden = true;
+    this.element.append(this.beat);
 
     this.zone.addEventListener('pointerdown', (event) => this.grabStick(event));
     this.zone.addEventListener('pointermove', (event) => this.moveStick(event));
@@ -173,6 +194,14 @@ export class TouchControls {
     if (this.bird.hidden === !there) return;
     this.bird.hidden = !there;
     this.keys.letGo('KeyB');
+  }
+
+  /** Shows the button for a rod's beat in place of the stick, for as long as there is a fight with one. */
+  setBeat(on: boolean): void {
+    if (this.beat.hidden === !on) return;
+    this.beat.hidden = !on;
+    this.stick.hidden = on;
+    this.keys.letGo('KeyE');
   }
 
   get visible(): boolean {

@@ -4,6 +4,7 @@ import { RARITIES } from './rarities.ts';
 import {
   type AreaId,
   type Content,
+  type Crew,
   type Earn,
   type LookStylePart,
   type Quest,
@@ -70,8 +71,11 @@ const CATCHES = 120;
 const OF_ONE = 6;
 /** Catches until one is a Giant, a Shiny or in a new coat, on the whole. */
 const UNTIL = { giant: 65, shiny: 130, coat: 27 } as const;
-/** Hours for a buried chest, a week's card and a landing at a hunt. */
-const HOURS = { chest: 1, card: 10, hunt: 4, asked: 0.25 } as const;
+/**
+ * Hours for a buried chest, a week's card, a landing at a hunt, one of trust with a crew, one good bargain
+ * and one fish that somebody asked for.
+ */
+const HOURS = { chest: 1, card: 10, hunt: 4, trust: 0.1, bargain: 1, asked: 0.25 } as const;
 /** Something that comes up less often than one fish in this many stands a step higher, and two. */
 const SCARCE = { one: 100, two: 1_000 } as const;
 /** The rating at which a guild may buy or is given a thing, for each step from Uncommon on. */
@@ -97,6 +101,7 @@ export type TierContent = Pick<
   | 'bosses'
   | 'charms'
   | 'cups'
+  | 'crews'
   | 'dreams'
   | 'fish'
   | 'guilds'
@@ -255,6 +260,9 @@ export function tiersOf(content: TierContent): Tiers {
         return { level: byHours(earn.kinds * HOURS.hunt), steps: 1 };
       case 'level':
         return { level: earn.level };
+      // Whoever loses many is seldom far on.
+      case 'lost':
+        return { level: 1, steps: 1 };
       // Only ever sent by the maker of the game.
       case 'post':
         return { level: 1, steps: 2 };
@@ -289,6 +297,18 @@ export function tiersOf(content: TierContent): Tiers {
         return { level: levelsOf(content.raftmarket.area).from };
       case 'blown':
         return { level: levelsOf('ember-isles').from };
+      case 'crew': {
+        // The hours of work until then, for the third crew with those of both others before it.
+        const last = (crew: Crew): number => crew.ranks.at(-1)?.trust ?? 0;
+        const crew = content.crews.crews.find((one) => one.id === earn.crew);
+        const before = content.crews.crews.filter(({ id: one }) => crew?.after?.includes(one));
+        const trust = before.reduce((sum, one) => sum + last(one), 0);
+        const own = crew?.ranks[earn.rank - 1]?.trust ?? 0;
+        // A ship is a step over the hours that went into it.
+        return { level: byHours((trust + own) * HOURS.trust), steps: earn.rank === 5 ? 1 : 0 };
+      }
+      case 'bargains':
+        return { level: byHours(earn.count * HOURS.bargain) };
       case 'guildPoints':
         return { level: byHours(earn.points / 100) };
       case 'made':

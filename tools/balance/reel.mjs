@@ -25,7 +25,9 @@ const FIGHTS = 300;
 /** A rod with what it gives of itself at the reel, on a day with nothing about it. */
 function heldBare(rod) {
   const sky = { id: 'none', effects: {} };
-  const gear = gearOf({ rod, enchants: [], charms: [] }, { time: 'day', sky, streak: 0 });
+  // One heart saved, for a rod that saves them; and one that is kind after losses has seen none.
+  const kept = { hearts: 1, falls: 0, meals: 0, turns: 0 };
+  const gear = gearOf({ rod, enchants: [], charms: [], kept }, { time: 'day', sky, streak: 0 });
   return heldAs(gear.stats, gear);
 }
 

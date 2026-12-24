@@ -12,6 +12,7 @@
 import type { BreathRules } from './bellowsTypes.ts';
 import type { BirdOdds, BirdRules } from './birdTypes.ts';
 import type { Boss, BossSecret } from './bossTypes.ts';
+import type { CrewId, CrewRules, HaggleRules, ParrotRules } from './crewTypes.ts';
 import type { CupRules } from './cupTypes.ts';
 import type { DreamRules } from './dreamTypes.ts';
 import type { BedRules, Blown, KilnRules, KiteRules } from './emberTypes.ts';
@@ -51,6 +52,7 @@ import type { RaftmarketRules, StopclockRules, WeighhouseRules } from './tradeTy
 import type { ArchesRules, DawdlerRules } from './wanderTypes.ts';
 
 export type * from './birdTypes.ts';
+export type * from './crewTypes.ts';
 export type * from './cupTypes.ts';
 export type * from './dreamTypes.ts';
 export type * from './frostTypes.ts';
@@ -458,6 +460,8 @@ export interface Rod {
   level: number;
   /** What a player must have done before it is sold to them, besides the coins and its deed (`Quest.opens`). */
   needs?: Earn;
+  /** For one that comes by itself once this is done, as charms do. */
+  earn?: Earn;
   stats: RodStats;
   /** A coat this rod puts on the fish it lands, and how often, whatever the water. */
   coat?: { id: string; chance: number };
@@ -537,6 +541,8 @@ export type Earn =
   | { by: 'rarity'; rarity: RarityId }
   /** So many fish landed, of any kind. */
   | { by: 'catches'; catches: number }
+  /** So many fish that got away in the fight. */
+  | { by: 'lost'; fish: number }
   /** So many species caught as a Giant, or as a Shiny. */
   | { by: 'giant'; species: number }
   | { by: 'shiny'; species: number }
@@ -582,7 +588,11 @@ export type Earn =
   | { by: 'boss'; boss: string; wins: number; unhurt?: true }
   /** One of the great fish of a hunt landed so many times, or so many different ones. */
   | { by: 'hunt'; hunt: string; landings: number }
-  | { by: 'hunts'; kinds: number };
+  | { by: 'hunts'; kinds: number }
+  /** This rank with one of the crews of Lashings (`places/crews`). */
+  | { by: 'crew'; crew: CrewId; rank: number }
+  /** So many things had of Jethro Knockdown for the least he takes. */
+  | { by: 'bargains'; count: number };
 
 /** A few words to wear under one's name, for something other than mastering a fish. */
 export interface Title {
@@ -1276,6 +1286,9 @@ export interface Content {
   walkers: readonly Walker[];
   followers: readonly Follower[];
   hazards: HazardRules;
+  crews: CrewRules;
+  haggle: HaggleRules;
+  parrot: ParrotRules;
 }
 
 // ---------------------------------------------------------------- looks
@@ -1807,6 +1820,8 @@ export type Boat = {
   posts: readonly DeckPost[];
   /** It has sails: two more models, `-set` for under way and `-furled` for lying still. */
   sails?: true;
+  /** One sees through it, and it leaves no wake. */
+  ghost?: true;
 } & ({ soldIn: AreaId; price: number; earn?: undefined } | { soldIn: null; price: 0; earn: Earn });
 
 /** A place where a boat lies when it is called. `turn` is in degrees, 0 with its bow to +z. */
@@ -1972,9 +1987,10 @@ export interface GuideRules {
 /**
  * An errand is one small favour, a chain several steps for one prize, a main
  * quest the tale of a place, a riddle the long one across every island, and a
- * deed the small adventure that a main rod asks for (`deeds.ts`).
+ * deed the small adventure that a main rod asks for (`deeds.ts`). A job is one of a crew's,
+ * which is never in the list of quests and may come again (`crewTypes.ts`).
  */
-export const QUEST_KINDS = ['errand', 'chain', 'main', 'riddle', 'deed'] as const;
+export const QUEST_KINDS = ['errand', 'chain', 'main', 'riddle', 'deed', 'job'] as const;
 export type QuestKind = (typeof QUEST_KINDS)[number];
 
 /** Somewhere a quest leads: a spot in the world, with the height of the ground there. */

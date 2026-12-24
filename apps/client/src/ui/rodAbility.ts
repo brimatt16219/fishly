@@ -1,0 +1,162 @@
+import { FISH, type GearGives, type Rod, type RodKept, VARIANTS } from '@fishly/content';
+import {
+  type BagFish,
+  heatOf,
+  type ReelSetup,
+  type ReelState,
+  rodGrowth,
+  turnsNeeded,
+  untilBeat,
+} from '@fishly/shared';
+import { formatWeight } from '../fishing/format';
+import { coins } from './ListPanel';
+import { CREAM, DARK, GOLD, LIFT, ORANGE, PINK } from './palette';
+import { blank, fill, overlay, type Sprite, stamp } from './pixelArt';
+
+/*
+ * What a rod can do of its own (`packages/content/src/rodAbilities.ts`), shown where the
+ * player looks as it happens: marks that close in on the fish at a beat, and a row of
+ * small things under the reel bar for whatever is counted.
+ */
+
+export type PipKind = 'heart' | 'flame' | 'gull' | 'moon' | 'thumb';
+export interface Pips {
+  kind: PipKind;
+  lit: number;
+  of: number;
+}
+
+/** A beat as the bar shows it: how far the marks stand from the fish, in pixels, and whether now is the moment. */
+export interface BeatMark {
+  apart: number;
+  isNow: boolean;
+}
+
+const PIP_PICTURES: Record<PipKind, { rows: readonly string[]; lit: number }> = {
+  heart: { rows: ['.#.#.', '#####', '#####', '.###.', '..#..'], lit: PINK },
+  flame: { rows: ['..#..', '.##..', '.###.', '#####', '.###.'], lit: ORANGE },
+  gull: { rows: ['.....', '##.##', '#.#.#', '..#..', '.....'], lit: CREAM },
+  moon: { rows: ['.###.', '##...', '#....', '##...', '.###.'], lit: CREAM },
+  thumb: { rows: ['.##..', '.##..', '#####', '####.', '####.'], lit: GOLD },
+};
+const PIP = 5;
+/** Rows that they add under the bar. */
+export const PIPS_TALL = PIP + 4;
+
+/** What of a rod's is counted under the bar during a fight. */
+export function pipsOf(
+  gives: GearGives | undefined,
+  kept: RodKept | undefined,
+  { state, setup }: { state: ReelState; setup: ReelSetup },
+): Pips | undefined {
+  if (setup.hearts && gives?.hearts) {
+    return { kind: 'heart', lit: state.hearts, of: gives.hearts.most };
+  }
+  if (setup.heat) return { kind: 'flame', lit: heatOf(state, setup), of: setup.heat.most };
+  if (!gives || !kept) return undefined;
+  if (gives.falls) return { kind: 'thumb', lit: kept.falls, of: gives.falls.most };
+  if (gives.helper) return { kind: 'gull', lit: kept.turns, of: gives.helper.every };
+  if (gives.leaves) return { kind: 'moon', lit: kept.turns, of: gives.leaves.every };
+  return undefined;
+}
+
+/** Puts them in a row under a drawn bar, in its middle, each with a dark edge. */
+export function withPips(bar: Sprite, { kind, lit, of }: Pips): Sprite {
+  const { rows, lit: colour } = PIP_PICTURES[kind];
+  const out = blank(bar.width, bar.height + PIPS_TALL);
+  overlay(out, bar, 0, 0);
+  const step = PIP + 2;
+  const wide = of * step + 1;
+  const left = Math.floor((bar.width - wide) / 2);
+  const top = bar.height + 1;
+  fill(out, left, top, wide, PIP + 2, DARK);
+  for (let i = 0; i < of; i++) {
+    const picture = stamp(blank(PIP, PIP), rows, i < lit ? colour : LIFT);
+    overlay(out, picture, left + 1 + i * step, top + 1);
+  }
+  return out;
+}
+
+/** Seconds before a beat that its marks come up, and how far from the fish. */
+const COMES = 0.9;
+const FAR = 16;
+
+export function beatMark(state: ReelState, setup: ReelSetup): BeatMark | undefined {
+  const { beat, stepsPerSecond } = setup;
+  const steps = untilBeat(state, setup);
+  if (!beat || steps === undefined || steps > COMES * stepsPerSecond) return undefined;
+  const left = Math.max(0, steps) / (COMES * stepsPerSecond);
+  return { apart: Math.ceil(left * FAR), isNow: Math.abs(steps) <= beat.window };
+}
+
+/**
+ * Two marks that close in on the fish from its sides, over the whole height of the
+ * track: press when they touch it. Dark with a pale core, they show on every bar.
+ */
+export function drawBeat(
+  sprite: Sprite,
+  { apart, isNow }: BeatMark,
+  fish: { left: number; width: number },
+  track: { left: number; right: number; top: number; height: number },
+): void {
+  const { top, height } = track;
+  for (const side of [-1, 1]) {
+    const near = side < 0 ? fish.left - 2 - apart : fish.left + fish.width + 1 + apart;
+    const x = Math.min(track.right - 1, Math.max(track.left, near));
+    fill(sprite, x - 1, top, 3, height, DARK);
+    fill(sprite, x, top, 1, height, isNow ? CREAM : GOLD);
+    // Hooks at its ends that point to the fish.
+    for (const y of [top, top + height - 1]) {
+      const inward = x - side;
+      if (inward >= track.left && inward < track.right) {
+        fill(sprite, inward, y, 1, 1, isNow ? CREAM : GOLD);
+      }
+    }
+  }
+}
+
+const coatName = (id: string): string =>
+  VARIANTS.coats.find((coat) => coat.id === id)?.name ?? 'special';
+const times = (count: number, one: string, more: string): string =>
+  `${count} ${count === 1 ? one : more}`;
+
+/** What the rod in hand remembers, in words, for the bag. */
+export function keptWords({ gives }: Pick<Rod, 'gives'>, kept: RodKept): string[] {
+  if (!gives) return [];
+  const { hearts, falls, helper, leaves, grows } = gives;
+  const words: string[] = [];
+  if (hearts) words.push(`Hearts saved: ${kept.hearts} of ${hearts.most}`);
+  if (falls && kept.falls > 0) {
+    words.push(`After ${times(kept.falls, 'fish', 'fish')} lost, the next reel starts fuller`);
+  }
+  const every = turnsNeeded(gives);
+  if (every !== undefined && (helper || leaves)) {
+    words.push(`Clean catches: ${kept.turns} of ${every}`);
+  }
+  if (grows) {
+    const { name, next } = rodGrowth(gives, kept.meals);
+    const eaten = `Eaten: ${kept.meals} ${coatName(grows.coat)} fish`;
+    const now = name ? `. ${name}` : '';
+    words.push(next === undefined ? `${eaten}${now}` : `${eaten}${now}. ${next} more and it grows`);
+  }
+  return words;
+}
+
+/** The fish that a rod would eat next: the cheapest that it eats and that nobody would miss. */
+export function nextMeal(
+  gives: GearGives | undefined,
+  kept: RodKept | undefined,
+  fish: readonly BagFish[],
+): BagFish | undefined {
+  if (!gives?.grows || rodGrowth(gives, kept?.meals ?? 0).next === undefined) return undefined;
+  const { coat } = gives.grows;
+  return fish
+    .filter((one) => one.coat === coat && !one.favourite && !one.shiny && !one.blessed)
+    .sort((a, b) => a.value - b.value)[0];
+}
+
+export function mealWords(meal: BagFish | undefined, coat: string): string {
+  if (!meal) return `It eats ${coatName(coat)} fish out of your bag, and you have none to spare`;
+  const name = FISH.find(({ id }) => id === meal.fishId)?.name ?? 'fish';
+  return `Feed it: a ${name}, ${formatWeight(meal.grams)}, worth ${coins(meal.value)}`;
+}

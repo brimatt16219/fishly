@@ -59,6 +59,7 @@ import { checkAltarAndWeek } from './validateAltar.ts';
 import { checkBellows } from './validateBellows.ts';
 import { checkBird } from './validateBird.ts';
 import { checkBosses } from './validateBosses.ts';
+import { checkCrews } from './validateCrews.ts';
 import { checkDeeds } from './validateDeeds.ts';
 import { bloomWaters, checkEmber } from './validateEmber.ts';
 import { checkFar } from './validateFar.ts';
@@ -482,6 +483,9 @@ function checkEarn(entry: Entry, earn: Earn, content: Content): void {
         entry.fail('earn.chests must be the chest its prize is certain by.');
       }
       break;
+    case 'lost':
+      entry.whole('earn.fish', earn.fish, 1, 1000);
+      break;
     case 'cards':
       entry.whole('earn.cards', earn.cards, 1, 500);
       break;
@@ -538,6 +542,14 @@ function checkEarn(entry: Entry, earn: Earn, content: Content): void {
       if (!content.quests.some((quest) => quest.id === earn.quest)) {
         entry.fail(`earn names the quest ${show(earn.quest)}, which does not exist.`);
       }
+      break;
+    case 'crew': {
+      const crew = content.crews.crews.find(({ id }) => id === earn.crew);
+      entry.whole('earn.rank', earn.rank, 1, crew?.ranks.length ?? 0);
+      break;
+    }
+    case 'bargains':
+      entry.whole('earn.count', earn.count, 1, 1_000);
       break;
     case 'guildPoints':
       entry.whole('earn.points', earn.points, 1, 10_000_000);
@@ -2382,4 +2394,6 @@ function checkQuests(content: Content, problems: string[]): void {
         asked.fail(`${person} has too few fish to ask for from ${from}.`);
     }
   }
+
+  checkCrews(content, problems, checkTask);
 }

@@ -193,7 +193,12 @@ describe('a diving bird', () => {
     await until(
       () => {
         const next = swims.ahead();
-        return Math.hypot(next.x - QUAY.x, next.z - QUAY.z) < BIRD.reach.most;
+        const { world } = inner(page).passers as unknown as {
+          world: { waterAt: (x: number, z: number) => unknown };
+        };
+        // Not under the pier either.
+        const isOpen = world.waterAt(next.x, next.z) !== undefined;
+        return isOpen && Math.hypot(next.x - QUAY.x, next.z - QUAY.z) < BIRD.reach.most;
       },
       'it to come round',
       20_000,

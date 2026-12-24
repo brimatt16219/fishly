@@ -70,7 +70,8 @@ export function mayTake(
   quest: Quest,
   { level, visited, records, rods = [] }: QuestStanding,
 ): boolean {
-  if (recordOf(records, quest.id)) return false;
+  // A crew deals out its own.
+  if (quest.kind === 'job' || recordOf(records, quest.id)) return false;
   if (quest.opens !== undefined && rods.includes(quest.opens)) return false;
   const { needs } = quest;
   if (needs?.level !== undefined && level < needs.level) return false;
@@ -83,7 +84,7 @@ const takes = (task: QuestTask): boolean =>
   task.by === 'bring' || (task.by === 'talk' && (task.coins ?? 0) > 0);
 
 /** The kinds of quest that may be given up. The tale of a place, and the long riddle, only wait. */
-const GIVEN_UP_KINDS: ReadonlySet<Quest['kind']> = new Set(['errand', 'chain', 'deed']);
+const GIVEN_UP_KINDS: ReadonlySet<Quest['kind']> = new Set(['errand', 'chain', 'deed', 'job']);
 
 /**
  * Whether a player may give a quest up, to begin it again another time. Not

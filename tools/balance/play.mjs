@@ -126,7 +126,12 @@ const STREAK = 6;
 
 /** What a rod, its enchants, a bait and charms come to at a moment, as the game puts them together for a cast. */
 const gearIn = (rod, loadout, at) =>
-  gearOf({ rod, enchants: [], ...loadout }, { ...at, streak: STREAK });
+  gearOf({ rod, enchants: [], kept: KEPT, ...loadout }, { ...at, streak: STREAK });
+/**
+ * What a rod remembers of a player in the middle of an evening: a heart saved, and nothing lost of
+ * late. One that eats has eaten nothing, for that is another player's rod (`loadout.kept` says else).
+ */
+const KEPT = { hearts: 1, falls: 0, meals: 0, turns: 0 };
 
 /** What the gold stuck to fish out of lava comes to for each one landed. No rod, bait or variant changes it. */
 const { slag } = CONTENT.rules;
@@ -274,9 +279,12 @@ function layOut({
     for (const [weather, often] of SHARES[HALF_OF[time]]) {
       const sky = weatherKind(CONTENT.weather, weather);
       const gear = gearIn(rod, loadout, { area: area.id, time, sky });
+      if (gear.leaves) gear.coats.push({ from: 'rod', ...gear.leaves.coat });
       const held = heldAs(gear.stats, gear);
       // A second fish is worth what the first is, and takes no time of its own.
       const more = 1 + gear.second;
+      // A helper comes after so many clean catches, so what it brings is counted by them.
+      const helped = gear.helper ? 1 / gear.helper.every : 0;
       const giants = (sky.effects.giants ?? 1) * gear.giants;
       for (const season of SEASONS) {
         const now = { area: area.id, time, weather, season };
@@ -302,7 +310,9 @@ function layOut({
           const all = spots.reduce((sum, { share }) => sum + share, 0);
           for (const { share, now: spot, walk = 0, giants: greatly = 1 } of spots) {
             // Beside a fish that is seen the shorter of the two waits counts.
-            const wait = spot.seen ? Math.min(times, spot.wait) : times * (spot.wait ?? 1);
+            const lone = spot.seen ? Math.min(times, spot.wait) : times * (spot.wait ?? 1);
+            // They stay beside what their rod leaves in the water, which is there nearly always.
+            const wait = gear.leaves ? Math.min(lone, gear.leaves.wait) : lone;
             const seconds = waitOf(`${gear.stats.lure} ${wait}`, gear.stats.lure, wait);
             const table = catchTable(content, {
               ...now,
@@ -329,12 +339,13 @@ function layOut({
                   gear.heavier,
                 );
               const xp = (isClean) =>
-                more * catchXp(area.baseXp, xpOf.get(fish.rarity), isClean, CONTENT.rules, gear.xp);
+                (more + (isClean ? helped : 0)) *
+                catchXp(area.baseXp, xpOf.get(fish.rarity), isClean, CONTENT.rules, gear.xp);
               const brings = {
                 xp: xp(false),
                 cleanXp: xp(true),
                 plain: value * plain,
-                clean: value * clean,
+                clean: value * clean * ((more + helped) / more),
                 gold,
                 iced: value * iced,
                 quickIced: value * iced * (gear.frost?.quick ?? 0),
