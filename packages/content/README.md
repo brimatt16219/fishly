@@ -381,6 +381,8 @@ A **case** (`src/plates.ts`) is something that happened and a few who might have
 
 In development `fishly.connection.changeClock({ quest: '<id>', step: 1 })` puts you at a step, `{ give: { fish: 'dock-sprat', coat: 'mossback' } }` puts a fish in the bag to show, and `{ hour: 19 }`, `{ weather: 'fog' }` and `{ at: { x, z } }` do the rest.
 
+**Two walkers who meet** (`src/coralWalkers.ts`): both have rounds of the same length, one of them waits longer at one end so that they come to the same spot at the same time on the way out and back, and a test holds them to it. A way over stairs or a bridge needs a spot with its height at each bend, and a round of stairs is laid where a player could walk it.
+
 ## Adding an emote or a seat
 
 Emotes, seats and the numbers of friends and trading are in `src/social.ts`. An emote also needs its poses in `apps/client/src/character/emotes.ts` and a picture in `apps/client/src/ui/emotePictures.ts`; a test asks for both. Every bench in a layout seats two by itself. A dock's edge is listed with its height and the way it faces: water below, boards behind.
