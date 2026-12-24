@@ -1105,7 +1105,11 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         const hunted = this.hunts.water(this.seats.get(id), x, z, seconds());
         const { isles, hold } = islandSettings.content;
         const lit = this.seats.get(id)?.lampOut !== true;
-        const own = holdWater(hold, waterNow(isles, found, this.state.hour), lit);
+        const own = holdWater(
+          hold,
+          waterNow(isles, found, this.state.hour, this.state.weather),
+          lit,
+        );
         const breathed = this.bellows.water(own, { x, z }, this.state.hour);
         if (!breathed) return undefined;
         const crusted = this.slagwater.water(breathed, { x, z }, this.state.hour);
@@ -1145,7 +1149,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           ...this.quarterholm.over(id, { ...water, ...sooner }, seconds()),
           past: this.bell.rings(seconds()),
           borrowed: {
-            ...placeSky(islandSettings.content.sea, x, z),
+            ...placeSky(islandSettings.content.sea, x, z, this.state),
             ...this.stopclock.lends(id, water),
             ...(this.reach.wait(water.area, seconds()) && { weather: 'aurora' as const }),
           },
@@ -2443,7 +2447,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       weather: this.state.weather,
       season: this.state.season,
       past: this.bell.rings(seconds()),
-      borrowed: placeSky(islandSettings.content.sea, x, z),
+      borrowed: placeSky(islandSettings.content.sea, x, z, this.state),
     };
   }
 
@@ -2452,7 +2456,11 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const found = this.walk.waterAt(x, z);
     if (!found) return undefined;
     const { isles, hold } = islandSettings.content;
-    const water = holdWater(hold, waterNow(isles, found, this.state.hour), true);
+    const water = holdWater(
+      hold,
+      waterNow(isles, found, this.state.hour, this.state.weather),
+      true,
+    );
     const breathed = this.bellows.water(water, { x, z }, this.state.hour);
     const moving = this.watersOf(x, z, undefined);
     if (!breathed || moving === null) return undefined;

@@ -56,10 +56,10 @@ export interface Row {
   details?: readonly (string | Detail)[];
   /** Beside the words, at the right edge, at most three: the last is under the last of the rows above. */
   buttons?: readonly HTMLElement[];
+  /** Only where the whole of the row is shown: for what is seldom wanted and never by accident. */
+  more?: readonly HTMLElement[];
   /** On a line of their own under the words, for several amounts to choose from. */
   packs?: readonly HTMLElement[];
-  /** Only in the foot when the whole of it is shown, for what nobody should press by accident. */
-  more?: readonly HTMLElement[];
   /** Something the player cannot have yet, or is done with. */
   locked?: boolean;
   /** What pressing the words does, in place of showing the whole. */

@@ -343,11 +343,11 @@ export class QuestPanel extends ListPanel {
         ...deedWords(quest.id),
       ],
       buttons: [follow],
-      ...(mayGiveUp && { more: [this.giveUpButton(quest)] }),
+      more: mayGiveUp ? [this.giveUpButton(quest)] : [],
     };
   }
 
-  /** Only with the whole of a quest before one's eyes, and it asks once more. */
+  /** It asks once more. */
   private giveUpButton({ id, name }: Quest): HTMLButtonElement {
     const button = this.button('Give it up', () => {
       const question = `Give up ${name}? What you have done for it is lost, and if you take it again it begins anew.`;

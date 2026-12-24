@@ -23,6 +23,7 @@ import { placeAt } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import { footprints } from '../models/footprint';
 import type { ModelLibrary, Placement } from '../models/ModelLibrary';
+import { isGrowth, type Thicket } from '../models/Thicket';
 import { tuftsAt } from '../quarterholm/seasons';
 import type { LampSpot } from '../sky/lamps';
 import { createRandom } from '../util/random';
@@ -88,6 +89,8 @@ export interface PlaceParts {
   alsoPack?: string;
   /** It paints the light of its lamps on the ground itself, so no light is moved to them. */
   paintsLamps?: boolean;
+  /** What stands on it gives way to a player behind it or under it (`render/giveWay.ts`). */
+  givesWay?: boolean;
 }
 
 const LANTERNQUAY: PlaceParts = {
@@ -129,6 +132,7 @@ export const isletParts = (islet: Islet): PlaceParts => ({
   ...(islet.falls && { falls: islet.falls }),
   ...(islet.sides && { sides: islet.sides, ...packAround(islet.id) }),
   ...(islet.shines && { shines: islet.shines }),
+  ...(islet.givesWay && { givesWay: true }),
   ...(islet.id === 'mistmere-fen' && { paintsLamps: true }),
   ...(islet.id === QUARTERS.place && { tuftsAt }),
 });
@@ -313,6 +317,7 @@ export function* buildPlace(
   place: PlaceParts,
   models: ModelLibrary,
   wind: Wind,
+  thicket: Thicket,
   grown?: readonly THREE.InstancedMesh[],
 ): Generator<void, BuiltPlace> {
   const group = new THREE.Group();
@@ -335,8 +340,15 @@ export function* buildPlace(
     Object.assign(new THREE.Vector3(x, y, z), { color }),
   );
   const cells: Cell[] = [];
-  for (const placements of byCell([...place.things, ...place.afloat]).values()) {
-    const cell = yield* models.placeSlowly(placements);
+  // But for the plants of the kits, which are drawn as copies of a few shapes.
+  const stands = [...place.things, ...place.afloat];
+  yield* thicket.plant(
+    place.id,
+    stands.filter(({ model }) => isGrowth(model)),
+  );
+  yield;
+  for (const placements of byCell(stands.filter(({ model }) => !isGrowth(model))).values()) {
+    const cell = yield* models.placeSlowly(placements, place.givesWay);
     group.add(cell.group);
     if (!place.paintsLamps) spots.push(...cell.lights);
     cells.push({ group: cell.group, box: new THREE.Box3().setFromObject(cell.group) });

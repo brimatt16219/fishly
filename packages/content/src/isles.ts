@@ -1,4 +1,5 @@
 import { SNUFFED_LIGHT } from './places/snuffedLight.ts';
+import { SWELTER_RAIN } from './swelterRain.ts';
 import type { IslesRules } from './types.ts';
 
 /**
@@ -32,5 +33,6 @@ export const ISLES: IslesRules = {
   turns: [
     { area: 'near-isles', habitat: 'kettle', becomes: 'rolling-boil', while: 'boil' },
     { area: 'near-isles', habitat: 'hollow', becomes: 'closed-hand', while: 'closed' },
+    { area: 'swelter', habitat: 'steeped-river', becomes: 'risen-river', while: SWELTER_RAIN },
   ],
 };

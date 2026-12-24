@@ -550,17 +550,17 @@ export class BagPanel extends ListPanel {
   }
 
   private rodRow(rod: Rod, bag: BagView): Row {
+    const record = bag.landedWith[rod.id];
     const picture = this.modelPicture(this.options.rod(rod.id), ROD_PICTURE);
     // What it does before what is told of it: a row has room for little.
     const does = [
       rodLine(rod),
       ...rodCoatWords(rod),
       ...wornLines(bag.enchants[rod.id]),
+      ...(record ? [landedWords(record)] : []),
       rod.description,
     ];
-    const record = bag.landedWith[rod.id];
     if (bag.rods.includes(rod.id)) {
-      if (record) does.push(landedWords(record));
       const use = (): void => this.options.equip(rod.id);
       const inUse = this.options.rodInUse() === rod.id;
       return {

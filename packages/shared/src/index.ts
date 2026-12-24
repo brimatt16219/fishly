@@ -584,6 +584,7 @@ export {
   wantOf,
   whyNoSwap,
 } from './raftmarket.ts';
+export { type RainNow, rainAt } from './rain.ts';
 export { createRandom, pick, type Random, stream, streamSeed } from './random.ts';
 export {
   barWidth,
