@@ -244,6 +244,10 @@ export interface Pool {
   still?: true;
   /** It rises and sinks, so the page draws it apart as well (`apps/client/src/bellows`). `y` is its highest. */
   moves?: true;
+  /** Gone while the spirit bell rings, with a floor under it: the page draws it apart (`apps/client/src/fen/Drained.ts`). */
+  drains?: true;
+  /** Another water for each dream, and drawn by that (`apps/client/src/caldera/DreamShow.ts`). */
+  dreamt?: true;
   /** Cloud and not water: its model draws all of it, and the page only what drifts (`kitehook`). */
   cloud?: true;
   /** Which water it is and whose. The pools of Coral Steps, if left out. */
@@ -255,8 +259,6 @@ export interface Pool {
   liquid?: 'lava';
   /** It is a lamp to the room it is in: the colour at its rim, over its depth, and of what moves on it. */
   glow?: { rim: number; deep: number; light: number };
-  /** So many dark shapes swim in it, for looks. */
-  shapes?: number;
   /** The middle of a stream, from its spring to its mouth. Water that stands still has none. */
   flow?: readonly Corner[];
 }

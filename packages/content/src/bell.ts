@@ -1,3 +1,4 @@
+import { inRoom } from './insides/index.ts';
 import { SEA } from './sea.ts';
 import type { BellRules } from './types.ts';
 
@@ -29,6 +30,19 @@ export const BELL: BellRules = {
     { ...at(36.4, 30.7), ...CORD },
     { ...at(18, -11.2), ...CORD },
     { ...at(1.2, 48.4), ...CORD },
+    // In the kitchen under the kettle, and among the ropes that stand on end under the tower.
+    {
+      area: 'lanternquay',
+      ...inRoom('drowned-kitchen', 0.4, -4.4),
+      reach: 1.6,
+      label: 'Pull the kettle chain',
+    },
+    {
+      area: 'lanternquay',
+      ...inRoom('second-bell', 4.9, -5.2),
+      reach: 1.7,
+      label: 'Pull the rope up',
+    },
   ],
   // The bell-wright's yard, to Kiln Bank, and the supper loft, to the quay.
   stranded: [

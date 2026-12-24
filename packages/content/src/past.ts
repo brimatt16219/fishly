@@ -1,4 +1,6 @@
 import { FERRY_WAIT } from './deeds.ts';
+import { KITCHEN_FOLK } from './insides/fenTale.ts';
+import { MOSS, onMoss } from './maps/highMoss.ts';
 import { MOUND } from './maps/mistmereFen.ts';
 import { SEA as OPEN_SEA } from './sea.ts';
 import type { Townsperson } from './types.ts';
@@ -48,6 +50,25 @@ const toTheGate = (after: number): Mark[] =>
       [-5.1 + after * 0.9, MOUND, -4.2 - after * 0.9, 57],
     ] as const
   ).map(([x, y, z, second]): Mark => [x, y, z, second + after * BEHIND]);
+
+/** Those who left by the reeds went up the High Moss, step by step, to its top (`maps/highMoss.ts`). */
+const UP_THE_MOSS: readonly Mark[] = (
+  [
+    [-36.4, 13.4, MOSS.foot, 28],
+    [-37.5, 11.8, MOSS.foot, 30],
+    [-37.5, 9.4, MOSS.low, 34],
+    [-45, 5.4, MOSS.low, 43],
+    [-54, 5.4, MOSS.low, 53],
+    [-54, 2.2, MOSS.middle, 58],
+    [-47.6, 2.2, MOSS.middle, 65],
+    [-39, 0.2, MOSS.middle, 75],
+    [-38.5, -3.2, MOSS.top, 80],
+    [-41.6, -12, MOSS.top, 92],
+  ] as const
+).map(([x, z, y, second]): Mark => {
+  const spot = onMoss(x, z);
+  return [spot.x, y, spot.z, second];
+});
 
 const LAMPS_LINE = 'Only up the hill and back, they said. I put on my good shoes.';
 const REEDS_LINE = 'We left the door open. It seemed rude to shut it on the water.';
@@ -153,10 +174,15 @@ export const GHOSTS: readonly Ghost[] = [
       as,
       way: [
         [-2.1, SEA, 38.2 + (after % 2) * 0.9, 6 + after * 1.6],
-        [-24, SEA, 42.4 + (after % 2) * 0.9, 40 + after * 1.6],
+        ...UP_THE_MOSS.map(
+          ([x, y, z, second]): Mark => [x + (after % 2) * 0.4, y, z, second + after * 1.6],
+        ),
       ],
       fades: 5,
-      lines: [REEDS_LINE],
+      lines: [
+        REEDS_LINE,
+        'Up on the Moss it is dry. It always was. We shall look back from there.',
+      ],
     }),
   ),
 ];
@@ -254,6 +280,7 @@ export const PAST_FOLK: readonly Townsperson[] = [
       },
     ],
   },
+  ...KITCHEN_FOLK,
 ];
 
 /** What is said at supper, a line at each ring, for whoever has a chair there. */

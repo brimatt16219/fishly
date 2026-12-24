@@ -67,6 +67,7 @@ import { checkHunts, GREAT_AREA } from './validateHunts.ts';
 import { checkInsides } from './validateInsides.ts';
 import { checkLamps } from './validateLamps.ts';
 import { checkLargePlaces } from './validateLarge.ts';
+import { checkPassers } from './validatePassers.ts';
 import { checkReplies, checkSays, checkSomeFish } from './validateSays.ts';
 import { checkSlagwater } from './validateSlagwater.ts';
 import { checkSocial } from './validateSocial.ts';
@@ -114,6 +115,7 @@ export function validate(content: Content): string[] {
   checkLights(content, problems);
   checkQuickWaters(content, problems);
   checkFar(content, problems);
+  checkPassers(content, problems);
   checkInsides(content, problems);
   checkLamps(content, problems);
   checkSlagwater(content, problems);
@@ -489,6 +491,12 @@ function checkEarn(entry: Entry, earn: Earn, content: Content): void {
       break;
     case 'cup':
       entry.whole('earn.waters', earn.waters, 1, content.cups.courses[0]?.legs.length ?? 0);
+      break;
+    case 'dreams':
+      entry.whole('earn.count', earn.count, 1, content.dreams.words.length);
+      break;
+    case 'homes':
+      entry.whole('earn.count', earn.count, 1, content.homes.houses.length);
       break;
     case 'lamps':
       break;
@@ -2072,7 +2080,7 @@ function checkQuests(content: Content, problems: string[]): void {
     switch (task.by) {
       case 'talk':
       case 'bring':
-        if (!isThere(task.person, task.by === 'bring' ? task.bell : undefined)) {
+        if (!isThere(task.person, task.bell)) {
           entry.fail(`${task.person} is not one of the townsfolk.`);
         }
         checkLines(entry, `the lines of ${where}`, task.lines);

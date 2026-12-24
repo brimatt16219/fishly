@@ -1,4 +1,4 @@
-import type { Season, Weather } from '@fishly/content';
+import type { OutlineId, Season, Weather } from '@fishly/content';
 import type { Tell } from './bite.ts';
 import type { TowChoice } from './playtest/messages.ts';
 import type { ReelSetup } from './reel.ts';
@@ -68,9 +68,10 @@ export type ServerMessage =
   | { type: 'refused'; reason: string }
   /**
    * The cast is good. `habitat` is the id of the water the bobber is in;
-   * `shoal`, that it is in one, and `light`, that it lies in the drifting light.
+   * `shoal`, that it is in one, and `light`, that it lies in the drifting light;
+   * `seen`, that it came down beside a fish that swims by, of that outline.
    */
-  | { type: 'fishing'; habitat: string; shoal?: true; light?: true }
+  | { type: 'fishing'; habitat: string; shoal?: true; light?: true; seen?: OutlineId }
   /** A twitch with no fish. */
   | { type: 'nibble' }
   /** A fish has taken the bait. The player must hook it before `missed` comes. */
@@ -180,6 +181,11 @@ export const ROOM = {
   door: 'door',
   /** Browser to room: a CupRequest. Room to browser: a CupMessage. */
   cups: 'cups',
+  /**
+   * Browser to room: a HomeRequest or a DreamRequest. Room to browser: a HomeMessage or a DreamMessage. For
+   * those of Mistmere Fen who are lost, and for what the giant of Emberjaw dreams.
+   */
+  within: 'within',
   /** Browser to room: a LampRequest, on the lamplighter's round. Room to browser: a LampMessage. */
   lamps: 'lamps',
   /** Browser to room: a BellRequest. Room to browser: a BellMessage. */
@@ -196,6 +202,8 @@ export const ROOM = {
   midway: 'midway',
   /** Browser to room: an IsleRequest, for something on one of the small places, or an AnvilRequest on Emberjaw. Room to browser: an IsleMessage. */
   isle: 'isle',
+  /** Room to browser: a PassersMessage, of the fish that swim by near the player. */
+  passers: 'passers',
   /** Browser to room: a HandsRequest, for the clock of Stopclock. Room to browser: a HandsMessage. */
   hands: 'hands',
   /** Browser to room: a ScalesRequest, for those of the Weighhouse. Room to browser: a ScalesMessage. */
@@ -262,6 +270,8 @@ export interface ClockChange extends TowChoice {
   /** Moves a shoal to just ahead of the player, or sends them a find at once. */
   shoal?: true;
   find?: 'crate' | 'bottle';
+  /** Calls fish that one can see to a spot, or to just ahead of the player, of an outline or of any. */
+  fish?: OutlineId | true | { kind: OutlineId; x: number; z: number; count?: number };
   /** Settles the drifting light of Mistmere Fen on another water, or at the place named. */
   light?: true | string;
   /** Lets this many hours go by in the player's own aquarium hall. */

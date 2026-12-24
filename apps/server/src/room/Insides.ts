@@ -18,8 +18,6 @@ import type { Seat } from './IslandRoom.ts';
 /** How much farther than its page thinks a player may be from a door, in metres. */
 const REACH_SLACK = 0.6;
 
-const doneBy = (seat: Seat): Done => ({ records: seat.quests.taken, places: seat.quests.places });
-
 /**
  * The insides of the sea, as the room keeps them: who may go through which
  * door. A room of one is a floor on the sea's own map, so where a player
@@ -30,9 +28,16 @@ export class Insides {
   private readonly doors: readonly Threshold[];
   /** Puts a player down on the other side. */
   private readonly put: (seat: Seat, to: Threshold['to']) => void;
+  /** The hour, and whether the giant dreams of what somebody whispered. */
+  private readonly now: (seat: Seat) => Pick<Done, 'time' | 'dreams'>;
 
-  constructor(room: Around, put: (seat: Seat, to: Threshold['to']) => void) {
+  constructor(
+    room: Around,
+    put: (seat: Seat, to: Threshold['to']) => void,
+    now: (seat: Seat) => Pick<Done, 'time' | 'dreams'>,
+  ) {
     this.room = room;
+    this.now = now;
     this.put = put;
     this.doors = thresholdsOf(room.content.insides, INSIDE_ROOMS);
   }
@@ -58,12 +63,27 @@ export class Insides {
     // With a fish on, or knocked out by a boss, nobody goes anywhere.
     if (seat.host.busy || this.room.isHeld(seat)) return 'away';
     if (!this.room.stands(seat, threshold, threshold.reach + REACH_SLACK)) return 'away';
-    return isOpen(threshold, doneBy(seat)) ? undefined : 'shut';
+    const { taken: records, places } = seat.quests;
+    return isOpen(threshold, { records, places, ...this.now(seat) }) ? undefined : 'shut';
   }
 
   /** The room somebody is in, by its id. */
   roomOf({ placed, aboard, inside }: Seat): string | undefined {
     return aboard || inside ? undefined : insideAt(INSIDE_ROOMS, placed.x, placed.z)?.room.id;
+  }
+
+  /** Whether somebody is in a room that the spirit bell empties of its water. */
+  drains(seat: Seat): boolean {
+    const id = this.roomOf(seat);
+    const pools = INSIDE_ROOMS.find(({ room }) => room.id === id)?.room.shape.pools ?? {};
+    return Object.values(pools).some(({ drains }) => drains);
+  }
+
+  /** Puts somebody who is in a room out of doors, before the way in to it. */
+  putOut(seat: Seat, id: string): void {
+    if (this.roomOf(seat) !== id) return;
+    const way = this.doors.find(({ room, to }) => room === id && to.room === undefined);
+    if (way) this.put(seat, way.to);
   }
 
   /** Where they are out of doors: before the way in to where they are. Nothing for somebody who is out. */

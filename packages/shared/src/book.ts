@@ -4,6 +4,7 @@ import {
   type FishSpecies,
   type FruitId,
   GREAT_PAGE,
+  type OutlineId,
   type RarityId,
   type RodStats,
   type Season,
@@ -12,6 +13,7 @@ import {
 } from '@fishly/content';
 import type { Content } from '@fishly/content/secret';
 import { type CatchConditions, catchTable } from './catch.ts';
+import { kindsOf } from './passers.ts';
 import type { FishVariant } from './variants.ts';
 import type { FishSize } from './weight.ts';
 
@@ -63,6 +65,8 @@ export interface BookEntry extends BookRecord {
     /** The same for one that comes up only for fallen fruit. */
     under?: readonly FruitId[];
   };
+  /** The outlines it is seen as from above, before it is caught (`passers.ts`). Shown with its hours. */
+  outlines?: readonly OutlineId[];
   /** Its chance in each water it lives in, now, with the rod, bait and charms in use. */
   odds?: { habitat: string; chance: number }[];
 }
@@ -173,6 +177,12 @@ export function bookEntry(content: Content, record: BookRecord, now: BookConditi
       prefers.weather = secret.prefers.weather ?? [];
       if (secret.only) prefers.only = secret.only;
       if (secret.under) prefers.under = secret.under;
+      const all = secret.habitats.flatMap((habitat) =>
+        Object.entries(kindsOf(content, species.area, habitat)).flatMap(([id, kind]) =>
+          kind.includes(species.id) ? [id as OutlineId] : [],
+        ),
+      );
+      if (all.length > 0) entry.outlines = [...new Set(all)];
     }
     if (tier >= reveal.seasonAndBait) {
       prefers.season = secret.prefers.season ?? [];

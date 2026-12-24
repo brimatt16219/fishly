@@ -80,7 +80,7 @@ const database = await openDatabase();
 const store = new (kind === 'boats' || kind === 'walk' ? STORES[kind] : Grown)(database.db);
 // All twenty in one room, though none of them is a friend.
 islandSettings.strangers = MAX_PLAYERS;
-const server = await startGameServer({ port, devTools: true, store });
+const server = await startGameServer({ port, devTools: true, store, fishSwim: true });
 const delay = monitorEventLoopDelay({ resolution: 10 });
 delay.enable();
 let cpu = process.cpuUsage();

@@ -354,6 +354,7 @@ Before milestone 4 the first of these was 2.2% on a computer about as busy. A fu
 
 | Part                                               | ms a second | Longest, ms |
 | -------------------------------------------------- | ----------- | ----------- |
+| Fish one can see, twice a second (task 5.44)       | 1.69        | 17.0        |
 | The shadows of Skyglass Flats, five times a second | 1.59        | 2.2         |
 | The boss and what stirs it                         | 0.20        | 0.2         |
 | The Dawdler and Raftmarket, moving on and telling  | 0.21        | 0.1         |
@@ -364,9 +365,9 @@ Before milestone 4 the first of these was 2.2% on a computer about as busy. A fu
 | Moths                                              | 0.04        | 0.9         |
 | Crates and bottles, the Tide Table, the clock      | 0.11        | 0.1         |
 | The other eleven together                          | 0.08        | 0.1         |
-| **All of it**                                      | **2.7**     |             |
+| **All of it**                                      | **4.4**     |             |
 
-That is 0.3% of one core, so nothing had to be made cheaper. The shadows cost most and only while somebody is on the flats; with nobody there they cost nothing. What the parts ask of the database is not in the table but in the server's cost above it.
+That is under 0.5% of one core, so nothing had to be made cheaper. The first row was measured on its own later, when all of it came to 3.9. After it the shadows cost most and only while somebody is on the flats; with nobody there they cost nothing. What the parts ask of the database is not in the table but in the server's cost above it.
 
 ### Twenty at a hunt
 

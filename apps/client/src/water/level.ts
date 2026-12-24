@@ -1,5 +1,5 @@
-import { SEA_MAP } from '@fishly/content/lanternquay';
-import { WalkMap } from '@fishly/shared';
+import { ISLETS, SEA_MAP } from '@fishly/content/lanternquay';
+import { inside, WalkMap } from '@fishly/shared';
 import { waveHeight } from './waves';
 
 /** Only its pools are asked about, so one is made here and not passed about. */
@@ -33,4 +33,12 @@ export function waterLevel(x: number, z: number, seconds: number): number {
 export function isLava(x: number, z: number): boolean {
   map ??= new WalkMap(SEA_MAP);
   return map.inLava(x, z);
+}
+
+/** The pools that are lamps to the rooms they are in. */
+const LAMPS = ISLETS.flatMap(({ pools = [] }) => pools.filter(({ glow }) => glow));
+
+/** Whether the water at a spot gives light of its own. */
+export function isLamp(x: number, z: number): boolean {
+  return LAMPS.some(({ outline }) => inside(outline, x, z));
 }

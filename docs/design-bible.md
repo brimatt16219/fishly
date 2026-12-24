@@ -45,7 +45,7 @@ Fishly is a free online fishing game that runs in the browser on desktop and pho
 | Failure         | Any fish can be lost if reel progress runs out. Common and Uncommon fish are the easiest to land                                                                                           |
 | Clean catch     | Forgives a moment outside the bar: about a third of a second on the quickest fish, more in a long fight                                                                                    |
 | Fight shape     | A fish moves the same from the first second of a fight to the last. Its stamina sets how long the fight is                                                                                 |
-| Visible fish    | Shoals and big fish show as shadows in the water                                                                                                                                           |
+| Visible fish    | Outlines swim about in every water, alone and in schools, and a cast beside one makes its kind likelier. Several fish share each outline                                                   |
 | Information     | The book reveals a fish's conditions and odds as the player masters it                                                                                                                     |
 | Hidden facts    | Where, when and how often a fish bites, and how it fights, stay on the server and out of the files a browser downloads                                                                     |
 | Fish style      | Stranger with rarity: Common fish are plausible fish with invented names, and the rarer a fish, the more it shows the touch of the gods                                                    |
@@ -135,7 +135,7 @@ Use these to settle arguments about features.
 ## 4. Core loop
 
 1. **Prepare.** Choose a spot, a rod, bait and charms, and a time or weather. The collection book shows what lives where.
-2. **Look.** Shoals drift as dark shapes. A larger shadow means something rare. Casting onto a shadow raises the odds of that fish.
+2. **Look.** Fish swim by as dark shapes, alone and in schools. A larger shape means something rarer. A cast beside one makes its kind likelier ("Fish one can see", below).
 3. **Cast.** Hold to charge, release to throw. The player faces where they want the line to go; a ring on the water shows where it will land and turns red over ground. A longer hold throws farther, and the water the bobber lands in decides which fish can bite.
 4. **Wait.** The bobber sits until a bite. Rod and bait shorten the wait. It may twitch once or twice first: a nibble, which is not the bite. Pressing during the wait, nibble or not, pulls the line in empty.
 5. **Hook.** The bobber goes under with a splash and a mark shows over it. The player presses to set the hook, and a fish that is not hooked in time leaves. The bite gives a tell: the size of the splash says how heavy the fish is, and the bobber moves the way that fish fights. Neither says how rare it is.
@@ -143,6 +143,20 @@ Use these to settle arguments about features.
 7. **Reveal.** Species, weight, variant, and whether it is new to the book. A fish that gets away is never named.
 8. **Decide.** Sell it, keep it for the aquarium, use it for crafting, trade it, or offer it at a shrine.
 9. **Upgrade.** Rods, boats, tanks, enchants, access to the next area.
+
+### Fish one can see (task 5.44)
+
+Decided: outlines swim in every water for a few minutes, alone or in schools of 5 to 15; an outline is shared by several fish, none is chosen before the cast, and Skyglass Flats stays something of its own, where all fish are seen and stalked. Elsewhere it is an extra: whoever casts where they stand fishes exactly as well as before. The numbers are proposed.
+
+- **Five outlines,** by what one would see from above: small fry, always in a school of 7 to 15; a fair-sized fish, alone or 5 to 8 together; a long, thin one; a broad, round one; and now and then a **great dark shape** almost four metres long, about one in fourteen of those that come. In each water every outline stands for two fish or more. The great one stands for the heaviest of its Rare fish and rarer.
+- **Two or three about each player,** a few more for a crowd, each for two and a half to five and a half minutes. Dawn, dusk, rain, fog and spring bring more; wind, storms, night and winter fewer. Which come follows from what bites at that hour, so a player who watches learns when eels are about. Small fry like the shade of a dock, the foot of a fall and the shore; a great one keeps to open water.
+- **A cast beside one** makes the fish of that outline four times as likely beside the others of their rarity, and no rarity likelier, so it is a choice of a fish and not of a price. The bite comes after 0.85 of the wait, which pays for walking to it; it never adds up with a shoal or a light. A great one also brings luck of 1.5 times, inside the limit of 2 times for all luck of the moment, and makes a Giant eight times as likely.
+- **One fish turns to the bobber** and is that line's alone. A single one belongs to whoever tempted it first; a school has a fish for everybody, one fewer with each bite, and breaks up when two are left. Pulled in before the bite, it goes back. What bites may still be another fish: the outline makes a kind likelier, never certain.
+- **They notice things.** A boat under way sends them down, and so does a great fish of a hunt. A school parts round whoever wades into it and round a bobber, and closes behind.
+- **None** in the waters that are there for a moment, are carried about or lie over cloud; the list with its reasons is in `packages/content/src/secret/passers.ts`. Lava has them.
+- **Learning it:** the ring that shows where a cast lands grows green beside one, and the first time a line says why. Old Bascombe has a word on it. The book says with a fish's hours what it looks like in the water.
+
+`pnpm places seen` plays every place by somebody who never casts beside one, half of the time and always. Always brings between 4.5% fewer and 4% more coins, and between 6% fewer and 1% more XP; only in Windfall Orchard, where it means leaving the fallen fruit, is it worse. The other tables of section 7 are of casts beside none.
 
 Proposed timings for an active player:
 
@@ -446,6 +460,51 @@ Its base XP is 34. What an hour there brings is in the table of every place in s
 The three waters are the Drowned Lanes, the Candlereeds and the black Sunken Green, which has no Uncommon fish and so pays best. The three of the past wish for no more than a bait, so the bell never has to wait for the weather. The Reefheart Rod can hook every one of them, so nobody has to buy a rod to finish the page. **When somebody lands a Bourdon, the bell in the tower answers with a stroke of its own,** if it is not ringing or resting, and the past stands up for everybody.
 
 **The drifting light (proposed).** About every 8 minutes a pale light settles for 5 minutes by one of nine places to stand, always on another water than the last, and fish within 2.5 m of it bite after 0.6 of the wait. It is the same for everyone, and whoever is in the Fen is told where. It does not add to the bell: the shorter wait counts.
+
+### The fish within Mistmere and within Emberjaw
+
+**Proposed (task 5.9), built.** Two pages of their own, there once one of their fish has been caught, so that no page that somebody has filled grew longer. Within Mistmere are fifteen, in four waters: what a supper left behind, what a bell under the water has rung into shape, what comes to a window once somebody is home, and what the black pool on the High Moss has kept.
+
+| Fish            | Tier      | Weight, kg   | Coins per kg | Water           | Prefers             | Fights as                |
+| --------------- | --------- | ------------ | ------------ | --------------- | ------------------- | ------------------------ |
+| Sopling         | Common    | 0.04 to 0.3  | 65           | Kitchen         |                     | Drifter, darter          |
+| Dumpling Goby   | Uncommon  | 0.3 to 1.8   | 25           | Kitchen         |                     | Diver, sulker            |
+| Simmerling      | Rare      | 0.8 to 5     | 31           | Kitchen         | Dusk, night         | Darter, circler          |
+| Hearthkeeper    | Legendary | 24 to 110    | 14.2         | Kitchen         | Night, dawn         | Sulker, thrasher, diver  |
+| Tremolo Dace    | Common    | 0.05 to 0.35 | 55           | The second bell |                     | Darter, feinter          |
+| Clapperling     | Uncommon  | 0.4 to 2.4   | 18.5         | The second bell |                     | Drifter, thrasher        |
+| Overtone        | Epic      | 2 to 13      | 36           | The second bell | Dawn, dusk          | Feinter, circler         |
+| Unrung          | Legendary | 30 to 130    | 12           | The second bell | Night               | Circler, sulker, feinter |
+| Stepwaiter      | Common    | 0.06 to 0.4  | 48           | A lit window    |                     | Sulker, darter           |
+| Windowlit Perch | Uncommon  | 0.4 to 2.2   | 20           | A lit window    |                     | Drifter, diver           |
+| Latecomer       | Rare      | 0.9 to 5.5   | 28           | A lit window    |                     | Darter, leaper           |
+| Porchlight Eel  | Epic      | 3 to 18      | 26           | A lit window    |                     | Circler, diver           |
+| Peatling        | Common    | 0.05 to 0.35 | 56           | High Moss       |                     | Sulker, drifter          |
+| Tuftback Char   | Rare      | 0.8 to 5     | 31           | High Moss       | Wind, clear, summer | Darter, diver            |
+| Butterbelly     | Epic      | 3 to 17      | 27           | High Moss       | Fog, rain           | Sulker, diver            |
+
+Within Emberjaw are sixteen: four in the warm water of the giant's ear, and three in each of his four dreams, of wool, of warm snow that falls upward, of soup and of bed.
+
+| Fish           | Tier      | Weight, kg   | Coins per kg | Water              | Prefers     | Fights as                |
+| -------------- | --------- | ------------ | ------------ | ------------------ | ----------- | ------------------------ |
+| Earworm        | Common    | 0.05 to 0.35 | 47           | His ear            |             | Circler, drifter         |
+| Stirruptail    | Uncommon  | 0.3 to 1.8   | 23           | His ear            |             | Darter, diver            |
+| Whorlfin       | Rare      | 0.9 to 5.4   | 27.5         | His ear            | Dawn, dusk  | Sulker, circler          |
+| Hearsay        | Epic      | 3 to 17      | 26.5         | His ear            | Night       | Feinter, darter          |
+| Purlfish       | Common    | 0.08 to 0.5  | 33           | Dream of the sea   |             | Drifter, sulker          |
+| Dropstitch     | Rare      | 0.8 to 5     | 30           | Dream of the sea   |             | Circler, darter          |
+| Knitwhale      | Epic      | 20 to 90     | 4.8          | Dream of the sea   |             | Diver, drifter           |
+| Flurrykin      | Common    | 0.03 to 0.25 | 68           | Dream of snow      |             | Darter, drifter          |
+| Snowshoe Sole  | Rare      | 1 to 5.6     | 26           | Dream of snow      |             | Sulker, diver            |
+| Hot Icicle     | Epic      | 3 to 15      | 29.5         | Dream of snow      |             | Leaper, darter           |
+| Noodlewhip     | Common    | 0.06 to 0.4  | 41           | Dream of supper    |             | Drifter, darter          |
+| Crouton Crab   | Rare      | 0.7 to 4.4   | 34           | Dream of supper    |             | Thrasher, sulker         |
+| Latticepie Ray | Epic      | 8 to 44      | 10.2         | Dream of supper    |             | Circler, sulker          |
+| Nodfin         | Common    | 0.07 to 0.45 | 37           | Dream of the night |             | Sulker, drifter          |
+| Eiderdown Ray  | Rare      | 3 to 16      | 9            | Dream of the night |             | Drifter, diver           |
+| Last Yawn      | Legendary | 28 to 120    | 13           | Dream of the night | Night, dawn | Circler, drifter, sulker |
+
+By `pnpm places`, without bait and without the shorter waits by a lit window and at the end of a dream: within Mistmere 6,810 coins an hour at level 45, 3% below the middle place of its level, where the Fen itself brings 9,280; within Emberjaw 8,630 at level 60, 11,900 at 75 and 13,240 at 90, which is 15%, 23% and 6% above the middle. Nothing in them pays more than the best place outdoors of its level.
 
 ### The fish of Emberjaw Caldera
 
@@ -1598,6 +1657,15 @@ One page for the far places, with base XP 28. Task 4.6 writes fourteen of them, 
 
 A player without a boat cannot sail there alone, as the sea is crossed by sailing only (decided). Two lines on the notice board name the four and say to hop aboard with somebody; the landing bell of each takes a player without a boat home for nothing.
 
+**Proposed (task 5.9), and built as a first version: heights, insides and somebody to see home.**
+
+- **The High Moss,** a raised bog north-west of the Elder's Foot: the one bit of Mistmere that never went under. Three broad steps of cut peat, 2.1, 4 and 5.9 m high, in red, orange and acid green moss, with a black pool at the top. Agnes Turbary cuts peat there. While the bell rings the village climbs it with its lamps.
+- **Seeing somebody home: what one does there again and again.** While the bell rings somebody stands lost, at one of eight spots. Take their hand and they say what their house is like, never which it is: a net on the roof, a chimney that leaks. Lead them to a door and knock. A wrong door only makes them say something more. At the right one they go in, the window stays lit for nearly three minutes after the past has gone, and beside it four fish bite that bite nowhere else, after half the wait. Each player has a stray and a lit window of their own; others see only who walks beside them. For each of the eight houses a lamp on the High Moss burns from then on for that player; all eight give a title and a bobber. The answer is never sent to the page.
+- **The house under the kettle.** Down the chimney that Aunt Posset's kettle stands on: a kitchen under water, lit by a fire that has kept burning under it. Pull the chain, and it is dry, warm and laid for supper, with stairs down to the floor and a front door that leads out onto the old street. When the bell stops, whoever is on the floor is put back on the landing.
+- **The second bell,** upside down in a tower under the tower, to be entered by whoever has finished the main quest. **The cold larder** in the peat holds butter, boots and a wedding cake.
+- **Three quests:** _Under the Kettle_, in which a toy boat is put on a shelf three hundred years ago and is there today; _See Them Home_; and _Put By_, a slice of cake for the guest who does not dance.
+- **Four more hidden places,** apart from the seven, so that nobody loses Knows the Way. One is the only word on the quiet story here: a voice under the bell that counts to seven and waits, and SILERE over eight pegs.
+
 ### Emberjaw Caldera
 
 **Decided (2026-12-23):** a forge town in a sleeping fire giant's open jaw. Anybody may land and see the town, and nothing of it waits for Mistmere Fen. Lava is fished as any water is, but only with a rod that was born heat-proof; the first is the free one of Kettle Rock.
@@ -1626,6 +1694,14 @@ A player without a boat cannot sail there alone, as the sea is crossed by sailin
 - **Gold in the slag.** One fish in five out of lava has gold stuck to it, 40 to 160 coins, about 20 coins a cast, paid at once (one in eight and 30 to 100 before task 4.13). No rod, bait or luck changes that. The room decides it, and it has a line of its own in the coin ledger.
 - **Nobody is ever in it.** No player can stand in lava, whatever else the walk map says of the spot, and a trap let down there is refused.
 - **To be seen by anybody:** a bobber lies in a dark patch with a pale rim that it has cooled, the mark of the bite stands on a dark plate, and the mark of a cast that cannot go there is crossed out, so that nothing hangs on telling orange from red.
+
+**Proposed (task 5.9), and built as a first version: inside his head.**
+
+- **Whispering him a dream: what one does there again and again.** A plank leads into his ear, a pink shell of a room with warm water in it, kept by Winifred Lobb. Whisper the sea, snow or supper into the horn, and his eyelid glows in that colour; for five minutes one can slip under it into the dream, with a pool and three fish of its own. He has the sea in wool, snow that is warm and falls upward because somebody told him badly, and soup with peas as tall as a player. In the last minute and a half fish bite after 0.55 of the wait. What one whispers only oneself sees. A dream that a fish was landed in hangs over his eye ever after, as a mobile; all four give a title and a bobber.
+- **The smallest forge,** behind the eardrum: hammer, anvil and stirrup, in bone.
+- **The Night Exchange,** behind the very small door, by night, for whoever has found the door: where teeth go. A wall of drawers, and one of them has the player's name on it.
+- **Two quests:** _In One Ear_, three dreams, a knock on the drum and the last thing he heard, which is his name, Ardere, and a good night. From then on he can be told good night, which is the fourth dream: eight beds, seven of them slept in. That is all the quiet story shows here. _One Giant, Lower, Front_ is about where his front tooth went.
+- **Three hidden places** and two titles. Shouting in his ear is a mistake that pays.
 
 ### The Ember Isles
 

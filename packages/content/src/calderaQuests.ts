@@ -436,6 +436,7 @@ export const CALDERA_HIDDEN: readonly HiddenPlace[] = [
   },
 ];
 
+/** Of the town alone: a title already earned never asks for more. */
 export const CALDERA_TITLES: readonly Title[] = [
   { id: 'bless-you', name: 'Bless You', earn: { by: 'places', ids: ['left-nostril'] } },
   {

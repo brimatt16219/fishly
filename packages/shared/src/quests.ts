@@ -235,8 +235,9 @@ export function holdsNow(
   return !weather || (now.weather !== undefined && weather.includes(now.weather));
 }
 
-/** Whether the spirit bell rings, and has for long enough, where a step asks for that. */
+/** Whether the spirit bell rings, and has for long enough, where a step asks for that, or is still. */
 export function bellHolds(task: QuestTask, since: number | undefined): boolean {
+  if (task.by === 'find' && task.still && since !== undefined) return false;
   const from = 'bell' in task ? task.bell : undefined;
   return from === undefined || (since !== undefined && since >= from);
 }

@@ -14,6 +14,7 @@
 
 import type { Corner, Placement, Way, WayKey } from '../types.ts';
 import footprintsData from './footprints.json' with { type: 'json' };
+import { HIGH_MOSS, HIGH_MOSS_BLOCKING } from './highMoss.ts';
 import shape from './mistmereFen.json' with { type: 'json' };
 import { insideOutline, placements, type Row, seeded } from './rows.ts';
 
@@ -175,6 +176,8 @@ const LAMPS: readonly Row[] = [
 const THINGS: readonly Row[] = [
   // The tower in its black pool.
   ['belfry', 14.14, 0, 14.14, 45],
+  // The head of a stair that goes down under it.
+  ['bell-stairhead', 17.35, 0, 17.35, 45],
   // Roofs with no house to be seen under them, and the marks people knew them by.
   ['sunk-roof', 10.18, 0, 28, 153],
   ['sunk-roof', 35.64, 0, 0.28, 61],
@@ -187,6 +190,8 @@ const THINGS: readonly Row[] = [
   ['roof-mark', 4.17, 1.3, 17.89, 21],
   ['roof-mark', 36.7, 1.3, 0.92, 61, 1],
   ['roof-mark', 27.93, 1.4, 43.35, 65, 2],
+  ['roof-mark', 34.6, 1.3, 51.9, 21, 3],
+  ['roof-mark', 51.6, 1.3, 23.7, 23, 4],
   // Dryfoot Quay.
   ['fen-stall', 32.31, 0.6, 20.15, 45],
   ['signpost', 29.13, 0.6, 25.46, 65],
@@ -287,14 +292,14 @@ const ODDMENTS: readonly Row[] = [
   ['fen-oddment', 23.8, -1.05, 30.6, 130, 8],
   ['kiln-cat', 29.9, BANK, -12.4, 20],
   ['heron', 46.2, -0.2, 22.3, -60, 1],
-  ['tussock', -17.6, 0, 20.4, 0, 0],
+  ['tussock', -15.4, 0, 19.4, 0, 0],
   ['tussock', -14.8, 0, 36.9, 40, 1],
   ['tussock', 42.4, 0, -16.4, 80, 2],
   ['tussock', 58.6, 0, 11.2, 0, 0],
   ['tussock', 26.4, 0, 60.4, 30, 1],
   ['tussock', 3.4, 0, -20.2, 0, 2],
-  ['root-knee', -18.8, 0, 24.9, 0, 0],
-  ['root-knee', -19.6, 0, 31, 60, 1],
+  ['root-knee', -26.4, 0, 6.6, 0, 0],
+  ['root-knee', -28.8, 0, 57.4, 60, 1],
   ['root-knee', 36.6, 0, -24.6, 0, 2],
   ['root-knee', 39.4, 0, -21.4, 90, 0],
   ['root-knee', 62.2, 0, 5.4, 0, 1],
@@ -413,12 +418,12 @@ const EDGES: readonly Row[] = [
   ['reed-mat', 99.8, 0, 60.5, 36],
   ['bleached-tree', -39.6, -0.6, -50.91, 101, 0, 1.8],
   ['bleached-tree', 12.02, -0.6, -33.23, -91],
-  ['bleached-tree', -29.7, -0.6, 12.73, -165, 0, 1.2],
+  ['bleached-tree', -22.4, -0.6, 9.2, -165, 0, 1.2],
   ['bleached-tree', 59.11, -0.6, 20.08, -122],
-  ['great-tree', -26.87, 0, 24.04, -63],
+  ['great-tree', -52.3, 0, 18.4, -63],
   ['great-tree', 42.43, 0, -28.28, -165],
   ['great-tree', 63.64, 0, 11.31, 156],
-  ['great-tree', -22.63, 0, 53.74, -117, 1],
+  ['great-tree', -25.5, 0, 62.2, -117, 1],
   ['great-tree', 19.8, 0, -45.25, -177, 1],
   ['great-tree', 16.26, 0, 62.93, -54, 1],
   ['root-arch', -3.54, -0.6, -44.55, 45, 0, 1.2],
@@ -492,6 +497,21 @@ const LAMPS_KEY: WayKey = { by: 'puzzle', puzzle: 'five-sunk-lamps' };
 /** The Fen's main quest, finished. */
 const FREED_KEY: WayKey = { by: 'quest', quest: 'the-second-bell' };
 
+/** Pale stones laid from one spot to another, for a street or up to somebody's doorstep. */
+function laid(ax: number, az: number, bx: number, bz: number): Row[] {
+  const long = Math.hypot(bx - ax, bz - az);
+  // Each a little under its neighbour, so that there is no gap to fall into.
+  const count = Math.max(1, Math.ceil(long / 2.85));
+  const turn = (Math.atan2(bx - ax, bz - az) * 180) / Math.PI;
+  return Array.from({ length: count }, (_, i): Row => {
+    const share = (i + 0.5) / count;
+    return ['ghost-bridge', ax + (bx - ax) * share, 0.75, az + (bz - az) * share, turn];
+  });
+}
+
+/** Where the front door stood of the house that nobody lives under now. */
+export const KETTLE_DOOR = { x: 49.4, z: 7.6 } as const;
+
 /** The old streets. They hold whoever walks on them while the bell rings, and some for good once earned. */
 const STREETS: readonly { id: string; rows: readonly Row[]; open: readonly WayKey[] }[] = [
   {
@@ -550,6 +570,22 @@ const STREETS: readonly { id: string; rows: readonly Row[]; open: readonly WayKe
       ['ghost-floor', -8.77, 0.75, 54.87, 45],
     ],
   },
+  {
+    // To the doors of the houses that no other street goes to (`homes.ts`).
+    id: 'fen-doorsteps',
+    open: [BELL_KEY],
+    rows: [
+      ...laid(12.1, 17.6, 12.6, 23.6),
+      ...laid(43.6, 4.6, 39.6, 2.6),
+      // The front step of the house under Aunt Posset's kettle (`insides/fenInsides.ts`).
+      ...laid(KETTLE_DOOR.x - 0.6, 4, KETTLE_DOOR.x, KETTLE_DOOR.z),
+      // The High Street, from the pier to the netmakers', and off it to the ferrymen's.
+      ...laid(40.8, 37.6, 38, 55.8),
+      ...laid(39.4, 45.8, 33, 45.6),
+      ...laid(37.6, 32.2, 53, 28.6),
+      ...laid(21.9, 5.6, 21.2, 1.4),
+    ],
+  },
 ];
 /** The same ways as they stay for whoever has earned them: old stone, and new boards. */
 const MENDED: Readonly<Record<string, readonly Row[]>> = {
@@ -577,9 +613,9 @@ const DANCERS = [
   { x: 17, z: 21.5, variant: 0 },
 ] as const;
 
-const placedWays = placements(WALKWAYS);
-const placedLamps = placements(LAMPS);
-const placedThings = placements([...THINGS, ...ODDMENTS]);
+const placedWays = [...placements(WALKWAYS), ...HIGH_MOSS.walkways];
+const placedLamps = [...placements(LAMPS), ...HIGH_MOSS.lamps];
+const placedThings = [...placements([...THINGS, ...ODDMENTS]), ...HIGH_MOSS.things];
 
 /** Metres from a spot to the nearest edge of anything people walk on. */
 function toWay(x: number, z: number): number {
@@ -617,7 +653,12 @@ function reeds(stands: readonly Stand[], lit: number, seed: number): Placement[]
       const x = cx + far * Math.cos(angle);
       const z = cz + far * Math.sin(angle);
       const [dice, size, turn, version] = [random(), random(), random(), random()];
-      if (Object.values(land).some((outline) => insideOutline(outline, x, z))) continue;
+      if (
+        [...Object.values(land), HIGH_MOSS.land.moss].some((outline) =>
+          insideOutline(outline, x, z),
+        )
+      )
+        continue;
       const way = toWay(x, z);
       if (way < 0.35) continue;
       const tall = way < 1.5 ? 0.45 : way < 3.5 ? 1.05 : 1.35;
@@ -728,14 +769,16 @@ export const MISTMERE_FEN = {
     ['isle-mistmere-fen-bed', 0, 0, 0],
     ['isle-mistmere-fen-ground', 0, 0, 0],
   ] as readonly Row[],
-  cliffs: [] as readonly Row[],
+  cliffs: HIGH_MOSS.ground,
   lawn: [] as readonly Row[],
   walkways: placedWays,
   lamps: placedLamps,
   things: [...placedThings, ...REEDS, ...lilies(), ...edges()],
   afloat: placements(EDGES),
-  land,
-  walls: [...mound, ...loft],
+  land: { ...land, ...HIGH_MOSS.land },
+  walls: [...mound, ...loft, ...HIGH_MOSS.walls],
+  terraces: HIGH_MOSS.terraces,
+  pools: HIGH_MOSS.pools,
   cords: CORDS,
   /** What is there only while the bell rings. */
   past: {
@@ -760,6 +803,8 @@ export const MISTMERE_FEN = {
 
 /** Models only the Fen has that stand in a player's way. */
 export const MISTMERE_FEN_BLOCKING: Readonly<Record<string, number>> = {
+  ...HIGH_MOSS_BLOCKING,
+  'bell-stairhead': 0.9,
   belfry: 1,
   'sunk-roof': 1,
   'lamp-chimney': 1,
