@@ -222,7 +222,7 @@ def lally_lamp(m, v):
     m.box(0.05, 0.82, 0.05).at(0.08, 1.04, -0.1).paint("bogWood")
     m.box(0.72, 0.05, 0.05).at(0.08, 1.42, -0.1).paint("bogWood")
     lamp(m, 0.3, 1.06, 0.02)
-    m.light(0.1, 1.4, 0.4)
+    m.light(0.1, 1.4, 0.12)
 
 
 @model("mire-trap", "quests")
