@@ -296,8 +296,8 @@ Experts should be able to name the fish from its movement before the reveal. The
 | Blackdamp           | Exotic    | Warm Shore and Slowfire, Emberjaw Caldera | 40 to 160  | 7,500        | Dusk, night      |
 | Sundog              | Prismatic | Under the Floes, Frostspire Reach         | 30 to 120  | 10,000       | Dawn, day; clear |
 | Last Ferry Home     | Secret    | The harbour of Lanternquay, for any rod   | 5 to 9.5   | 12,000       | Night            |
-| Barefoot            | Secret    | The lagoon of Coral Steps, for any rod    | 5 to 9.5   | 12,000       | Night; clear, fog |
-| Somebody Home       | Secret    | The Drowned Lanes of the Fen, for any rod | 5 to 9.5   | 12,000       | Dusk, night; autumn, winter |
+| Barefoot            | Secret    | The lagoon of Coral Steps, for any rod    | 5 to 9.5   | 12,000       | Night            |
+| Somebody Home       | Secret    | The Drowned Lanes of the Fen, for any rod | 5 to 9.5   | 12,000       | Dusk, night      |
 | Ninth Wave          | Secret    | The open sea, all of it, for any rod      | 5 to 9.5   | 12,000       | Wind, storm      |
 | Undelivered Morning | Divine    | The melted sky, Frostspire Reach          | 60 to 240  | 25,000       | Night, dawn      |
 
@@ -1241,7 +1241,7 @@ A cast fishes with what was on the line when it was thrown. Changing gear while 
 | Bookworm        | 12    | 9     | XP +25%, Lure -12                              |
 | Suet Pudding    | 15    | 13    | Nearer their top weight, giants +50%, Lure -10 |
 | Raw Onion       | 3     | 5     | Nothing. Everybody near is in tears            |
-| Fizzing Lozenge | 4     | 7     | Nothing. The fish has the hiccups, and so do you |
+| Fizzing Lozenge | 4     | 7     | Nothing. The fish and you have the hiccups     |
 | Squeaky Duck    | 5     | 10    | Nothing. It squeaks                            |
 
 The prices and strengths are proposed. By `pnpm pacing`, every bait costs a little more than it brings in at Lanternquay, so bait is chosen for the fish, the coat or the XP, never as a way to make coins. The most any adds to XP is about 15%, with Dancing Midge.
