@@ -311,10 +311,10 @@ const theSprings: InsideRoom = {
     ),
     // Along the root.
     [
-      [-12.9, 5.9],
-      [-11.9, 4],
-      [-11.8, -3.2],
-      [-12.6, -4.6],
+      [-12.2, 5],
+      [-11.5, 3.6],
+      [-11.3, -2.6],
+      [-12, -5.2],
     ],
   ],
   blocking: { 'chain-post': 0.5, 'spring-tuft': 0.7, 'lost-in-bed': 0.8 },
