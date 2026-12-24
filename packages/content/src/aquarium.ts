@@ -1,5 +1,6 @@
 import { CALDERA_DECOR } from './calderaGear.ts';
 import { FEN_DECOR, FEN_OPEN } from './fenGear.ts';
+import { FROST_DECOR } from './frostGear.ts';
 import { GUILDS } from './guilds.ts';
 import { HUNT_DECOR } from './huntGear.ts';
 import shapeData from './maps/aquariumHall.json' with { type: 'json' };
@@ -309,6 +310,14 @@ export const AQUARIUM: AquariumRules = {
       area: 'emberjaw-caldera',
       colors: { bed: 0x4a4450, bedDark: 0x342e3a, water: [0xd87848, 0x8a3a44, 0x2e1c30] },
     },
+    {
+      id: 'under-the-ice',
+      name: 'Under the Ice',
+      description: 'A lid of ice, three icicles, and a hole somebody has kept open.',
+      price: 3_200_000,
+      area: 'frostspire-reach',
+      colors: { bed: 0xd3dfec, bedDark: 0xb3c7dd, water: [0xc8ecfa, 0x4a8ec0, 0x1d3f60] },
+    },
   ],
   decor: [
     // --- Plants ---
@@ -369,6 +378,7 @@ export const AQUARIUM: AquariumRules = {
       earn: { by: 'page', area: 'mistmere-fen' },
     },
     ...CALDERA_DECOR,
+    ...FROST_DECOR,
     // --- Trophies: one for each statue in each finish. Won by the best guilds of a month ---
     ...TROPHIES,
     {

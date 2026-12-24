@@ -203,6 +203,8 @@ export const ROOM = {
   midway: 'midway',
   /** Browser to room: an IsleRequest, for something on one of the small places, or an AnvilRequest on Emberjaw. Room to browser: an IsleMessage. */
   isle: 'isle',
+  /** Browser to room: a FrostRequest, for the ice, the lantern and the slide of Frostspire Reach. Room to browser: a FrostMessage. */
+  frost: 'frost',
   /** Room to browser: a PassersMessage, of the fish that swim by near the player. */
   passers: 'passers',
   /** Browser to room: a HandsRequest, for the clock of Stopclock. Room to browser: a HandsMessage. */

@@ -42,6 +42,7 @@ export const CATCH_RULES: CatchRules = {
       reefgrown: { chance: 0.008, area: 'coral-steps' },
       bogwrapped: { chance: 0.008, area: 'mistmere-fen' },
       quenched: { chance: 0.008, area: 'emberjaw-caldera' },
+      rimeclad: { chance: 0.008, area: 'frostspire-reach' },
       petalfall: { chance: 0.004, season: ['spring'] },
       highsummer: { chance: 0.004, season: ['summer'] },
       harvestgilt: { chance: 0.004, season: ['autumn'] },

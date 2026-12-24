@@ -624,6 +624,10 @@
       :is(.list-panel, #screen) .detail {
         color: #b9c8d4;
       }
+      /* What a rod still asks for, which is the first thing to read of one that cannot be bought yet. */
+      :is(.list-panel, #screen) .todo {
+        color: #f2d27a;
+      }
       :is(.list-panel, #screen) .picture {
         align-self: flex-start;
         image-rendering: pixelated;
@@ -927,10 +931,12 @@
       .fight-top canvas,
       .fight-line,
       #boss-stir canvas,
+      #frost-meter canvas,
       #boss-flames canvas {
         image-rendering: pixelated;
       }
-      #boss-stir {
+      #boss-stir,
+      #frost-meter {
         position: fixed;
         left: calc(8px + env(safe-area-inset-left));
         display: flex;
@@ -1049,6 +1055,7 @@
       .fight-top [hidden],
       .fight-line[hidden],
       #boss-stir[hidden],
+      #frost-meter[hidden],
       #boss-flames [hidden] {
         display: none;
       }

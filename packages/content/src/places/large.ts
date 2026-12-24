@@ -1,3 +1,4 @@
+import { FROSTSPIRE_REACH } from './frostspireReach/index.ts';
 import { makeProvingGround } from './provingGround.ts';
 import type { LargePlaceData } from './types.ts';
 
@@ -16,5 +17,6 @@ declare global {
  * `FISHLY_PROVING=1` ever meets it. A build for players leaves out all of it.
  */
 export const LARGE_PLACES: readonly LargePlaceData[] = [
+  FROSTSPIRE_REACH,
   ...(globalThis.__FISHLY_PROVING__ ? [makeProvingGround()] : []),
 ];

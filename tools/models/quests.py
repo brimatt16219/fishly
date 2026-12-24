@@ -76,6 +76,34 @@ def tied_ribbon(m, v):
         m.box(0.12, tall, 0.04).tilt(x=10).at(x, 1.12 - tall, 0.14).paint(colour).use("leaves")
 
 
+@model("late-lamp", "quests")
+def late_lamp(m, v):
+    # A small lamp on a bent stick, for whoever comes home late: low, warm, and nobody's in particular.
+    m.lathe([(0.24, 0), (0.18, 0.12), (0.06, 0.2)], 7).paint("rockDark")
+    m.box(0.09, 1.5, 0.09).at(0, 0.06, 0).paint("trunk")
+    m.box(0.52, 0.08, 0.08).at(0.2, 1.52, 0).paint("trunk")
+    m.box(0.08, 0.1, 0.08).at(0.42, 1.44, 0).paint("rope")
+    with m.group() as lamp:
+        m.box(0.34, 0.06, 0.34).paint("iron")
+        m.box(0.24, 0.32, 0.24).at(0, 0.06, 0).paint("lantern").use("flame")
+        m.box(0.12, 0.2, 0.26).at(0, 0.1, 0).paint("sparkWhite").use("flame")
+        for x in (-0.13, 0.13):
+            for z in (-0.13, 0.13):
+                m.box(0.04, 0.34, 0.04).at(x, 0.05, z).paint("iron")
+        m.pyramid(0.4, 0.4, 0.16).at(0, 0.38, 0).paint("canvasRed")
+    lamp.at(0.42, 0.92, 0)
+
+
+@model("rod-stand", "quests")
+def rod_stand(m, v):
+    # What a rod stands in that waits for somebody: a round foot, a post behind it, and a brass ring.
+    m.cylinder(0.42, 0.12, 10).paint("plank")
+    m.cylinder(0.3, 0.08, 10).at(0, 0.12, 0).paint("crate")
+    m.box(0.1, 1.3, 0.1).at(0, 0.1, -0.2).paint("plank")
+    m.box(0.24, 0.08, 0.26).at(0, 1.2, -0.1).paint("sunGold")
+    m.box(0.3, 0.1, 0.16).at(0, 0.2, -0.12).paint("sunGold")
+
+
 # The sole of a giant's foot, going round from the heel at -z.
 SOLE = (
     (-0.5, -1.95), (-0.12, -2.5), (0.36, -2.55), (0.76, -2.1), (0.8, -1.3), (0.8, -0.5), (0.98, 0.25), (1.05, 0.95),

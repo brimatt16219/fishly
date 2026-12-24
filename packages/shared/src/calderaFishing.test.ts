@@ -67,7 +67,7 @@ describe('the fish of the Caldera', () => {
 describe("Ysolt's rods", () => {
   const sold = RODS.filter(({ soldIn }) => soldIn === AREA);
 
-  it('make a real choice: the quickest and the luckiest of all would burn', () => {
+  it('make a real choice: the quickest and the luckiest up to here would burn', () => {
     expect(sold.map(({ id, heatproof }) => [id, heatproof === true])).toEqual([
       ['toothpick-rod', true],
       ['quickmatch-rod', false],
@@ -76,7 +76,9 @@ describe("Ysolt's rods", () => {
       ['hundredheat-rod', true],
     ]);
     const most = (stat: 'lure' | 'luck') =>
-      [...RODS].sort((a, b) => b.stats[stat] - a.stats[stat])[0]?.id;
+      RODS.filter(({ soldIn }) => soldIn !== 'frostspire-reach').sort(
+        (a, b) => b.stats[stat] - a.stats[stat],
+      )[0]?.id;
     expect(most('lure')).toBe('quickmatch-rod');
     expect(most('luck')).toBe('longstraw-rod');
     for (const id of ['quickmatch-rod', 'longstraw-rod']) {
@@ -108,10 +110,12 @@ describe('the errands of the Caldera', () => {
       ),
     );
   };
-  // What is behind his doors has tests of its own (`insides.test.ts`).
+  // The deeds for its rods (`deeds.test.ts`) and what is behind his doors (`insides.test.ts`) have tests of their own.
   const own = QUESTS.filter(
-    ({ id, giver }) =>
-      id !== 'one-giant-lower-front' && ['tam', 'maud', 'ysolt', 'posy', 'barnaby'].includes(giver),
+    ({ id, giver, opens }) =>
+      opens === undefined &&
+      id !== 'one-giant-lower-front' &&
+      ['tam', 'maud', 'ysolt', 'posy', 'barnaby'].includes(giver),
   );
 
   it('are four, and a tale in which no two steps are done in the same way', () => {

@@ -532,6 +532,39 @@ By `pnpm places`, without bait and without the shorter waits by a lit window and
 
 The Warm Shore takes any rod and has six of them, up to an Epic. Twelve live in lava. The free Pothook Rod can hook all but the Threadbare, so half of the page, which the Hundredheat asks for, never waits for a dearer rod. **When somebody lands a Threadbare the giant sighs,** as after the lullaby, and fish bite sooner there for everybody for three minutes.
 
+### The fish of Frostspire Reach
+
+Proposed (task 5.19). 26 on one page, in ten waters: the floes, the green deep under the Shin Road, the Rime Lake with a water for each of the three outlines under its ice, the bath and the black well inside his arm, and the sky in his hand, which is another water while the lantern burns. Each part's fish together give a small prize long before the page is full: a bobber, an ornament, a charm and a lamp. The two rarest belong to none of them. Where and when each bites is in `packages/content/src/secret/frostspireReach.ts`, and players work it out.
+
+| Fish             | Rarity    |
+| ---------------- | --------- |
+| Hobnail Herring  | Common    |
+| Lone Mitten      | Common    |
+| Frostbeard Cod   | Uncommon  |
+| Left Ski         | Rare      |
+| Muffler Shark    | Epic      |
+| Splint Eel       | Common    |
+| Longdrop Sculpin | Uncommon  |
+| Crampon Ray      | Rare      |
+| Ropelength       | Epic      |
+| Sliver Smelt     | Common    |
+| Skateblade       | Uncommon  |
+| Breath Char      | Common    |
+| Snowglobe Puffer | Rare      |
+| Undersnow Burbot | Common    |
+| Icicle Pike      | Uncommon  |
+| Slowthaw         | Rare      |
+| Grandfather Rime | Epic      |
+| Old Midwinter    | Legendary |
+| Marrowbone Goby  | Common    |
+| Honeycomb Shrimp | Uncommon  |
+| Bathhouse Newt   | Rare      |
+| Tallowblind      | Common    |
+| Funny Bone       | Epic      |
+| Skydrip          | Common    |
+| Wishfall         | Rare      |
+| The Sky He Meant | Mythic    |
+
 ### The fish of the Midway Isles
 
 **Proposed (task 4.3):** 25, on the page the places of this region share, nine in the orchard, seven at Long Legs and nine in Mothwick Wood. Base XP is 24. Those marked with a fruit come up only among it.
@@ -1058,6 +1091,8 @@ Levels unlock tools and social features, not places: joining a guild at 15, trad
 - **A level gives only what it unlocks.** No coins or items are handed out for a new level: the reward is what the level opens, such as a rod that can now be bought or trading at 20. A level that opens nothing is still marked.
 - **A banner, and fishing goes on.** A pixel banner names the new level and what it opened, for about three seconds, with the chime. Nothing stops, and nearby players see a burst of light over the player.
 - **No "next level brings" line.** The player panel keeps its XP bar and numbers; it does not name the next unlock.
+- **A title every few levels (decided 2026-12-23, built in task 5.84):** 37 of them, every three to five levels up to 50 and every ten from there to 300, from "Slightly Damp" at 3 to "And Then Home for Tea" at 300. They are worn as the others are, under the name, and chosen in the quest book, which tells only of the next one still to come. Names are proposals (`packages/content/src/levelTitles.ts`).
+- **XP for finding things (decided 2026-12-23, built in task 5.84),** once each: for a place landed on, 100 and 0.3 for each metre it lies from home; for a rod come by, 100 and 8 for each level it asks for; for a finished page, three times what its least fish gives, for each fish on it. Every place there is brings about what fishing for as long as the round trip does, to level 10 and no further. Whoever had found, owned or finished something before gets theirs at their next visit, with no word said. What was paid for is kept with their quests as one record, and the database takes it only if it has grown, so nothing pays twice.
 - **Effects follow the pixel rules (decided with task 2.1).** Bursts of light are sparks drawn into the low-resolution picture on whole pixels, in palette steps, moving on twos, and thinning by a pattern instead of fading. Every moment shares one feel: a short freeze, shake by whole pixels, a flash. The interface moves in steps, never gliding. A player who asks for less flashing gets no flash or shake. `docs/research/effects.md` holds the research behind this.
 
 ### Loadout
@@ -1186,6 +1221,21 @@ Five stats, each with one job and a stated limit. Four are percentages, where 0 
 
 **Decided:** about 25 rods at launch. **Proposed split:** 12 main-path rods, 6 sidegrades, 4 quest rods and 3 boss rods.
 
+**A deed for every main rod (decided 2026-12-23, built in task 5.83).** From the Lamplighter on, each main rod asks for its coins and for a small adventure of its own, five to twenty-five minutes long, that suits the rod and is another thing to do each time. None is a list of fish, asks for a coat or hangs on luck. The rod stands beside whoever gives its deed until the player has their own, the shop says in lines of gold what is still to do and leads there by "Show me", and the quest book has the rest. The first is short, so that nobody new is held up. The halves of a page that three rods asked for already stay. Whoever owns a rod keeps it and uses it, whatever their level, and is not asked for its deed. The tales are proposals:
+
+| Rod         | Level | Its deed                         | What one does                                                                                    |
+| ----------- | ----- | -------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Lamplighter | 6     | A Lamp for the Late, with Amos   | Hangs three lamps by hand, for whoever comes home late                                           |
+| Stairwright | 15    | How the Stair Is, with Corin     | Asks the people of five steps what each step is like, and stands on the third to find out        |
+| Reefheart   | 24    | Its Face to the Wall, with Corin | Plants a tip of it, leaves it alone for a day of the game, and sees whom it turns to             |
+| Ferrypole   | 38    | The Last Crossing, with Jory     | Finds who still waits on the pier while the bell rings, and sails her out to the ferryman's punt |
+| Moonrake    | 60    | Raking for the Moon, with Jory   | Works out by night where the moon lies in the Fen, and what one has to do to be given it         |
+| Cradlerail  | 78    | One Bar of a Cradle, with Ysolt  | Sits up with the giant, falls asleep, and shows Ysolt a fish that does the same                  |
+| Hundredheat | 98    | The Last Three, with Ysolt       | Quenches it in water that boils, in water that freezes, and in the first water they ever fished  |
+| Slowfrost   | 126   | Do Not Let Go, with Halvard      | Holds a splinter of the oldest ice in a bare hand until it stops melting, then a fish to the end |
+
+**A level on nearly every rod (decided 2026-12-23, built in task 5.84; the numbers are proposals).** None on the first two. It is asked where the rod is come by, in the shop, at the bench or by whoever gives it, and never of somebody who has it. Side rods: Buttress 12, Derrick 14, Wishribbon and Spillway 16, Bogoak 32, Reedwhistle 34, Strayfire 35, Toothpick and Highflier 44, Quickmatch 50, Longstraw 54. Given: Mothwing, Windpipe and Slowcoach 15, Pothook and Contrary 20, Pendulum 26, the Tenth Lamp 45, Held Breath 52. Made and won ones keep theirs. Section 11 shows that nobody who fishes waits for one. A place still asks for no level.
+
 **Heat-proof (decided 2026-12-23, built in task 4.2 as a mark):** a few rods are born heat-proof and nothing makes another so. The shop, the bag and the workbench say it in a line under the rod. One rule, `mayCastInto` in `packages/shared/src/liquid.ts`, says which rod may be cast into lava. The first is the **Pothook Rod** from Kettle Rock (proposed: Lure 22, Luck 28, Control 9, Calm 15, 850 kg, counted as worth 6,000 coins at the altar): behind the Stairwright Rod, which coins buy at that level, in everything but a little Calm.
 
 Rules for the ladder:
@@ -1237,6 +1287,20 @@ The Reefheart also turns a fifth of plain fish Reefgrown: see Variants. Of those
 | Hundredheat Rod | 800,000 | 70   | 215  | 32      | 32   | 60,000 kg | Yes        | The best all round. Needs 9 of the page's 17 fish, turns 20% of plain fish Quenched, and fish come heavier |
 
 The two dear ones were planned at 600,000 and 1,500,000 coins. By `pnpm economy` a player who goes where it pays and buys the main path has the Cradlerail at about level 87 and the Hundredheat at about 108, in the 40th and 57th hour. A quarter off both prices would bring it only some four levels sooner, so the price is not what holds it up: levels come about twice as fast as this section planned.
+
+**Built (task 5.19), proposed: Frostspire Reach sells four,** by Halvard Brim, and a fifth is sawn out of its lake at the end of the main tale.
+
+| Rod               | Coins     | Lure | Luck | Control | Calm | Strength   | Its one job                                                                                                                                                                   |
+| ----------------- | --------- | ---- | ---- | ------- | ---- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sledge Runner Rod | 350,000   | 90   | 165  | 18      | 16   | 8,000 kg   | The quickest there is. The hole one fishes through on the lake never skins over                                                                                               |
+| Shinbone Rod      | 420,000   | 46   | 160  | 32      | 34   | 150,000 kg | The steadiest and the strongest. A fish lies still for the first three seconds                                                                                                |
+| Clearpane Rod     | 500,000   | 58   | 300  | 9       | 20   | 12,000 kg  | The luckiest, with a small bar. Fish out of their hour bite twice as often; Shiny and Blessed 60% more                                                                        |
+| Slowfrost Rod     | 1,600,000 | 78   | 230  | 33      | 32   | 120,000 kg | The main path; needs half of the page. In the waters of the Reach frost creeps over what one holds, and then it is Rimeclad for certain. One plain fish in ten is so anywhere |
+| Fortieth Step     | not sold  | 40   | 190  | 30      | 30   | 90,000 kg  | For one great fish: Giants 2.2 times as often, and all come heavier                                                                                                           |
+
+The Slowfrost rests on the reel more than any rod before it: with the stand-in players of `pnpm pacing` more than half of all fish are frozen over, which brings 32,500 coins an hour on the Reach, against the 30,000 planned. If players do it more often, the seconds in `gives.frost` are the number to raise.
+
+**For the owner to look at:** without the Slowfrost the Reach pays less than the Caldera does. With the Hundredheat Rod it brings about 11,000 coins and 15,000 XP an hour in all its waters alike, and about 9,300 to somebody who rubs and saws, where the same rod has some 18,000 in the Caldera, out of lava. So a player comes to the Reach for its page, its tales and its rod, and earns the 1,600,000 for it largely elsewhere. Prices follow rarity, not place, by an earlier decision, so this was left as it is. A sum of coins stuck to fish, as the gold out of lava is, would be the way to change it.
 
 Whoever skips the Fen goes from the Reefheart or the Pothook to the Toothpick, and from there to the Cradlerail.
 
@@ -1686,6 +1750,36 @@ A player without a boat cannot sail there alone, as the sea is crossed by sailin
 - **The Night Exchange,** behind the very small door, by night, for whoever has found the door: where teeth go. A wall of drawers, and one of them has the player's name on it.
 - **Two quests:** _In One Ear_, three dreams, a knock on the drum and the last thing he heard, which is his name, Ardere, and a good night. From then on he can be told good night, which is the fourth dream: eight beds, seven of them slept in. That is all the quiet story shows here. _One Giant, Lower, Front_ is about where his front tooth went.
 - **Three hidden places** and two titles. Shouting in his ear is a mistake that pays.
+
+### Frostspire Reach
+
+Proposed (task 5.19): the first of the four late areas, and the example for the other three. Every name is a placeholder.
+
+**What it is.** A titan, Algere, who climbed out of the sea to hang a lantern in the sky, got cold, and thought that he would rest his arm. One climbs him from his boot to his hand. No one page tells this. It is in the label in his cuff, the watch that they are digging out, the bow of his boat in the ice, and what his people assume.
+
+**Five parts,** 320 m by 200 m in all, each with its own light at every hour:
+
+| Part          | Rules                | Breaks it             | What it is                                                                                                                                    |
+| ------------- | -------------------- | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| The Boot      | snow and leather     | yellow lamps          | A town in and on his boot, with round doors in the eyelets, a dock, shops, a workbench, a shrine and a notice board. Nobody needs a coat here |
+| The Shin Road | old bone             | green water far below | Two bones over a crevasse with a pillar half way, three climbers' huts, his oar, and the bow of his boat in the wall. Cold, grade 1           |
+| The Ribs      | blue ice             | orange tents          | A frozen lake under a cage of ribs, and the Rib Hall behind the breastbone. Cold, grade 1                                                     |
+| The Arm       | violet snow          | pale blue marrow      | Three shelves one climbs from side to side, his arm in three lengths, his sleeve, his watch and his scarf. Cold, grade 2                      |
+| The Hand      | ice as dark as night | gold                  | Always an hour after sunset. A pool of melted sky under bent fingers, and the lantern. Cold, grade 2                                          |
+
+**The deed that is only there: rub, look, saw, wait.** The lake is under snow. Whoever walks and rubs clears a window, which everybody sees, and which snows over after about three minutes. Under it swim outlines: slivers, broad ones, and now and then a pane that goes dark. One saws a hole near what one would like, in two seconds, and the light that falls through it draws what is nearest. A hole is good for six fish. Nobody can cast without one. No fish is rolled for an outline before the bite, so there is none to leak. In the middle of the lake lies something with antlers that never comes to a hole: Orrowen, the boss of task 5.20.
+
+**What everybody does together.** Every fish landed anywhere on him is a drop of oil in the lantern, from 140 for one player alone to 700 for a full sea. When it is full anybody may climb up and light it. For five minutes there are lights over all of him, the snow on the lake lets everything through, fish bite in 72% of the time, and the pool in his hand holds other fish.
+
+**What changes by the hour.** At five and eleven, morning and evening, the snow comes down the Arm in its own bed: it shifts a stone that nothing else can, and leaves something at its foot, once for each player. At two in the night and half past one by day there is a blizzard of two hours; then a hatch opens at a hut where nobody has seen anybody, and sells a glass ball.
+
+**Inside him,** eight rooms: the cobbler's shop in the heel and a room behind its smallest door; the Rib Hall, a bare stair, and his heart, warm and full of oranges; and in his arm the market of the carvers, a bath and a black well, both fished in. A lift goes from the well to his hand, for whoever plays it its tune, which is another one for each player.
+
+**Tales:** The Last Forty Steps (main), in which five climbers each wait for the next, and somebody is frozen in a block of ice who thaws while one keeps still beside him; and nine smaller ones. One teaches the cold, by a climber who knows it. What stays changed for a player: the lace of the Boot, three kettles, a brazier, the climber's rod gone from the ice, a lamp and a chair in the Hand, a stone, a chalk line, flowers, and ways by dog sledge, slide and lift. Seven hidden places.
+
+**The second ways to the coats.** The Felted Coat is sewn from forty tufts of down, which come up with the fish that anybody can catch from the shelf. The Down Suit is a tale of three warm things from three other islands.
+
+**Its rods** (section 7): the Sledge Runner keeps a hole open for good; the Shinbone is the steadiest, for the heaviest; the Clearpane minds the hour less; the **Slowfrost**, on the main path at 1,600,000 for half the page, lets frost creep over the fish's marker while the bar is on it and melt while it is off, and after seven seconds the Rimeclad coat, worth five times, is certain. It does so in the waters of the Reach alone, as gold is in lava alone: everywhere else it has to be worth its price without. The Fortieth Step is not sold. It lies in the ice of the lake by the doors, for everybody to walk over, until one is asked to saw it out.
 
 ### The Ember Isles
 
@@ -2161,44 +2255,60 @@ One who plays 2 hours a day. Coins are for each hour in the game:
 | Levels     | Hours | From fish | Aquarium | Traps, nets | Week, errands | Aquarium's share | Spent   |
 | ---------- | ----- | --------- | -------- | ----------- | ------------- | ---------------- | ------- |
 | Collector  |       |           |          |             |               |                  |         |
-| 1 to 15    | 2.6   | 3,150     | 565      | 59          | 767           | 12%              | 4,226   |
-| 15 to 35   | 8.1   | 3,875     | 2,777    | 441         | 1,718         | 31%              | 7,135   |
-| 35 to 60   | 14.5  | 7,469     | 7,558    | 768         | 2,522         | 41%              | 16,770  |
-| 60 to 95   | 28.4  | 7,862     | 13,486   | 923         | 3,300         | 53%              | 21,211  |
-| 95 to 135  | 43.1  | 31,500    | 22,204   | 1,017       | 1,971         | 39%              | 59,432  |
-| 135 to 180 | 59.9  | 44,016    | 25,443   | 1,017       | 4,157         | 34%              | 73,276  |
-| 180 to 235 | 54.6  | 60,868    | 85,819   | 1,017       | 9,300         | 55%              | 145,905 |
-| 235 to 300 | 73.8  | 84,104    | 110,034  | 1,017       | 20,229        | 51%              | 199,335 |
+| 1 to 15    | 2.5   | 3,133     | 531      | 59          | 889           | 12%              | 4,378   |
+| 15 to 35   | 7.7   | 3,910     | 2,422    | 447         | 2,063         | 27%              | 7,485   |
+| 35 to 60   | 13.8  | 7,404     | 7,221    | 764         | 3,031         | 39%              | 17,589  |
+| 60 to 95   | 28.8  | 7,994     | 11,606   | 1,015       | 3,741         | 48%              | 20,538  |
+| 95 to 135  | 42.8  | 31,500    | 22,728   | 1,013       | 1,971         | 40%              | 59,880  |
+| 135 to 180 | 59.5  | 44,016    | 26,764   | 1,013       | 4,157         | 35%              | 73,742  |
+| 180 to 235 | 54.3  | 60,868    | 87,700   | 1,013       | 9,300         | 55%              | 146,708 |
+| 235 to 300 | 75.7  | 84,104    | 111,769  | 1,013       | 20,229        | 51%              | 194,801 |
 | Fisher     |       |           |          |             |               |                  |         |
-| 1 to 15    | 2.9   | 3,389     | 468      | 62          | 729           | 10%              | 2,782   |
-| 15 to 35   | 7.4   | 5,278     | 2,249    | 449         | 1,842         | 23%              | 8,101   |
-| 35 to 60   | 12.2  | 12,644    | 3,813    | 799         | 2,887         | 19%              | 15,509  |
-| 60 to 95   | 22.8  | 20,066    | 16,295   | 1,030       | 3,879         | 39%              | 40,053  |
-| 95 to 135  | 43.4  | 31,500    | 27,119   | 1,017       | 1,971         | 44%              | 28,039  |
-| 135 to 180 | 41.5  | 44,016    | 67,483   | 1,017       | 4,157         | 58%              | 73,582  |
-| 180 to 235 | 52.8  | 60,868    | 101,699  | 1,017       | 9,300         | 59%              | 131,237 |
-| 235 to 300 | 70.7  | 84,104    | 128,063  | 1,017       | 20,229        | 55%              | 143,859 |
+| 1 to 15    | 2.8   | 3,390     | 448      | 63          | 840           | 9%               | 2,875   |
+| 15 to 35   | 7.3   | 5,082     | 2,705    | 457         | 2,153         | 26%              | 8,210   |
+| 35 to 60   | 11.9  | 12,527    | 3,675    | 795         | 3,420         | 18%              | 15,884  |
+| 60 to 95   | 22.2  | 19,948    | 15,895   | 1,025       | 4,575         | 38%              | 41,112  |
+| 95 to 135  | 43.4  | 31,500    | 27,055   | 1,013       | 1,971         | 44%              | 28,067  |
+| 135 to 180 | 41.6  | 44,016    | 67,237   | 1,013       | 4,157         | 58%              | 73,461  |
+| 180 to 235 | 52.8  | 60,868    | 101,636  | 1,013       | 9,300         | 59%              | 131,126 |
+| 235 to 300 | 70.8  | 84,104    | 128,032  | 1,013       | 20,229        | 55%              | 143,767 |
 
 When each has the main rods, by level and hour:
 
 | Rod          | Coins     | Fisher        | Collector     |
 | ------------ | --------- | ------------- | ------------- |
 | Quayside     | 500       | 4, in 0.3 h   | 4, in 0.3 h   |
-| Lamplighter  | 2,500     | 8, in 1.1 h   | 11, in 1.7 h  |
-| Stairwright  | 10,000    | 17, in 3.7 h  | 23, in 5.8 h  |
-| Reefheart    | 30,000    | 27, in 7.5 h  | 37, in 12 h   |
-| Ferrypole    | 75,000    | 42, in 14 h   | 63, in 28 h   |
-| Moonrake     | 200,000   | 69, in 28 h   | 95, in 54 h   |
-| Cradlerail   | 400,000   | 87, in 40 h   | 119, in 78 h  |
-| Hundredheat  | 800,000   | 108, in 57 h  | 144, in 108 h |
-| Frostspire's | 1,600,000 | 135, in 89 h  | 178, in 155 h |
-| Stormcrown's | 3,500,000 | 181, in 131 h | 225, in 201 h |
-| The Choir's  | 7,000,000 | 242, in 190 h | 277, in 256 h |
+| Lamplighter  | 2,500     | 8, in 1.1 h   | 11, in 1.6 h  |
+| Stairwright  | 10,000    | 17, in 3.2 h  | 23, in 4.8 h  |
+| Reefheart    | 30,000    | 30, in 7.2 h  | 38, in 9.4 h  |
+| Ferrypole    | 75,000    | 44, in 12 h   | 65, in 22 h   |
+| Moonrake     | 200,000   | 69, in 23 h   | 98, in 48 h   |
+| Cradlerail   | 400,000   | 88, in 34 h   | 133, in 91 h  |
+| Hundredheat  | 800,000   | 112, in 54 h  | 157, in 122 h |
+| Slowfrost    | 1,600,000 | 144, in 92 h  | 193, in 177 h |
+| Stormcrown's | 3,500,000 | 181, in 138 h | 240, in 233 h |
+| The Choir's  | 7,000,000 | 243, in 208 h | 287, in 292 h |
 
-- **The climb.** Level 300 comes after 254 hours for the fisher at two hours a day, and 285 for the collector; 178 and 338 for a fisher who plays one hour a day or four. With enchants chosen for XP it is 237, and with none 286. It was about 245 before the later areas had targets a rod can reach.
+**Whether the levels on rods hold anybody up (task 5.84).** The level each kind of player is at when they first have the coins for a main rod, and its half of a page where it asks for one:
+
+| Main rod    | Asks for level | Fishes, no tanks | The fisher | An hour of an evening | An hour a day, every tank for nothing |
+| ----------- | -------------- | ---------------- | ---------- | --------------------- | ------------------------------------- |
+| Quayside    | none           | 4                | 4          | 4                     | 4                                     |
+| Lamplighter | 6              | 8                | 8          | 8                     | 8                                     |
+| Stairwright | 15             | 19               | 17         | 17                    | 16                                    |
+| Reefheart   | 24             | 28               | 30         | 29                    | 27                                    |
+| Ferrypole   | 38             | 44               | 44         | 43                    | 39                                    |
+| Moonrake    | 60             | 74               | 69         | 72                    | 60                                    |
+| Cradlerail  | 78             | 93               | 88         | 86                    | 80                                    |
+| Hundredheat | 98             | 118              | 112        | 107                   | 100                                   |
+| Slowfrost   | 126            | 151              | 144        | 138                   | 127                                   |
+
+So whoever fishes has the level before the coins, and a level only ever stands in the way of coins that came out of tanks. The last player is one nobody can be, with every tank their level opens given to them. The script now takes the time of each deed as well, 4 to 20 minutes in which nothing is caught.
+
+- **The climb.** Level 300 comes after 255 hours for the fisher at two hours a day, and 287 for the collector; before the deeds it was 254 and 284. It was 178 and 338 for a fisher who plays one hour a day or four. With enchants chosen for XP it is 237, and with none 286. It was about 245 before the later areas had targets a rod can reach.
 - **Every hour has something to save for,** for the collector to the very end and for the fisher all but one or two. Both end with 2 to 12 million coins of the 32 to 34 million they earned, where the old numbers left 474 of 611 million unspent.
 - **Where the coins go:** rods 48% for the collector and 60% for the fisher, the aquarium 36 and 30%, boats, bags and bobbers 14 and 8%. Offerings and guilds are not in it.
-- **Levels come faster than rods.** The fisher is at level 69 before the Moonrake, which was meant for 35 to 60. Nobody is shut out by it, since levels are advice, but the Caldera's own rods are bought at its end and not in its middle.
+- **Levels come faster than rods.** The fisher is at level 69 before the Moonrake, which was meant for 35 to 60. No place shuts anybody out by a level, but the Caldera's own rods are bought at its end and not in its middle.
 - **Nothing makes coins out of nothing (task 4.13).** Raftmarket's stalls take fish worth 0.95 to 1.35 times what their bait costs in a shop, and no stall buys bait, bobbers or decorations back. Moths are bait that cannot be sold. The Weighhouse and the kiln take fish and give fishing time and looks. The gold out of lava needs a fish landed there. A loose scale costs nothing, and gives one fish in 1.5 to 16 hours, at the best a Legendary worth about 850 coins. A trap on the long rope of a winch earns what one by the best dock does, about 200 coins an hour.
 - **Enchants and the Tide Table (tasks 3.9 and 3.12)** are in the tables: a liked plain enchant from level 30 and a liked strong one from 60, a Clay Relic a week and a Silver one every other week, and every job of the week done.
 - **Traps and nets (task 3.11):** every place the level opens works four fifths of the time and is full once each night, and three tenths of the hours with a boat go by at sea, at seven hauls an hour. They bring 2 to 8% of what comes in up to level 95.

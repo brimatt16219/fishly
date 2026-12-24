@@ -24,6 +24,7 @@ import {
   DREAMS,
   FISH,
   FLOTSAM,
+  FROST,
   type GearEffect,
   GOOD_NIGHTS,
   GUIDE,
@@ -63,6 +64,8 @@ import {
   SLEEPER,
   SPYGLASS,
   SUPPER_TALK,
+  THAW,
+  TITLES,
   TOWNSFOLK,
   type Townsperson,
   TRAPS,
@@ -216,6 +219,8 @@ import { AimMark } from './fishing/AimMark';
 import { bitePull, biteSplash, fightPull, nibblePull } from './fishing/bobberMotion';
 import { FishingLoop } from './fishing/FishingLoop';
 import { catchLines, catchStamp, standingLine } from './fishing/format';
+import { FrostShow } from './frostspire/FrostShow';
+import { REACH_WATER, reachPlace } from './frostspire/look';
 import { Statues } from './guild/Statues';
 import { decorModel } from './hall/decorModel';
 import { GrottoScene } from './hall/GrottoScene';
@@ -304,7 +309,7 @@ import { forecastElement, forecastLines } from './ui/forecast';
 import { setFrames } from './ui/frames';
 import { GuideBar } from './ui/GuideBar';
 import { GuildHallPanel } from './ui/GuildHallPanel';
-import { prizeWords, thingWords } from './ui/gear';
+import { deedWords, findingWords, prizeWords, thingWords } from './ui/gear';
 import { HallPanel } from './ui/HallPanel';
 import { baitList, decorName, HALL_PROBLEMS } from './ui/hallWords';
 import { loadInterfaceFont, setTextSizes, TEXT_POINTS } from './ui/interfaceFont';
@@ -507,6 +512,9 @@ const BOAT_PROBLEMS: Record<BoatProblem, string> = {
   unknown: 'That is not your boat.',
 };
 
+/** Seconds from one note to the next as a puzzle plays its tune. */
+const TUNE_STEP = 0.72;
+
 /** Why the room did nothing about a quest, in words, when no talk is there to say so. */
 const QUEST_PROBLEMS: Record<QuestProblem, string> = {
   away: 'Too far away. Step closer.',
@@ -515,6 +523,7 @@ const QUEST_PROBLEMS: Record<QuestProblem, string> = {
   bell: 'That is only there while the bell rings.',
   coins: 'You do not have the coins.',
   now: 'There is nothing to be done there just now.',
+  snow: 'It does not budge. Perhaps while the snow comes down.',
   other: 'That is not the one they meant.',
   light: 'It wants a flame that somebody else has kept.',
   unknown: 'There is nothing to do there now.',
@@ -634,6 +643,7 @@ async function start(): Promise<void> {
   const ripple = (x: number, z: number): void => {
     if (isles?.clouds && inside(CLOUD_AT, x, z)) isles.clouds.puff(x, BLUFF.cloud, z, 2);
     else if (skyglass?.covers(x, z)) skyglass.ring(x, z);
+    else if (frost && inside(FROST.sky.outline, x, z)) frost.ring(x, z);
     else if (poolLevel(x, z) === undefined) water.addRipple(x, z);
     else if (isLava(x, z)) ringLava(x, z);
     else ripplePool(x, z);
@@ -1139,6 +1149,28 @@ async function start(): Promise<void> {
     sound.playAt('cloudPuff', x, z);
     return true;
   };
+  /** Frostspire Reach: its ice, its lantern, its slide and its air. */
+  const frost = world
+    ? new FrostShow(
+        models,
+        sparks,
+        {
+          ask: (request) => link.askFrost(request),
+          say: (words, lasts) => say(words, lasts),
+          play: (effect) => sound.play(effect),
+          playAt: (effect, x, z, size) => sound.playAt(effect, x, z, { size }),
+          tremble: () => {
+            if (!settings.lessFlashing) feel.shake(1, 0.4);
+          },
+          owns: (id) => bagPanel.view?.bobbers.includes(id) === true,
+        },
+        FROST.sky,
+      )
+    : undefined;
+  if (frost) {
+    isles?.group.add(frost.group);
+    document.body.append(frost.meter);
+  }
   /** The mirror of Skyglass Flats with the shadows on it, and the inside of the wreck. */
   const skyglass = world ? new Skyglass(pipeline.reflection) : undefined;
   const hold = world ? new HoldShow(models, sparks) : undefined;
@@ -1419,6 +1451,7 @@ async function start(): Promise<void> {
         window.devicePixelRatio,
       );
     }
+    frost?.setScreen(chooseInterfacePixel(window.devicePixelRatio), window.devicePixelRatio);
     hud.setScreen(
       window.innerWidth,
       chooseInterfacePixel(window.devicePixelRatio),
@@ -2244,6 +2277,15 @@ async function start(): Promise<void> {
     callBoat: (boatId) => link.askBoat({ type: 'call', boatId }),
     boatOut: () => boats.of(link.id ?? '')?.boat.id,
     deeds: () => deeds(),
+    quests: {
+      canLead: (quest) =>
+        questLog.offers().some(({ id }) => id === quest) ||
+        questLog.underWay().some((one) => one.quest.id === quest),
+      lead: (quest) => {
+        if (questLog.leadTo(quest)) unfollowRecipe();
+        questsDue = true;
+      },
+    },
     sort: readSort(readStored(SORT_STORE)),
     sorted: (sort) => writeStored(SORT_STORE, sort),
     weather: {
@@ -2662,7 +2704,11 @@ async function start(): Promise<void> {
     people: [...TOWNSFOLK.people, ...PAST_FOLK, ...carriers.flatMap(({ people }) => people)],
     hidden: HIDDEN_PLACES,
     carried: () => bagPanel.view?.fish ?? [],
-    standing: () => ({ level: shownLevel ?? 1, visited: landedOn }),
+    standing: () => ({
+      level: shownLevel ?? 1,
+      visited: landedOn,
+      rods: bagPanel.view?.rods,
+    }),
     kept: {
       read: () => readStored(FOLLOWED_STORE),
       write: (quest) =>
@@ -2735,6 +2781,7 @@ async function start(): Promise<void> {
   questThings?.set(questLog.things(), questLog.pieces());
   /** What the player has done besides catching fish, for things earned by it. */
   const deeds = (): Deeds => ({
+    level: shownLevel ?? 1,
     guild: socialMade?.guild.panel.things ?? [],
     guildPoints: socialMade?.guild.panel.earned ?? 0,
     chests: chestsDug,
@@ -2812,6 +2859,7 @@ async function start(): Promise<void> {
     guided,
     landed: () => landedOn,
     level: () => shownLevel ?? 1,
+    rods: () => bagPanel.view?.rods ?? [],
     askWeek: (request) => link.askWeek(request),
     followed: () => {
       questsDue = true;
@@ -2937,6 +2985,7 @@ async function start(): Promise<void> {
   };
   /** Shows the old ways this player has for good, which hold them without the bell. */
   const mendWays = (): void => {
+    if (fen) fen.finished = questLog.done().map(({ id }) => id);
     fen?.mend(
       openWays(SEA_MAP.ways, {
         bell: false,
@@ -3057,6 +3106,9 @@ async function start(): Promise<void> {
       case 'quests':
         questsListed(message);
         break;
+      case 'tune':
+        singTune(message);
+        return;
       case 'puzzle':
         puzzleSeen(message);
         break;
@@ -3068,7 +3120,7 @@ async function start(): Promise<void> {
         banner.announce(
           'Quest done',
           QUESTS.find(({ id }) => id === message.quest)?.name ?? '',
-          prizeWords(message),
+          [...prizeWords(message), ...deedWords(message.quest)],
           () => {
             sound.play('questDone');
             if (!settings.lessFlashing) feel.flash('gold');
@@ -3087,6 +3139,9 @@ async function start(): Promise<void> {
         if (message.found) sound.play('pickUp');
         break;
       }
+      case 'found':
+        say(findingWords(message.found));
+        break;
       // The talk says these two itself, unless it was shut meanwhile.
       case 'paid':
         sound.play('coin');
@@ -3143,6 +3198,12 @@ async function start(): Promise<void> {
   /** Where small lights go round for this player, at the hour and in the weather on the screen. */
   const questLights = (): QuestSight[] =>
     island ? questLog.lights({ time: timeOfDay(sky.hour), weather: weatherSeen() }) : [];
+  /** What the ice round Perrin Thole does for this player: stands, thaws while they stay by him, or is gone. */
+  const iceNow = (): 'whole' | 'thaws' | 'gone' => {
+    const record = questLog.records.find(({ quest }) => quest === THAW.quest);
+    if (!record || (!record.done && record.step < THAW.step)) return 'whole';
+    return !record.done && record.step === THAW.step ? 'thaws' : 'gone';
+  };
   /** A puzzle as it stands. Without a touch that is all it is, as on joining: nothing moves or sounds. */
   const puzzleSeen = (message: Extract<QuestMessage, { type: 'puzzle' }>): void => {
     const { touched, wrong, solved, state } = message;
@@ -3165,6 +3226,7 @@ async function start(): Promise<void> {
         setTimeout(() => sound.play('stoneRight'), TURN_SECONDS * 1000);
       }
     } else if (wrong) sound.play('bowlWrong');
+    else if (now.puzzle.sings) sound.play('marrowNote', { note: touched });
     // Its place in the tune is its note, which nobody hears before it is struck in its turn.
     else sound.play('bowl', { note: state.indexOf(touched) });
     if (solved) {
@@ -3173,6 +3235,20 @@ async function start(): Promise<void> {
         if (!settings.lessFlashing) feel.flash('gold');
       }, SOLVED_AFTER * 1000);
     }
+  };
+
+  /** The pieces of a puzzle hum their tune through, one after another. */
+  const singTune = ({ puzzle, order }: Extract<QuestMessage, { type: 'tune' }>): void => {
+    pressAgainAt = seconds + order.length * TUNE_STEP;
+    order.forEach((piece, i) => {
+      setTimeout(
+        () => {
+          sound.play('marrowNote', { note: piece });
+          questThings?.sing(puzzle, piece);
+        },
+        (0.3 + i * TUNE_STEP) * 1000,
+      );
+    });
   };
 
   // --- Chat ---
@@ -3952,6 +4028,16 @@ async function start(): Promise<void> {
           piece: index,
         }),
       ),
+      ...[...new Set(pieces.map(({ puzzle }) => puzzle))].flatMap(({ id, sings }) =>
+        sings
+          ? [
+              seeTo(sings.label, { id, y: 0, x: sings.x, z: sings.z }, sings.reach, {
+                type: 'listen',
+                puzzle: id,
+              }),
+            ]
+          : [],
+      ),
     ];
   };
   /** As the room's last list has it. */
@@ -4196,6 +4282,7 @@ async function start(): Promise<void> {
     trapDesk.left();
     midway.left();
     ember.left();
+    frost?.left();
     quarterholm.left();
     bell.forget();
     arches?.left();
@@ -4357,6 +4444,7 @@ async function start(): Promise<void> {
     passers: (message) => passers.hear(message),
     midway: (message) => midway.hear(message, player.position),
     ember: (message) => ember.hear(message),
+    frost: (message) => frost?.hear(message),
     hazard: (message) => hazardDesk.receive(message),
     year: (message) => quarterholm.hear(message),
     net: (message) => trapDesk.hearNet(message),
@@ -4587,6 +4675,8 @@ async function start(): Promise<void> {
           guildHallPanel.refresh();
           social.bagChanged();
           questsDue = true;
+          // A rod that is theirs now no longer stands beside its maker.
+          questThings?.set(questLog.things(), questLog.pieces());
           break;
         }
         case 'sold':
@@ -4670,6 +4760,8 @@ async function start(): Promise<void> {
   const landingFor = (charge: number): { x: number; z: number } => {
     const { x, z } = player.position;
     if (kite && flies()) return kite.spot(x, z, facing);
+    const hole = crew.aboard ? undefined : frost?.lands(x, z, facing);
+    if (hole) return { x: hole.x, z: hole.z };
     return castLanding(
       player.position.x,
       player.position.z,
@@ -4695,6 +4787,9 @@ async function start(): Promise<void> {
   };
   /** Whether the crust of Slagwater Cut lies shut where a cast of this charge lands: words that say so, or nothing. */
   const covered = (charge: number): string | undefined => {
+    const { x, z } = player.position;
+    const hole = crew.aboard ? undefined : frost?.needsHole(x, z, facing);
+    if (hole) return hole;
     const spot = landingFor(charge);
     const found = walk?.waterAt(spot.x, spot.z);
     return found && crustWater(CRUST, found, spot, sky.hour).covered ? CRUST.covered : undefined;
@@ -4712,6 +4807,8 @@ async function start(): Promise<void> {
         baits: BAITS,
         bags: BAGS,
         boats: BOATS,
+        quests: QUESTS,
+        titles: TITLES,
       }),
     );
     levelUpBurst(sparks, player.position.x, player.position.y, player.position.z);
@@ -5017,6 +5114,7 @@ async function start(): Promise<void> {
       works,
       raft,
       skyglass,
+      frost,
       hold,
       boss: bossShow,
       /** The great fish that come by: `fishly.connection.changeClock({ hunt: 'yawnshell' })` calls one. */
@@ -5482,6 +5580,7 @@ async function start(): Promise<void> {
         inside: reel.state.inside,
         inTheAir: reel.inTheAir,
         held: reel.held,
+        ...(reel.setup.frost && { frost: reel.state.frost }),
         struck:
           reel.struckAt !== undefined &&
           reel.state.step - reel.struckAt <
@@ -5777,9 +5876,16 @@ async function start(): Promise<void> {
       : calderaPlace(sky.hour, player.position.x, player.position.z);
     const deepLook = holdHere ? hold?.look : bellowsHere ? bellows?.look : undefined;
     const belowLook = deepLook ?? LOOK_BELOW;
-    sky.place = below ? { look: belowLook, share: 1 } : (emberPlace ?? fenPlace);
+    const frostPlace =
+      inHall || !frost
+        ? undefined
+        : reachPlace(sky.hour, player.position.x, player.position.z, frost.whiteness, frost.light);
+    sky.place = below ? { look: belowLook, share: 1 } : (emberPlace ?? frostPlace ?? fenPlace);
     // The water below is as dark and still as the Fen's.
-    water.setPlace(emberPlace ? CALDERA_WATER : FEN_WATER, sky.place?.share ?? 0);
+    water.setPlace(
+      emberPlace ? CALDERA_WATER : frostPlace && !below ? REACH_WATER : FEN_WATER,
+      sky.place?.share ?? 0,
+    );
     const [green] = FEN_WATER.pools;
     bank?.update(
       seconds,
@@ -5812,6 +5918,31 @@ async function start(): Promise<void> {
       sighs: island?.sighs === true,
       dark: sky.dark,
       lines: afloat(),
+    });
+    frost?.update({
+      delta,
+      seconds,
+      hour: sky.hour,
+      dark: sky.dark,
+      player: player.position,
+      facing,
+      free: loop.stage === 'idle' && !crew.aboard && !panelOpen,
+      isOut: island !== undefined && !inHall && !below,
+      oil: island?.oil ?? 0,
+      burns: island?.lantern ?? 0,
+      perrin: iceNow(),
+      air: {
+        camera: rig.camera,
+        distance: rig.camera.position.distanceTo(rig.focus),
+        pixelsPerMetre: rig.pixelsPerMetre,
+        light: sky.airLight,
+        wind: wind.direction.value,
+        blown: weatherShow.look.wind,
+        share: Math.max(0.35, weatherShow.share),
+      },
+      top: topBar.bottom,
+      covered: panelOpen,
+      touch: touch.visible,
     });
     if (skyglass) {
       skyglass.update({
@@ -6062,7 +6193,10 @@ async function start(): Promise<void> {
       boatHere = boatUse();
       trapsHere = trapDesk.use();
       midwayHere = crew.aboard ? undefined : midway.use(player.position.x, player.position.z);
-      emberHere = crew.aboard ? undefined : ember.use(player.position.x, player.position.z);
+      emberHere = crew.aboard
+        ? undefined
+        : (ember.use(player.position.x, player.position.z) ??
+          frost?.use(player.position.x, player.position.z, facing));
     }
     // While there is something to do for a great fish, that comes before a boat or a net.
     const huntUse = hunts?.use();

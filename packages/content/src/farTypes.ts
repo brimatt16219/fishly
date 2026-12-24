@@ -1,7 +1,7 @@
 import type { AreaId } from './types.ts';
 
-/** The kinds of shadow over Skyglass Flats. Each is an outline that several fish share. */
-export const SHADOW_KINDS = ['dart', 'leaf', 'kite'] as const;
+/** The kinds of shadow over Skyglass Flats and under the ice of the Rime Lake. Each is an outline that several fish share. */
+export const SHADOW_KINDS = ['dart', 'leaf', 'kite', 'hulk'] as const;
 export type ShadowKindId = (typeof SHADOW_KINDS)[number];
 
 /** What everybody can see of one kind of shadow, and what it minds. */
@@ -57,7 +57,7 @@ export interface ShadowOdds {
   /** Seconds until another comes for one that was taken or fled over the edge. */
   back: { least: number; most: number };
   /** How often each kind comes, against the others. */
-  shares: Readonly<Record<ShadowKindId, number>>;
+  shares: Readonly<Partial<Record<ShadowKindId, number>>>;
   /** What the wait for a bite is multiplied by with a shadow on its way, and without. */
   wait: number;
   blind: number;

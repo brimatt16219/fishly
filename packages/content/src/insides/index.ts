@@ -2,6 +2,7 @@ import type { Inside, InsideRoom, PlacedRoom } from '../insideTypes.ts';
 import { CORAL_INSIDES } from './coralInsides.ts';
 import { EMBER_INSIDES } from './emberInsides.ts';
 import { FEN_INSIDES } from './fenInsides.ts';
+import { FROST_INSIDES } from './frostInsides.ts';
 import { QUAY_INSIDES } from './quayInsides.ts';
 
 /**
@@ -15,6 +16,7 @@ export const INSIDES: readonly Inside[] = [
   ...QUAY_INSIDES,
   ...FEN_INSIDES,
   ...EMBER_INSIDES,
+  ...FROST_INSIDES,
 ];
 
 /** The first row of rooms lies here, past the sea and everything else that is off the chart. */

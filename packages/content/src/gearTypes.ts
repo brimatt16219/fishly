@@ -39,6 +39,17 @@ export interface GearGives {
   strike?: { chance: number; seconds: number };
   /** The chance that a fish waits so many seconds longer before a move. */
   hold?: { chance: number; seconds: number };
+  /**
+   * Frost that creeps over the fish while the bar is on it and melts while it is
+   * off. After so many seconds of it the fish is frozen over, stays so, and wears
+   * the coat for certain, unless it has a dearer one. It melts `melts` times as
+   * fast. A fish that is landed without a fight wears it with the chance `quick`.
+   * It does so in the waters of one area alone, whose income it is reckoned into:
+   * anywhere else a rod must be worth its price without it.
+   */
+  frost?: { area: AreaId; coat: string; seconds: number; melts: number; quick: number };
+  /** The hole a player fishes through in the Rime Lake never skins over. */
+  keepsHole?: true;
   /** Seconds a fish lies still when the fight begins. */
   nap?: number;
   /** Nearer to the top of its weight. Over 1 is heavier. */

@@ -28,6 +28,7 @@ import { DAWDLER } from './dawdler.ts';
 import { DREAMS } from './dreams.ts';
 import { ENCHANTS } from './enchants.ts';
 import { FLOTSAM } from './flotsam.ts';
+import { FROST } from './frost.ts';
 import { KILN } from './glasswrackKiln.ts';
 import { GUIDE } from './guide.ts';
 import { GUILDS } from './guilds.ts';
@@ -64,6 +65,8 @@ import { EMBERJAW_CALDERA_SECRETS } from './secret/emberjawCaldera.ts';
 import { EMBERJAW_WITHIN_SECRETS } from './secret/emberjawWithin.ts';
 import { FIGHT_RULES } from './secret/fight.ts';
 import { FLOTSAM_ODDS } from './secret/flotsam.ts';
+import { FROST_ODDS } from './secret/frost.ts';
+import { FROSTSPIRE_REACH_SECRETS } from './secret/frostspireReach.ts';
 import { GLASSWRACK_SECRETS } from './secret/glasswrack.ts';
 import { GREAT_FISH_SECRETS } from './secret/greatFish.ts';
 import { HUNT_SECRETS } from './secret/hunts.ts';
@@ -149,6 +152,7 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...CORAL_STEPS_SECRETS,
   ...MISTMERE_FEN_SECRETS,
   ...EMBERJAW_CALDERA_SECRETS,
+  ...FROSTSPIRE_REACH_SECRETS,
   ...ROOM_BELOW_SECRETS,
   ...SCULLERY_SECRETS,
   ...MISTMERE_WITHIN_SECRETS,
@@ -224,6 +228,8 @@ export const CONTENT: Content = {
   hold: HOLD_RULES,
   crust: CRUST,
   breath: BREATH,
+  frost: FROST,
+  frostOdds: FROST_ODDS,
   aquarium: AQUARIUM,
   quests: QUESTS,
   puzzles: PUZZLES,

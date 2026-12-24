@@ -8,6 +8,7 @@ import {
   type CaughtFish,
   charmSlots,
   type Deeds,
+  deedFor,
   type Findings,
   isEarned,
   type Loadout,
@@ -174,6 +175,11 @@ export class Bag {
   /** How many more fish there is room for. */
   get room(): number {
     return Math.max(0, this.capacity - this.fish.size);
+  }
+
+  /** Every rod the player owns, by id. */
+  get rodIds(): string[] {
+    return this.content.rods.filter(({ id }) => this.owns(id)).map(({ id }) => id);
   }
 
   /** Every player owns the first rod of the main path, and those they bought, made or won. */
@@ -376,9 +382,15 @@ export class Bag {
 
   /**
    * Buys a rod sold in a shop, for a player of this level. `book` is what
-   * they have caught, for a rod that asks for part of a page.
+   * they have caught, for a rod that asks for part of a page, and `done` the
+   * quests they have finished, for one that asks for its deed.
    */
-  buy(rodId: string, level: number, book: Iterable<BookRecord> = []): Purchase {
+  buy(
+    rodId: string,
+    level: number,
+    book: Iterable<BookRecord> = [],
+    done: readonly string[] = [],
+  ): Purchase {
     const rod = this.content.rods.find((entry) => entry.id === rodId);
     if (!rod) return { ok: false, problem: 'unknown' };
     if (this.owns(rod.id)) return { ok: false, problem: 'owned' };
@@ -387,6 +399,8 @@ export class Bag {
     if (rod.needs && !isEarned(rod.needs, this.content, book)) {
       return { ok: false, problem: 'needs' };
     }
+    const deed = deedFor(rod.id, this.content.quests);
+    if (deed && !done.includes(deed.id)) return { ok: false, problem: 'deed' };
     if (this.coinsHeld < rod.price) return { ok: false, problem: 'coins' };
     this.coinsHeld -= rod.price;
     this.rods.add(rod.id);

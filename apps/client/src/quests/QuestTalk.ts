@@ -34,7 +34,7 @@ import {
   type WithPerson,
 } from '@fishly/shared';
 import { formatWeight } from '../fishing/format';
-import { prizeWords, thingWords } from '../ui/gear';
+import { deedWords, prizeWords, thingWords } from '../ui/gear';
 import { KEPT_SPACE } from '../ui/ListPanel';
 import type { Choice, NoticePanel } from '../ui/NoticePanel';
 import type { Noticing } from './Noticing';
@@ -80,6 +80,7 @@ const PROBLEMS: Record<QuestProblem, string> = {
   bell: 'That is only there while the bell rings.',
   coins: 'You do not have the coins.',
   now: 'There is nothing to be done there just now.',
+  snow: 'It does not budge. Perhaps while the snow comes down.',
   other: 'That is not the one.',
   light: 'It wants a flame that somebody else has kept.',
   unknown: 'That cannot be done just now.',
@@ -167,7 +168,8 @@ function questPays(questId: string, prize: QuestPrize): string[] {
 
 /** A quest as its giver puts it, and what it pays. */
 export function offerLines({ id, ask, prize }: Quest): string[] {
-  return [...ask, ...listLine('Pays', questPays(id, prize))];
+  const opens = deedWords(id).map((words) => `${words}.`);
+  return [...ask, ...listLine('Pays', questPays(id, prize)), ...opens];
 }
 
 // ---------------------------------------------------------------- what to say

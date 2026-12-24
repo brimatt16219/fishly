@@ -1,4 +1,3 @@
-import type { Recipe } from '../gearTypes.ts';
 import type { HazardGround } from '../hazardTypes.ts';
 import { sideWalls } from '../maps/edges.ts';
 import footprintsData from '../maps/footprints.json' with { type: 'json' };
@@ -115,21 +114,6 @@ const box = (x: number, z: number, halfX: number, halfZ: number): Corner[] => [
   [x + halfX, z - halfZ],
   [x + halfX, z + halfZ],
   [x - halfX, z + halfZ],
-];
-
-/** The other way to its first coat, out of parts that there are already. */
-export const PROVING_RECIPES: readonly Recipe[] = [
-  {
-    id: 'felted-coat',
-    makes: { kind: 'key', id: 'felted-coat' },
-    level: 10,
-    area: 'lanternquay',
-    parts: [
-      { id: 'tarred-twine', count: 12 },
-      { id: 'dream-down', count: 4 },
-    ],
-    coins: 5_000,
-  },
 ];
 
 /**
@@ -333,8 +317,8 @@ const rowOf = ({ model, x, y, z, turn = 0, variant = 0, scale = 1 }: Placement):
 /**
  * The proving ground (task 5.2): 400 by 200 m of plain ground in five bands,
  * each a step higher than the one before, in ten parts of 80 by 100 m, with
- * as many things on them as Coral Steps has on its. It lies where Frostspire
- * Reach will, for whoever starts the game with `FISHLY_PROVING=1`.
+ * as many things on them as Coral Steps has on its. It lies where Stormcrown
+ * Isles will, for whoever starts the game with `FISHLY_PROVING=1`.
  */
 export function makeProvingGround(): LargePlaceData {
   return {
@@ -342,8 +326,8 @@ export function makeProvingGround(): LargePlaceData {
       id: 'proving-ground',
       name: 'The Proving Ground',
       note: 'Where large places are tried. No player ever sees it.',
-      x: -60,
-      z: -960,
+      x: 1006,
+      z: 168,
       radius: 226,
       half: [200, 100],
     },

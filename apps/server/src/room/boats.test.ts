@@ -316,6 +316,9 @@ describe('the islets', () => {
   }, 20_000);
 
   it('sell what Coral Steps makes at its own stall: rods, bobbers and bait, but no bags', async () => {
+    const { id } = await store.devPlayer('steps-shopper', 'driftwood-rod');
+    // Far enough on for every rod of the stall.
+    await store.pay(id, { coins: 0, xp: 100_000 }, 'test');
     const page = await join('steps-shopper', [], 60_000);
     const shop = SHOPS.rodShops.find((one) => one.wares === 'coral-steps');
     if (!shop) throw new Error('No shop at Coral Steps');

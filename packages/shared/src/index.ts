@@ -200,6 +200,7 @@ export {
   readEmberRequest,
 } from './ember.ts';
 export { type Fight, startFight } from './fight.ts';
+export * from './findings.ts';
 export {
   createFishPath,
   type FishFight,
@@ -231,6 +232,25 @@ export {
   rollFindWait,
   rollPrize,
 } from './flotsam.ts';
+export {
+  broughtBy,
+  type FrostMessage,
+  type FrostProblem,
+  type FrostRequest,
+  holeFor,
+  IceGrid,
+  type IceHole,
+  litWater,
+  nextWhite,
+  oilNeeded,
+  readFrostRequest,
+  type SawProblem,
+  type SlideState,
+  sawnAt,
+  sawProblem,
+  slideAt,
+  whiteAt,
+} from './frost.ts';
 export {
   type Gear,
   gearOf,
@@ -497,7 +517,10 @@ export * from './playtest/index.ts';
 export * from './quarterholm.ts';
 export {
   bellHolds,
+  deedFor,
+  drawnOrder,
   FACES,
+  FINDINGS_RECORD,
   freshPuzzle,
   holdsNow,
   isTicked,
@@ -735,6 +758,7 @@ export { type TrapSet, trapAfter, trapHolds } from './traps.ts';
 export {
   type CoatConditions,
   coatChances,
+  dearerCoat,
   type FishVariant,
   fishName,
   isNews,

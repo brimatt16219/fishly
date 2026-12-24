@@ -30,6 +30,15 @@ export const QUAY_FOLK: readonly Townsperson[] = [
     },
     says: [
       {
+        when: { done: 'a-lamp-for-the-late', days: 2 },
+        line: 'Somebody was under the one on the quay last night. I did not look who. It is not that sort of lamp.',
+      },
+      {
+        when: { rod: 'lamplighter-rod' },
+        greet: 'There goes my pole.',
+        line: 'You carry it well. It always pulled to the left a little, by the third lamp. So did I.',
+      },
+      {
         when: { time: ['dusk'] },
         greet: 'Now. Now we begin.',
         line: 'This is the minute I like. The sky goes out, the lamps come on, and for one breath nobody is in charge.',

@@ -45,6 +45,7 @@ import { CONTENT, SEASONS } from '../../packages/content/src/secret.ts';
 import {
   averageGrams,
   DAY_PARTS,
+  deedFor,
   fishLength,
   hallRates,
   hoursKept,
@@ -77,6 +78,9 @@ const ASSUMED = {
   /** Fish brought in an hour to those who ask for one, and what each pays over the stall. */
   requests: 1.5,
   requestPays: 200,
+  /** Minutes the deed of a main rod takes, by its place on the path from the Lamplighter on, and those not written yet. */
+  deeds: [4, 7, 8, 9, 14, 13, 20, 8],
+  deedToCome: 20,
   /** What the rod wears from the altar's level on, and from the level Silver Relics are sold. */
   enchants: {
     coins: ['quicktide', 'full-sail'],
@@ -343,6 +347,8 @@ function hallWith(tankIds, landed) {
 // ---------------------------------------------------------------------------
 // What there is to buy.
 
+const DEEDS_IN_ORDER = mainRods.map(({ id }) => id).filter((id) => deedFor(id, QUESTS));
+const deedMinutes = ({ id }) => ASSUMED.deeds[DEEDS_IN_ORDER.indexOf(id)];
 /** `sink` is the row of PLANNED it belongs to; `main` things are all the fisher buys. */
 const WARES = [
   ...RODS.filter((rod) => rod.price > 0).map((rod) => ({
@@ -354,6 +360,7 @@ const WARES = [
     sink: 'rods and crafting',
     main: rod.path === 'main',
     rod,
+    minutes: deedMinutes(rod),
   })),
   // The main path goes on past the rods that are written, one or two an area.
   ...plannedRods(),
@@ -421,6 +428,7 @@ function plannedRods() {
       name: `${area.name} rod${index < extra * 2 ? ` ${(index % 2) + 1}` : ''}`,
       price,
       level: 1,
+      minutes: ASSUMED.deedToCome,
       area: area.id,
       sink: 'rods and crafting',
       main: true,
@@ -439,7 +447,11 @@ const GIVEN = [
 const STAGES = AREAS.map(({ from, to }) => ({ from, to, name: `${from} to ${to}` }));
 
 /** `places` are those the player can go to, and `until` is the hour to stop at. */
-async function climb({ wants, chooses }, places = ALL_PLACES, until = Number.POSITIVE_INFINITY) {
+async function climb(
+  { wants, chooses, tanksGiven },
+  places = ALL_PLACES,
+  until = Number.POSITIVE_INFINITY,
+) {
   const player = {
     level: 1,
     into: 0,
@@ -471,6 +483,8 @@ async function climb({ wants, chooses }, places = ALL_PLACES, until = Number.POS
   const log = [];
   const bought = [];
   const mainPath = [];
+  /** When they first had the coins for each main rod, and its page, whatever its level says. */
+  const able = new Map();
   let hall = { coins: 0, xp: 0 };
   let hallAge = 1;
   let hours = 0;
@@ -485,6 +499,7 @@ async function climb({ wants, chooses }, places = ALL_PLACES, until = Number.POS
     place.levels[0] <= player.level && (place.area === 'lanternquay' || player.boat);
   const reached = (areaId) =>
     !areaId || places.some((place) => place.area === areaId && isOpen(place));
+  const owns = (rod) => [...player.owned].some((ware) => ware.rod === rod);
   const hasPage = (page) => !page || pageOf(page.area) >= (page.share ?? 1);
   const onSale = (ware) =>
     !player.owned.has(ware) &&
@@ -526,6 +541,10 @@ async function climb({ wants, chooses }, places = ALL_PLACES, until = Number.POS
       const rod = RODS.find((one) => one.id === id);
       if (player.heatproof.includes(rod) || player.level < level || !player.boat) continue;
       if (hasPage(page)) player.heatproof.push(rod);
+    }
+    if (tanksGiven) {
+      const theirs = AQUARIUM.tanks.filter((tank) => tank.level <= player.level);
+      player.tanks = theirs.map((tank) => tank.id);
     }
     const enchants = enchantsAt(player.level);
     const open = places.filter(isOpen);
@@ -625,17 +644,38 @@ async function climb({ wants, chooses }, places = ALL_PLACES, until = Number.POS
       );
     }
 
+    // The next rod of the path: whether its coins are there before its level is.
+    const nextRod = WARES.find(({ rod }) => rod?.path === 'main' && !owns(rod));
+    if (nextRod && !able.has(nextRod.rod.id) && nextRod.price <= player.coins) {
+      if (reached(nextRod.area) && hasPage(nextRod.page)) {
+        able.set(nextRod.rod.id, { at: hours, level: player.level });
+      }
+    }
+
     for (let goal = nextGoal(); goal && goal.price <= player.coins; goal = nextGoal()) {
+      // Its deed first. Nothing is caught meanwhile, and what else goes on is not counted.
+      if (goal.minutes) hours += goal.minutes / 60;
       player.coins -= goal.price;
       player.owned.add(goal);
       part.spent[goal.sink] += goal.price;
       if (goal.rod?.heatproof) player.heatproof.push(goal.rod);
       if (goal.rod?.path === 'main') player.rod = goal.rod;
       if (goal.main && goal.sink === 'rods and crafting') {
-        mainPath.push({ name: goal.name, price: goal.price, level: player.level, at: hours });
+        mainPath.push({
+          name: goal.name,
+          price: goal.price,
+          level: player.level,
+          at: hours,
+          rod: goal.rod,
+          able: able.get(goal.rod?.id),
+        });
       }
       if (goal.boat) player.boat = true;
       if (goal.xp) player.into += goal.xp;
+      if (goal.rod) {
+        const { least, perLevel } = LEVELS.found.rod;
+        player.into += least + perLevel * goal.rod.level;
+      }
       if (goal.tank) player.tanks.push(goal.tank);
       bought.push({ at: hours, name: goal.name });
       now.bought.push(goal.name);
@@ -762,6 +802,54 @@ console.table(
     coins: Math.round(one.coins * anHour),
     xp: Math.round(one.xp * anHour),
   })),
+);
+
+// ---------------------------------------------------------------------------
+// Whether the level on a rod holds anybody up who has the coins for it.
+
+/** Four ways to come by the coins, from fishing alone to tanks that earn day and night. */
+const SAVERS = [
+  {
+    name: 'Fishes, no tanks',
+    hoursADay: 2,
+    wants: ({ rod, boat }) => rod?.path === 'main' || boat,
+  },
+  { name: 'The fisher', hoursADay: 2 },
+  { name: 'An hour of an evening', hoursADay: 1 },
+  // Nobody has it so good: this is as far as coins out of tanks can run ahead of fishing.
+  {
+    name: 'An hour, tanks for nothing',
+    hoursADay: 1,
+    tanksGiven: true,
+    wants: (ware) => ware.main && !ware.tank,
+  },
+];
+const waits = [];
+const usual = ASSUMED.hoursADay;
+for (const { name, hoursADay, ...how } of SAVERS) {
+  ASSUMED.hoursADay = hoursADay;
+  const { mainPath } = await climb({ ...players[1], ...how }, PLACES, 130);
+  waits.push({ name, mainPath });
+}
+ASSUMED.hoursADay = usual;
+console.log(
+  '\nThe level each kind of player is at with the coins for a main rod, and how long its level then holds them up.',
+);
+console.table(
+  mainRods
+    .filter(({ price }) => price > 0)
+    .map((rod) => ({
+      rod: rod.name,
+      asks: rod.level,
+      ...Object.fromEntries(
+        waits.map(({ name, mainPath }) => {
+          const got = mainPath.find((one) => one.rod === rod);
+          if (!got?.able) return [name, '-'];
+          const minutes = Math.round((got.at - got.able.at) * 60 - (deedMinutes(rod) ?? 0));
+          return [name, `${got.able.level}${minutes > 3 ? `, ${minutes} min` : ''}`];
+        }),
+      ),
+    })),
 );
 
 const FIRST = 20;

@@ -38,13 +38,13 @@ export const KILN: KilnRules = {
     {
       id: 'float',
       name: 'Float',
-      parts: ['tarred-twine', 'torn-sailcloth'],
+      parts: ['tarred-twine', 'torn-sailcloth', 'tuft-of-down'],
       bubble: { y: 0.07, z: 0.24 },
     },
     {
       id: 'drop',
       name: 'Drop',
-      parts: ['harbour-amber', 'dream-down', 'spirit-wax'],
+      parts: ['harbour-amber', 'dream-down', 'spirit-wax', 'warm-marrow'],
       bubble: { y: 0.045, z: 0.24 },
     },
     {
@@ -56,7 +56,7 @@ export const KILN: KilnRules = {
     {
       id: 'bottle',
       name: 'Bottle',
-      parts: ['lamp-glass', 'noon-glass', 'lamp-paper'],
+      parts: ['lamp-glass', 'noon-glass', 'lamp-paper', 'old-ice'],
       bubble: { y: 0.03, z: 0.23 },
     },
     {
@@ -74,10 +74,15 @@ export const KILN: KilnRules = {
     {
       id: 'star',
       name: 'Star',
-      parts: ['star-iron', 'drowned-silver'],
+      parts: ['star-iron', 'drowned-silver', 'star-rime'],
       bubble: { y: 0.1, z: 0.18 },
     },
-    { id: 'fish', name: 'Fish', parts: ['long-sinew', 'sea-oak'], bubble: { y: 0.05, z: 0.2 } },
+    {
+      id: 'fish',
+      name: 'Fish',
+      parts: ['long-sinew', 'sea-oak', 'bone-splinter'],
+      bubble: { y: 0.05, z: 0.2 },
+    },
   ],
   hearts: [
     {
@@ -90,13 +95,13 @@ export const KILN: KilnRules = {
       id: 'flame',
       name: 'Flame',
       says: 'There is a flame in it that nothing puts out.',
-      baits: ['peppered-prawn', 'eel-strip', 'candle-moth', 'cinder-moth'],
+      baits: ['peppered-prawn', 'eel-strip', 'marrow-dab', 'candle-moth', 'cinder-moth'],
     },
     {
       id: 'spark',
       name: 'Spark',
       says: 'A spark got in, and has decided to stay.',
-      baits: ['glow-grub', 'glowpaste', 'goldleaf-minnow'],
+      baits: ['glow-grub', 'hot-crumb', 'glowpaste', 'goldleaf-minnow'],
     },
     {
       id: 'flower',
