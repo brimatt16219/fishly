@@ -345,7 +345,7 @@ def arm_bone(m, v):
         m.loft([[(side * (half + 0.01), r * 0.72 + r * 0.86 * c, r * 0.86 * s) for c, s in oval(1, 1, 9, 0.35)], [(side * (half + 0.05), r * 0.72 + r * 0.86 * c, r * 0.86 * s) for c, s in oval(1, 1, 9, 0.35)]]).paint("marrowDeep")
         for k, (c, s) in enumerate(cells):
             m.loft([[(side * (half + 0.04), r * (0.72 + c) + r * 0.21 * a, r * s + r * 0.21 * b) for a, b in oval(1, 1, 5)], [(side * (half + 0.1), r * (0.72 + c) + r * 0.18 * a, r * s + r * 0.18 * b) for a, b in oval(1, 1, 5)]]).paint("marrowGlow" if k % 2 == 0 else "marrowBlue").use("flame")
-        m.light(side * (half + 0.7), 1.2, 0)
+        m.light(side * (half + 0.05), 1.2, 0)
     # Cracks along it that let the light by.
     for x, z, long in ((-3.6, 0.74, 2.8), (2.2, 0.7, 3.4)):
         m.box(long, 0.09, 0.09).tilt(z=6).at(x, r * 1.06, r * z).paint("marrowBlue").use("flame")
@@ -379,7 +379,7 @@ def marrow_door(m, v):
     snow_on(m, 0, r * 1.94, -1.4, 3.6, 3.0, 0.4)
     for x in (-3.0, 3.0):
         m.rock(1.1, 0.16).scale(1, 0.6, 1).at(x, 0, -0.1).paint("snow")
-    m.light(0, 1.5, 1.6)
+    m.light(0, 1.5, 1.5)
 
 
 @arm("green-door")

@@ -267,11 +267,14 @@ describe('the bag in the room', () => {
         { kind: 'charm', id: 'keepers-pebble' },
         { kind: 'charm', id: 'thimble-bell' },
         { kind: 'charm', id: 'warm-penny' },
+        { kind: 'charm', id: 'unmelting-pane' },
         { kind: 'bobber', id: 'quay-lantern' },
         { kind: 'bobber', id: 'little-whale' },
         { kind: 'bobber', id: 'dreaming-god' },
         { kind: 'bobber', id: 'swallowed-bell' },
         { kind: 'bobber', id: 'counted-sheep' },
+        { kind: 'bobber', id: 'raised-hand' },
+        { kind: 'bobber', id: 'odd-mitten' },
         { kind: 'bobber', id: 'moth-lamp' },
         { kind: 'boat', id: 'paper-ship' },
         { kind: 'decor', id: 'quay-in-a-bottle' },
@@ -279,6 +282,8 @@ describe('the bag in the room', () => {
         { kind: 'decor', id: 'tiny-stair' },
         { kind: 'decor', id: 'bell-in-the-weeds' },
         { kind: 'decor', id: 'four-anvils' },
+        { kind: 'decor', id: 'rope-ladder' },
+        { kind: 'decor', id: 'marrow-lamp' },
       ],
     });
     const refused = async (request: unknown) => (await page.ask(request))[0];

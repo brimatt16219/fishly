@@ -40,8 +40,6 @@ const LAMPS: readonly Row[] = [
   ['comb-bench', -84.4, TWO, -55.4, 45],
   ['climber-hut', -64.6, THREE, -72, 40, 1],
   ['reach-brazier', -60, THREE, -70.4],
-  ['steam-crack', -76, TWO, -60, 0, 0],
-  ['steam-crack', -65.4, TWO, -60.4, 0, 1],
   ['snow-lamp', -57.4, TOP, -20, 45],
   ['snow-lamp', -62.6, ONE, -27, 45],
   ['snow-lamp', -86.6, ONE, -39.6, 45],
@@ -52,6 +50,8 @@ const LAMPS: readonly Row[] = [
   ['snow-lamp', -96, THREE, -79, 45],
 ];
 const THINGS: readonly Row[] = [
+  ['steam-crack', -76, TWO, -60, 0, 0],
+  ['steam-crack', -65.4, TWO, -60.4, 0, 1],
   ['snow-chute', -33.6, ONE, -65, 0, 0],
   ['snow-chute', -33.6, TOP, -45, 0, 1],
   ['snow-chute', -33.6, TOP - 1.8, -25, 0, 2],

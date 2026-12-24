@@ -94,7 +94,9 @@ describe('the places in the sea', () => {
         const group = models.get(spot.model)?.group ?? '';
         // What stands indoors may be of the island the room is under, too.
         const here = [place.pack, place.alsoPack];
-        if (/^(islet|inside)-/.test(group)) expect(here, spot.model).toContain(group);
+        // A part of a large place fetches whatever its models are in (`SeaScene.packsOf`).
+        if (place.part) expect(group, spot.model).not.toBe('');
+        else if (/^(islet|inside)-/.test(group)) expect(here, spot.model).toContain(group);
       }
     }
   });

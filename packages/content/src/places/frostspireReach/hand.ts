@@ -37,14 +37,14 @@ const LAMPS: readonly Row[] = [
   ['snow-lamp', 2.6, WRIST, 18, 0],
   ['snow-lamp', 25, WRIST, 10, 0],
   ['reach-brazier', 12.4, WRIST, 20.4],
+];
+const THINGS: readonly Row[] = [
   ['star-bloom', -13.6, PALM, 4.6, 0, 0],
   ['star-bloom', 13.8, PALM, 6.2, 0, 1],
   ['star-bloom', -14.4, PALM, -3.6, 0, 2],
   ['star-bloom', 14.4, PALM, -4.4, 0, 0],
   ['star-bloom', -10.6, PALM, 9.4, 0, 1],
   ['star-bloom', 11, PALM, 10, 0, 2],
-];
-const THINGS: readonly Row[] = [
   // Up from the well in the marrow (`insides/frostInsides.ts`).
   ['bone-lift-top', -16.4, WRIST, 16.4, 30],
   ['titan-finger', -13.4, PALM, -10.6, 62, 0],

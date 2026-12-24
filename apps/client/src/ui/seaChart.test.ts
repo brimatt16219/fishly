@@ -35,14 +35,22 @@ describe('the sea chart', () => {
       const at = onChart(frame, x, z);
       return picture.cells[at.y * picture.width + at.x];
     };
-    const steps = SEA.places.find((place) => place.id === 'coral-steps');
-    if (!steps) throw new Error('No Coral Steps');
+    const reach = SEA.places.find((place) => place.id === 'frostspire-reach');
+    if (!reach) throw new Error('No Reach');
     // Land of one kind or another, and not the sea or its shallows.
     const isLand = (colour = 0) => colour >= 5 && colour <= 8;
-    const near = [-24, -12, 0, 12, 24].flatMap((x) => [-24, 0, 24].map((z) => [x, z] as const));
+    const near = [
+      [104, 42],
+      [120, 62],
+      [-8, 27],
+      [-64, 38],
+      [-60, -60],
+      [-80, -76],
+      [-130, -58],
+    ] as const;
     const seen = (visited: readonly string[]) =>
-      near.filter(([x, z]) => isLand(cellAt(visited, steps.x + x, steps.z + z))).length;
-    expect(seen(all)).toBeGreaterThan(8);
+      near.filter(([x, z]) => isLand(cellAt(visited, reach.x + x, reach.z + z))).length;
+    expect(seen(all)).toBeGreaterThan(4);
     expect(seen(['lanternquay'])).toBe(0);
   });
 
