@@ -10,6 +10,7 @@ import {
   type FishVariant,
   type HallStore,
   type HuntRecord,
+  type PetKept,
   type Planted,
   type QuestRecord,
   type Rate,
@@ -52,6 +53,7 @@ import {
   type SeatKey,
   type Who,
 } from './moving.ts';
+import { loadPets } from './pets.ts';
 import { landedOnRod } from './rodCatches.ts';
 import {
   accounts,
@@ -155,6 +157,8 @@ export interface SavedPlayer {
   trapsOut: SavedTrap[];
   /** What grows in their bed at Cinderbloom Beds, if anything. */
   bed: Planted | null;
+  /** The animals they have met, and won. */
+  pets: PetKept[];
 }
 
 /** A Tide Table as saved. */
@@ -606,6 +610,7 @@ export class PlayerStore {
         since: since.getTime(),
         left: left.map((at) => at.getTime()),
       })),
+      pets: await loadPets(this.db, playerId),
       bed: bed ? { fishId: bed.fishId, at: bed.plantedAt.getTime() } : null,
       bait: player.baitId,
       bobber: player.bobberId,

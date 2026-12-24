@@ -120,7 +120,7 @@ const SHINES: ReadonlySet<Slot> = new Set(['glow', 'lamp', 'flame']);
 const LEAF_LEAN = 0.075;
 /** How fast glowing tips breathe: once in four seconds. */
 const BREATH = (Math.PI * 2) / 4;
-/** Groups named so hold the kits that places are put together from, what stands on one islet alone, in the rooms under it, in the aquarium halls or at the altar, a boss, the great fish of the hunts, or what is worn against the weather: fetched when needed. */
+/** Groups named so hold the kits that places are put together from, what stands on one islet alone, in the rooms under it, in the aquarium halls or at the altar, a boss, the great fish of the hunts, what is worn against the weather, or the animals won by kindness: fetched when needed. */
 const LATER_PACKS = [
   'kit-',
   'islet-',
@@ -131,6 +131,7 @@ const LATER_PACKS = [
   'orrowen',
   'hunts',
   'weather-gear',
+  'pets',
 ];
 /** Milliseconds before a file that did not come is asked for again. */
 const RETRY_MS = 5000;

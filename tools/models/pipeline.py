@@ -62,6 +62,7 @@ MODULES = (
     "place_mothwick_wood",
     "midway_folk",
     "plummet",
+    "pets",
     "place_dawdler",
     "place_whistling_arches",
     "near_kit",

@@ -75,6 +75,7 @@ import { checkLamps } from './validateLamps.ts';
 import { checkLargePlaces } from './validateLarge.ts';
 import { checkMarket } from './validateMarket.ts';
 import { checkPassers } from './validatePassers.ts';
+import { checkPets } from './validatePets.ts';
 import { checkPost } from './validatePost.ts';
 import { checkPour } from './validatePour.ts';
 import { checkReplies, checkSays, checkSomeFish } from './validateSays.ts';
@@ -133,6 +134,10 @@ export function validate(content: Content): string[] {
   checkFar(content, problems);
   checkPassers(content, problems);
   checkBird(content, problems);
+  checkPets(content, problems);
+  for (const { id, earn } of content.pets.hats) {
+    if (earn) checkEarn(new Entry(`Animal's hat ${show(id)}`, problems), earn, content);
+  }
   checkInsides(content, problems);
   checkBillAndCases(content, problems);
   checkMarket(content, problems);

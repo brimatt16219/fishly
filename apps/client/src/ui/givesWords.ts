@@ -69,7 +69,11 @@ const WORDS: Words = {
     ...(start ? [`Every fight starts with the reel ${percent(start)} fuller`] : []),
     ...(drain ? [`Off the fish, the reel empties ${percent(1 - drain)} slower`] : []),
     ...(slack
-      ? [slack === 2 ? 'A clean catch forgives twice as much' : `A clean catch forgives x${slack}`]
+      ? [
+          slack === 2
+            ? 'A clean catch forgives twice as much'
+            : `A clean catch forgives ${Math.round((slack - 1) * 100)}% more`,
+        ]
       : []),
   ],
   strike: ({ chance }) => [

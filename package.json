@@ -20,6 +20,7 @@
     "arches": "node tools/balance/arches.mjs",
     "reel": "node tools/balance/reel.mjs",
     "gear": "node tools/balance/gear.mjs",
+    "pets": "node tools/balance/pets.mjs",
     "boss": "node tools/balance/boss.mjs",
     "jobs": "node tools/balance/jobs.mjs",
     "anglers": "node tools/balance/anglers.mjs",

@@ -205,6 +205,10 @@ describe('a trade in the room', () => {
       within: [{ type: 'hand' }, { type: 'knock', house: 'potters' }],
       lamps: [{ type: 'take' }, { type: 'light', lamp: 0 }],
       bird: [{ type: 'dive', x: 0, z: 0 }, { type: 'call' }],
+      pets: [
+        { type: 'feed', kind: 'cat', itemId: mine },
+        { type: 'feed', kind: 'duck', baitId: 'bread-crust' },
+      ],
       jobs: [
         { type: 'take', at: 'lanternquay', day: 0, slot: 0 },
         { type: 'hand', at: 'lanternquay', town: 'lanternquay', day: 0, slot: 0 },

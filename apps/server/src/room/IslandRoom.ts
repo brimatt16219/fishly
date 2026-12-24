@@ -272,6 +272,7 @@ import { Orchard } from './Orchard.ts';
 import { type Eye, Passers } from './Passers.ts';
 import { People, type Ticket } from './People.ts';
 import { casesOf, persuade } from './Persuading.ts';
+import { Pets } from './Pets.ts';
 import { PLACE_TICK_MS, PlaceTests } from './PlaceTests.ts';
 import { PLAYTEST_TICK_MS, Playtest } from './Playtest.ts';
 import { Post } from './Post.ts';
@@ -847,6 +848,16 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     keep: (seat, fish, record) => this.keepDived(seat, fish, record),
   });
 
+  /** The animals won by kindness, those that wait somewhere and those that are somebody's. */
+  private readonly pets = new Pets(this.around, {
+    hour: () => this.state.hour,
+    isMoving: (ownerId) => this.fleet.underWay(ownerId, performance.now()),
+    hasEarned: (seat, earn) =>
+      isEarned(earn, islandSettings.content, seat.book.values(), this.deeds(seat)),
+    takeBait: (seat, baitId) => this.takeBait(seat, { id: baitId, count: 1 }),
+    sendBag: (seat) => this.sendBag(seat),
+  });
+
   /** Whether somebody who has just come in can stand at a spot: on ground that holds, in no room and in no lair. */
   private readonly canBeAt = (seat: Seat, { x, z }: { x: number; z: number }): boolean =>
     insideOf(x, z) === undefined &&
@@ -974,6 +985,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.cups.tick();
       this.homes.tick();
       this.birds.tick();
+      this.pets.tick();
       this.dreams.tick();
       this.market.tick();
       this.state.night = this.market.night;
@@ -1046,6 +1058,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.onMessage(ROOM.bird, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
       if (seat) this.birds.receive(seat, message);
+    });
+    this.onMessage(ROOM.pets, (client, message: unknown) => {
+      const seat = this.seats.get(client.sessionId);
+      if (seat) this.pets.receive(seat, message);
     });
     this.onMessage(ROOM.bench, (client, message: unknown) => this.benchRequest(client, message));
     this.onMessage(ROOM.altar, (client, message: unknown) => this.altarRequest(client, message));
@@ -1447,6 +1463,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       },
       owns: (rodId) => bag.owns(rodId) && !this.isTradingAt(id),
       loadout: () => bag.loadout,
+      pet: () => this.pets.gives(id),
       enchants: (rodId) => altar.on(rodId),
       kept: (rodId) => this.rodWorks.of(id, rodId),
       keep: (rodId, kept) => this.rodWorks.keep(id, rodId, kept),
@@ -1538,6 +1555,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.lampRound.arrived(seat, saved?.quests);
     this.bill.arrived(seat, saved?.quests);
     this.caves.arrived(seat, saved?.quests);
+    this.pets.arrived(seat, saved?.pets);
     this.jobs.arrived(seat, saved?.jobs);
     this.post.arrived(seat);
     const isBack = !joiner?.near && this.returning.back(seat, saved?.whereabouts);
@@ -1783,6 +1801,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       const rodId = change.water?.rod;
       const landed = this.keepFish(seat, fish);
       const other = second && this.keepFish(seat, second);
+      this.pets.landed(seat);
       seat.bag.pouch.landed(drops);
       // A second fish off the same line counts for a guild like the first.
       const all = second ? [fish, second] : [fish];
@@ -2072,6 +2091,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.cups.greet(seat);
     this.homes.greet(seat);
     this.birds.greet(seat);
+    this.pets.greet(seat);
     this.jobs.greet(seat);
     this.post.greet(seat);
     this.inns.greet(seat);
@@ -2127,6 +2147,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.cups.left(seat);
       this.homes.gone(seat);
       this.birds.gone(seat);
+      this.pets.gone(seat);
       this.jobs.gone(seat);
       this.post.gone(seat);
       this.inns.gone(seat);
@@ -6105,6 +6126,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       jobs,
       letter,
       bird,
+      pet,
       market,
       next,
       turtle,
@@ -6142,6 +6164,12 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       seat.bag.made('key', islandSettings.content.bird.id, 1);
       this.sendBag(seat);
       this.birds.rest(seat);
+    }
+    // An animal, `pet: 'cat'` or `pet: { cat: 10 }` for one that has grown, and `'hungry'` for all of them.
+    if (pet === 'hungry' && seat) this.pets.hunger(seat);
+    else if (typeof pet === 'string' && seat) this.pets.lend(seat, pet);
+    else if (typeof pet === 'object' && pet !== null && seat) {
+      for (const [kind, level] of Object.entries(pet)) this.pets.lend(seat, kind, Number(level));
     }
     if (oddDay === true && seat) client.send(ROOM.year, this.quarterholm.open(seat.id, seconds()));
     // Down the hatch of the wreck with no key.

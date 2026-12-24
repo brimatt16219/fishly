@@ -94,6 +94,8 @@ export const WAITS_FOR_TRADE: Readonly<Record<keyof typeof ROOM, boolean>> = {
   ember: true,
   net: true,
   bird: true,
+  // An animal eats out of the bag.
+  pets: true,
   // A candle, a relic and the keeper's wares are paid for.
   altar: true,
   // Walking off, boarding or sailing away ends a trade by the distance.
