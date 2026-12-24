@@ -1027,7 +1027,7 @@ describe('what the gear and the water bring with a fish', () => {
     const pool = { ...HARBOUR, area: 'undersold' as const, habitat: 'coin-pool' };
     const got = Array.from({ length: 80 }, (_, seed) => landed(seed, { waterAt: () => pool }));
     const paid = got.flatMap((one) => one?.fish.gold ?? []);
-    expect(paid.length).toBeGreaterThan(25);
+    expect(paid.length).toBeGreaterThan(7);
     for (const coins of paid) {
       expect(coins).toBeGreaterThanOrEqual(CONTENT.market.swallowed.coins.least);
       expect(coins).toBeLessThanOrEqual(CONTENT.market.swallowed.coins.most);

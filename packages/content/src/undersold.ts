@@ -277,5 +277,5 @@ export const MARKET: MarketRules = {
       'Nothing. Not one word. I shall pay you all the same.',
     ],
   },
-  swallowed: { area: 'undersold', chance: 0.6, coins: { least: 5, most: 40 } },
+  swallowed: { area: 'undersold', chance: 0.2, coins: { least: 5, most: 40 } },
 };

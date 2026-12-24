@@ -131,6 +131,9 @@ const gearIn = (rod, loadout, at) =>
 /** What the gold stuck to fish out of lava comes to for each one landed. No rod, bait or variant changes it. */
 const { slag } = CONTENT.rules;
 const GOLD = slag.chance * ((slag.coins.least + slag.coins.most) / 2);
+/** And the coins that the fish of the pool of Undersold have swallowed. */
+const { swallowed } = CONTENT.market;
+const SWALLOWED = swallowed.chance * ((swallowed.coins.least + swallowed.coins.most) / 2);
 
 /** What casts in Windfall Orchard land among, for a player who goes from tree to tree. */
 const GRAFTED = ['apple', 'pear', 'plum', 'apple', 'pear', 'plum', 'golden'];
@@ -275,8 +278,8 @@ function layOut({
       const sky = weatherKind(CONTENT.weather, weather);
       const gear = gearIn(rod, loadout, { area: area.id, time, sky });
       const held = heldAs(gear.stats, gear);
-      // A second fish is worth what the first is, and takes no time of its own.
-      const more = 1 + gear.second;
+      // A second fish, or the same one again, is worth what the first is, and takes no time of its own.
+      const more = 1 + gear.second + gear.again;
       const giants = (sky.effects.giants ?? 1) * gear.giants;
       for (const season of SEASONS) {
         const now = { area: area.id, time, weather, season };
@@ -289,7 +292,7 @@ function layOut({
             (hoursIn(time) * often * (water.open?.[time] ?? 1) * (water.often ?? 1)) /
             SEASONS.length;
           if (open === 0) continue;
-          const gold = water.liquid === 'lava' ? GOLD : 0;
+          const gold = water.liquid === 'lava' ? GOLD : area.id === swallowed.area ? SWALLOWED : 0;
           const own = water.wait?.[time] ?? (typeof water.wait === 'number' ? water.wait : 1);
           const times = wait * Math.min(own, CONTENT.quickWaters[water.id] ?? 1);
           const spots = besides(
