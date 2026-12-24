@@ -46,6 +46,7 @@ export const RAFTMARKET_FISH: readonly FishSpecies[] = [
     area: 'far-isles',
     rarity: 'uncommon',
     hint: 'It keeps the sun off whatever swims under it, for a fee.',
+    fact: 'Remoras ride under larger fish with a sucker on the top of the head.',
     weight: { min: 0.4, max: 2.4 },
     pricePerKg: 17,
     look: {
@@ -75,6 +76,7 @@ export const RAFTMARKET_FISH: readonly FishSpecies[] = [
     area: 'far-isles',
     rarity: 'rare',
     hint: 'Offers you one claw. Hold out for both.',
+    fact: "A fiddler crab's large claw can be half the weight of the crab.",
     weight: { min: 0.9, max: 6 },
     pricePerKg: 28,
     look: {
@@ -126,6 +128,7 @@ export const RAFTMARKET_FISH: readonly FishSpecies[] = [
     area: 'far-isles',
     rarity: 'epic',
     hint: 'Follow the lanterns home. No, not those ones.',
+    fact: 'Siphonophores are chains of small creatures that live and glow as one.',
     weight: { min: 1.5, max: 9 },
     pricePerKg: 48,
     look: {

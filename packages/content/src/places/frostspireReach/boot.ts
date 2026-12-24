@@ -1,3 +1,4 @@
+import { innThings } from '../../maps/innThings.ts';
 import { postThings } from '../../maps/postThings.ts';
 import type { Corner } from '../../types.ts';
 import type { PlacePart } from '../types.ts';
@@ -67,6 +68,7 @@ const LAMPS: readonly Row[] = [
 
 const THINGS: readonly Row[] = [
   ['cold-counter', 0, WELT, 23.6, 0],
+  ...innThings('frostspire-reach'),
   ['boot-shaft-left', 0, TOP, -20.6, 0],
   ['boot-shaft-back', 0, TOP, -20.6, 0],
   ['boot-shaft-right', 0, TOP, -20.6, 0],

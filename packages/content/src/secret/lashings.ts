@@ -18,7 +18,8 @@ export const LASHINGS_SECRETS: Readonly<Record<string, FishSecret>> = {
   'rustcoat-rockfish': {
     habitats,
     share: 1,
-    prefers: { bait: ['lugworm'] },
+    prefers: { weather: ['rain', 'fog', 'storm'], bait: ['lugworm'] },
+    even: ['weather'],
     fight: { behaviours: ['sulker'], tempo: 0.32, stamina: 0.32 },
   },
   'lodger-blenny': {

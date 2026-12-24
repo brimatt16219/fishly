@@ -14,6 +14,7 @@ export const MOTHWICK_WOOD_FISH: readonly FishSpecies[] = [
     area: 'midway-isles',
     rarity: 'common',
     hint: 'Peel it carefully and you can write a letter on it.',
+    fact: 'Dace leap for flies on summer evenings, and make rings like rain.',
     weight: { min: 0.05, max: 0.45 },
     pricePerKg: 38,
     look: {
@@ -40,6 +41,7 @@ export const MOTHWICK_WOOD_FISH: readonly FishSpecies[] = [
     area: 'midway-isles',
     rarity: 'common',
     hint: 'What is left in the air when a lamp goes out. It swims.',
+    fact: 'Moths fly to lamps because light above them is how they tell which way is up.',
     weight: { min: 0.04, max: 0.3 },
     pricePerKg: 56,
     look: {
@@ -68,6 +70,7 @@ export const MOTHWICK_WOOD_FISH: readonly FishSpecies[] = [
     area: 'midway-isles',
     rarity: 'uncommon',
     hint: 'Folded once by somebody patient, and never since.',
+    fact: 'The paper nautilus is an octopus that makes a shell as thin as paper.',
     weight: { min: 0.2, max: 1.4 },
     pricePerKg: 30.5,
     look: {
@@ -107,6 +110,7 @@ export const MOTHWICK_WOOD_FISH: readonly FishSpecies[] = [
     area: 'midway-isles',
     rarity: 'uncommon',
     hint: 'Do not blow. It has only just got them both to stay lit.',
+    fact: 'The glass catfish is so clear that one can see its bones and its lunch.',
     weight: { min: 0.4, max: 2.6 },
     pricePerKg: 16.4,
     look: {
@@ -190,6 +194,7 @@ export const MOTHWICK_WOOD_FISH: readonly FishSpecies[] = [
     area: 'midway-isles',
     rarity: 'rare',
     hint: 'It opens them once, slowly, and you forget your rod.',
+    fact: 'A flying gurnard spreads great fins like wings, blue at the edge, when startled.',
     weight: { min: 0.4, max: 2.4 },
     pricePerKg: 61,
     look: {
@@ -231,6 +236,7 @@ export const MOTHWICK_WOOD_FISH: readonly FishSpecies[] = [
     area: 'midway-isles',
     rarity: 'epic',
     hint: 'It asks only one question, and it already knows the answer.',
+    fact: 'Some moths and fish wear great false eyes, and hunters think twice.',
     weight: { min: 1.5, max: 7.5 },
     pricePerKg: 58,
     look: {
@@ -330,6 +336,7 @@ export const MOTHWICK_WOOD_FISH: readonly FishSpecies[] = [
     area: 'midway-isles',
     rarity: 'mythic',
     hint: 'The first lamp was hung so that she could find her way back.',
+    fact: 'The Atlas moth cannot eat. It lives a week or two on what the caterpillar ate.',
     weight: { min: 95, max: 270 },
     pricePerKg: 30,
     look: {

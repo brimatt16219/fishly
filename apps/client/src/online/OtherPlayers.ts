@@ -42,7 +42,7 @@ import { Breath } from '../hazard/Breath';
 import type { KiteRig } from '../kitehook/KiteRig';
 import { Actor } from '../social/Actor';
 import type { Named } from '../ui/ChatPanel';
-import { aOrAn, rarityOfFish, rate } from '../ui/rarity';
+import { caughtA, rarityOfFish, rate } from '../ui/rarity';
 import type { PlayerView } from './Connection';
 import { Glide, type Spot } from './Glide';
 
@@ -171,6 +171,8 @@ export interface OthersWorld {
   makeKite?: () => KiteRig;
   /** What their rods and bobbers give off is thrown in here. */
   sparks: Sparks;
+  /** Their fish is up: what they call out over it, and the scene a daft bait makes of it. */
+  called?(playerId: string, shown: Shown, at: THREE.Vector3): void;
   /** Where the light round special fish is drawn. */
   auras: WorldAuras;
   /** And what goes about their rods and clothes. */
@@ -393,6 +395,7 @@ class Other {
     const held = this.held;
     if (held && held.left === undefined) {
       held.left = held.shown.seconds ?? holdSeconds(held.shown.fishId, held.shown);
+      this.world.called?.(held.shown.playerId, held.shown, this.character.root.position);
     }
   }
 
@@ -503,7 +506,7 @@ class Other {
     if (shown.news) {
       const fish = fishName(shown, { fish: FISH, variants: VARIANTS });
       const about = { name: fish, tier: rarityOfFish(shown.fishId) };
-      this.world.news?.(shown.playerId, `${this.name} caught ${aOrAn(fish)}`, about);
+      this.world.news?.(shown.playerId, `${this.name} caught${caughtA(fish, shown.coat)}`, about);
       if (rarest?.wonder.banner) {
         this.world.wonder?.(shown.playerId, rarest.name, fish, `${this.name} has it.`);
       }
@@ -651,10 +654,10 @@ export class OtherPlayers {
   }
 
   /** Where the bobbers of others lie now, for what lies round one to show it. */
-  floating(): { x: number; z: number }[] {
-    return [...this.others.values()].flatMap(({ line }) => {
+  floating(): { id: string; x: number; z: number }[] {
+    return [...this.others].flatMap(([id, { line }]) => {
       const { x, z } = line.bobberPosition;
-      return line.state === 'floating' ? [{ x, z }] : [];
+      return line.state === 'floating' ? [{ id, x, z }] : [];
     });
   }
 

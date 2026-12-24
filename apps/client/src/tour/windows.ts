@@ -6,6 +6,7 @@ import {
   FISH,
   HAGGLE,
   LOOKS,
+  MARKET,
   PUZZLES,
   QUESTS,
   RAFTMARKET,
@@ -27,6 +28,8 @@ import { SMALL } from '../fish/FishPortraits';
 import { KilnPanel } from '../glasswrack/KilnPanel';
 import { CrewPanel } from '../lashings/CrewPanel';
 import { HagglePanel } from '../lashings/HagglePanel';
+import { PasswordPanel } from '../market/PasswordPanel';
+import { StallPanel } from '../market/StallPanel';
 import { QuestLog } from '../quests/QuestLog';
 import { SwapPanel } from '../raft/SwapPanel';
 import { TrapBook } from '../traps/TrapBook';
@@ -165,6 +168,11 @@ export function makeWindows(player: MadeUp): Opening[] {
       feedRod: () => {},
       level: () => level,
       book: () => book,
+      draws: () => ({
+        book,
+        dark: { lugworm: { lanternquay: ['fish', 'fry', 'fry'], 'coral-steps': ['ribbon'] } },
+        area: 'lanternquay',
+      }),
       fish: (_species, _variant, isBig) =>
         isBig ? oval(128, 80) : oval(SMALL.shown.width, SMALL.shown.height),
       rod: () => oval(40, 40),
@@ -456,6 +464,20 @@ export function makeWindows(player: MadeUp): Opening[] {
       isTouch: () => false,
     }),
   );
+  const stall = add(
+    new StallPanel({
+      request: nothing,
+      night: () => 0,
+      level: () => level,
+      looks: () => (isFull ? ['hatonhat'] : []),
+      picture: ({ kind, id }, isBig) =>
+        kind === 'bait'
+          ? stuffPicture(id)
+          : canvasOf(isBig ? 40 : 28, isBig ? 40 : 28, isBig ? 4 : 2),
+    }),
+  );
+  stall.setBag(bag);
+  const password = add(new PasswordPanel(nothing));
   const haul = add(new HaulPanel({ picture: fishPicture, baitAgain: nothing }));
   const landed = (isFull ? bag.fish.slice(0, 8) : []).map((fish, i) => ({
     ...fish,
@@ -674,6 +696,8 @@ export function makeWindows(player: MadeUp): Opening[] {
       presses: ['Wish for'],
     },
     { name: 'whisper', open: () => whisper.open() },
+    ...MARKET.stalls.map(({ id }) => ({ name: `stall-${id}`, open: () => stall.open(id) })),
+    { name: 'password', open: () => password.open() },
     { name: 'bird', open: () => bird.open() },
     { name: 'haul', open: () => haul.open(landed, { traps: 2, left: 3, mayBait: true }) },
     { name: 'bed', open: () => bed.open() },

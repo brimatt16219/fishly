@@ -127,6 +127,8 @@ export interface SavedPlayer {
   visited: string[];
   /** Where they were last, as `Whereabouts`, unchecked. */
   whereabouts: unknown;
+  /** The town whose inn has their bed, unchecked, if they have one. */
+  inn: string | null;
   sea: SavedFinds;
   hall: SavedHall;
   quests: QuestRecord[];
@@ -319,6 +321,8 @@ export interface SavedFish extends FishVariant {
   favourite: boolean;
   /** It came out of a trap or a net, and not on the line. */
   offLine?: true;
+  /** When it came into the bag, in milliseconds since 1970: some people want theirs fresh. */
+  landedAt?: number;
   /** For one that came by a trade: when, in milliseconds since 1970, and who caught it. */
   tradedAt?: number;
   catcher?: string;
@@ -553,6 +557,7 @@ export class PlayerStore {
           size: (item.size ?? 'normal') as CaughtFish['size'],
           clean: item.clean ?? false,
           favourite: item.favourite,
+          landedAt: item.createdAt.getTime(),
           ...(item.by !== 'rod' && { offLine: true as const }),
           ...variantOf(item),
           ...(item.tradedAt && {
@@ -610,6 +615,7 @@ export class PlayerStore {
       title: player.title,
       visited: player.visited,
       whereabouts: player.whereabouts,
+      inn: player.inn,
       sea: {
         count: { hour: player.findHour, finds: player.finds },
         burial: player.burial,
@@ -645,11 +651,12 @@ export class PlayerStore {
         done: doneAt !== null,
         ...(doneAt && { doneAt: doneAt.getTime() }),
       })),
-      requests: asked.map(({ personId, fishId, done, restUntil }) => ({
+      requests: asked.map(({ personId, fishId, wants, done, since }) => ({
         person: personId,
-        fish: fishId,
+        // Asked for when people still asked for one fish at a time.
+        wants: wants.length === 0 && fishId !== null ? [fishId] : wants,
         done,
-        restUntil: restUntil?.getTime() ?? 0,
+        since: since?.getTime() ?? 0,
       })),
       bosses: fought.map(({ bossId, wins, coated, fewestHits, firstWonAt }) => ({
         boss: bossId,
@@ -1017,7 +1024,16 @@ export class PlayerStore {
    */
   async make(
     who: Who,
-    { id, makes, parts, coins, xp }: Pick<Recipe, 'id' | 'makes' | 'parts' | 'coins' | 'xp'>,
+    {
+      id,
+      makes,
+      parts,
+      coins,
+      xp,
+    }: Pick<Recipe, 'id' | 'parts' | 'coins' | 'xp'> & {
+      /** The clothes of a stall of Undersold are kept as a guild's gifts are. */
+      makes: Omit<Recipe['makes'], 'kind'> & { kind: Recipe['makes']['kind'] | 'look' };
+    },
     times: number,
     fish: readonly string[],
   ): Promise<void> {
@@ -1548,11 +1564,16 @@ export class PlayerStore {
    */
   async setRequest(
     who: Who,
-    { person: personId, fish: fishId, done, restUntil }: RequestRecord,
+    { person: personId, wants, done, since }: RequestRecord,
     { given = [], pay }: { given?: readonly string[]; pay?: Pay } = {},
   ): Promise<void> {
     await this.change(who, async (tx, playerId) => {
-      const set = { fishId, done, restUntil: restUntil > 0 ? new Date(restUntil) : null };
+      const set = {
+        wants: [...wants],
+        done,
+        since: since > 0 ? new Date(since) : null,
+        fishId: null,
+      };
       const kept = await tx
         .insert(requests)
         .values({ playerId, personId, ...set })

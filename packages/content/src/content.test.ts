@@ -59,7 +59,7 @@ describe('the shipped data', () => {
   });
 
   it('has twelve fish of the open sea on a page of their own, down to one Mythic', () => {
-    const sea = FISH.filter((species) => species.area === 'open-sea');
+    const sea = pageOf(FISH, 'open-sea');
     expect(sea).toHaveLength(12);
     expect(sea.filter((species) => species.rarity === 'mythic')).toHaveLength(1);
     const land = CONTENT.areas.filter((area) => area.levels);
@@ -275,16 +275,18 @@ describe('bait, charms and bobbers', () => {
             'hunt',
             'fish',
             'whiteout',
+            'stall',
             'homes',
             'dreams',
             'bargains',
             'boss',
+            'asked',
           ].includes(earn?.by ?? ''),
       );
     expect(own(CONTENT.charms)).toHaveLength(10);
     // And so are those that belong to the small places, and to the late areas.
     const local = CONTENT.bobbers.filter(({ soldIn, earn }) =>
-      ['midway-isles', 'frostspire-reach'].includes(
+      ['midway-isles', 'frostspire-reach', 'undersold'].includes(
         soldIn ?? (earn?.by === 'page' ? earn.area : ''),
       ),
     );
@@ -362,6 +364,9 @@ describe('bait, charms and bobbers', () => {
           'undelivered-morning',
           'what-they-asked-for',
           'quittance',
+          'barefoot',
+          'somebody-home',
+          'ninth-wave',
         ])
           fish(content, mythic).rarity = 'legendary';
         at(content.charms, 'moth-jar').earn = { by: 'rarity', rarity: 'mythic' };
@@ -891,14 +896,28 @@ describe('bad data is refused in plain words', () => {
 
   it('refuses preferences that are empty, repeated or list everything', () => {
     const problems = changed((content) => {
-      secret(content, 'lantern-bream').prefers = { time: [] };
-      secret(content, 'reed-lancer').prefers = { time: ['day', 'day'] };
-      secret(content, 'kelp-wrasse').prefers = { season: ['spring', 'summer', 'autumn', 'winter'] };
+      secret(content, 'lantern-bream').prefers = { time: [], bait: ['lugworm'] };
+      secret(content, 'reed-lancer').prefers = { time: ['day', 'day'], bait: ['lugworm'] };
+      secret(content, 'kelp-wrasse').prefers = {
+        season: ['spring', 'summer', 'autumn', 'winter'],
+        bait: ['lugworm'],
+      };
     });
     expect(problems).toEqual([
       'Fish "lantern-bream": prefers.time is empty. Leave it out for no preference.',
       'Fish "reed-lancer": prefers.time lists "day" twice.',
       'Fish "kelp-wrasse": prefers.season lists every choice, which is no preference. Leave it out.',
+    ]);
+  });
+
+  it('refuses a fish from Uncommon up that is no riddle, and an even liking of nothing', () => {
+    const problems = changed((content) => {
+      secret(content, 'lantern-bream').prefers = { bait: ['glow-grub'] };
+      secret(content, 'dock-sprat').even = ['weather'];
+    });
+    expect(problems).toEqual([
+      'Fish "dock-sprat": even names "weather", which it does not like.',
+      'Fish "lantern-bream": it likes 1 thing(s), but from Uncommon up a fish likes two.',
     ]);
   });
 

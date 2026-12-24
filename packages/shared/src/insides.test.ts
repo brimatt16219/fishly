@@ -36,6 +36,7 @@ const everything: Done = {
   time: 'night',
   dreams: true,
   ranks: { bailers: 5, searchers: 5, overdue: 5 },
+  rods: CONTENT.rods,
 };
 const door = (id: string, side: 'a' | 'b'): Threshold => {
   const found = doors.find((one) => one.door.id === id && one.side === side);

@@ -13,6 +13,7 @@ import type { BreathRules } from './bellowsTypes.ts';
 import type { BillRules } from './billTypes.ts';
 import type { BirdOdds, BirdRules } from './birdTypes.ts';
 import type { Boss, BossSecret } from './bossTypes.ts';
+import type { CaveRules } from './caveTypes.ts';
 import type { CrewId, CrewRules, HaggleRules, ParrotRules } from './crewTypes.ts';
 import type { CupRules } from './cupTypes.ts';
 import type { DreamRules } from './dreamTypes.ts';
@@ -40,8 +41,9 @@ import type { HuntRules, HuntSecret } from './huntTypes.ts';
 import type { Inside } from './insideTypes.ts';
 import type { LampRules } from './lampTypes.ts';
 import type { Dye } from './maps/dyes.ts';
+import type { MarketRules } from './marketTypes.ts';
 import type { FruitId } from './orchard.ts';
-import type { PasserOdds, PasserRules } from './passerTypes.ts';
+import type { HunterRules, PasserOdds, PasserRules } from './passerTypes.ts';
 import type { CaseRules, PersuadeRound, Persuasion } from './persuadeTypes.ts';
 import type { JobRules, PostRules, Town } from './postTypes.ts';
 import type { PourRules } from './pourTypes.ts';
@@ -49,7 +51,9 @@ import type { CrustRules } from './slagwaterTypes.ts';
 import type { SocialRules } from './socialTypes.ts';
 import type { RainClock } from './swelterTypes.ts';
 import type { Pose, Reply, Say, SomeFish } from './talkTypes.ts';
+import type { Follower, Inn, Knower, Walker } from './townTypes.ts';
 import type { RaftmarketRules, StopclockRules, WeighhouseRules } from './tradeTypes.ts';
+import type { TravelRules } from './travellers.ts';
 import type { ArchesRules, DawdlerRules } from './wanderTypes.ts';
 
 export type * from './billTypes.ts';
@@ -96,6 +100,7 @@ export const AREA_IDS = [
   'mistmere-within',
   'emberjaw-within',
   'low-harbour',
+  'undersold',
   'pot-luck',
   'off-the-top',
   'near-isles',
@@ -106,6 +111,8 @@ export const AREA_IDS = [
   'lashings',
   'unpaid-bill',
   'great-fish',
+  'one-root',
+  'wayfarers',
 ] as const;
 export type AreaId = (typeof AREA_IDS)[number];
 
@@ -193,6 +200,10 @@ export interface Habitat {
   name: string;
   /** What it is, if not water: lava takes only a rod that was born heat-proof. */
   liquid?: 'lava';
+  /** The only rod it takes, by its id: any other is refused, whoever holds it. */
+  takes?: string;
+  /** XP for a Common fish out of it, where that is not its area's: for a page whose waters lie far apart. */
+  baseXp?: number;
 }
 
 export interface Area {
@@ -530,7 +541,16 @@ export interface Bait {
   coats?: number;
   /** A coat this bait can give, found no other way, and its chance. */
   coat?: { id: string; chance: number };
+  /** What gear gives besides its stats, of which a bait has only these. */
+  gives?: Pick<GearGives, 'xp' | 'heavier' | 'giants'>;
+  /** Percent likelier that a Common fish bites, beside all others. */
+  plain?: number;
+  /** It does nothing to a catch but make a scene of it (`oddBaits.ts`). */
+  daft?: DaftId;
 }
+
+export const DAFT_IDS = ['tears', 'hiccups', 'squeaks'] as const;
+export type DaftId = (typeof DAFT_IDS)[number];
 
 /**
  * What earns a charm, a bobber or a boat. The room gives the thing the moment this
@@ -556,6 +576,8 @@ export type Earn =
   | { by: 'chests'; chests: number }
   /** A quest finished: the thing is its prize. */
   | { by: 'quest'; quest: string }
+  /** So many fish brought to somebody who asks for them (`REQUESTS`). */
+  | { by: 'asked'; person: string; count: number }
   /** From a guild: bought from the clerk, a gift or a trophy. `thing` is its own id. Nothing gives it by itself. */
   | { by: 'guild'; thing: string }
   /** Comes only with a letter from the maker of the game (`pnpm post`). `thing` is its own id. */
@@ -572,6 +594,8 @@ export type Earn =
   | { by: 'blown' }
   /** Given for fish at a stall of Raftmarket (`raftmarket.ts`). Nothing gives it by itself. */
   | { by: 'swap' }
+  /** Bought at a stall of Undersold (`undersold.ts`). `thing` is its own id. Nothing gives it by itself. */
+  | { by: 'stall'; thing: string }
   /** Bought out of the hatch of Frostspire Reach that opens only in a blizzard (`frost.ts`). Nothing gives it by itself. */
   | { by: 'whiteout' }
   /** All of these fish caught, which belong together: `name` as in "the fish of the marrow". */
@@ -629,6 +653,8 @@ export interface HiddenPlace {
   dream?: string;
   /** The hours of the day at which there is anything to it, and what is said at any other. */
   hours?: { from: number; to: number; else: string };
+  /** It shows only from a cap of Toadstools that has sunk so many steps, and what is said until then. */
+  low?: { cap: string; steps: number; else: string };
   /** What is to be seen there during those hours. */
   shows?: { model: string; x: number; y: number; z: number; turn: number };
   /** It takes the flame of the lantern that the mist of its island asks for. */
@@ -711,6 +737,12 @@ export interface FishSecret {
     /** Baits, by id. These only help: a fish bites as ever on any other, or on none. */
     bait?: readonly string[];
   };
+  /**
+   * Of the likings above, those that take nothing away over the days: what the fish gives up
+   * outside of one it has back within it. Every liking is one that a fish gets once players
+   * know it without.
+   */
+  even?: readonly ('time' | 'weather' | 'season')[];
   fight: {
     /** One to three, combined. */
     behaviours: readonly Behaviour[];
@@ -730,6 +762,8 @@ export interface CatchOdds {
   tiers: Readonly<Record<RarityId, { chance: number; most: number }>>;
   /** A fish outside its hours or its weather has its share multiplied by this, for each. */
   offPreference: number;
+  /** The same for an even liking (`FishSecret.even`), which is mild: a fish is about twice as likely in its hours as out of them. */
+  offEven: number;
   /** The same outside its season. Gentler, since a season is hours away and not minutes. */
   offSeason: number;
   /** The same where the place has the hour, weather or season it wishes for, and the real sky has not. */
@@ -798,6 +832,8 @@ export interface CatchRules {
     blessed: number;
     /** A clean catch multiplies every variant's chance by this. */
     clean: number;
+    /** The chance that one of a species with a famous fish is that one. Nothing changes it. */
+    famous: number;
     /**
      * Each ordinary coat's chance, by its id, and when it comes. A coat that
      * only a bait gives is not here.
@@ -1031,16 +1067,25 @@ export interface LevelUnlock {
 }
 
 /** The collection book: when mastery rises, and what each tier shows. */
+/** What the book tells of a species' likings, one after another. */
+export type TellsOf = 'bait' | 'time' | 'weather' | 'season';
+
+/** The words the book hints with at what a fish likes: a phrase for each, and for some choices of several (`secret/riddles.ts`). */
+export interface RiddleWords {
+  time: Readonly<Record<TimeOfDay, string> & Record<string, string>>;
+  weather: Readonly<Record<Weather, string> & Record<string, string>>;
+  season: Readonly<Record<Season, string> & Record<string, string>>;
+  /** For one that has none of the three. */
+  none: string;
+}
+
 export interface BookRules {
   /** Catches of one species that reach each mastery tier, from tier 1 up. */
   mastery: readonly number[];
-  /** The tier at which the book shows each secret about a species. */
-  reveal: {
-    timeAndWeather: number;
-    /** The season it prefers, and its baits. */
-    seasonAndBait: number;
-    odds: number;
-  };
+  /** After how many catches of a species the book says plainly what it likes. From the first there is a riddle. */
+  tells: Readonly<Record<TellsOf, number>>;
+  /** The tier at which the book shows its exact odds. */
+  reveal: { odds: number };
   /** From this tier a hooked fish of these rarities is landed at once, as a clean catch. */
   quickReel: { tier: number; rarities: readonly RarityId[] };
   /** From this tier merchants pay this many times as much for the species. */
@@ -1163,6 +1208,8 @@ export interface Coat {
   look: VariantLook;
   /** So rare that everyone on the island is told of a catch. */
   announce?: true;
+  /** It is no coat but the one fish of a species that has a name, and what the book says of it (`famous.ts`). */
+  famous?: { fish: string; story: string };
 }
 
 export interface VariantRules {
@@ -1217,6 +1264,7 @@ export interface Content {
   flotsamOdds: FlotsamOdds;
   shoals: ShoalRules;
   lights: LightRules;
+  riddles: RiddleWords;
   quickWaters: QuickWaters;
   isles: IslesRules;
   sleeper: SleeperRules;
@@ -1225,6 +1273,10 @@ export interface Content {
   /** Fish one can see, in every other water. */
   passers: PasserRules;
   passerOdds: PasserOdds;
+  hunters: HunterRules;
+  travels: TravelRules;
+  /** The chance of a traveller where it is that day, out of all casts, by its rarity. */
+  travellerOdds: Readonly<Partial<Record<RarityId, number>>>;
   hold: HoldRules;
   crust: CrustRules;
   /** The jugs of Swelter, and the Basin they are poured into. */
@@ -1254,8 +1306,12 @@ export interface Content {
   /** Every inside: its rooms and the doors between them. */
   insides: readonly Inside[];
   cups: CupRules;
+  /** The caves under the old islands, and the pieces of a boat in them. */
+  caves: CaveRules;
   homes: HomeRules;
   dreams: DreamRules;
+  /** Undersold, the night market below the harbour. */
+  market: MarketRules;
   lamps: LampRules;
   bill: BillRules;
   /** What there is to be found out, and by the id of its quest what talks somebody round. */
@@ -1288,6 +1344,11 @@ export interface Content {
   towns: readonly Town[];
   jobs: JobRules;
   post: PostRules;
+  /** Their inns, those who know it all, and whoever goes about their day. */
+  inns: readonly Inn[];
+  knowers: readonly Knower[];
+  walkers: readonly Walker[];
+  followers: readonly Follower[];
   hazards: HazardRules;
   crews: CrewRules;
   haggle: HaggleRules;
@@ -1458,7 +1519,8 @@ export type WayKey =
   | { by: 'bell' }
   | { by: 'breath' }
   | { by: 'awake'; boss: string }
-  | { by: 'quest'; quest: string }
+  /** A quest finished, or with `step`, come as far as that step of it, counted from 0. */
+  | { by: 'quest'; quest: string; step?: number }
   | { by: 'puzzle'; puzzle: string };
 
 /**
@@ -1939,6 +2001,11 @@ export interface Townsperson extends Place {
   neck?: number;
   /** The hours they sleep, if they do: chin on chest, where they are. A talk wakes them for a while. */
   asleep?: readonly TimeOfDay[];
+  /**
+   * Where they are instead for a player who has finished a quest, and for good.
+   * Such a one stands in nobody's way, as the map is the same for everybody.
+   */
+  later?: { quest: string; x: number; y: number; z: number; turn: number };
 }
 
 /** Every island's townsfolk, and how near a player comes before they speak. */
@@ -2133,6 +2200,8 @@ export type QuestTask =
       sight?: QuestSight;
     }
   | { by: 'solve'; puzzle: string }
+  /** Cast something somewhere: a letter, into the net beside another rock. The spot is in water. */
+  | { by: 'post'; x: number; z: number; reach: number }
   /** Catch so many moths in Mothwick Wood. */
   | { by: 'net'; count: number }
   /** Have the diving bird bring up so many fish (`bird.ts`). It comes along for as long as the step lasts. */
@@ -2312,14 +2381,21 @@ export interface Requester {
   person: string;
   /** The page of the book they choose from. */
   area: AreaId;
-  /** What they say in asking, with `{fish}` for its name; and once they have it. */
+  /** What they say in asking, before the fish they would like are shown; and once they have one. */
   ask: readonly string[];
   thanks: readonly string[];
 }
 
+/**
+ * People who would like a fish: each shows a few they would be glad of, and has
+ * whichever a player likes to bring, landed since it was asked for. Nothing
+ * counts down. Things that cannot be bought come after so many (`Earn`, `asked`).
+ */
 export interface RequestRules {
   people: readonly Requester[];
-  /** Times what a fish stall gives for the fish. */
+  /** How many fish they show at once. */
+  shows: number;
+  /** Times what a fish stall gives for the fish, and times the XP of its catch. A whole number. */
   pays: number;
   /** The least paid for one, by rarity. The smallest fish would else pay less than an ordinary cast brings. */
   least: Readonly<Partial<Record<RarityId, number>>>;
@@ -2327,8 +2403,6 @@ export interface RequestRules {
   rungs: readonly { from: number; rarities: readonly RarityId[] }[];
   /** Bait on top, every so many. */
   gift: { every: number; bait: { id: string; count: number } };
-  /** Minutes before the same person asks again. */
-  restMinutes: number;
 }
 
 // ---------------------------------------------------------------- the aquarium

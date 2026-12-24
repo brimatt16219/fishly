@@ -13,6 +13,7 @@ import { QUARTERHOLM_BOBBERS } from './places/quarterholmGives.ts';
 import { SLAGWATER_BOBBERS } from './places/slagwaterFolk.ts';
 import { TRADE_BOBBERS } from './places/tradeQuests.ts';
 import type { Bobber } from './types.ts';
+import { UNDERSOLD_BOBBERS } from './undersoldGear.ts';
 
 /**
  * Bobbers, which are only looks: one everyone has, some sold in the tackle
@@ -114,6 +115,14 @@ export const BOBBERS: readonly Bobber[] = [
     soldIn: null,
     price: 0,
     earn: { by: 'quest', quest: 'cups-that-went-under' },
+  },
+  {
+    id: 'price-tag',
+    name: 'Not for Sale',
+    description: 'It says so on the label. Petra Sallow wrote it, and crossed out the price.',
+    soldIn: null,
+    price: 0,
+    earn: { by: 'asked', person: 'petra', count: 10 },
   },
   {
     id: 'doorstep-lamp',
@@ -257,6 +266,23 @@ export const BOBBERS: readonly Bobber[] = [
     effect: { kind: 'petals', colors: [0xffe9c4, 0xffc9b8, 0x7f78d8], rate: 0.9, burst: 10 },
   },
   {
+    id: 'sealed-letter',
+    name: 'Sealed Letter',
+    description: 'It was the first one written, and never sent. It only asks if anybody is there.',
+    soldIn: null,
+    price: 0,
+    earn: { by: 'quest', quest: 'to-whom-it-may-concern' },
+  },
+  {
+    id: 'button-cap',
+    name: 'Button Cap',
+    description: 'It came up overnight. It goes down by itself if you do not fidget.',
+    soldIn: null,
+    price: 0,
+    earn: { by: 'quest', quest: 'rent-in-arrears' },
+    effect: { kind: 'bubbles', colors: [0xc4fff0, 0x7dffd8, 0x8a5ccc], rate: 0.6, burst: 9 },
+  },
+  {
     id: 'little-keg',
     name: 'Little Keg',
     description: 'It holds one swallow of something. Nobody has got it open to ask.',
@@ -342,4 +368,5 @@ export const BOBBERS: readonly Bobber[] = [
   ...BLOWN_BOBBERS,
   ...HUNT_BOBBERS,
   ...CREW_BOBBERS,
+  ...UNDERSOLD_BOBBERS,
 ];

@@ -54,6 +54,8 @@ MODULES = (
     "aquarium",
     "guilds",
     "grotto",
+    "town",
+    "town_folk",
     "place_windfall_orchard",
     "place_long_legs",
     "place_mothwick_wood",
@@ -87,10 +89,12 @@ MODULES = (
     "high_moss",
     "inside_fen",
     "inside_ember",
+    "inside_caves",
     "coral_folk",
     "within_folk",
     "inside_quay",
     "quay_folk",
+    "inside_inn",
     "place_slagwater_cut",
     "place_slagwater_folk",
     "place_bellows",
@@ -129,6 +133,11 @@ MODULES = (
     "place_swelter_things",
     "place_swelter_folk",
     "place_swelter_pour",
+    "place_seven_alone",
+    "place_toadstools",
+    "place_sea_marks",
+    "undersold",
+    "undersold_folk",
 )
 COLLECTION = "Fishly models"
 # Space between models where they stand in the Blender scene, for looking at.

@@ -7,6 +7,7 @@ import {
   type RoomLook,
 } from './insideTypes.ts';
 import type { Content } from './types.ts';
+import { checkCaves } from './validateCaves.ts';
 
 /**
  * The checks of insides (`insides/`) and of the cups of Coral Steps. Above all:
@@ -81,6 +82,7 @@ export function checkInsides(content: Content, problems: string[]): void {
     }
   }
   checkCups(content, problems);
+  checkCaves(content, problems);
   checkHomes(content, problems);
   checkDreams(content, problems);
 }
@@ -132,10 +134,17 @@ function checkHomes({ homes, areas, bell }: Content, problems: string[]): void {
 }
 
 export function checkOpens(entry: Entry, opens: Opens, content: Content): void {
-  const { quest, found, time, dreams, ranks } = opens;
-  if (!quest && found === undefined && !time && !dreams && !ranks) {
-    entry.fail('what opens it is nothing.');
+  const { quest, found, time, dreams, word, shows, ranks } = opens;
+  if (
+    shows &&
+    !content.rods.some(
+      ({ id, soldIn }) => shows.rods?.includes(id) || (soldIn !== null && soldIn === shows.soldIn),
+    )
+  ) {
+    entry.fail('there is no rod it would take.');
   }
+  if (!quest && found === undefined && !time && !dreams && !word && !shows && !ranks)
+    entry.fail('what opens it is nothing.');
   for (const [crew, least] of Object.entries(ranks ?? {})) {
     const known = content.crews.crews.find(({ id }) => id === crew);
     entry.whole(`the rank with ${crew}`, least, 1, known?.ranks.length ?? 0);
@@ -212,7 +221,8 @@ function checkLook(entry: Entry, look: RoomLook): void {
   const lit =
     (bright(look.light.color) * look.light.strength) / Math.PI +
     (((bright(look.soft.above) + bright(look.soft.below)) / 2) * look.soft.strength) / 1.2;
-  if (lit < LEAST_LIGHT) entry.fail(`it is too dark to walk about in: ${lit.toFixed(2)}.`);
+  if (lit < LEAST_LIGHT && !look.ownLamp)
+    entry.fail(`it is too dark to walk about in: ${lit.toFixed(2)}.`);
   const all = (look.motes ?? []).reduce((sum, { every }) => sum + every, 0);
   entry.range('its motes a second', all, 0, MOST_MOTES);
   for (const { every } of look.sounds ?? []) {

@@ -226,6 +226,17 @@ describe('what hunts them, or calls them', () => {
     expect(all.seen(21).some((one) => one.id === id)).toBe(false);
   });
 
+  it('says which schools are about a spot, and no more once a school has broken up', () => {
+    const { all, id, passer } = alone('fry', 9);
+    const at = passerAt(rules, passer, 5);
+    expect(all.schoolsNear(at.x, at.z, 5)).toEqual(['fry']);
+    expect(all.schoolsNear(at.x + 40, at.z, 5)).toEqual([]);
+    for (let fish = 0; fish < 7; fish++) all.take(id, fish);
+    expect(all.schoolsNear(at.x, at.z, 5)).toEqual([]);
+    const one = alone('great', 1);
+    expect(one.all.schoolsNear(one.passer.x, one.passer.z, 0)).toEqual([]);
+  });
+
   it('calls a school where there is room for one, of an outline that the water has', () => {
     const all = seaOf();
     const id = all.call(0, 34, 0, { kind: 'fry', count: 8, lasts: 60 });

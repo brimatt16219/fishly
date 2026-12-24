@@ -6,6 +6,7 @@ import { HUNT_DECOR } from './huntGear.ts';
 import shapeData from './maps/aquariumHall.json' with { type: 'json' };
 import { ORROWEN_DECOR } from './orrowenGear.ts';
 import type { AquariumRules, Decor, HallRoom, Tank } from './types.ts';
+import { UNDERSOLD_DECOR, UNDERSOLD_LIGHTS } from './undersoldGear.ts';
 
 /** The rooms and the sizes of the tanks. The Blender script `aquarium.py` builds them from the same file. */
 const shape = shapeData;
@@ -344,6 +345,13 @@ export const AQUARIUM: AquariumRules = {
     { id: 'bell-tower', name: 'Bell Tower', kind: 'ornament', price: 220_000 },
     { id: 'sleeping-giant', name: 'Sleeping Giant', kind: 'ornament', price: 700_000 },
     {
+      id: 'stall-for-one',
+      name: 'Stall for One',
+      kind: 'ornament',
+      price: 0,
+      earn: { by: 'asked', person: 'petra', count: 25 },
+    },
+    {
       id: 'quay-in-a-bottle',
       name: 'Quay in a Bottle',
       kind: 'ornament',
@@ -406,6 +414,8 @@ export const AQUARIUM: AquariumRules = {
     { id: 'grand-knot', name: 'Grand Knot', kind: 'ornament', price: 0, earn: { by: 'swap' } },
     { id: 'tiny-stall', name: 'Tiny Stall', kind: 'ornament', price: 0, earn: { by: 'swap' } },
     { id: 'festoon', name: 'Festoon', kind: 'ornament', price: 0, earn: { by: 'swap' } },
+    // Bought at Undersold (`undersold.ts`), each once.
+    ...UNDERSOLD_DECOR,
     // For the first full Tide Table (`week.ts`).
     {
       id: 'sand-glass',
@@ -421,6 +431,7 @@ export const AQUARIUM: AquariumRules = {
     { id: 'moon-lamp', name: 'Moon Lamp', kind: 'light', price: 12_000, tint: 0xb0c8ff },
     { id: 'rose-lamp', name: 'Rose Lamp', kind: 'light', price: 50_000, tint: 0xffb0c8 },
     { id: 'sun-disc', name: 'Sun Disc', kind: 'light', price: 300_000, tint: 0xfff0b0 },
+    ...UNDERSOLD_LIGHTS,
   ],
   // Made after the personal aquarium of Fisch, as the owner chose, at the rate it
   // pays a player who is away: here being online or not makes no difference.

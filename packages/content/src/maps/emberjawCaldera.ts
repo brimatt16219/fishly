@@ -24,6 +24,7 @@ import type { Corner, Placement } from '../types.ts';
 import { edgeWalls, type Opening, sideWalls } from './edges.ts';
 import shape from './emberjawCaldera.json' with { type: 'json' };
 import footprintsData from './footprints.json' with { type: 'json' };
+import { innThings } from './innThings.ts';
 import { postThings } from './postThings.ts';
 import { DECK, placements, type Row, SAND, scatter } from './rows.ts';
 
@@ -220,6 +221,7 @@ const ON_THE_LIP: readonly Row[] = [
 
 const BEACH: readonly Row[] = [
   ...postThings('emberjaw-caldera'),
+  ...innThings('emberjaw-caldera'),
   ['landing-bell', -2.6, SAND, 38.6, -10],
   ['signpost', 2.2, SAND, 37.4, 30],
   ['crate', -9.6, SAND, 37.4, 20, 1],
@@ -233,6 +235,8 @@ const BEACH: readonly Row[] = [
   ['giant-fingers', 13.2, SAND, 39.3, 9, 1],
   ['coal-heap', 7.4, SAND, 36.6, 0, 0],
   ['ingot-stack', 9.8, SAND, 35.2, 60],
+  // The hem of his mattress, and the way in under it (`insides/caveInsides.ts`): it looks out to sea.
+  ['spring-door', -22.7, SAND, 21, -45],
   ['chin-bristle', -5, SAND, 34, 0, 2],
   ['chin-bristle', -10.4, SAND, 33, 40, 0],
   ['chin-bristle', -15.4, SAND, 30.8, 90, 1],
@@ -436,6 +440,7 @@ export const EMBERJAW_BLOCKING: Readonly<Record<string, number>> = {
   'sleep-shrine': 0.9,
   'wish-hammers': 0.9,
   'very-small-door': 0.9,
+  'spring-door': 1,
   'eye-sand': 0.8,
   'cradle-frame': 0.05,
 };

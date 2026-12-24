@@ -1,5 +1,6 @@
 import { HAZARDS } from './hazards.ts';
 import { SHOPS } from './shops.ts';
+import { MARKET } from './undersold.ts';
 
 /**
  * Things for sale that stand at the stall that sells them, as they look. One
@@ -8,7 +9,7 @@ import { SHOPS } from './shops.ts';
  * is the same without them.
  */
 export interface Ware {
-  kind: 'rod' | 'bobber' | 'bait' | 'gear';
+  kind: 'rod' | 'bobber' | 'bait' | 'gear' | 'look' | 'decor' | 'relic';
   id: string;
   /** From the spot where the shop is used, in metres on the world's own axes. */
   x: number;
@@ -26,9 +27,11 @@ export interface Ware {
 
 /** The things at one shop, by the spot where it is used. */
 export interface WareStand {
-  shop: 'shop' | 'bait' | 'weather';
-  /** What the shop sells: the `wares` of a tackle shop, and nothing for the others. */
+  shop: 'shop' | 'bait' | 'weather' | 'market';
+  /** What the shop sells: the `wares` of a tackle shop, a stall of Undersold by its id, and nothing for the others. */
   sells?: string;
+  /** The nights its things lie there, at Undersold: the even ones or the odd. */
+  night?: 0 | 1;
   x: number;
   z: number;
   reach: number;
@@ -89,7 +92,40 @@ const BAIT_STALLS: readonly (readonly Ware[])[] = [
   [bait('glow-grub', -0.5, -0.9, 'bit-jar'), bait('bloodmoon-leech', 0.2, -0.9, 'bit-jar')],
 ];
 
+/** What stands on the boards of Undersold, one stand for what is always there and one for each half of the nights. */
+const MARKET_STANDS: readonly WareStand[] = MARKET.stalls.flatMap(
+  ({ id: sells, x, z, reach, shelf, wares }) =>
+    ([undefined, 0, 1] as const).flatMap((night): WareStand[] => {
+      const out = wares.filter((ware) => ware.night === night);
+      if (out.length === 0) return [];
+      return [
+        {
+          shop: 'market',
+          sells,
+          x,
+          z,
+          reach,
+          ...(night !== undefined && { night }),
+          wares: out.map(({ kind, id }, i): Ware => {
+            const spot = shelf[i] ?? { x: 0, y: 0, z: 0 };
+            const isRod = kind === 'rod';
+            return {
+              kind,
+              id,
+              ...spot,
+              ...(isRod && { lean: i === 0 ? -8 : 8, turn: 90, scale: 1.3 }),
+              ...(kind === 'look' && { scale: 0.8 }),
+              ...(kind === 'decor' && { scale: 0.62 }),
+              ...(kind === 'bait' && { on: i === 0 ? 'bit-jar' : 'bit-basket' }),
+            };
+          }),
+        },
+      ];
+    }),
+);
+
 export const WARES: readonly WareStand[] = [
+  ...MARKET_STANDS,
   // The crates and the barrel are the shop's own.
   ...rodShop('lanternquay', [
     rod('quayside-rod', 1.3, -0.2),

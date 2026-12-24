@@ -6,10 +6,12 @@ const within = (
   bait: string,
   fight: FishSecret['fight'],
   time?: FishSecret['prefers']['time'],
+  isEven = false,
 ): FishSecret => ({
   habitats: [habitat],
   share: 1,
   prefers: { bait: [bait], ...(time && { time }) },
+  ...(isEven && { even: ['time'] }),
   fight,
 });
 
@@ -24,11 +26,17 @@ export const EMBERJAW_WITHIN_SECRETS: Readonly<Record<string, FishSecret>> = {
     tempo: 0.5,
     stamina: 0.35,
   }),
-  stirruptail: within('ear-water', 'shore-shrimp', {
-    behaviours: ['darter', 'diver'],
-    tempo: 0.55,
-    stamina: 0.45,
-  }),
+  stirruptail: within(
+    'ear-water',
+    'shore-shrimp',
+    {
+      behaviours: ['darter', 'diver'],
+      tempo: 0.55,
+      stamina: 0.45,
+    },
+    ['dawn', 'day'],
+    true,
+  ),
   whorlfin: within(
     'ear-water',
     'peeler-crab',
@@ -46,56 +54,98 @@ export const EMBERJAW_WITHIN_SECRETS: Readonly<Record<string, FishSecret>> = {
     tempo: 0.45,
     stamina: 0.35,
   }),
-  dropstitch: within('dream-sea', 'lugworm', {
-    behaviours: ['circler', 'darter'],
-    tempo: 0.6,
-    stamina: 0.6,
-  }),
-  knitwhale: within('dream-sea', 'eel-strip', {
-    behaviours: ['diver', 'drifter'],
-    tempo: 0.5,
-    stamina: 0.95,
-  }),
+  dropstitch: within(
+    'dream-sea',
+    'lugworm',
+    {
+      behaviours: ['circler', 'darter'],
+      tempo: 0.6,
+      stamina: 0.6,
+    },
+    ['dusk', 'night'],
+    true,
+  ),
+  knitwhale: within(
+    'dream-sea',
+    'eel-strip',
+    {
+      behaviours: ['diver', 'drifter'],
+      tempo: 0.5,
+      stamina: 0.95,
+    },
+    ['night', 'dawn'],
+    true,
+  ),
   flurrykin: within('dream-snow', 'glow-grub', {
     behaviours: ['darter', 'drifter'],
     tempo: 0.6,
     stamina: 0.25,
   }),
-  'snowshoe-sole': within('dream-snow', 'lugworm', {
-    behaviours: ['sulker', 'diver'],
-    tempo: 0.5,
-    stamina: 0.65,
-  }),
-  'hot-icicle': within('dream-snow', 'peeler-crab', {
-    behaviours: ['leaper', 'darter'],
-    tempo: 0.7,
-    stamina: 0.75,
-  }),
+  'snowshoe-sole': within(
+    'dream-snow',
+    'lugworm',
+    {
+      behaviours: ['sulker', 'diver'],
+      tempo: 0.5,
+      stamina: 0.65,
+    },
+    ['dawn', 'day'],
+    true,
+  ),
+  'hot-icicle': within(
+    'dream-snow',
+    'peeler-crab',
+    {
+      behaviours: ['leaper', 'darter'],
+      tempo: 0.7,
+      stamina: 0.75,
+    },
+    ['dusk', 'night'],
+    true,
+  ),
   noodlewhip: within('dream-supper', 'shore-shrimp', {
     behaviours: ['drifter', 'darter'],
     tempo: 0.55,
     stamina: 0.3,
   }),
-  'crouton-crab': within('dream-supper', 'peeler-crab', {
-    behaviours: ['thrasher', 'sulker'],
-    tempo: 0.6,
-    stamina: 0.6,
-  }),
-  'latticepie-ray': within('dream-supper', 'eel-strip', {
-    behaviours: ['circler', 'sulker'],
-    tempo: 0.55,
-    stamina: 0.85,
-  }),
+  'crouton-crab': within(
+    'dream-supper',
+    'peeler-crab',
+    {
+      behaviours: ['thrasher', 'sulker'],
+      tempo: 0.6,
+      stamina: 0.6,
+    },
+    ['day', 'dusk'],
+    true,
+  ),
+  'latticepie-ray': within(
+    'dream-supper',
+    'eel-strip',
+    {
+      behaviours: ['circler', 'sulker'],
+      tempo: 0.55,
+      stamina: 0.85,
+    },
+    ['dusk', 'night'],
+    true,
+  ),
   nodfin: within('dream-night', 'glow-grub', {
     behaviours: ['sulker', 'drifter'],
     tempo: 0.35,
     stamina: 0.35,
   }),
-  'eiderdown-ray': within('dream-night', 'shore-shrimp', {
-    behaviours: ['drifter', 'diver'],
-    tempo: 0.45,
-    stamina: 0.7,
-  }),
+  'eiderdown-ray': within(
+    'dream-night',
+    'shore-shrimp',
+    {
+      behaviours: ['drifter', 'diver'],
+      tempo: 0.45,
+      stamina: 0.7,
+    },
+    ['night', 'dawn'],
+    true,
+  ),
   'last-yawn': within(
     'dream-night',
     'eel-strip',

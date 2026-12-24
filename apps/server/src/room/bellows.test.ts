@@ -29,7 +29,7 @@ const learn = (page: Page): void => {
   const local = CONTENT.fish.filter(({ area }) => area === 'emberjaw-caldera');
   const { book } = page.seat;
   for (const { id } of local.slice(0, Math.ceil(local.length / 2))) {
-    book.set(id, { ...[...book.values()][0], fishId: id, catches: 1 } as never);
+    book.set(id, { ...[...book.values()][0], fishId: id, catches: 1, coats: [] } as never);
   }
 };
 const ask = (page: Page) =>

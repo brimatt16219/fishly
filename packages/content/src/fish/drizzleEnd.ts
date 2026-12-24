@@ -152,6 +152,7 @@ export const DRIZZLE_END_FISH: readonly FishSpecies[] = [
     area: 'near-isles',
     rarity: 'rare',
     hint: 'Sings about the weather after dark, and is for it.',
+    fact: 'Frogs drink through their skin, and shut their eyes to help swallow.',
     weight: { min: 1, max: 5 },
     pricePerKg: 29,
     look: {
@@ -202,6 +203,7 @@ export const DRIZZLE_END_FISH: readonly FishSpecies[] = [
     area: 'near-isles',
     rarity: 'epic',
     hint: 'Carries its own weather, and minds where it sets it down.',
+    fact: 'A whale shark, the largest fish there is, lives on some of the smallest food.',
     weight: { min: 2, max: 8 },
     pricePerKg: 53,
     look: {

@@ -2,6 +2,8 @@ import { type BellowsEffect, bellowsRecipes } from './bellowsRecipes';
 import { type BirdEffect, birdRecipes } from './birdRecipes';
 import { type BossEffect, bossRecipes } from './bossRecipes';
 import { type CalderaEffect, calderaRecipes } from './calderaRecipes';
+import { type CallEffect, callRecipes } from './callRecipes';
+import { type CaveEffect, caveRecipes } from './caveRecipes';
 import { type EmberEffect, emberRecipes } from './emberRecipes';
 import { type HuntSound, huntRecipes } from './huntRecipes';
 import { type InsideEffect, insideRecipes } from './insideRecipes';
@@ -11,6 +13,7 @@ import { type QuarterEffect, quarterRecipes } from './quarterholmRecipes';
 import { type RarityEffect, rarityRecipes } from './rarityRecipes';
 import { type ReachEffect, reachRecipes } from './reachRecipes';
 import { type SlagwaterEffect, slagwaterRecipes } from './slagwaterRecipes';
+import { type SmallEffect, smallRecipes } from './smallRecipes';
 import type { Surface } from './surface';
 import { type SwelterEffect, swelterRecipes } from './swelterRecipes';
 import { type WanderEffect, wanderRecipes } from './wanderRecipes';
@@ -194,16 +197,19 @@ export type Effect =
   | BossEffect
   | HuntSound
   | BellowsEffect
+  | CaveEffect
   | WorksEffect
   | CalderaEffect
   | SlagwaterEffect
   | MidwayEffect
+  | SmallEffect
   | BirdEffect
   | EmberEffect
   | SwelterEffect
   | QuarterEffect
   | WanderEffect
-  | RarityEffect;
+  | RarityEffect
+  | CallEffect;
 
 export interface EffectOptions {
   /** Bigger is a bigger fish or a harder throw: 1 to 3. */
@@ -739,12 +745,15 @@ const RECIPES: Record<Effect, Recipe> = {
   ...lashRecipes(tone, hiss),
   ...slagwaterRecipes(tone, hiss),
   ...bellowsRecipes(tone, hiss),
+  ...caveRecipes(tone, hiss),
   ...midwayRecipes(tone, hiss),
+  ...smallRecipes(tone, hiss),
   ...birdRecipes(tone, hiss),
   ...emberRecipes(tone, hiss),
   ...quarterRecipes(tone, hiss),
   ...wanderRecipes(tone, hiss),
   ...rarityRecipes(tone, hiss),
+  ...callRecipes(tone, hiss),
   ...worksRecipes(tone, hiss),
 };
 

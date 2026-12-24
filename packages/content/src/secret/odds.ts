@@ -22,6 +22,7 @@ export const CATCH_ODDS: CatchOdds = {
     divine: { chance: 0.00004, most: 0.00008 },
   },
   offPreference: 0.25,
+  offEven: 0.5,
   offSeason: 0.6,
   // Kinder than waiting, and never as good as the real sky (the owner, 2026-12-23).
   borrowed: 0.7,

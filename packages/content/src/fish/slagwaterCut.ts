@@ -17,6 +17,7 @@ export const SLAGWATER_CUT_FISH: readonly FishSpecies[] = [
     area: 'ember-isles',
     rarity: 'common',
     hint: 'Mostly holes. It cannot sink, and has stopped trying.',
+    fact: 'Pumice is a stone that floats. After an eruption it drifts about in rafts.',
     weight: { min: 0.05, max: 0.4 },
     pricePerKg: 45,
     look: {
@@ -46,6 +47,7 @@ export const SLAGWATER_CUT_FISH: readonly FishSpecies[] = [
     area: 'ember-isles',
     rarity: 'uncommon',
     hint: 'Dipped tail first, while it was still hot. It went blue.',
+    fact: 'Blacksmiths cool hot steel in oil or water to make it hard.',
     weight: { min: 0.5, max: 3 },
     pricePerKg: 13.5,
     look: {
@@ -117,6 +119,7 @@ export const SLAGWATER_CUT_FISH: readonly FishSpecies[] = [
     area: 'ember-isles',
     rarity: 'common',
     hint: 'A smelt, by birth. The second time was an accident.',
+    fact: 'Smelt swim up rivers in spring in such numbers that people dip them out in nets.',
     weight: { min: 0.05, max: 0.5 },
     pricePerKg: 37,
     look: {
@@ -299,6 +302,7 @@ export const SLAGWATER_CUT_FISH: readonly FishSpecies[] = [
     area: 'ember-isles',
     rarity: 'legendary',
     hint: 'What the sea floor lies on. Now and then it turns over.',
+    fact: "What lies under the earth's crust is called the mantle, and it does creep.",
     weight: { min: 60, max: 300 },
     pricePerKg: 5.4,
     look: {

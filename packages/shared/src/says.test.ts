@@ -24,6 +24,7 @@ const plain: Noticed = {
   numbers: { landed: 0, lost: 0, kinds: 0, places: 0, quests: 0, level: 1, rods: 1 },
   huntsHere: [],
   huntsOver: [],
+  letterWaits: false,
   friend: false,
 };
 const met: Known = { days: 1 };
@@ -120,7 +121,7 @@ describe('which line is said', () => {
 
   it("has the player's own number in it", () => {
     const numbers = { ...plain.numbers, lost: 1234 };
-    expect(inWords('{n} got away', { number: { of: 'lost', least: 1 } }, numbers)).toBe(
+    expect(inWords('{n} got away', { number: { of: 'lost', least: 1 } }, { numbers })).toBe(
       '1,234 got away',
     );
   });

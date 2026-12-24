@@ -13,6 +13,8 @@ export const QUICK_WATERS: QuickWaters = {
   'rolling-boil': 0.5,
   // Where the Dawdler has just put its feet down.
   'stirred-water': 0.75,
+  // Whoever has kept still on a cap of Toadstools for most of a minute has done the waiting already.
+  'toad-light': 0.75,
   // Nothing in the dark of the hold has been offered a bait for a hundred years.
   'dark-hold': 0.7,
   // What lies under a crust that opens for a minute has been waiting for it.

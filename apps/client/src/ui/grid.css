@@ -256,6 +256,23 @@
 .screen .thing .todo {
   color: #f2d27a;
 }
+/* Whom a bait draws: fish that are known, and dark shapes with how many there are of each. */
+.screen .thing .draws {
+  margin: 6px 0 0;
+}
+.screen .thing .draws > .whom {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  align-items: center;
+}
+.screen .thing .draws .shape {
+  display: inline-flex;
+  gap: 3px;
+  align-items: center;
+  height: 30px;
+  color: #b9c8d4;
+}
 .screen .thing .stepper {
   margin: 4px 0 0;
 }

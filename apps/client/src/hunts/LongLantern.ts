@@ -16,6 +16,8 @@ const MOST = 44;
 /** Seconds for one to come up or go down, and from one to the next. */
 const RISES = 1.4;
 const AFTER = 0.07;
+/** The share of its light that each lays on the water: some five lie over each other. */
+const IN_LINE = 0.3;
 /** Seconds a light takes to leave the chain. */
 const LEAVES = 0.3;
 /** Every so many of them there is one that lights up the shore. */
@@ -58,7 +60,7 @@ export class LongLantern extends Beast {
           return mesh;
         }),
       );
-      const { geometry, material } = poolOfLight(paper, 2.1, this.shine);
+      const { geometry, material } = poolOfLight(paper, 1.9, this.shine, IN_LINE);
       const pool = new THREE.InstancedMesh(geometry, material, each);
       pool.frustumCulled = false;
       pool.renderOrder = 2;

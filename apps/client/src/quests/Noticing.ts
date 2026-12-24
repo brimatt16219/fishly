@@ -1,9 +1,13 @@
-import { FISH, RARITIES, type Say, type Townsperson } from '@fishly/content';
+import { FISH, RARITIES, type Say, type Townsperson, TRAVELS } from '@fishly/content';
 import { inWords, type Known, type Noticed, type Spoken, whatToSay } from '@fishly/shared';
 
-/** What somebody may say when the time is right, with the one line for after a quest among them. */
-export function saysOf({ after, says = [] }: Townsperson): readonly Say[] {
-  return after ? [{ when: { done: after.quest }, line: after.line }, ...says] : says;
+/** What somebody may say when the time is right, with the one line for after a quest and what they have heard of travellers among them. */
+export function saysOf({ id, after, says = [] }: Townsperson): readonly Say[] {
+  const heard = TRAVELS.heard.flatMap(({ person, fish, line }): Say[] =>
+    person === id ? [{ when: { traveller: fish }, line }] : [],
+  );
+  const own = heard.length > 0 ? [...says, ...heard] : says;
+  return after ? [{ when: { done: after.quest }, line: after.line }, ...own] : own;
 }
 
 export interface NoticingOptions {
@@ -73,6 +77,6 @@ export class Noticing {
     if (!say || words === undefined) return undefined;
     // Said before, so all that hold have been: they begin again after this one.
     this.said[part].set(person.id, said.includes(say) ? [say] : [...said, say]);
-    return { words: inWords(words, say.when, now.numbers), say };
+    return { words: inWords(words, say.when, now), say };
   }
 }

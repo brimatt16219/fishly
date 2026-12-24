@@ -9,7 +9,7 @@ import type {
   TimeOfDay,
   Weather,
 } from '@fishly/content';
-import type { Content } from '@fishly/content/secret';
+import type { Content, Plenty } from '@fishly/content/secret';
 import {
   biteRarity,
   type Catch,
@@ -30,15 +30,18 @@ import {
   type LandedIn,
   type Loadout,
   levelAt,
+  MOST_GEAR,
   markOf,
   masterySale,
   masteryTier,
   mayCastInto,
   pageFinished,
+  pickCall,
   quickReels,
   type ReelResult,
   type ReelSetup,
   type ReelState,
+  refusedHere,
   remembers,
   replayReel,
   rollCatch,
@@ -55,6 +58,7 @@ import {
   streakAfter,
   stream,
   streamSeed,
+  swallowedBy,
   type Tell,
   tellOf,
   turned,
@@ -108,6 +112,8 @@ export interface Water {
   past?: boolean;
   /** Only one fish is in it: none comes up beside it. */
   lone?: true;
+  /** A fish that is in plenty there. */
+  plenty?: Plenty;
   /** The fallen fruit it lies among, and the luck that golden fruit brings. */
   fruit?: FruitId;
   temporaryLuck?: number;
@@ -115,6 +121,9 @@ export interface Water {
   poured?: number;
   /** It came down beside a fish that swims by, of this outline, which turns to it. */
   seen?: OutlineId;
+  /** Fish on their way that are here today, by id, and the outlines of schools about the bobber. */
+  visitors?: readonly string[];
+  prey?: readonly OutlineId[];
   /** A great fish is what takes the hook here. */
   hunt?: GreatWater;
   /** A coat that whoever fishes here may get, which somebody's rod left in it. */
@@ -192,6 +201,11 @@ export interface HostOptions {
   ) => Water | undefined;
   /** Where a line lands that is not thrown but flown, from places where it is. */
   lands?: (x: number, z: number, facing: number) => { x: number; z: number } | undefined;
+  /**
+   * Something that is waited for where a line comes down, such as a letter, in
+   * place of any fish. It is seen to as the line lands, and says so in words.
+   */
+  posts?: (x: number, z: number) => (() => string) | undefined;
   /** Told what others may see, for the room to show them. */
   show?: (sight: Sight) => void;
   /** Where the player starts. A new player, or one nothing is saved for, starts at nothing. */
@@ -325,7 +339,11 @@ export class FishingHost {
   /** Catches of each species since its last Shiny one, by fish id. */
   private readonly sinceShiny = new Map<string, number>();
   /** Clean catches in a row, for gear that lives by them. */
+  /** What was called out last, so that it is not said twice running. */
+  private call: number | undefined;
   private run = 0;
+  /** The last bite was let go by, for gear that answers only a second knock. */
+  private knocked = false;
   private hooked: Hooked | undefined;
   private fighting: Fighting | undefined;
   private pending: (() => void)[] = [];
@@ -441,10 +459,6 @@ export class FishingHost {
     this.letGo();
     this.reset();
     const { content, send } = this.options;
-    if (this.options.bagFull?.()) {
-      send({ type: 'refused', reason: BAG_FULL });
-      return;
-    }
     const held = this.options.held?.();
     if (held) {
       send({ type: 'refused', reason: held });
@@ -457,6 +471,17 @@ export class FishingHost {
     }
     const flown = this.options.lands?.(x, z, facing);
     const spot = flown ?? castLanding(x, z, facing, power, castRulesWith(content.cast, this.rod));
+    const post = this.options.posts?.(spot.x, spot.z);
+    if (post) {
+      this.after(content.cast.flightSeconds * 1000, () =>
+        send({ type: 'refused', reason: post() }),
+      );
+      return;
+    }
+    if (this.options.bagFull?.()) {
+      send({ type: 'refused', reason: BAG_FULL });
+      return;
+    }
     const water = this.options.waterAt(spot.x, spot.z, { x, z }, power);
     if (!water) {
       send({ type: 'refused', reason: 'The bobber did not land in water.' });
@@ -471,15 +496,23 @@ export class FishingHost {
       send({ type: 'refused', reason: WOULD_BURN });
       return;
     }
+    const refused = refusedHere(content, this.rod.id, water);
+    if (refused) {
+      send({ type: 'refused', reason: refused });
+      return;
+    }
     const seed = this.options.seed();
     // A great fish takes any hook, and leaves the bait on it.
     const { hunt } = water;
     const worn = hunt ? this.bare() : this.worn();
     const own = this.gearIn(water, worn);
     // What lies in the water comes after all that the gear has of its own.
-    const gear = water.gift
+    const gifted = water.gift
       ? { ...own, coats: [...own.coats, { from: 'rod' as const, ...water.gift }] }
       : own;
+    const gear = this.knocked
+      ? { ...gifted, giants: Math.min(MOST_GEAR.giants, gifted.giants * gifted.knock) }
+      : gifted;
     const rolled = rollCatch(content, conditionsOf({ water, worn, gear }), seed);
     if (!rolled) {
       const reason = hunt?.weak ?? 'Every fish in this water is too heavy for this rod.';
@@ -566,9 +599,11 @@ export class FishingHost {
       this.options.baitTaken?.(bait.id);
     }
     // The player's window on their own screen, and time for the connection both ways.
+    this.knocked = false;
     this.after((content.cast.hookSeconds + content.rules.bite.lateSeconds) * 1000, () => {
       this.letGo();
       this.reset();
+      this.knocked = true;
       send({ type: 'missed' });
     });
   }
@@ -739,7 +774,9 @@ export class FishingHost {
     // Read before the fish is counted. A second one comes only if both fit the bag.
     const hasRoom = !water.lone && (bagRoom?.() ?? Number.POSITIVE_INFINITY) > 1;
     const second = hasRoom
-      ? rollSecond(content, conditionsOf(hooked), helped ? 1 : gear.second, seed)
+      ? (rollSecond(content, conditionsOf(hooked), helped ? 1 : gear.second, seed) ??
+        // Said again: the very same fish, but for what may be special about it.
+        (stream(seed, 'again')() < gear.again ? fish : undefined))
       : undefined;
     if (helped && second) turn();
     // One fish is owed for a win, so a second on the line wears its own.
@@ -757,9 +794,21 @@ export class FishingHost {
     const at = { fishId: fish.fishId, area, level: levelBefore, partTimes: gear.parts };
     const drops = since ? rollDrops(content, at, since(), seed) : [];
     const found = drops.flatMap((drop) => (drop.found ? drop.id : []));
-    const gold = slagOf(content.rules, water.liquid ?? 'water', seed);
+    const gold =
+      slagOf(content.rules, water.liquid ?? 'water', seed) ||
+      swallowedBy(content.market, water.area, seed);
+    const species = content.fish.find(({ id }) => id === fish.fishId);
+    const { daft } = worn.bait ?? {};
+    const { liquid } = water;
+    const landed = { ...first, ...(other && { second: other }) };
+    const call =
+      species &&
+      pickCall(species, landed, { time, weather, liquid, daft }, content.variants, seed, this.call);
+    this.call = call ?? this.call;
     const caught: CaughtFish = {
       ...first,
+      ...(call !== undefined && { call }),
+      ...(daft && { daft }),
       ...(gold > 0 && { gold }),
       ...(found.length > 0 && { found }),
       ...(other && { second: other }),
@@ -846,6 +895,7 @@ export class FishingHost {
     const rolled = rollVariant(
       content,
       {
+        fishId: fish.fishId,
         area: water.area,
         time: water.time,
         weather: water.weather,

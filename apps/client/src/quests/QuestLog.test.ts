@@ -52,11 +52,10 @@ const at = (quest: string, step = 0, change: Partial<QuestRecord> = {}): QuestRe
 const finished = (quest: string): QuestRecord =>
   at(quest, questOf(quest).steps.length, { done: true });
 /** What somebody who asks for fish wants now, if anything. */
-const asks = (person: string, change: Partial<RequestView> = {}): RequestView => ({
-  ...newRequest(person),
-  coins: 0,
-  xp: 0,
-  ...change,
+const asks = (person: string, wants: readonly string[] = [], done = 0): RequestView => ({
+  person,
+  done,
+  wants: wants.map((fishId) => ({ fish: fishId, coins: 78, xp: 34 })),
 });
 const fish = (fishId: string, change: Partial<BagFish> = {}): BagFish => ({
   id: `${fishId}-${change.grams ?? 100}`,
@@ -115,7 +114,6 @@ describe('what the room has said of quests', () => {
       expect(log.matters(id)).toEqual([]);
       expect(log.mark(id)).toBeUndefined();
       expect(log.request(id)).toBeUndefined();
-      expect(log.restLeft(id)).toBe(0);
     }
     tell([]);
     expect(log.ready).toBe(true);
@@ -185,7 +183,7 @@ describe('what the room has said of quests', () => {
     const { log, tell } = page();
     tell([]);
     const over = at('the-last-herring', 2, { done: true });
-    tell([at('the-lost-herring'), over], [asks('nobody', { done: 3 })]);
+    tell([at('the-lost-herring'), over], [asks('nobody', [], 3)]);
     log.setPuzzle({ puzzle: 'the-herring-wheel', state: [1], lit: [0] });
     expect(log.underWay()).toEqual([]);
     expect(log.done()).toEqual([]);
@@ -626,13 +624,16 @@ describe('the signs over heads', () => {
 
   it('show somebody who asked for a fish in the bag that can be given up', () => {
     const { log, bag, tell } = page();
-    const petra = asks('petra', { fish: 'kelp-wrasse' });
+    const petra = asks('petra', ['pebble-perch', 'kelp-wrasse']);
     tell([finished('supper-for-six')], [petra, asks('tamsin')]);
     expect(log.mark('petra')).toBeUndefined();
     bag.push(fish('kelp-wrasse', { favourite: true }), fish('kelp-wrasse', { shiny: true }));
     bag.push(fish('dock-sprat'));
+    // One from before they asked is not what they want.
+    bag.push(fish('kelp-wrasse', { grams: 400 }));
     expect(log.mark('petra')).toBeUndefined();
-    bag.push(fish('kelp-wrasse', { grams: 900 }));
+    bag.push(fish('kelp-wrasse', { grams: 900, fresh: true }));
+    expect(log.toBring('kelp-wrasse')?.grams).toBe(900);
     expect(log.mark('petra')).toBe('wanted');
     expect(log.mark('tamsin')).toBeUndefined();
   });
@@ -641,14 +642,14 @@ describe('the signs over heads', () => {
     // Petra has a second favour to ask here, as nobody has two in the game yet.
     const second: Quest = { ...questOf('the-shy-pond'), id: 'second-helpings', giver: 'petra' };
     const { log, bag, tell } = page(null, { quests: [...QUESTS, second] });
-    const wanted = [asks('petra', { fish: 'kelp-wrasse' })];
-    bag.push(...fishes('dock-sprat', 6), fish('kelp-wrasse'));
+    const wanted = [asks('petra', ['kelp-wrasse'])];
+    bag.push(...fishes('dock-sprat', 6), fish('kelp-wrasse', { fresh: true }));
     tell([], wanted);
     expect(log.mark('petra')).toBe('offer');
     tell([at('supper-for-six')], wanted);
     expect(log.mark('petra')).toBe('tell');
     bag.length = 0;
-    bag.push(fish('kelp-wrasse'));
+    bag.push(fish('kelp-wrasse', { fresh: true }));
     expect(log.mark('petra')).toBe('offer');
     tell([at('supper-for-six'), at(second.id)], wanted);
     expect(log.mark('petra')).toBe('wanted');
@@ -658,10 +659,10 @@ describe('the signs over heads', () => {
 describe('fish that people ask for', () => {
   it('are told as the room has them, by those who ask', () => {
     const { log, tell } = page();
-    const petra = asks('petra', { fish: 'kelp-wrasse', done: 4, coins: 78, xp: 34 });
+    const petra = asks('petra', ['kelp-wrasse', 'dock-sprat'], 4);
     tell([], [petra, asks('tamsin')]);
     expect(log.request('petra')).toEqual(petra);
-    expect(log.request('tamsin')?.fish).toBeNull();
+    expect(log.request('tamsin')?.wants).toEqual([]);
     expect(log.request('nell')).toBeUndefined();
   });
 
@@ -676,35 +677,6 @@ describe('fish that people ask for', () => {
     );
     expect(log.toGive('dock-sprat').map(({ grams }) => grams)).toEqual([200, 300]);
     expect(bag).toHaveLength(5);
-  });
-
-  it.each([
-    ['right', 0],
-    ['three hours slow', -180 * MINUTE],
-    ['two days fast', 2880 * MINUTE],
-  ])('come round after a rest, on a computer whose clock is %s', (_, wrong) => {
-    const { log, clock, tell } = page();
-    clock.here += wrong;
-    const rest = REQUESTS.restMinutes * MINUTE;
-    tell([], [asks('petra', { done: 1, restUntil: clock.room + rest }), asks('tamsin')]);
-    expect(log.restLeft('petra')).toBe(rest);
-    expect(log.restLeft('tamsin')).toBe(0);
-    expect(log.restLeft('nell')).toBe(0);
-    clock.here += 4 * MINUTE;
-    expect(log.restLeft('petra')).toBe(rest - 4 * MINUTE);
-    clock.here += rest;
-    expect(log.restLeft('petra')).toBe(0);
-  });
-
-  it('keep to the room when this computer is set right in the middle of a rest', () => {
-    const { log, clock, tell } = page();
-    clock.here -= 60 * MINUTE;
-    const resting = [asks('petra', { done: 1, restUntil: clock.room + 10 * MINUTE })];
-    tell([], resting);
-    clock.room += 3 * MINUTE;
-    clock.here = clock.room;
-    tell([], resting);
-    expect(log.restLeft('petra')).toBe(7 * MINUTE);
   });
 });
 

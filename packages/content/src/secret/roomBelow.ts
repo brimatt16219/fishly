@@ -11,19 +11,22 @@ export const ROOM_BELOW_SECRETS: Readonly<Record<string, FishSecret>> = {
   'stair-loach': {
     habitats: ['still-water'],
     share: 1,
-    prefers: { bait: ['lugworm'] },
+    prefers: { time: ['dusk', 'night'], bait: ['lugworm'] },
+    even: ['time'],
     fight: { behaviours: ['sulker', 'diver'], tempo: 0.45, stamina: 0.5 },
   },
   roofslater: {
     habitats: ['still-water'],
     share: 1,
-    prefers: { bait: ['shore-shrimp'] },
+    prefers: { time: ['day', 'dusk'], bait: ['shore-shrimp'] },
+    even: ['time'],
     fight: { behaviours: ['sulker', 'thrasher', 'diver'], tempo: 0.6, stamina: 0.85 },
   },
   longvigil: {
     habitats: ['still-water'],
     share: 1,
-    prefers: { bait: ['glow-grub'] },
+    prefers: { time: ['night', 'dawn'], bait: ['glow-grub'] },
+    even: ['time'],
     fight: { behaviours: ['circler', 'drifter', 'feinter'], tempo: 0.65, stamina: 1 },
   },
 };

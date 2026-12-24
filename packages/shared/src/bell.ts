@@ -44,6 +44,8 @@ export interface WaysOpenBy {
   breath?: boolean;
   /** The boss that is awake, if one is. */
   awake?: string | undefined;
+  /** Whether a quest has come as far as a step, for ways that open on the way through one. */
+  reached?: (quest: string, step: number) => boolean;
   /** Quests finished and puzzles solved. */
   quests: readonly string[];
   puzzles: readonly string[];
@@ -51,12 +53,14 @@ export interface WaysOpenBy {
 
 /** The ways open to a player, by their ids, in the map's order. */
 export function openWays(ways: readonly Way[] | undefined, standing: WaysOpenBy): string[] {
-  const { bell, breath = false, awake, quests, puzzles } = standing;
+  const { bell, breath = false, awake, quests, puzzles, reached } = standing;
   const fits = (key: WayKey): boolean => {
     if (key.by === 'bell') return bell;
     if (key.by === 'breath') return breath;
     if (key.by === 'awake') return key.boss === awake;
-    return key.by === 'quest' ? quests.includes(key.quest) : puzzles.includes(key.puzzle);
+    if (key.by === 'puzzle') return puzzles.includes(key.puzzle);
+    const isDone = quests.includes(key.quest);
+    return isDone || (key.step !== undefined && reached?.(key.quest, key.step) === true);
   };
   return (ways ?? []).filter(({ open }) => open.some(fits)).map(({ id }) => id);
 }

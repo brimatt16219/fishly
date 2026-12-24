@@ -71,8 +71,11 @@ const CATCHES = 120;
 const OF_ONE = 6;
 /** Catches until one is a Giant, a Shiny or in a new coat, on the whole. */
 const UNTIL = { giant: 65, shiny: 130, coat: 27 } as const;
-/** Hours for a buried chest, a week's card, a landing at a hunt, one of trust with a crew and one good bargain. */
-const HOURS = { chest: 1, card: 10, hunt: 4, trust: 0.1, bargain: 1 } as const;
+/**
+ * Hours for a buried chest, a week's card, a landing at a hunt, one of trust with a crew, one good bargain
+ * and one fish that somebody asked for.
+ */
+const HOURS = { chest: 1, card: 10, hunt: 4, trust: 0.1, bargain: 1, asked: 0.25 } as const;
 /** Something that comes up less often than one fish in this many stands a step higher, and two. */
 const SCARCE = { one: 100, two: 1_000 } as const;
 /** The rating at which a guild may buy or is given a thing, for each step from Uncommon on. */
@@ -106,6 +109,7 @@ export type TierContent = Pick<
   | 'homes'
   | 'levels'
   | 'looks'
+  | 'market'
   | 'nets'
   | 'parts'
   | 'quests'
@@ -267,6 +271,9 @@ export function tiersOf(content: TierContent): Tiers {
         const quest = content.quests.find((one) => one.id === earn.quest);
         return { level: quest ? levelOfQuest(quest) : 1 };
       }
+      // By the count alone: whoever asks lives where one begins, or does by the time one has come so far.
+      case 'asked':
+        return { level: byHours(earn.count * HOURS.asked) };
       case 'boss': {
         const area = content.bosses.find((boss) => boss.id === earn.boss)?.area;
         const hard = earn.unhurt === true || earn.wins > 2;
@@ -292,6 +299,11 @@ export function tiersOf(content: TierContent): Tiers {
         return { level: levelsOf('frostspire-reach').from };
       case 'swap':
         return { level: levelsOf(content.raftmarket.area).from };
+      // As anything else for coins and looks: by what it costs.
+      case 'stall': {
+        const wares = content.market.stalls.flatMap((stall) => stall.wares);
+        return { level: byPrice(wares.find((ware) => ware.id === earn.thing)?.price ?? 1) };
+      }
       case 'blown':
         return { level: levelsOf('ember-isles').from };
       case 'crew': {

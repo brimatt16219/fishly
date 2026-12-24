@@ -108,6 +108,19 @@ export const PLACES = [
     levels: [15, 45],
     waters: { 'humming-water': { wait: CONTENT.arches.wait } },
   },
+  {
+    name: 'Seven Alone',
+    area: 'midway-isles',
+    levels: [12, 30],
+    waters: { 'between-neighbours': {} },
+  },
+  // Somebody who keeps still fishes on the way down and then stays by the light. Those in a hurry have the shade.
+  {
+    name: 'Toadstools',
+    area: 'midway-isles',
+    levels: [18, 40],
+    waters: { 'cap-shade': { often: 1 }, 'half-light': { often: 1.5 }, 'toad-light': { often: 4 } },
+  },
   // Water for the first rods. What the town has for the later ones is not built yet.
   { name: 'Lashings', area: 'lashings', levels: [5, 30], waters: { dregs: {} } },
   { name: 'Coral Steps', area: 'coral-steps', levels: [15, 35] },
@@ -117,6 +130,38 @@ export const PLACES = [
     area: 'scullery',
     levels: [15, 35],
     waters: { sink: {}, 'cup-wake': { wait: sooner(CONTENT.cups.wait, 0.67), walk: 4 } },
+  },
+  // Down there by night alone, and whoever is in may stay.
+  { name: 'Undersold', area: 'undersold', levels: [20, 60], waters: { 'coin-pool': {} } },
+  // The caves under the old islands. The first takes a first rod only, from anybody; in the second one
+  // goes from coral to coral, a few casts to each; the third has half of its lamps lit of an evening;
+  // in the last everybody walks over to the other pool every three minutes.
+  {
+    name: 'The First Rods',
+    area: 'one-root',
+    levels: [1, 15],
+    rod: 'driftwood-rod',
+    waters: { 'first-water': {} },
+  },
+  {
+    name: 'The Borrowed Light',
+    area: 'one-root',
+    levels: [15, 35],
+    waters: Object.fromEntries(
+      CONTENT.caves.lent.corals.map(({ habitat }) => [habitat, { walk: 2 }]),
+    ),
+  },
+  {
+    name: 'The Cuttings',
+    area: 'one-root',
+    levels: [35, 60],
+    waters: { 'peat-heart': { wait: sooner(CONTENT.caves.cuttings.wait.lit, 0.5) } },
+  },
+  {
+    name: 'The Springs',
+    area: 'one-root',
+    levels: [60, 95],
+    waters: { 'left-spring': { walk: 1 }, 'right-spring': { walk: 1 } },
   },
   // Behind a door that opens at level 60.
   { name: 'The Low Harbour', area: 'low-harbour', levels: [60, 95], waters: { 'sunk-light': {} } },
@@ -375,7 +420,7 @@ async function printLevels() {
     PLACES.filter(({ levels: [from, to] }) => from <= level && level <= to).map((place) => ({
       level,
       place,
-      rods: rodsAt(level),
+      rods: place.rod ? RODS.filter(({ id }) => id === place.rod) : rodsAt(level),
     })),
   );
   const { best, sure } = await playPlaces(asked);

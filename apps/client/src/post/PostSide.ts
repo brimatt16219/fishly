@@ -1,4 +1,4 @@
-import { type Place, type Present, TOWNS } from '@fishly/content';
+import { type Place, type Present, type Sent, TOWNS } from '@fishly/content';
 import type { Job, JobMessage, JobRequest, PostMessage, PostRequest } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import type { ModelLibrary } from '../models/ModelLibrary';
@@ -34,6 +34,8 @@ export class PostSide {
   readonly flags = new THREE.Group();
   private readonly options: PostSideOptions;
   private count = 0;
+  /** What came with the last letter the player opened, as the room has it. */
+  sent: Sent | undefined;
 
   constructor(options: PostSideOptions) {
     this.options = options;
@@ -118,6 +120,7 @@ export class PostSide {
     if (message.type === 'taken') this.options.sound('coins');
     if (message.type !== 'waits') return;
     this.count = message.count;
+    this.sent = message.sent;
     this.options.waits(message.count);
   }
 }

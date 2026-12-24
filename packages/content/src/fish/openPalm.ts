@@ -15,6 +15,7 @@ export const OPEN_PALM_FISH: readonly FishSpecies[] = [
     area: 'near-isles',
     rarity: 'common',
     hint: 'Short, stout, and always up.',
+    fact: 'One of the smallest fish known is about as long as a pea is wide.',
     weight: { min: 0.05, max: 0.35 },
     pricePerKg: 47,
     look: {
@@ -57,6 +58,7 @@ export const OPEN_PALM_FISH: readonly FishSpecies[] = [
     area: 'near-isles',
     rarity: 'uncommon',
     hint: 'Spoken for, by the look of it. It has never said by whom.',
+    fact: 'Some wrasses live as one male with many females. If he goes, one takes over.',
     weight: { min: 0.3, max: 1.8 },
     pricePerKg: 22,
     look: {
@@ -89,6 +91,7 @@ export const OPEN_PALM_FISH: readonly FishSpecies[] = [
     area: 'near-isles',
     rarity: 'common',
     hint: 'Comes out when the hand shuts. You may hear it crack.',
+    fact: 'Snapping shrimps make the crackle that one hears over a reef.',
     weight: { min: 0.1, max: 0.7 },
     pricePerKg: 23,
     look: {
@@ -170,6 +173,7 @@ export const OPEN_PALM_FISH: readonly FishSpecies[] = [
     area: 'near-isles',
     rarity: 'legendary',
     hint: 'It runs off the edge of the hand, and on, and on.',
+    fact: 'A ribbon worm found long ago may have been the longest animal ever measured.',
     weight: { min: 8, max: 34 },
     pricePerKg: 45,
     look: {

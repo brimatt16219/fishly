@@ -37,14 +37,30 @@ import {
   saidSoFar,
   type Thing,
   variantOf,
+  type Wish,
   type WithPerson,
 } from '@fishly/shared';
 import { formatWeight } from '../fishing/format';
 import { deedWords, prizeWords, thingWords } from '../ui/gear';
 import { KEPT_SPACE } from '../ui/ListPanel';
 import type { Choice, NoticePanel } from '../ui/NoticePanel';
+import { nextGift } from './gifts';
 import type { Noticing } from './Noticing';
 import type { QuestLog } from './QuestLog';
+
+/** Something else to bring up with somebody, such as a bed for the night. What they say to it needs no word from the room. */
+export interface TalkExtra {
+  label: string;
+  icon?: HTMLElement;
+  say: () => TalkPage;
+}
+
+/** What they say then, and what there is to choose from under it. Without choices the talk goes on as before. */
+export interface TalkPage {
+  lines: readonly string[];
+  choices?: readonly TalkExtra[];
+  closeLabel?: string;
+}
 
 export interface QuestTalkOptions {
   log: QuestLog;
@@ -53,6 +69,8 @@ export interface QuestTalkOptions {
   ask: (request: QuestRequest) => void;
   /** A picture of a fish for the panel, such as the bag shows, or undefined. */
   picture: (fishId: string, variant?: FishVariant) => HTMLElement | undefined;
+  /** The same as small as a line of words, for several at once. */
+  small?: (fishId: string) => HTMLElement | undefined;
   /** Picks what people say of what they notice. */
   noticing: Noticing;
   /** Has somebody call a few words after the player, over their head. */
@@ -67,11 +85,12 @@ export interface QuestTalkOptions {
   carried?: () => readonly BagFish[];
   /** What the player has done and found, for what can be said only by whoever has. */
   done?: () => Done;
+  /** What else there is to bring up with somebody, besides quests and fish. */
+  extras?: (person: Townsperson) => readonly TalkExtra[];
 }
 
 // ---------------------------------------------------------------- words
 
-const MINUTE = 60_000;
 /** The most to talk about at once: a button for each, besides the one that shuts the panel. */
 const MOST_TOPICS = 3;
 /** The most fish to pick from in showing one: those that fit are first, and a thumb has to get past them. */
@@ -86,7 +105,7 @@ const DATA = { fish: FISH, variants: VARIANTS };
 const PROBLEMS: Record<QuestProblem, string> = {
   away: 'You are too far away. Step closer and talk again.',
   fish: 'You do not have the fish to give any more.',
-  rest: 'Nothing is wanted just now. Ask again later.',
+  rest: 'There is nothing your rods could bring them yet.',
   bell: 'That is only there while the bell rings.',
   coins: 'You do not have the coins.',
   now: 'There is nothing to be done there just now.',
@@ -125,19 +144,6 @@ export function plural(name: string): string {
 /** So many of a fish, such as "6 Dock Sprats" or "a Tessera Dragonet". */
 export function someFish(count: number, name: string): string {
   return count === 1 ? `a${nBefore(name)} ${name}` : `${count} ${plural(name)}`;
-}
-
-/** What somebody says in asking for a fish: written "a {fish}", which not every name fits. */
-export function askLines(lines: readonly string[], name: string): string[] {
-  return lines.map((line) =>
-    line.replace(/\b(a) \{fish\}/gi, `$1${nBefore(name)} {fish}`).replaceAll('{fish}', name),
-  );
-}
-
-/** A wait in whole minutes, rounded up so that nobody comes back too soon. */
-export function minutesWords(milliseconds: number): string {
-  const minutes = Math.max(1, Math.ceil(milliseconds / MINUTE));
-  return `${minutes}${KEPT_SPACE}${minutes === 1 ? 'minute' : 'minutes'}`;
 }
 
 /**
@@ -276,6 +282,7 @@ function topicsWith(
   matters: readonly QuestMatter[],
   request: RequestView | undefined,
   held: Holding,
+  fresh: (fishId: string) => boolean,
 ): Topic[] {
   const topics: Topic[] = [];
   for (const matter of matters) {
@@ -293,11 +300,15 @@ function topicsWith(
     }
   }
   if (request) {
-    const { fish } = request;
+    const has = request.wants.find(({ fish }) => fresh(fish));
     topics.push({
       about: 'fish',
-      label: fish === null ? 'Do you need a fish?' : `The ${nameOf(fish)} you wanted`,
-      pressing: fish !== null && held(fish).give > 0,
+      label: has
+        ? `The ${nameOf(has.fish)} you wanted`
+        : request.wants.length > 0
+          ? 'Which fish were they?'
+          : 'Do you need a fish?',
+      pressing: has !== undefined,
     });
   }
   return topics.slice(0, MOST_TOPICS);
@@ -316,8 +327,6 @@ interface Page {
   off?: string | undefined;
   /** Their usual lines were left out, and may be asked for. */
   hasMore?: true;
-  /** They have just been asked about fish, so there is no use in asking again at once. */
-  aboutFish?: true;
 }
 
 /** Somebody a fish is to be shown to, and for what. */
@@ -630,55 +639,70 @@ class Talk {
   // -------------------------------------------------- the fish they ask for
 
   private askForFish(): void {
-    const { id } = this.person;
     const wanted = this.wantedFish();
-    const rest = this.options.log.restLeft(id);
     if (wanted) this.show(wanted);
-    else if (rest > 0) {
-      const lines = [`Nothing just now. Ask me again in ${minutesWords(rest)}.`];
-      this.show({ lines, aboutFish: true });
-    } else this.ask({ type: 'request', person: id }, () => this.wantedFish());
+    else this.ask({ type: 'request', person: this.person.id }, () => this.wantedFish());
   }
 
-  /** What they want and what it pays, or undefined while they want nothing. */
+  /** The fish they would like, to choose one of, or undefined while they have not said. */
   private wantedFish(): Page | undefined {
+    const { log, picture, small = picture } = this.options;
+    const { person } = this;
+    const request = log.request(person.id);
+    if (!request || request.wants.length === 0) return undefined;
+    const next = nextGift(person.id, request.done);
+    const first = request.wants.findIndex(({ fish }) => log.toBring(fish) !== undefined);
+    return {
+      lines: [...(this.requester?.ask ?? []), ...(next ? [next] : [])],
+      choices: request.wants.map((wish, index) => {
+        const given = log.toBring(wish.fish);
+        const icon = small(wish.fish);
+        const name = nameOf(wish.fish);
+        return {
+          label: given
+            ? `Give ${name}, ${formatWeight(given.grams).replace(' ', KEPT_SPACE)}`
+            : `${name}: ${prizeWords({ coins: wish.coins, xp: 0 }).join('')}`,
+          main: index === Math.max(0, first),
+          ...(icon && { icon }),
+          use: () =>
+            given ? this.deliver(wish.fish) : this.show(this.oneWish(wish, request.done)),
+        };
+      }),
+      closeLabel: 'Goodbye',
+    };
+  }
+
+  /** One of the fish they would like, looked at more closely by whoever has none to give. */
+  private oneWish({ fish, coins, xp }: Wish, done: number): Page {
     const { log, picture } = this.options;
-    const request = log.request(this.person.id);
-    if (!request?.fish) return undefined;
-    const { fish, coins, xp, done } = request;
-    const lines = [
-      ...askLines(this.requester?.ask ?? [], nameOf(fish)),
-      ...listLine('Pays', prizeWords({ coins, xp, bait: requestGift(REQUESTS, done + 1) })),
-    ];
-    const choices: Choice[] = [{ label: 'Not that one', use: () => this.pass() }];
-    const [given] = log.toGive(fish);
-    if (given) {
-      const weight = formatWeight(given.grams).replace(' ', KEPT_SPACE);
-      const label = `Hand it over (${weight})`;
-      choices.unshift({ label, main: true, use: () => this.deliver() });
-    } else {
-      lines.push(`You have none to give.${this.held(fish).kept ? ` ${NEVER_TAKEN}` : ''}`);
-    }
     const above = picture(fish);
     above?.classList.add('wanted');
-    return { lines, above, choices };
+    const pays = prizeWords({ coins, xp, bait: requestGift(REQUESTS, done + 1) });
+    const why = !this.held(fish).kept
+      ? log.toGive(fish).length > 0
+        ? 'Yours was landed before they asked, and they want it fresh.'
+        : 'You have none yet.'
+      : `You have none to give. ${NEVER_TAKEN}`;
+    return {
+      lines: [`${nameOf(fish)}. One will do.`, ...listLine('Pays', pays), why],
+      above,
+      choices: [
+        {
+          label: 'The others',
+          main: true,
+          use: () => this.show(this.wantedFish() ?? { lines: [] }),
+        },
+      ],
+      closeLabel: 'Goodbye',
+    };
   }
 
-  private deliver(): void {
+  private deliver(fish: string): void {
     const { id } = this.person;
-    this.ask({ type: 'deliver', person: id }, (message) => {
+    this.ask({ type: 'deliver', person: id, fish }, (message) => {
       if (message.type !== 'paid' || message.person !== id) return undefined;
       const thanks = this.requester?.thanks ?? [];
-      return { lines: [...thanks, ...listLine('You got', prizeWords(message))], aboutFish: true };
-    });
-  }
-
-  private pass(): void {
-    const { id } = this.person;
-    this.ask({ type: 'pass', person: id }, () => {
-      if (this.options.log.request(id)?.fish) return undefined;
-      const rest = minutesWords(REQUESTS.restMinutes * MINUTE);
-      return { lines: [`Never mind. I will ask again in ${rest}.`], aboutFish: true };
+      return { lines: [...thanks, ...listLine('You got', prizeWords(message))] };
     });
   }
 
@@ -702,18 +726,39 @@ class Talk {
   };
 
   /** Whatever else there is to talk about, the most pressing first. */
-  private topics({ aboutFish, hasMore }: Page): Choice[] {
-    const request = aboutFish ? undefined : this.options.log.request(this.person.id);
-    const topics: Choice[] = topicsWith(this.matters, request, this.held).map((topic, index) => ({
+  private topics({ hasMore }: Page): Choice[] {
+    const request = this.options.log.request(this.person.id);
+    const topics: Choice[] = topicsWith(
+      this.matters,
+      request,
+      this.held,
+      (fish) => this.options.log.toBring(fish) !== undefined,
+    ).map((topic, index) => ({
       label: topic.label,
       main: index === 0 && topic.pressing,
       use: () => this.bringUp(topic),
     }));
+    topics.push(...(this.options.extras?.(this.person) ?? []).map((extra) => this.choiceOf(extra)));
     if (hasMore) {
       const { lines } = this.person;
       topics.push({ label: 'Tell me again', use: () => this.show({ lines }) });
     }
     return topics;
+  }
+
+  private choiceOf({ label, icon, say }: TalkExtra): Choice {
+    return {
+      label,
+      ...(icon && { icon }),
+      use: () => {
+        const { lines, choices, closeLabel } = say();
+        this.show({
+          lines,
+          ...(choices && { choices: choices.map((one) => this.choiceOf(one)) }),
+          ...(closeLabel && { closeLabel }),
+        });
+      },
+    };
   }
 
   private bringUp(topic: Topic): void {

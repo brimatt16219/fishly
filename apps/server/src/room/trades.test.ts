@@ -175,7 +175,7 @@ describe('a trade in the room', () => {
       shrine: [{ type: 'offer', wish: CONTENT.shrine.wishes[0]?.id, fish: [mine] }],
       quest: [
         { type: 'take', quest: CONTENT.quests[0]?.id },
-        { type: 'deliver', person: 'tamsin' },
+        { type: 'deliver', person: 'tamsin', fish: 'dock-sprat' },
       ],
       bench: [{ type: 'make', recipeId: 'wicker-pot', times: 1 }],
       altar: [
@@ -210,11 +210,19 @@ describe('a trade in the room', () => {
         { type: 'hand', at: 'lanternquay', town: 'lanternquay', day: 0, slot: 0 },
       ],
       post: [{ type: 'take', id: 1 }],
+      town: [{ type: 'sleep', town: 'coral-steps' }],
       crews: [
         { type: 'take', crew: 'bailers', job: 'bailers-leaks-1' },
         { type: 'buy', ware: 'crusts', price: 60 },
       ],
       rods: [{ type: 'feed', fish: mine }],
+      caves: [
+        { type: 'pull', piece: 'bung' },
+        { type: 'hang', hook: 0 },
+        { type: 'haul', on: true },
+      ],
+      bill: [{ type: 'tray' }],
+      market: [{ type: 'buy', stall: 'hooks', ware: 'nightjar-rod', count: 1, night: 0 }],
     };
     for (const [channel, waiting] of Object.entries(WAITS_FOR_TRADE)) {
       const requests = asked[channel as keyof typeof ROOM];
@@ -227,7 +235,13 @@ describe('a trade in the room', () => {
       // Letters are had at the mailbox and jobs at the board.
       const [town] = CONTENT.towns ?? [];
       const spot =
-        channel === 'jobs' ? town?.board : channel === 'post' ? town?.mailbox : undefined;
+        channel === 'jobs'
+          ? town?.board
+          : channel === 'post'
+            ? town?.mailbox
+            : channel === 'town'
+              ? CONTENT.inns[1]?.bed
+              : undefined;
       if (spot) for (const page of [a, b]) page.stand(spot.x, spot.z);
       expect(requests, `requests to try on ${channel}`).toBeDefined();
       for (const request of requests ?? []) {

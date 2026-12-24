@@ -1,4 +1,4 @@
-import type { OutlineId, RarityId, RodKept, Season, Weather } from '@fishly/content';
+import type { DaftId, OutlineId, RarityId, RodKept, Season, Weather } from '@fishly/content';
 import type { Tell } from './bite.ts';
 import type { PlaceChoice } from './placetest/messages.ts';
 import type { TowChoice } from './playtest/messages.ts';
@@ -46,7 +46,7 @@ export interface CaughtFish extends FishVariant {
   tier?: number;
   /** Landed at once, with no fight, by a player who has mastered the species. */
   quick?: true;
-  /** Coins of gold that were stuck to it, out of lava. They are the player's at once, apart from its price. */
+  /** Coins of gold that were stuck to it, out of lava, or that it had swallowed, out of the pool of Undersold. They are the player's at once, apart from its price. */
   gold?: number;
   /** Parts and relics that came up beside it, by id. */
   found?: string[];
@@ -54,6 +54,9 @@ export interface CaughtFish extends FishVariant {
   second?: CaughtFish;
   /** Who brought the second one, if it was the rod's helper. */
   helper?: string;
+  /** What its catcher calls out, by its number in `CALLS`, and the daft bait it came for, if one. */
+  call?: number;
+  daft?: DaftId;
 }
 
 /** Where the player stands after a catch. */
@@ -183,6 +186,8 @@ export const ROOM = {
   jobs: 'jobs',
   /** Browser to room: a PostRequest. Room to browser: a PostMessage. For the mailboxes. */
   post: 'post',
+  /** Browser to room: a TownRequest. Room to browser: a TownMessage. For the inns of the large towns. */
+  town: 'town',
   /** Browser to room: a BenchRequest. Room to browser: a BenchMessage. */
   bench: 'bench',
   /** Browser to room: a TrapRequest. Room to browser: a TrapMessage. */
@@ -207,6 +212,8 @@ export const ROOM = {
   boards: 'boards',
   /** Browser to room: a DoorRequest, at a door of an inside. Room to browser: a DoorMessage, if it stays shut. */
   door: 'door',
+  /** Browser to room: a CaveRequest, in the caves under the old islands. Room to browser: a CaveMessage. */
+  caves: 'caves',
   /** Browser to room: a CupRequest. Room to browser: a CupMessage. */
   cups: 'cups',
   /**
@@ -246,6 +253,8 @@ export const ROOM = {
   scales: 'scales',
   /** Browser to room: a SwapRequest, at a stall of Raftmarket. Room to browser: a SwapMessage. */
   swap: 'swap',
+  /** Browser to room: a MarketRequest, for Undersold and its word. Room to browser: a MarketMessage. */
+  market: 'market',
   /** Room to browser: a YearMessage, for a player going round the seasons of Quarterholm. */
   year: 'year',
   /** Browser to room: a WordRequest. Room to browser: a WordMessage, from the owner. */
@@ -299,6 +308,8 @@ export interface ClockChange extends TowChoice, PlaceChoice {
    * or this player is put on it.
    */
   raft?: number | 'leaves' | 'on';
+  /** Undersold: goes on to the next night, or has this player know the word of this one. */
+  market?: 'next' | 'word';
   /** Lets the bell ring again at once. */
   bell?: true;
   /** Opens the basin of Quarterholm to this player. */
@@ -358,4 +369,7 @@ export interface Shown extends FishVariant {
   seconds?: number;
   /** Who caught it, if it was somebody else. */
   catcher?: string;
+  /** What they call out over it, and the daft bait it came for. Never to somebody who has blocked them. */
+  call?: number;
+  daft?: DaftId;
 }
