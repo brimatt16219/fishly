@@ -565,6 +565,21 @@ Proposed (task 5.19). 26 on one page, in ten waters: the floes, the green deep u
 | Wishfall         | Rare      |
 | The Sky He Meant | Mythic    |
 
+### The fish of Lashings
+
+Proposed (task 5.67.1). Eight of the twenty the town is to have, all in the Dregs, which are water for a first rod: seven of them can be hooked with the Driftwood Rod, and the shark with the Lamplighter. Base XP is 22, as for the places without a band of levels. Each has moved into, put on or been mistaken for something that a ship lost. The other twelve come with their waters (task 5.67.5): the Drop, the bilge under the Cutaways and the window of the Unpaid Bill.
+
+| Fish              | Rarity   |
+| ----------------- | -------- |
+| Scupper Goby      | Common   |
+| Rustcoat Rockfish | Common   |
+| Lodger Blenny     | Uncommon |
+| Ensign Fry        | Uncommon |
+| Swabtail          | Uncommon |
+| Peg-Leg Crab      | Rare     |
+| Roundshot Puffer  | Rare     |
+| Blinker Shark     | Epic     |
+
 ### The fish of the Midway Isles
 
 **Proposed (task 4.3):** 25, on the page the places of this region share, nine in the orchard, seven at Long Legs and nine in Mothwick Wood. Base XP is 24. Those marked with a fruit come up only among it.
@@ -1780,6 +1795,29 @@ Proposed (task 5.19): the first of the four late areas, and the example for the 
 **The second ways to the coats.** The Felted Coat is sewn from forty tufts of down, which come up with the fish that anybody can catch from the shelf. The Down Suit is a tale of three warm things from three other islands.
 
 **Its rods** (section 7): the Sledge Runner keeps a hole open for good; the Shinbone is the steadiest, for the heaviest; the Clearpane minds the hour less; the **Slowfrost**, on the main path at 1,600,000 for half the page, lets frost creep over the fish's marker while the bar is on it and melt while it is off, and after seven seconds the Rimeclad coat, worth five times, is certain. It does so in the waters of the Reach alone, as gold is in lava alone: everywhere else it has to be worth its price without. The Fortieth Step is not sold. It lies in the ice of the lake by the doors, for everybody to walk over, until one is asked to saw it out.
+
+### Lashings
+
+Proposed (task 5.67.1): the first of the four large places that are no great area, and the only one that is open from the first boat on. Every name is a placeholder. Its whole design is section 2.2 of `docs/research/m5-more-places.md`. What stands so far is the ground, the people and the first water; hauling (5.67.2), the three crews (5.67.3), the tavern, the hold and the tale (5.67.4) and most of its fish (5.67.5) are to come.
+
+**What it is.** A town of old pirates who hid everything so well that they have been looking for it ever since, on eleven wrecks tied in a ring, because none of them floats by herself. Where the twelfth should lie is a quay with a sign that points up. She kept sinking, so they hung her over the lagoon, and she drips.
+
+| Part               | Rules             | Breaks it              | What it is                                                                                                                                                              |
+| ------------------ | ----------------- | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The Empty Berth    | sunny planks      | flags                  | Where one lands: a pier for boats of every size, a quay round a berth with nothing in it, and Wren, who says what this is                                               |
+| The ring           | a hull of its own | lamps in many colours  | Eleven decks joined by bridges: soup, pumps, maps, washing, the fish buyer, rope, the damp one, cranes, a square, a garden, the sleepers. Up a ramp, once round and down |
+| The Low Row        | tarred wood       | lit wallpaper, washing | A street of planks at the height of the sea, along sterns that are sawn open, so that one looks into twelve rooms                                                        |
+| The Drop           | bottle green      | yellow lamps in it     | The lagoon, with the ship over it. After dark its light comes from lamps under the water                                                                                 |
+| The lookout        | open sea          | one bed                | On four masts behind the square, the highest one can stand. Nearly bare                                                                                                 |
+| The Dregs, on foot | grey wood         | weed and a green bell  | Over a sunken deck and along a plank, down the keel of a thirteenth ship, whom nobody has ever spoken of. Nearly bare                                                    |
+
+**The first ten minutes.** Masts stand in the sea like the lamps of a lane, and no hazard lies on the way. The camera flies over the ring at the first landing. Wren tells a visitor to go once round and to fish off any edge. Orlo Brack, who is deaf, whispers at the top of his voice about three leaks: three corks, three fish out of the Dregs, 260 coins. The Purser buys fish.
+
+**The people** are seven, old, polite and sorry, and each has one odd thing that they never explain: Wren Orlop has never stood on anything that keeps still; Captain Brack of the Bailers hears no answer; Captain Maybury of the Searchers holds her map upside down; Mercy Windlass pours two cups every evening; Tully Splice will not have the word "nail" said; Nettie Broadbowl cooks for the living and the dead out of one pot; and the Purser, a parrot, keeps his captain's cabin quiet, who has been dead for nine years. Nobody has told him. That there are three crews, and that the third gangway is hauled in, one hears and sees; ranks come with task 5.67.3.
+
+**What moves:** the ship sways in steps, more in a wind, and thins out to a scatter of pixels when somebody walks behind her; a candle goes from window to window in her; she drips; smoke, steam, gulls, a pump, washing and a bell. Nothing of this decides anything, so the room is never asked.
+
+**What an hour there is worth** (`pnpm places`): with a Lamplighter Rod 3,270 coins and 4,930 XP, 6% and 4% under the middle of its neighbours, with a Stairwright 18% and 9% under, for the Dregs alone. Hauling is meant to make up for that with better rods.
 
 ### The Ember Isles
 
