@@ -579,17 +579,17 @@ By `pnpm places`, without bait and without the shorter waits by a lit window and
 
 Nine more came with the Ice Larder and Turnturtle (task 5.117.3, proposed, built), on the same page:
 
-| Fish | Tier | Weight, kg | Coins per kg | Water |
-| --- | --- | --- | --- | --- |
-| Leftover | Common | 0.2 to 1.2 | 14 | The melt |
-| Bottom Shelf | Uncommon | 0.6 to 3.6 | 11.4 | The melt |
-| Old Preserve | Rare | 3 to 16 | 9.2 | The melt |
-| Midnight Snack | Epic | 8 to 45 | 10 | The melt |
-| Tiptoe Goby | Common | 0.15 to 0.9 | 19 | Her lee |
-| Hush Ray | Uncommon | 0.8 to 5 | 8.2 | Her lee |
-| Benchwarmer | Common | 0.3 to 1.7 | 10 | The Fish Well |
-| Bilge Ladle | Rare | 3 to 16 | 9.2 | The Fish Well |
-| Last One In | Legendary | 18 to 100 | 16.2 | The Fish Well |
+| Fish           | Tier      | Weight, kg  | Coins per kg | Water         |
+| -------------- | --------- | ----------- | ------------ | ------------- |
+| Leftover       | Common    | 0.2 to 1.2  | 14           | The melt      |
+| Bottom Shelf   | Uncommon  | 0.6 to 3.6  | 11.4         | The melt      |
+| Old Preserve   | Rare      | 3 to 16     | 9.2          | The melt      |
+| Midnight Snack | Epic      | 8 to 45     | 10           | The melt      |
+| Tiptoe Goby    | Common    | 0.15 to 0.9 | 19           | Her lee       |
+| Hush Ray       | Uncommon  | 0.8 to 5    | 8.2          | Her lee       |
+| Benchwarmer    | Common    | 0.3 to 1.7  | 10           | The Fish Well |
+| Bilge Ladle    | Rare      | 3 to 16     | 9.2          | The Fish Well |
+| Last One In    | Legendary | 18 to 100   | 16.2         | The Fish Well |
 
 The four of the First Rods are the heaviest fish of the first hours. The lightest of each is still within the 10 kg of a Driftwood Rod, so a first rod can hook every one of them, and no other rod may be cast there.
 
