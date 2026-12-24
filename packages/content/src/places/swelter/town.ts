@@ -2,6 +2,7 @@ import type { PlacePart } from '../types.ts';
 import {
   AT_TOWN,
   banks,
+  barrier,
   clear,
   LEVEL,
   line,
@@ -210,7 +211,14 @@ export const TOWN: PlacePart = {
   lamps: LAMPS,
   things: [...THINGS, ...GROWN, ...EAST, ...SHADE],
   land: { sand: line(SHAPE.townSand), town: line(SHAPE.town), farBank: line(SHAPE.townEast) },
-  walls: banks('town'),
+  // Its banks, and the brink where it falls to the sea.
+  walls: [
+    ...banks('town'),
+    ...barrier([
+      [33.4, 101],
+      [41, 101],
+    ]),
+  ],
   // Leaves as large as sails, two stones that say what this is, and what has gone adrift.
   afloat: [
     ['ruin-post', -25, -0.6, 126.4, 30, 1, 1.5, 0, 'rust'],

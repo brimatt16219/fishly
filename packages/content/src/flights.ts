@@ -72,7 +72,7 @@ export const FLIGHTS: readonly Flight[] = [
   {
     place: 'swelter',
     line: 'They asked too well',
-    seconds: 6.5,
+    seconds: 6,
     sound: 'leavesRoll',
     stops: [
       [-8, 7, 82],

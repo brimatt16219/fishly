@@ -447,7 +447,7 @@ def asking_bowl(m, v):
         skin(m, [[(x * 0.99, y + 0.05, z * 0.99) for x, y, z in one] for one in inner]).paint("rustStoneTop")
         for i in range(8):
             a = i / 8
-            limb(m, [(*polar(r + 0.08, a, y - 0.1), t) for (r, y), t in zip(BOWL[1:], (0.32, 0.34, 0.32, 0.28, 0.2))], "rustStoneDark", 4)
+            limb(m, [(*polar(r + 0.08, a, y - 0.1), t) for (r, y), t in zip(BOWL[2:], (0.34, 0.32, 0.28, 0.2))], "rustStoneDark", 3)
             x, _, z = polar(9.1, a)
             with m.group() as tip:
                 moss(m, 0, 0, 0, 1.9, 1.1, 0.22, over=0 if i % 2 else 0.8)
@@ -486,7 +486,7 @@ def night_flower(m, v):
                 a = (i + 0.5 * ring) / count
                 blade(m, [polar(0.1, a, tall), polar(out * 0.6, a, tall + up), polar(out, a, tall + up * 0.55)], (0.12, 0.42 - 0.08 * ring, 0), colour, 0.25, "glow" if ring else "leaves")
         m.ball(0.3).at(0, tall + 0.5, 0).paint("sunGold").use("glow")
-        m.light(0, tall + 1.2, 0)
+        m.light(0, tall + 1.0, 0)
     m.stands(0.4)
 
 

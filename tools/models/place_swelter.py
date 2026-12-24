@@ -228,7 +228,7 @@ def jugs_high(m, v):
         if index:
             m.box(0.1, 0.1, 0.1).at(61, Y[name] - 0.2, edge - 2).paint("rustStone")
     for name in SHELVES:
-        cliff(m, outline(SHAPE["east"][name]), Y[name], 0.4, lambda a, b: min(a[0], b[0]) > 60)
+        cliff(m, outline(SHAPE["east"][name]), Y[name], -0.3, lambda a, b: min(a[0], b[0]) > 60)
 
 
 # --- The Asking ---------------------------------------------------------------

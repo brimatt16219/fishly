@@ -395,8 +395,9 @@ export function makeKitGround(): LargePlaceData {
       id: 'kit-ground',
       name: 'The Kit Ground',
       note: 'Where the kits are looked at. No player ever sees it.',
-      x: 330,
-      z: -1090,
+      // In the corner of the sea that is kept free (`m5-more-places.md`, section 6).
+      x: -885,
+      z: 690,
       radius: 104,
       half: [100, 20],
     },
