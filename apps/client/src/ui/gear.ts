@@ -17,6 +17,7 @@ import {
   HAZARDS,
   HIDDEN_PLACES,
   HUNTS,
+  KEY_THINGS,
   LAMP_ROUND,
   QUESTS,
   RARITIES,
@@ -250,7 +251,7 @@ export function thingWords(thing: Thing): string {
     ...BOATS,
     ...AQUARIUM.decor,
     ...TRAPS.kinds,
-    ...HAZARDS.gear,
+    ...KEY_THINGS,
   ];
   const name = list.find((entry) => entry.id === thing.id)?.name ?? thing.id;
   // A boat's name says that it is one.

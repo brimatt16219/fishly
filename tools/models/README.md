@@ -29,6 +29,7 @@ Every scenery model in Fishly is built by a script in Blender. Nothing is drawn 
 | `ithmere.py`                                        | The first great boss, in pieces the page swims it with                                                                           |
 | `hunts.py`                                          | The great fish of the hunts, in pieces the page moves, and their keepsakes                                                       |
 | `fleet.py`                                          | The boats players own and sail                                                                                                   |
+| `plummet.py`                                        | The diving bird in each of its poses and plumages, its perch, and Philippa Stint                                                 |
 | `bobbers.py`                                        | What floats at the end of a player's line                                                                                        |
 | `rods.py`                                           | What a player holds                                                                                                              |
 | `pipeline.py`                                       | Builds every model and writes the files the game loads                                                                           |

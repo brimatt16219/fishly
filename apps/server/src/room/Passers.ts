@@ -210,6 +210,8 @@ export class Passers {
     const { passers } = this.content;
     let best: { swim: Swim; away: number } | undefined;
     for (const swim of this.swims.values()) {
+      // No hook is anything to a skimmer.
+      if (swim.passer.kind === 'skim') continue;
       if (swim.taken.size + swim.turned.size >= swim.passer.count) continue;
       const at = passerAt(passers, swim.passer, now + flight - swim.since);
       const away = Math.hypot(x - at.x, z - at.z);
@@ -280,6 +282,14 @@ export class Passers {
     return true;
   }
 
+  /** Sends one off in fright, whole school and all, unless somebody's line has a fish of it. Says whether it went. */
+  flee(id: number): boolean {
+    const swim = this.swims.get(id);
+    if (!swim || swim.turned.size > 0) return false;
+    this.remove(swim, true);
+    return true;
+  }
+
   /** Sends off all whose middle is within so many metres of a spot. */
   scare(x: number, z: number, within: number, now: number): void {
     for (const swim of [...this.swims.values()]) {
@@ -321,7 +331,8 @@ export class Passers {
   private keepUp(eye: Eye, eyes: readonly Eye[], now: number): void {
     const { rest } = this.content.passerOdds;
     const about = [...this.swims.values()].filter(
-      ({ passer }) => Math.hypot(eye.x - passer.x, eye.z - passer.z) <= ABOUT,
+      ({ passer }) =>
+        passer.kind !== 'skim' && Math.hypot(eye.x - passer.x, eye.z - passer.z) <= ABOUT,
     ).length;
     const due = this.due.get(eye.id);
     const isNew = !due || Math.hypot(due.x - eye.x, due.z - eye.z) > ABOUT * 2;

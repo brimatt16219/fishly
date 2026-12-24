@@ -10,6 +10,7 @@
  */
 
 import type { BreathRules } from './bellowsTypes.ts';
+import type { BirdOdds, BirdRules } from './birdTypes.ts';
 import type { Boss, BossSecret } from './bossTypes.ts';
 import type { CupRules } from './cupTypes.ts';
 import type { DreamRules } from './dreamTypes.ts';
@@ -45,6 +46,7 @@ import type { Pose, Reply, Say, SomeFish } from './talkTypes.ts';
 import type { RaftmarketRules, StopclockRules, WeighhouseRules } from './tradeTypes.ts';
 import type { ArchesRules, DawdlerRules } from './wanderTypes.ts';
 
+export type * from './birdTypes.ts';
 export type * from './cupTypes.ts';
 export type * from './dreamTypes.ts';
 export type * from './frostTypes.ts';
@@ -73,6 +75,7 @@ export const AREA_IDS = [
   'emberjaw-within',
   'low-harbour',
   'pot-luck',
+  'off-the-top',
   'near-isles',
   'midway-isles',
   'far-isles',
@@ -1172,6 +1175,8 @@ export interface Content {
   keyThings: readonly KeyThing[];
   traps: TrapRules;
   nets: NetRules;
+  bird: BirdRules;
+  birdOdds: BirdOdds;
   hidden: readonly HiddenPlace[];
   passages: readonly Passage[];
   /** Every inside: its rooms and the doors between them. */
@@ -2027,6 +2032,8 @@ export type QuestTask =
   | { by: 'solve'; puzzle: string }
   /** Catch so many moths in Mothwick Wood. */
   | { by: 'net'; count: number }
+  /** Have the diving bird bring up so many fish (`bird.ts`). It comes along for as long as the step lasts. */
+  | { by: 'dive'; count: number }
   /** Sail the course through the Whistling Arches, within the fair or the swift time of the boat if one is named. */
   | { by: 'sail'; within?: 'fair' | 'swift' }
   /** Be on Emberjaw Caldera when its giant is sung back to sleep, whoever strikes the anvils. */

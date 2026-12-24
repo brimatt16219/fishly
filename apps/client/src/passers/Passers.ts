@@ -28,6 +28,7 @@ const MOST: Readonly<Record<OutlineId, number>> = {
   ribbon: 12,
   round: 12,
   great: 4,
+  skim: 14,
 };
 /** Seconds one takes to come up into sight, to go under, and to be gone in fright. */
 const COMES = 1.6;
@@ -52,7 +53,7 @@ const PARTS = { player: 1.7, bobber: 0.9 };
 /** Now and then a side flashes: how often a fish may, the chance that it does, and for how long, in seconds. */
 const FLASH = { every: 2.4, chance: 0.11, lasts: 0.22 };
 /** A small one flicks the surface, and a great one's back leaves a ring, about once in so many seconds. */
-const RINGS = { fry: 14, great: 6 };
+const RINGS = { fry: 14, great: 6, skim: 1.7 };
 
 /** The colours by what they swim in. By night the moon is on their backs. */
 const TONES = {
@@ -271,7 +272,8 @@ export class Passers {
   beside(x: number, z: number, flight: number): OutlineId | undefined {
     const now = clock();
     for (const { passer, born, going, taken, turned } of this.swims.values()) {
-      if (going || taken.size + turned.size >= passer.count) continue;
+      if (going || passer.kind === 'skim') continue;
+      if (taken.size + turned.size >= passer.count) continue;
       const at = passerAt(PASSERS, passer, now + flight - born);
       if (isBeside(PASSERS, passer.kind, at, x, z)) return passer.kind;
     }
@@ -377,7 +379,8 @@ export class Passers {
       ways[i] = way;
       const beat = kind === 'great' ? 0.55 : kind === 'round' ? 0.6 : 1.15;
       const phase = Math.floor(now * PICTURES + i * 0.37) * beat + i * 1.7;
-      const flash = flashes(passer.seed + i * 31, now);
+      // A skimmer's wake is there all the time, and what flashes of others is that.
+      const flash = kind === 'skim' ? 1 : flashes(passer.seed + i * 31, now);
       const left = lost === undefined ? 1 : 1 - (now - lost) / TAKEN;
       const heading = (way * Math.PI * 2) / WAYS;
       const share = Math.min(swim.there, left);
@@ -393,7 +396,7 @@ export class Passers {
         share,
       );
     }
-    const every = kind === 'fry' ? RINGS.fry : kind === 'great' ? RINGS.great : 0;
+    const every = kind === 'fry' || kind === 'great' || kind === 'skim' ? RINGS[kind] : 0;
     if (!every || swim.in === 'lava' || going || now < swim.rings) return;
     swim.rings = now + every * (0.6 + Math.random() * 0.8);
     const { x, z } = memberAt(PASSERS, passer, Math.floor(Math.random() * count), age);

@@ -14,6 +14,7 @@ import { BELLOWS_HIDDEN } from './places/bellowsFolk.ts';
 import { EMBER_HIDDEN } from './places/emberQuests.ts';
 import { FAR_HIDDEN } from './places/farQuests.ts';
 import { LASHINGS_HIDDEN, LASHINGS_TITLES } from './places/lashingsQuests.ts';
+import { LOOKOUT_TITLES } from './places/lookout.ts';
 import { ISLES_HIDDEN } from './places/midwayHidden.ts';
 import { NEAR_HIDDEN } from './places/nearQuests.ts';
 import { QUARTERHOLM_HIDDEN } from './places/quarterholmGives.ts';
@@ -174,5 +175,6 @@ export const TITLES: readonly Title[] = [
   { id: 'saw-its-face', name: 'Saw Its Face', earn: { by: 'boss', boss: 'ithmere', wins: 1 } },
   ...HUNT_TITLES,
   ...NOTICING_TITLES,
+  ...LOOKOUT_TITLES,
   ...LEVEL_TITLES,
 ];

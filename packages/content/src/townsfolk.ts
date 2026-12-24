@@ -11,6 +11,7 @@ import { BELLOWS_FOLK } from './places/bellowsFolk.ts';
 import { EMBER_FOLK } from './places/emberFolk.ts';
 import { FAR_FOLK } from './places/farFolk.ts';
 import { LASHINGS_FOLK } from './places/lashingsFolk.ts';
+import { LOOKOUT_FOLK } from './places/lookout.ts';
 import { ISLES_FOLK } from './places/midwayFolk.ts';
 import { NEAR_FOLK } from './places/nearFolk.ts';
 import { provingFolk } from './places/provingGround.ts';
@@ -831,6 +832,7 @@ export const TOWNSFOLK: TownsfolkRules = {
     ...MOSS_FOLK,
     ...QUAY_FOLK,
     ...ISLES_FOLK,
+    ...LOOKOUT_FOLK,
     {
       id: 'emlyn',
       name: 'Emlyn Toll',

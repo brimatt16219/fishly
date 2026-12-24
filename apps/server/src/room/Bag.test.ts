@@ -283,6 +283,7 @@ describe('gear', () => {
     const all = CONTENT.fish.map((fish) => record(fish.id));
     expect(bag.earn(all)).toEqual([
       { kind: 'charm', id: 'harbour-knot' },
+      { kind: 'charm', id: 'worn-cork' },
       { kind: 'charm', id: 'moth-jar' },
       { kind: 'charm', id: 'salt-compass' },
       { kind: 'charm', id: 'keepers-pebble' },
@@ -305,6 +306,7 @@ describe('gear', () => {
     expect(bag.earn(all.slice(1))).toEqual([]);
     expect(bag.view().charms).toEqual([
       'harbour-knot',
+      'worn-cork',
       'moth-jar',
       'salt-compass',
       'keepers-pebble',

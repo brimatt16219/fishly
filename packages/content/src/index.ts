@@ -25,6 +25,7 @@ import { LOW_HOLD_FISH } from './fish/lowHold.ts';
 import { MISTMERE_FEN_FISH } from './fish/mistmereFen.ts';
 import { MISTMERE_WITHIN_FISH } from './fish/mistmereWithin.ts';
 import { MOTHWICK_WOOD_FISH } from './fish/mothwickWood.ts';
+import { OFF_THE_TOP_FISH } from './fish/offTheTop.ts';
 import { OPEN_PALM_FISH } from './fish/openPalm.ts';
 import { OPEN_SEA_FISH } from './fish/openSea.ts';
 import { POT_LUCK_FISH } from './fish/potLuck.ts';
@@ -50,6 +51,8 @@ export { BAITS } from './baits.ts';
 export { BELL } from './bell.ts';
 export { BELLOWS_HATCH, BREATH } from './bellows.ts';
 export type * from './bellowsTypes.ts';
+export { BIRD } from './bird.ts';
+export type * from './birdTypes.ts';
 export { BOAT_DOCKS, BOATS } from './boats.ts';
 export { BOBBERS } from './bobbers.ts';
 export { BOOK } from './book.ts';
@@ -360,6 +363,7 @@ export const FISH: readonly FishSpecies[] = [
   ...LOW_HARBOUR_FISH,
   ...OPEN_SEA_FISH,
   ...POT_LUCK_FISH,
+  ...OFF_THE_TOP_FISH,
   ...WINDFALL_ORCHARD_FISH,
   ...LONG_LEGS_FISH,
   ...MOTHWICK_WOOD_FISH,
