@@ -703,6 +703,30 @@ export const VARIANTS: VariantRules = {
         ],
       },
     },
+    {
+      // Filled to the lip with lit water: lime outside, crimson at the rim, and a lamp of mint within.
+      id: 'pitcherlit',
+      name: 'Pitcherlit',
+      price: 3,
+      look: {
+        colors: { back: 0x5a8a24, side: 0xa8cc3c, belly: 0x9cf4dc, fin: 0xc8304a },
+        blend: 0.86,
+        mark: 0xf0788a,
+        patches: { colors: [0x7af0d4, 0xd8fff0], amount: 0.3, where: 'all', glows: true },
+        sparks: [0xf0fffa, 0x7af0d4, 0xe85a70],
+        aura: [
+          { kind: 'haze', colors: [0xd8fff0, 0x7af0d4, 0x5a8a24] },
+          { kind: 'lights', colors: [0xb8ffe8, 0xe8ff9a], count: 6 },
+          {
+            kind: 'motes',
+            colors: [0xffffff, 0x9cf4dc, 0xe85a70],
+            shape: 'drip',
+            count: 6,
+            drift: 'down',
+          },
+        ],
+      },
+    },
     // ---- Only from an enchant
     {
       id: 'ropebound',

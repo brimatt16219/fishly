@@ -101,6 +101,8 @@ export interface Water {
   /** The fallen fruit it lies among, and the luck that golden fruit brings. */
   fruit?: FruitId;
   temporaryLuck?: number;
+  /** How many jugs' water came down together where it lies, in the Basin of Swelter. */
+  poured?: number;
   /** It came down beside a fish that swims by, of this outline, which turns to it. */
   seen?: OutlineId;
   /** A great fish is what takes the hook here. */

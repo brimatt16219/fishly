@@ -49,6 +49,7 @@ import { SEA_MAP } from './maps/lanternquay.ts';
 import { PARTS, STOCK } from './parts.ts';
 import { PASSERS } from './passers.ts';
 import { PAST_FOLK } from './past.ts';
+import { POUR } from './pour.ts';
 import { PASSAGES, PUZZLES, QUESTS, REQUESTS } from './quests.ts';
 import { RAFTMARKET } from './raftmarket.ts';
 import { RARITIES } from './rarities.ts';
@@ -103,6 +104,8 @@ import { SLAGWATER_CUT_SECRETS } from './secret/slagwaterCut.ts';
 import { SNUFFED_LIGHT_SECRETS } from './secret/snuffedLight.ts';
 import { STOPCLOCK_SECRETS } from './secret/stopclock.ts';
 import { SWELTER_SECRETS } from './secret/swelter.ts';
+import { SWELTER_BASIN_SECRETS } from './secret/swelterBasin.ts';
+import { SWELTER_HUFF_SECRETS } from './secret/swelterHuff.ts';
 import { WEATHER_ODDS } from './secret/weather.ts';
 import { WEIGHHOUSE_SECRETS } from './secret/weighhouse.ts';
 import { WHISTLING_ARCHES_SECRETS } from './secret/whistlingArches.ts';
@@ -159,6 +162,8 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...EMBERJAW_CALDERA_SECRETS,
   ...FROSTSPIRE_REACH_SECRETS,
   ...SWELTER_SECRETS,
+  ...SWELTER_BASIN_SECRETS,
+  ...SWELTER_HUFF_SECRETS,
   ...ROOM_BELOW_SECRETS,
   ...SCULLERY_SECRETS,
   ...MISTMERE_WITHIN_SECRETS,
@@ -235,6 +240,7 @@ export const CONTENT: Content = {
   passerOdds: PASSER_ODDS,
   hold: HOLD_RULES,
   crust: CRUST,
+  pour: POUR,
   breath: BREATH,
   frost: FROST,
   frostOdds: FROST_ODDS,
