@@ -510,7 +510,7 @@ export abstract class BossShow {
   private lay(frame: BossFrame, since: number): void {
     const { hud, view, mood } = this;
     const { covered, touch } = frame;
-    hud.showLine(covered ? undefined : this.line.picture(), this.isDark);
+    hud.showLine(covered ? undefined : this.line.picture(), this.isDark, performance.now() / 1000);
 
     const fighting = mood !== 'asleep' && mood !== 'called' && view !== undefined;
     const sees = fighting && this.inside && !covered && mood !== 'won' && mood !== 'sunk';

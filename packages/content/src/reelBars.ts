@@ -1,0 +1,871 @@
+/**
+ * The reel bar that comes with each rod (task 5.90): looks, and nothing else. How
+ * wide the bar is, how it moves and what helps at it are the reel's own and the
+ * same on every rod.
+ *
+ * The page draws it (`apps/client/src/ui/FishingHud.ts`) out of these small
+ * pictures, one letter to a pixel, `.` for nothing. `reelBars.test.ts` holds the
+ * colours apart by how light they are, so that whoever does not see them can
+ * play on every one:
+ *
+ * - the bar is dark while it misses the fish (`rest`) and light while it has it
+ *   (`fill`), with pale ends either way;
+ * - the fish is light on the dark track (`mark`) and dark on the light bar.
+ */
+
+/** The colours of the pictures. */
+export const REEL_PAINTS = {
+  /** The line round everything, and the fish on a light bar. */
+  k: '#10202b',
+  K: '#0a0e18',
+  w: '#f4ead0',
+  W: '#ffffff',
+  s: '#cdbf9c',
+  i: '#e6f6ff',
+  I: '#8fc4de',
+  j: '#5a8fb0',
+  J: '#2c4058',
+  N: '#1c2a3a',
+  g: '#ffd84a',
+  G: '#c8a040',
+  d: '#7d6124',
+  o: '#f08a3c',
+  O: '#b85a24',
+  r: '#e0555c',
+  R: '#8f3a34',
+  p: '#ffb0c8',
+  P: '#d65a94',
+  v: '#b494f4',
+  V: '#7a4f9a',
+  q: '#4b3a70',
+  l: '#86d67c',
+  L: '#4f9a58',
+  D: '#2f5a3a',
+  t: '#8fe3cf',
+  T: '#4cc8c2',
+  u: '#2b7f92',
+  U: '#1d4f5e',
+  a: '#a9bcc8',
+  A: '#6f7c8a',
+  e: '#4a505c',
+  E: '#262b36',
+  b: '#d6b684',
+  B: '#a87848',
+  c: '#6e4b33',
+  C: '#3f2d26',
+  m: '#8ff0ff',
+  M: '#cfdcf6',
+  y: '#f6e7a0',
+  Y: '#e2c878',
+  h: '#ffe9c4',
+  H: '#b9a585',
+  F: '#c9f2e0',
+  x: '#241f38',
+  X: '#12303a',
+  z: '#33202e',
+  S: '#6a3a50',
+  Z: '#2a221d',
+} as const;
+export type ReelPaint = keyof typeof REEL_PAINTS;
+
+/** Pixels of the pictures. The page leaves this much room for them, on any screen. */
+export const REEL_ART = {
+  /** The ends: so wide, of which `over` lies on the frame and never on the track, and at most so tall. */
+  cap: { wide: 6, over: 2, tall: 22 },
+  /** What stands on top, in the middle. */
+  crest: { wide: 15, tall: 9 },
+  /** The mark of the fish: always exactly so wide, so that it says as well where the fish is. */
+  fish: { wide: 9, tall: 9 },
+  /** Pictures of a moving crest a second. */
+  crestSpeed: 4,
+} as const;
+
+export interface ReelBar {
+  /** The edge inside the dark line. */
+  rim: ReelPaint;
+  track: ReelPaint;
+  /** The bar while the fish is out of it. */
+  rest: ReelPaint;
+  /** The bar while the fish is in it, and the meter as it fills. */
+  fill: ReelPaint;
+  /** What the bar is made of: a second shade, nearly as light, wherever `weave` has a `#`. */
+  grain: ReelPaint;
+  weave: readonly string[];
+  /** The fish while the bar misses it, and the meter as it drains. */
+  mark: ReelPaint;
+  /** Its shape, nose to the right. `#` is a pixel. */
+  fish: readonly string[];
+  /** The left end. The right one is its mirror picture. Its foot stands a pixel under the bar. */
+  cap: readonly string[];
+  /** The ornament on top. More than one picture means that it moves, unless the player asked for calm. */
+  crest: readonly (readonly string[])[];
+}
+
+/** Rows of a picture, written on one line. */
+const art = (rows: string): readonly string[] => rows.split('/');
+
+/** What a bar can be made of. */
+const WEAVE = {
+  plain: art('.'),
+  planks: art('......../......../......../########/......../......../......../########'),
+  brick: art('...#...../...#...../#########/........#/........#/#########'),
+  slant: art('#...../.#..../..#.../...#../....#./.....#'),
+  dots: art('#..../...../..#../.....'),
+  ripple: art('.##...../#..#..../....#..#/.....##./......../........'),
+  rungs: art('....#/....#/....#'),
+  scales: art('#...#.../.#.#..../..#...../......#./#....#.#/.#..#...'),
+  cloth: art('#.#./.#.#/...../.....'),
+  tiles: art('....#/....#/....#/....#/#####'),
+} as const;
+
+/** Shapes for the fish that more than one bar uses. */
+const FISH = {
+  plain: art('#...###../##.#####./#########/##.#####./#...###..'),
+  long: art('#......../##.#####./#########/##.#####./#........'),
+  round: art('...####../#.######./#########/.########/#########/#.######./...####..'),
+  finned: art('...##..../#...###../##.#####./#########/##.#####./#...###../....#....'),
+} as const;
+
+export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
+  // ------------------------------------------------ Lanternquay: hardly dressed
+  'driftwood-rod': {
+    rim: 'B',
+    track: 'N',
+    rest: 'J',
+    fill: 'l',
+    grain: 'l',
+    weave: WEAVE.plain,
+    mark: 'g',
+    fish: FISH.plain,
+    cap: art(
+      '....bb/...bBB/..wwww/..ssss/..bBBB/...BBc/...BcB/..bBBB/..BBBB/..wwww/..ssss/...BBB/...cBB/....BB',
+    ),
+    crest: [art('.......cB../.B....cB.../..B.cBB..../..BBB......')],
+  },
+  'quayside-rod': {
+    rim: 'w',
+    track: 'N',
+    rest: 'J',
+    fill: 'l',
+    grain: 'l',
+    weave: WEAVE.plain,
+    mark: 'g',
+    fish: FISH.plain,
+    cap: art(
+      '..jjjj/.jIjjj/.wwwww/.jIjjj/.jIjjj/.jIjjj/.jIjjj/.jIjjj/.jIjjj/.jIjjj/.wwwww/.jIjjj/..jjjj',
+    ),
+    crest: [art('..www../.w...w./..www../...w.../w..w..w/ww.w.ww/.wwwww.')],
+  },
+  'lamplighter-rod': {
+    rim: 'G',
+    track: 'Z',
+    rest: 'c',
+    fill: 'Y',
+    grain: 'y',
+    weave: WEAVE.plain,
+    mark: 'g',
+    fish: FISH.plain,
+    cap: art(
+      '...GG./..GggG/.GGGGG/..cyyc/..cyyc/..cggc/..cggc/..cooc/.GGGGG/..dddd/...ccc/...ccc/...ccc/...ccc/...ccc/...GGG/..GGGG',
+    ),
+    crest: [
+      art('....g..../...gyg.../...gyg.../..GGGGG../...G.G...'),
+      art('.....g.../...gyg.../...gyg.../..GGGGG../...G.G...'),
+    ],
+  },
+
+  // ------------------------------------------------ Coral Steps: stone, coral, water
+  'buttress-rod': {
+    rim: 'H',
+    track: 'E',
+    rest: 'e',
+    fill: 's',
+    grain: 'H',
+    weave: WEAVE.brick,
+    mark: 'g',
+    fish: FISH.round,
+    cap: art(
+      '..ssss/.sswww/.HHHHH/..swwH/..swwH/..swwH/..HHHH/..swwH/..swwH/..swwH/..HHHH/..swwH/.sswwH/.HHHHH/sswwww/HHHHHH',
+    ),
+    crest: [art('sssssssssssss/HsswwwwwwwssH/.Hs.HsssH.sH./.HsH.....HsH./.Hs.......sH.')],
+  },
+  'stairwright-rod': {
+    rim: 'o',
+    track: 'N',
+    rest: 'J',
+    fill: 'h',
+    grain: 'Y',
+    weave: WEAVE.tiles,
+    mark: 'g',
+    fish: art('##......./.####..#./#########/.####..#./##.......'),
+    cap: art(
+      '....oo/....ww/....ww/...ooo/...www/...www/..oooo/..wwww/..wwww/.ooooo/.wwwww/.wwwww/oooooo/wwwwww/ssssss',
+    ),
+    crest: [
+      art(
+        '......oo....../......ww....../....oowwoo..../....wwwwww..../..oowwwwwwoo../..wwwwwwwwww..',
+      ),
+    ],
+  },
+  'wishribbon-rod': {
+    rim: 'P',
+    track: 'z',
+    rest: 'S',
+    fill: 'p',
+    grain: 'h',
+    weave: WEAVE.slant,
+    mark: 'g',
+    fish: art('##..##.../.######../#########/.######../##..##...'),
+    cap: art(
+      '..pppp/.pPPpp/..pppp/...PPP/..ggP./.gg.PP/.g..PP/.gg.pp/..g..p/.gg.PP/.g..PP/.gg.PP/..g.p./....PP/....P.',
+    ),
+    crest: [
+      art(
+        '.PP.......PP./PppP.....PppP/PpppP.g.PpppP/PppppgggppppP/PpppP.g.PpppP/.PPP.P.P.PPP./....PP.PP....',
+      ),
+    ],
+  },
+  'spillway-rod': {
+    rim: 'T',
+    track: 'X',
+    rest: 'U',
+    fill: 't',
+    grain: 'F',
+    weave: WEAVE.ripple,
+    mark: 'h',
+    fish: FISH.long,
+    cap: art(
+      '..ssww/.sswww/..TTtt/..uTtF/..uTTt/..uTtt/..uTtF/..uTTt/..uTtt/..uTtF/..uTTt/..uTtt/.uTtFt/.tTWtF/tWtFtW/.tt.tt',
+    ),
+    crest: [
+      art('...tttttt.../.tTTuuuuTTt./tTu......uTt/Tt........tT/.t....W....t/............'),
+      art('...tttttt.../.tTTuuuuTTt./tTu......uTt/Tt........tT/t.........t./.....W......'),
+      art('...tttttt.../.tTTuuuuTTt./tTu......uTt/Tt....W...tT/.t.........t/W..........W'),
+    ],
+  },
+  'reefheart-rod': {
+    rim: 'r',
+    track: 'X',
+    rest: 'U',
+    fill: 'o',
+    grain: 'p',
+    weave: WEAVE.scales,
+    mark: 'y',
+    fish: FISH.finned,
+    cap: art(
+      '.y..../.r..y./.rr.r./..r.r./y.rrr./r..rr./rr.rry/.rrrrr/...rrr/..PPPP/.PPprr/..PPPP/y.rrr./rrrrr./...rrr/..PPPP/.PpPrr/..PPPP/.rrrrr/rrPrrP',
+    ),
+    crest: [
+      art(
+        '.y...y...y.../.r.y.r...r.y./.rr..rr.r.rr./..rr.rrrr.r../...rryyyrr.../....ryyyr..../.....yyy.....',
+      ),
+      art(
+        '.y...y...y.../.r.y.r...r.y./.rr..rr.r.rr./..rr.rrrr.r../...rroyorr.../....royor..../.....ooo.....',
+      ),
+    ],
+  },
+
+  // ------------------------------------------------ between the islands
+  'derrick-rod': {
+    rim: 'B',
+    track: 'Z',
+    rest: 'c',
+    fill: 'b',
+    grain: 'Y',
+    weave: WEAVE.planks,
+    mark: 'g',
+    fish: FISH.plain,
+    cap: art(
+      '.RRRR./RrrrrR/RrGGrR/RrrrrR/.RRRR./...cb./...cb./...cb./...cb./...cb./...cb./...cb./..ccbb/..eeee/.eAAAe',
+    ),
+    crest: [
+      art(
+        '.....rr....../....rccb...../...b.cb.b..../..b..cb..bb../.b...cb....b./bbbbbbbbbbbbb/...........e./..........ee.',
+      ),
+    ],
+  },
+  'mothwing-rod': {
+    rim: 'v',
+    track: 'x',
+    rest: 'q',
+    fill: 'h',
+    grain: 'y',
+    weave: WEAVE.dots,
+    mark: 'g',
+    fish: art('.##..##../####.###./#########/####.###./.##..##..'),
+    cap: art(
+      '..hhhh/..hWWh/..Hhhh/..hWhh/..cccc/..hhWh/..hhhh/..HhWh/..hhhh/..cccc/..hWhh/..hhhH/..hWhh/..hhhh',
+    ),
+    crest: [
+      art('.vv.......vv./vvgvv...vvgvv/vvvvvvhvvvvvv/.MMvvhhhvvMM./..MgMhhhMgM../..MMM.h.MMM..'),
+      art('............./..vv.....vv../.vgvv.h.vvgv./.vvvvhhhvvvv./..MgMhhhMgM../...MM.h.MM...'),
+    ],
+  },
+  'windpipe-rod': {
+    rim: 'G',
+    track: 'X',
+    rest: 'U',
+    fill: 't',
+    grain: 'l',
+    weave: WEAVE.rungs,
+    mark: 'g',
+    fish: FISH.long,
+    cap: art(
+      'uT..../uT..../uTuT../uTuT../uTuTuT/uTuTuT/gggggg/uTuTuT/uTuTuT/uTuTuT/gggggg/uTuTuT/uTuTuT/uTuTuT/uTuTuT/uTuTuT',
+    ),
+    crest: [
+      art('...gg......../..grrgg....gg/.grr..grrggr./.gr....rrrr../ggg........../.g...........'),
+      art('.....gg....../..ggrrgg..gg./.grrr.grggr../.gr....rrr.../ggg........../.g...........'),
+    ],
+  },
+  'slowcoach-rod': {
+    rim: 'L',
+    track: 'Z',
+    rest: 'c',
+    fill: 'l',
+    grain: 'Y',
+    weave: WEAVE.dots,
+    mark: 'y',
+    fish: art('...###.../..#####../..#####.#/..#####.#/..#####.#/########./.######..'),
+    cap: art(
+      '..pp../.pggp./..pp../..L.../..LL../lL.L../llLL../.lL.lL/..LLll/..LLl./..L.../l.LL../llLL../.lLL../..LLL./.cCCCc',
+    ),
+    crest: [
+      art(
+        '...vvvv..b.b./..vhhhhv.b.b./..vhVVhv.bbb./..vhVhhv.bb../..vvhhvv.bb../.bbbbbbbbbb../bbbbbbbbbb...',
+      ),
+    ],
+  },
+
+  // ------------------------------------------------ made at a workbench
+  'bollard-rod': {
+    rim: 'B',
+    track: 'E',
+    rest: 'e',
+    fill: 'b',
+    grain: 'Y',
+    weave: WEAVE.planks,
+    mark: 'g',
+    fish: FISH.round,
+    cap: art(
+      '.AAAA./AaaaAe/eAAAAe/.eeee./.cBBBc/.cBBBc/ssssss/HHHHHH/ssssss/.cBBBc/.cBBBc/.cBBBc/.cBBBc/.cBBBc/eeeeee',
+    ),
+    crest: [
+      art('....sssss..../..ssH...Hss../.sH.......Hs./.sH.......Hs./..ssH...Hss../ssssssssssss.'),
+    ],
+  },
+  'mosaic-rod': {
+    rim: 'w',
+    track: 'N',
+    rest: 'J',
+    fill: 'T',
+    grain: 'l',
+    weave: WEAVE.tiles,
+    mark: 'g',
+    fish: art('##..####./########./#########/########./##..####.'),
+    cap: art(
+      'rrwggw/rrwggw/wwwwww/TTwppw/TTwppw/wwwwww/ggwjjw/ggwjjw/wwwwww/oowTTw/oowTTw/wwwwww/ppwrrw/ppwrrw/wwwwww',
+    ),
+    crest: [
+      art(
+        '...rrggTT..../rr.ggTTppjj../TTggTTppkkrr./.rTTppjjrrgg./TTppjjrrggTT./gg.jjrrggTT../...rrggTT....',
+      ),
+    ],
+  },
+  'gullwake-rod': {
+    rim: 'w',
+    track: 'N',
+    rest: 'J',
+    fill: 'a',
+    grain: 'M',
+    weave: WEAVE.ripple,
+    mark: 'W',
+    fish: FISH.long,
+    cap: art(
+      '....jj/...wwj/..wwww/..wwaa/.wwwww/.wwaaa/.wwwww/wwwaaa/wwwwww/wwwaaa/NwwwwN/NNaaNN/.NNNN./..NN..',
+    ),
+    crest: [
+      art('NN.........NN/.Nww.....wwN./..wwww.wwww../....wwWWW..../......WkWo.../.......WW....'),
+      art('............./..ww.....ww../.wwwww.wwwww./NN..wwWWW..NN/......WkWo.../.......WW....'),
+    ],
+  },
+  'fourwater-rod': {
+    rim: 'G',
+    track: 'N',
+    rest: 'J',
+    fill: 'Y',
+    grain: 'y',
+    weave: WEAVE.slant,
+    mark: 'i',
+    fish: FISH.finned,
+    cap: art(
+      '..oo../.oyyo./.oyoo./..oo../GGGGGG/...hh./..hWh./.hWhh./..hh../GGGGGG/..mm../.mWmm./.mmmm./..mm../GGGGGG/..ii../.iWMi./.iMMi./..ii../GGGGGG',
+    ),
+    crest: [
+      art(
+        '......g....../.....ggg...../oo...ggg...ii/oy.ggWWWgg.iM/oo..gggggg.ii/...ggg.ggg.../GGGGGGGGGGGGG',
+      ),
+    ],
+  },
+
+  // ------------------------------------------------ Mistmere Fen: dark wood and small lights
+  'bogoak-rod': {
+    rim: 'A',
+    track: 'E',
+    rest: 'e',
+    fill: 'a',
+    grain: 'I',
+    weave: WEAVE.planks,
+    mark: 'M',
+    fish: FISH.round,
+    cap: art(
+      '.C..../CCC.C./.CcCCC/..CCcC/aaaaaa/.CCcCC/.CcCCC/.CCCcC/aaaaaa/.CcCCC/.CCCcC/.CCcCC/aaaaaa/.CCCcC/CCcCCC/C.CC.C',
+    ),
+    crest: [
+      art('...C....C..../...CC..CC..C./....CCCcCCCC./CC.CCcCCcC.../.CCCCCCCCCCC./...CaaaaaC.CC'),
+    ],
+  },
+  'reedwhistle-rod': {
+    rim: 'L',
+    track: 'X',
+    rest: 'U',
+    fill: 'l',
+    grain: 't',
+    weave: WEAVE.rungs,
+    mark: 'F',
+    fish: FISH.long,
+    cap: art(
+      '..cc../..Bc../..Bc../..Bc.l/..cc.l/..LL.l/..Lll./l.LL../lLLL../.lLL../..LL../GGGGGG/..lLL./..lkL./..lLL./..lkL./..lLL./GGGGGG/..lLL./..lkL./..lLL./..LLL.',
+    ),
+    crest: [
+      art(
+        '.......F...../......FFF..../..F....F...../.FFF........./..F..lll...../..lll.L.lll../ll...L.L...ll',
+      ),
+      art(
+        '..F........../.FFF......F../..F......FFF./..........F../.....lll...../..lll.L.lll../ll...L.L...ll',
+      ),
+    ],
+  },
+  'strayfire-rod': {
+    rim: 'v',
+    track: 'x',
+    rest: 'q',
+    fill: 'm',
+    grain: 'i',
+    weave: WEAVE.dots,
+    mark: 'F',
+    fish: art('##...###./.##.#####/..#######/.##.#####/##...###.'),
+    cap: art(
+      '..uu../.u..u./u.mm.u/umWWmu/umWWmu/u.mm.u/.u..u./..uu../..Cc../.Cc.../.Cc.../..Cc../...Cc./...Cc./..Cc../.Cc.../.CCcc.',
+    ),
+    crest: [
+      art('......m....../.....mm....../.....mFm...../....mFWFm..../....mWWWm..../.....mFm.....'),
+      art('.......m...../......mm...../.....mFm...../....mFWFm..../....mWWWm..../.....mFm.....'),
+      art('............./......m....../....mmm....../....mFWFm..../....mWWWm..../.....mFm.....'),
+    ],
+  },
+  'ferrypole-rod': {
+    rim: 's',
+    track: 'X',
+    rest: 'U',
+    fill: 'F',
+    grain: 't',
+    weave: WEAVE.planks,
+    mark: 'g',
+    fish: FISH.finned,
+    cap: art(
+      '..CC../.CCCC./.CggC./.CgyC./.CggC./.CCCC./..HH../..HH../..ww../..ww../..HH../..HH../..TT../..TT../..HH../..HH../..TT../..TT../.LHH.L/LLTTLL/.LTTL.',
+    ),
+    crest: [
+      art('...eeee....../..ee..ee...../......ee...../.HHHHHeeHHHH./HHwwHHeeTTHHa/......ee.....'),
+    ],
+  },
+  'moonrake-rod': {
+    rim: 'v',
+    track: 'x',
+    rest: 'q',
+    fill: 'M',
+    grain: 'i',
+    weave: WEAVE.ripple,
+    mark: 'y',
+    fish: art('..###..../.####..../####...../####...../####....#/.########/..######.'),
+    cap: art(
+      '...MM./..Mi../.Mi.../.Mi.../.Mi.../..Mi../...MM./..vv../..vq../..vq../..vq../MMMMMM/..vq../..vq../..vq../..vq../MMMMMM/..vq../MMMMMM/M.MM.M/M.MM.M/M.MM.M',
+    ),
+    crest: [
+      art(
+        '.W.....ii..../......iiW..../.....iiM...../.....iiM...../.....iiMM..i./......iiMMi../.W.....iii...',
+      ),
+      art(
+        '.......ii..../......iiW...W/.....iiM...../..W..iiM...../.....iiMM..i./......iiMMi../.......iii.W.',
+      ),
+    ],
+  },
+  'tenth-lamp-rod': {
+    rim: 'G',
+    track: 'x',
+    rest: 'q',
+    fill: 'h',
+    grain: 'y',
+    weave: WEAVE.rungs,
+    mark: 'g',
+    fish: FISH.plain,
+    cap: art(
+      '..GG../..GG../cccccc/CCCCCC/.CC.cC/.Cc.cC/.CC.cC/.Cc.cC/.CC.cC/.Cc.cC/.CC.cC/.Cc.cC/.CC.cC/.Cc.cC/.CC.cC/.Cc.cC/.CC.cC/cccccc/CCCCCC',
+    ),
+    crest: [
+      art(
+        '......G....../....GGGGG..../...GyWyyyG.../...GyWWyyG.../...GyyWyyG.../....GGGGG..../...GGGGGGG...',
+      ),
+      art(
+        '......G....../....GGGGG..../...GyyWyyG.../...GyWWyyG.../...GyyyyyG.../....GGGGG..../...GGGGGGG...',
+      ),
+    ],
+  },
+  'ithmere-rod': {
+    rim: 'G',
+    track: 'K',
+    rest: 'J',
+    fill: 'M',
+    grain: 'i',
+    weave: WEAVE.scales,
+    mark: 'g',
+    fish: art('##....##./###.#####/.########/..#######/.########/###.#####/##....##.'),
+    cap: art(
+      '..WWWW/.WWWWM/WWWWWM/WKKWWK/WKmWWK/WWWWWM/WWgWWM/.WWgWr/.WWgrr/..WWgM/...WgM/gggggg/.NJjJN/.JjJNJ/.NJjJN/.JjJNJ/.NJjJN/gggggg',
+    ),
+    crest: [
+      art(
+        '.W..WWWWW..W./WWWWWWWWWWWWW/WKKWWWgWWWKKW/WKmWWgWWWWmKW/.WWWWWgWWWWW./..WWWgWWrWW../....WWgWW..../......W......',
+      ),
+      art(
+        '.W..WWWWW..W./WWWWWWWWWWWWW/WWWWWWgWWWWWW/WKKWWgWWWWKKW/.WWWWWgWWWWW./..WWWgWWrWW../....WWgWW..../......W......',
+      ),
+    ],
+  },
+  'manyhands-rod': {
+    rim: 'B',
+    track: 'Z',
+    rest: 'c',
+    fill: 'b',
+    grain: 'Y',
+    weave: WEAVE.cloth,
+    mark: 'g',
+    fish: FISH.plain,
+    cap: art(
+      '..BBBB/..BbBB/rrrrrr/RRRRRR/..bbbb/..bhbb/TTTTTT/uuuuuu/..cBcc/..cccB/gggggg/GGGGGG/..BbBB/..BBBb/vvvvvv/VVVVVV/..bbhb/..bbbb',
+    ),
+    crest: [
+      art(
+        '...bb......../..bb........./.bbbbbb....../obbbbbbbbbbbb/obbbbbb....../obbbbb......./.bbbb........',
+      ),
+    ],
+  },
+
+  // ------------------------------------------------ the Near Isles, Stopclock, Quarterholm, the Ember Isles
+  'pothook-rod': {
+    rim: 'A',
+    track: 'E',
+    rest: 'e',
+    fill: 'o',
+    grain: 'b',
+    weave: WEAVE.plain,
+    mark: 'g',
+    fish: FISH.round,
+    cap: art(
+      '.eee../ee.ee./e...ee/....ee/...eee/.eeee./...eee/....ee/.eeee./...eee/....ee/.eeee./...eee/....RR/....rr/....oo',
+    ),
+    crest: [
+      art(
+        '.....eee...../....e...e..../...e..G..e.../..dGGGGGGG.GG/.dGYGGGGGGGG./.dGYGGGGGGG../..dGGGGGGG...',
+      ),
+    ],
+  },
+  'pendulum-rod': {
+    rim: 'G',
+    track: 'Z',
+    rest: 'c',
+    fill: 'h',
+    grain: 'Y',
+    weave: WEAVE.rungs,
+    mark: 'g',
+    fish: FISH.round,
+    cap: art(
+      'gggggg/.cGGc./.cGGc./.cGGc./.cGGc./.cGGc./.cGGc./.cGGc./.cGGc./.cGGc./.cGGc./..gg../.gyyg./gywwyg/gywwyg/.gyyg./..gg..',
+    ),
+    crest: [
+      art(
+        '...ccccccc.../......G....../......G....../......G....../.....ggg...../....gyyyg..../.....ggg.....',
+      ),
+      art(
+        '...ccccccc.../......G....../.......G...../........G..../........ggg../.......gyyyg./........ggg..',
+      ),
+      art(
+        '...ccccccc.../......G....../......G....../......G....../.....ggg...../....gyyyg..../.....ggg.....',
+      ),
+      art(
+        '...ccccccc.../......G....../.....G......./....G......../..ggg......../.gyyyg......./..ggg........',
+      ),
+    ],
+  },
+  'contrary-rod': {
+    rim: 'B',
+    track: 'Z',
+    rest: 'c',
+    fill: 'l',
+    grain: 'Y',
+    weave: WEAVE.dots,
+    mark: 'h',
+    fish: FISH.finned,
+    cap: art(
+      '..pp../.phpp./.pppp./..cc../..cc.l/.l.ccl/lll.cL/.Ll.cc/...cc./.o.cc./ooocc./.ro.cc/....cc/.W..cc/WWWcc./.aaccW/...ccW/..cccc',
+    ),
+    crest: [
+      art(
+        '.pp...ll....../phpp.llll..oo./.pp.cllLl.ooro/..cc..lL.crro./...cc.cc.cc..W/....cccccc..W./..ccccccccccc.',
+      ),
+    ],
+  },
+  'highflier-rod': {
+    rim: 'j',
+    track: 'N',
+    rest: 'J',
+    fill: 'Y',
+    grain: 'h',
+    weave: WEAVE.slant,
+    mark: 'i',
+    fish: art('...##..../..#####../#.######./#########/#.######./..#####../...##....'),
+    cap: art(
+      '..bB../..bB../r.bB.r/rrwwrr/r.bB.r/..bB../..bB../g.bB.g/ggwwgg/g.bB.g/..bB../..bB../T.bB.T/TTwwTT/T.bB.T/..bB..',
+    ),
+    crest: [
+      art(
+        '......rb...../....rrrbgg.../..rrrrrbgggg./.bbbbbbbbbbbb/...TTTTbpp.../.....TTbp..../w......b...../.ww.w......../...w.........',
+      ),
+      art(
+        '......rb...../....rrrbgg.../..rrrrrbgggg./.bbbbbbbbbbbb/...TTTTbpp.../.....TTbp..../...w...b...../.ww.w......../w............',
+      ),
+    ],
+  },
+  'held-breath-rod': {
+    rim: 'B',
+    track: 'z',
+    rest: 'S',
+    fill: 'o',
+    grain: 'b',
+    weave: WEAVE.rungs,
+    mark: 'g',
+    fish: FISH.round,
+    cap: art(
+      '..BB../.BBBB./BBccBB/BRrrRB/.rRRr./.RrrR./.rRRr./.RrrR./..rR../..Rr../..GG../.GggG./..ee../..ee../..ee../..ee../..RR../..rr../..oo..',
+    ),
+    crest: [
+      art(
+        'BBBB........./.rBBBB......./.rRrRBBB...../.rRrRrRGGeeeo/.rRrRBBB...../.rBBBB......./BBBB.........',
+      ),
+      art(
+        '............./.BBBBBB....../.rRrRBBBB..../.rRrRrRrGeeeg/.rRrRBBBB..../.BBBBBB....../.............',
+      ),
+    ],
+  },
+
+  // ------------------------------------------------ Emberjaw Caldera: fire, brass and one breakfast
+  'toothpick-rod': {
+    rim: 'B',
+    track: 'Z',
+    rest: 'c',
+    fill: 'h',
+    grain: 'Y',
+    weave: WEAVE.planks,
+    mark: 'l',
+    fish: FISH.long,
+    cap: art(
+      '....hb/....hb/...hbb/...hbb/...hbb/..hbbB/..hbbB/..rrrr/..RRRR/..hbbB/..hbbB/.hbbbB/.hbbbB/.hBbBb/hb.Bb./h..b..',
+    ),
+    crest: [
+      art(
+        '....L..L...../.....LL....../...hWWWWs..../..hWWvWWWs.../bbbWWvWWWsbbb/..hWWvWWss.../...hWvWss....',
+      ),
+    ],
+  },
+  'quickmatch-rod': {
+    rim: 'r',
+    track: 'z',
+    rest: 'S',
+    fill: 'g',
+    grain: 'y',
+    weave: WEAVE.slant,
+    mark: 'h',
+    fish: FISH.long,
+    cap: art(
+      '...oo./..ogo./..oWo./...oo./...e../...rr./..rRrr/..rrRr/..rrrR/..Rrrr/..rRrr/..rrRr/..rrrR/..Rrrr/..rRrr/..rrRr/..gggg/..jjjj/..jrrj/..jjjj',
+    ),
+    crest: [
+      art(
+        '..........g../.........gWg./..........g../.........w.../...ww..ww..../rrrrwww....../RrrrR......../rrrrr........',
+      ),
+      art(
+        '.........g.g./..........W../.........g.g./.........w.../...ww..ww..../rrrrwww....../RrrrR......../rrrrr........',
+      ),
+      art(
+        '..........o../........o.g.o/..........o../.........w.../...ww..ww..../rrrrwww....../RrrrR......../rrrrr........',
+      ),
+    ],
+  },
+  'longstraw-rod': {
+    rim: 'G',
+    track: 'Z',
+    rest: 'c',
+    fill: 'Y',
+    grain: 'y',
+    weave: WEAVE.rungs,
+    mark: 'l',
+    fish: FISH.finned,
+    cap: art(
+      'y..y.y/Yy.Y.Y/.Y.YyY/.YyYyY/..YyYy/..YyYy/.jjjjj/.JjJjJ/..YyYy/..yYyY/..YyYy/..yYyY/.YyYyY/.YyYyY/Y.YyYY/Y.Y.YY',
+    ),
+    crest: [
+      art(
+        '...ll.ll...../..lLlllLl..../..llLyLll..../...llyll...../..llLyLll..../..lLlLlLl..../...ll.Lll....',
+      ),
+    ],
+  },
+  'cradlerail-rod': {
+    rim: 'G',
+    track: 'N',
+    rest: 'J',
+    fill: 'I',
+    grain: 'M',
+    weave: WEAVE.dots,
+    mark: 'g',
+    fish: art('.###...../####....#/#########/########./..#####..'),
+    cap: art(
+      '..gg../.gGGg./..GG../.GggG./GgggGG/.GggG./..GG../..GG../.GggG./GgggGG/GgggGG/GgggGG/.GggG./..GG../..GG../.GggG./GgggGG/.GggG./..GG../.GGGG./GGGGGG',
+    ),
+    crest: [
+      art('..GGGGGGGGG../.G.w..w..w.G./G..w..w..w..G/..Wi..g...GG./.Wi..ggg..GG./..Wi.g.g.GGGG'),
+      art('..GGGGGGGGG../.G.w..w..w.G./G..w..w..w..G/.Wi...g...GG./Wi...ggg..GG./.Wi..g.g.GGGG'),
+    ],
+  },
+  'hundredheat-rod': {
+    rim: 'o',
+    track: 'K',
+    rest: 'S',
+    fill: 'g',
+    grain: 'h',
+    weave: WEAVE.scales,
+    mark: 'W',
+    fish: art('..##...../#..###.../##.#####./#########/##.#####./#..###.../..##.....'),
+    cap: art(
+      '...W../..Wi../..II../..jI../.jjj../.VVj../..VVV./..PVV./.PPV../.PrP../..rrP./..orr./.oor../.ooo../..goo./..ggo./.WggW./eeeeee/o.EE.o/..EE../..EE../..mm..',
+    ),
+    crest: [
+      art(
+        '......o....../..o...oo.o.../..oo.ogo.oo../.ogo.oggogo../.oggoggggggo./oggWggWWggWgo/ogWWWWWWWWWgo',
+      ),
+      art(
+        '.........o.../...o.o..oo.../..oo.oo.ogo../..ogogo.ogo../.oggoggggggo./oggWggWWggWgo/ogWWWWWWWWWgo',
+      ),
+      art(
+        '....o......../...oo..o...../..ogo.oo..o../.ogoo.ogo.oo./.oggoggggggo./oggWggWWggWgo/ogWWWWWWWWWgo',
+      ),
+    ],
+  },
+
+  // ------------------------------------------------ Frostspire Reach: bone, felt and ice
+  'sledge-runner-rod': {
+    rim: 'r',
+    track: 'N',
+    rest: 'J',
+    fill: 'I',
+    grain: 'M',
+    weave: WEAVE.slant,
+    mark: 'W',
+    fish: FISH.long,
+    cap: art(
+      '..rrr./.rR.Rr/.r...R/.R..rR/...rR./..rR../.rR.../.rR.../.rR.../.rRrrr/.rRRRR/.rR.../.rR.../.iR.../.iIrrr/.iIRRR/..iIII/...iii',
+    ),
+    crest: [
+      art('.........rr../........r..r./bbbbbbbbbb.r./.r..r..r..r../.R..R..R.r.../iiiiiiiiii...'),
+    ],
+  },
+  'shinbone-rod': {
+    rim: 'H',
+    track: 'z',
+    rest: 'S',
+    fill: 'h',
+    grain: 'Y',
+    weave: WEAVE.cloth,
+    mark: 'g',
+    fish: art('##.....##/#########/#########/#########/##.....##'),
+    cap: art(
+      '.hh.hh/hhhhhh/hhhhhH/.hhhH./..hhH./..hhH./.rrrrr/.RRRRR/.rrrrr/..hhH./..hhH./.rrrrr/.RRRRR/.rrrrr/..hhH./..hhH./.hhhH./hhhhhh/hhhhhH/.hh.HH',
+    ),
+    crest: [
+      art('hh.........hh/hhh.......hhh/hhhhrrhrrhhhh/HhhhrRhRrhhhH/hhhHRRHRRHhhh/hh....r....hh'),
+    ],
+  },
+  'clearpane-rod': {
+    rim: 'i',
+    track: 'N',
+    rest: 'J',
+    fill: 'I',
+    grain: 'M',
+    weave: WEAVE.tiles,
+    mark: 'y',
+    fish: FISH.plain,
+    cap: art(
+      'iiiiii/iggiii/igyipi/iggipp/iiiiii/iIIivv/iIiivi/iIIivv/iiiiii/iooimm/iogimi/iooimm/iiiiii/IIIIII/.iI.iI/.iI..I/..I...',
+    ),
+    crest: [
+      art(
+        '...iiiiiii.../...iggippi.../...igyippi.../...iiiiiii.../...ivvimmi.../...ivvimmi.../..iiiiiiiii..',
+      ),
+      art(
+        '...iiiiiii.../...ippiggi.../...ippigyi.../...iiiiiii.../...immivvi.../...immivvi.../..iiiiiiiii..',
+      ),
+    ],
+  },
+  'slowfrost-rod': {
+    rim: 'I',
+    track: 'x',
+    rest: 'q',
+    fill: 'v',
+    grain: 'I',
+    weave: WEAVE.dots,
+    mark: 'i',
+    fish: FISH.finned,
+    cap: art(
+      '...i../i..i../.i.i.i/..iii./i..i../.i.i.i/..iii./...i../i..I.i/.I.Ii./..II../i..I.i/.IjIj./..jj../..mm../.mWWm./.mWWm./..mm../.jjjj./jIjjIj/.I..I./....I.',
+    ),
+    crest: [
+      art(
+        '......i....../..i..iii..i../...i..i..i.../.i.ii.i.ii.i./..iiiiWiiii../.i.ii.i.ii.i./...i..i..i.../..i..iii..i../......i......',
+      ),
+      art(
+        '......I....../..I..iii..I../...i..i..i.../.I.ii.i.ii.I./..iiiimiiii../.I.ii.i.ii.I./...i..i..i.../..I..iii..I../......I......',
+      ),
+    ],
+  },
+  'fortieth-step-rod': {
+    rim: 'H',
+    track: 'Z',
+    rest: 'c',
+    fill: 'h',
+    grain: 'Y',
+    weave: WEAVE.rungs,
+    mark: 'g',
+    fish: FISH.plain,
+    cap: art(
+      'aa..../aaaaaa/.aaaai/..eeaa/..BBa./..BBa./..cB../..BB../..hh../..cB../..BB../..hh../..cB../..BB../..hh../..cB../..BB../..hh../..rr../.rrrr./..ee..',
+    ),
+    crest: [
+      art(
+        '......G....../.....GGG...../....GyWyG..../....GyyyG..../....GGGGG..../i...........i/iIi.iIi.iIi.i',
+      ),
+      art(
+        '......G....../.....GGG...../....GyyyG..../....GyWyG..../....GGGGG..../i...........i/iIi.iIi.iIi.i',
+      ),
+    ],
+  },
+};

@@ -13,6 +13,7 @@ import {
   VIOLET,
 } from '../ui/palette';
 import { blank, fill, overlay, type Sprite, stamp } from '../ui/pixelArt';
+import { type BarDress, dressed, inksOf } from '../ui/reelDress';
 import type { BossArt } from './BossHud';
 import type { LinePicture } from './BossLine';
 
@@ -56,13 +57,29 @@ const HAND = [
 const shape = (rows: readonly string[], colour: number, flip = false): Sprite =>
   stamp(blank(Math.max(...rows.map((row) => row.length)), rows.length), rows, colour, flip);
 
-/** A box with a dark rim and a cream edge inside it. */
-function frame(width: number, height: number, inside: number): Sprite {
+/** A box with a dark rim and a pale edge inside it. */
+function frame(width: number, height: number, inside: number, edge = CREAM): Sprite {
   const sprite = blank(width, height);
   fill(sprite, 0, 0, width, height, DARK);
-  fill(sprite, 1, 1, width - 2, height - 2, CREAM);
+  fill(sprite, 1, 1, width - 2, height - 2, edge);
   fill(sprite, 2, 2, width - 4, height - 4, inside);
   return sprite;
+}
+
+/**
+ * The bar in a fight, with what the player's rod puts round it. Its colours stay the
+ * fight's own, so that whirlpools, beams and hands read the same with every rod.
+ */
+export function drawDressedLine(
+  dress: BarDress | undefined,
+  seconds: number,
+  ...line: Parameters<typeof drawLine>
+): Sprite {
+  const bar = dress?.bar;
+  if (!dress || !bar) return drawLine(...line);
+  const [width, picture, dark, pulled] = line;
+  const core = drawLine(width, picture, dark, pulled, inksOf(bar).rim);
+  return dressed(core, bar, dress.picture(seconds));
 }
 
 /** The bar in a fight: the grip over the track, with whatever attacks it drawn into the track. */
@@ -72,17 +89,19 @@ export function drawLine(
   dark: boolean,
   /** What everybody pulls against. */
   pulled: readonly string[] = MARK,
+  /** The edge of its frame. */
+  rim = CREAM,
 ): Sprite {
   const sprite = blank(width, GRIP_HEIGHT + GAP + TRACK_HEIGHT);
   const room = width - 4;
-  overlay(sprite, frame(width, GRIP_HEIGHT, NAVY), 0, 0);
+  overlay(sprite, frame(width, GRIP_HEIGHT, NAVY, rim), 0, 0);
   const low = picture.grip < 0.34;
   const filled = Math.round(Math.min(1, Math.max(0, picture.grip)) * room);
   fill(sprite, 2, 2, filled, GRIP_HEIGHT - 4, low ? ORANGE : picture.inside ? GREEN : GOLD);
 
   const top = GRIP_HEIGHT + GAP;
   const tall = TRACK_HEIGHT - 4;
-  overlay(sprite, frame(width, TRACK_HEIGHT, dark ? DARK : NAVY), 0, top);
+  overlay(sprite, frame(width, TRACK_HEIGHT, dark ? DARK : NAVY, rim), 0, top);
   const wide = Math.max(3, Math.round(picture.width * room));
   const left = Math.min(
     Math.max(2 + Math.round((picture.bar - picture.width / 2) * room), 2),

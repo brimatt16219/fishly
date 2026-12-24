@@ -1,7 +1,8 @@
 import type { LinePicture } from '../boss/BossLine';
-import { drawLine } from '../boss/drawLine';
+import { drawDressedLine } from '../boss/drawLine';
 import { BLUE, CREAM, DARK, GOLD, MUTED, NAVY, ORANGE, PALETTE } from '../ui/palette';
 import { blank, fill, overlay, paint, type Sprite, stamp } from '../ui/pixelArt';
+import { type BarDress, REEL_PALETTE } from '../ui/reelDress';
 
 /** Widths in interface pixels, as the boss fights have them. */
 const LINE_WIDEST = 128;
@@ -92,6 +93,8 @@ export class HuntHud {
   private readonly strength = document.createElement('canvas');
   private readonly words = document.createElement('span');
   private readonly drawn = new Map<HTMLCanvasElement, string>();
+  /** What the rod in hand puts round the bar. */
+  dress: BarDress | undefined;
   private pixel = 3;
   private ratio = 1;
   private screenWidth = 0;
@@ -120,14 +123,19 @@ export class HuntHud {
     return Math.max(60, Math.min(most, all - MARGIN * 2));
   }
 
-  private show(canvas: HTMLCanvasElement, key: string, draw: () => Sprite): void {
+  private show(
+    canvas: HTMLCanvasElement,
+    key: string,
+    draw: () => Sprite,
+    palette = PALETTE,
+  ): void {
     if (this.drawn.get(canvas) === key) return;
     this.drawn.set(canvas, key);
-    paint(canvas, draw(), PALETTE, this.pixel, this.ratio);
+    paint(canvas, draw(), palette, this.pixel, this.ratio);
   }
 
   /** The bar the player pulls on, or nothing without a line out. */
-  showLine(picture: LinePicture | undefined, kind: string): void {
+  showLine(picture: LinePicture | undefined, kind: string, seconds = 0): void {
     this.line.hidden = !picture;
     if (!picture) {
       this.drawn.delete(this.line);
@@ -137,9 +145,14 @@ export class HuntHud {
     const { bar, mark, grip, inside, held, attacks, step } = picture;
     const moving = attacks.length > 0 ? Math.floor(step / 2) : 0;
     const key = [bar, picture.width, mark, grip].map((share) => Math.round(share * width));
-    this.show(this.line, [width, ...key, inside, held, moving, kind].join(' '), () =>
-      drawLine(width, picture, false, markOf(kind)),
+    const { dress } = this;
+    this.show(
+      this.line,
+      [width, ...key, inside, held, moving, kind, dress?.key(seconds)].join(' '),
+      () => drawDressedLine(dress, seconds, width, picture, false, markOf(kind)),
+      REEL_PALETTE,
     );
+    dress?.hang(this.line, this.pixel, this.ratio);
   }
 
   showTop(sight: HuntSight | undefined, top: number): void {

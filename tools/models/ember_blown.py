@@ -13,7 +13,7 @@ bubble, at the height and depth given there as `bubble`.
 import math
 
 from kit import model
-from rods import grip, length, reel, ring_on, rod, shaft
+from rods import bent, grip, plate, reel, ring_on, rod, shaft, stick
 
 # In the order of the game data.
 HEARTS = ("beads", "flame", "star", "flower", "pearl", "minnow", "moon")
@@ -236,18 +236,21 @@ def lost_washing(m, v):
 
 @rod("highflier-rod")
 def highflier(m, v):
-    """Two splits of reed bound side by side with string, a kite's bow at the butt and pennants up the shaft."""
-    for side in (-1, 1):
-        for i in range(6):
-            a, b = i / 6, (i + 1) / 6
-            apart = lambda t: side * 0.034 * (1 - t) ** 0.6
-            length(m, 0.042 - 0.006 * a, 0.042 - 0.006 * b, 0.12 + 1.78 * a, 0.12 + 1.78 * b, "reedStem" if i % 2 else "woodPale", 5, apart(a), 0, apart(b), 0)
-    length(m, 0.036, 0.034, 1.6, 1.9, "paintWhite", 5)
+    """Two splits of reed bound with string, and the kite itself at the end, its tail trailing back to the hand."""
+    shaft(m, 0.056, 0.044, ["reedStem", "woodPale"], pieces=6, sides=5)
     grip(m, "canvasBlue", 0.062)
-    for z, colour in ((0.3, "canvasRed"), (0.62, "sunGold"), (0.94, "canvasRed"), (1.26, "sunGold"), (1.56, "canvasRed")):
-        ring_on(m, z, colour, 0.075, 0.07)
-    for i, (z, colour) in enumerate(((0.62, "poolTurquoise"), (0.94, "coralPink"), (1.26, "sunGold"))):
-        m.loft([[(0, -0.05, z - 0.07), (0, -0.05, z + 0.07), (0.02, -0.26, z - 0.02)], [(0.03, -0.05, z - 0.07), (0.03, -0.05, z + 0.07), (0.05, -0.26, z - 0.02)]]).paint(colour)
-    for side in (-1, 1):
-        m.loft([[(0, 0, -0.26), (side * 0.15, 0.1, -0.3), (side * 0.15, -0.1, -0.3)], [(0, 0, -0.3), (side * 0.15, 0.1, -0.34), (side * 0.15, -0.1, -0.34)]]).paint("canvasRed" if side > 0 else "paintWhite")
-    reel(m, "woodPale", "canvasRed", 0.135, 0.22, -0.16)
+    for z in (0.3, 0.62):
+        ring_on(m, z, "canvasRed", 0.075, 0.07)
+    # The kite, in four cloths, on its two spars.
+    nose, wing, tail = 1.78, 1.5, 0.92
+    for side, front, back in ((1, "canvasRed", "poolTurquoise"), (-1, "sunGold", "coralPink")):
+        plate(m, [(nose, 0), (wing, side * 0.42), (wing, 0)], front, 0.08)
+        plate(m, [(wing, 0), (wing, side * 0.42), (tail, 0)], back, 0.08)
+    stick(m, (wing, -0.42), (wing, 0.42), "woodPale", 0.062)
+    # The tail, with a bow for every gust.
+    string = [(0.96, -0.02), (0.8, -0.2), (0.6, -0.32), (0.4, -0.3)]
+    bent(m, string, "paintWhite", 0.046)
+    for (z, y), colour in zip(string[1:], ("canvasRed", "sunGold", "canvasRed")):
+        for side in (-1, 1):
+            plate(m, [(z, y), (z + side * 0.1, y + 0.08), (z + side * 0.1, y - 0.08)], colour, 0.08)
+    reel(m, "woodPale", "canvasRed", 0.11, 0.2, -0.14)
