@@ -1,4 +1,10 @@
-import { type AquariumRules, type FishFood, GREAT_PAGE, isWonder } from '@fishly/content';
+import {
+  type AquariumRules,
+  type FishFood,
+  GREAT_PAGE,
+  isWonder,
+  type Rarity,
+} from '@fishly/content';
 import type { Content } from '@fishly/content/secret';
 import { masteryTier } from './book.ts';
 import { openRooms } from './hall.ts';
@@ -52,6 +58,12 @@ export const emptyStore = (now: number): HallStore => ({
   fedUntil: 0,
 });
 
+/** A wonder counts for as much as a Mythic, in XP as in coins. */
+const xpOf = (rarity: Rarity, rarities: readonly Rarity[]): number =>
+  rarity.wonder
+    ? Math.max(...rarities.filter((one) => !one.wonder).map(({ xp }) => xp))
+    : rarity.xp;
+
 /** What one fish would earn in an hour with no other of its species there. */
 function rateAlone(
   fish: EarningFish,
@@ -80,7 +92,7 @@ function rateAlone(
   const kind = kinds[alike.indexOf(species) % kinds.length];
   return {
     coins: price * income.coins * heavy * special * known * (home ? income.habitat : 1),
-    xp: catchXp(area.baseXp, rarity.xp, false, rules) * income.xp,
+    xp: catchXp(area.baseXp, xpOf(rarity, rarities), false, rules) * income.xp,
     bait: kind === undefined ? {} : { [kind]: hourly },
   };
 }

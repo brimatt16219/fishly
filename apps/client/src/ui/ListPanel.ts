@@ -1,4 +1,3 @@
-import type { tierOf } from '@fishly/content';
 import {
   GameWindow,
   type Page as Laid,
@@ -9,7 +8,7 @@ import {
 import { GEAR_COLORS } from './gearIcons';
 import { KEPT_SPACE } from './keptSpace';
 import type { Sprite } from './pixelArt';
-import { rateFish, rateThing } from './rarity';
+import { type Named, rateName, type ThingKind } from './rarity';
 
 export { KEPT_SPACE };
 
@@ -42,15 +41,11 @@ export interface Detail {
  * what does not fit in three lines is read by pressing the words, which shows
  * the whole of it with its buttons in the foot. So put first what matters most.
  */
-export interface Row {
+export interface Row extends Named {
   /** Tells it from others with the same name. */
   key?: string;
   picture?: HTMLElement | undefined;
   name: string;
-  /** A fish, whose rarity gives the name its colour and mark. */
-  fishId?: string;
-  /** A thing one can own, whose tier does the same. For a style of a look, `lookId`. */
-  thing?: { kind: ThingKind; id: string };
   /** At the right end: a price, a weight, how many. */
   count?: string | HTMLElement | undefined;
   details?: readonly (string | Detail)[];
@@ -68,9 +63,6 @@ export interface Row {
   off?: boolean;
   className?: string;
 }
-
-/** A kind of thing that a row may name. */
-type ThingKind = Parameters<typeof tierOf>[0];
 
 /** The row with the name of what it is about in the colour of its tier. */
 export const ofThing = (kind: ThingKind, id: string, row: Row): Row => ({
@@ -325,8 +317,7 @@ export abstract class ListPanel extends GameWindow {
     const title = document.createElement('span');
     title.className = 'name';
     title.textContent = name;
-    if (fishId !== undefined) rateFish(title, fishId);
-    else if (thing) rateThing(title, thing.kind, thing.id);
+    rateName(title, { fishId, thing });
     lines.append(
       title,
       ...details.map((one) => {

@@ -283,7 +283,22 @@ Experts should be able to name the fish from its movement before the reveal. The
 
 ### Rarity
 
-**Ten tiers for fish, and tiers for things (decided 2026-12-23, task 5.113).** Above Mythic come **Exotic** with a black aura, **Prismatic** with a rainbow one, **Secret** and **Divine.** Rods, bait, bobbers, crafting parts, charms, boats, looks and decorations have the same tiers and colours, with **Trash** below Common for things alone; a fish is never trash. No fish that exists changes its tier or price. What stands below of six rarities is how it is until then.
+**Ten tiers for fish, and tiers for things (decided 2026-12-23, task 5.113).** Above Mythic come **Exotic** with a black aura, **Prismatic** with a rainbow one, **Secret** and **Divine.** Rods, bait, bobbers, crafting parts, charms, boats, looks and decorations have the same tiers and colours, with **Trash** below Common for things alone; a fish is never trash. No fish that exists changes its tier or price.
+
+**Built (task 5.113; the numbers are proposed): the four past Mythic are wonders.** Luck alone brings one, and nobody needs one: a wonder stands under its page in the book and is not counted on it, and no page, prize, rod, errand, part or weekly job may ask for one (the content check refuses it). It comes only to a line in a hand, never into a trap, a net or a bird, no outline is ever its own, and its chance is taken from the Common fish of the one water it lives in, so that no other fish is a hair rarer for it. In a hall it earns what a Mythic does.
+
+| Wonder              | Tier      | Where                                     | Weight, kg | Worth, about | Prefers          |
+| ------------------- | --------- | ----------------------------------------- | ---------- | ------------ | ---------------- |
+| Blackdamp           | Exotic    | Warm Shore and Slowfire, Emberjaw Caldera | 40 to 160  | 7,500        | Dusk, night      |
+| Sundog              | Prismatic | Under the Floes, Frostspire Reach         | 30 to 120  | 10,000       | Dawn, day; clear |
+| Last Ferry Home     | Secret    | The harbour of Lanternquay, for any rod   | 5 to 9.5   | 12,000       | Night            |
+| Undelivered Morning | Divine    | The melted sky, Frostspire Reach          | 60 to 240  | 25,000       | Night, dawn      |
+
+Each tier has an aura of its own whatever the fish wears: black with a thin cold rim that shows on a night sea, seven bands of colour that run outward, moonlight with signs in it and what the fish was a moment ago, and a sunrise. It is held up for 8 to 12 seconds, two to three of them before its card, has a sound that nothing else makes and is told in chat; a Secret or a Divine one also puts a banner before the whole sea. A fish may carry one true fact (`fact`), told in the book once it is caught.
+
+**Built (task 5.113): the tier of a thing follows from the climb, and nobody writes one down** (`packages/content/src/tiers.ts`). The eight areas have the first eight tiers, from Common at Lanternquay to Prismatic in the Godsdeep, and a thing has the tier of where on that climb somebody comes by it: by its level, or, for what is only looks, by when a tenth of all the coins earned so far would pay for it, or by what earns it, in hours of fishing. What is seldom found, comes by luck or is won from a boss stands a step or two higher. Rods, bait, bobbers, charms, parts, relics, boats, bags, traps, nets, decorations and every style of a look have one. The name of a thing stands in its tier's colour with its mark in the bag, the shops, at the bench, in trades, at the altar, the kiln, the wardrobe, in the hall, on the catch card, on the player panel and in chat. All eleven colours have a contrast of at least 4.5 on the panels, measured by a test. A tier changes nothing that a thing does.
+
+**Trash** is two new things, a Bent Hook and an Odd Boot, beside one fish in 30 at Lanternquay and out at sea. Neither is a prize or in a chest; the bench turns four hooks into five Silver Minnows and three boots into twenty Lugworms. Nothing that players own already became Trash.
 
 Split for one launch area of 17 species (it was 19 until the two trap creatures were dropped, 2026-12-22):
 
@@ -308,6 +323,10 @@ Proposed chance of each tier on a plain cast, and the most that luck can raise i
 | Epic      | 2.4%         | 6%             | 6                       |
 | Legendary | 0.5%         | 1.5%           | 15                      |
 | Mythic    | 0.1%         | 0.4%           | 40                      |
+| Exotic    | 1 in 2,500   | twice that     | 60                      |
+| Prismatic | 1 in 5,000   | twice that     | 80                      |
+| Secret    | 1 in 10,000  | twice that     | 100                     |
+| Divine    | 1 in 25,000  | twice that     | 150                     |
 
 When a water has no fish of a tier that the rod can hook, that tier's chance is shared among the rest. Lanternquay's base XP is 19, the open sea's 22, Coral Steps' 26 and Mistmere Fen's 28. A catch whose reel progress never drops pays one and a half times the XP.
 
@@ -820,6 +839,10 @@ Lessons kept from Fisch: natural variants stay modest and the strong ones belong
 | Epic      | 222 to 240 |
 | Legendary | 764 to 900 |
 | Mythic    | 5,000      |
+| Exotic    | 7,500      |
+| Prismatic | 10,000     |
+| Secret    | 12,000     |
+| Divine    | 25,000     |
 
 So a new water earns more only by holding more of the big, rare fish. How the later areas reach the coins an hour in section 7 under this rule is open until each is written: better rods, more casts an hour and more rare fish all count toward it.
 

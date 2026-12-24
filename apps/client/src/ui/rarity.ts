@@ -65,6 +65,9 @@ const SIZE = 7;
 /** Screen pixels in each pixel of a mark, in CSS pixels. */
 const SCALE = 2;
 
+/** A kind of thing with a name to colour. A key thing and the like have no tier, and stay as they are. */
+export type ThingKind = Parameters<typeof tierOf>[0];
+
 const isTier = (tier: string): tier is TierId => tier in MARKS;
 
 const RARITY_OF = new Map(FISH.map(({ id, rarity }) => [id, rarity as string]));
@@ -121,15 +124,27 @@ export const rateFish = <T extends HTMLElement>(line: T, fishId: string): T =>
   rate(line, rarityOfFish(fishId));
 
 /** The same for a line that names a rod, a bait, a part or anything else one can own. */
-export const rateThing = <T extends HTMLElement>(
-  line: T,
-  kind: Parameters<typeof tierOf>[0],
-  id: string,
-): T => rate(line, tierOf(kind, id));
+export const rateThing = <T extends HTMLElement>(line: T, kind: ThingKind, id: string): T =>
+  rate(line, tierOf(kind, id));
 
 /** The same for a line that names a style of a part of the player's look. */
 export const rateLook = <T extends HTMLElement>(line: T, part: LookStylePart, style: string): T =>
   rate(line, tierOfLook(part, style));
+
+/**
+ * What a row, a cell or a card names. Whatever shows names of fish and of things hands this
+ * over and need not know of tiers.
+ */
+export interface Named {
+  /** A fish, by its species. */
+  fishId?: string | undefined;
+  /** A thing one can own. For a style of a look the id is `lookId`. */
+  thing?: { kind: ThingKind; id: string } | undefined;
+}
+
+/** Gives a name the colour and the mark of what it names, whichever that is, or neither. */
+export const rateName = <T extends HTMLElement>(line: T, { fishId, thing }: Named): T =>
+  fishId !== undefined ? rateFish(line, fishId) : rate(line, thing && tierOf(thing.kind, thing.id));
 
 /** The name in a row of a list, coloured by the fish that it names. */
 export function rateRow<T extends HTMLElement>(row: T, fishId: string): T {
@@ -139,11 +154,7 @@ export function rateRow<T extends HTMLElement>(row: T, fishId: string): T {
 }
 
 /** The same for a row that names a thing. */
-export function rateThingRow<T extends HTMLElement>(
-  row: T,
-  kind: Parameters<typeof tierOf>[0],
-  id: string,
-): T {
+export function rateThingRow<T extends HTMLElement>(row: T, kind: ThingKind, id: string): T {
   const name = row.querySelector<HTMLElement>('.name');
   if (name) rateThing(name, kind, id);
   return row;
