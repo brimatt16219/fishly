@@ -10,6 +10,7 @@ import {
   ChartSheet,
   chartSteps,
   type Known,
+  LEAST_ACROSS,
   onChart,
   placePicture,
   putPlayer,
@@ -66,7 +67,8 @@ describe('the sea chart', () => {
     SEA.places.forEach((one, i) => {
       for (const other of SEA.places.slice(i + 1)) {
         const apart = Math.hypot(one.x - other.x, one.z - other.z) / metres;
-        const half = ({ radius }: { radius: number }) => Math.max(6.3, radius / metres);
+        const half = ({ radius }: { radius: number }) =>
+          Math.max(LEAST_ACROSS / 2, radius / metres);
         expect(apart, `${one.id} and ${other.id}`).toBeGreaterThan(half(one) + half(other));
       }
     });
