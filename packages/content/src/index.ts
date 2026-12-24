@@ -40,6 +40,7 @@ import { STOPCLOCK_FISH } from './fish/stopclock.ts';
 import { SWELTER_FISH } from './fish/swelter.ts';
 import { SWELTER_BASIN_FISH } from './fish/swelterBasin.ts';
 import { SWELTER_HUFF_FISH } from './fish/swelterHuff.ts';
+import { WAYFARER_FISH } from './fish/wayfarers.ts';
 import { WEIGHHOUSE_FISH } from './fish/weighhouse.ts';
 import { WHISTLING_ARCHES_FISH } from './fish/whistlingArches.ts';
 import { WINDFALL_ORCHARD_FISH } from './fish/windfallOrchard.ts';
@@ -258,6 +259,14 @@ export { TOWNS } from './towns.ts';
 export { TOWNSFOLK } from './townsfolk.ts';
 export type * from './tradeTypes.ts';
 export { NETS, TRAPS } from './traps.ts';
+export {
+  type Hearsay,
+  type Stop,
+  TRAVEL_PAGE,
+  TRAVELS,
+  type Traveller,
+  type TravelRules,
+} from './travellers.ts';
 export type {
   AquariumRules,
   Area,
@@ -436,4 +445,5 @@ export const FISH: readonly FishSpecies[] = [
   ...WEIGHHOUSE_FISH,
   ...RAFTMARKET_FISH,
   ...GREAT_FISH,
+  ...WAYFARER_FISH,
 ];

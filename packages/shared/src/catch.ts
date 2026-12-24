@@ -64,6 +64,10 @@ export interface CatchConditions {
   poured?: number;
   /** Nothing holds the line: a trap or a net, which no wonder ever goes into. */
   unheld?: true;
+  /** Fish on their way that are in this water today, by id (`travellers.ts`). */
+  visitors?: readonly string[];
+  /** Schools that swim about where the bobber is, which draw what lives on them. */
+  prey?: readonly OutlineId[];
   /** Nobody knows what the sky was, as with a trap (`likings.ts`). */
   skyless?: true;
   /** The great fish of a hunt have a base XP each, in place of their area's. */
@@ -111,7 +115,9 @@ export interface Catch {
  * beside the others of their rarity, and no rarity is likelier for it. Only a great one
  * adds a little luck, which counts with all the other luck of the moment.
  *
- * A wonder is put into the finished table: its chance is out of all casts there, and comes
+ * Beside a school of small ones what lives on them is a little likelier, whatever its rarity.
+ *
+ * A wonder is put into the finished table, and so is a traveller on its day there: its chance is out of all casts there, and comes
  * from the Common fish beside it alone. No other fish is a hair rarer for it.
  *
  * A species that bites only at some moment is left out at every other, and
@@ -160,39 +166,63 @@ export function catchTable(content: Content, conditions: CatchConditions): Catch
   makeRoom(content, local, parts, without);
   drawWithBait(content, conditions.bait, conditions.gear?.baitStronger ?? 1, local, parts);
   drawAsSeen(content, conditions, local, parts);
+  drawHunters(content, conditions, local, parts);
   const all = parts.reduce((sum, part) => sum + part, 0);
   const table = local.map((fish, index) => ({ fish, chance: (parts[index] ?? 0) / all }));
   const wonders = hooked.filter(({ rarity }) => isWonder(rarity));
-  return wonders.length === 0 ? table : withWonders(content, conditions, luck, table, wonders);
+  const seldom = [
+    ...wondersNow(content, conditions, luck, wonders),
+    ...visitorsNow(content, conditions),
+  ];
+  return seldom.length === 0 ? table : withSeldom(table, seldom);
 }
 
-/** The table with the wonders of the water in it, at the cost of its Common fish. */
-function withWonders(
+/** How much likelier the bait on the hook makes a fish: 1 for one that does not care for it. */
+function drawnBy(content: Content, conditions: CatchConditions, fish: FishSpecies): number {
+  const bait = content.baits.find(({ id }) => id === conditions.bait);
+  if (!bait || !secretOf(content, fish).prefers.bait?.includes(bait.id)) return 1;
+  return 1 + ((bait.draw ?? 0) * (conditions.gear?.baitStronger ?? 1)) / 100;
+}
+
+/** Each wonder that lives here, with its chance out of all casts. */
+const wondersNow = (
   content: Content,
   conditions: CatchConditions,
   luck: number,
-  table: readonly CatchChance[],
   wonders: readonly FishSpecies[],
-): CatchChance[] {
-  const { odds, baits } = content;
-  const bait = baits.find(({ id }) => id === conditions.bait);
-  const wanted = wonders.map((fish): CatchChance => {
-    const likes = bait && secretOf(content, fish).prefers.bait?.includes(bait.id);
-    const drawn = likes ? 1 + ((bait.draw ?? 0) * (conditions.gear?.baitStronger ?? 1)) / 100 : 1;
-    const { most } = odds.tiers[fish.rarity];
+): CatchChance[] =>
+  wonders.map((fish) => {
+    const { odds } = content;
     const plain = wonderChance(odds, fish.rarity, luck) * suits(content, fish, conditions);
-    return { fish, chance: Math.min(most, plain * drawn) };
+    const chance = plain * drawnBy(content, conditions, fish);
+    return { fish, chance: Math.min(odds.tiers[fish.rarity].most, chance) };
   });
+
+/** The same of each traveller that is here today. Only a line brings one up. */
+function visitorsNow(content: Content, conditions: CatchConditions): CatchChance[] {
+  const { visitors = [], unheld, rod } = conditions;
+  if (unheld) return [];
+  return visitors.flatMap((id) => {
+    const fish = content.fish.find((one) => one.id === id);
+    if (!fish || !canHook(fish, rod.strength)) return [];
+    const plain = content.travellerOdds[fish.rarity] ?? 0;
+    const chance = plain * suits(content, fish, conditions) * drawnBy(content, conditions, fish);
+    return [{ fish, chance }];
+  });
+}
+
+/** The table with what is seldom there in it, at the cost of the Common fish of the water alone. */
+function withSeldom(table: readonly CatchChance[], seldom: readonly CatchChance[]): CatchChance[] {
   const isCommon = ({ fish }: CatchChance): boolean => fish.rarity === 'common';
   const sum = (list: readonly CatchChance[]): number =>
     list.reduce((total, { chance }) => total + chance, 0);
   const common = sum(table.filter(isCommon));
-  // Where next to nothing Common bites there is as good as no wonder either.
-  const share = Math.min(1, common / 2 / sum(wanted));
-  const left = common > 0 ? 1 - (sum(wanted) * share) / common : 1;
+  // Where next to nothing Common bites there is as good as nothing seldom either.
+  const share = Math.min(1, common / 2 / sum(seldom));
+  const left = common > 0 ? 1 - (sum(seldom) * share) / common : 1;
   return [
     ...table.map((one) => (isCommon(one) ? { ...one, chance: one.chance * left } : one)),
-    ...wanted.map((one) => ({ ...one, chance: one.chance * share })),
+    ...seldom.map((one) => ({ ...one, chance: one.chance * share })),
   ];
 }
 
@@ -223,7 +253,9 @@ export function rollCatch(
   );
 
   const rarity = content.rarities.find((entry) => entry.id === fish.rarity);
-  const area = content.areas.find((entry) => entry.id === fish.area);
+  // A traveller is worth what the waters it is in are.
+  const where = conditions.visitors?.includes(fish.id) ? conditions.area : fish.area;
+  const area = content.areas.find((entry) => entry.id === where);
   if (!rarity || !area) throw new Error(`Fish ${fish.id} names a rarity or area that is missing`);
 
   const baseXp = conditions.hunt?.baseXp ?? area.baseXp;
@@ -330,6 +362,21 @@ function drawAsSeen(
   local.forEach(({ rarity }, i) => {
     const { before, after } = sums.get(rarity) ?? { before: 1, after: 1 };
     if (after > 0) parts[i] = ((parts[i] ?? 0) * before) / after;
+  });
+}
+
+/** Raises the parts of the fish that live on a school that is about, in place: it is a little likelier, and all others a hair less so. */
+function drawHunters(
+  { hunters }: Content,
+  { prey = [] }: CatchConditions,
+  local: readonly FishSpecies[],
+  parts: number[],
+): void {
+  if (prey.length === 0) return;
+  local.forEach(({ id }, i) => {
+    if (hunters.eats[id]?.some((one) => prey.includes(one))) {
+      parts[i] = (parts[i] ?? 0) * hunters.likelier;
+    }
   });
 }
 

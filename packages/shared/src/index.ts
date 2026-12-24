@@ -802,6 +802,7 @@ export {
   type TrapView,
 } from './trapMessages.ts';
 export { type TrapSet, trapAfter, trapHolds } from './traps.ts';
+export { abroad, stopOf, visitorsTo } from './travellers.ts';
 export {
   type CoatConditions,
   coatChances,

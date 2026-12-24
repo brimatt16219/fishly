@@ -54,6 +54,8 @@ export interface When {
   which?: string;
   /** The first time they talk, or the first after a week or more. */
   met?: 'first' | 'long';
+  /** A fish that travels, by its species: the line may have `{where}` it is today, and `{next}` for tomorrow. */
+  traveller?: string;
   /** A friend of theirs stands by. */
   friend?: true;
 }

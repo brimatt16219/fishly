@@ -13,6 +13,7 @@ import {
   SEASONS,
   type Season,
   type Swap,
+  TRAVEL_PAGE,
   WEATHERS,
   type WeekNeed,
   WINCHES,
@@ -160,6 +161,7 @@ import {
   turnWeather,
   unearnedParts,
   variantOf,
+  visitorsTo,
   WalkMap,
   type WeatherNow,
   type WeekEvent,
@@ -1212,7 +1214,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           ...this.orchard.under(x, z, seconds(), sooner.wait),
           ...hunted,
         };
-        return { ...whole, ...this.passerFor(id, whole, x, z) };
+        return { ...whole, ...this.passerFor(id, whole, x, z), ...this.aboutFor(whole, x, z) };
       },
       show: (sight) => this.show(id, sight),
       holding: () => this.hunts.hasLine(id),
@@ -2603,6 +2605,14 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const seen = this.passers.tempt(id, x, z, seconds(), this.flight);
     if (!seen) return {};
     return { seen, wait: Math.min(wait, islandSettings.content.passerOdds.wait) };
+  }
+
+  /** What else a cast is told of its water: the fish that travel and are here today, and the schools about it. */
+  private aboutFor(water: Water, x: number, z: number): Pick<Water, 'visitors' | 'prey'> {
+    if (water.hunt || water.lone) return {};
+    const visitors = visitorsTo(islandSettings.content.travels, water, Date.now());
+    const prey = this.passers.schoolsNear(x, z, seconds() + this.flight);
+    return { ...(visitors.length > 0 && { visitors }), ...(prey.length > 0 && { prey }) };
   }
 
   /** Twice a second: fish come and go, and whoever is near hears of those. */
@@ -4762,6 +4772,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     // What comes up in traps alone, or with a bird, is no place to send anybody with a line.
     fished.delete(traps.only.area);
     fished.delete(bird.only.area);
+    fished.delete(TRAVEL_PAGE);
     const boat = bag.ownsBoat;
     const open = weekAreas(areas, { fished, level: host.level, boat });
     const heatproof = bag.hasHeatproof;

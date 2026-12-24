@@ -45,6 +45,8 @@ export interface Noticed {
   huntsHere: readonly string[];
   huntsOver: readonly string[];
   friend: boolean;
+  /** Where each fish that travels is today and will be tomorrow, by its species (`travellers.ts`). */
+  abroad?: Readonly<Record<string, { where: string; next: string }>>;
 }
 
 /** What is between one person and a player: days since they last talked, or nothing if they never have. */
@@ -123,6 +125,7 @@ export function isTime(when: When, now: Noticed, known: Known, facts: FishFacts)
     const near = when.hunt === 'here' ? now.huntsHere : now.huntsOver;
     if (when.which === undefined ? near.length === 0 : !near.includes(when.which)) return false;
   }
+  if (when.traveller !== undefined && !now.abroad?.[when.traveller]) return false;
   if (when.met === 'first' && known.days !== undefined) return false;
   if (when.met === 'long' && (known.days ?? 0) < LONG_DAYS) return false;
   return !when.friend || now.friend;
@@ -148,6 +151,7 @@ const TELLING: Readonly<Record<keyof When, number>> = {
   bobber: 9,
   owns: 8,
   been: 7,
+  traveller: 7,
   weather: 6,
   season: 4,
   time: 3,
@@ -187,8 +191,14 @@ export function whatToSay(
   return fit.find((say) => !said.includes(say)) ?? fit.find((say) => say !== said.at(-1));
 }
 
-/** The words of a line, with the player's own number where it has a place for one. */
-export function inWords(words: string, when: When, numbers: Noticed['numbers']): string {
+/** The words of a line, with the player's own number where it has a place for one, and where a traveller is. */
+export function inWords(
+  words: string,
+  when: When,
+  { numbers, abroad }: Pick<Noticed, 'numbers' | 'abroad'>,
+): string {
+  const on = when.traveller === undefined ? undefined : abroad?.[when.traveller];
+  if (on) return words.replaceAll('{where}', on.where).replaceAll('{next}', on.next);
   if (!when.number) return words;
   return words.replaceAll('{n}', numbers[when.number.of].toLocaleString('en-GB'));
 }

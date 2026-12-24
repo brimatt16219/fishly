@@ -15,6 +15,7 @@ import {
   RARITIES,
   type TellsOf,
   TITLES,
+  TRAVELS,
   VARIANTS,
   WEATHER,
 } from '@fishly/content';
@@ -127,6 +128,22 @@ const namesOf = (all: readonly { id: string; name: string }[], ids: readonly str
 const fruitNames = (ids: readonly string[]): string[] =>
   namesOf(ORCHARD.fruits, ids).map((name) => name.toLowerCase());
 
+const travellerOf = (fishId: string) => TRAVELS.travellers.find(({ fish }) => fish === fishId);
+const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+/** Caught as often as this, its whole round is known. */
+const KNOWS_ROUND = 3;
+
+/** Where a fish that travels goes: that people hear of it at first, and in the end every day of its week. */
+export function roundLines(fishId: string, catches: number): string[] {
+  const traveller = travellerOf(fishId);
+  if (!traveller) return [];
+  if (catches < KNOWS_ROUND) {
+    const more = catches > 0 ? ` Its round: told at ${KNOWS_ROUND} caught.` : '';
+    return [`In another water every day of the week. People hear where it is.${more}`];
+  }
+  return traveller.round.map(({ where }, day) => `${WEEKDAYS[day] ?? ''}: ${where}`);
+}
+
 /**
  * What it likes, one line for each thing the book tells, and after how many catches it
  * tells the next. Until all is told there is the riddle.
@@ -201,7 +218,7 @@ export function entryLines(entry: BookEntry): string[] {
           ? 'in its pour'
           : 'now';
     lines.push(`Chance ${when}, with your gear: ${waters.join(', ')}`);
-  } else {
+  } else if (!travellerOf(entry.fishId)) {
     lines.push(`Exact odds: shown at ${at(reveal.odds)} caught`);
   }
   const { quickReel, sale, title } = BOOK;
@@ -458,13 +475,14 @@ export class BookPanel extends ListPanel {
     if (entry) {
       const looks = looksCaught(entry);
       if (looks.length > 1) body.push(this.lookRow(looks));
-      const own = entryLines(entry);
+      const own = [...entryLines(entry), ...roundLines(species.id, entry.catches)];
       // A great fish has a page of its own to read, and nothing to say of hours, baits and odds.
       const rest = great.length > 0 ? own.filter((words) => !OF_WATERS.test(words)) : own;
       body.push(...[...great, ...rest].map((words) => this.text(words)));
       if (species.fact) body.push(this.text(species.fact, 'label'));
     } else {
-      body.push(this.text(species.hint), ...great.map((words) => this.text(words, 'label')));
+      const more = [...great, ...roundLines(species.id, 0)];
+      body.push(this.text(species.hint), ...more.map((words) => this.text(words, 'label')));
     }
     return {
       title: entry ? species.name : 'Not yet caught',

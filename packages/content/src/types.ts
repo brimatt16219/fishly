@@ -39,7 +39,7 @@ import type { Inside } from './insideTypes.ts';
 import type { LampRules } from './lampTypes.ts';
 import type { Dye } from './maps/dyes.ts';
 import type { FruitId } from './orchard.ts';
-import type { PasserOdds, PasserRules } from './passerTypes.ts';
+import type { HunterRules, PasserOdds, PasserRules } from './passerTypes.ts';
 import type { JobRules, PostRules, Town } from './postTypes.ts';
 import type { PourRules } from './pourTypes.ts';
 import type { CrustRules } from './slagwaterTypes.ts';
@@ -47,6 +47,7 @@ import type { SocialRules } from './socialTypes.ts';
 import type { RainClock } from './swelterTypes.ts';
 import type { Pose, Reply, Say, SomeFish } from './talkTypes.ts';
 import type { RaftmarketRules, StopclockRules, WeighhouseRules } from './tradeTypes.ts';
+import type { TravelRules } from './travellers.ts';
 import type { ArchesRules, DawdlerRules } from './wanderTypes.ts';
 
 export type * from './birdTypes.ts';
@@ -99,6 +100,7 @@ export const AREA_IDS = [
   'swelter',
   'lashings',
   'great-fish',
+  'wayfarers',
 ] as const;
 export type AreaId = (typeof AREA_IDS)[number];
 
@@ -1235,6 +1237,10 @@ export interface Content {
   /** Fish one can see, in every other water. */
   passers: PasserRules;
   passerOdds: PasserOdds;
+  hunters: HunterRules;
+  travels: TravelRules;
+  /** The chance of a traveller where it is that day, out of all casts, by its rarity. */
+  travellerOdds: Readonly<Partial<Record<RarityId, number>>>;
   hold: HoldRules;
   crust: CrustRules;
   /** The jugs of Swelter, and the Basin they are poured into. */

@@ -11,6 +11,7 @@ import {
   type Season,
   type TellsOf,
   type TimeOfDay,
+  TRAVEL_PAGE,
   type Weather,
 } from '@fishly/content';
 import type { Content } from '@fishly/content/secret';
@@ -201,7 +202,8 @@ export function bookEntry(content: Content, record: BookRecord, now: BookConditi
     );
     if (all.length > 0) entry.outlines = [...new Set(all)];
   }
-  if (tier >= reveal.odds) {
+  // One that travels has no water to have odds in. Its page tells its round instead.
+  if (tier >= reveal.odds && species.area !== TRAVEL_PAGE) {
     entry.odds = secret.habitats.map((habitat) => {
       // One that bites only while the bell rings is shown as if it rang.
       const past = secret.only !== undefined;

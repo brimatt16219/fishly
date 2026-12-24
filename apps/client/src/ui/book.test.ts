@@ -3,7 +3,7 @@ import type { BookEntry, CaughtFish } from '@fishly/shared';
 import { describe, expect, it } from 'vitest';
 import { silhouette } from '../fish/sprite';
 import { catchLines, catchStamp } from '../fishing/format';
-import { either, entryLines, likingLines, looksCaught, percent } from './BookPanel';
+import { either, entryLines, likingLines, looksCaught, percent, roundLines } from './BookPanel';
 
 const entry = (change: Partial<BookEntry> = {}): BookEntry => ({
   fishId: 'kelp-wrasse',
@@ -64,6 +64,18 @@ describe('the book', () => {
     const all = likingLines(entry({ riddle, prefers: { ...prefers, weather: [], season: [] } }));
     expect(all).toHaveLength(4);
     expect(all).not.toContain(riddle);
+  });
+
+  it('tells the round of a fish that travels once it is known, and no odds', () => {
+    expect(roundLines('pier-darter', 9)).toEqual([]);
+    expect(roundLines('journeyman-salmon', 0)).toEqual([
+      'In another water every day of the week. People hear where it is.',
+    ]);
+    const known = roundLines('journeyman-salmon', 3);
+    expect(known).toHaveLength(7);
+    expect(known[0]).toBe('Monday: in the harbour of Lanternquay');
+    const lines = entryLines({ ...entry(), fishId: 'journeyman-salmon' });
+    expect(lines.some((words) => words.startsWith('Exact odds'))).toBe(false);
   });
 
   it('promises quick-reel only for fish that can have it', () => {

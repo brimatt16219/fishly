@@ -3,6 +3,7 @@ import { INSIDE_ROOMS } from './insides/index.ts';
 import { MOTHS } from './moths.ts';
 import { LARGE_PLACES } from './places/large.ts';
 import { isWonder } from './rarities.ts';
+import { TRAVEL_PAGE } from './travellers.ts';
 import {
   AREA_IDS,
   type AuraKind,
@@ -77,6 +78,7 @@ import { checkSlagwater } from './validateSlagwater.ts';
 import { checkSocial } from './validateSocial.ts';
 import { checkTiers, checkWonders } from './validateTiers.ts';
 import { checkTrade } from './validateTrade.ts';
+import { checkTravels } from './validateTravels.ts';
 import { checkWander } from './validateWander.ts';
 import { checkWares } from './validateWares.ts';
 
@@ -135,6 +137,7 @@ export function validate(content: Content): string[] {
   checkBosses(content, problems);
   checkHunts(content, problems);
   checkGear(content, problems);
+  checkTravels(content, problems);
   checkAltarAndWeek(content, problems);
   for (const { id, needs } of content.recipes) {
     if (needs) checkEarn(new Entry(`Recipe ${show(id)}`, problems), needs, content);
@@ -792,7 +795,7 @@ function checkSecrets({ fish, areas, secrets, rods, beds }: Content, problems: s
     for (const habitat of area.habitats) {
       if (area.id === beds.area && bloomWaters(beds).includes(habitat.id)) continue;
       // In a hunt there is nothing to catch but what came by.
-      if (area.id === GREAT_AREA) continue;
+      if (area.id === GREAT_AREA || area.id === TRAVEL_PAGE) continue;
       const always = local.some((species) => {
         const secret = secrets[species.id];
         return (
@@ -1428,7 +1431,7 @@ function cornersFinite(corners: readonly Corner[]): boolean {
  */
 function checkMaps({ maps, areas, traps, bird }: Content, problems: string[]): void {
   // Pages of the book that are no place: for what comes up in traps, or with the bird, and for the great fish.
-  const NO_PLACE: readonly string[] = [traps.only.area, bird.only.area, GREAT_AREA];
+  const NO_PLACE: readonly string[] = [traps.only.area, bird.only.area, GREAT_AREA, TRAVEL_PAGE];
   // An area is fished once it has waters, and from then on it needs a map.
   for (const area of areas) {
     const mapped = maps.some(

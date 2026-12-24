@@ -109,6 +109,9 @@ export interface Water {
   poured?: number;
   /** It came down beside a fish that swims by, of this outline, which turns to it. */
   seen?: OutlineId;
+  /** Fish on their way that are here today, by id, and the outlines of schools about the bobber. */
+  visitors?: readonly string[];
+  prey?: readonly OutlineId[];
   /** A great fish is what takes the hook here. */
   hunt?: GreatWater;
 }

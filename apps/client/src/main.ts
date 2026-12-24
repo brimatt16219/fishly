@@ -73,6 +73,7 @@ import {
   TOWNSFOLK,
   type Townsperson,
   TRAPS,
+  TRAVELS,
   VARIANTS,
   WARES,
   type WareStand,
@@ -85,6 +86,7 @@ import {
 } from '@fishly/content';
 import { BLUFF, BLUFF_CLOUD, FLATS, KITEHOOK_AT } from '@fishly/content/lanternquay';
 import {
+  abroad,
   anvilNext,
   ashoreFrom,
   type BirdView,
@@ -2955,6 +2957,7 @@ async function start(): Promise<void> {
       huntsHere: heardOf.here,
       huntsOver: heardOf.over,
       friend: near.some(({ id }) => socialMade?.people.isFriend(id)),
+      abroad: abroad(TRAVELS, Date.now()),
     };
   };
   const noticing = new Noticing({ now: noticed, known: (person) => questLog.known(person) });
