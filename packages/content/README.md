@@ -345,7 +345,7 @@ says: [
 | `gather`                       | Does several `parts` in any order, each ticked off in the quest book. A part is any of `talk`, `bring`, `show`, `catch`, `visit`, `emote`, `still` and `net`                |
 | `net`, `sail`, `lull`, `lamps` | What one does in one place only: moths, the arches, the giant's lullaby, the lamplighter's round                                                                            |
 | `dive`                         | Has the diving bird bring up so many fish                                                                                                                                   |
-| `persuade`                     | Talks somebody round, in rounds of answers. See below |
+| `persuade`                     | Talks somebody round, in rounds of answers. See below                                                                                                                       |
 
 A step already in the game keeps its place in its quest, and a part its `id`: players are in the middle of them.
 
