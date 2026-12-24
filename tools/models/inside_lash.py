@@ -268,6 +268,7 @@ def bill_guest_up(m, v):
 @person("tabb")
 def tabb(m, v):
     """Nathaniel Tabb: an apron, a cloth, and a pen behind an ear that is no longer there on Tuesdays."""
+    m.cylinder(0.2, 0.012, 8).at(0.05, 0, 0.02).paint("poolFilm")
     m.lathe([(0.08, 0.14), (0.28, 0.24), (0.4, 0.42), (0.34, 0.6), (0.28, HIP + 0.1)], 9).paint("ghostCloth")
     body(m, "moonWhite", width=0.56, depth=0.34)
     m.box(0.42, 0.9, 0.04).at(0, 0.34, 0.24).tilt(x=-5).paint("spiritPale")
@@ -296,6 +297,7 @@ def tabb_head(m, v):
 @person("simeon")
 def simeon(m, v):
     """Simeon Owens: thin, buttoned to the neck, one hand held out flat with four pennies in it."""
+    m.cylinder(0.2, 0.012, 8).at(0.05, 0, 0.02).paint("poolFilm")
     m.lathe([(0.06, 0.12), (0.2, 0.22), (0.3, 0.42), (0.24, HIP + 0.1)], 8).paint("ghostWall")
     body(m, "ghostWall", width=0.42, depth=0.28)
     m.box(0.46, 0.12, 0.32).at(0, HIP + 0.5, 0).paint("ghostCloth")
