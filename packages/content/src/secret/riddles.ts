@@ -18,6 +18,7 @@ export const RIDDLES: RiddleWords = {
     'dawn+night': 'in the hours that nobody counts',
     'day+dusk': 'between lunch and lamplight',
     'dusk+night': 'once the lamps are lit',
+    'day+night': 'at noon and at midnight, and never in between',
     'dawn+dusk+night': 'at any hour but a respectable one',
     'dawn+day+dusk': 'for as long as it can see its own tail',
   },
