@@ -4,6 +4,29 @@ Task 5.114, 2026-12-24. The owner chose some sixty places, people and kinds of q
 
 **Measure of work:** 1 is Coral Steps with everything in it. All numbers of work, size and fish are guesses from descriptions.
 
+## What the owner decided (2026-12-24)
+
+All eight questions of section 6 are answered. **Where the text below says otherwise, this holds.**
+
+| # | Question | Decided |
+| --- | --- | --- |
+| 1 | When to open | **Only when all of it is done,** waves 0 to 8 and the rest of the milestone. The line in section 5 is not drawn |
+| 2 | The villain | "Choose answer most like fisch and lets go down fisch route." There, every place has a story of its own, no one stands behind them all, and one villain is talked round in one scene of one quest. So **no villain for the whole game** |
+| 3 | The end of the giants | "Lets use most fisch like answer." There, a great beast is never done with and always comes back. So **the last of the eight stays awake,** nods, and wakes again, as it was planned before; the story of the eight never quite closes |
+| 4 | The four festivals | **At home:** Lanternquay itself is dressed up, one festival at a time. No place in the sea for them |
+| 5 | People who walk | Only those who go about their day. Whoever speaks stays where they are |
+| 6 | Fish | About 855 |
+| 7 | What everybody builds | The Half-Made Island, and each finished work stays in the sea for good; two are ready before the opening |
+| 8 | Casting into sand | Yes, at the Upturned Glass and nowhere else |
+
+**What follows from 2.** The twelve towns keep their worries, tales and rewards. Their causes are their own: where a letter of Wakeling's was the cause (the lamp that was turned down, the paper pulled out from under the stair, the clock under the ear), whoever builds the town finds another within the town, in one line. **Osgood Wakeling stays as the man of one quest** in the Godsdeep, *Kindly Disregard the Above*: his flat behind the door on Gullwing Bar, his passage to Long Legs, one letter at the bottom, and the talk at the Bedside, where the picture goes dark, the player explains for hours and he takes notes. It needs none of the town tales; five things seen on the way give him his five answers. He goes home to bed, and nothing else changes.
+
+**What follows from 3.** Section 2.3 ends with the talk. Nobody takes the watch, and the last fish can be fought for at any time.
+
+**What follows from 4.** Little Muffling, Who's There, Seconds and Shut Till June are no longer places but **four dresses of Lanternquay,** each laid over the town for its season and taken away again: snow, lamps, the toy train and 24 doors; pumpkins, the cauldron and houses one knocks at; the table of a hundred metres down the market lane; the long beach with slides, a ball and what the tide brings. Each keeps its idea, its people and its five fish on a page of its own. Nothing a new player needs may be covered: Bascombe, the stalls and the docks stay where they are. The spot at 190, 770 is free again. The wrong turn under water still comes up on a beach that is shut till June: a small room off the chart.
+
+---
+
 ## 0. In short
 
 - **48 places were wanted, and an islet that is asleep. All of it takes only four new spots,** two in the sea and two off the chart. The rest are rooms, zones or habits of places we have or had planned. Nothing was dropped (section 1).
