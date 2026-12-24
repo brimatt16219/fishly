@@ -143,6 +143,7 @@ export class Jobs {
       this.show(seat, town);
       return undefined;
     }
+    if (this.room.isTrading(seat)) return 'trading';
     if (seat.host.level < this.facts.jobs.level) return 'level';
     const problem =
       request.type === 'take'
