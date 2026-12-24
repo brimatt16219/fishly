@@ -39,6 +39,8 @@ import { SLAGWATER_CUT_FISH } from './fish/slagwaterCut.ts';
 import { SNUFFED_LIGHT_FISH } from './fish/snuffedLight.ts';
 import { STOPCLOCK_FISH } from './fish/stopclock.ts';
 import { SWELTER_FISH } from './fish/swelter.ts';
+import { SWELTER_BASIN_FISH } from './fish/swelterBasin.ts';
+import { SWELTER_HUFF_FISH } from './fish/swelterHuff.ts';
 import { TOADSTOOLS_FISH } from './fish/toadstools.ts';
 import { WEIGHHOUSE_FISH } from './fish/weighhouse.ts';
 import { WHISTLING_ARCHES_FISH } from './fish/whistlingArches.ts';
@@ -220,6 +222,8 @@ export type {
   TownId,
 } from './postTypes.ts';
 export { TOWN_IDS } from './postTypes.ts';
+export { POUR } from './pour.ts';
+export type * from './pourTypes.ts';
 export { QUARTERS, type QuarterRules } from './quarterholm.ts';
 export { GIVEN_UP, PASSAGES, PUZZLES, QUESTS, REQUESTS } from './quests.ts';
 export { RAFTMARKET, RAFTMARKET_SPOTS } from './raftmarket.ts';
@@ -402,6 +406,8 @@ export const FISH: readonly FishSpecies[] = [
   ...EMBERJAW_CALDERA_FISH,
   ...FROSTSPIRE_REACH_FISH,
   ...SWELTER_FISH,
+  ...SWELTER_BASIN_FISH,
+  ...SWELTER_HUFF_FISH,
   ...ROOM_BELOW_FISH,
   ...SCULLERY_FISH,
   ...MISTMERE_WITHIN_FISH,

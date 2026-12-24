@@ -59,6 +59,8 @@ export interface CatchConditions {
   past?: boolean;
   /** The fallen fruit the bobber lies among, in Windfall Orchard. */
   fruit?: FruitId;
+  /** How many jugs' water came down together where the bobber lies, in the Basin of Swelter. */
+  poured?: number;
   /** A fish that is in plenty here, as about a sea mark. */
   plenty?: Plenty;
   /** Nothing holds the line: a trap or a net, which no wonder ever goes into. */
@@ -121,7 +123,8 @@ export function catchTable(content: Content, conditions: CatchConditions): Catch
       secretOf(content, species).habitats.includes(conditions.habitat) &&
       (conditions.past || !secretOf(content, species).only) &&
       !(conditions.unheld && isWonder(species.rarity)) &&
-      isUnder(secretOf(content, species), conditions.fruit),
+      isUnder(secretOf(content, species), conditions.fruit) &&
+      (secretOf(content, species).poured ?? 0) <= (conditions.poured ?? 0),
   );
   if (living.length === 0) {
     throw new Error(`No fish live in ${conditions.habitat} of ${conditions.area}`);

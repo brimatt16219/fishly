@@ -174,11 +174,15 @@ CLEARINGS = ((-33, 38, 4.2, 3.2), (16, 38.6, 4, 3), (20, 2.6, 4.4, 3), (-32, 4, 
 
 @ground("tangle")
 def tangle(m, v):
-    for name in ("tangleWest", "tangleEast"):
-        m.land(shaped(name), Y["low"], -0.6, 0).paint("steamDark")
+    # They are drawn in a file of their own, which needs this one first.
+    from place_swelter_pour import basin, round_basin
+
+    m.land(round_basin(shaped("tangleWest")), Y["low"], -0.6, 0).paint("steamDark")
+    m.land(shaped("tangleEast"), Y["low"], -0.6, 0).paint("steamDark")
+    basin(m)
     bed(m, SHAPE["river"]["low"], WATER["low"], ("leafLitterDark", "riverTea", "bronzeDark"))
     west, east = shaped("tangleWest"), shaped("tangleEast")
-    blotches(m, west, Y["low"], ("mossBlueDark", "steamGreen", "mossBlueDark"), 44, (1.4, 4.4))
+    blotches(m, west, Y["low"], ("mossBlueDark", "steamGreen", "mossBlueDark"), 44, (1.4, 4.4), avoid=[shaped("basin")])
     blotches(m, east, Y["low"], ("mossBlueDark", "steamGreen"), 10, (1.2, 3.4))
     for x, z, across, deep in CLEARINGS:
         patch(m, x, z, across, deep, Y["low"] + 0.014, "leafLitterDark", m.between(-20, 20), 11, 0.1)
@@ -301,6 +305,9 @@ def night(m, v):
     bed_at = SHAPE["bed"]
     patch(m, bed_at["x"], bed_at["z"], 14.4, 13.6, Y["low"] + 0.012, "nightDeep", corners=18, rough=0.05)
     patch(m, bed_at["x"], bed_at["z"], 9.4, 8.4, Y["low"] + 0.03, "inkIndigo", corners=15, rough=0.08)
+    from place_swelter_pour import neck
+
+    neck(m)
     way(m, smooth(WAYS["night"][0]), 1.15, Y["low"], "glimMossTop", "inkIndigo")
     # The path goes once round between the beds.
     ring = [(bed_at["x"] + 7.6 * math.cos(i / 16 * math.tau), bed_at["z"] + 7 * math.sin(i / 16 * math.tau)) for i in range(17)]

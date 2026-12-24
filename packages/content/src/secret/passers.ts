@@ -3,6 +3,9 @@ import { OFF_THE_TOP_WATERS } from '../fish/offTheTop.ts';
 import { POT_LUCK_WATERS } from '../fish/potLuck.ts';
 import { ISLETS } from '../maps/islets.ts';
 import type { PasserOdds } from '../passerTypes.ts';
+import { POUR } from '../pour.ts';
+
+const POUR_WATERS = POUR.roads.map(({ habitat }) => ({ id: habitat }));
 
 const every = (waters: readonly { id: string }[], why: string): Record<string, string> =>
   Object.fromEntries(waters.map(({ id }) => [id, why]));
@@ -41,6 +44,7 @@ export const PASSER_ODDS: PasserOdds = {
     'sliver-pane': 'What is under a rubbed window shows by a rule of its own (`frost.ts`).',
     'broad-pane': 'What is under a rubbed window shows by a rule of its own (`frost.ts`).',
     'dark-pane': 'What is under a rubbed window shows by a rule of its own (`frost.ts`).',
+    ...every(POUR_WATERS, 'It has just come down four shelves, and is gone again in minutes.'),
     'low-cloud': 'The bait hangs from a kite, and what comes to it comes out of the cloud.',
     'open-air': 'There is nothing there to swim in.',
     'high-air': 'There is nothing there to swim in.',

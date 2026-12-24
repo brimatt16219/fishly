@@ -21,6 +21,7 @@ const PROBLEMS: Record<HazardProblem, string> = {
   owned: 'You already have that.',
   unknown: 'That is not here any more.',
   trading: 'Finish your trade first.',
+  shut: 'It is shut up tight. It opens after dark.',
 };
 
 export interface HazardWorld {
@@ -81,7 +82,13 @@ export class HazardDesk {
       play('coin');
       const gear = rules.gear.find(({ id }) => id === message.gear);
       sayAtStall(`Bought the ${gear?.name ?? 'gear'}. It goes on by itself where it is needed.`);
-    } else sayAtStall(PROBLEMS[message.problem]);
+    } else if (message.type === 'picked') {
+      play('coin');
+      say('A sprig of sweet-nod, behind your ear. The trees take you for family until dawn.');
+    } else if (message.type === 'wilted') {
+      say('The sweet-nod behind your ear has wilted.');
+    } else if (message.problem === 'shut') say(PROBLEMS.shut);
+    else sayAtStall(PROBLEMS[message.problem]);
   }
 
   /** Each frame, with what the room writes of the player, if they are in one. */

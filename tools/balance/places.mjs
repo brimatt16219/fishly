@@ -247,6 +247,23 @@ export const PLACES = [
       'pad-shade': { often: 0.4 },
     },
   },
+  {
+    // One who carries five jugs down, fishes until it has run off, and goes up again: that
+    // takes most of a minute and a half, over the fourteen casts or so that a pour lasts.
+    name: 'Swelter, the Basin',
+    area: 'swelter',
+    levels: [95, 145],
+    waters: Object.fromEntries(
+      CONTENT.pour.roads.map(({ habitat }) => [habitat, { poured: CONTENT.pour.whole, walk: 6 }]),
+    ),
+  },
+  // Nobody casts there without what is picked after dark.
+  {
+    name: 'Swelter, the Huff',
+    area: 'swelter',
+    levels: [95, 145],
+    waters: { 'sulk-pool': { open: { dawn: 0, day: 0, dusk: 1 / 3 } } },
+  },
   // A dream lasts five minutes, the last of them the best, and then it is round to his ear again.
   {
     name: 'Emberjaw Within',

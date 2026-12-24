@@ -6,6 +6,7 @@ const COLOURS: Readonly<Record<HazardKind, string>> = {
   cold: '#dcecf0',
   storm: '#232c3b',
   depth: '#0e2742',
+  huff: '#4a2a78',
 };
 /**
  * How far in the edge has come at each step, on a round where 1 touches the

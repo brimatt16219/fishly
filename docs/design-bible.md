@@ -599,7 +599,7 @@ Proposed (task 5.19). 26 on one page, in ten waters: the floes, the green deep u
 
 ### The fish of Swelter
 
-Proposed (task 5.66.1). The first eight of about twenty on one page, base XP 36. The river is two waters by the hour: while the rain falls, and until most of it has run off, it is the risen one, where what lives in the gutters comes down. Any rod will do for seven of them. The jugs, the Basin, the temple's pools and the Night Bed bring the rest (tasks 5.66.2 and 5.66.3).
+Proposed (tasks 5.66.1, 5.66.2 and 5.123.1). Twenty-three on one page so far, base XP 36. The river is two waters by the hour: while the rain falls, and until most of it has run off, it is the risen one, where what lives in the gutters comes down. Any rod will do for seven of the first eight. The Basin is seven waters: itself, and one for each of the six roads a pour can take. The temple's pools bring the rest (task 5.66.3).
 
 | Fish           | Rarity   | Water                |
 | -------------- | -------- | -------------------- |
@@ -611,6 +611,26 @@ Proposed (task 5.66.1). The first eight of about twenty on one page, base XP 36.
 | Brolly Ray     | Epic     | The river, risen     |
 | Padling        | Common   | Under the pads       |
 | Drip-tip Angel | Uncommon | Under the pads       |
+
+| Fish                | Rarity    | Water                                     | Bites best                                         |
+| ------------------- | --------- | ----------------------------------------- | -------------------------------------------------- |
+| Lidling             | Common    | The Basin, always                         | At any time                                        |
+| Stairperch          | Uncommon  | The Basin with nothing poured             | Dawn and day                                       |
+| Pond Porter         | Rare      | The Basin with nothing poured             | Dusk and night, rain or fog                        |
+| Brimlet             | Uncommon  | Any pour                                  | Not at night                                       |
+| Doormat Ray         | Rare      | The amber road                            | Day and dusk, summer and autumn                    |
+| Coiljug Eel         | Rare      | The mint road                             | Dusk and night, spring and summer                  |
+| Mouthful            | Epic      | The rose road                             | Dawn and dusk, rain or storm                       |
+| Carafe Squid        | Rare      | The milk road                             | Night and dawn, clear or fog                       |
+| Gentleman Gar       | Epic      | The plum road                             | Dusk and night, autumn and winter                  |
+| Elder Shingle       | Epic      | The ink road                              | Night and dawn, fog or wind                        |
+| Fivefall            | Legendary | Any road, only with five jugs in one pour | Dawn and dusk, spring and summer                   |
+| What They Asked For | Mythic    | Any road, only with five jugs in one pour | Dawn and night, rain or storm                      |
+| Pouter              | Common    | The pool in the Huff                      | At any time                                        |
+| Cold Shoulder       | Rare      | The pool in the Huff                      | Dusk, autumn and winter, in wind, fog or clear sky |
+| The Last Word       | Epic      | The pool in the Huff                      | Night, in storm, wind or rain                      |
+
+Each also likes a bait. The island's own coat is **Pitcherlit**, lime with a crimson rim and lamps of mint in it: 3 times the price, on 8 in 1,000 of the island's fish. The Rainstick is to bring it more often (5.66.4).
 
 ### The fish of Lashings
 
@@ -1866,13 +1886,21 @@ Proposed (task 5.19): the first of the four late areas, and the example for the 
 
 **Its rods** (section 7): the Sledge Runner keeps a hole open for good; the Shinbone is the steadiest, for the heaviest; the Clearpane minds the hour less; the **Slowfrost**, on the main path at 1,600,000 for half the page, lets frost creep over the fish's marker while the bar is on it and melt while it is off, and after seven seconds the Rimeclad coat, worth five times, is certain. It does so in the waters of the Reach alone, as gold is in lava alone: everywhere else it has to be worth its price without. The Fortieth Step is not sold. It lies in the ice of the lake by the doors, for everybody to walk over, until one is asked to saw it out.
 
+### Seven Alone, Toadstools and the sea marks
+
+Proposed (tasks 5.73.1, 5.73.2 and the marks of 5.73.7). Every name is a placeholder. Both places are near home and ask for no level, and their fish are on the page of the Midway Isles.
+
+- **Seven Alone.** Seven rocks of sand in a ring, a palm and a castaway to each. Each is sure to be the only one, and too polite to say otherwise. A letter goes from rock to rock by rod: a cast that comes down in the net beside the next rock delivers it, and the player turns towards the net by themselves as they wind up. Whoever has had a letter lays a plank back, so the way round opens with the post. After the seventh there is a raft in the middle, a table and strings of lights, and all seven stand round it. Planks and supper are each player's own and stay for good. From the first letter on the quest cannot be given up, as one may be standing behind a plank. The secret is behind the captain's leaves: a sound boat with seven seats.
+- **Toadstools.** A ring of eight caps over a bog that is lit from below, let by toads. Six of them go down by 10 cm every 4 seconds under whoever keeps still, 14 steps in all, and up again at 0.8 seconds a step while nobody does. One bog is three waters by how far down one is: the shade of the caps, the half-light from the fifth step, and down by the light from the twelfth. The room keeps the caps, the same for everybody, and says only which has turned and when. The secret, a door, shows only from the lowest steps of one cap.
+- **The sea marks.** A post, a doorframe, a stone nose, a chain that goes up, a chair on a rock, six steps down, a signpost and a tap that has been left running. Within 14 m of one its fish is 14 times likelier beside the others of its rarity, that rarity at most 1.4 times likelier and never past its ceiling, and bites come after 85% of the wait. What is said of a mark hints at its fish and never names it. They are on no chart. On nights of fog somebody sits on the chair with a light, and is gone once a boat is within 11 m.
+
 ### Swelter
 
 Proposed (task 5.66.1): the jungle island, the first step of four. Every name is a placeholder.
 
 **What it is.** A dry island on which a careful people built a temple to ask for rain. It was well built, and has worked for nine hundred years. No one page tells this: it is in the five stone umbrellas of a stand made for six, a clock that knows only when it will rain, gutters better made than the walls, and one round of ground where it has never rained.
 
-**Six parts,** about 200 by 230 m in all, eight heights, each part with a light of its own at every hour:
+**Seven parts,** about 200 by 230 m in all, eight heights, each part with a light of its own at every hour:
 
 | Part           | Rules      | Breaks it         | What it is                                                                                                                  |
 | -------------- | ---------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------- |
@@ -1882,14 +1910,25 @@ Proposed (task 5.66.1): the jungle island, the first step of four. Every name is
 | The Asking     | rust stone | turquoise water   | A wide wet court, a pool as clear as glass, five shut doors, and for a roof a bowl of stone 19 m wide, turned up to the sky |
 | The Night Bed  | violet     | white, gold moths | A garden shut up tight by day. After dusk it opens, bank after bank, and is the only light for 60 m                         |
 | The Dry Yard   | chalk      | one green shoot   | A round of white dust. A bench, a cracked jar, and nothing else                                                             |
+| The Huff       | plum       | gold eyes         | A grove that is offended, about a pool that has nothing to say. Behind the Night Bed                                        |
 
 At every parting in the Tangle a **blue flower** stands on the side of the temple, and nobody has to know the way.
+
+**Pouring** (task 5.66.2) is what one does there and nowhere else. The thirty jugs stand on five brinks, six to each, closer together from shelf to shelf, and the lowest six stand over **the Basin**, a trough of old stone in six stretches. A jug that is tipped pours in one leap of water into one of the two nearest below; on which side one stands decides which, white dots show it beforehand, and a second button is the other way. The water waits a minute and a half in the next jug, and whoever tips that adds its own to it. What comes down at the bottom turns the stretch below that jug into another water, amber, mint, rose, milk, plum or ink, for a minute a jug and eight minutes at the most. One player carries five jugs down in about a minute; the way they turn decides where it ends, and from the middle of the court every road can be reached.
+
+- **In company** it goes quicker and further: pours that meet run together, and friends and guild mates send each other's on at once.
+- **Nobody can take anything from anybody.** Each jug gives each player one tip between two rains, whatever others do. A pour is its pourer's own for 15 seconds in every jug, and whoever adds to it does not become its owner. What comes down in the Basin only ever adds to what runs there: nothing shortens it.
+- The room decides all of it, and everybody on the island sees the same water run.
+
+**The Huff** (task 5.123.1) is a grove behind the Night Bed, by a gap beside the wall with the vine. Its trees have been offended for nine hundred years, since their cousins became a temple: they stand with their arms folded and their backs to the path, look at a pool, and breathe out violet. It is a hazard by the same rule as cold and storm: 15 seconds, and one wakes by the bench in the Night Bed with everything. Against it no gear is sold. **Sweet-nod** grows at three spots in the Night Bed and can be picked from seven in the evening on; a sprig behind the ear, over one's own clothes and seen by all, makes one of the family until it wilts at five in the morning.
+
+**What an hour there is worth** (`pnpm places`, level 110 with the Hundredheat Rod): the river and the pads 8,760 coins and 14,710 XP; the Basin, for somebody who carries every pour down alone, 12,190 and 13,610; the Huff 13,640 and 14,840, for the third of the day that it can be fished. Frostspire Reach beside them brings 9,300 and 13,620.
 
 **The rain goes by the clock:** at three and at nine, by day and by night, for an hour and a half. Ten seconds before, the leaves roll all the way down the hill. The bowl runs over between its petals, the roof, all five steps and the edge of the court become one waterfall, the jugs light from the top shelf down, and the river comes up 34 cm, over its banks, three times as quick. It takes an hour to run off, while the ground steams. A post on the square with a float in it tells how long it is until the next. It all follows from the hour and the weather, so nothing is sent (`packages/content/src/swelterRain.ts`, `packages/shared/src/rain.ts`). **With the weather of the sea:** in rain the river never quite goes down between two rains, and in a storm one follows another every two hours and it stays up. Under the leaf and in the Dry Yard no rain falls, whosever it is. It is a borrowed sky, as everywhere: fish that wish for rain come sooner, and the coats of the rain do not.
 
 **Its people so far:** Henna Gusset, who has mended the same umbrella for thirty years and is the first whom one meets; Mayor Tuppence, a toucan, who repeats the last words of everything and is thought very wise; Leopold Sodden, who buys fish, weighs them wet and says so; and Cosima Recto, who has read four of the temple's five signs. One errand, _How Was It Up There?_, leads whoever has just landed up to the temple and has them fish in the risen river. Four hidden places.
 
-**Still to come:** the jugs that pour and the Basin (5.66.2), the temple's five rooms (5.66.3), and the rest of its people, the main tale and its rods (5.66.4).
+**Still to come:** the temple's five rooms (5.66.3), and the rest of its people, the main tale and its rods (5.66.4).
 
 **What stands before a player gives way** (proposed for every place). A leaf, a roof or a wall that the camera sees before the player, higher than their knees, is left out round them, whole pixels at a time: a clear round of 1.75 m, then dots that thicken in four steps to 3.1 m. The same lies about the bobber. Its foot and its shadow stay. Plants within a step are brushed aside. A roof wider than the picture, such as the town's leaf, opens all at once in six steps, and its rim and veins stay.
 

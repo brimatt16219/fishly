@@ -21,9 +21,19 @@ export const NIGHT_FLOWERS = [
   scale: [1.1, 0.85, 1, 1.2][i % 4] ?? 1,
 }));
 
+/** Where sweet-nod grows: whoever has picked some after dark passes for family in the Huff (`hazards.ts`). */
+export const SWEET_NOD = [
+  { x: BX + 5.1, z: BZ - 9.6 },
+  { x: BX - 5.4, z: BZ - 2.2 },
+  { x: BX + 5.2, z: BZ + 3.4 },
+] as const;
+
 const THINGS: readonly Row[] = [
-  // The hedge round it, open to the east.
-  ...[0.09, 0.19, 0.29, 0.39, 0.5, 0.61, 0.71, 0.81, 0.91].map((t): Row => {
+  ...SWEET_NOD.map(({ x, z }, i): Row => ['sweet-nod', x, Y, z, i * 70]),
+  // A board where the path goes on north. Somebody has written on it, politely.
+  ['bit-signpost', BX + 5.6, Y, BZ - 26, 20, 1],
+  // The hedge round it, open to the east, and to the north beside the vine, where the Huff begins.
+  ...[0.09, 0.19, 0.29, 0.39, 0.5, 0.61, 0.71, 0.835, 0.91].map((t): Row => {
     const a = t * Math.PI * 2;
     return [
       'steam-hedge',
@@ -61,7 +71,7 @@ const GROWN = [
       count: 104,
       seed: 700,
       ways: WAYS,
-      avoid: [clear(BX, BZ, 16, 15), clear(-50, 16, 6, 4)],
+      avoid: [clear(BX, BZ, 16, 15), clear(-50, 16, 6, 4), clear(-65, -8, 5, 9)],
       seeds: [
         { model: 'steam-tree', variant: 2, room: 3.8, often: 1.4 },
         { model: 'steam-tree', variant: 1, room: 2.6, often: 1.4 },
@@ -99,9 +109,18 @@ export const NIGHT_BED: PlacePart = {
   shore: [['isle-swelter-night', 0, 0, 0]],
   lamps: [],
   things: [...THINGS, ...GROWN],
-  land: { nightSand: line(SHAPE.nightSand), night: line(SHAPE.night) },
+  land: {
+    nightSand: line(SHAPE.nightSand),
+    night: line(SHAPE.night),
+    // On towards the Huff.
+    neckSand: line(SHAPE.nightNeckSand),
+    neck: line(SHAPE.nightNeck),
+  },
   waters: [],
-  terraces: [{ y: Y, outline: line(SHAPE.night) }],
+  terraces: [
+    { y: Y, outline: line(SHAPE.night) },
+    { y: Y, outline: line(SHAPE.nightNeck) },
+  ],
   sounds: [
     { effect: 'petalsStir', x: BX, z: BZ, every: { least: 10, most: 24 }, size: 1 },
     { effect: 'drip', x: -52, z: 24, every: { least: 5, most: 12 }, size: 1 },

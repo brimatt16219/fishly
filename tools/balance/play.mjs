@@ -225,7 +225,7 @@ const newSum = () => ({ xp: 0, coins: 0, landed: 0, clean: 0, busy: 0, fights: n
  * played only in the waters that are water.
  *
  * A water may say more of itself than its area does (`places.mjs`): `borrowed` as in a cast
- * (`CatchConditions`), `wait` too, for all of the day or by its parts, `open`, the share of
+ * (`CatchConditions`) and `poured` too, `wait` as well, for all of the day or by its parts, `open`, the share of
  * each part of the day that it is there, `often`, its casts beside other waters', and `walk`, the seconds a cast there takes besides.
  */
 function layOut({
@@ -311,6 +311,7 @@ function layOut({
               gear,
               bait: loadout.bait?.id,
               ...(water.borrowed && { borrowed: water.borrowed }),
+              ...(water.poured && { poured: water.poured }),
               ...spot,
             });
             // Nothing in this water that the rod can hook: no catch at all.
