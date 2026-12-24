@@ -57,6 +57,7 @@ MODULES = (
     "place_long_legs",
     "place_mothwick_wood",
     "midway_folk",
+    "plummet",
     "place_dawdler",
     "place_whistling_arches",
     "near_kit",

@@ -274,7 +274,8 @@ function checkRecipes(content: Content, problems: string[]): void {
     // The altar's keeper sells her lantern, and gear against cold, storm and depth is sold where
     // it is needed; its other way is looked at by `checkHazards`.
     const guards = content.hazards.gear.some((one) => one.id === id);
-    if (kind === 'key' && guards) continue;
+    // The diving bird comes along of its own accord, which `checkBird` looks at.
+    if (kind === 'key' && (guards || id === content.bird.id)) continue;
     const bought = kind === 'key' && id === content.altar.lantern.id;
     const byHand =
       earn?.by === 'made' || path === 'crafted' || (ALWAYS_MADE.includes(kind) && !bought);

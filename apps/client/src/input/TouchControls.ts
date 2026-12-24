@@ -9,6 +9,7 @@ const STICK_SIZE = 36;
 const KNOB_SIZE = 16;
 const CAST_SIZE = 28;
 const TURN_SIZE = 17;
+const BIRD_SIZE = 20;
 /** How far the knob travels, as a share of the stick's radius. */
 const STICK_REACH = 0.75;
 
@@ -26,6 +27,21 @@ const HOOK = [
   '....##...##',
   '.....##.##.',
   '......###..',
+] as const;
+
+/** The diving bird, from the side. */
+const BIRD = [
+  '...####....',
+  '..##.##....',
+  '..#########',
+  '..####..##.',
+  '.#####.....',
+  '#######....',
+  '#######....',
+  '#######....',
+  '.#####.....',
+  '..#.#......',
+  '..##.##....',
 ] as const;
 
 /** An arrow curling clockwise. Mirrored for the other way. */
@@ -97,6 +113,7 @@ export class TouchControls {
   private readonly knob = document.createElement('canvas');
   private readonly buttons: PressButton[] = [];
   private readonly turns = document.createElement('div');
+  private readonly bird: HTMLCanvasElement;
   private pixel = 3;
   private devicePixelRatio = 1;
   private stickPointer: number | undefined;
@@ -124,10 +141,18 @@ export class TouchControls {
       ),
       this.addButton('KeyE', 'Turn camera right', (pressed) => button(TURN_SIZE, TURN, pressed)),
     );
-    right.append(
-      turns,
+    // Beside the other, in reach of the same thumb.
+    const hands = document.createElement('div');
+    hands.className = 'hands';
+    this.bird = this.addButton('KeyB', 'Send the bird out', (pressed) =>
+      button(BIRD_SIZE, BIRD, pressed),
+    );
+    this.bird.hidden = true;
+    hands.append(
+      this.bird,
       this.addButton('Space', 'Cast or reel', (pressed) => button(CAST_SIZE, HOOK, pressed)),
     );
+    right.append(turns, hands);
     this.element.append(right);
 
     this.zone.addEventListener('pointerdown', (event) => this.grabStick(event));
@@ -141,6 +166,13 @@ export class TouchControls {
   /** Puts another round button beside those that turn the camera. */
   addBeside(button: HTMLElement): void {
     this.turns.prepend(button);
+  }
+
+  /** Shows the button of the diving bird, for whoever has one with them. */
+  setBird(there: boolean): void {
+    if (this.bird.hidden === !there) return;
+    this.bird.hidden = !there;
+    this.keys.letGo('KeyB');
   }
 
   get visible(): boolean {

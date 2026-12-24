@@ -11,6 +11,8 @@ import {
   type BellRequest,
   type BenchMessage,
   type BenchRequest,
+  type BirdMessage,
+  type BirdRequest,
   type BoardsMessage,
   type BoardsRequest,
   type BoatMessage,
@@ -151,6 +153,8 @@ export interface PlayerView {
   /** The net over their stern, by its id, or empty, and whether it is in the water. */
   net: string;
   towing: boolean;
+  /** The plumage of the diving bird that is with them, by its id, or empty. */
+  bird: string;
   /** On the lamplighter's round, with a flame on a pole in place of the rod. */
   flame: boolean;
   /** What they are doing: empty, an emote's id, 'sit', or 'sit:' and a seat's id. */
@@ -275,6 +279,8 @@ export interface RoomEvents {
   changedOwn(view: PlayerView): void;
   trap(message: TrapMessage): void;
   net(message: NetMessage): void;
+  /** The diving birds, the player's own and everybody's. */
+  bird(message: BirdMessage): void;
   /** The drifting light settled somewhere, or went out. */
   lightSeen(id: string, light: LightView): void;
   lightGone(id: string): void;
@@ -559,6 +565,11 @@ export class Connection implements FishingLink {
     if (this.available) this.room?.send(ROOM.net, request);
   }
 
+  /** Lets the player's diving bird go over a spot, calls it up, or sees to its name and plumage. */
+  askBird(request: BirdRequest): void {
+    if (this.available) this.room?.send(ROOM.bird, request);
+  }
+
   /** Goes down to the altar and up again, gives it a relic, or buys from its keeper. */
   askAltar(request: AltarRequest): void {
     if (this.available) this.room?.send(ROOM.altar, request);
@@ -759,6 +770,7 @@ export class Connection implements FishingLink {
     on(ROOM.year, (message: YearMessage) => this.events.year(message));
     on(ROOM.trap, (message: TrapMessage) => this.events.trap(message));
     on(ROOM.net, (message: NetMessage) => this.events.net(message));
+    on(ROOM.bird, (message: BirdMessage) => this.events.bird(message));
     on(ROOM.bench, (message: BenchMessage) => this.events.bench(message));
     on(ROOM.altar, (message: AltarMessage) => this.events.altar(message));
     on(ROOM.week, (message: WeekMessage) => this.events.week(message));

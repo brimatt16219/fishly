@@ -22,6 +22,8 @@ import { blendPose, copyPose, type Pose, restPose } from './pose';
 const THIGH = 0.34;
 const SHIN = 0.32;
 const TORSO = 0.6;
+/** Where a bird sits, from the hips: clear of the head and of the arm. */
+const ON_SHOULDER = { x: 0.37, y: TORSO - 0.05, z: -0.03 } as const;
 const UPPER_ARM = 0.3;
 const FOREARM = 0.3;
 /** From the hand to the flame of the lamplighter's pole, and how far it leans, in radians. */
@@ -221,6 +223,12 @@ export class Character {
     this.root.updateMatrixWorld();
     out.copy(this.place.position).setY(0);
     return this.root.localToWorld(out);
+  }
+
+  /** Where something sits that has settled on their left shoulder. */
+  shoulderAt(out: THREE.Vector3): THREE.Vector3 {
+    this.root.updateMatrixWorld();
+    return this.torso.localToWorld(out.set(ON_SHOULDER.x, ON_SHOULDER.y, ON_SHOULDER.z));
   }
 
   /**

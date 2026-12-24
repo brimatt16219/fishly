@@ -28,6 +28,7 @@ import {
   type BellProblem,
   type BenchMessage,
   type BenchProblem,
+  type BirdMessage,
   type BoatMessage,
   type BoatProblem,
   type BoatRequest,
@@ -69,6 +70,7 @@ import {
   type HallMessage,
   type HallProblem,
   type HallRequest,
+  type HauledFish,
   HELM_REACH,
   HOMES_RECORD,
   halfDay,
@@ -204,6 +206,7 @@ import type { Around } from './around.ts';
 import { Bag, type Price } from './Bag.ts';
 import { Bell } from './Bell.ts';
 import { Bellows } from './Bellows.ts';
+import { Birds } from './Birds.ts';
 import { Boards } from './Boards.ts';
 import { Boss, type BossOutcome } from './Boss.ts';
 import type { Carrier } from './Carrier.ts';
@@ -656,6 +659,26 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     (seat) => this.give(seat, this.earned(seat)),
   );
 
+  /** The diving birds, and the skimmers that only they bring up. */
+  private readonly birds = new Birds(this.around, {
+    passers: () => this.passers,
+    now: seconds,
+    waterAt: (x, z) => this.plainWaterAt(x, z),
+    skyAt: (x, z) => this.skyOver(x, z),
+    isLava: (x, z) => this.walk.inLava(x, z),
+    isStorm: () => this.state.weather === 'storm',
+    swims: () => islandSettings.fishSwim,
+    seed: newSeed,
+    later: (task, ms) => {
+      const timer = setTimeout(task, ms);
+      return () => clearTimeout(timer);
+    },
+    isMoving: ({ aboard }) =>
+      aboard !== undefined && this.fleet.underWay(aboard.ownerId, performance.now()),
+    isFighting: ({ placed }) => this.boss.holds(placed.x, placed.z) !== undefined,
+    keep: (seat, fish, record) => this.keepDived(seat, fish, record),
+  });
+
   private readonly lampRound = new LampRound(this.around, seconds, () => this.state.weather, {
     carries: (seat, flame) => {
       const player = this.state.players.get(seat.id);
@@ -723,6 +746,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.clearDocks();
       this.cups.tick();
       this.homes.tick();
+      this.birds.tick();
       this.dreams.tick();
       this.lampRound.tick();
       this.state.lamps = this.lampRound.burning;
@@ -780,6 +804,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.onMessage(ROOM.quest, (client, message: unknown) => this.questRequest(client, message));
     this.onMessage(ROOM.trap, (client, message: unknown) => this.trapRequest(client, message));
     this.onMessage(ROOM.net, (client, message: unknown) => this.netRequest(client, message));
+    this.onMessage(ROOM.bird, (client, message: unknown) => {
+      const seat = this.seats.get(client.sessionId);
+      if (seat) this.birds.receive(seat, message);
+    });
     this.onMessage(ROOM.bench, (client, message: unknown) => this.benchRequest(client, message));
     this.onMessage(ROOM.altar, (client, message: unknown) => this.altarRequest(client, message));
     this.onMessage(ROOM.week, (client, message: unknown) => this.weekRequest(client, message));
@@ -1177,6 +1205,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.hunts.arrived(seat);
     this.cups.arrived(seat, saved?.quests);
     this.homes.arrived(seat, saved?.quests);
+    this.birds.arrived(seat, saved?.quests);
     this.dreams.arrived(seat, saved?.quests);
     this.lampRound.arrived(seat, saved?.quests);
     if (joiner?.near) this.putNear(seat, joiner.near);
@@ -1688,6 +1717,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.hazards.returned(seat);
     this.cups.greet(seat);
     this.homes.greet(seat);
+    this.birds.greet(seat);
     this.dreams.greet(seat);
     this.lampRound.greet(seat);
     if (seat.inside) {
@@ -1730,6 +1760,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.hunts.left(seat);
       this.cups.left(seat);
       this.homes.gone(seat);
+      this.birds.gone(seat);
       this.dreams.gone(seat);
       this.lampRound.left(seat);
     }
@@ -2319,13 +2350,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const world = {
       comes: () => islandSettings.fishSwim,
       waterAt: (x: number, z: number) => this.plainWaterAt(x, z),
-      skyAt: (x: number, z: number) => ({
-        time: timeOfDay(this.state.hour),
-        weather: this.state.weather,
-        season: this.state.season,
-        past: this.bell.rings(seconds()),
-        borrowed: placeSky(islandSettings.content.sea, x, z),
-      }),
+      skyAt: (x: number, z: number) => this.skyOver(x, z),
       dangerFrom: (x: number, z: number) =>
         Math.min(
           ...this.sailing.map((ownerId) => this.fleet.fromHull(ownerId, x, z)),
@@ -2337,6 +2362,17 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         ),
     };
     return new Passers(islandSettings.content, this.walk, world, Math.random);
+  }
+
+  /** The sky over a spot, for everybody alike. */
+  private skyOver(x: number, z: number) {
+    return {
+      time: timeOfDay(this.state.hour),
+      weather: this.state.weather,
+      season: this.state.season,
+      past: this.bell.rings(seconds()),
+      borrowed: placeSky(islandSettings.content.sea, x, z),
+    };
   }
 
   /** Whose water is at a spot just now, for everybody alike: by the hour and by what lies there, and not by who asks. */
@@ -4169,6 +4205,18 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.sendBook(seat);
   }
 
+  /** What a diving bird brought up: into the bag and the book, and saved with the bird's own record. */
+  private keepDived(seat: Seat, fish: HauledFish, record: QuestRecord): void {
+    const [caught] = seat.host.landOthers([fish]);
+    if (!caught) return;
+    const landed = this.keepFish(seat, caught, false);
+    this.write(seat, (store, who) => store.dived(who, landed, record));
+    this.around.send(seat, ROOM.bird, { type: 'brought', fish: caught } satisfies BirdMessage);
+    this.afterHaul(seat);
+    this.quest(seat, { type: 'dived' });
+    this.weekly(seat, { on: 'dived', count: 1 });
+  }
+
   // ------------------------------------------------------------ nets
 
   private netRequest(client: Client, raw: unknown): void {
@@ -4471,14 +4519,15 @@ export class IslandRoom extends Room<{ state: IslandState }> {
 
   /** What the week's dealer looks at: where a player fishes, and what they have. */
   private weekPlayer(seat: Seat): WeekPlayer {
-    const { areas, fish, secrets, traps, nets, altar, weighhouse } = islandSettings.content;
+    const { areas, fish, secrets, traps, nets, bird, altar, weighhouse } = islandSettings.content;
     const { bag, book, host } = seat;
     const caught = new Set(
       [...book.values()].flatMap((one) => (one.catches > 0 ? one.fishId : [])),
     );
     const fished = new Set(fish.filter(({ id }) => caught.has(id)).map(({ area }) => area));
-    // What comes up in traps alone is no place to send anybody with a line.
+    // What comes up in traps alone, or with a bird, is no place to send anybody with a line.
     fished.delete(traps.only.area);
+    fished.delete(bird.only.area);
     const boat = bag.ownsBoat;
     const open = weekAreas(areas, { fished, level: host.level, boat });
     const heatproof = bag.hasHeatproof;
@@ -4489,6 +4538,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       ['boat', boat],
       ['trap', traps.kinds.some(({ id }) => bag.ownsMade('trap', id))],
       ['net', boat && nets.kinds.some(({ id }) => bag.ownsMade('net', id))],
+      ['bird', bag.ownsMade('key', bird.id)],
       ['altar', boat && host.level >= altar.level],
       ['halls', (seat.hallsOpen ?? 0) >= HALLS_FOR_A_JOB],
       ['lullaby', open.has(his)],
@@ -5433,6 +5483,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       hunt,
       boatAt,
       oil,
+      bird,
     } = raw as Record<string, unknown>;
     // The lantern of Frostspire Reach: full at 1, and lit above that.
     if (typeof oil === 'number') this.reach.fill(oil, seconds());
@@ -5451,6 +5502,12 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       if (seat.aboard) this.showLantern(seat.aboard.ownerId);
     }
     if (bell === true) this.bell.ready();
+    // The diving bird, for that visit, and rested.
+    if (bird === true && seat) {
+      seat.bag.made('key', islandSettings.content.bird.id, 1);
+      this.sendBag(seat);
+      this.birds.rest(seat);
+    }
     if (oddDay === true && seat) client.send(ROOM.year, this.quarterholm.open(seat.id, seconds()));
     // Down the hatch of the wreck with no key.
     if (hold === true && seat && !seat.aboard && !seat.inside) this.moveBetween(seat, 'hold');

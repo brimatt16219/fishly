@@ -167,7 +167,7 @@ export const items = pgTable(
     coat: text('coat'),
     /** A fish the player has marked to keep: Sell all leaves it. */
     favourite: boolean('favourite').notNull().default(false),
-    /** For a fish: how it was caught, 'rod', 'trap' or 'net'. */
+    /** For a fish: how it was caught, 'rod', 'trap', 'net' or 'bird'. */
     by: text('by').notNull().default('rod'),
     /** For a fish living in the player's aquarium: its tank. Empty for one in the bag. */
     tankId: text('tank_id'),
@@ -185,7 +185,7 @@ export const items = pgTable(
       'items_guild_tank',
       sql`${table.guildId} is null or (${table.kind} = 'fish' and ${table.tankId} is not null)`,
     ),
-    check('items_by', sql`${table.by} in ('rod', 'trap', 'net')`),
+    check('items_by', sql`${table.by} in ('rod', 'trap', 'net', 'bird')`),
     index('items_caught_by').on(table.caughtBy).where(sql`${table.caughtBy} is not null`),
     // One of each: a second save of the same purchase or prize is refused.
     uniqueIndex('items_owned_once')

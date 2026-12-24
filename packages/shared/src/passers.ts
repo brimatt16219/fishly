@@ -1,5 +1,6 @@
 import {
   type AreaId,
+  BIRD,
   type FishSpecies,
   OUTLINE_IDS,
   type Outline,
@@ -35,7 +36,8 @@ const TINY = 0.25;
 const SMALL_THERE = 5;
 
 /** What a fish looks like from above, by its look and its weight alone. */
-export function outlineOf({ look, weight }: FishSpecies): Exclude<OutlineId, 'great'> {
+export function outlineOf({ area, look, weight }: FishSpecies): Exclude<OutlineId, 'great'> {
+  if (area === BIRD.only.area) return 'skim';
   if (weight.max <= TINY) return 'fry';
   const across = look.depth * look.girth;
   const lies = look.depth >= FLAT.depth && look.girth <= FLAT.girth && look.eyesAt?.oneSide;
@@ -61,7 +63,24 @@ export function kindsOf(content: Content, area: AreaId, habitat: string): Kinds 
   return kinds;
 }
 
-function sortOut({ fish, secrets, passerOdds }: Content, area: AreaId, habitat: string): Kinds {
+function sortOut(content: Content, area: AreaId, habitat: string): Kinds {
+  const { bird, secrets } = content;
+  const inWater = (water: string | undefined): string[] =>
+    content.fish
+      .filter(
+        ({ area: its, id }) =>
+          its === bird.only.area && secrets[id]?.habitats.includes(water ?? ''),
+      )
+      .map(({ id }) => id);
+  // On their own page all are skimmers, and in an area's waters they come besides its own fish.
+  if (area === bird.only.area) return { skim: inWater(habitat) };
+  const own = sortOwn(content, area, habitat);
+  const skim = inWater(bird.only.waters[area]);
+  return Object.keys(own).length > 0 && skim.length > 1 ? { ...own, skim } : own;
+}
+
+/** The same for the water's own fish. */
+function sortOwn({ fish, secrets, passerOdds }: Content, area: AreaId, habitat: string): Kinds {
   if (passerOdds.without[habitat] !== undefined) return {};
   const local = fish.filter(({ area: its, id }) => {
     const secret = secrets[id];
@@ -117,7 +136,8 @@ export function outlineShares(
   now: Omit<CatchConditions, 'rod' | 'seen'>,
 ): { id: OutlineId; share: number }[] {
   const kinds = kindsOf(content, now.area, now.habitat);
-  const ids = OUTLINE_IDS.filter((id) => kinds[id]);
+  // Skimmers come at times of their own (`Birds.ts` in the room).
+  const ids = OUTLINE_IDS.filter((id) => id !== 'skim' && kinds[id]);
   if (ids.length === 0) return [];
   // What bites for a rod that can hook everything, and has no luck.
   const table = catchTable(content, { ...now, rod: PLAIN_ROD });
@@ -224,7 +244,7 @@ function pointAt(
   seconds: number,
 ): { turn: number; out: number } {
   const most = wayOut(outline, passer);
-  const rate = Math.min(ROUND, outline.speed / (most * 0.75));
+  const rate = Math.min(outline.round ?? ROUND, outline.speed / (most * 0.75));
   return {
     turn: way.from + way.turns * (rate * seconds + 0.8 * Math.sin(0.23 * seconds + way.slow)),
     out: most * (0.74 + 0.26 * Math.sin(0.17 * seconds + way.wide)),
@@ -248,7 +268,10 @@ export function memberAt(
   const member = way.members[index] ?? way.members[0];
   if (!member) return { x: passer.x, z: passer.z, heading: way.from };
   const most = wayOut(outline, passer);
-  const pace = Math.max(0.1, Math.min(ROUND, outline.speed / (most * 0.75)) * most * 0.75);
+  const pace = Math.max(
+    0.1,
+    Math.min(outline.round ?? ROUND, outline.speed / (most * 0.75)) * most * 0.75,
+  );
   const half = halfOf(outline, passer);
   const long = Math.max(LEAST_LONG, half * LONG);
   const at = (when: number): [number, number] => {

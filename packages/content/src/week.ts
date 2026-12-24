@@ -207,6 +207,14 @@ export const WEEK: WeekRules = {
       needs: 'net',
     },
     {
+      id: 'dives',
+      group: 'else',
+      words: 'Have your bird bring up {n} fish',
+      count: { on: 'dived' },
+      goal: 10,
+      needs: 'bird',
+    },
+    {
       id: 'lullaby',
       group: 'else',
       words: 'Sing the giant of Emberjaw to sleep',

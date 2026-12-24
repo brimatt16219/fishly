@@ -59,7 +59,9 @@ describe('which fish an outline may be', () => {
       const kinds = kindsOf(CONTENT, area, habitat);
       for (const [id, all] of Object.entries(kinds)) {
         expect(all.length, `${id} in ${habitat}`).toBeGreaterThan(1);
-        for (const one of all) expect(FISH_SECRETS[one]?.habitats).toContain(habitat);
+        // Skimmers are of a page of their own.
+        const water = id === 'skim' ? CONTENT.bird.only.waters[area] : habitat;
+        for (const one of all) expect(FISH_SECRETS[one]?.habitats).toContain(water);
       }
       // Whatever bites at any time swims there as something.
       const seen = new Set(Object.values(kinds).flat());

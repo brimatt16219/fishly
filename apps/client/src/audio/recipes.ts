@@ -1,4 +1,5 @@
 import { type BellowsEffect, bellowsRecipes } from './bellowsRecipes';
+import { type BirdEffect, birdRecipes } from './birdRecipes';
 import { type BossEffect, bossRecipes } from './bossRecipes';
 import { type CalderaEffect, calderaRecipes } from './calderaRecipes';
 import { type EmberEffect, emberRecipes } from './emberRecipes';
@@ -193,6 +194,7 @@ export type Effect =
   | CalderaEffect
   | SlagwaterEffect
   | MidwayEffect
+  | BirdEffect
   | EmberEffect
   | QuarterEffect
   | WanderEffect;
@@ -730,6 +732,7 @@ const RECIPES: Record<Effect, Recipe> = {
   ...slagwaterRecipes(tone, hiss),
   ...bellowsRecipes(tone, hiss),
   ...midwayRecipes(tone, hiss),
+  ...birdRecipes(tone, hiss),
   ...emberRecipes(tone, hiss),
   ...quarterRecipes(tone, hiss),
   ...wanderRecipes(tone, hiss),
