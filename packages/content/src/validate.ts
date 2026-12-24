@@ -2235,6 +2235,9 @@ function checkQuests(content: Content, problems: string[]): void {
       entry.fail(`its rod ${show(rod)} must be one on the quest path.`);
     }
 
+    if (quest.keepsFrom !== undefined) {
+      entry.whole('the step it is kept from', quest.keepsFrom, 1, quest.steps.length - 1);
+    }
     const last = quest.steps.at(-1)?.task;
     // A riddle keeps to itself where it ends.
     const beside = last?.by === 'talk' || last?.by === 'bring' || last?.by === 'show';

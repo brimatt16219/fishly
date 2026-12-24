@@ -1494,6 +1494,19 @@ export class PlayerStore {
     });
   }
 
+  /** Forgets a quest that was given up. One that is finished stays: its prize was paid. */
+  async dropQuest(who: Who, questId: string): Promise<void> {
+    await this.change(who, async (tx, playerId) => {
+      const gone = await tx
+        .delete(quests)
+        .where(
+          and(eq(quests.playerId, playerId), eq(quests.questId, questId), isNull(quests.doneAt)),
+        )
+        .returning({ questId: quests.questId });
+      if (gone.length !== 1) throw new Error(`Player ${playerId} is not doing ${questId}`);
+    });
+  }
+
   /**
    * Keeps what a person wants of a player, all at once with the fish handed
    * over and what they paid for it. `done` counts the fish brought, so one

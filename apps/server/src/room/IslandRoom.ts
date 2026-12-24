@@ -4883,6 +4883,15 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         }
         return undefined;
       }
+      // From wherever they are: it is a matter of the quest book, and nobody need be asked.
+      case 'giveUp': {
+        const { quest } = request;
+        if (!quests.stepOf(quest)) return 'unknown';
+        if (!quests.giveUp(quest)) return 'kept';
+        this.write(seat, (store, who) => store.dropQuest(who, quest));
+        this.tellQuest(seat, { type: 'gaveUp', quest });
+        return undefined;
+      }
       case 'greet': {
         if (!this.standsBy(seat, request.person)) return 'away';
         const record = quests.greet(request.person, Date.now());

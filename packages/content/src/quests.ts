@@ -322,6 +322,8 @@ export const QUESTS: readonly Quest[] = [
     name: 'A Light That Answers',
     kind: 'chain',
     giver: 'morwen',
+    // The mist knows the lantern from the moment it is lit.
+    keepsFrom: 2,
     needs: { visited: 'coral-steps' },
     soon: 'There is a light in the west I mean to ask about. Come by again when you have seen Coral Steps.',
     ask: [
@@ -1232,6 +1234,17 @@ export const REQUESTS: RequestRules = {
 };
 
 /** The way down from the pond into the Room Below, and up again. */
+/**
+ * What a giver says to whoever gives up what they had asked for. Anybody may say
+ * any of them: they are asked again as if for the first time.
+ */
+export const GIVEN_UP: readonly string[] = [
+  'No harm done. Come and ask me again some time.',
+  'Put it down, then. It will still be there tomorrow.',
+  'As you like. If you think better of it, you know where I am.',
+  'Then it waits a little longer. It is good at that.',
+];
+
 export const PASSAGES: readonly Passage[] = [
   {
     id: 'step-down',

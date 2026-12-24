@@ -192,7 +192,7 @@ export {
   type WhirlRules,
 } from './playtest.ts';
 export { QUARTERS, type QuarterRules } from './quarterholm.ts';
-export { PASSAGES, PUZZLES, QUESTS, REQUESTS } from './quests.ts';
+export { GIVEN_UP, PASSAGES, PUZZLES, QUESTS, REQUESTS } from './quests.ts';
 export { RAFTMARKET, RAFTMARKET_SPOTS } from './raftmarket.ts';
 export { RARITIES } from './rarities.ts';
 export { BENCH, KEY_THINGS, RECIPES } from './recipes.ts';

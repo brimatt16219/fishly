@@ -530,6 +530,7 @@ export {
   LONG_KNOWN,
   litPieces,
   mattersWith,
+  mayGiveUp,
   mayTake,
   newQuest,
   newRequest,
