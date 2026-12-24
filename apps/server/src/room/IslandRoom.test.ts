@@ -289,7 +289,8 @@ describe('the island room', () => {
     const before = sky();
     // On to dusk at 18:00, a few seconds away at the fast pace.
     first.room.send(ROOM.clock, { hour: 17.5, paused: false, fast: true });
-    await until(() => sky().forecast.join() !== before.forecast.join(), 6000);
+    // By the hour: a forecast of one weather after the same again reads alike before and after.
+    await until(() => second.state().hour >= 18.3, 8000);
     const after = sky();
     expect(after.forecast.slice(0, 2)).toEqual(before.forecast.slice(1));
     expect([before.forecast[0], ...RARE_WEATHERS]).toContain(after.weather);
