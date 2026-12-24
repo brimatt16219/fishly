@@ -242,36 +242,39 @@ def cutaway(m, v):
     turn it round to have its rooms face the first camera. Nobody walks in them, but the
     deck behind them is as any other.
     """
-    w, back = 3.4, -2.1
-    body(m, between(MID, back, 4))
+    w, house = 3.4, -1.1
+    # Sawn on a slant: each floor stands back from the one under it, and none
+    # is deep, or a camera that looks down would see floors and no rooms.
+    floors = ((0.25, -4.0, -2.75), (2.45, -3.3, -2.05), (4.65, -2.6, -1.35))
+    body(m, between(MID, -2.7, 4))
     hollow(m, 4)
-    strip(m, between(MID, -4, 4), 1.85, 0.3, 0.09, "dyeMain")
-    planks(m, between(MID, back, 4), DECK, lines=(-0.4, 0.5))
-    rails(m, between(MID, back + 0.3, 4))
-    # The shell of the rooms: sides, a back, a roof with a lean to it. They are
-    # shallow, or a camera that looks down sees nothing but their floors.
+    strip(m, between(MID, -3.2, 4), 1.85, 0.3, 0.09, "dyeMain")
+    planks(m, between(MID, house, 4), DECK, lines=(-0.4, 0.5))
+    rails(m, between(MID, house, 4))
+    # The shell of the rooms: sides, a back, a roof with a lean to it.
     for s in (-1, 1):
-        shell = lambda k, z: [(s * (w * k), 0.0, z), (s * (w * k * 0.95), 6.9, z), (s * (w * k * 0.95 - 0.22), 6.9, z), (s * (w * k - 0.22), 0.0, z)]
-        m.loft([shell(1, -4), shell(1, back + 0.3)]).paint("wreckHull")
-    m.box(w * 1.94, 4.6, 0.26).at(0, DECK, back + 0.17).paint("wreckHull")
-    m.box(0.95, 1.55, 0.1).at(1.2, DECK, back + 0.3).paint("wreckTar")
-    m.box(1.2, 0.14, 0.18).at(1.2, DECK + 1.55, back + 0.3).paint("dyeMain")
-    m.box(w * 2.1, 0.24, 2.6).at(0, 6.85, -2.95).tilt(x=-3).paint("wreckDeckDark")
-    m.box(w * 2.14, 0.2, 0.24).at(0, 6.7, -4.15).paint("dyeMain")
-    m.cylinder(0.2, 1.3, 6).at(-2.2, 6.9, -2.6).paint("iron")
+        shell = lambda z0, z1: [[(s * (w - k), 0.0, z0), (s * (w * 0.95 - k), 6.9, z1)] for k in (0, 0.22)]
+        near, far = shell(-4.05, -2.65), shell(house, house)
+        m.loft([[near[0][0], near[0][1], near[1][1], near[1][0]], [far[0][0], far[0][1], far[1][1], far[1][0]]]).paint("wreckHull")
+    m.box(w * 1.94, 4.6, 0.2).at(0, DECK, house - 0.1).paint("wreckHull")
+    m.box(0.95, 1.55, 0.1).at(1.2, DECK, house + 0.02).paint("wreckTar")
+    m.box(1.2, 0.14, 0.18).at(1.2, DECK + 1.55, house + 0.02).paint("dyeMain")
+    m.box(w * 2.1, 0.24, 2.1).at(0, 6.85, -1.8).tilt(x=-3).paint("wreckDeckDark")
+    m.box(w * 2.14, 0.2, 0.2).at(0, 6.72, -2.8).paint("dyeMain")
+    m.cylinder(0.2, 1.3, 6).at(-2.2, 6.9, -1.6).paint("iron")
     papers = (("wallPink", "wallYellow", "iceSheet"), ("wallYellow", "springPale", "blossomLight"))[v]
-    for i, y in enumerate((0.25, 2.45, 4.65)):
-        m.box(w * 1.9, 0.18, 2.0).at(0, y - 0.18, -3.05).paint("wreckDeck")
+    for i, (y, front, back) in enumerate(floors):
+        m.box(w * 1.9, 0.18, back - front + 0.75).at(0, y - 0.18, (front + back) / 2 + 0.3).paint("wreckDeck")
         # Paper on the back wall, which the lamps in there light up after dark.
-        m.box(w * 1.86, 2.02, 0.1).at(0, y, back - 0.02).paint(papers[i]).use("window")
-        zb = back - 0.07
+        m.box(w * 1.86, 2.02, 0.1).at(0, y, back).paint(papers[i]).use("window")
+        zb = back - 0.05
         # A wall between two rooms, now at one side and now at the other.
         x = 0.5 if (i + v) % 2 else -0.7
-        m.box(0.14, 2.02, zb + 3.7).at(x, y, (zb - 3.7) / 2).paint("wreckHullTop")
+        m.box(0.14, 2.02, zb - front - 0.2).at(x, y, (zb + front + 0.2) / 2).paint("wreckHullTop")
         # A bed, or a table with a stool, and something on the wall.
         for s, kind in ((-1, (i + v) % 3), (1, (i + v + 1) % 3)):
             cx = s * 2.0 + x * 0.3
-            z = zb - 0.55
+            z = zb - 0.5
             if kind == 0:
                 m.box(1.7, 0.4, 0.9).at(cx, y, z).paint("wreckDeckDark")
                 m.box(1.2, 0.14, 0.86).at(cx + 0.2, y + 0.4, z).paint("dyeMain")

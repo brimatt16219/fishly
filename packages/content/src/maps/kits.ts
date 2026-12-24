@@ -114,10 +114,10 @@ function wallsOf([model, version = 0]: Third): Corner[][] {
     ];
   }
   // The rooms are nobody's to walk in, so lines go through them.
-  const rooms = -1.8;
+  const rooms = -1;
   return [
     ...rails(mid, -4, 4),
-    ...[rooms, rooms - 0.6, rooms - 1.2, rooms - 1.8].map((z): Corner[] => [
+    ...[rooms, rooms - 0.6, rooms - 1.2, rooms - 1.8, rooms - 2.4].map((z): Corner[] => [
       [-half(mid, z), z],
       [half(mid, z), z],
     ]),
