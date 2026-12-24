@@ -165,13 +165,13 @@ Taken 2026-12-24 at low quality on a picture of 390 by 844, at 10:00 in clear we
 
 Taken 2026-12-24 as the table above, in a hidden Chrome made to be a phone of 390 by 844, low quality, 10:00, clear weather: four times each, without and with the three new people who speak and the eight who walk. The washing lines and the table are there in both.
 
-| Where | Without | With |
-| --- | --- | --- |
-| The village | 1.81 | 1.86 |
-| The second step | 1.98 | 1.74 |
-| The third step | 1.65 | 2.05 |
-| The table of the two old men | 1.22 | 1.36 |
-| All together | 1.67 | 1.75 |
+| Where                        | Without | With |
+| ---------------------------- | ------- | ---- |
+| The village                  | 1.81    | 1.86 |
+| The second step              | 1.98    | 1.74 |
+| The third step               | 1.65    | 2.05 |
+| The table of the two old men | 1.22    | 1.36 |
+| All together                 | 1.67    | 1.75 |
 
 **It holds:** less than a tenth of a millisecond more, within the spread between runs. The development desktop, not a phone.
 
