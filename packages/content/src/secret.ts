@@ -25,6 +25,7 @@ import { CHARMS } from './charms.ts';
 import { BEDS } from './cinderbloom.ts';
 import { CUPS } from './cups.ts';
 import { DAWDLER } from './dawdler.ts';
+import { DREAMS } from './dreams.ts';
 import { ENCHANTS } from './enchants.ts';
 import { FLOTSAM } from './flotsam.ts';
 import { KILN } from './glasswrackKiln.ts';
@@ -33,6 +34,7 @@ import { GUILDS } from './guilds.ts';
 import { HAZARDS } from './hazards.ts';
 import { HIDDEN_PLACES, TITLES } from './hidden.ts';
 import { HOLD_RULES } from './hold.ts';
+import { HOMES } from './homes.ts';
 import { HUNTS } from './hunts.ts';
 import { FISH } from './index.ts';
 import { INSIDES } from './insides/index.ts';
@@ -58,6 +60,7 @@ import { CORAL_STEPS_SECRETS } from './secret/coralSteps.ts';
 import { DAWDLER_SECRETS } from './secret/dawdler.ts';
 import { DRIZZLE_END_SECRETS } from './secret/drizzleEnd.ts';
 import { EMBERJAW_CALDERA_SECRETS } from './secret/emberjawCaldera.ts';
+import { EMBERJAW_WITHIN_SECRETS } from './secret/emberjawWithin.ts';
 import { FIGHT_RULES } from './secret/fight.ts';
 import { FLOTSAM_ODDS } from './secret/flotsam.ts';
 import { GLASSWRACK_SECRETS } from './secret/glasswrack.ts';
@@ -71,6 +74,7 @@ import { LONG_LEGS_SECRETS } from './secret/longLegs.ts';
 import { LOW_HARBOUR_SECRETS } from './secret/lowHarbour.ts';
 import { LOW_HOLD_SECRETS } from './secret/lowHold.ts';
 import { MISTMERE_FEN_SECRETS } from './secret/mistmereFen.ts';
+import { MISTMERE_WITHIN_SECRETS } from './secret/mistmereWithin.ts';
 import { MOTHWICK_WOOD_SECRETS } from './secret/mothwickWood.ts';
 import { CATCH_ODDS } from './secret/odds.ts';
 import { OPEN_PALM_SECRETS } from './secret/openPalm.ts';
@@ -144,6 +148,8 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...EMBERJAW_CALDERA_SECRETS,
   ...ROOM_BELOW_SECRETS,
   ...SCULLERY_SECRETS,
+  ...MISTMERE_WITHIN_SECRETS,
+  ...EMBERJAW_WITHIN_SECRETS,
   ...LOW_HARBOUR_SECRETS,
   ...OPEN_SEA_SECRETS,
   ...POT_LUCK_SECRETS,
@@ -230,6 +236,8 @@ export const CONTENT: Content = {
   passages: PASSAGES,
   insides: INSIDES,
   cups: CUPS,
+  homes: HOMES,
+  dreams: DREAMS,
   lamps: LAMP_ROUND,
   titles: TITLES,
   social: SOCIAL,

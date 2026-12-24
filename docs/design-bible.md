@@ -447,6 +447,51 @@ The three waters are the Drowned Lanes, the Candlereeds and the black Sunken Gre
 
 **The drifting light (proposed).** About every 8 minutes a pale light settles for 5 minutes by one of nine places to stand, always on another water than the last, and fish within 2.5 m of it bite after 0.6 of the wait. It is the same for everyone, and whoever is in the Fen is told where. It does not add to the bell: the shorter wait counts.
 
+### The fish within Mistmere and within Emberjaw
+
+**Proposed (task 5.9), built.** Two pages of their own, there once one of their fish has been caught, so that no page that somebody has filled grew longer. Within Mistmere are fifteen, in four waters: what a supper left behind, what a bell under the water has rung into shape, what comes to a window once somebody is home, and what the black pool on the High Moss has kept.
+
+| Fish            | Tier      | Weight, kg   | Coins per kg | Water           | Prefers             | Fights as                |
+| --------------- | --------- | ------------ | ------------ | --------------- | ------------------- | ------------------------ |
+| Sopling         | Common    | 0.04 to 0.3  | 65           | Kitchen         |                     | Drifter, darter          |
+| Dumpling Goby   | Uncommon  | 0.3 to 1.8   | 25           | Kitchen         |                     | Diver, sulker            |
+| Simmerling      | Rare      | 0.8 to 5     | 31           | Kitchen         | Dusk, night         | Darter, circler          |
+| Hearthkeeper    | Legendary | 24 to 110    | 14.2         | Kitchen         | Night, dawn         | Sulker, thrasher, diver  |
+| Tremolo Dace    | Common    | 0.05 to 0.35 | 55           | The second bell |                     | Darter, feinter          |
+| Clapperling     | Uncommon  | 0.4 to 2.4   | 18.5         | The second bell |                     | Drifter, thrasher        |
+| Overtone        | Epic      | 2 to 13      | 36           | The second bell | Dawn, dusk          | Feinter, circler         |
+| Unrung          | Legendary | 30 to 130    | 12           | The second bell | Night               | Circler, sulker, feinter |
+| Stepwaiter      | Common    | 0.06 to 0.4  | 48           | A lit window    |                     | Sulker, darter           |
+| Windowlit Perch | Uncommon  | 0.4 to 2.2   | 20           | A lit window    |                     | Drifter, diver           |
+| Latecomer       | Rare      | 0.9 to 5.5   | 28           | A lit window    |                     | Darter, leaper           |
+| Porchlight Eel  | Epic      | 3 to 18      | 26           | A lit window    |                     | Circler, diver           |
+| Peatling        | Common    | 0.05 to 0.35 | 56           | High Moss       |                     | Sulker, drifter          |
+| Tuftback Char   | Rare      | 0.8 to 5     | 31           | High Moss       | Wind, clear, summer | Darter, diver            |
+| Butterbelly     | Epic      | 3 to 17      | 27           | High Moss       | Fog, rain           | Sulker, diver            |
+
+Within Emberjaw are sixteen: four in the warm water of the giant's ear, and three in each of his four dreams, of wool, of warm snow that falls upward, of soup and of bed.
+
+| Fish           | Tier      | Weight, kg   | Coins per kg | Water              | Prefers     | Fights as                |
+| -------------- | --------- | ------------ | ------------ | ------------------ | ----------- | ------------------------ |
+| Earworm        | Common    | 0.05 to 0.35 | 47           | His ear            |             | Circler, drifter         |
+| Stirruptail    | Uncommon  | 0.3 to 1.8   | 23           | His ear            |             | Darter, diver            |
+| Whorlfin       | Rare      | 0.9 to 5.4   | 27.5         | His ear            | Dawn, dusk  | Sulker, circler          |
+| Hearsay        | Epic      | 3 to 17      | 26.5         | His ear            | Night       | Feinter, darter          |
+| Purlfish       | Common    | 0.08 to 0.5  | 33           | Dream of the sea   |             | Drifter, sulker          |
+| Dropstitch     | Rare      | 0.8 to 5     | 30           | Dream of the sea   |             | Circler, darter          |
+| Knitwhale      | Epic      | 20 to 90     | 4.8          | Dream of the sea   |             | Diver, drifter           |
+| Flurrykin      | Common    | 0.03 to 0.25 | 68           | Dream of snow      |             | Darter, drifter          |
+| Snowshoe Sole  | Rare      | 1 to 5.6     | 26           | Dream of snow      |             | Sulker, diver            |
+| Hot Icicle     | Epic      | 3 to 15      | 29.5         | Dream of snow      |             | Leaper, darter           |
+| Noodlewhip     | Common    | 0.06 to 0.4  | 41           | Dream of supper    |             | Drifter, darter          |
+| Crouton Crab   | Rare      | 0.7 to 4.4   | 34           | Dream of supper    |             | Thrasher, sulker         |
+| Latticepie Ray | Epic      | 8 to 44      | 10.2         | Dream of supper    |             | Circler, sulker          |
+| Nodfin         | Common    | 0.07 to 0.45 | 37           | Dream of the night |             | Sulker, drifter          |
+| Eiderdown Ray  | Rare      | 3 to 16      | 9            | Dream of the night |             | Drifter, diver           |
+| Last Yawn      | Legendary | 28 to 120    | 13           | Dream of the night | Night, dawn | Circler, drifter, sulker |
+
+By `pnpm places`, without bait and without the shorter waits by a lit window and at the end of a dream: within Mistmere 6,810 coins an hour at level 45, 3% below the middle place of its level, where the Fen itself brings 9,280; within Emberjaw 8,630 at level 60, 11,900 at 75 and 13,240 at 90, which is 15%, 23% and 6% above the middle. Nothing in them pays more than the best place outdoors of its level.
+
 ### The fish of Emberjaw Caldera
 
 **Built (task 4.10), names, preferences and numbers proposed.** 17, on a page of their own. Each is a thing that somebody needs for a good night: on the shore his bath and what he wears, in the Slowfire his hearth and his smithy, and in the Throat what he swallowed, what he snores and what he dreams. **From Rare up they are asleep,** with their eyes shut, all but the last, which is a toy.
@@ -1582,6 +1627,15 @@ One page for the far places, with base XP 28. Task 4.6 writes fourteen of them, 
 
 A player without a boat cannot sail there alone, as the sea is crossed by sailing only (decided). Two lines on the notice board name the four and say to hop aboard with somebody; the landing bell of each takes a player without a boat home for nothing.
 
+**Proposed (task 5.9), and built as a first version: heights, insides and somebody to see home.**
+
+- **The High Moss,** a raised bog north-west of the Elder's Foot: the one bit of Mistmere that never went under. Three broad steps of cut peat, 2.1, 4 and 5.9 m high, in red, orange and acid green moss, with a black pool at the top. Agnes Turbary cuts peat there. While the bell rings the village climbs it with its lamps.
+- **Seeing somebody home: what one does there again and again.** While the bell rings somebody stands lost, at one of eight spots. Take their hand and they say what their house is like, never which it is: a net on the roof, a chimney that leaks. Lead them to a door and knock. A wrong door only makes them say something more. At the right one they go in, the window stays lit for nearly three minutes after the past has gone, and beside it four fish bite that bite nowhere else, after half the wait. Each player has a stray and a lit window of their own; others see only who walks beside them. For each of the eight houses a lamp on the High Moss burns from then on for that player; all eight give a title and a bobber. The answer is never sent to the page.
+- **The house under the kettle.** Down the chimney that Aunt Posset's kettle stands on: a kitchen under water, lit by a fire that has kept burning under it. Pull the chain, and it is dry, warm and laid for supper, with stairs down to the floor and a front door that leads out onto the old street. When the bell stops, whoever is on the floor is put back on the landing.
+- **The second bell,** upside down in a tower under the tower, to be entered by whoever has finished the main quest. **The cold larder** in the peat holds butter, boots and a wedding cake.
+- **Three quests:** _Under the Kettle_, in which a toy boat is put on a shelf three hundred years ago and is there today; _See Them Home_; and _Put By_, a slice of cake for the guest who does not dance.
+- **Four more hidden places,** apart from the seven, so that nobody loses Knows the Way. One is the only word on the quiet story here: a voice under the bell that counts to seven and waits, and SILERE over eight pegs.
+
 ### Emberjaw Caldera
 
 **Decided (2026-12-23):** a forge town in a sleeping fire giant's open jaw. Anybody may land and see the town, and nothing of it waits for Mistmere Fen. Lava is fished as any water is, but only with a rod that was born heat-proof; the first is the free one of Kettle Rock.
@@ -1610,6 +1664,14 @@ A player without a boat cannot sail there alone, as the sea is crossed by sailin
 - **Gold in the slag.** One fish in five out of lava has gold stuck to it, 40 to 160 coins, about 20 coins a cast, paid at once (one in eight and 30 to 100 before task 4.13). No rod, bait or luck changes that. The room decides it, and it has a line of its own in the coin ledger.
 - **Nobody is ever in it.** No player can stand in lava, whatever else the walk map says of the spot, and a trap let down there is refused.
 - **To be seen by anybody:** a bobber lies in a dark patch with a pale rim that it has cooled, the mark of the bite stands on a dark plate, and the mark of a cast that cannot go there is crossed out, so that nothing hangs on telling orange from red.
+
+**Proposed (task 5.9), and built as a first version: inside his head.**
+
+- **Whispering him a dream: what one does there again and again.** A plank leads into his ear, a pink shell of a room with warm water in it, kept by Winifred Lobb. Whisper the sea, snow or supper into the horn, and his eyelid glows in that colour; for five minutes one can slip under it into the dream, with a pool and three fish of its own. He has the sea in wool, snow that is warm and falls upward because somebody told him badly, and soup with peas as tall as a player. In the last minute and a half fish bite after 0.55 of the wait. What one whispers only oneself sees. A dream that a fish was landed in hangs over his eye ever after, as a mobile; all four give a title and a bobber.
+- **The smallest forge,** behind the eardrum: hammer, anvil and stirrup, in bone.
+- **The Night Exchange,** behind the very small door, by night, for whoever has found the door: where teeth go. A wall of drawers, and one of them has the player's name on it.
+- **Two quests:** _In One Ear_, three dreams, a knock on the drum and the last thing he heard, which is his name, Ardere, and a good night. From then on he can be told good night, which is the fourth dream: eight beds, seven of them slept in. That is all the quiet story shows here. _One Giant, Lower, Front_ is about where his front tooth went.
+- **Three hidden places** and two titles. Shouting in his ear is a mistake that pays.
 
 ### The Ember Isles
 

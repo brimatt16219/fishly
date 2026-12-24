@@ -1,5 +1,7 @@
 import { CALDERA_PUZZLES, CALDERA_QUESTS } from './calderaQuests.ts';
 import { CUP_QUESTS } from './insides/coralTale.ts';
+import { EAR_QUESTS } from './insides/emberTale.ts';
+import { FEN_TALE } from './insides/fenTale.ts';
 import { QUAY_QUESTS } from './insides/quayTale.ts';
 import { STEPS } from './maps/coralSteps.ts';
 import { CLIFF, LAWN, SAND, TERRACE } from './maps/rows.ts';
@@ -754,6 +756,7 @@ export const QUESTS: readonly Quest[] = [
       { ...inFen(34.86, 20.15, { id: 'sole', y: 0.62, turn: 45 }), model: 'doormat', variant: 1 },
     ],
   },
+  ...FEN_TALE,
   // ------------------------------------------------------ over every island
   {
     // The long riddle. It begins and ends where small lights go round by night,
@@ -1077,6 +1080,7 @@ export const QUESTS: readonly Quest[] = [
   ...BELLOWS_QUESTS,
   ...EMBER_QUESTS,
   ...CALDERA_QUESTS,
+  ...EAR_QUESTS,
   ...TRADE_QUESTS,
   ...NOTICING_QUESTS,
 ];

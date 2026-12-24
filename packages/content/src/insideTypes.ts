@@ -2,7 +2,7 @@ import type { HazardGround } from './hazardTypes.ts';
 import type { Fall } from './maps/coralSteps.ts';
 import type { Pool } from './maps/islets.ts';
 import type { Row } from './maps/rows.ts';
-import type { AreaId, Corner, HiddenPlace, SeaPlace } from './types.ts';
+import type { AreaId, Corner, HiddenPlace, SeaPlace, TimeOfDay } from './types.ts';
 
 /**
  * What lies indoors, as data: caves, cellars, halls and homes. An inside is a
@@ -36,6 +36,10 @@ export interface Opens {
   quest?: { id: string; from?: number };
   /** A hidden place found. */
   found?: string;
+  /** The hour, for something that is shut by day or by night. */
+  time?: readonly TimeOfDay[];
+  /** Something whispered to the giant of Emberjaw that he is dreaming of now (`dreams.ts`). */
+  dreams?: true;
 }
 
 export interface InsideDoor {
@@ -114,6 +118,8 @@ export interface RoomPool {
   shines?: readonly { x: number; y: number; z: number }[];
   /** Dark shapes that swim in it, for looks. */
   shapes?: number;
+  /** What water it is, and how it looks, follows from what its player has whispered (`dreams.ts`). */
+  dreamt?: true;
 }
 
 /** The outlines of a room, which Blender builds its shell from. */
@@ -141,6 +147,11 @@ export interface RoomShape {
       string,
       {
         y: number;
+        /**
+         * It covers all of the room that is no raised floor, and is gone while the
+         * spirit bell of Mistmere Fen rings: then what is under it is walked on.
+         */
+        drains?: true;
         outline: readonly Corner[];
         gaps?: readonly { x: number; z: number; width: number; depth: number }[];
       }
@@ -170,6 +181,22 @@ export interface InsideRoom {
     /** Light that falls on the room from then on, as from lamps the player has lit. */
     shines?: readonly { x: number; y: number; z: number; color: number }[];
   }[];
+  /**
+   * How it was, for as long as the spirit bell rings: its look then, what
+   * stands in it only then and only now, and who is there.
+   */
+  past?: {
+    look: Partial<RoomLook>;
+    thenOnly?: readonly Row[];
+    nowOnly?: readonly Row[];
+    folk?: readonly {
+      as: 'man' | 'woman' | 'child' | 'old';
+      x: number;
+      y: number;
+      z: number;
+      turn: number;
+    }[];
+  };
   pools?: readonly RoomPool[];
   falls?: readonly Fall[];
   /** Everything that stands in it. What hangs on a wall goes in `hung`, so that it goes when its wall does. */

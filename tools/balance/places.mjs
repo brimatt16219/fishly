@@ -179,11 +179,45 @@ export const PLACES = [
     waters: { 'glass-roots': {}, 'strike-bowl': {} },
   },
   // The lullaby warms the place for three hours of eight.
+  // Behind its doors and on its Moss. Seeing somebody home takes a minute out of every four,
+  // and its light holds for nearly three.
+  {
+    name: 'Mistmere Within',
+    area: 'mistmere-within',
+    levels: [35, 60],
+    waters: {
+      'flooded-kitchen': {},
+      'second-bell': {},
+      homelight: { wait: CONTENT.homes.lit.wait, walk: 9 },
+      'high-water': {},
+    },
+  },
   {
     name: 'Emberjaw Caldera',
     area: 'emberjaw-caldera',
     levels: [60, 95],
     waters: all('emberjaw-caldera', { wait: sooner(CONTENT.sleeper.wait, 0.33) }),
+  },
+  // A dream lasts five minutes, the last of them the best, and then it is round to his ear again.
+  {
+    name: 'Emberjaw Within',
+    area: 'emberjaw-within',
+    levels: [60, 95],
+    waters: {
+      'ear-water': {},
+      ...Object.fromEntries(
+        CONTENT.dreams.words.map(({ habitat }) => [
+          habitat,
+          {
+            wait: sooner(
+              CONTENT.dreams.deepest.wait,
+              CONTENT.dreams.deepest.last / CONTENT.dreams.lasts,
+            ),
+            walk: 3,
+          },
+        ]),
+      ),
+    },
   },
   {
     name: 'Slagwater Cut',

@@ -485,6 +485,12 @@ function checkEarn(entry: Entry, earn: Earn, content: Content): void {
     case 'cup':
       entry.whole('earn.waters', earn.waters, 1, content.cups.courses[0]?.legs.length ?? 0);
       break;
+    case 'dreams':
+      entry.whole('earn.count', earn.count, 1, content.dreams.words.length);
+      break;
+    case 'homes':
+      entry.whole('earn.count', earn.count, 1, content.homes.houses.length);
+      break;
     case 'lamps':
       break;
     case 'quest':
@@ -2067,7 +2073,7 @@ function checkQuests(content: Content, problems: string[]): void {
     switch (task.by) {
       case 'talk':
       case 'bring':
-        if (!isThere(task.person, task.by === 'bring' ? task.bell : undefined)) {
+        if (!isThere(task.person, task.bell)) {
           entry.fail(`${task.person} is not one of the townsfolk.`);
         }
         checkLines(entry, `the lines of ${where}`, task.lines);

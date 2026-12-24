@@ -34,12 +34,14 @@ export { LEVEL_BASIN, SCALES } from '../places/weighhouse.ts';
 export { ORCHARD_TREES, STREAM_COURSE, WINDFALL_ORCHARD } from '../places/windfallOrchard.ts';
 export { CORAL_STEPS, type Fall, stepAt } from './coralSteps.ts';
 export { edgeWalls, sideWalls } from './edges.ts';
-export { ANVILS, EMBERJAW_CALDERA, JAW, turned } from './emberjawCaldera.ts';
+export { ANVILS, CRADLE, EMBERJAW_CALDERA, JAW, turned } from './emberjawCaldera.ts';
+export { HIGH_MOSS, MOSS, MOSS_LAMPS, onMoss } from './highMoss.ts';
 export { type RoomSide, WALL_WAYS } from './insideRooms.ts';
 export { ISLETS, type Islet, type Pool } from './islets.ts';
 export { AQUARIUM, BOAT_DOCK, ISLAND_PATHS, STAIRS } from './lanternquayIsland.ts';
 export * from './lanternquayLayout.ts';
-export { MISTMERE_FEN, OLD_HOUSES, type OldHouse, TOWER } from './mistmereFen.ts';
+export { KETTLE_DOOR, MISTMERE_FEN, OLD_HOUSES, type OldHouse, TOWER } from './mistmereFen.ts';
+export { placements } from './rows.ts';
 
 /**
  * Models that stand in a player's way, and how much of the box each covers
@@ -155,13 +157,17 @@ export const SEA_MAP: IslandMap = {
   stillWaters: [...LANTERNQUAY_MAP.stillWaters, ...ISLETS.flatMap(({ dry = [] }) => dry)],
   ways: ISLETS.flatMap(({ ways = [] }) => ways),
   pools: ISLETS.flatMap(({ pools = [] }) =>
-    pools.map(({ y, outline, habitat = 'pools', area = 'coral-steps', liquid }) => ({
-      habitat,
-      area,
-      y,
-      outline,
-      ...(liquid && { liquid }),
-    })),
+    pools.map(
+      ({ y, outline, habitat = 'pools', area = 'coral-steps', liquid, drains, dreamt }) => ({
+        habitat,
+        area,
+        y,
+        outline,
+        ...(liquid && { liquid }),
+        ...(drains && { drains }),
+        ...(dreamt && { dreamt }),
+      }),
+    ),
   ),
   // The highest first, whichever place it is on.
   terraces: ISLETS.flatMap(({ terraces = [] }) => terraces).sort((a, b) => b.y - a.y),

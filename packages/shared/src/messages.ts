@@ -180,6 +180,11 @@ export const ROOM = {
   door: 'door',
   /** Browser to room: a CupRequest. Room to browser: a CupMessage. */
   cups: 'cups',
+  /**
+   * Browser to room: a HomeRequest or a DreamRequest. Room to browser: a HomeMessage or a DreamMessage. For
+   * those of Mistmere Fen who are lost, and for what the giant of Emberjaw dreams.
+   */
+  within: 'within',
   /** Browser to room: a LampRequest, on the lamplighter's round. Room to browser: a LampMessage. */
   lamps: 'lamps',
   /** Browser to room: a BellRequest. Room to browser: a BellMessage. */

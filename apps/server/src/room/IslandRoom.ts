@@ -54,6 +54,7 @@ import {
   chestWithKey,
   DAWN_HOUR,
   type Deeds,
+  DREAMS_RECORD,
   DUSK_HOUR,
   type FindsMessage,
   fishFor,
@@ -68,6 +69,7 @@ import {
   type HallProblem,
   type HallRequest,
   HELM_REACH,
+  HOMES_RECORD,
   halfDay,
   hasOil,
   holdsNow,
@@ -205,6 +207,7 @@ import { Boss, type BossOutcome } from './Boss.ts';
 import type { Carrier } from './Carrier.ts';
 import { COUNT_MS, Counts } from './Counts.ts';
 import { Cups } from './Cups.ts';
+import { Dreams } from './Dreams.ts';
 import { Bed, Ember } from './Ember.ts';
 import { Finds, hourNow, type Taken } from './Finds.ts';
 import { Fleet } from './Fleet.ts';
@@ -212,6 +215,7 @@ import { Guilds, type Scoring } from './Guilds.ts';
 import { Hall } from './Hall.ts';
 import { floorOf, Halls, hallIn, type Indoors, type Inside, onSeaMap } from './Halls.ts';
 import { Hazards } from './Hazards.ts';
+import { Homes } from './Homes.ts';
 import { type HuntHost, Hunts } from './Hunts.ts';
 import { Insides } from './Insides.ts';
 import {
@@ -611,6 +615,22 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private readonly cups = new Cups(this.around, seconds, (seat) =>
     this.give(seat, this.earned(seat)),
   );
+  private readonly dreams = new Dreams(
+    this.around,
+    seconds,
+    (seat) => this.insides.putOut(seat, islandSettings.content.dreams.room),
+    (seat) => this.give(seat, this.earned(seat)),
+  );
+  private readonly homes = new Homes(
+    this.around,
+    seconds,
+    () => {
+      const bell = this.bell.at(seconds());
+      return bell.state === 'rings' ? bell.left : undefined;
+    },
+    (seat) => this.give(seat, this.earned(seat)),
+  );
+
   private readonly lampRound = new LampRound(this.around, seconds, () => this.state.weather, {
     carries: (seat, flame) => {
       const player = this.state.players.get(seat.id);
@@ -669,6 +689,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.showSleeper();
       this.clearDocks();
       this.cups.tick();
+      this.homes.tick();
+      this.dreams.tick();
       this.lampRound.tick();
       this.state.lamps = this.lampRound.burning;
       this.endPast();
@@ -790,6 +812,12 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       const seat = this.seats.get(client.sessionId);
       if (seat) this.cups.receive(seat, message);
     });
+    this.onMessage(ROOM.within, (client, message: unknown) => {
+      const seat = this.seats.get(client.sessionId);
+      if (!seat) return;
+      this.homes.receive(seat, message);
+      this.dreams.receive(seat, message);
+    });
     this.onMessage(ROOM.lamps, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
       if (!seat) return;
@@ -899,6 +927,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       quests: quests.done,
       places: quests.places,
       cup: Number(saved?.quests.find(({ quest }) => quest === CUPS_RECORD)?.found[0] ?? 0),
+      homes: saved?.quests.find(({ quest }) => quest === HOMES_RECORD)?.found.length ?? 0,
+      dreams: saved?.quests.find(({ quest }) => quest === DREAMS_RECORD)?.found.length ?? 0,
       quickLamps: isQuick(
         content.lamps,
         readLampRecord(saved?.quests.find(({ quest }) => quest === LAMPS_RECORD)).best,
@@ -950,6 +980,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       waterAt: (x, z, from, power) => {
         const found = this.walk.waterAt(x, z);
         if (!found || !this.walk.castReaches(from.x, from.z, x, z)) return undefined;
+        // Behind his eyelid it is whatever its player whispered to him.
+        const dream = this.walk.poolAt(x, z)?.dreamt && this.dreams.water(id);
+        if (this.walk.poolAt(x, z)?.dreamt && !dream) return undefined;
         const hunted = this.hunts.water(this.seats.get(id), x, z, seconds());
         const { isles, hold } = islandSettings.content;
         const lit = this.seats.get(id)?.lampOut !== true;
@@ -964,13 +997,21 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         if (aboard && this.fleet.covers(aboard.ownerId, x, z)) return undefined;
         const moving = this.watersOf(x, z, aboard?.ownerId);
         if (moving === null || !this.weighhouse.holds(id, water)) return undefined;
-        const wake = this.cups.wake(id, x, z);
+        // The floor of a room that the bell has emptied is no water.
+        if (this.walk.poolAt(x, z)?.drains && this.bell.holds(seconds())) return undefined;
+        const wake =
+          this.cups.wake(id, x, z) ??
+          (found.area === islandSettings.content.bell.area
+            ? this.homes.light(id, x, z)
+            : undefined);
         const sooner = this.soonerAt(x, z, { ...water, ...moving });
         if (wake) sooner.wait = Math.min(sooner.wait ?? 1, wake.wait);
+        if (dream && dream.wait !== undefined) sooner.wait = dream.wait;
         return {
           ...water,
           ...moving,
           ...(wake && { area: wake.area, habitat: wake.habitat }),
+          ...(dream && { area: dream.area, habitat: dream.habitat }),
           time: timeOfDay(this.state.hour),
           weather: this.state.weather,
           season: this.state.season,
@@ -1080,6 +1121,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.weighhouse.arrived(seat, saved?.quests);
     this.hunts.arrived(seat);
     this.cups.arrived(seat, saved?.quests);
+    this.homes.arrived(seat, saved?.quests);
+    this.dreams.arrived(seat, saved?.quests);
     this.lampRound.arrived(seat, saved?.quests);
     if (joiner?.near) this.putNear(seat, joiner.near);
     this.keepForFriends();
@@ -1588,6 +1631,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.hunts.returned(seat);
     this.hazards.returned(seat);
     this.cups.greet(seat);
+    this.homes.greet(seat);
+    this.dreams.greet(seat);
     this.lampRound.greet(seat);
     if (seat.inside) {
       this.sendHall(seat);
@@ -1625,6 +1670,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.weighhouse.left(seat);
       this.hunts.left(seat);
       this.cups.left(seat);
+      this.homes.gone(seat);
+      this.dreams.gone(seat);
       this.lampRound.left(seat);
     }
     const page = this.pages.get(client.sessionId);
@@ -1936,7 +1983,14 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (this.boss.awake) return false;
     const name = this.state.players.get(seat.id)?.name ?? '';
     if (!this.bell.ring(seconds(), name)) return false;
-    for (const one of this.seats.values()) this.sendBell(one);
+    this.homes.rung();
+    for (const one of this.seats.values()) {
+      this.sendBell(one);
+      // The water goes out of the kitchen under the kettle, and lines with it.
+      if (!one.host.busy && this.insides.drains(one)) {
+        one.host.pullIn('The water goes out from under your line.');
+      }
+    }
     return true;
   }
 
@@ -1970,14 +2024,21 @@ export class IslandRoom extends Room<{ state: IslandState }> {
 
   /** Doors go through to rooms that are on the sea's map like everything else (`Insides`). */
   private makeInsides(): Insides {
-    return new Insides(this.around, (seat, to) => {
-      seat.host.pullIn(to.room === undefined ? 'You went outside.' : 'You went through.');
-      seat.placed = { x: to.x, z: to.z, facing: to.facing, at: performance.now() };
-      seat.firm = { x: to.x, z: to.z };
-      delete seat.onPast;
-      this.showPlace(seat);
-      this.tellPlace(seat);
-    });
+    return new Insides(
+      this.around,
+      (seat, to) => {
+        seat.host.pullIn(to.room === undefined ? 'You went outside.' : 'You went through.');
+        seat.placed = { x: to.x, z: to.z, facing: to.facing, at: performance.now() };
+        seat.firm = { x: to.x, z: to.z };
+        delete seat.onPast;
+        this.showPlace(seat);
+        this.tellPlace(seat);
+      },
+      (seat) => ({
+        time: timeOfDay(this.state.hour),
+        dreams: this.dreams.of(seat) !== undefined,
+      }),
+    );
   }
 
   /** Puts a player's place into the shared state, and works out where a deck has taken them. */
@@ -3329,6 +3390,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       quests: seat.quests.done,
       places: seat.quests.places,
       cup: this.cups.best(seat),
+      homes: this.homes.count(seat),
+      dreams: this.dreams.count(seat),
       quickLamps: this.lampRound.isQuick(seat),
       guild: [...seat.guildThings],
       guildPoints: seat.guildPoints,
@@ -4728,6 +4791,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
 
   /** A player comes to a hidden place: the first time it is noted, and pays what lies in it. */
   private findPlace(seat: Seat, place: HiddenPlace): void {
+    // What is in another dream than theirs is not there.
+    if (place.dream !== undefined && place.dream !== this.dreams.of(seat)) return;
     const record = seat.quests.find(place);
     const nothing = { coins: 0, xp: 0 };
     if (!record) {
@@ -4910,6 +4975,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           }
           const { cups } = islandSettings.content;
           if (water?.area === cups.area && water.habitat === cups.habitat) this.cups.landed(seat);
+          if (water?.area === islandSettings.content.dreams.area) {
+            this.dreams.landed(seat, water.habitat);
+          }
           const { parts } = islandSettings.content;
           const found = (fish.found ?? []).filter((one) => parts.some((part) => part.id === one));
           if (found.length > 0) this.weekly(seat, { on: 'part', count: found.length });

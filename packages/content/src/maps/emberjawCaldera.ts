@@ -253,6 +253,9 @@ const BEACH: readonly Row[] = [
   ['gull', 12, SAND + 2.3, 39, -40],
 ];
 
+/** The pole behind his brow with a hoop over that eye, and where the middle of the hoop is from its foot. */
+export const CRADLE = { x: 12.6, z: -34, hoop: { y: 4.6, z: 3.6, reach: 1 } } as const;
+
 const ON_THE_FACE: readonly Row[] = [
   ['eye-socket', -12.6, FACE, -26.6, 0, 0],
   ['eye-socket', 12.6, FACE, -26.6, 0, 1],
@@ -281,6 +284,9 @@ const ON_THE_FACE: readonly Row[] = [
   ['nose-ladder', -1.95, FACE, -12, 0],
   ['nose-cork', 1.95, FACE + 0.32, -12.5, 0],
   ['eye-sand', 6.1, FACE, -24.6, 10],
+  // The way into his ear, and what his dreams are hung from (`insides/emberInsides.ts`, `dreams.ts`).
+  ['ear-plank', 31.9, FACE, -24.6, 84],
+  ['cradle-frame', CRADLE.x, FACE, CRADLE.z, 0],
   // His hair, swept back over the sea.
   ['basalt-curl', -26, FACE - 0.9, -36.2, 40, 0],
   ['basalt-curl', -20.6, FACE - 0.9, -40.6, 25, 1],
@@ -429,4 +435,5 @@ export const EMBERJAW_BLOCKING: Readonly<Record<string, number>> = {
   'wish-hammers': 0.9,
   'very-small-door': 0.9,
   'eye-sand': 0.8,
+  'cradle-frame': 0.05,
 };

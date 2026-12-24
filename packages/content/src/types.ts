@@ -12,6 +12,7 @@
 import type { BreathRules } from './bellowsTypes.ts';
 import type { Boss, BossSecret } from './bossTypes.ts';
 import type { CupRules } from './cupTypes.ts';
+import type { DreamRules } from './dreamTypes.ts';
 import type { BedRules, Blown, KilnRules, KiteRules } from './emberTypes.ts';
 import type { HoldRules, ShadowOdds, ShadowRules } from './farTypes.ts';
 import type {
@@ -30,6 +31,7 @@ import type {
 } from './gearTypes.ts';
 import type { GuildRules } from './guildTypes.ts';
 import type { HazardRules } from './hazardTypes.ts';
+import type { HomeRules } from './homeTypes.ts';
 import type { HuntRules, HuntSecret } from './huntTypes.ts';
 import type { Inside } from './insideTypes.ts';
 import type { LampRules } from './lampTypes.ts';
@@ -41,6 +43,8 @@ import type { RaftmarketRules, StopclockRules, WeighhouseRules } from './tradeTy
 import type { ArchesRules, DawdlerRules } from './wanderTypes.ts';
 
 export type * from './cupTypes.ts';
+export type * from './dreamTypes.ts';
+export type * from './homeTypes.ts';
 export type * from './insideTypes.ts';
 export type * from './lampTypes.ts';
 export type * from './tradeTypes.ts';
@@ -61,6 +65,8 @@ export const AREA_IDS = [
   'open-sea',
   'room-below',
   'scullery',
+  'mistmere-within',
+  'emberjaw-within',
   'low-harbour',
   'pot-luck',
   'near-isles',
@@ -506,6 +512,10 @@ export type Earn =
   | { by: 'places'; ids: readonly string[] }
   /** A fish landed beside one cup on so many of the waters of its way (`cups.ts`). */
   | { by: 'cup'; waters: number }
+  /** People of the past seen home in Mistmere Fen, to so many different houses (`homes.ts`). */
+  | { by: 'homes'; count: number }
+  /** A fish landed in so many different dreams of the giant of Emberjaw (`dreams.ts`). */
+  | { by: 'dreams'; count: number }
   /** The lamplighter's round of Lanternquay walked in a quick time (`lamps.ts`). */
   | { by: 'lamps'; swift: true }
   /** A boss beaten so many times, or once with at most the hits its trophy allows. */
@@ -541,6 +551,8 @@ export interface HiddenPlace {
   reach: number;
   /** What the button there says. Without one, being there is enough. */
   label?: string;
+  /** It is only there while its player is in this dream of the giant's, by the word for it (`dreams.ts`). */
+  dream?: string;
   /** The hours of the day at which there is anything to it, and what is said at any other. */
   hours?: { from: number; to: number; else: string };
   /** What is to be seen there during those hours. */
@@ -1133,6 +1145,8 @@ export interface Content {
   /** Every inside: its rooms and the doors between them. */
   insides: readonly Inside[];
   cups: CupRules;
+  homes: HomeRules;
+  dreams: DreamRules;
   lamps: LampRules;
   titles: readonly Title[];
   /** Emotes, seats, friends and trading. */
@@ -1282,6 +1296,10 @@ export interface IslandMap {
     outline: readonly Corner[];
     /** As its habitat has it. Nobody ever stands in lava, whatever else the map says of the spot. */
     liquid?: 'lava';
+    /** Gone while the spirit bell rings: nothing is cast into it then. */
+    drains?: true;
+    /** Which water it is follows from its player's own dream. Without one it is none. */
+    dreamt?: true;
   }[];
   /** Raised ground beside such pools and how high it is, the highest first. All other ground counts as the shore. */
   terraces?: readonly { y: number; outline: readonly Corner[] }[];
@@ -1893,6 +1911,7 @@ export type QuestTask =
       lines: readonly string[];
       /** What they want for it, in coins. */
       coins?: number;
+      bell?: number;
       /** What the player may answer. It changes nothing. */
       replies?: readonly Reply[];
     }
@@ -1943,6 +1962,8 @@ export type QuestTask =
       reach: number;
       spots: readonly QuestSpot[];
       bell?: number;
+      /** Only while the spirit bell does not ring: what the past has left, and not what is there in it. */
+      still?: true;
       time?: readonly TimeOfDay[];
       weather?: readonly Weather[];
       /** In the order of the list: one out of its turn, and they begin again. */

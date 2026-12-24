@@ -191,6 +191,7 @@ export {
   nudgedOff,
   type Walking,
 } from './dawdler.ts';
+export * from './dreams.ts';
 export {
   type BedView,
   type EmberMessage,
@@ -340,6 +341,7 @@ export {
   readHazardRequest,
 } from './hazard.ts';
 export { chestWithKey, type HoldRequest, holdWater } from './hold.ts';
+export * from './homes.ts';
 export { HuntBot } from './hunt/bot.ts';
 export { type Due, HuntCalls } from './hunt/calls.ts';
 export {

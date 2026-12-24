@@ -356,7 +356,11 @@ export function* buildPlace(
   }
   // What lies quite still is a mirror, and what moves goes up and down: both are drawn apart (`skyglass`, `bellows`).
   // Cloud is all its model's.
-  const pools = place.pools?.filter(({ still, moves, cloud }) => !still && !moves && !cloud) ?? [];
+  // So is what the spirit bell empties (`fen/PastRooms.ts`), and what is dreamed (`caldera/DreamShow.ts`).
+  const pools =
+    place.pools?.filter(
+      ({ still, moves, cloud, drains, dreamt }) => !still && !moves && !cloud && !drains && !dreamt,
+    ) ?? [];
   if (pools.length > 0) {
     group.add(yield* buildPools(pools, place.falls ?? []));
     yield;

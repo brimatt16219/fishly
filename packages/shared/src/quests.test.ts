@@ -214,7 +214,7 @@ describe('where quests send people', () => {
       steps.flatMap(({ task }) => (task.by === 'find' && task.model ? [task] : [])),
     );
     expect(finds.length).toBeGreaterThan(0);
-    for (const { model = '', spots } of finds) {
+    for (const { model = '', spots, bell } of finds) {
       const [x0, z0, x1, z1] = map.footprints[model]?.[0] ?? [0, 0, 0, 0];
       const half = Math.min(x1 - x0, z1 - z0) / 2;
       expect(half, model).toBeGreaterThan(0);
@@ -223,7 +223,8 @@ describe('where quests send people', () => {
       for (const { id, x, z } of spots) {
         for (let i = 0; i < 12; i++) {
           const [dx, dz] = [Math.cos((i / 6) * Math.PI) * out, Math.sin((i / 6) * Math.PI) * out];
-          expect(walk.fits(x + dx, z + dz), `${model} ${id}`).toBe(true);
+          const on = bell === undefined ? walk : past;
+          expect(on.fits(x + dx, z + dz), `${model} ${id}`).toBe(true);
         }
       }
     }

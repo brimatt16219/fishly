@@ -67,7 +67,7 @@ const OF_WATERS =
 
 /** The areas that have fish: each is a page of the book. */
 /** Pages of waters that the game says nothing of until something has been caught there. */
-const UNTOLD: readonly string[] = ['room-below', 'scullery'];
+const UNTOLD: readonly string[] = ['room-below', 'scullery', 'mistmere-within', 'emberjaw-within'];
 const PAGES = AREAS.filter((area) => FISH.some((fish) => fish.area === area.id));
 
 /** Words for a list of preferences: "dusk or night", or `any` for none. */
