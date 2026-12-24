@@ -156,8 +156,7 @@ export const quayThings: Row[] = [
     ['bit-float', -7.6, Q, 24.2, 0, 2],
     ['bit-float', -7.5, Q, 23.4, 0, 1, 1, 0, 'mustard'],
     ['bit-float', -7.0, Q, 22.6, 0, 0, 1, 0, 'brine'],
-    ['bit-case', 2.2, Q, 44.7, 20, 0, 1, 0, 'plum'],
-    ['bit-hatbox', 1.8, Q, 45, 0, 0, 1, 0, 'plum'],
+    // Beside the pier, at 2 and 44.5, stands the customs, who is a gull (`crews/people.ts`).
     ['bit-pot-plant', -3.7, Q, 41.9, 0, 0, 1, 0, 'mustard'],
     ['bit-pot-plant', 3.7, Q, 41.9, 0, 0, 1, 0, 'brine'],
     ['bit-chair', -1.2, Q, 18.0, 160, 0],

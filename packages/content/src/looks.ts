@@ -117,6 +117,23 @@ export const LOOKS: LookCatalogue = {
         showsHair: true,
         earn: { by: 'boss', boss: 'ithmere', wins: 2 },
       },
+      // From the crews of Lashings (`places/crews`).
+      {
+        id: 'corks',
+        name: 'Hat of corks',
+        earn: { by: 'crew', crew: 'bailers', rank: 2 },
+      },
+      {
+        id: 'mapfold',
+        name: 'Folded map',
+        earn: { by: 'crew', crew: 'searchers', rank: 2 },
+      },
+      {
+        id: 'candle',
+        name: 'Pale candle',
+        showsHair: true,
+        earn: { by: 'crew', crew: 'overdue', rank: 2 },
+      },
     ],
     glasses: [
       { id: 'none', name: 'None' },

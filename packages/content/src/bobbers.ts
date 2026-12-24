@@ -4,6 +4,7 @@ import { FROST_BOBBERS } from './frostGear.ts';
 import { BLOWN_BOBBERS } from './glasswrackKiln.ts';
 import { HUNT_BOBBERS } from './huntGear.ts';
 import { QUAY_BOBBERS } from './insides/quayTale.ts';
+import { CREW_BOBBERS } from './places/crews/ships.ts';
 import { EMBER_BOBBERS } from './places/emberQuests.ts';
 import { FAR_BOBBERS } from './places/farQuests.ts';
 import { NEAR_BOBBERS } from './places/nearQuests.ts';
@@ -329,4 +330,5 @@ export const BOBBERS: readonly Bobber[] = [
   ...EMBER_BOBBERS,
   ...BLOWN_BOBBERS,
   ...HUNT_BOBBERS,
+  ...CREW_BOBBERS,
 ];

@@ -11,6 +11,7 @@ import { LEVEL_TITLES } from './levelTitles.ts';
 import { JAW } from './maps/emberjawCaldera.ts';
 import { NOTICING_TITLES } from './noticingQuests.ts';
 import { BELLOWS_HIDDEN } from './places/bellowsFolk.ts';
+import { CREW_TITLES } from './places/crews/crews.ts';
 import { EMBER_HIDDEN } from './places/emberQuests.ts';
 import { FAR_HIDDEN } from './places/farQuests.ts';
 import { LASHINGS_HIDDEN, LASHINGS_TITLES } from './places/lashingsQuests.ts';
@@ -179,4 +180,5 @@ export const TITLES: readonly Title[] = [
   ...NOTICING_TITLES,
   ...LOOKOUT_TITLES,
   ...LEVEL_TITLES,
+  ...CREW_TITLES,
 ];

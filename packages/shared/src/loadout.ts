@@ -14,6 +14,7 @@ import type {
 } from '@fishly/content';
 import { RARITY_IDS } from '@fishly/content';
 import { type BookRecord, masteryTier } from './book.ts';
+import type { CrewRanks } from './crews.ts';
 
 /**
  * What a player fishes with besides the rod: one bait and up to three
@@ -112,6 +113,9 @@ export interface Deeds {
   guildPoints?: number;
   /** Bosses beaten: how often, and whether ever nearly unhurt. */
   bosses?: readonly { boss: string; wins: number; unhurt: boolean }[];
+  /** Their rank with each of the crews of Lashings, and what they have had of Jethro for the least he takes. */
+  crews?: CrewRanks;
+  bargains?: number;
   /** Great fish landed in the hunts. */
   hunts?: readonly { hunt: string; landings: number }[];
 }
@@ -205,6 +209,10 @@ export function earnProgress(
       return out(deeds.hunts?.find(({ hunt }) => hunt === earn.hunt)?.landings ?? 0, earn.landings);
     case 'hunts':
       return out(deeds.hunts?.filter(({ landings }) => landings > 0).length ?? 0, earn.kinds);
+    case 'crew':
+      return out(deeds.crews?.[earn.crew] ?? 0, earn.rank);
+    case 'bargains':
+      return out(deeds.bargains ?? 0, earn.count);
   }
 }
 

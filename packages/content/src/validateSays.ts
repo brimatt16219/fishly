@@ -128,6 +128,11 @@ function checkWhen(
     );
     if (!heard) entry.fail('no such hunt ever comes near where they stand.');
   }
+  if (when.rank) {
+    const { crew, least } = when.rank;
+    const ranks = content.crews.crews.find(({ id }) => id === crew)?.ranks.length ?? 0;
+    entry.whole('rank.least', least, 1, ranks);
+  }
   if (when.met === 'first') {
     // Whoever has done something for them has met them.
     const own = [...done, when.doing].some((id) =>

@@ -120,6 +120,7 @@ MODULES = (
     "place_frostspire_gear",
     "place_lashings",
     "place_lashings_folk",
+    "place_lashings_crews",
     "weather_gear",
     "place_swelter",
     "place_swelter_things",
