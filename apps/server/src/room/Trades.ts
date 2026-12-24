@@ -98,7 +98,6 @@ export const WAITS_FOR_TRADE: Readonly<Record<keyof typeof ROOM, boolean>> = {
   // Both are refused with a word of their own while a trade is open.
   door: true,
   cups: true,
-  pour: true,
   within: true,
   lamps: true,
   bell: false,
@@ -111,6 +110,8 @@ export const WAITS_FOR_TRADE: Readonly<Record<keyof typeof ROOM, boolean>> = {
   passers: false,
   // Setting a clock changes nothing that is carried.
   hands: false,
+  // A jug that is tipped gives nothing and takes nothing; `Jugs` asks `isTrading` all the same.
+  pour: false,
   scales: true,
   swap: true,
   // Gear against cold, storm and depth is paid for; `Hazards` asks `isTrading` for itself.

@@ -612,23 +612,23 @@ Proposed (tasks 5.66.1, 5.66.2 and 5.123.1). Twenty-three on one page so far, ba
 | Padling        | Common   | Under the pads       |
 | Drip-tip Angel | Uncommon | Under the pads       |
 
-| Fish                 | Rarity    | Water                                       | Bites best                                         |
-| -------------------- | --------- | ------------------------------------------- | -------------------------------------------------- |
-| Lidling              | Common    | The Basin, always                           | At any time                                        |
-| Stairperch           | Uncommon  | The Basin with nothing poured               | Dawn and day                                       |
-| Pond Porter          | Rare      | The Basin with nothing poured               | Dusk and night, rain or fog                        |
-| Brimlet              | Uncommon  | Any pour                                    | Not at night                                       |
-| Doormat Ray          | Rare      | The amber road                              | Day and dusk, summer and autumn                    |
-| Coiljug Eel          | Rare      | The mint road                               | Dusk and night, spring and summer                  |
-| Mouthful             | Epic      | The rose road                               | Dawn and dusk, rain or storm                       |
-| Carafe Squid         | Rare      | The milk road                               | Night and dawn, clear or fog                       |
-| Gentleman Gar        | Epic      | The plum road                               | Dusk and night, autumn and winter                  |
-| Elder Shingle        | Epic      | The ink road                                | Night and dawn, fog or wind                        |
-| Fivefall             | Legendary | Any road, only with five jugs in one pour   | Dawn and dusk, spring and summer                   |
-| What They Asked For  | Mythic    | Any road, only with five jugs in one pour   | Dawn and night, rain or storm                      |
-| Pouter               | Common    | The pool in the Huff                        | At any time                                        |
-| Cold Shoulder        | Rare      | The pool in the Huff                        | Dusk, autumn and winter, in wind, fog or clear sky |
-| The Last Word        | Epic      | The pool in the Huff                        | Night, in storm, wind or rain                      |
+| Fish                | Rarity    | Water                                     | Bites best                                         |
+| ------------------- | --------- | ----------------------------------------- | -------------------------------------------------- |
+| Lidling             | Common    | The Basin, always                         | At any time                                        |
+| Stairperch          | Uncommon  | The Basin with nothing poured             | Dawn and day                                       |
+| Pond Porter         | Rare      | The Basin with nothing poured             | Dusk and night, rain or fog                        |
+| Brimlet             | Uncommon  | Any pour                                  | Not at night                                       |
+| Doormat Ray         | Rare      | The amber road                            | Day and dusk, summer and autumn                    |
+| Coiljug Eel         | Rare      | The mint road                             | Dusk and night, spring and summer                  |
+| Mouthful            | Epic      | The rose road                             | Dawn and dusk, rain or storm                       |
+| Carafe Squid        | Rare      | The milk road                             | Night and dawn, clear or fog                       |
+| Gentleman Gar       | Epic      | The plum road                             | Dusk and night, autumn and winter                  |
+| Elder Shingle       | Epic      | The ink road                              | Night and dawn, fog or wind                        |
+| Fivefall            | Legendary | Any road, only with five jugs in one pour | Dawn and dusk, spring and summer                   |
+| What They Asked For | Mythic    | Any road, only with five jugs in one pour | Dawn and night, rain or storm                      |
+| Pouter              | Common    | The pool in the Huff                      | At any time                                        |
+| Cold Shoulder       | Rare      | The pool in the Huff                      | Dusk, autumn and winter, in wind, fog or clear sky |
+| The Last Word       | Epic      | The pool in the Huff                      | Night, in storm, wind or rain                      |
 
 Each also likes a bait. The island's own coat is **Pitcherlit**, lime with a crimson rim and lamps of mint in it: 3 times the price, on 8 in 1,000 of the island's fish. The Rainstick is to bring it more often (5.66.4).
 
