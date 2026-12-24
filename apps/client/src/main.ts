@@ -2250,6 +2250,8 @@ async function start(): Promise<void> {
         child !== ember.group &&
         child !== quarterholm.group &&
         child !== hooked?.root &&
+        // Both of the grounds of Turnturtle are in it, the one she has now and the other.
+        child !== caves?.group &&
         child !== auras.group,
     );
     const hit = raycaster.intersectObjects(solid, true)[0];

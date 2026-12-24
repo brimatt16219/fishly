@@ -224,7 +224,7 @@ def inside(m, v):
         j = (i + 1) % len(WELL)
         m.loft([[(p[0], h, p[1]) for p in (WELL[i], rim[i], rim[j], WELL[j])] for h in (y - 1.1, y + 0.3)]).paint("woodPale" if i % 2 else "plank")
     # Over the sand that she lies on, which would show through the water.
-    m.land(WELL, y - 0.75, y - 1.1).paint("glassDeep")
+    m.land(WELL, y - 0.55, y - 1.1).paint("glassDeep")
     # Ribs up her sides.
     for x in (-18, -14.1, -10.8, -4.8, -0.6, 3.6, 9.3, 13.1, 16.9, 21):
         for side in (-1, 1):
@@ -301,7 +301,7 @@ def oar(m, v):
     shaft.tilt(x=52).at(0, -0.1, -0.4)
 
 
-@here("turtle-belt", sits="free")
+@here("isle-turtle-belt", sits="free")
 def belt(m, v):
     """The end of the great root, over the bow of the hill and down on the far side. Written round the place's middle."""
     path = [(-21.3, 0.2, 7.2, 0.5), (-21.0, 1.1, 3.6, 0.52)]
@@ -316,7 +316,7 @@ def belt(m, v):
 @here("turtle-root")
 def root(m, v):
     """Where the root comes up out of the sand, with a loop of it that anybody can put a hand on."""
-    tube(m, smooth([(-1.6, -0.5, 2.4, 0.42), (-0.9, 0.3, 1.5, 0.48), (-0.2, 0.55, 0.6, 0.5), (0.1, 0.2, -0.2, 0.5)], 3), BARK, 8)
+    tube(m, smooth([(-1.6, 0.14, 2.4, 0.3), (-0.9, 0.34, 1.5, 0.46), (-0.2, 0.55, 0.6, 0.5), (0.1, 0.32, -0.2, 0.48)], 3), BARK, 8)
     tube(m, smooth([(-0.9, 0.52, 1.5, 0.34), (-0.2, 0.77, 0.6, 0.36), (0.05, 0.5, 0.0, 0.34)], 3), BARK_TOP, 6)
     for x, z in ((-0.6, 1.2), (-0.25, 0.75), (0.0, 0.4)):
         m.cone(0.09, 0.34, 4).tilt(x=-30).at(x, 0.85, z).paint(BUD).use("glow")
@@ -354,18 +354,20 @@ def piece(m, v):
             stern_lamp(m, 0)
         lamp.tilt(z=14).at(0, 0.12, 0)
     elif v == 1:
-        boat_bung(m, 0)
+        with m.group() as bung:
+            boat_bung(m, 0)
+        bung.at(0, 0.24, 0)
     elif v == 2:
         for k in range(4):
             m.lathe([(0.7 - k * 0.09, 0), (0.86 - k * 0.09, 0.1), (0.7 - k * 0.09, 0.2)], 10).at(0.04 * k, k * 0.17, 0).paint("rope" if k % 2 else "thatch")
     elif v == 3:
         with m.group() as iron:
             rudder_iron(m, 0)
-        iron.turn(20)
+        iron.turn(20).at(0, 0.24, 0)
     else:
         for low, high, colour in ((0.0, 0.5, "roofBlue"), (0.5, 0.8, "canvas"), (0.8, 1.0, "roofBlue")):
             for s in (-1, 1):
-                m.loft([[(x, h * (0.1 + low), s * w * low), (x, h * (0.1 + high), s * w * high), (x, h * (0.1 + high), s * max(0, w * high - 0.1)), (x, h * (0.1 + low) + 0.02, s * max(0, w * low - 0.1))] for x, w, h in ((1.1, 1.0, 1.3), (0.1, 0.8, 1.35), (-0.9, 0.4, 1.45), (-1.5, 0.05, 1.6))]).paint(colour)
+                m.loft([[(x, h * low, s * w * low), (x, h * high, s * w * high), (x, h * high, s * max(0, w * high - 0.1)), (x, h * low + 0.02, s * max(0, w * low - 0.1))] for x, w, h in ((1.1, 1.0, 1.3), (0.1, 0.8, 1.35), (-0.9, 0.4, 1.45), (-1.5, 0.05, 1.6))]).paint(colour)
     m.stands(0)
 
 
@@ -386,12 +388,12 @@ def hush_hut(m, v):
         for j in range(4):
             x, z = -1.6 + i * 0.8, -1.2 + j * 0.8
             y = 2.72 - abs(x) * 0.34
-            m.box(0.82, 0.2, 0.82).bevel(0.07).tilt(z=math.copysign(18, -x) if x else 0).at(x, y - 0.1, z).paint(("blossom", "wallYellow", "wallBlue", "hallLeafLight", "coralLavender")[(i * 2 + j * 3) % 5])
+            m.box(0.82, 0.2, 0.82).tilt(z=math.copysign(18, -x) if x else 0).at(x, y - 0.1, z).paint(("blossom", "wallYellow", "wallBlue", "hallLeafLight", "coralLavender")[(i * 2 + j * 3) % 5])
     # A chimney with a woollen hat on.
     m.box(0.36, 0.8, 0.36).at(1.0, 2.2, -0.7).paint("gardenWall")
     m.lathe([(0.3, 0), (0.28, 0.24), (0, 0.44)], 8).at(1.0, 2.96, -0.7).paint("canvasRed")
     m.ball(0.1).at(1.0, 3.36, -0.7).paint("paintWhite")
-    m.light(0.75, 1.3, 1.9)
+    m.light(0.75, 1.3, 1.55)
 
 
 @here("hush-bell")
@@ -444,7 +446,7 @@ def slipper_rack(m, v):
             k += 1
     # One pair for somebody very large.
     for dx in (-0.26, 0.26):
-        m.box(0.36, 0.2, 0.8).bevel(0.06).at(dx, 1.07, 0.1).paint("canvasRed")
+        m.box(0.36, 0.2, 0.8).at(dx, 1.07, 0.1).paint("canvasRed")
         m.box(0.38, 0.32, 0.4).bevel(0.08).at(dx, 1.07, 0.3).paint("canvasRed")
 
 

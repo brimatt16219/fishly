@@ -66,7 +66,7 @@ def larder_door(m, v):
         m.box(w, 0.035, 0.03).tilt(z=5).at(0.93, y, 0.96).paint("paintWhite")
     for x in (-0.75, -0.45, 0.2, 0.6):
         m.cone(0.06, 0.3, 4).tilt(x=180).at(x, 1.5, 0.9).paint("iceSheet")
-    m.light(0, 0.8, 1.3)
+    m.light(0, 0.8, 1.0)
 
 
 @cold("larder-mat")
@@ -259,12 +259,12 @@ def warm_thing(m, v):
         m.box(0.56, 0.17, 0.46).bevel(0.07).paint("feltRed")
         m.box(0.3, 0.02, 0.24).at(0, 0.16, 0).paint("furShade")
     elif v == 3:
-        m.rock(0.24, 0.2).at(0, 0.06, 0).paint("emberPetal").use("flame")
-        m.rock(0.16, 0.2).at(0.12, 0.16, 0.05).paint("blackSand")
+        m.rock(0.24, 0.2).paint("emberPetal").use("flame")
+        m.rock(0.16, 0.2).at(0.12, 0.1, 0.05).paint("blackSand")
     elif v == 4:
-        m.rock(0.26, 0.2).at(0, 0.08, 0).paint("ashDark")
+        m.rock(0.26, 0.2).paint("ashDark")
         for x, z in ((-0.1, 0.15), (0.12, 0.08), (0.0, -0.1)):
-            m.box(0.05, 0.05, 0.16).turn(40).at(x, 0.17, z).paint("emberGold").use("flame")
+            m.box(0.05, 0.05, 0.16).turn(40).at(x, 0.09, z).paint("emberGold").use("flame")
     elif v == 5:
         m.lathe([(0.14, 0), (0.17, 0.1), (0.17, 0.32), (0.08, 0.42)], 8).paint("steamGreen")
         m.cylinder(0.09, 0.1, 7).at(0, 0.42, 0).paint("rope")

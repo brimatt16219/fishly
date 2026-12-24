@@ -315,7 +315,7 @@ export class TurtleShow {
     this.pivot.add(hull, bow, inside);
     this.bow = bow;
     this.inside = inside;
-    this.belt = models.spawn('turtle-belt');
+    this.belt = models.spawn('isle-turtle-belt');
     this.gangway = models.spawn('turtle-gangway');
     this.gangway.position.x = GANGWAY.x;
     this.group.add(this.belt, this.gangway);

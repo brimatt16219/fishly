@@ -97818,6 +97818,124 @@
    ]
   },
   {
+   "name": "long-thaw-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "long-thaw-rod__0",
+     "triangles": 450,
+     "min": [
+      -0.134,
+      -0.48,
+      -0.36
+     ],
+     "max": [
+      0.134,
+      0.36,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.134,
+      -0.36,
+      0.134,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "home-lamp",
+   "group": "props",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "home-lamp__0",
+     "triangles": 138,
+     "min": [
+      -0.17,
+      0.0,
+      -0.526
+     ],
+     "max": [
+      0.153,
+      1.084,
+      0.043
+     ],
+     "lights": [
+      [
+       0.0,
+       0.75,
+       -0.36
+      ]
+     ],
+     "feet": [
+      -0.17,
+      -0.526,
+      0.153,
+      0.043
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-blythe",
+   "group": "townsfolk",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-blythe__0",
+     "triangles": 322,
+     "min": [
+      -0.551,
+      0.0,
+      -0.355
+     ],
+     "max": [
+      0.38,
+      1.377,
+      0.371
+     ],
+     "lights": [],
+     "feet": [
+      -0.551,
+      -0.355,
+      0.38,
+      0.371
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-blythe-head",
+   "group": "townsfolk",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-blythe-head__0",
+     "triangles": 280,
+     "min": [
+      -0.307,
+      0.02,
+      -0.25
+     ],
+     "max": [
+      0.307,
+      0.54,
+      0.23
+     ],
+     "lights": [],
+     "feet": [
+      -0.307,
+      -0.25,
+      0.307,
+      0.23
+     ]
+    }
+   ]
+  },
+  {
    "name": "inside-ice-larder",
    "group": "inside-ice-larder",
    "sits": "water",
@@ -98091,7 +98209,7 @@
       [
        0.0,
        0.8,
-       1.3
+       1.0
       ]
      ],
      "feet": [
@@ -98743,12 +98861,12 @@
      "triangles": 56,
      "min": [
       -0.214,
-      0.06,
+      0.0,
       -0.234
      ],
      "max": [
       0.273,
-      0.407,
+      0.347,
       0.215
      ],
      "lights": [],
@@ -98764,12 +98882,12 @@
      "triangles": 64,
      "min": [
       -0.251,
-      0.08,
+      -0.0,
       -0.227
      ],
      "max": [
       0.245,
-      0.535,
+      0.455,
       0.236
      ],
      "lights": [],
@@ -98820,124 +98938,6 @@
       0.0,
       0.0,
       0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "long-thaw-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "long-thaw-rod__0",
-     "triangles": 450,
-     "min": [
-      -0.134,
-      -0.48,
-      -0.36
-     ],
-     "max": [
-      0.134,
-      0.36,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.134,
-      -0.36,
-      0.134,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "home-lamp",
-   "group": "props",
-   "sits": "free",
-   "variants": [
-    {
-     "node": "home-lamp__0",
-     "triangles": 138,
-     "min": [
-      -0.17,
-      0.0,
-      -0.526
-     ],
-     "max": [
-      0.153,
-      1.084,
-      0.043
-     ],
-     "lights": [
-      [
-       0.0,
-       0.75,
-       -0.36
-      ]
-     ],
-     "feet": [
-      -0.17,
-      -0.526,
-      0.153,
-      0.043
-     ]
-    }
-   ]
-  },
-  {
-   "name": "townsfolk-blythe",
-   "group": "townsfolk",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "townsfolk-blythe__0",
-     "triangles": 322,
-     "min": [
-      -0.551,
-      0.0,
-      -0.355
-     ],
-     "max": [
-      0.38,
-      1.377,
-      0.371
-     ],
-     "lights": [],
-     "feet": [
-      -0.551,
-      -0.355,
-      0.38,
-      0.371
-     ]
-    }
-   ]
-  },
-  {
-   "name": "townsfolk-blythe-head",
-   "group": "townsfolk",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "townsfolk-blythe-head__0",
-     "triangles": 280,
-     "min": [
-      -0.307,
-      0.02,
-      -0.25
-     ],
-     "max": [
-      0.307,
-      0.54,
-      0.23
-     ],
-     "lights": [],
-     "feet": [
-      -0.307,
-      -0.25,
-      0.307,
-      0.23
      ]
     }
    ]
@@ -99117,12 +99117,12 @@
    ]
   },
   {
-   "name": "turtle-belt",
+   "name": "isle-turtle-belt",
    "group": "islet-turnturtle",
    "sits": "free",
    "variants": [
     {
-     "node": "turtle-belt__0",
+     "node": "isle-turtle-belt__0",
      "triangles": 1042,
      "min": [
       -22.074,
@@ -99153,14 +99153,14 @@
      "node": "turtle-root__0",
      "triangles": 254,
      "min": [
-      -1.967,
-      -0.807,
-      -0.463
+      -1.831,
+      -0.133,
+      -0.396
      ],
      "max": [
-      0.568,
+      0.542,
       1.144,
-      2.716
+      2.586
      ],
      "lights": [],
      "feet": [
@@ -99259,12 +99259,12 @@
      "triangles": 426,
      "min": [
       -0.753,
-      -0.244,
+      -0.004,
       -0.547
      ],
      "max": [
       1.143,
-      1.256,
+      1.496,
       1.14
      ],
      "lights": [],
@@ -99301,12 +99301,12 @@
      "triangles": 348,
      "min": [
       -1.416,
-      -0.244,
+      -0.004,
       -1.352
      ],
      "max": [
       1.692,
-      0.739,
+      0.979,
       0.778
      ],
      "lights": [],
@@ -99322,12 +99322,12 @@
      "triangles": 168,
      "min": [
       -1.5,
-      0.13,
+      0.0,
       -1.0
      ],
      "max": [
       1.1,
-      1.76,
+      1.6,
       1.0
      ],
      "lights": [],
@@ -99347,14 +99347,14 @@
    "variants": [
     {
      "node": "hush-hut__0",
-     "triangles": 1162,
+     "triangles": 522,
      "min": [
-      -2.03,
+      -2.052,
       0.0,
       -1.61
      ],
      "max": [
-      2.03,
+      2.052,
       3.56,
       1.61
      ],
@@ -99362,7 +99362,7 @@
       [
        0.75,
        1.3,
-       1.9
+       1.55
       ]
      ],
      "feet": [
@@ -99458,7 +99458,7 @@
    "variants": [
     {
      "node": "slipper-rack__0",
-     "triangles": 620,
+     "triangles": 556,
      "min": [
       -0.9,
       0.0,

@@ -248,7 +248,9 @@ describe('the model files', () => {
             const ofLeaf = model.name.startsWith('great-leaf');
             // The ship that hangs over Lashings, and what stands on masts there, is written from its keel or its floor.
             const ofLashings = model.group === 'islet-lashings';
-            const least = ofLashings ? -9.5 : ofLeaf ? -4.6 : ofTitan ? -1.4 : -1;
+            // Turnturtle is written round the line she rolls about.
+            const ofBoat = model.group === 'islet-turnturtle';
+            const least = ofLashings ? -9.5 : ofLeaf ? -4.6 : ofBoat ? -2 : ofTitan ? -1.4 : -1;
             expect(lowY).toBeGreaterThanOrEqual(least);
             expect(highY).toBeLessThanOrEqual(ofLashings ? 18 : ofTitan ? 13 : 10);
           } else if (model.sits === 'air') {
