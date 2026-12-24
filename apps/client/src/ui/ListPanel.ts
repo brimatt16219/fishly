@@ -1,3 +1,4 @@
+import { keepMoving } from '../effects/auras/picture';
 import {
   GameWindow,
   type Page as Laid,
@@ -407,6 +408,7 @@ export abstract class ListPanel extends GameWindow {
           canvas.height = image.height;
         }
         canvas.getContext('2d')?.putImageData(image, 0, 0);
+        keepMoving(canvas, image);
       },
       () => undefined,
     );

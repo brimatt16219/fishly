@@ -88,6 +88,19 @@ export { FROST } from './frost.ts';
 export { PERRIN_AT, THAW } from './frostFolk.ts';
 export type * from './frostTypes.ts';
 export {
+  AURA_MOTIONS,
+  type AuraInk,
+  type AuraMotion,
+  BOAT_AURAS,
+  BOAT_WAKES,
+  GEAR_AURA_SHAPES,
+  type GearAura,
+  type GearAuraLayer,
+  type GearAuraShape,
+  LOOK_AURAS,
+  ROD_AURAS,
+} from './gearAuras.ts';
+export {
   type AltarRules,
   type BenchRules,
   type Drop,

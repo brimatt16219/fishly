@@ -9,6 +9,7 @@ import {
   BELL,
   BENCH,
   BIRD,
+  BOAT_AURAS,
   BOAT_DOCKS,
   BOATS,
   BOBBERS,
@@ -55,6 +56,7 @@ import {
   RECIPES,
   REQUESTS,
   type Recipe,
+  ROD_AURAS,
   RODS,
   ROOM_BELOW,
   type RodShop,
@@ -193,6 +195,9 @@ import { GalleryLabels } from './debug/GalleryLabels';
 import { Overlay } from './debug/Overlay';
 import { ResultsPanel } from './debug/ResultsPanel';
 import { Desk } from './desk/Desk';
+import { GearAuras } from './effects/auras/GearAuras';
+import { BOAT_LINE, movePictures, ROD_LINE, withAura } from './effects/auras/picture';
+import { clothesAura, rodAura } from './effects/auras/wearing';
 import { levelUpBurst, madeBurst, newSpeciesBurst, specialBurst } from './effects/bursts';
 import { GearSparks, ROD_SPARKS_FROM, rodEffectOf } from './effects/GearEffects';
 import { Sparks } from './effects/Sparks';
@@ -645,6 +650,11 @@ async function start(): Promise<void> {
   /** The light round special fish held up, and the player's own fish while they hold it. */
   const auras = new WorldAuras();
   scene.add(auras.group);
+  /** What goes about the later rods, the grander boats and some clothes. */
+  const gearAuras = new GearAuras();
+  scene.add(gearAuras.mesh);
+  const ownRodAura = rodAura(gearAuras, character, true);
+  const ownClothesAura = clothesAura(gearAuras, character, true);
   /** Rain, fog, lightning, drifting petals and the rest of what is seen of the sky's moods. */
   const weatherShow = new WeatherShow({
     thunder: (near) => sound.thunder(near),
@@ -715,6 +725,7 @@ async function start(): Promise<void> {
       models,
       ripple: (x, z) => ripple(x, z),
       splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
+      gearAuras,
     },
     carriers,
   );
@@ -873,6 +884,7 @@ async function start(): Promise<void> {
       levelUp: (x, y, z) => levelUpBurst(sparks, x, y, z),
       special: (x, y, z, colors, big) => specialBurst(sparks, x, y, z, colors, big),
       auras,
+      gearAuras,
       news: (id, words) => chatPanel.news(words, id),
       groundAt: (x, feet, z) =>
         isIndoors(z) ? 0 : (planks?.heightAt(x, z, waysNow) ?? footing?.heightAt(x, feet, z)),
@@ -1312,6 +1324,7 @@ async function start(): Promise<void> {
     boardPanel.open(request);
   };
   auras.calm = settings.lessFlashing;
+  gearAuras.calm = settings.lessFlashing;
   card.calm = settings.lessFlashing;
   weatherShow.calm = settings.lessFlashing;
   const hud = new FishingHud();
@@ -1490,7 +1503,7 @@ async function start(): Promise<void> {
     rig,
     sun,
     water,
-    sized: [sparks, auras, weatherShow],
+    sized: [sparks, auras, gearAuras, weatherShow],
     level: () => quality,
     changed: (size) => {
       pictureText = `${size.width - PAD * 2}x${size.height - PAD * 2} at x${size.scale}`;
@@ -1575,6 +1588,7 @@ async function start(): Promise<void> {
     splashes.share = settings.detail;
     weatherShow.share = settings.detail;
     sparks.share = Math.max(0.5, settings.detail);
+    gearAuras.share = Math.max(0.4, settings.detail);
     boats.wake.share = Math.max(0.4, settings.detail);
     const lit = extraLights(settings, pipeline.backendName !== 'WebGPU');
     lamps.lights.forEach((light, index) => {
@@ -1601,6 +1615,7 @@ async function start(): Promise<void> {
       hud.steady = settings.lessFlashing;
       hud.dress.plain = !settings.rodBar;
       auras.calm = settings.lessFlashing;
+      gearAuras.calm = settings.lessFlashing;
       card.calm = settings.lessFlashing;
       weatherShow.calm = settings.lessFlashing;
       if (resized) resize();
@@ -1809,6 +1824,7 @@ async function start(): Promise<void> {
         splashes,
         sparks,
         auras,
+        gearAuras,
         weather: weatherShow,
         /** Shows a weather or season on this page alone; nothing goes back to the room's. */
         look: (weather?: Weather, season?: Season) => {
@@ -1903,6 +1919,7 @@ async function start(): Promise<void> {
   const showRodSparks = (): void => {
     const { first, second } = bagPanel.view?.enchants[loop.rodId ?? ''] ?? {};
     rodEffect = rodEffectOf(loop.rodId ?? '', [first, second]);
+    ownRodAura.aura = ROD_AURAS[loop.rodId ?? ''];
   };
   let standingText = '';
   /** The level last shown, to mark a new one. */
@@ -2280,6 +2297,9 @@ async function start(): Promise<void> {
     },
     ROD_PICTURE,
   );
+  /** A rod with what goes about it. */
+  const rodPicture = async (id: string): Promise<ImageData> =>
+    withAura(await rodPortraits.get(id), ROD_AURAS[id], ROD_LINE);
   /** Somebody of the player's own build in each piece of gear. */
   const gearPortraits = new ModelPortraits(
     pipeline.renderer,
@@ -2386,9 +2406,9 @@ async function start(): Promise<void> {
     rodInUse: () => loop.rodId,
     level: () => shownLevel ?? 1,
     book: () => bookPanel.records,
-    rod: (id) => rodPortraits.get(id),
+    rod: rodPicture,
     bobber: (id) => bobberPortraits.get(id),
-    boat: (id) => boatPortraits.get(id),
+    boat: async (id) => withAura(await boatPortraits.get(id), BOAT_AURAS[id], BOAT_LINE),
     callBoat: (boatId) => link.askBoat({ type: 'call', boatId }),
     boatOut: () => boats.of(link.id ?? '')?.boat.id,
     deeds: () => deeds(),
@@ -2553,7 +2573,7 @@ async function start(): Promise<void> {
   const madePicture = ({ makes: { kind, id } }: Pick<Recipe, 'makes'>): HTMLElement | undefined => {
     switch (kind) {
       case 'rod':
-        return pictureOf(rodPortraits.get(id), ROD_PICTURE);
+        return pictureOf(rodPicture(id), ROD_PICTURE);
       case 'bobber':
         return pictureOf(bobberPortraits.get(id), BOBBER_PICTURE);
       case 'decor':
@@ -2597,7 +2617,7 @@ async function start(): Promise<void> {
     bag: () => bagPanel.view,
     level: () => shownLevel ?? 1,
     rodInUse: () => loop.rodId ?? '',
-    rod: (id) => pictureOf(rodPortraits.get(id), ROD_PICTURE),
+    rod: (id) => pictureOf(rodPicture(id), ROD_PICTURE),
     hour: () => sky.hour,
     seconds: () => seconds,
     say: (words) => say(words),
@@ -5061,6 +5081,10 @@ async function start(): Promise<void> {
       loop.lineBack();
     } else {
       line.reel(withFish);
+      if (withFish) {
+        const at = line.bobberPosition;
+        gearAuras.flourish(ownRodAura.aura, 'rise', at, at, true);
+      }
     }
   };
 
@@ -5366,6 +5390,10 @@ async function start(): Promise<void> {
     const spot = landingFor(loop.charge);
     character.rodTip(rodTip);
     line.cast(rodTip, spot.x, spot.z, flies() ? flownBy(loop.charge) : undefined);
+    if (!flies()) {
+      const water = new THREE.Vector3(spot.x, 0, spot.z);
+      gearAuras.flourish(ownRodAura.aura, 'cast', rodTip, water, true);
+    }
     loop.lineLeft(player.position.x, player.position.z, facing);
   };
   line.onLand = (x, z) => {
@@ -6817,6 +6845,14 @@ async function start(): Promise<void> {
     planks?.update(others.ashore(), waysNow);
     standBy.update(player.position);
     auras.update(drawnDelta, rig.camera, rig.pixelsPerMetre);
+    ownRodAura.shown = player.visible && character.hasRod;
+    ownClothesAura.shown = player.visible;
+    ownClothesAura.aura = character.aura;
+    // Nothing round one may be taken for a mark on the ground or cover the bobber.
+    gearAuras.hushed = bossShow?.isFighting === true || hunts?.isReeling === true;
+    gearAuras.bobber = line.state === 'floating' ? line.bobberPosition : undefined;
+    gearAuras.update(drawnDelta, rig.camera, rig.pixelsPerMetre, rig.focus);
+    movePictures(seconds, settings.lessFlashing);
     if (statues && island) {
       const told = [...island.statues];
       if (told.join('|') !== statuesShown) {

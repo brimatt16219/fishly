@@ -1,5 +1,6 @@
 import { FISH, VARIANTS } from '@fishly/content';
 import { type CaughtFish, fishName } from '@fishly/shared';
+import { keepMoving } from '../effects/auras/picture';
 import { formatWeight } from '../fishing/format';
 import { GEAR_COLORS, gearIcon } from './gearIcons';
 import { coins } from './ListPanel';
@@ -42,7 +43,10 @@ export function pictureOf(
   canvas.style.height = `${height * scale}px`;
   // A picture that could not be drawn leaves its place empty.
   void picture.then(
-    (image) => canvas.getContext('2d')?.putImageData(image, 0, 0),
+    (image) => {
+      canvas.getContext('2d')?.putImageData(image, 0, 0);
+      keepMoving(canvas, image);
+    },
     () => undefined,
   );
   return canvas;

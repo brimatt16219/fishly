@@ -1,0 +1,994 @@
+/**
+ * The auras of the later rods, of the grander boats and of clothes that are earned
+ * (task 5.91): small pictures that go about them, each telling a bit of the thing's
+ * own tale. Looks, and nothing else. They grow with the climb: the first rods have
+ * none, and the dearest are a sight.
+ *
+ * `apps/client/src/effects/auras` draws them, on whole pixels, in the world, in
+ * the bag and in the shops. The sparks of `GearEffect` are another thing, and a rod
+ * may have both.
+ */
+
+/** The little pictures, seven pixels across. They are drawn in `auras/shapes.ts` of the page. */
+export const GEAR_AURA_SHAPES = [
+  'dot',
+  'pair',
+  'plus',
+  'star',
+  'bigStar',
+  'streak',
+  'bubble',
+  'smallBubble',
+  'bud',
+  'polyp',
+  'ripple',
+  'wideRipple',
+  'drop',
+  'crescent',
+  'moon',
+  'note',
+  'notes',
+  'sleep',
+  'flame',
+  'flameLeft',
+  'ember',
+  'steam',
+  'flake',
+  'bigFlake',
+  'crystal',
+  'lamp',
+  'moth',
+  'mothShut',
+  'eye',
+  'eyeNarrow',
+  'eyeShut',
+  'mask',
+  'footLeft',
+  'footRight',
+  'pane',
+  'paneTurned',
+  'bone',
+  'petal',
+  'letter',
+  'coin',
+  'wisp',
+] as const;
+export type GearAuraShape = (typeof GEAR_AURA_SHAPES)[number];
+
+/**
+ * How the pictures of a layer go about the line of the thing: a rod from the hand
+ * at 0 to the tip at 1, somebody from the feet at 0 to the crown of the head at 1,
+ * a boat from the stern at 0 to the bow at 1.
+ *
+ * - ring: round one spot of it, before and behind, `reach` pixels out.
+ * - wind: round and round it, on the way from `from` to `to`.
+ * - rise, fall: up or down from somewhere between the two, `reach` pixels far.
+ * - run: along it, from `from` to `to`.
+ * - stay: on the spot, `reach` pixels over it, bobbing.
+ * - flash: up on the spot, within `reach` pixels, and gone again.
+ */
+export const AURA_MOTIONS = ['ring', 'wind', 'rise', 'fall', 'run', 'stay', 'flash'] as const;
+export type AuraMotion = (typeof AURA_MOTIONS)[number];
+
+/** The main colour of a picture and its second one. */
+export type AuraInk = readonly [main: number, second: number];
+
+export interface GearAuraLayer {
+  motion: AuraMotion;
+  /** Passed through as a picture ages or, in a ring and in whatever is `mixed`, one for each in turn. The colours are too. */
+  shapes: readonly GearAuraShape[];
+  mixed?: true;
+  inks: readonly AuraInk[];
+  /** How many at once, at the best quality. */
+  count: number;
+  from: number;
+  to: number;
+  reach: number;
+  /** For one round, or one life. */
+  seconds: number;
+  /** How far it sways to the sides, in pixels. */
+  sway?: number;
+  /** A ring's height as a share of its width. A third if left out. */
+  tilt?: number;
+  /** Turns on the way, for one that winds. */
+  turns?: number;
+  /** How far to the sides of a boat it may set off, as a share of half its width. */
+  side?: number;
+  /** Metres over a boat's helm that it sets off from. */
+  over?: number;
+}
+
+export interface GearAura {
+  /** 1 to 3: the more, the later in the climb. Of several things worn, the greatest shows. */
+  power: 1 | 2 | 3;
+  layers: readonly GearAuraLayer[];
+  /** What flies along with a cast, and stands round the water as a fish comes up. For rods. */
+  throws?: { shapes: readonly GearAuraShape[]; inks: readonly AuraInk[] };
+}
+
+const WHITE = 0xffffff;
+
+export const ROD_AURAS: Readonly<Record<string, GearAura>> = {
+  // ------------------------------------------------ the main rods, in the order of the climb
+  // It was never made. It grew, and it is growing still: polyps open and shut on it.
+  'reefheart-rod': {
+    power: 1,
+    layers: [
+      {
+        motion: 'flash',
+        shapes: ['dot', 'bud', 'polyp', 'polyp', 'polyp', 'bud', 'dot'],
+        inks: [[0xff8f86, 0xffd9a0]],
+        count: 3,
+        from: 0.3,
+        to: 0.95,
+        reach: 2,
+        seconds: 3.6,
+      },
+    ],
+    throws: { shapes: ['smallBubble', 'bubble'], inks: [[0x6fd3d6, WHITE]] },
+  },
+  // It knows every yard of the bottom: rings of water go down it, as down a pole let in.
+  'ferrypole-rod': {
+    power: 1,
+    layers: [
+      {
+        motion: 'run',
+        shapes: ['wideRipple'],
+        inks: [
+          [0xdff6f0, 0x8fcfd0],
+          [0x8fcfd0, 0x4f9aa6],
+        ],
+        count: 4,
+        from: 0.95,
+        to: 0.25,
+        reach: 0,
+        seconds: 4,
+      },
+    ],
+    throws: { shapes: ['drop', 'ripple'], inks: [[0xbfe8e0, 0x4f9aa6]] },
+  },
+  // They raked the mere for the moon, and one of them got it.
+  'moonrake-rod': {
+    power: 2,
+    layers: [
+      {
+        motion: 'stay',
+        shapes: ['moon'],
+        inks: [[WHITE, 0xcfe4ff]],
+        count: 1,
+        from: 1,
+        to: 1,
+        reach: 7,
+        seconds: 4,
+      },
+      {
+        motion: 'fall',
+        shapes: ['wideRipple', 'ripple', 'dot'],
+        inks: [
+          [WHITE, 0xcfe4ff],
+          [0xcfe4ff, 0xa58ae8],
+          [0xa58ae8, 0x5a5fae],
+        ],
+        count: 4,
+        from: 0.7,
+        to: 1,
+        reach: 15,
+        sway: 2,
+        seconds: 2.4,
+      },
+      {
+        motion: 'ring',
+        shapes: ['crescent', 'dot', 'star', 'dot'],
+        inks: [
+          [WHITE, 0xcfe4ff],
+          [0xcfe4ff, 0xcfe4ff],
+          [WHITE, 0xa58ae8],
+          [0xa58ae8, 0xcfe4ff],
+        ],
+        count: 4,
+        from: 0.6,
+        to: 0.6,
+        reach: 9,
+        seconds: 6,
+      },
+    ],
+    throws: {
+      shapes: ['crescent', 'star', 'dot'],
+      inks: [
+        [WHITE, 0xcfe4ff],
+        [0xcfe4ff, 0xa58ae8],
+      ],
+    },
+  },
+  // One bar of the giant's cradle: his lullaby goes round it, and he sleeps.
+  'cradlerail-rod': {
+    power: 2,
+    layers: [
+      {
+        motion: 'ring',
+        shapes: ['note', 'dot', 'notes', 'dot', 'note', 'dot'],
+        inks: [
+          [0xfff6d2, 0xf2c14e],
+          [0xf2c14e, 0xf2c14e],
+          [0xf2c14e, 0xfff6d2],
+          [0xc9a8ff, 0xf2c14e],
+          [0xc9a8ff, 0xfff6d2],
+          [0xf2c14e, 0xf2c14e],
+        ],
+        count: 6,
+        from: 0.62,
+        to: 0.62,
+        reach: 11,
+        tilt: 0.45,
+        seconds: 7,
+      },
+      {
+        motion: 'rise',
+        shapes: ['dot', 'sleep', 'sleep', 'sleep'],
+        inks: [
+          [0xc9c4ff, 0x7f78d8],
+          [0xfff6d2, 0x7f78d8],
+        ],
+        count: 4,
+        from: 0.95,
+        to: 1,
+        reach: 16,
+        sway: 3,
+        seconds: 3.6,
+      },
+    ],
+    throws: {
+      shapes: ['note', 'notes'],
+      inks: [
+        [0xfff6d2, 0xf2c14e],
+        [0xc9a8ff, 0xfff6d2],
+      ],
+    },
+  },
+  // A hundred times into the fire, and into the sea after each: flames wind up it and turn to steam.
+  'hundredheat-rod': {
+    power: 3,
+    layers: [
+      {
+        motion: 'wind',
+        shapes: ['flame', 'flameLeft', 'flame', 'flameLeft', 'flame', 'ember'],
+        inks: [
+          [0x3f7ac0, 0x9fe0ff],
+          [0xb06a58, 0xffb347],
+          [0xf2742c, 0xffe08a],
+          [0xff9a3c, 0xfff4c0],
+        ],
+        count: 8,
+        from: 0.18,
+        to: 1,
+        reach: 5,
+        turns: 2.5,
+        seconds: 3.2,
+      },
+      {
+        motion: 'rise',
+        shapes: ['steam', 'steam', 'bubble', 'dot'],
+        inks: [
+          [WHITE, 0xcfe4ea],
+          [0xcfe4ea, 0x9fb8c8],
+        ],
+        count: 4,
+        from: 0.9,
+        to: 1,
+        reach: 18,
+        sway: 3,
+        seconds: 2.2,
+      },
+      {
+        motion: 'fall',
+        shapes: ['drop', 'drop', 'dot'],
+        inks: [[0x9fe0ff, WHITE]],
+        count: 3,
+        from: 0.2,
+        to: 0.55,
+        reach: 12,
+        seconds: 1.4,
+      },
+    ],
+    throws: {
+      shapes: ['flame', 'flameLeft', 'ember', 'steam'],
+      inks: [
+        [0xff9a3c, 0xfff4c0],
+        [0xf2742c, 0xffe08a],
+        [0xcfe4ea, WHITE],
+      ],
+    },
+  },
+  // Frost takes it whole, over and over: great flakes go round it, and it snows from the tip.
+  'slowfrost-rod': {
+    power: 3,
+    layers: [
+      {
+        motion: 'ring',
+        shapes: ['bigFlake', 'dot', 'flake', 'dot', 'bigFlake', 'dot', 'flake', 'dot'],
+        inks: [
+          [WHITE, 0x8ff2ff],
+          [0x8ff2ff, 0x8ff2ff],
+          [0x8ff2ff, WHITE],
+          [0x6a7fe0, 0x8ff2ff],
+        ],
+        count: 8,
+        from: 0.68,
+        to: 0.68,
+        reach: 13,
+        tilt: 0.42,
+        seconds: 8,
+      },
+      {
+        motion: 'fall',
+        shapes: ['flake', 'flake', 'plus', 'dot'],
+        inks: [
+          [WHITE, 0x8ff2ff],
+          [0x8ff2ff, 0x6a7fe0],
+        ],
+        count: 6,
+        from: 0.75,
+        to: 1,
+        reach: 24,
+        sway: 4,
+        seconds: 3.4,
+      },
+      {
+        motion: 'flash',
+        shapes: ['dot', 'crystal', 'crystal', 'crystal', 'plus'],
+        inks: [[0x8ff2ff, WHITE]],
+        count: 4,
+        from: 0.2,
+        to: 0.95,
+        reach: 1,
+        seconds: 2.6,
+      },
+    ],
+    throws: {
+      shapes: ['bigFlake', 'flake', 'crystal'],
+      inks: [
+        [WHITE, 0x8ff2ff],
+        [0x8ff2ff, 0x6a7fe0],
+      ],
+    },
+  },
+
+  // ------------------------------------------------ the rods beside them
+  // It points at treasure or at a bog: a light that leads one round it.
+  'strayfire-rod': {
+    power: 1,
+    layers: [
+      {
+        motion: 'wind',
+        shapes: ['wisp'],
+        inks: [
+          [0xb8fff0, WHITE],
+          [0x5fd8d0, 0xb8fff0],
+          [0x8a7ae0, 0xb8fff0],
+        ],
+        count: 2,
+        from: 0.35,
+        to: 1.05,
+        reach: 8,
+        turns: 1.5,
+        seconds: 5,
+      },
+    ],
+    throws: { shapes: ['wisp', 'dot'], inks: [[0x5fd8d0, WHITE]] },
+  },
+  // Nine old lamps go round the tenth, and a moth has found it.
+  'tenth-lamp-rod': {
+    power: 2,
+    layers: [
+      {
+        motion: 'ring',
+        shapes: ['pair'],
+        inks: [
+          [0xffe08a, 0xffe08a],
+          [WHITE, WHITE],
+          [0xe08a40, 0xe08a40],
+        ],
+        count: 9,
+        from: 0.92,
+        to: 0.92,
+        reach: 9,
+        tilt: 0.5,
+        seconds: 9,
+      },
+      {
+        motion: 'ring',
+        shapes: ['moth', 'mothShut'],
+        inks: [[0xfff9e0, 0xc9a878]],
+        count: 1,
+        from: 1,
+        to: 1,
+        reach: 6,
+        tilt: 0.8,
+        seconds: 2.7,
+      },
+    ],
+    throws: { shapes: ['lamp', 'pair', 'dot'], inks: [[0xffe08a, WHITE]] },
+  },
+  // Three masks and a fourth face: eyes that open in turn, and never look the same way.
+  'ithmere-rod': {
+    power: 2,
+    layers: [
+      {
+        motion: 'ring',
+        shapes: ['mask'],
+        inks: [
+          [0xcfdcf6, 0x2a2f55],
+          [0xf2c14e, 0x4a2f20],
+          [0x6f86c8, WHITE],
+        ],
+        count: 3,
+        from: 0.66,
+        to: 0.66,
+        reach: 11,
+        tilt: 0.4,
+        seconds: 9,
+      },
+      {
+        motion: 'flash',
+        shapes: ['eyeShut', 'eyeNarrow', 'eye', 'eye', 'eye', 'eyeNarrow', 'eyeShut'],
+        inks: [[0xf2c14e, 0x2a2f55]],
+        count: 2,
+        from: 0.3,
+        to: 1,
+        reach: 5,
+        seconds: 3.8,
+      },
+    ],
+    throws: { shapes: ['eye', 'eyeNarrow', 'eyeShut'], inks: [[0xf2c14e, 0x2a2f55]] },
+  },
+  // One long fuse, and it has never gone out: the spark runs up it, and starts again.
+  'quickmatch-rod': {
+    power: 1,
+    layers: [
+      {
+        motion: 'run',
+        shapes: ['star', 'plus', 'bigStar', 'plus'],
+        inks: [
+          [0xffe08a, WHITE],
+          [0xff9a3c, WHITE],
+        ],
+        count: 1,
+        from: 0.1,
+        to: 1,
+        reach: 1,
+        seconds: 2.4,
+      },
+      {
+        motion: 'run',
+        shapes: ['steam', 'dot'],
+        inks: [[0x9a8f88, 0xcfc4b8]],
+        count: 2,
+        from: 0,
+        to: 0.7,
+        reach: 2,
+        seconds: 2.4,
+      },
+    ],
+    throws: { shapes: ['bigStar', 'plus', 'dot'], inks: [[0xffb347, WHITE]] },
+  },
+  // Everybody else drew a shorter one: luck drops out of it.
+  'longstraw-rod': {
+    power: 1,
+    layers: [
+      {
+        motion: 'fall',
+        shapes: ['coin', 'star', 'coin', 'dot'],
+        inks: [[0xf2c14e, 0xfff4c0]],
+        count: 3,
+        from: 0.5,
+        to: 1,
+        reach: 18,
+        sway: 2,
+        seconds: 2.8,
+      },
+    ],
+    throws: { shapes: ['coin', 'star'], inks: [[0xf2c14e, 0xfff4c0]] },
+  },
+  // Polished by forty winters of being in a hurry.
+  'sledge-runner-rod': {
+    power: 2,
+    layers: [
+      {
+        motion: 'run',
+        shapes: ['streak', 'streak', 'streak', 'dot'],
+        inks: [
+          [0x8fc4de, WHITE],
+          [WHITE, 0xb8dcea],
+        ],
+        count: 5,
+        from: 0.1,
+        to: 1,
+        reach: 4,
+        seconds: 0.9,
+      },
+      {
+        motion: 'fall',
+        shapes: ['flake', 'dot'],
+        inks: [[WHITE, 0xb8dcea]],
+        count: 3,
+        from: 0.9,
+        to: 1,
+        reach: 14,
+        sway: 3,
+        seconds: 1.8,
+      },
+    ],
+    throws: { shapes: ['streak', 'flake'], inks: [[WHITE, 0x8fc4de]] },
+  },
+  // What is on it stands still for a moment, as one does on a cold floor.
+  'shinbone-rod': {
+    power: 2,
+    layers: [
+      {
+        motion: 'ring',
+        shapes: ['bone', 'flake', 'bone', 'flake'],
+        inks: [
+          [0xf4ead0, 0xcdbf9c],
+          [WHITE, 0xb9a5dd],
+        ],
+        count: 4,
+        from: 0.6,
+        to: 0.6,
+        reach: 10,
+        seconds: 8,
+      },
+      {
+        motion: 'rise',
+        shapes: ['steam', 'steam', 'dot'],
+        inks: [[0xe0d2ec, 0xb9a5dd]],
+        count: 3,
+        from: 0.4,
+        to: 1,
+        reach: 9,
+        sway: 2,
+        seconds: 3,
+      },
+    ],
+    throws: { shapes: ['bone', 'flake'], inks: [[0xf4ead0, 0xcdbf9c]] },
+  },
+  // One can see through it to the next hour: panes that turn, and a flash in each.
+  'clearpane-rod': {
+    power: 2,
+    layers: [
+      {
+        motion: 'wind',
+        shapes: ['pane', 'paneTurned', 'pane', 'paneTurned', 'pane'],
+        inks: [
+          [0x8fc4de, WHITE],
+          [0xc8ecfa, 0xffe08a],
+          [0x8fc4de, 0xffb0c8],
+          [0xc8ecfa, WHITE],
+        ],
+        count: 4,
+        from: 0.25,
+        to: 1.05,
+        reach: 8,
+        turns: 1,
+        seconds: 6,
+      },
+      {
+        motion: 'flash',
+        shapes: ['dot', 'plus', 'star', 'bigStar', 'plus'],
+        inks: [[WHITE, 0xc8ecfa]],
+        count: 2,
+        from: 0.3,
+        to: 1,
+        reach: 3,
+        seconds: 1.3,
+      },
+    ],
+    throws: { shapes: ['pane', 'paneTurned', 'star'], inks: [[0xc8ecfa, WHITE]] },
+  },
+  // Twenty years in the ice, and still on the way up: footprints climb it, and a small fire follows.
+  'fortieth-step-rod': {
+    power: 2,
+    layers: [
+      {
+        motion: 'run',
+        shapes: ['footLeft', 'footRight', 'footLeft', 'footRight', 'footLeft', 'footRight'],
+        inks: [
+          [0xf2c14e, 0xf2c14e],
+          [0xfff4c0, 0xfff4c0],
+        ],
+        count: 5,
+        from: 0.12,
+        to: 1,
+        reach: 3,
+        seconds: 6,
+      },
+      {
+        motion: 'stay',
+        shapes: ['flame', 'flameLeft'],
+        inks: [[0xff9a3c, 0xfff4c0]],
+        count: 1,
+        from: 1,
+        to: 1,
+        reach: 5,
+        seconds: 0.7,
+      },
+    ],
+    throws: { shapes: ['flame', 'ember', 'dot'], inks: [[0xffb347, 0xfff4c0]] },
+  },
+};
+
+/** Colours of the water a boat leaves behind it, from the freshest to the oldest. Left out, it is plain foam. */
+export const BOAT_WAKES: Readonly<Record<string, readonly number[]>> = {
+  catamaran: [0xf4fbf6, 0xbff0e4, 0x8fe3d6],
+  'racing-cutter': [0xfff4d8, 0xffc47a, 0xf08a5c],
+  ketch: [0xf4fbf6, 0xd8dcff, 0xb4b8f0],
+  'paddle-steamer': [0xffffff, 0xffd8e4, 0xf4a8c4],
+  'old-galleon': [0xe8fff0, 0x8ff0c0, 0x4fc0a8],
+  bathtub: [0xffffff, 0xffe4f2, 0xd8f0ff],
+  'paper-ship': [0xf4fbf6, 0xc4ccd8, 0x8a94ac],
+};
+
+export const BOAT_AURAS: Readonly<Record<string, GearAura>> = {
+  // Built to win, and streaks run off it.
+  'racing-cutter': {
+    power: 1,
+    layers: [
+      {
+        motion: 'run',
+        shapes: ['streak', 'dot'],
+        inks: [
+          [0xffc47a, 0xfff4d8],
+          [0xfff4d8, WHITE],
+        ],
+        count: 6,
+        from: 1,
+        to: 0,
+        reach: 2,
+        seconds: 2,
+        side: 1,
+        over: 0.1,
+      },
+    ],
+  },
+  // Lamps along the rail, for the friends aboard.
+  ketch: {
+    power: 1,
+    layers: [
+      {
+        motion: 'rise',
+        shapes: ['dot', 'lamp', 'lamp', 'lamp', 'dot'],
+        inks: [[0xffe08a, WHITE]],
+        count: 5,
+        from: 0.1,
+        to: 0.9,
+        reach: 14,
+        sway: 3,
+        seconds: 5,
+        side: 1,
+        over: 0.3,
+      },
+    ],
+  },
+  // Everyone hears about it.
+  'paddle-steamer': {
+    power: 2,
+    layers: [
+      {
+        motion: 'rise',
+        shapes: ['note', 'notes', 'note', 'notes'],
+        mixed: true,
+        inks: [
+          [0xffe08a, WHITE],
+          [0xf4a8c4, WHITE],
+          [0xc9a8ff, WHITE],
+        ],
+        count: 7,
+        from: 0.15,
+        to: 0.85,
+        reach: 26,
+        sway: 5,
+        seconds: 4.2,
+        side: 0.7,
+        over: 2.2,
+      },
+      {
+        motion: 'flash',
+        shapes: ['dot', 'plus', 'star', 'plus', 'dot'],
+        inks: [[0xffe08a, WHITE]],
+        count: 6,
+        from: 0,
+        to: 1,
+        reach: 2,
+        seconds: 1.6,
+        side: 1,
+        over: 0.4,
+      },
+    ],
+  },
+  // She has seen things, and they have come along.
+  'old-galleon': {
+    power: 3,
+    layers: [
+      {
+        motion: 'ring',
+        shapes: ['wisp', 'dot', 'wisp', 'dot', 'wisp', 'dot', 'wisp', 'dot'],
+        inks: [
+          [0x8ff0c0, WHITE],
+          [0x4fc0a8, 0x8ff0c0],
+        ],
+        count: 10,
+        from: 0.5,
+        to: 0.5,
+        reach: 74,
+        tilt: 0.42,
+        seconds: 24,
+        over: 2.4,
+      },
+      {
+        motion: 'rise',
+        shapes: ['dot', 'lamp', 'lamp', 'lamp', 'dot'],
+        inks: [[0x8ff0c0, 0xe8fff0]],
+        count: 9,
+        from: 0,
+        to: 1,
+        reach: 40,
+        sway: 6,
+        seconds: 6,
+        side: 1,
+        over: 0.6,
+      },
+      {
+        motion: 'flash',
+        shapes: ['dot', 'plus', 'star', 'bigStar', 'star', 'plus', 'dot'],
+        inks: [[0xfff4c0, WHITE]],
+        count: 5,
+        from: 0.1,
+        to: 0.95,
+        reach: 6,
+        seconds: 1.8,
+        side: 0.6,
+        over: 5,
+      },
+    ],
+  },
+  // The plug is in, and so is the soap.
+  bathtub: {
+    power: 1,
+    layers: [
+      {
+        motion: 'rise',
+        shapes: ['dot', 'smallBubble', 'bubble', 'bubble', 'bubble', 'plus'],
+        inks: [
+          [0xffffff, 0xffd0e8],
+          [0xd8f0ff, WHITE],
+        ],
+        count: 6,
+        from: 0.2,
+        to: 0.9,
+        reach: 24,
+        sway: 4,
+        seconds: 3.6,
+        side: 0.7,
+        over: 0.3,
+      },
+    ],
+  },
+  // Folded from the front page, and the news falls out.
+  'paper-ship': {
+    power: 1,
+    layers: [
+      {
+        motion: 'rise',
+        shapes: ['letter'],
+        inks: [[0x3a4258, 0xf4ead0]],
+        count: 3,
+        from: 0,
+        to: 0.8,
+        reach: 16,
+        sway: 6,
+        seconds: 4.4,
+        side: 0.6,
+        over: 0.6,
+      },
+    ],
+  },
+};
+
+/** Clothes that are earned, named `<part>:<style>` as in `LOOKS`. */
+export const LOOK_AURAS: Readonly<Record<string, GearAura>> = {
+  // Every fish of Coral Steps: bubbles about the shells.
+  'hat:tiara': {
+    power: 1,
+    layers: [
+      {
+        motion: 'rise',
+        shapes: ['dot', 'smallBubble', 'bubble', 'plus'],
+        inks: [[0xffc0b8, WHITE]],
+        count: 4,
+        from: 0.9,
+        to: 1.05,
+        reach: 11,
+        sway: 6,
+        seconds: 2.8,
+      },
+    ],
+  },
+  // Ten Shinies: it flashes, and lets one see that it does.
+  'hat:crown': {
+    power: 2,
+    layers: [
+      {
+        motion: 'ring',
+        shapes: ['star', 'dot', 'plus', 'dot'],
+        inks: [
+          [0xffe08a, WHITE],
+          [0xf2c14e, WHITE],
+        ],
+        count: 6,
+        from: 1.12,
+        to: 1.12,
+        reach: 10,
+        tilt: 0.35,
+        seconds: 5,
+      },
+    ],
+  },
+  'hat:moonhood': {
+    power: 1,
+    layers: [
+      {
+        motion: 'fall',
+        shapes: ['star', 'plus', 'dot'],
+        inks: [[0xcfe4ff, WHITE]],
+        count: 4,
+        from: 1,
+        to: 1.15,
+        reach: 20,
+        sway: 8,
+        seconds: 3.2,
+      },
+    ],
+  },
+  'hat:moon': {
+    power: 2,
+    layers: [
+      {
+        motion: 'ring',
+        shapes: ['moon', 'crescent', 'dot', 'crescent', 'dot'],
+        inks: [
+          [WHITE, 0xcfe4ff],
+          [0xcfe4ff, 0xa58ae8],
+        ],
+        count: 5,
+        from: 1.1,
+        to: 1.1,
+        reach: 13,
+        seconds: 8,
+      },
+    ],
+  },
+  'glasses:hollow': {
+    power: 2,
+    layers: [
+      {
+        motion: 'flash',
+        shapes: ['eyeShut', 'eyeNarrow', 'eye', 'eye', 'eyeNarrow', 'eyeShut'],
+        inks: [[0xb494f4, 0x1c1a34]],
+        count: 4,
+        from: 0.6,
+        to: 1.15,
+        reach: 14,
+        seconds: 3.4,
+      },
+    ],
+  },
+  'topStyle:scales': {
+    power: 1,
+    layers: [
+      {
+        motion: 'flash',
+        shapes: ['dot', 'plus', 'star', 'plus', 'dot'],
+        inks: [
+          [0x8fe3d6, WHITE],
+          [0xffb0c8, WHITE],
+          [0xffe08a, WHITE],
+        ],
+        mixed: true,
+        count: 4,
+        from: 0.4,
+        to: 0.8,
+        reach: 5,
+        seconds: 1.1,
+      },
+    ],
+  },
+  // Fifteen full Tide Tables: the tide comes in about one's feet.
+  'topStyle:tides': {
+    power: 2,
+    layers: [
+      {
+        motion: 'ring',
+        shapes: ['wideRipple', 'ripple', 'wideRipple', 'drop'],
+        inks: [
+          [0x8fcfd0, WHITE],
+          [0x4f9aa6, 0x8fcfd0],
+        ],
+        count: 8,
+        from: 0.06,
+        to: 0.06,
+        reach: 13,
+        tilt: 0.5,
+        seconds: 6,
+      },
+    ],
+  },
+  // For a Mythic: feather-light.
+  'back:rays': {
+    power: 3,
+    layers: [
+      {
+        motion: 'wind',
+        shapes: ['wisp', 'wisp', 'star', 'dot'],
+        inks: [
+          [0x5a8fd8, 0xcfe4ff],
+          [0xa58ae8, WHITE],
+          [0xffb0e0, WHITE],
+          [WHITE, WHITE],
+        ],
+        count: 7,
+        from: 0,
+        to: 1.2,
+        reach: 12,
+        turns: 1.5,
+        seconds: 5,
+      },
+    ],
+  },
+  'back:tide': {
+    power: 1,
+    layers: [
+      {
+        motion: 'fall',
+        shapes: ['drop', 'drop', 'ripple'],
+        inks: [[0x8fcfd0, WHITE]],
+        count: 4,
+        from: 0.45,
+        to: 0.8,
+        reach: 14,
+        sway: 6,
+        seconds: 1.9,
+      },
+    ],
+  },
+  'back:longlights': {
+    power: 2,
+    layers: [
+      {
+        motion: 'rise',
+        shapes: ['dot', 'lamp', 'lamp', 'lamp', 'dot'],
+        inks: [[0xffe08a, WHITE]],
+        count: 5,
+        from: 0.3,
+        to: 0.9,
+        reach: 22,
+        sway: 9,
+        seconds: 4.6,
+      },
+    ],
+  },
+  'back:tenthlamp': {
+    power: 1,
+    layers: [
+      {
+        motion: 'ring',
+        shapes: ['moth', 'mothShut', 'moth'],
+        inks: [[0xfff9e0, 0xc9a878]],
+        count: 2,
+        from: 0.95,
+        to: 0.95,
+        reach: 11,
+        tilt: 0.6,
+        seconds: 4.4,
+      },
+    ],
+  },
+};
