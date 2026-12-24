@@ -14,6 +14,12 @@ export interface Length {
   back: THREE.Vector3;
 }
 
+/** From 0 to 1, starting and stopping gently. */
+export const ease = (t: number): number => {
+  const x = Math.min(1, Math.max(0, t));
+  return x * x * (3 - 2 * x);
+};
+
 const [a, b, c] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
 
 /** A point on a curve between two ends, drawn towards a handle for each. */

@@ -741,19 +741,25 @@ export class GuildPanel extends ListPanel {
     const { level, coins: price } = GUILDS.found;
     const found = this.goButton('Found a guild', () => this.goTo('found'));
     found.disabled = options.level() < level || this.purse < price;
-    const wares = GUILDS.gear.map(({ id, name, description, rating, price: asks }): Row => {
-      if (options.owns(id)) return { name, count: 'Yours', details: [description], locked: true };
+    const wares = GUILDS.gear.map(({ id, kind, name, description, rating, price: asks }): Row => {
+      // A look is named by the part it is for, and a flag is no thing of one's own.
+      const thing =
+        kind === 'flag' ? undefined : kind === 'look' ? { kind, id: `back/${id}` } : { kind, id };
+      const about = { name, ...(thing && { thing }) };
+      if (options.owns(id)) {
+        return { ...about, count: 'Yours', details: [description], locked: true };
+      }
       const count = coinCount(asks);
       if (!guild || guild.best < rating) {
         const words = `In a guild that had a month with a rating of ${number(rating)}`;
-        return { name, count, details: [{ words, as: 'todo' }, description], locked: true };
+        return { ...about, count, details: [{ words, as: 'todo' }, description], locked: true };
       }
       const buy = this.buyButton('Buy', name, asks, () =>
         this.ask(`Buy the ${name} for ${coins(asks)}?`, () =>
           options.request({ type: 'buy', gearId: id }),
         ),
       );
-      return { name, count, details: [description], buttons: [buy] };
+      return { ...about, count, details: [description], buttons: [buy] };
     });
     return {
       title: 'Guild books',

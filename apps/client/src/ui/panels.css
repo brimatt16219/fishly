@@ -296,3 +296,9 @@
   border-image: var(--frame-chip) var(--cut-chip) / calc(var(--px) * 2) stretch;
   pointer-events: none;
 }
+
+/* ---------------------------------------------------------------------- the mailbox */
+#post .letter {
+  margin: 0 8px 12px 0;
+  overflow-wrap: anywhere;
+}

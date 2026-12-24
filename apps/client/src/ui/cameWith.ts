@@ -1,4 +1,4 @@
-import { FISH, VARIANTS } from '@fishly/content';
+import { FISH, tierOf, VARIANTS } from '@fishly/content';
 import { type CaughtFish, fishName } from '@fishly/shared';
 import { keepMoving } from '../effects/auras/picture';
 import { formatWeight } from '../fishing/format';
@@ -11,6 +11,8 @@ import { isRelic, thingInPouch } from './pouchWords';
 export interface AlsoLine {
   picture?: HTMLElement;
   words: string;
+  /** Its colour and its mark. */
+  tier?: string | undefined;
 }
 
 /** The card stays one card for one bite, however much came with it. */
@@ -78,6 +80,8 @@ export function cameWithWords({
 
 export const cameWith = (fish: CaughtFish): AlsoLine[] =>
   cameWithWords(fish).map(({ id, words }) => {
-    const picture = id === undefined ? undefined : smallIcon(id);
-    return { words, ...(picture && { picture }) };
+    if (id === undefined) return { words };
+    const picture = smallIcon(id);
+    const tier = tierOf(isRelic(id) ? 'relic' : 'part', id);
+    return { words, tier, ...(picture && { picture }) };
   });

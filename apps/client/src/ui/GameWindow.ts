@@ -24,6 +24,8 @@ export interface Page {
   title: string;
   /** Quietly after it: whose window it is, such as "Tackle shop" after "Rods". */
   of?: string | undefined;
+  /** A face, before the title and the line under it, in a window that keeps `faces`. */
+  face?: HTMLElement | undefined;
   /** One button at the right end of the title. */
   beside?: HTMLElement | undefined;
   tabs?: readonly HTMLElement[] | undefined;
@@ -52,6 +54,8 @@ export interface Page {
 export interface Kept {
   tabs?: boolean;
   line?: boolean;
+  /** Room for a face at the left of the title. */
+  face?: boolean;
   /** How high the pinned part is, as a CSS length. */
   pinned?: string;
   /** Lines of text kept for news and hints. */
@@ -116,6 +120,7 @@ export abstract class GameWindow {
   readonly element = document.createElement('div');
   protected readonly panel = make('div', 'panel');
   private readonly parts = {
+    face: make('div', 'face'),
     title: document.createElement('h1'),
     of: make('p', 'of'),
     beside: make('div', 'beside'),
@@ -143,6 +148,7 @@ export abstract class GameWindow {
     const top = make('div', 'top');
     top.append(parts.title, parts.of, parts.beside);
     panel.append(
+      parts.face,
       top,
       parts.tabs,
       parts.line,
@@ -185,8 +191,10 @@ export abstract class GameWindow {
   /** Lays a page out. What a place shows is changed, and never where it is. */
   protected put(page: Page): void {
     const { kept } = this;
-    const { title, of, beside, tabs, line, pinned, choices, news, foot } = this.parts;
+    const { face, title, of, beside, tabs, line, pinned, choices, news, foot } = this.parts;
     this.panel.setAttribute('aria-label', page.of ? `${page.title}, ${page.of}` : page.title);
+    face.hidden = !kept.face;
+    face.replaceChildren(...(page.face ? [page.face] : []));
     title.textContent = page.title;
     title.title = page.title;
     of.textContent = page.of ?? '';

@@ -29,6 +29,22 @@ export const BOSS_EFFECTS = [
   'bossFlame',
   'bossWon',
   'bossSinks',
+  // Orrowen's own: ice under strain, hooves far down, and the call of a stag through all of it.
+  'hartCalled',
+  'hartRises',
+  'hartVoice',
+  'hartLoose',
+  'hartGroans',
+  'hartTines',
+  'hartDraws',
+  'hartBursts',
+  'hartRuns',
+  'hartPasses',
+  'hartPlate',
+  'hartBreaks',
+  'hartSaw',
+  'hartBows',
+  'hartSinks',
 ] as const;
 export type BossEffect = (typeof BOSS_EFFECTS)[number];
 
@@ -75,7 +91,134 @@ export function bossRecipes(tone: Tone, hiss: Hiss): Record<BossEffect, Recipe> 
     return tone(kit, out, when, { from: pitch, peak, attack: 0.002, decay: 0.7 });
   };
 
+  /** A stag's call, as long as a breath: it climbs, holds, and falls off at the end. */
+  const call = (kit: Kit, out: AudioNode, when: number, low: number, long: number): number => {
+    for (const [up, peak] of [
+      [1, 0.26],
+      [2, 0.13],
+      [3, 0.09],
+      [4.02, 0.04],
+    ] as const) {
+      const from = low * up;
+      const climbs = { from: from * 0.72, to: from, glide: long * 0.35 };
+      tone(kit, out, when, { ...climbs, peak, attack: 0.14, decay: long * 0.7 });
+      const falls = { from, to: from * 0.6, glide: long * 0.5 };
+      const after = when + long * 0.55;
+      tone(kit, out, after, { ...falls, peak: peak * 0.7, attack: 0.05, decay: long * 0.55 });
+    }
+    const breath = { filter: 'bandpass', from: 500, to: 260, q: 1.6 } as const;
+    hiss(kit, out, when, { ...breath, peak: 0.14, attack: 0.2, decay: long * 0.8 });
+    return when + long * 1.2;
+  };
+  /** Ice that gives: a dry crack, and what runs away from it over the lake. */
+  const cracks = (kit: Kit, out: AudioNode, when: number, peak: number, count: number): number => {
+    let end = when;
+    for (let i = 0; i < count; i++) {
+      const after = when + i * 0.045 + (i % 3) * 0.02;
+      const loud = peak * (1 - i / (count + 2));
+      const pitch = 2200 + ((i * 7) % 5) * 300;
+      hiss(kit, out, after, { filter: 'highpass', from: pitch, peak: loud, decay: 0.035 });
+      const ping = { from: 1500 - i * 70, to: 240, glide: 0.09 };
+      end = tone(kit, out, after, { ...ping, peak: peak * 0.28, decay: 0.12 });
+    }
+    return end;
+  };
+
   return {
+    hartCalled: (kit, out, when) => {
+      cracks(kit, out, when, 0.3, 4);
+      call(kit, out, when + 0.5, 87, 1.9);
+      let end = when;
+      [294, 440, 587, 740].forEach((pitch, i) => {
+        end = glass(kit, out, when + 2.3 + i * 0.3, pitch, 0.09);
+      });
+      return end;
+    },
+    hartRises: (kit, out, when) => {
+      tone(kit, out, when, { from: 36, to: 60, glide: 2.6, peak: 0.34, attack: 1.6, decay: 1.6 });
+      for (let i = 0; i < 5; i++) cracks(kit, out, when + 0.6 + i * 0.55, 0.16 + i * 0.04, 3);
+      return call(kit, out, when + 4.6, 98, 2.4);
+    },
+    hartVoice: (kit, out, when) => call(kit, out, when, 110, 1.1),
+    hartLoose: (kit, out, when) => {
+      const line = { wave: 'triangle', from: 640, to: 90, glide: 0.14 } as const;
+      tone(kit, out, when, { ...line, peak: 0.2, decay: 0.2 });
+      return cracks(kit, out, when + 0.06, 0.36, 5);
+    },
+    // Something leans on the floor from below.
+    hartGroans: (kit, out, when) => {
+      const low = { wave: 'triangle', from: 74, to: 128, glide: 1.1 } as const;
+      tone(kit, out, when, { ...low, peak: 0.22, attack: 0.5, decay: 0.6 });
+      return cracks(kit, out, when + 0.55, 0.14, 4);
+    },
+    hartTines: (kit, out, when) => {
+      cracks(kit, out, when, 0.5, 4);
+      tone(kit, out, when, { from: 150, to: 52, peak: 0.36, decay: 0.26 });
+      return glass(kit, out, when + 0.05, 1175, 0.1);
+    },
+    hartDraws: (kit, out, when) => {
+      const low = { from: 42, to: 96, glide: 1.5 };
+      tone(kit, out, when, { ...low, peak: 0.36, attack: 1.2, decay: 0.3 });
+      const breath = { filter: 'lowpass', from: 160, to: 700, glide: 1.5 } as const;
+      return hiss(kit, out, when, { ...breath, peak: 0.3, attack: 1.3, decay: 0.25 });
+    },
+    hartBursts: (kit, out, when) => {
+      tone(kit, out, when, { from: 88, to: 28, peak: 0.62, decay: 0.8 });
+      cracks(kit, out, when, 0.6, 9);
+      [1568, 1175, 1976, 988].forEach((pitch, i) => {
+        glass(kit, out, when + 0.12 + i * 0.1, pitch, 0.09);
+      });
+      return water(kit, out, when + 0.08, 0.4, 0.9);
+    },
+    // Hooves under the ice, quicker and quicker.
+    hartRuns: (kit, out, when) => {
+      let end = when;
+      for (let i = 0; i < 10; i++) {
+        const after = 1.25 * (1 - (1 - i / 10) ** 1.4);
+        const from = 96 + (i % 2) * 22;
+        end = tone(kit, out, when + after, { from, to: 46, peak: 0.2 + i * 0.022, decay: 0.09 });
+      }
+      return end;
+    },
+    hartPasses: (kit, out, when) => {
+      const rush = { filter: 'bandpass', from: 420, to: 1500, glide: 0.3, q: 0.8 } as const;
+      hiss(kit, out, when, { ...rush, peak: 0.5, attack: 0.05, decay: 0.4 });
+      return cracks(kit, out, when + 0.04, 0.44, 7);
+    },
+    hartPlate: (kit, out, when) => {
+      cracks(kit, out, when, 0.5, 4);
+      tone(kit, out, when + 0.06, { from: 110, to: 36, peak: 0.44, decay: 0.5 });
+      return water(kit, out, when + 0.1, 0.62, 1);
+    },
+    hartBreaks: (kit, out, when) => {
+      cracks(kit, out, when, 0.62, 12);
+      tone(kit, out, when, { from: 120, to: 40, peak: 0.5, decay: 0.7 });
+      [1760, 1319, 2093, 1175, 1568].forEach((pitch, i) => {
+        glass(kit, out, when + 0.2 + i * 0.12, pitch, 0.1);
+      });
+      return call(kit, out, when + 0.7, 104, 1.8);
+    },
+    hartSaw: (kit, out, when) => {
+      const teeth = { filter: 'bandpass', from: 1500, to: 2500, q: 2.4 } as const;
+      return hiss(kit, out, when, { ...teeth, peak: 0.2, attack: 0.02, decay: 0.09 });
+    },
+    // It lowers its head: one long low note, and all the lamps in it, one after another.
+    hartBows: (kit, out, when) => {
+      call(kit, out, when, 98, 2.4);
+      let end = when;
+      [220, 294, 370, 440, 587, 740, 880].forEach((pitch, i) => {
+        end = Math.max(end, glass(kit, out, when + 2.4 + i * 0.34, pitch, 0.13));
+      });
+      for (const from of [73, 110, 147]) {
+        const hum = tone(kit, out, when + 5, { from, peak: 0.16, attack: 1.4, decay: 3.4 });
+        end = Math.max(end, hum);
+      }
+      return end;
+    },
+    hartSinks: (kit, out, when) => {
+      call(kit, out, when, 74, 2.6);
+      return cracks(kit, out, when + 2.2, 0.2, 5);
+    },
     // Six eyes open: six notes that climb, and its voice from far under.
     bossCalled: (kit, out, when) => {
       [196, 233, 277, 330, 392, 466].forEach((pitch, i) => {

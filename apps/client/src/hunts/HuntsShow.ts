@@ -146,9 +146,7 @@ export class HuntsShow {
     this.line = new BossLine(
       line.recastSeconds,
       line.stepsPerSecond,
-      (request: BossRequest) => {
-        if (request.type !== 'seen') hooks.ask(request);
-      },
+      (request) => hooks.ask(request),
       {
         took: () => hooks.play('bossHooked'),
         snapped: () => {

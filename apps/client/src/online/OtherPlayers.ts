@@ -20,6 +20,7 @@ import {
   variantOf,
 } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
+import { toldNote } from '../audio/rarityRecipes';
 import type { WorldAuras } from '../aura/WorldAuras';
 import { Hop } from '../boats/Hop';
 import { buildBlobShadow } from '../character/BlobShadow';
@@ -34,11 +35,14 @@ import { designOf } from '../fish/design';
 import { FishModel } from '../fish/FishModel';
 import { HeldFish, hangFrom, holdSeconds, shownScale } from '../fish/HeldFish';
 import { sparkColors } from '../fish/variant';
+import { wonderOf } from '../fish/wonder';
 import { bitePull, biteSplash, fightPull } from '../fishing/bobberMotion';
 import { formatWeight } from '../fishing/format';
 import { Breath } from '../hazard/Breath';
 import type { KiteRig } from '../kitehook/KiteRig';
 import { Actor } from '../social/Actor';
+import type { Named } from '../ui/ChatPanel';
+import { aOrAn, rarityOfFish, rate } from '../ui/rarity';
 import type { PlayerView } from './Connection';
 import { Glide, type Spot } from './Glide';
 
@@ -143,10 +147,22 @@ export interface OthersWorld {
   parts: PartLibrary;
   /** A sound of their fishing at a spot; the bite's and catch's `size` is 1 to 3. */
   sound?: (
-    name: 'cast' | 'plunk' | 'bite' | 'landed' | 'coat' | 'special' | 'clap' | 'cheer' | 'laugh',
+    name:
+      | 'cast'
+      | 'plunk'
+      | 'bite'
+      | 'landed'
+      | 'coat'
+      | 'special'
+      | 'wonder'
+      | 'clap'
+      | 'cheer'
+      | 'laugh',
     x: number,
     z: number,
     size?: number,
+    /** Which rarity it is of (`toldNote`). */
+    note?: number,
   ) => void;
   /** They hold up a special fish: light in its colours, more of it for a `big` one. */
   special?(x: number, y: number, z: number, colors: readonly number[], big: boolean): void;
@@ -161,8 +177,10 @@ export interface OthersWorld {
   gearAuras: GearAuras;
   /** Whether a player inside this hall, or out in the world if empty, can be seen from where this one is. */
   sees(inside: string, x: number, z: number): boolean;
-  /** Called as they hold up a fish the whole island hears of. */
-  news?(playerId: string, words: string): void;
+  /** Called as they hold up a fish the whole island hears of, which the words end in the name of. */
+  news?(playerId: string, words: string, about: Named): void;
+  /** And for one of the very rarest a banner: the rarity's name, the fish's and whose it is. */
+  wonder?(playerId: string, rarity: string, name: string, whose: string): void;
 }
 
 interface Held {
@@ -371,7 +389,7 @@ class Other {
   private raiseHeld(): void {
     const held = this.held;
     if (held && held.left === undefined) {
-      held.left = held.shown.seconds ?? holdSeconds(held.shown);
+      held.left = held.shown.seconds ?? holdSeconds(held.shown.fishId, held.shown);
     }
   }
 
@@ -470,24 +488,32 @@ class Other {
 
   /** A special fish goes up: light in its colours, its sound, and word of it if it is news. */
   private revealSpecial(shown: Shown): void {
-    const colors = sparkColors(shown);
+    const rarest = wonderOf(shown.fishId);
+    const colors = sparkColors(shown, rarest?.wonder);
     if (!colors) return;
     const { x, y, z } = this.character.root.position;
-    const big = isNews(shown, VARIANTS);
+    const big = isNews(shown, VARIANTS, rarest?.rarity);
     this.world.special?.(x, y, z, colors, big);
-    this.world.sound?.(big ? 'special' : 'coat', x, z);
+    const note = toldNote(rarest?.rarity);
+    if (note === undefined) this.world.sound?.(big ? 'special' : 'coat', x, z);
+    else this.world.sound?.('wonder', x, z, undefined, note);
     if (shown.news) {
       const fish = fishName(shown, { fish: FISH, variants: VARIANTS });
-      this.world.news?.(shown.playerId, `${this.name} caught a ${fish}`);
+      const about = { name: fish, tier: rarityOfFish(shown.fishId) };
+      this.world.news?.(shown.playerId, `${this.name} caught ${aOrAn(fish)}`, about);
+      if (rarest?.wonder.banner) {
+        this.world.wonder?.(shown.playerId, rarest.name, fish, `${this.name} has it.`);
+      }
     }
   }
 
   /** Where the name goes on the screen, and what is said of a fish held up. */
-  label(): { at: THREE.Vector3; held: string } {
+  label(): { at: THREE.Vector3; held: string; fishId: string | undefined } {
     const at = this.character.bodyAt(this.head);
     at.y += this.held?.left !== undefined ? SHOWN_NAME_HEIGHT : NAME_HEIGHT;
     if (this.character.isSitting) at.y -= SITTING_LOWER;
-    return { at, held: this.held?.left !== undefined ? this.held.words : '' };
+    const up = this.held?.left === undefined ? undefined : this.held;
+    return { at, held: up?.words ?? '', fishId: up?.shown.fishId };
   }
 
   dispose(): void {
@@ -775,13 +801,16 @@ export class OtherPlayers {
     }
     for (const other of this.others.values()) {
       other.update(delta, seconds, now, right);
-      const { at, held } = other.label();
+      const { at, held, fishId } = other.label();
       const { name, title } = other;
       if (other.nameTag.textContent !== name) other.nameTag.textContent = name;
       const tag = other.guild ? `[${other.guild}] ` : '';
       if (other.guildTag.textContent !== tag) other.guildTag.textContent = tag;
       if (other.titleTag.textContent !== title) other.titleTag.textContent = title;
-      if (other.heldTag.textContent !== held) other.heldTag.textContent = held;
+      if (other.heldTag.textContent !== held) {
+        other.heldTag.textContent = held;
+        rate(other.heldTag, fishId && rarityOfFish(fishId));
+      }
       if (other.bubble && other.bubble.until < now) other.bubble = undefined;
       const said = other.bubble?.text;
       other.bubbleTag.hidden = said === undefined;

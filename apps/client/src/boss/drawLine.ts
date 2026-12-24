@@ -14,6 +14,7 @@ import {
 } from '../ui/palette';
 import { blank, fill, overlay, type Sprite, stamp } from '../ui/pixelArt';
 import { type BarDress, dressed, inksOf } from '../ui/reelDress';
+import type { BossArt } from './BossHud';
 import type { LinePicture } from './BossLine';
 
 /*
@@ -112,7 +113,10 @@ export function drawLine(
     fill(sprite, from, top + 2, Math.min(2 + room, left + wide + 9) - from, tall, NAVY);
   }
   for (const attack of picture.attacks) {
-    if (attack.kind !== 'hands') drawStretch(sprite, attack, picture.step, top + 2, room, tall);
+    if (attack.kind === 'rime') drawRime(sprite, attack, picture.step, top + 2, room, tall);
+    else if (attack.kind === 'whirl' || attack.kind === 'beam') {
+      drawStretch(sprite, attack, picture.step, top + 2, room, tall);
+    }
   }
   const barColour = picture.held ? VIOLET : picture.inside ? GREEN : LIFT;
   // The bar leaves what is under it to be seen above and below it.
@@ -121,6 +125,10 @@ export function drawLine(
   fill(sprite, left + wide - 1, top + 2, 1, tall, CREAM);
   for (const attack of picture.attacks) {
     if (attack.kind === 'hands') drawHands(sprite, attack, picture.step, top + 2, room, tall);
+    if (attack.kind === 'tine' && picture.broken !== attack.from) {
+      drawTine(sprite, attack, picture, top, room);
+    }
+    if (attack.kind === 'beat') drawBeat(sprite, attack, picture.step, top, width);
   }
 
   const mark = shape(pulled, picture.inside ? DARK : GOLD);
@@ -174,6 +182,100 @@ function drawStretch(
   }
   fill(sprite, from, top, 1, tall, GOLD);
   fill(sprite, to - 1, top, 1, tall, GOLD);
+}
+
+/** Rime: crystals that grow in from below, and then lie over the whole stretch. */
+function drawRime(
+  sprite: Sprite,
+  attack: LineAttack,
+  step: number,
+  top: number,
+  room: number,
+  tall: number,
+): void {
+  const from = 2 + Math.round((attack.low / TRACK) * room);
+  const to = 2 + Math.round((attack.high / TRACK) * room);
+  const share = Math.min(1, (step - attack.shown) / Math.max(1, attack.from - attack.shown));
+  for (let x = from; x < to; x++) {
+    // Needles of five heights, side by side.
+    const needle = Math.round((tall * share * (5 + ((x * 7) % 5))) / 9);
+    for (let y = 0; y < Math.min(tall, needle); y++) {
+      const colour = (x + y) % 4 === 0 ? CREAM : (x * 3 + y) % 3 ? LIFT : BLUE;
+      fill(sprite, x, top + tall - 1 - y, 1, 1, colour);
+    }
+  }
+  if (step >= attack.from) {
+    fill(sprite, from, top, to - from, 1, CREAM);
+    fill(sprite, from, top + tall - 1, to - from, 1, CREAM);
+  }
+}
+
+/** A tine: buds first, and then a point across the whole track, with cracks in it as the bar leans on it. */
+function drawTine(
+  sprite: Sprite,
+  attack: LineAttack,
+  { step, leans = 0 }: LinePicture,
+  top: number,
+  room: number,
+): void {
+  const x = 2 + Math.round((attack.low / TRACK) * room);
+  const height = TRACK_HEIGHT;
+  if (step < attack.from) {
+    const share = (step - attack.shown) / Math.max(1, attack.from - attack.shown);
+    const grown = Math.max(2, Math.round((share * (height - 4)) / 2));
+    fill(sprite, x - 1, top + height - 2 - grown, 3, grown, GOLD);
+    fill(sprite, x, top + 2, 1, height - 4, step % 16 < 8 ? GOLD : 0);
+    return;
+  }
+  fill(sprite, x - 2, top, 5, height, DARK);
+  fill(sprite, x - 1, top, 3, height, CREAM);
+  fill(sprite, x + 1, top, 1, height, BLUE);
+  for (const [dx, y] of [
+    [-3, 3],
+    [3, 7],
+    [-3, 11],
+  ] as const) {
+    fill(sprite, x + dx, top + y, 1, 2, CREAM);
+  }
+  const cracks = Math.round(leans * 6);
+  for (let i = 0; i < cracks; i++) fill(sprite, x - 1 + (i % 3), top + 2 + i * 2, 1, 2, DARK);
+}
+
+/**
+ * A beat of its heart: two lights run in along the frame from both ends, and
+ * where they meet the whole of it lights up. That is when to let go.
+ */
+function drawBeat(
+  sprite: Sprite,
+  attack: LineAttack,
+  step: number,
+  top: number,
+  width: number,
+): void {
+  const height = TRACK_HEIGHT;
+  if (step >= attack.from) {
+    for (const [x, y, w, h] of [
+      [0, 0, width, 3],
+      [0, height - 3, width, 3],
+      [0, 0, 3, height],
+      [width - 3, 0, 3, height],
+    ] as const) {
+      fill(sprite, x, top + y, w, h, GOLD);
+    }
+    return;
+  }
+  const share = (step - attack.shown) / Math.max(1, attack.from - attack.shown);
+  const reach = Math.round((share * width) / 2);
+  for (const y of [top, top + height - 2]) {
+    fill(sprite, 0, y, reach, 2, ORANGE);
+    fill(sprite, width - reach, y, reach, 2, ORANGE);
+    fill(sprite, Math.max(0, reach - 3), y, 3, 2, CREAM);
+    fill(sprite, width - reach, y, 3, 2, CREAM);
+  }
+  // Two ticks where they will meet.
+  const middle = Math.floor(width / 2);
+  fill(sprite, middle - 1, top, 2, 3, CREAM);
+  fill(sprite, middle - 1, top + height - 3, 2, 3, CREAM);
 }
 
 /** Hands that close in from both ends. Before they come, only their fingertips show. */
@@ -326,24 +428,37 @@ export function drawFaces(met: boolean): Sprite {
   return sprite;
 }
 
-/** The four faces in a row, and what is left of the one in front. */
-export function drawStrength(
+/** How the phases of a boss are drawn beside its strength. */
+export interface PhaseArt {
+  /** Nine pixels square each. */
+  icons: readonly (readonly string[])[];
+  /** What stands in the place of one that is over. */
+  done: readonly string[];
+  /** The bar's colour in each. */
+  colours: readonly number[];
+  /** One that is still to come. */
+  shows: number;
+}
+
+/** The phases of a boss in a row, and what is left of the one in front. */
+export function drawPhases(
   width: number,
   phase: number,
   strength: number,
   tired: number,
+  { icons, done, colours, shows }: PhaseArt,
 ): Sprite {
   const [each, face] = [13, 9];
-  const faces = FACES.length * each + 1;
+  const faces = icons.length * each + 1;
   const bar = width - faces - 1;
   const sprite = blank(width, face + 4);
-  FACES.forEach((rows, i) => {
+  icons.forEach((rows, i) => {
     const broken = i < phase;
     const front = i === phase;
     fill(sprite, i * each, 0, each + 1, face + 4, DARK);
     fill(sprite, i * each + 1, 1, each - 1, face + 2, front ? LIFT : NAVY);
-    const colour = front ? CREAM : broken ? MUTED : SHADE;
-    overlay(sprite, shape(broken ? BROKEN : rows, broken ? MUTED : colour), i * each + 2, 2);
+    const colour = front ? CREAM : broken ? MUTED : shows;
+    overlay(sprite, shape(broken ? done : rows, broken ? MUTED : colour), i * each + 2, 2);
     if (front) fill(sprite, i * each + 1, face + 2, each - 1, 1, GOLD);
   });
   overlay(sprite, frame(bar, face + 4, NAVY), faces + 1, 0);
@@ -353,12 +468,26 @@ export function drawStrength(
   // What everybody has just pulled off it is left to be seen for a moment.
   const was = Math.round(Math.min(1, Math.max(0, tired)) * room);
   fill(sprite, left, 2, was, face, ORANGE);
-  fill(sprite, left, 2, filled, face, phase === 3 ? BLUE : VIOLET);
+  fill(sprite, left, 2, filled, face, colours[phase] ?? VIOLET);
   fill(sprite, left, 2, filled, 1, CREAM);
   // Half way it breaks loose.
   fill(sprite, left + Math.round(room / 2), 2, 1, face, DARK);
   return sprite;
 }
+
+/** Ithmere's four faces, and what is left of the one in front. */
+export const drawStrength = (
+  width: number,
+  phase: number,
+  strength: number,
+  tired: number,
+): Sprite =>
+  drawPhases(width, phase, strength, tired, {
+    icons: FACES,
+    done: BROKEN,
+    colours: [VIOLET, VIOLET, VIOLET, BLUE],
+    shows: SHADE,
+  });
 
 // -------------------------------------------------------------- the meter that wakes it
 
@@ -384,3 +513,6 @@ export function drawStir(share: number): Sprite {
   fill(sprite, 1, 7, Math.round(Math.min(1, share) * room), 3, share >= 1 ? GOLD : BLUE);
   return sprite;
 }
+
+/** Ithmere's: a mask on the bar, four faces in a row, and six eyes. */
+export const MASK_ART: BossArt = { pulled: MARK, strength: drawStrength, stir: drawStir };

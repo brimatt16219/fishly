@@ -4,6 +4,7 @@ import {
   FISH,
   HIDDEN_PLACES,
   PUZZLES,
+  pageOf,
   QUESTS,
   RARITIES,
   RODS,
@@ -20,7 +21,7 @@ import { weekAfter } from './week.ts';
 
 /** What there is to do at Emberjaw Caldera: its fish, its rods, its errands and its tale. */
 const AREA = 'emberjaw-caldera';
-const local = FISH.filter(({ area }) => area === AREA);
+const local = pageOf(FISH, AREA);
 const waters = AREAS.find(({ id }) => id === AREA)?.habitats ?? [];
 const rod = (id: string) => {
   const one = RODS.find((entry) => entry.id === id);
@@ -36,7 +37,7 @@ const quest = (id: string) => {
 describe('the fish of the Caldera', () => {
   it('are seventeen, spread over the rarities as everywhere, and most live in lava', () => {
     const count = (rarity: string) => local.filter((fish) => fish.rarity === rarity).length;
-    expect(RARITIES.map(({ id }) => count(id))).toEqual([5, 5, 3, 2, 1, 1]);
+    expect(RARITIES.map(({ id }) => count(id))).toEqual([5, 5, 3, 2, 1, 1, 0, 0, 0, 0]);
     const inLava = local.filter(({ id }) =>
       CONTENT.secrets[id]?.habitats.some(
         (habitat) => liquidOf(AREAS, { area: AREA, habitat }) === 'lava',

@@ -84,6 +84,7 @@ describe('what gear gives, in words', () => {
     strike: { chance: 0.4, seconds: 0.8 },
     hold: { chance: 0.4, seconds: 1.5 },
     nap: 2,
+    stands: 0.5,
     frost: { area: 'coral-steps', coat: 'reefgrown', seconds: 6, melts: 1.5, quick: 0.25 },
     keepsHole: true,
     heavier: 1.5,

@@ -94,8 +94,8 @@ export class WorldAuras {
     };
     for (const half of live.halves) this.group.add(half.mesh);
     if (aura.power === 3) {
-      const haze = aura.layers.find((layer) => layer.kind === 'haze');
-      const color = new THREE.Color(haze?.colors[1] ?? 0xffffff);
+      const halo = aura.layers.find(({ kind }) => kind === 'haze' || kind === 'spectrum');
+      const color = new THREE.Color(halo?.colors[1] ?? 0xffffff);
       const away = uv().sub(0.5).length().mul(2);
       const material = new THREE.MeshBasicNodeMaterial({ color, transparent: true });
       // Two flat rings of light, not a smooth fade.

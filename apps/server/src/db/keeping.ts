@@ -203,6 +203,12 @@ export const KEEPING: Readonly<Record<string, Keeping>> = {
   requests: goes('What people have asked you for', t.requests, t.requests.playerId),
   weeks: goes('Your Tide Tables', t.weeks, t.weeks.playerId),
   week_tasks: goes('The jobs on them', t.weekTasks, t.weekTasks.playerId),
+  jobs: goes('Jobs in hand, and favours people have asked', t.jobs, t.jobs.playerId),
+  letters: {
+    ...goes('Letters written to you alone', t.letters, t.letters.playerId, 'key'),
+    note: 'Letters to everybody are not in this file: they stay in the game.',
+  },
+  letter_reads: goes('Letters you have opened', t.letterReads, t.letterReads.playerId),
   boss_records: goes(
     'Your fights with great bosses',
     t.bossRecords,

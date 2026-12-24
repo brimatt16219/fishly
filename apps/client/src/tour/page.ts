@@ -52,6 +52,14 @@ const tour = {
     button?.click();
     return button !== undefined;
   },
+  /** How many cells the open page has. */
+  cells: (): number => shown()?.querySelectorAll('.split .thing-cell').length ?? 0,
+  /** Chooses one of them by its number, and brings it into sight. */
+  cell(at: number): void {
+    const cell = shown()?.querySelectorAll<HTMLElement>('.split .thing-cell')[at];
+    cell?.click();
+    cell?.scrollIntoView({ block: 'nearest' });
+  },
   /** Presses the words of the first row, which shows the whole of it. */
   read(): boolean {
     const words = shown()?.querySelector<HTMLElement>('.item > button.words:not(:disabled)');

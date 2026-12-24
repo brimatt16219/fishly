@@ -1,4 +1,4 @@
-import type { OutlineId, RodKept, Season, Weather } from '@fishly/content';
+import type { OutlineId, RarityId, RodKept, Season, Weather } from '@fishly/content';
 import type { Tell } from './bite.ts';
 import type { PlaceChoice } from './placetest/messages.ts';
 import type { TowChoice } from './playtest/messages.ts';
@@ -87,8 +87,11 @@ export type ServerMessage =
     }
   /** A twitch with no fish. */
   | { type: 'nibble' }
-  /** A fish has taken the bait. The player must hook it before `missed` comes. */
-  | { type: 'bite'; tell: Tell }
+  /**
+   * A fish has taken the bait. The player must hook it before `missed` comes. `rarity` is
+   * there from Rare up (`biteRarity`). Which fish it is they learn when it is landed.
+   */
+  | { type: 'bite'; tell: Tell; rarity?: RarityId }
   | { type: 'missed' }
   /** The fight begins. `path` is the fish marker's first steps. */
   | { type: 'fight'; setup: ReelSetup; path: number[] }
@@ -152,6 +155,8 @@ export const ROOM = {
   shown: 'shown',
   /** Browser to room: a BossRequest. Room to browser: a BossMessage. */
   boss: 'boss',
+  /** The same for Orrowen, so that a player who has been in two fights hears each by itself. */
+  hart: 'hart',
   /** Browser to room: a HuntRequest. Room to browser: a HuntMessage. */
   hunt: 'hunt',
   /** Browser to room: a BagRequest. Room to browser: a BagMessage. */
@@ -174,6 +179,10 @@ export const ROOM = {
   hall: 'hall',
   /** Browser to room: a QuestRequest. Room to browser: a QuestMessage. */
   quest: 'quest',
+  /** Browser to room: a JobRequest. Room to browser: a JobMessage. For the boards of jobs, and favours. */
+  jobs: 'jobs',
+  /** Browser to room: a PostRequest. Room to browser: a PostMessage. For the mailboxes. */
+  post: 'post',
   /** Browser to room: a BenchRequest. Room to browser: a BenchMessage. */
   bench: 'bench',
   /** Browser to room: a TrapRequest. Room to browser: a TrapMessage. */
@@ -264,10 +273,15 @@ export interface ClockChange extends TowChoice, PlaceChoice {
    * once, breaks the mask in front, or sends it back to sleep.
    */
   boss?: number | 'call' | 'rise' | 'break' | 'sleep';
+  /** The same for Orrowen under the Rime Lake. */
+  hart?: number | 'call' | 'rise' | 'break' | 'sleep';
   /** Stands this player at a spot, on their feet. */
   at?: { x: number; z: number };
   /** Walks the Dawdler on to where its round comes nearest this player, or puts them on it. */
   dawdler?: true | 'on';
+  /** Finishes the jobs in this player's hand, and leaves them a letter with something of everything. */
+  jobs?: true;
+  letter?: true;
   /** Fills the player's basin at the Weighhouse for so many seconds. */
   basin?: number;
   /**
@@ -279,6 +293,8 @@ export interface ClockChange extends TowChoice, PlaceChoice {
   bell?: true;
   /** Opens the basin of Quarterholm to this player. */
   oddDay?: true;
+  /** The next bite is this fish and comes at once, whatever water the line is in. */
+  next?: string;
   /** Puts the player down in the Low Hold, with no key. */
   hold?: true;
   /** And in the Bellows, with an empty page. */

@@ -60,6 +60,7 @@ export class Counts {
         this.to()?.add('struck');
         watch.strike(after);
       },
+      bite: (rare, taken) => watch.bite(rare, taken),
       fight: (trace, kept) => {
         this.to()?.add(kept.landed ? 'landed' : 'lost', kept.fishId);
         watch.fight(trace, kept);

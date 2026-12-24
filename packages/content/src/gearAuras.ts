@@ -584,6 +584,42 @@ export const ROD_AURAS: Readonly<Record<string, GearAura>> = {
     ],
     throws: { shapes: ['pane', 'paneTurned', 'star'], inks: [[0xc8ecfa, WHITE]] },
   },
+  // It has buds on it, and it listens: they open one after another, and lamps come to see.
+  'orrowen-rod': {
+    power: 2,
+    layers: [
+      {
+        motion: 'flash',
+        shapes: ['dot', 'bud', 'bud', 'polyp', 'polyp', 'polyp', 'bud', 'dot'],
+        inks: [
+          [0xffd27a, 0xfff8e2],
+          [0x8ff2ff, WHITE],
+        ],
+        count: 4,
+        from: 0.35,
+        to: 1,
+        reach: 6,
+        seconds: 4.2,
+      },
+      {
+        motion: 'ring',
+        shapes: ['lamp', 'dot', 'flake', 'dot'],
+        inks: [
+          [0xffd27a, 0xfff8e2],
+          [0xfff8e2, 0xfff8e2],
+          [WHITE, 0x8ff2ff],
+          [0x8ff2ff, 0x8ff2ff],
+        ],
+        count: 4,
+        from: 0.72,
+        to: 0.72,
+        reach: 12,
+        tilt: 0.4,
+        seconds: 9,
+      },
+    ],
+    throws: { shapes: ['bud', 'flake', 'lamp'], inks: [[0xffd27a, 0xfff8e2]] },
+  },
   // Twenty years in the ice, and still on the way up: footprints climb it, and a small fire follows.
   'fortieth-step-rod': {
     power: 2,

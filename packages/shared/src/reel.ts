@@ -53,6 +53,8 @@ export interface ReelSetup {
   heat?: { steps: number; most: number; fill: number };
   /** Hearts saved for this fight, and how full the reel is again after one. */
   hearts?: { left: number; back: number };
+  /** With a rod that waits for the hand: steps the bar stands still after a release, before it falls. */
+  stands?: number;
 }
 
 /**
@@ -74,6 +76,8 @@ export interface ReelHelp {
   beat?: { every: number; window: number; seconds: number };
   heat?: { seconds: number; most: number; fill: number };
   hearts?: { left: number; back: number };
+  /** Seconds the bar stands still after a release. */
+  stands?: number;
 }
 export const NO_HELP: ReelHelp = { fill: 1, start: 0, drain: 1, slack: 1, strike: 0 };
 
@@ -191,6 +195,7 @@ export function reelSetup(
       },
     }),
     ...(help.hearts && { hearts: { ...help.hearts } }),
+    ...(help.stands && { stands: Math.round(help.stands * rate) }),
   };
 }
 
@@ -266,8 +271,11 @@ export function stepReel(
 ): void {
   if (state.outcome !== 'fighting') return;
 
-  // Holding pushes the bar right; letting go lets it fall back left.
-  let speed = state.barSpeed + (holding ? setup.push : -setup.drift);
+  // Holding pushes the bar right; letting go lets it fall back left, and with a rod that
+  // waits it stands still first. Never at the start, where nothing has been let go of yet.
+  const since = holding === state.holding ? state.still : 0;
+  const waits = !holding && since < (setup.stands ?? 0) && (state.holding || state.step > since);
+  let speed = waits ? 0 : state.barSpeed + (holding ? setup.push : -setup.drift);
   if (speed > setup.topSpeed) speed = setup.topSpeed;
   if (speed < -setup.topSpeed) speed = -setup.topSpeed;
   let bar = state.bar + speed;

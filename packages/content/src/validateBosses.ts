@@ -1,23 +1,83 @@
-import { MARK_KINDS } from './bossTypes.ts';
+import {
+  type Boss,
+  ICE_MARKS,
+  ICE_WAVES,
+  type IceBoss,
+  RING_MARKS,
+  type RingBoss,
+  WAVES,
+} from './bossTypes.ts';
+import { GREAT_PAGE } from './hunts.ts';
 import type { Content } from './types.ts';
 
 /** Seconds to see a mark, choose a way and press, on a slow connection too. */
 const TO_REACT = 0.8;
 /** Metres somebody in the middle of a mark has to go to be out of it. */
-const wayOut = (kind: string, size: number): number =>
-  kind === 'circle' ? size + 0.25 : kind === 'band' ? size : size / 2 + 0.25;
+const wayOut = (kind: string, size: number): number => {
+  if (kind === 'circle' || kind === 'burst') return size + 0.25;
+  // What is not to be stood in is walked out of; a grasp is run from to the nearest light.
+  if (kind === 'grasp') return 9.3;
+  if (kind === 'tail') return 5;
+  return kind === 'band' || kind === 'plate' ? size : size / 2 + 0.25;
+};
+
+/** Each kind of mark a boss has, as a list. */
+const marksOf = (boss: Boss): { kind: string; size: number; warning: number }[] =>
+  boss.ground === 'ring'
+    ? RING_MARKS.map((kind) => ({ kind, ...boss.marks[kind] }))
+    : ICE_MARKS.map((kind) => ({ kind, ...boss.marks[kind] }));
+
+function checkRing({ arena }: RingBoss, content: Content, fail: (words: string) => void): void {
+  if (!content.maps.some(({ ways }) => ways?.some(({ id }) => id === arena.gate))) {
+    fail(`no map has its gate, ${arena.gate}.`);
+  }
+  if (!(arena.inner < arena.outer)) fail('its ring has no width.');
+}
+
+function checkIce({ arena, hole, trees, thaw, eyes }: IceBoss, fail: (words: string) => void) {
+  const { plates, radius, wakes } = arena;
+  if (plates.length < 6) fail(`its floor has only ${plates.length} plates to stand on.`);
+  if (Math.hypot(...(plates[0] ?? [1, 1])) > 0.01) fail('its first plate is not the middle one.');
+  if (plates.some(([x, z]) => Math.hypot(x, z) > radius)) fail('a plate lies off its floor.');
+  if (wakes.length === 0) fail('nobody who is knocked out wakes anywhere.');
+  for (const [x, z] of wakes) {
+    const away = Math.hypot(x - arena.x, z - arena.z);
+    if (away < radius + 2 || away > radius + 14) {
+      fail(
+        `somebody would wake ${away.toFixed(1)} m from its middle: in the fight, or far off it.`,
+      );
+    }
+  }
+  if (hole.apart <= hole.radius * 2) fail('two holes could run into each other.');
+  if (hole.reach + hole.holds < radius * 0.6) fail('its light can lie where no line gets to it.');
+  if (trees.trunk >= trees.chills) fail('a hole could stay open inside one of its trees.');
+  if (!(thaw.most > 0 && thaw.most <= 0.5)) fail('more than half of its floor may be under.');
+  if (eyes < 1) fail(`it looks at somebody for only ${eyes} s before it runs.`);
+}
 
 /** Checks the great bosses, above all that every strike can be walked out of in time. */
 export function checkBosses(content: Content, problems: string[]): void {
-  const { bosses, bossSecrets, areas, variants, rods, fight, maps, world, parts, recipes } =
+  const { bosses, bossSecrets, areas, variants, rods, fight, world, parts, recipes, fish } =
     content;
   for (const boss of bosses) {
     const fail = (words: string): void => {
       problems.push(`Boss "${boss.id}": ${words}`);
     };
     if (!areas.some(({ id }) => id === boss.area)) fail(`its area ${boss.area} does not exist.`);
-    if (!variants.coats.some(({ id }) => id === boss.coat)) {
-      fail(`its coat ${boss.coat} does not exist.`);
+    const { coat, fish: own } = boss;
+    if (coat !== undefined && !variants.coats.some(({ id }) => id === coat)) {
+      fail(`its coat ${coat} does not exist.`);
+    }
+    if (coat === undefined && (boss.prizes.won.coated > 0 || boss.prizes.lost.coated > 0)) {
+      fail('it owes fish in a coat that it does not have.');
+    }
+    // It comes up with the win and never takes a hook, so its water is the boss.
+    if (own !== undefined) {
+      if (fish.find(({ id }) => id === own)?.area !== GREAT_PAGE) {
+        fail(`its fish ${own} is not on the page of the great ones.`);
+      }
+      if (!content.secrets[own]?.habitats.includes(boss.id))
+        fail(`its fish ${own} is not its own.`);
     }
     if (rods.find(({ id }) => id === boss.rod.id)?.path !== 'boss') {
       fail(`its rod ${boss.rod.id} is not a boss's rod.`);
@@ -38,15 +98,11 @@ export function checkBosses(content: Content, problems: string[]): void {
         `its rod takes ${boss.rod.shards} shards, but its recipe asks for ${asked?.count ?? 0}.`,
       );
     }
-    const { arena, marks, seconds, prizes } = boss;
-    if (!maps.some(({ ways }) => ways?.some(({ id }) => id === arena.gate))) {
-      fail(`no map has its gate, ${arena.gate}.`);
-    }
-    if (!(arena.inner < arena.outer)) fail('its ring has no width.');
-    for (const kind of MARK_KINDS) {
-      const { size, warning } = marks[kind];
-      // What is not to be stood in is walked out of; a grasp is run from to the nearest light.
-      const far = kind === 'grasp' ? 9.3 : kind === 'tail' ? 5 : wayOut(kind, size);
+    const { seconds, prizes } = boss;
+    if (boss.ground === 'ring') checkRing(boss, content, fail);
+    else checkIce(boss, fail);
+    for (const { kind, size, warning } of marksOf(boss)) {
+      const far = wayOut(kind, size);
       const reach = world.walkSpeed * (warning - TO_REACT);
       if (warning < 1.2) fail(`a ${kind} shows for ${warning} s, under the least of 1.2 s.`);
       if (reach + 1e-9 < far) {
@@ -77,6 +133,15 @@ export function checkBosses(content: Content, problems: string[]): void {
         fail(`${name} moves in a way that is not built for a boss.`);
       }
       if (face.waves.length === 0 || face.attacks.length === 0) fail(`${name} never attacks.`);
+      const waves: readonly string[] = boss.ground === 'ring' ? WAVES : ICE_WAVES;
+      for (const wave of face.waves) {
+        if (!waves.includes(wave)) fail(`${name} has ${wave}, which its ground does not know.`);
+      }
+      for (const attack of face.attacks) {
+        if ((attack === 'rime' || attack === 'tine' || attack === 'beat') && !boss.line[attack]) {
+          fail(`${name} attacks with ${attack}, and its line does not say what that does.`);
+        }
+      }
       if (face.gap.least < 1 || face.gap.most < face.gap.least) {
         fail(`${name} leaves less than a second between two attacks on the bar.`);
       }

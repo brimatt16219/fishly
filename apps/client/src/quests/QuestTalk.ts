@@ -146,6 +146,26 @@ function questStyle(questId: string): string | undefined {
     .find(({ earn }) => earn?.by === 'quest' && earn.quest === questId)?.name;
 }
 
+/** What kind of thing a quest gives beside coins, for a picture of it. Clothes and titles have none. */
+export interface PrizeThing {
+  kind: Thing['kind'] | 'rod' | 'gear' | 'other';
+  id: string;
+}
+
+/** The thing that finishing a quest earns, or for a deed the rod that it opens. */
+export function questPicture(questId: string): PrizeThing | undefined {
+  for (const { kind, list } of EARNED) {
+    const its = list.find(({ earn }) => earn?.by === 'quest' && earn.quest === questId);
+    if (its) return { kind, id: its.id };
+  }
+  const { opens, prize: { rod = opens, gear } = {} } =
+    QUESTS.find(({ id }) => id === questId) ?? {};
+  if (rod) return { kind: 'rod', id: rod };
+  // The bird is given with a quest as well, and nothing says so beforehand.
+  if (HAZARDS.gear.some(({ id }) => id === gear)) return { kind: 'gear', id: gear ?? '' };
+  return questThing(questId) === undefined ? undefined : { kind: 'other', id: questId };
+}
+
 /** The thing that finishing a quest earns, such as "Folded Fish bobber", or undefined. */
 export function questThing(questId: string): string | undefined {
   for (const { kind, list } of EARNED) {

@@ -1,4 +1,4 @@
-import type { CastRules, OutlineId, RodKept } from '@fishly/content';
+import type { CastRules, OutlineId, RarityId, RodKept } from '@fishly/content';
 import {
   type CaughtFish,
   type ClientMessage,
@@ -61,7 +61,8 @@ export interface FishingEvents {
   /** Throw. The scene calls `lineLeft` when the line leaves the rod. */
   throwLine: () => void;
   nibble: () => void;
-  bite: (tell: Tell) => void;
+  /** `rarity` from Rare up, as the bite told it. */
+  bite: (tell: Tell, rarity?: RarityId) => void;
   /** The fight has begun. */
   hooked: () => void;
   /** Bring the line back with nothing on it. */
@@ -122,6 +123,8 @@ export class FishingLoop {
   charge = 0;
   /** The hint the bite gave, from the bite until the line is back. */
   tell: Tell | undefined;
+  /** How rare the fish is, for as long, if the bite said so. */
+  told: RarityId | undefined;
   /** The fight, while there is one. */
   reel: Reel | undefined;
   /** The id of the water the bobber is in. */
@@ -142,7 +145,7 @@ export class FishingLoop {
   /** Time owed to the fight, in seconds. */
   private owed = 0;
   /** The input as the server last heard it. */
-  private told = false;
+  private toldHeld = false;
 
   constructor(send: Send, available: () => boolean, rules: CastRules, events: FishingEvents) {
     this.send = send;
@@ -247,6 +250,7 @@ export class FishingLoop {
   /** The line is back at the rod. */
   lineBack(): void {
     this.tell = undefined;
+    this.told = undefined;
     this.habitat = undefined;
     this.enter('idle');
   }
@@ -296,8 +300,9 @@ export class FishingLoop {
       case 'bite':
         if (this.stage === 'waiting' || this.stage === 'flying') {
           this.tell = message.tell;
+          this.told = message.rarity;
           this.enter('bite');
-          this.events.bite(message.tell);
+          this.events.bite(message.tell, message.rarity);
         }
         break;
       case 'missed':
@@ -317,7 +322,7 @@ export class FishingLoop {
           held: false,
         };
         this.owed = 0;
-        this.told = false;
+        this.toldHeld = false;
         this.enter('fighting');
         this.events.hooked();
         break;
@@ -392,8 +397,8 @@ export class FishingLoop {
       const fish = this.path[reel.state.step];
       // The next piece of the path has not arrived: the fight waits for it.
       if (fish === undefined) break;
-      if (this.holding !== this.told) {
-        this.told = this.holding;
+      if (this.holding !== this.toldHeld) {
+        this.toldHeld = this.holding;
         this.send({ type: 'input', step: reel.state.step });
       }
       const { beaten = false } = reel;

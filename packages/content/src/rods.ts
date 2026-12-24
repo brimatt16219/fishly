@@ -1,6 +1,7 @@
 import { CALDERA_RODS } from './calderaGear.ts';
 import { FEN_OPEN, FEN_RODS } from './fenGear.ts';
 import { FROST_RODS } from './frostGear.ts';
+import { ORROWEN_RODS } from './orrowenGear.ts';
 import { BELLOWS_RODS } from './places/bellowsFolk.ts';
 import { EMBER_RODS } from './places/emberQuests.ts';
 import { NEAR_RODS } from './places/nearQuests.ts';
@@ -293,6 +294,7 @@ export const RODS: readonly Rod[] = [
   ...EMBER_RODS,
   ...CALDERA_RODS,
   ...FROST_RODS,
+  ...ORROWEN_RODS,
   ...TRADE_RODS,
   ...QUARTERHOLM_RODS,
   // Made of Ithmere's shards at Linnet's bench (`BOSS_RECIPES` in fenGear.ts). For whoever

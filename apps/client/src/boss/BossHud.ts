@@ -1,16 +1,18 @@
-import { ITHMERE } from '@fishly/content';
+import type { Boss } from '@fishly/content';
 import type * as THREE from 'three/webgpu';
 import { countWords } from '../fen/BellCount';
 import { PALETTE } from '../ui/palette';
 import { paint, type Sprite } from '../ui/pixelArt';
 import { type BarDress, REEL_PALETTE } from '../ui/reelDress';
 import type { LinePicture } from './BossLine';
-import { drawDressedLine, drawFlames, drawStir, drawStrength } from './drawLine';
+import { drawDressedLine, drawFlames } from './drawLine';
 
 /** Widths in interface pixels: the reel bar's, and that of its strength. */
 const LINE_WIDEST = 128;
 const STRENGTH_WIDEST = 170;
 const MARGIN = 4;
+/** CSS pixels that the player's panel and the buttons take at either side of a wide screen. */
+const PANELS = 452;
 
 /** Somebody in the fight, for the flames over their head. */
 export interface FlameOver {
@@ -18,6 +20,16 @@ export interface FlameOver {
   /** Over their head, in the world. */
   at: THREE.Vector3;
   flames: number;
+}
+
+/** What is a boss's own among the pictures over the fight. */
+export interface BossArt {
+  /** What everybody pulls against on the bar. */
+  pulled: readonly string[];
+  /** Its phases in a row, and what is left of the one in front. */
+  strength(width: number, phase: number, strength: number, tired: number): Sprite;
+  /** The meter that wakes it. */
+  stir(share: number): Sprite;
 }
 
 /** Everything of a boss fight that lies over the picture. All of it is drawn as pixels. */
@@ -42,21 +54,25 @@ export class BossHud {
   private ratio = 1;
   private screenWidth = 0;
 
-  constructor() {
-    this.top.id = 'boss-top';
+  constructor(
+    private readonly boss: Boss,
+    private readonly art: BossArt,
+  ) {
+    const { id } = boss;
+    this.top.id = `${id}-top`;
     this.top.className = 'fight-top';
     this.top.hidden = true;
     this.top.setAttribute('role', 'status');
     this.words.className = 'says';
     this.top.append(this.name, this.strength, this.words);
-    this.line.id = 'boss-line';
+    this.line.id = `${id}-line`;
     this.line.className = 'fight-line';
     this.line.hidden = true;
-    this.stir.id = 'boss-stir';
-    this.stir.className = 'panel';
+    this.stir.id = `${id}-stir`;
+    this.stir.className = 'panel boss-stir';
     this.stir.hidden = true;
     this.stir.append(this.eyes, this.stirWords);
-    this.heads.id = 'boss-flames';
+    this.heads.className = 'boss-flames';
   }
 
   setScreen(width: number, pixel: number, devicePixelRatio: number): void {
@@ -70,6 +86,13 @@ export class BossHud {
   private wide(most: number): number {
     const all = Math.floor((this.screenWidth * this.ratio) / this.pixel);
     return Math.max(60, Math.min(most, all - MARGIN * 2));
+  }
+
+  /** What is free at the top of a wide screen between the player's panel and the buttons, in interface pixels. */
+  private between(): number {
+    if (this.screenWidth < 1000) return STRENGTH_WIDEST;
+    const free = this.screenWidth - PANELS * 2;
+    return Math.max(110, Math.floor((free * this.ratio) / this.pixel));
   }
 
   private show(
@@ -99,7 +122,7 @@ export class BossHud {
     this.show(
       this.line,
       [width, ...key, inside, held, dark, moving, dress?.key(seconds)].join(' '),
-      () => drawDressedLine(dress, seconds, width, picture, dark),
+      () => drawDressedLine(dress, seconds, width, picture, dark, this.art.pulled),
       REEL_PALETTE,
     );
     dress?.hang(this.line, this.pixel, this.ratio);
@@ -117,12 +140,12 @@ export class BossHud {
     const { phase, strength, tired, left, words } = fight;
     const place = `${Math.round(top)}px`;
     if (this.top.style.top !== place) this.top.style.top = place;
-    const width = this.wide(STRENGTH_WIDEST);
+    const width = Math.min(this.wide(STRENGTH_WIDEST), this.between());
     const steps = (share: number): number => Math.round(share * width);
     this.show(this.strength, [width, phase, steps(strength), steps(tired)].join(' '), () =>
-      drawStrength(width, phase, strength, tired),
+      this.art.strength(width, phase, strength, tired),
     );
-    const name = `${ITHMERE.phases[phase]?.name ?? ITHMERE.name}  ${countWords(left)}`;
+    const name = `${this.boss.phases[phase]?.name ?? this.boss.name}  ${countWords(left)}`;
     if (this.name.textContent !== name) this.name.textContent = name;
     if (this.words.textContent !== words) this.words.textContent = words;
     this.words.hidden = words === '';
@@ -135,7 +158,7 @@ export class BossHud {
     const place = `${Math.round(top) + 8}px`;
     if (this.stir.style.top !== place) this.stir.style.top = place;
     const share = Math.floor(stir.share * 100) / 100;
-    this.show(this.eyes, `${share}`, () => drawStir(share));
+    this.show(this.eyes, `${share}`, () => this.art.stir(share));
     if (this.stirWords.textContent !== stir.words) this.stirWords.textContent = stir.words;
   }
 
@@ -157,7 +180,7 @@ export class BossHud {
       if (one.lit !== flames) {
         one.lit = flames;
         const small = Math.max(1, this.pixel - 1);
-        paint(canvas, drawFlames(flames, ITHMERE.flames), PALETTE, small, this.ratio);
+        paint(canvas, drawFlames(flames, this.boss.flames), PALETTE, small, this.ratio);
       }
       at.project(camera);
       const out = Math.abs(at.x) > 1.05 || Math.abs(at.y) > 1.1;

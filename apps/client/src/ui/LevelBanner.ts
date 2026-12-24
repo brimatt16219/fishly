@@ -1,3 +1,5 @@
+import { rate } from './rarity';
+
 /** Seconds the banner stays, from dropping in to leaving. Its styles step through the same time. */
 export const BANNER_SECONDS = 3.2;
 
@@ -51,15 +53,23 @@ export class LevelBanner {
 
   /**
    * Shows a heading, a title and lines under them, now or after the banner
-   * showing. `shown` runs when it appears, for its sound.
+   * showing. `shown` runs when it appears, for its sound. `tier` gives the title the
+   * colour and the mark of what it names.
    */
-  announce(heading: string, title: string, lines: readonly string[], shown?: () => void): void {
+  announce(
+    heading: string,
+    title: string,
+    lines: readonly string[],
+    shown?: () => void,
+    tier?: string,
+  ): void {
     if (this.visible) {
-      this.waiting.push(() => this.announce(heading, title, lines, shown));
+      this.waiting.push(() => this.announce(heading, title, lines, shown, tier));
       return;
     }
     this.heading.textContent = heading;
     this.level.textContent = title;
+    rate(this.level, tier);
     this.opened.textContent = lines.join('\n');
     shown?.();
     this.element.style.top = `${Math.round(this.below()) + 8}px`;

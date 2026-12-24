@@ -1,10 +1,12 @@
-import type {
-  AreaId,
-  FishSpecies,
-  Season,
-  TimeOfDay,
-  VariantRules,
-  Weather,
+import {
+  type AreaId,
+  type FishSpecies,
+  isWonder,
+  type RarityId,
+  type Season,
+  type TimeOfDay,
+  type VariantRules,
+  type Weather,
 } from '@fishly/content';
 import type { Content } from '@fishly/content/secret';
 import { stream } from './random.ts';
@@ -163,8 +165,8 @@ export function fishName(
   return [...variantWords(fish, data.variants), species].join(' ');
 }
 
-/** Whether everyone on the island hears of it: a Shiny, a Blessed, or one of the rarest coats. */
-export function isNews(fish: FishVariant, variants: VariantRules): boolean {
-  if (fish.shiny || fish.blessed) return true;
+/** Whether everyone on the island hears of it: a Shiny, a Blessed, one of the rarest coats, or a fish of a rarity past Mythic. */
+export function isNews(fish: FishVariant, variants: VariantRules, rarity?: RarityId): boolean {
+  if (fish.shiny || fish.blessed || (rarity && isWonder(rarity))) return true;
   return variants.coats.some((coat) => coat.id === fish.coat && coat.announce === true);
 }
