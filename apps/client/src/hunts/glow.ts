@@ -91,11 +91,16 @@ function onWater(color: THREE.ColorRepresentation): {
 /** Height over the sea at which light lies on it, clear of the waves. */
 export const ON_WATER = 0.14;
 
-/** A round of light on the water, brightest in the middle, in three flat steps. For copies side by side. */
+/**
+ * A round of light on the water, brightest in the middle, in three flat steps. `share`: how much
+ * of its strength each has, for copies side by side, whose light adds up where they lie over
+ * each other.
+ */
 export function poolOfLight(
   color: THREE.ColorRepresentation,
   reach: number,
   level: Level,
+  share = 1,
 ): { geometry: THREE.BufferGeometry; material: THREE.Material } {
   const { material, tone } = onWater(color);
   // From its own middle, whatever the copy's place.
@@ -104,7 +109,7 @@ export function poolOfLight(
     .mul(0.34)
     .add(step(away, 0.66).mul(0.14))
     .add(step(away, 0.98).mul(0.07));
-  laid(material, tone, strength.mul(level), 0.35);
+  laid(material, tone, strength.mul(level).mul(share), 0.35 / share);
   return { geometry: flat(reach * 2), material };
 }
 

@@ -7,9 +7,9 @@ import type { ModelLibrary } from '../models/ModelLibrary';
 const EVERY = 0.12;
 const MOST = 1500;
 /** How much it covers what is behind it: it sets out from the player's own boat, which has to show. */
-const SEEN = 0.62;
+const SEEN = 0.84;
 /** Pale and cool, and never the green of a ghost ship, which is somebody's. */
-const SHADES = ['#4a6a94', '#6f93bd', '#9dbfdc', '#c9e2f0', '#f4fcff'] as const;
+const SHADES = ['#3d5a8c', '#6489bd', '#98bfe0', '#d0e8f5', '#ffffff'] as const;
 
 /** A run as it is kept: the boat, and where it was at every tick, in centimetres and hundredths of a radian. */
 export interface Track {
