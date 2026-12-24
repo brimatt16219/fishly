@@ -47,7 +47,15 @@ export interface GearGives {
    * It does so in the waters of one area alone, whose income it is reckoned into:
    * anywhere else a rod must be worth its price without it.
    */
-  frost?: { area: AreaId; coat: string; seconds: number; melts: number; quick: number };
+  frost?: {
+    area: AreaId;
+    coat: string;
+    seconds: number;
+    melts: number;
+    quick: number;
+    /** What it is, if not frost: the light that stands in a jug of Swelter. The rule is the same. */
+    of?: 'light';
+  };
   /** The hole a player fishes through in the Rime Lake never skins over. */
   keepsHole?: true;
   /** Seconds the bar stands still on the reel after the hand lets go, before it begins to fall. */

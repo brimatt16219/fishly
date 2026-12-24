@@ -250,7 +250,7 @@ export type TempleProblem = 'away' | 'busy' | 'trading' | 'shut';
 /** From the room, to one player: what is to be seen and heard in there. */
 export type TempleMessage =
   /** On joining, and whenever it changes. */
-  | { type: 'rains'; back: RainId[]; wheel: RainId | null }
+  | { type: 'rains'; back: readonly RainId[]; wheel: RainId | null }
   /** `rings` says of each stone whether it does, as the drops tell whoever listens. */
   | { type: 'drizzle'; rings: boolean[]; rows: number; rang?: true }
   | { type: 'downpour'; level: number; mark: number | null; struck: number[]; wrong?: true }

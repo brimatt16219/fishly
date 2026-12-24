@@ -6109,7 +6109,10 @@ async function start(): Promise<void> {
           inside: reel.state.inside,
           inTheAir: reel.inTheAir,
           held: reel.held,
-          ...(reel.setup.frost && { frost: reel.state.frost }),
+          ...(reel.setup.frost && {
+            frost: reel.state.frost,
+            frostIsLight: RODS.find(({ id }) => id === loop.rodId)?.gives?.frost?.of === 'light',
+          }),
           ...abilityMarks(reel),
           struck:
             reel.struckAt !== undefined &&

@@ -16,7 +16,7 @@ export const SWELTER_RODS: readonly Rod[] = [
     soldIn: 'swelter',
     price: 380_000,
     level: 80,
-    stats: { lure: 60, luck: 168, control: 24, calm: 28, strength: 14_000 },
+    stats: { lure: 60, luck: 176, control: 24, calm: 28, strength: 14_000 },
     gives: { hook: 1.6 },
     effect: { kind: 'drip', colors: [0xffffff, 0xf08a80, 0xd8352c], rate: 1.4, burst: 11 },
   },
@@ -30,7 +30,7 @@ export const SWELTER_RODS: readonly Rod[] = [
     price: 0,
     worth: 600_000,
     level: 95,
-    stats: { lure: 44, luck: 176, control: 24, calm: 24, strength: 30_000 },
+    stats: { lure: 52, luck: 192, control: 24, calm: 24, strength: 30_000 },
     gives: { sprouts: { lure: 7, most: 6 } },
     effect: { kind: 'petals', colors: [0xf4ffd0, 0x9fd03c, 0x3fa848], rate: 1.2, burst: 12 },
   },
@@ -47,7 +47,19 @@ export const SWELTER_RODS: readonly Rod[] = [
     needs: { by: 'page', area: 'swelter', share: 0.5 },
     stats: { lure: 84, luck: 226, control: 31, calm: 33, strength: 120_000 },
     coat: { id: 'pitcherlit', chance: 0.12 },
-    gives: { lends: { weather: 'rain' }, heavier: 1.2 },
+    // At home it does what its twin does in the cold. Everywhere else it lends its rain.
+    gives: {
+      lends: { weather: 'rain' },
+      frost: {
+        area: 'swelter',
+        coat: 'pitcherlit',
+        seconds: 5,
+        melts: 1.2,
+        quick: 0.4,
+        of: 'light',
+      },
+      heavier: 1.35,
+    },
     effect: {
       kind: 'drip',
       colors: [0xffffff, 0x8fe3cf, 0x4cc8c2, 0x3d62ee],
