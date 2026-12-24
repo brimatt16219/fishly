@@ -154,6 +154,13 @@ export class SeaScene {
   /** The longest step of building a place while sailing, in milliseconds, for measuring. */
   longestStep = 0;
 
+  /** Makes the shaders of something that is still hidden, beside the game (`PixelPipeline.prepare`). */
+  set prepare(prepare: (thing: THREE.Object3D) => Promise<void>) {
+    this.making = prepare;
+    this.thicket.prepare = prepare;
+  }
+  private making: ((thing: THREE.Object3D) => Promise<void>) | undefined;
+
   /** The plants of the kits, on whatever stands. */
   readonly thicket: Thicket;
 
@@ -162,7 +169,7 @@ export class SeaScene {
   private readonly grown = new Map<string, readonly THREE.InstancedMesh[]>();
   private building: { id: string; steps: Generator<void, BuiltPlace> } | undefined;
   /** What has been built and is still to be shown, a shape to a frame: a graphics card takes each in as it is first drawn. */
-  private hidden: { id: string; shape: THREE.Object3D }[] = [];
+  private hidden: { id: string; shape: THREE.Object3D; made?: 'asked' | 'done' }[] = [];
   /** Where the falls were last chosen from. */
   private fallsFrom: { x: number; z: number } | undefined;
   private readonly packs = new Map<string, readonly string[]>();
@@ -278,10 +285,20 @@ export class SeaScene {
   private show(wanted: readonly { id: string; away: number; isPart: boolean }[]): boolean {
     const [first] = this.hidden;
     if (!first) return false;
+    const one = wanted.find(({ id }) => id === first.id);
+    const isNow = one !== undefined && one.away < (one.isPart ? PART_NOW_WITHIN : NOW_WITHIN);
+    if (this.making && !isNow && first.made !== 'done') {
+      if (!first.made) {
+        first.made = 'asked';
+        this.making(first.shape).then(() => {
+          first.made = 'done';
+        });
+      }
+      return false;
+    }
     first.shape.visible = true;
     this.hidden.shift();
-    const one = wanted.find(({ id }) => id === first.id);
-    if (one && one.away < (one.isPart ? PART_NOW_WITHIN : NOW_WITHIN)) {
+    if (isNow) {
       for (const { id, shape } of this.hidden) if (id === first.id) shape.visible = true;
       this.hidden = this.hidden.filter(({ id }) => id !== first.id);
     }

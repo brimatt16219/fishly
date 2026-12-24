@@ -59,16 +59,29 @@ export function downStream(flow: readonly Corner[], x: number, z: number): [numb
 
 /** Tells every corner of a stream's surface how far down it is, and how far aside. */
 export function measureStream(shape: THREE.BufferGeometry, pool: Pool): THREE.BufferGeometry {
+  const steps = measureStreamSlowly(shape, pool);
+  while (!steps.next().done);
+  return shape;
+}
+
+/** Corners measured before the game is let draw again. */
+const AT_ONCE = 400;
+
+/** The same, a little at a time: a river has thousands of corners. */
+export function* measureStreamSlowly(
+  shape: THREE.BufferGeometry,
+  pool: Pool,
+): Generator<void, void> {
   const { flow } = pool;
   const corners = shape.getAttribute('position');
   const down = new Float32Array(corners.count * 2);
   if (flow) {
     for (let i = 0; i < corners.count; i++) {
       down.set(downStream(flow, corners.getX(i), corners.getZ(i)), i * 2);
+      if (i % AT_ONCE === AT_ONCE - 1) yield;
     }
   }
   shape.setAttribute('down', new THREE.BufferAttribute(down, 2));
-  return shape;
 }
 
 /** What moves on running water: foam, and lines that run down it, each 0 or 1. Its shape has to know `down` and `inward`. */

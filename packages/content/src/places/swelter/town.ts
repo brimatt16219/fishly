@@ -140,7 +140,7 @@ const GROWN = sown(
   {
     area: line(SHAPE.town),
     y: Y,
-    count: 104,
+    count: 190,
     seed: 661,
     ways: WAYS,
     avoid: [...HOUSES, line(SHAPE.river.town.outline)],
@@ -161,7 +161,7 @@ const EAST = sown(
   {
     area: line(SHAPE.townEast),
     y: Y,
-    count: 52,
+    count: 84,
     seed: 662,
     ways: WAYS,
     avoid: [line(SHAPE.river.town.outline)],

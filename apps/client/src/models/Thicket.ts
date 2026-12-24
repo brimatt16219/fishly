@@ -23,6 +23,8 @@ interface Kind {
   bases: THREE.InstancedBufferAttribute;
   /** The plants, by the place or part they stand on. */
   plants: Map<string, Plant[]>;
+  /** Whether its shaders are made. Until then none of it is drawn. */
+  made: boolean;
 }
 
 /** How far the middle of the picture moves before what is drawn is chosen again, in metres. */
@@ -46,6 +48,8 @@ export class Thicket {
   private readonly chosen = { x: Number.NaN, z: 0, reach: 0 };
   /** How many stand and how many of them are drawn, for measuring. */
   readonly count = { standing: 0, drawn: 0 };
+  /** Makes the shaders of something that is still hidden, beside the game. Without it they are made as it is first drawn. */
+  prepare: ((thing: THREE.Object3D) => Promise<void>) | undefined;
 
   constructor(private readonly models: ModelLibrary) {
     this.group.name = 'thicket';
@@ -114,6 +118,7 @@ export class Thicket {
           if ((plant.x - x) ** 2 + (plant.z - z) ** 2 < (far + plant.reach) ** 2) near.push(plant);
         }
       }
+      if (!kind.made) near.length = 0;
       this.count.drawn += near.length;
       this.fill(kind, near);
     }
@@ -135,7 +140,14 @@ export class Thicket {
       this.group.add(mesh);
       return mesh;
     });
-    return { meshes, bases, plants: new Map() };
+    const kind: Kind = { meshes, bases, plants: new Map(), made: !this.prepare };
+    if (this.prepare) {
+      Promise.all(meshes.map(this.prepare)).then(() => {
+        kind.made = true;
+        this.chosen.x = Number.NaN;
+      });
+    }
+    return kind;
   }
 
   private fill(kind: Kind, near: readonly Plant[]): void {

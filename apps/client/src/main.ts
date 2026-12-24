@@ -813,6 +813,7 @@ async function start(): Promise<void> {
   const rig = new CameraRig();
   const sun = new Sun(scene);
   const pipeline = new PixelPipeline(scene, rig.camera, { forceWebGL: params.has('gl') });
+  if (world) world.prepare = (thing) => pipeline.prepare(thing);
   const sky = new Sky(scene, sun, pipeline, water, lamps);
   const startHour = Number(params.get('hour'));
   if (params.has('hour') && Number.isFinite(startHour)) sky.setHour(startHour);
@@ -1177,6 +1178,7 @@ async function start(): Promise<void> {
         playAt: (effect, x, z, size) =>
           sound.playAt(effect, x, z, size === undefined ? {} : { size }),
         play: (effect) => sound.play(effect),
+        prepare: (thing) => pipeline.prepare(thing),
       })
     : undefined;
   if (swelter) isles?.group.add(swelter.group);

@@ -236,7 +236,7 @@ export class PixelPipeline {
   private readonly bufferSize = new THREE.Vector2();
 
   constructor(
-    scene: THREE.Scene,
+    private readonly scene: THREE.Scene,
     private readonly camera: THREE.OrthographicCamera,
     options: PixelPipelineOptions = {},
   ) {
@@ -372,8 +372,43 @@ export class PixelPipeline {
     return this.size;
   }
 
+  /**
+   * Makes the shaders of something before it is shown, beside the game and not
+   * in its way: a graphics card takes a second or more over a new kind of
+   * surface, and nothing is drawn while it is asked for one in a frame. Whoever
+   * asks keeps the thing hidden until this is done.
+   */
+  prepare(thing: THREE.Object3D): Promise<void> {
+    const { renderer, scenePass } = this;
+    // What is hidden or off the picture would be passed over.
+    const was: [THREE.Object3D, boolean, boolean][] = [];
+    thing.traverse((part) => {
+      was.push([part, part.visible, part.frustumCulled]);
+      part.visible = true;
+      part.frustumCulled = false;
+    });
+    renderer.setRenderTarget(scenePass.renderTarget);
+    renderer.setMRT(scenePass.getMRT());
+    // Up to its first wait it takes note of all that it needs, and of the thing as it is now.
+    const done = renderer.compileAsync(thing, this.camera, this.scene);
+    this.clearTarget();
+    for (const [part, visible, culled] of was) {
+      part.visible = visible;
+      part.frustumCulled = culled;
+    }
+    // Something that cannot be made ahead is made as it is first drawn, as ever.
+    return done.catch(() => {});
+  }
+
+  /** Drawing starts from the screen. Shaders made ahead leave the world's own picture set between two steps. */
+  private clearTarget(): void {
+    this.renderer.setRenderTarget(null);
+    this.renderer.setMRT(null);
+  }
+
   /** `offset` is what the camera snap removed, in game pixels. */
   render(offset: THREE.Vector2): void {
+    this.clearTarget();
     this.offset.value.copy(offset);
     this.depthRange.value = this.camera.far - this.camera.near;
     this.cameraNear.value = this.camera.near;

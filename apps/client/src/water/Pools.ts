@@ -22,7 +22,7 @@ import * as THREE from 'three/webgpu';
 import { ToonMaterial } from '../render/toon';
 import { glowMaterial } from './GlowPool';
 import { heatOf, lavaMaterial } from './Lava';
-import { measureStream, streamMaterial } from './Stream';
+import { measureStreamSlowly, streamMaterial } from './Stream';
 import { RIPPLE_SECONDS, RIPPLE_SPEED } from './Water';
 
 /**
@@ -372,7 +372,7 @@ export function* buildPools(
       continue;
     }
     if (pool.flow) {
-      measureStream(shape, pool);
+      yield* measureStreamSlowly(shape, pool);
       running ??= streamMaterial(seconds as unknown as FloatNode, rippleRings());
     }
     const mesh = new THREE.Mesh(shape, pool.flow && running ? running : materials.pool);

@@ -22,7 +22,7 @@ const DAY: PlaceLook = {
   bell: 0,
   light: 0.98,
   ambient: 1.02,
-  saturation: 1.12,
+  saturation: 1.02,
   tint: [1.02, 1.02, 0.96],
   sun: hex(0xfff0c0),
   sunShare: 0.55,
@@ -52,13 +52,14 @@ const DUSK: PlaceLook = {
 };
 const NIGHT: PlaceLook = {
   ...DAY,
-  light: 0.96,
-  ambient: 1.16,
-  saturation: 1.14,
+  // Under so many leaves a night like any other would hide the way.
+  light: 1.6,
+  ambient: 2,
+  saturation: 1.06,
   tint: [0.94, 1.03, 1.04],
   sun: hex(0xa8d0e0),
   sunShare: 0.6,
-  sky: hex(0x3f7a78),
+  sky: hex(0x5a9490),
   skyShare: 0.55,
   shafts: 0.7,
   mist: 0.16,
@@ -103,7 +104,7 @@ const ZONES: readonly Zone[] = [
     z: -30,
     halfX: 40,
     halfZ: 18,
-    by: { tint: [1.03, 1.04, 0.9], sky: hex(0xc8e080), skyShare: 0.4, saturation: 1.16, shafts: 1 },
+    by: { tint: [1.03, 1.04, 0.9], sky: hex(0xc8e080), skyShare: 0.4, saturation: 1.04, shafts: 1 },
     night: 0.3,
   },
   // The Asking: bright stone and steam.
@@ -135,7 +136,7 @@ const ZONES: readonly Zone[] = [
       tint: [0.98, 0.95, 1.12],
       sky: hex(0x8a80d8),
       skyShare: 0.6,
-      saturation: 1.14,
+      saturation: 1.06,
       shafts: 0.4,
       lanterns: 0.4,
     },
@@ -148,13 +149,14 @@ const ZONES: readonly Zone[] = [
     halfX: 11,
     halfZ: 11,
     by: {
-      light: 1.06,
-      ambient: 1.04,
-      tint: [1.05, 1.01, 0.93],
-      sun: hex(0xfff4d8),
-      sky: hex(0xe8dcc0),
-      skyShare: 0.5,
-      saturation: 0.92,
+      light: 0.96,
+      ambient: 1,
+      tint: [1, 1, 1],
+      sun: hex(0xfffaf0),
+      sunShare: 0.8,
+      sky: hex(0xe8ecf0),
+      skyShare: 0.6,
+      saturation: 0.86,
       shafts: 0,
       mist: 0,
     },
@@ -163,9 +165,9 @@ const ZONES: readonly Zone[] = [
 ];
 /** While it rains, outside the two places where it does not. */
 const WET: Partial<PlaceLook> = {
-  light: 0.78,
-  ambient: 1.04,
-  tint: [0.94, 1.02, 1.03],
+  light: 0.88,
+  ambient: 1.08,
+  tint: [0.96, 1.02, 1.03],
   sky: hex(0x5f9c98),
   skyShare: 0.6,
   shafts: 0,
@@ -227,8 +229,9 @@ export function swelterPlace(
   const to = KEYS[next] ?? { hour: HOURS_PER_DAY, look: NIGHT };
   const from = KEYS[next - 1] ?? to;
   const t = to.hour === from.hour ? 0 : (now - from.hour) / (to.hour - from.hour);
-  let look = blend(blend(from.look, to.look, t), WET, wet * 0.85);
   const night = now < 5.5 || now > 20.5 ? 1 : now > 18 || now < 7.5 ? 0.6 : 0;
+  // By night it is dark enough without it.
+  let look = blend(blend(from.look, to.look, t), WET, wet * mix(0.85, 0.12, night));
   for (const zone of ZONES) {
     const out = Math.hypot((x - AT.x - zone.x) / zone.halfX, (z - AT.z - zone.z) / zone.halfZ);
     const here = smooth(clamp((1.34 - out) / 0.34));

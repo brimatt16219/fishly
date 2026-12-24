@@ -147,7 +147,7 @@ const WEST = sown(
   {
     area: line(SHAPE.tangleWest),
     y: Y,
-    count: 300,
+    count: 380,
     seed: 664,
     ways: WAYS,
     avoid: CLEARINGS,

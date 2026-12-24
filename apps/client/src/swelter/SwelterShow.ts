@@ -21,6 +21,8 @@ export interface SwelterEvents {
   say: (words: string, lasts?: number) => void;
   playAt: (effect: SwelterEffect, x: number, z: number, size?: number) => void;
   play: (effect: SwelterEffect) => void;
+  /** Makes the shaders of something that is still hidden, beside the game. */
+  prepare: (thing: THREE.Object3D) => Promise<void>;
 }
 
 export interface SwelterFrame {
@@ -113,17 +115,6 @@ function templeFalls() {
       });
     }
   }
-  // Off the court into its pool.
-  for (let k = 0; k < 4; k++) {
-    falls.push({
-      x: x - 8 + k * 5.3,
-      z: head + 11.9,
-      out: 0.5,
-      from: floor - 2.44,
-      to: floor - 2.8,
-      width: 4.4,
-    });
-  }
   return falls;
 }
 
@@ -199,7 +190,7 @@ export class SwelterShow {
   private readonly filled: THREE.InstancedMesh;
   private readonly moths: THREE.InstancedMesh;
   private readonly steam = new Steam(60, PALETTE.paintWhite);
-  private built = false;
+  private built: 'no' | 'made' | 'shown' = 'no';
   private readonly flowers: { shut: THREE.Group; open: THREE.Group; lights: THREE.Vector3[] }[] =
     [];
   private float: THREE.Group | undefined;
@@ -293,7 +284,7 @@ export class SwelterShow {
     const { delta, seconds, hour, weather, player, isOut } = frame;
     const middle = SWELTER.leaf;
     const near = isOut && swelterShare(player.x, player.z) > 0;
-    this.group.visible = near;
+    this.group.visible = near && this.built === 'shown';
     this.rain = rainAt(SWELTER_RAIN, hour, weather);
     // A change of weather moves the clock on; the water still takes its time.
     const by = delta / 9;
@@ -305,7 +296,7 @@ export class SwelterShow {
       this.lamps.length = 0;
       return;
     }
-    if (!this.built) this.build();
+    if (this.built === 'no') this.build();
     this.roof.update(delta, player, frame.camera);
     this.flood.level = this.level;
     // The bowl holds a little back: it runs over some seconds after the rain has begun, and to the last drop.
@@ -324,7 +315,7 @@ export class SwelterShow {
 
   private build(): void {
     if (!this.models.ready('great-leaf') || !this.models.ready('night-flower')) return;
-    this.built = true;
+    this.built = 'made';
     const { leaf, clock, flowers } = SWELTER;
     const blade = this.models.spawn('great-leaf');
     blade.traverse((part) => {
@@ -351,6 +342,10 @@ export class SwelterShow {
       this.group.add(shut.group, open.group);
       this.flowers.push({ shut: shut.group, open: open.group, lights: open.lights });
     }
+    // Its waters are kinds of surface that nothing else has. A boat is still far off.
+    this.events.prepare(this.group).then(() => {
+      this.built = 'shown';
+    });
   }
 
   /** The float rides up the clock as the next rain comes near, and sinks while it falls. */

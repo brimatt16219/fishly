@@ -75,6 +75,9 @@ function roomOf([model, , , , , variant = 0, scale = 1]: Row): number {
   return Math.max(-minX, maxX, -minZ, maxZ) * scale;
 }
 
+/** How many spots are tried for one plant before it is left out. */
+const TRIES = 24;
+
 /**
  * Sows a jungle: kinds of growth over an area, each with room of its own, none
  * on a way or in what stands. The same from the same seed, so that the room
@@ -93,25 +96,40 @@ export function sown(bed: Bed, standing: readonly Row[]): Row[] {
     Math.max(...zs),
   ];
   const all = seeds.reduce((sum, { often }) => sum + often, 0);
-  const rows: Row[] = [];
-  for (let tries = 0; tries < count * 40 && rows.length < count; tries++) {
-    const x = Math.round((minX + random() * (maxX - minX)) * 100) / 100;
-    const z = Math.round((minZ + random() * (maxZ - minZ)) * 100) / 100;
-    let pick = random() * all;
-    const seed = seeds.find(({ often }) => {
-      pick -= often;
-      return pick < 0;
+  const pick = (): Seed | undefined => {
+    let at = random() * all;
+    return seeds.find(({ often }) => {
+      at -= often;
+      return at < 0;
     });
-    const turn = Math.floor(random() * 360);
-    const scale = Math.round((0.85 + random() * 0.35) * 100) / 100;
-    if (!seed || !insideOutline(area, x, z)) continue;
-    if (avoid.some((outline) => insideOutline(outline, x, z))) continue;
-    const { model, variant, room, dye } = seed;
+  };
+  // What is great first, while there is room for it, and the small between.
+  const wanted = Array.from({ length: count }, pick)
+    .filter((seed) => seed !== undefined)
+    .sort((one, other) => other.room - one.room);
+  const isFree = (x: number, z: number, room: number): boolean => {
+    // Worked out in squares: this runs some thousands of times as the game starts, on a phone too.
     const near = half + Math.min(room, 1.1);
-    if (trodden.some(([wx, wz]) => Math.hypot(wx - x, wz - z) < near)) continue;
-    if (taken.some((one) => Math.hypot(one.x - x, one.z - z) < one.room + room)) continue;
-    taken.push({ x, z, room });
-    rows.push([model, x, y, z, turn, variant, scale, 0, dye]);
+    for (const one of taken) {
+      const far = one.room + room;
+      if ((one.x - x) ** 2 + (one.z - z) ** 2 < far * far) return false;
+    }
+    for (const [wx, wz] of trodden) if ((wx - x) ** 2 + (wz - z) ** 2 < near * near) return false;
+    if (avoid.some((outline) => insideOutline(outline, x, z))) return false;
+    return insideOutline(area, x, z);
+  };
+  const rows: Row[] = [];
+  for (const { model, variant, room, dye } of wanted) {
+    for (let tries = 0; tries < TRIES; tries++) {
+      const x = Math.round((minX + random() * (maxX - minX)) * 100) / 100;
+      const z = Math.round((minZ + random() * (maxZ - minZ)) * 100) / 100;
+      if (!isFree(x, z, room)) continue;
+      const turn = Math.floor(random() * 360);
+      const scale = Math.round((0.85 + random() * 0.35) * 100) / 100;
+      taken.push({ x, z, room });
+      rows.push([model, x, y, z, turn, variant, scale, 0, dye]);
+      break;
+    }
   }
   return rows;
 }
