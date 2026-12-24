@@ -256,6 +256,9 @@ export interface ClockChange extends TowChoice, PlaceChoice {
   at?: { x: number; z: number };
   /** Walks the Dawdler on to where its round comes nearest this player, or puts them on it. */
   dawdler?: true | 'on';
+  /** Finishes the jobs in this player's hand, and leaves them a letter with something of everything. */
+  jobs?: true;
+  letter?: true;
   /** Fills the player's basin at the Weighhouse for so many seconds. */
   basin?: number;
   /**

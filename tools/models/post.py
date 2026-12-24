@@ -1,0 +1,321 @@
+"""
+What every large town has (tasks 5.107 and 5.118.1): a mailbox, the flag that
+stands up on it while something waits, and a board of jobs. Each is made for its
+town. The version is the town's place in `TOWN_IDS` (`packages/content/src/postTypes.ts`):
+Lanternquay, Coral Steps, Mistmere Fen, Emberjaw Caldera, Frostspire Reach,
+Lashings, Swelter.
+
+A mailbox is always narrow, red somewhere, and has a dark slot over a white card.
+A board always has eight pale tags on hooks, in two rows, and no roof of tiles:
+that is the notice board's.
+"""
+
+import math
+
+from kit import model
+
+TOWNS = 7
+GROUP = "post"
+
+
+# --- The mailboxes ----------------------------------------------------------------
+
+
+def slot(m, y, z, width=0.34, plate="paintWhite"):
+    """The mouth of a mailbox, and the card with the times that nobody keeps to."""
+    m.box(width + 0.12, 0.17, 0.05).at(0, y - 0.05, z).paint("iron")
+    m.box(width, 0.07, 0.03).at(0, y, z + 0.03).paint("voidBlack")
+    m.box(width * 0.8, 0.24, 0.04).at(0, y - 0.4, z).paint(plate)
+    m.box(width * 0.5, 0.05, 0.02).at(0, y - 0.27, z + 0.03).paint("inkIndigo")
+
+
+def quay_box(m):
+    # Cast iron, painted every spring, the last time with what was left of the lighthouse's red.
+    m.cylinder(0.42, 0.14, 8).paint("rockDark")
+    m.cylinder(0.34, 0.16, 8).at(0, 0.14, 0).paint("clothNavy")
+    m.cylinder(0.31, 1.06, 8).at(0, 0.3, 0).paint("paintRed")
+    m.lathe([(0.38, 1.36), (0.38, 1.46), (0.24, 1.6), (0.0, 1.66)], 8).paint("clothNavy")
+    m.box(0.44, 0.86, 0.08).at(0, 0.36, 0.26).paint("paintRed")
+    slot(m, 1.14, 0.29)
+
+
+def stair_box(m):
+    # A clam that somebody taught to open a little and no farther, on a baluster.
+    m.box(0.62, 0.14, 0.62).paint("ivoryDark")
+    m.lathe([(0.2, 0.14), (0.13, 0.3), (0.21, 0.52), (0.12, 0.72), (0.24, 0.84)], 8).paint("ivory")
+    for side, colour in ((1, "coralPink"), (-1, "coralRed")):
+        for i in range(-2, 3):
+            a = i * 25
+            m.lathe([(0.0, 0), (0.115, 0.1), (0.09, 0.42), (0.0, 0.5)], 5).scale(1.35, 1, 0.8).tilt(
+                x=side * 14
+            ).turn(0).tilt(z=-a, x=side * 16).at(math.sin(math.radians(a)) * 0.13, 0.9, side * 0.1).paint(colour)
+    m.box(0.5, 0.3, 0.12).at(0, 0.98, 0).paint("voidBlack")
+    m.ball(0.08).at(0, 1.27, 0.02).paint("ivoryLight")
+    m.box(0.34, 0.26, 0.04).at(0, 0.46, 0.22).paint("paintWhite")
+    m.box(0.2, 0.05, 0.02).at(0, 0.6, 0.25).paint("inkIndigo")
+    m.box(0.26, 0.2, 0.08).at(0.24, 0.14, 0.2).turn(20).paint("coralMagenta")
+
+
+def fen_box(m):
+    # A small house like those down there, up on a post, with somebody's light still on.
+    m.box(0.16, 0.86, 0.16).paint("bogWood")
+    for side in (-1, 1):
+        m.box(0.08, 0.42, 0.08).tilt(z=side * 36).at(side * 0.22, 0.52, 0).paint("bogWood")
+    m.box(0.62, 0.6, 0.5).at(0, 0.86, 0).paint("canvasRed")
+    m.box(0.68, 0.08, 0.56).at(0, 0.83, 0).paint("fenWood")
+    m.prism(0.68, 0.42, 0.86).at(0, 1.46, 0).paint("thatch")
+    m.box(0.13, 0.08, 0.9).at(0, 1.83, 0).paint("thatchWet")
+    m.box(0.2, 0.2, 0.04).at(-0.15, 1.08, 0.25).paint("windowLit").use("window")
+    m.box(0.16, 0.24, 0.03).at(0.15, 0.94, 0.25).paint("paintWhite")
+    m.box(0.4, 0.09, 0.05).at(0, 1.33, 0.25).paint("voidBlack")
+    m.box(0.13, 0.26, 0.13).at(0.2, 1.62, -0.12).paint("fenStone")
+
+
+def maw_box(m):
+    # Tin, with a chimney. The letters come out of it warm.
+    for x in (-0.2, 0.2):
+        for z in (-0.16, 0.16):
+            m.box(0.09, 0.3, 0.09).at(x, 0, z).paint("iron")
+    m.box(0.62, 0.86, 0.52).at(0, 0.28, 0).paint("paintRed")
+    m.box(0.7, 0.09, 0.6).at(0, 1.14, 0).paint("iron")
+    m.box(0.7, 0.09, 0.6).at(0, 0.24, 0).paint("iron")
+    m.cylinder(0.1, 0.46, 6).at(0.16, 1.2, -0.1).paint("bronze")
+    m.cone(0.17, 0.14, 6).at(0.16, 1.68, -0.1).paint("bronzeDark")
+    m.box(0.46, 0.17, 0.05).at(0, 0.86, 0.26).paint("iron")
+    m.box(0.34, 0.07, 0.03).at(0, 0.91, 0.29).paint("emberMid").use("flame")
+    m.box(0.27, 0.24, 0.04).at(0, 0.5, 0.26).paint("ivoryWarm")
+    m.box(0.17, 0.05, 0.02).at(0, 0.63, 0.29).paint("inkIndigo")
+    # One of his milk teeth, for luck.
+    m.lathe([(0.05, 0), (0.12, 0.1), (0.1, 0.22), (0.0, 0.25)], 5).at(-0.18, 1.23, 0.08).paint("ivory")
+
+
+def boot_box(m):
+    # The right one. He is wearing the left.
+    m.box(0.52, 0.12, 0.96).at(0, 0, 0.16).paint("bootLeatherDark")
+    m.box(0.46, 0.3, 0.86).at(0, 0.12, 0.17).paint("bootLeather").bevel(0.07)
+    m.box(0.46, 0.96, 0.46).at(0, 0.3, -0.04).paint("bootLeather")
+    for y in (0.5, 0.7):
+        m.box(0.3, 0.05, 0.03).at(0, y, 0.2).paint("bootStitch")
+    m.box(0.56, 0.26, 0.56).at(0, 1.18, -0.04).paint("feltRed")
+    m.box(0.4, 0.09, 0.04).at(0, 1.28, 0.25).paint("voidBlack")
+    m.box(0.28, 0.22, 0.04).at(0, 0.88, 0.2).paint("paintWhite")
+    m.box(0.17, 0.05, 0.02).at(0, 1.0, 0.23).paint("inkIndigo")
+    m.box(0.64, 0.1, 0.64).at(0, 1.44, -0.04).paint("snow")
+    m.box(0.4, 0.09, 0.42).at(-0.04, 1.53, -0.06).paint("snow")
+    m.box(0.36, 0.07, 0.3).at(0.02, 0.42, 0.42).paint("snow")
+
+
+def wreck_box(m):
+    # A keg, two hoops and a porthole, lashed to what was the mizzen.
+    m.cylinder(0.11, 2.0, 6).tilt(z=4).at(0.1, 0, -0.24).paint("wreckTar")
+    m.lathe([(0.27, 0.42), (0.36, 0.66), (0.36, 1.04), (0.27, 1.28)], 8).paint("paintRed")
+    for y in (0.56, 1.1):
+        m.cylinder(0.35, 0.07, 8).at(0, y, 0).paint("iron")
+    m.cylinder(0.26, 0.05, 8).at(0, 1.27, 0).paint("wreckDeck")
+    m.cylinder(0.19, 0.07, 8).tilt(x=90).at(0, 0.88, 0.32).paint("brass")
+    m.box(0.26, 0.08, 0.05).at(0, 0.84, 0.39).paint("voidBlack")
+    for y in (0.7, 0.96):
+        m.box(0.82, 0.07, 0.07).tilt(z=3).at(0, y, -0.1).paint("rope")
+    m.box(0.3, 0.42, 0.3).at(-0.02, 0, 0).paint("wreckDeckDark")
+    m.box(0.27, 0.2, 0.04).tilt(z=-7).at(-0.02, 0.16, 0.16).paint("paintWhite")
+    m.box(0.16, 0.05, 0.02).tilt(z=-7).at(-0.02, 0.26, 0.19).paint("inkIndigo")
+
+
+def rain_box(m):
+    # It has an umbrella of its own. The post is wet all the same.
+    m.box(0.56, 0.16, 0.5).paint("ruinTop")
+    m.box(0.13, 0.7, 0.13).at(0, 0.16, 0).paint("steamRoot")
+    m.box(0.58, 0.54, 0.46).at(0, 0.62, 0).paint("parasolRed")
+    m.box(0.64, 0.07, 0.52).at(0, 0.6, 0).paint("parasolDark")
+    m.box(0.42, 0.16, 0.05).at(0, 0.94, 0.23).paint("iron")
+    m.box(0.32, 0.07, 0.03).at(0, 0.98, 0.26).paint("voidBlack")
+    m.box(0.25, 0.2, 0.04).at(0, 0.68, 0.23).paint("paintWhite")
+    m.box(0.15, 0.05, 0.02).at(0, 0.79, 0.26).paint("inkIndigo")
+    m.cylinder(0.04, 0.9, 5).at(0.18, 1.14, -0.12).paint("steamRoot")
+    m.cone(0.72, 0.36, 8).at(0.08, 1.8, -0.02).paint("steamBright")
+    m.cone(0.4, 0.22, 8).at(0.08, 1.98, -0.02).paint("steamLime")
+    m.lathe([(0.12, 0), (0.17, 0.24)], 6).at(0.46, 0, 0.12).paint("jugLip")
+
+
+BOXES = (quay_box, stair_box, fen_box, maw_box, boot_box, wreck_box, rain_box)
+# How high the flag of each stands, and how far to its side.
+FLAGS = ((-0.44, 1.0), (-0.42, 0.86), (-0.42, 1.1), (-0.42, 0.92), (-0.4, 1.0), (-0.46, 0.94), (-0.42, 0.9))
+
+
+@model("post-box", GROUP, variants=TOWNS)
+def post_box(m, v):
+    BOXES[v](m)
+
+
+@model("post-flag", GROUP, variants=TOWNS, sits="free")
+def post_flag(m, v):
+    """Up while a letter waits: a gold flag with an envelope on it, on the left of the box."""
+    x, y = FLAGS[v]
+    m.box(0.1, 0.14, 0.1).at(x + 0.04, y - 0.06, 0).paint("iron")
+    m.box(0.07, 0.98, 0.07).at(x, y, 0).paint("paintWhite")
+    m.box(0.62, 0.4, 0.06).at(x - 0.31, y + 0.56, 0).paint("sunGold")
+    for side in (-1, 1):
+        face = side * 0.04
+        m.box(0.42, 0.26, 0.03).at(x - 0.31, y + 0.63, face).paint("paintWhite")
+        for lean in (-1, 1):
+            m.box(0.23, 0.05, 0.02).tilt(z=lean * 32).at(
+                x - 0.31 + lean * 0.1, y + 0.76, side * 0.06
+            ).paint("paintRed")
+
+
+# --- The boards of jobs -------------------------------------------------------------
+
+PAPERS = ("paintWhite", "canvas", "lampPaper", "paintWhite", "canvas", "paintWhite", "lampPaper", "canvas")
+PINS = ("paintRed", "brass", "clothTeal")
+
+
+def tags(m, y, z, width=1.7, paper=PAPERS, pin=None, lean=1.0):
+    """Eight tags on hooks, in two rows, none of them quite straight."""
+    for i in range(8):
+        x = (i % 4 - 1.5) * width / 4
+        low = y + (0.0 if i >= 4 else 0.58)
+        turn = m.between(-7, 7) * lean
+        m.box(0.27, 0.36, 0.03).tilt(z=turn).at(x, low, z).paint(paper[i])
+        m.box(0.15, 0.04, 0.02).tilt(z=turn).at(x, low + 0.18, z + 0.025).paint("inkIndigo")
+        m.box(0.07, 0.07, 0.06).at(x, low + 0.36, z + 0.01).paint(pin or PINS[i % 3])
+
+
+def quay_board(m):
+    # Somebody's old boat, stood on its stern, and its oars.
+    for x in (-0.98, 0.98):
+        m.box(0.14, 1.9, 0.14).at(x, 0, -0.04).paint("post")
+        m.box(0.2, 0.1, 0.2).at(x, 1.88, -0.04).paint("paintRed")
+    for i, y in enumerate((0.5, 0.79, 1.08, 1.37)):
+        m.box(1.92, 0.27, 0.08).at(0, y, 0).paint("paintBlue" if i % 2 else "roofBlue")
+    m.box(1.98, 0.09, 0.14).at(0, 1.64, 0.01).paint("woodPale")
+    m.box(1.98, 0.09, 0.14).at(0, 0.42, 0.01).paint("woodPale")
+    for side in (-1, 1):
+        m.box(0.07, 1.7, 0.07).tilt(z=side * 66).at(side * 0.76, 1.56, -0.09).paint("woodPale")
+        m.box(0.2, 0.42, 0.06).tilt(z=side * 66).at(side * -0.72, 2.22, -0.09).paint("paintRed")
+    m.lathe([(0.14, 0), (0.24, 0.1), (0.24, 0.24), (0.12, 0.34)], 7).at(0.78, 0, 0.24).paint("paintRed")
+    m.box(0.5, 0.1, 0.5).at(0.78, 0.13, 0.24).scale(0.98).paint("paintWhite")
+    tags(m, 0.52, 0.07)
+
+
+def stair_board(m):
+    # Hung up level. The board is not: it stands on the stair.
+    with m.group() as all_of_it:
+        for x in (-0.98, 0.98):
+            m.box(0.34, 0.16, 0.34).at(x, 0.04, 0).paint("ivoryDark")
+            m.cylinder(0.12, 1.6, 7).at(x, 0.2, 0).paint("ivory")
+            m.box(0.32, 0.12, 0.32).at(x, 1.8, 0).paint("ivoryLight")
+        m.box(2.5, 0.18, 0.36).at(0, 1.92, 0).paint("ivory")
+        m.prism(2.2, 0.36, 0.3).at(0, 2.1, 0).paint("ivoryLight")
+        m.box(1.78, 1.3, 0.08).at(0, 0.44, -0.02).paint("poolDeep")
+        m.ball(0.13).at(0, 2.2, 0.17).paint("coralOrange")
+    all_of_it.tilt(z=-3)
+    tags(m, 0.52, 0.05, 1.64, pin="coralOrange", lean=0.0)
+    for x, h, colour in ((1.24, 0.5, "coralPink"), (1.4, 0.34, "coralMagenta"), (-1.3, 0.4, "coralYellow")):
+        m.cylinder(0.07, h, 5, top=0.12).at(x, 0, 0.16).paint(colour)
+        m.cylinder(0.05, h * 0.6, 5, top=0.08).tilt(z=-28).at(x + 0.05, 0.1, 0.16).paint(colour)
+
+
+def fen_board(m):
+    # The door of a house that is not using it. One may knock.
+    for x in (-1.04, 1.04):
+        m.box(0.16, 2.0, 0.16).tilt(z=x * 2).at(x, 0, 0).paint("bogWood")
+    m.box(2.5, 0.14, 0.18).tilt(z=-2).at(0, 1.92, 0).paint("bogWood")
+    for i in range(6):
+        m.box(0.31, 1.44, 0.08).at(-0.8 + i * 0.32, 0.36, 0).paint("fenWood" if i % 2 else "fenDeck")
+    for y in (0.4, 1.66):
+        m.box(1.92, 0.09, 0.05).at(0, y, 0.05).paint("iron")
+    m.lathe([(0.05, 0), (0.09, 0.05), (0.05, 0.12)], 6).at(0.9, 0.94, 0.09).paint("brass")
+    # A lamp, so that it can be read when it is worth reading.
+    m.box(0.4, 0.06, 0.06).at(-1.24, 1.7, 0).paint("iron")
+    m.pyramid(0.26, 0.12, 0.26).at(-1.4, 1.52, 0).paint("iron")
+    m.box(0.18, 0.24, 0.18).at(-1.4, 1.28, 0).paint("lantern").use("lamp")
+    m.light(-1.4, 1.4, 0)
+    for x, h, lean in ((1.3, 0.9, 6), (1.42, 0.7, -8), (1.2, 0.6, 12), (-1.24, 0.6, -9)):
+        m.box(0.05, h, 0.05).tilt(z=lean).at(x, 0, 0.14).paint("reedStem")
+        m.box(0.09, 0.2, 0.09).tilt(z=lean).at(x - math.sin(math.radians(lean)) * h, h - 0.06, 0.14).paint("bogWood")
+    tags(m, 0.48, 0.07, 1.6, pin="brass")
+
+
+def maw_board(m):
+    # Two that he has lost, and a plate off the forge between them.
+    for side in (-1, 1):
+        for i, (r, y) in enumerate(((0.24, 0), (0.21, 0.5), (0.17, 1.0), (0.11, 1.46))):
+            m.cylinder(r, 0.54, 7, top=max(0.02, r - 0.05)).tilt(z=side * (4 + i * 9)).at(
+                side * (1.12 - 0.0 * i) - side * (0, 0.03, 0.12, 0.3)[i], y, 0
+            ).paint(("ivoryShade", "ivory", "ivory", "ivoryLight")[i])
+    m.box(1.86, 1.36, 0.1).at(0, 0.42, 0).paint("iron")
+    m.box(1.7, 1.2, 0.04).at(0, 0.5, 0.05).paint("blackSandLight")
+    for x in (-0.87, 0.87):
+        m.box(0.08, 0.08, 0.05).at(x, 1.68, 0.07).paint("brass")
+    m.box(1.0, 0.1, 0.1).at(0, 0.3, 0.02).paint("bronze")
+    m.cylinder(0.24, 0.16, 7, top=0.3).at(0, 0, 0.26).paint("bronzeDark")
+    m.rock(0.2).at(0, 0.18, 0.26).paint("emberMid").use("flame")
+    tags(m, 0.54, 0.09, 1.6, paper=("ivoryWarm", "canvas", "ivoryWarm", "lampPaper") * 2, pin="bronze")
+
+
+def boot_board(m):
+    # A sledge that has done enough. Its dogs agree.
+    for x in (-0.92, 0.92):
+        m.box(0.12, 2.0, 0.14).at(x, 0, 0).paint("tentOrangeDark")
+        m.box(0.12, 0.12, 0.42).at(x, 1.98, 0.14).paint("tentOrangeDark")
+        m.box(0.12, 0.2, 0.12).at(x, 1.84, 0.32).paint("tentOrangeDark")
+    for i, y in enumerate((0.46, 0.75, 1.04, 1.33, 1.62)):
+        m.box(1.9, 0.24, 0.08).at(0, y, 0).paint("woodPale" if i % 2 else "plank")
+    m.box(2.06, 0.12, 0.34).at(0, 2.08, 0.04).paint("snow")
+    m.box(1.3, 0.09, 0.26).at(-0.2, 2.19, 0.03).paint("snow")
+    for x in (-0.92, 0.92):
+        m.box(0.52, 0.18, 0.5).at(x, 0, 0.04).paint("snow")
+        m.box(0.32, 0.12, 0.32).at(x, 0.18, 0.02).paint("snowShade")
+    # A pair of mittens, on their string.
+    m.box(0.05, 0.4, 0.04).at(1.08, 1.3, 0.1).paint("feltRed")
+    m.box(0.2, 0.28, 0.12).at(1.08, 1.06, 0.12).paint("feltRed")
+    m.box(0.1, 0.14, 0.1).at(0.96, 1.16, 0.12).paint("feltRed")
+    tags(m, 0.52, 0.07, 1.6, pin="feltBlue")
+
+
+def wreck_board(m):
+    # A sail with a hole in it, between two spars that lean on each other's word.
+    for side, lean in ((-1, -4), (1, 5)):
+        m.cylinder(0.09, 2.3, 6).tilt(z=lean).at(side * 1.0, 0, 0).paint("wreckDeckDark")
+        m.box(0.46, 0.3, 0.42).at(side * 1.0, 0, 0).paint("wreckTar")
+        for y in (0.62, 1.12, 1.6):
+            m.box(0.3, 0.07, 0.12).tilt(z=side * 14).at(side * 0.95, y, 0).paint("rope")
+    m.cylinder(0.06, 2.3, 6).tilt(z=87).at(1.14, 1.88, 0).paint("wreckDeckDark")
+    m.box(1.72, 1.32, 0.06).tilt(z=-1.5).at(0, 0.46, 0).paint("canvas")
+    m.box(0.46, 1.32, 0.02).tilt(z=-1.5).at(0.32, 0.46, 0.035).paint("canvasRed")
+    m.box(0.4, 0.34, 0.03).tilt(z=9).at(-0.66, 0.4, 0.04).paint("canvasBlue")
+    m.cylinder(0.26, 0.08, 8).tilt(x=90).at(-1.05, 0.62, 0.16).paint("paintWhite")
+    m.cylinder(0.14, 0.1, 8).tilt(x=90).at(-1.05, 0.62, 0.17).paint("wreckTar")
+    tags(m, 0.5, 0.07, 1.6, pin="iron", lean=1.6)
+
+
+def rain_board(m):
+    # Under a leaf, which keeps off some of it.
+    for x in (-0.96, 0.96):
+        m.cylinder(0.09, 2.1, 5).at(x, 0, 0).paint("steamRoot")
+        for y in (0.3, 1.1):
+            m.cylinder(0.11, 0.05, 5).at(x, y, 0).paint("steamRootTop")
+    for i in range(6):
+        m.box(0.29, 1.36, 0.08).at(-0.75 + i * 0.3, 0.42, 0).paint("woodPale" if i % 2 else "steamRootTop")
+    for y in (0.44, 1.7):
+        m.box(1.86, 0.08, 0.05).at(0, y, 0.05).paint("steamRoot")
+    # The leaf, folded along its middle, with a drip at each end.
+    for side in (-1, 1):
+        m.box(1.24, 0.07, 0.92).tilt(z=side * 14).at(side * 0.6, 2.13, 0.12).paint(
+            "steamBright" if side > 0 else "steamGreen"
+        )
+        m.box(0.44, 0.07, 0.6).tilt(z=side * -26).at(side * 1.34, 2.14, 0.12).paint(
+            "steamGreen" if side > 0 else "steamDark"
+        )
+    m.box(0.1, 0.09, 1.1).at(0, 2.24, 0.14).paint("steamVein")
+    m.lathe([(0.15, 0), (0.21, 0.28)], 7).at(1.44, 0, 0.14).paint("jugLip")
+    m.cylinder(0.18, 0.03, 7).at(1.44, 0.24, 0.14).paint("poolMint")
+    tags(m, 0.52, 0.08, 1.6, pin="parasolRed", lean=0.7)
+
+
+BOARDS = (quay_board, stair_board, fen_board, maw_board, boot_board, wreck_board, rain_board)
+
+
+@model("job-board", GROUP, variants=TOWNS)
+def job_board(m, v):
+    BOARDS[v](m)

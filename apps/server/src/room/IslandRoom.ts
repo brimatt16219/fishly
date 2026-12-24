@@ -178,6 +178,8 @@ import {
 import type { Auth, SignInMethods } from '../auth/auth.ts';
 import { ChatLog } from '../chat/ChatLog.ts';
 import { lastWinners, statueText } from '../db/guildMonth.ts';
+import { loadJobs, type SavedJobs } from '../db/jobs.ts';
+import { leaveLetter } from '../db/letters.ts';
 import { LostSeat, Refused, type SeatKey } from '../db/moving.ts';
 import type {
   Landed,
@@ -233,6 +235,7 @@ import {
   PlayerState,
   ShoalState,
 } from './IslandState.ts';
+import { Jobs } from './Jobs.ts';
 import { LampRound } from './LampRound.ts';
 import { Lights } from './Lights.ts';
 import { Moths } from './Moths.ts';
@@ -245,6 +248,7 @@ import { type Eye, Passers } from './Passers.ts';
 import { People, type Ticket } from './People.ts';
 import { PLACE_TICK_MS, PlaceTests } from './PlaceTests.ts';
 import { PLAYTEST_TICK_MS, Playtest } from './Playtest.ts';
+import { Post } from './Post.ts';
 import { Quarterholm } from './Quarterholm.ts';
 import { type Moved, Quests } from './Quests.ts';
 import { Reach } from './Reach.ts';
@@ -656,6 +660,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     (seat) => this.insides.putOut(seat, islandSettings.content.dreams.room),
     (seat) => this.give(seat, this.earned(seat)),
   );
+  /** The boards of jobs, the favours people ask, and the mailboxes of the large towns. */
+  private readonly jobs = new Jobs(this.around, newSeed);
+  private readonly post = new Post(this.around);
   private readonly homes = new Homes(
     this.around,
     seconds,
@@ -664,6 +671,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       return bell.state === 'rings' ? bell.left : undefined;
     },
     (seat) => this.give(seat, this.earned(seat)),
+    (seat) => this.jobs.happened(seat, { type: 'town', deed: 'home' }),
   );
 
   /** The diving birds, and the skimmers that only they bring up. */
@@ -800,6 +808,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         this.seeToTraps(seat);
         this.towOn(seat);
         this.dealWeek(seat);
+        this.jobs.deal(seat);
         // Night may fall round somebody standing still.
         this.questsAt(seat);
         this.waitOn(seat);
@@ -811,6 +820,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const lookUp = (): void => {
       this.around.run('looking up the switches', () => this.lookUpWords());
       this.people.renew();
+      this.around.run('looking for letters', () => this.post.look());
       this.trades.check();
     };
     this.clock.setInterval(lookUp, LOOK_UP_MS);
@@ -853,6 +863,14 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.onMessage(ROOM.bench, (client, message: unknown) => this.benchRequest(client, message));
     this.onMessage(ROOM.altar, (client, message: unknown) => this.altarRequest(client, message));
     this.onMessage(ROOM.week, (client, message: unknown) => this.weekRequest(client, message));
+    this.onMessage(ROOM.jobs, (client, message: unknown) => {
+      const seat = this.seats.get(client.sessionId);
+      if (seat) this.jobs.receive(seat, message);
+    });
+    this.onMessage(ROOM.post, (client, message: unknown) => {
+      const seat = this.seats.get(client.sessionId);
+      if (seat) this.post.receive(seat, message);
+    });
     this.onMessage(ROOM.midway, (client, message: unknown) => this.midwayRequest(client, message));
     this.onMessage(ROOM.ember, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
@@ -1258,6 +1276,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.birds.arrived(seat, saved?.quests);
     this.dreams.arrived(seat, saved?.quests);
     this.lampRound.arrived(seat, saved?.quests);
+    this.jobs.arrived(seat, saved?.jobs);
+    this.post.arrived(seat);
     if (joiner?.near) this.putNear(seat, joiner.near);
     else this.returning.back(seat, saved?.whereabouts);
     this.keepForFriends();
@@ -1418,7 +1438,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     client: Client,
     signedIn: string | undefined,
     devKey: unknown,
-  ): Promise<(SavedPlayer & { social: SavedSocial }) | undefined> {
+  ): Promise<(SavedPlayer & { social: SavedSocial; jobs: SavedJobs }) | undefined> {
     const { store } = islandSettings;
     if (!store) return undefined;
     const playerId = signedIn ?? (await this.standInFor(store, devKey));
@@ -1435,7 +1455,11 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     // Another server may still have a page of theirs, as while a new version goes up.
     page.key = await store.claim(playerId);
     // Read only now, when nothing they did elsewhere is still to be written.
-    return { ...(await store.load(playerId)), social: await loadSocial(store.db, playerId) };
+    return {
+      ...(await store.load(playerId)),
+      social: await loadSocial(store.db, playerId),
+      jobs: await loadJobs(store.db, playerId),
+    };
   }
 
   /** In development, the id of the stand-in saved under a browser's key, made on first use. */
@@ -1776,6 +1800,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.cups.greet(seat);
     this.homes.greet(seat);
     this.birds.greet(seat);
+    this.jobs.greet(seat);
+    this.post.greet(seat);
     this.dreams.greet(seat);
     this.lampRound.greet(seat);
     if (seat.inside) {
@@ -1821,6 +1847,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.cups.left(seat);
       this.homes.gone(seat);
       this.birds.gone(seat);
+      this.jobs.gone(seat);
+      this.post.gone(seat);
       this.dreams.gone(seat);
       this.lampRound.left(seat);
     }
@@ -4601,6 +4629,29 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (view) this.tellWeek(seat, { type: 'week', view });
   }
 
+  /** Development tools: a letter to one player, with a present of every kind. */
+  private leaveTestLetter({ playerId }: Seat): void {
+    const { store } = islandSettings;
+    if (!store || !playerId) return;
+    this.around.run('leaving a letter', async () => {
+      await leaveLetter(store.db, {
+        to: { playerId },
+        title: 'Sorry about the storm',
+        lines: [
+          'It got in through the window of the server and sat down on the keyboard.',
+          'We have dried everything that could be dried. Here is something for the fright.',
+        ],
+        presents: [
+          { give: 'coins', coins: 250 },
+          { give: 'bait', id: 'lugworm', count: 10 },
+          { give: 'look', id: 'postcap' },
+          { give: 'fish', id: 'dock-sprat', grams: 90, size: 'normal', shiny: true },
+        ],
+      });
+      await this.post.look();
+    });
+  }
+
   /** What the week's dealer looks at: where a player fishes, and what they have. */
   private weekPlayer(seat: Seat): WeekPlayer {
     const { areas, fish, secrets, traps, nets, bird, altar, weighhouse } = islandSettings.content;
@@ -4675,6 +4726,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
 
   /** Something a player did, which may move their jobs of the week on. One that is done is paid at once. */
   private weekly(seat: Seat, event: WeekEvent): void {
+    this.jobs.happened(seat, event);
     const { bag, week, host } = seat;
     const prizeFor = () => ({
       level: host.level,
@@ -4978,6 +5030,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       }
       case 'greet': {
         if (!this.standsBy(seat, request.person)) return 'away';
+        this.jobs.happened(seat, { type: 'greeted', person: request.person });
         const record = quests.greet(request.person, Date.now());
         if (record) this.write(seat, (store, who) => store.setQuest(who, record));
         return undefined;
@@ -5222,6 +5275,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
 
   /** Something a player did, which may move their quests on. */
   private quest(seat: Seat, event: QuestEvent, only?: string): void {
+    if (only === undefined) this.jobs.happened(seat, event);
     const moved = seat.quests.happened(event, only);
     if (moved.length === 0) return;
     for (const one of moved) this.keepQuest(seat, one);
@@ -5367,7 +5421,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
             this.weekly(seat, { on: 'landed', fish: one, water, shoal, baited, lava });
           }
           const { cups } = islandSettings.content;
-          if (water?.area === cups.area && water.habitat === cups.habitat) this.cups.landed(seat);
+          if (water?.area === cups.area && water.habitat === cups.habitat) {
+            this.cups.landed(seat);
+            this.jobs.happened(seat, { type: 'town', deed: 'cup' });
+          }
           if (water?.area === islandSettings.content.dreams.area) {
             this.dreams.landed(seat, water.habitat);
           }
@@ -5576,11 +5633,15 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       hunt,
       boatAt,
       oil,
+      jobs,
+      letter,
       bird,
     } = raw as Record<string, unknown>;
     // The lantern of Frostspire Reach: full at 1, and lit above that.
     if (typeof oil === 'number') this.reach.fill(oil, seconds());
     const seat = this.seats.get(client.sessionId);
+    if (jobs === true && seat) this.jobs.finish(seat);
+    if (letter === true && seat) this.leaveTestLetter(seat);
     if (typeof hall === 'number' && hall > 0 && hall < 1000 && seat) {
       seat.hall.wait(hall);
       this.showHall(seat.hall);

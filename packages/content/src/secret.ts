@@ -152,6 +152,7 @@ export type {
 } from './types.ts';
 export { BEHAVIOURS, SEASONS, TIMES_OF_DAY, WEATHERS } from './types.ts';
 export { validate } from './validate.ts';
+export { letterProblems } from './validatePost.ts';
 export { CATCH_ODDS, CATCH_RULES, FIGHT_RULES };
 
 /** The secret half of every species, by fish id. A new area adds its list here. */

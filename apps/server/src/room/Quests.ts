@@ -176,6 +176,10 @@ export class Quests {
   // --------------------------------------------------------- hidden places
 
   /** The hidden places found, by id. */
+  get people(): ReadonlySet<string> {
+    return new Set(this.met.keys());
+  }
+
   get places(): readonly string[] {
     return this.found;
   }

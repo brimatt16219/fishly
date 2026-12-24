@@ -90,8 +90,6 @@ function checkAsk(ask: JobAsk, content: Content, entry: Entry): void {
       if (!fish || !secret) entry.fail(`names no fish ${id}.`);
       else {
         if (fish.rarity !== 'common') entry.fail(`${id} is not Common: that may take all day.`);
-        // The first rod holds ten kilograms. Nobody is sent for more than it can lift.
-        if (fish.weight.max > 10) entry.fail(`${id} is too heavy for the first rod.`);
         if (secret.only || secret.under) entry.fail(`${id} bites only now and then.`);
       }
     }
