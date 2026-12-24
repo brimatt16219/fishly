@@ -102,8 +102,8 @@ const COURSE = 0.94;
 const RISE = 2.2;
 const READ_AT = 0.95;
 /** The web of the dew: how long half a thread is drawn, how far one hangs under the other, and the lean of one. */
-const HALF = 0.72;
-const UNDER = 0.52;
+const HALF = 0.8;
+const UNDER = 0.6;
 const LEAN = 0.24;
 /** Seconds a drop takes along half a thread, and from one to the next. */
 const RUNS = 0.7;
@@ -157,10 +157,12 @@ export class TempleShow {
   private vents: Told<'steam'> | undefined;
   private plates: THREE.Object3D[][] = [];
   private dials: THREE.Object3D[][] = [];
+  private readonly written: THREE.Object3D[] = [];
 
   private web: Told<'dew'> | undefined;
   private hook: THREE.Group | undefined;
-  private threads: { bar: THREE.Object3D; lean: number }[] = [];
+  private threads: { bar: THREE.Mesh; lean: number }[] = [];
+  private threadPaints: { white: THREE.Material; gold: THREE.Material } | undefined;
   private drop: THREE.Object3D | undefined;
   private run = { thread: 0, at: 0 };
 
@@ -353,7 +355,11 @@ export class TempleShow {
       this.flash.clear();
       this.run = { thread: 0, at: seconds };
       this.stillFor = 0;
-      this.stones = this.flood = this.vents = this.web = undefined;
+      // What the room has told of the one they are in now may have come before this.
+      if (room !== roomOf('drizzle')) this.stones = undefined;
+      if (room !== roomOf('downpour')) this.flood = undefined;
+      if (room !== roomOf('steam')) this.vents = undefined;
+      if (room !== roomOf('dew')) this.web = undefined;
     }
     const isIn = room === 'round-hall' || room === TEMPLE.cave;
     const rain = TEMPLE.rains.find((one) => one.room === room)?.id;
@@ -594,12 +600,11 @@ export class TempleShow {
 
   private buildPlates(group: THREE.Group): void {
     const { x, z } = spotOf(roomOf('steam'));
-    const lay = (spot: TempleSpot, y: number, turn: number, tilt: number, scale: number) => {
+    const lay = (spot: TempleSpot, y: number, scale: number) => {
       const holder = new THREE.Group();
       holder.position.set(spot.x - x, y, spot.z - z);
-      holder.rotation.order = 'YXZ';
-      holder.rotation.set(tilt, turn, 0);
       group.add(holder);
+      this.written.push(holder);
       return TEMPLE.figures.map((_, figure) => {
         const mark = this.models.spawn('figure-mark', figure);
         mark.scale.setScalar(scale);
@@ -608,13 +613,16 @@ export class TempleShow {
         return mark;
       });
     };
-    const inward = (i: number): number => (225 + i * 90) * DEGREE;
-    this.plates = TEMPLE.steam.plates.map((spot, i) => lay(spot, 0.09, inward(i), 0, 1.6));
-    this.dials = TEMPLE.steam.dials.map((spot, i) => lay(spot, 0.86, inward(i), 0.4, 1.05));
+    this.plates = TEMPLE.steam.plates.map((spot) => lay(spot, 0.09, 1.6));
+    this.dials = TEMPLE.steam.dials.map((spot) => lay(spot, 0.62, 1.25));
   }
 
-  private blow({ seconds }: TempleFrame): void {
+  private blow({ seconds, camera }: TempleFrame): void {
     const { vents } = this;
+    // Whichever way one looks, it is the right way up.
+    camera.getWorldDirection(this.toward);
+    const turn = Math.atan2(-this.toward.x, -this.toward.z);
+    for (const holder of this.written) holder.rotation.y = turn;
     // Once it is done the picture stays as it was: the room says no more.
     this.plates.forEach((figures, i) => {
       figures.forEach((mark, figure) => {
@@ -659,8 +667,22 @@ export class TempleShow {
 
   private buildWeb(group: THREE.Group): void {
     const hook = new THREE.Group();
+    // Two pixels thick, and lit: a thread as thin as one would be is not seen on a phone.
+    const line = new THREE.BoxGeometry(HALF * 2, 0.1, 0.1);
+    const knot = new THREE.BoxGeometry(0.17, 0.17, 0.17);
+    const [white, gold, pink] = [
+      this.lit('sparkWhite', 0.35),
+      this.lit('sunGold', 0.8),
+      this.lit('oddRose', 0.4),
+    ];
+    this.threadPaints = { white, gold };
     this.threads = TEMPLE.dew.pegs.map(() => {
-      const bar = this.models.spawn('dew-thread');
+      const bar = new THREE.Mesh(line, white);
+      for (const end of [-1, 1]) {
+        const bead = new THREE.Mesh(knot, pink);
+        bead.position.x = end * HALF;
+        bar.add(bead);
+      }
       hook.add(bar);
       return { bar, lean: 0 };
     });
@@ -676,13 +698,13 @@ export class TempleShow {
     const way = (end: 0 | 1): number => (end === 0 ? -HALF : HALF);
     let x = -ends.reduce((sum: number, end) => sum + way(end), 0);
     return ends.map((end, i) => {
-      const at = { x, y: 3.5 - i * UNDER };
+      const at = { x, y: 4 - i * UNDER };
       x += way(end);
       return at;
     });
   }
 
-  private weave({ delta, seconds, player, camera }: TempleFrame): void {
+  private weave({ delta, player, camera }: TempleFrame): void {
     const { hook, web, drop } = this;
     if (!hook || !drop) return;
     if (!web) {
@@ -703,8 +725,8 @@ export class TempleShow {
       const peg = TEMPLE.dew.pegs[i];
       const isNear = peg && Math.hypot(peg.x - player.x, peg.z - player.z) <= TEMPLE.reach;
       // The one they have a hand on stands out.
-      const blink = isNear && Math.floor(seconds * 4) % 2 === 0;
-      thread.bar.scale.set(HALF / 1.2, blink ? 2.6 : 1.4, blink ? 2.6 : 1.4);
+      const { threadPaints } = this;
+      if (threadPaints) thread.bar.material = isNear ? threadPaints.gold : threadPaints.white;
     });
     this.runDrop(drop, web, spots);
   }
@@ -730,11 +752,11 @@ export class TempleShow {
       return;
     }
     drop.visible = true;
-    drop.scale.setScalar(0.8 + thread * 0.22);
+    drop.scale.setScalar(1.1 + thread * 0.22);
     const way = web.tilts[thread] === 0 ? -1 : 1;
     const gone = Math.min(1, since / RUNS);
     const x = from.x + way * HALF * gone * gone;
-    drop.position.set(x, from.y + 0.14 - Math.abs(x - from.x) * LEAN, 0);
+    drop.position.set(x, from.y + 0.2 - Math.abs(x - from.x) * LEAN, 0);
     if (since < RUNS) return;
     const falls = since - RUNS;
     if (web.tilts[thread] === web.hangs[thread]) {

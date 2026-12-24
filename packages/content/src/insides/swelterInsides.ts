@@ -41,7 +41,7 @@ export const TEMPLE_SPOTS = {
   chain: { x: 0, z: 0 },
   plates: RING.map((angle) => at(angle, 2.6)),
   vents: RING.map((angle) => at(angle - 45, 2.4)),
-  dials: RING.map((angle) => at(angle, 4.7)),
+  dials: RING.map((angle) => at(angle, 5.2)),
   pegs: [
     { x: 2, z: 2.6 },
     { x: 3.3, z: 0 },

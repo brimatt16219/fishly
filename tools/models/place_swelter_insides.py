@@ -381,15 +381,14 @@ def steam_vent(m, v):
 
 @thing("figure-dial")
 def figure_dial(m, v):
-    """A stone with a slanting top, on which the page lays the figure it shows."""
-    m.box(1.0, 0.5, 0.7).paint("rustStoneDark")
-    m.loft(
-        [
-            [(-0.56, 0.5, -0.46), (0.56, 0.5, -0.46), (0.56, 0.5, 0.42), (-0.56, 0.5, 0.42)],
-            [(-0.56, 1.0, -0.46), (0.56, 1.0, -0.46), (0.56, 0.62, 0.42), (-0.56, 0.62, 0.42)],
-        ]
-    ).paint("kilnBrick")
-    m.box(0.9, 0.06, 0.8).tilt(x=23).at(0, 0.76, -0.02).paint("eye")
+    """A drum of stone with a dark round top, on which the page lays the figure it shows."""
+    m.cylinder(0.62, 0.2, 10).paint("rustStoneDark")
+    m.cylinder(0.5, 0.28, 10).at(0, 0.2, 0).paint("kilnBrick")
+    m.cylinder(0.66, 0.12, 10).at(0, 0.48, 0).paint("rustStoneTop")
+    m.cylinder(0.56, 0.02, 10).at(0, 0.59, 0).paint("eye")
+    for i in range(6):
+        a = i / 6 * math.tau
+        m.box(0.09, 0.05, 0.09).at(0.6 * math.cos(a), 0.59, 0.6 * math.sin(a)).paint("sunGold")
 
 
 # --- Dew --------------------------------------------------------------------------------------
@@ -416,15 +415,6 @@ def dew_bowl(m, v):
     m.lathe([(0.3, 0), (0.7, 0.22), (0.76, 0.4)], 9).paint("coralPink")
     m.cylinder(0.64, 0.05, 9).at(0, 0.36, 0).paint("poolMint").use("flame")
     m.light(0, 0.8, 0)
-
-
-@thing("dew-thread", sits="free")
-def dew_thread(m, v):
-    """One thread of the web, 2.4 m from end to end, hung by its middle: the page tilts it."""
-    m.box(2.4, 0.05, 0.05).paint("sparkWhite")
-    for s in (-1, 1):
-        m.box(0.08, 0.16, 0.08).at(s * 1.2, -0.06, 0).paint("steamLime")
-    m.box(0.16, 0.16, 0.16).at(0, -0.06, 0).paint("steamBright")
 
 
 @thing("dew-drop", sits="free")

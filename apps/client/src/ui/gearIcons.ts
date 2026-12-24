@@ -38,6 +38,18 @@ const PICTURES: Readonly<Record<string, readonly string[]>> = {
     '.n......n.',
     '..........',
   ],
+  'nectar-drop': [
+    '....p.....',
+    '..p.v.p...',
+    '...pvp....',
+    '....g.....',
+    '...oyo....',
+    '..oyyyo...',
+    '..oywyyo..',
+    '..oyyyyo..',
+    '...oyyo...',
+    '....oo....',
+  ],
   'hot-crumb': [
     '...r..r...',
     '..r..r....',

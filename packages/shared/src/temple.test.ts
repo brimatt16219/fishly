@@ -255,7 +255,7 @@ describe('what a page may ask', () => {
   it('lies in the room it belongs to', () => {
     const middle = inRoom('steam-room', 0, 0);
     for (const { x, z } of [...steam.vents, ...steam.plates, ...steam.dials]) {
-      expect(Math.hypot(x - middle.x, z - middle.z)).toBeLessThan(5);
+      expect(Math.hypot(x - middle.x, z - middle.z)).toBeLessThan(5.5);
     }
   });
 });
