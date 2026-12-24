@@ -20,6 +20,7 @@ export const MISTMERE_WITHIN_FISH: readonly FishSpecies[] = [
     area: 'mistmere-within',
     rarity: 'common',
     hint: 'Somebody dropped a crust, long ago. It learned to swim.',
+    fact: 'Some small fish live in springs so tiny that the whole kind fits in one pond.',
     weight: { min: 0.04, max: 0.3 },
     pricePerKg: 65,
     look: {
@@ -86,6 +87,7 @@ export const MISTMERE_WITHIN_FISH: readonly FishSpecies[] = [
     area: 'mistmere-within',
     rarity: 'rare',
     hint: 'Red to the waist. It stands with its tail in the fire.',
+    fact: 'Lobsters are not red in the sea. Most of them are blue or brown.',
     weight: { min: 0.8, max: 5 },
     pricePerKg: 31,
     look: {
@@ -181,6 +183,7 @@ export const MISTMERE_WITHIN_FISH: readonly FishSpecies[] = [
     area: 'mistmere-within',
     rarity: 'common',
     hint: 'Never quite in one place. It is always just being struck.',
+    fact: 'Dace can hear well: small bones join their ears to the swim bladder.',
     weight: { min: 0.05, max: 0.35 },
     pricePerKg: 55,
     look: {
@@ -288,6 +291,7 @@ export const MISTMERE_WITHIN_FISH: readonly FishSpecies[] = [
     area: 'mistmere-within',
     rarity: 'legendary',
     hint: 'One stroke was never struck. It has gone round ever since.',
+    fact: 'Sturgeons have hardly changed their looks since the time of the dinosaurs.',
     weight: { min: 30, max: 130 },
     pricePerKg: 12,
     look: {
@@ -377,6 +381,7 @@ export const MISTMERE_WITHIN_FISH: readonly FishSpecies[] = [
     area: 'mistmere-within',
     rarity: 'uncommon',
     hint: 'Two up, two down, and a light on in every one.',
+    fact: 'A perch lays its eggs in one long ribbon, hung over weed like lace.',
     weight: { min: 0.4, max: 2.2 },
     pricePerKg: 20,
     look: {
@@ -438,6 +443,7 @@ export const MISTMERE_WITHIN_FISH: readonly FishSpecies[] = [
     area: 'mistmere-within',
     rarity: 'epic',
     hint: 'Left on, in case. Nobody has the heart to put it out.',
+    fact: 'The gulper eel has a small light at the end of its tail.',
     weight: { min: 3, max: 18 },
     pricePerKg: 26,
     look: {
@@ -475,6 +481,7 @@ export const MISTMERE_WITHIN_FISH: readonly FishSpecies[] = [
     area: 'mistmere-within',
     rarity: 'common',
     hint: 'Brown all over. Its grandfather looks just the same.',
+    fact: 'Water in peat bogs is brown for much the same reason that tea is.',
     weight: { min: 0.05, max: 0.35 },
     pricePerKg: 56,
     look: {
@@ -502,6 +509,7 @@ export const MISTMERE_WITHIN_FISH: readonly FishSpecies[] = [
     area: 'mistmere-within',
     rarity: 'rare',
     hint: 'White on top, all summer. It goes when you blow on it.',
+    fact: 'Char turn red below when it is time to spawn, even in the coldest lakes.',
     weight: { min: 0.8, max: 5 },
     pricePerKg: 31,
     look: {

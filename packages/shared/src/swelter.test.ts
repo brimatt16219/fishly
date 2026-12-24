@@ -105,7 +105,7 @@ describe('the ways of Swelter', () => {
     const people = TOWNSFOLK.people.filter(near);
     const hidden = HIDDEN_PLACES.filter(({ island }) => island === place.id).filter(near);
     const shops = SHOPS.merchants.filter(near);
-    expect([people.length, hidden.length, shops.length]).toEqual([14, 4, 1]);
+    expect([people.length, hidden.length, shops.length]).toEqual([15, 4, 1]);
     for (const { x, z, reach } of [...people, ...hidden, ...shops]) {
       const [ox, oz] = [x - place.x, z - place.z];
       expect(reached(ox, oz, reach - 0.3), `${ox}, ${oz}`).toBe(true);

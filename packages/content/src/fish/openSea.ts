@@ -23,6 +23,7 @@ export const OPEN_SEA_FISH: readonly FishSpecies[] = [
     area: 'open-sea',
     rarity: 'common',
     hint: 'Follows boats, as if one had left without it.',
+    fact: 'A herring has silver scales that work as mirrors and hide it from below.',
     weight: { min: 0.1, max: 0.6 },
     pricePerKg: 30,
     look: {
@@ -49,6 +50,7 @@ export const OPEN_SEA_FISH: readonly FishSpecies[] = [
     area: 'open-sea',
     rarity: 'common',
     hint: 'The marks on its back look like coiled line.',
+    fact: 'A mackerel has to keep swimming. If it stops, it cannot breathe.',
     weight: { min: 0.4, max: 2.4 },
     pricePerKg: 7.4,
     look: {
@@ -75,6 +77,7 @@ export const OPEN_SEA_FISH: readonly FishSpecies[] = [
     area: 'open-sea',
     rarity: 'common',
     hint: 'Lives in wrecks, and has grown a head to match.',
+    fact: 'A cod has one whisker on its chin, and tastes the sea bed with it.',
     weight: { min: 0.8, max: 5 },
     pricePerKg: 3.7,
     look: {
@@ -103,6 +106,7 @@ export const OPEN_SEA_FISH: readonly FishSpecies[] = [
     area: 'open-sea',
     rarity: 'uncommon',
     hint: 'Leaves the water on fair days and is slow to come back.',
+    fact: 'A flying fish can glide for more than two hundred metres.',
     weight: { min: 0.2, max: 1.3 },
     pricePerKg: 34,
     look: {
@@ -129,6 +133,7 @@ export const OPEN_SEA_FISH: readonly FishSpecies[] = [
     area: 'open-sea',
     rarity: 'uncommon',
     hint: 'Once it has settled on the reef, nothing moves it.',
+    fact: 'Groupers and moray eels hunt together, and the grouper asks by shaking its head.',
     weight: { min: 8, max: 60 },
     pricePerKg: 0.76,
     look: {
@@ -155,6 +160,7 @@ export const OPEN_SEA_FISH: readonly FishSpecies[] = [
     area: 'open-sea',
     rarity: 'uncommon',
     hint: 'Has never been seen to stop, only to pass.',
+    fact: 'A tuna keeps its muscles warmer than the sea, and so can cross an ocean fast.',
     weight: { min: 14, max: 90 },
     pricePerKg: 0.5,
     look: {
@@ -181,6 +187,7 @@ export const OPEN_SEA_FISH: readonly FishSpecies[] = [
     area: 'open-sea',
     rarity: 'uncommon',
     hint: 'Sailors once measured the deep with one. It objected.',
+    fact: 'Conger eels live in wrecks for years, and leave them once in life, to spawn.',
     weight: { min: 2, max: 14 },
     pricePerKg: 3.1,
     look: {
@@ -209,6 +216,7 @@ export const OPEN_SEA_FISH: readonly FishSpecies[] = [
     area: 'open-sea',
     rarity: 'rare',
     hint: 'All teeth at the front and all hurry behind.',
+    fact: 'A barracuda can lie still in the water and then strike faster than one sees.',
     weight: { min: 6, max: 42 },
     pricePerKg: 3.9,
     look: {
@@ -235,6 +243,7 @@ export const OPEN_SEA_FISH: readonly FishSpecies[] = [
     area: 'open-sea',
     rarity: 'rare',
     hint: 'Raises its fin in a good wind, and leaves the boats behind.',
+    fact: 'Sailfish raise the great fin to herd small fish into a ball.',
     weight: { min: 60, max: 280 },
     pricePerKg: 0.56,
     look: {
@@ -263,6 +272,7 @@ export const OPEN_SEA_FISH: readonly FishSpecies[] = [
     area: 'open-sea',
     rarity: 'epic',
     hint: 'Round and pale. In fog, some hear it ring.',
+    fact: 'The opah is the only fish known to keep its whole body warm, heart and all.',
     weight: { min: 30, max: 150 },
     pricePerKg: 3.1,
     look: {
@@ -291,6 +301,7 @@ export const OPEN_SEA_FISH: readonly FishSpecies[] = [
     area: 'open-sea',
     rarity: 'legendary',
     hint: 'The water behind it stays dark until morning.',
+    fact: 'Some Greenland sharks may be four hundred years old.',
     weight: { min: 160, max: 640 },
     pricePerKg: 2.6,
     look: {
@@ -319,6 +330,7 @@ export const OPEN_SEA_FISH: readonly FishSpecies[] = [
     area: 'open-sea',
     rarity: 'mythic',
     hint: 'An old chart has an island there. Nobody finds it twice.',
+    fact: "A blue whale's heart weighs as much as a small piano. It is no fish, of course.",
     weight: { min: 1000, max: 3400 },
     pricePerKg: 2.6,
     look: {
@@ -337,6 +349,59 @@ export const OPEN_SEA_FISH: readonly FishSpecies[] = [
       eye: 0.05,
       colors: { back: 0x4f7a3a, side: 0x5a6a6e, belly: 0xc8c4ac, fin: 0x3f5058, eye: 0xffe08a },
       pattern: { kind: 'spots', color: 0x8ab850, amount: 0.24 },
+    },
+  },
+  // ---- Secret. No part of the page.
+  {
+    id: 'ninth-wave',
+    name: 'Ninth Wave',
+    area: 'open-sea',
+    rarity: 'secret',
+    hint: 'Count them as they come. Do not turn your back on this one.',
+    fact: 'Rogue waves are real. One of 25 metres struck a North Sea platform in 1995.',
+    weight: { min: 5, max: 9.5 },
+    pricePerKg: 1_750,
+    look: {
+      // A breaker: a long back that climbs, a crest that hangs over, and foam along all of it.
+      length: 1.5,
+      depth: 0.46,
+      girth: 0.5,
+      peak: 0.26,
+      snout: 0.4,
+      stalk: 0.1,
+      belly: 0.3,
+      spine: [
+        [0.3, 0.02],
+        [0.42, 0.2],
+        [0.3, 0.34],
+        [0.12, 0.3],
+        [-0.06, 0.14],
+        [-0.28, 0.03],
+        [-0.5, 0],
+      ],
+      profile: [
+        [0, 0.16],
+        [0.12, 0.4],
+        [0.3, 0.8],
+        [0.48, 1],
+        [0.72, 0.56],
+        [1, 0.1],
+      ],
+      tail: { shape: 'point', length: 0.14, spread: 0.03, edge: 0xffffff },
+      dorsal: { shape: 'spikes', from: 0.02, to: 0.94, height: 0.08, edge: 0xffffff },
+      anal: null,
+      pectoral: 0,
+      pelvic: 0,
+      eye: 0.09,
+      eyesAt: { along: 0.16, up: 0.2 },
+      colors: { back: 0x1c5a7a, side: 0x3a9ab4, belly: 0x9ae0e0, fin: 0xe8fbff, eye: 0xffffff },
+      pattern: { kind: 'stripe', color: 0xc8f4f4, amount: 1 },
+      marks: [
+        { color: 0xffffff, from: 0, to: 0.1 },
+        { color: 0xf0ffff, from: 0.1, to: 0.6, rows: [0, 0], glows: true },
+      ],
+      seeThrough: 0.22,
+      swim: 'up',
     },
   },
 ];

@@ -296,9 +296,12 @@ Experts should be able to name the fish from its movement before the reveal. The
 | Blackdamp           | Exotic    | Warm Shore and Slowfire, Emberjaw Caldera | 40 to 160  | 7,500        | Dusk, night      |
 | Sundog              | Prismatic | Under the Floes, Frostspire Reach         | 30 to 120  | 10,000       | Dawn, day; clear |
 | Last Ferry Home     | Secret    | The harbour of Lanternquay, for any rod   | 5 to 9.5   | 12,000       | Night            |
+| Barefoot            | Secret    | The lagoon of Coral Steps, for any rod    | 5 to 9.5   | 12,000       | Night            |
+| Somebody Home       | Secret    | The Drowned Lanes of the Fen, for any rod | 5 to 9.5   | 12,000       | Dusk, night      |
+| Ninth Wave          | Secret    | The open sea, all of it, for any rod      | 5 to 9.5   | 12,000       | Wind, storm      |
 | Undelivered Morning | Divine    | The melted sky, Frostspire Reach          | 60 to 240  | 25,000       | Night, dawn      |
 
-Each tier has an aura of its own whatever the fish wears: black with a thin cold rim that shows on a night sea, seven bands of colour that run outward, moonlight with signs in it and what the fish was a moment ago, and a sunrise. It is held up for 8 to 12 seconds, two to three of them before its card, has a sound that nothing else makes and is told in chat; a Secret or a Divine one also puts a banner before the whole sea. A fish may carry one true fact (`fact`), told in the book once it is caught.
+Each tier has an aura of its own whatever the fish wears: black with a thin cold rim that shows on a night sea, seven bands of colour that run outward, moonlight with signs in it and what the fish was a moment ago, and a sunrise. It is held up for 8 to 12 seconds, two to three of them before its card, has a sound that nothing else makes and is told in chat; a Secret or a Divine one also puts a banner before the whole sea. Every fish that is made after a real one, or after a real thing, carries one true fact (`fact`, 80 letters at most), told in the book once it is caught: 236 of them (task 5.94).
 
 **Built (task 5.113): the tier of a thing follows from the climb, and nobody writes one down** (`packages/content/src/tiers.ts`). The eight areas have the first eight tiers, from Common at Lanternquay to Prismatic in the Godsdeep, and a thing has the tier of where on that climb somebody comes by it: by its level, or, for what is only looks, by when a tenth of all the coins earned so far would pay for it, or by what earns it, in hours of fishing. What is seldom found, comes by luck or is won from a boss stands a step or two higher. Rods, bait, bobbers, charms, parts, relics, boats, bags, traps, nets, decorations and every style of a look have one. The name of a thing stands in its tier's colour with its mark in the bag, the shops, at the bench, in trades, at the altar, the kiln, the wardrobe, in the hall, on the catch card, on the player panel and in chat. All eleven colours have a contrast of at least 4.5 on the panels, measured by a test. A tier changes nothing that a thing does.
 
@@ -361,6 +364,18 @@ A species is one entry of data in `packages/content`, in two halves.
 Each area has a few kinds of water. Lanternquay has shallows, harbour and rocks. Every water must have a Common fish with no preferences, so a cast always has something to catch.
 
 Preferences shift odds; they do not lock fish out. A fish at the wrong time of day is much less likely, not impossible: proposed, it keeps a quarter of its usual chance for each preference it misses, and what it gives up goes to the other fish in that water. Hard locks are saved for a few landmark fish. This keeps every session productive.
+
+**Built (tasks 5.96 and 5.120.1; the numbers are proposed): every fish from Uncommon up is a small riddle,** with two things at least that it likes: a bait, and an hour, a sky or a season. Of the Common fish 21 of 94 like an hour or a sky besides their bait, which is every one that can: each water keeps one Common fish that minds nothing, and most of the small waters have only one. A liking that a fish got after players knew it without is `even`: it is mild, about twice as likely in its hours as out of them, and takes nothing away over the days. What such a fish gives up outside its hours it has back within them, at the cost of the plain Common fish of that water alone, so every other fish bites exactly as often at every hour as before. A test holds each rarity in each water to that.
+
+**The book tells it bit by bit:** its bait and a riddle at the first catch ("It comes once the lamps are lit, when hats come off."), its hour at 4 catches, its weather at 10 and its season at 25. This is sooner than the mastery tiers told it.
+
+**Hunters and prey:** 21 fish live on others. Within 9 m of a school of what one eats it is a third likelier, and a great outline comes by twice as often where a school is about. Nothing says which fish hunt.
+
+**Travellers:** four fish on a page of their own, the Wayfarers, are in another water every day of the week, by the clock (`packages/content/src/travellers.ts`), and nine people say where one is today or will be tomorrow. Caught three times, the book has its whole round. The Journeyman Salmon (Uncommon) keeps to the early waters; Poste Restante (Rare), the Tinker Turtle (Epic) and the Big Top Ray (Legendary) go farther. The chance is out of all casts there that day (4%, 2.5%, 1.2%, 0.5%), off the Common fish alone.
+
+**The famous one among its kind:** ten Common and Uncommon species have one with a name, one in 300 of them, such as Nelson the Dock Sprat. It looks its part, sells for four times the price, is told in chat and has a line in the book. It is kept as a coat is, but is counted among none, and nothing brings it sooner.
+
+**What one calls out (task 5.94):** the catcher shouts something over the fish, in a bubble that those near read too: about 160 lines by how rare it is, what animal it is and what is special about it, in capitals from Legendary up, never the same twice running. The room picks it. Mute and block hold for it.
 
 ### The first fish
 
@@ -538,6 +553,44 @@ Within Emberjaw are sixteen: four in the warm water of the giant's ear, and thre
 
 By `pnpm places`, without bait and without the shorter waits by a lit window and at the end of a dream: within Mistmere 6,810 coins an hour at level 45, 3% below the middle place of its level, where the Fen itself brings 9,280; within Emberjaw 8,630 at level 60, 11,900 at 75 and 13,240 at 90, which is 15%, 23% and 6% above the middle. Nothing in them pays more than the best place outdoors of its level.
 
+### The fish of One Root
+
+**Proposed (task 5.117.2), built.** 17, on one page for the four caves under the old islands, which is there once one of them has been caught. Each cave gives the XP of the island above it: 19, 26, 28 and 32 for a Common fish.
+
+| Fish          | Tier      | Weight, kg  | Coins per kg | Water                     | Prefers     | Fights as                 |
+| ------------- | --------- | ----------- | ------------ | ------------------------- | ----------- | ------------------------- |
+| Snuffback     | Common    | 7 to 34     | 0.5          | The First Water           |             | Drifter, sulker           |
+| Bygone Bream  | Uncommon  | 8 to 46     | 0.89         | The First Water           |             | Circler, drifter          |
+| Taperwhisker  | Rare      | 9 to 75     | 2.08         | The First Water           | Dusk, night | Sulker, diver             |
+| Old Hundredth | Epic      | 9.5 to 160  | 3.13         | The First Water           |             | Drifter, thrasher, sulker |
+| Dimling       | Common    | 0.1 to 0.7  | 25           | The Dull Pool, any colour |             | Drifter, darter           |
+| Blushgill     | Uncommon  | 0.4 to 2.4  | 17           | Rose, gold                |             | Circler, drifter          |
+| Verdigrim     | Rare      | 1.2 to 7    | 21.2         | Rose, green               |             | Sulker, feinter           |
+| Noonday Ray   | Epic      | 4 to 22     | 20.4         | Gold, blue                | Day         | Diver, circler            |
+| Sevenlight    | Legendary | 14 to 70    | 22.8         | Green, blue               | Dusk, night | Circler, feinter, darter  |
+| Steepling     | Common    | 0.15 to 0.9 | 19           | The Heart of the Peat     |             | Drifter, circler          |
+| Stumblefin    | Uncommon  | 0.5 to 3.1  | 13.3         | The Heart of the Peat     |             | Sulker, drifter           |
+| Wickmouth     | Rare      | 2 to 11     | 13.4         | The Heart of the Peat     | Night, dawn | Sulker, feinter           |
+| Tannin King   | Legendary | 16 to 90    | 18           | The Heart of the Peat     |             | Diver, thrasher, sulker   |
+| Twanger       | Common    | 0.3 to 1.7  | 10           | His left and right side   |             | Darter, drifter           |
+| Rustcheek     | Rare      | 3 to 16     | 9.2          | His left side             |             | Sulker, thrasher          |
+| Steamfrill    | Epic      | 8 to 45     | 10           | His right side            |             | Circler, feinter          |
+| Bedspring Eel | Legendary | 20 to 110   | 14.7         | His left side             |             | Darter, circler, diver    |
+
+The four of the First Rods are the heaviest fish of the first hours. The lightest of each is still within the 10 kg of a Driftwood Rod, so a first rod can hook every one of them, and no other rod may be cast there.
+
+By `pnpm places` an hour in a cave is worth about what one on the island above it is, for a player with nothing mastered:
+
+| Cave               | Level | Rod         | Coins, cave | XP, cave | Coins, island | XP, island |
+| ------------------ | ----- | ----------- | ----------- | -------- | ------------- | ---------- |
+| The First Rods     | 3     | Driftwood   | 3,060       | 3,880    | 2,610         | 3,870      |
+| The First Rods     | 10    | Driftwood   | 3,060       | 3,880    | 3,640         | 4,930      |
+| The Borrowed Light | 20    | Stairwright | 3,950       | 6,140    | 3,890         | 6,250      |
+| The Cuttings       | 45    | Ferrypole   | 6,530       | 9,590    | 9,280         | 12,160     |
+| The Springs        | 75    | Moonrake    | 12,380      | 12,590   | 9,380         | 13,680     |
+
+The Cuttings are reckoned with half of their lamps lit, and are as good as the other small places of those levels; the Fen itself has the better of them because its drifting light counts there.
+
 ### The fish of Emberjaw Caldera
 
 **Built (task 4.10), names, preferences and numbers proposed.** 17, on a page of their own. Each is a thing that somebody needs for a good night: on the shore his bath and what he wears, in the Slowfire his hearth and his smithy, and in the Throat what he swallowed, what he snores and what he dreams. **From Rare up they are asleep,** with their eyes shut, all but the last, which is a toy.
@@ -636,6 +689,14 @@ Proposed (tasks 5.66.1, 5.66.2 and 5.123.1). Twenty-three on one page so far, ba
 | Nothing Much        | Epic      | The cistern dry                           | Day and night, summer and winter                   |
 
 Each also likes a bait. The island's own coat is **Pitcherlit**, lime with a crimson rim and lamps of mint in it: 3 times the price, on 8 in 1,000 of the island's fish. The Rainstick brings it more often.
+
+### Within Lashings (tasks 5.67.4 and 5.117.7, proposed)
+
+- **The Unpaid Bill** is reached only by the third gangway, for the last rank with both living crews, and nobody needs anything from it. A round of drinks there is served from memory, in three servings of three, four and five, and pays 260 coins and 210 XP once in 20 minutes, less than fishing for the two or three minutes it takes. What it is for is the quiet after it: for seven minutes everybody at the window waits a fifth less for a bite.
+- **Its water**, the Long Drop, has four fish one sees through: Slate Herring (Common), Overslept Eel (Rare), Tablecloth Ray (Epic) and Quittance (Mythic). By `pnpm places` an hour there lies between 0% and 13% over the middle place of its levels, beside the Low Harbour's 6% to 23%.
+- **The Strongroom** has seven locks. Each asks to be shown a fish from another place, looks, and gives it back: Lanternquay, the Near Isles, the open sea, Coral Steps, the Fen, the Caldera and the Midway Isles. Behind them lie thirteen coins, and a book of all that was borrowed.
+- **Owing**, the tale of the town, opens at level 50, for its hardest lock asks for a fish of the Caldera. It pays 13,013 coins, 11,000 XP, a title and a bobber, the Paper Promise. For good: six things in six places, three hats at one table, every window of the hung ship lit, and she no longer drips.
+- **Thirteen Plates** opens after Three Corks, for beginners as well. Who it was is one of four, drawn for each player. A wrong accusation costs nothing.
 
 ### The fish of Lashings
 
@@ -1206,10 +1267,10 @@ A cast fishes with what was on the line when it was thrown. Changing gear while 
 
 ### Bait
 
-**Decided (task 2.5):** sixteen baits, sold by 1, 10 or 50 at the tackle shop.
+**Decided (task 2.5):** baits are sold by 1, 10 or 50 at the tackle shop: sixteen at first, and six more with task 5.96.
 
 - **The bite takes the bait.** Landed, lost or missed, one piece is gone. Pulling in before a bite keeps it. When the last piece goes, the hook is bare and the player is told.
-- **Some baits draw certain fish.** The shop hints at which; the book names a species' favourites at mastery tier 2. A drawn fish counts for up to twice its usual share. That can bring rare fish more often too, but no rarity can pass the same ceiling that holds for luck.
+- **Some baits draw certain fish.** The shop and the bag show whom: pictures of the fish of these waters that the player knows, and dark shapes of those they do not, by outline and number alone, so that nothing says which fish it is (task 5.96). The book names a species' favourite at its first catch. A drawn fish counts for up to twice its usual share. That can bring rare fish more often too, but no rarity can pass the same ceiling that holds for luck.
 - **Some trade one stat for another.**
 - **Some give coats, and six coats come only from bait.** The owner asked for this. A fish that already has an ordinary coat keeps it.
 
@@ -1231,6 +1292,12 @@ A cast fishes with what was on the line when it was thrown. Changing gear while 
 | Glowpaste       | 12    | 12    | 4% chance of Neon, 4 times                     |
 | Goldleaf Minnow | 18    | 15    | 2.5% chance of Gilded, 6 times. Luck +10       |
 | Bloodmoon Leech | 25    | 18    | 2% chance of Bloodmoon, 8 times. Lure -10      |
+| Cold Porridge   | 2     | 2     | Common fish are twice as likely beside others  |
+| Bookworm        | 12    | 9     | XP +25%, Lure -12                              |
+| Suet Pudding    | 15    | 13    | Nearer their top weight, giants +50%, Lure -10 |
+| Raw Onion       | 3     | 5     | Nothing. Everybody near is in tears            |
+| Fizzing Lozenge | 4     | 7     | Nothing. The fish and you have the hiccups     |
+| Squeaky Duck    | 5     | 10    | Nothing. It squeaks                            |
 
 The prices and strengths are proposed. By `pnpm pacing`, every bait costs a little more than it brings in at Lanternquay, so bait is chosen for the fish, the coat or the XP, never as a way to make coins. The most any adds to XP is about 15%, with Dancing Midge.
 
@@ -1474,8 +1541,8 @@ Every species gains mastery as it is caught.
 
 | Tier | Catches | Reward                                                                          |
 | ---- | ------- | ------------------------------------------------------------------------------- |
-| 1    | 10      | The book shows its preferred time and weather                                   |
-| 2    | 50      | The book shows its preferred bait and season                                    |
+| 1    | 10      | The book has told its bait, hour and weather by now (since task 5.96)           |
+| 2    | 50      | The book has told its season too, at 25                                         |
 | 3    | 200     | The book shows exact odds. Quick-reel (Common and Uncommon). 5% more sale value |
 | 4    | 750     | Higher aquarium income for this species                                         |
 | 5    | 2,500   | Golden book entry, a title, and an aquarium ornament                            |
@@ -1550,7 +1617,7 @@ A player who has mastered all of Lanternquay's fish earns about a quarter more X
   - **A mark over somebody's head** says that they have a quest to offer, that they are waiting for the player, or that they want a fish the player carries. A new player sees none until the guided first catch has nothing left but saving for a rod.
   - **The quest book** (`Z`, or its button) has what is under way, what people want, and what is done. One quest is followed: its goal stands under the player panel, and a marker leads to where it goes. A step whose point is to look has a goal line and no marker, and the person who asked has a second hint.
   - **Two puzzles.** Five stone owls stand about Lanternquay, each turned the wrong way: an owl's eyes light up when it looks at the lighthouse. Five bronze bowls on Coral Steps play the jug's song when struck in the right order. Every player has their own owls and bowls, so nobody undoes another's, and a half-solved one is as it was left on the next visit.
-  - **Requests.** Petra, Tamsin and Marisol each ask for one fish at a time from their own waters and pay three times what a stall would, and never less than 45 coins for a Common fish or 90 for an Uncommon one. After 5 and after 15 brought, they ask for rarer ones. Every fifth brings 5 Goldleaf Minnows. Somebody who has their fish, or was told no, asks again after 10 minutes, and after a no it is for another fish, if there is one. They never ask for a fish that the player's rods could hardly hold, or one out of season.
+  - **Requests (changed 2026-12-24, task 5.115.1).** Petra, Tamsin, Marisol and one person in most other areas each show three fish they would like, and have whichever one a player brings. Nothing counts down and there is no rest between two. Only a fish landed since they asked will do, so nobody can save them up. They pay three times what a stall would and three times the XP of the catch, and never less than 45 coins for a Common fish or 90 for an Uncommon one. After 5 and after 15 brought, what they ask for gets rarer; every fifth comes with bait. Whoever a town's angler is gives things that no money buys at 10, 25 and 50: Petra a bobber, a stall for an aquarium and her hat. `pnpm anglers` prints what it is worth beside plain fishing.
   - **Special fish are safe.** Nobody is handed a favourite, a Shiny, a Blessed or a coated fish, and the lightest of the rest goes first.
 - **Built (task 5.43): people who notice.** The owner chose it on 2026-12-23. All words and numbers are proposals; how to write more is in `packages/content/README.md`, "Writing for people".
   - **Everybody says other things at other times.** Their usual lines are for a first talk. After it they begin with what they notice: the hour, the weather, the season, the rod, a fish held up or in the bag, a page or a quest done, a number of one's own, a hunt going by, a friend beside one, a week's absence. The most particular thing is said, and nothing twice running. Nothing of value hangs on a line, and none gives away what the book is there to find out.
@@ -1627,6 +1694,7 @@ The Sunken Choir is reached by diving, and fishing there is done with a rod from
 - **Its shape now (decided 2026-12-21):** the old quay in the middle of the north coast. No square: market stalls line a lane running south from the old quay's green, with the notice board and the wardrobe among them, to the aquarium hall's doors. A harbourmaster's hut, a boat dock with berths and a warehouse east of the old quay; a few houses, packed close like the old quay's shacks; a wood with a path through it, a stream to the sea under a footbridge that rises in a small pond in the middle of the island, one cliff with stairs up and the lighthouse on top, and a sandy beach where boats are pulled up.
 - **Built (task 1.12, part 3, now on the 80 m island):** the island is about 84 m by 62 m. The old quay is unchanged except that its log pile and stump went to the woodcutter's cottage and a tree moved behind the shack, so the market lane leaves the green past the hut, and the shack west of the terrace steps was taken away (2026-12-21, the owner's choice) so the west road is paved from the foot of the steps. The market lane has four stalls, the notice board and the wardrobe, under two strings of lanterns, and ends at the aquarium hall's boarded doors. East of the old quay: the harbourmaster's hut, its counter facing a boat dock that runs 12 m out to sea with two berths off its west side, kept clear since task 2.8 for the boats players call; the warehouse, with goods outside its doors; and the cliff in the north-east corner, with stairs up, the lighthouse, benches and pines. Six houses stand along the lanes from the harbour and the aquarium down to the south beach, and a woodcutter's cottage at the edge of the wood. The stream turns east at its head into a round pond about 11 m across in the middle of the island, with a bench, a rowboat pulled up and rocks on its bank; nobody fishes in it. To the west the road crosses the stream on a footbridge and runs through the wood to the south beach, which has boats pulled up, nets, traps and anchors. The north water in front of the docks is harbour, the water round the cliff and down the east coast rocks, and the rest shallows. About 760 things stand on the island, close to what the 135 m island had, in about a third of the ground.
 - **Townsfolk (decided 2026-12-21, task 1.12, part 4):** about eight, each standing in one spot like the quest givers of classic role-playing games, with no walking. Each has a model of their own built in Blender, not the players' parts. A short speech bubble shows when a player comes near; Talk (E, or a button on a phone) opens a panel with a few lines. Their places and lines are game data. One is the shipwright, by the boat dock: when boats come (milestone 2), players talk to the shipwright to bring out their boat. Built as: Hattie Oakum, shipwright, at the root of the boat dock; Old Bascombe, an old fisher, on the old quay's pier, who greets players as they arrive; Petra Sallow, stallholder, on the market lane; Ambrose Tenley, who is to keep the aquarium, by its shut doors; Morwen Hale, lighthouse keeper, on the cliff; Gideon Burr, woodcutter, by his cottage; Nell Tidewell, beachcomber, on the south beach; and Pip, a child fishing the pond. Names and lines are proposals the owner can change. The head turns to look at a player within 6 m; the greeting shows for 8 seconds. Every line must be true of the game as it is, so their lines give tips and say what is coming, and their quests come in milestone 3. **Since 2026-12-23** somebody may also sit on a player's deck to be taken home, be walked home, or stand elsewhere once a quest is done, as Fisch does (tasks 5.43 and 5.52).
+- **People who go about their day (decided 2026-12-24, built for Lanternquay with task 5.115.1):** only those walk. Whoever speaks stays in one place. Walkers follow the clock, say nothing, nod to whoever comes close, block nobody and go home at dusk; on low quality two of the eight stay in. A baker, a sweeper whom the leaves follow, two who mend one net from both ends, a child who runs after a gull and is run after by it at noon, a porter, a laundress, and one who fishes all night. With them the town has about twenty people.
 - **Built (task 1.12, part 3, first on the 135 m island):** the aquarium hall stands on the square's south side with its doors boarded up; standing at them says it opens with the aquarium. The harbourmaster's hut stands where the harbour road meets the bay, beside a boat dock that runs 12 m into the bay with two berths; a fishing boat and a rowboat are tied up there until boats come in milestone 2. The notice board on the square's west edge carries tips that are true of the game as it is, written in the game data; weekly tasks join them later. Every path on the island can be walked end to end, the old quay's corner included, and the town carries the old quay's kind of detail: lanterns strung over the ways, flowers, gulls, signposts, nets, crab traps, crates and boats.
 - **Built (task 1.12, part 1):** the map of where players may walk and which water is where is game data that the page, the room and the Blender ground script all read. Players wade up to 1.2 m past the edge of the land and keep 20 cm back from the edge of a dock. The room allows 15 cm more than the page, so a rounding difference never stops anyone, and a cast must start within 1.5 m of where the room has the player.
 - **The town has, besides the fish stall, tackle shop, wardrobe and lighthouse:** the aquarium hall, with its door shut until the aquarium comes (milestone 2); townsfolk who greet players (their quests come in milestone 3); a harbourmaster's hut and a boat dock with berths, ready for boats (milestone 2); and a notice board among the market stalls, with tips now and weekly tasks later.
@@ -1648,6 +1716,16 @@ Rules:
 
 - New areas never reset progress, add a second currency, or weaken old rods. Fisch's Second Sea did all three; 76% of about 45,000 poll votes backed removing it, and it was deleted after five months.
 - Shoals drift about the open sea (task 2.9). Proposed: a spot that is fished hard slowly gives less until it recovers. This spreads players out and makes standing still for hours pay less.
+
+### Under the old islands
+
+**Decided (2026-12-24):** a cave under each old island, with one root growing through all of them. No letters, no villain, no boss. **Proposed (task 5.117.2), and built as a first version** for the four oldest; the Ice Larder under Frostspire Reach and what the pieces build are task 5.117.3.
+
+- **What all have in common.** One hue, one pool, a page shared by all. The door asks to see a rod made on its island, looks it over and hands it back, so an old rod opens something for good. The root comes in, passes the water and goes out again towards the next cave, with pale shoots on it that stand closer the nearer it is to the way out; whoever follows it with a hand reads where it goes. In its grip is a piece of a great boat. The root lets go once the player has done what is done in that cave and nowhere else, and the piece floats off. It is each player's own, pays once, and is kept.
+- **The First Rods, under Lanternquay.** Everybody who ever fished from the old quay has laid their first rod here. Candle yellow, and one blue flame in the stern lamp of the boat. Only a Driftwood Rod works, for everybody alike. The lamp comes free after five fish.
+- **The Borrowed Light, under Coral Steps.** Dull rock, and every colour low round one pool. Touch one of four corals, and it lends its light to the bobber for ten minutes, for all to see; each colour brings two fish of its own. The bung comes free for a fish in each colour.
+- **The Cuttings, under Mistmere Fen.** Peat drinks light: one sees as far as a lamp reaches. On nine hooks anybody may leave a lamp, which burns for everybody until dawn, and with every one of them fish bite sooner in the heart, up to 30%. The way on is always the lighter one, by foxfire that shines from the next turn. The rope is made fast in three corners where it is darkest.
+- **The Springs, under Emberjaw Caldera.** The mattress he lies on, from within: rust red, coils as high as towers, and two turquoise pools. Every three minutes the iron groans and he turns over; one pool sinks as the other fills, and everybody moves across. The rudder iron lies at the bottom of one, to be hauled out by its chain while that is dry: 12 seconds alone, 6 for two.
 
 ### The open sea
 
@@ -2370,7 +2448,8 @@ Why this fits: every fish has a reason to be kept, variants have somewhere to be
 
 **Proposed (task 5.85), and built:**
 
-- **Whoever comes back within a quarter of an hour is where they were,** after a new version of the server as after a closed page: on their feet where they stood, or at the helm of their boat as it lay. From a room or a hall they come out before its door, and off somebody else's boat, the Dawdler or the rafts, out of a fight or a trade, they stand at the nearest landing they know. After longer than that they start at home, until each big area has its bed (task 5.60).
+- **Whoever comes back within a quarter of an hour is where they were,** after a new version of the server as after a closed page: on their feet where they stood, or at the helm of their boat as it lay. From a room or a hall they come out before its door, and off somebody else's boat, the Dawdler or the rafts, out of a fight or a trade, they stand at the nearest landing they know. After longer than that they start in their bed, if they have slept in one, and else on the old quay.
+- **A bed in every large town (built 2026-12-24, tasks 5.60 and 5.115.1).** Each has an inn and somebody who keeps it: a room with four beds on Lanternquay, a dry bath tub on Coral Steps, the one dry roof in the Fen, a tooth, a slipper, a hammock and a bed with a bucket. It is free, and one has one at a time. Nobody is brought by it to where they could not land: into the mist without a lantern, or into the cold without a coat. The bed waits until they can.
 - **It is no short cut.** The mist, the cold and a shut door are to them what they are to anybody. Closing the page is no longer a free way home either: that is by boat, or "Ride home" at a landing.
 - **What a sea has filled together outlives a restart** for as long: Ithmere's meter, the lantern of Frostspire Reach and the lamps of Lanternquay. Of a full meter 98% are handed on, so that nothing wakes before anybody is there.
 

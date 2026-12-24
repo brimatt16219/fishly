@@ -1,6 +1,7 @@
 import { GREAT_WATERS } from './fish/greatFish.ts';
 import { OFF_THE_TOP_WATERS } from './fish/offTheTop.ts';
 import { POT_LUCK_WATERS } from './fish/potLuck.ts';
+import { TRAVEL_WATERS } from './travellers.ts';
 import type { Area } from './types.ts';
 
 /**
@@ -294,6 +295,14 @@ export const AREAS: readonly Area[] = [
     baseXp: 22,
     habitats: [{ id: 'dregs', name: 'The Dregs' }],
   },
+  // Out of the window of the tavern that hangs over Lashings (`insides/lashInsides.ts`), on a very long line.
+  {
+    id: 'unpaid-bill',
+    name: 'The Unpaid Bill',
+    levels: null,
+    baseXp: 30,
+    habitats: [{ id: 'long-drop', name: 'The Long Drop' }],
+  },
   // No place either, but the page of the great fish that come by in the hunts (`hunts.ts`). The XP
   // of each is its hunt's own; what one earns in an aquarium goes by this.
   {
@@ -302,5 +311,32 @@ export const AREAS: readonly Area[] = [
     levels: null,
     baseXp: 24,
     habitats: GREAT_WATERS,
+  },
+  // The caves under the old islands (`insides/caveInsides.ts`), one page for all of them, as one root
+  // grows through all. Each lies under an island of its own, and gives the XP of that.
+  {
+    id: 'one-root',
+    name: 'One Root',
+    levels: null,
+    baseXp: 26,
+    habitats: [
+      { id: 'first-water', name: 'The First Water', takes: 'driftwood-rod', baseXp: 19 },
+      { id: 'dull-light', name: 'The Dull Pool', baseXp: 26 },
+      { id: 'rose-light', name: 'By Rose Light', baseXp: 26 },
+      { id: 'gold-light', name: 'By Gold Light', baseXp: 26 },
+      { id: 'green-light', name: 'By Green Light', baseXp: 26 },
+      { id: 'blue-light', name: 'By Blue Light', baseXp: 26 },
+      { id: 'peat-heart', name: 'The Heart of the Peat', baseXp: 28 },
+      { id: 'left-spring', name: 'His Left Side', baseXp: 32 },
+      { id: 'right-spring', name: 'His Right Side', baseXp: 32 },
+    ],
+  },
+  // The page of the fish that are on their way: in another water every day of the week (`travellers.ts`).
+  {
+    id: 'wayfarers',
+    name: 'The Wayfarers',
+    levels: null,
+    baseXp: 24,
+    habitats: TRAVEL_WATERS,
   },
 ];

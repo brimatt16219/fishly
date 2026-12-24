@@ -72,6 +72,7 @@ export const WEIGHHOUSE_FISH: readonly FishSpecies[] = [
     area: 'far-isles',
     rarity: 'uncommon',
     hint: 'Heads or tails. It has both, and lands on neither.',
+    fact: 'A penny weighed one pennyweight once. There were 240 of them to the pound.',
     weight: { min: 0.02, max: 0.12 },
     pricePerKg: 350,
     look: {

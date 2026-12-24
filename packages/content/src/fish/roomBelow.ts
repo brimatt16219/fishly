@@ -52,6 +52,7 @@ export const ROOM_BELOW_FISH: readonly FishSpecies[] = [
     area: 'room-below',
     rarity: 'uncommon',
     hint: 'It lies on one step and thinks about the next.',
+    fact: 'Weather loaches grow restless before a storm. People once kept them to tell it.',
     weight: { min: 0.1, max: 0.9 },
     pricePerKg: 50,
     look: {
@@ -97,6 +98,7 @@ export const ROOM_BELOW_FISH: readonly FishSpecies[] = [
     area: 'room-below',
     rarity: 'epic',
     hint: 'Count the slates. Then look away, and count again.',
+    fact: 'Fish have rings in their ear bones, one for each year, as trees have.',
     weight: { min: 3, max: 18 },
     pricePerKg: 26,
     look: {

@@ -73,13 +73,15 @@ export const QUARTERHOLM_SECRETS: Readonly<Record<string, FishSecret>> = {
   yesterfin: {
     habitats: ['odd-day'],
     share: 1,
-    prefers: { bait: ['eel-strip'] },
+    prefers: { time: ['dusk', 'night'], bait: ['eel-strip'] },
+    even: ['time'],
     fight: { behaviours: ['feinter', 'circler'], tempo: 0.6, stamina: 0.55 },
   },
   yearwheel: {
     habitats: ['odd-day'],
     share: 1,
-    prefers: { bait: ['glow-grub', 'eel-strip'] },
+    prefers: { season: ['winter', 'spring'], bait: ['glow-grub', 'eel-strip'] },
+    even: ['season'],
     fight: { behaviours: ['circler', 'thrasher', 'drifter'], tempo: 0.7, stamina: 0.85 },
   },
 };

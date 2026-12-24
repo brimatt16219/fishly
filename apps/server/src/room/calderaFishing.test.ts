@@ -115,11 +115,10 @@ describe('what is asked for at the Caldera', () => {
     if (!maud) throw new Error('No Maud');
     const asked = (heatproof: boolean) =>
       new Set(
-        Array.from({ length: 200 }, (_, seed) => {
+        Array.from({ length: 100 }, (_, seed) => {
           const quests = new Quests(CONTENT, () => seed, undefined);
-          const about = { now: 1, strongest: 4000, heatproof, season: 'summer' } as const;
-          return quests.ask(maud, about)?.request.fish ?? '';
-        }),
+          return quests.ask(maud, { now: 1, strongest: 4000, heatproof })?.request.wants ?? [];
+        }).flat(),
       );
     const dry = asked(false);
     expect(dry.size).toBeGreaterThan(2);

@@ -183,7 +183,10 @@ export class InsideShow {
       side === 'b' || !door.opens?.word || this.options.done().word === true;
     const near = this.doors
       .filter((one) => one.room === here?.room.id && isWaited(one))
-      .filter(({ x, z }) => Math.hypot(x - at.x, z - at.z) < (here ? 60 : FETCH_WITHIN));
+      .filter(
+        ({ x, z, inside }) =>
+          Math.hypot(x - at.x, z - at.z) < (here ? 60 : (inside.sentWithin ?? FETCH_WITHIN)),
+      );
     const packOf = ({ pack }: Inside): string => `inside-${pack}`;
     const rooms = near
       .filter(({ x, z }) => Math.hypot(x - at.x, z - at.z) < BUILD_WITHIN)

@@ -1,4 +1,5 @@
 import {
+  FAMOUS,
   FISH,
   type LookStylePart,
   RARITIES,
@@ -100,6 +101,10 @@ export const inksOf = (tier: string): readonly string[] =>
 
 /** The article before a name. */
 export const aOrAn = (name: string): string => (/^[AEIOU]/.test(name) ? 'an' : 'a');
+
+/** What stands between "caught" and the name of a fish: nothing where it has a name of its own. */
+export const caughtA = (name: string, coat: string | undefined): string =>
+  FAMOUS.some(({ id }) => id === coat) ? '' : ` ${aOrAn(name)}`;
 
 /** Gives a line of text the colour of a tier and its mark in front. */
 export function rate<T extends HTMLElement>(line: T, tier: string | undefined): T {

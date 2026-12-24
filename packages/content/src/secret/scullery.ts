@@ -16,25 +16,29 @@ export const SCULLERY_SECRETS: Readonly<Record<string, FishSecret>> = {
   lathersnout: {
     habitats: ['sink'],
     share: 1,
-    prefers: { bait: ['peeler-crab'] },
+    prefers: { time: ['dawn', 'day'], bait: ['peeler-crab'] },
+    even: ['time'],
     fight: { behaviours: ['drifter', 'sulker'], tempo: 0.4, stamina: 0.45 },
   },
   'jughandle-eel': {
     habitats: ['sink'],
     share: 1,
-    prefers: { bait: ['lugworm'] },
+    prefers: { time: ['day', 'dusk'], bait: ['lugworm'] },
+    even: ['time'],
     fight: { behaviours: ['circler', 'sulker'], tempo: 0.55, stamina: 0.55 },
   },
   cupshadow: {
     habitats: ['cup-wake'],
     share: 1,
-    prefers: { bait: ['shore-shrimp'] },
+    prefers: { weather: ['clear', 'wind'], bait: ['shore-shrimp'] },
+    even: ['weather'],
     fight: { behaviours: ['drifter', 'diver'], tempo: 0.6, stamina: 0.4 },
   },
   mendseam: {
     habitats: ['sink', 'cup-wake'],
     share: 1,
-    prefers: { bait: ['shore-shrimp'] },
+    prefers: { time: ['dusk', 'night'], bait: ['shore-shrimp'] },
+    even: ['time'],
     fight: { behaviours: ['feinter', 'darter'], tempo: 0.6, stamina: 0.65 },
   },
   'old-dregs': {

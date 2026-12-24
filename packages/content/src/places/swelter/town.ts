@@ -1,3 +1,4 @@
+import { innThings } from '../../maps/innThings.ts';
 import { postThings } from '../../maps/postThings.ts';
 import type { PlacePart } from '../types.ts';
 import {
@@ -52,6 +53,7 @@ const STALLS: readonly Row[] = [
 
 const THINGS: readonly Row[] = [
   ...postThings('swelter'),
+  ...innThings('swelter'),
   // The leaf itself is the page's, which opens it over whoever is under it.
   ['great-leaf-veins', LX, HIGH, LZ, 0],
   ['great-leaf-stalk', LX - 0.2, Y, 58.4, 0],

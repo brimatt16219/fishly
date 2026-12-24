@@ -82,3 +82,15 @@ export interface WaterName {
   area: AreaId;
   habitat: string;
 }
+
+/** Hunters and prey: which fish live on others, and what a school of those is worth to them. */
+export interface HunterRules {
+  /** The outlines a species eats, by its id. */
+  eats: Readonly<Record<string, readonly OutlineId[]>>;
+  /** How many times likelier a hunter bites beside a school of its prey. */
+  likelier: number;
+  /** Within this many metres of the bobber, from the middle of the school. */
+  within: number;
+  /** How many times as often a great outline comes by where a school is about. */
+  comes: number;
+}

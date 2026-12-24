@@ -1,5 +1,6 @@
 import {
   ARCHES,
+  CASES,
   FISH,
   type HiddenPlace,
   LAMP_ROUND,
@@ -25,6 +26,7 @@ import {
 import {
   type BagFish,
   bellHolds,
+  type CaseView,
   dayOf,
   freshPuzzle,
   holdsNow,
@@ -202,6 +204,8 @@ export class QuestLog {
   /** Whom the player has talked to, and on which day by the room's clock. */
   private met = new Map<string, number>();
   private lostFish = 0;
+  /** What there is to see and what has been found out in each case under way (`plates.ts`). */
+  private cases: readonly CaseView[] = [];
   /** Always a quest with a step in hand, once the room has been heard. */
   private followedId: string | undefined;
   /** A quest not taken yet whose giver the player is on the way to, in place of the followed one. */
@@ -253,17 +257,66 @@ export class QuestLog {
       this.taken.some(
         (one) => one.quest === quest && (one.record.done || one.record.step > record.step),
       );
+    const seen = open.filter(({ key, quest }) => !left.has(key) && this.hasTaken(quest));
+    const told = seen.find(({ spot }) => spot.tells);
+    const read = this.readIn(sought, isOver);
     return {
       taken: isFirst
         ? []
         : this.taken.map(({ quest }) => quest).filter(({ id }) => !before.has(id)),
       // What a quest that was given up had standing about is gone, and nobody picked it up.
-      seen: open.filter(({ key, quest }) => !left.has(key) && this.hasTaken(quest)),
+      seen,
       ends: sought
         .filter(isOver)
         .flatMap(({ step }) => sightOf(step.task, 'flare') ?? sightOf(step.task, 'answer') ?? []),
-      ...this.readIn(sought, isOver),
+      ...(told?.spot.tells && {
+        read: { title: this.nameOf(told.quest), lines: told.spot.tells },
+      }),
+      ...read,
     };
+  }
+
+  private nameOf(quest: string): string {
+    return this.taken.find((one) => one.quest.id === quest)?.quest.name ?? '';
+  }
+
+  /**
+   * What the room says of the cases under way. Gives what has been found out since the last
+   * word, to be read: nothing on the first, which only says how things stand.
+   */
+  setCases(cases: readonly CaseView[], isNew: boolean): QuestNews['read'] {
+    const before = this.cases;
+    this.cases = cases;
+    if (!isNew) return undefined;
+    for (const { case: id, seen } of cases) {
+      const had = before.find((one) => one.case === id)?.seen ?? [];
+      const rules = CASES.find((one) => one.id === id);
+      for (const { spot, word } of seen) {
+        if (had.some((one) => one.spot === spot)) continue;
+        const clue = rules?.clues.find((one) => one.spot === spot);
+        if (clue) return { title: clue.name, lines: clue.reads[word] ?? [] };
+      }
+    }
+    return undefined;
+  }
+
+  /** What a player has found out in a case, a line to each, for the quest book and whoever asks. */
+  notes(quest: string): { name: string; words: string }[] {
+    const seen = this.cases.find((one) => one.case === quest)?.seen ?? [];
+    const clues = CASES.find(({ id }) => id === quest)?.clues ?? [];
+    return seen.flatMap(({ spot, word }) => {
+      const clue = clues.find((one) => one.spot === spot);
+      return clue ? [{ name: clue.name, words: clue.reads[word]?.join(' ') ?? '' }] : [];
+    });
+  }
+
+  /** What stands at a spot of a case, by who it was. */
+  private clueAt(quest: string, spot: string): string | undefined {
+    const word = this.cases
+      .find((one) => one.case === quest)
+      ?.shows.find((one) => one.spot === spot)?.word;
+    const clue = CASES.find(({ id }) => id === quest)?.clues.find((one) => one.spot === spot);
+    return word === undefined ? undefined : clue?.models?.[word];
   }
 
   /** What the first of some steps that are over gave to read, or a part of one just ticked off. */
@@ -400,13 +453,14 @@ export class QuestLog {
     return this.requests.find((request) => request.person === person);
   }
 
-  /**
-   * Milliseconds until somebody asks again. 0 when they may be asked. It goes
-   * by the room's clock, so a wrong one on this computer does not matter.
-   */
-  restLeft(person: string): number {
-    const until = this.request(person)?.restUntil ?? 0;
-    return Math.max(0, until - (this.options.now() + this.clockOffset));
+  /** How many fish each person who asks for some has had. */
+  brought(): { person: string; done: number }[] {
+    return this.requests.map(({ person, done }) => ({ person, done }));
+  }
+
+  /** A fish in the bag for somebody who asked for one: landed since, the lightest of them. */
+  toBring(fishId: string): BagFish | undefined {
+    return this.toGive(fishId).find(({ fresh }) => fresh);
   }
 
   /** The fish in the bag that may be handed over to somebody who wants them, the lightest first. */
@@ -434,8 +488,8 @@ export class QuestLog {
     const matters = this.matters(person);
     if (matters.some((matter) => matter.about === 'tell' && this.canTell(matter))) return 'tell';
     if (matters.some(({ about }) => about === 'offer')) return 'offer';
-    const fish = this.request(person)?.fish;
-    return fish && this.toGive(fish).length > 0 ? 'wanted' : undefined;
+    const wants = this.request(person)?.wants ?? [];
+    return wants.some(({ fish }) => this.toBring(fish)) ? 'wanted' : undefined;
   }
 
   // ---------------------------------------------------------------- the followed quest
@@ -510,6 +564,7 @@ export class QuestLog {
     switch (task.by) {
       case 'talk':
       case 'show':
+      case 'persuade':
       case 'bring': {
         if (!this.canTell(todo)) return undefined;
         const person = this.options.people.find(({ id }) => id === task.person);
@@ -599,14 +654,17 @@ export class QuestLog {
         if (!isPast && sky && !holdsNow(task, sky)) return;
         for (const spot of task.spots) {
           const open = !isPast && !record.found.includes(spot.id);
-          if (!open && task.leaves === undefined) continue;
+          // What there is to see of a case lies there until it is closed.
+          const clue = record.done ? undefined : this.clueAt(quest.id, spot.id);
+          const leaves = clue ?? spot.leaves ?? task.leaves;
+          if (!open && leaves === undefined) continue;
           things.push({
             key: `${quest.id}/${spot.id}`,
             quest: quest.id,
             spot,
             reach: task.reach,
             label: task.label,
-            model: open ? task.model : task.leaves,
+            model: open ? (clue ?? task.model) : leaves,
             open,
           });
         }

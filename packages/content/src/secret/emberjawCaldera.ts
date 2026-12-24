@@ -25,7 +25,8 @@ export const EMBERJAW_CALDERA_SECRETS: Readonly<Record<string, FishSecret>> = {
   coalbiter: {
     habitats: ['slowfire'],
     share: 1.2,
-    prefers: { bait: ['peeler-crab'] },
+    prefers: { time: ['dusk', 'night'], bait: ['peeler-crab'] },
+    even: ['time'],
     fight: { behaviours: ['sulker', 'darter'], tempo: 0.5, stamina: 0.4 },
   },
   toastfork: {

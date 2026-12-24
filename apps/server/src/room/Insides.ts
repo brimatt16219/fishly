@@ -27,14 +27,14 @@ export class Insides {
   private readonly room: Around;
   private readonly doors: readonly Threshold[];
   /** Puts a player down on the other side. */
-  private readonly put: (seat: Seat, to: Threshold['to']) => void;
+  private readonly put: (seat: Seat, to: Threshold['to'], door: Threshold) => void;
   /** The hour, and whether the giant dreams of what somebody whispered. */
-  private readonly now: (seat: Seat) => Pick<Done, 'time' | 'dreams'>;
+  private readonly now: (seat: Seat) => Pick<Done, 'time' | 'dreams' | 'rods'>;
 
   constructor(
     room: Around,
-    put: (seat: Seat, to: Threshold['to']) => void,
-    now: (seat: Seat) => Pick<Done, 'time' | 'dreams'>,
+    put: (seat: Seat, to: Threshold['to'], door: Threshold) => void,
+    now: (seat: Seat) => Pick<Done, 'time' | 'dreams' | 'rods'>,
   ) {
     this.room = room;
     this.now = now;
@@ -51,7 +51,7 @@ export class Insides {
     if (!threshold) return;
     const problem = this.whyNot(seat, threshold);
     if (!problem) {
-      this.put(seat, threshold.to);
+      this.put(seat, threshold.to, threshold);
       return;
     }
     const message: DoorMessage = { type: 'refused', door: request.door, problem };
@@ -88,7 +88,7 @@ export class Insides {
   putOut(seat: Seat, id: string): void {
     if (this.roomOf(seat) !== id) return;
     const way = this.doors.find(({ room, to }) => room === id && to.room === undefined);
-    if (way) this.put(seat, way.to);
+    if (way) this.put(seat, way.to, way);
   }
 
   /** Where they are out of doors: before the way in to where they are. Nothing for somebody who is out. */

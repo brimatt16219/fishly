@@ -28,6 +28,7 @@ export const POT_LUCK_FISH: readonly FishSpecies[] = [
     area: 'pot-luck',
     rarity: 'common',
     hint: 'Somebody broke a jug off the quay. Somebody else moved in.',
+    fact: 'A decorator crab hooks bits of shell and weed to its back, and wears them.',
     weight: { min: 0.05, max: 0.32 },
     pricePerKg: 43,
     look: {
@@ -68,6 +69,7 @@ export const POT_LUCK_FISH: readonly FishSpecies[] = [
     area: 'pot-luck',
     rarity: 'uncommon',
     hint: 'It keeps a spark at the end of each whisker, in case.',
+    fact: 'Some deep sea prawns spit out glowing slime to dazzle whatever hunts them.',
     weight: { min: 0.02, max: 0.12 },
     pricePerKg: 350,
     look: {
@@ -114,6 +116,7 @@ export const POT_LUCK_FISH: readonly FishSpecies[] = [
     area: 'pot-luck',
     rarity: 'rare',
     hint: 'Brass from claw to tail. It whistles when it is cross.',
+    fact: 'A lobster chews with teeth that are in its stomach.',
     weight: { min: 0.8, max: 4.2 },
     pricePerKg: 33,
     look: {
@@ -157,6 +160,7 @@ export const POT_LUCK_FISH: readonly FishSpecies[] = [
     area: 'pot-luck',
     rarity: 'common',
     hint: 'It grazes the stair, and wears what it scrapes off.',
+    fact: 'A sea urchin walks on hundreds of tube feet, and its mouth is underneath.',
     weight: { min: 0.08, max: 0.6 },
     pricePerKg: 23.5,
     look: {
@@ -183,6 +187,7 @@ export const POT_LUCK_FISH: readonly FishSpecies[] = [
     area: 'pot-luck',
     rarity: 'uncommon',
     hint: 'Red and white, and always on the way down.',
+    fact: 'Cleaner shrimps wave their white whiskers, and fish come to be cleaned.',
     weight: { min: 0.02, max: 0.16 },
     pricePerKg: 270,
     look: {
@@ -229,6 +234,7 @@ export const POT_LUCK_FISH: readonly FishSpecies[] = [
     area: 'pot-luck',
     rarity: 'rare',
     hint: 'It opens, it dips, it closes. Be polite and do the same.',
+    fact: 'A scallop swims by clapping its shell, and has up to two hundred blue eyes.',
     weight: { min: 0.3, max: 1.7 },
     pricePerKg: 86,
     look: {
@@ -268,6 +274,7 @@ export const POT_LUCK_FISH: readonly FishSpecies[] = [
     area: 'pot-luck',
     rarity: 'common',
     hint: 'Rolls up when you look at it. Rolls away when you do not.',
+    fact: 'The giant isopod of the deep sea is a cousin of the woodlouse.',
     weight: { min: 0.1, max: 0.7 },
     pricePerKg: 20.5,
     look: {
@@ -309,6 +316,7 @@ export const POT_LUCK_FISH: readonly FishSpecies[] = [
     area: 'pot-luck',
     rarity: 'uncommon',
     hint: 'Walks sideways, but always the same sideways: north.',
+    fact: 'Fiddler crabs count their steps, and so find the way home to their holes.',
     weight: { min: 0.3, max: 2 },
     pricePerKg: 21,
     look: {
@@ -340,6 +348,7 @@ export const POT_LUCK_FISH: readonly FishSpecies[] = [
     area: 'pot-luck',
     rarity: 'rare',
     hint: 'Ships have ridden out storms on it without ever knowing.',
+    fact: 'The Japanese spider crab can measure nearly four metres from claw to claw.',
     weight: { min: 14, max: 70 },
     pricePerKg: 2.05,
     look: {

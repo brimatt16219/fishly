@@ -17,6 +17,7 @@ export const SCULLERY_FISH: readonly FishSpecies[] = [
     area: 'scullery',
     rarity: 'common',
     hint: 'Clean on one side. It is waiting to be turned over.',
+    fact: 'Flatfish swim on their sides all their lives, once they have grown up.',
     weight: { min: 0.03, max: 0.22 },
     pricePerKg: 76,
     look: {
@@ -92,6 +93,7 @@ export const SCULLERY_FISH: readonly FishSpecies[] = [
     area: 'scullery',
     rarity: 'rare',
     hint: 'Somewhere there is a jug that nobody can pick up.',
+    fact: 'A moray can tie itself in a knot, and slide the knot forward to tear its food.',
     weight: { min: 0.3, max: 2.4 },
     pricePerKg: 44,
     look: {

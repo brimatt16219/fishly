@@ -12,6 +12,7 @@ import {
   CHARMS,
   type Charm,
   CREW_RULES,
+  type DaftId,
   type Earn,
   FISH,
   GUILDS,
@@ -26,6 +27,7 @@ import {
   RODS,
   type Rod,
   SEA,
+  TOWNSFOLK,
   TRAPS,
   VARIANTS,
 } from '@fishly/content';
@@ -48,6 +50,13 @@ function coatsWords(times: number): string {
   return times === 2 ? 'Coats twice as often' : `Coats ${percent(times - 1)} more often`;
 }
 
+/** What a daft bait does, which is nothing to the catch. */
+const DAFT_WORDS: Readonly<Record<DaftId, string>> = {
+  tears: 'No use at all. Everybody near has a good cry',
+  hiccups: 'No use at all. The fish gets the hiccups, and so do you',
+  squeaks: 'No use at all. It squeaks',
+};
+
 export function baitWords(bait: Bait): string {
   const words: string[] = [];
   if (bait.lends) words.push(...givesWords({ lends: bait.lends }));
@@ -64,6 +73,9 @@ export function baitWords(bait: Bait): string {
     const coat = VARIANTS.coats.find((entry) => entry.id === bait.coat?.id);
     words.push(`${percent(bait.coat.chance)} chance of ${coat?.name ?? 'a coat'}`);
   }
+  if (bait.plain) words.push('Common fish are twice as likely, beside the others');
+  words.push(...givesWords(bait.gives));
+  if (bait.daft) words.push(DAFT_WORDS[bait.daft]);
   return words.join('. ');
 }
 
@@ -170,10 +182,16 @@ export function earnWords(earn: Earn): string {
       return `Land a fish beside one cup on ${earn.waters} waters of Coral Steps`;
     case 'dreams':
       return `Land a fish in each of ${earn.count} dreams of the giant of Emberjaw`;
+    case 'asked': {
+      const name = TOWNSFOLK.people.find(({ id }) => id === earn.person)?.name ?? 'somebody';
+      return `Bring ${name} ${earn.count} fish that they asked for`;
+    }
     case 'homes':
       return `See somebody home to each of the ${earn.count} old houses of Mistmere Fen`;
     case 'lamps':
       return `Light the nine old lamps of Lanternquay within ${LAMP_ROUND.swift} seconds`;
+    case 'rounds':
+      return `Serve ${earn.count} whole rounds in the Unpaid Bill`;
     case 'places': {
       const [id] = earn.ids;
       const place = HIDDEN_PLACES.find((one) => one.id === id);

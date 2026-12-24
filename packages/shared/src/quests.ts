@@ -17,6 +17,7 @@ import type { PuzzleAnswer } from '@fishly/content/secret';
 import type { CourseMark } from './arches.ts';
 import type { Finding } from './findings.ts';
 import type { CaughtFish } from './messages.ts';
+import type { CaseView } from './persuade.ts';
 import { stream } from './random.ts';
 import { isSuchFish, type SeenFish } from './says.ts';
 import type { FishVariant } from './variants.ts';
@@ -278,6 +279,8 @@ export type QuestEvent =
       time: TimeOfDay;
       weather: Weather;
     }
+  /** Talked somebody round, or named whoever it was. The room has judged it (`persuade.ts`). */
+  | { type: 'persuaded'; person: string }
   /** Time going by, here or away: the room's clock, and how long one of the game's days is, in milliseconds. */
   | { type: 'clock'; now: number; day: number };
 
@@ -347,6 +350,8 @@ function taskAfter(
         isSuchFish(task.wants, event.fish, rules)
         ? 'done'
         : undefined;
+    case 'persuade':
+      return event.type === 'persuaded' && event.person === task.person ? 'done' : undefined;
     case 'catch':
       if (event.type !== 'landed' || !counts(task, event.fish, event.water, rules)) {
         return undefined;
@@ -498,9 +503,9 @@ export type QuestMatter =
   | { about: 'waiting'; quest: Quest; step: QuestStep; record: QuestRecord };
 
 /** The tasks that are done beside somebody. */
-export type WithPerson = Extract<QuestTask, { by: 'talk' | 'bring' | 'show' }>;
+export type WithPerson = Extract<QuestTask, { by: 'talk' | 'bring' | 'show' | 'persuade' }>;
 export const isWithPerson = (task: QuestTask): task is WithPerson =>
-  task.by === 'talk' || task.by === 'bring' || task.by === 'show';
+  task.by === 'talk' || task.by === 'bring' || task.by === 'show' || task.by === 'persuade';
 
 export function mattersWith(
   person: string,
@@ -601,31 +606,45 @@ export function litPieces(puzzle: Puzzle, answer: PuzzleAnswer, state: PuzzleSta
 /** What one person has asked a player for. */
 export interface RequestRecord {
   person: string;
-  /** The fish they want now, or nothing. */
-  fish: string | null;
+  /** The fish they would like, any one of them. None until they are first asked. */
+  wants: readonly string[];
   /** How many they have had. */
   done: number;
-  /** When they ask again, in milliseconds since 1970. 0 for at once. */
-  restUntil: number;
+  /** When they said so, in milliseconds since 1970: a fish landed before that is not fresh. */
+  since: number;
 }
 
-/** A request as the page shows it, with what it pays. */
-export interface RequestView extends RequestRecord {
+/** A fish somebody would like, with what it pays. */
+export interface Wish {
+  fish: string;
   coins: number;
   xp: number;
 }
 
+/** What somebody asks for as the page shows it. */
+export interface RequestView {
+  person: string;
+  done: number;
+  wants: readonly Wish[];
+}
+
 export const newRequest = (person: string): RequestRecord => ({
   person,
-  fish: null,
+  wants: [],
   done: 0,
-  restUntil: 0,
+  since: 0,
 });
 
 /** The rarities somebody asks for once they have had so many. */
 export function requestRarities(rules: RequestRules, done: number): readonly string[] {
   return rules.rungs.filter(({ from }) => done >= from).at(-1)?.rarities ?? [];
 }
+
+/** Whether a fish was landed since somebody said what they would like. */
+export const isFresh = (
+  { landedAt = 0 }: { landedAt?: number },
+  { since }: Pick<RequestRecord, 'since'>,
+): boolean => landedAt >= since;
 
 /** The bait that comes with this delivery, the `done`-th, if any does. */
 export function requestGift(
@@ -667,6 +686,8 @@ export type QuestRequest =
   | { type: 'tell'; quest: string; part?: string }
   /** Shows them a fish from the bag, by its item's id. They only look. */
   | { type: 'show'; quest: string; part?: string; item: string }
+  /** Says something to somebody who has to be talked round, by the answer's id. */
+  | { type: 'persuade'; quest: string; answer: string }
   /** Says hello: the room notes the day, for what they say the next time. */
   | { type: 'greet'; person: string }
   | { type: 'use'; quest: string; spot: string }
@@ -679,8 +700,7 @@ export type QuestRequest =
   | { type: 'place'; place: string }
   /** Asks what somebody wants, hands it over, or says no to it. */
   | { type: 'request'; person: string }
-  | { type: 'deliver'; person: string }
-  | { type: 'pass'; person: string };
+  | { type: 'deliver'; person: string; fish: string };
 
 /**
  * Why nothing came of it. `away`: too far from the person or the thing.
@@ -747,6 +767,10 @@ export type QuestMessage =
   | ({ type: 'puzzle'; touched?: number; wrong?: true; solved?: true } & PuzzleView)
   /** A quest given up, as the player asked. */
   | { type: 'gaveUp'; quest: string }
+  /** What came of something said to somebody who has to be talked round. Once they are, `step` or `done` follows. */
+  | { type: 'persuaded'; quest: string; answer: string; as: 'on' | 'no' | 'won' }
+  /** What there is to be seen of the cases a player is on, and what they have seen and heard. */
+  | { type: 'cases'; cases: readonly CaseView[] }
   /** A step finished, with more to come, or one part of it. */
   | { type: 'step'; quest: string; part?: string }
   /** A quest finished, and what it paid. */
@@ -774,10 +798,8 @@ const ID = /^[a-z0-9-]{1,40}$/;
 /** A request from a browser, or nothing if it is not one. */
 export function readQuestRequest(value: unknown): QuestRequest | undefined {
   if (typeof value !== 'object' || value === null) return undefined;
-  const { type, quest, spot, puzzle, piece, person, place, passage, part, item } = value as Record<
-    string,
-    unknown
-  >;
+  const { type, quest, spot, puzzle, piece, person, place, passage, part, item, answer, fish } =
+    value as Record<string, unknown>;
   const isId = (id: unknown): id is string => typeof id === 'string' && ID.test(id);
   switch (type) {
     case 'take':
@@ -789,6 +811,8 @@ export function readQuestRequest(value: unknown): QuestRequest | undefined {
     case 'show':
       if (!isId(quest) || !isId(item) || (part !== undefined && !isId(part))) return undefined;
       return { type, quest, item, ...(part !== undefined && { part }) };
+    case 'persuade':
+      return isId(quest) && isId(answer) ? { type, quest, answer } : undefined;
     case 'use':
       return isId(quest) && isId(spot) ? { type, quest, spot } : undefined;
     case 'touch':
@@ -803,9 +827,9 @@ export function readQuestRequest(value: unknown): QuestRequest | undefined {
       return isId(place) ? { type, place } : undefined;
     case 'greet':
     case 'request':
-    case 'deliver':
-    case 'pass':
       return isId(person) ? { type, person } : undefined;
+    case 'deliver':
+      return isId(person) && isId(fish) ? { type, person, fish } : undefined;
     default:
       return undefined;
   }

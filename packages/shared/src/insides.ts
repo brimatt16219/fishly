@@ -1,4 +1,5 @@
 import type {
+  CrewId,
   DoorKind,
   DoorSide,
   Inside,
@@ -6,6 +7,7 @@ import type {
   Opens,
   PlacedRoom,
   RainId,
+  Rod,
   TimeOfDay,
 } from '@fishly/content';
 
@@ -35,13 +37,30 @@ export interface Done {
   dreams?: boolean;
   /** The rains they have let back in at the temple of Swelter. */
   rains?: readonly RainId[];
+  /** Their ranks with the crews of Lashings. */
+  ranks?: Readonly<Partial<Record<CrewId, number>>>;
   /** Whether they have said tonight's word at the old boat of Lanternquay. */
   word?: boolean;
+  /** The rods they own, for a door that asks to see one. */
+  rods?: readonly Pick<Rod, 'id' | 'soldIn'>[];
 }
 
+/** Whether a door that asks to see a rod would take this one. */
+export const isShown = (
+  { soldIn, rods = [] }: NonNullable<Opens['shows']>,
+  rod: Pick<Rod, 'id' | 'soldIn'>,
+): boolean => rods.includes(rod.id) || (soldIn !== undefined && rod.soldIn === soldIn);
+
 /** Whether a player has done what something asks for. */
-export function hasDone({ quest, found, time, dreams, rains, word }: Opens, done: Done): boolean {
+export function hasDone(
+  { quest, found, time, dreams, word, shows, ranks = {}, rains }: Opens,
+  done: Done,
+): boolean {
   const { records, places } = done;
+  if (shows && !done.rods?.some((rod) => isShown(shows, rod))) return false;
+  for (const [crew, least] of Object.entries(ranks)) {
+    if ((done.ranks?.[crew as CrewId] ?? 0) < least) return false;
+  }
   if (dreams && !done.dreams) return false;
   if (rains?.some((rain) => !done.rains?.includes(rain))) return false;
   if (word && !done.word) return false;

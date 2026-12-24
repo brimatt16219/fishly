@@ -4,6 +4,7 @@ import { FROST_PASSAGES, FROST_PUZZLES, FROST_QUESTS, FROST_REQUESTS } from './f
 import { CUP_QUESTS } from './insides/coralTale.ts';
 import { EAR_QUESTS } from './insides/emberTale.ts';
 import { FEN_TALE } from './insides/fenTale.ts';
+import { LASH_TALES } from './insides/lashTale.ts';
 import { QUAY_QUESTS } from './insides/quayTale.ts';
 import { UNDERSOLD_QUESTS } from './insides/undersoldTale.ts';
 import { STEPS } from './maps/coralSteps.ts';
@@ -1091,6 +1092,7 @@ export const QUESTS: readonly Quest[] = [
   ...NEAR_QUESTS,
   ...QUARTERHOLM_QUESTS,
   ...LASHINGS_QUESTS,
+  ...LASH_TALES,
   ...CREW_QUESTS,
   ...FAR_QUESTS,
   ...SLAGWATER_QUESTS,
@@ -1184,39 +1186,46 @@ export const REQUESTS: RequestRules = {
       person: 'petra',
       area: 'lanternquay',
       ask: [
-        'I have a buyer who will take nothing but a {fish}. I pay well over the stall for one.',
+        'Any one of these will do. Fresh, mind: landed since we spoke. I can tell. So can they.',
+        'I have three buyers, and each of them is sure that the other two are imaginary.',
       ],
-      thanks: ['The very thing. Come back in a while: somebody always wants something.'],
+      thanks: ['The very thing. The other two have changed their minds. They heard you coming.'],
     },
     {
       person: 'tamsin',
       area: 'open-sea',
-      ask: ['A ship is due that wants a {fish}. Do not ask me why. I never do.'],
+      ask: [
+        'A ship is due that will take any one of these. Do not ask me why. I never do.',
+        'Fresh, though. Landed after today. They are particular about it, for people with a ship like that.',
+      ],
       thanks: ['That will do nicely. There will be another ship. There is always another ship.'],
     },
     {
       person: 'marisol',
       area: 'coral-steps',
-      ask: ['The kitchen up the stair has asked for a {fish}. I will make it worth the climb.'],
-      thanks: ['Up the stair it goes. Rest a while, and I will hear what they want next.'],
+      ask: [
+        'The kitchen up the stair would like one of these, and will not say which. That is for you to say.',
+        'Straight out of the water, please. I will make it worth the climb.',
+      ],
+      thanks: [
+        'Up the stair it goes. They will have thought of something else before it gets there.',
+      ],
     },
     {
       person: 'posset',
       area: 'mistmere-fen',
       ask: [
-        'There are five for supper, and nothing will do but a {fish}. I pay three times what the stall does.',
+        'There are five for supper, and three of them have asked for something. One of these will settle it.',
+        'Fresh, dear. Not one that has been in a bag since Sunday. I pay three times what the stall does.',
       ],
-      thanks: [
-        'That will do nicely. Go and sit by the kettle. Somebody will want something else by and by.',
-      ],
+      thanks: ['That will do nicely. Go and sit by the kettle. The other two can have soup.'],
     },
     {
       person: 'perpetua',
       area: 'midway-isles',
       ask: [
-        'I have the pot on, and nothing for it but beans. If you should meet a {fish}, I would swap you.',
-        'We passed a {fish} on Tuesday and I had nothing to catch it with. Would you?',
-        'I have it on good authority that a {fish} is just the thing for roses.',
+        'I have the pot on, and nothing for it but beans. If you should meet any of these, I would swap you.',
+        'We passed all three on Tuesday, and I had nothing to catch them with. It would have to be a new one.',
       ],
       thanks: [
         'Oh, well done. You had to go back for it, too. We never can.',
@@ -1227,15 +1236,16 @@ export const REQUESTS: RequestRules = {
       person: 'maud',
       area: 'emberjaw-caldera',
       ask: [
-        'There is an order in for a {fish}, smoked on both sides. I pay three times what I give over the counter.',
-        'Somebody up in the back teeth has dreamt of a {fish} two nights running. Would you?',
+        'Somebody up in the back teeth has dreamt of one of these three nights running. Would you?',
+        'It has to be fresh, or it will not take the smoke. I pay three times what I give over the counter.',
       ],
       thanks: [
-        'One breath on this side, one breath on that. Lovely. They will be asking for another by and by.',
+        'One breath on this side, one breath on that. Lovely. They will be dreaming of another by tonight.',
       ],
     },
     ...FROST_REQUESTS,
   ],
+  shows: 3,
   pays: 3,
   // About what two and four ordinary casts bring.
   least: { common: 45, uncommon: 90 },
@@ -1245,7 +1255,6 @@ export const REQUESTS: RequestRules = {
     { from: 15, rarities: ['uncommon', 'rare', 'epic'] },
   ],
   gift: { every: 5, bait: { id: 'goldleaf-minnow', count: 5 } },
-  restMinutes: 10,
 };
 
 /** The way down from the pond into the Room Below, and up again. */

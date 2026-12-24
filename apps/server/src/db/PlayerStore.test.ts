@@ -451,15 +451,15 @@ describe.each([
   describe('a fish somebody asked for', () => {
     const wants = (fishId: string, done: number) => ({
       person: 'petra',
-      fish: fishId,
+      wants: [fishId, 'kelp-wrasse', 'pebble-perch'],
       done,
-      restUntil: 0,
+      since: Date.parse('2027-01-01T00:00:00Z'),
     });
     const rests = (done: number) => ({
       person: 'petra',
-      fish: null,
+      wants: [],
       done,
-      restUntil: Date.parse('2027-01-01T00:00:00Z'),
+      since: Date.parse('2027-01-01T00:00:00Z'),
     });
     const pay = { coins: 45, xp: 10 };
 

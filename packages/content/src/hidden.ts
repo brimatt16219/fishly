@@ -1,11 +1,13 @@
 import { BELLOWS_HATCH } from './bellows.ts';
 import { CALDERA_HIDDEN, CALDERA_TITLES } from './calderaQuests.ts';
+import { CAVE_HIDDEN } from './caves.ts';
 import { FROST_TITLES } from './frostGear.ts';
 import { FROST_HIDDEN, FROST_PLACE_TITLES } from './frostQuests.ts';
 import { HUNT_TITLES } from './huntGear.ts';
 import { CORAL_HIDDEN, CORAL_TITLES } from './insides/coralTale.ts';
 import { EAR_HIDDEN, EAR_TITLES } from './insides/emberTale.ts';
 import { FEN_WITHIN_HIDDEN, FEN_WITHIN_TITLES } from './insides/fenTale.ts';
+import { LASH_HIDDEN, LASH_TITLES } from './insides/lashTale.ts';
 import { QUAY_HIDDEN, QUAY_TITLES } from './insides/quayTale.ts';
 import { UNDERSOLD_HIDDEN, UNDERSOLD_TITLES } from './insides/undersoldTale.ts';
 import { LEVEL_TITLES } from './levelTitles.ts';
@@ -138,6 +140,7 @@ export const HIDDEN_PLACES: readonly HiddenPlace[] = [
   ...NEAR_HIDDEN,
   ...QUARTERHOLM_HIDDEN,
   ...LASHINGS_HIDDEN,
+  ...LASH_HIDDEN,
   ...FAR_HIDDEN,
   ...SLAGWATER_HIDDEN,
   ...BELLOWS_HIDDEN(BELLOWS_HATCH, JAW.tongue),
@@ -149,6 +152,7 @@ export const HIDDEN_PLACES: readonly HiddenPlace[] = [
   ...SEVEN_HIDDEN,
   ...TOAD_HIDDEN,
   ...EAR_HIDDEN,
+  ...CAVE_HIDDEN,
 ];
 
 /** Titles that are not for mastering a fish. Worn under the name, and chosen in the quest book. */
@@ -181,6 +185,7 @@ export const TITLES: readonly Title[] = [
   ...FROST_PLACE_TITLES,
   ...SWELTER_TITLES,
   ...LASHINGS_TITLES,
+  ...LASH_TITLES,
   ...EAR_TITLES,
   { id: 'sooty', name: 'Sooty', earn: { by: 'places', ids: ['humming-well'] } },
   { id: 'good-company', name: 'In Good Company', earn: { by: 'guildPoints', points: 1_000 } },

@@ -1,3 +1,4 @@
+import type { CrewId } from './crewTypes.ts';
 import type { HazardGround } from './hazardTypes.ts';
 import type { Fall } from './maps/coralSteps.ts';
 import type { Pool } from './maps/islets.ts';
@@ -43,8 +44,12 @@ export interface Opens {
   dreams?: true;
   /** All of these rains let back in at the temple of Swelter (`temple.ts`). */
   rains?: readonly RainId[];
+  /** The least rank with each crew of Lashings that is named. */
+  ranks?: Readonly<Partial<Record<CrewId, number>>>;
   /** Tonight's word said to whoever is behind it (`undersold.ts`): it holds until the next night. */
   word?: true;
+  /** A rod of the player's own that is sold there, or one of these: it is looked at and handed back. */
+  shows?: { soldIn?: AreaId; rods?: readonly string[] };
 }
 
 export interface InsideDoor {
@@ -103,6 +108,8 @@ export interface RoomLook {
   lampsLit?: number;
   /** What lies past the walls: near black, with some of the ruling colour in it. */
   dark: number;
+  /** Nothing lights it but the lamps that are carried and left there, so it may be as dark as it likes. */
+  ownLamp?: true;
   motes?: readonly Motes[];
   sounds?: readonly RoomSound[];
   /** What is underfoot, for footsteps. Stone if left out. */
@@ -123,6 +130,8 @@ export interface RoomPool {
   shines?: readonly { x: number; y: number; z: number }[];
   /** What water it is, and how it looks, follows from what its player has whispered (`dreams.ts`). */
   dreamt?: true;
+  /** It rises and sinks, so the page draws it by itself. Its height on the map is its highest. */
+  moves?: true;
 }
 
 /** The outlines of a room, which Blender builds its shell from. */
@@ -220,6 +229,8 @@ export interface Inside {
   of: string;
   /** The models of all its rooms are in one file, `inside-<pack>`, sent for near its first door. */
   pack: string;
+  /** From how near a door out in the world that file is sent for, in metres, if less far than usual: where every new player passes by. */
+  sentWithin?: number;
   rooms: readonly InsideRoom[];
   doors: readonly InsideDoor[];
 }

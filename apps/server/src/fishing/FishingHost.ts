@@ -36,10 +36,12 @@ import {
   masteryTier,
   mayCastInto,
   pageFinished,
+  pickCall,
   quickReels,
   type ReelResult,
   type ReelSetup,
   type ReelState,
+  refusedHere,
   remembers,
   replayReel,
   rollCatch,
@@ -119,6 +121,9 @@ export interface Water {
   poured?: number;
   /** It came down beside a fish that swims by, of this outline, which turns to it. */
   seen?: OutlineId;
+  /** Fish on their way that are here today, by id, and the outlines of schools about the bobber. */
+  visitors?: readonly string[];
+  prey?: readonly OutlineId[];
   /** A great fish is what takes the hook here. */
   hunt?: GreatWater;
   /** A coat that whoever fishes here may get, which somebody's rod left in it. */
@@ -336,6 +341,8 @@ export class FishingHost {
   /** Catches of each species since its last Shiny one, by fish id. */
   private readonly sinceShiny = new Map<string, number>();
   /** Clean catches in a row, for gear that lives by them. */
+  /** What was called out last, so that it is not said twice running. */
+  private call: number | undefined;
   private run = 0;
   /** The last bite was let go by, for gear that answers only a second knock. */
   private knocked = false;
@@ -489,6 +496,11 @@ export class FishingHost {
     // Before anything is rolled or taken: the bait, the wait and the run of clean catches are kept.
     if (!mayCastInto(this.rod, water.liquid ?? 'water')) {
       send({ type: 'refused', reason: WOULD_BURN });
+      return;
+    }
+    const refused = refusedHere(content, this.rod.id, water);
+    if (refused) {
+      send({ type: 'refused', reason: refused });
       return;
     }
     const seed = this.options.seed();
@@ -788,8 +800,18 @@ export class FishingHost {
     const gold =
       slagOf(content.rules, water.liquid ?? 'water', seed) ||
       swallowedBy(content.market, water.area, seed);
+    const species = content.fish.find(({ id }) => id === fish.fishId);
+    const { daft } = worn.bait ?? {};
+    const { liquid } = water;
+    const landed = { ...first, ...(other && { second: other }) };
+    const call =
+      species &&
+      pickCall(species, landed, { time, weather, liquid, daft }, content.variants, seed, this.call);
+    this.call = call ?? this.call;
     const caught: CaughtFish = {
       ...first,
+      ...(call !== undefined && { call }),
+      ...(daft && { daft }),
       ...(gold > 0 && { gold }),
       ...(found.length > 0 && { found }),
       ...(other && { second: other }),
@@ -877,6 +899,7 @@ export class FishingHost {
     const rolled = rollVariant(
       content,
       {
+        fishId: fish.fishId,
         area: water.area,
         time: water.time,
         weather: water.weather,

@@ -23,7 +23,8 @@ export const MOTHWICK_WOOD_SECRETS: Readonly<Record<string, FishSecret>> = {
   paperfin: {
     habitats,
     share: 1,
-    prefers: { bait: ['paper-moth'] },
+    prefers: { weather: ['clear', 'wind'], bait: ['paper-moth'] },
+    even: ['weather'],
     fight: { behaviours: ['drifter', 'darter'], tempo: 0.5, stamina: 0.35 },
   },
   wickwhisker: {

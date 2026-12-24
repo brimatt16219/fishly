@@ -22,6 +22,7 @@ import { BOOK } from './book.ts';
 import { BOSSES } from './bosses.ts';
 import { SLEEPER } from './caldera.ts';
 import { CAST_RULES } from './cast.ts';
+import { CAVES } from './caves.ts';
 import { CHARMS } from './charms.ts';
 import { BEDS } from './cinderbloom.ts';
 import { CUPS } from './cups.ts';
@@ -54,6 +55,7 @@ import { PAST_FOLK } from './past.ts';
 import { CREW_RULES } from './places/crews/crews.ts';
 import { HAGGLE } from './places/crews/haggle.ts';
 import { PARROT } from './places/crews/people.ts';
+import { CASES } from './plates.ts';
 import { POUR } from './pour.ts';
 import { PASSAGES, PUZZLES, QUESTS, REQUESTS } from './quests.ts';
 import { RAFTMARKET } from './raftmarket.ts';
@@ -77,6 +79,7 @@ import { FROST_ODDS } from './secret/frost.ts';
 import { FROSTSPIRE_REACH_SECRETS } from './secret/frostspireReach.ts';
 import { GLASSWRACK_SECRETS } from './secret/glasswrack.ts';
 import { GREAT_FISH_SECRETS } from './secret/greatFish.ts';
+import { HUNTERS } from './secret/hunters.ts';
 import { HUNT_SECRETS } from './secret/hunts.ts';
 import { KETTLE_ROCK_SECRETS } from './secret/kettleRock.ts';
 import { KITEHOOK_BLUFF_SECRETS } from './secret/kitehookBluff.ts';
@@ -91,14 +94,17 @@ import { MISTMERE_WITHIN_SECRETS } from './secret/mistmereWithin.ts';
 import { MOTHWICK_WOOD_SECRETS } from './secret/mothwickWood.ts';
 import { CATCH_ODDS } from './secret/odds.ts';
 import { OFF_THE_TOP_SECRETS } from './secret/offTheTop.ts';
+import { ONE_ROOT_SECRETS } from './secret/oneRoot.ts';
 import { OPEN_PALM_SECRETS } from './secret/openPalm.ts';
 import { OPEN_SEA_SECRETS } from './secret/openSea.ts';
 import { PASSER_ODDS } from './secret/passers.ts';
+import { PERSUASIONS } from './secret/persuasions.ts';
 import { POT_LUCK_SECRETS } from './secret/potLuck.ts';
 import { PUZZLE_ANSWERS } from './secret/puzzles.ts';
 import { QUARTERHOLM_SECRETS } from './secret/quarterholm.ts';
 import { QUICK_WATERS } from './secret/quickWaters.ts';
 import { RAFTMARKET_SECRETS } from './secret/raftmarket.ts';
+import { RIDDLES } from './secret/riddles.ts';
 import { ROOM_BELOW_SECRETS } from './secret/roomBelow.ts';
 import { CATCH_RULES } from './secret/rules.ts';
 import { SCULLERY_SECRETS } from './secret/scullery.ts';
@@ -115,6 +121,8 @@ import { SWELTER_CAVE_SECRETS } from './secret/swelterCave.ts';
 import { SWELTER_HUFF_SECRETS } from './secret/swelterHuff.ts';
 import { TOADSTOOLS_SECRETS } from './secret/toadstools.ts';
 import { UNDERSOLD_SECRETS } from './secret/undersold.ts';
+import { UNPAID_BILL_SECRETS } from './secret/unpaidBill.ts';
+import { TRAVELLER_ODDS, WAYFARER_SECRETS } from './secret/wayfarers.ts';
 import { WEATHER_ODDS } from './secret/weather.ts';
 import { WEIGHHOUSE_SECRETS } from './secret/weighhouse.ts';
 import { WHISTLING_ARCHES_SECRETS } from './secret/whistlingArches.ts';
@@ -126,11 +134,14 @@ import { CRUST } from './slagwaterCut.ts';
 import { SOCIAL } from './social.ts';
 import { STOPCLOCK } from './stopclock.ts';
 import { TEMPLE } from './temple.ts';
+import { FOLLOWERS, INNS, KNOWERS, WALKERS } from './townLife.ts';
 import { TOWNS } from './towns.ts';
 import { TOWNSFOLK } from './townsfolk.ts';
 import { NETS, TRAPS } from './traps.ts';
+import { TRAVELS } from './travellers.ts';
 import type { Content, FishSecret } from './types.ts';
 import { MARKET } from './undersold.ts';
+import { UNPAID_BILL } from './unpaidBill.ts';
 import { VARIANTS } from './variants.ts';
 import { WEATHER } from './weather.ts';
 import { WEEK } from './week.ts';
@@ -191,7 +202,9 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...EMBERJAW_WITHIN_SECRETS,
   ...LOW_HARBOUR_SECRETS,
   ...UNDERSOLD_SECRETS,
+  ...ONE_ROOT_SECRETS,
   ...OPEN_SEA_SECRETS,
+  ...WAYFARER_SECRETS,
   ...POT_LUCK_SECRETS,
   ...OFF_THE_TOP_SECRETS,
   ...WINDFALL_ORCHARD_SECRETS,
@@ -201,6 +214,7 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...TOADSTOOLS_SECRETS,
   ...QUARTERHOLM_SECRETS,
   ...LASHINGS_SECRETS,
+  ...UNPAID_BILL_SECRETS,
   ...WHISTLING_ARCHES_SECRETS,
   ...DAWDLER_SECRETS,
   ...DRIZZLE_END_SECRETS,
@@ -256,12 +270,16 @@ export const CONTENT: Content = {
   shoals: SHOAL_RULES,
   lights: DRIFTING_LIGHTS,
   quickWaters: QUICK_WATERS,
+  riddles: RIDDLES,
   isles: ISLES,
   sleeper: SLEEPER,
   shadows: SHADOWS,
   shadowOdds: SHADOW_ODDS,
   passers: PASSERS,
   passerOdds: PASSER_ODDS,
+  hunters: HUNTERS,
+  travels: TRAVELS,
+  travellerOdds: TRAVELLER_ODDS,
   hold: HOLD_RULES,
   crust: CRUST,
   pour: POUR,
@@ -291,7 +309,11 @@ export const CONTENT: Content = {
   homes: HOMES,
   dreams: DREAMS,
   market: MARKET,
+  caves: CAVES,
   lamps: LAMP_ROUND,
+  bill: UNPAID_BILL,
+  cases: CASES,
+  persuasions: PERSUASIONS,
   titles: TITLES,
   social: SOCIAL,
   guilds: GUILDS,
@@ -315,6 +337,10 @@ export const CONTENT: Content = {
   towns: TOWNS,
   jobs: JOBS,
   post: POST,
+  inns: INNS,
+  knowers: KNOWERS,
+  walkers: WALKERS,
+  followers: FOLLOWERS,
   hazards: HAZARDS,
   crews: CREW_RULES,
   haggle: HAGGLE,

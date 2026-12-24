@@ -108,10 +108,11 @@ describe('the ring of Lashings', () => {
     const near = ({ x, z }: { x: number; z: number }) =>
       Math.hypot(x - place.x, z - place.z) < place.radius;
     const folk = TOWNSFOLK.people.filter(near);
-    expect(folk).toHaveLength(10);
+    expect(folk).toHaveLength(11);
     for (const person of folk) expect(gets(person, person.reach * 0.8), person.id).toBe(true);
     for (const shop of SHOPS.merchants.filter(near)) expect(gets(shop, 0.6)).toBe(true);
-    const hidden = HIDDEN_PLACES.filter(({ island }) => island === place.id);
+    // What lies within it is on floors of its own (`insides.test.ts`).
+    const hidden = HIDDEN_PLACES.filter((spot) => spot.island === place.id && near(spot));
     expect(hidden).toHaveLength(4);
     for (const spot of hidden) expect(gets(spot, spot.reach * 0.7), spot.id).toBe(true);
     const corks = QUESTS.find(({ id }) => id === 'three-corks')?.steps[0]?.task;

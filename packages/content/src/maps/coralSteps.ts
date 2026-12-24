@@ -22,6 +22,7 @@ import type { Corner, Placement } from '../types.ts';
 import shape from './coralSteps.json' with { type: 'json' };
 import { edgeWalls, type Opening, postWall, sideWalls } from './edges.ts';
 import footprintsData from './footprints.json' with { type: 'json' };
+import { innThings } from './innThings.ts';
 import { postThings } from './postThings.ts';
 import { DECK, insideOutline, placements, type Row, SAND, scatter } from './rows.ts';
 
@@ -211,6 +212,7 @@ const RISERS: readonly Row[] = [
 
 const BEACH: readonly Row[] = [
   ...postThings('coral-steps'),
+  ...innThings('coral-steps'),
   ['landing-bell', -25, SAND, 28.6, -10],
   ['god-buckle', BUCKLE.x, SAND, BUCKLE.z],
   ['signpost', -21.8, SAND, 25.6, 30],
@@ -257,6 +259,8 @@ const BEACH: readonly Row[] = [
 ];
 
 const STEP_ONE: readonly Row[] = [
+  // The way down to the Borrowed Light, in the riser (`insides/caveInsides.ts`).
+  ['light-door', -34.7, ONE, 1.9, 0],
   // Stalls on the green side of the village, under the lamps.
   ['step-stall', -13.4, ONE, 6.2, 0, 0],
   ['step-stall', -8.6, ONE, 6.2, 0, 1],
@@ -595,6 +599,7 @@ export const CORAL_STEPS_BLOCKING: Readonly<Record<string, number>> = {
   palm: 0.5,
   bougainvillea: 0.6,
   'step-stall': 0.95,
+  'light-door': 1,
   'nursery-rack': 0.95,
   'parasol-table': 0.4,
   'rope-lift': 0.5,

@@ -118,6 +118,49 @@ function rollRare(
   return undefined;
 }
 
+const settled = new WeakMap<Content, Record<HalfDay, ReadonlyMap<Weather, number>>>();
+
+/**
+ * How often each weather is there in each half of the day, over a long time: the turns of
+ * `turnWeather` followed until they settle. Server only, as the odds are.
+ */
+export function weatherShares(content: Content): Record<HalfDay, ReadonlyMap<Weather, number>> {
+  const known = settled.get(content);
+  if (known) return known;
+  const { ordinary, rare } = content.weatherOdds;
+  const plain = Object.entries(ordinary) as [OrdinaryWeather, number][];
+  // The forecast goes by itself: only clear weather comes twice running in it.
+  let due = new Map<Weather, number>(plain.map(([id]) => [id, 1 / plain.length]));
+  for (let i = 0; i < 60; i++) {
+    const next = new Map<Weather, number>();
+    for (const [before, often] of due) {
+      const may = plain.filter(([id]) => id === 'clear' || id !== before);
+      const all = may.reduce((sum, [, share]) => sum + share, 0);
+      for (const [id, share] of may) next.set(id, (next.get(id) ?? 0) + (often * share) / all);
+    }
+    due = next;
+  }
+  const found: Record<HalfDay, ReadonlyMap<Weather, number>> = { day: due, night: due };
+  for (let i = 0; i < 20; i++) {
+    for (const half of ['night', 'day'] as const) {
+      const before = found[half === 'day' ? 'night' : 'day'];
+      const now = new Map<Weather, number>();
+      let left = 1;
+      for (const { id } of content.weather.kinds) {
+        const odds = rare[id as RareWeather];
+        if (!odds || odds.half !== half) continue;
+        const after = odds.after?.reduce((sum, one) => sum + (before.get(one) ?? 0), 0) ?? 1;
+        now.set(id, odds.chance * after);
+        left -= odds.chance * after;
+      }
+      for (const [id, share] of due) now.set(id, share * left);
+      found[half] = now;
+    }
+  }
+  settled.set(content, found);
+  return found;
+}
+
 export interface SeasonNow {
   season: Season;
   next: Season;

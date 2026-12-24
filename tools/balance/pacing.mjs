@@ -204,9 +204,11 @@ for (const written of CONTENT_AREAS) {
     const played = await playAll(asked);
     console.log(`\nEach water with the ${best.name}.`);
     console.table(
-      asked.map(({ wait, habitats: [{ name }] }, i) => {
+      asked.flatMap(({ wait, habitats: [{ name }] }, i) => {
+        // A water that is only there now and then, such as a pour, has nothing at any other time.
+        if (!played[i]) return [];
         const { rod: water, ...numbers } = rowOf(name, played[i].fresh);
-        return { water: wait === 1 ? water : `${water}, ${when}`, ...numbers };
+        return [{ water: wait === 1 ? water : `${water}, ${when}`, ...numbers }];
       }),
     );
     console.log(howSure(played));
