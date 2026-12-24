@@ -6,7 +6,7 @@ in bobbers.py and rods.py are.
 import math
 
 from kit import model
-from rods import grip, length, reel, ring_on, rod, shaft
+from rods import bent, grip, length, plate, reel, ring_on, rod, shaft, stick
 
 
 @model("bobber-little-brolly", "bobbers", variants=2, sits="water")
@@ -50,18 +50,22 @@ def candle_stub(m, v):
 
 @rod("pothook-rod")
 def pothook(m, v):
-    """A pot-hook of black iron drawn out into a rod, its notches still there, its end still red."""
-    shaft(m, 0.066, 0.05, ["iron", "clothGrey", "iron"], pieces=6)
+    """A pot-hook of black iron drawn out into a rod, its notches still there, its end still red, and the kettle."""
+    shaft(m, 0.062, 0.05, ["iron", "clothGrey"], z1=1.66, pieces=5, sides=5)
     grip(m, "door", 0.075)
     ring_on(m, 0.12, "kilnBrick", 0.095, 0.07)
     # The notches a kettle was hung by, higher or lower over the fire.
-    for i in range(5):
+    for i in range(4):
         z = 0.42 + i * 0.17
-        m.pyramid(0.07, 0.13, 0.12).at(0, 0.05, z).tilt(x=-28).paint("clothGrey" if i % 2 else "iron")
+        plate(m, [(z, 0.03), (z + 0.17, 0.03), (z + 0.03, 0.2)], "clothGrey" if i % 2 else "iron", 0.09)
     # The crook at the butt that went over the bar.
-    for x, y, z in ((0, 0.0, -0.3), (0, 0.08, -0.38), (0, 0.18, -0.4), (0, 0.27, -0.34), (0, 0.3, -0.24)):
-        m.box(0.09, 0.12, 0.12).at(x, y - 0.06, z).paint("iron")
+    bent(m, [(-0.26, 0), (-0.4, 0.08), (-0.42, 0.22), (-0.32, 0.31), (-0.2, 0.28)], "iron", 0.06)
+    # The kettle, which nobody has had the heart to take off.
+    stick(m, (1.26, 0), (1.26, -0.12), "iron", 0.048)
+    m.lathe([(0.1, 0), (0.18, 0.06), (0.18, 0.16), (0.09, 0.25)], 8).at(0, -0.44, 1.26).paint("brass")
+    m.ball(0.04).at(0, -0.2, 1.26).paint("door")
+    stick(m, (1.4, -0.34), (1.56, -0.2), "brass", 0.056, 0.046)
     # Still warm at the far end.
-    length(m, 0.058, 0.05, 1.62, 1.8, "canvasRed")
-    length(m, 0.056, 0.046, 1.78, 1.9, "coralOrange")
-    reel(m, "kilnBrick", "brass", 0.125, 0.24, -0.16)
+    length(m, 0.058, 0.05, 1.64, 1.8, "canvasRed", 5)
+    length(m, 0.056, 0.046, 1.78, 1.9, "coralOrange", 5)
+    reel(m, "kilnBrick", "brass", 0.11, 0.22, -0.14)

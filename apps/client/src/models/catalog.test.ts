@@ -197,11 +197,11 @@ describe('the model files', () => {
             expect(lowY).toBeGreaterThanOrEqual(hangs ? -0.6 : -0.2);
             expect(lowY).toBeLessThanOrEqual(0.01);
           } else if (model.group === 'rods') {
-            // Held at the origin, its tip exactly where the line leaves it.
+            // Held at the origin, its tip exactly where the line leaves it. `rodShapes.test.ts` holds its shape.
             expect(lowZ).toBeGreaterThanOrEqual(-0.5);
             expect(highZ).toBeCloseTo(1.9, 2);
             for (const value of [lowX, highX, lowY, highY]) {
-              expect(Math.abs(value)).toBeLessThanOrEqual(0.45);
+              expect(Math.abs(value)).toBeLessThanOrEqual(0.5);
             }
           } else if (model.group === 'ithmere') {
             // Hung on the serpent's own joints, a body's radius being one metre.

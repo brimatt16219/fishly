@@ -15,7 +15,7 @@ import math
 import os
 
 from kit import grow, model
-from rods import grip, reel, ring_on, rod, shaft
+from rods import grip, length, plate, reel, ring_on, rod, shaft
 
 _DATA = os.path.join(
     os.path.dirname(os.path.abspath(__file__)),
@@ -297,18 +297,20 @@ def weathercock(m, v):
 
 @rod("windpipe-rod")
 def windpipe(m, v):
-    """A pipe of bronze and bone with finger holes all the way down, and five short pipes under it."""
-    shaft(m, 0.06, 0.044, ["bronze", "ivoryLight", "bronze", "ivoryLight", "bronze", "ivoryLight", "bronze"], pieces=7)
+    """A pipe of bronze and bone, the rest of the pipes hung under it from long to short, and a scarf that always blows."""
+    shaft(m, 0.06, 0.044, ["bronze", "ivoryLight"], pieces=7, sides=5)
     grip(m, "clothPurple", 0.06)
     ring_on(m, -0.28, "brass", 0.08, 0.06)
-    reel(m, "bronzeDark", "coralYellow", 0.105)
+    reel(m, "bronzeDark", "coralYellow", 0.09)
+    for i in range(3):
+        m.box(0.06, 0.03, 0.06).at(0, 0.04, 0.6 + i * 0.26).paint("bogWood")
+    # The pipes, the longest nearest the hand.
     for i in range(6):
-        m.box(0.05, 0.03, 0.06).at(0, 0.045, 0.56 + i * 0.2).paint("bogWood")
-    # The small pipes, hung in a row, the longest nearest the hand.
-    for i in range(5):
-        long = 0.34 - i * 0.05
-        m.cylinder(0.04, long, 5).at(0, -0.05 - long, 0.52 + i * 0.1).paint("brass" if i % 2 else "bronze")
-    m.box(0.05, 0.04, 0.54).at(0, -0.1, 0.72).paint("coralYellow")
-    # A scrap of scarf at the tip, always blowing.
-    m.box(0.03, 0.09, 0.22).at(0.05, -0.02, 1.68).paint("coralYellow")
-    m.box(0.03, 0.07, 0.14).at(0.1, -0.01, 1.56).paint("canvasRed")
+        long = 0.42 - i * 0.055
+        m.box(0.09, long, 0.09).at(0, -0.04 - long, 0.5 + i * 0.13).paint("brass" if i % 2 else "bronze")
+    m.box(0.13, 0.07, 0.8).at(0, -0.15, 0.82).paint("coralYellow")
+    # The scarf, tied near the tip.
+    ring_on(m, 1.66, "canvasRed", 0.075, 0.09, 5)
+    wave = [((1.68, 0.02), (1.58, 0.02)), ((1.58, 0.24), (1.46, 0.16)), ((1.32, 0.3), (1.3, 0.17)), ((1.08, 0.38), (1.02, 0.26)), ((0.8, 0.36), (0.84, 0.22))]
+    for i, ((a, b), (c, d)) in enumerate(zip(wave, wave[1:])):
+        plate(m, [a, c, d, b], "canvasRed" if i % 2 else "coralYellow", 0.07)

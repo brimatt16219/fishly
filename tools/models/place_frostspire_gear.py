@@ -11,7 +11,7 @@ from kit import model
 from place_frostspire import group_of
 from place_frostspire_climb import oval
 from place_frostspire_insides import MARROW, RIBS as RIB_ROOMS
-from rods import BUTT, TIP, grip, length, reel, ring_on, rod, shaft
+from rods import BUTT, TIP, bent, grip, length, plate, reel, ring_on, rod, shaft, stick
 
 
 def of(part):
@@ -31,106 +31,119 @@ def floats(name):
 
 @rod("sledge-runner-rod")
 def sledge_runner(m, v):
-    """The runner of a sledge, steel below and red above, curled up at the front, with a bell."""
-    shaft(m, 0.062, 0.044, ["feltRed", "feltRed", "canvas", "feltRed", "feltRed", "feltRed"], pieces=6, sides=4)
-    for i in range(7):
-        z0, z1 = 0.24 + i * 0.22, 0.24 + (i + 1) * 0.22
-        length(m, 0.034, 0.034, z0, z1, "fishSilver" if i % 2 else "ice", 4, 0, -0.07 + i * 0.004, 0, -0.066 + i * 0.004)
-    # The curl, over the hand.
-    points = [(0.06, 0.2), (0.17, 0.1), (0.25, -0.04), (0.23, -0.18), (0.12, -0.22), (0.06, -0.13)]
-    for (y0, z0), (y1, z1) in zip(points, points[1:]):
-        length(m, 0.04, 0.04, z0, z1, "feltRed", 4, 0, y0, 0, y1)
-    m.ball(0.06, 1).at(0, 0.0, 0.62).paint("brass")
-    m.ball(0.05, 1).at(0, -0.17, 0.62).paint("sunGold")
+    """A small sledge on its way: the seat is the rod, the runner is steel, and it curls up at the front."""
+    shaft(m, 0.06, 0.046, ["feltRed", "feltRed", "canvas"], pieces=6, sides=4)
+    # The runner under it, on three legs.
+    runner = [(0.4, -0.34), (0.72, -0.36), (1.04, -0.36), (1.34, -0.34), (1.58, -0.24), (1.72, -0.06), (1.74, 0.16), (1.62, 0.32), (1.46, 0.3), (1.42, 0.18)]
+    bent(m, runner, ["fishSilver", "ice", "fishSilver", "ice", "fishSilver", "feltRed", "feltRed", "feltRed", "feltRed"], 0.056)
+    for z in (0.5, 0.88, 1.26):
+        stick(m, (z, 0), (z, -0.34), "woodPale", 0.056)
+    # Slats to sit on, and a bell to be got out of the way of.
+    for z in (0.5, 0.69, 0.88, 1.07, 1.26):
+        m.box(0.24, 0.05, 0.12).at(0, 0.05, z).paint("woodPale")
+    m.ball(0.075, 1).at(0, 0.08, 1.46).paint("sunGold")
     grip(m, "furPale", 0.062)
     for z in (-0.2, 0.0):
         ring_on(m, z, "feltBlue", 0.068, 0.05)
-    reel(m, "iron", "feltRed", 0.12, 0.26, -0.17)
+    reel(m, "iron", "feltRed", 0.1, 0.18, -0.14)
 
 
 @rod("shinbone-rod")
 def shinbone(m, v):
     """A long small bone, knuckled at both ends, bound in red where it was broken, and set very well."""
-    shaft(m, 0.075, 0.046, ["boneOld", "ivoryLight", "boneOld", "ivoryLight", "boneOld", "boneOld"], pieces=6, sides=6)
-    for x, y in ((-0.06, 0.04), (0.06, 0.04), (0, -0.05)):
-        m.ball(0.085, 1).at(x, y - 0.08, BUTT).paint("ivoryLight")
-    for x in (-0.035, 0.035):
-        m.ball(0.06, 1).at(x, -0.06, TIP - 0.1).paint("ivoryLight")
-    for i in range(4):
-        ring_on(m, 0.74 + i * 0.075, "feltRed" if i % 2 == 0 else "canvas", 0.084 - i * 0.002, 0.06)
+    shaft(m, 0.09, 0.075, ["boneOld", "ivoryLight"], z1=1.26, pieces=4)
+    length(m, 0.075, 0.13, 1.26, 1.44, "ivoryLight")
+    for y in (-0.22, 0.22):
+        m.ball(0.19, 1).at(0, y - 0.19, 1.54).paint("ivoryLight")
+        m.ball(0.12, 1).at(0, y * 0.55 - 0.12, BUTT - 0.04).paint("ivoryLight")
+    length(m, 0.06, 0.044, 1.5, TIP, "boneOld", 5)
+    # The splint, on the side that broke, and what holds it on.
+    stick(m, (0.5, 0.15), (1.1, 0.15), "woodPale", 0.062)
+    for z, color in ((0.6, "feltRed"), (1.0, "feltRed")):
+        ring_on(m, z, color, 0.15, 0.13)
+        plate(m, [(z - 0.04, 0.18), (z + 0.1, 0.18), (z + 0.02, 0.34)], color, 0.08)
     grip(m, "bootLeather", 0.07, z0=-0.2)
-    ring_on(m, 0.16, "brass", 0.082, 0.05)
-    # The splint.
-    length(m, 0.028, 0.028, 0.6, 1.2, "woodPale", 4, 0.0, 0.085, 0.0, 0.08)
-    reel(m, "boneOldShade", "feltRed", 0.13, 0.28, -0.18)
+    ring_on(m, 0.16, "brass", 0.1, 0.05)
+    reel(m, "boneOldShade", "feltRed", 0.11, 0.24, -0.16)
 
 
 @rod("clearpane-rod")
 def clearpane(m, v):
-    """Ice, as clear as a pane, with six small windows along it and the light of another hour in each."""
-    shaft(m, 0.06, 0.042, ["iceSheet", "moonlight", "iceBlue"], pieces=9, sides=6)
-    for i, colour in enumerate(("coralYellow", "coralOrange", "lampRose", "skyMelt", "marrowGlow")):
-        z = 0.42 + i * 0.3
-        m.box(0.15 - i * 0.012, 0.15 - i * 0.012, 0.05).tilt(z=45).at(0, -0.1 + i * 0.008, z).paint("moonlight")
-        m.box(0.09 - i * 0.008, 0.09 - i * 0.008, 0.08).tilt(z=45).at(0, -0.06 + i * 0.005, z).paint(colour).use("flame")
-    for a in range(3):
-        with m.group() as shard:
-            m.pyramid(0.07, 0.24, 0.05).paint("iceSheet")
-        shard.tilt(x=-60, z=a * 120).at(0, 0, 0.12)
+    """Ice, as clear as a pane, and at its end the window itself, with another hour behind some of its lights."""
+    shaft(m, 0.058, 0.046, ["iceSheet", "moonlight", "iceBlue"], pieces=6, sides=5)
+    # Two of its panes hold another time of day. The others are open, so that one sees through.
+    low, high, tall = 0.96, 1.68, 0.38
+    middle = (low + high) / 2
+    for z0, z1, y0, y1, colour in (
+        (low, middle, 0, tall, "coralYellow"),
+        (middle, high, -tall, 0, "marrowGlow"),
+    ):
+        plate(m, [(z0, y0), (z1, y0), (z1, y1), (z0, y1)], colour, 0.06).use("flame")
+    # The frame, its cross, and a sill at the foot.
+    for z in (low, middle, high):
+        stick(m, (z, -tall), (z, tall), "moonlight", 0.062)
+    for y in (-tall, tall):
+        stick(m, (low - 0.05, y), (high + 0.05, y), "moonlight", 0.062)
+    m.box(0.2, 0.06, 0.8).at(0, -tall - 0.09, middle).paint("iceBlue")
+    # Ice that came with it.
+    for z, long in ((0.6, 0.16), (0.72, 0.24), (0.84, 0.14)):
+        plate(m, [(z - 0.05, -0.02), (z + 0.05, -0.02), (z, -0.02 - long)], "iceSheet", 0.08)
     grip(m, "iceDeep", 0.055)
     ring_on(m, -0.24, "marrowGlow", 0.07, 0.05)
-    reel(m, "iceBlue", "moonlight", 0.13, 0.24, -0.17)
+    reel(m, "iceBlue", "moonlight", 0.11, 0.22, -0.15)
 
 
 @rod("slowfrost-rod")
 def slowfrost(m, v):
     """
-    A dark rod that frost has been climbing since the day it was made: fern upon
-    fern of it, thicker toward the tip, with something slow and blue in its heart.
+    A dark rod that frost has been climbing since the day it was made: one great fern of it, frond upon frond,
+    with something slow and blue in its heart.
     """
-    shaft(m, 0.064, 0.05, ["inkIndigo", "nightIce", "inkIndigo", "nightIceLight", "nightIce", "iceBlue", "iceSheet"], pieces=7)
-    # Ferns of frost, in pairs, which lean forward.
-    for i in range(8):
-        z = 0.4 + i * 0.18
-        long = 0.12 + i * 0.016
-        for s in (-1, 1):
-            m.loft([[(0, 0.03, z - 0.03), (0, 0.03, z + 0.03), (0, 0.06, z)], [(s * long, 0.06 + 0.02 * (i % 2), z + 0.14)] * 3]).paint("moonlight" if i % 2 else "iceSheet")
-        if i % 2 == 0:
-            m.loft([[(-0.02, 0.04, z - 0.03), (0.02, 0.04, z - 0.03), (0, 0.04, z + 0.05)], [(0, 0.06 + long, z + 0.1)] * 3]).paint("moonlight")
-    # The heart, in a cage of ice at the hand.
-    m.ball(0.1, 1).at(0, 0.0, 0.2).paint("marrowGlow").use("flame")
-    for a in range(4):
+    shaft(m, 0.064, 0.046, ["inkIndigo", "nightIce", "nightIceLight", "iceBlue", "iceSheet"], pieces=5, sides=5)
+    # The fern, its fronds longest in the middle, all leaning forward.
+    for i, long in enumerate((0.3, 0.42, 0.46, 0.4, 0.3, 0.18)):
+        z = 0.5 + i * 0.19
+        color = "moonlight" if i % 2 else "iceSheet"
+        for side in (-1, 1):
+            tip = (z + 0.2, side * long)
+            plate(m, [(z - 0.07, 0), (z + 0.07, 0), tip], color, 0.08, side * 0.02)
+            if long > 0.35:
+                plate(m, [(z + 0.06, side * long * 0.5), (z + 0.12, side * long * 0.66), (z + 0.25, side * long * 0.55)], "iceBlue", 0.07, side * 0.02)
+    # The heart, and one like it at the end.
+    m.ball(0.11, 1).at(0, -0.09, 0.3).paint("marrowGlow").use("flame")
+    for a in range(3):
         with m.group() as bar:
-            m.box(0.03, 0.06, 0.34).at(0, 0.1, 0).paint("iceSheet")
-        bar.tilt(z=a * 90 + 45).at(0, 0.02, 0.2)
-    m.pyramid(0.12, 0.25, 0.12).tilt(x=-90).at(0, 0, BUTT + 0.04).paint("iceBlue")
+            m.box(0.04, 0.07, 0.3).at(0, 0.1, 0).paint("iceSheet")
+        bar.tilt(z=a * 120).at(0, 0.02, 0.3)
+    m.ball(0.07, 1).at(0, -0.07, TIP - 0.13).paint("marrowGlow").use("flame")
+    # A shard of the lake for a butt.
+    m.pyramid(0.14, 0.24, 0.14).tilt(x=-90).at(0, 0, BUTT + 0.04).paint("iceBlue")
     grip(m, "eye", 0.058)
     for z in (-0.18, -0.02):
-        ring_on(m, z, "fishSilver", 0.068, 0.04)
-    for x, long in ((-0.05, 0.16), (0.02, 0.24), (0.07, 0.13)):
-        m.cone(0.025, long, 4).tilt(x=180).at(x, -0.04, 1.0 + x * 3).paint("ice")
-    m.ball(0.055, 1).at(0, -0.055, TIP - 0.05).paint("marrowGlow").use("flame")
-    reel(m, "nightIceDark", "marrowGlow", 0.14, 0.34, -0.19)
+        ring_on(m, z, "fishSilver", 0.068, 0.04, 5)
+    reel(m, "nightIceDark", "marrowGlow", 0.11, 0.24, -0.2)
 
 
 @rod("fortieth-step-rod")
 def fortieth_step(m, v):
-    """An old climber's rod: an ice axe for a butt, forty notches, a grip by Ottmar, and a very small lamp."""
-    shaft(m, 0.066, 0.045, ["plankDark", "plank", "plankDark", "plank", "plankDark", "plank"], pieces=6)
-    for i in range(10):
-        ring_on(m, 0.52 + i * 0.12, "sunGold" if i == 9 else "boneOld", 0.07 - i * 0.0022, 0.03)
-    # The head of the axe, at the butt.
-    m.loft([[(-0.03, -0.02, BUTT - 0.02), (0.03, -0.02, BUTT - 0.02), (0.03, 0.06, BUTT - 0.02), (-0.03, 0.06, BUTT - 0.02)], [(-0.02, 0.28, BUTT + 0.06), (0.02, 0.28, BUTT + 0.06), (0.02, 0.3, BUTT + 0.1), (-0.02, 0.3, BUTT + 0.1)]]).paint("fishSilver")
-    m.box(0.05, 0.2, 0.13).at(0, -0.22, BUTT).paint("fishSilver")
-    grip(m, "bootLeatherLight", 0.066)
-    for z in (-0.14, 0.02):
-        ring_on(m, z, "feltRed", 0.074, 0.045)
+    """An old climber's axe that fishes: its pick, its blade, a notch for every camp, and a very small lamp."""
+    shaft(m, 0.066, 0.055, ["plankDark", "plank"], z1=1.6, pieces=6, sides=5)
+    for i in range(7):
+        ring_on(m, 0.46 + i * 0.13, "sunGold" if i == 6 else "boneOld", 0.074, 0.04, 5)
+    # The head: a long pick that bites down, and a blade for cutting steps.
+    m.box(0.14, 0.2, 0.18).at(0, -0.1, 1.58).paint("iron")
+    bent(m, [(1.6, -0.06), (1.58, -0.24), (1.48, -0.4), (1.34, -0.48)], ["iron", "fishSilver", "fishSilver"], 0.08, 0.044)
+    plate(m, [(1.52, 0.08), (1.64, 0.08), (1.78, 0.36), (1.68, 0.42), (1.46, 0.4), (1.4, 0.32)], "fishSilver", 0.09)
+    length(m, 0.062, 0.042, 1.62, TIP, "fishSilver", 5)
+    # The loop for a wrist.
+    bent(m, [(0.32, 0.04), (0.38, 0.22), (0.56, 0.26), (0.64, 0.05)], "feltRed", 0.048)
     # The lamp that he had meant to hang.
-    m.box(0.02, 0.1, 0.02).at(0, -0.16, 1.28).paint("brass")
-    m.box(0.12, 0.15, 0.12).at(0, -0.31, 1.28).paint("lantern").use("flame")
-    m.box(0.15, 0.03, 0.15).at(0, -0.16, 1.28).paint("brass")
-    m.box(0.09, 0.04, 0.4).tilt(z=12).at(0.05, 0.05, 0.36).paint("ice")
-    reel(m, "brass", "boneOld", 0.13, 0.24, -0.17)
+    stick(m, (0.96, 0), (0.96, -0.14), "brass", 0.046)
+    m.box(0.15, 0.16, 0.15).at(0, -0.3, 0.96).paint("lantern").use("flame")
+    m.box(0.19, 0.04, 0.19).at(0, -0.15, 0.96).paint("brass")
+    grip(m, "bootLeatherLight", 0.066)
+    ring_on(m, BUTT, "iron", 0.08, 0.08)
+    reel(m, "brass", "boneOld", 0.11, 0.2, -0.15)
 
 
 # ------------------------------------------------------------------ the bobbers
