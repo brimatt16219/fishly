@@ -60,14 +60,7 @@ const sweeps = (turn: number, seconds = 8): WalkerLeg => ({
 });
 
 /** From Minna's tray to where the gentleman does not sleep. */
-const HOME_AGAIN = [
-  to(25.6, 8.6),
-  to(25.6, -5),
-  to(24.5, -13.75),
-  to(24.75, -16.25),
-  to(22, -18.75),
-  to(18.6, -19.4),
-] as const;
+const HOME_AGAIN = [to(25.6, 8.6), to(25.6, -5), to(25.4, -11.4)] as const;
 
 const KIDS = to(15.4, 24.4);
 
@@ -303,7 +296,7 @@ export const JAW_WALKERS: readonly Walker[] = [
       {
         from: 12.9,
         there: HOME_AGAIN,
-        rests: { act: 'ears', turn: 20 },
+        rests: { act: 'ears', turn: 60 },
       },
     ],
   },

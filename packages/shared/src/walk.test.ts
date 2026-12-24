@@ -315,7 +315,8 @@ describe('the paths of Lanternquay', () => {
       ({ x, z }) => insideOf(x, z) === undefined && placeAt(SEA, x, z)?.id !== 'seven-alone',
     ),
   )('can walk up to $name, who stands in the way', { timeout: 30_000 }, (person) => {
-    expect(walk.fits(person.x, person.z)).toBe(false);
+    // Whoever is not always there is in nobody's way.
+    expect(walk.fits(person.x, person.z)).toBe(person.comes !== undefined);
     // Some spot within talking reach can be walked to from the spawn, or the islet's landing.
     const near = Array.from({ length: 16 }, (_, i) => ({
       x: person.x + (person.reach - 0.6) * Math.sin((i * Math.PI) / 8),
