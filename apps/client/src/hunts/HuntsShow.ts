@@ -688,6 +688,9 @@ export class HuntsShow {
     const { mood, moodAt } = visit;
     const { thing } = hunt;
     if (this.isBusy(hunt)) return '';
+    // With a line on it only a rope that is wanted is worth a word.
+    const isHeld = visit.view.count <= [...visit.view.taken].length;
+    if (this.line.isOut && isHeld) return '';
     const isLight = this.isLight(hunt);
     if (thing.kind === 'yawn') {
       if (mood === 'sleeps') return this.canWork ? 'Yawn, and it yawns sooner.' : 'It sleeps.';

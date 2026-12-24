@@ -45,7 +45,8 @@ const lightest = ({ fish }) => CONTENT.fish.find(({ id }) => id === fish).weight
  * Where a stand-in is: ashore in a ring round a spot, or in a boat that lies still
  * while the great fish is up and sails on ahead of it while it is not.
  */
-function placed(hunt, run, i, count) {
+function placed(hunt, run, i, who, now) {
+  const count = who.length;
   const angle = (i / count) * Math.PI * 2;
   const at = run.at();
   if (hunt.thing.kind === 'yawn') {
@@ -54,13 +55,18 @@ function placed(hunt, run, i, count) {
   }
   if (hunt.thing.kind === 'gulps') {
     // Along the bank, everybody at a place of their own, one of them by its mouth.
-    const spot = run.way.at((run.way.length * i) / Math.max(1, count) + (count === 1 ? 6 : 0));
+    const isPouring = count === 1 || who[i] === 'works';
+    const spot = run.way.at(isPouring ? 6 : (run.way.length * i) / count);
     const side = i % 2 ? 1 : -1;
     return { x: spot.x + 6 * side, z: spot.z, ready: true };
   }
   if (hunt.thing.kind === 'crust') {
     // By an anvil while it is hard, and by the lava before it as it glows.
     const [x, z] = hunt.thing.anvils[i % 2];
+    // To the edge it lies at is some ten metres' walk, and back again.
+    if (run.mood === 'glows') {
+      return { x: at.x + 6, z: at.z, ready: now - run.moodAt > 4 };
+    }
     return { x, z, ready: true };
   }
   if (hunt.thing.kind === 'ropes') {
@@ -124,7 +130,7 @@ export function playTogether(hunt, who, seed, { secret = SECRETS[hunt.id], lag =
         else if (act.type === 'letGo') run.drop(one.id);
         else run.press(one.id, act.turn, act.step, act.held);
       }
-      const stands = placed(hunt, run, i, who.length);
+      const stands = placed(hunt, run, i, who, now);
       let ready = true;
       if (stands) Object.assign(one, stands);
       else if (run.mood !== 'up') {
