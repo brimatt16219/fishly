@@ -52,13 +52,14 @@ export const PLANNED: readonly PlannedPlace[] = [
   { id: 'godsdeep', name: 'Soundings', x: -985, z: 130, radius: 120, levels: [235, 300] },
   // The late small places.
   { id: 'ribwater', name: 'Ribwater', x: 195, z: -800, radius: 40, levels: [90, 140] },
+  // What everybody builds together (`docs/research/m5-world.md`), so it lies near home.
   {
     id: 'half-made-island',
     name: 'The Half-Made Island',
-    x: -520,
-    z: -700,
-    radius: 28,
-    levels: [90, 150],
+    x: -330,
+    z: -440,
+    radius: 34,
+    levels: [1, 300],
   },
   { id: 'loose-floes', name: 'The Loose Floes', x: -340, z: -830, radius: 50, levels: [95, 135] },
   { id: 'lodestone-rock', name: 'Lodestone Rock', x: 820, z: -560, radius: 22, levels: [105, 175] },
@@ -175,6 +176,19 @@ export const PLANNED: readonly PlannedPlace[] = [
     radius: 24,
     levels: [105, 150],
   },
+  // The plan of the whole world (`docs/research/m5-world.md`).
+  {
+    id: 'turnturtle',
+    name: 'Turnturtle',
+    x: -390,
+    z: 320,
+    radius: 34,
+    levels: [20, 300],
+  },
+  // Where the four festival places lie, one at a time, each in its season. Each
+  // gets an id of its own when it is built: 'little-muffling', 'seconds',
+  // 'shut-till-june' and 'whos-there'. Between them a post stands here.
+  { id: 'fairway', name: 'The Fairway', x: 190, z: 770, radius: 56, levels: [1, 300] },
 ];
 
 /** The eight spots where Doubtful Isle may stand on a day of fog, and how far it reaches (levels 25 to 60). */
@@ -253,6 +267,10 @@ export const PLANNED_BELOW: readonly Omit<PlannedPlace, 'levels'>[] = [
   { id: 'half-pint-snow', name: 'The Snow', x: -1080, z: 2160, radius: 170 },
   { id: 'half-pint-lamps', name: 'The Lamps', x: 1340, z: 2020, radius: 170 },
   { id: 'half-pint-road', name: 'The Road', x: 300, z: 2400, radius: 170 },
+  // The island of gold, for whoever has all of its map.
+  { id: 'enough', name: 'Enough', x: 700, z: 2400, radius: 70 },
+  // The summer beach out of season, where the wrong turn of the Half-Pint comes up.
+  { id: 'shut-till-june-shut', name: 'Shut Till June', x: -560, z: 2220, radius: 60 },
 ];
 
 /** From this z on lie the rooms of insides, each a floor of its own (`insides/index.ts`): nothing else goes there. */
