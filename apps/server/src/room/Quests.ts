@@ -511,7 +511,7 @@ export class Quests {
 
   /**
    * What a fish is worth to whoever asked: some times its usual price, or the
-   * least paid for one so rare if that is more, and a catch's XP.
+   * least paid for one so rare if that is more, and as many times a catch's XP.
    */
   private payFor(fishId: string): { coins: number; xp: number } {
     const fish = this.speciesOf(fishId);
@@ -522,7 +522,7 @@ export class Quests {
     const atStall = saleValue(fish.pricePerKg, averageGrams(fish, rules), rules);
     return {
       coins: Math.max(requests.least[fish.rarity] ?? 0, Math.round(atStall * requests.pays)),
-      xp: catchXp(area?.baseXp ?? 0, rarity?.xp ?? 0, false, rules),
+      xp: catchXp(area?.baseXp ?? 0, rarity?.xp ?? 0, false, rules) * requests.pays,
     };
   }
 

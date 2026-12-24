@@ -5,7 +5,8 @@
 // three fish is on the line that somebody asked for, takes it there and hears of three others.
 // Only a fish landed since they asked counts, so nothing can be saved up. The way there and
 // back is counted. `all in all` is what an hour of that brings against an hour of plain
-// fishing in the same water: it should lie from 1 to 1.3, for coins as for XP. What is left
+// fishing in the same water: going straight there with every single one costs a little, and
+// keeping on until one passes by anyway pays. No number may pass 1.3. What is left
 // out: that a person goes where the wanted fish bite, and that many a time they come by anyway.
 
 import { AREAS } from '../../packages/content/src/index.ts';
@@ -80,8 +81,10 @@ for (const { person, area: areaId } of requests.people) {
             coinsPerHour;
           xp +=
             (xpPerHour * hours +
-              mean((fish) =>
-                catchXp(baseXp, rarities.find(({ id }) => id === fish.rarity).xp, false, rules),
+              mean(
+                (fish) =>
+                  catchXp(baseXp, rarities.find(({ id }) => id === fish.rarity).xp, false, rules) *
+                  requests.pays,
               )) /
             whole /
             xpPerHour;

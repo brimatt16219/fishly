@@ -2308,7 +2308,7 @@ export interface RequestRules {
   people: readonly Requester[];
   /** How many fish they show at once. */
   shows: number;
-  /** Times what a fish stall gives for the fish. */
+  /** Times what a fish stall gives for the fish, and times the XP of its catch. A whole number. */
   pays: number;
   /** The least paid for one, by rarity. The smallest fish would else pay less than an ordinary cast brings. */
   least: Readonly<Partial<Record<RarityId, number>>>;

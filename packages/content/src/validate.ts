@@ -2375,7 +2375,7 @@ function checkQuests(content: Content, problems: string[]): void {
   }
 
   const asked = new Entry('Requests', problems);
-  asked.range('pays', requests.pays, 1, 5);
+  asked.whole('pays', requests.pays, 1, 5);
   for (const [rarity, coins] of Object.entries(requests.least)) {
     asked.oneOf('a rarity in least', rarity, RARITY_IDS);
     asked.whole(`least.${rarity}`, coins, 1, 10_000);
