@@ -1,8 +1,8 @@
-import type { Quest, QuestTask } from '@fishly/content';
+import { type Quest, type QuestTask, SEA_MAP } from '@fishly/content';
 import { CONTENT } from '@fishly/content/secret';
 import { describe, expect, it } from 'vitest';
+import { openWays } from './bell.ts';
 import { findingsDue, findingsOf, findingWord } from './findings.ts';
-import { titleEarned } from './index.ts';
 import type { CaughtFish } from './messages.ts';
 import {
   deedFor,
@@ -14,6 +14,9 @@ import {
   questAfter,
 } from './quests.ts';
 import { levelAt, unlocksReached, xpToReach } from './reward.ts';
+import { SeaMap } from './sail.ts';
+import { titleEarned } from './titles.ts';
+import { WalkMap } from './walk.ts';
 
 const DEEDS = CONTENT.quests.filter(({ opens }) => opens !== undefined);
 const main = CONTENT.rods.filter(({ path }) => path === 'main');
@@ -85,6 +88,43 @@ describe('the deeds for the main rods', () => {
       expect(record.done).toBe(true);
     },
   );
+
+  it('lead only to where one can walk from a landing, or lie in a boat', {
+    timeout: 60_000,
+  }, () => {
+    const present = new WalkMap(SEA_MAP);
+    const past = present.with(openWays(SEA_MAP.ways, { bell: true, quests: [], puzzles: [] }));
+    const sea = new SeaMap(SEA_MAP, present);
+    const [boat] = CONTENT.boats;
+    if (!boat) throw new Error('No boat');
+    const comes = (map: WalkMap, x: number, z: number, reach: number): boolean => {
+      const [dock] = [...CONTENT.boatDocks].sort(
+        (a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z),
+      );
+      return [0.85, 0.5, 0.15].some((share) =>
+        Array.from({ length: 8 }, (_, i) => ({
+          x: x + Math.sin((i * Math.PI) / 4) * reach * share,
+          z: z + Math.cos((i * Math.PI) / 4) * reach * share,
+        })).some(
+          (to) => dock && map.fits(to.x, to.z) && map.route(dock, to, 0.35, 120) !== undefined,
+        ),
+      );
+    };
+    const check = (task: QuestTask, name: string): void => {
+      const map = 'bell' in task && task.bell !== undefined ? past : present;
+      if (task.by === 'gather') for (const part of task.parts) check(part.task, part.id);
+      if (task.by === 'find') {
+        for (const { x, z, id } of task.spots) expect(comes(map, x, z, task.reach), id).toBe(true);
+      }
+      if (task.by === 'still' || task.by === 'emote' || (task.by === 'visit' && !task.afloat)) {
+        expect(comes(map, task.x, task.z, task.reach), name).toBe(true);
+      }
+      if (task.by === 'visit' && task.afloat) {
+        expect(sea.clearance(boat, { x: task.x, z: task.z, facing: 0 }), name).toBeGreaterThan(0.5);
+      }
+    };
+    for (const { steps } of DEEDS) for (const { task, goal } of steps) check(task, goal);
+  });
 
   it('are each another thing to do', () => {
     // What each is about is the kind of step no other before it is made of.

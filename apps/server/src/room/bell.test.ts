@@ -22,6 +22,7 @@ import {
   ROOM,
   ROOM_NAME,
   WalkMap,
+  xpToReach,
 } from '@fishly/shared';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { type GameServer, startGameServer } from '../gameServer.ts';
@@ -253,7 +254,7 @@ describe('quests that wait for the bell', () => {
         const spots =
           task.by === 'find'
             ? task.spots.map((spot) => ({ ...spot, reach: task.reach }))
-            : task.by === 'visit'
+            : task.by === 'visit' && !task.afloat
               ? [task]
               : [];
         const bell = 'bell' in task && task.bell !== undefined;
@@ -421,10 +422,13 @@ describe('the long riddle over every island', () => {
     const page = await join();
     const heard: QuestMessage[] = [];
     page.room.onMessage(ROOM.quest, (message: QuestMessage) => heard.push(message));
-    const { quests, bag } = page.seat() as unknown as {
+    const { quests, bag, host } = page.seat() as unknown as {
       quests: { records: Map<string, QuestRecord> };
       bag: { coinsHeld: number; owns(rodId: string): boolean };
+      host: { gainXp(xp: number): void };
     };
+    // It speaks to nobody below the level of the lamp it ends with.
+    host.gainXp(xpToReach(riddle.needs?.level ?? 1, CONTENT.levels));
     const record = (quest: string, step: number, done = false): void => {
       quests.records.set(quest, { quest, step, count: 0, found: [], done });
     };
