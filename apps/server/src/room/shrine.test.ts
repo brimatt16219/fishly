@@ -77,6 +77,34 @@ describe('the wishes of the shrine', () => {
     expect(shrine.turned('night', now, due).weather).toBe('wind');
   });
 
+  it('never end a rare sky, whether it came by itself or was wished for', () => {
+    const plain = SHRINE.wishes.filter(({ by }) => by !== 'rare');
+    for (const [weather, hour] of [
+      ['rainbow', 9],
+      ['eclipse', 9],
+      ['stars', 21],
+      ['aurora', 21],
+    ] as const) {
+      const shrine = new Shrine(SHRINE);
+      const over = sky(hour, { weather });
+      for (const wish of plain) {
+        // Nine hours of a minute each are left, by day as at night.
+        expect(shrine.look(wish, over, 0), `${wish.id} under ${weather}`).toEqual({
+          id: wish.id,
+          problem: 'rare',
+          seconds: 9 * 60 - (hour === 21 ? 60 : 0),
+        });
+      }
+      // Another rare one may be paid for: it comes only when this one is over.
+      expect(shrine.look(wishOf('aurora'), over, 0).problem).toBeUndefined();
+    }
+    const shrine = new Shrine(SHRINE);
+    shrine.grant(wishOf('aurora'), sky(15), 0);
+    const now = shrine.turned('night', { weather: 'clear', forecast: [] }, due);
+    expect(shrine.look(wishOf('fog'), sky(18, { weather: now.weather }), 180).problem).toBe('rare');
+    expect(shrine.look(wishOf('fog'), sky(6), 1_000).problem).toBeUndefined();
+  });
+
   it('are not taken for what is so already, or while something great goes on', () => {
     const shrine = new Shrine(SHRINE);
     expect(shrine.look(wishOf('clear'), sky(9), 0).problem).toBe('already');
@@ -183,6 +211,26 @@ describe('an offering in the room', () => {
     await until(() => here.heard.some((m) => m.type === 'refused' && m.problem === 'rests'));
     await here.saved();
     expect((await store.load(giver.id)).coins).toBe(after.coins);
+  }, 20_000);
+
+  it('takes nothing for a plain sky under the northern lights', async () => {
+    const giver = await store.devPlayer('would-end-it', 'driftwood-rod');
+    await store.changeCoins(giver.id, 20_000, 'test');
+    const here = await join('would-end-it');
+    here.room.send(ROOM.clock, { hour: 21, paused: true, weather: 'aurora' });
+    here.room.send(ROOM.clock, { at: { x: SHRINE.altar.x, z: SHRINE.altar.z } });
+    await until(() => here.moves.length > 0);
+    for (const wish of ['storm', 'dawn']) {
+      here.heard.length = 0;
+      here.room.send(ROOM.shrine, { type: 'offer', wish, fish: [] });
+      await until(() => here.heard.some(({ type }) => type === 'refused'));
+      expect(here.heard[0]).toEqual({ type: 'refused', problem: 'rare' });
+    }
+    await here.saved();
+    expect((await store.load(giver.id)).coins).toBe(20_000);
+    expect(here.room.state.weather).toBe('aurora');
+    here.room.send(ROOM.clock, { hour: 9, weather: 'clear' });
+    await until(() => here.room.state.weather === 'clear');
   }, 20_000);
 
   it('runs the clock on to dusk and stops it there', async () => {
