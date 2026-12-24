@@ -61,7 +61,7 @@ describe('the fish a question names', () => {
 });
 
 describe('how far Sell all reaches', () => {
-  it('goes round from all fish through each rarity but the highest', () => {
+  it('goes round from all fish through each rarity up to Mythic, and never to a wonder', () => {
     expect(REACHES.map(reachWords)).toEqual([
       'All but favourites',
       'Common only',
@@ -69,9 +69,10 @@ describe('how far Sell all reaches', () => {
       'Up to Rare',
       'Up to Epic',
       'Up to Legendary',
+      'Up to Mythic',
     ]);
     expect(stepReach(undefined, 1)).toBe('common');
-    expect(stepReach(undefined, -1)).toBe('legendary');
-    expect(stepReach('legendary', 1)).toBeUndefined();
+    expect(stepReach(undefined, -1)).toBe('mythic');
+    expect(stepReach('mythic', 1)).toBeUndefined();
   });
 });

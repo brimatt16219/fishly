@@ -628,6 +628,21 @@ export const TAB_PICTURES = {
     '...iiiiiiii...',
     '..iiiiiiiiii..',
   ],
+  // Ships made fast in a ring, with a rope between their masts.
+  lashings: [
+    '.....y....y...',
+    '..n..n....n...',
+    '..nyynyyyyn...',
+    '..nwwnwwwwnww.',
+    '..nwwnwwwwnww.',
+    '..nwwnwwwwnww.',
+    '..n..n....n...',
+    'nnnnnnnnnnnnnn',
+    '.nnnnnnnnnnnn.',
+    '..nnnnnnnnnn..',
+    'wwwwwwwwwwwwww',
+    '..ww..ww..ww..',
+  ],
   'coral-steps': [
     '.p....pp....p.',
     '.pp...pp...pp.',
