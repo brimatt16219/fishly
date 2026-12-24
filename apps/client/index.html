@@ -1569,6 +1569,13 @@
       body:has(#place:not([hidden])) #note {
         bottom: 152px;
       }
+      /* Over the ornament of the rod's reel bar. */
+      body:has(.dressed:not([hidden])) #note {
+        bottom: 168px;
+      }
+      body.touch:has(.dressed:not([hidden])) #note {
+        bottom: calc(310px + env(safe-area-inset-bottom));
+      }
       body:has(#helm:not([hidden])) #note {
         bottom: 204px;
       }

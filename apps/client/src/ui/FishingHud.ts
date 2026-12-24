@@ -345,7 +345,9 @@ export class FishingHud {
     this.element.hidden = false;
     if (key === this.drawn) return;
     this.drawn = key;
+    // The cast meter and the kite's gauge, which share the canvas, wear nothing.
     this.element.style.marginBottom = '';
+    this.element.classList.remove('dressed');
     paint(this.element, draw(), REEL_PALETTE, this.pixel, this.devicePixelRatio);
   }
 }

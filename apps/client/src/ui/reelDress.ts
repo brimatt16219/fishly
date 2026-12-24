@@ -170,5 +170,7 @@ export class BarDress {
   hang(canvas: HTMLCanvasElement, pixel: number, devicePixelRatio: number): void {
     const under = this.bar ? `${(-DRESSED.foot * pixel) / devicePixelRatio}px` : '';
     if (canvas.style.marginBottom !== under) canvas.style.marginBottom = under;
+    // What is said over the bar makes room for its ornament (index.html).
+    canvas.classList.toggle('dressed', this.bar !== undefined);
   }
 }
