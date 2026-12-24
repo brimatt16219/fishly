@@ -42,6 +42,8 @@ export interface CrewWorld {
   tiedAt(ownerId: string): Pose | undefined;
   /** Where a boat in the Dawdler's way is moved to, or nothing if it is clear of it. */
   keepOff(boat: Boat, at: Pose): Pose | undefined;
+  /** Where the boat gets to while something draws it: a line to it, or water that moves. Else nothing. */
+  drawn?(boat: Boat, at: Sailing, steer: Steer, seconds: number, sea: Waters): Sailing | undefined;
 }
 
 /**
@@ -217,7 +219,8 @@ export class Crew {
     this.meetMist(ownerId, from);
     const next = this.turning
       ? sail(boat, from, steerOut(this.turning, from), delta, EMPTY_WATER)
-      : sail(boat, from, { ...asked, astern }, delta, this.waters);
+      : (this.world.drawn?.(boat, from, { ...asked, astern }, delta, this.waters) ??
+        sail(boat, from, { ...asked, astern }, delta, this.waters));
     this.sailing = next;
     const { vx, vz, facing } = next;
     const goingAhead = vx * Math.sin(facing) + vz * Math.cos(facing) > STOPS_UNDER;

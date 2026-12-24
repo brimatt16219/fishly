@@ -404,6 +404,21 @@ The smallest are worth the most by weight, because a fish's price follows its ra
 
 By `pnpm pacing scullery` a cast there brings about a fifth more coins than one on Coral Steps, as in the Midway Isles, and a cup's wake takes a third of the wait besides. That is what the run down the stair is worth. Its base XP is 22, below that of Coral Steps: with 26 it gave over a third more XP than any place beside it.
 
+### The fish of the low harbour
+
+**Proposed (task 5.8), built.** Six, on a page of their own that is there once one of them has been caught, so that the first page of the book is no longer for anybody. They are what the light of the town was the light of: a ripple, the streak under a lamp, the window over a door, a mirror, a candlestick, an evening. One water, under the market lane of Lanternquay, for players from level 60.
+
+| Fish            | Tier      | Weight, kg | Coins per kg | Prefers   | Fights as               |
+| --------------- | --------- | ---------- | ------------ | --------- | ----------------------- |
+| Shimmerdab      | Common    | 0.3 to 2.2 | 15           |           | Drifter, darter         |
+| Quaystreak      | Uncommon  | 0.8 to 5   | 11.2         | Night     | Darter, drifter         |
+| Fanlight Ray    | Uncommon  | 1.2 to 8   | 7.2          |           | Sulker, drifter         |
+| Pierglass Pike  | Rare      | 3 to 18    | 9.8          | Dawn, day | Feinter, darter         |
+| Girandole Squid | Epic      | 5 to 26    | 19.5         | Night     | Circler, diver, feinter |
+| Duskhoard       | Legendary | 40 to 210  | 11           | Dusk      | Sulker, diver, thrasher |
+
+Its base XP is 34. What an hour there brings is in the table of every place in section 7.
+
 ### The fish of Mistmere Fen
 
 **Decided (task 3.3):** 17, on a page of their own, three of which bite only while the spirit bell rings and count for the page all the same. Each is a part, a person or a habit of the drowned village. From Rare up each wears a face of white porcelain, and from Epic up a mended seam of gold. Names, preferences and fights are proposed.
@@ -938,6 +953,7 @@ Fisch's level 1,000 is estimated at hundreds of hours, so this is the same order
 | 45    | The Low Hold         | Ferrypole   | 5,650  | 10,260 | 8,890               | 16,210           |
 | 45    | Skyglass Flats       | Ferrypole   | 5,390  | 9,880  | 7,950               | 14,260           |
 | 60    | Mistmere Fen         | Ferrypole   | 9,290  | 12,170 | 13,060              | 16,550           |
+| 60    | The Low Harbour      | Ferrypole   | 8,930  | 11,940 | 12,680              | 16,320           |
 | 60    | Stopclock            | Ferrypole   | 8,740  | 12,160 | 11,970              | 16,210           |
 | 60    | Quarterholm          | Ferrypole   | 8,410  | 11,090 | 10,860              | 13,860           |
 | 60    | The open sea         | Ferrypole   | 8,250  | 9,100  | 12,130              | 12,850           |
@@ -947,6 +963,7 @@ Fisch's level 1,000 is estimated at hundreds of hours, so this is the same order
 | 60    | Emberjaw Caldera     | Ferrypole   | 6,400  | 12,140 | 9,170               | 17,060           |
 | 60    | Slagwater Cut        | Pothook     | 5,180  | 7,790  | 7,710               | 12,510           |
 | 75    | Stopclock            | Moonrake    | 12,430 | 13,770 | 17,080              | 18,220           |
+| 75    | The Low Harbour      | Moonrake    | 12,270 | 13,300 | 17,530              | 18,160           |
 | 75    | The Weighhouse       | Moonrake    | 10,620 | 12,640 | 14,270              | 16,640           |
 | 75    | Kitehook Bluff       | Moonrake    | 9,920  | 14,040 | 12,970              | 17,520           |
 | 75    | Raftmarket           | Moonrake    | 9,670  | 12,680 | 13,280              | 16,590           |
@@ -956,6 +973,7 @@ Fisch's level 1,000 is estimated at hundreds of hours, so this is the same order
 | 75    | Cinderbloom Beds     | Moonrake    | 2,430  | 8,710  | 3,590               | 12,850           |
 | 90    | The Bellows          | Cradlerail  | 15,440 | 13,590 | 22,220              | 18,790           |
 | 90    | Emberjaw Caldera     | Cradlerail  | 15,360 | 16,130 | 21,900              | 22,200           |
+| 90    | The Low Harbour      | Cradlerail  | 13,980 | 15,130 | 20,380              | 21,010           |
 | 90    | The Weighhouse       | Cradlerail  | 12,450 | 14,710 | 16,730              | 18,830           |
 | 90    | Kitehook Bluff       | Cradlerail  | 11,190 | 15,710 | 14,890              | 19,910           |
 | 90    | Raftmarket           | Cradlerail  | 10,830 | 14,210 | 15,240              | 19,050           |
@@ -1320,6 +1338,14 @@ A player who has mastered all of Lanternquay's fish earns about a quarter more X
   - **Two puzzles.** Five stone owls stand about Lanternquay, each turned the wrong way: an owl's eyes light up when it looks at the lighthouse. Five bronze bowls on Coral Steps play the jug's song when struck in the right order. Every player has their own owls and bowls, so nobody undoes another's, and a half-solved one is as it was left on the next visit.
   - **Requests.** Petra, Tamsin and Marisol each ask for one fish at a time from their own waters and pay three times what a stall would, and never less than 45 coins for a Common fish or 90 for an Uncommon one. After 5 and after 15 brought, they ask for rarer ones. Every fifth brings 5 Goldleaf Minnows. Somebody who has their fish, or was told no, asks again after 10 minutes, and after a no it is for another fish, if there is one. They never ask for a fish that the player's rods could hardly hold, or one out of season.
   - **Special fish are safe.** Nobody is handed a favourite, a Shiny, a Blessed or a coated fish, and the lightest of the rest goes first.
+- **Built (task 5.43): people who notice.** The owner chose it on 2026-12-23. All words and numbers are proposals; how to write more is in `packages/content/README.md`, "Writing for people".
+  - **Everybody says other things at other times.** Their usual lines are for a first talk. After it they begin with what they notice: the hour, the weather, the season, the rod, a fish held up or in the bag, a page or a quest done, a number of one's own, a hunt going by, a friend beside one, a week's absence. The most particular thing is said, and nothing twice running. Nothing of value hangs on a line, and none gives away what the book is there to find out.
+  - **They know each other.** Petra and Una are sisters with the same prices. Corin paints rods and Jory grows them. Ilo's god left and Amity's snores, and they write. Six children on six islands have a club for people who are not allowed.
+  - **Answers.** At some moments there are two or three to choose from, one of them rude or tired, and an answer to each. One may say no, or walk off and have something called after one. It never costs anything.
+  - **New kinds of step:** to show a fish and keep it, to let some of the game's days go by (here or away, with no deadline), to do several things in any order, to use an emote somewhere, to keep still for a moment, and to catch on a named rod.
+  - **Three errands** use them: Still Wet (Corin, level 10), Nobody in Particular (Ida, level 8) and The Old Stick (Old Bascombe, level 6). Each pays 260 to 500 coins and a title to wear.
+  - **Poses.** Some sit, lean, look down at their work or have their back turned, and three sleep at their hours until somebody talks to them. Nobody walks and nobody has moved.
+  - **What is kept:** whom a player has talked to and on which day, and how many fish have got away, as one more line among their quests.
 - **Weekly pool.** A set of tasks that can be finished at any time during the week, with a few rerolls. There is no login streak and no daily reset, so missing a day costs nothing.
 - **Built (task 3.12): the Tide Table.** Numbers and jobs are proposals, in `packages/content/src/week.ts`.
   - **Nine jobs a week from level 13,** all there at once: three on the line, three about where and when, three of anything else, out of 29 kinds. Whatever the player does counts by itself, and a job pays the moment it is done. It hangs on the notice board and is a tab of the quest book.
@@ -1377,10 +1403,22 @@ The Sunken Choir is reached by diving, and fishing there is done with a rod from
 - **Built (task 1.12, part 2):** the island is about 135 m by 110 m. The bay opens north, with the old quay at its head. The town is east of the old quay: a market square with stalls, benches and the wardrobe (moved there from the green), the harbour road up the east arm with a warehouse, and a lane to the east beach, 15 houses in all, each in one of four colours. A path runs west from the old quay through the wood, round the head of the stream, to stairs up the west cliff; the harbour road ends at stairs up the east cliff, where the lighthouse now stands. The stream reaches the sea across the west beach under a footbridge, and the room never counts it as water to fish in. The south side is a long beach. Trees, bushes, flowers and beach rocks are scattered from a fixed seed, so every page and the room agree where each stands, with trunks at least about 2 m apart and 2 m clear of every path. The place for the aquarium hall is kept on the south side of the square.
 - **Its shape now (decided 2026-12-21):** the old quay in the middle of the north coast. No square: market stalls line a lane running south from the old quay's green, with the notice board and the wardrobe among them, to the aquarium hall's doors. A harbourmaster's hut, a boat dock with berths and a warehouse east of the old quay; a few houses, packed close like the old quay's shacks; a wood with a path through it, a stream to the sea under a footbridge that rises in a small pond in the middle of the island, one cliff with stairs up and the lighthouse on top, and a sandy beach where boats are pulled up.
 - **Built (task 1.12, part 3, now on the 80 m island):** the island is about 84 m by 62 m. The old quay is unchanged except that its log pile and stump went to the woodcutter's cottage and a tree moved behind the shack, so the market lane leaves the green past the hut, and the shack west of the terrace steps was taken away (2026-12-21, the owner's choice) so the west road is paved from the foot of the steps. The market lane has four stalls, the notice board and the wardrobe, under two strings of lanterns, and ends at the aquarium hall's boarded doors. East of the old quay: the harbourmaster's hut, its counter facing a boat dock that runs 12 m out to sea with two berths off its west side, kept clear since task 2.8 for the boats players call; the warehouse, with goods outside its doors; and the cliff in the north-east corner, with stairs up, the lighthouse, benches and pines. Six houses stand along the lanes from the harbour and the aquarium down to the south beach, and a woodcutter's cottage at the edge of the wood. The stream turns east at its head into a round pond about 11 m across in the middle of the island, with a bench, a rowboat pulled up and rocks on its bank; nobody fishes in it. To the west the road crosses the stream on a footbridge and runs through the wood to the south beach, which has boats pulled up, nets, traps and anchors. The north water in front of the docks is harbour, the water round the cliff and down the east coast rocks, and the rest shallows. About 760 things stand on the island, close to what the 135 m island had, in about a third of the ground.
-- **Townsfolk (decided 2026-12-21, task 1.12, part 4):** about eight, each standing in one spot like the quest givers of classic role-playing games, with no walking. Each has a model of their own built in Blender, not the players' parts. A short speech bubble shows when a player comes near; Talk (Enter, or a button on a phone) opens a panel with a few lines. Their places and lines are game data. One is the shipwright, by the boat dock: when boats come (milestone 2), players talk to the shipwright to bring out their boat. Built as: Hattie Oakum, shipwright, at the root of the boat dock; Old Bascombe, an old fisher, on the old quay's pier, who greets players as they arrive; Petra Sallow, stallholder, on the market lane; Ambrose Tenley, who is to keep the aquarium, by its shut doors; Morwen Hale, lighthouse keeper, on the cliff; Gideon Burr, woodcutter, by his cottage; Nell Tidewell, beachcomber, on the south beach; and Pip, a child fishing the pond. Names and lines are proposals the owner can change. The head turns to look at a player within 6 m; the greeting shows for 8 seconds. Every line must be true of the game as it is, so their lines give tips and say what is coming, and their quests come in milestone 3.
+- **Townsfolk (decided 2026-12-21, task 1.12, part 4):** about eight, each standing in one spot like the quest givers of classic role-playing games, with no walking. Each has a model of their own built in Blender, not the players' parts. A short speech bubble shows when a player comes near; Talk (Enter, or a button on a phone) opens a panel with a few lines. Their places and lines are game data. One is the shipwright, by the boat dock: when boats come (milestone 2), players talk to the shipwright to bring out their boat. Built as: Hattie Oakum, shipwright, at the root of the boat dock; Old Bascombe, an old fisher, on the old quay's pier, who greets players as they arrive; Petra Sallow, stallholder, on the market lane; Ambrose Tenley, who is to keep the aquarium, by its shut doors; Morwen Hale, lighthouse keeper, on the cliff; Gideon Burr, woodcutter, by his cottage; Nell Tidewell, beachcomber, on the south beach; and Pip, a child fishing the pond. Names and lines are proposals the owner can change. The head turns to look at a player within 6 m; the greeting shows for 8 seconds. Every line must be true of the game as it is, so their lines give tips and say what is coming, and their quests come in milestone 3. **Since 2026-12-23** somebody may also sit on a player's deck to be taken home, be walked home, or stand elsewhere once a quest is done, as Fisch does (tasks 5.43 and 5.52).
 - **Built (task 1.12, part 3, first on the 135 m island):** the aquarium hall stands on the square's south side with its doors boarded up; standing at them says it opens with the aquarium. The harbourmaster's hut stands where the harbour road meets the bay, beside a boat dock that runs 12 m into the bay with two berths; a fishing boat and a rowboat are tied up there until boats come in milestone 2. The notice board on the square's west edge carries tips that are true of the game as it is, written in the game data; weekly tasks join them later. Every path on the island can be walked end to end, the old quay's corner included, and the town carries the old quay's kind of detail: lanterns strung over the ways, flowers, gulls, signposts, nets, crab traps, crates and boats.
 - **Built (task 1.12, part 1):** the map of where players may walk and which water is where is game data that the page, the room and the Blender ground script all read. Players wade up to 1.2 m past the edge of the land and keep 20 cm back from the edge of a dock. The room allows 15 cm more than the page, so a rounding difference never stops anyone, and a cast must start within 1.5 m of where the room has the player.
 - **The town has, besides the fish stall, tackle shop, wardrobe and lighthouse:** the aquarium hall, with its door shut until the aquarium comes (milestone 2); townsfolk who greet players (their quests come in milestone 3); a harbourmaster's hut and a boat dock with berths, ready for boats (milestone 2); and a notice board among the market stalls, with tips now and weekly tasks later.
+
+### Inside Lanternquay
+
+**Proposed (task 5.8), and built as a first version.** The old quay is as it was, and nothing of this is said to a new player before Old Bascombe has done with them: both errands begin at level 4.
+
+- **The lamplighter's round: what one does there again and again.** Nine old lamps stand about the island and want a flame carried to them. Whoever takes the pole off Amos Gutteridge's barrow has 24 seconds to the next lamp, 17 in rain, and each lamp gives the flame its breath back. In any order, at any hour, with an arrow to the nearest. A whole round pays 90 coins and 70 XP, at most once in 20 minutes; it can be walked in about 63 seconds, and one within 75 gives the title Quick Flame. Everybody sees the flame and the lamps. A lamp burns for ten minutes for all, and while all nine burn together waits in the island's own waters are 12% shorter for everybody.
+- **The lighthouse,** open from the first minute. Morwen's room, white and warm, with a red iron stair; the works that turn the lamp, in dark stone; and the gallery, which has no roof: it stands under the sky as it is at that hour, and the whole island lies far below it, drawn small, with a light in every window after dark. A spyglass on three legs looks out over the real harbour, wherever one turns it.
+- **What the story of the eight shows here:** the frame that the tower was built round is older than the tower and far too large. KEEP IT BURNING is cut into it, higher than any ladder reaches, and under it, small and in another hand, "We will." Nobody says more.
+- **Lost Property,** in the warehouse. All that the sea mislays, on shelves, with a blue label on everything, and Cordelia Trove behind a counter. The errand Unclaimed takes three things home, and they stay where they are taken: Pip's boat on the pond, a tin cock on the woodcutter's roof, a parasol on Nell's beach.
+- **The low door,** for a late player. An iron door in a stone hood beside the market, three dark lamps over it, warm light under it; and gratings in the market lane that glow after dark. Everybody walks past it from the first day. From level 60, and once they have been to the Caldera, Amos tells what opens it: a light from the great stair, one from the marsh and one from the mountain. They hang there from then on.
+- **The low harbour** below is what the town was built on. All the light that its lamps ever let fall on the water has run down there: a deep green hall round one basin of gold, with lamp posts that stand in it, still lit. Up its steps is a room where everybody who ever lit the town has hung their lamp on the last evening. The player hangs up theirs, and all of them take light, for good.
+- **Six hidden places:** the frame; the long rail, which is the quick way down; the harbourmaster, whose card says BACK IN FIVE and who is, at five; a shelf for what is not lost yet; a tenth lamp, to be counted from the gallery; and what one sees looking up through a grating. All six give a title.
 
 Rules:
 
@@ -1395,12 +1433,12 @@ Rules:
 - **Coral Steps** stands about 400 m from Lanternquay, in the place the sea kept clear for it: see below.
 - **Four islets**, each with one clear reason to stop. The owner chose what they are; their names and places are proposals, in `packages/content/src/sea.ts`.
 
-| Islet           | What it is                                                                                                             |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Pedlar's Stack  | The trader's rock: Tamsin Rook buys fish and sells bait                                                                |
-| Brokenback Reef | A wreck on a reef, to climb about on. Its rocky water is good for particular fish                                      |
-| Tidelight Knoll | A shrine on a green knoll whose flame never goes out, a landmark at night. Later a place for the story and fast travel |
-| Gullwing Bar    | A long bare sandbar, far out at the edge of the deep, with driftwood and shells. The last landing before deep water    |
+| Islet           | What it is                                                                                                          |
+| --------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Pedlar's Stack  | The trader's rock: Tamsin Rook buys fish and sells bait                                                             |
+| Brokenback Reef | A wreck on a reef, to climb about on. Its rocky water is good for particular fish                                   |
+| Tidelight Knoll | A shrine on a green knoll whose flame never goes out, a landmark at night. Later a place for the story              |
+| Gullwing Bar    | A long bare sandbar, far out at the edge of the deep, with driftwood and shells. The last landing before deep water |
 
 - **Finding the way (decided):** aboard a boat, arrows at the edge of the screen name the places near and say how far they are. The way home is always among them. A computer shows four and a phone two, and they are put away alongside a place. The **sea chart** (`M`, or its button) shows a ring for every place not yet landed on, and draws a place as it is, with what it is good for, once the player has stood on it. The room keeps which those are.
 - **Landings (proposed):** a boat can be called at every islet's landing. A player who came aboard someone else's boat and owns none is offered a ride home there, so nobody is stranded.
@@ -1969,7 +2007,7 @@ Why this fits: every fish has a reason to be kept, variants have somewhere to be
 
 ### Social actions
 
-**Decided:** emotes and sitting, showing off a catch, and titles with name badges. No gifting.
+**Decided:** emotes and sitting, showing off a catch, and titles with name badges. **Changed 2026-12-23:** one fish or bait a day may be given to a friend of at least a week; no coins, no relics, on record as trades are (task 5.81). Before that there was no gifting at all.
 
 - **Built (task 3.13):** nine emotes: wave, cheer, clap, bow, point, laugh, shrug, dance and sit. A player sits on a bench, on a dock's edge with their legs over the water, or on the ground or a deck, and can fish from there; walking ends it.
 - A player can hold up any fish in their bag for 8 seconds, once in 10, so others nearby see its size and variant.
@@ -2086,13 +2124,13 @@ One currency: coins. No second currency. Coins cannot be traded.
 
 **Sinks:**
 
-| Sink                                  | Share of spending (proposed) |
-| ------------------------------------- | ---------------------------- |
-| Rods and crafting fees                | 40%                          |
-| Aquarium tanks, habitats and decor    | 25%                          |
-| Boats, bag upgrades and gear          | 15%                          |
-| Offerings                             | 10%                          |
-| Relics, bait, fast travel, guild fees | 10%                          |
+| Sink                               | Share of spending (proposed) |
+| ---------------------------------- | ---------------------------- |
+| Rods and crafting fees             | 40%                          |
+| Aquarium tanks, habitats and decor | 25%                          |
+| Boats, bag upgrades and gear       | 15%                          |
+| Offerings                          | 10%                          |
+| Relics, bait, guild fees           | 10%                          |
 
 Rules:
 
@@ -2203,7 +2241,7 @@ Full detail is in `docs/rendering.md`.
 
 ### Accessibility
 
-**Decided:** at launch. Rarity is shown by shape and label as well as colour. Options: text size, reduced flashing and screen shake, hold or toggle reeling, and separate volume controls.
+**Decided:** at launch. Rarity is shown by shape and label as well as colour. (Built with task 5.74: grey, green, blue, violet, orange and rose, each with a mark of its own from a dot to a star with a crown, wherever a caught fish is named. Nothing tells it before the card.) Options: text size, reduced flashing and screen shake, hold or toggle reeling, and separate volume controls.
 
 ### Controls
 

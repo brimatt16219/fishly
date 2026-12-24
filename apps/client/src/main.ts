@@ -35,6 +35,7 @@ import {
   ISLAND_PATHS,
   ISLES,
   KITE,
+  LAMP_ROUND,
   LEVELS,
   LOOKS,
   type MistRules,
@@ -59,6 +60,7 @@ import {
   SHOPS,
   SHRINE,
   SLEEPER,
+  SPYGLASS,
   SUPPER_TALK,
   TOWNSFOLK,
   type Townsperson,
@@ -106,6 +108,7 @@ import {
   insideOf,
   isIndoors,
   isNews,
+  isQuick,
   isSpecial,
   type LookAnswer,
   lampHolds,
@@ -114,9 +117,11 @@ import {
   mistAt,
   mistKnows,
   mistsOf,
+  type Noticed,
   openWays,
   type Pose,
   placeAt,
+  placeIsOpen,
   placeSky,
   type QuestMessage,
   type QuestProblem,
@@ -224,7 +229,9 @@ import { ReelInput } from './input/reelInput';
 import { stickSteer } from './input/stick';
 import { TouchControls } from './input/TouchControls';
 import { CupShow } from './insides/CupShow';
+import { HourThings } from './insides/HourThings';
 import { InsideShow } from './insides/InsideShow';
+import { LampShow } from './insides/LampShow';
 import { HoldShow, inHold } from './isles/Hold';
 import { IslesShow } from './isles/IslesShow';
 import { KiteCast } from './kitehook/KiteCast';
@@ -250,6 +257,7 @@ import {
 } from './quality/quality';
 import { Quarterholm } from './quarterholm/Quarterholm';
 import { washAt } from './quarterholm/seasons';
+import { Noticing } from './quests/Noticing';
 import { QuestLog, type QuestTarget } from './quests/QuestLog';
 import { QuestTalk, questThing } from './quests/QuestTalk';
 import { CASTS_OFF_SECONDS } from './raft/RaftClock';
@@ -314,6 +322,7 @@ import { VisitPanel } from './ui/VisitPanel';
 import { WhisperPanel } from './ui/WhisperPanel';
 import { doneWords } from './ui/weekWords';
 import { createRandom } from './util/random';
+import { Lookout } from './view/Lookout';
 import { Views } from './view/Views';
 import { WideView } from './view/WideView';
 import { coolLava, ringLava } from './water/Lava';
@@ -382,6 +391,8 @@ const OVER_PLACE = 2.6;
 /** Over a townsperson, above their name, and above the sign some have over it. */
 const OVER_PERSON = 3.5;
 const OVER_SIGN = 4;
+/** A friend this near the player stands beside them, in metres, for people to remark on. */
+const FRIEND_BESIDE = 5;
 /** Seconds between looks at where the followed quest leads: feeling for the ground there is slow. */
 const LEAD_CHECK_EVERY = 0.5;
 /** Seconds a press on something of a quest's waits for the room's word, at most, before another counts. */
@@ -498,6 +509,7 @@ const QUEST_PROBLEMS: Record<QuestProblem, string> = {
   bell: 'That is only there while the bell rings.',
   coins: 'You do not have the coins.',
   now: 'There is nothing to be done there just now.',
+  other: 'That is not the one they meant.',
   light: 'It wants a flame that somebody else has kept.',
   unknown: 'There is nothing to do there now.',
   locked: HOLD_RULES.locked,
@@ -1049,8 +1061,29 @@ async function start(): Promise<void> {
       })
     : undefined;
   if (cups) scene.add(cups.group);
+  /** The old lamps of Lanternquay, and the flame that is carried from one to the next. */
+  const lampShow = world
+    ? new LampShow({
+        models,
+        sparks,
+        playAt: (effect, x, z) => sound.playAt(effect, x, z),
+        play: (effect) => sound.play(effect),
+        say: (words) => say(words),
+        announce: (heading, title, lines) =>
+          banner.announce(heading, title, lines, () => sound.play('questDone')),
+        ask: (request) => link.askLamp(request),
+        knowsTenth: () => questLog.places.includes(LAMP_ROUND.tenth.found),
+      })
+    : undefined;
+  if (lampShow) scene.add(lampShow.group);
+  const flameTip = new THREE.Vector3();
+  const hourThings = world ? new HourThings(models) : undefined;
+  if (hourThings) scene.add(hourThings.group);
+  /** The spyglass on top of the lighthouse. */
+  const glass = new Lookout();
   /** The room the player is in, by its id, as the picture was last set for it. */
   let roomShown: string | undefined;
+  let withinShown = false;
   /** How much nearer the camera is for it. */
   let roomZoom = 1;
   /** Where the arrow of the player's own cup points: at it, or at the door to the floor it is on. */
@@ -1537,35 +1570,88 @@ async function start(): Promise<void> {
     }
   };
 
+  /** Which boat a rough test lends: the usual one, a slow, a quick or a large one. */
+  const testBoats = [undefined, 'rowboat', 'racing-cutter', 'old-galleon'] as const;
+  let testBoatAt = 0;
+  const testBoat = (): { boat?: string } => {
+    const boat = testBoats[testBoatAt];
+    return boat ? { boat } : {};
+  };
+  const nextTestBoat = (): void => {
+    testBoatAt = (testBoatAt + 1) % testBoats.length;
+    const boat = BOATS.find(({ id }) => id === testBoats[testBoatAt]);
+    say(`The next test is in ${boat ? `the ${boat.name}` : 'the usual boat'}.`);
+  };
+
   // --- Thumb controls ---
   // Shown on a phone or tablet, with `?touch` in the address, or as soon as
   // a finger touches the screen of anything else.
-  const demoMenu = new DemoMenu([
-    ['Hour +1', () => keys.press('BracketRight')],
-    ['Pause', () => keys.press('KeyP')],
+  const demoMenu = new DemoMenu(
     [
-      'Quality',
-      () => {
-        const order = [undefined, 'low', 'medium', 'high'] as const;
-        chooseLevel(order[(order.indexOf(chosen) + 1) % order.length]);
-      },
+      ['Hour +1', () => keys.press('BracketRight')],
+      ['Pause', () => keys.press('KeyP')],
+      [
+        'Quality',
+        () => {
+          const order = [undefined, 'low', 'medium', 'high'] as const;
+          chooseLevel(order[(order.indexOf(chosen) + 1) % order.length]);
+        },
+      ],
+      ['Rod', () => keys.press('KeyR')],
+      ['Look', () => keys.press('KeyC')],
+      ['Fish card', () => showNextFish()],
+      ['Wind', () => keys.press('KeyV')],
+      ['Weather', () => keys.press('KeyY')],
+      ['Season', () => keys.press('KeyU')],
+      ['Menu', () => keys.press('KeyO')],
+      ['Measure', () => keys.press('KeyK')],
+      [
+        'Readout',
+        () => {
+          readoutWanted = overlayElement.hidden === true;
+          showReadout();
+        },
+      ],
     ],
-    ['Rod', () => keys.press('KeyR')],
-    ['Look', () => keys.press('KeyC')],
-    ['Fish card', () => showNextFish()],
-    ['Wind', () => keys.press('KeyV')],
-    ['Weather', () => keys.press('KeyY')],
-    ['Season', () => keys.press('KeyU')],
-    ['Menu', () => keys.press('KeyO')],
-    ['Measure', () => keys.press('KeyK')],
+    // The rough tests of milestone 5: docs/playtests/tow-and-pull.md.
     [
-      'Readout',
-      () => {
-        readoutWanted = overlayElement.hidden === true;
-        showReadout();
-      },
+      ['Tow: swing', () => link.changeClock({ tow: 'swing', ...testBoat() })],
+      ['Tow: haul', () => link.changeClock({ tow: 'haul', ...testBoat() })],
+      ['Tow: alone', () => link.changeClock({ tow: 'swing', boats: 1, ...testBoat() })],
+      ['Tow: guest', () => link.changeClock({ tow: 'swing', guest: true })],
+      ['Pull: gentle', () => link.changeClock({ whirlpool: 'gentle', ...testBoat() })],
+      ['Pull: fair', () => link.changeClock({ whirlpool: 'fair', ...testBoat() })],
+      ['Pull: wild', () => link.changeClock({ whirlpool: 'wild', ...testBoat() })],
+      ['Pull: suit', () => link.changeClock({ whirlpool: 'fair', suit: true, ...testBoat() })],
+      ['Pull: guest', () => link.changeClock({ whirlpool: 'fair', guest: true })],
+      ['Test boat', () => nextTestBoat()],
+      [
+        'Test lean',
+        () => {
+          if (!playtest) return;
+          playtest.byScreen = !playtest.byScreen;
+          say(
+            playtest.byScreen
+              ? 'On the line, push where the boat should go on the screen.'
+              : "On the line, left and right are the boat's own.",
+          );
+        },
+      ],
+      [
+        'Test view',
+        () => {
+          if (!playtest) return;
+          playtest.turnsCamera = !playtest.turnsCamera;
+          say(
+            playtest.turnsCamera
+              ? 'On an upright phone the camera turns after the tow.'
+              : 'The camera stays as you turn it.',
+          );
+        },
+      ],
+      ['End test', () => link.changeClock({ tow: false })],
     ],
-  ]);
+  );
   topBar.addUnder('buttons', demoMenu.element);
   const showTouchControls = (): void => {
     if (touch.visible) return;
@@ -1818,6 +1904,7 @@ async function start(): Promise<void> {
         child !== splashes.mesh &&
         child !== aim.mesh &&
         child !== arches?.group &&
+        child !== playtest?.group &&
         child !== trapRing.mesh &&
         child !== buoys.group &&
         child !== midway.group &&
@@ -1854,7 +1941,32 @@ async function start(): Promise<void> {
         (there, one) => one.keepOff(boat, there ?? at) ?? there,
         undefined,
       ),
+    drawn: (boat, at, steer, lasts, sea) => playtest?.sails(boat, at, steer, lasts, sea),
   });
+  /** The rough tests of the tow and of a whirlpool. A page that players get has none of it. */
+  const playtest =
+    import.meta.env.DEV && world
+      ? new (await import('./playtest/PlaytestShow')).PlaytestShow({
+          boats,
+          ownId: () => link.id,
+          ask: (request) => link.askPlaytest(request),
+          page: () => frameAt,
+          say: (words, lasts) => say(words, lasts),
+          play: (effect) => sound.play(effect),
+          splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
+          shake: (pixels, lasts) => feel.shake(pixels, lasts),
+          player: player.position,
+        })
+      : undefined;
+  /** The page's clock at the frame being made. */
+  let frameAt = performance.now() / 1000;
+  let wasBelow = false;
+  if (playtest) {
+    scene.add(playtest.group);
+    // Flat on the water, it is not mirrored in it.
+    pipeline.unreflected.push(playtest.group);
+    document.body.append(playtest.hud.element, playtest.hud.button);
+  }
   /** The jump between shore and deck, and where on the shore it goes. */
   const hop = new Hop();
   const hopTo = new THREE.Vector3();
@@ -2205,12 +2317,14 @@ async function start(): Promise<void> {
   };
   /** Shows the inside of the hall or the world outside, whichever the player is in. */
   const showIndoors = (inside: boolean): void => {
-    sky.indoors = inside;
     const room = insides?.at(player.position);
+    // On top of the lighthouse there is no roof, but no sea either: it is drawn small, far below.
+    const openAir = inside && room?.room.openAir === true;
+    sky.indoors = inside && !openAir;
     sky.room = room && insides?.lightOf(room);
     scene.background = !inside ? outside : ((room && insides?.darkOf(room)) ?? dark);
     water.mesh.visible = !inside;
-    weatherShow.group.visible = !inside;
+    weatherShow.group.visible = !inside || openAir;
     setReflections(QUALITY[quality].reflections && !inside);
     lampClock = 1;
     fade.classList.add('dark');
@@ -2464,6 +2578,7 @@ async function start(): Promise<void> {
     loop.walk();
     const step = person.id === GUIDE.guide ? guideStep(GUIDE, guideAt) : undefined;
     if (!step || (!guided() && questLog.matters(person.id).length > 0)) {
+      for (const one of folkShown) one.talking = person.id;
       questTalk.open(person);
       return;
     }
@@ -2475,6 +2590,8 @@ async function start(): Promise<void> {
   // The room decides every step. The log puts its word together with the game
   // data, the bag and the level, and all the rest is read from the log: the
   // talk, the quest book, the signs over heads, the goal and the world.
+  /** Where the player last stood still, and for how many seconds by now. */
+  const stillness = { x: 0, z: 0, seconds: 0 };
   /** The places landed on, as the room has them. */
   let landedOn: readonly string[] = [];
   const questLog = new QuestLog({
@@ -2503,8 +2620,56 @@ async function start(): Promise<void> {
         return rope ?? { x: 0, z: 0, reach: 0 };
       },
     },
+    // On the round itself the lamps have an arrow of their own.
+    lampAhead: () => (lampShow?.carries ? undefined : LAMP_ROUND.start),
     sky: () => ({ time: timeOfDay(sky.hour), weather: weatherSeen() }),
+    still: () => stillness,
   });
+  /** What people can notice about the player, all of which this page has been told anyway. */
+  const noticed = (): Noticed => {
+    const bag = bagPanel.view;
+    const { done, doing } = questLog.days;
+    const { records } = bookPanel;
+    const { x, z } = player.position;
+    const near = others.all.filter(({ at }) => Math.hypot(at.x - x, at.z - z) <= FRIEND_BESIDE);
+    const heardOf = hunts?.heardOf ?? { here: [], over: [] };
+    const caught = records.filter(({ catches }) => catches > 0);
+    return {
+      time: timeOfDay(sky.hour),
+      weather: weatherSeen(),
+      season: seasonSeen(),
+      rod: loop.rodId,
+      bobber: bag?.bobber,
+      holding: held && { fishId: held.model.design.id, ...held.model.variant },
+      bag: bag?.fish ?? [],
+      owns: bag ? [...bag.rods, ...bag.boats, ...bag.bobbers, ...bag.charms] : [],
+      caught: caught.map(({ fishId }) => fishId),
+      done,
+      doing,
+      been: [...landedOn, ...questLog.places],
+      numbers: {
+        landed: caught.reduce((sum, { catches }) => sum + catches, 0),
+        lost: questLog.lost,
+        kinds: caught.length,
+        places: landedOn.length,
+        quests: done.size,
+        level: shownLevel ?? 1,
+        rods: bag?.rods.length ?? 0,
+      },
+      huntsHere: heardOf.here,
+      huntsOver: heardOf.over,
+      friend: near.some(({ id }) => socialMade?.people.isFriend(id)),
+    };
+  };
+  const noticing = new Noticing({ now: noticed, known: (person) => questLog.known(person) });
+  /** Everybody who stands about, wherever that is. */
+  const folkShown = [...(townsfolk ? [townsfolk] : []), ...carriers.map(({ folk }) => folk)];
+  for (const one of folkShown) {
+    one.voice = {
+      greeting: (person) => noticing.greeting(person),
+      time: () => timeOfDay(sky.hour),
+    };
+  }
   // The stones of the puzzles stand there for all to see, before a word from the room.
   questThings?.set(questLog.things(), questLog.pieces());
   /** What the player has done besides catching fish, for things earned by it. */
@@ -2518,19 +2683,24 @@ async function start(): Promise<void> {
     cup: cups?.best ?? 0,
     homes: homes?.houses.length ?? 0,
     dreams: dreams?.dreamt.length ?? 0,
+    quickLamps: isQuick(
+      LAMP_ROUND,
+      lampShow?.best === undefined ? undefined : lampShow.best * 1000,
+    ),
     bosses: bossDeeds(bossShow?.records ?? [], BOSSES),
     hunts: huntDeeds(hunts?.records ?? []),
   });
   /** A fish somebody asks for: its portrait, or its shape alone until one is in the book. */
-  const fishPicture = (fishId: string): HTMLElement | undefined => {
+  const fishPicture = (fishId: string, variant?: FishVariant): HTMLElement | undefined => {
     const species = FISH.find((fish) => fish.id === fishId);
     if (!species) return undefined;
     const canvas = document.createElement('canvas');
     canvas.width = PORTRAIT_WIDTH;
     canvas.height = PORTRAIT_HEIGHT;
     canvas.setAttribute('aria-hidden', 'true');
-    const known = bookPanel.records.some((record) => record.fishId === fishId);
-    void shelf.get(species).then((image) => {
+    // One of the player's own is no secret to them.
+    const known = variant || bookPanel.records.some((record) => record.fishId === fishId);
+    void shelf.get(species, variant).then((image) => {
       if (!image) return;
       const { data, width, height } = image;
       const shown = known
@@ -2555,7 +2725,16 @@ async function start(): Promise<void> {
     ask: askQuest,
     picture: fishPicture,
     carried: () => bagPanel.view?.fish ?? [],
+    noticing,
+    callAfter: (person, words) => {
+      for (const one of folkShown) one.call(person, words);
+    },
+    held: (itemId) => link.act({ type: 'show', itemId }),
   });
+  noticePanel.closed = () => {
+    questTalk.shut();
+    for (const one of folkShown) one.talking = undefined;
+  };
   /** One thing is followed at a time: a quest takes the place of a recipe. */
   const unfollowRecipe = (): void => {
     if (bagPanel.view?.recipe) link.askBench({ type: 'follow', recipeId: null });
@@ -3575,6 +3754,47 @@ async function start(): Promise<void> {
         };
       },
     },
+    {
+      get label() {
+        return lampShow?.carries ? 'Put the flame out' : 'Take the pole';
+      },
+      places: [{ area: 'lanternquay' as const, ...LAMP_ROUND.start }],
+      use: () => {
+        if (loop.busy) return;
+        loop.walk();
+        lampShow?.take();
+      },
+    },
+    {
+      label: 'Light the lamp',
+      get places(): readonly Place[] {
+        return (lampShow?.open ?? []).map(({ lamp: { x, z, reach } }) => ({
+          area: 'lanternquay' as const,
+          x,
+          z,
+          reach,
+        }));
+      },
+      use: () => {
+        if (loop.busy) return;
+        const { x, z } = player.position;
+        const away = (lamp: { x: number; z: number }): number => Math.hypot(lamp.x - x, lamp.z - z);
+        const [next] = (lampShow?.open ?? []).sort((a, b) => away(a.lamp) - away(b.lamp));
+        if (next) lampShow?.light(next.index);
+      },
+    },
+    {
+      get label() {
+        return glass.on ? 'Step back' : 'Look through it';
+      },
+      places: [{ area: 'lanternquay' as const, ...SPYGLASS }],
+      use: () => {
+        if (loop.busy) return;
+        loop.walk();
+        if (glass.on) glass.close();
+        else glass.open();
+      },
+    },
     ...PASSAGES.map(({ id, label, quest, x, z, reach }) => ({
       label,
       get places(): readonly Place[] {
@@ -3587,7 +3807,7 @@ async function start(): Promise<void> {
         askQuest({ type: 'passage', passage: id });
       },
     })),
-    ...HIDDEN_PLACES.flatMap(({ id, label, x, z, reach }) =>
+    ...HIDDEN_PLACES.flatMap(({ id, label, x, z, reach, hours }) =>
       label === undefined
         ? []
         : [
@@ -3596,6 +3816,11 @@ async function start(): Promise<void> {
               places: [{ area: 'lanternquay' as const, x, z, reach }],
               use: () => {
                 if (loop.busy || seconds < pressAgainAt) return;
+                if (hours && !placeIsOpen({ hours }, sky.hour)) {
+                  loop.walk();
+                  noticePanel.open(label, [hours.else]);
+                  return;
+                }
                 pressAgainAt = seconds + ANSWER_WITHIN;
                 loop.walk();
                 askQuest({ type: 'place', place: id });
@@ -3925,6 +4150,8 @@ async function start(): Promise<void> {
     cups?.left();
     homes?.left();
     dreams?.left();
+    lampShow?.left();
+    glass.close();
     if (isIndoors(player.position.z) || insides?.at(player.position)) {
       const { x, z } = outOfDoors();
       player.position.set(x, landHeight(x, z), z);
@@ -3975,6 +4202,7 @@ async function start(): Promise<void> {
           : isBelow(x, z)
             ? ROOM_BELOW.id
             : undefined,
+      atGlass: glass.on,
       isFree:
         island !== undefined &&
         (!aboard || carrierUnder(aboard.ownerId) !== undefined) &&
@@ -4094,6 +4322,7 @@ async function start(): Promise<void> {
           homes?.hear(message);
       }
     },
+    lamps: (message) => lampShow?.hear(message),
     hands: (message) => works.hearHands(message),
     scales: (message) => works.hearScales(message),
     boat: (message) => {
@@ -4184,6 +4413,7 @@ async function start(): Promise<void> {
     },
     word: (message) => desk.heard(message),
     note: (message) => desk.heardNote(message),
+    playtest: (message) => playtest?.hear(message),
     guild: (message) => {
       // What is asked at a tank or the desk of the guild's hall is answered there.
       if (guildHallPanel.isOpen && message.type === 'refused') {
@@ -4724,6 +4954,7 @@ async function start(): Promise<void> {
       hunts,
       seaFinds,
       arches,
+      playtest,
       quests: questLog,
       questPanel,
       questThings,
@@ -4733,6 +4964,8 @@ async function start(): Promise<void> {
       grotto,
       insides,
       cups,
+      lampShow,
+      glass,
       buoys,
       midway,
       ember,
@@ -4859,6 +5092,7 @@ async function start(): Promise<void> {
     timer.update(frameTime);
     /** The same moment on the clock `pageSeconds` reads. */
     const frameNow = frameTime / 1000;
+    frameAt = frameNow;
     const frameSeconds = Math.max(0, timer.getDelta());
     const delta = Math.min(frameSeconds, 0.1);
     seconds = timer.getElapsed();
@@ -4896,6 +5130,11 @@ async function start(): Promise<void> {
     topBar.setLook('emotes', { open: social.emotes.isOpen });
     topBar.setLook('settings', { open: settingsPanel.isOpen });
     if (panelOpen) move.set(0, 0, 0);
+    if (glass.on) {
+      if (move.length() > 1) move.normalize();
+      glass.turn(move.x, move.z, delta);
+      move.set(0, 0, 0);
+    }
     // At the helm the same keys and stick are the boat's own: ahead, slower, left and right.
     const helm = stickSteer(panelOpen ? { x: 0, y: 0 } : touch.move);
     if (!panelOpen) {
@@ -4906,7 +5145,7 @@ async function start(): Promise<void> {
       helm.ahead = Math.max(-1, Math.min(1, helm.ahead));
       helm.turn = Math.max(-1, Math.min(1, helm.turn));
     }
-    if (crew.atHelm && !toldHelm) {
+    if (crew.atHelm && !toldHelm && !playtest?.isOn) {
       toldHelm = true;
       say(
         touch.visible
@@ -4947,8 +5186,16 @@ async function start(): Promise<void> {
     const inHall = isIndoors(player.position.z);
     const indoors = floorAt(player.position);
     /** A room of an inside, which is on the sea's own map and is walked and fished by it. */
-    const inRoom = insides?.at(player.position);
-    if ((inHall || inRoom !== undefined) !== sky.indoors || inRoom?.room.id !== roomShown) {
+    if (glass.on) {
+      const { x, z, reach } = SPYGLASS;
+      const away = Math.hypot(player.position.x - x, player.position.z - z);
+      if (panelOpen || away > reach + 0.5) glass.close();
+    }
+    // Whoever looks through the glass sees what is out of doors.
+    const inRoom = glass.on ? undefined : insides?.at(player.position);
+    const within = inHall || inRoom !== undefined;
+    if (within !== withinShown || inRoom?.room.id !== roomShown) {
+      withinShown = within;
       roomShown = inRoom?.room.id;
       showIndoors(inHall || inRoom !== undefined);
     } else if (inRoom && insides) sky.room = insides.lightOf(inRoom);
@@ -4956,6 +5203,10 @@ async function start(): Promise<void> {
       // Where it is up, every line is thrown at it.
       if (loop.stage !== 'idle' && loop.stage !== 'returning') loop.walk();
       if ((actionHeld || tapped) && !actionWasHeld && character.action === 'free') bossShow.press();
+    } else if (playtest?.isOn) {
+      // Every press is for the line, or for holding on: `playtest.update` sees to it.
+    } else if (glass.on) {
+      if (!actionWasHeld && (actionHeld || tapped)) glass.close();
     } else if (inHall && !actionWasHeld && (actionHeld || tapped)) {
       say('There is nothing to cast into in here.');
     } else if (hunts?.isReeling) {
@@ -5184,6 +5435,7 @@ async function start(): Promise<void> {
     /** A line on something great keeps their feet where they are. */
     const isTied = bossShow?.isHeld || hunts?.isHeld;
     let moved = 0;
+    if (playtest) Object.assign(playtest.push, { x: move.x, z: move.z });
     if (crew.aboard) {
       const free = wantsToMove && character.action === 'free' && !hop.going && !isTied;
       moved = crew.step(
@@ -5276,6 +5528,12 @@ async function start(): Promise<void> {
       character.setLook(look);
       link.setLook(look);
     }
+    const { x: standsX, z: standsZ } = player.position;
+    const isStill = Math.hypot(standsX - stillness.x, standsZ - stillness.z) < 0.05;
+    const before = Math.floor(stillness.seconds);
+    if (isStill) stillness.seconds += delta;
+    else Object.assign(stillness, { x: standsX, z: standsZ, seconds: 0 });
+    if (questLog.countsStill && Math.floor(stillness.seconds) !== before) questsDue = true;
     character.update(drawnDelta, seconds, moved);
     line.update(delta, seconds, character.rodTip(rodTip));
     rodSparks.update(drawnDelta, rodEffect, (chosen, out) =>
@@ -5368,7 +5626,7 @@ async function start(): Promise<void> {
     const below =
       holdHere ||
       bellowsHere ||
-      inRoom !== undefined ||
+      (inRoom !== undefined && !inRoom.room.openAir) ||
       (!inHall && isBelow(player.position.x, player.position.z));
     bellows?.update({ delta, seconds, hour: sky.hour, player: player.position });
     hold?.update({
@@ -5408,6 +5666,15 @@ async function start(): Promise<void> {
       insides?.at(player.position)?.inside.of === HOMES.place,
     );
     dreams?.update(seconds, player.position, insides?.at(player.position));
+    hourThings?.update(sky.hour, glass.focus ?? player.position);
+    character.setPole(lampShow?.carries === true);
+    lampShow?.update(
+      seconds,
+      island?.lamps ?? 0,
+      player.position,
+      glass.focus ?? player.position,
+      lampShow.carries ? character.poleTip(flameTip) : undefined,
+    );
     // Quarterholm's four are where they lie (`quarterholm/seasons.ts`); the wash goes by where the player is.
     sky.season = washAt(SEASON_LOOKS, weatherShow.season, player.position.x, player.position.z);
     sky.flash = weatherShow.flash;
@@ -5769,7 +6036,7 @@ async function start(): Promise<void> {
     const helmHere = usable && (crew.atHelm || crew.canTakeHelm);
     // Ashore, the same button is for the second thing to do at a place.
     const also = here?.also;
-    helmPrompt.hidden = !(helmHere || also) || card.visible;
+    helmPrompt.hidden = !(helmHere || also) || card.visible || playtest?.isOn === true;
     const helmLabel = also?.label ?? (crew.atHelm ? 'Leave the helm' : 'Take the helm');
     if (!helmPrompt.hidden && helmPrompt.textContent !== helmLabel) {
       helmPrompt.textContent = helmLabel;
@@ -5817,7 +6084,7 @@ async function start(): Promise<void> {
     if (inHall) {
       const rain = indoors === grotto ? 0 : weatherShow.look.rain * 0.25;
       sound.update(sky.hour, rain, false, false);
-    } else if (inRoom) {
+    } else if (inRoom && !inRoom.room.openAir) {
       const rain = weatherShow.look.rain * (inRoom.room.look.rain ?? 0);
       sound.update(sky.hour, rain, false, false);
     } else if (below) sound.update(sky.hour, 0, false, false);
@@ -5879,6 +6146,12 @@ async function start(): Promise<void> {
     bossShow?.focus(rig.focus, upright && window.innerHeight < 700 ? 0.6 : 0.5);
     if (!bossShow?.isFighting) hunts?.focus(rig.focus, upright ? 0.55 : 0.3, delta);
     views.lead(rig.focus);
+    if (playtest?.isOn) {
+      const steps = upright && !rig.isTurning ? playtest.turns(rig.yawAngle, delta) : 0;
+      if (steps !== 0) rig.turn(steps);
+      playtest.lead(rig.focus, rig);
+    }
+    if (glass.focus) rig.focus.copy(glass.focus);
     const tankSeen = inHall ? (hallPanel.tank ?? guildHallPanel.tank) : undefined;
     if (dressing) {
       // Close in on the character, facing the camera, above the panel on a phone.
@@ -5951,6 +6224,23 @@ async function start(): Promise<void> {
       const lies = bossShow.isDown ? -Math.PI / 2 : 0;
       player.rotation.x += (lies - player.rotation.x) * Math.min(1, delta * 9);
     }
+    if (playtest?.isOn) {
+      playtest.update({
+        now: frameNow,
+        delta: drawnDelta,
+        held: actionHeld,
+      });
+      // The picture closes on the way down, in steps, and opens again up above.
+      if (playtest.closing > 0) {
+        pipeline.veil.value = 1.1 - Math.floor(playtest.closing * 10) / 10.5;
+      } else if (wasBelow) pipeline.veil.value = 2;
+    }
+    const goneDown = playtest?.isBelow === true;
+    if (goneDown !== wasBelow) {
+      wasBelow = goneDown;
+      fade.classList.toggle('dark', goneDown);
+      if (!goneDown) pipeline.veil.value = 2;
+    }
     boats.cutRound(player.position, rig.camera.getWorldDirection(toCamera).negate());
     sparks.update(drawnDelta, rig.camera, rig.pixelsPerMetre);
     weatherShow.update({
@@ -6003,7 +6293,7 @@ async function start(): Promise<void> {
       (!bellowsHere || world?.standing.includes('bellows')) &&
       (!inRoom || world?.standing.includes(inRoom.room.id)) &&
       !insides?.isWaiting(seconds);
-    if (canSee && seconds >= wakesAt) fade.classList.remove('dark');
+    if (canSee && seconds >= wakesAt && !wasBelow) fade.classList.remove('dark');
     altarDesk.update(indoors?.ready === true && !fade.classList.contains('dark'));
     // A fish still coming in is seen before what it counted for is told.
     const seen = !landed && !cardDue;
@@ -6044,7 +6334,13 @@ async function start(): Promise<void> {
     // Before all of them comes the friend the player has just asked to be led to.
     const toFriend = inHall || holdHere || bellowsHere ? undefined : social.lead(friendTarget);
     // And before that, a run through the arches: it is over in half a minute.
-    const running = arches?.goal ?? cups?.goal ?? homes?.goal ?? dreams?.goal;
+    const running =
+      (glass.on ? 'Turn the glass, or press to step back' : undefined) ??
+      arches?.goal ??
+      lampShow?.goal ??
+      cups?.goal ??
+      homes?.goal ??
+      dreams?.goal;
     guideBar.goal(
       fishingNow || guideSpeaks || inFight || atHunt ? undefined : (running ?? toFriend ?? goal),
       running === undefined && toFriend === undefined && lead !== undefined,
@@ -6090,10 +6386,20 @@ async function start(): Promise<void> {
       }
     }
     const friendInSight = toFriend !== undefined && !panelOpen && !card.visible;
+    if (glass.on) pointed = false;
     guideBar.update(
       arches?.next ??
-        (inFight || panelOpen || card.visible ? undefined : cupTarget()) ??
-        (friendInSight ? friendTarget : pointed && !toFriend ? guideTarget : undefined),
+        playtest?.wayOut(guideTarget) ??
+        (inFight || panelOpen || card.visible || glass.on
+          ? undefined
+          : (lampShow?.at ?? cupTarget())) ??
+        (playtest?.isOn
+          ? undefined
+          : friendInSight
+            ? friendTarget
+            : pointed && !toFriend
+              ? guideTarget
+              : undefined),
       seconds,
       rig.camera,
       pipeline.canvas,
@@ -6119,36 +6425,38 @@ async function start(): Promise<void> {
       !crew.aboard && !inHall && !below && !inFight && !panelOpen && !card.visible;
     const gulls = lookout ? seaShoals.nearest(atX, atZ, GULLS_SEEN) : undefined;
     seaMarks.update(
-      lookout
-        ? [
-            ...(hunts?.marks(atX, atZ, true) ?? []),
-            ...placesAhead(
-              inUnheardMist(atX, atZ) ? NO_SEA : seaHeardOf,
-              atX,
-              atZ,
-              touch.visible ? 2 : 4,
-              questAt?.place ?? map?.place,
-            ),
-            ...(gulls ? [{ name: 'Gulls', ...gulls }] : []),
-            ...(dawdler
-              ? walkerAhead(
-                  dawdler.away(atX, atZ),
-                  dawdler.at,
-                  placesSeen.includes(DAWDLER.id),
-                  DAWDLER.people.some(({ id }) => id === questAt?.person),
-                )
-              : []),
-            ...(raft
-              ? raftsAhead(
-                  raft.away(atX, atZ),
-                  raft.at,
-                  RAFTMARKET.people.some(({ id }) => id === questAt?.person),
-                )
-              : []),
-          ]
-        : ashoreLooks
-          ? (hunts?.marks(atX, atZ, false) ?? [])
-          : [],
+      playtest?.isOn
+        ? playtest.ahead()
+        : lookout
+          ? [
+              ...(hunts?.marks(atX, atZ, true) ?? []),
+              ...placesAhead(
+                inUnheardMist(atX, atZ) ? NO_SEA : seaHeardOf,
+                atX,
+                atZ,
+                touch.visible ? 2 : 4,
+                questAt?.place ?? map?.place,
+              ),
+              ...(gulls ? [{ name: 'Gulls', ...gulls }] : []),
+              ...(dawdler
+                ? walkerAhead(
+                    dawdler.away(atX, atZ),
+                    dawdler.at,
+                    placesSeen.includes(DAWDLER.id),
+                    DAWDLER.people.some(({ id }) => id === questAt?.person),
+                  )
+                : []),
+              ...(raft
+                ? raftsAhead(
+                    raft.away(atX, atZ),
+                    raft.at,
+                    RAFTMARKET.people.some(({ id }) => id === questAt?.person),
+                  )
+                : []),
+            ]
+          : ashoreLooks
+            ? (hunts?.marks(atX, atZ, false) ?? [])
+            : [],
       player.position,
       rig.camera,
       pipeline.canvas.getBoundingClientRect(),
@@ -6179,6 +6487,8 @@ async function start(): Promise<void> {
             lamps.spots),
           ...((inRoom && insides?.lit(inRoom)) ?? []),
           ...((inRoom && pastRooms?.lamps(inRoom)) ?? []),
+          ...(lampShow?.spots ?? []),
+          ...(lampShow?.carries ? [flameTip] : []),
           ...(dawdler ? [dawdler.lamp] : []),
           ...(raft?.lamps ?? []),
           ...(hunts?.lamps ?? []),

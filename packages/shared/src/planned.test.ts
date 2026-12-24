@@ -1,4 +1,4 @@
-import { DAWDLER, OFF_CHART, RAFTMARKET, SEA } from '@fishly/content';
+import { BOATS, DAWDLER, OFF_CHART, RAFTMARKET, SEA } from '@fishly/content';
 import { describe, expect, it } from 'vitest';
 import { INSIDE_ROOMS } from '../../content/src/insides/index.ts';
 import { BELLOWS_PLACE } from '../../content/src/places/bellows.ts';
@@ -10,6 +10,11 @@ import {
   PLANNED,
   PLANNED_BELOW,
   ROOMS_FROM,
+  SEA_MARK_RADIUS,
+  SEA_MARKS,
+  SWALLOW_RADIUS,
+  SWALLOW_SECONDS,
+  SWALLOW_SPOTS,
 } from '../../content/src/planned.ts';
 import { DawdlerRound } from './dawdler.ts';
 import { HALL_AT, isIndoors } from './hall.ts';
@@ -32,8 +37,34 @@ const built: readonly Round[] = SEA.places;
 const every: readonly Round[] = [...built, ...toCome];
 const between = (a: Round, b: Round): number =>
   Math.hypot(a.x - b.x, a.z - b.z) - a.radius - b.radius;
+// Where what moves can be: the Dawdler on its round, and the Lantern Drift on its way.
+const round = new DawdlerRound(DAWDLER);
+const steps = Array.from({ length: 1440 }, (_, i) => round.at((i * round.seconds) / 1440));
+const drift = DRIFT_WAY.slice(1).flatMap(([bx, bz], i) => {
+  const [ax, az] = DRIFT_WAY[i] ?? [0, 0];
+  return Array.from({ length: 21 }, (_, step) => ({
+    x: ax + ((bx - ax) * step) / 20,
+    z: az + ((bz - az) * step) / 20,
+  }));
+});
+/** The room between a spot of the sea and the nearest thing that moves or comes and goes. */
+const roomBeside = (x: number, z: number, radius: number): number => {
+  const from = (spot: { x: number; z: number }) => Math.hypot(spot.x - x, spot.z - z) - radius;
+  return Math.min(
+    ...steps.map((spot) => from(spot) - DAWDLER.radius),
+    ...RAFTMARKET.berths.map((spot) => from(spot) - RAFTMARKET.radius),
+    ...DOUBTFUL_SPOTS.map(([sx, sz]) => from({ x: sx, z: sz }) - DOUBTFUL_RADIUS),
+    ...drift.map((spot) => from(spot) - DRIFT_HALF),
+    ...SEA.mists.map((mist) => {
+      const place = SEA.places.find((one) => one.id === mist.place);
+      return place ? from(place) - mist.edge : Number.POSITIVE_INFINITY;
+    }),
+  );
+};
 /** What a phone shows from the water, both ways of a boat: nobody sees a place from another. */
 const APART = 60;
+/** The last level there is. */
+const LAST_LEVEL = 300;
 
 describe('the places still to be built', () => {
   it('lie clear of those there are, of each other and of the edge of the sea', () => {
@@ -57,8 +88,6 @@ describe('the places still to be built', () => {
   });
 
   it('keep clear of the Dawdler, of the berths of Raftmarket and of the mist', () => {
-    const round = new DawdlerRound(DAWDLER);
-    const steps = Array.from({ length: 1440 }, (_, i) => round.at((i * round.seconds) / 1440));
     for (const { id, x, z, radius } of toCome) {
       const from = (spot: { x: number; z: number }) => Math.hypot(spot.x - x, spot.z - z) - radius;
       expect(Math.min(...steps.map(from)), id).toBeGreaterThan(34);
@@ -84,9 +113,20 @@ describe('the places still to be built', () => {
 
   it('have somewhere for every level, and the first of them near home', () => {
     for (const { id, x, z, levels } of toCome) {
-      const [from] = levels;
+      const [from, to] = levels;
+      // What is for the whole of the game may lie farther out than its first visitors would like.
       const most =
-        from < 10 ? 320 : from < 30 ? 500 : from < 60 ? 700 : from < 90 ? 800 : SEA.reach;
+        to >= LAST_LEVEL && from < 60
+          ? 800
+          : from < 10
+            ? 320
+            : from < 30
+              ? 500
+              : from < 60
+                ? 700
+                : from < 90
+                  ? 800
+                  : SEA.reach;
       expect(Math.hypot(x, z), id).toBeLessThan(most);
     }
     for (let level = 90; level <= 300; level += 5) {
@@ -104,6 +144,44 @@ describe('the places still to be built', () => {
       }
       for (const [otherX, otherZ] of DOUBTFUL_SPOTS.slice(i + 1)) {
         expect(Math.hypot(otherX - x, otherZ - z)).toBeGreaterThan(200);
+      }
+    });
+  });
+
+  it('leave the Swallow room to breathe, at each of her five places', () => {
+    SWALLOW_SPOTS.forEach(([x, z], i) => {
+      const whale = { id: 'swallow', x, z, radius: SWALLOW_RADIUS };
+      expect(Math.hypot(x, z) + SWALLOW_RADIUS).toBeLessThanOrEqual(SEA.reach - 40);
+      for (const place of every) {
+        expect(between(whale, place), `${x}, ${z} ${place.id}`).toBeGreaterThanOrEqual(APART);
+      }
+      expect(roomBeside(x, z, SWALLOW_RADIUS), `${x}, ${z}`).toBeGreaterThan(20);
+      for (const [otherX, otherZ] of SWALLOW_SPOTS.slice(i + 1)) {
+        expect(Math.hypot(otherX - x, otherZ - z)).toBeGreaterThan(200);
+      }
+    });
+  });
+
+  it('have the Swallow slower than any boat, so that nobody travels by her', () => {
+    // The sea is crossed by sailing only: even a Barrel Raft gets there first.
+    const slowest = Math.min(...BOATS.map(({ speed }) => speed));
+    SWALLOW_SPOTS.forEach(([x, z], i) => {
+      const [nextX, nextZ] = SWALLOW_SPOTS[(i + 1) % SWALLOW_SPOTS.length] ?? [x, z];
+      const pace = Math.hypot(nextX - x, nextZ - z) / SWALLOW_SECONDS.under;
+      expect(pace, `${x}, ${z}`).toBeLessThan(slowest);
+    });
+  });
+
+  it('leave room round the eight marks in the open sea', () => {
+    expect(SEA_MARKS).toHaveLength(8);
+    SEA_MARKS.forEach(([x, z], i) => {
+      const mark = { id: 'mark', x, z, radius: SEA_MARK_RADIUS };
+      for (const place of every) {
+        expect(between(mark, place), `${x}, ${z} ${place.id}`).toBeGreaterThanOrEqual(APART);
+      }
+      expect(roomBeside(x, z, SEA_MARK_RADIUS), `${x}, ${z}`).toBeGreaterThan(20);
+      for (const [otherX, otherZ] of [...SEA_MARKS.slice(i + 1), ...SWALLOW_SPOTS]) {
+        expect(Math.hypot(otherX - x, otherZ - z)).toBeGreaterThan(80);
       }
     });
   });

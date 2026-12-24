@@ -251,6 +251,21 @@ export const RAFTMARKET: RaftmarketRules = {
         'What I want is never the same two days running. Nor is where we are.',
         'If the ropes creak and somebody shouts, just stay where you are. You will come along with us.',
       ],
+      says: [
+        {
+          when: { been: 'pedlars-stack' },
+          line: 'Tamsin Rook takes COINS. I saw her hold one up to the light. As if it was going to hatch!',
+        },
+        {
+          when: { weather: ['rain', 'storm'] },
+          line: 'Worms love this. They all come up to look at it. I have half a bucket of volunteers.',
+        },
+        {
+          when: { met: 'long' },
+          greet: 'Look who it IS!',
+          line: 'I saved you a bucket. Then I sold the bucket. I saved you the thought.',
+        },
+      ],
     }),
     keeper(1, {
       id: 'juno',
@@ -266,6 +281,25 @@ export const RAFTMARKET: RaftmarketRules = {
         quest: 'the-cats-share',
         line: 'She sat on your side of the raft all morning. I should not read too much into it.',
       },
+      says: [
+        {
+          when: { time: ['day'] },
+          line: 'Cordelia Trove asked me for a list of my stock. I sent one. It says: "Things."',
+        },
+        { when: { time: ['night'] }, greet: 'You did not see me here either.' },
+        {
+          when: { weather: ['fog'] },
+          line: 'This is the best weather for trade. Nobody sees what you have, and nobody sees whose it was. I mean it kindly.',
+        },
+        {
+          when: { done: 'the-cats-share', days: 2 },
+          line: 'She brought me a fish this morning. She put it down, looked me in the eye, and ate it. We are very close.',
+        },
+        {
+          when: { friend: true },
+          line: 'Who is that with you? No, do not say. If I know then I have to remember, and I charge for that.',
+        },
+      ],
     }),
     keeper(2, {
       id: 'osric',
@@ -276,6 +310,25 @@ export const RAFTMARKET: RaftmarketRules = {
         'Nine rafts and four hundred knots. I check them all at night. It is how I get to sleep.',
         'The notice board on Lanternquay says where we tie up today, and where we go after that.',
         'I tie things for people to put in with their fish. A fish likes something to go round.',
+      ],
+      says: [
+        {
+          when: { weather: ['wind', 'storm'] },
+          greet: 'Nine. All nine. Good.',
+          line: 'I count the rafts in a wind. Nine. I count again. Nine. One day it will be eight, and I shall be right.',
+        },
+        {
+          when: { time: ['night'] },
+          line: 'Three hundred and ninety-eight, three hundred and... Now I shall have to start again. No, no. Do stay.',
+        },
+        {
+          when: { been: 'lanternquay', season: ['spring', 'autumn'] },
+          line: 'Hattie Oakum offered me nails. NAILS. I have not slept properly since.',
+        },
+        {
+          when: { been: 'long-legs' },
+          line: 'Ottoline Strake has a knot out there that nobody has undone in three lives. I was allowed to touch it.',
+        },
       ],
     }),
   ],

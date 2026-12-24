@@ -13,15 +13,20 @@ import {
   averageGrams,
   canHook,
   catchXp,
+  dayOf,
   FACES,
   freshPuzzle,
+  isWithPerson,
+  LONG_KNOWN,
   litPieces,
   mayTake,
   newQuest,
   newRequest,
+  PEOPLE_RECORD,
   PLACES_RECORD,
   type PuzzleState,
   type PuzzleView,
+  peopleMet,
   pick,
   type QuestEvent,
   type QuestMessage,
@@ -36,7 +41,9 @@ import {
   startsHere,
   stepOf,
   stream,
+  toDo,
   touchPuzzle,
+  type WithPerson,
 } from '@fishly/shared';
 import type { Pay } from '../db/PlayerStore.ts';
 
@@ -46,6 +53,8 @@ export interface Moved {
   record: QuestRecord;
   /** A step was finished, and perhaps the quest with it. */
   stepped: boolean;
+  /** The part of a step that was ticked off, when no more than that. */
+  part?: string;
 }
 
 /** A piece of a puzzle touched. */
@@ -68,6 +77,9 @@ export class Quests {
   private readonly requests = new Map<string, RequestRecord>();
   /** Hidden places found, by id. */
   private readonly found: string[] = [];
+  /** Whom the player has talked to, and on which day; and how many fish have got away. */
+  private readonly met = new Map<string, number>();
+  private lost = 0;
   /** The fish somebody was just told no to, by person. Kept only while the player is here. */
   private readonly refused = new Map<string, string>();
   /** Puzzles as they stand, once touched on this visit. A solved one is a step done. */
@@ -82,6 +94,10 @@ export class Quests {
     this.seed = seed;
     for (const record of saved?.quests ?? []) {
       if (record.quest === PLACES_RECORD) this.found.push(...record.found);
+      if (record.quest === PEOPLE_RECORD) {
+        for (const [person, day] of peopleMet(record.found)) this.met.set(person, day);
+        this.lost = record.count;
+      }
       const quest = this.questOf(record.quest);
       // A quest taken out of the game, or made shorter, since it was saved.
       if (!quest) continue;
@@ -89,6 +105,14 @@ export class Quests {
       this.records.set(record.quest, { ...record, step });
     }
     for (const request of saved?.requests ?? []) this.requests.set(request.person, { ...request });
+    // Whoever gave them a quest or had a fish of them is no stranger, though nobody wrote it down.
+    const known = [
+      ...[...this.records.keys()].map((id) => this.questOf(id)?.giver),
+      ...this.requests.keys(),
+    ];
+    for (const person of known) {
+      if (person && !this.met.has(person)) this.met.set(person, LONG_KNOWN);
+    }
   }
 
   /** The quests finished, by id. */
@@ -117,7 +141,33 @@ export class Quests {
       }),
       places: [...this.found],
       now,
+      met: this.metInWords(),
+      lost: this.lost,
     };
+  }
+
+  // ------------------------------------------------------- what people notice
+
+  private metInWords(): string[] {
+    return [...this.met].map(([person, day]) => `${person}:${day}`);
+  }
+
+  private get peopleRecord(): QuestRecord {
+    return { ...newQuest(PEOPLE_RECORD), count: this.lost, found: this.metInWords() };
+  }
+
+  /** The player talks to somebody. Gives the record to save, on the first word of a day only. */
+  greet(person: string, now: number): QuestRecord | undefined {
+    const today = dayOf(now);
+    if (this.met.get(person) === today) return undefined;
+    this.met.set(person, today);
+    return this.peopleRecord;
+  }
+
+  /** A fish got away. Gives the record to save. */
+  gotAway(): QuestRecord {
+    this.lost += 1;
+    return this.peopleRecord;
   }
 
   // --------------------------------------------------------- hidden places
@@ -170,6 +220,21 @@ export class Quests {
     return step && { quest, record, step };
   }
 
+  /** What is between the player and somebody in the step in hand: the step itself, or a part of it. */
+  between(questId: string, partId?: string): WithPerson | undefined {
+    const at = this.stepOf(questId);
+    const open = at ? toDo(at.step, at.record) : [];
+    const task = open.find(({ part }) => part?.id === partId)?.task;
+    return task && isWithPerson(task) ? task : undefined;
+  }
+
+  /** Whether any quest under way waits for time to go by. */
+  get isWaiting(): boolean {
+    return [...this.records.values()].some(
+      ({ quest, done }) => !done && this.stepOf(quest)?.step.task.by === 'wait',
+    );
+  }
+
   /** Something the player did: moves on every quest it counts for, and gives those. */
   happened(event: QuestEvent, only?: string): Moved[] {
     const moved: Moved[] = [];
@@ -178,8 +243,15 @@ export class Quests {
       const quest = this.questOf(before.quest);
       const record = quest && questAfter(quest, before, event, this.content);
       if (!record) continue;
-      this.records.set(quest.id, record);
-      moved.push({ quest, record, stepped: record.step !== before.step });
+      const kept = record.done ? { ...record, doneAt: Date.now() } : record;
+      this.records.set(quest.id, kept);
+      const stepped = kept.step !== before.step;
+      const task = quest.steps[before.step]?.task;
+      const part =
+        !stepped && task?.by === 'gather'
+          ? task.parts.find(({ id }) => kept.found.includes(id) && !before.found.includes(id))
+          : undefined;
+      moved.push({ quest, record: kept, stepped, ...(part && { part: part.id }) });
     }
     return moved;
   }
@@ -193,6 +265,7 @@ export class Quests {
       ...newQuest(questId),
       step: done ? quest.steps.length : Math.max(0, Math.floor(step)),
       done,
+      ...(done && { doneAt: Date.now() }),
     });
   }
 

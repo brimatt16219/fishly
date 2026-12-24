@@ -33,6 +33,7 @@ import { auraOf } from '../fish/variant';
 import { formatWeight } from '../fishing/format';
 import { huntLines, huntOfFish } from '../hunts/huntWords';
 import { carriedWords } from './pouchWords';
+import { rate } from './rarity';
 
 export interface BookPanelOptions {
   /** Asks the room for the book again: the odds it shows are for now. */
@@ -375,6 +376,7 @@ export class BookPanel {
       cell.append(this.portrait(species, Boolean(entry), 1));
       const label = document.createElement('span');
       label.textContent = entry ? species.name : '???';
+      if (entry && !golden) label.dataset.rarity = species.rarity;
       cell.append(label);
       cell.addEventListener('click', () => this.choose(species.id));
       grid.append(cell);
@@ -420,9 +422,13 @@ export class BookPanel {
     const golden = entry !== undefined && entry.tier >= BOOK.title;
     if (golden) picture.classList.add('golden');
     this.panel.append(picture);
-    this.panel.append(this.text(entry ? species.name : 'Not yet caught', 'fish-name'));
+    const heading = this.text(entry ? species.name : 'Not yet caught', 'fish-name');
+    if (entry) heading.dataset.rarity = species.rarity;
+    this.panel.append(heading);
     // Said in words, not by colour alone.
-    this.panel.append(this.text(golden ? `${rarity}, golden entry` : rarity, 'label'));
+    this.panel.append(
+      rate(this.text(golden ? `${rarity}, golden entry` : rarity, 'label'), species.rarity),
+    );
     if (golden) this.panel.append(this.titleRow(species));
     if (entry) {
       const looks = looksCaught(entry);

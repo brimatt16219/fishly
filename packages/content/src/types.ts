@@ -34,9 +34,11 @@ import type { HazardRules } from './hazardTypes.ts';
 import type { HomeRules } from './homeTypes.ts';
 import type { HuntRules, HuntSecret } from './huntTypes.ts';
 import type { Inside } from './insideTypes.ts';
+import type { LampRules } from './lampTypes.ts';
 import type { FruitId } from './orchard.ts';
 import type { CrustRules } from './slagwaterTypes.ts';
 import type { SocialRules } from './socialTypes.ts';
+import type { Pose, Reply, Say, SomeFish } from './talkTypes.ts';
 import type { RaftmarketRules, StopclockRules, WeighhouseRules } from './tradeTypes.ts';
 import type { ArchesRules, DawdlerRules } from './wanderTypes.ts';
 
@@ -44,6 +46,7 @@ export type * from './cupTypes.ts';
 export type * from './dreamTypes.ts';
 export type * from './homeTypes.ts';
 export type * from './insideTypes.ts';
+export type * from './lampTypes.ts';
 export type * from './tradeTypes.ts';
 export type * from './wanderTypes.ts';
 
@@ -64,6 +67,7 @@ export const AREA_IDS = [
   'scullery',
   'mistmere-within',
   'emberjaw-within',
+  'low-harbour',
   'pot-luck',
   'near-isles',
   'midway-isles',
@@ -512,6 +516,8 @@ export type Earn =
   | { by: 'homes'; count: number }
   /** A fish landed in so many different dreams of the giant of Emberjaw (`dreams.ts`). */
   | { by: 'dreams'; count: number }
+  /** The lamplighter's round of Lanternquay walked in a quick time (`lamps.ts`). */
+  | { by: 'lamps'; swift: true }
   /** A boss beaten so many times, or once with at most the hits its trophy allows. */
   | { by: 'boss'; boss: string; wins: number; unhurt?: true }
   /** One of the great fish of a hunt landed so many times, or so many different ones. */
@@ -547,6 +553,10 @@ export interface HiddenPlace {
   label?: string;
   /** It is only there while its player is in this dream of the giant's, by the word for it (`dreams.ts`). */
   dream?: string;
+  /** The hours of the day at which there is anything to it, and what is said at any other. */
+  hours?: { from: number; to: number; else: string };
+  /** What is to be seen there during those hours. */
+  shows?: { model: string; x: number; y: number; z: number; turn: number };
   /** It takes the flame of the lantern that the mist of its island asks for. */
   light?: true;
   /** Where whoever presses the button comes out. */
@@ -1137,6 +1147,7 @@ export interface Content {
   cups: CupRules;
   homes: HomeRules;
   dreams: DreamRules;
+  lamps: LampRules;
   titles: readonly Title[];
   /** Emotes, seats, friends and trading. */
   social: SocialRules;
@@ -1794,6 +1805,14 @@ export interface Townsperson extends Place {
   lines: readonly string[];
   /** What they say first, once the player has finished a quest. */
   after?: { quest: string; line: string };
+  /** What else they say, each when its time is right: the hour, the weather, what the player has done. */
+  says?: readonly Say[];
+  /** How they hold themselves, if they do not simply stand there. */
+  pose?: Pose;
+  /** How high over the ground their neck is, in metres, if not where a grown person's is. */
+  neck?: number;
+  /** The hours they sleep, if they do: chin on chest, where they are. A talk wakes them for a while. */
+  asleep?: readonly TimeOfDay[];
 }
 
 /** Every island's townsfolk, and how near a player comes before they speak. */
@@ -1893,6 +1912,19 @@ export type QuestTask =
       /** What they want for it, in coins. */
       coins?: number;
       bell?: number;
+      /** What the player may answer. It changes nothing. */
+      replies?: readonly Reply[];
+    }
+  /**
+   * Show somebody a fish of one's own from the bag, a favourite or a special
+   * one too. They only look: it stays in the bag. `wrong` is said of any other.
+   */
+  | {
+      by: 'show';
+      person: string;
+      wants: SomeFish;
+      lines: readonly string[];
+      wrong: string;
     }
   /** Bring somebody fish of a species from the bag. They say the lines once they have them. */
   | {
@@ -1915,6 +1947,8 @@ export type QuestTask =
       time?: readonly TimeOfDay[];
       weather?: readonly Weather[];
       clean?: true;
+      /** On this rod and no other, by its id. */
+      rod?: string;
     }
   /**
    * Go to each spot and do something there, by a button that says `label`.
@@ -1959,7 +1993,48 @@ export type QuestTask =
   /** Sail the course through the Whistling Arches, within the fair or the swift time of the boat if one is named. */
   | { by: 'sail'; within?: 'fair' | 'swift' }
   /** Be on Emberjaw Caldera when its giant is sung back to sleep, whoever strikes the anvils. */
-  | { by: 'lull' };
+  | { by: 'lull' }
+  /** Light the nine old lamps of Lanternquay in one round. */
+  | { by: 'lamps' }
+  /** Let so many of the game's days go by, here or away. Nothing is lost by coming late. */
+  | { by: 'wait'; days: number }
+  /** Use an emote somewhere: a wave, a bow. */
+  | {
+      by: 'emote';
+      emote: string;
+      x: number;
+      z: number;
+      reach: number;
+      time?: readonly TimeOfDay[];
+      weather?: readonly Weather[];
+      reads?: readonly string[];
+    }
+  /** Stand somewhere and keep still for so many seconds. */
+  | {
+      by: 'still';
+      x: number;
+      z: number;
+      reach: number;
+      seconds: number;
+      time?: readonly TimeOfDay[];
+      weather?: readonly Weather[];
+      reads?: readonly string[];
+    }
+  /** Several things, in any order. Each is ticked off in the quest book. */
+  | { by: 'gather'; parts: readonly GatherPart[] };
+
+/** What a part of a `gather` step may be: anything that is done or not, or counted. */
+export type PartTask = Extract<
+  QuestTask,
+  { by: 'talk' | 'bring' | 'show' | 'catch' | 'visit' | 'emote' | 'still' | 'net' }
+>;
+export interface GatherPart {
+  /** A short word, unique in its step. Saved with the player. */
+  id: string;
+  /** What it says in the list, such as "Ask Gideon Burr". */
+  goal: string;
+  task: PartTask;
+}
 
 export interface QuestStep {
   /** The goal line at the top of the screen. A count is added to it. */
@@ -2023,6 +2098,11 @@ export interface Quest {
   };
   /** What the giver says in asking. */
   ask: readonly string[];
+  /** What the player may answer besides yes and no. The offer stands. */
+  replies?: readonly Reply[];
+  /** What the giver says to a no, and calls after somebody who simply walks off. They ask again. */
+  no?: string;
+  off?: string;
   steps: readonly QuestStep[];
   prize: QuestPrize;
   /** What stands in the world from then on, for whoever has finished it. */

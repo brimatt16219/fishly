@@ -53,6 +53,8 @@ import {
   type HuntRequest,
   type IsleMessage,
   type IsleRequest,
+  type LampMessage,
+  type LampRequest,
   type LineSight,
   type LookAnswer,
   type MidwayMessage,
@@ -63,6 +65,8 @@ import {
   type NoteMessage,
   type PeopleMessage,
   type PeopleRequest,
+  type PlaytestMessage,
+  type PlaytestRequest,
   type QuestMessage,
   type QuestRequest,
   ROOM,
@@ -142,6 +146,8 @@ export interface PlayerView {
   /** The net over their stern, by its id, or empty, and whether it is in the water. */
   net: string;
   towing: boolean;
+  /** On the lamplighter's round, with a flame on a pole in place of the rod. */
+  flame: boolean;
   /** What they are doing: empty, an emote's id, 'sit', or 'sit:' and a seat's id. */
   pose: string;
   /** Goes up with each emote, so that the same one twice is seen twice. */
@@ -203,6 +209,8 @@ export interface IslandView {
   speed: number;
   /** Whether the lamp of the Snuffed Light burns. */
   beam: boolean;
+  /** Which of the old lamps of Lanternquay burn, as bits, in the order of `lamps.ts`. */
+  lamps: number;
   /** Strokes of the lullaby struck since the giant of Emberjaw began to stir, and whether his warm breath hangs there. */
   lullaby: number;
   sighs: boolean;
@@ -274,6 +282,8 @@ export interface RoomEvents {
   cups(message: CupMessage): void;
   /** Those who are lost in Mistmere Fen while the bell rings. */
   within(message: HomeMessage | DreamMessage): void;
+  /** The lamplighter's round, for the player alone. */
+  lamps(message: LampMessage): void;
   /** Where the hands of Stopclock stand for this player. */
   hands(message: HandsMessage): void;
   /** How long the player's basin at the Weighhouse holds water. */
@@ -329,6 +339,8 @@ export interface RoomEvents {
   /** What the owner of the game has said of this player; `held` when they cannot play. */
   word(message: WordMessage): void;
   note(message: NoteMessage): void;
+  /** Of a rough test, on a development server only. */
+  playtest(message: PlaytestMessage): void;
   /** What the player's own character does, once the room has allowed it. */
   ownPose(pose: string, poses: number): void;
   /** The crest of the player's own guild, or empty. */
@@ -479,6 +491,10 @@ export class Connection implements FishingLink {
     if (this.available) this.room?.send(ROOM.door, request);
   }
 
+  askLamp(request: LampRequest): void {
+    if (this.available) this.room?.send(ROOM.lamps, request);
+  }
+
   askCup(request: CupRequest): void {
     if (this.available) this.room?.send(ROOM.cups, request);
   }
@@ -626,6 +642,11 @@ export class Connection implements FishingLink {
     return true;
   }
 
+  /** Development only: a hand on a line, or the like, in a rough test. */
+  askPlaytest(request: PlaytestRequest): void {
+    if (this.available) this.room?.send(ROOM.playtest, request);
+  }
+
   /** Development only: the room refuses this on a public server. */
   changeClock(change: ClockChange): void {
     if (this.available) this.room?.send(ROOM.clock, change);
@@ -727,6 +748,7 @@ export class Connection implements FishingLink {
     on(ROOM.door, (message: DoorMessage) => this.events.door(message));
     on(ROOM.cups, (message: CupMessage) => this.events.cups(message));
     on(ROOM.within, (message: HomeMessage | DreamMessage) => this.events.within(message));
+    on(ROOM.lamps, (message: LampMessage) => this.events.lamps(message));
     on(ROOM.hands, (message: HandsMessage) => this.events.hands(message));
     on(ROOM.scales, (message: ScalesMessage) => this.events.scales(message));
     on(ROOM.hall, (message: HallMessage) => this.events.hall(message));
@@ -736,6 +758,7 @@ export class Connection implements FishingLink {
     on(ROOM.guild, (message: GuildMessage) => this.events.guild(message));
     on(ROOM.word, (message: WordMessage) => this.events.word(message));
     on(ROOM.note, (message: NoteMessage) => this.events.note(message));
+    on(ROOM.playtest, (message: PlaytestMessage) => this.events.playtest(message));
     $.onAdd(
       'shoals',
       here((shoal, id) => {

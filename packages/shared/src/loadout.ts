@@ -102,6 +102,8 @@ export interface Deeds {
   dreams?: number;
   /** To how many of the old houses of Mistmere Fen they have seen somebody home. */
   homes?: number;
+  /** Whether they have ever walked the lamplighter's round in a quick time. */
+  quickLamps?: boolean;
   /** What they have from guilds, by id, that is not kept with the bobbers, the rods or the decorations. */
   guild?: readonly string[];
   /** Points earned for guilds, over all months. */
@@ -175,6 +177,8 @@ export function earnProgress(
       return out(deeds.dreams ?? 0, earn.count);
     case 'homes':
       return out(deeds.homes ?? 0, earn.count);
+    case 'lamps':
+      return out(deeds.quickLamps ? 1 : 0, 1);
     case 'places':
       return out(earn.ids.filter((id) => deeds.places?.includes(id)).length, earn.ids.length);
     case 'quest':

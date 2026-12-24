@@ -29,7 +29,7 @@ import type { LampSpot } from '../sky/lamps';
 import type { RoomLight } from '../sky/Sky';
 
 /** What stands at a door out in the world is sent for from this near, and the room behind it built. */
-const FETCH_WITHIN = 45;
+const FETCH_WITHIN = 22;
 const BUILD_WITHIN = 11;
 /** Seconds a door's answer is waited for in the dark, at most. */
 const ANSWER_WITHIN = 2;
@@ -130,6 +130,10 @@ export class InsideShow {
     span: { width: number; height: number },
   ): { zoom: number; middle?: THREE.Vector3 } {
     const { shell, wall, floor } = room.shape;
+    if (room.view) {
+      const { zoom, down } = room.view;
+      return { zoom, middle: this.middle.set(sea.x, floor - down, sea.z) };
+    }
     // Turned any way round.
     const wide = 2 * Math.max(...shell.map(([x, z]) => Math.hypot(x, z)));
     const tall = wide * UP + wall * TALL;

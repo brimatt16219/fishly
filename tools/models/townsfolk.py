@@ -66,6 +66,34 @@ def arm(m, side, sleeve, skin, width=0.5, thick=0.15, neck=HIP + TORSO, forward=
     return elbow
 
 
+# --- Ways to sit, and what is sat on ------------------------------------------
+
+# How high the seat of a box or a stool is for a grown person, and for a child.
+SEAT = 0.42
+LOW_SEAT = 0.22
+
+
+def sitting(m, trousers, shoes, seat=SEAT, leg=0.19, out=0.3, bare=None):
+    """
+    Two legs of somebody who sits: out from the seat, and down from the knee.
+    The rest of them goes into a group that is let down by as much as the seat
+    is lower than their hip, and `neck` in the game data says where that puts
+    the neck. `bare` paints the shins, for trousers that stop at the knee.
+    """
+    x = leg / 2 + 0.03
+    for side in (-1, 1):
+        m.box(leg, leg, out + leg).at(side * x, seat, out / 2).paint(trousers)
+        m.box(leg - 0.02, seat - 0.08, leg - 0.02).at(side * x, 0.08, out).paint(bare or trousers)
+        m.box(leg, 0.1, leg + 0.08).at(side * x, 0, out + 0.04).paint(shoes)
+
+
+def crate(m, wide=0.52, high=SEAT, deep=0.4, z=-0.06):
+    """A box turned over to sit on, its slats showing."""
+    m.box(wide, high, deep).at(0, 0, z).paint("crateDark")
+    for y in (0.03, high / 2 - 0.05, high - 0.13):
+        m.box(wide + 0.03, 0.1, deep + 0.03).at(0, y, z).paint("crate")
+
+
 # --- Heads ------------------------------------------------------------------
 
 
@@ -130,19 +158,24 @@ def hattie_head(m, v):
 
 @townsperson("bascombe")
 def bascombe(m, v):
-    """Old Bascombe: an oilskin coat to the knee and a rod held upright."""
-    legs(m, "rockDark", "post")
-    body(m, "clothMustard", width=0.52, depth=0.32)
-    # The coat's skirt, wider than the body, down past the knee.
-    m.box(0.56, 0.4, 0.36).at(0, 0.32, 0).paint("clothMustard")
-    for y in (0.5, 0.74, 0.98):
-        m.box(0.06, 0.06, 0.03).at(0, y, 0.18).paint("iron")
-    hand = arm(m, -1, "clothMustard", "skinLight", width=0.52, forward=8, bend=70)
-    with hand, m.group() as rod:
-        m.cylinder(0.025, 2.2, 5, top=0.012).at(0, -0.6, 0).paint("trunk")
-        m.cylinder(0.05, 0.08, 6).at(0, -0.15, 0.05).turn(90).paint("iron")
-    rod.at(0, -0.3, 0).tilt(x=78)
-    arm(m, 1, "clothMustard", "skinLight", width=0.52, forward=-4)
+    """Old Bascombe, sitting on a fish box: an oilskin coat to the knee and a rod held upright."""
+    crate(m)
+    sitting(m, "rockDark", "post")
+    with m.group() as rest:
+        body(m, "clothMustard", width=0.52, depth=0.32)
+        # The coat's skirt, over his knees and down behind the box.
+        m.box(0.56, 0.24, 0.5).at(0, HIP - 0.03, 0.09).paint("clothMustard")
+        m.box(0.58, 0.3, 0.08).at(0, HIP - 0.24, -0.24).paint("clothMustard")
+        for y in (0.94, 1.08):
+            m.box(0.06, 0.06, 0.03).at(0, y, 0.17).paint("iron")
+        hand = arm(m, -1, "clothMustard", "skinLight", width=0.52, forward=22, bend=62)
+        with hand, m.group() as rod:
+            m.cylinder(0.025, 2.2, 5, top=0.012).at(0, -0.45, 0).paint("trunk")
+            m.cylinder(0.05, 0.08, 6).at(0, -0.15, 0.05).turn(90).paint("iron")
+        rod.at(0, -0.3, 0).tilt(x=76)
+        # The other hand rests on his knee.
+        arm(m, 1, "clothMustard", "skinLight", width=0.52, forward=22, bend=30)
+    rest.at(0, SEAT - HIP, 0)
 
 
 @head_of("bascombe")
@@ -268,24 +301,24 @@ def morwen_head(m, v):
 
 @townsperson("gideon")
 def gideon(m, v):
-    """Gideon Burr, woodcutter: sturdy, a checked shirt and an axe at his side."""
-    legs(m, "trunk", "post", leg=0.21)
-    body(m, "canvasRed", width=0.6, depth=0.34, belt="hairDark")
-    # Checks across the shirt.
-    for y in (0.86, 1.06):
-        m.box(0.61, 0.06, 0.35).at(0, y, 0).paint("roofDark")
-    for x in (-0.15, 0.15):
-        m.box(0.06, 0.6, 0.35).at(x, HIP, 0).paint("roofDark")
-    # Braces.
-    for x in (-0.14, 0.14):
-        m.box(0.05, 0.6, 0.36).at(x + 0.04, HIP, 0).paint("hairDark")
-    arm(m, -1, "canvasRed", "skinMid", width=0.6, thick=0.17, out=4)
-    hand = arm(m, 1, "canvasRed", "skinMid", width=0.6, thick=0.17, forward=10, bend=20)
-    # The axe hangs from the hand, its head resting by the boot.
-    with hand, m.group() as axe:
-        m.cylinder(0.035, 0.72, 6).at(0, -0.56, 0).paint("woodPale")
-        m.box(0.06, 0.2, 0.24).at(0, -0.56, 0.12).paint("iron")
-    axe.at(0, -0.3, 0).tilt(x=30)
+    """Gideon Burr, woodcutter: sturdy, a checked shirt, and leaning on an axe that stands on its head."""
+    with m.group() as lean:
+        legs(m, "trunk", "post", leg=0.21)
+        body(m, "canvasRed", width=0.6, depth=0.34, belt="hairDark")
+        # Checks across the shirt.
+        for y in (0.86, 1.06):
+            m.box(0.61, 0.06, 0.35).at(0, y, 0).paint("roofDark")
+        for x in (-0.15, 0.15):
+            m.box(0.06, 0.6, 0.35).at(x, HIP, 0).paint("roofDark")
+        # Braces.
+        for x in (-0.14, 0.14):
+            m.box(0.05, 0.6, 0.36).at(x + 0.04, HIP, 0).paint("hairDark")
+        arm(m, -1, "canvasRed", "skinMid", width=0.6, thick=0.17, forward=-8, out=16, bend=30)
+        arm(m, 1, "canvasRed", "skinMid", width=0.6, thick=0.17, forward=18, bend=46)
+    # The neck stays over the spot he stands on, so the boots go the other way.
+    lean.at(-0.15, 0, 0).tilt(z=-7)
+    m.cylinder(0.035, 0.8, 6).at(0.36, 0.04, 0.37).paint("woodPale")
+    m.box(0.06, 0.13, 0.36).at(0.36, 0, 0.41).paint("iron")
 
 
 @head_of("gideon")
@@ -347,24 +380,25 @@ PIP_TORSO = 0.42
 
 @townsperson("pip")
 def pip(m, v):
-    """Pip, a child who fishes the pond: shorts, a green top and a little net."""
-    for side in (-1, 1):
-        x = side * 0.105
-        m.box(0.15, 0.08, 0.22).at(x, 0, 0.03).paint("paintBlue")
-        m.box(0.13, 0.2, 0.13).at(x, 0.08, 0).paint("skinMid")
-        m.box(0.16, 0.16, 0.16).at(x, 0.26, 0).paint("clothNavy")
-    body(m, "clothGreen", width=0.42, depth=0.26, hip=PIP_HIP, height=PIP_TORSO)
-    m.box(0.2, 0.1, 0.03).at(0, 0.62, 0.135).paint("paintWhite")
-    neck = PIP_HIP + PIP_TORSO
-    arm(m, -1, "clothGreen", "skinMid", width=0.42, thick=0.12, neck=neck, out=10, upper=0.18,
-        lower=0.24)
-    hand = arm(m, 1, "clothGreen", "skinMid", width=0.42, thick=0.12, neck=neck, forward=35,
-               bend=40, upper=0.18, lower=0.24)
-    with hand, m.group() as net:
-        m.cylinder(0.02, 1.2, 5).at(0, -0.1, 0).paint("woodPale")
-        m.box(0.3, 0.04, 0.3).at(0, 1.1, 0).paint("woodPale")
-        m.box(0.26, 0.22, 0.26).at(0, 0.9, 0).paint("net")
-    net.at(0, -0.24, 0).tilt(x=60)
+    """Pip, a child who fishes the pond from an upturned bucket: shorts, a green top and a little net."""
+    m.cylinder(0.19, LOW_SEAT + 0.02, 9, top=0.15).at(0, 0, -0.05).paint("canvasBlue")
+    m.cylinder(0.2, 0.04, 9).at(0, 0, -0.05).paint("iron")
+    sitting(m, "clothNavy", "paintBlue", seat=LOW_SEAT, leg=0.15, out=0.26, bare="skinMid")
+    with m.group() as rest:
+        body(m, "clothGreen", width=0.42, depth=0.26, hip=PIP_HIP, height=PIP_TORSO)
+        m.box(0.2, 0.1, 0.03).at(0, 0.62, 0.135).paint("paintWhite")
+        neck = PIP_HIP + PIP_TORSO
+        # The chin wants something to rest on, while nothing bites.
+        arm(m, -1, "clothGreen", "skinMid", width=0.42, thick=0.12, neck=neck, forward=48, bend=70,
+            upper=0.18, lower=0.24)
+        hand = arm(m, 1, "clothGreen", "skinMid", width=0.42, thick=0.12, neck=neck, forward=35,
+                   bend=40, upper=0.18, lower=0.24)
+        with hand, m.group() as net:
+            m.cylinder(0.02, 1.2, 5).at(0, -0.1, 0).paint("woodPale")
+            m.box(0.3, 0.04, 0.3).at(0, 1.1, 0).paint("woodPale")
+            m.box(0.26, 0.22, 0.26).at(0, 0.9, 0).paint("net")
+        net.at(0, -0.24, 0).tilt(x=60)
+    rest.at(0, LOW_SEAT - PIP_HIP, 0)
 
 
 @head_of("pip")
@@ -619,21 +653,24 @@ FIG_HIP = 0.42
 
 @townsperson("fig")
 def fig(m, v):
-    """Fig, a child: rolled trousers, bare wet feet, a net on a stick taller than they are."""
-    for side in (-1, 1):
-        m.box(0.15, FIG_HIP - 0.2, 0.15).at(side * 0.1, 0.2, 0).paint("clothTeal")
-        m.box(0.12, 0.2, 0.12).at(side * 0.1, 0.02, 0).paint("skinMid")
-        m.box(0.13, 0.05, 0.19).at(side * 0.1, 0, 0.04).paint("skinMid")
-    m.box(0.4, 0.42, 0.26).at(0, FIG_HIP, 0).paint("coralYellow")
-    for y in (0.5, 0.64, 0.78):
-        m.box(0.41, 0.05, 0.27).at(0, y, 0).paint("coralRed")
-    arm(m, 1, "coralYellow", "skinMid", width=0.4, thick=0.13, neck=0.84, out=130, upper=0.2, lower=0.2)
-    hand = arm(m, -1, "coralYellow", "skinMid", width=0.4, thick=0.13, neck=0.84, forward=10, bend=74, upper=0.2, lower=0.2)
-    with hand, m.group() as net:
-        m.cylinder(0.025, 1.5, 5).at(0, -0.55, 0).paint("woodPale")
-        m.cylinder(0.17, 0.05, 8).tilt(x=90).at(0, 1.08, -0.02).paint("coralRed")
-        m.cone(0.15, 0.3, 7).tilt(x=100).at(0, 1.08, 0).paint("net")
-    net.at(0, -0.2, 0).tilt(x=84)
+    """Fig, a child, on a stone by the puddle: rolled trousers, bare wet feet, a net on a long stick."""
+    m.box(0.46, LOW_SEAT, 0.38).at(0, 0, -0.06).turn(8).paint("ivory")
+    m.box(0.36, 0.08, 0.42).at(0.05, 0, -0.04).turn(-14).paint("ivoryLight")
+    sitting(m, "clothTeal", "skinMid", seat=LOW_SEAT, leg=0.14, out=0.26, bare="skinMid")
+    with m.group() as rest:
+        m.box(0.4, 0.42, 0.26).at(0, FIG_HIP, 0).paint("coralYellow")
+        for y in (0.5, 0.64, 0.78):
+            m.box(0.41, 0.05, 0.27).at(0, y, 0).paint("coralRed")
+        arm(m, 1, "coralYellow", "skinMid", width=0.4, thick=0.13, neck=0.84, out=130, upper=0.2,
+            lower=0.2)
+        hand = arm(m, -1, "coralYellow", "skinMid", width=0.4, thick=0.13, neck=0.84, forward=10,
+                   bend=74, upper=0.2, lower=0.2)
+        with hand, m.group() as net:
+            m.cylinder(0.025, 1.5, 5).at(0, -0.35, 0).paint("woodPale")
+            m.cylinder(0.17, 0.05, 8).tilt(x=90).at(0, 1.08, -0.02).paint("coralRed")
+            m.cone(0.15, 0.3, 7).tilt(x=100).at(0, 1.08, 0).paint("net")
+        net.at(0, -0.2, 0).tilt(x=84)
+    rest.at(0, LOW_SEAT - FIG_HIP, 0)
 
 
 @head_of("fig")
@@ -947,29 +984,34 @@ def ida_head(m, v):
 
 @townsperson("enid")
 def enid(m, v):
-    """Enid Tallow, altar keeper: small and bent forward as if to hear better, candle ends at her belt."""
+    """Enid Tallow, altar keeper, on a stool: bent forward as if to hear better, candle ends at her belt."""
     for x in (-0.11, 0.11):
-        m.box(0.16, 0.09, 0.24).at(x, 0, 0.05).paint("hairDark")
-    m.lathe([(0.36, 0.05), (0.31, 0.36), (0.27, 0.62), (0.26, 0.86)], 8).paint("clothNavy")
-    m.lathe([(0.3, 0.56), (0.31, 0.62), (0.29, 0.68)], 8).paint("post")
-    with m.group() as back:
-        m.lathe([(0.32, 0), (0.29, 0.2), (0.24, 0.4), (0.12, 0.52)], 8).paint("clothMustard")
-        m.lathe([(0.335, -0.03), (0.34, 0.03), (0.32, 0.06)], 8).paint("brass")
-        m.box(0.12, 0.3, 0.05).tilt(z=8).at(0.02, -0.08, 0.28).paint("clothMustard")
-        m.ball(0.04).at(0, 0.2, 0.3).paint("moonWhite")
-    back.tilt(x=12).at(0, 0.68, -0.03)
-    # The ends of candles that are still too good to throw away.
-    for i, x in enumerate((-0.16, -0.05, 0.07, 0.17)):
-        m.cylinder(0.035, 0.12 + 0.04 * (i % 2), 5).at(x, 0.42, 0.3).paint("ivoryLight")
-        m.box(0.02, 0.05, 0.02).at(x, 0.54 + 0.04 * (i % 2), 0.3).paint("eye")
-    # One hand behind an ear that hears it already, the other round a light.
-    arm(m, 1, "clothMustard", "skinTan", width=0.5, thick=0.14, neck=1.14, forward=60, out=18, bend=110, upper=0.26, lower=0.26)
-    hand = arm(m, -1, "clothMustard", "skinTan", width=0.5, thick=0.14, neck=1.14, forward=24, bend=62, upper=0.26, lower=0.26)
-    with hand, m.group() as light:
-        m.cylinder(0.11, 0.04, 7).paint("brass")
-        m.cylinder(0.05, 0.16, 6).at(0, 0.04, 0).paint("ivoryLight")
-        m.cone(0.05, 0.14, 5).at(0, 0.2, 0).paint("lantern").use("flame")
-    light.at(0, -0.3, 0.06).tilt(x=86)
+        m.box(0.16, 0.09, 0.24).at(x, 0, 0.4).paint("hairDark")
+    # A stool, most of it under her skirts, which hang from the knee.
+    m.cylinder(0.24, SEAT, 8).at(0, 0, -0.1).paint("crateDark")
+    m.box(0.5, SEAT - 0.02, 0.16).at(0, 0.06, 0.34).paint("clothNavy")
+    m.box(0.52, 0.18, 0.56).at(0, SEAT - 0.02, 0.12).paint("clothNavy")
+    m.lathe([(0.3, 0.12), (0.29, SEAT)], 8).at(0, 0, -0.04).paint("clothNavy")
+    with m.group() as seated:
+        with m.group() as back:
+            m.lathe([(0.32, 0), (0.29, 0.2), (0.24, 0.4), (0.12, 0.52)], 8).paint("clothMustard")
+            m.lathe([(0.335, -0.03), (0.34, 0.03), (0.32, 0.06)], 8).paint("brass")
+            m.box(0.12, 0.3, 0.05).tilt(z=8).at(0.02, -0.08, 0.28).paint("clothMustard")
+            m.ball(0.04).at(0, 0.2, 0.3).paint("moonWhite")
+        back.tilt(x=12).at(0, 0.68, -0.03)
+        # The ends of candles that are still too good to throw away.
+        for i, x in enumerate((-0.16, -0.05, 0.07, 0.17)):
+            m.cylinder(0.035, 0.12 + 0.04 * (i % 2), 5).at(x, 0.62, 0.4).paint("ivoryLight")
+            m.box(0.02, 0.05, 0.02).at(x, 0.74 + 0.04 * (i % 2), 0.4).paint("eye")
+        # One hand behind an ear that hears it already, the other round a light.
+        arm(m, 1, "clothMustard", "skinTan", width=0.5, thick=0.14, neck=1.14, forward=60, out=18, bend=110, upper=0.26, lower=0.26)
+        hand = arm(m, -1, "clothMustard", "skinTan", width=0.5, thick=0.14, neck=1.14, forward=24, bend=62, upper=0.26, lower=0.26)
+        with hand, m.group() as light:
+            m.cylinder(0.11, 0.04, 7).paint("brass")
+            m.cylinder(0.05, 0.16, 6).at(0, 0.04, 0).paint("ivoryLight")
+            m.cone(0.05, 0.14, 5).at(0, 0.2, 0).paint("lantern").use("flame")
+        light.at(0, -0.3, 0.06).tilt(x=86)
+    seated.at(0, SEAT - HIP, 0)
 
 
 @head_of("enid")

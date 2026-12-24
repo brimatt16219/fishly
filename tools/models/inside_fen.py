@@ -258,8 +258,8 @@ def top_shelf(m, v):
     m.cylinder(0.09, 0.2, 7).at(0.58, 1.6, 0.18).paint("ivoryLight")
 
 
-@here("round-window", sits="wall")
-def round_window(m, v):
+@here("landing-window", sits="wall")
+def landing_window(m, v):
     """A round window over the bed, with nothing but white behind it: mist, or the day."""
     m.cylinder(0.62, 0.1, 12).tilt(x=90).at(0, 1.45, 0.0).paint("bogWood")
     m.cylinder(0.5, 0.1, 12).tilt(x=90).at(0, 1.45, 0.03).paint("spiritPale").use("flame")

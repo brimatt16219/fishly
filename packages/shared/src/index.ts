@@ -406,6 +406,7 @@ export {
   kiteWater,
   stringOut,
 } from './kite.ts';
+export * from './lampRound.ts';
 export * from './leaving.ts';
 export { nextLight } from './light.ts';
 export { type Liquid, liquidOf, mayCastInto, slagOf, WOULD_BURN } from './liquid.ts';
@@ -477,21 +478,28 @@ export {
   seatNear,
   seatsOf,
 } from './people.ts';
+export * from './playtest/index.ts';
 export * from './quarterholm.ts';
 export {
   bellHolds,
   FACES,
   freshPuzzle,
   holdsNow,
+  isTicked,
+  isWithPerson,
   type LandedIn,
+  LONG_KNOWN,
   litPieces,
   mattersWith,
   mayTake,
   newQuest,
   newRequest,
+  PEOPLE_RECORD,
   PLACES_RECORD,
   type PuzzleState,
   type PuzzleView,
+  peopleMet,
+  placeIsOpen,
   type QuestEvent,
   type QuestMatter,
   type QuestMessage,
@@ -511,8 +519,12 @@ export {
   startsHere,
   stepCount,
   stepOf,
+  type ToDo,
+  toDo,
   toHandOver,
   touchPuzzle,
+  type WithPerson,
+  waitLeft,
 } from './quests.ts';
 export {
   berthOf,
@@ -581,6 +593,19 @@ export {
   type Waters,
   walkDeck,
 } from './sail.ts';
+export {
+  type FishFacts,
+  inWords,
+  isSuchFish,
+  isTime,
+  type Known,
+  LONG_DAYS,
+  type Noticed,
+  particular,
+  type SeenFish,
+  type Spoken,
+  whatToSay,
+} from './says.ts';
 export {
   hangsLevel,
   heaviestForStone,

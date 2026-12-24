@@ -4,7 +4,9 @@ import { HUNT_TITLES } from './huntGear.ts';
 import { CORAL_HIDDEN, CORAL_TITLES } from './insides/coralTale.ts';
 import { EAR_HIDDEN, EAR_TITLES } from './insides/emberTale.ts';
 import { FEN_WITHIN_HIDDEN, FEN_WITHIN_TITLES } from './insides/fenTale.ts';
+import { QUAY_HIDDEN, QUAY_TITLES } from './insides/quayTale.ts';
 import { JAW } from './maps/emberjawCaldera.ts';
+import { NOTICING_TITLES } from './noticingQuests.ts';
 import { BELLOWS_HIDDEN } from './places/bellowsFolk.ts';
 import { EMBER_HIDDEN } from './places/emberQuests.ts';
 import { FAR_HIDDEN } from './places/farQuests.ts';
@@ -30,6 +32,7 @@ const at = (x: number, y: number, z: number, reach: number) => ({
  * island, by their hints alone, and by name once the player has found them.
  */
 export const HIDDEN_PLACES: readonly HiddenPlace[] = [
+  ...QUAY_HIDDEN,
   ...CORAL_HIDDEN,
   ...ISLES_HIDDEN,
   {
@@ -149,6 +152,7 @@ export const TITLES: readonly Title[] = [
     },
   },
   { id: 'tenth-lamp', name: 'Lamp of Ten', earn: { by: 'quest', quest: 'a-step-down' } },
+  ...QUAY_TITLES,
   ...CORAL_TITLES,
   ...FEN_WITHIN_TITLES,
   ...CALDERA_TITLES,
@@ -160,4 +164,5 @@ export const TITLES: readonly Title[] = [
   { id: 'ten-hands', name: 'Worth Ten Hands', earn: { by: 'guildPoints', points: 200_000 } },
   { id: 'saw-its-face', name: 'Saw Its Face', earn: { by: 'boss', boss: 'ithmere', wins: 1 } },
   ...HUNT_TITLES,
+  ...NOTICING_TITLES,
 ];

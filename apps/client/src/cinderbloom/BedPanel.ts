@@ -2,6 +2,7 @@ import { BEDS, FISH, RARITIES } from '@fishly/content';
 import { type BagView, type BedView, type EmberRequest, flowerFor } from '@fishly/shared';
 import { bedLines, growsWords } from '../ui/emberWords';
 import { ListPanel } from '../ui/ListPanel';
+import { rateRow } from '../ui/rarity';
 
 export interface BedPanelOptions {
   ask: (request: EmberRequest) => void;
@@ -92,7 +93,7 @@ export class BedPanel extends ListPanel {
       const rarity = RARITIES.find(({ id }) => id === species.rarity)?.name ?? '';
       const words = `${flower.name}, in ${growsWords(flower)}`;
       const picture = this.options.picture(species.id);
-      list.append(this.row(picture, species.name, [rarity, words], plant));
+      list.append(rateRow(this.row(picture, species.name, [rarity, words], plant), species.id));
     }
     if (rows.length === 0) list.append(this.text('Your bag has no fish in it to ask.'));
     this.panel.append(list);

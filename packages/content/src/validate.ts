@@ -36,6 +36,7 @@ import {
   type Place,
   QUEST_KINDS,
   QUEST_SIGHTS,
+  type QuestTask,
   RARE_WEATHERS,
   RARITY_IDS,
   type RarityId,
@@ -63,7 +64,9 @@ import { checkGuilds, guildThings } from './validateGuilds.ts';
 import { checkHazards } from './validateHazards.ts';
 import { checkHunts, GREAT_AREA } from './validateHunts.ts';
 import { checkInsides } from './validateInsides.ts';
+import { checkLamps } from './validateLamps.ts';
 import { checkLargePlaces } from './validateLarge.ts';
+import { checkReplies, checkSays, checkSomeFish } from './validateSays.ts';
 import { checkSlagwater } from './validateSlagwater.ts';
 import { checkSocial } from './validateSocial.ts';
 import { checkTrade } from './validateTrade.ts';
@@ -99,6 +102,7 @@ export function validate(content: Content): string[] {
   checkBoats(content, problems);
   checkShops(content, problems);
   checkTownsfolk(content, problems);
+  checkSays(content, problems);
   checkGuide(content, problems);
   checkQuests(content, problems);
   checkMaps(content, problems);
@@ -109,6 +113,7 @@ export function validate(content: Content): string[] {
   checkQuickWaters(content, problems);
   checkFar(content, problems);
   checkInsides(content, problems);
+  checkLamps(content, problems);
   checkSlagwater(content, problems);
   checkBellows(content, problems);
   checkEmber(content, problems);
@@ -485,6 +490,8 @@ function checkEarn(entry: Entry, earn: Earn, content: Content): void {
       break;
     case 'homes':
       entry.whole('earn.count', earn.count, 1, content.homes.houses.length);
+      break;
+    case 'lamps':
       break;
     case 'quest':
       if (!content.quests.some((quest) => quest.id === earn.quest)) {
@@ -2062,6 +2069,109 @@ function checkQuests(content: Content, problems: string[]): void {
     for (const line of lines) entry.text(label, line, LONGEST_TALK_LINE);
   };
 
+  const checkTask = (entry: Entry, where: string, task: QuestTask): void => {
+    switch (task.by) {
+      case 'talk':
+      case 'bring':
+        if (!isThere(task.person, task.bell)) {
+          entry.fail(`${task.person} is not one of the townsfolk.`);
+        }
+        checkLines(entry, `the lines of ${where}`, task.lines);
+        if (task.by === 'talk') {
+          if (task.coins !== undefined) entry.whole('coins', task.coins, 1, 1_000_000);
+          if (task.replies) checkReplies(entry, `the lines of ${where}`, task.replies);
+          break;
+        }
+        entry.whole('the count of fish', task.count, 1, 20);
+        if (!fish.some(({ id }) => id === task.fish)) entry.fail(`${task.fish} is not a fish.`);
+        break;
+      case 'catch': {
+        entry.whole('the count of fish', task.count, 1, 100);
+        if (task.fish !== undefined && !fish.some(({ id }) => id === task.fish)) {
+          entry.fail(`${task.fish} is not a fish.`);
+        }
+        const { rod } = task;
+        if (rod !== undefined && !content.rods.some(({ id }) => id === rod)) {
+          entry.fail(`${show(rod)} is not a rod.`);
+        }
+        const area = areas.find(({ id }) => id === task.area);
+        if (task.habitat !== undefined && !area?.habitats.some(({ id }) => id === task.habitat)) {
+          entry.fail(`${task.habitat} is not a water of its area.`);
+        }
+        break;
+      }
+      case 'find': {
+        entry.text('the label', task.label, LONGEST_LABEL);
+        entry.range('reach', task.reach, 0.5, 5);
+        if (task.spots.length === 0) entry.fail('there is nothing to find.');
+        for (const { id } of task.spots) entry.id('the id of a spot', id);
+        if (task.reads) checkLines(entry, `what is read in ${where}`, task.reads);
+        break;
+      }
+      case 'visit': {
+        entry.range('reach', task.reach, 0.5, 20);
+        if (task.reads) checkLines(entry, `what is read in ${where}`, task.reads);
+        if (!task.sight) break;
+        const { kind, x, y, z } = task.sight;
+        entry.oneOf('the kind of its sight', kind, QUEST_SIGHTS);
+        entry.range('the height of its sight', y, 0, 30);
+        const away = Math.hypot(x - task.x, z - task.z);
+        entry.range('the distance to its sight', away, 0, SEEN_ON_A_PHONE);
+        break;
+      }
+      case 'net':
+        entry.whole('the count of moths', task.count, 1, 50);
+        break;
+      case 'sail':
+      case 'lull':
+      case 'lamps':
+        break;
+      case 'solve':
+        if (!puzzles.some(({ id }) => id === task.puzzle)) {
+          entry.fail(`${show(task.puzzle)} is not a puzzle.`);
+        }
+        break;
+      case 'show':
+        if (!isPerson(task.person)) entry.fail(`${task.person} is not one of the townsfolk.`);
+        checkLines(entry, `the lines of ${where}`, task.lines);
+        entry.text('what is said of another fish', task.wrong, LONGEST_TALK_LINE);
+        checkSomeFish(entry, 'the fish to show', task.wants, content);
+        break;
+      case 'wait':
+        entry.whole('days', task.days, 1, 14);
+        break;
+      case 'emote':
+        entry.range('reach', task.reach, 0.5, 8);
+        if (!content.social.emotes.some(({ id }) => id === task.emote)) {
+          entry.fail(`${show(task.emote)} is not an emote.`);
+        }
+        if (task.reads) checkLines(entry, `what is read in ${where}`, task.reads);
+        break;
+      case 'still':
+        entry.range('reach', task.reach, 0.5, 20);
+        // Longer is no longer a moment.
+        entry.whole('seconds', task.seconds, 5, 60);
+        if (task.reads) checkLines(entry, `what is read in ${where}`, task.reads);
+        break;
+      case 'gather': {
+        if (task.parts.length < 2 || task.parts.length > 8) {
+          entry.fail(`${where} must have 2 to 8 parts.`);
+        }
+        const people = task.parts.flatMap((part) =>
+          'person' in part.task ? [part.task.person] : [],
+        );
+        const again = repeated(task.parts.map(({ id }) => id)) ?? repeated(people);
+        if (again !== undefined) entry.fail(`two parts of ${where} are for ${show(again)}.`);
+        for (const part of task.parts) {
+          entry.id('the id of a part', part.id);
+          entry.text(`the goal of ${show(part.id)}`, part.goal, LONGEST_QUEST_GOAL);
+          checkTask(entry, `the part ${show(part.id)}`, part.task);
+        }
+        break;
+      }
+    }
+  };
+
   quests.forEach((quest, index) => {
     const entry = new Entry(`Quest ${show(quest.id)}`, problems);
     entry.id('id', quest.id);
@@ -2072,6 +2182,11 @@ function checkQuests(content: Content, problems: string[]): void {
     if (quest.soon !== undefined) {
       entry.text('what is said before it', quest.soon, LONGEST_TALK_LINE);
       if (!quest.needs) entry.fail('it has a line for before it, but needs nothing first.');
+    }
+    if (quest.replies) checkReplies(entry, 'its offer', quest.replies);
+    if (quest.no !== undefined) entry.text('what is said to a no', quest.no, LONGEST_TALK_LINE);
+    if (quest.off !== undefined) {
+      entry.text('what is called after them', quest.off, LONGEST_GREETING);
     }
     if (quest.needs?.level !== undefined)
       entry.whole('needs.level', quest.needs.level, 2, levels.cap);
@@ -2113,69 +2228,16 @@ function checkQuests(content: Content, problems: string[]): void {
         entry.text(`what is said during step ${at + 1}`, step.waiting, LONGEST_TALK_LINE);
       }
       // A step the giver ends needs no other word from them.
-      const endsHere = (task.by === 'talk' || task.by === 'bring') && task.person === quest.giver;
+      const endsHere =
+        (task.by === 'talk' || task.by === 'bring' || task.by === 'show') &&
+        task.person === quest.giver;
       if (!endsHere && step.waiting === undefined) {
         entry.fail(`step ${at + 1} must say what the giver answers meanwhile.`);
       }
       if ('bell' in task && task.bell !== undefined) {
         entry.range('the second of the bell', task.bell, 0, content.bell.rings - 20);
       }
-      switch (task.by) {
-        case 'talk':
-        case 'bring':
-          if (!isThere(task.person, task.bell)) {
-            entry.fail(`${task.person} is not one of the townsfolk.`);
-          }
-          checkLines(entry, `the lines of step ${at + 1}`, task.lines);
-          if (task.by === 'talk') {
-            if (task.coins !== undefined) entry.whole('coins', task.coins, 1, 1_000_000);
-            break;
-          }
-          entry.whole('the count of fish', task.count, 1, 20);
-          if (!fish.some(({ id }) => id === task.fish)) entry.fail(`${task.fish} is not a fish.`);
-          break;
-        case 'catch': {
-          entry.whole('the count of fish', task.count, 1, 100);
-          if (task.fish !== undefined && !fish.some(({ id }) => id === task.fish)) {
-            entry.fail(`${task.fish} is not a fish.`);
-          }
-          const area = areas.find(({ id }) => id === task.area);
-          if (task.habitat !== undefined && !area?.habitats.some(({ id }) => id === task.habitat)) {
-            entry.fail(`${task.habitat} is not a water of its area.`);
-          }
-          break;
-        }
-        case 'find': {
-          entry.text('the label', task.label, LONGEST_LABEL);
-          entry.range('reach', task.reach, 0.5, 5);
-          if (task.spots.length === 0) entry.fail('there is nothing to find.');
-          for (const { id } of task.spots) entry.id('the id of a spot', id);
-          if (task.reads) checkLines(entry, `what is read in step ${at + 1}`, task.reads);
-          break;
-        }
-        case 'visit': {
-          entry.range('reach', task.reach, 0.5, 20);
-          if (task.reads) checkLines(entry, `what is read in step ${at + 1}`, task.reads);
-          if (!task.sight) break;
-          const { kind, x, y, z } = task.sight;
-          entry.oneOf('the kind of its sight', kind, QUEST_SIGHTS);
-          entry.range('the height of its sight', y, 0, 30);
-          const away = Math.hypot(x - task.x, z - task.z);
-          entry.range('the distance to its sight', away, 0, SEEN_ON_A_PHONE);
-          break;
-        }
-        case 'net':
-          entry.whole('the count of moths', task.count, 1, 50);
-          break;
-        case 'sail':
-        case 'lull':
-          break;
-        case 'solve':
-          if (!puzzles.some(({ id }) => id === task.puzzle)) {
-            entry.fail(`${show(task.puzzle)} is not a puzzle.`);
-          }
-          break;
-      }
+      checkTask(entry, `step ${at + 1}`, task);
     });
   });
 
@@ -2225,6 +2287,12 @@ function checkQuests(content: Content, problems: string[]): void {
     entry.text('hint', place.hint, LONGEST_HINT);
     entry.range('reach', place.reach, 0.5, 5);
     if (place.label !== undefined) entry.text('label', place.label, LONGEST_LABEL);
+    if (place.hours) {
+      entry.range('hours.from', place.hours.from, 0, 24);
+      entry.range('hours.to', place.hours.to, place.hours.from + 0.5, 24);
+      entry.text('hours.else', place.hours.else, LONGEST_TALK_LINE);
+    }
+    if (place.shows && !place.hours) entry.fail('it shows something, but at no hour.');
     if (place.leads && place.label === undefined) entry.fail('it leads on, but has no button.');
     checkLines(entry, 'what is read there', place.lines);
     if (!content.sea.places.some(({ id }) => id === place.island)) {

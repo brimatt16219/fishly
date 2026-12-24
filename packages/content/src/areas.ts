@@ -134,6 +134,14 @@ export const AREAS: readonly Area[] = [
       { id: 'dream-night', name: 'A Dream of Good Night' },
     ],
   },
+  // Under the market lane of Lanternquay (`insides/quayInsides.ts`): where its light has run down to.
+  {
+    id: 'low-harbour',
+    name: 'The Low Harbour',
+    levels: null,
+    baseXp: 34,
+    habitats: [{ id: 'sunk-light', name: 'The Sunk Light' }],
+  },
   // No place at all, but a page of the book for what comes up only in a trap (`fish/potLuck.ts`).
   {
     id: 'pot-luck',

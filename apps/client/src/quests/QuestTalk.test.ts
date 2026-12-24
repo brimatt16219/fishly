@@ -13,6 +13,7 @@ import {
 } from '@fishly/content';
 import {
   type BagFish,
+  type Noticed,
   newQuest,
   newRequest,
   type QuestMessage,
@@ -23,6 +24,7 @@ import {
 } from '@fishly/shared';
 import { describe, expect, it } from 'vitest';
 import type { Choice, NoticePanel } from '../ui/NoticePanel';
+import { Noticing } from './Noticing';
 import { QuestLog } from './QuestLog';
 import {
   askLines,
@@ -68,6 +70,23 @@ const fish = (fishId: string, change: Partial<BagFish> = {}): BagFish => ({
 });
 const fishes = (fishId: string, count: number): BagFish[] =>
   Array.from({ length: count }, (_, i) => fish(fishId, { grams: 100 + i }));
+
+/** Nothing to remark on: a plain day, and somebody who has done nothing yet. */
+const noticed: Noticed = {
+  time: 'day',
+  weather: 'clear',
+  season: 'spring',
+  bag: [],
+  owns: [],
+  caught: [],
+  done: new Map(),
+  doing: [],
+  been: [],
+  numbers: { landed: 0, lost: 0, kinds: 0, places: 0, quests: 0, level: 1, rods: 1 },
+  huntsHere: [],
+  huntsOver: [],
+  friend: false,
+};
 
 const MINUTE = 60_000;
 const NOON = Date.UTC(2026, 11, 22, 12);
@@ -119,6 +138,10 @@ function island(quests: readonly Quest[] = QUESTS, knowsBag = true) {
   const clock = { now: NOON };
   const panel = new Panel();
   const asked: QuestRequest[] = [];
+  /** What is noticed besides the quests and the bag. */
+  const sees: Partial<Noticed> = {};
+  const called: [string, string][] = [];
+  const held: string[] = [];
   const log = new QuestLog({
     quests,
     puzzles: PUZZLES,
@@ -132,10 +155,17 @@ function island(quests: readonly Quest[] = QUESTS, knowsBag = true) {
   const talk = new QuestTalk({
     log,
     panel: panel as unknown as NoticePanel,
-    ask: (request) => asked.push(request),
+    // That they said hello is told to the room as well, and nothing comes of it.
+    ask: (request) => request.type !== 'greet' && asked.push(request),
     picture: (fishId) =>
       ({ fishId, classList: { add: () => undefined } }) as unknown as HTMLElement,
     ...(knowsBag && { carried: () => bag }),
+    noticing: new Noticing({
+      now: () => ({ ...noticed, bag, ...log.days, ...sees }),
+      known: (person) => log.known(person),
+    }),
+    callAfter: (person, words) => called.push([person, words]),
+    held: (item) => held.push(item),
   });
   const says = (message: QuestMessage): void => {
     if (message.type === 'quests') log.set(message);
@@ -144,6 +174,15 @@ function island(quests: readonly Quest[] = QUESTS, knowsBag = true) {
   return {
     panel,
     bag,
+    sees,
+    called,
+    held,
+    log,
+    /** The player shuts the panel, by its button or by Escape. */
+    leaves: (): void => {
+      panel.isOpen = false;
+      talk.shut();
+    },
     player,
     clock,
     asked,
@@ -324,7 +363,6 @@ describe('talking to somebody', () => {
       waiting,
       'Dock Sprats: 2 of 6',
       'Favourites and special fish are never taken.',
-      ...petra.lines,
     ]);
     expect(asked).toEqual([]);
   });
@@ -565,5 +603,160 @@ describe('everything anybody can say', () => {
     }
     expect(seen.size).toBeGreaterThan(QUESTS.length * 4);
     for (const words of seen) expect(words).toMatch(/^[\x20-\x7e]+$/);
+  });
+});
+
+describe('people who notice', () => {
+  const says = (person: string, ...words: string[]) =>
+    personOf(person).says?.find(({ line }) => words.every((word) => line?.includes(word))) ??
+    never(`line of ${person} with ${words.join(' ')}`);
+
+  it('tells a stranger everything, and somebody they know only what is new', () => {
+    const { panel, sees, lists, meet, leaves } = island();
+    lists([]);
+    sees.weather = 'storm';
+    const { line } = says('hattie', 'knocking');
+    meet('hattie');
+    expect(panel.lines).toEqual(personOf('hattie').lines);
+    leaves();
+    meet('hattie');
+    expect(panel.lines).toEqual([line]);
+    leaves();
+    // The same weather, and it has been said: the usual lines are all there is.
+    meet('hattie');
+    expect(panel.lines).toEqual(personOf('hattie').lines);
+    leaves();
+    sees.owns = ['bathtub'];
+    meet('hattie');
+    expect(panel.lines).toEqual([says('hattie', 'bathtub').line]);
+    expect(panel.buttons).toContain('Tell me again');
+    panel.press('Tell me again');
+    expect(panel.lines).toEqual(personOf('hattie').lines);
+  });
+
+  it('puts a question, answers the answer, and calls after whoever walks off', () => {
+    const { panel, player, called, lists, meet, leaves, asked } = island();
+    player.level = 40;
+    // Nothing more pressing between them.
+    lists([finished('the-shy-pond')]);
+    const say = says('pip', 'club');
+    const [reply] = say.replies ?? [];
+    if (!reply) throw never('answer');
+    meet('pip');
+    expect(panel.lines).toEqual(personOf('pip').lines);
+    leaves();
+    meet('pip');
+    expect(panel.lines).toEqual([say.line]);
+    expect(panel.closeLabel).toBe('Walk off');
+    panel.press(reply.say);
+    expect(panel.lines).toEqual([reply.answer]);
+    leaves();
+    expect(called).toEqual([]);
+    expect(asked).toEqual([]);
+  });
+
+  it('is called after for leaving a question in the air', () => {
+    const { panel, called, lists, meet, leaves } = island([]);
+    lists([]);
+    meet('midge');
+    leaves();
+    meet('midge');
+    expect(panel.closeLabel).toBe('Walk off');
+    leaves();
+    expect(called).toEqual([['midge', 'It was only a QUESTION!']]);
+  });
+
+  it('keeps a question back while a quest waits between them', () => {
+    const { panel, lists, meet } = island();
+    lists([]);
+    meet('pip');
+    meet('pip');
+    expect(panel.lines).toEqual(personOf('pip').lines);
+    expect(panel.closeLabel).toBe('Goodbye');
+    expect(panel.buttons[0]).toBe('Quest: The Shy Pond*');
+  });
+});
+
+describe('answers, and the new kinds of step', () => {
+  const step = (quest: string, change: Partial<QuestRecord> = {}) => at(quest, 0, change);
+  const coral = { level: 20, visited: ['lanternquay', 'coral-steps'] };
+
+  it('hears a no and a rude word, and the offer stands', () => {
+    const { panel, player, called, lists, meet, leaves } = island();
+    Object.assign(player, coral);
+    lists([]);
+    const quest = questOf('still-wet');
+    meet('corin');
+    panel.press('Quest: Still Wet');
+    expect(panel.buttons).toEqual([
+      'I will help*',
+      ...(quest.replies ?? []).map(({ say }) => say),
+      'Not now',
+      'Walk off',
+    ]);
+    panel.press('Is it not just brown?');
+    expect(panel.lines).toEqual([quest.replies?.[0]?.answer]);
+    expect(panel.buttons).not.toContain('Is it not just brown?');
+    panel.press('Not now');
+    expect(panel.lines).toEqual([quest.no]);
+    leaves();
+    expect(called).toEqual([]);
+    meet('corin');
+    panel.press('Quest: Still Wet');
+    leaves();
+    expect(called).toEqual([['corin', quest.off]]);
+  });
+
+  it('shows a fish out of the bag, those that fit first, and hears which was wrong', () => {
+    const { panel, player, bag, asked, held, lists, refuses, says, meet } = island();
+    Object.assign(player, coral);
+    bag.push(
+      fish('kelp-wrasse', { value: 90 }),
+      fish('dock-sprat', { coat: 'mossback', favourite: true }),
+      fish('dock-sprat', { id: 'traded', coat: 'mossback', catcher: 'Somebody' }),
+    );
+    lists([step('still-wet')]);
+    meet('corin');
+    panel.press('Show a fish');
+    expect(panel.buttons).toEqual([
+      'Mossback Dock Sprat, 100 g*',
+      'Kelp Wrasse, 100 g',
+      'Never mind',
+    ]);
+    panel.press('Kelp Wrasse, 100 g');
+    refuses('other');
+    const { task } = stepAt('still-wet', 0);
+    if (task.by !== 'show') throw never('fish to show');
+    expect(panel.lines).toEqual([task.wrong]);
+    panel.press('Show a fish');
+    panel.press('Mossback Dock Sprat, 100 g');
+    expect(asked.at(-1)).toEqual({ type: 'show', quest: 'still-wet', item: bag[1]?.id });
+    says({ type: 'step', quest: 'still-wet' });
+    expect(panel.lines).toEqual(task.lines);
+    expect(held).toEqual([bag[1]?.id]);
+  });
+
+  it('ends one part of a step with each of several people', () => {
+    const { panel, player, asked, log, lists, says, meet } = island();
+    player.level = 20;
+    lists([step('nobody-in-particular', { found: ['enid'] })]);
+    expect(log.mark('gideon')).toBe('tell');
+    expect(log.mark('enid')).not.toBe('tell');
+    const [quest] = log.underWay();
+    expect(quest?.goal).toMatch(/1\/4$/);
+    expect(quest?.parts.map(({ ticked }) => ticked)).toEqual([false, true, false, false]);
+    meet('gideon');
+    expect(asked).toEqual([{ type: 'tell', quest: 'nobody-in-particular', part: 'gideon' }]);
+    expect(panel.lines[0]).toContain('biscuits');
+    says({ type: 'step', quest: 'nobody-in-particular', part: 'gideon' });
+    panel.press('There are biscuits?');
+    expect(panel.lines[0]).toContain('how they get you');
+  });
+
+  it('says how long there is to wait, here or away', () => {
+    const { clock, log, lists } = island();
+    const day = 24 * MINUTE;
+    lists([at('still-wet', 1, { found: [String(clock.now - day)] })]);
+    expect(log.underWay()[0]?.note).toBe('About 24 minutes more, here or away');
   });
 });

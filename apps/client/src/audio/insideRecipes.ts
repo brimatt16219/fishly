@@ -14,6 +14,10 @@ export const INSIDE_EFFECTS = [
   'farTown',
   'tinyAnvil',
   'coinDrop',
+  'clockTick',
+  'lampCatch',
+  'lampOut',
+  'lampLow',
 ] as const;
 export type InsideEffect = (typeof INSIDE_EFFECTS)[number];
 
@@ -136,6 +140,59 @@ export function insideRecipes(tone: Tone, hiss: Hiss): Record<InsideEffect, Reci
         end = tone(kit, out, when + after, { from: pitch * 2.7, peak: peak * 0.4, decay: 0.12 });
       }
       return end;
+    },
+    // Two knocks of a slow old clock.
+    clockTick: (kit, out, when) => {
+      knock(kit, out, when, 520, 0.05);
+      return knock(kit, out, when + 0.62, 430, 0.045);
+    },
+    // A wick taking: a soft puff, and a warm note that comes up under it.
+    lampCatch: (kit, out, when) => {
+      hiss(kit, out, when, { filter: 'lowpass', from: 900, to: 300, peak: 0.16, decay: 0.22 });
+      tone(kit, out, when + 0.05, {
+        wave: 'triangle',
+        from: 392,
+        peak: 0.06,
+        attack: 0.03,
+        decay: 0.3,
+      });
+      return tone(kit, out, when + 0.13, {
+        wave: 'triangle',
+        from: 587,
+        peak: 0.055,
+        attack: 0.03,
+        decay: 0.42,
+      });
+    },
+    lampOut: (kit, out, when) => {
+      hiss(kit, out, when, {
+        filter: 'bandpass',
+        from: 2400,
+        to: 700,
+        q: 0.8,
+        peak: 0.1,
+        decay: 0.34,
+      });
+      return tone(kit, out, when + 0.04, {
+        wave: 'triangle',
+        from: 330,
+        to: 220,
+        peak: 0.05,
+        decay: 0.3,
+      });
+    },
+    // It gutters.
+    lampLow: (kit, out, when) => {
+      for (const at of [0, 0.12, 0.2]) {
+        hiss(kit, out, when + at, {
+          filter: 'bandpass',
+          from: 1500,
+          q: 1.2,
+          peak: 0.09,
+          decay: 0.05,
+        });
+      }
+      return when + 0.3;
     },
     // Clay and brick giving a little in the heat.
     kilnTick: (kit, out, when) => {

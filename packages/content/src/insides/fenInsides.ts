@@ -153,7 +153,7 @@ export const FEN_INSIDES: readonly Inside[] = [
         hung: [
           ['sooty-ladder', 4.8, LANDING, -5.55, 0],
           ['top-shelf', TOP_SHELF.x, LANDING, -5.55, 0],
-          ['round-window', -6.35, LANDING, -1.4, 90],
+          ['landing-window', -6.35, LANDING, -1.4, 90],
           ['herb-line', -6.35, LANDING, 2.6, 90],
         ],
         blocking: {

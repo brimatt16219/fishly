@@ -40,6 +40,7 @@ import { FISH } from './index.ts';
 import { INSIDES } from './insides/index.ts';
 import { ISLES } from './isles.ts';
 import { KITE } from './kitehook.ts';
+import { LAMP_ROUND } from './lamps.ts';
 import { LEVELS } from './levels.ts';
 import { LOOKS } from './looks.ts';
 import { SEA_MAP } from './maps/lanternquay.ts';
@@ -70,6 +71,7 @@ import { KITEHOOK_BLUFF_SECRETS } from './secret/kitehookBluff.ts';
 import { LANTERNQUAY_SECRETS } from './secret/lanternquay.ts';
 import { DRIFTING_LIGHTS } from './secret/lights.ts';
 import { LONG_LEGS_SECRETS } from './secret/longLegs.ts';
+import { LOW_HARBOUR_SECRETS } from './secret/lowHarbour.ts';
 import { LOW_HOLD_SECRETS } from './secret/lowHold.ts';
 import { MISTMERE_FEN_SECRETS } from './secret/mistmereFen.ts';
 import { MISTMERE_WITHIN_SECRETS } from './secret/mistmereWithin.ts';
@@ -148,6 +150,7 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...SCULLERY_SECRETS,
   ...MISTMERE_WITHIN_SECRETS,
   ...EMBERJAW_WITHIN_SECRETS,
+  ...LOW_HARBOUR_SECRETS,
   ...OPEN_SEA_SECRETS,
   ...POT_LUCK_SECRETS,
   ...WINDFALL_ORCHARD_SECRETS,
@@ -235,6 +238,7 @@ export const CONTENT: Content = {
   cups: CUPS,
   homes: HOMES,
   dreams: DREAMS,
+  lamps: LAMP_ROUND,
   titles: TITLES,
   social: SOCIAL,
   guilds: GUILDS,

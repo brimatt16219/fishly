@@ -17,6 +17,7 @@ import {
   HAZARDS,
   HIDDEN_PLACES,
   HUNTS,
+  LAMP_ROUND,
   QUESTS,
   RARITIES,
   type Rod,
@@ -145,6 +146,8 @@ export function earnWords(earn: Earn): string {
       return `Land a fish in each of ${earn.count} dreams of the giant of Emberjaw`;
     case 'homes':
       return `See somebody home to each of the ${earn.count} old houses of Mistmere Fen`;
+    case 'lamps':
+      return `Light the nine old lamps of Lanternquay within ${LAMP_ROUND.swift} seconds`;
     case 'places': {
       const [id] = earn.ids;
       const place = HIDDEN_PLACES.find((one) => one.id === id);

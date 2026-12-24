@@ -125,6 +125,25 @@ export const DAWDLER: DawdlerRules = {
         quest: 'a-week-of-crusts',
         line: 'They come when they hear your boat now. So does it. It put a foot wrong on purpose, I am sure of it.',
       },
+      says: [
+        {
+          when: { done: 'post-from-the-dawdler', days: 2 },
+          line: 'She WROTE! It came by gull. It says: "Lean left." Nobody has ever understood me so well.',
+        },
+        {
+          when: { season: ['spring'] },
+          line: 'I am putting in peas. By the time they are up, we shall be somewhere with a better view of them.',
+        },
+        {
+          when: { friend: true },
+          line: 'Two of you! There is only the one bench. You sit, and I shall point at things as they go by.',
+        },
+        {
+          when: { weather: ['storm'] },
+          greet: 'Hold on to the beans!',
+          line: 'It does not mind a storm. It has never hurried for one, and it has never been late for one either.',
+        },
+      ],
     },
   ],
   gulls: 170,

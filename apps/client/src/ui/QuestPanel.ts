@@ -22,6 +22,7 @@ import {
 import type { QuestLog, UnderWay } from '../quests/QuestLog';
 import { earnWords, prizeWords } from './gear';
 import { coins, KEPT_SPACE, ListPanel } from './ListPanel';
+import { partMark } from './questMarks';
 import {
   altarHint,
   cardWords,
@@ -77,13 +78,17 @@ export interface QuestPanelOptions {
  * Lanternquay". The island comes from where they stand: the whole sea is one
  * map, so everybody's `area` is the same.
  */
+/** A room's name inside a sentence: "the cup maker's house". */
+const lowerThe = (name: string): string => name.replace(/^The /, 'the ');
+
 export function roleWords({ role, x, z }: Townsperson): string {
   if (insideOf(x, z) === 'bellows') return `${role} in the Bellows, on Emberjaw Caldera`;
-  // Somebody indoors is on the island that their room is in.
-  const { of } = insideAt(INSIDE_ROOMS, x, z)?.inside ?? {};
-  const place = SEA.places.find((one) =>
-    of === undefined ? Math.hypot(x - one.x, z - one.z) <= one.radius : one.id === of,
-  );
+  const room = INSIDE_ROOMS.find(({ sea }) => Math.hypot(x - sea.x, z - sea.z) <= sea.radius);
+  if (room) {
+    const island = SEA.places.find(({ id }) => id === room.inside.of);
+    return `${role} on ${island?.name ?? ''}, in ${lowerThe(room.room.name)}`;
+  }
+  const place = SEA.places.find((one) => Math.hypot(x - one.x, z - one.z) <= one.radius);
   return place ? `${role} on ${place.name}` : role;
 }
 
@@ -288,7 +293,7 @@ export class QuestPanel extends ListPanel {
     ];
   }
 
-  private questRow({ quest, goal, followed }: UnderWay): HTMLElement {
+  private questRow({ quest, goal, followed, parts, note }: UnderWay): HTMLElement {
     const { log, prizeThing } = this.options;
     const giver = this.person(quest.giver);
     const thing = prizeThing(quest.id);
@@ -301,16 +306,36 @@ export class QuestPanel extends ListPanel {
     });
     follow.setAttribute('aria-pressed', String(followed));
     follow.setAttribute('aria-label', `Follow ${quest.name}`);
-    return this.leadRow(
+    const row = this.leadRow(
       undefined,
       quest.name,
       goalWords(goal),
       [
+        ...(note ? [note] : []),
         ...(giver ? [giverWords(giver)] : []),
         paysWords([...prizeWords(quest.prize), ...(thing ? [thing] : [])]),
       ],
       follow,
     );
+    if (parts.length > 0) row.querySelector('.name + *')?.after(this.partList(parts));
+    return row;
+  }
+
+  /** What there is to do in any order, each with a tick once it is done. */
+  private partList(parts: UnderWay['parts']): HTMLElement {
+    const list = document.createElement('ul');
+    list.className = 'parts';
+    for (const { goal, ticked } of parts) {
+      const item = document.createElement('li');
+      item.classList.toggle('ticked', ticked);
+      const mark = this.iconPicture(partMark(ticked));
+      const words = document.createElement('span');
+      words.textContent = goalWords(goal);
+      if (ticked) words.setAttribute('aria-label', `${goal}, done`);
+      item.append(...(mark ? [mark] : []), words);
+      list.append(item);
+    }
+    return list;
   }
 
   /** A row whose second line, what to do or what is wanted, stands out from the ones after it. */

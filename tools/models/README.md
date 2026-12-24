@@ -88,6 +88,7 @@ def barrel(m, v):
 - `variants=3` gives a model three versions; the function gets the version number as `v`. `m.between()` and `m.pick()` give random choices that are the same on every build.
 - `sits="water"` is for things whose origin is at the sea's surface, such as boats and dock sections.
 - `sits="wall"` is for things fixed to a wall, such as the homes of Coral Steps: their backs are at z = 0 and their fronts face +z.
+- `sits="free"` is for what is set at a height of its own by whoever places it: the light in a lamp that stands there already, a thing held in a hand, or the town as it is seen from the lighthouse.
 - Pool beds are painted in bands of depth by the model, in palette colours. The page draws only the moving foam and glints over them (`apps/client/src/water/Pools.ts`).
 - Land is made from an outline, a list of (x, z) corners going round. `m.land(outline, top, foot, spread)` makes a flat top at height `top` with sides sloping down to height `foot`, where the outline is `spread` metres wider. `m.uneven(outline)` adds corners and nudges them so a coast does not look ruled, the same way on every build, and `grow(outline, by)` widens an outline. Land goes in the `terrain` group, which the gallery leaves out.
 - Shapes also have Blender's tools behind them: `.bevel(width)`, `.roughen(amount)` and `.cut_below(height)`. More can be added to `kit.py` as models need them.

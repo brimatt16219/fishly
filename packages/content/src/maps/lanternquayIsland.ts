@@ -1,5 +1,6 @@
 import { GUILDS } from '../guilds.ts';
 import type { Corner } from '../types.ts';
+import { QUAY_AFLOAT, QUAY_THINGS } from './quayThings.ts';
 import { CLIFF, DECK, LAWN, type Row, SAND } from './rows.ts';
 
 /**
@@ -262,6 +263,7 @@ export const ISLAND_PROPS: readonly Row[] = [
   ['crab-trap', -28.4, SAND, 7.4, 20, 0],
   ['anchor', -33.6, SAND, 5.2, -30],
   ['net-rack', -35.2, LAWN, -2.0, 70],
+  ...QUAY_THINGS,
 ];
 
 /** Afloat off the docks and round the coast. */
@@ -273,6 +275,7 @@ export const ISLAND_AFLOAT: readonly Row[] = [
   ['buoy', -38.0, 0, -44.0],
   ['buoy', 30.0, 0, -50.0],
   ['rowboat', 46.0, 0, -22.0, 20, 0],
+  ...QUAY_AFLOAT,
 ];
 
 /** Paths of paving stones, each a line of corners. */

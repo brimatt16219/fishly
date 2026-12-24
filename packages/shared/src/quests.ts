@@ -1,6 +1,8 @@
 import type {
   AreaId,
   FishSpecies,
+  GatherPart,
+  HiddenPlace,
   Puzzle,
   Quest,
   QuestStep,
@@ -13,6 +15,7 @@ import type {
 import type { PuzzleAnswer } from '@fishly/content/secret';
 import type { CourseMark } from './arches.ts';
 import type { CaughtFish } from './messages.ts';
+import { isSuchFish, type SeenFish } from './says.ts';
 import type { FishVariant } from './variants.ts';
 
 /**
@@ -31,6 +34,8 @@ export interface QuestRecord {
   /** The spots of this step already seen to, by id. For a puzzle, how it stands, for the room. */
   found: string[];
   done: boolean;
+  /** When it was finished, in milliseconds since 1970. The room says so; nothing is decided by it. */
+  doneAt?: number;
 }
 
 /** What a quest or a person looks at to say whether a player may begin. */
@@ -75,6 +80,55 @@ export function startsHere(
   return Math.hypot(at.x - starts.x, at.z - starts.z) <= starts.reach;
 }
 
+/** Between the id of a part and how many it has: only for one that is counted. */
+const COUNTED = ':';
+
+/** How many a part of a `gather` step has so far. */
+function countOf(record: Pick<QuestRecord, 'found'>, part: GatherPart): number {
+  const start = `${part.id}${COUNTED}`;
+  const kept = record.found.find((word) => word.startsWith(start));
+  return kept ? Number(kept.slice(start.length)) || 0 : 0;
+}
+
+/** Whether a part of a `gather` step is ticked off. */
+export const isTicked = (record: Pick<QuestRecord, 'found'>, part: GatherPart): boolean =>
+  record.found.includes(part.id);
+
+/** What there is to do in a step: the task itself, or each part of a `gather` that is still open. */
+export interface ToDo {
+  task: QuestTask;
+  /** Where that stands, as if it were a step by itself. */
+  record: QuestRecord;
+  part?: GatherPart;
+}
+
+export function toDo(step: QuestStep, record: QuestRecord): ToDo[] {
+  const { task } = step;
+  if (task.by !== 'gather') return [{ task, record }];
+  return task.parts
+    .filter((part) => !isTicked(record, part))
+    .map((part) => ({
+      task: part.task,
+      part,
+      record: { ...record, count: countOf(record, part), found: [] },
+    }));
+}
+
+/** When a wait began, in milliseconds since 1970, or nothing before the room has looked. */
+const waitsSince = (record: QuestRecord): number | undefined => {
+  const since = Number(record.found[0]);
+  return Number.isFinite(since) && since > 0 ? since : undefined;
+};
+
+/** Milliseconds until a wait is over, by the room's clock. `day` is how long one of the game's days is. */
+export function waitLeft(
+  task: Extract<QuestTask, { by: 'wait' }>,
+  record: QuestRecord,
+  { now, day }: { now: number; day: number },
+): number {
+  return Math.max(0, (waitsSince(record) ?? now) + task.days * day - now);
+}
+
 /** How far a step has come, and out of how many: 0 of 1 for one that is not counted. */
 export function stepCount(
   task: QuestTask,
@@ -82,6 +136,11 @@ export function stepCount(
   held = 0,
 ): { have: number; need: number } {
   switch (task.by) {
+    case 'gather':
+      return {
+        have: task.parts.filter((part) => isTicked(record, part)).length,
+        need: task.parts.length,
+      };
     case 'net':
     case 'catch':
       return { have: Math.min(record.count, task.count), need: task.count };
@@ -103,8 +162,9 @@ export function questGoal(step: QuestStep, record: QuestRecord, held = 0): strin
   return need > 1 ? `${step.goal} ${have}/${need}` : step.goal;
 }
 
-/** The water and the conditions a fish was landed in. */
+/** The water and the conditions a fish was landed in, and the rod it came in on. */
 export interface LandedIn {
+  rod?: string;
   area: AreaId;
   habitat: string;
   time: TimeOfDay;
@@ -124,6 +184,8 @@ export type QuestEvent =
       bell?: number;
       /** Aboard a boat. */
       afloat?: boolean;
+      /** For how many seconds they have kept still. */
+      still?: number;
     }
   /** Seeing to one of the spots, standing at it. */
   | { type: 'used'; spot: string; time?: TimeOfDay; weather?: Weather; bell?: number }
@@ -134,8 +196,23 @@ export type QuestEvent =
   | { type: 'sailed'; mark?: CourseMark }
   /** There as the giant of Emberjaw was sung back to sleep. */
   | { type: 'lulled' }
+  /** A whole round of the old lamps of Lanternquay. */
+  | { type: 'lampsLit' }
   /** Talking to somebody, or handing over what they asked for. */
-  | { type: 'told'; person: string; bell?: number };
+  | { type: 'told'; person: string; bell?: number }
+  /** Showing somebody a fish of one's own. */
+  | { type: 'shown'; person: string; fish: SeenFish }
+  /** Waving, bowing and the like, on the spot. */
+  | {
+      type: 'did';
+      emote: string;
+      x: number;
+      z: number;
+      time: TimeOfDay;
+      weather: Weather;
+    }
+  /** Time going by, here or away: the room's clock, and how long one of the game's days is, in milliseconds. */
+  | { type: 'clock'; now: number; day: number };
 
 interface FishRules {
   fish: readonly FishSpecies[];
@@ -169,10 +246,105 @@ function counts(
   if (task.habitat !== undefined && task.habitat !== water.habitat) return false;
   if (!holdsNow(task, water)) return false;
   if (task.clean && !fish.clean) return false;
+  if (task.rod !== undefined && task.rod !== water.rod) return false;
   if (task.rarity === undefined) return true;
   const rank = (id: string | undefined): number => rules.rarities.findIndex((one) => one.id === id);
   const species = rules.fish.find((one) => one.id === fish.fishId);
   return rank(species?.rarity) >= rank(task.rarity);
+}
+
+/** What is left of a task after something the player did: nothing, or how far it has come. */
+type After = 'done' | Pick<QuestRecord, 'count' | 'found'>;
+
+/** What something the player did makes of one task, or nothing if it made no difference. */
+function taskAfter(
+  task: QuestTask,
+  { count, found }: Pick<QuestRecord, 'count' | 'found'>,
+  event: QuestEvent,
+  rules: FishRules,
+): After | undefined {
+  const hasBell = event.type === 'at' || event.type === 'used' || event.type === 'told';
+  if (hasBell && !bellHolds(task, event.bell)) return undefined;
+  const isNear = (at: { x: number; z: number }, x: number, z: number, reach: number): boolean =>
+    Math.hypot(at.x - x, at.z - z) <= reach;
+  const counted = (more: number, need: number): After =>
+    count + more >= need ? 'done' : { count: count + more, found };
+  switch (task.by) {
+    case 'talk':
+    case 'bring':
+      return event.type === 'told' && event.person === task.person ? 'done' : undefined;
+    case 'show':
+      return event.type === 'shown' &&
+        event.person === task.person &&
+        isSuchFish(task.wants, event.fish, rules)
+        ? 'done'
+        : undefined;
+    case 'catch':
+      if (event.type !== 'landed' || !counts(task, event.fish, event.water, rules)) {
+        return undefined;
+      }
+      return counted(1, task.count);
+    case 'find': {
+      if (event.type !== 'used' || found.includes(event.spot)) return undefined;
+      if (!task.spots.some(({ id }) => id === event.spot)) return undefined;
+      if (!holdsNow(task, event)) return undefined;
+      if (task.inOrder && task.spots[found.length]?.id !== event.spot) {
+        // Out of its turn. The first of them may be a new beginning.
+        const again = task.spots[0]?.id === event.spot ? [event.spot] : [];
+        return { count, found: again };
+      }
+      const now = [...found, event.spot];
+      return now.length >= task.spots.length ? 'done' : { count, found: now };
+    }
+    case 'visit':
+      if (event.type !== 'at') return undefined;
+      if ((task.afloat ?? false) !== (event.afloat ?? false)) return undefined;
+      if (!isNear(event, task.x, task.z, task.reach)) return undefined;
+      return holdsNow(task, event) ? 'done' : undefined;
+    case 'still':
+      if (event.type !== 'at' || event.afloat || (event.still ?? 0) < task.seconds) {
+        return undefined;
+      }
+      if (!isNear(event, task.x, task.z, task.reach)) return undefined;
+      return holdsNow(task, event) ? 'done' : undefined;
+    case 'emote':
+      if (event.type !== 'did' || event.emote !== task.emote) return undefined;
+      if (!isNear(event, task.x, task.z, task.reach)) return undefined;
+      return holdsNow(task, event) ? 'done' : undefined;
+    case 'wait': {
+      if (event.type !== 'clock') return undefined;
+      const since = Number(found[0]);
+      // The first look at the clock is when it begins.
+      if (!(since > 0)) return { count, found: [String(event.now)] };
+      return event.now - since >= task.days * event.day ? 'done' : undefined;
+    }
+    case 'net':
+      return event.type === 'netted' ? counted(event.count, task.count) : undefined;
+    case 'solve':
+      return event.type === 'solved' && event.puzzle === task.puzzle ? 'done' : undefined;
+    case 'sail': {
+      if (event.type !== 'sailed') return undefined;
+      const { within } = task;
+      return !within || event.mark === 'swift' || event.mark === within ? 'done' : undefined;
+    }
+    case 'lull':
+      return event.type === 'lulled' ? 'done' : undefined;
+    case 'lamps':
+      return event.type === 'lampsLit' ? 'done' : undefined;
+    case 'gather': {
+      let left = found;
+      for (const part of task.parts) {
+        if (found.includes(part.id)) continue;
+        const had = countOf({ found }, part);
+        const after = taskAfter(part.task, { count: had, found: [] }, event, rules);
+        if (!after) continue;
+        left = left.filter((word) => !word.startsWith(`${part.id}${COUNTED}`));
+        left.push(after === 'done' ? part.id : `${part.id}${COUNTED}${after.count}`);
+      }
+      if (left === found) return undefined;
+      return task.parts.every(({ id }) => left.includes(id)) ? 'done' : { count, found: left };
+    }
+  }
 }
 
 /**
@@ -186,60 +358,11 @@ export function questAfter(
   rules: FishRules,
 ): QuestRecord | undefined {
   const task = stepOf(quest, record)?.task;
-  if (!task) return undefined;
-  const next = (): QuestRecord => {
-    const step = record.step + 1;
-    return { quest: quest.id, step, count: 0, found: [], done: step >= quest.steps.length };
-  };
-  const hasBell = event.type === 'at' || event.type === 'used' || event.type === 'told';
-  if (hasBell && !bellHolds(task, event.bell)) {
-    return undefined;
-  }
-  switch (task.by) {
-    case 'talk':
-    case 'bring':
-      return event.type === 'told' && event.person === task.person ? next() : undefined;
-    case 'catch': {
-      if (event.type !== 'landed' || !counts(task, event.fish, event.water, rules)) {
-        return undefined;
-      }
-      const count = record.count + 1;
-      return count >= task.count ? next() : { ...record, count };
-    }
-    case 'find': {
-      if (event.type !== 'used' || record.found.includes(event.spot)) return undefined;
-      if (!task.spots.some(({ id }) => id === event.spot)) return undefined;
-      if (!holdsNow(task, event)) return undefined;
-      if (task.inOrder && task.spots[record.found.length]?.id !== event.spot) {
-        // Out of its turn. The first of them may be a new beginning.
-        const again = task.spots[0]?.id === event.spot ? [event.spot] : [];
-        return { ...record, found: again };
-      }
-      const found = [...record.found, event.spot];
-      return found.length >= task.spots.length ? next() : { ...record, found };
-    }
-    case 'visit': {
-      if (event.type !== 'at') return undefined;
-      if ((task.afloat ?? false) !== (event.afloat ?? false)) return undefined;
-      if (Math.hypot(event.x - task.x, event.z - task.z) > task.reach) return undefined;
-      return holdsNow(task, event) ? next() : undefined;
-    }
-    case 'net': {
-      if (event.type !== 'netted') return undefined;
-      const count = record.count + event.count;
-      return count >= task.count ? next() : { ...record, count };
-    }
-    case 'solve':
-      return event.type === 'solved' && event.puzzle === task.puzzle ? next() : undefined;
-    case 'sail': {
-      if (event.type !== 'sailed') return undefined;
-      const { within } = task;
-      const good = !within || event.mark === 'swift' || event.mark === within;
-      return good ? next() : undefined;
-    }
-    case 'lull':
-      return event.type === 'lulled' ? next() : undefined;
-  }
+  const after = task && taskAfter(task, record, event, rules);
+  if (!after) return undefined;
+  if (after !== 'done') return { ...record, ...after };
+  const step = record.step + 1;
+  return { quest: quest.id, step, count: 0, found: [], done: step >= quest.steps.length };
 }
 
 /**
@@ -248,13 +371,52 @@ export function questAfter(
  */
 export const PLACES_RECORD = 'hidden-places';
 
+/** Whether there is anything to a hidden place at this hour. */
+export const placeIsOpen = ({ hours }: Pick<HiddenPlace, 'hours'>, hour: number): boolean =>
+  !hours || (hour >= hours.from && hour < hours.to);
+
+/**
+ * Whom a player has talked to is kept in the same way: `found` has each
+ * person's id and the day it last was (`dayOf` in `guild.ts`), and `count` how many fish have got away.
+ * It is for what people say, and for nothing else (`says.ts`).
+ */
+export const PEOPLE_RECORD = 'people-met';
+/** The day kept for somebody known from before anybody counted. */
+export const LONG_KNOWN = 0;
+
+/** The day each person was last talked to, from what the record keeps. */
+export function peopleMet(found: readonly string[]): Map<string, number> {
+  return new Map(
+    found.flatMap((word) => {
+      const at = word.lastIndexOf(COUNTED);
+      const day = Number(word.slice(at + 1));
+      return at > 0 && Number.isInteger(day) && day >= 0 ? [[word.slice(0, at), day] as const] : [];
+    }),
+  );
+}
+
 /** What there is to say to somebody about quests, the most pressing first. */
 export type QuestMatter =
-  /** A step that ends with them. A `bring` step may still lack fish. */
-  | { about: 'tell'; quest: Quest; step: QuestStep; record: QuestRecord }
+  /**
+   * A step that ends with them, or a `part` of one. A `bring` step may still lack fish.
+   * `task` is what is between them, and `record` where that stands.
+   */
+  | {
+      about: 'tell';
+      quest: Quest;
+      step: QuestStep;
+      record: QuestRecord;
+      task: WithPerson;
+      part?: GatherPart;
+    }
   | { about: 'offer'; quest: Quest }
   /** Under way for them: they say what they are waiting for. */
   | { about: 'waiting'; quest: Quest; step: QuestStep; record: QuestRecord };
+
+/** The tasks that are done beside somebody. */
+export type WithPerson = Extract<QuestTask, { by: 'talk' | 'bring' | 'show' }>;
+export const isWithPerson = (task: QuestTask): task is WithPerson =>
+  task.by === 'talk' || task.by === 'bring' || task.by === 'show';
 
 export function mattersWith(
   person: string,
@@ -272,12 +434,13 @@ export function mattersWith(
     }
     const step = stepOf(quest, record);
     if (!step) continue;
-    const { task } = step;
-    if ((task.by === 'talk' || task.by === 'bring') && task.person === person) {
-      matters.push({ about: 'tell', quest, step, record });
-    } else if (quest.giver === person) {
-      matters.push({ about: 'waiting', quest, step, record });
-    }
+    const theirs = toDo(step, record).flatMap(({ task, part, record: stands }) =>
+      isWithPerson(task) && task.person === person
+        ? [{ about: 'tell' as const, quest, step, record: stands, task, ...(part && { part }) }]
+        : [],
+    );
+    if (theirs.length > 0) matters.push(...theirs);
+    else if (quest.giver === person) matters.push({ about: 'waiting', quest, step, record });
   }
   const order = ['tell', 'offer', 'waiting'];
   return matters.sort((a, b) => order.indexOf(a.about) - order.indexOf(b.about));
@@ -407,8 +570,12 @@ export function toHandOver<
 /** From the browser. */
 export type QuestRequest =
   | { type: 'take'; quest: string }
-  /** Talks to the person a step ends with, and hands over what they asked for. */
-  | { type: 'tell'; quest: string }
+  /** Talks to the person a step ends with, or a part of it, and hands over what they asked for. */
+  | { type: 'tell'; quest: string; part?: string }
+  /** Shows them a fish from the bag, by its item's id. They only look. */
+  | { type: 'show'; quest: string; part?: string; item: string }
+  /** Says hello: the room notes the day, for what they say the next time. */
+  | { type: 'greet'; person: string }
   | { type: 'use'; quest: string; spot: string }
   | { type: 'touch'; puzzle: string; piece: number }
   /** Takes a way that a quest has opened. */
@@ -426,6 +593,7 @@ export type QuestRequest =
  * want nothing for now. `bell`: it is there only while the spirit bell rings.
  * `light`: it wants the flame of the spirit lantern. `coins`: not enough of them.
  * `now`: it is there at another hour, or in other weather.
+ * `other`: that is not the fish they meant.
  * `unknown`: no such quest, or not at that step.
  */
 export type QuestProblem =
@@ -436,6 +604,7 @@ export type QuestProblem =
   | 'light'
   | 'coins'
   | 'now'
+  | 'other'
   | 'unknown'
   /** The hatch of the Low Hold, for whoever has no key yet. */
   | 'locked'
@@ -461,6 +630,9 @@ export type QuestMessage =
       /** Hidden places found, by id. */
       places: string[];
       now: number;
+      /** Whom they have talked to and on which day, and how many fish have got away: for what people say. */
+      met?: string[];
+      lost?: number;
     }
   /** At a hidden place: found just now with what lay in it, or come back to by its button. */
   | {
@@ -472,8 +644,8 @@ export type QuestMessage =
       bait?: { id: string; count: number };
     }
   | ({ type: 'puzzle'; touched?: number; wrong?: true; solved?: true } & PuzzleView)
-  /** A step finished, with more to come. */
-  | { type: 'step'; quest: string }
+  /** A step finished, with more to come, or one part of it. */
+  | { type: 'step'; quest: string; part?: string }
   /** A quest finished, and what it paid. */
   | {
       type: 'done';
@@ -497,15 +669,20 @@ const ID = /^[a-z0-9-]{1,40}$/;
 /** A request from a browser, or nothing if it is not one. */
 export function readQuestRequest(value: unknown): QuestRequest | undefined {
   if (typeof value !== 'object' || value === null) return undefined;
-  const { type, quest, spot, puzzle, piece, person, place, passage } = value as Record<
+  const { type, quest, spot, puzzle, piece, person, place, passage, part, item } = value as Record<
     string,
     unknown
   >;
   const isId = (id: unknown): id is string => typeof id === 'string' && ID.test(id);
   switch (type) {
     case 'take':
-    case 'tell':
       return isId(quest) ? { type, quest } : undefined;
+    case 'tell':
+      if (!isId(quest) || (part !== undefined && !isId(part))) return undefined;
+      return { type, quest, ...(part !== undefined && { part }) };
+    case 'show':
+      if (!isId(quest) || !isId(item) || (part !== undefined && !isId(part))) return undefined;
+      return { type, quest, item, ...(part !== undefined && { part }) };
     case 'use':
       return isId(quest) && isId(spot) ? { type, quest, spot } : undefined;
     case 'touch':
@@ -516,6 +693,7 @@ export function readQuestRequest(value: unknown): QuestRequest | undefined {
       return isId(passage) ? { type, passage } : undefined;
     case 'place':
       return isId(place) ? { type, place } : undefined;
+    case 'greet':
     case 'request':
     case 'deliver':
     case 'pass':

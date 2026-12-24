@@ -20,6 +20,13 @@ const shut = new WalkMap(SEA_MAP);
 /** With the old streets of the Fen standing, and what lies under its kitchen: every way there ever is. */
 const sea = shut.with((SEA_MAP.ways ?? []).map(({ id }) => id));
 const doors = thresholdsOf(INSIDES, INSIDE_ROOMS);
+/** Where one steps ashore on each island that has insides. */
+const LANDINGS: Readonly<Record<string, { x: number; z: number }>> = {
+  'coral-steps': { x: 103, z: 408 },
+  lanternquay: { x: 2, z: 20 },
+  'mistmere-fen': { x: -316 + 38, z: -236 + 32.6 },
+  'emberjaw-caldera': { x: 548.3, z: -433.2 },
+};
 const nothing: Done = { records: [], places: [] };
 const everything: Done = {
   records: CONTENT.quests.map(({ id }) => ({ quest: id, step: 99, done: true })),
@@ -120,13 +127,6 @@ describe('the rooms of every inside', () => {
     });
   }
 });
-
-/** Where one first stands on each island that has insides. */
-const LANDINGS: Readonly<Record<string, { x: number; z: number }>> = {
-  'coral-steps': { x: 103, z: 408 },
-  'mistmere-fen': { x: -316 + 38, z: -236 + 32.6 },
-  'emberjaw-caldera': { x: 548.3, z: -433.2 },
-};
 
 describe('a room that the bell empties', () => {
   const rooms = INSIDE_ROOMS.filter(({ room }) =>

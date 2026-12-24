@@ -29,6 +29,25 @@ export const CUP_FOLK: readonly Townsperson[] = [
       quest: 'cups-that-went-under',
       line: 'I send one down the crack every morning now, on purpose. It comes back cleaner than I sent it.',
     },
+    says: [
+      {
+        when: { time: ['night'] },
+        greet: 'Ssh. That was one. Or a drip.',
+        line: 'At night I float one with a candle in it. It goes round the bend like somebody going up to bed.',
+      },
+      {
+        when: { weather: ['rain'] },
+        line: 'It is a good day for cups. They go farther, and nobody else wants the stream.',
+      },
+      {
+        when: { done: 'cups-that-went-under', days: 2 },
+        line: 'I have thought about who washes them. I have decided that it is good manners not to know.',
+      },
+      {
+        when: { carrying: { area: 'scullery' } },
+        line: 'That one smells of soap. You have been fishing under my crack. Did you hear me listening?',
+      },
+    ],
   },
   {
     id: 'clemency',
@@ -40,6 +59,7 @@ export const CUP_FOLK: readonly Townsperson[] = [
     y: FLOOR,
     turn: 0,
     reach: 2.6,
+    pose: 'works',
     greeting: 'Touch nothing blue. It is hot.',
     lines: [
       'Every cup that goes down the stream is mine. They come back chipped, or they do not come back.',
@@ -50,6 +70,26 @@ export const CUP_FOLK: readonly Townsperson[] = [
       quest: 'cups-that-went-under',
       line: 'Mind the stair on your way down. And wipe your feet on your way up. It is all suds in there.',
     },
+    says: [
+      {
+        when: { weather: ['rain', 'storm'] },
+        greet: 'Drip on the mat, please.',
+        line: 'In here I only know the weather by who comes in, and what they say about it. You have said enough.',
+      },
+      {
+        when: { time: ['night'] },
+        greet: 'Kiln is on. Sleep is not.',
+        line: 'I have to sit up with it, like a baby. It is hotter than a baby, and it has never once said thank you.',
+      },
+      {
+        when: { done: 'cups-that-went-under', days: 2 },
+        line: 'I throw the bad ones down there now. They come up so clean that I can see where I went wrong.',
+      },
+      {
+        when: { number: { of: 'lost', least: 20 } },
+        line: 'You have lost {n} fish? I have dropped more cups than that, and mine were already caught.',
+      },
+    ],
   },
 ];
 

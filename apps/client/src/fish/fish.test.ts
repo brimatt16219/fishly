@@ -118,6 +118,7 @@ describe('a curved body', () => {
       'plumbline',
       'porchlight-eel',
       'potted-newt',
+      'quaystreak',
       'reveille',
       'ropewalker',
       'seamsplitter',

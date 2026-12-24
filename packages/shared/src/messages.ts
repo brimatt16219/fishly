@@ -1,5 +1,6 @@
 import type { Season, Weather } from '@fishly/content';
 import type { Tell } from './bite.ts';
+import type { TowChoice } from './playtest/messages.ts';
 import type { ReelSetup } from './reel.ts';
 import type { FishVariant } from './variants.ts';
 import type { FishSize } from './weight.ts';
@@ -184,6 +185,8 @@ export const ROOM = {
    * those of Mistmere Fen who are lost, and for what the giant of Emberjaw dreams.
    */
   within: 'within',
+  /** Browser to room: a LampRequest, on the lamplighter's round. Room to browser: a LampMessage. */
+  lamps: 'lamps',
   /** Browser to room: a BellRequest. Room to browser: a BellMessage. */
   bell: 'bell',
   /** Browser to room: a ShrineRequest. Room to browser: a ShrineMessage. */
@@ -210,6 +213,8 @@ export const ROOM = {
   word: 'word',
   /** Browser to room: a NoteRequest. Room to browser: a NoteMessage. */
   note: 'note',
+  /** In development only. Browser to room: a PlaytestRequest. Room to browser: a PlaytestMessage. */
+  playtest: 'playtest',
 } as const;
 
 /**
@@ -227,7 +232,7 @@ export interface Move {
  * A development tool: set the room's hour, pause it, run it fast, or set the
  * weather or season. A season of nothing goes back to the real one.
  */
-export interface ClockChange {
+export interface ClockChange extends TowChoice {
   /**
    * The great boss: fills its meter to a share, calls it up, has it rise at
    * once, breaks the mask in front, or sends it back to sleep.
@@ -267,7 +272,16 @@ export interface ClockChange {
   /** Lets this many hours go by in the player's own aquarium hall. */
   hall?: number;
   /** Takes the player up to a level, gives coins and so many of every part and relic, and lends a rod for this visit. */
-  give?: { level?: number; coins?: number; parts?: number; rod?: string };
+  give?: {
+    level?: number;
+    coins?: number;
+    parts?: number;
+    rod?: string;
+    /** A fish in the bag, by its species, and in a coat or Shiny. */
+    fish?: string;
+    coat?: string;
+    shiny?: boolean;
+  };
 }
 
 /**

@@ -24,9 +24,12 @@ export class Acts {
   private readonly inHalls: readonly SeatSpot[];
   private readonly emotes: Often;
   private readonly shows: Often;
+  /** Told of every emote on its way out, for a quest that asks for one. */
+  private readonly did: (seat: Seat, emote: string) => void;
 
-  constructor(room: Around) {
+  constructor(room: Around, did: (seat: Seat, emote: string) => void = () => undefined) {
     this.room = room;
+    this.did = did;
     const { seats, friends } = room.content.social;
     this.seats = seatsOf(room.walk.map.obstacles, seats);
     this.inHalls = hallSeats(room.content.aquarium, seats);
@@ -46,6 +49,7 @@ export class Acts {
 
   /** They walked: whatever they were doing ends. Turning on the spot does not count. */
   moved(seat: Seat, metres: number): void {
+    if (metres > STIRS) seat.stillSince = performance.now();
     const player = this.room.player(seat.id);
     if (player?.pose && metres > STIRS) player.pose = '';
   }
@@ -57,6 +61,7 @@ export class Acts {
     if (!this.emotes.did(seat.id)) return;
     player.pose = id;
     player.poses = (player.poses + 1) % 65536;
+    this.did(seat, id);
   }
 
   private sit(seat: Seat): void {
@@ -65,6 +70,7 @@ export class Acts {
     const spot = seat.aboard ? undefined : this.nearest(seat);
     player.pose = spot ? `sit:${spot.id}` : 'sit';
     player.poses = (player.poses + 1) % 65536;
+    this.did(seat, 'sit');
   }
 
   /** The nearest seat that nobody here sits on, by where the room has the player. */

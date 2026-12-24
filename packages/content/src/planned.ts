@@ -16,7 +16,10 @@ export interface PlannedPlace {
   z: number;
   /** Everything of it is within this, the water that is its own among it. */
   radius: number;
-  /** The levels it is meant for. */
+  /**
+   * Whose rods its fish are priced for, and so when it is built. Never told to
+   * players: the sea is open, and no place is for a band of levels.
+   */
   levels: readonly [from: number, to: number];
 }
 
@@ -87,8 +90,8 @@ export const PLANNED: readonly PlannedPlace[] = [
   { id: 'ebb-street', name: 'Ebb Street', x: 330, z: 440, radius: 36, levels: [30, 55] },
   { id: 'candlemouth', name: 'Candlemouth', x: -598, z: -74, radius: 45, levels: [35, 60] },
   { id: 'tallow-line', name: 'The Tallow Line', x: 60, z: 584, radius: 28, levels: [45, 75] },
-  { id: 'lending-rocks', name: 'The Lending Rocks', x: 560, z: 200, radius: 22, levels: [45, 90] },
-  { id: 'the-unmoved', name: 'The Unmoved', x: -230, z: -520, radius: 32, levels: [50, 85] },
+  { id: 'lending-rocks', name: 'The Lending Rocks', x: 560, z: 200, radius: 22, levels: [45, 300] },
+  { id: 'the-unmoved', name: 'The Unmoved', x: -230, z: -520, radius: 32, levels: [100, 140] },
   { id: 'brushwork-cove', name: 'Brushwork Cove', x: -500, z: 400, radius: 30, levels: [55, 90] },
   {
     id: 'upturned-glass',
@@ -99,6 +102,79 @@ export const PLANNED: readonly PlannedPlace[] = [
     levels: [70, 100],
   },
   { id: 'overlock', name: 'The Overlock', x: 672, z: -120, radius: 45, levels: [80, 115] },
+  // The second batch (`docs/research/m5-more-places.md`), the large ones first.
+  {
+    id: 'lashings',
+    name: 'Lashings',
+    x: -712,
+    z: 312,
+    radius: 115,
+    levels: [8, 300],
+  },
+  {
+    id: 'swelter',
+    name: 'Swelter',
+    x: 500,
+    z: -935,
+    radius: 130,
+    levels: [95, 145],
+  },
+  {
+    id: 'old-daylight',
+    name: 'Old Daylight',
+    x: 600,
+    z: 820,
+    radius: 130,
+    levels: [140, 195],
+  },
+  {
+    id: 'the-dangles',
+    name: 'The Dangles',
+    x: -840,
+    z: -680,
+    radius: 110,
+    levels: [185, 260],
+  },
+  {
+    id: 'seven-alone',
+    name: 'Seven Alone',
+    x: 376,
+    z: -272,
+    radius: 38,
+    levels: [12, 30],
+  },
+  {
+    id: 'toadstools',
+    name: 'Toadstools',
+    x: 392,
+    z: 10,
+    radius: 30,
+    levels: [18, 40],
+  },
+  {
+    id: 'the-lowering',
+    name: 'The Lowering',
+    x: 72,
+    z: -656,
+    radius: 36,
+    levels: [30, 70],
+  },
+  {
+    id: 'half-pint-yard',
+    name: "The Half-Pint's yard",
+    x: 496,
+    z: -96,
+    radius: 24,
+    levels: [50, 300],
+  },
+  {
+    id: 'dullstone',
+    name: 'Dullstone',
+    x: -360,
+    z: -615,
+    radius: 24,
+    levels: [105, 150],
+  },
 ];
 
 /** The eight spots where Doubtful Isle may stand on a day of fog, and how far it reaches (levels 25 to 60). */
@@ -134,6 +210,35 @@ export const DRIFT_WAY: readonly Corner[] = [
 export const DRIFT_HALF = 15;
 
 /**
+ * The five places where the whale with the inn in her, the Swallow, comes up
+ * for breath, one after another in this order. Between them she is under water.
+ */
+export const SWALLOW_SPOTS: readonly Corner[] = [
+  [-32, -488],
+  [656, 64],
+  [120, 1120],
+  [-1065, 440],
+  [-1100, -150],
+];
+/** How much room she needs there, boats at her sides among it. */
+export const SWALLOW_RADIUS = 30;
+/** How long she stays up, and how long she is under way to the next, in seconds. */
+export const SWALLOW_SECONDS = { up: 180, under: 420 } as const;
+
+/** Eight single things that stand in the open sea, each with one fish in plenty. A mark is a model, not a place. */
+export const SEA_MARKS: readonly Corner[] = [
+  [-112, 104],
+  [-312, -40],
+  [176, 248],
+  [-152, 464],
+  [-560, -390],
+  [360, 712],
+  [960, -420],
+  [-600, 860],
+];
+export const SEA_MARK_RADIUS = 6;
+
+/**
  * Ground that is on no chart, for what lies under a place, past the edge of
  * the sea on its +z side and short of `ROOMS_FROM`. Halls and the grotto lie
  * on the other side, at `HALL_AT`.
@@ -142,6 +247,12 @@ export const PLANNED_BELOW: readonly Omit<PlannedPlace, 'levels'>[] = [
   { id: 'choir-below', name: 'The drowned city', x: -520, z: 1800, radius: 170 },
   { id: 'godsdeep-below', name: 'The ledges of the Godsdeep', x: 760, z: 1920, radius: 230 },
   { id: 'upright-fleet', name: 'The Upright Fleet', x: -180, z: 2280, radius: 50 },
+  { id: 'dangles-above', name: 'The isles of the Dangles', x: -1080, z: 1700, radius: 150 },
+  // The four layers of the sea that the Half-Pint goes down through.
+  { id: 'half-pint-green', name: 'The Green', x: 1240, z: 1560, radius: 150 },
+  { id: 'half-pint-snow', name: 'The Snow', x: -1080, z: 2160, radius: 170 },
+  { id: 'half-pint-lamps', name: 'The Lamps', x: 1340, z: 2020, radius: 170 },
+  { id: 'half-pint-road', name: 'The Road', x: 300, z: 2400, radius: 170 },
 ];
 
 /** From this z on lie the rooms of insides, each a floor of its own (`insides/index.ts`): nothing else goes there. */
