@@ -50,6 +50,8 @@ def bill_mat(m, v):
 @here("bill-window")
 def bill_window(m, v):
     """The whole side of her taken out: a low sill worn round by elbows, four posts, and lines let down from it."""
+    # The shutters are pushed back flat enough to walk by.
+    m.stands(10.9, 0.5)
     m.box(10.9, 0.3, 0.42).at(0, 0, 0).paint("ghostCloth")
     m.box(11.0, 0.08, 0.56).at(0, 0.3, 0).paint("moonWhite")
     for x in (-5.35, -1.85, 1.85, 5.35):
