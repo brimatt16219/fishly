@@ -23,7 +23,7 @@ const LIFTS = 0.62;
 /** Seconds a lid takes to open or shut. */
 const LID_SECONDS = 1.6;
 /** One breath, in seconds, and the share of it that he breathes in. */
-const BREATH = 9;
+export const BREATH = 9;
 const DRAWS_IN = 0.42;
 /** Every so many breaths one is heard. */
 const HEARD_EVERY = 4;

@@ -1,4 +1,5 @@
 import { emberjaw } from './caldera.ts';
+import { CAMPS } from './camps.ts';
 import { inRoom } from './insides/index.ts';
 import { SPARE_BLANKET } from './insides/spareBlanket.ts';
 import { INN_SPOTS, type OutdoorInn } from './maps/innThings.ts';
@@ -41,10 +42,11 @@ export function keeperAt(town: OutdoorInn): { x: number; y: number; z: number; t
   return { ...at(x, z), y, turn: turn + turned };
 }
 
-const inn = (town: OutdoorInn, rest: Omit<Inn, 'town' | 'bed' | 'wakes'>): Inn => {
+const inn = (town: OutdoorInn, rest: Omit<Inn, 'id' | 'town' | 'bed' | 'wakes'>): Inn => {
   const { bed, wakes } = INN_SPOTS[town];
   const { at, turn } = LIES[town];
   return {
+    id: town,
     town,
     ...rest,
     bed: { area: 'lanternquay', ...at(bed[0], bed[2]), reach: 2.6 },
@@ -54,6 +56,7 @@ const inn = (town: OutdoorInn, rest: Omit<Inn, 'town' | 'bed' | 'wakes'>): Inn =
 
 export const INNS: readonly Inn[] = [
   {
+    id: 'lanternquay',
     town: 'lanternquay',
     name: 'The Spare Blanket',
     person: 'bettany',
@@ -103,6 +106,6 @@ export const INNS: readonly Inn[] = [
   }),
 ];
 
-/** The inn of a town, by the id that is saved with a player. */
-export const innOf = (town: string | null | undefined): Inn | undefined =>
-  INNS.find((one) => one.town === town);
+/** The inn of a town or a camp, by the id that is saved with a player. */
+export const innOf = (id: string | null | undefined): Inn | undefined =>
+  [...INNS, ...CAMPS].find((one) => one.id === id);

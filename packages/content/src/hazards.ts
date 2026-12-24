@@ -1,3 +1,4 @@
+import { storesAt } from './camps.ts';
 import type { KeyThing } from './gearTypes.ts';
 import type { GearShop, HazardGround, HazardRules, HazardZone, SafeGear } from './hazardTypes.ts';
 import { INSIDE_ROOMS } from './insides/index.ts';
@@ -110,6 +111,16 @@ export const GEAR_KEYS: readonly KeyThing[] = GEAR.filter(({ picked }) => !picke
 const SHOPS: readonly GearShop[] = [
   ...LARGE_PLACES.flatMap(({ sea, gearShop }) =>
     gearShop ? [{ ...gearShop, place: sea.id, x: gearShop.x + sea.x, z: gearShop.z + sea.z }] : [],
+  ),
+  // Before the cold begins, and before it is twice as cold.
+  ...(['camp-one', 'camp-three'] as const).map(
+    (id): GearShop => ({
+      place: 'frostspire-reach',
+      ...storesAt(id),
+      reach: 1.6,
+      name: 'Camp stores',
+      sells: ['felted-coat', 'down-suit'],
+    }),
   ),
 ];
 

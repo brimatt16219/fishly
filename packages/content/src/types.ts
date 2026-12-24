@@ -1362,6 +1362,8 @@ export interface Content {
   post: PostRules;
   /** Their inns, those who know it all, and whoever goes about their day. */
   inns: readonly Inn[];
+  /** A bunk at each hut on the way up Frostspire, which is a bed like those of the inns. */
+  camps: readonly Inn[];
   knowers: readonly Knower[];
   walkers: readonly Walker[];
   followers: readonly Follower[];
@@ -2026,6 +2028,12 @@ export interface Townsperson extends Place {
    * Such a one stands in nobody's way, as the map is the same for everybody.
    */
   later?: { quest: string; x: number; y: number; z: number; turn: number };
+  /**
+   * They are there at these hours or in this weather and at no other time, and
+   * in nobody's way. With `alone`, only for a player with nobody else within so
+   * many metres: that part is the page's, as each page draws its own.
+   */
+  comes?: { time: readonly TimeOfDay[]; weather: readonly Weather[]; alone?: number };
 }
 
 /** Every island's townsfolk, and how near a player comes before they speak. */

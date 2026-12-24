@@ -638,6 +638,7 @@ export {
 export * from './quarterholm.ts';
 export {
   bellHolds,
+  comesNow,
   deedFor,
   drawnOrder,
   FACES,

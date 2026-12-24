@@ -1,3 +1,4 @@
+import { campThings } from '../../maps/campThings.ts';
 import type { Corner } from '../../types.ts';
 import type { PlacePart } from '../types.ts';
 import {
@@ -37,6 +38,7 @@ const LAMPS: readonly Row[] = [
   ['snow-lamp', 2.6, WRIST, 18, 0],
   ['snow-lamp', 25, WRIST, 10, 0],
   ['reach-brazier', 12.4, WRIST, 20.4],
+  ...campThings('camp-last'),
 ];
 const THINGS: readonly Row[] = [
   ['star-bloom', -13.6, PALM, 4.6, 0, 0],

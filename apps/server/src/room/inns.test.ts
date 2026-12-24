@@ -1,8 +1,8 @@
-import { BOAT_DOCKS, INNS, type Inn, innOf, SEA, TOWNSFOLK } from '@fishly/content';
+import { BOAT_DOCKS, CAMPS, INNS, type Inn, innOf, SEA, TOWNSFOLK } from '@fishly/content';
 import { ROOM, type TownMessage } from '@fishly/shared';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { players } from '../db/schema.ts';
+import { items, players } from '../db/schema.ts';
 import { readWhereabouts } from '../db/whereabouts.ts';
 import { SPAWN } from './movement.ts';
 import { BACK_WITHIN_MS } from './Returning.ts';
@@ -102,7 +102,8 @@ describe('a bed in an inn', () => {
   }, 30_000);
 
   it('can be woken in, in every town, by whoever has been there and may be', async () => {
-    for (const { town, wakes } of INNS) {
+    const beds = [...INNS, ...CAMPS];
+    for (const { town, wakes } of beds) {
       const place = SEA.places.find(({ id }) => id === town);
       expect(Math.hypot(wakes.x - (place?.x ?? 0), wakes.z - (place?.z ?? 0))).toBeLessThan(
         place?.radius ?? 0,
@@ -111,8 +112,12 @@ describe('a bed in an inn', () => {
     const key = 'sleeps-everywhere';
     const id = await pages.player(key, undefined, { visited: everywhere });
     await pages.store.setQuest(id, LANTERN);
-    for (const { town, wakes } of INNS) {
-      await pages.database.db.update(players).set({ inn: town }).where(eq(players.id, id));
+    // The huts of the Frostspire lie in the cold, and nobody gets to one without a coat.
+    await pages.database.db
+      .insert(items)
+      .values({ playerId: id, kind: 'key', contentId: 'down-suit' });
+    for (const { id: bed, wakes } of beds) {
+      await pages.database.db.update(players).set({ inn: bed }).where(eq(players.id, id));
       const page = await backAfter(await pages.join(key), LONG);
       isAt(page, wakes);
       await page.leave();

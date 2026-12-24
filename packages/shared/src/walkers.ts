@@ -183,11 +183,17 @@ const CHANGES = 8;
 
 /** Where something is that goes after a walker, or before them. */
 export function followerAt(
-  { lags, beside: [ahead, aside] }: Pick<Follower, 'lags' | 'beside'>,
+  { lags, beside: [ahead, aside], rides }: Pick<Follower, 'lags' | 'beside' | 'rides'>,
   day: WalkerDay,
   at: number,
 ): WalkerStand {
   const stand = walkerAt(day, at - lagAt(lags, at, day.hour) / day.hour);
   const [s, c] = [Math.sin(stand.facing), Math.cos(stand.facing)];
-  return { ...stand, x: stand.x + s * ahead + c * aside, z: stand.z + c * ahead - s * aside };
+  return {
+    ...stand,
+    x: stand.x + s * ahead + c * aside,
+    y: stand.y + (rides?.up ?? 0),
+    z: stand.z + c * ahead - s * aside,
+    ...(rides && { doing: rides.act ?? stand.doing, with: rides.with }),
+  };
 }

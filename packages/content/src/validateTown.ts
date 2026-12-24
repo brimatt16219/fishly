@@ -11,13 +11,15 @@ const SIZE = [0.5, 1.2] as const;
 
 /** The checks of inns, of those who know it all, and of whoever goes about their day. */
 export function checkTowns(content: Content, problems: string[]): void {
-  const { inns, knowers, walkers, followers, townsfolk, sea } = content;
+  const { inns, camps, knowers, walkers, followers, townsfolk, sea } = content;
   const isPerson = (id: string): boolean => townsfolk.people.some((one) => one.id === id);
   const all = new Entry('The inns', problems);
   if (inns.map(({ town }) => town).join() !== TOWN_IDS.join()) {
     all.fail('there has to be one in every large town, in the order of TOWN_IDS.');
   }
-  for (const { town, name, person, wakes, gives, has } of inns) {
+  const beds = repeated([...inns, ...camps].map(({ id }) => id));
+  if (beds) all.fail(`two are called ${show(beds)}, and one bed is mistaken for the other.`);
+  for (const { town, name, person, wakes, gives, has } of [...inns, ...camps]) {
     const entry = new Entry(`Inn ${show(name)}`, problems);
     entry.text('name', name, 30);
     entry.text('gives', gives, LONGEST_LINE);

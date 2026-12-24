@@ -28,6 +28,8 @@ export interface Ghost {
   lines?: readonly string[];
   /** They are there for whoever has not finished this quest yet, and for nobody else. */
   until?: string;
+  /** They go beside somebody who is about today (`fenWalkers.ts`), and nod to them, with no way of their own. */
+  beside?: string;
   /** They fade over this many seconds at the end of their way, instead of staying there. */
   fades?: number;
 }
@@ -128,6 +130,15 @@ export const GHOSTS: readonly Ghost[] = [
     until: 'the-last-crossing',
     lines: ['He said that he would be back for me. It must be the current.'],
   },
+  // Four who go along with the four of today, each on the street that was there.
+  ...(
+    [
+      ['man', 'reed-cutter', 'You cut them too short. So did I. They grow.'],
+      ['woman', 'raft', 'Dry peat on top. Somebody has taught you well.'],
+      ['old', 'raft-fore', 'We had a road here. It was no quicker.'],
+      ['child', 'lamp-less', 'That is eight. There are NINE.'],
+    ] as const
+  ).map(([as, beside, line]): Ghost => ({ as, way: [], beside, lines: [line] })),
   // The bell-wright, up and down his yard.
   {
     as: 'man',

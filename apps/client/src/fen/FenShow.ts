@@ -1,6 +1,15 @@
-import { BELL, GHOSTS, GOOD_NIGHTS, ghostAt, SUNK_LAMPS } from '@fishly/content';
+import {
+  BELL,
+  FOLLOWERS,
+  GHOSTS,
+  GOOD_NIGHTS,
+  ghostAt,
+  SUNK_LAMPS,
+  WALKERS,
+  WORLD_RULES,
+} from '@fishly/content';
 import { KETTLE_DOOR, MISTMERE_FEN, OLD_HOUSES, TOWER } from '@fishly/content/lanternquay';
-import type { BellState } from '@fishly/shared';
+import { type BellState, followerAt, layDay, type WalkerStand, walkerAt } from '@fishly/shared';
 import { length, positionWorld, step, uniform, vec2, vec3, vertexColor } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import type { ModelLibrary, Placement } from '../models/ModelLibrary';
@@ -54,6 +63,22 @@ const MENDED_OVER = 0.03;
 
 /** Lamps that are white. */
 const MOONLIT: ReadonlySet<string> = new Set(['offering-shrine', 'moon-lamp', 'lair-lamp']);
+
+/** How far to somebody's left, and behind them, one of the past goes along. */
+const BESIDE = { aside: 0.95, behind: 0.25 } as const;
+const DAYS = new Map(
+  WALKERS.filter(({ town }) => town === 'mistmere-fen').map((walker) => [
+    walker.id,
+    layDay(walker, FEN_AT, WORLD_RULES.dayLengthSeconds / 24),
+  ]),
+);
+/** Where somebody of today is, who walks or goes with one who does. */
+function standOf(id: string, hour: number): WalkerStand | undefined {
+  const follower = FOLLOWERS.find((one) => one.id === id);
+  const day = DAYS.get(follower?.after ?? id);
+  if (!day) return undefined;
+  return follower ? followerAt(follower, day, hour) : walkerAt(day, hour);
+}
 
 const radians = (degrees: number): number => (degrees * Math.PI) / 180;
 
@@ -153,7 +178,9 @@ export class FenShow {
     delta: number,
     sky: { look: PlaceLook; share: number; rain: number; ruffle: number } | undefined,
     rung: { since: number | undefined; holds: boolean; state: BellState },
+    hour: number,
   ): void {
+    this.hour = hour;
     this.speakers = [];
     this.group.visible = sky !== undefined && this.ready();
     if (!sky || !this.group.visible) return;
@@ -227,9 +254,38 @@ export class FenShow {
   /** The quests this player has finished: some of the past are at rest after one. */
   finished: readonly string[] = [];
 
+  /** What the clock of the island says, for those who go beside somebody of today. */
+  private hour = 0;
+
+  /** Beside somebody who is about now, on their left and a little behind, for as long as the bell rings. */
+  private goWith(folk: Remembered, i: number, beside: string, since: number): void {
+    const now = since < BELL.rings ? standOf(beside, this.hour) : undefined;
+    if (!now || now.away) {
+      folk.set(i, 0);
+      return;
+    }
+    const { x, y, z, facing } = now;
+    const [s, c] = [Math.sin(facing), Math.cos(facing)];
+    // They nod, as to somebody one sees every day.
+    const nods = Math.max(0, Math.sin(since * 0.9 + i)) ** 6 * 0.09;
+    const step = now.doing === 'walk' ? Math.abs(Math.sin(since * PACE + i)) * BOB : 0;
+    folk.move(
+      i,
+      x + c * BESIDE.aside - s * BESIDE.behind,
+      y + step - nods,
+      z - s * BESIDE.aside - c * BESIDE.behind,
+      facing,
+    );
+    folk.set(i, Math.min(1, since / 2));
+  }
+
   /** Stands everybody of the past where they are this many seconds after the stroke. */
   private moveFolk(folk: Remembered, since: number, seconds: number): void {
     GHOSTS.forEach((ghost, i) => {
+      if (ghost.beside !== undefined) {
+        this.goWith(folk, i, ghost.beside, since);
+        return;
+      }
       const gone = ghost.until !== undefined && this.finished.includes(ghost.until);
       const now = gone ? undefined : ghostAt(ghost, since);
       if (!now) {

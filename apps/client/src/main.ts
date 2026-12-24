@@ -109,6 +109,7 @@ import {
   carriedOn,
   castLanding,
   castRulesWith,
+  comesNow,
   crustWater,
   type Deeds,
   deckDistance,
@@ -1032,6 +1033,8 @@ async function start(): Promise<void> {
     : undefined;
   if (townsfolk) scene.add(townsfolk.group);
   /** Whoever goes about their day in a town, by the hour alone. */
+  /** Those who are about at some hours only, or in some weathers. */
+  const COMERS = TOWNSFOLK.people.filter(({ comes }) => comes);
   const walkers = world ? new WalkersShow(models) : undefined;
   if (walkers) scene.add(walkers.group);
   // The guild statues' plates, on the clerk's square.
@@ -4870,7 +4873,9 @@ async function start(): Promise<void> {
     },
     ...TOWNSFOLK.people.map((person) => ({
       label: `Talk to ${person.name.replace(/^The /, 'the ')}`,
-      places: [person],
+      get places() {
+        return person.comes && townsfolk?.gone.has(person.id) ? [] : [person];
+      },
       use: () => talkTo(person),
       get also() {
         return besideTalk(person.id);
@@ -7187,6 +7192,7 @@ async function start(): Promise<void> {
         ruffle: weatherShow.look.wind,
       },
       { since: bell.since(seconds), holds: bell.holds(seconds), state: bell.at(seconds) },
+      sky.hour,
     );
     isles?.update({
       delta,
@@ -7862,6 +7868,14 @@ async function start(): Promise<void> {
       statues.update(player.position, rig.camera, pipeline.canvas, !panelIsOpen() && !card.visible);
       // The clerk stands so close behind them that her name would lie over the words.
       if (townsfolk) townsfolk.hushed = statues.reads ? GUILDS.clerk : undefined;
+    }
+    for (const person of COMERS) {
+      const { alone = 0 } = person.comes ?? {};
+      const isAbout =
+        comesNow(person, { time: timeOfDay(sky.hour), weather: weatherSeen() }) &&
+        !others?.all.some(({ at }) => Math.hypot(at.x - person.x, at.z - person.z) < alone);
+      if (isAbout) townsfolk?.gone.delete(person.id);
+      else townsfolk?.gone.add(person.id);
     }
     townsfolk?.update(delta, frameNow, player.position, rig.camera, pipeline.canvas);
     walkers?.update({

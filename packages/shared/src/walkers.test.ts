@@ -117,25 +117,47 @@ describe('something that follows', () => {
 describe('the people of the towns who go about their day', () => {
   const walk = new WalkMap(SEA_MAP);
 
-  it.each(days)('$walker.id goes only where a player could', ({ day }) => {
-    const wrong = new Set<string>();
-    for (const { a, b, doing, away } of day.pieces) {
-      if (away) continue;
-      const long = Math.hypot(b.x - a.x, b.z - a.z);
-      if (doing === 'walk' && walk.crossesWall(a.x, a.z, b.x, b.z)) {
-        wrong.add(`a wall before ${b.x.toFixed(1)} ${b.z.toFixed(1)}`);
+  it.each(days.filter(({ walker }) => !walker.afloat))(
+    '$walker.id goes only where a player could',
+    ({ day }) => {
+      const wrong = new Set<string>();
+      for (const { a, b, doing, away } of day.pieces) {
+        if (away) continue;
+        const long = Math.hypot(b.x - a.x, b.z - a.z);
+        if (doing === 'walk' && walk.crossesWall(a.x, a.z, b.x, b.z)) {
+          wrong.add(`a wall before ${b.x.toFixed(1)} ${b.z.toFixed(1)}`);
+        }
+        const steps = doing === 'walk' ? Math.ceil(long / 0.2) : 0;
+        for (let i = 0; i <= steps; i++) {
+          const t = steps === 0 ? 0 : i / steps;
+          const [x, z] = [a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t];
+          // Somebody who sits down to work has their box in the way of others.
+          const pool = walk.poolAt(x, z);
+          if (!walk.fits(x, z, 0.12) || (pool && pool.habitat !== 'rime-lake'))
+            wrong.add(`${x.toFixed(1)} ${z.toFixed(1)}`);
+        }
       }
-      const steps = doing === 'walk' ? Math.ceil(long / 0.2) : 0;
-      for (let i = 0; i <= steps; i++) {
-        const t = steps === 0 ? 0 : i / steps;
-        const [x, z] = [a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t];
-        // Somebody who sits down to work has their box in the way of others.
-        if (!walk.fits(x, z, 0.12) || walk.poolAt(x, z))
-          wrong.add(`${x.toFixed(1)} ${z.toFixed(1)}`);
+      expect([...wrong]).toEqual([]);
+    },
+  );
+
+  it.each(days.filter(({ walker }) => walker.afloat))(
+    '$walker.id keeps to the water',
+    ({ day }) => {
+      const aground = new Set<string>();
+      for (const { a, b, away } of day.pieces) {
+        if (away) continue;
+        for (let t = 0; t <= 1; t += 0.01) {
+          const [x, z] = [a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t];
+          for (let i = 0; i < 12; i++) {
+            const [s, c] = [Math.sin((i * Math.PI) / 6), Math.cos((i * Math.PI) / 6)];
+            if (walk.fits(x + s * 1.7, z + c * 1.7)) aground.add(`${x.toFixed(1)} ${z.toFixed(1)}`);
+          }
+        }
       }
-    }
-    expect([...wrong]).toEqual([]);
-  });
+      expect([...aground]).toEqual([]);
+    },
+  );
 
   it.each(days)('$walker.id never jumps from one place to another', ({ walker, day }) => {
     const step = 0.25;
@@ -170,7 +192,8 @@ describe('the people of the towns who go about their day', () => {
     const out = (hour: number) =>
       days.filter(({ day }) => !walkerAt(day, hour).away).map(({ walker }) => walker.id);
     expect(out(10).length).toBeGreaterThanOrEqual(5);
-    expect(out(23)).toEqual(['night-fisher', 'table-left', 'table-right']);
+    // One of them because of the snoring.
+    expect(out(23)).toEqual(['night-fisher', 'table-left', 'table-right', 'plug-gentleman']);
     // Somebody is always there to be seen.
     for (let hour = 0; hour < 24; hour += 0.25) expect(out(hour).length).toBeGreaterThan(0);
   });
