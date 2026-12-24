@@ -13,12 +13,20 @@ import { type ReelResult, type ReelSetup, reelResult, startReel, stepReel } from
 export interface BotRun extends ReelResult {
   /** The steps at which the bot pressed or released, as a browser would send them. */
   toggles: number[];
+  /** And those of the second button, with a rod that has a beat. */
+  beats?: number[];
+}
+
+/** How many steps off the beat it presses: always near it if it is quick, and often too far if it is slow. */
+function beatMissedBy(beat: number, reactionSteps: number): number {
+  return Math.round((((beat * 37) % 21) - 10) * (reactionSteps / 15));
 }
 
 export function playReel(setup: ReelSetup, path: FishPath, reactionSteps: number): BotRun {
   const state = startReel(setup);
   const seen: number[] = [];
   const toggles: number[] = [];
+  const beats: number[] = [];
   let holding = false;
   while (state.outcome === 'fighting') {
     const fish = path.next();
@@ -33,9 +41,17 @@ export function playReel(setup: ReelSetup, path: FishPath, reactionSteps: number
       holding = want;
       toggles.push(state.step);
     }
-    stepReel(state, setup, fish, holding);
+    const { beat } = setup;
+    // Which beat it has in mind, and whether this is the step it takes for it.
+    const near = beat ? Math.round(state.step / beat.every) : 0;
+    const beaten =
+      beat !== undefined &&
+      near > 0 &&
+      state.step === near * beat.every + beatMissedBy(near, reactionSteps);
+    if (beaten) beats.push(state.step);
+    stepReel(state, setup, fish, holding, beaten);
   }
-  return { ...reelResult(state, setup), toggles };
+  return { ...reelResult(state, setup), toggles, ...(setup.beat && { beats }) };
 }
 
 /** A player who never touches the input, or never lets go of it. */

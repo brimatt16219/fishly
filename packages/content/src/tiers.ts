@@ -255,6 +255,9 @@ export function tiersOf(content: TierContent): Tiers {
         return { level: byHours(earn.kinds * HOURS.hunt), steps: 1 };
       case 'level':
         return { level: earn.level };
+      // Whoever loses many is seldom far on.
+      case 'lost':
+        return { level: 1, steps: 1 };
       // Only ever sent by the maker of the game.
       case 'post':
         return { level: 1, steps: 2 };

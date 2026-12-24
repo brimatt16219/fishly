@@ -9,6 +9,7 @@ import {
   BELL,
   BENCH,
   BIRD,
+  BOAT_AURAS,
   BOAT_DOCKS,
   BOATS,
   BOBBERS,
@@ -57,6 +58,7 @@ import {
   RECIPES,
   REQUESTS,
   type Recipe,
+  ROD_AURAS,
   RODS,
   ROOM_BELOW,
   type RodShop,
@@ -204,6 +206,9 @@ import { GalleryLabels } from './debug/GalleryLabels';
 import { Overlay } from './debug/Overlay';
 import { ResultsPanel } from './debug/ResultsPanel';
 import { Desk } from './desk/Desk';
+import { GearAuras } from './effects/auras/GearAuras';
+import { BOAT_LINE, movePictures, ROD_LINE, withAura } from './effects/auras/picture';
+import { clothesAura, rodAura } from './effects/auras/wearing';
 import {
   levelUpBurst,
   madeBurst,
@@ -240,8 +245,9 @@ import { auraOf, shineAt, sparkColors } from './fish/variant';
 import { wonderOf } from './fish/wonder';
 import { AimMark } from './fishing/AimMark';
 import { bitePull, biteSplash, fightPull, nibblePull } from './fishing/bobberMotion';
-import { FishingLoop } from './fishing/FishingLoop';
+import { FishingLoop, type Reel } from './fishing/FishingLoop';
 import { catchLines, catchStamp, standingLine } from './fishing/format';
+import { RodDesk } from './fishing/RodDesk';
 import { FrostShow } from './frostspire/FrostShow';
 import { REACH_WATER, reachPlace } from './frostspire/look';
 import { Statues } from './guild/Statues';
@@ -354,6 +360,7 @@ import { NoticePanel } from './ui/NoticePanel';
 import { isRelic, stockList } from './ui/pouchWords';
 import { goalWords, QuestPanel } from './ui/QuestPanel';
 import { aOrAn, RAINBOW, RARITY_COLORS, rarityNamed, rarityOfFish } from './ui/rarity';
+import { type BeatMark, beatMark, type Pips, pipsOf } from './ui/rodAbility';
 import { SampleMenu } from './ui/SampleMenu';
 import { placesAhead, raftsAhead, SeaMarks, walkerAhead } from './ui/SeaMarks';
 import { type QualityChoice, SettingsPanel } from './ui/SettingsPanel';
@@ -673,6 +680,11 @@ async function start(): Promise<void> {
   /** The light round special fish held up, and the player's own fish while they hold it. */
   const auras = new WorldAuras();
   scene.add(auras.group);
+  /** What goes about the later rods, the grander boats and some clothes. */
+  const gearAuras = new GearAuras();
+  scene.add(gearAuras.mesh);
+  const ownRodAura = rodAura(gearAuras, character, true);
+  const ownClothesAura = clothesAura(gearAuras, character, true);
   /** Rain, fog, lightning, drifting petals and the rest of what is seen of the sky's moods. */
   const weatherShow = new WeatherShow({
     thunder: (near) => sound.thunder(near),
@@ -743,6 +755,7 @@ async function start(): Promise<void> {
       models,
       ripple: (x, z) => ripple(x, z),
       splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
+      gearAuras,
     },
     carriers,
   );
@@ -901,6 +914,7 @@ async function start(): Promise<void> {
       levelUp: (x, y, z) => levelUpBurst(sparks, x, y, z),
       special: (x, y, z, colors, big) => specialBurst(sparks, x, y, z, colors, big),
       auras,
+      gearAuras,
       news: (id, words, about) => chatPanel.news(words, id, about),
       wonder: (id, rarity, name, whose) => {
         if (!chatPanel.isMuted(id)) wonderBanner(rarity, name, whose);
@@ -1357,6 +1371,7 @@ async function start(): Promise<void> {
     boardPanel.open(request);
   };
   auras.calm = settings.lessFlashing;
+  gearAuras.calm = settings.lessFlashing;
   card.calm = settings.lessFlashing;
   weatherShow.calm = settings.lessFlashing;
   const hud = new FishingHud();
@@ -1536,7 +1551,7 @@ async function start(): Promise<void> {
     rig,
     sun,
     water,
-    sized: [sparks, auras, weatherShow],
+    sized: [sparks, auras, gearAuras, weatherShow],
     level: () => quality,
     changed: (size) => {
       pictureText = `${size.width - PAD * 2}x${size.height - PAD * 2} at x${size.scale}`;
@@ -1621,6 +1636,7 @@ async function start(): Promise<void> {
     splashes.share = settings.detail;
     weatherShow.share = settings.detail;
     sparks.share = Math.max(0.5, settings.detail);
+    gearAuras.share = Math.max(0.4, settings.detail);
     boats.wake.share = Math.max(0.4, settings.detail);
     const lit = extraLights(settings, pipeline.backendName !== 'WebGPU');
     lamps.lights.forEach((light, index) => {
@@ -1647,6 +1663,7 @@ async function start(): Promise<void> {
       hud.steady = settings.lessFlashing;
       hud.dress.plain = !settings.rodBar;
       auras.calm = settings.lessFlashing;
+      gearAuras.calm = settings.lessFlashing;
       card.calm = settings.lessFlashing;
       weatherShow.calm = settings.lessFlashing;
       if (resized) resize();
@@ -1855,6 +1872,7 @@ async function start(): Promise<void> {
         splashes,
         sparks,
         auras,
+        gearAuras,
         weather: weatherShow,
         /** Shows a weather or season on this page alone; nothing goes back to the room's. */
         look: (weather?: Weather, season?: Season) => {
@@ -1949,8 +1967,23 @@ async function start(): Promise<void> {
   const showRodSparks = (): void => {
     const { first, second } = bagPanel.view?.enchants[loop.rodId ?? ''] ?? {};
     rodEffect = rodEffectOf(loop.rodId ?? '', [first, second]);
+    ownRodAura.aura = ROD_AURAS[loop.rodId ?? ''];
   };
   let standingText = '';
+  /** What the rod in hand does in a fight, as the reel bar shows it. */
+  const abilityMarks = (reel: Reel): { beat?: BeatMark; pips?: Pips } => {
+    const beat = beatMark(reel.state, reel.setup);
+    const pips = pipsOf(RODS.find(({ id }) => id === loop.rodId)?.gives, loop.kept, reel);
+    return { ...(beat && { beat }), ...(pips && { pips }) };
+  };
+  /** What rods do besides: the one that eats, and what some leave in the water. */
+  const rodDesk = new RodDesk({
+    auras: gearAuras,
+    say: (words) => bagPanel.say(words),
+    note: (words) => say(words, 5),
+    sound: (name) => sound.play(name),
+    heightAt: (x, z) => poolLevel(x, z) ?? 0,
+  });
   /** The level last shown, to mark a new one. */
   let shownLevel: number | undefined;
   /** A new level from a catch, marked when the fish is revealed: from and to. */
@@ -2334,6 +2367,9 @@ async function start(): Promise<void> {
     },
     ROD_PICTURE,
   );
+  /** A rod with what goes about it. */
+  const rodPicture = async (id: string): Promise<ImageData> =>
+    withAura(await rodPortraits.get(id), ROD_AURAS[id], ROD_LINE);
   /** Somebody of the player's own build in each piece of gear. */
   const gearPortraits = new ModelPortraits(
     pipeline.renderer,
@@ -2444,12 +2480,14 @@ async function start(): Promise<void> {
     },
     equip: (rodId) => loop.equip(rodId),
     rodInUse: () => loop.rodId,
+    rodKept: () => loop.kept,
+    feedRod: (fish) => link.askRod({ type: 'feed', fish }),
     level: () => shownLevel ?? 1,
     book: () => bookPanel.records,
     fish: (species, variant, isBig) => (isBig ? shelf : smallFish()).get(species, variant),
-    rod: (id) => rodPortraits.get(id),
+    rod: rodPicture,
     bobber: (id) => bobberPortraits.get(id),
-    boat: (id) => boatPortraits.get(id),
+    boat: async (id) => withAura(await boatPortraits.get(id), BOAT_AURAS[id], BOAT_LINE),
     callBoat: (boatId) => link.askBoat({ type: 'call', boatId }),
     boatOut: () => boats.of(link.id ?? '')?.boat.id,
     deeds: () => deeds(),
@@ -2618,7 +2656,7 @@ async function start(): Promise<void> {
     const scale = size === 'usual' ? undefined : pictureScale() * (size === 'big' ? 2 : 1);
     switch (kind) {
       case 'rod':
-        return pictureOf(rodPortraits.get(id), ROD_PICTURE, scale);
+        return pictureOf(rodPicture(id), ROD_PICTURE, scale);
       case 'bobber':
         return pictureOf(bobberPortraits.get(id), BOBBER_PICTURE, scale);
       case 'decor':
@@ -2662,7 +2700,7 @@ async function start(): Promise<void> {
     bag: () => bagPanel.view,
     level: () => shownLevel ?? 1,
     rodInUse: () => loop.rodId ?? '',
-    rod: (id) => pictureOf(rodPortraits.get(id), ROD_PICTURE),
+    rod: (id) => pictureOf(rodPicture(id), ROD_PICTURE),
     hour: () => sky.hour,
     seconds: () => seconds,
     say: (words) => say(words),
@@ -4775,6 +4813,7 @@ async function start(): Promise<void> {
     passers: (message) => passers.hear(message),
     midway: (message) => midway.hear(message, player.position),
     ember: (message) => ember.hear(message),
+    rods: (message) => rodDesk.hear(message),
     frost: (message) => frost?.hear(message),
     pour: (message) => swelter?.jugs.hear(message),
     hazard: (message) => hazardDesk.receive(message),
@@ -5265,6 +5304,10 @@ async function start(): Promise<void> {
       loop.lineBack();
     } else {
       line.reel(withFish);
+      if (withFish) {
+        const at = line.bobberPosition;
+        gearAuras.flourish(ownRodAura.aura, 'rise', at, at, true);
+      }
     }
   };
 
@@ -5376,6 +5419,12 @@ async function start(): Promise<void> {
       escaped: () => sound.play('escape'),
       struck: (won) => {
         if (won) sound.play('tug');
+      },
+      kept: () => bagPanel.refresh(),
+      saved: (left) => {
+        sound.play('bite', { size: 2 });
+        const more = left > 0 ? `${left} left` : 'the last one';
+        say(`It was all but gone. One heart holds it: ${more}.`, 3);
       },
       land: (fish) => {
         const species = FISH.find((entry) => entry.id === fish.fishId);
@@ -5582,6 +5631,10 @@ async function start(): Promise<void> {
     const spot = landingFor(loop.charge);
     character.rodTip(rodTip);
     line.cast(rodTip, spot.x, spot.z, flies() ? flownBy(loop.charge) : undefined);
+    if (!flies()) {
+      const water = new THREE.Vector3(spot.x, 0, spot.z);
+      gearAuras.flourish(ownRodAura.aura, 'cast', rodTip, water, true);
+    }
     loop.lineLeft(player.position.x, player.position.z, facing);
   };
   line.onLand = (x, z) => {
@@ -6032,6 +6085,7 @@ async function start(): Promise<void> {
           inTheAir: reel.inTheAir,
           held: reel.held,
           ...(reel.setup.frost && { frost: reel.state.frost }),
+          ...abilityMarks(reel),
           struck:
             reel.struckAt !== undefined &&
             reel.state.step - reel.struckAt <
@@ -6828,8 +6882,10 @@ async function start(): Promise<void> {
     }
     straightPrompt.hidden = rig.isStraight || touch.visible || panelOpen;
     // E uses the place the player stands at, and Enter opens chat.
-    if (keys.wasPressed('KeyE') && island && !panelOpen) here?.use();
-    else if (keys.wasPressed('Enter') && island && !panelOpen) chatPanel.show();
+    if (keys.wasPressed('KeyE') && island && !panelOpen) {
+      if (loop.busy) loop.beat();
+      else here?.use();
+    } else if (keys.wasPressed('Enter') && island && !panelOpen) chatPanel.show();
 
     // Footsteps, one every stride, on whatever is underfoot.
     // Aboard, only their own steps count, not the way the boat makes.
@@ -7054,6 +7110,16 @@ async function start(): Promise<void> {
     planks?.update(others.ashore(), waysNow);
     standBy.update(player.position);
     auras.update(drawnDelta, rig.camera, rig.pixelsPerMetre);
+    ownRodAura.shown = player.visible && character.hasRod;
+    ownClothesAura.shown = player.visible;
+    ownClothesAura.aura = character.aura;
+    // Nothing round one may be taken for a mark on the ground or cover the bobber.
+    gearAuras.hushed = bossShow?.isFighting === true || hunts?.isReeling === true;
+    gearAuras.bobber = line.state === 'floating' ? line.bobberPosition : undefined;
+    touch.setBeat(loop.stage === 'fighting' && loop.reel?.setup.beat !== undefined);
+    rodDesk.update();
+    gearAuras.update(drawnDelta, rig.camera, rig.pixelsPerMetre, rig.focus);
+    movePictures(seconds, settings.lessFlashing);
     if (statues && island) {
       const told = [...island.statues];
       if (told.join('|') !== statuesShown) {

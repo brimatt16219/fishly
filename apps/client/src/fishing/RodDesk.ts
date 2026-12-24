@@ -1,0 +1,87 @@
+import { LEFT_AURAS, RODS } from '@fishly/content';
+import type { LeftView, RodMessage, RodProblem } from '@fishly/shared';
+import type { AuraHolder, GearAuras } from '../effects/auras/GearAuras';
+
+const PROBLEMS: Record<RodProblem, string> = {
+  rod: 'This rod does not eat.',
+  fish: 'That fish is not one it eats.',
+  kept: 'It would not take that one from you.',
+  full: 'It is in full flower and wants no more.',
+  busy: 'Bring the line in first.',
+  trading: 'Finish your trade first.',
+};
+
+/** Metres over the water that a light left in it is drawn. */
+const OVER = 0.3;
+
+export interface RodDeskOptions {
+  auras: GearAuras;
+  /** Says something in the bag, which is open while a rod is fed. */
+  say: (words: string) => void;
+  /** And something over the game. */
+  note: (words: string) => void;
+  sound: (name: 'coin' | 'special') => void;
+  /** How high the water stands at a spot. */
+  heightAt: (x: number, z: number) => number;
+}
+
+/**
+ * The page's side of what rods do besides catching fish (`apps/server/src/room/RodWorks.ts`):
+ * a meal and what came of it, and the lights that lie in the water where a rod left them.
+ */
+export class RodDesk {
+  private readonly lying = new Map<number, { holder: AuraHolder; until: number }>();
+
+  constructor(private readonly options: RodDeskOptions) {}
+
+  /** What lies in the water now, for tests. */
+  get left(): number {
+    return this.lying.size;
+  }
+
+  hear(message: RodMessage): void {
+    const { say, sound } = this.options;
+    switch (message.type) {
+      case 'fed': {
+        const name = RODS.find(({ id }) => id === message.rodId)?.name ?? 'rod';
+        sound(message.grew ? 'special' : 'coin');
+        say(message.grew ? `The ${name} has grown. ${message.grew}!` : `The ${name} ate it whole.`);
+        break;
+      }
+      case 'refused':
+        say(PROBLEMS[message.problem]);
+        break;
+      case 'left':
+        this.lay(message.all);
+        break;
+    }
+  }
+
+  private lay(all: readonly LeftView[]): void {
+    const { auras, heightAt } = this.options;
+    for (const [id, { holder }] of this.lying) {
+      if (all.some((one) => one.id === id)) continue;
+      auras.letGo(holder);
+      this.lying.delete(id);
+    }
+    for (const { id, rodId, x, z, left } of all) {
+      if (this.lying.has(id)) continue;
+      // So high that what goes round behind it is not under the water.
+      const y = heightAt(x, z) + OVER;
+      const holder = auras.hold('water', false, (_along, _side, _over, out) => {
+        out.set(x, y, z);
+      });
+      holder.aura = LEFT_AURAS[rodId];
+      this.lying.set(id, { holder, until: performance.now() + left });
+    }
+  }
+
+  /** Call every frame: what has lain there long enough goes. */
+  update(now = performance.now()): void {
+    for (const [id, { holder, until }] of this.lying) {
+      if (until > now) continue;
+      this.options.auras.letGo(holder);
+      this.lying.delete(id);
+    }
+  }
+}

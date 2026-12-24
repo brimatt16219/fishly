@@ -1,6 +1,7 @@
-import { RODS, SOCIAL } from '@fishly/content';
+import { type GearAura, RODS, SOCIAL } from '@fishly/content';
 import type { SeatSpot } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
+import { auraOfLook } from '../effects/auras/wearing';
 import { ToonMaterial } from '../render/toon';
 import { type Ailment, ail } from './ailing';
 import {
@@ -227,6 +228,16 @@ export class Character {
     this.root.updateMatrixWorld();
     out.copy(this.place.position).setY(0);
     return this.root.localToWorld(out);
+  }
+
+  /** Whether the rod is in their hand, and not put away for a net, a pole or an emote. */
+  get hasRod(): boolean {
+    return this.rod.visible;
+  }
+
+  /** What goes about their clothes, if they wear any that have it. Gear against the cold covers it. */
+  get aura(): GearAura | undefined {
+    return this.look && !this.suit ? auraOfLook(this.look) : undefined;
   }
 
   /** Where something sits that has settled on their left shoulder. */

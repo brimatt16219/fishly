@@ -210,6 +210,7 @@ describe('a trade in the room', () => {
         { type: 'hand', at: 'lanternquay', town: 'lanternquay', day: 0, slot: 0 },
       ],
       post: [{ type: 'take', id: 1 }],
+      rods: [{ type: 'feed', fish: mine }],
     };
     for (const [channel, waiting] of Object.entries(WAITS_FOR_TRADE)) {
       const requests = asked[channel as keyof typeof ROOM];

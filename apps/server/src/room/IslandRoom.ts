@@ -258,6 +258,7 @@ import { Quarterholm } from './Quarterholm.ts';
 import { type Moved, Quests } from './Quests.ts';
 import { Reach } from './Reach.ts';
 import { Returning } from './Returning.ts';
+import { RodWorks } from './RodWorks.ts';
 import { SEA_WRITES_MS, SeaKeeping } from './SeaKeeping.ts';
 import { Shadows } from './Shadows.ts';
 import { Shoals } from './Shoals.ts';
@@ -662,6 +663,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   });
   private readonly stopclock = new Stopclock(this.around);
   private readonly weighhouse = new Weighhouse(this.around);
+  private readonly rodWorks = new RodWorks(this.around, seconds);
   /** The jugs of Swelter, and what they have made of its Basin. */
   private readonly jugs = new Jugs(this.around, {
     now: seconds,
@@ -953,6 +955,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       const seat = this.seats.get(client.sessionId);
       if (seat) this.weighhouse.receive(seat, message);
     });
+    this.onMessage(ROOM.rods, (client, message: unknown) => {
+      const seat = this.seats.get(client.sessionId);
+      if (seat) this.rodWorks.receive(seat, message);
+    });
     this.onMessage(ROOM.pour, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
       if (seat) this.jugs.receive(seat, message);
@@ -1132,6 +1138,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     player.rod = progress?.rodId ?? first?.id ?? '';
     player.glow = altar.shownOn(player.rod);
     const watch = new Watch(saved?.social.watch);
+    this.rodWorks.bring(id, saved?.quests);
     const host = new FishingHost({
       content: islandSettings.content,
       send: (message: ServerMessage) => {
@@ -1211,6 +1218,11 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           ...this.orchard.under(x, z, seconds(), sooner.wait),
           ...hunted,
         };
+        const lying = whole.hunt ? undefined : this.rodWorks.at(x, z);
+        if (lying) {
+          whole.wait = Math.min(whole.wait ?? 1, lying.wait);
+          whole.gift = lying.coat;
+        }
         return { ...whole, ...this.passerFor(id, whole, x, z) };
       },
       show: (sight) => this.show(id, sight),
@@ -1240,6 +1252,16 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       owns: (rodId) => bag.owns(rodId) && !this.isTradingAt(id),
       loadout: () => bag.loadout,
       enchants: (rodId) => altar.on(rodId),
+      kept: (rodId) => this.rodWorks.of(id, rodId),
+      keep: (rodId, kept) => this.rodWorks.keep(id, rodId, kept),
+      leave: (rodId, leaves, spot) => {
+        // Not in a dream, which is one player's, nor in what sails or walks away from under it.
+        const pool = this.walk.poolAt(spot.x, spot.z);
+        if (pool?.dreamt || this.seats.get(id)?.inside) return false;
+        if (!this.walk.waterAt(spot.x, spot.z)) return false;
+        this.rodWorks.leave(id, rodId, leaves, spot);
+        return true;
+      },
       owedCoat: () => {
         const owes = bosses.find(({ coated }) => coated > 0);
         const coat = content.bosses.find(({ id: one }) => one === owes?.boss)?.coat;
@@ -1307,6 +1329,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.arches.arrived(seat, saved?.quests);
     this.stopclock.arrived(seat, saved?.quests);
     this.weighhouse.arrived(seat, saved?.quests);
+    this.rodWorks.arrived(seat);
     this.hunts.arrived(seat);
     this.cups.arrived(seat, saved?.quests);
     this.homes.arrived(seat, saved?.quests);
@@ -1881,6 +1904,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.arches.left(seat);
       this.stopclock.left(seat);
       this.weighhouse.left(seat);
+      this.rodWorks.gone(seat);
       this.hunts.left(seat);
       this.cups.left(seat);
       this.homes.gone(seat);
@@ -3857,6 +3881,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       chests: seat.finds.chests,
       quests: seat.quests.done,
       places: seat.quests.places,
+      lost: seat.quests.gotAwayCount,
       cup: this.cups.best(seat),
       homes: this.homes.count(seat),
       dreams: this.dreams.count(seat),
@@ -5320,6 +5345,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (!seat) return;
     const record = seat.quests.gotAway();
     this.write(seat, (store, who) => store.setQuest(who, record));
+    // Somebody has been watching, and means well.
+    const things = this.earned(seat);
+    this.give(seat, things);
+    if (things.length > 0) this.sendBag(seat);
   }
 
   /** A player comes to a hidden place: the first time it is noted, and pays what lies in it. */

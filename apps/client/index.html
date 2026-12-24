@@ -693,6 +693,14 @@
       #touch .button {
         pointer-events: auto;
       }
+      #touch .beat {
+        position: absolute;
+        left: calc(28px + env(safe-area-inset-left));
+        bottom: calc(40px + env(safe-area-inset-bottom));
+      }
+      #touch .stick[hidden] {
+        display: none;
+      }
 
       /* Test buttons for a phone, in place of the keyboard. */
       #demo {
