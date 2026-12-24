@@ -161,7 +161,8 @@ export function questPicture(questId: string): PrizeThing | undefined {
   const { opens, prize: { rod = opens, gear } = {} } =
     QUESTS.find(({ id }) => id === questId) ?? {};
   if (rod) return { kind: 'rod', id: rod };
-  if (gear) return { kind: 'gear', id: gear };
+  // The bird is given with a quest as well, and nothing says so beforehand.
+  if (HAZARDS.gear.some(({ id }) => id === gear)) return { kind: 'gear', id: gear ?? '' };
   return questThing(questId) === undefined ? undefined : { kind: 'other', id: questId };
 }
 
