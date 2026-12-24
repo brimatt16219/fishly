@@ -44,7 +44,7 @@ interface Lock {
 const LOCKS: readonly Lock[] = [
   {
     id: 'lock-brack',
-    name: "Captain Brack's lock",
+    name: "Brack's lock",
     role: 'A lock. It shouts',
     greeting: 'WHO GOES THERE?',
     lines: [
@@ -68,7 +68,7 @@ const LOCKS: readonly Lock[] = [
   },
   {
     id: 'lock-maybury',
-    name: "Captain Maybury's lock",
+    name: "Maybury's lock",
     role: 'A lock, short-sighted',
     greeting: 'Closer. Closer than that.',
     lines: [
@@ -92,7 +92,7 @@ const LOCKS: readonly Lock[] = [
   },
   {
     id: 'lock-hale',
-    name: "Captain Hale's lock",
+    name: "Hale's lock",
     role: 'A lock, and a widower',
     greeting: 'Is he eating properly?',
     lines: [
@@ -116,7 +116,7 @@ const LOCKS: readonly Lock[] = [
   },
   {
     id: 'lock-trewe',
-    name: "Captain Trewe's lock",
+    name: "Trewe's lock",
     role: 'A lock, gone honest',
     greeting: 'I am only a lock.',
     lines: [

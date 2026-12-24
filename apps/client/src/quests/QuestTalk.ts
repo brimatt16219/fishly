@@ -377,7 +377,11 @@ class Talk {
   private firstWords(isKnown: boolean): Page {
     const { matters, person } = this;
     const ready = matters.find((matter) => isReady(matter, this.held));
-    if (ready) return { lines: waitingLines(person, ready, this.held) };
+    if (ready) {
+      const lines = waitingLines(person, ready, this.held);
+      // Somebody who has no words for it says who they are, which is where they say what they want.
+      return { lines: lines.length > 0 ? lines : person.lines };
+    }
     const isPressed = this.topics({ lines: [] }).some(({ main }) => main);
     const remark = this.options.noticing.line(person, !isPressed);
     const lines = [
