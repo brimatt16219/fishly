@@ -38,13 +38,14 @@ def caps(m, v):
     """The mushroom everybody draws. The great one is a roof: its rim is over a player's head."""
     tall, r, stem = ((0.55, 0.42, 0.09), (1.5, 1.05, 0.2), (3.4, 2.5, 0.42))[v]
     limb(m, [(0, 0, 0, stem * 1.35), (stem * 0.7, tall * 0.5, 0, stem * 0.85), (0, tall, 0, stem)], "glimStem", 6)
-    m.lathe([(stem * 1.9, tall * 0.62), (stem * 1.05, tall * 0.74)], 7).paint("glimGill")
-    cap(m, 0, tall * 0.92, 0, r, r * 0.6, sides=10 if v == 2 else 8, spots=(3, 5, 7)[v], lean=5)
+    if v:
+        m.lathe([(stem * 1.9, tall * 0.62), (stem * 1.05, tall * 0.74)], 7).paint("glimGill")
+    cap(m, 0, tall * 0.92, 0, r, r * 0.6, sides=(6, 8, 10)[v], spots=(2, 5, 7)[v], lean=5)
     for i in range(1 + (v > 0)):
         x, _, z = polar(r * (0.62, 0.8)[i], (0.1, 0.42)[i])
         k = (0.42, 0.3)[i] * (0.62 if v == 2 else 1)
         limb(m, [(x * 0.8, 0, z * 0.8, stem * k * 1.3), (x, tall * k, z, stem * k)], "glimStem", 5)
-        cap(m, x, tall * k * 0.94, z, r * k, r * k * 0.7, "glimCapDark", 6, 2, lean=-8)
+        cap(m, x, tall * k * 0.94, z, r * k, r * k * 0.7, "glimCapDark", 6, 2 if v else 0, lean=-8, gills=v > 0)
     m.stands(*((0,), (0.45,), (1.0,))[v])
 
 
@@ -56,12 +57,12 @@ def bells(m, v):
         a = i / count + 0.08
         at = lambda t: (*polar(high * 0.62 * t ** 1.4, a, high * (1.0 - 0.22 * i) * math.sin(min(1, t * 1.15) * math.pi * 0.62) * 1.05), 0.03 + size * 0.2 * (1 - t))
         limb(m, [at(k / 3) for k in range(4)], "glimMossTop", 3, "leaves")
-        for k in range(3):
-            x, y, z, _ = at((0.55, 0.78, 1.0)[k])
+        for k in range(3 if v else 2):
+            x, y, z, _ = at(((0.55, 0.78, 1.0) if v else (0.66, 1.0))[k])
             s = size * (0.8, 1.0, 1.15)[k]
-            m.lathe([(s * 1.15, -s * 1.7), (s * 0.85, -s * 0.9), (s * 0.3, 0)], 6).at(x, y - 0.02, z).paint("glimCap" if k % 2 else "glimCapDark").use("leaves")
+            m.lathe([(s * 1.15, -s * 1.7), (s * 0.85, -s * 0.9), (s * 0.3, 0)], 6 if v else 5).at(x, y - 0.02, z).paint("glimCap" if k % 2 else "glimCapDark").use("leaves")
             m.cylinder(s * 0.34, s * 0.5, 5).at(x, y - s * 2.0, z).paint("glimLight").use("glow")
-    for i in range(4):
+    for i in range(4 if v else 2):
         frond(m, i / 4 + 0.2, high * 0.42, high * 0.09, "glimMoss" if i % 2 else "glimMossTop", high * 0.16, high * 0.14, segments=3)
     m.stands(*((0,), (0.3,), (0.5,))[v])
 
@@ -73,8 +74,8 @@ def shelves(m, v):
     rough = lambda y, k: [(r * k * (1.12 if i % 2 else 0.92) * math.cos(i / 7 * math.tau), y + (tall * 0.12 * ((i * 3) % 4) / 3 if y > tall * 0.8 else 0), r * k * (1.12 if i % 2 else 0.92) * math.sin(i / 7 * math.tau)) for i in range(7)]
     m.loft([rough(0, 1.4), rough(tall * 0.2, 1.0), rough(tall * 0.88, 0.85)]).paint("glimMoss")
     m.cylinder(r * 0.6, 0.06, 6).at(0, tall * 0.92, 0).paint("glimCapDark")
-    for i in range(4 + v):
-        t = (i + 0.7) / (4.6 + v)
+    for i in range(4 + v if v else 3):
+        t = (i + 0.7) / (4.6 + v if v else 3.6)
         a = i * 0.31 + 0.03
         x, _, z = polar(r * 0.85, a)
         s = r * (1.0 - 0.35 * t)
@@ -88,7 +89,7 @@ def shelves(m, v):
 def puffs(m, v):
     """Puffballs in a heap, one of them open at the top and lit from within."""
     size = (0.26, 0.55, 1.1)[v]
-    for i, (x, z, k) in enumerate(((0, 0, 1.0), (1.25, 0.35, 0.66), (-1.0, 0.7, 0.74), (0.25, 1.2, 0.46), (-0.5, -1.1, 0.5))[: 4 + (v > 0)]):
+    for i, (x, z, k) in enumerate(((0, 0, 1.0), (1.25, 0.35, 0.66), (-1.0, 0.7, 0.74), (0.25, 1.2, 0.46), (-0.5, -1.1, 0.5))[: 5 if v else 3]):
         s = size * k
         m.lathe([(s * 0.5, 0), (s, s * 0.62), (s * 0.9, s * 1.2), (s * 0.34, s * 1.62)], 7).at(x * size, -0.02, z * size).turn(i * 20).paint(("glimGill", "glimStem", "glimGill", "glimCap", "glimStem")[i])
         if i < 3:
@@ -121,8 +122,8 @@ def comb(m, v):
     tall, r = ((0.75, 0.2), (1.8, 0.46), (4.0, 0.95))[v]
     m.lathe([(r * 0.62, 0), (r * 0.42, tall * 0.22), (r * 0.46, tall * 0.36)], 7).paint("glimStem")
     m.lathe([(r * 0.5, tall * 0.28), (r, tall * 0.36), (r * 0.95, tall * 0.58), (r * 0.55, tall * 0.88), (0, tall)], 8).paint("glimCapDark")
-    for row, (y, k) in enumerate(((0.42, 1.0), (0.57, 0.93), (0.72, 0.76))[: 2 + (v > 0)]):
-        count = 5 if v else 4
+    for row, (y, k) in enumerate(((0.42, 1.0), (0.57, 0.93), (0.72, 0.76))[: 3 if v else 1]):
+        count = 5
         for i in range(count):
             a = (i + 0.5 * (row % 2)) / count
             x, _, z = polar(r * k * 0.95, a)

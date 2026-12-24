@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { DYES } from '@fishly/content';
+import { KIT } from '@fishly/content/lanternquay';
 import * as THREE from 'three/webgpu';
 import { describe, expect, it } from 'vitest';
 import { DYE_COLOURS, dyed } from './dyes';
@@ -70,6 +71,12 @@ describe('the kits', () => {
     const clutter = of('kit-clutter');
     expect(clutter.filter(({ name }) => name.startsWith('stall-'))).toHaveLength(8);
     expect(clutter.filter(({ name }) => name.startsWith('bit-')).length).toBeGreaterThanOrEqual(60);
+  });
+
+  it('have names of their own, which the walk map goes by', () => {
+    for (const { name, group } of catalog.models) {
+      expect(KIT.test(name), name).toBe(group.startsWith('kit-'));
+    }
   });
 
   it('have plants that grow from size to size', () => {

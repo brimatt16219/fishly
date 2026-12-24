@@ -31,19 +31,19 @@ def scales(m, y0, y1, r0, r1, colour, rings, x=0.0):
 @plant("treefern")
 def treefern(m, v):
     """A fern on a trunk, up to three times a player's height."""
-    tall, length, count, rings = ((1.5, 1.3, 7, 3), (3.0, 2.3, 8, 3), (5.2, 3.4, 9, 3))[v]
+    tall, length, count, rings = ((1.5, 1.3, 6, 2), (3.0, 2.3, 8, 3), (5.2, 3.4, 9, 3))[v]
     scales(m, 0, tall, 0.16 + 0.1 * v, 0.1 + 0.06 * v, ("dawnTrunk", "dawnTrunkTop"), rings)
     for i in range(count):
         a = (i + m.between(-0.15, 0.15)) / count
-        frond(m, a, length * m.between(0.9, 1.08), length * 0.2, LEAVES[(i * 2) % 3 if i % 4 else 0], length * 0.34, length * 0.52, base=(0, tall - 0.08, 0), segments=4, saw=0.55, teeth=(0, 3, 4)[v])
+        frond(m, a, length * m.between(0.9, 1.08), length * 0.2, LEAVES[(i * 2) % 3 if i % 4 else 0], length * 0.34, length * 0.52, base=(0, tall - 0.08, 0), segments=4 if v else 3, saw=0.55, teeth=(0, 3, 4)[v])
     # What is still rolled up, in the middle.
-    for i in range(1):
+    for i in range(v > 0):
         x, _, z = polar(0.12, i / 2 + 0.1)
         curl(m, x, tall - 0.1, z, length * 0.32, 0.055 + 0.03 * v, i / 2 + 0.1, steps=6)
     m.stands(*((0.3,), (0.5,), (0.72,))[v])
 
 
-def curl(m, x, y, z, high, thick, a, colour="dawnFrond", tip="dawnRust", turns=1.25, steps=8):
+def curl(m, x, y, z, high, thick, a, colour="dawnFrond", tip="dawnRust", turns=1.25, steps=8, sides=4):
     """A frond still rolled up: a stem that ends in a snail."""
     c, s = math.cos(a * math.tau), math.sin(a * math.tau)
     points = [(x, y, z, thick)]
@@ -55,8 +55,8 @@ def curl(m, x, y, z, high, thick, a, colour="dawnFrond", tip="dawnRust", turns=1
         k = r * (1 - 0.8 * t)
         out, up = centre[0] + k * math.cos(angle), centre[1] + k * math.sin(angle)
         points.append((x + c * out, y + up, z + s * out, thick * (1.05 - 0.35 * t)))
-    limb(m, points[:5], colour, 4, "leaves")
-    limb(m, points[4:], tip, 4, "leaves")
+    limb(m, points[:5], colour, sides, "leaves")
+    limb(m, points[4:], tip, sides, "leaves")
 
 
 @plant("curl")
@@ -65,7 +65,7 @@ def curls(m, v):
     high, thick = ((0.9, 0.07), (2.0, 0.13), (3.9, 0.24))[v]
     for i, (a, k, out) in enumerate(((0.06, 1.0, 0.0), (0.42, 0.72, 0.16), (0.75, 0.5, 0.2))):
         x, _, z = polar(high * out, a)
-        curl(m, x, -0.05, z, high * k, thick * (0.6 + 0.4 * k), a, ("dawnFrond", "dawnFrondDark", "dawnFrond")[i])
+        curl(m, x, -0.05, z, high * k, thick * (0.6 + 0.4 * k), a, ("dawnFrond", "dawnFrondDark", "dawnFrond")[i], steps=8 if v else 6, sides=4 if v else 3)
     for i in range(3 if v else 0):
         frond(m, i / 3 + 0.22, high * 0.45, high * 0.075, "dawnRust" if i % 2 else "dawnFrondDark", high * 0.12, high * 0.1, segments=4, saw=0.5)
     m.stands(*((0,), (0.35,), (0.7,))[v])
@@ -85,11 +85,11 @@ def fern(m, v):
 @plant("rush")
 def rush(m, v):
     """Stalks in joints, with a wheel of needles at each: they stand like a crowd of chimney brushes."""
-    tall, count, thick = ((1.3, 3, 0.05), (2.7, 4, 0.08), (5.2, 4, 0.14))[v]
+    tall, count, thick = ((1.3, 2, 0.05), (2.7, 4, 0.08), (5.2, 4, 0.14))[v]
     for i in range(count):
         x, _, z = polar((0.16 + 0.15 * v) * (i > 0), i / count + 0.1)
         high = tall * (1, 0.76, 0.88, 0.6)[i]
-        joints = 4
+        joints = 4 if v else 3
         limb(m, [(x, 0, z, thick), (x, high, z, thick * 0.5)], "dawnFrond", 5, "leaves")
         for k in range(1, joints + 1):
             y = high * k / (joints + 0.35)

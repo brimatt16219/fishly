@@ -14,6 +14,8 @@ Every scenery model in Fishly is built by a script in Blender. Nothing is drawn 
 | `mistmere_fen.py`, `fen_*.py`                       | Mistmere Fen: its banks and drowned bed, village, growth, lair and past                                                          |
 | `place_<id>.py`, `near_*.py`, `*_folk.py`           | A small place each: its ground, what stands only there, and its rods and bobbers; `near_*` the people and gear of the Near Isles |
 | `emberjaw.py`, `emberjaw_*.py`                      | Emberjaw Caldera: the giant, his teeth, the town in his mouth, its people                                                        |
+| `kit_steam.py`, `kit_dawn.py`, `kit_glim.py`, `kit_shore.py` | The kit of plants, a climate each; `kit_growth.py` has the shapes they share                                            |
+| `kit_ruins.py`, `kit_wrecks.py`, `kit_clutter.py`   | The kits of old stone, of ships in thirds and what ties them together, and of small things and stalls                            |
 | `insides.py`                                        | The kit for insides: a room's floor and walls from its outline, and what they can be made of                                     |
 | `inside_coral.py`, `coral_folk.py`                  | What lies inside Coral Steps, the cups that float down it, and the two people who have to do with them                           |
 | `corals.py`, `stair_village.py`                     | What grows on Coral Steps, and its homes, stairs, stalls and giant's things                                                      |
@@ -92,6 +94,30 @@ def barrel(m, v):
 - Pool beds are painted in bands of depth by the model, in palette colours. The page draws only the moving foam and glints over them (`apps/client/src/water/Pools.ts`).
 - Land is made from an outline, a list of (x, z) corners going round. `m.land(outline, top, foot, spread)` makes a flat top at height `top` with sides sloping down to height `foot`, where the outline is `spread` metres wider. `m.uneven(outline)` adds corners and nudges them so a coast does not look ruled, the same way on every build, and `grow(outline, by)` widens an outline. Land goes in the `terrain` group, which the gallery leaves out.
 - Shapes also have Blender's tools behind them: `.bevel(width)`, `.roughen(amount)` and `.cut_below(height)`. More can be added to `kit.py` as models need them.
+
+## The kits
+
+What the places of tasks 5.66 to 5.73 share (5.65.1 and 5.65.2), so that nobody builds a fern or a barrel twice. The great thing of a place is never in them. Each is a file of its own (`kit-<name>.glb`), fetched with the first place that stands anything of it up: put its rows in the lists of any place, small, large or inside, and nothing else is needed.
+
+| Kit | Names | What is in it |
+| --- | --- | --- |
+| `kit-steam` | `steam-*` | Jungle: wet greens, broad leaves. `tree`, `leaf` (the great one is a roof), `paddle`, `fern`, `fan`, `roots` (a curtain 3 m wide), `vine` (over a way), `hedge` (4 m of thicket), `jug`, `bloom`, `pad` (afloat) |
+| `kit-dawn` | `dawn-*` | The world before ours: rust and olive, ferns and spirals, no flower. `treefern`, `curl`, `fern`, `rush`, `cycad`, `scale`, `cushion`, `log` |
+| `kit-glim` | `glim-*` | No sun: violet caps, blue moss, lights that breathe. `cap` (the great one is a roof), `bells`, `shelves`, `puffs`, `wands`, `comb` |
+| `kit-shore` | `shore-*` | Sun and wind: straw, grey-blue, bleached wood, all leaning to +x. `palm`, `stilts`, `agave`, `grape`, `grass`, `snag` |
+| `kit-ruins` | `ruin-*` | 25 pieces of old stone |
+| `kit-wrecks` | `hull-*`, `rig-*` | Hulls in thirds, ribs, scraps; masts, yards, figureheads, cranes, gangways, ramps, planks, ropes, flags and lights by length |
+| `kit-clutter` | `bit-*`, `stall-*` | 63 small things, ten of them lamps (`bit-lamp-*`), and eight stalls whose boards are 0.92 m up and bare |
+
+- **Plants** have three versions: 0 small, 1 middling, 2 great. Vary them by turn and by a size from 0.8 to 1.2, and stand them close: a crowd of small ones round a few great ones reads best. One climate to a place.
+- **Colourings.** A ninth value in a row is a dye: `['bit-teapot', x, y, z, 0, 0, 1, 0, 'brine']`. The page exchanges palette colours as it joins the copies, so a dye costs no download and no draw. Clutter, stalls, flowers, sails and the band round a hull have six: their own red, `brine`, `mustard`, `navy`, `plum`, `chalk`. Old stone is grey, `rust`, `chalk` or `drowned`; a ship can be `drowned` too; dawn plants turn to `stone`, steam plants to `night` or `lime`, glim caps to `ember`. Names are in `packages/content/src/maps/dyes.ts`, colours in `apps/client/src/models/dyes.json`; paint in `dyeMain`, `dyeShade` and `dyeTrim` to make a model take the six.
+- **What is in the way** each model says itself: `m.stands(width, depth, x, z)` is the box a person bumps into, a trunk and not its leaves, and `m.stands()` is nothing at all. `KIT_BLOCKING` (`maps/kits.ts`) follows from that, and no place lists a kit model in its `blocking`.
+- **Old stone keeps one measure:** a course is 0.7 m high, a wall 0.8 m thick and 4 m long, three courses high. Pillars and jambs are 3.5 m; a lintel (4 m) or an arch lies on two of them 3 m apart. Steps rise 1.05 m, a course and a half. `kitDoor` makes a door. `ruin-moss` lies on top of anything: put it at the height of the top.
+- **Ships:** thirds are 8 m long and join wherever they are 8 m apart, the bow to +z, the deck 2.4 m over the sea and 6.6 m wide. Write one with `kitShip({ x, z, turn, thirds, dye })`: its `walkways` and `walls` go into the place's own, and `aboard(rows)` puts masts and stalls on it, written as if the ship lay with its middle at (0, 0). `hull-mid` version 1 has gates in both rails, for a `rig-gangway` from ship to ship: with ships 9 m apart the 3 m one fits. Between ends of a street use the 5 and 7 m ones. `hull-cutaway` takes the place of a stern, its rooms open to the stern's side, so turn the ship by 180 for them to face the camera. A hull for looks alone goes in `things` or `afloat`, where it may lean and sink. The numbers are in `maps/hulls.json`.
+- **What one walks on** goes in `walkways`: hulls, `rig-gangway`, `rig-ramp`, `rig-planks`, `ruin-steps`, `ruin-paving`, `ruin-slab`, `ruin-sign`. Raised stone needs `walls` along its edge (`edgeWalls`), as everywhere.
+- **What hangs** (`rig-rope`, `rig-flags`, `rig-lights`, `rig-yard`, `bit-washing`, `bit-lamp-hung`) has its origin where it is tied.
+
+**To see them all in use** put `FISHLY_PROVING=1` in `apps/server/.env` and go to the kit ground, one isle for each climate and a street of four wrecks (`packages/content/src/places/kitGround.ts`): `fishly.connection.changeClock({ at: { x: 326, z: -1090 } })`. The gallery shows every piece by itself.
 
 ## Setting up on a new computer
 

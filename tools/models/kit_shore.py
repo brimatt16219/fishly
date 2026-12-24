@@ -23,17 +23,18 @@ def palm(m, v):
     """The palm of an islet with nobody else on it: a long bow of a trunk, and a mop blown to one side."""
     tall, lean, length, thick = ((1.7, 0.7, 1.3, 0.12), (3.8, 1.9, 1.9, 0.17), (6.6, 3.4, 2.7, 0.24))[v]
     at = lambda t: (lean * t ** 1.8, tall * math.sin(t * 1.35) / math.sin(1.35), 0)
-    parts = 4 + v
+    parts = 3 + v
     for i in range(parts):
         (x0, y0, _), (x1, y1, _) = at(i / parts), at((i + 1) / parts)
         r = thick * (1.25 - 0.55 * i / parts)
         limb(m, [(x0, y0, 0, r), (x1, y1 + 0.03, 0, r * 1.02)], "shoreTrunkDark" if i % 2 else "shoreTrunk", 6)
     x, y, _ = at(1)
-    for i in range(9):
-        a = i / 9 + m.between(-0.02, 0.02)
+    count = 9 if v else 7
+    for i in range(count):
+        a = i / count + m.between(-0.02, 0.02)
         with_wind = math.cos(a * math.tau)
         far = length * (1 + 0.22 * with_wind)
-        frond(m, a, far, 0.2 + 0.05 * v, ("shoreLeaf", "shoreLeafDark", "palmLeaf")[i % 3], length * (0.28 - 0.1 * with_wind), length * (0.75 - 0.2 * with_wind), base=(x, y, 0), segments=5, saw=0.4, start=0.0)
+        frond(m, a, far, 0.2 + 0.05 * v, ("shoreLeaf", "shoreLeafDark", "palmLeaf")[i % 3], length * (0.28 - 0.1 * with_wind), length * (0.75 - 0.2 * with_wind), base=(x, y, 0), segments=5 if v else 3, saw=0.4, start=0.0)
     for i in range(3):
         cx, _, cz = polar(thick * 1.3, i / 3)
         m.ball(0.12 + 0.03 * v).at(x + cx, y - 0.32 - 0.04 * v, cz).paint("dyeMain" if i == 0 and v else "shoreTrunkDark")

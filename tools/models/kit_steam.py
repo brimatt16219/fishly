@@ -109,7 +109,7 @@ def fern(m, v):
 @plant("fan")
 def fan(m, v):
     """A palm whose leaves are round pleated fans, held out flat like plates."""
-    tall, size, count = ((0.5, 0.55, 4), (1.9, 0.85, 6), (4.2, 1.3, 7))[v]
+    tall, size, count = ((0.5, 0.6, 3), (1.9, 0.85, 5), (4.2, 1.3, 7))[v]
     if v == 0:
         m.cylinder(0.09, tall, 5).paint("steamRootTop")
     else:
@@ -122,7 +122,7 @@ def fan(m, v):
         y = tall + size * (0.1 if i % 2 else 0.75)
         limb(m, [(0, tall - 0.1, 0, 0.05), (x, y, z, 0.03)], "steamBright", 3, "leaves")
         with m.group() as one:
-            plate(m, star(size, 5, 0.62), 0.05, 0.16 * size, ("steamGreen", "steamLime", "steamBright")[i % 3], inner=0.4)
+            plate(m, star(size, 5 if v else 4, 0.62), 0.05, 0.16 * size, ("steamGreen", "steamLime", "steamBright")[i % 3], inner=0.4)
         one.tilt(x=30 if i % 2 else 14).turn(90 - a * 360).at(x, y, z)
     m.stands(*((0,), (0.32,), (0.44,))[v])
 
@@ -198,18 +198,18 @@ def hedge(m, v):
 def jug(m, v):
     """A plant like a jug, with a lit pool in it and a lid it never shuts. The greatest are Swelter's own to build."""
     tall, wide = ((0.75, 0.2), (1.7, 0.42), (3.0, 0.8))[v]
-    m.lathe([(wide * 0.35, 0), (wide * 1.0, tall * 0.22), (wide * 1.05, tall * 0.42), (wide * 0.66, tall * 0.74), (wide * 0.98, tall * 0.95)], 8).paint("steamLime").use("leaves")
+    m.lathe([(wide * 0.35, 0), (wide * 1.0, tall * 0.22), (wide * 1.05, tall * 0.42), (wide * 0.66, tall * 0.74), (wide * 0.98, tall * 0.95)], 8 if v else 6).paint("steamLime").use("leaves")
     # The lip, turned out, and what stands in it.
-    m.lathe([(wide * 1.0, tall * 0.93), (wide * 1.34, tall * 0.97), (wide * 1.3, tall * 1.03), (wide * 0.95, tall * 1.0)], 8).paint("jugLip").use("leaves")
+    m.lathe([(wide * 1.0, tall * 0.93), (wide * 1.34, tall * 0.97), (wide * 1.3, tall * 1.03), (wide * 0.95, tall * 1.0)], 8 if v else 6).paint("jugLip").use("leaves")
     m.cylinder(wide * 0.96, tall * 0.02, 8).at(0, tall * 0.995, 0).paint("poolMint").use("glow")
-    for i in range(3):
+    for i in range(3 if v else 0):
         a = i / 3 + 0.08
         x, _, z = polar(wide * 0.98, a)
         limb(m, [(x * 0.9, tall * 0.18, z * 0.9, wide * 0.07), (x * 1.08, tall * 0.45, z * 1.08, wide * 0.08), (x * 0.76, tall * 0.74, z * 0.76, wide * 0.05)], "steamBright", 3, "leaves")
     # The lid, up on a stalk at the back.
     limb(m, [(0, tall * 0.9, -wide * 1.1, wide * 0.12), (0, tall * 1.2, -wide * 1.25, wide * 0.1), (0, tall * 1.34, -wide * 0.9, wide * 0.08)], "steamLime", 4, "leaves")
     with m.group() as lid:
-        plate(m, heart(wide * 1.1, count=8, long=1.0), wide * 0.08, wide * 0.2, "steamGreen")
+        plate(m, heart(wide * 1.1, count=8 if v else 6, long=1.0), wide * 0.08, wide * 0.2, "steamGreen")
     lid.tilt(x=-26).at(0, tall * 1.38, -wide * 0.45)
     for i in range(3 + v):
         frond(m, i / (3 + v) + 0.12, wide * 2.4, wide * 0.42, "steamGreen" if i % 2 else "steamBright", tall * 0.16, tall * 0.14, start=wide * 0.3, segments=3)
@@ -220,10 +220,10 @@ def jug(m, v):
 def bloom(m, v):
     """One great flower on a ring of leaves, in the dyes: a mark for a way, or a bed of them."""
     size, high = ((0.34, 0.42), (0.75, 0.85), (1.5, 1.5))[v]
-    for i in range(5):
-        frond(m, i / 5 + 0.05, size * 1.7, size * 0.36, "steamGreen" if i % 2 else "steamDark", high * 0.4, high * 0.34, segments=3)
+    for i in range(5 if v else 3):
+        frond(m, i / (5 if v else 3) + 0.05, size * 1.7, size * 0.36, "steamGreen" if i % 2 else "steamDark", high * 0.4, high * 0.34, segments=3)
     m.cylinder(0.05 + 0.04 * v, high, 5).paint("steamBright").use("leaves")
-    for ring, (count, out, up, colour) in enumerate(((6, 1.0, 0.18, "dyeMain"), (4, 0.62, 0.5, "dyeShade"))):
+    for ring, (count, out, up, colour) in enumerate(((6 if v else 5, 1.0, 0.18, "dyeMain"), (4 if v else 0, 0.62, 0.5, "dyeShade"))):
         for i in range(count):
             a = (i + ring * 0.5) / count
             points = [(*polar(size * out * k, a, high + size * y),) for k, y in ((0.05, 0), (0.55, up), (1.0, up * 0.7))]

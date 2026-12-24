@@ -10,8 +10,9 @@ import type { Row } from './rows.ts';
  * stone, and which of the kits' models are in a player's way.
  */
 
-const KIT =
-  /^(steam|dawn|glim|shore|ruin|rig|bit|stall)-|^hull-(stern|mid|bow|cutaway|ribs|scrap|upturned)$/;
+/** The names the kits have to themselves. A test holds this against the model files. */
+export const KIT =
+  /^steam-(?!vent$)|^(dawn|glim|shore|ruin|rig|bit|stall)-|^hull-(stern|mid|bow|cutaway|ribs|scrap|upturned)$/;
 
 /**
  * Every model of the kits that stands in anybody's way, for `BLOCKING`. Each
