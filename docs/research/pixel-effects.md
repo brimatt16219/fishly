@@ -211,42 +211,42 @@ For a dash, draw three older copies in one flat colour at 0.5, 0.35 and 0.2.
 
 ## 6. Our own things, one by one
 
-Size of work: S up to half a day, M one or two days, L more. "Decided" means that the owner has said yes and it is being done.
+Size of work: S up to half a day, M one or two days, L more. "Done" things were changed on 2026-12-24, when the owner said yes to all seven groups; "Drawn now" says how they are drawn since.
 
 | Thing (`apps/client/src`) | Drawn now | Verdict |
 | --- | --- | --- |
-| **Ghost ship**, `boats/ghost.ts` | Dots, 74% there | **Change**, M: a ghost as above |
-| Practice boat of the Arches, `arches/GhostBoat.ts` | Dots, 55% | **Change**, S, decided: the same ghost |
-| Lantern beast and pools of light, `hunts/glow.ts` | Dots in 3 rings | **Change**, S, decided: light on the ground |
-| Rings, shade and shaft of the hunts, same file | Dots along a smooth fade | **Change**, S: blend in 3 bands |
-| Bodies of the great fish as they come and go, same file | Dots | **Change**, S: rise and sink; shine of its own stays |
-| Orrowen's shafts, lamp and shape under the ice, `boss/Hart.ts`, `HartUnder.ts` | Dots | **Change**, M, decided |
-| Its gaze on the floor, `boss/HartShow.ts` | Solid darts over 30% dots | **Change**, S: flat 0.3 under the darts |
-| Floor of the lake, `boss/HartFloor.ts` | Dots for lamplight in the water | Change, S, with the above |
-| Ithmere's marks, `boss/Marks.ts` | Solid lines, dotted filling | **Change**, S: flat filling; a warning has to be read at once |
-| Ithmere's beams and basin, `boss/Lair.ts` | Solid core, dotted sides | **Change**, S: core and one flat band |
-| Ithmere going, `boss/Serpent.ts` | Dots on a solid body | Change, M: sinks, or turns to ghost first |
-| Drifting light, `fen/DriftingLight.ts` | Dots in 3 rings | **Change**, S |
-| Light at the doors, `fen/HomeShow.ts` | Dots in 3 rings | **Change**, S |
-| Old streets, planks, stripes of light, `fen/FenShow.ts`, `Planks.ts` | Dots while they come | **Change**, M: blend for half a second, then solid |
+| **Ghost ship**, `boats/ghost.ts` | Blended, 82% there, light rim | **Done**: depth first, one flat blend, a thinner foot with a torn edge |
+| Practice boat of the Arches, `arches/GhostBoat.ts` | Blended, 84%, light rim | **Done** |
+| Lantern beast and pools of light, `hunts/glow.ts` | Blended in 3 rings | **Done** |
+| Rings, shade and shaft of the hunts, same file | Blended in flat steps | **Done** |
+| Bodies of the great fish as they come and go, same file | Whole blocks while they come and go | **Done**; shine of its own stays |
+| Orrowen's shafts, lamp and shape under the ice, `boss/Hart.ts`, `HartUnder.ts` | Blended: 2 bands across, 3 along | **Done** |
+| Its gaze on the floor, `boss/HartShow.ts` | Solid darts over a flat 0.3 | **Done** |
+| Floor of the lake, `boss/HartFloor.ts` | Flat | **Done** |
+| Ithmere's marks, `boss/Marks.ts` | Solid lines, flat filling | **Done** |
+| Ithmere's beams and basin, `boss/Lair.ts` | Solid core and one flat band | **Done** |
+| Ithmere going, `boss/Serpent.ts` | Falls apart by whole blocks | **Done** |
+| Drifting light, `fen/DriftingLight.ts` | Flat rings | **Done** |
+| Light at the doors, `fen/HomeShow.ts` | Flat rings | **Done** |
+| Old streets, planks, stripes of light, `fen/FenShow.ts`, `Planks.ts` | Streets by whole blocks; planks and stripes blended | **Done** |
 | Ring from the bell, `fen/FenShow.ts` | Solid thin line | Keep |
-| Side of the remembered pools, `fen/PastRooms.ts` | Dots | Change, S: flat |
+| Side of the remembered pools, `fen/PastRooms.ts` | Blended, 62% | **Done** |
 | Drowned houses, `fen/Remembered.ts` | Blended, depth first | **Keep**: the model for the rest |
 | Mist round the Fen, `fen/MistBank.ts` | Flat sheets at 0.5 | **Keep** |
-| Beam of the Snuffed Light, `isles/Beam.ts` | Dots on water and in the air | **Change**, S; the air is the worst, at 4 to 24% |
-| Shaft in the Low Hold, `isles/Hold.ts` | Blended in 3 steps; its pool dotted | Keep the shaft, change the pool, S |
-| Steam, `isles/Steam.ts` | Solid balls that thin to dots, with outlines | **Change**, S: shrink in 4 steps |
+| Beam of the Snuffed Light, `isles/Beam.ts` | Flat bands on water; 2 across and 3 along in the air | **Done** |
+| Shaft in the Low Hold, `isles/Hold.ts` | Blended, and so is its pool | **Done** |
+| Steam, `isles/Steam.ts` | Solid balls that shrink in 4 steps | **Done** |
 | Boiling water, `isles/Kettle.ts` | Hard cells of foam | Keep |
 | Light under Lashings, `lashings/light.ts` | Added in flat rings | **Keep**, and share it |
-| Hung ship, `lashings/LashShow.ts`; cloud and fingers, `isles/veil.ts` | Dots before the player | Change with giving way |
-| Leaves and roofs giving way, `render/giveWay.ts`, `swelter/*` | A clear round with a rim of dots in 4 steps | **Change**, M: see below |
+| Hung ship, `lashings/LashShow.ts`; cloud and fingers, `isles/veil.ts` | A clean round | **Done**, with giving way |
+| Leaves and roofs giving way, `render/giveWay.ts`, `swelter/*` | A clean round, one ring of dots, no dark line | **Done**; a great roof opens from its middle |
 | Boat walls cut away, `boats/cutaway.ts` | Left out whole | Keep |
 | Sparks, `effects/Sparks.ts`; motes of gear, `effects/auras` | Solid, dots at the end | Keep |
 | Auras of fish, `aura` | Painted pixels, blended; pool in 2 rings | **Keep** |
-| See-through fish, `fish/FishModel.ts` | Blended in the world; gaps on a card | Keep the world; card, S: one flat strength |
+| See-through fish, `fish/FishModel.ts` | Blended in the world; one flat strength on a card | **Done** |
 | Fish as shadows, `passers`, `skyglass/FlatShadows.ts` | Flat blend | Keep |
-| Skyglass and the sky pool, `skyglass/Mirror.ts`, `frostspire/SkyPool.ts` | Dots between bands; the northern lights as dots | Keep the bands; lights, S: 3 flat bands |
-| Sea, `water/Water.ts` | Solid, dots at the rim of black water and in shafts | Keep the rim; shafts, S: flat |
+| Skyglass and the sky pool, `skyglass/Mirror.ts`, `frostspire/SkyPool.ts` | Dots between bands; the northern lights in 3 flat steps | **Done** |
+| Sea, `water/Water.ts` | Solid, dots at the rim of black water; the northern lights flat | **Done**; keep the rim |
 | Fog and lying mist, `render/PixelPipeline.ts` | Flat steps, dots at the seams | Keep, dots tied to the world |
 | Pools, falls, streams, foam, wakes, spilled water | Shapes on or off | Keep |
 | Aquarium water, `hall/water.ts`; rain and leaves, `weather/Falling.ts`; rainbow and bolts, `weather/sights.ts`; blob shadow | Blended | Keep |
@@ -254,6 +254,8 @@ Size of work: S up to half a day, M one or two days, L more. "Decided" means tha
 | Test shapes, `playtest/shapes.ts` | Dots | Leave |
 
 ### The ten changes, best first
+
+All are done but number 9: dots of the sky and the fog are still tied to the screen.
 
 1. **One ghost** for the ship and the practice boat: depth first, one flat blend, blue-green, light rim, halo. **M** (the boat is decided)
 2. **Light on water and floor** in three flat rings from one shared helper: lantern beast, drifting light, doors, Snuffed Light, Hold. **M** (the beast is decided)

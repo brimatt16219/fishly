@@ -134,7 +134,7 @@ function checkHomes({ homes, areas, bell }: Content, problems: string[]): void {
 }
 
 export function checkOpens(entry: Entry, opens: Opens, content: Content): void {
-  const { quest, found, time, dreams, word, shows, warm, ranks } = opens;
+  const { quest, found, time, dreams, word, shows, ranks, rains, warm } = opens;
   if (
     shows &&
     !content.rods.some(
@@ -146,7 +146,17 @@ export function checkOpens(entry: Entry, opens: Opens, content: Content): void {
   if (warm && !content.hazards.gear.some(({ against }) => against === warm)) {
     entry.fail(`there is no gear against ${warm}.`);
   }
-  if (!quest && found === undefined && !time && !dreams && !word && !shows && !warm && !ranks)
+  if (
+    !quest &&
+    found === undefined &&
+    !time &&
+    !dreams &&
+    !word &&
+    !shows &&
+    !warm &&
+    !ranks &&
+    !rains?.length
+  )
     entry.fail('what opens it is nothing.');
   for (const [crew, least] of Object.entries(ranks ?? {})) {
     const known = content.crews.crews.find(({ id }) => id === crew);

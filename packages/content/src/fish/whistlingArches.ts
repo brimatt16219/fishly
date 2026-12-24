@@ -109,7 +109,7 @@ export const WHISTLING_ARCHES_FISH: readonly FishSpecies[] = [
     area: 'midway-isles',
     rarity: 'rare',
     hint: 'Strike it and it gives one note, and never the wrong one.',
-    fact: "A garfish's beak is full of small sharp teeth from end to end.",
+    fact: "A garfish's beak is full of sharp teeth from end to end.",
     weight: { min: 0.9, max: 7 },
     pricePerKg: 22.5,
     look: {

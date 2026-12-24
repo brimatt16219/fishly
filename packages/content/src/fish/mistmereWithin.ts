@@ -509,7 +509,7 @@ export const MISTMERE_WITHIN_FISH: readonly FishSpecies[] = [
     area: 'mistmere-within',
     rarity: 'rare',
     hint: 'White on top, all summer. It goes when you blow on it.',
-    fact: 'Char turn red below when it is time to spawn, even in the coldest lakes.',
+    fact: 'Male char turn bright red below to spawn, even in the coldest lakes.',
     weight: { min: 0.8, max: 5 },
     pricePerKg: 31,
     look: {

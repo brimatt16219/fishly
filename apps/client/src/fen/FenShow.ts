@@ -3,9 +3,9 @@ import { KETTLE_DOOR, MISTMERE_FEN, OLD_HOUSES, TOWER } from '@fishly/content/la
 import type { BellState } from '@fishly/shared';
 import { length, positionWorld, step, uniform, vec2, vec3, vertexColor } from 'three/tsl';
 import * as THREE from 'three/webgpu';
-import { bayerThreshold } from '../effects/dither';
 import type { ModelLibrary, Placement } from '../models/ModelLibrary';
 import { glows } from '../render/glow';
+import { inBlocks, lay, overlay } from '../render/light';
 import type { LampLevel } from '../sky/lamps';
 import { buildCords } from './Cords';
 import { LampMap } from './LampMap';
@@ -367,7 +367,7 @@ export class FenShow {
     material.colorNode = colour.mul(vec3(0.5, 0.62, 0.8));
     // Only the edges are as light as this.
     glows(material, colour.mul(step(0.55, colour.r)).mul(vec3(0.4, 0.55, 0.8)));
-    material.maskNode = this.streetsUp.greaterThan(bayerThreshold().mul(0.98));
+    material.maskNode = inBlocks(this.streetsUp, 0.5);
     group.traverse((part) => {
       if (part instanceof THREE.Mesh) {
         part.material = material;
@@ -381,11 +381,8 @@ export class FenShow {
 
   /** The light each sunk lamp once threw to the next, in the air at the height of its glass. */
   private buildStripes(): THREE.Group {
-    const material = new THREE.MeshBasicNodeMaterial();
-    const light = vec3(0.66, 0.85, 1);
-    material.colorNode = light;
-    glows(material, light.mul(0.5));
-    material.maskNode = this.streetsUp.greaterThan(bayerThreshold().mul(0.98));
+    const material = overlay();
+    lay(material, vec3(0.66, 0.85, 1), this.streetsUp.mul(0.8), 0.5);
     const group = new THREE.Group();
     for (const { x, z, shone } of SUNK_LAMPS) {
       const long = Math.hypot(shone.x - x, shone.z - z);
@@ -395,6 +392,7 @@ export class FenShow {
       );
       stripe.position.set((x + shone.x) / 2, STRIPE.y, (z + shone.z) / 2);
       stripe.rotation.y = Math.atan2(shone.x - x, shone.z - z);
+      stripe.renderOrder = 2;
       // Nobody walks on light.
       stripe.raycast = () => {};
       group.add(stripe);

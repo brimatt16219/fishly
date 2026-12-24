@@ -14,16 +14,21 @@ import { fromBody, type Going, goneBy, type HuntWay, type OnWay, wayOf } from '.
  * `things`, which moves this along.
  */
 
+/** A rod, as far as a hunt minds: how it reels, what it holds, and whether lava takes it. */
+export type HuntRod = Pick<RodStats, 'control' | 'calm' | 'strength'> & { heatproof?: boolean };
+
 /** A player, as a visit sees them. `id` lasts for as long as their part should. */
 export interface HuntPlayer {
   id: string;
   x: number;
   z: number;
-  rod: Pick<RodStats, 'control' | 'calm' | 'strength'>;
+  rod: HuntRod;
   /** How far they throw, in metres. */
   casts: number;
   /** They can throw a line now: ashore, or aboard a boat that lies still. */
   ready: boolean;
+  /** They are about, whatever they are doing. */
+  near?: boolean;
 }
 
 /** What somebody has of a visit once it is over. */
@@ -86,6 +91,9 @@ export class HuntRun {
   readonly thing: Thing;
   readonly pull: Pull | undefined;
   readonly startedAt: number;
+  readonly seed: number;
+  /** Holes in the ice over its way, for the one that goes under ice. */
+  holes: readonly { id: number; x: number; z: number }[] = [];
   readonly endsAt: number;
   going: Going;
   mood: HuntMood = 'swims';
@@ -106,6 +114,7 @@ export class HuntRun {
     this.secret = secret;
     this.way = wayOf(hunt);
     this.now = now;
+    this.seed = seed;
     this.startedAt = now;
     this.moodAt = now;
     this.endsAt = now + Math.max(0, hunt.stays - late);
@@ -115,6 +124,11 @@ export class HuntRun {
     }
     this.thing = makeThing(this, Math.max(1, players));
     this.thing.begin(now);
+  }
+
+  /** The moment it is at, for what a rule says of now. */
+  get time(): number {
+    return this.now;
   }
 
   // -------------------------------------------------------------- where it is
@@ -198,8 +212,8 @@ export class HuntRun {
   }
 
   /** Whether a player's rod can hold it at all. */
-  holds({ strength }: Pick<RodStats, 'strength'>): boolean {
-    return strength >= this.kg;
+  holds({ strength, heatproof }: Pick<HuntRod, 'strength' | 'heatproof'>): boolean {
+    return strength >= this.kg && (!this.hunt.heat || heatproof === true);
   }
 
   /** How many had a part in it. */
@@ -232,6 +246,13 @@ export class HuntRun {
     if (!part || this.isOver) return;
     const good = this.thing.work(part, now);
     if (good === undefined) return;
+    this.credit(id, good);
+  }
+
+  /** What somebody's work came to, for a rule that can say so only afterwards. */
+  credit(id: string, good: boolean): void {
+    const part = this.parts.get(id);
+    if (!part) return;
     if (good) part.worked++;
     this.said.push({ to: id, event: { type: 'worked', to: id, good, count: part.worked } });
   }
@@ -254,7 +275,9 @@ export class HuntRun {
     const helped =
       (works > 0 && part.worked >= works) || (pull !== undefined && part.pulled >= pull.lands / 2);
     if (!helped) return 'none';
-    return this.won ? 'helped' : 'gone';
+    // Where everybody lands their own, it was landed if anybody did.
+    const landed = this.won || this.everybody().some((one) => one.landed);
+    return landed ? 'helped' : 'gone';
   }
 
   // -------------------------------------------------------------- time

@@ -169,7 +169,7 @@ function plain(amount: number): number {
 }
 
 /** What a job pays: what fishing would have brought in the time it takes away from it, and a little for the rest. */
-export function jobPay(
+export function crewPay(
   { minutes }: Pick<CrewJob, 'minutes'>,
   { pays }: Pick<CrewRules, 'pays'>,
   hour: { coins: number; xp: number },

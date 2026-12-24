@@ -1,6 +1,6 @@
 import type { Hunt, HuntRules, Weather } from '@fishly/content';
 import type { Sighting } from './messages.ts';
-import { turnAt } from './rota.ts';
+import { ROTAS, type Rota, turnAt } from './rota.ts';
 
 /**
  * What brings the great fish of one sea: the rota of the clock, a meter that
@@ -34,7 +34,8 @@ const A_MINUTE = 2;
 export class HuntCalls {
   private readonly rules: HuntRules;
   private readonly name: () => string;
-  private clock = '';
+  /** The turn of each rota that was last given. */
+  private readonly given = new Map<Rota, string>();
   private waiting: Waiting[] = [];
   /** How full each meter is, and how often each deed was done. */
   private readonly full = new Map<string, number>();
@@ -152,9 +153,10 @@ export class HuntCalls {
    * again the next time if there is not. Each is given once.
    */
   due(now: number, free: (hunt: Hunt) => boolean): Due[] {
-    const turn = this.keepsTime ? turnAt(this.rules, now) : undefined;
-    if (turn && turn.visit !== this.clock) {
-      this.clock = turn.visit;
+    for (const rota of this.keepsTime ? ROTAS : []) {
+      const turn = turnAt(this.rules, now, 0, rota);
+      if (!turn || turn.visit === this.given.get(rota)) continue;
+      this.given.set(rota, turn.visit);
       const hunt = this.rules.hunts.find(({ id }) => id === turn.hunt);
       if (hunt) {
         // With less than half of it left there is nothing in it for anybody.
@@ -180,14 +182,17 @@ export class HuntCalls {
 
   /** What the notice board says of those to come: the next of the clock, the meters, and the weathers. */
   sightings(now: number, where: (hunt: Hunt) => string, count: number): Sighting[] {
-    const list: Sighting[] = [];
-    for (let after = 0; this.keepsTime && list.length < count && after < count * 3; after++) {
-      const turn = turnAt(this.rules, now, after);
-      const hunt = this.rules.hunts.find(({ id }) => id === turn?.hunt);
-      if (!turn || !hunt) break;
-      if (after === 0 && now > turn.comes + hunt.stays * 1000) continue;
-      list.push({ where: where(hunt), within: Math.round((turn.comes - now) / 1000) });
-    }
+    const turns = (this.keepsTime ? ROTAS : []).flatMap((rota) =>
+      Array.from({ length: count + 1 }, (_, after) => turnAt(this.rules, now, after, rota)),
+    );
+    const list: Sighting[] = turns
+      .flatMap((turn) => {
+        const hunt = this.rules.hunts.find(({ id }) => id === turn?.hunt);
+        if (!turn || !hunt || now > turn.comes + hunt.stays * 1000) return [];
+        return [{ where: where(hunt), within: Math.round((turn.comes - now) / 1000) }];
+      })
+      .sort((a, b) => a.within - b.within)
+      .slice(0, count);
     for (const hunt of this.rules.hunts) {
       const { begins } = hunt;
       if (this.isHere(hunt)) continue;

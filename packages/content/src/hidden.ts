@@ -28,6 +28,8 @@ import { SLAGWATER_HIDDEN } from './places/slagwaterFolk.ts';
 import { TOAD_HIDDEN } from './places/toadFolk.ts';
 import { SEA } from './sea.ts';
 import { SWELTER_HIDDEN } from './swelterFolk.ts';
+import { SWELTER_MORE_HIDDEN, SWELTER_TITLES } from './swelterTale.ts';
+import { TOWN_TITLES } from './townErrands.ts';
 import { TURTLE_TITLES } from './turtle.ts';
 import type { HiddenPlace, Title } from './types.ts';
 
@@ -148,6 +150,7 @@ export const HIDDEN_PLACES: readonly HiddenPlace[] = [
   ...CALDERA_HIDDEN,
   ...FROST_HIDDEN,
   ...SWELTER_HIDDEN,
+  ...SWELTER_MORE_HIDDEN,
   ...SEVEN_HIDDEN,
   ...TOAD_HIDDEN,
   ...EAR_HIDDEN,
@@ -182,6 +185,7 @@ export const TITLES: readonly Title[] = [
   ...FROST_TITLES,
   ...ORROWEN_TITLES,
   ...FROST_PLACE_TITLES,
+  ...SWELTER_TITLES,
   ...LASHINGS_TITLES,
   ...LASH_TITLES,
   ...EAR_TITLES,
@@ -194,6 +198,7 @@ export const TITLES: readonly Title[] = [
   { id: 'saw-its-face', name: 'Saw Its Face', earn: { by: 'boss', boss: 'ithmere', wins: 1 } },
   ...HUNT_TITLES,
   ...NOTICING_TITLES,
+  ...TOWN_TITLES,
   ...LOOKOUT_TITLES,
   ...LEVEL_TITLES,
   ...CREW_TITLES,

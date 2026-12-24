@@ -8,6 +8,7 @@ import { LARDER_INSIDE } from './larderInside.ts';
 import { LASH_INSIDES } from './lashInsides.ts';
 import { QUAY_INSIDES } from './quayInsides.ts';
 import { INN_INSIDES } from './spareBlanket.ts';
+import { SWELTER_INSIDES } from './swelterInsides.ts';
 import { UNDERSOLD_INSIDES } from './undersoldInsides.ts';
 
 /**
@@ -22,6 +23,7 @@ export const INSIDES: readonly Inside[] = [
   ...FEN_INSIDES,
   ...EMBER_INSIDES,
   ...FROST_INSIDES,
+  ...SWELTER_INSIDES,
   ...LASH_INSIDES,
   ...INN_INSIDES,
   ...UNDERSOLD_INSIDES,

@@ -12,7 +12,13 @@ export const RODS_RECORD = 'rods-kept';
 const COUNTS = ['hearts', 'falls', 'meals', 'turns'] as const;
 
 export function writeKept(kept: ReadonlyMap<string, RodKept>): string[] {
-  return [...kept].map(([rodId, one]) => `${rodId}:${COUNTS.map((name) => one[name]).join(':')}`);
+  return [...kept].map(([rodId, one]) =>
+    [
+      rodId,
+      ...COUNTS.map((name) => one[name]),
+      ...(one.kinds?.length ? [one.kinds.join()] : []),
+    ].join(':'),
+  );
 }
 
 /** Anything that is not a whole number from 0 up counts as 0. */
@@ -24,7 +30,9 @@ export function readKept(found: readonly string[]): Map<string, RodKept> {
         const count = Number(counts[i]);
         return Number.isInteger(count) && count > 0 ? count : 0;
       };
-      return [rodId, { hearts: at(0), falls: at(1), meals: at(2), turns: at(3) }];
+      const kinds = counts[COUNTS.length]?.split(',').filter((id) => id !== '');
+      const read = { hearts: at(0), falls: at(1), meals: at(2), turns: at(3) };
+      return [rodId, kinds?.length ? { ...read, kinds } : read];
     }),
   );
 }
@@ -36,9 +44,10 @@ export const remembers = ({
   grows,
   helper,
   leaves,
+  sprouts,
   chill,
 }: GearGives = {}): boolean =>
-  [hearts, falls, grows, helper, leaves, chill].some((one) => one !== undefined);
+  [hearts, falls, grows, helper, leaves, sprouts, chill].some((one) => one !== undefined);
 
 /** Clean catches it takes for what a rod's count is of: a helper, or something left in the water. */
 export const turnsNeeded = ({ helper, leaves }: GearGives): number | undefined =>
@@ -52,9 +61,9 @@ export const turnsNeeded = ({ helper, leaves }: GearGives): number | undefined =
 export function keptAfterCatch(
   kept: RodKept,
   gives: GearGives,
-  { clean, spent = 0 }: { clean: boolean; spent?: number },
+  { clean, spent = 0, fish }: { clean: boolean; spent?: number; fish?: string },
 ): { kept: RodKept; due: boolean } {
-  const { hearts } = gives;
+  const { hearts, sprouts } = gives;
   const every = turnsNeeded(gives);
   const saved = hearts
     ? Math.min(hearts.most, Math.max(0, kept.hearts - spent) + (clean ? 1 : 0))
@@ -62,7 +71,12 @@ export function keptAfterCatch(
   // What the cold has done to a rod is not a matter of catches.
   if (gives.chill) return { kept: { ...kept, hearts: saved, falls: 0 }, due: false };
   const turns = every === undefined ? 0 : Math.min(every, kept.turns + (clean ? 1 : 0));
-  return { kept: { ...kept, hearts: saved, falls: 0, turns }, due: turns === every };
+  const after = { ...kept, hearts: saved, falls: 0, turns };
+  if (!sprouts || fish === undefined) return { kept: after, due: turns === every };
+  // A kind that has just been takes every leaf along, and is the first of the next.
+  const before = kept.kinds ?? [];
+  const kinds = before.includes(fish) ? [fish] : [...before, fish].slice(-sprouts.most);
+  return { kept: { ...after, kinds }, due: turns === every };
 }
 
 /** Where the player of a rod is, as far as the cold goes: in it, out of doors but out of it, or in the warm. */

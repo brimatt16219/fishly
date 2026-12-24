@@ -20,6 +20,17 @@ export const HUNT_EFFECTS = [
   'huntAnswer',
   'huntAnswered',
   'huntWon',
+  'huntKnock',
+  'huntLatch',
+  'huntStep',
+  'huntCreak',
+  'huntHaul',
+  'huntStrike',
+  'huntFlare',
+  'huntQuench',
+  'huntPour',
+  'huntGulp',
+  'huntHiccup',
 ] as const;
 export type HuntSound = (typeof HUNT_EFFECTS)[number];
 
@@ -189,6 +200,72 @@ export function huntRecipes(tone: Tone, hiss: Hiss): Record<HuntSound, Recipe> {
         end = Math.max(end, bell(kit, out, when + 0.3 + i * 0.16, pitch, 0.17, 1.6));
       });
       return end;
+    },
+    huntKnock: (kit, out, when) => {
+      for (const after of [0, 0.17, 0.42]) {
+        tone(kit, out, when + after, { from: 190, to: 120, peak: 0.34, decay: 0.09 });
+      }
+      return when + 0.6;
+    },
+    huntLatch: (kit, out, when) => {
+      tone(kit, out, when, { from: 880, to: 700, peak: 0.05, decay: 0.05 });
+      return bell(kit, out, when + 0.06, 587, 0.08, 0.6);
+    },
+    huntStep: (kit, out, when, { note = 0 }) => {
+      const pitch = 70 * 2 ** (note / 12);
+      return tone(kit, out, when, { from: pitch * 1.6, to: pitch, peak: 0.22, decay: 0.22 });
+    },
+    // Old wood under a weight: a note that climbs in small jerks.
+    huntCreak: (kit, out, when) => {
+      for (let i = 0; i < 9; i++) {
+        const from = 105 + i * 13 + (i % 2) * 18;
+        tone(kit, out, when + i * 0.11, { wave: 'triangle', from, peak: 0.13, decay: 0.12 });
+      }
+      return when + 1.2;
+    },
+    huntHaul: (kit, out, when) => {
+      hiss(kit, out, when, {
+        filter: 'bandpass',
+        from: 700,
+        to: 1500,
+        q: 3,
+        peak: 0.2,
+        decay: 0.3,
+      });
+      return tone(kit, out, when + 0.24, { from: 130, to: 80, peak: 0.36, decay: 0.24 });
+    },
+    huntStrike: (kit, out, when, { note = 0 }) => {
+      hiss(kit, out, when, { filter: 'highpass', from: 2400, peak: 0.16, decay: 0.04 });
+      return bell(kit, out, when, 392 * 2 ** (note / 12), 0.24, 0.8);
+    },
+    huntFlare: (kit, out, when) => {
+      tone(kit, out, when, { from: 60, to: 150, glide: 0.5, peak: 0.34, attack: 0.1, decay: 0.8 });
+      return hiss(kit, out, when, {
+        filter: 'lowpass',
+        from: 300,
+        to: 2200,
+        glide: 0.4,
+        peak: 0.4,
+        attack: 0.2,
+        decay: 0.9,
+      });
+    },
+    huntQuench: (kit, out, when) =>
+      hiss(kit, out, when, { filter: 'highpass', from: 3200, to: 900, peak: 0.16, decay: 1.6 }),
+    huntPour: (kit, out, when, { note = 0 }) => {
+      for (let i = 0; i < 5; i++) {
+        const from = (260 + i * 45) * 2 ** (note / 12);
+        tone(kit, out, when + i * 0.09, { from, to: from * 1.3, peak: 0.09, decay: 0.09 });
+      }
+      return water(kit, out, when, 0.3, 0.7);
+    },
+    huntGulp: (kit, out, when) => {
+      tone(kit, out, when, { from: 190, to: 70, glide: 0.2, peak: 0.4, decay: 0.26 });
+      return tone(kit, out, when + 0.3, { from: 90, to: 160, glide: 0.2, peak: 0.26, decay: 0.3 });
+    },
+    huntHiccup: (kit, out, when) => {
+      tone(kit, out, when, { from: 160, to: 420, glide: 0.1, peak: 0.42, decay: 0.14 });
+      return water(kit, out, when + 0.2, 0.7, 1.8);
     },
   };
 }

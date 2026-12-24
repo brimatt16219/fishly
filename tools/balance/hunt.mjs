@@ -16,11 +16,26 @@ import { averageGrams, catchXp, startFight } from '../../packages/shared/src/ind
 import { stream } from '../../packages/shared/src/random.ts';
 import { playReel } from '../../packages/shared/src/reelBot.ts';
 import { averageWorth } from './play.mjs';
-import { TARGETS } from './targets.mjs';
+import { TARGETS as OF_AREAS } from './targets.mjs';
+
+/** What an hour brings where no target is written: the large places beside the ladder, by the levels they are for. */
+const TARGETS = {
+  ...OF_AREAS,
+  lashings: OF_AREAS['far-isles'],
+  swelter: OF_AREAS['frostspire-reach'],
+};
 
 const TICK = 0.05;
 /** What a player of the hunt's level has in hand. */
-const STATS = { lure: 0, luck: 0, control: 10, calm: 10, strength: 600 };
+const PLAIN = { lure: 0, luck: 0, control: 10, calm: 10, strength: 600 };
+/** The rod in hand at each hunt's level: that of the ladder, and in lava the best that takes it. */
+function statsFor(hunt) {
+  if (hunt.level < 20) return PLAIN;
+  const own = hunt.heat ? (rod) => rod.heatproof : (rod) => rod.path === 'main';
+  const rods = CONTENT.rods.filter((rod) => own(rod) && rod.level <= hunt.level);
+  const best = rods.sort((a, b) => b.level - a.level)[0];
+  return { ...best.stats, heatproof: best.heatproof === true };
+}
 const REACH = CONTENT.cast.distance.most;
 
 const { hunts: RULES, huntSecrets: SECRETS } = CONTENT;
@@ -30,18 +45,55 @@ const lightest = ({ fish }) => CONTENT.fish.find(({ id }) => id === fish).weight
  * Where a stand-in is: ashore in a ring round a spot, or in a boat that lies still
  * while the great fish is up and sails on ahead of it while it is not.
  */
-function placed(hunt, run, i, count) {
+function placed(hunt, run, i, who, now) {
+  const count = who.length;
   const angle = (i / count) * Math.PI * 2;
   const at = run.at();
   if (hunt.thing.kind === 'yawn') {
     const out = 7 + (i % 3);
     return { x: at.x + Math.sin(angle) * out, z: at.z + Math.cos(angle) * out, ready: true };
   }
+  if (hunt.thing.kind === 'gulps') {
+    // Along the bank, everybody at a place of their own, one of them by its mouth.
+    const isPouring = count === 1 || who[i] === 'works';
+    const spot = run.way.at(isPouring ? 6 : (run.way.length * i) / count);
+    const side = i % 2 ? 1 : -1;
+    return { x: spot.x + 6 * side, z: spot.z, ready: true };
+  }
+  if (hunt.thing.kind === 'crust') {
+    // By an anvil while it is hard, and by the lava before it as it glows.
+    const [x, z] = hunt.thing.anvils[i % 2];
+    // To the edge it lies at is some ten metres' walk, and back again.
+    if (run.mood === 'glows') {
+      return { x: at.x + 6, z: at.z, ready: now - run.moodAt > 4 };
+    }
+    return { x, z, ready: true };
+  }
+  if (hunt.thing.kind === 'ropes') {
+    const [x, z] = hunt.thing.ropes[i % 4];
+    return { x, z, ready: true };
+  }
   return undefined;
+}
+
+/** Whether a rule has work for one of them where they stand, and it is them who sees to it. */
+function hasTurn(hunt, run, who, index) {
+  // Whoever has no rod for it takes the work first.
+  const order = who.map((_, i) => i).sort((a, b) => (who[b] === 'works') - (who[a] === 'works'));
+  const i = order.indexOf(index);
+  const { thing } = hunt;
+  const { taken, count } = run.thing.sight;
+  if (thing.kind === 'crust') return i < 4 && run.mood === 'cools' && taken[0] !== index % 2;
+  if (thing.kind === 'gulps') return run.mood === 'drinks';
+  // The first few keep the ropes that are needed, each their own.
+  if (thing.kind === 'ropes')
+    return i < count && run.mood !== 'slips' && !taken.includes(index % 4);
+  return false;
 }
 
 /** Plays one visit of a hunt where all pull together. `who`: the skill of each, or 'works' for no rod. */
 export function playTogether(hunt, who, seed, { secret = SECRETS[hunt.id], lag = 0.1 } = {}) {
+  const STATS = statsFor(hunt);
   const run = new HuntRun({
     hunt,
     secret,
@@ -75,9 +127,10 @@ export function playTogether(hunt, who, seed, { secret = SECRETS[hunt.id], lag =
         const { act } = one.back.shift();
         if (act.type === 'cast') run.cast(one.id, now);
         else if (act.type === 'work') run.work(one.id, now);
+        else if (act.type === 'letGo') run.drop(one.id);
         else run.press(one.id, act.turn, act.step, act.held);
       }
-      const stands = placed(hunt, run, i, who.length);
+      const stands = placed(hunt, run, i, who, now);
       let ready = true;
       if (stands) Object.assign(one, stands);
       else if (run.mood !== 'up') {
@@ -96,7 +149,7 @@ export function playTogether(hunt, who, seed, { secret = SECRETS[hunt.id], lag =
         ready = far < 0.5;
         one.still = 0;
       }
-      run.put({ id: one.id, x: one.x, z: one.z, rod: STATS, casts: REACH, ready });
+      run.put({ id: one.id, x: one.x, z: one.z, rod: STATS, casts: REACH, ready, near: true });
     }
     const said = run.tick(now);
     for (const one of bots) {
@@ -110,7 +163,13 @@ export function playTogether(hunt, who, seed, { secret = SECRETS[hunt.id], lag =
       const at = run.at();
       const reaches = run.away(one.x, one.z) <= REACH + hunt.reach;
       const away = Math.hypot(at.x - one.x, at.z - one.z);
-      const sees = { mood: run.mood, since: now - run.moodAt - lag / 2, away, reaches };
+      const sees = {
+        mood: run.mood,
+        since: now - run.moodAt - lag / 2,
+        away,
+        reaches,
+        turn: hasTurn(hunt, run, who, bots.indexOf(one)),
+      };
       for (const act of one.bot.tick(now, sees)) one.back.push({ at: now + lag / 2, act });
     }
   }
@@ -141,12 +200,20 @@ export function playEach(hunt, who, seed) {
     players: who.length,
     kg: lightest(hunt),
   });
+  const STATS = statsFor(hunt);
   const random = stream(seed, 'each');
   const reaction = { sharp: 9, steady: 15, slow: 24, careless: 15 };
   const players = who.map((skill, i) => {
-    const spot = run.way.at((run.way.length * (i + random())) / who.length);
+    const on = run.way.at((run.way.length * (i + random())) / who.length);
+    // At a house one throws from the bank, beside its windows; under ice through a hole of one's own.
+    const out = hunt.thing.kind === 'windows' ? 1.9 * (random() < 0.5 ? 1 : -1) : 0;
+    const spot = {
+      x: on.x + Math.cos(on.heading) * out,
+      z: on.z - Math.sin(on.heading) * out,
+    };
     return { id: `bot ${i}`, skill, spot, until: 0, tries: 0, landed: 0, clean: false };
   });
+  run.holes = players.map(({ spot }, id) => ({ id, x: spot.x, z: spot.z }));
   let now = 0;
   for (; !run.isOver && players.some((one) => !one.landed); now += 0.5) {
     run.tick(now);

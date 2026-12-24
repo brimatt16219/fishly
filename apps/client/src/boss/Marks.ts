@@ -19,8 +19,7 @@ import {
   vec3,
 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
-import { bayerThreshold } from '../effects/dither';
-import { glows } from '../render/glow';
+import { lay, overlay } from '../render/light';
 
 /**
  * The places it strikes, drawn on the stone. Each kind is told by its shape
@@ -64,13 +63,12 @@ export const wide = userData('wide', 'float') as unknown as Float;
 export const deep = userData('deep', 'float') as unknown as Float;
 
 /**
- * A mark's own paint: solid at the edge and in the pattern, a scatter of
- * pixels where it has filled, and whole as it lands.
+ * A mark's own paint: solid at the edge and in the pattern, one flat tint over
+ * the rest of it, a stronger one where it has filled, and nearly whole as it lands.
  */
 export function paint(edge: Float, pattern: Float, fill: Float): THREE.Material {
-  const material = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false });
+  const material = overlay({ side: THREE.DoubleSide });
   material.fog = false;
-  material.side = THREE.DoubleSide;
   const danger = new THREE.Color(DANGER);
   const dark = new THREE.Color(DARK);
   const hot = vec3(1, 0.86, 0.72);
@@ -78,11 +76,9 @@ export function paint(edge: Float, pattern: Float, fill: Float): THREE.Material 
   const own = mix(vec3(dark.r, dark.g, dark.b), vec3(danger.r, danger.g, danger.b), strong);
   const seen = mix(own, vec3(danger.r, danger.g, danger.b), fill);
   const colour = mix(seen, hot, lands.mul(0.85));
-  material.colorNode = colour;
   // Under the pattern the stone is darkened, so that it shows by day as well.
-  const cover = max(max(strong, fill.mul(0.62)), float(0.34));
-  material.maskNode = max(cover, lands.mul(0.78)).greaterThan(bayerThreshold());
-  glows(material, colour.mul(max(strong.mul(0.35), lands.mul(0.3))));
+  const cover = max(max(strong, fill.mul(0.55)), float(0.34));
+  lay(material, colour, max(cover, lands.mul(0.78)), max(strong.mul(0.35), lands.mul(0.4)));
   return material;
 }
 
@@ -284,9 +280,8 @@ export class Marks extends MarkList {
     this.paints = { circle: round, lane, lunge, tail: lunge, band, grasp };
 
     // A round of light: two calm rings that do not turn.
-    const calm = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false });
+    const calm = overlay({ side: THREE.DoubleSide });
     calm.fog = false;
-    calm.side = THREE.DoubleSide;
     const white = new THREE.Color(SAFE);
     const rings = max(
       line(
@@ -297,9 +292,8 @@ export class Marks extends MarkList {
       ),
       line(wide.mul(0.62).sub(far).abs()),
     );
-    calm.colorNode = vec3(white.r, white.g, white.b);
-    calm.maskNode = max(rings, float(0.3)).greaterThan(bayerThreshold());
-    glows(calm, vec3(white.r, white.g, white.b).mul(rings.mul(0.5).add(0.12)));
+    const pale = vec3(white.r, white.g, white.b);
+    lay(calm, pale, max(rings, float(0.3)), rings.mul(0.4).add(0.22));
     this.calmLight = calm;
   }
 

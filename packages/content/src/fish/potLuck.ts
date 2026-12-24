@@ -316,7 +316,7 @@ export const POT_LUCK_FISH: readonly FishSpecies[] = [
     area: 'pot-luck',
     rarity: 'uncommon',
     hint: 'Walks sideways, but always the same sideways: north.',
-    fact: 'Fiddler crabs count their steps, and so find the way home to their holes.',
+    fact: 'A fiddler crab adds up its own steps, and so knows the way home to its hole.',
     weight: { min: 0.3, max: 2 },
     pricePerKg: 21,
     look: {

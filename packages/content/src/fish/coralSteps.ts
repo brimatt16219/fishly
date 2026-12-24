@@ -88,7 +88,7 @@ export const CORAL_STEPS_FISH: readonly FishSpecies[] = [
     area: 'coral-steps',
     rarity: 'common',
     hint: 'Chews the old stone to sand. You can hear it work.',
-    fact: 'A parrotfish eats coral and lets it out as sand. Many a white beach is that.',
+    fact: 'A parrotfish scrapes at coral and lets it out as sand. Some beaches are that.',
     weight: { min: 0.5, max: 4 },
     pricePerKg: 4.7,
     look: {

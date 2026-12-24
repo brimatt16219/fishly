@@ -16,7 +16,6 @@ import {
   vertexColor,
 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
-import { bayerThreshold } from '../effects/dither';
 import { glows } from '../render/glow';
 import { faceted, ToonMaterial, toon } from '../render/toon';
 import { buildFish } from './build';
@@ -31,7 +30,7 @@ const PATCH_BREATH = 0.3;
 /** How strongly mother-of-pearl colours show over the skin. */
 const SHIMMER_STRENGTH = 0.55;
 /** In a portrait, how solid the gaps of a see-through fish are drawn. */
-const GAP_IN_PORTRAIT = 0.6;
+const SEEN_THROUGH_IN_PORTRAIT = 0.6;
 
 const IRIS_COLOR = 0xf2ead0;
 /** The dark part of an eye in shares of its size: a pupil, or the line under the lid of one that is shut. */
@@ -141,11 +140,10 @@ export class FishModel {
         // noise: the world shows evenly through it, inside a whole outline.
         this.material.opacity = 1 - dressed.seeThrough;
       } else {
-        // A portrait has nothing behind it: gaps in a fixed pattern are marked
-        // by their solidness, and `finishSprite` makes them see-through.
-        const there = bayerThreshold().greaterThan(uniform(dressed.seeThrough));
+        // A portrait has nothing behind it: what is see-through is marked by its
+        // solidness, and `finishSprite` gives all of it one flat strength.
         this.material.blending = THREE.NoBlending;
-        this.material.opacityNode = select(there, float(1), float(GAP_IN_PORTRAIT));
+        this.material.opacityNode = float(SEEN_THROUGH_IN_PORTRAIT);
       }
     }
     const body = new THREE.Mesh(this.geometry, this.material);

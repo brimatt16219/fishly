@@ -20,6 +20,7 @@ import {
 import * as THREE from 'three/webgpu';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import { glows } from '../render/glow';
+import { OUTLINE, outlined } from '../render/outline';
 
 /** One thing the Fen remembers: a model of the past, and where it was. */
 export interface Memory {
@@ -113,6 +114,7 @@ export class Remembered {
     seen.colorNode = mix(colour.mul(this.wash), colour, lit);
     seen.opacityNode = this.shown(lit);
     glows(seen, colour.mul(lit).mul(this.strength).mul(glowing));
+    outlined(seen, OUTLINE.dark);
     [depth, seen].forEach((material, i) => {
       const mesh = new THREE.Mesh(geometry, material);
       mesh.frustumCulled = false;

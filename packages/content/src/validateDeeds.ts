@@ -27,12 +27,24 @@ export function checkDeeds(content: Content, problems: string[]): void {
       problems.push(`Rod "${rod.id}": it asks for a lower level than the main rod before it.`);
     }
   }
+  // A twin stands on the same rung as its main rod, and asks as much of whoever climbs by it.
+  const twins = rods.filter(({ twin }) => twin !== undefined);
+  for (const rod of twins) {
+    const other = main.find(({ id }) => id === rod.twin);
+    if (!other) problems.push(`Rod "${rod.id}": its twin "${rod.twin}" is no main rod.`);
+    else if (rod.price !== other.price || rod.level !== other.level) {
+      problems.push(`Rod "${rod.id}": it must cost what its twin does, and ask for its level.`);
+    }
+    if (quests.filter(({ opens }) => opens === rod.id).length !== 1) {
+      problems.push(`Rod "${rod.id}": a twin of a main rod must have a deed.`);
+    }
+  }
   for (const { id, kind, opens, stands, needs, steps } of quests) {
     const fail = (what: string): number => problems.push(`Quest "${id}": ${what}`);
     if ((kind === 'deed') !== (opens !== undefined)) fail('a deed, and only a deed, opens a rod.');
     if (opens === undefined) continue;
-    const rod = main.find((one) => one.id === opens);
-    if (!rod) fail(`it opens "${opens}", which is no main rod.`);
+    const rod = [...main, ...twins].find((one) => one.id === opens);
+    if (!rod) fail(`it opens "${opens}", which is no main rod and no twin of one.`);
     else if (needs?.level !== rod.level) {
       fail(`it must ask for level ${rod.level}, as its rod does.`);
     }

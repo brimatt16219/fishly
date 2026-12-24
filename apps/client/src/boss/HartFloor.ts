@@ -18,7 +18,6 @@ import {
   vertexColor,
 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
-import { bayerThreshold } from '../effects/dither';
 import { HoleShape } from '../frostspire/RimeIce';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import { PALETTE } from '../models/palette';
@@ -431,7 +430,7 @@ export class HartFloor {
     const lit = (within: number): Float =>
       step(away, float(within)).mul(this.shine) as unknown as Float;
     water = mix(water, color(0x3d4a52), lit(9).mul(0.7)) as Vec3Node;
-    water = mix(water, color(0x9a7440), lit(6.2).mul(step(bayerThreshold(), 0.6))) as Vec3Node;
+    water = mix(water, color(0x9a7440), lit(6.2).mul(0.6)) as Vec3Node;
     water = mix(water, color(PALETTE.lantern), lit(3.8).mul(step(0.1, swell))) as Vec3Node;
     const glint = step(
       0.985,

@@ -9,6 +9,8 @@ export const GREAT_AREA = GREAT_PAGE;
 const LONGEST_NEWS = 110;
 const LONGEST_NOTE = 130;
 const LONGEST_LABEL = 14;
+/** The rules for the form `each`: everybody hooks one of their own, on the usual reel. */
+const FOR_EACH = ['lanterns', 'windows', 'candle'];
 /** What no news, page or title calls anything: there is always more to come. */
 const NOT_SAID = /final|last boss|the end\b/i;
 
@@ -94,10 +96,23 @@ function checkWay({ way, stays, begins, thing, form }: Hunt, entry: Entry, free:
   if (begins.by === 'clock' && stays > free) {
     entry.fail(`it stays ${stays} s, but the next of the clock comes after ${free} s.`);
   }
+  if (FOR_EACH.includes(thing.kind) !== (form === 'each')) {
+    entry.fail(`${thing.kind} is not for the form \`${form}\`.`);
+  }
   if (thing.kind === 'lanterns') {
-    if (form !== 'each') entry.fail('lanterns are for the form `each`.');
     if (thing.least + thing.each * 19 < 20) entry.fail('it has too few lights for twenty players.');
-  } else if (form !== 'together') entry.fail(`${thing.kind} is for the form \`together\`.`);
+  }
+  if (thing.kind === 'windows') {
+    for (const side of [1, -1]) {
+      const count = thing.windows.filter(([across]) => Math.sign(across) === side).length;
+      if (count <= thing.lit) entry.fail('it has a side without a dark window to change to.');
+    }
+  }
+  if (thing.kind === 'ropes' && thing.holds <= thing.warns) {
+    entry.fail('a rope hauled as it begins to lean would not hold until it does.');
+  }
+  if (thing.kind === 'gulps' && thing.slowest > thing.falls)
+    entry.fail('a full mouth is no slower.');
   if (thing.kind === 'yawn') {
     if (thing.soonest <= thing.draws) entry.fail('nobody could see its next yawn coming.');
     entry.range('thing.wakes', thing.wakes, 0.1, 0.95);

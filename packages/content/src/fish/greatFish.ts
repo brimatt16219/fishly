@@ -1,4 +1,5 @@
 import type { FishSpecies, Habitat } from '../types.ts';
+import { FAR_GREAT_FISH, FAR_GREAT_WATERS } from './farGreatFish.ts';
 
 const DARK_EYE = 0x1a2028;
 
@@ -8,6 +9,7 @@ export const GREAT_WATERS: readonly Habitat[] = [
   { id: 'yawnshell', name: "Coral Steps' lagoon" },
   { id: 'hum-below', name: 'Out in the open sea' },
   { id: 'orrowen', name: 'Under the Rime Lake' },
+  ...FAR_GREAT_WATERS,
 ];
 
 /**
@@ -66,7 +68,7 @@ export const GREAT_FISH: readonly FishSpecies[] = [
     area: 'great-fish',
     rarity: 'epic',
     hint: 'Try not to. You will.',
-    fact: 'A giant clam grows a garden of tiny plants in its lips, and lives on that.',
+    fact: 'A giant clam grows a garden of tiny algae in its lips, and lives mostly on that.',
     weight: { min: 240, max: 520 },
     pricePerKg: 2.1,
     look: {
@@ -202,4 +204,5 @@ export const GREAT_FISH: readonly FishSpecies[] = [
       ],
     },
   },
+  ...FAR_GREAT_FISH,
 ];

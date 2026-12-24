@@ -7,6 +7,7 @@ import type {
   InsideDoor,
   Opens,
   PlacedRoom,
+  RainId,
   Rod,
   TimeOfDay,
 } from '@fishly/content';
@@ -35,6 +36,8 @@ export interface Done {
   /** The hour outside, and whether the giant of Emberjaw dreams of something they whispered. */
   time?: TimeOfDay;
   dreams?: boolean;
+  /** The rains they have let back in at the temple of Swelter. */
+  rains?: readonly RainId[];
   /** Their ranks with the crews of Lashings. */
   ranks?: Readonly<Partial<Record<CrewId, number>>>;
   /** Whether they have said tonight's word at the old boat of Lanternquay. */
@@ -53,7 +56,7 @@ export const isShown = (
 
 /** Whether a player has done what something asks for. */
 export function hasDone(
-  { quest, found, time, dreams, word, shows, warm, ranks = {} }: Opens,
+  { quest, found, time, dreams, word, shows, ranks = {}, rains, warm }: Opens,
   done: Done,
 ): boolean {
   const { records, places } = done;
@@ -63,6 +66,7 @@ export function hasDone(
     if ((done.ranks?.[crew as CrewId] ?? 0) < least) return false;
   }
   if (dreams && !done.dreams) return false;
+  if (rains?.some((rain) => !done.rains?.includes(rain))) return false;
   if (word && !done.word) return false;
   if (time && !(done.time && time.includes(done.time))) return false;
   if (found !== undefined && !places.includes(found)) return false;

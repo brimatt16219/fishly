@@ -67,7 +67,7 @@ export const LOW_HOLD_FISH: readonly FishSpecies[] = [
     area: 'far-isles',
     rarity: 'uncommon',
     hint: 'Comes up to a light, to finish the page.',
-    fact: 'Put on a chessboard, some flatfish come out in pale and dark squares.',
+    fact: 'Put on a chessboard, some flatfish come out in pale and dark blotches.',
     weight: { min: 0.8, max: 4 },
     pricePerKg: 9.6,
     look: {

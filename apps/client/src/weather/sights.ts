@@ -70,7 +70,7 @@ class Sheet {
   protected paint(color: Vec3Node, amount: FloatNode, glow: number): void {
     this.material.colorNode = color;
     this.material.opacityNode = amount;
-    glows(this.material, color.mul(amount).mul(glow));
+    glows(this.material, color.mul(glow));
   }
 
   protected fit(camera: THREE.OrthographicCamera, distance: number): void {

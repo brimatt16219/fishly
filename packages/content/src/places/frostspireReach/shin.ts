@@ -138,8 +138,8 @@ const HATCH: Row = ['larder-door', LARDER_DOOR.x, TOP, LARDER_DOOR.z, 0];
 const standing = [...LAMPS, ...THINGS, BOW];
 const STREWN: readonly Row[] = (
   [
-    [EAST, 12, 193],
-    [WEST, 24, 194],
+    [EAST, 15, 193],
+    [WEST, 28, 194],
     [STACK, 8, 195],
   ] as const
 ).flatMap(([area, count, seed]) =>

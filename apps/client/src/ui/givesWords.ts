@@ -79,11 +79,13 @@ const WORDS: Words = {
     ),
   ],
   hold: ({ chance, seconds }) => [`${percent(chance)} of a fish's moves come ${seconds} s late`],
-  frost: ({ area, coat, seconds, quick }) => {
+  frost: ({ area, coat, seconds, quick, of }) => {
     const place = AREAS.find(({ id }) => id === area)?.name ?? 'its place';
     const name = VARIANTS.coats.find(({ id }) => id === coat)?.name ?? 'frozen';
     return [
-      `In ${place} frost creeps over what you hold`,
+      of === 'light'
+        ? `In ${place} what you hold fills with light, as a jug does`
+        : `In ${place} frost creeps over what you hold`,
       `${seconds} s on a fish and it is ${name} for certain`,
       `Landed without a fight, ${percent(quick)} of the time`,
     ];
@@ -98,6 +100,15 @@ const WORDS: Words = {
     `Turns ${percent(chance)} of plain fish ${VARIANTS.coats.find((one) => one.id === id)?.name ?? 'special'}`,
   ],
   cast: (times) => [`Casts go ${percent(times - 1)} farther`],
+  hook: (times) => [`A bite waits ${percent(times - 1)} longer for your hand`],
+  lends: ({ time, weather }) => [
+    ...(weather ? [`Fish that wait for ${weather} bite without it`] : []),
+    ...(time ? [`Fish of the ${time} bite at any hour`] : []),
+  ],
+  sprouts: ({ lure, most }) => [
+    `A leaf and Lure +${lure} for each new kind you land, up to ${most}`,
+    'A kind that it has just seen takes them all off again',
+  ],
   shiny: (times) => [`Shiny ${often(times)}`],
   blessed: (times) => [`Blessed ${often(times)}`],
   xp: (times) => [`XP ${times > 1 ? '+' : '-'}${percent(Math.abs(times - 1))}`],

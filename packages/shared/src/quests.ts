@@ -244,6 +244,10 @@ export type QuestEvent =
       afloat?: boolean;
       /** For how many seconds they have kept still. */
       still?: number;
+      /** The rain of Swelter falls. */
+      wet?: boolean;
+      /** How many rains they have let back in at its temple. */
+      rains?: number;
     }
   /** Seeing to one of the spots, standing at it. */
   | { type: 'used'; spot: string; time?: TimeOfDay; weather?: Weather; bell?: number }
@@ -260,6 +264,8 @@ export type QuestEvent =
   | { type: 'lulled' }
   /** A whole round of the old lamps of Lanternquay. */
   | { type: 'lampsLit' }
+  /** A pour carried from the highest shelf of Swelter into its Basin by one hand alone, and how many jugs it was. */
+  | { type: 'poured'; water: number }
   /** Talking to somebody, or handing over what they asked for. */
   | { type: 'told'; person: string; bell?: number }
   /** Showing somebody a fish of one's own. */
@@ -366,6 +372,7 @@ function taskAfter(
     case 'visit':
       if (event.type !== 'at') return undefined;
       if ((task.afloat ?? false) !== (event.afloat ?? false)) return undefined;
+      if (task.dry && event.wet) return undefined;
       if (!isNear(event, task.x, task.z, task.reach)) return undefined;
       return holdsNow(task, event) ? 'done' : undefined;
     case 'still':
@@ -403,6 +410,10 @@ function taskAfter(
       return event.type === 'lulled' ? 'done' : undefined;
     case 'lamps':
       return event.type === 'lampsLit' ? 'done' : undefined;
+    case 'rains':
+      return event.type === 'at' && (event.rains ?? 0) >= task.count ? 'done' : undefined;
+    case 'pour':
+      return event.type === 'poured' && event.water >= task.water ? 'done' : undefined;
     case 'gather': {
       let left = found;
       for (const part of task.parts) {

@@ -2,10 +2,10 @@ import { ORROWEN } from '@fishly/content';
 import type { Mark } from '@fishly/shared';
 import { float, length, positionWorld, sin, step, uniform, uv, vec3, vertexColor } from 'three/tsl';
 import * as THREE from 'three/webgpu';
-import { bayerThreshold } from '../effects/dither';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import { PALETTE } from '../models/palette';
 import { glows } from '../render/glow';
+import { lay, overlay } from '../render/light';
 import { ToonMaterial } from '../render/toon';
 import type { Float } from './Marks';
 import { bezier, ease, Heavy, type Length, layAlong, matrixOf } from './spine';
@@ -218,7 +218,7 @@ export class Hart {
 
   /** Light that stands up out of the hole round it, in thin shafts that travel. */
   private buildShafts(): THREE.Mesh {
-    const material = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false });
+    const material = overlay();
     // Only the far side of it: the light stands behind the animal and never over it.
     material.side = THREE.BackSide;
     material.fog = false;
@@ -228,16 +228,15 @@ export class Hart {
       .add(sin(at.x.mul(71).sub(t.mul(0.43))))
       .mul(0.25)
       .add(0.5);
-    const fades = float(1).sub(at.y);
-    const strong = wave.mul(fades).mul(fades).mul(this.aura).mul(0.62);
+    // Two strengths across, a core and what lies beside it, and three up along it.
+    const across = step(0.42, wave).mul(0.45).add(step(0.68, wave).mul(0.55));
+    const along = float(1).sub(at.y).mul(3).ceil().div(3);
     const green = vec3(0.42, 0.95, 0.76);
     const gold = new THREE.Color(PALETTE.lantern);
     const colour = green
       .mul(step(0.3, at.y))
       .add(vec3(gold.r, gold.g, gold.b).mul(step(at.y, 0.3)));
-    material.colorNode = colour;
-    material.maskNode = strong.greaterThan(bayerThreshold());
-    glows(material, colour.mul(strong).mul(0.5));
+    lay(material, colour, across.mul(along).mul(along).mul(this.aura).mul(0.5), 0.5);
     const tube = new THREE.CylinderGeometry(4.6, 4, 7, 24, 1, true).translate(0, 3.5, 0);
     const mesh = new THREE.Mesh(tube, material);
     mesh.renderOrder = 6;

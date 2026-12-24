@@ -117,6 +117,7 @@ import { SNUFFED_LIGHT_SECRETS } from './secret/snuffedLight.ts';
 import { STOPCLOCK_SECRETS } from './secret/stopclock.ts';
 import { SWELTER_SECRETS } from './secret/swelter.ts';
 import { SWELTER_BASIN_SECRETS } from './secret/swelterBasin.ts';
+import { SWELTER_CAVE_SECRETS } from './secret/swelterCave.ts';
 import { SWELTER_HUFF_SECRETS } from './secret/swelterHuff.ts';
 import { TOADSTOOLS_SECRETS } from './secret/toadstools.ts';
 import { UNDERSOLD_SECRETS } from './secret/undersold.ts';
@@ -132,6 +133,7 @@ import { SHRINE } from './shrine.ts';
 import { CRUST } from './slagwaterCut.ts';
 import { SOCIAL } from './social.ts';
 import { STOPCLOCK } from './stopclock.ts';
+import { TEMPLE } from './temple.ts';
 import { FOLLOWERS, INNS, KNOWERS, WALKERS } from './townLife.ts';
 import { TOWNS } from './towns.ts';
 import { TOWNSFOLK } from './townsfolk.ts';
@@ -193,6 +195,7 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...SWELTER_SECRETS,
   ...SWELTER_BASIN_SECRETS,
   ...SWELTER_HUFF_SECRETS,
+  ...SWELTER_CAVE_SECRETS,
   ...ROOM_BELOW_SECRETS,
   ...SCULLERY_SECRETS,
   ...MISTMERE_WITHIN_SECRETS,
@@ -280,6 +283,7 @@ export const CONTENT: Content = {
   hold: HOLD_RULES,
   crust: CRUST,
   pour: POUR,
+  temple: TEMPLE,
   breath: BREATH,
   frost: FROST,
   frostOdds: FROST_ODDS,

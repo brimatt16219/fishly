@@ -98,7 +98,7 @@ export const ROOM_BELOW_FISH: readonly FishSpecies[] = [
     area: 'room-below',
     rarity: 'epic',
     hint: 'Count the slates. Then look away, and count again.',
-    fact: 'Fish have rings in their ear bones, one for each year, as trees have.',
+    fact: 'Most fish have rings in their ear stones, one for each year, as trees have.',
     weight: { min: 3, max: 18 },
     pricePerKg: 26,
     look: {

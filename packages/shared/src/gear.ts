@@ -44,6 +44,12 @@ export function givesNow(gives: GearGives, bait?: Bait, meals = 0): GearGives[] 
   ];
 }
 
+/** How many leaves are on a rod that sprouts. */
+export const leavesOn = (
+  { most }: NonNullable<GearGives['sprouts']>,
+  kept: RodKept | undefined,
+): number => Math.min(most, kept?.kinds?.length ?? 0);
+
 /** When and where, as far as gear cares. */
 export type Moment = Pick<LandedIn, 'area' | 'time'> & {
   sky: WeatherKind;
@@ -85,6 +91,10 @@ export interface Gear {
   helper: { every: number; who: string } | undefined;
   /** What the rod leaves in the water for everybody. */
   leaves: GearGives['leaves'];
+  /** Times as long as a bite waits. */
+  hook: number;
+  /** The hour and the weather that fish under this line believe it is. */
+  lends: NonNullable<GearGives['lends']>;
   reel: ReelHelp;
   path: PathHelp;
 }
@@ -165,6 +175,9 @@ export function gearOf(worn: Worn, at: Moment): Gear {
     if (gives.stats) more.push(gives.stats);
     if (gives.chill) more.push(chillStats(gives.chill, kept?.turns ?? 0));
     if (gives.when && counts(gives, at)) more.push(gives.when.stats);
+    if (gives.sprouts) {
+      more.push({ lure: gives.sprouts.lure * leavesOn(gives.sprouts, kept) });
+    }
     if (gives.streak) {
       more.push({ lure: gives.streak.lure * Math.min(at.streak, gives.streak.most) });
     }
@@ -248,6 +261,9 @@ export function gearOf(worn: Worn, at: Moment): Gear {
     keepsHole: all.some((gives) => gives.keepsHole === true),
     helper: all.find((gives) => gives.helper)?.helper,
     leaves: all.find((gives) => gives.leaves)?.leaves,
+    hook: Math.max(1, ...all.map((gives) => gives.hook ?? 1)),
+    // The bait's comes before the rod's: it is nearer to the fish.
+    lends: Object.assign({}, ...all.map(({ lends }) => lends), bait?.lends),
     reel: {
       ...(frost && { frost: { seconds: frost.seconds, melts: frost.melts } }),
       ...(beat && { beat }),

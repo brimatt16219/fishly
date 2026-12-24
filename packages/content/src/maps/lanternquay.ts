@@ -48,6 +48,7 @@ export {
   TOADSTOOLS_AT,
   WIDOW_AT,
 } from '../places/toadstools.ts';
+export { GANGWAY, HULL, KEEL, TURNTURTLE, TURNTURTLE_AT } from '../places/turnturtle.ts';
 export { LEVEL_BASIN, SCALES } from '../places/weighhouse.ts';
 export { ORCHARD_TREES, STREAM_COURSE, WINDFALL_ORCHARD } from '../places/windfallOrchard.ts';
 export { CORAL_STEPS, type Fall, stepAt } from './coralSteps.ts';

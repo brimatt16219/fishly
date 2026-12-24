@@ -66,6 +66,11 @@ function doing(task: QuestTask): QuestEvent[] {
       if (!area) throw new Error('A deed says where its fish is caught.');
       return [{ type: 'landed', fish: caught(fish?.id ?? ''), water: { area, habitat, ...when } }];
     }
+    case 'pour':
+      return [
+        { type: 'poured', water: task.water - 1 },
+        { type: 'poured', water: task.water },
+      ];
     case 'gather':
       return task.parts.flatMap((part) => doing(part.task));
     default:

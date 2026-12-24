@@ -3,6 +3,7 @@ import type { HuntRecord } from '@fishly/shared';
 import { describe, expect, it } from 'vitest';
 import { drawHuntStrength } from './HuntHud';
 import { hasBeast } from './HuntsShow';
+import { type AtHand, hasRuleWork, ruleWords } from './huntRules';
 import { huntLines, keepsakes, sightingLines } from './huntWords';
 
 const [first] = HUNTS.hunts;
@@ -64,4 +65,42 @@ it('draws what is left of one within the width given, with a bell for each meeti
   expect(shell.width).toBe(90);
   expect(whale.height).toBeGreaterThan(shell.height);
   expect(whale.cells).toHaveLength(whale.width * whale.height);
+});
+
+describe('the work of the hunts of the large places', () => {
+  const at = (id: string, more: Partial<AtHand>): AtHand => {
+    const hunt = HUNTS.hunts.find((one) => one.id === id) ?? first;
+    const spot = { x: 0, z: 0 };
+    const usual = { mood: 'walks', away: 5, sinceWork: 99, since: 5, count: 0, taken: [] } as const;
+    return { hunt, ...usual, ...spot, start: spot, ...more };
+  };
+  const { thing: fire } = at('slowburn', {}).hunt;
+  const { thing: town } = at('bailiff', {}).hunt;
+  if (fire.kind !== 'crust' || town.kind !== 'ropes') throw new Error('Other rules');
+
+  it('is at the anvil whose turn it is, and only while it is hard', () => {
+    const [[x, z]] = fire.anvils;
+    expect(hasRuleWork(at('slowburn', { x, z, mood: 'cools', taken: [1] }))).toBe(true);
+    expect(hasRuleWork(at('slowburn', { x, z, mood: 'cools', taken: [0] }))).toBe(false);
+    expect(hasRuleWork(at('slowburn', { x, z, mood: 'glows' }))).toBe(false);
+    expect(hasRuleWork(at('slowburn', { mood: 'cools' }))).toBe(false);
+  });
+
+  it('is at a loose rope, and says how many are wanted', () => {
+    const [x, z] = town.ropes[0] ?? [0, 0];
+    const loose = at('bailiff', { x, z, mood: 'leans', count: 2, taken: [3] });
+    expect(hasRuleWork(loose)).toBe(true);
+    expect(ruleWords(loose, false, true)).toBe('It leans! Haul a rope!');
+    const held = { ...loose, taken: [0, 3], sinceWork: 1 };
+    expect(hasRuleWork(held)).toBe(false);
+    expect(ruleWords(held, false, false)).toBe('It leans. The ropes hold.');
+  });
+
+  it('is once a mouthful by the mouth, and at the house once in a while', () => {
+    expect(hasRuleWork(at('long-drink', { mood: 'drinks' }))).toBe(true);
+    expect(hasRuleWork(at('long-drink', { mood: 'drinks', sinceWork: 2 }))).toBe(false);
+    expect(hasRuleWork(at('long-drink', { mood: 'drinks', x: 40 }))).toBe(false);
+    expect(hasRuleWork(at('house-that-left', {}))).toBe(true);
+    expect(hasRuleWork(at('house-that-left', { sinceWork: 3 }))).toBe(false);
+  });
 });
