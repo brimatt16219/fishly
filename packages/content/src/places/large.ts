@@ -1,4 +1,5 @@
 import { FROSTSPIRE_REACH } from './frostspireReach/index.ts';
+import { makeKitGround } from './kitGround.ts';
 import { makeProvingGround } from './provingGround.ts';
 import type { LargePlaceData } from './types.ts';
 
@@ -14,9 +15,10 @@ declare global {
  *
  * The proving ground is no place of the game: it is what large places are
  * tried and measured on, and only somebody who starts the game with
- * `FISHLY_PROVING=1` ever meets it. A build for players leaves out all of it.
+ * `FISHLY_PROVING=1` ever meets it. So is the kit ground, where the kits of
+ * models are looked at. A build for players leaves out all of both.
  */
 export const LARGE_PLACES: readonly LargePlaceData[] = [
   FROSTSPIRE_REACH,
-  ...(globalThis.__FISHLY_PROVING__ ? [makeProvingGround()] : []),
+  ...(globalThis.__FISHLY_PROVING__ ? [makeProvingGround(), makeKitGround()] : []),
 ];

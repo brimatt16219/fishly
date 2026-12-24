@@ -36,6 +36,7 @@ import type { HomeRules } from './homeTypes.ts';
 import type { HuntRules, HuntSecret } from './huntTypes.ts';
 import type { Inside } from './insideTypes.ts';
 import type { LampRules } from './lampTypes.ts';
+import type { Dye } from './maps/dyes.ts';
 import type { FruitId } from './orchard.ts';
 import type { PasserOdds, PasserRules } from './passerTypes.ts';
 import type { CrustRules } from './slagwaterTypes.ts';
@@ -1288,6 +1289,8 @@ export interface Placement {
   scale?: number;
   /** Tipped over sideways, in radians, as a boat pulled up a beach is. */
   lean?: number;
+  /** Other colours than its own, for a model of the kits. */
+  dye?: Dye;
 }
 
 /**

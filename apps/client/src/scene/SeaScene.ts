@@ -311,11 +311,17 @@ export class SeaScene {
     if (known) return known;
     const place = this.partsOf(id);
     const { shore, cliffs, lawn, walkways, things, afloat } = place;
+    const sides = (place.sides ?? []).map((side) => side.things);
+    const used = [shore, cliffs, lawn, walkways, things, afloat, ...sides].flatMap((list) =>
+      list.map(({ model }) => this.models.entry(model).group),
+    );
+    // The kits are everybody's: a place has whichever of them it stands something up from.
     const groups = place.part
-      ? [shore, cliffs, lawn, walkways, things, afloat].flatMap((list) =>
-          list.map(({ model }) => this.models.entry(model).group),
-        )
-      : [place.pack, place.alsoPack].flatMap((pack) => pack ?? []);
+      ? used
+      : [
+          ...[place.pack, place.alsoPack].flatMap((pack) => pack ?? []),
+          ...used.filter((group) => group.startsWith('kit-')),
+        ];
     const packs = [...new Set(groups)];
     this.packs.set(id, packs);
     return packs;

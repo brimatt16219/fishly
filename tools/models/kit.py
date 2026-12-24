@@ -233,6 +233,8 @@ class Sketch:
         self.parts = []
         self._lights = []
         self._open = []
+        # What of it stands in a player's way, where the model says so itself: see `stands`.
+        self.feet = None
 
     # --- Random choices, the same every time for the same model and version ---
 
@@ -372,6 +374,16 @@ class Sketch:
     def light(self, x, y, z):
         """Marks where a lamp's light comes from."""
         self._lights.append((self._open[-1] if self._open else None, to_blender(x, y, z)))
+
+    def stands(self, width=0.0, depth=None, x=0.0, z=0.0):
+        """
+        Says what of the model a person bumps into: a box this wide and deep
+        about (x, z), such as a trunk under leaves that hang to the ground.
+        With no size it is in nobody's way. Without this the pipeline takes the
+        box of everything below head height.
+        """
+        w, d = width / 2, (width if depth is None else depth) / 2
+        self.feet = [round(c, 3) for c in (x - w, z - d, x + w, z + d)]
 
     # --- Turning the sketch into a Blender mesh ---
 

@@ -50,8 +50,8 @@ const LAMPS: readonly Row[] = [
   ['snow-lamp', -96, THREE, -79, 45],
 ];
 const THINGS: readonly Row[] = [
-  ['steam-crack', -76, TWO, -60, 0, 0],
-  ['steam-crack', -65.4, TWO, -60.4, 0, 1],
+  ['warm-crack', -76, TWO, -60, 0, 0],
+  ['warm-crack', -65.4, TWO, -60.4, 0, 1],
   ['snow-chute', -33.6, ONE, -65, 0, 0],
   ['snow-chute', -33.6, TOP, -45, 0, 1],
   ['snow-chute', -33.6, TOP - 1.8, -25, 0, 2],

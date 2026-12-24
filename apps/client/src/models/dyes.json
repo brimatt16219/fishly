@@ -1,0 +1,86 @@
+{
+  "brine": {
+    "dyeMain": "clothTeal",
+    "dyeShade": "glassDeep",
+    "dyeTrim": "ivoryLight"
+  },
+  "mustard": {
+    "dyeMain": "clothMustard",
+    "dyeShade": "crateDark",
+    "dyeTrim": "clothNavy"
+  },
+  "navy": {
+    "dyeMain": "canvasBlue",
+    "dyeShade": "inkIndigo",
+    "dyeTrim": "sunGold"
+  },
+  "plum": {
+    "dyeMain": "clothPurple",
+    "dyeShade": "coralDark",
+    "dyeTrim": "blossomLight"
+  },
+  "chalk": {
+    "dyeMain": "ivoryLight",
+    "dyeShade": "ivoryDark",
+    "dyeTrim": "canvasRed",
+    "ruinStone": "ivoryWarm",
+    "ruinTop": "porcelain",
+    "ruinDark": "ivoryShade",
+    "ruinMoss": "shoreLeafDark",
+    "ruinMossTop": "shoreLeaf"
+  },
+  "rust": {
+    "ruinStone": "rustStone",
+    "ruinTop": "rustStoneTop",
+    "ruinDark": "rustStoneDark"
+  },
+  "drowned": {
+    "dyeMain": "verdigris",
+    "dyeShade": "bronzeDark",
+    "dyeTrim": "reedStem",
+    "ruinStone": "fenStone",
+    "ruinTop": "fenStoneTop",
+    "ruinDark": "fenStoneWet",
+    "ruinMoss": "weedDark",
+    "ruinMossTop": "mossBlue",
+    "wreckHull": "weedGrey",
+    "wreckHullTop": "fenWood",
+    "wreckTar": "weedDark",
+    "wreckDeck": "fenDeck",
+    "wreckDeckDark": "fenWood"
+  },
+  "stone": {
+    "dawnFrond": "dawnAsh",
+    "dawnFrondDark": "dawnAshDark",
+    "dawnRust": "dawnAshLight",
+    "dawnRustDark": "dawnAshDark",
+    "dawnTrunk": "dawnAshDark",
+    "dawnTrunkTop": "dawnAsh",
+    "dawnCone": "dawnAshLight"
+  },
+  "night": {
+    "steamDark": "glimCapDark",
+    "steamGreen": "finViolet",
+    "steamBright": "mothDusk",
+    "steamLime": "coralLavender",
+    "steamVein": "sparkWhite",
+    "steamRoot": "hairDark",
+    "steamRootTop": "clothNavy",
+    "dyeMain": "moonlight",
+    "dyeShade": "coralLavender",
+    "dyeTrim": "sunGold"
+  },
+  "lime": {
+    "steamDark": "steamGreen",
+    "steamGreen": "steamBright",
+    "steamBright": "steamLime",
+    "steamLime": "steamVein"
+  },
+  "ember": {
+    "glimCap": "coralOrange",
+    "glimCapDark": "maple",
+    "glimLight": "lantern",
+    "glimGill": "ashLight",
+    "glimStem": "ivoryWarm"
+  }
+}
