@@ -93,21 +93,19 @@ def grape(m, v):
     size = (0.42, 0.95, 1.8)[v]
     limb(m, [(-size * 0.55, 0, 0, 0.05 + 0.05 * v), (-size * 0.1, size * 0.45, 0, 0.04 + 0.04 * v), (size * 0.9, size * 0.72, 0, 0.03 + 0.02 * v)], "shoreTrunk", 4)
     limb(m, [(-size * 0.4, 0, size * 0.2, 0.04 + 0.04 * v), (size * 0.4, size * 0.5, size * 0.4, 0.03 + 0.02 * v)], "shoreTrunkDark", 4)
-    # A wedge: low before the wind, high behind.
-    m.loft([
-        [(-size * 0.8, size * 0.12, 0)] * 6,
-        [(size * 0.1, size * y, size * z) for y, z in ((0.3, -0.5), (0.58, -0.42), (0.74, 0.0), (0.58, 0.42), (0.3, 0.5), (0.24, 0))],
-        [(size * 1.15, size * y, size * z) for y, z in ((0.5, -0.44), (0.76, -0.34), (0.92, 0.0), (0.76, 0.34), (0.5, 0.44), (0.42, 0))],
-        [(size * 1.5, size * 0.7, 0)] * 6,
-    ]).paint("shoreLeafDark").use("leaves")
-    count = (9, 16, 22)[v]
+    # Cushions of leaves, small and low before the wind, great and high behind, each drawn out with it.
+    count = (4, 6, 9)[v]
     for i in range(count):
-        t = (i + 0.5) / count
-        x = size * (-0.55 + 1.9 * t)
-        z = size * 0.62 * math.sin(i * 2.4) * (0.4 + 0.6 * min(1, t * 2))
-        y = size * (0.2 + 0.72 * min(1, t * 1.5)) * (1.02 - 0.9 * (z / size) ** 2)
-        s = size * 0.2
-        m.cylinder(s, 0.05, 6).tilt(x=62 * z / (size * 0.62), z=20).at(x, y, z).turn(i * 17).paint(("shoreLeaf", "shoreBlue", "shoreLeaf", "canvasRed")[i % 4 if i % 5 else 0]).use("leaves")
+        t = i / (count - 1)
+        side = (0, 1, -1)[i % 3]
+        r = size * (0.24 + 0.2 * t) * (1 if i % 3 == 0 else 0.86)
+        x, z = size * (-0.5 + 1.55 * t), side * size * (0.22 + 0.16 * t)
+        m.ball(r).scale(1.35, 0.62, 1.0).roughen(0.1).tilt(z=-12).at(x, size * (0.1 + 0.42 * t) - (0.1 * size if side else 0), z).paint(
+            "shoreBlueDark" if i == 1 else ("shoreLeaf", "shoreLeafDark")[i % 3 > 1]
+        ).use("leaves")
+    # Its grapes, hung out on the lee side.
+    for i in range(1 + v):
+        m.cone(size * 0.09, size * 0.3, 5).tilt(x=180).at(size * (0.75 + 0.3 * (i % 2)), size * 0.5, size * (0.42 - 0.36 * i)).paint("coralDark").use("leaves")
     m.stands(*((0,), (0.8, 0.5), (1.5, 1.0))[v])
 
 
@@ -120,7 +118,7 @@ def grass(m, v):
         high = tall * m.between(0.7, 1.05)
         far = tall * m.between(0.45, 0.8)
         colour = ("shoreDry", "shoreLeaf", "shoreLeafDark")[i % 3]
-        blade(m, [(x, 0, z), (x + far * 0.3, high * 0.72, z), (x + far, high, z)], (0.045 + 0.015 * v, 0.07 + 0.025 * v, 0), colour, 0.6)
+        blade(m, [(x, 0, z), (x + far * 0.22, high * 0.62, z), (x + far * 0.75, high * 0.98, z), (x + far * 1.3, high * 0.84, z)], (0.045 + 0.012 * v, 0.06 + 0.02 * v, 0.045 + 0.015 * v, 0), colour, 0.6)
         if i % 3 == 0:
             blade(m, [(x + far * 0.55, high * 0.86, z), (x + far * 0.95, high * 1.04, z), (x + far * 1.4, high * 0.96, z)], (0.02, 0.07 + 0.03 * v, 0), "shoreTrunk", 0.8)
     m.stands()

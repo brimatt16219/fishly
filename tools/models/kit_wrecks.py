@@ -259,10 +259,11 @@ def cutaway(m, v):
     m.box(w * 2.1, 0.24, 2.6).at(0, 6.85, -2.95).tilt(x=-3).paint("wreckDeckDark")
     m.box(w * 2.14, 0.2, 0.24).at(0, 6.7, -4.15).paint("dyeMain")
     m.cylinder(0.2, 1.3, 6).at(-2.2, 6.9, -2.6).paint("iron")
-    papers = (("kilnBrick", "wallYellow", "wallBlue"), ("wallPink", "fenMossSun", "wallYellow"))[v]
+    papers = (("wallPink", "wallYellow", "iceSheet"), ("wallYellow", "springPale", "blossomLight"))[v]
     for i, y in enumerate((0.25, 2.45, 4.65)):
         m.box(w * 1.9, 0.18, 2.0).at(0, y - 0.18, -3.05).paint("wreckDeck")
-        m.box(w * 1.86, 2.02, 0.1).at(0, y, back - 0.02).paint(papers[i])
+        # Paper on the back wall, which the lamps in there light up after dark.
+        m.box(w * 1.86, 2.02, 0.1).at(0, y, back - 0.02).paint(papers[i]).use("window")
         zb = back - 0.07
         # A wall between two rooms, now at one side and now at the other.
         x = 0.5 if (i + v) % 2 else -0.7
@@ -368,7 +369,7 @@ def mast(m, v):
         m.lathe([(1.0, 8.35), (1.08, 8.4), (1.08, 8.55), (1.0, 8.6)], 8).paint("dyeMain")
     if v < 2:
         lamp(m, 0, tall, 0, 0.36)
-        blade(m, [(0, tall - 0.6, 0.1), (0.05, tall - 0.55, 0.8), (0.12, tall - 0.75, 1.7)], (0.02, 0.3, 0.04), "dyeMain", 0.2, side=(0.1, 0.1))
+        m.loft([[(x, tall - 0.95, z), (x, tall - 0.3, z), (x + 0.05, tall - 0.3, z), (x + 0.05, tall - 0.95, z)] for x, z in ((0, 0.12), (0.16, 0.8))] + [[(0.02, tall - 0.75, 1.9)] * 4]).paint("dyeMain").use("leaves")
     else:
         for i in range(4):
             x, _, z = polar(0.16, i / 4)

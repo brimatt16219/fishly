@@ -61,7 +61,7 @@ def bells(m, v):
             x, y, z, _ = at(((0.55, 0.78, 1.0) if v else (0.66, 1.0))[k])
             s = size * (0.8, 1.0, 1.15)[k]
             m.lathe([(s * 1.15, -s * 1.7), (s * 0.85, -s * 0.9), (s * 0.3, 0)], 6 if v else 5).at(x, y - 0.02, z).paint("glimCap" if k % 2 else "glimCapDark").use("leaves")
-            m.cylinder(s * 0.34, s * 0.5, 5).at(x, y - s * 2.0, z).paint("glimLight").use("glow")
+            m.lathe([(s * 1.05, -s * 1.95), (s * 1.24, -s * 1.7)], 6 if v else 5).at(x, y - 0.02, z).paint("glimLight").use("glow")
     for i in range(4 if v else 2):
         frond(m, i / 4 + 0.2, high * 0.42, high * 0.09, "glimMoss" if i % 2 else "glimMossTop", high * 0.16, high * 0.14, segments=3)
     m.stands(*((0,), (0.3,), (0.5,))[v])

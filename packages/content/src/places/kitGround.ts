@@ -97,8 +97,7 @@ const steamThings: Row[] = [
   ['steam-hedge', -8.6, GROUND, 4.2, 4, 0],
   ['steam-hedge', -5.6, GROUND, 9.6, -30, 1],
   ['steam-roots', -9.6, GROUND, -3.6, 0, 1],
-  ['steam-vine', -13, GROUND, 0, 90, 1],
-  ['steam-vine', 5.6, GROUND, 0.4, 82, 0],
+  ['steam-vine', -11.6, GROUND - 0.7, 0.2, 90, 1],
   // Jugs down a slope that is not there yet.
   ['steam-jug', 9.4, GROUND, -2.8, 0, 2],
   ['steam-jug', 12, GROUND, -1.8, 60, 1],
@@ -501,6 +500,16 @@ export function makeKitGround(): LargePlaceData {
             [...shoreThings, ...row],
             4,
             [box(2.4, 4.6, 3.6, 2.6)],
+          ).map(
+            // One wind for all of them.
+            ([model, x, y, z, turn = 0, ...rest]): Row => [
+              model,
+              x,
+              y,
+              z,
+              (turn % 50) - 25,
+              ...rest,
+            ],
           ),
         ],
         { walkways: [bridge(20)] },

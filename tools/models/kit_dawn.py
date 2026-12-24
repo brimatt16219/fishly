@@ -78,7 +78,7 @@ def fern(m, v):
     for i in range(count):
         a = (i + m.between(-0.2, 0.2)) / count
         inner = i % 2
-        frond(m, a, length * (0.7 if inner else 1), length * 0.19, LEAVES[i % 3], length * (0.62 if inner else 0.42), length * (0.4 if inner else 0.34), segments=4, saw=0.6, ridge=0.2, teeth=(0, 3, 4)[v])
+        frond(m, a, length * (0.7 if inner else 1), length * 0.19, ("dawnFrondDark" if inner else LEAVES[(i // 2) % 3 % 2]), length * (0.62 if inner else 0.42), length * (0.4 if inner else 0.34), segments=4, saw=0.6, ridge=0.2, teeth=(0, 3, 4)[v])
     m.stands()
 
 

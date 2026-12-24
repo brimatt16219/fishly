@@ -238,15 +238,16 @@ def pad(m, v):
     size, count = ((0.6, 8), (1.25, 10), (2.3, 12))[v]
     cut = [(r * math.cos(a), r * math.sin(a)) for r, a in ((size * (0.18 if i == 0 else 1), (i / count) * math.tau) for i in range(count))]
     at = lambda k, y: [(x * k, y, z * k) for x, z in cut]
-    m.loft([at(0.94, -0.08), at(1.02, 0.02 + 0.1 * size), at(0.95, 0.02 + 0.1 * size), at(0.9, 0.05)]).paint("steamBright")
+    # Its middle lies well over the swell, or the sea draws its foam on it.
+    m.loft([at(0.94, -0.08), at(1.02, 0.2 + 0.09 * size), at(0.95, 0.2 + 0.09 * size), at(0.9, 0.2)]).paint("steamBright")
     for i in range(3 + v):
         a = (i + 1) / (4 + v)
         x, _, z = polar(size * 0.82, a)
-        blade(m, [(0, 0.05, 0), (x, 0.05, z)], (0.05 * size, 0.01), "steamVein", 0.5, "solid")
+        blade(m, [(0, 0.2, 0), (x, 0.2, z)], (0.05 * size, 0.01), "steamVein", 0.5, "solid")
     if v:
         x, _, z = polar(size * 0.62, 0.62)
         for i in range(5):
             a = i / 5
-            blade(m, [(x, 0.08, z), (x + 0.2 * size * math.cos(a * math.tau), 0.26 * size, z + 0.2 * size * math.sin(a * math.tau))], (0.09 * size, 0), "dyeMain", 0.4)
-        m.ball(0.06 * size).at(x, 0.12 * size, z).paint("dyeTrim")
+            blade(m, [(x, 0.22, z), (x + 0.2 * size * math.cos(a * math.tau), 0.18 + 0.24 * size, z + 0.2 * size * math.sin(a * math.tau))], (0.09 * size, 0), "dyeMain", 0.4)
+        m.ball(0.06 * size).at(x, 0.2 + 0.08 * size, z).paint("dyeTrim")
     m.stands()
