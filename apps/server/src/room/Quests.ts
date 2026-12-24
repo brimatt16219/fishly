@@ -275,6 +275,15 @@ export class Quests {
     return task && isWithPerson(task) ? task : undefined;
   }
 
+  /** What a player has said so far to somebody who has to be talked round. Gives the record to save if it changed. */
+  keepSaid(questId: string, said: readonly string[]): QuestRecord | undefined {
+    const record = this.records.get(questId);
+    if (!record || record.found.join() === said.join()) return undefined;
+    const kept = { ...record, found: [...said] };
+    this.records.set(questId, kept);
+    return kept;
+  }
+
   /** Whether any quest under way waits for time to go by. */
   get isWaiting(): boolean {
     return [...this.records.values()].some(

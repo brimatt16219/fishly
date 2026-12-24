@@ -134,6 +134,15 @@ export const BOBBERS: readonly Bobber[] = [
     effect: { kind: 'glint', colors: [0xffffff, 0xffe9a8, 0xa0b0ff], rate: 0.7, burst: 9 },
   },
   {
+    id: 'paper-promise',
+    name: 'Paper Promise',
+    description: 'A small boat, folded out of a large I.O.U.',
+    soldIn: null,
+    price: 0,
+    earn: { by: 'quest', quest: 'owing' },
+    effect: { kind: 'glint', colors: [0xffffff, 0xf6eedf, 0x9cc0d6], rate: 0.6, burst: 13 },
+  },
+  {
     id: 'quay-lantern',
     name: 'Quay Lantern',
     description: 'A small light from the old quay, for all who know its fish.',

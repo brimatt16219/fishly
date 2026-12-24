@@ -114,6 +114,8 @@ const WRECKS = {
       ['bit-table', 0, D, 8.8, 0, 1, 0.9, 0, 'chalk'],
       ['bit-bowls', -0.2, T, 8.8, 0, 0, 0.8, 0, 'chalk'],
       ['bit-chair', 0, D, 8.0, 0, 0, 1, 0, 'chalk'],
+      // Behind all of it, the way down to the hold (`insides/lashInsides.ts`).
+      ['lash-hold-way', -0.6, D, -9.04, 0],
       ['bit-board', -1.6, D, 1.8, 40, 0, 1, 0, 'brine'],
       ['bit-pot-plant', 2.8, D, 2.0, 0, 0, 1, 0, 'mustard'],
       ['bit-pot-plant', 2.0, D, 7.6, 0, 2, 1, 0, 'brine'],

@@ -4,6 +4,7 @@ import { FROST_PASSAGES, FROST_PUZZLES, FROST_QUESTS, FROST_REQUESTS } from './f
 import { CUP_QUESTS } from './insides/coralTale.ts';
 import { EAR_QUESTS } from './insides/emberTale.ts';
 import { FEN_TALE } from './insides/fenTale.ts';
+import { LASH_TALES } from './insides/lashTale.ts';
 import { QUAY_QUESTS } from './insides/quayTale.ts';
 import { STEPS } from './maps/coralSteps.ts';
 import { CLIFF, LAWN, SAND, TERRACE } from './maps/rows.ts';
@@ -1086,6 +1087,7 @@ export const QUESTS: readonly Quest[] = [
   ...NEAR_QUESTS,
   ...QUARTERHOLM_QUESTS,
   ...LASHINGS_QUESTS,
+  ...LASH_TALES,
   ...CREW_QUESTS,
   ...FAR_QUESTS,
   ...SLAGWATER_QUESTS,

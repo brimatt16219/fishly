@@ -6,6 +6,7 @@ import { HUNT_TITLES } from './huntGear.ts';
 import { CORAL_HIDDEN, CORAL_TITLES } from './insides/coralTale.ts';
 import { EAR_HIDDEN, EAR_TITLES } from './insides/emberTale.ts';
 import { FEN_WITHIN_HIDDEN, FEN_WITHIN_TITLES } from './insides/fenTale.ts';
+import { LASH_HIDDEN, LASH_TITLES } from './insides/lashTale.ts';
 import { QUAY_HIDDEN, QUAY_TITLES } from './insides/quayTale.ts';
 import { LEVEL_TITLES } from './levelTitles.ts';
 import { JAW } from './maps/emberjawCaldera.ts';
@@ -133,6 +134,7 @@ export const HIDDEN_PLACES: readonly HiddenPlace[] = [
   ...NEAR_HIDDEN,
   ...QUARTERHOLM_HIDDEN,
   ...LASHINGS_HIDDEN,
+  ...LASH_HIDDEN,
   ...FAR_HIDDEN,
   ...SLAGWATER_HIDDEN,
   ...BELLOWS_HIDDEN(BELLOWS_HATCH, JAW.tongue),
@@ -171,6 +173,7 @@ export const TITLES: readonly Title[] = [
   ...ORROWEN_TITLES,
   ...FROST_PLACE_TITLES,
   ...LASHINGS_TITLES,
+  ...LASH_TITLES,
   ...EAR_TITLES,
   { id: 'sooty', name: 'Sooty', earn: { by: 'places', ids: ['humming-well'] } },
   { id: 'good-company', name: 'In Good Company', earn: { by: 'guildPoints', points: 1_000 } },

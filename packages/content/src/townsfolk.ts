@@ -3,6 +3,7 @@ import { FROST_FOLK } from './frostFolk.ts';
 import { CUP_FOLK } from './insides/coralTale.ts';
 import { EAR_FOLK } from './insides/emberTale.ts';
 import { MOSS_FOLK } from './insides/fenTale.ts';
+import { LASH_WITHIN_FOLK } from './insides/lashTale.ts';
 import { QUAY_FOLK } from './insides/quayTale.ts';
 import { STEPS } from './maps/coralSteps.ts';
 import { BANK } from './maps/mistmereFen.ts';
@@ -1151,6 +1152,7 @@ export const TOWNSFOLK: TownsfolkRules = {
     ...NEAR_FOLK,
     ...QUARTERHOLM_FOLK,
     ...LASHINGS_FOLK,
+    ...LASH_WITHIN_FOLK,
     ...FAR_FOLK,
     ...SLAGWATER_FOLK,
     ...BELLOWS_FOLK,

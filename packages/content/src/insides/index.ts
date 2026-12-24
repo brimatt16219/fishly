@@ -3,6 +3,7 @@ import { CORAL_INSIDES } from './coralInsides.ts';
 import { EMBER_INSIDES } from './emberInsides.ts';
 import { FEN_INSIDES } from './fenInsides.ts';
 import { FROST_INSIDES } from './frostInsides.ts';
+import { LASH_INSIDES } from './lashInsides.ts';
 import { QUAY_INSIDES } from './quayInsides.ts';
 
 /**
@@ -17,6 +18,7 @@ export const INSIDES: readonly Inside[] = [
   ...FEN_INSIDES,
   ...EMBER_INSIDES,
   ...FROST_INSIDES,
+  ...LASH_INSIDES,
 ];
 
 /** The first row of rooms lies here, past the sea and everything else that is off the chart. */

@@ -285,6 +285,9 @@ export function tiersOf(content: TierContent): Tiers {
       // The lamplighter's old lamps, down in the low harbour.
       case 'lamps':
         return { level: levelsOf('low-harbour').from };
+      // The window of the Unpaid Bill, which both living crews have to swear for.
+      case 'rounds':
+        return { level: levelsOf('unpaid-bill').from };
       case 'whiteout':
         return { level: levelsOf('frostspire-reach').from };
       case 'swap':

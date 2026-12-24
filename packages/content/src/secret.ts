@@ -54,6 +54,7 @@ import { PAST_FOLK } from './past.ts';
 import { CREW_RULES } from './places/crews/crews.ts';
 import { HAGGLE } from './places/crews/haggle.ts';
 import { PARROT } from './places/crews/people.ts';
+import { CASES } from './plates.ts';
 import { POUR } from './pour.ts';
 import { PASSAGES, PUZZLES, QUESTS, REQUESTS } from './quests.ts';
 import { RAFTMARKET } from './raftmarket.ts';
@@ -94,6 +95,7 @@ import { OFF_THE_TOP_SECRETS } from './secret/offTheTop.ts';
 import { OPEN_PALM_SECRETS } from './secret/openPalm.ts';
 import { OPEN_SEA_SECRETS } from './secret/openSea.ts';
 import { PASSER_ODDS } from './secret/passers.ts';
+import { PERSUASIONS } from './secret/persuasions.ts';
 import { POT_LUCK_SECRETS } from './secret/potLuck.ts';
 import { PUZZLE_ANSWERS } from './secret/puzzles.ts';
 import { QUARTERHOLM_SECRETS } from './secret/quarterholm.ts';
@@ -111,6 +113,7 @@ import { STOPCLOCK_SECRETS } from './secret/stopclock.ts';
 import { SWELTER_SECRETS } from './secret/swelter.ts';
 import { SWELTER_BASIN_SECRETS } from './secret/swelterBasin.ts';
 import { SWELTER_HUFF_SECRETS } from './secret/swelterHuff.ts';
+import { UNPAID_BILL_SECRETS } from './secret/unpaidBill.ts';
 import { WEATHER_ODDS } from './secret/weather.ts';
 import { WEIGHHOUSE_SECRETS } from './secret/weighhouse.ts';
 import { WHISTLING_ARCHES_SECRETS } from './secret/whistlingArches.ts';
@@ -125,6 +128,7 @@ import { TOWNS } from './towns.ts';
 import { TOWNSFOLK } from './townsfolk.ts';
 import { NETS, TRAPS } from './traps.ts';
 import type { Content, FishSecret } from './types.ts';
+import { UNPAID_BILL } from './unpaidBill.ts';
 import { VARIANTS } from './variants.ts';
 import { WEATHER } from './weather.ts';
 import { WEEK } from './week.ts';
@@ -190,6 +194,7 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...MOTHWICK_WOOD_SECRETS,
   ...QUARTERHOLM_SECRETS,
   ...LASHINGS_SECRETS,
+  ...UNPAID_BILL_SECRETS,
   ...WHISTLING_ARCHES_SECRETS,
   ...DAWDLER_SECRETS,
   ...DRIZZLE_END_SECRETS,
@@ -279,6 +284,9 @@ export const CONTENT: Content = {
   homes: HOMES,
   dreams: DREAMS,
   lamps: LAMP_ROUND,
+  bill: UNPAID_BILL,
+  cases: CASES,
+  persuasions: PERSUASIONS,
   titles: TITLES,
   social: SOCIAL,
   guilds: GUILDS,

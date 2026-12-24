@@ -1,3 +1,4 @@
+import type { CrewId } from './crewTypes.ts';
 import type { HazardGround } from './hazardTypes.ts';
 import type { Fall } from './maps/coralSteps.ts';
 import type { Pool } from './maps/islets.ts';
@@ -40,6 +41,8 @@ export interface Opens {
   time?: readonly TimeOfDay[];
   /** Something whispered to the giant of Emberjaw that he is dreaming of now (`dreams.ts`). */
   dreams?: true;
+  /** The least rank with each crew of Lashings that is named. */
+  ranks?: Readonly<Partial<Record<CrewId, number>>>;
 }
 
 export interface InsideDoor {

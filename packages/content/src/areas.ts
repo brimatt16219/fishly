@@ -277,6 +277,14 @@ export const AREAS: readonly Area[] = [
     baseXp: 22,
     habitats: [{ id: 'dregs', name: 'The Dregs' }],
   },
+  // Out of the window of the tavern that hangs over Lashings (`insides/lashInsides.ts`), on a very long line.
+  {
+    id: 'unpaid-bill',
+    name: 'The Unpaid Bill',
+    levels: null,
+    baseXp: 34,
+    habitats: [{ id: 'long-drop', name: 'The Long Drop' }],
+  },
   // No place either, but the page of the great fish that come by in the hunts (`hunts.ts`). The XP
   // of each is its hunt's own; what one earns in an aquarium goes by this.
   {

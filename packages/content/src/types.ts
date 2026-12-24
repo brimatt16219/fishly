@@ -10,6 +10,7 @@
  */
 
 import type { BreathRules } from './bellowsTypes.ts';
+import type { BillRules } from './billTypes.ts';
 import type { BirdOdds, BirdRules } from './birdTypes.ts';
 import type { Boss, BossSecret } from './bossTypes.ts';
 import type { CrewId, CrewRules, HaggleRules, ParrotRules } from './crewTypes.ts';
@@ -41,6 +42,7 @@ import type { LampRules } from './lampTypes.ts';
 import type { Dye } from './maps/dyes.ts';
 import type { FruitId } from './orchard.ts';
 import type { PasserOdds, PasserRules } from './passerTypes.ts';
+import type { CaseRules, PersuadeRound, Persuasion } from './persuadeTypes.ts';
 import type { JobRules, PostRules, Town } from './postTypes.ts';
 import type { PourRules } from './pourTypes.ts';
 import type { CrustRules } from './slagwaterTypes.ts';
@@ -50,6 +52,7 @@ import type { Pose, Reply, Say, SomeFish } from './talkTypes.ts';
 import type { RaftmarketRules, StopclockRules, WeighhouseRules } from './tradeTypes.ts';
 import type { ArchesRules, DawdlerRules } from './wanderTypes.ts';
 
+export type * from './billTypes.ts';
 export type * from './birdTypes.ts';
 export type * from './crewTypes.ts';
 export type * from './cupTypes.ts';
@@ -58,6 +61,7 @@ export type * from './frostTypes.ts';
 export type * from './homeTypes.ts';
 export type * from './insideTypes.ts';
 export type * from './lampTypes.ts';
+export type * from './persuadeTypes.ts';
 export type * from './postTypes.ts';
 export type * from './swelterTypes.ts';
 export type * from './tradeTypes.ts';
@@ -100,6 +104,7 @@ export const AREA_IDS = [
   'ember-isles',
   'swelter',
   'lashings',
+  'unpaid-bill',
   'great-fish',
 ] as const;
 export type AreaId = (typeof AREA_IDS)[number];
@@ -581,6 +586,8 @@ export type Earn =
   | { by: 'dreams'; count: number }
   /** The lamplighter's round of Lanternquay walked in a quick time (`lamps.ts`). */
   | { by: 'lamps'; swift: true }
+  /** So many whole rounds served to the dead in the Unpaid Bill (`unpaidBill.ts`). */
+  | { by: 'rounds'; count: number }
   /** A boss beaten so many times, or once with at most the hits its trophy allows. */
   | { by: 'boss'; boss: string; wins: number; unhurt?: true }
   /** One of the great fish of a hunt landed so many times, or so many different ones. */
@@ -1250,6 +1257,10 @@ export interface Content {
   homes: HomeRules;
   dreams: DreamRules;
   lamps: LampRules;
+  bill: BillRules;
+  /** What there is to be found out, and by the id of its quest what talks somebody round. */
+  cases: readonly CaseRules[];
+  persuasions: Readonly<Record<string, Persuasion>>;
   titles: readonly Title[];
   /** Emotes, seats, friends and trading. */
   social: SocialRules;
@@ -1995,6 +2006,10 @@ export interface QuestSpot {
   turn?: number;
   /** Times its size, for a piece of a puzzle whose pieces differ. */
   scale?: number;
+  /** For a `find`: what stands here once it is seen to, where each spot has something of its own. */
+  leaves?: string;
+  /** For a `find`: what is read as this one is seen to. */
+  tells?: readonly string[];
 }
 
 /**
@@ -2042,6 +2057,17 @@ export type QuestTask =
       wants: SomeFish;
       lines: readonly string[];
       wrong: string;
+    }
+  /**
+   * Talk somebody round, or tell them who did it (`persuadeTypes.ts`): in each round one
+   * of several answers. Which of them get anywhere only the room knows. A wrong one
+   * costs nothing but the breath. They say `lines` once it is done.
+   */
+  | {
+      by: 'persuade';
+      person: string;
+      rounds: readonly PersuadeRound[];
+      lines: readonly string[];
     }
   /** Bring somebody fish of a species from the bag. They say the lines once they have them. */
   | {

@@ -86,6 +86,7 @@ export {
   readBenchRequest,
   whyNot,
 } from './bench.ts';
+export * from './bill.ts';
 export * from './bird.ts';
 export { biteRarity, rollNibbles, type Tell, tellOf, waryFor } from './bite.ts';
 export {
@@ -585,6 +586,7 @@ export {
   seatNear,
   seatsOf,
 } from './people.ts';
+export * from './persuade.ts';
 export * from './placetest/index.ts';
 export * from './playtest/index.ts';
 export * from './post.ts';

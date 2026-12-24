@@ -1,4 +1,5 @@
 import type {
+  CrewId,
   DoorKind,
   DoorSide,
   Inside,
@@ -32,11 +33,16 @@ export interface Done {
   /** The hour outside, and whether the giant of Emberjaw dreams of something they whispered. */
   time?: TimeOfDay;
   dreams?: boolean;
+  /** Their ranks with the crews of Lashings. */
+  ranks?: Readonly<Partial<Record<CrewId, number>>>;
 }
 
 /** Whether a player has done what something asks for. */
-export function hasDone({ quest, found, time, dreams }: Opens, done: Done): boolean {
+export function hasDone({ quest, found, time, dreams, ranks = {} }: Opens, done: Done): boolean {
   const { records, places } = done;
+  for (const [crew, least] of Object.entries(ranks)) {
+    if ((done.ranks?.[crew as CrewId] ?? 0) < least) return false;
+  }
   if (dreams && !done.dreams) return false;
   if (time && !(done.time && time.includes(done.time))) return false;
   if (found !== undefined && !places.includes(found)) return false;

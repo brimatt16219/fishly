@@ -216,6 +216,8 @@ export const ROOM = {
   within: 'within',
   /** Browser to room: a LampRequest, on the lamplighter's round. Room to browser: a LampMessage. */
   lamps: 'lamps',
+  /** Browser to room: a BillRequest, in the Unpaid Bill. Room to browser: a BillMessage. */
+  bill: 'bill',
   /** Browser to room: a BellRequest. Room to browser: a BellMessage. */
   bell: 'bell',
   /** Browser to room: a ShrineRequest. Room to browser: a ShrineMessage. */

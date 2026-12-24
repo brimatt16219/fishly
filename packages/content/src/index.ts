@@ -40,6 +40,7 @@ import { STOPCLOCK_FISH } from './fish/stopclock.ts';
 import { SWELTER_FISH } from './fish/swelter.ts';
 import { SWELTER_BASIN_FISH } from './fish/swelterBasin.ts';
 import { SWELTER_HUFF_FISH } from './fish/swelterHuff.ts';
+import { UNPAID_BILL_FISH } from './fish/unpaidBill.ts';
 import { WEIGHHOUSE_FISH } from './fish/weighhouse.ts';
 import { WHISTLING_ARCHES_FISH } from './fish/whistlingArches.ts';
 import { WINDFALL_ORCHARD_FISH } from './fish/windfallOrchard.ts';
@@ -218,6 +219,7 @@ export {
   type TrayThing,
   type TrayWay,
 } from './placeTests.ts';
+export { CASES } from './plates.ts';
 export {
   type BeastMood,
   PLAYTEST,
@@ -292,14 +294,18 @@ export type {
   Bait,
   Behaviour,
   BellRules,
+  BillGuest,
+  BillRules,
   Boat,
   BoatDock,
   BoatFleet,
   Bobber,
   BookRules,
+  CaseRules,
   CastRules,
   CharacterLook,
   Charm,
+  Clue,
   Coat,
   Corner,
   DeckPiece,
@@ -344,6 +350,9 @@ export type {
   OrdinaryWeather,
   PartTask,
   Passage,
+  PersuadeAnswer,
+  PersuadeRound,
+  Persuasion,
   Place,
   Placement,
   Puzzle,
@@ -372,6 +381,7 @@ export type {
   SleeperRules,
   Span,
   StatChange,
+  Suspect,
   Tank,
   TankHabitat,
   TimeOfDay,
@@ -408,6 +418,7 @@ export {
   TIMES_OF_DAY,
   WEATHERS,
 } from './types.ts';
+export { UNPAID_BILL } from './unpaidBill.ts';
 export { VARIANTS } from './variants.ts';
 export type * from './wanderTypes.ts';
 export { WARES, type Ware, type WareStand } from './wares.ts';
@@ -440,6 +451,7 @@ export const FISH: readonly FishSpecies[] = [
   ...MOTHWICK_WOOD_FISH,
   ...QUARTERHOLM_FISH,
   ...LASHINGS_FISH,
+  ...UNPAID_BILL_FISH,
   ...WHISTLING_ARCHES_FISH,
   ...DAWDLER_FISH,
   ...DRIZZLE_END_FISH,

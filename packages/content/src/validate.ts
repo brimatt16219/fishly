@@ -57,6 +57,7 @@ import {
 } from './types.ts';
 import { checkAltarAndWeek } from './validateAltar.ts';
 import { checkBellows } from './validateBellows.ts';
+import { checkBillAndCases } from './validateBill.ts';
 import { checkBird } from './validateBird.ts';
 import { checkBosses } from './validateBosses.ts';
 import { checkCrews } from './validateCrews.ts';
@@ -127,6 +128,7 @@ export function validate(content: Content): string[] {
   checkPassers(content, problems);
   checkBird(content, problems);
   checkInsides(content, problems);
+  checkBillAndCases(content, problems);
   checkLamps(content, problems);
   checkSlagwater(content, problems);
   checkPour(content, problems);
@@ -529,6 +531,9 @@ function checkEarn(entry: Entry, earn: Earn, content: Content): void {
       entry.whole('earn.count', earn.count, 1, content.homes.houses.length);
       break;
     case 'lamps':
+      break;
+    case 'rounds':
+      entry.whole('earn.count', earn.count, 1, 200);
       break;
     case 'quest':
       if (!content.quests.some((quest) => quest.id === earn.quest)) {
@@ -2152,7 +2157,10 @@ function checkQuests(content: Content, problems: string[]): void {
         entry.text('the label', task.label, LONGEST_LABEL);
         entry.range('reach', task.reach, 0.5, 5);
         if (task.spots.length === 0) entry.fail('there is nothing to find.');
-        for (const { id } of task.spots) entry.id('the id of a spot', id);
+        for (const { id, tells } of task.spots) {
+          entry.id('the id of a spot', id);
+          if (tells) checkLines(entry, `what is read at ${show(id)}`, tells);
+        }
         if (task.reads) checkLines(entry, `what is read in ${where}`, task.reads);
         break;
       }
@@ -2181,6 +2189,10 @@ function checkQuests(content: Content, problems: string[]): void {
         if (!puzzles.some(({ id }) => id === task.puzzle)) {
           entry.fail(`${show(task.puzzle)} is not a puzzle.`);
         }
+        break;
+      case 'persuade':
+        if (!isPerson(task.person)) entry.fail(`${task.person} is not one of the townsfolk.`);
+        checkLines(entry, `the lines of ${where}`, task.lines);
         break;
       case 'show':
         if (!isPerson(task.person)) entry.fail(`${task.person} is not one of the townsfolk.`);
@@ -2268,7 +2280,8 @@ function checkQuests(content: Content, problems: string[]): void {
     }
     const last = quest.steps.at(-1)?.task;
     // A riddle keeps to itself where it ends.
-    const beside = last?.by === 'talk' || last?.by === 'bring' || last?.by === 'show';
+    const beside =
+      last?.by === 'talk' || last?.by === 'bring' || last?.by === 'show' || last?.by === 'persuade';
     if (!beside && quest.kind !== 'riddle') {
       entry.fail('its last step must end beside a person, who gives the prize.');
     }
@@ -2284,7 +2297,10 @@ function checkQuests(content: Content, problems: string[]): void {
       }
       // A step the giver ends needs no other word from them.
       const endsHere =
-        (task.by === 'talk' || task.by === 'bring' || task.by === 'show') &&
+        (task.by === 'talk' ||
+          task.by === 'bring' ||
+          task.by === 'show' ||
+          task.by === 'persuade') &&
         task.person === quest.giver;
       if (!endsHere && step.waiting === undefined) {
         entry.fail(`step ${at + 1} must say what the giver answers meanwhile.`);

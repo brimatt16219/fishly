@@ -16,6 +16,7 @@ import type { PuzzleAnswer } from '@fishly/content/secret';
 import type { CourseMark } from './arches.ts';
 import type { Finding } from './findings.ts';
 import type { CaughtFish } from './messages.ts';
+import type { CaseView } from './persuade.ts';
 import { stream } from './random.ts';
 import { isSuchFish, type SeenFish } from './says.ts';
 import type { FishVariant } from './variants.ts';
@@ -246,6 +247,8 @@ export type QuestEvent =
       time: TimeOfDay;
       weather: Weather;
     }
+  /** Talked somebody round, or named whoever it was. The room has judged it (`persuade.ts`). */
+  | { type: 'persuaded'; person: string }
   /** Time going by, here or away: the room's clock, and how long one of the game's days is, in milliseconds. */
   | { type: 'clock'; now: number; day: number };
 
@@ -315,6 +318,8 @@ function taskAfter(
         isSuchFish(task.wants, event.fish, rules)
         ? 'done'
         : undefined;
+    case 'persuade':
+      return event.type === 'persuaded' && event.person === task.person ? 'done' : undefined;
     case 'catch':
       if (event.type !== 'landed' || !counts(task, event.fish, event.water, rules)) {
         return undefined;
@@ -458,9 +463,9 @@ export type QuestMatter =
   | { about: 'waiting'; quest: Quest; step: QuestStep; record: QuestRecord };
 
 /** The tasks that are done beside somebody. */
-export type WithPerson = Extract<QuestTask, { by: 'talk' | 'bring' | 'show' }>;
+export type WithPerson = Extract<QuestTask, { by: 'talk' | 'bring' | 'show' | 'persuade' }>;
 export const isWithPerson = (task: QuestTask): task is WithPerson =>
-  task.by === 'talk' || task.by === 'bring' || task.by === 'show';
+  task.by === 'talk' || task.by === 'bring' || task.by === 'show' || task.by === 'persuade';
 
 export function mattersWith(
   person: string,
@@ -627,6 +632,8 @@ export type QuestRequest =
   | { type: 'tell'; quest: string; part?: string }
   /** Shows them a fish from the bag, by its item's id. They only look. */
   | { type: 'show'; quest: string; part?: string; item: string }
+  /** Says something to somebody who has to be talked round, by the answer's id. */
+  | { type: 'persuade'; quest: string; answer: string }
   /** Says hello: the room notes the day, for what they say the next time. */
   | { type: 'greet'; person: string }
   | { type: 'use'; quest: string; spot: string }
@@ -707,6 +714,10 @@ export type QuestMessage =
   | ({ type: 'puzzle'; touched?: number; wrong?: true; solved?: true } & PuzzleView)
   /** A quest given up, as the player asked. */
   | { type: 'gaveUp'; quest: string }
+  /** What came of something said to somebody who has to be talked round. Once they are, `step` or `done` follows. */
+  | { type: 'persuaded'; quest: string; answer: string; as: 'on' | 'no' | 'won' }
+  /** What there is to be seen of the cases a player is on, and what they have seen and heard. */
+  | { type: 'cases'; cases: readonly CaseView[] }
   /** A step finished, with more to come, or one part of it. */
   | { type: 'step'; quest: string; part?: string }
   /** A quest finished, and what it paid. */
@@ -734,10 +745,8 @@ const ID = /^[a-z0-9-]{1,40}$/;
 /** A request from a browser, or nothing if it is not one. */
 export function readQuestRequest(value: unknown): QuestRequest | undefined {
   if (typeof value !== 'object' || value === null) return undefined;
-  const { type, quest, spot, puzzle, piece, person, place, passage, part, item } = value as Record<
-    string,
-    unknown
-  >;
+  const { type, quest, spot, puzzle, piece, person, place, passage, part, item, answer } =
+    value as Record<string, unknown>;
   const isId = (id: unknown): id is string => typeof id === 'string' && ID.test(id);
   switch (type) {
     case 'take':
@@ -749,6 +758,8 @@ export function readQuestRequest(value: unknown): QuestRequest | undefined {
     case 'show':
       if (!isId(quest) || !isId(item) || (part !== undefined && !isId(part))) return undefined;
       return { type, quest, item, ...(part !== undefined && { part }) };
+    case 'persuade':
+      return isId(quest) && isId(answer) ? { type, quest, answer } : undefined;
     case 'use':
       return isId(quest) && isId(spot) ? { type, quest, spot } : undefined;
     case 'touch':
