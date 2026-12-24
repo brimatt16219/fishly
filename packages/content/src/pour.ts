@@ -50,7 +50,7 @@ export const POUR: PourRules = {
   // From one jug to the next is some eight seconds' walk.
   own: 15,
   stands: 90,
-  lasts: 45,
+  lasts: 60,
   most: 480,
   whole: 5,
 };

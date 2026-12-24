@@ -16,6 +16,8 @@ export const SWELTER_HUFF_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['sulk-pool'],
     share: 1,
     prefers: {
+      // The hour in which the garden has opened and the night has not begun.
+      time: ['dusk'],
       weather: ['wind', 'fog', 'clear'],
       season: ['autumn', 'winter'],
       bait: ['eel-strip'],

@@ -13,7 +13,7 @@ const Y = LEVEL.low;
 const POOL = line(SHAPE.huffPool);
 
 /** By the bench in the middle of the Night Bed, one beside another. */
-export const WAKES_AT: readonly Corner[] = [-1.6, 0, 1.6].map(
+export const WAKES_AT: readonly Corner[] = [-2.4, -0.8, 0.8, 2.4].map(
   (x): Corner => [SHAPE.bed.x + x, SHAPE.bed.z + 1.9],
 );
 
