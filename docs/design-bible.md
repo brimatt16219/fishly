@@ -1981,16 +1981,16 @@ What else belongs to it:
 - **Marks** keep Ithmere's coral and its rule. Each kind has a shape and a pattern of its own, a plate that will go also cracks, and with less movement asked for there is no shaking and no flash.
 - **It lasts** about six to eight minutes with stand-in players (`pnpm boss orrowen 40`, with Control 18 and Calm 16, the least of the rods sold there), and ten at most:
 
-| Stand-ins | Wins | Minutes | Hits each | Knocked out |
-| --- | --- | --- | --- | --- |
-| One sharp | 100% | 5.6 | 0.8 | 0.0 |
-| One steady | 100% | 5.9 | 2.5 | 0.2 |
-| One slow | 100% | 6.9 | 6.6 | 1.4 |
-| One careless | 100% | 6.2 | 8.3 | 2.2 |
-| Two slow | 100% | 7.7 | 6.8 | 1.5 |
-| Four mixed | 100% | 6.0 | 2.9 | 0.4 |
-| Five mixed | 100% | 5.8 | 3.1 | 0.5 |
-| Twenty | 100% | 5.6 | 2.6 | 0.3 |
+| Stand-ins    | Wins | Minutes | Hits each | Knocked out |
+| ------------ | ---- | ------- | --------- | ----------- |
+| One sharp    | 100% | 5.6     | 0.8       | 0.0         |
+| One steady   | 100% | 5.9     | 2.5       | 0.2         |
+| One slow     | 100% | 6.9     | 6.6       | 1.4         |
+| One careless | 100% | 6.2     | 8.3       | 2.2         |
+| Two slow     | 100% | 7.7     | 6.8       | 1.5         |
+| Four mixed   | 100% | 6.0     | 2.9       | 0.4         |
+| Five mixed   | 100% | 5.8     | 3.1       | 0.5         |
+| Twenty       | 100% | 5.6     | 2.6       | 0.3         |
 
 - **Won:** 900 coins and 6,000 XP, because it is still open whether Ithmere's 6,000 coins are too many; **two Hart Tines** into the pouch; and a **Lake Fawn,** an Epic fish on the page of the great ones that comes up only with a win. The first win gives the statue Hart Under Glass, its page in the book and the title Bowed To; the second the bobber Lit Antlers; one with a single hit at most the title Light of Foot. Nothing is by chance.
 - **Got away:** 200 coins and 1,200 XP, and the meter starts a third full.
