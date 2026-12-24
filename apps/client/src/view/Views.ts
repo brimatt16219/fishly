@@ -61,6 +61,8 @@ export interface ViewsFrame {
   isFree: boolean;
   /** They look through a spyglass. */
   atGlass: boolean;
+  /** Something is framed by the usual view: a room, a fight, a close-up. */
+  isFramed: boolean;
 }
 
 /** Metres from a spot to the nearest landing: a dock's bell, one of its moorings, or the edge of a place that moves. */
@@ -87,7 +89,7 @@ export class Views {
   private room: string | undefined;
   /** Seconds of frames, a long one counting for little: a stall must not swallow a flight. */
   private clock = 0;
-  /** Development: the wide view held open or shut. */
+  /** Development: the wide view held open, or shut at the helm. */
   held: boolean | undefined;
 
   constructor(private readonly world: ViewsWorld) {
@@ -129,7 +131,7 @@ export class Views {
     if (!this.shown.includes(HOME)) this.found(HOME);
   }
 
-  update({ seconds, delta, helm, aboard, room, isFree, atGlass }: ViewsFrame): void {
+  update({ seconds, delta, helm, aboard, room, isFree, atGlass, isFramed }: ViewsFrame): void {
     const { landing, world } = this;
     if (room !== this.room) {
       this.room = room;
@@ -149,10 +151,9 @@ export class Views {
       landing: aboard === undefined ? 0 : toLanding(x, z, world.movers()),
     });
     world.wide.calm = this.lessMotion.matches;
-    world.wide.update(
-      delta,
-      this.held ?? (atGlass || (settings.wideHelm && (wide || landing.going))),
-    );
+    const isShown = this.held ?? (atGlass || (settings.wideHelm && landing.going));
+    const isSailing = this.held === undefined && settings.wideHelm && wide;
+    world.wide.update(delta, isShown ? 'shown' : isSailing ? 'helm' : undefined, isFramed);
   }
 
   /** Moves what the camera looks at, given where it looks for the player. Call after `update`. */

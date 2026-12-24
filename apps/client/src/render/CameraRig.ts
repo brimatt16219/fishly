@@ -14,10 +14,11 @@ const TALLEST = 22;
 const BEYOND = 100;
 const YAW_STEP = Math.PI / 4;
 const TURN_SECONDS = 0.28;
+const nearestStep = (yaw: number): number => Math.round(yaw / YAW_STEP) * YAW_STEP;
 
 /**
- * The game camera: no perspective, looking down at an angle, turning in
- * 45-degree steps, and sitting on the game-pixel grid.
+ * The game camera: no perspective, looking down at an angle, turned freely by
+ * the player or in steps of 45 degrees, and sitting on the game-pixel grid.
  *
  * Without perspective every pixel moves by the same amount when the camera
  * moves, so snapping the camera to the grid keeps the whole picture stable.
@@ -51,7 +52,6 @@ export class CameraRig {
   private viewHeight = 1;
   private distance = DISTANCE;
 
-  private yawIndex = 1;
   private yaw = YAW_STEP;
   private turnFrom = YAW_STEP;
   private turnTo = YAW_STEP;
@@ -123,22 +123,42 @@ export class CameraRig {
     let most = Number.NEGATIVE_INFINITY;
     // The nearest side wins when two are as clear.
     for (const steps of [0, 1, -1, 2, -2, 3, -3, 4]) {
-      const yaw = (this.yawIndex + steps) * YAW_STEP;
+      const yaw = this.turnTo + steps * YAW_STEP;
       const clear = -(Math.sin(yaw) * block.x + Math.cos(yaw) * block.z);
       if (clear > most + 1e-6) {
         most = clear;
         best = steps;
       }
     }
-    this.turn(best);
+    if (best !== 0) this.turn(best);
     return best;
   }
 
-  /** Turns this many steps: 1 for clockwise seen from above, -1 for the other way. */
-  turn(direction: number): void {
-    this.yawIndex += direction;
+  /** Turns this many steps of 45 degrees: 1 for clockwise seen from above, -1 for the other way. */
+  turn(steps: number): void {
+    this.turnTowards(this.turnTo + steps * YAW_STEP);
+  }
+
+  /** Turns at once by an angle, as a hand on the camera does. A turn on its way ends there. */
+  swing(radians: number): void {
+    this.yaw += radians;
+    this.turnTo = this.yaw;
+    this.turnTime = TURN_SECONDS;
+  }
+
+  /** Turns to the nearest step of 45 degrees, where edges are drawn cleanest. */
+  straighten(): void {
+    if (!this.isStraight) this.turnTowards(nearestStep(this.turnTo));
+  }
+
+  /** Whether it is at a step of 45 degrees, or on its way to one. */
+  get isStraight(): boolean {
+    return Math.abs(this.turnTo - nearestStep(this.turnTo)) < 1e-4;
+  }
+
+  private turnTowards(yaw: number): void {
     this.turnFrom = this.yaw;
-    this.turnTo = this.yawIndex * YAW_STEP;
+    this.turnTo = yaw;
     this.turnTime = 0;
   }
 
