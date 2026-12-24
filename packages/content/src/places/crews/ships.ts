@@ -58,7 +58,8 @@ export const CREW_BOATS: readonly Boat[] = [
   {
     id: 'overdue-ship',
     name: 'Late Arrival',
-    description: 'One sees through her. She leaves no wake, and has never once been early.',
+    description:
+      'She shines by herself, touches the water only out of habit, and has never once been early.',
     fleet: 'odd',
     soldIn: null,
     price: 0,
