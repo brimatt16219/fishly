@@ -651,6 +651,18 @@ export class QuestLog {
   // ---------------------------------------------------------------- the world
 
   /**
+   * Whether a step in hand has something to find that is not there yet, since the
+   * bell has not rung for long enough. Once this changes, `things` does too.
+   */
+  waitsForBell(): boolean {
+    const since = this.options.bell?.since();
+    return this.taken.some(({ quest, record }) => {
+      const task = record.done ? undefined : quest.steps[record.step]?.task;
+      return task?.by === 'find' && !bellHolds(task, since);
+    });
+  }
+
+  /**
    * What quests put in the world for this player. For a step of things to find:
    * its model at the spots still open, and at those seen to whatever it leaves
    * there, which stays for good once the step or the quest is done.

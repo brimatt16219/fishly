@@ -3686,7 +3686,8 @@ async function start(): Promise<void> {
   const hearBell = (): void => {
     const events = bell.passed(seconds);
     const rings = bell.at(seconds).state === 'rings';
-    const skyNow = `${timeOfDay(sky.hour)} ${weatherSeen()}`;
+    // Some things are there only from a few seconds after the stroke on.
+    const skyNow = `${timeOfDay(sky.hour)} ${weatherSeen()} ${questLog.waitsForBell()}`;
     if (rings !== wasRinging || skyNow !== questSky) {
       wasRinging = rings;
       questSky = skyNow;

@@ -574,6 +574,26 @@ describe('what is there only while the spirit bell rings', () => {
     return { ...one, news };
   };
 
+  it('says when a thing that comes a little after the stroke has come', () => {
+    const quest = 'the-one-who-is-not-there';
+    const { bell = never('bell') } = taskOf(quest, 3, 'find');
+    let since: number | undefined;
+    const { log, tell } = page(quest, { bell: { since: () => since, rope: ROPE } });
+    tell([at(quest, 3)]);
+    for (const [now, waits] of [
+      [undefined, true],
+      [0, true],
+      [bell, false],
+    ] as const) {
+      since = now;
+      expect(log.waitsForBell()).toBe(waits);
+      expect(log.things().some(({ open }) => open)).toBe(!waits);
+    }
+    tell([at(quest, 4)]);
+    since = undefined;
+    expect(log.waitsForBell()).toBe(false);
+  });
+
   it('leads to the bell first, and then to the place', () => {
     const card = at('the-second-bell', 1);
     expect(ringing(undefined, card).log.target(QUAY)).toEqual(ROPE);
