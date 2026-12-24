@@ -46,11 +46,14 @@ def legs_of(m, v, color, foot, at, long, thick=0.1, swing=24):
     """Four legs in the middle of a step: `at` is how far aside, and the z of the front and the back pair."""
     x, front, back = at
     way = 1 if v == STEP_A else -1
+    # Swung out, a leg reaches less far down: so much longer it is drawn that its toes still touch the ground.
+    turn = math.radians(swing)
+    down = (long + 0.03 - thick * 0.825 * math.sin(turn)) / math.cos(turn)
     for side in (-1, 1):
         for z, forward in ((front, side * way), (back, -side * way)):
             with m.group() as leg:
-                m.box(thick, long, thick).at(0, -long, 0).paint(color)
-                m.box(thick * 1.1, 0.06, thick * 1.35).at(0, -long, thick * 0.15).paint(foot)
+                m.box(thick, down, thick).at(0, -down, 0).paint(color)
+                m.box(thick * 1.1, 0.06, thick * 1.35).at(0, -down, thick * 0.15).paint(foot)
             leg.tilt(x=forward * -swing).at(side * x, long + 0.03, z)
 
 

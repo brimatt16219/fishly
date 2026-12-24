@@ -122,6 +122,8 @@ describe('gear on the page', () => {
       'Let a bite go by, and the next fish is a Giant 3 times as often',
       '20% of catches come up twice, the same fish again',
       'Turns 5% of plain fish Moonmasked, wherever you fish',
+      'Each minute out in the cold: Lure +8, Luck +16, Calm +1, up to 5 times',
+      'Indoors it forgets at once',
     ]);
     expect(charm('brass-thimble')).toBe('Every fight starts with the reel 5% fuller');
     expect(charm('pocket-barometer')).toBe('Lure +10 in rain, fog, wind and storm');
