@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { PGlite } from '@electric-sql/pglite';
 import { PGLiteSocketServer } from '@electric-sql/pglite-socket';
 import type { CaughtFish } from '@fishly/shared';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { type OpenDatabase, openDatabase, openPostgres } from './database.ts';
 import { NotEnoughCoins, PlayerStore } from './PlayerStore.ts';
@@ -206,7 +206,9 @@ describe.each([
       const [sprats] = await database.db
         .select()
         .from(speciesProgress)
-        .where(eq(speciesProgress.fishId, 'dock-sprat'));
+        .where(
+          and(eq(speciesProgress.playerId, player.id), eq(speciesProgress.fishId, 'dock-sprat')),
+        );
       expect(sprats).toMatchObject({ catches: 3, heaviestGrams: 90 });
     });
 
