@@ -1,4 +1,5 @@
 import { emberjaw } from './caldera.ts';
+import { storesAt } from './camps.ts';
 import { onBoot, onReach } from './places/frostspireReach/at.ts';
 import { inSea, onShip } from './places/lashings/at.ts';
 import { wreckAngle } from './places/lashings/ships.ts';
@@ -125,6 +126,9 @@ export const SHOPS: ShopRules = {
     { area: 'lanternquay', x: -389.4, z: 57.4, reach: 1.6 },
     // The barrel past the paper umbrella on the quay of Mistmere Fen.
     { area: 'lanternquay', x: -276.6, z: -218.4, reach: 1.6 },
+    // The stores of the second hut and of the last camp on the way up Frostspire.
+    { area: 'lanternquay', ...storesAt('camp-two'), reach: 1.6 },
+    { area: 'lanternquay', ...storesAt('camp-last'), reach: 1.6 },
   ],
   askBeforeSelling: 'rare',
 };

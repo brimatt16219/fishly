@@ -118,7 +118,7 @@ export const BLOCKING: Readonly<Record<string, number>> = {
 /** Where the townsfolk stand, on every island, as models in the way: but for those who go elsewhere for some players. */
 export const TOWNSFOLK_PLACED = placements(
   TOWNSFOLK.people
-    .filter(({ later }) => !later)
+    .filter(({ later, comes }) => !later && !comes)
     .map(({ id, model, x, y, z, turn }) => [`townsfolk-${model ?? id}`, x, y, z, turn] as const),
 );
 

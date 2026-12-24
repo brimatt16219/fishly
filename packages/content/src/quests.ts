@@ -1,6 +1,7 @@
 import { CALDERA_PUZZLES, CALDERA_QUESTS } from './calderaQuests.ts';
 import { DEEDS } from './deeds.ts';
 import { EXAMS } from './exams.ts';
+import { FAR_TOWN_ERRANDS } from './farTownErrands.ts';
 import { FROST_PASSAGES, FROST_PUZZLES, FROST_QUESTS, FROST_REQUESTS } from './frostQuests.ts';
 import { CUP_QUESTS } from './insides/coralTale.ts';
 import { EAR_QUESTS } from './insides/emberTale.ts';
@@ -1111,6 +1112,7 @@ export const QUESTS: readonly Quest[] = [
   ...TRADE_QUESTS,
   ...NOTICING_QUESTS,
   ...TOWN_ERRANDS,
+  ...FAR_TOWN_ERRANDS,
   ...LOOKOUT_QUESTS,
   ...DEEDS,
   ...TRIALS,
@@ -1250,6 +1252,17 @@ export const REQUESTS: RequestRules = {
       ],
     },
     ...FROST_REQUESTS,
+    {
+      person: 'signe',
+      area: 'frostspire-reach',
+      ask: [
+        'If you should have one of these by you, I would dearly like to meet it. Any of them. They need not dress.',
+        'Only do not tell me about the hook. I know that there was one. We need not go into it.',
+      ],
+      thanks: [
+        'Oh, how do you do! It is looking at me. It shall have the bucket by the window, and the good water.',
+      ],
+    },
   ],
   shows: 3,
   pays: 3,

@@ -62,6 +62,7 @@ import {
   chartOf,
   chestStock,
   chestWithKey,
+  comesNow,
   DAWN_HOUR,
   type Deeds,
   DREAMS_RECORD,
@@ -5414,7 +5415,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     }
     const past = this.bell.rings(seconds()) ? pastFolk : [];
     const there = [...townsfolk.people, ...past].find(({ id }) => id === person);
-    return there !== undefined && this.stands(seat, whereNow(there, seat.quests.done), there.reach);
+    if (!there) return false;
+    const { hour, weather } = this.state;
+    if (!comesNow(there, { time: timeOfDay(hour), weather })) return false;
+    return this.stands(seat, whereNow(there, seat.quests.done), there.reach);
   }
 
   /** Does what a quest request asks, or gives the reason it cannot. */

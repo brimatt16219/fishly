@@ -109,6 +109,15 @@ export function whereNow<P extends Pick<Townsperson, 'x' | 'y' | 'z' | 'turn' | 
   return { ...person, x, y, z, turn };
 }
 
+/** Whether somebody is about, who comes only at some hours or in some weathers. Either will do. */
+export function comesNow(
+  { comes }: Pick<Townsperson, 'comes'>,
+  { time, weather }: { time: TimeOfDay; weather: Weather | undefined },
+): boolean {
+  if (!comes) return true;
+  return comes.time.includes(time) || (weather !== undefined && comes.weather.includes(weather));
+}
+
 /** The kinds of quest that may be given up. The tale of a place, and the long riddle, only wait. */
 const GIVEN_UP_KINDS: ReadonlySet<Quest['kind']> = new Set([
   'errand',

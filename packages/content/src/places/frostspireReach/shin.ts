@@ -1,3 +1,4 @@
+import { campThings } from '../../maps/campThings.ts';
 import type { Corner } from '../../types.ts';
 import { LARDER_DOOR } from '../larderDoor.ts';
 import type { PlacePart } from '../types.ts';
@@ -34,6 +35,9 @@ const GAPS = BONES.flatMap(({ x, z, width, depth }): Opening[] =>
 );
 
 const LAMPS: readonly Row[] = [
+  ...campThings('camp-one'),
+  ...campThings('camp-two'),
+  ...campThings('camp-three'),
   ['climber-hut', 63.4, TOP, 13, 40, 0],
   ['climber-hut', 31.4, TOP, 17.4, 32, 1],
   ['climber-hut', -5.6, TOP, 13.4, 44, 2],

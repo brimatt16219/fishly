@@ -458,6 +458,8 @@ A large town has a mailbox and a board (above), and these besides. Everything is
 3. **The postman:** a townsperson by the mailbox. `when: { post: 'waits' }` holds while a letter waits, and `when: { sent: 'bait' }` goes by what came with the last one opened (`coins`, `bait`, `fish`, `thing`, or `words` if nothing did).
 4. **The one who knows it all:** a townsperson, and a `Knower` like `QUAY_KNOWER` in `src/quayTown.ts`, joined in `src/townLife.ts`. What is left to do there is worked out by the page.
 5. **Whoever goes about their day:** `WALKERS` in `src/walkers.ts`. A look out of what players wear, a speed, and the parts of the day by their hours: the way `there`, a `round` gone over and over, and what they do while they wait. A game hour is a minute. `FOLLOWERS` go where a walker went, so many seconds behind. The tests walk every way and name each spot where nobody could stand. Mark two in a town `spare`: they stay in on low quality.
+   Two who go together, as on a raft or under a ladder, are a walker and a follower with `rides`. A walker that is `afloat` keeps to the water, one that `glides` may go on the ice of the lake, and one of the past may go `beside` anybody (`src/past.ts`).
+6. **Whoever is not always there:** `comes` of a townsperson, with hours, weathers (either will do) and how far off every other player has to be.
 
 ## Adding to guilds
 
