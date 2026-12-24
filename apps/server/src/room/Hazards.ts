@@ -8,6 +8,8 @@ import {
   HazardMap,
   type HazardMessage,
   type HazardProblem,
+  inBloom,
+  pickedAt,
   readHazardRequest,
 } from '@fishly/shared';
 import type { SeatKey } from '../db/moving.ts';
@@ -34,6 +36,8 @@ export interface HazardRoom {
   send(seat: Seat, message: HazardMessage): void;
   write(seat: Seat, run: (store: PlayerStore, who: SeatKey) => Promise<void>): void;
   sendBag(seat: Seat): void;
+  /** The hour of the day, by which what is picked opens and wilts. */
+  hour(): number;
   /** Whether their connection has dropped, and their place is held. */
   isAway(seat: Seat): boolean;
   /** Stands a player somewhere, off any deck, with their line in. */
@@ -73,6 +77,8 @@ export class Hazards {
   private readonly missed = new Map<string, HazardKind>();
   /** Gear that a player has on wherever they are. */
   private readonly worn = new Map<string, string>();
+  /** What they have picked, until it wilts. */
+  private readonly picked = new Map<string, string>();
 
   constructor(room: HazardRoom) {
     this.room = room;
@@ -88,6 +94,7 @@ export class Hazards {
   tick(seconds: number, now: number): void {
     const rules = this.room.rules();
     if (rules.zones.length === 0) return;
+    this.wilt(rules);
     for (const seat of this.room.seats()) this.pass(seat, rules, seconds, now);
   }
 
@@ -106,7 +113,7 @@ export class Hazards {
   wakesFrom(seat: Seat, { x, z }: { x: number; z: number }, afloat: boolean) {
     const rules = this.room.rules();
     const zone = this.map.at(x, z, afloat);
-    if (!zone || !asksMore(rules, (id) => seat.bag.ownsMade('key', id), zone)) return undefined;
+    if (!zone || !asksMore(rules, (id) => this.has(seat, id), zone)) return undefined;
     const from = zone.under ?? { x, z };
     const away = (spot: { x: number; z: number }): number =>
       Math.hypot(spot.x - from.x, spot.z - from.z);
@@ -118,6 +125,7 @@ export class Hazards {
     this.told.delete(id);
     this.worn.delete(id);
     this.missed.delete(id);
+    this.picked.delete(id);
   }
 
   /** Back after a drop: whoever was knocked out meanwhile is told where they are, and why. */
@@ -133,7 +141,11 @@ export class Hazards {
     const request = readHazardRequest(raw);
     if (!request) return;
     const problem =
-      request.type === 'buy' ? this.buy(seat, request.gear) : this.wear(seat, request.gear);
+      request.type === 'buy'
+        ? this.buy(seat, request.gear)
+        : request.type === 'pick'
+          ? this.pick(seat, request.gear)
+          : this.wear(seat, request.gear);
     if (problem) this.room.send(seat, { type: 'refused', problem });
   }
 
@@ -144,7 +156,7 @@ export class Hazards {
     const { x, z } = this.room.where(seat);
     const zone = this.map.at(x, z, seat.aboard !== undefined);
     if (!zone || this.room.eased(zone) || this.room.inFight(seat)) return undefined;
-    return asksMore(rules, (id) => seat.bag.ownsMade('key', id), zone) ? zone : undefined;
+    return asksMore(rules, (id) => this.has(seat, id), zone) ? zone : undefined;
   }
 
   private pass(seat: Seat, rules: HazardRules, seconds: number, now: number): void {
@@ -211,10 +223,50 @@ export class Hazards {
   private dress(seat: Seat, rules: HazardRules): void {
     const { x, z } = this.room.where(seat);
     const zone = seat.inside && !onSeaMap(seat.inside) ? undefined : this.map.at(x, z);
-    const needed = zone && bestGear(rules, (id) => seat.bag.ownsMade('key', id), zone.kind)?.id;
-    const suit = needed ?? this.worn.get(seat.id) ?? '';
+    const needed = zone && bestGear(rules, (id) => this.has(seat, id), zone.kind)?.id;
+    // A sprig stays behind the ear until it wilts, unless something is put on over it.
+    const suit = needed ?? this.worn.get(seat.id) ?? this.picked.get(seat.id) ?? '';
     const player = this.room.player(seat);
     if (player && player.suit !== suit) player.suit = suit;
+  }
+
+  /** Whether a player has some gear: for good, or picked and not yet wilted. */
+  private has(seat: Seat, id: string): boolean {
+    return seat.bag.ownsMade('key', id) || this.picked.get(seat.id) === id;
+  }
+
+  /** What was picked is gone with its last hour, wherever its player stands. They have their seconds, like anybody. */
+  private wilt(rules: HazardRules): void {
+    if (this.picked.size === 0) return;
+    const hour = this.room.hour();
+    for (const seat of this.room.seats()) {
+      const id = this.picked.get(seat.id);
+      const times = rules.gear.find((one) => one.id === id)?.picked;
+      if (!id || (times && inBloom(times, hour))) continue;
+      this.picked.delete(seat.id);
+      this.room.send(seat, { type: 'wilted', gear: id });
+    }
+  }
+
+  private pick(seat: Seat, id: string): HazardProblem | undefined {
+    const rules = this.room.rules();
+    const { x, z } = this.room.where(seat);
+    const gear = pickedAt(rules, x, z, SLACK);
+    if (!gear?.picked || gear.id !== id) return 'away';
+    const { spots, reach } = gear.picked;
+    // On their own feet, and out of doors.
+    if (!spots.some((spot) => this.room.stands(seat, spot, reach + SLACK))) return 'away';
+    if (this.has(seat, id)) return 'owned';
+    if (!inBloom(gear.picked, this.room.hour())) return 'shut';
+    this.give(seat, id);
+    return undefined;
+  }
+
+  /** Something that grows is behind their ear from now on. */
+  give(seat: Seat, id: string): void {
+    this.picked.set(seat.id, id);
+    this.room.send(seat, { type: 'picked', gear: id });
+    this.dress(seat, this.room.rules());
   }
 
   private buy(seat: Seat, id: string): HazardProblem | undefined {

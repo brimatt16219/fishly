@@ -41,6 +41,7 @@ import type { Dye } from './maps/dyes.ts';
 import type { FruitId } from './orchard.ts';
 import type { PasserOdds, PasserRules } from './passerTypes.ts';
 import type { JobRules, PostRules, Town } from './postTypes.ts';
+import type { PourRules } from './pourTypes.ts';
 import type { CrustRules } from './slagwaterTypes.ts';
 import type { SocialRules } from './socialTypes.ts';
 import type { RainClock } from './swelterTypes.ts';
@@ -678,6 +679,8 @@ export interface FishSecret {
   only?: 'bell';
   /** It comes up only among fallen fruit of one of these kinds (`orchard.ts`). */
   under?: readonly FruitId[];
+  /** It comes up only where the water of so many jugs has come down together (`pour.ts`). */
+  poured?: number;
   /** Its share of catches among fish of the same rarity in the same water. 1 is ordinary. */
   share: number;
   /**
@@ -1207,6 +1210,8 @@ export interface Content {
   passerOdds: PasserOdds;
   hold: HoldRules;
   crust: CrustRules;
+  /** The jugs of Swelter, and the Basin they are poured into. */
+  pour: PourRules;
   breath: BreathRules;
   /** Frostspire Reach: its ice, its lantern, its slide and its blizzards. */
   frost: FrostRules;

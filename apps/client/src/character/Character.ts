@@ -107,6 +107,10 @@ export class Character {
   /** Gear against cold, storm or depth that is on over the clothes, and what is to be, once its models are here. */
   private suit = '';
   private suitWanted = '';
+  /** What is worn over one's own clothes, or behind an ear: gear, by its id. */
+  get wornSuit(): string {
+    return this.suitWanted;
+  }
   /** What has hold of them, if anything has. */
   ailment: Ailment | undefined;
   private readonly shapes: THREE.BufferGeometry[] = [];

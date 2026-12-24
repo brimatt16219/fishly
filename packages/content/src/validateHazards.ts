@@ -24,11 +24,21 @@ export function checkHazards(content: Content, problems: string[]): void {
       if (i > 0 && price <= (grades[i - 1]?.price ?? 0)) list.fail(`"${id}" costs too little.`);
     });
   }
-  for (const { id, name, description, price, way } of gear) {
+  for (const { id, name, description, price, way, picked } of gear) {
     const entry = new Entry(`Gear "${id}"`, problems);
     entry.id('id', id);
     entry.text('name', name, 24);
     entry.text('description', description, 90);
+    if (picked) {
+      if (price !== 0 || way) entry.fail('it is picked, and so neither sold nor made.');
+      if (picked.spots.length === 0) entry.fail('it grows nowhere.');
+      entry.range('picked.reach', picked.reach, 0.5, 4);
+      entry.range('picked.from', picked.from, 0, 24);
+      entry.range('picked.to', picked.to, 0, 24);
+      entry.text('picked.where', picked.where, 40);
+      if (keyThings.some((one) => one.id === id)) entry.fail('it wilts, and is no key thing.');
+      continue;
+    }
     entry.whole('price', price, 1, 100_000_000);
     if (!keyThings.some((one) => one.id === id)) entry.fail('it is no key thing.');
     const made = recipes.some(({ makes }) => makes.kind === 'key' && makes.id === id);
@@ -57,7 +67,8 @@ export function checkHazards(content: Content, problems: string[]): void {
     const guard = gear.find((one) => one.against === kind && one.grade === grade);
     if (!guard) entry.fail(`nothing guards against ${kind} of grade ${grade}.`);
     // Whoever is told that they need it is told where to get it.
-    else if (!sold.includes(guard.id)) entry.fail(`"${guard.id}" is sold nowhere.`);
+    else if (!guard.picked && !sold.includes(guard.id))
+      entry.fail(`"${guard.id}" is sold nowhere.`);
   }
   if (wakes.length === 0) list.fail('there is no shrine to wake at.');
 }
