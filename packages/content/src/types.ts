@@ -457,6 +457,8 @@ export interface Rod {
   level: number;
   /** What a player must have done before it is sold to them, besides the coins and its deed (`Quest.opens`). */
   needs?: Earn;
+  /** For one that comes by itself once this is done, as charms do. */
+  earn?: Earn;
   stats: RodStats;
   /** A coat this rod puts on the fish it lands, and how often, whatever the water. */
   coat?: { id: string; chance: number };
@@ -536,6 +538,8 @@ export type Earn =
   | { by: 'rarity'; rarity: RarityId }
   /** So many fish landed, of any kind. */
   | { by: 'catches'; catches: number }
+  /** So many fish that got away in the fight. */
+  | { by: 'lost'; fish: number }
   /** So many species caught as a Giant, or as a Shiny. */
   | { by: 'giant'; species: number }
   | { by: 'shiny'; species: number }

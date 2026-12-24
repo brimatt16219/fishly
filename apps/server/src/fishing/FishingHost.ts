@@ -4,6 +4,7 @@ import type {
   GearGives,
   OutlineId,
   Rod,
+  RodKept,
   Season,
   TimeOfDay,
   Weather,
@@ -24,6 +25,8 @@ import {
   type Gear,
   gearOf,
   type HauledFish,
+  keptAfterCatch,
+  keptAfterLoss,
   type LandedIn,
   type Loadout,
   levelAt,
@@ -35,6 +38,8 @@ import {
   quickReels,
   type ReelResult,
   type ReelSetup,
+  type ReelState,
+  remembers,
   replayReel,
   rollCatch,
   rollDrops,
@@ -52,6 +57,7 @@ import {
   streamSeed,
   type Tell,
   tellOf,
+  turned,
   variantPrices,
   WOULD_BURN,
   type Worn,
@@ -113,6 +119,8 @@ export interface Water {
   seen?: OutlineId;
   /** A great fish is what takes the hook here. */
   hunt?: GreatWater;
+  /** A coat that whoever fishes here may get, which somebody's rod left in it. */
+  gift?: { id: string; chance: number };
 }
 
 /** The water about a great fish that has come by (`room/Hunts.ts`). */
@@ -223,6 +231,11 @@ export interface HostOptions {
    * not. Without this, a cast is taken from where it says.
    */
   standing?: () => { x: number; z: number };
+  /** What a rod remembers of the player, and where to keep it. Without these, nothing. */
+  kept?: (rodId: string) => RodKept;
+  keep?: (rodId: string, kept: RodKept) => void;
+  /** The rod leaves something in the water at a spot. Says whether it could. */
+  leave?: (rodId: string, leaves: NonNullable<GearGives['leaves']>, spot: Spot) => boolean;
   /** Told how the player casts, strikes and reels. It decides nothing here. */
   watch?: WatchSight;
 }
@@ -243,6 +256,14 @@ type Traced = {
     : FightTrace[K];
 };
 
+/** Nobody has a fish to bring, and nothing is counted. */
+const NOT_REMEMBERED: { helped?: string; turn: () => void } = { turn: () => undefined };
+
+interface Spot {
+  x: number;
+  z: number;
+}
+
 type Stage = 'idle' | 'waiting' | 'biting' | 'fighting';
 
 interface Hooked {
@@ -253,6 +274,8 @@ interface Hooked {
   /** What it was cast with, and all that comes to. */
   worn: Worn;
   gear: Gear;
+  /** Where the bobber lies. None for a fish that never took one. */
+  spot?: Spot;
 }
 
 interface Fighting {
@@ -263,6 +286,8 @@ interface Fighting {
   sent: number;
   startedAt: number;
   toggles: number[];
+  /** And of the second button, with a rod that has a beat. */
+  beats: number[];
   /** Milliseconds from the bite to the press that began it. */
   strike: number;
 }
@@ -339,6 +364,7 @@ export class FishingHost {
   /** Greets a browser that has just connected. */
   start(): void {
     this.options.send({ type: 'welcome', rodId: this.rod.id, standing: this.standing() });
+    this.showKept();
   }
 
   /** Takes whatever a browser sent. Anything not understood is dropped. */
@@ -397,12 +423,17 @@ export class FishingHost {
         else this.startFight();
         break;
       case 'input':
-        this.input(message.step);
+        this.input(message.step, 'toggles');
+        break;
+      case 'beat':
+        this.input(message.step, 'beats');
         break;
       case 'done':
         if (this.stage === 'fighting') this.decide();
         break;
       case 'cancel':
+        // Whoever drops a fish they were fighting has lost it, and what it took to hold it so far.
+        if (this.stage === 'fighting') this.forget(this.fighting?.setup.hearts ? 1 : 0);
         this.letGo();
         this.reset();
         break;
@@ -458,7 +489,11 @@ export class FishingHost {
     // A great fish takes any hook, and leaves the bait on it.
     const { hunt } = water;
     const worn = hunt ? this.bare() : this.worn();
-    const gear = this.gearIn(water, worn);
+    const own = this.gearIn(water, worn);
+    // What lies in the water comes after all that the gear has of its own.
+    const gear = water.gift
+      ? { ...own, coats: [...own.coats, { from: 'rod' as const, ...water.gift }] }
+      : own;
     const rolled = rollCatch(content, conditionsOf({ water, worn, gear }), seed);
     if (!rolled) {
       const reason = hunt?.weak ?? 'Every fish in this water is too heavy for this rod.';
@@ -469,7 +504,7 @@ export class FishingHost {
     const soon = Math.round(least + (most - least) * stream(seed, 'wait')());
     const usual = { ...rolled, waitMs: hunt ? soon : rolled.waitMs + this.wary };
     const fish = this.called(usual, water) ?? usual;
-    this.hooked = { seed, fish, water, worn, gear };
+    this.hooked = { seed, fish, water, worn, gear, spot: { x: spot.x, z: spot.z } };
     this.stage = 'waiting';
     const { stowedAt } = this;
     const pause = stowedAt === undefined ? undefined : this.options.now() - stowedAt;
@@ -481,6 +516,7 @@ export class FishingHost {
       ...(shoal && { shoal }),
       ...(light && { light }),
       ...(seen && { seen }),
+      ...(water.gift && { left: true }),
     });
     // The wait starts when the bobber lands.
     const flight = content.cast.flightSeconds * 1000;
@@ -571,6 +607,7 @@ export class FishingHost {
       sent: 0,
       startedAt: now(),
       toggles: [],
+      beats: [],
       strike: now() - this.bittenAt,
     };
     this.fighting = fighting;
@@ -580,6 +617,7 @@ export class FishingHost {
     this.after(STREAM_MS, () => this.sendPath());
     // A browser that never reports back has lost the fish.
     this.after((setup.mostSteps / setup.stepsPerSecond + OVERDUE_SECONDS) * 1000, () => {
+      this.forget(setup.hearts?.left);
       this.letGo();
       this.reset();
       send({ type: 'result', outcome: 'escaped' });
@@ -611,10 +649,12 @@ export class FishingHost {
     return steps;
   }
 
-  private input(step: number): void {
+  private input(step: number, which: 'toggles' | 'beats'): void {
     const fighting = this.fighting;
-    if (!fighting) return;
-    const last = fighting.toggles[fighting.toggles.length - 1] ?? -1;
+    // A press on the beat with a rod that has none is nothing.
+    if (!fighting || (which === 'beats' && !fighting.setup.beat)) return;
+    const steps = fighting[which];
+    const last = steps[steps.length - 1] ?? -1;
     // Out of order, or on a step whose fish has not been sent yet: not a record this game makes.
     if (step <= last || step >= fighting.sent) {
       this.lose();
@@ -624,7 +664,7 @@ export class FishingHost {
       this.lose(true);
       return;
     }
-    fighting.toggles.push(step);
+    steps.push(step);
   }
 
   /** Replays the fight from the player's input and says how it ended. */
@@ -639,12 +679,14 @@ export class FishingHost {
     const trace = { setup, fish: [], bar: [], speed: [], held: [] } as Traced;
     let result: ReelResult;
     try {
-      result = replayReel(setup, fresh, fighting.toggles, setup.mostSteps, (state, fish, held) => {
+      const each = (state: Readonly<ReelState>, fish: number, held: boolean): void => {
         trace.fish.push(markOf(fish));
         trace.bar.push(state.bar);
         trace.speed.push(state.barSpeed);
         trace.held.push(held);
-      });
+      };
+      const { toggles, beats } = fighting;
+      result = replayReel(setup, fresh, toggles, setup.mostSteps, each, beats);
     } catch {
       this.lose();
       return;
@@ -659,7 +701,7 @@ export class FishingHost {
     });
     const passed = ((now() - fighting.startedAt) / 1000 + EARLY_SECONDS) * setup.stepsPerSecond;
     if (result.outcome !== 'landed' || result.steps > passed) {
-      this.lose();
+      this.lose(false, result.hearts);
       return;
     }
     // Played slower than real time: the end came too long after it should have.
@@ -667,14 +709,14 @@ export class FishingHost {
       this.lose(true);
       return;
     }
-    this.land(result.clean, false, result.frosted === true);
+    this.land(result.clean, false, result.frosted === true, result.hearts);
   }
 
   /** The hooked fish is the player's: counts it, saves it, and tells everyone. */
-  private land(clean: boolean, quick: boolean, frosted = false): void {
+  private land(clean: boolean, quick: boolean, frosted = false, hearts = 0): void {
     const { hooked } = this;
     if (!hooked) return;
-    this.bring(hooked, clean, quick, true, frosted);
+    this.bring(hooked, clean, quick, true, frosted, hearts);
   }
 
   /**
@@ -702,15 +744,18 @@ export class FishingHost {
     quick: boolean,
     own: boolean,
     frosted = false,
+    spent = 0,
   ): void {
     const { content, send, bagRoom, since } = this.options;
     const { fish, seed, water, worn, gear } = hooked;
     const levelBefore = this.level;
+    const { helped, turn } = own ? this.remember(hooked, clean, spent) : NOT_REMEMBERED;
     // Read before the fish is counted. A second one comes only if both fit the bag.
-    const second =
-      !water.lone && (bagRoom?.() ?? Number.POSITIVE_INFINITY) > 1
-        ? rollSecond(content, conditionsOf(hooked), gear.second, seed)
-        : undefined;
+    const hasRoom = !water.lone && (bagRoom?.() ?? Number.POSITIVE_INFINITY) > 1;
+    const second = hasRoom
+      ? rollSecond(content, conditionsOf(hooked), helped ? 1 : gear.second, seed)
+      : undefined;
+    if (helped && second) turn();
     // One fish is owed for a win, so a second on the line wears its own.
     const owed = this.options.owedCoat?.();
     // Without a fight there is nothing to hold it by: frost takes it now and then by itself.
@@ -732,6 +777,7 @@ export class FishingHost {
       ...(gold > 0 && { gold }),
       ...(found.length > 0 && { found }),
       ...(other && { second: other }),
+      ...(other && helped && { helper: helped }),
     };
     if (own) this.reset();
     const { hunt } = water;
@@ -755,6 +801,48 @@ export class FishingHost {
         ? { type: 'landed', fish: caught, level: standing.level }
         : { type: 'landed', fish: caught },
     );
+  }
+
+  /**
+   * The rod in hand remembers a catch. Gives who has their fish to bring now, if somebody
+   * has, and what to call once they did.
+   */
+  private remember(
+    { gear, spot, water }: Hooked,
+    clean: boolean,
+    spent: number,
+  ): { helped?: string; turn: () => void } {
+    const { rod } = this;
+    const { kept, keep, leave } = this.options;
+    if (!kept || !remembers(rod.gives)) return NOT_REMEMBERED;
+    const after = keptAfterCatch(kept(rod.id), rod.gives ?? {}, { clean, spent });
+    const put = (next: RodKept): void => {
+      keep?.(rod.id, next);
+      this.showKept();
+    };
+    if (JSON.stringify(after.kept) !== JSON.stringify(kept(rod.id))) put(after.kept);
+    if (!after.due) return NOT_REMEMBERED;
+    const turn = (): void => put(turned(after.kept));
+    const { helper, leaves } = gear;
+    if (helper) return { helped: helper.who, turn };
+    if (leaves && spot && !water.lone && leave?.(rod.id, leaves, spot)) turn();
+    return NOT_REMEMBERED;
+  }
+
+  /** The rod in hand remembers that one got away. */
+  private forget(spent = 0): void {
+    const { rod } = this;
+    const { kept, keep } = this.options;
+    if (!kept || !remembers(rod.gives)) return;
+    keep?.(rod.id, keptAfterLoss(kept(rod.id), rod.gives ?? {}, spent));
+    this.showKept();
+  }
+
+  /** Tells the page what the rod in hand remembers. */
+  showKept(): void {
+    const { rod } = this;
+    const { kept, send } = this.options;
+    if (kept && remembers(rod.gives)) send({ type: 'kept', rodId: rod.id, kept: kept(rod.id) });
   }
 
   /** Counts one landed fish in the book and the XP, and says all there is to say of it. */
@@ -862,6 +950,7 @@ export class FishingHost {
       rod: this.rod,
       enchants: enchants?.(this.rod.id) ?? [],
       ...(loadout?.() ?? { charms: [] }),
+      ...(this.options.kept && { kept: this.options.kept(this.rod.id) }),
     };
   }
 
@@ -912,7 +1001,8 @@ export class FishingHost {
   }
 
   /** The fish gets away; `late` says it was the connection, not the player. */
-  private lose(late = false): void {
+  private lose(late = false, spent = 0): void {
+    this.forget(spent);
     this.letGo();
     this.reset();
     this.options.send(
@@ -929,6 +1019,7 @@ export class FishingHost {
     this.rod = rod;
     this.options.save?.({ type: 'rod', rodId: rod.id });
     this.options.send({ type: 'equipped', rodId: rod.id });
+    this.showKept();
   }
 
   /** XP from something other than a catch. The room saves it. */

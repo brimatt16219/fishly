@@ -47,6 +47,12 @@ export interface ReelSetup {
   helped: { steps: number; fill: number; drain: number; strike: number };
   /** With a rod that freezes what is on it: how much of the fish it covers in a step with the bar on it, and loses in one with it off. */
   frost?: { covers: number; melts: number };
+  /** With a rod that has a beat: steps from one to the next and to each side of it, and what a press on it adds. */
+  beat?: { every: number; window: number; pulls: number };
+  /** With a rod that grows hot: steps on the fish for each time hotter, the most times, and what each adds to `helped.fill`. */
+  heat?: { steps: number; most: number; fill: number };
+  /** Hearts saved for this fight, and how full the reel is again after one. */
+  hearts?: { left: number; back: number };
   /** With a rod that waits for the hand: steps the bar stands still after a release, before it falls. */
   stands?: number;
 }
@@ -67,6 +73,9 @@ export interface ReelHelp {
   slack: number;
   strike: number;
   frost?: { seconds: number; melts: number };
+  beat?: { every: number; window: number; seconds: number };
+  heat?: { seconds: number; most: number; fill: number };
+  hearts?: { left: number; back: number };
   /** Seconds the bar stands still after a release. */
   stands?: number;
 }
@@ -93,6 +102,14 @@ export interface ReelState {
   still: number;
   /** How much of the fish is under frost, from 0 to 1. Once all of it is, it stays so. */
   frost: number;
+  /** The last beat that is done with, pressed or passed over, counted from 1; and the step a press last pulled at. */
+  beat: number;
+  pulledAt: number;
+  /** Steps in a row with the bar on the fish. */
+  hot: number;
+  /** Hearts left, and the step up to which progress cannot fall. */
+  hearts: number;
+  safeUntil: number;
   outcome: ReelOutcome;
 }
 
@@ -105,6 +122,8 @@ export interface ReelResult {
   progress: number;
   /** Set with a rod that freezes: whether the fish was frozen over. */
   frosted?: boolean;
+  /** Set with a rod that saves hearts: how many the fight took. */
+  hearts?: number;
 }
 
 /** How wide a rod's bar is, as a share of the track. */
@@ -161,6 +180,21 @@ export function reelSetup(
         melts: help.frost.melts / (help.frost.seconds * rate),
       },
     }),
+    ...(help.beat && {
+      beat: {
+        every: Math.round(help.beat.every * rate),
+        window: Math.round(help.beat.window * rate),
+        pulls: fill * rate * help.beat.seconds,
+      },
+    }),
+    ...(help.heat && {
+      heat: {
+        steps: Math.round(help.heat.seconds * rate),
+        most: help.heat.most,
+        fill: fill * help.fill * help.heat.fill,
+      },
+    }),
+    ...(help.hearts && { hearts: { ...help.hearts } }),
     ...(help.stands && { stands: Math.round(help.stands * rate) }),
   };
 }
@@ -177,17 +211,64 @@ export function startReel(setup: ReelSetup): ReelState {
     holding: false,
     still: 0,
     frost: 0,
+    beat: 0,
+    pulledAt: Number.NEGATIVE_INFINITY,
+    hot: 0,
+    hearts: setup.hearts?.left ?? 0,
+    safeUntil: setup.graceSteps,
     outcome: 'fighting',
   };
+}
+
+/**
+ * How many times hotter a rod is that grows hot, or 0: what the page shows and what counts.
+ */
+export function heatOf({ hot }: ReelState, { heat }: ReelSetup): number {
+  return heat ? Math.min(heat.most, Math.floor(hot / heat.steps)) : 0;
+}
+
+/** Steps until the next beat that still counts, or below 0 just after it. Nothing on a rod with none. */
+export function untilBeat(
+  { step, beat: last }: ReelState,
+  { beat }: ReelSetup,
+): number | undefined {
+  if (!beat) return undefined;
+  const next = Math.max(last + 1, Math.ceil((step - beat.window) / beat.every), 1);
+  return next * beat.every - step;
+}
+
+/**
+ * A press of the second button on this step. On the beat, with the bar on the fish, it
+ * pulls. Each beat is good for one press, the first that is nearer to it than to any
+ * other: one too early costs that beat, one too late costs nothing more, and pressing
+ * without end brings nothing.
+ */
+function pressBeat(state: ReelState, setup: ReelSetup, fish: number): void {
+  const { beat } = setup;
+  if (!beat) return;
+  const nearest = Math.round(state.step / beat.every);
+  if (nearest <= state.beat) return;
+  state.beat = nearest;
+  const isOn = Math.abs(state.step - nearest * beat.every) <= beat.window;
+  if (!isOn || !state.inside || isInTheAir(fish)) return;
+  state.progress += beat.pulls;
+  state.pulledAt = state.step;
 }
 
 /**
  * Plays one step: moves the bar, then scores the fish against it. `fish` is
  * where the marker is on this step and `holding` whether the input is down.
  * While the fish is in the air progress stands still: the bar has that long
- * to reach the mark where it will land. Does nothing once the fight is over.
+ * to reach the mark where it will land. `beaten` says whether the second button
+ * went down on this step. Does nothing once the fight is over.
  */
-export function stepReel(state: ReelState, setup: ReelSetup, fish: number, holding: boolean): void {
+export function stepReel(
+  state: ReelState,
+  setup: ReelSetup,
+  fish: number,
+  holding: boolean,
+  beaten = false,
+): void {
   if (state.outcome !== 'fighting') return;
 
   // Holding pushes the bar right; letting go lets it fall back left, and with a rod that
@@ -223,15 +304,21 @@ export function stepReel(state: ReelState, setup: ReelSetup, fish: number, holdi
     // Nothing is won or lost (design bible, section 5).
   } else if (inside) {
     state.progress += fill;
+    if (setup.heat && helped) state.progress += setup.heat.fill * heatOf(state, setup);
+    state.hot++;
     if (helped && isStruck(fish)) state.progress += setup.helped.strike;
     // Frost asks for a hand as well: a bar that nobody touches freezes nothing.
     if (setup.frost && helped && state.frost < 1) {
       state.frost = Math.min(1, state.frost + setup.frost.covers);
     }
-  } else if (state.step >= setup.graceSteps) {
-    state.progress -= drain;
-    state.outsideSteps++;
+  } else {
+    state.hot = 0;
+    if (state.step >= state.safeUntil) {
+      state.progress -= drain;
+      state.outsideSteps++;
+    }
   }
+  if (beaten) pressBeat(state, setup, fish);
   if (setup.frost && !inside && !isInTheAir(fish) && state.frost < 1) {
     state.frost = Math.max(0, state.frost - setup.frost.melts);
   }
@@ -240,6 +327,11 @@ export function stepReel(state: ReelState, setup: ReelSetup, fish: number, holdi
   if (state.progress >= 1) {
     state.progress = 1;
     state.outcome = 'landed';
+  } else if (state.progress <= 0 && state.hearts > 0 && helped && setup.hearts) {
+    // Not lost yet. Like all help it asks for a hand: whoever lets the bar lie has no heart to spend.
+    state.hearts--;
+    state.progress = setup.hearts.back;
+    state.safeUntil = state.step + setup.graceSteps;
   } else if (state.progress <= 0) {
     state.progress = 0;
     state.outcome = 'escaped';
@@ -248,15 +340,17 @@ export function stepReel(state: ReelState, setup: ReelSetup, fish: number, holdi
   }
 }
 
-/** The result of a fight as it stands. */
+/** The result of a fight as it stands. One that took a heart is never clean. */
 export function reelResult(state: ReelState, setup: ReelSetup): ReelResult {
+  const spent = (setup.hearts?.left ?? 0) - state.hearts;
   return {
     outcome: state.outcome,
-    clean: state.outcome === 'landed' && state.outsideSteps <= setup.cleanSteps,
+    clean: state.outcome === 'landed' && state.outsideSteps <= setup.cleanSteps && spent === 0,
     steps: state.step,
     seconds: state.step / setup.stepsPerSecond,
     progress: state.progress,
     ...(setup.frost && { frosted: state.outcome === 'landed' && state.frost >= 1 }),
+    ...(setup.hearts && { hearts: spent }),
   };
 }
 
@@ -273,6 +367,9 @@ export function reelResult(state: ReelState, setup: ReelSetup): ReelResult {
  * The record comes from a browser and cannot be trusted, so anything that is
  * not a rising list of whole step numbers is refused with an error.
  *
+ * `beats` are the steps at which the second button went down, which only a rod with a
+ * beat has a use for.
+ *
  * `each` is told of every step as it is about to be played, and changes nothing.
  */
 export function replayReel(
@@ -281,19 +378,23 @@ export function replayReel(
   toggles: readonly number[],
   upTo: number = setup.mostSteps,
   each?: (state: Readonly<ReelState>, fish: number, holding: boolean) => void,
+  beats: readonly number[] = [],
 ): ReelResult {
-  let last = -1;
-  for (const toggle of toggles) {
-    if (!Number.isInteger(toggle) || toggle <= last) {
-      throw new Error('Reel input must be whole step numbers in rising order');
+  for (const steps of [toggles, beats]) {
+    let last = -1;
+    for (const step of steps) {
+      if (!Number.isInteger(step) || step <= last) {
+        throw new Error('Reel input must be whole step numbers in rising order');
+      }
+      last = step;
     }
-    last = toggle;
   }
 
   const state = startReel(setup);
   const end = Math.min(upTo, setup.mostSteps);
   let holding = false;
   let index = 0;
+  let beat = 0;
   while (state.outcome === 'fighting' && state.step < end) {
     while (toggles[index] === state.step) {
       holding = !holding;
@@ -301,7 +402,9 @@ export function replayReel(
     }
     const fish = path.next();
     each?.(state, fish, holding);
-    stepReel(state, setup, fish, holding);
+    const beaten = beats[beat] === state.step;
+    if (beaten) beat++;
+    stepReel(state, setup, fish, holding, beaten);
   }
   return reelResult(state, setup);
 }

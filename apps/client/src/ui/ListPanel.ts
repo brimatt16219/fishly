@@ -1,3 +1,4 @@
+import { keepMoving } from '../effects/auras/picture';
 import {
   GameWindow,
   type Page as Laid,
@@ -51,6 +52,7 @@ export function modelPicture(
         canvas.height = image.height;
       }
       canvas.getContext('2d', { willReadFrequently: true })?.putImageData(image, 0, 0);
+      keepMoving(canvas, image);
     },
     () => undefined,
   );

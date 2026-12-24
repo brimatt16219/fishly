@@ -99,7 +99,23 @@ export { FROST } from './frost.ts';
 export { PERRIN_AT, THAW } from './frostFolk.ts';
 export type * from './frostTypes.ts';
 export {
+  AURA_MOTIONS,
+  type AuraInk,
+  type AuraMotion,
+  BOAT_AURAS,
+  BOAT_WAKES,
+  GEAR_AURA_SHAPES,
+  type GearAura,
+  type GearAuraLayer,
+  type GearAuraShape,
+  LEFT_AURAS,
+  LOOK_AURAS,
+  ROD_AURAS,
+} from './gearAuras.ts';
+export {
   type AltarRules,
+  BAIT_CLASSES,
+  type BaitClass,
   type BenchRules,
   type Drop,
   ENCHANT_POOLS,
@@ -110,9 +126,11 @@ export {
   type MadeKind,
   type NetKind,
   type NetRules,
+  NOTHING_KEPT,
   type Part,
   type Recipe,
   type Relic,
+  type RodKept,
   type StockRules,
   type TrapKind,
   type TrapRules,

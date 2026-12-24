@@ -20742,6 +20742,34 @@
    ]
   },
   {
+   "name": "all-thumbs-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "all-thumbs-rod__0",
+     "triangles": 440,
+     "min": [
+      -0.115,
+      -0.426,
+      -0.315
+     ],
+     "max": [
+      0.115,
+      0.461,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.115,
+      -0.315,
+      0.115,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
    "name": "trap-wicker-pot",
    "group": "traps",
    "sits": "ground",

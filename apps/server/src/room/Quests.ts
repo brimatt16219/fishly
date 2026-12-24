@@ -175,6 +175,11 @@ export class Quests {
     return this.peopleRecord;
   }
 
+  /** How many fish got away from them so far. */
+  get gotAwayCount(): number {
+    return this.lost;
+  }
+
   /** A fish got away. Gives the record to save. */
   gotAway(): QuestRecord {
     this.lost += 1;
