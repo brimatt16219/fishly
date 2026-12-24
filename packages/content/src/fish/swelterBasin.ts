@@ -304,6 +304,7 @@ export const SWELTER_BASIN_FISH: readonly FishSpecies[] = [
         { color: 0xffe0d8, from: 0, to: 0.36, rows: [1, 1] },
         { color: 0x6a1838, from: 0, to: 0.34, rows: [2, 2] },
         { color: 0xffe0d8, from: 0, to: 0.36, rows: [3, 3] },
+        { color: 0x6a1838, from: 0, to: 0.03 },
       ],
       parts: [
         {
