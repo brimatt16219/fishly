@@ -13,7 +13,9 @@ import { GuildSide, type GuildWorld } from '../guild/GuildSide';
 import { AskCard } from '../ui/AskCard';
 import type { ChatPanel } from '../ui/ChatPanel';
 import { EmoteTray } from '../ui/EmoteTray';
+import type { TabLook } from '../ui/GameWindow';
 import { type Here, PEOPLE_PROBLEMS, PeoplePanel, type PlayerAct } from '../ui/PeoplePanel';
+import { type PeopleTab, peopleTabs } from '../ui/peopleTabs';
 import type { SettingsPanel } from '../ui/SettingsPanel';
 import type { TopBar } from '../ui/TopBar';
 import { TradePanel } from '../ui/TradePanel';
@@ -86,9 +88,10 @@ export class SocialSide {
       acts: (player) => this.acts(player),
       finding: () => this.finding?.playerId,
       find: (friend) => this.find(friend),
-      guild: () => {
+      tabs: () => this.tabs(),
+      guild: (tab) => {
         this.people.close();
-        this.guild.panel.open();
+        this.guild.panel.open(tab === 'join' ? 'home' : tab);
       },
       askPast: () => world.askTrade({ type: 'past' }),
       reportTrade: (tradeId, reason) => world.askTrade({ type: 'report', tradeId, reason }),
@@ -101,6 +104,7 @@ export class SocialSide {
     });
     this.guild = new GuildSide({
       ...world,
+      tabs: () => this.tabs(),
       people: (tab) => {
         this.guild.panel.close();
         this.people.open(tab);
@@ -126,6 +130,17 @@ export class SocialSide {
     this.people.close();
     this.guild.panel.close();
     this.emotes.close();
+  }
+
+  /** The tabs of People, which two panels share. */
+  private tabs(): TabLook<PeopleTab>[] {
+    const { asks, gives, guild } = this.guild.panel;
+    return peopleTabs({
+      rank: guild?.rank,
+      friendAsks: this.people.waiting,
+      guildAsks: asks,
+      gifts: gives,
+    });
   }
 
   /** Something waits on the People button: an ask, an invitation, a prize. */

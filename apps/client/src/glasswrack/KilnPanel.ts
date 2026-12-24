@@ -9,7 +9,8 @@ import {
   kilnPrice,
   shapeOf,
 } from '@fishly/shared';
-import { coins, ListPanel } from '../ui/ListPanel';
+import type { Kept, TabLook } from '../ui/GameWindow';
+import { coins, type ListPage, ListPanel, type Row } from '../ui/ListPanel';
 
 type Slot = 'fish' | 'part' | 'bait';
 const SLOTS: readonly Slot[] = ['fish', 'part', 'bait'];
@@ -100,72 +101,74 @@ export class KilnPanel extends ListPanel {
     return blow({ kiln: KILN, bobbers: BOBBERS }, { fish: species, partId: part, baitId: bait });
   }
 
-  protected override draw(): void {
+  protected override get kept(): Kept {
+    return { tabs: true, line: true, pinned: 'max(3.7em, 80px)' };
+  }
+
+  protected override draw(): ListPage {
     const { bag, outcome } = this;
-    const price = kilnPrice(KILN, this.options.quests());
-    this.panel.append(this.heading('The kiln'));
     if (!bag) {
-      this.panel.append(this.text('Not connected to the game server.'));
-      this.panel.append(this.actions(this.button('Close', () => this.close())));
-      return;
+      return { title: 'The kiln', body: [this.text('Not connected to the game server.')] };
     }
-    this.panel.append(this.drawPreview(outcome, price));
-    if (this.asking) {
-      this.drawAsking(this.asking);
-      return;
-    }
-    this.panel.append(
-      this.tabs(SLOTS, this.tabNames(), this.slot, (slot) => {
-        this.slot = slot;
-      }),
-    );
-    const list = this.listBox();
+    const price = kilnPrice(KILN, this.options.quests());
     const rows = this.rowsOf(this.slot, bag);
-    list.append(...(rows.length > 0 ? rows : [this.text(EMPTY[this.slot])]));
-    this.panel.append(list);
-    if (this.note) this.panel.append(this.text(this.note, 'warning'));
-    else this.panel.append(this.text(SLOT_HINTS[this.slot], 'hint'));
-    const go = this.button('Blow it', () => this.askToBlow(price));
-    go.classList.add('go');
+    const go = this.goButton('Blow it', () => this.askToBlow(price));
     const isOwned = outcome !== undefined && bag.bobbers.includes(outcome.id);
     go.disabled = !outcome || isOwned || bag.coins < price;
-    this.panel.append(
-      this.actions(
-        this.button('Close', () => this.close()),
-        go,
-      ),
-    );
+    return {
+      title: SLOT_NAMES[this.slot],
+      of: 'The kiln',
+      tabs: this.turns(this.slotTabs(), this.slot, (slot) => {
+        this.slot = slot;
+      }),
+      line: isOwned ? 'You have one just like it' : `It costs ${coins(price)}`,
+      purse: bag.coins,
+      pinned: this.drawPreview(outcome),
+      sides: 1,
+      body: rows.length > 0 ? rows : [this.text(EMPTY[this.slot])],
+      hint: SLOT_HINTS[this.slot],
+      foot: [this.closing(), go],
+    };
   }
 
   /** The tabs, each with a mark once something of it is in. */
-  private tabNames(): Record<Slot, string> {
-    const name = (slot: Slot): string => `${SLOT_NAMES[slot]}${this.chosen[slot] ? ' *' : ''}`;
-    return { fish: name('fish'), part: name('part'), bait: name('bait') };
+  private slotTabs(): TabLook<Slot>[] {
+    const pictures = { fish: 'fish', part: 'parts', bait: 'bait' } as const;
+    return SLOTS.map((id) => ({
+      id,
+      name: SLOT_NAMES[id],
+      picture: pictures[id],
+      waiting: this.chosen[id] !== undefined,
+    }));
   }
 
   /** What comes out as things stand: whole once all three are in, and in words until then. */
-  private drawPreview(outcome: Bobber | undefined, price: number): HTMLElement {
+  private drawPreview(outcome: Bobber | undefined): HTMLElement {
     const { species, chosen } = this;
     const color = species && glassOf(KILN, species)?.name;
     const shape = chosen.part && shapeOf(KILN, chosen.part)?.name;
     const heart = chosen.bait && heartOf(KILN, chosen.bait)?.name;
-    const isOwned = outcome !== undefined && this.bag?.bobbers.includes(outcome.id) === true;
     const said = [color, heart, shape].filter(Boolean).join(' ');
-    const name = outcome?.name ?? (said || 'Nothing in it yet');
-    const costs = `${coins(price)}, and what you put in`;
-    const stands = isOwned ? 'You have one just like it.' : costs;
-    const empty = document.createElement('div');
-    empty.className = 'picture empty';
-    const picture = outcome ? this.options.bobberPicture(outcome.id) : empty;
-    const row = this.row(picture, name, [
-      outcome ? outcome.description.replace('You blew this yourself. ', '') : 'Choose all three.',
-      stands,
-    ]);
-    row.classList.add('preview');
-    return row;
+    const box = document.createElement('div');
+    box.className = 'preview';
+    const place = document.createElement('div');
+    place.className = 'place';
+    if (outcome) place.append(this.options.bobberPicture(outcome.id));
+    const words = document.createElement('div');
+    words.append(
+      this.text(outcome?.name ?? (said || 'Nothing in it yet'), 'name'),
+      this.text(
+        outcome
+          ? outcome.description.replace('You blew this yourself. ', '')
+          : 'Choose a fish, a part and a bait.',
+        'label',
+      ),
+    );
+    box.append(place, words);
+    return box;
   }
 
-  private rowsOf(slot: Slot, bag: BagView): HTMLElement[] {
+  private rowsOf(slot: Slot, bag: BagView): Row[] {
     const { fishPicture, stuffPicture } = this.options;
     if (slot === 'fish') {
       // One of each kind, the least of them: all give the same.
@@ -201,7 +204,7 @@ export class KilnPanel extends ListPanel {
     name: string,
     gives: string,
     picture: HTMLElement | undefined,
-  ): HTMLElement {
+  ): Row {
     const isIn = this.chosen[slot] === id;
     const button = this.button(isIn ? 'In' : 'Put in', () => {
       this.chosen[slot] = isIn ? undefined : id;
@@ -214,7 +217,7 @@ export class KilnPanel extends ListPanel {
     button.setAttribute('aria-pressed', String(isIn));
     button.setAttribute('aria-label', `${isIn ? 'Take out' : 'Put in'} ${name}: ${gives}`);
     if (!isIn) button.classList.add('go');
-    return this.row(picture, name, [gives], button);
+    return { key: id, picture, name, details: [gives], buttons: [button] };
   }
 
   private askToBlow(price: number): void {

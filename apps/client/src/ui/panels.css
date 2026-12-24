@@ -1,0 +1,286 @@
+/*
+ * What single windows have of their own, inside the places that every window has
+ * (windows.css). Nothing here may change the size of a window or move its title,
+ * tabs, list or foot.
+ */
+
+/* -------------------------------------------------------------------- the book */
+@media (max-aspect-ratio: 1 / 1) {
+  #book .cells {
+    --cells: 2;
+  }
+}
+@media (min-aspect-ratio: 1 / 1) {
+  #book[data-size="wide"] .cells {
+    --cells: 5;
+  }
+}
+#book .cell {
+  height: calc(var(--row-line) * 2 + 92px);
+  background-clip: padding-box;
+  border-width: calc(var(--px) * 2);
+  border-image: var(--frame-quiet) var(--cut-quiet) / calc(var(--px) * 3) stretch;
+  box-shadow: none;
+}
+#book .cell.caught {
+  border-image: var(--frame-line) var(--cut-line) / calc(var(--px) * 3) stretch;
+}
+/* Mastered: a gold frame on a darker gold page. */
+#book .cell.golden {
+  color: #ffd84a;
+  background-color: #5a4420;
+  border-image: var(--frame-gold) var(--cut-gold) / calc(var(--px) * 3) stretch;
+}
+#book canvas.big {
+  margin: 0 auto 6px;
+  background-color: #2f4a63;
+  background-clip: padding-box;
+  border: calc(var(--px) * 2) solid transparent;
+  border-image: var(--frame-quiet) var(--cut-quiet) / calc(var(--px) * 3) stretch;
+}
+#book canvas.big.golden {
+  background-color: #5a4420;
+  border-image: var(--frame-gold) var(--cut-gold) / calc(var(--px) * 3) stretch;
+}
+#book .rarity {
+  text-align: center;
+}
+#book .title-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) calc(var(--text) * 6);
+  gap: 8px;
+  align-items: center;
+  margin: 6px 8px 6px 0;
+}
+#book .title-words {
+  color: #ffd84a;
+}
+#book .look-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--text) * 5.4), 1fr));
+  gap: 4px;
+  margin: 6px 8px 6px 0;
+}
+/* As high as two lines of the longest look. */
+#book .look-row button {
+  height: calc(var(--text) * 2 + 10px);
+}
+
+/* --------------------------------------------------------- what people say, and notes */
+#notice .said p {
+  margin: 0 8px 8px 0;
+}
+#notice .forecast {
+  margin: 0 8px 10px 0;
+  padding: 0 0 4px;
+  list-style: none;
+  border-bottom: var(--px) solid #2f4a63;
+}
+#notice .forecast li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 0 0 8px;
+}
+#notice .forecast .picture {
+  margin-top: 2px;
+}
+#notice .forecast b {
+  display: block;
+  color: #ffd84a;
+  font-weight: normal;
+}
+#notice .forecast span {
+  color: #b9c8d4;
+}
+#notice .notes {
+  margin: 0 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+#notice .notes li {
+  position: relative;
+  margin: 0 0 8px;
+  padding-left: calc(var(--dot) * 7);
+}
+/* A square pixel or two for a point. */
+#notice .notes li::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--dot) * 4);
+  left: var(--dot);
+  width: calc(var(--dot) * 3);
+  height: calc(var(--dot) * 3);
+  background-color: #e8c25a;
+}
+/* The fish somebody wants, over what they say about it. */
+#notice .wanted {
+  margin: 0 auto 8px;
+}
+/* A fish to pick from one's own: its picture before its name. */
+#notice .with-picture {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+#note-panel textarea {
+  display: block;
+  width: calc(100% - 8px);
+  height: calc(var(--text) * 1.3 * 5);
+  margin: 0 0 8px;
+  padding: 6px 8px;
+  font: inherit;
+  resize: none;
+}
+
+/* --------------------------------------------------------------- making a character */
+.screen .row {
+  margin: 0 0 8px;
+}
+.screen .row > .label {
+  margin-bottom: 2px;
+}
+#looks .swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 34px);
+  gap: 5px;
+}
+#looks .swatch,
+#guild .stepper .swatch {
+  border: var(--px) solid transparent;
+  border-image: var(--frame-chip) var(--cut-chip) / calc(var(--px) * 2) stretch;
+  background-clip: padding-box;
+}
+#looks .swatch {
+  width: 34px;
+  height: 34px;
+  min-height: 34px;
+  padding: 0;
+  box-shadow: inset 0 calc(var(--px) * -2) rgb(16 32 43 / 0.25);
+}
+#looks .swatch[aria-checked="true"] {
+  border-width: calc(var(--px) * 2);
+  border-image: var(--frame-line) var(--cut-line) / calc(var(--px) * 3) stretch;
+}
+
+/* -------------------------------------------------------------------- settings */
+#settings .meter {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px 4.5ch;
+  gap: 6px;
+  align-items: center;
+  margin-right: 8px;
+}
+#settings .steps {
+  display: flex;
+  gap: 3px;
+  box-sizing: border-box;
+  height: 34px;
+  padding: 3px;
+  background-color: #10202b;
+  background-clip: padding-box;
+  border: calc(var(--px) * 2) solid transparent;
+  border-image: var(--frame-line) var(--cut-line) / calc(var(--px) * 3) stretch;
+  cursor: var(--hand);
+}
+#settings .steps span {
+  flex: 1 1 0;
+  background-color: #2f4a63;
+}
+#settings .steps span.on {
+  background-color: #e8c25a;
+}
+#settings .meter .amount {
+  text-align: right;
+}
+
+/* ------------------------------------------------------- the kiln, the wheel, the scales */
+.screen .preview {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 8px;
+  box-sizing: border-box;
+  height: 100%;
+  padding: 4px;
+  overflow: hidden;
+  background-color: #16222f;
+}
+.screen .preview .place {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.screen .preview .name {
+  color: #ffd84a;
+}
+.screen .dial {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  margin: 4px 8px 4px 0;
+}
+.screen .hour,
+.screen .list > .hour {
+  text-align: center;
+}
+#scales .pinned canvas {
+  margin: 0 auto;
+}
+.screen .shown {
+  display: flex;
+  justify-content: center;
+  margin: 6px 0 10px;
+}
+
+/* ----------------------------------------------------------- the guest book, the guild */
+.screen .stickers {
+  --cells: 5;
+}
+.screen .sticker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+}
+.screen .pick.in-twos {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-flow: row;
+}
+.screen .list .choices {
+  display: grid;
+  gap: 4px;
+  margin: 4px 8px 4px 0;
+}
+.screen .list > canvas {
+  margin: 0 auto;
+}
+
+/* --------------------------------------------------------------------- the sea chart */
+#chart .list {
+  box-sizing: border-box;
+  overflow: hidden;
+  scrollbar-gutter: auto;
+  background-color: #163850;
+  background-clip: padding-box;
+  border: calc(var(--px) * 2) solid transparent;
+  border-image: var(--frame-line) var(--cut-line) / calc(var(--px) * 3) stretch;
+}
+#chart .map {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  touch-action: none;
+}
+/* The name of what was pressed, at the thing itself. */
+#chart .at-place {
+  position: absolute;
+  max-width: 90%;
+  padding: 1px 6px 2px;
+  color: #1c2a3a;
+  background-color: #f4ead0;
+  background-clip: padding-box;
+  border: var(--px) solid transparent;
+  border-image: var(--frame-chip) var(--cut-chip) / calc(var(--px) * 2) stretch;
+  pointer-events: none;
+}

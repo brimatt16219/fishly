@@ -7,53 +7,24 @@ import { besidePlayer, clearOf, metresAway, placesAhead } from './SeaMarks';
 import {
   arrowhead,
   CHART_COLORS,
-  chartFrame,
-  chartNumbers,
-  drawChart,
-  leavesOut,
-  nameSpots,
-  nearFrame,
+  ChartSheet,
+  chartSteps,
+  type Known,
   onChart,
-  withPlayer,
+  placePicture,
+  putPlayer,
+  putRose,
+  putSign,
+  viewAt,
 } from './seaChart';
 
 const walk = new WalkMap(SEA_MAP);
 const landAt = (x: number, z: number) => walk.landAt(x, z);
-const all = SEA.places.map((place) => place.id);
+/** The room there is for it, in its own pixels: on a phone held upright, and on a computer. */
+const PHONE = { width: 180, height: 350 };
+const DESKTOP = { width: 390, height: 255 };
 
 describe('the sea chart', () => {
-  const frame = chartFrame(SEA);
-
-  it('fits on a phone held upright, at two CSS pixels to one of its own', () => {
-    expect(frame.width * 2).toBeLessThanOrEqual(340);
-    expect(frame.height * 2).toBeLessThanOrEqual(400);
-  });
-
-  it('draws a place landed on as land, and one not yet as a ring', () => {
-    const cellAt = (visited: readonly string[], x: number, z: number) => {
-      const picture = drawChart(SEA, visited, landAt);
-      const at = onChart(frame, x, z);
-      return picture.cells[at.y * picture.width + at.x];
-    };
-    const reach = SEA.places.find((place) => place.id === 'frostspire-reach');
-    if (!reach) throw new Error('No Reach');
-    // Land of one kind or another, and not the sea or its shallows.
-    const isLand = (colour = 0) => colour >= 5 && colour <= 8;
-    const near = [
-      [104, 42],
-      [120, 62],
-      [-8, 27],
-      [-64, 38],
-      [-60, -60],
-      [-80, -76],
-      [-130, -58],
-    ] as const;
-    const seen = (visited: readonly string[]) =>
-      near.filter(([x, z]) => isLand(cellAt(visited, reach.x + x, reach.z + z))).length;
-    expect(seen(all)).toBeGreaterThan(4);
-    expect(seen(['lanternquay'])).toBe(0);
-  });
-
   /** With the places still to be built where the plan has them (`packages/content/src/planned.ts`). */
   const whole = {
     ...SEA,
@@ -64,86 +35,111 @@ describe('the sea chart', () => {
       ),
     ],
   };
+  const drawnAs = (known: Known, id: string, metres = 8) => {
+    const place = SEA.places.find((one) => one.id === id);
+    if (!place) throw new Error(`No ${id}`);
+    return placePicture(place, landAt, metres, known);
+  };
 
   it.each([
     ['now', SEA],
     ['with every place that is planned', whole],
-  ])('names or numbers each place, none over another: %s', (_when, sea) => {
-    const all = chartFrame(sea);
-    expect(all.width * 2).toBeLessThanOrEqual(340);
-    expect(all.height * 2).toBeLessThanOrEqual(400);
-    // Far out only the large are named, and home, which comes first.
-    const isHome = (id: string) => Number(id === 'lanternquay');
-    const marks = [...sea.places]
-      .filter(({ id, radius }) => !leavesOut(all) || radius >= 60 || isHome(id))
-      .sort((a, b) => isHome(b.id) - isHome(a.id) || b.radius - a.radius)
-      .map(({ name, x, z, radius }) => ({
-        name,
-        ...(name === 'Lanternquay' && { short: 'Home' }),
-        ...onChart(all, x, z),
-        half: Math.max(5, Math.round(radius / all.metres)),
-      }));
-    const spots = nameSpots(marks, all.width, all.height);
-    // Home is always written, and so are the largest, which players find their way by.
-    expect(spots.some(({ text }) => ['Lanternquay', 'Home'].includes(text))).toBe(true);
-    expect(spots.map(({ text }) => text)).toContain('Mistmere Fen');
-    const numbers = spots.map(({ text }) => text).filter((text) => /^\d+$/.test(text));
-    expect(numbers).toEqual(numbers.map((_, i) => `${i + 1}`));
-    expect([...chartNumbers(sea).values()]).toEqual(numbers);
-    spots.forEach((one, i) => {
-      expect(one.x - one.wide / 2).toBeGreaterThanOrEqual(-1);
-      expect(one.x + one.wide / 2).toBeLessThanOrEqual(all.width + 1);
-      for (const other of spots.slice(i + 1)) {
-        if (Math.abs(one.y - other.y) >= 9) continue;
-        expect(Math.abs(one.x - other.x)).toBeGreaterThanOrEqual((one.wide + other.wide) / 2 - 1);
+  ])('shows every place at its first step and has two nearer ones: %s', (_when, sea) => {
+    for (const room of [PHONE, DESKTOP]) {
+      const steps = chartSteps(sea, room.width, room.height);
+      expect(steps).toHaveLength(3);
+      expect(steps).toEqual([...steps].sort((a, b) => b - a));
+      const metres = steps[0] ?? 1;
+      const view = viewAt(sea, { x: 0, z: 0 }, { ...room, metres });
+      for (const place of sea.places) {
+        const { x, y } = onChart(sea, metres, place);
+        expect(x - view.left).toBeGreaterThan(3);
+        expect(y - view.top).toBeGreaterThan(3);
+        expect(x - view.left).toBeLessThan(room.width - 3);
+        expect(y - view.top).toBeLessThan(room.height - 3);
+      }
+    }
+  });
+
+  it('draws no place over another, however small they are drawn', () => {
+    const metres = chartSteps(SEA, PHONE.width, PHONE.height)[0] ?? 8;
+    SEA.places.forEach((one, i) => {
+      for (const other of SEA.places.slice(i + 1)) {
+        const apart = Math.hypot(one.x - other.x, one.z - other.z) / metres;
+        const half = ({ radius }: { radius: number }) => Math.max(6.5, radius / metres);
+        expect(apart, `${one.id} and ${other.id}`).toBeGreaterThan(half(one) + half(other));
       }
     });
   });
 
-  it('has room for every name in the part round the player', () => {
-    for (const { x, z } of whole.places) {
-      const near = nearFrame({ x, z });
-      const beside = whole.places.filter((place) => {
-        const at = onChart(near, place.x, place.z);
-        return at.x >= 4 && at.y >= 4 && at.x < near.width - 4 && at.y < near.height - 4;
-      });
-      expect(beside.length).toBeGreaterThan(0);
-      expect([...chartNumbers(whole, [], near).values()].length).toBeLessThanOrEqual(3);
+  it('draws a place landed on in its colours, and one not yet as one dark shape', () => {
+    for (const { id } of SEA.places) {
+      const colours = (known: Known) => new Set(drawnAs(known, id).sprite.cells);
+      const [landed, seen] = [colours('landed'), colours('seen')];
+      // Nothing, the shape and its rim.
+      expect(seen.size, id).toBe(3);
+      expect(landed.size, id).toBeGreaterThan(3);
+      const dark = [...seen].filter(Boolean);
+      expect(dark.some((colour) => landed.has(colour))).toBe(false);
     }
   });
 
-  it('marks the small places without a name once the sea is too wide for all of them', () => {
-    expect(leavesOut(chartFrame(whole))).toBe(true);
-    const wide = chartFrame(whole);
-    expect(chartNumbers(whole).size).toBeLessThanOrEqual(3);
-    const cellAt = (visited: readonly string[], { x, z }: { x: number; z: number }) => {
-      const picture = drawChart(whole, visited, landAt);
-      const at = onChart(wide, x, z);
-      return picture.cells[at.y * picture.width + at.x];
-    };
-    const sands = whole.places.find(({ id }) => id === 'cinderbloom-beds') ?? { x: 0, z: 0 };
-    expect(cellAt(['lanternquay', 'cinderbloom-beds'], sands)).not.toBe(
-      cellAt(['lanternquay'], sands),
-    );
+  it('gives each place an outline of its own', () => {
+    const shapes = SEA.places.map(({ id }) => drawnAs('seen', id).sprite.cells.join(''));
+    expect(new Set(shapes).size).toBe(shapes.length);
   });
 
-  it('keeps that part still until the player has gone some way', () => {
-    const first = nearFrame({ x: 0, z: 0 });
-    expect(nearFrame({ x: 80, z: -60 }, first)).toBe(first);
-    expect(nearFrame({ x: 200, z: 0 }, first)).not.toBe(first);
-    expect(nearFrame({ x: 0, z: 0 }, chartFrame(SEA))).toEqual(first);
+  it('says of a mist only that it is there', () => {
+    const { cells } = drawnAs('unheard', 'mistmere-fen').sprite;
+    expect(new Set(cells).size).toBe(2);
+  });
+
+  it('keeps a spot on the same pixel however the chart is dragged', () => {
+    const sheet = new ChartSheet(SEA, landAt, () => 'landed', 8);
+    const first = viewAt(SEA, { x: 0, z: 0 }, { width: 100, height: 100, metres: 8 });
+    const next = { ...first, left: first.left + 7, top: first.top - 5 };
+    const [a, b] = [sheet.draw(first), sheet.draw(next)];
+    for (const [x, y] of [
+      [20, 20],
+      [50, 60],
+      [80, 33],
+    ] as const) {
+      expect(b.cells[(y + 5) * 100 + x - 7]).toBe(a.cells[y * 100 + x]);
+    }
+  });
+
+  it('stays over the sea there is when it is dragged away', () => {
+    const size = { width: 100, height: 100, metres: 4 };
+    const far = viewAt(SEA, { x: 9_999, z: 9_999 }, size);
+    expect(viewAt(SEA, { x: 99_999, z: 99_999 }, size)).toEqual(far);
+  });
+
+  it('moves what stands on a small place outwards with it, and leaves the open sea', () => {
+    const place = SEA.places.find(({ id }) => id === 'stopclock');
+    if (!place) throw new Error('No Stopclock');
+    const middle = onChart(SEA, 8, place);
+    const shore = onChart(SEA, 8, { x: place.x + place.radius, z: place.z });
+    expect(shore.x - middle.x).toBeGreaterThan(place.radius / 8 + 2);
+    expect(onChart(SEA, 8, { x: 80, z: -90 })).toEqual({ x: 10, y: -12 });
   });
 
   it('uses only its own colours', () => {
-    const picture = withPlayer(frame, drawChart(SEA, all, landAt), { x: 0, z: 0, facing: 0 });
+    const view = viewAt(SEA, { x: 0, z: 0 }, { ...PHONE, metres: 8 });
+    const picture = new ChartSheet(SEA, landAt, () => 'landed', 8).draw(view);
+    putRose(picture);
+    putSign(picture, 'home', { x: 20, y: 20 });
+    putPlayer(picture, { x: 5, y: 5 }, 0);
     expect(Math.max(...picture.cells)).toBeLessThan(CHART_COLORS.length);
+    expect(Math.min(...picture.cells)).toBeGreaterThan(0);
   });
 
   it('keeps the player on the picture however far out they are', () => {
-    const chart = drawChart(SEA, all, landAt);
-    const far = withPlayer(frame, chart, { x: SEA.reach, z: -SEA.reach, facing: 1 });
-    expect(far.cells).not.toEqual(chart.cells);
-    expect(far.cells.length).toBe(chart.cells.length);
+    const view = viewAt(SEA, { x: 0, z: 0 }, { ...PHONE, metres: 8 });
+    const sheet = new ChartSheet(SEA, landAt, () => 'landed', 8);
+    const [picture, before] = [sheet.draw(view), sheet.draw(view)];
+    putPlayer(picture, { x: 5_000, y: -5_000 }, 1);
+    expect(picture.cells).not.toEqual(before.cells);
+    expect(picture.cells.length).toBe(before.cells.length);
   });
 
   it('turns the arrowhead with the way the player faces', () => {

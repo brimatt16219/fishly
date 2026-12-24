@@ -2,8 +2,9 @@ import { type AquariumRules, FISH, TITLES } from '@fishly/content';
 import type { HallListing, HallProblem, HallRequest, HallView } from '@fishly/shared';
 import { titleWords } from '@fishly/shared';
 import { crestPicture } from './crestPicture';
+import type { Kept } from './GameWindow';
 import { dayWords, HALL_PROBLEMS } from './hallWords';
-import { ListPanel } from './ListPanel';
+import { type ListPage, ListPanel, type Row } from './ListPanel';
 import { stickerPicture } from './stickers';
 
 /** As long as a player's name can be. */
@@ -84,11 +85,12 @@ export class VisitPanel extends ListPanel {
     if (typing && this.search.isConnected) this.search.focus({ preventScroll: true });
   }
 
-  protected override draw(): void {
-    if (this.mode === 'book') this.drawBook();
-    else this.drawHalls();
-    if (this.note) this.panel.append(this.text(this.note, 'warning'));
-    this.panel.append(this.actions(this.button('Close', () => this.close())));
+  protected override get kept(): Kept {
+    return { line: true, ...(this.mode === 'halls' && { pinned: 'max(52px, 2.4em)' }) };
+  }
+
+  protected override draw(): ListPage {
+    return this.mode === 'book' ? this.drawBook() : this.drawHalls();
   }
 
   private look(): void {
@@ -97,80 +99,81 @@ export class VisitPanel extends ListPanel {
     this.request(name ? { type: 'halls', name } : { type: 'halls' });
   }
 
-  private drawHalls(): void {
+  private drawHalls(): ListPage {
     const bar = document.createElement('div');
     bar.className = 'search';
     bar.append(
       this.search,
       this.button('Find', () => this.look()),
     );
-    this.panel.append(this.heading('Visit an aquarium'), bar);
     const { halls, searched } = this;
-    const list = this.listBox();
-    if (!halls) list.append(this.text('Looking...'));
-    else if (halls.length === 0) {
-      list.append(
-        this.text(
-          searched === undefined
-            ? 'No aquarium is open just now.'
-            : `No open aquarium of a player or guild whose name starts with "${searched}".`,
-        ),
-      );
-    } else {
-      for (const { ref, owner, fish, here, guild } of halls) {
-        const go = this.button('Visit', () => this.request({ type: 'visit', ref }));
-        go.setAttribute('aria-label', `Visit ${owner}`);
-        const crest = guild && crestPicture(guild.crest);
-        list.append(
-          this.row(
-            crest,
-            guild ? `Hall of ${owner}` : owner,
-            [
-              `${fish} fish${here ? ', here now' : ''}${guild ? `, of the guild [${guild.tag}]` : ''}`,
-            ],
-            go,
-          ),
-        );
-      }
-    }
-    this.panel.append(list);
+    const none =
+      searched === undefined
+        ? 'No aquarium is open just now.'
+        : `No open aquarium of a player or guild whose name starts with "${searched}".`;
+    return {
+      title: 'Visit an aquarium',
+      line: halls && `${halls.length} open`,
+      pinned: bar,
+      sides: 1,
+      body: !halls
+        ? [this.text('Looking...')]
+        : halls.length === 0
+          ? [this.text(none)]
+          : halls.map(({ ref, owner, fish, here, guild }): Row => {
+              const go = this.button('Visit', () => this.request({ type: 'visit', ref }));
+              go.setAttribute('aria-label', `Visit ${owner}`);
+              return {
+                key: ref,
+                picture: guild && crestPicture(guild.crest),
+                name: guild ? `Hall of ${owner}` : owner,
+                details: [
+                  `${fish} fish${here ? ', here now' : ''}`,
+                  ...(guild ? [`Of the guild [${guild.tag}]`] : []),
+                ],
+                buttons: [go],
+              };
+            }),
+    };
   }
 
-  private drawBook(): void {
+  private drawBook(): ListPage {
     const { hall } = this;
-    this.panel.append(this.heading('Guest book'));
-    if (!hall) return;
+    if (!hall) return { title: 'Guest book', body: [] };
     const { title, species, best } = hall.about;
     const worn = title && titleWords(title, { fish: FISH, titles: TITLES });
     const rarest = FISH.find((entry) => entry.id === best)?.name;
-    this.panel.append(
-      this.text(`${hall.owner}${worn ? `, ${worn}` : ''}`, 'name'),
-      this.text(
-        `Book: ${species} of ${FISH.length} species${rarest ? `. Rarest: ${rarest}` : ''}`,
-        'summary',
-      ),
-    );
-    const list = this.listBox();
+    const body: (Row | HTMLElement)[] = [
+      this.text(`${hall.owner}${worn ? `, ${worn}` : ''}${rarest ? `. Rarest: ${rarest}` : ''}`),
+    ];
     if (hall.maySign) {
       const choices = document.createElement('div');
-      choices.className = 'stickers';
+      choices.className = 'cells stickers';
       for (const { id, name } of this.rules.guestBook.stickers) {
         const button = this.button('', () => this.request({ type: 'sign', sticker: id }));
-        const picture = this.iconPicture(stickerPicture(id));
         button.className = 'sticker';
-        button.append(picture ?? name);
+        button.append(this.iconPicture(stickerPicture(id)) ?? name);
         button.setAttribute('aria-label', `Leave the ${name} sticker`);
         choices.append(button);
       }
-      list.append(this.text('Leave a sticker', 'label'), choices);
+      body.push(this.group('Leave a sticker'), choices);
     }
-    list.append(this.text('Visitors', 'label'));
+    body.push(this.group('Visitors'));
     if (hall.guests.length === 0) {
-      list.append(this.text(hall.mine ? 'Nobody has called yet.' : 'You are the first to call.'));
+      body.push(this.text(hall.mine ? 'Nobody has called yet.' : 'You are the first to call.'));
     }
-    for (const { name, sticker, day } of hall.guests) {
-      list.append(this.row(this.iconPicture(stickerPicture(sticker)), name, [dayWords(day)]));
+    for (const [i, { name, sticker, day }] of hall.guests.entries()) {
+      body.push({
+        key: `${i}`,
+        picture: this.iconPicture(stickerPicture(sticker)),
+        name,
+        details: [dayWords(day)],
+      });
     }
-    this.panel.append(list);
+    return {
+      title: 'Guest book',
+      line: `Book: ${species} of ${FISH.length} species`,
+      body,
+    };
   }
 }

@@ -318,6 +318,19 @@ The download should be small. Target: under 10 MB before the first cast, with ot
 - Visual checks by screenshot at the real internal resolution, in desktop and phone portrait sizes.
 - Frame-time measurement on at least one real mid-range phone for every rendering change.
 
+### Windows
+
+Every panel over the game is a `GameWindow` (`apps/client/src/ui/GameWindow.ts`), and one that lists things is a `ListPanel`. The owner asked for it (task 5.87): a window keeps its size and its parts keep their places, whatever tab is open and whatever the room answers.
+
+- **Three sizes,** and no others: `half` for what is watched while it is open (talk, a tank, the wardrobe), `tall` for lists, which is all of a phone's screen, and `wide` for what is looked at closely (the book, the chart, a trade). They are in `ui/windows.css`, in letters' heights, so they hold at every text size.
+- **A panel hands over a page and never touches the window.** Its `draw()` returns the title, the tabs, one line under them, what is pinned over the list, the list, a hint and the buttons of the foot. `kept` says which of those places the window has. A place is there also while it is empty, and `kept` must not change while the window is open.
+- **A row** is data as well: a picture, a name, a count, details, and buttons at the right end. All rows of a list have one height, three lines of words, and the same columns. What does not fit is cut, and pressing the words shows the whole of it in place of the list, with its buttons in the foot. So put first what matters most. `sides` and `packed` keep room for buttons that only some rows have, or only at times.
+- **Cells,** for things as pictures side by side: a `div` of class `cells` in the body, four to a row on a phone (`--cells` changes it), each a button of class `cell` with a `place` for the picture and a `name` of two lines. The book uses them.
+- **Tabs** are pictures from `ui/tabPictures.ts`, and the name of the chosen one is the title of the page. A new tab needs a drawing whose outline is unlike the others of its window.
+- **A question** (`ask`) and **news** (`say`) have their places too: a question takes the list's, its answers the foot, and news the line of the hint.
+
+`pnpm windows` opens every window on every tab in Chrome, at a phone's size and a computer's, with a poor and a rich made-up player, and fails when a window changes its size, a part of it moves, a row is higher than its neighbours, a button leaves its column or words run out of their box. `--large` tries the largest text as well, `--shots <folder>` keeps a picture of each page, and names (`pnpm windows bag book`) look at those alone. It needs no game server. It is no part of `pnpm check`, which has no browser: run it after changing a panel or its style, and add a new panel to `apps/client/src/tour/windows.ts`.
+
 ## 10. Code hosting and checks
 
 - A private GitHub repository. Private because the server holds the anti-cheat rules.

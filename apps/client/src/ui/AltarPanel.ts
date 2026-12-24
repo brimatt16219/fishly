@@ -15,8 +15,9 @@ import {
   warningLines,
   wornLines,
 } from './altarWords';
+import { coinCount, type Kept } from './GameWindow';
 import { gearIcon } from './gearIcons';
-import { coins, KEPT_SPACE, ListPanel } from './ListPanel';
+import { coins, KEPT_SPACE, type ListPage, ListPanel, type Row } from './ListPanel';
 
 export interface AltarPanelOptions {
   /** Asks the room, which answers and sends a new bag. */
@@ -112,111 +113,113 @@ export class AltarPanel extends ListPanel {
     return RODS.find(({ id }) => id === this.options.rodInUse())?.name ?? 'rod';
   }
 
-  protected override draw(): void {
+  protected override get kept(): Kept {
+    return { line: true };
+  }
+
+  protected override draw(): ListPage {
     const { bag, shown } = this;
-    if (!bag) {
-      this.panel.append(this.heading('Altar'), this.text('Not connected to the game server.'));
-      this.panel.append(this.actions(this.button('Close', () => this.close())));
-      return;
+    if (!bag) return { title: 'Altar', body: [this.text('Not connected to the game server.')] };
+    switch (shown.at) {
+      case 'stone':
+        return this.drawStone(bag);
+      case 'pool':
+        return this.drawPool(shown.relic);
+      case 'give':
+        return this.drawGive(shown.relic);
+      case 'came':
+        return this.drawCame(shown);
+      case 'keeper':
+        return this.drawKeeper(bag);
+      default:
+        return { title: 'The stone listens', body: [this.text('Hush...')], foot: [] };
     }
-    if (shown.at === 'stone') this.drawStone(bag);
-    else if (shown.at === 'pool') this.drawPool(shown.relic);
-    else if (shown.at === 'give') this.drawGive(shown.relic);
-    else if (shown.at === 'came') this.drawCame(shown);
-    else if (shown.at === 'keeper') this.drawKeeper(bag);
-    else this.panel.append(this.heading('The stone listens'), this.text('Hush...'));
   }
 
   // ---------------------------------------------------------------- the stone
 
-  private drawStone(bag: BagView): void {
+  private drawStone(bag: BagView): ListPage {
     const wakes = this.options.wakesIn();
-    this.panel.append(
-      this.heading('Altar'),
-      this.text(
-        wakes > 0
-          ? `The stone sleeps. It wakes at dusk, in ${wakes}${KEPT_SPACE}min.`
-          : 'The stone is awake, until dawn.',
-        'summary',
-      ),
-    );
-    const list = this.listBox();
-    list.append(this.rodRow());
-    for (const relic of RELICS) list.append(this.relicRow(relic, bag, wakes > 0));
-    this.panel.append(list);
-    if (this.note) this.panel.append(this.text(this.note, 'warning'));
-    else this.panel.append(this.text('To give one to another rod, take that rod in hand.', 'hint'));
-    this.panel.append(this.actions(this.button('Close', () => this.close())));
+    return {
+      title: 'Altar',
+      line: wakes > 0 ? `Asleep. Wakes at dusk, in ${wakes}${KEPT_SPACE}min` : 'Awake until dawn',
+      body: [this.rodRow(), ...RELICS.map((relic) => this.relicRow(relic, bag, wakes > 0))],
+      packed: true,
+      hint: 'To give one to another rod, take that rod in hand.',
+    };
   }
 
-  private rodRow(): HTMLElement {
+  private rodRow(): Row {
     const lines = wornLines(this.worn);
     const second = this.worn.second === undefined && this.options.level() >= 100;
-    return this.row(this.options.rod(this.options.rodInUse()), this.rodName, [
-      ...(lines.length > 0 ? lines : ['Wears no enchant']),
-      ...(second ? ['A Star Relic opens its second slot'] : []),
-    ]);
+    return {
+      key: 'rod',
+      picture: this.options.rod(this.options.rodInUse()),
+      name: this.rodName,
+      details: [
+        ...(lines.length > 0 ? lines : ['Wears no enchant']),
+        ...(second ? ['A Star Relic opens its second slot'] : []),
+      ],
+    };
   }
 
-  private relicRow(relic: Relic, bag: BagView, asleep: boolean): HTMLElement {
+  private relicRow(relic: Relic, bag: BagView, asleep: boolean): Row {
     const held = bag.pouch[relic.id] ?? 0;
-    const picture = this.iconPicture(gearIcon(relic.id));
+    const { id, name } = relic;
+    const picture = this.iconPicture(gearIcon(id));
     if (this.options.level() < relic.level) {
-      return this.lockedRow(picture, relic.name, [`The altar takes it from level ${relic.level}`]);
+      const details = [`The altar takes it from level ${relic.level}`];
+      return { key: id, picture, name, count: `x${held}`, details, locked: true };
     }
     const all = ENCHANTS.filter(({ pool }) => pool === relic.pool).length;
-    const left = stillToCome(relic.id, this.hadAlready, this.worn).length;
-    const give = this.button('Give', () => this.turnTo({ at: 'give', relic }));
-    give.classList.add('go');
+    const left = stillToCome(id, this.hadAlready, this.worn).length;
+    const give = this.goButton('Give', () => this.turnTo({ at: 'give', relic }));
     give.disabled = held === 0 || asleep;
-    give.setAttribute('aria-label', `Give a ${relic.name}`);
+    give.setAttribute('aria-label', `Give a ${name}`);
     const see = this.button('See', () => this.turnTo({ at: 'pool', relic }));
-    see.setAttribute('aria-label', `See what a ${relic.name} may bring`);
-    const packs = document.createElement('div');
-    packs.className = 'packs';
-    packs.append(give, see);
-    return this.row(
+    see.setAttribute('aria-label', `See what a ${name} may bring`);
+    return {
+      key: id,
       picture,
-      `${relic.name}   x${held.toLocaleString('en-GB')}`,
-      [`One of the ${POOL_WORDS[relic.pool]}`, `${left} of ${all} still to come`],
-      packs,
-    );
+      name,
+      count: `x${held.toLocaleString('en-GB')}`,
+      details: [`${left} of ${all} still to come`, `One of the ${POOL_WORDS[relic.pool]}`],
+      packs: [give, see],
+    };
   }
 
   /** Every enchant a relic may bring, those still to come first. */
-  private drawPool(relic: Relic): void {
+  private drawPool(relic: Relic): ListPage {
     const left = new Set(stillToCome(relic.id, this.hadAlready, this.worn).map(({ id }) => id));
     const pool = ENCHANTS.filter((one) => one.pool === relic.pool);
     const worn = this.worn[altarSlot(relic.pool)];
-    this.panel.append(
-      this.heading(relic.name),
-      this.text('Nothing comes twice before all of them have come.', 'summary'),
-    );
-    const list = this.listBox();
-    for (const one of pool.filter(({ id }) => left.has(id))) {
-      list.append(this.row(undefined, one.name, enchantLines(one)));
-    }
-    for (const one of pool.filter(({ id }) => !left.has(id))) {
-      const why = one.id === worn ? 'On this rod now' : 'Has come already';
-      list.append(this.lockedRow(undefined, one.name, [...enchantLines(one), why]));
-    }
-    this.panel.append(list);
-    this.panel.append(this.actions(this.button('Back', () => this.turnTo({ at: 'stone' }))));
+    return {
+      title: relic.name,
+      line: `${left.size} of ${pool.length} still to come`,
+      body: [
+        ...pool
+          .filter(({ id }) => left.has(id))
+          .map((one): Row => ({ key: one.id, name: one.name, details: enchantLines(one) })),
+        ...pool
+          .filter(({ id }) => !left.has(id))
+          .map((one): Row => {
+            const why = one.id === worn ? 'On this rod now' : 'Has come already';
+            const details = [why, ...enchantLines(one)];
+            return { key: one.id, name: one.name, details, locked: true };
+          }),
+      ],
+      hint: 'Nothing comes twice before all of them have come.',
+      foot: [this.button('Back', () => this.turnTo({ at: 'stone' }))],
+    };
   }
 
   /** Asked before every relic: it is spent, and what the rod wears is gone for good. */
-  private drawGive(relic: Relic): void {
+  private drawGive(relic: Relic): ListPage {
     const slot = altarSlot(relic.pool);
     const instead = enchantOf(this.worn[slot]);
     const left = stillToCome(relic.id, this.hadAlready, this.worn);
-    this.panel.append(this.heading(`Give a ${relic.name}?`));
-    const list = this.listBox();
     const [what = '', ...lost] = warningLines(relic.id, this.rodName, left, instead);
-    list.append(this.text(what));
-    if (instead) list.append(this.row(undefined, instead.name, enchantLines(instead)));
-    list.append(...lost.map((line) => this.text(line, 'warning')));
-    this.panel.append(list);
-    const give = this.button('Give it', () => {
+    const give = this.goButton('Give it', () => {
       const rodId = this.options.rodInUse();
       this.turnTo({ at: 'listening' });
       this.options.request({
@@ -226,87 +229,90 @@ export class AltarPanel extends ListPanel {
         instead: this.worn[slot] ?? null,
       });
     });
-    give.className = 'go';
-    this.panel.append(
-      this.actions(
-        this.button('Not now', () => this.turnTo({ at: 'stone' })),
-        give,
-      ),
-    );
+    return {
+      title: `Give a ${relic.name}?`,
+      body: [
+        this.text(what),
+        ...(instead ? [{ name: instead.name, details: enchantLines(instead) }] : []),
+        ...lost.map((line) => this.text(line, 'warning')),
+      ],
+      foot: [this.button('Not now', () => this.turnTo({ at: 'stone' })), give],
+    };
   }
 
-  private drawCame({ rodId, enchantId, instead }: Extract<Page, { at: 'came' }>): void {
+  private drawCame({ rodId, enchantId, instead }: Extract<Page, { at: 'came' }>): ListPage {
     const enchant = enchantOf(enchantId);
     const rod = RODS.find(({ id }) => id === rodId)?.name ?? 'rod';
-    const list = this.listBox();
-    if (enchant) list.append(...enchantLines(enchant).map((line) => this.text(line)));
-    list.append(this.text(`Your ${rod} wears it now.`, 'detail'));
     const gone = enchantOf(instead ?? undefined);
-    if (gone) list.append(this.text(`${gone.name} is gone.`, 'detail'));
-    if (enchant?.gives.reel || enchant?.gives.strike) {
-      list.append(
-        this.text('It helps a hand that works the reel. It will not do the work.', 'detail'),
-      );
-    }
-    this.panel.append(this.heading(`It whispers: ${enchant?.name ?? '...'}`), list);
-    this.panel.append(
-      this.actions(
-        this.button('Close', () => this.close()),
-        this.button('Back to the stone', () => this.turnTo({ at: 'stone' })),
-      ),
-    );
+    return {
+      title: enchant?.name ?? '...',
+      line: 'So the stone whispers',
+      body: [
+        ...(enchant ? enchantLines(enchant).map((line) => this.text(line)) : []),
+        this.text(`Your ${rod} wears it now.`, 'label'),
+        ...(gone ? [this.text(`${gone.name} is gone.`, 'label')] : []),
+        ...(enchant?.gives.reel || enchant?.gives.strike
+          ? [this.text('It helps a hand that works the reel. It will not do the work.', 'label')]
+          : []),
+      ],
+      foot: [this.closing(), this.button('Back to the stone', () => this.turnTo({ at: 'stone' }))],
+    };
   }
 
   // ---------------------------------------------------------------- the keeper
 
-  private drawKeeper(bag: BagView): void {
+  private drawKeeper(bag: BagView): ListPage {
     const { keeper } = ALTAR.grotto;
-    const said = keeper.lines[this.line % keeper.lines.length] ?? '';
-    this.panel.append(
-      this.heading(this.options.keeperName),
-      this.text(said, 'hint'),
-      this.text(coins(bag.coins), 'summary'),
-    );
-    const list = this.listBox();
-    for (const relic of RELICS) {
-      const { sold } = relic;
-      if (!sold) continue;
-      const picture = this.iconPicture(gearIcon(relic.id));
-      const name = `${relic.name}   ${coins(sold.price)}`;
-      const does = [`One of the ${POOL_WORDS[relic.pool]}`, `You have ${bag.pouch[relic.id] ?? 0}`];
-      if (this.options.level() < sold.level) {
-        list.append(this.lockedRow(picture, name, [`For sale from level ${sold.level}`]));
-        continue;
-      }
-      const packs = document.createElement('div');
-      packs.className = 'packs';
-      packs.append(
-        ...PACKS.map((count) =>
-          this.buyButton(`Buy ${count}`, `${count} ${relic.name}`, sold.price * count, () =>
-            this.options.request({ type: 'buy', relicId: relic.id, count }),
-          ),
-        ),
-      );
-      list.append(this.row(picture, name, does, packs));
-    }
-    list.append(this.lanternRow(bag));
-    this.panel.append(list);
-    if (this.note) this.panel.append(this.text(this.note, 'warning'));
-    this.panel.append(this.actions(this.button('Close', () => this.close())));
+    return {
+      title: this.options.keeperName,
+      purse: bag.coins,
+      packed: true,
+      body: [...RELICS.flatMap((relic) => this.wareRow(relic, bag)), this.lanternRow(bag)],
+      hint: keeper.lines[this.line % keeper.lines.length],
+    };
   }
 
-  private lanternRow(bag: BagView): HTMLElement {
+  private wareRow(relic: Relic, bag: BagView): Row[] {
+    const { sold, id, name } = relic;
+    if (!sold) return [];
+    const picture = this.iconPicture(gearIcon(id));
+    const count = coinCount(sold.price);
+    if (this.options.level() < sold.level) {
+      const details = [`For sale from level ${sold.level}`];
+      return [{ key: id, picture, name, count, details, locked: true }];
+    }
+    return [
+      {
+        key: id,
+        picture,
+        name,
+        count,
+        details: [`You have ${bag.pouch[id] ?? 0}`, `One of the ${POOL_WORDS[relic.pool]}`],
+        packs: PACKS.map((many) =>
+          this.buyButton(`Buy ${many}`, `${many} ${name}`, sold.price * many, () =>
+            this.options.request({ type: 'buy', relicId: id, count: many }),
+          ),
+        ),
+      },
+    ];
+  }
+
+  private lanternRow(bag: BagView): Row {
     const { id, price } = ALTAR.lantern;
     const lantern = KEY_THINGS.find((one) => one.id === id);
     const name = lantern?.name ?? '';
     const picture = this.iconPicture(gearIcon(id));
     const does = [lantern?.description ?? ''];
-    if (bag.keys.includes(id)) return this.lockedRow(picture, name, [...does, 'Yours']);
-    return this.row(
+    if (bag.keys.includes(id)) {
+      return { key: id, picture, name, count: 'Yours', details: does, locked: true };
+    }
+    return {
+      key: id,
       picture,
-      `${name}   ${coins(price)}`,
-      [...does, `Without it a trip is a candle: ${coins(ALTAR.candle)}`],
-      this.buyButton('Buy', name, price, () => this.options.request({ type: 'lantern' })),
-    );
+      name,
+      count: coinCount(price),
+      details: [`Without it a trip is a candle: ${coins(ALTAR.candle)}`, ...does],
+      packs: [this.buyButton('Buy', name, price, () => this.options.request({ type: 'lantern' }))],
+    };
   }
 }

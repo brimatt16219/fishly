@@ -1,0 +1,655 @@
+import {
+  AQUARIUM,
+  BIRD,
+  DREAMS,
+  FISH,
+  LOOKS,
+  PUZZLES,
+  QUESTS,
+  RAFTMARKET,
+  REQUESTS,
+  RODS,
+  SEA,
+  SEA_MAP,
+  SHOPS,
+  SHRINE,
+  TOWNSFOLK,
+  WEATHER,
+  WEIGHHOUSE,
+} from '@fishly/content';
+import { WalkMap } from '@fishly/shared';
+import { BedPanel } from '../cinderbloom/BedPanel';
+import { NotePanel } from '../desk/NotePanel';
+import { WordPanel } from '../desk/WordPanel';
+import { SMALL } from '../fish/FishPortraits';
+import { KilnPanel } from '../glasswrack/KilnPanel';
+import { QuestLog } from '../quests/QuestLog';
+import { SwapPanel } from '../raft/SwapPanel';
+import { TrapBook } from '../traps/TrapBook';
+import { AltarPanel } from '../ui/AltarPanel';
+import { BagPanel } from '../ui/BagPanel';
+import { BenchPanel } from '../ui/BenchPanel';
+import { BirdPanel } from '../ui/BirdPanel';
+import { BoardPanel } from '../ui/BoardPanel';
+import { BookPanel } from '../ui/BookPanel';
+import { ChartPanel } from '../ui/ChartPanel';
+import { GuildHallPanel } from '../ui/GuildHallPanel';
+import { GuildPanel } from '../ui/GuildPanel';
+import { GEAR_COLORS, gearIcon } from '../ui/gearIcons';
+import { HallPanel } from '../ui/HallPanel';
+import { HaulPanel } from '../ui/HaulPanel';
+import { ListPanel } from '../ui/ListPanel';
+import { LookMaker } from '../ui/LookMaker';
+import { NoticePanel } from '../ui/NoticePanel';
+import { PeoplePanel } from '../ui/PeoplePanel';
+import { peopleTabs } from '../ui/peopleTabs';
+import { paint } from '../ui/pixelArt';
+import { QuestPanel } from '../ui/QuestPanel';
+import { SettingsPanel } from '../ui/SettingsPanel';
+import { ShrinePanel } from '../ui/ShrinePanel';
+import { DEFAULT_SETTINGS } from '../ui/settings';
+import { TradePanel } from '../ui/TradePanel';
+import { VisitPanel } from '../ui/VisitPanel';
+import { WhisperPanel } from '../ui/WhisperPanel';
+import { HandsPanel } from '../works/HandsPanel';
+import { ScalesPanel } from '../works/ScalesPanel';
+import { newWorks } from '../works/state';
+import { guildCards, LONG_NAME, type MadeUp } from './players';
+
+/** One window as a player can open it. `page.ts` goes through its tabs from there. */
+export interface Opening {
+  name: string;
+  open: () => void;
+  /** Buttons that lead to a page behind the first one, by how their words begin. */
+  presses?: readonly string[];
+}
+
+const nothing = (): void => undefined;
+
+/** Where the game would draw a model: an oval of the same size. */
+function oval(width: number, height: number): Promise<ImageData> {
+  const image = new ImageData(width, height);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const [u, v] = [(x + 0.5) / width - 0.5, (y + 0.5) / height - 0.5];
+      if (u * u * 5 + v * v * 8 > 1) continue;
+      image.data.set(v < 0 ? [143, 191, 214, 255] : [79, 132, 168, 255], (y * width + x) * 4);
+    }
+  }
+  return Promise.resolve(image);
+}
+
+function canvasOf(width: number, height: number, scale: number): HTMLElement {
+  const canvas = document.createElement('canvas');
+  canvas.className = 'picture';
+  canvas.width = width;
+  canvas.height = height;
+  canvas.style.width = `${width * scale}px`;
+  canvas.style.height = `${height * scale}px`;
+  void oval(width, height).then((image) => canvas.getContext('2d')?.putImageData(image, 0, 0));
+  return canvas;
+}
+
+const fishPicture = (): HTMLElement => canvasOf(SMALL.shown.width, SMALL.shown.height, 1);
+
+function stuffPicture(id: string): HTMLElement | undefined {
+  const sprite = gearIcon(id);
+  if (!sprite) return undefined;
+  const canvas = document.createElement('canvas');
+  canvas.className = 'picture';
+  const ratio = window.devicePixelRatio;
+  paint(canvas, sprite, GEAR_COLORS, Math.max(1, Math.round(3 * ratio)), ratio);
+  return canvas;
+}
+
+/** The windows that can be told something, by the element each is in. */
+export const speakers = new WeakMap<HTMLElement, { say: (words: string) => void }>();
+
+/** Every window of the game, filled for one made-up player. */
+export function makeWindows(player: MadeUp): Opening[] {
+  const { bag, book, level } = player;
+  const isFull = level > 1;
+  const kept = { read: () => null, write: nothing };
+  const add = <T extends { element: HTMLElement }>(panel: T): T => {
+    document.body.append(panel.element);
+    if (panel instanceof ListPanel) speakers.set(panel.element, panel);
+    return panel;
+  };
+  const deeds = () => ({ level, chests: 3, quests: [] });
+  const traps = new TrapBook({ now: () => Date.now(), kept });
+  traps.hear(player.traps);
+  const log = new QuestLog({
+    quests: QUESTS,
+    puzzles: PUZZLES,
+    requests: REQUESTS,
+    people: TOWNSFOLK.people,
+    carried: () => bag.fish,
+    standing: () => ({ level, visited: player.landed, rods: bag.rods }),
+    kept,
+    now: () => Date.now(),
+  });
+  log.set(player.quests);
+  const [card, otherCard] = guildCards;
+  const longestFish = [...FISH].sort((a, b) => b.name.length - a.name.length)[0];
+  const privacy = {
+    asks: 'anyone',
+    trades: 'anyone',
+    guilds: 'friends',
+    joins: 'friends',
+    online: true,
+    boards: true,
+  } as const;
+  const crowd = isFull
+    ? Array.from({ length: 14 }, (_, i) => ({
+        id: `p${i}`,
+        name: i % 3 === 0 ? LONG_NAME : `Bo${i}`,
+        away: i,
+      }))
+    : [];
+
+  // ------------------------------------------------------ the bag, the book, the quests
+
+  const bagPanel = add(
+    new BagPanel({
+      request: nothing,
+      show: nothing,
+      equip: nothing,
+      rodInUse: () => bag.rods[0],
+      level: () => level,
+      book: () => book,
+      rod: () => oval(40, 40),
+      bobber: () => oval(24, 24),
+      traps,
+      askTrap: nothing,
+      askNet: nothing,
+      trapsNear: () => traps.all.slice(0, 2),
+      trap: () => oval(28, 28),
+      boat: () => oval(40, 40),
+      callBoat: nothing,
+      boatOut: () => bag.boats[0],
+      deeds,
+      quests: { canLead: () => true, lead: nothing },
+      sort: 'newest',
+      sorted: nothing,
+      weather: {
+        sells: () => ['quilted-coat', 'oilskin'],
+        buy: nothing,
+        worn: () => null,
+        wear: nothing,
+        picture: () => oval(24, 40),
+      },
+    }),
+  );
+  bagPanel.update(bag);
+
+  const bookPanel = add(
+    new BookPanel({
+      refresh: nothing,
+      wear: nothing,
+      portrait: () => oval(128, 80),
+      records: nothing,
+      fullest: nothing,
+      bosses: () => player.bosses,
+      partsHeld: () => 12,
+    }),
+  );
+  bookPanel.update({ entries: book } as Parameters<BookPanel['update']>[0]);
+
+  const questPanel = add(
+    new QuestPanel({
+      log,
+      people: TOWNSFOLK.people,
+      prizeThing: () => undefined,
+      picture: fishPicture,
+      coins: () => bag.coins,
+      guided: () => !isFull,
+      landed: () => player.landed,
+      progress: (earn) => ({ have: isFull && earn.by === 'level' ? 9_999 : 3, need: 40 }),
+      title: () => undefined,
+      wear: nothing,
+      followed: nothing,
+      level: () => level,
+      rods: () => bag.rods,
+      askWeek: nothing,
+    }),
+  );
+  questPanel.hearWeek({ type: 'week', view: player.week } as Parameters<QuestPanel['hearWeek']>[0]);
+
+  // ------------------------------------------------------------------- the halls
+
+  const hallPanel = add(
+    new HallPanel({
+      rules: AQUARIUM,
+      request: nothing,
+      bag: () => bag,
+      level: () => level,
+      book: () => book,
+      deeds,
+      decor: () => oval(28, 28),
+    }),
+  );
+  hallPanel.update(player.hall);
+  const guildHall = add(
+    new GuildHallPanel({
+      rules: AQUARIUM,
+      request: nothing,
+      bag: () => bag,
+      decor: () => oval(28, 28),
+    }),
+  );
+  const { name, tag, crest } = card;
+  guildHall.update({
+    ...player.hall,
+    mine: false,
+    guild: { guild: { name, tag, crest, open: true }, may: 'arrange', kept: 3, each: 5 },
+  });
+  const visits = add(new VisitPanel(AQUARIUM, nothing));
+  const halls = isFull
+    ? Array.from({ length: 12 }, (_, i) => ({
+        ref: `h${i}`,
+        owner: i % 2 ? LONG_NAME : 'Bo',
+        fish: 123,
+        here: i % 3 === 0,
+        ...(i % 4 === 0 && { guild: { tag, crest } }),
+      }))
+    : [];
+
+  // --------------------------------------------------------------------- people
+
+  const tabs = () =>
+    peopleTabs({
+      rank: player.guild?.rank,
+      friendAsks: people.waiting,
+      guildAsks: guild.asks,
+      gifts: guild.gives,
+    });
+  const people: PeoplePanel = add(
+    new PeoplePanel({
+      request: nothing,
+      here: () => [...crowd],
+      acts: () => [
+        { label: 'Ask to be friends', press: nothing },
+        { label: 'Ask to trade', why: 'They are too far away', press: nothing },
+        { label: 'Invite to the guild', press: nothing },
+        { label: 'Mute', press: nothing },
+        { label: 'Block', sure: 'Block them?', press: nothing },
+      ],
+      finding: () => undefined,
+      find: nothing,
+      tabs: () => tabs(),
+      guild: nothing,
+      askPast: () => queueMicrotask(() => people.showPast(pastTrades)),
+      reportTrade: nothing,
+    }),
+  );
+  const told = {
+    fish: bag.fish.slice(0, 3),
+    things: bag.baits.slice(0, 2).map(({ id }) => ({ kind: 'bait' as const, id, count: 120 })),
+  };
+  const pastTrades = isFull
+    ? Array.from({ length: 5 }, (_, i) => ({
+        id: `t${i}`,
+        at: Date.now() - i * 90_000_000,
+        ...(i !== 2 && { name: LONG_NAME }),
+        gave: told,
+        got: told,
+      }))
+    : [];
+  people.update({
+    type: 'people',
+    friends: crowd.slice(0, 9).map(({ id, name }, i) => ({
+      id: `friend-${id}`,
+      name,
+      where: (['here', 'elsewhere', 'away'] as const)[i % 3] ?? 'away',
+      joins: i % 3 === 1,
+      ...(i % 3 === 0 && { playerId: id }),
+    })),
+    asks: isFull ? [{ id: 'a', name: LONG_NAME }] : [],
+    sent: isFull ? [{ id: 's', name: 'Marigold' }] : [],
+    privacy: { ...privacy },
+  });
+
+  const guild: GuildPanel = add(
+    new GuildPanel({
+      request: nothing,
+      tabs: () => tabs(),
+      people: nothing,
+      level: () => level,
+      coins: () => bag.coins,
+      isKnown: () => true,
+      fishPicture,
+      owns: (id) => id.length % 2 === 0,
+      chat: nothing,
+    }),
+  );
+  guild.heard({
+    type: 'guild',
+    guild: player.guild,
+    invites: player.guild ? [] : [{ id: 'i', guild: otherCard, from: LONG_NAME }],
+    asked: [],
+    things: [],
+    earned: 0,
+  });
+
+  const trade = add(
+    new TradePanel({
+      request: nothing,
+      bag: () => bag,
+      fish: () => oval(SMALL.shown.width, SMALL.shown.height),
+      bobber: () => oval(24, 24),
+    }),
+  );
+  const side = (count: number) => ({
+    fish: bag.fish.slice(0, count),
+    things: bag.baits
+      .slice(0, 1)
+      .map(({ id }) => ({ kind: 'bait' as const, id, count: 120, worth: 1_234_567 })),
+    worth: isFull ? 1_234_567 : 0,
+    agreed: false,
+  });
+  const dealt = (stage: 'offering' | 'review') => (): void => {
+    trade.end();
+    trade.update({
+      type: 'trade',
+      stage,
+      name: LONG_NAME,
+      version: 1,
+      mine: side(4),
+      theirs: side(2),
+      wait: 0,
+      warnings: isFull ? ['lopsided', 'same species'] : [],
+      changed: [],
+      taken: false,
+    });
+  };
+
+  const boards = add(new BoardPanel(nothing));
+  const board = (asked: Parameters<BoardPanel['open']>[0]) => (): void => {
+    boards.open(asked);
+    boards.heard({
+      type: 'board',
+      asked,
+      rows: isFull
+        ? Array.from({ length: 30 }, (_, i) => ({
+            place: i + 1,
+            name: i % 2 ? LONG_NAME : 'Bo',
+            tag,
+            value: 1_234_567 - i * 777,
+            ...(i === 4 && { mine: true as const }),
+          }))
+        : [],
+      beyond: false,
+      closed: '2026-11',
+      checking: false,
+    });
+  };
+
+  // ------------------------------------------------------- places with a window of their own
+
+  const bench = add(
+    new BenchPanel({
+      request: nothing,
+      level: () => level,
+      book: () => book,
+      deeds,
+      picture: ({ makes }) => stuffPicture(makes.id) ?? canvasOf(28, 28, 2),
+      made: nothing,
+    }),
+  );
+  bench.update(bag);
+  const altar = add(
+    new AltarPanel({
+      request: nothing,
+      level: () => level,
+      rodInUse: () => bag.rods[0] ?? '',
+      rod: () => canvasOf(40, 40, 2),
+      wakesIn: () => 0,
+      keeperName: 'Enid Marrow',
+    }),
+  );
+  altar.update(bag);
+  const shrine = add(new ShrinePanel(SHRINE, WEATHER, nothing));
+  shrine.setBag(bag);
+  const whisper = add(
+    new WhisperPanel({
+      knows: ({ quest }) => isFull || quest === undefined,
+      dreamt: () => (isFull ? [DREAMS.words[0]?.id ?? ''] : []),
+      now: () => (isFull ? DREAMS.words[1]?.id : undefined),
+      whisper: nothing,
+    }),
+  );
+  const bird = add(
+    new BirdPanel({
+      bird: () => ({
+        has: 'own',
+        name: isFull ? (BIRD.names[0] ?? '') : '',
+        look: BIRD.looks[0]?.id ?? '',
+        looks: BIRD.looks.slice(0, isFull ? 3 : 1).map(({ id }) => id),
+        out: isFull,
+        brought: isFull ? 1_234 : 0,
+        left: 3,
+        next: null,
+      }),
+      minutes: () => 12,
+      page: () => 3,
+      picture: () => oval(28, 28),
+      ask: nothing,
+      isTouch: () => false,
+    }),
+  );
+  const haul = add(new HaulPanel({ picture: fishPicture, baitAgain: nothing }));
+  const landed = (isFull ? bag.fish.slice(0, 8) : []).map((fish, i) => ({
+    ...fish,
+    xp: 12,
+    clean: false,
+    isNew: i % 2 === 0,
+    ...(i % 3 === 0 && { tier: 3 }),
+  }));
+  const bed = add(
+    new BedPanel({
+      ask: nothing,
+      bed: () => (isFull ? null : { fishId: FISH[0]?.id ?? '', flower: '', left: 5_000_000 }),
+      picture: fishPicture,
+    }),
+  );
+  bed.update(bag);
+  const kiln = add(
+    new KilnPanel({
+      ask: nothing,
+      quests: () => [],
+      fishPicture,
+      stuffPicture,
+      bobberPicture: () => canvasOf(24, 24, 3),
+    }),
+  );
+  kiln.update(bag);
+  const swaps = add(
+    new SwapPanel({
+      request: nothing,
+      stay: () => 3,
+      notice: () => ({ next: 'the Whistling Arches', left: 1_200 }),
+      picture: () => canvasOf(28, 28, 2),
+      swapped: nothing,
+    }),
+  );
+  swaps.setBag(bag);
+  const works = { ...newWorks(), hasHands: true };
+  const hands = add(new HandsPanel(works, () => 14, nothing, nothing));
+  const scales = add(
+    new ScalesPanel({
+      rules: WEIGHHOUSE,
+      state: works,
+      best: () => 1_234_567,
+      heaviest: () => 40_000,
+      lay: nothing,
+      askBoard: nothing,
+      openBoard: nothing,
+      picture: fishPicture,
+      seconds: () => 0,
+    }),
+  );
+  scales.setBag(bag);
+
+  // ------------------------------------------------------- the chart, looks, settings, words
+
+  const walk = new WalkMap(SEA_MAP);
+  const chart = add(
+    new ChartPanel({ sea: SEA, landAt: (x, z) => walk.landAt(x, z), visitors: () => [] }),
+  );
+  const ratio = window.devicePixelRatio;
+  chart.setPixel(Math.max(1, Math.round(2 * ratio)), ratio);
+  chart.setVisited(player.landed, isFull ? [] : ['mistmere-fen']);
+  const looks = add(
+    new LookMaker({ preview: nothing, turn: nothing, submit: () => Promise.resolve(undefined) }),
+  );
+  const settings = add(
+    new SettingsPanel(DEFAULT_SETTINGS, {
+      changed: nothing,
+      quality: nothing,
+      doors: nothing,
+      privacy: nothing,
+      note: nothing,
+      rules: nothing,
+    }),
+  );
+  settings.setDoors(true);
+  settings.setPrivacy({ ...privacy });
+  const notice = add(new NoticePanel());
+  const note = add(new NotePanel({ send: () => true }));
+  const word = add(new WordPanel(nothing));
+  const talkers = [...TOWNSFOLK.people].sort(
+    (a, b) => b.lines.join('').length - a.lines.join('').length,
+  );
+  const [wordy] = talkers;
+  const terse = talkers.at(-1);
+
+  return [
+    { name: 'bag', open: () => bagPanel.open('bag') },
+    { name: 'merchant', open: () => bagPanel.open('merchant') },
+    ...SHOPS.rodShops.map((shop, i) => ({
+      name: `shop-${i}`,
+      open: () => bagPanel.open('shop', shop),
+    })),
+    { name: 'bait-stall', open: () => bagPanel.open('bait') },
+    { name: 'boatyard', open: () => bagPanel.open('boatyard') },
+    { name: 'dock', open: () => bagPanel.open('dock') },
+    { name: 'weather-stall', open: () => bagPanel.open('weather') },
+    { name: 'book', open: () => bookPanel.open() },
+    { name: 'book-fish', open: () => bookPanel.open(longestFish?.id) },
+    { name: 'quests', open: () => questPanel.open() },
+    { name: 'tank', open: () => hallPanel.openTank(player.hall.tanks[0]?.id ?? '') },
+    { name: 'keeper', open: () => hallPanel.openKeeper() },
+    { name: 'guild-tank', open: () => guildHall.openTank(player.hall.tanks[0]?.id ?? '') },
+    { name: 'guild-desk', open: () => guildHall.openDesk() },
+    {
+      name: 'visits',
+      open: () => {
+        visits.openHalls();
+        visits.list(halls, undefined);
+      },
+    },
+    {
+      name: 'guest-book',
+      open: () => {
+        visits.update(player.hall);
+        visits.openBook();
+      },
+    },
+    { name: 'people', open: () => people.open('here'), presses: ['Past trades'] },
+    {
+      name: 'person',
+      open: () => people.openAt(crowd[0] ?? { id: 'gone', name: 'Bo', away: 0 }),
+      presses: ['Report'],
+    },
+    {
+      name: 'guild',
+      open: () => {
+        guild.open();
+        guild.heard({ type: 'list', guilds: [...guildCards] });
+      },
+      presses: isFull ? [] : ['Look at'],
+    },
+    { name: 'clerk', open: () => guild.open('clerk') },
+    { name: 'trade', open: dealt('offering') },
+    { name: 'trade-review', open: dealt('review') },
+    { name: 'board-books', open: board({ type: 'books' }) },
+    { name: 'board-guilds', open: board({ type: 'guilds', board: 'rating' }) },
+    { name: 'bench', open: () => bench.open(), presses: ['Make'] },
+    { name: 'altar', open: () => altar.openStone(), presses: ['See', 'Give'] },
+    {
+      name: 'altar-came',
+      open: () => {
+        altar.openStone();
+        altar.came(RODS[3]?.id ?? '', Object.values(bag.enchants)[0]?.first ?? '', null);
+      },
+    },
+    { name: 'altar-keeper', open: () => altar.openKeeper() },
+    {
+      name: 'shrine',
+      open: () => {
+        shrine.open();
+        shrine.hear({
+          type: 'shrine',
+          wishes: SHRINE.wishes.map(({ id }, i) =>
+            i % 3 === 1 ? { id, problem: 'coins', seconds: 3_000 } : { id, minutes: 12 },
+          ),
+          stir: { full: 0.62, gifts: 2 },
+        } as Parameters<ShrinePanel['hear']>[0]);
+      },
+      presses: ['Wish for'],
+    },
+    { name: 'whisper', open: () => whisper.open() },
+    { name: 'bird', open: () => bird.open() },
+    { name: 'haul', open: () => haul.open(landed, { traps: 2, left: 3, mayBait: true }) },
+    { name: 'bed', open: () => bed.open() },
+    { name: 'kiln', open: () => kiln.open() },
+    { name: 'swaps', open: () => swaps.open(RAFTMARKET.swaps[0]?.person ?? '') },
+    { name: 'hands', open: () => hands.open() },
+    { name: 'scales', open: () => scales.openBowl() },
+    { name: 'counter', open: () => scales.openCounter(), presses: ['Weigh'] },
+    { name: 'chart', open: () => chart.open({ x: 0, z: 40, facing: 1 }) },
+    { name: 'looks-create', open: () => looks.open('create', LOOKS.starting) },
+    {
+      name: 'wardrobe',
+      open: () =>
+        looks.open('wardrobe', LOOKS.starting, {
+          remake: false,
+          progress: () => ({ have: 0, need: 9 }),
+        }),
+    },
+    { name: 'settings', open: () => settings.open() },
+    {
+      name: 'talk-long',
+      open: () => notice.open(wordy?.name ?? '', wordy?.lines ?? [], wordy?.role),
+    },
+    {
+      name: 'talk-short',
+      open: () => notice.open(terse?.name ?? '', terse?.lines.slice(0, 1) ?? [], terse?.role),
+    },
+    {
+      name: 'talk-choices',
+      open: () =>
+        notice.open(wordy?.name ?? '', wordy?.lines.slice(0, 2) ?? [], wordy?.role, undefined, [
+          { label: 'What do they call that rock over there?', use: nothing, main: true },
+          { label: 'I have something for you: six Dock Sprats', use: nothing },
+          { label: 'Tell me about the weather', use: nothing },
+        ]),
+    },
+    { name: 'notices', open: () => notice.open('Notice board', wordy?.lines ?? []) },
+    { name: 'note', open: () => note.open() },
+    {
+      name: 'word',
+      open: () =>
+        word.open(
+          {
+            id: 'w',
+            kind: 'warning',
+            why: 'rude',
+            said: 'Be kinder to people, please.',
+            at: Date.now(),
+          } as unknown as Parameters<WordPanel['open']>[0],
+          {} as Parameters<WordPanel['open']>[1],
+        ),
+    },
+  ];
+}

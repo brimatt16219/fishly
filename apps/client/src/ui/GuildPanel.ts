@@ -18,6 +18,7 @@ import {
 } from '@fishly/shared';
 import { crestOf } from '../guild/crests';
 import { crestPicture } from './crestPicture';
+import { coinCount, type Kept, type TabLook } from './GameWindow';
 import {
   bountyName,
   clock,
@@ -32,18 +33,28 @@ import {
   phrases,
   RANK_WORDS,
 } from './guildWords';
-import { coins, ListPanel } from './ListPanel';
+import { coins, type Detail, type ListPage, ListPanel, type Row } from './ListPanel';
+import type { GuildTab, PeopleTab } from './peopleTabs';
 
 type Told = Extract<GuildMessage, { type: 'guild' }>;
-type Tab = 'home' | 'members' | 'news' | 'run';
+/** What a page is made of: rows and what stands between them. */
+type Body = (Row | HTMLElement)[];
 
 /** What the panel shows: a player's guild in parts, or how to come to one. */
 type Page =
-  Tab | 'crest' | 'name' | 'found' | 'clerk' | 'heir' | { member: string } | { guild: GuildCard };
+  | GuildTab
+  | 'crest'
+  | 'name'
+  | 'found'
+  | 'clerk'
+  | 'heir'
+  | { member: string }
+  | { guild: GuildCard };
 
 export interface GuildPanelOptions {
   request: (request: GuildRequest) => void;
-  /** Goes to another tab of People. */
+  /** The tabs, which the panel of People shares, and going to one of those there. */
+  tabs: () => TabLook<PeopleTab>[];
   people: (tab: 'here' | 'friends') => void;
   level: () => number;
   coins: () => number;
@@ -104,10 +115,20 @@ export class GuildPanel extends ListPanel {
 
   /** Whether something waits: an invitation, a request, a prize or a gift. */
   get waiting(): boolean {
+    return this.asks > 0 || this.gives;
+  }
+
+  /** Who asks to join the guild, or for a player in none, the guilds that invite them. */
+  get asks(): number {
     const { guild, told } = this;
-    if (!guild) return (told?.invites.length ?? 0) > 0;
-    const asks = guild.asks.some(({ kind }) => kind === 'request');
-    return guild.prizes > 0 || asks || this.giftsToTake(guild).length > 0;
+    if (!guild) return told?.invites.length ?? 0;
+    return guild.asks.filter(({ kind }) => kind === 'request').length;
+  }
+
+  /** Whether the guild has a prize or a gift for the player. */
+  get gives(): boolean {
+    const { guild } = this;
+    return guild !== undefined && (guild.prizes > 0 || this.giftsToTake(guild).length > 0);
   }
 
   /** What the player has from guilds, and the points they have earned for them. */
@@ -128,7 +149,7 @@ export class GuildPanel extends ListPanel {
     return this.options.coins();
   }
 
-  open(at: 'home' | 'clerk' = 'home'): void {
+  open(at: GuildTab | 'clerk' = 'home'): void {
     this.at = at;
     this.found = undefined;
     this.search.value = '';
@@ -206,72 +227,88 @@ export class GuildPanel extends ListPanel {
     if (typing?.isConnected) typing.focus({ preventScroll: true });
   }
 
-  protected override draw(): void {
-    const { guild, at } = this;
-    if (at === 'clerk') this.drawClerk();
-    else if (at === 'found') this.drawFound();
-    else if (typeof at === 'object' && 'guild' in at) this.drawOther(at.guild);
-    else if (!guild) this.drawOut();
-    else if (typeof at === 'object') this.drawMember(guild, at.member);
-    else if (at === 'crest') this.drawCrest();
-    else if (at === 'name') this.drawName(guild);
-    else if (at === 'heir') this.drawHeir(guild);
-    else this.drawIn(guild, at);
+  protected override get kept(): Kept {
+    return { tabs: !this.isAtClerk };
   }
 
-  /** Whether a question waits for its answer; it is drawn, and nothing else. */
-  private drawsQuestion(): boolean {
-    if (!this.asking) return false;
-    this.drawAsking(this.asking);
-    return true;
+  /** With the clerk there are no tabs: it is about founding and buying. */
+  private get isAtClerk(): boolean {
+    return this.at === 'clerk' || this.at === 'found';
+  }
+
+  protected override draw(): ListPage {
+    const { guild, at } = this;
+    if (at === 'clerk') return this.drawClerk();
+    if (at === 'found') return this.drawFound();
+    const chosen: PeopleTab = !guild ? 'join' : typeof at !== 'string' ? 'members' : this.tabOf(at);
+    const tabs = this.turns(this.options.tabs(), chosen, (tab) => {
+      this.fromTop();
+      if (tab === 'here' || tab === 'friends') this.options.people(tab);
+      else this.at = tab === 'join' ? 'home' : tab;
+    });
+    return { ...this.pageOf(guild, at), tabs };
+  }
+
+  /** The tab a page is behind. */
+  private tabOf(at: Extract<Page, string>): GuildTab {
+    return at === 'home' || at === 'members' || at === 'news' ? at : 'run';
+  }
+
+  private pageOf(guild: GuildView | undefined, at: Page): ListPage {
+    if (typeof at === 'object' && 'guild' in at) return this.drawOther(at.guild);
+    if (!guild) return this.drawOut();
+    if (typeof at === 'object') return this.drawMember(guild, at.member);
+    if (at === 'crest') return this.drawCrest();
+    if (at === 'name') return this.drawName(guild);
+    if (at === 'heir') return this.drawHeir(guild);
+    return this.drawIn(guild, this.tabOf(at));
   }
 
   // ------------------------------------------------------------ in no guild
 
-  private drawOut(): void {
-    this.drawTop();
-    const list = this.addList();
+  private drawOut(): ListPage {
     const { told, found, options } = this;
-    const known = new Set<string>();
-    for (const { id, guild, from } of told?.invites ?? []) {
-      known.add(guild.id);
-      list.append(
-        this.card(
-          guild,
-          [`${from} invites you`],
-          this.button('No', () => options.request({ type: 'answer', id, yes: false })),
-          this.go('Join', () => options.request({ type: 'answer', id, yes: true })),
-        ),
-      );
-    }
-    for (const { id, guild } of told?.asked ?? []) {
-      known.add(guild.id);
-      const back = this.button('Take back', () => options.request({ type: 'withdraw', id }));
-      list.append(this.card(guild, ['Waiting for their answer'], back));
-    }
-    if (options.level() < GUILDS.joinLevel) {
-      list.append(this.text(`You can join a guild from level ${GUILDS.joinLevel}.`));
-    }
-    const others = (found ?? []).filter(({ id }) => !known.has(id));
-    if (found && others.length === 0) list.append(this.text('No guild found.'));
-    for (const guild of others) {
-      const more = this.button('Look', () => this.goTo({ guild }));
-      more.setAttribute('aria-label', `Look at ${guild.name}`);
-      list.append(this.card(guild, [], more));
-    }
-    const { level, coins: price } = GUILDS.found;
-    list.append(
-      this.text(
-        `Ida Fairlead, on her square by the harbour lane, founds guilds: from level ${level}, for ${coins(price)}.`,
-      ),
-    );
-    this.panel.append(
+    const body: Body = [
       this.bar(
         this.search,
         this.button('Find', () => this.find()),
       ),
-    );
-    this.drawFoot(this.closing());
+    ];
+    const known = new Set<string>();
+    for (const { id, guild, from } of told?.invites ?? []) {
+      known.add(guild.id);
+      body.push({
+        ...this.card(guild, [`${from} invites you`]),
+        buttons: [
+          this.button('No', () => options.request({ type: 'answer', id, yes: false })),
+          this.goButton('Join', () => options.request({ type: 'answer', id, yes: true })),
+        ],
+      });
+    }
+    for (const { id, guild } of told?.asked ?? []) {
+      known.add(guild.id);
+      const back = this.button('Undo', () => options.request({ type: 'withdraw', id }));
+      back.setAttribute('aria-label', `Take back the ask to ${guild.name}`);
+      body.push({ ...this.card(guild, ['Waiting for their answer']), buttons: [back] });
+    }
+    if (options.level() < GUILDS.joinLevel) {
+      body.push(this.text(`You can join a guild from level ${GUILDS.joinLevel}.`));
+    }
+    const others = (found ?? []).filter(({ id }) => !known.has(id));
+    if (found && others.length === 0) body.push(this.text('No guild found.'));
+    for (const guild of others) {
+      const more = this.button('Look', () => this.goTo({ guild }));
+      more.setAttribute('aria-label', `Look at ${guild.name}`);
+      body.push({ ...this.card(guild, []), buttons: [more] });
+    }
+    const { level, coins: price } = GUILDS.found;
+    return {
+      title: 'Guilds',
+      of: 'People',
+      body,
+      sides: 2,
+      hint: `Ida Fairlead, by the harbour lane, founds guilds: from level ${level}, for ${coins(price)}.`,
+    };
   }
 
   private find(): void {
@@ -280,69 +317,68 @@ export class GuildPanel extends ListPanel {
   }
 
   /** A guild one is not in, with what can be done about it. */
-  private drawOther(guild: GuildCard): void {
-    this.panel.append(this.heading(guild.name));
-    if (this.drawsQuestion()) return;
+  private drawOther(guild: GuildCard): ListPage {
     const { options } = this;
-    const list = this.addList();
-    list.append(
-      this.card(guild, [JOINING_WORDS[guild.joining]]),
-      this.text(`Rating this month: ${number(guild.rating)}`),
-    );
-    const ask = this.go(guild.joining === 'open' ? 'Join' : 'Ask to join', () => {
+    const { name, tag, crest, members, places, words, joining, rating } = guild;
+    const ask = this.goButton(joining === 'open' ? 'Join' : 'Ask to join', () => {
       options.request({ type: 'ask', guildId: guild.id });
       this.goTo('home');
     });
     ask.disabled =
       this.guild !== undefined ||
-      guild.joining === 'closed' ||
-      guild.members >= guild.places ||
+      joining === 'closed' ||
+      members >= places ||
       options.level() < GUILDS.joinLevel;
     const report = this.button('Report', () =>
-      this.ask(`Report the name, tag or crest of ${guild.name}? A person looks at it.`, () =>
+      this.ask(`Report the name, tag or crest of ${name}? A person looks at it.`, () =>
         options.request({ type: 'report', guildId: guild.id, reason: 'rude' }),
       ),
     );
-    this.drawFoot(this.back('home'), report, ask);
+    const shown = document.createElement('div');
+    shown.className = 'shown';
+    shown.append(crestPicture(crest, 5));
+    return {
+      title: name,
+      of: `[${tag}]`,
+      body: [
+        shown,
+        this.text(phrases(words)),
+        this.line('Members', `${members} of ${places}`),
+        this.line('Who may join', JOINING_WORDS[joining]),
+        this.line('Rating this month', number(rating)),
+      ],
+      foot: [this.back('home'), report, ask],
+    };
   }
 
   // ------------------------------------------------------------ in one
 
-  private drawIn(guild: GuildView, at: Tab): void {
-    this.drawTop();
-    this.panel.append(this.card(guild, []));
-    if (this.drawsQuestion()) return;
-    const runs = mayDo(guild.rank, 'invite');
-    const asks = guild.asks.filter(({ kind }) => kind === 'request').length;
-    const tabs: Tab[] = ['home', 'members', 'news', ...(runs ? (['run'] as const) : [])];
-    const tab = tabs.includes(at) ? at : 'home';
-    const names = {
-      home: 'Month',
-      members: 'Members',
-      news: 'News',
-      run: asks > 0 ? `Run (${asks})` : 'Run',
+  private drawIn(guild: GuildView, tab: GuildTab): ListPage {
+    const chat = this.button('Chat', () => {
+      this.close();
+      this.options.chat();
+    });
+    const leave = this.button('Leave', () =>
+      this.ask(this.leaveWords(guild), () => this.options.request({ type: 'leave' })),
+    );
+    const pages: Record<GuildTab, () => ListPage> = {
+      home: () => ({
+        title: guild.name,
+        of: `[${guild.tag}]`,
+        body: [...this.fillMonth(guild)],
+        sides: 1,
+      }),
+      members: () => ({
+        title: 'Members',
+        of: guild.name,
+        body: this.fillMembers(guild),
+        sides: 1,
+      }),
+      news: () => ({ title: 'News', of: guild.name, body: this.fillNews(guild) }),
+      run: () => ({ title: 'Run the guild', body: this.fillRun(guild), sides: 2 }),
     };
-    this.panel.append(
-      this.tabs(tabs, names, tab, (chosen) => {
-        this.at = chosen;
-        this.fromTop();
-      }),
-    );
-    const list = this.addList();
-    if (tab === 'members') this.fillMembers(list, guild);
-    else if (tab === 'news') this.fillNews(list, guild);
-    else if (tab === 'run') this.fillRun(list, guild);
-    else this.fillMonth(list, guild);
-    this.drawFoot(
-      this.button('Chat', () => {
-        this.close();
-        this.options.chat();
-      }),
-      this.button('Leave', () =>
-        this.ask(this.leaveWords(guild), () => this.options.request({ type: 'leave' })),
-      ),
-      this.closing(),
-    );
+    const page = pages[mayDo(guild.rank, 'invite') || tab !== 'run' ? tab : 'home']();
+    return { ...page, foot: [chat, leave, this.closing()] };
   }
 
   private leaveWords({ name, mine, members, rank, successor, heir }: GuildView): string {
@@ -360,52 +396,64 @@ export class GuildPanel extends ListPanel {
     return parts.join(' ');
   }
 
-  private fillMonth(list: HTMLElement, guild: GuildView): void {
+  private fillMonth(guild: GuildView): Body {
     const { left, points } = guild.mine;
-    const more = left > 0 ? `${number(left)} more can count this week` : 'the most for this week';
-    list.append(
-      this.text(monthWords(guild.gifts[0]?.month ?? ''), 'label'),
-      this.line('Rating', number(guild.rating)),
-      this.line('Your points', `${number(points)}, ${more}`),
-    );
-    this.fillBounty(list);
-    this.fillGoal(list, guild);
-    this.fillGifts(list, guild);
-    this.fillSize(list, guild);
+    const more = left > 0 ? `${number(left)} more can count this week` : 'The most for this week';
+    return [
+      this.card(guild, []),
+      this.group(monthWords(guild.gifts[0]?.month ?? '')),
+      { name: 'Rating', count: number(guild.rating), details: ['Of the whole guild, this month'] },
+      { name: 'Your points', count: number(points), details: [more] },
+      ...this.fillBounty(),
+      ...this.fillGoal(guild),
+      ...this.fillGifts(guild),
+      ...this.fillSize(guild),
+    ];
   }
 
-  private fillBounty(list: HTMLElement): void {
+  private fillBounty(): Body {
     const { options } = this;
     const now = Date.now();
     const { fish, points, open, left } = bountyAt(now, GUILDS);
     const tomorrow = bountyAt(now + DAY, GUILDS).fish;
-    const row = this.row(options.fishPicture(fish), bountyName(fish, options.isKnown(fish)), [
-      `${points} points more for each`,
-      open ? `Open for ${moreTime(left)}` : `Opens at ${clock(now + left)}`,
-      `Tomorrow: ${bountyName(tomorrow, options.isKnown(tomorrow))}`,
-    ]);
-    if (open) row.classList.add('lit');
-    list.append(this.text('Bounty', 'label'), row);
+    const until: Detail = {
+      words: open ? `Open for ${moreTime(left)}` : `Opens at ${clock(now + left)}`,
+      as: open ? 'taken' : 'todo',
+    };
+    return [
+      this.group('Bounty'),
+      {
+        key: 'bounty',
+        picture: options.fishPicture(fish),
+        name: bountyName(fish, options.isKnown(fish)),
+        details: [
+          until,
+          `${points} points more for each`,
+          `Tomorrow: ${bountyName(tomorrow, options.isKnown(tomorrow))}`,
+        ],
+      },
+    ];
   }
 
-  private fillGoal(list: HTMLElement, guild: GuildView): void {
+  private fillGoal(guild: GuildView): Body {
     const goal = GUILDS.goals.find(({ id }) => id === guild.goal.id);
-    if (!goal) return;
+    if (!goal) return [];
     const { target, done, mine } = guild.goal;
     const part = goalPart(goal, GUILDS);
-    const take = this.go('Take', () => this.options.request({ type: 'prize' }));
+    const take = this.goButton('Take', () => this.options.request({ type: 'prize' }));
     take.setAttribute('aria-label', 'Take the prize of the goal');
     const yours = mine >= part ? `Your part is done: ${mine}` : `Your part: ${mine} of ${part}`;
-    list.append(
-      this.text("This week's goal", 'label'),
-      this.row(
-        undefined,
-        goal.words.replace('{n}', number(target)),
-        [`${number(Math.min(done, target))} of ${number(target)}`, yours],
-        ...(guild.prizes > 0 ? [take] : []),
-      ),
+    return [
+      this.group("This week's goal"),
+      {
+        key: 'goal',
+        name: goal.words.replace('{n}', number(target)),
+        count: `${number(Math.min(done, target))}`,
+        details: [yours, `The guild: ${number(Math.min(done, target))} of ${number(target)}`],
+        buttons: guild.prizes > 0 ? [take] : [],
+      },
       this.meter(done / target),
-    );
+    ];
   }
 
   /** Gifts of this month and the last that the player may take now. */
@@ -420,53 +468,58 @@ export class GuildPanel extends ListPanel {
     );
   }
 
-  private fillGifts(list: HTMLElement, guild: GuildView): void {
+  private fillGifts(guild: GuildView): Body {
     const [now, before] = guild.gifts;
     const ready = this.giftsToTake(guild);
     const take = (month: string, giftId: string): HTMLButtonElement | undefined =>
       ready.some((one) => one.month === month && one.giftId === giftId)
-        ? this.go('Take', () => this.options.request({ type: 'gift', giftId, month }))
+        ? this.goButton('Take', () => this.options.request({ type: 'gift', giftId, month }))
         : undefined;
-    list.append(this.text('Gifts for each member', 'label'));
+    const body: Body = [this.group('Gifts for each member')];
     for (const gift of GUILDS.gifts) {
       // What waits from last month, first.
       const late = before && take(before.month, gift.id);
-      if (late) list.append(this.row(undefined, giftWords(gift), [monthWords(before.month)], late));
+      if (!late) continue;
+      const details = [monthWords(before.month)];
+      body.push({ key: `late ${gift.id}`, name: giftWords(gift), details, buttons: [late] });
     }
     for (const gift of GUILDS.gifts) {
       const mark = `At a rating of ${number(gift.rating)}`;
       const button = now && take(now.month, gift.id);
-      if (button) list.append(this.row(undefined, giftWords(gift), [mark], button));
-      else {
-        const taken = now?.taken.includes(gift.id);
-        list.append(this.lockedRow(undefined, giftWords(gift), [taken ? 'Taken' : mark]));
-      }
+      const isTaken = now?.taken.includes(gift.id);
+      body.push({
+        key: gift.id,
+        name: giftWords(gift),
+        details: [isTaken ? 'Taken' : mark],
+        ...(button ? { buttons: [button] } : { locked: true }),
+      });
     }
     const { days, points } = GUILDS.taking;
-    list.append(
+    body.push(
       this.text(`They ask for ${days} days in the guild and ${points} points of your own.`),
     );
+    return body;
   }
 
-  private fillSize(list: HTMLElement, guild: GuildView): void {
+  private fillSize(guild: GuildView): Body {
     const next = nextSize(guild.places, GUILDS);
-    list.append(
-      this.text('Size', 'label'),
+    const body: Body = [
+      this.group('Size'),
       this.line(
         'Room for',
         `${guild.places} members, and ${this.fishRoom(guild)} fish in the hall`,
       ),
-    );
-    if (!next) return;
+    ];
+    if (!next) return body;
     if (guild.best < next.rating) {
-      list.append(
+      body.push(
         this.text(
           `Room for ${next.places} asks for a month with a rating of ${number(next.rating)}, and ${coins(next.coins)}. The best month so far: ${number(guild.best)}.`,
         ),
       );
-      return;
+      return body;
     }
-    list.append(
+    body.push(
       this.text(
         `Room for ${next.places}: ${number(guild.purse)} of ${coins(next.coins)} paid in. They never come out again.`,
       ),
@@ -483,7 +536,8 @@ export class GuildPanel extends ListPanel {
       pay.setAttribute('aria-label', `Pay in ${coins(sum)}`);
       return pay;
     });
-    list.append(this.packs(...pays));
+    body.push(this.pick(...pays));
+    return body;
   }
 
   /** How many fish the guild's hall has room for, in the tanks that its size opens. */
@@ -494,26 +548,26 @@ export class GuildPanel extends ListPanel {
       .reduce((sum, { holds }) => sum + holds, 0);
   }
 
-  private fillMembers(list: HTMLElement, guild: GuildView): void {
+  private fillMembers(guild: GuildView): Body {
     const order = ['founder', 'officer', 'member'] as const;
     const roll = [...guild.roll].sort(
       (a, b) =>
         order.indexOf(a.rank) - order.indexOf(b.rank) || Number(b.online) - Number(a.online),
     );
-    for (const member of roll) {
+    const rows = roll.map((member): Row => {
       const { ref, rank, name, here, online, points, mine } = member;
       const where = mine ? 'You' : here ? 'In this sea' : online ? 'Playing' : 'Offline';
-      const words = [RANK_WORDS[rank], where, ...(points ? [`${number(points)} points`] : [])];
-      const row = this.row(undefined, name, [words.join(', ')]);
-      if (online) row.classList.add('online');
-      if (this.acts(guild, member).length > 0) {
-        const more = this.button('More', () => this.goTo({ member: ref }));
-        more.setAttribute('aria-label', `What to do about ${name}`);
-        row.append(more);
-      }
-      list.append(row);
-    }
-    list.append(this.text('The ten with the most points this month show them.'));
+      const more = this.button('More', () => this.goTo({ member: ref }));
+      more.setAttribute('aria-label', `What to do about ${name}`);
+      return {
+        key: ref,
+        name,
+        count: points ? number(points) : undefined,
+        details: [{ words: where, as: online ? 'taken' : 'todo' }, RANK_WORDS[rank]],
+        buttons: this.acts(guild, member).length > 0 ? [more] : [],
+      };
+    });
+    return [...rows, this.text('The ten with the most points this month show them.')];
   }
 
   /** What the player may do about another member. */
@@ -543,43 +597,44 @@ export class GuildPanel extends ListPanel {
     return acts;
   }
 
-  private drawMember(guild: GuildView, ref: string): void {
+  private drawMember(guild: GuildView, ref: string): ListPage {
     const member = guild.roll.find((one) => one.ref === ref);
-    this.panel.append(this.heading(member?.name ?? 'Member'));
-    if (this.drawsQuestion()) return;
-    const list = this.addList();
-    list.classList.add('choices');
-    if (member) list.append(this.text(RANK_WORDS[member.rank]), ...this.acts(guild, member));
-    this.drawFoot(this.back('members'), this.closing());
+    return {
+      title: member?.name ?? 'Member',
+      body: member
+        ? [this.text(RANK_WORDS[member.rank]), this.choicesOf(...this.acts(guild, member))]
+        : [],
+      foot: [this.back('members'), this.closing()],
+    };
   }
 
-  private fillNews(list: HTMLElement, guild: GuildView): void {
-    if (guild.news.length === 0) list.append(this.text('Nothing yet.'));
-    for (const news of guild.news) {
-      list.append(
-        this.row(undefined, newsWords(news), [`${dayWords(news.at)}, ${clock(news.at)}`]),
-      );
-    }
+  private fillNews(guild: GuildView): Body {
+    if (guild.news.length === 0) return [this.text('Nothing yet.')];
+    return guild.news.map((news, i) => ({
+      key: `${i}`,
+      name: newsWords(news),
+      details: [`${dayWords(news.at)}, ${clock(news.at)}`],
+    }));
   }
 
   // ------------------------------------------------------------ running one
 
-  private fillRun(list: HTMLElement, guild: GuildView): void {
+  private fillRun(guild: GuildView): Body {
     const { options } = this;
     const { joining, words } = guild;
     const asks = guild.asks.filter(({ kind }) => kind === 'request');
     const invited = guild.asks.filter(({ kind }) => kind === 'invite');
-    list.append(this.text('Who asks to join', 'label'));
-    if (asks.length === 0) list.append(this.text('Nobody just now.'));
+    const body: Body = [this.group('Who asks to join')];
+    if (asks.length === 0) body.push(this.text('Nobody just now.'));
     for (const { id, name } of asks) {
       const answer = (yes: boolean) => (): void => options.request({ type: 'answer', id, yes });
-      const [no, yes] = [this.button('No', answer(false)), this.go('Yes', answer(true))];
+      const [no, yes] = [this.button('No', answer(false)), this.goButton('Yes', answer(true))];
       no.setAttribute('aria-label', `No to ${name}`);
       yes.setAttribute('aria-label', `Yes to ${name}`);
-      list.append(this.row(undefined, name, [], no, yes));
+      body.push({ key: id, name, buttons: [no, yes] });
     }
-    list.append(
-      this.text('Invite by name', 'label'),
+    body.push(
+      this.group('Invite by name'),
       this.bar(
         this.invited,
         this.button('Invite', () => this.inviteByName()),
@@ -587,22 +642,22 @@ export class GuildPanel extends ListPanel {
     );
     if (invited.length > 0) {
       const names = invited.map(({ name }) => name).join(', ');
-      list.append(this.text(`Invited, and not answered: ${names}`));
+      body.push(this.text(`Invited, and not answered: ${names}`));
     }
-    list.append(
-      this.text('Who may join', 'label'),
+    body.push(
+      this.group('Who may join'),
       this.joiningRow(joining, (chosen) =>
         options.request({ type: 'joining', joining: chosen, words }),
       ),
-      this.text(`What it says of itself, up to ${GUILDS.mostWords}`, 'label'),
+      this.group(`What it says of itself, up to ${GUILDS.mostWords}`),
       this.wordsRow(words, (chosen) =>
         options.request({ type: 'joining', joining, words: chosen }),
       ),
     );
-    if (!mayDo(guild.rank, 'crest')) return;
-    list.append(
-      this.text('For the founder', 'label'),
-      this.packs(
+    if (!mayDo(guild.rank, 'crest')) return body;
+    body.push(
+      this.group('For the founder'),
+      this.choicesOf(
         this.button('Crest', () => {
           this.takeCrest(guild.crest);
           this.goTo('crest');
@@ -615,6 +670,7 @@ export class GuildPanel extends ListPanel {
         this.button('Hand over', () => this.goTo('heir')),
       ),
     );
+    return body;
   }
 
   private inviteByName(): void {
@@ -624,49 +680,43 @@ export class GuildPanel extends ListPanel {
     this.options.request({ type: 'inviteName', name });
   }
 
-  private drawCrest(): void {
-    this.panel.append(this.heading('Crest'));
-    this.fillMaker(this.addList());
-    this.drawFoot(
-      this.back('run'),
-      this.go('Use it', () =>
-        this.options.request({ type: 'crest', crest: crestText(this.crest) }),
-      ),
+  private drawCrest(): ListPage {
+    const use = this.goButton('Use it', () =>
+      this.options.request({ type: 'crest', crest: crestText(this.crest) }),
     );
+    return { title: 'Crest', body: [this.maker()], foot: [this.back('run'), use] };
   }
 
-  private drawName({ name, tag }: GuildView): void {
-    this.panel.append(this.heading('Name and tag'));
-    this.addList().append(
-      this.text(`Now: ${name} [${tag}]. It can change once in ${GUILDS.renameDays} days.`),
-      this.text('Name', 'label'),
-      this.bar(this.name),
-      this.text('Tag', 'label'),
-      this.bar(this.tag),
-      this.typed,
-    );
+  private drawName({ name, tag }: GuildView): ListPage {
     this.checkTyped();
-    this.drawFoot(
-      this.back('run'),
-      this.go('Change', () => this.options.request({ type: 'rename', ...this.typing })),
-    );
+    return {
+      title: 'Name and tag',
+      body: [
+        this.text(`Now: ${name} [${tag}]. It can change once in ${GUILDS.renameDays} days.`),
+        this.group('Name'),
+        this.bar(this.name),
+        this.group('Tag'),
+        this.bar(this.tag),
+        this.typed,
+      ],
+      foot: [
+        this.back('run'),
+        this.goButton('Change', () => this.options.request({ type: 'rename', ...this.typing })),
+      ],
+    };
   }
 
-  private drawHeir({ heir, roll }: GuildView): void {
-    this.panel.append(this.heading('Hand over'));
-    if (this.drawsQuestion()) return;
+  private drawHeir({ heir, roll }: GuildView): ListPage {
     const { options } = this;
-    const list = this.addList();
+    const body: Body = [];
     if (heir) {
-      const back = this.button('Take it back', () =>
-        options.request({ type: 'handOver', ref: null }),
-      );
-      list.append(
-        this.row(undefined, heir.name, [`Leads the guild from ${dayWords(heir.at)}`], back),
-      );
+      const back = this.button('Undo', () => options.request({ type: 'handOver', ref: null }));
+      back.setAttribute('aria-label', 'Take it back');
+      const details = [`Leads the guild from ${dayWords(heir.at)}`];
+      body.push({ key: 'heir', name: heir.name, details, buttons: [back] });
     }
     const days = GUILDS.handOverDays;
-    list.append(
+    body.push(
       this.text(
         `Whoever you choose leads the guild ${days} days later. Everybody can see it, and you can take it back until then.`,
       ),
@@ -679,99 +729,95 @@ export class GuildPanel extends ListPanel {
         ),
       );
       choose.setAttribute('aria-label', `Choose ${name}`);
-      list.append(this.row(undefined, name, [RANK_WORDS[rank]], choose));
+      body.push({ key: ref, name, details: [RANK_WORDS[rank]], buttons: [choose] });
     }
-    this.drawFoot(this.back('run'), this.closing());
+    return { title: 'Hand over', body, sides: 1, foot: [this.back('run'), this.closing()] };
   }
 
   // ------------------------------------------------------------ with the clerk
 
-  private drawClerk(): void {
-    this.panel.append(this.heading('Guild books'));
-    if (this.drawsQuestion()) return;
+  private drawClerk(): ListPage {
     const { guild, options } = this;
-    const list = this.addList();
-    if (!guild) {
-      const { level, coins: price } = GUILDS.found;
-      const found = this.go('Found a guild', () => this.goTo('found'));
-      found.disabled = options.level() < level || this.purse < price;
-      list.append(
-        this.text(
-          `A guild of your own: a name, a tag, a crest, and room for ${GUILDS.sizes[0]?.places ?? 0}. It takes level ${level} and ${coins(price)}.`,
-        ),
-        this.actions(found),
-      );
-    }
-    list.append(this.text('For members', 'label'));
-    for (const { id, name, description, rating, price } of GUILDS.gear) {
-      if (options.owns(id)) {
-        list.append(this.lockedRow(undefined, name, [description, 'Yours']));
-      } else if (!guild || guild.best < rating) {
-        const needs = `${coins(price)}, in a guild that had a month with a rating of ${number(rating)}`;
-        list.append(this.lockedRow(undefined, name, [description, needs]));
-      } else {
-        const buy = this.buyButton('Buy', name, price, () =>
-          this.ask(`Buy the ${name} for ${coins(price)}?`, () =>
-            options.request({ type: 'buy', gearId: id }),
-          ),
-        );
-        list.append(this.row(undefined, `${name}   ${coins(price)}`, [description], buy));
+    const { level, coins: price } = GUILDS.found;
+    const found = this.goButton('Found a guild', () => this.goTo('found'));
+    found.disabled = options.level() < level || this.purse < price;
+    const wares = GUILDS.gear.map(({ id, name, description, rating, price: asks }): Row => {
+      if (options.owns(id)) return { name, count: 'Yours', details: [description], locked: true };
+      const count = coinCount(asks);
+      if (!guild || guild.best < rating) {
+        const words = `In a guild that had a month with a rating of ${number(rating)}`;
+        return { name, count, details: [{ words, as: 'todo' }, description], locked: true };
       }
-    }
-    list.append(
-      this.text('What you buy stays yours, and wears the colours of whichever guild you are in.'),
-    );
-    this.drawFoot(this.closing());
+      const buy = this.buyButton('Buy', name, asks, () =>
+        this.ask(`Buy the ${name} for ${coins(asks)}?`, () =>
+          options.request({ type: 'buy', gearId: id }),
+        ),
+      );
+      return { name, count, details: [description], buttons: [buy] };
+    });
+    return {
+      title: 'Guild books',
+      body: [
+        ...(guild
+          ? []
+          : [
+              this.text(
+                `A guild of your own: a name, a tag, a crest, and room for ${GUILDS.sizes[0]?.places ?? 0}. It takes level ${level} and ${coins(price)}.`,
+              ),
+            ]),
+        this.group('For members'),
+        ...wares,
+      ],
+      sides: 1,
+      hint: 'What you buy stays yours, and wears the colours of whichever guild you are in.',
+      foot: [...(guild ? [] : [found]), this.closing()],
+    };
   }
 
-  private drawFound(): void {
-    this.panel.append(this.heading('A new guild'));
-    if (this.drawsQuestion()) return;
-    const list = this.addList();
-    list.append(
-      this.text('Name', 'label'),
-      this.bar(this.name),
-      this.text('Tag, shown before each name', 'label'),
-      this.bar(this.tag),
-      this.typed,
-      this.text('Crest', 'label'),
-    );
-    this.fillMaker(list);
-    list.append(
-      this.text('Who may join', 'label'),
-      this.joiningRow(this.joining, (joining) => {
-        this.joining = joining;
-        this.render();
-      }),
-      this.text(`What it says of itself, up to ${GUILDS.mostWords}`, 'label'),
-      this.wordsRow(this.words, (words) => {
-        this.words = words;
-        this.render();
-      }),
-    );
+  private drawFound(): ListPage {
     this.checkTyped();
     const { coins: price } = GUILDS.found;
-    this.drawFoot(
-      this.back('clerk'),
-      this.go('Found it', () => {
-        const { name, tag } = this.typing;
-        const wrong = this.wrongWith(name, tag);
-        if (wrong) {
-          this.say(wrong);
-          return;
-        }
-        this.ask(`Found ${name} [${tag}] for ${coins(price)}?`, () =>
-          this.options.request({
-            type: 'found',
-            name,
-            tag,
-            crest: crestText(this.crest),
-            words: this.words,
-            joining: this.joining,
-          }),
-        );
-      }),
-    );
+    const found = this.goButton('Found it', () => {
+      const { name, tag } = this.typing;
+      const wrong = this.wrongWith(name, tag);
+      if (wrong) {
+        this.say(wrong);
+        return;
+      }
+      this.ask(`Found ${name} [${tag}] for ${coins(price)}?`, () =>
+        this.options.request({
+          type: 'found',
+          name,
+          tag,
+          crest: crestText(this.crest),
+          words: this.words,
+          joining: this.joining,
+        }),
+      );
+    });
+    return {
+      title: 'A new guild',
+      body: [
+        this.group('Name'),
+        this.bar(this.name),
+        this.group('Tag, shown before each name'),
+        this.bar(this.tag),
+        this.typed,
+        this.group('Crest'),
+        this.maker(),
+        this.group('Who may join'),
+        this.joiningRow(this.joining, (joining) => {
+          this.joining = joining;
+          this.render();
+        }),
+        this.group(`What it says of itself, up to ${GUILDS.mostWords}`),
+        this.wordsRow(this.words, (words) => {
+          this.words = words;
+          this.render();
+        }),
+      ],
+      foot: [this.back('clerk'), found],
+    };
   }
 
   private get typing(): { name: string; tag: string } {
@@ -817,7 +863,7 @@ export class GuildPanel extends ListPanel {
   }
 
   /** The crest beside rows of arrows for its shape, its symbol and its two colours. */
-  private fillMaker(list: HTMLElement): void {
+  private maker(): HTMLElement {
     const { shapes, symbols, colors } = GUILDS.crest;
     const { shape, symbol, field, mark } = this.making;
     const text = crestText(this.crest);
@@ -835,24 +881,23 @@ export class GuildPanel extends ListPanel {
       this.step('mark', 'Mark', this.swatch(colors[mark] ?? 0), colors.length),
     );
     maker.append(shown, rows);
-    list.append(maker);
+    return maker;
   }
 
   /** One row of the maker: what is chosen, between an arrow to the one before and one to the next. */
   private step(key: keyof Making, label: string, shown: HTMLElement, count: number): HTMLElement {
-    const turn = (by: number) => (): void => {
-      const { making } = this;
-      // Two of the same colour make no crest.
-      do making[key] = (making[key] + by + count) % count;
-      while (making.field === making.mark);
-      this.render();
-    };
-    const row = document.createElement('div');
-    row.className = 'step';
-    const [before, after] = [this.button('<', turn(-1)), this.button('>', turn(1))];
-    before.setAttribute('aria-label', `${label}: the one before`);
-    after.setAttribute('aria-label', `${label}: the next`);
-    row.append(before, shown, after);
+    const row = this.stepper(
+      '',
+      { before: `${label}: the one before`, after: `${label}: the next` },
+      (by) => {
+        const { making } = this;
+        // Two of the same colour make no crest.
+        do making[key] = (making[key] + by + count) % count;
+        while (making.field === making.mark);
+        this.render();
+      },
+    );
+    row.children[1]?.replaceWith(shown);
     return row;
   }
 
@@ -872,45 +917,26 @@ export class GuildPanel extends ListPanel {
     this.render();
   }
 
-  /** The tabs of People, of which this is one. */
-  private drawTop(): void {
-    this.panel.append(
-      this.heading('People'),
-      this.tabs(
-        ['here', 'friends', 'guild'],
-        { here: 'Here', friends: 'Friends', guild: 'Guild' },
-        'guild',
-        (tab) => {
-          if (tab !== 'guild') this.options.people(tab);
-        },
-      ),
-    );
-  }
-
-  private card(
-    { crest, name, tag, members, places, words }: GuildCard,
-    lines: string[],
-    ...buttons: HTMLElement[]
-  ): HTMLElement {
+  private card({ id, crest, name, tag, members, places, words }: GuildCard, lines: string[]): Row {
     const said = phrases(words);
-    return this.row(
-      crestPicture(crest),
-      `${name} [${tag}]`,
-      [`${members} of ${places} members`, ...(said ? [said] : []), ...lines],
-      ...buttons,
-    );
+    return {
+      key: `guild ${id}`,
+      picture: crestPicture(crest),
+      name: `${name} [${tag}]`,
+      details: [...lines, `${members} of ${places} members`, ...(said ? [said] : [])],
+    };
   }
 
-  /** Buttons side by side, as many to a line as fit. */
-  private packs(...buttons: HTMLButtonElement[]): HTMLElement {
+  /** Buttons to choose one from, each as wide as the others. */
+  private pick(...buttons: HTMLButtonElement[]): HTMLElement {
     const box = document.createElement('div');
-    box.className = 'packs';
+    box.className = 'pick';
     box.append(...buttons);
     return box;
   }
 
   private joiningRow(chosen: GuildJoining, choose: (joining: GuildJoining) => void): HTMLElement {
-    return this.packs(
+    return this.pick(
       ...(['open', 'request', 'closed'] as const).map((joining) =>
         this.choice(JOINING_WORDS[joining], joining === chosen, () => choose(joining)),
       ),
@@ -918,7 +944,7 @@ export class GuildPanel extends ListPanel {
   }
 
   private wordsRow(chosen: readonly string[], choose: (words: string[]) => void): HTMLElement {
-    return this.packs(
+    const box = this.pick(
       ...GUILDS.words.map(({ id, words }) => {
         const on = chosen.includes(id);
         const button = this.choice(words, on, () =>
@@ -928,10 +954,13 @@ export class GuildPanel extends ListPanel {
         return button;
       }),
     );
+    // There are many: two to a line.
+    box.classList.add('in-twos');
+    return box;
   }
 
   private choice(label: string, on: boolean, press: () => void): HTMLButtonElement {
-    const button = on ? this.go(label, press) : this.button(label, press);
+    const button = this.button(label, press);
     button.setAttribute('aria-pressed', String(on));
     return button;
   }
@@ -972,28 +1001,7 @@ export class GuildPanel extends ListPanel {
     return bar;
   }
 
-  private addList(): HTMLElement {
-    const list = this.listBox();
-    this.panel.append(list);
-    return list;
-  }
-
-  private go(label: string, press: () => void): HTMLButtonElement {
-    const button = this.button(label, press);
-    button.className = 'go';
-    return button;
-  }
-
   private back(to: Page): HTMLButtonElement {
     return this.button('Back', () => this.goTo(to));
-  }
-
-  private closing(): HTMLButtonElement {
-    return this.button('Close', () => this.close());
-  }
-
-  private drawFoot(...buttons: HTMLButtonElement[]): void {
-    if (this.note) this.panel.append(this.text(this.note, 'warning'));
-    this.panel.append(this.actions(...buttons));
   }
 }

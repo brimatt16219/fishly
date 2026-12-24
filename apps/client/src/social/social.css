@@ -1,41 +1,6 @@
-/* People, the emote tray and the cards on which other players ask for something. Edges come
-   from the first rules of the style sheet in index.html, as everywhere. */
-:is(#people, #guild) .person {
-  display: block;
-  width: calc(100% - 8px);
-  min-height: 44px;
-  margin: 4px 0;
-  text-align: left;
-}
-:is(#people, #guild) .person p {
-  margin: 0;
-}
-:is(#people, #guild) .choices > button {
-  display: block;
-  width: calc(100% - 8px);
-  min-height: 44px;
-  margin: 4px 0;
-  text-align: left;
-}
-:is(#people, #guild) .search {
-  display: flex;
-  gap: 6px;
-  margin: 6px 0;
-}
-:is(#people, #guild) .search input {
-  flex: 1 1 auto;
-  min-width: 0;
-  min-height: 40px;
-  padding: 0 8px;
-  font: inherit;
-}
-:is(#people, #guild) .item {
-  flex-wrap: wrap;
-}
-:is(#people, #guild) .item .words {
-  flex-basis: calc(var(--text) * 7);
-}
-
+/* The emote tray, the cards on which other players ask for something, the trade window, a
+   guild's page and the boards. Edges come from the first rules of the style sheet in
+   index.html, and what every window has from ui/windows.css. */
 #emotes {
   position: fixed;
   z-index: 25;
@@ -115,60 +80,57 @@ body.touch #top .for-keys {
   }
 }
 
-/* The trade window: the whole glass of a phone, and wide on a computer. The list of the
-   player's own things is all that scrolls, and the review. */
-#trade .top {
-  min-height: 44px;
+/* The trade window: both offers over the player's own things, or beside them on a computer. */
+#trade {
+  --offers: calc(var(--text) * 3 + 108px);
 }
-#trade .cross {
-  flex: none;
-  width: 44px;
-  min-height: 44px;
+#trade .beside button {
+  width: 40px;
 }
-#trade .side .line {
+#trade .offers .line {
   display: flex;
-  gap: 8px;
+  gap: 5px;
   align-items: baseline;
+  height: calc(var(--text) * 1.3);
+  overflow: hidden;
   white-space: nowrap;
 }
-#trade .line p {
-  margin: 0;
+#trade .offers .line .worth {
+  flex: 1 1 0;
+  overflow: hidden;
+  color: #b9c8d4;
+  text-overflow: ellipsis;
 }
-#trade .line .detail:nth-child(2) {
-  flex: 1 1 auto;
-}
-#trade .ready {
+#trade .offers .line .ready {
   color: #86d67c;
 }
 #trade .strip {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 3px;
-  margin: 2px 0 6px;
+  margin-bottom: 4px;
 }
 #trade .slot {
-  box-sizing: border-box;
   position: relative;
-  flex: 1 1 0;
-  min-width: 0;
-  height: 48px;
-  min-height: 48px;
-  padding: 0;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: center;
+  height: 48px;
+  min-height: 48px;
+  padding: 0;
   overflow: hidden;
   background-color: #10202b;
-  background-clip: padding-box;
   border: var(--px) solid #2f4a63;
   border-image: none;
   box-shadow: none;
 }
+#trade .about {
+  overflow: hidden;
+  white-space: nowrap;
+}
 #trade .slot.changed {
   border-color: #ffd84a;
-}
-#trade .slot .picture {
-  align-self: center;
-  flex: none;
 }
 #trade .slot small {
   position: absolute;
@@ -176,103 +138,40 @@ body.touch #top .for-keys {
   bottom: 0;
   display: flex;
   gap: 1px;
-  font:
-    var(--text) / 1 Fishly,
-    monospace;
   color: #ffd84a;
+  font: inherit;
+  line-height: 1;
 }
-#trade .slot small canvas {
-  image-rendering: pixelated;
-}
-#trade .under {
-  display: flex;
-  flex-direction: column;
-  flex: 1 1 auto;
-  min-height: 0;
-}
-#trade .list {
-  flex: 1 1 0;
-  max-height: none;
-}
-#trade .panel > .list {
-  flex: 1 1 0;
-}
-#trade .panel > .under {
-  flex: 1 1 auto;
-}
-#trade .under > :not(.list),
-#trade .sides {
-  flex: none;
-}
-#trade .detail {
-  white-space: pre-wrap;
-}
-#trade .panel > .warning {
-  margin: 2px 0;
-  min-height: calc(var(--text) * 1.3);
-}
-#trade .list > p {
-  margin: 2px 8px 2px 0;
-}
-#trade .list > .detail {
-  margin-bottom: 8px;
-}
-#trade .side-title {
-  color: #ffd84a;
-}
-#trade .actions {
-  margin-top: 4px;
-}
-#trade .actions button {
-  min-height: 48px;
-}
-#trade .person {
-  display: block;
-  width: calc(100% - 8px);
-  min-height: 44px;
-  margin: 3px 0;
-  text-align: left;
-}
-#trade .person p {
-  margin: 0;
-}
+/* A phone has no room for a weight in a slot: its card has it. */
 @media (max-aspect-ratio: 1 / 1) {
-  #trade {
-    top: 0;
-    max-height: none;
-    height: 100dvh;
-  }
-  #trade .panel {
-    padding: 6px 10px;
+  #trade .about {
+    display: none;
   }
 }
 @media (min-aspect-ratio: 1 / 1) {
-  #trade {
-    right: 50%;
-    transform: translate(50%, -50%);
-    width: min(820px, calc(100vw - 24px));
-    height: min(620px, calc(100vh - 24px));
-  }
   /* The bag to the left, and the two offers beside it, each in two rows of three. */
   #trade[data-stage="offering"] .panel {
     display: grid;
-    grid-template: auto 1fr auto auto / 1fr 1fr;
+    grid-template: auto auto minmax(0, 1fr) auto auto / minmax(0, 1fr) minmax(0, 1fr);
     column-gap: 16px;
   }
-  #trade[data-stage="offering"] .top,
-  #trade[data-stage="offering"] .panel > .warning,
-  #trade[data-stage="offering"] .panel > .actions {
+  #trade[data-stage="offering"] .panel > * {
     grid-column: 1 / -1;
   }
-  #trade[data-stage="offering"] .sides {
-    grid-area: 2 / 2;
-  }
-  #trade[data-stage="offering"] .under {
+  #trade[data-stage="offering"] .panel > .tabs {
     grid-area: 2 / 1;
   }
+  #trade[data-stage="offering"] .panel > .list {
+    grid-area: 3 / 1;
+  }
+  #trade[data-stage="offering"] .panel > .pinned {
+    grid-area: 2 / 2 / span 2;
+    /* As high as the two rows beside it, whatever the panel says of its height on a phone. */
+    height: auto !important;
+    overflow-y: auto;
+  }
   #trade .strip {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 6px;
   }
   #trade .slot {
@@ -280,8 +179,8 @@ body.touch #top .for-keys {
     align-items: flex-start;
   }
   #trade .slot small {
-    left: 4px;
     right: 4px;
+    left: 4px;
   }
   #trade .about {
     flex: 1 1 auto;
@@ -289,62 +188,16 @@ body.touch #top .for-keys {
     text-align: left;
   }
 }
-/* A phone has no room for it in a slot: its card has the weight and the price. */
-@media (max-aspect-ratio: 1 / 1) {
-  #trade .about {
-    display: none;
-  }
-}
 
-/* A guild's page: the crest beside its name, bars, and the maker of crests. */
-#guild {
-  /* Its four tabs in one row, as the three above them. */
-  --tab: 20%;
-}
-#guild-hall {
-  --tab: 28%;
-}
-#guild .crest,
-#visits .crest {
-  flex: none;
-  align-self: center;
-  margin-right: 6px;
-  image-rendering: pixelated;
-}
-#guild .label {
-  color: #ffd84a;
-  margin: 10px 0 2px;
-}
-#guild .item.lit .words > :nth-child(3) {
-  color: #9be08a;
-}
-#guild .item.online .name::before {
-  content: "";
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  margin-right: 6px;
-  vertical-align: middle;
-  background-color: #6fd06a;
-}
+/* A guild's page: its crest, bars, and the maker of crests. */
 #guild .meter {
   height: 8px;
-  margin: 4px 0 8px;
+  margin: 6px 8px 8px 0;
   background-color: #10202b;
 }
 #guild .meter > div {
   height: 100%;
   background-color: #e8c25a;
-}
-#guild .packs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 4px 0;
-}
-#guild .packs > button {
-  flex: 1 1 auto;
-  min-height: 44px;
 }
 #guild .maker {
   display: flex;
@@ -357,29 +210,18 @@ body.touch #top .for-keys {
   display: flex;
   gap: 10px;
   align-items: flex-end;
+  justify-content: center;
 }
-#guild .rows {
+#guild .maker .rows {
+  display: grid;
   flex: 1 1 200px;
-}
-#guild .step {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  margin: 4px 0;
-}
-#guild .step > button {
-  flex: none;
-  width: 44px;
-  min-height: 44px;
-}
-#guild .step > p {
-  flex: 1 1 auto;
-  margin: 0;
-  text-align: center;
+  gap: 4px;
 }
 #guild .swatch {
-  flex: 1 1 auto;
   height: 24px;
+}
+#guild .stepper .swatch {
+  width: 100%;
 }
 
 /* A guild's tag before a name, over heads and in chat. */
@@ -390,22 +232,18 @@ body.touch #top .for-keys {
   color: #ffd84a;
 }
 #chat .tabs {
-  display: flex;
-  gap: 6px;
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: 2px;
   margin-bottom: 6px;
 }
 #chat .tabs[hidden] {
   display: none;
 }
-#chat .tabs > button {
-  flex: 1 1 0;
-  min-height: 36px;
-  font: inherit;
-}
-#chat .tabs > [aria-selected="true"] {
+#chat .tab[aria-selected="true"] {
   --light: #ffe69a;
   --shade: #b88a34;
-  color: #1c2a3a;
   background-color: #e8c25a;
 }
 #catch .catch-brought {
@@ -420,59 +258,20 @@ body.touch #top .for-keys {
   white-space: normal;
   text-align: center;
 }
-/* On a phone a guild's page and the boards are as tall as they can be with the names above still in sight. */
-@media (max-aspect-ratio: 1 / 1) {
-  #guild.list-panel,
-  #guild-hall.list-panel,
-  #boards.list-panel {
-    max-height: 78vh;
-  }
+/* A board: one line for a name and one for what it is by, and a line over the player's own place. */
+#boards .list {
+  --row: calc(var(--row-line) * 2);
 }
-
-/* A board is one line a row: place, name, and what counts at the end. */
-#boards {
-  --tab: 20%;
+#boards .words .lines {
+  max-height: calc(var(--row-line) * 2);
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
-#boards .standing {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-right: 8px;
-  padding: 4px 2px;
-}
-#boards .standing.mine {
+#boards .item.mine {
   background-color: #2f4a63;
 }
-#boards .standing > b {
-  flex: none;
-  min-width: calc(var(--text) * 1.6);
-  font-weight: normal;
-  color: #b9c8d4;
-  text-align: right;
-}
-#boards .standing > p {
-  margin: 0;
-}
-#boards .standing > p:not(.worth) {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-#boards .standing .detail {
-  display: block;
-  margin: 0;
-}
-#boards .standing > .worth {
-  flex: none;
+#boards .count {
   color: #ffd84a;
-}
-#boards .standing i {
-  font-style: normal;
-  color: #ffd84a;
-}
-#boards .standing .crest {
-  flex: none;
-  image-rendering: pixelated;
 }
 #boards .gap {
   height: 2px;

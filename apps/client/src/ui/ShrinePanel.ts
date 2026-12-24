@@ -1,9 +1,9 @@
 import { FISH, type ShrineRules, VARIANTS, type WeatherRules, type Wish } from '@fishly/content';
 import type { BagFish, BagView, ShrineMessage, ShrineProblem, ShrineRequest } from '@fishly/shared';
 import { fishName, MOST_OFFERED } from '@fishly/shared';
-import { coins, ListPanel } from './ListPanel';
+import { coinCount, type Kept } from './GameWindow';
+import { coins, type ListPage, ListPanel, type Row } from './ListPanel';
 import { PALETTE } from './palette';
-import { rateRow } from './rarity';
 import { weatherIcon } from './weatherIcons';
 
 export const SHRINE_PROBLEMS: Readonly<Record<ShrineProblem, string>> = {
@@ -87,110 +87,125 @@ export class ShrinePanel extends ListPanel {
     this.fromTop();
   }
 
-  protected override draw(): void {
-    if (this.wish) this.drawBowl(this.wish);
-    else this.drawWishes();
+  protected override get kept(): Kept {
+    return { line: true };
   }
 
-  private drawWishes(): void {
-    this.panel.append(
-      this.heading('Offering shrine'),
-      this.text('What you wish for here comes to everybody. It takes coins or fish.', 'hint'),
-    );
-    const list = this.listBox();
-    if (!this.view) list.append(this.text('Listening...'));
+  protected override draw(): ListPage {
+    return this.wish ? this.drawBowl(this.wish) : this.drawWishes();
+  }
+
+  private drawWishes(): ListPage {
+    const rows: Row[] = [];
     const { stir } = this.view ?? {};
     if (stir) {
       const { price } = this.rules.stir;
-      const give = this.button(coins(price), () => {
+      const give = this.button('Give', () => {
         this.choose({ id: 'stir', name: 'The Stir', price });
         this.render();
       });
       give.disabled = stir.gifts <= 0;
-      const full = `${Math.floor(stir.full * 100)}% awake.`;
       const gifts = stir.gifts > 0 ? 'A gift here stirs what sleeps.' : SHRINE_PROBLEMS.full;
-      list.append(this.row(undefined, 'The Stir', [full, gifts], give));
+      rows.push({
+        name: 'The Stir',
+        count: coinCount(price),
+        details: [`${Math.floor(stir.full * 100)}% awake`, gifts],
+        buttons: [give],
+      });
     }
-    for (const wish of this.view ? this.rules.wishes : []) list.append(this.wishRow(wish));
-    this.panel.append(list);
-    if (this.note) this.panel.append(this.text(this.note, 'warning'));
-    this.panel.append(this.actions(this.button('Close', () => this.close())));
+    return {
+      title: 'Offering shrine',
+      purse: this.purse,
+      sides: 1,
+      body: this.view
+        ? [...rows, ...this.rules.wishes.map((wish) => this.wishRow(wish))]
+        : [this.text('Listening...')],
+      hint: 'What you wish for here comes to everybody. It takes coins or fish.',
+    };
   }
 
-  private wishRow(wish: Wish): HTMLElement {
+  private wishRow(wish: Wish): Row {
     const state = this.view?.wishes.find(({ id }) => id === wish.id);
-    const lines: string[] = [];
-    const icon =
+    const { id, name, price } = wish;
+    const picture =
       wish.by === 'hour' ? undefined : this.iconPicture(weatherIcon(wish.weather), PALETTE);
-    if (wish.by !== 'hour') {
-      lines.push(this.weather.kinds.find(({ id }) => id === wish.weather)?.note ?? '');
-    }
+    const about =
+      wish.by === 'hour'
+        ? []
+        : [this.weather.kinds.find((kind) => kind.id === wish.weather)?.note ?? ''];
+    const count = coinCount(price);
     if (state?.problem) {
       const wait = state.seconds ? ` ${minutesWords(state.seconds)} more.` : '';
-      lines.push(`${SHRINE_PROBLEMS[state.problem]}${wait}`);
-      return this.lockedRow(icon, wish.name, lines);
+      const why = `${SHRINE_PROBLEMS[state.problem]}${wait}`;
+      return { key: id, picture, name, count, details: [why, ...about], locked: true };
     }
-    if (state?.minutes) lines.push(`At once, for ${minutesWords(state.minutes * 60)}.`);
-    else if (wish.by === 'rare') lines.push(`Comes at the next ${wish.part} that is free.`);
-    else if (wish.by === 'hour') lines.push('The clock runs on to it.');
-    const give = this.button(coins(wish.price), () => {
+    const when = state?.minutes
+      ? [`At once, for ${minutesWords(state.minutes * 60)}.`]
+      : wish.by === 'rare'
+        ? [`Comes at the next ${wish.part} that is free.`]
+        : wish.by === 'hour'
+          ? ['The clock runs on to it.']
+          : [];
+    const give = this.button('Wish', () => {
       this.choose(wish);
       this.render();
     });
-    give.setAttribute('aria-label', `Wish for ${wish.name}, ${coins(wish.price)}`);
-    return this.row(icon, wish.name, lines, give);
+    give.setAttribute('aria-label', `Wish for ${name}, ${coins(price)}`);
+    return { key: id, picture, name, count, details: [...when, ...about], buttons: [give] };
   }
 
-  private drawBowl({ id, name, price }: NonNullable<ShrinePanel['wish']>): void {
+  private drawBowl({ id, name, price }: NonNullable<ShrinePanel['wish']>): ListPage {
     const { fishWorth } = this.rules;
     const all = [...(this.bag?.fish ?? [])]
       .filter(({ favourite }) => !favourite)
       .sort((a, b) => b.value - a.value);
     const laid = all.filter((fish) => this.laid.has(fish.id));
     const left = coinsLeft(price, laid, fishWorth);
-    this.panel.append(
-      this.heading(name),
-      this.text(
-        'A fish in the bowl is worth twice what the stall would pay. Coins make up the rest.',
-        'hint',
-      ),
-    );
-    const list = this.listBox();
-    if (all.length === 0) list.append(this.text('No fish in your bag to give. Coins will do.'));
-    for (const fish of all) {
-      const on = this.laid.has(fish.id);
-      const species = fishName(fish, { fish: FISH, variants: VARIANTS });
-      const put = this.button(on ? 'Take out' : 'Lay in', () => {
-        if (on) this.laid.delete(fish.id);
-        else this.laid.add(fish.id);
-        this.render();
-      });
-      put.setAttribute('aria-label', `${on ? 'Take out' : 'Lay in'} ${species}`);
-      put.setAttribute('aria-pressed', String(on));
-      // Nothing more is needed once the bowl holds the price: the rest would be given for nothing.
-      put.disabled = !on && (left === 0 || this.laid.size >= MOST_OFFERED);
-      list.append(
-        rateRow(
-          this.row(undefined, species, [`Worth ${coins(fish.value * fishWorth)} here`], put),
-          fish.fishId,
-        ),
-      );
-    }
-    this.panel.append(list);
-    const summary =
-      left === 0 ? 'The fish are enough.' : `${laid.length > 0 ? 'And ' : ''}${coins(left)}.`;
-    this.panel.append(this.text(summary, 'summary'));
-    if (this.note) this.panel.append(this.text(this.note, 'warning'));
     const back = this.button('Back', () => {
       this.choose(undefined);
       this.render();
     });
-    const give = this.button('Offer', () => {
+    const give = this.goButton('Offer', () => {
       this.request({ type: 'offer', wish: id, fish: laid.map((fish) => fish.id) });
     });
-    give.className = 'go';
     give.disabled = left > this.purse;
     if (give.disabled) give.title = SHRINE_PROBLEMS.coins;
-    this.panel.append(this.actions(back, give));
+    return {
+      title: name,
+      line:
+        left === 0
+          ? 'The fish are enough'
+          : `${laid.length > 0 ? 'And ' : ''}${coins(left)} to pay`,
+      purse: this.purse,
+      sides: 1,
+      body:
+        all.length === 0
+          ? [this.text('No fish in your bag to give. Coins will do.')]
+          : all.map((fish) => this.offerRow(fish, left)),
+      hint: 'A fish in the bowl is worth twice what the stall would pay. Coins make up the rest.',
+      foot: [back, give],
+    };
+  }
+
+  private offerRow(fish: BagFish, left: number): Row {
+    const on = this.laid.has(fish.id);
+    const species = fishName(fish, { fish: FISH, variants: VARIANTS });
+    const put = this.button(on ? 'Take out' : 'Lay in', () => {
+      if (on) this.laid.delete(fish.id);
+      else this.laid.add(fish.id);
+      this.render();
+    });
+    put.setAttribute('aria-label', `${on ? 'Take out' : 'Lay in'} ${species}`);
+    put.setAttribute('aria-pressed', String(on));
+    // Nothing more is needed once the bowl holds the price: the rest would be given for nothing.
+    put.disabled = !on && (left === 0 || this.laid.size >= MOST_OFFERED);
+    return {
+      key: fish.id,
+      name: species,
+      fishId: fish.fishId,
+      count: coinCount(fish.value * this.rules.fishWorth),
+      details: ['Its worth here'],
+      buttons: [put],
+    };
   }
 }
