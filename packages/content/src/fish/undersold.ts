@@ -18,7 +18,7 @@ export const UNDERSOLD_FISH: readonly FishSpecies[] = [
     rarity: 'common',
     hint: 'Shut, it is a purse. Open, it is still mostly shut.',
     weight: { min: 0.2, max: 1.5 },
-    pricePerKg: 20,
+    pricePerKg: 17,
     look: {
       length: 0.34,
       depth: 0.66,
@@ -58,7 +58,7 @@ export const UNDERSOLD_FISH: readonly FishSpecies[] = [
     rarity: 'uncommon',
     hint: 'Count it again. It was whole when you threw it in.',
     weight: { min: 0.1, max: 0.9 },
-    pricePerKg: 60,
+    pricePerKg: 51,
     look: {
       length: 0.32,
       depth: 1,
@@ -102,7 +102,7 @@ export const UNDERSOLD_FISH: readonly FishSpecies[] = [
     rarity: 'rare',
     hint: 'It goes round twice, and has a pocket for everything.',
     weight: { min: 1.5, max: 9 },
-    pricePerKg: 15,
+    pricePerKg: 13,
     look: {
       length: 1.25,
       depth: 0.1,
@@ -166,7 +166,7 @@ export const UNDERSOLD_FISH: readonly FishSpecies[] = [
     rarity: 'epic',
     hint: 'It has every wish made down here, and is not telling.',
     weight: { min: 6, max: 40 },
-    pricePerKg: 13,
+    pricePerKg: 11,
     look: {
       length: 0.86,
       depth: 0.68,
