@@ -117,6 +117,7 @@ import {
   type HallMessage,
   HOLD_AT,
   hasOil,
+  hasReached,
   heaviestForStone,
   huntDeeds,
   inside,
@@ -328,6 +329,8 @@ import { DAY_LENGTH_SECONDS, formatHour, HOURS_PER_DAY } from './sky/dayCycle';
 import { createLampLevel, lightNearest } from './sky/lamps';
 import { Sky } from './sky/Sky';
 import { Skyglass } from './skyglass/Skyglass';
+import { smallPlace } from './smallPlaces/look';
+import { SmallPlaces } from './smallPlaces/SmallPlaces';
 import { Actor, seatIn } from './social/Actor';
 import { SocialSide } from './social/SocialSide';
 import { SWELTER_WATER, swelterPlace } from './swelter/look';
@@ -648,7 +651,9 @@ async function start(): Promise<void> {
   if (!drawn) throw new Error('There is nothing to draw');
   const { scene, lamps, plants } = drawn;
   // The character walks up steps and down onto the beach. The gallery is flat.
-  const footing = world ? new Footing(world.ground, world.decks, () => fen?.deck ?? []) : undefined;
+  const footing = world
+    ? new Footing(world.ground, world.decks, () => [...(fen?.deck ?? []), ...(small?.deck ?? [])])
+    : undefined;
   // Walls, deep water and the edges of the dock stop the player, by the same
   // map the room checks moves with. The gallery has no edges.
   const walk = world ? new WalkMap(SEA_MAP) : undefined;
@@ -1298,6 +1303,18 @@ async function start(): Promise<void> {
       })
     : undefined;
   if (lashShow) isles?.group.add(lashShow.group);
+  /** Seven Alone, the Toadstools and the sea marks: what of them moves, or is each player's own. */
+  const small = world
+    ? new SmallPlaces({
+        models,
+        sound: (name, x, z, note) => sound.playAt(name, x, z, note === undefined ? {} : { note }),
+        splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
+        ripple: (x, z) => ripple(x, z),
+        stand: (person, turn) => townsfolk?.stand(person, turn),
+        say: (words, lasts) => say(words, lasts),
+      })
+    : undefined;
+  if (small) isles?.group.add(small.group);
   /** The mirror of Skyglass Flats with the shadows on it, and the inside of the wreck. */
   const skyglass = world ? new Skyglass(pipeline.reflection) : undefined;
   const hold = world ? new HoldShow(models, sparks) : undefined;
@@ -2248,6 +2265,8 @@ async function start(): Promise<void> {
   };
   /** Whether a line thrown from where the player stands would land in water here. */
   const isOpenWater = (x: number, z: number): boolean => {
+    // The net that a letter is for is as good as water.
+    if (small?.takesLetter(x, z)) return true;
     if (!works.isThere(walk?.waterAt(x, z))) return false;
     const level = poolLevel(x, z);
     const ground = groundAt(x, z);
@@ -3330,6 +3349,7 @@ async function start(): Promise<void> {
       bell: bell.holds(seconds),
       breath: ledgesHold(BREATH, sky.hour),
       awake: bossShow?.ithmere.opensGate,
+      reached: (quest, step) => hasReached(questLog.records, quest, step),
       quests: questLog.done().map(({ id }) => id),
       puzzles: questLog.solved(),
     });
@@ -3343,6 +3363,15 @@ async function start(): Promise<void> {
         bell: false,
         quests: questLog.done().map(({ id }) => id),
         puzzles: questLog.solved(),
+      }),
+    );
+    small?.quests(
+      questLog.records,
+      openWays(SEA_MAP.ways, {
+        bell: false,
+        reached: (quest, step) => hasReached(questLog.records, quest, step),
+        quests: questLog.done().map(({ id }) => id),
+        puzzles: [],
       }),
     );
   };
@@ -4373,13 +4402,17 @@ async function start(): Promise<void> {
         askQuest({ type: 'passage', passage: id });
       },
     })),
-    ...HIDDEN_PLACES.flatMap(({ id, label, x, z, reach, hours }) =>
+    ...HIDDEN_PLACES.flatMap(({ id, label, x, z, reach, hours, low }) =>
       label === undefined
         ? []
         : [
             {
               label,
-              places: [{ area: 'lanternquay' as const, x, z, reach }],
+              // Nothing shows of one that is low down, but from as far down.
+              get places(): readonly Place[] {
+                if (low && (small?.toads.steps(low.cap) ?? 0) < low.steps) return [];
+                return [{ area: 'lanternquay' as const, x, z, reach }];
+              },
               use: () => {
                 if (loop.busy || seconds < pressAgainAt) return;
                 if (hours && !placeIsOpen({ hours }, sky.hour)) {
@@ -4721,6 +4754,7 @@ async function start(): Promise<void> {
     birdChanged();
     crewSide.forget();
     midway.left();
+    small?.toads.clear();
     ember.left();
     frost?.left();
     quarterholm.left();
@@ -4890,7 +4924,10 @@ async function start(): Promise<void> {
     },
     trap: (message) => trapDesk.hearTrap(message),
     passers: (message) => passers.hear(message),
-    midway: (message) => midway.hear(message, player.position),
+    midway: (message) => {
+      if (message.type === 'caps') small?.toads.hear(message.caps);
+      else midway.hear(message, player.position);
+    },
     ember: (message) => ember.hear(message),
     rods: (message) => rodDesk.hear(message),
     frost: (message) => frost?.hear(message),
@@ -5658,6 +5695,7 @@ async function start(): Promise<void> {
       glass,
       buoys,
       midway,
+      small,
       ember,
       kite,
       line,
@@ -6045,7 +6083,7 @@ async function start(): Promise<void> {
     } else if (loop.stage === 'charging') {
       // On the flats the player turns with the shadow they mean, a little ahead of it.
       const { x, z } = player.position;
-      const way = skyglass?.near ? skyglass.shadows.wayTo(x, z) : undefined;
+      const way = skyglass?.near ? skyglass.shadows.wayTo(x, z) : small?.letterWay(x, z, facing);
       if (way !== undefined) {
         const turn = Math.atan2(Math.sin(way - facing), Math.cos(way - facing));
         facing += turn * Math.min(1, delta * AIM_TURNS);
@@ -6546,9 +6584,10 @@ async function start(): Promise<void> {
     const lashPlace = inHall
       ? undefined
       : lashingsPlace(sky.hour, player.position.x, player.position.z);
+    const nearPlace = inHall ? undefined : smallPlace(sky.hour, hereX, hereZ);
     sky.place = below
       ? { look: belowLook, share: 1 }
-      : (emberPlace ?? frostPlace ?? leafPlace ?? lashPlace ?? fenPlace);
+      : (emberPlace ?? frostPlace ?? leafPlace ?? lashPlace ?? nearPlace ?? fenPlace);
     // The water below is as dark and still as the Fen's.
     water.setPlace(
       emberPlace
@@ -6559,7 +6598,9 @@ async function start(): Promise<void> {
             ? SWELTER_WATER
             : lashPlace && !below
               ? LASHINGS_WATER
-              : FEN_WATER,
+              : nearPlace && !below
+                ? nearPlace.water
+                : FEN_WATER,
       sky.place?.share ?? 0,
     );
     const [green] = FEN_WATER.pools;
@@ -6631,6 +6672,11 @@ async function start(): Promise<void> {
       camera: rig.camera,
       isOut: island !== undefined && !inHall && !below,
     });
+    small?.update(
+      seconds,
+      player.position,
+      weatherSeen() === 'fog' && timeOfDay(sky.hour) === 'night',
+    );
     lashShow?.update({
       delta,
       seconds,
@@ -7465,6 +7511,7 @@ async function start(): Promise<void> {
           ...(raft?.lamps ?? []),
           ...(hunts?.lamps ?? []),
           ...(swelter?.lamps ?? []),
+          ...(small?.lamps ?? []),
         ];
         lightNearest({ ...lamps, spots }, rig.focus.x, rig.focus.z);
       }

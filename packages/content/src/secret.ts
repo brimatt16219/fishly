@@ -102,6 +102,7 @@ import { RAFTMARKET_SECRETS } from './secret/raftmarket.ts';
 import { ROOM_BELOW_SECRETS } from './secret/roomBelow.ts';
 import { CATCH_RULES } from './secret/rules.ts';
 import { SCULLERY_SECRETS } from './secret/scullery.ts';
+import { SEVEN_ALONE_SECRETS } from './secret/sevenAlone.ts';
 import { SHADOW_ODDS } from './secret/shadows.ts';
 import { SHOAL_RULES } from './secret/shoals.ts';
 import { SKYGLASS_FLATS_SECRETS } from './secret/skyglassFlats.ts';
@@ -111,6 +112,7 @@ import { STOPCLOCK_SECRETS } from './secret/stopclock.ts';
 import { SWELTER_SECRETS } from './secret/swelter.ts';
 import { SWELTER_BASIN_SECRETS } from './secret/swelterBasin.ts';
 import { SWELTER_HUFF_SECRETS } from './secret/swelterHuff.ts';
+import { TOADSTOOLS_SECRETS } from './secret/toadstools.ts';
 import { WEATHER_ODDS } from './secret/weather.ts';
 import { WEIGHHOUSE_SECRETS } from './secret/weighhouse.ts';
 import { WHISTLING_ARCHES_SECRETS } from './secret/whistlingArches.ts';
@@ -143,6 +145,7 @@ export type { Haunt, Kinds, PasserOdds } from './passerTypes.ts';
 export { MOTH_ODDS } from './secret/moths.ts';
 export { GRAFTED } from './secret/orchard.ts';
 export { ODD_DAY_WAIT } from './secret/quarterholm.ts';
+export { type Plenty, SEA_MARK_ODDS } from './secret/seaMarks.ts';
 export type {
   Behaviour,
   ByTempo,
@@ -188,6 +191,8 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...WINDFALL_ORCHARD_SECRETS,
   ...LONG_LEGS_SECRETS,
   ...MOTHWICK_WOOD_SECRETS,
+  ...SEVEN_ALONE_SECRETS,
+  ...TOADSTOOLS_SECRETS,
   ...QUARTERHOLM_SECRETS,
   ...LASHINGS_SECRETS,
   ...WHISTLING_ARCHES_SECRETS,

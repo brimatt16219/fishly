@@ -165,6 +165,8 @@ A place of more than about 150 m is written in **parts**. The page builds each p
 
 **What Frostspire Reach added for any place.** A `find` with `sliding` counts only while its snow comes down. A puzzle whose answer in `secret/puzzles.ts` is `drawn` has another order for each player, and `sings` is where they may hear it. `gives.frost` of a rod names the one area whose waters it works in. A place in many parts keeps each part in a file of its own in a folder (`places/frostspireReach`), with the outlines in one JSON that Blender reads too; what stands on turned ground is written in a `frame` that the first camera sees straight.
 
+**What Seven Alone and Toadstools added for any place.** A way of a map may open at a `step` of a quest and not only at its end; set `keepsFrom` so that nobody gives the quest up behind it. A step `{ by: 'post' }` is a cast that comes down at a spot in water. A person with `later` stands somewhere else for whoever has finished a quest, and then blocks nobody. A hidden place with `low` shows only from a cap that has sunk so far. A small place gets a light and a water of its own by a line in `LOOKS` of `apps/client/src/smallPlaces/look.ts`.
+
 **What Swelter added for any place.**
 
 - **`givesWay: true`** on a small place or a part has all that stands on it give way to a player behind it or under it (`apps/client/src/render/giveWay.ts`): leaves, roofs and walls alike, by dots in whole pixels, with nothing to say about any model. Leave it out where nothing is taller than a player. A roof wider than the picture is taken out of `things` and drawn by the page as a `GreatRoof`, which opens all of itself. A material of one's own takes `giveWay(material)`.
@@ -343,6 +345,7 @@ says: [
 | `emote`                        | Uses an emote within `reach` of a spot                                                                                                                                      |
 | `still`                        | Stands within `reach` of a spot without a step for so many `seconds`                                                                                                        |
 | `gather`                       | Does several `parts` in any order, each ticked off in the quest book. A part is any of `talk`, `bring`, `show`, `catch`, `visit`, `emote`, `still` and `net`                |
+| `post`                         | Casts something into a net at a spot in water                                                                                                                               |
 | `net`, `sail`, `lull`, `lamps` | What one does in one place only: moths, the arches, the giant's lullaby, the lamplighter's round                                                                            |
 | `dive`                         | Has the diving bird bring up so many fish                                                                                                                                   |
 

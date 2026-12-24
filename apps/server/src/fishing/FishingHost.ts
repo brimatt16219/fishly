@@ -9,7 +9,7 @@ import type {
   TimeOfDay,
   Weather,
 } from '@fishly/content';
-import type { Content } from '@fishly/content/secret';
+import type { Content, Plenty } from '@fishly/content/secret';
 import {
   biteRarity,
   type Catch,
@@ -108,6 +108,8 @@ export interface Water {
   past?: boolean;
   /** Only one fish is in it: none comes up beside it. */
   lone?: true;
+  /** A fish that is in plenty there. */
+  plenty?: Plenty;
   /** The fallen fruit it lies among, and the luck that golden fruit brings. */
   fruit?: FruitId;
   temporaryLuck?: number;
@@ -192,6 +194,11 @@ export interface HostOptions {
   ) => Water | undefined;
   /** Where a line lands that is not thrown but flown, from places where it is. */
   lands?: (x: number, z: number, facing: number) => { x: number; z: number } | undefined;
+  /**
+   * Something that is waited for where a line comes down, such as a letter, in
+   * place of any fish. It is seen to as the line lands, and says so in words.
+   */
+  posts?: (x: number, z: number) => (() => string) | undefined;
   /** Told what others may see, for the room to show them. */
   show?: (sight: Sight) => void;
   /** Where the player starts. A new player, or one nothing is saved for, starts at nothing. */
@@ -441,10 +448,6 @@ export class FishingHost {
     this.letGo();
     this.reset();
     const { content, send } = this.options;
-    if (this.options.bagFull?.()) {
-      send({ type: 'refused', reason: BAG_FULL });
-      return;
-    }
     const held = this.options.held?.();
     if (held) {
       send({ type: 'refused', reason: held });
@@ -457,6 +460,17 @@ export class FishingHost {
     }
     const flown = this.options.lands?.(x, z, facing);
     const spot = flown ?? castLanding(x, z, facing, power, castRulesWith(content.cast, this.rod));
+    const post = this.options.posts?.(spot.x, spot.z);
+    if (post) {
+      this.after(content.cast.flightSeconds * 1000, () =>
+        send({ type: 'refused', reason: post() }),
+      );
+      return;
+    }
+    if (this.options.bagFull?.()) {
+      send({ type: 'refused', reason: BAG_FULL });
+      return;
+    }
     const water = this.options.waterAt(spot.x, spot.z, { x, z }, power);
     if (!water) {
       send({ type: 'refused', reason: 'The bobber did not land in water.' });

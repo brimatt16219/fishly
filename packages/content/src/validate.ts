@@ -3,6 +3,7 @@ import { INSIDE_ROOMS } from './insides/index.ts';
 import { MOTHS } from './moths.ts';
 import { LARGE_PLACES } from './places/large.ts';
 import { isWonder } from './rarities.ts';
+import { CAPS } from './toadstools.ts';
 import {
   AREA_IDS,
   type AuraKind,
@@ -1993,7 +1994,7 @@ export const LONGEST_GREETING = 32;
 /** Longest line in their talk, to fit a few lines in the panel on a phone. */
 export const LONGEST_TALK_LINE = 110;
 
-function checkTownsfolk({ townsfolk, areas }: Content, problems: string[]): void {
+function checkTownsfolk({ townsfolk, areas, quests }: Content, problems: string[]): void {
   if (!(townsfolk.greetReach > 0 && townsfolk.greetReach <= 12)) {
     problems.push('Townsfolk: greetReach must be more than 0 and at most 12 metres.');
   }
@@ -2018,6 +2019,9 @@ function checkTownsfolk({ townsfolk, areas }: Content, problems: string[]): void
     }
     if (!person.role || person.role.length > LONGEST_NAME) {
       problems.push(`${who}: the role must have 1 to ${LONGEST_NAME} letters.`);
+    }
+    if (person.later && !quests.some(({ id }) => id === person.later?.quest)) {
+      problems.push(`${who}: goes elsewhere after ${person.later.quest}, which is not a quest.`);
     }
     if (!person.greeting || person.greeting.length > LONGEST_GREETING) {
       problems.push(`${who}: the greeting must have 1 to ${LONGEST_GREETING} letters.`);
@@ -2167,6 +2171,9 @@ function checkQuests(content: Content, problems: string[]): void {
         entry.range('the distance to its sight', away, 0, SEEN_ON_A_PHONE);
         break;
       }
+      case 'post':
+        entry.range('reach', task.reach, 0.8, 4);
+        break;
       case 'net':
         entry.whole('the count of moths', task.count, 1, 50);
         break;
@@ -2346,6 +2353,12 @@ function checkQuests(content: Content, problems: string[]): void {
       entry.range('hours.from', place.hours.from, 0, 24);
       entry.range('hours.to', place.hours.to, place.hours.from + 0.5, 24);
       entry.text('hours.else', place.hours.else, LONGEST_TALK_LINE);
+    }
+    if (place.low) {
+      const { cap, steps } = place.low;
+      if (!CAPS.caps.some(({ id }) => id === cap)) entry.fail(`${show(cap)} is no cap that sinks.`);
+      entry.whole('low.steps', steps, 1, CAPS.most);
+      entry.text('low.else', place.low.else, LONGEST_TALK_LINE);
     }
     if (place.shows && !place.hours) entry.fail('it shows something, but at no hour.');
     if (place.leads && place.label === undefined) entry.fail('it leads on, but has no button.');

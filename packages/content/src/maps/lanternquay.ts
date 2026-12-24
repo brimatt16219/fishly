@@ -8,6 +8,7 @@
 import { GUILDS } from '../guilds.ts';
 import { PUZZLES } from '../quests.ts';
 import { SEA } from '../sea.ts';
+import { SEA_MARKS_RULES } from '../seaMarks.ts';
 import { TOWNSFOLK } from '../townsfolk.ts';
 import type { Corner, Footprints, IslandMap } from '../types.ts';
 import footprintsData from './footprints.json' with { type: 'json' };
@@ -27,9 +28,26 @@ export { HOLD } from '../places/lowHold.ts';
 export { MOTHWICK_POOLS, MOTHWICK_WOOD } from '../places/mothwickWood.ts';
 export { FINGERS, PALM } from '../places/openPalm.ts';
 export { BASIN, VANE } from '../places/quarterholm.ts';
+export {
+  onRock,
+  SEVEN_ALONE,
+  SEVEN_NETS,
+  SEVEN_PLANKS,
+  SEVEN_QUEST,
+  SEVEN_RAFT,
+  SEVEN_ROCKS,
+} from '../places/sevenAlone.ts';
 export { FLATS, FLATS_PAN } from '../places/skyglassFlats.ts';
 export { CUT, CUT_AT, inCut, SLAGWATER_CUT } from '../places/slagwaterCut.ts';
 export { LAMP_HEIGHT } from '../places/snuffedLight.ts';
+export {
+  CAP_REST,
+  STEM_DOOR,
+  TOAD_CAPS,
+  TOADSTOOLS,
+  TOADSTOOLS_AT,
+  WIDOW_AT,
+} from '../places/toadstools.ts';
 export { LEVEL_BASIN, SCALES } from '../places/weighhouse.ts';
 export { ORCHARD_TREES, STREAM_COURSE, WINDFALL_ORCHARD } from '../places/windfallOrchard.ts';
 export { CORAL_STEPS, type Fall, stepAt } from './coralSteps.ts';
@@ -96,11 +114,11 @@ export const BLOCKING: Readonly<Record<string, number>> = {
   ...Object.fromEntries(TOWNSFOLK.people.map(({ id, model }) => [`townsfolk-${model ?? id}`, 0.7])),
 };
 
-/** Where the townsfolk stand, on every island, as models in the way. */
+/** Where the townsfolk stand, on every island, as models in the way: but for those who go elsewhere for some players. */
 export const TOWNSFOLK_PLACED = placements(
-  TOWNSFOLK.people.map(
-    ({ id, model, x, y, z, turn }) => [`townsfolk-${model ?? id}`, x, y, z, turn] as const,
-  ),
+  TOWNSFOLK.people
+    .filter(({ later }) => !later)
+    .map(({ id, model, x, y, z, turn }) => [`townsfolk-${model ?? id}`, x, y, z, turn] as const),
 );
 
 /** What the pieces of puzzles stand on, on every island. */
@@ -186,5 +204,11 @@ export const SEA_MAP: IslandMap = {
       (spot) => spot.model in BLOCKING,
     ),
   ],
-  afloat: [...LANTERNQUAY_MAP.afloat, ...ISLETS.flatMap(({ afloat }) => afloat)],
+  afloat: [
+    ...LANTERNQUAY_MAP.afloat,
+    ...ISLETS.flatMap(({ afloat }) => afloat),
+    ...placements(
+      SEA_MARKS_RULES.marks.map(({ id, x, z, turn }) => [`mark-${id}`, x, 0, z, turn] as const),
+    ),
+  ],
 };

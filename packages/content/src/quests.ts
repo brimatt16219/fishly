@@ -18,7 +18,9 @@ import { LOOKOUT_QUESTS } from './places/lookout.ts';
 import { ISLES_QUESTS } from './places/midwayQuests.ts';
 import { NEAR_QUESTS } from './places/nearQuests.ts';
 import { QUARTERHOLM_QUESTS } from './places/quarterholmGives.ts';
+import { SEVEN_QUESTS } from './places/sevenFolk.ts';
 import { SLAGWATER_QUESTS } from './places/slagwaterFolk.ts';
+import { TOAD_QUESTS } from './places/toadFolk.ts';
 import { TRADE_QUESTS } from './places/tradeQuests.ts';
 import { ROOM_BELOW, SEA } from './sea.ts';
 import { SWELTER_QUESTS } from './swelterFolk.ts';
@@ -1094,6 +1096,8 @@ export const QUESTS: readonly Quest[] = [
   ...CALDERA_QUESTS,
   ...FROST_QUESTS,
   ...SWELTER_QUESTS,
+  ...SEVEN_QUESTS,
+  ...TOAD_QUESTS,
   ...EAR_QUESTS,
   ...TRADE_QUESTS,
   ...NOTICING_QUESTS,

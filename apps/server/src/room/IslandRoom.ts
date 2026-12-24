@@ -80,6 +80,7 @@ import {
   HOMES_RECORD,
   halfDay,
   hasOil,
+  hasReached,
   holdsNow,
   holdWater,
   huntDeeds,
@@ -173,6 +174,7 @@ import {
   weekAreas,
   weekAt,
   weekFish,
+  whereNow,
   whyNoSwap,
   whyNot,
   winchAt,
@@ -218,6 +220,7 @@ import { Birds } from './Birds.ts';
 import { Boards } from './Boards.ts';
 import { Boss, type BossHost, type BossOutcome } from './Boss.ts';
 import { Bosses } from './Bosses.ts';
+import { Caps } from './Caps.ts';
 import type { Carrier } from './Carrier.ts';
 import { COUNT_MS, Counts } from './Counts.ts';
 import { Crews, crewDeeds } from './Crews.ts';
@@ -247,6 +250,7 @@ import { Jugs } from './Jugs.ts';
 import { LampRound } from './LampRound.ts';
 import { Lights } from './Lights.ts';
 import { Moths } from './Moths.ts';
+import { markWater } from './marks.ts';
 import { acceptDeckMove, acceptMove, type Placed, readMove, SPAWN } from './movement.ts';
 import { Nets } from './Nets.ts';
 import { Notes } from './Notes.ts';
@@ -604,6 +608,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private shoals = new Shoals(islandSettings.content, this.walk, newSeed);
   private lights = new Lights(islandSettings.content, newSeed);
   private readonly orchard = new Orchard(newSeed);
+  private readonly caps = new Caps();
   private readonly moths = new Moths(newSeed);
   private readonly quarterholm = new Quarterholm(islandSettings.content.sea);
   private lamp = new SnuffedLight(islandSettings.content.isles, islandSettings.content.sea);
@@ -836,6 +841,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.showShoals();
       this.showLight();
       this.stirMoths();
+      this.sinkCaps();
       this.state.beam = this.lamp.burns(this.state.hour);
       this.showSleeper();
       this.clearDocks();
@@ -1196,7 +1202,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         );
         const breathed = this.bellows.water(own, { x, z }, this.state.hour);
         if (!breathed) return undefined;
-        const crusted = this.slagwater.water(breathed, { x, z }, this.state.hour);
+        const capped = this.caps.water(breathed, from, seconds());
+        const crusted = this.slagwater.water(capped, { x, z }, this.state.hour);
         const iced = this.reach.water(
           this.seats.get(id),
           crusted,
@@ -1240,6 +1247,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           },
           ...this.shadowFor(id, water, x, z),
           ...this.orchard.under(x, z, seconds(), sooner.wait),
+          ...markWater(x, z, sooner.wait),
           ...hunted,
         };
         const lying = whole.hunt ? undefined : this.rodWorks.at(x, z);
@@ -1248,6 +1256,14 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           whole.gift = lying.coat;
         }
         return { ...whole, ...this.passerFor(id, whole, x, z) };
+      },
+      posts: (x, z) => {
+        const seat = this.seats.get(id);
+        if (!seat?.quests.expects({ type: 'posted', x, z })) return undefined;
+        return () => {
+          this.quest(seat, { type: 'posted', x, z });
+          return 'It is in the net.';
+        };
       },
       show: (sight) => this.show(id, sight),
       holding: () => this.hunts.hasLine(id),
@@ -2085,6 +2101,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       bell: past && this.bell.holds(seconds()),
       breath: this.bellows.holds(this.state.hour),
       ...(this.boss.opens(seat.id) && { awake: this.boss.boss.id }),
+      reached: (quest, step) => hasReached(seat.quests.taken, quest, step),
       quests: seat.quests.done,
       puzzles: seat.quests.solved,
     });
@@ -2784,6 +2801,17 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     }
   }
 
+  /** The caps of Toadstools go down under whoever keeps still, and every page is told which have turned. */
+  private sinkCaps(): void {
+    const ashore = [...this.seats.values()].filter(({ aboard, inside }) => !aboard && !inside);
+    const caps = this.caps.tick(
+      seconds(),
+      ashore.map(({ id, placed: { x, z } }) => ({ id, x, z })),
+    );
+    if (caps.length === 0) return;
+    for (const seat of this.seats.values()) this.tellMidway(seat, { type: 'caps', caps });
+  }
+
   /** The keeper's net goes round, and whatever is in it is the player's, one piece of bait a moth. */
   private swingNet(seat: Seat, facing: number): void {
     const { x, z } = seat.placed;
@@ -2827,6 +2855,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.tellMidway(seat, { type: 'fell', ...fall });
     }
     this.tellMidway(seat, { type: 'moths', moths: this.moths.all(seconds()) });
+    this.tellMidway(seat, { type: 'caps', caps: this.caps.all(seconds()) });
     this.clients.getById(seat.id)?.send(ROOM.year, this.quarterholm.tell(seat.id, seconds()));
   }
 
@@ -5158,7 +5187,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     }
     const past = this.bell.rings(seconds()) ? pastFolk : [];
     const there = [...townsfolk.people, ...past].find(({ id }) => id === person);
-    return there !== undefined && this.stands(seat, there, there.reach);
+    return there !== undefined && this.stands(seat, whereNow(there, seat.quests.done), there.reach);
   }
 
   /** Does what a quest request asks, or gives the reason it cannot. */
@@ -5289,6 +5318,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         if (place.id === content.hold.hidden) return this.goDownHatch(seat, place);
         if (place.id === content.breath.hidden) return this.goDownBellows(seat, place);
         if (!placeIsOpen(place, this.state.hour)) return 'now';
+        if (place.low && this.caps.steps(place.low.cap, seconds()) < place.low.steps) return 'now';
         this.findPlace(seat, place);
         if (place.leads) this.putAshore(seat, place.leads);
         return undefined;

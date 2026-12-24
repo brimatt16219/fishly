@@ -165,6 +165,22 @@ describe('a cast', () => {
     expect(game.sent).toEqual([{ type: 'fishing', habitat: 'harbour' }]);
   });
 
+  it('brings a letter to its net as the line comes down, with no fish and also with a full bag', () => {
+    const posted = vi.fn(() => 'It is in the net.');
+    const posts = (_x: number, z: number) => (z > 14 ? posted : undefined);
+    const game = world(7, undefined, { posts, bagFull: () => true });
+    game.cast();
+    expect(game.sent).toEqual([]);
+    game.advance(FLIGHT);
+    expect(posted).toHaveBeenCalledTimes(1);
+    expect(game.sent).toEqual([{ type: 'refused', reason: 'It is in the net.' }]);
+    // Pulled in before it lands, it brings nothing.
+    game.cast();
+    game.host.receive({ type: 'cancel' });
+    game.advance(60_000);
+    expect(posted).toHaveBeenCalledTimes(1);
+  });
+
   it('asks what water a cast reaches from where it is thrown', () => {
     // A pool on a step above is water, but not to a player below it.
     const reaches = vi.fn<HostOptions['waterAt']>((_x, _z, from) =>

@@ -100,7 +100,10 @@
   "islet-swelter-night": "islet-swelter-night.glb",
   "islet-swelter-dry": "islet-swelter-dry.glb",
   "islet-swelter": "islet-swelter.glb",
-  "islet-swelter-huff": "islet-swelter-huff.glb"
+  "islet-swelter-huff": "islet-swelter-huff.glb",
+  "islet-seven-alone": "islet-seven-alone.glb",
+  "islet-toadstools": "islet-toadstools.glb",
+  "islet-sea-marks": "islet-sea-marks.glb"
  },
  "models": [
   {
@@ -81412,6 +81415,1853 @@
       -0.2,
       0.468,
       0.22
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-seven-alone",
+   "group": "islet-seven-alone",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-seven-alone__0",
+     "triangles": 3392,
+     "min": [
+      -38.452,
+      -6.5,
+      -38.567
+     ],
+     "max": [
+      38.129,
+      0.585,
+      39.041
+     ],
+     "lights": [],
+     "feet": [
+      -38.452,
+      -38.567,
+      38.129,
+      39.041
+     ]
+    }
+   ]
+  },
+  {
+   "name": "seven-net",
+   "group": "islet-seven-alone",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "seven-net__0",
+     "triangles": 276,
+     "min": [
+      -0.104,
+      -1.3,
+      -0.661
+     ],
+     "max": [
+      1.415,
+      1.36,
+      0.661
+     ],
+     "lights": [],
+     "feet": [
+      -0.104,
+      -0.661,
+      1.415,
+      0.661
+     ]
+    },
+    {
+     "node": "seven-net__1",
+     "triangles": 276,
+     "min": [
+      -0.104,
+      -1.3,
+      -0.661
+     ],
+     "max": [
+      1.415,
+      1.36,
+      0.661
+     ],
+     "lights": [],
+     "feet": [
+      -0.104,
+      -0.661,
+      1.415,
+      0.661
+     ]
+    },
+    {
+     "node": "seven-net__2",
+     "triangles": 276,
+     "min": [
+      -0.104,
+      -1.3,
+      -0.661
+     ],
+     "max": [
+      1.415,
+      1.36,
+      0.661
+     ],
+     "lights": [],
+     "feet": [
+      -0.104,
+      -0.661,
+      1.415,
+      0.661
+     ]
+    },
+    {
+     "node": "seven-net__3",
+     "triangles": 276,
+     "min": [
+      -0.104,
+      -1.3,
+      -0.661
+     ],
+     "max": [
+      1.415,
+      1.36,
+      0.661
+     ],
+     "lights": [],
+     "feet": [
+      -0.104,
+      -0.661,
+      1.415,
+      0.661
+     ]
+    },
+    {
+     "node": "seven-net__4",
+     "triangles": 276,
+     "min": [
+      -0.104,
+      -1.3,
+      -0.661
+     ],
+     "max": [
+      1.415,
+      1.36,
+      0.661
+     ],
+     "lights": [],
+     "feet": [
+      -0.104,
+      -0.661,
+      1.415,
+      0.661
+     ]
+    },
+    {
+     "node": "seven-net__5",
+     "triangles": 276,
+     "min": [
+      -0.104,
+      -1.3,
+      -0.661
+     ],
+     "max": [
+      1.415,
+      1.36,
+      0.661
+     ],
+     "lights": [],
+     "feet": [
+      -0.104,
+      -0.661,
+      1.415,
+      0.661
+     ]
+    },
+    {
+     "node": "seven-net__6",
+     "triangles": 276,
+     "min": [
+      -0.104,
+      -1.3,
+      -0.661
+     ],
+     "max": [
+      1.415,
+      1.36,
+      0.661
+     ],
+     "lights": [],
+     "feet": [
+      -0.104,
+      -0.661,
+      1.415,
+      0.661
+     ]
+    }
+   ]
+  },
+  {
+   "name": "seven-planks",
+   "group": "islet-seven-alone",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "seven-planks__0",
+     "triangles": 428,
+     "min": [
+      -0.654,
+      -2.057,
+      -5.479
+     ],
+     "max": [
+      0.631,
+      0.16,
+      5.465
+     ],
+     "lights": [],
+     "feet": [
+      -0.654,
+      -5.479,
+      0.631,
+      5.465
+     ]
+    },
+    {
+     "node": "seven-planks__1",
+     "triangles": 484,
+     "min": [
+      -0.645,
+      -2.057,
+      -5.465
+     ],
+     "max": [
+      0.631,
+      0.07,
+      5.48
+     ],
+     "lights": [],
+     "feet": [
+      -0.645,
+      -5.465,
+      0.631,
+      5.48
+     ]
+    },
+    {
+     "node": "seven-planks__2",
+     "triangles": 408,
+     "min": [
+      -0.645,
+      -2.057,
+      -5.48
+     ],
+     "max": [
+      0.654,
+      0.07,
+      5.48
+     ],
+     "lights": [],
+     "feet": [
+      -0.645,
+      -5.48,
+      0.654,
+      5.48
+     ]
+    }
+   ]
+  },
+  {
+   "name": "seven-spoke",
+   "group": "islet-seven-alone",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "seven-spoke__0",
+     "triangles": 532,
+     "min": [
+      -0.62,
+      -2.057,
+      -6.765
+     ],
+     "max": [
+      0.68,
+      0.95,
+      6.779
+     ],
+     "lights": [],
+     "feet": [
+      -0.62,
+      -6.765,
+      0.68,
+      6.779
+     ]
+    }
+   ]
+  },
+  {
+   "name": "seven-raft",
+   "group": "islet-seven-alone",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "seven-raft__0",
+     "triangles": 480,
+     "min": [
+      -3.175,
+      -0.971,
+      -3.2
+     ],
+     "max": [
+      3.175,
+      0.04,
+      3.2
+     ],
+     "lights": [],
+     "feet": [
+      -3.175,
+      -3.2,
+      3.175,
+      3.2
+     ]
+    }
+   ]
+  },
+  {
+   "name": "seven-table",
+   "group": "islet-seven-alone",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "seven-table__0",
+     "triangles": 586,
+     "min": [
+      -1.314,
+      0.0,
+      -1.314
+     ],
+     "max": [
+      1.314,
+      1.15,
+      1.314
+     ],
+     "lights": [
+      [
+       0.0,
+       1.1,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -1.314,
+      -1.314,
+      1.314,
+      1.314
+     ]
+    }
+   ]
+  },
+  {
+   "name": "seven-mast",
+   "group": "islet-seven-alone",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "seven-mast__0",
+     "triangles": 96,
+     "min": [
+      -0.15,
+      0.0,
+      -0.13
+     ],
+     "max": [
+      0.16,
+      5.2,
+      0.13
+     ],
+     "lights": [],
+     "feet": [
+      -0.12,
+      -0.12,
+      0.12,
+      0.12
+     ]
+    }
+   ]
+  },
+  {
+   "name": "seven-lights",
+   "group": "islet-seven-alone",
+   "sits": "air",
+   "variants": [
+    {
+     "node": "seven-lights__0",
+     "triangles": 488,
+     "min": [
+      -0.156,
+      2.79,
+      -0.018
+     ],
+     "max": [
+      0.156,
+      4.627,
+      22.017
+     ],
+     "lights": []
+    },
+    {
+     "node": "seven-lights__1",
+     "triangles": 496,
+     "min": [
+      -0.156,
+      2.81,
+      -0.018
+     ],
+     "max": [
+      0.156,
+      4.627,
+      22.017
+     ],
+     "lights": []
+    }
+   ]
+  },
+  {
+   "name": "seven-lean-to",
+   "group": "islet-seven-alone",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "seven-lean-to__0",
+     "triangles": 244,
+     "min": [
+      -1.24,
+      -0.003,
+      -0.859
+     ],
+     "max": [
+      1.24,
+      1.728,
+      0.797
+     ],
+     "lights": [],
+     "feet": [
+      -0.85,
+      -0.55,
+      0.85,
+      0.55
+     ]
+    },
+    {
+     "node": "seven-lean-to__1",
+     "triangles": 304,
+     "min": [
+      -1.24,
+      -0.003,
+      -0.859
+     ],
+     "max": [
+      1.24,
+      1.728,
+      0.797
+     ],
+     "lights": [],
+     "feet": [
+      -0.85,
+      -0.55,
+      0.85,
+      0.55
+     ]
+    }
+   ]
+  },
+  {
+   "name": "seven-perhaps",
+   "group": "islet-seven-alone",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "seven-perhaps__0",
+     "triangles": 564,
+     "min": [
+      -2.165,
+      0.0,
+      -0.429
+     ],
+     "max": [
+      2.01,
+      0.07,
+      0.429
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "seven-screen",
+   "group": "islet-seven-alone",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "seven-screen__0",
+     "triangles": 432,
+     "min": [
+      -1.306,
+      -0.006,
+      -0.171
+     ],
+     "max": [
+      1.471,
+      2.047,
+      0.09
+     ],
+     "lights": [],
+     "feet": [
+      -1.306,
+      -0.11,
+      1.466,
+      0.09
+     ]
+    },
+    {
+     "node": "seven-screen__1",
+     "triangles": 432,
+     "min": [
+      -1.409,
+      -0.006,
+      -0.171
+     ],
+     "max": [
+      1.356,
+      2.047,
+      0.09
+     ],
+     "lights": [],
+     "feet": [
+      -1.409,
+      -0.109,
+      1.356,
+      0.09
+     ]
+    }
+   ]
+  },
+  {
+   "name": "seven-fort",
+   "group": "islet-seven-alone",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "seven-fort__0",
+     "triangles": 244,
+     "min": [
+      -0.706,
+      0.0,
+      -0.701
+     ],
+     "max": [
+      0.687,
+      1.3,
+      0.73
+     ],
+     "lights": [],
+     "feet": [
+      -0.706,
+      -0.701,
+      0.687,
+      0.73
+     ]
+    }
+   ]
+  },
+  {
+   "name": "seven-boat",
+   "group": "islet-seven-alone",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "seven-boat__0",
+     "triangles": 536,
+     "min": [
+      -1.072,
+      -0.34,
+      -2.932
+     ],
+     "max": [
+      1.072,
+      0.76,
+      3.047
+     ],
+     "lights": [],
+     "feet": [
+      -1.072,
+      -2.932,
+      1.072,
+      3.047
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-wilfred",
+   "group": "islet-seven-alone",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-wilfred__0",
+     "triangles": 192,
+     "min": [
+      -0.4,
+      0.0,
+      -0.185
+     ],
+     "max": [
+      0.475,
+      1.26,
+      0.65
+     ],
+     "lights": [],
+     "feet": [
+      -0.4,
+      -0.185,
+      0.475,
+      0.65
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-wilfred-head",
+   "group": "islet-seven-alone",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-wilfred-head__0",
+     "triangles": 132,
+     "min": [
+      -0.276,
+      0.0,
+      -0.25
+     ],
+     "max": [
+      0.276,
+      0.572,
+      0.26
+     ],
+     "lights": [],
+     "feet": [
+      -0.276,
+      -0.25,
+      0.276,
+      0.26
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-constance",
+   "group": "islet-seven-alone",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-constance__0",
+     "triangles": 354,
+     "min": [
+      -0.42,
+      0.0,
+      -0.417
+     ],
+     "max": [
+      0.609,
+      1.27,
+      0.528
+     ],
+     "lights": [],
+     "feet": [
+      -0.42,
+      -0.417,
+      0.609,
+      0.528
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-constance-head",
+   "group": "islet-seven-alone",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-constance-head__0",
+     "triangles": 168,
+     "min": [
+      -0.27,
+      0.02,
+      -0.29
+     ],
+     "max": [
+      0.328,
+      0.98,
+      0.23
+     ],
+     "lights": [],
+     "feet": [
+      -0.27,
+      -0.29,
+      0.328,
+      0.23
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-jorum",
+   "group": "islet-seven-alone",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-jorum__0",
+     "triangles": 276,
+     "min": [
+      -0.52,
+      0.0,
+      -0.375
+     ],
+     "max": [
+      0.525,
+      1.02,
+      0.572
+     ],
+     "lights": [],
+     "feet": [
+      -0.52,
+      -0.375,
+      0.525,
+      0.572
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-jorum-head",
+   "group": "islet-seven-alone",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-jorum-head__0",
+     "triangles": 200,
+     "min": [
+      -0.304,
+      -0.34,
+      -0.251
+     ],
+     "max": [
+      0.304,
+      0.56,
+      0.26
+     ],
+     "lights": [],
+     "feet": [
+      -0.304,
+      -0.251,
+      0.304,
+      0.26
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-dilys",
+   "group": "islet-seven-alone",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-dilys__0",
+     "triangles": 350,
+     "min": [
+      -0.381,
+      0.0,
+      -0.355
+     ],
+     "max": [
+      0.338,
+      1.376,
+      0.585
+     ],
+     "lights": [],
+     "feet": [
+      -0.381,
+      -0.355,
+      0.338,
+      0.585
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-dilys-head",
+   "group": "islet-seven-alone",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-dilys-head__0",
+     "triangles": 244,
+     "min": [
+      -0.361,
+      0.02,
+      -0.38
+     ],
+     "max": [
+      0.361,
+      0.68,
+      0.38
+     ],
+     "lights": [],
+     "feet": [
+      -0.361,
+      -0.38,
+      0.361,
+      0.38
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-ferris",
+   "group": "islet-seven-alone",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-ferris__0",
+     "triangles": 264,
+     "min": [
+      -0.43,
+      0.0,
+      -0.18
+     ],
+     "max": [
+      0.691,
+      1.299,
+      0.185
+     ],
+     "lights": [],
+     "feet": [
+      -0.43,
+      -0.18,
+      0.691,
+      0.185
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-ferris-head",
+   "group": "islet-seven-alone",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-ferris-head__0",
+     "triangles": 152,
+     "min": [
+      -0.44,
+      -0.02,
+      -0.25
+     ],
+     "max": [
+      0.44,
+      0.78,
+      0.25
+     ],
+     "lights": [],
+     "feet": [
+      -0.44,
+      -0.25,
+      0.44,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-nib",
+   "group": "islet-seven-alone",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-nib__0",
+     "triangles": 224,
+     "min": [
+      -0.434,
+      0.0,
+      -0.264
+     ],
+     "max": [
+      0.31,
+      0.949,
+      0.382
+     ],
+     "lights": [],
+     "feet": [
+      -0.434,
+      -0.264,
+      0.31,
+      0.382
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-nib-head",
+   "group": "islet-seven-alone",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-nib-head__0",
+     "triangles": 168,
+     "min": [
+      -0.345,
+      0.02,
+      -0.25
+     ],
+     "max": [
+      0.369,
+      0.804,
+      0.24
+     ],
+     "lights": [],
+     "feet": [
+      -0.345,
+      -0.25,
+      0.369,
+      0.24
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-ignace",
+   "group": "islet-seven-alone",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-ignace__0",
+     "triangles": 384,
+     "min": [
+      -0.41,
+      0.0,
+      -0.175
+     ],
+     "max": [
+      0.35,
+      1.406,
+      0.514
+     ],
+     "lights": [],
+     "feet": [
+      -0.41,
+      -0.175,
+      0.35,
+      0.514
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-ignace-head",
+   "group": "islet-seven-alone",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-ignace-head__0",
+     "triangles": 252,
+     "min": [
+      -0.386,
+      -0.02,
+      -0.25
+     ],
+     "max": [
+      0.386,
+      0.53,
+      0.245
+     ],
+     "lights": [],
+     "feet": [
+      -0.386,
+      -0.25,
+      0.386,
+      0.245
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bobber-sealed-letter",
+   "group": "bobbers",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "bobber-sealed-letter__0",
+     "triangles": 68,
+     "min": [
+      -0.189,
+      -0.16,
+      -0.117
+     ],
+     "max": [
+      0.22,
+      0.282,
+      0.117
+     ],
+     "lights": [],
+     "feet": [
+      -0.189,
+      -0.117,
+      0.22,
+      0.117
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-toadstools",
+   "group": "islet-toadstools",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-toadstools__0",
+     "triangles": 1894,
+     "min": [
+      -30.93,
+      -6.0,
+      -31.682
+     ],
+     "max": [
+      30.621,
+      1.137,
+      31.038
+     ],
+     "lights": [],
+     "feet": [
+      -30.93,
+      -31.682,
+      30.621,
+      31.038
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-toadstools-green",
+   "group": "islet-toadstools",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-toadstools-green__0",
+     "triangles": 1056,
+     "min": [
+      -20.05,
+      -0.1,
+      -19.944
+     ],
+     "max": [
+      20.618,
+      1.01,
+      20.984
+     ],
+     "lights": [],
+     "feet": [
+      -20.05,
+      -19.944,
+      20.618,
+      20.984
+     ]
+    }
+   ]
+  },
+  {
+   "name": "toad-cap",
+   "group": "islet-toadstools",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "toad-cap__0",
+     "triangles": 586,
+     "min": [
+      -4.021,
+      -5.2,
+      -4.021
+     ],
+     "max": [
+      4.021,
+      0.04,
+      4.021
+     ],
+     "lights": [],
+     "feet": [
+      -4.021,
+      -4.021,
+      4.021,
+      4.021
+     ]
+    },
+    {
+     "node": "toad-cap__1",
+     "triangles": 586,
+     "min": [
+      -4.021,
+      -5.2,
+      -4.021
+     ],
+     "max": [
+      4.021,
+      0.04,
+      4.021
+     ],
+     "lights": [],
+     "feet": [
+      -4.021,
+      -4.021,
+      4.021,
+      4.021
+     ]
+    },
+    {
+     "node": "toad-cap__2",
+     "triangles": 586,
+     "min": [
+      -4.021,
+      -5.2,
+      -4.021
+     ],
+     "max": [
+      4.021,
+      0.04,
+      4.021
+     ],
+     "lights": [],
+     "feet": [
+      -4.021,
+      -4.021,
+      4.021,
+      4.021
+     ]
+    }
+   ]
+  },
+  {
+   "name": "toad-stem",
+   "group": "islet-toadstools",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "toad-stem__0",
+     "triangles": 460,
+     "min": [
+      -2.987,
+      -1.427,
+      -3.766
+     ],
+     "max": [
+      3.454,
+      7.228,
+      2.766
+     ],
+     "lights": [],
+     "feet": [
+      -0.95,
+      -1.0,
+      0.95,
+      0.8
+     ]
+    }
+   ]
+  },
+  {
+   "name": "toad-burrow",
+   "group": "islet-toadstools",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "toad-burrow__0",
+     "triangles": 444,
+     "min": [
+      -1.9,
+      -0.1,
+      -1.881
+     ],
+     "max": [
+      1.823,
+      2.32,
+      2.2
+     ],
+     "lights": [
+      [
+       0.5,
+       1.1,
+       1.9
+      ]
+     ],
+     "feet": [
+      -1.9,
+      -1.881,
+      1.823,
+      2.2
+     ]
+    }
+   ]
+  },
+  {
+   "name": "toad-lodge",
+   "group": "islet-toadstools",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "toad-lodge__0",
+     "triangles": 458,
+     "min": [
+      -1.932,
+      0.0,
+      -1.932
+     ],
+     "max": [
+      1.932,
+      3.25,
+      1.932
+     ],
+     "lights": [
+      [
+       0.9,
+       1.2,
+       0.5
+      ]
+     ],
+     "feet": [
+      -0.98,
+      -0.932,
+      0.98,
+      1.023
+     ]
+    }
+   ]
+  },
+  {
+   "name": "toad-desk",
+   "group": "islet-toadstools",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "toad-desk__0",
+     "triangles": 230,
+     "min": [
+      -0.62,
+      0.0,
+      -0.611
+     ],
+     "max": [
+      0.583,
+      0.98,
+      0.611
+     ],
+     "lights": [],
+     "feet": [
+      -0.62,
+      -0.611,
+      0.583,
+      0.611
+     ]
+    }
+   ]
+  },
+  {
+   "name": "toad-sign",
+   "group": "islet-toadstools",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "toad-sign__0",
+     "triangles": 212,
+     "min": [
+      -0.65,
+      0.0,
+      -0.07
+     ],
+     "max": [
+      0.65,
+      1.5,
+      0.115
+     ],
+     "lights": [],
+     "feet": [
+      -0.65,
+      -0.07,
+      0.65,
+      0.115
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-aldous",
+   "group": "islet-toadstools",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-aldous__0",
+     "triangles": 408,
+     "min": [
+      -0.54,
+      0.0,
+      -0.416
+     ],
+     "max": [
+      0.585,
+      0.88,
+      0.44
+     ],
+     "lights": [],
+     "feet": [
+      -0.54,
+      -0.416,
+      0.585,
+      0.44
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-aldous-head",
+   "group": "islet-toadstools",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-aldous-head__0",
+     "triangles": 388,
+     "min": [
+      -0.335,
+      0.0,
+      -0.277
+     ],
+     "max": [
+      0.335,
+      0.51,
+      0.25
+     ],
+     "lights": [],
+     "feet": [
+      -0.335,
+      -0.277,
+      0.335,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-croke",
+   "group": "islet-toadstools",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-croke__0",
+     "triangles": 468,
+     "min": [
+      -0.69,
+      -0.02,
+      -0.683
+     ],
+     "max": [
+      0.662,
+      0.86,
+      0.767
+     ],
+     "lights": [],
+     "feet": [
+      -0.69,
+      -0.683,
+      0.662,
+      0.767
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-croke-head",
+   "group": "islet-toadstools",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-croke-head__0",
+     "triangles": 422,
+     "min": [
+      -0.326,
+      0.0,
+      -0.31
+     ],
+     "max": [
+      0.326,
+      0.66,
+      0.25
+     ],
+     "lights": [],
+     "feet": [
+      -0.326,
+      -0.31,
+      0.326,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-hopkin",
+   "group": "islet-toadstools",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-hopkin__0",
+     "triangles": 268,
+     "min": [
+      -0.566,
+      -0.025,
+      -0.271
+     ],
+     "max": [
+      0.566,
+      0.62,
+      0.29
+     ],
+     "lights": [],
+     "feet": [
+      -0.566,
+      -0.271,
+      0.566,
+      0.29
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-hopkin-head",
+   "group": "islet-toadstools",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-hopkin-head__0",
+     "triangles": 284,
+     "min": [
+      -0.275,
+      0.0,
+      -0.245
+     ],
+     "max": [
+      0.275,
+      0.51,
+      0.25
+     ],
+     "lights": [],
+     "feet": [
+      -0.275,
+      -0.245,
+      0.275,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-hyacinth",
+   "group": "islet-toadstools",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-hyacinth__0",
+     "triangles": 254,
+     "min": [
+      -0.37,
+      0.0,
+      -0.325
+     ],
+     "max": [
+      0.402,
+      1.272,
+      0.58
+     ],
+     "lights": [],
+     "feet": [
+      -0.37,
+      -0.325,
+      0.402,
+      0.58
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-hyacinth-head",
+   "group": "islet-toadstools",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-hyacinth-head__0",
+     "triangles": 180,
+     "min": [
+      -0.27,
+      0.02,
+      -0.25
+     ],
+     "max": [
+      0.27,
+      0.63,
+      0.23
+     ],
+     "lights": [],
+     "feet": [
+      -0.27,
+      -0.25,
+      0.27,
+      0.23
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bobber-button-cap",
+   "group": "bobbers",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "bobber-button-cap__0",
+     "triangles": 170,
+     "min": [
+      -0.19,
+      -0.2,
+      -0.187
+     ],
+     "max": [
+      0.179,
+      0.17,
+      0.187
+     ],
+     "lights": [],
+     "feet": [
+      -0.19,
+      -0.187,
+      0.179,
+      0.187
+     ]
+    }
+   ]
+  },
+  {
+   "name": "mark-post",
+   "group": "islet-sea-marks",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "mark-post__0",
+     "triangles": 360,
+     "min": [
+      -0.374,
+      -3.0,
+      -0.355
+     ],
+     "max": [
+      0.364,
+      2.04,
+      0.43
+     ],
+     "lights": [],
+     "feet": [
+      -0.374,
+      -0.355,
+      0.364,
+      0.43
+     ]
+    }
+   ]
+  },
+  {
+   "name": "mark-doorframe",
+   "group": "islet-sea-marks",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "mark-doorframe__0",
+     "triangles": 268,
+     "min": [
+      -0.95,
+      -2.4,
+      -0.714
+     ],
+     "max": [
+      1.04,
+      3.22,
+      0.775
+     ],
+     "lights": [
+      [
+       0.9,
+       1.8,
+       0.36
+      ]
+     ],
+     "feet": [
+      -0.85,
+      -0.714,
+      0.85,
+      0.775
+     ]
+    }
+   ]
+  },
+  {
+   "name": "mark-nose",
+   "group": "islet-sea-marks",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "mark-nose__0",
+     "triangles": 286,
+     "min": [
+      -1.546,
+      -1.6,
+      -1.803
+     ],
+     "max": [
+      1.546,
+      2.25,
+      2.235
+     ],
+     "lights": [],
+     "feet": [
+      -1.546,
+      -1.7,
+      1.546,
+      2.235
+     ]
+    }
+   ]
+  },
+  {
+   "name": "mark-chain",
+   "group": "islet-sea-marks",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "mark-chain__0",
+     "triangles": 528,
+     "min": [
+      -0.383,
+      -1.2,
+      -0.383
+     ],
+     "max": [
+      0.383,
+      8.93,
+      0.383
+     ],
+     "lights": [],
+     "feet": [
+      -0.5,
+      -0.5,
+      0.5,
+      0.5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "mark-chain-more",
+   "group": "islet-sea-marks",
+   "sits": "air",
+   "variants": [
+    {
+     "node": "mark-chain-more__0",
+     "triangles": 480,
+     "min": [
+      -0.364,
+      8.6,
+      -0.364
+     ],
+     "max": [
+      0.364,
+      18.73,
+      0.364
+     ],
+     "lights": []
+    }
+   ]
+  },
+  {
+   "name": "mark-chair",
+   "group": "islet-sea-marks",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "mark-chair__0",
+     "triangles": 172,
+     "min": [
+      -1.552,
+      -0.9,
+      -1.475
+     ],
+     "max": [
+      1.598,
+      3.1,
+      1.613
+     ],
+     "lights": [],
+     "feet": [
+      -1.2,
+      -1.2,
+      1.2,
+      1.2
+     ]
+    }
+   ]
+  },
+  {
+   "name": "mark-chair-seat",
+   "group": "islet-sea-marks",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "mark-chair-seat__0",
+     "triangles": 252,
+     "min": [
+      -0.42,
+      -0.62,
+      -0.643
+     ],
+     "max": [
+      0.42,
+      0.82,
+      0.643
+     ],
+     "lights": [],
+     "feet": [
+      -0.42,
+      -0.643,
+      0.42,
+      0.643
+     ]
+    }
+   ]
+  },
+  {
+   "name": "mark-sitter",
+   "group": "islet-sea-marks",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "mark-sitter__0",
+     "triangles": 262,
+     "min": [
+      -0.457,
+      -0.52,
+      -0.48
+     ],
+     "max": [
+      0.457,
+      1.18,
+      0.67
+     ],
+     "lights": [],
+     "feet": [
+      -0.457,
+      -0.48,
+      0.457,
+      0.67
+     ]
+    }
+   ]
+  },
+  {
+   "name": "mark-stair",
+   "group": "islet-sea-marks",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "mark-stair__0",
+     "triangles": 532,
+     "min": [
+      -0.936,
+      -1.7,
+      -2.35
+     ],
+     "max": [
+      0.936,
+      2.4,
+      1.39
+     ],
+     "lights": [],
+     "feet": [
+      -0.9,
+      -2.4,
+      0.9,
+      1.6
+     ]
+    }
+   ]
+  },
+  {
+   "name": "mark-signpost",
+   "group": "islet-sea-marks",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "mark-signpost__0",
+     "triangles": 524,
+     "min": [
+      -1.375,
+      -2.4,
+      -1.375
+     ],
+     "max": [
+      1.375,
+      3.29,
+      1.244
+     ],
+     "lights": [],
+     "feet": [
+      -0.3,
+      -0.3,
+      0.3,
+      0.3
+     ]
+    }
+   ]
+  },
+  {
+   "name": "mark-tap",
+   "group": "islet-sea-marks",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "mark-tap__0",
+     "triangles": 414,
+     "min": [
+      -0.739,
+      -2.2,
+      -1.06
+     ],
+     "max": [
+      0.739,
+      3.68,
+      1.873
+     ],
+     "lights": [],
+     "feet": [
+      -0.55,
+      -0.9,
+      0.55,
+      1.7
      ]
     }
    ]
