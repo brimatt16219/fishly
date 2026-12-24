@@ -58,11 +58,18 @@ export {
   type BossLineRules,
   type BossPhase,
   type BossPrize,
+  ICE_MARKS,
+  type IceBoss,
+  type IceMark,
   ITHMERE,
   LINE_ATTACKS,
   type LineAttackKind,
-  MARK_KINDS,
   type MarkKind,
+  type MarkSizes,
+  ORROWEN,
+  RING_MARKS,
+  type RingBoss,
+  type RingMark,
 } from './bosses.ts';
 export { SLEEPER } from './caldera.ts';
 export { CAST_RULES } from './cast.ts';

@@ -273,6 +273,7 @@ describe('bait, charms and bobbers', () => {
             'whiteout',
             'homes',
             'dreams',
+            'boss',
           ].includes(earn?.by ?? ''),
       );
     expect(own(CONTENT.charms)).toHaveLength(10);

@@ -3,6 +3,7 @@ import { FEN_OPEN, FEN_RECIPES } from './fenGear.ts';
 import { FROST_RECIPES } from './frostGear.ts';
 import type { BenchRules, KeyThing, Recipe } from './gearTypes.ts';
 import { GEAR_KEYS } from './hazards.ts';
+import { ORROWEN_RECIPES } from './orrowenGear.ts';
 import { onBoot } from './places/frostspireReach/at.ts';
 
 export const BENCH: BenchRules = {
@@ -271,4 +272,5 @@ export const RECIPES: readonly Recipe[] = [
   },
   ...(FEN_OPEN ? FEN_RECIPES : []),
   ...FROST_RECIPES,
+  ...ORROWEN_RECIPES,
 ];

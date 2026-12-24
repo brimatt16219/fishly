@@ -108,6 +108,7 @@ MODULES = (
     "place_frostspire_more",
     "place_frostspire_folk",
     "place_frostspire_gear",
+    "orrowen",
     "weather_gear",
 )
 COLLECTION = "Fishly models"

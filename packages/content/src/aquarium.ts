@@ -4,6 +4,7 @@ import { FROST_DECOR } from './frostGear.ts';
 import { GUILDS } from './guilds.ts';
 import { HUNT_DECOR } from './huntGear.ts';
 import shapeData from './maps/aquariumHall.json' with { type: 'json' };
+import { ORROWEN_DECOR } from './orrowenGear.ts';
 import type { AquariumRules, Decor, HallRoom, Tank } from './types.ts';
 
 /** The rooms and the sizes of the tanks. The Blender script `aquarium.py` builds them from the same file. */
@@ -379,6 +380,7 @@ export const AQUARIUM: AquariumRules = {
     },
     ...CALDERA_DECOR,
     ...FROST_DECOR,
+    ...ORROWEN_DECOR,
     // --- Trophies: one for each statue in each finish. Won by the best guilds of a month ---
     ...TROPHIES,
     {

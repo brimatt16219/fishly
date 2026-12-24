@@ -112,6 +112,24 @@ export {
 } from './book.ts';
 export { BOT_SKILLS, BossBot, type BotSkill } from './boss/bot.ts';
 export { type BossEvent, BossFight, type BossFighter, type BossStage } from './boss/fight.ts';
+export { isOnGround } from './boss/ground.ts';
+export {
+  emptyFloor,
+  type IceFloor,
+  type IceSawProblem,
+  type IceTree,
+  type IceWay,
+  isHitOnIce,
+  isWater,
+  onFloor,
+  plateAt,
+  plateOutline,
+  plateSpot,
+  sawsAt,
+  stepsOnIce,
+  wayDown,
+  whyNotSaw,
+} from './boss/iceFloor.ts';
 export {
   handsShut,
   type LineAttack,

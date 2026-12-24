@@ -117,7 +117,13 @@ import { WEEK } from './week.ts';
 import { WEIGHHOUSE } from './weighhouse.ts';
 import { WORLD_RULES } from './world.ts';
 
-export type { BossPhaseSecret, BossSecret, WaveKind } from './bossTypes.ts';
+export type {
+  BossPhaseSecret,
+  BossSecret,
+  IceWave,
+  RingWave,
+  WaveKind,
+} from './bossTypes.ts';
 export type { HuntSecret } from './huntTypes.ts';
 export type { Haunt, Kinds, PasserOdds } from './passerTypes.ts';
 export { MOTH_ODDS } from './secret/moths.ts';

@@ -1,4 +1,4 @@
-import type { AreaId, Behaviour } from './types.ts';
+import type { AreaId, Behaviour, Corner } from './types.ts';
 
 /**
  * The shape of the great bosses' data. A boss is woken by a meter everyone on
@@ -6,13 +6,24 @@ import type { AreaId, Behaviour } from './types.ts';
  * against it on a bar like a fish's, and step out of the places it strikes.
  */
 
-/** What an attack on the reel bar does. */
-export const LINE_ATTACKS = ['whirl', 'beam', 'hands'] as const;
+/**
+ * What an attack on the reel bar does.
+ *
+ * - whirl: over it the bar shrinks.
+ * - beam: a bar over it as it burns loses grip.
+ * - hands: they close in from both ends and hold a bar that touches them.
+ * - rime: over it the bar moves slowly.
+ * - tine: a point stands up out of the track, and the bar cannot pass until it
+ *   has leant on it long enough to break it.
+ * - beat: the whole track lights up for a moment, and whoever holds the button
+ *   down just then loses grip.
+ */
+export const LINE_ATTACKS = ['whirl', 'beam', 'hands', 'rime', 'tine', 'beat'] as const;
 export type LineAttackKind = (typeof LINE_ATTACKS)[number];
 
 /**
- * The shape of a place that is struck. All but a circle are fixed to the
- * middle of the basin, so that the picture and the rule cannot part.
+ * The shape of a place that is struck. On a ring all but a circle are fixed to
+ * the middle of the basin, so that the picture and the rule cannot part.
  *
  * - circle: a round, anywhere on the ring.
  * - lane: straight out from the basin and across the ring.
@@ -20,9 +31,17 @@ export type LineAttackKind = (typeof LINE_ATTACKS)[number];
  * - band: the inner or the outer half of one side of the ring.
  * - grasp: the whole ring but for some rounds of light, which are safe.
  * - tail: the way in, from the ring to the gate.
+ *
+ * On ice a lane begins where the boss is, and there are two more:
+ *
+ * - burst: a great round, where it comes up itself.
+ * - plate: a whole plate of the floor, which then goes under.
  */
-export const MARK_KINDS = ['circle', 'lane', 'lunge', 'band', 'grasp', 'tail'] as const;
-export type MarkKind = (typeof MARK_KINDS)[number];
+export const RING_MARKS = ['circle', 'lane', 'lunge', 'band', 'grasp', 'tail'] as const;
+export const ICE_MARKS = ['circle', 'burst', 'lane', 'lunge', 'plate'] as const;
+export type RingMark = (typeof RING_MARKS)[number];
+export type IceMark = (typeof ICE_MARKS)[number];
+export type MarkKind = RingMark | IceMark;
 
 /** The reel bar of a boss fight. The page moves it by these the moment the player presses. */
 export interface BossLineRules {
@@ -47,6 +66,12 @@ export interface BossLineRules {
   beam: { cost: number };
   /** A bar that touches the hands is held still, and then let be for a while. */
   hands: { heldSeconds: number; restSeconds: number };
+  /** In rime the bar's fastest is this share of what it is. */
+  rime?: { slow: number };
+  /** Seconds the bar has to lean on a tine until it breaks. */
+  tine?: { leanSeconds: number };
+  /** Grip lost by whoever holds on through a beat. */
+  beat?: { cost: number };
   /** Seconds after a line has snapped before the next can be thrown. */
   recastSeconds: number;
 }
@@ -69,7 +94,8 @@ export interface BossPrize {
   coated: number;
 }
 
-export interface Boss {
+/** What every great boss has, whatever it is fought on. */
+interface BossBase {
   id: string;
   name: string;
   /** What it is called in full, such as "Ithmere, the Three-Masked". */
@@ -77,14 +103,52 @@ export interface Boss {
   area: AreaId;
   /** Lines of its page in the book: before it is beaten, and after. */
   book: { unmet: string; met: readonly string[] };
-  /** What the whole server is told as it wakes, sinks or is beaten. */
-  news: { called: string; mist: string; sank: string; beaten: string };
-  /** The coat only it gives, and the part of the pouch that is a piece of its masks. */
-  coat: string;
+  /** What the whole server is told as it wakes, goes or is beaten. */
+  news: { called: string; way: string; sank: string; beaten: string };
+  /** The coat only it gives, if it gives one, and the part of the pouch that is a piece of it. */
+  coat?: string;
   shard: { id: string; names: string };
   /** Its rod, and how many shards the recipe for it asks. */
   rod: { id: string; shards: number };
+  /** A fish on the page of the great ones that comes up with every win. */
+  fish?: string;
   phases: readonly BossPhase[];
+  flames: number;
+  seconds: {
+    /** From the call until it rises, and how soon if everybody on the server is there already. */
+    called: number;
+    ready: number;
+    /** It comes up, and nothing strikes yet. */
+    entrance: number;
+    /** All it stays, from its entrance. */
+    stays: number;
+    /** With nobody left there for this long it goes. */
+    alone: number;
+    /** A knocked-out player lies this long. */
+    down: number;
+    /** Between the breaking of one phase and the next turn. */
+    shatter: number;
+    /** After it is beaten, until all is still. */
+    end: number;
+  };
+  line: BossLineRules;
+  /** The visible meter. `lost` is where it starts after a fight that ran out of time. */
+  stir: { lost: number; gifts: number; giftRestSeconds: number };
+  prizes: {
+    won: BossPrize;
+    lost: BossPrize;
+    /** Hits or fewer for its trophy, and what the book calls that. */
+    unhurt: number;
+    trophy: string;
+  };
+}
+
+/** For each kind of mark: how far it reaches (metres), and the seconds it shows before it lands. */
+export type MarkSizes<K extends MarkKind> = Readonly<Record<K, { size: number; warning: number }>>;
+
+/** A boss in a basin, faced from a ring round it. */
+export interface RingBoss extends BossBase {
+  ground: 'ring';
   arena: {
     /** The middle of the basin, in the sea. */
     x: number;
@@ -103,41 +167,70 @@ export interface Boss {
     /** The way that is open while it is awake, by its id in the island's map. */
     gate: string;
   };
-  flames: number;
-  seconds: {
-    /** From the call until it rises, and how soon if everybody on the server is there already. */
-    called: number;
-    ready: number;
-    /** It rears, and nothing strikes yet. */
-    entrance: number;
-    /** All it stays, from its entrance. */
-    stays: number;
-    /** With nobody left there for this long it sinks. */
-    alone: number;
-    /** A knocked-out player lies this long. */
-    down: number;
-    /** Between a mask's breaking and the next turn. */
-    shatter: number;
-    /** After it is beaten, until the water is still. */
-    end: number;
-  };
-  /** For each kind of mark: how far it reaches (metres), and the seconds it shows before it lands. */
-  marks: Record<MarkKind, { size: number; warning: number }>;
-  line: BossLineRules;
-  /** The visible meter. `lost` is where it starts after a fight that ran out of time. */
-  stir: { lost: number; gifts: number; giftRestSeconds: number };
-  prizes: {
-    won: BossPrize;
-    lost: BossPrize /** Hits or fewer for the gold trophy. */;
-    unhurt: number;
-  };
+  marks: MarkSizes<RingMark>;
 }
+
+/** A boss under a frozen floor, which it breaks from below. */
+export interface IceBoss extends BossBase {
+  ground: 'ice';
+  arena: {
+    /** The middle of the floor, in the sea, how high it lies, and how far it reaches. */
+    x: number;
+    z: number;
+    y: number;
+    radius: number;
+    /**
+     * The plates it breaks into, by a spot in each, as metres from the middle: a
+     * place belongs to the plate whose spot is nearest. The first is the middle
+     * one, where the boss stands up at last.
+     */
+    plates: readonly Corner[];
+    /** Where somebody who was knocked out wakes, in the sea: by the braziers on the bank. */
+    wakes: readonly Corner[];
+    /** Metres from the middle within which all of the floor is told of. */
+    told: number;
+  };
+  marks: MarkSizes<IceMark>;
+  /** A hole that a player saws to get a line down to it. */
+  hole: {
+    ahead: number;
+    seconds: number;
+    apart: number;
+    radius: number;
+    /** How far from a hole a player may stand, and how far from it the boss's light may lie. */
+    reach: number;
+    holds: number;
+    /** Open at once: so many, and one more for each player more. */
+    most: number;
+    /** What is said to whoever throws with no way down. */
+    none: string;
+  };
+  /** The trees that its antlers leave standing. */
+  trees: {
+    /** At once: so many for one player, and one more for every so many more. */
+    most: number;
+    each: number;
+    /** How thick one is, and how far round it no hole stays open. */
+    trunk: number;
+    chills: number;
+  };
+  /** Seconds that it has its eyes on somebody before it charges at them. */
+  eyes: number;
+  /** Seconds a plate stays under, and the most of them at once, as a share of all. */
+  thaw: { under: number; most: number };
+}
+
+export type Boss = RingBoss | IceBoss;
 
 // ---------------------------------------------------------------- secret
 
 /** How it strikes while it is loose: waves of marks, by name. `boss.ts` in packages/shared knows how each is laid out. */
 export const WAVES = ['wells', 'feet', 'fan', 'star', 'march', 'reach', 'grasp'] as const;
-export type WaveKind = (typeof WAVES)[number];
+/** The same for one under the ice: `iceGround.ts` in packages/shared lays them, in the order they are written here for each phase. */
+export const ICE_WAVES = ['stamp', 'grow', 'furrow', 'charge', 'floes', 'sweep'] as const;
+export type RingWave = (typeof WAVES)[number];
+export type IceWave = (typeof ICE_WAVES)[number];
+export type WaveKind = RingWave | IceWave;
 
 /** How one of its faces fights. */
 export interface BossPhaseSecret {
@@ -155,6 +248,10 @@ export interface BossPhaseSecret {
   /** Seconds from one wave to the next, and two kinds of wave at a time or one. */
   every: number;
   together: number;
+  /** It begins loose, and not on the line: there is something new to be seen on the floor. */
+  loose?: true;
+  /** What breaking one of its trees costs it, as a share of this phase. */
+  tree?: number;
 }
 
 export interface BossSecret {
@@ -170,5 +267,13 @@ export interface BossSecret {
   /** What a player must have done to be counted as having helped: seconds of pulling, or on the ring. */
   helped: { pulling: number; there: number };
   /** Catches in its waters that wake it: for one player fishing there, and for each one more. */
-  stir: { catches: number; eachMore: number; countedSeconds: number };
+  stir: {
+    catches: number;
+    eachMore: number;
+    countedSeconds: number;
+    /** So many squares of ice rubbed clear count as one catch, and at most one catch in so many seconds. */
+    windows?: { squares: number; every: number };
+    /** The share of the meter that lighting the lantern of the area fills. */
+    lantern?: number;
+  };
 }

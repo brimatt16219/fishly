@@ -72,6 +72,7 @@
   "inside-frost-boot": "inside-frost-boot.glb",
   "inside-frost-ribs": "inside-frost-ribs.glb",
   "inside-frost-marrow": "inside-frost-marrow.glb",
+  "orrowen": "orrowen.glb",
   "weather-gear": "weather-gear.glb"
  },
  "models": [
@@ -65850,6 +65851,706 @@
       -0.17,
       0.398,
       0.24
+     ]
+    }
+   ]
+  },
+  {
+   "name": "orrowen-antlers",
+   "group": "orrowen",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "orrowen-antlers__0",
+     "triangles": 680,
+     "min": [
+      -5.45,
+      -0.328,
+      -1.501
+     ],
+     "max": [
+      5.45,
+      6.55,
+      1.35
+     ],
+     "lights": [],
+     "feet": [
+      -2.4,
+      -0.9,
+      2.4,
+      0.618
+     ]
+    }
+   ]
+  },
+  {
+   "name": "orrowen-head",
+   "group": "orrowen",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "orrowen-head__0",
+     "triangles": 468,
+     "min": [
+      -2.05,
+      -1.95,
+      -0.8
+     ],
+     "max": [
+      2.05,
+      1.7,
+      2.55
+     ],
+     "lights": [],
+     "feet": [
+      -2.05,
+      -0.8,
+      2.05,
+      2.55
+     ]
+    }
+   ]
+  },
+  {
+   "name": "orrowen-neck",
+   "group": "orrowen",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "orrowen-neck__0",
+     "triangles": 184,
+     "min": [
+      -1.105,
+      -2.59,
+      -0.62
+     ],
+     "max": [
+      1.105,
+      1.393,
+      0.62
+     ],
+     "lights": [],
+     "feet": [
+      -1.105,
+      -0.62,
+      1.105,
+      0.62
+     ]
+    },
+    {
+     "node": "orrowen-neck__1",
+     "triangles": 184,
+     "min": [
+      -1.113,
+      -2.563,
+      -0.62
+     ],
+     "max": [
+      1.113,
+      1.475,
+      0.62
+     ],
+     "lights": [],
+     "feet": [
+      -1.113,
+      -0.62,
+      1.113,
+      0.62
+     ]
+    }
+   ]
+  },
+  {
+   "name": "orrowen-chest",
+   "group": "orrowen",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "orrowen-chest__0",
+     "triangles": 778,
+     "min": [
+      -2.298,
+      -2.2,
+      -2.17
+     ],
+     "max": [
+      2.298,
+      4.3,
+      2.425
+     ],
+     "lights": [],
+     "feet": [
+      -2.298,
+      -2.17,
+      2.298,
+      2.425
+     ]
+    }
+   ]
+  },
+  {
+   "name": "orrowen-heart",
+   "group": "orrowen",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "orrowen-heart__0",
+     "triangles": 148,
+     "min": [
+      -0.865,
+      -0.698,
+      -0.63
+     ],
+     "max": [
+      0.917,
+      1.05,
+      0.63
+     ],
+     "lights": [],
+     "feet": [
+      -0.865,
+      -0.63,
+      0.917,
+      0.63
+     ]
+    }
+   ]
+  },
+  {
+   "name": "orrowen-leg",
+   "group": "orrowen",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "orrowen-leg__0",
+     "triangles": 152,
+     "min": [
+      -0.817,
+      -1.626,
+      -0.831
+     ],
+     "max": [
+      0.976,
+      1.2,
+      3.939
+     ],
+     "lights": [],
+     "feet": [
+      -0.817,
+      -0.831,
+      0.976,
+      3.939
+     ]
+    },
+    {
+     "node": "orrowen-leg__1",
+     "triangles": 152,
+     "min": [
+      -0.976,
+      -1.626,
+      -0.831
+     ],
+     "max": [
+      0.817,
+      1.2,
+      3.939
+     ],
+     "lights": [],
+     "feet": [
+      -0.976,
+      -0.831,
+      0.817,
+      3.939
+     ]
+    }
+   ]
+  },
+  {
+   "name": "orrowen-tail",
+   "group": "orrowen",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "orrowen-tail__0",
+     "triangles": 194,
+     "min": [
+      -2.467,
+      -2.034,
+      -0.828
+     ],
+     "max": [
+      2.467,
+      4.582,
+      0.828
+     ],
+     "lights": [],
+     "feet": [
+      -0.85,
+      -0.828,
+      0.766,
+      0.828
+     ]
+    }
+   ]
+  },
+  {
+   "name": "orrowen-tree",
+   "group": "orrowen",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "orrowen-tree__0",
+     "triangles": 268,
+     "min": [
+      -1.05,
+      -0.167,
+      -1.077
+     ],
+     "max": [
+      1.35,
+      3.6,
+      0.87
+     ],
+     "lights": [],
+     "feet": [
+      -0.899,
+      -1.077,
+      0.872,
+      0.87
+     ]
+    },
+    {
+     "node": "orrowen-tree__1",
+     "triangles": 268,
+     "min": [
+      -1.23,
+      -0.19,
+      -1.003
+     ],
+     "max": [
+      1.12,
+      4.1,
+      1.037
+     ],
+     "lights": [],
+     "feet": [
+      -0.858,
+      -1.003,
+      0.816,
+      1.037
+     ]
+    },
+    {
+     "node": "orrowen-tree__2",
+     "triangles": 242,
+     "min": [
+      -1.007,
+      -0.198,
+      -0.782
+     ],
+     "max": [
+      1.23,
+      3.3,
+      1.051
+     ],
+     "lights": [],
+     "feet": [
+      -1.007,
+      -0.782,
+      0.75,
+      1.051
+     ]
+    },
+    {
+     "node": "orrowen-tree__3",
+     "triangles": 268,
+     "min": [
+      -1.302,
+      -0.172,
+      -0.741
+     ],
+     "max": [
+      1.17,
+      3.9,
+      0.899
+     ],
+     "lights": [],
+     "feet": [
+      -0.913,
+      -0.741,
+      0.947,
+      0.899
+     ]
+    }
+   ]
+  },
+  {
+   "name": "orrowen-tines",
+   "group": "orrowen",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "orrowen-tines__0",
+     "triangles": 324,
+     "min": [
+      -1.697,
+      -0.131,
+      -1.916
+     ],
+     "max": [
+      1.518,
+      2.595,
+      1.741
+     ],
+     "lights": [],
+     "feet": [
+      -1.697,
+      -1.916,
+      1.518,
+      1.741
+     ]
+    },
+    {
+     "node": "orrowen-tines__1",
+     "triangles": 324,
+     "min": [
+      -1.659,
+      -0.13,
+      -1.828
+     ],
+     "max": [
+      1.799,
+      2.595,
+      2.057
+     ],
+     "lights": [],
+     "feet": [
+      -1.659,
+      -1.828,
+      1.799,
+      2.057
+     ]
+    }
+   ]
+  },
+  {
+   "name": "orrowen-shard",
+   "group": "orrowen",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "orrowen-shard__0",
+     "triangles": 32,
+     "min": [
+      -0.6,
+      0.0,
+      -0.5
+     ],
+     "max": [
+      0.7,
+      0.22,
+      0.55
+     ],
+     "lights": [],
+     "feet": [
+      -0.6,
+      -0.5,
+      0.7,
+      0.55
+     ]
+    },
+    {
+     "node": "orrowen-shard__1",
+     "triangles": 24,
+     "min": [
+      -0.35,
+      0.0,
+      -0.55
+     ],
+     "max": [
+      0.4,
+      0.22,
+      0.45
+     ],
+     "lights": [],
+     "feet": [
+      -0.35,
+      -0.55,
+      0.4,
+      0.45
+     ]
+    },
+    {
+     "node": "orrowen-shard__2",
+     "triangles": 32,
+     "min": [
+      -0.8,
+      0.0,
+      -0.45
+     ],
+     "max": [
+      0.75,
+      0.22,
+      0.4
+     ],
+     "lights": [],
+     "feet": [
+      -0.8,
+      -0.45,
+      0.75,
+      0.4
+     ]
+    },
+    {
+     "node": "orrowen-shard__3",
+     "triangles": 16,
+     "min": [
+      -0.3,
+      0.0,
+      -0.3
+     ],
+     "max": [
+      0.35,
+      0.22,
+      0.4
+     ],
+     "lights": [],
+     "feet": [
+      -0.3,
+      -0.3,
+      0.35,
+      0.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "orrowen-ridge",
+   "group": "orrowen",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "orrowen-ridge__0",
+     "triangles": 30,
+     "min": [
+      -1.64,
+      -0.18,
+      -0.259
+     ],
+     "max": [
+      1.662,
+      0.612,
+      0.311
+     ],
+     "lights": [],
+     "feet": [
+      -1.64,
+      -0.259,
+      1.662,
+      0.311
+     ]
+    },
+    {
+     "node": "orrowen-ridge__1",
+     "triangles": 42,
+     "min": [
+      -1.649,
+      -0.152,
+      -0.273
+     ],
+     "max": [
+      1.67,
+      0.614,
+      0.296
+     ],
+     "lights": [],
+     "feet": [
+      -1.649,
+      -0.273,
+      1.67,
+      0.296
+     ]
+    },
+    {
+     "node": "orrowen-ridge__2",
+     "triangles": 30,
+     "min": [
+      -1.649,
+      -0.18,
+      -0.253
+     ],
+     "max": [
+      1.668,
+      0.654,
+      0.271
+     ],
+     "lights": [],
+     "feet": [
+      -1.649,
+      -0.253,
+      1.668,
+      0.271
+     ]
+    }
+   ]
+  },
+  {
+   "name": "orrowen-lamp",
+   "group": "orrowen",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "orrowen-lamp__0",
+     "triangles": 48,
+     "min": [
+      -0.18,
+      -0.84,
+      -0.18
+     ],
+     "max": [
+      0.18,
+      0.0,
+      0.18
+     ],
+     "lights": [],
+     "feet": [
+      -0.18,
+      -0.18,
+      0.18,
+      0.18
+     ]
+    }
+   ]
+  },
+  {
+   "name": "orrowen-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "orrowen-rod__0",
+     "triangles": 498,
+     "min": [
+      -0.224,
+      -0.3,
+      -0.3
+     ],
+     "max": [
+      0.267,
+      0.34,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.224,
+      -0.3,
+      0.267,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bobber-lit-antlers",
+   "group": "bobbers",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "bobber-lit-antlers__0",
+     "triangles": 176,
+     "min": [
+      -0.353,
+      -0.16,
+      -0.176
+     ],
+     "max": [
+      0.353,
+      0.598,
+      0.24
+     ],
+     "lights": [],
+     "feet": [
+      -0.353,
+      -0.176,
+      0.353,
+      0.24
+     ]
+    },
+    {
+     "node": "bobber-lit-antlers__1",
+     "triangles": 200,
+     "min": [
+      -0.353,
+      -0.16,
+      -0.309
+     ],
+     "max": [
+      0.353,
+      0.619,
+      0.245
+     ],
+     "lights": [],
+     "feet": [
+      -0.353,
+      -0.309,
+      0.353,
+      0.245
+     ]
+    }
+   ]
+  },
+  {
+   "name": "decor-hart-under-glass",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "decor-hart-under-glass__0",
+     "triangles": 584,
+     "min": [
+      -0.84,
+      0.0,
+      -0.827
+     ],
+     "max": [
+      0.789,
+      1.517,
+      0.827
+     ],
+     "lights": [],
+     "feet": [
+      -0.84,
+      -0.827,
+      0.789,
+      0.827
+     ]
+    }
+   ]
+  },
+  {
+   "name": "decor-winter-wood",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "decor-winter-wood__0",
+     "triangles": 478,
+     "min": [
+      -0.86,
+      0.0,
+      -0.847
+     ],
+     "max": [
+      0.808,
+      1.15,
+      0.847
+     ],
+     "lights": [],
+     "feet": [
+      -0.86,
+      -0.847,
+      0.808,
+      0.847
      ]
     }
    ]

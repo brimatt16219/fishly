@@ -68,7 +68,7 @@ export const KILN: KilnRules = {
     {
       id: 'horn',
       name: 'Horn',
-      parts: ['coral-twig', 'sabre-tooth', 'singing-reed', 'mask-shard'],
+      parts: ['coral-twig', 'sabre-tooth', 'singing-reed', 'mask-shard', 'hart-tine'],
       bubble: { y: -0.02, z: 0.24 },
     },
     {

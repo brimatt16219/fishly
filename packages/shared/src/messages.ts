@@ -138,6 +138,8 @@ export const ROOM = {
   shown: 'shown',
   /** Browser to room: a BossRequest. Room to browser: a BossMessage. */
   boss: 'boss',
+  /** The same for Orrowen, so that a player who has been in two fights hears each by itself. */
+  hart: 'hart',
   /** Browser to room: a HuntRequest. Room to browser: a HuntMessage. */
   hunt: 'hunt',
   /** Browser to room: a BagRequest. Room to browser: a BagMessage. */
@@ -246,6 +248,8 @@ export interface ClockChange extends TowChoice, PlaceChoice {
    * once, breaks the mask in front, or sends it back to sleep.
    */
   boss?: number | 'call' | 'rise' | 'break' | 'sleep';
+  /** The same for Orrowen under the Rime Lake. */
+  hart?: number | 'call' | 'rise' | 'break' | 'sleep';
   /** Stands this player at a spot, on their feet. */
   at?: { x: number; z: number };
   /** Walks the Dawdler on to where its round comes nearest this player, or puts them on it. */

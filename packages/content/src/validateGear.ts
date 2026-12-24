@@ -33,6 +33,7 @@ const LIMITS = {
   xp: [0.5, 2],
   second: [0.01, 0.25],
   nap: [0.5, 3],
+  stands: [0.2, 1],
   parts: [1.1, 2],
   outOfHours: [1.1, 2],
   shoal: [0.2, 0.6],
