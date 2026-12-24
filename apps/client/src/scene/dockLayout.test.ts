@@ -76,7 +76,9 @@ describe('the places in the sea', () => {
     // And those that no chart shows, and every room of an inside.
     const rooms = INSIDE_ROOMS.map(({ sea }) => sea);
     const all = [...SEA.places, ...OFF_CHART, ...rooms].map(({ id }) => id);
-    expect(PLACES.map((place) => place.id).sort()).toEqual(all.sort());
+    // A large place comes in parts, each called after it.
+    const built = new Set(PLACES.map((place) => place.id.split('/')[0]));
+    expect([...built].sort()).toEqual(all.sort());
     for (const place of PLACES) {
       const spots = [
         ...place.shore,

@@ -520,7 +520,7 @@ export const FROST_INSIDES: readonly Inside[] = [
         kind: 'door',
         a: {
           ...outside(-89.4, -57.8),
-          reach: 1.9,
+          reach: 2.1,
           label: 'Into the bone',
           stand: { ...outside(-88, -56.4), facing: 45 },
         },
@@ -549,7 +549,7 @@ export const FROST_INSIDES: readonly Inside[] = [
           ...onHand(-15.4, 17.8),
           reach: 1.6,
           label: 'Ride down to the well',
-          stand: { ...onHand(-13.6, 19.4), facing: 100 },
+          stand: { ...onHand(-14.3, 18.8), facing: 100 },
         },
       },
     ],

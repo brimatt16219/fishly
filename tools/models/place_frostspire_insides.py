@@ -194,7 +194,7 @@ def blue_boot(m, v):
 @boot("leather-rolls")
 def leather_rolls(m, v):
     for i, (x, y, colour) in enumerate(((-0.7, 0, "bootLeatherLight"), (0, 0, "feltRed"), (0.7, 0, "bootLeather"), (-0.36, 0.52, "feltBlue"), (0.36, 0.52, "bootLeatherLight"), (0, 1.04, "furPale"))):
-        m.cylinder(0.31, 1.3, 8).tilt(x=90).at(x, y + 0.31, -0.65).paint(colour)
+        m.cylinder(0.31, 1.3, 8).tilt(x=90).at(x, y + 0.29, -0.65).paint(colour)
         m.cylinder(0.14, 0.06, 7).tilt(x=90).at(x, y + 0.31, 0.64).paint("post")
 
 
@@ -219,7 +219,7 @@ def heel_stove(m, v):
     m.box(0.36, 0.16, 0.06).at(0, 0.48, 0.6).paint("coralYellow").use("flame")
     m.cylinder(0.14, 2.0, 7).at(0, 1.2, -0.1).paint("iron")
     m.lathe([(0.2, 1.24), (0.24, 1.36), (0.12, 1.52)], 7).at(0.12, 0, 0.12).paint("brass")
-    m.light(0, 0.8, 0.9)
+    m.light(0, 0.8, 0.6)
 
 
 @boot("thread-reel")
@@ -286,7 +286,7 @@ def spool_table(m, v):
         m.lathe([(0.06, 0), (0.14, 0.05), (0.15, 0.17)], 7).at(x, 0.96, z).paint("barrel")
     m.cylinder(0.1, 0.36, 7).at(-0.3, 0.96, -0.5).paint("ivoryLight")
     m.cone(0.06, 0.16, 5).at(-0.3, 1.32, -0.5).paint("lantern").use("flame")
-    m.light(-0.2, 1.6, -0.2)
+    m.light(-0.2, 1.46, -0.2)
     for a in (40, 220):
         m.cylinder(0.3, 0.3, 9).at(1.5 * math.cos(math.radians(a)), 0, 1.4 * math.sin(math.radians(a))).paint("canvasBlue")
         m.cylinder(0.32, 0.07, 9).at(1.5 * math.cos(math.radians(a)), 0.3, 1.4 * math.sin(math.radians(a))).paint("canvas")
@@ -324,7 +324,7 @@ def thimble_stove(m, v):
             m.box(0.05, 0.05, 0.05).at(0.5 * math.cos(a), y, 0.5 * math.sin(a)).paint("iron")
     m.box(0.3, 0.28, 0.1).at(0, 0.08, 0.5).paint("coralOrange").use("flame")
     m.cylinder(0.09, 1.7, 6).at(0, 0.9, 0).paint("woodPale")
-    m.light(0, 0.5, 0.8)
+    m.light(0, 0.5, 0.54)
 
 
 @boot("stamp-gallery", sits="wall")
@@ -378,7 +378,7 @@ def hall_table(m, v):
     m.box(0.8, 0.14, 0.34).at(0.4 if v else -0.9, 0.92, 0).paint("crate")
     m.cylinder(0.14, 0.32, 7).at(1.5 if v else 0.8, 0.92, 0.05).paint("feltBlue")
     m.box(0.16, 0.24, 0.16).at(-0.2 if v else 1.8, 0.92, 0).paint("lantern").use("flame")
-    m.light(-0.2 if v else 1.8, 1.4, 0.2)
+    m.light(-0.2 if v else 1.8, 1.2, 0.2)
 
 
 @ribs("hall-steps")
@@ -412,7 +412,7 @@ def soup_pot(m, v):
     m.lathe([(0.4, 0.5), (0.74, 0.8), (0.78, 1.2), (0.68, 1.34)], 10).paint("iron")
     m.cylinder(0.66, 0.04, 10).at(0, 1.3, 0).paint("clothMustard")
     m.box(0.08, 1.0, 0.08).tilt(z=30).at(0.4, 1.2, 0).paint("woodPale")
-    m.light(0, 0.7, 0.9)
+    m.light(0, 0.7, 0.76)
 
 
 @ribs("hall-bunks")
@@ -432,9 +432,9 @@ def hall_bunks(m, v):
 @ribs("snow-shoes")
 def snow_shoes(m, v):
     for i, (x, lean) in enumerate(((-0.5, -10), (0.0, 4), (0.5, 12))):
-        m.loft([[(x + 0.22 * c, 0.75 + 0.62 * s, -0.03) for c, s in oval(1, 1, 8)], [(x + 0.22 * c, 0.75 + 0.62 * s, 0.03) for c, s in oval(1, 1, 8)]]).tilt(z=lean).at(0, 0, 0.1 * i).paint("rope")
-        m.loft([[(x + 0.15 * c, 0.75 + 0.5 * s, -0.05) for c, s in oval(1, 1, 8)], [(x + 0.15 * c, 0.75 + 0.5 * s, 0.05) for c, s in oval(1, 1, 8)]]).tilt(z=lean).at(0, 0, 0.1 * i).paint("furShade")
-        m.box(0.3, 0.09, 0.12).tilt(z=lean).at(x, 0.7, 0.1 * i).paint("feltRed")
+        m.loft([[(x + 0.22 * c, 0.62 + 0.62 * s, -0.03) for c, s in oval(1, 1, 8)], [(x + 0.22 * c, 0.62 + 0.62 * s, 0.03) for c, s in oval(1, 1, 8)]]).tilt(z=lean).at(0, 0, 0.1 * i).paint("rope")
+        m.loft([[(x + 0.15 * c, 0.62 + 0.5 * s, -0.05) for c, s in oval(1, 1, 8)], [(x + 0.15 * c, 0.62 + 0.5 * s, 0.05) for c, s in oval(1, 1, 8)]]).tilt(z=lean).at(0, 0, 0.1 * i).paint("furShade")
+        m.box(0.3, 0.09, 0.12).tilt(z=lean).at(x, 0.57, 0.1 * i).paint("feltRed")
 
 
 @ribs("ice-window", sits="wall")
@@ -446,7 +446,7 @@ def ice_window(m, v):
         m.box(0.06, 1.7, 0.03).tilt(z=tilt).at(x, 2.2, 0.2).paint("paintWhite")
     m.box(0.9, 0.3, 0.03).at(-0.5, 2.9, 0.21).paint("iceBlue")
     m.box(0.3, 0.4, 0.03).at(-1.05, 2.85, 0.21).paint("iceBlue")
-    m.light(0, 2.6, 0.9)
+    m.light(0, 2.6, 0.22)
 
 
 @ribs("rib-arch", sits="wall")
@@ -504,7 +504,7 @@ def green_fall(m, v):
     """What comes down from the room above: light, and the smell of rain."""
     for i, (wide, deep, colour) in enumerate(((2.9, 0.7, "hallLeafLight"), (2.4, 0.8, "hallMoss"), (1.7, 0.6, "mossBlue"))):
         m.box(wide, 0.02, deep).at(0, 0, -0.8 + sum((0.7, 0.8, 0.6)[:i]) + deep / 2).paint(colour)
-    m.light(0, 0.4, -0.6)
+    m.light(0, 0.02, -0.6)
 
 
 @ribs("green-arch", sits="wall")
@@ -545,7 +545,7 @@ def warm_heart(m, v):
         a = i * 0.9 + 0.3
         y = 0.9 + 0.2 * (i % 4)
         m.ball(0.12).at(1.9 * math.cos(a), y, 1.5 * math.sin(a)).paint(("blossom", "coralYellow", "blossomLight")[i % 3])
-    m.light(0, 1.6, 2.0)
+    m.light(0, 1.6, 1.8)
     m.light(-1.8, 1.4, 0.6)
 
 
@@ -674,7 +674,7 @@ def carver_stall(m, v):
             m.lathe([(0.12, 0.96), (0.2, 1.1), (0.16, 1.32), (0.08, 1.38)], 7).at(x, 0, -0.1).paint("marrowGlow").use("flame")
             m.box(0.34, 0.05, 0.08).turn(20 * i).at(x, 0.96, 0.34).paint("ivoryLight")
     m.box(0.2, 0.28, 0.2).at(1.3, 2.0, 0.5).paint("lantern").use("flame")
-    m.light(1.0, 2.0, 0.8)
+    m.light(1.0, 2.0, 0.6)
 
 
 @marrow("great-comb")
@@ -693,7 +693,7 @@ def great_comb(m, v):
 def bone_pillar(m, v):
     m.lathe([(0.5, 0), (0.36, 0.3), (0.26, 0.9), (0.26, 1.3)], 7).paint("boneOld")
     m.lathe([(0.26, 1.28), (0.12, 1.32)], 7).paint("marrowGlow").use("flame")
-    m.light(0, 1.6, 0)
+    m.light(0, 1.3, 0)
 
 
 @marrow("listening-stone")
@@ -702,7 +702,7 @@ def listening_stone(m, v):
     m.lathe([(0.6, 0), (0.5, 0.5), (0.56, 0.76), (0.4, 0.84)], 8).paint("boneOldShade")
     m.cylinder(0.3, 0.03, 9).at(0, 0.83, 0.02).paint("marrowGlow").use("flame")
     m.cylinder(0.17, 0.04, 8).at(0, 0.84, 0.02).paint("marrowDeep")
-    m.light(0, 1.2, 0)
+    m.light(0, 0.86, 0)
 
 
 @marrow("comb-basket")
@@ -730,7 +730,7 @@ def cell_wall(m, v):
         else:
             m.box(0.7, 0.1, 0.16).at(x, y - 0.44, 0.18).paint("feltRed")
             m.ball(0.17).at(x - 0.1, y - 0.36, 0.2).scale(1.4, 0.8, 0.6).paint("furPale")
-    m.light(-1.6 if v == 0 else 1.6, 2.9, 0.8)
+    m.light(-1.6 if v == 0 else 1.6, 2.9, 0.28)
 
 
 def _way(m, inner, glow, trim):

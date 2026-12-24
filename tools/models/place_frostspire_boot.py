@@ -102,11 +102,11 @@ def lace_line(m, v):
     for i in range(12):
         x = -4.5 + (i + 0.5) * 0.75
         sag = 0.5 * (1 - (x / 4.5) ** 2)
-        m.box(0.8, 0.22, 0.3).tilt(z=-math.degrees(math.atan(0.05 * x))).at(x, 3.6 - sag, 0).paint(("bootStitch", "rope")[i % 2] if v == 0 else ("bootStitch", "feltRed")[i % 2])
+        m.box(0.8, 0.22, 0.3).tilt(z=-math.degrees(math.atan(0.05 * x))).at(x, 3.66 - sag, 0).paint(("bootStitch", "rope")[i % 2] if v == 0 else ("bootStitch", "feltRed")[i % 2])
     for i, x in enumerate((-2.8, 0, 2.8)):
         sag = 0.5 * (1 - (x / 4.5) ** 2)
-        m.box(0.05, 0.4, 0.05).at(x, 3.25 - sag, 0).paint("iron")
-        m.lathe([(0.1, 0), (0.17, 0.14), (0.1, 0.3)], 7).at(x, 2.97 - sag, 0).paint(("lantern", "lampRose", "lantern")[i]).use("lamp")
+        m.box(0.05, 0.4, 0.05).at(x, 3.31 - sag, 0).paint("iron")
+        m.lathe([(0.1, 0), (0.17, 0.14), (0.1, 0.3)], 7).at(x, 3.03 - sag, 0).paint(("lantern", "lampRose", "lantern")[i]).use("lamp")
     m.light(0, 2.9, 0)
 
 
@@ -321,7 +321,7 @@ def heel_door(m, v):
     m.box(0.06, 0.06, 0.8).at(1.5, 1.6, 0.4).paint("iron")
     m.loft([[(1.34, 0.98, 0.7), (1.66, 0.98, 0.7), (1.66, 0.98, 0.8), (1.34, 0.98, 0.8)], [(1.34, 1.5, 0.7), (1.56, 1.5, 0.7), (1.56, 1.5, 0.8), (1.34, 1.5, 0.8)]]).paint("brass")
     m.box(1.4, 0.12, 0.6).at(0, 0, 0.5).paint("plank")
-    m.light(0, 1.4, 0.9)
+    m.light(0, 1.4, 0.8)
 
 
 @boot("oil-vat")

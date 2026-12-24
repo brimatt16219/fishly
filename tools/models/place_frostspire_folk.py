@@ -379,8 +379,7 @@ def hjalmar(m, v):
     m.box(0.05, 0.1, 0.05).at(0.38, 0.74, 0.06).paint("brass")
     arm(m, 1, "slateViolet", "bootLeather", width=0.62, bend=20)
     hand = arm(m, -1, "slateViolet", "bootLeather", width=0.62, forward=30, bend=50)
-    with hand:
-        m.box(0.08, 1.5, 0.08).tilt(x=-82).at(0, -0.3, -0.5).paint("trunk")
+    m.box(0.08, 1.15, 0.08).at(-0.42, 0, 0.42).paint("trunk")
 
 
 @head_of("hjalmar")

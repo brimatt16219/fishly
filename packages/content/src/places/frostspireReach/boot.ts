@@ -55,7 +55,6 @@ const LAMPS: readonly Row[] = [
   ['boot-tongue', 0, WELT, 25.2, 0],
   ['coat-stall', -8.4, WELT, 25.4, 24],
   ['rod-rack-ice', 8.6, WELT, 25.6, -24],
-  ['cold-counter', 0, WELT, 23.6, 0],
   ['shelf-shrine', -10.4, SHELF, 40.6, 14],
   ['snow-lamp', -2.6, SHELF, 41, 180],
   ['snow-lamp', 2.6, SHELF, 41, 180],
@@ -66,6 +65,7 @@ const LAMPS: readonly Row[] = [
 ];
 
 const THINGS: readonly Row[] = [
+  ['cold-counter', 0, WELT, 23.6, 0],
   ['boot-shaft-left', 0, TOP, -20.6, 0],
   ['boot-shaft-back', 0, TOP, -20.6, 0],
   ['boot-shaft-right', 0, TOP, -20.6, 0],

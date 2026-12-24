@@ -103,7 +103,7 @@ def slowfrost(m, v):
         with m.group() as bar:
             m.box(0.03, 0.06, 0.34).at(0, 0.1, 0).paint("iceSheet")
         bar.tilt(z=a * 90 + 45).at(0, 0.02, 0.2)
-    m.pyramid(0.12, 0.3, 0.12).tilt(x=-90).at(0, 0, BUTT + 0.04).paint("iceBlue")
+    m.pyramid(0.12, 0.25, 0.12).tilt(x=-90).at(0, 0, BUTT + 0.04).paint("iceBlue")
     grip(m, "eye", 0.058)
     for z in (-0.18, -0.02):
         ring_on(m, z, "fishSilver", 0.068, 0.04)
@@ -350,7 +350,7 @@ def under_the_ice(m, v):
 # ------------------------------------------------------------------ for the quests
 
 
-@on_ribs("rod-in-ice", sits="water")
+@on_ribs("rod-in-ice")
 def rod_in_ice(m, v):
     """A rod in the ice, an arm down, as clear as in a shop window. Everybody who goes to the doors walks over it."""
     m.box(3.0, 0.03, 1.9).paint("iceBlue")
@@ -378,12 +378,12 @@ def rod_hollow(m, v):
     m.box(2.6, 0.12, 0.46).tilt(z=3).at(0.2, 0.68, -1.5).paint("iceSheet")
 
 
-@on_ribs("saw-cut", sits="water")
+@on_ribs("saw-cut")
 def saw_cut(m, v):
     """A cut along one side of a block, with what the saw threw out of it."""
-    m.box(1.5, 0.05, 0.12).at(0, 0.07, 0).paint("iceDeep")
+    m.box(1.5, 0.05, 0.12).at(0, 0.0, 0).paint("iceDeep")
     for i in range(5):
-        m.box(0.22, 0.09, 0.16).turn(i * 40).at(-0.6 + i * 0.3, 0.05, 0.2 + 0.05 * (i % 2)).paint("paintWhite")
+        m.box(0.22, 0.09, 0.16).turn(i * 40).at(-0.6 + i * 0.3, -0.02, 0.2 + 0.05 * (i % 2)).paint("paintWhite")
 
 
 @on_ribs("sitting-stone")
@@ -432,7 +432,7 @@ def perrin_fire(m, v):
     m.light(0, 1.1, 0.3)
 
 
-@on_arm("perrin-block")
+@on_arm("perrin-block", sits="free")
 def perrin_block(m, v):
     """The ice that Perrin Thole is in, above the belt, with a cap of snow. The page melts it."""
     m.loft([[(0.62 * c, 0.5, 0.5 * s) for c, s in oval(1, 1, 7, 0.3)], [(0.7 * c, 1.2, 0.54 * s) for c, s in oval(1, 1, 7, 0.3)], [(0.56 * c + 0.05, 2.0, 0.44 * s) for c, s in oval(1, 1, 7, 0.3)]]).paint("iceSheet")
@@ -558,4 +558,4 @@ def marrow_cell(m, v):
     m.cylinder(0.35, 0.36, 6).tilt(x=90).at(0, 0.44, -0.15).paint("marrowGlow" if v else "marrowDeep").use("flame" if v else "solid")
     m.cylinder(0.14, 0.38, 6).tilt(x=90).at(0, 0.44, -0.14).paint("sparkWhite" if v else "marrowBlue").use("flame" if v else "solid")
     if v:
-        m.light(0, 0.6, 0.5)
+        m.light(0, 0.6, 0.2)

@@ -62,10 +62,10 @@ def shin_gate(m, v):
 
 @shin("flag-string", 2, sits="air")
 def flag_string(m, v):
-    """Flags on a rope, 20 m along x and 22 m, one for each who has gone over. It hangs from its ends, at y = 0."""
+    """Flags on a rope, 20 m along x and 22 m, one for each who has gone over. It hangs from its ends, 6 m up."""
     long = (20.4, 22.4)[v]
     count = 15
-    sag = lambda t: -2.3 * (1 - (2 * t - 1) ** 2)
+    sag = lambda t: 6.0 - 2.3 * (1 - (2 * t - 1) ** 2)
     for i in range(count):
         a, b = i / count, (i + 1) / count
         x0, x1 = (a - 0.5) * long, (b - 0.5) * long
@@ -207,7 +207,7 @@ def coat_button(m, v):
             m.box(0.14, 0.09, 0.62).at(0.24, 0.22, 0).paint("feltRed")
             for i in range(4):
                 m.box(0.7, 0.1, 0.1).turn(i * 34).at(1.2 + i * 0.4, -0.06, 0.2 * i).paint("feltRed")
-    button.tilt(x=(8, 68, 16)[v]).at(0, (0.02, 0.8, 0.1)[v], 0)
+    button.tilt(x=(8, 68, 16)[v]).at(0, (0.02, 0.8, 0.14)[v], 0)
     m.ball(0.8).scale(1.5, 0.34, 0.8).at(0.2, -0.05, (0.7, 0.2, -0.7)[v]).paint("snow")
 
 
@@ -220,8 +220,8 @@ def watch_dig(m, v):
     # The pit, dark at the bottom, with what came out of it heaped round.
     m.loft([[(3.7 * c, 0.03, 2.9 * s) for c, s in oval(1, 1, 9)], [(3.4 * c, 0.06, 2.6 * s) for c, s in oval(1, 1, 9)]]).paint("snowViolet")
     m.loft([[(3.0 * c, 0.05, 2.25 * s) for c, s in oval(1, 1, 9)], [(2.9 * c, 0.09, 2.2 * s) for c, s in oval(1, 1, 9)]]).paint("slateViolet")
-    for i in range(7):
-        a = math.radians(150 + i * 34)
+    for i in range(5):
+        a = math.radians(155 + i * 48)
         m.rock(0.8 - 0.05 * (i % 4), 0.2).scale(1.2, 0.7, 1).at(3.5 * math.cos(a), -0.1, 2.7 * math.sin(a)).paint(("snow", "snowLilac", "snow")[i % 3])
     with m.group() as watch:
         m.lathe([(2.1, -0.5), (2.3, 0), (1.95, 0.44)], 12).paint("brass")
@@ -316,7 +316,7 @@ def carver_crane(m, v):
     m.box(1.8, 0.3, 0.8).at(1.4, 0, 1.2).paint("snow")
 
 
-@arm("snow-cornice", 3)
+@arm("snow-cornice", 3, sits="free")
 def snow_cornice(m, v):
     """Snow that the wind has curled over the edge of a shelf, 7 m of it along x; the edge is at z = 0."""
     long, out = (7.4, 5.6, 9.0)[v], (1.0, 1.3, 0.85)[v]

@@ -67,6 +67,7 @@ const PROBLEMS: Readonly<Record<FrostProblem, string>> = {
   edge: 'Too near the shore. The ice goes down to the ground here.',
   kept: 'Not here.',
   away: 'You are too far away.',
+  trading: 'Finish your trade first.',
   oil: 'There is not oil enough in it yet. Every fish landed on the Reach is a drop.',
   taken: 'You have been through this already.',
   none: 'Nothing has come down for a while.',
@@ -74,6 +75,8 @@ const PROBLEMS: Readonly<Record<FrostProblem, string>> = {
   coins: 'Not enough coins.',
   owned: 'You have one already.',
 };
+/** How far up the ring of the great lantern is in its model, in metres. */
+const LANTERN_RING = 8.2;
 /** Seconds the light of the lantern takes to come up over everything, and to go. */
 const LIGHTS_UP = 5;
 const ramp = (...paints: Paint[]): THREE.Color[] =>
@@ -493,7 +496,10 @@ export class FrostShow {
       if (!this.models.holds('islet-frostspire-reach-hand')) return;
       const { x, y, z } = FROST.lantern.hangs;
       const hang = (variant: number): THREE.Group => {
-        const lamp = this.models.spawn('great-lantern', variant);
+        // It hangs by its ring, which is that far up in its model.
+        const model = this.models.spawn('great-lantern', variant);
+        model.position.y = -LANTERN_RING;
+        const lamp = new THREE.Group().add(model);
         lamp.position.set(x, y, z);
         this.group.add(lamp);
         return lamp;

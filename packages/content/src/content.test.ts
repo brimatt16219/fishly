@@ -274,10 +274,11 @@ describe('bait, charms and bobbers', () => {
           ].includes(earn?.by ?? ''),
       );
     expect(own(CONTENT.charms)).toHaveLength(10);
-    // And so are those that belong to the small places.
-    const local = CONTENT.bobbers.filter(
-      ({ soldIn, earn }) =>
-        soldIn === 'midway-isles' || (earn?.by === 'page' && earn.area === 'midway-isles'),
+    // And so are those that belong to the small places, and to the late areas.
+    const local = CONTENT.bobbers.filter(({ soldIn, earn }) =>
+      ['midway-isles', 'frostspire-reach'].includes(
+        soldIn ?? (earn?.by === 'page' ? earn.area : ''),
+      ),
     );
     expect(own(CONTENT.bobbers).filter((bobber) => !local.includes(bobber))).toHaveLength(25);
     expect(CONTENT.baits.filter((bait) => bait.coat).length).toBeGreaterThanOrEqual(5);

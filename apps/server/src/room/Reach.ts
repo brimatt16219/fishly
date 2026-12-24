@@ -211,7 +211,8 @@ export class Reach {
     now: number,
   ): FrostProblem | undefined {
     const rules = this.room.rules();
-    if (seat.aboard || seat.inside || this.room.isTrading(seat)) return 'away';
+    if (this.room.isTrading(seat)) return 'trading';
+    if (seat.aboard || seat.inside) return 'away';
     const { x, z } = seat.placed;
     switch (request.type) {
       case 'rub':

@@ -1153,7 +1153,6 @@ export const PUZZLES: readonly Puzzle[] = [
 /** Fish that people ask for one after another, for more than a stall would pay. */
 export const REQUESTS: RequestRules = {
   people: [
-    ...FROST_REQUESTS,
     {
       person: 'petra',
       area: 'lanternquay',
@@ -1208,6 +1207,7 @@ export const REQUESTS: RequestRules = {
         'One breath on this side, one breath on that. Lovely. They will be asking for another by and by.',
       ],
     },
+    ...FROST_REQUESTS,
   ],
   pays: 3,
   // About what two and four ordinary casts bring.
@@ -1223,7 +1223,6 @@ export const REQUESTS: RequestRules = {
 
 /** The way down from the pond into the Room Below, and up again. */
 export const PASSAGES: readonly Passage[] = [
-  ...FROST_PASSAGES,
   {
     id: 'step-down',
     label: 'Step down',
@@ -1242,4 +1241,5 @@ export const PASSAGES: readonly Passage[] = [
     reach: 1.8,
     to: { x: -4.5, z: -20.5 },
   },
+  ...FROST_PASSAGES,
 ];

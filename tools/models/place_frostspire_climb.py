@@ -140,7 +140,7 @@ def knee_cap(m, v):
     m.light(1.4, 2.2, 0)
 
 
-@shin("toe-bone", 3)
+@shin("toe-bone", 3, sits="free")
 def toe_bone(m, v):
     """Smaller bones of his, lying where they were dropped: knuckles as large as carts."""
     long, r = ((3.0, 0.62), (2.2, 0.55), (4.2, 0.7))[v]
@@ -330,7 +330,7 @@ def lake_goal(m, v):
 # --- The Arm ------------------------------------------------------------------------------------
 
 
-@arm("arm-bone", 3)
+@arm("arm-bone", 3, sits="free")
 def arm_bone(m, v):
     """
     The arm, broken in three where it fell on the shelves: 15 m of bone along x,
@@ -355,7 +355,7 @@ def arm_bone(m, v):
         m.rock(1.2, 0.16).scale(1.5, 0.5, 0.8).at(x, 0, r * 0.95).paint("snow")
 
 
-@arm("marrow-door")
+@arm("marrow-door", sits="free")
 def marrow_door(m, v):
     """
     The end of a bone as tall as a house, lying open towards one: a round mouth
@@ -404,7 +404,7 @@ def green_door(m, v):
     snow_on(m, 0, 3.05, -0.8, 1.9, 0.9, 0.3)
 
 
-@arm("snow-chute", 3)
+@arm("snow-chute", 3, sits="free")
 def snow_chute(m, v):
     """
     A length of the slide's own bed, 18 m down towards +z with its top at z = 0:
@@ -477,7 +477,7 @@ def steam_crack(m, v):
 # --- The Hand ---------------------------------------------------------------------------------------
 
 
-@hand("titan-finger", 4)
+@hand("titan-finger", 4, sits="free")
 def titan_finger(m, v):
     """
     A finger standing up from the palm and bent over it at two joints, towards
@@ -503,7 +503,7 @@ def titan_finger(m, v):
         m.box(0.8, 0.8, 0.4).at(0, high * 0.39, r * 1.1 - 0.5).paint("coralRed")
 
 
-@hand("titan-thumb")
+@hand("titan-thumb", sits="free")
 def titan_thumb(m, v):
     """The thumb, lying along the edge of the palm with moss of frost on it. People sit on the nail."""
     rows = []
@@ -520,28 +520,31 @@ def titan_thumb(m, v):
 def great_lantern(m, v):
     """
     The lantern he was carrying up: brass, as large as a cottage, hung by its ring
-    at the origin. The second is as it looks burning.
+    8.2 m up, over every head. The second is as it looks burning.
     """
-    m.lathe([(0.16, -0.5), (0.16, 0.1)], 6).paint("iron")
-    for a in (0, 90):
-        m.box(0.14, 0.9, 0.9).turn(a).at(0, -1.2, 0).paint("brass")
-    m.lathe([(0.2, -1.0), (1.5, -1.9), (1.75, -2.1), (1.6, -2.2)], 8).paint("brass")
-    m.lathe([(0.2, -0.95), (1.3, -1.72)], 8).paint("snow")
-    glass = "lantern" if v else "nightIceLight"
-    m.lathe([(1.3, -4.5), (1.5, -3.3), (1.3, -2.15)], 8).paint(glass).use("flame" if v else "solid")
+    with m.group() as whole:
+        m.lathe([(0.16, -0.5), (0.16, 0.1)], 6).paint("iron")
+        for a in (0, 90):
+            m.box(0.14, 0.9, 0.9).turn(a).at(0, -1.2, 0).paint("brass")
+        m.lathe([(0.2, -1.0), (1.5, -1.9), (1.75, -2.1), (1.6, -2.2)], 8).paint("brass")
+        m.lathe([(0.2, -0.95), (1.3, -1.72)], 8).paint("snow")
+        glass = "lantern" if v else "nightIceLight"
+        m.lathe([(1.3, -4.5), (1.5, -3.3), (1.3, -2.15)], 8).paint(glass).use("flame" if v else "solid")
+        if v:
+            m.lathe([(0.7, -4.3), (0.9, -3.5), (0, -2.4)], 6).paint("sparkWhite").use("flame")
+        for i in range(8):
+            a = (i + 0.5) / 8 * math.tau
+            m.loft([[(1.36 * math.cos(a) + dx, -4.6, 1.36 * math.sin(a) + dz) for dx, dz in ((-0.09, -0.09), (0.09, -0.09), (0.09, 0.09), (-0.09, 0.09))], [(1.58 * math.cos(a) + dx, -3.3, 1.58 * math.sin(a) + dz) for dx, dz in ((-0.09, -0.09), (0.09, -0.09), (0.09, 0.09), (-0.09, 0.09))],
+                    [(1.38 * math.cos(a) + dx, -2.1, 1.38 * math.sin(a) + dz) for dx, dz in ((-0.09, -0.09), (0.09, -0.09), (0.09, 0.09), (-0.09, 0.09))]]).paint("brass")
+        m.lathe([(1.0, -5.2), (1.6, -4.8), (1.7, -4.55), (1.3, -4.45)], 8).paint("brass")
+        m.lathe([(1.72, -4.7), (1.74, -4.6)], 8).paint("sunGold")
+        m.lathe([(0, -5.5), (0.4, -5.2)], 7).paint("sunGold")
+        for i in range(6):
+            a = i / 6 * math.tau
+            m.cone(0.08, m.between(0.3, 0.8), 4).tilt(x=180).at(1.5 * math.cos(a), -4.8, 1.5 * math.sin(a)).paint("iceSheet")
+    whole.at(0, 8.2, 0)
     if v:
-        m.lathe([(0.7, -4.3), (0.9, -3.5), (0, -2.4)], 6).paint("sparkWhite").use("flame")
-        m.light(0, -3.4, 1.8)
-    for i in range(8):
-        a = (i + 0.5) / 8 * math.tau
-        m.loft([[(1.36 * math.cos(a) + dx, -4.6, 1.36 * math.sin(a) + dz) for dx, dz in ((-0.09, -0.09), (0.09, -0.09), (0.09, 0.09), (-0.09, 0.09))], [(1.58 * math.cos(a) + dx, -3.3, 1.58 * math.sin(a) + dz) for dx, dz in ((-0.09, -0.09), (0.09, -0.09), (0.09, 0.09), (-0.09, 0.09))],
-                [(1.38 * math.cos(a) + dx, -2.1, 1.38 * math.sin(a) + dz) for dx, dz in ((-0.09, -0.09), (0.09, -0.09), (0.09, 0.09), (-0.09, 0.09))]]).paint("brass")
-    m.lathe([(1.0, -5.2), (1.6, -4.8), (1.7, -4.55), (1.3, -4.45)], 8).paint("brass")
-    m.lathe([(1.72, -4.7), (1.74, -4.6)], 8).paint("sunGold")
-    m.lathe([(0, -5.5), (0.4, -5.2)], 7).paint("sunGold")
-    for i in range(6):
-        a = i / 6 * math.tau
-        m.cone(0.08, m.between(0.3, 0.8), 4).tilt(x=180).at(1.5 * math.cos(a), -4.8, 1.5 * math.sin(a)).paint("iceSheet")
+        m.light(0, 4.8, 1.5)
 
 
 @hand("wrist-bone", 3)

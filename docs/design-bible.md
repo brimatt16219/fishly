@@ -1212,6 +1212,18 @@ The Reefheart also turns a fifth of plain fish Reefgrown: see Variants. Of those
 
 The two dear ones were planned at 600,000 and 1,500,000 coins. By `pnpm economy` a player who goes where it pays and buys the main path has the Cradlerail at about level 87 and the Hundredheat at about 108, in the 40th and 57th hour. A quarter off both prices would bring it only some four levels sooner, so the price is not what holds it up: levels come about twice as fast as this section planned.
 
+**Built (task 5.19), proposed: Frostspire Reach sells four,** by Halvard Brim, and a fifth is sawn out of its lake at the end of the main tale.
+
+| Rod | Coins | Lure | Luck | Control | Calm | Strength | Its one job |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Sledge Runner Rod | 350,000 | 90 | 165 | 18 | 16 | 8,000 kg | The quickest there is. The hole one fishes through on the lake never skins over |
+| Shinbone Rod | 420,000 | 46 | 160 | 32 | 34 | 150,000 kg | The steadiest and the strongest. A fish lies still for the first three seconds |
+| Clearpane Rod | 500,000 | 58 | 300 | 9 | 20 | 12,000 kg | The luckiest, with a small bar. Fish out of their hour bite twice as often; Shiny and Blessed 60% more |
+| Slowfrost Rod | 1,600,000 | 78 | 230 | 33 | 32 | 120,000 kg | The main path; needs half of the page. In the waters of the Reach frost creeps over what one holds, and then it is Rimeclad for certain. One plain fish in ten is so anywhere |
+| Fortieth Step | not sold | 40 | 190 | 30 | 30 | 90,000 kg | For one great fish: Giants 2.2 times as often, and all come heavier |
+
+The Slowfrost rests on the reel more than any rod before it: with the stand-in players of `pnpm pacing` about two fish in three are frozen over. If players do it more often, the seconds in `gives.frost` are the number to raise.
+
 Whoever skips the Fen goes from the Reefheart or the Pothook to the Toothpick, and from there to the Cradlerail.
 
 **Built (task 4.3), proposed: two rods of the Midway Isles,** each good at one thing that no other does. The **Derrick Rod** (9,500 coins from Una at Long Legs: Lure 18, Luck 28, Control 12, Calm 16, 3,000 kg) casts half as far again. The **Mothwing Rod** (for _Five Colours_ in Mothwick Wood: Lure 26, Luck 40, Control 12, Calm 10, 700 kg) brings back 30% of the bait and makes it work 30% better.

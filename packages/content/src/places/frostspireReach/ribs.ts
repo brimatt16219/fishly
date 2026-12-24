@@ -145,7 +145,7 @@ export const RIBS: PlacePart = {
     {
       kind: 'cold',
       grade: 1,
-      name: 'the lake under his ribs',
+      name: 'the lake',
       outline: [
         [-110, -10],
         [-20, -10],

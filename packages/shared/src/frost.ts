@@ -213,7 +213,7 @@ export type FrostRequest =
   | { type: 'hatch' };
 
 export type FrostProblem =
-  SawProblem | 'away' | 'oil' | 'taken' | 'none' | 'shut' | 'coins' | 'owned';
+  SawProblem | 'trading' | 'away' | 'oil' | 'taken' | 'none' | 'shut' | 'coins' | 'owned';
 
 export type FrostMessage =
   | { type: 'shadows'; shadows: ShadowsMessage }

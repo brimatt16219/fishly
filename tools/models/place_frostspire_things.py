@@ -302,7 +302,7 @@ def wind_ridge(m, v):
     m.loft([[(x, y * 0.7, z + 0.05) for x, y, z in row[3:]] + [(row[0][0], 0, row[4][2] + 0.3)] for row in rows[1:6]]).paint("snowShade")
 
 
-@reach("ice-arch")
+@reach("ice-arch", sits="free")
 def ice_arch(m, v):
     """An arch that the wind has made and has not yet finished with, 5 m wide and high enough for anybody."""
     rows = []

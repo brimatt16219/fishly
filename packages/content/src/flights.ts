@@ -59,7 +59,7 @@ export const FLIGHTS: readonly Flight[] = [
   {
     place: 'frostspire-reach',
     line: 'He was only going to hang a lamp',
-    seconds: 7,
+    seconds: 6,
     sound: 'iceSings',
     stops: [
       [112, 4, 50],
