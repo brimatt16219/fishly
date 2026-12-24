@@ -183,7 +183,12 @@ export class Birds {
     const request = readBirdRequest(raw);
     const own = this.birds.get(seat.id);
     if (!request || !own) return;
-    const problem = this.has(seat) ? this.handle(seat, own, request) : 'unknown';
+    // Nothing may come into the bag while it is being traded out of, not even off a dive under way.
+    const problem = this.room.isTrading(seat)
+      ? 'trading'
+      : this.has(seat)
+        ? this.handle(seat, own, request)
+        : 'unknown';
     if (problem) this.send(seat, { type: 'refused', problem });
   }
 
@@ -220,7 +225,6 @@ export class Birds {
     const { room, world } = this;
     const { placed } = seat;
     if (!own.kept.out) return 'unknown';
-    if (room.isTrading(seat)) return 'trading';
     if (seat.inside || insideAt(INSIDE_ROOMS, placed.x, placed.z)) return 'indoors';
     if (world.isStorm()) return 'storm';
     if (world.isFighting(seat)) return 'fight';

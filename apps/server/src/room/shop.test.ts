@@ -351,6 +351,7 @@ describe('the bag in the room', () => {
       'thimble-bell',
       'unmelting-pane',
       'warm-penny',
+      'worn-cork',
     ]);
     await page.room.leave();
     // Back again: all as it was, and nothing is earned twice.
