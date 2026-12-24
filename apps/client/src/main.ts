@@ -44,6 +44,7 @@ import {
   KITE,
   LAMP_ROUND,
   LEVELS,
+  LONG_BEAM_QUEST,
   LOOKS,
   MARKET,
   type MistRules,
@@ -363,6 +364,7 @@ import { SocialSide } from './social/SocialSide';
 import { SWELTER_WATER, swelterPlace } from './swelter/look';
 import { SwelterShow } from './swelter/SwelterShow';
 import { TempleShow } from './swelter/TempleShow';
+import { LongBeam } from './town/LongBeam';
 import { leftHere } from './town/leftHere';
 import { TownSide } from './town/TownSide';
 import { WalkersShow } from './town/WalkersShow';
@@ -1326,6 +1328,8 @@ async function start(): Promise<void> {
   const flameTip = new THREE.Vector3();
   const hourThings = world ? new HourThings(models) : undefined;
   if (hourThings) scene.add(hourThings.group);
+  const longBeam = world ? new LongBeam() : undefined;
+  if (longBeam) scene.add(longBeam.group);
   /** The spyglass on top of the lighthouse. */
   const glass = new Lookout();
   /** The room the player is in, by its id, as the picture was last set for it. */
@@ -7142,6 +7146,12 @@ async function start(): Promise<void> {
       isSetDown = true;
     }
     hourThings?.update(sky.hour, glass.focus ?? player.position);
+    glass.far = questLog.isDone(LONG_BEAM_QUEST);
+    longBeam?.update(glass.focus ?? player.position, {
+      lit: glass.far && (sky.hour >= 18 || sky.hour < 5),
+      hour: sky.hour,
+      delta,
+    });
     market?.update(glass.focus ?? player.position);
     character.setPole(lampShow?.carries === true);
     lampShow?.update(

@@ -145,7 +145,8 @@ describe('trials in the room', () => {
     await page.ends(TRIAL, 'passed');
     await until(() => page.record(TRIAL)?.done === true);
     const paid = await store.load(player.id);
-    expect(paid.rods).toContain('latelight-rod');
+    // The rod is given by the tale that comes after it.
+    expect(paid.rods).not.toContain('latelight-rod');
     expect(paid.coins).toBeGreaterThan(before.coins);
     await page.ends(TRIAL, 'passed');
     const twice = await store.load(player.id);

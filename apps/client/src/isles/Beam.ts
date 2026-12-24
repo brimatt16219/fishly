@@ -22,11 +22,17 @@ const MOTH_EVERY = 0.22;
 const MOTHS = [0xffffff, 0xffe9a0, 0xffc060, 0xb8784a].map((color) => new THREE.Color(color));
 
 /** A fan from `inner` to `outer` metres, its middle to +z, at these heights. */
-function fan(inner: number, outer: number, innerY: number, outerY: number): THREE.BufferGeometry {
+export function fan(
+  inner: number,
+  outer: number,
+  innerY: number,
+  outerY: number,
+  half = HALF,
+): THREE.BufferGeometry {
   const positions: number[] = [];
   const indices: number[] = [];
   for (let i = 0; i <= PIECES; i++) {
-    const angle = -HALF + (2 * HALF * i) / PIECES;
+    const angle = -half + (2 * half * i) / PIECES;
     const [x, z] = [Math.sin(angle), Math.cos(angle)];
     positions.push(x * inner, innerY, z * inner, x * outer, outerY, z * outer);
     if (i === PIECES) continue;

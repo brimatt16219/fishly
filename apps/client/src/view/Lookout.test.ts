@@ -25,4 +25,15 @@ describe('the spyglass on the lighthouse', () => {
     const { x = 0, z = 0 } = glass.focus ?? {};
     expect(Math.hypot(x, z)).toBeLessThan(80);
   });
+
+  it('sees twice as far once the great light is turned up', () => {
+    const reachOf = (far: boolean): number => {
+      const glass = new Lookout();
+      glass.far = far;
+      glass.open();
+      for (let i = 0; i < 400; i++) glass.turn(1, 0, 0.1);
+      return (glass.focus?.x ?? 0) - 2;
+    };
+    expect(reachOf(true)).toBeCloseTo(reachOf(false) * 2, 0);
+  });
 });

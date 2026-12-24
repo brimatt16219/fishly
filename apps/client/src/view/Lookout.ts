@@ -4,6 +4,8 @@ import type { Spot3 } from './flight';
 const SWINGS = 15;
 /** How far from the middle of the island it can be turned, in metres. */
 const REACHES = 62;
+/** The same once the light goes as far as it used to. */
+const REACHES_FAR = 124;
 const MIDDLE = { x: 2, z: -14 };
 /** Where it points first: down over the harbour, from where it stands. */
 const FIRST: Spot3 = { x: 20, y: 1, z: 6 };
@@ -16,6 +18,8 @@ const FIRST: Spot3 = { x: 20, y: 1, z: 6 };
 export class Lookout {
   private at: Spot3 | undefined;
   private last: Spot3 = FIRST;
+  /** Whether the great light is turned up again, so that one sees twice as far by it. */
+  far = false;
 
   /** Whether the player is at the glass. */
   get on(): boolean {
@@ -43,7 +47,8 @@ export class Lookout {
     const toX = at.x + x * SWINGS * delta;
     const toZ = at.z + z * SWINGS * delta;
     const away = Math.hypot(toX - MIDDLE.x, toZ - MIDDLE.z);
-    const share = away > REACHES ? REACHES / away : 1;
+    const reach = this.far ? REACHES_FAR : REACHES;
+    const share = away > reach ? reach / away : 1;
     at.x = MIDDLE.x + (toX - MIDDLE.x) * share;
     at.z = MIDDLE.z + (toZ - MIDDLE.z) * share;
   }

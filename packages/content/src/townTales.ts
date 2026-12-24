@@ -254,7 +254,7 @@ const TREAD = onCoral(-19, 17);
 /** Where everything that is dropped on the island ends up. */
 const CORNER = { x: -38, z: 22 } as const;
 /** Where Tobias dries what he paints. */
-const DRYING = onCoral(-11.6, 23.6);
+const DRYING = onCoral(-28.5, 23.9);
 
 const rolled = (id: string, x: number, z: number, tells: string) => ({
   id,
@@ -594,7 +594,7 @@ const THE_TICK: Quest = {
         spots: [
           wrongClock(
             'forge',
-            emberjaw(-5.6, 5.6),
+            emberjaw(-6.4, 8.9),
             JAW.tongue,
             'The clock at the forge is TWO hours fast. "So that they come on time," says a card. "They do not."',
           ),
@@ -606,7 +606,7 @@ const THE_TICK: Quest = {
           ),
           wrongClock(
             'inn',
-            emberjaw(-3.2, 34.6),
+            emberjaw(-3, 35.7),
             SAND,
             'The clock at the inn is THREE hours fast. "Then they feel that they have slept," says a card.',
           ),
