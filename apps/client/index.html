@@ -770,6 +770,28 @@
         text-align: center;
         white-space: pre;
       }
+      /* The name and the price of what stands at a stall. Pressed, its shop opens on it. */
+      #names .ware-tag {
+        position: absolute;
+        left: 0;
+        top: 0;
+        display: grid;
+        gap: var(--px);
+        justify-items: center;
+        min-height: 44px;
+        padding: 1px 8px;
+        font: var(--text) / 1.1 Fishly, monospace;
+        white-space: nowrap;
+        pointer-events: auto;
+      }
+      #names .ware-tag[hidden] {
+        display: none;
+      }
+      #names .ware-tag :is(.price, .coins) {
+        display: flex;
+        gap: calc(var(--px) * 2);
+        align-items: center;
+      }
       #names .worn-title {
         color: #ffd84a;
       }

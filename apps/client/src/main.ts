@@ -72,6 +72,8 @@ import {
   type Townsperson,
   TRAPS,
   VARIANTS,
+  WARES,
+  type WareStand,
   WEATHER,
   WEATHERS,
   WEEK,
@@ -295,6 +297,7 @@ import { SeaFinds } from './scene/SeaFinds';
 import { SeaScene } from './scene/SeaScene';
 import { SeaShoals } from './scene/SeaShoals';
 import { Townsfolk } from './scene/Townsfolk';
+import { coatOnStand, Wares } from './scene/Wares';
 import { DAY_LENGTH_SECONDS, formatHour, HOURS_PER_DAY } from './sky/dayCycle';
 import { createLampLevel, lightNearest } from './sky/lamps';
 import { Sky } from './sky/Sky';
@@ -307,7 +310,7 @@ import { Buoys } from './traps/Buoys';
 import { hullAway, TrapBook } from './traps/TrapBook';
 import { TrapDesk } from './traps/TrapDesk';
 import { AccountPanel } from './ui/AccountPanel';
-import { type BagMode, BagPanel } from './ui/BagPanel';
+import { type BagMode, BagPanel, type BagThing } from './ui/BagPanel';
 import { BenchPanel } from './ui/BenchPanel';
 import { BirdPanel } from './ui/BirdPanel';
 import { BoardPanel } from './ui/BoardPanel';
@@ -318,7 +321,7 @@ import { CatchCard } from './ui/CatchCard';
 import { ChartPanel } from './ui/ChartPanel';
 import { ChatPanel } from './ui/ChatPanel';
 import { type AlsoLine, cameWith, pictureOf, smallIcon } from './ui/cameWith';
-import { cellCanvas } from './ui/cellPictures';
+import { cellMark } from './ui/cellPictures';
 import { FishingHud } from './ui/FishingHud';
 import { forecastElement, forecastLines } from './ui/forecast';
 import { setFrames } from './ui/frames';
@@ -343,6 +346,7 @@ import { readSettings, SETTINGS_STORE, type Settings, settingsText } from './ui/
 import { TopBar } from './ui/TopBar';
 import { VisitPanel } from './ui/VisitPanel';
 import { WhisperPanel } from './ui/WhisperPanel';
+import { WARE_TABS, wareWords } from './ui/wareWords';
 import { doneWords } from './ui/weekWords';
 import { createRandom } from './util/random';
 import { Lookout } from './view/Lookout';
@@ -2992,10 +2996,10 @@ async function start(): Promise<void> {
     PRIZE_PICTURE,
   );
   const prizePicture = ({ kind, id }: PrizeThing): HTMLElement | undefined => {
-    if (kind === 'other') return cellCanvas('gift');
+    if (kind === 'other') return cellMark('gift');
     if (kind === 'charm') return smallIcon(id, 2);
     if (kind === 'gear') return modelPicture(gearPicture(id), GEAR_PICTURE, 1);
-    if (!['bobber', 'decor', 'rod', 'trap', 'boat'].includes(kind)) return cellCanvas('gift');
+    if (!['bobber', 'decor', 'rod', 'trap', 'boat'].includes(kind)) return cellMark('gift');
     return modelPicture(prizePortraits.get(`${kind} ${id}`), PRIZE_PICTURE, 1);
   };
   /** Asks the room about a quest. Without a connection a talk hears so at once, or it would wait for good. */
@@ -3603,13 +3607,35 @@ async function start(): Promise<void> {
       social,
     ].some((panel) => panel.isOpen);
   /** Opens the panel. A cast or wait is called off; a fish on the line keeps it shut. */
-  const openBag = (mode: BagMode, shop?: RodShop): void => {
+  const openBag = (mode: BagMode, shop?: RodShop, thing?: BagThing): void => {
     if (loop.busy) return;
     loop.walk();
     shutPanels();
     // How near the charms are to being earned is read from the book.
     link.askBook();
-    bagPanel.open(mode, shop);
+    bagPanel.open(mode, shop, thing);
+  };
+  /** What stands at the stalls, with a name and a price over the nearest. */
+  const wares = world
+    ? new Wares(WARES, {
+        models,
+        bobber: (id) => bobbers.make(id).object,
+        gear: (id) => coatOnStand(models, id),
+        ground: (x, z) => footing?.topAt(x, z),
+        words: ({ kind, id }) => wareWords(kind, id, bagPanel.view),
+        open: (stand, { kind, id }) => {
+          const shop = SHOPS.rodShops.find((one) => one.wares === stand.sells);
+          openBag(stand.shop, shop, { tab: WARE_TABS[kind], id });
+        },
+        names: others.names,
+      })
+    : undefined;
+  if (wares) scene.add(wares.group);
+  /** The thing the player stands before, for a shop to open on. */
+  const wareHere = (shop: WareStand['shop']): BagThing | undefined => {
+    const near = wares?.near;
+    if (!near || near.stand.shop !== shop) return undefined;
+    return { tab: WARE_TABS[near.ware.kind], id: near.ware.id };
   };
   /** The book opens anywhere; a cast or wait is called off, as for the bag. */
   const toggleBook = (): void => {
@@ -3887,13 +3913,17 @@ async function start(): Promise<void> {
     ...SHOPS.rodShops.map((shop) => ({
       label: shop.name,
       places: [shop],
-      use: () => openBag('shop', shop),
+      use: () => openBag('shop', shop, wareHere('shop')),
     })),
-    { label: 'Buy bait', places: SHOPS.baitShops, use: () => openBag('bait') },
+    {
+      label: 'Buy bait',
+      places: SHOPS.baitShops,
+      use: () => openBag('bait', undefined, wareHere('bait')),
+    },
     ...HAZARDS.shops.map(({ name, x, z, reach }) => ({
       label: name,
       places: [{ area: 'lanternquay' as const, x, z, reach }],
-      use: () => openBag('weather'),
+      use: () => openBag('weather', undefined, wareHere('weather')),
     })),
     {
       label: 'Workbench',
@@ -5319,6 +5349,7 @@ async function start(): Promise<void> {
       aim,
       others,
       townsfolk,
+      wares,
       guide: { bar: guideBar, step: () => guideAt },
       /** The camera: `views.held = true` holds the wide view open, and `views.found('coral-steps')` flies over it. */
       views,
@@ -6528,6 +6559,12 @@ async function start(): Promise<void> {
       showInfo();
     }
 
+    wares?.update(
+      inHall || crew.aboard ? undefined : player.position,
+      rig.camera,
+      pipeline.canvas,
+      !panelOpen && !loop.busy && !card.visible,
+    );
     // The button for a place the player stands at, with the line in and no panel open.
     // Where two places reach over each other, the nearer one is used.
     if (seconds - boatLookedAt > 0.15) {

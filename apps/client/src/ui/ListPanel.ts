@@ -128,8 +128,12 @@ export interface ListPage extends Omit<Laid, 'body' | 'news' | 'foot'> {
 
 /** After a thing has gone and the next stands in its place, this long nothing is done to that one: milliseconds. */
 const UNREAD = 350;
-/** Beside the cells on a computer, under them on a phone held upright. */
-const isWide = (): boolean => window.matchMedia('(min-aspect-ratio: 1 / 1)').matches;
+/** Text above this, in CSS pixels, leaves no room for a large picture over the words. */
+const LARGE_TEXT = 30;
+/** Whether the thing chosen has a tall place beside the cells, as on a computer, and small enough letters. */
+const isRoomy = (): boolean =>
+  window.matchMedia('(min-aspect-ratio: 1 / 1)').matches &&
+  Number.parseFloat(document.documentElement.style.getPropertyValue('--text')) <= LARGE_TEXT;
 const keyOf = (row: Row): string => row.key ?? row.name;
 
 /** A question waiting for yes or no before something goes ahead. */
@@ -340,6 +344,7 @@ export abstract class ListPanel extends GameWindow {
     const buttons = page.sides ?? Math.max(1, ...rows.map(countButtons));
     this.scroller.style.setProperty('--does', `${Math.max(1, buttons)}`);
     this.scroller.classList.toggle('many', buttons > 2);
+    this.scroller.classList.toggle('roomy', isRoomy());
     this.element.style.setProperty('--cell-picture', `${CELL_PICTURE * pictureScale()}px`);
     const chosen = this.chosenOf(rows, page.grid?.start);
     grid.show(page.body, chosen && keyOf(chosen), page.title);
@@ -387,7 +392,7 @@ export abstract class ListPanel extends GameWindow {
       does.append(...more, ...packs, ...buttons);
     }
     this.thing.classList.toggle('locked', row?.locked === true);
-    this.thing.replaceChildren(place(row?.cell?.draw?.(isWide())), told, does);
+    this.thing.replaceChildren(place(row?.cell?.draw?.(isRoomy())), told, does);
   }
 
   // --------------------------------------------------------------------- the rows

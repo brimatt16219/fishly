@@ -179,9 +179,6 @@
   gap: var(--px);
   align-items: flex-end;
 }
-.screen .marks > .rarity-mark {
-  margin: 0;
-}
 /* New, or in use where the corner says something else. */
 .screen .thing-cell .lead {
   position: absolute;
@@ -263,21 +260,30 @@
 }
 @media (min-aspect-ratio: 1 / 1) {
   .screen .thing {
-    grid-template-rows: min(calc(var(--cell-picture, 60px) * 2 + 8px), 40%) minmax(0, 1fr) auto;
+    grid-template-rows: calc(var(--cell-picture, 60px) + 4px) minmax(0, 1fr) var(--button);
     grid-template-columns: minmax(0, 1fr);
   }
-  .screen .thing .name {
+  .screen .thing > .does > button {
+    font-size: calc(var(--px) * 10);
+  }
+  .screen .split.roomy > .thing {
+    grid-template-rows: min(calc(var(--cell-picture, 60px) * 2 + 8px), 40%) minmax(0, 1fr) auto;
+  }
+  .screen .split.roomy > .thing .name {
     font-size: var(--title);
   }
   /* Two to a line, and room for as many lines as the thing with the most needs. */
-  .screen .thing > .does {
+  .screen .split.roomy > .thing > .does {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     height: var(--button);
   }
-  .screen .split.many > .thing > .does {
+  .screen .split.roomy.many > .thing > .does {
     height: calc(var(--button) * 2 + 4px);
   }
-  .screen .thing > .does > button:only-child {
+  .screen .split.roomy > .thing > .does > button {
+    font-size: inherit;
+  }
+  .screen .split.roomy > .thing > .does > button:only-child {
     grid-column: 1 / -1;
   }
 }

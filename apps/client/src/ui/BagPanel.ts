@@ -91,7 +91,7 @@ import {
   stepReach,
 } from './bagList';
 import { trapWords } from './benchWords';
-import { type CellPicture, cellCanvas, cellSprite, isCellPicture } from './cellPictures';
+import { type CellPicture, cellMark, cellSprite, isCellPicture } from './cellPictures';
 import { shareWords, shortNumber, shortWeight } from './cellWords';
 import { Fresh } from './Fresh';
 import { coinCount, type Kept } from './GameWindow';
@@ -569,7 +569,7 @@ export class BagPanel extends ListPanel {
     press: () => void,
   ): HTMLButtonElement {
     const button = this.button('', press);
-    button.append(cellCanvas(picture));
+    button.append(cellMark(picture));
     button.setAttribute('aria-pressed', String(isOn));
     button.setAttribute('aria-label', label);
     button.title = label;

@@ -270,11 +270,45 @@ export const isCellPicture = (id: string): id is CellPicture => id in CELL_PICTU
 /** A mark's drawing, with its dark line. */
 export const cellSprite = (picture: CellPicture): Sprite => drawnWith(CELL_PICTURES[picture], 'k');
 
-/** The same as a canvas, `scale` CSS pixels to each of its own. */
-export function cellCanvas(picture: CellPicture, scale = 2): HTMLCanvasElement {
-  const canvas = document.createElement('canvas');
-  canvas.setAttribute('aria-hidden', 'true');
-  const ratio = window.devicePixelRatio;
-  paint(canvas, cellSprite(picture), GEAR_COLORS, Math.max(1, Math.round(scale * ratio)), ratio);
-  return canvas;
+/** Pictures painted once and for all, as rules of a style sheet of their own. */
+const once = new Map<string, string>();
+let sheet: HTMLStyleElement | undefined;
+
+/**
+ * A picture that stands many times on one page: it is painted once and is the
+ * background of each, as hundreds of canvases take a while to make. `name`
+ * tells it from others.
+ */
+export function pixelMark(name: string, make: () => HTMLCanvasElement | undefined): HTMLElement {
+  const mark = document.createElement('i');
+  mark.setAttribute('aria-hidden', 'true');
+  const key = `${name}@${window.devicePixelRatio}`;
+  let className = once.get(key);
+  if (className === undefined) {
+    className = `pixel-mark-${once.size}`;
+    once.set(key, className);
+    const canvas = make();
+    if (canvas) {
+      if (!sheet) {
+        sheet = document.createElement('style');
+        document.head.append(sheet);
+      }
+      const { width, height } = canvas.style;
+      sheet.append(
+        `.${className}{display:block;flex:none;width:${width};height:${height};image-rendering:pixelated;background:url("${canvas.toDataURL()}") 0 0/100% 100% no-repeat}`,
+      );
+    }
+  }
+  mark.className = className;
+  return mark;
+}
+
+/** One of these pictures, `scale` CSS pixels to each of its own. */
+export function cellMark(picture: CellPicture, scale = 2): HTMLElement {
+  return pixelMark(`${picture} ${scale}`, () => {
+    const canvas = document.createElement('canvas');
+    const ratio = window.devicePixelRatio;
+    paint(canvas, cellSprite(picture), GEAR_COLORS, Math.max(1, Math.round(scale * ratio)), ratio);
+    return canvas;
+  });
 }

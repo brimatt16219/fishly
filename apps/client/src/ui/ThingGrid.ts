@@ -1,5 +1,5 @@
 import './grid.css';
-import { type CellPicture, cellCanvas } from './cellPictures';
+import { type CellPicture, cellMark, pixelMark } from './cellPictures';
 import { shortNumber, stepTo } from './cellWords';
 import type { Row } from './ListPanel';
 import { rarityOfFish, rate } from './rarity';
@@ -68,11 +68,9 @@ const span = (className: string, words = ''): HTMLSpanElement => {
   return element;
 };
 
-const markOn = (picture: CellPicture, className: string): HTMLCanvasElement => {
-  const canvas = cellCanvas(picture);
-  canvas.className = className;
-  return canvas;
-};
+/** The mark of a tier, as it stands before a name in its colour. */
+const tierMark = (tier: string): HTMLElement =>
+  pixelMark(`tier ${tier}`, () => rate(span(''), tier).querySelector('canvas') ?? undefined);
 
 interface Made {
   box: HTMLElement;
@@ -100,6 +98,7 @@ const lookOf = (row: Row): string => {
 export class ThingGrid {
   readonly element = document.createElement('div');
   private readonly made = new Map<string, Made>();
+  private readonly boxes = new WeakMap<Element, Made>();
   private order: string[] = [];
   private chosen: string | undefined;
   private readonly watch: IntersectionObserver;
@@ -189,6 +188,7 @@ export class ThingGrid {
     }
     if (old) this.watch.unobserve(old.box);
     this.made.set(key, made);
+    this.boxes.set(made.box, made);
     if (!made.isDrawn) this.watch.observe(made.box);
     return made.box;
   }
@@ -214,17 +214,24 @@ export class ThingGrid {
     const tier = tierOf(row);
     const foot = span('foot');
     // The one place on a cell for a tier: its mark on the picture, and its colour on the line under it.
-    const marks = rate(span('marks'), tier);
-    if (tier !== undefined) foot.dataset.rarity = tier;
-    if (cell.special) marks.append(cellCanvas('special'));
+    const marks = span('marks');
+    if (tier !== undefined) {
+      foot.dataset.rarity = tier;
+      marks.append(tierMark(tier));
+    }
+    if (cell.special) marks.append(cellMark('special'));
     if (cell.price) {
       const { coins, short } = cell.price;
-      foot.append(cellCanvas(short ? 'coin-short' : 'coin'), span('number', shortNumber(coins)));
+      foot.append(cellMark(short ? 'coin-short' : 'coin'), span('number', shortNumber(coins)));
       foot.classList.toggle('short', short);
     } else foot.append(span(cell.foot ? 'number' : 'title', cell.foot || row.name));
     button.append(place, foot, marks);
     const inUse = cell.on && cell.quick?.picture !== 'tick';
-    if (cell.fresh || inUse) button.append(markOn(inUse ? 'tick' : 'fresh', 'lead'));
+    if (cell.fresh || inUse) {
+      const lead = span('lead');
+      lead.append(cellMark(inUse ? 'tick' : 'fresh'));
+      button.append(lead);
+    }
     box.append(button);
     const picture = cell.now ? cell.draw?.(false) : undefined;
     if (picture) place.prepend(picture);
@@ -243,7 +250,7 @@ export class ThingGrid {
     const corner = document.createElement(isButton ? 'button' : 'span');
     corner.className = 'corner';
     corner.setAttribute('aria-hidden', 'true');
-    corner.append(cellCanvas(picture));
+    corner.append(cellMark(picture));
     if (corner instanceof HTMLButtonElement) {
       corner.type = 'button';
       corner.tabIndex = -1;
@@ -257,7 +264,7 @@ export class ThingGrid {
     for (const { isIntersecting, target } of seen) {
       if (!isIntersecting) continue;
       this.watch.unobserve(target);
-      const made = [...this.made.values()].find(({ box }) => box === target);
+      const made = this.boxes.get(target);
       if (!made || made.isDrawn) continue;
       made.isDrawn = true;
       const picture = made.row.cell?.draw?.(false);

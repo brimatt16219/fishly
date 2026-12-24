@@ -1,4 +1,4 @@
-import { type CellPicture, cellCanvas } from './cellPictures';
+import { type CellPicture, cellMark } from './cellPictures';
 import { shortNumber } from './cellWords';
 import { spriteCanvas } from './GameWindow';
 import { GEAR_COLORS, gearIcon } from './gearIcons';
@@ -27,7 +27,7 @@ export function payStrip(
     one.append(picture, ...(count === undefined ? [] : [shortNumber(count)]));
     strip.append(one);
   };
-  const mark = (picture: CellPicture): HTMLElement => cellCanvas(picture);
+  const mark = (picture: CellPicture): HTMLElement => cellMark(picture);
   if (coins > 0) add(mark('coin'), coins);
   if (xp > 0) add(mark('xp'), xp);
   if (bait && bait.count > 0) {
