@@ -27,6 +27,22 @@ export const EAR_FOLK: readonly Townsperson[] = [
       quest: 'in-one-ear',
       line: 'I say good night to him myself now, on my way home. He always asks. I always say: soon.',
     },
+    says: [
+      {
+        when: { weather: ['storm'] },
+        greet: 'That was not me.',
+        line: 'He hears the thunder too. He takes it for his stomach, and I have never put him right.',
+      },
+      {
+        when: { time: ['night'] },
+        greet: 'Good evening. Quietly.',
+        line: 'He listens best at night, and so do I. We sit here and listen to each other.',
+      },
+      {
+        when: { been: 'mistmere-fen' },
+        line: 'I hear that they have a bell in Mistmere. I do hear it. On a still night it is really quite good.',
+      },
+    ],
   },
   {
     id: 'solomon',
@@ -43,6 +59,21 @@ export const EAR_FOLK: readonly Townsperson[] = [
       'What you whispered, only you will see. I have stood in there beside a woman who was up to her knees in soup.',
       'Whatever he has shown you he hangs up over his eye, so as not to lose it. He was a child once. I suppose.',
       'He has never seen snow. Somebody told him about it, and I think that they were making it up.',
+    ],
+    says: [
+      {
+        when: { carrying: { special: 'shiny' } },
+        greet: 'Shut your bag, please.',
+        line: 'Something in there shines. Not so near his eye, if you would. He is a light sleeper.',
+      },
+      {
+        when: { time: ['night'] },
+        line: 'At night I can read the lid from here. By day I have to guess, and I always guess supper.',
+      },
+      {
+        when: { done: 'in-one-ear', days: 2 },
+        line: 'Winifred says that he sleeps better since you came. I could have told her. I did. She said hush.',
+      },
     ],
   },
 ];

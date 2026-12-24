@@ -36,6 +36,21 @@ export const MOSS_FOLK: readonly Townsperson[] = [
       quest: 'put-by',
       line: 'Somebody has left the plate on the wall, wiped clean. I have not moved it. It looks right there.',
     },
+    says: [
+      {
+        when: { weather: ['rain', 'storm'] },
+        greet: 'More of the same, then.',
+        line: 'It is raining on the bog. The bog has never once remarked on it. I admire that.',
+      },
+      {
+        when: { done: 'see-them-home', days: 2 },
+        line: 'There is a light on the top, and nobody lit it. I went up to make sure. I went up twice.',
+      },
+      {
+        when: { number: { of: 'lost', least: 10 } },
+        line: 'You have let {n} get away. The bog has never let anything get away. You two should talk.',
+      },
+    ],
   },
 ];
 
@@ -54,6 +69,22 @@ export const KITCHEN_FOLK: readonly Townsperson[] = [
     lines: [
       'It is only supper. You can stay. People keep coming down the stair today, and then it is later.',
       'Mind the third step. It is always wet, and nobody will tell me why.',
+    ],
+    says: [
+      {
+        when: { friend: true },
+        greet: 'There are TWO of you!',
+        line: 'Did you both come down the chimney? I am not allowed down it any more. It is because of last time.',
+      },
+      {
+        when: { done: 'the-house-under-the-kettle' },
+        greet: 'It is you again!',
+        line: 'I think I know you. I think you were here tomorrow.',
+      },
+      {
+        when: { number: { of: 'landed', least: 100 } },
+        line: 'Have you really caught {n} fish? I have caught one. I put it back, because it looked at me.',
+      },
     ],
   },
 ];
