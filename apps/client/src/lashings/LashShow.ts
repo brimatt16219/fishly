@@ -28,6 +28,8 @@ export interface LashFrame {
   camera: THREE.Camera;
   /** Whether anything of the world out of doors is seen at all. */
   isOut: boolean;
+  /** What the dead of the town owed has been paid, by this player: a light in every window. */
+  isPaid: boolean;
 }
 
 const PACK = 'islet-lashings';
@@ -75,6 +77,8 @@ export class LashShow {
   /** About the crowns of the shears, which she swings from. */
   private readonly ship = new THREE.Group();
   private readonly candle: THREE.Mesh;
+  /** One behind every window, for whoever has paid what was owed. */
+  private readonly lit = new THREE.Group();
   private readonly there = levelOf(1);
   private readonly shine = levelOf(0);
   private readonly time = levelOf(0);
@@ -125,6 +129,13 @@ export class LashShow {
     glows(material, this.flame.mul(this.pale.mul(0.8)) as unknown as THREE.Node<'vec3'>);
     this.candle = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.5, 0.36), material);
     this.ship.add(this.candle);
+    for (const [z, y, x] of WINDOWS) {
+      const pane = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.56, 0.6), material);
+      pane.position.set(x + CANDLE_OUT, HUNG.y - HUNG.from + y + 0.2, z);
+      this.lit.add(pane);
+    }
+    this.lit.visible = false;
+    this.ship.add(this.lit);
     this.group.add(this.ship, lamps, hers, this.smoke.mesh, this.soup.mesh);
   }
 
@@ -189,10 +200,13 @@ export class LashShow {
     this.time.value = seconds;
     this.breathe(frame);
     this.fly(seconds);
-    this.carry(seconds);
+    this.lit.visible = frame.isPaid;
+    if (frame.isPaid) this.candle.visible = false;
+    else this.carry(seconds);
     this.rock(seconds, share, wind);
     if (away < NEAR) {
-      this.drip(seconds);
+      // Then she has stopped. Nobody knew that it was them.
+      if (!frame.isPaid) this.drip(seconds);
       if (seconds > this.due.chair) {
         if (this.due.chair > 0) this.events.playAt('chairAbove', HUNG.x, HUNG.z);
         this.due.chair = seconds + 34 + Math.random() * 50;

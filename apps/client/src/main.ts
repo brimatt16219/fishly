@@ -77,6 +77,7 @@ import {
   TOWNSFOLK,
   type Townsperson,
   TRAPS,
+  UNPAID_BILL,
   VARIANTS,
   WARES,
   type WareStand,
@@ -275,6 +276,7 @@ import { HoldShow, inHold } from './isles/Hold';
 import { IslesShow } from './isles/IslesShow';
 import { KiteCast } from './kitehook/KiteCast';
 import { KiteRig, watchKitesFrom } from './kitehook/KiteRig';
+import { BillShow } from './lashings/BillShow';
 import { CrewSide } from './lashings/CrewSide';
 import { LashShow } from './lashings/LashShow';
 import { LASHINGS_WATER, lashingsPlace } from './lashings/look';
@@ -1133,6 +1135,7 @@ async function start(): Promise<void> {
           places: questLog.places,
           time: timeOfDay(sky.hour),
           dreams: dreams?.dreams === true,
+          ranks: crewSide.ranks,
         }),
         past: () => pastRooms?.isPast === true,
         dreamt: (room) => (room === DREAMS.room ? dreams?.look : undefined),
@@ -1175,6 +1178,20 @@ async function start(): Promise<void> {
       })
     : undefined;
   if (lampShow) scene.add(lampShow.group);
+  /** Those who sit in the Unpaid Bill, over Lashings, and the round one serves them. */
+  const bill = world
+    ? new BillShow({
+        models,
+        sparks,
+        playAt: (effect, x, z, note) => sound.playAt(effect, x, z, { note }),
+        play: (effect) => sound.play(effect),
+        say: (words) => say(words, HELM_NOTE_SECONDS),
+        announce: (heading, title, lines) =>
+          banner.announce(heading, title, lines, () => sound.play('questDone')),
+        ask: (request) => link.askBill(request),
+      })
+    : undefined;
+  if (bill) scene.add(bill.group);
   const flameTip = new THREE.Vector3();
   const hourThings = world ? new HourThings(models) : undefined;
   if (hourThings) scene.add(hourThings.group);
@@ -3055,6 +3072,7 @@ async function start(): Promise<void> {
     bosses: bossDeeds(bossShow?.records ?? [], BOSSES),
     hunts: huntDeeds(hunts?.records ?? []),
     crews: crewSide.ranks,
+    rounds: bill?.rounds ?? 0,
     bargains: crewSide.bargains,
   });
   /** A fish somebody asks for: its portrait, or its shape alone until one is in the book. */
@@ -3136,6 +3154,12 @@ async function start(): Promise<void> {
     if (!noticePanel.isOpen) say('Not connected to the game server. Trying again.');
   };
   const questTalk = new QuestTalk({
+    done: () => ({
+      records: questLog.records,
+      places: questLog.places,
+      time: timeOfDay(sky.hour),
+      ranks: crewSide.ranks,
+    }),
     log: questLog,
     panel: noticePanel,
     ask: askQuest,
@@ -3453,11 +3477,20 @@ async function start(): Promise<void> {
 
   /** Until this page second a press on something of a quest's is let go by. */
   let pressAgainAt = 0;
+  /** Whether the room has said once how the cases stand: only what comes after is news. */
+  let casesHeard = false;
   const questNews = (message: QuestMessage): void => {
     switch (message.type) {
       case 'quests':
         questsListed(message);
         break;
+      case 'cases': {
+        const read = questLog.setCases(message.cases, casesHeard);
+        casesHeard = true;
+        questThings?.set(questLog.things(), questLog.pieces());
+        if (read) noticePanel.open(read.title, read.lines);
+        return;
+      }
       case 'tune':
         singTune(message);
         return;
@@ -4332,6 +4365,32 @@ async function start(): Promise<void> {
       },
     },
     {
+      get label() {
+        return bill?.carries ? 'Put the tray back' : 'Take the tray';
+      },
+      places: [{ area: 'lanternquay' as const, ...UNPAID_BILL.bar }],
+      use: () => {
+        if (loop.busy) return;
+        loop.walk();
+        bill?.take();
+      },
+    },
+    {
+      label: 'Set theirs down',
+      get places(): readonly Place[] {
+        const { reach } = UNPAID_BILL;
+        const area = 'lanternquay' as const;
+        return (bill?.open ?? []).map(({ x, z }) => ({ area, x, z, reach }));
+      },
+      use: () => {
+        if (loop.busy) return;
+        const { x, z } = player.position;
+        const away = (one: { x: number; z: number }): number => Math.hypot(one.x - x, one.z - z);
+        const [next] = [...(bill?.open ?? [])].sort((a, b) => away(a) - away(b));
+        if (next) bill?.serve(next.id);
+      },
+    },
+    {
       label: 'Light the lamp',
       get places(): readonly Place[] {
         return (lampShow?.open ?? []).map(({ lamp: { x, z, reach } }) => ({
@@ -4740,6 +4799,7 @@ async function start(): Promise<void> {
     homes?.left();
     dreams?.left();
     lampShow?.left();
+    bill?.left();
     glass.close();
     if (isIndoors(player.position.z) || insides?.at(player.position)) {
       const { x, z } = outOfDoors();
@@ -4925,6 +4985,7 @@ async function start(): Promise<void> {
       }
     },
     lamps: (message) => lampShow?.hear(message),
+    bill: (message) => bill?.hear(message),
     crews: (message) => crewSide.hear(message),
     hands: (message) => works.hearHands(message),
     scales: (message) => works.hearScales(message),
@@ -5653,6 +5714,7 @@ async function start(): Promise<void> {
       grotto,
       insides,
       cups,
+      bill,
       lampShow,
       crewSide,
       glass,
@@ -6504,6 +6566,12 @@ async function start(): Promise<void> {
       insides?.at(player.position)?.inside.of === HOMES.place,
     );
     dreams?.update(seconds, player.position, insides?.at(player.position));
+    bill?.update({
+      seconds,
+      player: player.position,
+      facing,
+      room: insides?.at(player.position)?.room.id,
+    });
     hourThings?.update(sky.hour, glass.focus ?? player.position);
     character.setPole(lampShow?.carries === true);
     lampShow?.update(
@@ -6638,6 +6706,7 @@ async function start(): Promise<void> {
       wind: weatherShow.look.wind,
       player: player.position,
       camera: rig.camera,
+      isPaid: questLog.isDone('owing'),
       isOut: island !== undefined && !inHall && !below,
     });
     crewSide.update({
@@ -7310,6 +7379,7 @@ async function start(): Promise<void> {
       (glass.on ? 'Turn the glass, or press to step back' : undefined) ??
       arches?.goal ??
       lampShow?.goal ??
+      bill?.goal ??
       cups?.goal ??
       homes?.goal ??
       dreams?.goal;

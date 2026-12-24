@@ -382,6 +382,8 @@ export class QuestPanel extends ListPanel {
           return { words, as: part.ticked ? 'taken' : 'todo', picture };
         }),
         ...(note ? [note] : []),
+        // What there is to go by, for a case.
+        ...log.notes(quest.id).map(({ name, words }) => `${name}: ${words}`),
         ...(giver ? [giverWords(giver)] : []),
         pays,
         ...deedWords(quest.id),

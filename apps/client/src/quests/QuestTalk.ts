@@ -2,11 +2,13 @@ import {
   AQUARIUM,
   BOATS,
   BOBBERS,
+  CASES,
   CHARMS,
   type Earn,
   FISH,
   HAZARDS,
   LOOKS,
+  type PersuadeAnswer,
   QUESTS,
   type Quest,
   type QuestPrize,
@@ -21,14 +23,17 @@ import {
 } from '@fishly/content';
 import {
   type BagFish,
+  type Done,
   type FishVariant,
   fishName,
+  maySay,
   type QuestMatter,
   type QuestMessage,
   type QuestProblem,
   type QuestRequest,
   type RequestView,
   requestGift,
+  saidSoFar,
   type Thing,
   variantOf,
   type WithPerson,
@@ -59,6 +64,8 @@ export interface QuestTalkOptions {
    * that those are never taken.
    */
   carried?: () => readonly BagFish[];
+  /** What the player has done and found, for what can be said only by whoever has. */
+  done?: () => Done;
 }
 
 // ---------------------------------------------------------------- words
@@ -68,6 +75,8 @@ const MINUTE = 60_000;
 const MOST_TOPICS = 3;
 /** The most fish to pick from in showing one: those that fit are first, and a thumb has to get past them. */
 const MOST_SHOWN = 12;
+/** Said of one who may have done it, when what is brought against them is about somebody else. */
+const NO_PROOF = 'But that is not where they said that they were. You had better go over it again.';
 const NEVER_TAKEN = 'Favourites and special fish are never taken.';
 
 const DATA = { fish: FISH, variants: VARIANTS };
@@ -206,6 +215,8 @@ type Holding = (fishId: string) => Held;
 
 /** A step that ends with the person talked to. */
 type Tell = Extract<QuestMatter, { about: 'tell' }>;
+
+type PersuadeTell = Extract<QuestTask, { by: 'persuade' }>;
 
 /** Whether it is something to tell somebody, with nothing to hand over. */
 const isNews = (matter: QuestMatter): matter is Tell =>
@@ -422,7 +433,11 @@ class Talk {
   // ------------------------------------------------------------- quests
 
   /** Tells them what they were waiting to hear, or hands over the fish they asked for. */
-  private tell({ quest, task, part }: Tell): void {
+  private tell({ quest, task, part, record }: Tell): void {
+    if (task.by === 'persuade') {
+      this.show(this.persuadePage(quest, task, saidSoFar(task, record.found)));
+      return;
+    }
     if (task.by === 'show') {
       this.pickFish({ quest, task, part });
       return;
@@ -443,6 +458,95 @@ class Talk {
     const page = { lines: [...task.lines, ...listLine('You got', got)] };
     const replies = task.by === 'talk' ? task.replies : undefined;
     return replies ? { ...page, choices: this.answers(replies) } : page;
+  }
+
+  /**
+   * Somebody who has to be talked round, or who asks who it was. What can be said only by
+   * whoever has found something out stands there shut until then.
+   */
+  private persuadePage(
+    quest: Quest,
+    task: PersuadeTell,
+    said: readonly string[],
+    says?: readonly string[],
+  ): Page {
+    const round = task.rounds[said.length];
+    if (!round) return { lines: [] };
+    const again = (lines?: readonly string[]): void =>
+      this.show(this.persuadePage(quest, task, said, lines));
+    const notes = this.options.log.notes(quest.id);
+    const done = this.options.done?.() ?? { records: [], places: [] };
+    return {
+      lines: says ?? round.says,
+      choices: [
+        ...round.answers.map((answer) => {
+          const isOpen = maySay(answer, done);
+          return {
+            label: isOpen ? answer.say : `(${answer.say})`,
+            use: () => {
+              if (isOpen) this.say(quest, task, said, answer);
+              else again([answer.hint ?? PROBLEMS.now]);
+            },
+          };
+        }),
+        ...(notes.length > 0
+          ? [
+              {
+                label: 'Go over it again',
+                use: () =>
+                  this.show({
+                    lines: notes.map(({ name, words }) => `${name}: ${words}`),
+                    choices: [{ label: 'Back', main: true, use: () => again() }],
+                  }),
+              },
+            ]
+          : []),
+      ],
+      closeLabel: 'Not now',
+    };
+  }
+
+  /** Says it, and waits for what the room makes of it. */
+  private say(
+    quest: Quest,
+    task: PersuadeTell,
+    said: readonly string[],
+    { id, answer }: PersuadeAnswer,
+  ): void {
+    const rules = CASES.find((one) => one.id === quest.id);
+    this.ask({ type: 'persuade', quest: quest.id, answer: id }, (message) => {
+      if (message.type !== 'persuaded' || message.quest !== quest.id) return undefined;
+      const goesOn = (now: readonly string[], lines: readonly string[]): Page => ({
+        lines,
+        choices: [
+          { label: 'Go on', main: true, use: () => this.show(this.persuadePage(quest, task, now)) },
+        ],
+        closeLabel: 'Not now',
+      });
+      if (message.as === 'on') {
+        return this.persuadePage(quest, task, [...said, id], [answer]);
+      }
+      if (message.as === 'no') {
+        if (!rules) return goesOn(said, [answer]);
+        // A case begins again: whoever was named has owned up to something else.
+        const [who = ''] = said;
+        const suspect = rules.suspects.find(({ person }) => person === who);
+        const isTheirs = suspect?.alibi === id;
+        const words = suspect ? (isTheirs ? suspect.thanks : NO_PROOF) : (rules.others[who] ?? '');
+        return goesOn([], [words]);
+      }
+      const suspect = rules?.suspects.find(({ person }) => person === said[0]);
+      this.told = quest.id;
+      const lines = [...(suspect?.truth ?? [answer]), ...task.lines];
+      // What it brought is in the word that follows, or that there is more to do.
+      this.answer = (next) => {
+        if ((next.type !== 'step' && next.type !== 'done') || next.quest !== quest.id) return;
+        const got = next.type === 'done' ? questPays(quest.id, next) : [];
+        return { lines: [...lines, ...listLine('You got', got)] };
+      };
+      this.show({ lines });
+      return undefined;
+    });
   }
 
   /** The player's own fish, to pick one that somebody may look at. It stays in the bag. */

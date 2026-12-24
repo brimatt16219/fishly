@@ -7,6 +7,11 @@ export const LASH_EFFECTS = [
   'pumpStroke',
   'bilgeDrip',
   'chairAbove',
+  'billPiano',
+  'billCall',
+  'billServe',
+  'billSlip',
+  'boltTurn',
 ] as const;
 export type LashEffect = (typeof LASH_EFFECTS)[number];
 
@@ -96,6 +101,63 @@ export function lashRecipes(tone: Tone, hiss: Hiss): Record<LashEffect, Recipe> 
         attack: 0.002,
         decay: 0.12,
       }),
+    // A few notes of something slow, on a piano that has been under water. The lowest is not there.
+    billPiano: (kit, out, when) => {
+      const notes = [349, 415, 523, 466, 349] as const;
+      notes.forEach((from, i) => {
+        const at = when + i * 0.52 + (i === 4 ? 0.3 : 0);
+        tone(kit, out, at, { wave: 'triangle', from, peak: 0.035, attack: 0.004, decay: 0.9 });
+        // Its other string has drifted.
+        tone(kit, out, at, { from: from * 1.012, peak: 0.016, attack: 0.004, decay: 0.7 });
+      });
+      return when + 3.4;
+    },
+    // Somebody lifts a mug and is heard: each on a note of their own, by where they sit.
+    billCall: (kit, out, when, { note = 0 }) => {
+      const steps = [392, 440, 523, 587, 659, 784, 880, 1047] as const;
+      const from = steps[note % steps.length] ?? 392;
+      tone(kit, out, when, { from: from * 0.97, to: from, glide: 0.09, peak: 0.07, decay: 0.5 });
+      return tone(kit, out, when, { from: from * 2.01, peak: 0.02, decay: 0.3 });
+    },
+    // A glass is set down.
+    billServe: (kit, out, when) => {
+      tone(kit, out, when, { from: 1760, peak: 0.05, attack: 0.002, decay: 0.16 });
+      return tone(kit, out, when + 0.09, { from: 2349, peak: 0.04, attack: 0.002, decay: 0.24 });
+    },
+    // And that one was not theirs.
+    billSlip: (kit, out, when) => {
+      tone(kit, out, when, {
+        wave: 'triangle',
+        from: 294,
+        to: 262,
+        glide: 0.12,
+        peak: 0.07,
+        decay: 0.2,
+      });
+      return tone(kit, out, when + 0.2, {
+        wave: 'triangle',
+        from: 247,
+        to: 208,
+        glide: 0.2,
+        peak: 0.07,
+        decay: 0.34,
+      });
+    },
+    // Iron slides in iron, and goes home.
+    boltTurn: (kit, out, when) => {
+      hiss(kit, out, when, {
+        filter: 'bandpass',
+        from: 900,
+        to: 1500,
+        glide: 0.22,
+        q: 8,
+        peak: 0.05,
+        attack: 0.03,
+        decay: 0.24,
+      });
+      tone(kit, out, when + 0.26, { from: 150, to: 96, glide: 0.05, peak: 0.1, decay: 0.2 });
+      return tone(kit, out, when + 0.27, { from: 620, peak: 0.025, attack: 0.002, decay: 0.5 });
+    },
     // A chair is pushed back, a long way up. Nobody comes to the window.
     chairAbove: (kit, out, when) => {
       hiss(kit, out, when, {

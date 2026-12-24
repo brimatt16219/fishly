@@ -11,6 +11,8 @@ import {
   type BellRequest,
   type BenchMessage,
   type BenchRequest,
+  type BillMessage,
+  type BillRequest,
   type BirdMessage,
   type BirdRequest,
   type BoardsMessage,
@@ -312,6 +314,7 @@ export interface RoomEvents {
   within(message: HomeMessage | DreamMessage): void;
   /** The lamplighter's round, for the player alone. */
   lamps(message: LampMessage): void;
+  bill(message: BillMessage): void;
   /** The crews of Lashings, Jethro's barrow and the Purser. */
   crews(message: CrewMessage): void;
   /** Where the hands of Stopclock stand for this player. */
@@ -550,6 +553,10 @@ export class Connection implements FishingLink {
   /** Asks a crew of Lashings for work, haggles, or has the Purser come along. */
   askCrew(request: CrewRequest): void {
     if (this.available) this.room?.send(ROOM.crews, request);
+  }
+
+  askBill(request: BillRequest): void {
+    if (this.available) this.room?.send(ROOM.bill, request);
   }
 
   askLamp(request: LampRequest): void {
@@ -838,6 +845,7 @@ export class Connection implements FishingLink {
     on(ROOM.cups, (message: CupMessage) => this.events.cups(message));
     on(ROOM.within, (message: HomeMessage | DreamMessage) => this.events.within(message));
     on(ROOM.lamps, (message: LampMessage) => this.events.lamps(message));
+    on(ROOM.bill, (message: BillMessage) => this.events.bill(message));
     on(ROOM.crews, (message: CrewMessage) => this.events.crews(message));
     on(ROOM.hands, (message: HandsMessage) => this.events.hands(message));
     on(ROOM.scales, (message: ScalesMessage) => this.events.scales(message));

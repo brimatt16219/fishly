@@ -86,6 +86,15 @@ def bill_bar(m, v):
     m.box(0.1, 0.1, 0.3).at(0.1, 1.55, 0.02).paint("ghostWall")
 
 
+@here("bill-tray")
+def bill_tray(m, v):
+    """What one carries it on, held before one, with whoever's it is on it."""
+    m.cylinder(0.32, 0.04, 10).paint("spiritPale")
+    m.cylinder(0.27, 0.05, 10).paint("ghostWall")
+    for x, z in ((-0.12, 0.08), (0.1, 0.12), (0.0, -0.12), (0.17, -0.05)):
+        m.lathe([(0.055, 0), (0.07, 0.16)], 7).at(x, 0.05, z).paint("moonWhite")
+
+
 @here("bill-candle")
 def bill_candle(m, v):
     """The one real thing up here: wax, a wick, a flame, and a saucer from downstairs."""
