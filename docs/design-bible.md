@@ -283,6 +283,8 @@ Experts should be able to name the fish from its movement before the reveal. The
 
 ### Rarity
 
+**Ten tiers for fish, and tiers for things (decided 2026-12-23, task 5.113).** Above Mythic come **Exotic** with a black aura, **Prismatic** with a rainbow one, **Secret** and **Divine.** Rods, bait, bobbers, crafting parts, charms, boats, looks and decorations have the same tiers and colours, with **Trash** below Common for things alone; a fish is never trash. No fish that exists changes its tier or price. What stands below of six rarities is how it is until then.
+
 Split for one launch area of 17 species (it was 19 until the two trap creatures were dropped, 2026-12-22):
 
 | Tier      | Species per area |
