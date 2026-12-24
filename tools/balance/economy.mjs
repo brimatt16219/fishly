@@ -490,7 +490,7 @@ async function climb(
   let hallAge = 1;
   let hours = 0;
 
-  const pageOf = (areaId) => {
+  const shareOf = (areaId) => {
     const local = pageOf(FULL.fish, areaId);
     return (
       local.filter((species) => (player.landed.get(species.id) ?? 0) >= 1).length / local.length
@@ -501,7 +501,7 @@ async function climb(
   const reached = (areaId) =>
     !areaId || places.some((place) => place.area === areaId && isOpen(place));
   const owns = (rod) => [...player.owned].some((ware) => ware.rod === rod);
-  const hasPage = (page) => !page || pageOf(page.area) >= (page.share ?? 1);
+  const hasPage = (page) => !page || shareOf(page.area) >= (page.share ?? 1);
   const onSale = (ware) =>
     !player.owned.has(ware) &&
     ware.level <= player.level &&
