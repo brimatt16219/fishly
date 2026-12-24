@@ -18,6 +18,7 @@ import { QUARTERHOLM_QUESTS } from './places/quarterholmGives.ts';
 import { SLAGWATER_QUESTS } from './places/slagwaterFolk.ts';
 import { TRADE_QUESTS } from './places/tradeQuests.ts';
 import { ROOM_BELOW, SEA } from './sea.ts';
+import { SWELTER_QUESTS } from './swelterFolk.ts';
 import type { Passage, Puzzle, Quest, RequestRules } from './types.ts';
 
 // ------------------------------------------------------------ Mistmere Fen
@@ -1085,6 +1086,7 @@ export const QUESTS: readonly Quest[] = [
   ...EMBER_QUESTS,
   ...CALDERA_QUESTS,
   ...FROST_QUESTS,
+  ...SWELTER_QUESTS,
   ...EAR_QUESTS,
   ...TRADE_QUESTS,
   ...NOTICING_QUESTS,

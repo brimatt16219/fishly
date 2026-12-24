@@ -1,6 +1,7 @@
 import { FROSTSPIRE_REACH } from './frostspireReach/index.ts';
 import { makeKitGround } from './kitGround.ts';
 import { makeProvingGround } from './provingGround.ts';
+import { SWELTER_PLACE } from './swelter/index.ts';
 import type { LargePlaceData } from './types.ts';
 
 declare global {
@@ -20,5 +21,6 @@ declare global {
  */
 export const LARGE_PLACES: readonly LargePlaceData[] = [
   FROSTSPIRE_REACH,
+  SWELTER_PLACE,
   ...(globalThis.__FISHLY_PROVING__ ? [makeProvingGround(), makeKitGround()] : []),
 ];

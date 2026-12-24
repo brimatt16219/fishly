@@ -1,4 +1,5 @@
 import type { SeaPlace, SeaRules, Season, Weather } from '@fishly/content';
+import { rainAt } from './rain.ts';
 
 /**
  * The sea chart: which places in the sea a player has landed on. The room
@@ -35,6 +36,8 @@ export function placeSky(
   sea: SeaRules,
   x: number,
   z: number,
+  /** The hour and the real weather, for a place where it rains by the clock. */
+  now?: { hour: number; weather: Weather },
 ): { weather?: Weather; season?: Season } {
   const place = sea.places.find(
     ({ x: atX, z: atZ, radius, sky }) =>
@@ -48,7 +51,15 @@ export function placeSky(
     const turn = Math.atan2(x - place.x, z - place.z) / (Math.PI / 2) - turned / 90;
     here = season[((Math.round(turn) % 4) + 4) % 4];
   }
-  return { ...(weather && { weather }), ...(here && { season: here }) };
+  // A storm is more than rain, and is left as it is.
+  const rains = place?.sky?.rains;
+  const falls =
+    rains !== undefined &&
+    now !== undefined &&
+    now.weather !== 'storm' &&
+    rainAt(rains, now.hour, now.weather).state === 'falls';
+  const lent = falls ? 'rain' : weather;
+  return { ...(lent && { weather: lent }), ...(here && { season: here }) };
 }
 
 /** What a player's chart shows from what was saved: known places only, home always, in the sea's order. */

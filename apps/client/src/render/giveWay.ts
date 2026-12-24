@@ -1,4 +1,4 @@
-import { bool, float, positionWorld, uniform, vec3 } from 'three/tsl';
+import { bool, float, positionWorld, uniform, vec2, vec3 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import { bayerThreshold } from '../effects/dither';
 
@@ -109,4 +109,64 @@ export function brushed(base: Vec3, height: THREE.Node<'float'>): Vec3 {
     .mul(height.lessThan(BRUSH.high * 2).select(float(1), float(0)));
   const way = away.div(far);
   return vec3(way.x.mul(by), by.mul(-0.35), way.y.mul(by));
+}
+
+/** Steps a great roof opens and shuts in, and seconds from the one to the other. */
+const ROOF_STEPS = 6;
+const ROOF_SECONDS = 0.55;
+/** What is left of an open roof: a rim of dots, so thick, from this share of the way out. */
+const RIM = { from: 0.93, left: 0.34 } as const;
+
+/** A roof wider than the picture: an oval round its middle, and how high it lies over the sea. */
+export interface GreatRoofShape {
+  x: number;
+  z: number;
+  halfX: number;
+  halfZ: number;
+  y: number;
+}
+
+/**
+ * A roof so wide that a round about the player would only be a hole in it. All
+ * of it opens while they are under it, or behind where it would hide them, by
+ * dots that thin out in steps, and its rim is left to say that it is there.
+ */
+export class GreatRoof {
+  readonly material: THREE.NodeMaterial;
+  private readonly opened = uniform(0);
+  private share = 0;
+
+  constructor(
+    material: THREE.NodeMaterial,
+    private readonly shape: GreatRoofShape,
+  ) {
+    const { x, z, halfX, halfZ } = shape;
+    const out = positionWorld.xz.sub(vec2(x, z)).div(vec2(halfX, halfZ)).length();
+    const least = out.greaterThan(RIM.from).select(float(RIM.left), float(0));
+    const whole = float(1).sub(this.opened).max(least);
+    this.material = giveWay(material, whole.greaterThan(bayerThreshold()) as unknown as Bool);
+  }
+
+  /** How far open it is, from 0 to 1. */
+  get isOpen(): number {
+    return this.share;
+  }
+
+  /** Call every frame, with where the player and the camera are. */
+  update(delta: number, player: THREE.Vector3, camera: THREE.Camera): void {
+    const { x, z, halfX, halfZ, y } = this.shape;
+    const e = camera.matrixWorld.elements;
+    // The spot of the roof that lies before the player, as the camera sees it.
+    const up = Math.max(0, y - player.y) / Math.max(0.1, e[9] ?? 0.53);
+    const covers = [0, up].some(
+      (far) =>
+        Math.hypot(
+          (player.x + (e[8] ?? 0) * far - x) / (halfX + 1.5),
+          (player.z + (e[10] ?? 0) * far - z) / (halfZ + 1.5),
+        ) < 1,
+    );
+    const step = delta / ROOF_SECONDS;
+    this.share = Math.min(1, Math.max(0, this.share + (covers ? step : -step)));
+    this.opened.value = Math.ceil(this.share * ROOF_STEPS) / ROOF_STEPS;
+  }
 }

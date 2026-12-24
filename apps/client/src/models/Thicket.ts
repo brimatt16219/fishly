@@ -141,11 +141,11 @@ export class Thicket {
   private fill(kind: Kind, near: readonly Plant[]): void {
     if (near.length > kind.bases.count) this.widen(kind, near.length);
     const { meshes, bases } = kind;
-    near.forEach(({ x, y, z }, i) => bases.setXYZ(i, x, y, z));
+    for (const [i, { x, y, z }] of near.entries()) bases.setXYZ(i, x, y, z);
     bases.needsUpdate = true;
     for (const mesh of meshes) {
       const array = mesh.instanceMatrix.array as Float32Array;
-      near.forEach(({ matrix }, i) => array.set(matrix, i * 16));
+      for (const [i, { matrix }] of near.entries()) array.set(matrix, i * 16);
       mesh.instanceMatrix.needsUpdate = true;
       mesh.count = near.length;
       mesh.visible = near.length > 0;

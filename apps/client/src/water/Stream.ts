@@ -71,9 +71,11 @@ export function measureStream(shape: THREE.BufferGeometry, pool: Pool): THREE.Bu
   return shape;
 }
 
-/** `rings` are the circles that bobbers and splashes leave, as pools draw them. */
-export function streamMaterial(seconds: FloatNode, rings: FloatNode): ToonMaterial {
-  const material = new ToonMaterial();
+/** What moves on running water: foam, and lines that run down it, each 0 or 1. Its shape has to know `down` and `inward`. */
+export function streamMarks(
+  seconds: FloatNode,
+  rings: FloatNode,
+): { foam: FloatNode; line: FloatNode } {
   const down = attribute('down', 'vec2') as unknown as THREE.Node<'vec2'>;
   const inward = attribute('inward', 'float') as unknown as FloatNode;
   const wander = mx_noise_float(vec3(positionWorld.xz.mul(0.8), seconds.mul(0.2)));
@@ -94,7 +96,13 @@ export function streamMaterial(seconds: FloatNode, rings: FloatNode): ToonMateri
   // The bank breaks the water here and there, and what it breaks is carried on.
   const lap = mx_noise_float(vec3(vec2(down.x.mul(1.3).sub(seconds.mul(0.5)), down.y.mul(0.4)), 3));
   const rim = step(inward, float(0.09).add(lap.mul(0.12)));
-  const foam = rim.max(bright).max(rings);
+  return { foam: rim.max(bright).max(rings), line };
+}
+
+/** `rings` are the circles that bobbers and splashes leave, as pools draw them. */
+export function streamMaterial(seconds: FloatNode, rings: FloatNode): ToonMaterial {
+  const material = new ToonMaterial();
+  const { foam, line } = streamMarks(seconds, rings);
   material.colorNode = mix(colour(LIGHT), colour(FOAM), foam);
   material.opacityNode = foam.max(line);
   material.alphaTest = 0.5;
