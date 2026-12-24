@@ -81,6 +81,17 @@ export const FLIGHTS: readonly Flight[] = [
       [2, 19, -96],
     ],
   },
+  // In over the quay, up to her keel, and past her windows to what holds her.
+  {
+    place: 'lashings',
+    line: 'None of them floats, so they hold on',
+    seconds: 6,
+    stops: [
+      [24, 2, 24],
+      [8, 5, 8],
+      [-6, 9, -2],
+    ],
+  },
   { place: 'pedlars-stack', line: 'A shop on a rock', seconds: 3.4, stops: [[-2, 3.5, -4.5]] },
   {
     place: 'brokenback-reef',

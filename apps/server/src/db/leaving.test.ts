@@ -58,7 +58,7 @@ const SEEDS: Record<string, (me: Person, other: Person, guildId: string) => Prom
   players: ({ playerId }) =>
     db
       .update(t.players)
-      .set({ look: { hat: 'cap' } })
+      .set({ look: { hat: 'cap' }, whereabouts: { at: 1, x: 3, z: 4, facing: 0, on: 'foot' } })
       .where(eq(t.players.id, playerId)),
   auth_session: ({ userId }) =>
     db.insert(t.authSession).values({ id: 's1', expiresAt: NOW, token: 'token-1', userId }),
@@ -137,6 +137,14 @@ const SEEDS: Record<string, (me: Person, other: Person, guildId: string) => Prom
     db
       .insert(t.speciesProgress)
       .values({ playerId, fishId: 'dock-sprat', catches: 1, heaviestGrams: 55 }),
+  rod_catches: ({ playerId }) =>
+    db.insert(t.rodCatches).values({
+      playerId,
+      rodId: 'driftwood-rod',
+      landed: 1,
+      heaviestGrams: 55,
+      heaviestFish: 'dock-sprat',
+    }),
   book_standings: ({ playerId }) =>
     db.insert(t.bookStandings).values({ playerId, species: 1, tiers: 0 }),
   boss_records: ({ playerId }) =>
@@ -258,6 +266,7 @@ const SEEDS: Record<string, (me: Person, other: Person, guildId: string) => Prom
   tallies: () => db.insert(t.tallies).values({ day: '2026-12-01', kind: 'visit', count: 1 }),
   error_reports: async () => {},
   switches: async () => {},
+  seas: () => db.insert(t.seas).values({ id: randomUUID(), stir: 0.5 }),
 };
 
 /** Every row of a table, as text. */

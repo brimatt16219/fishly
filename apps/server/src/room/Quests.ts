@@ -20,6 +20,7 @@ import {
   isWithPerson,
   LONG_KNOWN,
   litPieces,
+  mayGiveUp,
   mayTake,
   newQuest,
   newRequest,
@@ -203,6 +204,20 @@ export class Quests {
     const record = newQuest(quest.id);
     this.records.set(quest.id, record);
     return record;
+  }
+
+  /**
+   * Gives up a quest under way: the player has it no more, and may take it again
+   * from its beginning. False if it cannot be given up now.
+   */
+  giveUp(questId: string): boolean {
+    const quest = this.questOf(questId);
+    const record = this.records.get(questId);
+    if (!quest || !record || !mayGiveUp(quest, record)) return false;
+    this.records.delete(questId);
+    // The things in the world that it had them turn or strike are as nobody has touched them.
+    for (const { task } of quest.steps) if (task.by === 'solve') this.states.delete(task.puzzle);
+    return true;
   }
 
   /** A quest that begins by itself where the player stands now, taken for them. */

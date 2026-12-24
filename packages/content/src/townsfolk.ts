@@ -10,6 +10,7 @@ import { CLIFF, DECK, LAWN, ROCK, SAND, TERRACE } from './maps/rows.ts';
 import { BELLOWS_FOLK } from './places/bellowsFolk.ts';
 import { EMBER_FOLK } from './places/emberFolk.ts';
 import { FAR_FOLK } from './places/farFolk.ts';
+import { LASHINGS_FOLK } from './places/lashingsFolk.ts';
 import { LOOKOUT_FOLK } from './places/lookout.ts';
 import { ISLES_FOLK } from './places/midwayFolk.ts';
 import { NEAR_FOLK } from './places/nearFolk.ts';
@@ -76,6 +77,14 @@ export const TOWNSFOLK: TownsfolkRules = {
         {
           when: { been: 'raftmarket' },
           line: 'Osric Lash has four hundred knots in that market of his. I would have used nine nails.',
+        },
+        {
+          when: { owns: 'rowboat', number: { of: 'places', least: 1, most: 4 } },
+          line: 'A boat, and where to? West, a little south. Lamps on masts. They are all mad there, but the soup is good.',
+        },
+        {
+          when: { been: 'lashings' },
+          line: 'Tully Splice does not hold with nails. I send him one every year, in a box, with a ribbon on it.',
         },
         {
           when: { number: { of: 'places', least: 12 } },
@@ -1141,6 +1150,7 @@ export const TOWNSFOLK: TownsfolkRules = {
     },
     ...NEAR_FOLK,
     ...QUARTERHOLM_FOLK,
+    ...LASHINGS_FOLK,
     ...FAR_FOLK,
     ...SLAGWATER_FOLK,
     ...BELLOWS_FOLK,

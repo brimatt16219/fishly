@@ -27,6 +27,7 @@ import {
   FLOTSAM,
   FROST,
   type GearEffect,
+  GIVEN_UP,
   GOOD_NIGHTS,
   GUIDE,
   GUILDS,
@@ -246,6 +247,8 @@ import { HoldShow, inHold } from './isles/Hold';
 import { IslesShow } from './isles/IslesShow';
 import { KiteCast } from './kitehook/KiteCast';
 import { KiteRig, watchKitesFrom } from './kitehook/KiteRig';
+import { LashShow } from './lashings/LashShow';
+import { LASHINGS_WATER, lashingsPlace } from './lashings/look';
 import { Midway } from './midway/Midway';
 import { ModelLibrary } from './models/ModelLibrary';
 import { PALETTE } from './models/palette';
@@ -448,6 +451,8 @@ const DEEP_BELL_AFTER = 2;
 const WAKE_SECONDS = 0.9;
 /** And on a step down or up between the pond and the Room Below. */
 const STEP_SECONDS = 0.7;
+/** As long as a server takes to start anew, and a little more. */
+const ADRIFT_SECONDS = 12;
 /** How much of a stride is left to somebody going softly, and seconds they are told of it. */
 const SOFTLY = 0.5;
 const SOFTLY_NOTE_SECONDS = 6;
@@ -533,6 +538,7 @@ const QUEST_PROBLEMS: Record<QuestProblem, string> = {
   now: 'There is nothing to be done there just now.',
   snow: 'It does not budge. Perhaps while the snow comes down.',
   other: 'That is not the one they meant.',
+  kept: 'That one cannot be given up.',
   light: 'It wants a flame that somebody else has kept.',
   unknown: 'There is nothing to do there now.',
   locked: HOLD_RULES.locked,
@@ -567,7 +573,10 @@ function forgetStored(key: string): void {
 
 async function start(): Promise<void> {
   // What the player chose on the Settings screen.
-  let settings: Settings = readSettings(readStored(SETTINGS_STORE));
+  let settings: Settings = readSettings(
+    readStored(SETTINGS_STORE),
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
   // Sound starts on the first key or press, as browsers require.
   const sound = new Sound(settings);
   for (const type of ['keydown', 'pointerdown'] as const) {
@@ -1214,6 +1223,14 @@ async function start(): Promise<void> {
     isles?.group.add(frost.group);
     document.body.append(frost.meter);
   }
+  /** The ship that hangs over Lashings, and whatever else moves there. */
+  const lashShow = world
+    ? new LashShow(models, sparks, {
+        playAt: (effect, x, z, size) => sound.playAt(effect, x, z, { size }),
+        ripple: (x, z) => ripple(x, z),
+      })
+    : undefined;
+  if (lashShow) isles?.group.add(lashShow.group);
   /** The mirror of Skyglass Flats with the shadows on it, and the inside of the wreck. */
   const skyglass = world ? new Skyglass(pipeline.reflection) : undefined;
   const hold = world ? new HoldShow(models, sparks) : undefined;
@@ -2051,7 +2068,9 @@ async function start(): Promise<void> {
           say: (words, lasts) => say(words, lasts),
           play: (effect) => sound.play(effect),
           splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
-          shake: (pixels, lasts) => feel.shake(pixels, lasts),
+          shake: (pixels, lasts) => {
+            if (!settings.lessFlashing) feel.shake(pixels, lasts);
+          },
           player: player.position,
         })
       : undefined;
@@ -2930,9 +2949,10 @@ async function start(): Promise<void> {
   const unfollowRecipe = (): void => {
     if (bagPanel.view?.recipe) link.askBench({ type: 'follow', recipeId: null });
   };
+  const questPeople = [...TOWNSFOLK.people, ...DAWDLER.people, ...RAFTMARKET.people];
   const questPanel = new QuestPanel({
     log: questLog,
-    people: [...TOWNSFOLK.people, ...DAWDLER.people, ...RAFTMARKET.people],
+    people: questPeople,
     prizeThing: questThing,
     progress: (earn) => earnProgress(earn, { fish: FISH, book: BOOK }, bookPanel.records, deeds()),
     title: () => bookPanel.title,
@@ -2948,6 +2968,7 @@ async function start(): Promise<void> {
       questsDue = true;
       if (questLog.followed) unfollowRecipe();
     },
+    giveUp: (quest) => link.askQuest({ type: 'giveUp', quest }),
   });
   document.body.append(questPanel.element);
 
@@ -3198,6 +3219,15 @@ async function start(): Promise<void> {
       case 'step':
         movedOn.push(message.quest);
         break;
+      case 'gaveUp': {
+        const giver = QUESTS.find(({ id }) => id === message.quest)?.giver;
+        const { name } = questPeople.find(({ id }) => id === giver) ?? {};
+        const words = GIVEN_UP[Math.floor(Math.random() * GIVEN_UP.length)] ?? '';
+        const line = name ? `${name}: "${words}"` : words;
+        if (questPanel.isOpen) questPanel.say(line);
+        else say(line);
+        break;
+      }
       case 'done':
         // A new level from its XP has its banner before this, and what it earned after.
         banner.announce(
@@ -4071,7 +4101,7 @@ async function start(): Promise<void> {
       },
     },
     ...TOWNSFOLK.people.map((person) => ({
-      label: `Talk to ${person.name}`,
+      label: `Talk to ${person.name.replace(/^The /, 'the ')}`,
       places: [person],
       use: () => talkTo(person),
       ...(person.id === GUILDS.clerk && {
@@ -4350,11 +4380,17 @@ async function start(): Promise<void> {
   const landAt = (x: number, z: number): void => {
     hopTo.set(x, landHeight(x, z), z);
   };
-  /** The connection is gone, and every boat with it. The room starts everyone at the quay. */
+  /** Until this page second whoever was on a deck waits in the dark for the room to have them back. */
+  let adriftUntil: number | undefined;
+  /**
+   * The connection is gone, and every boat with it. A room that is back soon has the player on
+   * their own again; if none is, they are put ashore at the old quay.
+   */
   const abandonShip = (): void => {
     if (crew.aboard) {
-      hop.start(player.position);
-      landAt(2, 12);
+      adriftUntil = seconds + ADRIFT_SECONDS;
+      wakesAt = adriftUntil;
+      fade.classList.add('dark');
     }
     crew.leave();
     boats.cutAway(undefined);
@@ -4589,6 +4625,10 @@ async function start(): Promise<void> {
     corrected: (move) => {
       const was = crew.aboard?.ownerId;
       crew.placed(move);
+      if (adriftUntil !== undefined) {
+        adriftUntil = undefined;
+        wakesAt = seconds + STEP_SECONDS;
+      }
       if (was !== move.aboard) {
         hop.start(player.position);
         boats.cutAway(move.aboard);
@@ -6073,9 +6113,12 @@ async function start(): Promise<void> {
       inHall || !swelter
         ? undefined
         : swelterPlace(sky.hour, hereX, hereZ, swelter.wetAt(hereX, hereZ));
+    const lashPlace = inHall
+      ? undefined
+      : lashingsPlace(sky.hour, player.position.x, player.position.z);
     sky.place = below
       ? { look: belowLook, share: 1 }
-      : (emberPlace ?? frostPlace ?? leafPlace ?? fenPlace);
+      : (emberPlace ?? frostPlace ?? leafPlace ?? lashPlace ?? fenPlace);
     // The water below is as dark and still as the Fen's.
     water.setPlace(
       emberPlace
@@ -6084,7 +6127,9 @@ async function start(): Promise<void> {
           ? REACH_WATER
           : leafPlace && !below
             ? SWELTER_WATER
-            : FEN_WATER,
+            : lashPlace && !below
+              ? LASHINGS_WATER
+              : FEN_WATER,
       sky.place?.share ?? 0,
     );
     const [green] = FEN_WATER.pools;
@@ -6151,6 +6196,15 @@ async function start(): Promise<void> {
       hour: sky.hour,
       weather: weatherSeen(),
       dark: sky.dark,
+      player: player.position,
+      camera: rig.camera,
+      isOut: island !== undefined && !inHall && !below,
+    });
+    lashShow?.update({
+      delta,
+      seconds,
+      dark: sky.dark,
+      wind: weatherShow.look.wind,
       player: player.position,
       camera: rig.camera,
       isOut: island !== undefined && !inHall && !below,
@@ -6743,6 +6797,10 @@ async function start(): Promise<void> {
       (!bellowsHere || world?.standing.includes('bellows')) &&
       (!inRoom || world?.standing.includes(inRoom.room.id)) &&
       !insides?.isWaiting(seconds);
+    if (adriftUntil !== undefined && seconds >= adriftUntil) {
+      adriftUntil = undefined;
+      player.position.set(2, landHeight(2, 12), 12);
+    }
     if (canSee && seconds >= wakesAt && !wasBelow) fade.classList.remove('dark');
     altarDesk.update(indoors?.ready === true && !fade.classList.contains('dark'));
     // A fish still coming in is seen before what it counted for is told.

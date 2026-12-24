@@ -5,6 +5,7 @@ import { type CalderaEffect, calderaRecipes } from './calderaRecipes';
 import { type EmberEffect, emberRecipes } from './emberRecipes';
 import { type HuntSound, huntRecipes } from './huntRecipes';
 import { type InsideEffect, insideRecipes } from './insideRecipes';
+import { type LashEffect, lashRecipes } from './lashRecipes';
 import { type MidwayEffect, midwayRecipes } from './midwayRecipes';
 import { type QuarterEffect, quarterRecipes } from './quarterholmRecipes';
 import { type ReachEffect, reachRecipes } from './reachRecipes';
@@ -145,6 +146,7 @@ const G6 = 1567.98;
 export type Effect =
   | InsideEffect
   | ReachEffect
+  | LashEffect
   | 'whistle'
   | 'cast'
   | 'plunk'
@@ -732,6 +734,7 @@ const RECIPES: Record<Effect, Recipe> = {
   ...insideRecipes(tone, hiss),
   ...reachRecipes(tone, hiss),
   ...swelterRecipes(tone, hiss),
+  ...lashRecipes(tone, hiss),
   ...slagwaterRecipes(tone, hiss),
   ...bellowsRecipes(tone, hiss),
   ...midwayRecipes(tone, hiss),

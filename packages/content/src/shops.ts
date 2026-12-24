@@ -1,5 +1,7 @@
 import { emberjaw } from './caldera.ts';
 import { onBoot, onReach } from './places/frostspireReach/at.ts';
+import { inSea, onShip } from './places/lashings/at.ts';
+import { wreckAngle } from './places/lashings/ships.ts';
 import { onSwelter } from './places/swelter/at.ts';
 import type { ShopRules } from './types.ts';
 
@@ -25,6 +27,8 @@ export const SHOPS: ShopRules = {
     { area: 'lanternquay', x: 226.8, z: -561, reach: 1.8 },
     // Before Maud Kippering's counter on the tongue of Emberjaw Caldera.
     { area: 'lanternquay', ...emberjaw(10.4, 7), reach: 1.9 },
+    // Before the Purser's counter on the red ship of Lashings.
+    { area: 'lanternquay', ...inSea(onShip(wreckAngle('buyer')).at(-1.3, -3.4)), reach: 1.9 },
     // Runa Fennick's slab of ice, under the tongue of the Boot.
     { area: 'lanternquay', ...onBoot(0, 25), reach: 1.9 },
     // Leopold Sodden's boards on the square under the leaf of Swelter.

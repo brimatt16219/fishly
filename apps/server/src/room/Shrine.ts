@@ -1,4 +1,4 @@
-import type { ShrineRules, Wish } from '@fishly/content';
+import { RARE_WEATHERS, type ShrineRules, type Wish } from '@fishly/content';
 import {
   DAWN_HOUR,
   DUSK_HOUR,
@@ -29,8 +29,9 @@ const hoursTo = (from: number, to: number): number => (((to - from) % 24) + 24) 
 
 /**
  * The wishes granted by the offering shrine, for the whole room. It keeps
- * what somebody has paid for from being cut short by somebody else, and says
- * what each wish would bring now. Paying is the room's part.
+ * what somebody has paid for from being cut short by somebody else, and a rare
+ * sky from being cut short by anybody, however it came. It says what each wish
+ * would bring now. Paying is the room's part.
  */
 export class Shrine {
   private readonly rules: ShrineRules;
@@ -64,6 +65,8 @@ export class Shrine {
       if (this.promised) return no('held');
       return { id: wish.id };
     }
+    // A rare sky is everybody's until it is over: no other, and no hour, takes it away.
+    if (RARE_WEATHERS.some((id) => id === sky.weather)) return no('rare', left);
     if (this.holds !== undefined) return no('held', left);
     if (wish.by === 'hour') {
       return PART_HALF[wish.part] === halfDay(sky.hour) ? no('already') : { id: wish.id };

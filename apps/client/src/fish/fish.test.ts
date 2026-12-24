@@ -92,6 +92,7 @@ describe('a curved body', () => {
       'downspout-eel',
       'dropstitch',
       'earworm',
+      'ensign-fry',
       'farrier-eel',
       'fernfeather',
       'firedog',

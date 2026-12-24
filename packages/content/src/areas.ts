@@ -260,6 +260,15 @@ export const AREAS: readonly Area[] = [
       { id: 'pad-shade', name: 'Under the Pads' },
     ],
   },
+  // The town of wrecks. It goes with one's rod: the Dregs are for the first one, and the Drop,
+  // the bilges and the tavern's window come with tasks 5.67.2 to 5.67.5.
+  {
+    id: 'lashings',
+    name: 'Lashings',
+    levels: null,
+    baseXp: 22,
+    habitats: [{ id: 'dregs', name: 'The Dregs' }],
+  },
   // No place either, but the page of the great fish that come by in the hunts (`hunts.ts`). The XP
   // of each is its hunt's own; what one earns in an aquarium goes by this.
   {

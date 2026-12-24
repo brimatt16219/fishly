@@ -72,8 +72,15 @@ async function dive(page: Page, at: { x: number; z: number }, callAt?: 'early' |
   const ups = page.count(ROOM.bird, 'up');
   const shines = page.count(ROOM.bird, 'shines');
   const dives = page.count(ROOM.bird, 'dives');
+  const refused = page.count(ROOM.bird, 'refused');
   send(page, { type: 'dive', x: at.x, z: at.z });
-  await until(() => page.count(ROOM.bird, 'dives') > dives, 'it to drop');
+  await until(() => {
+    if (page.count(ROOM.bird, 'refused') === refused) {
+      return page.count(ROOM.bird, 'dives') > dives;
+    }
+    const why = page.last<{ problem: string }>(ROOM.bird, 'refused')?.problem;
+    throw new Error(`It would not go: ${why}, over ${at.x}, ${at.z}`);
+  }, 'it to drop');
   if (callAt === 'early') {
     await new Promise((resolve) => setTimeout(resolve, BIRD.fall * 1000 + 150));
     send(page, { type: 'call' });
@@ -182,6 +189,15 @@ describe('a diving bird', () => {
     const swims = swim(page, 'skim');
     const at = swims.ahead();
     expect(inner(page).passers.tempt('someone', at.x, at.z, seconds(), 0)).toBeUndefined();
+    // It goes farther about than the bird reaches: let it come round.
+    await until(
+      () => {
+        const next = swims.ahead();
+        return Math.hypot(next.x - QUAY.x, next.z - QUAY.z) < BIRD.reach.most;
+      },
+      'it to come round',
+      20_000,
+    );
     expect(await dive(page, swims.ahead(), 'shine')).toBe('caught');
     await until(() => page.count(ROOM.bird, 'brought') === 1, 'the fish');
     const id = page.last<{ fish: { fishId: string } }>(ROOM.bird, 'brought')?.fish.fishId;

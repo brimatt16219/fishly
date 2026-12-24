@@ -108,6 +108,8 @@ export const PLACES = [
     levels: [15, 45],
     waters: { 'humming-water': { wait: CONTENT.arches.wait } },
   },
+  // Water for the first rods. What the town has for the later ones is not built yet.
+  { name: 'Lashings', area: 'lashings', levels: [5, 30], waters: { dregs: {} } },
   { name: 'Coral Steps', area: 'coral-steps', levels: [15, 35] },
   // Whoever runs after a cup is beside it for about two casts of three.
   {

@@ -82,6 +82,7 @@ const PROBLEMS: Record<QuestProblem, string> = {
   now: 'There is nothing to be done there just now.',
   snow: 'It does not budge. Perhaps while the snow comes down.',
   other: 'That is not the one.',
+  kept: 'This one cannot be given up.',
   light: 'It wants a flame that somebody else has kept.',
   unknown: 'That cannot be done just now.',
   locked: 'It is locked.',

@@ -25,6 +25,33 @@ export interface BagFish extends FishVariant {
   rests?: number;
 }
 
+/** What has come in on one rod since that was first counted. */
+export interface RodRecord {
+  landed: number;
+  /** Shiny, Blessed or in a coat. */
+  special: number;
+  /** The heaviest, and which fish it was. */
+  grams: number;
+  fishId: string;
+}
+
+/** What was landed with a rod so far, with a few more fish. */
+export function withLanded(
+  before: RodRecord | undefined,
+  fish: readonly ({ fishId: string; grams: number } & FishVariant)[],
+): RodRecord | undefined {
+  let record = before;
+  for (const { fishId, grams, shiny, blessed, coat } of fish) {
+    const { landed, special, ...heaviest } = record ?? { landed: 0, special: 0, grams: 0, fishId };
+    record = {
+      ...(grams > heaviest.grams ? { grams, fishId } : heaviest),
+      landed: landed + 1,
+      special: special + (shiny || blessed || coat ? 1 : 0),
+    };
+  }
+  return record;
+}
+
 /** Everything the player carries. */
 export interface BagView extends PouchView {
   coins: number;
@@ -35,6 +62,8 @@ export interface BagView extends PouchView {
   fish: BagFish[];
   /** Ids of the rods the player owns, in the game data's order. */
   rods: string[];
+  /** What has come in on each rod, by its id. One that is not here has landed nothing since it is counted. */
+  landedWith: Record<string, RodRecord>;
   /** The baits the player has any of, in the game data's order. */
   baits: { id: string; count: number }[];
   /** The bait that goes on the hook, if any. */

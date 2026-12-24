@@ -27,7 +27,8 @@ import {
   TRAPS,
   VARIANTS,
 } from '@fishly/content';
-import type { Finding, Thing } from '@fishly/shared';
+import type { Finding, RodRecord, Thing } from '@fishly/shared';
+import { formatWeight } from '../fishing/format';
 import { givesWords, statWords } from './givesWords';
 import { KEPT_SPACE } from './keptSpace';
 
@@ -84,6 +85,13 @@ export function rodLine(rod: Rod): string {
   ]
     .map((words) => words.replaceAll(' ', KEPT_SPACE))
     .join('  ');
+}
+
+/** What has come in on a rod, such as "214 landed, 3 of them special. The heaviest: Kelp Wrasse, 4.2 kg". */
+export function landedWords({ landed, special, grams, fishId }: RodRecord): string {
+  const some = special > 0 ? `, ${number(special)} of them special` : '';
+  const name = FISH.find(({ id }) => id === fishId)?.name ?? 'a fish';
+  return `${number(landed)} landed${some}. The heaviest: ${name}, ${formatWeight(grams)}`;
 }
 
 /** What a rod does besides its numbers. Most do nothing more. */
