@@ -189,7 +189,7 @@ export class SwelterShow {
   private readonly rim: THREE.Mesh;
   private readonly filled: THREE.InstancedMesh;
   private readonly moths: THREE.InstancedMesh;
-  private readonly steam = new Steam(60, PALETTE.paintWhite);
+  private readonly steam = new Steam(60, PALETTE.poolFilm);
   private built: 'no' | 'made' | 'shown' = 'no';
   private readonly flowers: { shut: THREE.Group; open: THREE.Group; lights: THREE.Vector3[] }[] =
     [];
@@ -209,6 +209,8 @@ export class SwelterShow {
     this.group.name = 'swelter';
     this.roof = new GreatRoof(new ToonMaterial({ vertexColors: true }), SWELTER.leaf);
     const falls = fallMaterial(this.runs as unknown as FloatNode);
+    // Whoever stands behind the water is seen all the same.
+    falls.maskNode = givesWay();
     this.temple = new THREE.Mesh(fallShape(templeFalls()), falls);
     this.temple.receiveShadow = true;
     const drops = fallMaterial(this.drips as unknown as FloatNode);
@@ -490,11 +492,11 @@ export class SwelterShow {
       y: player.y + 0.1,
       z,
       vx: 0.12,
-      vy: 0.55 + Math.random() * 0.3,
+      vy: 0.7 + Math.random() * 0.4,
       vz: -0.06,
-      life: 2.6 + Math.random() * 1.4,
-      from: 0.12,
-      to: 0.42 + Math.random() * 0.25,
+      life: 2 + Math.random(),
+      from: 0.04,
+      to: 0.2 + Math.random() * 0.12,
     });
   }
 

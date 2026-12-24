@@ -196,7 +196,7 @@ export const SWELTER_QUESTS: readonly Quest[] = [
           reach: 4,
           reads: [
             'Five doors, five signs, and over them a bowl of stone as wide as a house, turned up to the sky.',
-            'It is full to the brim. When it next rains, all of this will be water.',
+            'It is full to the brim. Whenever it rains, all that you see here is water.',
           ],
         },
       },

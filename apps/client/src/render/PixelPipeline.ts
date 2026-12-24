@@ -380,6 +380,26 @@ export class PixelPipeline {
    */
   prepare(thing: THREE.Object3D): Promise<void> {
     const { renderer, scenePass } = this;
+    // Three.js makes one thing at a time: two at once would undo each other's settings.
+    this.preparing = this.preparing
+      .then(() =>
+        this.make(thing, () => {
+          renderer.setRenderTarget(scenePass.renderTarget);
+          renderer.setMRT(scenePass.getMRT());
+          return renderer.compileAsync(thing, this.camera, this.scene);
+        }),
+      )
+      .then(() =>
+        this.reflections ? this.make(thing, () => this.reflection.prepare(thing)) : undefined,
+      )
+      // Something that cannot be made ahead is made as it is first drawn, as ever.
+      .catch(() => {});
+    return this.preparing;
+  }
+  private preparing: Promise<void> = Promise.resolve();
+
+  /** Up to its first wait `compile` takes note of all that it needs, and of the thing as it is then. */
+  private make(thing: THREE.Object3D, compile: () => Promise<void>): Promise<void> {
     // What is hidden or off the picture would be passed over.
     const was: [THREE.Object3D, boolean, boolean][] = [];
     thing.traverse((part) => {
@@ -387,17 +407,13 @@ export class PixelPipeline {
       part.visible = true;
       part.frustumCulled = false;
     });
-    renderer.setRenderTarget(scenePass.renderTarget);
-    renderer.setMRT(scenePass.getMRT());
-    // Up to its first wait it takes note of all that it needs, and of the thing as it is now.
-    const done = renderer.compileAsync(thing, this.camera, this.scene);
+    const done = compile();
     this.clearTarget();
     for (const [part, visible, culled] of was) {
       part.visible = visible;
       part.frustumCulled = culled;
     }
-    // Something that cannot be made ahead is made as it is first drawn, as ever.
-    return done.catch(() => {});
+    return done;
   }
 
   /** Drawing starts from the screen. Shaders made ahead leave the world's own picture set between two steps. */

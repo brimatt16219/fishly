@@ -38,10 +38,12 @@ const DAY: PlaceLook = {
 };
 const DUSK: PlaceLook = {
   ...DAY,
+  // The paths and the old stone are red enough by themselves.
+  saturation: 0.86,
   light: 0.92,
   ambient: 1.1,
-  tint: [1.05, 0.98, 0.96],
-  sun: hex(0xffa860),
+  tint: [1.02, 0.98, 1],
+  sun: hex(0xffcaa0),
   sky: hex(0x8aa0a8),
   skyShare: 0.5,
   mist: 0.16,
