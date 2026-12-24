@@ -1,13 +1,14 @@
-import type {
-  FishSpecies,
-  NumberOf,
-  Rarity,
-  Say,
-  Season,
-  SomeFish,
-  TimeOfDay,
-  Weather,
-  When,
+import {
+  type FishSpecies,
+  type NumberOf,
+  pageOf,
+  type Rarity,
+  type Say,
+  type Season,
+  type SomeFish,
+  type TimeOfDay,
+  type Weather,
+  type When,
 } from '@fishly/content';
 import type { FishVariant } from './variants.ts';
 
@@ -101,7 +102,7 @@ export function isTime(when: When, now: Noticed, known: Known, facts: FishFacts)
   if (when.owns !== undefined && !now.owns.includes(when.owns)) return false;
   if (when.page) {
     const { area, share } = when.page;
-    const page = facts.fish.filter((fish) => fish.area === area);
+    const page = pageOf(facts.fish, area);
     const have = page.filter(({ id }) => now.caught.includes(id)).length;
     if (page.length === 0 || have < page.length * share) return false;
   }

@@ -86,7 +86,7 @@ export {
   whyNot,
 } from './bench.ts';
 export * from './bird.ts';
-export { rollNibbles, type Tell, tellOf } from './bite.ts';
+export { biteRarity, rollNibbles, type Tell, tellOf, waryFor } from './bite.ts';
 export {
   type BoardRow,
   type BoardsMessage,
@@ -115,6 +115,25 @@ export {
 } from './book.ts';
 export { BOT_SKILLS, BossBot, type BotSkill } from './boss/bot.ts';
 export { type BossEvent, BossFight, type BossFighter, type BossStage } from './boss/fight.ts';
+export { isOnGround } from './boss/ground.ts';
+export {
+  comesBy,
+  emptyFloor,
+  type IceFloor,
+  type IceSawProblem,
+  type IceTree,
+  type IceWay,
+  isHitOnIce,
+  isWater,
+  onFloor,
+  plateAt,
+  plateOutline,
+  plateSpot,
+  sawsAt,
+  stepsOnIce,
+  wayDown,
+  whyNotSaw,
+} from './boss/iceFloor.ts';
 export {
   handsShut,
   type LineAttack,
@@ -360,7 +379,9 @@ export {
   type HazardMessage,
   type HazardProblem,
   type HazardRequest,
+  inBloom,
   lineWords,
+  pickedAt,
   readAiling,
   readHazardRequest,
 } from './hazard.ts';
@@ -421,6 +442,7 @@ export {
   readIsleRequest,
   waterNow,
 } from './isles.ts';
+export * from './jobs.ts';
 export { blow, glassOf, heartOf, type KilnLoad, kilnPrice, shapeOf } from './kiln.ts';
 export {
   bandAt,
@@ -518,6 +540,25 @@ export {
 } from './people.ts';
 export * from './placetest/index.ts';
 export * from './playtest/index.ts';
+export * from './post.ts';
+export {
+  isSpent,
+  newPour,
+  type Poured,
+  type PourLoad,
+  type PourMessage,
+  type PourProblem,
+  type PourRequest,
+  type PourRun,
+  type PourState,
+  pouredWater,
+  prunePour,
+  rainFills,
+  readPourRequest,
+  roadAt,
+  spentBits,
+  tipJug,
+} from './pour.ts';
 export * from './quarterholm.ts';
 export {
   bellHolds,

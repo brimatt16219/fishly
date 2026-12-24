@@ -24,9 +24,9 @@ const movedTo = (habitat: string): number | undefined => {
   return undefined;
 };
 
-/** Water that stands higher for a time than its map has it: by how much, in metres, by whose water it is. */
-let risen: ((area: string | undefined) => number) | undefined;
-export function raiseWater(by: (area: string | undefined) => number): void {
+/** Water that stands higher for a time than its map has it: by how much, in metres, by whose water it is and which. */
+let risen: ((area: string | undefined, habitat: string) => number) | undefined;
+export function raiseWater(by: (area: string | undefined, habitat: string) => number): void {
   risen = by;
 }
 
@@ -34,7 +34,9 @@ export function raiseWater(by: (area: string | undefined) => number): void {
 export function poolLevel(x: number, z: number): number | undefined {
   map ??= new WalkMap(SEA_MAP);
   const pool = map.poolAt(x, z);
-  return pool ? (movedTo(pool.habitat) ?? pool.y) + (risen?.(pool.area) ?? 0) : carried?.(x, z);
+  return pool
+    ? (movedTo(pool.habitat) ?? pool.y) + (risen?.(pool.area, pool.habitat) ?? 0)
+    : carried?.(x, z);
 }
 
 /** The surface of whatever water is at a spot: a pool's, or the sea with its waves. */

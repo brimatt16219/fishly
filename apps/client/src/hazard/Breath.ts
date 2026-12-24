@@ -8,11 +8,13 @@ const colour = (...names: (keyof typeof PALETTE)[]): THREE.Color[] =>
 const PUFF = colour('sparkWhite', 'snow', 'snowShade');
 const BUBBLE = colour('poolFilm', 'poolMint');
 const SPRAY = colour('sparkWhite', 'iceSheet', 'iceBlue');
+const HUFF = colour('nightPetal', 'glimCap', 'nightViolet');
 
 /** Seconds from one to the next at each step. */
 const PUFFS = [1.7, 1.1, 0.7] as const;
 const BUBBLES = [1.1, 0.6, 0.25] as const;
 const DROPS = [0.2, 0.1, 0.05] as const;
+const WISPS = [0.7, 0.4, 0.22] as const;
 /** How high a mouth is over the feet, and how far it is before the middle of the head, in metres. */
 const MOUTH = 1.42;
 const BEFORE = 0.3;
@@ -52,6 +54,20 @@ export class Breath {
           shapes: ['dot', 'pair', 'plus', 'dot'],
         });
       }
+    } else if (ailment.kind === 'huff') {
+      this.due = seconds + WISPS[at];
+      const round = Math.random() * Math.PI * 2;
+      this.sparks.add({
+        x: x + Math.cos(round) * 0.7,
+        y: y + 0.5 + Math.random() * 1.1,
+        z: z + Math.sin(round) * 0.7,
+        vx: -Math.cos(round) * 0.4,
+        vy: 0.15,
+        vz: -Math.sin(round) * 0.4,
+        life: 1.3,
+        ramp: HUFF,
+        shapes: ['pair', 'plus', 'dot'],
+      });
     } else if (ailment.kind === 'depth') {
       this.due = seconds + BUBBLES[at];
       this.sparks.add({

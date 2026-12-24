@@ -76,6 +76,7 @@ export function trapFish(
         area,
         habitat,
         rod: gearless(trap.kind.heaviest),
+        unheld: true,
         ...(at.bait && { bait: at.bait }),
       },
       seed,
@@ -117,9 +118,8 @@ export function netFish(
   seed: number,
 ): HauledFish | undefined {
   const from = streamSeed(seed, `net ${number}`);
-  const table = catchTable(content, { ...water, rod: gearless(Number.POSITIVE_INFINITY) }).filter(
-    ({ fish }) => rules.takes.includes(fish.rarity),
-  );
+  const cast = { ...water, rod: gearless(Number.POSITIVE_INFINITY), unheld: true } as const;
+  const table = catchTable(content, cast).filter(({ fish }) => rules.takes.includes(fish.rarity));
   const all = table.reduce((total, { chance }) => total + chance, 0);
   let left = stream(from, 'fish')() * all;
   const fish = (

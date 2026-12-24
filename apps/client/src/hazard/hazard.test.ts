@@ -16,7 +16,12 @@ const names = new Set(catalog.models.map(({ name }) => name));
 
 describe('gear against cold, storm and depth', () => {
   it('has a model for every part of a body, in a file of its own', () => {
-    for (const { id } of HAZARDS.gear) {
+    for (const { id, picked } of HAZARDS.gear) {
+      // A sprig is worn behind an ear and nowhere else.
+      if (picked) {
+        expect(names, id).toContain(`gear-${id}-head`);
+        continue;
+      }
       const base = id === 'glass-clogs' ? 'oilskins' : id;
       expect(names, id).toContain(`gear-${id}-shin`);
       for (const limb of ['torso', 'upper', 'lower', 'thigh', 'head']) {
@@ -48,6 +53,21 @@ describe('gear against cold, storm and depth', () => {
     dress(look, library, undefined, '', 'felted-coat');
     expect(asked).toContain('beard-full');
     expect(asked.some((name) => /^(hat|hairStyle|topStyle|back)-/.test(name))).toBe(false);
+  });
+
+  it('is a sprig behind an ear, over nothing, where it was picked', () => {
+    const asked: string[] = [];
+    const library: WornLibrary = {
+      has: () => true,
+      partsOf: (name): Piece[] => {
+        asked.push(name);
+        return [];
+      },
+    };
+    dress({ ...LOOKS.starting, hat: 'cap' }, library, undefined, '', 'sweet-nod');
+    expect(asked).toContain('gear-sweet-nod-head');
+    expect(asked).toContain('hat-cap');
+    expect(asked.filter((name) => name.startsWith('gear-'))).toHaveLength(1);
   });
 
   it('is told of in words that fit a phone', () => {

@@ -8,8 +8,10 @@ import {
   FISH,
   type FishSpecies,
   GREAT_PAGE,
+  isWonder,
   ORCHARD,
   PASSERS,
+  pageOf,
   RARITIES,
   TITLES,
   VARIANTS,
@@ -31,6 +33,7 @@ import { bossLines, bossPicture } from '../boss/bookPage';
 import { PORTRAIT_HEIGHT, PORTRAIT_WIDTH } from '../fish/FishPortraits';
 import { type Rgb, silhouette } from '../fish/sprite';
 import { auraOf } from '../fish/variant';
+import { wonderOf } from '../fish/wonder';
 import { formatWeight } from '../fishing/format';
 import { huntLines, huntOfFish } from '../hunts/huntWords';
 import { areaPicture } from './areaPictures';
@@ -150,6 +153,7 @@ export function entryLines(entry: BookEntry): string[] {
     if (prefers.only) lines.push('Bites only while the Spirit Bell rings');
     if (prefers.under)
       lines.push(`Comes up only for fallen fruit: ${either(fruitNames(prefers.under), '')}`);
+    if (prefers.poured) lines.push(`Comes only with a pour of ${prefers.poured} jugs or more`);
     lines.push(`Bites best: ${either(prefers.time, 'at any time')}`);
     lines.push(`In weather: ${either(namesOf(WEATHER.kinds, prefers.weather), 'any')}`);
   } else {
@@ -176,7 +180,13 @@ export function entryLines(entry: BookEntry): string[] {
         area?.habitats.find((habitat) => habitat.id === row.habitat)?.name ?? row.habitat;
       return `${name} ${percent(row.chance)}`;
     });
-    const when = prefers?.only ? 'while it rings' : prefers?.under ? 'among its fruit' : 'now';
+    const when = prefers?.only
+      ? 'while it rings'
+      : prefers?.under
+        ? 'among its fruit'
+        : prefers?.poured
+          ? 'in its pour'
+          : 'now';
     lines.push(`Chance ${when}, with your gear: ${waters.join(', ')}`);
   } else {
     lines.push(`Exact odds: shown at ${at(reveal.odds)} caught`);
@@ -260,7 +270,7 @@ export class BookPanel extends ListPanel {
 
   /** Whether every fish of an area is in the book. */
   finished(area: AreaId): boolean {
-    const page = FISH.filter((fish) => fish.area === area);
+    const page = pageOf(FISH, area);
     return area !== GREAT_PAGE && page.length > 0 && page.every((fish) => this.book?.has(fish.id));
   }
 
@@ -340,7 +350,8 @@ export class BookPanel extends ListPanel {
 
   private areaPage(): ListPage {
     const area = PAGES.find((entry) => entry.id === this.area);
-    const fish = FISH.filter((entry) => entry.area === this.area);
+    const fish = pageOf(FISH, this.area);
+    const wonders = FISH.filter(({ area: its, rarity }) => its === this.area && isWonder(rarity));
     const caught = fish.filter((entry) => this.book?.has(entry.id)).length;
     let stamp: HTMLElement | undefined;
     if (area && this.finished(area.id)) {
@@ -352,12 +363,20 @@ export class BookPanel extends ListPanel {
     const grid = document.createElement('div');
     grid.className = 'cells';
     grid.append(...fish.map((species) => this.cell(species)));
+    // Nobody has to find these, so they stand under the page and are not counted on it.
+    const beside: HTMLElement[] = [];
+    if (wonders.length > 0) {
+      const more = document.createElement('div');
+      more.className = 'cells';
+      more.append(...wonders.map((species) => this.cell(species)));
+      beside.push(this.group('Wonders, not needed for the page'), more);
+    }
     return {
       title: area?.name ?? 'Book',
       of: 'Book',
       beside: stamp,
       line: `${caught} of ${fish.length} caught`,
-      body: [grid],
+      body: [grid, ...beside],
       foot: [this.button('Fullest books', () => this.options.fullest()), this.closing()],
     };
   }
@@ -387,7 +406,7 @@ export class BookPanel extends ListPanel {
     const record = this.options.bosses?.().find((one) => one.boss === boss.id);
     const met = record !== undefined && record.wins > 0;
     const ratio = window.devicePixelRatio;
-    const picture = bossPicture(met, ratio >= 2 ? 10 : 5, ratio);
+    const picture = bossPicture(boss, met, ratio >= 2 ? 10 : 5, ratio);
     picture.classList.add('big');
     return {
       title: met ? boss.title : 'Not yet beaten',
@@ -406,7 +425,7 @@ export class BookPanel extends ListPanel {
     const entry = this.book?.get(species.id);
     const rarity = RARITIES.find((one) => one.id === species.rarity)?.name ?? '';
     const scale = window.innerWidth >= PORTRAIT_WIDTH * BIG_SCALE + 80 ? BIG_SCALE : 1;
-    const aura = entry && auraOf(this.look);
+    const aura = entry && auraOf(this.look, wonderOf(species.id)?.wonder);
     const picture = aura
       ? this.surrounded(species, aura, scale)
       : this.portrait(species, Boolean(entry), scale, this.look);
@@ -427,6 +446,7 @@ export class BookPanel extends ListPanel {
       // A great fish has a page of its own to read, and nothing to say of hours, baits and odds.
       const rest = great.length > 0 ? own.filter((words) => !OF_WATERS.test(words)) : own;
       body.push(...[...great, ...rest].map((words) => this.text(words)));
+      if (species.fact) body.push(this.text(species.fact, 'label'));
     } else {
       body.push(this.text(species.hint), ...great.map((words) => this.text(words, 'label')));
     }

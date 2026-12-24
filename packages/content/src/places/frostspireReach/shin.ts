@@ -93,6 +93,8 @@ const THINGS: readonly Row[] = [
   ['ice-candle', 35, TOP, 28, 0, 0],
   ['ice-candle', -3.4, TOP, 23, 0, 0],
   ['ice-candle', -11.6, TOP, 25.6, 0, 1],
+  ['ice-candle', 65.4, TOP, 27, 0, 0],
+  ['ice-candle', -15.6, TOP, 33.4, 0, 0],
   ['bench', 65.6, TOP, 20.8, 45],
   ['bench', 26.4, TOP, 32.8, 45],
   ['bench', -8.6, TOP, 21.6, 45],

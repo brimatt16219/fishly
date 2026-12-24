@@ -285,14 +285,58 @@ export class AuraPainter {
 
   // ---------------------------------------------------------------- kinds
 
-  private haze({ colors }: AuraLayer, scene: Scene): void {
-    const { body, cy, ay, reach, step, large, power, salt, room } = scene;
+  private haze(layer: AuraLayer, scene: Scene): void {
+    const strength = 0.75 + scene.power * 0.12;
+    this.around(layer, scene, (share) => {
+      const band = share < 0.34 ? 0 : share < 0.68 ? 1 : 2;
+      return [band, ([215, 150, 85][band] ?? 85) * strength];
+    });
+  }
+
+  /** The same halo with no light in it: black to its very edge, and a thin rim that shows on dark water. */
+  private shade(layer: AuraLayer, scene: Scene): void {
+    const { colors } = layer;
+    this.around(layer, scene, (share) => [share < 0.6 ? 0 : 1, share < 0.6 ? 245 : 225]);
+    // The rim is drawn, and not left to how far out a pixel happens to lie: it has no gap.
+    const { back, width, height } = this;
+    const empty = (x: number, y: number): boolean => !back[(y * width + x) * 4 + 3];
+    const rim: Point[] = [];
+    for (let y = 1; y < height - 1; y++) {
+      for (let x = 1; x < width - 1; x++) {
+        if (empty(x, y)) continue;
+        if (empty(x - 1, y) || empty(x + 1, y) || empty(x, y - 1) || empty(x, y + 1)) {
+          rim.push({ x, y });
+        }
+      }
+    }
+    for (const { x, y } of rim) this.put(back, x, y, pick(colors, 2));
+  }
+
+  /** The same in as many even bands as there are colours, which run outward one after another. */
+  private spectrum(layer: AuraLayer, scene: Scene): void {
+    const { length } = layer.colors;
+    const gone = Math.floor(scene.step / (scene.calm ? 12 : 4));
+    this.around(layer, scene, (share) => {
+      const band = Math.min(length - 1, Math.floor(share * length));
+      return [(((band - gone) % length) + length) % length, share > 0.86 ? 130 : 205];
+    });
+  }
+
+  /**
+   * What lies all round the fish. `at` says for a share of the way out, 0 at the fish and 1 at
+   * the edge, which colour is there and how solid it is.
+   */
+  private around(
+    { colors }: AuraLayer,
+    scene: Scene,
+    at: (share: number) => readonly [color: number, alpha: number],
+  ): void {
+    const { body, cy, ay, reach, step, large, salt, room } = scene;
     const grain = large ? 0.11 : 0.24;
     const time = step / 12;
     // It swells and settles about once in two seconds, in whole steps.
     const swell = 1 + 0.12 * Math.sin(time * 3.1);
     const far = Math.ceil(reach * 1.7);
-    const strength = 0.75 + power * 0.12;
     const left = Math.max(0, body.left - far);
     const right = Math.min(this.width - 1, body.right + far);
     const top = Math.max(0, Math.floor(cy - scene.ay - far));
@@ -322,9 +366,8 @@ export class AuraPainter {
         const climb = this.sheet.at(x * grain, y * grain + rise);
         const share = away / (reach * swell * (0.5 + 1.1 * climb * lift));
         if (share >= 1) continue;
-        const band = share < 0.34 ? 0 : share < 0.68 ? 1 : 2;
-        const alpha = [215, 150, 85][band] ?? 85;
-        this.put(this.back, x, y, pick(colors, band), alpha * strength);
+        const [color, alpha] = at(share);
+        this.put(this.back, x, y, pick(colors, color), alpha);
       }
     }
   }

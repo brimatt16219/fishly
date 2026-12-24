@@ -1,4 +1,4 @@
-import { ITHMERE, SEA_MAP } from '@fishly/content';
+import { ITHMERE, type RingMark, SEA_MAP } from '@fishly/content';
 import { CONTENT } from '@fishly/content/secret';
 import { describe, expect, it } from 'vitest';
 import { stream } from '../random.ts';
@@ -69,7 +69,7 @@ describe('the marks', () => {
       random: stream(seed, 'test'),
       facing: EIGHTH,
       count: spots.length,
-      warning: (mark) => boss.marks[mark].warning,
+      warning: (mark) => boss.marks[mark as RingMark].warning,
       spots,
     });
 
@@ -197,6 +197,7 @@ function run(
       if (fight.stage !== 'line') bot.loose();
       for (const act of bot.tick(now, STEP)) {
         if (act.type === 'cast') fight.cast(id, now);
+        else if (act.type === 'saw') fight.saw(id, act.facing, now);
         else fight.press(id, act.turn, act.step, act.held);
       }
     }
@@ -389,12 +390,50 @@ describe('the Stir', () => {
   });
 });
 
+describe('the light over Orrowen', () => {
+  const hart = CONTENT.bosses.find(({ id }) => id === 'orrowen');
+  const own = CONTENT.bossSecrets.orrowen;
+  if (!hart || !own) throw new Error('No Orrowen');
+  const { catches, windows, lantern = 0 } = own.stir;
+  const { squares, every } = windows ?? { squares: 0, every: 0 };
+
+  it('grows with windows rubbed clear, but only so often', () => {
+    const stir = new Stir(hart, own);
+    stir.rubbed('one', squares - 1, 0);
+    expect(stir.share).toBe(0);
+    stir.rubbed('one', 1, 1);
+    expect(stir.share).toBeCloseTo(1 / catches);
+    // A whole lake rubbed in a moment is worth no more than one window.
+    stir.rubbed('one', squares * 40, 2);
+    expect(stir.share).toBeCloseTo(1 / catches);
+    stir.rubbed('one', 1, 1 + every);
+    stir.rubbed('one', 1, 2 + every);
+    expect(stir.share).toBeCloseTo(2 / catches);
+  });
+
+  it('grows by a good part when the lantern is lit, and takes no gifts', () => {
+    const stir = new Stir(hart, own);
+    stir.lit();
+    expect(stir.share).toBeCloseTo(lantern);
+    expect(stir.give(0.3, 0)).toBe(0);
+    const other = new Stir(boss, secret);
+    other.lit();
+    other.rubbed('one', 5000, 0);
+    expect(other.share).toBe(0);
+  });
+});
+
 describe('what a page may ask', () => {
   it('is read strictly', () => {
     expect(readBossRequest({ type: 'cast', x: 3 })).toEqual({ type: 'cast' });
     expect(readBossRequest({ type: 'press', turn: 1, step: 2.5, held: true })).toBeUndefined();
     expect(readBossRequest({ type: 'press', turn: 1, step: 2, held: 1 })).toBeUndefined();
     expect(readBossRequest({ type: 'seen', id: -1 })).toBeUndefined();
+    expect(readBossRequest({ type: 'saw', facing: 1.5, x: 9 })).toEqual({
+      type: 'saw',
+      facing: 1.5,
+    });
+    expect(readBossRequest({ type: 'saw', facing: Number.NaN })).toBeUndefined();
     for (const raw of [null, 3, 'cast', {}, []]) expect(readBossRequest(raw)).toBeUndefined();
   });
 });

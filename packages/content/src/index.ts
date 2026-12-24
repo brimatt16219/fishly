@@ -39,6 +39,8 @@ import { SLAGWATER_CUT_FISH } from './fish/slagwaterCut.ts';
 import { SNUFFED_LIGHT_FISH } from './fish/snuffedLight.ts';
 import { STOPCLOCK_FISH } from './fish/stopclock.ts';
 import { SWELTER_FISH } from './fish/swelter.ts';
+import { SWELTER_BASIN_FISH } from './fish/swelterBasin.ts';
+import { SWELTER_HUFF_FISH } from './fish/swelterHuff.ts';
 import { WEIGHHOUSE_FISH } from './fish/weighhouse.ts';
 import { WHISTLING_ARCHES_FISH } from './fish/whistlingArches.ts';
 import { WINDFALL_ORCHARD_FISH } from './fish/windfallOrchard.ts';
@@ -64,11 +66,18 @@ export {
   type BossLineRules,
   type BossPhase,
   type BossPrize,
+  ICE_MARKS,
+  type IceBoss,
+  type IceMark,
   ITHMERE,
   LINE_ATTACKS,
   type LineAttackKind,
-  MARK_KINDS,
   type MarkKind,
+  type MarkSizes,
+  ORROWEN,
+  RING_MARKS,
+  type RingBoss,
+  type RingMark,
 } from './bosses.ts';
 export { SLEEPER } from './caldera.ts';
 export { CAST_RULES } from './cast.ts';
@@ -144,9 +153,11 @@ export type {
   RoomSound,
 } from './insideTypes.ts';
 export { ISLES } from './isles.ts';
+export { JOBS } from './jobs.ts';
 export { KITE } from './kitehook.ts';
 export { LAMP_ROUND } from './lamps.ts';
 export type { LampRules, OldLamp } from './lampTypes.ts';
+export { POST } from './letters.ts';
 export { LEVELS } from './levels.ts';
 export { LOOKS } from './looks.ts';
 export { DYES, type Dye } from './maps/dyes.ts';
@@ -199,10 +210,27 @@ export {
   type TowWay,
   type WhirlRules,
 } from './playtest.ts';
+export type {
+  Favour,
+  JobAsk,
+  JobDeed,
+  JobNeed,
+  JobRules,
+  JobTag,
+  LetterText,
+  PostRules,
+  PostSpot,
+  Present,
+  Town,
+  TownId,
+} from './postTypes.ts';
+export { TOWN_IDS } from './postTypes.ts';
+export { POUR } from './pour.ts';
+export type * from './pourTypes.ts';
 export { QUARTERS, type QuarterRules } from './quarterholm.ts';
 export { GIVEN_UP, PASSAGES, PUZZLES, QUESTS, REQUESTS } from './quests.ts';
 export { RAFTMARKET, RAFTMARKET_SPOTS } from './raftmarket.ts';
-export { RARITIES } from './rarities.ts';
+export { isWonder, pageOf, RARITIES } from './rarities.ts';
 export { BENCH, KEY_THINGS, RECIPES } from './recipes.ts';
 export { REEL_RULES } from './reel.ts';
 export {
@@ -229,6 +257,9 @@ export { SWELTER_RAIN } from './swelterRain.ts';
 export type * from './swelterTypes.ts';
 export type * from './talkTypes.ts';
 export { NUMBERS, POSES } from './talkTypes.ts';
+export { lookId, THING_KINDS, TIER_IDS, TIERS, type TieredKind, type TierId } from './tiers.ts';
+export { tierOf, tierOfLook } from './tierTable.ts';
+export { TOWNS } from './towns.ts';
 export { TOWNSFOLK } from './townsfolk.ts';
 export type * from './tradeTypes.ts';
 export { NETS, TRAPS } from './traps.ts';
@@ -338,6 +369,7 @@ export type {
   WeatherKind,
   WeatherRules,
   Wish,
+  Wonder,
   WorldRules,
 } from './types.ts';
 export {
@@ -360,6 +392,7 @@ export {
 } from './types.ts';
 export { VARIANTS } from './variants.ts';
 export type * from './wanderTypes.ts';
+export { WARES, type Ware, type WareStand } from './wares.ts';
 export { WEATHER } from './weather.ts';
 export { WEEK } from './week.ts';
 export { WEIGHHOUSE } from './weighhouse.ts';
@@ -374,6 +407,8 @@ export const FISH: readonly FishSpecies[] = [
   ...EMBERJAW_CALDERA_FISH,
   ...FROSTSPIRE_REACH_FISH,
   ...SWELTER_FISH,
+  ...SWELTER_BASIN_FISH,
+  ...SWELTER_HUFF_FISH,
   ...ROOM_BELOW_FISH,
   ...SCULLERY_FISH,
   ...MISTMERE_WITHIN_FISH,

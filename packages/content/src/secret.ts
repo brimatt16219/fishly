@@ -42,14 +42,17 @@ import { HUNTS } from './hunts.ts';
 import { FISH } from './index.ts';
 import { INSIDES } from './insides/index.ts';
 import { ISLES } from './isles.ts';
+import { JOBS } from './jobs.ts';
 import { KITE } from './kitehook.ts';
 import { LAMP_ROUND } from './lamps.ts';
+import { POST } from './letters.ts';
 import { LEVELS } from './levels.ts';
 import { LOOKS } from './looks.ts';
 import { SEA_MAP } from './maps/lanternquay.ts';
 import { PARTS, STOCK } from './parts.ts';
 import { PASSERS } from './passers.ts';
 import { PAST_FOLK } from './past.ts';
+import { POUR } from './pour.ts';
 import { PASSAGES, PUZZLES, QUESTS, REQUESTS } from './quests.ts';
 import { RAFTMARKET } from './raftmarket.ts';
 import { RARITIES } from './rarities.ts';
@@ -105,6 +108,8 @@ import { SLAGWATER_CUT_SECRETS } from './secret/slagwaterCut.ts';
 import { SNUFFED_LIGHT_SECRETS } from './secret/snuffedLight.ts';
 import { STOPCLOCK_SECRETS } from './secret/stopclock.ts';
 import { SWELTER_SECRETS } from './secret/swelter.ts';
+import { SWELTER_BASIN_SECRETS } from './secret/swelterBasin.ts';
+import { SWELTER_HUFF_SECRETS } from './secret/swelterHuff.ts';
 import { WEATHER_ODDS } from './secret/weather.ts';
 import { WEIGHHOUSE_SECRETS } from './secret/weighhouse.ts';
 import { WHISTLING_ARCHES_SECRETS } from './secret/whistlingArches.ts';
@@ -115,6 +120,7 @@ import { SHRINE } from './shrine.ts';
 import { CRUST } from './slagwaterCut.ts';
 import { SOCIAL } from './social.ts';
 import { STOPCLOCK } from './stopclock.ts';
+import { TOWNS } from './towns.ts';
 import { TOWNSFOLK } from './townsfolk.ts';
 import { NETS, TRAPS } from './traps.ts';
 import type { Content, FishSecret } from './types.ts';
@@ -124,7 +130,13 @@ import { WEEK } from './week.ts';
 import { WEIGHHOUSE } from './weighhouse.ts';
 import { WORLD_RULES } from './world.ts';
 
-export type { BossPhaseSecret, BossSecret, WaveKind } from './bossTypes.ts';
+export type {
+  BossPhaseSecret,
+  BossSecret,
+  IceWave,
+  RingWave,
+  WaveKind,
+} from './bossTypes.ts';
 export type { HuntSecret } from './huntTypes.ts';
 export type { Haunt, Kinds, PasserOdds } from './passerTypes.ts';
 export { MOTH_ODDS } from './secret/moths.ts';
@@ -151,6 +163,7 @@ export type {
 } from './types.ts';
 export { BEHAVIOURS, SEASONS, TIMES_OF_DAY, WEATHERS } from './types.ts';
 export { validate } from './validate.ts';
+export { letterProblems } from './validatePost.ts';
 export { CATCH_ODDS, CATCH_RULES, FIGHT_RULES };
 
 /** The secret half of every species, by fish id. A new area adds its list here. */
@@ -161,6 +174,8 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...EMBERJAW_CALDERA_SECRETS,
   ...FROSTSPIRE_REACH_SECRETS,
   ...SWELTER_SECRETS,
+  ...SWELTER_BASIN_SECRETS,
+  ...SWELTER_HUFF_SECRETS,
   ...ROOM_BELOW_SECRETS,
   ...SCULLERY_SECRETS,
   ...MISTMERE_WITHIN_SECRETS,
@@ -238,6 +253,7 @@ export const CONTENT: Content = {
   passerOdds: PASSER_ODDS,
   hold: HOLD_RULES,
   crust: CRUST,
+  pour: POUR,
   breath: BREATH,
   frost: FROST,
   frostOdds: FROST_ODDS,
@@ -284,5 +300,8 @@ export const CONTENT: Content = {
   enchants: ENCHANTS,
   altar: ALTAR,
   week: WEEK,
+  towns: TOWNS,
+  jobs: JOBS,
+  post: POST,
   hazards: HAZARDS,
 };

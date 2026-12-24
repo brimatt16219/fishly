@@ -180,6 +180,10 @@ The MCP server is Blender's own, from Blender Lab: <https://www.blender.org/lab/
 
 `traps.py`, all in one file the game loads, `traps.glb`. A trap is `trap-<id>` and a net over a stern `net-<id>`, its origin on the rail, hanging out behind. `trap-buoy` has two versions for each kind of trap in the order of `packages/content/src/traps.ts`, plain and with its flag up; `net-towed` has one for each net, its origin at the middle of the stern on the water. The game scales a hung net to the boat's beam.
 
+## Mailboxes and boards of jobs
+
+`post.py` builds what every large town has (tasks 5.107 and 5.118.1), one version for each town in the order of `TOWN_IDS`: `post-box`, `job-board`, and `post-flag`, which the page stands on a box for whoever has post.
+
 ## Players' boats
 
 `fleet.py` builds the twelve boats players own (task 2.8), each named `boat-<id>` with the id from `packages/content/src/boats.ts`. The bow points to +z and the origin is at the sea's surface, in the middle of the boat, which is what it turns about. A boat with sails has two more models laid over it, `-set` and `-furled`, and the page shows one of them. The scenery boats in `boats.py` are separate.

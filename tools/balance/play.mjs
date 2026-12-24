@@ -33,6 +33,8 @@ import { averagesOf, heldAs, kindOf, playAtLeast, playUntilSure, sureness } from
 const STEADY = 15;
 // Seconds of a catch that are neither the wait nor the fight: the cast, the bite and the reveal.
 export const OTHER_SECONDS = 5;
+// And how much of that is the reveal, which nobody waits for who lets the fish go.
+const REVEAL_SECONDS = 2.5;
 export const NOTHING = { charms: [] };
 /** Gear never makes a Shiny more likely than this (`variants.ts` in packages/shared). */
 const MOST_SHINY = 0.1;
@@ -223,7 +225,7 @@ const newSum = () => ({ xp: 0, coins: 0, landed: 0, clean: 0, busy: 0, fights: n
  * played only in the waters that are water.
  *
  * A water may say more of itself than its area does (`places.mjs`): `borrowed` as in a cast
- * (`CatchConditions`), `wait` too, for all of the day or by its parts, `open`, the share of
+ * (`CatchConditions`) and `poured` too, `wait` as well, for all of the day or by its parts, `open`, the share of
  * each part of the day that it is there, `often`, its casts beside other waters', and `walk`, the seconds a cast there takes besides.
  */
 function layOut({
@@ -233,6 +235,7 @@ function layOut({
   wait = 1,
   habitats = area.habitats,
   looks = LOOKS.often,
+  letGo,
 }) {
   const content = contentOf(area.id, area.id);
   const xpOf = new Map(RARITIES.map(({ id, xp }) => [id, xp]));
@@ -242,6 +245,11 @@ function layOut({
   const chances = new Map();
   let casts = 0;
   const put = (sum, weight, species, held, brings, seconds) => {
+    // Let go at the bite, for a better one: no fight and no reveal, and nothing in the bag.
+    if (letGo?.kinds.includes(species.rarity)) {
+      sum.busy += weight * (seconds - REVEAL_SECONDS + letGo.seconds);
+      return;
+    }
     sum.busy += weight * seconds;
     if (!held) {
       sum.landed += weight;
@@ -303,6 +311,7 @@ function layOut({
               gear,
               bait: loadout.bait?.id,
               ...(water.borrowed && { borrowed: water.borrowed }),
+              ...(water.poured && { poured: water.poured }),
               ...spot,
             });
             // Nothing in this water that the rod can hook: no catch at all.
@@ -386,8 +395,9 @@ function settle(sum, casts) {
 }
 
 /**
- * Plays every job, each `{ area, rod, loadout?, wait?, habitats?, looks? }`, `looks` being the share
- * of casts beside a fish that is seen, until coins and XP an
+ * Plays every job, each `{ area, rod, loadout?, wait?, habitats?, looks?, letGo? }`, `looks` being
+ * the share of casts beside a fish that is seen, and `letGo` the rarities whose bites are left alone
+ * with the seconds that costs, until coins and XP an
  * hour are sure to within `sure`, a share of themselves. Gives for each what a player
  * brings home who has mastered nothing (`fresh`), and one with quick-reel and the better
  * price on every species that can have them (`mastered`), and how often each species bites

@@ -61,6 +61,8 @@ export interface ViewsFrame {
   isFree: boolean;
   /** They look through a spyglass. */
   atGlass: boolean;
+  /** They stand before something too large for the usual picture. */
+  isGrand: boolean;
   /** Something is framed by the usual view: a room, a fight, a close-up. */
   isFramed: boolean;
 }
@@ -131,7 +133,17 @@ export class Views {
     if (!this.shown.includes(HOME)) this.found(HOME);
   }
 
-  update({ seconds, delta, helm, aboard, room, isFree, atGlass, isFramed }: ViewsFrame): void {
+  update({
+    seconds,
+    delta,
+    helm,
+    aboard,
+    room,
+    isFree,
+    atGlass,
+    isGrand,
+    isFramed,
+  }: ViewsFrame): void {
     const { landing, world } = this;
     if (room !== this.room) {
       this.room = room;
@@ -151,7 +163,7 @@ export class Views {
       landing: aboard === undefined ? 0 : toLanding(x, z, world.movers()),
     });
     world.wide.calm = this.lessMotion.matches;
-    const isShown = this.held ?? (atGlass || (settings.wideHelm && landing.going));
+    const isShown = this.held ?? (atGlass || (settings.wideHelm && (landing.going || isGrand)));
     const isSailing = this.held === undefined && settings.wideHelm && wide;
     world.wide.update(delta, isShown ? 'shown' : isSailing ? 'helm' : undefined, isFramed);
   }

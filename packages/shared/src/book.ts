@@ -5,6 +5,7 @@ import {
   type FruitId,
   GREAT_PAGE,
   type OutlineId,
+  pageOf,
   type RarityId,
   type RodStats,
   type Season,
@@ -64,6 +65,8 @@ export interface BookEntry extends BookRecord {
     only?: 'bell';
     /** The same for one that comes up only for fallen fruit. */
     under?: readonly FruitId[];
+    /** It comes only with a pour of so many jugs, on Swelter. */
+    poured?: number;
   };
   /** The outlines it is seen as from above, before it is caught (`passers.ts`). Shown with its hours. */
   outlines?: readonly OutlineId[];
@@ -177,6 +180,7 @@ export function bookEntry(content: Content, record: BookRecord, now: BookConditi
       prefers.weather = secret.prefers.weather ?? [];
       if (secret.only) prefers.only = secret.only;
       if (secret.under) prefers.under = secret.under;
+      if (secret.poured) prefers.poured = secret.poured;
       const all = secret.habitats.flatMap((habitat) =>
         Object.entries(kindsOf(content, species.area, habitat)).flatMap(([id, kind]) =>
           kind.includes(species.id) ? [id as OutlineId] : [],
@@ -196,11 +200,14 @@ export function bookEntry(content: Content, record: BookRecord, now: BookConditi
       const past = secret.only !== undefined;
       // And one that comes up only for fruit as if that lay there.
       const fruit = secret.under?.[0];
+      // Or that needs a great pour as if one had come down.
+      const { poured } = secret;
       const table = catchTable(content, {
         area: species.area,
         habitat,
         past,
         ...(fruit && { fruit }),
+        ...(poured && { poured }),
         ...now,
       });
       const chance = table.find((row) => row.fish.id === species.id)?.chance ?? 0;
@@ -213,14 +220,14 @@ export function bookEntry(content: Content, record: BookRecord, now: BookConditi
 /**
  * Whether every species of an area has been caught: its page of the book is
  * finished. An area with no fish yet has no page to finish, and that of the great
- * fish never is: there are always more to come.
+ * fish never is: there are always more to come. A wonder is no part of any page.
  */
 export function pageFinished(
   fish: readonly FishSpecies[],
   area: AreaId,
   caught: (fishId: string) => boolean,
 ): boolean {
-  const page = fish.filter((species) => species.area === area);
+  const page = pageOf(fish, area);
   if (area === GREAT_PAGE) return false;
   return page.length > 0 && page.every((species) => caught(species.id));
 }

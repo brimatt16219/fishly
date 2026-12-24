@@ -3,12 +3,13 @@ import {
   type HazardKind,
   type HazardRules,
   type HazardZone,
+  type PickedGear,
   type SafeGear,
 } from '@fishly/content';
 import { Outlines } from './walk.ts';
 
 /**
- * Cold, storm and depth, all by one rule: with gear of a zone's grade the
+ * Cold, storm, depth and the Huff, all by one rule: with gear of a zone's grade the
  * zone is not there, and without it a player holds out for so many seconds
  * and is then knocked out. The room decides it. The page asks the same
  * questions only to know what to say of a zone.
@@ -59,6 +60,23 @@ export function gearFor(
     .sort((a, b) => a.grade - b.grade)[0];
 }
 
+/** Whether something that is picked can be picked at an hour. Outside those hours it wilts, wherever it is. */
+export function inBloom({ from, to }: Pick<PickedGear, 'from' | 'to'>, hour: number): boolean {
+  return from <= to ? hour >= from && hour < to : hour >= from || hour < to;
+}
+
+/** The picked gear within reach of a spot. */
+export function pickedAt(
+  { gear }: Pick<HazardRules, 'gear'>,
+  x: number,
+  z: number,
+  slack = 0,
+): SafeGear | undefined {
+  return gear.find(({ picked }) =>
+    picked?.spots.some((spot) => Math.hypot(spot.x - x, spot.z - z) <= picked.reach + slack),
+  );
+}
+
 /** How long a player has been out in something without the gear, in seconds, after some more of it or some shelter. */
 export function endured(
   { holdsOut, passes }: Pick<HazardRules, 'holdsOut' | 'passes'>,
@@ -95,9 +113,12 @@ export function readAiling(value: number): { kind: HazardKind; step: number } | 
 export type HazardRequest =
   | { type: 'buy'; gear: string }
   /** Has gear worn everywhere, or with null only where it is needed. Kept for the visit: the page remembers it. */
-  | { type: 'wear'; gear: string | null };
+  | { type: 'wear'; gear: string | null }
+  /** Picks what grows where they stand. */
+  | { type: 'pick'; gear: string };
 
-export type HazardProblem = 'away' | 'coins' | 'owned' | 'unknown' | 'trading';
+/** `shut`: it is not to be picked at this hour. */
+export type HazardProblem = 'away' | 'coins' | 'owned' | 'unknown' | 'trading' | 'shut';
 
 /** From the room. */
 export type HazardMessage =
@@ -106,6 +127,9 @@ export type HazardMessage =
   /** They are knocked out, and wake at the nearest shrine. */
   | { type: 'out'; kind: HazardKind }
   | { type: 'bought'; gear: string }
+  /** They have it until it wilts, and then it has. */
+  | { type: 'picked'; gear: string }
+  | { type: 'wilted'; gear: string }
   | { type: 'refused'; problem: HazardProblem };
 
 const ID = /^[a-z0-9-]{1,40}$/;
@@ -114,7 +138,7 @@ export function readHazardRequest(value: unknown): HazardRequest | undefined {
   if (typeof value !== 'object' || value === null) return undefined;
   const { type, gear } = value as Record<string, unknown>;
   const isId = typeof gear === 'string' && ID.test(gear);
-  if (type === 'buy' && isId) return { type, gear };
+  if ((type === 'buy' || type === 'pick') && isId) return { type, gear };
   if (type === 'wear' && (isId || gear === null)) return { type, gear: isId ? gear : null };
   return undefined;
 }
@@ -128,6 +152,8 @@ export function lineWords(
   const gear = gearFor(rules, zone);
   const { line } = rules.kinds[zone.kind];
   if (!gear) return line;
+  if (gear.picked)
+    return `${line} You need ${gear.name.toLowerCase()} behind your ear: it grows ${gear.picked.where}.`;
   const shop = rules.shops.find(({ sells }) => sells.includes(gear.id));
   const where = shop && placeName(shop.place)?.replace(/^The /, 'the ');
   const price = `${gear.price.toLocaleString('en-GB')} coins`;

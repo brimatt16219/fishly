@@ -7,10 +7,14 @@ import {
   type LookPart,
   type LookStyle,
   type LookStylePart,
+  lookId,
 } from '@fishly/content';
+import { LOOK_PICTURE } from '../character/LookPortraits';
 import { randomLook } from '../character/look';
 import { GameWindow, type Kept } from './GameWindow';
 import { earnWords } from './gear';
+import { modelPicture, pictureScale } from './ListPanel';
+import { ThingGrid } from './ThingGrid';
 import type { TabPicture } from './tabPictures';
 
 /** Making a character at sign-up, or changing clothes at a wardrobe. */
@@ -95,6 +99,11 @@ export interface LookMakerOptions {
   matters?: (part: LookPart, look: CharacterLook) => boolean;
   /** Shows a look on the character while it is being chosen. */
   preview: (look: CharacterLook) => void;
+  /** A small picture of a look, as far as a part of it can be seen, and what tells two of them apart. */
+  picture?: {
+    key: (part: LookStylePart, look: CharacterLook) => string;
+    draw: (part: LookStylePart, look: CharacterLook) => Promise<ImageData>;
+  };
   /** Turns the character a step, to see it from another side. */
   turn: () => void;
   /**
@@ -125,6 +134,10 @@ export class LookMaker extends GameWindow {
   private problem = '';
   private busy = false;
   private random = Math.random;
+  /** The cells of each part, kept as the window is drawn again. */
+  private readonly grids = new Map<LookStylePart, ThingGrid>();
+  /** The style last pressed, which the line over the foot tells of. */
+  private told: LookStylePart | undefined;
 
   constructor(private readonly options: LookMakerOptions) {
     super('looks', 'half');
@@ -134,7 +147,7 @@ export class LookMaker extends GameWindow {
   }
 
   protected override get kept(): Kept {
-    return { tabs: true };
+    return { tabs: true, news: 2 };
   }
 
   /** Escape does nothing here: a look that was not kept would be lost by it. */
@@ -204,6 +217,7 @@ export class LookMaker extends GameWindow {
 
   private set(part: LookPart, value: string | number): void {
     this.look = { ...this.look, [part]: value };
+    this.told = isStyle(part, this.looks) ? part : undefined;
     this.problem = '';
     this.options.preview(this.look);
     this.render();
@@ -293,9 +307,22 @@ export class LookMaker extends GameWindow {
       body,
       news:
         this.problem ||
+        this.toEarn(here?.parts ?? []) ||
         (elsewhere && `Under ${elsewhere.title} is something you have not earned yet.`),
       foot: [...foot, done],
     });
+  }
+
+  /** What a style that is on and not earned asks for: that of the part last pressed, or of any on the page. */
+  private toEarn(parts: readonly LookPart[]): string | undefined {
+    const on = this.borrowed.filter((part) => parts.includes(part));
+    const part = on.find((one) => one === this.told) ?? on[0];
+    const style = part && this.looks.styles[part].find(({ id }) => id === this.look[part]);
+    const earn = this.wanting(style);
+    if (!earn) return undefined;
+    const { have, need } = this.standing.progress(earn);
+    const far = need > 1 ? ` (${have.toLocaleString('en-GB')} so far)` : '';
+    return `To earn it: ${lowerFirst(earnWords(earn))}${far}.`;
   }
 
   private drawConfirm(tabs: HTMLElement[]): void {
@@ -339,12 +366,8 @@ export class LookMaker extends GameWindow {
     label.textContent = LABELS[part];
     row.append(label);
     if (isStyle(part, this.looks)) {
-      const styles = this.offered(part);
-      const at = Math.max(
-        0,
-        styles.findIndex(({ id }) => id === this.look[part]),
-      );
-      label.textContent = `${LABELS[part]}   ${at + 1} of ${styles.length}`;
+      const style = this.looks.styles[part].find(({ id }) => id === this.look[part]);
+      label.textContent = `${LABELS[part]}: ${style?.name ?? ''}`;
       row.append(this.styles(part));
     } else {
       row.append(this.swatches(part as LookColourPart));
@@ -352,31 +375,38 @@ export class LookMaker extends GameWindow {
     return row;
   }
 
+  /** Every style of a part as a picture of the player in it. */
   private styles(part: LookStylePart): HTMLElement {
-    const styles = this.offered(part);
-    const at = Math.max(
-      0,
-      styles.findIndex((style) => style.id === this.look[part]),
-    );
-    const label = LABELS[part].toLowerCase();
-    const all = document.createElement('div');
-    all.append(
-      super.stepper(
-        `${styles[at]?.name ?? ''}`,
-        { before: `Previous ${label}`, after: `Next ${label}` },
-        (by) => {
-          const next = styles[(at + by + styles.length) % styles.length];
-          if (next) this.set(part, next.id);
-        },
-      ),
-    );
-    const earn = this.wanting(styles[at]);
-    if (earn) {
-      const { have, need } = this.standing.progress(earn);
-      const far = need > 1 ? ` (${have.toLocaleString('en-GB')} so far)` : '';
-      all.append(this.text(`To earn it: ${lowerFirst(earnWords(earn))}${far}.`, 'warning'));
+    let grid = this.grids.get(part);
+    if (!grid) {
+      grid = new ThingGrid(
+        (id) => this.set(part, id),
+        () => undefined,
+        this.scroller,
+      );
+      this.grids.set(part, grid);
     }
-    return all;
+    const { picture } = this.options;
+    const rows = this.offered(part).map(({ id, name, earn }) => {
+      const look = { ...this.look, [part]: id };
+      // Hair is seen without the hat that would hide it.
+      if (part === 'hairStyle') look.hat = 'none';
+      const far = earn && this.standing.progress(earn);
+      const isLocked = far !== undefined && far.have < far.need;
+      return {
+        key: id,
+        name,
+        ...(id !== 'none' && { thing: { kind: 'look' as const, id: lookId(part, id) } }),
+        locked: isLocked,
+        cell: {
+          art: picture?.key(part, look) ?? id,
+          draw: () =>
+            picture && modelPicture(picture.draw(part, look), LOOK_PICTURE, pictureScale()),
+        },
+      };
+    });
+    grid.show(rows, this.look[part], LABELS[part]);
+    return grid.element;
   }
 
   private swatches(part: LookColourPart): HTMLElement {

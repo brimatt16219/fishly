@@ -14,7 +14,7 @@ const NOT_SAID = /final|last boss|the end\b/i;
 
 /** Checks the hunts, above all that everything about one is there and that nobody is shut out of it unpaid. */
 export function checkHunts(content: Content, problems: string[]): void {
-  const { hunts: rules, huntSecrets, fish, areas, rods } = content;
+  const { hunts: rules, huntSecrets, fish, areas, rods, bosses } = content;
   const list = new Entry('Hunts', problems);
   const { minutes, notice } = rules.clock;
   list.whole('clock.minutes', minutes, 5, 60);
@@ -22,12 +22,14 @@ export function checkHunts(content: Content, problems: string[]): void {
   list.whole('most', rules.most, 1, 4);
   const waters = areas.find(({ id }) => id === GREAT_AREA)?.habitats ?? [];
   for (const { id } of waters) {
-    if (!rules.hunts.some((hunt) => hunt.id === id))
+    if (!rules.hunts.some((hunt) => hunt.id === id) && !bosses.some((boss) => boss.id === id)) {
       list.fail(`${show(id)} is a water of no hunt.`);
+    }
   }
   for (const species of fish) {
     if (species.area !== GREAT_AREA) continue;
-    if (!rules.hunts.some((hunt) => hunt.fish === species.id)) {
+    const isOf = (one: { fish?: string }): boolean => one.fish === species.id;
+    if (!rules.hunts.some(isOf) && !bosses.some(isOf)) {
       list.fail(`${show(species.id)} is a great fish of no hunt.`);
     }
     // A Common or Uncommon one could one day be landed with no fight at all.

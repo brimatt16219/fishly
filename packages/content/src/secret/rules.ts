@@ -43,6 +43,7 @@ export const CATCH_RULES: CatchRules = {
       bogwrapped: { chance: 0.008, area: 'mistmere-fen' },
       quenched: { chance: 0.008, area: 'emberjaw-caldera' },
       rimeclad: { chance: 0.008, area: 'frostspire-reach' },
+      pitcherlit: { chance: 0.008, area: 'swelter' },
       petalfall: { chance: 0.004, season: ['spring'] },
       highsummer: { chance: 0.004, season: ['summer'] },
       harvestgilt: { chance: 0.004, season: ['autumn'] },
@@ -52,7 +53,7 @@ export const CATCH_RULES: CatchRules = {
     },
   },
   // Covers a round trip of about 2 seconds with a quick press, the same as the reel's allowance (task 1.17).
-  bite: { lateSeconds: 1 },
+  bite: { lateSeconds: 1, wary: 9 },
   nibbles: { most: 2, earliest: 0.2, latest: 0.8, gapSeconds: 2 },
   splashGrams: [400, 3000],
   // One fish in five, about 20 coins a cast: a fifth on top of what the best rod's fish bring, and more

@@ -1,0 +1,156 @@
+import { HAZARDS } from './hazards.ts';
+import { SHOPS } from './shops.ts';
+
+/**
+ * Things for sale that stand at the stall that sells them, as they look. One
+ * walks up to a rod, reads its name and price, and buys it, and sees it every
+ * day until then. They are for the eye: nothing is walked into, and the shop
+ * is the same without them.
+ */
+export interface Ware {
+  kind: 'rod' | 'bobber' | 'bait' | 'gear';
+  id: string;
+  /** From the spot where the shop is used, in metres on the world's own axes. */
+  x: number;
+  z: number;
+  /** How high its foot is over the ground at that spot. */
+  y: number;
+  /** The way it faces, in degrees: 0 is towards +z, where the first camera looks from. */
+  turn?: number;
+  /** How far a rod leans over from upright, in degrees, away from the way it faces. */
+  lean?: number;
+  scale?: number;
+  /** A model it stands on or in, on the ground under it. A bait has only this, and its picture on the tag. */
+  on?: string;
+}
+
+/** The things at one shop, by the spot where it is used. */
+export interface WareStand {
+  shop: 'shop' | 'bait' | 'weather';
+  /** What the shop sells: the `wares` of a tackle shop, and nothing for the others. */
+  sells?: string;
+  x: number;
+  z: number;
+  reach: number;
+  wares: readonly Ware[];
+}
+
+const rodShop = (sells: string, wares: readonly Ware[]): WareStand[] =>
+  SHOPS.rodShops
+    .filter((shop) => shop.wares === sells)
+    .map(({ x, z, reach }) => ({ shop: 'shop', sells, x, z, reach, wares }));
+
+/** A rod stands a little larger than in the hand, so that it is seen from across a square. */
+const rod = (id: string, x: number, z: number, lean = 10, turn = 0): Ware => ({
+  kind: 'rod',
+  id,
+  x,
+  y: 0,
+  z,
+  lean,
+  turn,
+  scale: 1.3,
+});
+const bobber = (id: string, x: number, y: number, z: number, on?: string): Ware => ({
+  kind: 'bobber',
+  id,
+  x,
+  y,
+  z,
+  ...(on !== undefined && { on }),
+});
+const bait = (id: string, x: number, z: number, on: string): Ware => ({
+  kind: 'bait',
+  id,
+  x,
+  y: 0,
+  z,
+  on,
+});
+
+/**
+ * Those who sell bait and nothing else, in the order of `SHOPS.baitShops`.
+ * Things stand where nobody can walk or at the very edge of it, by the maps
+ * that players walk by. A main rod that waits for a deed has a stand of its
+ * own in the world (`stands` of its quest), so none is here a second time.
+ */
+const BAIT_STALLS: readonly (readonly Ware[])[] = [
+  // By the vat of oil on Frostspire Reach.
+  [bait('hot-crumb', -1, -1.1, 'bit-bucket'), bait('marrow-dab', 0, -1.5, 'bit-jar')],
+  // At the hut on Pedlar's Stack.
+  [
+    bait('lugworm', 0.2, -1, 'bit-bucket'),
+    bait('shore-shrimp', -1.6, 2.2, 'bit-basket'),
+    bait('glowpaste', -0.9, 1.2, 'bit-jar'),
+  ],
+  // Beside Una's stall.
+  [bait('peeler-crab', 0.35, 1.45, 'bit-basket'), bait('eel-strip', 0.75, 2.05, 'bit-bucket')],
+  // On the quay of Mistmere Fen.
+  [bait('glow-grub', -0.5, -0.9, 'bit-jar'), bait('bloodmoon-leech', 0.2, -0.9, 'bit-jar')],
+];
+
+export const WARES: readonly WareStand[] = [
+  // The crates and the barrel are the shop's own.
+  ...rodShop('lanternquay', [
+    rod('quayside-rod', 1.3, -0.2),
+    bobber('striped-quill', -1.9, 1, 0.3),
+    bobber('bath-duck', -2.5, 1, 0.3),
+    bobber('little-buoy', 2.9, 1, -0.2),
+  ]),
+  ...rodShop('coral-steps', [
+    rod('buttress-rod', -1.6, -0.95),
+    rod('wishribbon-rod', -1.6, -1.45),
+    rod('spillway-rod', 1.6, -1.2),
+    bobber('teacup-crab', -0.7, 1, -1.1),
+    bobber('pearl-clam', 0.4, 1, -1.1),
+  ]),
+  ...rodShop('midway-isles', [
+    rod('derrick-rod', 0.2, -0.95),
+    bobber('little-keg', -0.5, 0.95, 1.2),
+  ]),
+  ...rodShop('mistmere-fen', [
+    rod('bogoak-rod', -2.1, -0.95, 8, 45),
+    rod('strayfire-rod', -2.4, -1.45, 8, 45),
+    bobber('lily-frog', 1.2, 0.48, -1.5, 'bit-stool'),
+    bobber('chipped-mask', 1.9, 0.48, -1.3, 'bit-stool'),
+  ]),
+  ...rodShop('ember-isles', [
+    rod('highflier-rod', -1, -0.9),
+    bait('dancing-midge', 1.55, 0.2, 'bit-jar'),
+  ]),
+  ...rodShop('emberjaw-caldera', [
+    rod('toothpick-rod', -1.15, 0.65, 4, 45),
+    rod('quickmatch-rod', 1, -1.5, 4, 45),
+    bobber('buttered-toast', 2, 1, 0),
+    bobber('hearth-cat', 2.2, 1, -0.4),
+  ]),
+  ...rodShop('frostspire-reach', [
+    rod('sledge-runner-rod', -1, -1),
+    rod('clearpane-rod', -0.2, -1.4),
+    bobber('good-dog', 2.9, 1, -1.4),
+  ]),
+  ...SHOPS.baitShops.map(
+    ({ x, z, reach }, i): WareStand => ({
+      shop: 'bait',
+      x,
+      z,
+      reach,
+      wares: BAIT_STALLS[i] ?? [],
+    }),
+  ),
+  // The stall of coats under the Boot: one stands at each end of its counter.
+  ...HAZARDS.shops
+    .filter(({ place }) => place === 'frostspire-reach')
+    .map(
+      ({ x, z, reach }): WareStand => ({
+        shop: 'weather',
+        x,
+        z,
+        reach,
+        wares: [
+          { kind: 'gear', id: 'felted-coat', x: -0.6, y: 0.1, z: -1.8 },
+          { kind: 'gear', id: 'down-suit', x: -2.5, y: 0.1, z: 1.3 },
+        ],
+      }),
+    ),
+];

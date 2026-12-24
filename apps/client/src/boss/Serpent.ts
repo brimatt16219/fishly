@@ -16,7 +16,7 @@ import { bayerThreshold } from '../effects/dither';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import { glows } from '../render/glow';
 import { ToonMaterial } from '../render/toon';
-import { bezier, Heavy, type Hump, type Length, layAlong, layHump, matrixOf } from './spine';
+import { bezier, ease, Heavy, type Hump, type Length, layAlong, layHump, matrixOf } from './spine';
 import type { SerpentMood } from './view';
 
 /** The models' own file, sent for as a boat nears the Fen. */
@@ -78,11 +78,6 @@ interface Pose {
   /** About the seconds it takes to get there. */
   within: number;
 }
-
-const ease = (t: number): number => {
-  const x = Math.min(1, Math.max(0, t));
-  return x * x * (3 - 2 * x);
-};
 
 /**
  * Ithmere: its neck and head in the basin, wearing its masks, and the humps
@@ -424,6 +419,8 @@ export class Serpent {
           ? // It rolls over as it falls, so that its face is up when it lies there.
             { ...rest, up: 2.6, out: 12, nod: 1.3, roll: Math.PI, within: 0.15 }
           : { ...rest, up: 8.2, out: -2.6, nod: -0.5, within: 0.6 };
+      default:
+        return rest;
     }
   }
 

@@ -22,6 +22,7 @@ import type { Corner, Placement } from '../types.ts';
 import shape from './coralSteps.json' with { type: 'json' };
 import { edgeWalls, type Opening, postWall, sideWalls } from './edges.ts';
 import footprintsData from './footprints.json' with { type: 'json' };
+import { postThings } from './postThings.ts';
 import { DECK, insideOutline, placements, type Row, SAND, scatter } from './rows.ts';
 
 /** The tops of the four steps, in metres above the sea. */
@@ -209,6 +210,7 @@ const RISERS: readonly Row[] = [
 ];
 
 const BEACH: readonly Row[] = [
+  ...postThings('coral-steps'),
   ['landing-bell', -25, SAND, 28.6, -10],
   ['god-buckle', BUCKLE.x, SAND, BUCKLE.z],
   ['signpost', -21.8, SAND, 25.6, 30],

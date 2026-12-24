@@ -47,6 +47,8 @@ export interface ReelSetup {
   helped: { steps: number; fill: number; drain: number; strike: number };
   /** With a rod that freezes what is on it: how much of the fish it covers in a step with the bar on it, and loses in one with it off. */
   frost?: { covers: number; melts: number };
+  /** With a rod that waits for the hand: steps the bar stands still after a release, before it falls. */
+  stands?: number;
 }
 
 /**
@@ -65,6 +67,8 @@ export interface ReelHelp {
   slack: number;
   strike: number;
   frost?: { seconds: number; melts: number };
+  /** Seconds the bar stands still after a release. */
+  stands?: number;
 }
 export const NO_HELP: ReelHelp = { fill: 1, start: 0, drain: 1, slack: 1, strike: 0 };
 
@@ -157,6 +161,7 @@ export function reelSetup(
         melts: help.frost.melts / (help.frost.seconds * rate),
       },
     }),
+    ...(help.stands && { stands: Math.round(help.stands * rate) }),
   };
 }
 
@@ -185,8 +190,11 @@ export function startReel(setup: ReelSetup): ReelState {
 export function stepReel(state: ReelState, setup: ReelSetup, fish: number, holding: boolean): void {
   if (state.outcome !== 'fighting') return;
 
-  // Holding pushes the bar right; letting go lets it fall back left.
-  let speed = state.barSpeed + (holding ? setup.push : -setup.drift);
+  // Holding pushes the bar right; letting go lets it fall back left, and with a rod that
+  // waits it stands still first. Never at the start, where nothing has been let go of yet.
+  const since = holding === state.holding ? state.still : 0;
+  const waits = !holding && since < (setup.stands ?? 0) && (state.holding || state.step > since);
+  let speed = waits ? 0 : state.barSpeed + (holding ? setup.push : -setup.drift);
   if (speed > setup.topSpeed) speed = setup.topSpeed;
   if (speed < -setup.topSpeed) speed = -setup.topSpeed;
   let bar = state.bar + speed;

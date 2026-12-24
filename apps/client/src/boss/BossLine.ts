@@ -18,6 +18,9 @@ export interface LinePicture {
   grip: number;
   inside: boolean;
   held: boolean;
+  /** The start of the last tine it broke, and how near it is to breaking the one it leans on, 0 to 1. */
+  broken?: number;
+  leans?: number;
   /** What attacks the bar now, and the step it is. */
   attacks: readonly LineAttack[];
   step: number;
@@ -50,7 +53,7 @@ export class BossLine {
   constructor(
     private readonly recastSeconds: number,
     private readonly stepsPerSecond: number,
-    private readonly send: (request: BossRequest) => void,
+    private readonly send: (request: Extract<BossRequest, { type: 'cast' | 'press' }>) => void,
     private readonly events: { took: () => void; snapped: () => void; refused: () => void },
   ) {}
 
@@ -175,6 +178,8 @@ export class BossLine {
       grip: state.grip,
       inside: state.inside,
       held: state.held > 0,
+      broken: state.broken,
+      leans: setup.lean ? state.leant / setup.lean : 0,
       attacks: this.attacks.filter(({ shown, until }) => step >= shown && step < until),
       step,
     };

@@ -2,6 +2,7 @@ import { DRAWABLE, Entry, ID, MOST_COLOR, repeated, show } from './entry.ts';
 import { INSIDE_ROOMS } from './insides/index.ts';
 import { MOTHS } from './moths.ts';
 import { LARGE_PLACES } from './places/large.ts';
+import { isWonder } from './rarities.ts';
 import {
   AREA_IDS,
   type AuraKind,
@@ -69,11 +70,15 @@ import { checkInsides } from './validateInsides.ts';
 import { checkLamps } from './validateLamps.ts';
 import { checkLargePlaces } from './validateLarge.ts';
 import { checkPassers } from './validatePassers.ts';
+import { checkPost } from './validatePost.ts';
+import { checkPour } from './validatePour.ts';
 import { checkReplies, checkSays, checkSomeFish } from './validateSays.ts';
 import { checkSlagwater } from './validateSlagwater.ts';
 import { checkSocial } from './validateSocial.ts';
+import { checkTiers, checkWonders } from './validateTiers.ts';
 import { checkTrade } from './validateTrade.ts';
 import { checkWander } from './validateWander.ts';
+import { checkWares } from './validateWares.ts';
 
 /**
  * Checks the game data and returns every problem found, in plain words, each
@@ -86,6 +91,8 @@ import { checkWander } from './validateWander.ts';
 export function validate(content: Content): string[] {
   const problems: string[] = [];
   checkRarities(content, problems);
+  checkWonders(content, problems);
+  checkTiers(content, problems);
   checkAreas(content, problems);
   checkFish(content, problems);
   checkRods(content, problems);
@@ -121,6 +128,7 @@ export function validate(content: Content): string[] {
   checkInsides(content, problems);
   checkLamps(content, problems);
   checkSlagwater(content, problems);
+  checkPour(content, problems);
   checkBellows(content, problems);
   checkEmber(content, problems);
   checkAquarium(content, problems);
@@ -137,6 +145,8 @@ export function validate(content: Content): string[] {
   checkTrade(content, problems);
   checkLargePlaces(LARGE_PLACES, problems);
   checkHazards(content, problems);
+  checkPost(content, problems);
+  checkWares(content, problems);
   return problems;
 }
 
@@ -487,6 +497,9 @@ function checkEarn(entry: Entry, earn: Earn, content: Content): void {
     // That the hatch sells it is checked with the Reach (`validateFrost.ts`).
     case 'whiteout':
       break;
+    case 'post':
+      entry.id('earn.thing', earn.thing);
+      break;
     case 'fish':
       entry.text('earn.name', earn.name, 30);
       if (earn.fish.length < 2) entry.fail('earn names fewer than two fish.');
@@ -787,6 +800,7 @@ function checkSecrets({ fish, areas, secrets, rods, beds }: Content, problems: s
           Object.keys(secret.prefers).every((key) => key === 'bait') &&
           !secret.only &&
           !secret.under &&
+          !secret.poured &&
           species.weight.min <= weakest
         );
       });
@@ -840,7 +854,8 @@ function checkOdds({ odds }: Content, problems: string[]): void {
       continue;
     }
     if (!entry.range(`${id}.chance`, tier.chance, 0.000001, 1)) continue;
-    total += tier.chance;
+    // A wonder takes its chance from the Common fish, only where it lives.
+    if (!isWonder(id)) total += tier.chance;
     if (tier.chance >= last) {
       entry.fail(`${id}.chance (${tier.chance}) must be below the rarity before it (${last}).`);
     }
@@ -888,6 +903,7 @@ function checkRules({ rules, levels, areas }: Content, problems: string[]): void
   entry.range('mostSaleMultiplier', rules.mostSaleMultiplier, 1, 25);
   entry.range('cleanXp', rules.cleanXp, 1, 3);
   entry.range('bite.lateSeconds', rules.bite.lateSeconds, 0, 2);
+  entry.range('bite.wary', rules.bite.wary, 0, 20);
   const { nibbles } = rules;
   entry.whole('nibbles.most', nibbles.most, 0, 5);
   entry.range('nibbles.gapSeconds', nibbles.gapSeconds, 0.5, 30);

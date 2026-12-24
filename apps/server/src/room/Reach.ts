@@ -31,6 +31,10 @@ export interface ReachRoom {
   send(seat: Seat, channel: string, message: FrostMessage): void;
   /** What all pages see: how full the lantern is, and seconds it still burns. */
   show(oil: number, burns: number): void;
+  /** What throws light on the ice, for what sleeps under it (`Boss.ts`), and whether it is up at a spot. */
+  rubbed(seat: Seat, squares: number, now: number): void;
+  lit(now: number): void;
+  isTaken(x: number, z: number): boolean;
   stands(seat: Seat, spot: { x: number; z: number }, reach: number): boolean;
   isTrading(seat: Seat): boolean;
   /** Coins, bait and a part out of the snow, saved. Gives what was kept. */
@@ -225,6 +229,7 @@ export class Reach {
         const at = sawnAt(rules, x, z, request.facing);
         const problem = sawProblem(rules, this.grid, this.holes.values(), at.x, at.z);
         if (problem) return problem;
+        if (this.room.isTaken(at.x, at.z)) return 'kept';
         this.sawing.set(seat.id, {
           ...at,
           fromX: x,
@@ -241,6 +246,7 @@ export class Reach {
         if (this.burns(now)) return 'taken';
         if (this.oil < 1) return 'oil';
         this.light(now);
+        this.room.lit(now);
         const by = this.room.name(seat);
         for (const one of this.here()) this.room.send(one, ROOM.frost, { type: 'lit', by });
         return undefined;
@@ -389,10 +395,42 @@ export class Reach {
         this.rubbing.delete(id);
         continue;
       }
-      for (const square of this.grid.round(seat.placed.x, seat.placed.z, lake.rubs)) {
-        if (!this.clear.has(square)) this.newlyClear.push(square);
-        this.clear.set(square, now);
+      const fresh = this.wipe(seat.placed.x, seat.placed.z, lake.rubs, now);
+      if (fresh > 0) this.room.rubbed(seat, fresh, now);
+    }
+  }
+
+  /** Clears the ice round a spot, and gives how many squares of it were snow. */
+  private wipe(x: number, z: number, within: number, now: number): number {
+    let fresh = 0;
+    for (const square of this.grid.round(x, z, within)) {
+      if (!this.clear.has(square)) {
+        this.newlyClear.push(square);
+        fresh++;
       }
+      this.clear.set(square, now);
+    }
+    return fresh;
+  }
+
+  /** Something bright goes by under the ice from one spot to another, and the snow over it melts. */
+  melts(
+    from: { x: number; z: number },
+    to: { x: number; z: number },
+    within: number,
+    now: number,
+  ): void {
+    const steps = Math.max(1, Math.ceil(Math.hypot(to.x - from.x, to.z - from.z) / within));
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      this.wipe(from.x + (to.x - from.x) * t, from.z + (to.z - from.z) * t, within, now);
+    }
+  }
+
+  /** Every hole within so far of a spot skins over, and whatever line is in it comes in. */
+  clears({ x, z }: { x: number; z: number }, within: number): void {
+    for (const hole of [...this.holes.values()]) {
+      if (Math.hypot(hole.x - x, hole.z - z) <= within) this.skinOver(hole);
     }
   }
 

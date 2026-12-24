@@ -17,13 +17,14 @@ The book reveals a fish's conditions and odds as a player masters it, so those f
 | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `src/types.ts`              | The shape of every entry, with a note on each field                                                                                                                                     |
 | `src/areas.ts`              | The eight areas and the open sea, their level bands, base XP and waters                                                                                                                 |
-| `src/rarities.ts`           | The six rarities and their XP multipliers                                                                                                                                               |
+| `src/rarities.ts`           | The ten rarities, their XP and the show of the four past Mythic                                                                                                                         |
 | `src/rods.ts`               | Rods. Each needs a model of the same name as its id                                                                                                                                     |
 | `src/reelBars.ts`           | The reel bar that comes with each rod: colours, ends, ornament, the mark of the fish                                                                                                    |
 | `src/rodPaints.ts`          | Room for other colourings of rods. None yet                                                                                                                                             |
 | `src/deeds.ts`              | What each main rod asks for beside its coins: a small adventure each                                                                                                                    |
 | `src/levelTitles.ts`        | A title every few levels                                                                                                                                                                |
 | `src/shops.ts`              | Where fish are sold and gear is bought, and whose rods each tackle shop sells                                                                                                           |
+| `src/wares.ts`              | What of a shop's goods stands at its stall in the world, and where, from the spot where the shop is used. Two to six at each                                                            |
 | `src/bags.ts`               | Fish bags, smallest first: how many fish, price and level. Never remove or shrink one                                                                                                   |
 | `src/baits.ts`              | Baits: price, level and what each does. Which fish like one is secret                                                                                                                   |
 | `src/bobbers.ts`            | Bobbers, sold or earned. Each needs a model, `bobber-<id>`                                                                                                                              |
@@ -33,6 +34,7 @@ The book reveals a fish's conditions and odds as a player masters it, so those f
 | `src/altar.ts`              | The relics, the altar in its grotto, its hours and prices                                                                                                                               |
 | `src/enchants.ts`           | What the altar puts on a rod, in four pools                                                                                                                                             |
 | `src/week.ts`               | The Tide Table: the jobs of a week, what they pay and the prizes                                                                                                                        |
+| `src/jobTags.ts`            | The odd jobs of each large town; beside it `towns.ts`, `favours.ts` and `letters.ts`                                                                                                    |
 | `src/recipes.ts`            | What the workbench makes, out of what, and where one stands                                                                                                                             |
 | `src/traps.ts`              | Traps and nets                                                                                                                                                                          |
 | `src/fenGear.ts`            | The Fen's parts, recipes and gear, and what waits for its boss, behind a switch                                                                                                         |
@@ -57,6 +59,7 @@ The book reveals a fish's conditions and odds as a player masters it, so those f
 | `src/townsfolk.ts`          | The townsfolk: who they are, where they stand, their greeting and lines                                                                                                                 |
 | `src/guide.ts`              | The guided first catch, step by step                                                                                                                                                    |
 | `src/bosses.ts`             | The great bosses: arena, masks, marks, the bar, the meter, news and prizes. Types in `src/bossTypes.ts`                                                                                 |
+| `src/orrowen.ts`            | The boss under the Rime Lake: its plates, holes and trees. What it leaves is in `src/orrowenGear.ts`                                                                                    |
 | `src/secret/bosses.ts`      | How each boss fights and what wakes it. Rerun `pnpm boss` after a change                                                                                                                |
 | `src/hunts.ts`              | The hunts: when, where, how long, what they say and pay, and the bar. Shapes in `src/huntTypes.ts`                                                                                      |
 | `src/secret/hunts.ts`       | How each hunt's great fish fights and what XP it gives. Rerun `pnpm hunt` after a change                                                                                                |
@@ -114,6 +117,14 @@ An animal that is not a fish is a body with `parts` laid on it: legs, claws, a s
 
 A painted band (`marks`) may glow a little (`glows`), and `seeThrough` makes a ghost of the whole fish. `only: 'bell'` in its secret half keeps a fish to the time the Spirit Bell rings: it wishes for a bait at most, nobody asks for one, and it never counts as the Common fish that every water needs.
 
+### Adding a wonder
+
+A fish of one of the four rarities past Mythic (Exotic, Prismatic, Secret, Divine) is written as any other, and the rest follows from its rarity: its odds (`src/secret/odds.ts`, out of all casts in its water and off the Common fish there alone), its aura, sound, banner and how long it is held up (`wonder` in `src/rarities.ts`). It is counted on no page, and the check refuses whatever would ask for one. Give it an outline and a story that no other fish has, a `fact` that is true, a preference or two and a bait it likes; one on an early island must be light enough for the first rod. Look at it with `fishly.special('last-ferry-home', {})`, and bring its bite with `fishly.connection.changeClock({ next: 'last-ferry-home' })`.
+
+## Tiers of things
+
+Nobody writes the tier of a thing down: it follows from where on the climb a player comes by it (`src/tiers.ts`). So give a new rod its level, a bobber its price or its `earn`, a recipe its level, and look at what comes out: `tierOf('bobber', 'pocket-volcano')`. If it seems wrong, the level or the price is, or a line for a new kind of `Earn` is missing in `earnedAt`. On the page a name goes through `rateName` of `apps/client/src/ui/rarity.ts`, which takes any fish or thing; a row of a list only says what it is of, by its `fishId` or with `ofThing(kind, id, row)`. A part marked `junk` is Trash: it needs one recipe in place of three, and no prize or chest ever holds it.
+
 ## Adding a small place
 
 The smaller places of the sea are one file each in `src/places`, listed in `src/places/index.ts`. Everything else that has to know of a place, the chart, the walk map, the scene and the boats' docks, reads that list.
@@ -156,6 +167,7 @@ A place of more than about 150 m is written in **parts**. The page builds each p
 
 - **`givesWay: true`** on a small place or a part has all that stands on it give way to a player behind it or under it (`apps/client/src/render/giveWay.ts`): leaves, roofs and walls alike, by dots in whole pixels, with nothing to say about any model. Leave it out where nothing is taller than a player. A roof wider than the picture is taken out of `things` and drawn by the page as a `GreatRoof`, which opens all of itself. A material of one's own takes `giveWay(material)`.
 - **Plants of the kits** (`steam-`, `dawn-`, `glim-`, `shore-`) are drawn as copies of one shape wherever they stand (`apps/client/src/models/Thicket.ts`), so a hundred ferns cost about what one does. `sown` in `places/swelter/shape.ts` strews them over an area: each with room of its own, none on a way, the same on every page and in the room.
+- **The jugs** (`src/pour.ts`): a jug is a row of `jugs` in `places/swelter.json`, by its shelf. Which two below it pours into are the two that stand nearest, and the lowest six are the six roads. A fish that wants a great pour has `poured: 5` in its secret half, and lives by the roads alone (`basin-amber` to `basin-ink`). What a tale may ask for is in the room's `Jugs.ts`, where `tip` knows who tipped which jug and how much came down.
 - **Rain by the clock** (`RainClock`): put `rains` in the `sky` of a place, and `turns` with the same clock in `isles.ts` for water that is another one while it stands high. `rainAt` says what it does at an hour and in a weather.
 
 **Lashings** (`src/places/lashings`) is written ship by ship and cut into parts at the end (`cut` in `index.ts`), each row going to the part it stands in, so nobody has to think of parts while writing. `at.ts` has its measures and frames: `onShip(angle).at(u, v)` is a spot on a ship of the ring, `v` from -12 at her stern to 12 at her bow, `QUAY` and `KEEL` the same for the quay and the thirteenth ship. `ships.ts` says what is on each deck; `hull` is how a ship is painted. Keep the way across her waist, between her gates, clear: `packages/shared/src/lashings.test.ts` walks all of it. Where the next tasks go on:
@@ -168,12 +180,13 @@ A place of more than about 150 m is written in **parts**. The page builds each p
 
 ## Cold, storm and depth
 
-One rule for all three (`packages/shared/src/hazard.ts`, decided by the room in `apps/server/src/room/Hazards.ts`). With gear of a zone's grade the zone is not there: no bar, no upkeep, nothing wears out. Without it a player is told at the line what is missing and where it is sold, shows it, holds out for 15 seconds while the edge of the picture closes in three steps, may turn back at any time, and at last wakes at the nearest shrine with everything.
+One rule for all, the Huff of Swelter with them (`packages/shared/src/hazard.ts`, decided by the room in `apps/server/src/room/Hazards.ts`). With gear of a zone's grade the zone is not there: no bar, no upkeep, nothing wears out. Without it a player is told at the line what is missing and where it is sold, shows it, holds out for 15 seconds while the edge of the picture closes in three steps, may turn back at any time, and at last wakes at the nearest shrine with everything.
 
 - **A zone** is a line in `hazards` of a small place, of a part or of a room of an inside: `{ kind: 'cold', grade: 1, outline, name: 'the Shin Road' }`. `name` is what the gear's page says it opens. A deck is shelter unless the zone says `afloat: true`. Let the line lie where it can be seen, and leave something worth seeing within 12 seconds of it.
 - **Gear** is in `src/hazards.ts`, by grades from 1, each dearer than the last. It is a key thing: owned once, saved for good, never traded. Its look is `gear-<id>-<joint>` in `tools/models/weather_gear.py`.
 - **Where it is sold** is `gearShop` of the place. The checker refuses a zone whose gear is sold nowhere.
 - **The other way to it** is `way`: a recipe that makes `{ kind: 'key', id }`, or a quest whose prize has `gear`. The checker wants both ends to agree.
+- **Gear that is picked** has `picked` in place of a price and a shop: the spots where it grows, the hours it can be picked in, and `where`, said to whoever has none. It is kept by the room and never saved, wilts at the end of its hours, and is worn over one's own clothes, with one model, `gear-<id>-head`. The one there is, sweet-nod, is against the fourth kind of hazard, `huff`.
 - **Where people wake** is `wakes` of a place with a shrine: four spots or more, a metre apart.
 
 ## Adding an inside
@@ -373,6 +386,12 @@ In a hunt a great fish comes by at a time anybody can know, everybody near may j
 8. **Play it.** `node packages/content/src/check.ts` finds what is missing, and `pnpm hunt <id>` plays it with stand-ins alone and in a crowd. In the running game `fishly.connection.changeClock({ hunt: '<id>' })` brings it at once, `{ hunt: 0.05 }` leaves it that much strength and `{ hunt: 'gone' }` sends all away.
 
 What the system does by itself: the news, the notice board, the chart, the arrows, the wider view, the page in the book, pay for helpers, keeping a part over a lost connection, and paying nobody twice for one visit, on two servers either. Which hunt it is, is told only to pages within 110 m: never put its name in `news`.
+
+## Adding odd jobs, favours and a town
+
+1. **A tag** goes in its town's list in `src/jobTags.ts`: a new `id`, `words` with `{n}` for how many and `{x}` for what the day draws, a note in the voice of somebody of the town, and what it asks. Say with `needs` what one must have; without it, and with `catch`, `bring`, `show` or `meet`, it counts as one that anybody can do, of which every board has five. Run `pnpm jobs <town>` and write its minutes down: it is paid by them.
+2. **A favour** goes in `src/favours.ts`: who asks, and what they say once it is done. A minute or two, near where they stand.
+3. **A town** joins `TOWN_IDS` in `src/postTypes.ts` at the end, with its spots in `src/maps/postThings.ts` (put `...postThings('<id>')` in the town's list of things), a row in `src/towns.ts` with what an hour of fishing brings there, at least ten tags, and a version of `post-box`, `post-flag` and `job-board` in `tools/models/post.py`.
 
 ## Adding to guilds
 

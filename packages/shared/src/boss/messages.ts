@@ -14,6 +14,8 @@ export type BossRequest =
   | { type: 'cast' }
   /** The reel input went down or came up on this step of this turn. */
   | { type: 'press'; turn: number; step: number; held: boolean }
+  /** On ice: begins to saw a hole a step before them, the way they face. */
+  | { type: 'saw'; facing: number }
   /** The marks with this id, the last of a wave, have come. The room learns how slow the connection is. */
   | { type: 'seen'; id: number };
 
@@ -62,7 +64,7 @@ export function bossDeeds(
 
 export function readBossRequest(value: unknown): BossRequest | undefined {
   if (typeof value !== 'object' || value === null) return undefined;
-  const { type, turn, step, held, id } = value as Record<string, unknown>;
+  const { type, turn, step, held, id, facing } = value as Record<string, unknown>;
   switch (type) {
     case 'cast':
       return { type };
@@ -70,6 +72,8 @@ export function readBossRequest(value: unknown): BossRequest | undefined {
       return isCount(turn) && isCount(step) && typeof held === 'boolean'
         ? { type, turn, step, held }
         : undefined;
+    case 'saw':
+      return typeof facing === 'number' && Number.isFinite(facing) ? { type, facing } : undefined;
     case 'seen':
       return isCount(id) ? { type, id } : undefined;
     default:

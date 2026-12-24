@@ -31,6 +31,7 @@ export const NOTICES: NoticeRules = {
     'Far to the west, and a little south, masts stand in the sea with a lamp on each. Follow them. Any boat will do, and any rod.',
     'On Skyglass Flats, far out to the south-east, you see the fish before you cast. Go softly.',
     'No boat yet? Hop aboard with anybody who has one. At every landing out there the bell brings you home for nothing.',
+    'A mailbox and a board of odd jobs stand by the landing of every large town. Here they are by the boat dock.',
     'From level 13 the Tide Table hangs here: nine jobs a week, in any order, and nothing lost by a week you miss.',
     'Under the shrine on Tidelight Knoll a stone whispers to rods from dusk to dawn. Bring a relic, from level 30.',
     'Gulls going round and round with no shoal under them are following something. It has a bench on it.',

@@ -1,6 +1,7 @@
 import { FEN_OPEN, FEN_PARTS } from './fenGear.ts';
 import { FROST_PARTS } from './frostGear.ts';
 import type { Part, StockRules } from './gearTypes.ts';
+import { ORROWEN_PARTS } from './orrowenGear.ts';
 
 export const STOCK: StockRules = {
   level: 7,
@@ -16,6 +17,9 @@ export const STOCK: StockRules = {
  * from fish the book names, and one rare one. Every part is used by at least three
  * recipes, so that none is ever useless. `worth` is a fifth of the coins that fishing
  * for one brings, in the water that suits it.
+ *
+ * What is marked as `junk` comes besides those: a boot, a bent hook. It is Trash by its
+ * tier, one recipe has a use for it, and nothing that players already own ever became it.
  */
 export const PARTS: readonly Part[] = [
   // ---- Lanternquay
@@ -62,6 +66,15 @@ export const PARTS: readonly Part[] = [
     area: 'lanternquay',
     worth: 750,
     from: { by: 'area', every: 150 },
+  },
+  {
+    id: 'bent-hook',
+    name: 'Bent Hook',
+    description: 'Whatever bent it is still down there, and very pleased.',
+    area: 'lanternquay',
+    worth: 5,
+    junk: true,
+    from: { by: 'area', every: 30 },
   },
   // ---- Coral Steps
   {
@@ -145,6 +158,16 @@ export const PARTS: readonly Part[] = [
     worth: 900,
     from: { by: 'area', every: 150 },
   },
+  {
+    id: 'odd-boot',
+    name: 'Odd Boot',
+    description: 'A left one. It is always a left one.',
+    area: 'open-sea',
+    worth: 5,
+    junk: true,
+    from: { by: 'area', every: 30 },
+  },
   ...(FEN_OPEN ? FEN_PARTS : []),
   ...FROST_PARTS,
+  ...ORROWEN_PARTS,
 ];

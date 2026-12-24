@@ -93,7 +93,8 @@ function styleOf(looks: LookCatalogue, part: keyof LookCatalogue['styles'], id: 
  * colours painted in, so that a dressed character is about a dozen things to
  * draw however much they wear. The caller throws the shapes away. What a guild
  * gives wears the colours of the player's guild, by its `crest`. A `suit` is
- * gear against cold, storm or depth, which covers all but the face.
+ * gear against cold, storm or depth, which covers all but the face, or a sprig,
+ * which covers nothing.
  */
 export function dress(
   look: CharacterLook,
@@ -145,7 +146,9 @@ export function dress(
     }
   };
 
-  if (suit) {
+  // What is picked is worn behind an ear, with one's own clothes.
+  const isSprig = HAZARDS.gear.some(({ id, picked }) => id === suit && picked);
+  if (suit && !isSprig) {
     // Nothing of the clothes shows under it, nor hair under a hood. A beard has room in one, and none in a helmet.
     const isHelmet = HAZARDS.gear.find(({ id }) => id === suit)?.against === 'depth';
     put('head', { geometry: head(), colour: look.skin, scale: asBuilt, back: 0 });
@@ -168,6 +171,7 @@ export function dress(
   wear('head', `hat-${look.hat}`, { tint: look.hatColor, trim: look.hatTrim });
   wear('head', `glasses-${look.glasses}`, { tint: look.glassesColor });
   wear('head', `ears-${look.ears}`, { tint: look.earsColor });
+  if (isSprig) wear('head', `gear-${suit}-head`, {});
 
   const top = { tint: look.top, trim: look.topTrim };
   for (const limb of TOP_LIMBS) wear(limb, `topStyle-${look.topStyle}-${limb}`, top);
