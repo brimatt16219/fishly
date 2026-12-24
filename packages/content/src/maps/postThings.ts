@@ -27,8 +27,8 @@ export const POST_SPOTS: Readonly<Record<TownId, Pair>> = {
   'emberjaw-caldera': { mailbox: [4.9, 0.5, 37.9, 10], board: [-6.2, 0.5, 36.2, 10] },
   // On the shelf below the Boot.
   'frostspire-reach': { mailbox: [129.4, 0.5, 83.4, 45], board: [132, 0.5, 81.4, 45] },
-  // On the quay: one at the gap that the bell stands in, the other up the right side of the berth.
-  lashings: { mailbox: [-6.7, 0.8, 44.7, 0], board: [7, 0.8, 39.6, -45] },
+  // On the right of the quay, round the corner from each other.
+  lashings: { mailbox: [6.8, 0.8, 44.7, 0], board: [7, 0.8, 39.6, -45] },
   // Where the way comes in under the leaf.
   swelter: { mailbox: [-5.6, 1.05, 108.4, 10], board: [-3.4, 1.05, 104.8, -8] },
 };

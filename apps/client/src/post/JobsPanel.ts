@@ -19,6 +19,10 @@ const lead = (words: string) => ({ words, as: 'todo' as const });
 /** The XP of a job, after its coins at the right end. */
 const xpWords = ({ xp }: Pick<Job, 'xp'>): string => `${xp.toLocaleString('en-GB')}${KEPT_SPACE}XP`;
 
+/** Where a tag stands on the page: to take, in hand, out of reach, paid. */
+const rankOf = ({ state, lacks }: HungJob): number =>
+  state === 'paid' ? 3 : state === 'taken' ? 1 : lacks ? 2 : 0;
+
 /** Asks before something is given back, by whoever draws the row. */
 export interface DropJob {
   button: (words: string, press: () => void) => HTMLButtonElement;
@@ -151,7 +155,10 @@ export class JobsPanel extends ListPanel {
     switch (this.tab) {
       case 'board':
         if (this.hung?.at !== this.at) return [this.text('Reading the tags...')];
-        return this.hung.jobs.map((job) => this.hungRow(job));
+        // What one can take now stands first, and what is done with last.
+        return [...this.hung.jobs]
+          .sort((a, b) => rankOf(a) - rankOf(b))
+          .map((job) => this.hungRow(job));
       case 'hand':
         if (this.jobs.length === 0) {
           return [this.text('Nothing in hand. Take a tag off the board, or up to five.')];
