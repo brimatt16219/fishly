@@ -3,7 +3,15 @@ import { BAITS, BOBBERS, CHARMS, QUESTS, RODS } from '@fishly/content';
 import { describe, expect, it } from 'vitest';
 import { blownModel } from '../character/blownGlass';
 import { slotWords } from './BagPanel';
-import { baitWords, charmWords, earnWords, prizeWords, rodCoatWords, thingWords } from './gear';
+import {
+  baitWords,
+  charmWords,
+  earnWords,
+  landedWords,
+  prizeWords,
+  rodCoatWords,
+  thingWords,
+} from './gear';
 import { GEAR_COLORS, gearIcon } from './gearIcons';
 
 const bait = (id: string) => baitWords(BAITS.find((entry) => entry.id === id) ?? never(id));
@@ -13,6 +21,14 @@ const never = (id: string): never => {
 };
 
 describe('gear on the page', () => {
+  it('says what a rod has landed, and of special ones only if there are any', () => {
+    const record = { landed: 1214, special: 0, grams: 4200, fishId: 'dock-sprat' };
+    expect(landedWords(record)).toBe('1,214 landed. The heaviest: Dock Sprat, 4.20 kg');
+    expect(landedWords({ ...record, special: 3 })).toBe(
+      '1,214 landed, 3 of them special. The heaviest: Dock Sprat, 4.20 kg',
+    );
+  });
+
   it('has a picture for every bait and charm, in known colours', () => {
     for (const { id } of [...BAITS, ...CHARMS]) {
       const icon = gearIcon(id);

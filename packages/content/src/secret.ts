@@ -75,6 +75,7 @@ import { HUNT_SECRETS } from './secret/hunts.ts';
 import { KETTLE_ROCK_SECRETS } from './secret/kettleRock.ts';
 import { KITEHOOK_BLUFF_SECRETS } from './secret/kitehookBluff.ts';
 import { LANTERNQUAY_SECRETS } from './secret/lanternquay.ts';
+import { LASHINGS_SECRETS } from './secret/lashings.ts';
 import { DRIFTING_LIGHTS } from './secret/lights.ts';
 import { LONG_LEGS_SECRETS } from './secret/longLegs.ts';
 import { LOW_HARBOUR_SECRETS } from './secret/lowHarbour.ts';
@@ -101,6 +102,7 @@ import { SKYGLASS_FLATS_SECRETS } from './secret/skyglassFlats.ts';
 import { SLAGWATER_CUT_SECRETS } from './secret/slagwaterCut.ts';
 import { SNUFFED_LIGHT_SECRETS } from './secret/snuffedLight.ts';
 import { STOPCLOCK_SECRETS } from './secret/stopclock.ts';
+import { SWELTER_SECRETS } from './secret/swelter.ts';
 import { WEATHER_ODDS } from './secret/weather.ts';
 import { WEIGHHOUSE_SECRETS } from './secret/weighhouse.ts';
 import { WHISTLING_ARCHES_SECRETS } from './secret/whistlingArches.ts';
@@ -162,6 +164,7 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...MISTMERE_FEN_SECRETS,
   ...EMBERJAW_CALDERA_SECRETS,
   ...FROSTSPIRE_REACH_SECRETS,
+  ...SWELTER_SECRETS,
   ...ROOM_BELOW_SECRETS,
   ...SCULLERY_SECRETS,
   ...MISTMERE_WITHIN_SECRETS,
@@ -174,6 +177,7 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...LONG_LEGS_SECRETS,
   ...MOTHWICK_WOOD_SECRETS,
   ...QUARTERHOLM_SECRETS,
+  ...LASHINGS_SECRETS,
   ...WHISTLING_ARCHES_SECRETS,
   ...DAWDLER_SECRETS,
   ...DRIZZLE_END_SECRETS,

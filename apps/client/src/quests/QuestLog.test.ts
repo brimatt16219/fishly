@@ -144,6 +144,7 @@ describe('what the room has said of quests', () => {
       step: stepAt('the-shy-pond', 1),
       goal: stepAt('the-shy-pond', 1).goal,
       followed: false,
+      mayGiveUp: true,
     });
     log.follow(undefined);
     expect(listed().map(([id]) => id)).toEqual([
@@ -256,6 +257,19 @@ describe('what a new list says has just happened', () => {
     const beds = page();
     beds.tell([at('three-cuttings', 0, { found: ['near', 'far'] })]);
     expect(newsOf(beds.tell([at('three-cuttings', 1)])).seen).toEqual(['three-cuttings/middle']);
+  });
+
+  it('is nothing when a quest is given up, and it may be taken again as new', () => {
+    const { log, tell } = page('what-the-tide-took');
+    tell([at('what-the-tide-took', 0, { found: ['west'] }), at('a-good-axe')]);
+    expect(log.underWay().map(({ mayGiveUp }) => mayGiveUp)).toEqual([true, true]);
+    expect(newsOf(tell([at('a-good-axe')]))).toEqual(nothing);
+    // What is left is followed in its place, and Nell has it to offer again.
+    expect(log.followed).toBe('a-good-axe');
+    expect(log.mark('nell')).toBe('offer');
+    expect(newsOf(tell([at('a-good-axe'), at('what-the-tide-took')])).taken).toEqual([
+      'what-the-tide-took',
+    ]);
   });
 
   it('is nothing when a step or a quest ends in any other way', () => {

@@ -12,6 +12,7 @@ import { SUNK_LAMPS } from './past.ts';
 import { BELLOWS_QUESTS } from './places/bellowsFolk.ts';
 import { EMBER_QUESTS } from './places/emberQuests.ts';
 import { FAR_QUESTS } from './places/farQuests.ts';
+import { LASHINGS_QUESTS } from './places/lashingsQuests.ts';
 import { LOOKOUT_QUESTS } from './places/lookout.ts';
 import { ISLES_QUESTS } from './places/midwayQuests.ts';
 import { NEAR_QUESTS } from './places/nearQuests.ts';
@@ -19,6 +20,7 @@ import { QUARTERHOLM_QUESTS } from './places/quarterholmGives.ts';
 import { SLAGWATER_QUESTS } from './places/slagwaterFolk.ts';
 import { TRADE_QUESTS } from './places/tradeQuests.ts';
 import { ROOM_BELOW, SEA } from './sea.ts';
+import { SWELTER_QUESTS } from './swelterFolk.ts';
 import type { Passage, Puzzle, Quest, RequestRules } from './types.ts';
 
 // ------------------------------------------------------------ Mistmere Fen
@@ -322,6 +324,8 @@ export const QUESTS: readonly Quest[] = [
     name: 'A Light That Answers',
     kind: 'chain',
     giver: 'morwen',
+    // The mist knows the lantern from the moment it is lit.
+    keepsFrom: 2,
     needs: { visited: 'coral-steps' },
     soon: 'There is a light in the west I mean to ask about. Come by again when you have seen Coral Steps.',
     ask: [
@@ -1080,12 +1084,14 @@ export const QUESTS: readonly Quest[] = [
   },
   ...NEAR_QUESTS,
   ...QUARTERHOLM_QUESTS,
+  ...LASHINGS_QUESTS,
   ...FAR_QUESTS,
   ...SLAGWATER_QUESTS,
   ...BELLOWS_QUESTS,
   ...EMBER_QUESTS,
   ...CALDERA_QUESTS,
   ...FROST_QUESTS,
+  ...SWELTER_QUESTS,
   ...EAR_QUESTS,
   ...TRADE_QUESTS,
   ...NOTICING_QUESTS,
@@ -1232,6 +1238,17 @@ export const REQUESTS: RequestRules = {
 };
 
 /** The way down from the pond into the Room Below, and up again. */
+/**
+ * What a giver says to whoever gives up what they had asked for. Anybody may say
+ * any of them: they are asked again as if for the first time.
+ */
+export const GIVEN_UP: readonly string[] = [
+  'No harm done. Come and ask me again some time.',
+  'Put it down, then. It will still be there tomorrow.',
+  'As you like. If you think better of it, you know where I am.',
+  'Then it waits a little longer. It is good at that.',
+];
+
 export const PASSAGES: readonly Passage[] = [
   {
     id: 'step-down',

@@ -1,8 +1,21 @@
 import { FISH, RARITIES } from '@fishly/content';
 import { describe, expect, it } from 'vitest';
-import { readBagRequest, sellable, withinReach } from './bag';
+import { readBagRequest, sellable, withinReach, withLanded } from './bag';
 
 const ITEM = '0f8fad5b-d9cb-469f-a165-70867728950e';
+
+describe('what a rod has landed', () => {
+  it('counts every fish, the special ones among them, and keeps the heaviest', () => {
+    expect(withLanded(undefined, [])).toBeUndefined();
+    const first = withLanded(undefined, [{ fishId: 'dock-sprat', grams: 60 }]);
+    expect(first).toEqual({ landed: 1, special: 0, grams: 60, fishId: 'dock-sprat' });
+    const more = withLanded(first, [
+      { fishId: 'pier-darter', grams: 300, coat: 'mossback' },
+      { fishId: 'dock-sprat', grams: 40, shiny: true, blessed: true },
+    ]);
+    expect(more).toEqual({ landed: 3, special: 2, grams: 300, fishId: 'pier-darter' });
+  });
+});
 
 describe('readBagRequest', () => {
   it('reads each request the bag accepts, and keeps nothing extra', () => {

@@ -27,7 +27,10 @@ export const VOLUME_TOP = 10;
 export interface Settings {
   textSize: TextSize;
   reeling: Reeling;
-  /** The bite mark stays lit instead of blinking. */
+  /**
+   * Nothing flashes or shakes: no flash, no jolt and no lightning over the picture, auras
+   * that go slowly, and a bite mark that stays lit. It began with that mark, hence its name.
+   */
   lessFlashing: boolean;
   /** At the helm the picture shows more of the sea. */
   wideHelm: boolean;
@@ -63,8 +66,10 @@ export const SETTINGS_STORE = 'fishly.settings';
 /**
  * Reads what was stored. Anything missing, unknown or damaged falls back to
  * the default, one setting at a time, so a bad value never stops the game.
+ * `wantsLessMotion` is what the browser was told by whoever uses it: it holds
+ * until they have chosen here.
  */
-export function readSettings(stored: string | null): Settings {
+export function readSettings(stored: string | null, wantsLessMotion = false): Settings {
   let found: Record<string, unknown> = {};
   try {
     const parsed: unknown = stored ? JSON.parse(stored) : {};
@@ -82,7 +87,9 @@ export function readSettings(stored: string | null): Settings {
     textSize: textSize ?? DEFAULT_SETTINGS.textSize,
     reeling: reeling ?? DEFAULT_SETTINGS.reeling,
     lessFlashing:
-      typeof found.lessFlashing === 'boolean' ? found.lessFlashing : DEFAULT_SETTINGS.lessFlashing,
+      typeof found.lessFlashing === 'boolean'
+        ? found.lessFlashing
+        : wantsLessMotion || DEFAULT_SETTINGS.lessFlashing,
     wideHelm: typeof found.wideHelm === 'boolean' ? found.wideHelm : DEFAULT_SETTINGS.wideHelm,
     firstLanding: firstLanding ?? DEFAULT_SETTINGS.firstLanding,
     sightings: sightings ?? DEFAULT_SETTINGS.sightings,

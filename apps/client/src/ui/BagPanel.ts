@@ -71,11 +71,20 @@ import { wornLines } from './altarWords';
 import { BIRD_PICTURE } from './BirdPanel';
 import { nextSort, reachWords, SORT_NAMES, type Sort, someOf, sorted, stepReach } from './bagList';
 import { trapWords } from './benchWords';
-import { baitWords, boatWords, charmWords, earnWords, rodCoatWords, rodLine } from './gear';
+import { coinCount, type Kept } from './GameWindow';
+import {
+  baitWords,
+  boatWords,
+  charmWords,
+  earnWords,
+  landedWords,
+  rodCoatWords,
+  rodLine,
+} from './gear';
 import { darkIcon, gearIcon } from './gearIcons';
-import { coins, ListPanel } from './ListPanel';
+import { coins, type ListPage, ListPanel, type Row } from './ListPanel';
 import { comesFrom } from './pouchWords';
-import { rateFish } from './rarity';
+import type { TabPicture } from './tabPictures';
 import { trapLines, trapName } from './trapWords';
 import { gearOpens, gearWays } from './weatherWords';
 
@@ -127,18 +136,22 @@ const TABS: Record<BagMode, readonly Tab[]> = {
   dock: ['boats'],
   weather: ['weather'],
 };
-const TAB_NAMES: Record<Tab, string> = {
-  fish: 'Fish',
-  rods: 'Rods',
-  bait: 'Bait',
-  bobbers: 'Bobbers',
-  charms: 'Charms',
-  parts: 'Parts',
-  traps: 'Traps',
-  bags: 'Bags',
-  boats: 'Boats',
-  weather: 'Weather',
+const TAB_LOOKS: Record<Tab, { name: string; picture: TabPicture }> = {
+  fish: { name: 'Fish', picture: 'fish' },
+  rods: { name: 'Rods', picture: 'rods' },
+  bait: { name: 'Bait', picture: 'bait' },
+  bobbers: { name: 'Bobbers', picture: 'bobbers' },
+  charms: { name: 'Charms', picture: 'charms' },
+  parts: { name: 'Parts', picture: 'parts' },
+  traps: { name: 'Traps', picture: 'traps' },
+  bags: { name: 'Bags', picture: 'bags' },
+  boats: { name: 'Boats', picture: 'boats' },
+  weather: { name: 'Weather gear', picture: 'weather' },
 };
+const opensAt = (level: number): { words: string; as: 'todo' } => ({
+  words: `Opens at level ${level}`,
+  as: 'todo',
+});
 
 export interface BagPanelOptions {
   /** Sends a request to the room, which answers with a new bag. */
@@ -201,7 +214,7 @@ export interface BagPanelOptions {
 
 const PROBLEMS: Record<BagProblem, string> = {
   away: 'Stand closer to do that.',
-  favourite: 'That fish is a favourite. Unmark it first.',
+  favourite: 'That fish has your star. Take that off first.',
   coins: 'Not enough coins.',
   level: 'Your level is too low for that.',
   owned: 'You already have that.',
@@ -287,6 +300,7 @@ export class BagPanel extends ListPanel {
   /** Turns to a tab of what is open. */
   turnTo(tab: Tab): void {
     this.tab = tab;
+    this.fromTop();
     this.render();
   }
 
@@ -306,77 +320,85 @@ export class BagPanel extends ListPanel {
     this.say(PROBLEMS[problem]);
   }
 
-  protected override draw(): void {
-    const bag = this.bag;
-    const top = this.heading(this.shop?.name ?? TITLES[this.mode]);
-    this.panel.append(top);
-    if (!bag) {
-      this.panel.append(this.text('Not connected to the game server.'));
-      this.panel.append(this.actions(this.button('Close', () => this.close())));
-      return;
-    }
-    if (this.tab === 'fish' && bag.fish.length > 1 && !this.asking) top.append(this.sortButton());
-    const boats = this.tab === 'boats' || this.mode === 'weather';
-    this.panel.append(
-      this.text(
-        `${boats ? '' : `${bag.fish.length} of ${bag.capacity} fish   `}${coins(bag.coins)}`,
-        'summary',
-      ),
-    );
-    // Not every tackle shop sells bags.
-    const shown = TABS[this.mode].filter((id) => id !== 'bags' || this.shop?.bags);
-    if (shown.length > 1) {
-      this.panel.append(
-        this.tabs(shown, TAB_NAMES, this.tab, (id) => {
+  protected override get kept(): Kept {
+    return {
+      tabs: this.shownTabs.length > 1,
+      line: true,
+      ...(this.mode === 'merchant' && { pinned: 'max(48px, 2.5em)' }),
+    };
+  }
+
+  /** The tabs of what is open. Not every tackle shop sells bags. */
+  private get shownTabs(): readonly Tab[] {
+    return TABS[this.mode].filter((id) => id !== 'bags' || this.shop?.bags);
+  }
+
+  protected override draw(): ListPage {
+    const { bag } = this;
+    const place = this.shop?.name ?? TITLES[this.mode];
+    if (!bag) return { title: place, body: [this.text('Not connected to the game server.')] };
+    const hasTabs = this.shownTabs.length > 1;
+    const isOfFish = this.tab !== 'boats' && this.mode !== 'weather';
+    const worn = slotWords(bag.worn.length, this.options.level());
+    return {
+      title: hasTabs ? TAB_LOOKS[this.tab].name : place,
+      of: hasTabs ? place : undefined,
+      beside: this.tab === 'fish' && bag.fish.length > 1 ? this.sortButton() : undefined,
+      tabs: this.turns(
+        this.shownTabs.map((id) => ({ id, ...TAB_LOOKS[id] })),
+        this.tab,
+        (id) => {
           this.tab = id;
-        }),
-      );
-    }
-
-    if (this.asking) {
-      this.drawAsking(this.asking);
-      return;
-    }
-
-    const list = document.createElement('div');
-    list.className = 'list';
-    list.append(...this.rows(bag));
-    if (this.tab === 'charms') {
-      this.panel.append(this.text(slotWords(bag.worn.length, this.options.level()), 'hint'));
-    }
-    this.panel.append(list);
-    const hint = this.hint(bag);
-    // Rods take many lines each: what is said of them goes under the last one, to leave them the room.
-    if (hint && !this.note)
-      (this.tab === 'rods' ? list : this.panel).append(this.text(hint, 'hint'));
-    if (this.note) this.panel.append(this.text(this.note, 'warning'));
-
-    const buttons: HTMLButtonElement[] = [];
-    if (this.mode === 'merchant') {
-      if (bag.fish.length > 0) this.panel.append(this.reachStepper());
-      const { upTo } = this;
-      const selling = sellable(bag.fish, upTo, { fish: FISH, rarities: RARITIES });
-      const total = selling.reduce((sum, fish) => sum + fish.value, 0);
-      const all = this.button(
-        selling.length > 0 ? `Sell ${selling.length} for ${coins(total)}` : 'Nothing to sell',
-        () => {
-          const go = (): void =>
-            this.options.request(upTo ? { type: 'sellAll', upTo } : { type: 'sellAll' });
-          // The dearest are the ones named.
-          const rare = sorted(selling.filter(asksFirst), 'value');
-          if (rare.length === 0) return go();
-          this.ask(
-            `Sell ${selling.length} fish, including ${someOf(rare.map(fishName))}, for ${coins(total)}?`,
-            go,
-          );
         },
-      );
-      all.className = 'go';
-      all.disabled = selling.length === 0;
-      buttons.push(all);
-    }
-    buttons.push(this.button('Close', () => this.close()));
-    this.panel.append(this.actions(...buttons));
+      ),
+      line:
+        this.tab === 'charms'
+          ? worn
+          : isOfFish
+            ? `${bag.fish.length} of ${bag.capacity} fish`
+            : undefined,
+      purse: bag.coins,
+      pinned: this.mode === 'merchant' ? this.reachStepper() : undefined,
+      body: this.rows(bag),
+      hint: this.hint(bag),
+      ...this.sidesOf(),
+      foot: [...(this.mode === 'merchant' ? [this.sellAllButton(bag)] : []), this.closing()],
+    };
+  }
+
+  /** What the rows of a tab keep room for, whatever of it there is at the moment. */
+  private sidesOf(): Pick<ListPage, 'sides' | 'packed'> {
+    if (this.tab === 'fish') return { sides: this.mode === 'merchant' ? 2 : 3 };
+    if (this.tab === 'parts') return { sides: 0 };
+    if (this.tab === 'bait') return { sides: 1, packed: this.isShop };
+    if (this.tab === 'traps') return { sides: 2 };
+    return { sides: 1 };
+  }
+
+  private get isShop(): boolean {
+    return this.mode === 'shop' || this.mode === 'bait';
+  }
+
+  private sellAllButton(bag: BagView): HTMLButtonElement {
+    const { upTo } = this;
+    const selling = sellable(bag.fish, upTo, { fish: FISH, rarities: RARITIES });
+    const total = selling.reduce((sum, fish) => sum + fish.value, 0);
+    const all = this.goButton(
+      selling.length > 0 ? `Sell ${selling.length} for ${coins(total)}` : 'Nothing to sell',
+      () => {
+        const go = (): void =>
+          this.options.request(upTo ? { type: 'sellAll', upTo } : { type: 'sellAll' });
+        // The dearest are the ones named.
+        const rare = sorted(selling.filter(asksFirst), 'value');
+        if (rare.length === 0) return go();
+        this.ask(
+          `Sell ${selling.length} fish, including ${someOf(rare.map(fishName))}, for ${coins(total)}?`,
+          go,
+        );
+      },
+    );
+    all.disabled = selling.length === 0;
+    return all;
   }
 
   /** Steps the list through its orders, starting again from the top. */
@@ -394,40 +416,27 @@ export class BagPanel extends ListPanel {
 
   /** Chooses which fish the Sell button takes. */
   private reachStepper(): HTMLElement {
-    const step = (by: 1 | -1, words: string): HTMLButtonElement => {
-      const button = this.button(by < 0 ? '<' : '>', () => {
+    return this.stepper(
+      reachWords(this.upTo),
+      { before: 'Sell the choice before', after: 'Sell the next choice' },
+      (by) => {
         this.upTo = stepReach(this.upTo, by);
         this.note = '';
         this.render();
-      });
-      button.setAttribute('aria-label', words);
-      return button;
-    };
-    const box = document.createElement('div');
-    box.className = 'stepper';
-    const words = this.text(reachWords(this.upTo));
-    words.setAttribute('aria-live', 'polite');
-    box.append(step(-1, 'Sell the choice before'), words, step(1, 'Sell the next choice'));
-    return box;
+      },
+    );
   }
 
-  private fishRow(fish: BagFish): HTMLElement {
-    const row = document.createElement('div');
-    row.className = 'item fish';
+  private fishRow(fish: BagFish): Row {
     const name = fishName(fish);
-    const words = document.createElement('div');
-    words.className = 'words';
-    words.append(
-      rateFish(this.text(fish.favourite ? `* ${name}` : name, 'name'), fish.fishId),
-      this.text(`${formatWeight(fish.grams)}   ${coins(fish.value)}`, 'detail'),
-      ...(fish.catcher === undefined ? [] : [this.text(`Caught by ${fish.catcher}`, 'detail')]),
-    );
-    const favourite = this.button(fish.favourite ? 'Unmark' : 'Favourite', () =>
-      this.options.request({ type: 'favourite', itemId: fish.id, on: !fish.favourite }),
+    const favourite = this.pictureButton(
+      fish.favourite ? 'star' : 'star-off',
+      fish.favourite ? 'No star' : 'Star',
+      () => this.options.request({ type: 'favourite', itemId: fish.id, on: !fish.favourite }),
     );
     favourite.setAttribute('aria-pressed', String(fish.favourite));
     favourite.setAttribute('aria-label', `Favourite ${name}`);
-    row.append(words, favourite);
+    const buttons = [favourite];
     if (this.mode === 'merchant') {
       const sell = this.button('Sell', () => {
         const go = (): void => this.options.request({ type: 'sell', itemId: fish.id });
@@ -436,25 +445,34 @@ export class BagPanel extends ListPanel {
       });
       sell.disabled = fish.favourite;
       sell.setAttribute('aria-label', `Sell ${name}`);
-      row.append(sell);
+      buttons.push(sell);
     } else {
-      const release = this.button('Let go', () => {
+      const release = this.pictureButton('let-go', 'Let go', () => {
         this.ask(`Let ${name} go? You get nothing for it.`, () =>
           this.options.request({ type: 'release', itemId: fish.id }),
         );
       });
       release.disabled = fish.favourite;
       release.setAttribute('aria-label', `Let ${name} go`);
-      const show = this.button('Show', () => this.options.show(fish.id));
+      const show = this.pictureButton('show', 'Show', () => this.options.show(fish.id));
       show.setAttribute('aria-label', `Hold up ${name}`);
-      row.append(show, release);
+      buttons.push(show, release);
     }
-    return row;
+    return {
+      key: fish.id,
+      name,
+      fishId: fish.fishId,
+      count: coinCount(fish.value),
+      details: [
+        formatWeight(fish.grams),
+        ...(fish.catcher === undefined ? [] : [`Caught by ${fish.catcher}`]),
+      ],
+      buttons,
+    };
   }
 
   /** What the tab in hand lists. */
-  private rows(bag: BagView): HTMLElement[] {
-    const inShop = this.mode === 'shop' || this.mode === 'bait';
+  private rows(bag: BagView): (Row | HTMLElement)[] {
     switch (this.tab) {
       case 'fish':
         return bag.fish.length === 0
@@ -462,10 +480,10 @@ export class BagPanel extends ListPanel {
           : sorted(bag.fish, this.sort).map((fish) => this.fishRow(fish));
       case 'rods':
         return RODS.filter((rod) =>
-          inShop ? rod.soldIn === this.shop?.wares : bag.rods.includes(rod.id),
+          this.isShop ? rod.soldIn === this.shop?.wares : bag.rods.includes(rod.id),
         ).map((rod) => this.rodRow(rod, bag));
       case 'bait': {
-        if (inShop) {
+        if (this.isShop) {
           return BAITS.filter((bait) => bait.soldIn !== null).map((bait) =>
             this.baitRow(bait, bag),
           );
@@ -477,7 +495,7 @@ export class BagPanel extends ListPanel {
       }
       case 'bobbers':
         return BOBBERS.filter((bobber) =>
-          inShop
+          this.isShop
             ? bobber.soldIn === this.shop?.wares
             : // There are hundreds to blow at the kiln, and only the player's own are worth a row.
               bag.bobbers.includes(bobber.id) || (bobber.earn !== undefined && !bobber.blown),
@@ -504,7 +522,7 @@ export class BagPanel extends ListPanel {
         // At a merchant, the choice of what to sell says it.
         return bag.fish.length === 0 || this.mode === 'merchant'
           ? undefined
-          : 'Mark a fish as a favourite to keep it from being sold.';
+          : 'A star keeps a fish from being sold.';
       case 'bait':
         return 'A bite takes one piece. Pulling in before a bite keeps it.';
       case 'bobbers':
@@ -528,48 +546,60 @@ export class BagPanel extends ListPanel {
     }
   }
 
-  private rodRow(rod: Rod, bag: BagView): HTMLElement {
+  private rodRow(rod: Rod, bag: BagView): Row {
+    const record = bag.landedWith[rod.id];
     const picture = this.modelPicture(this.options.rod(rod.id), ROD_PICTURE);
+    // What it does before what is told of it: a row has room for little.
     const does = [
-      rod.description,
       rodLine(rod),
       ...rodCoatWords(rod),
       ...wornLines(bag.enchants[rod.id]),
+      ...(record ? [landedWords(record)] : []),
+      rod.description,
     ];
     if (bag.rods.includes(rod.id)) {
       const use = (): void => this.options.equip(rod.id);
       const inUse = this.options.rodInUse() === rod.id;
-      return this.row(picture, rod.name, does, this.useButton(rod.name, inUse, use));
+      return {
+        picture,
+        name: rod.name,
+        details: does,
+        buttons: [this.useButton(rod.name, inUse, use)],
+      };
     }
-    const name = `${rod.name}   ${coins(rod.price)}`;
     const deed = deedFor(rod.id, QUESTS);
     const todo = this.stillToDo(rod, deed);
     if (todo.length > 0) {
-      const row = this.lockedRow(picture, name, does);
-      // Before what it can do: this is what there is to do about it.
-      row.querySelector('.name')?.after(...todo.map((line) => this.text(line, 'todo')));
+      const buttons: HTMLElement[] = [];
       if (deed && this.options.quests.canLead(deed.id)) {
         const show = this.button('Show me', () => {
           this.close();
           this.options.quests.lead(deed.id);
         });
         show.setAttribute('aria-label', `Show me the way to ${deed.name}`);
-        // On a line of its own, as there is a good deal to read beside it.
-        const line = document.createElement('div');
-        line.className = 'packs';
-        line.append(show);
-        row.append(line);
+        buttons.push(show);
       }
-      return row;
+      return {
+        picture,
+        name: rod.name,
+        count: coinCount(rod.price),
+        // Before what it can do: this is what there is to do about it.
+        details: [...todo.map((words) => ({ words, as: 'todo' as const })), ...does],
+        buttons,
+        locked: true,
+      };
     }
-    return this.row(
+    return {
       picture,
-      name,
-      does,
-      this.buyButton('Buy', rod.name, rod.price, () =>
-        this.options.request({ type: 'buy', rodId: rod.id }),
-      ),
-    );
+      name: rod.name,
+      count: coinCount(rod.price),
+      details: does,
+      buttons: [
+        this.buyButton('Buy', rod.name, rod.price, () =>
+          this.options.request({ type: 'buy', rodId: rod.id }),
+        ),
+      ],
+    };
   }
 
   /** What a rod still asks for beside its coins, each in a line of its own. */
@@ -589,70 +619,80 @@ export class BagPanel extends ListPanel {
   }
 
   /** Fishing with nothing on the hook. */
-  private bareHookRow(bag: BagView): HTMLElement {
-    return this.row(
-      undefined,
-      'No bait',
-      ['Keep it for later'],
-      this.useButton('no bait', bag.bait === null, () =>
-        this.options.request({ type: 'bait', baitId: null }),
-      ),
-    );
+  private bareHookRow(bag: BagView): Row {
+    return {
+      name: 'No bait',
+      details: ['Keep it for later'],
+      buttons: [
+        this.useButton('no bait', bag.bait === null, () =>
+          this.options.request({ type: 'bait', baitId: null }),
+        ),
+      ],
+    };
   }
 
-  private baitRow(bait: Bait, bag: BagView): HTMLElement {
+  private baitRow(bait: Bait, bag: BagView): Row {
     const held = bag.baits.find((entry) => entry.id === bait.id)?.count ?? 0;
-    const have = held > 0 ? `   x${held}` : '';
-    const does = [bait.description, baitWords(bait)];
+    const does = [baitWords(bait), bait.description];
     const use = this.useButton(bait.name, bag.bait === bait.id, () =>
       this.options.request({ type: 'bait', baitId: bait.id }),
     );
+    const { name } = bait;
     const picture = this.icon(bait.id);
-    if (this.mode !== 'shop' && this.mode !== 'bait') {
-      return this.row(picture, `${bait.name}${have}`, does, use);
-    }
-    const name = `${bait.name}   ${coins(bait.price)}${have}`;
+    if (!this.isShop) return { picture, name, count: `x${held}`, details: does, buttons: [use] };
     if (this.options.level() < bait.level) {
-      return this.lockedRow(picture, name, [...does, `Opens at level ${bait.level}`]);
+      const why = this.text(`Opens at level ${bait.level}`, 'why');
+      const count = coinCount(bait.price);
+      return { picture, name, count, details: does, packs: [why], locked: true };
     }
-    const packs = document.createElement('div');
-    packs.className = 'packs';
-    for (const count of BAIT_PACKS) {
-      const buy = this.buyButton(`Buy ${count}`, `${count} ${bait.name}`, bait.price * count, () =>
-        this.options.request({ type: 'buyBait', baitId: bait.id, count }),
-      );
-      if (held + count > MOST_BAIT) buy.disabled = true;
-      packs.append(buy);
-    }
-    if (held > 0) packs.append(use);
-    return this.row(picture, name, does, packs);
+    if (held === 0) use.disabled = true;
+    const have = `You have ${held}`;
+    return {
+      picture,
+      name,
+      count: coinCount(bait.price),
+      details: held > 0 ? [have, ...does] : does,
+      packs: [
+        ...BAIT_PACKS.map((count) => {
+          const buy = this.buyButton(
+            `Buy ${count}`,
+            `${count} ${bait.name}`,
+            bait.price * count,
+            () => this.options.request({ type: 'buyBait', baitId: bait.id, count }),
+          );
+          if (held + count > MOST_BAIT) buy.disabled = true;
+          return buy;
+        }),
+        use,
+      ],
+    };
   }
 
-  private bobberRow(bobber: Bobber, bag: BagView): HTMLElement {
+  private bobberRow(bobber: Bobber, bag: BagView): Row {
     const picture = this.modelPicture(this.options.bobber(bobber.id), BOBBER_PICTURE);
+    const { name, description } = bobber;
     if (bag.bobbers.includes(bobber.id)) {
-      return this.row(
-        picture,
-        bobber.name,
-        [bobber.description],
-        this.useButton(bobber.name, bag.bobber === bobber.id, () =>
-          this.options.request({ type: 'bobber', bobberId: bobber.id }),
-        ),
+      const use = this.useButton(name, bag.bobber === bobber.id, () =>
+        this.options.request({ type: 'bobber', bobberId: bobber.id }),
       );
+      return { picture, name, details: [description], buttons: [use] };
     }
-    if (bobber.earn) return this.toEarn(picture, bobber.name, [bobber.description], bobber.earn);
-    return this.row(
+    if (bobber.earn) return this.toEarn(picture, name, [description], bobber.earn);
+    return {
       picture,
-      `${bobber.name}   ${coins(bobber.price)}`,
-      [bobber.description],
-      this.buyButton('Buy', bobber.name, bobber.price, () =>
-        this.options.request({ type: 'buyBobber', bobberId: bobber.id }),
-      ),
-    );
+      name,
+      count: coinCount(bobber.price),
+      details: [description],
+      buttons: [
+        this.buyButton('Buy', name, bobber.price, () =>
+          this.options.request({ type: 'buyBobber', bobberId: bobber.id }),
+        ),
+      ],
+    };
   }
 
   /** The player's own boats first, then at a boatyard those for sale and those to earn. */
-  private boatRows(bag: BagView): HTMLElement[] {
+  private boatRows(bag: BagView): (Row | HTMLElement)[] {
     const mine = BOATS.filter((boat) => bag.boats.includes(boat.id));
     if (this.mode !== 'boatyard') {
       return mine.length === 0
@@ -668,72 +708,67 @@ export class BagPanel extends ListPanel {
     );
   }
 
-  private boatRow(boat: Boat, bag: BagView): HTMLElement {
+  private boatRow(boat: Boat, bag: BagView): Row {
     const picture = this.modelPicture(this.options.boat(boat.id), BOAT_PICTURE);
-    const does = [boat.description, boatWords(boat)];
+    const { name } = boat;
+    const does = [boatWords(boat), boat.description];
     if (bag.boats.includes(boat.id)) {
       const out = this.options.boatOut() === boat.id;
-      const call = this.button(out ? 'Bring here' : 'Call', () => this.options.callBoat(boat.id));
-      call.setAttribute('aria-label', `Call the ${boat.name}`);
-      call.classList.add('go');
-      return this.row(picture, boat.name, does, call);
+      const call = this.goButton(out ? 'Bring here' : 'Call', () => this.options.callBoat(boat.id));
+      call.setAttribute('aria-label', `Call the ${name}`);
+      return { picture, name, details: does, buttons: [call] };
     }
-    if (boat.earn) return this.toEarn(picture, boat.name, does, boat.earn);
-    const name = `${boat.name}   ${coins(boat.price)}`;
+    if (boat.earn) return this.toEarn(picture, name, does, boat.earn);
+    const count = coinCount(boat.price);
     if (this.options.level() < boat.level) {
-      return this.lockedRow(picture, name, [...does, `Opens at level ${boat.level}`]);
+      return { picture, name, count, details: [opensAt(boat.level), ...does], locked: true };
     }
-    const buy = this.buyButton('Buy', boat.name, boat.price, () => {
-      this.ask(`Buy the ${boat.name} for ${coins(boat.price)}?`, () =>
+    const buy = this.buyButton('Buy', name, boat.price, () => {
+      this.ask(`Buy the ${name} for ${coins(boat.price)}?`, () =>
         this.options.request({ type: 'buyBoat', boatId: boat.id }),
       );
     });
-    return this.row(picture, name, does, buy);
+    return { picture, name, count, details: does, buttons: [buy] };
   }
 
   /** The bag in use, the next to buy, and those after it. Outgrown ones are left out. */
-  private bagRows(bag: BagView): HTMLElement[] {
+  private bagRows(bag: BagView): Row[] {
     const mine = BAGS.findIndex((size) => size.id === bag.bagId);
     return BAGS.slice(Math.max(mine, 0)).map((size, ahead, sizes) =>
       ahead === 0
-        ? this.row(undefined, size.name, [`Holds ${size.holds} fish   In use`])
+        ? { name: size.name, details: [`Holds ${size.holds} fish`, 'In use'] }
         : this.largerBagRow(size, ahead > 1 ? sizes[ahead - 1] : undefined),
     );
   }
 
   /** A bag not bought yet. `after`: another that has to be bought before it. */
-  private largerBagRow(size: BagSize, after: BagSize | undefined): HTMLElement {
+  private largerBagRow(size: BagSize, after: BagSize | undefined): Row {
+    const { name, price } = size;
     const holds = `Holds ${size.holds} fish`;
-    const name = `${size.name}   ${coins(size.price)}`;
-    const waits =
-      this.options.level() < size.level
-        ? `Opens at level ${size.level}`
-        : after && `After the ${after.name}`;
-    if (waits) {
-      return this.lockedRow(undefined, name, [holds, waits]);
+    const count = coinCount(price);
+    if (this.options.level() < size.level) {
+      return { name, count, details: [opensAt(size.level), holds], locked: true };
     }
-    return this.row(
-      undefined,
-      name,
-      [holds],
-      this.buyButton('Buy', size.name, size.price, () =>
-        this.options.request({ type: 'buyBag', bagId: size.id }),
-      ),
+    if (after) return { name, count, details: [holds, `After the ${after.name}`], locked: true };
+    const buy = this.buyButton('Buy', name, price, () =>
+      this.options.request({ type: 'buyBag', bagId: size.id }),
     );
+    return { name, count, details: [holds], buttons: [buy] };
   }
 
-  private charmRow(charm: Charm, bag: BagView): HTMLElement {
+  private charmRow(charm: Charm, bag: BagView): Row {
     const picture = this.icon(charm.id);
-    const does = [charm.description, charmWords(charm)];
-    if (!bag.charms.includes(charm.id)) return this.toEarn(picture, charm.name, does, charm.earn);
+    const { name } = charm;
+    const does = [charmWords(charm), charm.description];
+    if (!bag.charms.includes(charm.id)) return this.toEarn(picture, name, does, charm.earn);
     const on = bag.worn.includes(charm.id);
     const wear = this.button(on ? 'Take off' : 'Wear', () =>
       this.options.request({ type: 'charm', charmId: charm.id, on: !on }),
     );
-    wear.setAttribute('aria-label', `${on ? 'Take off' : 'Wear'} ${charm.name}`);
+    wear.setAttribute('aria-label', `${on ? 'Take off' : 'Wear'} ${name}`);
     if (on) wear.classList.add('go');
     else wear.disabled = bag.worn.length >= charmSlots(this.options.level(), LEVELS);
-    return this.row(picture, charm.name, does, wear);
+    return { picture, name, details: does, buttons: [wear] };
   }
 
   /** The bait that goes into the next trap, if there is still any of it. */
@@ -743,34 +778,38 @@ export class BagPanel extends ListPanel {
   }
 
   /** The diving bird, for whoever has one: it is seen to in a panel of its own. */
-  private birdRow(): HTMLElement[] {
+  private birdRow(): Row[] {
     const { bird } = this.options;
     const own = bird?.view();
     if (!bird || own?.has !== 'own') return [];
-    const see = this.button('See to it', () => bird.open());
-    const picture = this.modelPicture(bird.picture(own.look), BIRD_PICTURE);
-    const words = own.out ? restWords(own, BIRD.dives) : 'At home';
-    return [this.row(picture, own.name || 'The plummet', [words], see)];
+    return [
+      {
+        picture: this.modelPicture(bird.picture(own.look), BIRD_PICTURE),
+        name: own.name || 'The plummet',
+        details: [own.out ? restWords(own, BIRD.dives) : 'At home'],
+        buttons: [this.button('See to it', () => bird.open())],
+      },
+    ];
   }
 
   /** The places, one by one, then what can be let down here, and the nets. */
-  private trapRows(bag: BagView): HTMLElement[] {
+  private trapRows(bag: BagView): (Row | HTMLElement)[] {
     const { traps, level } = this.options;
     const { open, next } = traps.places(level());
-    const rows: HTMLElement[] = this.birdRow();
-    if (open > 0) rows.push(this.text(`In the water: ${traps.all.length} of ${open}`, 'group'));
+    const rows: (Row | HTMLElement)[] = this.birdRow();
+    if (open > 0) rows.push(this.group(`In the water: ${traps.all.length} of ${open}`));
     rows.push(...traps.all.map((trap) => this.trapRow(trap)));
-    if (next !== undefined) rows.push(this.text(`One more place at level ${next}`, 'detail'));
+    if (next !== undefined) rows.push(this.text(`One more place at level ${next}`, 'label'));
     if (bag.traps.length > 0) {
       const free = this.options.winch?.();
-      rows.push(this.text(free ? 'Hang one on this winch' : 'Set one here', 'group'));
+      rows.push(this.group(free ? 'Hang one on this winch' : 'Set one here'));
       if (free) rows.push(...this.hookRows(free));
       rows.push(this.trapBaitStepper(bag));
       const best = [...TRAPS.kinds].reverse().filter(({ id }) => bag.traps.includes(id));
       rows.push(...best.map((kind) => this.trapKindRow(kind, bag)));
     }
     if (bag.nets.length > 0) {
-      rows.push(this.text('Nets, for the stern of your boat', 'group'));
+      rows.push(this.group('Nets, for the stern of your boat'));
       const nets = [...NETS.kinds].reverse().filter(({ id }) => bag.nets.includes(id));
       rows.push(...nets.map((net) => this.netRow(net, bag)));
     }
@@ -778,7 +817,7 @@ export class BagPanel extends ListPanel {
   }
 
   /** Gear against cold, storm and depth: all there is of it, or what this stall sells. */
-  private weatherRows(bag: BagView): HTMLElement[] {
+  private weatherRows(bag: BagView): Row[] {
     const { sells } = this.options.weather;
     const stall = this.mode === 'weather' ? sells() : undefined;
     return HAZARDS.gear
@@ -786,91 +825,87 @@ export class BagPanel extends ListPanel {
       .map((gear) => this.gearRow(gear, bag));
   }
 
-  private gearRow(gear: SafeGear, bag: BagView): HTMLElement {
+  private gearRow(gear: SafeGear, bag: BagView): Row {
     const { weather } = this.options;
-    const picture = this.modelPicture(weather.picture(gear.id), GEAR_PICTURE);
-    const does = [gear.description, ...gearOpens(gear)];
     const { id, name, price } = gear;
+    const picture = this.modelPicture(weather.picture(id), GEAR_PICTURE);
+    const opens = gearOpens(gear);
     if (bag.keys.includes(id)) {
       const isWorn = weather.worn() === id;
       const wear = this.button(isWorn ? 'Put away' : 'Wear', () =>
         weather.wear(isWorn ? null : id),
       );
       wear.setAttribute('aria-label', isWorn ? `Put away the ${name}` : `Always wear the ${name}`);
-      return this.row(picture, name, does, wear);
+      return { picture, name, details: [...opens, gear.description], buttons: [wear] };
     }
-    const title = `${name}   ${coins(price)}`;
+    const count = coinCount(price);
     if (this.mode !== 'weather') {
-      return this.lockedRow(picture, title, [...does, ...gearWays(gear)]);
+      const details = [...gearWays(gear), ...opens, gear.description];
+      return { picture, name, count, details, locked: true };
     }
-    return this.row(
+    return {
       picture,
-      title,
+      name,
+      count,
       // Where it is sold is plain at the stall. The other way is still worth knowing.
-      [...does, ...gearWays(gear, true)],
-      this.buyButton('Buy', name, price, () => weather.buy(id)),
-    );
+      details: [...opens, ...gearWays(gear, true), gear.description],
+      buttons: [this.buyButton('Buy', name, price, () => weather.buy(id))],
+    };
   }
 
-  private trapRow(trap: TrapView): HTMLElement {
+  private trapRow(trap: TrapView): Row {
     const { traps, trapsNear, askTrap } = this.options;
     const { place, kindId, fish } = trap;
     const holds = TRAPS.kinds.find(({ id }) => id === kindId)?.holds ?? fish;
-    const name = `${trapName(kindId)}   ${fish}/${holds}`;
     const buttons: HTMLButtonElement[] = [];
-    const ask = (label: string, request: TrapRequest): void => {
+    const ask = (label: string, words: string, request: TrapRequest): void => {
       const button = this.button(label, () => askTrap(request));
-      button.setAttribute('aria-label', `${label}: ${trapName(kindId)} ${place}`);
+      button.setAttribute('aria-label', `${words}: ${trapName(kindId)} ${place}`);
       buttons.push(button);
     };
-    if (trap.lost) ask('Bring it back', { type: 'lift', place });
+    if (trap.lost) ask('Lift', 'Bring it back', { type: 'lift', place });
     else if (trapsNear().some((one) => one.place === place)) {
-      if (fish > 0) ask('Empty', { type: 'empty' });
+      if (fish > 0) ask('Empty', 'Empty', { type: 'empty' });
       else {
         const bait = this.bag && this.trapBait(this.bag);
-        if (bait) ask('Bait it', { type: 'bait', place, baitId: bait });
-        ask('Take it up', { type: 'lift', place });
+        if (bait) ask('Bait it', 'Bait it', { type: 'bait', place, baitId: bait });
+        ask('Lift', 'Take it up', { type: 'lift', place });
       }
     }
-    const packs = document.createElement('div');
-    packs.className = 'packs';
-    packs.append(...buttons);
-    return this.row(
-      this.modelPicture(this.options.trap(`trap-${kindId}`), TRAP_PICTURE, 1),
-      name,
-      trapLines(trap, traps.minutesLeft(trap)),
-      ...(buttons.length > 0 ? [packs] : []),
-    );
+    return {
+      key: `trap ${place}`,
+      picture: this.modelPicture(this.options.trap(`trap-${kindId}`), TRAP_PICTURE),
+      name: trapName(kindId),
+      count: `${fish}/${holds}`,
+      details: trapLines(trap, traps.minutesLeft(trap)),
+      buttons,
+    };
   }
 
   /** Chooses the hook of a winch, from those that are free, and says how deep it hangs. */
   private hookRows(free: readonly HookIndex[]): HTMLElement[] {
     const [first] = free;
-    if (first === undefined) return [this.text('All three hooks have a trap on them', 'detail')];
+    if (first === undefined) return [this.text('All three hooks have a trap on them', 'label')];
     if (!free.includes(this.hook)) this.hook = first;
-    const step = (by: 1 | -1, words: string): HTMLButtonElement => {
-      const button = this.button(by < 0 ? '<' : '>', () => {
+    const hook = WINCHES.hooks[this.hook];
+    const many = free.length > 1;
+    const step = this.stepper(
+      hook?.name ?? '',
+      { before: 'The hook before', after: 'The next hook' },
+      (by) => {
         const at = (free.indexOf(this.hook) + by + free.length) % free.length;
         this.hook = free[at] ?? first;
         this.render();
-      });
-      button.setAttribute('aria-label', words);
-      button.disabled = free.length < 2;
-      return button;
-    };
-    const hook = WINCHES.hooks[this.hook];
-    const words = this.text(hook?.name ?? '');
-    words.setAttribute('aria-live', 'polite');
-    const box = document.createElement('div');
-    box.className = 'stepper';
-    box.append(step(-1, 'The hook before'), words, step(1, 'The next hook'));
-    return [box, this.text(hook?.words ?? '', 'detail')];
+      },
+      { before: many, after: many },
+    );
+    return [step, this.text(hook?.words ?? '', 'label')];
   }
 
-  private trapKindRow(kind: TrapKind, bag: BagView): HTMLElement {
+  private trapKindRow(kind: TrapKind, bag: BagView): Row {
     const { traps, askTrap, level } = this.options;
     const free = this.options.winch?.();
-    const set = this.button(free ? 'Hang it' : 'Set here', () => {
+    const set = this.goButton(free ? 'Hang' : 'Set', () => {
       const baitId = this.trapBait(bag);
       traps.remember({ kindId: kind.id, baitId });
       const hook = free && this.hook;
@@ -881,11 +916,15 @@ export class BagPanel extends ListPanel {
         ...(hook !== undefined && { hook }),
       });
     });
-    set.classList.add('go');
     set.disabled = !traps.hasFreePlace(level()) || free?.length === 0;
     set.setAttribute('aria-label', `Set the ${kind.name} here`);
-    const picture = this.modelPicture(this.options.trap(`trap-${kind.id}`), TRAP_PICTURE);
-    return this.row(picture, kind.name, [trapWords(kind)], set);
+    return {
+      key: `kind ${kind.id}`,
+      picture: this.modelPicture(this.options.trap(`trap-${kind.id}`), TRAP_PICTURE),
+      name: kind.name,
+      details: [trapWords(kind)],
+      buttons: [set],
+    };
   }
 
   /** Chooses the bait for the next trap: none, or any the player has. */
@@ -893,59 +932,64 @@ export class BagPanel extends ListPanel {
     const { traps } = this.options;
     const choices: (string | null)[] = [null, ...bag.baits.map(({ id }) => id)];
     const chosen = this.trapBait(bag);
-    const step = (by: 1 | -1, words: string): HTMLButtonElement => {
-      const button = this.button(by < 0 ? '<' : '>', () => {
+    const held = bag.baits.find(({ id }) => id === chosen)?.count ?? 0;
+    const name = BAITS.find(({ id }) => id === chosen)?.name;
+    const many = choices.length > 1;
+    return this.stepper(
+      name ? `Bait: ${name} x${held}` : 'Bait: none',
+      { before: 'The bait before', after: 'The next bait' },
+      (by) => {
         const at = (choices.indexOf(chosen) + by + choices.length) % choices.length;
         const kindId = traps.last?.kindId ?? bag.traps.at(-1) ?? '';
         traps.remember({ kindId, baitId: choices[at] ?? null });
         this.render();
-      });
-      button.setAttribute('aria-label', words);
-      button.disabled = choices.length < 2;
-      return button;
-    };
-    const held = bag.baits.find(({ id }) => id === chosen)?.count ?? 0;
-    const name = BAITS.find(({ id }) => id === chosen)?.name;
-    const words = this.text(name ? `Bait: ${name} x${held}` : 'Bait: none');
-    words.setAttribute('aria-live', 'polite');
-    const box = document.createElement('div');
-    box.className = 'stepper';
-    box.append(step(-1, 'The bait before'), words, step(1, 'The next bait'));
-    return box;
+      },
+      { before: many, after: many },
+    );
   }
 
-  private netRow(net: NetKind, bag: BagView): HTMLElement {
+  private netRow(net: NetKind, bag: BagView): Row {
     const on = bag.net === net.id;
-    const wear = this.button(on ? 'Take off' : 'Hang', () =>
+    const wear = this.button(on ? 'Stow' : 'Hang', () =>
       this.options.askNet({ type: 'wear', netId: on ? null : net.id }),
     );
     wear.setAttribute('aria-label', `${on ? 'Take off' : 'Hang'} the ${net.name}`);
     if (on) wear.classList.add('go');
-    const picture = this.modelPicture(this.options.trap(`net-${net.id}`), TRAP_PICTURE);
-    const does = [`Holds ${net.holds} fish. Tow it through a shoal`];
-    return this.row(picture, net.name, does, wear);
+    return {
+      picture: this.modelPicture(this.options.trap(`net-${net.id}`), TRAP_PICTURE),
+      name: net.name,
+      details: [`Holds ${net.holds} fish. Tow it through a shoal`],
+      buttons: [wear],
+    };
   }
 
   /** The pouch, area by area, then the relics. What was never found is only a shape. */
-  private partRows(bag: BagView): HTMLElement[] {
+  private partRows(bag: BagView): (Row | HTMLElement)[] {
     const caught = new Set([...this.options.book()].map(({ fishId }) => fishId));
-    const thingRow = (thing: Part | Relic, unknown: string): HTMLElement => {
+    const thingRow = (thing: Part | Relic, unknown: string): Row => {
       const held = bag.pouch[thing.id];
       const from = comesFrom(thing, bag, this.options.level(), (id) => caught.has(id));
-      if (held === undefined)
-        return this.lockedRow(this.iconPicture(darkIcon(thing.id)), unknown, from);
-      const name = `${thing.name}   x${held.toLocaleString('en-GB')}`;
-      return this.row(this.icon(thing.id), name, [thing.description, ...from]);
+      if (held === undefined) {
+        const picture = this.iconPicture(darkIcon(thing.id));
+        return { key: thing.id, picture, name: unknown, count: '', details: from, locked: true };
+      }
+      return {
+        key: thing.id,
+        picture: this.icon(thing.id),
+        name: thing.name,
+        count: `x${held.toLocaleString('en-GB')}`,
+        details: [...from, thing.description],
+      };
     };
     const areas = AREAS.filter(({ id }) => PARTS.some((part) => part.area === id));
     return [
       ...areas.flatMap(({ id, name }) => [
-        this.text(name, 'group'),
+        this.group(name),
         ...PARTS.filter((part) => part.area === id).map((part) =>
           thingRow(part, `Something from ${id === 'open-sea' ? 'the ' : ''}${name}`),
         ),
       ]),
-      this.text('Relics', 'group'),
+      this.group('Relics'),
       ...RELICS.map((relic) => thingRow(relic, 'A small old figure')),
     ];
   }
@@ -961,12 +1005,12 @@ export class BagPanel extends ListPanel {
     name: string,
     details: readonly string[],
     earn: Earn,
-    label = 'To earn',
-  ): HTMLElement {
+  ): Row {
     const { have, need } = this.soFar(earn);
     const so =
       need > 1 ? `: ${have.toLocaleString('en-GB')} of ${need.toLocaleString('en-GB')}` : '';
-    return this.lockedRow(picture, name, [...details, `${label}: ${earnWords(earn)}${so}`]);
+    const words = `To earn: ${earnWords(earn)}${so}`;
+    return { picture, name, details: [{ words, as: 'todo' }, ...details], locked: true };
   }
 
   private icon(id: string): HTMLCanvasElement | undefined {

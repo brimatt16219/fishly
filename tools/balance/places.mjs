@@ -108,6 +108,8 @@ export const PLACES = [
     levels: [15, 45],
     waters: { 'humming-water': { wait: CONTENT.arches.wait } },
   },
+  // Water for the first rods. What the town has for the later ones is not built yet.
+  { name: 'Lashings', area: 'lashings', levels: [5, 30], waters: { dregs: {} } },
   { name: 'Coral Steps', area: 'coral-steps', levels: [15, 35] },
   // Whoever runs after a cup is beside it for about two casts of three.
   {
@@ -219,6 +221,17 @@ export const PLACES = [
       'dark-pane': { ...pane, often: 2 },
       'melted-sky': { often: 2 },
       'lit-sky': { often: 0.6 },
+    },
+  },
+  // The river is up for about a third of the day: while the clock has it rain, and a while after.
+  {
+    name: 'Swelter',
+    area: 'swelter',
+    levels: [95, 145],
+    waters: {
+      'steeped-river': { often: 0.66 },
+      'risen-river': { borrowed: { weather: 'rain' }, often: 0.34 },
+      'pad-shade': { often: 0.4 },
     },
   },
   // A dream lasts five minutes, the last of them the best, and then it is round to his ear again.

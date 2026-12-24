@@ -65,7 +65,8 @@ const MOST_SENT = 12;
  * The great boss of a room: the meter that wakes it, the call, the fight, and
  * its end. The rules of a fight are in `BossFight`, which knows nothing of
  * rooms; this gives it the time and where players stand, passes on what it
- * says, and keeps the shared state. A room that empties forgets all of it.
+ * says, and keeps the shared state. Of a room that closes only the meter is
+ * kept, for the next one (`SeaKeeping`).
  */
 export class Boss {
   readonly boss: BossData;
@@ -142,6 +143,19 @@ export class Boss {
     this.stirred(now);
   }
 
+  /** What the meter comes to if the sea has to close now. A fight cut short is as good as not begun. */
+  get filled(): { stir: number; gifted: number } {
+    if (this.fight?.isOver) return { stir: 0, gifted: 0 };
+    return { stir: this.stir.share, gifted: this.stir.given };
+  }
+
+  /** Adds what the sea before this one had filled. */
+  add({ stir, gifted }: { stir: number; gifted: number }): void {
+    if (this.awake || stir <= 0) return;
+    this.stir.add(stir, gifted);
+    this.stirred(this.now());
+  }
+
   /** How much of the meter is still open to gifts now, from 0 to a third. */
   get gifts(): number {
     return this.awake ? 0 : this.stir.mayGive(this.now());
@@ -185,6 +199,11 @@ export class Boss {
   /** Why a player may not fish as usual, if they may not. */
   holds(x: number, z: number): string | undefined {
     return this.awake && isOnGround(this.boss, { x, z }) ? this.holdsWords : undefined;
+  }
+
+  /** Whether a spot is in its lair, where nobody goes while it sleeps. */
+  isLair(x: number, z: number): boolean {
+    return isOnGround(this.boss, { x, z });
   }
 
   /** Whether it fights whoever stands here now. */

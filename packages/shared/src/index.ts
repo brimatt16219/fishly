@@ -41,11 +41,13 @@ export {
   type BagRequest,
   type BagView,
   MOST_BAIT,
+  type RodRecord,
   readBagRequest,
   sellable,
   type Thing,
   type ThingKind,
   withinReach,
+  withLanded,
 } from './bag.ts';
 export {
   type BedStage,
@@ -549,6 +551,7 @@ export {
   LONG_KNOWN,
   litPieces,
   mattersWith,
+  mayGiveUp,
   mayTake,
   newQuest,
   newRequest,
@@ -600,6 +603,7 @@ export {
   wantOf,
   whyNoSwap,
 } from './raftmarket.ts';
+export { type RainNow, rainAt } from './rain.ts';
 export { createRandom, pick, type Random, stream, streamSeed } from './random.ts';
 export {
   barWidth,

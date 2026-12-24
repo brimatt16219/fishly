@@ -1,4 +1,5 @@
 import { type Word, type WordFor, wordLines } from '@fishly/shared';
+import { GameWindow, type Kept } from '../ui/GameWindow';
 
 /** A moment as the player's own browser writes it: "Fri, 25 Dec, 14:30". */
 export const moment = (at: number): string =>
@@ -15,52 +16,32 @@ export const moment = (at: number): string =>
  * pause of chat, or a thing taken back. It shows by itself, one after
  * another, and only once: the button says that it was read.
  */
-export class WordPanel {
-  readonly element = document.createElement('div');
-  private readonly panel = document.createElement('div');
+export class WordPanel extends GameWindow {
   private readonly read: (id: string) => void;
   private showing: string | undefined;
 
   constructor(read: (id: string) => void) {
+    super('word', 'half');
     this.read = read;
-    this.element.id = 'word';
-    this.element.className = 'screen';
-    this.element.hidden = true;
-    this.panel.className = 'panel';
     this.panel.setAttribute('role', 'alertdialog');
-    this.panel.setAttribute('aria-labelledby', 'word-title');
+    this.scroller.id = 'word-lines';
     this.panel.setAttribute('aria-describedby', 'word-lines');
-    this.element.append(this.panel);
-    // Keys pressed here are for the panel, not for walking or fishing.
-    for (const type of ['keydown', 'keyup'] as const) {
-      this.element.addEventListener(type, (event) => event.stopPropagation());
-    }
   }
 
-  get isOpen(): boolean {
-    return !this.element.hidden;
+  protected override get kept(): Kept {
+    return { news: 0 };
   }
+
+  /** Escape does not shut it: the button says that it was read. */
+  protected override key(): void {}
 
   open(word: Word, about: WordFor): void {
     const { title, lines } = wordLines(word, about, moment);
     this.showing = word.id;
-    const heading = document.createElement('h1');
-    heading.id = 'word-title';
-    heading.textContent = title;
-    const said = document.createElement('div');
-    said.id = 'word-lines';
-    said.append(...lines.map(paragraph));
-    const done = document.createElement('button');
-    done.type = 'button';
-    done.className = 'go';
-    done.textContent = 'I have read this';
-    done.addEventListener('click', () => this.close());
-    const actions = document.createElement('div');
-    actions.className = 'actions';
-    actions.append(done);
-    this.panel.replaceChildren(heading, said, actions);
+    const done = this.goButton('I have read this', () => this.close());
+    this.put({ title, body: lines.map((line) => this.text(line)), foot: [done] });
     this.element.hidden = false;
-    this.panel.scrollTop = 0;
+    this.scroller.scrollTop = 0;
     done.focus({ preventScroll: true });
   }
 
@@ -70,10 +51,4 @@ export class WordPanel {
     if (this.showing) this.read(this.showing);
     this.showing = undefined;
   }
-}
-
-export function paragraph(text: string): HTMLElement {
-  const element = document.createElement('p');
-  element.textContent = text;
-  return element;
 }

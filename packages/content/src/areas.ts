@@ -248,6 +248,27 @@ export const AREAS: readonly Area[] = [
       { id: 'high-air', name: 'High over the Cloud' },
     ],
   },
+  // The jungle island. No band of levels: the river takes any rod from the first day on.
+  {
+    id: 'swelter',
+    name: 'Swelter',
+    levels: null,
+    baseXp: 36,
+    habitats: [
+      { id: 'steeped-river', name: 'The Steeped River' },
+      { id: 'risen-river', name: 'The River, Risen' },
+      { id: 'pad-shade', name: 'Under the Pads' },
+    ],
+  },
+  // The town of wrecks. It goes with one's rod: the Dregs are for the first one, and the Drop,
+  // the bilges and the tavern's window come with tasks 5.67.2 to 5.67.5.
+  {
+    id: 'lashings',
+    name: 'Lashings',
+    levels: null,
+    baseXp: 22,
+    habitats: [{ id: 'dregs', name: 'The Dregs' }],
+  },
   // No place either, but the page of the great fish that come by in the hunts (`hunts.ts`). The XP
   // of each is its hunt's own; what one earns in an aquarium goes by this.
   {

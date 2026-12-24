@@ -33,6 +33,9 @@ import { type Rgb, silhouette } from '../fish/sprite';
 import { auraOf } from '../fish/variant';
 import { formatWeight } from '../fishing/format';
 import { huntLines, huntOfFish } from '../hunts/huntWords';
+import { areaPicture } from './areaPictures';
+import type { Kept } from './GameWindow';
+import { type ListPage, ListPanel } from './ListPanel';
 import { carriedWords } from './pouchWords';
 import { rate } from './rarity';
 
@@ -66,9 +69,9 @@ const BIG_SCALE = 2;
 const OF_WATERS =
   /^(When it bites|Its season|Exact odds|Bites best|In weather|In season|Likes|Chance )/;
 
-/** The areas that have fish: each is a page of the book. */
 /** Pages of waters that the game says nothing of until something has been caught there. */
 const UNTOLD: readonly string[] = ['room-below', 'scullery', 'mistmere-within', 'emberjaw-within'];
+/** The areas that have fish: each is a page of the book. */
 const PAGES = AREAS.filter((area) => FISH.some((fish) => fish.area === area.id));
 
 /** Words for a list of preferences: "dusk or night", or `any` for none. */
@@ -195,56 +198,51 @@ export function entryLines(entry: BookEntry): string[] {
  * its own page. Everything shown comes from the room: the browser is sent
  * only the species the player has caught, and only what their mastery shows.
  */
-export class BookPanel {
-  readonly element = document.createElement('div');
-  private readonly panel = document.createElement('div');
+export class BookPanel extends ListPanel {
   private readonly options: BookPanelOptions;
   private book: Map<string, BookEntry> | undefined;
   /** The title the room says the player wears. */
   private worn: string | undefined;
   /** The area whose page is open, or the boss. */
-  private page: string = PAGES[0]?.id ?? 'lanternquay';
-
-  /** The title worn now, by its id. */
-  get title(): string | undefined {
-    return this.worn;
-  }
+  private area: string = PAGES[0]?.id ?? 'lanternquay';
   private chosen: string | undefined;
+  /** How far down its page was when a fish of it was opened. */
+  private left = 0;
   /** Which of the looks caught the chosen fish is shown in. */
   private look: FishVariant = {};
   /** Draws the aura on the page shown, as it is at a moment. */
   private moving: ((seconds: number, calm: boolean) => void) | undefined;
 
   constructor(options: BookPanelOptions) {
+    super('book', 'wide');
     this.options = options;
-    this.element.id = 'book';
-    this.element.className = 'screen';
-    this.element.hidden = true;
-    this.panel.className = 'panel';
-    this.panel.setAttribute('role', 'dialog');
-    this.panel.setAttribute('aria-label', 'Book');
-    this.element.append(this.panel);
-    // Keys pressed here are for the book, not for walking or fishing.
-    for (const type of ['keydown', 'keyup'] as const) {
-      this.element.addEventListener(type, (event) => {
-        event.stopPropagation();
-        if (type !== 'keydown' || event.key !== 'Escape') return;
-        if (this.chosen) this.choose(undefined);
-        else this.close();
-      });
-    }
   }
 
-  get isOpen(): boolean {
-    return !this.element.hidden;
+  protected override get page(): string {
+    return this.chosen ? `fish ${this.chosen}` : this.area;
   }
 
-  /** The species the room has said are caught, for tests. */
+  protected override get purse(): number {
+    return 0;
+  }
+
+  /** From a fish back to its page, and from there out of the book. */
+  protected override key(event: KeyboardEvent): void {
+    if (event.key === 'Escape' && this.chosen) this.choose(undefined);
+    else super.key(event);
+  }
+
+  /** The title worn now, by its id. */
+  get title(): string | undefined {
+    return this.worn;
+  }
+
   /** Whether a species is in the book. */
   has(fishId: string): boolean {
     return this.book?.has(fishId) === true;
   }
 
+  /** The species the room has said are caught, for tests. */
   get caught(): string[] {
     return [...(this.book?.keys() ?? [])];
   }
@@ -264,16 +262,14 @@ export class BookPanel {
     this.chosen = fishId;
     this.look = {};
     const species = FISH.find((fish) => fish.id === fishId);
-    if (species) this.page = species.area;
-    this.element.hidden = false;
+    if (species) this.area = species.area;
     this.options.refresh();
-    this.render();
-    this.panel.querySelector<HTMLButtonElement>('button')?.focus();
+    this.show();
   }
 
-  close(): void {
-    if (this.element.hidden) return;
-    this.element.hidden = true;
+  override close(): void {
+    if (!this.isOpen) return;
+    super.close();
     this.options.closed?.();
   }
 
@@ -286,22 +282,16 @@ export class BookPanel {
   update(message: BookMessage): void {
     this.book = new Map(message.entries.map((entry) => [entry.fishId, entry]));
     this.worn = message.title;
-    if (!this.isOpen) return;
-    // Rebuilding the page must not lose the button a keyboard was on.
-    const focused = this.panel.contains(document.activeElement)
-      ? document.activeElement?.textContent
-      : undefined;
-    this.render();
-    if (!focused) return;
-    const buttons = [...this.panel.querySelectorAll('button')];
-    (buttons.find((button) => button.textContent === focused) ?? buttons[0])?.focus();
+    this.refresh();
   }
 
+  /** Opens a fish of the page, or goes back to the page where it was left. */
   private choose(fishId: string | undefined): void {
+    if (!this.chosen) this.left = this.scroller.scrollTop;
     this.chosen = fishId;
     this.look = {};
     this.render();
-    this.panel.querySelector<HTMLButtonElement>('button')?.focus();
+    if (!fishId) this.scroller.scrollTop = this.left;
   }
 
   /** Call every frame while the book is open: moves the aura of the fish shown, if it has one. */
@@ -309,117 +299,106 @@ export class BookPanel {
     this.moving?.(seconds, calm);
   }
 
-  private render(): void {
-    this.moving = undefined;
-    this.panel.replaceChildren();
-    const title = document.createElement('h1');
-    title.textContent = 'Book';
-    this.panel.append(title);
-    if (!this.book) {
-      this.panel.append(this.text('Not connected to the game server.'));
-      this.panel.append(this.actions(this.button('Close', () => this.close())));
-      return;
-    }
-    const species = FISH.find((fish) => fish.id === this.chosen);
-    if (species) this.renderFish(species);
-    else this.renderPage();
+  protected override get kept(): Kept {
+    return { tabs: true, line: true, news: 0 };
   }
 
-  private renderPage(): void {
+  protected override draw(): ListPage {
+    this.moving = undefined;
+    if (!this.book)
+      return { title: 'Book', body: [this.text('Not connected to the game server.')] };
     // A page that nobody is told of is there once one of its fish is in the book.
-    const pages = PAGES.filter(
-      ({ id }) =>
-        !UNTOLD.includes(id) || FISH.some((fish) => fish.area === id && this.book?.has(fish.id)),
+    const pages = [
+      ...PAGES.filter(
+        ({ id }) =>
+          !UNTOLD.includes(id) || FISH.some((fish) => fish.area === id && this.book?.has(fish.id)),
+      ),
+      ...BOSSES,
+    ];
+    const tabs = this.turns(
+      pages.map(({ id, name }) => ({ id: id as string, name, picture: areaPicture(id) })),
+      this.area,
+      (id) => {
+        this.area = id;
+        this.chosen = undefined;
+        this.look = {};
+      },
     );
-    if (pages.length > 1) {
-      const tabs = document.createElement('div');
-      tabs.className = 'tabs';
-      tabs.setAttribute('role', 'tablist');
-      for (const area of [...pages, ...BOSSES]) {
-        const tab = this.button(area.name, () => {
-          this.page = area.id;
-          this.render();
-        });
-        tab.setAttribute('role', 'tab');
-        tab.setAttribute('aria-selected', String(area.id === this.page));
-        tabs.append(tab);
-      }
-      this.panel.append(tabs);
-    }
-    const boss = BOSSES.find((entry) => entry.id === this.page);
-    if (boss) {
-      this.renderBoss(boss);
-      return;
-    }
-    const area = PAGES.find((entry) => entry.id === this.page);
-    const fish = FISH.filter((entry) => entry.area === this.page);
+    const species = FISH.find((fish) => fish.id === this.chosen);
+    const boss = BOSSES.find((entry) => entry.id === this.area);
+    return {
+      ...(species ? this.fishPage(species) : boss ? this.bossPage(boss) : this.areaPage()),
+      tabs,
+    };
+  }
+
+  private areaPage(): ListPage {
+    const area = PAGES.find((entry) => entry.id === this.area);
+    const fish = FISH.filter((entry) => entry.area === this.area);
     const caught = fish.filter((entry) => this.book?.has(entry.id)).length;
-    const heading = document.createElement('div');
-    heading.className = 'page-heading';
-    heading.append(
-      this.text(`${area?.name ?? ''}   ${caught} of ${fish.length} caught`, 'summary'),
-    );
+    let stamp: HTMLElement | undefined;
     if (area && this.finished(area.id)) {
       // Said in words, not by colour alone.
-      const stamp = document.createElement('span');
+      stamp = document.createElement('span');
       stamp.className = 'stamp';
       stamp.textContent = 'Finished';
-      heading.append(stamp);
     }
-    this.panel.append(heading);
-
     const grid = document.createElement('div');
-    grid.className = 'fish-grid';
-    for (const species of fish) {
-      const entry = this.book?.get(species.id);
-      const cell = document.createElement('button');
-      cell.type = 'button';
-      const golden = entry !== undefined && entry.tier >= BOOK.title;
-      cell.className = `fish${entry ? ' caught' : ''}${golden ? ' golden' : ''}`;
-      const name = entry ? species.name : 'Not yet caught';
-      const said = entry ? `${name}, caught ${entry.catches}` : name;
-      cell.setAttribute('aria-label', golden ? `${said}, golden entry` : said);
-      cell.append(this.portrait(species, Boolean(entry), 1));
-      const label = document.createElement('span');
-      label.textContent = entry ? species.name : '???';
-      if (entry && !golden) label.dataset.rarity = species.rarity;
-      cell.append(label);
-      cell.addEventListener('click', () => this.choose(species.id));
-      grid.append(cell);
-    }
-    this.panel.append(grid);
-    this.panel.append(
-      this.actions(
-        this.button('Fullest books', () => this.options.fullest()),
-        this.button('Close', () => this.close()),
-      ),
-    );
+    grid.className = 'cells';
+    grid.append(...fish.map((species) => this.cell(species)));
+    return {
+      title: area?.name ?? 'Book',
+      of: 'Book',
+      beside: stamp,
+      line: `${caught} of ${fish.length} caught`,
+      body: [grid],
+      foot: [this.button('Fullest books', () => this.options.fullest()), this.closing()],
+    };
+  }
+
+  /** One fish of a page: its portrait and its name, or its shadow. */
+  private cell(species: FishSpecies): HTMLElement {
+    const entry = this.book?.get(species.id);
+    const golden = entry !== undefined && entry.tier >= BOOK.title;
+    const cell = this.button('', () => this.choose(species.id));
+    cell.className = `cell fish${entry ? ' caught' : ''}${golden ? ' golden' : ''}`;
+    const name = entry ? species.name : 'Not yet caught';
+    const said = entry ? `${name}, caught ${entry.catches}` : name;
+    cell.setAttribute('aria-label', golden ? `${said}, golden entry` : said);
+    const label = document.createElement('span');
+    label.className = 'name';
+    label.textContent = entry ? species.name : '???';
+    if (entry && !golden) label.dataset.rarity = species.rarity;
+    const place = document.createElement('span');
+    place.className = 'place';
+    place.append(this.portrait(species, Boolean(entry), 1));
+    cell.append(place, label);
+    return cell;
   }
 
   /** A great boss has a page to itself. */
-  private renderBoss(boss: Boss): void {
+  private bossPage(boss: Boss): ListPage {
     const record = this.options.bosses?.().find((one) => one.boss === boss.id);
     const met = record !== undefined && record.wins > 0;
-    const picture = bossPicture(
-      boss,
-      met,
-      window.devicePixelRatio >= 2 ? 10 : 5,
-      window.devicePixelRatio,
-    );
+    const ratio = window.devicePixelRatio;
+    const picture = bossPicture(boss, met, ratio >= 2 ? 10 : 5, ratio);
     picture.classList.add('big');
-    this.panel.append(picture);
-    this.panel.append(this.text(met ? boss.title : 'Not yet beaten', 'fish-name'));
-    this.panel.append(this.text('Primordial', 'label'));
-    const lines = document.createElement('div');
-    lines.className = 'fish-lines';
-    for (const words of bossLines(boss, record, this.options.partsHeld?.(boss.shard.id)))
-      lines.append(this.text(words));
-    this.panel.append(lines, this.actions(this.button('Close', () => this.close())));
+    return {
+      title: met ? boss.title : 'Not yet beaten',
+      of: 'Book',
+      line: 'Primordial',
+      body: [
+        picture,
+        ...bossLines(boss, record, this.options.partsHeld?.(boss.shard.id)).map((words) =>
+          this.text(words),
+        ),
+      ],
+    };
   }
 
-  private renderFish(species: FishSpecies): void {
+  private fishPage(species: FishSpecies): ListPage {
     const entry = this.book?.get(species.id);
-    const rarity = RARITIES.find((entry) => entry.id === species.rarity)?.name ?? '';
+    const rarity = RARITIES.find((one) => one.id === species.rarity)?.name ?? '';
     const scale = window.innerWidth >= PORTRAIT_WIDTH * BIG_SCALE + 80 ? BIG_SCALE : 1;
     const aura = entry && auraOf(this.look);
     const picture = aura
@@ -428,37 +407,34 @@ export class BookPanel {
     picture.classList.add('big');
     const golden = entry !== undefined && entry.tier >= BOOK.title;
     if (golden) picture.classList.add('golden');
-    this.panel.append(picture);
-    const heading = this.text(entry ? species.name : 'Not yet caught', 'fish-name');
-    if (entry) heading.dataset.rarity = species.rarity;
-    this.panel.append(heading);
-    // Said in words, not by colour alone.
-    this.panel.append(
-      rate(this.text(golden ? `${rarity}, golden entry` : rarity, 'label'), species.rarity),
-    );
-    if (golden) this.panel.append(this.titleRow(species));
+    const body: HTMLElement[] = [
+      picture,
+      // Said in words, not by colour alone.
+      rate(this.text(golden ? `${rarity}, golden entry` : rarity, 'rarity'), species.rarity),
+    ];
+    const great = this.great(species);
+    if (golden) body.push(this.titleRow(species));
     if (entry) {
       const looks = looksCaught(entry);
-      if (looks.length > 1) this.panel.append(this.lookRow(looks));
-      const lines = document.createElement('div');
-      lines.className = 'fish-lines';
-      const great = this.great(species);
+      if (looks.length > 1) body.push(this.lookRow(looks));
       const own = entryLines(entry);
       // A great fish has a page of its own to read, and nothing to say of hours, baits and odds.
       const rest = great.length > 0 ? own.filter((words) => !OF_WATERS.test(words)) : own;
-      for (const words of [...great, ...rest]) lines.append(this.text(words));
-      this.panel.append(lines);
+      body.push(...[...great, ...rest].map((words) => this.text(words)));
     } else {
-      this.panel.append(this.text(species.hint, 'hint'));
-      for (const words of this.great(species)) this.panel.append(this.text(words, 'label'));
+      body.push(this.text(species.hint), ...great.map((words) => this.text(words, 'label')));
     }
-    this.panel.append(
-      this.actions(
+    return {
+      title: entry ? species.name : 'Not yet caught',
+      of: AREAS.find(({ id }) => id === species.area)?.name,
+      line: entry ? `Caught ${entry.catches.toLocaleString('en-GB')}` : undefined,
+      body,
+      foot: [
         this.button('Back', () => this.choose(undefined)),
         ...(entry ? [this.button('Records', () => this.options.records(species.id))] : []),
-        this.button('Close', () => this.close()),
-      ),
-    );
+        this.closing(),
+      ],
+    };
   }
 
   /** What there is to say of a great fish besides: when one was met, with how many, and what is still to come of it. */
@@ -481,8 +457,6 @@ export class BookPanel {
       const button = this.button(words, () => {
         this.look = look;
         this.render();
-        const buttons = [...this.panel.querySelectorAll('button')];
-        buttons.find((entry) => entry.textContent === words)?.focus();
       });
       button.setAttribute('aria-pressed', String(JSON.stringify(look) === shown));
       row.append(button);
@@ -550,27 +524,5 @@ export class BookPanel {
       context.putImageData(shown, 0, 0);
     });
     return canvas;
-  }
-
-  private text(words: string, className?: string): HTMLParagraphElement {
-    const element = document.createElement('p');
-    element.textContent = words;
-    if (className) element.className = className;
-    return element;
-  }
-
-  private button(label: string, press: () => void): HTMLButtonElement {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.textContent = label;
-    button.addEventListener('click', press);
-    return button;
-  }
-
-  private actions(...buttons: HTMLButtonElement[]): HTMLDivElement {
-    const row = document.createElement('div');
-    row.className = 'actions';
-    row.append(...buttons);
-    return row;
   }
 }

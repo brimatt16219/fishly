@@ -574,6 +574,36 @@ Proposed (task 5.19). 26 on one page, in ten waters: the floes, the green deep u
 | Wishfall         | Rare      |
 | The Sky He Meant | Mythic    |
 
+### The fish of Swelter
+
+Proposed (task 5.66.1). The first eight of about twenty on one page, base XP 36. The river is two waters by the hour: while the rain falls, and until most of it has run off, it is the risen one, where what lives in the gutters comes down. Any rod will do for seven of them. The jugs, the Basin, the temple's pools and the Night Bed bring the rest (tasks 5.66.2 and 5.66.3).
+
+| Fish           | Rarity   | Water                |
+| -------------- | -------- | -------------------- |
+| Litterleaf     | Common   | The river, always    |
+| Lampspitter    | Uncommon | The river, not risen |
+| Rootwhisker    | Rare     | All three            |
+| Gutterling     | Uncommon | The river, risen     |
+| Downspout Eel  | Rare     | The river, risen     |
+| Brolly Ray     | Epic     | The river, risen     |
+| Padling        | Common   | Under the pads       |
+| Drip-tip Angel | Uncommon | Under the pads       |
+
+### The fish of Lashings
+
+Proposed (task 5.67.1). Eight of the twenty the town is to have, all in the Dregs, which are water for a first rod: seven of them can be hooked with the Driftwood Rod, and the shark with the Lamplighter. Base XP is 22, as for the places without a band of levels. Each has moved into, put on or been mistaken for something that a ship lost. The other twelve come with their waters (task 5.67.5): the Drop, the bilge under the Cutaways and the window of the Unpaid Bill.
+
+| Fish              | Rarity   |
+| ----------------- | -------- |
+| Scupper Goby      | Common   |
+| Rustcoat Rockfish | Common   |
+| Lodger Blenny     | Uncommon |
+| Ensign Fry        | Uncommon |
+| Swabtail          | Uncommon |
+| Peg-Leg Crab      | Rare     |
+| Roundshot Puffer  | Rare     |
+| Blinker Shark     | Epic     |
+
 ### The fish of the Midway Isles
 
 **Proposed (task 4.3):** 25, on the page the places of this region share, nine in the orchard, seven at Long Legs and nine in Mothwick Wood. Base XP is 24. Those marked with a fruit come up only among it.
@@ -975,6 +1005,7 @@ Fisch's level 1,000 is estimated at hundreds of hours, so this is the same order
 | 10    | Lanternquay          | Lamplighter | 3,590  | 4,930  | 4,610               | 6,180            |
 | 10    | Windfall Orchard     | Lamplighter | 3,370  | 5,590  | 4,560               | 7,760            |
 | 10    | The Open Palm        | Lamplighter | 3,370  | 4,720  | 4,450               | 6,510            |
+| 10    | Lashings             | Lamplighter | 3,270  | 4,930  | 4,390               | 7,010            |
 | 10    | Kettle Rock          | Lamplighter | 2,990  | 4,850  | 4,060               | 6,570            |
 | 20    | Mothwick Wood        | Stairwright | 5,340  | 7,000  | 7,330               | 9,690            |
 | 20    | Long Legs            | Stairwright | 5,050  | 6,400  | 6,930               | 8,940            |
@@ -986,6 +1017,7 @@ Fisch's level 1,000 is estimated at hundreds of hours, so this is the same order
 | 20    | Coral Steps          | Stairwright | 3,890  | 6,280  | 5,510               | 9,250            |
 | 20    | The Dawdler          | Stairwright | 3,840  | 6,240  | 5,730               | 9,910            |
 | 20    | Windfall Orchard     | Stairwright | 3,830  | 6,300  | 5,230               | 8,610            |
+| 20    | Lashings             | Stairwright | 3,770  | 5,730  | 5,100               | 7,920            |
 | 20    | Kettle Rock          | Stairwright | 3,410  | 5,370  | 4,720               | 7,360            |
 | 30    | Mothwick Wood        | Reefheart   | 7,930  | 8,520  | 11,020              | 11,530           |
 | 30    | The open sea         | Reefheart   | 7,780  | 7,860  | 11,340              | 11,160           |
@@ -995,6 +1027,7 @@ Fisch's level 1,000 is estimated at hundreds of hours, so this is the same order
 | 30    | The Scullery         | Reefheart   | 7,470  | 8,770  | 9,750               | 10,960           |
 | 30    | The Whistling Arches | Reefheart   | 6,530  | 8,810  | 9,280               | 12,030           |
 | 30    | Coral Steps          | Reefheart   | 5,800  | 7,620  | 8,380               | 11,170           |
+| 30    | Lashings             | Reefheart   | 5,670  | 7,160  | 7,750               | 9,550            |
 | 30    | The Dawdler          | Reefheart   | 5,600  | 7,610  | 8,670               | 11,890           |
 | 30    | The Low Hold         | Reefheart   | 5,550  | 8,790  | 8,660               | 14,020           |
 | 30    | Skyglass Flats       | Reefheart   | 5,460  | 9,100  | 8,130               | 13,460           |
@@ -1331,6 +1364,8 @@ The Bogoak has less Control and Calm than first planned (40 and 40), so that enc
 
 At the coins an hour in section 7's table, the second rod is about 12 minutes away and the third about 55 minutes after it. **Decided (task 2.9):** Strength was raised, from 5, 15 and 40 kg, to steps like Fisch's, so that the sea's giants can be hooked. The starter rod can now hook the Tidewarden, which weighs 9 kg or more, though it is a long fight; the Quayside Rod reaches the barracuda, marlin and opah; and the Lamplighter Rod everything written so far but the Isleback.
 
+**What each rod has landed (proposed, built in task 5.85)** is counted for each player: fish, how many of them special, and the heaviest. The bag says so in a line under each rod. It counts from 2026-12-23 on, and a book of rods can grow from it (task 5.62).
+
 ### Collection book
 
 One page per area. **Decided:** information is revealed as the player masters each fish. An uncaught fish shows a silhouette and a hint. The book records the heaviest catch, Shiny, Blessed, Giant, Tiny and each coat for every species, and can show the fish again in any look it was caught in. Completing a page gives a cosmetic and is often a key: several rods and areas require a finished page. This sends players back through old areas.
@@ -1416,6 +1451,7 @@ A player who has mastered all of Lanternquay's fish earns about a quarter more X
 - **Each quest is a small tale of its own.** None needs another to be understood. **Decided (2026-12-23), in place of "no plot runs through the areas":** one quiet thread does, and gates nothing. The giants whose things lie about the sea were a family on a fishing trip who nodded off one evening. A player finds it out from things, with about three spoken lines an area (`docs/research/m5-hunts.md`, part 2). Their names are Lucere, Lavere, Silere, Ardere, Algere, Fulgere, Canere and Manere, one for each big area in order; townsfolk say "the eight" or "the sleepers", and nobody says the last name until the player has been down there.
 - **A quest book** lists what is under way, with what to do, how far along, and who to go back to. The prize of a chain is shown when it is taken.
 - **Quest prizes never weaken the rods sold in shops.**
+- **An errand, a chain or a deed can be given up (proposed, built in task 5.85)** in the quest book, asked once more and answered by its giver, and taken again from its beginning. Not the main quest of a place, which only waits, nor the long riddle. Nor once a step has taken fish: The Long Rope, One Fish Short, Something Loud and Three Kettles from their second step, Three Warm Things from its third and Something to Hold from its seventh. A Light That Answers and A Can of Oil are kept from their last step, for they have given a light by then.
 - **A step mixes the kinds:** talk, find, catch, solve, visit. No step asks for a particular coat without a sure way to get it, and no quest fragment that is fished up has odds without an end.
 - **Puzzles (decided):** mechanisms (pillars, mirrors, levers), riddles that turn on the hour or the weather, and hidden places with a small tell. The room decides what is solved, and a way once opened stays open for that player.
 - **Built (task 3.1).** Names, lines and numbers are proposals, in `packages/content/src/quests.ts`:
@@ -1529,7 +1565,7 @@ Rules:
 | Tidelight Knoll | A shrine on a green knoll whose flame never goes out, a landmark at night. Later a place for the story              |
 | Gullwing Bar    | A long bare sandbar, far out at the edge of the deep, with driftwood and shells. The last landing before deep water |
 
-- **Finding the way (decided):** aboard a boat, arrows at the edge of the screen name the places near and say how far they are. The way home is always among them. A computer shows four and a phone two, and they are put away alongside a place. The **sea chart** (`M`, or its button) shows a ring for every place not yet landed on, and draws a place as it is, with what it is good for, once the player has stood on it. The room keeps which those are.
+- **Finding the way (decided):** aboard a boat, arrows at the edge of the screen name the places near and say how far they are. The way home is always among them. A computer shows four and a phone two, and they are put away alongside a place. The **sea chart** (`M`, or its button) is only the map, by the owner's choice (2026-12-23, task 5.87): the sea in its depths, each place landed on as it is, and one not landed on yet as a dark shape. Small places are drawn larger than they are, so that each keeps an outline of its own. Signs stand for the player, their boat, home, their traps, and where the followed quest and a map lead. It is dragged about and has three steps of nearness, and a press says the name of what is there and how far it is, at the place itself. The room keeps which places have been landed on.
 - **Landings (proposed):** a boat can be called at every islet's landing. A player who came aboard someone else's boat and owns none is offered a ride home there, so nobody is stranded.
 - **Fish of the open sea (decided):** 12, on an Open Sea page of their own in the book, beside the eight areas' pages. Within 115 m of the middle the water is Lanternquay's own. Beyond it are the **channels**; the **reef** round Brokenback Reef; and the **deep**, 380 m or more from the middle and clear of every islet, darker on the chart, with the biggest and rarest. A boat's player is told when they come over the deep. Lanternquay's page does not open again.
 - **Shoals (decided):** circling gulls and splashes mark a shoal that drifts, seen by everyone in the room. A bite takes 40% less time there. Proposed numbers: three at once, one always over the deep; each 13 m from middle to edge, lasting 6 to 10 minutes, with another soon after somewhere else. Aboard, "Gulls" joins the arrows within 180 m of one.
@@ -1633,7 +1669,7 @@ What an hour brings at each is in section 7. A moth on the hook adds nothing to 
 **Proposed values (task 4.4),** for levels 12 to 40. The place that walks: `packages/content/src/dawdler.ts`, the rule in `packages/shared/src/dawdler.ts`.
 
 - **What it is:** a hermit crab as big as a house, with a garden, a bench and a pond on its shell, that wades once round the whole sea in 48 minutes, which is two days of the game. Where it is follows from the time alone, so it is in the same spot on every server. It keeps 34 m or more clear of every place, those planned included, of the mist and of the edge.
-- **Finding it.** Until a player has been on it the chart has only a rumour, and from a boat within 170 m the arrows say "Gulls": five of them go about with it. A tip on the notice board, a line of Tamsin Rook's and its tracks across Gullwing Bar speak of it too. After that the chart shows where it is, and an arrow names it within 320 m.
+- **Finding it.** Until a player has been on it the chart says nothing of it, and from a boat within 170 m the arrows say "Gulls": five of them go about with it. A tip on the notice board, a line of Tamsin Rook's and its tracks across Gullwing Bar speak of it too. After that the chart shows where it is, and an arrow names it within 320 m.
 - **Climbing on.** Sail within 3 m of its side, under way or not, and climb. The boat is tied up beside it and comes along, with whoever is still aboard. From either ledge a player steps down into their boat, and it casts off as they steer.
 - **Nobody is ever stranded.** The bell in the garden calls a player's boat to it wherever it is, and takes home a player who owns none. If a boat goes with its owner, its guests are put on the shell.
 - **A boat in its way** is moved along its side, slowly, and lines stay out.
@@ -1792,6 +1828,56 @@ Proposed (task 5.19): the first of the four late areas, and the example for the 
 
 **Its rods** (section 7): the Sledge Runner keeps a hole open for good; the Shinbone is the steadiest, for the heaviest; the Clearpane minds the hour less; the **Slowfrost**, on the main path at 1,600,000 for half the page, lets frost creep over the fish's marker while the bar is on it and melt while it is off, and after seven seconds the Rimeclad coat, worth five times, is certain. It does so in the waters of the Reach alone, as gold is in lava alone: everywhere else it has to be worth its price without. The Fortieth Step is not sold. It lies in the ice of the lake by the doors, for everybody to walk over, until one is asked to saw it out.
 
+### Swelter
+
+Proposed (task 5.66.1): the jungle island, the first step of four. Every name is a placeholder.
+
+**What it is.** A dry island on which a careful people built a temple to ask for rain. It was well built, and has worked for nine hundred years. No one page tells this: it is in the five stone umbrellas of a stand made for six, a clock that knows only when it will rain, gutters better made than the walls, and one round of ground where it has never rained.
+
+**Six parts,** about 200 by 230 m in all, eight heights, each part with a light of its own at every hour:
+
+| Part           | Rules      | Breaks it         | What it is                                                                                                                  |
+| -------------- | ---------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Under the Leaf | deep green | umbrella red      | The town: six houses, four stalls and a square under one leaf 48 m wide, propped on poles, with lamps hung from its veins   |
+| The Tangle     | emerald    | one blue flower   | Paths between walls of leaves, ten small clearings with something in each, and a giant tree that fell over the river        |
+| The Pitchers   | lime       | crimson lips      | Four shelves of old stone, 1.6 m each, climbed from side to side, and thirty plants like jugs                               |
+| The Asking     | rust stone | turquoise water   | A wide wet court, a pool as clear as glass, five shut doors, and for a roof a bowl of stone 19 m wide, turned up to the sky |
+| The Night Bed  | violet     | white, gold moths | A garden shut up tight by day. After dusk it opens, bank after bank, and is the only light for 60 m                         |
+| The Dry Yard   | chalk      | one green shoot   | A round of white dust. A bench, a cracked jar, and nothing else                                                             |
+
+At every parting in the Tangle a **blue flower** stands on the side of the temple, and nobody has to know the way.
+
+**The rain goes by the clock:** at three and at nine, by day and by night, for an hour and a half. Ten seconds before, the leaves roll all the way down the hill. The bowl runs over between its petals, the roof, all five steps and the edge of the court become one waterfall, the jugs light from the top shelf down, and the river comes up 34 cm, over its banks, three times as quick. It takes an hour to run off, while the ground steams. A post on the square with a float in it tells how long it is until the next. It all follows from the hour and the weather, so nothing is sent (`packages/content/src/swelterRain.ts`, `packages/shared/src/rain.ts`). **With the weather of the sea:** in rain the river never quite goes down between two rains, and in a storm one follows another every two hours and it stays up. Under the leaf and in the Dry Yard no rain falls, whosever it is. It is a borrowed sky, as everywhere: fish that wish for rain come sooner, and the coats of the rain do not.
+
+**Its people so far:** Henna Gusset, who has mended the same umbrella for thirty years and is the first whom one meets; Mayor Tuppence, a toucan, who repeats the last words of everything and is thought very wise; Leopold Sodden, who buys fish, weighs them wet and says so; and Cosima Recto, who has read four of the temple's five signs. One errand, _How Was It Up There?_, leads whoever has just landed up to the temple and has them fish in the risen river. Four hidden places.
+
+**Still to come:** the jugs that pour and the Basin (5.66.2), the temple's five rooms (5.66.3), and the rest of its people, the main tale and its rods (5.66.4).
+
+**What stands before a player gives way** (proposed for every place). A leaf, a roof or a wall that the camera sees before the player, higher than their knees, is left out round them, whole pixels at a time: a clear round of 1.75 m, then dots that thicken in four steps to 3.1 m. The same lies about the bobber. Its foot and its shadow stay. Plants within a step are brushed aside. A roof wider than the picture, such as the town's leaf, opens all at once in six steps, and its rim and veins stay.
+
+### Lashings
+
+Proposed (task 5.67.1): the first of the four large places that are no great area, and the only one that is open from the first boat on. Every name is a placeholder. Its whole design is section 2.2 of `docs/research/m5-more-places.md`. What stands so far is the ground, the people and the first water; hauling (5.67.2), the three crews (5.67.3), the tavern, the hold and the tale (5.67.4) and most of its fish (5.67.5) are to come.
+
+**What it is.** A town of old pirates who hid everything so well that they have been looking for it ever since, on eleven wrecks tied in a ring, because none of them floats by herself. Where the twelfth should lie is a quay with a sign that points up. She kept sinking, so they hung her over the lagoon, and she drips.
+
+| Part               | Rules             | Breaks it              | What it is                                                                                                                                                               |
+| ------------------ | ----------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| The Empty Berth    | sunny planks      | flags                  | Where one lands: a pier for boats of every size, a quay round a berth with nothing in it, and Wren, who says what this is                                                |
+| The ring           | a hull of its own | lamps in many colours  | Eleven decks joined by bridges: soup, pumps, maps, washing, the fish buyer, rope, the damp one, cranes, a square, a garden, the sleepers. Up a ramp, once round and down |
+| The Low Row        | tarred wood       | lit wallpaper, washing | A street of planks at the height of the sea, along sterns that are sawn open, so that one looks into twelve rooms                                                        |
+| The Drop           | bottle green      | yellow lamps in it     | The lagoon, with the ship over it. After dark its light comes from lamps under the water                                                                                 |
+| The lookout        | open sea          | one bed                | On four masts behind the square, the highest one can stand. Nearly bare                                                                                                  |
+| The Dregs, on foot | grey wood         | weed and a green bell  | Over a sunken deck and along a plank, down the keel of a thirteenth ship, whom nobody has ever spoken of. Nearly bare                                                    |
+
+**The first ten minutes.** Masts stand in the sea like the lamps of a lane, and no hazard lies on the way. The camera flies over the ring at the first landing. Wren tells a visitor to go once round and to fish off any edge. Orlo Brack, who is deaf, whispers at the top of his voice about three leaks: three corks, three fish out of the Dregs, 260 coins. The Purser buys fish.
+
+**The people** are seven, old, polite and sorry, and each has one odd thing that they never explain: Wren Orlop has never stood on anything that keeps still; Captain Brack of the Bailers hears no answer; Captain Maybury of the Searchers holds her map upside down; Mercy Windlass pours two cups every evening; Tully Splice will not have the word "nail" said; Nettie Broadbowl cooks for the living and the dead out of one pot; and the Purser, a parrot, keeps his captain's cabin quiet, who has been dead for nine years. Nobody has told him. That there are three crews, and that the third gangway is hauled in, one hears and sees; ranks come with task 5.67.3.
+
+**What moves:** the ship sways in steps, more in a wind, and thins out to a scatter of pixels when somebody walks behind her; a candle goes from window to window in her; she drips; smoke, steam, gulls, a pump, washing and a bell. Nothing of this decides anything, so the room is never asked.
+
+**What an hour there is worth** (`pnpm places`): with a Lamplighter Rod 3,270 coins and 4,930 XP, 6% and 4% under the middle of its neighbours, with a Stairwright 18% and 9% under, for the Dregs alone. Hauling is meant to make up for that with better rods.
+
 ### The Ember Isles
 
 **Proposed (task 4.11), and built as a first version.** Two places that belong to the giant of Emberjaw: one is his drool and the other his lungs.
@@ -1891,6 +1977,8 @@ Together about a million: a toll, and rods stay the goal, at 1.6 to 14 million e
 **Decided (2026-12-22):** offerings at the Fen's shrine also fill the meter that wakes its boss.
 
 **Proposed form:** each area's shrine accepts an offering of coins or specific fish. An offering can set the weather, skip to night or day, call a rare weather, or raise the boss meter. Each effect has a cooldown shared by the server, and the same effect cannot be stacked. The server announces who made the offering. Offerings are a main coin sink, and the buyer is seen as generous.
+
+**Proposed (task 5.85), and built:** a rare sky is everybody's until it is over. While a rainbow, an eclipse, falling stars or the northern lights last, whether they came by themselves or were wished for, no other weather, no dawn and no dusk can be bought; the shrine says so and for how many minutes. Another rare sky can still be paid for, and comes after.
 
 Prices must be set against real income data. Fisch cut some of its equivalent prices by about 97% after a year.
 
@@ -2125,6 +2213,12 @@ Why this fits: every fish has a reason to be kept, variants have somewhere to be
 
 - **A dropped connection loses whatever is on the line.** The fight does not pause and does not carry on without the player. The player's place, name and look are held for 20 seconds, and a browser that gets back in that time carries on as the same player.
 - **Reel presses may arrive up to 2 seconds late.** Later than that, the fish gets away and the player is told the connection fell behind. This covers ordinary phone connections; it also means a page that freezes for more than 2 seconds mid-fight, or is put in the background, loses the fish.
+
+**Proposed (task 5.85), and built:**
+
+- **Whoever comes back within a quarter of an hour is where they were,** after a new version of the server as after a closed page: on their feet where they stood, or at the helm of their boat as it lay. From a room or a hall they come out before its door, and off somebody else's boat, the Dawdler or the rafts, out of a fight or a trade, they stand at the nearest landing they know. After longer than that they start at home, until each big area has its bed (task 5.60).
+- **It is no short cut.** The mist, the cold and a shut door are to them what they are to anybody. Closing the page is no longer a free way home either: that is by boat, or "Ride home" at a landing.
+- **What a sea has filled together outlives a restart** for as long: Ithmere's meter, the lantern of Frostspire Reach and the lamps of Lanternquay. Of a full meter 98% are handed on, so that nothing wakes before anybody is there.
 
 **Decided (task 1.7):**
 
@@ -2403,6 +2497,7 @@ Full detail is in `docs/rendering.md`.
 
 - Panels, icons and the font are all drawn on a pixel grid and scaled by whole numbers.
 - **Said again by the owner (2026-12-22): everything in the interface is pixel art,** down to the smallest arrow. The browser never turns, rounds or blurs a shape: an arrow is one of eight drawings, whichever is nearest to the way it points. The edge of every panel, button and field is drawn in code with its corners cut a pixel at a time, a button stands on a foot and sinks a pixel when it is pressed or chosen, and the scrollbars, the mouse pointer and the outlines round names are pixels too. **One exception, by the owner's choice (2026-12-22):** the tilted stamps, "New in the book" and "Finished", stay turned smoothly. A version leaning in steps of whole pixels was tried, and the owner preferred the old one.
+- **Windows keep still (decided by the owner, 2026-12-23, task 5.87).** A window has one size whatever its tab or contents, one of three for the whole game, with its title, tabs, list and foot always at the same place. Rows of a list have one height and the same columns, long words are cut and shown whole on a press, and buttons stand in line at the right edge. Tabs are pictures, and the name of the chosen one is the title of the page. On a phone a list has the whole screen.
 - The font must stay readable at its smallest size on a phone. Choose it in the visual demo by testing real menus in portrait.
 - **Decided (task 1.9):** the font is Fishly's own Regular, drawn in code, so there is no licence to track. Every screen uses it, including text the player types. The page builds a real font file from the same pixel glyphs when it loads, so HTML screens and canvas-drawn ones share one source. Narrow is kept in the code but unused.
 - Text size is an accessibility option, offered as whole-number steps.
@@ -2412,12 +2507,14 @@ Full detail is in `docs/rendering.md`.
 
 - **A full player panel is always on screen,** top left: the player's name, level, an XP bar with numbers, coins, the rod in hand, how full the bag is, and the time of day. It costs more of a phone's screen than a smaller card would; the owner chose it for what it shows at a glance. The developer readout and key help show only in development.
 - **Pixel icon buttons** open the bag, the book, the quest book, the sea chart, chat and settings: square buttons drawn in the game's style, top right, clear of the thumbs. They are six since task 3.1; on a phone held upright they stand in two rows of three, which leaves the player panel its room.
-- **A Settings screen now,** kept in the browser: text size in whole steps, quality (automatic, low, medium, high), hold or toggle reeling, less flashing, the view at the helm and what the camera does at a new place. Volume came with the sounds in task 1.15.
+- **A Settings screen now,** kept in the browser: text size in whole steps, quality (automatic, low, medium, high), hold or toggle reeling, how much flashes and shakes, the view at the helm and what the camera does at a new place. Volume came with the sounds in task 1.15.
 - **The fishing display is polished, not redrawn.** The cast meter, bite mark, reel bar and catch card stay as they are and are checked and fixed on a phone; after a catch a short line shows how full the bag is. Proposed (task 2.9): walking or sailing off closes the card, and buttons that would lie over it wait until it is gone.
 
 ### Accessibility
 
 **Decided:** at launch. Rarity is shown by shape and label as well as colour. (Built with task 5.74: grey, green, blue, violet, orange and rose, each with a mark of its own from a dot to a star with a crown, wherever a caught fish is named. Nothing tells it before the card.) Options: text size, reduced flashing and screen shake, hold or toggle reeling, and separate volume controls.
+
+**Proposed (task 5.85), and built:** one switch, "Flashing and shaking", at the head of a group of its own in Settings, says what it calms: no flash, no shaking and no lightning, slow auras, and a bite mark that stays lit. Whoever has told their browser that they want less motion has it on from the start, until they choose otherwise.
 
 ### Controls
 

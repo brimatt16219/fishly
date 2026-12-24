@@ -1,8 +1,7 @@
 import { BEDS, FISH, RARITIES } from '@fishly/content';
 import { type BagView, type BedView, type EmberRequest, flowerFor } from '@fishly/shared';
 import { bedLines, growsWords } from '../ui/emberWords';
-import { ListPanel } from '../ui/ListPanel';
-import { rateRow } from '../ui/rarity';
+import { type ListPage, ListPanel, type Row } from '../ui/ListPanel';
 
 export interface BedPanelOptions {
   ask: (request: EmberRequest) => void;
@@ -40,42 +39,26 @@ export class BedPanel extends ListPanel {
     this.refresh();
   }
 
-  protected override draw(): void {
-    this.panel.append(this.heading('Your bed'));
+  protected override draw(): ListPage {
     const bed = this.options.bed();
-    if (bed) this.drawGrowing(bed);
-    else this.drawEmpty();
+    return bed ? this.drawGrowing(bed) : this.drawEmpty();
   }
 
-  private drawGrowing(bed: BedView): void {
-    const picture = this.options.picture(bed.fishId);
+  private drawGrowing(bed: BedView): ListPage {
     const [is, then] = bedLines(bed);
-    const list = this.listBox();
-    list.append(this.row(picture, is, [then]));
-    this.panel.append(list);
-    if (this.asking) {
-      this.drawAsking(this.asking);
-      return;
-    }
-    if (this.note) this.panel.append(this.text(this.note, 'warning'));
     const dig = this.button('Dig it up', () =>
       this.ask('Dig it up? What has grown so far is lost.', () =>
         this.options.ask({ type: 'dig' }),
       ),
     );
-    this.panel.append(
-      this.actions(
-        dig,
-        this.button('Close', () => this.close()),
-      ),
-    );
+    return {
+      title: 'Your bed',
+      body: [{ picture: this.options.picture(bed.fishId), name: is, details: [then] }],
+      foot: [dig, this.closing()],
+    };
   }
 
-  private drawEmpty(): void {
-    this.panel.append(
-      this.text('Any fish has a loose scale, and keeps the rest. Which shall it be?', 'summary'),
-    );
-    const list = this.listBox();
+  private drawEmpty(): ListPage {
     const rank = (rarity: string): number => RARITIES.findIndex(({ id }) => id === rarity);
     // One of each kind: a scale is a scale.
     const kinds = new Map(this.bag?.fish.map((fish) => [fish.fishId, fish.id]));
@@ -86,19 +69,28 @@ export class BedPanel extends ListPanel {
         return species && flower ? [{ species, flower, itemId }] : [];
       })
       .sort((a, b) => rank(b.species.rarity) - rank(a.species.rarity));
-    for (const { species, flower, itemId } of rows) {
-      const plant = this.button('Plant', () => this.options.ask({ type: 'plant', fish: itemId }));
-      plant.classList.add('go');
-      plant.setAttribute('aria-label', `Plant a scale of ${species.name}`);
-      const rarity = RARITIES.find(({ id }) => id === species.rarity)?.name ?? '';
-      const words = `${flower.name}, in ${growsWords(flower)}`;
-      const picture = this.options.picture(species.id);
-      list.append(rateRow(this.row(picture, species.name, [rarity, words], plant), species.id));
-    }
-    if (rows.length === 0) list.append(this.text('Your bag has no fish in it to ask.'));
-    this.panel.append(list);
-    if (this.note) this.panel.append(this.text(this.note, 'warning'));
-    else this.panel.append(this.text('The rarer the fish, the rarer who comes.', 'hint'));
-    this.panel.append(this.actions(this.button('Close', () => this.close())));
+    return {
+      title: 'Your bed',
+      sides: 1,
+      body:
+        rows.length === 0
+          ? [this.text('Your bag has no fish in it to ask.')]
+          : rows.map(({ species, flower, itemId }): Row => {
+              const { id, name } = species;
+              const plant = this.goButton('Plant', () =>
+                this.options.ask({ type: 'plant', fish: itemId }),
+              );
+              plant.setAttribute('aria-label', `Plant a scale of ${name}`);
+              return {
+                key: id,
+                picture: this.options.picture(id),
+                name,
+                fishId: id,
+                details: [`${flower.name}, in ${growsWords(flower)}`],
+                buttons: [plant],
+              };
+            }),
+      hint: 'Any fish has a loose scale, and keeps the rest. The rarer the fish, the rarer who comes.',
+    };
   }
 }

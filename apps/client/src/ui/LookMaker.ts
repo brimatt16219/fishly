@@ -9,7 +9,9 @@ import {
   type LookStylePart,
 } from '@fishly/content';
 import { randomLook } from '../character/look';
+import { GameWindow, type Kept } from './GameWindow';
 import { earnWords } from './gear';
+import type { TabPicture } from './tabPictures';
 
 /** Making a character at sign-up, or changing clothes at a wardrobe. */
 export type LookMode = 'create' | 'wardrobe';
@@ -23,21 +25,22 @@ export interface Standing {
 }
 
 interface Tab {
+  id: TabPicture;
   title: string;
   parts: readonly LookPart[];
 }
 
 const TABS: readonly Tab[] = [
-  { title: 'Body', parts: ['build', 'skin'] },
-  { title: 'Face', parts: ['face', 'eyes'] },
-  { title: 'Hair', parts: ['hairStyle', 'beard', 'hair'] },
-  { title: 'Hat', parts: ['hat', 'hatColor', 'hatTrim'] },
-  { title: 'Top', parts: ['topStyle', 'top', 'topTrim'] },
-  { title: 'Bottom', parts: ['bottomStyle', 'bottom', 'bottomTrim'] },
-  { title: 'Shoes', parts: ['shoeStyle', 'shoes'] },
-  { title: 'Extras', parts: ['glasses', 'glassesColor', 'ears', 'earsColor'] },
-  { title: 'Neck', parts: ['neck', 'neckColor', 'hands', 'handsColor'] },
-  { title: 'Back', parts: ['back', 'backColor'] },
+  { id: 'body', title: 'Body', parts: ['build', 'skin'] },
+  { id: 'face', title: 'Face', parts: ['face', 'eyes'] },
+  { id: 'hair', title: 'Hair', parts: ['hairStyle', 'beard', 'hair'] },
+  { id: 'hat', title: 'Hat', parts: ['hat', 'hatColor', 'hatTrim'] },
+  { id: 'top', title: 'Top', parts: ['topStyle', 'top', 'topTrim'] },
+  { id: 'bottom', title: 'Bottom', parts: ['bottomStyle', 'bottom', 'bottomTrim'] },
+  { id: 'shoes', title: 'Shoes', parts: ['shoeStyle', 'shoes'] },
+  { id: 'extras', title: 'Extras', parts: ['glasses', 'glassesColor', 'ears', 'earsColor'] },
+  { id: 'neck', title: 'Neck', parts: ['neck', 'neckColor', 'hands', 'handsColor'] },
+  { id: 'back', title: 'Back', parts: ['back', 'backColor'] },
 ];
 
 const LABELS: Record<LookPart, string> = {
@@ -111,9 +114,7 @@ export interface LookMakerOptions {
  * offers only what is worn, and the showpieces a player can earn, which can
  * be tried on but not kept until they are.
  */
-export class LookMaker {
-  readonly element = document.createElement('div');
-  private readonly panel = document.createElement('div');
+export class LookMaker extends GameWindow {
   private readonly looks: LookCatalogue;
   private mode: LookMode = 'create';
   private look: CharacterLook;
@@ -126,23 +127,18 @@ export class LookMaker {
   private random = Math.random;
 
   constructor(private readonly options: LookMakerOptions) {
+    super('looks', 'half');
     this.looks = options.looks ?? LOOKS;
     this.look = { ...this.looks.starting };
     this.started = this.look;
-    this.element.id = 'looks';
-    this.element.className = 'screen';
-    this.element.hidden = true;
-    this.panel.className = 'panel';
-    this.element.append(this.panel);
-    // Keys pressed here are for the panel, not for walking or fishing.
-    for (const type of ['keydown', 'keyup'] as const) {
-      this.element.addEventListener(type, (event) => event.stopPropagation());
-    }
   }
 
-  get isOpen(): boolean {
-    return !this.element.hidden;
+  protected override get kept(): Kept {
+    return { tabs: true };
   }
+
+  /** Escape does nothing here: a look that was not kept would be lost by it. */
+  protected override key(): void {}
 
   get current(): CharacterLook {
     return this.look;
@@ -199,7 +195,7 @@ export class LookMaker {
     );
   }
 
-  private get tabs(): Tab[] {
+  private get offers(): Tab[] {
     return TABS.map((tab) => ({
       ...tab,
       parts: tab.parts.filter((part) => this.choosable.includes(part)),
@@ -217,70 +213,50 @@ export class LookMaker {
   private render(): void {
     const buttons = [...this.panel.querySelectorAll('button')];
     const focused = buttons.indexOf(document.activeElement as HTMLButtonElement);
-    const scrolled = this.panel.querySelector('.rows')?.scrollTop ?? 0;
+    const scrolled = this.scroller.scrollTop;
     this.draw();
-    this.panel.querySelector('.rows')?.scrollTo(0, scrolled);
+    this.scroller.scrollTop = scrolled;
     if (focused >= 0) {
       this.panel.querySelectorAll('button')[focused]?.focus({ preventScroll: true });
     }
   }
 
   private draw(): void {
-    this.panel.replaceChildren();
+    const tabs = this.offers;
+    this.tab = Math.min(this.tab, tabs.length - 1);
+    const here = tabs[this.tab];
+    const row = super.tabs(
+      tabs.map(({ id, title }) => ({ id, name: title, picture: id })),
+      here?.id,
+      (id) => {
+        this.tab = tabs.findIndex((tab) => tab.id === id);
+        this.confirming = false;
+        this.render();
+        this.scroller.scrollTop = 0;
+      },
+    );
     if (this.confirming) {
-      this.renderConfirm();
+      this.drawConfirm(row);
       return;
     }
-    const title = document.createElement('h1');
-    title.textContent = this.mode === 'create' ? 'Make your character' : 'Wardrobe';
-    this.panel.append(title);
-
-    const tabs = this.tabs;
-    this.tab = Math.min(this.tab, tabs.length - 1);
-    const bar = document.createElement('div');
-    bar.className = 'tabs';
-    bar.setAttribute('role', 'tablist');
-    tabs.forEach((tab, index) => {
-      const button = this.button(tab.title, () => {
-        this.tab = index;
-        this.render();
-        this.panel.querySelector('.rows')?.scrollTo(0, 0);
-      });
-      button.setAttribute('role', 'tab');
-      button.setAttribute('aria-selected', String(index === this.tab));
-      bar.append(button);
-    });
-    this.panel.append(bar);
-
-    const rows = document.createElement('div');
-    rows.className = 'rows';
+    const body: HTMLElement[] = [];
     if (this.mode === 'wardrobe' && this.standing.remake && this.tab === 0) {
-      rows.append(
+      body.push(
         this.text(
           'There is much more to choose now: you may change your build, skin and face once.',
         ),
       );
     }
-    for (const part of tabs[this.tab]?.parts ?? []) {
-      if (this.options.matters?.(part, this.look) ?? true) rows.append(this.row(part));
+    for (const part of here?.parts ?? []) {
+      if (this.options.matters?.(part, this.look) ?? true) body.push(this.row(part));
     }
-    this.panel.append(rows);
 
     const borrowed = this.borrowed;
     // The open tab says what its own styles need; this points at one that is out of sight.
     const elsewhere = tabs.find(
       (tab, index) => index !== this.tab && borrowed.some((part) => tab.parts.includes(part)),
     );
-    if (elsewhere) {
-      this.panel.append(
-        this.text(`Under ${elsewhere.title} is something you have not earned yet.`, 'warning'),
-      );
-    }
-    if (this.problem) this.panel.append(this.text(this.problem, 'warning'));
-
-    const actions = document.createElement('div');
-    actions.className = 'actions';
-    actions.append(
+    const foot = [
       this.button('Turn', () => this.options.turn()),
       this.button('Random', () => {
         const random = randomLook(this.random, this.looks);
@@ -291,9 +267,9 @@ export class LookMaker {
         this.options.preview(this.look);
         this.render();
       }),
-    );
+    ];
     if (this.mode === 'wardrobe') {
-      actions.append(
+      foot.push(
         this.button('Leave', () => {
           this.options.preview(this.started);
           this.close();
@@ -301,7 +277,7 @@ export class LookMaker {
         }),
       );
     }
-    const done = this.button(this.mode === 'create' ? 'Done' : 'Save', () => {
+    const done = this.goButton(this.mode === 'create' ? 'Done' : 'Save', () => {
       if (this.mode === 'create' || this.bodyChanged) {
         this.confirming = true;
         this.render();
@@ -309,33 +285,35 @@ export class LookMaker {
         void this.keep();
       }
     });
-    done.className = 'go';
     done.disabled = borrowed.length > 0;
-    actions.append(done);
-    this.panel.append(actions);
+    this.put({
+      title: here?.title ?? '',
+      of: this.mode === 'create' ? 'Your character' : 'Wardrobe',
+      tabs: row,
+      body,
+      news:
+        this.problem ||
+        (elsewhere && `Under ${elsewhere.title} is something you have not earned yet.`),
+      foot: [...foot, done],
+    });
   }
 
-  private renderConfirm(): void {
-    const title = document.createElement('h1');
-    title.textContent = 'Keep this character?';
-    this.panel.append(
-      title,
-      this.text('Your build, skin, face and eyes stay as they are from now on.'),
-      this.text('Hair, hats, clothes and the rest can be changed at the wardrobe in town.'),
-    );
-    if (this.problem) this.panel.append(this.text(this.problem, 'warning'));
-    const actions = document.createElement('div');
-    actions.className = 'actions';
-    const keep = this.button('Keep', () => void this.keep());
-    keep.className = 'go';
-    actions.append(
-      this.button('Back', () => {
-        this.confirming = false;
-        this.render();
-      }),
-      keep,
-    );
-    this.panel.append(actions);
+  private drawConfirm(tabs: HTMLElement[]): void {
+    const back = this.button('Back', () => {
+      this.confirming = false;
+      this.render();
+    });
+    const keep = this.goButton('Keep', () => void this.keep());
+    this.put({
+      title: 'Keep this character?',
+      tabs,
+      body: [
+        this.text('Your build, skin, face and eyes stay as they are from now on.'),
+        this.text('Hair, hats, clothes and the rest can be changed at the wardrobe in town.'),
+      ],
+      news: this.problem,
+      foot: [back, keep],
+    });
     keep.focus();
   }
 
@@ -361,37 +339,37 @@ export class LookMaker {
     label.textContent = LABELS[part];
     row.append(label);
     if (isStyle(part, this.looks)) {
-      row.append(this.stepper(part));
+      const styles = this.offered(part);
+      const at = Math.max(
+        0,
+        styles.findIndex(({ id }) => id === this.look[part]),
+      );
+      label.textContent = `${LABELS[part]}   ${at + 1} of ${styles.length}`;
+      row.append(this.styles(part));
     } else {
       row.append(this.swatches(part as LookColourPart));
     }
     return row;
   }
 
-  private stepper(part: LookStylePart): HTMLElement {
+  private styles(part: LookStylePart): HTMLElement {
     const styles = this.offered(part);
     const at = Math.max(
       0,
       styles.findIndex((style) => style.id === this.look[part]),
     );
-    const step = (by: number) => {
-      const next = styles[(at + by + styles.length) % styles.length];
-      if (next) this.set(part, next.id);
-    };
+    const label = LABELS[part].toLowerCase();
     const all = document.createElement('div');
-    const box = document.createElement('div');
-    box.className = 'stepper';
-    const name = document.createElement('span');
-    const count = document.createElement('small');
-    count.textContent = `${at + 1} of ${styles.length}`;
-    name.append(styles[at]?.name ?? '', count);
-    name.setAttribute('aria-live', 'polite');
-    const back = this.button('<', () => step(-1));
-    back.setAttribute('aria-label', `Previous ${LABELS[part].toLowerCase()}`);
-    const forward = this.button('>', () => step(1));
-    forward.setAttribute('aria-label', `Next ${LABELS[part].toLowerCase()}`);
-    box.append(back, name, forward);
-    all.append(box);
+    all.append(
+      super.stepper(
+        `${styles[at]?.name ?? ''}`,
+        { before: `Previous ${label}`, after: `Next ${label}` },
+        (by) => {
+          const next = styles[(at + by + styles.length) % styles.length];
+          if (next) this.set(part, next.id);
+        },
+      ),
+    );
     const earn = this.wanting(styles[at]);
     if (earn) {
       const { have, need } = this.standing.progress(earn);
@@ -416,20 +394,5 @@ export class LookMaker {
       box.append(swatch);
     });
     return box;
-  }
-
-  private button(text: string, onPress: () => void): HTMLButtonElement {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.textContent = text;
-    button.addEventListener('click', onPress);
-    return button;
-  }
-
-  private text(words: string, className?: string): HTMLParagraphElement {
-    const line = document.createElement('p');
-    line.textContent = words;
-    if (className) line.className = className;
-    return line;
   }
 }
