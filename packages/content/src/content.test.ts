@@ -275,6 +275,7 @@ describe('bait, charms and bobbers', () => {
             'hunt',
             'fish',
             'whiteout',
+            'stall',
             'homes',
             'dreams',
             'bargains',
@@ -284,7 +285,7 @@ describe('bait, charms and bobbers', () => {
     expect(own(CONTENT.charms)).toHaveLength(10);
     // And so are those that belong to the small places, and to the late areas.
     const local = CONTENT.bobbers.filter(({ soldIn, earn }) =>
-      ['midway-isles', 'frostspire-reach'].includes(
+      ['midway-isles', 'frostspire-reach', 'undersold'].includes(
         soldIn ?? (earn?.by === 'page' ? earn.area : ''),
       ),
     );

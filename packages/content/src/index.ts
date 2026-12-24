@@ -42,6 +42,7 @@ import { SWELTER_FISH } from './fish/swelter.ts';
 import { SWELTER_BASIN_FISH } from './fish/swelterBasin.ts';
 import { SWELTER_HUFF_FISH } from './fish/swelterHuff.ts';
 import { TOADSTOOLS_FISH } from './fish/toadstools.ts';
+import { UNDERSOLD_FISH } from './fish/undersold.ts';
 import { WEIGHHOUSE_FISH } from './fish/weighhouse.ts';
 import { WHISTLING_ARCHES_FISH } from './fish/whistlingArches.ts';
 import { WINDFALL_ORCHARD_FISH } from './fish/windfallOrchard.ts';
@@ -157,6 +158,7 @@ export { GREAT_PAGE, HUNTS } from './hunts.ts';
 export type * from './huntTypes.ts';
 export { INSIDE_ROOMS, INSIDES, inRoom } from './insides/index.ts';
 export { SPYGLASS } from './insides/quayTale.ts';
+export { OLD_BOAT } from './insides/undersoldInsides.ts';
 export type {
   DoorKind,
   DoorSide,
@@ -179,6 +181,7 @@ export { LEVELS } from './levels.ts';
 export { LOOKS } from './looks.ts';
 export { DYES, type Dye } from './maps/dyes.ts';
 export { BLOCKING, ISLAND_PATHS, LANTERNQUAY_MAP, SEA_MAP } from './maps/lanternquay.ts';
+export type * from './marketTypes.ts';
 export { MOTH_IDS, MOTHS, type MothId, type MothKind, type MothRules } from './moths.ts';
 export { NOTICES } from './notices.ts';
 export {
@@ -412,6 +415,7 @@ export {
   TIMES_OF_DAY,
   WEATHERS,
 } from './types.ts';
+export { MARKET } from './undersold.ts';
 export { VARIANTS } from './variants.ts';
 export type * from './wanderTypes.ts';
 export { WARES, type Ware, type WareStand } from './wares.ts';
@@ -436,6 +440,7 @@ export const FISH: readonly FishSpecies[] = [
   ...MISTMERE_WITHIN_FISH,
   ...EMBERJAW_WITHIN_FISH,
   ...LOW_HARBOUR_FISH,
+  ...UNDERSOLD_FISH,
   ...OPEN_SEA_FISH,
   ...POT_LUCK_FISH,
   ...OFF_THE_TOP_FISH,

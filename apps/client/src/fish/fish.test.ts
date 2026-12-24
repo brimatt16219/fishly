@@ -121,6 +121,7 @@ describe('a curved body', () => {
       'loosestone-octopus',
       'mainspring',
       'marestail-seahorse',
+      'moneybelt-eel',
       'nightcap-octopus',
       'noodlewhip',
       'pilgrim-snail',

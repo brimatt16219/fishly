@@ -32,12 +32,15 @@ export interface Done {
   /** The hour outside, and whether the giant of Emberjaw dreams of something they whispered. */
   time?: TimeOfDay;
   dreams?: boolean;
+  /** Whether they have said tonight's word at the old boat of Lanternquay. */
+  word?: boolean;
 }
 
 /** Whether a player has done what something asks for. */
-export function hasDone({ quest, found, time, dreams }: Opens, done: Done): boolean {
+export function hasDone({ quest, found, time, dreams, word }: Opens, done: Done): boolean {
   const { records, places } = done;
   if (dreams && !done.dreams) return false;
+  if (word && !done.word) return false;
   if (time && !(done.time && time.includes(done.time))) return false;
   if (found !== undefined && !places.includes(found)) return false;
   if (!quest) return true;

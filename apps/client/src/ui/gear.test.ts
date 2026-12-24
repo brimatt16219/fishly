@@ -109,6 +109,9 @@ describe('gear on the page', () => {
       'Let go, and the bar stands still for 0.6 s before it falls',
       'Fish out of their hour or season bite 100% more often',
       'Fish out of their hour or season bite 50% more often',
+      'Lure +11 at dusk, night and dawn',
+      'Let a bite go by, and the next fish is a Giant 3 times as often',
+      '20% of catches come up twice, the same fish again',
       'Turns 5% of plain fish Moonmasked, wherever you fish',
     ]);
     expect(charm('brass-thimble')).toBe('Every fight starts with the reel 5% fuller');

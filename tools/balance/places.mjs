@@ -131,6 +131,8 @@ export const PLACES = [
     levels: [15, 35],
     waters: { sink: {}, 'cup-wake': { wait: sooner(CONTENT.cups.wait, 0.67), walk: 4 } },
   },
+  // Down there by night alone, and whoever is in may stay.
+  { name: 'Undersold', area: 'undersold', levels: [20, 60], waters: { 'coin-pool': {} } },
   // Behind a door that opens at level 60.
   { name: 'The Low Harbour', area: 'low-harbour', levels: [60, 95], waters: { 'sunk-light': {} } },
   {

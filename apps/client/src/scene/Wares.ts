@@ -25,9 +25,13 @@ export interface WaresOptions {
   bobber: (id: string) => THREE.Object3D;
   /** Somebody's coat on a stand, or nothing while its models are on their way. */
   gear: (id: string) => THREE.Object3D | undefined;
+  /** Something of Undersold's that is none of these, or nothing while its model is on its way. */
+  other: (ware: Ware) => THREE.Object3D | undefined;
+  /** Whether a stand's things lie there now: some take turns by the night. */
+  lies: (stand: WareStand) => boolean;
   /** How high the ground is at a spot. */
   ground: (x: number, z: number) => number | undefined;
-  words: (ware: Ware) => WareWords;
+  words: (ware: Ware, stand: WareStand) => WareWords;
   /** Opens the shop on that thing. */
   open: (stand: WareStand, ware: Ware) => void;
   /** The layer over the game that names stand in. */
@@ -107,9 +111,10 @@ export class Wares {
     this.near = undefined;
     let nearest = READ_WITHIN;
     for (const stand of this.stands) {
-      const away = player
-        ? Math.hypot(stand.x - player.x, stand.z - player.z)
-        : Number.POSITIVE_INFINITY;
+      const away =
+        player && this.options.lies(stand)
+          ? Math.hypot(stand.x - player.x, stand.z - player.z)
+          : Number.POSITIVE_INFINITY;
       this.attend(stand, away);
       if (!player || away > stand.reach + READ_WITHIN || !this.built.has(stand)) continue;
       for (const ware of stand.wares) {
@@ -146,7 +151,7 @@ export class Wares {
   }
 
   private make(ware: Ware): THREE.Object3D | undefined {
-    const { models, bobber, gear } = this.options;
+    const { models, bobber, gear, other } = this.options;
     const { kind, id, x, y, z, turn = 0, lean = 0, scale = 1, on } = ware;
     const whole = new THREE.Group();
     whole.position.set(x, 0, z);
@@ -155,7 +160,10 @@ export class Wares {
       if (!models.ready(on)) return undefined;
       whole.add(models.spawn(on));
     }
-    if (kind === 'bait') return whole;
+    if (kind === 'bait') {
+      whole.position.y = y;
+      return whole;
+    }
     let object: THREE.Object3D | undefined;
     if (kind === 'rod') {
       if (!models.ready(id)) return undefined;
@@ -163,7 +171,8 @@ export class Wares {
       // Built lying along +z, as a hand holds it.
       object.rotation.x = (-90 - lean) * RADIANS;
       object.position.y = BUTT * scale;
-    } else object = kind === 'bobber' ? bobber(id) : gear(id);
+    } else if (kind === 'bobber') object = bobber(id);
+    else object = kind === 'gear' ? gear(id) : other(ware);
     if (!object) return undefined;
     object.position.y += y;
     object.scale.setScalar(scale);
@@ -177,7 +186,7 @@ export class Wares {
     if (tag.hidden === isShown) tag.hidden = !isShown;
     if (!isShown) return;
     const { stand, ware } = near;
-    const words = this.options.words(ware);
+    const words = this.options.words(ware, stand);
     if (words.key !== this.said) {
       this.said = words.key;
       const name = document.createElement('span');

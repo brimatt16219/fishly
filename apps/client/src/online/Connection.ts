@@ -65,6 +65,8 @@ import {
   type LampRequest,
   type LineSight,
   type LookAnswer,
+  type MarketMessage,
+  type MarketRequest,
   type MidwayMessage,
   type MidwayRequest,
   type Move,
@@ -232,6 +234,8 @@ export interface IslandView {
   beam: boolean;
   /** Which of the old lamps of Lanternquay burn, as bits, in the order of `lamps.ts`. */
   lamps: number;
+  /** Which night it is, or comes next, for Undersold. */
+  night: number;
   /** Strokes of the lullaby struck since the giant of Emberjaw began to stir, and whether his warm breath hangs there. */
   lullaby: number;
   sighs: boolean;
@@ -314,6 +318,7 @@ export interface RoomEvents {
   lamps(message: LampMessage): void;
   /** The crews of Lashings, Jethro's barrow and the Purser. */
   crews(message: CrewMessage): void;
+  market(message: MarketMessage): void;
   /** Where the hands of Stopclock stand for this player. */
   hands(message: HandsMessage): void;
   /** How long the player's basin at the Weighhouse holds water. */
@@ -576,6 +581,11 @@ export class Connection implements FishingLink {
   }
 
   /** Gives a stall of Raftmarket its fish for something. */
+  /** Undersold: reads the chalk, says the word, or buys something off a stall. */
+  askMarket(request: MarketRequest): void {
+    if (this.available) this.room?.send(ROOM.market, request);
+  }
+
   askSwap(request: SwapRequest): void {
     if (this.available) this.room?.send(ROOM.swap, request);
   }
@@ -834,6 +844,7 @@ export class Connection implements FishingLink {
     on(ROOM.finds, (message: FindsMessage) => this.events.finds(message));
     on(ROOM.course, (message: CourseMessage) => this.events.course(message));
     on(ROOM.swap, (message: SwapMessage) => this.events.swap(message));
+    on(ROOM.market, (message: MarketMessage) => this.events.market(message));
     on(ROOM.door, (message: DoorMessage) => this.events.door(message));
     on(ROOM.cups, (message: CupMessage) => this.events.cups(message));
     on(ROOM.within, (message: HomeMessage | DreamMessage) => this.events.within(message));

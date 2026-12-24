@@ -4,6 +4,7 @@ import { CUP_FOLK } from './insides/coralTale.ts';
 import { EAR_FOLK } from './insides/emberTale.ts';
 import { MOSS_FOLK } from './insides/fenTale.ts';
 import { QUAY_FOLK } from './insides/quayTale.ts';
+import { UNDERSOLD_FOLK } from './insides/undersoldTale.ts';
 import { STEPS } from './maps/coralSteps.ts';
 import { BANK } from './maps/mistmereFen.ts';
 import { CLIFF, DECK, LAWN, ROCK, SAND, TERRACE } from './maps/rows.ts';
@@ -834,6 +835,7 @@ export const TOWNSFOLK: TownsfolkRules = {
     ...CUP_FOLK,
     ...MOSS_FOLK,
     ...QUAY_FOLK,
+    ...UNDERSOLD_FOLK,
     ...ISLES_FOLK,
     ...LOOKOUT_FOLK,
     {

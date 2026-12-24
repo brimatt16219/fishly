@@ -249,10 +249,11 @@ export const FLIGHTS: readonly Flight[] = [
   { place: 'room-below', line: 'It was here all along', seconds: 3.4, stops: [[0, 0, -1.5]] },
   { place: 'low-hold', line: 'Still afloat, in its way', seconds: 3.4, stops: [[-5.4, 1, -1.5]] },
   { place: 'bellows', line: 'In, and out', seconds: 3.8, stops: [[10.8, 1, -7.1]] },
+  { place: 'undersold-upper', line: 'It was never here', seconds: 3.4, stops: [[2.4, 1, -2]] },
 ];
 
 /** Rooms on no chart, which the page itself remembers having shown. */
-export const FLIGHT_ROOMS = [ROOM_BELOW.id, 'low-hold', 'bellows'] as const;
+export const FLIGHT_ROOMS = [ROOM_BELOW.id, 'low-hold', 'bellows', 'undersold-upper'] as const;
 
 /** The flight over a place, by its id. */
 export const flightOver = (place: string): Flight | undefined =>

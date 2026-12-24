@@ -97,6 +97,7 @@ import {
   lightAt,
   liquidOf,
   type Maker,
+  type MarketProblem,
   type MidwayMessage,
   type Move,
   madeAgain,
@@ -276,6 +277,7 @@ import { SnuffedLight } from './SnuffedLight.ts';
 import { Stopclock } from './Stopclock.ts';
 import { Trades } from './Trades.ts';
 import { type SavedTrap, Traps } from './Traps.ts';
+import { Undersold } from './Undersold.ts';
 import { Week } from './Week.ts';
 import { Weighhouse } from './Weighhouse.ts';
 import { Words } from './Words.ts';
@@ -709,6 +711,43 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     (seat) => this.insides.putOut(seat, islandSettings.content.dreams.room),
     (seat) => this.give(seat, this.earned(seat)),
   );
+  /** The night market below the harbour, and the word that opens the boat over it. */
+  private readonly market = new Undersold(
+    this.around,
+    {
+      hour: () => this.state.hour,
+      now: () => performance.now(),
+      salt: newSeed(),
+      sell: (seat, ware, count, check, done, refused) => {
+        const { kind, id, price } = ware;
+        const cost = price * count;
+        this.deed(seat, {
+          check: () => {
+            const why = check();
+            return why ? { ok: false, why } : { ok: true, price: { coins: cost } };
+          },
+          run: (store, who) =>
+            store.make(
+              who,
+              { id: `undersold ${id}`, makes: { kind, id, count }, parts: [], coins: cost },
+              1,
+              [],
+            ),
+          done: () => {
+            if (kind !== 'look') seat.bag.made(kind, id, count);
+            if (kind === 'decor') seat.hall.addDecor(id);
+            done();
+            this.sendBag(seat);
+          },
+          refused: (why) => {
+            refused(why as MarketProblem);
+            this.sendBag(seat);
+          },
+        });
+      },
+    },
+    islandSettings.content.world.dayLengthSeconds,
+  );
   /** The boards of jobs, the favours people ask, and the mailboxes of the large towns. */
   private readonly jobs = new Jobs(this.around, newSeed);
   private readonly post = new Post(this.around);
@@ -849,6 +888,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.homes.tick();
       this.birds.tick();
       this.dreams.tick();
+      this.market.tick();
+      this.state.night = this.market.night;
       this.lampRound.tick();
       this.jugs.tick();
       this.state.lamps = this.lampRound.burning;
@@ -1012,6 +1053,11 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       const seat = this.seats.get(client.sessionId);
       if (seat) this.crews.receive(seat, message);
     });
+    this.onMessage(ROOM.market, (client, message: unknown) => {
+      const seat = this.seats.get(client.sessionId);
+      if (seat) this.market.receive(seat, message);
+    });
+    this.state.night = this.market.night;
     this.onMessage(ROOM.swap, (client, message: unknown) => this.swapRequest(client, message));
     this.tellCarriers();
     this.clock.setInterval(() => this.carryAll(), CARRIERS_TICK_MS);
@@ -1377,6 +1423,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.homes.arrived(seat, saved?.quests);
     this.birds.arrived(seat, saved?.quests);
     this.dreams.arrived(seat, saved?.quests);
+    this.market.greet(seat);
     this.lampRound.arrived(seat, saved?.quests);
     this.jobs.arrived(seat, saved?.jobs);
     this.post.arrived(seat);
@@ -1914,6 +1961,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.jobs.greet(seat);
     this.post.greet(seat);
     this.dreams.greet(seat);
+    this.market.greet(seat);
     this.lampRound.greet(seat);
     this.crews.greet(seat);
     this.jugs.greet(seat);
@@ -2401,6 +2449,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       (seat) => ({
         time: timeOfDay(this.state.hour),
         dreams: this.dreams.of(seat) !== undefined,
+        word: this.market.hasSaid(seat),
       }),
     );
   }
@@ -5849,6 +5898,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       jobs,
       letter,
       bird,
+      market,
       next,
     } = raw as Record<string, unknown>;
     // The lantern of Frostspire Reach: full at 1, and lit above that.
@@ -5870,6 +5920,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       if (seat.aboard) this.showLantern(seat.aboard.ownerId);
     }
     if (bell === true) this.bell.ready();
+    if (market === 'next') this.market.goOn();
+    else if (market === 'word' && seat) this.market.tellOf(seat);
     if (typeof next === 'string') seat?.host.bringNext(next);
     // The diving bird, for that visit, and rested.
     if (bird === true && seat) {
