@@ -35,6 +35,8 @@ const MOST_BY_GROUP: Readonly<Record<string, number>> = {
   ithmere: MOST_TRIANGLES_OF_A_BOSS,
   // The great fish of the hunts, one at a time and as long as a street.
   hunts: MOST_TRIANGLES_OF_A_BOSS,
+  // A third of a ship is 8 m long and walked on, and a street has a dozen of them.
+  'kit-wrecks': 900,
 };
 
 const folder = new URL('../../public/models/', import.meta.url);

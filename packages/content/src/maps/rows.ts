@@ -1,4 +1,5 @@
 import type { Corner, Footprints, Placement } from '../types.ts';
+import type { Dye } from './dyes.ts';
 
 /**
  * Helpers for writing where things stand on an island: rows of a list, paths
@@ -17,7 +18,7 @@ export const ROCK = 0.6;
 /** The tops of the cliffs at the two tips of the horseshoe. */
 export const CLIFF = 2.35;
 
-/** One row of a list: model, x, height, z, turn in degrees, version, size, lean in degrees. */
+/** One row of a list: model, x, height, z, turn in degrees, version, size, lean in degrees, colouring. */
 export type Row = readonly [
   model: string,
   x: number,
@@ -27,10 +28,11 @@ export type Row = readonly [
   variant?: number,
   scale?: number,
   lean?: number,
+  dye?: Dye,
 ];
 
 export function placements(rows: readonly Row[]): Placement[] {
-  return rows.map(([model, x, y, z, turn = 0, variant = 0, scale = 1, lean = 0]) => ({
+  return rows.map(([model, x, y, z, turn = 0, variant = 0, scale = 1, lean = 0, dye]) => ({
     model,
     variant,
     x,
@@ -39,6 +41,7 @@ export function placements(rows: readonly Row[]): Placement[] {
     turn: (turn * Math.PI) / 180,
     scale,
     lean: (lean * Math.PI) / 180,
+    ...(dye && { dye }),
   }));
 }
 

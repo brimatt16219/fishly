@@ -38,6 +38,7 @@ export { ANVILS, CRADLE, EMBERJAW_CALDERA, JAW, turned } from './emberjawCaldera
 export { HIGH_MOSS, MOSS, MOSS_LAMPS, onMoss } from './highMoss.ts';
 export { type RoomSide, WALL_WAYS } from './insideRooms.ts';
 export { ISLETS, type Islet, type Pool } from './islets.ts';
+export { HULL_AFT, HULL_DECK, KIT_BLOCKING, kitDoor, kitShip } from './kits.ts';
 export { AQUARIUM, BOAT_DOCK, ISLAND_PATHS, STAIRS } from './lanternquayIsland.ts';
 export * from './lanternquayLayout.ts';
 export { KETTLE_DOOR, MISTMERE_FEN, OLD_HOUSES, type OldHouse, TOWER } from './mistmereFen.ts';

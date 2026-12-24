@@ -229,6 +229,10 @@ function footprintOf(map: IslandMap, spot: Placement): readonly number[] {
   return box;
 }
 
+/** Whether a model says that none of it is in anybody's way, as a fern does: its box has no size. */
+export const isNothing = ([minX = 0, minZ = 0, maxX = 0, maxZ = 0]: readonly number[]): boolean =>
+  minX === maxX && minZ === maxZ;
+
 type MapPool = NonNullable<IslandMap['pools']>[number];
 
 /** Everything about a map that is the same whichever of its ways are open. */
@@ -292,7 +296,9 @@ function groundOf(map: IslandMap): Ground {
   for (const spot of map.obstacles) {
     const share = map.blocking[spot.model];
     if (share === undefined) continue;
-    const box = boxOf(spot, footprintOf(map, spot), share);
+    const footprint = footprintOf(map, spot);
+    if (isNothing(footprint)) continue;
+    const box = boxOf(spot, footprint, share);
     obstacles.add(box, around(box), LOOK);
   }
   const allWalls = map.walls.flatMap((wall) => segmentsOf(wall, false));
