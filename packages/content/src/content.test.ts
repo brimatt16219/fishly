@@ -184,8 +184,11 @@ describe('boats', () => {
   };
 
   it('come in four fleets of three, the odd ones earned and the rest for coins', () => {
+    // On top of them the crews of Lashings give a ship each.
+    const bought = CONTENT.boats.filter(({ earn }) => earn?.by !== 'crew');
+    expect(CONTENT.boats).toHaveLength(bought.length + CONTENT.crews.crews.length);
     for (const fleet of ['working', 'fast', 'deck', 'odd']) {
-      expect(CONTENT.boats.filter((entry) => entry.fleet === fleet)).toHaveLength(3);
+      expect(bought.filter((entry) => entry.fleet === fleet)).toHaveLength(3);
     }
     for (const entry of CONTENT.boats) expect(entry.soldIn === null).toBe(entry.fleet === 'odd');
   });
@@ -273,6 +276,7 @@ describe('bait, charms and bobbers', () => {
             'whiteout',
             'homes',
             'dreams',
+            'bargains',
           ].includes(earn?.by ?? ''),
       );
     expect(own(CONTENT.charms)).toHaveLength(10);
@@ -1213,5 +1217,46 @@ describe('the hunts', () => {
         hunt(content, 'yawnshell').pays.helped = { coins: 0, xp: 0 };
       }).some((problem) => problem.startsWith('Hunt "yawnshell"')),
     ).toBe(true);
+  });
+});
+
+describe('the crews of Lashings', () => {
+  const changed = (change: (content: typeof CONTENT) => void): string => {
+    const copy = structuredClone(CONTENT);
+    change(copy);
+    return validate(copy).join('\n');
+  };
+
+  it('refuses a rank whose gift nothing earns, and trust that goes down', () => {
+    const [bailers] = CONTENT.crews.crews;
+    expect(bailers?.ranks[4]?.gift).toEqual({ is: 'boat', boat: 'bailers-tub' });
+    expect(
+      changed(({ crews }) => {
+        const rank = crews.crews[0]?.ranks[4];
+        if (rank) Object.assign(rank, { gift: { is: 'boat', boat: 'rowboat' } });
+      }),
+    ).toContain('what rank 5 gives is not earned by that rank');
+    expect(
+      changed(({ crews }) => {
+        const rank = crews.crews[1]?.ranks[3];
+        if (rank) Object.assign(rank, { trust: 2 });
+      }),
+    ).toContain('the trust of rank 4');
+  });
+
+  it('refuses a job with somebody who is not there, and a ware sold under what a shop asks', () => {
+    expect(
+      changed(({ crews }) => {
+        const task = crews.jobs.find(({ quest }) => quest.id === 'bailers-oakum-3')?.quest.steps[0]
+          ?.task;
+        if (task) Object.assign(task, { person: 'nobody' });
+      }),
+    ).toContain('nobody is not one of the townsfolk');
+    expect(
+      changed(({ haggle }) => {
+        const ware = haggle.goods[0];
+        if (ware) Object.assign(ware, { worth: 10 });
+      }),
+    ).toContain('it is not worth what a shop asks');
   });
 });
