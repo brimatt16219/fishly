@@ -17,8 +17,8 @@ import type { Passers, SeenFish } from '../passers/Passers';
 import { BirdFigure, type Perch } from './BirdFigure';
 import { BIRD_PROBLEMS, DIVE_ENDS, nameOfBird } from './birdWords';
 
-/** How far to either side of the way they face a player turns to a fish, in radians, and how quickly. */
-const TURNS_TO = 0.95;
+/** What a metre farther off counts for beside a radian aside of the way they face, and how quickly a player turns to a fish. */
+const FARTHER = 0.06;
 const TURN_RATE = 9;
 /** Its own shadow's reach past what it is let go over: the page aims a little within what the room allows. */
 const SURE = 0.9;
@@ -264,7 +264,7 @@ export class BirdShow {
     return !insideAt(INSIDE_ROOMS, x, z);
   }
 
-  /** The fish that somebody facing this way most likely means. */
+  /** The fish that somebody facing this way most likely means: the one before them, or else the nearest to that. */
   private choose(x: number, z: number, facing: number): SeenFish | undefined {
     const { most } = BIRD.reach;
     const off = (fish: SeenFish): number => {
@@ -273,8 +273,8 @@ export class BirdShow {
     };
     return this.options.passers
       .near(x, z, most, BIRD.fall)
-      .filter((fish) => fish.kind !== 'great' && fish.away > 1.5 && off(fish) < TURNS_TO)
-      .sort((a, b) => off(a) - off(b) + (a.away - b.away) * 0.03)[0];
+      .filter((fish) => fish.kind !== 'great' && fish.away > BIRD.reach.least - 1)
+      .sort((a, b) => off(a) - off(b) + (a.away - b.away) * FARTHER)[0];
   }
 
   /** What the hand does in a frame. Gives the way the player faces by then. */
@@ -295,6 +295,7 @@ export class BirdShow {
             ? 'tired'
             : undefined;
       if (reason) {
+        options.begins();
         options.say(BIRD_PROBLEMS[reason](nameOfBird(this.bird)));
         return facing;
       }
