@@ -1,9 +1,12 @@
 import type { Inside, InsideRoom, PlacedRoom } from '../insideTypes.ts';
+import { CAVE_INSIDES } from './caveInsides.ts';
 import { CORAL_INSIDES } from './coralInsides.ts';
 import { EMBER_INSIDES } from './emberInsides.ts';
 import { FEN_INSIDES } from './fenInsides.ts';
 import { FROST_INSIDES } from './frostInsides.ts';
+import { LASH_INSIDES } from './lashInsides.ts';
 import { QUAY_INSIDES } from './quayInsides.ts';
+import { INN_INSIDES } from './spareBlanket.ts';
 import { UNDERSOLD_INSIDES } from './undersoldInsides.ts';
 
 /**
@@ -18,7 +21,10 @@ export const INSIDES: readonly Inside[] = [
   ...FEN_INSIDES,
   ...EMBER_INSIDES,
   ...FROST_INSIDES,
+  ...LASH_INSIDES,
+  ...INN_INSIDES,
   ...UNDERSOLD_INSIDES,
+  ...CAVE_INSIDES,
 ];
 
 /** The first row of rooms lies here, past the sea and everything else that is off the chart. */

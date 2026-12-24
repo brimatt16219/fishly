@@ -10,6 +10,7 @@ export const CATCH_RULES: CatchRules = {
   variants: {
     blessed: 0.005,
     clean: 1.25,
+    famous: 1 / 300,
     coats: {
       mossback: { chance: 0.006 },
       rustbitten: { chance: 0.006 },

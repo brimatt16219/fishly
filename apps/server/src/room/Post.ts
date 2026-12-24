@@ -1,5 +1,6 @@
 import {
   type LetterView,
+  lastSent,
   letterWaits,
   type PostMessage,
   type PostProblem,
@@ -51,8 +52,13 @@ export class Post {
   }
 
   greet(seat: Seat): void {
-    const count = (this.letters.get(seat.id) ?? []).filter(letterWaits).length;
-    this.tell(seat, { type: 'waits', count });
+    const letters = this.letters.get(seat.id) ?? [];
+    const sent = lastSent(letters);
+    this.tell(seat, {
+      type: 'waits',
+      count: letters.filter(letterWaits).length,
+      ...(sent && { sent }),
+    });
   }
 
   private async read(seat: Seat): Promise<void> {

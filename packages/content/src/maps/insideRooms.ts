@@ -64,7 +64,7 @@ export function roomPlace({ sea, inside, room }: PlacedRoom) {
       ...hung.filter(([, , , , turn = 0]) => Math.round((turn / 360) * WALL_WAYS + 8) % 8 === way),
     ]),
   }));
-  const pools: Pool[] = (room.pools ?? []).map(({ area, habitat, pool, glow, dreamt }) => {
+  const pools: Pool[] = (room.pools ?? []).map(({ area, habitat, pool, glow, dreamt, moves }) => {
     const water = shape.pools?.[pool];
     if (!water) throw new Error(`${room.id} has no outline of its pool ${pool}`);
     return {
@@ -76,6 +76,7 @@ export function roomPlace({ sea, inside, room }: PlacedRoom) {
       glow,
       ...(water.drains && { drains: true as const }),
       ...(dreamt && { dreamt }),
+      ...(moves && { moves }),
     };
   });
   const land: Record<string, readonly Corner[]> =

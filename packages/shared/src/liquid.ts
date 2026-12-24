@@ -23,6 +23,22 @@ export function mayCastInto(rod: Pick<Rod, 'heatproof'>, liquid: Liquid): boolea
   return liquid === 'water' || rod.heatproof === true;
 }
 
+/** The words for a water that takes one rod and no other (`Habitat.takes`), whoever holds it. */
+export const ONLY_THAT_ROD = (name: string): string =>
+  `Only a ${name} works here, for everybody alike.`;
+
+/** Why a rod is not cast into a water that takes only one kind, or nothing where any will do. */
+export function refusedHere(
+  { areas, rods }: { areas: readonly Area[]; rods: readonly Pick<Rod, 'id' | 'name'>[] },
+  rodId: string,
+  { area, habitat }: { area: string; habitat: string },
+): string | undefined {
+  const waters = areas.find(({ id }) => id === area)?.habitats;
+  const takes = waters?.find(({ id }) => id === habitat)?.takes;
+  if (takes === undefined || takes === rodId) return undefined;
+  return ONLY_THAT_ROD(rods.find(({ id }) => id === takes)?.name ?? 'first rod');
+}
+
 /** What a player reads whose rod would burn: before the throw on the page, and from the room if it comes to that. */
 export const WOULD_BURN = 'Lava would burn this rod. Take one that is heat-proof.';
 

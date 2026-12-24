@@ -4,6 +4,7 @@ import { MOTHS } from './moths.ts';
 import { LARGE_PLACES } from './places/large.ts';
 import { isWonder } from './rarities.ts';
 import { CAPS } from './toadstools.ts';
+import { TRAVEL_PAGE } from './travellers.ts';
 import {
   AREA_IDS,
   type AuraKind,
@@ -58,13 +59,14 @@ import {
 } from './types.ts';
 import { checkAltarAndWeek } from './validateAltar.ts';
 import { checkBellows } from './validateBellows.ts';
+import { checkBillAndCases } from './validateBill.ts';
 import { checkBird } from './validateBird.ts';
 import { checkBosses } from './validateBosses.ts';
 import { checkCrews } from './validateCrews.ts';
 import { checkDeeds } from './validateDeeds.ts';
 import { bloomWaters, checkEmber } from './validateEmber.ts';
 import { checkFar } from './validateFar.ts';
-import { checkGear } from './validateGear.ts';
+import { checkGear, checkGives } from './validateGear.ts';
 import { checkGuilds, guildThings } from './validateGuilds.ts';
 import { checkHazards } from './validateHazards.ts';
 import { checkHunts, GREAT_AREA } from './validateHunts.ts';
@@ -79,7 +81,9 @@ import { checkReplies, checkSays, checkSomeFish } from './validateSays.ts';
 import { checkSlagwater } from './validateSlagwater.ts';
 import { checkSocial } from './validateSocial.ts';
 import { checkTiers, checkWonders } from './validateTiers.ts';
+import { checkTowns } from './validateTown.ts';
 import { checkTrade } from './validateTrade.ts';
+import { checkTravels } from './validateTravels.ts';
 import { checkWander } from './validateWander.ts';
 import { checkWares } from './validateWares.ts';
 
@@ -129,6 +133,7 @@ export function validate(content: Content): string[] {
   checkPassers(content, problems);
   checkBird(content, problems);
   checkInsides(content, problems);
+  checkBillAndCases(content, problems);
   checkMarket(content, problems);
   checkLamps(content, problems);
   checkSlagwater(content, problems);
@@ -139,6 +144,7 @@ export function validate(content: Content): string[] {
   checkBosses(content, problems);
   checkHunts(content, problems);
   checkGear(content, problems);
+  checkTravels(content, problems);
   checkAltarAndWeek(content, problems);
   for (const { id, needs } of content.recipes) {
     if (needs) checkEarn(new Entry(`Recipe ${show(id)}`, problems), needs, content);
@@ -150,6 +156,7 @@ export function validate(content: Content): string[] {
   checkLargePlaces(LARGE_PLACES, problems);
   checkHazards(content, problems);
   checkPost(content, problems);
+  checkTowns(content, problems);
   checkWares(content, problems);
   return problems;
 }
@@ -194,7 +201,7 @@ function checkRarities({ rarities }: Content, problems: string[]): void {
 
 // ---------------------------------------------------------------- areas
 
-function checkAreas({ areas, fish, levels }: Content, problems: string[]): void {
+function checkAreas({ areas, fish, levels, rods }: Content, problems: string[]): void {
   const list = new Entry('Areas', problems);
   if (
     !sameList(
@@ -225,6 +232,10 @@ function checkAreas({ areas, fish, levels }: Content, problems: string[]): void 
     for (const habitat of area.habitats) {
       entry.id('a habitat id', habitat.id);
       entry.text(`habitat ${show(habitat.id)} name`, habitat.name, LONGEST_NAME);
+      if (habitat.baseXp !== undefined) entry.range('its own baseXp', habitat.baseXp, 1, 100_000);
+      if (habitat.takes !== undefined && !rods.some(({ id }) => id === habitat.takes)) {
+        entry.fail(`habitat ${show(habitat.id)} takes ${show(habitat.takes)}, which is no rod.`);
+      }
     }
     const twice = repeated(area.habitats.map((habitat) => habitat.id));
     if (twice !== undefined) entry.fail(`habitat ${show(twice)} is listed twice.`);
@@ -530,10 +541,19 @@ function checkEarn(entry: Entry, earn: Earn, content: Content): void {
     case 'dreams':
       entry.whole('earn.count', earn.count, 1, content.dreams.words.length);
       break;
+    case 'asked':
+      entry.whole('earn.count', earn.count, 1, 1000);
+      if (!content.requests.people.some(({ person }) => person === earn.person)) {
+        entry.fail(`earn names ${show(earn.person)}, who asks for no fish.`);
+      }
+      break;
     case 'homes':
       entry.whole('earn.count', earn.count, 1, content.homes.houses.length);
       break;
     case 'lamps':
+      break;
+    case 'rounds':
+      entry.whole('earn.count', earn.count, 1, 200);
       break;
     case 'quest':
       if (!content.quests.some((quest) => quest.id === earn.quest)) {
@@ -627,7 +647,12 @@ function checkLoadout(content: Content, problems: string[]): void {
       }
       if (rules.variants.coats[id]) entry.fail(`its coat ${show(id)} also comes without bait.`);
     }
-    if (!bait.stats && !bait.draw && !bait.coats && !bait.coat) entry.fail('it does nothing.');
+    if (bait.plain !== undefined) entry.range('plain', bait.plain, 1, 200);
+    if (bait.gives) checkGives(entry, bait.gives, content);
+    const { stats, draw, coats, coat, gives, plain } = bait;
+    const helps = Boolean(stats || draw || coats || coat || gives || plain);
+    if (!helps && !bait.daft) entry.fail('it does nothing.');
+    if (helps && bait.daft) entry.fail('it is daft, so it must do nothing else.');
   }
 
   for (const charm of charms) {
@@ -798,6 +823,7 @@ function checkSecrets({ fish, areas, secrets, rods, beds }: Content, problems: s
       continue;
     }
     const waters = areas.find((area) => area.id === species.area)?.habitats ?? [];
+    checkLikings(species, secret, bloomWaters(beds), entry);
     checkSecret(
       secret,
       waters.map((habitat) => habitat.id),
@@ -814,7 +840,7 @@ function checkSecrets({ fish, areas, secrets, rods, beds }: Content, problems: s
     for (const habitat of area.habitats) {
       if (area.id === beds.area && bloomWaters(beds).includes(habitat.id)) continue;
       // In a hunt there is nothing to catch but what came by.
-      if (area.id === GREAT_AREA) continue;
+      if (area.id === GREAT_AREA || area.id === TRAVEL_PAGE) continue;
       const always = local.some((species) => {
         const secret = secrets[species.id];
         return (
@@ -837,6 +863,22 @@ function checkSecrets({ fish, areas, secrets, rods, beds }: Content, problems: s
   }
 }
 
+/**
+ * From Uncommon up a fish is a small riddle: at least two things that it likes, or one that it
+ * cannot do without and one more. A great fish has the clock of its hunt instead.
+ */
+function checkLikings(
+  { area, rarity }: FishSpecies,
+  { prefers, only, under, poured, habitats }: FishSecret,
+  blooms: readonly string[],
+  entry: Entry,
+): void {
+  if (area === GREAT_AREA || rarity === 'common') return;
+  const needs = only || under || poured || habitats.every((id) => blooms.includes(id)) ? 1 : 0;
+  const likes = Object.values(prefers).filter((wish) => wish !== undefined).length + needs;
+  if (likes < 2) entry.fail(`it likes ${likes} thing(s), but from Uncommon up a fish likes two.`);
+}
+
 function checkSecret(secret: FishSecret, waters: readonly string[], entry: Entry): void {
   if (secret.habitats.length === 0) entry.fail('habitats is empty, so it could never be caught.');
   else entry.choices('habitats', secret.habitats, waters);
@@ -854,6 +896,10 @@ function checkSecret(secret: FishSecret, waters: readonly string[], entry: Entry
     } else if (entry.choices(label, chosen, all) && chosen.length === all.length) {
       entry.fail(`${label} lists every choice, which is no preference. Leave it out.`);
     }
+  }
+
+  for (const liking of secret.even ?? []) {
+    if (!secret.prefers[liking]) entry.fail(`even names ${show(liking)}, which it does not like.`);
   }
 
   const { behaviours, tempo, stamina } = secret.fight;
@@ -893,6 +939,11 @@ function checkOdds({ odds }: Content, problems: string[]): void {
   }
   if (!(odds.offPreference > 0 && odds.offPreference < 1)) {
     entry.fail(`offPreference is ${show(odds.offPreference)} but must be between 0 and 1.`);
+  }
+  if (!(odds.offEven >= odds.offPreference && odds.offEven < 1)) {
+    entry.fail(
+      `offEven is ${show(odds.offEven)} but must be between offPreference (${odds.offPreference}) and 1.`,
+    );
   }
   if (!(odds.borrowed > odds.offSeason && odds.borrowed < 1)) {
     entry.fail(`borrowed is ${show(odds.borrowed)} but must be above offSeason and under 1.`);
@@ -1004,7 +1055,7 @@ function checkBook({ book, rarities, rules }: Content, problems: string[]): void
 const LONGEST_COAT = 12;
 
 function checkVariants(
-  { variants, rules, baits, charms, weather, areas, rods, enchants }: Content,
+  { fish, variants, rules, baits, charms, weather, areas, rods, enchants }: Content,
   problems: string[],
 ): void {
   const most = rules.mostSaleMultiplier;
@@ -1025,6 +1076,7 @@ function checkVariants(
   price(all, 'blessed.price', blessed.price);
   share(all, 'shiny.chance', shiny.chance);
   share(all, 'blessed chance', odds.blessed);
+  share(all, 'famous', odds.famous);
   all.whole('shiny.guarantee', shiny.guarantee, 2, 100_000);
   if (!(odds.clean >= 1 && odds.clean <= 2)) {
     all.fail(`clean is ${odds.clean} but must be from 1 to 2: a small boost.`);
@@ -1044,7 +1096,15 @@ function checkVariants(
     price(entry, 'price', coat.price);
     checkVariantLook(entry, coat.look);
     const chance = odds.coats[coat.id];
-    if (!chance) {
+    if (coat.famous) {
+      const { fish: id, story } = coat.famous;
+      if (!fish.some((one) => one.id === id)) entry.fail(`${show(id)} is not a fish.`);
+      entry.text('story', story, LONGEST_DESCRIPTION);
+      if (chance) entry.fail('it is a famous fish, so it has no odds as a coat.');
+      if (coats.some((one) => one !== coat && one.famous?.fish === id)) {
+        entry.fail(`${show(id)} has another famous fish.`);
+      }
+    } else if (!chance) {
       const given = [...baits, ...rods, ...enchants.map(({ gives }) => gives)];
       if (!given.some((gear) => gear.coat?.id === coat.id)) {
         entry.fail('has no odds, and no bait, rod or enchant gives it.');
@@ -1425,7 +1485,7 @@ function cornersFinite(corners: readonly Corner[]): boolean {
  */
 function checkMaps({ maps, areas, traps, bird }: Content, problems: string[]): void {
   // Pages of the book that are no place: for what comes up in traps, or with the bird, and for the great fish.
-  const NO_PLACE: readonly string[] = [traps.only.area, bird.only.area, GREAT_AREA];
+  const NO_PLACE: readonly string[] = [traps.only.area, bird.only.area, GREAT_AREA, TRAVEL_PAGE];
   // An area is fished once it has waters, and from then on it needs a map.
   for (const area of areas) {
     const mapped = maps.some(
@@ -2171,7 +2231,10 @@ function checkQuests(content: Content, problems: string[]): void {
         entry.text('the label', task.label, LONGEST_LABEL);
         entry.range('reach', task.reach, 0.5, 5);
         if (task.spots.length === 0) entry.fail('there is nothing to find.');
-        for (const { id } of task.spots) entry.id('the id of a spot', id);
+        for (const { id, tells } of task.spots) {
+          entry.id('the id of a spot', id);
+          if (tells) checkLines(entry, `what is read at ${show(id)}`, tells);
+        }
         if (task.reads) checkLines(entry, `what is read in ${where}`, task.reads);
         break;
       }
@@ -2203,6 +2266,10 @@ function checkQuests(content: Content, problems: string[]): void {
         if (!puzzles.some(({ id }) => id === task.puzzle)) {
           entry.fail(`${show(task.puzzle)} is not a puzzle.`);
         }
+        break;
+      case 'persuade':
+        if (!isPerson(task.person)) entry.fail(`${task.person} is not one of the townsfolk.`);
+        checkLines(entry, `the lines of ${where}`, task.lines);
         break;
       case 'show':
         if (!isPerson(task.person)) entry.fail(`${task.person} is not one of the townsfolk.`);
@@ -2290,7 +2357,8 @@ function checkQuests(content: Content, problems: string[]): void {
     }
     const last = quest.steps.at(-1)?.task;
     // A riddle keeps to itself where it ends.
-    const beside = last?.by === 'talk' || last?.by === 'bring' || last?.by === 'show';
+    const beside =
+      last?.by === 'talk' || last?.by === 'bring' || last?.by === 'show' || last?.by === 'persuade';
     if (!beside && quest.kind !== 'riddle') {
       entry.fail('its last step must end beside a person, who gives the prize.');
     }
@@ -2306,7 +2374,10 @@ function checkQuests(content: Content, problems: string[]): void {
       }
       // A step the giver ends needs no other word from them.
       const endsHere =
-        (task.by === 'talk' || task.by === 'bring' || task.by === 'show') &&
+        (task.by === 'talk' ||
+          task.by === 'bring' ||
+          task.by === 'show' ||
+          task.by === 'persuade') &&
         task.person === quest.giver;
       if (!endsHere && step.waiting === undefined) {
         entry.fail(`step ${at + 1} must say what the giver answers meanwhile.`);
@@ -2395,12 +2466,12 @@ function checkQuests(content: Content, problems: string[]): void {
   }
 
   const asked = new Entry('Requests', problems);
-  asked.range('pays', requests.pays, 1, 5);
+  asked.whole('pays', requests.pays, 1, 5);
   for (const [rarity, coins] of Object.entries(requests.least)) {
     asked.oneOf('a rarity in least', rarity, RARITY_IDS);
     asked.whole(`least.${rarity}`, coins, 1, 10_000);
   }
-  asked.range('restMinutes', requests.restMinutes, 1, 24 * 60);
+  asked.whole('shows', requests.shows, 1, 5);
   asked.whole('gift.every', requests.gift.every, 1, 100);
   checkBait(asked, requests.gift.bait);
   if (requests.rungs[0]?.from !== 0) asked.fail('the first rung must be from 0.');
@@ -2408,10 +2479,10 @@ function checkQuests(content: Content, problems: string[]): void {
     if (!isPerson(person)) asked.fail(`${person} is not one of the townsfolk.`);
     checkLines(asked, `what ${person} asks`, ask);
     checkLines(asked, `the thanks of ${person}`, thanks);
-    if (!ask.some((line) => line.includes('{fish}'))) asked.fail(`${person} never names the fish.`);
     for (const { from, rarities } of requests.rungs) {
       const fits = fish.filter((one) => one.area === area && rarities.includes(one.rarity));
-      if (fits.length < 3) asked.fail(`${person} has too few fish to ask for from ${from}.`);
+      if (fits.length < requests.shows)
+        asked.fail(`${person} has too few fish to ask for from ${from}.`);
     }
   }
 

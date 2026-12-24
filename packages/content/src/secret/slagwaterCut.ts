@@ -15,7 +15,8 @@ export const SLAGWATER_CUT_SECRETS: Readonly<Record<string, FishSecret>> = {
   quenchtail: {
     habitats: ['quench'],
     share: 1,
-    prefers: { bait: ['eel-strip'] },
+    prefers: { weather: ['rain', 'fog', 'storm'], bait: ['eel-strip'] },
+    even: ['weather'],
     fight: { behaviours: ['darter', 'diver'], tempo: 0.6, stamina: 0.45 },
   },
   quarrelfin: {
@@ -33,25 +34,29 @@ export const SLAGWATER_CUT_SECRETS: Readonly<Record<string, FishSecret>> = {
   seamsplitter: {
     habitats: ['red-cracks', 'the-grin'],
     share: 1,
-    prefers: { bait: ['eel-strip', 'lugworm'] },
+    prefers: { time: ['dusk', 'night'], bait: ['eel-strip', 'lugworm'] },
+    even: ['time'],
     fight: { behaviours: ['sulker', 'diver'], tempo: 0.55, stamina: 0.5 },
   },
   'pig-iron-grunt': {
     habitats: ['red-cracks', 'the-grin'],
     share: 1,
-    prefers: { bait: ['peeler-crab'] },
+    prefers: { time: ['dawn', 'day'], bait: ['peeler-crab'] },
+    even: ['time'],
     fight: { behaviours: ['sulker', 'thrasher'], tempo: 0.5, stamina: 0.65 },
   },
   'ear-to-ear': {
     habitats: ['the-grin'],
     share: 1,
-    prefers: { bait: ['peeler-crab', 'glow-grub'] },
+    prefers: { weather: ['clear', 'wind'], bait: ['peeler-crab', 'glow-grub'] },
+    even: ['weather'],
     fight: { behaviours: ['feinter', 'drifter', 'sulker'], tempo: 0.6, stamina: 0.7 },
   },
   'mantle-ray': {
     habitats: ['the-grin'],
     share: 1,
-    prefers: { bait: ['eel-strip'] },
+    prefers: { time: ['night', 'dawn'], bait: ['eel-strip'] },
+    even: ['time'],
     fight: { behaviours: ['circler', 'diver', 'thrasher'], tempo: 0.6, stamina: 0.95 },
   },
 };

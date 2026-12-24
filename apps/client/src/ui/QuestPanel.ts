@@ -16,12 +16,12 @@ import {
 import {
   insideOf,
   type JobId,
-  requestGift,
   type WeekMessage,
   type WeekRequest,
   type WeekView,
 } from '@fishly/shared';
 import type { DropJob } from '../post/JobsPanel';
+import { nextGift } from '../quests/gifts';
 import type { QuestLog, UnderWay } from '../quests/QuestLog';
 import type { Kept, TabLook } from './GameWindow';
 import { deedWords, earnWords, prizeWords } from './gear';
@@ -54,8 +54,6 @@ const TABS = [
 
 /** What to do or what is wanted: the line that stands out from the ones after it. */
 const lead = (words: string): Detail => ({ words, as: 'todo' });
-
-const MINUTE = 60_000;
 
 export interface QuestPanelOptions {
   log: QuestLog;
@@ -127,16 +125,9 @@ export function paysWords(things: readonly string[]): string {
 }
 
 /** What somebody who asks for fish wants, by its name, or when they want something again. */
-export function wantWords(fish: string | undefined, restLeft: number): string {
-  if (fish !== undefined) return `Wants ${/^[aeiou]/i.test(fish) ? 'an' : 'a'} ${fish}`;
-  if (restLeft > 0) return `Asks again in ${Math.ceil(restLeft / MINUTE)}${KEPT_SPACE}min`;
-  return 'Wants a fish: go and ask which';
-}
-
-/** How many fish of the kind wanted the player could hand over. */
-export function giveWords(count: number): string {
-  if (count === 0) return 'You have none to give';
-  return `You have ${count === 1 ? 'one' : count} to give`;
+export function wantWords(wishes: number, brings: string | undefined): string {
+  if (brings !== undefined) return `Your ${brings} will do`;
+  return wishes > 0 ? 'Would like one of these, fresh' : 'Wants a fish: go and ask which';
 }
 
 /** How many fish somebody has had, and at which one bait comes too. */
@@ -181,8 +172,6 @@ export class QuestPanel extends ListPanel {
   private readonly options: QuestPanelOptions;
   private tab: Tab = 'underWay';
   private week: WeekView | undefined;
-  /** Runs out when the minutes of somebody's rest, as shown, are no longer right. */
-  private minute = 0;
 
   constructor(options: QuestPanelOptions) {
     super('quests');
@@ -228,7 +217,6 @@ export class QuestPanel extends ListPanel {
   }
 
   protected override draw(): ListPage {
-    window.clearTimeout(this.minute);
     const { log } = this.options;
     const { name } = TABS.find(({ id }) => id === this.tab) ?? TABS[0];
     if (!log.ready) return { title: name, body: [this.text('Not connected to the game server.')] };
@@ -382,6 +370,8 @@ export class QuestPanel extends ListPanel {
           return { words, as: part.ticked ? 'taken' : 'todo', picture };
         }),
         ...(note ? [note] : []),
+        // What there is to go by, for a case.
+        ...log.notes(quest.id).map(({ name, words }) => `${name}: ${words}`),
         ...(giver ? [giverWords(giver)] : []),
         pays,
         ...deedWords(quest.id),
@@ -405,13 +395,6 @@ export class QuestPanel extends ListPanel {
 
   /** Everybody who asks for one fish after another, with how things stand between them. */
   private wanted(): Row[] {
-    const { log } = this.options;
-    const rests = REQUESTS.people.map(({ person }) => log.restLeft(person));
-    // The minutes count down while the panel is open, though nothing is heard from the room.
-    const turns = rests.flatMap((left) => (left > 0 ? left % MINUTE || MINUTE : []));
-    if (turns.length > 0) {
-      this.minute = window.setTimeout(() => this.refresh(), Math.min(...turns) + 50);
-    }
     return REQUESTS.people.flatMap(({ person: id }) => {
       const person = this.person(id);
       return person ? this.wantedRow(person) : [];
@@ -420,24 +403,29 @@ export class QuestPanel extends ListPanel {
 
   private wantedRow(person: Townsperson): Row {
     const { log, picture } = this.options;
-    const request = log.request(person.id);
-    const fish = FISH.find(({ id }) => id === request?.fish);
-    const done = request?.done ?? 0;
-    const details: (string | Detail)[] = [lead(wantWords(fish?.name, log.restLeft(person.id)))];
+    const { wants = [], done = 0 } = log.request(person.id) ?? {};
+    const nameOf = (fish: string): string => FISH.find(({ id }) => id === fish)?.name ?? 'fish';
+    const has = wants.find(({ fish }) => log.toBring(fish));
+    const details: (string | Detail)[] = [
+      lead(wantWords(wants.length, has && nameOf(has.fish))),
+      ...wants.map(
+        ({ fish, coins }) => `${nameOf(fish)}: ${prizeWords({ coins, xp: 0 }).join('')}`,
+      ),
+      roleWords(person),
+      hadWords(done, REQUESTS.gift.every),
+    ];
+    const next = nextGift(person.id, done);
+    if (next) details.push(next);
     let tail: HTMLElement | undefined;
-    if (request && fish) {
-      const { coins: pay, xp } = request;
-      const bait = requestGift(REQUESTS, done + 1);
-      const words = paysWords(prizeWords({ coins: pay, xp, bait }));
-      tail = payStrip({ coins: pay, xp, bait }, [], words);
-      details.push(giveWords(log.toGive(fish.id).length), words);
+    if (wants.length > 0) {
+      tail = document.createElement('div');
+      tail.className = 'pay wishes';
+      tail.append(...wants.flatMap(({ fish }) => picture(fish) ?? []));
     }
-    details.push(roleWords(person), hadWords(done, REQUESTS.gift.every));
     return {
       key: person.id,
       picture: this.options.face(person),
       name: person.name,
-      count: fish && picture(fish.id),
       details,
       ...(tail && { tail }),
     };

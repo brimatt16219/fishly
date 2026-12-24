@@ -77,10 +77,10 @@ describe('the three fish of the past', () => {
     const entry = bookEntry(CONTENT, record, { time, weather, season, rod });
     expect(entry.prefers?.only).toBe('bell');
     expect(entry.odds?.[0]?.chance).toBeGreaterThan(0.1);
-    // Nothing is said of it before mastery has earned the rest of its conditions.
+    // The bell is told at once: whoever has caught one heard it ring.
     expect(
       bookEntry(CONTENT, { ...record, catches: 1 }, { time, weather, season, rod }).prefers,
-    ).toBeUndefined();
+    ).toEqual({ bait: ['glow-grub'], only: 'bell' });
     const plain = bookEntry(
       CONTENT,
       { ...record, fishId: 'potlid' },

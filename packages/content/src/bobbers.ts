@@ -117,6 +117,14 @@ export const BOBBERS: readonly Bobber[] = [
     earn: { by: 'quest', quest: 'cups-that-went-under' },
   },
   {
+    id: 'price-tag',
+    name: 'Not for Sale',
+    description: 'It says so on the label. Petra Sallow wrote it, and crossed out the price.',
+    soldIn: null,
+    price: 0,
+    earn: { by: 'asked', person: 'petra', count: 10 },
+  },
+  {
     id: 'doorstep-lamp',
     name: 'Doorstep Lamp',
     description: 'Left out for whoever is still on the way.',
@@ -133,6 +141,15 @@ export const BOBBERS: readonly Bobber[] = [
     price: 0,
     earn: { by: 'dreams', count: 4 },
     effect: { kind: 'glint', colors: [0xffffff, 0xffe9a8, 0xa0b0ff], rate: 0.7, burst: 9 },
+  },
+  {
+    id: 'paper-promise',
+    name: 'Paper Promise',
+    description: 'A small boat, folded out of a large I.O.U.',
+    soldIn: null,
+    price: 0,
+    earn: { by: 'quest', quest: 'owing' },
+    effect: { kind: 'glint', colors: [0xffffff, 0xf6eedf, 0x9cc0d6], rate: 0.6, burst: 13 },
   },
   {
     id: 'quay-lantern',

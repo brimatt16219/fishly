@@ -86,6 +86,7 @@ export {
   readBenchRequest,
   whyNot,
 } from './bench.ts';
+export * from './bill.ts';
 export * from './bird.ts';
 export { biteRarity, rollNibbles, type Tell, tellOf, waryFor } from './bite.ts';
 export {
@@ -168,6 +169,7 @@ export {
   readBossRequest,
 } from './boss/messages.ts';
 export { Stir } from './boss/stir.ts';
+export { type CallMoment, callKindOf, pickCall } from './calls.ts';
 export * from './caps.ts';
 export { castDistance, castLanding, castRulesWith, chargeAfter } from './cast.ts';
 export {
@@ -178,6 +180,7 @@ export {
   rollCatch,
   rollWait,
 } from './catch.ts';
+export * from './caves.ts';
 export {
   type Bearing,
   bearings,
@@ -238,6 +241,7 @@ export {
   nudgedOff,
   type Walking,
 } from './dawdler.ts';
+export { type DarkShapes, darkShapes } from './draws.ts';
 export * from './dreams.ts';
 export {
   type BedView,
@@ -503,7 +507,7 @@ export {
 export * from './lampRound.ts';
 export * from './leaving.ts';
 export { nextLight } from './light.ts';
-export { type Liquid, liquidOf, mayCastInto, slagOf, WOULD_BURN } from './liquid.ts';
+export { type Liquid, liquidOf, mayCastInto, refusedHere, slagOf, WOULD_BURN } from './liquid.ts';
 export {
   baitKept,
   charmSlots,
@@ -602,6 +606,7 @@ export {
   seatNear,
   seatsOf,
 } from './people.ts';
+export * from './persuade.ts';
 export * from './placetest/index.ts';
 export * from './playtest/index.ts';
 export * from './post.ts';
@@ -633,6 +638,7 @@ export {
   freshPuzzle,
   hasReached,
   holdsNow,
+  isFresh,
   isTicked,
   isWithPerson,
   type LandedIn,
@@ -672,6 +678,7 @@ export {
   toDo,
   toHandOver,
   touchPuzzle,
+  type Wish,
   type WithPerson,
   waitLeft,
   whereNow,
@@ -851,6 +858,7 @@ export {
 } from './stopclock.ts';
 export { DAY_PARTS, hoursIn, timeOfDay } from './time.ts';
 export { masterTitle, titleEarned, titleWords } from './titles.ts';
+export * from './town.ts';
 export {
   mayTradeFish,
   newTrade,
@@ -887,6 +895,7 @@ export {
   type TrapView,
 } from './trapMessages.ts';
 export { type TrapSet, trapAfter, trapHolds } from './traps.ts';
+export { abroad, stopOf, visitorsTo } from './travellers.ts';
 export {
   type CoatConditions,
   coatChances,
@@ -902,6 +911,7 @@ export {
   variantWords,
 } from './variants.ts';
 export { BODY, inside, ROOM_SLACK, WALKWAY_EDGE, WalkMap } from './walk.ts';
+export * from './walkers.ts';
 export {
   DAWN_HOUR,
   DUSK_HOUR,

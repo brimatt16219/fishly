@@ -21,6 +21,7 @@ export const LANTERNQUAY_FISH: readonly FishSpecies[] = [
     area: 'lanternquay',
     rarity: 'common',
     hint: 'Flits between the dock posts.',
+    fact: 'Darters have almost no swim bladder, so they rest on the bottom between dashes.',
     weight: { min: 0.05, max: 0.3 },
     pricePerKg: 45,
     look: {
@@ -47,6 +48,7 @@ export const LANTERNQUAY_FISH: readonly FishSpecies[] = [
     area: 'lanternquay',
     rarity: 'common',
     hint: 'A silver cloud under the boats.',
+    fact: 'Sprats swim in schools of many thousands, each keeping its own small distance.',
     weight: { min: 0.02, max: 0.12 },
     pricePerKg: 68,
     look: {
@@ -73,6 +75,7 @@ export const LANTERNQUAY_FISH: readonly FishSpecies[] = [
     area: 'lanternquay',
     rarity: 'common',
     hint: 'Sits on the sand where the waves stop.',
+    fact: 'A gudgeon feels for its food in the sand with the two whiskers at its mouth.',
     weight: { min: 0.04, max: 0.25 },
     pricePerKg: 54,
     look: {
@@ -99,6 +102,7 @@ export const LANTERNQUAY_FISH: readonly FishSpecies[] = [
     area: 'lanternquay',
     rarity: 'common',
     hint: 'Striped like the stones it hides among.',
+    fact: 'A perch folds its spiny back fin flat, and puts it up when something wants it.',
     weight: { min: 0.15, max: 0.9 },
     pricePerKg: 24,
     look: {
@@ -125,6 +129,7 @@ export const LANTERNQUAY_FISH: readonly FishSpecies[] = [
     area: 'lanternquay',
     rarity: 'common',
     hint: 'Goes round every stone of the quay, sideways.',
+    fact: 'A shore crab outgrows its shell, climbs out of it, and waits to be hard again.',
     weight: { min: 0.06, max: 0.4 },
     pricePerKg: 38,
     look: {
@@ -160,6 +165,7 @@ export const LANTERNQUAY_FISH: readonly FishSpecies[] = [
     area: 'lanternquay',
     rarity: 'uncommon',
     hint: 'Gathers where lamplight falls on the water.',
+    fact: 'Bream feed by tipping onto their noses and sucking up the mud for worms.',
     weight: { min: 0.3, max: 1.6 },
     pricePerKg: 26,
     look: {
@@ -186,6 +192,7 @@ export const LANTERNQUAY_FISH: readonly FishSpecies[] = [
     area: 'lanternquay',
     rarity: 'uncommon',
     hint: 'A green needle lying still in the weed.',
+    fact: 'A pike can stand quite still among the reeds for hours before it strikes.',
     weight: { min: 0.4, max: 2.4 },
     pricePerKg: 17,
     look: {
@@ -212,6 +219,7 @@ export const LANTERNQUAY_FISH: readonly FishSpecies[] = [
     area: 'lanternquay',
     rarity: 'uncommon',
     hint: 'Red fins among the green, on bright days.',
+    fact: 'Many wrasses are born female, and some of them turn into males later on.',
     weight: { min: 0.25, max: 1.4 },
     pricePerKg: 29,
     look: {
@@ -238,6 +246,7 @@ export const LANTERNQUAY_FISH: readonly FishSpecies[] = [
     area: 'lanternquay',
     rarity: 'uncommon',
     hint: 'Comes inshore when the sky turns grey.',
+    fact: 'Grey mullet graze: they scrape green film off stones and harbour walls.',
     weight: { min: 0.5, max: 2.8 },
     pricePerKg: 14,
     look: {
@@ -264,6 +273,7 @@ export const LANTERNQUAY_FISH: readonly FishSpecies[] = [
     area: 'lanternquay',
     rarity: 'uncommon',
     hint: 'Hangs in the harbour like a lamp nobody lit.',
+    fact: 'A jellyfish has no brain, no heart and no bones, and has managed for ages.',
     weight: { min: 0.3, max: 1.8 },
     pricePerKg: 23,
     look: {
@@ -309,6 +319,7 @@ export const LANTERNQUAY_FISH: readonly FishSpecies[] = [
     area: 'lanternquay',
     rarity: 'rare',
     hint: 'Pale as the moon and seen about as often.',
+    fact: 'Gars can gulp air, and live in warm pools where other fish would choke.',
     weight: { min: 1.2, max: 6 },
     pricePerKg: 24,
     look: {
@@ -335,6 +346,7 @@ export const LANTERNQUAY_FISH: readonly FishSpecies[] = [
     area: 'lanternquay',
     rarity: 'rare',
     hint: 'Walks the seabed on its fins, bright as a lamp fitting.',
+    fact: 'Gurnards walk on feelers that were once part of their fins, and taste with them.',
     weight: { min: 0.8, max: 3.6 },
     pricePerKg: 36,
     look: {
@@ -361,6 +373,7 @@ export const LANTERNQUAY_FISH: readonly FishSpecies[] = [
     area: 'lanternquay',
     rarity: 'rare',
     hint: 'On still mornings its shell can be heard to ring.',
+    fact: "A turtle's shell is part of its skeleton. It cannot climb out.",
     weight: { min: 2.5, max: 9 },
     pricePerKg: 14,
     look: {
@@ -437,6 +450,7 @@ export const LANTERNQUAY_FISH: readonly FishSpecies[] = [
     area: 'lanternquay',
     rarity: 'epic',
     hint: 'Rises as the lamps are lit, wound round a light of its own.',
+    fact: 'A nautilus rises and sinks by the water it keeps in the rooms of its shell.',
     weight: { min: 1.2, max: 5 },
     pricePerKg: 88,
     look: {

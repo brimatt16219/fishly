@@ -16,6 +16,7 @@ export const LOW_HOLD_FISH: readonly FishSpecies[] = [
     area: 'far-isles',
     rarity: 'common',
     hint: 'Eats stones, so as not to float off.',
+    fact: 'Crocodiles swallow stones. They may help to stay down, or to grind food.',
     weight: { min: 0.3, max: 1.6 },
     pricePerKg: 10.5,
     look: {
@@ -66,6 +67,7 @@ export const LOW_HOLD_FISH: readonly FishSpecies[] = [
     area: 'far-isles',
     rarity: 'uncommon',
     hint: 'Comes up to a light, to finish the page.',
+    fact: 'Put on a chessboard, some flatfish come out in pale and dark squares.',
     weight: { min: 0.8, max: 4 },
     pricePerKg: 9.6,
     look: {
@@ -164,6 +166,7 @@ export const LOW_HOLD_FISH: readonly FishSpecies[] = [
     area: 'far-isles',
     rarity: 'uncommon',
     hint: 'It never paid. Put the lamp out, and it may come up.',
+    fact: 'Eels have been known to live for more than eighty years.',
     weight: { min: 1, max: 6 },
     pricePerKg: 6.8,
     look: {
@@ -208,6 +211,7 @@ export const LOW_HOLD_FISH: readonly FishSpecies[] = [
     area: 'far-isles',
     rarity: 'legendary',
     hint: 'A ship went by in the dark, all lit up. In here?',
+    fact: "A sturgeon's mouth is a tube, which it lets down like a vacuum cleaner.",
     weight: { min: 30, max: 150 },
     pricePerKg: 10.4,
     look: {

@@ -1,4 +1,4 @@
-import type { OutlineId, RarityId, RodKept, Season, Weather } from '@fishly/content';
+import type { DaftId, OutlineId, RarityId, RodKept, Season, Weather } from '@fishly/content';
 import type { Tell } from './bite.ts';
 import type { PlaceChoice } from './placetest/messages.ts';
 import type { TowChoice } from './playtest/messages.ts';
@@ -54,6 +54,9 @@ export interface CaughtFish extends FishVariant {
   second?: CaughtFish;
   /** Who brought the second one, if it was the rod's helper. */
   helper?: string;
+  /** What its catcher calls out, by its number in `CALLS`, and the daft bait it came for, if one. */
+  call?: number;
+  daft?: DaftId;
 }
 
 /** Where the player stands after a catch. */
@@ -183,6 +186,8 @@ export const ROOM = {
   jobs: 'jobs',
   /** Browser to room: a PostRequest. Room to browser: a PostMessage. For the mailboxes. */
   post: 'post',
+  /** Browser to room: a TownRequest. Room to browser: a TownMessage. For the inns of the large towns. */
+  town: 'town',
   /** Browser to room: a BenchRequest. Room to browser: a BenchMessage. */
   bench: 'bench',
   /** Browser to room: a TrapRequest. Room to browser: a TrapMessage. */
@@ -207,6 +212,8 @@ export const ROOM = {
   boards: 'boards',
   /** Browser to room: a DoorRequest, at a door of an inside. Room to browser: a DoorMessage, if it stays shut. */
   door: 'door',
+  /** Browser to room: a CaveRequest, in the caves under the old islands. Room to browser: a CaveMessage. */
+  caves: 'caves',
   /** Browser to room: a CupRequest. Room to browser: a CupMessage. */
   cups: 'cups',
   /**
@@ -216,6 +223,8 @@ export const ROOM = {
   within: 'within',
   /** Browser to room: a LampRequest, on the lamplighter's round. Room to browser: a LampMessage. */
   lamps: 'lamps',
+  /** Browser to room: a BillRequest, in the Unpaid Bill. Room to browser: a BillMessage. */
+  bill: 'bill',
   /** Browser to room: a BellRequest. Room to browser: a BellMessage. */
   bell: 'bell',
   /** Browser to room: a ShrineRequest. Room to browser: a ShrineMessage. */
@@ -360,4 +369,7 @@ export interface Shown extends FishVariant {
   seconds?: number;
   /** Who caught it, if it was somebody else. */
   catcher?: string;
+  /** What they call out over it, and the daft bait it came for. Never to somebody who has blocked them. */
+  call?: number;
+  daft?: DaftId;
 }

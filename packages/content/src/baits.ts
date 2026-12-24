@@ -1,4 +1,5 @@
 import { FROST_BAITS } from './frostGear.ts';
+import { ODD_BAITS } from './oddBaits.ts';
 import type { Bait } from './types.ts';
 import { UNDERSOLD_BAITS } from './undersoldGear.ts';
 
@@ -199,6 +200,7 @@ export const BAITS: readonly Bait[] = [
     stats: { lure: -10 },
     coat: { id: 'bloodmoon', chance: 0.02 },
   },
+  ...ODD_BAITS,
   ...FROST_BAITS,
   ...UNDERSOLD_BAITS,
 ];

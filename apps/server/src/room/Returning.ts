@@ -124,24 +124,28 @@ export class Returning {
     };
   }
 
-  /** Puts a player who has just come in back where they were, if that was a short while ago. */
-  back(seat: Seat, saved: unknown, now = Date.now()): void {
+  /**
+   * Puts a player who has just come in back where they were, if that was a short
+   * while ago. Says whether it did: if not, they begin their visit elsewhere (`Inns.ts`).
+   */
+  back(seat: Seat, saved: unknown, now = Date.now()): boolean {
     const was = readWhereabouts(saved);
-    if (!was || now - was.at > BACK_WITHIN_MS || was.at > now + WRITE_EVERY_MS) return;
+    if (!was || now - was.at > BACK_WITHIN_MS || was.at > now + WRITE_EVERY_MS) return false;
     const afloat = was.boat && this.floatAgain(seat, was.boat);
     if (was.on === 'boat' && afloat) {
       const { helm } = afloat.boat;
       seat.aboard = { ownerId: seat.id, on: { ...helm, facing: 0, at: performance.now() } };
       this.host.put(seat, was);
-      return;
+      return true;
     }
     const wakes = this.host.wakesFrom(seat, was, was.ashore !== true);
     if (!wakes && was.on === 'foot' && this.host.holds(seat, was)) {
       this.host.put(seat, was);
-      return;
+      return true;
     }
     const spot = wakes ?? this.landing(seat, was);
     if (spot) this.host.put(seat, { ...spot, facing: 0 });
+    return spot !== undefined;
   }
 
   /** Their own boat, back on the water as it lay, if one can lie there now. */

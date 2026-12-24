@@ -15,19 +15,22 @@ export const LOW_HOLD_SECRETS: Readonly<Record<string, FishSecret>> = {
   'ledger-flounder': {
     habitats: ['lamplit-hold'],
     share: 1,
-    prefers: { bait: ['shore-shrimp'] },
+    prefers: { time: ['dusk', 'night'], bait: ['shore-shrimp'] },
+    even: ['time'],
     fight: { behaviours: ['drifter'], tempo: 0.4, stamina: 0.4 },
   },
   'gilt-button': {
     habitats: ['lamplit-hold'],
     share: 1,
-    prefers: { bait: ['glow-grub'] },
+    prefers: { time: ['day', 'dusk'], bait: ['glow-grub'] },
+    even: ['time'],
     fight: { behaviours: ['circler', 'darter'], tempo: 0.6, stamina: 0.5 },
   },
   'stowaway-eel': {
     habitats: ['dark-hold'],
     share: 1,
-    prefers: { bait: ['eel-strip', 'lugworm'] },
+    prefers: { time: ['night', 'dawn'], bait: ['eel-strip', 'lugworm'] },
+    even: ['time'],
     fight: { behaviours: ['sulker', 'darter'], tempo: 0.5, stamina: 0.45 },
   },
   'gunport-sturgeon': {

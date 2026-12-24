@@ -81,24 +81,32 @@ describe('the collection book', () => {
     });
   });
 
-  it('shows nothing secret before the first tier', () => {
-    const entry = bookEntry(CONTENT, record('lantern-bream', 9), NOW);
-    expect(entry).toEqual({ ...record('lantern-bream', 9), tier: 0, nextTier: 10 });
+  it('tells its bait and a riddle at the first catch, and no more', () => {
+    const entry = bookEntry(CONTENT, record('lantern-bream', 1), NOW);
+    expect(entry).toEqual({
+      ...record('lantern-bream', 1),
+      tier: 0,
+      nextTier: 10,
+      riddle: 'It comes once the lamps are lit.',
+      prefers: { bait: ['glow-grub'] },
+    });
   });
 
-  it('shows the time and weather at tier 1, an empty list meaning no preference', () => {
+  it('tells its hour next, and then the weather, an empty list meaning no preference', () => {
+    const early = bookEntry(CONTENT, record('lantern-bream', 4), NOW);
+    expect(early.prefers).toEqual({ bait: ['glow-grub'], time: ['dusk', 'night'] });
     const entry = bookEntry(CONTENT, record('lantern-bream', 10), NOW);
     expect(entry.tier).toBe(1);
     expect(entry.nextTier).toBe(50);
-    expect(entry.prefers).toEqual({ time: ['dusk', 'night'], weather: [] });
+    expect(entry.prefers).toEqual({ bait: ['glow-grub'], time: ['dusk', 'night'], weather: [] });
     expect(entry.odds).toBeUndefined();
     // And with them how it looked before it was caught.
     expect(entry.outlines).toEqual(['fish']);
     expect(bookEntry(CONTENT, record('wickfish', 10), NOW).outlines).toEqual(['fish', 'great']);
   });
 
-  it('adds the season and its baits at tier 2', () => {
-    const entry = bookEntry(CONTENT, record('rain-mullet', 50), NOW);
+  it('adds the season last', () => {
+    const entry = bookEntry(CONTENT, record('rain-mullet', 25), NOW);
     expect(entry.prefers).toEqual({
       time: [],
       weather: ['rain', 'fog', 'storm'],

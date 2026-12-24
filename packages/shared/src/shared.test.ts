@@ -376,6 +376,7 @@ describe('rewards', () => {
     expect(unlocksReached(9, 9, content)).toEqual([]);
     // With the game data as it stands.
     expect(unlocksReached(9, 11, CONTENT)).toEqual([
+      'Squeaky Duck bait',
       'Your first charm slot',
       'The workbench and a first trap',
       'The title "Knows a Knot"',

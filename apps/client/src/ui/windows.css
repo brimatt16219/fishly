@@ -361,6 +361,13 @@
 .screen .list.tailed.pictures > .item > .pay {
   grid-column: 2 / -1;
 }
+/* The fish somebody would like, side by side. */
+.screen .item > .wishes {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  overflow: hidden;
+}
 .screen .item .place {
   display: flex;
   align-items: center;

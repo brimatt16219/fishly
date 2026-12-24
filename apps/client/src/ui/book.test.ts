@@ -3,7 +3,15 @@ import type { BookEntry, CaughtFish } from '@fishly/shared';
 import { describe, expect, it } from 'vitest';
 import { silhouette } from '../fish/sprite';
 import { catchLines, catchStamp } from '../fishing/format';
-import { either, entryLines, looksCaught, percent } from './BookPanel';
+import {
+  either,
+  entryLines,
+  famousLines,
+  likingLines,
+  looksCaught,
+  percent,
+  roundLines,
+} from './BookPanel';
 
 const entry = (change: Partial<BookEntry> = {}): BookEntry => ({
   fishId: 'kelp-wrasse',
@@ -19,6 +27,9 @@ const entry = (change: Partial<BookEntry> = {}): BookEntry => ({
   nextTier: 10,
   ...change,
 });
+
+/** Those that count: a famous fish is kept as a coat is, and is none. */
+const COATS = VARIANTS.coats.filter(({ famous }) => !famous).length;
 
 describe('the book', () => {
   it('words a list of preferences, or says there is none', () => {
@@ -42,15 +53,49 @@ describe('the book', () => {
       'Giant: not yet   Tiny: caught',
       'Shiny: not yet   Blessed: not yet',
       'Shiny is 1 in 100, and certain within 297 more',
-      `Coats: 0 of ${VARIANTS.coats.length}`,
+      `Coats: 0 of ${COATS}`,
       `Mastery 0 of 5. Next at 10 caught`,
-      `When it bites best: shown at ${BOOK.mastery[0]} caught`,
-      `Its season and bait: shown at ${BOOK.mastery[1]} caught`,
+      'Its bait: told at 1 caught',
       `Exact odds: shown at ${BOOK.mastery[2]} caught`,
       `Quick-reel: at ${BOOK.mastery[2]} caught`,
       `Sells for 5% more: at ${BOOK.mastery[2]} caught`,
       'Golden entry and a title: at 2,500 caught',
     ]);
+  });
+
+  it('tells what it likes bit by bit, and drops the riddle once all is said', () => {
+    const riddle = 'It comes once the lamps are lit.';
+    const prefers = { bait: ['glow-grub'], time: ['dusk', 'night'] as const };
+    expect(likingLines(entry({ riddle, prefers }))).toEqual([
+      riddle,
+      'Likes: Glow Grub',
+      'Bites best: dusk or night',
+      'Its weather: told at 10 caught',
+    ]);
+    const all = likingLines(entry({ riddle, prefers: { ...prefers, weather: [], season: [] } }));
+    expect(all).toHaveLength(4);
+    expect(all).not.toContain(riddle);
+  });
+
+  it('tells the round of a fish that travels once it is known, and no odds', () => {
+    expect(roundLines('pier-darter', 9)).toEqual([]);
+    expect(roundLines('journeyman-salmon', 0)).toEqual([
+      'In another water every day of the week. People hear where it is.',
+    ]);
+    const known = roundLines('journeyman-salmon', 3);
+    expect(known).toHaveLength(7);
+    expect(known[0]).toBe('Monday: in the harbour of Lanternquay');
+    const lines = entryLines({ ...entry(), fishId: 'journeyman-salmon' });
+    expect(lines.some((words) => words.startsWith('Exact odds'))).toBe(false);
+  });
+
+  it('says that one of a kind is famous, and who it is once it has been met', () => {
+    const sprat = { ...entry(), fishId: 'dock-sprat' };
+    expect(famousLines({ ...entry(), fishId: 'kelp-wrasse' })).toEqual([]);
+    expect(famousLines(sprat)).toEqual([
+      'One of them is famous. You will know it when you have it.',
+    ]);
+    expect(famousLines({ ...sprat, coats: ['famous-nelson'] })[0]).toContain('You have met Nelson');
   });
 
   it('promises quick-reel only for fish that can have it', () => {
@@ -61,7 +106,7 @@ describe('the book', () => {
     const found = entry({ shiny: true, coats: ['glass', 'mossback'], sinceShiny: 299 });
     expect(entryLines(found)).toContain('Shiny: caught   Blessed: not yet');
     expect(entryLines(found)).toContain('Shiny is 1 in 100, and certain on the next one');
-    expect(entryLines(found)).toContain(`Coats: 2 of ${VARIANTS.coats.length}. Mossback, Glass`);
+    expect(entryLines(found)).toContain(`Coats: 2 of ${COATS}. Mossback, Glass`);
     expect(looksCaught(found)).toEqual([
       {},
       { shiny: true },
@@ -107,10 +152,10 @@ describe('the book', () => {
     );
     expect(lines.slice(6)).toEqual([
       'Mastery 5 of 5, the highest',
+      'Likes: Lugworm or Eel Strip',
       'Bites best: dawn or dusk',
       'In weather: Storm or Falling stars',
       'In season: Autumn',
-      'Likes: Lugworm or Eel Strip',
       'Chance now, with your gear: Rocks 6.1%, Shallows none',
       'Quick-reel: lands at once, as a clean catch',
       'Sells for 5% more',

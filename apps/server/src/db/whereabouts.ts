@@ -1,6 +1,6 @@
 import { and, eq } from 'drizzle-orm';
 import type { Database } from './database.ts';
-import { LostSeat, type SeatKey } from './moving.ts';
+import { idOf, LostSeat, moving, type SeatKey, type Who } from './moving.ts';
 import { players } from './schema.ts';
 
 /**
@@ -58,4 +58,12 @@ export async function keepWhereabouts(
     .where(and(eq(players.id, playerId), eq(players.seatKey, key)))
     .returning({ id: players.id });
   if (kept.length !== 1) throw new LostSeat(playerId);
+}
+
+/** Keeps the town that has the player's bed, where a visit begins after a longer break. */
+export async function keepBed(db: Database, who: Who, town: string): Promise<void> {
+  const playerId = idOf(who);
+  await moving(db, [who], async (tx) => {
+    await tx.update(players).set({ inn: town }).where(eq(players.id, playerId));
+  });
 }

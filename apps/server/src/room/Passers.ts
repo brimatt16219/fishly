@@ -273,6 +273,18 @@ export class Passers {
     return found.sort((a, b) => a.away - b.away);
   }
 
+  /** The outlines of the schools about a spot, for what lives on them. */
+  schoolsNear(x: number, z: number, now: number): OutlineId[] {
+    const { passers, hunters } = this.content;
+    const found = new Set<OutlineId>();
+    for (const { passer, since, taken } of this.swims.values()) {
+      if (passer.count - taken.size < SCHOOL) continue;
+      const at = passerAt(passers, passer, now - since);
+      if (Math.hypot(x - at.x, z - at.z) <= hunters.within) found.add(passer.kind);
+    }
+    return [...found];
+  }
+
   /** Takes one fish out of the water, for good. False if it is there no more, or a line has it. */
   take(id: number, fish: number): boolean {
     const swim = this.swims.get(id);
@@ -467,13 +479,28 @@ export class Passers {
   }
 
   private rollKind(water: Swim['water'], x: number, z: number): OutlineId | undefined {
-    const shares = this.sharesOf(water, this.world.skyAt(x, z));
+    const isHunted = this.hasSchool(x, z);
+    const shares = this.sharesOf(water, this.world.skyAt(x, z)).map(({ id, share }) => ({
+      id,
+      // What is great comes to where it can eat.
+      share: id === 'great' && isHunted ? share * this.content.hunters.comes : share,
+    }));
     let roll = this.random() * shares.reduce((sum, { share }) => sum + share, 0);
     for (const { id, share } of shares) {
       roll -= share;
       if (roll < 0) return id;
     }
     return undefined;
+  }
+
+  /** Whether a school of small ones swims somewhere about a spot. */
+  private hasSchool(x: number, z: number): boolean {
+    return [...this.swims.values()].some(
+      ({ passer }) =>
+        passer.count >= SCHOOL &&
+        passer.kind !== 'skim' &&
+        Math.hypot(x - passer.x, z - passer.z) <= ABOUT,
+    );
   }
 
   private sharesOf(water: Swim['water'], sky: SkyOver): ReturnType<typeof outlineShares> {

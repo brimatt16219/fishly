@@ -16,7 +16,8 @@ export const KETTLE_ROCK_SECRETS: Readonly<Record<string, FishSecret>> = {
   'cosy-pout': {
     habitats: ['kettle'],
     share: 1,
-    prefers: { bait: ['peeler-crab', 'lugworm'] },
+    prefers: { time: ['dusk', 'night'], bait: ['peeler-crab', 'lugworm'] },
+    even: ['time'],
     fight: { behaviours: ['sulker', 'drifter'], tempo: 0.35, stamina: 0.35 },
   },
   whistlespout: {
@@ -28,7 +29,8 @@ export const KETTLE_ROCK_SECRETS: Readonly<Record<string, FishSecret>> = {
   copperbottom: {
     habitats: ['rolling-boil'],
     share: 1,
-    prefers: { bait: ['eel-strip', 'peeler-crab'] },
+    prefers: { weather: ['rain', 'fog', 'storm'], bait: ['eel-strip', 'peeler-crab'] },
+    even: ['weather'],
     fight: { behaviours: ['thrasher', 'sulker'], tempo: 0.55, stamina: 0.65 },
   },
 };

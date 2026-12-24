@@ -36,6 +36,9 @@ const turnedSpots = (rows: readonly Row[]): Placement[] =>
     turn: (spot.turn ?? 0) + Math.PI / 4,
   }));
 
+/** Where one goes down to the Cuttings, as it is written here. */
+export const CUT_DOOR = { x: -51, z: 9.9 } as const;
+
 /** How wide the steps cut in the peat are. */
 const WIDE = 2.4;
 const openings: Opening[] = shape.steps.map(({ x, z }) => ({ x, z, width: WIDE, depth: 1.8 }));
@@ -73,6 +76,8 @@ const THINGS: readonly Row[] = [
   ['peat-stack', -46.6, MOSS.low, 7, -8, 0],
   ['peat-stack', -50, MOSS.low, 6.6, 10, 1],
   ['peat-stack', -33.2, MOSS.low, 4, 30, 0],
+  // The way down to the Cuttings, in the side of the low step (`insides/caveInsides.ts`).
+  ['cut-door', CUT_DOOR.x, MOSS.foot, CUT_DOOR.z, -6],
   ['turf-spade', -41.6, MOSS.low, 5.3, 0],
   ['larder-mouth', -38.4, MOSS.low, 3.62, -14],
   // The middle step: a hut with its roof still growing.
@@ -167,6 +172,7 @@ export const HIGH_MOSS_BLOCKING: Readonly<Record<string, number>> = {
   'peat-stack': 0.95,
   'turf-spade': 0.6,
   'turf-hut': 0.95,
+  'cut-door': 1,
   'bog-pine': 0.6,
   'moss-lamp': 0.7,
   'larder-mouth': 0.8,

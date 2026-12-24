@@ -24,6 +24,7 @@ export const GREAT_FISH: readonly FishSpecies[] = [
     area: 'great-fish',
     rarity: 'epic',
     hint: 'One light of many. They go round by the shore together.',
+    fact: 'Some siphonophores are longer than a blue whale.',
     weight: { min: 3.5, max: 9 },
     pricePerKg: 70,
     look: {
@@ -65,6 +66,7 @@ export const GREAT_FISH: readonly FishSpecies[] = [
     area: 'great-fish',
     rarity: 'epic',
     hint: 'Try not to. You will.',
+    fact: 'A giant clam grows a garden of tiny plants in its lips, and lives on that.',
     weight: { min: 240, max: 520 },
     pricePerKg: 2.1,
     look: {
@@ -105,6 +107,7 @@ export const GREAT_FISH: readonly FishSpecies[] = [
     area: 'great-fish',
     rarity: 'epic',
     hint: 'Put your ear to the deck, far from any shore.',
+    fact: "A blue whale's call carries for hundreds of kilometres under the sea.",
     weight: { min: 420, max: 1500 },
     pricePerKg: 0.82,
     look: {

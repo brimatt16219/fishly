@@ -14,7 +14,8 @@ export const LANTERNQUAY_SECRETS: Readonly<Record<string, FishSecret>> = {
   'pier-darter': {
     habitats: ['harbour'],
     share: 1,
-    prefers: { bait: ['lugworm'] },
+    prefers: { time: ['dawn', 'day'], bait: ['lugworm'] },
+    even: ['time'],
     fight: { behaviours: ['darter'], tempo: 0.35, stamina: 0.2 },
   },
   'dock-sprat': {
@@ -26,7 +27,8 @@ export const LANTERNQUAY_SECRETS: Readonly<Record<string, FishSecret>> = {
   'tide-gudgeon': {
     habitats: ['shallows'],
     share: 1,
-    prefers: { bait: ['lugworm'] },
+    prefers: { time: ['dusk', 'night'], bait: ['lugworm'] },
+    even: ['time'],
     fight: { behaviours: ['sulker'], tempo: 0.2, stamina: 0.2 },
   },
   'pebble-perch': {
@@ -38,7 +40,8 @@ export const LANTERNQUAY_SECRETS: Readonly<Record<string, FishSecret>> = {
   'bollard-crab': {
     habitats: ['rocks', 'harbour'],
     share: 0.8,
-    prefers: { bait: ['shore-shrimp'] },
+    prefers: { weather: ['rain', 'fog', 'storm'], bait: ['shore-shrimp'] },
+    even: ['weather'],
     fight: { behaviours: ['sulker', 'drifter'], tempo: 0.25, stamina: 0.2 },
   },
   'lantern-bream': {

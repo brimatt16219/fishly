@@ -16,6 +16,7 @@ export const DAWDLER_FISH: readonly FishSpecies[] = [
     area: 'midway-isles',
     rarity: 'common',
     hint: 'Eight feet stir up a lot of breakfast.',
+    fact: 'Small fish follow a stingray as it digs, and eat what it stirs up.',
     weight: { min: 0.04, max: 0.35 },
     pricePerKg: 44,
     look: {
@@ -44,6 +45,7 @@ export const DAWDLER_FISH: readonly FishSpecies[] = [
     area: 'midway-isles',
     rarity: 'common',
     hint: 'Nobody has ever found the cup.',
+    fact: 'Many loaches have a small spine under each eye, which they can put up.',
     weight: { min: 0.05, max: 0.4 },
     pricePerKg: 38,
     look: {
@@ -102,6 +104,7 @@ export const DAWDLER_FISH: readonly FishSpecies[] = [
     area: 'midway-isles',
     rarity: 'uncommon',
     hint: 'Carries what falls off, and has never once been thanked.',
+    fact: 'A barnacle stands on its head in its shell, and kicks food in with its feet.',
     weight: { min: 0.7, max: 5 },
     pricePerKg: 8.8,
     look: {
@@ -140,6 +143,7 @@ export const DAWDLER_FISH: readonly FishSpecies[] = [
     area: 'midway-isles',
     rarity: 'rare',
     hint: 'Water it once a week. It will let you know if you forget.',
+    fact: 'An axolotl never quite grows up: it keeps its gills all its life.',
     weight: { min: 0.15, max: 1.2 },
     pricePerKg: 128,
     look: {
@@ -216,6 +220,7 @@ export const DAWDLER_FISH: readonly FishSpecies[] = [
     area: 'midway-isles',
     rarity: 'epic',
     hint: 'It lets the lower floor. The light is on if it is in.',
+    fact: 'Hermit crabs carry sea anemones about, and move them when they move house.',
     weight: { min: 0.8, max: 6 },
     pricePerKg: 80,
     look: {

@@ -1,0 +1,108 @@
+import { emberjaw } from './caldera.ts';
+import { inRoom } from './insides/index.ts';
+import { SPARE_BLANKET } from './insides/spareBlanket.ts';
+import { INN_SPOTS, type OutdoorInn } from './maps/innThings.ts';
+import { onBoot } from './places/frostspireReach/at.ts';
+import { inSea, QUAY } from './places/lashings/at.ts';
+import { onSwelter } from './places/swelter/at.ts';
+import { SEA } from './sea.ts';
+import type { Inn } from './townTypes.ts';
+
+/**
+ * The inns of the large towns (tasks 5.60 and 5.115.1), one in each: whoever
+ * has slept in a bed begins there the next time they come, unless they were
+ * gone for so short a while that they are put back where they stood. It costs
+ * nothing. A town built later joins with its spots in `maps/innThings.ts`, a
+ * version of `inn-bed` in `tools/models/town.py` and a keeper in `innFolk.ts`.
+ */
+
+type Spot = (x: number, z: number) => { x: number; z: number };
+
+const round = (id: string): Spot => {
+  const place = SEA.places.find((one) => one.id === id);
+  if (!place) throw new Error(`${id} is no place in the sea`);
+  return (x, z) => ({ x: place.x + x, z: place.z + z });
+};
+
+/** How each town is written, and by how much it is turned from that. */
+const LIES: Readonly<Record<OutdoorInn, { at: Spot; turn: number }>> = {
+  'coral-steps': { at: round('coral-steps'), turn: 0 },
+  'mistmere-fen': { at: round('mistmere-fen'), turn: 0 },
+  'emberjaw-caldera': { at: emberjaw, turn: 45 },
+  'frostspire-reach': { at: onBoot, turn: 45 },
+  lashings: { at: (x, z) => inSea(QUAY.at(x, z)), turn: QUAY.turn },
+  swelter: { at: onSwelter, turn: 0 },
+};
+
+/** Where the keeper of an inn stands, for `innFolk.ts`. */
+export function keeperAt(town: OutdoorInn): { x: number; y: number; z: number; turn: number } {
+  const [x, y, z, turn] = INN_SPOTS[town].keeper;
+  const { at, turn: turned } = LIES[town];
+  return { ...at(x, z), y, turn: turn + turned };
+}
+
+const inn = (town: OutdoorInn, rest: Omit<Inn, 'town' | 'bed' | 'wakes'>): Inn => {
+  const { bed, wakes } = INN_SPOTS[town];
+  const { at, turn } = LIES[town];
+  return {
+    town,
+    ...rest,
+    bed: { area: 'lanternquay', ...at(bed[0], bed[2]), reach: 2.6 },
+    wakes: { ...at(...wakes), facing: bed[3] + turn },
+  };
+};
+
+export const INNS: readonly Inn[] = [
+  {
+    town: 'lanternquay',
+    name: 'The Spare Blanket',
+    person: 'bettany',
+    bed: { area: 'lanternquay', ...inRoom('spare-blanket', ...SPARE_BLANKET.bed), reach: 1.9 },
+    // Out before the door: she puts everybody out in the morning.
+    wakes: SPARE_BLANKET.wakes,
+    gives:
+      'The one by the window is yours, then. I had it made up already. I had them all made up.',
+    has: 'You have the one by the window. Nobody has been in it. I would have heard.',
+  },
+  inn('coral-steps', {
+    name: 'The Fourth Riser',
+    person: 'ondine',
+    gives: 'Then this tub is yours. Head to the taps. No. The other end. It has moved.',
+    has: 'Your tub is as you left it. I have turned it round twice since, and back.',
+  }),
+  inn('mistmere-fen', {
+    name: 'The Dry Room',
+    person: 'isolde',
+    gives: 'It is yours. Feel the sheet. No, properly, with the back of your hand. There.',
+    has: 'It is still yours, and still dry. I go in and check. Not because I am worried.',
+  }),
+  inn('emberjaw-caldera', {
+    name: 'The Back Molar',
+    person: 'dulcie',
+    gives: 'There you are, all yours. One blanket. There IS a second one. I only mention it.',
+    has: 'Your bed is made. And if you should wake in the night, and feel at all chilly, well.',
+  }),
+  inn('frostspire-reach', {
+    name: 'The Lace Hole',
+    person: 'ingrith',
+    gives: 'Yours. In with you, feet first, so that I can see them go. Ten. Good.',
+    has: 'You have a bed here. Ten went in, the last time, and ten came out. I made a note.',
+  }),
+  inn('lashings', {
+    name: 'The Eleven Hammocks',
+    person: 'philadelphia',
+    gives: 'This one is yours. If it stops moving, call me. I will come and see to it.',
+    has: 'Yours has been swinging all this while. I would not let it get out of the habit.',
+  }),
+  inn('swelter', {
+    name: 'Under the Leaf',
+    person: 'leocadia',
+    gives:
+      'Yours. And the bucket goes with it. It is a good bucket. You will come to like the sound.',
+    has: 'Yours, still. I have emptied your bucket. It is about where it was, now.',
+  }),
+];
+
+/** The inn of a town, by the id that is saved with a player. */
+export const innOf = (town: string | null | undefined): Inn | undefined =>
+  INNS.find((one) => one.town === town);

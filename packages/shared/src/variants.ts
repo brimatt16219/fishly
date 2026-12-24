@@ -48,6 +48,8 @@ const MOST_SHINY = 0.1;
 const MOST_COATED = 0.33;
 
 export interface VariantConditions {
+  /** Its species, for the one among its kind that has a name. */
+  fishId?: string;
   /** Where the fish lives, for coats that belong to one area. */
   area?: AreaId;
   time: TimeOfDay;
@@ -81,7 +83,9 @@ export function rollVariant(content: Content, at: VariantConditions, seed: numbe
   const given = at.own?.find(
     ({ from, chance }) => stream(seed, `${from} coat`)() < chance * boost,
   )?.id;
-  const coat = rollCoat(content, at, stream(seed, 'coat')()) ?? given;
+  // Only one that would be plain is the famous one: no coat gives way to it.
+  const coat =
+    rollCoat(content, at, stream(seed, 'coat')()) ?? given ?? rollFamous(content, at, seed);
   return variantOf({
     shiny:
       at.sinceShiny + 1 >= shiny.guarantee ||
@@ -90,6 +94,16 @@ export function rollVariant(content: Content, at: VariantConditions, seed: numbe
     blessed: stream(seed, 'blessed')() < odds.blessed * boost * (at.blessed ?? 1),
     coat,
   });
+}
+
+/** The famous one among its kind, now and then: neither gear nor sky nor a clean catch brings it sooner. */
+function rollFamous(
+  { variants, rules }: Content,
+  { fishId }: VariantConditions,
+  seed: number,
+): string | undefined {
+  const one = variants.coats.find(({ famous }) => famous && famous.fish === fishId);
+  return one && stream(seed, 'famous')() < rules.variants.famous ? one.id : undefined;
 }
 
 /** What changes how likely the ordinary coats are. */

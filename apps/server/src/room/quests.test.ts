@@ -229,30 +229,45 @@ describe.concurrent('quests in the room', () => {
     await page.room.leave();
   }, 60_000);
 
-  it('asks for a fish, pays for it, and rests', async () => {
+  it('would like one of three fish, pays for a fresh one, and thinks of others', async () => {
     const player = await store.devPlayer('quest-asks', 'driftwood-rod');
     const page = await join('quest-asks');
     await page.walkTo(beside('petra'));
+    // All there is in the harbour, before anybody asked.
+    const common = CONTENT.fish.filter(
+      ({ area, rarity }) => area === 'lanternquay' && ['common', 'uncommon'].includes(rarity),
+    );
+    for (const { id } of common) page.land({ ...sprat, fishId: id });
+    await pause(20);
     await page.ask({ type: 'request', person: 'petra' });
-    const asked = page.asked('petra');
-    if (!asked?.fish) throw new Error('Petra asked for nothing');
-    const species = CONTENT.fish.find(({ id }) => id === asked.fish);
-    expect(['common', 'uncommon']).toContain(species?.rarity);
-    expect(asked.coins).toBeGreaterThan(0);
+    const wants = page.asked('petra')?.wants ?? [];
+    expect(new Set(wants.map(({ fish }) => fish)).size).toBe(3);
+    for (const { fish, coins } of wants) {
+      expect(common.map(({ id }) => id)).toContain(fish);
+      expect(coins).toBeGreaterThan(0);
+    }
+    const [, wish] = wants;
+    if (!wish) throw new Error('Petra asked for nothing');
 
-    await page.ask({ type: 'deliver', person: 'petra' });
+    // None of those will do: they were landed before.
+    await page.ask({ type: 'deliver', person: 'petra', fish: wish.fish });
     expect(page.all('refused').at(-1)?.problem).toBe('fish');
-    page.land({ ...sprat, fishId: asked.fish });
-    await page.ask({ type: 'deliver', person: 'petra' });
-    expect(page.all('paid')).toMatchObject([{ person: 'petra', coins: asked.coins }]);
-    expect(page.asked('petra')).toMatchObject({ fish: null, done: 1 });
+    page.land({ ...sprat, fishId: wish.fish });
+    await page.ask({ type: 'deliver', person: 'petra', fish: wish.fish });
+    expect(page.all('paid')).toMatchObject([{ person: 'petra', coins: wish.coins }]);
+    expect(page.asked('petra')).toMatchObject({ wants: [], done: 1 });
+    // Nor will a second, before they have said what they would like next.
+    page.land({ ...sprat, fishId: wish.fish });
+    await page.ask({ type: 'deliver', person: 'petra', fish: wish.fish });
+    expect(page.all('refused').at(-1)?.problem).toBe('fish');
     await page.ask({ type: 'request', person: 'petra' });
-    expect(page.all('refused').at(-1)?.problem).toBe('rest');
+    expect(page.asked('petra')?.wants).toHaveLength(3);
 
     await page.inside.saved();
     const saved = await store.load(player.id);
-    expect(saved.coins).toBe(asked.coins);
-    expect(saved.requests).toMatchObject([{ person: 'petra', fish: null, done: 1 }]);
+    expect(saved.coins).toBe(wish.coins);
+    expect(saved.requests).toMatchObject([{ person: 'petra', done: 1 }]);
+    expect(saved.requests[0]?.wants).toHaveLength(3);
     await page.room.leave();
   }, 60_000);
 
@@ -528,67 +543,74 @@ describe('what a person asks for', () => {
   const [petra] = CONTENT.requests.people;
   if (!petra) throw new Error('Nobody asks for anything');
 
-  it('is always a fish the player can hook, in season', () => {
+  const where = { now: 1000, strongest: 10, heatproof: false };
+
+  it('is three fish the player can hook, of no one season', () => {
     let seed = 0;
-    for (let i = 0; i < 300; i++) {
+    for (let i = 0; i < 200; i++) {
       const quests = new Quests(CONTENT, () => seed++, {
         quests: [],
-        requests: [{ person: petra.person, fish: null, done: 40, restUntil: 0 }],
+        requests: [{ person: petra.person, wants: [], done: 40, since: 0 }],
       });
-      const asked = quests.ask(petra, {
-        now: 1,
-        strongest: 10,
-        heatproof: false,
-        season: 'spring',
-      });
-      const species = CONTENT.fish.find(({ id }) => id === asked?.request.fish);
-      expect(species?.area).toBe(petra.area);
-      expect(species?.weight.min).toBeLessThanOrEqual(5);
-      const seasons = CONTENT.secrets[species?.id ?? '']?.prefers.season;
-      expect(seasons === undefined || seasons.includes('spring')).toBe(true);
+      const wants = quests.ask(petra, where)?.request.wants ?? [];
+      expect(new Set(wants).size).toBe(CONTENT.requests.shows);
+      for (const fish of wants) {
+        const species = CONTENT.fish.find(({ id }) => id === fish);
+        expect(species?.area).toBe(petra.area);
+        expect(species?.weight.min).toBeLessThanOrEqual(5);
+        expect(CONTENT.secrets[fish]?.prefers.season).toBeUndefined();
+      }
     }
   });
 
-  it('stays the same fish until it is brought or passed over', () => {
+  it('stays the same until one of them is brought', () => {
     const quests = new Quests(CONTENT, () => 7);
-    const where = { now: 1000, strongest: 10, heatproof: false, season: 'summer' } as const;
-    const first = quests.ask(petra, where)?.request.fish;
-    expect(quests.ask(petra, where)).toMatchObject({ request: { fish: first }, isNew: false });
-    expect(quests.pass(petra.person, 1000)).toMatchObject({ fish: null, done: 0 });
-    expect(quests.ask(petra, where)).toBeUndefined();
-    const later = 1000 + CONTENT.requests.restMinutes * 60_000;
-    expect(quests.ask(petra, { ...where, now: later })?.isNew).toBe(true);
+    const first = quests.ask(petra, where)?.request.wants ?? [];
+    expect(quests.ask(petra, { ...where, now: 9e9 })).toMatchObject({
+      request: { wants: first, since: 1000 },
+      isNew: false,
+    });
+    expect(quests.deliver(petra.person, 'no-such-fish')).toBeUndefined();
+    const [one = ''] = first;
+    expect(quests.deliver(petra.person, one)?.request).toMatchObject({ wants: [], done: 1 });
+    expect(quests.deliver(petra.person, one)).toBeUndefined();
+    const next = quests.ask(petra, { ...where, now: 2000 });
+    expect(next).toMatchObject({ isNew: true, request: { since: 2000 } });
+    expect(next?.request.wants).not.toContain(one);
   });
 
-  it('is another fish after a no, while there is another', () => {
-    const [sprat] = CONTENT.fish;
-    const later = 1000 + CONTENT.requests.restMinutes * 60_000;
-    let seed = 0;
-    const askTwice = (content: typeof CONTENT) => {
-      const quests = new Quests(content, () => seed++);
-      const where = { strongest: 10, heatproof: false, season: 'summer' } as const;
-      const first = quests.ask(petra, { ...where, now: 1000 })?.request.fish;
-      quests.pass(petra.person, 1000);
-      return [first, quests.ask(petra, { ...where, now: later })?.request.fish];
-    };
-    for (let i = 0; i < 200; i++) {
-      const [first, second] = askTwice(CONTENT);
-      expect(second).toBeTruthy();
-      expect(second).not.toBe(first);
-    }
-    if (!sprat) throw new Error('No fish');
-    expect(askTwice({ ...CONTENT, fish: [sprat] })).toEqual([sprat.id, sprat.id]);
+  it('is met only by what was landed since', () => {
+    const quests = new Quests(CONTENT, () => 7);
+    const [fish = ''] = quests.ask(petra, where)?.request.wants ?? [];
+    const bag = [
+      { id: 'old', landedAt: 999 },
+      { id: 'saved-long-ago' },
+      { id: 'new', landedAt: 1001 },
+    ];
+    const give = (id: string) => (id === fish ? bag : []);
+    expect(quests.freshFor(petra.person, fish, give)?.id).toBe('new');
+    expect([...quests.freshIn(give)]).toEqual(['new']);
+    expect(quests.freshFor('tamsin', fish, give)).toBeUndefined();
+  });
+
+  it('keeps the one fish of an older save, and adds two more to choose from', () => {
+    const saved = { person: petra.person, wants: ['kelp-wrasse'], done: 3, since: 0 };
+    const quests = new Quests(CONTENT, () => 7, { quests: [], requests: [saved] });
+    const request = quests.ask(petra, where)?.request;
+    expect(request?.wants).toHaveLength(3);
+    expect(request).toMatchObject({ done: 3, since: 0 });
+    expect(request?.wants[0]).toBe('kelp-wrasse');
   });
 
   it('is worth some times what a stall gives, and no less than the least for one so rare', () => {
     const { requests, rules } = CONTENT;
     const pays = (fishId: string) => {
-      const saved = { person: petra.person, fish: fishId, done: 0, restUntil: 0 };
+      const saved = { person: petra.person, wants: [fishId], done: 0, since: 0 };
       const quests = new Quests(CONTENT, () => 7, { quests: [], requests: [saved] });
       const view = quests.view(1000);
       const asked = view.type === 'quests' ? view.requests : [];
-      const shown = asked.find((one) => one.fish === fishId);
-      const paid = quests.deliver(petra.person, 1000)?.pay.coins;
+      const shown = asked.flatMap(({ wants }) => wants).find(({ fish }) => fish === fishId);
+      const paid = quests.deliver(petra.person, fishId)?.pay.coins;
       // What is paid is what the page was told.
       expect(shown?.coins).toBe(paid);
       return paid;

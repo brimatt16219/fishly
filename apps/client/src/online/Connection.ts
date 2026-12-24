@@ -11,6 +11,8 @@ import {
   type BellRequest,
   type BenchMessage,
   type BenchRequest,
+  type BillMessage,
+  type BillRequest,
   type BirdMessage,
   type BirdRequest,
   type BoardsMessage,
@@ -20,6 +22,8 @@ import {
   type BookMessage,
   type BossMessage,
   type BossRequest,
+  type CaveMessage,
+  type CaveRequest,
   type CharacterLook,
   type ChartMessage,
   type ChatMessage,
@@ -99,6 +103,8 @@ import {
   type ShrineRequest,
   type SwapMessage,
   type SwapRequest,
+  type TownMessage,
+  type TownRequest,
   type TradeMessage,
   type TradeRequest,
   type TrapMessage,
@@ -167,6 +173,8 @@ export interface PlayerView {
   towing: boolean;
   /** The plumage of the diving bird that is with them, by its id, or empty. */
   bird: string;
+  /** The colour that a coral of the Borrowed Light has lent their bobber, or empty. */
+  lent: string;
   /** Who sits on their other shoulder: the Purser of Lashings, by his id, or empty. */
   rider: string;
   /** On the lamplighter's round, with a flame on a pole in place of the rod. */
@@ -232,6 +240,8 @@ export interface IslandView {
   speed: number;
   /** Whether the lamp of the Snuffed Light burns. */
   beam: boolean;
+  /** Which corners of the Cuttings have a lamp left on them, as bits. */
+  hooks: number;
   /** Which of the old lamps of Lanternquay burn, as bits, in the order of `lamps.ts`. */
   lamps: number;
   /** Which night it is, or comes next, for Undersold. */
@@ -316,6 +326,8 @@ export interface RoomEvents {
   within(message: HomeMessage | DreamMessage): void;
   /** The lamplighter's round, for the player alone. */
   lamps(message: LampMessage): void;
+  bill(message: BillMessage): void;
+  caves(message: CaveMessage): void;
   /** The crews of Lashings, Jethro's barrow and the Purser. */
   crews(message: CrewMessage): void;
   market(message: MarketMessage): void;
@@ -352,6 +364,7 @@ export interface RoomEvents {
   week(message: WeekMessage): void;
   jobs(message: JobMessage): void;
   post(message: PostMessage): void;
+  town(message: TownMessage): void;
   /** The spirit bell was rung, or what the room made of the player's asking. */
   bell(message: BellMessage): void;
   /** Something on one of the small places: the shadows of the flats, or the way in and out of the hold. */
@@ -552,9 +565,17 @@ export class Connection implements FishingLink {
     if (this.available) this.room?.send(ROOM.door, request);
   }
 
+  askCave(request: CaveRequest): void {
+    if (this.available) this.room?.send(ROOM.caves, request);
+  }
+
   /** Asks a crew of Lashings for work, haggles, or has the Purser come along. */
   askCrew(request: CrewRequest): void {
     if (this.available) this.room?.send(ROOM.crews, request);
+  }
+
+  askBill(request: BillRequest): void {
+    if (this.available) this.room?.send(ROOM.bill, request);
   }
 
   askLamp(request: LampRequest): void {
@@ -633,6 +654,11 @@ export class Connection implements FishingLink {
   /** About the letters in a mailbox. */
   askPost(request: PostRequest): void {
     if (this.available) this.room?.send(ROOM.post, request);
+  }
+
+  /** About a bed in one of the inns. */
+  askTown(request: TownRequest): void {
+    if (this.available) this.room?.send(ROOM.town, request);
   }
 
   askWeek(request: WeekRequest): void {
@@ -838,6 +864,7 @@ export class Connection implements FishingLink {
     on(ROOM.week, (message: WeekMessage) => this.events.week(message));
     on(ROOM.jobs, (message: JobMessage) => this.events.jobs(message));
     on(ROOM.post, (message: PostMessage) => this.events.post(message));
+    on(ROOM.town, (message: TownMessage) => this.events.town(message));
     on(ROOM.quest, (message: QuestMessage) => this.events.quest(message));
     on(ROOM.chart, (message: ChartMessage) => this.events.chart(message));
     on(ROOM.boat, (message: BoatMessage) => this.events.boat(message));
@@ -849,6 +876,8 @@ export class Connection implements FishingLink {
     on(ROOM.cups, (message: CupMessage) => this.events.cups(message));
     on(ROOM.within, (message: HomeMessage | DreamMessage) => this.events.within(message));
     on(ROOM.lamps, (message: LampMessage) => this.events.lamps(message));
+    on(ROOM.bill, (message: BillMessage) => this.events.bill(message));
+    on(ROOM.caves, (message: CaveMessage) => this.events.caves(message));
     on(ROOM.crews, (message: CrewMessage) => this.events.crews(message));
     on(ROOM.hands, (message: HandsMessage) => this.events.hands(message));
     on(ROOM.scales, (message: ScalesMessage) => this.events.scales(message));

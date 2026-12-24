@@ -321,11 +321,10 @@ const questsOf = (full: boolean): MadeUp['quests'] => ({
   requests: full
     ? (REQUESTS.people.map(({ person }, i) => ({
         person,
-        fish: i === 1 ? null : (byLength(FISH)[i]?.id ?? null),
         done: 1_234,
-        restUntil: i === 1 ? Date.now() + 1_200_000 : 0,
-        coins: 123_456,
-        xp: 23_456,
+        wants: byLength(FISH)
+          .slice(i, i === 1 ? 1 : i + 3)
+          .map(({ id }) => ({ fish: id, coins: 123_456, xp: 23_456 })),
       })) as unknown as MadeUp['quests']['requests'])
     : [],
   places: full ? half(HIDDEN_PLACES) : [],

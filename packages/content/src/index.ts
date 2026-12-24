@@ -26,6 +26,7 @@ import { MISTMERE_FEN_FISH } from './fish/mistmereFen.ts';
 import { MISTMERE_WITHIN_FISH } from './fish/mistmereWithin.ts';
 import { MOTHWICK_WOOD_FISH } from './fish/mothwickWood.ts';
 import { OFF_THE_TOP_FISH } from './fish/offTheTop.ts';
+import { ONE_ROOT_FISH } from './fish/oneRoot.ts';
 import { OPEN_PALM_FISH } from './fish/openPalm.ts';
 import { OPEN_SEA_FISH } from './fish/openSea.ts';
 import { POT_LUCK_FISH } from './fish/potLuck.ts';
@@ -43,6 +44,8 @@ import { SWELTER_BASIN_FISH } from './fish/swelterBasin.ts';
 import { SWELTER_HUFF_FISH } from './fish/swelterHuff.ts';
 import { TOADSTOOLS_FISH } from './fish/toadstools.ts';
 import { UNDERSOLD_FISH } from './fish/undersold.ts';
+import { UNPAID_BILL_FISH } from './fish/unpaidBill.ts';
+import { WAYFARER_FISH } from './fish/wayfarers.ts';
 import { WEIGHHOUSE_FISH } from './fish/weighhouse.ts';
 import { WHISTLING_ARCHES_FISH } from './fish/whistlingArches.ts';
 import { WINDFALL_ORCHARD_FISH } from './fish/windfallOrchard.ts';
@@ -82,7 +85,20 @@ export {
   type RingMark,
 } from './bosses.ts';
 export { SLEEPER } from './caldera.ts';
+export {
+  CALL_EVENTS,
+  CALL_KINDS,
+  CALL_TIERS,
+  CALLS,
+  type Call,
+  type CallEvent,
+  type CallKind,
+  type CallTier,
+} from './calls.ts';
 export { CAST_RULES } from './cast.ts';
+export { CAVES, FOXFIRE } from './caves.ts';
+export type * from './caveTypes.ts';
+export { LENT_COLOURS } from './caveTypes.ts';
 export { CHARMS } from './charms.ts';
 export { BEDS } from './cinderbloom.ts';
 export type * from './crewTypes.ts';
@@ -94,6 +110,7 @@ export { DREAMS } from './dreams.ts';
 export type * from './dreamTypes.ts';
 export type * from './emberTypes.ts';
 export { ENCHANTS } from './enchants.ts';
+export { FAMOUS } from './famous.ts';
 export type * from './farTypes.ts';
 export { SHADOW_KINDS } from './farTypes.ts';
 export { FLIGHT_ROOMS, FLIGHTS, flightOver } from './flights.ts';
@@ -156,6 +173,7 @@ export { HOMES } from './homes.ts';
 export type * from './homeTypes.ts';
 export { GREAT_PAGE, HUNTS } from './hunts.ts';
 export type * from './huntTypes.ts';
+export { FOXFIRE_WITHIN } from './insides/cuttings.ts';
 export { INSIDE_ROOMS, INSIDES, inRoom } from './insides/index.ts';
 export { SPYGLASS } from './insides/quayTale.ts';
 export { OLD_BOAT } from './insides/undersoldInsides.ts';
@@ -223,6 +241,7 @@ export {
   type TrayThing,
   type TrayWay,
 } from './placeTests.ts';
+export { CASES } from './plates.ts';
 export {
   type BeastMood,
   PLAYTEST,
@@ -284,10 +303,21 @@ export { NUMBERS, POSES } from './talkTypes.ts';
 export { lookId, THING_KINDS, TIER_IDS, TIERS, type TieredKind, type TierId } from './tiers.ts';
 export { tierOf, tierOfLook } from './tierTable.ts';
 export { CAPS, type CapRules, type SinkingCap } from './toadstools.ts';
+export { FOLLOWERS, INNS, innOf, KNOWERS, WALKERS } from './townLife.ts';
 export { TOWNS } from './towns.ts';
 export { TOWNSFOLK } from './townsfolk.ts';
+export type * from './townTypes.ts';
+export { WALKER_ACTS, WALKER_THINGS } from './townTypes.ts';
 export type * from './tradeTypes.ts';
 export { NETS, TRAPS } from './traps.ts';
+export {
+  type Hearsay,
+  type Stop,
+  TRAVEL_PAGE,
+  TRAVELS,
+  type Traveller,
+  type TravelRules,
+} from './travellers.ts';
 export type {
   AquariumRules,
   Area,
@@ -299,16 +329,21 @@ export type {
   Bait,
   Behaviour,
   BellRules,
+  BillGuest,
+  BillRules,
   Boat,
   BoatDock,
   BoatFleet,
   Bobber,
   BookRules,
+  CaseRules,
   CastRules,
   CharacterLook,
   Charm,
+  Clue,
   Coat,
   Corner,
+  DaftId,
   DeckPiece,
   DeckPost,
   Decor,
@@ -351,6 +386,9 @@ export type {
   OrdinaryWeather,
   PartTask,
   Passage,
+  PersuadeAnswer,
+  PersuadeRound,
+  Persuasion,
   Place,
   Placement,
   Puzzle,
@@ -379,8 +417,10 @@ export type {
   SleeperRules,
   Span,
   StatChange,
+  Suspect,
   Tank,
   TankHabitat,
+  TellsOf,
   TimeOfDay,
   Title,
   TownsfolkRules,
@@ -416,6 +456,7 @@ export {
   WEATHERS,
 } from './types.ts';
 export { MARKET } from './undersold.ts';
+export { UNPAID_BILL } from './unpaidBill.ts';
 export { VARIANTS } from './variants.ts';
 export type * from './wanderTypes.ts';
 export { WARES, type Ware, type WareStand } from './wares.ts';
@@ -441,6 +482,7 @@ export const FISH: readonly FishSpecies[] = [
   ...EMBERJAW_WITHIN_FISH,
   ...LOW_HARBOUR_FISH,
   ...UNDERSOLD_FISH,
+  ...ONE_ROOT_FISH,
   ...OPEN_SEA_FISH,
   ...POT_LUCK_FISH,
   ...OFF_THE_TOP_FISH,
@@ -451,6 +493,7 @@ export const FISH: readonly FishSpecies[] = [
   ...TOADSTOOLS_FISH,
   ...QUARTERHOLM_FISH,
   ...LASHINGS_FISH,
+  ...UNPAID_BILL_FISH,
   ...WHISTLING_ARCHES_FISH,
   ...DAWDLER_FISH,
   ...DRIZZLE_END_FISH,
@@ -468,4 +511,5 @@ export const FISH: readonly FishSpecies[] = [
   ...WEIGHHOUSE_FISH,
   ...RAFTMARKET_FISH,
   ...GREAT_FISH,
+  ...WAYFARER_FISH,
 ];
