@@ -3,11 +3,11 @@ import {
   dot,
   Fn,
   float,
+  length,
   floor,
   mix,
   mrt,
   mx_noise_float,
-  normalView,
   output,
   rtt,
   smoothstep,
@@ -20,6 +20,8 @@ import {
 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import { bayerAt, bayerThreshold } from '../effects/dither';
+import { blended, unlit } from './glow';
+import { directions, OUTLINE } from './outline';
 import { unsheltered } from '../swelter/shelter';
 import { Reflection } from './Reflection';
 import {
@@ -120,6 +122,8 @@ const PATTER_PER_THOUSAND = 7;
 const PATTER_RATE = 11;
 /** Game pixels in a metre. */
 const PIXELS_PER_METRE = 16;
+/** How much brighter the edge of a ghost is than the rest of it, where other things have a dark line. */
+const LIGHT_RIM = 0.9;
 
 /** What two meshes have in common that are drawn by the same shader: their surface, what their shape tells of each corner, and how they are lit. */
 function kindOf(mesh: THREE.Mesh, isMirrored: boolean): string {
@@ -259,7 +263,9 @@ export class PixelPipeline {
     const nearest = { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter };
 
     this.scenePass = new FixedSizePass(THREE.PassNode.COLOR, scene, camera, nearest);
-    this.scenePass.setMRT(mrt({ output, normal: normalView, glow: vec4(0, 0, 0, 1) }));
+    this.scenePass.setMRT(
+      blended(mrt({ output, normal: directions, glow: unlit }), 'normal', 'glow'),
+    );
 
     this.reflection = new Reflection(this.renderer, scene, camera);
 
@@ -570,7 +576,8 @@ export class PixelPipeline {
 
         dropBehind = dropBehind.add(clamp(further, 0, 1000));
 
-        const turnsAway = float(1).sub(dot(normal, neighbourNormal));
+        // A direction that says more than one is longer, which must not count as facing away.
+        const turnsAway = float(1).sub(dot(normal, neighbourNormal)).max(0);
         const onHighlightSide = smoothstep(
           -0.01,
           0.01,
@@ -582,11 +589,15 @@ export class PixelPipeline {
 
       // A pixel whose neighbours fall away behind it is on an object's outline.
       const isOutline = smoothstep(0.3, 0.45, dropBehind);
-      const isRaisedEdge = step(0.1, raisedEdge);
+      // What asks for another outline than the dark one has no lit edges either (`outline.ts`).
+      const kind = length(normal);
+      const isPlain = step(kind, (OUTLINE.dark + OUTLINE.none) / 2);
+      const isLight = step((OUTLINE.none + OUTLINE.light) / 2, kind);
+      const isRaisedEdge = step(0.1, raisedEdge).mul(isPlain);
 
       const brightness = mix(
         float(1).add(isRaisedEdge.mul(this.highlightStrength)),
-        float(1).sub(this.outlineStrength),
+        float(1).add(isLight.mul(LIGHT_RIM)).sub(isPlain.mul(this.outlineStrength)),
         isOutline,
       );
       // --- Mist ---
