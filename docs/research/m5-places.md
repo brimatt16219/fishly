@@ -268,6 +268,36 @@ Counted by the one who built it. **Bold** falls short of our value for a big pla
 
 Rows 2, 11, 13 and 17 are one reader's count.
 
+### Swelter measured, after task 5.66.1
+
+Counted by the one who built it, as it stands with its first step of four. **Bold** falls short of our value for a big place.
+
+| Row | Question | It has | Wanted |
+|---|---|---|---|
+| 1 | Seconds on foot | about 90 from the landing to the doors of the temple, by the length of the way; not timed | 30 to 45 |
+| 2 | Different pictures | 17 | 14 |
+| 3 | One drawn shape | yes: a leaf on poles, and a temple with an umbrella blown inside out for a roof | yes |
+| 4 | Outriders | 4: brown still water, leaves as large as sails, two stones carved with drops, an umbrella adrift | 5 |
+| 5 | First landing | yes, 6 s | yes |
+| 6 | Heights | 8 | 5 |
+| 7 | Insides | **0** (the temple's rooms are 5.66.3) | 3, one fished in |
+| 8 | Waters | **3**, one of them only while the river is up | 4, one inside |
+| 9 | Water colours | 3, from turquoise by bronze to tea | 2 |
+| 10 | People | **4** (the rest are 5.66.4) | 7 to 9 |
+| 11 | Stories told with things | 11 | 8 |
+| 12 | Secrets with no marker | **4** | 6 |
+| 13 | Kinds of things that move | 9: the rain, its falls, the river, the jugs, the leaf, the float of the clock, flowers, moths, steam | 8 |
+| 14 | Verbs only there | **none but reading its clock** (pouring is 5.66.2) | 1 large, 2 small |
+| 15 | Changes with hour, weather, season | 3: the rain, which brings other fish; the garden that opens at dusk; rain or storm at sea, which holds the river up | 3 |
+| 16 | Stays changed by you | **0** | 4 |
+| 17 | Moods side by side | 6 | 4 |
+| 18 | Nearly bare screens | 2: the yard of dust, and the floor before the temple | 2 |
+| 19 | A sound of its own | 9 sources; **no phrase on arrival** (task 5.34) | phrase and 3 |
+| 20 | Fish that could live nowhere else | all 8 | all |
+| 21 | A reason to come back | **1**, the river in the rain | 2 |
+
+Rows 2, 11, 13 and 17 are one reader's count.
+
 ### For the four areas to come
 
 - **Stormcrown:** the apron and the one black cloud are the place. The camera never sees the sky, so the cloud must be a **shadow with an edge** on the sea that one sails under.
