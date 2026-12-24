@@ -80584,6 +80584,68 @@
    ]
   },
   {
+   "name": "figure-two-faced-relic",
+   "group": "inside-undersold",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "figure-two-faced-relic__0",
+     "triangles": 68,
+     "min": [
+      -0.245,
+      0.0,
+      -0.14
+     ],
+     "max": [
+      0.18,
+      0.32,
+      0.14
+     ],
+     "lights": [],
+     "feet": [
+      -0.245,
+      -0.14,
+      0.18,
+      0.14
+     ]
+    }
+   ]
+  },
+  {
+   "name": "figure-star-relic",
+   "group": "inside-undersold",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "figure-star-relic__0",
+     "triangles": 48,
+     "min": [
+      -0.184,
+      0.0,
+      -0.14
+     ],
+     "max": [
+      0.184,
+      0.414,
+      0.14
+     ],
+     "lights": [
+      [
+       0.0,
+       0.3,
+       0.2
+      ]
+     ],
+     "feet": [
+      -0.184,
+      -0.14,
+      0.184,
+      0.14
+     ]
+    }
+   ]
+  },
+  {
    "name": "market-flight",
    "group": "inside-undersold",
    "sits": "ground",
@@ -81575,7 +81637,7 @@
     },
     {
      "node": "bobber-knock-knock__1",
-     "triangles": 48,
+     "triangles": 72,
      "min": [
       -0.21,
       -0.08,
@@ -81584,14 +81646,14 @@
      "max": [
       0.21,
       0.63,
-      0.12
+      0.22
      ],
      "lights": [],
      "feet": [
       -0.21,
       -0.12,
       0.21,
-      0.12
+      0.22
      ]
     }
    ]
