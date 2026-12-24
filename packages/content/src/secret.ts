@@ -52,6 +52,7 @@ import { SEA_MAP } from './maps/lanternquay.ts';
 import { PARTS, STOCK } from './parts.ts';
 import { PASSERS } from './passers.ts';
 import { PAST_FOLK } from './past.ts';
+import { PETS } from './pets.ts';
 import { CREW_RULES } from './places/crews/crews.ts';
 import { HAGGLE } from './places/crews/haggle.ts';
 import { PARROT } from './places/crews/people.ts';
@@ -298,6 +299,7 @@ export const CONTENT: Content = {
   nets: NETS,
   bird: BIRD,
   birdOdds: BIRD_ODDS,
+  pets: PETS,
   hidden: HIDDEN_PLACES,
   passages: PASSAGES,
   insides: INSIDES,

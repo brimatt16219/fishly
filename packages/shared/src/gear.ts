@@ -20,6 +20,8 @@ export interface Worn {
   enchants: readonly { gives: GearGives }[];
   charms: readonly Charm[];
   bait?: Bait;
+  /** What the animal gives that goes along (`pets.ts`), if one does. */
+  pet?: GearGives;
   /** What the rod remembers. Nothing, if left out. */
   kept?: RodKept;
 }
@@ -147,7 +149,8 @@ export function gearOf(worn: Worn, at: Moment): Gear {
   const { rod, enchants, charms, bait } = worn;
   const loadout = { charms, ...(bait && { bait }) };
   const { kept } = worn;
-  const all = [rod, ...enchants, ...charms, ...(bait ? [bait] : [])].flatMap(({ gives }) =>
+  const pet = worn.pet ? [{ gives: worn.pet }] : [];
+  const all = [rod, ...enchants, ...charms, ...(bait ? [bait] : []), ...pet].flatMap(({ gives }) =>
     gives ? givesNow(gives, bait, kept?.meals) : [],
   );
   const stronger = times(all, (gives) => gives.bait?.stronger);

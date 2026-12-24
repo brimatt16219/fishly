@@ -195,6 +195,7 @@ export const KEEPING: Readonly<Record<string, Keeping>> = {
     ...goes('Your traps', t.traps, t.traps.playerId, 'seed'),
     note: 'But for the number that decides what gets in, which would tell it beforehand.',
   },
+  pets: goes('Your animals', t.pets, t.pets.playerId),
   beds: goes('Your flower bed', t.beds, t.beds.playerId),
   quests: {
     ...goes('Your quests', t.quests, t.quests.playerId),

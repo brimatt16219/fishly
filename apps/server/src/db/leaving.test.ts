@@ -123,6 +123,8 @@ const SEEDS: Record<string, (me: Person, other: Person, guildId: string) => Prom
       seed: 424242,
       since: NOW,
     }),
+  pets: ({ playerId }) =>
+    db.insert(t.pets).values({ playerId, kindId: 'cat', visits: 3, name: 'Biscuit', along: true }),
   beds: ({ playerId }) =>
     db.insert(t.beds).values({ playerId, fishId: 'dock-sprat', plantedAt: NOW }),
   rod_enchants: ({ playerId }) =>

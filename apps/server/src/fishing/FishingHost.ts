@@ -218,6 +218,8 @@ export interface HostOptions {
   bagRoom?: () => number;
   /** The bait and charms in use now, taken at each cast. Without this, none. */
   loadout?: () => Loadout;
+  /** What the animal gives that goes along with them. Without this, nothing. */
+  pet?: () => GearGives | undefined;
   /** What the altar put on a rod, the first slot first. Without this, nothing. */
   enchants?: (rodId: string) => readonly { gives: GearGives }[];
   /** Fish landed since the last of each part and relic. Without this, none come up. */
@@ -982,7 +984,9 @@ export class FishingHost {
   /** The rod in hand with what the altar put on it, the charms and the bait. */
   private worn(): Worn {
     const { loadout, enchants } = this.options;
+    const pet = this.options.pet?.();
     return {
+      ...(pet && { pet }),
       rod: this.rod,
       enchants: enchants?.(this.rod.id) ?? [],
       ...(loadout?.() ?? { charms: [] }),

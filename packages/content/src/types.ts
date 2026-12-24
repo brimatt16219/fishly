@@ -45,6 +45,7 @@ import type { MarketRules } from './marketTypes.ts';
 import type { FruitId } from './orchard.ts';
 import type { HunterRules, PasserOdds, PasserRules } from './passerTypes.ts';
 import type { CaseRules, PersuadeRound, Persuasion } from './persuadeTypes.ts';
+import type { PetRules } from './petTypes.ts';
 import type { JobRules, PostRules, Town } from './postTypes.ts';
 import type { PourRules } from './pourTypes.ts';
 import type { CrustRules } from './slagwaterTypes.ts';
@@ -66,6 +67,7 @@ export type * from './homeTypes.ts';
 export type * from './insideTypes.ts';
 export type * from './lampTypes.ts';
 export type * from './persuadeTypes.ts';
+export type * from './petTypes.ts';
 export type * from './postTypes.ts';
 export type * from './swelterTypes.ts';
 export type * from './tradeTypes.ts';
@@ -1301,6 +1303,7 @@ export interface Content {
   nets: NetRules;
   bird: BirdRules;
   birdOdds: BirdOdds;
+  pets: PetRules;
   hidden: readonly HiddenPlace[];
   passages: readonly Passage[];
   /** Every inside: its rooms and the doors between them. */

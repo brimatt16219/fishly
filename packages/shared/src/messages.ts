@@ -198,6 +198,8 @@ export const ROOM = {
   rods: 'rods',
   /** Browser to room: a BirdRequest, for the diving bird. Room to browser: a BirdMessage. */
   bird: 'bird',
+  /** Browser to room: a PetRequest, for the animals won by kindness. Room to browser: a PetMessage. */
+  pets: 'pets',
   /** Browser to room: an EmberRequest. Room to browser: an EmberMessage. For the kiln and the beds of the Ember Isles. */
   ember: 'ember',
   /** Browser to room: a PeopleRequest. Room to browser: a PeopleMessage. */

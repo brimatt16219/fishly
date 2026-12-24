@@ -607,6 +607,7 @@ export {
   seatsOf,
 } from './people.ts';
 export * from './persuade.ts';
+export * from './pets.ts';
 export * from './placetest/index.ts';
 export * from './playtest/index.ts';
 export * from './post.ts';

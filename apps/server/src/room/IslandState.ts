@@ -59,6 +59,9 @@ export const PlayerState = schema(
     towing: t.boolean().default(false),
     /** The plumage of the diving bird that is with them, by its id, or empty. */
     bird: t.string().default(''),
+    /** The animal that goes along with them, and those that lie about on their boat, as `petText` writes them, or empty. */
+    pet: t.string().default(''),
+    pets: t.string().default(''),
     /** The colour a coral of the Borrowed Light has lent their bobber, or empty. */
     lent: t.string().default(''),
     /** Who sits on their shoulder besides: the Purser of Lashings, by his id, or empty. */
