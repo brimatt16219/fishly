@@ -206,7 +206,7 @@ def seal_head(m, v):
         m.ball(0.075, 1).scale(1, 0.8, 0.9).at(side * 0.055, 0.02, 0.17).paint("cloudWhite")
         m.box(0.12, 0.02, 0.02).tilt(z=side * 10).at(side * 0.15, 0.06, 0.2).paint("cloudWhite")
     m.box(0.07, 0.05, 0.05).at(0, 0.105, 0.21).paint("eye")
-    eyes(m, v, 0.095, 0.17, 0.165, size=0.085)
+    eyes(m, v, 0.09, 0.165, 0.165, size=0.07)
     if not v:
         for side in (-1, 1):
             m.box(0.03, 0.03, 0.02).at(side * 0.095 - 0.02, 0.19, 0.185).paint("cloudWhite")
@@ -227,7 +227,7 @@ def tortoise(m, v):
     m.lathe([(0.33, 0), (0.33, 0.05)], 8).scale(0.95, 1, 1.1).at(0, y, 0).paint("meadowGold")
     for i in range(6):
         a = math.tau * (i + 0.5) / 6
-        m.box(0.12, 0.05, 0.12).tilt(x=48).turn(-math.degrees(a) + 90).at(0.205 * math.cos(a), y + 0.17, 0.235 * math.sin(a)).paint("meadowGold")
+        m.box(0.13, 0.05, 0.13).tilt(x=52).turn(-math.degrees(a) + 90).at(0.235 * math.cos(a), y + 0.165, 0.27 * math.sin(a)).paint("meadowGold")
     m.lathe([(0.12, 0), (0.09, 0.04)], 7).at(0, y + 0.325, -0.02).paint("ruinMossTop")
     m.box(0.03, 0.12, 0.03).at(0.03, y + 0.34, -0.04).paint("steamGreen")
     m.box(0.09, 0.07, 0.09).at(0.03, y + 0.44, -0.04).paint("coralPink")
