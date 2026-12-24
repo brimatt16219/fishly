@@ -25,7 +25,8 @@ const mine = (page: Page, kind: string): PetView | undefined =>
     ?.pets.find((pet) => pet.kind === kind);
 const refusal = async (page: Page, request: PetRequest): Promise<string | undefined> =>
   (await page.ask<{ type: string; problem?: string }>(ROOM.pets, request, 'refused')).problem;
-const rowsOf = (page: Page) => pages.database.db.select().from(pets).where(eq(pets.playerId, page.playerId));
+const rowsOf = (page: Page) =>
+  pages.database.db.select().from(pets).where(eq(pets.playerId, page.playerId));
 
 const CAT = PETS.kinds.find(({ id }) => id === 'cat');
 const DAY_SPOT = CAT?.meets.spots[1] ?? { x: 0, z: 0 };
@@ -109,7 +110,10 @@ describe('the animals of the room', () => {
     expect(page.seat.bag.baitCount('bread-crust')).toBe(1);
     expect(mine(page, 'duck')?.grown).toBe(PETS.grows.meal);
     await page.seat.saving;
-    const [row] = await pages.database.db.select().from(bait).where(eq(bait.playerId, page.playerId));
+    const [row] = await pages.database.db
+      .select()
+      .from(bait)
+      .where(eq(bait.playerId, page.playerId));
     expect(row?.count).toBe(1);
   }, 30_000);
 
