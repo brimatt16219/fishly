@@ -1,7 +1,7 @@
 import { BIRD, type BirdLook } from '@fishly/content';
 import type { BirdRequest, BirdView } from '@fishly/shared';
 import { restWords } from '../bird/birdWords';
-import { ListPanel } from './ListPanel';
+import { type ListPage, ListPanel, type Row } from './ListPanel';
 
 /** The size of its small picture, in pixels. */
 export const BIRD_PICTURE = { width: 28, height: 28 } as const;
@@ -41,65 +41,59 @@ export class BirdPanel extends ListPanel {
     this.show();
   }
 
-  protected override draw(): void {
+  protected override draw(): ListPage {
     const bird = this.options.bird();
-    this.panel.append(this.heading(bird?.name || 'The plummet'));
-    if (!bird) return;
-    const list = this.listBox();
+    if (!bird) return { title: 'The plummet', body: [] };
     const how = this.options.isTouch() ? 'Hold its button' : 'Hold B';
-    list.append(
+    const body: (Row | HTMLElement)[] = [
       this.text(restWords(bird, BIRD.dives, this.options.minutes())),
-      this.text(`${how}, let go over a fish, and call as the water shines.`, 'detail'),
-      this.text(`Fish brought up: ${bird.brought.toLocaleString('en-GB')}`, 'detail'),
-    );
+      this.text(`Fish brought up: ${bird.brought.toLocaleString('en-GB')}`, 'label'),
+    ];
     if (bird.has === 'own') {
-      list.append(
-        this.text(bird.name ? 'It answers to' : 'Pick a name it will answer to', 'group'),
+      body.push(
+        this.group(bird.name ? 'It answers to' : 'Pick a name it will answer to'),
         this.nameStepper(bird),
-        this.text('Plumage', 'group'),
+        this.group('Plumage'),
         ...BIRD.looks.map((look) => this.lookRow(look, bird)),
       );
     }
-    this.panel.append(list);
-    if (this.note) this.panel.append(this.text(this.note));
     const along = this.button(bird.out ? 'Leave it at home' : 'Take it along', () =>
       this.options.ask({ type: 'along', out: !bird.out }),
     );
-    const done = this.button('Done', () => this.close());
-    done.classList.add('go');
-    this.panel.append(this.actions(...(bird.has === 'own' ? [along] : []), done));
+    const done = this.goButton('Done', () => this.close());
+    return {
+      title: bird.name || 'The plummet',
+      sides: 1,
+      body,
+      hint: `${how}, let go over a fish, and call as the water shines.`,
+      foot: [...(bird.has === 'own' ? [along] : []), done],
+    };
   }
 
   private nameStepper(bird: BirdView): HTMLElement {
     const { names } = BIRD;
-    const step = (by: 1 | -1, words: string): HTMLButtonElement => {
-      const button = this.button(by < 0 ? '<' : '>', () => {
+    return this.stepper(
+      bird.name || '...',
+      { before: 'The name before', after: 'The next name' },
+      (by) => {
         const at = names.indexOf(bird.name);
         const next = at < 0 ? (by > 0 ? 0 : names.length - 1) : at + by;
         const name = names[(next + names.length) % names.length];
         if (name) this.options.ask({ type: 'name', name });
-      });
-      button.setAttribute('aria-label', words);
-      return button;
-    };
-    const words = this.text(bird.name || '...');
-    words.setAttribute('aria-live', 'polite');
-    const box = document.createElement('div');
-    box.className = 'stepper';
-    box.append(step(-1, 'The name before'), words, step(1, 'The next name'));
-    return box;
+      },
+    );
   }
 
-  private lookRow(look: BirdLook, bird: BirdView): HTMLElement {
+  private lookRow(look: BirdLook, bird: BirdView): Row {
     const picture = this.modelPicture(this.options.picture(look), BIRD_PICTURE);
-    if (!bird.looks.includes(look.id)) {
-      return this.lockedRow(picture, look.name, [
-        lookWaits(look, bird.brought, this.options.page()),
-      ]);
+    const { id, name } = look;
+    if (!bird.looks.includes(id)) {
+      const details = [lookWaits(look, bird.brought, this.options.page())];
+      return { key: id, picture, name, details, locked: true };
     }
-    const use = this.useButton(look.name, bird.look === look.id, () =>
-      this.options.ask({ type: 'look', look: look.id }),
+    const use = this.useButton(name, bird.look === id, () =>
+      this.options.ask({ type: 'look', look: id }),
     );
-    return this.row(picture, look.name, [], use);
+    return { key: id, picture, name, buttons: [use] };
   }
 }

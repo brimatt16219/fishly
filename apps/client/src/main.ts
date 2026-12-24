@@ -1328,6 +1328,12 @@ async function start(): Promise<void> {
     ...(raft && {
       rafts: { ...RAFTMARKET, at: () => (raft.isKnown ? raft.at : undefined) },
     }),
+    boat: () => boats.of(link.id ?? '')?.at,
+    // What is on a floor of its own, far off on the sea's map, is nowhere on the chart.
+    quest: () =>
+      questLead && Math.hypot(questLead.x, questLead.z) < SEA.reach
+        ? { x: questLead.x, z: questLead.z, words: questGoal ?? 'Your quest' }
+        : undefined,
   });
   const seaMarks = new SeaMarks();
   document.body.append(chartPanel.element, seaMarks.element);
