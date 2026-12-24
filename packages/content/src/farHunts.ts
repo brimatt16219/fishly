@@ -251,19 +251,19 @@ export const LONG_DRINK: Hunt = {
   // From its mouth, down on the river, to where the trees begin.
   way: {
     corners: [
-      [530.5, -845],
-      [532, -852],
-      [530.5, -859],
-      [533, -866],
-      [532, -873],
-      [535, -879],
+      [536, -845],
+      [533.4, -851],
+      [531.6, -858],
+      [531, -866],
+      [532.4, -874],
+      [533.4, -882],
     ],
     speed: 0.2,
   },
   lies: 0.72,
   stays: 480,
   form: 'together',
-  thing: { kind: 'gulps', drinks: 13, falls: 2.3, pours: 0.8, slowest: 1.1, near: 12 },
+  thing: { kind: 'gulps', drinks: 13, falls: 2.4, pours: 0.8, slowest: 1.2, near: 12 },
   body: [[0, 0, 1.5]],
   reach: 1.2,
   words: {
