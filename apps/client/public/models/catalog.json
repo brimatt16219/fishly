@@ -55337,6 +55337,363 @@
    ]
   },
   {
+   "name": "rolled-cup",
+   "group": "quests",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "rolled-cup__0",
+     "triangles": 280,
+     "min": [
+      -0.304,
+      0.0,
+      -0.32
+     ],
+     "max": [
+      0.345,
+      0.36,
+      0.32
+     ],
+     "lights": [],
+     "feet": [
+      -0.304,
+      -0.32,
+      0.345,
+      0.32
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rolled-melon",
+   "group": "quests",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "rolled-melon__0",
+     "triangles": 276,
+     "min": [
+      -0.517,
+      -0.009,
+      -0.37
+     ],
+     "max": [
+      0.441,
+      0.769,
+      0.435
+     ],
+     "lights": [],
+     "feet": [
+      -0.517,
+      -0.37,
+      0.441,
+      0.435
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rolled-spool",
+   "group": "quests",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "rolled-spool__0",
+     "triangles": 140,
+     "min": [
+      -0.804,
+      0.0,
+      -0.415
+     ],
+     "max": [
+      0.247,
+      0.52,
+      0.26
+     ],
+     "lights": [],
+     "feet": [
+      -0.804,
+      -0.415,
+      0.247,
+      0.26
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rolled-plane",
+   "group": "quests",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "rolled-plane__0",
+     "triangles": 106,
+     "min": [
+      -0.13,
+      -0.01,
+      -0.41
+     ],
+     "max": [
+      0.13,
+      0.38,
+      0.656
+     ],
+     "lights": [],
+     "feet": [
+      -0.13,
+      -0.41,
+      0.13,
+      0.656
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rolled-button",
+   "group": "quests",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "rolled-button__0",
+     "triangles": 240,
+     "min": [
+      -0.406,
+      0.0,
+      -0.38
+     ],
+     "max": [
+      0.406,
+      0.599,
+      0.321
+     ],
+     "lights": [],
+     "feet": [
+      -0.406,
+      -0.38,
+      0.406,
+      0.321
+     ]
+    }
+   ]
+  },
+  {
+   "name": "great-sheet",
+   "group": "quests",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "great-sheet__0",
+     "triangles": 368,
+     "min": [
+      -1.889,
+      0.0,
+      -1.38
+     ],
+     "max": [
+      2.254,
+      0.507,
+      1.389
+     ],
+     "lights": [],
+     "feet": [
+      -1.889,
+      -1.38,
+      2.254,
+      1.389
+     ]
+    }
+   ]
+  },
+  {
+   "name": "folded-list",
+   "group": "quests",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "folded-list__0",
+     "triangles": 84,
+     "min": [
+      -0.46,
+      0.0,
+      -0.3
+     ],
+     "max": [
+      0.46,
+      0.247,
+      0.3
+     ],
+     "lights": [],
+     "feet": [
+      -0.46,
+      -0.3,
+      0.46,
+      0.3
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wrong-clock",
+   "group": "quests",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "wrong-clock__0",
+     "triangles": 338,
+     "min": [
+      -0.429,
+      0.0,
+      -0.18
+     ],
+     "max": [
+      0.429,
+      2.56,
+      0.18
+     ],
+     "lights": [],
+     "feet": [
+      -0.19,
+      -0.18,
+      0.18,
+      0.18
+     ]
+    }
+   ]
+  },
+  {
+   "name": "spindle-hand-base",
+   "group": "quests",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "spindle-hand-base__0",
+     "triangles": 200,
+     "min": [
+      -0.62,
+      0.0,
+      -0.62
+     ],
+     "max": [
+      0.62,
+      0.63,
+      0.62
+     ],
+     "lights": [],
+     "feet": [
+      -0.62,
+      -0.62,
+      0.62,
+      0.62
+     ]
+    }
+   ]
+  },
+  {
+   "name": "spindle-hand",
+   "group": "quests",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "spindle-hand__0",
+     "triangles": 84,
+     "min": [
+      -0.17,
+      0.0,
+      -0.28
+     ],
+     "max": [
+      0.17,
+      0.29,
+      0.67
+     ],
+     "lights": [],
+     "feet": [
+      -0.17,
+      -0.28,
+      0.17,
+      0.67
+     ]
+    },
+    {
+     "node": "spindle-hand__1",
+     "triangles": 84,
+     "min": [
+      -0.17,
+      0.0,
+      -0.28
+     ],
+     "max": [
+      0.17,
+      0.29,
+      0.67
+     ],
+     "lights": [],
+     "feet": [
+      -0.17,
+      -0.28,
+      0.17,
+      0.67
+     ]
+    }
+   ]
+  },
+  {
+   "name": "town-clock",
+   "group": "quests",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "town-clock__0",
+     "triangles": 734,
+     "min": [
+      -1.353,
+      -0.036,
+      -0.52
+     ],
+     "max": [
+      1.489,
+      3.7,
+      0.7
+     ],
+     "lights": [],
+     "feet": [
+      -1.353,
+      -0.45,
+      1.489,
+      0.66
+     ]
+    }
+   ]
+  },
+  {
+   "name": "stamped-parcel",
+   "group": "quests",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "stamped-parcel__0",
+     "triangles": 318,
+     "min": [
+      -0.32,
+      -0.01,
+      -0.24
+     ],
+     "max": [
+      0.59,
+      0.47,
+      0.248
+     ],
+     "lights": [],
+     "feet": [
+      -0.32,
+      -0.24,
+      0.59,
+      0.248
+     ]
+    }
+   ]
+  },
+  {
    "name": "townsfolk-septimus",
    "group": "townsfolk",
    "sits": "ground",
