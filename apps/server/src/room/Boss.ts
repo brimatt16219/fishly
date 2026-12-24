@@ -85,6 +85,7 @@ export class Boss {
   private risesAt: number | undefined;
   private hurried = false;
   private emptySince: number | undefined;
+  private warmUntil = Number.NEGATIVE_INFINITY;
   private moodAt = 0;
   private wroteAt = Number.NEGATIVE_INFINITY;
   /** Who went through the gate while it stood open: it lets them out again. */
@@ -169,6 +170,11 @@ export class Boss {
   /** From the call until the water is still again. */
   get awake(): boolean {
     return this.state.mood !== 'asleep';
+  }
+
+  /** Whether nobody freezes where it is: while it is awake, and for a while after a fight. */
+  get warms(): boolean {
+    return this.awake || this.now() < this.warmUntil;
   }
 
   /** Whether the gate stands open to a player: while it is awake, and on the way out after that. */
@@ -377,6 +383,7 @@ export class Boss {
   }
 
   private sleep(won: boolean, now: number): void {
+    if (this.fight) this.warmUntil = now + (this.boss.seconds.warm ?? 0);
     this.fight = undefined;
     this.risesAt = undefined;
     this.state.fighters.clear();

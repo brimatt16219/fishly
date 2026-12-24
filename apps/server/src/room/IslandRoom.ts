@@ -636,7 +636,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     isTrading: (seat) => this.trades.isTrading(seat),
     inFight: ({ placed }) => this.bosses.holds(placed.x, placed.z) !== undefined,
     // Its light goes up through all of him: whoever comes to it needs no coat.
-    eased: ({ kind, grade }) => kind === 'cold' && grade <= 1 && this.hart.awake,
+    eased: ({ kind, grade }) => kind === 'cold' && grade <= 1 && this.hart.warms,
     send: (seat, message) => this.clients.getById(seat.id)?.send(ROOM.hazard, message),
     write: (seat, run) => this.write(seat, run),
     sendBag: (seat) => this.sendBag(seat),

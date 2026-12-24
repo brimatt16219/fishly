@@ -130,6 +130,8 @@ interface BossBase {
     shatter: number;
     /** After it is beaten, until all is still. */
     end: number;
+    /** Its warmth stays this long after a fight, where cold would take whoever came without a coat. */
+    warm?: number;
   };
   line: BossLineRules;
   /** The visible meter. `lost` is where it starts after a fight that ran out of time. */

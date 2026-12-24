@@ -228,6 +228,20 @@ describe('Orrowen in a room', () => {
     await until(() => ails() > 0);
   }, 40_000);
 
+  it('keeps the lake warm for a while after a fight, so that nobody freezes for having won', async () => {
+    const page = await join('hart-warm-key');
+    const ails = () => page.room.state.players.get(page.room.sessionId)?.ails ?? 0;
+    page.clock({ hart: 'call' });
+    page.stand({ x: arena.x + 3, z: arena.z });
+    page.clock({ hart: 'rise' });
+    await until(() => page.mood() === 'entrance');
+    page.clock({ hart: 'sleep' });
+    await until(() => page.mood() === 'asleep');
+    page.stand({ x: arena.x + 17.5, z: arena.z });
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    expect(ails()).toBe(0);
+  }, 40_000);
+
   it('tells whoever only stands by how the floor is', async () => {
     const [page, other] = [await join('hart-in-key'), await join('hart-by-key')];
     page.stand(ON_ICE);

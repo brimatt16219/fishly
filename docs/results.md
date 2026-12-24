@@ -341,13 +341,13 @@ On the page, the serpent added about 1.6 ms to a frame at high quality and 1.2 m
 
 | What                            | Measured                      |
 | ------------------------------- | ----------------------------- |
-| Won and paid                    | 20 of 20, in 449 s            |
-| Hits, and times knocked out     | 6.8 and 1.7 each              |
+| Won and paid                    | 20 of 20, in 387 s            |
+| Hits, and times knocked out     | 4.8 and 1.2 each              |
 | Lines the room had to set right | none                          |
-| Server busy                     | 4.8% typical, 8.7% at most    |
-| Event loop, 99th percentile     | 23.5 ms                       |
-| Memory                          | 856 MB at most                |
-| Traffic for each player         | 0.9 kB/s down and 0.2 kB/s up |
+| Server busy                     | 4% typical, 11.8% at most     |
+| Event loop, 99th percentile     | 20.8 ms                       |
+| Memory                          | 476 MB at most                |
+| Traffic for each player         | 0.8 kB/s down and 0.2 kB/s up |
 
 The floor is sent whole each time it changes, which is the half kilobyte more than with Ithmere.
 

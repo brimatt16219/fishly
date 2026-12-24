@@ -465,7 +465,8 @@ export class HartFloor {
     const cracks = state.x as unknown as Float;
     const crack = step(way, cracks.mul(0.16))
       .mul(step(edge, cracks.mul(3.4)))
-      .max(step(edge, cracks.mul(0.16)));
+      .max(step(edge, cracks.mul(0.16)))
+      .mul(step(0.01, cracks));
     const shown = isOpen.max(crack).mul(isIn);
     colour = mix(color(0x061222), colour, isOpen) as Vec3Node;
 

@@ -51,8 +51,9 @@ export const ORROWEN: IceBoss = {
   news: {
     called: 'A light is rising under the Rime Lake. Orrowen is coming up at Frostspire Reach!',
     way: 'As long as it is awake nobody needs a coat on the Shin Road or by the lake.',
-    sank: 'The light under the Rime Lake has gone down again, and the ice has closed over it.',
-    beaten: 'Orrowen has bowed its head on the Rime Lake, and taken its light home.',
+    sank: 'The light under the Rime Lake has gone down again, and the ice has closed over it. It stays warm by the lake for two minutes.',
+    beaten:
+      'Orrowen has bowed its head on the Rime Lake, and taken its light home. It stays warm by the lake for two minutes.',
   },
   shard: { id: 'hart-tine', names: 'Hart Tines' },
   rod: { id: 'orrowen-rod', shards: 12 },
@@ -93,6 +94,7 @@ export const ORROWEN: IceBoss = {
     down: 5,
     shatter: 7,
     end: 18,
+    warm: 120,
   },
   marks: {
     circle: { size: 1.9, warning: 1.8 },
