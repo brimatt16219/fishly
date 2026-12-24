@@ -62199,16 +62199,16 @@
    "variants": [
     {
      "node": "bit-coil__0",
-     "triangles": 218,
+     "triangles": 578,
      "min": [
-      -0.34,
+      -0.4,
       0,
-      -0.335
+      -0.394
      ],
      "max": [
       0.717,
-      0.27,
-      0.335
+      0.31,
+      0.394
      ],
      "lights": [],
      "feet": [
@@ -75446,12 +75446,12 @@
      "node": "lash-hung-cabin__0",
      "triangles": 360,
      "min": [
-      -4.508,
+      -4.661,
       4.1,
-      -11.88
+      -11.884
      ],
      "max": [
-      4.508,
+      4.661,
       7.84,
       -5.79
      ],
@@ -75962,7 +75962,7 @@
    "variants": [
     {
      "node": "lash-lookout__0",
-     "triangles": 644,
+     "triangles": 692,
      "min": [
       -2.61,
       -9.428,
@@ -76197,23 +76197,23 @@
    "variants": [
     {
      "node": "lash-stern-post__0",
-     "triangles": 226,
+     "triangles": 520,
      "min": [
-      -4.617,
-      -1.544,
+      -4.683,
+      -1.535,
       -3
      ],
      "max": [
-      4.827,
-      10.46,
-      0.57
+      3.447,
+      4.2,
+      1.34
      ],
      "lights": [],
      "feet": [
       -0.7,
       -2.8,
       0.7,
-      0.6
+      0.8
      ]
     }
    ]
@@ -76221,26 +76221,26 @@
   {
    "name": "lash-bell",
    "group": "islet-lashings",
-   "sits": "ground",
+   "sits": "water",
    "variants": [
     {
      "node": "lash-bell__0",
-     "triangles": 90,
+     "triangles": 150,
      "min": [
-      -1.695,
-      -0.18,
-      -1.249
+      -1.971,
+      -1.79,
+      -1.691
      ],
      "max": [
-      1.961,
-      4.323,
+      2.031,
+      5.12,
       0.6
      ],
      "lights": [],
      "feet": [
-      -1.5,
+      -1.7,
       -0.4,
-      1.5,
+      1.7,
       0.4
      ]
     }
@@ -76767,6 +76767,321 @@
       -0.3,
       0.62,
       0.32
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lash-hatch",
+   "group": "islet-lashings",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "lash-hatch__0",
+     "triangles": 132,
+     "min": [
+      -0.95,
+      0,
+      -0.75
+     ],
+     "max": [
+      0.95,
+      0.145,
+      0.75
+     ],
+     "lights": [],
+     "feet": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "node": "lash-hatch__1",
+     "triangles": 96,
+     "min": [
+      -0.98,
+      0,
+      -0.75
+     ],
+     "max": [
+      0.98,
+      0.22,
+      0.75
+     ],
+     "lights": [],
+     "feet": [
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lash-patch",
+   "group": "islet-lashings",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "lash-patch__0",
+     "triangles": 72,
+     "min": [
+      -0.85,
+      0,
+      -0.85
+     ],
+     "max": [
+      0.85,
+      0.065,
+      1
+     ],
+     "lights": [],
+     "feet": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "node": "lash-patch__1",
+     "triangles": 60,
+     "min": [
+      -0.651,
+      0,
+      -1.1
+     ],
+     "max": [
+      0.651,
+      0.065,
+      1.22
+     ],
+     "lights": [],
+     "feet": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "node": "lash-patch__2",
+     "triangles": 84,
+     "min": [
+      -1.05,
+      0,
+      -0.7
+     ],
+     "max": [
+      1.05,
+      0.065,
+      0.94
+     ],
+     "lights": [],
+     "feet": [
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lash-mat",
+   "group": "islet-lashings",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "lash-mat__0",
+     "triangles": 260,
+     "min": [
+      -0.955,
+      0,
+      -0.98
+     ],
+     "max": [
+      0.955,
+      0.058,
+      0.98
+     ],
+     "lights": [],
+     "feet": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "node": "lash-mat__1",
+     "triangles": 204,
+     "min": [
+      -0.45,
+      0,
+      -1.34
+     ],
+     "max": [
+      0.45,
+      0.042,
+      1.34
+     ],
+     "lights": [],
+     "feet": [
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lash-chalk",
+   "group": "islet-lashings",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "lash-chalk__0",
+     "triangles": 404,
+     "min": [
+      -0.62,
+      0,
+      -1.8
+     ],
+     "max": [
+      0.62,
+      0.06,
+      1.8
+     ],
+     "lights": [],
+     "feet": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "node": "lash-chalk__1",
+     "triangles": 180,
+     "min": [
+      -1,
+      0,
+      -0.9
+     ],
+     "max": [
+      1,
+      0.022,
+      0.825
+     ],
+     "lights": [],
+     "feet": [
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lash-puddle",
+   "group": "islet-lashings",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "lash-puddle__0",
+     "triangles": 204,
+     "min": [
+      -0.904,
+      0,
+      -0.684
+     ],
+     "max": [
+      1.223,
+      0.05,
+      0.746
+     ],
+     "lights": [],
+     "feet": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "node": "lash-puddle__1",
+     "triangles": 180,
+     "min": [
+      -0.542,
+      0,
+      -0.41
+     ],
+     "max": [
+      0.734,
+      0.036,
+      0.448
+     ],
+     "lights": [],
+     "feet": [
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lash-freight",
+   "group": "islet-lashings",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "lash-freight__0",
+     "triangles": 316,
+     "min": [
+      -1.012,
+      0,
+      -0.582
+     ],
+     "max": [
+      1.022,
+      1.526,
+      0.655
+     ],
+     "lights": [],
+     "feet": [
+      -0.95,
+      -0.55,
+      0.95,
+      0.55
+     ]
+    },
+    {
+     "node": "lash-freight__1",
+     "triangles": 718,
+     "min": [
+      -1,
+      0,
+      -0.582
+     ],
+     "max": [
+      1.057,
+      1.526,
+      0.655
+     ],
+     "lights": [],
+     "feet": [
+      -0.95,
+      -0.55,
+      0.95,
+      0.55
      ]
     }
    ]

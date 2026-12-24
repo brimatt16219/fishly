@@ -126,7 +126,16 @@ export const quayThings: Row[] = [
     ['lash-stay', 4.5, Q, 25.4, 4, 0, 1.3],
     ['landing-bell', -2.6, Q, 45, 0],
     ['bit-signpost', 3.0, Q, 45, 10, 0],
+    // Underfoot: what the planks have been mended with, a mat, and a game that has been going on for years.
+    ['lash-mat', 0, Q, 45.2, 90, 1],
+    ['lash-patch', -6.2, Q, 27.2, 0, 0],
+    ['lash-patch', 6.3, Q, 34.6, 90, 1],
+    ['lash-patch', 5.6, Q, 21.6, 0, 2],
+    ['lash-chalk', -5.6, Q, 34.2, 0, 0],
+    ['lash-chalk', 2.4, Q, 19.8, 0, 1],
     // Freight, and what has become of it.
+    ['lash-freight', 7.1, Q, 31.2, 90, 0, 1, 0, 'brine'],
+    ['lash-freight', -7.1, Q, 30.9, 90, 1, 1, 0, 'mustard'],
     ['bit-crate', 4.6, Q, 42.2, 10, 0, 1, 0, 'mustard'],
     ['bit-crate', 5.5, Q, 42.1, 30, 1, 1, 0, 'brine'],
     ['bit-crate', 5.4, Q, 45.0, 0, 2, 0.9],

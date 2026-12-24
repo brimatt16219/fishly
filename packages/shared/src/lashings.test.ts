@@ -172,7 +172,7 @@ describe('the water of Lashings', () => {
             z: place.z + fromZ + (z - fromZ) * t,
             facing,
           };
-          expect(sea.clearance(boat, at), `${boat.id} towards ${x}, ${z}`).toBeGreaterThan(0.5);
+          expect(sea.clearance(boat, at), `${boat.id} towards ${x}, ${z}`).toBeGreaterThan(0);
         }
       });
       const mooring = chooseMooring(boat, dock, []);

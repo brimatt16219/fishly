@@ -2,12 +2,15 @@ import { LASHINGS_SHOW } from '@fishly/content';
 import { uniform } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import type { LashEffect } from '../audio/lashRecipes';
+import { Gulls } from '../dawdler/Gulls';
 import { bayerThreshold } from '../effects/dither';
 import type { Sparks } from '../effects/Sparks';
-import { levelOf, ON_WATER, poolOfLight } from '../hunts/glow';
+import { levelOf, ON_WATER } from '../hunts/glow';
+import { Steam } from '../isles/Steam';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import { PALETTE, type Paint } from '../models/palette';
 import { glows } from '../render/glow';
+import { underwaterLight } from './light';
 import { lashingsShare } from './look';
 
 export interface LashEvents {
@@ -28,7 +31,12 @@ export interface LashFrame {
 }
 
 const PACK = 'islet-lashings';
+const GULLS = 'flotsam';
 const { hung: HUNG, windows: WINDOWS, drop: DROP, pump: PUMP, bell: BELL } = LASHINGS_SHOW;
+const { chimneys: CHIMNEYS, chimneyTop: CHIMNEY_TOP, pot: POT } = LASHINGS_SHOW;
+/** Puffs a second out of each chimney, and off the pot. */
+const PUFFS = 0.7;
+const SOUP = 1.6;
 /** Her pieces, each built about the middle of her keel. */
 const PIECES: readonly (readonly [model: string, variant?: number])[] = [
   ['lash-hung-hull', 0],
@@ -69,6 +77,11 @@ export class LashShow {
   private readonly candle: THREE.Mesh;
   private readonly there = levelOf(1);
   private readonly shine = levelOf(0);
+  private readonly time = levelOf(0);
+  private readonly smoke = new Steam(26, 0xb9b2aa);
+  private readonly soup = new Steam(8, 0xf0e8d8);
+  private gulls: Gulls | undefined;
+  private puffs = { smoke: 0, soup: 0, chimney: 0 };
   private readonly pale = levelOf(0);
   private beam: THREE.Group | undefined;
   private bell: THREE.Group | undefined;
@@ -90,15 +103,18 @@ export class LashShow {
     this.ship.rotation.order = 'YXZ';
     this.ship.rotation.y = HUNG.turn * RADIANS;
 
-    const light = poolOfLight(PALETTE.lantern, DROP.reach, this.shine);
+    const light = underwaterLight(PALETTE.windowLit, DROP.reach, this.shine, this.time);
     const lamps = new THREE.InstancedMesh(light.geometry, light.material, DROP.lamps.length);
     DROP.lamps.forEach(({ x, z }, i) => {
       lamps.setMatrixAt(i, new THREE.Matrix4().makeTranslation(x, ON_WATER, z));
     });
     lamps.frustumCulled = false;
     lamps.renderOrder = 2;
-    const under = poolOfLight(PALETTE.wisp, 12, this.pale);
-    const hers = new THREE.Mesh(under.geometry, under.material);
+    const under = underwaterLight(PALETTE.ghostWall, 12, this.pale, this.time);
+    // One copy, for the light is written for copies.
+    const hers = new THREE.InstancedMesh(under.geometry, under.material, 1);
+    hers.setMatrixAt(0, new THREE.Matrix4());
+    hers.frustumCulled = false;
     hers.position.set(HUNG.x, ON_WATER - 0.02, HUNG.z);
     hers.rotation.y = HUNG.turn * RADIANS;
     hers.scale.set(0.62, 1, 1.25);
@@ -109,7 +125,7 @@ export class LashShow {
     glows(material, this.flame.mul(this.pale.mul(0.8)) as unknown as THREE.Node<'vec3'>);
     this.candle = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.5, 0.36), material);
     this.ship.add(this.candle);
-    this.group.add(this.ship, lamps, hers);
+    this.group.add(this.ship, lamps, hers, this.smoke.mesh, this.soup.mesh);
   }
 
   /** Puts up what moves, once its file is here. Says whether it stands. */
@@ -169,7 +185,10 @@ export class LashShow {
     this.thin(frame);
 
     this.shine.value = dark * (0.86 + 0.14 * Math.sin(seconds * 0.7));
-    this.pale.value = dark * (0.8 + 0.2 * Math.sin(seconds * 0.43 + 2));
+    this.pale.value = dark * (0.62 + 0.12 * Math.sin(seconds * 0.43 + 2));
+    this.time.value = seconds;
+    this.breathe(frame);
+    this.fly(seconds);
     this.carry(seconds);
     this.rock(seconds, share, wind);
     if (away < NEAR) {
@@ -220,6 +239,43 @@ export class LashShow {
       HUNG.y - HUNG.from + ay + (by - ay) * walk + 0.2,
       az + (bz - az) * walk,
     );
+  }
+
+  /** Smoke off the roofs, and what rises from the pot, both leaning with the wind. */
+  private breathe({ delta, wind }: LashFrame): void {
+    const lean = 0.25 + wind * 1.2;
+    for (this.puffs.smoke += PUFFS * CHIMNEYS.length * delta; this.puffs.smoke >= 1; ) {
+      this.puffs.smoke--;
+      const roof = CHIMNEYS[this.puffs.chimney++ % CHIMNEYS.length];
+      if (!roof) continue;
+      const vx = lean * (0.8 + Math.random() * 0.4);
+      const life = 2 + Math.random();
+      const from = { x: roof.x, y: CHIMNEY_TOP, z: roof.z };
+      this.smoke.add({ ...from, vx, vy: 0.8, vz: -vx * 0.6, life, from: 0.12, to: 0.4 });
+    }
+    for (this.puffs.soup += SOUP * delta; this.puffs.soup >= 1; ) {
+      this.puffs.soup--;
+      const x = POT.x + (Math.random() - 0.5) * 0.5;
+      const z = POT.z + (Math.random() - 0.5) * 0.5;
+      const up = { vx: lean * 0.4, vy: 0.6, vz: -lean * 0.2, life: 1.4, from: 0.08, to: 0.24 };
+      this.soup.add({ x, y: POT.y, z, ...up });
+    }
+    this.smoke.update(delta);
+    this.soup.update(delta);
+  }
+
+  /** Round and round over the fish buyer, once their own file is here. */
+  private fly(seconds: number): void {
+    if (!this.gulls) {
+      if (!this.models.holds(GULLS)) {
+        this.models.fetch(GULLS);
+        return;
+      }
+      this.gulls = new Gulls(this.models);
+      this.gulls.group.position.set(LASHINGS_SHOW.gulls.x, 0, LASHINGS_SHOW.gulls.z);
+      this.group.add(this.gulls.group);
+    }
+    this.gulls.update(seconds);
   }
 
   private rock(seconds: number, share: number, wind: number): void {

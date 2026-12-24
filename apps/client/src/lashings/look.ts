@@ -130,7 +130,8 @@ export const LASHINGS_WATER: PlaceWater = {
   abyss: 0x1f4c58,
   foam: 0xe4eddc,
   limits: [0.5, 1.3, 2.9],
-  lively: 0.6,
+  // The wrecks keep the swell out: no lines of foam run in over the mud.
+  lively: 0.42,
   black: 0x12302e,
   pools: [{ ...LASHINGS_AT, radius: 14.6 }],
 };

@@ -23,6 +23,8 @@ interface Wreck {
   angle: number;
   thirds: readonly Third[];
   dye?: Dye;
+  /** How her hull and deck are painted, where it is not the brown of all wrecks (`HULL_PAINTS`). */
+  hull?: Dye;
   /** The head at her bow and which way it is painted; and whether her bowsprit is whole. */
   head: readonly [version: 0 | 1 | 2 | 3, dye?: Dye];
   sprit: 0 | 1;
@@ -84,6 +86,10 @@ const WRECKS = {
       ['bit-lamp-hung', 1.7, 5.0, -8.2, 0, 0, 1.3],
     ],
     things: [
+      // Underfoot.
+      ['lash-mat', 0.2, D, 0.3, 0, 0, 1.1, 0, 'brine'],
+      ['lash-hatch', 0, D, 6.4, 90],
+      ['lash-patch', 1.6, D, -2.3, 90, 0],
       ['bit-cauldron', -1.7, D, -4.4, 0, 0, 1.25],
       ['stall-barrels', 1.7, D, -4.3, 180, 0, 1, 0, 'brine'],
       ['bit-bowls', 1.1, S, -4.3, 0],
@@ -131,6 +137,11 @@ const WRECKS = {
       ['bit-lamp-stern', 2.1, D + 0.1, -9.02, 0, 0, 0.8],
     ],
     things: [
+      // Underfoot.
+      ['lash-hatch', 0.2, D, -3.2, 0, 1, 1, 0, 'mustard'],
+      ['lash-patch', 1.2, D, 0.2, 90, 1],
+      ['lash-puddle', -1.3, D, 3.3, 20, 0],
+      ['lash-puddle', 0.2, D, 7.6, 80, 1],
       ['lash-pump', -1.4, D, 5.4, 180],
       ['lash-tally', -1.4, D, -9.04, 0],
       ['rig-mast', 0.4, D, 3.0, 0, 2],
@@ -159,6 +170,7 @@ const WRECKS = {
     angle: 105,
     thirds: CUT(0, 1),
     dye: 'plum',
+    hull: 'cherry',
     head: [0, 'plum'],
     sprit: 1,
     lamps: [
@@ -170,6 +182,11 @@ const WRECKS = {
       ['rig-lights', 0, 5.4, 4.8, 0, 1, 1, 0, 'plum'],
     ],
     things: [
+      // Underfoot.
+      ['lash-hatch', -0.7, D, 5.0, 90],
+      ['lash-patch', -1.9, D, 0.2, 0, 2],
+      ['lash-freight', -2.0, D, -6.6, 90, 1, 1, 0, 'plum'],
+      ['lash-mat', 1.4, D, 0.2, 90, 1, 1, 0, 'plum'],
       ['stall-rug', 1.4, D, -6.4, 0, 0, 1, 0, 'plum'],
       ['stall-shelves', -1.7, D, -4.4, 180, 0, 1, 0, 'plum'],
       ['bit-books', -2.1, S, -4.4, 200, 0, 1, 0, 'navy'],
@@ -203,6 +220,7 @@ const WRECKS = {
     angle: 345,
     thirds: CUT(1),
     dye: 'navy',
+    hull: 'scrubbed',
     head: [1, 'navy'],
     sprit: 0,
     lamps: [
@@ -213,6 +231,11 @@ const WRECKS = {
       ['bit-lamp-fish', 0, 5.6, 8.6, 60],
     ],
     things: [
+      // Underfoot.
+      ['lash-chalk', 0, D, -0.1, 90, 0],
+      ['lash-chalk', -0.4, D, -3.0, 200, 1],
+      ['lash-patch', 0.9, D, -6.6, 90, 0],
+      ['lash-puddle', 2.0, D, -2.2, 0, 1],
       ['bit-washing', -1.5, 5.0, -7.2, 0, 0, 1, 0, 'navy'],
       ['bit-washing', 1.5, 5.0, -7.2, 0, 1, 1, 0, 'mustard'],
       ['bit-washing', -1.5, 5.2, -4.9, 0, 1, 1, 0, 'brine'],
@@ -246,6 +269,7 @@ const WRECKS = {
   buyer: {
     angle: 135,
     thirds: WHOLE(0),
+    hull: 'oxblood',
     head: [2],
     sprit: 1,
     lamps: [
@@ -256,6 +280,11 @@ const WRECKS = {
       ['bit-lamp-tall', 1.7, A, -10.6, 0, 0],
     ],
     things: [
+      // Underfoot.
+      ['lash-hatch', 0.2, D, -2.0, 0, 1],
+      ['lash-freight', 0.1, D, 7.0, 8, 0],
+      ['lash-mat', -1.5, D, -3.3, 90, 1],
+      ['lash-patch', 1.7, D, 0.1, 90, 1],
       ['stall-awning', -1.3, D, -4.6, 0, 0],
       ['bit-scales', -1.8, S, -4.6, 0],
       ['bit-fish-plate', -1.1, S, -4.5, 10],
@@ -291,6 +320,7 @@ const WRECKS = {
     angle: 315,
     thirds: WHOLE(0),
     dye: 'chalk',
+    hull: 'pine',
     head: [0, 'chalk'],
     sprit: 1,
     lamps: [
@@ -301,6 +331,11 @@ const WRECKS = {
       ['bit-lamp-stern', 0.7, D, -7.5, 0, 0, 0.8],
     ],
     things: [
+      // Underfoot.
+      ['lash-mat', 1.4, D, 0.3, 0, 0, 1, 0, 'chalk'],
+      ['lash-mat', -1.0, D, 0.9, 0, 0, 0.8, 0, 'mustard'],
+      ['lash-hatch', 1.7, D, -4.6, 90],
+      ['lash-patch', -1.6, D, -1.4, 90, 0],
       ['hull-upturned', 1.5, D, 6.0, 8, 1, 0.8, 0, 'mustard'],
       ['bit-table', -1.9, D, -4.8, 90, 2, 1, 0, 'chalk'],
       ['bit-coil', -1.9, T, -4.4, 0, 0, 0.8],
@@ -341,6 +376,14 @@ const WRECKS = {
       ['bit-lamp-hand', 0.4, D, 7.6, 0],
     ],
     things: [
+      // Underfoot.
+      // The doormat first of all.
+      ['lash-mat', 0.6, D, 5.1, 0, 0, 0.55, 0, 'drowned'],
+      ['lash-puddle', 0.8, D, -2.6, 10, 0],
+      ['lash-puddle', -1.5, D, 0.4, 70, 1],
+      ['lash-puddle', 1.7, D, 1.3, 130, 0, 0.9],
+      ['lash-puddle', -0.6, D, -6.6, 200, 1, 1.2],
+      ['lash-patch', -1.9, D, -3.6, 90, 2],
       // The front door, with all that belongs to one.
       ['rig-cannon', 1.4, D, 6.0, 215, 1, 0.9],
       ['bit-pot-plant', 0.1, D, 6.2, 0, 0],
@@ -367,6 +410,7 @@ const WRECKS = {
     angle: 195,
     thirds: WHOLE(0),
     dye: 'mustard',
+    hull: 'tarred',
     head: [0, 'mustard'],
     sprit: 1,
     lamps: [
@@ -377,6 +421,10 @@ const WRECKS = {
       ['bit-lamp-stern', 0.7, D, -7.5, 0, 0, 0.8],
     ],
     things: [
+      // Underfoot.
+      ['lash-hatch', -1.4, D, -2.2, 0, 1, 1, 0, 'mustard'],
+      ['lash-patch', 0.8, D, 0.4, 90, 2],
+      ['lash-mat', 1.0, D, 3.6, 0, 1, 1, 0, 'mustard'],
       ['rig-crane', -1.5, D, 7.7, -14, 0, 1, 0, 'mustard'],
       ['rig-crane', 1.7, D, 5.4, 46, 1, 1, 0, 'mustard'],
       ['bit-table', -0.9, D, -4.9, 90, 1, 1, 0, 'mustard'],
@@ -423,6 +471,13 @@ const WRECKS = {
       ['bit-lamp-candles', -2.0, S, -4.0, 0],
     ],
     things: [
+      // Underfoot.
+      ['lash-hatch', 0.3, D, -7.4, 0, 1, 1, 0, 'brine'],
+      ['lash-freight', -1.9, D, -12.8, 90, 0, 1, 0, 'plum'],
+      ['lash-patch', 1.6, D, -11.4, 90, 0],
+      ['lash-chalk', 1.4, D, -0.2, 90, 0],
+      ['lash-mat', -1.4, D, 0.2, 0, 0, 1.1, 0, 'plum'],
+      ['lash-mat', 0.4, A, -18.4, 90, 1, 1, 0, 'brine'],
       ['lash-drawn-gangway', 0, D, 11.0, 0],
       ['rig-bell', 1.9, D, 9.0, -30, 0, 1, 0, 'brine'],
       ['stall-kiosk', -1.9, D, -4.2, 90, 0, 1, 0, 'brine'],
@@ -457,6 +512,7 @@ const WRECKS = {
     angle: 255,
     thirds: WHOLE(0),
     dye: 'chalk',
+    hull: 'limed',
     head: [1, 'chalk'],
     sprit: 0,
     lamps: [
@@ -467,6 +523,10 @@ const WRECKS = {
       ['rig-lights', 0, 5.7, 2.2, 0, 1, 1, 0, 'chalk'],
     ],
     things: [
+      // Underfoot.
+      ['lash-patch', 0.3, D, -3.0, 90, 2],
+      ['lash-hatch', 0.2, D, 6.6, 90],
+      ['lash-mat', 0.4, D, 0, 90, 1, 1, 0, 'mustard'],
       ['rig-cannon', -2.3, D, 3.4, -90, 0, 1, 0, 'chalk'],
       ['rig-cannon', -2.3, D, 5.2, -90, 0, 1, 0, 'chalk'],
       ['rig-cannon', 2.3, D, 3.4, 90, 0, 1, 0, 'mustard'],
@@ -499,6 +559,7 @@ const WRECKS = {
     angle: 285,
     thirds: WHOLE(1),
     dye: 'navy',
+    hull: 'midnight',
     head: [2, 'navy'],
     sprit: 1,
     lamps: [
@@ -509,6 +570,10 @@ const WRECKS = {
       ['bit-lamp-hung', 0.8, 5.0, -5.6, 0, 1, 1.2],
     ],
     things: [
+      // Underfoot.
+      ['lash-mat', 1.2, D, 0.3, 0, 0, 1.1, 0, 'navy'],
+      ['lash-patch', -1.4, D, 1.2, 90, 0],
+      ['lash-chalk', -0.5, D, -6.0, 180, 1],
       ['lash-names', -2.0, D + 0.35, -7.5, 0],
       ['bit-bunk', -2.2, D, -4.4, 90, 0, 1, 0, 'navy'],
       ['bit-bunk', 2.2, D, 5.0, 90, 0, 1, 0, 'plum'],
@@ -544,10 +609,12 @@ interface Laid {
 }
 
 /** A ship as she lies: her waist at the ring, however long she is behind it. */
-function lay({ angle, thirds, dye, head: [version, paint], sprit, lamps, things }: Wreck): Laid {
+function lay({ angle, thirds, dye, hull = dye, ...wreck }: Wreck): Laid {
+  const { sprit, lamps, things } = wreck;
+  const [version, paint] = wreck.head;
   const longer = ((thirds.length - 3) * 8) / 2;
   const [x, z] = polar(angle, RING.middle + longer);
-  const ship = kitShip({ x, z, turn: angle + 180, thirds, ...(dye && { dye }) });
+  const ship = kitShip({ x, z, turn: angle + 180, thirds, ...(hull && { dye: hull }) });
   // Written round her waist, whose middle is `longer` nearer the lagoon than her own.
   const place = (rows: readonly Row[]): Row[] =>
     ship.aboard(rows.map(([model, u, y, v, ...rest]): Row => [model, u, y, v + longer, ...rest]));

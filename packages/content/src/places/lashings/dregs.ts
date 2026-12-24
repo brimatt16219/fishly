@@ -100,7 +100,8 @@ export const dregsThings: Row[] = [
   ]),
   ...KEEL.rows([
     ...RIBS.map(([v, kind]): Row => ['lash-rib', 0, 0, v, 0, kind]),
-    ['lash-bell', 0, LEVEL.quay, END + 2.8, 180],
+    // Beside the boards, and what is beyond them is low, so that neither hides whoever stands there.
+    ['lash-bell', -3.6, 0, END + 1.9, 180],
     ['lash-stern-post', 0, 0, END + 8.6, 180],
     ['bit-boot', -0.8, LEVEL.keel, 24.6, 30],
   ]),

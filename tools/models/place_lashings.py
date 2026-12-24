@@ -498,6 +498,8 @@ def lookout(m, v):
     for x, z in ((-half, -half), (0, -half)):
         m.box(0.14, 2.6, 0.14).at(x, 0, z).paint("wreckHullTop")
     m.loft([[(-half - 0.2, 2.6 - 0.36 * k, -half - 0.2 + 2.0 * k), (0.2, 2.6 - 0.36 * k, -half - 0.2 + 2.0 * k), (0.2, 2.68 - 0.36 * k, -half - 0.2 + 2.0 * k), (-half - 0.2, 2.68 - 0.36 * k, -half - 0.2 + 2.0 * k)] for k in (0, 0.5, 1)]).paint("canvas")
+    for x, z, wide, deep, paint in ((-1.85, -1.4, 0.36, 1.96, "canvasRed"), (-0.5, -1.4, 0.36, 1.96, "canvasRed"), (-1.18, -1.0, 0.56, 0.44, "canvasBlue"), (-0.08, -1.8, 0.34, 0.36, "coralYellow")):
+        m.box(wide, 0.03, deep).tilt(x=10.2).at(x, 2.675 - 0.18 * (z + half + 0.2), z).paint(paint)
     limb(m, [(half - 0.1, 0, -half + 0.1, 0.14), (half - 0.1, 5.6, -half + 0.1, 0.09)], "wreckHullTop", 5)
     m.loft([[(half - 0.1 + x, y, -half + 0.1 + k), (half - 0.1 + x, y + 1.0, -half + 0.1 + k), (half - 0.06 + x, y + 1.0, -half + 0.1 + k), (half - 0.06 + x, y, -half + 0.1 + k)] for x, y, k in ((0, 4.4, 0.1), (0.2, 4.3, 0.9), (0.05, 4.2, 1.8))]).paint("coralYellow").use("leaves")
     m.box(0.36, 0.46, 0.36).at(half - 0.1, 5.6, -half + 0.1).paint("lantern").use("lamp")
@@ -580,35 +582,54 @@ def keelson(m, v):
 
 @lash("stern-post", sits="water")
 def stern_post(m, v):
-    """The end of her: a post 10 m high, her rudder, and a carved board on which nothing is left to read but one letter."""
-    limb(m, [(0, -1.5, 0, 0.66), (0, 5, -0.5, 0.6), (0, 10.4, -1.4, 0.42)], "fenWood", 6)
-    m.loft([[(-0.16, y0, z), (0.16, y0, z), (0.16, y1, z), (-0.16, y1, z)] for z, y0, y1 in ((-3.0, -1.0, 3.4), (-0.6, -1.2, 7.4))]).paint("wreckHullTop")
-    for y in (1.4, 3.6, 5.8):
-        m.box(0.5, 0.3, 1.7).at(0, y, -1.0).paint("verdigris")
-    limb(m, [(-4.6, 8.0, -0.9, 0.18), (0, 8.4, -1.1, 0.3), (4.8, 7.7, -0.9, 0.18)], "fenWood", 5)
-    m.box(6.4, 1.3, 0.24).at(0, 6.4, -0.3).tilt(z=-3).paint("fenDeck")
-    m.box(6.8, 0.2, 0.36).at(0, 7.7, -0.3).tilt(z=-3).paint("verdigris")
-    m.box(6.8, 0.2, 0.36).at(0, 6.2, -0.3).tilt(z=-3).paint("verdigris")
-    # An L, or a T that has lost its other arm.
-    m.box(0.2, 0.8, 0.08).at(-1.6, 6.66, -0.14).paint("eye")
-    m.box(0.55, 0.18, 0.08).at(-1.42, 6.66, -0.14).paint("eye")
-    for i in range(6):
-        x = -2.6 + i * 1.05
-        blade(m, [(x, 6.3, 0.02), (x + 0.1, 5.4, 0.16), (x, 4.2 + 0.4 * (i % 3), 0.06)], (0.2, 0.24, 0), "weedDark" if i % 2 else "mossBlueDark", 0.3, side=(1, 0))
-    m.stands(1.4, 3.4, 0, -1.1)
+    """
+    The end of her: a post that broke off 4 m up, her rudder, and a carved board
+    that has come down to the water, with nothing left to read on it but one
+    letter, cut right through. All of it is low, or it would hide whoever stands before it.
+    """
+    limb(m, [(0, -1.5, 0, 0.66), (0, 2.2, -0.2, 0.62), (0.1, 3.5, -0.4, 0.5)], "fenWood", 7)
+    for x, z, tall in ((-0.22, -0.3, 0.9), (0.24, -0.5, 0.5), (0.1, -0.2, 0.7)):
+        m.cone(0.2, tall, 4).at(x, 3.3, z).paint("fenDeck")
+    m.loft([[(-0.16, y0, z), (0.16, y0, z), (0.16, y1, z), (-0.16, y1, z)] for z, y0, y1 in ((-3.0, -1.0, 1.3), (-0.5, -1.2, 2.7))]).paint("weedGrey")
+    for y in (0.5, 1.8):
+        m.box(0.5, 0.26, 1.5).at(0, y, -1.1).paint("verdigris")
+    with m.group() as board:
+        # Round the letter, which is an L or a T that has lost its other arm.
+        m.box(1.9, 1.2, 0.24).at(-2.75, 0, 0).paint("fenDeck")
+        m.box(4.0, 1.2, 0.24).at(1.1, 0, 0).paint("fenDeck")
+        m.box(0.6, 0.5, 0.24).at(-1.2, 0.7, 0).paint("fenDeck")
+        m.box(0.9, 0.2, 0.24).at(-1.35, 0, 0).paint("fenDeck")
+        m.box(0.34, 0.5, 0.24).at(-1.02, 0.5, 0).paint("fenDeck")
+        m.box(0.9, 1.1, 0.06).at(-1.35, 0.05, 0).paint("wreckTar")
+        for y in (-0.16, 1.2):
+            m.box(6.9, 0.2, 0.36).at(-0.3, y, 0).paint("verdigris")
+        # A scroll at each end, as shipwrights had time for then.
+        for x in (-3.75, 3.2):
+            m.cylinder(0.62, 0.3, 9).tilt(x=90).at(x, 0.6, -0.15).paint("fenWood")
+            m.cylinder(0.3, 0.38, 7).tilt(x=90).at(x, 0.6, -0.19).paint("verdigris")
+        for i in range(5):
+            m.cylinder(0.17, 0.32, 6).tilt(x=90).at(i * 0.66, 0.6, -0.16).paint("bronzeDark")
+        for i in range(6):
+            x = -3.2 + i * 1.15
+            for z in (-0.18, 0.18):
+                blade(m, [(x, 0.05, z), (x + 0.1, -0.5, z * 1.8), (x, -1.0 - 0.3 * (i % 3), z * 1.2)], (0.18, 0.22, 0), "weedDark" if i % 2 else "mossBlueDark", 0.3, side=(1, 0))
+    board.tilt(z=-6).at(-0.4, 0.95, 0.95)
+    m.stands(1.4, 3.6, 0, -1.0)
 
 
-@lash("bell", sits="ground")
+@lash("bell", sits="water")
 def bell(m, v):
-    """The bell of the Dregs, gone green, in a frame that leans. The swell rings it, and nobody answers."""
+    """The bell of the Dregs, gone green, in a frame that leans, on legs that stand in the water. The swell rings it, and nobody answers."""
     with m.group() as one:
         for s in (-1, 1):
-            limb(m, [(s * 1.5, 0, 0, 0.24), (s * 0.9, 3.4, 0, 0.2)], "wreckHull", 6)
-            limb(m, [(s * 1.4, 0, -1.1, 0.16), (s * 1.0, 2.8, 0, 0.14)], "wreckHullTop", 5)
-        m.box(2.9, 0.34, 0.4).at(0, 3.3, 0).paint("wreckHullTop")
-        m.pyramid(3.3, 0.7, 1.2).at(0, 3.64, 0).paint("verdigris")
+            limb(m, [(s * 1.6, -1.6, 0, 0.28), (s * 0.95, 4.2, 0, 0.2)], "wreckHull", 6)
+            limb(m, [(s * 1.6, -1.6, -1.5, 0.2), (s * 1.0, 3.5, 0, 0.14)], "wreckHullTop", 5)
+            m.cylinder(0.4, 0.26, 6).at(s * 1.32, 0.6, 0).paint("weedDark")
+            blade(m, [(s * 1.4, 0.7, 0.2), (s * 1.5, 0.2, 0.4), (s * 1.45, -0.3, 0.3)], (0.2, 0.22, 0), "mossBlueDark", 0.3, side=(1, 0))
+        m.box(2.9, 0.34, 0.4).at(0, 4.1, 0).paint("wreckHullTop")
+        m.pyramid(3.3, 0.7, 1.2).at(0, 4.44, 0).paint("verdigris")
     one.tilt(z=-5)
-    m.stands(3.0, 0.8)
+    m.stands(3.4, 0.8)
 
 
 @lash("bell-cup", sits="free")
@@ -658,3 +679,129 @@ def leak_stopped(m, v):
     m.box(0.6, 0.05, 0.08).at(0.1, 0.2, 0.12).turn(30).paint("canvasRed")
     m.box(0.6, 0.05, 0.08).at(0.1, 0.2, 0.12).turn(-60).paint("canvasRed")
     m.ball(0.09).at(0.1, 0.2, 0.12).paint("canvasRed")
+
+
+# --- What decks have on them besides what people put there ---------------------------------
+
+
+@lash("hatch", 2)
+def hatch(m, v):
+    """The way down into her hold, 1.9 by 1.5 m and a step high: a grating with the dark under it, or sailcloth tied over it for good."""
+    m.box(1.9, 0.1, 1.5).paint("wreckHull")
+    if v == 0:
+        m.box(1.56, 0.02, 1.16).at(0, 0.095, 0).paint("wreckTar")
+        for i in range(5):
+            m.box(0.1, 0.03, 1.2).at(-0.62 + i * 0.31, 0.1, 0).paint("woodPale")
+        for i in range(4):
+            m.box(1.6, 0.03, 0.09).at(0, 0.115, -0.42 + i * 0.28).paint("wreckDeckDark")
+    else:
+        m.box(1.8, 0.05, 1.4).at(0, 0.09, 0).paint("canvas")
+        for x in (-0.55, 0.55):
+            m.box(0.32, 0.02, 1.42).at(x, 0.13, 0).paint("dyeMain")
+        for z in (-0.4, 0.4):
+            m.box(1.96, 0.03, 0.07).at(0, 0.145, z).paint("rope")
+        for s in (-1, 1):
+            m.box(0.34, 0.05, 0.1).turn(28 * s).at(0.1 * s, 0.17, 0.4).paint("rope")
+    m.stands()
+
+
+@lash("patch", 3)
+def patch(m, v):
+    """Where a deck has been mended with what there was, and tied down, for nobody here may use a nail."""
+    boards = (
+        ((-0.6, 0.0, 1.5, "woodPale"), (-0.2, 0.1, 1.8, "canvasBlue"), (0.2, -0.05, 1.6, "woodPale"), (0.6, 0.08, 1.7, "wreckDeckDark")),
+        ((-0.4, 0.0, 1.9, "crate"), (0.0, 0.12, 2.2, "canvasRed"), (0.4, -0.1, 2.0, "crate")),
+        ((-0.8, 0.0, 1.2, "fenDeck"), (-0.4, 0.1, 1.5, "wreckDeckDark"), (0.0, 0.0, 1.4, "clothTeal"), (0.4, 0.14, 1.6, "fenDeck"), (0.8, 0.0, 1.2, "woodPale")),
+    )[v]
+    for i, (x, z, long, paint) in enumerate(boards):
+        m.box(0.36, 0.035 + 0.008 * (i % 2), long).at(x, 0, z).paint(paint)
+    wide = 0.4 * len(boards) + 0.1
+    for z in (-0.5, 0.5):
+        m.box(wide, 0.03, 0.07).turn((4, -5, 3)[v]).at(0, 0.035, z).paint("rope")
+    m.stands()
+
+
+@lash("mat", 2)
+def mat(m, v):
+    """A mat plaited out of old rope, round, or as long as a passage."""
+    if v == 0:
+        for i, (r, paint) in enumerate(((0.98, "rope"), (0.8, "crateDark"), (0.62, "rope"), (0.44, "dyeMain"), (0.26, "rope"))):
+            m.cylinder(r, 0.03, 14).at(0, 0.007 * i, 0).paint(paint)
+    else:
+        m.box(0.9, 0.03, 2.4).paint("rope")
+        for i in range(6):
+            m.box(0.9, 0.012, 0.14).at(0, 0.03, -1.0 + i * 0.4).paint("dyeMain" if i % 2 else "crateDark")
+        for z in (-1.26, 1.26):
+            for i in range(5):
+                m.box(0.06, 0.02, 0.16).at(-0.36 + i * 0.18, 0, z).paint("rope")
+    m.stands()
+
+
+@lash("chalk", 2)
+def chalk(m, v):
+    """Drawn on the deck: squares to hop along, or a ship by somebody small, with everybody on it."""
+    line = lambda x, z, wide, deep, paint="porcelain": m.box(wide, 0.022, deep).at(x, 0, z).paint(paint)
+    if v == 0:
+        z = -1.5
+        for pair in (0, 1, 0, 0, 1, 0):
+            for x in ((-0.3, 0.3) if pair else (0,)):
+                line(x, z - 0.27, 0.6, 0.06)
+                line(x, z + 0.27, 0.6, 0.06)
+                line(x - 0.29, z, 0.06, 0.6)
+                line(x + 0.29, z, 0.06, 0.6)
+            z += 0.6
+        m.cylinder(0.1, 0.05, 6).at(0.05, 0.01, 0.9).paint("coralRed")
+    else:
+        line(0, 0.5, 1.5, 0.07)
+        line(-0.85, 0.32, 0.07, 0.42)
+        line(0.85, 0.32, 0.07, 0.42)
+        line(0, 0.12, 1.7, 0.07)
+        line(0, -0.4, 0.07, 1.0)
+        line(0.28, -0.5, 0.5, 0.5, "canvasBlue")
+        for x in (-0.6, -0.3, 0.3, 0.6):
+            line(x, 0.0, 0.08, 0.2, "coralYellow")
+            line(x, -0.14, 0.14, 0.12, "coralPink")
+        line(0.0, 0.8, 2.0, 0.05, "poolTurquoise")
+    m.stands()
+
+
+@lash("puddle", 2)
+def puddle(m, v):
+    """Water that has come up through a deck and stayed. In the larger one lives a very small fish."""
+    k = 0.6 if v else 1
+    for x, z, r, y, paint in ((0, 0, 0.95, 0.0, "fenStoneWet"), (0.7, 0.35, 0.55, 0.0, "fenStoneWet"), (0, 0, 0.84, 0.008, "poolDeep"), (0.68, 0.34, 0.44, 0.008, "poolDeep"), (-0.1, -0.06, 0.52, 0.016, "poolTurquoise")):
+        m.cylinder(r * k, 0.02, 10).scale(1, 1, 0.72).at(x * k, y, z * k).paint(paint)
+    if v == 0:
+        m.box(0.24, 0.02, 0.1).turn(24).at(-0.1, 0.03, 0.0).paint("coralOrange")
+        m.box(0.08, 0.02, 0.16).turn(24).at(-0.24, 0.03, 0.06).paint("coralOrange")
+    m.stands()
+
+
+@lash("freight", 2)
+def freight(m, v):
+    """What nobody has unpacked, under a net: a heap 2 m wide and as high as a head."""
+    if v == 0:
+        for x, y, z, w, t, turn, paint in ((-0.45, 0, 0, 1.0, 0.85, 4, "crate"), (0.5, 0, 0.1, 0.86, 0.72, -8, "dyeMain"), (-0.25, 0.85, 0.02, 0.8, 0.62, 14, "woodPale")):
+            with m.group() as box:
+                m.box(w, t, 0.9).paint(paint)
+                for yy in (0.02, t - 0.12):
+                    m.box(w + 0.06, 0.1, 0.96).at(0, yy, 0).paint("crateDark")
+                m.box(0.1, t, 0.96).paint("crateDark")
+            box.turn(turn).at(x, y, z)
+        m.cylinder(0.3, 0.66, 8).at(0.55, 0.72, 0.05).paint("barrel")
+        m.cylinder(0.32, 0.08, 8).at(0.55, 0.98, 0.05).paint("iron")
+    else:
+        for x, z in ((-0.62, 0.1), (0.05, 0.14), (0.7, 0.05)):
+            m.lathe([(0.3, 0), (0.38, 0.4), (0.3, 0.8)], 9).at(x, 0, z).paint("barrel")
+            for y in (0.12, 0.6):
+                m.cylinder(0.37, 0.07, 9).at(x, y, z).paint("iron")
+            m.cylinder(0.26, 0.03, 9).at(x, 0.79, z).paint("wreckDeck")
+        for x in (-0.28, 0.38):
+            m.lathe([(0.3, 0), (0.38, 0.4), (0.3, 0.8)], 9).tilt(x=90).at(x, 1.1, -0.35).paint("dyeMain")
+            m.cylinder(0.27, 0.03, 9).tilt(x=90).at(x, 1.1, 0.44).paint("dyeTrim")
+    for i in range(5):
+        x = -0.9 + 0.45 * i
+        limb(m, [(x, 0.02, 0.62, 0.03), (x * 0.9, 0.95, 0.56, 0.03), (x * 0.7, 1.5, 0, 0.03), (x * 0.9, 0.9, -0.56, 0.03)], "net", 3)
+    for y, z in ((0.3, 0.64), (0.75, 0.6)):
+        limb(m, [(-0.95, y, z, 0.03), (0.95, y + 0.05, z, 0.03)], "net", 3)
+    m.stands(1.9, 1.1)

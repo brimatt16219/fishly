@@ -1,4 +1,4 @@
-import { inSea, KEEL, LEVEL, onShip, SHAPE } from './at.ts';
+import { inSea, KEEL, LEVEL, onShip, polar, SHAPE } from './at.ts';
 import { DROP_LAMPS } from './quay.ts';
 import { wreckAngle } from './ships.ts';
 
@@ -31,6 +31,14 @@ export const LASHINGS_SHOW = {
   ],
   /** Lamps on the ends of ropes, and how far the light of one goes. */
   drop: { lamps: DROP_LAMPS.map(([x, z]) => inSea([x, z])), reach: 4.6 },
+  /** Who has a stove: out of the roof of every sawn stern, and off Nettie's pot. */
+  chimneys: (['soup', 'pumps', 'maps', 'washing'] as const).map((id) =>
+    inSea(onShip(wreckAngle(id)).at(-2.2, -9.6)),
+  ),
+  chimneyTop: 8.2,
+  pot: { ...inSea(onShip(wreckAngle('soup')).at(-1.7, -4.4)), y: LEVEL.deck + 1.2 },
+  /** The gulls keep to whoever buys fish. */
+  gulls: inSea(polar(wreckAngle('buyer'), 38)),
   pump: { ...inSea(pump.at(-1.4, 5.4)), y: LEVEL.deck + 2.44, turn: pump.turn + 180 },
-  bell: { ...inSea(KEEL.at(0, KEEL_END + 2.8)), y: LEVEL.quay + 3.3, turn: KEEL.turn + 180 },
+  bell: { ...inSea(KEEL.at(-3.6, KEEL_END + 1.9)), y: 4.1, turn: KEEL.turn + 180 },
 } as const;

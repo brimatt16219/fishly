@@ -8,6 +8,7 @@ import {
   modelPosition,
   positionLocal,
   sin,
+  step,
   vec3,
   vertexColor,
 } from 'three/tsl';
@@ -191,8 +192,14 @@ function createMaterials(wind: Wind, lampLevel: LampLevel): Materials {
 
   const window = new ToonMaterial({ vertexColors: true });
   const windowLight = color(PALETTE.windowLit).mul(lampLevel);
-  window.emissiveNode = windowLight.mul(0.9);
-  glows(window, windowLight.mul(0.55));
+  // Glass is dark, and all of it lights up. Paper on the wall of a room is pale, and keeps its colour.
+  const paper = step(0.3, vertexColor().r).mul(step(0.18, vertexColor().b));
+  const papered = vertexColor()
+    .rgb.mul(vec3(1, 0.72, 0.42))
+    .mul(lampLevel)
+    .mul(0.62);
+  window.emissiveNode = mix(windowLight.mul(0.9), papered, paper);
+  glows(window, mix(windowLight.mul(0.55), papered.mul(0.25), paper));
 
   return {
     solid,

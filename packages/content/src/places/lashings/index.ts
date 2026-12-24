@@ -157,6 +157,7 @@ const parts: PlacePart[] = PARTS.map(({ id, box, mud }) => ({
       'lash-drawn-gangway': 1,
       'lash-pump': 1,
       'lash-tally': 1,
+      'lash-freight': 1,
       'lash-bell': 1,
       'lash-stern-post': 1,
     },

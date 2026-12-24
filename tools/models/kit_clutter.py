@@ -408,8 +408,12 @@ def books(m, v):
 
 @bit("coil")
 def coil(m, v):
-    for i in range(3):
-        m.lathe([(0.2, i * 0.09), (0.34 - 0.02 * i, i * 0.09 + 0.02), (0.34 - 0.02 * i, i * 0.09 + 0.09), (0.18, i * 0.09 + 0.09)], 9).turn(i * 20).at(0.02 * i, 0, 0).paint(("rope", MAIN, "rope")[i])
+    """Rope laid down in rings, with the dark in the middle of it, a tie round one side and its end left out."""
+    m.cylinder(0.195, 0.012, 9).at(0, 0.222, 0).paint("wreckTar")
+    for i, (r, paint) in enumerate(((0.38, "rope"), (0.36, "crateDark"), (0.37, "rope"), (0.34, "crateDark"), (0.35, "rope"))):
+        y = 0.055 * i
+        m.lathe([(0.2, y), (r, y), (r + 0.02, y + 0.03), (r - 0.02, y + 0.055), (0.2, y + 0.055), (0.2, y)], 9).turn(i * 16).at(0.012 * (i % 2), 0, 0).paint(paint)
+    m.box(0.24, 0.31, 0.09).turn(-35).at(0.23, 0, 0.12).paint(MAIN)
     limb(m, [(0.3, 0.06, 0.1, 0.045), (0.55, 0.05, 0.25, 0.045), (0.7, 0.04, 0.05, 0.04)], "rope", 3)
 
 
