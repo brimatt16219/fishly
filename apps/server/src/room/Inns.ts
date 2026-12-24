@@ -28,7 +28,7 @@ export interface InnsRoom {
 }
 
 /**
- * The inns of the large towns: whoever has slept in a bed begins there the next
+ * The inns of the large towns, and the camps on the way up the Frostspire: whoever has slept in a bed begins there the next
  * time they come. A short break is another matter, and comes first
  * (`Returning.ts`). Nobody is brought by it to where they could not land
  * themselves: neither into a mist that is still shut to them, nor into the cold
@@ -37,7 +37,7 @@ export interface InnsRoom {
 export class Inns {
   private readonly room: Around;
   private readonly host: InnsRoom;
-  /** The town each player here has their bed in. */
+  /** The inn or the camp each player here has their bed in. */
   private readonly beds = new Map<string, string>();
 
   constructor(room: Around, host: InnsRoom) {
@@ -45,18 +45,20 @@ export class Inns {
     this.host = host;
   }
 
-  private innOf(town: string | undefined): Inn | undefined {
-    return this.room.content.inns.find((inn) => inn.town === town);
+  /** By its own name, which for the inn of a town is the town's. */
+  private innOf(name: string | undefined): Inn | undefined {
+    const { inns, camps } = this.room.content;
+    return [...inns, ...camps].find(({ id }) => id === name);
   }
 
   /** A player comes in. With `wakes` it is after so long a while that they begin in their bed. */
   arrived(seat: Seat, saved: string | null | undefined, wakes: boolean): void {
     const inn = this.innOf(saved ?? undefined);
-    if (inn) this.beds.set(seat.id, inn.town);
+    if (inn) this.beds.set(seat.id, inn.id);
     this.greet(seat);
     if (!inn || !wakes || !this.mayWake(seat, inn)) return;
     this.host.put(seat, inn.wakes);
-    this.tell(seat, { type: 'woke', town: inn.town });
+    this.tell(seat, { type: 'woke', town: inn.id });
   }
 
   gone(seat: Seat): void {

@@ -124,6 +124,18 @@ describe('gear on the page', () => {
       'Turns 5% of plain fish Moonmasked, wherever you fish',
       'Each minute out in the cold: Lure +8, Luck +16, Calm +1, up to 5 times',
       'Indoors it forgets at once',
+      'Each clean catch leaves its light in the water for 60 s',
+      'In it fish bite sooner for all',
+      'Feed it 8 plain fish, and the next one comes up heavy',
+      'Each kind of bait brings out another gift',
+      'Coat bait: Coats 15% more often',
+      'Lucky bait: Strength x4',
+      'Lucky bait: Fish come heavier',
+      'Quick bait: Lure +24',
+      'Calm bait: Control +5, Calm +5',
+      'Any other: 30% of your bait comes back',
+      'Heat-proof: lava does not burn it',
+      'Once in a fight a hammer comes down. Press the second key as it strikes, and the fish sleeps for 2.5 s',
     ]);
     expect(charm('brass-thimble')).toBe('Every fight starts with the reel 5% fuller');
     expect(charm('pocket-barometer')).toBe('Lure +10 in rain, fog, wind and storm');

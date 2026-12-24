@@ -20,6 +20,7 @@ import {
   SWELTER,
   type TimeOfDay,
   type Townsperson,
+  type TrialTask,
   type Weather,
   WORLD_RULES,
 } from '@fishly/content';
@@ -519,6 +520,17 @@ export class QuestLog {
     return true;
   }
 
+  /** The trials somebody holds that the player has passed. */
+  passedWith(person: string): { quest: Quest; task: TrialTask }[] {
+    return this.options.quests.flatMap((quest) => {
+      const at = quest.steps.findIndex(({ task }) => task.by === 'trial');
+      const task = quest.steps[at]?.task;
+      if (task?.by !== 'trial' || task.person !== person) return [];
+      const record = this.records.find((one) => one.quest === quest.id);
+      return record && (record.done || record.step > at) ? [{ quest, task }] : [];
+    });
+  }
+
   /** Whoever offers the quest the player is on the way to, while it is still theirs to take. */
   private giverSought(): Townsperson | undefined {
     const quest =
@@ -565,6 +577,7 @@ export class QuestLog {
       case 'talk':
       case 'show':
       case 'persuade':
+      case 'trial':
       case 'bring': {
         if (!this.canTell(todo)) return undefined;
         const person = this.options.people.find(({ id }) => id === task.person);
@@ -636,6 +649,18 @@ export class QuestLog {
   }
 
   // ---------------------------------------------------------------- the world
+
+  /**
+   * Whether a step in hand has something to find that is not there yet, since the
+   * bell has not rung for long enough. Once this changes, `things` does too.
+   */
+  waitsForBell(): boolean {
+    const since = this.options.bell?.since();
+    return this.taken.some(({ quest, record }) => {
+      const task = record.done ? undefined : quest.steps[record.step]?.task;
+      return task?.by === 'find' && !bellHolds(task, since);
+    });
+  }
 
   /**
    * What quests put in the world for this player. For a step of things to find:

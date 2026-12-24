@@ -7,6 +7,7 @@ import {
   isInTheAir,
   isStruck,
   markOf,
+  pathStep,
   type ReelSetup,
   type ReelState,
   type ServerMessage,
@@ -14,6 +15,7 @@ import {
   startReel,
   stepReel,
   type Tell,
+  type TrialEnd,
 } from '@fishly/shared';
 
 const TOO_SLOW = 'Too slow. It took the bait and left.';
@@ -69,6 +71,9 @@ export interface FishingEvents {
   hooked: () => void;
   /** Bring the line back with nothing on it. */
   pullIn: () => void;
+  /** A trial at the reel begins, with no line out, and how it ended. By the id of its quest. */
+  trying?: (quest: string) => void;
+  tried?: (quest: string, as: TrialEnd) => void;
   /** The fish on the line got away. */
   escaped?: () => void;
   /** The rod pulled at the fish; `won`, with the bar on it, so that it came nearer. */
@@ -129,6 +134,8 @@ export class FishingLoop {
   told: RarityId | undefined;
   /** The fight, while there is one. */
   reel: Reel | undefined;
+  /** The quest whose trial the fight is, if it is one: no line is out then. */
+  trial: string | undefined;
   /** The id of the water the bobber is in. */
   habitat: string | undefined;
   rodId: string | undefined;
@@ -227,6 +234,10 @@ export class FishingLoop {
    */
   connectionLost(): void {
     if (this.stage === 'idle' || this.stage === 'charging' || this.stage === 'returning') return;
+    if (this.trial !== undefined) {
+      this.endTrial('late');
+      return;
+    }
     const hooked =
       this.stage === 'hooking' || this.stage === 'fighting' || this.stage === 'finishing';
     this.events.note(
@@ -314,7 +325,8 @@ export class FishingLoop {
         }
         break;
       case 'fight':
-        if (this.stage !== 'hooking') break;
+        if (message.trial === undefined ? this.stage !== 'hooking' : this.stage !== 'idle') break;
+        this.trial = message.trial;
         this.path = [...message.path];
         this.reel = {
           setup: message.setup,
@@ -326,7 +338,11 @@ export class FishingLoop {
         this.owed = 0;
         this.toldHeld = false;
         this.enter('fighting');
-        this.events.hooked();
+        if (message.trial === undefined) this.events.hooked();
+        else this.events.trying?.(message.trial);
+        break;
+      case 'trial':
+        if (this.trial === message.quest) this.endTrial(message.as);
         break;
       case 'path':
         // Pieces arrive in order; one that does not join on is not from this fight.
@@ -387,6 +403,10 @@ export class FishingLoop {
     ) {
       this.reel = undefined;
       this.send({ type: 'cancel' });
+      if (this.trial !== undefined) {
+        this.endTrial('late');
+        return;
+      }
       this.events.note('The line went slack.');
       this.bringBack();
     }
@@ -400,7 +420,10 @@ export class FishingLoop {
     this.owed += deltaSeconds;
     let played = 0;
     while (this.owed >= stepSeconds && played < MOST_STEPS_A_FRAME) {
-      const fish = this.path[reel.state.step];
+      // Asleep, it stays where it was.
+      const lies = this.path[pathStep(reel.state)];
+      const isAsleep = reel.state.asleep > 0;
+      const fish = isAsleep && lies !== undefined ? markOf(lies) : lies;
       // The next piece of the path has not arrived: the fight waits for it.
       if (fish === undefined) break;
       if (this.holding !== this.toldHeld) {
@@ -419,7 +442,7 @@ export class FishingLoop {
       if (reel.state.hearts < hearts) this.events.saved?.(reel.state.hearts);
       reel.fish = markOf(fish);
       reel.inTheAir = isInTheAir(fish);
-      reel.held = isHeld(fish);
+      reel.held = isAsleep || isHeld(fish);
       if (isStruck(fish)) {
         reel.struckAt = reel.state.step;
         this.events.struck?.(reel.state.inside);
@@ -434,6 +457,15 @@ export class FishingLoop {
     }
     // Time that could not be played is dropped, not saved up.
     if (this.owed > stepSeconds) this.owed = stepSeconds;
+  }
+
+  /** The trial is over: there is no line to bring in. */
+  private endTrial(as: TrialEnd): void {
+    const { trial } = this;
+    this.trial = undefined;
+    this.reel = undefined;
+    this.enter('idle');
+    if (trial !== undefined) this.events.tried?.(trial, as);
   }
 
   private pullIn(): void {

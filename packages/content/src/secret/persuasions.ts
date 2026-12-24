@@ -4,5 +4,7 @@ import type { Persuasion } from '../persuadeTypes.ts';
 export const PERSUASIONS: Readonly<Record<string, Persuasion>> = {
   // He wants to be accused, and of the right thing.
   owing: { by: 'rounds', goes: [['it-was-you'], ['read-it']] },
+  // A frog likes to be spoken to in his own words, and to know who minds the traps.
+  'the-foreman': { by: 'rounds', goes: [['croak'], ['me']] },
   'thirteen-plates': { by: 'case', case: 'thirteen-plates' },
 };

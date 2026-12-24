@@ -60,6 +60,7 @@ import {
   streamSeed,
   swallowedBy,
   type Tell,
+  type TrialEnd,
   tellOf,
   turned,
   variantPrices,
@@ -301,6 +302,14 @@ interface Fighting {
   strike: number;
 }
 
+/** A trial at the reel under way: no line is out and no fish is at its end. */
+interface Trying {
+  quest: string;
+  /** Its numbers and its path from the start, the same each time. */
+  make: () => Fight;
+  ended: (as: TrialEnd) => void;
+}
+
 /** What a catch is rolled by: the water, and all that the gear does there. */
 function conditionsOf({
   water,
@@ -350,6 +359,7 @@ export class FishingHost {
   private knocked = false;
   private hooked: Hooked | undefined;
   private fighting: Fighting | undefined;
+  private trying: Trying | undefined;
   private pending: (() => void)[] = [];
   /** When the bite was sent, and when the last line came in. */
   private bittenAt = 0;
@@ -416,7 +426,7 @@ export class FishingHost {
   /** Brings the line in for a reason that is not the player's, and tells them. */
   pullIn(reason: string): void {
     const { stage } = this;
-    if (stage === 'idle') return;
+    if (stage === 'idle' || this.endTrial('lost')) return;
     this.reset();
     // Each in the way the page already takes the end of that stage.
     if (stage === 'fighting') this.options.send({ type: 'result', outcome: 'escaped' });
@@ -447,6 +457,7 @@ export class FishingHost {
         if (this.stage === 'fighting') this.decide();
         break;
       case 'cancel':
+        if (this.endTrial('lost')) break;
         // Whoever drops a fish they were fighting has lost it, and what it took to hold it so far.
         if (this.stage === 'fighting') this.forget(this.fighting?.setup.hearts ? 1 : 0);
         this.letGo();
@@ -459,7 +470,8 @@ export class FishingHost {
   }
 
   private cast(x: number, z: number, facing: number, power: number): void {
-    // A new cast ends whatever the last one was doing.
+    // A new cast ends whatever the last one was doing, and a trial.
+    this.endTrial('lost');
     this.letGo();
     this.reset();
     const { content, send } = this.options;
@@ -650,6 +662,60 @@ export class FishingHost {
     });
   }
 
+  /**
+   * Begins a trial at the reel, if the line is in. It is fought as any fish is, and judged
+   * the same way, but there was no cast, nothing is spent, and nothing comes of it here:
+   * `ended` is told how it went, once.
+   */
+  trial(quest: string, make: Trying['make'], ended: Trying['ended']): boolean {
+    if (!this.idle) return false;
+    const { now, send } = this.options;
+    const { setup, path } = make();
+    const fighting: Fighting = {
+      setup,
+      stream: path,
+      sent: 0,
+      startedAt: now(),
+      toggles: [],
+      beats: [],
+      strike: 0,
+    };
+    this.fighting = fighting;
+    this.trying = { quest, make, ended };
+    this.stage = 'fighting';
+    send({ type: 'fight', setup, path: this.take(fighting, this.lead(setup)), trial: quest });
+    this.after(STREAM_MS, () => this.sendPath());
+    this.after((setup.mostSteps / setup.stepsPerSecond + OVERDUE_SECONDS) * 1000, () =>
+      this.endTrial('lost'),
+    );
+    return true;
+  }
+
+  /** Ends the trial under way and says how. False if there is none. */
+  private endTrial(as: TrialEnd): boolean {
+    const { trying } = this;
+    if (!trying) return false;
+    this.reset();
+    this.options.send({ type: 'trial', quest: trying.quest, as });
+    trying.ended(as);
+    return true;
+  }
+
+  /** Plays a trial again from the presses, under its rule, and says how it ended. */
+  private judgeTrial({ make }: Trying, fighting: Fighting): TrialEnd {
+    const { setup, toggles, beats, startedAt } = fighting;
+    let result: ReelResult;
+    try {
+      result = replayReel(setup, make().path, toggles, setup.mostSteps, undefined, beats);
+    } catch {
+      return 'lost';
+    }
+    if (result.broke) return 'broke';
+    const passed = ((this.options.now() - startedAt) / 1000 + EARLY_SECONDS) * setup.stepsPerSecond;
+    if (result.outcome !== 'landed' || result.steps > passed) return 'lost';
+    return this.behind(fighting, result.steps) > LATE_SECONDS ? 'late' : 'passed';
+  }
+
   /** Sends the path far enough to stay a little ahead of the fight. */
   private sendPath(): void {
     const fighting = this.fighting;
@@ -698,6 +764,7 @@ export class FishingHost {
     const { content, now } = this.options;
     const hooked = this.hooked;
     const fighting = this.fighting;
+    if (this.trying && fighting) this.endTrial(this.judgeTrial(this.trying, fighting));
     if (!hooked || !fighting) return;
     const { setup } = fighting;
     // A fresh path from the same seed: the one sent to the browser has moved on.
@@ -1038,7 +1105,7 @@ export class FishingHost {
    * comes later by what a fight would still have taken.
    */
   private letGo(): void {
-    if (this.stage !== 'biting' && this.stage !== 'fighting') return;
+    if (this.trying || (this.stage !== 'biting' && this.stage !== 'fighting')) return;
     if (this.stage === 'biting') this.chose(false);
     if (this.hooked?.water.hunt) return;
     this.wary = waryFor(this.options.now() - this.bittenAt, this.options.content.rules);
@@ -1046,6 +1113,7 @@ export class FishingHost {
 
   /** The fish gets away; `late` says it was the connection, not the player. */
   private lose(late = false, spent = 0): void {
+    if (this.endTrial(late ? 'late' : 'lost')) return;
     this.forget(spent);
     this.letGo();
     this.reset();
@@ -1099,12 +1167,14 @@ export class FishingHost {
 
   private reset(): void {
     this.clearTimers();
-    if (this.stage !== 'idle') {
+    // At a trial there was no line to bring in.
+    if (this.stage !== 'idle' && !this.trying) {
       this.stowedAt = this.options.now();
       this.options.show?.({ type: 'stowed' });
     }
     this.stage = 'idle';
     this.hooked = undefined;
     this.fighting = undefined;
+    this.trying = undefined;
   }
 }

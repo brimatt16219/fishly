@@ -1,4 +1,5 @@
 import {
+  type CharacterLook,
   FOLLOWERS,
   SEA,
   type TownId,
@@ -8,6 +9,7 @@ import {
 } from '@fishly/content';
 import { followerAt, layDay, type WalkerDay, type WalkerStand, walkerAt } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
+import { BREATH } from '../caldera/Sleeper';
 import { buildBlobShadow } from '../character/BlobShadow';
 import { buildOf, dress, type Limb } from '../character/dress';
 import type { Pose } from '../character/pose';
@@ -24,9 +26,12 @@ import { isInArms, nod, walkerPose } from './walkerPoses';
  */
 
 const HOUR = WORLD_RULES.dayLengthSeconds / 24;
-/** They are there once the player is so near the middle of their town, and gone past the other, in metres. */
+/**
+ * They are there once the player is so near the middle of their town, or on its
+ * place if that is wider, and gone so much farther off, in metres.
+ */
 const COMES_WITHIN = 120;
-const GOES_BEYOND = 150;
+const GOES_BEYOND = 30;
 /** Somebody this near gets a nod, in metres, and not again before so many seconds. */
 const NODS_WITHIN = 2.8;
 const NODS_AGAIN = 20;
@@ -34,6 +39,8 @@ const NODS_AGAIN = 20;
 const MOST_TURN = 1.15;
 const HEAD_RATE = 6;
 const BODY_RATE = 9;
+/** The same for a raft, or a ladder with somebody at each end. */
+const LONG_RATE = 1.4;
 
 /** The joints of a figure, as `Character` has them: metres from the ground, or from the joint they hang from. */
 const HIP = 0.66;
@@ -45,10 +52,15 @@ const ARM = 0.3;
 const IN_ARMS = { y: 0.27, z: 0.4 } as const;
 /** Where a yoke lies, from the hip: across the shoulders, behind the neck. */
 const ON_SHOULDERS = { y: 0.63, z: -0.12 } as const;
+/** Where a ladder lies, from the hip: along the right shoulder. */
+const ON_ONE_SHOULDER = { x: -0.36, y: 0.56 } as const;
 /** How quickly what follows somebody goes round a corner after them, and from how far off it is simply there, in metres. */
 const TRAILS = { rate: 7, within: 2 } as const;
 /** Who does not look up from what they are at. */
-const BUSY: readonly string[] = ['mend', 'hop', 'play'];
+const BUSY: readonly string[] = ['mend', 'hop', 'play', 'breath', 'pole', 'light'];
+
+/** What is not held in a fist, and so is not kept upright in one. */
+const GROUNDED: readonly WalkerThing[] = ['net', 'yoke', 'ladder'];
 
 const JOINTS = [
   'root',
@@ -109,6 +121,13 @@ interface Figure {
   headYaw: number;
   noddedAt: number;
   offset: number;
+  /** On skates, or on the water. */
+  glides: boolean;
+  isAfloat: boolean;
+  /** Somebody is on one raft or under one ladder with them. */
+  isLong: boolean;
+  /** Whom they are on or under it with, and where, from there. */
+  on?: { figure: Figure; ahead: number; aside: number; up: number };
 }
 
 /** What is left out of a crowd where drawing is dear. */
@@ -118,7 +137,7 @@ const inTown = <T extends { town: TownId; spare?: true }>(
   isThin: boolean,
 ): T[] => list.filter((one) => one.town === town && !(isThin && one.spare));
 
-const middleOf = (town: string): { x: number; z: number } | undefined =>
+const middleOf = (town: string): { x: number; z: number; radius: number } | undefined =>
   SEA.places.find(({ id }) => id === town);
 
 const towards = (from: number, to: number, share: number): number => {
@@ -150,26 +169,27 @@ class Crowd {
       const { id, look, model, size = 1 } = walker;
       const stand = (hour: number): WalkerStand => walkerAt(day, hour);
       const figure = this.begin(id, size, stand);
+      figure.glides = walker.glides === true;
+      figure.isAfloat = walker.afloat === true;
       if (model) this.wear(layers, models, model, figure.bones.root);
       if (!look) continue;
-      this.joints(figure, buildOf(look));
-      for (const [limb, geometry] of dress(look, models)) {
-        for (const joint of WORN_ON[limb]) {
-          layers.push({ geometry, bone: this.bones.indexOf(figure.bones[joint] as THREE.Bone) });
-        }
-      }
-      for (const thing of new Set(day.pieces.flatMap(({ with: held }) => held ?? []))) {
-        const bone = this.bone(figure.bones.root);
-        this.wear(layers, models, `walker-${thing}`, bone);
-        this.hold(figure, thing, bone);
-      }
+      const things = new Set(day.pieces.flatMap(({ with: held }) => held ?? []));
+      this.dressed(layers, models, figure, look, things);
     }
     for (const follower of inTown(FOLLOWERS, town, isThin)) {
       const day = days.get(follower.after);
-      if (!day || !follower.model) continue;
+      if (!day) continue;
       const stand = (hour: number): WalkerStand => followerAt(follower, day, hour);
       const figure = this.begin(follower.id, follower.size ?? 1, stand);
-      this.wear(layers, models, follower.model, figure.bones.root);
+      const { model, look, rides, beside } = follower;
+      if (model) this.wear(layers, models, model, figure.bones.root);
+      // One ladder is enough for two.
+      const things = new Set(rides?.with && rides.with !== 'ladder' ? [rides.with] : []);
+      if (look) this.dressed(layers, models, figure, look, things);
+      const first = this.figures.find(({ id }) => id === follower.after);
+      if (!rides || !first) continue;
+      first.isLong = true;
+      figure.on = { figure: first, ahead: beside[0], aside: beside[1], up: rides.up };
     }
     this.mesh = new THREE.SkinnedMesh(joined(layers), material);
     this.mesh.castShadow = true;
@@ -196,6 +216,27 @@ class Crowd {
     return bone;
   }
 
+  /** Gives somebody their clothes, and whatever they hold in the course of the day. */
+  private dressed(
+    layers: Layer[],
+    models: ModelLibrary,
+    figure: Figure,
+    look: CharacterLook,
+    things: ReadonlySet<WalkerThing>,
+  ): void {
+    this.joints(figure, buildOf(look));
+    for (const [limb, geometry] of dress(look, models)) {
+      for (const joint of WORN_ON[limb]) {
+        layers.push({ geometry, bone: this.bones.indexOf(figure.bones[joint] as THREE.Bone) });
+      }
+    }
+    for (const thing of things) {
+      const bone = this.bone(figure.bones.root);
+      this.wear(layers, models, `walker-${thing}`, bone);
+      this.hold(figure, thing, bone);
+    }
+  }
+
   private begin(id: string, size: number, stand: Figure['stand']): Figure {
     const root = this.bone();
     const figure: Figure = {
@@ -208,6 +249,9 @@ class Crowd {
       headYaw: 0,
       noddedAt: Number.NEGATIVE_INFINITY,
       offset: this.figures.length * 1.7,
+      glides: false,
+      isAfloat: false,
+      isLong: false,
     };
     this.figures.push(figure);
     return figure;
@@ -237,6 +281,9 @@ class Crowd {
     } else if (id === 'yoke') {
       bones.torso?.add(bone);
       bone.position.set(0, ON_SHOULDERS.y, ON_SHOULDERS.z);
+    } else if (id === 'ladder') {
+      bones.torso?.add(bone);
+      bone.position.set(ON_ONE_SHOULDER.x, ON_ONE_SHOULDER.y, 0);
     } else if (id !== 'net') {
       bones.elbowR?.add(bone);
       bone.position.set(0, -ARM, 0);
@@ -271,17 +318,35 @@ class Crowd {
       figure.facing =
         figure.facing === undefined
           ? stand.facing
-          : towards(figure.facing, stand.facing, 1 - Math.exp(-BODY_RATE * delta));
+          : towards(
+              figure.facing,
+              stand.facing,
+              1 - Math.exp(-(figure.isLong ? LONG_RATE : BODY_RATE) * delta),
+            );
       const { x, z } = root.position;
       const trails =
         !bones.hips && Math.hypot(stand.x - x, stand.z - z) < TRAILS.within
           ? 1 - Math.exp(-TRAILS.rate * delta)
           : 1;
       root.position.set(x + (stand.x - x) * trails, stand.y, z + (stand.z - z) * trails);
+      const { on } = figure;
+      if (on) {
+        // As the raft or the ladder has turned so far, and not as it will have.
+        const { facing: way = 0, bones: theirs } = on.figure;
+        const [s, c] = [Math.sin(way), Math.cos(way)];
+        const { x: ox, y: oy, z: oz } = theirs.root.position;
+        root.position.set(
+          ox + s * on.ahead + c * on.aside,
+          oy + on.up,
+          oz + c * on.ahead - s * on.aside,
+        );
+        figure.facing = way;
+      }
       root.rotation.y = figure.facing;
       root.scale.setScalar(size);
-      this.place.makeTranslation(stand.x, stand.y + 0.03, stand.z);
+      this.place.makeTranslation(root.position.x, root.position.y + 0.03, root.position.z);
       if (bones.hips) this.patches.setMatrixAt(i, this.place);
+      else if (figure.isAfloat) root.position.y += Math.sin(seconds * 1.1) * 0.025;
       else if (stand.doing === 'walk' && figure.id !== 'snail') {
         // A gull runs in small hops, and leaves are never quite down. A snail is.
         root.position.y += Math.abs(Math.sin((seconds + figure.offset) * 11)) * 0.07;
@@ -290,7 +355,10 @@ class Crowd {
         this.patches.setMatrixAt(i, this.place.makeScale(0, 0, 0));
         return;
       }
-      const pose = walkerPose(stand, size, figure.offset);
+      const pose = walkerPose(stand, size, figure.offset, {
+        glides: figure.glides,
+        breath: seconds % BREATH,
+      });
       this.greet(figure, stand, pose, seconds, delta, player);
       apply(bones, pose);
       this.carry(figure, stand, pose, seconds);
@@ -326,7 +394,7 @@ class Crowd {
   private carry(figure: Figure, stand: WalkerStand, pose: Pose, seconds: number): void {
     for (const { id, bone } of figure.things) {
       bone.scale.setScalar(stand.with === id ? 1 : 0);
-      if (stand.with !== id || isInArms(id) || id === 'net' || id === 'yoke') continue;
+      if (stand.with !== id || isInArms(id) || GROUNDED.includes(id)) continue;
       const upright = pose.armRSwing + pose.armRElbow - pose.lean;
       const swings = Math.sin(((seconds + figure.offset) / 1.5) * Math.PI * 2);
       if (id === 'broom') {
@@ -335,6 +403,9 @@ class Crowd {
         bone.rotation.set(upright - (sweeps ? 0.3 : 0), 0, sweeps ? swings * 0.3 : 0);
       } else if (id === 'lead') {
         bone.rotation.set(upright, 0, 0);
+      } else if (id === 'pole' || id === 'lighter') {
+        const isUsed = stand.doing === id || stand.doing === 'light';
+        bone.rotation.set(upright + (isUsed ? 0.22 : -0.12), 0, 0);
       } else {
         // A rod is carried over the shoulder, and held out over the water.
         bone.rotation.set(upright + (stand.doing === 'fish' ? 0.85 : -0.35), 0, 0);
@@ -424,7 +495,9 @@ export class WalkersShow {
   private readonly material = new ToonMaterial({ vertexColors: true });
   private readonly towns = [...new Set(WALKERS.map(({ town }) => town))].flatMap((id) => {
     const middle = middleOf(id);
-    return middle ? [{ id, ...middle }] : [];
+    if (!middle) return [];
+    const { x, z, radius } = middle;
+    return [{ id, x, z, within: Math.max(COMES_WITHIN, radius) }];
   });
   private crowd: Crowd | undefined;
 
@@ -440,9 +513,9 @@ export class WalkersShow {
   }
 
   update({ hour, seconds, delta, player, isThin, casts }: WalkersNow): void {
-    const near = this.towns.find(({ id, x, z }) => {
-      const within = this.crowd?.town === id ? GOES_BEYOND : COMES_WITHIN;
-      return Math.hypot(player.x - x, player.z - z) < within;
+    const near = this.towns.find(({ id, x, z, within }) => {
+      const more = this.crowd?.town === id ? GOES_BEYOND : 0;
+      return Math.hypot(player.x - x, player.z - z) < within + more;
     });
     if (this.crowd && (this.crowd.town !== near?.id || this.crowd.isThin !== isThin)) {
       this.crowd.dispose();

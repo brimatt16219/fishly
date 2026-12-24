@@ -16,6 +16,7 @@ import {
 } from './reel.ts';
 import { playReel, playWithoutSteering } from './reelBot.ts';
 import {
+  isHungry,
   keptAfterCatch,
   keptAfterLoss,
   nothingKept,
@@ -150,21 +151,25 @@ describe('saved hearts', () => {
 
 describe('the abilities of rods', () => {
   const able = RODS.filter(({ gives }) => {
-    const { beat, heat, hearts, falls, helper, byBait, grows, leaves } = gives ?? {};
-    return [beat, heat, hearts, falls, helper, byBait, grows, leaves].some((one) => one);
+    const { beat, heat, hearts, falls, helper, byBait, grows, leaves, cup } = gives ?? {};
+    return [beat, heat, hearts, falls, helper, byBait, grows, leaves, cup].some((one) => one);
   });
 
-  it('are eight, one to a rod', () => {
+  it('are one to a rod, and four are from the trials', () => {
     expect(able.map(({ id }) => id).sort()).toEqual(
       [
         'all-thumbs-rod',
+        'borrowed-reed-rod',
         'cradlerail-rod',
+        'eighth-cup-rod',
         'gullwake-rod',
         'hundredheat-rod',
+        'latelight-rod',
         'manyhands-rod',
         'moonrake-rod',
         'mothwing-rod',
         'reefheart-rod',
+        'snooze-rod',
       ].sort(),
     );
   });
@@ -296,6 +301,17 @@ describe('what a rod remembers', () => {
     expect(luck(2)).toBe(60);
     expect(luck(3)).toBe(64);
     expect(luck(99)).toBe(70);
+  });
+
+  it('fills a cup with eight fish, and drinks it with the next one that comes up', () => {
+    const gives = givesOf('eighth-cup-rod');
+    const heavier = (meals: number) =>
+      gearWith('eighth-cup-rod', { kept: { ...NOTHING_KEPT, meals } }).heavier;
+    expect([0, 7, 8].map(heavier)).toEqual([1, 1, gives.cup?.heavier]);
+    expect([0, 7, 8].map((meals) => isHungry(gives, meals))).toEqual([true, true, false]);
+    const after = (meals: number) =>
+      keptAfterCatch({ ...NOTHING_KEPT, meals }, gives, { clean: true }).kept.meals;
+    expect([0, 7, 8].map(after)).toEqual([0, 7, 0]);
   });
 
   it('is written down and read again, whatever is in the way', () => {

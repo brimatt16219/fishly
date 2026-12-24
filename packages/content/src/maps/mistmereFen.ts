@@ -285,6 +285,8 @@ const THINGS: readonly Row[] = [
 
 /** Small things that show somebody was here a moment ago. Nobody explains them. */
 const ODDMENTS: readonly Row[] = [
+  // A window that nobody can account for (task 5.116.1).
+  ['lally-wall', 29.4, 0.6, -16.2, 45],
   ['fen-oddment', 43.7, 0.7, 36.6, 45, 0],
   ['fen-oddment', 19.5, 0.12, 24.6, 20, 1],
   ['fen-oddment', 20.7, 0.78, 29.9, 30, 2],
@@ -808,6 +810,7 @@ export const MISTMERE_FEN = {
 /** Models only the Fen has that stand in a player's way. */
 export const MISTMERE_FEN_BLOCKING: Readonly<Record<string, number>> = {
   ...HIGH_MOSS_BLOCKING,
+  'lally-wall': 1,
   'bell-stairhead': 0.9,
   belfry: 1,
   'sunk-roof': 1,

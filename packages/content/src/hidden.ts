@@ -1,6 +1,7 @@
 import { BELLOWS_HATCH } from './bellows.ts';
 import { CALDERA_HIDDEN, CALDERA_TITLES } from './calderaQuests.ts';
 import { CAVE_HIDDEN } from './caves.ts';
+import { FAR_TOWN_TITLES } from './farTownErrands.ts';
 import { FROST_TITLES } from './frostGear.ts';
 import { FROST_HIDDEN, FROST_PLACE_TITLES } from './frostQuests.ts';
 import { HUNT_TITLES } from './huntGear.ts';
@@ -199,6 +200,7 @@ export const TITLES: readonly Title[] = [
   ...HUNT_TITLES,
   ...NOTICING_TITLES,
   ...TOWN_TITLES,
+  ...FAR_TOWN_TITLES,
   ...LOOKOUT_TITLES,
   ...LEVEL_TITLES,
   ...CREW_TITLES,

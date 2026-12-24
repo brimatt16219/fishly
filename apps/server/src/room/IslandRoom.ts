@@ -62,6 +62,7 @@ import {
   chartOf,
   chestStock,
   chestWithKey,
+  comesNow,
   DAWN_HOUR,
   type Deeds,
   DREAMS_RECORD,
@@ -158,6 +159,7 @@ import {
   savedLook,
   seasonAt,
   settledGuide,
+  startTrial,
   startWeather,
   streamSeed,
   type Thing,
@@ -1425,7 +1427,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         const lying = whole.hunt ? undefined : this.rodWorks.at(x, z);
         if (lying) {
           whole.wait = Math.min(whole.wait ?? 1, lying.wait);
-          whole.gift = lying.coat;
+          if (lying.coat) whole.gift = lying.coat;
         }
         return { ...whole, ...this.passerFor(id, whole, x, z), ...this.aboutFor(whole, x, z) };
       },
@@ -5413,7 +5415,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     }
     const past = this.bell.rings(seconds()) ? pastFolk : [];
     const there = [...townsfolk.people, ...past].find(({ id }) => id === person);
-    return there !== undefined && this.stands(seat, whereNow(there, seat.quests.done), there.reach);
+    if (!there) return false;
+    const { hour, weather } = this.state;
+    if (!comesNow(there, { time: timeOfDay(hour), weather })) return false;
+    return this.stands(seat, whereNow(there, seat.quests.done), there.reach);
   }
 
   /** Does what a quest request asks, or gives the reason it cannot. */
@@ -5486,6 +5491,24 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         if (kept) this.write(seat, (store, who) => store.setQuest(who, kept));
         if (told.as === 'won') this.quest(seat, { type: 'persuaded', person }, request.quest);
         return undefined;
+      }
+      case 'try': {
+        const { quest } = request;
+        const trial = quests.trialOf(quest);
+        if (!trial) return 'unknown';
+        const { task, hangs } = trial;
+        const { person, rod } = task;
+        if (!this.standsBy(seat, person)) return 'away';
+        if (rod !== undefined && seat.host.rodInHand.id !== rod) return 'rod';
+        const begun = seat.host.trial(
+          quest,
+          () => startTrial(content, task),
+          (as) => {
+            // Only the step in hand can end, so a trial passed twice pays once.
+            if (hangs && as === 'passed') this.quest(seat, { type: 'passed', person }, quest);
+          },
+        );
+        return begun ? undefined : 'busy';
       }
       case 'tell': {
         const task = quests.between(request.quest, request.part);

@@ -309,7 +309,7 @@ export { RAIN_IDS } from './templeTypes.ts';
 export { lookId, THING_KINDS, TIER_IDS, TIERS, type TieredKind, type TierId } from './tiers.ts';
 export { tierOf, tierOfLook } from './tierTable.ts';
 export { CAPS, type CapRules, type SinkingCap } from './toadstools.ts';
-export { FOLLOWERS, INNS, innOf, KNOWERS, WALKERS } from './townLife.ts';
+export { CAMPS, FOLLOWERS, INNS, innOf, KNOWERS, WALKERS } from './townLife.ts';
 export { TOWNS } from './towns.ts';
 export { TOWNSFOLK } from './townsfolk.ts';
 export type * from './townTypes.ts';
@@ -390,6 +390,7 @@ export type {
   Mooring,
   NoticeRules,
   OrdinaryWeather,
+  PaperMove,
   PartTask,
   Passage,
   PersuadeAnswer,
@@ -431,6 +432,9 @@ export type {
   Title,
   TownsfolkRules,
   Townsperson,
+  Trial,
+  TrialRule,
+  TrialTask,
   VariantLook,
   VariantRules,
   Way,

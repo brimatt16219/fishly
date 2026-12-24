@@ -53,14 +53,15 @@ import {
   type Deeds,
   deedFor,
   earnProgress,
+  eats,
   type FishVariant,
   type HookIndex,
+  isHungry,
   isNews,
   isSpecial,
   MOST_BAIT,
   type NetRequest,
   fishName as nameOf,
-  rodGrowth,
   sellable,
   type TrapRequest,
   type TrapView,
@@ -208,6 +209,8 @@ export interface BagPanelOptions {
   rodInUse: () => string | undefined;
   /** What the rod in hand remembers, if it does, and giving it a fish to eat. */
   rodKept: () => RodKept | undefined;
+  /** The rods whose exam is passed, by id. */
+  gilded?: () => readonly string[];
   feedRod: (itemId: string) => void;
   /** The player's level, which some baits and the charm slots wait for. */
   level: () => number;
@@ -882,6 +885,7 @@ export class BagPanel extends ListPanel {
     const key = rod.id;
     const art = { art: rod.id, draw: this.modelCell(() => this.options.rod(rod.id), ROD_PICTURE) };
     // What it does before what is told of it: a row has room for little.
+    const gilded = this.options.gilded?.().includes(rod.id) === true;
     const does = [
       rodLine(rod),
       ...rodCoatWords(rod),
@@ -893,9 +897,10 @@ export class BagPanel extends ListPanel {
       const use = (): void => this.options.equip(rod.id);
       const inUse = this.options.rodInUse() === rod.id;
       const kept = inUse ? this.options.rodKept() : undefined;
+      if (gilded) does.unshift('Gilded: its exam is passed');
       const buttons = [this.useButton(rod.name, inUse, use)];
-      const eats = kept && rod.gives?.grows?.coat;
-      const hungry = eats && rodGrowth(rod.gives ?? {}, kept.meals).next !== undefined;
+      const { gives = {} } = rod;
+      const hungry = kept !== undefined && eats(gives) && isHungry(gives, kept.meals);
       const meal = nextMeal(rod.gives, kept, bag.fish);
       if (hungry) {
         const feed = this.button('Feed', () => {
@@ -909,7 +914,7 @@ export class BagPanel extends ListPanel {
         key,
         name: rod.name,
         details: [
-          ...(hungry ? [mealWords(meal, eats)] : []),
+          ...(hungry ? [mealWords(meal, gives.grows?.coat)] : []),
           ...(kept ? keptWords(rod, kept) : []),
           ...does,
         ],

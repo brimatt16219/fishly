@@ -10,6 +10,8 @@ import type { CharacterLook, Place } from './types.ts';
 
 /** The inn of a town, and the bed in it that is anybody's who sleeps there. */
 export interface Inn {
+  /** What is saved of a player who sleeps there: the town's own id, or that of a camp. */
+  id: string;
   town: TownId;
   name: string;
   /** Who keeps it, by id. */
@@ -61,6 +63,11 @@ export const WALKER_ACTS = [
   'nod',
   'play',
   'sit',
+  // Jumps each time the giant of Emberjaw breathes in.
+  'breath',
+  'ears',
+  'pole',
+  'light',
 ] as const;
 export type WalkerAct = (typeof WALKER_ACTS)[number];
 
@@ -74,6 +81,11 @@ export const WALKER_THINGS = [
   'net',
   'yoke',
   'lead',
+  'reeds',
+  'ladder',
+  'stones',
+  'lighter',
+  'pole',
 ] as const;
 export type WalkerThing = (typeof WALKER_THINGS)[number];
 
@@ -111,13 +123,17 @@ export interface Walker {
   /** Times a grown person's size: 0.66 is a child. */
   size?: number;
   /** A model in place of a person, such as a gull, which slides along instead of walking. */
-  model?: 'gull' | 'walker-leaves' | 'walker-snail';
+  model?: 'gull' | 'walker-leaves' | 'walker-snail' | 'walker-raft';
   /** How fast they go, in metres a second. */
   speed: number;
   /** The parts of their day, by the hour each begins. The last goes on until the first of the next day. */
   day: readonly WalkerStretch[];
   /** Left out where drawing is dear, on low quality. */
   spare?: true;
+  /** On the water, where nobody can walk. */
+  afloat?: true;
+  /** On ice: they slide, with one foot after the other. */
+  glides?: true;
 }
 
 /** Something that goes where a walker went, or is about to: so many seconds behind, or before with a minus. */
@@ -127,4 +143,6 @@ export interface Follower extends Omit<Walker, 'day' | 'speed'> {
   lags: readonly { from: number; seconds: number }[];
   /** Metres ahead of that spot and to its left, so as not to be underfoot. */
   beside: readonly [ahead: number, aside: number];
+  /** Goes stiffly with whoever it follows, as on one raft or under one ladder, and so many metres higher. */
+  rides?: { up: number; act?: WalkerAct; with?: WalkerThing };
 }

@@ -288,7 +288,7 @@ function layOut({
     for (const [weather, often] of SHARES[HALF_OF[time]]) {
       const sky = weatherKind(CONTENT.weather, weather);
       const gear = gearIn(rod, loadout, { area: area.id, time, sky });
-      if (gear.leaves) gear.coats.push({ from: 'rod', ...gear.leaves.coat });
+      if (gear.leaves?.coat) gear.coats.push({ from: 'rod', ...gear.leaves.coat });
       const held = heldAs(gear.stats, gear);
       // A second fish, or the same one again, is worth what the first is, and takes no time of its own.
       const more = 1 + gear.second + gear.again;

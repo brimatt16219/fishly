@@ -135,7 +135,7 @@ import { CRUST } from './slagwaterCut.ts';
 import { SOCIAL } from './social.ts';
 import { STOPCLOCK } from './stopclock.ts';
 import { TEMPLE } from './temple.ts';
-import { FOLLOWERS, INNS, KNOWERS, WALKERS } from './townLife.ts';
+import { CAMPS, FOLLOWERS, INNS, KNOWERS, WALKERS } from './townLife.ts';
 import { TOWNS } from './towns.ts';
 import { TOWNSFOLK } from './townsfolk.ts';
 import { NETS, TRAPS } from './traps.ts';
@@ -340,6 +340,7 @@ export const CONTENT: Content = {
   jobs: JOBS,
   post: POST,
   inns: INNS,
+  camps: CAMPS,
   knowers: KNOWERS,
   walkers: WALKERS,
   followers: FOLLOWERS,

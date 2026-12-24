@@ -158,12 +158,26 @@ describe('what the room has said of quests', () => {
     const { log, player, tell } = page();
     tell([]);
     const offered = () => log.offers().map(({ id }) => id);
-    expect(offered()).toEqual(QUESTS.filter(({ needs }) => !needs).map(({ id }) => id));
+    expect(offered()).toEqual(
+      QUESTS.filter(({ needs, exams }) => !needs && !exams).map(({ id }) => id),
+    );
     player.level = questOf('the-old-watchers').needs?.level ?? 0;
     expect(offered()).toContain('the-old-watchers');
     tell([at('supper-for-six'), finished('the-old-watchers')]);
     expect(offered()).not.toContain('supper-for-six');
     expect(offered()).not.toContain('the-old-watchers');
+  });
+
+  it('offers an exam to whoever has the rod, and a passed trial again for nothing', () => {
+    const { log, player, tell } = page();
+    Object.assign(player, { rods: ['driftwood-rod'] });
+    tell([]);
+    expect(log.offers().flatMap(({ exams }) => exams ?? [])).toEqual(['driftwood-rod']);
+    tell([at('exam-driftwood', 1)]);
+    expect(log.passedWith('pip')).toEqual([]);
+    tell([finished('exam-driftwood')]);
+    expect(log.passedWith('pip').map(({ quest }) => quest.id)).toEqual(['exam-driftwood']);
+    expect(log.passedWith('bascombe')).toEqual([]);
   });
 
   it('offers a quest that waits for a landing once the place is on the chart', () => {
@@ -542,7 +556,10 @@ describe('where the followed quest leads', () => {
               ? [fish('dock-sprat', { coat: 'mossback' }), fish(fromTheCaldera)]
               : [];
         // Fish are wherever they bite, for a hook or for the bird, and days go by everywhere.
-        const isSaid = !hidden && !['catch', 'dive', 'wait'].includes(task.by);
+        const anywhere = (one: { by: string }) => ['catch', 'dive', 'wait'].includes(one.by);
+        const isSaid =
+          !hidden &&
+          !(task.by === 'gather' ? task.parts.every((p) => anywhere(p.task)) : anywhere(task));
         expect(leads(at(id, step), QUAY, bag) !== undefined, `${id}, step ${step}`).toBe(isSaid);
       });
     }
@@ -556,6 +573,26 @@ describe('what is there only while the spirit bell rings', () => {
     const news = one.tell([record]);
     return { ...one, news };
   };
+
+  it('says when a thing that comes a little after the stroke has come', () => {
+    const quest = 'the-one-who-is-not-there';
+    const { bell = never('bell') } = taskOf(quest, 3, 'find');
+    let since: number | undefined;
+    const { log, tell } = page(quest, { bell: { since: () => since, rope: ROPE } });
+    tell([at(quest, 3)]);
+    for (const [now, waits] of [
+      [undefined, true],
+      [0, true],
+      [bell, false],
+    ] as const) {
+      since = now;
+      expect(log.waitsForBell()).toBe(waits);
+      expect(log.things().some(({ open }) => open)).toBe(!waits);
+    }
+    tell([at(quest, 4)]);
+    since = undefined;
+    expect(log.waitsForBell()).toBe(false);
+  });
 
   it('leads to the bell first, and then to the place', () => {
     const card = at('the-second-bell', 1);

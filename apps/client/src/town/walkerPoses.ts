@@ -5,7 +5,7 @@ import { type Pose, poseOf } from '../character/pose';
 /** How somebody who goes about their day holds themselves, by what they are at. Plain functions of time, as all animation is. */
 
 /** What is held before the chest in both arms. The rest is in the right hand, or on the ground before them. */
-const IN_ARMS: readonly string[] = ['crate', 'tray', 'basket'];
+const IN_ARMS: readonly string[] = ['crate', 'tray', 'basket', 'reeds', 'stones'];
 export const isInArms = (thing: string | undefined): boolean =>
   thing !== undefined && IN_ARMS.includes(thing);
 
@@ -27,6 +27,8 @@ const YOKED = {
   armLOut: 0.75,
   armROut: 0.75,
 } as const;
+/** A hand up on what lies along the right shoulder. */
+const SHOULDERED = { armRSwing: 0.85, armRElbow: 1.95, armROut: 0.1 } as const;
 /** How far below a standing hip somebody sits on a box, in metres. */
 const SITS = -0.25;
 const SEATED = {
@@ -41,16 +43,45 @@ const TURN = Math.PI * 2;
 const wave = (seconds: number, takes: number): number => Math.sin((seconds / takes) * TURN);
 const bump = (t: number): number => Math.sin(Math.min(1, Math.max(0, t)) * Math.PI);
 
+const heldAs = (thing: string | undefined): Partial<Pose> => {
+  if (isInArms(thing)) return HOLDS;
+  if (thing === 'yoke') return YOKED;
+  return thing === 'ladder' ? SHOULDERED : {};
+};
+/** Metres somebody goes on their one skate from push to push. */
+const GLIDE = 3.4;
+
 /** `offset` has two who do the same thing not do it in step. */
 export function walkerPose(
   { doing, since, gone, with: thing }: Pick<WalkerStand, 'doing' | 'since' | 'gone' | 'with'>,
   size: number,
   offset: number,
+  /** Whether they are on skates, and how many seconds ago the sleeper of the caldera began to breathe in. */
+  { glides = false, breath: drawn = 1 }: { glides?: boolean; breath?: number } = {},
 ): Pose {
-  const held = isInArms(thing) ? HOLDS : thing === 'yoke' ? YOKED : {};
+  const held = heldAs(thing);
   const breath = wave(since + offset, 3.6);
   switch (doing) {
     case 'walk': {
+      if (glides) {
+        // Pushes with the boot, and then holds it up behind for as long as it lasts.
+        const t = (gone % GLIDE) / GLIDE;
+        const push = bump(t / 0.3);
+        const lifts = Math.min(1, Math.max(0, (t - 0.25) / 0.15));
+        return poseOf({
+          lean: 0.22 + push * 0.1,
+          bob: -0.05 - push * 0.05,
+          legLSwing: 0.22,
+          legLKnee: 0.4,
+          legRSwing: push * 0.35 - lifts * 0.75,
+          legRKnee: 0.25 + lifts * 0.6,
+          armLSwing: push * 0.6,
+          armRSwing: -push * 0.4,
+          armLOut: 0.5 + lifts * 0.55,
+          armROut: 0.5 + lifts * 0.55,
+          headPitch: -0.1,
+        });
+      }
       const pose = walkPose(gone / (STRIDE_METRES * size));
       // Nobody of these carries a rod before them, as the players' walk has it.
       const arm = thing
@@ -172,6 +203,60 @@ export function walkerPose(
         headPitch: -0.2,
       });
     }
+    case 'breath': {
+      // All ready for it, and up the moment he draws it in.
+      const jump = bump((drawn - (offset % 1) * 0.5) / 0.65);
+      const ready = drawn > 7 ? (drawn - 7) / 2 : 0;
+      return poseOf({
+        bob: jump * 0.42 - ready * 0.09,
+        armLSwing: jump * 2.4 - ready * 0.5,
+        armRSwing: jump * 2.4 - ready * 0.5,
+        armLOut: 0.15 + jump * 0.4,
+        armROut: 0.15 + jump * 0.4,
+        legLSwing: ready * 0.4,
+        legRSwing: ready * 0.4,
+        legLKnee: ready * 0.75,
+        legRKnee: ready * 0.75,
+        lean: ready * 0.25,
+      });
+    }
+    case 'ears':
+      // A finger in each, on top of what is in them already.
+      return poseOf({
+        bob: breath * 0.01,
+        lean: 0.06,
+        headPitch: 0.12,
+        headYaw: wave(since + offset, 5) * 0.22,
+        armLSwing: 1.55,
+        armRSwing: 1.55,
+        armLElbow: 2.1,
+        armRElbow: 2.1,
+        armLOut: 0.35,
+        armROut: 0.35,
+      });
+    case 'pole': {
+      const push = (1 + wave(since + offset, 3.2)) / 2;
+      return poseOf({
+        lean: 0.08 + push * 0.2,
+        armRSwing: 1.15 - push * 0.35,
+        armRElbow: 0.75 - push * 0.3,
+        armLSwing: 0.95 - push * 0.35,
+        armLElbow: 0.95 - push * 0.3,
+        armLOut: -0.25,
+        legLSwing: 0.22,
+        legRSwing: -0.22,
+        headPitch: -0.05,
+      });
+    }
+    case 'light':
+      return poseOf({
+        bob: breath * 0.01,
+        armRSwing: 1.5 + breath * 0.05,
+        armRElbow: 0.35,
+        armLOut: 0.09,
+        armLElbow: 0.12,
+        headPitch: -0.28,
+      });
     case 'lift': {
       const down = bump(since / 3);
       return poseOf({

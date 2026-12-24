@@ -1,6 +1,7 @@
 import { CAVE_DOORS } from '../insides/caveInsides.ts';
 import { LOW_DOOR } from '../insides/quayInsides.ts';
 import { LAMP_ROUND } from '../lamps.ts';
+import { CAMP_BLOCKING } from './campThings.ts';
 import { INN_BLOCKING } from './innThings.ts';
 import { POST_BLOCKING, postThings } from './postThings.ts';
 import { LAWN, type Row } from './rows.ts';
@@ -35,6 +36,7 @@ export const QUAY_BLOCKING: Readonly<Record<string, number>> = {
   'rods-door': 1,
   ...POST_BLOCKING,
   ...INN_BLOCKING,
+  ...CAMP_BLOCKING,
 };
 
 /** Two marks out in the bay, one red and one green, that a boat comes in between. */

@@ -111,11 +111,12 @@ describe('the errands of the Caldera', () => {
       ),
     );
   };
-  // The deeds for its rods (`deeds.test.ts`) and what is behind his doors (`insides.test.ts`) have tests of their own.
+  // The trial and the exams (`trial.test.ts`), the deeds for its rods (`deeds.test.ts`) and what is behind his doors (`insides.test.ts`) have tests of their own.
   const own = QUESTS.filter(
-    ({ id, giver, opens }) =>
+    ({ id, giver, opens, exams }) =>
       opens === undefined &&
-      id !== 'one-giant-lower-front' &&
+      exams === undefined &&
+      !['one-giant-lower-front', 'when-the-hammer-falls'].includes(id) &&
       ['tam', 'maud', 'ysolt', 'posy', 'barnaby'].includes(giver),
   );
 

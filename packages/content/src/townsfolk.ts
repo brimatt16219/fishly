@@ -1,6 +1,8 @@
 import { EMBERJAW_FOLK } from './caldera.ts';
 import { CORAL_TOWNSFOLK } from './coralTown.ts';
+import { FEN_TOWNSFOLK } from './fenTown.ts';
 import { FROST_FOLK } from './frostFolk.ts';
+import { FROST_TOWNSFOLK } from './frostTown.ts';
 import { INN_FOLK } from './innFolk.ts';
 import { CUP_FOLK } from './insides/coralTale.ts';
 import { EAR_FOLK } from './insides/emberTale.ts';
@@ -8,6 +10,7 @@ import { MOSS_FOLK } from './insides/fenTale.ts';
 import { LASH_WITHIN_FOLK } from './insides/lashTale.ts';
 import { QUAY_FOLK } from './insides/quayTale.ts';
 import { UNDERSOLD_FOLK } from './insides/undersoldTale.ts';
+import { JAW_TOWNSFOLK } from './jawTown.ts';
 import { STEPS } from './maps/coralSteps.ts';
 import { BANK } from './maps/mistmereFen.ts';
 import { CLIFF, DECK, LAWN, ROCK, SAND, TERRACE } from './maps/rows.ts';
@@ -1221,6 +1224,9 @@ export const TOWNSFOLK: TownsfolkRules = {
     ...TRADE_FOLK,
     ...QUAY_TOWNSFOLK,
     ...CORAL_TOWNSFOLK,
+    ...FEN_TOWNSFOLK,
+    ...JAW_TOWNSFOLK,
+    ...FROST_TOWNSFOLK,
     ...INN_FOLK,
     ...(globalThis.__FISHLY_PROVING__ ? provingFolk() : []),
   ],

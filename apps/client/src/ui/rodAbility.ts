@@ -2,7 +2,9 @@ import { FISH, type GearGives, type Rod, type RodKept, VARIANTS } from '@fishly/
 import {
   type BagFish,
   chillStats,
+  eats,
   heatOf,
+  isHungry,
   leavesOn,
   type ReelSetup,
   type ReelState,
@@ -13,7 +15,7 @@ import {
 import { formatWeight } from '../fishing/format';
 import { statWords } from './givesWords';
 import { coins } from './ListPanel';
-import { CREAM, DARK, GOLD, GREEN, LIFT, ORANGE, PINK } from './palette';
+import { BLUE, CREAM, DARK, GOLD, GREEN, LIFT, ORANGE, PINK } from './palette';
 import { blank, fill, overlay, type Sprite, stamp } from './pixelArt';
 
 /*
@@ -22,7 +24,18 @@ import { blank, fill, overlay, type Sprite, stamp } from './pixelArt';
  * small things under the reel bar for whatever is counted.
  */
 
-export type PipKind = 'heart' | 'flame' | 'gull' | 'moon' | 'thumb' | 'leaf' | 'flake';
+export type PipKind =
+  | 'heart'
+  | 'flame'
+  | 'gull'
+  | 'moon'
+  | 'thumb'
+  | 'leaf'
+  | 'flake'
+  | 'cup'
+  | 'plate'
+  | 'hammer'
+  | 'drop';
 export interface Pips {
   kind: PipKind;
   lit: number;
@@ -42,6 +55,10 @@ const PIP_PICTURES: Record<PipKind, { rows: readonly string[]; lit: number }> = 
   moon: { rows: ['.###.', '##...', '#....', '##...', '.###.'], lit: CREAM },
   thumb: { rows: ['.##..', '.##..', '#####', '####.', '####.'], lit: GOLD },
   flake: { rows: ['#.#.#', '.###.', '##.##', '.###.', '#.#.#'], lit: CREAM },
+  cup: { rows: ['#...#', '#####', '#####', '.###.', '..#..'], lit: GOLD },
+  plate: { rows: ['.....', '#####', '#####', '.###.', '.....'], lit: CREAM },
+  hammer: { rows: ['#####', '#####', '..#..', '..#..', '..#..'], lit: ORANGE },
+  drop: { rows: ['..#..', '..#..', '.###.', '#####', '.###.'], lit: BLUE },
   leaf: { rows: ['...##', '.####', '.###.', '####.', '#....'], lit: GREEN },
 };
 const PIP = 5;
@@ -65,7 +82,10 @@ export function pipsOf(
     return { kind: 'leaf', lit: leavesOn(gives.sprouts, kept), of: gives.sprouts.most };
   }
   if (gives.helper) return { kind: 'gull', lit: kept.turns, of: gives.helper.every };
-  if (gives.leaves) return { kind: 'moon', lit: kept.turns, of: gives.leaves.every };
+  if (gives.cup) return { kind: 'cup', lit: kept.meals, of: gives.cup.fish };
+  // One that leaves something each time has nothing to count.
+  if (gives.leaves && gives.leaves.every > 1)
+    return { kind: 'moon', lit: kept.turns, of: gives.leaves.every };
   return undefined;
 }
 
@@ -132,7 +152,7 @@ const times = (count: number, one: string, more: string): string =>
 /** What the rod in hand remembers, in words, for the bag. */
 export function keptWords({ gives }: Pick<Rod, 'gives'>, kept: RodKept): string[] {
   if (!gives) return [];
-  const { hearts, falls, helper, leaves, grows, chill, sprouts } = gives;
+  const { hearts, falls, helper, leaves, grows, chill, sprouts, cup } = gives;
   const words: string[] = [];
   if (sprouts) words.push(`Leaves: ${leavesOn(sprouts, kept)} of ${sprouts.most}`);
   if (hearts) words.push(`Hearts saved: ${kept.hearts} of ${hearts.most}`);
@@ -145,7 +165,14 @@ export function keptWords({ gives }: Pick<Rod, 'gives'>, kept: RodKept): string[
     words.push(`After ${times(kept.falls, 'fish', 'fish')} lost, the next reel starts fuller`);
   }
   const every = turnsNeeded(gives);
-  if (every !== undefined && (helper || leaves)) {
+  if (cup) {
+    words.push(
+      kept.meals >= cup.fish
+        ? 'Full. The next fish comes up heavy, and it is empty again'
+        : `In it: ${kept.meals} of ${cup.fish} fish`,
+    );
+  }
+  if (every !== undefined && every > 1 && (helper || leaves)) {
     words.push(`Clean catches: ${kept.turns} of ${every}`);
   }
   if (grows) {
@@ -163,15 +190,16 @@ export function nextMeal(
   kept: RodKept | undefined,
   fish: readonly BagFish[],
 ): BagFish | undefined {
-  if (!gives?.grows || rodGrowth(gives, kept?.meals ?? 0).next === undefined) return undefined;
-  const { coat } = gives.grows;
+  if (!gives || !eats(gives) || !isHungry(gives, kept?.meals ?? 0)) return undefined;
+  const coat = gives.grows?.coat;
   return fish
     .filter((one) => one.coat === coat && !one.favourite && !one.shiny && !one.blessed)
     .sort((a, b) => a.value - b.value)[0];
 }
 
-export function mealWords(meal: BagFish | undefined, coat: string): string {
-  if (!meal) return `It eats ${coatName(coat)} fish out of your bag, and you have none to spare`;
+export function mealWords(meal: BagFish | undefined, coat: string | undefined): string {
+  const kind = coat === undefined ? 'plain' : coatName(coat);
+  if (!meal) return `It eats ${kind} fish out of your bag, and you have none to spare`;
   const name = FISH.find(({ id }) => id === meal.fishId)?.name ?? 'fish';
   return `Feed it: a ${name}, ${formatWeight(meal.grams)}, worth ${coins(meal.value)}`;
 }

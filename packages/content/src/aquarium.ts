@@ -345,6 +345,27 @@ export const AQUARIUM: AquariumRules = {
     { id: 'bell-tower', name: 'Bell Tower', kind: 'ornament', price: 220_000 },
     { id: 'sleeping-giant', name: 'Sleeping Giant', kind: 'ornament', price: 700_000 },
     {
+      id: 'simmering-pot',
+      name: 'Simmering Pot',
+      kind: 'ornament',
+      price: 0,
+      earn: { by: 'asked', person: 'posset', count: 25 },
+    },
+    {
+      id: 'kipper-line',
+      name: 'A Gentle Warning',
+      kind: 'ornament',
+      price: 0,
+      earn: { by: 'asked', person: 'maud', count: 25 },
+    },
+    {
+      id: 'guest-chair',
+      name: 'Chair for a Guest',
+      kind: 'ornament',
+      price: 0,
+      earn: { by: 'asked', person: 'signe', count: 25 },
+    },
+    {
       id: 'stall-for-one',
       name: 'Stall for One',
       kind: 'ornament',

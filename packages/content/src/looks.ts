@@ -114,6 +114,21 @@ export const LOOKS: LookCatalogue = {
       { id: 'moonhood', name: 'Moon hood', earn: { by: 'cards', cards: 10 } },
       { id: 'boater', name: 'Boater', earn: { by: 'asked', person: 'petra', count: 50 } },
       {
+        id: 'stewpot',
+        name: 'Stewpot',
+        earn: { by: 'asked', person: 'posset', count: 50 },
+      },
+      {
+        id: 'chimneypot',
+        name: 'Chimney pot',
+        earn: { by: 'asked', person: 'maud', count: 50 },
+      },
+      {
+        id: 'snowdrift',
+        name: 'Snowdrift',
+        earn: { by: 'asked', person: 'signe', count: 50 },
+      },
+      {
         id: 'fishbasket',
         name: 'Empty basket',
         earn: { by: 'asked', person: 'marisol', count: 50 },

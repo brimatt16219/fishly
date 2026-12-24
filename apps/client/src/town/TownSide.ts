@@ -1,4 +1,5 @@
 import {
+  CAMPS,
   FISH,
   INNS,
   type Inn,
@@ -32,6 +33,9 @@ const MOST_FISH = 10;
 /** Seconds it is dark for whoever lies down. */
 const SLEEPS = 1.9;
 
+/** Every bed one may begin in. */
+const BEDS: readonly Inn[] = [...INNS, ...CAMPS];
+
 const BEGINS = 'Next time you come, this is where you begin.';
 
 const PROBLEMS = {
@@ -58,7 +62,7 @@ export interface TownSideOptions {
 /** The page's side of the large towns' inns, and of whoever knows it all there. */
 export class TownSide {
   private readonly options: TownSideOptions;
-  /** The town the player's bed is in, as the room has it. */
+  /** The inn or the camp the player's bed is in, as the room has it. */
   private bed: string | null = null;
   /** Where it was before the player asked for another, until the room has answered. */
   private bedBefore: string | null = null;
@@ -76,7 +80,7 @@ export class TownSide {
 
   /** The button by each bed. */
   get uses(): { label: string; places: readonly Place[]; use: () => void }[] {
-    return INNS.map(({ town, bed }) => ({
+    return BEDS.map(({ id: town, bed }) => ({
       label: 'Go to bed',
       places: [bed],
       use: () => {
@@ -119,7 +123,7 @@ export class TownSide {
 
   /** What else there is to bring up with somebody of a town, besides quests and fish. */
   extras({ id }: Townsperson): TalkExtra[] {
-    const inn = INNS.find(({ person }) => person === id);
+    const inn = BEDS.find(({ person }) => person === id);
     if (inn) return [this.askForBed(inn)];
     const knower = KNOWERS.find(({ person }) => person === id);
     if (!knower) return [];
@@ -130,7 +134,7 @@ export class TownSide {
     ];
   }
 
-  private askForBed({ town, gives, has }: Inn): TalkExtra {
+  private askForBed({ id: town, gives, has }: Inn): TalkExtra {
     if (this.bed === town) return { label: 'Is my bed made?', say: () => ({ lines: [has] }) };
     return {
       label: 'A bed, please',

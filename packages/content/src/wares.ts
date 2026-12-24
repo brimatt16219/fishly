@@ -1,4 +1,6 @@
+import { besideStores, storesAt } from './camps.ts';
 import { HAZARDS } from './hazards.ts';
+import type { CampId } from './maps/campThings.ts';
 import { SHOPS } from './shops.ts';
 import { MARKET } from './undersold.ts';
 
@@ -71,6 +73,14 @@ const bait = (id: string, x: number, z: number, on: string): Ware => ({
   on,
 });
 
+/** One at each end of the counter of a camp. */
+const ENDS = [-1.3, 1.3] as const;
+const campBait = (id: CampId, ...baits: readonly [string, string]): Ware[] =>
+  ENDS.map((along, i) => {
+    const { x, z } = besideStores(id, along);
+    return bait(baits[i] ?? '', x, z, i === 0 ? 'bit-bucket' : 'bit-jar');
+  });
+
 /**
  * Those who sell bait and nothing else, in the order of `SHOPS.baitShops`.
  * Things stand where nobody can walk or at the very edge of it, by the maps
@@ -90,6 +100,9 @@ const BAIT_STALLS: readonly (readonly Ware[])[] = [
   [bait('peeler-crab', 0.35, 1.45, 'bit-basket'), bait('eel-strip', 0.75, 2.05, 'bit-bucket')],
   // On the quay of Mistmere Fen.
   [bait('glow-grub', -0.5, -0.9, 'bit-jar'), bait('bloodmoon-leech', 0.2, -0.9, 'bit-jar')],
+  // At the second hut, for the lake; and at the last camp, for the sky.
+  campBait('camp-two', 'hot-crumb', 'marrow-dab'),
+  campBait('camp-last', 'glow-grub', 'eel-strip'),
 ];
 
 /** What stands on the boards of Undersold, one stand for what is always there and one for each half of the nights. */
@@ -181,7 +194,7 @@ export const WARES: readonly WareStand[] = [
   ),
   // The stall of coats under the Boot: one stands at each end of its counter.
   ...HAZARDS.shops
-    .filter(({ place }) => place === 'frostspire-reach')
+    .filter(({ place, name }) => place === 'frostspire-reach' && name === 'Coats')
     .map(
       ({ x, z, reach }): WareStand => ({
         shop: 'weather',
@@ -194,4 +207,15 @@ export const WARES: readonly WareStand[] = [
         ],
       }),
     ),
+  // The same two at the first hut and at the third.
+  ...(['camp-one', 'camp-three'] as const).map(
+    (id): WareStand => ({
+      shop: 'weather',
+      ...storesAt(id),
+      reach: 1.6,
+      wares: ['felted-coat', 'down-suit'].map(
+        (gear, i): Ware => ({ kind: 'gear', id: gear, ...besideStores(id, ENDS[i] ?? 0), y: 0.1 }),
+      ),
+    }),
+  ),
 ];

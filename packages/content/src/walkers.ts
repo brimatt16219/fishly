@@ -1,4 +1,7 @@
 import { CORAL_FOLLOWERS, CORAL_WALKERS } from './coralWalkers.ts';
+import { FEN_FOLLOWERS, FEN_WALKERS } from './fenWalkers.ts';
+import { FROST_WALKERS } from './frostWalkers.ts';
+import { JAW_FOLLOWERS, JAW_WALKERS } from './jawWalkers.ts';
 import { LOOKS } from './looks.ts';
 import { DECK, LAWN } from './maps/rows.ts';
 import type { Follower, Walker, WalkerLeg, WalkerSpot } from './townTypes.ts';
@@ -399,7 +402,13 @@ const QUAY_WALKERS: readonly Walker[] = [
   },
 ];
 
-export const WALKERS: readonly Walker[] = [...QUAY_WALKERS, ...CORAL_WALKERS];
+export const WALKERS: readonly Walker[] = [
+  ...QUAY_WALKERS,
+  ...CORAL_WALKERS,
+  ...FEN_WALKERS,
+  ...JAW_WALKERS,
+  ...FROST_WALKERS,
+];
 
 export const FOLLOWERS: readonly Follower[] = [
   {
@@ -424,4 +433,6 @@ export const FOLLOWERS: readonly Follower[] = [
     lags: [{ from: 0, seconds: 0.9 }],
   },
   ...CORAL_FOLLOWERS,
+  ...FEN_FOLLOWERS,
+  ...JAW_FOLLOWERS,
 ];

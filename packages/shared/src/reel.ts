@@ -1,5 +1,6 @@
 import type { ReelRules, RodStats } from '@fishly/content';
 import { type FishPath, isInTheAir, isStruck, markOf } from './fishPath.ts';
+import { judgeTrial, startKept, type TrialKept, type TrialStep } from './trialRule.ts';
 
 /**
  * The reel fight: a bar the player steers along a track, a fish marker that
@@ -47,14 +48,20 @@ export interface ReelSetup {
   helped: { steps: number; fill: number; drain: number; strike: number };
   /** With a rod that freezes what is on it: how much of the fish it covers in a step with the bar on it, and loses in one with it off. */
   frost?: { covers: number; melts: number };
-  /** With a rod that has a beat: steps from one to the next and to each side of it, and what a press on it adds. */
-  beat?: { every: number; window: number; pulls: number };
+  /**
+   * With a rod that has a beat: steps from one to the next and to each side of it, and what a
+   * press on it adds. With `once` there is only the first, and `sleeps` is how many steps the
+   * fish lies still after it.
+   */
+  beat?: { every: number; window: number; pulls: number; once?: true; sleeps?: number };
   /** With a rod that grows hot: steps on the fish for each time hotter, the most times, and what each adds to `helped.fill`. */
   heat?: { steps: number; most: number; fill: number };
   /** Hearts saved for this fight, and how full the reel is again after one. */
   hearts?: { left: number; back: number };
   /** With a rod that waits for the hand: steps the bar stands still after a release, before it falls. */
   stands?: number;
+  /** At a trial: the one rule of it. */
+  trial?: TrialStep;
 }
 
 /**
@@ -73,7 +80,7 @@ export interface ReelHelp {
   slack: number;
   strike: number;
   frost?: { seconds: number; melts: number };
-  beat?: { every: number; window: number; seconds: number };
+  beat?: { every: number; window: number; seconds: number; once?: true; sleeps?: number };
   heat?: { seconds: number; most: number; fill: number };
   hearts?: { left: number; back: number };
   /** Seconds the bar stands still after a release. */
@@ -105,11 +112,16 @@ export interface ReelState {
   /** The last beat that is done with, pressed or passed over, counted from 1; and the step a press last pulled at. */
   beat: number;
   pulledAt: number;
+  /** Steps the fish still sleeps, and all that it has slept so far: its path waits for it meanwhile. */
+  asleep: number;
+  slept: number;
   /** Steps in a row with the bar on the fish. */
   hot: number;
   /** Hearts left, and the step up to which progress cannot fall. */
   hearts: number;
   safeUntil: number;
+  /** At a trial, what its rule remembers. */
+  trial?: TrialKept;
   outcome: ReelOutcome;
 }
 
@@ -122,6 +134,8 @@ export interface ReelResult {
   progress: number;
   /** Set with a rod that freezes: whether the fish was frozen over. */
   frosted?: boolean;
+  /** Set at a trial whose rule was broken. */
+  broke?: true;
   /** Set with a rod that saves hearts: how many the fight took. */
   hearts?: number;
 }
@@ -185,6 +199,8 @@ export function reelSetup(
         every: Math.round(help.beat.every * rate),
         window: Math.round(help.beat.window * rate),
         pulls: fill * rate * help.beat.seconds,
+        ...(help.beat.once && { once: true }),
+        ...(help.beat.sleeps && { sleeps: Math.round(help.beat.sleeps * rate) }),
       },
     }),
     ...(help.heat && {
@@ -213,9 +229,12 @@ export function startReel(setup: ReelSetup): ReelState {
     frost: 0,
     beat: 0,
     pulledAt: Number.NEGATIVE_INFINITY,
+    asleep: 0,
+    slept: 0,
     hot: 0,
     hearts: setup.hearts?.left ?? 0,
     safeUntil: setup.graceSteps,
+    ...(setup.trial && { trial: startKept() }),
     outcome: 'fighting',
   };
 }
@@ -232,7 +251,7 @@ export function untilBeat(
   { step, beat: last }: ReelState,
   { beat }: ReelSetup,
 ): number | undefined {
-  if (!beat) return undefined;
+  if (!beat || (beat.once && last > 0)) return undefined;
   const next = Math.max(last + 1, Math.ceil((step - beat.window) / beat.every), 1);
   return next * beat.every - step;
 }
@@ -247,13 +266,26 @@ function pressBeat(state: ReelState, setup: ReelSetup, fish: number): void {
   const { beat } = setup;
   if (!beat) return;
   const nearest = Math.round(state.step / beat.every);
-  if (nearest <= state.beat) return;
+  if (nearest <= state.beat || (beat.once && nearest > 1)) return;
   state.beat = nearest;
   const isOn = Math.abs(state.step - nearest * beat.every) <= beat.window;
   if (!isOn || !state.inside || isInTheAir(fish)) return;
   state.progress += beat.pulls;
   state.pulledAt = state.step;
+  state.asleep = beat.sleeps ?? 0;
 }
+
+/**
+ * Where the fish is on the next step, from where it was on the last. While it sleeps it stays
+ * where it is, and its path waits. Everything that plays a fight asks this for the fish.
+ */
+export function fishNext(state: Readonly<ReelState>, path: FishPath, last: number): number {
+  return state.asleep > 0 ? markOf(last) : path.next();
+}
+
+/** Which step of its path the fish is on now, for a page that has the path as a list. */
+export const pathStep = ({ step, slept, asleep }: Readonly<ReelState>): number =>
+  step - slept - (asleep > 0 ? 1 : 0);
 
 /**
  * Plays one step: moves the bar, then scores the fish against it. `fish` is
@@ -270,6 +302,10 @@ export function stepReel(
   beaten = false,
 ): void {
   if (state.outcome !== 'fighting') return;
+  if (state.asleep > 0) {
+    state.asleep--;
+    state.slept++;
+  }
 
   // Holding pushes the bar right; letting go lets it fall back left, and with a rod that
   // waits it stands still first. Never at the start, where nothing has been let go of yet.
@@ -298,7 +334,19 @@ export function stepReel(
   const { fill, drain } = helped ? setup.helped : setup;
   state.still++;
 
-  const inside = Math.abs(markOf(fish) - bar) <= half;
+  const { step } = state;
+  const judged =
+    setup.trial && state.trial
+      ? judgeTrial(setup.trial, state.trial, {
+          step,
+          bar,
+          barSpeed: speed,
+          holding,
+          half,
+          graceSteps: setup.graceSteps,
+        })
+      : undefined;
+  const inside = Math.abs(markOf(fish) - bar) <= half && judged?.says !== 'slips';
   state.inside = inside;
   if (isInTheAir(fish)) {
     // Nothing is won or lost (design bible, section 5).
@@ -322,8 +370,14 @@ export function stepReel(
   if (setup.frost && !inside && !isInTheAir(fish) && state.frost < 1) {
     state.frost = Math.max(0, state.frost - setup.frost.melts);
   }
+  if (judged?.costs) state.progress -= judged.costs;
   state.step++;
 
+  if (judged?.says === 'broke' && state.trial) {
+    state.trial.broke = true;
+    state.outcome = 'escaped';
+    return;
+  }
   if (state.progress >= 1) {
     state.progress = 1;
     state.outcome = 'landed';
@@ -351,6 +405,7 @@ export function reelResult(state: ReelState, setup: ReelSetup): ReelResult {
     progress: state.progress,
     ...(setup.frost && { frosted: state.outcome === 'landed' && state.frost >= 1 }),
     ...(setup.hearts && { hearts: spent }),
+    ...(state.trial?.broke && { broke: true }),
   };
 }
 
@@ -395,12 +450,13 @@ export function replayReel(
   let holding = false;
   let index = 0;
   let beat = 0;
+  let fish = 0.5;
   while (state.outcome === 'fighting' && state.step < end) {
     while (toggles[index] === state.step) {
       holding = !holding;
       index++;
     }
-    const fish = path.next();
+    fish = fishNext(state, path, fish);
     each?.(state, fish, holding);
     const beaten = beats[beat] === state.step;
     if (beaten) beat++;

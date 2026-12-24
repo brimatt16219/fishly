@@ -1,5 +1,12 @@
 import { type FishPath, markOf } from './fishPath.ts';
-import { type ReelResult, type ReelSetup, reelResult, startReel, stepReel } from './reel.ts';
+import {
+  fishNext,
+  type ReelResult,
+  type ReelSetup,
+  reelResult,
+  startReel,
+  stepReel,
+} from './reel.ts';
 
 /**
  * A stand-in player for tests and the balance tools. It is not part of the
@@ -28,8 +35,9 @@ export function playReel(setup: ReelSetup, path: FishPath, reactionSteps: number
   const toggles: number[] = [];
   const beats: number[] = [];
   let holding = false;
+  let fish = 0.5;
   while (state.outcome === 'fighting') {
-    const fish = path.next();
+    fish = fishNext(state, path, fish);
     seen.push(markOf(fish));
     const late = seen[Math.max(0, seen.length - 1 - reactionSteps)] ?? markOf(fish);
 
@@ -47,6 +55,7 @@ export function playReel(setup: ReelSetup, path: FishPath, reactionSteps: number
     const beaten =
       beat !== undefined &&
       near > 0 &&
+      !(beat.once && near > 1) &&
       state.step === near * beat.every + beatMissedBy(near, reactionSteps);
     if (beaten) beats.push(state.step);
     stepReel(state, setup, fish, holding, beaten);
@@ -61,6 +70,10 @@ export function playWithoutSteering(
   holding: boolean,
 ): ReelResult {
   const state = startReel(setup);
-  while (state.outcome === 'fighting') stepReel(state, setup, path.next(), holding);
+  let fish = 0.5;
+  while (state.outcome === 'fighting') {
+    fish = fishNext(state, path, fish);
+    stepReel(state, setup, fish, holding);
+  }
   return reelResult(state, setup);
 }

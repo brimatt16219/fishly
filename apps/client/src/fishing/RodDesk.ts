@@ -6,7 +6,7 @@ const PROBLEMS: Record<RodProblem, string> = {
   rod: 'This rod does not eat.',
   fish: 'That fish is not one it eats.',
   kept: 'It would not take that one from you.',
-  full: 'It is in full flower and wants no more.',
+  full: 'It wants no more.',
   busy: 'Bring the line in first.',
   trading: 'Finish your trade first.',
 };
@@ -44,8 +44,10 @@ export class RodDesk {
     switch (message.type) {
       case 'fed': {
         const name = RODS.find(({ id }) => id === message.rodId)?.name ?? 'rod';
-        sound(message.grew ? 'special' : 'coin');
-        say(message.grew ? `The ${name} has grown. ${message.grew}!` : `The ${name} ate it whole.`);
+        sound(message.grew || message.full ? 'special' : 'coin');
+        if (message.full) say(`The ${name} is full. The next fish comes up heavy.`);
+        else if (message.grew) say(`The ${name} has grown. ${message.grew}!`);
+        else say(`The ${name} ate it whole.`);
         break;
       }
       case 'refused':

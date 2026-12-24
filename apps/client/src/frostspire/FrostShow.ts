@@ -89,6 +89,8 @@ const GOLD = ramp('sparkWhite', 'lantern', 'sunGold', 'coralOrange');
 const LIGHTS = ramp('sparkWhite', 'poolMint', 'marrowGlow', 'finViolet');
 /** Within this of the lake anything on it can be seen. */
 const NEAR = 60;
+/** How far off the ice counts as something to use, in metres: farther than anything one can reach. */
+const ICE_AWAY = 20;
 /** Seconds between two strokes of a sleeve that are heard. */
 const RUB_EVERY = 0.46;
 const RUB_NOTE = 'You rub the snow off the ice as you walk.';
@@ -309,9 +311,12 @@ export class FrostShow {
       { label: 'Saw a hole', use: saw },
       { label: this.rubs ? 'Stop rubbing' : 'Rub the snow', use: rub },
     ];
-    return this.ice.isClear(x, z) && !this.rubs
-      ? { ...first, away: 0.9, also: second }
-      : { ...second, away: 0.9, also: first };
+    // The ice is there wherever one stands on it, so whoever or whatever else is near comes first,
+    // but for the end of a rub that has begun.
+    if (this.rubs) return { ...second, away: 0.9, also: first };
+    return this.ice.isClear(x, z)
+      ? { ...first, away: ICE_AWAY, also: second }
+      : { ...second, away: ICE_AWAY, also: first };
   }
 
   private stopRubbing(): void {
