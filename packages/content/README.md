@@ -105,6 +105,7 @@ The book reveals a fish's conditions and odds as a player masters it, so those f
 
 1. Add its public half to `src/fish/<area>.ts`. Copy a fish of a similar shape and change the numbers. The optional parts of a look, such as `spine`, `profile`, `horn`, `quills`, `sideFins` and `arms`, are explained in `src/types.ts`; `src/fish/coralSteps.ts` uses all of them.
 2. Add its secret half to `src/secret/<area>.ts` under the same id.
+   From Uncommon up a fish likes two things at least: a bait, and an hour, a weather or a season that suits it and its place. A fish that players already know gets a new one only as `even`, which takes nothing away over the days (`packages/shared/src/likings.ts`). A choice of hours or skies that no other fish makes needs its words in `src/secret/riddles.ts`. A fish made after a real one has a true `fact`.
 3. Run `pnpm check`. If a rule is broken the build stops and says which entry and why.
 4. Run `pnpm dev` and press `F` until its card comes up, to see it.
 5. Run `pnpm pacing` (or `pnpm pacing open-sea` for another area) and compare the area's XP and coins with its targets. Copy changed numbers into section 7 of the design bible.
@@ -120,6 +121,13 @@ A painted band (`marks`) may glow a little (`glows`), and `seeThrough` makes a g
 ### Adding a wonder
 
 A fish of one of the four rarities past Mythic (Exotic, Prismatic, Secret, Divine) is written as any other, and the rest follows from its rarity: its odds (`src/secret/odds.ts`, out of all casts in its water and off the Common fish there alone), its aura, sound, banner and how long it is held up (`wonder` in `src/rarities.ts`). It is counted on no page, and the check refuses whatever would ask for one. Give it an outline and a story that no other fish has, a `fact` that is true, a preference or two and a bait it likes; one on an early island must be light enough for the first rod. Look at it with `fishly.special('last-ferry-home', {})`, and bring its bite with `fishly.connection.changeClock({ next: 'last-ferry-home' })`.
+
+### Travellers, hunters, famous fish and calls
+
+- A fish that travels is on the page `wayfarers`, with its round of seven waters and who has heard of it in `src/travellers.ts` and its odds in `src/secret/wayfarers.ts`.
+- What lives on what is in `src/secret/hunters.ts`: a fish by its id, and the outlines of the schools it eats.
+- A famous fish is a line in `src/famous.ts`: a species, a name of 12 letters that reads well before that of the species, and what the book says of it.
+- What is called out over a catch is in `src/calls.ts`. Lines name no fish.
 
 ## Tiers of things
 
@@ -253,7 +261,8 @@ Every main rod but the first two asks for a deed beside its coins: a quest in `s
 2. A bait or charm needs a picture of 10 by 10 letters in `apps/client/src/ui/gearIcons.ts`; a bobber needs a model in `tools/models/bobbers.py`. A test fails without them.
 3. A bobber has a line about itself (`description`), and a second version of its model is how it looks from a bite on.
 4. A bait that draws fish must be liked by some: add its id to `prefers.bait` in `src/secret/<area>.ts`. A coat that only bait gives goes in `src/variants.ts` with no odds in `src/secret/rules.ts`.
-5. Run `pnpm pacing`: it prints what each bait costs and brings in.
+5. A bait may also give XP or weight (`gives`), draw plain fish (`plain`), or be `daft`: then it does nothing to the catch, and its scene is in `apps/client/src/calls`. Each bait needs a heart in the kiln (`src/glasswrackKiln.ts`).
+6. Run `pnpm pacing`: it prints what each bait costs and brings in.
 
 ## Adding a part or a recipe
 
