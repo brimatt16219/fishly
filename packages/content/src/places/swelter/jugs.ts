@@ -1,3 +1,4 @@
+import type { Corner } from '../../types.ts';
 import type { PlacePart } from '../types.ts';
 import {
   AT_COURT,
@@ -7,6 +8,7 @@ import {
   AT_TWO,
   banks,
   barrier,
+  clear,
   LEVEL,
   line,
   type Outline,
@@ -24,8 +26,8 @@ import {
 /**
  * The Pitchers: four shelves of old stone, each 1.6 m over the last, and thirty
  * plants like jugs on their brinks and on that of the court above. Where each
- * jug stands is in `swelter.json` by its shelf, and task 5.66.2 has them pour,
- * one into the next below.
+ * jug stands is in `swelter.json` by its shelf, closer together from shelf to
+ * shelf, down to the Basin. What they do is in `../../pour.ts`.
  */
 const { stairs, jugs, shelves, east, river } = SHAPE;
 const SHELVES = [
@@ -43,16 +45,25 @@ export const JUGS = jugs.map(([shelf, x, z]) => ({
   z: z as number,
   y: LEVEL[shelf as Shelf],
 }));
-/** A jug on its own shelf, as big as a room, with two small ones at its foot. */
-export const jugsOf = (shelf: Shelf): Row[] =>
-  JUGS.filter((one) => one.shelf === shelf).flatMap(({ x, z, y }, i): Row[] => [
-    ['steam-jug', x, y, z, (i * 67) % 50, 2, 1.15 + (i % 3) * 0.1],
-    ['steam-jug', x + (i % 2 ? 1.7 : -1.7), y, z + 0.5, i * 80, i % 2, 1],
+/** The page draws the great ones, which lean over as they are tipped. Here they only keep their room. */
+export const greatJugs = (shelf: Shelf): Row[] =>
+  JUGS.filter((one) => one.shelf === shelf).map(({ x, z, y }): Row => ['pour-jug', x, y, z]);
+/** Small ones at the foot of the great, one to each, by turns on either side. */
+export const smallJugs = (shelf: Shelf): Row[] =>
+  JUGS.filter((one) => one.shelf === shelf).map(
+    ({ x, z, y }, i): Row => ['steam-jug', x + (i % 2 ? 1.6 : -1.6), y, z + 0.7, i * 80, i % 2, 1],
+  );
+/** So near its middle nobody walks. */
+const JUG_HALF = 0.8;
+export const jugWalls = (shelf: Shelf): Corner[][] =>
+  JUGS.filter((one) => one.shelf === shelf).map(({ x, z }) => [
+    ...clear(x, z, JUG_HALF),
+    [x - JUG_HALF, z - JUG_HALF],
   ]);
 
 const LAMPS: readonly Row[] = [
   ['bit-lamp-post', -12.4, LEVEL.one, AT_ONE - 1.6, 0, 1],
-  ['bit-lamp-post', 14.6, LEVEL.two, AT_TWO - 1.6, 0, 1],
+  ['bit-lamp-post', 18.8, LEVEL.two, AT_TWO - 1.8, 0, 1],
   ['bit-lamp-post', -11.4, LEVEL.three, AT_THREE - 1.6, 0, 1],
   ['bit-lamp-post', 14.6, LEVEL.four, AT_FOUR - 1.6, 0, 1],
 ];
@@ -69,7 +80,12 @@ const THINGS: readonly Row[] = [
   ['town-parasol', 17.6, LEVEL.two, AT_TWO - 7.4, 70, 1],
 ];
 
-const standing: readonly Row[] = [...LAMPS, ...THINGS, ...SHELVES.flatMap(({ id }) => jugsOf(id))];
+const standing: readonly Row[] = [
+  ...LAMPS,
+  ...THINGS,
+  ...SHELVES.flatMap(({ id }) => smallJugs(id)),
+];
+const GREAT = SHELVES.flatMap(({ id }) => greatJugs(id));
 const GROWN = SHELVES.flatMap(({ id }, i) =>
   sown(
     {
@@ -89,7 +105,7 @@ const GROWN = SHELVES.flatMap(({ id }, i) =>
         { model: 'steam-bloom', variant: 0, room: 0.6, often: 1.6 },
       ],
     },
-    standing,
+    [...standing, ...GREAT],
   ),
 );
 /** Over the river, where nobody goes: a wood that leans over the Dry Yard. */
@@ -136,7 +152,7 @@ export const PITCHERS: PlacePart = {
   things: [...standing.slice(LAMPS.length), ...GROWN, ...FAR],
   land: Object.fromEntries(SHELVES.map(({ id }) => [`shelf-${id}`, line(shelves[id])])),
   walls: [
-    ...SHELVES.flatMap(({ id }) => banks(id)),
+    ...SHELVES.flatMap(({ id }) => [...banks(id), ...jugWalls(id)]),
     ...SHELVES.slice(1).flatMap(({ id, front }) =>
       barrier([...frontOf(id), [mouth(id), front]], GAPS),
     ),

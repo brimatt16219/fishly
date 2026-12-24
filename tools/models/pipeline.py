@@ -126,6 +126,7 @@ MODULES = (
     "place_swelter",
     "place_swelter_things",
     "place_swelter_folk",
+    "place_swelter_pour",
     "undersold",
     "undersold_folk",
 )

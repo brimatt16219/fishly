@@ -11,6 +11,9 @@ export const SWELTER_EFFECTS = [
   'jugGlugs',
   'petalsStir',
   'dustTicks',
+  'jugPours',
+  'basinTurns',
+  'treesTut',
 ] as const;
 export type SwelterEffect = (typeof SWELTER_EFFECTS)[number];
 
@@ -144,6 +147,71 @@ export function swelterRecipes(tone: Tone, hiss: Hiss): Record<SwelterEffect, Re
         attack: 0.25,
         decay: 0.4,
       }),
+    // A jug goes over: it creaks, and all of it leaves at once.
+    jugPours: (kit, out, when, { size = 1 }) => {
+      tone(kit, out, when, {
+        wave: 'triangle',
+        from: 150,
+        to: 96,
+        glide: 0.25,
+        peak: 0.07,
+        attack: 0.03,
+        decay: 0.25,
+      });
+      plop(kit, out, when + 0.24, 180, 0.13);
+      return hiss(kit, out, when + 0.22, {
+        filter: 'lowpass',
+        from: 700,
+        to: 2100,
+        glide: 1.1,
+        peak: 0.06 + 0.03 * size,
+        attack: 0.12,
+        decay: 0.9 + 0.25 * size,
+      });
+    },
+    // It has come down in the Basin, and the water there is another one: four notes that go up, one to a shelf.
+    basinTurns: (kit, out, when, { size = 1 }) => {
+      hiss(kit, out, when, {
+        filter: 'lowpass',
+        from: 1600,
+        to: 400,
+        glide: 0.7,
+        peak: 0.08 + 0.03 * size,
+        attack: 0.01,
+        decay: 0.8,
+      });
+      let end = when;
+      [262, 330, 392, 523].forEach((pitch, i) => {
+        end = tone(kit, out, when + 0.1 + i * 0.11, {
+          wave: 'triangle',
+          from: pitch,
+          peak: 0.05 + 0.012 * size,
+          attack: 0.008,
+          decay: 0.45,
+        });
+      });
+      return end;
+    },
+    // Somebody very old, breathing out through the nose.
+    treesTut: (kit, out, when) => {
+      hiss(kit, out, when, {
+        filter: 'highpass',
+        from: 2400,
+        peak: 0.03,
+        attack: 0.002,
+        decay: 0.03,
+      });
+      return hiss(kit, out, when + 0.22, {
+        filter: 'bandpass',
+        from: 420,
+        to: 210,
+        glide: 0.8,
+        q: 1.4,
+        peak: 0.06,
+        attack: 0.18,
+        decay: 0.7,
+      });
+    },
     // The only dry sound on the island.
     dustTicks: (kit, out, when) => {
       const tick = (at: number, from: number) =>

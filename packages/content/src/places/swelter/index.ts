@@ -3,6 +3,7 @@ import type { LargePlaceData } from '../types.ts';
 import { COURT } from './asking.ts';
 import { SWELTER_AT } from './at.ts';
 import { DRY_YARD } from './dry.ts';
+import { HUFF, WAKES_AT } from './huff.ts';
 import { PITCHERS } from './jugs.ts';
 import { NIGHT_BED } from './night.ts';
 import { TANGLE } from './tangle.ts';
@@ -10,8 +11,8 @@ import { TOWN } from './town.ts';
 
 /**
  * Swelter (task 5.66.1): a dry island whose people built a temple to ask for
- * rain, and asked too well. 230 by 215 m in six parts: the town under its leaf,
- * the Tangle, the Pitchers, the Asking, the Night Bed and the Dry Yard. The rain
+ * rain, and asked too well. 230 by 215 m in seven parts: the town under its leaf,
+ * the Tangle, the Pitchers, the Asking, the Night Bed, the Huff behind it and the Dry Yard. The rain
  * goes by the clock (`../../swelterRain.ts`).
  */
 export const SWELTER_PLACE: LargePlaceData = {
@@ -36,5 +37,7 @@ export const SWELTER_PLACE: LargePlaceData = {
       { x: -8, z: 126, turn: -90, length: 15, beam: 4.7 },
     ],
   },
-  parts: [TOWN, TANGLE, PITCHERS, COURT, NIGHT_BED, DRY_YARD],
+  // A sigh from the trees of the Huff puts one down on the grass of the Night Bed.
+  wakes: WAKES_AT,
+  parts: [TOWN, TANGLE, PITCHERS, COURT, NIGHT_BED, DRY_YARD, HUFF],
 };

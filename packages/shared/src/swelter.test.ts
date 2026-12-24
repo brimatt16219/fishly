@@ -67,6 +67,8 @@ describe('the ways of Swelter', () => {
       ['the lookout', 54, -65],
       ['the Night Bed', -69, 23],
       ['the Dry Yard', 84, 10],
+      ['the rim of the Basin', 6, 3],
+      ['the bank of the pool in the Huff', -68, -36],
     ] as const) {
       expect(reached(x, z, 1), name).toBe(true);
     }
@@ -134,7 +136,8 @@ describe('the waters of Swelter', () => {
   const pools = (SEA_MAP.pools ?? []).filter(({ area }) => area === 'swelter');
 
   it('has the river fished in every reach of it, each from beside it', () => {
-    expect(pools.length).toBe(7);
+    // Seven of the river, the Basin, and the pool in the Huff.
+    expect(pools.length).toBe(9);
     for (const pool of pools) {
       const xs = pool.outline.map(([x]) => x);
       const zs = pool.outline.map(([, z]) => z);
