@@ -16,6 +16,7 @@ import {
 } from './reel.ts';
 import { playReel, playWithoutSteering } from './reelBot.ts';
 import {
+  isHungry,
   keptAfterCatch,
   keptAfterLoss,
   nothingKept,
@@ -300,6 +301,17 @@ describe('what a rod remembers', () => {
     expect(luck(2)).toBe(60);
     expect(luck(3)).toBe(64);
     expect(luck(99)).toBe(70);
+  });
+
+  it('fills a cup with eight fish, and drinks it with the next one that comes up', () => {
+    const gives = givesOf('eighth-cup-rod');
+    const heavier = (meals: number) =>
+      gearWith('eighth-cup-rod', { kept: { ...NOTHING_KEPT, meals } }).heavier;
+    expect([0, 7, 8].map(heavier)).toEqual([1, 1, gives.cup?.heavier]);
+    expect([0, 7, 8].map((meals) => isHungry(gives, meals))).toEqual([true, true, false]);
+    const after = (meals: number) =>
+      keptAfterCatch({ ...NOTHING_KEPT, meals }, gives, { clean: true }).kept.meals;
+    expect([0, 7, 8].map(after)).toEqual([0, 7, 0]);
   });
 
   it('is written down and read again, whatever is in the way', () => {

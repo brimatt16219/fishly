@@ -74,6 +74,30 @@ describe('the rod that eats', () => {
   }, 60_000);
 });
 
+describe('the rod that is a cup', () => {
+  it('takes plain fish alone, until it is full', async () => {
+    const playerId = await owner('rod-drinks', 'eighth-cup-rod');
+    for (let i = 0; i < 9; i++) await pages.store.recordCatch(playerId, SPRAT, randomUUID());
+    await pages.store.recordCatch(playerId, { ...SPRAT, coat: 'mossback' }, randomUUID());
+    const page = await pages.join('rod-drinks');
+    const held = page.seat.bag.view().fish;
+    const plain = held.filter(({ coat }) => !coat).map(({ id }) => id);
+    const coated = held.find(({ coat }) => coat)?.id ?? '';
+    expect(await feed(page, plain[0] ?? '')).toMatchObject({ problem: 'rod' });
+    await takeUp(page, 'eighth-cup-rod');
+    expect(await feed(page, coated)).toMatchObject({ problem: 'fish' });
+    for (const id of plain.slice(0, 7)) {
+      expect(await feed(page, id)).not.toHaveProperty('full');
+    }
+    expect(await feed(page, plain[7] ?? '')).toMatchObject({ meals: 8, full: true });
+    expect(await feed(page, plain[8] ?? '')).toMatchObject({ problem: 'full' });
+    await page.server.saved();
+    await page.leave();
+    expect((await pages.store.load(playerId)).fish).toHaveLength(2);
+    expect((await keptOf(playerId)).get('eighth-cup-rod')).toMatchObject({ meals: 8 });
+  }, 60_000);
+});
+
 describe('what a rod leaves in the water', () => {
   it('lies there for everybody for a while, one for each player', async () => {
     await owner('rod-leaves', 'moonrake-rod');
