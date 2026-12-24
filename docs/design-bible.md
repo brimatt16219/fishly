@@ -35,37 +35,37 @@ Fishly is a free online fishing game that runs in the browser on desktop and pho
 
 ### Fishing and progression
 
-| Topic           | Decision                                                                                                                                                                                   |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Reeling         | Fisch-style horizontal bar, with a different behaviour for each species                                                                                                                    |
-| Casting         | Hold to charge, let go to throw. A longer hold throws farther, and where the bobber lands decides which water is fished                                                                    |
-| Waiting         | Nibbles: the bobber may twitch once or twice before the real bite. Pressing on a nibble pulls the line in empty. Nibbles do not change how long the wait is                                |
-| The bite        | Press to hook: the bobber goes under and the player has about a second and a half to press, or the fish leaves with the bait                                                               |
-| The tell        | Size and style: a bigger splash for a heavier fish, and the bobber moves the way the fish fights. Rarity stays a surprise until the reveal                                                 |
-| Failure         | Any fish can be lost if reel progress runs out. Common and Uncommon fish are the easiest to land                                                                                           |
-| Clean catch     | Forgives a moment outside the bar: about a third of a second on the quickest fish, more in a long fight                                                                                    |
-| Fight shape     | A fish moves the same from the first second of a fight to the last. Its stamina sets how long the fight is                                                                                 |
-| Visible fish    | Outlines swim about in every water, alone and in schools, and a cast beside one makes its kind likelier. Several fish share each outline                                                   |
-| Information     | The book reveals a fish's conditions and odds as the player masters it                                                                                                                     |
-| Hidden facts    | Where, when and how often a fish bites, and how it fights, stay on the server and out of the files a browser downloads                                                                     |
-| Fish style      | Stranger with rarity: Common fish are plausible fish with invented names, and the rarer a fish, the more it shows the touch of the gods                                                    |
-| Grind           | 500 to 1,000 hours for a dedicated player                                                                                                                                                  |
-| Long-term goals | Levels, rods, collection book, species mastery, variant collecting, crafting and enchanting                                                                                                |
-| Loadout         | Rod, bait, bobber and charms                                                                                                                                                               |
-| Rods            | As many as the places need, each good at something of its own (decided 2026-12-23; it was about 25)                                                                                        |
-| First rods      | Milestone 1 has a three-step ladder, each rod simply better: free, 500 and 2,500 coins                                                                                                     |
-| Too heavy       | A rod never hooks a species whose lightest fish is heavier than its Strength, as in Fisch. That chance goes to the other fish in the water                                                 |
-| Fish values     | Set by rarity, not by place: a Common fish sells for about the same wherever it is caught, as in Fisch, at Fishly's own scale                                                              |
-| Variants        | Arrive in milestone 2, and many of them, in the manner of Fisch's mutations, with Fishly's own names and looks                                                                             |
-| Enchants        | One slot per rod; a second slot unlocked late                                                                                                                                              |
-| Appraisal       | None. A catch cannot be rerolled                                                                                                                                                           |
-| Fish bag        | Limited and upgradeable                                                                                                                                                                    |
-| Other methods   | Crab traps and boat nets. No spearfishing at launch                                                                                                                                        |
-| Idle play       | No automatic fishing. Offline income only, through the aquarium                                                                                                                            |
-| Selling         | Fixed prices at any merchant                                                                                                                                                               |
-| Quests          | Short and long, in the manner of Fisch: errands, chains, a main quest for an area, a long riddle chain across the islands, repeatable requests, and a weekly pool of tasks with no streaks |
-| Puzzles         | Mechanisms, riddles of sky and weather, and hidden places. What a player solves stays open for them                                                                                        |
-| Hazards         | Mild. Being knocked out sends the player to the nearest shrine with nothing lost                                                                                                           |
+| Topic           | Decision                                                                                                                                                                                                                                                    |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Reeling         | Fisch-style horizontal bar, with a different behaviour for each species                                                                                                                                                                                     |
+| Casting         | Hold to charge, let go to throw. A longer hold throws farther, and where the bobber lands decides which water is fished                                                                                                                                     |
+| Waiting         | Nibbles: the bobber may twitch once or twice before the real bite. Pressing on a nibble pulls the line in empty. Nibbles do not change how long the wait is                                                                                                 |
+| The bite        | Press to hook: the bobber goes under and the player has about a second and a half to press, or the fish leaves with the bait                                                                                                                                |
+| The tell        | Size and style: a bigger splash for a heavier fish, and the bobber moves the way the fish fights. **And rarity, at the bite** (changed 2026-12-23): a mark in its colour and a sound of its own from Rare up. The species stays a surprise until the reveal |
+| Failure         | Any fish can be lost if reel progress runs out. Common and Uncommon fish are the easiest to land                                                                                                                                                            |
+| Clean catch     | Forgives a moment outside the bar: about a third of a second on the quickest fish, more in a long fight                                                                                                                                                     |
+| Fight shape     | A fish moves the same from the first second of a fight to the last. Its stamina sets how long the fight is                                                                                                                                                  |
+| Visible fish    | Outlines swim about in every water, alone and in schools, and a cast beside one makes its kind likelier. Several fish share each outline                                                                                                                    |
+| Information     | The book reveals a fish's conditions and odds as the player masters it                                                                                                                                                                                      |
+| Hidden facts    | Where, when and how often a fish bites, and how it fights, stay on the server and out of the files a browser downloads                                                                                                                                      |
+| Fish style      | Stranger with rarity: Common fish are plausible fish with invented names, and the rarer a fish, the more it shows the touch of the gods                                                                                                                     |
+| Grind           | 500 to 1,000 hours for a dedicated player                                                                                                                                                                                                                   |
+| Long-term goals | Levels, rods, collection book, species mastery, variant collecting, crafting and enchanting                                                                                                                                                                 |
+| Loadout         | Rod, bait, bobber and charms                                                                                                                                                                                                                                |
+| Rods            | As many as the places need, each good at something of its own (decided 2026-12-23; it was about 25)                                                                                                                                                         |
+| First rods      | Milestone 1 has a three-step ladder, each rod simply better: free, 500 and 2,500 coins                                                                                                                                                                      |
+| Too heavy       | A rod never hooks a species whose lightest fish is heavier than its Strength, as in Fisch. That chance goes to the other fish in the water                                                                                                                  |
+| Fish values     | Set by rarity, not by place: a Common fish sells for about the same wherever it is caught, as in Fisch, at Fishly's own scale                                                                                                                               |
+| Variants        | Arrive in milestone 2, and many of them, in the manner of Fisch's mutations, with Fishly's own names and looks                                                                                                                                              |
+| Enchants        | One slot per rod; a second slot unlocked late                                                                                                                                                                                                               |
+| Appraisal       | None. A catch cannot be rerolled                                                                                                                                                                                                                            |
+| Fish bag        | Limited and upgradeable                                                                                                                                                                                                                                     |
+| Other methods   | Crab traps, boat nets and the diving bird. Spears and harpoons after the open beta (changed 2026-12-23)                                                                                                                                                     |
+| Idle play       | Animals and certain rods bring a little by themselves (changed 2026-12-23), only while their player is about and doing something. No other automatic fishing. Offline income through the aquarium and traps                                                 |
+| Selling         | Fixed prices at any merchant                                                                                                                                                                                                                                |
+| Quests          | Short and long, in the manner of Fisch: errands, chains, a main quest for an area, a long riddle chain across the islands, repeatable requests, and a weekly pool of tasks with no streaks                                                                  |
+| Puzzles         | Mechanisms, riddles of sky and weather, and hidden places. What a player solves stays open for them                                                                                                                                                         |
+| Hazards         | Mild. Being knocked out sends the player to the nearest shrine with nothing lost                                                                                                                                                                            |
 
 ### World
 
@@ -82,7 +82,7 @@ Fishly is a free online fishing game that runs in the browser on desktop and pho
 | Crossing the sea     | By sailing only. No fast travel and no ferry, also as the sea grows, to 1,300 m since task 5.2 (decided 2026-12-23)                                                             |
 | Finding the way      | Arrows to the places near while aboard, and a sea chart that fills in as places are landed on                                                                                   |
 | World-changing items | Players can change weather and call events for the whole server, with shared limits                                                                                             |
-| Timed events         | Yearly festivals that return every year. Nothing is lost forever                                                                                                                |
+| Timed events         | Yearly festivals. What belongs to one is gone when it ends, fish and rods too; some of it may come back in a later year, and nobody is promised that (changed 2026-12-23)       |
 | Signature feature    | The living aquarium: home, income and collection. No breeding. Income is collected in person                                                                                    |
 
 ### Online and social
@@ -94,7 +94,7 @@ Fishly is a free online fishing game that runs in the browser on desktop and pho
 | Accounts         | Sign in before playing. No guest play                                                                                                                                                                            |
 | Age              | 13 and over only                                                                                                                                                                                                 |
 | Chat             | Typed text chat for every player                                                                                                                                                                                 |
-| Trading          | At launch, behind a level requirement, with no tax. Items only; coins cannot be traded                                                                                                                           |
+| Trading          | At launch, behind a level requirement: things for things, without a tax. **And stalls of one's own with prices in coins,** open while one is away, 10% of each sale gone from the game (changed 2026-12-23)      |
 | Groups at launch | Friends with join-a-friend, leaderboards, and guilds. No private servers                                                                                                                                         |
 | Guilds           | In the manner of Fisch's crews: rating, a monthly season with a ranking, a bounty fish at set hours, growth to 50 members, and guild gear; with shared weekly goals, guild chat and a shared guild aquarium hall |
 | Leaderboards     | Heaviest catch per species, collection completion, guild rankings                                                                                                                                                |
@@ -106,19 +106,19 @@ Fishly is a free online fishing game that runs in the browser on desktop and pho
 
 ### Business and process
 
-| Topic                | Decision                                                                                         |
-| -------------------- | ------------------------------------------------------------------------------------------------ |
-| Team and goal        | One developer working full time with Claude, aiming at a public launch                           |
-| Working style        | Claude writes and verifies the code; the owner directs and tests each build                      |
-| Money                | Cosmetics only, sold at direct real-money prices. Nothing that sells power, speed or convenience |
-| Publishing           | The game's own website only                                                                      |
-| Testing              | A closed test, then an open beta whose progress carries into launch                              |
-| Updates after launch | A new area every 2 to 3 months                                                                   |
-| Analytics            | Anonymous gameplay events only. No personal tracking                                             |
-| Code                 | Private GitHub repository with automatic checks                                                  |
-| Server region        | North America first                                                                              |
-| Server budget        | 25 to 100 US dollars a month before the game earns anything                                      |
-| First builds         | A visual demo, then one polished island online                                                   |
+| Topic                | Decision                                                                                                                                                                                                      |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Team and goal        | One developer working full time with Claude, aiming at a public launch                                                                                                                                        |
+| Working style        | Claude writes and verifies the code; the owner directs and tests each build                                                                                                                                   |
+| Money                | Looks, each also for coins; luck for a whole sea; double XP by the hour; one starter pack a player (changed 2026-12-23). Never coins, travel, storage or random boxes. Real prices, plainly shown. Section 12 |
+| Publishing           | The game's own website only                                                                                                                                                                                   |
+| Testing              | A closed test, then an open beta whose progress carries into launch                                                                                                                                           |
+| Updates after launch | A new area every 2 to 3 months                                                                                                                                                                                |
+| Analytics            | Anonymous gameplay events only. No personal tracking                                                                                                                                                          |
+| Code                 | Private GitHub repository with automatic checks                                                                                                                                                               |
+| Server region        | North America first                                                                                                                                                                                           |
+| Server budget        | 25 to 100 US dollars a month before the game earns anything                                                                                                                                                   |
+| First builds         | A visual demo, then one polished island online                                                                                                                                                                |
 
 ## 3. Pillars
 
@@ -282,6 +282,8 @@ Experts should be able to name the fish from its movement before the reveal. The
 ## 6. Fish
 
 ### Rarity
+
+**Ten tiers for fish, and tiers for things (decided 2026-12-23, task 5.113).** Above Mythic come **Exotic** with a black aura, **Prismatic** with a rainbow one, **Secret** and **Divine.** Rods, bait, bobbers, crafting parts, charms, boats, looks and decorations have the same tiers and colours, with **Trash** below Common for things alone; a fish is never trash. No fish that exists changes its tier or price. What stands below of six rarities is how it is until then.
 
 Split for one launch area of 17 species (it was 19 until the two trap creatures were dropped, 2026-12-22):
 
@@ -2158,7 +2160,7 @@ There is no race for a single catch. Fisch ends many hunts on one catch, so most
 - Tradeable: fish, bait, bobbers from a shop, and crafting parts but for a boss's. Not tradeable: coins, relics, traps, nets, rods, enchants, charms, clothes, boats, offerings.
 - The server performs each trade as one indivisible database operation and writes it to a permanent log. Once a day it looks for anything that cannot be, such as one fish with two owners.
 
-Because coins cannot be traded, selling coins for real money is much harder, and the missing tax matters less.
+**Stalls with prices in coins (decided 2026-12-23,** against the earlier word that coins cannot be traded). A fee of 10% leaves the game with every sale. The owner was offered three more protections and chose the fee alone: a level of 30 with an account of seven days, a range of prices for each thing, and fish and looks only. So a stall is open from the level of trading, 20, sells what may be traded now, and shows what a thing usually goes for. Sales are in the ledger, the watch for scripts looks at them, and `pnpm switch trading off` shuts them all, since people who sell coins for money will try them. If they do harm, the three are the first things to add.
 
 ### Accounts, chat and safety
 
@@ -2233,7 +2235,7 @@ There is no official idle fishing and no idle kick, so macros will be tempting. 
 
 ## 11. Economy
 
-One currency: coins. No second currency. Coins cannot be traded.
+One currency: coins. No second currency. Coins change hands at stalls alone (changed 2026-12-23), and are never sold for money.
 
 **Sources:** selling fish, crates and chests found at sea, aquarium income, requests, weekly tasks, book rewards.
 
@@ -2328,7 +2330,15 @@ So whoever fishes has the level before the coins, and a level only ever stands i
 
 ## 12. Money
 
-**Decided:** cosmetics only, at direct real-money prices.
+**Decided (2026-12-23, in place of cosmetics only):** looks, luck for a whole sea, double XP by the hour and a starter pack.
+
+- **Looks,** each of which can be had for a good many coins as well, so nobody is shut out.
+- **Luck for the whole sea:** one pays, everybody in it has a better half hour, and the buyer is thanked. Twice at most, inside the cap that weathers, blessings and potions share.
+- **Double XP** for oneself, by the hour and never for ever.
+- **A starter pack,** once for each player: a good first rod, some bait and a look, none of it beyond what a day of play brings.
+- **Never coins.** Crates are bought with coins, so selling coins would make them a gamble for money, with players of 13.
+
+Claude advised against the boosts, and says here why they are to be watched: they are paid power, and what others catch counts for less beside them. A lawyer looks at all of it before anything is sold (section 16).
 
 - Sold: outfits, hair, rod and bobber skins, boat skins, emotes, aquarium decor and backdrops.
 - Never sold: stats, luck, XP, coins, bag space, travel, skips, or anything that shortens a wait.
@@ -2393,7 +2403,7 @@ Full detail is in `docs/rendering.md`.
 **Decided (2026-12-21, task 1.15, changed by the owner):**
 
 - **Sound effects are made in code,** with the browser's own audio tools, from noise and tones, the way the font and icons are drawn in code. There is no licence to track and nothing to download. Packs remain the plan for music. If the effects fall short, a licensed pack can replace some before the closed test.
-- **The bite sound follows the splash:** three bites, for a small, medium and big fish, matching the splash players already see. It does not tell the rarity, which stays a surprise until the catch card. (This replaces the proposed bite sound per rarity tier.)
+- **The bite sound follows the splash:** three bites, for a small, medium and big fish, matching the splash players already see. From Rare up it has a sound of its own for each rarity, with a mark in its colour (decided 2026-12-23, task 5.93; before that it was kept for the catch card). (This replaces the proposed bite sound per rarity tier.)
 - **What plays:** the cast, the line landing, nibbles, the bite, the hook, the reel, the catch and a fish that gets away; other players' fishing nearby, quieter with distance; soft interface clicks, a coin sound on a sale and a chime on a new level; footsteps that change between boards, stone, grass, sand and shallow water; and the island's ambience: gulls by day, crickets at night and the odd far-off splash of a jumping fish. A constant sea and wind were built and taken out at the owner's request: they were too much.
 - **Volume:** master, effects and ambience sliders on the Settings screen in steps of 10%, with room for music later. Sound starts on the first tap or key press, as browsers require.
 
@@ -2496,7 +2506,7 @@ Few remain. None blocks the visual demo.
 2. **The name.** Whether "Fishly" is free to use as a game name and web address has not been checked.
 3. **Switching servers.** For now a sea is changed only by joining a friend, free and at most once in 10 seconds. Whether players may also pick a server freely is open.
 4. **Music direction.** Which style the licensed packs and commissioned tracks should follow.
-5. **After launch.** Controller support, more languages, private servers, spearfishing, prestige.
+5. **After launch.** Controller support, more languages, private servers, spears and harpoons, prestige.
 
 ## 17. Lessons from the research
 
