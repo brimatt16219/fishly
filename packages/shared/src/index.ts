@@ -3,6 +3,7 @@
  * deterministic: fixed inputs give fixed outputs, with seeded randomness and
  * no clock.
  */
+
 export {
   type AltarMessage,
   type AltarProblem,
@@ -199,6 +200,29 @@ export {
   readChatRequest,
 } from './chat.ts';
 export { type BotHand, bestCourse, sailCourse } from './courseBot.ts';
+export {
+  anHour,
+  type CrewMessage,
+  type CrewPlayer,
+  type CrewProblem,
+  type CrewRanks,
+  type CrewRequest,
+  type CrewState,
+  type CrewView,
+  crewRank,
+  crewRecord,
+  fillJobs,
+  hasWork,
+  type JobView,
+  jobPay,
+  newCrewState,
+  type OpenJob,
+  planOf,
+  readCrewRecord,
+  readCrewRequest,
+  swapsLeft,
+  writeCrewRecord,
+} from './crews.ts';
 export * from './cups.ts';
 export {
   byTheWater,
@@ -333,6 +357,28 @@ export {
   tanksOpen,
   weekOf,
 } from './guild.ts';
+export {
+  type Barrow,
+  firstPrice,
+  HAGGLE_RECORD,
+  type Haggled,
+  type HaggleView,
+  type Haggling,
+  isBargain,
+  layOut,
+  type Mood,
+  makeOffer,
+  moodOf,
+  offered,
+  purseWords,
+  readBarrow,
+  said,
+  soldOff,
+  turnAway,
+  viewOf,
+  visitAt,
+  writeBarrow,
+} from './haggle.ts';
 export {
   BELLOWS_AT,
   type Floor,
@@ -850,6 +896,7 @@ export {
   weatherKind,
 } from './weather.ts';
 export {
+  bandOf,
   dealWeek,
   prizeParts,
   readWeekRequest,

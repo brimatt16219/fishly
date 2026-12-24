@@ -51,6 +51,9 @@ import { SEA_MAP } from './maps/lanternquay.ts';
 import { PARTS, STOCK } from './parts.ts';
 import { PASSERS } from './passers.ts';
 import { PAST_FOLK } from './past.ts';
+import { CREW_RULES } from './places/crews/crews.ts';
+import { HAGGLE } from './places/crews/haggle.ts';
+import { PARROT } from './places/crews/people.ts';
 import { POUR } from './pour.ts';
 import { PASSAGES, PUZZLES, QUESTS, REQUESTS } from './quests.ts';
 import { RAFTMARKET } from './raftmarket.ts';
@@ -300,4 +303,7 @@ export const CONTENT: Content = {
   jobs: JOBS,
   post: POST,
   hazards: HAZARDS,
+  crews: CREW_RULES,
+  haggle: HAGGLE,
+  parrot: PARROT,
 };

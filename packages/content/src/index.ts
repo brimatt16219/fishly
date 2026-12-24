@@ -82,6 +82,8 @@ export { SLEEPER } from './caldera.ts';
 export { CAST_RULES } from './cast.ts';
 export { CHARMS } from './charms.ts';
 export { BEDS } from './cinderbloom.ts';
+export type * from './crewTypes.ts';
+export { CREW_IDS, PARROT_SUBJECTS } from './crewTypes.ts';
 export { CUPS } from './cups.ts';
 export type * from './cupTypes.ts';
 export { DAWDLER, DAWDLER_JOINTS } from './dawdler.ts';
@@ -198,6 +200,9 @@ export {
   SUPPER_TALK,
   TOLLS,
 } from './past.ts';
+export { CREW_RULES } from './places/crews/crews.ts';
+export { HAGGLE } from './places/crews/haggle.ts';
+export { PARROT } from './places/crews/people.ts';
 export { LASHINGS_SHOW } from './places/lashings/show.ts';
 export {
   type IsleDisc,

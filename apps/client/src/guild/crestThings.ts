@@ -3,6 +3,7 @@ import type { ModelLibrary } from '../models/ModelLibrary';
 import { ToonMaterial } from '../render/toon';
 import { CREST_MARKS } from './crestPictures';
 import { crestColors, crestOf } from './crests';
+import type { FlagDesign } from './crewFlag';
 
 /**
  * What wears a guild's crest or colours in the world. A crest there is its
@@ -112,18 +113,15 @@ export function crestBanner(models: ModelLibrary, crest: string): THREE.Group {
   return banner;
 }
 
-/** The flag at the stern of a boat: a staff, and cloth in three pieces that wave one after another. */
+/** The flag at the stern of a boat, a guild's or a crew's: a staff, and cloth in three pieces that wave one after another. */
 export class CrestFlag {
   readonly object = new THREE.Group();
   private readonly pieces: THREE.Group[] = [];
 
-  constructor(models: ModelLibrary, crest: string) {
+  constructor(models: ModelLibrary, { field, mark, rows: symbol }: FlagDesign) {
     this.object.add(models.spawn('guild-flag-staff'));
-    const { field, mark } = crestColors(crest);
-    const known = crestOf(crest);
     // Seven squares and a border of one on every side, in pieces of three.
     const cell = 0.08;
-    const symbol = known ? (CREST_MARKS[known.symbol] ?? []) : [];
     let hung: THREE.Object3D = this.object;
     for (let piece = 0; piece < 3; piece++) {
       const cloth = new THREE.Group();

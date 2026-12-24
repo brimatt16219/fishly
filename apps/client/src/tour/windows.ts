@@ -1,8 +1,10 @@
 import {
   AQUARIUM,
   BIRD,
+  CREW_RULES,
   DREAMS,
   FISH,
+  HAGGLE,
   LOOKS,
   PUZZLES,
   QUESTS,
@@ -17,12 +19,14 @@ import {
   WEATHER,
   WEIGHHOUSE,
 } from '@fishly/content';
-import { WalkMap } from '@fishly/shared';
+import { type Mood, WalkMap } from '@fishly/shared';
 import { BedPanel } from '../cinderbloom/BedPanel';
 import { NotePanel } from '../desk/NotePanel';
 import { WordPanel } from '../desk/WordPanel';
 import { SMALL } from '../fish/FishPortraits';
 import { KilnPanel } from '../glasswrack/KilnPanel';
+import { CrewPanel } from '../lashings/CrewPanel';
+import { HagglePanel } from '../lashings/HagglePanel';
 import { QuestLog } from '../quests/QuestLog';
 import { SwapPanel } from '../raft/SwapPanel';
 import { TrapBook } from '../traps/TrapBook';
@@ -488,6 +492,54 @@ export function makeWindows(player: MadeUp): Opening[] {
     }),
   );
   swaps.setBag(bag);
+  const crewWork = add(
+    new CrewPanel({
+      request: nothing,
+      goal: () => 'At night, land fish out of the Dregs 12/21',
+      followed: () => true,
+      follow: nothing,
+    }),
+  );
+  // The jobs with the most to say, one of them in hand.
+  const wordyJobs = (crew: string) =>
+    CREW_RULES.jobs
+      .filter((job) => job.crew === crew)
+      .sort((a, b) => (b.quest.ask[0]?.length ?? 0) - (a.quest.ask[0]?.length ?? 0))
+      .slice(0, 3);
+  crewWork.update(
+    CREW_RULES.crews.map(({ id, ranks }) => ({
+      crew: id,
+      trust: isFull ? (ranks[3]?.trust ?? 0) + 1 : 0,
+      isOpen: isFull || id !== 'overdue',
+      jobs: wordyJobs(id).map(({ quest }, i) => ({
+        id: quest.id,
+        taken: isFull && i === 0,
+        coins: isFull ? 234_567 : 60,
+        xp: isFull ? 12_345 : 90,
+      })),
+      swapsLeft: isFull ? 1 : 0,
+      flies: isFull,
+    })),
+  );
+  const haggle = add(new HagglePanel(nothing));
+  haggle.setBag(bag);
+  const barrow = (mood: Mood) => (): void => {
+    haggle.open();
+    haggle.hear({
+      type: 'barrow',
+      barrow: {
+        secondsLeft: 20_000,
+        mood,
+        wares: ['silver', 'crusts', 'ice'].map((ware, i) => ({
+          ware,
+          price: i === 1 ? 84 : 23_760,
+          called: false,
+          sold: isFull && i === 1,
+        })),
+      },
+      says: [...HAGGLE.offended].sort((a, b) => b.length - a.length)[0] ?? '',
+    });
+  };
   const works = { ...newWorks(), hasHands: true };
   const hands = add(new HandsPanel(works, () => 14, nothing, nothing));
   const scales = add(
@@ -626,6 +678,13 @@ export function makeWindows(player: MadeUp): Opening[] {
     { name: 'haul', open: () => haul.open(landed, { traps: 2, left: 3, mayBait: true }) },
     { name: 'bed', open: () => bed.open() },
     { name: 'kiln', open: () => kiln.open() },
+    ...CREW_RULES.crews.map(({ id }) => ({
+      name: `crew-${id}`,
+      open: () => crewWork.open(id),
+    })),
+    { name: 'barrow', open: barrow('fine'), presses: ['Haggle'] },
+    { name: 'barrow-worn', open: barrow('worn'), presses: ['Haggle'] },
+    { name: 'barrow-covered', open: barrow('covered') },
     { name: 'swaps', open: () => swaps.open(RAFTMARKET.swaps[0]?.person ?? '') },
     { name: 'hands', open: () => hands.open() },
     { name: 'scales', open: () => scales.openBowl() },

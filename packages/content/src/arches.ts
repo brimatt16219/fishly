@@ -64,5 +64,8 @@ export const ARCHES: ArchesRules = {
     'barrel-raft': { fair: 41, swift: 32.5 },
     bathtub: { fair: 33, swift: 26.5 },
     'paper-ship': { fair: 31, swift: 24.5 },
+    'bailers-tub': { fair: 33.5, swift: 26.5 },
+    'searchers-cutter': { fair: 34.5, swift: 27.5 },
+    'overdue-ship': { fair: 41.5, swift: 33 },
   },
 };

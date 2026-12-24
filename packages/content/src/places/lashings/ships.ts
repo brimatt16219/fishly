@@ -478,7 +478,7 @@ const WRECKS = {
       ['lash-chalk', 1.4, D, -0.2, 90, 0],
       ['lash-mat', -1.4, D, 0.2, 0, 0, 1.1, 0, 'plum'],
       ['lash-mat', 0.4, A, -18.4, 90, 1, 1, 0, 'brine'],
-      ['lash-drawn-gangway', 0, D, 11.0, 0],
+      // At 0 and 11 is the third gangway, in or let down, which each page draws (`show.ts`).
       ['rig-bell', 1.9, D, 9.0, -30, 0, 1, 0, 'brine'],
       ['stall-kiosk', -1.9, D, -4.2, 90, 0, 1, 0, 'brine'],
       ['stall-umbrella', 1.9, D, -4.4, 0, 0, 1, 0, 'mustard'],

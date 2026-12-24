@@ -595,6 +595,14 @@ export class Bag {
     return { coins, bait: { id: bait.id, count } };
   }
 
+  /** How many more of a bait, or of a crafting part, there is room for. */
+  roomForBait(id: string): number {
+    return MOST_BAIT - (this.baits.get(id) ?? 0);
+  }
+  roomForPart(id: string): number {
+    return this.content.stock.most - this.pouch.count(id);
+  }
+
   /** Fish of a species that may be handed over to somebody, the lightest first. */
   toGive(fishId: string): SavedFish[] {
     return toHandOver(this.fish.values(), fishId);

@@ -23,6 +23,9 @@
     var(--text) / 1.1 Fishly,
     monospace;
 }
+#emotes button[hidden] {
+  display: none;
+}
 #emotes canvas {
   display: block;
   image-rendering: pixelated;

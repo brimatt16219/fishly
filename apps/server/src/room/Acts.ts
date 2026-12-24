@@ -1,3 +1,4 @@
+import type { Earn } from '@fishly/content';
 import {
   hallSeats,
   isIndoors,
@@ -26,10 +27,17 @@ export class Acts {
   private readonly shows: Often;
   /** Told of every emote on its way out, for a quest that asks for one. */
   private readonly did: (seat: Seat, emote: string) => void;
+  /** Whether somebody has earned what an emote asks for. */
+  private readonly has: (seat: Seat, earn: Earn) => boolean;
 
-  constructor(room: Around, did: (seat: Seat, emote: string) => void = () => undefined) {
+  constructor(
+    room: Around,
+    did: (seat: Seat, emote: string) => void = () => undefined,
+    has: (seat: Seat, earn: Earn) => boolean = () => false,
+  ) {
     this.room = room;
     this.did = did;
+    this.has = has;
     const { seats, friends } = room.content.social;
     this.seats = seatsOf(room.walk.map.obstacles, seats);
     this.inHalls = hallSeats(room.content.aquarium, seats);
@@ -56,7 +64,9 @@ export class Acts {
 
   private emote(seat: Seat, id: string): void {
     const player = this.room.player(seat.id);
-    const known = this.room.content.social.emotes.some((emote) => emote.id === id);
+    const emote = this.room.content.social.emotes.find((one) => one.id === id);
+    // One with a tool in it is for whoever was given the tool.
+    const known = emote && (!emote.earn || this.has(seat, emote.earn));
     if (!player || !known || !seat.host.idle || this.room.isAtHelm(seat)) return;
     if (!this.emotes.did(seat.id)) return;
     player.pose = id;

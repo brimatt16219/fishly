@@ -4,12 +4,14 @@ import * as THREE from 'three/webgpu';
 import type { AuraHolder, GearAuras } from '../effects/auras/GearAuras';
 import { boatAura } from '../effects/auras/wearing';
 import { CrestFlag } from '../guild/crestThings';
+import { flagDesign } from '../guild/crewFlag';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import type { BoatView } from '../online/Connection';
 import { Glide } from '../online/Glide';
 import { SternNet } from '../traps/SternNet';
 import { cutaway } from './cutaway';
 import { Follow } from './Follow';
+import { thinOut } from './ghost';
 import { rideSwell } from './swell';
 import { Wake } from './Wake';
 
@@ -103,6 +105,7 @@ class Afloat {
       this.set.visible = false;
       this.root.add(this.set, this.furled);
     }
+    if (boat.ghost) thinOut(this.root);
   }
 
   /** Hangs a spirit lantern at the bow, or takes it in. It is in the Fen's own file, sent for when needed. */
@@ -128,7 +131,7 @@ class Afloat {
     this.flag?.drop();
     this.flag = undefined;
     if (!flag) return;
-    this.flag = new CrestFlag(models, flag === 'plain' ? '' : flag);
+    this.flag = new CrestFlag(models, flagDesign(flag === 'plain' ? '' : flag));
     const { helm, length } = this.boat;
     const stern = -length / 2 + 0.35;
     // On the deck if it goes that far, or as high as the helm stands.
@@ -208,7 +211,7 @@ export class Boats {
       this.boats.set(ownerId, afloat);
       this.group.add(afloat.root);
       afloat.aura = boatAura(this.world.gearAuras, boat, afloat.root);
-      if (this.seenThrough === ownerId) this.cut.apply(afloat.root, true);
+      if (this.seenThrough === ownerId && !boat.ghost) this.cut.apply(afloat.root, true);
     }
     const { x, z, facing } = view;
     if (view.hitch !== afloat.hitch) {
@@ -385,7 +388,9 @@ export class Boats {
     if (was) this.cut.apply(was, false);
     this.seenThrough = ownerId;
     const now = this.rootOf(ownerId);
-    if (now) this.cut.apply(now, true);
+    // A ship that one sees through anyway hides nobody, and has a surface of its own.
+    const isGhost = this.boats.get(ownerId ?? '')?.boat.ghost === true;
+    if (now && !isGhost) this.cut.apply(now, true);
     this.dressed = this.carriers.find(({ id }) => id === ownerId)?.parts ?? 0;
   }
 
@@ -482,7 +487,7 @@ export class Boats {
   /** White water thrown aside at the bow and churned up astern. */
   private leaveFoam(afloat: Afloat, delta: number): void {
     const { boat, at, speed } = afloat;
-    if (speed < 0.6) return;
+    if (speed < 0.6 || boat.ghost) return;
     afloat.sinceFoam += speed * delta;
     if (afloat.sinceFoam < FOAM_EVERY) return;
     afloat.sinceFoam %= FOAM_EVERY;

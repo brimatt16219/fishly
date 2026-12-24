@@ -59,6 +59,8 @@ export const PlayerState = schema(
     towing: t.boolean().default(false),
     /** The plumage of the diving bird that is with them, by its id, or empty. */
     bird: t.string().default(''),
+    /** Who sits on their shoulder besides: the Purser of Lashings, by his id, or empty. */
+    rider: t.string().default(''),
     /** On the lamplighter's round, with a flame on a pole in place of the rod. */
     flame: t.boolean().default(false),
     /** At a bite: the splash size, 1 to 3, and how the bobber moves. */

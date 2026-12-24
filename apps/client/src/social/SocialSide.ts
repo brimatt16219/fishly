@@ -1,4 +1,4 @@
-import { AQUARIUM, BREATH, type FishSpecies, HOLD_RULES, SOCIAL } from '@fishly/content';
+import { AQUARIUM, BREATH, type Earn, type FishSpecies, HOLD_RULES, SOCIAL } from '@fishly/content';
 import type {
   ActRequest,
   BagView,
@@ -45,6 +45,8 @@ export interface SocialWorld
   wayTo: (at: { x: number; z: number }) => { x: number; z: number } | undefined;
   others: () => { id: string; name: string; inside: string; at: THREE.Vector3 }[];
   player: THREE.Vector3;
+  /** Whether the player has done what something asks for, such as an emote with a tool in it. */
+  hasEarned: (earn: Earn) => boolean;
   /** Whether nothing is on the line and no other screen is open. */
   isFree: () => boolean;
   /** Calls off a cast and shuts the other panels, unless a fish is on. Says whether it could. */
@@ -118,6 +120,7 @@ export class SocialSide {
       SOCIAL.emotes.filter(({ apart }) => !apart),
       (id) => world.act({ type: 'emote', id }),
       world.isFree,
+      world.hasEarned,
     );
   }
 
