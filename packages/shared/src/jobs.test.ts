@@ -104,7 +104,7 @@ describe('a board of jobs', () => {
 });
 
 it('names only fish that the first rod can lift', () => {
-  const first = CONTENT.rods[0]?.strength ?? 0;
+  const first = CONTENT.rods[0]?.stats.strength ?? 0;
   for (const { id, ask } of [...Object.values(JOBS.tags).flat(), ...JOBS.asked]) {
     if (ask.by !== 'catch' && ask.by !== 'bring') continue;
     for (const one of ask.fish ?? []) {
@@ -123,7 +123,7 @@ describe('what a job pays', () => {
           const fishing = (one.hour.xp * jobMinutes(facts, tag, job.about, one)) / 60;
           const besides = tag.ask.by === 'catch' ? fishing : 0;
           // Rounding moves the smallest by a step of five.
-          expect(job.xp + besides, job.tag).toBeLessThan(fishing * 1.2 + 5);
+          expect(job.xp + besides, job.tag).toBeLessThan(fishing * 1.25 + 5);
         }
       }
     }

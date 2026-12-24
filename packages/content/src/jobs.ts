@@ -14,7 +14,7 @@ export const JOBS: JobRules = {
   plain: 5,
   hands: 5,
   // Fishing for a job brings its fish as well, so such a job pays only what is on top.
-  pays: { beside: 0.15, instead: 1.15 },
+  pays: { beside: 0.2, instead: 1.15 },
   parcel: { minutes: 1.5, speed: 7 },
   favours: { aDay: 3, wait: 9, known: 3 },
   tags: JOB_TAGS,
