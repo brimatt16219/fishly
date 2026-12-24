@@ -48,7 +48,7 @@ export const LANTERNQUAY_FISH: readonly FishSpecies[] = [
     area: 'lanternquay',
     rarity: 'common',
     hint: 'A silver cloud under the boats.',
-    fact: 'Sprats swim in schools of many thousands, each keeping its own small distance.',
+    fact: 'Sprats are small cousins of the herring, and go about in schools as herring do.',
     weight: { min: 0.02, max: 0.12 },
     pricePerKg: 68,
     look: {
@@ -346,7 +346,7 @@ export const LANTERNQUAY_FISH: readonly FishSpecies[] = [
     area: 'lanternquay',
     rarity: 'rare',
     hint: 'Walks the seabed on its fins, bright as a lamp fitting.',
-    fact: 'Gurnards walk on feelers that were once part of their fins, and taste with them.',
+    fact: 'Gurnards walk on feelers that were once fins. Some taste with them.',
     weight: { min: 0.8, max: 3.6 },
     pricePerKg: 36,
     look: {

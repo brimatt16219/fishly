@@ -1,4 +1,12 @@
-import { CUPS, HIDDEN_PLACES, INSIDE_ROOMS, INSIDES, SEA_MAP, TOWNSFOLK } from '@fishly/content';
+import {
+  CUPS,
+  HIDDEN_PLACES,
+  INSIDE_ROOMS,
+  INSIDES,
+  RAIN_IDS,
+  SEA_MAP,
+  TOWNSFOLK,
+} from '@fishly/content';
 import { CONTENT } from '@fishly/content/secret';
 import { describe, expect, it } from 'vitest';
 import { courseSeconds, cupAt, legSeconds, readCupRequest } from './cups.ts';
@@ -27,6 +35,7 @@ const LANDINGS: Readonly<Record<string, { x: number; z: number }>> = {
   'frostspire-reach': { x: 78.4, z: -873 },
   'mistmere-fen': { x: -316 + 38, z: -236 + 32.6 },
   'emberjaw-caldera': { x: 548.3, z: -433.2 },
+  swelter: { x: 492, z: -822.8 },
   lashings: { x: -676.6, z: 347.4 },
 };
 const nothing: Done = { records: [], places: [] };
@@ -35,6 +44,7 @@ const everything: Done = {
   places: HIDDEN_PLACES.map(({ id }) => id),
   time: 'night',
   dreams: true,
+  rains: RAIN_IDS,
   ranks: { bailers: 5, searchers: 5, overdue: 5 },
   rods: CONTENT.rods,
 };

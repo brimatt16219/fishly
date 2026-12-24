@@ -66,7 +66,7 @@ export const GREAT_FISH: readonly FishSpecies[] = [
     area: 'great-fish',
     rarity: 'epic',
     hint: 'Try not to. You will.',
-    fact: 'A giant clam grows a garden of tiny plants in its lips, and lives on that.',
+    fact: 'A giant clam grows a garden of tiny algae in its lips, and lives mostly on that.',
     weight: { min: 240, max: 520 },
     pricePerKg: 2.1,
     look: {

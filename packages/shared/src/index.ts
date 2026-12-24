@@ -307,6 +307,7 @@ export {
   type Gear,
   gearOf,
   givesNow,
+  leavesOn,
   MOST_GEAR,
   type Moment,
   type OwnCoat,
@@ -856,6 +857,7 @@ export {
   readHandsRequest,
   writeHands,
 } from './stopclock.ts';
+export * from './temple.ts';
 export { DAY_PARTS, hoursIn, timeOfDay } from './time.ts';
 export { masterTitle, titleEarned, titleWords } from './titles.ts';
 export * from './town.ts';

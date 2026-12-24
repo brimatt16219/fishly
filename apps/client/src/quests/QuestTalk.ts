@@ -391,6 +391,10 @@ class Talk {
       // Somebody who has no words for it says who they are, which is where they say what they want.
       return { lines: lines.length > 0 ? lines : person.lines };
     }
+    if (person.daily !== undefined) {
+      const waiting = matters.flatMap((matter) => waitingLines(person, matter, this.held));
+      return { lines: [...waiting, this.options.noticing.today(person)] };
+    }
     const isPressed = this.topics({ lines: [] }).some(({ main }) => main);
     const remark = this.options.noticing.line(person, !isPressed);
     const lines = [

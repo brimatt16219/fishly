@@ -129,9 +129,9 @@ const gearIn = (rod, loadout, at) =>
   gearOf({ rod, enchants: [], kept: KEPT, ...loadout }, { ...at, streak: STREAK });
 /**
  * What a rod remembers of a player in the middle of an evening: a heart saved, and nothing lost of
- * late. One that eats has eaten nothing, for that is another player's rod (`loadout.kept` says else).
+ * late. One that sprouts has two leaves, which is what it comes to over an evening in most waters. One that eats has eaten nothing, for that is another player's rod (`loadout.kept` says else).
  */
-const KEPT = { hearts: 1, falls: 0, meals: 0, turns: 0 };
+const KEPT = { hearts: 1, falls: 0, meals: 0, turns: 0, kinds: ['one', 'another'] };
 
 /** What the gold stuck to fish out of lava comes to for each one landed. No rod, bait or variant changes it. */
 const { slag } = CONTENT.rules;
@@ -302,6 +302,8 @@ function layOut({
         const iced = gear.frost ? variantWorth(now, true, gear, true) - clean : 0;
         for (const water of habitats) {
           if (!mayCastInto(rod, water.liquid ?? 'water')) continue;
+          // What the water lends of its own comes before what the rod or the bait does.
+          const borrowed = { ...gear.lends, ...water.borrowed };
           const open =
             (hoursIn(time) * often * (water.open?.[time] ?? 1) * (water.often ?? 1)) /
             SEASONS.length;
@@ -311,7 +313,7 @@ function layOut({
           const times = wait * Math.min(own, CONTENT.quickWaters[water.id] ?? 1);
           const spots = besides(
             water.id === 'windfall-stream' ? FRUIT : ANYWHERE,
-            { ...now, ...(water.borrowed && { borrowed: water.borrowed }) },
+            { ...now, borrowed },
             water.id,
             // Nobody walks to a fish where they all bite sooner as it is.
             times > CONTENT.passerOdds.wait ? looks : 0,
@@ -329,7 +331,7 @@ function layOut({
               rod: gear.stats,
               gear,
               bait: loadout.bait?.id,
-              ...(water.borrowed && { borrowed: water.borrowed }),
+              borrowed,
               ...(water.poured && { poured: water.poured }),
               ...spot,
             });

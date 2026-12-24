@@ -222,6 +222,7 @@ describe('a trade in the room', () => {
         { type: 'haul', on: true },
       ],
       bill: [{ type: 'tray' }],
+      temple: [{ type: 'stone', at: 0 }],
       market: [{ type: 'buy', stall: 'hooks', ware: 'nightjar-rod', count: 1, night: 0 }],
     };
     for (const [channel, waiting] of Object.entries(WAITS_FOR_TRADE)) {

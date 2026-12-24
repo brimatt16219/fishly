@@ -15,7 +15,7 @@ export const SNUFFED_LIGHT_FISH: readonly FishSpecies[] = [
     area: 'near-isles',
     rarity: 'common',
     hint: 'Trails off, like the smoke of something just put out.',
-    fact: 'A frightened minnow gives off a scent that warns all the others.',
+    fact: 'When a minnow is hurt, its skin gives off a scent that can warn the others.',
     weight: { min: 0.02, max: 0.18 },
     pricePerKg: 96,
     look: {
@@ -43,7 +43,7 @@ export const SNUFFED_LIGHT_FISH: readonly FishSpecies[] = [
     area: 'near-isles',
     rarity: 'common',
     hint: 'Goes round and round any light there is.',
-    fact: 'Many fish come to a lamp at night because what they eat comes to it.',
+    fact: 'Under a lit wharf, fish hunt more at night than they do in the dark.',
     weight: { min: 0.05, max: 0.4 },
     pricePerKg: 42,
     look: {
@@ -87,7 +87,7 @@ export const SNUFFED_LIGHT_FISH: readonly FishSpecies[] = [
     area: 'near-isles',
     rarity: 'uncommon',
     hint: 'Comes up under a light, and then there is no light.',
-    fact: "A viperfish's teeth are too long for its mouth, and curve up by its eyes.",
+    fact: "A viperfish's teeth are too long for its mouth, and stay outside when it shuts.",
     weight: { min: 0.4, max: 2.2 },
     pricePerKg: 18,
     look: {
@@ -139,7 +139,7 @@ export const SNUFFED_LIGHT_FISH: readonly FishSpecies[] = [
     area: 'near-isles',
     rarity: 'rare',
     hint: 'Up one chimney and down the next, and never clean.',
-    fact: 'Fan worms and feather stars open like brushes, to sieve the water for food.',
+    fact: 'Fan worms and feather stars open like brushes, and catch food that drifts by.',
     weight: { min: 1, max: 5 },
     pricePerKg: 29,
     look: {

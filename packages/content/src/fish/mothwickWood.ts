@@ -14,7 +14,7 @@ export const MOTHWICK_WOOD_FISH: readonly FishSpecies[] = [
     area: 'midway-isles',
     rarity: 'common',
     hint: 'Peel it carefully and you can write a letter on it.',
-    fact: 'Dace leap for flies on summer evenings, and make rings like rain.',
+    fact: 'In summer dace feed at the top of the water, and rise to passing flies.',
     weight: { min: 0.05, max: 0.45 },
     pricePerKg: 38,
     look: {
@@ -110,7 +110,7 @@ export const MOTHWICK_WOOD_FISH: readonly FishSpecies[] = [
     area: 'midway-isles',
     rarity: 'uncommon',
     hint: 'Do not blow. It has only just got them both to stay lit.',
-    fact: 'The glass catfish is so clear that one can see its bones and its lunch.',
+    fact: 'The glass catfish is so clear that one can watch its heart beat.',
     weight: { min: 0.4, max: 2.6 },
     pricePerKg: 16.4,
     look: {

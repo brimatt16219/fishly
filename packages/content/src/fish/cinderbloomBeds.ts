@@ -17,7 +17,7 @@ export const CINDERBLOOM_BEDS_FISH: readonly FishSpecies[] = [
     area: 'ember-isles',
     rarity: 'common',
     hint: 'Sweeps the bottom of the pool, and then sleeps in the heap.',
-    fact: 'Kuhli loaches bury themselves in sand up to the nose, and breathe quite well.',
+    fact: 'Kuhli loaches bury themselves in sand, and leave only the head looking out.',
     weight: { min: 0.1, max: 0.6 },
     pricePerKg: 26,
     look: {

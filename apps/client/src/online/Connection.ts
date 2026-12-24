@@ -103,6 +103,8 @@ import {
   type ShrineRequest,
   type SwapMessage,
   type SwapRequest,
+  type TempleMessage,
+  type TempleRequest,
   type TownMessage,
   type TownRequest,
   type TradeMessage,
@@ -379,6 +381,7 @@ export interface RoomEvents {
   frost(message: FrostMessage): void;
   /** The jugs of Swelter and its Basin, for whoever is there. */
   pour(message: PourMessage): void;
+  temple(message: TempleMessage): void;
   /** Cold, storm or depth: a line crossed, a knock-out, or gear bought. */
   hazard(message: HazardMessage): void;
   /** How far round the seasons of Quarterholm the player is. */
@@ -544,6 +547,11 @@ export class Connection implements FishingLink {
   /** Tips a jug of Swelter. */
   askPour(request: PourRequest): void {
     if (this.available) this.room?.send(ROOM.pour, request);
+  }
+
+  /** Puts a hand on something in the temple of Swelter. */
+  askTemple(request: TempleRequest): void {
+    if (this.available) this.room?.send(ROOM.temple, request);
   }
 
   askEmber(request: EmberRequest): void {
@@ -855,6 +863,7 @@ export class Connection implements FishingLink {
     on(ROOM.rods, (message: RodMessage) => this.events.rods(message));
     on(ROOM.frost, (message: FrostMessage) => this.events.frost(message));
     on(ROOM.pour, (message: PourMessage) => this.events.pour(message));
+    on(ROOM.temple, (message: TempleMessage) => this.events.temple(message));
     on(ROOM.year, (message: YearMessage) => this.events.year(message));
     on(ROOM.trap, (message: TrapMessage) => this.events.trap(message));
     on(ROOM.net, (message: NetMessage) => this.events.net(message));

@@ -119,6 +119,8 @@ export const WAITS_FOR_TRADE: Readonly<Record<keyof typeof ROOM, boolean>> = {
   hands: false,
   // A jug that is tipped gives nothing and takes nothing; `Jugs` asks `isTrading` all the same.
   pour: false,
+  // What lies behind a trick of the temple is paid.
+  temple: true,
   scales: true,
   swap: true,
   // Gear against cold, storm and depth is paid for; `Hazards` asks `isTrading` for itself.

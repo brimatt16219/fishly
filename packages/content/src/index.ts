@@ -41,6 +41,7 @@ import { SNUFFED_LIGHT_FISH } from './fish/snuffedLight.ts';
 import { STOPCLOCK_FISH } from './fish/stopclock.ts';
 import { SWELTER_FISH } from './fish/swelter.ts';
 import { SWELTER_BASIN_FISH } from './fish/swelterBasin.ts';
+import { SWELTER_CAVE_FISH } from './fish/swelterCave.ts';
 import { SWELTER_HUFF_FISH } from './fish/swelterHuff.ts';
 import { TOADSTOOLS_FISH } from './fish/toadstools.ts';
 import { UNDERSOLD_FISH } from './fish/undersold.ts';
@@ -300,6 +301,9 @@ export { SWELTER_RAIN } from './swelterRain.ts';
 export type * from './swelterTypes.ts';
 export type * from './talkTypes.ts';
 export { NUMBERS, POSES } from './talkTypes.ts';
+export { TEMPLE } from './temple.ts';
+export type * from './templeTypes.ts';
+export { RAIN_IDS } from './templeTypes.ts';
 export { lookId, THING_KINDS, TIER_IDS, TIERS, type TieredKind, type TierId } from './tiers.ts';
 export { tierOf, tierOfLook } from './tierTable.ts';
 export { CAPS, type CapRules, type SinkingCap } from './toadstools.ts';
@@ -476,6 +480,7 @@ export const FISH: readonly FishSpecies[] = [
   ...SWELTER_FISH,
   ...SWELTER_BASIN_FISH,
   ...SWELTER_HUFF_FISH,
+  ...SWELTER_CAVE_FISH,
   ...ROOM_BELOW_FISH,
   ...SCULLERY_FISH,
   ...MISTMERE_WITHIN_FISH,

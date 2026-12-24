@@ -304,6 +304,13 @@ export const PLACES = [
     levels: [95, 145],
     waters: { 'sulk-pool': { open: { dawn: 0, day: 0, dusk: 1 / 3 } } },
   },
+  // Five waters, one at a time, by a wheel at the head of the stairs.
+  {
+    name: 'Swelter, behind the fall',
+    area: 'swelter',
+    levels: [95, 145],
+    waters: Object.fromEntries(CONTENT.temple.rains.map(({ habitat }) => [habitat, { walk: 1 }])),
+  },
   // A dream lasts five minutes, the last of them the best, and then it is round to his ear again.
   {
     name: 'Emberjaw Within',

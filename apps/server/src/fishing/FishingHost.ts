@@ -305,13 +305,15 @@ function conditionsOf({
   worn,
   gear,
 }: Pick<Hooked, 'water' | 'worn' | 'gear'>): CatchConditions {
-  const { shoal, stats, heavier, giants, outOfHours, baitStronger, xp } = gear;
+  const { shoal, stats, heavier, giants, outOfHours, baitStronger, xp, lends } = gear;
   return {
     ...water,
     rod: stats,
     // In a shoal the shorter of the two waits.
     ...(water.wait !== undefined && { wait: Math.min(water.wait, shoal ?? water.wait) }),
     ...(worn.bait && { bait: worn.bait.id }),
+    // What a water lends of its own comes before what the gear does.
+    borrowed: { ...lends, ...water.borrowed },
     gear: { heavier, giants, outOfHours, baitStronger, xp },
   };
 }
@@ -600,7 +602,8 @@ export class FishingHost {
     }
     // The player's window on their own screen, and time for the connection both ways.
     this.knocked = false;
-    this.after((content.cast.hookSeconds + content.rules.bite.lateSeconds) * 1000, () => {
+    const waits = content.cast.hookSeconds * hooked.gear.hook;
+    this.after((waits + content.rules.bite.lateSeconds) * 1000, () => {
       this.letGo();
       this.reset();
       this.knocked = true;
@@ -843,14 +846,15 @@ export class FishingHost {
    * has, and what to call once they did.
    */
   private remember(
-    { gear, spot, water }: Hooked,
+    { fish, gear, spot, water }: Hooked,
     clean: boolean,
     spent: number,
   ): { helped?: string; turn: () => void } {
     const { rod } = this;
     const { kept, keep, leave } = this.options;
     if (!kept || !remembers(rod.gives)) return NOT_REMEMBERED;
-    const after = keptAfterCatch(kept(rod.id), rod.gives ?? {}, { clean, spent });
+    const landed = { clean, spent, fish: fish.fishId };
+    const after = keptAfterCatch(kept(rod.id), rod.gives ?? {}, landed);
     const put = (next: RodKept): void => {
       keep?.(rod.id, next);
       this.showKept();

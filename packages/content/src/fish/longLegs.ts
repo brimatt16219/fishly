@@ -17,7 +17,7 @@ export const LONG_LEGS_FISH: readonly FishSpecies[] = [
     area: 'midway-isles',
     rarity: 'common',
     hint: 'Do not stroke it that way. Do not stroke it the other way.',
-    fact: 'Scorpionfish shed their skin now and then, much as snakes do.',
+    fact: 'Some scorpionfish shed their skin now and then, much as snakes do.',
     weight: { min: 0.1, max: 0.7 },
     pricePerKg: 24,
     look: {
