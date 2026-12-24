@@ -1,4 +1,4 @@
-import type { OutlineId, Season, Weather } from '@fishly/content';
+import type { OutlineId, RodKept, Season, Weather } from '@fishly/content';
 import type { Tell } from './bite.ts';
 import type { PlaceChoice } from './placetest/messages.ts';
 import type { TowChoice } from './playtest/messages.ts';
@@ -20,6 +20,8 @@ export type ClientMessage =
   | { type: 'hook' }
   /** The reel input changed on this step of the fight. It starts released. */
   | { type: 'input'; step: number }
+  /** The second button went down on this step, with a rod that has a beat. */
+  | { type: 'beat'; step: number }
   /** The browser's fight has ended. The server replays the input and decides. */
   | { type: 'done' }
   /** The line was pulled in, or the player walked away. */
@@ -50,6 +52,8 @@ export interface CaughtFish extends FishVariant {
   found?: string[];
   /** A second fish that the gear brought up with it. */
   second?: CaughtFish;
+  /** Who brought the second one, if it was the rod's helper. */
+  helper?: string;
 }
 
 /** Where the player stands after a catch. */
@@ -72,7 +76,15 @@ export type ServerMessage =
    * `shoal`, that it is in one, and `light`, that it lies in the drifting light;
    * `seen`, that it came down beside a fish that swims by, of that outline.
    */
-  | { type: 'fishing'; habitat: string; shoal?: true; light?: true; seen?: OutlineId }
+  | {
+      type: 'fishing';
+      habitat: string;
+      shoal?: true;
+      light?: true;
+      seen?: OutlineId;
+      /** It lies in what somebody's rod left in the water. */
+      left?: true;
+    }
   /** A twitch with no fish. */
   | { type: 'nibble' }
   /** A fish has taken the bait. The player must hook it before `missed` comes. */
@@ -89,7 +101,9 @@ export type ServerMessage =
   | { type: 'standing'; standing: Standing }
   /** `late`: the player's reel presses arrived too long after they were due. */
   | { type: 'result'; outcome: 'escaped'; late?: true }
-  | { type: 'equipped'; rodId: string };
+  | { type: 'equipped'; rodId: string }
+  /** What a rod remembers now: as it is taken up, and whenever that changes. */
+  | { type: 'kept'; rodId: string; kept: RodKept };
 
 /*
  * The game room. Besides fishing, which travels as the messages above, the
@@ -166,6 +180,8 @@ export const ROOM = {
   trap: 'trap',
   /** Browser to room: a NetRequest. Room to browser: a NetMessage. */
   net: 'net',
+  /** Browser to room: a RodRequest. Room to browser: a RodMessage. */
+  rods: 'rods',
   /** Browser to room: a BirdRequest, for the diving bird. Room to browser: a BirdMessage. */
   bird: 'bird',
   /** Browser to room: an EmberRequest. Room to browser: an EmberMessage. For the kiln and the beds of the Ember Isles. */

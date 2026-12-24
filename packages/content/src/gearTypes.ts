@@ -77,7 +77,58 @@ export interface GearGives {
   cast?: number;
   /** Times as much for the boss's meter. */
   stir?: number;
+  /**
+   * A beat in the fight, `every` so many seconds. A press of the second button at that
+   * moment, give or take `window`, with the bar on the fish, pulls it in as far as so many
+   * `seconds` on it would. A press at any other moment passes over the next beat.
+   */
+  beat?: { every: number; window: number; seconds: number };
+  /**
+   * The longer the bar stays on the fish the faster it tires: `fill` more for every so many
+   * `seconds`, up to `most` times. One slip and it starts again.
+   */
+  heat?: { seconds: number; most: number; fill: number };
+  /** Each clean catch saves a heart, up to `most`. A fight all but lost takes one and goes on with the reel `back` full. */
+  hearts?: { most: number; back: number };
+  /** Each fish in a row that got away on it has the next fight start with the reel so much fuller, up to `most` of them. */
+  falls?: { start: number; most: number };
+  /** Every so many clean catches somebody brings up a second fish of the same water. `who` is said on the card. */
+  helper?: { every: number; who: string };
+  /** What it gives besides, by what the bait on the hook is for (`baitClassOf`). */
+  byBait?: Readonly<Record<BaitClass, GearGives>>;
+  /** It eats fish that wear a coat, and grows with so many `meals` of them: all that it has come to counts. */
+  grows?: { coat: string; steps: readonly { meals: number; name: string; gives: GearGives }[] };
+  /**
+   * Every so many clean catches it leaves something in the water where the fish was, for so
+   * many seconds: whoever fishes there, the player or anybody, waits less and may get the coat.
+   */
+  leaves?: {
+    every: number;
+    seconds: number;
+    radius: number;
+    wait: number;
+    coat: { id: string; chance: number };
+  };
 }
+
+/** What a bait is for: the first of these that it has. */
+export const BAIT_CLASSES = ['coat', 'luck', 'lure', 'steady', 'plain'] as const;
+export type BaitClass = (typeof BAIT_CLASSES)[number];
+
+/**
+ * What a rod remembers of its player from one catch to the next, saved with them.
+ * Which of these a rod counts follows from what it gives; the others stay at 0.
+ */
+export interface RodKept {
+  hearts: number;
+  /** Fish in a row that got away. */
+  falls: number;
+  /** Fish it has eaten. */
+  meals: number;
+  /** Clean catches since the helper last came, or since it last left something in the water. */
+  turns: number;
+}
+export const NOTHING_KEPT: RodKept = { hearts: 0, falls: 0, meals: 0, turns: 0 };
 
 // ---------------------------------------------------------------- parts and relics
 

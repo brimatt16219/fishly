@@ -1,4 +1,11 @@
-import { AREAS, type GearGives, type StatChange, VARIANTS } from '@fishly/content';
+import {
+  AREAS,
+  BAIT_CLASSES,
+  type BaitClass,
+  type GearGives,
+  type StatChange,
+  VARIANTS,
+} from '@fishly/content';
 
 /** What a rod, a charm or an enchant gives, in words: a line for each thing `GearGives` can hold. */
 
@@ -11,6 +18,17 @@ const often = (times: number): string => {
 };
 const more = (share: number, up: string, down: string): string =>
   `${percent(Math.abs(share))} ${share > 0 ? up : down}`;
+
+const coatName = (id: string): string =>
+  VARIANTS.coats.find((coat) => coat.id === id)?.name ?? 'special';
+/** What each kind of bait is called for a rod whose gift follows it. */
+const BAIT_WORDS: Record<BaitClass, string> = {
+  coat: 'Coat bait',
+  luck: 'Lucky bait',
+  lure: 'Quick bait',
+  steady: 'Calm bait',
+  plain: 'Any other',
+};
 
 const STAT_NAMES = { lure: 'Lure', luck: 'Luck', control: 'Control', calm: 'Calm' } as const;
 
@@ -90,6 +108,29 @@ const WORDS: Words = {
   parts: (times) => [`Parts ${often(times)}`],
   outOfHours: (times) => [`Fish out of their hour or season bite ${percent(times - 1)} more often`],
   shoal: (times) => [`In a shoal, fish bite in ${percent(times)} of the time`],
+  beat: () => ['Press the second key as it rocks, on a fish, and it comes nearer'],
+  heat: ({ most, fill }) => [
+    `Stay on a fish and it tires up to ${percent(most * fill)} faster, till you slip`,
+  ],
+  hearts: ({ most }) => [
+    'A fight all but lost takes a heart and goes on',
+    `Each clean catch saves a heart, up to ${most}`,
+  ],
+  falls: ({ start, most }) => [
+    `Each fish lost in a row starts the next reel ${percent(start)} fuller, up to ${percent(start * most)}`,
+  ],
+  helper: ({ every, who }) => [`After ${every} clean catches ${who} brings you one more fish`],
+  byBait: (gifts) => [
+    'Each kind of bait brings out another gift',
+    ...BAIT_CLASSES.flatMap((kind) =>
+      givesWords(gifts[kind]).map((words) => `${BAIT_WORDS[kind]}: ${words}`),
+    ),
+  ],
+  grows: ({ coat }) => [`Feed it ${coatName(coat)} fish and it grows`],
+  leaves: ({ every, seconds, coat }) => [
+    `Every ${every} clean catches it leaves its light in the water for ${seconds} s`,
+    `In it fish bite sooner for all, and some are ${coatName(coat.id)}`,
+  ],
   stir: (times) => [`Stirs bosses ${times === 2 ? 'twice as fast' : `x${times}`}`],
 };
 

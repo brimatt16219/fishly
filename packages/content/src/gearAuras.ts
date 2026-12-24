@@ -616,6 +616,54 @@ export const ROD_AURAS: Readonly<Record<string, GearAura>> = {
   },
 };
 
+/** What a rod left in the water, for as long as it lies there: round the spot, some way out. */
+export const LEFT_AURAS: Readonly<Record<string, GearAura>> = {
+  // The moon, where it was raked for, and its light broken up all about it.
+  'moonrake-rod': {
+    power: 3,
+    layers: [
+      {
+        motion: 'stay',
+        shapes: ['moon'],
+        inks: [[WHITE, 0xcfe4ff]],
+        count: 1,
+        from: 0,
+        to: 0,
+        reach: 0,
+        seconds: 5,
+      },
+      {
+        motion: 'ring',
+        shapes: ['wideRipple', 'dot', 'ripple', 'dot'],
+        inks: [
+          [0xcfe4ff, WHITE],
+          [WHITE, 0xcfe4ff],
+          [0xa58ae8, 0xcfe4ff],
+        ],
+        count: 16,
+        from: 0,
+        to: 0,
+        reach: 50,
+        tilt: 0.55,
+        seconds: 30,
+      },
+      {
+        motion: 'flash',
+        shapes: ['dot', 'ripple', 'wideRipple', 'wideRipple', 'ripple', 'dot'],
+        inks: [
+          [WHITE, 0xcfe4ff],
+          [0xcfe4ff, 0xa58ae8],
+        ],
+        count: 12,
+        from: 0,
+        to: 0,
+        reach: 26,
+        seconds: 2.6,
+      },
+    ],
+  },
+};
+
 /** Colours of the water a boat leaves behind it, from the freshest to the oldest. Left out, it is plain foam. */
 export const BOAT_WAKES: Readonly<Record<string, readonly number[]>> = {
   catamaran: [0xf4fbf6, 0xbff0e4, 0x8fe3d6],

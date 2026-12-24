@@ -155,6 +155,8 @@ export function makeWindows(player: MadeUp): Opening[] {
       show: nothing,
       equip: nothing,
       rodInUse: () => bag.rods[0],
+      rodKept: () => ({ hearts: 2, falls: 1, meals: 4, turns: 2 }),
+      feedRod: () => {},
       level: () => level,
       book: () => book,
       rod: () => oval(40, 40),

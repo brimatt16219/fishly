@@ -81,6 +81,7 @@ export function checkGives(
     entry.range('gives.bait.kept', gives.bait.kept, 0, 0.5);
     entry.range('gives.bait.stronger', gives.bait.stronger, 1, 1.5);
   }
+  checkAbility(entry, gives, { variants, areas });
   const { when } = gives;
   if (when && !when.time && !when.weather && !when.area) {
     entry.fail('gives.when never says when.');
@@ -88,6 +89,66 @@ export function checkGives(
   if (when?.area) {
     const ids = areas.map(({ id }) => id);
     entry.oneOf('gives.when.area', when.area, ids);
+  }
+}
+
+/** What a rod can do of its own in the fight and after it. Each stays small: help, never a fight that wins itself. */
+function checkAbility(
+  entry: Entry,
+  { beat, heat, hearts, falls, helper, byBait, grows, leaves }: GearGives,
+  content: Pick<Content, 'variants' | 'areas'>,
+): void {
+  const coats = content.variants.coats.map(({ id }) => id);
+  if (beat) {
+    entry.range('gives.beat.every', beat.every, 1.5, 6);
+    entry.range('gives.beat.window', beat.window, 0.08, 0.25);
+    // Whoever never misses one is through a fight a third sooner, and no more.
+    entry.range('gives.beat.seconds', beat.seconds, 0.2, beat.every / 2);
+  }
+  if (heat) {
+    entry.range('gives.heat.seconds', heat.seconds, 1, 6);
+    entry.whole('gives.heat.most', heat.most, 1, 5);
+    entry.range('gives.heat.fill', heat.fill * heat.most, 0.02, 0.3);
+  }
+  if (hearts) {
+    entry.whole('gives.hearts.most', hearts.most, 1, 5);
+    entry.range('gives.hearts.back', hearts.back, 0.1, 0.4);
+  }
+  if (falls) {
+    entry.whole('gives.falls.most', falls.most, 1, 5);
+    entry.range('gives.falls.start', falls.start * falls.most, 0.05, 0.35);
+  }
+  if (helper) {
+    entry.whole('gives.helper.every', helper.every, 4, 20);
+    entry.text('gives.helper.who', helper.who, LONGEST_NAME);
+  }
+  if (byBait) {
+    for (const [name, gives] of Object.entries(byBait)) {
+      if (gives.byBait || gives.grows) entry.fail(`its gift for ${name} bait gives another gift.`);
+      checkGives(entry, gives, content);
+    }
+  }
+  if (grows) {
+    entry.oneOf('gives.grows.coat', grows.coat, coats);
+    let last = 0;
+    for (const { meals, name, gives } of grows.steps) {
+      entry.whole('gives.grows.meals', meals, last + 1, 100);
+      entry.text('gives.grows.name', name, LONGEST_NAME);
+      // It only ever grows: nobody's rod gets worse by feeding it.
+      for (const value of Object.values(gives.stats ?? {})) {
+        if (value <= 0) entry.fail(`it gets worse at ${meals} meals.`);
+      }
+      checkGives(entry, gives, content);
+      last = meals;
+    }
+  }
+  if (leaves) {
+    entry.whole('gives.leaves.every', leaves.every, 2, 20);
+    entry.range('gives.leaves.seconds', leaves.seconds, 20, 180);
+    entry.range('gives.leaves.radius', leaves.radius, 1.5, 6);
+    entry.range('gives.leaves.wait', leaves.wait, 0.7, 0.95);
+    entry.oneOf('gives.leaves.coat.id', leaves.coat.id, coats);
+    entry.range('gives.leaves.coat.chance', leaves.coat.chance, 0.01, 0.1);
   }
 }
 

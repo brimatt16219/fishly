@@ -354,6 +354,28 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
       art('....sssss..../..ssH...Hss../.sH.......Hs./.sH.......Hs./..ssH...Hss../ssssssssssss.'),
     ],
   },
+  // The rod for the clumsy: a mitten at each end, and one of them has its thumb up.
+  'all-thumbs-rod': {
+    rim: 'w',
+    track: 'z',
+    rest: 'S',
+    fill: 'p',
+    grain: 'h',
+    weave: WEAVE.cloth,
+    mark: 'g',
+    fish: FISH.round,
+    cap: art(
+      '..rr../.rrrr./.rrrr./.rrrr./rrrrrr/rrssrr/rssssr/rrssrr/rrrrrr/rrrrrr/.rrrr./.wwww./.wssw./.wwww./.wwww.',
+    ),
+    crest: [
+      art(
+        '......rr......./......rr......./......rrrr...../....rrrrrrr..../....rrsrrrr..../....rsssrrr..../....rrsrrrr....',
+      ),
+      art(
+        '......rr......./......rr......./......rr......./......rrrr...../....rrrrrrr..../....rrsrrrr..../....rsssrrr....',
+      ),
+    ],
+  },
   'mosaic-rod': {
     rim: 'w',
     track: 'N',

@@ -1,0 +1,110 @@
+import { type GearGives, NOTHING_KEPT, type RodKept } from '@fishly/content';
+
+/**
+ * What a rod remembers of its player from one catch to the next (task 5.92): hearts
+ * saved, fish in a row that got away, meals, and the catches somebody is counting.
+ * The room keeps it, saves it as one record beside the quests, and tells the page.
+ */
+
+/** The record it is saved under, one line for each rod. */
+export const RODS_RECORD = 'rods-kept';
+
+const COUNTS = ['hearts', 'falls', 'meals', 'turns'] as const;
+
+export function writeKept(kept: ReadonlyMap<string, RodKept>): string[] {
+  return [...kept].map(([rodId, one]) => `${rodId}:${COUNTS.map((name) => one[name]).join(':')}`);
+}
+
+/** Anything that is not a whole number from 0 up counts as 0. */
+export function readKept(found: readonly string[]): Map<string, RodKept> {
+  return new Map(
+    found.map((line) => {
+      const [rodId = '', ...counts] = line.split(':');
+      const at = (i: number): number => {
+        const count = Number(counts[i]);
+        return Number.isInteger(count) && count > 0 ? count : 0;
+      };
+      return [rodId, { hearts: at(0), falls: at(1), meals: at(2), turns: at(3) }];
+    }),
+  );
+}
+
+/** Whether a rod has anything to remember at all. */
+export const remembers = ({ hearts, falls, grows, helper, leaves }: GearGives = {}): boolean =>
+  [hearts, falls, grows, helper, leaves].some((one) => one !== undefined);
+
+/** Clean catches it takes for what a rod's count is of: a helper, or something left in the water. */
+export const turnsNeeded = ({ helper, leaves }: GearGives): number | undefined =>
+  helper?.every ?? leaves?.every;
+
+/**
+ * After a fish is landed on it. `spent` are the hearts that the fight took. `due` says that
+ * the count is full: once the helper has come, or the thing lies in the water, call `turned`.
+ * Until then it stays full, so that a full bag costs nobody a fish.
+ */
+export function keptAfterCatch(
+  kept: RodKept,
+  gives: GearGives,
+  { clean, spent = 0 }: { clean: boolean; spent?: number },
+): { kept: RodKept; due: boolean } {
+  const { hearts } = gives;
+  const every = turnsNeeded(gives);
+  const saved = hearts
+    ? Math.min(hearts.most, Math.max(0, kept.hearts - spent) + (clean ? 1 : 0))
+    : 0;
+  const turns = every === undefined ? 0 : Math.min(every, kept.turns + (clean ? 1 : 0));
+  return { kept: { ...kept, hearts: saved, falls: 0, turns }, due: turns === every };
+}
+
+export const turned = (kept: RodKept): RodKept => ({ ...kept, turns: 0 });
+
+/** After one got away in the fight. Every heart it had is gone, or it would have gone on. */
+export function keptAfterLoss(kept: RodKept, gives: GearGives, spent = 0): RodKept {
+  const falls = gives.falls ? Math.min(gives.falls.most, kept.falls + 1) : 0;
+  return { ...kept, hearts: Math.max(0, kept.hearts - spent), falls };
+}
+
+/** The step a rod that grows has come to, counted from 0 for none, and the meals to the next. */
+export function rodGrowth(
+  { grows }: GearGives,
+  meals: number,
+): { step: number; name?: string; next?: number } {
+  const steps = grows?.steps ?? [];
+  const step = steps.filter((one) => one.meals <= meals).length;
+  const [name, next] = [steps[step - 1]?.name, steps[step]?.meals];
+  return { step, ...(name && { name }), ...(next !== undefined && { next: next - meals }) };
+}
+
+export const nothingKept = (): RodKept => ({ ...NOTHING_KEPT });
+
+/** From a page: give the rod in hand a fish out of the bag, by its item id. */
+export type RodRequest = { type: 'feed'; fish: string };
+
+/**
+ * Why not. `rod`: this one does not eat. `fish`: not in the bag, or it does not wear the
+ * coat. `kept`: a favourite, or it is more than its coat. `full`: it is in full flower.
+ */
+export type RodProblem = 'rod' | 'fish' | 'kept' | 'full' | 'busy' | 'trading';
+
+/** Something a rod left in the water, for whoever fishes there. */
+export interface LeftView {
+  id: number;
+  rodId: string;
+  x: number;
+  z: number;
+  /** Milliseconds it still lies there. */
+  left: number;
+}
+
+export type RodMessage =
+  | { type: 'fed'; rodId: string; meals: number; grew?: string }
+  | { type: 'refused'; problem: RodProblem }
+  /** All that lies in the water now, on joining and whenever something is left. */
+  | { type: 'left'; all: LeftView[] };
+
+export function readRodRequest(value: unknown): RodRequest | undefined {
+  if (typeof value !== 'object' || value === null) return undefined;
+  const { type, fish } = value as Record<string, unknown>;
+  const isId = typeof fish === 'string' && fish.length > 0 && fish.length <= 64;
+  return type === 'feed' && isId ? { type, fish } : undefined;
+}

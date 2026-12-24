@@ -255,8 +255,10 @@ export {
   whiteAt,
 } from './frost.ts';
 export {
+  baitClassOf,
   type Gear,
   gearOf,
+  givesNow,
   MOST_GEAR,
   type Moment,
   type OwnCoat,
@@ -590,6 +592,7 @@ export {
   barWidth,
   fillSeconds,
   HANDS_ON_SECONDS,
+  heatOf,
   NO_HELP,
   type ReelHelp,
   type ReelOutcome,
@@ -601,6 +604,7 @@ export {
   replayReel,
   startReel,
   stepReel,
+  untilBeat,
 } from './reel.ts';
 export {
   catchXp,
@@ -611,6 +615,23 @@ export {
   xpToNext,
   xpToReach,
 } from './reward.ts';
+export {
+  keptAfterCatch,
+  keptAfterLoss,
+  type LeftView,
+  nothingKept,
+  RODS_RECORD,
+  type RodMessage,
+  type RodProblem,
+  type RodRequest,
+  readKept,
+  readRodRequest,
+  remembers,
+  rodGrowth,
+  turned,
+  turnsNeeded,
+  writeKept,
+} from './rodKept.ts';
 export {
   ASHORE_REACH,
   ashoreFrom,

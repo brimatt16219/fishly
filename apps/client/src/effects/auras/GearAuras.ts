@@ -41,7 +41,7 @@ export interface AuraHolder {
   aura: GearAura | undefined;
   shown: boolean;
   /** What it is on. During a boss's fight only rods keep any, and little of it. */
-  readonly on: 'rod' | 'clothes' | 'boat';
+  readonly on: 'rod' | 'clothes' | 'boat' | 'water';
   /** The player's own is always whole. */
   readonly own: boolean;
 }

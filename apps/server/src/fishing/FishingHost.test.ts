@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { NOTHING_KEPT, type RodKept } from '@fishly/content';
 import { CONTENT } from '@fishly/content/secret';
 import {
   type Loadout,
@@ -1017,5 +1018,124 @@ describe('a great fish', () => {
     game.advance(FLIGHT + 20_000);
     expect(game.types()).not.toContain('bite');
     expect(JSON.stringify(game.sent)).toContain('Not with that.');
+  });
+});
+
+describe('a rod with something of its own', () => {
+  /** A player with this rod in hand, and what it remembers. */
+  function holding(
+    rodId: string,
+    start: Partial<RodKept> = {},
+    more: Partial<HostOptions> = {},
+    waterAt: HostOptions['waterAt'] = () => HARBOUR,
+  ) {
+    let kept: RodKept = { ...NOTHING_KEPT, ...start };
+    const game = world(11, waterAt, {
+      progress: { xp: 0, book: [], rodId },
+      kept: () => kept,
+      keep: (_rodId, next) => {
+        kept = next;
+      },
+      ...more,
+    });
+    const bite = (): void => {
+      game.sent.length = 0;
+      game.cast();
+      for (let i = 0; i < 20_000 && !game.types().includes('bite'); i++) game.advance(10);
+      game.host.receive({ type: 'hook' });
+    };
+    /** Lands the fish of this seed, and gives it as the page is told of it. */
+    const land = () => {
+      bite();
+      playFight(game, chase);
+      game.host.receive({ type: 'done' });
+      const result = game.sent.findLast((message) => message.type === 'result');
+      if (result?.type !== 'result' || result.outcome !== 'landed') throw new Error('It got away');
+      return result.fish;
+    };
+    return { game, bite, land, kept: () => kept };
+  }
+
+  it('tells the page what it remembers as it is taken up, and nothing of one that does not', () => {
+    const able = holding('manyhands-rod', { hearts: 2 });
+    able.game.host.start();
+    expect(able.game.last()).toMatchObject({ type: 'kept', kept: { hearts: 2 } });
+    const plain = holding('quayside-rod');
+    plain.game.host.start();
+    expect(plain.game.types()).toEqual(['welcome']);
+  });
+
+  it('has its helper bring a second fish with the catch that is due, and counts anew', () => {
+    const one = holding('gullwake-rod', { turns: 7 });
+    const fish = one.land();
+    expect(fish.clean).toBe(true);
+    expect(fish.helper).toBe('a gull');
+    expect(fish.second).toBeDefined();
+    expect(one.kept().turns).toBe(0);
+    // With no room for two it waits, and nobody loses a fish by it.
+    const full = holding('gullwake-rod', { turns: 7 }, { bagRoom: () => 1 });
+    expect(full.land().second).toBeUndefined();
+    expect(full.kept().turns).toBe(8);
+  });
+
+  it('leaves its light where the bobber lay, with the third clean catch', () => {
+    const left: { x: number; z: number }[] = [];
+    const leave: HostOptions['leave'] = (_rodId, _leaves, spot) => {
+      left.push(spot);
+      return true;
+    };
+    const one = holding('moonrake-rod', { turns: 1 }, { leave });
+    one.land();
+    expect(left).toEqual([]);
+    one.land();
+    expect(left).toHaveLength(1);
+    expect(left[0]?.x).toBeCloseTo(2);
+    expect(one.kept().turns).toBe(0);
+  });
+
+  it('saves a heart with a clean catch, and takes one from whoever drops a fish', () => {
+    const one = holding('manyhands-rod');
+    expect(one.land().clean).toBe(true);
+    expect(one.kept().hearts).toBe(1);
+    one.bite();
+    one.game.host.receive({ type: 'cancel' });
+    expect(one.kept().hearts).toBe(0);
+  });
+
+  it('is kinder after a loss, and forgets it with the next catch', () => {
+    const one = holding('all-thumbs-rod');
+    const start = (): number => {
+      const fight = one.game.sent.find((message) => message.type === 'fight');
+      return fight?.type === 'fight' ? fight.setup.start : 0;
+    };
+    one.bite();
+    const first = start();
+    one.game.host.receive({ type: 'cancel' });
+    expect(one.kept().falls).toBe(1);
+    one.land();
+    expect(start()).toBeCloseTo(first + 0.1);
+    expect(one.kept().falls).toBe(0);
+  });
+
+  it('takes presses on the beat with a rod that has one, and hears nothing of them with any other', () => {
+    const one = holding('cradlerail-rod');
+    one.bite();
+    one.game.host.receive({ type: 'beat', step: 0 });
+    expect(one.game.types()).not.toContain('result');
+    // A step whose fish has not been sent yet is no record that this game makes.
+    one.game.host.receive({ type: 'beat', step: 99_999 });
+    expect(one.game.last()).toEqual({ type: 'result', outcome: 'escaped' });
+    const plain = holding('quayside-rod');
+    plain.bite();
+    plain.game.host.receive({ type: 'beat', step: 99_999 });
+    expect(plain.game.types()).not.toContain('result');
+  });
+
+  it('gives whoever fishes in what was left there its coat, and says so', () => {
+    const lit: Water = { ...HARBOUR, wait: 0.9, gift: { id: 'bogwrapped', chance: 1 } };
+    const one = holding('quayside-rod', {}, {}, () => lit);
+    expect(one.land().coat).toBe('bogwrapped');
+    const told = one.game.sent.find((message) => message.type === 'fishing');
+    expect(told).toMatchObject({ left: true });
   });
 });

@@ -135,6 +135,8 @@ export function earnWords(earn: Earn): string {
     }
     case 'catches':
       return `Land ${number(earn.catches)} fish`;
+    case 'lost':
+      return `Have ${number(earn.fish)} fish get away from you`;
     case 'giant':
       return `Catch a Giant of ${earn.species} species`;
     case 'shiny':

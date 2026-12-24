@@ -78,6 +78,8 @@ import {
   type QuestRequest,
   ROOM,
   ROOM_NAME,
+  type RodMessage,
+  type RodRequest,
   readHeld,
   type ScalesMessage,
   type ScalesRequest,
@@ -336,6 +338,8 @@ export interface RoomEvents {
   /** What goes on at the small places with a rule of their own. */
   midway(message: MidwayMessage): void;
   ember(message: EmberMessage): void;
+  /** What rods do besides catching fish. */
+  rods(message: RodMessage): void;
   frost(message: FrostMessage): void;
   /** Cold, storm or depth: a line crossed, a knock-out, or gear bought. */
   hazard(message: HazardMessage): void;
@@ -492,6 +496,11 @@ export class Connection implements FishingLink {
 
   askFrost(request: FrostRequest): void {
     if (this.available) this.room?.send(ROOM.frost, request);
+  }
+
+  /** Gives the rod in hand a fish to eat. */
+  askRod(request: RodRequest): void {
+    if (this.available) this.room?.send(ROOM.rods, request);
   }
 
   askEmber(request: EmberRequest): void {
@@ -766,6 +775,7 @@ export class Connection implements FishingLink {
     on(ROOM.midway, (message: MidwayMessage) => this.events.midway(message));
     on(ROOM.hazard, (message: HazardMessage) => this.events.hazard(message));
     on(ROOM.ember, (message: EmberMessage) => this.events.ember(message));
+    on(ROOM.rods, (message: RodMessage) => this.events.rods(message));
     on(ROOM.frost, (message: FrostMessage) => this.events.frost(message));
     on(ROOM.year, (message: YearMessage) => this.events.year(message));
     on(ROOM.trap, (message: TrapMessage) => this.events.trap(message));

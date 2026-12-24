@@ -69,6 +69,7 @@ describe('the pouch on the page', () => {
     expect(words).toHaveLength(3);
     expect(words[0]).toMatch(/^And a .*800 g/);
     expect(words[1]).toBe('Also: Clay Relic');
+    expect(cameWithWords({ ...lots, helper: 'a gull' })[0]?.words).toMatch(/^A gull brought a /);
     expect(stockList({ 'sea-oak': 2, 'tarred-twine': 0 })).toEqual(['2 Sea Oak']);
   });
 });
@@ -99,6 +100,26 @@ describe('what gear gives, in words', () => {
     shoal: 0.4,
     stir: 2,
     cast: 1.5,
+    beat: { every: 2.4, window: 0.12, seconds: 0.6 },
+    heat: { seconds: 2, most: 4, fill: 0.05 },
+    hearts: { most: 3, back: 0.3 },
+    falls: { start: 0.1, most: 3 },
+    helper: { every: 8, who: 'a gull' },
+    byBait: {
+      coat: { coats: 1.15 },
+      luck: { heavier: 1.2 },
+      lure: { xp: 1.1 },
+      steady: { reel: { start: 0.1 } },
+      plain: { bait: { kept: 0.3, stronger: 1 } },
+    },
+    grows: { coat: 'reefgrown', steps: [] },
+    leaves: {
+      every: 3,
+      seconds: 90,
+      radius: 3.5,
+      wait: 0.9,
+      coat: { id: 'bogwrapped', chance: 0.04 },
+    },
   };
 
   it('has some for everything it can hold', () => {

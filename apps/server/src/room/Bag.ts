@@ -566,6 +566,12 @@ export class Bag {
       this.bobbers.add(bobber.id);
       things.push({ kind: 'bobber', id: bobber.id });
     }
+    for (const rod of this.content.rods) {
+      if (!rod.earn || this.rods.has(rod.id)) continue;
+      if (!isEarned(rod.earn, this.content, records, deeds)) continue;
+      this.rods.add(rod.id);
+      things.push({ kind: 'rod', id: rod.id });
+    }
     for (const boat of boats) {
       if (!boat.earn || this.boats.has(boat.id)) continue;
       if (!isEarned(boat.earn, this.content, records, deeds)) continue;

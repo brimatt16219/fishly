@@ -571,3 +571,28 @@ def fourth_face(m, v):
     m.ball(0.11, 1).at(0, -0.26, 0.22).paint("moonlight").use("flame")
     m.box(0.04, 0.12, 0.05).at(0, -0.1, 0.22).paint("sunGold")
     plate(m, [(BUTT, 0.02), (BUTT + 0.18, 0.02), (BUTT, 0.24), (BUTT - 0.14, 0.28)], "finViolet", 0.06)
+
+
+@rod("all-thumbs-rod")
+def all_thumbs(m, v):
+    """A stick mended so often that it is mostly plaster, and a mitten on it that has five thumbs and nothing else."""
+    shaft(m, 0.058, 0.046, ["plank", "woodPale", "plank"], pieces=5, sides=5)
+    grip(m, "canvasRed", 0.066)
+    ring_on(m, BUTT, "paintWhite", 0.085, 0.07)
+    # The mitten: a fat palm, its knitted cuff, and thumbs every way that a thumb can go.
+    round_plate(m, 1.36, 0, 0.22, "feltRed", 0.2, 9)
+    plate(m, [(1.0, 0.15), (1.16, 0.13), (1.16, -0.13), (1.0, -0.15)], "paintWhite", 0.18)
+    for turn, long in ((150, 0.4), (92, 0.46), (38, 0.42), (-52, 0.42), (-112, 0.44)):
+        a = math.radians(turn)
+        way = (math.cos(a), math.sin(a))
+        inside = (1.36 + way[0] * 0.12, way[1] * 0.12)
+        out = (1.36 + way[0] * (long - 0.06), way[1] * (long - 0.06))
+        stick(m, inside, out, "feltRed", 0.085, 0.09, 5)
+        tip = (1.36 + way[0] * long, way[1] * long)
+        stick(m, out, tip, "canvasRed", 0.09, 0.05, 5)
+    # Plaster, on it and on the stick, crosswise as people put it.
+    m.box(0.22, 0.07, 0.2).at(0, -0.035, 1.36).paint("skinLight")
+    m.box(0.23, 0.2, 0.07).at(0, -0.1, 1.36).paint("paintWhite")
+    for z in (0.5, 0.78):
+        ring_on(m, z, "skinLight", 0.085, 0.1, 5)
+    reel(m, "iron", "feltRed", 0.1)
