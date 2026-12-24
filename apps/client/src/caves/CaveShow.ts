@@ -175,7 +175,7 @@ export class CaveShow {
         options.play('pickUp');
         options.read(`The ${piece.name}`, [
           ...piece.lines,
-          `You take ${message.coins} coins and ${message.xp} XP.`,
+          `You take ${message.coins.toLocaleString('en')} coins and ${message.xp.toLocaleString('en')} XP.`,
         ]);
         return;
       }
