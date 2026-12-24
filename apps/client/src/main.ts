@@ -1039,6 +1039,8 @@ async function start(): Promise<void> {
         shake: (pixels, lasts) => {
           if (!settings.lessFlashing) feel.shake(pixels, lasts);
         },
+        ground: (x, z) => footing?.topAt(x, z),
+        heatproof: () => RODS.find(({ id }) => id === loop.rodId)?.heatproof === true,
         ask: (request) => link.askHunt(request),
         throwLine: (x, z) => {
           greatHook = hunts?.hook ?? bossHook;

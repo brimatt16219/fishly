@@ -4,7 +4,8 @@ import * as THREE from 'three/webgpu';
 import type { HuntSound } from '../audio/huntRecipes';
 import type { Spark } from '../effects/Sparks';
 import type { ModelLibrary } from '../models/ModelLibrary';
-import { bodyMaterial, type Level, levelOf, lightMaterial } from './glow';
+import { PALETTE } from '../models/palette';
+import { bodyMaterial, type Level, levelOf, lightMaterial, ON_WATER, poolOfLight } from './glow';
 
 /** The models' own file, sent for as one comes near. */
 export const HUNTS_PACK = 'hunts';
@@ -16,6 +17,8 @@ export interface BeastWorld {
   spark: (spark: Spark) => void;
   playAt: (sound: HuntSound, x: number, z: number, note?: number) => void;
   shake: (pixels: number, seconds: number) => void;
+  /** How high the ground or the planks are at a spot, if there are any. */
+  ground: (x: number, z: number) => number | undefined;
 }
 
 /** A great fish as the page has it this frame. */
@@ -55,6 +58,9 @@ export abstract class Beast {
   protected readonly body: THREE.Material;
   protected readonly lit = lightMaterial(this.there, this.shine, this.seconds);
   private isBuilt = false;
+  /** Seconds it has been drawn for: it comes up over the first few. */
+  protected age = 0;
+  private wasMood = '';
 
   /** `own`: the share of its colour that it has by itself, also at night. */
   constructor(
@@ -78,7 +84,72 @@ export abstract class Beast {
       this.isBuilt = true;
     }
     this.seconds.value = seconds;
+    // On joining in the middle of it, it has long been there.
+    if (this.age === 0 && sees.since > 6) this.age = 10;
+    this.age += delta;
     this.draw(sees, seconds, delta);
+    const { mood } = sees;
+    if (mood === this.wasMood) return;
+    const before = this.wasMood;
+    this.wasMood = mood;
+    if (before !== '' && sees.since < 1.5) this.turned(sees, before);
+  }
+
+  /** It has gone from one thing to the next: what is heard and felt of that. */
+  protected turned(_sees: Sighted, _before: string): void {}
+
+  /** A round of light on the water, which is moved to where it belongs. */
+  protected pool(color: THREE.ColorRepresentation, reach: number, level: Level): THREE.Mesh {
+    const { geometry, material } = poolOfLight(color, reach, level);
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.position.y = ON_WATER;
+    mesh.renderOrder = 2;
+    this.light.add(mesh);
+    return mesh;
+  }
+
+  /** Something flat under it on the water, such as its shade. */
+  protected flat(material: THREE.Material, wide: number, long: number): THREE.Mesh {
+    const plane = new THREE.PlaneGeometry(wide, long);
+    plane.rotateX(-Math.PI / 2);
+    const mesh = new THREE.Mesh(plane, material);
+    mesh.renderOrder = 1;
+    this.light.add(mesh);
+    return mesh;
+  }
+
+  /** Splashes in a ring. */
+  protected splashes(at: { x: number; z: number }, out: number, count: number): void {
+    for (let i = 0; i < count; i++) {
+      const way = (i / count) * Math.PI * 2;
+      this.world.splash(at.x + Math.sin(way) * out, at.z + Math.cos(way) * out, 6, 1.7);
+    }
+  }
+
+  /** Sparks that fly up from a spot and fall. */
+  protected sparks(
+    ramp: readonly THREE.Color[],
+    x: number,
+    y: number,
+    z: number,
+    count: number,
+  ): void {
+    for (let i = 0; i < count; i++) {
+      const way = Math.random() * Math.PI * 2;
+      const fast = 0.6 + Math.random();
+      this.world.spark({
+        x,
+        y,
+        z,
+        vx: Math.sin(way) * fast,
+        vy: 1.2 + Math.random() * 1.4,
+        vz: Math.cos(way) * fast,
+        gravity: 4,
+        life: 0.8,
+        ramp,
+        shapes: ['star', 'plus', 'dot'],
+      });
+    }
   }
 
   /** A model in the materials of this beast, which come and go with it. */
@@ -106,6 +177,10 @@ export abstract class Beast {
     this.lit.dispose();
   }
 }
+
+/** Colours of the palette for sparks, from first to last. */
+export const rampOf = (...names: (keyof typeof PALETTE)[]): THREE.Color[] =>
+  names.map((name) => new THREE.Color(PALETTE[name]));
 
 export const ease = (t: number): number => {
   const x = Math.min(1, Math.max(0, t));
