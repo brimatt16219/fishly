@@ -23,8 +23,8 @@ const pictureScale = (): number => {
   const ratio = window.devicePixelRatio;
   return Math.max(1, Math.round(1.5 * ratio)) / ratio;
 };
-/** Widths of the column at the right end, in letters' heights, by how many buttons stand in it side by side. */
-const SIDES = ['4.6em', '5.2em', '8em', '7em'] as const;
+/** Widths of the column at the right end by how many buttons stand in it side by side. Three are only pictures. */
+const SIDES = ['4.6em', '5.2em', '8em', '142px'] as const;
 
 const nameOfButton = (button: Element): string =>
   button.getAttribute('aria-label') ?? button.textContent ?? '';
@@ -71,6 +71,8 @@ export interface ListPage extends Omit<Laid, 'body' | 'news' | 'foot'> {
   foot?: readonly HTMLElement[];
   /** Buttons side by side for which the rows keep room, where that differs between moments of one tab. */
   sides?: 0 | 1 | 2 | 3;
+  /** Lines of words to a row: three, or fewer where no row has that much to say. */
+  lines?: 1 | 2;
   /** The rows keep a line for `packs`, also while none has any. */
   packed?: boolean;
 }
@@ -180,7 +182,13 @@ export abstract class ListPanel extends GameWindow {
     if (this.reading && !read) this.reading = undefined;
     if (read) {
       const back = this.button('Back', () => this.stopReading());
-      this.put({ ...page, news, body: [this.whole(read)], foot: [back, ...(read.buttons ?? [])] });
+      this.put({
+        ...page,
+        beside: undefined,
+        news,
+        body: [this.whole(read)],
+        foot: [back, ...(read.buttons ?? [])],
+      });
       return;
     }
     this.put({
@@ -246,6 +254,7 @@ export abstract class ListPanel extends GameWindow {
     list.classList.toggle('pictures', wide > 0);
     list.classList.toggle('sides', hasSide);
     list.classList.toggle('packed', page.packed ?? rows.some(({ packs }) => packs !== undefined));
+    list.style.setProperty('--row-lines', `${page.lines ?? 3}`);
     list.style.setProperty('--picture', `${wide}px`);
     list.style.setProperty('--picture-high', `${high}px`);
     list.style.setProperty(

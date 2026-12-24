@@ -316,7 +316,7 @@ export class BagPanel extends ListPanel {
     return {
       tabs: this.shownTabs.length > 1,
       line: true,
-      ...(this.mode === 'merchant' && { pinned: '48px' }),
+      ...(this.mode === 'merchant' && { pinned: 'max(48px, 2.5em)' }),
     };
   }
 

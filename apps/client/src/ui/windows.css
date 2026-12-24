@@ -47,7 +47,8 @@
     left: 0;
     transform: none;
     width: auto;
-    height: 56dvh;
+    /* Higher with larger text, or there would be no room left for the list. */
+    height: min(max(56dvh, calc(var(--text) * 18)), 100dvh);
   }
 }
 
@@ -59,6 +60,7 @@
   height: 100%;
   padding: 6px 10px 8px;
   overflow: hidden;
+  container: window / inline-size;
   font:
     var(--text) / 1.2 Fishly,
     monospace;
@@ -87,7 +89,7 @@
 }
 .screen button {
   min-width: 0;
-  min-height: 40px;
+  min-height: max(40px, calc(1em + 10px));
   padding: 0 3px;
   font: inherit;
   line-height: 1;
@@ -264,7 +266,6 @@
   overflow-x: hidden;
   overflow-y: auto;
   scrollbar-gutter: stable;
-  container-type: inline-size;
 }
 .screen .list > p {
   margin: 4px 8px 4px 0;
@@ -291,7 +292,7 @@
  * `--picture-high` and `--side` for the list as a whole.
  */
 .screen .list {
-  --row: max(calc(var(--row-line) * 3), var(--picture-high, 0px));
+  --row: max(calc(var(--row-line) * var(--row-lines, 3)), var(--picture-high, 0px));
 }
 .screen .item {
   box-sizing: border-box;
@@ -343,11 +344,11 @@
 .screen .words .lines {
   display: -webkit-box;
   width: 100%;
-  max-height: calc(var(--row-line) * 3);
+  max-height: calc(var(--row-line) * var(--row-lines, 3));
   overflow: hidden;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
+  -webkit-line-clamp: var(--row-lines, 3);
+  line-clamp: var(--row-lines, 3);
 }
 .screen .words .lines > * {
   display: block;
@@ -424,13 +425,20 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* With large text on a narrow screen the words need the whole width: the side goes under them. */
-@container (max-width: 15em) {
+/*
+ * Large text on a narrow screen: the words of a row need the whole width, so its side goes
+ * under them. Buttons that stand close together, and names in cells, keep the ordinary size
+ * of letters (`--px` times ten), as nothing else would hold their words.
+ */
+@container window (max-width: 14em) {
+  .screen .list {
+    --under: calc(var(--text) * 1.4 + 10px);
+  }
   .screen .list.sides > .item {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: var(--row) calc(var(--text) * 1.4 + 10px);
+    grid-template-rows: var(--row) var(--under);
     row-gap: 4px;
-    height: calc(var(--row) + var(--text) * 1.4 + 22px + var(--px));
+    height: calc(var(--row) + var(--under) + 12px + var(--px));
   }
   .screen .list.pictures.sides > .item {
     grid-template-columns: var(--picture) minmax(0, 1fr);
@@ -441,15 +449,25 @@
     align-items: center;
   }
   .screen .list.sides > .item .does {
-    flex: 0 0 var(--side);
+    flex: 0 0 min(var(--side), 60%);
   }
   .screen .list.sides > .item .count {
     flex: 1 1 0;
     justify-content: flex-start;
+    font-size: calc(var(--px) * 10);
   }
   .screen .list.packed.sides > .item {
-    grid-template-rows: var(--row) calc(var(--text) * 1.4 + 10px) calc(var(--text) * 1.4 + 10px);
-    height: calc(var(--row) + var(--text) * 2.8 + 36px + var(--px));
+    grid-template-rows: var(--row) var(--under) var(--under);
+    height: calc(var(--row) + var(--under) * 2 + 16px + var(--px));
+  }
+  .screen :is(.actions, .pick, .packs):has(> :nth-child(2)) > button,
+  .screen .does:has(> :nth-child(2)) > button,
+  .screen .look-row button,
+  .screen .title-row button,
+  .screen .search button,
+  .screen .dial button,
+  .screen .cell {
+    font-size: calc(var(--px) * 10);
   }
 }
 
@@ -565,7 +583,7 @@
   margin-right: 0;
 }
 .screen .stepper button {
-  height: 44px;
+  height: max(44px, calc(1em + 10px));
 }
 .screen .stepper p {
   max-height: calc(var(--row-line) * 2);

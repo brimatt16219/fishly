@@ -172,6 +172,7 @@ export class VisitPanel extends ListPanel {
     }
     return {
       title: 'Guest book',
+      lines: 2,
       line: `Book: ${species} of ${FISH.length} species`,
       body,
     };

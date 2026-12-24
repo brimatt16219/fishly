@@ -259,14 +259,6 @@ body.touch #top .for-keys {
   text-align: center;
 }
 /* A board: one line for a name and one for what it is by, and a line over the player's own place. */
-#boards .list {
-  --row: calc(var(--row-line) * 2);
-}
-#boards .words .lines {
-  max-height: calc(var(--row-line) * 2);
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-}
 #boards .item.mine {
   background-color: #2f4a63;
 }

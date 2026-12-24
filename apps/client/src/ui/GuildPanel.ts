@@ -769,7 +769,7 @@ export class GuildPanel extends ListPanel {
         ...wares,
       ],
       sides: 1,
-      hint: 'What you buy stays yours, and wears the colours of whichever guild you are in.',
+      hint: 'It stays yours, and wears the colours of the guild you are in.',
       foot: [...(guild ? [] : [found]), this.closing()],
     };
   }

@@ -101,6 +101,7 @@ export class BoardPanel extends ListPanel {
           ? this.turns(TABS, asked.board, (id) => this.look({ type: 'guilds', board: id, ...at }))
           : undefined,
       sides: 1,
+      lines: 2,
       body,
       hint: this.hint(),
     };
@@ -151,7 +152,7 @@ export class BoardPanel extends ListPanel {
         ...(what ? [what] : []),
         ...(tiers === undefined ? [] : [`${number(tiers)} mastery tier${tiers === 1 ? '' : 's'}`]),
       ],
-      className: `short${mine ? ' mine' : ''}`,
+      className: mine ? 'mine' : '',
     };
   }
 

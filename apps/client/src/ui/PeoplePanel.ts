@@ -187,7 +187,7 @@ export class PeoplePanel extends ListPanel {
       of: 'People',
       tabs,
       ...(this.tab === 'here'
-        ? { body: this.drawHere() }
+        ? { body: this.drawHere(), lines: 2 as const }
         : { body: this.drawFriends(), sides: 2 as const }),
       foot: [past, this.closing()],
     };
@@ -227,7 +227,7 @@ export class PeoplePanel extends ListPanel {
       title: 'Past trades',
       sides: 1,
       body,
-      hint: 'A trade is for good, and the game gives nothing back. A person reads each report.',
+      hint: 'A trade is for good. A person reads each report.',
       foot: [back, this.closing()],
     };
   }

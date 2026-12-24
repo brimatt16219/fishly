@@ -3,6 +3,7 @@ import { coin } from './icons';
 import { PALETTE } from './palette';
 import { paint, type Sprite } from './pixelArt';
 import { TAB_PICTURES, type TabPicture } from './tabPictures';
+import { tabsAcross } from './tabsAcross';
 import './windows.css';
 import './panels.css';
 
@@ -70,11 +71,6 @@ export interface TabLook<T extends string> {
 const TAB_SCALE = 2;
 /** As many tabs as fit in a row, on a phone and in a window as wide as `wide` is on a computer. */
 const ACROSS = { phone: 8, wide: 16 } as const;
-
-/** How many to a row, so that the rows are as even as can be. */
-export function tabsAcross(count: number, most: number): number {
-  return Math.ceil(count / Math.ceil(count / most));
-}
 
 /** Paints a sprite at the screen's own pixels. */
 export function spriteCanvas(
