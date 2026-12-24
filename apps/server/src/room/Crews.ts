@@ -9,6 +9,7 @@ import {
   type CrewRequest,
   type CrewState,
   type CrewView,
+  crewPay,
   crewRank,
   crewRecord,
   dayOf,
@@ -17,7 +18,6 @@ import {
   type Haggled,
   hasWork,
   isBargain,
-  jobPay,
   layOut,
   makeOffer,
   purseWords,
@@ -173,7 +173,7 @@ export class Crews {
       isOpen: hasWork(crew, this.ranks(seat), rules.crews),
       jobs: state.open.flatMap((job) => {
         const known = rules.jobs.find(({ quest }) => quest.id === job.id);
-        return known ? [{ ...job, ...jobPay(known, rules, hour) }] : [];
+        return known ? [{ ...job, ...crewPay(known, rules, hour) }] : [];
       }),
       swapsLeft: swapsLeft(rules, state, dayOf(this.world.now())),
       flies: state.flies,
@@ -308,7 +308,7 @@ export class Crews {
     if (!own || !job || !before) return;
     const crew = this.crewOf(job.crew);
     const { band } = this.world;
-    const { coins, xp } = jobPay(job, this.rules, anHour(this.room.content.week, band(seat)));
+    const { coins, xp } = crewPay(job, this.rules, anHour(this.room.content.week, band(seat)));
     const grown: CrewState = {
       ...before,
       trust: before.trust + job.trust,

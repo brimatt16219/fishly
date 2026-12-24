@@ -5,10 +5,10 @@ import {
   anHour,
   type CrewPlayer,
   type CrewState,
+  crewPay,
   crewRank,
   fillJobs,
   hasWork,
-  jobPay,
   newCrewState,
   planOf,
   readCrewRecord,
@@ -123,11 +123,11 @@ describe('the jobs that lie open', () => {
 describe('what a job pays', () => {
   it('is what fishing brings in the time it takes, and a fifth of that for the fishing in it', () => {
     const hour = { coins: 6_000, xp: 1_200 };
-    expect(jobPay({ minutes: { fishing: 0, away: 10 } }, RULES, hour)).toEqual({
+    expect(crewPay({ minutes: { fishing: 0, away: 10 } }, RULES, hour)).toEqual({
       coins: 1_000,
       xp: 200,
     });
-    expect(jobPay({ minutes: { fishing: 10, away: 0 } }, RULES, hour)).toEqual({
+    expect(crewPay({ minutes: { fishing: 10, away: 0 } }, RULES, hour)).toEqual({
       coins: 200,
       xp: 40,
     });

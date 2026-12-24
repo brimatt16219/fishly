@@ -27,6 +27,7 @@ import { TRADE_QUESTS } from './places/tradeQuests.ts';
 import { ROOM_BELOW, SEA } from './sea.ts';
 import { SWELTER_QUESTS } from './swelterFolk.ts';
 import { SWELTER_MORE_QUESTS, SWELTER_PUZZLES } from './swelterTale.ts';
+import { TOWN_ERRANDS } from './townErrands.ts';
 import type { Passage, Puzzle, Quest, RequestRules } from './types.ts';
 
 // ------------------------------------------------------------ Mistmere Fen
@@ -1107,6 +1108,7 @@ export const QUESTS: readonly Quest[] = [
   ...EAR_QUESTS,
   ...TRADE_QUESTS,
   ...NOTICING_QUESTS,
+  ...TOWN_ERRANDS,
   ...LOOKOUT_QUESTS,
   ...DEEDS,
 ];
