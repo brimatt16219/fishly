@@ -43,7 +43,10 @@ export function placeSky(
     ({ x: atX, z: atZ, radius, sky }) =>
       sky !== undefined && Math.hypot(x - atX, z - atZ) <= radius + (sky.reach ?? 0),
   );
-  const { weather, season, turned = 0 } = place?.sky ?? {};
+  const { weather, season, turned = 0, eye } = place?.sky ?? {};
+  if (place && eye && Math.hypot(x - place.x - eye.x, z - place.z - eye.z) < eye.radius) {
+    return { weather: 'clear' };
+  }
   let here: Season | undefined;
   if (typeof season === 'string') here = season;
   else if (place && season) {

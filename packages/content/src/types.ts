@@ -50,6 +50,7 @@ import type { JobRules, PostRules, Town } from './postTypes.ts';
 import type { PourRules } from './pourTypes.ts';
 import type { CrustRules } from './slagwaterTypes.ts';
 import type { SocialRules } from './socialTypes.ts';
+import type { StormDeed, StormRules } from './stormTypes.ts';
 import type { RainClock } from './swelterTypes.ts';
 import type { Pose, Reply, Say, SomeFish } from './talkTypes.ts';
 import type { TempleRules } from './templeTypes.ts';
@@ -1298,6 +1299,8 @@ export interface Content {
   pour: PourRules;
   /** The five rooms of the temple of Swelter, and the wheel they turn. */
   temple: TempleRules;
+  /** The seventh wave and the lightning of the Stormcrown Isles. */
+  storm: StormRules;
   breath: BreathRules;
   /** Frostspire Reach: its ice, its lantern, its slide and its blizzards. */
   frost: FrostRules;
@@ -1640,7 +1643,7 @@ export interface Flight {
   /** What it passes on its way, and last what it rests at. */
   stops: readonly FlightStop[];
   /** Something heard as it sets off. */
-  sound?: 'spiritToll' | 'iceSings' | 'leavesRoll';
+  sound?: 'spiritToll' | 'crownRings' | 'iceSings' | 'leavesRoll';
 }
 
 /** An island or an islet in the sea. */
@@ -1672,6 +1675,8 @@ export interface PlaceSky {
   weather?: OrdinaryWeather;
   /** The same season all over, or four: to its +z, +x, -z and -x sides. */
   season?: Season | readonly [Season, Season, Season, Season];
+  /** A round hole in it, from the place's own middle, where the sky is always clear. */
+  eye?: { x: number; z: number; radius: number };
   /** Rain by the clock, over this place alone. */
   rains?: RainClock;
   /** Degrees the four are turned on by, from +z towards +x: 45 has them meet along x and z. */
@@ -2251,6 +2256,12 @@ export type QuestTask =
   | { by: 'rains'; count: number }
   /** Bring a pour of so many jugs from the highest shelf of Swelter to its Basin, every tip by their own hand. */
   | { by: 'pour'; water: number }
+  /**
+   * On the Stormcrown Isles (`storm.ts`), so many times: ring the bell with the seventh
+   * wave, stand through one where it comes over, pick up the splinter of a strike, or
+   * stand by the glass tree that is struck.
+   */
+  | { by: 'storm'; what: StormDeed; count: number }
   /** Let so many of the game's days go by, here or away. Nothing is lost by coming late. */
   | { by: 'wait'; days: number }
   /** Use an emote somewhere: a wave, a bow. */

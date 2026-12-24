@@ -29,6 +29,7 @@ import { TOAD_FOLK } from './places/toadFolk.ts';
 import { TRADE_FOLK } from './places/tradeFolk.ts';
 import { WHISTLING_ARCHES } from './places/whistlingArches.ts';
 import { QUAY_TOWNSFOLK } from './quayTown.ts';
+import { STORM_FOLK } from './stormFolk.ts';
 import { SWELTER_FOLK } from './swelterFolk.ts';
 import { SWELTER_MORE_FOLK } from './swelterTale.ts';
 import { TURTLE_FOLK } from './turtle.ts';
@@ -1165,6 +1166,7 @@ export const TOWNSFOLK: TownsfolkRules = {
     },
     ...EMBERJAW_FOLK,
     ...FROST_FOLK,
+    ...STORM_FOLK,
     ...SWELTER_FOLK,
     ...SWELTER_MORE_FOLK,
     ...EAR_FOLK,

@@ -180,6 +180,8 @@ export function gearOf(worn: Worn, at: Moment): Gear {
     if (gives.stats) more.push(gives.stats);
     if (gives.chill) more.push(chillStats(gives.chill, kept?.turns ?? 0));
     if (gives.when && counts(gives, at)) more.push(gives.when.stats);
+    const mood = gives.byWeather?.[at.sky.id];
+    if (mood) more.push(mood);
     if (gives.sprouts) {
       more.push({ lure: gives.sprouts.lure * leavesOn(gives.sprouts, kept) });
     }
@@ -231,6 +233,9 @@ export function gearOf(worn: Worn, at: Moment): Gear {
     coats: [
       ...own('bait', bait?.coat && { ...bait.coat, chance: bait.coat.chance * stronger }),
       ...own('rod', rod.coat),
+      ...all.flatMap(({ home }) =>
+        home?.area === at.area ? own('rod', { id: home.coat, chance: home.chance }) : [],
+      ),
       ...all.flatMap(({ coat }) => own('enchant', coat)),
     ],
     shiny,

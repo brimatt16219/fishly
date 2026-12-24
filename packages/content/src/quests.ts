@@ -27,6 +27,7 @@ import { SLAGWATER_QUESTS } from './places/slagwaterFolk.ts';
 import { TOAD_QUESTS } from './places/toadFolk.ts';
 import { TRADE_QUESTS } from './places/tradeQuests.ts';
 import { ROOM_BELOW, SEA } from './sea.ts';
+import { STORM_QUESTS } from './stormTale.ts';
 import { SWELTER_QUESTS } from './swelterFolk.ts';
 import { SWELTER_MORE_QUESTS, SWELTER_PUZZLES } from './swelterTale.ts';
 import { TOWN_ERRANDS } from './townErrands.ts';
@@ -1104,6 +1105,7 @@ export const QUESTS: readonly Quest[] = [
   ...EMBER_QUESTS,
   ...CALDERA_QUESTS,
   ...FROST_QUESTS,
+  ...STORM_QUESTS,
   ...SWELTER_QUESTS,
   ...SWELTER_MORE_QUESTS,
   ...SEVEN_QUESTS,

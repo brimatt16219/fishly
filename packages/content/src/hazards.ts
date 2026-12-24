@@ -48,6 +48,7 @@ const GEAR: readonly SafeGear[] = [
     against: 'storm',
     grade: 1,
     price: 80_000,
+    way: { by: 'quest', quest: 'ringing-in' },
   },
   {
     id: 'glass-clogs',
@@ -56,6 +57,7 @@ const GEAR: readonly SafeGear[] = [
     against: 'storm',
     grade: 2,
     price: 150_000,
+    way: { by: 'quest', quest: 'glass-for-clogs' },
   },
   {
     id: 'canvas-suit',

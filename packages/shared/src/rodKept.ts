@@ -47,8 +47,11 @@ export const remembers = ({
   sprouts,
   chill,
   cup,
+  seventh,
 }: GearGives = {}): boolean =>
-  [hearts, falls, grows, helper, leaves, sprouts, chill, cup].some((one) => one !== undefined);
+  [hearts, falls, grows, helper, leaves, sprouts, chill, cup, seventh].some(
+    (one) => one !== undefined,
+  );
 
 /** Clean catches it takes for what a rod's count is of: a helper, or something left in the water. */
 export const turnsNeeded = ({ helper, leaves }: GearGives): number | undefined =>

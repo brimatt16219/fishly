@@ -250,6 +250,8 @@ export const ROOM = {
   frost: 'frost',
   /** Browser to room: a PourRequest, at a jug of Swelter. Room to browser: a PourMessage. */
   pour: 'pour',
+  /** Browser to room: a StormRequest, on the Stormcrown Isles. Room to browser: a StormMessage. */
+  storm: 'storm',
   /** Browser to room: a TempleRequest, in one of the rooms of the temple of Swelter. Room to browser: a TempleMessage. */
   temple: 'temple',
   /** Room to browser: a PassersMessage, of the fish that swim by near the player. */

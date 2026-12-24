@@ -39,6 +39,8 @@ import { SKYGLASS_FLATS_FISH } from './fish/skyglassFlats.ts';
 import { SLAGWATER_CUT_FISH } from './fish/slagwaterCut.ts';
 import { SNUFFED_LIGHT_FISH } from './fish/snuffedLight.ts';
 import { STOPCLOCK_FISH } from './fish/stopclock.ts';
+import { STORMCROWN_FISH } from './fish/stormcrown.ts';
+import { STORMCROWN_BASIN_FISH } from './fish/stormcrownBasins.ts';
 import { SWELTER_FISH } from './fish/swelter.ts';
 import { SWELTER_BASIN_FISH } from './fish/swelterBasin.ts';
 import { SWELTER_CAVE_FISH } from './fish/swelterCave.ts';
@@ -298,6 +300,9 @@ export type * from './slagwaterTypes.ts';
 export { SOCIAL } from './social.ts';
 export type * from './socialTypes.ts';
 export { STOPCLOCK } from './stopclock.ts';
+export { STORM } from './storm.ts';
+export type * from './stormTypes.ts';
+export { STORM_DEEDS } from './stormTypes.ts';
 export { SWELTER } from './swelter.ts';
 export { SWELTER_RAIN } from './swelterRain.ts';
 export type * from './swelterTypes.ts';
@@ -484,6 +489,8 @@ export const FISH: readonly FishSpecies[] = [
   ...EMBERJAW_CALDERA_FISH,
   ...FROSTSPIRE_REACH_FISH,
   ...SWELTER_FISH,
+  ...STORMCROWN_FISH,
+  ...STORMCROWN_BASIN_FISH,
   ...SWELTER_BASIN_FISH,
   ...SWELTER_HUFF_FISH,
   ...SWELTER_CAVE_FISH,

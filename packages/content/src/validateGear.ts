@@ -106,6 +106,8 @@ function checkAbility(
     hearts,
     falls,
     helper,
+    seventh,
+    home,
     byBait,
     grows,
     leaves,
@@ -158,6 +160,15 @@ function checkAbility(
   if (falls) {
     entry.whole('gives.falls.most', falls.most, 1, 5);
     entry.range('gives.falls.start', falls.start * falls.most, 0.05, 0.35);
+  }
+  if (home) {
+    entry.oneOf('gives.home.coat', home.coat, coats);
+    entry.range('gives.home.chance', home.chance, 0.05, 0.5);
+    if (!content.areas.some(({ id }) => id === home.area)) entry.fail('gives.home is nowhere.');
+  }
+  if (seventh) {
+    entry.whole('gives.seventh.every', seventh.every, 5, 12);
+    if (helper) entry.fail('counts its fish for a helper and for itself: both are its turns.');
   }
   if (helper) {
     entry.whole('gives.helper.every', helper.every, 4, 20);
