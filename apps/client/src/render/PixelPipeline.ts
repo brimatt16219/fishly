@@ -3,8 +3,8 @@ import {
   dot,
   Fn,
   float,
-  length,
   floor,
+  length,
   mix,
   mrt,
   mx_noise_float,
@@ -20,9 +20,9 @@ import {
 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import { bayerAt, bayerThreshold } from '../effects/dither';
+import { unsheltered } from '../swelter/shelter';
 import { blended, unlit } from './glow';
 import { directions, OUTLINE } from './outline';
-import { unsheltered } from '../swelter/shelter';
 import { Reflection } from './Reflection';
 import {
   chooseInternalSize,

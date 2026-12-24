@@ -165,7 +165,9 @@ export class PastRooms {
     });
     const shape = new THREE.BufferGeometry();
     shape.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-    group.add(new THREE.Mesh(shape, sideMaterial(pool, deep)));
+    const side = new THREE.Mesh(shape, sideMaterial(pool, deep));
+    side.renderOrder = 2;
+    group.add(side);
     return { group, deep };
   }
 }
