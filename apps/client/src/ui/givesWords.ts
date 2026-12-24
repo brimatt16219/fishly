@@ -119,6 +119,10 @@ const WORDS: Words = {
     'A fight all but lost takes a heart and goes on',
     `Each clean catch saves a heart, up to ${most}`,
   ],
+  chill: ({ seconds, most, each }) => [
+    `Each ${seconds === 60 ? 'minute' : `${seconds} s`} out in the cold: ${statWords(each)}, up to ${most} times`,
+    'Indoors it forgets at once',
+  ],
   falls: ({ start, most }) => [
     `Each fish lost in a row starts the next reel ${percent(start)} fuller, up to ${percent(start * most)}`,
   ],

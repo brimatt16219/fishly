@@ -110,7 +110,9 @@
   "islet-seven-alone": "islet-seven-alone.glb",
   "islet-toadstools": "islet-toadstools.glb",
   "islet-sea-marks": "islet-sea-marks.glb",
-  "inside-undersold": "inside-undersold.glb"
+  "inside-undersold": "inside-undersold.glb",
+  "inside-ice-larder": "inside-ice-larder.glb",
+  "islet-turnturtle": "islet-turnturtle.glb"
  },
  "models": [
   {
@@ -20217,566 +20219,6 @@
    ]
   },
   {
-   "name": "driftwood-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "driftwood-rod__0",
-     "triangles": 168,
-     "min": [
-      -0.078,
-      -0.162,
-      -0.262
-     ],
-     "max": [
-      0.078,
-      0.298,
-      1.903
-     ],
-     "lights": [],
-     "feet": [
-      -0.078,
-      -0.262,
-      0.078,
-      1.903
-     ]
-    }
-   ]
-  },
-  {
-   "name": "quayside-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "quayside-rod__0",
-     "triangles": 280,
-     "min": [
-      -0.085,
-      -0.227,
-      -0.305
-     ],
-     "max": [
-      0.085,
-      0.065,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.085,
-      -0.305,
-      0.085,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "lamplighter-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "lamplighter-rod__0",
-     "triangles": 246,
-     "min": [
-      -0.13,
-      -0.44,
-      -0.315
-     ],
-     "max": [
-      0.13,
-      0.241,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.13,
-      -0.315,
-      0.13,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "buttress-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "buttress-rod__0",
-     "triangles": 296,
-     "min": [
-      -0.09,
-      -0.46,
-      -0.33
-     ],
-     "max": [
-      0.09,
-      0.075,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.09,
-      -0.33,
-      0.09,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "stairwright-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "stairwright-rod__0",
-     "triangles": 292,
-     "min": [
-      -0.085,
-      -0.236,
-      -0.315
-     ],
-     "max": [
-      0.085,
-      0.47,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.085,
-      -0.315,
-      0.085,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "wishribbon-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "wishribbon-rod__0",
-     "triangles": 426,
-     "min": [
-      -0.085,
-      -0.44,
-      -0.28
-     ],
-     "max": [
-      0.085,
-      0.34,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.085,
-      -0.28,
-      0.085,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "spillway-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "spillway-rod__0",
-     "triangles": 312,
-     "min": [
-      -0.085,
-      -0.258,
-      -0.28
-     ],
-     "max": [
-      0.085,
-      0.432,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.085,
-      -0.28,
-      0.085,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "reefheart-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "reefheart-rod__0",
-     "triangles": 468,
-     "min": [
-      -0.115,
-      -0.43,
-      -0.28
-     ],
-     "max": [
-      0.113,
-      0.45,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.115,
-      -0.28,
-      0.113,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bogoak-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "bogoak-rod__0",
-     "triangles": 356,
-     "min": [
-      -0.161,
-      -0.404,
-      -0.423
-     ],
-     "max": [
-      0.205,
-      0.378,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.161,
-      -0.423,
-      0.205,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "ferrypole-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "ferrypole-rod__0",
-     "triangles": 334,
-     "min": [
-      -0.13,
-      -0.411,
-      -0.32
-     ],
-     "max": [
-      0.13,
-      0.46,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.13,
-      -0.32,
-      0.13,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "strayfire-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "strayfire-rod__0",
-     "triangles": 334,
-     "min": [
-      -0.227,
-      -0.304,
-      -0.31
-     ],
-     "max": [
-      0.227,
-      0.304,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.227,
-      -0.31,
-      0.227,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "reedwhistle-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "reedwhistle-rod__0",
-     "triangles": 420,
-     "min": [
-      -0.108,
-      -0.392,
-      -0.34
-     ],
-     "max": [
-      0.108,
-      0.438,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.108,
-      -0.34,
-      0.108,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "moonrake-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "moonrake-rod__0",
-     "triangles": 380,
-     "min": [
-      -0.085,
-      -0.468,
-      -0.402
-     ],
-     "max": [
-      0.085,
-      0.468,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.085,
-      -0.402,
-      0.085,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "tenth-lamp-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "tenth-lamp-rod__0",
-     "triangles": 342,
-     "min": [
-      -0.121,
-      -0.35,
-      -0.28
-     ],
-     "max": [
-      0.121,
-      0.49,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.121,
-      -0.28,
-      0.121,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bollard-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "bollard-rod__0",
-     "triangles": 432,
-     "min": [
-      -0.22,
-      -0.464,
-      -0.325
-     ],
-     "max": [
-      0.198,
-      0.214,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.22,
-      -0.325,
-      0.198,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "mosaic-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "mosaic-rod__0",
-     "triangles": 552,
-     "min": [
-      -0.09,
-      -0.24,
-      -0.32
-     ],
-     "max": [
-      0.085,
-      0.24,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.09,
-      -0.32,
-      0.085,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "gullwake-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "gullwake-rod__0",
-     "triangles": 388,
-     "min": [
-      -0.307,
-      -0.227,
-      -0.31
-     ],
-     "max": [
-      0.307,
-      0.45,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.307,
-      -0.31,
-      0.307,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "fourwater-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "fourwater-rod__0",
-     "triangles": 352,
-     "min": [
-      -0.122,
-      -0.34,
-      -0.315
-     ],
-     "max": [
-      0.144,
-      0.46,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.122,
-      -0.315,
-      0.144,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "ithmere-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "ithmere-rod__0",
-     "triangles": 380,
-     "min": [
-      -0.098,
-      -0.46,
-      -0.42
-     ],
-     "max": [
-      0.098,
-      0.44,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.098,
-      -0.42,
-      0.098,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "all-thumbs-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "all-thumbs-rod__0",
-     "triangles": 440,
-     "min": [
-      -0.115,
-      -0.426,
-      -0.315
-     ],
-     "max": [
-      0.115,
-      0.461,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.115,
-      -0.315,
-      0.115,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
    "name": "trap-wicker-pot",
    "group": "traps",
    "sits": "ground",
@@ -25840,34 +25282,6 @@
       -0.01,
       0.4,
       0.05
-     ]
-    }
-   ]
-  },
-  {
-   "name": "manyhands-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "manyhands-rod__0",
-     "triangles": 460,
-     "min": [
-      -0.186,
-      -0.36,
-      -0.28
-     ],
-     "max": [
-      0.186,
-      0.476,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.186,
-      -0.28,
-      0.186,
-      1.9
      ]
     }
    ]
@@ -31005,34 +30419,6 @@
    ]
   },
   {
-   "name": "derrick-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "derrick-rod__0",
-     "triangles": 352,
-     "min": [
-      -0.24,
-      -0.465,
-      -0.3
-     ],
-     "max": [
-      0.12,
-      0.46,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.24,
-      -0.3,
-      0.12,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
    "name": "townsfolk-eudora",
    "group": "townsfolk",
    "sits": "ground",
@@ -31118,34 +30504,6 @@
       -0.177,
       0.169,
       0.225
-     ]
-    }
-   ]
-  },
-  {
-   "name": "mothwing-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "mothwing-rod__0",
-     "triangles": 440,
-     "min": [
-      -0.145,
-      -0.473,
-      -0.31
-     ],
-     "max": [
-      0.145,
-      0.473,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.145,
-      -0.31,
-      0.145,
-      1.9
      ]
     }
    ]
@@ -32200,34 +31558,6 @@
    ]
   },
   {
-   "name": "slowcoach-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "slowcoach-rod__0",
-     "triangles": 432,
-     "min": [
-      -0.12,
-      -0.26,
-      -0.325
-     ],
-     "max": [
-      0.125,
-      0.484,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.12,
-      -0.325,
-      0.125,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
    "name": "isle-whistling-arches",
    "group": "islet-whistling-arches",
    "sits": "water",
@@ -32584,34 +31914,6 @@
       -0.296,
       0.18,
       0.2
-     ]
-    }
-   ]
-  },
-  {
-   "name": "windpipe-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "windpipe-rod__0",
-     "triangles": 396,
-     "min": [
-      -0.085,
-      -0.46,
-      -0.31
-     ],
-     "max": [
-      0.085,
-      0.38,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.085,
-      -0.31,
-      0.085,
-      1.9
      ]
     }
    ]
@@ -34342,34 +33644,6 @@
    ]
   },
   {
-   "name": "pothook-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "pothook-rod__0",
-     "triangles": 396,
-     "min": [
-      -0.166,
-      -0.44,
-      -0.462
-     ],
-     "max": [
-      0.166,
-      0.351,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.166,
-      -0.462,
-      0.166,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
    "name": "isle-stopclock",
    "group": "islet-stopclock",
    "sits": "water",
@@ -34791,34 +34065,6 @@
       -0.236,
       0.23,
       0.405
-     ]
-    }
-   ]
-  },
-  {
-   "name": "pendulum-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "pendulum-rod__0",
-     "triangles": 408,
-     "min": [
-      -0.085,
-      -0.3,
-      -0.31
-     ],
-     "max": [
-      0.085,
-      0.3,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.085,
-      -0.31,
-      0.085,
-      1.9
      ]
     }
    ]
@@ -37713,34 +36959,6 @@
    ]
   },
   {
-   "name": "contrary-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "contrary-rod__0",
-     "triangles": 468,
-     "min": [
-      -0.2,
-      -0.311,
-      -0.32
-     ],
-     "max": [
-      0.186,
-      0.45,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.2,
-      -0.32,
-      0.186,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
    "name": "bobber-shaken-globe",
    "group": "bobbers",
    "sits": "water",
@@ -39810,146 +39028,6 @@
       -0.25,
       0.272,
       0.268
-     ]
-    }
-   ]
-  },
-  {
-   "name": "toothpick-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "toothpick-rod__0",
-     "triangles": 336,
-     "min": [
-      -0.242,
-      -0.27,
-      -0.5
-     ],
-     "max": [
-      0.242,
-      0.456,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.242,
-      -0.5,
-      0.242,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "quickmatch-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "quickmatch-rod__0",
-     "triangles": 472,
-     "min": [
-      -0.14,
-      -0.44,
-      -0.33
-     ],
-     "max": [
-      0.14,
-      0.478,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.14,
-      -0.33,
-      0.14,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "longstraw-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "longstraw-rod__0",
-     "triangles": 444,
-     "min": [
-      -0.117,
-      -0.42,
-      -0.28
-     ],
-     "max": [
-      0.117,
-      0.42,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.117,
-      -0.28,
-      0.117,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "cradlerail-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "cradlerail-rod__0",
-     "triangles": 476,
-     "min": [
-      -0.113,
-      -0.465,
-      -0.32
-     ],
-     "max": [
-      0.113,
-      0.407,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.113,
-      -0.32,
-      0.113,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "hundredheat-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "hundredheat-rod__0",
-     "triangles": 384,
-     "min": [
-      -0.085,
-      -0.47,
-      -0.417
-     ],
-     "max": [
-      0.085,
-      0.47,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.085,
-      -0.417,
-      0.085,
-      1.9
      ]
     }
    ]
@@ -56318,34 +55396,6 @@
    ]
   },
   {
-   "name": "held-breath-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "held-breath-rod__0",
-     "triangles": 348,
-     "min": [
-      -0.12,
-      -0.446,
-      -0.31
-     ],
-     "max": [
-      0.12,
-      0.446,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.12,
-      -0.31,
-      0.12,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
    "name": "isle-glasswrack",
    "group": "islet-glasswrack",
    "sits": "water",
@@ -59194,34 +58244,6 @@
       -0.286,
       0.628,
       0.501
-     ]
-    }
-   ]
-  },
-  {
-   "name": "highflier-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "highflier-rod__0",
-     "triangles": 344,
-     "min": [
-      -0.085,
-      -0.42,
-      -0.28
-     ],
-     "max": [
-      0.085,
-      0.42,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.085,
-      -0.28,
-      0.085,
-      1.9
      ]
     }
    ]
@@ -68979,62 +68001,6 @@
    ]
   },
   {
-   "name": "isle-frostspire-reach-shin",
-   "group": "islet-frostspire-reach-shin",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "isle-frostspire-reach-shin__0",
-     "triangles": 3256,
-     "min": [
-      -23.215,
-      -6.5,
-      -11.0
-     ],
-     "max": [
-      81.286,
-      3.227,
-      87.394
-     ],
-     "lights": [],
-     "feet": [
-      -23.215,
-      -11.0,
-      81.286,
-      87.394
-     ]
-    }
-   ]
-  },
-  {
-   "name": "isle-frostspire-reach-shin-high",
-   "group": "islet-frostspire-reach-shin",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "isle-frostspire-reach-shin-high__0",
-     "triangles": 5274,
-     "min": [
-      -20.415,
-      -0.6,
-      1.7
-     ],
-     "max": [
-      70.822,
-      9.042,
-      60.819
-     ],
-     "lights": [],
-     "feet": [
-      -20.415,
-      1.7,
-      70.822,
-      60.819
-     ]
-    }
-   ]
-  },
-  {
    "name": "isle-frostspire-reach-ribs",
    "group": "islet-frostspire-reach-ribs",
    "sits": "water",
@@ -71329,422 +70295,6 @@
       -0.7,
       0.85,
       0.75
-     ]
-    }
-   ]
-  },
-  {
-   "name": "shin-bone",
-   "group": "islet-frostspire-reach-shin",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "shin-bone__0",
-     "triangles": 544,
-     "min": [
-      -10.6,
-      -1.8,
-      -2.6
-     ],
-     "max": [
-      10.6,
-      0.1,
-      2.6
-     ],
-     "lights": [],
-     "feet": [
-      -10.6,
-      -2.6,
-      10.6,
-      2.6
-     ]
-    },
-    {
-     "node": "shin-bone__1",
-     "triangles": 544,
-     "min": [
-      -10.6,
-      -1.8,
-      -2.6
-     ],
-     "max": [
-      10.6,
-      0.1,
-      2.6
-     ],
-     "lights": [],
-     "feet": [
-      -10.6,
-      -2.6,
-      10.6,
-      2.6
-     ]
-    }
-   ]
-  },
-  {
-   "name": "shin-rope",
-   "group": "islet-frostspire-reach-shin",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "shin-rope__0",
-     "triangles": 324,
-     "min": [
-      -9.37,
-      -0.05,
-      -0.07
-     ],
-     "max": [
-      9.37,
-      0.95,
-      0.07
-     ],
-     "lights": [],
-     "feet": [
-      -9.37,
-      -0.07,
-      9.37,
-      0.07
-     ]
-    },
-    {
-     "node": "shin-rope__1",
-     "triangles": 228,
-     "min": [
-      -7.47,
-      -0.05,
-      -0.07
-     ],
-     "max": [
-      7.47,
-      0.95,
-      0.07
-     ],
-     "lights": [],
-     "feet": [
-      -7.47,
-      -0.07,
-      7.47,
-      0.07
-     ]
-    }
-   ]
-  },
-  {
-   "name": "shin-splint",
-   "group": "islet-frostspire-reach-shin",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "shin-splint__0",
-     "triangles": 278,
-     "min": [
-      -8.6,
-      -1.2,
-      -1.37
-     ],
-     "max": [
-      8.6,
-      0.08,
-      1.37
-     ],
-     "lights": [],
-     "feet": [
-      -8.6,
-      -1.37,
-      8.6,
-      1.37
-     ]
-    },
-    {
-     "node": "shin-splint__1",
-     "triangles": 278,
-     "min": [
-      -8.6,
-      -1.2,
-      -1.37
-     ],
-     "max": [
-      8.6,
-      0.08,
-      1.37
-     ],
-     "lights": [],
-     "feet": [
-      -8.6,
-      -1.37,
-      8.6,
-      1.37
-     ]
-    }
-   ]
-  },
-  {
-   "name": "climber-hut",
-   "group": "islet-frostspire-reach-shin",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "climber-hut__0",
-     "triangles": 378,
-     "min": [
-      -2.1,
-      -0.009,
-      -1.75
-     ],
-     "max": [
-      2.41,
-      3.9,
-      1.8
-     ],
-     "lights": [
-      [
-       1.72,
-       1.5,
-       1.4
-      ]
-     ],
-     "feet": [
-      -1.75,
-      -1.4,
-      2.41,
-      1.8
-     ]
-    },
-    {
-     "node": "climber-hut__1",
-     "triangles": 308,
-     "min": [
-      -1.88,
-      -0.033,
-      -1.75
-     ],
-     "max": [
-      2.873,
-      3.9,
-      1.8
-     ],
-     "lights": [
-      [
-       1.94,
-       1.5,
-       1.4
-      ]
-     ],
-     "feet": [
-      -1.75,
-      -1.4,
-      2.873,
-      1.8
-     ]
-    },
-    {
-     "node": "climber-hut__2",
-     "triangles": 252,
-     "min": [
-      -2.2,
-      0.0,
-      -1.75
-     ],
-     "max": [
-      2.0,
-      3.9,
-      1.8
-     ],
-     "lights": [
-      [
-       1.62,
-       1.5,
-       1.4
-      ]
-     ],
-     "feet": [
-      -1.8,
-      -1.4,
-      1.75,
-      1.8
-     ]
-    }
-   ]
-  },
-  {
-   "name": "knee-cap",
-   "group": "islet-frostspire-reach-shin",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "knee-cap__0",
-     "triangles": 530,
-     "min": [
-      -4.917,
-      -0.0,
-      -4.666
-     ],
-     "max": [
-      4.815,
-      3.0,
-      4.666
-     ],
-     "lights": [
-      [
-       1.4,
-       2.2,
-       -0.0
-      ]
-     ],
-     "feet": [
-      -4.917,
-      -4.444,
-      4.815,
-      4.444
-     ]
-    }
-   ]
-  },
-  {
-   "name": "toe-bone",
-   "group": "islet-frostspire-reach-shin",
-   "sits": "free",
-   "variants": [
-    {
-     "node": "toe-bone__0",
-     "triangles": 168,
-     "min": [
-      -1.531,
-      -0.247,
-      -0.906
-     ],
-     "max": [
-      1.65,
-      1.122,
-      0.921
-     ],
-     "lights": [],
-     "feet": [
-      -1.531,
-      -0.906,
-      1.65,
-      0.921
-     ]
-    },
-    {
-     "node": "toe-bone__1",
-     "triangles": 168,
-     "min": [
-      -1.124,
-      -0.219,
-      -0.859
-     ],
-     "max": [
-      1.21,
-      0.995,
-      0.845
-     ],
-     "lights": [],
-     "feet": [
-      -1.124,
-      -0.859,
-      1.21,
-      0.845
-     ]
-    },
-    {
-     "node": "toe-bone__2",
-     "triangles": 168,
-     "min": [
-      -2.125,
-      -0.279,
-      -0.942
-     ],
-     "max": [
-      2.31,
-      1.266,
-      0.98
-     ],
-     "lights": [],
-     "feet": [
-      -2.125,
-      -0.942,
-      2.31,
-      0.98
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bone-chimes",
-   "group": "islet-frostspire-reach-shin",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bone-chimes__0",
-     "triangles": 340,
-     "min": [
-      -1.3,
-      -0.005,
-      -0.292
-     ],
-     "max": [
-      1.27,
-      2.64,
-      0.292
-     ],
-     "lights": [],
-     "feet": [
-      -1.3,
-      -0.292,
-      1.27,
-      0.292
-     ]
-    },
-    {
-     "node": "bone-chimes__1",
-     "triangles": 340,
-     "min": [
-      -1.3,
-      -0.005,
-      -0.292
-     ],
-     "max": [
-      1.27,
-      2.64,
-      0.292
-     ],
-     "lights": [],
-     "feet": [
-      -1.3,
-      -0.292,
-      1.27,
-      0.292
-     ]
-    }
-   ]
-  },
-  {
-   "name": "hanging-line",
-   "group": "islet-frostspire-reach-shin",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "hanging-line__0",
-     "triangles": 188,
-     "min": [
-      -0.571,
-      -0.017,
-      -0.555
-     ],
-     "max": [
-      2.189,
-      1.672,
-      0.695
-     ],
-     "lights": [],
-     "feet": [
-      -0.571,
-      -0.555,
-      2.125,
-      0.695
      ]
     }
    ]
@@ -76594,255 +75144,6 @@
    ]
   },
   {
-   "name": "great-oar",
-   "group": "islet-frostspire-reach-shin",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "great-oar__0",
-     "triangles": 270,
-     "min": [
-      -2.178,
-      -0.1,
-      -2.5
-     ],
-     "max": [
-      2.178,
-      17.4,
-      1.3
-     ],
-     "lights": [
-      [
-       0.7,
-       5.0,
-       1.0
-      ]
-     ],
-     "feet": [
-      -2.178,
-      -2.5,
-      2.178,
-      1.3
-     ]
-    }
-   ]
-  },
-  {
-   "name": "shin-gate",
-   "group": "islet-frostspire-reach-shin",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "shin-gate__0",
-     "triangles": 324,
-     "min": [
-      -3.7,
-      0.0,
-      -0.536
-     ],
-     "max": [
-      3.7,
-      7.32,
-      0.881
-     ],
-     "lights": [
-      [
-       -1.7,
-       4.7,
-       0.7
-      ],
-      [
-       1.7,
-       4.7,
-       0.7
-      ]
-     ],
-     "feet": [
-      -3.216,
-      -0.536,
-      3.216,
-      0.881
-     ]
-    }
-   ]
-  },
-  {
-   "name": "flag-string",
-   "group": "islet-frostspire-reach-shin",
-   "sits": "air",
-   "variants": [
-    {
-     "node": "flag-string__0",
-     "triangles": 360,
-     "min": [
-      -10.223,
-      2.86,
-      -0.04
-     ],
-     "max": [
-      10.223,
-      6.083,
-      0.22
-     ],
-     "lights": []
-    },
-    {
-     "node": "flag-string__1",
-     "triangles": 360,
-     "min": [
-      -11.223,
-      2.86,
-      -0.04
-     ],
-     "max": [
-      11.223,
-      6.084,
-      0.22
-     ],
-     "lights": []
-    }
-   ]
-  },
-  {
-   "name": "flag-mast",
-   "group": "islet-frostspire-reach-shin",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "flag-mast__0",
-     "triangles": 94,
-     "min": [
-      -0.644,
-      0.0,
-      -0.51
-     ],
-     "max": [
-      0.644,
-      8.7,
-      0.51
-     ],
-     "lights": [
-      [
-       0.4,
-       4.4,
-       0.3
-      ]
-     ],
-     "feet": [
-      -0.644,
-      -0.51,
-      0.644,
-      0.51
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bow-in-ice",
-   "group": "islet-frostspire-reach-shin",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "bow-in-ice__0",
-     "triangles": 370,
-     "min": [
-      -2.682,
-      -0.052,
-      -4.23
-     ],
-     "max": [
-      7.149,
-      6.809,
-      4.237
-     ],
-     "lights": [],
-     "feet": [
-      -2.319,
-      -4.037,
-      6.95,
-      4.237
-     ]
-    }
-   ]
-  },
-  {
-   "name": "snow-goat",
-   "group": "islet-frostspire-reach-shin",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "snow-goat__0",
-     "triangles": 164,
-     "min": [
-      -0.372,
-      0.0,
-      -0.5
-     ],
-     "max": [
-      0.305,
-      1.74,
-      0.829
-     ],
-     "lights": [],
-     "feet": [
-      -0.28,
-      -0.5,
-      0.305,
-      0.829
-     ]
-    },
-    {
-     "node": "snow-goat__1",
-     "triangles": 176,
-     "min": [
-      -0.342,
-      0.0,
-      -0.5
-     ],
-     "max": [
-      0.394,
-      1.74,
-      1.026
-     ],
-     "lights": [],
-     "feet": [
-      -0.342,
-      -0.5,
-      0.28,
-      1.026
-     ]
-    }
-   ]
-  },
-  {
-   "name": "frozen-washing",
-   "group": "islet-frostspire-reach-shin",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "frozen-washing__0",
-     "triangles": 168,
-     "min": [
-      -2.265,
-      0.0,
-      -0.065
-     ],
-     "max": [
-      2.265,
-      2.3,
-      1.06
-     ],
-     "lights": [],
-     "feet": [
-      -2.265,
-      -0.065,
-      2.265,
-      1.06
-     ]
-    }
-   ]
-  },
-  {
    "name": "coat-sleeve",
    "group": "islet-frostspire-reach-arm",
    "sits": "ground",
@@ -77938,146 +76239,6 @@
    ]
   },
   {
-   "name": "sledge-runner-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "sledge-runner-rod__0",
-     "triangles": 416,
-     "min": [
-      -0.12,
-      -0.4,
-      -0.28
-     ],
-     "max": [
-      0.12,
-      0.359,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.12,
-      -0.28,
-      0.12,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "shinbone-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "shinbone-rod__0",
-     "triangles": 364,
-     "min": [
-      -0.17,
-      -0.41,
-      -0.422
-     ],
-     "max": [
-      0.17,
-      0.41,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.17,
-      -0.422,
-      0.17,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "clearpane-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "clearpane-rod__0",
-     "triangles": 316,
-     "min": [
-      -0.1,
-      -0.47,
-      -0.28
-     ],
-     "max": [
-      0.1,
-      0.424,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.1,
-      -0.28,
-      0.1,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "slowfrost-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "slowfrost-rod__0",
-     "triangles": 418,
-     "min": [
-      -0.157,
-      -0.46,
-      -0.48
-     ],
-     "max": [
-      0.157,
-      0.46,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.157,
-      -0.48,
-      0.157,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "fortieth-step-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "fortieth-step-rod__0",
-     "triangles": 464,
-     "min": [
-      -0.095,
-      -0.488,
-      -0.32
-     ],
-     "max": [
-      0.095,
-      0.42,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.095,
-      -0.32,
-      0.095,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
    "name": "bobber-good-dog",
    "group": "bobbers",
    "sits": "water",
@@ -78895,40 +77056,6 @@
    ]
   },
   {
-   "name": "hut-kettle",
-   "group": "islet-frostspire-reach-shin",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "hut-kettle__0",
-     "triangles": 212,
-     "min": [
-      -0.462,
-      -0.012,
-      -0.287
-     ],
-     "max": [
-      0.462,
-      1.78,
-      0.519
-     ],
-     "lights": [
-      [
-       0.0,
-       0.6,
-       0.4
-      ]
-     ],
-     "feet": [
-      -0.462,
-      -0.287,
-      0.462,
-      0.513
-     ]
-    }
-   ]
-  },
-  {
    "name": "lace-knot",
    "group": "islet-frostspire-reach-boot",
    "sits": "ground",
@@ -79720,34 +77847,6 @@
       -0.18,
       0.18,
       0.18
-     ]
-    }
-   ]
-  },
-  {
-   "name": "orrowen-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "orrowen-rod__0",
-     "triangles": 498,
-     "min": [
-      -0.224,
-      -0.3,
-      -0.3
-     ],
-     "max": [
-      0.267,
-      0.34,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.224,
-      -0.3,
-      0.267,
-      1.9
      ]
     }
    ]
@@ -91883,6 +89982,3481 @@
       -0.3,
       0.285,
       0.3
+     ]
+    }
+   ]
+  },
+  {
+   "name": "driftwood-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "driftwood-rod__0",
+     "triangles": 168,
+     "min": [
+      -0.078,
+      -0.162,
+      -0.262
+     ],
+     "max": [
+      0.078,
+      0.298,
+      1.903
+     ],
+     "lights": [],
+     "feet": [
+      -0.078,
+      -0.262,
+      0.078,
+      1.903
+     ]
+    }
+   ]
+  },
+  {
+   "name": "quayside-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "quayside-rod__0",
+     "triangles": 280,
+     "min": [
+      -0.085,
+      -0.227,
+      -0.305
+     ],
+     "max": [
+      0.085,
+      0.065,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.085,
+      -0.305,
+      0.085,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lamplighter-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "lamplighter-rod__0",
+     "triangles": 246,
+     "min": [
+      -0.13,
+      -0.44,
+      -0.315
+     ],
+     "max": [
+      0.13,
+      0.241,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.13,
+      -0.315,
+      0.13,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "buttress-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "buttress-rod__0",
+     "triangles": 296,
+     "min": [
+      -0.09,
+      -0.46,
+      -0.33
+     ],
+     "max": [
+      0.09,
+      0.075,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.09,
+      -0.33,
+      0.09,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "stairwright-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "stairwright-rod__0",
+     "triangles": 292,
+     "min": [
+      -0.085,
+      -0.236,
+      -0.315
+     ],
+     "max": [
+      0.085,
+      0.47,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.085,
+      -0.315,
+      0.085,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wishribbon-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "wishribbon-rod__0",
+     "triangles": 426,
+     "min": [
+      -0.085,
+      -0.44,
+      -0.28
+     ],
+     "max": [
+      0.085,
+      0.34,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.085,
+      -0.28,
+      0.085,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "spillway-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "spillway-rod__0",
+     "triangles": 312,
+     "min": [
+      -0.085,
+      -0.258,
+      -0.28
+     ],
+     "max": [
+      0.085,
+      0.432,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.085,
+      -0.28,
+      0.085,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "reefheart-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "reefheart-rod__0",
+     "triangles": 468,
+     "min": [
+      -0.115,
+      -0.43,
+      -0.28
+     ],
+     "max": [
+      0.113,
+      0.45,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.115,
+      -0.28,
+      0.113,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bogoak-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "bogoak-rod__0",
+     "triangles": 356,
+     "min": [
+      -0.161,
+      -0.404,
+      -0.423
+     ],
+     "max": [
+      0.205,
+      0.378,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.161,
+      -0.423,
+      0.205,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ferrypole-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "ferrypole-rod__0",
+     "triangles": 334,
+     "min": [
+      -0.13,
+      -0.411,
+      -0.32
+     ],
+     "max": [
+      0.13,
+      0.46,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.13,
+      -0.32,
+      0.13,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "strayfire-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "strayfire-rod__0",
+     "triangles": 334,
+     "min": [
+      -0.227,
+      -0.304,
+      -0.31
+     ],
+     "max": [
+      0.227,
+      0.304,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.227,
+      -0.31,
+      0.227,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "reedwhistle-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "reedwhistle-rod__0",
+     "triangles": 420,
+     "min": [
+      -0.108,
+      -0.392,
+      -0.34
+     ],
+     "max": [
+      0.108,
+      0.438,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.108,
+      -0.34,
+      0.108,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "moonrake-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "moonrake-rod__0",
+     "triangles": 380,
+     "min": [
+      -0.085,
+      -0.468,
+      -0.402
+     ],
+     "max": [
+      0.085,
+      0.468,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.085,
+      -0.402,
+      0.085,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "tenth-lamp-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "tenth-lamp-rod__0",
+     "triangles": 342,
+     "min": [
+      -0.121,
+      -0.35,
+      -0.28
+     ],
+     "max": [
+      0.121,
+      0.49,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.121,
+      -0.28,
+      0.121,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bollard-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "bollard-rod__0",
+     "triangles": 432,
+     "min": [
+      -0.22,
+      -0.464,
+      -0.325
+     ],
+     "max": [
+      0.198,
+      0.214,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.22,
+      -0.325,
+      0.198,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "mosaic-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "mosaic-rod__0",
+     "triangles": 552,
+     "min": [
+      -0.09,
+      -0.24,
+      -0.32
+     ],
+     "max": [
+      0.085,
+      0.24,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.09,
+      -0.32,
+      0.085,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gullwake-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "gullwake-rod__0",
+     "triangles": 388,
+     "min": [
+      -0.307,
+      -0.227,
+      -0.31
+     ],
+     "max": [
+      0.307,
+      0.45,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.307,
+      -0.31,
+      0.307,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "fourwater-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "fourwater-rod__0",
+     "triangles": 352,
+     "min": [
+      -0.122,
+      -0.34,
+      -0.315
+     ],
+     "max": [
+      0.144,
+      0.46,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.122,
+      -0.315,
+      0.144,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ithmere-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "ithmere-rod__0",
+     "triangles": 380,
+     "min": [
+      -0.098,
+      -0.46,
+      -0.42
+     ],
+     "max": [
+      0.098,
+      0.44,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.098,
+      -0.42,
+      0.098,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "all-thumbs-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "all-thumbs-rod__0",
+     "triangles": 440,
+     "min": [
+      -0.115,
+      -0.426,
+      -0.315
+     ],
+     "max": [
+      0.115,
+      0.461,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.115,
+      -0.315,
+      0.115,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "manyhands-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "manyhands-rod__0",
+     "triangles": 460,
+     "min": [
+      -0.186,
+      -0.36,
+      -0.28
+     ],
+     "max": [
+      0.186,
+      0.476,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.186,
+      -0.28,
+      0.186,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "derrick-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "derrick-rod__0",
+     "triangles": 352,
+     "min": [
+      -0.24,
+      -0.465,
+      -0.3
+     ],
+     "max": [
+      0.12,
+      0.46,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.24,
+      -0.3,
+      0.12,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "mothwing-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "mothwing-rod__0",
+     "triangles": 440,
+     "min": [
+      -0.145,
+      -0.473,
+      -0.31
+     ],
+     "max": [
+      0.145,
+      0.473,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.145,
+      -0.31,
+      0.145,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "slowcoach-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "slowcoach-rod__0",
+     "triangles": 432,
+     "min": [
+      -0.12,
+      -0.26,
+      -0.325
+     ],
+     "max": [
+      0.125,
+      0.484,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.12,
+      -0.325,
+      0.125,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "windpipe-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "windpipe-rod__0",
+     "triangles": 396,
+     "min": [
+      -0.085,
+      -0.46,
+      -0.31
+     ],
+     "max": [
+      0.085,
+      0.38,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.085,
+      -0.31,
+      0.085,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pothook-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "pothook-rod__0",
+     "triangles": 396,
+     "min": [
+      -0.166,
+      -0.44,
+      -0.462
+     ],
+     "max": [
+      0.166,
+      0.351,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.166,
+      -0.462,
+      0.166,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pendulum-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "pendulum-rod__0",
+     "triangles": 408,
+     "min": [
+      -0.085,
+      -0.3,
+      -0.31
+     ],
+     "max": [
+      0.085,
+      0.3,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.085,
+      -0.31,
+      0.085,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "contrary-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "contrary-rod__0",
+     "triangles": 468,
+     "min": [
+      -0.2,
+      -0.311,
+      -0.32
+     ],
+     "max": [
+      0.186,
+      0.45,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.2,
+      -0.32,
+      0.186,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "toothpick-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "toothpick-rod__0",
+     "triangles": 336,
+     "min": [
+      -0.242,
+      -0.27,
+      -0.5
+     ],
+     "max": [
+      0.242,
+      0.456,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.242,
+      -0.5,
+      0.242,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "quickmatch-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "quickmatch-rod__0",
+     "triangles": 472,
+     "min": [
+      -0.14,
+      -0.44,
+      -0.33
+     ],
+     "max": [
+      0.14,
+      0.478,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.14,
+      -0.33,
+      0.14,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "longstraw-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "longstraw-rod__0",
+     "triangles": 444,
+     "min": [
+      -0.117,
+      -0.42,
+      -0.28
+     ],
+     "max": [
+      0.117,
+      0.42,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.117,
+      -0.28,
+      0.117,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "cradlerail-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "cradlerail-rod__0",
+     "triangles": 476,
+     "min": [
+      -0.113,
+      -0.465,
+      -0.32
+     ],
+     "max": [
+      0.113,
+      0.407,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.113,
+      -0.32,
+      0.113,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hundredheat-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "hundredheat-rod__0",
+     "triangles": 384,
+     "min": [
+      -0.085,
+      -0.47,
+      -0.417
+     ],
+     "max": [
+      0.085,
+      0.47,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.085,
+      -0.417,
+      0.085,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-ice-larder",
+   "group": "inside-ice-larder",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-ice-larder__0",
+     "triangles": 2656,
+     "min": [
+      -11.169,
+      0.0,
+      -8.777
+     ],
+     "max": [
+      11.783,
+      1.24,
+      8.385
+     ],
+     "lights": [],
+     "feet": [
+      -11.169,
+      -8.777,
+      11.783,
+      8.385
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-ice-larder-wall-0",
+   "group": "inside-ice-larder",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-ice-larder-wall-0__0",
+     "triangles": 408,
+     "min": [
+      -4.59,
+      1.0,
+      -8.799
+     ],
+     "max": [
+      6.814,
+      5.712,
+      -7.3
+     ],
+     "lights": [],
+     "feet": [
+      -4.588,
+      -8.779,
+      6.811,
+      -7.338
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-ice-larder-wall-1",
+   "group": "inside-ice-larder",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-ice-larder-wall-1__0",
+     "triangles": 336,
+     "min": [
+      -11.008,
+      1.0,
+      -8.413
+     ],
+     "max": [
+      -4.133,
+      5.712,
+      -2.514
+     ],
+     "lights": [],
+     "feet": [
+      -10.991,
+      -8.395,
+      -4.254,
+      -2.616
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-ice-larder-wall-2",
+   "group": "inside-ice-larder",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-ice-larder-wall-2__0",
+     "triangles": 204,
+     "min": [
+      -11.185,
+      1.0,
+      -2.974
+     ],
+     "max": [
+      -10.139,
+      5.712,
+      3.571
+     ],
+     "lights": [],
+     "feet": [
+      -11.165,
+      -2.974,
+      -10.139,
+      3.562
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-ice-larder-wall-3",
+   "group": "inside-ice-larder",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-ice-larder-wall-3__0",
+     "triangles": 168,
+     "min": [
+      -11.196,
+      1.0,
+      3.084
+     ],
+     "max": [
+      -7.681,
+      5.712,
+      7.167
+     ],
+     "lights": [],
+     "feet": [
+      -11.181,
+      3.084,
+      -7.827,
+      7.154
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-ice-larder-wall-4",
+   "group": "inside-ice-larder",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-ice-larder-wall-4__0",
+     "triangles": 504,
+     "min": [
+      -8.253,
+      1.0,
+      6.488
+     ],
+     "max": [
+      7.653,
+      5.712,
+      8.409
+     ],
+     "lights": [],
+     "feet": [
+      -8.248,
+      6.502,
+      7.648,
+      8.389
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-ice-larder-wall-5",
+   "group": "inside-ice-larder",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-ice-larder-wall-5__0",
+     "triangles": 168,
+     "min": [
+      7.094,
+      1.0,
+      3.679
+     ],
+     "max": [
+      10.972,
+      5.712,
+      7.193
+     ],
+     "lights": [],
+     "feet": [
+      7.14,
+      3.679,
+      10.959,
+      7.178
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-ice-larder-wall-6",
+   "group": "inside-ice-larder",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-ice-larder-wall-6__0",
+     "triangles": 300,
+     "min": [
+      10.091,
+      1.0,
+      -5.242
+     ],
+     "max": [
+      11.806,
+      5.712,
+      4.225
+     ],
+     "lights": [],
+     "feet": [
+      10.142,
+      -5.238,
+      11.787,
+      4.221
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-ice-larder-wall-7",
+   "group": "inside-ice-larder",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-ice-larder-wall-7__0",
+     "triangles": 168,
+     "min": [
+      6.308,
+      1.0,
+      -8.005
+     ],
+     "max": [
+      10.748,
+      5.712,
+      -4.677
+     ],
+     "lights": [],
+     "feet": [
+      6.406,
+      -7.989,
+      10.737,
+      -4.768
+     ]
+    }
+   ]
+  },
+  {
+   "name": "larder-door",
+   "group": "islet-frostspire-reach-shin",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "larder-door__0",
+     "triangles": 296,
+     "min": [
+      -1.807,
+      -0.1,
+      -1.718
+     ],
+     "max": [
+      1.807,
+      1.72,
+      1.018
+     ],
+     "lights": [
+      [
+       0.0,
+       0.8,
+       1.3
+      ]
+     ],
+     "feet": [
+      -1.807,
+      -1.718,
+      1.807,
+      1.018
+     ]
+    }
+   ]
+  },
+  {
+   "name": "larder-mat",
+   "group": "inside-ice-larder",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "larder-mat__0",
+     "triangles": 72,
+     "min": [
+      -0.85,
+      0.0,
+      -0.375
+     ],
+     "max": [
+      0.85,
+      0.055,
+      0.67
+     ],
+     "lights": [],
+     "feet": [
+      -0.85,
+      -0.375,
+      0.85,
+      0.67
+     ]
+    }
+   ]
+  },
+  {
+   "name": "root-larder",
+   "group": "inside-ice-larder",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "root-larder__0",
+     "triangles": 1176,
+     "min": [
+      -4.735,
+      -0.226,
+      -9.029
+     ],
+     "max": [
+      12.174,
+      2.724,
+      -2.653
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bow-within",
+   "group": "inside-ice-larder",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "bow-within__0",
+     "triangles": 420,
+     "min": [
+      -3.3,
+      -0.65,
+      -0.75
+     ],
+     "max": [
+      2.952,
+      3.7,
+      -0.0
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "boat-bow",
+   "group": "inside-ice-larder",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "boat-bow__0",
+     "triangles": 328,
+     "min": [
+      -2.017,
+      0.15,
+      -0.9
+     ],
+     "max": [
+      2.061,
+      2.85,
+      1.306
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "larder-block",
+   "group": "inside-ice-larder",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "larder-block__0",
+     "triangles": 52,
+     "min": [
+      -0.901,
+      0.0,
+      -0.975
+     ],
+     "max": [
+      1.0,
+      2.75,
+      0.975
+     ],
+     "lights": [],
+     "feet": [
+      -0.85,
+      -0.85,
+      0.85,
+      0.85
+     ]
+    },
+    {
+     "node": "larder-block__1",
+     "triangles": 52,
+     "min": [
+      -0.869,
+      0.0,
+      -0.941
+     ],
+     "max": [
+      0.965,
+      2.42,
+      0.941
+     ],
+     "lights": [],
+     "feet": [
+      -0.85,
+      -0.85,
+      0.85,
+      0.85
+     ]
+    },
+    {
+     "node": "larder-block__2",
+     "triangles": 52,
+     "min": [
+      -0.838,
+      0.0,
+      -0.907
+     ],
+     "max": [
+      0.93,
+      2.09,
+      0.907
+     ],
+     "lights": [],
+     "feet": [
+      -0.85,
+      -0.85,
+      0.85,
+      0.85
+     ]
+    },
+    {
+     "node": "larder-block__3",
+     "triangles": 52,
+     "min": [
+      -0.806,
+      0.0,
+      -0.873
+     ],
+     "max": [
+      0.895,
+      1.76,
+      0.873
+     ],
+     "lights": [],
+     "feet": [
+      -0.85,
+      -0.85,
+      0.85,
+      0.85
+     ]
+    },
+    {
+     "node": "larder-block__4",
+     "triangles": 52,
+     "min": [
+      -0.775,
+      0.0,
+      -0.838
+     ],
+     "max": [
+      0.86,
+      1.43,
+      0.838
+     ],
+     "lights": [],
+     "feet": [
+      -0.85,
+      -0.85,
+      0.85,
+      0.85
+     ]
+    },
+    {
+     "node": "larder-block__5",
+     "triangles": 52,
+     "min": [
+      -0.743,
+      0.0,
+      -0.804
+     ],
+     "max": [
+      0.825,
+      1.1,
+      0.804
+     ],
+     "lights": [],
+     "feet": [
+      -0.85,
+      -0.85,
+      0.85,
+      0.85
+     ]
+    },
+    {
+     "node": "larder-block__6",
+     "triangles": 52,
+     "min": [
+      -0.712,
+      0.0,
+      -0.77
+     ],
+     "max": [
+      0.79,
+      0.77,
+      0.77
+     ],
+     "lights": [],
+     "feet": [
+      -0.85,
+      -0.85,
+      0.85,
+      0.85
+     ]
+    },
+    {
+     "node": "larder-block__7",
+     "triangles": 78,
+     "min": [
+      -0.98,
+      0.0,
+      -0.965
+     ],
+     "max": [
+      0.921,
+      0.14,
+      0.965
+     ],
+     "lights": [],
+     "feet": [
+      -0.8,
+      -0.8,
+      0.8,
+      0.8
+     ]
+    }
+   ]
+  },
+  {
+   "name": "larder-foot",
+   "group": "inside-ice-larder",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "larder-foot__0",
+     "triangles": 136,
+     "min": [
+      -1.45,
+      0.0,
+      -1.544
+     ],
+     "max": [
+      1.436,
+      0.22,
+      1.561
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "larder-shelf",
+   "group": "inside-ice-larder",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "larder-shelf__0",
+     "triangles": 756,
+     "min": [
+      -1.4,
+      0.0,
+      -0.4
+     ],
+     "max": [
+      1.4,
+      2.3,
+      0.36
+     ],
+     "lights": [],
+     "feet": [
+      -1.4,
+      -0.4,
+      1.4,
+      0.36
+     ]
+    },
+    {
+     "node": "larder-shelf__1",
+     "triangles": 520,
+     "min": [
+      -1.4,
+      0.0,
+      -0.4
+     ],
+     "max": [
+      1.4,
+      2.3,
+      0.36
+     ],
+     "lights": [],
+     "feet": [
+      -1.4,
+      -0.4,
+      1.4,
+      0.36
+     ]
+    },
+    {
+     "node": "larder-shelf__2",
+     "triangles": 540,
+     "min": [
+      -1.4,
+      0.0,
+      -0.4
+     ],
+     "max": [
+      1.4,
+      2.3,
+      0.408
+     ],
+     "lights": [],
+     "feet": [
+      -1.4,
+      -0.4,
+      1.4,
+      0.408
+     ]
+    }
+   ]
+  },
+  {
+   "name": "larder-jars",
+   "group": "inside-ice-larder",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "larder-jars__0",
+     "triangles": 468,
+     "min": [
+      -1.048,
+      0.0,
+      -0.662
+     ],
+     "max": [
+      0.741,
+      1.39,
+      0.955
+     ],
+     "lights": [],
+     "feet": [
+      -1.048,
+      -0.662,
+      0.741,
+      0.955
+     ]
+    },
+    {
+     "node": "larder-jars__1",
+     "triangles": 312,
+     "min": [
+      -0.919,
+      0.0,
+      -0.412
+     ],
+     "max": [
+      0.895,
+      1.49,
+      0.545
+     ],
+     "lights": [],
+     "feet": [
+      -0.919,
+      -0.412,
+      0.895,
+      0.545
+     ]
+    }
+   ]
+  },
+  {
+   "name": "larder-rack",
+   "group": "inside-ice-larder",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "larder-rack__0",
+     "triangles": 364,
+     "min": [
+      -1.25,
+      0.0,
+      -0.4
+     ],
+     "max": [
+      1.25,
+      2.29,
+      0.4
+     ],
+     "lights": [],
+     "feet": [
+      -1.17,
+      -0.4,
+      1.17,
+      0.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "larder-cheese",
+   "group": "inside-ice-larder",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "larder-cheese__0",
+     "triangles": 288,
+     "min": [
+      -0.97,
+      0.0,
+      -0.963
+     ],
+     "max": [
+      0.942,
+      0.77,
+      1.135
+     ],
+     "lights": [],
+     "feet": [
+      -0.97,
+      -0.963,
+      0.942,
+      1.135
+     ]
+    }
+   ]
+  },
+  {
+   "name": "larder-slate",
+   "group": "inside-ice-larder",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "larder-slate__0",
+     "triangles": 240,
+     "min": [
+      -0.55,
+      -0.006,
+      -0.245
+     ],
+     "max": [
+      0.645,
+      1.616,
+      0.145
+     ],
+     "lights": [],
+     "feet": [
+      -0.55,
+      -0.05,
+      0.645,
+      0.145
+     ]
+    }
+   ]
+  },
+  {
+   "name": "larder-lump",
+   "group": "inside-ice-larder",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "larder-lump__0",
+     "triangles": 32,
+     "min": [
+      -0.62,
+      0.0,
+      -0.433
+     ],
+     "max": [
+      0.878,
+      0.56,
+      0.567
+     ],
+     "lights": [],
+     "feet": [
+      -0.62,
+      -0.433,
+      0.878,
+      0.567
+     ]
+    },
+    {
+     "node": "larder-lump__1",
+     "triangles": 56,
+     "min": [
+      -0.62,
+      0.0,
+      -0.433
+     ],
+     "max": [
+      0.878,
+      0.76,
+      0.567
+     ],
+     "lights": [],
+     "feet": [
+      -0.62,
+      -0.433,
+      0.878,
+      0.567
+     ]
+    }
+   ]
+  },
+  {
+   "name": "warm-thing",
+   "group": "inside-ice-larder",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "warm-thing__0",
+     "triangles": 70,
+     "min": [
+      -0.3,
+      0.0,
+      -0.295
+     ],
+     "max": [
+      0.282,
+      0.26,
+      0.295
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "warm-thing__1",
+     "triangles": 60,
+     "min": [
+      -0.24,
+      0.0,
+      -0.234
+     ],
+     "max": [
+      0.24,
+      0.3,
+      0.234
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "warm-thing__2",
+     "triangles": 56,
+     "min": [
+      -0.28,
+      0.0,
+      -0.23
+     ],
+     "max": [
+      0.28,
+      0.18,
+      0.23
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "warm-thing__3",
+     "triangles": 56,
+     "min": [
+      -0.214,
+      0.06,
+      -0.234
+     ],
+     "max": [
+      0.273,
+      0.407,
+      0.215
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "warm-thing__4",
+     "triangles": 64,
+     "min": [
+      -0.251,
+      0.08,
+      -0.227
+     ],
+     "max": [
+      0.245,
+      0.535,
+      0.236
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "warm-thing__5",
+     "triangles": 112,
+     "min": [
+      -0.164,
+      0.0,
+      -0.164
+     ],
+     "max": [
+      0.164,
+      0.52,
+      0.164
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "warm-thing__6",
+     "triangles": 32,
+     "min": [
+      -0.188,
+      0.0,
+      -0.179
+     ],
+     "max": [
+      0.188,
+      0.43,
+      0.179
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "long-thaw-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "long-thaw-rod__0",
+     "triangles": 450,
+     "min": [
+      -0.134,
+      -0.48,
+      -0.36
+     ],
+     "max": [
+      0.134,
+      0.36,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.134,
+      -0.36,
+      0.134,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "held-breath-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "held-breath-rod__0",
+     "triangles": 348,
+     "min": [
+      -0.12,
+      -0.446,
+      -0.31
+     ],
+     "max": [
+      0.12,
+      0.446,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.12,
+      -0.31,
+      0.12,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "highflier-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "highflier-rod__0",
+     "triangles": 344,
+     "min": [
+      -0.085,
+      -0.42,
+      -0.28
+     ],
+     "max": [
+      0.085,
+      0.42,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.085,
+      -0.28,
+      0.085,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-frostspire-reach-shin",
+   "group": "islet-frostspire-reach-shin",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-frostspire-reach-shin__0",
+     "triangles": 3256,
+     "min": [
+      -23.215,
+      -6.5,
+      -11.0
+     ],
+     "max": [
+      81.286,
+      3.227,
+      87.394
+     ],
+     "lights": [],
+     "feet": [
+      -23.215,
+      -11.0,
+      81.286,
+      87.394
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-frostspire-reach-shin-high",
+   "group": "islet-frostspire-reach-shin",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-frostspire-reach-shin-high__0",
+     "triangles": 5274,
+     "min": [
+      -20.415,
+      -0.6,
+      1.7
+     ],
+     "max": [
+      70.822,
+      9.042,
+      60.819
+     ],
+     "lights": [],
+     "feet": [
+      -20.415,
+      1.7,
+      70.822,
+      60.819
+     ]
+    }
+   ]
+  },
+  {
+   "name": "shin-bone",
+   "group": "islet-frostspire-reach-shin",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "shin-bone__0",
+     "triangles": 544,
+     "min": [
+      -10.6,
+      -1.8,
+      -2.6
+     ],
+     "max": [
+      10.6,
+      0.1,
+      2.6
+     ],
+     "lights": [],
+     "feet": [
+      -10.6,
+      -2.6,
+      10.6,
+      2.6
+     ]
+    },
+    {
+     "node": "shin-bone__1",
+     "triangles": 544,
+     "min": [
+      -10.6,
+      -1.8,
+      -2.6
+     ],
+     "max": [
+      10.6,
+      0.1,
+      2.6
+     ],
+     "lights": [],
+     "feet": [
+      -10.6,
+      -2.6,
+      10.6,
+      2.6
+     ]
+    }
+   ]
+  },
+  {
+   "name": "shin-rope",
+   "group": "islet-frostspire-reach-shin",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "shin-rope__0",
+     "triangles": 324,
+     "min": [
+      -9.37,
+      -0.05,
+      -0.07
+     ],
+     "max": [
+      9.37,
+      0.95,
+      0.07
+     ],
+     "lights": [],
+     "feet": [
+      -9.37,
+      -0.07,
+      9.37,
+      0.07
+     ]
+    },
+    {
+     "node": "shin-rope__1",
+     "triangles": 228,
+     "min": [
+      -7.47,
+      -0.05,
+      -0.07
+     ],
+     "max": [
+      7.47,
+      0.95,
+      0.07
+     ],
+     "lights": [],
+     "feet": [
+      -7.47,
+      -0.07,
+      7.47,
+      0.07
+     ]
+    }
+   ]
+  },
+  {
+   "name": "shin-splint",
+   "group": "islet-frostspire-reach-shin",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "shin-splint__0",
+     "triangles": 278,
+     "min": [
+      -8.6,
+      -1.2,
+      -1.37
+     ],
+     "max": [
+      8.6,
+      0.08,
+      1.37
+     ],
+     "lights": [],
+     "feet": [
+      -8.6,
+      -1.37,
+      8.6,
+      1.37
+     ]
+    },
+    {
+     "node": "shin-splint__1",
+     "triangles": 278,
+     "min": [
+      -8.6,
+      -1.2,
+      -1.37
+     ],
+     "max": [
+      8.6,
+      0.08,
+      1.37
+     ],
+     "lights": [],
+     "feet": [
+      -8.6,
+      -1.37,
+      8.6,
+      1.37
+     ]
+    }
+   ]
+  },
+  {
+   "name": "climber-hut",
+   "group": "islet-frostspire-reach-shin",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "climber-hut__0",
+     "triangles": 378,
+     "min": [
+      -2.1,
+      -0.009,
+      -1.75
+     ],
+     "max": [
+      2.41,
+      3.9,
+      1.8
+     ],
+     "lights": [
+      [
+       1.72,
+       1.5,
+       1.4
+      ]
+     ],
+     "feet": [
+      -1.75,
+      -1.4,
+      2.41,
+      1.8
+     ]
+    },
+    {
+     "node": "climber-hut__1",
+     "triangles": 308,
+     "min": [
+      -1.88,
+      -0.033,
+      -1.75
+     ],
+     "max": [
+      2.873,
+      3.9,
+      1.8
+     ],
+     "lights": [
+      [
+       1.94,
+       1.5,
+       1.4
+      ]
+     ],
+     "feet": [
+      -1.75,
+      -1.4,
+      2.873,
+      1.8
+     ]
+    },
+    {
+     "node": "climber-hut__2",
+     "triangles": 252,
+     "min": [
+      -2.2,
+      0.0,
+      -1.75
+     ],
+     "max": [
+      2.0,
+      3.9,
+      1.8
+     ],
+     "lights": [
+      [
+       1.62,
+       1.5,
+       1.4
+      ]
+     ],
+     "feet": [
+      -1.8,
+      -1.4,
+      1.75,
+      1.8
+     ]
+    }
+   ]
+  },
+  {
+   "name": "knee-cap",
+   "group": "islet-frostspire-reach-shin",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "knee-cap__0",
+     "triangles": 530,
+     "min": [
+      -4.917,
+      -0.0,
+      -4.666
+     ],
+     "max": [
+      4.815,
+      3.0,
+      4.666
+     ],
+     "lights": [
+      [
+       1.4,
+       2.2,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -4.917,
+      -4.444,
+      4.815,
+      4.444
+     ]
+    }
+   ]
+  },
+  {
+   "name": "toe-bone",
+   "group": "islet-frostspire-reach-shin",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "toe-bone__0",
+     "triangles": 168,
+     "min": [
+      -1.531,
+      -0.247,
+      -0.906
+     ],
+     "max": [
+      1.65,
+      1.122,
+      0.921
+     ],
+     "lights": [],
+     "feet": [
+      -1.531,
+      -0.906,
+      1.65,
+      0.921
+     ]
+    },
+    {
+     "node": "toe-bone__1",
+     "triangles": 168,
+     "min": [
+      -1.124,
+      -0.219,
+      -0.859
+     ],
+     "max": [
+      1.21,
+      0.995,
+      0.845
+     ],
+     "lights": [],
+     "feet": [
+      -1.124,
+      -0.859,
+      1.21,
+      0.845
+     ]
+    },
+    {
+     "node": "toe-bone__2",
+     "triangles": 168,
+     "min": [
+      -2.125,
+      -0.279,
+      -0.942
+     ],
+     "max": [
+      2.31,
+      1.266,
+      0.98
+     ],
+     "lights": [],
+     "feet": [
+      -2.125,
+      -0.942,
+      2.31,
+      0.98
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bone-chimes",
+   "group": "islet-frostspire-reach-shin",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bone-chimes__0",
+     "triangles": 340,
+     "min": [
+      -1.3,
+      -0.005,
+      -0.292
+     ],
+     "max": [
+      1.27,
+      2.64,
+      0.292
+     ],
+     "lights": [],
+     "feet": [
+      -1.3,
+      -0.292,
+      1.27,
+      0.292
+     ]
+    },
+    {
+     "node": "bone-chimes__1",
+     "triangles": 340,
+     "min": [
+      -1.3,
+      -0.005,
+      -0.292
+     ],
+     "max": [
+      1.27,
+      2.64,
+      0.292
+     ],
+     "lights": [],
+     "feet": [
+      -1.3,
+      -0.292,
+      1.27,
+      0.292
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hanging-line",
+   "group": "islet-frostspire-reach-shin",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "hanging-line__0",
+     "triangles": 188,
+     "min": [
+      -0.571,
+      -0.017,
+      -0.555
+     ],
+     "max": [
+      2.189,
+      1.672,
+      0.695
+     ],
+     "lights": [],
+     "feet": [
+      -0.571,
+      -0.555,
+      2.125,
+      0.695
+     ]
+    }
+   ]
+  },
+  {
+   "name": "great-oar",
+   "group": "islet-frostspire-reach-shin",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "great-oar__0",
+     "triangles": 270,
+     "min": [
+      -2.178,
+      -0.1,
+      -2.5
+     ],
+     "max": [
+      2.178,
+      17.4,
+      1.3
+     ],
+     "lights": [
+      [
+       0.7,
+       5.0,
+       1.0
+      ]
+     ],
+     "feet": [
+      -2.178,
+      -2.5,
+      2.178,
+      1.3
+     ]
+    }
+   ]
+  },
+  {
+   "name": "shin-gate",
+   "group": "islet-frostspire-reach-shin",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "shin-gate__0",
+     "triangles": 324,
+     "min": [
+      -3.7,
+      0.0,
+      -0.536
+     ],
+     "max": [
+      3.7,
+      7.32,
+      0.881
+     ],
+     "lights": [
+      [
+       -1.7,
+       4.7,
+       0.7
+      ],
+      [
+       1.7,
+       4.7,
+       0.7
+      ]
+     ],
+     "feet": [
+      -3.216,
+      -0.536,
+      3.216,
+      0.881
+     ]
+    }
+   ]
+  },
+  {
+   "name": "flag-string",
+   "group": "islet-frostspire-reach-shin",
+   "sits": "air",
+   "variants": [
+    {
+     "node": "flag-string__0",
+     "triangles": 360,
+     "min": [
+      -10.223,
+      2.86,
+      -0.04
+     ],
+     "max": [
+      10.223,
+      6.083,
+      0.22
+     ],
+     "lights": []
+    },
+    {
+     "node": "flag-string__1",
+     "triangles": 360,
+     "min": [
+      -11.223,
+      2.86,
+      -0.04
+     ],
+     "max": [
+      11.223,
+      6.084,
+      0.22
+     ],
+     "lights": []
+    }
+   ]
+  },
+  {
+   "name": "flag-mast",
+   "group": "islet-frostspire-reach-shin",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "flag-mast__0",
+     "triangles": 94,
+     "min": [
+      -0.644,
+      0.0,
+      -0.51
+     ],
+     "max": [
+      0.644,
+      8.7,
+      0.51
+     ],
+     "lights": [
+      [
+       0.4,
+       4.4,
+       0.3
+      ]
+     ],
+     "feet": [
+      -0.644,
+      -0.51,
+      0.644,
+      0.51
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bow-in-ice",
+   "group": "islet-frostspire-reach-shin",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "bow-in-ice__0",
+     "triangles": 370,
+     "min": [
+      -2.682,
+      -0.052,
+      -4.23
+     ],
+     "max": [
+      7.149,
+      6.809,
+      4.237
+     ],
+     "lights": [],
+     "feet": [
+      -2.319,
+      -4.037,
+      6.95,
+      4.237
+     ]
+    }
+   ]
+  },
+  {
+   "name": "snow-goat",
+   "group": "islet-frostspire-reach-shin",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "snow-goat__0",
+     "triangles": 164,
+     "min": [
+      -0.372,
+      0.0,
+      -0.5
+     ],
+     "max": [
+      0.305,
+      1.74,
+      0.829
+     ],
+     "lights": [],
+     "feet": [
+      -0.28,
+      -0.5,
+      0.305,
+      0.829
+     ]
+    },
+    {
+     "node": "snow-goat__1",
+     "triangles": 176,
+     "min": [
+      -0.342,
+      0.0,
+      -0.5
+     ],
+     "max": [
+      0.394,
+      1.74,
+      1.026
+     ],
+     "lights": [],
+     "feet": [
+      -0.342,
+      -0.5,
+      0.28,
+      1.026
+     ]
+    }
+   ]
+  },
+  {
+   "name": "frozen-washing",
+   "group": "islet-frostspire-reach-shin",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "frozen-washing__0",
+     "triangles": 168,
+     "min": [
+      -2.265,
+      0.0,
+      -0.065
+     ],
+     "max": [
+      2.265,
+      2.3,
+      1.06
+     ],
+     "lights": [],
+     "feet": [
+      -2.265,
+      -0.065,
+      2.265,
+      1.06
+     ]
+    }
+   ]
+  },
+  {
+   "name": "sledge-runner-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "sledge-runner-rod__0",
+     "triangles": 416,
+     "min": [
+      -0.12,
+      -0.4,
+      -0.28
+     ],
+     "max": [
+      0.12,
+      0.359,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.12,
+      -0.28,
+      0.12,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "shinbone-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "shinbone-rod__0",
+     "triangles": 364,
+     "min": [
+      -0.17,
+      -0.41,
+      -0.422
+     ],
+     "max": [
+      0.17,
+      0.41,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.17,
+      -0.422,
+      0.17,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "clearpane-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "clearpane-rod__0",
+     "triangles": 316,
+     "min": [
+      -0.1,
+      -0.47,
+      -0.28
+     ],
+     "max": [
+      0.1,
+      0.424,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.1,
+      -0.28,
+      0.1,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "slowfrost-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "slowfrost-rod__0",
+     "triangles": 418,
+     "min": [
+      -0.157,
+      -0.46,
+      -0.48
+     ],
+     "max": [
+      0.157,
+      0.46,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.157,
+      -0.48,
+      0.157,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "fortieth-step-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "fortieth-step-rod__0",
+     "triangles": 464,
+     "min": [
+      -0.095,
+      -0.488,
+      -0.32
+     ],
+     "max": [
+      0.095,
+      0.42,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.095,
+      -0.32,
+      0.095,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hut-kettle",
+   "group": "islet-frostspire-reach-shin",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "hut-kettle__0",
+     "triangles": 212,
+     "min": [
+      -0.462,
+      -0.012,
+      -0.287
+     ],
+     "max": [
+      0.462,
+      1.78,
+      0.519
+     ],
+     "lights": [
+      [
+       0.0,
+       0.6,
+       0.4
+      ]
+     ],
+     "feet": [
+      -0.462,
+      -0.287,
+      0.462,
+      0.513
+     ]
+    }
+   ]
+  },
+  {
+   "name": "orrowen-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "orrowen-rod__0",
+     "triangles": 498,
+     "min": [
+      -0.224,
+      -0.3,
+      -0.3
+     ],
+     "max": [
+      0.267,
+      0.34,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.224,
+      -0.3,
+      0.267,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-turnturtle",
+   "group": "islet-turnturtle",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-turnturtle__0",
+     "triangles": 716,
+     "min": [
+      -34.509,
+      -5.0,
+      -23.08
+     ],
+     "max": [
+      35.614,
+      0.52,
+      21.438
+     ],
+     "lights": [],
+     "feet": [
+      -34.509,
+      -23.08,
+      35.614,
+      21.438
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-turtle-hull",
+   "group": "islet-turnturtle",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "isle-turtle-hull__0",
+     "triangles": 4072,
+     "min": [
+      -21.888,
+      -1.42,
+      -9.992
+     ],
+     "max": [
+      25.035,
+      4.14,
+      9.998
+     ],
+     "lights": [],
+     "feet": [
+      -21.888,
+      -9.992,
+      25.035,
+      9.998
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-turtle-bow",
+   "group": "islet-turnturtle",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "isle-turtle-bow__0",
+     "triangles": 188,
+     "min": [
+      -25.56,
+      -1.8,
+      -3.461
+     ],
+     "max": [
+      -21.1,
+      3.325,
+      3.461
+     ],
+     "lights": [],
+     "feet": [
+      -25.56,
+      -3.461,
+      -21.1,
+      3.461
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-turtle-inside",
+   "group": "islet-turnturtle",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "isle-turtle-inside__0",
+     "triangles": 2208,
+     "min": [
+      -20.9,
+      -1.5,
+      -9.802
+     ],
+     "max": [
+      24.675,
+      3.46,
+      9.822
+     ],
+     "lights": [
+      [
+       23.8,
+       2.8,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -20.9,
+      -8.811,
+      24.33,
+      8.831
+     ]
+    }
+   ]
+  },
+  {
+   "name": "turtle-gangway",
+   "group": "islet-turnturtle",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "turtle-gangway__0",
+     "triangles": 380,
+     "min": [
+      -1.04,
+      0.34,
+      2.574
+     ],
+     "max": [
+      1.029,
+      2.79,
+      8.343
+     ],
+     "lights": [],
+     "feet": [
+      -0.95,
+      2.574,
+      0.95,
+      8.343
+     ]
+    }
+   ]
+  },
+  {
+   "name": "turtle-oar",
+   "group": "islet-turnturtle",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "turtle-oar__0",
+     "triangles": 68,
+     "min": [
+      -0.13,
+      -0.177,
+      -0.46
+     ],
+     "max": [
+      0.125,
+      1.375,
+      1.441
+     ],
+     "lights": [],
+     "feet": [
+      -0.13,
+      -0.46,
+      0.125,
+      1.441
+     ]
+    }
+   ]
+  },
+  {
+   "name": "turtle-belt",
+   "group": "islet-turnturtle",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "turtle-belt__0",
+     "triangles": 1042,
+     "min": [
+      -22.074,
+      -0.927,
+      -10.421
+     ],
+     "max": [
+      -19.667,
+      5.823,
+      7.316
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "turtle-root",
+   "group": "islet-turnturtle",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "turtle-root__0",
+     "triangles": 254,
+     "min": [
+      -1.967,
+      -0.807,
+      -0.463
+     ],
+     "max": [
+      0.568,
+      1.144,
+      2.716
+     ],
+     "lights": [],
+     "feet": [
+      -1.1,
+      -0.1,
+      0.3,
+      1.7
+     ]
+    }
+   ]
+  },
+  {
+   "name": "turtle-head",
+   "group": "islet-turnturtle",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "turtle-head__0",
+     "triangles": 334,
+     "min": [
+      -3.912,
+      -0.5,
+      -2.436
+     ],
+     "max": [
+      2.984,
+      3.467,
+      2.03
+     ],
+     "lights": [],
+     "feet": [
+      -3.912,
+      -2.436,
+      2.984,
+      2.03
+     ]
+    }
+   ]
+  },
+  {
+   "name": "turtle-foot",
+   "group": "islet-turnturtle",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "turtle-foot__0",
+     "triangles": 184,
+     "min": [
+      -1.648,
+      -0.3,
+      -3.014
+     ],
+     "max": [
+      1.605,
+      1.015,
+      2.98
+     ],
+     "lights": [],
+     "feet": [
+      -1.648,
+      -3.014,
+      1.605,
+      2.98
+     ]
+    }
+   ]
+  },
+  {
+   "name": "turtle-piece",
+   "group": "islet-turnturtle",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "turtle-piece__0",
+     "triangles": 228,
+     "min": [
+      -0.558,
+      -0.043,
+      -0.425
+     ],
+     "max": [
+      0.394,
+      1.256,
+      0.425
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "turtle-piece__1",
+     "triangles": 426,
+     "min": [
+      -0.753,
+      -0.244,
+      -0.547
+     ],
+     "max": [
+      1.143,
+      1.256,
+      1.14
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "turtle-piece__2",
+     "triangles": 224,
+     "min": [
+      -0.818,
+      0.0,
+      -0.86
+     ],
+     "max": [
+      0.818,
+      0.71,
+      0.86
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "turtle-piece__3",
+     "triangles": 348,
+     "min": [
+      -1.416,
+      -0.244,
+      -1.352
+     ],
+     "max": [
+      1.692,
+      0.739,
+      0.778
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "turtle-piece__4",
+     "triangles": 168,
+     "min": [
+      -1.5,
+      0.13,
+      -1.0
+     ],
+     "max": [
+      1.1,
+      1.76,
+      1.0
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hush-hut",
+   "group": "islet-turnturtle",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "hush-hut__0",
+     "triangles": 1162,
+     "min": [
+      -2.03,
+      0.0,
+      -1.61
+     ],
+     "max": [
+      2.03,
+      3.56,
+      1.61
+     ],
+     "lights": [
+      [
+       0.75,
+       1.3,
+       1.9
+      ]
+     ],
+     "feet": [
+      -1.8,
+      -1.5,
+      1.8,
+      1.6
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hush-bell",
+   "group": "islet-turnturtle",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "hush-bell__0",
+     "triangles": 204,
+     "min": [
+      -0.7,
+      0.0,
+      -0.423
+     ],
+     "max": [
+      0.7,
+      1.78,
+      0.423
+     ],
+     "lights": [],
+     "feet": [
+      -0.61,
+      -0.423,
+      0.61,
+      0.423
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hush-sign",
+   "group": "islet-turnturtle",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "hush-sign__0",
+     "triangles": 84,
+     "min": [
+      -0.5,
+      0.0,
+      -0.06
+     ],
+     "max": [
+      0.5,
+      1.76,
+      0.155
+     ],
+     "lights": [],
+     "feet": [
+      -0.5,
+      -0.06,
+      0.5,
+      0.155
+     ]
+    },
+    {
+     "node": "hush-sign__1",
+     "triangles": 96,
+     "min": [
+      -0.5,
+      0.0,
+      -0.06
+     ],
+     "max": [
+      0.5,
+      1.76,
+      0.16
+     ],
+     "lights": [],
+     "feet": [
+      -0.5,
+      -0.06,
+      0.5,
+      0.16
+     ]
+    }
+   ]
+  },
+  {
+   "name": "slipper-rack",
+   "group": "islet-turnturtle",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "slipper-rack__0",
+     "triangles": 620,
+     "min": [
+      -0.9,
+      0.0,
+      -0.3
+     ],
+     "max": [
+      0.9,
+      1.39,
+      0.5
+     ],
+     "lights": [],
+     "feet": [
+      -0.9,
+      -0.3,
+      0.9,
+      0.5
      ]
     }
    ]

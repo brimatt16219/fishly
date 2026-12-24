@@ -1,6 +1,7 @@
 import { FISH, type GearGives, type Rod, type RodKept, VARIANTS } from '@fishly/content';
 import {
   type BagFish,
+  chillStats,
   heatOf,
   type ReelSetup,
   type ReelState,
@@ -9,6 +10,7 @@ import {
   untilBeat,
 } from '@fishly/shared';
 import { formatWeight } from '../fishing/format';
+import { statWords } from './givesWords';
 import { coins } from './ListPanel';
 import { CREAM, DARK, GOLD, LIFT, ORANGE, PINK } from './palette';
 import { blank, fill, overlay, type Sprite, stamp } from './pixelArt';
@@ -19,7 +21,7 @@ import { blank, fill, overlay, type Sprite, stamp } from './pixelArt';
  * small things under the reel bar for whatever is counted.
  */
 
-export type PipKind = 'heart' | 'flame' | 'gull' | 'moon' | 'thumb';
+export type PipKind = 'heart' | 'flame' | 'gull' | 'moon' | 'thumb' | 'flake';
 export interface Pips {
   kind: PipKind;
   lit: number;
@@ -38,6 +40,7 @@ const PIP_PICTURES: Record<PipKind, { rows: readonly string[]; lit: number }> = 
   gull: { rows: ['.....', '##.##', '#.#.#', '..#..', '.....'], lit: CREAM },
   moon: { rows: ['.###.', '##...', '#....', '##...', '.###.'], lit: CREAM },
   thumb: { rows: ['.##..', '.##..', '#####', '####.', '####.'], lit: GOLD },
+  flake: { rows: ['#.#.#', '.###.', '##.##', '.###.', '#.#.#'], lit: CREAM },
 };
 const PIP = 5;
 /** Rows that they add under the bar. */
@@ -55,6 +58,7 @@ export function pipsOf(
   if (setup.heat) return { kind: 'flame', lit: heatOf(state, setup), of: setup.heat.most };
   if (!gives || !kept) return undefined;
   if (gives.falls) return { kind: 'thumb', lit: kept.falls, of: gives.falls.most };
+  if (gives.chill) return { kind: 'flake', lit: kept.turns, of: gives.chill.most };
   if (gives.helper) return { kind: 'gull', lit: kept.turns, of: gives.helper.every };
   if (gives.leaves) return { kind: 'moon', lit: kept.turns, of: gives.leaves.every };
   return undefined;
@@ -123,9 +127,14 @@ const times = (count: number, one: string, more: string): string =>
 /** What the rod in hand remembers, in words, for the bag. */
 export function keptWords({ gives }: Pick<Rod, 'gives'>, kept: RodKept): string[] {
   if (!gives) return [];
-  const { hearts, falls, helper, leaves, grows } = gives;
+  const { hearts, falls, helper, leaves, grows, chill } = gives;
   const words: string[] = [];
   if (hearts) words.push(`Hearts saved: ${kept.hearts} of ${hearts.most}`);
+  if (chill) {
+    const now = Math.min(chill.most, kept.turns);
+    const stats = now > 0 ? `. ${statWords(chillStats(chill, now))}` : '';
+    words.push(`Out in the cold: ${now} of ${chill.most} minutes${stats}`);
+  }
   if (falls && kept.falls > 0) {
     words.push(`After ${times(kept.falls, 'fish', 'fish')} lost, the next reel starts fuller`);
   }

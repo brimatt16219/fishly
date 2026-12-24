@@ -198,6 +198,8 @@ export interface BoatView {
   lantern: boolean;
   /** The mist lets it through. */
   letIn: boolean;
+  /** Its owner's lamp from Turnturtle hangs over the stern. */
+  homeLamp?: boolean;
   /** Tied up beside the Dawdler or Raftmarket (`hitchCode`), or 0. */
   hitch: number;
 }

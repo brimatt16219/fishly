@@ -66,6 +66,10 @@ export class DreamShow {
   dreamt: readonly string[] = [];
   private readonly options: DreamShowOptions;
   private dream: { word: DreamWord; from: number } | undefined;
+  /** What he dreams now, by the word for it. */
+  get word(): string | undefined {
+    return this.dream?.word.id;
+  }
   private readonly built = new Map<string, { group: THREE.Group; lights: LampSpot[] }>();
   private outside: { group: THREE.Group; glow: THREE.Object3D; hoop: THREE.Group } | undefined;
   private readonly light = new THREE.MeshBasicNodeMaterial();

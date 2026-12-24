@@ -670,7 +670,11 @@ async function start(): Promise<void> {
   const { scene, lamps, plants } = drawn;
   // The character walks up steps and down onto the beach. The gallery is flat.
   const footing = world
-    ? new Footing(world.ground, world.decks, () => [...(fen?.deck ?? []), ...(small?.deck ?? [])])
+    ? new Footing(world.ground, world.decks, () => [
+        ...(fen?.deck ?? []),
+        ...(small?.deck ?? []),
+        ...(caves?.turtle.deck ?? []),
+      ])
     : undefined;
   // Walls, deep water and the edges of the dock stop the player, by the same
   // map the room checks moves with. The gallery has no edges.
@@ -1242,6 +1246,9 @@ async function start(): Promise<void> {
           if (!settings.lessFlashing) feel.shake(1, 0.4);
         },
         ask: (request) => link.askCave(request),
+        splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
+        ripple: (x, z) => ripple(x, z),
+        dream: () => dreams?.word,
       })
     : undefined;
   if (caves) scene.add(caves.group);
@@ -3470,6 +3477,7 @@ async function start(): Promise<void> {
     const open = openWays(SEA_MAP.ways, {
       bell: bell.holds(seconds),
       breath: ledgesHold(BREATH, sky.hour),
+      turtle: caves?.turtle.ways ?? 'lies',
       awake: bossShow?.ithmere.opensGate,
       reached: (quest, step) => hasReached(questLog.records, quest, step),
       quests: questLog.done().map(({ id }) => id),
@@ -4675,7 +4683,7 @@ async function start(): Promise<void> {
         askQuest({ type: 'passage', passage: id });
       },
     })),
-    ...HIDDEN_PLACES.flatMap(({ id, label, x, z, reach, hours, low }) =>
+    ...HIDDEN_PLACES.flatMap(({ id, label, x, z, reach, hours, low, righted }) =>
       label === undefined
         ? []
         : [
@@ -4684,10 +4692,16 @@ async function start(): Promise<void> {
               // Nothing shows of one that is low down, but from as far down.
               get places(): readonly Place[] {
                 if (low && (small?.toads.steps(low.cap) ?? 0) < low.steps) return [];
+                if (righted && !caves?.turtle.isUp) return [];
                 return [{ area: 'lanternquay' as const, x, z, reach }];
               },
               use: () => {
                 if (loop.busy || seconds < pressAgainAt) return;
+                if (righted?.else && !caves?.isMended) {
+                  loop.walk();
+                  noticePanel.open(label, [righted.else]);
+                  return;
+                }
                 if (hours && !placeIsOpen({ hours }, sky.hour)) {
                   loop.walk();
                   noticePanel.open(label, [hours.else]);
@@ -5574,6 +5588,7 @@ async function start(): Promise<void> {
     const { rodId } = loop;
     if (!found || rodId === undefined) return undefined;
     if (isSunk(CAVES, found.habitat, sky.hour)) return CAVES.springs.sunk;
+    if (found.habitat === CAVES.turtle.habitat && !caves?.turtle.isUp) return CAVES.turtle.gone;
     return refusedHere({ areas: AREAS, rods: RODS }, rodId, found);
   };
   /** Whether the crust of Slagwater Cut lies shut where a cast of this charge lands: words that say so, or nothing. */
@@ -6884,6 +6899,16 @@ async function start(): Promise<void> {
         insides?.at({ x, z }) === insides?.at(player.position) ? [{ x, y, z, facing: way }] : [],
       ),
     });
+    // The hill has become a boat under the player's feet, or a hill again.
+    const set =
+      caves && !crew.aboard && !inHall
+        ? caves.turtle.flipped(player.position, (x, z) => walkNow()?.fits(x, z) ?? true)
+        : undefined;
+    if (set) {
+      player.position.x = set.x;
+      player.position.z = set.z;
+      isSetDown = true;
+    }
     hourThings?.update(sky.hour, glass.focus ?? player.position);
     market?.update(glass.focus ?? player.position);
     character.setPole(lampShow?.carries === true);

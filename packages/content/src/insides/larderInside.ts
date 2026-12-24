@@ -49,17 +49,17 @@ const larder: InsideRoom = {
   things: [
     ['root-larder', 0, FLOOR, 0, 0],
     ['bow-within', BOW_WITHIN.x, FLOOR, BOW_WITHIN.z - 1.4, 0],
-    ['ice-shelf', -9.1, FLOOR, 2.7, 98, 0],
-    ['ice-shelf', -8.7, FLOOR, -3.4, 62, 1],
-    ['ice-shelf', -4.8, FLOOR, -6.6, 12, 2],
+    ['larder-shelf', -9.1, FLOOR, 2.7, 98, 0],
+    ['larder-shelf', -8.7, FLOOR, -3.4, 62, 1],
+    ['larder-shelf', -4.8, FLOOR, -6.6, 12, 2],
     ['larder-jars', -7.6, FLOOR, 5.2, 30, 0],
     ['larder-jars', 8.4, FLOOR, 4.6, -40, 1],
     ['larder-rack', 8.9, FLOOR, -4.4, -52],
     ['larder-cheese', -1.6, FLOOR, -6.3, 0],
     ['larder-slate', -6.9, FLOOR, 0.9, 62],
-    ['ice-lump', 1.4, FLOOR, 5.4, 0, 0],
-    ['ice-lump', 9.6, FLOOR, 1.2, 80, 1],
-    ['ice-lump', -2.9, FLOOR, 6.2, 140, 1],
+    ['larder-lump', 1.4, FLOOR, 5.4, 0, 0],
+    ['larder-lump', 9.6, FLOOR, 1.2, 80, 1],
+    ['larder-lump', -2.9, FLOOR, 6.2, 140, 1],
     ['larder-mat', 0, FLOOR, 7.1, 0],
   ],
   walls: [
@@ -74,12 +74,12 @@ const larder: InsideRoom = {
     ],
   ],
   blocking: {
-    'ice-shelf': 0.9,
+    'larder-shelf': 0.9,
     'larder-jars': 0.8,
     'larder-rack': 0.85,
     'larder-cheese': 0.8,
     'larder-slate': 0.7,
-    'ice-lump': 0.7,
+    'larder-lump': 0.7,
   },
 };
 /** Nobody walks through the block, whatever is left of it: some of it always is. */

@@ -1,7 +1,18 @@
 import type { EffectOptions, HissShape, Kit, ToneShape } from './recipes';
 
-/** The sounds of the Springs, under the giant of Emberjaw: one spring let go, and all of them at once as he turns over. */
-export const CAVE_EFFECTS = ['twang', 'ironGroan', 'turnsOver'] as const;
+/**
+ * The sounds of the caves: one spring let go, and all of them at once as the giant of Emberjaw turns
+ * over; ice that ticks beside something warm, and gives; and a great boat that is about to go over, and goes.
+ */
+export const CAVE_EFFECTS = [
+  'twang',
+  'ironGroan',
+  'turnsOver',
+  'iceTicks',
+  'iceGives',
+  'hullGroans',
+  'hullOver',
+] as const;
 export type CaveEffect = (typeof CAVE_EFFECTS)[number];
 
 type Tone = (kit: Kit, out: AudioNode, when: number, t: ToneShape) => number;
@@ -56,6 +67,92 @@ export function caveRecipes(tone: Tone, hiss: Hiss): Record<CaveEffect, Recipe> 
         attack: 0.25,
         decay: 1.4,
       });
+    },
+    iceTicks: (kit, out, when) =>
+      tone(kit, out, when, { from: 2100, to: 1700, glide: 0.03, peak: 0.07, attack: 0.002, decay: 0.07 }),
+    iceGives: (kit, out, when) => {
+      let end = when;
+      for (const [after, pitch] of [
+        [0, 1480],
+        [0.05, 1980],
+        [0.13, 1240],
+        [0.24, 1660],
+      ] as const) {
+        end = tone(kit, out, when + after, {
+          wave: 'triangle',
+          from: pitch,
+          to: pitch * 0.86,
+          glide: 0.08,
+          peak: 0.1,
+          attack: 0.002,
+          decay: 0.22,
+        });
+      }
+      const run = hiss(kit, out, when + 0.1, {
+        filter: 'bandpass',
+        from: 1800,
+        to: 700,
+        glide: 0.5,
+        q: 1.4,
+        peak: 0.12,
+        attack: 0.02,
+        decay: 0.55,
+      });
+      return Math.max(end, run);
+    },
+    // Old wood with all of the sea leaning on it.
+    hullGroans: (kit, out, when) => {
+      let end = when;
+      for (const [after, from, to] of [
+        [0, 118, 86],
+        [0.9, 96, 132],
+        [2, 140, 82],
+      ] as const) {
+        end = tone(kit, out, when + after, {
+          wave: 'sawtooth',
+          from,
+          to,
+          glide: 0.7,
+          peak: 0.07,
+          attack: 0.14,
+          decay: 0.8,
+        });
+        hiss(kit, out, when + after, {
+          filter: 'bandpass',
+          from: from * 4,
+          to: to * 4,
+          glide: 0.7,
+          q: 8,
+          peak: 0.14,
+          attack: 0.12,
+          decay: 0.7,
+        });
+      }
+      return end;
+    },
+    hullOver: (kit, out, when) => {
+      tone(kit, out, when + 1.5, { from: 74, to: 40, glide: 0.4, peak: 0.34, attack: 0.01, decay: 0.8 });
+      const over = hiss(kit, out, when, {
+        filter: 'lowpass',
+        from: 300,
+        to: 2200,
+        glide: 1.5,
+        q: 0.7,
+        peak: 0.26,
+        attack: 1.1,
+        decay: 1.4,
+      });
+      const falls = hiss(kit, out, when + 1.5, {
+        filter: 'lowpass',
+        from: 2400,
+        to: 380,
+        glide: 1.6,
+        q: 0.6,
+        peak: 0.28,
+        attack: 0.05,
+        decay: 1.9,
+      });
+      return Math.max(over, falls);
     },
     turnsOver: (kit, out, when) => {
       let end = hiss(kit, out, when, {
