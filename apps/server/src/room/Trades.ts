@@ -100,6 +100,8 @@ export const WAITS_FOR_TRADE: Readonly<Record<keyof typeof ROOM, boolean>> = {
   midway: false,
   year: false,
   isle: false,
+  // What the slide brought is kept, and the hatch asks for coins.
+  frost: true,
   // Nothing is asked there: a page is only told of the fish that swim by.
   passers: false,
   // Setting a clock changes nothing that is carried.
@@ -129,6 +131,7 @@ export const WAITS_FOR_TRADE: Readonly<Record<keyof typeof ROOM, boolean>> = {
   word: false,
   // The rough tests of a development server carry nothing.
   playtest: false,
+  placeTest: false,
   // Only the room speaks on these.
   shown: false,
   chart: false,

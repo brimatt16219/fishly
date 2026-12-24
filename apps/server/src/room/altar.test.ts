@@ -184,7 +184,8 @@ describe('the way down', () => {
     page.stand(way);
     await page.goDown();
     page.room.send(ROOM.altar, { type: 'leave' });
-    await until(() => page.seat.inside === undefined);
+    // Heard as well, or on a busy computer it passes for the answer to what is asked next.
+    await until(() => page.heard.at(-1)?.type === 'left');
     expect(await page.ask({ type: 'enter' })).toEqual({ type: 'refused', problem: 'coins' });
   });
 

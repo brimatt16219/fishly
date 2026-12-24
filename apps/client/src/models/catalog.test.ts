@@ -232,8 +232,10 @@ describe('the model files', () => {
             expect(highZ).toBeGreaterThan(0);
           } else if (model.sits === 'free') {
             // Part of something else, or as far down as one sees from the lighthouse: it is put where it goes.
-            expect(lowY).toBeGreaterThanOrEqual(-1);
-            expect(highY).toBeLessThanOrEqual(10);
+            // The bones of a titan are larger than that, and lie deep in the snow.
+            const ofTitan = model.group.startsWith('islet-frostspire-reach');
+            expect(lowY).toBeGreaterThanOrEqual(ofTitan ? -1.4 : -1);
+            expect(highY).toBeLessThanOrEqual(ofTitan ? 13 : 10);
           } else if (model.sits === 'air') {
             // Over every head, though the boughs of an orchard may brush a hat.
             expect(lowY).toBeGreaterThan(model.name.startsWith('orchard-crown') ? 1.9 : 2.5);

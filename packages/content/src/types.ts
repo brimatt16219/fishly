@@ -15,6 +15,7 @@ import type { CupRules } from './cupTypes.ts';
 import type { DreamRules } from './dreamTypes.ts';
 import type { BedRules, Blown, KilnRules, KiteRules } from './emberTypes.ts';
 import type { HoldRules, ShadowOdds, ShadowRules } from './farTypes.ts';
+import type { FrostOdds, FrostRules } from './frostTypes.ts';
 import type {
   AltarRules,
   BenchRules,
@@ -46,6 +47,7 @@ import type { ArchesRules, DawdlerRules } from './wanderTypes.ts';
 
 export type * from './cupTypes.ts';
 export type * from './dreamTypes.ts';
+export type * from './frostTypes.ts';
 export type * from './homeTypes.ts';
 export type * from './insideTypes.ts';
 export type * from './lampTypes.ts';
@@ -406,9 +408,12 @@ export interface Rod {
   soldIn: AreaId | null;
   /** Coins. 0 for the rod every player starts with. */
   price: number;
-  /** The level needed to use it. */
+  /**
+   * The level asked for where it is sold, made or given. Whoever has it uses it at
+   * any level: nobody is ever kept from a rod that is theirs.
+   */
   level: number;
-  /** What a player must have done before it is sold to them, besides the coins. */
+  /** What a player must have done before it is sold to them, besides the coins and its deed (`Quest.opens`). */
   needs?: Earn;
   stats: RodStats;
   /** A coat this rod puts on the fish it lands, and how often, whatever the water. */
@@ -502,6 +507,8 @@ export type Earn =
   | { by: 'guild'; thing: string }
   /** So many points earned for guilds, over all months. */
   | { by: 'guildPoints'; points: number }
+  /** A level reached. */
+  | { by: 'level'; level: number }
   /** So many weekly cards filled. Never in a row, only in all. */
   | { by: 'cards'; cards: number }
   /** Made at a workbench. The one recipe that makes it says what it takes. */
@@ -510,6 +517,10 @@ export type Earn =
   | { by: 'blown' }
   /** Given for fish at a stall of Raftmarket (`raftmarket.ts`). Nothing gives it by itself. */
   | { by: 'swap' }
+  /** Bought out of the hatch of Frostspire Reach that opens only in a blizzard (`frost.ts`). Nothing gives it by itself. */
+  | { by: 'whiteout' }
+  /** All of these fish caught, which belong together: `name` as in "the fish of the marrow". */
+  | { by: 'fish'; name: string; fish: readonly string[] }
   /** Hidden places found, all of these. */
   | { by: 'places'; ids: readonly string[] }
   /** A fish landed beside one cup on so many of the waters of its way (`cups.ts`). */
@@ -928,6 +939,18 @@ export interface Levels {
   unlocks: readonly LevelUnlock[];
   /** The levels that each open one more place for a charm. */
   charmSlots: readonly number[];
+  /** XP for finding things. */
+  found: FindingRules;
+}
+
+/** XP for a place landed on, a rod come by and a page finished, once each (`findings.ts` in packages/shared). */
+export interface FindingRules {
+  /** So much, and more for each metre between it and home. `wanders` is how far off one counts that goes about. */
+  place: { least: number; perMetre: number; wanders: number };
+  /** So much, and more for each level that the rod asks for. */
+  rod: { least: number; perLevel: number };
+  /** For each fish on the page, so many times what the least fish of its waters gives. */
+  page: { perFish: number };
 }
 
 /** Something a level opens, in the words the level-up banner shows. */
@@ -1131,6 +1154,9 @@ export interface Content {
   hold: HoldRules;
   crust: CrustRules;
   breath: BreathRules;
+  /** Frostspire Reach: its ice, its lantern, its slide and its blizzards. */
+  frost: FrostRules;
+  frostOdds: FrostOdds;
   aquarium: AquariumRules;
   quests: readonly Quest[];
   puzzles: readonly Puzzle[];
@@ -1441,7 +1467,7 @@ export interface Flight {
   /** What it passes on its way, and last what it rests at. */
   stops: readonly FlightStop[];
   /** Something heard as it sets off. */
-  sound?: 'spiritToll';
+  sound?: 'spiritToll' | 'iceSings';
 }
 
 /** An island or an islet in the sea. */
@@ -1870,9 +1896,10 @@ export interface GuideRules {
 
 /**
  * An errand is one small favour, a chain several steps for one prize, a main
- * quest the tale of a place, and a riddle the long one across every island.
+ * quest the tale of a place, a riddle the long one across every island, and a
+ * deed the small adventure that a main rod asks for (`deeds.ts`).
  */
-export const QUEST_KINDS = ['errand', 'chain', 'main', 'riddle'] as const;
+export const QUEST_KINDS = ['errand', 'chain', 'main', 'riddle', 'deed'] as const;
 export type QuestKind = (typeof QUEST_KINDS)[number];
 
 /** Somewhere a quest leads: a spot in the world, with the height of the ground there. */
@@ -1973,6 +2000,8 @@ export type QuestTask =
       still?: true;
       time?: readonly TimeOfDay[];
       weather?: readonly Weather[];
+      /** Only while snow comes down the Arm of Frostspire (`frost.ts`). */
+      sliding?: true;
       /** In the order of the list: one out of its turn, and they begin again. */
       inOrder?: true;
       /** What is written there, read out once the last of them is seen to. */
@@ -2112,6 +2141,14 @@ export interface Quest {
   off?: string;
   steps: readonly QuestStep[];
   prize: QuestPrize;
+  /**
+   * For a deed: the main rod, by its id, that its shop sells only to whoever has
+   * finished this. Nobody who has the rod is asked for it. `stands` is where the rod
+   * itself is to be seen in the world until it is theirs, and `lean` how far it leans,
+   * in degrees, until the deed is done.
+   */
+  opens?: string;
+  stands?: Omit<QuestSpot, 'id'> & { lean?: number };
   /** What stands in the world from then on, for whoever has finished it. */
   leaves?: readonly (QuestSpot & { model: string; variant?: number })[];
 }
@@ -2135,6 +2172,11 @@ export interface Puzzle {
   lift: number;
   /** `turn` is which way a piece faces at first, in eighths of a whole turn. */
   pieces: readonly QuestSpot[];
+  /**
+   * Where one stands to have the pieces play their tune, for a puzzle whose
+   * answer is another one for each player (`PuzzleAnswer.drawn`).
+   */
+  sings?: { label: string; x: number; z: number; reach: number };
   /** No piece shows that it is right before all of them are, so that looking beats trying. */
   together?: true;
 }
@@ -2142,6 +2184,8 @@ export interface Puzzle {
 /** Which way each piece must face in eighths of a turn, or the order they are struck in, by place in the list. */
 export interface PuzzleAnswer {
   pieces: readonly number[];
+  /** Another order for each player, drawn by who they are: `pieces` is only the first one shuffled. */
+  drawn?: true;
   /** The parts of the day it answers in; always if left out. */
   time?: readonly TimeOfDay[];
 }

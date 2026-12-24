@@ -1,10 +1,13 @@
 import { BELLOWS_HATCH } from './bellows.ts';
 import { CALDERA_HIDDEN, CALDERA_TITLES } from './calderaQuests.ts';
+import { FROST_TITLES } from './frostGear.ts';
+import { FROST_HIDDEN, FROST_PLACE_TITLES } from './frostQuests.ts';
 import { HUNT_TITLES } from './huntGear.ts';
 import { CORAL_HIDDEN, CORAL_TITLES } from './insides/coralTale.ts';
 import { EAR_HIDDEN, EAR_TITLES } from './insides/emberTale.ts';
 import { FEN_WITHIN_HIDDEN, FEN_WITHIN_TITLES } from './insides/fenTale.ts';
 import { QUAY_HIDDEN, QUAY_TITLES } from './insides/quayTale.ts';
+import { LEVEL_TITLES } from './levelTitles.ts';
 import { JAW } from './maps/emberjawCaldera.ts';
 import { NOTICING_TITLES } from './noticingQuests.ts';
 import { BELLOWS_HIDDEN } from './places/bellowsFolk.ts';
@@ -129,6 +132,7 @@ export const HIDDEN_PLACES: readonly HiddenPlace[] = [
   ...BELLOWS_HIDDEN(BELLOWS_HATCH, JAW.tongue),
   ...EMBER_HIDDEN,
   ...CALDERA_HIDDEN,
+  ...FROST_HIDDEN,
   ...EAR_HIDDEN,
 ];
 
@@ -156,6 +160,8 @@ export const TITLES: readonly Title[] = [
   ...CORAL_TITLES,
   ...FEN_WITHIN_TITLES,
   ...CALDERA_TITLES,
+  ...FROST_TITLES,
+  ...FROST_PLACE_TITLES,
   ...EAR_TITLES,
   { id: 'sooty', name: 'Sooty', earn: { by: 'places', ids: ['humming-well'] } },
   { id: 'good-company', name: 'In Good Company', earn: { by: 'guildPoints', points: 1_000 } },
@@ -165,4 +171,5 @@ export const TITLES: readonly Title[] = [
   { id: 'saw-its-face', name: 'Saw Its Face', earn: { by: 'boss', boss: 'ithmere', wins: 1 } },
   ...HUNT_TITLES,
   ...NOTICING_TITLES,
+  ...LEVEL_TITLES,
 ];

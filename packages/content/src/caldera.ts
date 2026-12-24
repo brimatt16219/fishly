@@ -171,6 +171,10 @@ export const EMBERJAW_FOLK: readonly Townsperson[] = [
     },
     says: [
       {
+        when: { done: 'one-bar-of-a-cradle', days: 2 },
+        line: 'I sit with him of an evening now, and play nothing at all. My family would be appalled. He likes it.',
+      },
+      {
         when: { time: ['night'] },
         greet: 'He is well under. Listen.',
         line: 'Four in the morning is the worst of the three. He does it with such an innocent look on his face.',

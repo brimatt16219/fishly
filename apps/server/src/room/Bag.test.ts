@@ -99,7 +99,10 @@ describe('the fish bag', () => {
     expect(bag.view().rods).toEqual(['driftwood-rod']);
     expect(bag.buy('driftwood-rod', 1)).toEqual({ ok: false, problem: 'owned' });
     expect(bag.buy('golden-rod', 1)).toEqual({ ok: false, problem: 'unknown' });
-    expect(bag.buy('lamplighter-rod', 1)).toEqual({ ok: false, problem: 'coins' });
+    expect(bag.buy('lamplighter-rod', 1)).toEqual({ ok: false, problem: 'level' });
+    const deed = ['a-lamp-for-the-late'];
+    expect(bag.buy('lamplighter-rod', 9)).toEqual({ ok: false, problem: 'deed' });
+    expect(bag.buy('lamplighter-rod', 9, [], deed)).toEqual({ ok: false, problem: 'coins' });
     expect(bag.owns('quayside-rod')).toBe(false);
     expect(bag.buy('quayside-rod', 1)).toEqual({
       ok: true,
@@ -124,7 +127,7 @@ describe('the fish bag', () => {
     expect(bag.buy('quayside-rod', 5).ok).toBe(true);
   });
 
-  it('sells the Reefheart only to someone who has caught half its page', () => {
+  it('sells the Reefheart only to someone who has caught half its page and done its deed', () => {
     const bag = new Bag(CONTENT, { coins: 30_000, fish: [], rods: [] });
     const book = CONTENT.fish
       .filter((fish) => fish.area === 'coral-steps')
@@ -142,8 +145,10 @@ describe('the fish bag', () => {
       }));
     expect(bag.buy('reefheart-rod', 30)).toEqual({ ok: false, problem: 'needs' });
     expect(bag.buy('reefheart-rod', 30, book.slice(1))).toEqual({ ok: false, problem: 'needs' });
+    expect(bag.buy('reefheart-rod', 30, book)).toEqual({ ok: false, problem: 'deed' });
     expect(bag.coins).toBe(30_000);
-    expect(bag.buy('reefheart-rod', 30, book)).toMatchObject({ ok: true, price: 30_000 });
+    const done = ['its-face-to-the-wall'];
+    expect(bag.buy('reefheart-rod', 30, book, done)).toMatchObject({ ok: true, price: 30_000 });
     expect(bag.coins).toBe(0);
   });
 
@@ -283,11 +288,14 @@ describe('gear', () => {
       { kind: 'charm', id: 'keepers-pebble' },
       { kind: 'charm', id: 'thimble-bell' },
       { kind: 'charm', id: 'warm-penny' },
+      { kind: 'charm', id: 'unmelting-pane' },
       { kind: 'bobber', id: 'quay-lantern' },
       { kind: 'bobber', id: 'little-whale' },
       { kind: 'bobber', id: 'dreaming-god' },
       { kind: 'bobber', id: 'swallowed-bell' },
       { kind: 'bobber', id: 'counted-sheep' },
+      { kind: 'bobber', id: 'raised-hand' },
+      { kind: 'bobber', id: 'odd-mitten' },
       { kind: 'bobber', id: 'moth-lamp' },
       { kind: 'boat', id: 'paper-ship' },
     ]);
@@ -302,6 +310,7 @@ describe('gear', () => {
       'keepers-pebble',
       'thimble-bell',
       'warm-penny',
+      'unmelting-pane',
     ]);
   });
 

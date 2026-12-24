@@ -54,6 +54,8 @@ export const BELLOWS_QUESTS: readonly Quest[] = [
     name: 'Say Ninety-Nine',
     kind: 'errand',
     giver: 'phyllida',
+    needs: { level: 52 },
+    soon: 'I want somebody to listen to him from the front. At level 52, I should say. He is very loud.',
     ask: [
       'Eleven years I have looked after this chest, and I have never heard it from the front. My knees.',
       'Take my trumpet. Listen at his breastbone, and then out on the shelf, under the heart.',
@@ -123,7 +125,7 @@ export const BELLOWS_RODS: readonly Rod[] = [
     soldIn: null,
     price: 0,
     worth: 70_000,
-    level: 1,
+    level: 52,
     stats: { lure: 28, luck: 86, control: 20, calm: 22, strength: 6000 },
     heatproof: true,
     gives: { reel: { drain: 0.6 } },

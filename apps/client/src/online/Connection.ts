@@ -37,6 +37,8 @@ import {
   type EmberMessage,
   type EmberRequest,
   type FindsMessage,
+  type FrostMessage,
+  type FrostRequest,
   type GuideMessage,
   type GuideRequest,
   type GuildMessage,
@@ -66,6 +68,8 @@ import {
   type PassersMessage,
   type PeopleMessage,
   type PeopleRequest,
+  type PlaceMessage,
+  type PlaceRequest,
   type PlaytestMessage,
   type PlaytestRequest,
   type QuestMessage,
@@ -215,6 +219,9 @@ export interface IslandView {
   /** Strokes of the lullaby struck since the giant of Emberjaw began to stir, and whether his warm breath hangs there. */
   lullaby: number;
   sighs: boolean;
+  /** How full of oil the lantern of Frostspire Reach is, from 0 to 1, and seconds it still burns. */
+  oil: number;
+  lantern: number;
   weather: Weather;
   /** The weathers to come, soonest first. A rare one is never among them. */
   forecast: Iterable<string>;
@@ -323,6 +330,7 @@ export interface RoomEvents {
   /** What goes on at the small places with a rule of their own. */
   midway(message: MidwayMessage): void;
   ember(message: EmberMessage): void;
+  frost(message: FrostMessage): void;
   /** Cold, storm or depth: a line crossed, a knock-out, or gear bought. */
   hazard(message: HazardMessage): void;
   /** How far round the seasons of Quarterholm the player is. */
@@ -344,6 +352,7 @@ export interface RoomEvents {
   note(message: NoteMessage): void;
   /** Of a rough test, on a development server only. */
   playtest(message: PlaytestMessage): void;
+  placeTest(message: PlaceMessage): void;
   /** What the player's own character does, once the room has allowed it. */
   ownPose(pose: string, poses: number): void;
   /** The crest of the player's own guild, or empty. */
@@ -473,6 +482,10 @@ export class Connection implements FishingLink {
   /** Blows glass at the kiln, or sees to the player's own bed. */
   askHazard(request: HazardRequest): void {
     if (this.available) this.room?.send(ROOM.hazard, request);
+  }
+
+  askFrost(request: FrostRequest): void {
+    if (this.available) this.room?.send(ROOM.frost, request);
   }
 
   askEmber(request: EmberRequest): void {
@@ -650,6 +663,11 @@ export class Connection implements FishingLink {
     if (this.available) this.room?.send(ROOM.playtest, request);
   }
 
+  /** Development only: the same, in one of the plain tests of places to come. */
+  askPlace(request: PlaceRequest): void {
+    if (this.available) this.room?.send(ROOM.placeTest, request);
+  }
+
   /** Development only: the room refuses this on a public server. */
   changeClock(change: ClockChange): void {
     if (this.available) this.room?.send(ROOM.clock, change);
@@ -737,6 +755,7 @@ export class Connection implements FishingLink {
     on(ROOM.midway, (message: MidwayMessage) => this.events.midway(message));
     on(ROOM.hazard, (message: HazardMessage) => this.events.hazard(message));
     on(ROOM.ember, (message: EmberMessage) => this.events.ember(message));
+    on(ROOM.frost, (message: FrostMessage) => this.events.frost(message));
     on(ROOM.year, (message: YearMessage) => this.events.year(message));
     on(ROOM.trap, (message: TrapMessage) => this.events.trap(message));
     on(ROOM.net, (message: NetMessage) => this.events.net(message));
@@ -763,6 +782,7 @@ export class Connection implements FishingLink {
     on(ROOM.word, (message: WordMessage) => this.events.word(message));
     on(ROOM.note, (message: NoteMessage) => this.events.note(message));
     on(ROOM.playtest, (message: PlaytestMessage) => this.events.playtest(message));
+    on(ROOM.placeTest, (message: PlaceMessage) => this.events.placeTest(message));
     $.onAdd(
       'shoals',
       here((shoal, id) => {

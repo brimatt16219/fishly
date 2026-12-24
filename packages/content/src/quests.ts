@@ -1,4 +1,6 @@
 import { CALDERA_PUZZLES, CALDERA_QUESTS } from './calderaQuests.ts';
+import { DEEDS } from './deeds.ts';
+import { FROST_PASSAGES, FROST_PUZZLES, FROST_QUESTS, FROST_REQUESTS } from './frostQuests.ts';
 import { CUP_QUESTS } from './insides/coralTale.ts';
 import { EAR_QUESTS } from './insides/emberTale.ts';
 import { FEN_TALE } from './insides/fenTale.ts';
@@ -765,7 +767,7 @@ export const QUESTS: readonly Quest[] = [
     name: 'A Step Down',
     kind: 'riddle',
     giver: 'morwen',
-    needs: { quests: ['a-light-that-answers', 'the-jugs-song'] },
+    needs: { level: 45, quests: ['a-light-that-answers', 'the-jugs-song'] },
     starts: {
       // On the footbridge, a little way from the pond.
       x: -21.95,
@@ -978,7 +980,8 @@ export const QUESTS: readonly Quest[] = [
     name: 'Before the Echo',
     kind: 'errand',
     giver: 'bryony',
-    needs: { quests: ['all-in-one-breath'] },
+    needs: { level: 15, quests: ['all-in-one-breath'] },
+    soon: 'There is a swifter time than the fair one. I say it to nobody under level 15. It upsets them.',
     ask: [
       'Shout under the great arch, and count. That is how long the echo takes to come home. Not long.',
       'There is a swift time on the slate, under the fair one. Sail that, and you are back before it is.',
@@ -1040,7 +1043,8 @@ export const QUESTS: readonly Quest[] = [
     name: 'Post from the Dawdler',
     kind: 'errand',
     giver: 'perpetua',
-    needs: { quests: ['a-week-of-crusts'] },
+    needs: { level: 15, quests: ['a-week-of-crusts'] },
+    soon: 'I am writing a letter. It is not ready yet, and nor are you, I think. Come by at level 15.',
     ask: [
       'I have a letter box, and nobody has ever put anything in it. I think I have to go first.',
       'There is a woman at the Whistling Arches who listens. I see her scarf as we go by. Would you take her this?',
@@ -1080,9 +1084,11 @@ export const QUESTS: readonly Quest[] = [
   ...BELLOWS_QUESTS,
   ...EMBER_QUESTS,
   ...CALDERA_QUESTS,
+  ...FROST_QUESTS,
   ...EAR_QUESTS,
   ...TRADE_QUESTS,
   ...NOTICING_QUESTS,
+  ...DEEDS,
 ];
 
 /**
@@ -1092,6 +1098,7 @@ export const QUESTS: readonly Quest[] = [
  */
 export const PUZZLES: readonly Puzzle[] = [
   ...CALDERA_PUZZLES,
+  ...FROST_PUZZLES,
   {
     id: 'old-watchers',
     kind: 'turn',
@@ -1208,6 +1215,7 @@ export const REQUESTS: RequestRules = {
         'One breath on this side, one breath on that. Lovely. They will be asking for another by and by.',
       ],
     },
+    ...FROST_REQUESTS,
   ],
   pays: 3,
   // About what two and four ordinary casts bring.
@@ -1241,4 +1249,5 @@ export const PASSAGES: readonly Passage[] = [
     reach: 1.8,
     to: { x: -4.5, z: -20.5 },
   },
+  ...FROST_PASSAGES,
 ];

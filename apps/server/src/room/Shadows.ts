@@ -166,6 +166,33 @@ export class Shadows {
     }
   }
 
+  /**
+   * Has the nearest that is free come up to a spot and hang there with its nose
+   * to it, as to a hole that light falls through. Says whether one does.
+   */
+  draw(x: number, z: number, within: number, now: number): boolean {
+    let nearest: Shadow | undefined;
+    let least = within;
+    for (const shadow of this.shadows.values()) {
+      if (shadow.by !== undefined || shadow.does !== 'swims' || shadow.leaving) continue;
+      const at = this.at(shadow, now);
+      const away = Math.hypot(x - at.x, z - at.z);
+      const { spooked, sees, length } = shadowKind(this.rules, shadow.kind);
+      // One that hangs there already is enough.
+      if (away <= sees && away >= spooked && now >= shadow.until) return false;
+      if (away < least && away > length * 0.5) [nearest, least] = [shadow, away];
+    }
+    if (!nearest) return false;
+    const kind = shadowKind(this.rules, nearest.kind);
+    const from = this.at(nearest, now);
+    const share = Math.max(0, least - kind.length * 0.62) / least;
+    const [toX, toZ] = [from.x + (x - from.x) * share, from.z + (z - from.z) * share];
+    if (!this.isClear(from.x, from.z, toX, toZ)) return false;
+    const takes = Math.max(0.2, (least * share) / (kind.speed * 1.8));
+    this.setOff(nearest, { does: 'swims', toX, toZ, takes, rests: 5 }, now);
+    return true;
+  }
+
   /** What has changed since this was last asked, or nothing. */
   news(now: number): ShadowsMessage | undefined {
     if (this.changed.size === 0 && this.gone.length === 0) return undefined;
@@ -291,9 +318,9 @@ export class Shadows {
   private rollKind(): ShadowKindId {
     const { shares } = this.odds;
     const { kinds } = this.rules;
-    let roll = this.random() * kinds.reduce((sum, { id }) => sum + shares[id], 0);
+    let roll = this.random() * kinds.reduce((sum, { id }) => sum + (shares[id] ?? 0), 0);
     for (const { id } of kinds) {
-      roll -= shares[id];
+      roll -= shares[id] ?? 0;
       if (roll < 0) return id;
     }
     return kinds[0]?.id ?? 'dart';

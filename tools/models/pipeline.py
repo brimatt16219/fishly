@@ -109,6 +109,14 @@ MODULES = (
     "kit_wrecks",
     "kit_clutter",
     "place_kit_ground",
+    "place_frostspire",
+    "place_frostspire_things",
+    "place_frostspire_boot",
+    "place_frostspire_climb",
+    "place_frostspire_insides",
+    "place_frostspire_more",
+    "place_frostspire_folk",
+    "place_frostspire_gear",
     "weather_gear",
 )
 COLLECTION = "Fishly models"

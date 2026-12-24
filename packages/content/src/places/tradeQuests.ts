@@ -70,7 +70,8 @@ export const TRADE_QUESTS: readonly Quest[] = [
     name: 'All Hours',
     kind: 'errand',
     giver: 'ottilie',
-    needs: { quests: ['what-stopped-the-clock'] },
+    needs: { level: 26, quests: ['what-stopped-the-clock'] },
+    soon: 'There is a thing I shall ask of you, at level 26. Or you have done it already. It is one of the two.',
     ask: [
       'I have not seen a morning here in years. I am a night person, and it was never any use getting up.',
       'There is a fish that likes the dawn, and shouts about it. Land me three, and tell me what it is like?',
@@ -213,7 +214,7 @@ export const TRADE_RODS: readonly Rod[] = [
     soldIn: null,
     price: 0,
     worth: 40_000,
-    level: 1,
+    level: 26,
     stats: { lure: 34, luck: 62, control: 17, calm: 17, strength: 2_500 },
     gives: { outOfHours: 2 },
     effect: { kind: 'glint', colors: [0xffffff, 0xf2c14e, 0xc8a040], rate: 0.9, burst: 8 },

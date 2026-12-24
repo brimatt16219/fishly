@@ -1,5 +1,6 @@
 import type { OutlineId, Season, Weather } from '@fishly/content';
 import type { Tell } from './bite.ts';
+import type { PlaceChoice } from './placetest/messages.ts';
 import type { TowChoice } from './playtest/messages.ts';
 import type { ReelSetup } from './reel.ts';
 import type { FishVariant } from './variants.ts';
@@ -202,6 +203,8 @@ export const ROOM = {
   midway: 'midway',
   /** Browser to room: an IsleRequest, for something on one of the small places, or an AnvilRequest on Emberjaw. Room to browser: an IsleMessage. */
   isle: 'isle',
+  /** Browser to room: a FrostRequest, for the ice, the lantern and the slide of Frostspire Reach. Room to browser: a FrostMessage. */
+  frost: 'frost',
   /** Room to browser: a PassersMessage, of the fish that swim by near the player. */
   passers: 'passers',
   /** Browser to room: a HandsRequest, for the clock of Stopclock. Room to browser: a HandsMessage. */
@@ -218,6 +221,8 @@ export const ROOM = {
   note: 'note',
   /** In development only. Browser to room: a PlaytestRequest. Room to browser: a PlaytestMessage. */
   playtest: 'playtest',
+  /** In development only. Browser to room: a PlaceRequest. Room to browser: a PlaceMessage. */
+  placeTest: 'placeTest',
 } as const;
 
 /**
@@ -235,7 +240,7 @@ export interface Move {
  * A development tool: set the room's hour, pause it, run it fast, or set the
  * weather or season. A season of nothing goes back to the real one.
  */
-export interface ClockChange extends TowChoice {
+export interface ClockChange extends TowChoice, PlaceChoice {
   /**
    * The great boss: fills its meter to a share, calls it up, has it rise at
    * once, breaks the mask in front, or sends it back to sleep.

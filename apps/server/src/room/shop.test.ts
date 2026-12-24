@@ -230,9 +230,10 @@ describe('the bag in the room', () => {
       count: 1,
     });
     expect(page.latest()).toMatchObject({ coins: 20, rods: ['driftwood-rod', 'quayside-rod'] });
+    // The next one asks for a level first, and then for its deed (`rodDeeds.test.ts`).
     expect((await page.ask({ type: 'buy', rodId: 'lamplighter-rod' }))[0]).toEqual({
       type: 'refused',
-      problem: 'coins',
+      problem: 'level',
     });
     // Made and sold on another island.
     expect((await page.ask({ type: 'buy', rodId: 'stairwright-rod' }))[0]).toEqual({
@@ -267,11 +268,14 @@ describe('the bag in the room', () => {
         { kind: 'charm', id: 'keepers-pebble' },
         { kind: 'charm', id: 'thimble-bell' },
         { kind: 'charm', id: 'warm-penny' },
+        { kind: 'charm', id: 'unmelting-pane' },
         { kind: 'bobber', id: 'quay-lantern' },
         { kind: 'bobber', id: 'little-whale' },
         { kind: 'bobber', id: 'dreaming-god' },
         { kind: 'bobber', id: 'swallowed-bell' },
         { kind: 'bobber', id: 'counted-sheep' },
+        { kind: 'bobber', id: 'raised-hand' },
+        { kind: 'bobber', id: 'odd-mitten' },
         { kind: 'bobber', id: 'moth-lamp' },
         { kind: 'boat', id: 'paper-ship' },
         { kind: 'decor', id: 'quay-in-a-bottle' },
@@ -279,6 +283,8 @@ describe('the bag in the room', () => {
         { kind: 'decor', id: 'tiny-stair' },
         { kind: 'decor', id: 'bell-in-the-weeds' },
         { kind: 'decor', id: 'four-anvils' },
+        { kind: 'decor', id: 'rope-ladder' },
+        { kind: 'decor', id: 'marrow-lamp' },
       ],
     });
     const refused = async (request: unknown) => (await page.ask(request))[0];
@@ -289,9 +295,9 @@ describe('the bag in the room', () => {
     expect(await refused({ type: 'bait', baitId: 'lugworm' })).toMatchObject({
       problem: 'unknown',
     });
-    // Level 1 has no charm slot yet.
-    expect(await refused({ type: 'charm', charmId: 'moth-jar', on: true })).toMatchObject({
-      problem: 'slots',
+    // Nobody has given them this one.
+    expect(await refused({ type: 'charm', charmId: 'loose-thread', on: true })).toMatchObject({
+      problem: 'unknown',
     });
 
     await page.walkTo(inFront(SHOPS.rodShops[0]));
@@ -316,6 +322,8 @@ describe('the bag in the room', () => {
         'dreaming-god',
         'swallowed-bell',
         'counted-sheep',
+        'raised-hand',
+        'odd-mitten',
         'moth-lamp',
       ],
       bobber: 'bath-duck',
@@ -340,6 +348,7 @@ describe('the bag in the room', () => {
       'moth-jar',
       'salt-compass',
       'thimble-bell',
+      'unmelting-pane',
       'warm-penny',
     ]);
     await page.room.leave();
@@ -355,6 +364,7 @@ describe('the bag in the room', () => {
         'keepers-pebble',
         'thimble-bell',
         'warm-penny',
+        'unmelting-pane',
       ],
     });
     expect(again.bag.some((message) => message.type === 'earned')).toBe(false);

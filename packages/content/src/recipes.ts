@@ -1,8 +1,9 @@
 import { ALTAR_LANTERN } from './altar.ts';
 import { FEN_OPEN, FEN_RECIPES } from './fenGear.ts';
+import { FROST_RECIPES } from './frostGear.ts';
 import type { BenchRules, KeyThing, Recipe } from './gearTypes.ts';
 import { GEAR_KEYS } from './hazards.ts';
-import { PROVING_RECIPES } from './places/provingGround.ts';
+import { onBoot } from './places/frostspireReach/at.ts';
 
 export const BENCH: BenchRules = {
   level: 10,
@@ -14,6 +15,8 @@ export const BENCH: BenchRules = {
     { area: 'lanternquay', x: 124.4, z: 389.4, reach: 2 },
     // Linnet's own in Mistmere Fen, on the Kiln Bank.
     { area: 'lanternquay', x: -289.7, z: -244.5, reach: 2 },
+    // Where the new lace is laid, on the upper of the Boot.
+    { area: 'lanternquay', ...onBoot(-3.4, 12.8), reach: 2 },
   ],
 };
 
@@ -267,5 +270,5 @@ export const RECIPES: readonly Recipe[] = [
     needs: { by: 'coats', coats: 12 },
   },
   ...(FEN_OPEN ? FEN_RECIPES : []),
-  ...(globalThis.__FISHLY_PROVING__ ? PROVING_RECIPES : []),
+  ...FROST_RECIPES,
 ];

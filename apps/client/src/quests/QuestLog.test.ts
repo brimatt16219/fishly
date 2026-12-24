@@ -518,13 +518,15 @@ describe('where the followed quest leads', () => {
   });
 
   it('is somewhere for every other step there is', () => {
+    const fromTheCaldera =
+      FISH.find((one) => one.area === 'emberjaw-caldera' && one.rarity === 'rare')?.id ?? '';
     for (const { id, steps } of QUESTS) {
       steps.forEach(({ hidden, task }, step) => {
         const bag =
           task.by === 'bring'
             ? fishes(task.fish, task.count)
             : task.by === 'show'
-              ? [fish('dock-sprat', { coat: 'mossback' })]
+              ? [fish('dock-sprat', { coat: 'mossback' }), fish(fromTheCaldera)]
               : [];
         // Fish are wherever they bite, and days go by everywhere.
         const isSaid = !hidden && task.by !== 'catch' && task.by !== 'wait';
@@ -950,5 +952,57 @@ describe('a quest from first to last', () => {
     expect(log.followed).toBeUndefined();
     expect(log.mark('odalys')).toBeUndefined();
     expect(log.things().map(({ model }) => model)).toEqual(planted.map(() => 'coral-cutting'));
+  });
+});
+
+describe('the deed for a rod', () => {
+  const deed = questOf('a-lamp-for-the-late');
+  const rod = deed.opens ?? '';
+  const standing = (rods?: string[]) => ({
+    standing: () => ({ level: 10, visited: ['lanternquay'], rods }),
+  });
+  const amos = personOf('amos');
+
+  it('is led to from the shop: to whoever asks for it, and then on through its steps', () => {
+    const { log, tell } = page(null, standing(['driftwood-rod']));
+    tell([]);
+    expect(log.leadTo(deed.id)).toBe(true);
+    expect(log.goal()).toBe('Talk to Amos Gutteridge');
+    expect(log.target(QUAY)).toMatchObject({ x: amos.x, z: amos.z, person: 'amos' });
+    tell([at(deed.id)]);
+    expect(log.goal()).toBe(`${stepAt(deed.id, 0).goal} 0/3`);
+    expect(log.followed).toBe(deed.id);
+    log.follow(undefined);
+    expect(log.goal()).toBeUndefined();
+    expect(log.leadTo(deed.id)).toBe(true);
+    expect(log.goal()).toBeDefined();
+  });
+
+  it('leads nowhere before its level, and is not asked of whoever has the rod', () => {
+    const { log, tell, player } = page();
+    tell([]);
+    expect(player.level).toBeLessThan(deed.needs?.level ?? 0);
+    expect(log.leadTo(deed.id)).toBe(false);
+    expect(log.goal()).toBeUndefined();
+    const owner = page(null, standing([rod]));
+    owner.tell([]);
+    expect(owner.log.offers().map(({ id }) => id)).not.toContain(deed.id);
+    // It comes before anything else its giver asks.
+    const other = page(null, standing([]));
+    other.tell([]);
+    expect(other.log.matters('amos')[0]).toMatchObject({ about: 'offer', quest: { id: deed.id } });
+  });
+
+  it('has its rod to be seen until the player has their own', () => {
+    const models = (rods?: string[]) => {
+      const { log, tell } = page(null, standing(rods));
+      tell([]);
+      return log.things().map(({ model }) => model);
+    };
+    // Before the bag is known nothing is said of what they lack.
+    expect(models()).toEqual([]);
+    expect(models([])).toContain(rod);
+    expect(models([rod])).not.toContain(rod);
+    expect(models([rod])).toContain('moonrake-rod');
   });
 });

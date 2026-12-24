@@ -57,6 +57,7 @@ import {
 import { checkAltarAndWeek } from './validateAltar.ts';
 import { checkBellows } from './validateBellows.ts';
 import { checkBosses } from './validateBosses.ts';
+import { checkDeeds } from './validateDeeds.ts';
 import { bloomWaters, checkEmber } from './validateEmber.ts';
 import { checkFar } from './validateFar.ts';
 import { checkGear } from './validateGear.ts';
@@ -106,6 +107,7 @@ export function validate(content: Content): string[] {
   checkSays(content, problems);
   checkGuide(content, problems);
   checkQuests(content, problems);
+  checkDeeds(content, problems);
   checkMaps(content, problems);
   checkSea(content, problems);
   checkLava(content, problems);
@@ -469,9 +471,23 @@ function checkEarn(entry: Entry, earn: Earn, content: Content): void {
     case 'cards':
       entry.whole('earn.cards', earn.cards, 1, 500);
       break;
+    case 'level':
+      entry.whole('earn.level', earn.level, 2, content.levels.cap);
+      break;
     // That a recipe makes it is checked with the recipes.
     case 'made':
     case 'blown':
+      break;
+    // That the hatch sells it is checked with the Reach (`validateFrost.ts`).
+    case 'whiteout':
+      break;
+    case 'fish':
+      entry.text('earn.name', earn.name, 30);
+      if (earn.fish.length < 2) entry.fail('earn names fewer than two fish.');
+      for (const id of earn.fish) {
+        if (!content.fish.some((fish) => fish.id === id))
+          entry.fail(`earn names no fish ${show(id)}.`);
+      }
       break;
     // That a stall gives it is checked with the stalls (`validateWander.ts`).
     case 'swap':
@@ -675,7 +691,7 @@ function checkRod(rod: Rod, levelCap: number, entry: Entry): void {
   entry.range('stats.luck', rod.stats.luck, -50, 300);
   entry.range('stats.control', rod.stats.control, -50, 100);
   entry.range('stats.calm', rod.stats.calm, -50, 90);
-  entry.range('stats.strength', rod.stats.strength, 0.1, 100_000);
+  entry.range('stats.strength', rod.stats.strength, 0.1, 200_000);
 }
 
 /**
@@ -2216,7 +2232,8 @@ function checkQuests(content: Content, problems: string[]): void {
 
     const last = quest.steps.at(-1)?.task;
     // A riddle keeps to itself where it ends.
-    if (last?.by !== 'talk' && last?.by !== 'bring' && quest.kind !== 'riddle') {
+    const beside = last?.by === 'talk' || last?.by === 'bring' || last?.by === 'show';
+    if (!beside && quest.kind !== 'riddle') {
       entry.fail('its last step must end beside a person, who gives the prize.');
     }
     // The page knows a thing in the world by its quest and its spot, whatever the step.

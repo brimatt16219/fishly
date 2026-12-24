@@ -9,6 +9,11 @@ export const INSIDE_EFFECTS = [
   'drip',
   'crockery',
   'kilnTick',
+  'tackHammer',
+  'squeak',
+  'heartBeat',
+  'deepDrop',
+  'marrowNote',
   'bellHum',
   'mumble',
   'farTown',
@@ -199,6 +204,64 @@ export function insideRecipes(tone: Tone, hiss: Hiss): Record<InsideEffect, Reci
       const pitch = 900 + Math.random() * 500;
       knock(kit, out, when, pitch * 0.4, 0.09);
       return tone(kit, out, when + 0.07, { from: pitch, peak: 0.04, attack: 0.002, decay: 0.14 });
+    },
+    // Three small nails into a sole, and a look at it.
+    tackHammer: (kit, out, when) => {
+      knock(kit, out, when, 640, 0.09);
+      knock(kit, out, when + 0.17, 700, 0.1);
+      return knock(kit, out, when + 0.34, 610, 0.13);
+    },
+    // Somebody very small, who had not heard you come in.
+    squeak: (kit, out, when) => {
+      tone(kit, out, when, { from: 2300, to: 3100, glide: 0.05, peak: 0.04, decay: 0.07 });
+      return tone(kit, out, when + 0.13, {
+        from: 2700,
+        to: 3400,
+        glide: 0.04,
+        peak: 0.03,
+        decay: 0.06,
+      });
+    },
+    // One beat, in two halves, from something as large as a cart.
+    heartBeat: (kit, out, when) => {
+      tone(kit, out, when, {
+        from: 92,
+        to: 48,
+        glide: 0.12,
+        peak: 0.34,
+        attack: 0.012,
+        decay: 0.26,
+      });
+      tone(kit, out, when, { from: 184, to: 96, glide: 0.1, peak: 0.07, decay: 0.12 });
+      return tone(kit, out, when + 0.27, {
+        from: 76,
+        to: 42,
+        glide: 0.14,
+        peak: 0.24,
+        attack: 0.012,
+        decay: 0.34,
+      });
+    },
+    // A drop into a well with no bottom, which goes on being heard.
+    deepDrop: (kit, out, when) => {
+      let end = when;
+      for (let i = 0; i < 5; i++) {
+        end = tone(kit, out, when + i * 0.34, {
+          from: 520 - i * 24,
+          to: 940 - i * 60,
+          glide: 0.06,
+          peak: 0.12 * 0.52 ** i,
+          decay: 0.16 + i * 0.05,
+        });
+      }
+      return end;
+    },
+    // A cell of the marrow, hummed: each has its own note, the lowest on the left.
+    marrowNote: (kit, out, when, { note = 0 }) => {
+      const pitch = 196 * ([1, 9 / 8, 5 / 4, 3 / 2, 5 / 3, 2][note] ?? 1);
+      tone(kit, out, when, { from: pitch, peak: 0.17, attack: 0.05, decay: 0.75 });
+      tone(kit, out, when, { from: pitch * 2.01, peak: 0.05, attack: 0.08, decay: 0.55 });
+      return tone(kit, out, when, { from: pitch * 3, peak: 0.022, attack: 0.03, decay: 0.4 });
     },
   };
 }

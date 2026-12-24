@@ -1,4 +1,5 @@
 import { emberjaw } from './caldera.ts';
+import { onBoot, onReach } from './places/frostspireReach/at.ts';
 import type { ShopRules } from './types.ts';
 
 /**
@@ -23,6 +24,8 @@ export const SHOPS: ShopRules = {
     { area: 'lanternquay', x: 226.8, z: -561, reach: 1.8 },
     // Before Maud Kippering's counter on the tongue of Emberjaw Caldera.
     { area: 'lanternquay', ...emberjaw(10.4, 7), reach: 1.9 },
+    // Runa Fennick's slab of ice, under the tongue of the Boot.
+    { area: 'lanternquay', ...onBoot(0, 25), reach: 1.9 },
   ],
   // In front of the tackle shop on the rise.
   rodShops: [
@@ -58,7 +61,7 @@ export const SHOPS: ShopRules = {
     // Before the mouth of the reed hall in Mistmere Fen.
     {
       area: 'lanternquay',
-      x: -300.4,
+      x: -299.8,
       z: -190.2,
       reach: 1.8,
       name: "Jory's reed hall",
@@ -84,9 +87,20 @@ export const SHOPS: ShopRules = {
       wares: 'emberjaw-caldera',
       bags: false,
     },
+    // Halvard Brim's rack, a frozen wave with notches in it.
+    {
+      area: 'lanternquay',
+      ...onBoot(7.8, 27.4),
+      reach: 1.9,
+      name: "Halvard's rack",
+      wares: 'frostspire-reach',
+      bags: false,
+    },
   ],
   // The same hut's bait barrel, by its other side.
   baitShops: [
+    // The vat of oil and the barrel beside it, on the shelf below the Boot.
+    { area: 'lanternquay', ...onReach(118.8, 86.4), reach: 1.7 },
     { area: 'lanternquay', x: 91.4, z: 188.4, reach: 1.7 },
     // The barrel with the cat on it, beside Una's stall.
     { area: 'lanternquay', x: -389.4, z: 57.4, reach: 1.6 },

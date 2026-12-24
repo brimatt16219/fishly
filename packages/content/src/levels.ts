@@ -27,4 +27,11 @@ export const LEVELS: Levels = {
     { level: 100, words: 'A second slot on a rod' },
   ],
   charmSlots: [10, 40, 100],
+  // A few minutes of fishing each. Sailing round every place there is brings about what
+  // fishing for as long would at the levels where one does so, and no more.
+  found: {
+    place: { least: 100, perMetre: 0.3, wanders: 400 },
+    rod: { least: 100, perLevel: 8 },
+    page: { perFish: 3 },
+  },
 };

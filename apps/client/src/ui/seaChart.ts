@@ -23,7 +23,7 @@ const MARGIN = 62;
  * rest are small marks: the part round the player, at the press of a button,
  * has every name.
  */
-const FAR_METRES = 10;
+const FAR_METRES = 9;
 const LARGE = 60;
 /** Whether some places have a mark and no name on a chart this coarse. */
 export const leavesOut = (frame: ChartFrame): boolean => frame.metres > FAR_METRES;
