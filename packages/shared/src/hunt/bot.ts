@@ -5,7 +5,7 @@ import type { Random } from '../random.ts';
 import type { HuntRequest } from './messages.ts';
 import type { HuntEvent } from './run.ts';
 import { untilRing } from './things/meetings.ts';
-import type { HuntMood } from './things/thing.ts';
+import { type HuntMood, holdsLines } from './things/thing.ts';
 
 /**
  * A stand-in player at a hunt where everybody pulls together, for the balance
@@ -84,17 +84,31 @@ export class HuntBot {
   /**
    * Lets time pass, and gives what it does. `mood` is what the great fish is about and for how
    * long already, and `away` how far off its middle is, in metres; `reaches` whether a line would.
+   * `turn` says whether there is work where this one stands.
    */
   tick(
     now: number,
-    at: { mood: HuntMood; since: number; away: number; reaches: boolean },
+    at: {
+      mood: HuntMood;
+      since: number;
+      away: number;
+      reaches: boolean;
+      turn?: boolean;
+    },
   ): HuntRequest[] {
     if (at.mood !== this.mood) {
       this.mood = at.mood;
       this.workAt = now + this.skill.sees + this.random() * 2;
     }
-    const open = at.mood === 'yawns' || at.mood === 'up';
+    const open = holdsLines(at.mood);
     if (!open) this.line = undefined;
+    // A rope that has to be hauled comes before a line of one's own.
+    if (this.line && at.turn && now >= this.workAt) {
+      this.line = undefined;
+      this.workAt = now + 1;
+      this.castAt = now + 1.2;
+      return [{ type: 'letGo' }, { type: 'work' }];
+    }
     if (this.line) return this.reel(now);
     if (open && this.canHold && at.reaches) {
       if (now < this.castAt || this.path.length === 0) return [];
@@ -106,7 +120,12 @@ export class HuntBot {
 
   private work(
     now: number,
-    { mood, since, away }: { mood: HuntMood; since: number; away: number },
+    {
+      mood,
+      since,
+      away,
+      turn,
+    }: { mood: HuntMood; since: number; away: number; turn?: boolean | undefined },
   ): HuntRequest[] {
     if (now < this.workAt) return [];
     const { thing } = this.hunt;
@@ -120,6 +139,10 @@ export class HuntBot {
       // Never quite on the beat, and now and then well off it.
       this.workAt = now + thing.hums.every * 0.6;
       return this.random() < this.skill.misses ? [] : [{ type: 'work' }];
+    }
+    if (turn) {
+      this.workAt = now + 0.5 + this.random() * 0.4;
+      return [{ type: 'work' }];
     }
     return [];
   }

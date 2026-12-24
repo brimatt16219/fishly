@@ -89,7 +89,7 @@ export class HartUnder {
     const flanks = through.max(lights.mul(pulse)).mul(shape);
     flank.opacityNode = flanks;
     flank.maskNode = flanks.greaterThan(0.01);
-    glows(flank, vec3(rime.r, rime.g, rime.b).mul(lights.mul(pulse).mul(shape).mul(0.3)));
+    glows(flank, vec3(rime.r, rime.g, rime.b).mul(lights.mul(pulse).mul(0.3)));
     this.body = new THREE.Mesh(geometry, flank);
     this.body.frustumCulled = false;
     this.body.renderOrder = 1;

@@ -273,3 +273,47 @@ it('tells the notice board where the next ones are, and never what', async () =>
   // The clock stands still in tests.
   expect(board.list).toEqual([]);
 });
+
+describe('the hunts of the large places', () => {
+  const of = (id: string): Hunt => HUNTS.hunts.find((one) => one.id === id) as Hunt;
+  const sees = (page: Page, mood: HuntMood) => until(() => shown(page)?.mood === mood, mood);
+
+  it('pay whoever knocks at the house and lands nobody, once', async () => {
+    const { thing } = of('house-that-left');
+    if (thing.kind !== 'windows') throw new Error('Another thing');
+    a.stand(-305, -241);
+    await call(a, 'house-that-left');
+    expect(shown(a)?.level).toBe(35);
+    await until(() => (shown(a)?.taken.length ?? 0) > 1, 'both sides to be lit');
+    a.room.send(ROOM.hunt, { type: 'work' });
+    await until(() => heard(a).some(({ type }) => type === 'worked'), 'the knock');
+    // As if they had knocked before.
+    const { visits } = hunts(a) as unknown as {
+      visits: { run: { player(id: string): { worked: number } } }[];
+    };
+    const part = visits[0]?.run.player(a.playerId);
+    if (part) part.worked = 5;
+    const { coins } = a.seat.bag;
+    a.room.send(ROOM.clock, { hunt: 'gone' });
+    await until(() => over(a) !== undefined, 'it to go');
+    expect(over(a)).toMatchObject({ part: 'gone', coins: of('house-that-left').pays.gone.coins });
+    expect(a.seat.bag.coins).toBe(coins + of('house-that-left').pays.gone.coins);
+  });
+
+  it('let nobody hold Slowburn with a rod that lava does not take, and take their strokes', async () => {
+    const { thing } = of('slowburn');
+    if (thing.kind !== 'crust') throw new Error('Another thing');
+    const [[x, z]] = thing.anvils;
+    a.stand(x, z);
+    strong(a);
+    await call(a, 'slowburn');
+    await sees(a, 'cools');
+    for (let i = 0; i < 20 && shown(a)?.mood === 'cools'; i++) {
+      a.room.send(ROOM.hunt, { type: 'work' });
+      await new Promise((resolve) => setTimeout(resolve, 600));
+    }
+    await sees(a, 'glows');
+    const no = await a.ask<{ reason: string }>(ROOM.hunt, { type: 'cast' }, 'refused');
+    expect(no.reason).toBe(of('slowburn').words.weak);
+  }, 30_000);
+});

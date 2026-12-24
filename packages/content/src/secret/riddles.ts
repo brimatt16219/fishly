@@ -18,6 +18,7 @@ export const RIDDLES: RiddleWords = {
     'dawn+night': 'in the hours that nobody counts',
     'day+dusk': 'between lunch and lamplight',
     'dusk+night': 'once the lamps are lit',
+    'day+night': 'at noon and at midnight, and never in between',
     'dawn+dusk+night': 'at any hour but a respectable one',
     'dawn+day+dusk': 'for as long as it can see its own tail',
   },
@@ -55,6 +56,7 @@ export const RIDDLES: RiddleWords = {
     'summer+autumn': 'while there is something to pick',
     'autumn+winter': 'in the half of the year that wants a coat',
     'spring+winter': 'when the ice cannot make up its mind',
+    'summer+winter': 'when it is too hot or too cold to say so',
   },
   none: 'It minds no hour, no weather and no season. It just likes to be asked.',
 };

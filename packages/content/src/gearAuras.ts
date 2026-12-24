@@ -355,6 +355,106 @@ export const ROD_AURAS: Readonly<Record<string, GearAura>> = {
 
   // ------------------------------------------------ the rods beside them
   // It points at treasure or at a bog: a light that leads one round it.
+  // A small rain goes with it wherever it goes, and stands in rings on what it falls on. The twin of the Slowfrost.
+  'rainstick-rod': {
+    power: 3,
+    layers: [
+      {
+        motion: 'fall',
+        shapes: ['drop', 'drop', 'drop', 'ripple', 'wideRipple'],
+        inks: [
+          [0x8fe3cf, WHITE],
+          [0x5f86f4, 0x8fe3cf],
+          [WHITE, 0x4cc8c2],
+        ],
+        count: 9,
+        from: 0.4,
+        to: 1,
+        reach: 26,
+        sway: 1,
+        seconds: 1.8,
+      },
+      {
+        motion: 'ring',
+        shapes: ['steam', 'dot', 'steam', 'dot'],
+        inks: [
+          [WHITE, 0xb4c5e8],
+          [0x8fe3cf, WHITE],
+        ],
+        count: 5,
+        from: 0.72,
+        to: 0.72,
+        reach: 12,
+        tilt: 0.3,
+        seconds: 9,
+      },
+      {
+        motion: 'run',
+        shapes: ['dot', 'plus'],
+        inks: [[0x9fd03c, 0xf4ffd0]],
+        count: 4,
+        from: 0,
+        to: 1,
+        reach: 2,
+        seconds: 3.6,
+      },
+    ],
+    throws: {
+      shapes: ['drop', 'wideRipple', 'ripple'],
+      inks: [
+        [0x8fe3cf, WHITE],
+        [0x5f86f4, WHITE],
+      ],
+    },
+  },
+  // It lets go of a petal now and then, and has another at once.
+  'sprig-rod': {
+    power: 2,
+    layers: [
+      {
+        motion: 'flash',
+        shapes: ['dot', 'bud', 'petal', 'petal', 'bud', 'dot'],
+        inks: [
+          [0x9fd03c, 0xf4ffd0],
+          [0x3fa848, 0x9fd03c],
+        ],
+        count: 4,
+        from: 0.3,
+        to: 0.95,
+        reach: 3,
+        seconds: 3.2,
+      },
+      {
+        motion: 'fall',
+        shapes: ['petal', 'petal', 'dot'],
+        inks: [[0xcdea7a, 0x3fa848]],
+        count: 3,
+        from: 0.4,
+        to: 0.9,
+        reach: 20,
+        sway: 5,
+        seconds: 4.4,
+      },
+    ],
+    throws: { shapes: ['petal', 'bud'], inks: [[0x9fd03c, 0xf4ffd0]] },
+  },
+  // It drips from the rim, as one does that has only just been put down.
+  'brolly-rod': {
+    power: 1,
+    layers: [
+      {
+        motion: 'fall',
+        shapes: ['drop', 'drop', 'ripple'],
+        inks: [[0xc9f2e0, WHITE]],
+        count: 4,
+        from: 0.55,
+        to: 0.7,
+        reach: 18,
+        seconds: 2.2,
+      },
+    ],
+    throws: { shapes: ['drop', 'ripple'], inks: [[0xc9f2e0, WHITE]] },
+  },
   'strayfire-rod': {
     power: 1,
     layers: [

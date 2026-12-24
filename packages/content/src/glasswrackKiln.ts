@@ -123,7 +123,14 @@ export const KILN: KilnRules = {
       id: 'flower',
       name: 'Flower',
       says: 'A flower is open in it, whatever the season.',
-      baits: ['sugared-fly', 'changeling-grub', 'fern-moth', 'old-joke', 'raw-onion'],
+      baits: [
+        'sugared-fly',
+        'changeling-grub',
+        'fern-moth',
+        'nectar-drop',
+        'old-joke',
+        'raw-onion',
+      ],
     },
     {
       id: 'pearl',

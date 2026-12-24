@@ -15,6 +15,8 @@ export interface NoticingOptions {
   now: () => Noticed;
   /** How long ago they last talked to the player. */
   known: (person: string) => Known;
+  /** Which of the game's days it is, counted from any one of them. */
+  day?: () => number;
 }
 
 /** A line as it is said, its numbers filled in, and the say it comes from. */
@@ -29,10 +31,21 @@ export interface Remark {
  */
 export class Noticing {
   private readonly said: Record<Spoken, Map<string, Say[]>> = { greet: new Map(), line: new Map() };
+  /** The day on which each of those last spoke who do it once a day. */
+  private readonly spoke = new Map<string, number>();
   private readonly facts = { fish: FISH, rarities: RARITIES };
   private readonly lists = new Map<string, readonly Say[]>();
 
   constructor(private readonly options: NoticingOptions) {}
+
+  /** The one line that somebody says in a day, or how they look at one after it (`Townsperson.daily`). */
+  today(person: Townsperson): string {
+    const { id, lines, daily = '' } = person;
+    const day = this.options.day?.() ?? 0;
+    if (this.spoke.get(id) === day) return daily;
+    this.spoke.set(id, day);
+    return this.line(person)?.words ?? lines[day % lines.length] ?? daily;
+  }
 
   /** What goes in the bubble over their head: a remark, or their usual greeting. */
   greeting(person: Townsperson): string {

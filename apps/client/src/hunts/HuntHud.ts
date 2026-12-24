@@ -32,6 +32,11 @@ const MARKS: Readonly<Record<string, readonly string[]>> = {
     '.#####.',
     '..###..',
   ],
+  windows: ['...#...', '..###..', '.#####.', '#######', '.#.#.#.', '.#####.', '.##.##.', '#.....#'],
+  crust: ['.#..#..', '..#..#.', '.#..#..', '#######', '.#####.', '..###..', '..###..', '.#####.'],
+  candle: ['...#...', '..##...', '..###..', '...#...', '..###..', '..###..', '..###..', '.#####.'],
+  gulps: ['.####..', '##..##.', '.....##', '...###.', '.####..', '##.....', '.#####.', '...####'],
+  ropes: ['.#####.', '#######', '#.#.#.#', '#######', '##.#.##', '###.###', '#######', '.#...#.'],
 };
 const markOf = (kind: string): readonly string[] => MARKS[kind] ?? MARKS.yawn ?? [];
 
@@ -76,7 +81,8 @@ export function drawHuntStrength(
 export interface HuntSight {
   name: string;
   kind: string;
-  strength: number;
+  /** What is left of it, if it is one that all pull at. */
+  strength: number | undefined;
   tired: number;
   won: number;
   of: number;
@@ -164,14 +170,19 @@ export class HuntHud {
     const { name, words, strength, tired, kind, won, of, open } = sight;
     const key = [
       width,
-      Math.round(strength * width),
+      Math.round((strength ?? 0) * width),
       Math.round(tired * width),
       kind,
       won,
       of,
       open,
     ];
-    this.show(this.strength, key.join(' '), () => drawHuntStrength(width, sight));
+    this.strength.hidden = strength === undefined;
+    if (strength !== undefined) {
+      this.show(this.strength, key.join(' '), () =>
+        drawHuntStrength(width, { ...sight, strength }),
+      );
+    }
     if (this.name.textContent !== name) this.name.textContent = name;
     if (this.words.textContent !== words) this.words.textContent = words;
     this.words.hidden = words === '';

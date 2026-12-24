@@ -1,8 +1,8 @@
 import { length, positionLocal, sin, step, uniform, vec3 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
-import { bayerThreshold } from '../effects/dither';
 import { SPARK_STEP, type Sparks } from '../effects/Sparks';
 import { glows } from '../render/glow';
+import { lay, overlay } from '../render/light';
 import { SEEN_FAR } from '../view/seen';
 
 /** How far out it is lit on the water: as far as the room has fish bite sooner, in metres. */
@@ -33,7 +33,7 @@ interface Light {
 /**
  * The light that drifts about Mistmere Fen: a small pale flame just over the
  * water, and a round of light under it, where fish bite sooner. The room says
- * where it lies. It comes up and goes out by a pattern of whole pixels.
+ * where it lies. Its rings come up and go out evenly, and its flame grows and shrinks.
  */
 export class DriftingLight {
   readonly group = new THREE.Group();
@@ -52,7 +52,7 @@ export class DriftingLight {
     group.visible = false;
 
     // On the water: a bright middle, a paler round and an edge that breathes, each a flat step.
-    const pool = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false });
+    const pool = overlay();
     const away = length(positionLocal.xz);
     const edge = sin(this.seconds.mul(1.6))
       .mul(0.12)
@@ -63,9 +63,7 @@ export class DriftingLight {
       .add(within(1.35).mul(0.2))
       .add(step(away, edge).mul(0.14))
       .add(step(edge.sub(0.13), away).mul(step(away, edge)).mul(0.5));
-    pool.colorNode = vec3(0.62, 0.84, 1);
-    pool.maskNode = strength.mul(there).greaterThan(bayerThreshold());
-    glows(pool, vec3(0.3, 0.44, 0.62));
+    lay(pool, vec3(0.62, 0.84, 1), strength.mul(there), 0.5);
     const disc = new THREE.PlaneGeometry(REACH * 2, REACH * 2);
     disc.rotateX(-Math.PI / 2);
     const lit = new THREE.Mesh(disc, pool);
@@ -73,13 +71,11 @@ export class DriftingLight {
     lit.renderOrder = 2;
 
     // Counted as see-through, as sparks are, so that it is drawn after the sea and not under it.
-    const flame = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false });
+    const flame = overlay();
     flame.fog = false;
     flame.colorNode = vec3(0.9, 0.97, 1);
-    flame.maskNode = there.greaterThan(bayerThreshold());
     glows(flame, vec3(0.55, 0.75, 1));
     const wisp = new THREE.Mesh(new THREE.OctahedronGeometry(0.2), flame);
-    wisp.scale.y = 1.6;
     wisp.renderOrder = 3;
     group.add(lit, wisp);
     this.group.add(group);
@@ -109,6 +105,7 @@ export class DriftingLight {
       if (!group.visible) continue;
       wisp.position.y = HANGS + Math.sin(seconds * 1.6) * BOBS;
       wisp.rotation.y = seconds * 0.9;
+      wisp.scale.set(there.value, there.value * 1.6, there.value);
       if (going || seconds < light.nextMote) continue;
       light.nextMote = seconds + MOTE_EVERY;
       if (Math.random() > this.sparks.share) continue;

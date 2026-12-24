@@ -1,3 +1,4 @@
+import { CORAL_FOLLOWERS, CORAL_WALKERS } from './coralWalkers.ts';
 import { LOOKS } from './looks.ts';
 import { DECK, LAWN } from './maps/rows.ts';
 import type { Follower, Walker, WalkerLeg, WalkerSpot } from './townTypes.ts';
@@ -57,7 +58,7 @@ const NET = { left: to(8.3, 1.5), right: to(11.2, 1.8) } as const;
 const LAUNDRY_WAY = [to(-0.6, -25), to(-1.4, -23.6), to(-5.6, -23.8), to(-7.3, -25.2)] as const;
 const DOCK_WAY = [to(20.7, 6.6), to(21, 8.6, DECK)] as const;
 
-export const WALKERS: readonly Walker[] = [
+const QUAY_WALKERS: readonly Walker[] = [
   {
     // Up before everybody, down the lanes with a tray, and to bed before noon.
     id: 'baker',
@@ -398,6 +399,8 @@ export const WALKERS: readonly Walker[] = [
   },
 ];
 
+export const WALKERS: readonly Walker[] = [...QUAY_WALKERS, ...CORAL_WALKERS];
+
 export const FOLLOWERS: readonly Follower[] = [
   {
     // Two seconds before the child, and at noon two seconds after.
@@ -420,4 +423,5 @@ export const FOLLOWERS: readonly Follower[] = [
     beside: [-0.9, 0.2],
     lags: [{ from: 0, seconds: 0.9 }],
   },
+  ...CORAL_FOLLOWERS,
 ];

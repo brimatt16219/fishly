@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { type AreaId, type Boat, GREAT_PAGE, type Hunt, type RodStats } from '@fishly/content';
+import { type AreaId, type Boat, GREAT_PAGE, type Hunt } from '@fishly/content';
 import {
   type CaughtFish,
   type Due,
@@ -7,6 +7,7 @@ import {
   type HuntMessage,
   type HuntPart,
   type HuntRecord,
+  type HuntRod,
   HuntRun,
   liesAfloat,
   nudgedOff,
@@ -33,12 +34,14 @@ export interface HuntedWater {
 export interface HuntHost {
   state: { set(id: string, one: HuntState): unknown; delete(id: string): unknown };
   /** What the page's player reels with, and how far they throw. */
-  rod(seat: Seat): Pick<RodStats, 'control' | 'calm' | 'strength'>;
+  rod(seat: Seat): HuntRod;
   casts(seat: Seat): number;
   /** They stand still enough to throw: not indoors, nor aboard a boat under way. */
   isReady(seat: Seat): boolean;
   /** A great boss is awake there. */
   isTaken(area: AreaId): boolean;
+  /** The holes that are sawn in the ice of an area now. */
+  holes(area: AreaId): readonly { id: number; x: number; z: number }[];
   seed(): number;
   /** A player's line is on it, near this spot, or is in again: for the others to see. */
   line(seat: Seat, at: { x: number; z: number } | undefined): void;
@@ -59,7 +62,7 @@ const HEARS_WITHIN = 48;
 /** How long a bobber flies, in seconds, about. */
 const FLIGHT = 0.6;
 /** How many the notice board tells of. */
-const ON_BOARD = 3;
+const ON_BOARD = 4;
 /** Something no other visit is called. */
 const newName = (): string => randomUUID();
 
@@ -188,6 +191,10 @@ export class Hunts {
 
   private look(now: number): void {
     this.lookedAt = now;
+    for (const { hunt, run } of this.visits) {
+      // A great boss has woken where it swims: it knows when to go.
+      if (run && !run.isOver && this.host.isTaken(hunt.area)) run.finish(false, now);
+    }
     if (this.room.isOff('hunts')) return;
     const { hunts: rules } = this.room.content;
     if ([...this.room.seats()].length === 0) return;
@@ -207,6 +214,7 @@ export class Hunts {
     const { hunts } = this.room.content.hunts;
     const shown = new HuntState();
     shown.says = hunt.words.news;
+    shown.level = hunt.level;
     const one: Visit = {
       hunt,
       kind: hunts.indexOf(hunt),
@@ -272,6 +280,7 @@ export class Hunts {
   private play(one: Visit, run: HuntRun, now: number): void {
     const { hears } = one;
     const byKey = new Map<string, Seat>();
+    if (one.hunt.thing.kind === 'candle') run.holes = this.host.holes(one.hunt.area);
     for (const seat of this.room.seats()) {
       const key = this.keyOf(seat);
       byKey.set(key, seat);
@@ -280,7 +289,8 @@ export class Hunts {
       if (!near && !run.player(key)) continue;
       const had = run.pull?.has(key) === true;
       const ready = near && !seat.held && this.host.isReady(seat);
-      run.put({ id: key, x, z, rod: this.host.rod(seat), casts: this.host.casts(seat), ready });
+      const rod = this.host.rod(seat);
+      run.put({ id: key, x, z, rod, casts: this.host.casts(seat), ready, near });
       if (had && !ready) run.drop(key);
       if (near && !hears.has(seat.id)) {
         hears.add(seat.id);
@@ -409,7 +419,7 @@ export class Hunts {
     const key = this.keyOf(seat);
     const { x, z } = seat.placed;
     const one = this.visits
-      .filter(({ run }) => run?.pull && !run.isOver)
+      .filter(({ run }) => run && !run.isOver && (run.pull || request.type === 'work'))
       .sort((a, b) => this.away(a, x, z, now) - this.away(b, x, z, now))[0];
     const run = one?.run;
     if (!one || !run) return;
@@ -592,8 +602,11 @@ export class Hunts {
     const { company } = run;
     for (const seat of [...this.room.seats()]) {
       if (this.lined.delete(seat.id)) this.host.line(seat, undefined);
-      if (one.hunt.form === 'each' || this.isHad(seat, one)) continue;
-      this.share(seat, one, run.partOf(this.keyOf(seat)), company);
+      if (this.isHad(seat, one)) continue;
+      const part = run.partOf(this.keyOf(seat));
+      // Where everybody lands their own, that was paid for as it came out of the water.
+      if (one.hunt.form === 'each' && part === 'lands') continue;
+      this.share(seat, one, part, company);
     }
   }
 

@@ -259,7 +259,7 @@ export const EMBERJAW_WITHIN_FISH: readonly FishSpecies[] = [
     area: 'emberjaw-within',
     rarity: 'common',
     hint: 'No two are alike. He is quite sure of that bit.',
-    fact: 'Some fish of the far south carry tiny crystals of ice about in them, unharmed.',
+    fact: 'Some fish of the far south carry tiny crystals of ice in them, and seem well.',
     weight: { min: 0.03, max: 0.25 },
     pricePerKg: 68,
     look: {
@@ -324,7 +324,7 @@ export const EMBERJAW_WITHIN_FISH: readonly FishSpecies[] = [
     area: 'emberjaw-within',
     rarity: 'epic',
     hint: 'Hangs up. Burns your tongue. Everybody knows about icicles.',
-    fact: 'Icefish have no red blood at all. It is as clear as water.',
+    fact: 'An icefish has no red in its blood at all. What it has is all but clear.',
     weight: { min: 3, max: 15 },
     pricePerKg: 29.5,
     look: {

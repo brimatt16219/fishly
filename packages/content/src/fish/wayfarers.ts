@@ -14,7 +14,7 @@ export const WAYFARER_FISH: readonly FishSpecies[] = [
     area: 'wayfarers',
     rarity: 'uncommon',
     hint: 'Works a day in every harbour, and whistles while it does.',
-    fact: 'A salmon crosses an ocean and finds the river it hatched in again by its smell.',
+    fact: 'A salmon comes back across an ocean, and knows the river it hatched in by smell.',
     weight: { min: 2, max: 7 },
     pricePerKg: 5.2,
     look: {
@@ -180,7 +180,7 @@ export const WAYFARER_FISH: readonly FishSpecies[] = [
     area: 'wayfarers',
     rarity: 'legendary',
     hint: 'Here for one day only. The posters have been up all week.',
-    fact: 'Golden cownose rays travel in schools of hundreds, wing by wing.',
+    fact: 'Golden cownose rays travel in great schools, wing by wing.',
     weight: { min: 50, max: 180 },
     pricePerKg: 8.3,
     look: {

@@ -238,8 +238,10 @@ import {
   toldBurst,
 } from './effects/bursts';
 import { GearSparks, ROD_SPARKS_FROM, rodEffectOf } from './effects/GearEffects';
+import { LEAP, Ribbons, WHIP } from './effects/Ribbons';
 import { Sparks } from './effects/Sparks';
 import { Splashes } from './effects/Splashes';
+import { Winding } from './effects/Winding';
 import { EmberIsles } from './emberIsles/EmberIsles';
 import { Feel } from './feel/Feel';
 import { BellCount, countWords } from './fen/BellCount';
@@ -358,6 +360,7 @@ import { Actor, seatIn } from './social/Actor';
 import { SocialSide } from './social/SocialSide';
 import { SWELTER_WATER, swelterPlace } from './swelter/look';
 import { SwelterShow } from './swelter/SwelterShow';
+import { TempleShow } from './swelter/TempleShow';
 import { leftHere } from './town/leftHere';
 import { TownSide } from './town/TownSide';
 import { WalkersShow } from './town/WalkersShow';
@@ -554,6 +557,9 @@ const WINDS = [
 const SMALLEST_SHOWN = 0.8;
 /** How often the player's position is told to the room while walking, in seconds. */
 const MOVE_EVERY = 0.1;
+/** From this charge on a throw whips the rod so that its tip leaves a ribbon, for so many seconds. */
+const WHIPS_FROM = 0.5;
+const WHIP_SECONDS = 0.22;
 /** Seconds a special fish is held up before its card comes over the picture. */
 const CARD_WAITS = 1.5;
 /** The same for one fish: none for a plain one, and longer for the rarest of all. */
@@ -710,6 +716,8 @@ async function start(): Promise<void> {
   scene.add(splashes.mesh);
   const sparks = new Sparks();
   scene.add(sparks.mesh);
+  const ribbons = new Ribbons();
+  scene.add(ribbons.mesh);
   /** What the player's own rod and bobber give off. */
   const rodSparks = new GearSparks(sparks);
   const bobberSparks = new GearSparks(sparks);
@@ -884,6 +892,7 @@ async function start(): Promise<void> {
   const birds = new BirdShow({
     models,
     sparks,
+    ribbons,
     passers,
     ownId: () => link.id,
     walk: () => walk,
@@ -1074,6 +1083,8 @@ async function start(): Promise<void> {
         shake: (pixels, lasts) => {
           if (!settings.lessFlashing) feel.shake(pixels, lasts);
         },
+        ground: (x, z) => footing?.topAt(x, z),
+        heatproof: () => RODS.find(({ id }) => id === loop.rodId)?.heatproof === true,
         ask: (request) => link.askHunt(request),
         throwLine: (x, z) => {
           greatHook = hunts?.hook ?? bossHook;
@@ -1188,6 +1199,19 @@ async function start(): Promise<void> {
       })
     : undefined;
   if (dreams) scene.add(dreams.group);
+  /** The rooms of the temple of Swelter, as they stand for this player. */
+  const temple = world
+    ? new TempleShow(models, sparks, {
+        play: (effect, options) => sound.play(effect, options),
+        playAt: (effect, x, z, size) =>
+          sound.playAt(effect, x, z, size === undefined ? {} : { size }),
+        say: (words) => say(words, HELM_NOTE_SECONDS),
+        read: (title, lines) => readNotices(title, lines),
+        ask: (request) => link.askTemple(request),
+        isDone: (quest) => questLog.isDone(quest),
+      })
+    : undefined;
+  if (temple) scene.add(temple.group);
   if (pastRooms && homes) scene.add(pastRooms.group, homes.group);
   const ownRods = () => {
     const mine = bagPanel.view?.rods ?? [];
@@ -1204,13 +1228,14 @@ async function start(): Promise<void> {
           places: questLog.places,
           time: timeOfDay(sky.hour),
           dreams: dreams?.dreams === true,
+          rains: temple?.back ?? [],
           ranks: crewSide.ranks,
           word: market?.knows === true,
           rods: ownRods(),
         }),
         word: { ask: () => market?.ask() === true, said: () => market?.said() },
         past: () => pastRooms?.isPast === true,
-        dreamt: (room) => (room === DREAMS.room ? dreams?.look : undefined),
+        dreamt: (room) => (room === DREAMS.room ? dreams?.look : temple?.look(room)),
         ask: (request) => link.askDoor(request),
         say: (words) => say(words, HELM_NOTE_SECONDS),
         darken: (lasts) => {
@@ -1992,6 +2017,8 @@ async function start(): Promise<void> {
         wind,
         splashes,
         sparks,
+        ribbons,
+        homes,
         auras,
         gearAuras,
         weather: weatherShow,
@@ -2010,6 +2037,7 @@ async function start(): Promise<void> {
           const design = DEMO_FISH.find((fish) => fish.id === fishId);
           if (!design) return;
           holdUp(new FishModel(design, variant, true));
+          winding.begin(fishId, settings.lessFlashing);
           showCard(design, variant);
           markSpecial(fishId, variant);
         },
@@ -2055,6 +2083,8 @@ async function start(): Promise<void> {
   const right = new THREE.Vector3();
   const move = new THREE.Vector3();
   const rodTip = new THREE.Vector3();
+  /** Seconds that the tip of the rod still leaves a ribbon, after a throw with some strength in it. */
+  let whipFor = 0;
   const castTarget = new THREE.Vector3();
   const markPoint = new THREE.Vector3();
   const timer = new THREE.Timer();
@@ -2157,6 +2187,8 @@ async function start(): Promise<void> {
     card.show(design.name, rarityName(design.id), variant, details, stamp, aura, also);
     for (const words of broughtDue.splice(0)) card.bring(words);
   };
+  /** The ribbon that winds once round a rare fish as it is held up. */
+  const winding = new Winding(ribbons);
   const putAway = (): void => {
     held?.dispose();
     held = undefined;
@@ -2226,6 +2258,7 @@ async function start(): Promise<void> {
         child !== walkers?.group &&
         child !== pastRooms?.group &&
         child !== dreams?.group &&
+        child !== temple?.group &&
         child !== planks?.mesh &&
         child !== bank?.group &&
         child !== isles?.group &&
@@ -3134,6 +3167,7 @@ async function start(): Promise<void> {
     },
     // On the round itself the lamps have an arrow of their own.
     lampAhead: () => (lampShow?.carries ? undefined : LAMP_ROUND.start),
+    rainsBack: () => temple?.back ?? [],
     sky: () => ({ time: timeOfDay(sky.hour), weather: weatherSeen() }),
     still: () => stillness,
   });
@@ -3206,7 +3240,11 @@ async function start(): Promise<void> {
       abroad: abroad(TRAVELS, Date.now()),
     };
   };
-  const noticing = new Noticing({ now: noticed, known: (person) => questLog.known(person) });
+  const noticing = new Noticing({
+    now: noticed,
+    known: (person) => questLog.known(person),
+    day: () => Math.floor(Date.now() / (WORLD_RULES.dayLengthSeconds * 1000)),
+  });
   /** Everybody who stands about, wherever that is. */
   const folkShown = [...(townsfolk ? [townsfolk] : []), ...carriers.map(({ folk }) => folk)];
   for (const one of folkShown) {
@@ -5137,6 +5175,7 @@ async function start(): Promise<void> {
     cups?.left();
     homes?.left();
     dreams?.left();
+    temple?.left();
     lampShow?.left();
     bill?.left();
     caves?.left();
@@ -5298,6 +5337,7 @@ async function start(): Promise<void> {
     rods: (message) => rodDesk.hear(message),
     frost: (message) => frost?.hear(message),
     pour: (message) => swelter?.jugs.hear(message),
+    temple: (message) => temple?.hear(message),
     hazard: (message) => hazardDesk.receive(message),
     year: (message) => quarterholm.hear(message),
     net: (message) => trapDesk.hearNet(message),
@@ -5840,6 +5880,7 @@ async function start(): Promise<void> {
     const variant = variantOf(fish);
     sound.play('reveal');
     holdUp(new FishModel(design, variant, true));
+    winding.begin(design.id, settings.lessFlashing);
     markSpecial(design.id, variant);
     const reveal = (): void => {
       showCard(design, variant, [...catchLines(fish), ...bagLine()], catchStamp(fish));
@@ -5885,6 +5926,7 @@ async function start(): Promise<void> {
         return isOpenWater(spot.x, spot.z);
       },
       chargeOf: (held) => (flies() ? kite?.out(held) : undefined),
+      hookOf: () => RODS.find(({ id }) => id === loop.rodId)?.gives?.hook ?? 1,
       wouldBurn: (charge) => wouldBurn(charge) ?? refusedThere(charge) ?? covered(charge),
       windUp: () => {
         hideCard();
@@ -6077,6 +6119,7 @@ async function start(): Promise<void> {
       skyglass,
       frost,
       swelter,
+      temple,
       hold,
       boss: bossShow,
       /** The great fish that come by: `fishly.connection.changeClock({ hunt: 'yawnshell' })` calls one. */
@@ -6201,6 +6244,7 @@ async function start(): Promise<void> {
     const fresh = landed;
     const { design, variant } = hooked;
     holdUp(hooked);
+    winding.begin(design.id, settings.lessFlashing);
     hooked = undefined;
     landed = undefined;
     feel.freeze(0.07);
@@ -6566,6 +6610,7 @@ async function start(): Promise<void> {
       if (reel) lastFish = reel.fish;
     }
     wasLeaping = leaping;
+    if (leaping && line.state === 'floating') ribbons.trail('leap', line.bobberPosition, LEAP);
     // A fish that moves fast breaks the surface.
     if (reel && !leaping && line.state === 'floating') {
       const speed = Math.abs(reel.fish - lastFish) / Math.max(delta, 0.001);
@@ -6634,7 +6679,10 @@ async function start(): Promise<void> {
           inside: reel.state.inside,
           inTheAir: reel.inTheAir,
           held: reel.held,
-          ...(reel.setup.frost && { frost: reel.state.frost }),
+          ...(reel.setup.frost && {
+            frost: reel.state.frost,
+            frostIsLight: RODS.find(({ id }) => id === loop.rodId)?.gives?.frost?.of === 'light',
+          }),
           ...abilityMarks(reel),
           struck:
             reel.struckAt !== undefined &&
@@ -6853,6 +6901,9 @@ async function start(): Promise<void> {
     if (questLog.countsStill && Math.floor(stillness.seconds) !== before) questsDue = true;
     character.update(drawnDelta, seconds, moved);
     line.update(delta, seconds, character.rodTip(rodTip));
+    if (loop.stage === 'throwing' && loop.charge >= WHIPS_FROM) whipFor = WHIP_SECONDS;
+    if (whipFor > 0) ribbons.trail('whip', rodTip, WHIP);
+    whipFor -= drawnDelta;
     rodSparks.update(drawnDelta, rodEffect, (chosen, out) =>
       character.rodPoint(ROD_SPARKS_FROM + (1 - ROD_SPARKS_FROM) * chosen, out),
     );
@@ -6887,6 +6938,7 @@ async function start(): Promise<void> {
     heldFor -= delta;
     if (held && heldFor <= 0) putAway();
     held?.update(character.bodyAt(bodyPoint), right, seconds);
+    winding.update(drawnDelta, held?.model.root.position);
     if (bookPanel.isOpen) bookPanel.animate(seconds, settings.lessFlashing);
     if (shown) {
       shown.setSwim(seconds * 4, 0.03);
@@ -6989,6 +7041,13 @@ async function start(): Promise<void> {
       insides?.at(player.position)?.inside.of === HOMES.place,
     );
     dreams?.update(seconds, player.position, insides?.at(player.position));
+    temple?.update({
+      delta: drawnDelta,
+      seconds,
+      player: player.position,
+      camera: rig.camera,
+      room: insides?.at(player.position)?.room.id,
+    });
     bill?.update({
       seconds,
       player: player.position,
@@ -7435,7 +7494,8 @@ async function start(): Promise<void> {
         ? undefined
         : (ember.use(player.position.x, player.position.z) ??
           frost?.use(player.position.x, player.position.z, facing) ??
-          swelter?.use(player.position.x, player.position.z));
+          swelter?.use(player.position.x, player.position.z) ??
+          temple?.use(player.position.x, player.position.z));
     }
     // While there is something to do for a great fish, that comes before a boat or a net.
     const huntUse = hunts?.use();
@@ -7735,6 +7795,7 @@ async function start(): Promise<void> {
     }
     boats.cutRound(player.position, rig.camera.getWorldDirection(toCamera).negate());
     sparks.update(drawnDelta, rig.camera, rig.pixelsPerMetre);
+    ribbons.update(drawnDelta, rig.camera, rig.pixelsPerMetre);
     weatherShow.update({
       delta: drawnDelta,
       seconds,

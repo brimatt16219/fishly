@@ -20,6 +20,7 @@
 
 import type { Corner, Placement } from '../types.ts';
 import shape from './coralSteps.json' with { type: 'json' };
+import { CORAL_TOWN_BLOCKING, CORAL_TOWN_THINGS } from './coralTownThings.ts';
 import { edgeWalls, type Opening, postWall, sideWalls } from './edges.ts';
 import footprintsData from './footprints.json' with { type: 'json' };
 import { innThings } from './innThings.ts';
@@ -561,6 +562,7 @@ export const CORAL_STEPS = {
     ...spotsOf([...RISERS, ...BEACH, ...STEP_ONE, ...STEP_TWO, ...STEP_THREE, ...SUMMIT]),
     ...spotsOf(REEF),
     ...STREWN,
+    ...spotsOf(CORAL_TOWN_THINGS),
   ],
   afloat: spotsOf(AFLOAT),
   land,
@@ -619,4 +621,5 @@ export const CORAL_STEPS_BLOCKING: Readonly<Record<string, number>> = {
   'swallow-stone': 0.9,
   'canvas-stack': 0.9,
   'cup-crate': 0.9,
+  ...CORAL_TOWN_BLOCKING,
 };

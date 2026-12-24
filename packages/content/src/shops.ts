@@ -106,6 +106,15 @@ export const SHOPS: ShopRules = {
       wares: 'frostspire-reach',
       bags: false,
     },
+    // Before Calliope Rattan's shelves, under the leaf of Swelter.
+    {
+      area: 'lanternquay',
+      ...onSwelter(-16.6, 76.4),
+      reach: 1.9,
+      name: "Calliope's shelves",
+      wares: 'swelter',
+      bags: false,
+    },
   ],
   // The same hut's bait barrel, by its other side.
   baitShops: [

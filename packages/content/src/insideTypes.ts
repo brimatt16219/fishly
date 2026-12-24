@@ -3,6 +3,7 @@ import type { HazardGround } from './hazardTypes.ts';
 import type { Fall } from './maps/coralSteps.ts';
 import type { Pool } from './maps/islets.ts';
 import type { Row } from './maps/rows.ts';
+import type { RainId } from './templeTypes.ts';
 import type { AreaId, Corner, HiddenPlace, SeaPlace, TimeOfDay } from './types.ts';
 
 /**
@@ -41,6 +42,8 @@ export interface Opens {
   time?: readonly TimeOfDay[];
   /** Something whispered to the giant of Emberjaw that he is dreaming of now (`dreams.ts`). */
   dreams?: true;
+  /** All of these rains let back in at the temple of Swelter (`temple.ts`). */
+  rains?: readonly RainId[];
   /** The least rank with each crew of Lashings that is named. */
   ranks?: Readonly<Partial<Record<CrewId, number>>>;
   /** Tonight's word said to whoever is behind it (`undersold.ts`): it holds until the next night. */

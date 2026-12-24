@@ -1,6 +1,6 @@
 import { TIER_IDS, type TierId } from '@fishly/content';
 import { FONTS } from './fonts';
-import { BLUE, CREAM, DARK, GOLD, LIFT, MUTED, NAVY, PALETTE, SHADE } from './palette';
+import { BLUE, CREAM, DARK, GOLD, GREEN, LIFT, MUTED, NAVY, PALETTE, SHADE } from './palette';
 import { blank, fill, overlay, paint, type Sprite, stamp } from './pixelArt';
 import { drawText, measureText } from './pixelFont';
 import { markOf, RAINBOW, RARITY_COLORS } from './rarity';
@@ -75,6 +75,8 @@ export interface ReelPicture {
   held?: boolean;
   /** With a rod that freezes: how much of the marker is under frost, from 0 to 1. */
   frost?: number;
+  /** What creeps over it is light, and not frost. */
+  frostIsLight?: boolean;
   /** With a rod that has a beat: the marks that close in on the fish. */
   beat?: BeatMark;
   /** What the rod counts, in a row under the bar. */
@@ -127,7 +129,14 @@ export function drawReel(width: number, picture: ReelPicture, inks = PLAIN_INKS)
     for (let y = fish.height - rows; y < fish.height; y++) {
       for (let x = 0; x < fishWide; x++) {
         if (fish.cells[y * fishWide + x]) {
-          fill(sprite, fishLeft + x, fishTop + y, 1, 1, (x + y) % 3 === 0 ? CREAM : BLUE);
+          fill(
+            sprite,
+            fishLeft + x,
+            fishTop + y,
+            1,
+            1,
+            (x + y) % 3 === 0 ? CREAM : picture.frostIsLight ? GREEN : BLUE,
+          );
         }
       }
     }

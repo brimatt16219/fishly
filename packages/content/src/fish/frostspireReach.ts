@@ -1201,7 +1201,7 @@ export const FROSTSPIRE_REACH_FISH: readonly FishSpecies[] = [
     area: 'frostspire-reach',
     rarity: 'divine',
     hint: 'He was on his way up with it. Somebody is still waiting.',
-    fact: 'In the far north a whole winter goes by without a morning.',
+    fact: 'At the North Pole the sun goes down in autumn and is not back until spring.',
     weight: { min: 60, max: 240 },
     pricePerKg: 187,
     look: {

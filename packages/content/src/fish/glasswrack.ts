@@ -103,7 +103,7 @@ export const GLASSWRACK_FISH: readonly FishSpecies[] = [
     area: 'ember-isles',
     rarity: 'rare',
     hint: 'Went in to read the message. Has not found the way out.',
-    fact: 'An octopus can pass through any gap that its beak will go through.',
+    fact: 'An octopus can squeeze through a hole much smaller than its own head.',
     weight: { min: 0.8, max: 4 },
     pricePerKg: 36,
     look: {
@@ -160,7 +160,7 @@ export const GLASSWRACK_FISH: readonly FishSpecies[] = [
     area: 'ember-isles',
     rarity: 'epic',
     hint: 'If it snows inside, be home by dark.',
-    fact: 'Storm glasses were meant to tell the weather. They are wrong as often as right.',
+    fact: 'Storm glasses were meant to tell the weather. Mostly they tell how cold it is.',
     weight: { min: 2, max: 9 },
     pricePerKg: 48,
     look: {

@@ -122,12 +122,16 @@ describe('the people of the towns who go about their day', () => {
     for (const { a, b, doing, away } of day.pieces) {
       if (away) continue;
       const long = Math.hypot(b.x - a.x, b.z - a.z);
+      if (doing === 'walk' && walk.crossesWall(a.x, a.z, b.x, b.z)) {
+        wrong.add(`a wall before ${b.x.toFixed(1)} ${b.z.toFixed(1)}`);
+      }
       const steps = doing === 'walk' ? Math.ceil(long / 0.2) : 0;
       for (let i = 0; i <= steps; i++) {
         const t = steps === 0 ? 0 : i / steps;
         const [x, z] = [a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t];
         // Somebody who sits down to work has their box in the way of others.
-        if (!walk.fits(x, z, 0.12)) wrong.add(`${x.toFixed(1)} ${z.toFixed(1)}`);
+        if (!walk.fits(x, z, 0.12) || walk.poolAt(x, z))
+          wrong.add(`${x.toFixed(1)} ${z.toFixed(1)}`);
       }
     }
     expect([...wrong]).toEqual([]);
@@ -142,11 +146,31 @@ describe('the people of the towns who go about their day', () => {
     }
   });
 
+  it('meet each other on the stair of Coral Steps, for a nod, every time', () => {
+    const [up, down] = ['water-up', 'water-down'].map((id) => {
+      const found = days.find(({ walker }) => walker.id === id);
+      if (!found) throw new Error(`No ${id}`);
+      return found.day.pieces.filter(({ doing }) => doing === 'nod');
+    });
+    expect(up?.length).toBeGreaterThan(4);
+    expect(down).toHaveLength(up?.length ?? 0);
+    up?.forEach((nod, i) => {
+      const other = down?.[i];
+      if (!other) return;
+      expect(other.from).toBeCloseTo(nod.from, 1);
+      const long = Math.hypot(other.a.x - nod.a.x, other.a.z - nod.a.z);
+      expect(long).toBeGreaterThan(0.8);
+      expect(long).toBeLessThan(2.2);
+      // Each faces the other.
+      expect(Math.cos(other.facing - nod.facing)).toBeLessThan(-0.7);
+    });
+  });
+
   it('are about by day, and nearly all at home by night', () => {
     const out = (hour: number) =>
       days.filter(({ day }) => !walkerAt(day, hour).away).map(({ walker }) => walker.id);
     expect(out(10).length).toBeGreaterThanOrEqual(5);
-    expect(out(23)).toEqual(['night-fisher']);
+    expect(out(23)).toEqual(['night-fisher', 'table-left', 'table-right']);
     // Somebody is always there to be seen.
     for (let hour = 0; hour < 24; hour += 0.25) expect(out(hour).length).toBeGreaterThan(0);
   });

@@ -912,6 +912,72 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
       ),
     ],
   },
+  // -------------------------------------------------------------- Swelter: all of it wet
+  'brolly-rod': {
+    rim: 'r',
+    track: 'z',
+    rest: 'R',
+    fill: 'h',
+    grain: 'y',
+    weave: WEAVE.slant,
+    mark: 't',
+    fish: FISH.plain,
+    // The crook of its handle.
+    cap: art(
+      '..ggg./.gbbbg/gb.gbg/gb..bg/.g..bb/....bb/....BB/....bb/....bb/....BB/....bb/....bb/...gBg/...ggg/....RR/....RR',
+    ),
+    crest: [
+      art(
+        '.......g......./.....rrrww...../...rrrrrwwwJ.../..rrrrrrwwwJJ../.rrrrrrwwwwJJJ./.r..r..w..J..J./.......b......./.......b......./......bb.......',
+      ),
+      art(
+        '.......g......./.....rrrww...../...rrrrrwwwJ.../..rrrrrrwwwJJ../.rrrrrrwwwwJJJ./.r..r..w..J..J./.t.....b.....t./.......b......./...t..bb..t....',
+      ),
+    ],
+  },
+  'sprig-rod': {
+    rim: 'l',
+    track: 'C',
+    rest: 'D',
+    fill: 'y',
+    grain: 'h',
+    weave: WEAVE.scales,
+    mark: 'F',
+    fish: FISH.round,
+    cap: art(
+      '..ll../.llLl./.lLll./..lcl./...c../.l.cll/lLlcLl/.llcl./..cc../...cll/...cLl/.llcl./lLlc../.llcc./...Bc./..cBBc/..cBcc/...cc.',
+    ),
+    crest: [
+      art(
+        '.......ll....../......lLLl...../..ll...lLl...../.lLLl...c....../..lLll..c..ll../....cc..c.lLLl./......ccc.lLl../.......cccc..../......cBBc.....',
+      ),
+      art(
+        '......ll......./.....lLLl....../...ll.lLl....../..lLLl..c....../...lLl..c...ll./....cc..c..lLLl/......ccc.lLl../.......cccc..../......cBBc.....',
+      ),
+    ],
+  },
+  'rainstick-rod': {
+    rim: 'T',
+    track: 'X',
+    rest: 'U',
+    fill: 't',
+    grain: 'F',
+    weave: WEAVE.ripple,
+    mark: 'g',
+    fish: FISH.finned,
+    // Reed, bound three times, and what runs through it.
+    cap: art(
+      '..gg../.gGGg./..TT../.HHHH./.HyyH./.HyHH./.TTTT./.uttu./.HHHH./.HHyH./.HyHH./.TTTT./.uttu./.HHHH./.HyyH./..TT../.gGGg./..gg../..tt../...t../..t...',
+    ),
+    crest: [
+      art(
+        '......iiii...../....iiiWWii..../..iiiWWWWWiii../.iWWWWWWWWWWii./.IIIIIIIIIIIII./...t...j...t.../..t...j...t..../.....t...j...../....t...j......',
+      ),
+      art(
+        '......iiii...../....iiiWWii..../..iiiWWWWWiii../.iWWWWWWWWWWii./.IIIIIIIIIIIII./.....j...t...j./....j...t...j../...t...j...t.../..t...j...t....',
+      ),
+    ],
+  },
   // --------------------------------------------- Undersold: a bird asleep, a knocker, a shell
   'nightjar-rod': {
     rim: 'H',

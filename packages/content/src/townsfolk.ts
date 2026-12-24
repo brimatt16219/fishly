@@ -1,4 +1,5 @@
 import { EMBERJAW_FOLK } from './caldera.ts';
+import { CORAL_TOWNSFOLK } from './coralTown.ts';
 import { FROST_FOLK } from './frostFolk.ts';
 import { INN_FOLK } from './innFolk.ts';
 import { CUP_FOLK } from './insides/coralTale.ts';
@@ -26,6 +27,7 @@ import { TRADE_FOLK } from './places/tradeFolk.ts';
 import { WHISTLING_ARCHES } from './places/whistlingArches.ts';
 import { QUAY_TOWNSFOLK } from './quayTown.ts';
 import { SWELTER_FOLK } from './swelterFolk.ts';
+import { SWELTER_MORE_FOLK } from './swelterTale.ts';
 import type { TownsfolkRules } from './types.ts';
 
 const ARCHES_AT = WHISTLING_ARCHES.sea;
@@ -79,6 +81,10 @@ export const TOWNSFOLK: TownsfolkRules = {
         {
           when: { done: 'a-parcel-for-tamsin', days: 2 },
           line: 'Tamsin has written about the hinge. One word: "Squeaks." That is thanks, where Tamsin comes from.',
+        },
+        {
+          when: { done: 'one-bed-too-many', days: 1 },
+          line: 'So Cuthbert has a bed. He gave me leave to dig his hut a cellar, once. It stands on a rock.',
         },
         {
           when: { been: 'raftmarket' },
@@ -208,6 +214,10 @@ export const TOWNSFOLK: TownsfolkRules = {
           when: { done: 'the-old-stick', days: 2 },
           line: 'I saw you stand there. I have told nobody. Well, I told Nell.',
         },
+        {
+          when: { done: 'a-card-for-linus', days: 1 },
+          line: 'Linus read me my own card, and asked me what I thought of it. I said that it was fair.',
+        },
       ],
     },
     {
@@ -244,6 +254,10 @@ export const TOWNSFOLK: TownsfolkRules = {
         {
           when: { done: 'supper-for-six', days: 2 },
           line: 'They have asked when there will be sprats again. I said, when there are fewer uncles.',
+        },
+        {
+          when: { done: 'a-card-for-linus', days: 1 },
+          line: 'Linus came and paid for that herring. Then he asked if he might keep the bill.',
         },
         { when: { time: ['dusk'] }, greet: 'Last of the day!' },
       ],
@@ -329,6 +343,10 @@ export const TOWNSFOLK: TownsfolkRules = {
         {
           when: { been: 'mothwick-wood' },
           line: 'Eudora Wane, out in that wood, says that my light steals her moths. I have sent back all four.',
+        },
+        {
+          when: { done: 'a-card-for-linus', time: ['night'] },
+          line: 'At nine I blink at Linus Dockett, and he takes his cap off. That is the whole of our correspondence.',
         },
       ],
     },
@@ -479,6 +497,10 @@ export const TOWNSFOLK: TownsfolkRules = {
           when: { done: 'the-shy-pond', days: 2 },
           line: 'I said good night to the lights, and one of them went round the other way. That means "you too".',
         },
+        {
+          when: { done: 'a-card-for-linus', days: 1 },
+          line: 'Linus put my drawing up INSIDE HIS HAT. So now he has two noses, and one of them is by me.',
+        },
         { when: { friend: true }, greet: 'Shh! BOTH of you!' },
       ],
     },
@@ -606,6 +628,10 @@ export const TOWNSFOLK: TownsfolkRules = {
           when: { number: { of: 'landed', least: 500 } },
           line: 'You have landed {n} fish. My knees remember a good many of them.',
         },
+        {
+          when: { time: ['day'] },
+          line: 'I had a letter from Hilarion. It was from somebody else, but he had written "Nearly" on it.',
+        },
       ],
     },
     {
@@ -633,6 +659,10 @@ export const TOWNSFOLK: TownsfolkRules = {
         {
           when: { rod: 'driftwood-rod' },
           line: 'Is that driftwood? Do not tell me who made it. The sea? Well. The sea has come on a great deal.',
+        },
+        {
+          when: { time: ['dawn'] },
+          line: 'Theodora held her line against my best rod. "Straight," she said. What did she think it WAS?',
         },
         {
           when: { rod: 'quayside-rod' },
@@ -689,6 +719,10 @@ export const TOWNSFOLK: TownsfolkRules = {
           line: 'Your three are doing well. One of them has leaned over to tell the others something.',
         },
         {
+          when: { time: ['day'] },
+          line: 'There is a gardener on the third step who walks a snail. I asked what for. "It gets restless," I was told.',
+        },
+        {
           when: { hunt: 'here', which: 'yawnshell' },
           greet: 'It has woken the little ones!',
           line: 'When that thing snores, the whole garden leans to the left. When it yawns, they lean back.',
@@ -729,6 +763,14 @@ export const TOWNSFOLK: TownsfolkRules = {
           when: { friend: true },
           greet: 'Softly. Both of you.',
           line: 'Two people, and one whisper between you. Most cannot manage that by the third step.',
+        },
+        {
+          when: { time: ['day'] },
+          line: 'One carries water up to the spring, and one carries it down. They nod. I have never had the heart.',
+        },
+        {
+          when: { done: 'nearly', days: 1 },
+          line: 'I leave the bench free now. Nobody has come yet. It is a very good reason to dust it.',
         },
       ],
     },
@@ -787,6 +829,10 @@ export const TOWNSFOLK: TownsfolkRules = {
           line: 'I did put it back in the pool. It has looked at me differently ever since.',
         },
         {
+          when: { done: 'nearly', days: 1 },
+          line: 'I have painted a hand in that window, waving back. It is small. He will have to come up to see it.',
+        },
+        {
           when: { been: 'mistmere-fen' },
           line: 'I wrote to Linnet Kilner for some of her blue. One drop came, in a thimble. I have not dared to open it.',
         },
@@ -824,6 +870,10 @@ export const TOWNSFOLK: TownsfolkRules = {
         {
           when: { done: 'the-other-foot', days: 1 },
           line: 'I told everybody that it is walking. Nobody ran away. I said SLOWLY. They did not even pack.',
+        },
+        {
+          when: { time: ['day'] },
+          line: 'Corby has been after a marble since he was SIX. I am only after a foot. We should team UP.',
         },
         {
           when: { time: ['dusk'] },
@@ -1112,6 +1162,7 @@ export const TOWNSFOLK: TownsfolkRules = {
     ...EMBERJAW_FOLK,
     ...FROST_FOLK,
     ...SWELTER_FOLK,
+    ...SWELTER_MORE_FOLK,
     ...EAR_FOLK,
     {
       id: 'bryony',
@@ -1167,6 +1218,7 @@ export const TOWNSFOLK: TownsfolkRules = {
     ...EMBER_FOLK,
     ...TRADE_FOLK,
     ...QUAY_TOWNSFOLK,
+    ...CORAL_TOWNSFOLK,
     ...INN_FOLK,
     ...(globalThis.__FISHLY_PROVING__ ? provingFolk() : []),
   ],

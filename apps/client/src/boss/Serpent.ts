@@ -12,9 +12,9 @@ import {
   vertexColor,
 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
-import { bayerThreshold } from '../effects/dither';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import { glows } from '../render/glow';
+import { inBlocks } from '../render/light';
 import { ToonMaterial } from '../render/toon';
 import { bezier, ease, Heavy, type Hump, type Length, layAlong, layHump, matrixOf } from './spine';
 import type { SerpentMood } from './view';
@@ -154,7 +154,7 @@ export class Serpent {
     const run = positionWorld.y.mul(1.7).add(this.seconds.mul(1.5));
     const broken = mx_noise_float(positionWorld.mul(0.8).add(vec3(0, this.seconds.mul(0.5), 0)));
     const band = step(0.9, sin(run.add(broken.mul(2.4))));
-    const stays = this.gone.lessThan(bayerThreshold().mul(0.98).add(0.01));
+    const stays = inBlocks(this.gone.oneMinus());
     const toon = (own: THREE.Node<'vec3'>): THREE.Material => {
       const material = new ToonMaterial({ vertexColors: true });
       material.emissiveNode = own;

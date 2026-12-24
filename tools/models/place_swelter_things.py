@@ -362,7 +362,7 @@ def asking_hall(m, v):
 
 @thing("asking-doors", "asking", variants=2, sits="free")
 def asking_doors(m, v):
-    """The five doors, to be put where the hall is: two leaves of stone each, and the signs over them, which glow. None is open yet."""
+    """The five doors, to be put where the hall is: two leaves of stone each, and the signs over them, which glow."""
     wide, deep = 26.0, 9.0
     for i in range(SIGNS):
         x = -wide / 2 + 1.0 + (i + 0.5) * (wide - 2) / SIGNS
@@ -371,10 +371,12 @@ def asking_doors(m, v):
             sign(m, i, x, 3.46, deep / 2 - 0.98)
             continue
         m.box(2.4, 2.9, 0.1).at(x, 0, deep / 2 - 1.16).paint("belowRock")
-        # Two leaves of stone, shut.
+        # Two leaves of stone. They were never locked: each has swung in by as much as a hand is wide.
         for s in (-1, 1):
-            m.box(1.12, 2.7, 0.14).at(x + s * 0.59, 0, deep / 2 - 1.1).paint("rustStone")
-            m.box(0.14, 0.9, 0.06).at(x + s * 0.2, 1.0, deep / 2 - 1.0).paint("rustStoneDark")
+            with m.group() as leaf:
+                m.box(1.12, 2.7, 0.14).at(-s * 0.56, 0, 0).paint("rustStone")
+                m.box(0.14, 0.9, 0.06).at(-s * 0.95, 1.0, 0.1).paint("rustStoneDark")
+            leaf.turn(s * 9).at(x + s * 1.15, 0, deep / 2 - 1.06)
     m.stands()
 
 

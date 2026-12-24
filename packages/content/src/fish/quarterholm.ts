@@ -126,7 +126,7 @@ export const QUARTERHOLM_FISH: readonly FishSpecies[] = [
     area: 'far-isles',
     rarity: 'uncommon',
     hint: 'Lies on its side in the shade. It is not dead. It minds.',
-    fact: 'On hot days there is less air in the water, and fish lie still to save it.',
+    fact: 'Warm water holds less air than cold, so on hot days fish have less to breathe.',
     weight: { min: 0.4, max: 2.2 },
     pricePerKg: 18,
     look: {
@@ -216,7 +216,7 @@ export const QUARTERHOLM_FISH: readonly FishSpecies[] = [
     area: 'far-isles',
     rarity: 'uncommon',
     hint: 'Undefeated since last October.',
-    fact: 'Bumphead parrotfish butt the reef, and each other, with their foreheads.',
+    fact: 'Male bumphead parrotfish settle quarrels by ramming each other head on.',
     weight: { min: 0.4, max: 2.2 },
     pricePerKg: 18,
     look: {
@@ -321,7 +321,7 @@ export const QUARTERHOLM_FISH: readonly FishSpecies[] = [
     area: 'far-isles',
     rarity: 'uncommon',
     hint: 'Its mother made it wear that. It has grown to like it.',
-    fact: 'Cod grunt to each other in the dark with a muscle on the swim bladder.',
+    fact: 'Cod grunt to each other with a muscle that drums on the swim bladder.',
     weight: { min: 0.3, max: 1.6 },
     pricePerKg: 26,
     look: {
@@ -356,7 +356,7 @@ export const QUARTERHOLM_FISH: readonly FishSpecies[] = [
     area: 'far-isles',
     rarity: 'epic',
     hint: 'All night long, with a very short day down one side.',
-    fact: 'A pike can go for weeks in winter on one good meal.',
+    fact: 'In the cold of winter a pike may take twelve days to digest one meal.',
     weight: { min: 3, max: 11 },
     pricePerKg: 37,
     look: {

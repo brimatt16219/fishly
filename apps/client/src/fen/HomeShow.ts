@@ -4,10 +4,9 @@ import type { HomeMessage, HomeProblem, HomeRequest } from '@fishly/shared';
 import { float, length, positionWorld, sin, uniform, vec2, vec3 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import type { Effect } from '../audio/recipes';
-import { bayerThreshold } from '../effects/dither';
 import { SPARK_STEP, type Sparks } from '../effects/Sparks';
 import type { ModelLibrary } from '../models/ModelLibrary';
-import { glows } from '../render/glow';
+import { lay, overlay } from '../render/light';
 import { countWords } from './BellCount';
 import { FEN_AT } from './look';
 import { type Memory, Remembered } from './Remembered';
@@ -338,12 +337,10 @@ export class HomeShow {
   }
 
   private buildGlow(): THREE.Mesh {
-    const material = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false });
+    const material = overlay();
     const from = length(positionWorld.xz.sub(vec2(this.glowAt)));
     const breath = sin(this.time.mul(1.6)).mul(0.03);
     const share = float(1).sub(from.div(HOMES.lit.within));
-    const light = vec3(1, 0.7, 0.3);
-    material.colorNode = light;
     // Three steps of light, the last of them a thin ring as wide as it reaches.
     const cover = share
       .mul(3)
@@ -353,8 +350,7 @@ export class HomeShow {
       .add(breath)
       .mul(this.glowing)
       .mul(share.greaterThan(0).select(float(1), float(0)));
-    material.maskNode = cover.greaterThan(bayerThreshold());
-    glows(material, light.mul(0.22));
+    lay(material, vec3(1, 0.7, 0.3), cover, 0.3);
     const plane = new THREE.PlaneGeometry(HOMES.lit.within * 2, HOMES.lit.within * 2);
     plane.rotateX(-Math.PI / 2);
     const mesh = new THREE.Mesh(plane, material);

@@ -81,6 +81,7 @@ import { checkPour } from './validatePour.ts';
 import { checkReplies, checkSays, checkSomeFish } from './validateSays.ts';
 import { checkSlagwater } from './validateSlagwater.ts';
 import { checkSocial } from './validateSocial.ts';
+import { checkTemple } from './validateTemple.ts';
 import { checkTiers, checkWonders } from './validateTiers.ts';
 import { checkTowns } from './validateTown.ts';
 import { checkTrade } from './validateTrade.ts';
@@ -143,6 +144,7 @@ export function validate(content: Content): string[] {
   checkLamps(content, problems);
   checkSlagwater(content, problems);
   checkPour(content, problems);
+  checkTemple(content, problems);
   checkBellows(content, problems);
   checkEmber(content, problems);
   checkAquarium(content, problems);
@@ -654,8 +656,8 @@ function checkLoadout(content: Content, problems: string[]): void {
     }
     if (bait.plain !== undefined) entry.range('plain', bait.plain, 1, 200);
     if (bait.gives) checkGives(entry, bait.gives, content);
-    const { stats, draw, coats, coat, gives, plain } = bait;
-    const helps = Boolean(stats || draw || coats || coat || gives || plain);
+    const { stats, draw, coats, coat, gives, plain, lends } = bait;
+    const helps = Boolean(stats || draw || coats || coat || gives || plain || lends);
     if (!helps && !bait.daft) entry.fail('it does nothing.');
     if (helps && bait.daft) entry.fail('it is daft, so it must do nothing else.');
   }
@@ -2266,6 +2268,12 @@ function checkQuests(content: Content, problems: string[]): void {
       case 'sail':
       case 'lull':
       case 'lamps':
+        break;
+      case 'rains':
+        entry.whole('the count of rains', task.count, 1, content.temple.rains.length);
+        break;
+      case 'pour':
+        entry.whole('the jugs of a pour', task.water, 2, content.pour.whole);
         break;
       case 'solve':
         if (!puzzles.some(({ id }) => id === task.puzzle)) {

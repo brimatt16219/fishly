@@ -275,7 +275,7 @@ export const SKYGLASS_FLATS_FISH: readonly FishSpecies[] = [
     area: 'far-isles',
     rarity: 'epic',
     hint: 'Looks quite all right in the water. That gives it away.',
-    fact: 'Things in water look nearer than they are, and a little to one side.',
+    fact: 'Things in water look less deep than they are, to anyone on the bank.',
     weight: { min: 2, max: 9 },
     pricePerKg: 48,
     look: {

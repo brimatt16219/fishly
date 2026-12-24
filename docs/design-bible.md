@@ -682,8 +682,13 @@ Proposed (tasks 5.66.1, 5.66.2 and 5.123.1). Twenty-three on one page so far, ba
 | Pouter              | Common    | The pool in the Huff                      | At any time                                        |
 | Cold Shoulder       | Rare      | The pool in the Huff                      | Dusk, autumn and winter, in wind, fog or clear sky |
 | The Last Word       | Epic      | The pool in the Huff                      | Night, in storm, wind or rain                      |
+| Chipling            | Common    | The cistern, under any rain               | At any time                                        |
+| Gulletspout         | Uncommon  | The cistern in drizzle or downpour        | Day and dusk                                       |
+| Misted Monocle      | Rare      | The cistern steaming                      | Dawn and dusk                                      |
+| String of Pearls    | Rare      | The cistern in dew                        | Night and dawn                                     |
+| Nothing Much        | Epic      | The cistern dry                           | Day and night, summer and winter                   |
 
-Each also likes a bait. The island's own coat is **Pitcherlit**, lime with a crimson rim and lamps of mint in it: 3 times the price, on 8 in 1,000 of the island's fish. The Rainstick is to bring it more often (5.66.4).
+Each also likes a bait. The island's own coat is **Pitcherlit**, lime with a crimson rim and lamps of mint in it: 3 times the price, on 8 in 1,000 of the island's fish. The Rainstick brings it more often.
 
 ### Within Lashings (tasks 5.67.4 and 5.117.7, proposed)
 
@@ -1690,6 +1695,7 @@ The Sunken Choir is reached by diving, and fishing there is done with a rod from
 - **Built (task 1.12, part 3, now on the 80 m island):** the island is about 84 m by 62 m. The old quay is unchanged except that its log pile and stump went to the woodcutter's cottage and a tree moved behind the shack, so the market lane leaves the green past the hut, and the shack west of the terrace steps was taken away (2026-12-21, the owner's choice) so the west road is paved from the foot of the steps. The market lane has four stalls, the notice board and the wardrobe, under two strings of lanterns, and ends at the aquarium hall's boarded doors. East of the old quay: the harbourmaster's hut, its counter facing a boat dock that runs 12 m out to sea with two berths off its west side, kept clear since task 2.8 for the boats players call; the warehouse, with goods outside its doors; and the cliff in the north-east corner, with stairs up, the lighthouse, benches and pines. Six houses stand along the lanes from the harbour and the aquarium down to the south beach, and a woodcutter's cottage at the edge of the wood. The stream turns east at its head into a round pond about 11 m across in the middle of the island, with a bench, a rowboat pulled up and rocks on its bank; nobody fishes in it. To the west the road crosses the stream on a footbridge and runs through the wood to the south beach, which has boats pulled up, nets, traps and anchors. The north water in front of the docks is harbour, the water round the cliff and down the east coast rocks, and the rest shallows. About 760 things stand on the island, close to what the 135 m island had, in about a third of the ground.
 - **Townsfolk (decided 2026-12-21, task 1.12, part 4):** about eight, each standing in one spot like the quest givers of classic role-playing games, with no walking. Each has a model of their own built in Blender, not the players' parts. A short speech bubble shows when a player comes near; Talk (E, or a button on a phone) opens a panel with a few lines. Their places and lines are game data. One is the shipwright, by the boat dock: when boats come (milestone 2), players talk to the shipwright to bring out their boat. Built as: Hattie Oakum, shipwright, at the root of the boat dock; Old Bascombe, an old fisher, on the old quay's pier, who greets players as they arrive; Petra Sallow, stallholder, on the market lane; Ambrose Tenley, who is to keep the aquarium, by its shut doors; Morwen Hale, lighthouse keeper, on the cliff; Gideon Burr, woodcutter, by his cottage; Nell Tidewell, beachcomber, on the south beach; and Pip, a child fishing the pond. Names and lines are proposals the owner can change. The head turns to look at a player within 6 m; the greeting shows for 8 seconds. Every line must be true of the game as it is, so their lines give tips and say what is coming, and their quests come in milestone 3. **Since 2026-12-23** somebody may also sit on a player's deck to be taken home, be walked home, or stand elsewhere once a quest is done, as Fisch does (tasks 5.43 and 5.52).
 - **People who go about their day (decided 2026-12-24, built for Lanternquay with task 5.115.1):** only those walk. Whoever speaks stays in one place. Walkers follow the clock, say nothing, nod to whoever comes close, block nobody and go home at dusk; on low quality two of the eight stay in. A baker, a sweeper whom the leaves follow, two who mend one net from both ends, a child who runs after a gull and is run after by it at noon, a porter, a laundress, and one who fishes all night. With them the town has about twenty people.
+- **Coral Steps has its people (built 2026-12-24, task 5.115.2):** twelve who speak and eight who go about their day. All of them know that things roll to the left there, each has another reason for it, and none is right until the tale of the town is told (5.117.1). Marisol gives a bobber, a decoration and a hat for 10, 25 and 50 fish, as Petra does.
 - **Built (task 1.12, part 3, first on the 135 m island):** the aquarium hall stands on the square's south side with its doors boarded up; standing at them says it opens with the aquarium. The harbourmaster's hut stands where the harbour road meets the bay, beside a boat dock that runs 12 m into the bay with two berths; a fishing boat and a rowboat are tied up there until boats come in milestone 2. The notice board on the square's west edge carries tips that are true of the game as it is, written in the game data; weekly tasks join them later. Every path on the island can be walked end to end, the old quay's corner included, and the town carries the old quay's kind of detail: lanterns strung over the ways, flowers, gulls, signposts, nets, crab traps, crates and boats.
 - **Built (task 1.12, part 1):** the map of where players may walk and which water is where is game data that the page, the room and the Blender ground script all read. Players wade up to 1.2 m past the edge of the land and keep 20 cm back from the edge of a dock. The room allows 15 cm more than the page, so a rounding difference never stops anyone, and a cast must start within 1.5 m of where the room has the player.
 - **The town has, besides the fish stall, tackle shop, wardrobe and lighthouse:** the aquarium hall, with its door shut until the aquarium comes (milestone 2); townsfolk who greet players (their quests come in milestone 3); a harbourmaster's hut and a boat dock with berths, ready for boats (milestone 2); and a notice board among the market stalls, with tips now and weekly tasks later.
@@ -2021,7 +2027,7 @@ Proposed (task 5.66.1): the jungle island, the first step of four. Every name is
 | Under the Leaf | deep green | umbrella red      | The town: six houses, four stalls and a square under one leaf 48 m wide, propped on poles, with lamps hung from its veins   |
 | The Tangle     | emerald    | one blue flower   | Paths between walls of leaves, ten small clearings with something in each, and a giant tree that fell over the river        |
 | The Pitchers   | lime       | crimson lips      | Four shelves of old stone, 1.6 m each, climbed from side to side, and thirty plants like jugs                               |
-| The Asking     | rust stone | turquoise water   | A wide wet court, a pool as clear as glass, five shut doors, and for a roof a bowl of stone 19 m wide, turned up to the sky |
+| The Asking     | rust stone | turquoise water   | A wide wet court, a pool as clear as glass, five doors, and for a roof      a bowl of stone 19 m wide, turned up to the sky |
 | The Night Bed  | violet     | white, gold moths | A garden shut up tight by day. After dusk it opens, bank after bank, and is the only light for 60 m                         |
 | The Dry Yard   | chalk      | one green shoot   | A round of white dust. A bench, a cracked jar, and nothing else                                                             |
 | The Huff       | plum       | gold eyes         | A grove that is offended, about a pool that has nothing to say. Behind the Night Bed                                        |
@@ -2040,9 +2046,27 @@ At every parting in the Tangle a **blue flower** stands on the side of the templ
 
 **The rain goes by the clock:** at three and at nine, by day and by night, for an hour and a half. Ten seconds before, the leaves roll all the way down the hill. The bowl runs over between its petals, the roof, all five steps and the edge of the court become one waterfall, the jugs light from the top shelf down, and the river comes up 34 cm, over its banks, three times as quick. It takes an hour to run off, while the ground steams. A post on the square with a float in it tells how long it is until the next. It all follows from the hour and the weather, so nothing is sent (`packages/content/src/swelterRain.ts`, `packages/shared/src/rain.ts`). **With the weather of the sea:** in rain the river never quite goes down between two rains, and in a storm one follows another every two hours and it stays up. Under the leaf and in the Dry Yard no rain falls, whosever it is. It is a borrowed sky, as everywhere: fish that wish for rain come sooner, and the coats of the rain do not.
 
-**Its people so far:** Henna Gusset, who has mended the same umbrella for thirty years and is the first whom one meets; Mayor Tuppence, a toucan, who repeats the last words of everything and is thought very wise; Leopold Sodden, who buys fish, weighs them wet and says so; and Cosima Recto, who has read four of the temple's five signs. One errand, _How Was It Up There?_, leads whoever has just landed up to the temple and has them fish in the risen river. Four hidden places.
+**The first four of its people:** Henna Gusset, who has mended the same umbrella for thirty years and is the first whom one meets; Mayor Tuppence, a toucan, who repeats the last words of everything and is thought very wise; Leopold Sodden, who buys fish, weighs them wet and says so; and Cosima Recto, who has read four of the temple's five signs. One errand, _How Was It Up There?_, leads whoever has just landed up to the temple and has them fish in the risen river. Four hidden places.
 
-**Still to come:** the temple's five rooms (5.66.3), and the rest of its people, the main tale and its rods (5.66.4).
+**The temple from inside** (task 5.66.3). Its doors were never locked: in nine years of knocking nobody had pushed. Behind each lies a room with one colour and one trick, in any order and from the first day on, with 2,500 coins and 3,000 XP once in each. What it asks is drawn for each player by who they are, and a page is told only what can be seen or heard.
+
+| Room     | Colour    | The trick                                                                                                                                                      |
+| -------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Drizzle  | pale blue | Drops fall on thirty floor stones. Some ring gold: walk only on those that do not. One that rings sets one back at the door                                    |
+| Downpour | deep blue | One stands on a raft. A chain lets water in: the walls sink past, and at each of four heights a figure can be read. Touch them on the raft, from the lowest up |
+| Steam    | rose      | Four vents, four plates, four dials. A plate can be read while steam from one of its two vents lies on it, not from both                                       |
+| Dew      | lime      | Five threads that hang one from another. Tilting one takes the next along. All right, and the drops run together into a bowl                                   |
+| Dry      | chalk     | Nothing happens. Whoever stands still for a minute, while a damp spot grows between their feet, hears the first drop                                           |
+
+None hurts, none has a clock, and the way out is always open. **Each rain that is back** runs over a stone cup at its door outside, for that player and for good. Behind the rooms lies **the round hall**. With all five its wheel turns, for oneself alone, and says what falls into **the cistern behind the fall**, another water for each rain. The **gardener's house**, under a root that has come in and sat down, opens as well.
+
+**Ten people more** (tasks 5.66.4 and 5.116.4): the One Asked, a stone idol that has been asked for rain and never how it is, and says one line a day; Keeper Placid, who is thinking; Madam Corolla, Mr Sepal and Bud, who are flowers and agree on no colour; Basil and Cyprian Frond, who mind a leaf, but not the same one; Hortensia Brew, who would like to serve one thing hot; Calliope Rattan, who makes rods; and Tuck, who is eight and has never seen dust.
+
+**The tale, _One Moment, Please_** (from level 95, nine steps): the five signs are no weathers but words, and the town has read them in the wrong order for nine hundred years. A bowl from Coral Steps, a dry stone from the Caldera and a word from Win Puddock are gathered, somebody asks the idol how it is, and all five are asked in the right order. It stops for a minute. Then they ask for it back, politely. The chain is _Offended_, about what was said to the trees of the Huff; the errands are _Do Not Wake Placid_, _A Jar of Dust_, _While It Is Hot_, a supper to be run up between two rains, and _Good Evening, Roots_; _Let It Drum_ is the trial at the reel. **What stays changed:** the cups at the doors, a bowl before the idol, an umbrella over the keeper, Tuck's jar, a flower beside the stumps, and the shoot in the Dry Yard, which grows a leaf for each rain and each of four quests, nine in all, and then blooms.
+
+**Its rods** (section 7): the **Rainstick**, 1,600,000 from level 126 for half of the page, is the twin of the Slowfrost: the same price and level, a deed of its own (_What Falls Out Last_, one pour from the highest shelf to the Basin by one hand), and nobody needs both. It lends rain to any water its line is in, and on Swelter whatever it holds for five seconds is Pitcherlit for certain. **Sprig** comes from the tale and grows a leaf, for Lure, with each new kind landed in a row; a kind that has just been takes them all off. The **Brolly Rod** (380,000, level 80) has a bite wait 60% longer for slow hands. **Nectar Drop** is a bait that has fish of the night bite by day.
+
+**What an hour is worth with them** (`pnpm places`): the Rainstick brings 20,450 coins on the river, 28,320 in the Basin, 34,750 in the Huff while it can be fished, 20,010 behind the fall and 9,610 on the Reach; the Slowfrost 27,520 on the Reach and 9,600 to 14,900 here. In Mistmere Fen the two are level. So each is best at home.
 
 **What stands before a player gives way** (proposed for every place). A leaf, a roof or a wall that the camera sees before the player, higher than their knees, is left out round them, whole pixels at a time: a clear round of 1.75 m, then dots that thicken in four steps to 3.1 m. The same lies about the bobber. Its foot and its shadow stay. Plants within a step are brushed aside. A roof wider than the picture, such as the town's leaf, opens all at once in six steps, and its rim and veins stay.
 
@@ -2311,17 +2335,22 @@ What else belongs to it:
 
 **As built (proposed, `packages/content/src/hunts.ts`):**
 
-| Hunt             | Where                       | For level | What only it does                                                                                                                                          |
-| ---------------- | --------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The Long Lantern | Round Lanternquay's shore   | 1         | A chain of 26 to 44 paper-lantern fish passes every dock. Each player lifts one out on the usual reel, and the rest close up behind it                     |
-| Yawnshell        | The lagoon of Coral Steps   | 15        | A clam as big as a boat sleeps and can be held only while it yawns. Yawning is catching: yawn at it and it wakes sooner. All pull at one body              |
-| The Hum Below    | The open sea, south of home | 10        | A whale with three bells on its back, met three times along its way. Rings of its song go out, and whoever rings back as one reaches them keeps it up more |
+| Hunt                | Where                        | For level            | What only it does                                                                                                                                                                          |
+| ------------------- | ---------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| The Long Lantern    | Round Lanternquay's shore    | 1                    | A chain of 26 to 44 paper-lantern fish passes every dock. Each player lifts one out on the usual reel, and the rest close up behind it                                                     |
+| Yawnshell           | The lagoon of Coral Steps    | 15                   | A clam as big as a boat sleeps and can be held only while it yawns. Yawning is catching: yawn at it and it wakes sooner. All pull at one body                                              |
+| The Hum Below       | The open sea, south of home  | 10                   | A whale with three bells on its back, met three times along its way. Rings of its song go out, and whoever rings back as one reaches them keeps it up more                                 |
+| The Bailiff         | Lashings, in the Empty Berth | 20                   | A strongbox with fins that leans on the town every 27 seconds. If too few of four ropes are hauled at that moment it slips every line. One rope for one player, and one more for each five |
+| The House That Left | Mistmere Fen, the lanes      | 35                   | A cottage on six legs walks up and down. Its windows light and go dark, one on each side at least, and only a lit one takes a hook, on the usual reel. A knock has another light up        |
+| Slowburn            | Emberjaw Caldera, his throat | 60, a heat-proof rod | An eel of lava with a crust no hook goes through. Six strokes on two anvils by turns shake it off, and it glows for 24 seconds. For somebody alone a smith is at the other anvil           |
+| The Long Drink      | Swelter, the Steeped River   | 95                   | A neck 40 m long out of the trees. Lines take hold only where its mouthful is, which goes from the mouth to the trees. Whoever pours for it makes that larger, and slower                  |
+| The Walking Light   | Frostspire Reach, the lake   | 95                   | Somebody with a candle goes round under the ice, and stops at every hole that players have sawn on its way. The usual reel, through a hole                                                 |
 
-- **When:** one every 12 minutes, in an order that is shuffled for every round, so each comes about every 36 minutes. It is the same on every server. The news comes two minutes ahead, from level 3, and says where but never what. The notice board says when the next three come. A setting keeps the news to those near by, or switches it off.
+- **When:** two rotas, one for the three near home and one for the five of the large places, half a turn after the other (task 5.30). Each has one every 12 minutes, in an order that is shuffled for every round, so one near home comes about every 36 minutes and one far out about every 60. Nobody is told of one advised for more than 15 levels above theirs, unless they are near it. It is the same on every server. The news comes two minutes ahead, from level 3, and says where but never what. The notice board says when the next three come. A setting keeps the news to those near by, or switches it off.
 - **Finding it:** a mark on the chart, an arrow at the helm, its light and its sound from far off. What it is called stands there only for players who have landed one.
-- **Two of the three pull together** on the bar of the boss fights, made gentler. Somebody who pulled long enough lands one, whatever they are doing when it ends, and even if their bag has filled up.
+- **All but the Long Lantern, the House That Left and the Walking Light are pulled at together** on the bar of the boss fights, made gentler. Somebody who pulled long enough lands one, whatever they are doing when it ends, and even if their bag has filled up.
 - **Helpers** get 340 to 380 coins and 400 to 450 XP if it is landed, and about a third of that if it gets away.
-- **Keepsakes:** a bobber at the third landing of each, a decoration or a piece to wear on the back at the seventh, and the title Was There for landing all three. Great Fish is a page of its own in the book, which is never finished, because there will be more.
+- **Keepsakes:** a bobber at the third landing of each, a decoration or a piece to wear on the back at the seventh, and the titles Was There for three different ones and Always Around for six. Great Fish is a page of its own in the book, which is never finished, because there will be more.
 
 **What else had to be settled (proposed):**
 
@@ -2339,19 +2368,29 @@ What else belongs to it:
 
 **With stand-in players (`pnpm hunt`, 12 visits each):**
 
-| Hunt             | Alone, sharp / steady / slow | Two slow            | Twenty  | Snapped lines |
-| ---------------- | ---------------------------- | ------------------- | ------- | ------------- |
-| The Long Lantern | all landed, 1.8 min          | 2.1 min             | 1.7 min | none          |
-| Yawnshell        | all landed, 3.6 / 3.7 / 3.9  | 3.5 min             | 2.7 min | none          |
-| The Hum Below    | all landed, 3.6 / 3.8 / 4.2  | 5.2 min, 92% landed | 3.8 min | none          |
+| Hunt                | Alone, sharp / steady / slow | Two slow            | Twenty  | Snapped lines |
+| ------------------- | ---------------------------- | ------------------- | ------- | ------------- |
+| The Long Lantern    | all landed, 1.8 min          | 2.1 min             | 1.7 min | none          |
+| Yawnshell           | all landed, 3.6 / 3.7 / 3.9  | 3.5 min             | 2.7 min | none          |
+| The Hum Below       | all landed, 3.6 / 3.8 / 4.2  | 5.2 min, 92% landed | 3.8 min | none          |
+| The Bailiff         | all landed, 2.3 / 2.4 / 2.5  | 2.7 min             | 2.2 min | none          |
+| The House That Left | all landed, 0.8 / 0.8 / 0.9  | 0.8 min             | 0.9 min | none          |
+| Slowburn            | all landed, 2.3 / 2.5 / 2.9  | 2.9 min             | 2.2 min | none          |
+| The Long Drink      | all landed, 2.6 / 2.6 / 3.0  | 3.6 min             | 2.8 min | none          |
+| The Walking Light   | all landed, 1.2              | 1.5 min             | 2.5 min | none          |
 
-| Hunt             | One sells for, with looks | Minutes of fishing | XP         | Minutes of XP |
-| ---------------- | ------------------------- | ------------------ | ---------- | ------------- |
-| The Long Lantern | 499                       | 15                 | 432 or 648 | 10            |
-| Yawnshell        | 923                       | 12                 | 840        | 9             |
-| The Hum Below    | 877                       | 14                 | 1,020      | 16            |
+| Hunt                | One sells for, with looks | Minutes of fishing | XP             | Minutes of XP |
+| ------------------- | ------------------------- | ------------------ | -------------- | ------------- |
+| The Long Lantern    | 499                       | 15                 | 432 or 648     | 10            |
+| Yawnshell           | 923                       | 12                 | 840            | 9             |
+| The Hum Below       | 877                       | 14                 | 1,020          | 16            |
+| The Bailiff         | 1,528                     | 12                 | 1,380          | 12            |
+| The House That Left | 2,402                     | 12                 | 1,410 or 2,115 | 13            |
+| Slowburn            | 3,808                     | 11                 | 2,520          | 12            |
+| The Long Drink      | 5,818                     | 12                 | 3,360          | 11            |
+| The Walking Light   | 5,022                     | 10                 | 2,940 or 4,410 | 12            |
 
-The minutes of coins are against the target for the area. For the Hum Below they are against what the Lamplighter Rod really makes at sea (3,713 coins an hour in `pnpm pacing open-sea`), because the sea's target is lower than any rod brings there.
+The minutes of coins are against the target for the area; Lashings is measured by that of the far isles, and Swelter by that of Frostspire Reach. Stand-ins never look away, so the times are the least one needs. For the Hum Below they are against what the Lamplighter Rod really makes at sea (3,713 coins an hour in `pnpm pacing open-sea`), because the sea's target is lower than any rod brings there.
 
 ## 9. The aquarium
 
