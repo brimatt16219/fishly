@@ -18,6 +18,7 @@ import {
 import * as THREE from 'three/webgpu';
 import { bayerThreshold } from '../effects/dither';
 import { glows } from '../render/glow';
+import { inSteps } from '../render/light';
 
 type FloatNode = THREE.Node<'float'>;
 type Vec2Node = THREE.Node<'vec2'>;
@@ -110,7 +111,7 @@ export class SkyPool {
     // The lights, once they are up.
     const wave = mx_noise_float(vec3(xz.x.sub(xz.y).mul(0.24), t.mul(0.12), 1)).mul(1.8);
     const fall = fract(xz.x.add(xz.y).mul(0.16).add(wave.mul(0.4)).add(t.mul(0.03)));
-    const curtain = step(bayerThreshold(), float(0.8).sub(fall.mul(1.4)).mul(this.lit));
+    const curtain = inSteps(float(0.8).sub(fall.mul(1.4)).mul(this.lit).clamp(0, 1), 3);
     const green = mix(vec3(0.35, 0.95, 0.72), vec3(0.66, 0.5, 0.98), step(0.32, fall));
     sky = mix(sky, green, curtain.mul(0.7)) as Vec3Node;
     return mix(sky, vec3(1, 0.95, 0.8), ring.mul(0.7)) as Vec3Node;

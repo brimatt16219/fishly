@@ -14,11 +14,10 @@ import {
 import { abs, fract, max, mix, step, uniform, uv, vec3 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import type { BossEffect } from '../audio/bossRecipes';
-import { bayerThreshold } from '../effects/dither';
 import type { PlaceLook } from '../fen/look';
 import { reachShare } from '../frostspire/look';
 import { PALETTE, type Paint } from '../models/palette';
-import { glows } from '../render/glow';
+import { lay, overlay } from '../render/light';
 import { type BossFrame, type BossHooks, BossShow, type MarkSounds } from './BossShow';
 import { ENDS, HART_PACK, Hart } from './Hart';
 import { HartFloor } from './HartFloor';
@@ -685,8 +684,7 @@ export class HartShow extends BossShow {
 
 /** Its gaze: a strip of its own light on the floor, with darts that run along it to whoever it looks at. */
 function gazePaint({ long, seconds }: { long: Scalar; seconds: Scalar }): THREE.Material {
-  const material = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false });
-  material.side = THREE.DoubleSide;
+  const material = overlay({ side: THREE.DoubleSide });
   material.fog = false;
   const across = abs(uv().x).div(0.42);
   const along = uv().y.mul(long);
@@ -695,9 +693,7 @@ function gazePaint({ long, seconds }: { long: Scalar; seconds: Scalar }): THREE.
   const shown = max(edge, darts);
   const gold = new THREE.Color(PALETTE.lantern);
   const colour = mix(vec3(gold.r, gold.g, gold.b), vec3(1, 1, 0.94), darts);
-  material.colorNode = colour;
-  material.maskNode = max(shown, 0.3).greaterThan(bayerThreshold());
-  glows(material, colour.mul(shown).mul(0.4));
+  lay(material, colour, max(shown, 0.3), shown.mul(0.4));
   return material;
 }
 

@@ -20,6 +20,7 @@ import {
 import * as THREE from 'three/webgpu';
 import { bayerThreshold } from '../effects/dither';
 import { glows } from '../render/glow';
+import { inSteps } from '../render/light';
 import type { Rgb } from '../sky/dayCycle';
 import { CLOUDS_SIZE, paintClouds } from './clouds';
 import type { MirroredSky } from './skyColors';
@@ -246,7 +247,7 @@ export class Mirror {
     // --- The northern lights ---
     const wave = mx_noise_float(vec3(pixel.x.mul(0.018), t.mul(0.06), 2)).mul(26);
     const fall = fract(pixel.y.add(wave).div(76));
-    const curtain = step(bayerThreshold(), float(0.75).sub(fall.mul(1.3)).mul(this.aurora));
+    const curtain = inSteps(float(0.75).sub(fall.mul(1.3)).mul(this.aurora).clamp(0, 1), 3);
     const green = mix(vec3(0.2, 0.85, 0.6), vec3(0.5, 0.36, 0.9), step(0.3, fall));
     color = mix(color, green, curtain.mul(0.55)) as Vec3Node;
 
@@ -260,7 +261,7 @@ export class Mirror {
       .max(step(length(fromDisc.sub(vec2(-1, 4))), 1.3));
     const face = this.disc.mul(float(1).sub(seas.mul(this.moon).mul(0.16)));
     const halo = step(far, DISC + 5)
-      .mul(step(bayerThreshold(), 0.42))
+      .mul(0.42)
       .mul(this.discThere);
     color = mix(color, this.disc, halo.mul(0.4)) as Vec3Node;
     color = mix(color, face, inDisc) as Vec3Node;

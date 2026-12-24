@@ -17,10 +17,10 @@ import {
   vertexColor,
 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
-import { bayerThreshold } from '../effects/dither';
 import { FEN_AT } from '../fen/look';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import { glows } from '../render/glow';
+import { lay, overlay } from '../render/light';
 import type { SerpentHooks } from './Serpent';
 import { ease } from './spine';
 
@@ -80,17 +80,14 @@ export class Lair {
     this.group.name = 'lair';
     this.basin = this.buildBasin();
     this.group.add(this.basin);
-    const beam = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false });
+    const beam = overlay();
     beam.side = THREE.DoubleSide;
     beam.fog = false;
     const across = uv().x.sub(0.5).abs().mul(2);
     const core = step(across, float(0.45));
     const light = mix(vec3(0.62, 0.82, 1), vec3(1, 1, 0.94), core);
-    beam.colorNode = light;
-    beam.maskNode = max(core, float(1).sub(across).mul(0.8))
-      .mul(this.burn)
-      .greaterThan(bayerThreshold());
-    glows(beam, light.mul(0.8).mul(this.burn));
+    // A white core and one flat band of light to either side of it.
+    lay(beam, light, max(core, 0.4).mul(this.burn), 0.8);
     const { outer } = ITHMERE.arena;
     for (let i = 0; i < 8; i++) {
       // Standing up on its long edge, and lying: seen from every side.
@@ -151,7 +148,7 @@ export class Lair {
 
   /** The water of the basin: black, with thin arms of light winding in to the middle as it turns. */
   private buildBasin(): THREE.Mesh {
-    const material = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false });
+    const material = overlay();
     const at = positionLocal.xz;
     const far = length(at);
     const turn = atan(at.y, at.x).div(Math.PI * 2);
@@ -162,9 +159,7 @@ export class Lair {
     const inner = step(fract(wound.mul(2).add(0.3).add(torn)), 0.05);
     const strong = max(thin, inner.mul(0.6)).mul(step(1.1, far));
     const light = mix(vec3(0.29, 0.49, 0.68), vec3(0.81, 0.86, 0.96), step(arm, 0.05));
-    material.colorNode = light;
-    material.maskNode = strong.mul(this.swirl).greaterThan(bayerThreshold());
-    glows(material, light.mul(0.3).mul(this.swirl));
+    lay(material, light, strong.mul(this.swirl), 0.3);
     const plane = new THREE.CircleGeometry(8.9 / Math.cos(Math.PI / 8), 8, Math.PI / 8);
     plane.rotateX(-Math.PI / 2);
     const mesh = new THREE.Mesh(plane, material);

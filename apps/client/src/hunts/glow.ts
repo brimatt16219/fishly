@@ -11,8 +11,8 @@ import {
   vertexColor,
 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
-import { bayerThreshold } from '../effects/dither';
 import { glows } from '../render/glow';
+import { inBlocks, inSteps, lay, overlay, rings, toneOf, type Vec3 } from '../render/light';
 import { ToonMaterial } from '../render/toon';
 
 /*
@@ -31,7 +31,7 @@ type Level = ReturnType<typeof uniform<'float', number>>;
 export function bodyMaterial(there: Level, own: number): THREE.Material {
   const material = new ToonMaterial({ vertexColors: true });
   material.emissiveNode = vertexColor().rgb.mul(own);
-  material.maskNode = there.greaterThan(bayerThreshold().mul(0.98).add(0.01));
+  material.maskNode = inBlocks(there);
   return material;
 }
 
@@ -47,7 +47,7 @@ export function lightMaterial(there: Level, level: Level, seconds: Level): THREE
     .mul(0.05)
     .add(0.9);
   material.colorNode = own.mul(breath).mul(level.mul(0.35).add(0.65));
-  material.maskNode = there.greaterThan(bayerThreshold().mul(0.98).add(0.01));
+  material.maskNode = inBlocks(there);
   glows(material, own.mul(breath).mul(level).mul(0.5));
   return material;
 }
@@ -58,35 +58,12 @@ const flat = (size: number): THREE.PlaneGeometry => {
   return plane;
 };
 
-type Float = THREE.Node<'float'>;
-
-/** The share from 0 to 1 in so many flat steps, the outermost of them nothing. */
-const inSteps = (share: Float, steps: number): Float =>
-  floor(share.mul(steps).add(0.5)).div(steps) as Float;
-
-/** Lays a colour on what is under it, as thick as `strength`, and lets it shine as much. */
-function laid(
-  material: THREE.MeshBasicNodeMaterial,
-  tone: THREE.Node<'vec3'>,
-  strength: Float,
-  shine: number,
-): void {
-  const cover = strength.clamp(0, 1);
-  material.opacityNode = cover;
-  // Where there is none of it, it must not wipe out the glow of what it lies on.
-  material.maskNode = cover.greaterThan(0.01);
-  if (shine > 0) glows(material, tone.mul(cover.mul(shine)));
-}
-
-function onWater(color: THREE.ColorRepresentation): {
-  material: THREE.MeshBasicNodeMaterial;
-  tone: THREE.Node<'vec3'>;
-} {
-  const material = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false });
-  const tone = uniform(new THREE.Color(color)) as unknown as THREE.Node<'vec3'>;
-  material.colorNode = tone;
-  return { material, tone };
-}
+const onWater = (
+  color: THREE.ColorRepresentation,
+): { material: THREE.MeshBasicNodeMaterial; tone: Vec3 } => ({
+  material: overlay(),
+  tone: toneOf(color),
+});
 
 /** Height over the sea at which light lies on it, clear of the waves. */
 export const ON_WATER = 0.14;
@@ -105,11 +82,7 @@ export function poolOfLight(
   const { material, tone } = onWater(color);
   // From its own middle, whatever the copy's place.
   const away = length(uv().sub(0.5)).mul(2);
-  const strength = step(away, 0.36)
-    .mul(0.34)
-    .add(step(away, 0.66).mul(0.14))
-    .add(step(away, 0.98).mul(0.07));
-  laid(material, tone, strength.mul(level).mul(share), 0.35 / share);
+  lay(material, tone, rings(away).mul(level).mul(share), 0.35 / share);
   return { geometry: flat(reach * 2), material };
 }
 
@@ -117,7 +90,7 @@ export function poolOfLight(
 export function shade(color: THREE.ColorRepresentation, level: Level): THREE.Material {
   const { material, tone } = onWater(color);
   const away = length(uv().sub(0.5)).mul(2);
-  laid(material, tone, inSteps(smoothstep(1, 0.35, away), 4).mul(level), 0);
+  lay(material, tone, inSteps(smoothstep(1, 0.35, away), 4).mul(level), 0);
   return material;
 }
 
@@ -146,7 +119,7 @@ export class Rings {
     const reached = step(away, this.since.mul(speed));
     const fades = inSteps(smoothstep(reach, reach * 0.15, away), 5);
     const ring = step(behind, thick).add(step(behind, thick * 3).mul(0.35));
-    laid(material, tone, ring.mul(reached).mul(fades).mul(this.level), 0.5);
+    lay(material, tone, ring.mul(reached).mul(fades).mul(this.level), 0.5);
     this.mesh = new THREE.Mesh(flat(reach * 2), material);
     this.mesh.position.y = ON_WATER;
     this.mesh.renderOrder = 2;
@@ -174,7 +147,7 @@ export function shaft(
   );
   // Its near and its far side are both drawn, so each has half of the light.
   const strength = inSteps(smoothstep(1, 0.05, up), 5).mul(streaks.mul(0.14).add(0.1));
-  laid(material, tone, strength.mul(level), 0.4);
+  lay(material, tone, strength.mul(level), 0.4);
   const geometry = new THREE.CylinderGeometry(high, low, tall, 18, 1, true);
   geometry.translate(0, tall / 2, 0);
   const mesh = new THREE.Mesh(geometry, material);

@@ -3,11 +3,11 @@ import { HOLD } from '@fishly/content/lanternquay';
 import { HOLD_AT, insideOf } from '@fishly/shared';
 import { float, positionLocal, sin, step, uniform } from 'three/tsl';
 import * as THREE from 'three/webgpu';
-import { bayerThreshold } from '../effects/dither';
 import { SPARK_STEP, type Sparks } from '../effects/Sparks';
 import type { PlaceLook } from '../fen/look';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import { glows } from '../render/glow';
+import { lay, overlay } from '../render/light';
 import { skyAt } from '../sky/dayCycle';
 
 /** Whether a spot is in the Low Hold. */
@@ -212,7 +212,7 @@ export class HoldShow {
     }
   }
 
-  /** A slanting box of light from the hatch to the water, and the square it makes there, in whole pixels. */
+  /** A slanting box of light from the hatch to the water, and the square it makes there. */
   private buildShaft(): THREE.Object3D {
     const { half } = HOLD.hatch;
     const top = HOLD_HATCH.y;
@@ -234,13 +234,12 @@ export class HoldShow {
     shaft.position.set(HOLD_HATCH.x, top / 2, HOLD_HATCH.z);
     shaft.renderOrder = 3;
 
-    const pool = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false });
-    pool.colorNode = this.shaftColor;
-    pool.opacity = 0.62;
+    const pool = overlay();
     const ripple = sin(positionLocal.x.mul(5).add(this.seconds.mul(1.3))).mul(
       sin(positionLocal.z.mul(7).sub(this.seconds)),
     );
-    pool.maskNode = step(-0.35, ripple).mul(this.shaft).mul(1.9).greaterThan(bayerThreshold());
+    const tone = this.shaftColor as unknown as THREE.Node<'vec3'>;
+    lay(pool, tone, step(-0.35, ripple).mul(0.6).add(0.4).mul(this.shaft).mul(1.3));
     const square = new THREE.PlaneGeometry(half * 2, half * 2);
     square.rotateX(-Math.PI / 2);
     const lit = new THREE.Mesh(square, pool);

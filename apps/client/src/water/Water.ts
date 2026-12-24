@@ -513,7 +513,7 @@ export class Water {
       this.ruffle.mul(0.9).sub(0.62),
       mx_noise_float(vec3(place.x.mul(0.16), row.mul(3.2), t.mul(0.4))),
     );
-    const level = floor(strength.mul(3.3).add(bayerThreshold())).div(3).clamp(0, 1);
+    const level = floor(strength.mul(3.3).add(0.5)).div(3).clamp(0, 1);
     const color = (hex: number): THREE.Node<'vec3'> => {
       const { r, g, b } = new THREE.Color(hex);
       return vec3(r, g, b);

@@ -3,9 +3,9 @@ import { LAMP_HEIGHT } from '@fishly/content/lanternquay';
 import { beamAngle } from '@fishly/shared';
 import { abs, atan, length, positionLocal, step, uniform, vec3 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
-import { bayerThreshold } from '../effects/dither';
 import { SPARK_STEP, type Sparks } from '../effects/Sparks';
 import { glows } from '../render/glow';
+import { lay, overlay } from '../render/light';
 import type { IsleShow, IslesFrame } from './IslesShow';
 
 const { near, far, half } = ISLES.beam;
@@ -43,8 +43,7 @@ function fan(inner: number, outer: number, innerY: number, outerY: number): THRE
 /**
  * The lamp of the Snuffed Light while it burns: its flame, and its beam going
  * round by the clock, as light lying on the water where fish bite sooner and
- * as a thin sheet of it in the air. All of it is whole pixels, thinned by a
- * pattern.
+ * as a thin sheet of it in the air, both in a few flat steps.
  */
 export class Beam implements IsleShow {
   readonly group = new THREE.Group();
@@ -68,7 +67,7 @@ export class Beam implements IsleShow {
     const within = (reach: number): THREE.Node<'float'> => step(aside, reach);
 
     // On the water: brightest down the middle, with a clear edge to either side and at its end.
-    const water = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false });
+    const water = overlay();
     const rim = step(0.965, aside).max(step(far - 0.35, away));
     const strength = within(0.35)
       .mul(0.14)
@@ -76,31 +75,23 @@ export class Beam implements IsleShow {
       .add(0.16)
       .add(rim.mul(0.3))
       .mul(step(near, away));
-    water.colorNode = vec3(1, 0.93, 0.68);
-    water.maskNode = strength.mul(this.there).greaterThan(bayerThreshold());
-    glows(water, vec3(0.34, 0.28, 0.14));
+    lay(water, vec3(1, 0.93, 0.68), strength.mul(this.there), 0.33);
     const lying = new THREE.Mesh(fan(near, far, LIES, LIES), water);
     lying.renderOrder = 2;
 
-    // In the air: thin, and thinner the farther it is from the lamp.
-    const air = new THREE.MeshBasicNodeMaterial({
-      transparent: true,
-      depthWrite: false,
-      side: THREE.DoubleSide,
-    });
+    // In the air: thin, and thinner the farther it is from the lamp, in three steps.
+    const air = overlay({ side: THREE.DoubleSide });
     air.fog = false;
-    air.colorNode = vec3(1, 0.95, 0.76);
-    const thins = away.div(far).oneMinus().mul(0.2).add(0.04).mul(within(0.8).mul(0.5).add(0.5));
-    air.maskNode = thins.mul(this.there).greaterThan(bayerThreshold());
-    glows(air, vec3(0.2, 0.17, 0.1));
+    const along = away.div(far).oneMinus().clamp(0, 1).mul(3).ceil().div(3);
+    const thins = along.mul(0.17).add(0.03).mul(within(0.8).mul(0.5).add(0.5));
+    lay(air, vec3(1, 0.95, 0.76), thins.mul(this.there), 0.2);
     const sheet = new THREE.Mesh(fan(0.45, far, LAMP_HEIGHT, LIES + 0.05), air);
     sheet.renderOrder = 3;
     this.turning.add(lying, sheet);
 
-    const fire = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false });
+    const fire = overlay();
     fire.fog = false;
     fire.colorNode = vec3(1, 0.96, 0.8);
-    fire.maskNode = this.there.greaterThan(bayerThreshold());
     glows(fire, vec3(1, 0.8, 0.45));
     this.flame = new THREE.Mesh(new THREE.OctahedronGeometry(0.44), fire);
     this.flame.position.y = LAMP_HEIGHT;
@@ -121,7 +112,8 @@ export class Beam implements IsleShow {
     const angle = beamAngle(ISLES, hour);
     this.turning.rotation.y = angle;
     const beat = Math.floor(seconds * 8);
-    this.flame.scale.set(1, 1.5 + ((beat * 7) % 5) * 0.09, 1);
+    const grown = this.there.value;
+    this.flame.scale.set(grown, grown * (1.5 + ((beat * 7) % 5) * 0.09), grown);
     this.flame.rotation.y = beat * 0.7;
     if (seconds < this.nextMoth) return;
     this.nextMoth = seconds + MOTH_EVERY;

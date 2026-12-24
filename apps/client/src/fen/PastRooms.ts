@@ -2,9 +2,9 @@ import { INSIDE_ROOMS, type PlacedRoom } from '@fishly/content';
 import { ISLETS, type Pool, placements } from '@fishly/content/lanternquay';
 import { float, mix, mx_noise_float, positionWorld, step, uniform, vec2, vec3 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
-import { bayerThreshold } from '../effects/dither';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import { glows } from '../render/glow';
+import { overlay } from '../render/light';
 import type { LampSpot } from '../sky/lamps';
 import { buildPools } from '../water/Pools';
 import { type Memory, Remembered } from './Remembered';
@@ -181,15 +181,14 @@ const colour = (hex: number): THREE.Node<'vec3'> => {
   return vec3(r, g, b);
 };
 
-/** The side of standing water, seen as through glass: pale at its top, and with gaps for the eye. */
+/** The side of standing water, seen as through glass: pale at its top, and evenly see-through. */
 function sideMaterial(pool: Pool, deep: number): THREE.MeshBasicNodeMaterial {
   const {
     rim,
     deep: dark,
     light,
   } = pool.glow ?? { rim: 0xffffff, deep: 0x336688, light: 0xffffff };
-  const material = new THREE.MeshBasicNodeMaterial();
-  material.side = THREE.DoubleSide;
+  const material = overlay({ side: THREE.DoubleSide });
   const under = float(pool.y).sub(positionWorld.y).div(deep);
   const along = positionWorld.x.add(positionWorld.z);
   const drift = mx_noise_float(vec2(along.mul(0.8), seconds.mul(0.3))).mul(0.1);
@@ -203,7 +202,7 @@ function sideMaterial(pool: Pool, deep: number): THREE.MeshBasicNodeMaterial {
   const lit = mix(water, colour(light), edge);
   material.colorNode = lit;
   glows(material, lit.mul(0.16));
-  material.maskNode = float(SIDE).add(edge).greaterThan(bayerThreshold());
+  material.opacityNode = float(SIDE).max(edge);
   return material;
 }
 

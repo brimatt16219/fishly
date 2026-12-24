@@ -2,8 +2,7 @@ import { SEA_MAP } from '@fishly/content';
 import { openWays, type WalkMap } from '@fishly/shared';
 import { uniform, vec3 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
-import { bayerThreshold } from '../effects/dither';
-import { glows } from '../render/glow';
+import { lay, overlay } from '../render/light';
 import { fenShare } from './look';
 
 /** The most players one lit plank each is laid under. */
@@ -33,17 +32,15 @@ export class Planks {
       puzzles: [],
     });
     this.all = walk?.with(every);
-    const material = new THREE.MeshBasicNodeMaterial();
-    const light = vec3(0.66, 0.85, 1);
-    material.colorNode = light;
-    material.maskNode = this.strength.greaterThan(bayerThreshold());
-    glows(material, light.mul(0.5));
+    const material = overlay();
+    lay(material, vec3(0.66, 0.85, 1), this.strength, 0.5);
     this.mesh = new THREE.InstancedMesh(
       new THREE.BoxGeometry(PLANK.wide, PLANK.thick, PLANK.long),
       material,
       MOST,
     );
     this.mesh.count = 0;
+    this.mesh.renderOrder = 2;
     this.mesh.frustumCulled = false;
     this.mesh.raycast = () => {};
   }

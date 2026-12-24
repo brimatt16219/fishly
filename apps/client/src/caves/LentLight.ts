@@ -1,11 +1,15 @@
 import { positionLocal, step, uniform } from 'three/tsl';
 import * as THREE from 'three/webgpu';
-import { bayerThreshold } from '../effects/dither';
-import { glows } from '../render/glow';
+import { lay, overlay, type Ring, rings } from '../render/light';
 import { poolLevel } from '../water/level';
 
 /** How far round a bobber its colour lies on the water, in metres, in three bands that thin out. */
 const REACH = 1.35;
+const LENT: readonly Ring[] = [
+  [0.4, 0.75],
+  [0.7, 0.45],
+  [1, 0.22],
+];
 /** The most bobbers whose colour is drawn at once. */
 const MOST = 10;
 
@@ -42,16 +46,9 @@ export class LentLight {
 
   private build(): { mesh: THREE.Mesh; color: THREE.Color } {
     const color = uniform(new THREE.Color());
-    const material = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false });
-    material.colorNode = color;
-    const away = positionLocal.xz.length();
-    // Whole in the middle, then two of three pixels, then one.
-    const share = step(away, REACH * 0.4)
-      .mul(0.4)
-      .add(step(away, REACH * 0.7).mul(0.32))
-      .add(step(away, REACH).mul(0.3));
-    material.maskNode = share.greaterThan(bayerThreshold());
-    glows(material, color.mul(0.5));
+    const material = overlay();
+    const away = positionLocal.xz.length().div(REACH);
+    lay(material, color as unknown as THREE.Node<'vec3'>, rings(away, LENT), 0.5);
     const geometry = new THREE.CircleGeometry(REACH, 24);
     geometry.rotateX(-Math.PI / 2);
     const mesh = new THREE.Mesh(geometry, material);
