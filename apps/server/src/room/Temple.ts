@@ -186,8 +186,7 @@ export class Temple {
         state.open[request.at] = !state.open[request.at];
         break;
       case 'dial':
-        state.dials[request.at] =
-          ((state.dials[request.at] ?? 0) + 1) % this.rules.figures.length;
+        state.dials[request.at] = ((state.dials[request.at] ?? 0) + 1) % this.rules.figures.length;
         break;
       case 'thread':
         tiltThread(state, request.at);
@@ -209,7 +208,9 @@ export class Temple {
     if (!allBack(rains)) return 'shut';
     if (rains.wheel === to) return undefined;
     this.keep(seat, { ...rains, wheel: to });
-    this.room.write(seat, (store, who) => store.setQuest(who, this.record(seat)));
+    // Written later, when they may have left already.
+    const record = this.record(seat);
+    this.room.write(seat, (store, who) => store.setQuest(who, record));
     return undefined;
   }
 

@@ -350,14 +350,18 @@ export const SWELTER_MORE_QUESTS: readonly Quest[] = [
     ask: [
       'Nine years I have knocked. This morning I sneezed, and fell against the second one. They open INWARDS.',
       'I have not been in. Somebody has to stand out here and be right about the signs. And I have only the one coat.',
-      'Would you? Any two, to begin with. There is a rain shut up in each. Let it out, and tell me what the sign says.',
+      'Would you? Any two, to begin with. There is a rain shut up in each. Let it out, and tell me what a sign says.',
     ],
     replies: [
       {
         say: 'Did nobody ever push?',
-        answer: 'It says nothing about pushing. I have read everything there is. It says nothing about pushing.',
+        answer:
+          'It says nothing about pushing. I have read everything there is. It says nothing about pushing.',
       },
-      { say: 'Nine years?', answer: 'Eight and a half. I spent the first winter finding the steps.' },
+      {
+        say: 'Nine years?',
+        answer: 'Eight and a half. I spent the first winter finding the steps.',
+      },
     ],
     no: 'No. Quite right. It has waited for nine hundred years, and I have only waited for nine.',
     off: 'PUSH! One only has to PUSH!',
@@ -427,7 +431,8 @@ export const SWELTER_MORE_QUESTS: readonly Quest[] = [
       },
       {
         goal: 'Stand quite still before the stone face',
-        waiting: 'There is somebody else in this court. We have all walked round it for years. To the right. It has a face.',
+        waiting:
+          'There is somebody else in this court. We have all walked round it for years. To the right. It has a face.',
         task: {
           by: 'still',
           ...BEFORE_THE_FACE,
@@ -441,7 +446,8 @@ export const SWELTER_MORE_QUESTS: readonly Quest[] = [
       },
       {
         goal: 'Ask it how it is',
-        waiting: 'You have only stood there? Then say something. I do not know. What does one say to anybody?',
+        waiting:
+          'You have only stood there? Then say something. I do not know. What does one say to anybody?',
         task: {
           by: 'talk',
           person: 'asked',
@@ -465,7 +471,8 @@ export const SWELTER_MORE_QUESTS: readonly Quest[] = [
       },
       {
         goal: 'Go down to the square and listen',
-        waiting: 'It has stopped? Go down and see. Nobody will believe it if it has only stopped up here.',
+        waiting:
+          'It has stopped? Go down and see. Nobody will believe it if it has only stopped up here.',
         task: {
           by: 'still',
           ...onSwelter(-8, 80),
@@ -527,7 +534,8 @@ export const SWELTER_MORE_QUESTS: readonly Quest[] = [
       },
       {
         goal: 'Ask Cosima how the builders said sorry',
-        waiting: 'CROOKED? They wrote that DOWN? Ask somebody who can read how such people say sorry. If they ever did.',
+        waiting:
+          'CROOKED? They wrote that DOWN? Ask somebody who can read how such people say sorry. If they ever did.',
         task: {
           by: 'talk',
           person: 'cosima',
@@ -597,7 +605,8 @@ export const SWELTER_MORE_QUESTS: readonly Quest[] = [
     steps: [
       {
         goal: 'Put the umbrella up over Keeper Placid',
-        waiting: 'In the middle of the Night Bed. Go in where the path has two posts. You will hear her thinking.',
+        waiting:
+          'In the middle of the Night Bed. Go in where the path has two posts. You will hear her thinking.',
         task: {
           by: 'find',
           label: 'Put it up, quietly',
@@ -637,7 +646,8 @@ export const SWELTER_MORE_QUESTS: readonly Quest[] = [
     steps: [
       {
         goal: 'Fill the jar in the Dry Yard',
-        waiting: 'It is on the other side of the river! Over the log! I have never been, but I KNOW!',
+        waiting:
+          'It is on the other side of the river! Over the log! I have never been, but I KNOW!',
         task: {
           by: 'find',
           label: 'Fill the jar',
@@ -772,7 +782,8 @@ export const SWELTER_MORE_QUESTS: readonly Quest[] = [
     steps: [
       {
         goal: 'Land three fish cleanly in the risen river',
-        waiting: 'I heard that. That was a grip. Wait until the river is up, and stay on the fish, and let it drum.',
+        waiting:
+          'I heard that. That was a grip. Wait until the river is up, and stay on the fish, and let it drum.',
         task: { by: 'catch', count: 3, area: 'swelter', habitat: 'risen-river', clean: true },
       },
       {
@@ -808,11 +819,13 @@ export const RAINSTICK_DEED: Quest = {
   replies: [
     {
       say: 'Can a friend help me?',
-      answer: 'With anything else. It listens for the hand. Two hands, and it is a duet, and it only knows solos.',
+      answer:
+        'With anything else. It listens for the hand. Two hands, and it is a duet, and it only knows solos.',
     },
     {
       say: 'What if I am too slow?',
-      answer: 'Then the jug drinks it, and it rains again, and they are full. That is the one thing we are never short of.',
+      answer:
+        'Then the jug drinks it, and it rains again, and they are full. That is the one thing we are never short of.',
     },
   ],
   no: 'As you like. It is not going anywhere. It is waiting for a rain, and here that is a short wait.',
@@ -820,12 +833,14 @@ export const RAINSTICK_DEED: Quest = {
   steps: [
     {
       goal: 'Carry one pour from the top to the Basin',
-      waiting: 'All five jugs, one after another, and every one by you. Begin right after a rain, when they are full.',
+      waiting:
+        'All five jugs, one after another, and every one by you. Begin right after a rain, when they are full.',
       task: { by: 'pour', water: 5 },
     },
     {
       goal: 'See what has come out with the water',
-      waiting: 'It will be at the edge of the Basin. Whatever it is. They come up by themselves, when it has gone quiet.',
+      waiting:
+        'It will be at the edge of the Basin. Whatever it is. They come up by themselves, when it has gone quiet.',
       task: {
         by: 'find',
         label: 'Fish it out',

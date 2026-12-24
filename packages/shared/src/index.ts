@@ -561,7 +561,6 @@ export {
   tipJug,
 } from './pour.ts';
 export * from './quarterholm.ts';
-export * from './temple.ts';
 export {
   bellHolds,
   deedFor,
@@ -785,6 +784,7 @@ export {
   readHandsRequest,
   writeHands,
 } from './stopclock.ts';
+export * from './temple.ts';
 export { DAY_PARTS, hoursIn, timeOfDay } from './time.ts';
 export { masterTitle, titleEarned, titleWords } from './titles.ts';
 export {

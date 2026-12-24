@@ -95,9 +95,7 @@ const DOWNPOUR: InsideRoom = {
   },
   things: [
     ['flood-chain', TEMPLE_SPOTS.chain.x, F, TEMPLE_SPOTS.chain.z, 0],
-    ...TEMPLE_SPOTS.stones.map(
-      ({ x, z }, i) => ['figure-stone', x, F, z, 30 + i * 60, i] as const,
-    ),
+    ...TEMPLE_SPOTS.stones.map(({ x, z }, i) => ['figure-stone', x, F, z, 30 + i * 60, i] as const),
     ['asking-mat', 0, F, 3.9, 0, 1],
     ['asking-mat', 0, F, -3.9, 0, 1],
   ],
@@ -444,7 +442,7 @@ export const SWELTER_INSIDES: readonly Inside[] = [
           ...onSwelter(19.4, -91.6),
           reach: 1.6,
           label: 'In behind the fall',
-          stand: { ...onSwelter(20.8, -88.6), facing: 60 },
+          stand: { ...onSwelter(20.4, -90.6), facing: 60 },
         },
         b: side('under-the-fall', [6.6, 0.8, 1], 'Out through the fall', [5.2, 0.8, -90]),
       },

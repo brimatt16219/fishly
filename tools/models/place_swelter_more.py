@@ -430,4 +430,4 @@ def drift_stick(m, v):
         m.cylinder(0.09, 0.08, 7).tilt(x=84).at(0, 0.12, z).paint("poolTurquoise")
     m.box(0.09, 0.09, 0.09).at(0, 0.2, 0.86).paint("poolMint").use("flame")
     m.light(0, 0.5, 0.4)
-    m.stands()
+    m.stands(0.4)

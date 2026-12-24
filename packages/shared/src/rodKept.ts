@@ -13,9 +13,11 @@ const COUNTS = ['hearts', 'falls', 'meals', 'turns'] as const;
 
 export function writeKept(kept: ReadonlyMap<string, RodKept>): string[] {
   return [...kept].map(([rodId, one]) =>
-    [rodId, ...COUNTS.map((name) => one[name]), ...(one.kinds?.length ? [one.kinds.join()] : [])].join(
-      ':',
-    ),
+    [
+      rodId,
+      ...COUNTS.map((name) => one[name]),
+      ...(one.kinds?.length ? [one.kinds.join()] : []),
+    ].join(':'),
   );
 }
 

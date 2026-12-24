@@ -14,7 +14,11 @@ export function checkTemple(content: Content, problems: string[]): void {
   }
   const waters = areas.find(({ id }) => id === temple.area)?.habitats.map(({ id }) => id) ?? [];
   const rooms = insides.flatMap((inside) => inside.rooms.map(({ id }) => id));
-  list.choices('waters', temple.rains.map(({ habitat }) => habitat), waters);
+  list.choices(
+    'waters',
+    temple.rains.map(({ habitat }) => habitat),
+    waters,
+  );
   for (const room of [...temple.rains.map((one) => one.room), temple.cave]) {
     if (!rooms.includes(room)) list.fail(`"${room}" is no room of an inside.`);
   }

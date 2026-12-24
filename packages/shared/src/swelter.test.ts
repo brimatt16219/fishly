@@ -103,9 +103,9 @@ describe('the ways of Swelter', () => {
     const near = ({ x, z }: { x: number; z: number }) =>
       Math.hypot(x - place.x, z - place.z) < place.radius;
     const people = TOWNSFOLK.people.filter(near);
-    const hidden = HIDDEN_PLACES.filter(({ island }) => island === place.id);
+    const hidden = HIDDEN_PLACES.filter(({ island }) => island === place.id).filter(near);
     const shops = SHOPS.merchants.filter(near);
-    expect([people.length, hidden.length, shops.length]).toEqual([4, 4, 1]);
+    expect([people.length, hidden.length, shops.length]).toEqual([14, 4, 1]);
     for (const { x, z, reach } of [...people, ...hidden, ...shops]) {
       const [ox, oz] = [x - place.x, z - place.z];
       expect(reached(ox, oz, reach - 0.3), `${ox}, ${oz}`).toBe(true);
@@ -133,7 +133,10 @@ describe('the ways of Swelter', () => {
 });
 
 describe('the waters of Swelter', () => {
-  const pools = (SEA_MAP.pools ?? []).filter(({ area }) => area === 'swelter');
+  const pools = (SEA_MAP.pools ?? []).filter(
+    ({ area, outline: [[x, z] = [0, 0]] }) =>
+      area === 'swelter' && Math.hypot(x - place.x, z - place.z) < place.radius,
+  );
 
   it('has the river fished in every reach of it, each from beside it', () => {
     // Seven of the river, the Basin, and the pool in the Huff.

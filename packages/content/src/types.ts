@@ -45,8 +45,8 @@ import type { PourRules } from './pourTypes.ts';
 import type { CrustRules } from './slagwaterTypes.ts';
 import type { SocialRules } from './socialTypes.ts';
 import type { RainClock } from './swelterTypes.ts';
-import type { TempleRules } from './templeTypes.ts';
 import type { Pose, Reply, Say, SomeFish } from './talkTypes.ts';
+import type { TempleRules } from './templeTypes.ts';
 import type { RaftmarketRules, StopclockRules, WeighhouseRules } from './tradeTypes.ts';
 import type { ArchesRules, DawdlerRules } from './wanderTypes.ts';
 
