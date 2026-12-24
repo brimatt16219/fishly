@@ -417,10 +417,6 @@ export class FishingHost {
     this.letGo();
     this.reset();
     const { content, send } = this.options;
-    if (this.options.bagFull?.()) {
-      send({ type: 'refused', reason: BAG_FULL });
-      return;
-    }
     const held = this.options.held?.();
     if (held) {
       send({ type: 'refused', reason: held });
@@ -438,6 +434,10 @@ export class FishingHost {
       this.after(content.cast.flightSeconds * 1000, () =>
         send({ type: 'refused', reason: post() }),
       );
+      return;
+    }
+    if (this.options.bagFull?.()) {
+      send({ type: 'refused', reason: BAG_FULL });
       return;
     }
     const water = this.options.waterAt(spot.x, spot.z, { x, z }, power);

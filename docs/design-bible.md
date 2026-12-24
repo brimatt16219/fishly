@@ -1055,12 +1055,14 @@ Fisch's level 1,000 is estimated at hundreds of hours, so this is the same order
 | 10    | Lashings             | Lamplighter | 3,270  | 4,930  | 4,390               | 7,010            |
 | 10    | Kettle Rock          | Lamplighter | 2,990  | 4,850  | 4,060               | 6,570            |
 | 20    | Mothwick Wood        | Stairwright | 5,340  | 7,000  | 7,330               | 9,690            |
+| 20    | Seven Alone          | Stairwright | 5,260  | 7,350  | 7,010               | 9,650            |
 | 20    | Long Legs            | Stairwright | 5,050  | 6,400  | 6,930               | 8,940            |
 | 20    | Drizzle End          | Stairwright | 5,040  | 6,050  | 6,570               | 7,670            |
 | 20    | The Snuffed Light    | Stairwright | 4,910  | 6,200  | 6,580               | 8,130            |
 | 20    | The open sea         | Stairwright | 4,760  | 6,440  | 6,820               | 9,320            |
 | 20    | The Scullery         | Stairwright | 5,030  | 7,270  | 6,570               | 9,210            |
 | 20    | The Whistling Arches | Stairwright | 4,370  | 7,260  | 6,070               | 9,920            |
+| 20    | Toadstools           | Stairwright | 3,990  | 6,090  | 6,040               | 10,110           |
 | 20    | Coral Steps          | Stairwright | 3,890  | 6,280  | 5,510               | 9,250            |
 | 20    | The Dawdler          | Stairwright | 3,840  | 6,240  | 5,730               | 9,910            |
 | 20    | Windfall Orchard     | Stairwright | 3,830  | 6,300  | 5,230               | 8,610            |
@@ -1068,11 +1070,13 @@ Fisch's level 1,000 is estimated at hundreds of hours, so this is the same order
 | 20    | Kettle Rock          | Stairwright | 3,410  | 5,370  | 4,720               | 7,360            |
 | 30    | Mothwick Wood        | Reefheart   | 7,930  | 8,520  | 11,020              | 11,530           |
 | 30    | The open sea         | Reefheart   | 7,780  | 7,860  | 11,340              | 11,160           |
+| 30    | Seven Alone          | Reefheart   | 7,790  | 8,840  | 10,550              | 11,520           |
 | 30    | Long Legs            | Reefheart   | 7,560  | 8,000  | 10,420              | 10,740           |
 | 30    | Quarterholm          | Reefheart   | 7,530  | 8,970  | 9,910               | 11,610           |
 | 30    | Raftmarket           | Reefheart   | 6,780  | 9,810  | 9,170               | 12,700           |
 | 30    | The Scullery         | Reefheart   | 7,470  | 8,770  | 9,750               | 10,960           |
 | 30    | The Whistling Arches | Reefheart   | 6,530  | 8,810  | 9,280               | 12,030           |
+| 30    | Toadstools           | Reefheart   | 5,950  | 7,610  | 9,150               | 12,020           |
 | 30    | Coral Steps          | Reefheart   | 5,800  | 7,620  | 8,380               | 11,170           |
 | 30    | Lashings             | Reefheart   | 5,670  | 7,160  | 7,750               | 9,550            |
 | 30    | The Dawdler          | Reefheart   | 5,600  | 7,610  | 8,670               | 11,890           |
@@ -1891,7 +1895,7 @@ Proposed (task 5.19): the first of the four late areas, and the example for the 
 Proposed (tasks 5.73.1, 5.73.2 and the marks of 5.73.7). Every name is a placeholder. Both places are near home and ask for no level, and their fish are on the page of the Midway Isles.
 
 - **Seven Alone.** Seven rocks of sand in a ring, a palm and a castaway to each. Each is sure to be the only one, and too polite to say otherwise. A letter goes from rock to rock by rod: a cast that comes down in the net beside the next rock delivers it, and the player turns towards the net by themselves as they wind up. Whoever has had a letter lays a plank back, so the way round opens with the post. After the seventh there is a raft in the middle, a table and strings of lights, and all seven stand round it. Planks and supper are each player's own and stay for good. From the first letter on the quest cannot be given up, as one may be standing behind a plank. The secret is behind the captain's leaves: a sound boat with seven seats.
-- **Toadstools.** A ring of eight caps over a bog that is lit from below, let by toads. Six of them go down by 10 cm every 4 seconds under whoever keeps still, 14 steps in all, and up again at 0.8 seconds a step while nobody does. One bog is three waters by how far down one is: the shade of the caps, the half-light from the fifth step, and down by the light from the twelfth. The room keeps the caps, the same for everybody, and says only which has turned and when. The secret, a door, shows only from the lowest steps of one cap.
+- **Toadstools.** A ring of eight caps over a bog that is lit from below, let by toads. Six of them go down by 10 cm every 4 seconds under whoever keeps still, 14 steps in all, and up again at 0.8 seconds a step while nobody does. One bog is three waters by how far down one is: the shade of the caps, the half-light from the fifth step, and down by the light from the twelfth, where bites come after 75% of the wait. The room keeps the caps, the same for everybody, and says only which has turned and when. The secret, a door, shows only from the lowest steps of one cap.
 - **The sea marks.** A post, a doorframe, a stone nose, a chain that goes up, a chair on a rock, six steps down, a signpost and a tap that has been left running. Within 14 m of one its fish is 14 times likelier beside the others of its rarity, that rarity at most 1.4 times likelier and never past its ceiling, and bites come after 85% of the wait. What is said of a mark hints at its fish and never names it. They are on no chart. On nights of fog somebody sits on the chair with a light, and is gone once a boat is within 11 m.
 
 ### Swelter
