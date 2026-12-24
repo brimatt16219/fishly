@@ -60,6 +60,8 @@ export class TownSide {
   private readonly options: TownSideOptions;
   /** The town the player's bed is in, as the room has it. */
   private bed: string | null = null;
+  /** Where it was before the player asked for another, until the room has answered. */
+  private bedBefore: string | null = null;
   /** They have lain down, and the room has yet to say so. */
   private isLying = false;
 
@@ -80,6 +82,7 @@ export class TownSide {
       use: () => {
         if (!this.options.mayRest()) return;
         this.isLying = true;
+        this.bedBefore = this.bed;
         this.options.dark(SLEEPS);
         this.options.ask({ type: 'sleep', town });
       },
@@ -108,6 +111,7 @@ export class TownSide {
       }
       case 'refused':
         this.isLying = false;
+        this.bed = this.bedBefore;
         say(PROBLEMS[message.problem]);
         break;
     }
@@ -132,6 +136,8 @@ export class TownSide {
       label: 'A bed, please',
       say: () => {
         this.options.ask({ type: 'sleep', town });
+        this.bedBefore = this.bed;
+        this.bed = town;
         return { lines: [gives, BEGINS] };
       },
     };

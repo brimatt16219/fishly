@@ -33,8 +33,8 @@ const DOORS = {
   harbourLane: to(22.8, -21.7, LAWN),
   /** The cottage over the lane from the aquarium. */
   cottage: to(16.7, -34.8, LAWN),
-  /** The tall house and the narrow one on the path to the beach. */
-  beachPath: to(-1.1, -26.5, LAWN),
+  /** The Spare Blanket, where three have a bed, and the bakery beside it, on the path to the beach. */
+  inn: to(-1.1, -26.5, LAWN),
   bakery: to(2.2, -33.8, LAWN),
 } as const;
 
@@ -48,8 +48,11 @@ const HARBOUR_LANE = [
   to(20.2, 1),
 ] as const;
 
-/** Where two sit with one net between them, on the shore before the harbourmaster's hut. */
-const NET = { left: to(12.4, 5.6), right: to(15.2, 5.9) } as const;
+/** On from there along the harbour road. */
+const GREEN_WAY = [to(19.4, 0.2), to(16, -0.9), to(12.4, -0.8)] as const;
+
+/** Where two sit with one net between them, on the green between the old quay and the harbourmaster's hut. */
+const NET = { left: to(8.3, 1.5), right: to(11.2, 1.8) } as const;
 
 const LAUNDRY_WAY = [to(-0.6, -25), to(-1.4, -23.6), to(-5.6, -23.8), to(-7.3, -25.2)] as const;
 const DOCK_WAY = [to(20.7, 6.6), to(21, 8.6, DECK)] as const;
@@ -122,7 +125,7 @@ export const WALKERS: readonly Walker[] = [
       shoeStyle: 'boots',
     }),
     day: [
-      { from: 0, there: [DOORS.beachPath], away: true },
+      { from: 0, there: [DOORS.inn], away: true },
       {
         from: 6.6,
         there: [to(0.4, -26), to(1.2, -20.4), to(5, -17.4), to(9.4, -17.2)],
@@ -143,7 +146,7 @@ export const WALKERS: readonly Walker[] = [
       },
       {
         from: 18.2,
-        there: [to(5, -17.4), to(1.2, -20.4), to(0.4, -26), DOORS.beachPath],
+        there: [to(5, -17.4), to(1.2, -20.4), to(0.4, -26), DOORS.inn],
         with: 'broom',
         away: true,
       },
@@ -173,12 +176,12 @@ export const WALKERS: readonly Walker[] = [
       { from: 0, there: [DOORS.cottage], away: true },
       {
         from: 7,
-        there: [...HARBOUR_LANE, to(19.2, 5.4), to(17.6, 5.6), to(13.4, 5.7), NET.left],
-        rests: { act: 'mend', turn: 74, with: 'net' },
+        there: [...HARBOUR_LANE, ...GREEN_WAY, to(8.3, -1.6), NET.left],
+        rests: { act: 'mend', turn: 84, with: 'net' },
       },
       {
         from: 18.6,
-        there: [to(13.4, 5.7), to(17.6, 5.6), to(19.2, 5.4), ...back(HARBOUR_LANE), DOORS.cottage],
+        there: [to(8.3, -1.6), ...back(GREEN_WAY), ...back(HARBOUR_LANE), DOORS.cottage],
         away: true,
       },
     ],
@@ -205,12 +208,12 @@ export const WALKERS: readonly Walker[] = [
       { from: 0, there: [DOORS.harbourLane], away: true },
       {
         from: 7.4,
-        there: [...HARBOUR_LANE.slice(1), to(19.2, 5.4), to(17.6, 5.6), NET.right],
-        rests: { act: 'mend', turn: -106, with: 'net' },
+        there: [...HARBOUR_LANE.slice(1), ...GREEN_WAY, NET.right],
+        rests: { act: 'mend', turn: -96, with: 'net' },
       },
       {
         from: 18.3,
-        there: [to(17.6, 5.6), to(19.2, 5.4), ...back(HARBOUR_LANE.slice(1)), DOORS.harbourLane],
+        there: [...back(GREEN_WAY), ...back(HARBOUR_LANE.slice(1)), DOORS.harbourLane],
         away: true,
       },
     ],
@@ -235,7 +238,7 @@ export const WALKERS: readonly Walker[] = [
       shoeStyle: 'barefoot',
     }),
     day: [
-      { from: 0, there: [DOORS.beachPath], away: true },
+      { from: 0, there: [DOORS.inn], away: true },
       {
         from: 8,
         there: [to(0.4, -25), to(1.2, -20.4), to(1.6, -18)],
@@ -248,7 +251,7 @@ export const WALKERS: readonly Walker[] = [
       },
       {
         from: 18.8,
-        there: [to(1.2, -20.4), to(0.4, -25), DOORS.beachPath],
+        there: [to(1.2, -20.4), to(0.4, -25), DOORS.inn],
         away: true,
       },
     ],
@@ -310,7 +313,7 @@ export const WALKERS: readonly Walker[] = [
     ],
   },
   {
-    // Hangs out the washing in the morning, and has it in again before the dew.
+    // Hangs out the sheets of the inn in the morning, four pairs of them, and has them in before the dew.
     id: 'laundress',
     town: 'lanternquay',
     speed: 1.1,
@@ -330,7 +333,7 @@ export const WALKERS: readonly Walker[] = [
       neck: 'none',
     }),
     day: [
-      { from: 0, there: [DOORS.beachPath], away: true },
+      { from: 0, there: [DOORS.inn], away: true },
       ...[
         { from: 8.4, home: 11.6 },
         { from: 15.8, home: 17.9 },
@@ -350,7 +353,7 @@ export const WALKERS: readonly Walker[] = [
         },
         {
           from: home,
-          there: [...back(LAUNDRY_WAY), DOORS.beachPath],
+          there: [...back(LAUNDRY_WAY), DOORS.inn],
           with: 'basket' as const,
           away: true as const,
         },

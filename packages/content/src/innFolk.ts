@@ -12,11 +12,11 @@ export const INN_FOLK: readonly Townsperson[] = [
     name: 'Bettany Cope',
     role: 'Innkeeper',
     area: 'lanternquay',
-    // Beside the door of the Spare Blanket, on the harbour lane, a blanket over her arm.
-    x: 22.4,
+    // Beside the door of the Spare Blanket, on the path to the beach, with an armful of blankets.
+    x: -0.8,
     y: LAWN,
-    z: -14.6,
-    turn: -90,
+    z: -28.5,
+    turn: 90,
     reach: 2.2,
     greeting: 'There is always a bed.',
     lines: [

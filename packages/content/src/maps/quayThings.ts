@@ -20,8 +20,8 @@ export const QUAY_THINGS: readonly Row[] = [
   ['lane-grate', 9.5, LAWN, -15.6, 2],
   // The mailbox and the board of jobs by the boat dock (task 5.107).
   ...postThings('lanternquay'),
-  // The sign of the Spare Blanket, over the door of the tall house on the harbour lane.
-  ['inn-sign', 23.6, LAWN, -15.6, -90],
+  // The sign of the Spare Blanket, beside the door of the tall house on the path to the beach.
+  ['inn-sign', -1.78, LAWN, -27.5, 90],
 ];
 
 /** How much of its box each of them blocks. */
