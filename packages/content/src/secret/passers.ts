@@ -1,0 +1,75 @@
+import { GREAT_WATERS } from '../fish/greatFish.ts';
+import { POT_LUCK_WATERS } from '../fish/potLuck.ts';
+import { ISLETS } from '../maps/islets.ts';
+import type { PasserOdds } from '../passerTypes.ts';
+
+const every = (waters: readonly { id: string }[], why: string): Record<string, string> =>
+  Object.fromEntries(waters.map(({ id }) => [id, why]));
+
+/**
+ * How many fish one sees, when, and what a cast beside one is worth. First-pass
+ * numbers. Server only: a page is told of those near it, and what it draws.
+ *
+ * It is an extra and no more. A cast beside one draws its kind and no rarity, and
+ * the little that the wait is shorter pays for the looking (`pnpm places seen`).
+ */
+export const PASSER_ODDS: PasserOdds = {
+  without: {
+    skyglass: 'Its fish are all seen before the cast, by a rule of their own.',
+    'dart-shadow': 'One of the shadows of Skyglass Flats.',
+    'leaf-shadow': 'One of the shadows of Skyglass Flats.',
+    'kite-shadow': 'One of the shadows of Skyglass Flats.',
+    'rolling-boil': 'It boils for forty seconds, and nothing shows through that.',
+    'red-cracks': 'A crust lies over it, and a crack is open for a minute.',
+    'the-grin': 'A crust lies over it, and it is open for a minute.',
+    'stirred-water': 'The Dawdler has just put its feet there, and it is mud.',
+    'shell-pond': 'It is carried about on a back, and is hardly wider than a fish.',
+    'cup-wake': 'It is the wake of a cup, and goes where the cup goes.',
+    'odd-day': 'One fish at a time is in it, while a lid is open.',
+    'level-water': 'It is there for ten minutes, for whoever has paid the scales.',
+    'flooded-kitchen': 'The bell empties it, and nothing may lie about on the floor.',
+    homelight: 'It is the light of a window, for whoever saw somebody home.',
+    'dream-sea': 'Every player has a dream of their own there.',
+    'dream-snow': 'Every player has a dream of their own there.',
+    'dream-supper': 'Every player has a dream of their own there.',
+    'dream-night': 'Every player has a dream of their own there.',
+    'low-cloud': 'The bait hangs from a kite, and what comes to it comes out of the cloud.',
+    'open-air': 'There is nothing there to swim in.',
+    'high-air': 'There is nothing there to swim in.',
+    'breath-dew': 'It is dew, a hand deep, between one breath and the next.',
+    'bed-pool': 'One kind of fish lives in it.',
+    'sootpoppy-pool': 'What comes to a flower comes once.',
+    'wickbell-pool': 'What comes to a flower comes once.',
+    'cinderposy-pool': 'What comes to a flower comes once.',
+    'kindlecrown-pool': 'What comes to a flower comes once.',
+    ...every(POT_LUCK_WATERS, 'What comes up in a trap lies deeper than anybody sees.'),
+    ...every(GREAT_WATERS, 'A great fish shows itself (`hunts.ts`).'),
+  },
+  about: { usual: 2.4, least: 1, most: 3 },
+  stir: {
+    time: { dawn: 1.25, dusk: 1.25, night: 0.9 },
+    weather: { rain: 1.15, fog: 1.1, wind: 0.8, storm: 0.55 },
+    season: { spring: 1.1, winter: 0.85 },
+  },
+  great: 0.07,
+  schools: {
+    fry: { share: 1, least: 7, most: 15 },
+    fish: { share: 0.4, least: 5, most: 8 },
+  },
+  haunts: {
+    fry: ['shade', 'fall', 'edge'],
+    fish: ['open', 'fall'],
+    ribbon: ['shade', 'edge'],
+    round: ['edge'],
+    great: ['open'],
+  },
+  lasts: { least: 150, most: 330 },
+  rest: { least: 12, most: 35 },
+  told: 62,
+  boat: 3,
+  draw: 4,
+  wait: 0.85,
+  greatGives: { luck: 1.5, giants: 8 },
+  greatFrom: { kg: 5, most: 4 },
+  falls: ISLETS.flatMap(({ falls = [] }) => falls.map(({ x, z, out }) => ({ x, z: z + out }))),
+};

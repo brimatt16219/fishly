@@ -41,6 +41,7 @@ import {
   type MistRules,
   NOTICES,
   PASSAGES,
+  PASSERS,
   PAST_FOLK,
   type Place,
   PUZZLES,
@@ -119,6 +120,7 @@ import {
   mistsOf,
   type Noticed,
   openWays,
+  outlineRule,
   type Pose,
   placeAt,
   placeIsOpen,
@@ -208,7 +210,6 @@ import { FishPortraits, PORTRAIT_HEIGHT, PORTRAIT_WIDTH, SMALL } from './fish/Fi
 import { HeldFish, hangFrom, holdSeconds, shownScale } from './fish/HeldFish';
 import { PortraitShelf } from './fish/PortraitShelf';
 import { StandBy } from './fish/StandBy';
-import { Shoal } from './fish/shoal';
 import { type Rgb, silhouette } from './fish/sprite';
 import { auraOf, shineAt, sparkColors } from './fish/variant';
 import { AimMark } from './fishing/AimMark';
@@ -245,6 +246,7 @@ import { devKey } from './online/devKey';
 import { reportPageErrors } from './online/errorReports';
 import { turnBetween } from './online/Glide';
 import { OtherPlayers } from './online/OtherPlayers';
+import { Passers } from './passers/Passers';
 import {
   chooseQuality,
   extraLights,
@@ -326,7 +328,7 @@ import { Lookout } from './view/Lookout';
 import { Views } from './view/Views';
 import { WideView } from './view/WideView';
 import { coolLava, ringLava } from './water/Lava';
-import { carryPool, isLava, poolLevel } from './water/level';
+import { carryPool, isLamp, isLava, poolLevel } from './water/level';
 import { ripplePool, runPools } from './water/Pools';
 import { Water } from './water/Water';
 import { waveHeight } from './water/waves';
@@ -436,6 +438,10 @@ const STEP_SECONDS = 0.7;
 /** How much of a stride is left to somebody going softly, and seconds they are told of it. */
 const SOFTLY = 0.5;
 const SOFTLY_NOTE_SECONDS = 6;
+/** Once in a browser it is said what the shapes in the water are, for this long, and so often in a visit that one turned. */
+const PASSERS_STORE = 'fishly.told.passers';
+const PASSERS_NOTE_SECONDS = 7;
+const TURNED_NOTES = 3;
 /** How quickly a player turns with the shadow they aim at. */
 const AIM_TURNS = 7;
 /** Nothing to point to. */
@@ -747,7 +753,22 @@ async function start(): Promise<void> {
     sound: (name, x, z, note) => sound.playAt(name, x, z, note === undefined ? {} : { note }),
     say: (words, lasts) => say(words, lasts),
   });
-  scene.add(seaShoals.group, seaFinds.group, driftingLight.group, buoys.group, midway.group);
+  /** Fish one can see, in every water, as the room says. */
+  const passers = new Passers({
+    poolAt: poolLevel,
+    isLava,
+    isLamp,
+    ripple: (x, z) => ripple(x, z),
+    flick: (x, z) => splashes.burst(x, z, 3, 0.55),
+  });
+  scene.add(
+    passers.group,
+    seaShoals.group,
+    seaFinds.group,
+    driftingLight.group,
+    buoys.group,
+    midway.group,
+  );
   scene.add(quarterholm.group);
   /** What quests put in the world for this player, and the stones of the puzzles. The gallery has none. */
   const questThings = world
@@ -1147,6 +1168,9 @@ async function start(): Promise<void> {
   /** Whether the player's own lamp burns in the hold, as the room has it. */
   let holdLit = true;
   let toldSoftly = false;
+  /** Whether this browser has been told what the shapes in the water are, and how often a player was told that one turned. */
+  let toldOfPassers = readStored(PASSERS_STORE) !== null;
+  let toldItTurned = 0;
   const outside = scene.background;
   const dark = new THREE.Color(PALETTE.deepWater).multiplyScalar(0.12);
   if (hunts) pipeline.unreflected.push(hunts.light);
@@ -1165,29 +1189,6 @@ async function start(): Promise<void> {
   document.body.append(touch.element, menu.element);
   const labels = gallery ? new GalleryLabels(gallery.labels) : undefined;
   if (labels) document.body.append(labels.element);
-  // Test shoals: a group of small fish, and one big fish on its own.
-  const shoals = [
-    new Shoal({
-      seed: 11,
-      count: 11,
-      fishLength: 0.55,
-      homeX: -3,
-      homeZ: 31,
-      roam: 6,
-      spread: 3.2,
-      speed: 0.7,
-    }),
-    new Shoal({
-      seed: 5,
-      count: 1,
-      fishLength: 1.9,
-      homeX: 9,
-      homeZ: 34,
-      roam: 8,
-      spread: 0,
-      speed: 0.45,
-    }),
-  ];
   const cardElement = document.getElementById('catch');
   if (!cardElement) throw new Error('Missing #catch element');
   const card = new CatchCard(cardElement);
@@ -1436,6 +1437,7 @@ async function start(): Promise<void> {
   // The sea is not in its own reflection, and neither is the stand-in shadow.
   pipeline.unreflected.push(
     water.mesh,
+    passers.group,
     blobShadow,
     ...(fen?.unmirrored ?? []),
     ...(skyglass?.unmirrored ?? []),
@@ -1679,7 +1681,7 @@ async function start(): Promise<void> {
         sky,
         card,
         portraits,
-        shoals,
+        passers,
         wind,
         splashes,
         sparks,
@@ -1885,6 +1887,7 @@ async function start(): Promise<void> {
         child !== dawdler?.group &&
         child !== raft?.group &&
         child !== seaShoals.group &&
+        child !== passers.group &&
         child !== seaFinds.group &&
         // Mist, light and the village as it was: a bobber falls through all of it.
         child !== driftingLight.group &&
@@ -4128,6 +4131,7 @@ async function start(): Promise<void> {
     boats.cutAway(undefined);
     boats.clear();
     seaShoals.clear();
+    passers.forget();
     driftingLight.clear();
     seaFinds.clear();
     buoys.clear();
@@ -4292,6 +4296,7 @@ async function start(): Promise<void> {
       holdLit = message.lit;
     },
     trap: (message) => trapDesk.hearTrap(message),
+    passers: (message) => passers.hear(message),
     midway: (message) => midway.hear(message, player.position),
     ember: (message) => ember.hear(message),
     hazard: (message) => hazardDesk.receive(message),
@@ -4858,6 +4863,11 @@ async function start(): Promise<void> {
         bringLineIn(true);
       },
       note: say,
+      beside: (kind) => {
+        // A great one is worth a word every time.
+        if (kind !== 'great' && ++toldItTurned > TURNED_NOTES) return;
+        say(outlineRule(PASSERS, kind).turns);
+      },
       standing: (rodId, standing) => {
         if (rodId) {
           const rod = RODS.find((entry) => entry.id === rodId);
@@ -5311,7 +5321,17 @@ async function start(): Promise<void> {
       const height = aimGround ?? waveHeight(spot.x, spot.z, seconds);
       const says = skyglass?.covers(spot.x, spot.z)
         ? skyglass.shadows.castSays(spot.x, spot.z)
-        : undefined;
+        : aimOpen && passers.beside(spot.x, spot.z, CAST_RULES.flightSeconds)
+          ? 'takes'
+          : undefined;
+      if (says === 'takes' && !toldOfPassers && !skyglass?.near && noteElement.hidden) {
+        toldOfPassers = true;
+        writeStored(PASSERS_STORE, 'yes');
+        say(
+          'Fish swim there. Cast beside one, and its kind is likelier to bite.',
+          PASSERS_NOTE_SECONDS,
+        );
+      }
       const level = says ? Math.max(height, FLATS.water) : height;
       aim.show(spot.x, level + 0.06, spot.z, aimOpen, says);
     } else {
@@ -6497,9 +6517,15 @@ async function start(): Promise<void> {
       }
       if (world) castNearView(world.cells, rig.camera);
     }
-    for (const shoal of shoals) shoal.update(seconds);
-    const swimming = seaShoals.shadows(player.position.x, player.position.z);
-    water.setFishShadows(swimming.length > 0 ? swimming : shoals.flatMap((shoal) => shoal.fish));
+    passers.update({
+      camera: rig.camera,
+      pixelsPerMetre: rig.pixelsPerMetre,
+      dark: sky.dark,
+      delta,
+      walkers: crew.aboard ? [...others.ashore()] : [player.position, ...others.ashore()],
+      bobbers: afloat(),
+      shoal: seaShoals.shadows(player.position.x, player.position.z),
+    });
     water.update(rig.focus, seconds);
     runPools(seconds);
     // Whatever floats in lava lies in a dark patch it has cooled, which grows from the moment it lands.

@@ -80,6 +80,7 @@ The book reveals a fish's conditions and odds as a player masters it, so those f
 | `src/calderaQuests.ts`      | Its quests, the chimes, its hidden places and titles                                                    |
 | `src/isles.ts`              | What the small places do by the hour of the day: the boil, the closing hand, the beam                   |
 | `src/shadows.ts`            | The shadows of Skyglass Flats: the kinds, what each sees and minds. How many is in `secret/shadows.ts`  |
+| `src/passers.ts`            | Fish one can see in every other water: the five outlines. How many is in `secret/passers.ts`            |
 | `src/insides/`              | Rooms under the ground and behind doors, with the people, quests and secrets that belong to them        |
 | `src/cups.ts`               | The cups that float down Coral Steps: their two ways, how fast, and the water beside them               |
 | `src/hold.ts`               | The Low Hold: its key, its hatch and ladder, and its two waters by a player's lamp                      |
@@ -289,6 +290,17 @@ In development `fishly.connection.changeClock({ quest: '<id>', step: 1 })` puts 
 ## Adding an emote or a seat
 
 Emotes, seats and the numbers of friends and trading are in `src/social.ts`. An emote also needs its poses in `apps/client/src/character/emotes.ts` and a picture in `apps/client/src/ui/emotePictures.ts`; a test asks for both. Every bench in a layout seats two by itself. A dock's edge is listed with its height and the way it faces: water below, boards behind.
+
+## Fish one can see
+
+Outlines swim about in every water, alone or in schools, two or three about each player (`apps/server/src/room/Passers.ts`). There is nothing to add for a new water or a new fish:
+
+- **Which outline a fish is** follows from its look and weight (`outlineOf` in `packages/shared/src/passers.ts`): small fry, a fair-sized fish, a ribbon, a broad round one. The heaviest of a water's Rare fish and rarer are its **great** ones besides. `kindsOf` sorts a water's fish so that no outline is ever one fish alone. `node packages/content/src/check.ts` checks the numbers and a test every water.
+- **A water that should have none** goes into `without` in `src/secret/passers.ts`, with the reason: one that is there for a moment, one that is carried about, one that lies over cloud.
+- **How many, when and how long,** what the hour, weather and season do, where each likes to be, and what a cast beside one is worth are in the same file. After changing `draw`, `wait` or `greatGives`, run `pnpm places seen`: to cast beside one always should bring within about 5% of never doing so.
+- **The rule that must hold:** a page is told what it draws and no more. No fish is chosen for an outline, so none can be told; how long one stays, and when a bobber will be taken, is never sent.
+
+Whatever hunts or calls them asks the room's `passers`: `near(x, z, now, within)` gives every fish near a spot that no line has, the nearest first, with its outline and its water; `take(id, fish)` takes one out for good, and is false if somebody was quicker; `call(x, z, now, { kind, count, lasts })` brings a school to a spot; `scare(x, z, within, now)` sends off what is there. The page's `Passers.near` has the same fish in the same places, to aim by. What a caught one is has to be rolled by the room, as for a cast, with `seen` set to its outline (`catchTable`).
 
 ## Adding a hunt
 

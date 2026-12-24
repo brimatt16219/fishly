@@ -461,6 +461,20 @@ export {
 } from './note.ts';
 export * from './orchard.ts';
 export {
+  isBeside,
+  kindsOf,
+  lengthOf,
+  memberAt,
+  outlineOf,
+  outlineRule,
+  outlineShares,
+  type Passer,
+  type PasserSeen,
+  type PassersMessage,
+  passerAt,
+  type SwimsAt,
+} from './passers.ts';
+export {
   type ActRequest,
   type FriendView,
   hallSeats,

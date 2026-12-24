@@ -116,8 +116,6 @@ export interface RoomPool {
   glow: { rim: number; deep: number; light: number };
   /** Where its light falls on the room, round the room's middle. */
   shines?: readonly { x: number; y: number; z: number }[];
-  /** Dark shapes that swim in it, for looks. */
-  shapes?: number;
   /** What water it is, and how it looks, follows from what its player has whispered (`dreams.ts`). */
   dreamt?: true;
 }

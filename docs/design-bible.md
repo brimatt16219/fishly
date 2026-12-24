@@ -45,7 +45,7 @@ Fishly is a free online fishing game that runs in the browser on desktop and pho
 | Failure         | Any fish can be lost if reel progress runs out. Common and Uncommon fish are the easiest to land                                                                                           |
 | Clean catch     | Forgives a moment outside the bar: about a third of a second on the quickest fish, more in a long fight                                                                                    |
 | Fight shape     | A fish moves the same from the first second of a fight to the last. Its stamina sets how long the fight is                                                                                 |
-| Visible fish    | Shoals and big fish show as shadows in the water                                                                                                                                           |
+| Visible fish    | Outlines swim about in every water, alone and in schools, and a cast beside one makes its kind likelier. Several fish share each outline                                                   |
 | Information     | The book reveals a fish's conditions and odds as the player masters it                                                                                                                     |
 | Hidden facts    | Where, when and how often a fish bites, and how it fights, stay on the server and out of the files a browser downloads                                                                     |
 | Fish style      | Stranger with rarity: Common fish are plausible fish with invented names, and the rarer a fish, the more it shows the touch of the gods                                                    |
@@ -135,7 +135,7 @@ Use these to settle arguments about features.
 ## 4. Core loop
 
 1. **Prepare.** Choose a spot, a rod, bait and charms, and a time or weather. The collection book shows what lives where.
-2. **Look.** Shoals drift as dark shapes. A larger shadow means something rare. Casting onto a shadow raises the odds of that fish.
+2. **Look.** Fish swim by as dark shapes, alone and in schools. A larger shape means something rarer. A cast beside one makes its kind likelier ("Fish one can see", below).
 3. **Cast.** Hold to charge, release to throw. The player faces where they want the line to go; a ring on the water shows where it will land and turns red over ground. A longer hold throws farther, and the water the bobber lands in decides which fish can bite.
 4. **Wait.** The bobber sits until a bite. Rod and bait shorten the wait. It may twitch once or twice first: a nibble, which is not the bite. Pressing during the wait, nibble or not, pulls the line in empty.
 5. **Hook.** The bobber goes under with a splash and a mark shows over it. The player presses to set the hook, and a fish that is not hooked in time leaves. The bite gives a tell: the size of the splash says how heavy the fish is, and the bobber moves the way that fish fights. Neither says how rare it is.
@@ -143,6 +143,20 @@ Use these to settle arguments about features.
 7. **Reveal.** Species, weight, variant, and whether it is new to the book. A fish that gets away is never named.
 8. **Decide.** Sell it, keep it for the aquarium, use it for crafting, trade it, or offer it at a shrine.
 9. **Upgrade.** Rods, boats, tanks, enchants, access to the next area.
+
+### Fish one can see (task 5.44)
+
+Decided: outlines swim in every water for a few minutes, alone or in schools of 5 to 15; an outline is shared by several fish, none is chosen before the cast, and Skyglass Flats stays something of its own, where all fish are seen and stalked. Elsewhere it is an extra: whoever casts where they stand fishes exactly as well as before. The numbers are proposed.
+
+- **Five outlines,** by what one would see from above: small fry, always in a school of 7 to 15; a fair-sized fish, alone or 5 to 8 together; a long, thin one; a broad, round one; and now and then a **great dark shape** almost four metres long, about one in fourteen of those that come. In each water every outline stands for two fish or more. The great one stands for the heaviest of its Rare fish and rarer.
+- **Two or three about each player,** a few more for a crowd, each for two and a half to five and a half minutes. Dawn, dusk, rain, fog and spring bring more; wind, storms, night and winter fewer. Which come follows from what bites at that hour, so a player who watches learns when eels are about. Small fry like the shade of a dock, the foot of a fall and the shore; a great one keeps to open water.
+- **A cast beside one** makes the fish of that outline four times as likely beside the others of their rarity, and no rarity likelier, so it is a choice of a fish and not of a price. The bite comes after 0.85 of the wait, which pays for walking to it; it never adds up with a shoal or a light. A great one also brings luck of 1.5 times, inside the limit of 2 times for all luck of the moment, and makes a Giant eight times as likely.
+- **One fish turns to the bobber** and is that line's alone. A single one belongs to whoever tempted it first; a school has a fish for everybody, one fewer with each bite, and breaks up when two are left. Pulled in before the bite, it goes back. What bites may still be another fish: the outline makes a kind likelier, never certain.
+- **They notice things.** A boat under way sends them down, and so does a great fish of a hunt. A school parts round whoever wades into it and round a bobber, and closes behind.
+- **None** in the waters that are there for a moment, are carried about or lie over cloud; the list with its reasons is in `packages/content/src/secret/passers.ts`. Lava has them.
+- **Learning it:** the ring that shows where a cast lands grows green beside one, and the first time a line says why. Old Bascombe has a word on it. The book says with a fish's hours what it looks like in the water.
+
+`pnpm places seen` plays every place by somebody who never casts beside one, half of the time and always. Always brings between 4.5% fewer and 4% more coins, and between 6% fewer and 1% more XP; only in Windfall Orchard, where it means leaving the fallen fruit, is it worse. The other tables of section 7 are of casts beside none.
 
 Proposed timings for an active player:
 

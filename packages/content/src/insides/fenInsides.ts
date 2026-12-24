@@ -123,7 +123,6 @@ export const FEN_INSIDES: readonly Inside[] = [
               { x: 5, y: 3.4, z: -2.6 },
               { x: -3.5, y: 3.4, z: 2.6 },
             ],
-            shapes: 6,
           },
         ],
         walkways: [['kitchen-flight', -2.6, FLOOR, -3, 0]],
@@ -262,7 +261,6 @@ export const FEN_INSIDES: readonly Inside[] = [
               { x: 0, y: 1.6, z: -4.2 },
               { x: 0, y: 1.6, z: 4.8 },
             ],
-            shapes: 4,
           },
         ],
         things: [

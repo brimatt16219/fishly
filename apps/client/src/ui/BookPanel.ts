@@ -9,6 +9,7 @@ import {
   type FishSpecies,
   GREAT_PAGE,
   ORCHARD,
+  PASSERS,
   RARITIES,
   TITLES,
   VARIANTS,
@@ -144,6 +145,11 @@ export function entryLines(entry: BookEntry): string[] {
     lines.push(`In weather: ${either(namesOf(WEATHER.kinds, prefers.weather), 'any')}`);
   } else {
     lines.push(`When it bites best: shown at ${at(reveal.timeAndWeather)} caught`);
+  }
+  if (entry.outlines) {
+    const names = PASSERS.outlines.filter(({ id }) => entry.outlines?.includes(id));
+    const [first, ...more] = names.map(({ name }) => name);
+    lines.push(`In the water it looks like ${either([first ?? '', ...more], '')}`);
   }
   if (prefers?.season && prefers.bait) {
     const liked = BAITS.filter((bait) => prefers.bait?.includes(bait.id)).map((bait) => bait.name);

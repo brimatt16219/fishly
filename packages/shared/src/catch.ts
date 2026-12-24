@@ -2,6 +2,7 @@ import type {
   AreaId,
   FishSpecies,
   FruitId,
+  OutlineId,
   RarityId,
   RodStats,
   Season,
@@ -10,6 +11,7 @@ import type {
 } from '@fishly/content';
 import type { CatchRules, Content, FishSecret } from '@fishly/content/secret';
 import { luckMultiplier, tierChances } from './luck.ts';
+import { kindsOf } from './passers.ts';
 import { stream } from './random.ts';
 import { catchXp, saleValue } from './reward.ts';
 import { weatherKind } from './weather.ts';
@@ -50,6 +52,8 @@ export interface CatchConditions {
     baitStronger?: number;
     xp?: number;
   };
+  /** The outline of a fish that swims by, if the bobber came down beside one (`passers.ts`). */
+  seen?: OutlineId;
   /** Whether the Spirit Bell has the past standing, when three fish of Mistmere Fen bite that never do else. */
   past?: boolean;
   /** The fallen fruit the bobber lies among, in Windfall Orchard. */
@@ -93,6 +97,10 @@ export interface Catch {
  * though a rarity as a whole is never drawn past the ceiling luck has. The
  * other fish are as likely as ever beside each other.
  *
+ * So does an outline that the bobber came down beside: the fish it may be are likelier
+ * beside the others of their rarity, and no rarity is likelier for it. Only a great one
+ * adds a little luck, which counts with all the other luck of the moment.
+ *
  * A species that bites only at some moment is left out at every other, and
  * one whose lightest fish is heavier than the rod's strength is left
  * out before any of this, as if it did not live here. If that leaves
@@ -113,7 +121,8 @@ export function catchTable(content: Content, conditions: CatchConditions): Catch
   if (local.length === 0) return [];
 
   const { effects } = weatherKind(content.weather, conditions.weather);
-  const temporary = (conditions.temporaryLuck ?? 1) * (effects.luck ?? 1);
+  const temporary =
+    (conditions.temporaryLuck ?? 1) * (effects.luck ?? 1) * greatly(content, conditions).luck;
   const luck = luckMultiplier(conditions.rod.luck, temporary, content.rules);
   const tiers = tierChances(content.odds, luck);
 
@@ -130,6 +139,7 @@ export function catchTable(content: Content, conditions: CatchConditions): Catch
     return whole * inSeason(content, species, conditions);
   });
   drawWithBait(content, conditions.bait, conditions.gear?.baitStronger ?? 1, local, parts);
+  drawAsSeen(content, conditions, local, parts);
   const all = parts.reduce((sum, part) => sum + part, 0);
   return local.map((fish, index) => ({ fish, chance: (parts[index] ?? 0) / all }));
 }
@@ -155,7 +165,8 @@ export function rollCatch(
     stream(seed, 'size')(),
     stream(seed, 'weight')(),
     (weatherKind(content.weather, conditions.weather).effects.giants ?? 1) *
-      (conditions.gear?.giants ?? 1),
+      (conditions.gear?.giants ?? 1) *
+      greatly(content, conditions).giants,
     conditions.gear?.heavier,
   );
 
@@ -244,6 +255,37 @@ function drawWithBait(
       if (species.rarity === rarity) parts[i] = (drawn[i] ?? 0) * held;
     });
   }
+}
+
+/** What a great outline adds to a cast beside it, over what every outline does. */
+function greatly(
+  { passerOdds }: Content,
+  { seen }: CatchConditions,
+): { luck: number; giants: number } {
+  return seen === 'great' ? passerOdds.greatGives : { luck: 1, giants: 1 };
+}
+
+/** Raises the parts of the fish that an outline may be, in place. What a rarity has in all stays as it was. */
+function drawAsSeen(
+  content: Content,
+  { seen, area, habitat }: CatchConditions,
+  local: readonly FishSpecies[],
+  parts: number[],
+): void {
+  const kind = seen && kindsOf(content, area, habitat)[seen];
+  if (!kind) return;
+  const sums = new Map<RarityId, { before: number; after: number }>();
+  local.forEach(({ id, rarity }, i) => {
+    const before = parts[i] ?? 0;
+    const after = before * (kind.includes(id) ? content.passerOdds.draw : 1);
+    const sum = sums.get(rarity) ?? { before: 0, after: 0 };
+    sums.set(rarity, { before: sum.before + before, after: sum.after + after });
+    parts[i] = after;
+  });
+  local.forEach(({ rarity }, i) => {
+    const { before, after } = sums.get(rarity) ?? { before: 1, after: 1 };
+    if (after > 0) parts[i] = ((parts[i] ?? 0) * before) / after;
+  });
 }
 
 /** The fish at a point from 0 to 1 along the table's chances laid end to end. */

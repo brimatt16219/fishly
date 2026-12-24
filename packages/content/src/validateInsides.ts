@@ -180,7 +180,7 @@ function checkRoom({ areas, ...content }: Content, room: InsideRoom, problems: s
     checkLook(entry, { ...look, ...later });
   }
   if (room.past) checkLook(entry, { ...look, ...room.past.look });
-  for (const { area, habitat, pool, glow, shapes = 0 } of pools) {
+  for (const { area, habitat, pool, glow } of pools) {
     const waters = areas.find(({ id }) => id === area)?.habitats.map(({ id }) => id) ?? [];
     if (!waters.includes(habitat)) entry.fail(`${show(habitat)} is not a water of ${area}.`);
     const water = shape.pools?.[pool];
@@ -190,7 +190,6 @@ function checkRoom({ areas, ...content }: Content, room: InsideRoom, problems: s
     for (const [name, color] of Object.entries(glow)) entry.color(`glow.${name}`, color);
     // The water is the lamp: brighter at its rim than anything round it.
     if (bright(glow.rim) < 0.55) entry.fail('its water is too dark to be the lamp of the room.');
-    entry.whole('shapes', shapes, 0, 8);
     // Whoever is there as it fills again has to have somewhere to be put.
     if (water?.drains && Object.values(shape.raised ?? {}).every(({ y }) => y <= water.y)) {
       entry.fail('it fills to over its highest floor.');

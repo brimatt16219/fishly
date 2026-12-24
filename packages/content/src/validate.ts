@@ -66,6 +66,7 @@ import { checkHunts, GREAT_AREA } from './validateHunts.ts';
 import { checkInsides } from './validateInsides.ts';
 import { checkLamps } from './validateLamps.ts';
 import { checkLargePlaces } from './validateLarge.ts';
+import { checkPassers } from './validatePassers.ts';
 import { checkReplies, checkSays, checkSomeFish } from './validateSays.ts';
 import { checkSlagwater } from './validateSlagwater.ts';
 import { checkSocial } from './validateSocial.ts';
@@ -112,6 +113,7 @@ export function validate(content: Content): string[] {
   checkLights(content, problems);
   checkQuickWaters(content, problems);
   checkFar(content, problems);
+  checkPassers(content, problems);
   checkInsides(content, problems);
   checkLamps(content, problems);
   checkSlagwater(content, problems);

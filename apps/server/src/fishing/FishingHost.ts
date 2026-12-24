@@ -1,4 +1,13 @@
-import type { AreaId, FruitId, GearGives, Rod, Season, TimeOfDay, Weather } from '@fishly/content';
+import type {
+  AreaId,
+  FruitId,
+  GearGives,
+  OutlineId,
+  Rod,
+  Season,
+  TimeOfDay,
+  Weather,
+} from '@fishly/content';
 import type { Content } from '@fishly/content/secret';
 import {
   type Catch,
@@ -91,6 +100,8 @@ export interface Water {
   /** The fallen fruit it lies among, and the luck that golden fruit brings. */
   fruit?: FruitId;
   temporaryLuck?: number;
+  /** It came down beside a fish that swims by, of this outline, which turns to it. */
+  seen?: OutlineId;
   /** A great fish is what takes the hook here. */
   hunt?: GreatWater;
 }
@@ -434,8 +445,14 @@ export class FishingHost {
     const { stowedAt } = this;
     const pause = stowedAt === undefined ? undefined : this.options.now() - stowedAt;
     this.options.watch?.cast(power, pause);
-    const { habitat, shoal, light } = water;
-    send({ type: 'fishing', habitat, ...(shoal && { shoal }), ...(light && { light }) });
+    const { habitat, shoal, light, seen } = water;
+    send({
+      type: 'fishing',
+      habitat,
+      ...(shoal && { shoal }),
+      ...(light && { light }),
+      ...(seen && { seen }),
+    });
     // The wait starts when the bobber lands.
     const flight = content.cast.flightSeconds * 1000;
     this.options.show?.({

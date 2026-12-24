@@ -63,6 +63,7 @@ import {
   type NetMessage,
   type NetRequest,
   type NoteMessage,
+  type PassersMessage,
   type PeopleMessage,
   type PeopleRequest,
   type PlaytestMessage,
@@ -317,6 +318,8 @@ export interface RoomEvents {
   bell(message: BellMessage): void;
   /** Something on one of the small places: the shadows of the flats, or the way in and out of the hold. */
   isle(message: IsleMessage): void;
+  /** The fish that swim by near the player: which came, went, or turned to a bobber. */
+  passers(message: PassersMessage): void;
   /** What goes on at the small places with a rule of their own. */
   midway(message: MidwayMessage): void;
   ember(message: EmberMessage): void;
@@ -730,6 +733,7 @@ export class Connection implements FishingLink {
     on(ROOM.hunt, (message: HuntMessage) => this.events.hunt(message));
     on(ROOM.bell, (message: BellMessage) => this.events.bell(message));
     on(ROOM.isle, (message: IsleMessage) => this.events.isle(message));
+    on(ROOM.passers, (message: PassersMessage) => this.events.passers(message));
     on(ROOM.midway, (message: MidwayMessage) => this.events.midway(message));
     on(ROOM.hazard, (message: HazardMessage) => this.events.hazard(message));
     on(ROOM.ember, (message: EmberMessage) => this.events.ember(message));
