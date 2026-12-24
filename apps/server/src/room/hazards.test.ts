@@ -25,7 +25,7 @@ beforeAll(async () => {
           place: 'proving-ground',
           kind: 'cold',
           grade: 1,
-          under: { x: -60, z: -960 },
+          under: { x: 1006, z: 168 },
           outline: [
             [ROOM_AT.x - 5, ROOM_AT.z - 5],
             [ROOM_AT.x + 5, ROOM_AT.z - 5],
@@ -119,7 +119,7 @@ describe('somebody without the gear', () => {
     stand(page, ROOM_AT);
     await until(() => page.count(ROOM.hazard, 'out') === 1, 'the end of it');
     expect(isAtShrine(page)).toBe(true);
-    expect(Math.hypot(page.seat.placed.x + 74, page.seat.placed.z + 873)).toBeLessThan(5);
+    expect(Math.hypot(page.seat.placed.x - 992, page.seat.placed.z - 255)).toBeLessThan(5);
   });
 
   it('wakes beside others who were knocked out with them, not in them', async () => {
@@ -198,7 +198,7 @@ describe('the other way to gear', () => {
   it('is the workbench, out of parts and a few coins', async () => {
     const page = await pages.join('gear-way-one');
     await rich(page, 5_000);
-    const parts = { 'tarred-twine': 12, 'dream-down': 4 };
+    const parts = { 'tuft-of-down': 40, 'tarred-twine': 6 };
     const { pouch } = page.seat.bag;
     const stock = pouch.add(parts);
     await pages.store.pay(page.playerId, { coins: 0, xp: xpToReach(20, LEVELS), stock }, 'test');

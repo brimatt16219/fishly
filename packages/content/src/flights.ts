@@ -55,6 +55,19 @@ export const FLIGHTS: readonly Flight[] = [
     seconds: 6,
     stops: [onFace(0, 2, 20), onFace(0, 2, 4), onFace(0, 6, -20)],
   },
+  // From the toe of his boot up the whole of him, to rest on the lantern in his hand.
+  {
+    place: 'frostspire-reach',
+    line: 'He was only going to hang a lamp',
+    seconds: 6,
+    sound: 'iceSings',
+    stops: [
+      [112, 4, 50],
+      [31, 7, 25],
+      [-64, 7, 30],
+      [-124, 19, -64],
+    ],
+  },
   { place: 'pedlars-stack', line: 'A shop on a rock', seconds: 3.4, stops: [[-2, 3.5, -4.5]] },
   {
     place: 'brokenback-reef',

@@ -184,7 +184,12 @@ export function madeWords(recipe: Recipe, times: number, xp: number): string {
 /** The bench's pages, an area each, in the order the areas open. The sea's stands before Coral Steps'. */
 export const benchPages = (): AreaId[] => {
   const order = (id: AreaId): number =>
-    Math.min(...RECIPES.filter((recipe) => recipe.area === id).map(({ level }) => level));
+    // What opens a place is there from early on, and says nothing of when its area's bench is of use.
+    Math.min(
+      ...RECIPES.filter(({ area, makes }) => area === id && makes.kind !== 'key').map(
+        ({ level }) => level,
+      ),
+    );
   return AREAS.map(({ id }) => id)
     .filter((id) => RECIPES.some((recipe) => recipe.area === id))
     .sort((a, b) => order(a) - order(b));

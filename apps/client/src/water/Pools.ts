@@ -212,12 +212,28 @@ function toRim(edges: readonly Edge[], x: number, z: number): number {
   return nearest;
 }
 
+/** Corners of a pool measured before the frame goes on. */
+const CORNERS_A_STEP = 600;
+type Spot = readonly [number, number];
+
 /**
  * The surface of a pool, cut into small pieces whose corners know how far they
  * are from the rim. A plain cut of the outline would not do: all its corners
  * lie on the rim.
  */
 export function poolShape(pool: Pool, others: readonly Pool[] = []): THREE.BufferGeometry {
+  const steps = poolShapeSlowly(pool, others);
+  for (;;) {
+    const step = steps.next();
+    if (step.done) return step.value;
+  }
+}
+
+/** The same, some corners at a time: a wide water takes a tenth of a second at once. */
+function* poolShapeSlowly(
+  pool: Pool,
+  others: readonly Pool[],
+): Generator<void, THREE.BufferGeometry> {
   const { outline, y } = pool;
   const shore = shoreOf(pool, others);
   const piece = pool.liquid === 'lava' ? LAVA_PIECE : PIECE;
@@ -229,14 +245,14 @@ export function poolShape(pool: Pool, others: readonly Pool[] = []): THREE.Buffe
   const inward: number[] = [];
   // Pieces share their corners, so each is measured once.
   const measured = new Map<string, number>();
-  const put = (x: number, z: number): void => {
+  const spots: Spot[] = [];
+  const measure = ([x, z]: Spot): void => {
     const key = `${x},${z}`;
     const far = measured.get(key) ?? toRim(shore, x, z);
     measured.set(key, far);
     positions.push(x, y, z);
     inward.push(far);
   };
-  type Spot = readonly [number, number];
   const between = (a: Spot, b: Spot): Spot => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
   const cut = (a: Spot, b: Spot, c: Spot): void => {
     const sides = [
@@ -264,9 +280,7 @@ export function poolShape(pool: Pool, others: readonly Pool[] = []): THREE.Buffe
     }
     // Facing up, whichever way the outline goes round.
     const up = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) < 0;
-    put(...a);
-    put(...(up ? b : c));
-    put(...(up ? c : b));
+    spots.push(a, up ? b : c, up ? c : b);
   };
   const spot = (i: number): Spot => {
     const at = index ? index.getX(i) : i;
@@ -275,6 +289,10 @@ export function poolShape(pool: Pool, others: readonly Pool[] = []): THREE.Buffe
   const count = index ? index.count : corners.count;
   for (let i = 0; i < count; i += 3) cut(spot(i), spot(i + 1), spot(i + 2));
   flat.dispose();
+  for (const [i, one] of spots.entries()) {
+    measure(one);
+    if (i % CORNERS_A_STEP === CORNERS_A_STEP - 1) yield;
+  }
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geometry.setAttribute('inward', new THREE.Float32BufferAttribute(inward, 1));
@@ -332,7 +350,7 @@ export function* buildPools(
   const group = new THREE.Group();
   group.name = 'pools';
   for (const pool of pools) {
-    const shape = poolShape(pool, pools);
+    const shape = yield* poolShapeSlowly(pool, pools);
     if (pool.liquid === 'lava') {
       const corners = shape.getAttribute('position').count;
       const heat = new Float32Array(corners).fill(heatOf(pool));

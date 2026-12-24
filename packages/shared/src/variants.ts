@@ -127,6 +127,12 @@ function rollCoat(content: Content, at: CoatConditions, roll: number): string | 
   return undefined;
 }
 
+/** The dearer of two coats, the first if they are alike or there is no second. */
+export function dearerCoat(variants: VariantRules, one: string, other?: string): string {
+  const price = (id?: string): number => variants.coats.find((coat) => coat.id === id)?.price ?? 0;
+  return other !== undefined && price(other) > price(one) ? other : one;
+}
+
 /** What a fish's variant multiplies its sale value by, for `saleValue`, which holds the limit. */
 export function variantPrices(fish: FishVariant, variants: VariantRules): number[] {
   const prices: number[] = [];

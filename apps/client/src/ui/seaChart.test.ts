@@ -35,10 +35,23 @@ describe('the sea chart', () => {
       const at = onChart(frame, x, z);
       return picture.cells[at.y * picture.width + at.x];
     };
-    const sands = SEA.places.find((place) => place.id === 'gullwing-bar');
-    if (!sands) throw new Error('No sandbar');
-    expect(cellAt(all, sands.x, sands.z)).toBe(5);
-    expect(cellAt(['lanternquay'], sands.x, sands.z)).not.toBe(5);
+    const reach = SEA.places.find((place) => place.id === 'frostspire-reach');
+    if (!reach) throw new Error('No Reach');
+    // Land of one kind or another, and not the sea or its shallows.
+    const isLand = (colour = 0) => colour >= 5 && colour <= 8;
+    const near = [
+      [104, 42],
+      [120, 62],
+      [-8, 27],
+      [-64, 38],
+      [-60, -60],
+      [-80, -76],
+      [-130, -58],
+    ] as const;
+    const seen = (visited: readonly string[]) =>
+      near.filter(([x, z]) => isLand(cellAt(visited, reach.x + x, reach.z + z))).length;
+    expect(seen(all)).toBeGreaterThan(4);
+    expect(seen(['lanternquay'])).toBe(0);
   });
 
   /** With the places still to be built where the plan has them (`packages/content/src/planned.ts`). */
@@ -181,9 +194,11 @@ describe('the arrows to the islands near', () => {
 
   it('are put away alongside a place', () => {
     for (const place of SEA.places) {
+      // A large place is as near as its nearest side.
+      const side = place.half?.[0] ?? place.radius;
       expect(placesAhead(SEA, place.x, place.z, 4)).toEqual([]);
-      expect(placesAhead(SEA, place.x + place.radius + 5, place.z, 4)).toEqual([]);
-      expect(placesAhead(SEA, place.x + place.radius + 40, place.z, 4)).not.toEqual([]);
+      expect(placesAhead(SEA, place.x + side + 5, place.z, 4)).toEqual([]);
+      expect(placesAhead(SEA, place.x + side + 40, place.z, 4)).not.toEqual([]);
     }
   });
 

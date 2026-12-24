@@ -30,7 +30,16 @@ const WORKERS = Math.max(
   Math.min(Number(process.env.WORKERS ?? 99), Math.floor(availableParallelism() / 2)),
 );
 
-const newSums = () => ({ fights: 0, landed: 0, clean: 0, seconds: 0, ls: 0, cs: 0, ss: 0 });
+const newSums = () => ({
+  fights: 0,
+  landed: 0,
+  clean: 0,
+  frosted: 0,
+  seconds: 0,
+  ls: 0,
+  cs: 0,
+  ss: 0,
+});
 
 /**
  * Plays fights `from` to `from + count` of a kind. `hands` is how late the player sees the
@@ -42,7 +51,7 @@ function playSome({ fishId, first, stats, help, hands }, from, count) {
   const sums = newSums();
   for (let number = from; number < from + count; number++) {
     const { setup, path } = startFight(CONTENT, fishId, stats, first + number, help);
-    const { outcome, clean, seconds } =
+    const { outcome, clean, seconds, frosted } =
       typeof hands === 'number'
         ? playReel(setup, path, hands)
         : playWithoutSteering(setup, path, hands === 'held');
@@ -53,6 +62,7 @@ function playSome({ fishId, first, stats, help, hands }, from, count) {
     if (landed) sums.landed++;
     if (landed) sums.ls += seconds;
     if (clean) sums.clean++;
+    if (frosted) sums.frosted++;
     if (clean) sums.cs += seconds;
   }
   return sums;
@@ -110,8 +120,13 @@ function add(kind, sums) {
 /** The averages of a kind of fight, playing it here if nobody has yet. */
 export function averagesOf(kind) {
   if (kind.sums.fights === 0) add(kind, playSome(kind, 0, LEAST));
-  const { fights, landed, clean, seconds } = kind.sums;
-  return { landed: landed / fights, clean: clean / fights, seconds: seconds / fights };
+  const { fights, landed, clean, seconds, frosted } = kind.sums;
+  return {
+    landed: landed / fights,
+    clean: clean / fights,
+    seconds: seconds / fights,
+    frosted: frosted / fights,
+  };
 }
 
 /** How far one fight strays, squared, in `landed × a + clean × b + seconds × c`. */

@@ -532,6 +532,39 @@ By `pnpm places`, without bait and without the shorter waits by a lit window and
 
 The Warm Shore takes any rod and has six of them, up to an Epic. Twelve live in lava. The free Pothook Rod can hook all but the Threadbare, so half of the page, which the Hundredheat asks for, never waits for a dearer rod. **When somebody lands a Threadbare the giant sighs,** as after the lullaby, and fish bite sooner there for everybody for three minutes.
 
+### The fish of Frostspire Reach
+
+Proposed (task 5.19). 26 on one page, in ten waters: the floes, the green deep under the Shin Road, the Rime Lake with a water for each of the three outlines under its ice, the bath and the black well inside his arm, and the sky in his hand, which is another water while the lantern burns. Each part's fish together give a small prize long before the page is full: a bobber, an ornament, a charm and a lamp. The two rarest belong to none of them. Where and when each bites is in `packages/content/src/secret/frostspireReach.ts`, and players work it out.
+
+| Fish             | Rarity    |
+| ---------------- | --------- |
+| Hobnail Herring  | Common    |
+| Lone Mitten      | Common    |
+| Frostbeard Cod   | Uncommon  |
+| Left Ski         | Rare      |
+| Muffler Shark    | Epic      |
+| Splint Eel       | Common    |
+| Longdrop Sculpin | Uncommon  |
+| Crampon Ray      | Rare      |
+| Ropelength       | Epic      |
+| Sliver Smelt     | Common    |
+| Skateblade       | Uncommon  |
+| Breath Char      | Common    |
+| Snowglobe Puffer | Rare      |
+| Undersnow Burbot | Common    |
+| Icicle Pike      | Uncommon  |
+| Slowthaw         | Rare      |
+| Grandfather Rime | Epic      |
+| Old Midwinter    | Legendary |
+| Marrowbone Goby  | Common    |
+| Honeycomb Shrimp | Uncommon  |
+| Bathhouse Newt   | Rare      |
+| Tallowblind      | Common    |
+| Funny Bone       | Epic      |
+| Skydrip          | Common    |
+| Wishfall         | Rare      |
+| The Sky He Meant | Mythic    |
+
 ### The fish of the Midway Isles
 
 **Proposed (task 4.3):** 25, on the page the places of this region share, nine in the orchard, seven at Long Legs and nine in Mothwick Wood. Base XP is 24. Those marked with a fruit come up only among it.
@@ -1238,6 +1271,20 @@ The Reefheart also turns a fifth of plain fish Reefgrown: see Variants. Of those
 
 The two dear ones were planned at 600,000 and 1,500,000 coins. By `pnpm economy` a player who goes where it pays and buys the main path has the Cradlerail at about level 87 and the Hundredheat at about 108, in the 40th and 57th hour. A quarter off both prices would bring it only some four levels sooner, so the price is not what holds it up: levels come about twice as fast as this section planned.
 
+**Built (task 5.19), proposed: Frostspire Reach sells four,** by Halvard Brim, and a fifth is sawn out of its lake at the end of the main tale.
+
+| Rod               | Coins     | Lure | Luck | Control | Calm | Strength   | Its one job                                                                                                                                                                   |
+| ----------------- | --------- | ---- | ---- | ------- | ---- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sledge Runner Rod | 350,000   | 90   | 165  | 18      | 16   | 8,000 kg   | The quickest there is. The hole one fishes through on the lake never skins over                                                                                               |
+| Shinbone Rod      | 420,000   | 46   | 160  | 32      | 34   | 150,000 kg | The steadiest and the strongest. A fish lies still for the first three seconds                                                                                                |
+| Clearpane Rod     | 500,000   | 58   | 300  | 9       | 20   | 12,000 kg  | The luckiest, with a small bar. Fish out of their hour bite twice as often; Shiny and Blessed 60% more                                                                        |
+| Slowfrost Rod     | 1,600,000 | 78   | 230  | 33      | 32   | 120,000 kg | The main path; needs half of the page. In the waters of the Reach frost creeps over what one holds, and then it is Rimeclad for certain. One plain fish in ten is so anywhere |
+| Fortieth Step     | not sold  | 40   | 190  | 30      | 30   | 90,000 kg  | For one great fish: Giants 2.2 times as often, and all come heavier                                                                                                           |
+
+The Slowfrost rests on the reel more than any rod before it: with the stand-in players of `pnpm pacing` more than half of all fish are frozen over, which brings 32,500 coins an hour on the Reach, against the 30,000 planned. If players do it more often, the seconds in `gives.frost` are the number to raise.
+
+**For the owner to look at:** without the Slowfrost the Reach pays less than the Caldera does. With the Hundredheat Rod it brings about 11,000 coins and 15,000 XP an hour in all its waters alike, and about 9,300 to somebody who rubs and saws, where the same rod has some 18,000 in the Caldera, out of lava. So a player comes to the Reach for its page, its tales and its rod, and earns the 1,600,000 for it largely elsewhere. Prices follow rarity, not place, by an earlier decision, so this was left as it is. A sum of coins stuck to fish, as the gold out of lava is, would be the way to change it.
+
 Whoever skips the Fen goes from the Reefheart or the Pothook to the Toothpick, and from there to the Cradlerail.
 
 **Built (task 4.3), proposed: two rods of the Midway Isles,** each good at one thing that no other does. The **Derrick Rod** (9,500 coins from Una at Long Legs: Lure 18, Luck 28, Control 12, Calm 16, 3,000 kg) casts half as far again. The **Mothwing Rod** (for _Five Colours_ in Mothwick Wood: Lure 26, Luck 40, Control 12, Calm 10, 700 kg) brings back 30% of the bait and makes it work 30% better.
@@ -1686,6 +1733,36 @@ A player without a boat cannot sail there alone, as the sea is crossed by sailin
 - **The Night Exchange,** behind the very small door, by night, for whoever has found the door: where teeth go. A wall of drawers, and one of them has the player's name on it.
 - **Two quests:** _In One Ear_, three dreams, a knock on the drum and the last thing he heard, which is his name, Ardere, and a good night. From then on he can be told good night, which is the fourth dream: eight beds, seven of them slept in. That is all the quiet story shows here. _One Giant, Lower, Front_ is about where his front tooth went.
 - **Three hidden places** and two titles. Shouting in his ear is a mistake that pays.
+
+### Frostspire Reach
+
+Proposed (task 5.19): the first of the four late areas, and the example for the other three. Every name is a placeholder.
+
+**What it is.** A titan, Algere, who climbed out of the sea to hang a lantern in the sky, got cold, and thought that he would rest his arm. One climbs him from his boot to his hand. No one page tells this. It is in the label in his cuff, the watch that they are digging out, the bow of his boat in the ice, and what his people assume.
+
+**Five parts,** 320 m by 200 m in all, each with its own light at every hour:
+
+| Part          | Rules                | Breaks it             | What it is                                                                                                                                    |
+| ------------- | -------------------- | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| The Boot      | snow and leather     | yellow lamps          | A town in and on his boot, with round doors in the eyelets, a dock, shops, a workbench, a shrine and a notice board. Nobody needs a coat here |
+| The Shin Road | old bone             | green water far below | Two bones over a crevasse with a pillar half way, three climbers' huts, his oar, and the bow of his boat in the wall. Cold, grade 1           |
+| The Ribs      | blue ice             | orange tents          | A frozen lake under a cage of ribs, and the Rib Hall behind the breastbone. Cold, grade 1                                                     |
+| The Arm       | violet snow          | pale blue marrow      | Three shelves one climbs from side to side, his arm in three lengths, his sleeve, his watch and his scarf. Cold, grade 2                      |
+| The Hand      | ice as dark as night | gold                  | Always an hour after sunset. A pool of melted sky under bent fingers, and the lantern. Cold, grade 2                                          |
+
+**The deed that is only there: rub, look, saw, wait.** The lake is under snow. Whoever walks and rubs clears a window, which everybody sees, and which snows over after about three minutes. Under it swim outlines: slivers, broad ones, and now and then a pane that goes dark. One saws a hole near what one would like, in two seconds, and the light that falls through it draws what is nearest. A hole is good for six fish. Nobody can cast without one. No fish is rolled for an outline before the bite, so there is none to leak. In the middle of the lake lies something with antlers that never comes to a hole: Orrowen, the boss of task 5.20.
+
+**What everybody does together.** Every fish landed anywhere on him is a drop of oil in the lantern, from 140 for one player alone to 700 for a full sea. When it is full anybody may climb up and light it. For five minutes there are lights over all of him, the snow on the lake lets everything through, fish bite in 72% of the time, and the pool in his hand holds other fish.
+
+**What changes by the hour.** At five and eleven, morning and evening, the snow comes down the Arm in its own bed: it shifts a stone that nothing else can, and leaves something at its foot, once for each player. At two in the night and half past one by day there is a blizzard of two hours; then a hatch opens at a hut where nobody has seen anybody, and sells a glass ball.
+
+**Inside him,** eight rooms: the cobbler's shop in the heel and a room behind its smallest door; the Rib Hall, a bare stair, and his heart, warm and full of oranges; and in his arm the market of the carvers, a bath and a black well, both fished in. A lift goes from the well to his hand, for whoever plays it its tune, which is another one for each player.
+
+**Tales:** The Last Forty Steps (main), in which five climbers each wait for the next, and somebody is frozen in a block of ice who thaws while one keeps still beside him; and nine smaller ones. One teaches the cold, by a climber who knows it. What stays changed for a player: the lace of the Boot, three kettles, a brazier, the climber's rod gone from the ice, a lamp and a chair in the Hand, a stone, a chalk line, flowers, and ways by dog sledge, slide and lift. Seven hidden places.
+
+**The second ways to the coats.** The Felted Coat is sewn from forty tufts of down, which come up with the fish that anybody can catch from the shelf. The Down Suit is a tale of three warm things from three other islands.
+
+**Its rods** (section 7): the Sledge Runner keeps a hole open for good; the Shinbone is the steadiest, for the heaviest; the Clearpane minds the hour less; the **Slowfrost**, on the main path at 1,600,000 for half the page, lets frost creep over the fish's marker while the bar is on it and melt while it is off, and after seven seconds the Rimeclad coat, worth five times, is certain. It does so in the waters of the Reach alone, as gold is in lava alone: everywhere else it has to be worth its price without. The Fortieth Step is not sold. It lies in the ice of the lake by the doors, for everybody to walk over, until one is asked to saw it out.
 
 ### The Ember Isles
 

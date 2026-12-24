@@ -1,4 +1,5 @@
 import { CALDERA_PUZZLES, CALDERA_QUESTS } from './calderaQuests.ts';
+import { FROST_PASSAGES, FROST_PUZZLES, FROST_QUESTS, FROST_REQUESTS } from './frostQuests.ts';
 import { CUP_QUESTS } from './insides/coralTale.ts';
 import { EAR_QUESTS } from './insides/emberTale.ts';
 import { FEN_TALE } from './insides/fenTale.ts';
@@ -1080,6 +1081,7 @@ export const QUESTS: readonly Quest[] = [
   ...BELLOWS_QUESTS,
   ...EMBER_QUESTS,
   ...CALDERA_QUESTS,
+  ...FROST_QUESTS,
   ...EAR_QUESTS,
   ...TRADE_QUESTS,
   ...NOTICING_QUESTS,
@@ -1092,6 +1094,7 @@ export const QUESTS: readonly Quest[] = [
  */
 export const PUZZLES: readonly Puzzle[] = [
   ...CALDERA_PUZZLES,
+  ...FROST_PUZZLES,
   {
     id: 'old-watchers',
     kind: 'turn',
@@ -1208,6 +1211,7 @@ export const REQUESTS: RequestRules = {
         'One breath on this side, one breath on that. Lovely. They will be asking for another by and by.',
       ],
     },
+    ...FROST_REQUESTS,
   ],
   pays: 3,
   // About what two and four ordinary casts bring.
@@ -1241,4 +1245,5 @@ export const PASSAGES: readonly Passage[] = [
     reach: 1.8,
     to: { x: -4.5, z: -20.5 },
   },
+  ...FROST_PASSAGES,
 ];

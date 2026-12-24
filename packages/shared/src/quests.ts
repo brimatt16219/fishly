@@ -15,6 +15,7 @@ import type {
 import type { PuzzleAnswer } from '@fishly/content/secret';
 import type { CourseMark } from './arches.ts';
 import type { CaughtFish } from './messages.ts';
+import { stream } from './random.ts';
 import { isSuchFish, type SeenFish } from './says.ts';
 import type { FishVariant } from './variants.ts';
 
@@ -578,6 +579,8 @@ export type QuestRequest =
   | { type: 'greet'; person: string }
   | { type: 'use'; quest: string; spot: string }
   | { type: 'touch'; puzzle: string; piece: number }
+  /** Has the pieces of a puzzle play their tune, where that can be asked. */
+  | { type: 'listen'; puzzle: string }
   /** Takes a way that a quest has opened. */
   | { type: 'passage'; passage: string }
   /** Sees to a hidden place by its button. */
@@ -606,6 +609,8 @@ export type QuestProblem =
   | 'now'
   | 'other'
   | 'unknown'
+  /** It moves only while snow comes down. */
+  | 'snow'
   /** The hatch of the Low Hold, for whoever has no key yet. */
   | 'locked'
   /** The hatch of the Bellows, for whoever has not half of the Caldera's page. */
@@ -634,6 +639,8 @@ export type QuestMessage =
       met?: string[];
       lost?: number;
     }
+  /** The tune of a puzzle, piece by piece: this player's own. */
+  | { type: 'tune'; puzzle: string; order: number[] }
   /** At a hidden place: found just now with what lay in it, or come back to by its button. */
   | {
       type: 'place';
@@ -689,6 +696,8 @@ export function readQuestRequest(value: unknown): QuestRequest | undefined {
       return isId(puzzle) && typeof piece === 'number' && Number.isInteger(piece) && piece >= 0
         ? { type, puzzle, piece }
         : undefined;
+    case 'listen':
+      return isId(puzzle) ? { type, puzzle } : undefined;
     case 'passage':
       return isId(passage) ? { type, passage } : undefined;
     case 'place':
@@ -701,4 +710,22 @@ export function readQuestRequest(value: unknown): QuestRequest | undefined {
     default:
       return undefined;
   }
+}
+
+/**
+ * The order of a puzzle that is another one for each player: the same for one
+ * player always, so that a break changes nothing, and of no use to anybody else.
+ */
+export function drawnOrder(owner: string, puzzle: string, pieces: number): number[] {
+  let seed = 2166136261;
+  for (const letter of `${owner} ${puzzle}`) {
+    seed = Math.imul(seed ^ letter.charCodeAt(0), 16777619) >>> 0;
+  }
+  const random = stream(seed, 'puzzle order');
+  const order = Array.from({ length: pieces }, (_, i) => i);
+  for (let i = pieces - 1; i > 0; i--) {
+    const other = Math.floor(random() * (i + 1));
+    [order[i], order[other]] = [order[other] ?? 0, order[i] ?? 0];
+  }
+  return order;
 }

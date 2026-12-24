@@ -1,4 +1,5 @@
 import { EMBERJAW_FOLK } from './caldera.ts';
+import { FROST_FOLK } from './frostFolk.ts';
 import { CUP_FOLK } from './insides/coralTale.ts';
 import { EAR_FOLK } from './insides/emberTale.ts';
 import { MOSS_FOLK } from './insides/fenTale.ts';
@@ -1074,6 +1075,7 @@ export const TOWNSFOLK: TownsfolkRules = {
       ],
     },
     ...EMBERJAW_FOLK,
+    ...FROST_FOLK,
     ...EAR_FOLK,
     {
       id: 'bryony',

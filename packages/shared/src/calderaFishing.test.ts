@@ -67,7 +67,7 @@ describe('the fish of the Caldera', () => {
 describe("Ysolt's rods", () => {
   const sold = RODS.filter(({ soldIn }) => soldIn === AREA);
 
-  it('make a real choice: the quickest and the luckiest of all would burn', () => {
+  it('make a real choice: the quickest and the luckiest up to here would burn', () => {
     expect(sold.map(({ id, heatproof }) => [id, heatproof === true])).toEqual([
       ['toothpick-rod', true],
       ['quickmatch-rod', false],
@@ -76,7 +76,9 @@ describe("Ysolt's rods", () => {
       ['hundredheat-rod', true],
     ]);
     const most = (stat: 'lure' | 'luck') =>
-      [...RODS].sort((a, b) => b.stats[stat] - a.stats[stat])[0]?.id;
+      RODS.filter(({ soldIn }) => soldIn !== 'frostspire-reach').sort(
+        (a, b) => b.stats[stat] - a.stats[stat],
+      )[0]?.id;
     expect(most('lure')).toBe('quickmatch-rod');
     expect(most('luck')).toBe('longstraw-rod');
     for (const id of ['quickmatch-rod', 'longstraw-rod']) {

@@ -227,6 +227,16 @@ export class QuestThings {
     this.touches.push({ puzzleId, index, wrong: wrong === true, solved: solved === true });
   }
 
+  /** A piece hums by itself for a moment: the tune, as somebody asked to hear it. */
+  sing(puzzleId: string, index: number): void {
+    for (const piece of this.pieces.values()) {
+      if (piece.now.puzzle.id !== puzzleId || piece.now.index !== index) continue;
+      piece.struck = 0;
+      piece.darkIn = 0.5;
+      this.throwFrom(piece, 'rings');
+    }
+  }
+
   /**
    * The room is left, and with it whatever there was to find. The pieces of
    * puzzles stay as they are: the walk map always has them in the way.

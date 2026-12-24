@@ -72,6 +72,8 @@ export interface ReelPicture {
   struck?: boolean;
   /** Something holds it still: the marker is pale. */
   held?: boolean;
+  /** With a rod that freezes: how much of the marker is under frost, from 0 to 1. */
+  frost?: number;
 }
 
 /** The reel bar, in its own pixels: a progress meter over the track. */
@@ -106,6 +108,28 @@ export function drawReel(width: number, picture: ReelPicture): Sprite {
     fill(sprite, fishLeft, fishTop, fishWide, fish.height, picture.inside ? GREEN : NAVY);
   }
   overlay(sprite, fish, fishLeft, fishTop);
+  const { frost = 0 } = picture;
+  if (frost > 0) {
+    // It climbs from below, a row at a time, and stands about the fish once it is whole.
+    const rows = Math.ceil(frost * fish.height);
+    for (let y = fish.height - rows; y < fish.height; y++) {
+      for (let x = 0; x < fishWide; x++) {
+        if (fish.cells[y * fishWide + x]) {
+          fill(sprite, fishLeft + x, fishTop + y, 1, 1, (x + y) % 3 === 0 ? CREAM : BLUE);
+        }
+      }
+    }
+    if (frost >= 1) {
+      for (const [x, y] of [
+        [-2, 0],
+        [fishWide + 1, 0],
+        [-2, fish.height - 1],
+        [fishWide + 1, fish.height - 1],
+      ] as const) {
+        fill(sprite, fishLeft + x, fishTop + y, 1, 1, CREAM);
+      }
+    }
+  }
   return sprite;
 }
 
@@ -289,6 +313,7 @@ export class FishingHud {
       picture.inTheAir === true,
       picture.struck === true,
       picture.held === true,
+      Math.ceil((picture.frost ?? 0) * TRACK_HEIGHT),
     ].join(' ');
     this.show(key, () => drawReel(width, picture));
   }
