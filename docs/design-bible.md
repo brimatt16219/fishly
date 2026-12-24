@@ -1349,6 +1349,10 @@ The Bogoak has less Control and Calm than first planned (40 and 40), so that enc
 
 At the coins an hour in section 7's table, the second rod is about 12 minutes away and the third about 55 minutes after it. **Decided (task 2.9):** Strength was raised, from 5, 15 and 40 kg, to steps like Fisch's, so that the sea's giants can be hooked. The starter rod can now hook the Tidewarden, which weighs 9 kg or more, though it is a long fight; the Quayside Rod reaches the barracuda, marlin and opah; and the Lamplighter Rod everything written so far but the Isleback.
 
+**Decided (2026-12-23), built in task 5.89: a rod is known by its outline.** Each is one thing that its name, place and tale say, at least 6 by 5 pixels large and before the hand, best in its last half: a flight of stairs, a moon with teeth, a window with two of its lights gone, a sledge, a snail that set out some time ago. The first three stay sticks: one with a fork, one with nothing, one with a lantern. The whole rule is at the top of `tools/models/rods.py`. No two may be alike as black shapes at the size of the game, and a test holds that. What a rod does, costs and is called did not change. People who repaint a rod come with later places (`packages/content/src/rodPaints.ts`).
+
+**Decided (2026-12-23), built in task 5.90: a reel bar comes with each rod,** free: its ends, frame, fill, a mark for the fish and a small ornament. **It changes looks only.** The bar is as wide, lies where it lay and moves as it did, and it is dark while it misses the fish and light while it has it, so that whoever does not see the colours can tell. A few ornaments move, and hold still for whoever chose Calm. In fights with bosses and hunts the rod gives frame, ends and ornament alone, so that whirlpools, beams and hands read the same on all. Whoever wants the plain bar has it in Settings.
+
 **What each rod has landed (proposed, built in task 5.85)** is counted for each player: fish, how many of them special, and the heaviest. The bag says so in a line under each rod. It counts from 2026-12-23 on, and a book of rods can grow from it (task 5.62).
 
 ### Collection book
@@ -2432,7 +2436,7 @@ Full detail is in `docs/rendering.md`.
 - **A full player panel is always on screen,** top left: the player's name, level, an XP bar with numbers, coins, the rod in hand, how full the bag is, and the time of day. It costs more of a phone's screen than a smaller card would; the owner chose it for what it shows at a glance. The developer readout and key help show only in development.
 - **Pixel icon buttons** open the bag, the book, the quest book, the sea chart, chat and settings: square buttons drawn in the game's style, top right, clear of the thumbs. They are six since task 3.1; on a phone held upright they stand in two rows of three, which leaves the player panel its room.
 - **A Settings screen now,** kept in the browser: text size in whole steps, quality (automatic, low, medium, high), hold or toggle reeling, how much flashes and shakes, the view at the helm and what the camera does at a new place. Volume came with the sounds in task 1.15.
-- **The fishing display is polished, not redrawn.** The cast meter, bite mark, reel bar and catch card stay as they are and are checked and fixed on a phone; after a catch a short line shows how full the bag is. Proposed (task 2.9): walking or sailing off closes the card, and buttons that would lie over it wait until it is gone.
+- **The fishing display is polished, not redrawn.** The cast meter, bite mark, reel bar and catch card stay as they are and are checked and fixed on a phone (since task 5.90 the rod dresses the reel bar); after a catch a short line shows how full the bag is. Proposed (task 2.9): walking or sailing off closes the card, and buttons that would lie over it wait until it is gone.
 
 ### Accessibility
 

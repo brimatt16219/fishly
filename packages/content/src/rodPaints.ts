@@ -1,3 +1,4 @@
+import type { Dye } from './maps/dyes.ts';
 import type { ReelBar } from './reelBars.ts';
 
 /**
@@ -11,8 +12,8 @@ export interface RodPaint {
   /** The rod it is for. */
   rod: string;
   name: string;
-  /** Colours of the rod and what each becomes, by their names in `apps/client/src/models/palette.json`, as a dye does. */
-  swaps: Readonly<Record<string, string>>;
+  /** Which of the rod's colours become which others: `ModelLibrary.spawn` takes it as it does for the kits. */
+  dye: Dye;
   /** What changes on the rod's reel bar with it. */
   bar?: Partial<Omit<ReelBar, 'fish'>>;
 }

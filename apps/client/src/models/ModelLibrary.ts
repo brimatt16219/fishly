@@ -483,6 +483,8 @@ export class ModelLibrary {
     for (const { slot, geometry: own } of pieces) {
       const geometry = dye ? own.clone().setAttribute('color', dyed(own, dye)) : own;
       const mesh = new THREE.Mesh(geometry, this.materials[slot]);
+      // By this the small pictures know a flame, which keeps its colour, from lamp glass.
+      mesh.name = slot;
       mesh.castShadow = !SHINES.has(slot);
       mesh.receiveShadow = !SHINES.has(slot);
       group.add(mesh);

@@ -94,6 +94,17 @@ export const DRESSED = {
   foot: 2,
 } as const;
 
+/** How tall the reel's own bar is, for which the ends are drawn. That of the great fights is taller. */
+const REEL_TALL = 20;
+
+/** An end for a bar this tall: one that reaches up to the meter grows in its middle with the bar. */
+function capFor({ cap }: ReelBar, tall: number): readonly string[] {
+  if (cap.length < REEL_TALL - 1) return cap;
+  const middle = Math.floor(cap.length / 2);
+  const more = new Array<string>(Math.max(0, tall - REEL_TALL)).fill(cap[middle] ?? '');
+  return [...cap.slice(0, middle), ...more, ...cap.slice(middle)];
+}
+
 /** Puts a rod's ends and ornament round a drawn bar, which lies `side` from the left and `head` down. */
 export function dressed(core: Sprite, bar: ReelBar, picture = 0): Sprite {
   const { side, head, foot } = DRESSED;
@@ -102,9 +113,10 @@ export function dressed(core: Sprite, bar: ReelBar, picture = 0): Sprite {
   const round = blank(width, height);
   const crest = pictureOf(bar.crest[picture % bar.crest.length] ?? []);
   overlay(round, crest, Math.floor((width - crest.width) / 2), head - crest.height);
-  const capTop = head + core.height + 1 - bar.cap.length;
-  overlay(round, pictureOf(bar.cap), 1, capTop);
-  overlay(round, pictureOf(bar.cap, true), width - 1 - REEL_ART.cap.wide, capTop);
+  const cap = capFor(bar, core.height);
+  const capTop = head + core.height + 1 - cap.length;
+  overlay(round, pictureOf(cap), 1, capTop);
+  overlay(round, pictureOf(cap, true), width - 1 - REEL_ART.cap.wide, capTop);
   // A dark line round all of it, so that it shows on bright water.
   const { cells } = round;
   const lined = Uint8Array.from(cells);
@@ -123,8 +135,8 @@ export function dressed(core: Sprite, bar: ReelBar, picture = 0): Sprite {
   const sprite = { width, height, cells: lined };
   // The bar lies over the line, and its ends over the bar's own frame.
   overlay(sprite, core, side, head);
-  overlay(sprite, pictureOf(bar.cap), 1, capTop);
-  return overlay(sprite, pictureOf(bar.cap, true), width - 1 - REEL_ART.cap.wide, capTop);
+  overlay(sprite, pictureOf(cap), 1, capTop);
+  return overlay(sprite, pictureOf(cap, true), width - 1 - REEL_ART.cap.wide, capTop);
 }
 
 /** Which rod's dress the player's bar wears now, for the reel and for the fights with great ones. */
