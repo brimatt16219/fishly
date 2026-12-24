@@ -16,7 +16,7 @@ export const ROUND: RoundRules = {
     { id: 'hat', what: 'A hat box', note: 'There is no hat in it. They want the box.' },
     { id: 'jam', what: 'Six jars of jam', note: 'There were seven. I am only a person.' },
     { id: 'long', what: 'A very long, thin parcel', note: 'We think that it is a line.' },
-    { id: 'heavy', what: 'A very small, heavy parcel', note: 'Lift with the knees.' },
+    { id: 'heavy', what: 'A small, heavy parcel', note: 'Lift with the knees.' },
     { id: 'sock', what: 'One sock', note: 'The other went last year. It has settled in.' },
     { id: 'cake', what: 'A cake, this way up', note: 'It was the other way up when it came.' },
     { id: 'bell', what: 'A bell without a clapper', note: 'The clapper follows, in good time.' },

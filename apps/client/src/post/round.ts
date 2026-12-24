@@ -38,6 +38,16 @@ export const ROUND_PROBLEMS: Readonly<Record<RoundProblem, string>> = {
   trading: 'Finish your trade first.',
 };
 
+/** The same in a row of the list, where a phone has room for two short lines. */
+const SHORTLY: Readonly<Record<RoundProblem, string>> = {
+  away: 'For another mailbox',
+  gone: 'No longer here',
+  hands: `${ROUND.hands} is all you carry`,
+  level: `From level ${ROUND.level}`,
+  place: 'You were never there',
+  trading: 'After your trade',
+};
+
 export const deliveredWords = ({
   parcel,
   coins,
@@ -110,9 +120,13 @@ export function weekRows(view: RoundView, { at, who, button, take }: RoundPress)
         return { ...row, details: ['Delivered', way], locked: true };
       }
       const lacks = parcelLacks(ROUND, view, parcel, who);
-      if (lacks) return { ...row, details: [ROUND_PROBLEMS[lacks], way], locked: true };
+      if (lacks)
+        return { ...row, details: [`To ${townName(parcel.to)}`, SHORTLY[lacks]], locked: true };
       if (parcel.from !== at) {
-        return { ...row, details: [`Lies in the mailbox at ${townName(parcel.from)}`, way] };
+        return {
+          ...row,
+          details: [`Lies at ${townName(parcel.from)}`, `For ${townName(parcel.to)}`],
+        };
       }
       const press = button('Take', () => take(parcel));
       press.setAttribute('aria-label', `Take: ${row.name}`);
