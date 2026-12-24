@@ -101,6 +101,8 @@ export type BagProblem =
   | 'order'
   /** Something has to be done first, as with a rod that needs part of a page. */
   | 'needs'
+  /** A main rod waits for its deed (`Quest.opens`). */
+  | 'deed'
   /** A trade is open: nothing the player carries changes until it is over. */
   | 'trading';
 

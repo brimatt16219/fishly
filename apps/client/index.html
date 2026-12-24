@@ -624,6 +624,10 @@
       :is(.list-panel, #screen) .detail {
         color: #b9c8d4;
       }
+      /* What a rod still asks for, which is the first thing to read of one that cannot be bought yet. */
+      :is(.list-panel, #screen) .todo {
+        color: #f2d27a;
+      }
       :is(.list-panel, #screen) .picture {
         align-self: flex-start;
         image-rendering: pixelated;
@@ -987,6 +991,12 @@
       body.in-playtest.touch #note {
         bottom: 316px;
       }
+      /* The inside of a small submarine, over the picture and under everything else. */
+      #porthole {
+        position: fixed;
+        image-rendering: pixelated;
+        pointer-events: none;
+      }
       #playtest .cue {
         color: #ffd84a;
       }
@@ -1311,7 +1321,7 @@
       #demo .list {
         position: absolute;
         right: 0;
-        top: 84px;
+        top: 126px;
       }
       #demo .list.tests {
         display: grid;

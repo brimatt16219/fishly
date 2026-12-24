@@ -6,6 +6,7 @@ import {
   QUESTS,
   type Quest,
   REQUESTS,
+  RODS,
   SEA,
   TITLES,
   type Townsperson,
@@ -20,7 +21,7 @@ import {
   type WeekView,
 } from '@fishly/shared';
 import type { QuestLog, UnderWay } from '../quests/QuestLog';
-import { earnWords, prizeWords } from './gear';
+import { deedWords, earnWords, prizeWords } from './gear';
 import { coins, KEPT_SPACE, ListPanel } from './ListPanel';
 import { partMark } from './questMarks';
 import {
@@ -69,6 +70,8 @@ export interface QuestPanelOptions {
   /** Called after Follow or Unfollow. */
   followed: () => void;
   level: () => number;
+  /** The rods the player owns: nobody is asked to earn one of those. */
+  rods: () => readonly string[];
   /** Asks for the Tide Table, or changes one of its jobs. */
   askWeek: (request: WeekRequest) => void;
 }
@@ -267,7 +270,9 @@ export class QuestPanel extends ListPanel {
     const underWay = log.underWay();
     if (underWay.length > 0 && !log.followed) return 'Follow one to keep its goal in sight.';
     const met = [...underWay.map(({ quest }) => quest), ...log.offers(), ...log.done()];
-    const level = nextLevel(QUESTS, met, this.options.landed());
+    const rods = this.options.rods();
+    const open = QUESTS.filter(({ opens }) => opens === undefined || !rods.includes(opens));
+    const level = nextLevel(open, met, this.options.landed());
     return level === undefined ? undefined : `Another quest opens at level ${level}.`;
   }
 
@@ -282,14 +287,24 @@ export class QuestPanel extends ListPanel {
     const { log, people } = this.options;
     const isGuided = this.options.guided();
     const offers = isGuided ? [] : log.offers();
-    const askers = people.filter(({ id }) => offers.some(({ giver }) => giver === id));
+    const hasDeed = ({ id }: Townsperson): number =>
+      Number(offers.some(({ giver, opens }) => giver === id && opens !== undefined));
+    const askers = people
+      .filter(({ id }) => offers.some(({ giver }) => giver === id))
+      // A deed for a rod is what most will be looking for.
+      .sort((a, b) => hasDeed(b) - hasDeed(a));
     const quests = log.underWay().map((one) => this.questRow(one));
     if (quests.length === 0) quests.push(this.text(noneWords(isGuided, askers.length)));
     if (askers.length === 0) return quests;
     return [
       ...quests,
       this.text('People asking', 'label'),
-      ...askers.map((person) => this.row(undefined, person.name, [roleWords(person)])),
+      ...askers.map((person) => {
+        const deed = offers.find(({ giver, opens }) => giver === person.id && opens);
+        const rod = RODS.find(({ id }) => id === deed?.opens);
+        const about = rod ? [`About the ${rod.name}`] : [];
+        return this.row(undefined, person.name, [roleWords(person), ...about]);
+      }),
     ];
   }
 
@@ -314,6 +329,7 @@ export class QuestPanel extends ListPanel {
         ...(note ? [note] : []),
         ...(giver ? [giverWords(giver)] : []),
         paysWords([...prizeWords(quest.prize), ...(thing ? [thing] : [])]),
+        ...deedWords(quest.id),
       ],
       follow,
     );
@@ -414,8 +430,19 @@ export class QuestPanel extends ListPanel {
       ];
     });
     if (rows.length === 0) return [this.text('None on the islands you have landed on.')];
-    const titles = TITLES.map(({ id, name, earn }) => {
+    // Of those for a level only the next is told of: there are many, and they come by themselves.
+    const next = TITLES.find(
+      ({ earn }) => earn.by === 'level' && earn.level > this.options.level(),
+    );
+    const shown = TITLES.filter(
+      (title) =>
+        title.earn.by !== 'level' || title === next || title.earn.level <= this.options.level(),
+    );
+    const titles = shown.map(({ id, name, earn }) => {
       const { have, need } = progress(earn);
+      if (have < need && earn.by === 'level') {
+        return this.lockedRow(undefined, 'The next title', [earnWords(earn)]);
+      }
       if (have < need) {
         return this.lockedRow(undefined, name, [`${earnWords(earn)}: ${have} of ${need}`]);
       }

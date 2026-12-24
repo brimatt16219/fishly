@@ -150,7 +150,8 @@ export const ISLES_QUESTS: readonly Quest[] = [
     name: 'Five Colours',
     kind: 'chain',
     giver: 'eudora',
-    needs: { quests: ['a-borrowed-net'] },
+    needs: { level: 15, quests: ['a-borrowed-net'] },
+    soon: 'Five colours of them, and each is meant for somebody. Come back at level 15, and I shall say who.',
     ask: [
       'I know who comes for the lamps. I have never been sure who comes for the moths.',
       'Four of them I can guess, by the ripples. Land each and tell me I am right. I do so like it.',

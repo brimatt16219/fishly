@@ -105,6 +105,10 @@ export const NEAR_FOLK: readonly Townsperson[] = [
     },
     says: [
       {
+        when: { done: 'the-last-three', days: 2 },
+        line: 'She counted to four. I heard it from here. I had to go in and be short with a geranium.',
+      },
+      {
         when: { done: 'he-said-hm', days: 2 },
         line: 'I sat down to write to Ysolt, and could not think how to put it. So I sent it like that.',
       },

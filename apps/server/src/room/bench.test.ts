@@ -125,7 +125,8 @@ describe('the workbench', () => {
     const after = await store.load(page.playerId);
     expect(after.rods).toEqual(['bollard-rod']);
     expect(before.coins - after.coins).toBe(900);
-    expect(after.xp - before.xp).toBe(1000);
+    // And 212 for a rod of their own: 100, and 8 for each of the 14 levels it asks for.
+    expect(after.xp - before.xp).toBe(1000 + 212);
     expect(after.stock['tarred-twine']?.count).toBe(LOTS - 6);
   });
 

@@ -61,6 +61,10 @@ export interface QuestThing {
   scale?: number;
   /** Still to be seen to: it glints, and it can be used. False for what stays behind afterwards. */
   open: boolean;
+  /** A rod upright in its stand, for whoever may have it one day: it glints, and that is all. */
+  onShow?: true;
+  /** Degrees by which it leans over the way it is turned. */
+  lean?: number;
 }
 
 /** One piece of a puzzle, as this player has it. */
@@ -122,7 +126,12 @@ export interface QuestLogOptions {
   hidden?: readonly HiddenPlace[];
   /** The fish in the bag now. */
   carried: () => readonly BagFish[];
-  standing: () => { level: number; visited: readonly string[] };
+  standing: () => {
+    level: number;
+    visited: readonly string[];
+    /** The rods the player owns, by id, once the bag is known. */
+    rods?: readonly string[] | undefined;
+  };
   /**
    * Which quest is followed, kept in this browser: its id, an empty string for
    * a player who chose to follow none, and null for nothing kept.
@@ -186,6 +195,8 @@ export class QuestLog {
   private lostFish = 0;
   /** Always a quest with a step in hand, once the room has been heard. */
   private followedId: string | undefined;
+  /** A quest not taken yet whose giver the player is on the way to, in place of the followed one. */
+  private soughtId: string | undefined;
 
   constructor(private readonly options: QuestLogOptions) {}
 
@@ -424,14 +435,38 @@ export class QuestLog {
 
   /** The player follows a quest that is under way, or none. This browser keeps which for the next visit. */
   follow(quest: string | undefined): void {
+    this.soughtId = undefined;
     if (quest === this.followedId) return;
     if (quest !== undefined && !this.inHand().some((one) => one.quest.id === quest)) return;
     this.followedId = quest;
     this.options.kept.write(quest ?? '');
   }
 
+  /**
+   * Leads to a quest from wherever it is told of, as in a shop: follows it if it is
+   * under way, or else leads to whoever offers it. False if it is neither.
+   */
+  leadTo(quest: string): boolean {
+    this.follow(quest);
+    if (this.followedId === quest) return true;
+    if (!this.offers().some(({ id }) => id === quest)) return false;
+    this.soughtId = quest;
+    return true;
+  }
+
+  /** Whoever offers the quest the player is on the way to, while it is still theirs to take. */
+  private giverSought(): Townsperson | undefined {
+    const quest =
+      this.soughtId === undefined
+        ? undefined
+        : this.offers().find(({ id }) => id === this.soughtId);
+    return quest && this.options.people.find(({ id }) => id === quest.giver);
+  }
+
   /** The followed quest's goal line with its count, or undefined. */
   goal(): string | undefined {
+    const giver = this.giverSought();
+    if (giver) return `Talk to ${giver.name}`;
     const lead = this.lead();
     return lead && this.goalOf(lead);
   }
@@ -442,6 +477,8 @@ export class QuestLog {
    * which may be anywhere, and when no quest is followed.
    */
   target(from: { x: number; z: number }): QuestTarget | undefined {
+    const giver = this.giverSought();
+    if (giver) return { x: giver.x, z: giver.z, reach: giver.reach, person: giver.id };
     const lead = this.lead();
     if (!lead || lead.step.hidden) return undefined;
     return nearest(
@@ -559,6 +596,25 @@ export class QuestLog {
         });
       }
     }
+    // The rods that wait for their deed stand beside whoever sells them, until the player has their own.
+    const owned = this.options.standing().rods;
+    for (const { id, opens, stands } of owned ? this.options.quests : []) {
+      if (opens === undefined || !stands || owned?.includes(opens)) continue;
+      const { lean = 0, ...spot } = stands;
+      const leans = lean !== 0 && !this.isDone(id);
+      things.push({
+        // Another thing once it stands straight, so that it is set up anew.
+        key: `rod/${opens}${leans ? '/leaning' : ''}`,
+        quest: '',
+        spot: { id: opens, ...spot },
+        ...(leans && { lean }),
+        reach: 0,
+        label: '',
+        model: opens,
+        open: false,
+        onShow: true,
+      });
+    }
     for (const { id, leaves } of this.options.hidden ?? []) {
       if (!leaves || !this.found.includes(id)) continue;
       const { model, variant, scale, ...spot } = leaves;
@@ -647,6 +703,7 @@ export class QuestLog {
 
   /** Follows another quest, or none if there is no other, which is not the same as choosing none. */
   private moveOn(quest: string | undefined): void {
+    this.soughtId = undefined;
     this.followedId = quest;
     this.options.kept.write(quest ?? null);
   }
@@ -657,7 +714,8 @@ export class QuestLog {
   }
 
   private standing(): QuestStanding {
-    return { ...this.options.standing(), records: this.taken.map(({ record }) => record) };
+    const { rods = [], ...standing } = this.options.standing();
+    return { ...standing, rods, records: this.taken.map(({ record }) => record) };
   }
 
   /** How many fish a step asks for are there to hand over. A favourite or a special one is not. */

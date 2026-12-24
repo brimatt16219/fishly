@@ -774,7 +774,8 @@ describe('bad data is refused in plain words', () => {
       content.rules.wait = { least: 30, most: 20, floor: 3 };
       content.levels.cap = 250;
     });
-    expect(problems).toEqual([
+    // The last titles and whatever else is for the last levels complain too.
+    expect(problems.filter((problem) => !problem.startsWith('Title '))).toEqual([
       'Area "godsdeep": levels.to is 300 but must be a whole number from 1 to 250.',
       'Catch rules: wait.least (30 s) must not be above wait.most (20 s).',
       'Levels: cap is 250 but the last area ends at level 300.',

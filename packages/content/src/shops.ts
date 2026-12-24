@@ -61,7 +61,7 @@ export const SHOPS: ShopRules = {
     // Before the mouth of the reed hall in Mistmere Fen.
     {
       area: 'lanternquay',
-      x: -300.4,
+      x: -299.8,
       z: -190.2,
       reach: 1.8,
       name: "Jory's reed hall",

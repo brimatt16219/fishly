@@ -19,6 +19,8 @@ import {
   type NetKind,
   PARTS,
   type Part,
+  QUESTS,
+  type Quest,
   RARITIES,
   RELICS,
   type Relic,
@@ -27,6 +29,7 @@ import {
   type RodShop,
   type SafeGear,
   SHOPS,
+  TOWNSFOLK,
   TRAPS,
   type TrapKind,
   VARIANTS,
@@ -41,6 +44,7 @@ import {
   type BookRecord,
   charmSlots,
   type Deeds,
+  deedFor,
   earnProgress,
   type HookIndex,
   isNews,
@@ -167,6 +171,8 @@ export interface BagPanelOptions {
   boatOut: () => string | undefined;
   /** What the player has done besides catching fish, for things earned by it. */
   deeds: () => Deeds;
+  /** Whether the way to a quest can be shown now, and showing it. */
+  quests: { canLead: (quest: string) => boolean; lead: (quest: string) => void };
   /** The order the fish are shown in, as the player left it, and keeping a new one. */
   sort: Sort;
   sorted: (sort: Sort) => void;
@@ -196,6 +202,7 @@ const PROBLEMS: Record<BagProblem, string> = {
   slots: 'No charm slot is free. Take one off first.',
   order: 'Buy the smaller bag first.',
   needs: 'You have not done what that asks yet.',
+  deed: 'That one asks for a deed first.',
 };
 
 /** Rarity names by fish id, and whether selling one asks first. */
@@ -329,7 +336,9 @@ export class BagPanel extends ListPanel {
     }
     this.panel.append(list);
     const hint = this.hint(bag);
-    if (hint && !this.note) this.panel.append(this.text(hint, 'hint'));
+    // Rods take many lines each: what is said of them goes under the last one, to leave them the room.
+    if (hint && !this.note)
+      (this.tab === 'rods' ? list : this.panel).append(this.text(hint, 'hint'));
     if (this.note) this.panel.append(this.text(this.note, 'warning'));
 
     const buttons: HTMLButtonElement[] = [];
@@ -523,9 +532,25 @@ export class BagPanel extends ListPanel {
       return this.row(picture, rod.name, does, this.useButton(rod.name, inUse, use));
     }
     const name = `${rod.name}   ${coins(rod.price)}`;
-    if (rod.needs) {
-      const { have, need } = this.soFar(rod.needs);
-      if (have < need) return this.toEarn(picture, name, does, rod.needs, 'First');
+    const deed = deedFor(rod.id, QUESTS);
+    const todo = this.stillToDo(rod, deed);
+    if (todo.length > 0) {
+      const row = this.lockedRow(picture, name, does);
+      // Before what it can do: this is what there is to do about it.
+      row.querySelector('.name')?.after(...todo.map((line) => this.text(line, 'todo')));
+      if (deed && this.options.quests.canLead(deed.id)) {
+        const show = this.button('Show me', () => {
+          this.close();
+          this.options.quests.lead(deed.id);
+        });
+        show.setAttribute('aria-label', `Show me the way to ${deed.name}`);
+        // On a line of its own, as there is a good deal to read beside it.
+        const line = document.createElement('div');
+        line.className = 'packs';
+        line.append(show);
+        row.append(line);
+      }
+      return row;
     }
     return this.row(
       picture,
@@ -535,6 +560,22 @@ export class BagPanel extends ListPanel {
         this.options.request({ type: 'buy', rodId: rod.id }),
       ),
     );
+  }
+
+  /** What a rod still asks for beside its coins, each in a line of its own. */
+  private stillToDo(rod: Rod, deed: Quest | undefined): string[] {
+    const lines: string[] = [];
+    const level = this.options.level();
+    if (level < rod.level) lines.push(`Asks for level ${rod.level}. You are at ${level}`);
+    if (rod.needs) {
+      const { have, need } = this.soFar(rod.needs);
+      if (have < need) lines.push(`${earnWords(rod.needs)}: ${have} of ${need}`);
+    }
+    if (deed && !this.options.deeds().quests?.includes(deed.id)) {
+      const giver = TOWNSFOLK.people.find(({ id }) => id === deed.giver)?.name;
+      lines.push(`Asks for a deed: "${deed.name}", with ${giver}`);
+    }
+    return lines;
   }
 
   /** Fishing with nothing on the hook. */
