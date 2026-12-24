@@ -126,8 +126,9 @@ function boltShape(): THREE.BufferGeometry {
   ];
   const positions: number[] = [];
   const quad = (a: [number, number], b: [number, number], wide: number, turned: boolean): void => {
+    // The other way round, so that from the way one mostly looks the two lie on one line.
     const at = ([x, y]: [number, number], side: number): [number, number, number] =>
-      turned ? [0, y, x + side * wide] : [x + side * wide, y, 0];
+      turned ? [0, y, -x - side * wide] : [x + side * wide, y, 0];
     const [p, q, r, s] = [at(a, -1), at(a, 1), at(b, 1), at(b, -1)];
     positions.push(...p, ...q, ...r, ...p, ...r, ...s);
   };
@@ -186,7 +187,10 @@ export class StormShow {
     private readonly events: StormEvents,
   ) {
     this.group.name = 'stormcrown';
-    const water = new ToonMaterial({ vertexColors: true, side: THREE.DoubleSide });
+    // Full is brighter than empty, also under the darkest cloud.
+    const water = this.lit('basinShallow', 0.42);
+    water.vertexColors = true;
+    water.color.set(0xffffff);
     const gold = this.lit('crownGold', 0.3);
     gold.vertexColors = true;
     gold.color.set(0xffffff);

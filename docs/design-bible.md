@@ -712,6 +712,36 @@ Proposed (tasks 5.66.1, 5.66.2 and 5.123.1). Twenty-three on one page so far, ba
 
 Each also likes a bait. The island's own coat is **Pitcherlit**, lime with a crimson rim and lamps of mint in it: 3 times the price, on 8 in 1,000 of the island's fish. The Rainstick brings it more often.
 
+### The fish of Stormcrown Isles
+
+Proposed (task 5.22). Twenty-three on one page, base XP 40. The Terraces are three waters by the clock: what is left over between waves, what the seventh fills, and the few basins of those that jump about, where the better fish are. The great basins fill only on a day of storm, and the pool on glass wakes for a minute after each strike.
+
+| Fish                | Rarity    | Water                                                                             | Bites best                      |
+| ------------------- | --------- | --------------------------------------------------------------------------------- | ------------------------------- |
+| Chain Bream         | Common    | In the Lee                                                                        | At any time                     |
+| Tin Herring         | Common    | In the Lee; The Wild Sea                                                          | At any time                     |
+| Bollard Blenny      | Uncommon  | In the Lee                                                                        | Day and dusk                    |
+| Oilskin Mullet      | Uncommon  | In the Lee; The Eye                                                               | Rain or storm                   |
+| Anchor Crab         | Rare      | In the Lee; The Eye                                                               | Night and dawn, wind or storm   |
+| Gale Gurnard        | Common    | The Wild Sea                                                                      | At any time                     |
+| Ten-Umbrella Squid  | Uncommon  | The Wild Sea                                                                      | Night and dusk                  |
+| Flag Shark          | Rare      | The Wild Sea                                                                      | Dusk and night, storm or wind   |
+| Porthole Grouper    | Epic      | The Wild Sea; The Eye                                                             | Dawn and day, storm or fog      |
+| Hotfoot Sole        | Common    | The Pool on Glass; The Pool on Glass, Awake                                       | At any time                     |
+| Windowpane Eel      | Uncommon  | The Pool on Glass; The Pool on Glass, Awake                                       | Day and dawn                    |
+| Crackle Ray         | Rare      | The Pool on Glass, Awake                                                          | Dusk and night, storm or rain   |
+| Filament            | Epic      | The Pool on Glass, Awake                                                          | Night, storm or wind            |
+| Pocket Sunfish      | Common    | The Eye                                                                           | At any time                     |
+| The Spare Heir      | Legendary | The Eye                                                                           | Day and dawn, summer and spring |
+| Fairweather         | Mythic    | The Eye                                                                           | Day, clear or rainbow           |
+| Flood Goby          | Common    | A Slate Basin; After the Seventh; A Basin That Jumps About; A Great Basin, Filled | At any time                     |
+| Landing Loach       | Common    | A Slate Basin; After the Seventh                                                  | At any time                     |
+| Loose Slate         | Uncommon  | After the Seventh; A Basin That Jumps About                                       | Day and dawn                    |
+| Overflow Eel        | Uncommon  | A Slate Basin; After the Seventh                                                  | Dusk and night                  |
+| Foam-Maned Jack     | Rare      | After the Seventh; A Basin That Jumps About; A Great Basin, Filled                | Wind or storm                   |
+| Seventh-Bell Wrasse | Epic      | After the Seventh; A Basin That Jumps About; A Great Basin, Filled                | Day and dusk, storm or rain     |
+| Drowned Duchess     | Legendary | A Great Basin, Filled; A Basin That Jumps About                                   | Night and dusk, storm           |
+
 ### Within Lashings (tasks 5.67.4 and 5.117.7, proposed)
 
 - **The Unpaid Bill** is reached only by the third gangway, for the last rank with both living crews, and nobody needs anything from it. A round of drinks there is served from memory, in three servings of three, four and five, and pays 260 coins and 210 XP once in 20 minutes, less than fishing for the two or three minutes it takes. What it is for is the quiet after it: for seven minutes everybody at the window waits a fifth less for a bite.
@@ -2107,6 +2137,24 @@ None hurts, none has a clock, and the way out is always open. **Each rain that i
 **What an hour is worth with them** (`pnpm places`): the Rainstick brings 20,450 coins on the river, 28,320 in the Basin, 34,750 in the Huff while it can be fished, 20,010 behind the fall and 9,610 on the Reach; the Slowfrost 27,520 on the Reach and 9,600 to 14,900 here. In Mistmere Fen the two are level. So each is best at home.
 
 **What stands before a player gives way** (proposed for every place). A leaf, a roof or a wall that the camera sees before the player, higher than their knees, is left out round them, whole pixels at a time: a clear round of 1.75 m, then dots that thicken in four steps to 3.1 m. The same lies about the bobber. Its foot and its shadow stay. Plants within a step are brushed aside. A roof wider than the picture, such as the town's leaf, opens all at once in six steps, and its rim and veins stay.
+
+### Stormcrown Isles
+
+Proposed (task 5.22, first version). Every name is a placeholder.
+
+**What it is.** A golden crown as wide as a town, fallen into the sea a long time ago, with a storm that has gone round in it ever since like water in a bowl. No one page tells whose it is: it is a child's size, it is not on the list of lost things, and in the middle, where the weather is fine, stands a bench for two of which one half is worn.
+
+**Its parts.** Lee Harbour, dry behind its wall, where one lands without any gear; the Terraces, steps of slate with seventeen basins; the Market, on three decks up among the points; the Kiln Isle, with a wood of glass trees; and the Eye, a round of calm sea with a green island, which is reached by boat from the east.
+
+**The seventh wave** (`packages/shared/src/storm.ts`, decided by the room). Fourteen times a day, every 103 seconds, the seventh of a set goes over the Terraces. It fills the basins for 50 seconds, in which fish bite sooner, and four of them turn bright. Whoever stands there without oilskins is put down at the harbour stairs with everything they had. In storm it reaches the upper steps too, and fills the great basins. Half way between two sevenths lightning finds one of five glass trees, which spark first; that wakes the pool for a minute and leaves one splinter for each player. The page shows it in flat steps: no flash fills the picture, and with less motion there is none.
+
+**Its gear.** Oilskins, 80,000 coins, or the bell of the harbour wall rung with twenty sevenths. Glass Clogs, 150,000 coins, or twelve splinters. Both as in section 7.
+
+**Its rods.** The **Crown Prong**, 3,500,000 from level 150 for half of the page and one deed (_Hold It Up_: stand by the tree that is struck), leaves more than a third of fish Thunderlit at home and one in twenty elsewhere. The **Mooring Line**, 900,000 from level 138, holds 200 tons and brings heavier fish. **Weatherwise** comes of asking a cat, and has a gift for each weather. **Count of Seven** ends the tale: every seventh fish landed on it counts as a clean catch.
+
+@@RATES@@
+
+**Left for later:** the storm's great beast and the hunts, the insides, five more people who talk and those who only walk about, a trial, a board of jobs, a guild's group, and the race round the ring.
 
 ### Lashings
 
