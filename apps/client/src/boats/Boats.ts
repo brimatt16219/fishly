@@ -380,7 +380,9 @@ export class Boats {
     if (was) this.cut.apply(was, false);
     this.seenThrough = ownerId;
     const now = this.rootOf(ownerId);
-    if (now) this.cut.apply(now, true);
+    // A ship that one sees through anyway hides nobody, and has a surface of its own.
+    const isGhost = this.boats.get(ownerId ?? '')?.boat.ghost === true;
+    if (now && !isGhost) this.cut.apply(now, true);
     this.dressed = this.carriers.find(({ id }) => id === ownerId)?.parts ?? 0;
   }
 

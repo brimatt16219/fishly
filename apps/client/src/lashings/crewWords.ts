@@ -34,8 +34,10 @@ export function trustLine(crew: Pick<Crew, 'ranks'>, trust: number): string {
   const next = crew.ranks[rank];
   const title = crew.ranks[rank - 1]?.title;
   if (!next) return `${title}. Trust ${trust}`;
-  const far = `Trust ${trust} of ${next.trust} for ${next.title}`;
-  return title ? `${title}. ${far}` : far;
+  // The next title is on the page of the ranks: both do not fit on a phone.
+  return title
+    ? `${title}. Trust ${trust} of ${next.trust}`
+    : `Trust ${trust} of ${next.trust} for ${next.title}`;
 }
 
 export const crewName = (id: CrewId): string => named(CREW_RULES.crews, id);

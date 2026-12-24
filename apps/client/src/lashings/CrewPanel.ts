@@ -95,12 +95,12 @@ export class CrewPanel extends ListPanel {
       this.tab === 'ranks'
         ? crew.ranks.map((_, i) => this.rankRow(crew, view, i))
         : view.isOpen
-          ? view.jobs.map((job) => this.jobRow(crew, job, view.swapsLeft))
+          ? view.jobs.flatMap((job) => [this.jobRow(crew, job, view.swapsLeft), this.asked(job.id)])
           : [this.text(crew.shut ?? CREW_PROBLEMS.shut)];
     const left =
       view.swapsLeft > 0
-        ? 'Press a job to hear all of it, or to ask for another in its place.'
-        : 'Press a job to hear all of it. Tomorrow you may have one changed again.';
+        ? 'Press a job to ask for another in its place, once a day.'
+        : 'Tomorrow you may have one changed for another again.';
     return {
       title: this.tab === 'work' ? 'Work' : 'Ranks',
       of: crew.name,
@@ -113,6 +113,12 @@ export class CrewPanel extends ListPanel {
       body,
       hint: this.tab === 'work' && view.isOpen ? left : crew.note,
     };
+  }
+
+  /** Who asks and in what words, under the job. */
+  private asked(id: string): HTMLElement {
+    const quest = jobOf(id)?.quest;
+    return this.text(quest ? `${callName(quest.giver)}: "${quest.ask[0] ?? ''}"` : '', 'asked');
   }
 
   private jobRow(crew: Crew, { id, taken, coins, xp }: JobView, swaps: number): Row {
@@ -144,7 +150,6 @@ export class CrewPanel extends ListPanel {
       details: [
         taken ? { words: goal, as: 'taken' } : goal,
         `${xp.toLocaleString('en-GB')} XP, trust ${trust}`,
-        `${callName(quest.giver)}: "${quest.ask[0] ?? ''}"`,
       ],
       buttons: [button],
       more: [other],

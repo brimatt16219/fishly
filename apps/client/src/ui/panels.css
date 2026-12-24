@@ -310,3 +310,9 @@
 #haggle .haggler p {
   margin: 0;
 }
+
+/* ------------------------------------------- what somebody of a crew says of a job */
+#crew .asked {
+  margin: 4px 8px 14px 0;
+  color: #b9c8d4;
+}
