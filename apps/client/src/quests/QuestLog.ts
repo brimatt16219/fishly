@@ -27,6 +27,7 @@ import {
   isSuchFish,
   isTicked,
   mattersWith,
+  mayGiveUp,
   mayTake,
   type PuzzleView,
   peopleMet,
@@ -92,6 +93,8 @@ export interface UnderWay {
   parts: readonly { goal: string; ticked: boolean }[];
   /** Such as how long is still to wait. */
   note?: string;
+  /** Whether the player may give it up now, to begin it again another time. */
+  mayGiveUp: boolean;
 }
 
 /** The sign over a townsperson: a quest to offer, somebody waiting for you, or a fish they want that you have. */
@@ -248,7 +251,8 @@ export class QuestLog {
       taken: isFirst
         ? []
         : this.taken.map(({ quest }) => quest).filter(({ id }) => !before.has(id)),
-      seen: open.filter(({ key }) => !left.has(key)),
+      // What a quest that was given up had standing about is gone, and nobody picked it up.
+      seen: open.filter(({ key, quest }) => !left.has(key) && this.hasTaken(quest)),
       ends: sought
         .filter(isOver)
         .flatMap(({ step }) => sightOf(step.task, 'flare') ?? sightOf(step.task, 'answer') ?? []),
@@ -290,6 +294,7 @@ export class QuestLog {
       followed: one.quest.id === this.followedId,
       parts: this.partsOf(one),
       ...this.noteOn(one),
+      mayGiveUp: mayGiveUp(one.quest, one.record),
     }));
     return [...all.filter(({ followed }) => followed), ...all.filter(({ followed }) => !followed)];
   }

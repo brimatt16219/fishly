@@ -27,6 +27,7 @@ import {
   FLOTSAM,
   FROST,
   type GearEffect,
+  GIVEN_UP,
   GOOD_NIGHTS,
   GUIDE,
   GUILDS,
@@ -530,6 +531,7 @@ const QUEST_PROBLEMS: Record<QuestProblem, string> = {
   now: 'There is nothing to be done there just now.',
   snow: 'It does not budge. Perhaps while the snow comes down.',
   other: 'That is not the one they meant.',
+  kept: 'That one cannot be given up.',
   light: 'It wants a flame that somebody else has kept.',
   unknown: 'There is nothing to do there now.',
   locked: HOLD_RULES.locked,
@@ -564,7 +566,10 @@ function forgetStored(key: string): void {
 
 async function start(): Promise<void> {
   // What the player chose on the Settings screen.
-  let settings: Settings = readSettings(readStored(SETTINGS_STORE));
+  let settings: Settings = readSettings(
+    readStored(SETTINGS_STORE),
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
   // Sound starts on the first key or press, as browsers require.
   const sound = new Sound(settings);
   for (const type of ['keydown', 'pointerdown'] as const) {
@@ -2036,7 +2041,9 @@ async function start(): Promise<void> {
           say: (words, lasts) => say(words, lasts),
           play: (effect) => sound.play(effect),
           splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
-          shake: (pixels, lasts) => feel.shake(pixels, lasts),
+          shake: (pixels, lasts) => {
+            if (!settings.lessFlashing) feel.shake(pixels, lasts);
+          },
           player: player.position,
         })
       : undefined;
@@ -2915,9 +2922,10 @@ async function start(): Promise<void> {
   const unfollowRecipe = (): void => {
     if (bagPanel.view?.recipe) link.askBench({ type: 'follow', recipeId: null });
   };
+  const questPeople = [...TOWNSFOLK.people, ...DAWDLER.people, ...RAFTMARKET.people];
   const questPanel = new QuestPanel({
     log: questLog,
-    people: [...TOWNSFOLK.people, ...DAWDLER.people, ...RAFTMARKET.people],
+    people: questPeople,
     prizeThing: questThing,
     progress: (earn) => earnProgress(earn, { fish: FISH, book: BOOK }, bookPanel.records, deeds()),
     title: () => bookPanel.title,
@@ -2933,6 +2941,7 @@ async function start(): Promise<void> {
       questsDue = true;
       if (questLog.followed) unfollowRecipe();
     },
+    giveUp: (quest) => link.askQuest({ type: 'giveUp', quest }),
   });
   document.body.append(questPanel.element);
 
@@ -3183,6 +3192,15 @@ async function start(): Promise<void> {
       case 'step':
         movedOn.push(message.quest);
         break;
+      case 'gaveUp': {
+        const giver = QUESTS.find(({ id }) => id === message.quest)?.giver;
+        const { name } = questPeople.find(({ id }) => id === giver) ?? {};
+        const words = GIVEN_UP[Math.floor(Math.random() * GIVEN_UP.length)] ?? '';
+        const line = name ? `${name}: "${words}"` : words;
+        if (questPanel.isOpen) questPanel.say(line);
+        else say(line);
+        break;
+      }
       case 'done':
         // A new level from its XP has its banner before this, and what it earned after.
         banner.announce(

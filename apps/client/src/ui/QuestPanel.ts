@@ -69,6 +69,8 @@ export interface QuestPanelOptions {
   wear: (title: string | null) => void;
   /** Called after Follow or Unfollow. */
   followed: () => void;
+  /** Gives up a quest under way. */
+  giveUp: (questId: string) => void;
   level: () => number;
   /** The rods the player owns: nobody is asked to earn one of those. */
   rods: () => readonly string[];
@@ -308,7 +310,8 @@ export class QuestPanel extends ListPanel {
     ];
   }
 
-  private questRow({ quest, goal, followed, parts, note }: UnderWay): HTMLElement {
+  private questRow(underWay: UnderWay): HTMLElement {
+    const { quest, goal, followed, parts, note, mayGiveUp } = underWay;
     const { log, prizeThing } = this.options;
     const giver = this.person(quest.giver);
     const thing = prizeThing(quest.id);
@@ -334,7 +337,19 @@ export class QuestPanel extends ListPanel {
       follow,
     );
     if (parts.length > 0) row.querySelector('.name + *')?.after(this.partList(parts));
+    if (mayGiveUp) row.querySelector('.words')?.append(this.giveUpButton(quest));
     return row;
+  }
+
+  /** Small, under all the rest of a quest, and it asks once more. */
+  private giveUpButton({ id, name }: Quest): HTMLButtonElement {
+    const button = this.button('Give it up', () => {
+      const question = `Give up ${name}? What you have done for it is lost, and if you take it again it begins anew.`;
+      this.ask(question, () => this.options.giveUp(id));
+    });
+    button.className = 'small';
+    button.setAttribute('aria-label', `Give up ${name}`);
+    return button;
   }
 
   /** What there is to do in any order, each with a tick once it is done. */
