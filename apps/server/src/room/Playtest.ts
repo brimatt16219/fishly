@@ -108,6 +108,11 @@ export class Playtest {
 
   private readonly rules = PLAYTEST;
 
+  /** Whether somebody takes part in one of these. */
+  has(id: string): boolean {
+    return this.players.has(id);
+  }
+
   // ------------------------------------------------------------ starting and ending
 
   /** What the developer asked for with the clock. */

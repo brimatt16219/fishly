@@ -492,6 +492,7 @@ export {
   seatNear,
   seatsOf,
 } from './people.ts';
+export * from './placetest/index.ts';
 export * from './playtest/index.ts';
 export * from './quarterholm.ts';
 export {

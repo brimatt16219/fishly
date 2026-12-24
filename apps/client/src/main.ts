@@ -1651,7 +1651,21 @@ async function start(): Promise<void> {
           );
         },
       ],
-      ['End test', () => link.changeClock({ tow: false })],
+      // Four plain tests of places to come: docs/playtests/new-places.md.
+      ['Tray: level', () => link.changeClock({ tray: 'level' })],
+      ['Tray: wind', () => link.changeClock({ tray: 'wind' })],
+      ['Tray: two', () => link.changeClock({ tray: 'two' })],
+      ['Neck: low', () => link.changeClock({ neck: 'low' })],
+      ['Neck: high', () => link.changeClock({ neck: 'high' })],
+      ['Neck: walks', () => link.changeClock({ neck: 'walks' })],
+      ['Isles: tug', () => link.changeClock({ isles: 'tug' })],
+      ['Isles: pull', () => link.changeClock({ isles: 'pull' })],
+      ['Window: 8', () => link.changeClock({ pane: 8 })],
+      ['Window: 12', () => link.changeClock({ pane: 12 })],
+      ['Window: 16', () => link.changeClock({ pane: 16 })],
+      ['Window: lamp', () => link.changeClock({ pane: 12, lamp: true })],
+      ['Window size', () => say(placeTest?.nextSize() ?? '')],
+      ['End test', () => link.changeClock({ tow: false, boxes: false })],
     ],
   );
   topBar.addUnder('buttons', demoMenu.element);
@@ -1908,6 +1922,7 @@ async function start(): Promise<void> {
         child !== aim.mesh &&
         child !== arches?.group &&
         child !== playtest?.group &&
+        child !== placeTest?.group &&
         child !== trapRing.mesh &&
         child !== buoys.group &&
         child !== midway.group &&
@@ -1961,6 +1976,41 @@ async function start(): Promise<void> {
           player: player.position,
         })
       : undefined;
+  /** Where the player stood before a test took them away. */
+  const stoodAt = new THREE.Vector3();
+  let weatherBefore: Weather | undefined;
+  /** The plain tests of places to come. A page that players get has none of them either. */
+  const placeTest =
+    playtest &&
+    new (await import('./placetest/PlaceTestShow')).PlaceTestShow({
+      hud: playtest.hud,
+      ownId: () => link.id,
+      ask: (request) => link.askPlace(request),
+      page: () => frameAt,
+      say: (words) => say(words),
+      play: (effect) => sound.play(effect),
+      splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
+      shake: (pixels, lasts) => {
+        if (!settings.lessFlashing) feel.shake(pixels, lasts);
+      },
+      isCalm: () => settings.lessFlashing,
+      ...{ character, player: player.position, rig, canvas: pipeline.canvas },
+      away: (isAway) => {
+        // Out there it is always a fair noon, so that one try is like the next.
+        if (isAway) {
+          stoodAt.copy(player.position);
+          weatherBefore = lookAs.weather;
+          lookAs.weather = 'clear';
+          views.held = placeTest?.wide;
+          loop.walk();
+          return;
+        }
+        player.position.copy(stoodAt);
+        isSetDown = true;
+        lookAs.weather = weatherBefore;
+        views.held = undefined;
+      },
+    });
   /** The page's clock at the frame being made. */
   let frameAt = performance.now() / 1000;
   let wasBelow = false;
@@ -1969,6 +2019,10 @@ async function start(): Promise<void> {
     // Flat on the water, it is not mirrored in it.
     pipeline.unreflected.push(playtest.group);
     document.body.append(playtest.hud.element, playtest.hud.button);
+  }
+  if (placeTest) {
+    scene.add(placeTest.group);
+    pipeline.unreflected.push(placeTest.group);
   }
   /** The jump between shore and deck, and where on the shore it goes. */
   const hop = new Hop();
@@ -4419,6 +4473,7 @@ async function start(): Promise<void> {
     word: (message) => desk.heard(message),
     note: (message) => desk.heardNote(message),
     playtest: (message) => playtest?.hear(message),
+    placeTest: (message) => placeTest?.hear(message),
     guild: (message) => {
       // What is asked at a tank or the desk of the guild's hall is answered there.
       if (guildHallPanel.isOpen && message.type === 'refused') {
@@ -4965,6 +5020,7 @@ async function start(): Promise<void> {
       seaFinds,
       arches,
       playtest,
+      placeTest,
       quests: questLog,
       questPanel,
       questThings,
@@ -5213,8 +5269,8 @@ async function start(): Promise<void> {
       // Where it is up, every line is thrown at it.
       if (loop.stage !== 'idle' && loop.stage !== 'returning') loop.walk();
       if ((actionHeld || tapped) && !actionWasHeld && character.action === 'free') bossShow.press();
-    } else if (playtest?.isOn) {
-      // Every press is for the line, or for holding on: `playtest.update` sees to it.
+    } else if (playtest?.isOn || placeTest?.isOn) {
+      // Every press is for the line, or for holding on: the test sees to it.
     } else if (glass.on) {
       if (!actionWasHeld && (actionHeld || tapped)) glass.close();
     } else if (inHall && !actionWasHeld && (actionHeld || tapped)) {
@@ -5456,7 +5512,12 @@ async function start(): Promise<void> {
     const isTied = bossShow?.isHeld || hunts?.isHeld;
     let moved = 0;
     if (playtest) Object.assign(playtest.push, { x: move.x, z: move.z });
-    if (crew.aboard) {
+    const tested = placeTest?.walk(delta, move, actionHeld || tapped);
+    if (tested) {
+      moved = tested.moved;
+      facing = tested.facing;
+      player.rotation.y = facing;
+    } else if (crew.aboard) {
       const free = wantsToMove && character.action === 'free' && !hop.going && !isTied;
       moved = crew.step(
         delta,
@@ -5516,7 +5577,8 @@ async function start(): Promise<void> {
       player.position.x !== moveSent.x ||
       player.position.z !== moveSent.z ||
       facing !== moveSent.facing;
-    const ashore = !crew.aboard && !hop.going;
+    // In a test of a place to come they stand, for the room, where they were.
+    const ashore = !crew.aboard && !hop.going && !tested;
     if (ashore && changed && link.available && seconds - moveSentAt >= MOVE_EVERY) {
       moveSentAt = seconds;
       moveSent.x = player.position.x;
@@ -5667,7 +5729,9 @@ async function start(): Promise<void> {
     sky.weather = below ? WEATHER_LOOKS.clear : weatherShow.look;
     sky.heldHour = below
       ? HOUR_BELOW
-      : works.skyHour(sky.hour, player.position.x, player.position.z, delta);
+      : placeTest?.isOn
+        ? 12
+        : works.skyHour(sky.hour, player.position.x, player.position.z, delta);
     if (!inHall) weatherShow.group.visible = !below;
     insides?.update(delta, seconds, player.position);
     cups?.update(seconds, player.position);
@@ -6171,6 +6235,10 @@ async function start(): Promise<void> {
       if (steps !== 0) rig.turn(steps);
       playtest.lead(rig.focus, rig);
     }
+    if (placeTest?.isOn) {
+      views.held = placeTest.wide;
+      placeTest.focus(rig.focus);
+    }
     if (glass.focus) rig.focus.copy(glass.focus);
     const tankSeen = inHall ? (hallPanel.tank ?? guildHallPanel.tank) : undefined;
     if (dressing) {
@@ -6204,14 +6272,16 @@ async function start(): Promise<void> {
       }
       rig.raise = upright ? (bossShow?.raise ?? 0) : 0;
       // A small room is seen whole, and from nearer.
-      const framed = inRoom && insides?.frame(inRoom, rig.span);
+      const framed = placeTest?.isOn
+        ? { zoom: placeTest.zoom, middle: undefined }
+        : inRoom && insides?.frame(inRoom, rig.span);
       if ((framed?.zoom ?? 1) !== roomZoom) {
         roomZoom = framed?.zoom ?? 1;
         rig.setZoom(roomZoom);
       }
       if (framed?.middle) rig.focus.copy(framed.middle);
     }
-    player.visible = !tankSeen;
+    player.visible = !tankSeen && placeTest?.hides !== true;
     rig.nudge.set(feel.nudge.x, feel.nudge.y);
     rig.update(delta);
     if (bossShow) {
@@ -6255,6 +6325,7 @@ async function start(): Promise<void> {
         pipeline.veil.value = 1.1 - Math.floor(playtest.closing * 10) / 10.5;
       } else if (wasBelow) pipeline.veil.value = 2;
     }
+    placeTest?.update();
     const goneDown = playtest?.isBelow === true;
     if (goneDown !== wasBelow) {
       wasBelow = goneDown;

@@ -22,6 +22,9 @@ export class PlaytestHud {
   private readonly bars = document.createElement('div');
   private shown = '';
 
+  /** What the button does now, where one of the other tests has it. */
+  pressed: (() => void) | undefined;
+
   constructor(pressed: () => void) {
     this.element.id = 'playtest';
     this.element.className = 'panel';
@@ -33,7 +36,7 @@ export class PlaytestHud {
     this.button.type = 'button';
     this.button.hidden = true;
     this.button.addEventListener('click', () => {
-      pressed();
+      (this.pressed ?? pressed)();
       // Or the space bar would press it again.
       this.button.blur();
     });
