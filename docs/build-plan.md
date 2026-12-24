@@ -535,11 +535,10 @@ On no chart, past the edge of the sea on its +z side, each out of sight of the r
 
 **Progression in the manner of Fisch** (fifth round, 2026-12-23; `docs/research/m5-progression.md`):
 
-| #    | Task                                                                                                                                                                                                                    | Size | Needs |
-| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- | ----- |
-| 5.83 | A deed of its own for every main rod, beside the coins: those we have first (Lamplighter, Stairwright, Reefheart, Ferrypole, Moonrake, Cradlerail, Hundredheat), the later ones with their areas                        | L    | 5.43  |
-| 5.84 | A level on nearly every rod, set where a player is who has the coins; titles every few levels to 300; XP for a place found, a new rod and a finished page; `pnpm economy` run again                                     | M    |       |
-| 5.85 | Six faults found by holding the game against Fisch: a rare sky nobody can cut short, the way back after a break, a count for each rod, quests that can be given up, a switch for flashing one can find, and `pnpm mend` | M    |       |
+| #    | Task                                                                                                                                                                                             | Size | Needs |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---- | ----- |
+| 5.83 | A deed of its own for every main rod, beside the coins: those we have first (Lamplighter, Stairwright, Reefheart, Ferrypole, Moonrake, Cradlerail, Hundredheat), the later ones with their areas | L    | 5.43  |
+| 5.84 | A level on nearly every rod, set where a player is who has the coins; titles every few levels to 300; XP for a place found, a new rod and a finished page; `pnpm economy` run again              | M    |       |
 
 **After the second reading of the wiki** (sixth round, 2026-12-23; `docs/research/m5-wiki-2.md`). Order: 5.87 at once, then how things look, fish and rods that surprise, livelier places and people, and what helps one along.
 
