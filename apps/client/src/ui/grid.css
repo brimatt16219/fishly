@@ -295,7 +295,8 @@
   .screen .thing > .does > button {
     font-size: calc(var(--px) * 10);
   }
-  .screen .panel:has(> .split) > .news {
+  /* On every page of a window with cells, also those that have none. */
+  .list-panel.screen[data-size="wide"] .panel > .news {
     height: var(--row-line);
   }
 }

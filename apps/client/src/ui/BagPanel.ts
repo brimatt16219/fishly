@@ -1075,7 +1075,7 @@ export class BagPanel extends ListPanel {
       const out = this.options.boatOut() === boat.id;
       const call = this.goButton(out ? 'Bring here' : 'Call', () => this.options.callBoat(boat.id));
       call.setAttribute('aria-label', `Call the ${name}`);
-      const cell = { ...art, ...this.ownFoot(boatWords(boat).split(',')[0]), on: out };
+      const cell = { ...art, ...this.ownFoot(`Seats ${boat.places}`), on: out };
       return { key, name, details: does, buttons: [call], cell };
     }
     if (boat.earn) return this.toEarn({ key, name }, art, does, boat.earn);
