@@ -20,8 +20,8 @@ import {
 /**
  * The Asking: a wide wet court, a pool as clear as glass, and a temple whose
  * roof is an umbrella turned up to catch what it asks for. When it rains the
- * bowl runs over, and every step of it at once becomes a waterfall. Its five
- * doors are shut: task 5.66.3 opens them (`ASKING.doors`).
+ * bowl runs over, and every step of it at once becomes a waterfall. Behind each
+ * of its five doors (`ASKING.doors`) lies a room (`../../insides/swelterInsides.ts`).
  */
 const Y = LEVEL.court;
 const { stairs } = SHAPE;

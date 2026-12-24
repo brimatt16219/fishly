@@ -52,6 +52,8 @@ export interface FishingEvents {
   canLand: (charge: number) => boolean;
   /** How full the meter is after holding for so long, where it does not simply fill. */
   chargeOf?: (seconds: number) => number | undefined;
+  /** Times as long as usual that a bite waits, for the rod in hand (`GearGives.hook`). */
+  hookOf?: () => number;
   /** Why a cast of this charge would be wasted though it lands in the open: words for the player, or nothing. */
   wouldBurn?: (charge: number) => string | undefined;
   /** Draw the rod back, ready to throw. */
@@ -361,6 +363,10 @@ export class FishingLoop {
     this.events.land(fish, standing);
   }
 
+  private get hookSeconds(): number {
+    return this.rules.hookSeconds * (this.events.hookOf?.() ?? 1);
+  }
+
   update(deltaSeconds: number): void {
     this.sinceStage += deltaSeconds;
     if (this.stage === 'charging') {
@@ -369,7 +375,7 @@ export class FishingLoop {
         this.events.chargeOf?.(this.chargeSeconds) ?? chargeAfter(this.chargeSeconds, this.rules);
     } else if (this.stage === 'fighting') {
       this.fight(deltaSeconds);
-    } else if (this.stage === 'bite' && this.sinceStage > this.rules.hookSeconds) {
+    } else if (this.stage === 'bite' && this.sinceStage > this.hookSeconds) {
       // The window is kept on the player's own screen, so it is the same on
       // every connection. The server allows longer, for the press to travel.
       this.send({ type: 'cancel' });

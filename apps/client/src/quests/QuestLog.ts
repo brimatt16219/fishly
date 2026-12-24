@@ -4,15 +4,19 @@ import {
   type HiddenPlace,
   LAMP_ROUND,
   MOTHS,
+  POUR,
   type Puzzle,
   type Quest,
   type QuestSight,
   type QuestSpot,
   type QuestStep,
   type QuestTask,
+  RAIN_IDS,
   RARITIES,
+  type RainId,
   type RequestRules,
   SLEEPER,
+  SWELTER,
   type TimeOfDay,
   type Townsperson,
   type Weather,
@@ -146,6 +150,8 @@ export interface QuestLogOptions {
   bell?: { since: () => number | undefined; rope: QuestTarget };
   /** Where the lamplighter's round begins, unless it has. */
   lampAhead?: () => QuestTarget | undefined;
+  /** The rains they have let back in at the temple of Swelter. */
+  rainsBack?: () => readonly RainId[];
   /** The part of the day and the weather, for what is there only then. */
   sky?: () => { time: TimeOfDay; weather: Weather };
   /** Seconds the player has kept still, for a step that asks for it. */
@@ -533,6 +539,22 @@ export class QuestLog {
         return this.options.lampAhead ? this.options.lampAhead() : LAMP_ROUND.start;
       case 'lull':
         return nearest(from, SLEEPER.anvils);
+      case 'rains': {
+        // Any door whose rain is still shut up behind it.
+        const back = this.options.rainsBack?.() ?? [];
+        const left = SWELTER.temple.doors.filter((_, i) => !back.includes(RAIN_IDS[i] ?? 'dry'));
+        return nearest(
+          from,
+          left.map((door) => ({ ...door, reach: 1.5 })),
+        );
+      }
+      case 'pour': {
+        const highest = POUR.jugs.filter(({ shelf }) => shelf === 0);
+        return nearest(
+          from,
+          highest.map(({ x, z }) => ({ x, z, reach: POUR.reach })),
+        );
+      }
       case 'visit':
       case 'emote':
       case 'still':

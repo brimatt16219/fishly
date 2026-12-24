@@ -70,8 +70,9 @@ const DRIZZLE: InsideRoom = {
   },
   things: [['asking-mat', 0, F, 4.3, 0, 0]],
   hung: [
-    ['drizzle-lamps', 0, F, -7.58, 0],
+    ['drizzle-lamps', 0, F + 0.24, -7.58, 0],
     ['rain-arch', 0, F, 5.36, 180, 0],
+    ['rain-arch', 0, F, -7.56, 0, 0],
   ],
 };
 
@@ -99,6 +100,10 @@ const DOWNPOUR: InsideRoom = {
     ['asking-mat', 0, F, 3.9, 0, 1],
     ['asking-mat', 0, F, -3.9, 0, 1],
   ],
+  hung: [
+    ['rain-arch', 0, F, 4.56, 180, 1],
+    ['rain-arch', 0, F, -4.56, 0, 1],
+  ],
   blocking: { 'flood-chain': 0.7, 'figure-stone': 0.8 },
 };
 
@@ -121,11 +126,14 @@ const STEAM: InsideRoom = {
   things: [
     ...TEMPLE_SPOTS.plates.map(({ x, z }) => ['cold-plate', x, F, z, 0] as const),
     ...TEMPLE_SPOTS.vents.map(({ x, z }, i) => ['floor-vent', x, F, z, i * 90] as const),
-    ...TEMPLE_SPOTS.dials.map(({ x, z }, i) => ['figure-dial', x, F, z, 45 + i * 90] as const),
+    ...TEMPLE_SPOTS.dials.map(({ x, z }, i) => ['figure-dial', x, F, z, 225 + i * 90] as const),
     ['asking-mat', 0, F, 4.5, 0, 2],
     ['asking-mat', 0, F, -4.5, 0, 2],
   ],
-  hung: [['rain-arch', 0, F, 5.36, 180, 2]],
+  hung: [
+    ['rain-arch', 0, F, 5.36, 180, 2],
+    ['rain-arch', 0, F, -5.36, 0, 2],
+  ],
   blocking: { 'figure-dial': 0.9 },
 };
 
@@ -152,7 +160,10 @@ const DEW: InsideRoom = {
     ['asking-mat', 0, F, 4.1, 0, 3],
     ['asking-mat', 0, F, -4.1, 0, 3],
   ],
-  hung: [['rain-arch', 0, F, 4.96, 180, 3]],
+  hung: [
+    ['rain-arch', 0, F, 4.96, 180, 3],
+    ['rain-arch', 0, F, -4.96, 0, 3],
+  ],
   blocking: { 'dew-bowl': 0.9, 'dew-peg': 0.8 },
 };
 
@@ -173,7 +184,10 @@ const DRY: InsideRoom = {
     motes: [{ colors: [0xffffff, 0xf0e4c8, 0xc8b890], rise: -0.06, every: 1.2, shape: 'dot' }],
   },
   things: [['worn-feet', 0, F, 0, 0]],
-  hung: [['rain-arch', 0, F, 4.96, 180, 4]],
+  hung: [
+    ['rain-arch', 0, F, 4.96, 180, 4],
+    ['rain-arch', 0, F, -4.96, 0, 4],
+  ],
 };
 
 /** Where each way out of the hall lies, in degrees from its middle. */

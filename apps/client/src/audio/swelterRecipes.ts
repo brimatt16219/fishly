@@ -14,6 +14,13 @@ export const SWELTER_EFFECTS = [
   'jugPours',
   'basinTurns',
   'treesTut',
+  'stoneRings',
+  'stoneDull',
+  'ventSighs',
+  'threadTips',
+  'rootCreaks',
+  'wheelTurns',
+  'rainBack',
 ] as const;
 export type SwelterEffect = (typeof SWELTER_EFFECTS)[number];
 
@@ -211,6 +218,95 @@ export function swelterRecipes(tone: Tone, hiss: Hiss): Record<SwelterEffect, Re
         attack: 0.18,
         decay: 0.7,
       });
+    },
+    // A drop on a stone that rings: thin, clear, and heard by everybody it should not be.
+    stoneRings: (kit, out, when) => {
+      tone(kit, out, when, { from: 1244, peak: 0.09, attack: 0.001, decay: 0.7 });
+      return tone(kit, out, when, { from: 1865, peak: 0.035, attack: 0.001, decay: 0.45 });
+    },
+    // And on one that does not. For things that come right one after another it climbs by `note`.
+    stoneDull: (kit, out, when, { note = 0 }) =>
+      plop(kit, out, when, 190 * 1.122 ** (note * 2), note > 0 ? 0.13 : 0.05),
+    ventSighs: (kit, out, when) =>
+      hiss(kit, out, when, {
+        filter: 'highpass',
+        from: 1800,
+        to: 3400,
+        glide: 0.6,
+        peak: 0.05,
+        attack: 0.12,
+        decay: 0.7,
+      }),
+    // A thread that goes over, and the one that hangs from it.
+    threadTips: (kit, out, when) => {
+      tone(kit, out, when, {
+        from: 880,
+        to: 660,
+        glide: 0.12,
+        peak: 0.05,
+        attack: 0.004,
+        decay: 0.2,
+      });
+      return tone(kit, out, when + 0.12, {
+        from: 660,
+        to: 740,
+        glide: 0.12,
+        peak: 0.04,
+        attack: 0.004,
+        decay: 0.24,
+      });
+    },
+    rootCreaks: (kit, out, when) => {
+      let end = when;
+      for (let i = 0; i < 4; i++) {
+        end = tone(kit, out, when + i * 0.13, {
+          wave: 'sawtooth',
+          from: 92 + ((i * 31) % 17),
+          to: 80,
+          glide: 0.08,
+          peak: 0.018,
+          attack: 0.01,
+          decay: 0.09,
+        });
+      }
+      return end;
+    },
+    // Stone on stone, a fifth of the way round.
+    wheelTurns: (kit, out, when) => {
+      hiss(kit, out, when, {
+        filter: 'lowpass',
+        from: 260,
+        to: 420,
+        glide: 0.8,
+        peak: 0.15,
+        attack: 0.08,
+        decay: 0.8,
+      });
+      return plop(kit, out, when + 0.9, 300, 0.12);
+    },
+    // One rain more: it comes in quietly, and then it has always been there.
+    rainBack: (kit, out, when) => {
+      hiss(kit, out, when, {
+        filter: 'bandpass',
+        from: 900,
+        to: 2200,
+        glide: 1.6,
+        q: 0.6,
+        peak: 0.07,
+        attack: 0.8,
+        decay: 1.4,
+      });
+      let end = when;
+      [392, 494, 587, 784].forEach((pitch, i) => {
+        end = tone(kit, out, when + 0.2 + i * 0.16, {
+          wave: 'triangle',
+          from: pitch,
+          peak: 0.07,
+          attack: 0.006,
+          decay: 0.7,
+        });
+      });
+      return end;
     },
     // The only dry sound on the island.
     dustTicks: (kit, out, when) => {

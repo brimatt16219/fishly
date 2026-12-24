@@ -328,6 +328,7 @@ import { Actor, seatIn } from './social/Actor';
 import { SocialSide } from './social/SocialSide';
 import { SWELTER_WATER, swelterPlace } from './swelter/look';
 import { SwelterShow } from './swelter/SwelterShow';
+import { TempleShow } from './swelter/TempleShow';
 import { Buoys } from './traps/Buoys';
 import { hullAway, TrapBook } from './traps/TrapBook';
 import { TrapDesk } from './traps/TrapDesk';
@@ -1117,6 +1118,19 @@ async function start(): Promise<void> {
       })
     : undefined;
   if (dreams) scene.add(dreams.group);
+  /** The rooms of the temple of Swelter, as they stand for this player. */
+  const temple = world
+    ? new TempleShow(models, sparks, {
+        play: (effect, options) => sound.play(effect, options),
+        playAt: (effect, x, z, size) =>
+          sound.playAt(effect, x, z, size === undefined ? {} : { size }),
+        say: (words) => say(words, HELM_NOTE_SECONDS),
+        read: (title, lines) => readNotices(title, lines),
+        ask: (request) => link.askTemple(request),
+        isDone: (quest) => questLog.isDone(quest),
+      })
+    : undefined;
+  if (temple) scene.add(temple.group);
   if (pastRooms && homes) scene.add(pastRooms.group, homes.group);
   /** Rooms under the ground and behind doors, and the cups on the stream of Coral Steps. The gallery has none. */
   const insides = world
@@ -1129,9 +1143,10 @@ async function start(): Promise<void> {
           places: questLog.places,
           time: timeOfDay(sky.hour),
           dreams: dreams?.dreams === true,
+          rains: temple?.back ?? [],
         }),
         past: () => pastRooms?.isPast === true,
-        dreamt: (room) => (room === DREAMS.room ? dreams?.look : undefined),
+        dreamt: (room) => (room === DREAMS.room ? dreams?.look : temple?.look(room)),
         ask: (request) => link.askDoor(request),
         say: (words) => say(words, HELM_NOTE_SECONDS),
         darken: (lasts) => {
@@ -2104,6 +2119,7 @@ async function start(): Promise<void> {
         child !== homes?.group &&
         child !== pastRooms?.group &&
         child !== dreams?.group &&
+        child !== temple?.group &&
         child !== planks?.mesh &&
         child !== bank?.group &&
         child !== isles?.group &&
@@ -2950,6 +2966,7 @@ async function start(): Promise<void> {
     },
     // On the round itself the lamps have an arrow of their own.
     lampAhead: () => (lampShow?.carries ? undefined : LAMP_ROUND.start),
+    rainsBack: () => temple?.back ?? [],
     sky: () => ({ time: timeOfDay(sky.hour), weather: weatherSeen() }),
     still: () => stillness,
   });
@@ -2989,7 +3006,11 @@ async function start(): Promise<void> {
       friend: near.some(({ id }) => socialMade?.people.isFriend(id)),
     };
   };
-  const noticing = new Noticing({ now: noticed, known: (person) => questLog.known(person) });
+  const noticing = new Noticing({
+    now: noticed,
+    known: (person) => questLog.known(person),
+    day: () => Math.floor(Date.now() / (WORLD_RULES.dayLengthSeconds * 1000)),
+  });
   /** Everybody who stands about, wherever that is. */
   const folkShown = [...(townsfolk ? [townsfolk] : []), ...carriers.map(({ folk }) => folk)];
   for (const one of folkShown) {
@@ -4660,6 +4681,7 @@ async function start(): Promise<void> {
     cups?.left();
     homes?.left();
     dreams?.left();
+    temple?.left();
     lampShow?.left();
     glass.close();
     if (isIndoors(player.position.z) || insides?.at(player.position)) {
@@ -4816,6 +4838,7 @@ async function start(): Promise<void> {
     rods: (message) => rodDesk.hear(message),
     frost: (message) => frost?.hear(message),
     pour: (message) => swelter?.jugs.hear(message),
+    temple: (message) => temple?.hear(message),
     hazard: (message) => hazardDesk.receive(message),
     year: (message) => quarterholm.hear(message),
     net: (message) => trapDesk.hearNet(message),
@@ -5364,6 +5387,7 @@ async function start(): Promise<void> {
         return isOpenWater(spot.x, spot.z);
       },
       chargeOf: (held) => (flies() ? kite?.out(held) : undefined),
+      hookOf: () => RODS.find(({ id }) => id === loop.rodId)?.gives?.hook ?? 1,
       wouldBurn: (charge) => wouldBurn(charge) ?? covered(charge),
       windUp: () => {
         hideCard();
@@ -5550,6 +5574,7 @@ async function start(): Promise<void> {
       skyglass,
       frost,
       swelter,
+      temple,
       hold,
       boss: bossShow,
       /** The great fish that come by: `fishly.connection.changeClock({ hunt: 'yawnshell' })` calls one. */
@@ -6411,6 +6436,13 @@ async function start(): Promise<void> {
       insides?.at(player.position)?.inside.of === HOMES.place,
     );
     dreams?.update(seconds, player.position, insides?.at(player.position));
+    temple?.update({
+      delta: drawnDelta,
+      seconds,
+      player: player.position,
+      camera: rig.camera,
+      room: insides?.at(player.position)?.room.id,
+    });
     hourThings?.update(sky.hour, glass.focus ?? player.position);
     character.setPole(lampShow?.carries === true);
     lampShow?.update(
@@ -6807,7 +6839,8 @@ async function start(): Promise<void> {
         ? undefined
         : (ember.use(player.position.x, player.position.z) ??
           frost?.use(player.position.x, player.position.z, facing) ??
-          swelter?.use(player.position.x, player.position.z));
+          swelter?.use(player.position.x, player.position.z) ??
+          temple?.use(player.position.x, player.position.z));
     }
     // While there is something to do for a great fish, that comes before a boat or a net.
     const huntUse = hunts?.use();

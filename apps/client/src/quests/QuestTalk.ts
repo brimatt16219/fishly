@@ -363,6 +363,10 @@ class Talk {
     const { matters, person } = this;
     const ready = matters.find((matter) => isReady(matter, this.held));
     if (ready) return { lines: waitingLines(person, ready, this.held) };
+    if (person.daily !== undefined) {
+      const waiting = matters.flatMap((matter) => waitingLines(person, matter, this.held));
+      return { lines: [...waiting, this.options.noticing.today(person)] };
+    }
     const isPressed = this.topics({ lines: [] }).some(({ main }) => main);
     const remark = this.options.noticing.line(person, !isPressed);
     const lines = [

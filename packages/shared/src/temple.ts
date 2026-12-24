@@ -16,7 +16,7 @@ const WHEEL = 'wheel:';
 export const isRain = (word: unknown): word is RainId => RAIN_IDS.includes(word as RainId);
 
 export interface Rains {
-  back: RainId[];
+  back: readonly RainId[];
   /** Nothing before all five are back. */
   wheel: RainId | null;
 }
