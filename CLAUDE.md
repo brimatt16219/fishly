@@ -52,7 +52,7 @@ A shader value that a light's colour reads must be created with `.setGroup(rende
 
 Layout: `apps/client`, `apps/server`, `packages/content`, `packages/shared`, `tools/balance` and `tools/models` exist. `apps/server` holds the game server, the island room and fishing. Code under `apps/client/src` must never import `@fishly/server`: the page talks to the game server only over the network, with `@colyseus/sdk`.
 
-Scenery models are built in Blender by the Python scripts in `tools/models`, never by hand and never from asset packs. Read `tools/models/README.md` before adding one. **Hard rule from the owner: every model that is made or changed is built through the Blender MCP server in the open Blender window, and looked at there, not only by `pnpm models` without a window.** If Blender or its bridge is not running, ask the owner to start it. Colours come only from `apps/client/src/models/palette.json`.
+Scenery models are built in Blender by the Python scripts in `tools/models`, never by hand and never from asset packs. Read `tools/models/README.md` before adding one. New places are built first from the kits of plants, old stone, wrecks and clutter described there. **Hard rule from the owner: every model that is made or changed is built through the Blender MCP server in the open Blender window, and looked at there, not only by `pnpm models` without a window.** If Blender or its bridge is not running, ask the owner to start it. Colours come only from `apps/client/src/models/palette.json`.
 
 ## Process
 

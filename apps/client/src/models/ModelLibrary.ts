@@ -1,3 +1,4 @@
+import type { Dye } from '@fishly/content';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import {
   attribute,
@@ -15,6 +16,7 @@ import { glows } from '../render/glow';
 import { ToonMaterial } from '../render/toon';
 import type { LampLevel } from '../sky/lamps';
 import type { Wind } from '../wind/Wind';
+import { dyed } from './dyes';
 import { fetchModelFile } from './packed';
 import { PALETTE } from './palette';
 
@@ -97,6 +99,8 @@ export interface Placement {
   scale?: number;
   /** Tipped over sideways, in radians, as a boat pulled up a beach is. */
   lean?: number;
+  /** Other colours than its own, for a model of the kits (`dyes.ts`). */
+  dye?: Dye;
 }
 
 /** Copies of models, joined together. */
@@ -114,8 +118,17 @@ const SHINES: ReadonlySet<Slot> = new Set(['glow', 'lamp', 'flame']);
 const LEAF_LEAN = 0.075;
 /** How fast glowing tips breathe: once in four seconds. */
 const BREATH = (Math.PI * 2) / 4;
-/** Groups named so hold what stands on one islet alone, in the rooms under it, in the aquarium halls or at the altar, a boss, the great fish of the hunts, or what is worn against the weather: fetched when needed. */
-const LATER_PACKS = ['islet-', 'inside-', 'aquarium', 'grotto', 'ithmere', 'hunts', 'weather-gear'];
+/** Groups named so hold the kits that places are put together from, what stands on one islet alone, in the rooms under it, in the aquarium halls or at the altar, a boss, the great fish of the hunts, or what is worn against the weather: fetched when needed. */
+const LATER_PACKS = [
+  'kit-',
+  'islet-',
+  'inside-',
+  'aquarium',
+  'grotto',
+  'ithmere',
+  'hunts',
+  'weather-gear',
+];
 /** Milliseconds before a file that did not come is asked for again. */
 const RETRY_MS = 5000;
 /** The name of the value that tells a leaf where its own tree stands. */
@@ -207,6 +220,7 @@ export interface Piece {
 interface Part {
   geometry: THREE.BufferGeometry;
   matrix: THREE.Matrix4;
+  dye?: Dye;
 }
 
 /**
@@ -235,14 +249,14 @@ function* join(parts: readonly Part[], bases: boolean): Generator<void, THREE.Bu
   let corner = 0;
   let next = 0;
   let rested = 0;
-  for (const { geometry, matrix } of parts) {
+  for (const { geometry, matrix, dye } of parts) {
     if (corner - rested > CORNERS_A_STEP) {
       rested = corner;
       yield;
     }
     const position = geometry.getAttribute('position');
     const normal = geometry.getAttribute('normal');
-    const colour = geometry.getAttribute('color');
+    const colour = dye ? dyed(geometry, dye) : geometry.getAttribute('color');
     for (let i = 0; i < position.count; i++) {
       const at = (corner + i) * 3;
       point.fromBufferAttribute(position, i).applyMatrix4(matrix).toArray(positions, at);
@@ -409,7 +423,7 @@ export class ModelLibrary {
       );
       for (const { slot, geometry } of pieces) {
         const list = parts.get(slot) ?? [];
-        list.push({ geometry, matrix });
+        list.push(spot.dye ? { geometry, matrix, dye: spot.dye } : { geometry, matrix });
         parts.set(slot, list);
       }
       for (const [x, y, z] of version.lights) {
@@ -454,12 +468,13 @@ export class ModelLibrary {
     return this.entries.has(name);
   }
 
-  /** A new copy of a model, standing at the origin. */
-  spawn(name: string, variant = 0): THREE.Group {
+  /** A new copy of a model, standing at the origin, in other colours if a dye is given. */
+  spawn(name: string, variant = 0, dye?: Dye): THREE.Group {
     const { version, pieces } = this.version(name, variant);
     const group = new THREE.Group();
     group.name = version.node;
-    for (const { slot, geometry } of pieces) {
+    for (const { slot, geometry: own } of pieces) {
+      const geometry = dye ? own.clone().setAttribute('color', dyed(own, dye)) : own;
       const mesh = new THREE.Mesh(geometry, this.materials[slot]);
       mesh.castShadow = !SHINES.has(slot);
       mesh.receiveShadow = !SHINES.has(slot);

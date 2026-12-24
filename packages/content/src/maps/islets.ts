@@ -29,6 +29,7 @@ import { CORAL_STEPS, CORAL_STEPS_BLOCKING, type Fall } from './coralSteps.ts';
 import { EMBERJAW_BLOCKING, EMBERJAW_CALDERA } from './emberjawCaldera.ts';
 import { type RoomSide, roomPlace } from './insideRooms.ts';
 import shapes from './islets.json' with { type: 'json' };
+import { KIT_BLOCKING } from './kits.ts';
 import { MISTMERE_FEN, MISTMERE_FEN_BLOCKING } from './mistmereFen.ts';
 import { ROOM_BELOW_BLOCKING, ROOM_BELOW_ISLAND } from './roomBelow.ts';
 import { DECK, LAWN, placements, ROCK, type Row, SAND, TERRACE } from './rows.ts';
@@ -438,6 +439,7 @@ export const ISLET_BLOCKING: Readonly<Record<string, number>> = {
   'wreck-bow': 0.9,
   'wreck-hatch': 0.8,
   driftwood: 0.6,
+  ...KIT_BLOCKING,
   ...CORAL_STEPS_BLOCKING,
   ...MISTMERE_FEN_BLOCKING,
   ...EMBERJAW_BLOCKING,

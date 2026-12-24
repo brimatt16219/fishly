@@ -139,6 +139,7 @@ export { LAMP_ROUND } from './lamps.ts';
 export type { LampRules, OldLamp } from './lampTypes.ts';
 export { LEVELS } from './levels.ts';
 export { LOOKS } from './looks.ts';
+export { DYES, type Dye } from './maps/dyes.ts';
 export { BLOCKING, ISLAND_PATHS, LANTERNQUAY_MAP, SEA_MAP } from './maps/lanternquay.ts';
 export { MOTH_IDS, MOTHS, type MothId, type MothKind, type MothRules } from './moths.ts';
 export { NOTICES } from './notices.ts';

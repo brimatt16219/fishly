@@ -4,6 +4,7 @@ import {
   boxOf,
   distanceSquared,
   inside,
+  isNothing,
   type Segment,
   segmentsOf,
   type WalkMap,
@@ -199,11 +200,16 @@ export class SeaMap {
         maxZ: box.maxZ * box.scale,
       };
     };
+    // A boat goes over a floating leaf, and through what says that it stands in nobody's way.
+    const stands = (spot: IslandMap['afloat'][number]) =>
+      !isNothing(map.footprints[spot.model]?.[spot.variant ?? 0] ?? [0, 0, 1, 1]);
     const inWater = (spot: Spot) => !walk.onLand(spot.x, spot.z) && !walk.onWalkway(spot.x, spot.z);
     this.blocks = [
       ...map.walkways.map((spot) => block(spot, 1)),
-      ...map.obstacles.filter(inWater).map((spot) => block(spot, map.blocking[spot.model] ?? 1)),
-      ...map.afloat.map((spot) => block(spot, 1)),
+      ...map.obstacles
+        .filter((spot) => stands(spot) && inWater(spot))
+        .map((spot) => block(spot, map.blocking[spot.model] ?? 1)),
+      ...map.afloat.filter(stands).map((spot) => block(spot, 1)),
     ];
   }
 

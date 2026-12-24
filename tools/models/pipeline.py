@@ -100,6 +100,15 @@ MODULES = (
     "ember_folk",
     "hunts",
     "place_proving_ground",
+    "kit_growth",
+    "kit_steam",
+    "kit_dawn",
+    "kit_glim",
+    "kit_shore",
+    "kit_ruins",
+    "kit_wrecks",
+    "kit_clutter",
+    "place_kit_ground",
     "place_frostspire",
     "place_frostspire_things",
     "place_frostspire_boot",
@@ -261,7 +270,7 @@ def build_all(out_dir=OUT_DIR, log=print):
                 "max": high,
                 "lights": sketch.lights(),
             }
-            feet = _feet(obj)
+            feet = sketch.feet or _feet(obj)
             if feet is not None:
                 version["feet"] = feet
             variants.append(version)
