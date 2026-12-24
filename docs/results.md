@@ -146,6 +146,21 @@ Taken 2026-12-23 with `fishly.measure(24, 10)` at low quality, in Chrome made to
 
 **No real phone was used.** This is the development desktop, a GTX 1080, while other copies of the project kept its processor 60 to 100% busy, which is why the rounds differ by up to three times. Such a spread is as large as anything between two places, so all the table says is that **no place stands out:** the Fen costs most, about 3.5 ms, the two under a roof least, and the Caldera and all of its neighbours no more than Lanternquay. As a player comes near, the longest that a frame spent building any of them was 24 ms.
 
+### Lanternquay with all its people (task 5.115.1)
+
+Taken 2026-12-24 at low quality on a picture of 390 by 844, at 10:00 in clear weather, with WebGPU, four times each with the new people and without them, taking turns in one and the same page. Milliseconds for one frame, the mean of the four, with `fishly.measure(24, 10)`:
+
+| Where                     | Without | With | Draws  | Triangles more |
+| ------------------------- | ------- | ---- | ------ | -------------- |
+| The market lane           | 2.76    | 3.63 | 65, 75 | 7,458          |
+| The green by the old quay | 3.51    | 3.12 | 61, 65 | 5,666          |
+| The old quay              | 2.78    | 3.36 | 54, 56 | 5,166          |
+| The harbour               | 3.47    | 3.62 | 63, 69 | 6,142          |
+| The Spare Blanket         | 3.39    | 3.67 | 62, 70 | 6,958          |
+| All together              | 3.18    | 3.48 |        |                |
+
+**It holds:** about 0.3 ms or a tenth more, less than the spread between two runs, and the town stays within what other places cost. Everybody who walks is one shape and one round of patches, so two draws in all; the rest is the four new people who speak. Moving the walkers takes the processor 0.03 ms a frame. **No real phone was used:** this is the development desktop, with other work on it, and the page was a tab in the background whose frames were timed by when the graphics card had done with them. An earlier round the same day in Chrome made to be a phone (three screen pixels to one) had the town before the change at 3.3 to 4.3 ms, 54 to 68 draws.
+
 ### The wide view at the helm
 
 Taken 2026-12-23 (task 5.1) in Chrome on the development desktop with WebGPU, at 10:00 in clear weather, with `fishly.measure(24, 10)`, and 48 repeats at low, where 24 would only have measured the screen's refresh. The usual and the wide view took turns four times, the first of them changing each time, and each number is the middle two of four. **No real phone was used:** the phone's size was emulated, on a graphics card many times faster than a phone's.

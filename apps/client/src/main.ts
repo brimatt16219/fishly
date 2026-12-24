@@ -3150,6 +3150,7 @@ async function start(): Promise<void> {
     panel: noticePanel,
     ask: askQuest,
     picture: fishPicture,
+    small: smallFishPicture,
     carried: () => bagPanel.view?.fish ?? [],
     noticing,
     callAfter: (person, words) => {

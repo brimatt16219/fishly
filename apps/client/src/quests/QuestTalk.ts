@@ -63,6 +63,8 @@ export interface QuestTalkOptions {
   ask: (request: QuestRequest) => void;
   /** A picture of a fish for the panel, such as the bag shows, or undefined. */
   picture: (fishId: string, variant?: FishVariant) => HTMLElement | undefined;
+  /** The same as small as a line of words, for several at once. */
+  small?: (fishId: string) => HTMLElement | undefined;
   /** Picks what people say of what they notice. */
   noticing: Noticing;
   /** Has somebody call a few words after the player, over their head. */
@@ -532,7 +534,7 @@ class Talk {
 
   /** The fish they would like, to choose one of, or undefined while they have not said. */
   private wantedFish(): Page | undefined {
-    const { log, picture } = this.options;
+    const { log, picture, small = picture } = this.options;
     const { person } = this;
     const request = log.request(person.id);
     if (!request || request.wants.length === 0) return undefined;
@@ -542,7 +544,7 @@ class Talk {
       lines: [...(this.requester?.ask ?? []), ...(next ? [next] : [])],
       choices: request.wants.map((wish, index) => {
         const given = log.toBring(wish.fish);
-        const icon = picture(wish.fish);
+        const icon = small(wish.fish);
         const name = nameOf(wish.fish);
         return {
           label: given

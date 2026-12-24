@@ -404,6 +404,16 @@ What the system does by itself: the news, the notice board, the chart, the arrow
 2. **A favour** goes in `src/favours.ts`: who asks, and what they say once it is done. A minute or two, near where they stand.
 3. **A town** joins `TOWN_IDS` in `src/postTypes.ts` at the end, with its spots in `src/maps/postThings.ts` (put `...postThings('<id>')` in the town's list of things), a row in `src/towns.ts` with what an hour of fishing brings there, at least ten tags, and a version of `post-box`, `post-flag` and `job-board` in `tools/models/post.py`.
 
+## Filling a town
+
+A large town has a mailbox and a board (above), and these besides. Everything is data; the checks are in `src/validateTown.ts`.
+
+1. **The inn:** its spots in `src/maps/innThings.ts` (bed, keeper, where one wakes), its words in `src/inns.ts`, its keeper in `src/innFolk.ts`, and a version of `inn-bed` in `tools/models/town.py`. `innThings(town)` goes beside `postThings(town)` in the town's list. A test in the server wakes a player in every one.
+2. **The angler:** a line in `REQUESTS` (`src/quests.ts`) with the town's page. Gifts are things with `earn: { by: 'asked', person, count }`: a bobber, a decoration, a charm, a style or a title. Nothing else needs to know of them. Run `pnpm anglers` after adding one.
+3. **The postman:** a townsperson by the mailbox. `when: { post: 'waits' }` holds while a letter waits, and `when: { sent: 'bait' }` goes by what came with the last one opened (`coins`, `bait`, `fish`, `thing`, or `words` if nothing did).
+4. **The one who knows it all:** a townsperson, and a `Knower` like `QUAY_KNOWER` in `src/quayTown.ts`, joined in `src/townLife.ts`. What is left to do there is worked out by the page.
+5. **Whoever goes about their day:** `WALKERS` in `src/walkers.ts`. A look out of what players wear, a speed, and the parts of the day by their hours: the way `there`, a `round` gone over and over, and what they do while they wait. A game hour is a minute. `FOLLOWERS` go where a walker went, so many seconds behind. The tests walk every way and name each spot where nobody could stand. Mark two in a town `spare`: they stay in on low quality.
+
 ## Adding to guilds
 
 Everything about guilds is in `src/guilds.ts`. A new area adds two or three bounty fish: `pnpm bounty <fish id>` prints what an hour of one brings at one point each, and its points should make that 65 to 75 with the Lamplighter Rod. A crest symbol needs two pictures in `apps/client/src/guild/crestPictures.ts`, 11 by 11 and 7 by 7; no crosses, eagles, skulls, hands, bolts or weapons. Crest colours are kept by their place in the list: add only at the end. A tank added to `aquarium.ts` must be opened by one of the guild sizes.

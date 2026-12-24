@@ -417,7 +417,7 @@ export class QuestPanel extends ListPanel {
     let tail: HTMLElement | undefined;
     if (wants.length > 0) {
       tail = document.createElement('div');
-      tail.className = 'wishes';
+      tail.className = 'pay wishes';
       tail.append(...wants.flatMap(({ fish }) => picture(fish) ?? []));
     }
     return {

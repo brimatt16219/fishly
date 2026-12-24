@@ -1175,8 +1175,8 @@ export const REQUESTS: RequestRules = {
       person: 'petra',
       area: 'lanternquay',
       ask: [
-        'I have three buyers, and each of them is sure that the other two are imaginary.',
         'Any one of these will do. Fresh, mind: landed since we spoke. I can tell. So can they.',
+        'I have three buyers, and each of them is sure that the other two are imaginary.',
       ],
       thanks: ['The very thing. The other two have changed their minds. They heard you coming.'],
     },
