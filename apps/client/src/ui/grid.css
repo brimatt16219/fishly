@@ -157,7 +157,7 @@
 /* Not one's own yet: only its shape shows well, under a lock. */
 .screen .thing-cell.locked > .place > .picture,
 .screen .thing.locked > .place > .picture {
-  filter: brightness(0.45);
+  filter: brightness(0.55);
 }
 .screen .thing-cell.locked > .foot > .number {
   color: #f2d27a;
@@ -188,6 +188,7 @@
 /* The corner: what is done most, at one press, or only a mark. It is larger than it looks. */
 .screen .cell-box > .corner {
   position: absolute;
+  z-index: 2;
   top: 0;
   right: 0;
   display: flex;

@@ -99,6 +99,8 @@ export interface Row {
   className?: string;
   /** How it looks as a picture among others, on a page that is a `grid`. */
   cell?: Cell;
+  /** The rest of it, made only for the one that is chosen: a bag may hold 150 fish, each with its buttons. */
+  tell?: () => Pick<Row, 'count' | 'details' | 'buttons'>;
   /** Something to choose with it, such as the bait for a trap, over its words beside the cells. */
   extra?: readonly HTMLElement[];
 }
@@ -380,7 +382,8 @@ export abstract class ListPanel extends GameWindow {
   }
 
   /** All there is to say of one thing, and what can be done with it. */
-  private showThing(row: Row | undefined): void {
+  private showThing(chosen: Row | undefined): void {
+    const row = chosen && { ...chosen, ...chosen.tell?.() };
     const does = document.createElement('div');
     does.className = 'does';
     const told = document.createElement('div');

@@ -535,7 +535,7 @@ export function makeWindows(player: MadeUp): Opening[] {
   const terse = talkers.at(-1);
 
   return [
-    { name: 'bag', open: () => bagPanel.open('bag') },
+    { name: 'bag', open: () => bagPanel.open('bag'), presses: ['Rarity', 'From', 'Order'] },
     { name: 'merchant', open: () => bagPanel.open('merchant') },
     ...SHOPS.rodShops.map((shop, i) => ({
       name: `shop-${i}`,

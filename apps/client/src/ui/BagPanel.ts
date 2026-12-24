@@ -270,6 +270,7 @@ const PROBLEMS: Record<BagProblem, string> = {
   deed: 'That one asks for a deed first.',
 };
 
+const FISH_BY_ID = new Map(FISH.map((fish) => [fish.id, fish]));
 /** Rarity names by fish id, and whether selling one asks first. */
 const RARITY_RANK = new Map(RARITIES.map((rarity, index) => [rarity.id, index]));
 const ASK_FROM = RARITY_RANK.get(SHOPS.askBeforeSelling) ?? Number.POSITIVE_INFINITY;
@@ -277,7 +278,7 @@ const ASK_FROM = RARITY_RANK.get(SHOPS.askBeforeSelling) ?? Number.POSITIVE_INFI
 /** Rare ones ask before they are sold, and so do Shiny, Blessed and the rarest coats. */
 function asksFirst(fish: BagFish): boolean {
   if (isNews(fish, VARIANTS)) return true;
-  const species = FISH.find((entry) => entry.id === fish.fishId);
+  const species = FISH_BY_ID.get(fish.fishId);
   return (RARITY_RANK.get(species?.rarity ?? 'common') ?? 0) >= ASK_FROM;
 }
 
@@ -645,8 +646,26 @@ export class BagPanel extends ListPanel {
   }
 
   private fishRow(fish: BagFish): Row {
+    const species = FISH_BY_ID.get(fish.fishId);
+    return {
+      key: fish.id,
+      name: fishName(fish),
+      fishId: fish.fishId,
+      cell: species && this.fishCell(fish, species),
+      tell: () => ({
+        count: coinCount(fish.value),
+        details: [
+          formatWeight(fish.grams),
+          AREAS.find(({ id }) => id === species?.area)?.name ?? '',
+          ...(fish.catcher === undefined ? [] : [`Caught by ${fish.catcher}`]),
+        ],
+        buttons: this.fishButtons(fish),
+      }),
+    };
+  }
+
+  private fishButtons(fish: BagFish): HTMLButtonElement[] {
     const name = fishName(fish);
-    const species = FISH.find(({ id }) => id === fish.fishId);
     const favourite = this.pictureButton(
       fish.favourite ? 'star' : 'star-off',
       fish.favourite ? 'No star' : 'Star',
@@ -654,7 +673,6 @@ export class BagPanel extends ListPanel {
     );
     favourite.setAttribute('aria-pressed', String(fish.favourite));
     favourite.setAttribute('aria-label', `Favourite ${name}`);
-    const buttons = [favourite];
     if (this.mode === 'merchant') {
       const sell = this.button('Sell', () => {
         const go = (): void => this.options.request({ type: 'sell', itemId: fish.id });
@@ -663,32 +681,18 @@ export class BagPanel extends ListPanel {
       });
       sell.disabled = fish.favourite;
       sell.setAttribute('aria-label', `Sell ${name}`);
-      buttons.push(sell);
-    } else {
-      const release = this.pictureButton('let-go', 'Let go', () => {
-        this.ask(`Let ${name} go? You get nothing for it.`, () =>
-          this.options.request({ type: 'release', itemId: fish.id }),
-        );
-      });
-      release.disabled = fish.favourite;
-      release.setAttribute('aria-label', `Let ${name} go`);
-      const show = this.pictureButton('show', 'Show', () => this.options.show(fish.id));
-      show.setAttribute('aria-label', `Hold up ${name}`);
-      buttons.push(show, release);
+      return [favourite, sell];
     }
-    return {
-      key: fish.id,
-      name,
-      fishId: fish.fishId,
-      count: coinCount(fish.value),
-      details: [
-        formatWeight(fish.grams),
-        AREAS.find(({ id }) => id === species?.area)?.name ?? '',
-        ...(fish.catcher === undefined ? [] : [`Caught by ${fish.catcher}`]),
-      ],
-      buttons,
-      cell: species && this.fishCell(fish, species),
-    };
+    const release = this.pictureButton('let-go', 'Let go', () => {
+      this.ask(`Let ${name} go? You get nothing for it.`, () =>
+        this.options.request({ type: 'release', itemId: fish.id }),
+      );
+    });
+    release.disabled = fish.favourite;
+    release.setAttribute('aria-label', `Let ${name} go`);
+    const show = this.pictureButton('show', 'Show', () => this.options.show(fish.id));
+    show.setAttribute('aria-label', `Hold up ${name}`);
+    return [favourite, show, release];
   }
 
   /** A fish among the others: what it brings where it is sold or put in order by that, and else its weight. */

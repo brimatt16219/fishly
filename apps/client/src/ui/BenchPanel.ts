@@ -205,7 +205,9 @@ export class BenchPanel extends ListPanel {
             ? `Lv ${recipe.level}`
             : stand === 'ready'
               ? 'Ready'
-              : `${ready}/${taken.length}`,
+              : ready < taken.length
+                ? `${ready}/${taken.length}`
+                : 'To do',
         own: stand === 'ready',
         quick: { picture: followed ? 'flag' : 'flag-off', press: turn },
         said: followed ? ['followed'] : [],
