@@ -52,9 +52,6 @@ function placed(hunt, run, i, count) {
     const out = 7 + (i % 3);
     return { x: at.x + Math.sin(angle) * out, z: at.z + Math.cos(angle) * out, ready: true };
   }
-  if (hunt.thing.kind === 'lure') {
-    return { x: at.x + Math.sin(angle) * 9, z: at.z + Math.cos(angle) * 9, ready: true };
-  }
   if (hunt.thing.kind === 'gulps') {
     // Along the bank, everybody at a place of their own, one of them by its mouth.
     const spot = run.way.at((run.way.length * i) / Math.max(1, count) + (count === 1 ? 6 : 0));
@@ -165,7 +162,6 @@ export function playTogether(hunt, who, seed, { secret = SECRETS[hunt.id], lag =
         since: now - run.moodAt - lag / 2,
         away,
         reaches,
-        count: run.thing.sight.count,
         turn: hasTurn(hunt, run, who, bots.indexOf(one)),
       };
       for (const act of one.bot.tick(now, sees)) one.back.push({ at: now + lag / 2, act });

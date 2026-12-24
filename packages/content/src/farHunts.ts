@@ -3,8 +3,8 @@ import { inSea, QUAY } from './places/lashings/at.ts';
 import type { Corner } from './types.ts';
 
 /**
- * The hunts past the first three (task 5.30): one more for the sea near home,
- * and one for each large place that stands. Those have a rota of their own, so
+ * The hunts past the first three (task 5.30): one for each large place that had
+ * none. They have a rota of their own, so
  * that a player near home does not wait for what they cannot reach yet.
  */
 
@@ -23,59 +23,6 @@ function upAndDown(line: readonly Corner[], apart = 0.75): Corner[] {
     });
   return [...beside(1), ...beside(-1).reverse()];
 }
-
-export const NOBODYS_SHIP: Hunt = {
-  id: 'nobodys-ship',
-  name: "Nobody's Ship",
-  area: 'open-sea',
-  level: 22,
-  fish: 'nobodys-ship',
-  begins: { by: 'clock' },
-  way: {
-    corners: [
-      [-176, 372],
-      [-140, 398],
-      [-104, 412],
-      [-66, 402],
-      [-40, 378],
-    ],
-    speed: 0.3,
-  },
-  stays: 480,
-  form: 'together',
-  thing: {
-    kind: 'lure',
-    drifts: 7,
-    beat: 0.95,
-    strokes: { least: 2, most: 5 },
-    listens: 9,
-    opens: 17,
-    longer: { seconds: 2, most: 10 },
-    near: 30,
-  },
-  body: [
-    [0, 3.4, 2.2],
-    [0, 0.2, 3.1],
-    [0, -3.2, 2.2],
-  ],
-  reach: 1,
-  words: {
-    where: 'Open sea, by Gullwing Bar',
-    news: 'A ship has been seen south of Lanternquay, out by Gullwing Bar. It is on no list.',
-    unknown: 'A ship with no name',
-    near: 'It strikes its bell and listens. Count the strokes, and ring back as many!',
-    weak: 'Your rod would never hold that. Ring back as often as it strikes: that is paid for.',
-    work: 'Ring your bell',
-    gone: 'The ship has put its lamp out. There is nothing where it was.',
-    landed: 'The ship was the smallest part of it. It has gone down smiling.',
-    book: [
-      'The man at the rail never moves. He is very well made.',
-      'It has eaten nobody. It only wants to be rung back, and by the right number.',
-      'The lamp, the mast and the washing on the line are all one feeler.',
-    ],
-  },
-  pays: { helped: { coins: 390, xp: 480 }, gone: { coins: 130, xp: 160 } },
-};
 
 export const HOUSE_THAT_LEFT: Hunt = {
   id: 'house-that-left',
@@ -341,7 +288,6 @@ export const BAILIFF: Hunt = {
 };
 
 export const FAR_HUNTS: readonly Hunt[] = [
-  NOBODYS_SHIP,
   BAILIFF,
   HOUSE_THAT_LEFT,
   SLOWBURN,

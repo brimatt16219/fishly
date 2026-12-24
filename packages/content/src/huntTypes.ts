@@ -68,23 +68,6 @@ export type HuntThing =
       longer: { seconds: number; most: number };
     }
   /**
-   * What one sees is a lure. It strikes its bell some times over, and listens. Whoever
-   * rings back as often is answered: its mouth opens, and only then do lines hold.
-   */
-  | {
-      kind: 'lure';
-      /** Seconds it only drifts, and seconds from one stroke to the next. */
-      drifts: number;
-      beat: number;
-      /** The fewest and the most strokes. */
-      strokes: { least: number; most: number };
-      /** Seconds it listens and lies open, and how much longer for each more who had it right. */
-      listens: number;
-      opens: number;
-      longer: { seconds: number; most: number };
-      near: number;
-    }
-  /**
    * A house on legs, with lit windows that change. Only behind a lit one is somebody to
    * take the hook. A knock has one more light up, on the side one knocks at.
    */
@@ -153,34 +136,7 @@ export type HuntThing =
       /** Seconds until lines hold again after it slipped them, and what it gets back of its strength. */
       slips: number;
       gains: number;
-    }
-  /** As a sleeper remembers it (`night.ts`): it can be held and cannot, by turns, whatever its rule is awake. */
-  | {
-      kind: 'dream';
-      /** The rule it has awake. */
-      of: string;
-      /** What it is about while lines hold and while they do not, and for how many seconds each. */
-      open: HuntDreamMood;
-      shut: HuntDreamMood;
-      holds: number;
-      hides: number;
     };
-/** What a great fish can be about in a dream: some of the moods in `packages/shared/src/hunt`. */
-export type HuntDreamMood =
-  | 'yawns'
-  | 'sleeps'
-  | 'up'
-  | 'under'
-  | 'opens'
-  | 'drifts'
-  | 'glows'
-  | 'cools'
-  | 'looks'
-  | 'walks'
-  | 'gulps'
-  | 'drinks'
-  | 'pulls'
-  | 'leans';
 export type HuntThingKind = HuntThing['kind'];
 
 /** Coins and XP. */

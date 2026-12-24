@@ -39,20 +39,6 @@ export const HUNT_SECRETS: Readonly<Record<string, HuntSecret>> = {
       lands: 12,
     },
   },
-  'nobodys-ship': {
-    baseXp: 165,
-    works: 2,
-    pull: {
-      tempo: 0.5,
-      behaviours: ['sulker', 'circler'],
-      attacks: ['beam'],
-      gap: { least: 2.8, most: 4.2 },
-      seconds: 84,
-      alone: 0.8,
-      eachMore: 0.8,
-      lands: 9,
-    },
-  },
   bailiff: {
     baseXp: 230,
     works: 1,

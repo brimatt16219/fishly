@@ -99,15 +99,8 @@ function checkWay({ way, stays, begins, thing, form }: Hunt, entry: Entry, free:
   if (FOR_EACH.includes(thing.kind) !== (form === 'each')) {
     entry.fail(`${thing.kind} is not for the form \`${form}\`.`);
   }
-  if (thing.kind === 'dream') entry.fail('it is only dreamt.');
   if (thing.kind === 'lanterns') {
     if (thing.least + thing.each * 19 < 20) entry.fail('it has too few lights for twenty players.');
-  }
-  if (thing.kind === 'lure') {
-    const { least, most } = thing.strokes;
-    if (least < 1 || most <= least) entry.fail('its bell always strikes as often.');
-    // Whoever rings slowly must get as far as the most of them.
-    if (thing.listens < most * 1.2) entry.fail('nobody could ring back as often in time.');
   }
   if (thing.kind === 'windows') {
     for (const side of [1, -1]) {

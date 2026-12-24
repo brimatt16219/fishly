@@ -34,15 +34,6 @@ export const HUNT_BOBBERS: readonly Bobber[] = [
     effect: { kind: 'bubbles', colors: [0xe8fbff, 0x8fe0e8, 0x4a9ab8], rate: 0.8, burst: 8 },
   },
   {
-    id: 'all-hands',
-    name: 'All Hands',
-    description: 'A whole crew of one. He has not moved since he was painted.',
-    soldIn: null,
-    price: 0,
-    earn: { by: 'hunt', hunt: 'nobodys-ship', landings: 3 },
-    effect: { kind: 'glint', colors: [0xfff8e2, 0xffd27a, 0xb98a4a], rate: 0.7, burst: 7 },
-  },
-  {
     id: 'paid-in-full',
     name: 'Paid in Full',
     description: 'An empty tin, with a receipt in it. Keep both.',
@@ -103,13 +94,6 @@ export const HUNT_DECOR: readonly Decor[] = [
     kind: 'ornament',
     price: 0,
     earn: { by: 'hunt', hunt: 'hum-below', landings: 7 },
-  },
-  {
-    id: 'very-large-bottle',
-    name: 'A Very Large Bottle',
-    kind: 'ornament',
-    price: 0,
-    earn: { by: 'hunt', hunt: 'nobodys-ship', landings: 7 },
   },
   {
     id: 'second-notice',

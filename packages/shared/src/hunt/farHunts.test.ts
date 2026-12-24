@@ -60,57 +60,6 @@ function standing(x: number, z: number, most: number): number {
   return count;
 }
 
-describe("Nobody's Ship", () => {
-  const thing = thingOf('nobodys-ship', 'lure');
-  /** Lets it strike, and has players ring so many times each. */
-  function answered(rings: (strokes: number) => number[]) {
-    const run = visit('nobodys-ship');
-    const { x, z } = run.at();
-    const strikes = () => run.mood === 'listens';
-    pass(run, 60, strikes);
-    const strokes = run.thing.sight.count;
-    const counts = rings(strokes);
-    for (let i = 0; i < counts.length; i++) put(run, `p${i}`, x + 9, z);
-    for (let ring = 0; ring < Math.max(...counts); ring++) {
-      counts.forEach((count, i) => {
-        if (ring < count) run.work(`p${i}`, run.time);
-      });
-      pass(run, 0.5);
-    }
-    const said = pass(run, 12, () => run.mood !== 'listens');
-    return { run, said: said.filter(({ event }) => event.type === 'worked'), strokes };
-  }
-
-  it('opens its mouth for whoever rings as often as it struck', () => {
-    const { run, said, strokes } = answered((count) => [count]);
-    expect(strokes).toBeGreaterThanOrEqual(thing.strokes.least);
-    expect(strokes).toBeLessThanOrEqual(thing.strokes.most);
-    expect(run.mood).toBe('opens');
-    expect(said).toMatchObject([{ to: 'p0', event: { type: 'worked', good: true, count: 1 } }]);
-    expect(run.cast('p0', run.time)).toBe(true);
-  });
-
-  it('strikes again, another number, if nobody had it right', () => {
-    const { run, said, strokes } = answered((count) => [count + 1, count - 1]);
-    expect(run.mood).toBe('drifts');
-    expect(said.map(({ event }) => 'good' in event && event.good)).toEqual([false, false]);
-    expect(run.cast('p0', run.time)).toBe(false);
-    pass(run, 60, () => run.mood === 'listens');
-    expect(run.thing.sight.count).not.toBe(strokes);
-  });
-
-  it('stays open longer for each more who had it right', () => {
-    const open = (players: number): number => {
-      const { run } = answered((count) => Array(players).fill(count));
-      const from = run.time;
-      pass(run, 60, () => run.mood === 'shuts');
-      return run.time - from;
-    };
-    expect(open(1)).toBeCloseTo(thing.opens, 0);
-    expect(open(3)).toBeCloseTo(thing.opens + 2 * thing.longer.seconds, 0);
-  });
-});
-
 describe('the House That Left', () => {
   const thing = thingOf('house-that-left', 'windows');
 

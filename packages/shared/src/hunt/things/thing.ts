@@ -13,11 +13,6 @@ export type HuntMood =
   | 'under'
   | 'up'
   | 'rings'
-  /** The ship: it strikes its bell, listens, and opens its mouth. */
-  | 'drifts'
-  | 'calls'
-  | 'listens'
-  | 'opens'
   /** The house goes its way, and so does the light under the ice, which stops to look up. */
   | 'walks'
   | 'looks'
@@ -36,20 +31,12 @@ export type HuntMood =
   | 'leaves';
 
 /** What it is about while lines hold. */
-const HOLDING: ReadonlySet<HuntMood> = new Set([
-  'yawns',
-  'up',
-  'opens',
-  'glows',
-  'gulps',
-  'pulls',
-  'leans',
-]);
+const HOLDING: ReadonlySet<HuntMood> = new Set(['yawns', 'up', 'glows', 'gulps', 'pulls', 'leans']);
 export const holdsLines = (mood: HuntMood): boolean => HOLDING.has(mood);
 
 /** What pages are told of the one thing a hunt has to itself, besides its mood. */
 export interface ThingSight {
-  /** Lights at first, meetings won, strokes of its bell or on the anvils, mouthfuls poured, or ropes needed. */
+  /** Lights at first, meetings won, strokes on the anvils, mouthfuls poured, or ropes needed. */
   count: number;
   /** By their place in its list: lights off the chain, lit windows, the anvil struck last, or ropes that are held. */
   taken: readonly number[];

@@ -28,8 +28,6 @@ export class HuntBot {
   private castAt = 0;
   private workAt = 0;
   private mood: HuntMood = 'coming';
-  /** Rings of its bell still to give, for the one that is answered by their number. */
-  private rings = 0;
 
   constructor(options: {
     hunt: Hunt;
@@ -86,7 +84,7 @@ export class HuntBot {
   /**
    * Lets time pass, and gives what it does. `mood` is what the great fish is about and for how
    * long already, and `away` how far off its middle is, in metres; `reaches` whether a line would.
-   * `count` is what its rule counts, and `turn` whether there is work where this one stands.
+   * `turn` says whether there is work where this one stands.
    */
   tick(
     now: number,
@@ -95,17 +93,12 @@ export class HuntBot {
       since: number;
       away: number;
       reaches: boolean;
-      count?: number;
       turn?: boolean;
     },
   ): HuntRequest[] {
     if (at.mood !== this.mood) {
       this.mood = at.mood;
-      this.workAt = now + this.skill.sees + this.random() * (at.mood === 'listens' ? 0.6 : 2);
-      const { misses } = this.skill;
-      // Now and then somebody counts wrong.
-      const wrong = this.random() < misses ? 1 : 0;
-      if (at.mood === 'listens') this.rings = (at.count ?? 0) + wrong;
+      this.workAt = now + this.skill.sees + this.random() * 2;
     }
     const open = holdsLines(at.mood);
     if (!open) this.line = undefined;
@@ -146,11 +139,6 @@ export class HuntBot {
       // Never quite on the beat, and now and then well off it.
       this.workAt = now + thing.hums.every * 0.6;
       return this.random() < this.skill.misses ? [] : [{ type: 'work' }];
-    }
-    if (thing.kind === 'lure' && mood === 'listens' && away <= thing.near && this.rings > 0) {
-      this.rings--;
-      this.workAt = now + 0.45 + this.random() * 0.3;
-      return [{ type: 'work' }];
     }
     if (turn) {
       this.workAt = now + 0.5 + this.random() * 0.4;

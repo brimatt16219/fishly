@@ -4,7 +4,6 @@ const DARK_EYE = 0x1a2028;
 
 /** The great fish of the hunts past the first three (`farHunts.ts`), and the waters of their page. */
 export const FAR_GREAT_WATERS: readonly Habitat[] = [
-  { id: 'nobodys-ship', name: 'Where no ship is due' },
   { id: 'bailiff', name: 'By the Empty Berth' },
   { id: 'house-that-left', name: 'Behind a lit window' },
   { id: 'slowburn', name: 'In the Slowfire' },
@@ -13,51 +12,6 @@ export const FAR_GREAT_WATERS: readonly Habitat[] = [
 ];
 
 export const FAR_GREAT_FISH: readonly FishSpecies[] = [
-  {
-    id: 'nobodys-ship',
-    name: "Nobody's Ship",
-    area: 'great-fish',
-    rarity: 'epic',
-    hint: 'Look at the man at the rail. Look again.',
-    fact: 'An anglerfish lights its lure with bacteria that live in it.',
-    weight: { min: 260, max: 720 },
-    pricePerKg: 1.6,
-    look: {
-      length: 2.4,
-      depth: 0.6,
-      girth: 0.95,
-      peak: 0.36,
-      snout: 1,
-      stalk: 0.2,
-      belly: 0.62,
-      eye: 0.12,
-      eyesAt: { along: 0.2, up: 0.34 },
-      tail: { shape: 'fan', length: 0.2, spread: 0.2, edge: 0x6f9fb0 },
-      dorsal: { shape: 'spikes', from: 0.45, to: 0.85, height: 0.1 },
-      anal: null,
-      pectoral: 0.2,
-      pelvic: 0,
-      sideFins: { shape: 'lobed' },
-      colors: { back: 0x33272a, side: 0x5c3d2d, belly: 0xb9a585, fin: 0x4a3a34, eye: 0xffd27a },
-      pattern: { kind: 'ribs', color: 0x7e553a, amount: 0.8 },
-      marks: [{ color: 0xe6d8b8, from: 0, to: 0.06, rows: [1, 3] }],
-      parts: [
-        // The ship: a mast with its lamp.
-        { part: 'lure', at: 0.22, length: 0.42, color: 0xffd27a },
-        {
-          part: 'feelers',
-          at: 0.36,
-          up: 1,
-          way: 'up',
-          pairs: 1,
-          length: 0.26,
-          thick: 0.02,
-          color: 0xece4cc,
-          bend: 8,
-        },
-      ],
-    },
-  },
   {
     id: 'bailiff',
     name: 'Bailiff',
