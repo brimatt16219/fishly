@@ -3996,7 +3996,7 @@ async function start(): Promise<void> {
       },
     },
     ...TOWNSFOLK.people.map((person) => ({
-      label: `Talk to ${person.name}`,
+      label: `Talk to ${person.name.replace(/^The /, 'the ')}`,
       places: [person],
       use: () => talkTo(person),
       ...(person.id === GUILDS.clerk && {

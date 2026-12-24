@@ -37,17 +37,17 @@ const DAY: PlaceLook = {
 const DUSK: PlaceLook = {
   ...DAY,
   light: 0.94,
-  ambient: 1.12,
-  saturation: 1.12,
-  tint: [1.03, 0.98, 1],
-  sun: hex(0xff9c62),
-  sunShare: 0.55,
+  ambient: 1.06,
+  saturation: 0.98,
+  tint: [0.99, 0.98, 1.03],
+  sun: hex(0xffa878),
+  sunShare: 0.42,
   sky: hex(0x7f7ca8),
   skyShare: 0.55,
   mist: 0.12,
   mistColor: hex(0xc89a90),
   glow: hex(0xd08c6a),
-  glowShare: 0.55,
+  glowShare: 0.4,
   lanterns: 1,
 };
 const NIGHT: PlaceLook = {
@@ -124,7 +124,7 @@ export function lashingsPlace(
 
 /** Its water: grey-green over the mud of the Dregs, and bottle green to black in the Drop. */
 export const LASHINGS_WATER: PlaceWater = {
-  shallow: 0x8fb59a,
+  shallow: 0x84b09a,
   mid: 0x5f9485,
   deep: 0x35696a,
   abyss: 0x1f4c58,

@@ -33,7 +33,7 @@ def lash(name, variants=1, sits="ground"):
 def _mud(part):
     """Mud under the water, pale at the wrecks and dark towards the deep, with whatever has gone down into it."""
 
-    @model("isle-lashings-" + part, "islet-lashings-" + part)
+    @model("isle-lashings-" + part, "islet-lashings-" + part, sits="water")
     def bed(m, v):
         outline = [tuple(corner) for corner in SHAPE["mud"][part]]
         m.land(m.uneven(outline, 5, 0.6), -1.15, -3.2, 5).paint("fenStoneWet")
@@ -401,7 +401,7 @@ def berth_board(m, v):
     m.stands(2.2, 0.3)
 
 
-@lash("pump")
+@lash("pump", sits="free")
 def pump(m, v):
     """The town's pump: a tub, a long beam with a handle at each end, and a hose over the side. It is never still for long."""
     m.lathe([(0.8, 0), (0.88, 0.5), (0.8, 0.95)], 9).paint("wreckDeckDark")
@@ -428,8 +428,8 @@ def pump_beam(m, v):
 @lash("tally", sits="wall")
 def tally(m, v):
     """A door off its hinges with a mark for every day on it. It is nearly full, and there is a second one leaning behind."""
-    m.box(1.3, 2.0, 0.1).at(0.5, 0, 0.06).tilt(z=-7).paint("paintBlue")
-    m.box(1.4, 2.1, 0.12).at(0, 0, 0.18).tilt(z=3).paint("door")
+    m.box(1.3, 2.0, 0.1).at(0.5, 0.1, 0.06).tilt(z=-7).paint("paintBlue")
+    m.box(1.4, 2.1, 0.12).at(0, 0.06, 0.18).tilt(z=3).paint("door")
     for row in range(5):
         for k in range(4):
             x = -0.46 + k * 0.3
