@@ -79276,7 +79276,7 @@
    "variants": [
     {
      "node": "pour-jug__0",
-     "triangles": 744,
+     "triangles": 696,
      "min": [
       -1.753,
       0.0,
@@ -79332,10 +79332,10 @@
    "variants": [
     {
      "node": "huff-tree__0",
-     "triangles": 634,
+     "triangles": 534,
      "min": [
       -2.026,
-      -0.122,
+      -0.118,
       -2.106
      ],
      "max": [
@@ -79353,10 +79353,10 @@
     },
     {
      "node": "huff-tree__1",
-     "triangles": 704,
+     "triangles": 604,
      "min": [
       -2.694,
-      -0.142,
+      -0.138,
       -2.499
      ],
      "max": [
@@ -79374,10 +79374,10 @@
     },
     {
      "node": "huff-tree__2",
-     "triangles": 704,
+     "triangles": 604,
      "min": [
       -3.047,
-      -0.172,
+      -0.167,
       -3.215
      ],
      "max": [

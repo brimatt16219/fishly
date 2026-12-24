@@ -33,18 +33,18 @@ def pour_jug(m, v):
     pour over and a lid that never shuts. The page leans it over by its foot.
     """
     body = [(0.3, 0), (0.86, 0.5), (1.16, 1.15), (1.08, 1.75), (0.72, 2.4), (0.8, 2.8), (WIDE, TALL - 0.1)]
-    m.lathe(body, 10).paint("steamLime").use("leaves")
+    m.lathe(body, 9).paint("steamLime").use("leaves")
     # A darker foot, and veins up it.
-    m.lathe([(0.34, 0), (0.9, 0.5), (1.08, 0.84), (1.0, 0.86)], 10).paint("steamGreen").use("leaves")
+    m.lathe([(0.34, 0), (0.9, 0.5), (1.09, 0.86)], 9).paint("steamGreen").use("leaves")
     for i in range(5):
         a = i / 5 + 0.05
         limb(m, [(*polar(1.02, a, 0.7), 0.07), (*polar(1.17, a, 1.3), 0.08), (*polar(0.8, a, 2.3), 0.05)], "steamBright", 3, "leaves")
     # The rim, turned out, and drawn down into a spout to the left and to the right.
-    m.lathe([(WIDE - 0.02, TALL - 0.14), (WIDE + 0.24, TALL - 0.05), (WIDE + 0.22, TALL + 0.08), (WIDE - 0.05, TALL + 0.02)], 12).paint("jugLip").use("leaves")
+    m.lathe([(WIDE - 0.02, TALL - 0.14), (WIDE + 0.24, TALL - 0.05), (WIDE + 0.22, TALL + 0.08), (WIDE - 0.05, TALL + 0.02)], 10).paint("jugLip").use("leaves")
     for s in (-1, 1):
         blade(m, [(s * (WIDE - 0.1), TALL + 0.02, 0.24), (s * (WIDE + 0.34), TALL + 0.04, 0.34), (s * (WIDE + 0.72), TALL - 0.26, 0.46)], (0.44, 0.36, 0.1), "jugLip", -0.3)
         for k in (-1, 1):
-            m.ball(0.09).at(s * (WIDE + 0.26), TALL + 0.1, 0.3 + k * 0.4).paint("steamBloom").use("leaves")
+            m.cone(0.1, 0.16, 5).at(s * (WIDE + 0.26), TALL + 0.04, 0.3 + k * 0.4).paint("steamBloom").use("leaves")
     # The lid on its stalk, at the back.
     limb(m, [(0, TALL - 0.5, -0.86, 0.13), (0, TALL + 0.3, -1.16, 0.11), (0, TALL + 0.84, -0.82, 0.08)], "steamLime", 5, "leaves")
     with m.group() as lid:
@@ -52,7 +52,7 @@ def pour_jug(m, v):
         plate(m, heart(0.6, count=8, long=1.0), 0.02, 0.26, "steamBright")
     lid.tilt(x=-30).at(0, TALL + 0.88, -0.42)
     for i in range(6):
-        frond(m, i / 6 + 0.08, 2.0, 0.4, "steamGreen" if i % 2 else "steamBright", 0.55, 0.5, start=0.4, segments=4)
+        frond(m, i / 6 + 0.08, 2.0, 0.4, "steamGreen" if i % 2 else "steamBright", 0.55, 0.5, start=0.4, segments=3)
     m.stands(1.6)
 
 
@@ -157,15 +157,15 @@ def huff_tree(m, v):
     """
     tall, thick, wide = ((4.6, 0.52, 1.9), (5.6, 0.62, 2.3), (6.6, 0.74, 2.8))[v]
     bark, shade = "slateViolet", "finViolet"
-    for i in range(5):
-        x, _, z = polar(thick * 2.3, i / 5 + 0.1)
-        limb(m, [(x * 0.3, 0.6, z * 0.3, thick * 0.5), (x * 0.7, 0.2, z * 0.7, thick * 0.34), (x, 0, z, 0.05)], shade if i % 2 else bark, 5)
+    for i in range(4):
+        x, _, z = polar(thick * 2.3, i / 4 + 0.1)
+        limb(m, [(x * 0.3, 0.6, z * 0.3, thick * 0.5), (x, 0, z, 0.05)], shade if i % 2 else bark, 4)
     # Hunched: out at the back, and the head drawn in to the front.
-    limb(m, [(0, 0, 0, thick * 1.1), (0, tall * 0.26, -thick * 0.5, thick * 1.0), (0, tall * 0.5, -thick * 0.9, thick * 1.24), (0, tall * 0.64, -thick * 0.2, thick * 0.8), (0, tall * 0.78, thick * 0.7, thick * 0.6)], bark, 8)
+    limb(m, [(0, 0, 0, thick * 1.1), (0, tall * 0.26, -thick * 0.5, thick * 1.0), (0, tall * 0.5, -thick * 0.9, thick * 1.24), (0, tall * 0.64, -thick * 0.2, thick * 0.8), (0, tall * 0.78, thick * 0.7, thick * 0.6)], bark, 7)
     # The boughs, folded over its front.
     for s in (-1, 1):
         y = tall * (0.46 + 0.03 * s)
-        limb(m, [(s * thick * 0.9, tall * 0.54, -thick * 0.6, thick * 0.5), (s * thick * 1.75, y, thick * 0.1, thick * 0.36), (s * thick * 0.7, y - 0.12, thick * 1.05, thick * 0.3), (-s * thick * 0.7, y + 0.02, thick * 0.98, thick * 0.2), (-s * thick * 1.2, y + 0.12, thick * 0.6, 0.05)], shade if s > 0 else bark, 6)
+        limb(m, [(s * thick * 0.9, tall * 0.54, -thick * 0.6, thick * 0.5), (s * thick * 1.75, y, thick * 0.1, thick * 0.36), (s * thick * 0.7, y - 0.12, thick * 1.05, thick * 0.3), (-s * thick * 0.7, y + 0.02, thick * 0.98, thick * 0.2), (-s * thick * 1.2, y + 0.12, thick * 0.6, 0.05)], shade if s > 0 else bark, 5)
     # The mouth, and two knots drawn down in a frown.
     m.box(thick * 0.8, 0.08, 0.14).at(0, tall * 0.655, thick * 0.94).paint("nightDeep")
     for s in (-1, 1):

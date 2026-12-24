@@ -1,6 +1,6 @@
-import { type Corner, SWELTER, SWELTER_RAIN, type Weather } from '@fishly/content';
+import { type Corner, HAZARDS, SWELTER, SWELTER_RAIN, type Weather } from '@fishly/content';
 import { ISLETS } from '@fishly/content/lanternquay';
-import { type RainNow, rainAt } from '@fishly/shared';
+import { type HazardRequest, type PourRequest, type RainNow, rainAt } from '@fishly/shared';
 import { uniform } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import type { SwelterEffect } from '../audio/swelterRecipes';
@@ -15,12 +15,19 @@ import type { TrapUse } from '../traps/TrapDesk';
 import { raiseWater } from '../water/level';
 import { fallMaterial, fallShape } from '../water/Pools';
 import { Flood, type Reach, RISES } from './Flood';
+import { HuffShow } from './HuffShow';
+import { JugShow } from './JugShow';
 import { swelterShare } from './look';
 
 export interface SwelterEvents {
   say: (words: string, lasts?: number) => void;
   playAt: (effect: SwelterEffect, x: number, z: number, size?: number) => void;
   play: (effect: SwelterEffect) => void;
+  pour: (request: PourRequest) => void;
+  pick: (request: HazardRequest) => void;
+  /** The player's own id in the room, and what they have on over their clothes. */
+  self: () => string | undefined;
+  worn: () => string;
   /** Makes the shaders of something that is still hidden, beside the game. */
   prepare: (thing: THREE.Object3D) => Promise<void>;
 }
@@ -182,12 +189,15 @@ export class SwelterShow {
   /** What the rain does now. */
   rain: RainNow = rainAt(SWELTER_RAIN, 0);
 
+  readonly jugs: JugShow;
+  private readonly huff: HuffShow;
+  private hour = 0;
+
   private readonly flood = new Flood(reachesOf());
   private readonly runs = uniform(0);
   private readonly drips = uniform(0);
   private readonly temple: THREE.Mesh;
   private readonly rim: THREE.Mesh;
-  private readonly filled: THREE.InstancedMesh;
   private readonly moths: THREE.InstancedMesh;
   private readonly steam = new Steam(60, PALETTE.poolFilm);
   private built: 'no' | 'made' | 'shown' = 'no';
@@ -216,32 +226,33 @@ export class SwelterShow {
     const drops = fallMaterial(this.drips as unknown as FloatNode);
     drops.maskNode = givesWay();
     this.rim = new THREE.Mesh(rimShape(), drops);
-    this.filled = new THREE.InstancedMesh(
-      new THREE.CircleGeometry(0.98, 9).rotateX(-Math.PI / 2),
-      this.lit('poolMint', 1.1),
-      SWELTER.jugs.length,
-    );
+    const { say, playAt, self, pour, pick } = events;
+    this.jugs = new JugShow(models, sparks, { say, playAt, self, ask: pour });
+    this.huff = new HuffShow(HAZARDS, sparks, { playAt, pick });
     this.moths = new THREE.InstancedMesh(
       new THREE.PlaneGeometry(0.13, 0.13),
       this.lit('sunGold', 0.8),
       14,
     );
-    for (const mesh of [this.temple, this.rim, this.filled, this.moths]) {
+    for (const mesh of [this.temple, this.rim, this.moths]) {
       mesh.raycast = () => {};
       mesh.visible = false;
     }
-    this.filled.frustumCulled = false;
     this.moths.frustumCulled = false;
     this.group.add(
       this.flood.mesh,
       this.temple,
       this.rim,
-      this.filled,
+      this.jugs.group,
+      this.huff.group,
       this.moths,
       this.steam.mesh,
     );
     this.group.visible = false;
-    raiseWater((area) => (area === SWELTER.place ? this.level * RISES : 0));
+    // Only the river rises: the Basin runs over, and the pool in the Huff would not dream of it.
+    raiseWater((area, habitat) =>
+      area === SWELTER.place && habitat === 'steeped-river' ? this.level * RISES : 0,
+    );
   }
 
   private lit(paint: Paint, strength: number): THREE.MeshBasicNodeMaterial {
@@ -269,6 +280,8 @@ export class SwelterShow {
   use(x: number, z: number): TrapUse | undefined {
     const { clock } = SWELTER;
     const away = Math.hypot(clock.x - x, clock.z - z);
+    const other = this.jugs.use(x, z) ?? this.huff.use(x, z, this.hour, this.events.worn());
+    if (other && other.away < away) return other;
     if (away > 2.4) return undefined;
     return { label: 'Read the clock', away, use: () => this.events.say(this.words(), 5) };
   }
@@ -284,6 +297,7 @@ export class SwelterShow {
 
   update(frame: SwelterFrame): void {
     const { delta, seconds, hour, weather, player, isOut } = frame;
+    this.hour = hour;
     const middle = SWELTER.leaf;
     const near = isOut && swelterShare(player.x, player.z) > 0;
     this.group.visible = near && this.built === 'shown';
@@ -296,6 +310,7 @@ export class SwelterShow {
     if (!near) {
       this.was = undefined;
       this.lamps.length = 0;
+      this.jugs.gone();
       return;
     }
     if (this.built === 'no') this.build();
@@ -307,7 +322,8 @@ export class SwelterShow {
     this.drips.value =
       Math.round(Math.max(this.falling * 0.3, this.rain.state === 'dries' ? 0.1 : 0) * 40) / 40;
     this.rim.visible = this.drips.value > 0;
-    this.fillJugs();
+    this.jugs.update({ delta, seconds, rain: this.rain, player });
+    this.huff.update(delta, seconds, player, this.events.worn() === 'sweet-nod');
     this.runClock();
     this.openFlowers(frame);
     this.tellAndSound(frame);
@@ -317,6 +333,8 @@ export class SwelterShow {
 
   private build(): void {
     if (!this.models.ready('great-leaf') || !this.models.ready('night-flower')) return;
+    if (!this.jugs.ready) return;
+    this.jugs.build();
     this.built = 'made';
     const { leaf, clock, flowers } = SWELTER;
     const blade = this.models.spawn('great-leaf');
@@ -360,29 +378,6 @@ export class SwelterShow {
     // By whole pixels, like all that moves here.
     const y = clock.from + (clock.to - clock.from) * up;
     this.float.position.y = clock.y + Math.round(y * 16) / 16;
-  }
-
-  /** The jugs light one after another, from the top shelf down, and go out in the same order. */
-  private fillJugs(): void {
-    const count = SWELTER.jugs.length;
-    const { state, share } = this.rain;
-    const lit = (i: number): boolean => {
-      const turn = i / count;
-      if (state === 'falls') return share * 1.6 > turn;
-      return state === 'dries' ? share < 0.25 + turn * 0.75 : false;
-    };
-    let any = false;
-    SWELTER.jugs.forEach((jug, i) => {
-      const on = lit(i);
-      any ||= on;
-      const scale = 1.15 + ((i % 6) % 3) * 0.1;
-      this.dummy.position.set(jug.x, jug.y + 3.04 * scale, jug.z);
-      this.dummy.scale.setScalar(on ? scale : 0);
-      this.dummy.updateMatrix();
-      this.filled.setMatrixAt(i, this.dummy.matrix);
-    });
-    this.filled.visible = any;
-    if (any) this.filled.instanceMatrix.needsUpdate = true;
   }
 
   private openFlowers({ hour, seconds, delta, player, dark }: SwelterFrame): void {
