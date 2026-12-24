@@ -1,5 +1,6 @@
-import type { AreaId, IslesRules } from '@fishly/content';
+import type { AreaId, IslesRules, Weather } from '@fishly/content';
 import type { HoldRequest } from './hold.ts';
+import { rainAt } from './rain.ts';
 import type { ShadowsMessage } from './shadows.ts';
 
 /**
@@ -41,13 +42,18 @@ export function waterNow<W extends { area: AreaId; habitat: string }>(
   rules: IslesRules,
   water: W,
   hour: number,
+  weather?: Weather,
 ): W {
   const turn = rules.turns.find(
     ({ area, habitat }) => area === water.area && habitat === water.habitat,
   );
   if (!turn) return water;
   const turned =
-    turn.while === 'boil' ? kettleAt(rules, hour).state === 'boils' : handAt(rules, hour) === 1;
+    typeof turn.while === 'object'
+      ? rainAt(turn.while, hour, weather).level >= turn.while.risen
+      : turn.while === 'boil'
+        ? kettleAt(rules, hour).state === 'boils'
+        : handAt(rules, hour) === 1;
   return turned ? { ...water, habitat: turn.becomes } : water;
 }
 

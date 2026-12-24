@@ -20,6 +20,7 @@ import { NEAR_HIDDEN } from './places/nearQuests.ts';
 import { QUARTERHOLM_HIDDEN } from './places/quarterholmGives.ts';
 import { SLAGWATER_HIDDEN } from './places/slagwaterFolk.ts';
 import { SEA } from './sea.ts';
+import { SWELTER_HIDDEN } from './swelterFolk.ts';
 import type { HiddenPlace, Title } from './types.ts';
 
 const fen = SEA.places.find(({ id }) => id === 'mistmere-fen') ?? { x: 0, z: 0 };
@@ -136,6 +137,7 @@ export const HIDDEN_PLACES: readonly HiddenPlace[] = [
   ...EMBER_HIDDEN,
   ...CALDERA_HIDDEN,
   ...FROST_HIDDEN,
+  ...SWELTER_HIDDEN,
   ...EAR_HIDDEN,
 ];
 

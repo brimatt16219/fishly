@@ -12,7 +12,8 @@ import {
   stoneGrams,
 } from '@fishly/shared';
 import { formatWeight } from '../fishing/format';
-import { ListPanel } from '../ui/ListPanel';
+import type { Kept } from '../ui/GameWindow';
+import { coins, type ListPage, ListPanel, type Row } from '../ui/ListPanel';
 import { PALETTE } from '../ui/palette';
 import { minutesWords } from '../ui/ShrinePanel';
 import { scalesPicture } from './pictures';
@@ -164,10 +165,13 @@ export class ScalesPanel extends ListPanel {
     this.refresh();
   }
 
-  protected override draw(): void {
-    if (this.at === 'bowl') this.drawBowl();
-    else if (this.weighed) this.drawWeighed(this.weighed);
-    else this.drawCounter();
+  protected override get kept(): Kept {
+    return this.at === 'bowl' ? { line: true, pinned: '104px' } : { line: true };
+  }
+
+  protected override draw(): ListPage {
+    if (this.at === 'bowl') return this.drawBowl();
+    return this.weighed ? this.drawWeighed(this.weighed) : this.drawCounter();
   }
 
   private get chosen(): BagFish[] {
@@ -185,68 +189,49 @@ export class ScalesPanel extends ListPanel {
     state.hasFish = this.laid.size > 0;
   }
 
-  private drawBowl(): void {
+  private drawBowl(): ListPage {
     const { rules, state, seconds } = this.options;
+    const title = 'The great scales';
     const left = state.basinUntil - seconds();
-    this.panel.append(this.heading('The great scales'));
     if (left > 0) {
-      this.panel.append(
-        this.text(`The basin is full for ${minutesWords(left)} more. Go and fish it.`),
-        this.actions(this.button('Close', () => this.close())),
-      );
-      return;
+      const words = `The basin is full for ${minutesWords(left)} more. Go and fish it.`;
+      return { title, body: [this.text(words)] };
     }
     const { stone } = state;
     const { weight } = this;
     const level = hangsLevel(rules, weight, stone);
     const all = (this.bag?.fish ?? []).filter(mayLay).sort((a, b) => b.grams - a.grams);
-    const picture = this.iconPicture(scalesPicture(state.lean, this.laid.size > 0), PALETTE);
-    picture?.classList.add('scales');
     const [least, most] = levelBetween(rules, stone);
     const words = level
-      ? 'It hangs level.'
+      ? 'It hangs level'
       : weight === 0
-        ? `The stone weighs ${formatWeight(stone)}.`
+        ? `The stone weighs ${formatWeight(stone)}`
         : weight < least
-          ? `${formatWeight(least - weight)} too light.`
-          : `${formatWeight(weight - most)} too heavy.`;
-    this.panel.append(
-      this.text(
-        'Match the stone, and the basin fills for ten minutes. The fish are gone then.',
-        'hint',
-      ),
-      ...(picture ? [picture] : []),
-    );
-    if (this.asking) {
-      this.drawAsking(this.asking);
-      return;
-    }
-    const list = this.listBox();
-    if (all.length === 0) {
-      list.append(this.text('No fish in your bag to lay in. Favourites and special ones stay.'));
-    }
-    for (const fish of all) list.append(this.fishRow(fish));
-    this.panel.append(list);
+          ? `${formatWeight(least - weight)} too light`
+          : `${formatWeight(weight - most)} too heavy`;
     const count = this.laid.size;
-    const held = count > 0 ? ` In the bowl: ${formatWeight(weight)}, ${count} fish.` : '';
-    this.panel.append(this.text(`${words}${held}`, 'summary'));
-    if (this.note) this.panel.append(this.text(this.note, 'warning'));
-    const go = this.button('Fill the basin', () => {
+    const held = count > 0 ? `, with ${count} fish` : '';
+    const go = this.goButton('Fill the basin', () => {
       const ids = [...this.laid];
       const what = ids.length === 1 ? 'This fish is' : `These ${ids.length} fish are`;
       this.ask(`${what} gone for good. Fill the basin?`, () => this.options.lay(ids));
     });
-    go.className = 'go';
     go.disabled = !level;
-    this.panel.append(
-      this.actions(
-        this.button('Close', () => this.close()),
-        go,
-      ),
-    );
+    return {
+      title,
+      line: `${words}${held}`,
+      pinned: this.iconPicture(scalesPicture(state.lean, count > 0), PALETTE),
+      sides: 1,
+      body:
+        all.length === 0
+          ? [this.text('No fish in your bag to lay in. Favourites and special ones stay.')]
+          : all.map((fish) => this.fishRow(fish)),
+      hint: 'Match the stone, and the basin fills for ten minutes. The fish are gone then.',
+      foot: [this.closing(), go],
+    };
   }
 
-  private fishRow(fish: BagFish): HTMLElement {
+  private fishRow(fish: BagFish): Row {
     const { rules } = this.options;
     const on = this.laid.has(fish.id);
     const name = speciesOf(fish.fishId)?.name ?? 'A fish';
@@ -260,52 +245,62 @@ export class ScalesPanel extends ListPanel {
     put.setAttribute('aria-label', `${on ? 'Take out' : 'Lay in'} ${name}`);
     put.setAttribute('aria-pressed', String(on));
     put.disabled = !on && this.laid.size >= rules.most;
-    const worth = `${fish.value} ${fish.value === 1 ? 'coin' : 'coins'}`;
-    return this.row(undefined, name, [`${formatWeight(fish.grams)}, worth ${worth}`], put);
+    return {
+      key: fish.id,
+      name,
+      count: formatWeight(fish.grams),
+      details: [`Worth ${coins(fish.value)}`],
+      buttons: [put],
+    };
   }
 
-  private drawCounter(): void {
-    this.panel.append(
-      this.heading('The small scales'),
-      this.text('Any one fish, against every other of its kind. It costs nothing.', 'hint'),
-    );
-    const list = this.listBox();
+  private drawCounter(): ListPage {
     const all = [...(this.bag?.fish ?? [])].sort((a, b) => b.grams - a.grams);
-    if (all.length === 0) list.append(this.text('There is no fish in your bag to weigh.'));
-    for (const fish of all) {
-      const name = speciesOf(fish.fishId)?.name ?? 'A fish';
-      const weigh = this.button('Weigh', () => {
-        this.weighed = fish;
-        this.board = undefined;
-        this.fromTop();
-        this.options.askBoard({ type: 'fish', fishId: fish.fishId });
-        this.render();
-      });
-      weigh.setAttribute('aria-label', `Weigh ${name}`);
-      list.append(this.row(undefined, name, [formatWeight(fish.grams)], weigh));
-    }
-    this.panel.append(list, this.actions(this.button('Close', () => this.close())));
+    return {
+      title: 'The small scales',
+      sides: 1,
+      body:
+        all.length === 0
+          ? [this.text('There is no fish in your bag to weigh.')]
+          : all.map((fish): Row => {
+              const name = speciesOf(fish.fishId)?.name ?? 'A fish';
+              const weigh = this.button('Weigh', () => {
+                this.weighed = fish;
+                this.board = undefined;
+                this.fromTop();
+                this.options.askBoard({ type: 'fish', fishId: fish.fishId });
+                this.render();
+              });
+              weigh.setAttribute('aria-label', `Weigh ${name}`);
+              return { key: fish.id, name, count: formatWeight(fish.grams), buttons: [weigh] };
+            }),
+      hint: 'Any one fish, against every other of its kind. It costs nothing.',
+    };
   }
 
-  private drawWeighed(fish: BagFish): void {
+  private drawWeighed(fish: BagFish): ListPage {
     const { best, picture, openBoard } = this.options;
-    const name = speciesOf(fish.fishId)?.name ?? 'A fish';
-    this.panel.append(this.heading(name));
-    const list = this.listBox();
-    const [first = '', ...rest] = weighedLines(fish, best(fish.fishId), this.board);
-    list.append(this.row(picture(fish.fishId), formatWeight(fish.grams), [first, ...rest]));
-    this.panel.append(list);
+    const shown = document.createElement('div');
+    shown.className = 'shown';
+    const drawn = picture(fish.fishId);
+    if (drawn) shown.append(drawn);
     const back = this.button('Back', () => {
       window.clearTimeout(this.again);
       this.weighed = undefined;
       this.fromTop();
       this.render();
     });
-    this.panel.append(
-      this.actions(
+    return {
+      title: speciesOf(fish.fishId)?.name ?? 'A fish',
+      line: formatWeight(fish.grams),
+      body: [
+        shown,
+        ...weighedLines(fish, best(fish.fishId), this.board).map((words) => this.text(words)),
+      ],
+      foot: [
         back,
         ...(this.board === 'shut' ? [] : [this.button('The book', () => openBoard(fish.fishId))]),
-      ),
-    );
+      ],
+    };
   }
 }

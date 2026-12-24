@@ -15,22 +15,22 @@ import { BOBBER_PICTURE } from '../character/ModelPortraits';
 import { SMALL } from '../fish/FishPortraits';
 import { formatWeight } from '../fishing/format';
 import { sorted } from './bagList';
+import type { Kept, TabLook } from './GameWindow';
 import { gearIcon } from './gearIcons';
-import { ListPanel } from './ListPanel';
+import { type ListPage, ListPanel, type Row } from './ListPanel';
 import { GOLD, ORANGE, PALETTE, VIOLET } from './palette';
 import { blank, paint, stamp } from './pixelArt';
-import { rateFish, rateRow } from './rarity';
+import { rateFish } from './rarity';
 import { fishLines, inCoins, thingName, wholeName } from './tradeWords';
 
 type Trade = Extract<TradeMessage, { type: 'trade' }>;
 type Tab = 'fish' | 'parts' | 'bait' | 'bobbers';
-const TABS = ['fish', 'parts', 'bait', 'bobbers'] as const;
-const TAB_NAMES: Record<Tab, string> = {
-  fish: 'Fish',
-  parts: 'Parts',
-  bait: 'Bait',
-  bobbers: 'Bobbers',
-};
+const TABS: readonly TabLook<Tab>[] = [
+  { id: 'fish', name: 'Fish', picture: 'fish' },
+  { id: 'parts', name: 'Parts', picture: 'parts' },
+  { id: 'bait', name: 'Bait', picture: 'bait' },
+  { id: 'bobbers', name: 'Bobbers', picture: 'bobbers' },
+];
 
 /** How many of a part a press puts in: recipes ask for a few. */
 const PART_PACKS = [1, 5] as const;
@@ -98,8 +98,14 @@ export class TradePanel extends ListPanel {
   /** The end of the review has been on the screen. */
   private readToEnd = false;
 
+  /** Looks whether the end of the review is on the screen. */
+  private looks: (() => void) | undefined;
+
   constructor(private readonly options: TradePanelOptions) {
-    super('trade');
+    super('trade', 'wide');
+    this.scroller.addEventListener('scroll', () => {
+      if (this.trade?.stage === 'review') this.looks?.();
+    });
   }
 
   protected override get page(): string {
@@ -151,43 +157,38 @@ export class TradePanel extends ListPanel {
     return performance.now() >= this.wakesAt;
   }
 
-  protected override draw(): void {
+  /** While offering, the tabs, both offers and one line of news; in the review, all of it is one page. */
+  protected override get kept(): Kept {
+    return this.trade?.stage === 'offering'
+      ? { tabs: true, pinned: 'var(--offers)', news: 2 }
+      : { news: 2 };
+  }
+
+  protected override draw(): ListPage {
     const { trade } = this;
-    if (!trade) return;
-    const top = this.heading(`Trade with ${trade.name}`);
+    if (!trade) return { title: 'Trade', body: [] };
     const cross = this.button('X', () => this.close());
     cross.setAttribute('aria-label', 'Call the trade off');
-    cross.className = 'cross';
     cross.disabled = trade.stage === 'closing';
-    top.append(cross);
-    this.panel.append(top);
-    if (trade.stage === 'review' || trade.stage === 'closing') this.drawReview(trade);
-    else this.drawOffers(trade);
+    const page = trade.stage === 'offering' ? this.drawOffers(trade) : this.drawReview(trade);
+    return { ...page, title: 'Trade', of: `with ${trade.name}`, beside: cross };
   }
 
   // ------------------------------------------------------------ the offers
 
-  private drawOffers(trade: Trade): void {
+  private drawOffers(trade: Trade): Omit<ListPage, 'title'> {
     const sides = document.createElement('div');
-    sides.className = 'sides';
+    sides.className = 'offers';
     sides.append(this.side(trade.theirs, false), this.side(trade.mine, true));
     const { looking } = this;
     const slot = looking && this.slotOf(looking.mine ? trade.mine : trade.theirs, looking.key);
-    const under = document.createElement('div');
-    under.className = 'under';
-    if (looking && slot) under.append(...this.card(slot, looking.mine));
-    else {
-      under.append(
-        this.tabs(TABS, TAB_NAMES, this.tab, (tab) => {
-          this.tab = tab;
-        }),
-      );
-      const list = this.listBox();
-      list.append(...this.rows(trade));
-      under.append(list);
+    const tabs = this.turns(TABS, this.tab, (tab) => {
+      this.tab = tab;
+      this.looking = undefined;
+    });
+    if (looking && slot) {
+      return { tabs, pinned: sides, ...this.card(slot, looking.mine) };
     }
-    this.panel.append(sides, under);
-    this.panel.append(this.text(this.note || ' ', 'warning'));
     const isReady = trade.mine.agreed;
     const ready = this.button(isReady ? 'Not ready after all' : 'Ready', () =>
       this.options.request(
@@ -196,7 +197,13 @@ export class TradePanel extends ListPanel {
     );
     ready.className = isReady ? '' : 'go';
     ready.disabled = !isReady && !this.isAwake;
-    this.panel.append(this.actions(ready));
+    return {
+      tabs,
+      pinned: sides,
+      packed: this.tab === 'bait' || this.tab === 'parts',
+      body: this.rows(trade),
+      foot: [ready],
+    };
   }
 
   private slotsOf({ fish, things }: TradeSideView): Slot[] {
@@ -213,10 +220,10 @@ export class TradePanel extends ListPanel {
     box.className = 'side';
     const line = document.createElement('div');
     line.className = 'line';
-    const ready = this.text(side.agreed ? 'Ready' : 'Not ready', side.agreed ? 'ready' : 'detail');
+    const ready = this.text(side.agreed ? 'Ready' : 'Not ready', side.agreed ? 'ready' : 'label');
     line.append(
       this.text(mine ? 'Yours' : 'Theirs', 'name'),
-      this.text(`Worth about ${inCoins(side.worth)}`, 'detail'),
+      this.text(`Worth about ${inCoins(side.worth)}`, 'worth'),
       ready,
     );
     const strip = document.createElement('div');
@@ -276,42 +283,39 @@ export class TradePanel extends ListPanel {
   }
 
   /** Everything about one thing in the trade, and on the player's own side the way to take it out. */
-  private card(slot: Slot, mine: boolean): HTMLElement[] {
-    const back = this.button('Back', () => {
-      this.looking = undefined;
-      this.render();
-    });
-    const buttons = [back];
+  private card(slot: Slot, mine: boolean): Pick<ListPage, 'body' | 'foot'> {
+    const foot = [
+      this.button('Back', () => {
+        this.looking = undefined;
+        this.render();
+      }),
+    ];
     if (mine) {
       const { kind, id } =
         'fish' in slot ? { kind: 'fish' as const, id: slot.fish.id } : slot.thing;
-      buttons.push(
+      foot.push(
         this.button('Take out', () => {
           this.looking = undefined;
           this.options.request({ type: 'take', kind, id });
         }),
       );
     }
-    const box = this.listBox();
     if ('fish' in slot) {
       const { fish } = slot;
-      box.append(
+      const body = [
         this.fishPicture(fish),
         rateFish(this.text(wholeName(fish), 'name'), fish.fishId),
         ...fishLines(fish).map((line) => this.text(line)),
-      );
-    } else {
-      const { thing } = slot;
-      box.append(
-        this.text(thingName(thing), 'name'),
-        this.text(`Counts as ${inCoins(thing.worth)} coins`),
-      );
+      ];
+      return { body, foot };
     }
-    return [box, this.actions(...buttons)];
+    const { thing } = slot;
+    const worth = this.text(`Counts as ${inCoins(thing.worth)} coins`);
+    return { body: [this.text(thingName(thing), 'name'), worth], foot };
   }
 
   /** The player's own things, to put in. */
-  private rows({ mine }: Trade): HTMLElement[] {
+  private rows({ mine }: Trade): (Row | HTMLElement)[] {
     const bag = this.options.bag();
     if (!bag) return [this.text('Looking...')];
     const put = (thing: TradeThing): void => this.options.request({ type: 'put', thing });
@@ -335,16 +339,16 @@ export class TradePanel extends ListPanel {
     }
     const bobbers = BOBBERS.filter(({ id, soldIn }) => soldIn !== null && bag.bobbers.includes(id));
     if (bobbers.length === 0) return [this.text('No bobber that was bought. Those can be traded.')];
-    return bobbers.map(({ id, name }) => {
+    return bobbers.map(({ id, name }): Row => {
       const isIn = mine.things.some((thing) => thing.kind === 'bobber' && thing.id === id);
       const inUse = bag.bobber === id;
-      const row = this.pick(
+      return {
+        key: id,
         name,
-        [isIn ? 'In the trade' : inUse ? 'On your line' : 'A bobber'],
-        isIn || inUse,
-        () => put({ kind: 'bobber', id }),
-      );
-      return row;
+        details: [isIn ? 'In the trade' : inUse ? 'On your line' : 'A bobber'],
+        off: isIn || inUse,
+        press: () => put({ kind: 'bobber', id }),
+      };
     });
   }
 
@@ -354,30 +358,25 @@ export class TradePanel extends ListPanel {
     name: string,
     mine: TradeSideView,
     put: (thing: TradeThing) => void,
-  ): HTMLElement {
+  ): Row {
     const inside = mine.things.find((thing) => thing.kind === kind && thing.id === id);
     const given = inside?.count ?? 0;
-    const packs = document.createElement('div');
-    packs.className = 'packs';
-    for (const pack of kind === 'bait' ? BAIT_PACKS : PART_PACKS) {
-      const more = this.button(`+${pack}`, () => put({ kind, id, count: given + pack }));
-      more.disabled = given + pack > count;
-      more.setAttribute('aria-label', `Put in ${pack} ${name}`);
-      packs.append(more);
-    }
-    return this.row(
-      this.thingPicture({ kind, id }),
+    return {
+      key: id,
+      picture: this.thingPicture({ kind, id }),
       name,
-      [`${given > 0 ? `${given} in the trade, ` : ''}${count - given} left`],
-      packs,
-    );
+      details: [`${count - given} left`, ...(given > 0 ? [`${given} in the trade`] : [])],
+      packs: (kind === 'bait' ? BAIT_PACKS : PART_PACKS).map((pack) => {
+        const more = this.button(`+${pack}`, () => put({ kind, id, count: given + pack }));
+        more.disabled = given + pack > count;
+        more.setAttribute('aria-label', `Put in ${pack} ${name}`);
+        return more;
+      }),
+    };
   }
 
-  private fishRow(
-    fish: BagFish,
-    mine: TradeSideView,
-    put: (thing: TradeThing) => void,
-  ): HTMLElement {
+  /** A fish to put in by pressing it. */
+  private fishRow(fish: BagFish, mine: TradeSideView, put: (thing: TradeThing) => void): Row {
     const isIn = mine.fish.some(({ id }) => id === fish.id);
     const hours = Math.ceil((fish.rests ?? 0) / 3_600_000);
     const why = isIn
@@ -387,54 +386,42 @@ export class TradePanel extends ListPanel {
         : hours > 0
           ? `Rests ${hours} h more`
           : undefined;
-    return rateRow(
-      this.pick(
-        wholeName(fish),
-        [`${formatWeight(fish.grams)}   ${why ?? `${inCoins(fish.value)} coins`}`],
-        why !== undefined,
-        () => put({ kind: 'fish', id: fish.id }),
-      ),
-      fish.fishId,
-    );
-  }
-
-  /** A whole row to press. */
-  private pick(name: string, lines: string[], off: boolean, press: () => void): HTMLElement {
-    const button = this.button('', press);
-    button.className = 'person';
-    button.disabled = off;
-    button.append(this.text(name, 'name'), ...lines.map((line) => this.text(line, 'detail')));
-    button.setAttribute('aria-label', `${name}, ${lines.join(', ')}`);
-    return button;
+    return {
+      key: fish.id,
+      name: wholeName(fish),
+      fishId: fish.fishId,
+      details: [`${formatWeight(fish.grams)}   ${why ?? `${inCoins(fish.value)} coins`}`],
+      off: why !== undefined,
+      press: () => put({ kind: 'fish', id: fish.id }),
+    };
   }
 
   // ------------------------------------------------------------ the review
 
-  private drawReview(trade: Trade): void {
+  private drawReview(trade: Trade): Omit<ListPage, 'title'> {
     const { mine, theirs, warnings, stage } = trade;
-    const page = this.listBox();
+    const page: HTMLElement[] = [];
     const told = (title: string, side: TradeSideView): void => {
-      page.append(this.text(title, 'side-title'));
+      page.push(this.group(title));
       for (const fish of side.fish) {
-        page.append(
+        page.push(
           rateFish(this.text(wholeName(fish), 'name'), fish.fishId),
-          this.text(fishLines(fish).join('. '), 'detail'),
+          this.text(fishLines(fish).join('. '), 'label'),
         );
       }
       for (const thing of side.things) {
-        page.append(
+        page.push(
           this.text(thingName(thing), 'name'),
-          this.text(`Counts as ${inCoins(thing.worth)} coins`, 'detail'),
+          this.text(`Counts as ${inCoins(thing.worth)} coins`, 'label'),
         );
       }
     };
     for (const warning of warnings) {
-      page.append(this.text(WARNINGS[warning](mine.worth, theirs.worth), 'warning'));
+      page.push(this.text(WARNINGS[warning](mine.worth, theirs.worth), 'warning'));
     }
     told('You give', mine);
     told('You get', theirs);
-    page.append(this.text('A trade is for good. The game never gives anything back.'));
-    this.panel.append(page);
+    page.push(this.text('A trade is for good. The game never gives anything back.'));
     const { agreed } = mine;
     const state =
       stage === 'closing'
@@ -443,25 +430,23 @@ export class TradePanel extends ListPanel {
           ? `Waiting for ${trade.name}.`
           : theirs.agreed
             ? `${trade.name} has pressed Trade.`
-            : this.note || ' ';
-    this.panel.append(this.text(state, 'warning'));
+            : undefined;
     const back = this.button('Go back', () => this.options.request({ type: 'back' }));
-    const close = this.button('Trade', () =>
+    const close = this.goButton('Trade', () =>
       this.options.request({ type: 'agree', stage: 'review', version: trade.version }),
     );
-    close.className = 'go';
     const wake = (): void => {
       close.disabled = stage === 'closing' || agreed || !this.isAwake || !this.readToEnd;
     };
     back.disabled = stage === 'closing';
-    this.panel.append(this.actions(back, close));
     // Whoever has not had the end of it on the screen has not read it.
-    const look = (): void => {
-      if (page.scrollTop + page.clientHeight >= page.scrollHeight - 4) this.readToEnd = true;
+    const seen = this.scroller;
+    this.looks = (): void => {
+      if (seen.scrollTop + seen.clientHeight >= seen.scrollHeight - 4) this.readToEnd = true;
       wake();
     };
-    page.addEventListener('scroll', look);
-    look();
-    requestAnimationFrame(look);
+    wake();
+    requestAnimationFrame(this.looks);
+    return { body: page, hint: state, foot: [back, close] };
   }
 }

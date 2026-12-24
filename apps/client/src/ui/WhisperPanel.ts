@@ -1,6 +1,6 @@
 import { DREAMS, type DreamWord } from '@fishly/content';
 import { drawnWith } from './gearIcons';
-import { ListPanel } from './ListPanel';
+import { type ListPage, ListPanel, type Row } from './ListPanel';
 
 /** What each word is a dream of, in the letters of `gearIcons.ts`. */
 const PICTURES: Readonly<Record<string, readonly string[]>> = {
@@ -66,7 +66,7 @@ export interface WhisperPanelOptions {
 /** At the horn in his ear: the words there are to whisper to him, and what came of each. */
 export class WhisperPanel extends ListPanel {
   constructor(private readonly options: WhisperPanelOptions) {
-    super('whisper');
+    super('whisper', 'half');
   }
 
   protected override get page(): string {
@@ -80,38 +80,34 @@ export class WhisperPanel extends ListPanel {
     this.show();
   }
 
-  protected override draw(): void {
+  protected override draw(): ListPage {
     const { knows, dreamt, now, whisper } = this.options;
-    this.panel.append(
-      this.heading('A word in his ear'),
-      this.text(
-        'He dreams of what he hears, for five minutes. Then look behind his eyelid.',
-        'summary',
-      ),
-    );
-    const list = this.listBox();
-    for (const word of DREAMS.words) {
-      const picture = this.iconPicture(drawnWith(PICTURES[word.id] ?? [], 'k'));
-      const name = word.label.replace(/^.*: /, '');
-      const title = `${name.charAt(0).toUpperCase()}${name.slice(1)}`;
-      if (!knows(word)) {
-        list.append(this.lockedRow(undefined, '...', ['The last thing that he heard']));
-        continue;
-      }
-      const isNow = now() === word.id;
-      const fished = dreamt().includes(word.id);
-      const button = this.button(isNow ? 'Again' : 'Whisper', () => {
-        whisper(word.id);
-        this.close();
-      });
-      button.setAttribute('aria-label', `Whisper ${name}`);
-      const line = isNow
-        ? 'He is dreaming of it now'
-        : fished
-          ? 'It hangs over his eye'
-          : 'No fish of this dream yet';
-      list.append(this.row(picture, title, [line], button));
-    }
-    this.panel.append(list, this.actions(this.button('Close', () => this.close())));
+    return {
+      title: 'A word in his ear',
+      sides: 1,
+      body: DREAMS.words.map((word): Row => {
+        const picture = this.iconPicture(drawnWith(PICTURES[word.id] ?? [], 'k'));
+        const name = word.label.replace(/^.*: /, '');
+        const title = `${name.charAt(0).toUpperCase()}${name.slice(1)}`;
+        if (!knows(word)) {
+          const details = ['The last thing that he heard'];
+          return { key: word.id, name: '...', details, locked: true };
+        }
+        const isNow = now() === word.id;
+        const fished = dreamt().includes(word.id);
+        const button = this.button(isNow ? 'Again' : 'Whisper', () => {
+          whisper(word.id);
+          this.close();
+        });
+        button.setAttribute('aria-label', `Whisper ${name}`);
+        const line = isNow
+          ? 'He is dreaming of it now'
+          : fished
+            ? 'It hangs over his eye'
+            : 'No fish of this dream yet';
+        return { key: word.id, picture, name: title, details: [line], buttons: [button] };
+      }),
+      hint: 'He dreams of what he hears, for five minutes. Then look behind his eyelid.',
+    };
   }
 }

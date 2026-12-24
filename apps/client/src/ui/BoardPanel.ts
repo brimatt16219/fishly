@@ -2,11 +2,18 @@ import { FISH, GUILDS, type GuildBoardId, VARIANTS } from '@fishly/content';
 import { type BoardRow, type BoardsMessage, type BoardsRequest, fishName } from '@fishly/shared';
 import { formatWeight } from '../fishing/format';
 import { crestPicture } from './crestPicture';
+import type { Kept, TabLook } from './GameWindow';
 import { monthWords, number } from './guildWords';
-import { ListPanel } from './ListPanel';
-import { rateFish } from './rarity';
+import { type ListPage, ListPanel, type Row } from './ListPanel';
 
 type Board = Extract<BoardsMessage, { type: 'board' }>;
+
+const TABS: readonly TabLook<GuildBoardId>[] = [
+  { id: 'rating', name: 'Rating', picture: 'rating' },
+  { id: 'catches', name: 'Catches', picture: 'catches' },
+  { id: 'rarest', name: 'Rarest', picture: 'rarest' },
+  { id: 'heaviest', name: 'Heaviest', picture: 'heaviest' },
+];
 
 /** The room takes one request a second: a board pressed sooner is asked for again after this, in milliseconds. */
 const AGAIN_MS = 1_100;
@@ -65,27 +72,39 @@ export class BoardPanel extends ListPanel {
     this.request(request);
   }
 
-  protected override draw(): void {
+  /** The boards of the guilds are the ones with tabs. */
+  protected override get kept(): Kept {
+    return { tabs: this.asked.type === 'guilds' };
+  }
+
+  protected override draw(): ListPage {
     const { asked, board } = this;
-    this.panel.append(this.heading(this.title()));
-    if (asked.type === 'guilds') this.drawTabs(asked);
-    const list = this.listBox();
-    if (!board) list.append(this.text('Looking...'));
-    else if (board.rows.length === 0) list.append(this.text('Nobody stands here yet.'));
+    const body: (Row | HTMLElement)[] = [];
+    if (!board) body.push(this.text('Looking...'));
+    else if (board.rows.length === 0) body.push(this.text('Nobody stands here yet.'));
     else {
       let before = 0;
       for (const row of board.rows) {
         // The player's own place, away from the first fifty, stands under a line.
-        if (row.place > before + 1 && before > 0) list.append(this.gap());
+        if (row.place > before + 1 && before > 0) body.push(this.gap());
         before = row.place;
-        list.append(this.line(row));
+        body.push(this.standing(row));
       }
     }
-    if (board?.beyond) list.append(this.text('Your own place is past the 10,000th.'));
-    this.panel.append(list);
-    const words = this.note || this.hint();
-    if (words) this.panel.append(this.text(words, this.note ? 'warning' : 'hint'));
-    this.panel.append(this.actions(this.button('Close', () => this.close())));
+    if (board?.beyond) body.push(this.text('Your own place is past the 10,000th.'));
+    const at = asked.type === 'guilds' && asked.month !== undefined ? { month: asked.month } : {};
+    return {
+      title: this.title(),
+      beside: asked.type === 'guilds' ? this.monthButton(asked) : undefined,
+      tabs:
+        asked.type === 'guilds'
+          ? this.turns(TABS, asked.board, (id) => this.look({ type: 'guilds', board: id, ...at }))
+          : undefined,
+      sides: 1,
+      lines: 2,
+      body,
+      hint: this.hint(),
+    };
   }
 
   private title(): string {
@@ -107,55 +126,34 @@ export class BoardPanel extends ListPanel {
     return GUILDS.boards.find(({ id }) => id === asked.board)?.words ?? '';
   }
 
-  /** The four statues in short, and the month under way or the last one closed. */
-  private drawTabs({ board, month }: Extract<BoardsRequest, { type: 'guilds' }>): void {
-    const names: Record<GuildBoardId, string> = {
-      rating: 'Rating',
-      catches: 'Catches',
-      rarest: 'Rarest',
-      heaviest: 'Heaviest',
-    };
-    const ids = GUILDS.boards.map(({ id }) => id);
-    const at = month === undefined ? {} : { month };
-    this.panel.append(
-      this.tabs(ids, names, board, (id) => this.look({ type: 'guilds', board: id, ...at })),
-    );
+  /** Turns between the month under way and the last one closed. */
+  private monthButton({ board, month }: Extract<BoardsRequest, { type: 'guilds' }>): HTMLElement {
     const closed = this.board?.closed ?? month;
-    if (!closed) return;
-    this.panel.append(
-      this.tabs(
-        ['now', 'closed'],
-        { now: 'This month', closed: monthWords(closed) },
-        month === undefined ? 'now' : 'closed',
-        (which) =>
-          this.look({ type: 'guilds', board, ...(which === 'closed' && { month: closed }) }),
-      ),
-    );
+    const isNow = month === undefined;
+    const button = this.button(isNow ? 'This month' : monthWords(month), () => {
+      this.fromTop();
+      this.look({ type: 'guilds', board, ...(isNow && closed && { month: closed }) });
+      this.render();
+    });
+    button.disabled = isNow && !closed;
+    button.title = isNow ? 'To the month before' : 'To this month';
+    return button;
   }
 
   /** One row: the place, the name with its tag, and what counts at the end. */
-  private line({ place, name, tag, crest, value, tiers, fish, mine }: BoardRow): HTMLElement {
-    const row = document.createElement('div');
-    row.className = 'standing';
-    if (mine) row.classList.add('mine');
-    const at = document.createElement('b');
-    at.textContent = number(place);
-    const who = document.createElement('p');
-    if (tag) {
-      const guild = document.createElement('i');
-      guild.textContent = `[${tag}] `;
-      who.append(guild);
-    }
-    who.append(name);
+  private standing({ place, name, tag, crest, value, tiers, fish, mine }: BoardRow): Row {
     const what = fish && fishName(fish, { fish: FISH, variants: VARIANTS });
-    if (what) who.append(rateFish(this.detail(what), fish.fishId));
-    if (tiers !== undefined) {
-      who.append(this.detail(`${number(tiers)} mastery tier${tiers === 1 ? '' : 's'}`));
-    }
-    row.append(at, ...(crest ? [crestPicture(crest)] : []), who);
-    const worth = this.worth(value);
-    if (worth) row.append(this.text(worth, 'worth'));
-    return row;
+    return {
+      key: `${place} ${name}`,
+      picture: crest === undefined ? undefined : crestPicture(crest),
+      name: `${number(place)}. ${tag ? `[${tag}] ` : ''}${name}`,
+      count: this.worth(value),
+      details: [
+        ...(what ? [what] : []),
+        ...(tiers === undefined ? [] : [`${number(tiers)} mastery tier${tiers === 1 ? '' : 's'}`]),
+      ],
+      className: mine ? 'mine' : '',
+    };
   }
 
   private worth(value: number | undefined): string {
@@ -164,14 +162,6 @@ export class BoardPanel extends ListPanel {
     if (asked.type === 'books') return `${value} of ${FISH.length}`;
     const isWeight = asked.type === 'fish' || asked.board === 'heaviest';
     return isWeight ? formatWeight(value) : number(value);
-  }
-
-  /** A quieter line under a name. A paragraph cannot hold another one. */
-  private detail(words: string): HTMLElement {
-    const line = document.createElement('span');
-    line.className = 'detail';
-    line.textContent = words;
-    return line;
   }
 
   private gap(): HTMLElement {

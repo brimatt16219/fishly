@@ -10,6 +10,7 @@ import {
   REPORT_REASONS,
   type ReportReason,
 } from '@fishly/shared';
+import { tabCanvas } from './GameWindow';
 
 export interface ChatPanelOptions {
   /** Sends a request to the room, which decides it. */
@@ -296,18 +297,28 @@ export class ChatPanel {
     this.tabs.replaceChildren();
     this.tabs.hidden = !this.open || this.guildTag === undefined;
     if (this.tabs.hidden) return;
-    for (const [tab, name] of [
-      ['sea', 'Sea'],
-      ['guild', this.guildTag ?? ''],
+    for (const [tab, name, picture] of [
+      ['sea', 'Everybody in this sea', 'here'],
+      ['guild', `Your guild, ${this.guildTag}`, 'guild'],
     ] as const) {
       const waiting = this.unread[tab];
-      const button = this.button(waiting > 0 ? `${name} (${waiting})` : name, () => {
+      const button = this.button('', () => {
         this.choosing = undefined;
         this.showingBlocked = false;
         this.show(tab);
       });
+      button.className = 'tab';
+      button.append(tabCanvas(picture));
+      if (waiting > 0) {
+        const mark = document.createElement('i');
+        mark.className = 'waiting';
+        mark.textContent = `${waiting}`;
+        button.append(mark);
+      }
       button.setAttribute('role', 'tab');
       button.setAttribute('aria-selected', String(tab === this.tab));
+      button.setAttribute('aria-label', waiting > 0 ? `${name}, ${waiting} new` : name);
+      button.title = name;
       this.tabs.append(button);
     }
   }

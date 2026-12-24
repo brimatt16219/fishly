@@ -4,6 +4,7 @@ import { Sparks } from '../effects/Sparks';
 import { PALETTE, type Paint } from '../models/palette';
 import { QuarterAir } from '../quarterholm/QuarterAir';
 import { outsideIt } from '../quarterholm/seasons';
+import { unsheltered } from '../swelter/shelter';
 import { createRandom } from '../util/random';
 import { Falling } from './Falling';
 import { blendLooks, SEASON_LOOKS, WEATHER_LOOKS, type WeatherLook } from './looks';
@@ -88,7 +89,12 @@ export class WeatherShow {
   private seasonId: Season | undefined;
   private from: WeatherLook = WEATHER_LOOKS.clear;
   private turned = 1;
-  private readonly rain = new Falling({ most: 1100, opacity: 0.5, streaks: true });
+  private readonly rain = new Falling({
+    most: 1100,
+    opacity: 0.5,
+    streaks: true,
+    within: unsheltered,
+  });
   /** The season's, everywhere but over Quarterholm, which has four of its own. */
   private readonly drift = new Falling({ most: 900, opacity: 1, within: outsideIt });
   private readonly quarters = new QuarterAir();

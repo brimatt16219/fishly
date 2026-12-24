@@ -1,0 +1,628 @@
+/*
+ * The windows over the game (`GameWindow.ts`, and docs/architecture.md, "Windows"). Each has
+ * one size whatever it shows, and in it a title, tabs, a line, a list, news and a foot that
+ * are always at the same place. Heights are in lines of text, so that they hold at every size
+ * of text; only the list gives way, and what is too long scrolls inside it.
+ *
+ * Edges come from the first rules of the style sheet in index.html, as everywhere.
+ */
+.screen {
+  --row-line: calc(var(--text) * 1.2);
+  position: fixed;
+  z-index: 30;
+  top: 50%;
+  right: 16px;
+  transform: translateY(-50%);
+  width: min(calc(var(--text) * 24), 100vw - 24px);
+  height: min(calc(var(--text) * 37), 100dvh - 24px);
+}
+.screen[data-size="half"] {
+  width: min(calc(var(--text) * 21), 100vw - 24px);
+  height: min(calc(var(--text) * 25), 100dvh - 24px);
+}
+.screen[data-size="wide"] {
+  right: 50%;
+  transform: translate(50%, -50%);
+  width: min(calc(var(--text) * 42), 100vw - 24px);
+}
+.screen[hidden] {
+  display: none;
+}
+/* On a phone held upright: all of the screen, or its lower half. */
+@media (max-aspect-ratio: 1 / 1) {
+  .screen,
+  .screen[data-size="wide"] {
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    transform: none;
+    width: auto;
+    height: auto;
+  }
+  .screen[data-size="half"] {
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    transform: none;
+    width: auto;
+    /* Higher with larger text, or there would be no room left for the list. */
+    height: min(max(56dvh, calc(var(--text) * 18)), 100dvh);
+  }
+}
+
+.screen .panel {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 6px 10px 8px;
+  overflow: hidden;
+  container: window / inline-size;
+  font:
+    var(--text) / 1.2 Fishly,
+    monospace;
+  color: #f4ead0;
+}
+@media (max-aspect-ratio: 1 / 1) {
+  .screen .panel {
+    padding-bottom: calc(6px + env(safe-area-inset-bottom));
+  }
+  .screen:not([data-size="half"]) .panel {
+    padding-top: calc(4px + env(safe-area-inset-top));
+  }
+}
+.screen .panel:focus-visible {
+  outline: none;
+}
+/* The list gives way, and nothing else. */
+.screen .panel > * {
+  flex: none;
+}
+.screen .panel > [hidden] {
+  display: none;
+}
+.screen p {
+  margin: 0;
+}
+.screen button {
+  min-width: 0;
+  min-height: max(40px, calc(1em + 10px));
+  padding: 0 3px;
+  font: inherit;
+  line-height: 1;
+}
+.screen :disabled {
+  opacity: 0.6;
+}
+.screen .go,
+.screen [aria-selected="true"],
+.screen [aria-pressed="true"] {
+  --light: #ffe69a;
+  --shade: #b88a34;
+  color: #1c2a3a;
+  background-color: #e8c25a;
+}
+
+/* ------------------------------------------------------------------ the title */
+.screen .top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: max(40px, calc(var(--title) * 1.2));
+}
+.screen .top h1 {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--title);
+  font-weight: normal;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.screen .top .of {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  color: #93a7b8;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.screen .beside {
+  flex: none;
+}
+.screen .beside:empty {
+  display: none;
+}
+.screen .beside button {
+  min-height: 36px;
+  padding: 0 8px;
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------- the tabs */
+.screen .tabs {
+  display: grid;
+  grid-template-columns: repeat(var(--across), minmax(0, 1fr));
+  gap: 2px;
+  margin-bottom: 4px;
+}
+@media (min-aspect-ratio: 1 / 1) {
+  .screen[data-size="wide"] .tabs {
+    grid-template-columns: repeat(var(--across-wide), minmax(0, 1fr));
+  }
+}
+.screen .tab,
+#chat .tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+.screen canvas:not(.rarity-mark),
+#chat .tab canvas {
+  display: block;
+  flex: none;
+  image-rendering: pixelated;
+}
+/* How many wait behind a tab, or only that something does. */
+.tab .waiting {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-width: calc(var(--px) * 4);
+  height: calc(var(--px) * 9);
+  padding: 0 var(--px);
+  color: #1c2a3a;
+  font:
+    normal calc(var(--px) * 10) / 0.95 Fishly,
+    monospace;
+  text-align: center;
+  background-color: #ffd84a;
+}
+.tab .waiting:empty {
+  top: var(--px);
+  right: var(--px);
+  height: calc(var(--px) * 4);
+  padding: 0;
+}
+
+/* ------------------------------------------------ the line, what is pinned, the news */
+.screen .line {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  height: calc(var(--text) * 1.3);
+}
+.screen .summary {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  color: #b9c8d4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.screen .coins {
+  display: inline-flex;
+  flex: none;
+  gap: calc(var(--px) * 2);
+  align-items: center;
+  white-space: nowrap;
+}
+.screen .pinned {
+  overflow: hidden;
+}
+.screen .news {
+  height: calc(var(--row-line) * var(--lines));
+  overflow-y: auto;
+  color: #ffcf8a;
+}
+.screen .news.hint,
+.screen .hint {
+  color: #b9c8d4;
+}
+
+/* ------------------------------------------------------------------- the foot */
+.screen .actions {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 6px;
+  margin-top: 4px;
+}
+.screen .actions button {
+  height: max(48px, calc(var(--text) * 2 + 10px));
+}
+/* Answers, one under another, over the foot and always in sight. */
+.screen .panel > .choices {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 0;
+  max-height: 60%;
+  overflow-y: auto;
+}
+.screen .choices > button {
+  flex: none;
+  min-height: max(44px, calc(var(--text) * 2 + 4px));
+  padding: 4px 10px;
+  text-align: left;
+}
+
+/* ------------------------------------------------------------------- the list */
+.screen .list {
+  flex: 1 1 0;
+  min-height: 0;
+  margin: 4px 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+.screen .list > p {
+  margin: 4px 8px 4px 0;
+  overflow-wrap: break-word;
+  white-space: pre-wrap;
+}
+/* The name of a part of the list. */
+.screen .group {
+  margin: 8px 8px 0 0;
+  overflow: hidden;
+  color: #ffd84a;
+  font-size: inherit;
+  font-weight: normal;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.screen .list > .group:first-child {
+  margin-top: 0;
+}
+
+/*
+ * A row: a picture, words, and at the right end a number over a button. The columns are as
+ * wide in every row of a list, and every row as high: ListPanel.ts sets `--picture`,
+ * `--picture-high` and `--side` for the list as a whole.
+ */
+.screen .list {
+  --row: max(calc(var(--row-line) * var(--row-lines, 3)), var(--picture-high, 0px));
+}
+.screen .item {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: var(--row);
+  column-gap: 8px;
+  height: calc(var(--row) + 8px + var(--px));
+  /* Room for a phone's scrollbar, which lies over the list. */
+  margin-right: 8px;
+  padding: 4px 0;
+  border-bottom: var(--px) solid #2f4a63;
+}
+.screen .list.pictures > .item {
+  grid-template-columns: var(--picture) minmax(0, 1fr);
+}
+.screen .list.sides > .item {
+  grid-template-columns: minmax(0, 1fr) var(--side);
+}
+.screen .list.pictures.sides > .item {
+  grid-template-columns: var(--picture) minmax(0, 1fr) var(--side);
+}
+.screen .item .place {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+/* The words are a button of their own without the look of one: pressed, all of them are shown. */
+.screen button.words {
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  color: inherit;
+  line-height: 1.2;
+  text-align: left;
+  background-color: transparent;
+  border: 0;
+  border-image: none;
+  box-shadow: none;
+}
+.screen button.words:disabled {
+  opacity: 1;
+}
+.screen .words .lines {
+  display: -webkit-box;
+  width: 100%;
+  max-height: calc(var(--row-line) * var(--row-lines, 3));
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--row-lines, 3);
+  line-clamp: var(--row-lines, 3);
+}
+.screen .words .lines > * {
+  display: block;
+  overflow-wrap: break-word;
+  white-space: pre-wrap;
+}
+.screen .words .detail,
+.screen .whole .detail {
+  color: #b9c8d4;
+}
+.screen .side {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: stretch;
+  justify-content: flex-end;
+  min-width: 0;
+}
+.screen .count {
+  display: flex;
+  flex: 1 1 0;
+  align-items: flex-start;
+  justify-content: flex-end;
+  white-space: nowrap;
+}
+.screen .does {
+  display: grid;
+  grid-template-columns: repeat(var(--buttons), minmax(0, 1fr));
+  gap: 4px;
+}
+/* A row with fewer buttons than others leaves the first places free, not the last. */
+.screen .does > :first-child:last-child {
+  grid-column-end: -1;
+}
+.screen .does > * {
+  height: max(40px, calc(var(--text) * 1.4 + 10px));
+}
+/* Its picture in a row, and its words in the foot. */
+.screen .pictured {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+}
+.screen .item .pictured > span,
+.screen .actions .pictured > canvas {
+  display: none;
+}
+/* Several amounts to choose from: a line of buttons under each row, kept also where one has none. */
+.screen .list.packed > .item {
+  grid-template-rows: var(--row) max(40px, calc(var(--text) * 1.4 + 10px));
+  row-gap: 4px;
+  height: calc(var(--row) + max(40px, calc(var(--text) * 1.4 + 10px)) + 12px + var(--px));
+}
+.screen .packs {
+  display: grid;
+  grid-template-columns: repeat(var(--packs), minmax(0, 1fr));
+  gap: 4px;
+}
+.screen .packs > button:first-child:last-child {
+  grid-column-end: -1;
+}
+.screen .item .packs {
+  grid-column: 1 / -1;
+}
+.screen .packs > * {
+  height: max(40px, calc(var(--text) * 1.4 + 10px));
+}
+.screen .packs > .why {
+  grid-column: 1 / -1;
+  height: auto;
+  align-self: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/*
+ * Large text on a narrow screen: the words of a row need the whole width, so its side goes
+ * under them. Buttons that stand close together, and names in cells, keep the ordinary size
+ * of letters (`--px` times ten), as nothing else would hold their words.
+ */
+@container window (max-width: 14em) {
+  .screen .list {
+    --under: calc(var(--text) * 1.4 + 10px);
+  }
+  .screen .list.sides > .item {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: var(--row) var(--under);
+    row-gap: 4px;
+    height: calc(var(--row) + var(--under) + 12px + var(--px));
+  }
+  .screen .list.pictures.sides > .item {
+    grid-template-columns: var(--picture) minmax(0, 1fr);
+  }
+  .screen .list.sides > .item .side {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+  }
+  .screen .list.sides > .item .does {
+    flex: 0 0 min(var(--side), 60%);
+  }
+  .screen .list.sides > .item .count {
+    flex: 1 1 0;
+    justify-content: flex-start;
+    font-size: calc(var(--px) * 10);
+  }
+  .screen .list.packed.sides > .item {
+    grid-template-rows: var(--row) var(--under) var(--under);
+    height: calc(var(--row) + var(--under) * 2 + 16px + var(--px));
+  }
+  .screen :is(.actions, .pick, .packs):has(> :nth-child(2)) > button,
+  .screen .list.close .does > button,
+  .screen .look-row button,
+  .screen .title-row button,
+  .screen .search button,
+  .screen .dial button,
+  .screen .cell {
+    font-size: calc(var(--px) * 10);
+  }
+}
+
+.screen .locked .words,
+.screen .locked .count {
+  color: #93a7b8;
+}
+.screen .locked .place {
+  opacity: 0.45;
+}
+.screen .words .todo,
+.screen .whole .todo {
+  color: #f2d27a;
+}
+.screen .words .news-line,
+.screen .whole .news-line {
+  color: #ffd84a;
+}
+/* What a recipe takes, each with its picture. What is short stands out. */
+.screen .taken {
+  color: #86d67c;
+}
+.screen .taken.short {
+  color: #f0a060;
+}
+.screen .taken canvas {
+  display: inline-block;
+  margin-right: 5px;
+  vertical-align: middle;
+}
+.screen .warning {
+  color: #ffcf8a;
+}
+
+/*
+ * One thing with all there is to say of it, in place of the list: what the words of a row, or
+ * a cell, open. Its buttons go to the foot.
+ */
+.screen .whole {
+  margin-right: 8px;
+}
+.screen .whole .place {
+  display: flex;
+  justify-content: center;
+  margin: 6px 0 10px;
+}
+.screen .whole .name {
+  display: block;
+  font-size: var(--title);
+  overflow-wrap: break-word;
+}
+.screen .whole .count {
+  justify-content: flex-start;
+  margin: 4px 0;
+}
+.screen .whole .lines > *:not(.name) {
+  display: block;
+  margin: 6px 0;
+  overflow-wrap: break-word;
+}
+.screen .whole .packs {
+  margin-top: 10px;
+}
+
+/*
+ * Things as pictures, side by side: as many to a row as `--cells` says, each cell as high as
+ * the others with room for two lines of a name.
+ */
+.screen .cells {
+  --cells: 4;
+  display: grid;
+  grid-template-columns: repeat(var(--cells), minmax(0, 1fr));
+  gap: 4px;
+  margin: 0 8px 4px 0;
+}
+@media (min-aspect-ratio: 1 / 1) {
+  .screen[data-size="wide"] .cells {
+    --cells: 8;
+  }
+}
+.screen .cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: calc(var(--row-line) * 2 + var(--picture-high, 60px) + 16px);
+  padding: 2px;
+  line-height: 1.2;
+}
+.screen .cell .place {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+}
+.screen .cell .name {
+  display: -webkit-box;
+  height: calc(var(--row-line) * 2);
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+/* ------------------------------------------------------------------ small pieces */
+.screen .stepper {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 48px;
+  gap: 6px;
+  align-items: center;
+  margin-right: 8px;
+  text-align: center;
+}
+.screen .pinned .stepper {
+  margin-right: 0;
+}
+.screen .stepper button {
+  height: max(44px, calc(1em + 10px));
+}
+.screen .stepper p {
+  max-height: calc(var(--row-line) * 2);
+  overflow: hidden;
+}
+.screen .search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) calc(var(--text) * 4.6);
+  gap: 6px;
+  margin: 4px 8px 4px 0;
+}
+.screen .search input:only-child {
+  grid-column: 1 / -1;
+}
+.screen input {
+  min-width: 0;
+  height: max(44px, calc(var(--text) * 1.4 + 10px));
+  padding: 0 8px;
+  font: inherit;
+}
+/* Buttons to choose one from, each as wide as the others. */
+.screen .pick {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 4px;
+  margin-right: 8px;
+}
+.screen .pick > button {
+  height: max(44px, calc(var(--text) * 2 + 10px));
+}
+.screen .label {
+  color: #b9c8d4;
+}
+/* For whoever has the page read out to them. */
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

@@ -235,6 +235,7 @@ import { shutDoorways, tankZoom } from './hall/layout';
 import { HazardDesk } from './hazard/HazardDesk';
 import { HuntsShow } from './hunts/HuntsShow';
 import { sightingLines } from './hunts/huntWords';
+import { CameraInput } from './input/CameraInput';
 import { Keys } from './input/Keys';
 import { ReelInput } from './input/reelInput';
 import { stickSteer } from './input/stick';
@@ -278,6 +279,7 @@ import { CASTS_OFF_SECONDS } from './raft/RaftClock';
 import { RaftShow } from './raft/RaftShow';
 import { SwapPanel } from './raft/SwapPanel';
 import { CAMERA_PITCH, CameraRig } from './render/CameraRig';
+import { giveWayTo } from './render/giveWay';
 import { type GlowMode, PixelPipeline } from './render/PixelPipeline';
 import { chooseInterfacePixel, PAD } from './render/resolution';
 import { Sun } from './render/Sun';
@@ -297,6 +299,8 @@ import { Sky } from './sky/Sky';
 import { Skyglass } from './skyglass/Skyglass';
 import { Actor, seatIn } from './social/Actor';
 import { SocialSide } from './social/SocialSide';
+import { SWELTER_WATER, swelterPlace } from './swelter/look';
+import { SwelterShow } from './swelter/SwelterShow';
 import { Buoys } from './traps/Buoys';
 import { hullAway, TrapBook } from './traps/TrapBook';
 import { TrapDesk } from './traps/TrapDesk';
@@ -542,6 +546,9 @@ const QUEST_PROBLEMS: Record<QuestProblem, string> = {
   page: BREATH.locked,
   trading: 'Finish your trade first.',
 };
+
+/** How near the player likes the view, in steps from the usual one. */
+const ZOOM_STORE = 'fishly.zoom';
 
 /** Something this browser keeps, or nothing if storage is switched off. */
 function readStored(key: string): string | null {
@@ -847,6 +854,7 @@ async function start(): Promise<void> {
   const rig = new CameraRig();
   const sun = new Sun(scene);
   const pipeline = new PixelPipeline(scene, rig.camera, { forceWebGL: params.has('gl') });
+  if (world) world.prepare = (thing) => pipeline.prepare(thing);
   const sky = new Sky(scene, sun, pipeline, water, lamps);
   const startHour = Number(params.get('hour'));
   if (params.has('hour') && Number.isFinite(startHour)) sky.setHour(startHour);
@@ -1204,6 +1212,17 @@ async function start(): Promise<void> {
         FROST.sky,
       )
     : undefined;
+  /** Swelter: its leaf, its rain by the clock and all that it sets running, and the garden of the night. */
+  const swelter = world
+    ? new SwelterShow(models, sparks, {
+        say: (words, lasts) => say(words, lasts),
+        playAt: (effect, x, z, size) =>
+          sound.playAt(effect, x, z, size === undefined ? {} : { size }),
+        play: (effect) => sound.play(effect),
+        prepare: (thing) => pipeline.prepare(thing),
+      })
+    : undefined;
+  if (swelter) isles?.group.add(swelter.group);
   if (frost) {
     isles?.group.add(frost.group);
     document.body.append(frost.meter);
@@ -1315,6 +1334,12 @@ async function start(): Promise<void> {
     ...(raft && {
       rafts: { ...RAFTMARKET, at: () => (raft.isKnown ? raft.at : undefined) },
     }),
+    boat: () => boats.of(link.id ?? '')?.at,
+    // What is on a floor of its own, far off on the sea's map, is nowhere on the chart.
+    quest: () =>
+      questLead && Math.hypot(questLead.x, questLead.z) < SEA.reach
+        ? { x: questLead.x, z: questLead.z, words: questGoal ?? 'Your quest' }
+        : undefined,
   });
   const seaMarks = new SeaMarks();
   document.body.append(chartPanel.element, seaMarks.element);
@@ -1439,7 +1464,7 @@ async function start(): Promise<void> {
     ];
     if (!touch.visible) {
       lines.push(
-        'WASD move  Q/E turn camera',
+        'WASD move  E use  Right-drag turns the view  Wheel zooms  Q straightens it',
         'Hold Space or the mouse to cast, press at the bite, hold to reel\nHold B to send the bird out, if one is with you',
         'R next rod  C new look  Shift+F next fish  Shift+G next variant',
         '[ ] change hour  P pause time  hold T fast  (for everyone in the room)',
@@ -4325,6 +4350,7 @@ async function start(): Promise<void> {
   helmPrompt.id = 'helm';
   helmPrompt.type = 'button';
   helmPrompt.hidden = true;
+  helmPrompt.dataset.key = 'H';
   const changeHelm = (): void => {
     if (loop.busy) return;
     loop.walk();
@@ -4344,6 +4370,7 @@ async function start(): Promise<void> {
   placePrompt.id = 'place';
   placePrompt.type = 'button';
   placePrompt.hidden = true;
+  placePrompt.dataset.key = 'E';
   placePrompt.addEventListener('click', () => {
     // Some of its uses leave it there, and the next space is for casting, not for pressing it.
     placePrompt.blur();
@@ -4463,6 +4490,12 @@ async function start(): Promise<void> {
             ? ROOM_BELOW.id
             : undefined,
       atGlass: glass.on,
+      isFramed:
+        isFighting ||
+        closeUp ||
+        placeTest?.isOn === true ||
+        playtest?.isOn === true ||
+        (!glass.on && insides?.at(player.position) !== undefined),
       isFree:
         island !== undefined &&
         (!aboard || carrierUnder(aboard.ownerId) !== undefined) &&
@@ -5252,6 +5285,7 @@ async function start(): Promise<void> {
       raft,
       skyglass,
       frost,
+      swelter,
       hold,
       boss: bossShow,
       /** The great fish that come by: `fishly.connection.changeClock({ hunt: 'yawnshell' })` calls one. */
@@ -5297,6 +5331,30 @@ async function start(): Promise<void> {
     window.addEventListener(type, (event) => actionPointers.delete(event.pointerId));
   }
   window.addEventListener('blur', () => actionPointers.clear());
+
+  // The camera is in the player's hand: how it is turned and how near it is.
+  wideView.chosen = Number(readStored(ZOOM_STORE) ?? 0);
+  new CameraInput({
+    canvas: pipeline.canvas,
+    rig,
+    zoom: (step) => {
+      if (wideView.zoom(step)) writeStored(ZOOM_STORE, String(wideView.chosen));
+    },
+    isFree: () => !panelIsOpen() && !views.landing.going,
+    isReeling: () => loop.busy || bossShow?.isReeling === true || hunts?.isReeling === true,
+  });
+  /** Shown while the view stands at an angle of its own. A phone has a button of its own for it. */
+  const straightPrompt = document.createElement('button');
+  straightPrompt.id = 'straighten';
+  straightPrompt.type = 'button';
+  straightPrompt.hidden = true;
+  straightPrompt.textContent = 'Straighten';
+  straightPrompt.dataset.key = 'Q';
+  straightPrompt.addEventListener('click', () => {
+    straightPrompt.blur();
+    rig.straighten();
+  });
+  document.body.append(straightPrompt);
 
   character.onRelease = () => {
     if (bossCast) {
@@ -5424,8 +5482,7 @@ async function start(): Promise<void> {
       baitGone = undefined;
     }
 
-    if (keys.wasPressed('KeyQ')) rig.turn(-1);
-    if (keys.wasPressed('KeyE')) rig.turn(1);
+    if (keys.wasPressed('KeyQ')) rig.straighten();
 
     rig.forward(forward);
     rig.rightward(right);
@@ -6017,7 +6074,10 @@ async function start(): Promise<void> {
     }
     // On joining, the weather is simply there; after that it turns slowly.
     // Over some places hangs a sky of their own. It is a look: what the room says holds.
-    const overhead = placeSky(SEA, player.position.x, player.position.z);
+    const overhead = placeSky(SEA, player.position.x, player.position.z, {
+      hour: sky.hour,
+      weather: weatherSeen(),
+    });
     weatherShow.show(
       lookAs.weather ?? overhead.weather ?? weatherSeen(),
       seasonSeen(),
@@ -6097,21 +6157,28 @@ async function start(): Promise<void> {
       inHall || !frost
         ? undefined
         : reachPlace(sky.hour, player.position.x, player.position.z, frost.whiteness, frost.light);
+    const { x: hereX, z: hereZ } = player.position;
+    const leafPlace =
+      inHall || !swelter
+        ? undefined
+        : swelterPlace(sky.hour, hereX, hereZ, swelter.wetAt(hereX, hereZ));
     const lashPlace = inHall
       ? undefined
       : lashingsPlace(sky.hour, player.position.x, player.position.z);
     sky.place = below
       ? { look: belowLook, share: 1 }
-      : (emberPlace ?? frostPlace ?? lashPlace ?? fenPlace);
+      : (emberPlace ?? frostPlace ?? leafPlace ?? lashPlace ?? fenPlace);
     // The water below is as dark and still as the Fen's.
     water.setPlace(
       emberPlace
         ? CALDERA_WATER
         : frostPlace && !below
           ? REACH_WATER
-          : lashPlace && !below
-            ? LASHINGS_WATER
-            : FEN_WATER,
+          : leafPlace && !below
+            ? SWELTER_WATER
+            : lashPlace && !below
+              ? LASHINGS_WATER
+              : FEN_WATER,
       sky.place?.share ?? 0,
     );
     const [green] = FEN_WATER.pools;
@@ -6171,6 +6238,16 @@ async function start(): Promise<void> {
       top: topBar.bottom,
       covered: panelOpen,
       touch: touch.visible,
+    });
+    swelter?.update({
+      delta,
+      seconds,
+      hour: sky.hour,
+      weather: weatherSeen(),
+      dark: sky.dark,
+      player: player.position,
+      camera: rig.camera,
+      isOut: island !== undefined && !inHall && !below,
     });
     lashShow?.update({
       delta,
@@ -6433,7 +6510,8 @@ async function start(): Promise<void> {
       emberHere = crew.aboard
         ? undefined
         : (ember.use(player.position.x, player.position.z) ??
-          frost?.use(player.position.x, player.position.z, facing));
+          frost?.use(player.position.x, player.position.z, facing) ??
+          swelter?.use(player.position.x, player.position.z));
     }
     // While there is something to do for a great fish, that comes before a boat or a net.
     const huntUse = hunts?.use();
@@ -6506,11 +6584,10 @@ async function start(): Promise<void> {
       if (also) also.use();
       else if (helmHere) changeHelm();
     }
-    // Enter uses the place the player stands at, or else opens chat.
-    if (keys.wasPressed('Enter') && island && !panelOpen) {
-      if (here) here.use();
-      else chatPanel.show();
-    }
+    straightPrompt.hidden = rig.isStraight || touch.visible || panelOpen;
+    // E uses the place the player stands at, and Enter opens chat.
+    if (keys.wasPressed('KeyE') && island && !panelOpen) here?.use();
+    else if (keys.wasPressed('Enter') && island && !panelOpen) chatPanel.show();
 
     // Footsteps, one every stride, on whatever is underfoot.
     // Aboard, only their own steps count, not the way the boat makes.
@@ -6570,6 +6647,7 @@ async function start(): Promise<void> {
       // A flight over a place looks at what is far from the player.
       ...(views.landing.going && { seen: rig.focus }),
     });
+    world?.thicket.update(rig.focus.x, rig.focus.z, rig.reach);
     if (world) placeSounds.update(world.sounds, seconds, builtAt.x, builtAt.z);
     if (
       Math.hypot(ALTAR.way.x - player.position.x, ALTAR.way.z - player.position.z) < HALL_WITHIN
@@ -6661,6 +6739,12 @@ async function start(): Promise<void> {
     player.visible = !tankSeen && placeTest?.hides !== true;
     rig.nudge.set(feel.nudge.x, feel.nudge.y);
     rig.update(delta);
+    giveWayTo(
+      player.position,
+      rig.camera,
+      line.state === 'floating' ? line.bobberPosition : undefined,
+      !views.landing.going,
+    );
     if (bossShow) {
       bossShow.serpent.headAt(bossHook);
       bossHook.y -= 1.6;
@@ -6964,6 +7048,7 @@ async function start(): Promise<void> {
           ...(dawdler ? [dawdler.lamp] : []),
           ...(raft?.lamps ?? []),
           ...(hunts?.lamps ?? []),
+          ...(swelter?.lamps ?? []),
         ];
         lightNearest({ ...lamps, spots }, rig.focus.x, rig.focus.z);
       }

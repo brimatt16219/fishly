@@ -1,8 +1,7 @@
 import { FISH, VARIANTS } from '@fishly/content';
 import { type CaughtFish, fishName } from '@fishly/shared';
 import { formatWeight } from '../fishing/format';
-import { coins, KEPT_SPACE, ListPanel } from './ListPanel';
-import { rateRow } from './rarity';
+import { coins, KEPT_SPACE, type ListPage, ListPanel, type Row } from './ListPanel';
 
 export interface HaulPanelOptions {
   /** A small picture of a fish as it came out. */
@@ -57,35 +56,32 @@ export class HaulPanel extends ListPanel {
     this.show();
   }
 
-  protected override draw(): void {
-    this.panel.append(this.heading(this.title));
-    const list = this.listBox();
-    list.append(...this.fish.map((one) => this.fishRow(one)));
-    this.panel.append(list);
-    if (this.left > 0) {
-      this.panel.append(
-        this.text(`Your bag is full. ${this.left} more wait in the trap.`, 'warning'),
-      );
-    }
-    const ok = this.button('OK', () => this.close());
-    ok.classList.add('go');
+  protected override draw(): ListPage {
+    const ok = this.goButton('OK', () => this.close());
     const again = this.button('Same bait again', () => {
       this.options.baitAgain();
       this.close();
     });
-    this.panel.append(this.actions(...(this.mayBait ? [again] : []), ok));
+    return {
+      title: this.title,
+      body: this.fish.map((one, i) => this.fishRow(one, i)),
+      hint: this.left > 0 ? `Your bag is full. ${this.left} more wait in the trap.` : undefined,
+      foot: [...(this.mayBait ? [again] : []), ok],
+    };
   }
 
-  private fishRow(fish: CaughtFish): HTMLElement {
-    const name = fishName(fish, { fish: FISH, variants: VARIANTS });
+  private fishRow(fish: CaughtFish, i: number): Row {
     const news = [
       ...(fish.isNew ? ['New to your book!'] : []),
       ...(fish.tier === undefined ? [] : [`Mastery ${fish.tier}`]),
       ...(fish.pageDone ? ['A page of your book is finished!'] : []),
     ];
-    const row = rateRow(this.row(this.options.picture(fish), name, [haulLine(fish)]), fish.fishId);
-    const words = row.querySelector('.words');
-    words?.append(...news.map((line) => this.text(line, 'news')));
-    return row;
+    return {
+      key: `${i}`,
+      picture: this.options.picture(fish),
+      name: fishName(fish, { fish: FISH, variants: VARIANTS }),
+      fishId: fish.fishId,
+      details: [...news.map((words) => ({ words, as: 'news-line' as const })), haulLine(fish)],
+    };
   }
 }

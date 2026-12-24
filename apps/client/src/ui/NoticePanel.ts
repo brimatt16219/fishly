@@ -1,3 +1,5 @@
+import { GameWindow, type Kept } from './GameWindow';
+
 /**
  * Milliseconds in which new choices take no press of a finger or a mouse.
  * They come up where the last ones stood, so the second tap of two quick ones
@@ -5,8 +7,7 @@
  */
 const UNREAD = 400;
 
-/** What a screen reader knows the title and the lines by. */
-const TITLE_ID = 'notice-title';
+/** What a screen reader knows the lines by. */
 const LINES_ID = 'notice-lines';
 
 /** A button under the lines, such as an answer to what somebody asks. */
@@ -25,35 +26,19 @@ export interface Choice {
  * what a townsperson says, with a button for each thing there is to answer.
  * It decides nothing, so it needs no word from the room.
  */
-export class NoticePanel {
-  readonly element = document.createElement('div');
-  private readonly panel = document.createElement('div');
+export class NoticePanel extends GameWindow {
   private opened = 0;
   private hasChoices = false;
   /** Called when the panel shuts, so the game can take the keys back. */
   closed: (() => void) | undefined;
 
   constructor() {
-    this.element.id = 'notice';
-    this.element.className = 'screen';
-    this.element.hidden = true;
-    this.panel.className = 'panel';
-    this.panel.setAttribute('role', 'dialog');
-    this.panel.setAttribute('aria-labelledby', TITLE_ID);
-    // A click on its words leaves the keys here, so that Escape still shuts it.
-    this.panel.tabIndex = -1;
-    this.element.append(this.panel);
-    // Keys pressed here are for the panel, not for walking or fishing.
-    for (const type of ['keydown', 'keyup'] as const) {
-      this.element.addEventListener(type, (event) => {
-        event.stopPropagation();
-        if (type === 'keydown') this.press(event);
-      });
-    }
+    super('notice', 'half');
   }
 
-  get isOpen(): boolean {
-    return !this.element.hidden;
+  /** The line says who somebody is, and the notice board leaves it empty. */
+  protected override get kept(): Kept {
+    return { line: true, news: 0 };
   }
 
   /**
@@ -79,9 +64,6 @@ export class NoticePanel {
     choices: readonly Choice[] = [],
     closeLabel = 'Close',
   ): void {
-    const heading = document.createElement('h1');
-    heading.id = TITLE_ID;
-    heading.textContent = title;
     const list = document.createElement(role === undefined ? 'ul' : 'div');
     list.id = LINES_ID;
     list.className = role === undefined ? 'notes' : 'said';
@@ -90,41 +72,39 @@ export class NoticePanel {
       item.textContent = line;
       list.append(item);
     }
-    const header: HTMLElement[] = [heading];
-    if (role !== undefined) {
-      const what = document.createElement('p');
-      what.className = 'role';
-      what.textContent = role;
-      header.push(what);
-    }
-    if (above) header.push(above);
     const shown = performance.now();
     const answers = choices.map(({ label, use, icon }) => {
-      const button = this.button(label, ({ detail }) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = label;
+      button.addEventListener('click', ({ detail }) => {
         // A key is for the button in hand, however soon, and comes with no count of clicks.
         if (detail === 0 || performance.now() - shown > UNREAD) use();
       });
       if (icon) {
-        button.classList.add('pictured');
+        button.classList.add('with-picture');
         button.prepend(icon);
       }
       return button;
     });
-    const done = this.button(closeLabel, () => this.close());
+    const done = this.closing(closeLabel);
     const start = answers[choices.findIndex(({ main }) => main)] ?? done;
     start.classList.add('go');
     // The button that gets the keys has the lines read out with it. On the panel
     // they would be read once, on coming in, and not as one page follows another.
     start.setAttribute('aria-describedby', LINES_ID);
-    const actions = document.createElement('div');
-    actions.className = answers.length > 0 ? 'actions choices' : 'actions';
-    actions.append(...answers, done);
-    this.panel.replaceChildren(...header, list, actions);
+    this.put({
+      title,
+      line: role,
+      body: [...(above ? [above] : []), list],
+      choices: answers,
+      foot: [done],
+    });
     this.hasChoices = answers.length > 0;
     this.opened += 1;
     this.element.hidden = false;
-    // Read from the top: on a phone the panel scrolls, and focusing the button would jump to it.
-    this.panel.scrollTop = 0;
+    // Read from the top, whatever was read before it.
+    this.scroller.scrollTop = 0;
     start.focus({ preventScroll: true });
   }
 
@@ -134,19 +114,16 @@ export class NoticePanel {
     this.closed?.();
   }
 
-  private button(label: string, use: (event: MouseEvent) => void): HTMLButtonElement {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.textContent = label;
-    button.addEventListener('click', use);
-    return button;
-  }
-
-  /** Escape shuts the panel. So does Enter, but with choices it is for the button in hand. */
-  private press(event: KeyboardEvent): void {
-    if (event.key === 'Enter') {
-      // With choices the browser presses that button, as it does anywhere.
-      if (this.hasChoices && !event.repeat) return;
+  /** Escape shuts the panel. So do E and Enter, but with choices they are for the button in hand. */
+  protected override key(event: KeyboardEvent): void {
+    const isUse = event.code === 'KeyE';
+    if (event.key === 'Enter' || isUse) {
+      // With choices the browser presses that button for Enter, as it does anywhere.
+      if (this.hasChoices && !event.repeat) {
+        const inHand = document.activeElement;
+        if (isUse && inHand instanceof HTMLButtonElement) inHand.click();
+        return;
+      }
       event.preventDefault();
       // Held down since before the panel opened, it is no answer to what is on it.
       if (!event.repeat) this.close();

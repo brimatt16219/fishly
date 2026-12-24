@@ -223,6 +223,17 @@ export const PLACES = [
       'lit-sky': { often: 0.6 },
     },
   },
+  // The river is up for about a third of the day: while the clock has it rain, and a while after.
+  {
+    name: 'Swelter',
+    area: 'swelter',
+    levels: [95, 145],
+    waters: {
+      'steeped-river': { often: 0.66 },
+      'risen-river': { borrowed: { weather: 'rain' }, often: 0.34 },
+      'pad-shade': { often: 0.4 },
+    },
+  },
   // A dream lasts five minutes, the last of them the best, and then it is round to his ear again.
   {
     name: 'Emberjaw Within',

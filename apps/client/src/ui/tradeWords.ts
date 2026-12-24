@@ -29,7 +29,7 @@ export const TRADE_PROBLEMS: Record<TradeProblem, string> = {
   day: 'That is all the trades you can make today.',
   worth: `In the first ${trading.fresh.days} days of trading a player can give away ${trading.fresh.worth} coins' worth a day beyond what comes back.`,
   unknown: 'That cannot be traded.',
-  favourite: 'That fish is a favourite. Unmark it first.',
+  favourite: 'That fish has your star. Take that off first.',
   placed: 'That fish lives in your aquarium.',
   fresh: 'A fish just traded rests a day before it can be traded on.',
   'in use': 'That bobber is on your line. Put on another first.',

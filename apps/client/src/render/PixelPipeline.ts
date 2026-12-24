@@ -20,6 +20,7 @@ import {
 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import { bayerAt, bayerThreshold } from '../effects/dither';
+import { unsheltered } from '../swelter/shelter';
 import { Reflection } from './Reflection';
 import {
   chooseInternalSize,
@@ -119,6 +120,15 @@ const PATTER_PER_THOUSAND = 7;
 const PATTER_RATE = 11;
 /** Game pixels in a metre. */
 const PIXELS_PER_METRE = 16;
+
+/** What two meshes have in common that are drawn by the same shader: their surface, what their shape tells of each corner, and how they are lit. */
+function kindOf(mesh: THREE.Mesh, isMirrored: boolean): string {
+  const { material, geometry, receiveShadow } = mesh;
+  const surfaces = (Array.isArray(material) ? material : [material]).map(({ uuid }) => uuid);
+  const tells = Object.keys(geometry.attributes).sort();
+  const copies = mesh instanceof THREE.InstancedMesh;
+  return [...surfaces, ...tells, copies, receiveShadow, isMirrored].join();
+}
 
 class FixedSizePass extends THREE.PassNode {
   internalWidth = 1;
@@ -230,12 +240,12 @@ export class PixelPipeline {
   private shaftSide = 1;
 
   private size: InternalSize = { scale: 1, width: 1, height: 1 };
-  /** The most pixels the wider view may draw, in times of the usual one, or nothing for the usual one. */
-  private wideMost: number | undefined;
+  /** Another scale than the usual one, or nothing for that. */
+  private askedScale: number | undefined;
   private readonly bufferSize = new THREE.Vector2();
 
   constructor(
-    scene: THREE.Scene,
+    private readonly scene: THREE.Scene,
     private readonly camera: THREE.OrthographicCamera,
     options: PixelPipelineOptions = {},
   ) {
@@ -343,20 +353,19 @@ export class PixelPipeline {
   }
 
   /**
-   * Shows more of the world at a smaller whole scale, drawing up to `most` times
-   * the pixels, or the usual view again. Returns the new low-resolution size.
+   * Shows more or less of the world at another whole scale, or the usual view
+   * again. Returns the new low-resolution size.
    */
-  setWide(most: number | undefined): InternalSize {
-    if (most === this.wideMost) return this.size;
-    this.wideMost = most;
+  setScale(scale: number | undefined): InternalSize {
+    if (scale === this.askedScale) return this.size;
+    this.askedScale = scale;
     return this.fit();
   }
 
   /** Sizes every small picture for the screen and the scale. */
   private fit(): InternalSize {
     const { x, y } = this.bufferSize;
-    const scale = this.wideMost === undefined ? undefined : this.scales(this.wideMost).wide;
-    this.size = chooseInternalSize(x, y, scale);
+    this.size = chooseInternalSize(x, y, this.askedScale);
     this.scenePass.internalWidth = this.size.width;
     this.scenePass.internalHeight = this.size.height;
     for (const picture of [this.edges, this.edgesWithShafts, ...this.glowPasses]) {
@@ -371,8 +380,73 @@ export class PixelPipeline {
     return this.size;
   }
 
+  /**
+   * Makes the shaders of something before it is shown, beside the game and not
+   * in its way: a graphics card takes a second or more over a new kind of
+   * surface, and nothing is drawn while it is asked for one in a frame. Whoever
+   * asks keeps the thing hidden until this is done.
+   */
+  prepare(thing: THREE.Object3D): Promise<void> {
+    const kinds = new Set<string>();
+    thing.traverse((part) => {
+      if (part instanceof THREE.Mesh) kinds.add(kindOf(part, this.reflections));
+    });
+    if ([...kinds].some((kind) => !this.prepared.has(kind))) {
+      // Three.js makes one thing at a time: two at once would undo each other's settings.
+      this.preparing = this.preparing.then(() => this.makeBoth(thing));
+      for (const kind of kinds) {
+        if (!this.prepared.has(kind)) this.prepared.set(kind, this.preparing);
+      }
+    }
+    // A hundredth cottage waits for no more than what the first one asked for.
+    return Promise.all([...kinds].map((kind) => this.prepared.get(kind))).then(() => {});
+  }
+  /** The kinds of surface asked for so far, and when each is ready. */
+  private readonly prepared = new Map<string, Promise<void>>();
+  private preparing: Promise<void> = Promise.resolve();
+
+  /** For the picture of the world, and for the mirrored one where that is drawn. */
+  private async makeBoth(thing: THREE.Object3D): Promise<void> {
+    const { renderer, scenePass } = this;
+    try {
+      await this.make(thing, () => {
+        renderer.setRenderTarget(scenePass.renderTarget);
+        renderer.setMRT(scenePass.getMRT());
+        return renderer.compileAsync(thing, this.camera, this.scene);
+      });
+      if (this.reflections) await this.make(thing, () => this.reflection.prepare(thing));
+    } catch {
+      // What cannot be made ahead is made as it is first drawn, as ever.
+    }
+  }
+
+  /** Up to its first wait `compile` takes note of all that it needs, and of the thing as it is then. */
+  private make(thing: THREE.Object3D, compile: () => Promise<void>): Promise<void> {
+    // What is hidden or off the picture would be passed over.
+    const was: [THREE.Object3D, boolean, boolean][] = [];
+    thing.traverse((part) => {
+      was.push([part, part.visible, part.frustumCulled]);
+      part.visible = true;
+      part.frustumCulled = false;
+    });
+    const done = compile();
+    this.clearTarget();
+    for (const [part, visible, culled] of was) {
+      part.visible = visible;
+      part.frustumCulled = culled;
+    }
+    return done;
+  }
+
+  /** Drawing starts from the screen. Shaders made ahead leave the world's own picture set between two steps. */
+  private clearTarget(): void {
+    this.renderer.setRenderTarget(null);
+    this.renderer.setMRT(null);
+  }
+
   /** `offset` is what the camera snap removed, in game pixels. */
   render(offset: THREE.Vector2): void {
+    this.clearTarget();
     this.offset.value.copy(offset);
     this.depthRange.value = this.camera.far - this.camera.near;
     this.cameraNear.value = this.camera.near;
@@ -578,7 +652,9 @@ export class PixelPipeline {
       // Strictly under, as some come out at exactly 0 and would land with no rain.
       const lands = float(1)
         .sub(step(this.rain.mul(PATTER_PER_THOUSAND / 1000), patter))
-        .mul(step(0.85, dot(normal, this.skyward)));
+        .mul(step(0.85, dot(normal, this.skyward)))
+        // Not under a roof of leaf, nor where it never rains.
+        .mul(unsheltered(world.xz, world.y));
 
       // --- Fog ---
       const billow = mx_noise_float(

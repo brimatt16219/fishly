@@ -1,4 +1,5 @@
 import type { Privacy } from '@fishly/shared';
+import { GameWindow, type Kept } from './GameWindow';
 import {
   type FirstLandingChoice,
   type Reeling,
@@ -112,10 +113,7 @@ const JOIN_CHOICES: Choice<Privacy['joins']>[] = [
  * flashes, shakes and moves, and the account. Settings are kept in this browser;
  * the account part is the room's.
  */
-export class SettingsPanel {
-  readonly element = document.createElement('div');
-  private readonly panel = document.createElement('div');
-  private readonly body = document.createElement('div');
+export class SettingsPanel extends GameWindow {
   private settings: Settings;
   private quality: QualityChoice = 'auto';
   private account: HTMLElement | undefined;
@@ -130,36 +128,12 @@ export class SettingsPanel {
     settings: Settings,
     private readonly actions: SettingsActions,
   ) {
+    super('settings', 'tall');
     this.settings = { ...settings };
-    this.element.id = 'settings';
-    this.element.className = 'screen';
-    this.element.hidden = true;
-    this.panel.className = 'panel';
-    this.panel.setAttribute('role', 'dialog');
-    this.panel.setAttribute('aria-label', 'Settings');
-    this.element.append(this.panel);
-    // Keys pressed here are for the panel, not for walking or fishing.
-    for (const type of ['keydown', 'keyup'] as const) {
-      this.element.addEventListener(type, (event) => {
-        event.stopPropagation();
-        if (type === 'keydown' && event.key === 'Escape') this.close();
-      });
-    }
-    const heading = document.createElement('h1');
-    heading.textContent = 'Settings';
-    const done = document.createElement('button');
-    done.type = 'button';
-    done.className = 'go';
-    done.textContent = 'Close';
-    done.addEventListener('click', () => this.close());
-    const footer = document.createElement('div');
-    footer.className = 'actions';
-    footer.append(done);
-    this.panel.append(heading, this.body, footer);
   }
 
-  get isOpen(): boolean {
-    return !this.element.hidden;
+  protected override get kept(): Kept {
+    return { news: 0 };
   }
 
   /** The account part, shown under the settings once the player is in. */
@@ -190,7 +164,7 @@ export class SettingsPanel {
   open(): void {
     this.render();
     this.element.hidden = false;
-    this.panel.scrollTop = 0;
+    this.scroller.scrollTop = 0;
     this.shown?.(true);
   }
 
@@ -211,10 +185,8 @@ export class SettingsPanel {
       this.actions.privacy(this.privacy);
       this.render();
     };
-    const heading = document.createElement('h2');
-    heading.textContent = 'Friends and others';
     return [
-      heading,
+      group('Friends and others'),
       row('Friend asks from', ASK_CHOICES, privacy.asks, (asks) => change({ asks })),
       row('Trades with', TRADE_CHOICES, privacy.trades, (trades) => change({ trades })),
       row('Guild invites from', TRADE_CHOICES, privacy.guilds, (guilds) => change({ guilds })),
@@ -231,7 +203,7 @@ export class SettingsPanel {
       this.render();
     };
     const tell = document.createElement('div');
-    tell.className = 'actions tell';
+    tell.className = 'pick';
     tell.append(
       plain('Send a note', () => this.actions.note()),
       plain('The rules', () => this.actions.rules()),
@@ -272,28 +244,26 @@ export class SettingsPanel {
       );
     }
     if (this.privacy) rows.push(...this.privacyRows(this.privacy));
-    const sound = document.createElement('h2');
-    sound.textContent = 'Sound';
-    rows.push(sound);
+    rows.push(group('Sound'));
     for (const name of ['master', 'effects', 'ambience'] as const) {
       rows.push(
         volumeRow(VOLUME_LABELS[name], this.settings[name], (value) => change({ [name]: value })),
       );
     }
     if (this.account) {
-      const heading = document.createElement('h2');
-      heading.textContent = 'Account';
-      rows.push(heading, this.account);
+      rows.push(group('Account'), this.account);
     }
     // Keep the keyboard on the control it was on, as the rows are drawn afresh.
     const focused = document.activeElement;
     const label =
-      focused instanceof HTMLElement && this.body.contains(focused)
+      focused instanceof HTMLElement && this.scroller.contains(focused)
         ? focused.getAttribute('aria-label')
         : null;
-    this.body.replaceChildren(...rows);
+    const { scrollTop } = this.scroller;
+    this.put({ title: 'Settings', body: rows, foot: [this.closing()] });
+    this.scroller.scrollTop = scrollTop;
     if (label) {
-      for (const element of this.body.querySelectorAll<HTMLElement>('[aria-label]')) {
+      for (const element of this.scroller.querySelectorAll<HTMLElement>('[aria-label]')) {
         if (element.getAttribute('aria-label') === label && element.tabIndex >= 0) {
           element.focus();
           break;
@@ -359,6 +329,14 @@ function volumeRow(label: string, current: number, pick: (value: number) => void
   return element;
 }
 
+/** The name of a part of the settings. */
+function group(words: string): HTMLElement {
+  const heading = document.createElement('h2');
+  heading.className = 'group';
+  heading.textContent = words;
+  return heading;
+}
+
 function plain(label: string, press: () => void): HTMLButtonElement {
   const button = document.createElement('button');
   button.type = 'button';
@@ -379,7 +357,7 @@ function row<T>(
   name.className = 'label';
   name.textContent = label;
   const group = document.createElement('div');
-  group.className = 'tabs';
+  group.className = 'pick';
   group.setAttribute('role', 'group');
   group.setAttribute('aria-label', label);
   for (const choice of choices) {

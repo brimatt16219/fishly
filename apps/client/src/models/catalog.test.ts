@@ -194,7 +194,9 @@ describe('the model files', () => {
             // On the ground, or sunk into it a little as bushes are. The decks of Long Legs,
             // which have no ground, hang their beams under the planks one walks on.
             const hangs = ofHall || /^legs-(deck|stair|bridge)/.test(model.name);
-            expect(lowY).toBeGreaterThanOrEqual(hangs ? -0.6 : -0.2);
+            // A trunk that fell over a river is walked on, and hangs below its banks.
+            const fell = model.name === 'log-bridge';
+            expect(lowY).toBeGreaterThanOrEqual(fell ? -1.7 : hangs ? -0.6 : -0.2);
             expect(lowY).toBeLessThanOrEqual(0.01);
           } else if (model.group === 'rods') {
             // Held at the origin, its tip exactly where the line leaves it. `rodShapes.test.ts` holds its shape.
@@ -236,9 +238,12 @@ describe('the model files', () => {
             // Part of something else, or as far down as one sees from the lighthouse: it is put where it goes.
             // The bones of a titan are larger than that, and lie deep in the snow.
             const ofTitan = model.group.startsWith('islet-frostspire-reach');
+            // From the leaf over Swelter lamps hang on long ropes.
+            const ofLeaf = model.name.startsWith('great-leaf');
             // The ship that hangs over Lashings, and what stands on masts there, is written from its keel or its floor.
             const ofLashings = model.group === 'islet-lashings';
-            expect(lowY).toBeGreaterThanOrEqual(ofLashings ? -9.5 : ofTitan ? -1.4 : -1);
+            const least = ofLashings ? -9.5 : ofLeaf ? -4.6 : ofTitan ? -1.4 : -1;
+            expect(lowY).toBeGreaterThanOrEqual(least);
             expect(highY).toBeLessThanOrEqual(ofLashings ? 18 : ofTitan ? 13 : 10);
           } else if (model.sits === 'air') {
             // Over every head, though the boughs of an orchard may brush a hat.
