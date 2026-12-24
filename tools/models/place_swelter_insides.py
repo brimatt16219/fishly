@@ -217,10 +217,10 @@ def rain_arch(m, v):
         m.box(0.5, 0.26, 0.44).at(s * 0.98, 0, 0.2).paint(dark)
     m.box(2.6, 0.5, 0.4).at(0, 2.5, 0.2).paint(main)
     m.box(2.8, 0.14, 0.48).at(0, 3.0, 0.22).paint(dark)
-    m.box(1.6, 2.5, 0.05).at(0, 0, 0.02).paint("belowRock")
+    m.box(1.6, 2.5, 0.14).at(0, 0, 0.07).paint("belowRock")
     m.box(1.1, 0.08, 0.6).at(0, 0, 0.4).paint(dark)
     # What falls through it on to the floor.
-    m.box(1.3, 0.5, 0.03).at(0, 0, 0.06).paint(main).use("flame")
+    m.box(1.3, 0.5, 0.03).at(0, 0, 0.15).paint(main).use("flame")
     m.cylinder(0.42, 0.06, 10).tilt(x=90).at(0, 2.76, 0.38).paint(dark)
     sign(m, v, 2.8, 0.46)
     m.light(0, 2.6, 0.7)
