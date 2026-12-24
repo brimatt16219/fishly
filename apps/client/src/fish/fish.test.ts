@@ -91,6 +91,7 @@ describe('a curved body', () => {
       'damson-loach',
       'dropstitch',
       'earworm',
+      'ensign-fry',
       'farrier-eel',
       'fernfeather',
       'firedog',

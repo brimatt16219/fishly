@@ -988,6 +988,7 @@ Fisch's level 1,000 is estimated at hundreds of hours, so this is the same order
 | 10    | Lanternquay          | Lamplighter | 3,590  | 4,930  | 4,610               | 6,180            |
 | 10    | Windfall Orchard     | Lamplighter | 3,370  | 5,590  | 4,560               | 7,760            |
 | 10    | The Open Palm        | Lamplighter | 3,370  | 4,720  | 4,450               | 6,510            |
+| 10    | Lashings             | Lamplighter | 3,270  | 4,930  | 4,390               | 7,010            |
 | 10    | Kettle Rock          | Lamplighter | 2,990  | 4,850  | 4,060               | 6,570            |
 | 20    | Mothwick Wood        | Stairwright | 5,340  | 7,000  | 7,330               | 9,690            |
 | 20    | Long Legs            | Stairwright | 5,050  | 6,400  | 6,930               | 8,940            |
@@ -999,6 +1000,7 @@ Fisch's level 1,000 is estimated at hundreds of hours, so this is the same order
 | 20    | Coral Steps          | Stairwright | 3,890  | 6,280  | 5,510               | 9,250            |
 | 20    | The Dawdler          | Stairwright | 3,840  | 6,240  | 5,730               | 9,910            |
 | 20    | Windfall Orchard     | Stairwright | 3,830  | 6,300  | 5,230               | 8,610            |
+| 20    | Lashings             | Stairwright | 3,770  | 5,730  | 5,100               | 7,920            |
 | 20    | Kettle Rock          | Stairwright | 3,410  | 5,370  | 4,720               | 7,360            |
 | 30    | Mothwick Wood        | Reefheart   | 7,930  | 8,520  | 11,020              | 11,530           |
 | 30    | The open sea         | Reefheart   | 7,780  | 7,860  | 11,340              | 11,160           |
@@ -1008,6 +1010,7 @@ Fisch's level 1,000 is estimated at hundreds of hours, so this is the same order
 | 30    | The Scullery         | Reefheart   | 7,470  | 8,770  | 9,750               | 10,960           |
 | 30    | The Whistling Arches | Reefheart   | 6,530  | 8,810  | 9,280               | 12,030           |
 | 30    | Coral Steps          | Reefheart   | 5,800  | 7,620  | 8,380               | 11,170           |
+| 30    | Lashings             | Reefheart   | 5,670  | 7,160  | 7,750               | 9,550            |
 | 30    | The Dawdler          | Reefheart   | 5,600  | 7,610  | 8,670               | 11,890           |
 | 30    | The Low Hold         | Reefheart   | 5,550  | 8,790  | 8,660               | 14,020           |
 | 30    | Skyglass Flats       | Reefheart   | 5,460  | 9,100  | 8,130               | 13,460           |
