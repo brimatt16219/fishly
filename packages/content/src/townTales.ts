@@ -658,7 +658,7 @@ export const TALE_PUZZLES: readonly Puzzle[] = [
     id: 'wrong-time',
     kind: 'turn',
     label: 'Turn the hand on by one',
-    reach: 1.4,
+    reach: 1.9,
     model: 'spindle-hand',
     lift: 0.62,
     together: true,
