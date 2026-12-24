@@ -3,7 +3,7 @@ import type { BookEntry, CaughtFish } from '@fishly/shared';
 import { describe, expect, it } from 'vitest';
 import { silhouette } from '../fish/sprite';
 import { catchLines, catchStamp } from '../fishing/format';
-import { either, entryLines, looksCaught, percent } from './BookPanel';
+import { either, entryLines, likingLines, looksCaught, percent } from './BookPanel';
 
 const entry = (change: Partial<BookEntry> = {}): BookEntry => ({
   fishId: 'kelp-wrasse',
@@ -44,13 +44,26 @@ describe('the book', () => {
       'Shiny is 1 in 100, and certain within 297 more',
       `Coats: 0 of ${VARIANTS.coats.length}`,
       `Mastery 0 of 5. Next at 10 caught`,
-      `When it bites best: shown at ${BOOK.mastery[0]} caught`,
-      `Its season and bait: shown at ${BOOK.mastery[1]} caught`,
+      'Its bait: told at 1 caught',
       `Exact odds: shown at ${BOOK.mastery[2]} caught`,
       `Quick-reel: at ${BOOK.mastery[2]} caught`,
       `Sells for 5% more: at ${BOOK.mastery[2]} caught`,
       'Golden entry and a title: at 2,500 caught',
     ]);
+  });
+
+  it('tells what it likes bit by bit, and drops the riddle once all is said', () => {
+    const riddle = 'It comes once the lamps are lit.';
+    const prefers = { bait: ['glow-grub'], time: ['dusk', 'night'] as const };
+    expect(likingLines(entry({ riddle, prefers }))).toEqual([
+      riddle,
+      'Likes: Glow Grub',
+      'Bites best: dusk or night',
+      'Its weather: told at 10 caught',
+    ]);
+    const all = likingLines(entry({ riddle, prefers: { ...prefers, weather: [], season: [] } }));
+    expect(all).toHaveLength(4);
+    expect(all).not.toContain(riddle);
   });
 
   it('promises quick-reel only for fish that can have it', () => {

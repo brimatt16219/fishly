@@ -1,5 +1,6 @@
 import {
   AREAS,
+  type AreaId,
   BAGS,
   BAITS,
   type BagSize,
@@ -44,8 +45,10 @@ import {
   type BagRequest,
   type BagView,
   type BirdView,
+  type BookEntry,
   type BookRecord,
   charmSlots,
+  type DarkShapes,
   type Deeds,
   deedFor,
   earnProgress,
@@ -90,6 +93,7 @@ import {
   sorted,
   stepReach,
 } from './bagList';
+import { drawsLabel, drawsOf, drawsWords, shapeSprite } from './baitDraws';
 import { trapWords } from './benchWords';
 import { type CellPicture, cellMark, cellSprite, isCellPicture } from './cellPictures';
 import { shareWords, shortNumber, shortWeight } from './cellWords';
@@ -202,6 +206,8 @@ export interface BagPanelOptions {
   level: () => number;
   /** What the player has caught, to show how near each thing is to being earned. */
   book: () => Iterable<BookRecord>;
+  /** The whole book with what it tells, the shapes of other fish that a bait draws, and the area the player is in. */
+  draws: () => { book: readonly BookEntry[]; dark: DarkShapes; area: AreaId | undefined };
   /** A picture of a fish as it is, small or as large as its page in the book has it. */
   fish: (
     species: FishSpecies,
@@ -963,6 +969,7 @@ export class BagPanel extends ListPanel {
     const use = this.useButton(bait.name, inUse, take);
     const { id: key, name } = bait;
     const art = this.drawnIcon(bait.id);
+    const extra = bait.draw ? [this.whomDrawn(bait)] : [];
     if (!this.isShop) {
       const fresh = this.fresh.has('bait', bait.id);
       return {
@@ -972,6 +979,7 @@ export class BagPanel extends ListPanel {
         details: does,
         buttons: [use],
         cell: { ...art, foot: `x${held}`, ...this.tick(inUse, take), fresh },
+        extra,
       };
     }
     if (this.options.level() < bait.level) {
@@ -982,6 +990,7 @@ export class BagPanel extends ListPanel {
         details: [opensAt(bait.level), ...does],
         locked: true,
         cell: { ...art, foot: levelWords(bait.level) },
+        extra,
       };
     }
     if (held === 0) use.disabled = true;
@@ -1002,6 +1011,7 @@ export class BagPanel extends ListPanel {
       name,
       count: coinCount(bait.price),
       details: held > 0 ? [have, ...does] : does,
+      extra,
       packs: [
         ...BAIT_PACKS.map((count) => {
           const pack = this.buyButton(
@@ -1016,6 +1026,36 @@ export class BagPanel extends ListPanel {
         use,
       ],
     };
+  }
+
+  /** Whom a bait draws here: the fish that the player knows, and dark shapes of the others. */
+  private whomDrawn({ id }: Bait): HTMLElement {
+    const { book, dark, area } = this.options.draws();
+    const draws = drawsOf(id, area, book, dark);
+    const box = document.createElement('div');
+    box.className = 'draws';
+    const pictures = document.createElement('div');
+    pictures.className = 'whom';
+    pictures.setAttribute('role', 'img');
+    pictures.setAttribute('aria-label', drawsLabel(draws));
+    for (const species of draws.known) {
+      const ratio = window.devicePixelRatio;
+      const scale = Math.max(1, Math.floor(ratio)) / ratio;
+      const picture = this.options.fish(species, {}, false);
+      pictures.append(this.modelPicture(picture, SMALL.shown, scale));
+    }
+    for (const { shape, count } of draws.dark) {
+      const one = document.createElement('span');
+      one.className = 'shape';
+      const drawing = this.iconPicture(shapeSprite(shape), undefined, 2);
+      if (drawing) one.append(drawing);
+      if (count > 1) one.append(`x${count}`);
+      pictures.append(one);
+    }
+    const words = drawsWords(draws);
+    if (pictures.childElementCount > 0) box.append(pictures);
+    if (words) box.append(this.text(words, 'label'));
+    return box;
   }
 
   private bobberRow(bobber: Bobber, bag: BagView): Row {

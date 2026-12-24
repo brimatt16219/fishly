@@ -279,6 +279,7 @@ export type {
   Charm,
   Coat,
   Corner,
+  DaftId,
   DeckPiece,
   DeckPost,
   Decor,

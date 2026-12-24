@@ -11,6 +11,7 @@ import {
   type Boat,
   CHARMS,
   type Charm,
+  type DaftId,
   type Earn,
   FISH,
   GUILDS,
@@ -47,6 +48,13 @@ function coatsWords(times: number): string {
   return times === 2 ? 'Coats twice as often' : `Coats ${percent(times - 1)} more often`;
 }
 
+/** What a daft bait does, which is nothing to the catch. */
+const DAFT_WORDS: Readonly<Record<DaftId, string>> = {
+  tears: 'No use at all. Everybody near has a good cry',
+  hiccups: 'No use at all. The fish gets the hiccups, and so do you',
+  squeaks: 'No use at all. It squeaks',
+};
+
 export function baitWords(bait: Bait): string {
   const words: string[] = [];
   if (bait.draw) {
@@ -62,6 +70,9 @@ export function baitWords(bait: Bait): string {
     const coat = VARIANTS.coats.find((entry) => entry.id === bait.coat?.id);
     words.push(`${percent(bait.coat.chance)} chance of ${coat?.name ?? 'a coat'}`);
   }
+  if (bait.plain) words.push('Common fish are twice as likely, beside the others');
+  words.push(...givesWords(bait.gives));
+  if (bait.daft) words.push(DAFT_WORDS[bait.daft]);
   return words.join('. ');
 }
 

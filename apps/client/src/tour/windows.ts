@@ -158,6 +158,11 @@ export function makeWindows(player: MadeUp): Opening[] {
       rodInUse: () => bag.rods[0],
       level: () => level,
       book: () => book,
+      draws: () => ({
+        book,
+        dark: { lugworm: { lanternquay: ['fish', 'fry', 'fry'], 'coral-steps': ['ribbon'] } },
+        area: 'lanternquay',
+      }),
       fish: (_species, _variant, isBig) =>
         isBig ? oval(128, 80) : oval(SMALL.shown.width, SMALL.shown.height),
       rod: () => oval(40, 40),

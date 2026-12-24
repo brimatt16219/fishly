@@ -104,7 +104,8 @@ export interface Catch {
  *
  * A bait then draws the fish that prefer it: each is up to twice as likely,
  * though a rarity as a whole is never drawn past the ceiling luck has. The
- * other fish are as likely as ever beside each other.
+ * other fish are as likely as ever beside each other. A bait for plain fish makes
+ * every Common one likelier.
  *
  * So does an outline that the bobber came down beside: the fish it may be are likelier
  * beside the others of their rarity, and no rarity is likelier for it. Only a great one
@@ -277,6 +278,12 @@ function drawWithBait(
   parts: number[],
 ): void {
   const bait = content.baits.find((entry) => entry.id === baitId);
+  if (bait?.plain) {
+    const times = 1 + (bait.plain * stronger) / 100;
+    local.forEach(({ rarity }, i) => {
+      if (rarity === 'common') parts[i] = (parts[i] ?? 0) * times;
+    });
+  }
   if (!bait?.draw) return;
   const drawn = local.map((species, index) => {
     const likes = secretOf(content, species).prefers.bait?.includes(bait.id) ?? false;

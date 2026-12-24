@@ -70,7 +70,7 @@ describe('the book in the room', () => {
   it('is sent on joining, and again only after a reveal', async () => {
     const player = await store.devPlayer('book-new', 'driftwood-rod');
     const page = await join('book-new');
-    expect(page.last()).toEqual({ entries: [] });
+    expect(page.last()).toMatchObject({ entries: [] });
 
     // Saved, but not yet revealed: the book must not give the species away.
     page.server.save(page.room.sessionId, { type: 'catch', fish: bream(900, 'giant') });
@@ -91,6 +91,8 @@ describe('the book in the room', () => {
         tiny: false,
         tier: 0,
         nextTier: 10,
+        riddle: 'It comes once the lamps are lit.',
+        prefers: { bait: ['glow-grub'] },
       },
     ]);
 

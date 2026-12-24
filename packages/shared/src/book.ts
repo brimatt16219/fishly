@@ -15,6 +15,7 @@ import {
 } from '@fishly/content';
 import type { Content } from '@fishly/content/secret';
 import { type CatchConditions, catchTable } from './catch.ts';
+import type { DarkShapes } from './draws.ts';
 import { kindsOf } from './passers.ts';
 import { riddleOf, tellsNow } from './riddle.ts';
 import type { FishVariant } from './variants.ts';
@@ -83,6 +84,8 @@ export interface BookMessage {
   entries: BookEntry[];
   /** The title they wear; left out when they wear none. */
   title?: string;
+  /** What else each bait draws, by its shape alone (`draws.ts`). */
+  dark?: DarkShapes;
 }
 
 /**

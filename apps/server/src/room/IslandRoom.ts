@@ -61,6 +61,7 @@ import {
   type Deeds,
   DREAMS_RECORD,
   DUSK_HOUR,
+  darkShapes,
   type FindsMessage,
   fishFor,
   GROTTO_AT,
@@ -3931,6 +3932,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         bookEntry(content, record, nowIn(areaOf.get(record.fishId) ?? 'lanternquay')),
       ),
       ...(title && { title }),
+      dark: darkShapes(content, (fishId) => seat.book.has(fishId)),
     };
     this.clients.getById(seat.id)?.send(ROOM.book, message);
   }

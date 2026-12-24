@@ -213,6 +213,7 @@ export {
   nudgedOff,
   type Walking,
 } from './dawdler.ts';
+export { type DarkShapes, darkShapes } from './draws.ts';
 export * from './dreams.ts';
 export {
   type BedView,

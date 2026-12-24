@@ -22,6 +22,7 @@ import {
   type BookEntry,
   type BookMessage,
   type BossRecord,
+  type DarkShapes,
   type FishVariant,
   type HuntRecord,
   masterTitle,
@@ -229,6 +230,8 @@ export function entryLines(entry: BookEntry): string[] {
 export class BookPanel extends ListPanel {
   private readonly options: BookPanelOptions;
   private book: Map<string, BookEntry> | undefined;
+  /** What else each bait draws, by its shape alone. */
+  dark: DarkShapes = {};
   /** The title the room says the player wears. */
   private worn: string | undefined;
   /** The area whose page is open, or the boss. */
@@ -310,6 +313,7 @@ export class BookPanel extends ListPanel {
   update(message: BookMessage): void {
     this.book = new Map(message.entries.map((entry) => [entry.fishId, entry]));
     this.worn = message.title;
+    this.dark = message.dark ?? {};
     this.refresh();
   }
 

@@ -62,7 +62,7 @@ import { checkBosses } from './validateBosses.ts';
 import { checkDeeds } from './validateDeeds.ts';
 import { bloomWaters, checkEmber } from './validateEmber.ts';
 import { checkFar } from './validateFar.ts';
-import { checkGear } from './validateGear.ts';
+import { checkGear, checkGives } from './validateGear.ts';
 import { checkGuilds, guildThings } from './validateGuilds.ts';
 import { checkHazards } from './validateHazards.ts';
 import { checkHunts, GREAT_AREA } from './validateHunts.ts';
@@ -603,7 +603,12 @@ function checkLoadout(content: Content, problems: string[]): void {
       }
       if (rules.variants.coats[id]) entry.fail(`its coat ${show(id)} also comes without bait.`);
     }
-    if (!bait.stats && !bait.draw && !bait.coats && !bait.coat) entry.fail('it does nothing.');
+    if (bait.plain !== undefined) entry.range('plain', bait.plain, 1, 200);
+    if (bait.gives) checkGives(entry, bait.gives, content);
+    const { stats, draw, coats, coat, gives, plain } = bait;
+    const helps = Boolean(stats || draw || coats || coat || gives || plain);
+    if (!helps && !bait.daft) entry.fail('it does nothing.');
+    if (helps && bait.daft) entry.fail('it is daft, so it must do nothing else.');
   }
 
   for (const charm of charms) {

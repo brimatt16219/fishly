@@ -521,7 +521,16 @@ export interface Bait {
   coats?: number;
   /** A coat this bait can give, found no other way, and its chance. */
   coat?: { id: string; chance: number };
+  /** What gear gives besides its stats, of which a bait has only these. */
+  gives?: Pick<GearGives, 'xp' | 'heavier' | 'giants'>;
+  /** Percent likelier that a Common fish bites, beside all others. */
+  plain?: number;
+  /** It does nothing to a catch but make a scene of it (`oddBaits.ts`). */
+  daft?: DaftId;
 }
+
+export const DAFT_IDS = ['tears', 'hiccups', 'squeaks'] as const;
+export type DaftId = (typeof DAFT_IDS)[number];
 
 /**
  * What earns a charm, a bobber or a boat. The room gives the thing the moment this

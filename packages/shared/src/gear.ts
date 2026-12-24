@@ -107,7 +107,9 @@ function strongerBait(stats: StatChange | undefined, stronger: number): StatChan
 export function gearOf(worn: Worn, at: Moment): Gear {
   const { rod, enchants, charms, bait } = worn;
   const loadout = { charms, ...(bait && { bait }) };
-  const all = [rod, ...enchants, ...charms].flatMap(({ gives }) => gives ?? []);
+  const all: GearGives[] = [rod, ...enchants, ...charms, ...(bait ? [bait] : [])].flatMap(
+    ({ gives }) => gives ?? [],
+  );
   const stronger = times(all, (gives) => gives.bait?.stronger);
   const more: StatChange[] = [strongerBait(bait?.stats, stronger)];
   for (const gives of all) {

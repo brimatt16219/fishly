@@ -332,6 +332,7 @@ import { BirdPanel } from './ui/BirdPanel';
 import { BoardPanel } from './ui/BoardPanel';
 import { BookPanel } from './ui/BookPanel';
 import { readSort, SORT_STORE } from './ui/bagList';
+import { areaNear } from './ui/baitDraws';
 import { recipeGoal } from './ui/benchWords';
 import { CatchCard } from './ui/CatchCard';
 import { ChartPanel } from './ui/ChartPanel';
@@ -2446,6 +2447,11 @@ async function start(): Promise<void> {
     rodInUse: () => loop.rodId,
     level: () => shownLevel ?? 1,
     book: () => bookPanel.records,
+    draws: () => ({
+      book: bookPanel.records,
+      dark: bookPanel.dark,
+      area: walk && areaNear((x, z) => walk?.waterAt(x, z), player.position),
+    }),
     fish: (species, variant, isBig) => (isBig ? shelf : smallFish()).get(species, variant),
     rod: (id) => rodPortraits.get(id),
     bobber: (id) => bobberPortraits.get(id),
