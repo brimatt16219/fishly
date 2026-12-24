@@ -170,7 +170,7 @@ export const MISTMERE_FEN_FISH: readonly FishSpecies[] = [
     area: 'mistmere-fen',
     rarity: 'common',
     hint: 'Every kitchen here has one. None of them is a lid.',
-    fact: 'Some crabs hold half a shell over themselves all day long, as a lid.',
+    fact: 'A carrier crab holds a sea urchin over its back with its hind legs, as a lid.',
     weight: { min: 0.3, max: 1.6 },
     pricePerKg: 11,
     look: {
@@ -487,7 +487,7 @@ export const MISTMERE_FEN_FISH: readonly FishSpecies[] = [
     area: 'mistmere-fen',
     rarity: 'rare',
     hint: 'Pull one and something rings, a long way down.',
-    fact: 'Gouramis feel their way with two long threads, which can taste as well.',
+    fact: 'The two long threads of a gourami are fins, and it feels its way with them.',
     weight: { min: 0.4, max: 2.6 },
     pricePerKg: 59,
     look: {
@@ -740,7 +740,7 @@ export const MISTMERE_FEN_FISH: readonly FishSpecies[] = [
     area: 'mistmere-fen',
     rarity: 'mythic',
     hint: 'There were two bells. It swallowed the other one.',
-    fact: 'A bullfrog that calls at night can be heard from more than a kilometre away.',
+    fact: 'A bullfrog that calls at night can be heard half a mile away.',
     weight: { min: 1200, max: 3200 },
     pricePerKg: 2.5,
     look: {

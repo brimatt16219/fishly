@@ -59,7 +59,7 @@ export const OFF_THE_TOP_FISH: readonly FishSpecies[] = [
     area: 'off-the-top',
     rarity: 'common',
     hint: 'Signs the water all day long. Nobody ever asked it to.',
-    fact: "A halfbeak's lower jaw is several times as long as its upper one.",
+    fact: "A halfbeak's lower jaw can be several times as long as its upper one.",
     weight: { min: 0.04, max: 0.26 },
     pricePerKg: 60,
     look: {
@@ -99,7 +99,7 @@ export const OFF_THE_TOP_FISH: readonly FishSpecies[] = [
     area: 'off-the-top',
     rarity: 'common',
     hint: 'Goes on foot. Somebody ought to tell it about water.',
-    fact: 'Water striders stand on the skin of the water, on legs that never get wet.',
+    fact: 'Water striders stand on the skin of the water, on hairy legs that stay dry.',
     weight: { min: 0.02, max: 0.1 },
     pricePerKg: 150,
     look: {
@@ -245,7 +245,7 @@ export const OFF_THE_TOP_FISH: readonly FishSpecies[] = [
     area: 'off-the-top',
     rarity: 'rare',
     hint: 'The others have gone south. It goes round once more.',
-    fact: 'Flying fish often leave the water several at a time, all the same way.',
+    fact: 'The longest flight of a flying fish ever filmed lasted 45 seconds.',
     weight: { min: 0.3, max: 1.6 },
     pricePerKg: 88,
     look: {
