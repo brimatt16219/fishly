@@ -55,6 +55,38 @@ describe.each([
     await database.close();
   });
 
+  describe('the count of a rod', () => {
+    it('grows with each catch, in the same write, and is another for each rod', async () => {
+      const { id } = await store.devPlayer('key-rod-count', 'driftwood-rod');
+      const land = (one: CaughtFish, rodId: string | undefined, second?: CaughtFish) =>
+        store.recordCatch(id, one, randomUUID(), {
+          rodId,
+          ...(second && { second: { fish: second, itemId: randomUUID() } }),
+        });
+      await land(fish('dock-sprat', 40), 'driftwood-rod');
+      await land(
+        { ...fish('pier-darter', 300), shiny: true },
+        'driftwood-rod',
+        fish('dock-sprat', 50),
+      );
+      await land(fish('dock-sprat', 300), 'driftwood-rod');
+      await land(fish('dock-sprat', 20), 'quayside-rod');
+      // Whatever came in on no rod counts for none.
+      await land(fish('dock-sprat', 900), undefined);
+      expect((await store.load(id)).landedWith).toEqual({
+        'driftwood-rod': { landed: 4, special: 1, grams: 300, fishId: 'pier-darter' },
+        'quayside-rod': { landed: 1, special: 0, grams: 20, fishId: 'dock-sprat' },
+      });
+      // A catch that is refused is counted nowhere.
+      const itemId = randomUUID();
+      await store.recordCatch(id, fish('dock-sprat', 5), itemId, { rodId: 'quayside-rod' });
+      await expect(
+        store.recordCatch(id, fish('dock-sprat', 5), itemId, { rodId: 'quayside-rod' }),
+      ).rejects.toThrow();
+      expect((await store.load(id)).landedWith['quayside-rod']?.landed).toBe(2);
+    });
+  });
+
   describe('a saved player', () => {
     it('is made on first use, with the first rod, and found again by the same key', async () => {
       const made = await store.devPlayer('key-first-use', 'driftwood-rod');

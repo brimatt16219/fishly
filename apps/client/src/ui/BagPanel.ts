@@ -71,7 +71,15 @@ import { wornLines } from './altarWords';
 import { BIRD_PICTURE } from './BirdPanel';
 import { nextSort, reachWords, SORT_NAMES, type Sort, someOf, sorted, stepReach } from './bagList';
 import { trapWords } from './benchWords';
-import { baitWords, boatWords, charmWords, earnWords, rodCoatWords, rodLine } from './gear';
+import {
+  baitWords,
+  boatWords,
+  charmWords,
+  earnWords,
+  landedWords,
+  rodCoatWords,
+  rodLine,
+} from './gear';
 import { darkIcon, gearIcon } from './gearIcons';
 import { coins, ListPanel } from './ListPanel';
 import { comesFrom } from './pouchWords';
@@ -536,7 +544,9 @@ export class BagPanel extends ListPanel {
       ...rodCoatWords(rod),
       ...wornLines(bag.enchants[rod.id]),
     ];
+    const record = bag.landedWith[rod.id];
     if (bag.rods.includes(rod.id)) {
+      if (record) does.push(landedWords(record));
       const use = (): void => this.options.equip(rod.id);
       const inUse = this.options.rodInUse() === rod.id;
       return this.row(picture, rod.name, does, this.useButton(rod.name, inUse, use));

@@ -18,6 +18,7 @@ const bag = (more: Partial<BagView> = {}): BagView => ({
   capacity: 30,
   fish: [],
   rods: [],
+  landedWith: {},
   baits: [],
   bait: null,
   bobbers: [],

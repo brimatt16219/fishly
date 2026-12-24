@@ -1329,6 +1329,8 @@ The Bogoak has less Control and Calm than first planned (40 and 40), so that enc
 
 At the coins an hour in section 7's table, the second rod is about 12 minutes away and the third about 55 minutes after it. **Decided (task 2.9):** Strength was raised, from 5, 15 and 40 kg, to steps like Fisch's, so that the sea's giants can be hooked. The starter rod can now hook the Tidewarden, which weighs 9 kg or more, though it is a long fight; the Quayside Rod reaches the barracuda, marlin and opah; and the Lamplighter Rod everything written so far but the Isleback.
 
+**What each rod has landed (proposed, built in task 5.85)** is counted for each player: fish, how many of them special, and the heaviest. The bag says so in a line under each rod. It counts from 2026-12-23 on, and a book of rods can grow from it (task 5.62).
+
 ### Collection book
 
 One page per area. **Decided:** information is revealed as the player masters each fish. An uncaught fish shows a silhouette and a hint. The book records the heaviest catch, Shiny, Blessed, Giant, Tiny and each coat for every species, and can show the fish again in any look it was caught in. Completing a page gives a cosmetic and is often a key: several rods and areas require a finished page. This sends players back through old areas.
@@ -1414,6 +1416,7 @@ A player who has mastered all of Lanternquay's fish earns about a quarter more X
 - **Each quest is a small tale of its own.** None needs another to be understood. **Decided (2026-12-23), in place of "no plot runs through the areas":** one quiet thread does, and gates nothing. The giants whose things lie about the sea were a family on a fishing trip who nodded off one evening. A player finds it out from things, with about three spoken lines an area (`docs/research/m5-hunts.md`, part 2). Their names are Lucere, Lavere, Silere, Ardere, Algere, Fulgere, Canere and Manere, one for each big area in order; townsfolk say "the eight" or "the sleepers", and nobody says the last name until the player has been down there.
 - **A quest book** lists what is under way, with what to do, how far along, and who to go back to. The prize of a chain is shown when it is taken.
 - **Quest prizes never weaken the rods sold in shops.**
+- **An errand, a chain or a deed can be given up (proposed, built in task 5.85)** in the quest book, asked once more and answered by its giver, and taken again from its beginning. Not the main quest of a place, which only waits, nor the long riddle. Nor once a step has taken fish: The Long Rope, One Fish Short, Something Loud and Three Kettles from their second step, Three Warm Things from its third and Something to Hold from its seventh. A Light That Answers and A Can of Oil are kept from their last step, for they have given a light by then.
 - **A step mixes the kinds:** talk, find, catch, solve, visit. No step asks for a particular coat without a sure way to get it, and no quest fragment that is fished up has odds without an end.
 - **Puzzles (decided):** mechanisms (pillars, mirrors, levers), riddles that turn on the hour or the weather, and hidden places with a small tell. The room decides what is solved, and a way once opened stays open for that player.
 - **Built (task 3.1).** Names, lines and numbers are proposals, in `packages/content/src/quests.ts`:
@@ -1888,6 +1891,8 @@ Together about a million: a toll, and rods stay the goal, at 1.6 to 14 million e
 
 **Proposed form:** each area's shrine accepts an offering of coins or specific fish. An offering can set the weather, skip to night or day, call a rare weather, or raise the boss meter. Each effect has a cooldown shared by the server, and the same effect cannot be stacked. The server announces who made the offering. Offerings are a main coin sink, and the buyer is seen as generous.
 
+**Proposed (task 5.85), and built:** a rare sky is everybody's until it is over. While a rainbow, an eclipse, falling stars or the northern lights last, whether they came by themselves or were wished for, no other weather, no dawn and no dusk can be bought; the shrine says so and for how many minutes. Another rare sky can still be paid for, and comes after.
+
 Prices must be set against real income data. Fisch cut some of its equivalent prices by about 97% after a year.
 
 ### Boats and gear
@@ -2088,6 +2093,12 @@ Why this fits: every fish has a reason to be kept, variants have somewhere to be
 
 - **A dropped connection loses whatever is on the line.** The fight does not pause and does not carry on without the player. The player's place, name and look are held for 20 seconds, and a browser that gets back in that time carries on as the same player.
 - **Reel presses may arrive up to 2 seconds late.** Later than that, the fish gets away and the player is told the connection fell behind. This covers ordinary phone connections; it also means a page that freezes for more than 2 seconds mid-fight, or is put in the background, loses the fish.
+
+**Proposed (task 5.85), and built:**
+
+- **Whoever comes back within a quarter of an hour is where they were,** after a new version of the server as after a closed page: on their feet where they stood, or at the helm of their boat as it lay. From a room or a hall they come out before its door, and off somebody else's boat, the Dawdler or the rafts, out of a fight or a trade, they stand at the nearest landing they know. After longer than that they start at home, until each big area has its bed (task 5.60).
+- **It is no short cut.** The mist, the cold and a shut door are to them what they are to anybody. Closing the page is no longer a free way home either: that is by boat, or "Ride home" at a landing.
+- **What a sea has filled together outlives a restart** for as long: Ithmere's meter, the lantern of Frostspire Reach and the lamps of Lanternquay. Of a full meter 98% are handed on, so that nothing wakes before anybody is there.
 
 **Decided (task 1.7):**
 
@@ -2367,12 +2378,14 @@ Full detail is in `docs/rendering.md`.
 
 - **A full player panel is always on screen,** top left: the player's name, level, an XP bar with numbers, coins, the rod in hand, how full the bag is, and the time of day. It costs more of a phone's screen than a smaller card would; the owner chose it for what it shows at a glance. The developer readout and key help show only in development.
 - **Pixel icon buttons** open the bag, the book, the quest book, the sea chart, chat and settings: square buttons drawn in the game's style, top right, clear of the thumbs. They are six since task 3.1; on a phone held upright they stand in two rows of three, which leaves the player panel its room.
-- **A Settings screen now,** kept in the browser: text size in whole steps, quality (automatic, low, medium, high), hold or toggle reeling, less flashing, the view at the helm and what the camera does at a new place. Volume came with the sounds in task 1.15.
+- **A Settings screen now,** kept in the browser: text size in whole steps, quality (automatic, low, medium, high), hold or toggle reeling, how much flashes and shakes, the view at the helm and what the camera does at a new place. Volume came with the sounds in task 1.15.
 - **The fishing display is polished, not redrawn.** The cast meter, bite mark, reel bar and catch card stay as they are and are checked and fixed on a phone; after a catch a short line shows how full the bag is. Proposed (task 2.9): walking or sailing off closes the card, and buttons that would lie over it wait until it is gone.
 
 ### Accessibility
 
 **Decided:** at launch. Rarity is shown by shape and label as well as colour. (Built with task 5.74: grey, green, blue, violet, orange and rose, each with a mark of its own from a dot to a star with a crown, wherever a caught fish is named. Nothing tells it before the card.) Options: text size, reduced flashing and screen shake, hold or toggle reeling, and separate volume controls.
+
+**Proposed (task 5.85), and built:** one switch, "Flashing and shaking", at the head of a group of its own in Settings, says what it calms: no flash, no shaking and no lightning, slow auras, and a bite mark that stays lit. Whoever has told their browser that they want less motion has it on from the start, until they choose otherwise.
 
 ### Controls
 

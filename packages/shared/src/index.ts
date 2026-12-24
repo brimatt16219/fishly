@@ -41,11 +41,13 @@ export {
   type BagRequest,
   type BagView,
   MOST_BAIT,
+  type RodRecord,
   readBagRequest,
   sellable,
   type Thing,
   type ThingKind,
   withinReach,
+  withLanded,
 } from './bag.ts';
 export {
   type BedStage,

@@ -182,6 +182,7 @@ describe('the fish bag', () => {
         },
       ],
       rods: ['driftwood-rod', 'lamplighter-rod'],
+      landedWith: {},
       baits: [],
       bait: null,
       bobbers: ['red-cap'],
