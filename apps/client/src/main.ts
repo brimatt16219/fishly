@@ -1984,36 +1984,37 @@ async function start(): Promise<void> {
   let weatherBefore: Weather | undefined;
   /** The plain tests of places to come. A page that players get has none of them either. */
   const placeTest =
-    playtest &&
-    new (await import('./placetest/PlaceTestShow')).PlaceTestShow({
-      hud: playtest.hud,
-      ownId: () => link.id,
-      ask: (request) => link.askPlace(request),
-      page: () => frameAt,
-      say: (words) => say(words),
-      play: (effect) => sound.play(effect),
-      splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
-      shake: (pixels, lasts) => {
-        if (!settings.lessFlashing) feel.shake(pixels, lasts);
-      },
-      isCalm: () => settings.lessFlashing,
-      ...{ character, player: player.position, rig, canvas: pipeline.canvas },
-      away: (isAway) => {
-        // Out there it is always a fair noon, so that one try is like the next.
-        if (isAway) {
-          stoodAt.copy(player.position);
-          weatherBefore = lookAs.weather;
-          lookAs.weather = 'clear';
-          views.held = placeTest?.wide;
-          loop.walk();
-          return;
-        }
-        player.position.copy(stoodAt);
-        isSetDown = true;
-        lookAs.weather = weatherBefore;
-        views.held = undefined;
-      },
-    });
+    import.meta.env.DEV && playtest
+      ? new (await import('./placetest/PlaceTestShow')).PlaceTestShow({
+          hud: playtest.hud,
+          ownId: () => link.id,
+          ask: (request) => link.askPlace(request),
+          page: () => frameAt,
+          say: (words) => say(words),
+          play: (effect) => sound.play(effect),
+          splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
+          shake: (pixels, lasts) => {
+            if (!settings.lessFlashing) feel.shake(pixels, lasts);
+          },
+          isCalm: () => settings.lessFlashing,
+          ...{ character, player: player.position, rig, canvas: pipeline.canvas },
+          away: (isAway) => {
+            // Out there it is always a fair noon, so that one try is like the next.
+            if (isAway) {
+              stoodAt.copy(player.position);
+              weatherBefore = lookAs.weather;
+              lookAs.weather = 'clear';
+              views.held = placeTest?.wide;
+              loop.walk();
+              return;
+            }
+            player.position.copy(stoodAt);
+            isSetDown = true;
+            lookAs.weather = weatherBefore;
+            views.held = undefined;
+          },
+        })
+      : undefined;
   /** The page's clock at the frame being made. */
   let frameAt = performance.now() / 1000;
   let wasBelow = false;
