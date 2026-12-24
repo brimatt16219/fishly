@@ -122,14 +122,14 @@ const WEAVE = {
 const FISH = {
   plain: art('#...###../##.#####./#########/##.#####./#...###..'),
   long: art('#......../##.#####./#########/##.#####./#........'),
-  round: art('...###.../.######../########./#########/########./.######../...###...'),
+  round: art('...####../#.######./#########/.########/#########/#.######./...####..'),
   finned: art('...##..../#...###../##.#####./#########/##.#####./#...###../....#....'),
 } as const;
 
 export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
   // ------------------------------------------------ Lanternquay: hardly dressed
   'driftwood-rod': {
-    rim: 's',
+    rim: 'B',
     track: 'N',
     rest: 'J',
     fill: 'l',
@@ -176,7 +176,7 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
 
   // ------------------------------------------------ Coral Steps: stone, coral, water
   'buttress-rod': {
-    rim: 's',
+    rim: 'H',
     track: 'E',
     rest: 'e',
     fill: 's',
@@ -190,7 +190,7 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
     crest: [art('sssssssssssss/HsswwwwwwwssH/.Hs.HsssH.sH./.HsH.....HsH./.Hs.......sH.')],
   },
   'stairwright-rod': {
-    rim: 'w',
+    rim: 'o',
     track: 'N',
     rest: 'J',
     fill: 'h',
@@ -208,7 +208,7 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
     ],
   },
   'wishribbon-rod': {
-    rim: 'p',
+    rim: 'P',
     track: 'z',
     rest: 'S',
     fill: 'p',
@@ -226,7 +226,7 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
     ],
   },
   'spillway-rod': {
-    rim: 't',
+    rim: 'T',
     track: 'X',
     rest: 'U',
     fill: 't',
@@ -267,7 +267,7 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
 
   // ------------------------------------------------ between the islands
   'derrick-rod': {
-    rim: 'b',
+    rim: 'B',
     track: 'Z',
     rest: 'c',
     fill: 'b',
@@ -285,7 +285,7 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
     ],
   },
   'mothwing-rod': {
-    rim: 'M',
+    rim: 'v',
     track: 'x',
     rest: 'q',
     fill: 'h',
@@ -319,7 +319,7 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
     ],
   },
   'slowcoach-rod': {
-    rim: 'l',
+    rim: 'L',
     track: 'Z',
     rest: 'c',
     fill: 'l',
@@ -339,7 +339,7 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
 
   // ------------------------------------------------ made at a workbench
   'bollard-rod': {
-    rim: 'b',
+    rim: 'B',
     track: 'E',
     rest: 'e',
     fill: 'b',
@@ -390,7 +390,7 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
     ],
   },
   'fourwater-rod': {
-    rim: 'g',
+    rim: 'G',
     track: 'N',
     rest: 'J',
     fill: 'Y',
@@ -410,7 +410,7 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
 
   // ------------------------------------------------ Mistmere Fen: dark wood and small lights
   'bogoak-rod': {
-    rim: 'a',
+    rim: 'A',
     track: 'E',
     rest: 'e',
     fill: 'a',
@@ -426,7 +426,7 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
     ],
   },
   'reedwhistle-rod': {
-    rim: 'l',
+    rim: 'L',
     track: 'X',
     rest: 'U',
     fill: 'l',
@@ -481,7 +481,7 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
     ],
   },
   'moonrake-rod': {
-    rim: 'M',
+    rim: 'v',
     track: 'x',
     rest: 'q',
     fill: 'M',
@@ -523,7 +523,7 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
     ],
   },
   'ithmere-rod': {
-    rim: 'g',
+    rim: 'G',
     track: 'K',
     rest: 'J',
     fill: 'M',
@@ -544,7 +544,7 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
     ],
   },
   'manyhands-rod': {
-    rim: 'b',
+    rim: 'B',
     track: 'Z',
     rest: 'c',
     fill: 'b',
@@ -582,7 +582,7 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
     ],
   },
   'pendulum-rod': {
-    rim: 'g',
+    rim: 'G',
     track: 'Z',
     rest: 'c',
     fill: 'h',
@@ -609,7 +609,7 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
     ],
   },
   'contrary-rod': {
-    rim: 'b',
+    rim: 'B',
     track: 'Z',
     rest: 'c',
     fill: 'l',
@@ -627,14 +627,14 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
     ],
   },
   'highflier-rod': {
-    rim: 'w',
+    rim: 'j',
     track: 'N',
     rest: 'J',
     fill: 'Y',
     grain: 'h',
     weave: WEAVE.slant,
     mark: 'i',
-    fish: art('....##.../..#####../.######.#/#########/.######.#/..#####../....##...'),
+    fish: art('...##..../..#####../#.######./#########/#.######./..#####../...##....'),
     cap: art(
       '..bB../..bB../r.bB.r/rrwwrr/r.bB.r/..bB../..bB../g.bB.g/ggwwgg/g.bB.g/..bB../..bB../T.bB.T/TTwwTT/T.bB.T/..bB..',
     ),
@@ -648,7 +648,7 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
     ],
   },
   'held-breath-rod': {
-    rim: 'G',
+    rim: 'B',
     track: 'z',
     rest: 'S',
     fill: 'o',
@@ -671,7 +671,7 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
 
   // ------------------------------------------------ Emberjaw Caldera: fire, brass and one breakfast
   'toothpick-rod': {
-    rim: 'b',
+    rim: 'B',
     track: 'Z',
     rest: 'c',
     fill: 'h',
@@ -713,7 +713,7 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
     ],
   },
   'longstraw-rod': {
-    rim: 'Y',
+    rim: 'G',
     track: 'Z',
     rest: 'c',
     fill: 'Y',
@@ -790,7 +790,7 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
     ],
   },
   'shinbone-rod': {
-    rim: 'h',
+    rim: 'H',
     track: 'z',
     rest: 'S',
     fill: 'h',

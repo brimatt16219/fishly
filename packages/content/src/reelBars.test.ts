@@ -48,6 +48,9 @@ describe('the reel bars of the rods', () => {
       expect(apart(mark, track)).toBeGreaterThanOrEqual(6);
       expect(apart(mark, rest)).toBeGreaterThanOrEqual(4);
       expect(apart(rim, track)).toBeGreaterThanOrEqual(2);
+      // The meter is one row between two of its frame.
+      expect(apart(rim, fill)).toBeGreaterThanOrEqual(1.2);
+      expect(apart(rim, mark)).toBeGreaterThanOrEqual(1.1);
       // The meter says by its colour which way it goes.
       expect([fill, grain]).not.toContain(mark);
     });
