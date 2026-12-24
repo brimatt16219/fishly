@@ -228,7 +228,8 @@ describe('an offering in the room', () => {
     }
     await here.saved();
     expect((await store.load(giver.id)).coins).toBe(20_000);
-    expect(here.room.state.weather).toBe('aurora');
+    // The sky is sent a moment after the word of it.
+    await until(() => here.room.state.weather === 'aurora');
     here.room.send(ROOM.clock, { hour: 9, weather: 'clear' });
     await until(() => here.room.state.weather === 'clear');
   }, 20_000);
