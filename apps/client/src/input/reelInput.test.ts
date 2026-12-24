@@ -40,6 +40,7 @@ describe('settings', () => {
       wideHelm: false,
       firstLanding: 'still',
       sightings: 'near',
+      rodBar: false,
       master: 0,
       effects: 4,
       ambience: 10,

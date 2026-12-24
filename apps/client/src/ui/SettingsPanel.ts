@@ -45,6 +45,10 @@ const REEL_CHOICES: Choice<Reeling>[] = [
   { value: 'hold', label: 'Hold' },
   { value: 'toggle', label: 'Tap on, tap off' },
 ];
+const BAR_CHOICES: Choice<boolean>[] = [
+  { value: true, label: 'As the rod' },
+  { value: false, label: 'Plain' },
+];
 const VOLUME_LABELS: Record<VolumeName, string> = {
   master: 'Volume',
   effects: 'Effects',
@@ -57,7 +61,7 @@ const FLASH_CHOICES: Choice<boolean>[] = [
 ];
 /** What Calm does, under its row. Every use of `lessFlashing` has to be in it. */
 const CALM_WORDS =
-  'Calm: nothing flashes or shakes, not even lightning. Auras move slowly, and the bite mark stays lit instead of blinking.';
+  'Calm: nothing flashes or shakes, not even lightning. Auras move slowly, the bite mark stays lit instead of blinking, and ornaments on the reel bar hold still.';
 
 const HELM_CHOICES: Choice<boolean>[] = [
   { value: true, label: 'Wide' },
@@ -246,6 +250,7 @@ export class SettingsPanel {
         this.render();
       }),
       row('Reeling', REEL_CHOICES, this.settings.reeling, (reeling) => change({ reeling })),
+      row('Reel bar', BAR_CHOICES, this.settings.rodBar, (rodBar) => change({ rodBar })),
       row('News of great fish', SIGHTING_CHOICES, this.settings.sightings, (sightings) =>
         change({ sightings }),
       ),

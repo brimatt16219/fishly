@@ -199,6 +199,14 @@ export { RAFTMARKET, RAFTMARKET_SPOTS } from './raftmarket.ts';
 export { RARITIES } from './rarities.ts';
 export { BENCH, KEY_THINGS, RECIPES } from './recipes.ts';
 export { REEL_RULES } from './reel.ts';
+export {
+  REEL_ART,
+  REEL_BARS,
+  REEL_PAINTS,
+  type ReelBar,
+  type ReelPaint,
+} from './reelBars.ts';
+export { ROD_PAINTS, type RodPaint } from './rodPaints.ts';
 export { RODS } from './rods.ts';
 export { RULES } from './rules.ts';
 export { OFF_CHART, ROOM_BELOW, SEA } from './sea.ts';

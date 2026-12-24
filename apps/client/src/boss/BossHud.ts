@@ -3,8 +3,9 @@ import type * as THREE from 'three/webgpu';
 import { countWords } from '../fen/BellCount';
 import { PALETTE } from '../ui/palette';
 import { paint, type Sprite } from '../ui/pixelArt';
+import { type BarDress, REEL_PALETTE } from '../ui/reelDress';
 import type { LinePicture } from './BossLine';
-import { drawFlames, drawLine, drawStir, drawStrength } from './drawLine';
+import { drawDressedLine, drawFlames, drawStir, drawStrength } from './drawLine';
 
 /** Widths in interface pixels: the reel bar's, and that of its strength. */
 const LINE_WIDEST = 128;
@@ -35,6 +36,8 @@ export class BossHud {
   private readonly stirWords = document.createElement('span');
   private readonly flames = new Map<string, { canvas: HTMLCanvasElement; lit: number }>();
   private readonly drawn = new Map<HTMLCanvasElement, string>();
+  /** What the rod in hand puts round the bar. */
+  dress: BarDress | undefined;
   private pixel = 3;
   private ratio = 1;
   private screenWidth = 0;
@@ -69,14 +72,19 @@ export class BossHud {
     return Math.max(60, Math.min(most, all - MARGIN * 2));
   }
 
-  private show(canvas: HTMLCanvasElement, key: string, draw: () => Sprite): void {
+  private show(
+    canvas: HTMLCanvasElement,
+    key: string,
+    draw: () => Sprite,
+    palette = PALETTE,
+  ): void {
     if (this.drawn.get(canvas) === key) return;
     this.drawn.set(canvas, key);
-    paint(canvas, draw(), PALETTE, this.pixel, this.ratio);
+    paint(canvas, draw(), palette, this.pixel, this.ratio);
   }
 
   /** The bar the player fights on, or nothing without a line out. `dark`: the Hollow Mask's. */
-  showLine(picture: LinePicture | undefined, dark: boolean): void {
+  showLine(picture: LinePicture | undefined, dark: boolean, seconds = 0): void {
     this.line.hidden = !picture;
     if (!picture) {
       this.drawn.delete(this.line);
@@ -87,9 +95,14 @@ export class BossHud {
     const { bar, mark, grip, inside, held, attacks, step } = picture;
     const moving = attacks.length > 0 ? Math.floor(step / 2) : 0;
     const key = [bar, picture.width, mark, grip].map((share) => Math.round(share * room));
-    this.show(this.line, [width, ...key, inside, held, dark, moving].join(' '), () =>
-      drawLine(width, picture, dark),
+    const { dress } = this;
+    this.show(
+      this.line,
+      [width, ...key, inside, held, dark, moving, dress?.key(seconds)].join(' '),
+      () => drawDressedLine(dress, seconds, width, picture, dark),
+      REEL_PALETTE,
     );
+    dress?.hang(this.line, this.pixel, this.ratio);
   }
 
   /** Its strength at the top of the screen, `top` CSS pixels down. */

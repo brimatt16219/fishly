@@ -611,7 +611,7 @@ export class HuntsShow {
   private lay(frame: HuntFrame, near: ReturnType<HuntsShow['nearest']>): void {
     const { hud } = this;
     const kind = near?.hunt.thing.kind ?? 'yawn';
-    hud.showLine(frame.covered ? undefined : this.line.picture(), kind);
+    hud.showLine(frame.covered ? undefined : this.line.picture(), kind, performance.now() / 1000);
     const isOver = near?.visit.mood === 'lands' || near?.visit.mood === 'leaves';
     const sees = near && near.away < SHOWS_WITHIN && frame.isOut && !frame.covered && !isOver;
     if (!sees) {

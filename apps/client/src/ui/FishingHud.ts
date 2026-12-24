@@ -1,7 +1,8 @@
 import { FONTS } from './fonts';
-import { BLUE, CREAM, DARK, GOLD, GREEN, LIFT, MUTED, NAVY, PALETTE, SHADE } from './palette';
+import { BLUE, CREAM, DARK, GOLD, LIFT, MUTED, NAVY, PALETTE, SHADE } from './palette';
 import { blank, fill, overlay, paint, type Sprite, stamp } from './pixelArt';
 import { drawText, measureText } from './pixelFont';
+import { BarDress, dressed, inksOf, PLAIN_INKS, REEL_PALETTE, weaveOver } from './reelDress';
 
 // Sizes in interface pixels.
 /** The reel bar is at most this wide, and never wider than the screen allows. */
@@ -12,9 +13,6 @@ const TRACK_HEIGHT = 13;
 const GAP = 2;
 const CHARGE_WIDTH = 44;
 const CHARGE_HEIGHT = 7;
-
-/** The fish marker, nose to the right. */
-const FISH = ['#...###..', '##.#####.', '#########', '##.#####.', '#...###..'] as const;
 
 /** Where a fish out of the water will come down: arrowheads from above and below. */
 const LANDING = [
@@ -50,11 +48,11 @@ function shape(rows: readonly string[], colour: number): Sprite {
   return stamp(blank(width, rows.length), rows, colour);
 }
 
-/** A box with a dark rim and a cream edge inside it. */
-function frame(width: number, height: number, inside: number): Sprite {
+/** A box with a dark rim and a pale edge inside it. */
+function frame(width: number, height: number, inside: number, edge = CREAM): Sprite {
   const sprite = blank(width, height);
   fill(sprite, 0, 0, width, height, DARK);
-  fill(sprite, 1, 1, width - 2, height - 2, CREAM);
+  fill(sprite, 1, 1, width - 2, height - 2, edge);
   fill(sprite, 2, 2, width - 4, height - 4, inside);
   return sprite;
 }
@@ -76,36 +74,39 @@ export interface ReelPicture {
   frost?: number;
 }
 
-/** The reel bar, in its own pixels: a progress meter over the track. */
-export function drawReel(width: number, picture: ReelPicture): Sprite {
+/** The reel bar, in its own pixels: a progress meter over the track. `inks`: as the rod in hand colours it. */
+export function drawReel(width: number, picture: ReelPicture, inks = PLAIN_INKS): Sprite {
+  const { rim, track, rest, mark } = inks;
+  const lit = inks.fill;
   const sprite = blank(width, METER_HEIGHT + GAP + TRACK_HEIGHT);
 
   // Progress: fills from the left. Landed when full, lost when empty.
-  overlay(sprite, frame(width, METER_HEIGHT, NAVY), 0, 0);
+  overlay(sprite, frame(width, METER_HEIGHT, track, rim), 0, 0);
   const room = width - 4;
   const filled = Math.round(Math.min(1, Math.max(0, picture.progress)) * room);
-  fill(sprite, 2, 2, filled, METER_HEIGHT - 4, picture.inside ? GREEN : GOLD);
+  fill(sprite, 2, 2, filled, METER_HEIGHT - 4, picture.inside ? lit : mark);
 
   // The track, the player's bar on it, and the fish.
   const top = METER_HEIGHT + GAP;
-  overlay(sprite, frame(width, TRACK_HEIGHT, NAVY), 0, top);
+  overlay(sprite, frame(width, TRACK_HEIGHT, track, rim), 0, top);
   const barWide = Math.max(3, Math.round(picture.barWidth * room));
   const barLeft = 2 + Math.round((picture.bar - picture.barWidth / 2) * room);
   const left = Math.min(Math.max(barLeft, 2), 2 + room - barWide);
-  fill(sprite, left, top + 2, barWide, TRACK_HEIGHT - 4, picture.inside ? GREEN : LIFT);
+  fill(sprite, left, top + 2, barWide, TRACK_HEIGHT - 4, picture.inside ? lit : rest);
+  if (picture.inside) weaveOver(sprite, inks, left, top + 2, barWide, TRACK_HEIGHT - 4);
   // Bright ends, so the bar's reach reads without colour.
   fill(sprite, left, top + 2, 1, TRACK_HEIGHT - 4, CREAM);
   fill(sprite, left + barWide - 1, top + 2, 1, TRACK_HEIGHT - 4, CREAM);
 
-  const plain = picture.inside ? DARK : GOLD;
-  const fish = shape(picture.inTheAir ? LANDING : FISH, picture.held ? CREAM : plain);
+  const plain = picture.inside ? DARK : mark;
+  const fish = shape(picture.inTheAir ? LANDING : inks.fish, picture.held ? CREAM : plain);
   const fishWide = fish.width;
   const centre = 2 + Math.round(Math.min(1, Math.max(0, picture.fish)) * (room - 1));
   const fishLeft = Math.min(Math.max(centre - Math.floor(fishWide / 2), 2), 2 + room - fishWide);
   const fishTop = top + Math.floor((TRACK_HEIGHT - fish.height) / 2);
   if (picture.struck) {
     fill(sprite, fishLeft - 1, fishTop - 1, fishWide + 2, fish.height + 2, CREAM);
-    fill(sprite, fishLeft, fishTop, fishWide, fish.height, picture.inside ? GREEN : NAVY);
+    fill(sprite, fishLeft, fishTop, fishWide, fish.height, picture.inside ? lit : track);
   }
   overlay(sprite, fish, fishLeft, fishTop);
   const { frost = 0 } = picture;
@@ -227,6 +228,8 @@ export function drawHookNow(bright: boolean, plated = false): Sprite {
  */
 export class FishingHud {
   readonly element = document.createElement('canvas');
+  /** How the rod in hand dresses the reel bar. */
+  readonly dress = new BarDress();
   /** The mark at the bite. */
   readonly mark = document.createElement('canvas');
   private pixel = 3;
@@ -237,7 +240,13 @@ export class FishingHud {
   private markBright: boolean | undefined;
   private markPlated = false;
   /** The bite mark stays lit instead of blinking, for players who want less flashing. */
-  steady = false;
+  get steady(): boolean {
+    return this.dress.calm;
+  }
+
+  set steady(calm: boolean) {
+    this.dress.calm = calm;
+  }
 
   constructor() {
     this.element.id = 'fishing';
@@ -298,12 +307,16 @@ export class FishingHud {
     this.mark.hidden = true;
   }
 
-  showReel(picture: ReelPicture): void {
+  /** `seconds` runs on, for an ornament that moves. */
+  showReel(picture: ReelPicture, seconds = 0): void {
+    const { bar } = this.dress;
+    const crest = this.dress.picture(seconds);
     const width = this.reelWidth;
     this.element.classList.remove('kite');
     const room = width - 4;
     const key = [
       'reel',
+      this.dress.key(seconds),
       width,
       Math.round(picture.bar * room),
       Math.round(picture.barWidth * room),
@@ -315,7 +328,11 @@ export class FishingHud {
       picture.held === true,
       Math.ceil((picture.frost ?? 0) * TRACK_HEIGHT),
     ].join(' ');
-    this.show(key, () => drawReel(width, picture));
+    this.show(key, () => {
+      const core = drawReel(width, picture, inksOf(bar));
+      return bar ? dressed(core, bar, crest) : core;
+    });
+    this.dress.hang(this.element, this.pixel, this.devicePixelRatio);
   }
 
   hide(): void {
@@ -328,6 +345,7 @@ export class FishingHud {
     this.element.hidden = false;
     if (key === this.drawn) return;
     this.drawn = key;
-    paint(this.element, draw(), PALETTE, this.pixel, this.devicePixelRatio);
+    this.element.style.marginBottom = '';
+    paint(this.element, draw(), REEL_PALETTE, this.pixel, this.devicePixelRatio);
   }
 }
