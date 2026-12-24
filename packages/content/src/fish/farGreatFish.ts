@@ -6,7 +6,7 @@ const DARK_EYE = 0x1a2028;
 export const FAR_GREAT_WATERS: readonly Habitat[] = [
   { id: 'bailiff', name: 'By the Empty Berth' },
   { id: 'house-that-left', name: 'Behind a lit window' },
-  { id: 'slowburn', name: 'In the Slowfire' },
+  { id: 'slowburn', name: 'Down his throat' },
   { id: 'long-drink', name: 'At the Steeped River' },
   { id: 'walking-light', name: 'Under the ice, going by' },
 ];

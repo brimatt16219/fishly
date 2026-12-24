@@ -165,6 +165,14 @@ describe('Slowburn', () => {
     expect(run.holds({ ...ROD, strength: 100 })).toBe(false);
   });
 
+  it('has an edge to throw from all along its way', () => {
+    const way = wayOf(hunt('slowburn'));
+    for (let along = 0; along < way.length; along += 3) {
+      const { x, z } = way.at(along);
+      expect(standing(x, z, 9)).toBeGreaterThan(15);
+    }
+  });
+
   it('is within a throw of both its anvils somewhere, and those can be stood at', () => {
     const way = wayOf(hunt('slowburn'));
     for (const [x, z] of thing.anvils) {
@@ -174,7 +182,8 @@ describe('Slowburn', () => {
         const at = way.at(along);
         near = Math.min(near, Math.hypot(at.x - x, at.z - z));
       }
-      expect(near).toBeLessThan(7);
+      // A few steps to the edge, and a throw.
+      expect(near).toBeLessThan(13);
     }
   });
 });

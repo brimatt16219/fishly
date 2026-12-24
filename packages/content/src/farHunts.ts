@@ -93,11 +93,11 @@ export const SLOWBURN: Hunt = {
   way: {
     corners: upAndDown(
       [
-        [537, -476.5],
-        [538.2, -471],
-        [538.6, -466.5],
-        [537.8, -462.8],
-        [536.2, -460.6],
+        [508, -459.5],
+        [512, -464.5],
+        [516.5, -470],
+        [521.5, -475],
+        [527, -479.5],
       ],
       0.4,
     ),
@@ -111,12 +111,12 @@ export const SLOWBURN: Hunt = {
   thing: {
     kind: 'crust',
     anvils: [
-      [531.46, -464.2],
+      [519.72, -456.14],
       [533.86, -470.28],
     ],
     reach: 1.9,
     strokes: 6,
-    glows: 20,
+    glows: 24,
     smith: 1.1,
   },
   body: [
@@ -127,14 +127,14 @@ export const SLOWBURN: Hunt = {
   ],
   reach: 1.6,
   words: {
-    where: 'The Caldera, the Slowfire',
-    news: 'Something is turning over in the Slowfire of Emberjaw Caldera, and going hard.',
+    where: 'The Caldera, his throat',
+    news: 'Something is turning over in the throat of Emberjaw Caldera, and going hard.',
     unknown: 'Something with a crust',
     near: 'Nothing holds in that crust. Strike the two anvils by turns, and cast as it glows!',
     weak: 'That rod would burn, or break. The anvils ask for none, and are paid for.',
     work: 'Strike',
     gone: 'The crust has closed for good. It has gone down to where it is warmer.',
-    landed: 'The last of the crust fell off, and the whole channel lit up.',
+    landed: 'The last of the crust fell off, and the whole of his throat lit up.',
     book: [
       'It is cold. That is all that is the matter with it.',
       'Two hammers by turns sound to it like somebody coming with coal.',
