@@ -5503,8 +5503,14 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         for (const other of this.seats.values()) {
           if (other.id === id) continue;
           // Chat's word of a rare catch keeps to chat's blocks; the fish itself is seen by all.
-          const told = news && !(seat && this.apart(seat, other));
-          this.clients.getById(other.id)?.send(ROOM.shown, told ? { ...shown, news: true } : shown);
+          const isApart = seat !== undefined && this.apart(seat, other);
+          const { call, daft } = sight.fish;
+          this.clients.getById(other.id)?.send(ROOM.shown, {
+            ...shown,
+            ...(news && !isApart && { news: true }),
+            ...(call !== undefined && !isApart && { call }),
+            ...(daft && { daft }),
+          });
         }
         // The fish is in the bag. Only now, after the reveal, may the bag show it.
         if (seat) {

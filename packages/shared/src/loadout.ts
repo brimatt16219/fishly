@@ -12,7 +12,7 @@ import type {
   TimeOfDay,
   WeatherKind,
 } from '@fishly/content';
-import { pageOf, RARITY_IDS } from '@fishly/content';
+import { FAMOUS, pageOf, RARITY_IDS } from '@fishly/content';
 import { type BookRecord, masteryTier } from './book.ts';
 
 /**
@@ -163,7 +163,15 @@ export function earnProgress(
         earn.species,
       );
     case 'coats':
-      return out(new Set(records.flatMap((record) => record.coats)).size, earn.coats);
+      // A famous fish is kept as a coat is, and is none.
+      return out(
+        new Set(
+          records.flatMap(({ coats }) =>
+            coats.filter((id) => !FAMOUS.some((one) => one.id === id)),
+          ),
+        ).size,
+        earn.coats,
+      );
     case 'chests':
       return out(deeds.chests ?? 0, earn.chests);
     // Handed over by the workbench, the stalls and the week, never by the book.

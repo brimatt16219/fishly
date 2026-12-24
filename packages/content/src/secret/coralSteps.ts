@@ -113,4 +113,10 @@ export const CORAL_STEPS_SECRETS: Readonly<Record<string, FishSecret>> = {
     prefers: { time: ['dawn'], season: ['autumn'], bait: ['eel-strip', 'glow-grub'] },
     fight: { behaviours: ['circler', 'thrasher', 'diver'], tempo: 0.65, stamina: 1 },
   },
+  barefoot: {
+    habitats: ['lagoon'],
+    share: 1,
+    prefers: { time: ['night'], weather: ['clear', 'fog'], bait: ['shore-shrimp'] },
+    fight: { behaviours: ['sulker', 'leaper', 'darter'], tempo: 0.6, stamina: 0.75 },
+  },
 };

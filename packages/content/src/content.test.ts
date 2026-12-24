@@ -59,7 +59,7 @@ describe('the shipped data', () => {
   });
 
   it('has twelve fish of the open sea on a page of their own, down to one Mythic', () => {
-    const sea = FISH.filter((species) => species.area === 'open-sea');
+    const sea = pageOf(FISH, 'open-sea');
     expect(sea).toHaveLength(12);
     expect(sea.filter((species) => species.rarity === 'mythic')).toHaveLength(1);
     const land = CONTENT.areas.filter((area) => area.levels);
@@ -357,6 +357,9 @@ describe('bait, charms and bobbers', () => {
           'last-ferry-home',
           'undelivered-morning',
           'what-they-asked-for',
+          'barefoot',
+          'somebody-home',
+          'ninth-wave',
         ])
           fish(content, mythic).rarity = 'legendary';
         at(content.charms, 'moth-jar').earn = { by: 'rarity', rarity: 'mythic' };

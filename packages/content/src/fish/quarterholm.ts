@@ -14,6 +14,7 @@ export const QUARTERHOLM_FISH: readonly FishSpecies[] = [
     area: 'far-isles',
     rarity: 'common',
     hint: 'Swims from snow to blossom and back, and calls it Tuesday.',
+    fact: 'Roach and bream spawn in the same weed, and now and then have young together.',
     weight: { min: 0.08, max: 0.6 },
     pricePerKg: 28.5,
     look: {
@@ -45,6 +46,7 @@ export const QUARTERHOLM_FISH: readonly FishSpecies[] = [
     area: 'far-isles',
     rarity: 'uncommon',
     hint: 'Shake it gently and everybody sneezes.',
+    fact: 'The wels catfish of Europe can grow longer than a person.',
     weight: { min: 0.3, max: 1.8 },
     pricePerKg: 23,
     look: {
@@ -124,6 +126,7 @@ export const QUARTERHOLM_FISH: readonly FishSpecies[] = [
     area: 'far-isles',
     rarity: 'uncommon',
     hint: 'Lies on its side in the shade. It is not dead. It minds.',
+    fact: 'On hot days there is less air in the water, and fish lie still to save it.',
     weight: { min: 0.4, max: 2.2 },
     pricePerKg: 18,
     look: {
@@ -213,6 +216,7 @@ export const QUARTERHOLM_FISH: readonly FishSpecies[] = [
     area: 'far-isles',
     rarity: 'uncommon',
     hint: 'Undefeated since last October.',
+    fact: 'Bumphead parrotfish butt the reef, and each other, with their foreheads.',
     weight: { min: 0.4, max: 2.2 },
     pricePerKg: 18,
     look: {
@@ -317,6 +321,7 @@ export const QUARTERHOLM_FISH: readonly FishSpecies[] = [
     area: 'far-isles',
     rarity: 'uncommon',
     hint: 'Its mother made it wear that. It has grown to like it.',
+    fact: 'Cod grunt to each other in the dark with a muscle on the swim bladder.',
     weight: { min: 0.3, max: 1.6 },
     pricePerKg: 26,
     look: {
@@ -351,6 +356,7 @@ export const QUARTERHOLM_FISH: readonly FishSpecies[] = [
     area: 'far-isles',
     rarity: 'epic',
     hint: 'All night long, with a very short day down one side.',
+    fact: 'A pike can go for weeks in winter on one good meal.',
     weight: { min: 3, max: 11 },
     pricePerKg: 37,
     look: {

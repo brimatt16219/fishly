@@ -167,6 +167,7 @@ export {
   readBossRequest,
 } from './boss/messages.ts';
 export { Stir } from './boss/stir.ts';
+export { type CallMoment, callKindOf, pickCall } from './calls.ts';
 export { castDistance, castLanding, castRulesWith, chargeAfter } from './cast.ts';
 export {
   type Catch,

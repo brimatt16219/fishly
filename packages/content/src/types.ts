@@ -800,6 +800,8 @@ export interface CatchRules {
     blessed: number;
     /** A clean catch multiplies every variant's chance by this. */
     clean: number;
+    /** The chance that one of a species with a famous fish is that one. Nothing changes it. */
+    famous: number;
     /**
      * Each ordinary coat's chance, by its id, and when it comes. A coat that
      * only a bait gives is not here.
@@ -1174,6 +1176,8 @@ export interface Coat {
   look: VariantLook;
   /** So rare that everyone on the island is told of a catch. */
   announce?: true;
+  /** It is no coat but the one fish of a species that has a name, and what the book says of it (`famous.ts`). */
+  famous?: { fish: string; story: string };
 }
 
 export interface VariantRules {

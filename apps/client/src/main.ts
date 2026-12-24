@@ -181,6 +181,7 @@ import { FAWN_CARD_MS, HartShow } from './boss/HartShow';
 import { IthmereShow } from './boss/IthmereShow';
 import { DreamShow } from './caldera/DreamShow';
 import { CALDERA_WATER, calderaPlace } from './caldera/look';
+import { callOut } from './calls/callOut';
 import { buildBlobShadow } from './character/BlobShadow';
 import { Bobbers } from './character/Bobbers';
 import { Character } from './character/Character';
@@ -903,6 +904,12 @@ async function start(): Promise<void> {
       splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
       levelUp: (x, y, z) => levelUpBurst(sparks, x, y, z),
       special: (x, y, z, colors, big) => specialBurst(sparks, x, y, z, colors, big),
+      called: (id, called, at) =>
+        callOut(chatPanel.isMuted(id) ? { daft: called.daft } : called, at, {
+          say: (words) => others.say(id, words, false),
+          sparks,
+          sound: (name) => sound.playAt(name, at.x, at.z),
+        }),
       auras,
       news: (id, words, about) => chatPanel.news(words, id, about),
       wonder: (id, rarity, name, whose) => {
@@ -5261,6 +5268,16 @@ async function start(): Promise<void> {
       }
     }
   };
+  /** The daft duck is on the hook, which says so. */
+  const hasDuck = (): boolean =>
+    BAITS.find(({ id }) => id === bagPanel.view?.bait)?.daft === 'squeaks';
+  /** The player calls out over their own fish. */
+  const callOutOwn = (fish: CaughtFish): void =>
+    callOut(fish, player.position, {
+      say: (words) => others.say(link.id ?? '', words, true),
+      sparks,
+      sound: (name) => sound.play(name),
+    });
   const say = (words: string, lasts = NOTE_SECONDS): void => {
     noteElement.textContent = words;
     noteElement.hidden = false;
@@ -5363,6 +5380,7 @@ async function start(): Promise<void> {
       bite: (tell, rarity) => {
         biteAt = seconds;
         sound.play('bite', { size: tell.splash });
+        if (hasDuck()) sound.play('squeak');
         const note = toldNote(rarity);
         if (rarity && note !== undefined) {
           sound.play('biteTold', { note });
@@ -5604,6 +5622,7 @@ async function start(): Promise<void> {
     // A bait on a kite only stops where it hangs.
     if (!line.isFlown) {
       sound.play(isLava(x, z) ? 'sizzle' : 'plunk');
+      if (hasDuck()) sound.play('squeak');
       ripple(x, z);
       splashes.burst(x, z, 7);
     }
@@ -5628,6 +5647,7 @@ async function start(): Promise<void> {
     feel.freeze(0.07);
     if (!settings.lessFlashing) feel.shake(1, 0.15);
     markSpecial(design.id, variant);
+    if (fresh) callOutOwn(fresh);
     const reveal = (): void => {
       const stamp = fresh && catchStamp(fresh);
       const goals = nextGoals();

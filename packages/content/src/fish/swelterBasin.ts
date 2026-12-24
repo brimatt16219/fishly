@@ -54,6 +54,7 @@ export const SWELTER_BASIN_FISH: readonly FishSpecies[] = [
     area: 'swelter',
     rarity: 'uncommon',
     hint: 'Up two shelves since spring. It is having a rest.',
+    fact: 'The climbing perch can walk over land on its gill covers, to find another pool.',
     weight: { min: 0.5, max: 3.4 },
     pricePerKg: 12.1,
     look: {
@@ -81,6 +82,7 @@ export const SWELTER_BASIN_FISH: readonly FishSpecies[] = [
     area: 'swelter',
     rarity: 'rare',
     hint: 'A snail with a pond on its back. There is a smaller one.',
+    fact: 'An apple snail has both a gill and a lung, for the water and for the air.',
     weight: { min: 3, max: 14 },
     pricePerKg: 10.1,
     look: {
@@ -184,6 +186,7 @@ export const SWELTER_BASIN_FISH: readonly FishSpecies[] = [
     area: 'swelter',
     rarity: 'rare',
     hint: 'Grew up in a jug, to the shape of the jug.',
+    fact: 'Swamp eels breathe air, and can live in damp mud with no water to swim in.',
     weight: { min: 2, max: 11 },
     pricePerKg: 13.4,
     look: {
@@ -226,6 +229,7 @@ export const SWELTER_BASIN_FISH: readonly FishSpecies[] = [
     area: 'swelter',
     rarity: 'rare',
     hint: 'Clear to the bottom, and will not say what year.',
+    fact: 'Glass squids are so clear that their eyes are the hardest part to hide.',
     weight: { min: 1, max: 6 },
     pricePerKg: 24.9,
     look: {
@@ -326,6 +330,7 @@ export const SWELTER_BASIN_FISH: readonly FishSpecies[] = [
     area: 'swelter',
     rarity: 'epic',
     hint: 'Smiles first. Then one sees how many there are.',
+    fact: 'An alligator gar has two rows of teeth above, and scales hard as armour.',
     weight: { min: 20, max: 95 },
     pricePerKg: 4.6,
     look: {
@@ -381,6 +386,7 @@ export const SWELTER_BASIN_FISH: readonly FishSpecies[] = [
     area: 'swelter',
     rarity: 'epic',
     hint: 'Older than its scales. It is on its fourth set.',
+    fact: 'The arapaima has to come up for air, and coughs as it does so.',
     weight: { min: 25, max: 120 },
     pricePerKg: 3.68,
     look: {

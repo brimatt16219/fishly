@@ -17,6 +17,7 @@ export const CINDERBLOOM_BEDS_FISH: readonly FishSpecies[] = [
     area: 'ember-isles',
     rarity: 'common',
     hint: 'Sweeps the bottom of the pool, and then sleeps in the heap.',
+    fact: 'Kuhli loaches bury themselves in sand up to the nose, and breathe quite well.',
     weight: { min: 0.1, max: 0.6 },
     pricePerKg: 26,
     look: {
@@ -57,6 +58,7 @@ export const CINDERBLOOM_BEDS_FISH: readonly FishSpecies[] = [
     area: 'ember-isles',
     rarity: 'uncommon',
     hint: 'Leaves everything it has been near a little yellow.',
+    fact: 'A John Dory is so thin that it all but vanishes when it faces one.',
     weight: { min: 0.3, max: 1.8 },
     pricePerKg: 22,
     look: {
@@ -118,6 +120,7 @@ export const CINDERBLOOM_BEDS_FISH: readonly FishSpecies[] = [
     area: 'ember-isles',
     rarity: 'epic',
     hint: 'Would like you to know that it picked them for you.',
+    fact: 'An axolotl can grow back its legs, its tail and even parts of its heart.',
     weight: { min: 1, max: 5 },
     pricePerKg: 86,
     look: {

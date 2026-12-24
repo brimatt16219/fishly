@@ -23,6 +23,7 @@ export const MISTMERE_FEN_FISH: readonly FishSpecies[] = [
     area: 'mistmere-fen',
     rarity: 'common',
     hint: 'Lives under the eaves. It knows what you said last night.',
+    fact: 'Some gobies know every pool by heart, and leap between them at low tide.',
     weight: { min: 0.01, max: 0.08 },
     pricePerKg: 236,
     look: {
@@ -52,6 +53,7 @@ export const MISTMERE_FEN_FISH: readonly FishSpecies[] = [
     area: 'mistmere-fen',
     rarity: 'common',
     hint: 'Most doormats do not blink.',
+    fact: 'A young sole has an eye on each side. One moves across as it learns to lie down.',
     weight: { min: 0.1, max: 0.9 },
     pricePerKg: 21,
     look: {
@@ -87,6 +89,7 @@ export const MISTMERE_FEN_FISH: readonly FishSpecies[] = [
     area: 'mistmere-fen',
     rarity: 'common',
     hint: 'Every roof here sheds a little. Some of it swims off.',
+    fact: 'The leafy seadragon only looks like weed. It swims by fins one can hardly see.',
     weight: { min: 0.02, max: 0.16 },
     pricePerKg: 118,
     look: {
@@ -120,6 +123,7 @@ export const MISTMERE_FEN_FISH: readonly FishSpecies[] = [
     area: 'mistmere-fen',
     rarity: 'common',
     hint: 'As big as it will ever be. After this it is just a frog.',
+    fact: "The paradoxical frog's tadpole is about three times as long as the frog.",
     weight: { min: 0.05, max: 0.4 },
     pricePerKg: 47,
     look: {
@@ -166,6 +170,7 @@ export const MISTMERE_FEN_FISH: readonly FishSpecies[] = [
     area: 'mistmere-fen',
     rarity: 'common',
     hint: 'Every kitchen here has one. None of them is a lid.',
+    fact: 'Some crabs hold half a shell over themselves all day long, as a lid.',
     weight: { min: 0.3, max: 1.6 },
     pricePerKg: 11,
     look: {
@@ -219,6 +224,7 @@ export const MISTMERE_FEN_FISH: readonly FishSpecies[] = [
     area: 'mistmere-fen',
     rarity: 'uncommon',
     hint: 'Swims upside down. The ceiling is where the crumbs are.',
+    fact: 'There is a catfish that swims upside down, and its belly is the dark side.',
     weight: { min: 0.3, max: 2.2 },
     pricePerKg: 20,
     look: {
@@ -259,6 +265,7 @@ export const MISTMERE_FEN_FISH: readonly FishSpecies[] = [
     area: 'mistmere-fen',
     rarity: 'uncommon',
     hint: 'Builds its chimney when it rains, and forgets the house.',
+    fact: 'Some crayfish build chimneys of mud over their burrows, a hand high.',
     weight: { min: 0.08, max: 0.5 },
     pricePerKg: 84,
     look: {
@@ -316,6 +323,7 @@ export const MISTMERE_FEN_FISH: readonly FishSpecies[] = [
     area: 'mistmere-fen',
     rarity: 'uncommon',
     hint: 'Two eyes for us. Two for whoever else is in the room.',
+    fact: 'The four-eyed fish has eyes in two halves: one for the air, one for the water.',
     weight: { min: 0.1, max: 0.7 },
     pricePerKg: 62,
     look: {
@@ -344,6 +352,7 @@ export const MISTMERE_FEN_FISH: readonly FishSpecies[] = [
     area: 'mistmere-fen',
     rarity: 'uncommon',
     hint: 'It knocks before it comes in. Few things here do.',
+    fact: 'The elephantnose fish finds its way in the dark by weak electric pulses.',
     weight: { min: 0.15, max: 1.1 },
     pricePerKg: 40,
     look: {
@@ -423,6 +432,7 @@ export const MISTMERE_FEN_FISH: readonly FishSpecies[] = [
     area: 'mistmere-fen',
     rarity: 'rare',
     hint: 'That noise under the stairs at night is only this.',
+    fact: 'Drum fish and croakers hum by shaking their swim bladders. Whole bays drone.',
     weight: { min: 8, max: 60 },
     pricePerKg: 2.6,
     look: {
@@ -477,6 +487,7 @@ export const MISTMERE_FEN_FISH: readonly FishSpecies[] = [
     area: 'mistmere-fen',
     rarity: 'rare',
     hint: 'Pull one and something rings, a long way down.',
+    fact: 'Gouramis feel their way with two long threads, which can taste as well.',
     weight: { min: 0.4, max: 2.6 },
     pricePerKg: 59,
     look: {
@@ -562,6 +573,7 @@ export const MISTMERE_FEN_FISH: readonly FishSpecies[] = [
     area: 'mistmere-fen',
     rarity: 'epic',
     hint: 'It is the pilgrim and the shrine, and in no hurry.',
+    fact: 'A snail can shut its door and sleep through months of dry weather.',
     weight: { min: 2, max: 14 },
     pricePerKg: 34,
     look: {
@@ -668,6 +680,7 @@ export const MISTMERE_FEN_FISH: readonly FishSpecies[] = [
     area: 'mistmere-fen',
     rarity: 'legendary',
     hint: 'He rowed your grandfather across in fog. He kept the oar.',
+    fact: 'A paddlefish finds its food with its snout, which feels faint electricity.',
     weight: { min: 50, max: 220 },
     pricePerKg: 7.1,
     look: {
@@ -727,6 +740,7 @@ export const MISTMERE_FEN_FISH: readonly FishSpecies[] = [
     area: 'mistmere-fen',
     rarity: 'mythic',
     hint: 'There were two bells. It swallowed the other one.',
+    fact: 'A bullfrog that calls at night can be heard from more than a kilometre away.',
     weight: { min: 1200, max: 3200 },
     pricePerKg: 2.5,
     look: {
@@ -784,6 +798,54 @@ export const MISTMERE_FEN_FISH: readonly FishSpecies[] = [
           bend: 20,
         },
       ],
+    },
+  },
+  // ---- Secret. No part of the page.
+  {
+    id: 'somebody-home',
+    name: 'Somebody Home',
+    area: 'mistmere-fen',
+    rarity: 'secret',
+    hint: 'There is one chimney down there that still smokes.',
+    fact: 'On the deep sea floor stand chimneys that smoke: hot springs, black with metal.',
+    weight: { min: 5, max: 9.5 },
+    pricePerKg: 1_750,
+    look: {
+      // Smoke, going up: thin and lit where it leaves the hearth, and wide and loose at the head.
+      length: 1.75,
+      depth: 0.17,
+      girth: 0.9,
+      peak: 0.18,
+      snout: 0.9,
+      stalk: 0.16,
+      belly: 0.5,
+      spine: [
+        [0.16, 0.5],
+        [-0.06, 0.44],
+        [-0.13, 0.32],
+        [0.02, 0.22],
+        [0.12, 0.1],
+        [0.04, -0.02],
+        [-0.08, -0.12],
+        [-0.04, -0.26],
+        [0.03, -0.38],
+        [0, -0.5],
+      ],
+      tail: { shape: 'point', length: 0.05, spread: 0.03, edge: 0xffb050 },
+      dorsal: { shape: 'streamer', from: 0.05, to: 0.7, height: 0.06, edge: 0xffffff },
+      anal: { shape: 'low', from: 0.1, to: 0.7, height: 0.03 },
+      pectoral: 0.05,
+      pelvic: 0,
+      eye: 0.24,
+      colors: { back: 0x8a92a4, side: 0xc4ccd8, belly: 0xe8ecf2, fin: 0xd8dee8, eye: 0xffc860 },
+      pattern: { kind: 'none', color: 0xffffff, amount: 0 },
+      marks: [
+        { color: 0xffe0a0, from: 0.82, to: 0.9, glows: true },
+        { color: 0xffa84a, from: 0.9, to: 0.96, glows: true },
+        { color: 0xe8602a, from: 0.96, to: 1, glows: true },
+      ],
+      seeThrough: 0.34,
+      swim: 'still',
     },
   },
 ];

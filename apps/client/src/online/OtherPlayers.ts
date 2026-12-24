@@ -168,6 +168,8 @@ export interface OthersWorld {
   makeKite?: () => KiteRig;
   /** What their rods and bobbers give off is thrown in here. */
   sparks: Sparks;
+  /** Their fish is up: what they call out over it, and the scene a daft bait makes of it. */
+  called?(playerId: string, shown: Shown, at: THREE.Vector3): void;
   /** Where the light round special fish is drawn. */
   auras: WorldAuras;
   /** Whether a player inside this hall, or out in the world if empty, can be seen from where this one is. */
@@ -379,6 +381,7 @@ class Other {
     const held = this.held;
     if (held && held.left === undefined) {
       held.left = held.shown.seconds ?? holdSeconds(held.shown.fishId, held.shown);
+      this.world.called?.(held.shown.playerId, held.shown, this.character.root.position);
     }
   }
 

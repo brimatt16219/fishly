@@ -32,6 +32,7 @@ import {
   masteryTier,
   mayCastInto,
   pageFinished,
+  pickCall,
   quickReels,
   type ReelResult,
   type ReelSetup,
@@ -303,6 +304,8 @@ export class FishingHost {
   /** Catches of each species since its last Shiny one, by fish id. */
   private readonly sinceShiny = new Map<string, number>();
   /** Clean catches in a row, for gear that lives by them. */
+  /** What was called out last, so that it is not said twice running. */
+  private call: number | undefined;
   private run = 0;
   private hooked: Hooked | undefined;
   private fighting: Fighting | undefined;
@@ -716,8 +719,18 @@ export class FishingHost {
     const drops = since ? rollDrops(content, at, since(), seed) : [];
     const found = drops.flatMap((drop) => (drop.found ? drop.id : []));
     const gold = slagOf(content.rules, water.liquid ?? 'water', seed);
+    const species = content.fish.find(({ id }) => id === fish.fishId);
+    const { daft } = worn.bait ?? {};
+    const { liquid } = water;
+    const landed = { ...first, ...(other && { second: other }) };
+    const call =
+      species &&
+      pickCall(species, landed, { time, weather, liquid, daft }, content.variants, seed, this.call);
+    this.call = call ?? this.call;
     const caught: CaughtFish = {
       ...first,
+      ...(call !== undefined && { call }),
+      ...(daft && { daft }),
       ...(gold > 0 && { gold }),
       ...(found.length > 0 && { found }),
       ...(other && { second: other }),
@@ -761,6 +774,7 @@ export class FishingHost {
     const rolled = rollVariant(
       content,
       {
+        fishId: fish.fishId,
         area: water.area,
         time: water.time,
         weather: water.weather,

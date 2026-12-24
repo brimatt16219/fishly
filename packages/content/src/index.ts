@@ -80,6 +80,16 @@ export {
   type RingMark,
 } from './bosses.ts';
 export { SLEEPER } from './caldera.ts';
+export {
+  CALL_EVENTS,
+  CALL_KINDS,
+  CALL_TIERS,
+  CALLS,
+  type Call,
+  type CallEvent,
+  type CallKind,
+  type CallTier,
+} from './calls.ts';
 export { CAST_RULES } from './cast.ts';
 export { CHARMS } from './charms.ts';
 export { BEDS } from './cinderbloom.ts';
@@ -90,6 +100,7 @@ export { DREAMS } from './dreams.ts';
 export type * from './dreamTypes.ts';
 export type * from './emberTypes.ts';
 export { ENCHANTS } from './enchants.ts';
+export { FAMOUS } from './famous.ts';
 export type * from './farTypes.ts';
 export { SHADOW_KINDS } from './farTypes.ts';
 export { FLIGHT_ROOMS, FLIGHTS, flightOver } from './flights.ts';

@@ -111,14 +111,24 @@ export function looksCaught(entry: BookEntry): FishVariant[] {
 function variantLines(entry: BookEntry): string[] {
   const { shiny, coats } = VARIANTS;
   const left = Math.max(1, shiny.guarantee - entry.sinceShiny);
-  const found = coats.filter((coat) => entry.coats.includes(coat.id)).map((coat) => coat.name);
+  const ordinary = coats.filter(({ famous }) => !famous);
+  const found = ordinary.filter((coat) => entry.coats.includes(coat.id)).map((coat) => coat.name);
   return [
     `Shiny: ${entry.shiny ? 'caught' : 'not yet'}   Blessed: ${entry.blessed ? 'caught' : 'not yet'}`,
     `Shiny is 1 in ${Math.round(1 / shiny.chance)}, and certain ${
       left === 1 ? 'on the next one' : `within ${left} more`
     }`,
-    `Coats: ${found.length} of ${coats.length}${found.length > 0 ? `. ${found.join(', ')}` : ''}`,
+    `Coats: ${found.length} of ${ordinary.length}${found.length > 0 ? `. ${found.join(', ')}` : ''}`,
   ];
+}
+
+/** The one of its kind that has a name: that there is one, or who it is, once it has been caught. */
+export function famousLines({ fishId, coats }: BookEntry): string[] {
+  const one = VARIANTS.coats.find(({ famous }) => famous?.fish === fishId);
+  if (!one?.famous) return [];
+  return coats.includes(one.id)
+    ? [`You have met ${one.name}, the famous one. ${one.famous.story}`]
+    : ['One of them is famous. You will know it when you have it.'];
 }
 
 /** The names of the listed ids, in the order of the game data. */
@@ -186,6 +196,7 @@ export function entryLines(entry: BookEntry): string[] {
     ...carriedWords(entry.fishId),
     `Giant: ${entry.giant ? 'caught' : 'not yet'}   Tiny: ${entry.tiny ? 'caught' : 'not yet'}`,
     ...variantLines(entry),
+    ...famousLines(entry),
     entry.nextTier === undefined
       ? `Mastery ${entry.tier} of ${mastery.length}, the highest`
       : `Mastery ${entry.tier} of ${mastery.length}. Next at ${entry.nextTier.toLocaleString('en-GB')} caught`,

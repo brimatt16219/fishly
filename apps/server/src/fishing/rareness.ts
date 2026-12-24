@@ -19,7 +19,8 @@ export function coatOdds(content: Content): ReadonlyMap<string, number> {
   ];
   const { coats } = content.rules.variants;
   return new Map(
-    content.variants.coats.map(({ id }) => {
+    content.variants.coats.map(({ id, famous }) => {
+      if (famous) return [id, content.rules.variants.famous];
       const chance = coats[id]?.chance ?? given.find((coat) => coat?.id === id)?.chance;
       if (!chance) throw new Error(`Nothing says how often a fish wears the coat ${id}`);
       return [id, chance];

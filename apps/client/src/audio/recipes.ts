@@ -2,6 +2,7 @@ import { type BellowsEffect, bellowsRecipes } from './bellowsRecipes';
 import { type BirdEffect, birdRecipes } from './birdRecipes';
 import { type BossEffect, bossRecipes } from './bossRecipes';
 import { type CalderaEffect, calderaRecipes } from './calderaRecipes';
+import { type CallEffect, callRecipes } from './callRecipes';
 import { type EmberEffect, emberRecipes } from './emberRecipes';
 import { type HuntSound, huntRecipes } from './huntRecipes';
 import { type InsideEffect, insideRecipes } from './insideRecipes';
@@ -203,7 +204,8 @@ export type Effect =
   | SwelterEffect
   | QuarterEffect
   | WanderEffect
-  | RarityEffect;
+  | RarityEffect
+  | CallEffect;
 
 export interface EffectOptions {
   /** Bigger is a bigger fish or a harder throw: 1 to 3. */
@@ -745,6 +747,7 @@ const RECIPES: Record<Effect, Recipe> = {
   ...quarterRecipes(tone, hiss),
   ...wanderRecipes(tone, hiss),
   ...rarityRecipes(tone, hiss),
+  ...callRecipes(tone, hiss),
   ...worksRecipes(tone, hiss),
 };
 

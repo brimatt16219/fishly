@@ -1010,7 +1010,7 @@ function checkBook({ book, rarities, rules }: Content, problems: string[]): void
 const LONGEST_COAT = 12;
 
 function checkVariants(
-  { variants, rules, baits, charms, weather, areas, rods, enchants }: Content,
+  { fish, variants, rules, baits, charms, weather, areas, rods, enchants }: Content,
   problems: string[],
 ): void {
   const most = rules.mostSaleMultiplier;
@@ -1031,6 +1031,7 @@ function checkVariants(
   price(all, 'blessed.price', blessed.price);
   share(all, 'shiny.chance', shiny.chance);
   share(all, 'blessed chance', odds.blessed);
+  share(all, 'famous', odds.famous);
   all.whole('shiny.guarantee', shiny.guarantee, 2, 100_000);
   if (!(odds.clean >= 1 && odds.clean <= 2)) {
     all.fail(`clean is ${odds.clean} but must be from 1 to 2: a small boost.`);
@@ -1050,7 +1051,15 @@ function checkVariants(
     price(entry, 'price', coat.price);
     checkVariantLook(entry, coat.look);
     const chance = odds.coats[coat.id];
-    if (!chance) {
+    if (coat.famous) {
+      const { fish: id, story } = coat.famous;
+      if (!fish.some((one) => one.id === id)) entry.fail(`${show(id)} is not a fish.`);
+      entry.text('story', story, LONGEST_DESCRIPTION);
+      if (chance) entry.fail('it is a famous fish, so it has no odds as a coat.');
+      if (coats.some((one) => one !== coat && one.famous?.fish === id)) {
+        entry.fail(`${show(id)} has another famous fish.`);
+      }
+    } else if (!chance) {
       const given = [...baits, ...rods, ...enchants.map(({ gives }) => gives)];
       if (!given.some((gear) => gear.coat?.id === coat.id)) {
         entry.fail('has no odds, and no bait, rod or enchant gives it.');

@@ -1,4 +1,4 @@
-import type { OutlineId, RarityId, Season, Weather } from '@fishly/content';
+import type { DaftId, OutlineId, RarityId, Season, Weather } from '@fishly/content';
 import type { Tell } from './bite.ts';
 import type { PlaceChoice } from './placetest/messages.ts';
 import type { TowChoice } from './playtest/messages.ts';
@@ -50,6 +50,9 @@ export interface CaughtFish extends FishVariant {
   found?: string[];
   /** A second fish that the gear brought up with it. */
   second?: CaughtFish;
+  /** What its catcher calls out, by its number in `CALLS`, and the daft bait it came for, if one. */
+  call?: number;
+  daft?: DaftId;
 }
 
 /** Where the player stands after a catch. */
@@ -338,4 +341,7 @@ export interface Shown extends FishVariant {
   seconds?: number;
   /** Who caught it, if it was somebody else. */
   catcher?: string;
+  /** What they call out over it, and the daft bait it came for. Never to somebody who has blocked them. */
+  call?: number;
+  daft?: DaftId;
 }

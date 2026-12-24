@@ -57,6 +57,7 @@ export const KITEHOOK_BLUFF_FISH: readonly FishSpecies[] = [
     area: 'ember-isles',
     rarity: 'uncommon',
     hint: 'Dorcas has pegged it out by mistake. It did not mind.',
+    fact: "Skates' egg cases wash up on beaches. People call them mermaids' purses.",
     weight: { min: 2, max: 12 },
     pricePerKg: 3.4,
     look: {
@@ -105,6 +106,7 @@ export const KITEHOOK_BLUFF_FISH: readonly FishSpecies[] = [
     area: 'ember-isles',
     rarity: 'rare',
     hint: 'It has a cloud of its own, on a stick, and fishes with it.',
+    fact: "The anglerfish's lamp is lit by living bacteria that it carries.",
     weight: { min: 1.5, max: 7 },
     pricePerKg: 20.5,
     look: {
@@ -155,6 +157,7 @@ export const KITEHOOK_BLUFF_FISH: readonly FishSpecies[] = [
     area: 'ember-isles',
     rarity: 'common',
     hint: 'One of them does not make a summer. Forty make a noise.',
+    fact: 'Swallows drink on the wing, by skimming a pond with their beaks open.',
     weight: { min: 0.1, max: 0.7 },
     pricePerKg: 23.5,
     look: {
@@ -227,6 +230,7 @@ export const KITEHOOK_BLUFF_FISH: readonly FishSpecies[] = [
     area: 'ember-isles',
     rarity: 'epic',
     hint: 'Blow on it and make a wish. It is making one about you.',
+    fact: 'One small jellyfish can turn back into its young form and begin again.',
     weight: { min: 1, max: 6 },
     pricePerKg: 75,
     look: {
@@ -316,6 +320,7 @@ export const KITEHOOK_BLUFF_FISH: readonly FishSpecies[] = [
     area: 'ember-isles',
     rarity: 'epic',
     hint: 'All mane, and always a day ahead of the rain.',
+    fact: "A seahorse's tail is square, and grips better for it.",
     weight: { min: 0.5, max: 3 },
     pricePerKg: 148,
     look: {
@@ -392,6 +397,7 @@ export const KITEHOOK_BLUFF_FISH: readonly FishSpecies[] = [
     area: 'ember-isles',
     rarity: 'legendary',
     hint: 'By evening it will be the size of a county.',
+    fact: 'An ordinary fair weather cloud weighs hundreds of tons.',
     weight: { min: 40, max: 220 },
     pricePerKg: 7.4,
     look: {
