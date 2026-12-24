@@ -2,6 +2,8 @@
 
 Research for the owner's request of 21 December 2026: "really cool effects", with libraries, tools, skills, MCP servers, techniques, and a look at the effects already in the game. Library versions were read from npm on that day. Links are the sources; anything not confirmed is said so.
 
+**Corrected on 24 December 2026:** section 5 advises dots in place of blending for everything see-through. That is right only for small sparks and close tones; `pixel-effects.md` has the rule.
+
 ## 1. What the game has now
 
 The scene and its light are well developed. What is missing is feedback when something happens.
