@@ -11,20 +11,25 @@ import {
   wayDown,
   whyNotSaw,
 } from '@fishly/shared';
+import { abs, fract, max, mix, step, uniform, uv, vec3 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import type { BossEffect } from '../audio/bossRecipes';
+import { bayerThreshold } from '../effects/dither';
 import type { PlaceLook } from '../fen/look';
 import { reachShare } from '../frostspire/look';
 import { PALETTE, type Paint } from '../models/palette';
+import { glows } from '../render/glow';
 import { type BossFrame, type BossHooks, BossShow, type MarkSounds } from './BossShow';
 import { ENDS, HART_PACK, Hart } from './Hart';
 import { HartFloor } from './HartFloor';
 import { HartUnder } from './HartUnder';
 import { HART_ART } from './hartArt';
 import { IceMarks } from './IceMarks';
-import { lanePaint, strip } from './Marks';
+import { strip } from './Marks';
 import { ease } from './spine';
 import type { BossView, SerpentMood } from './view';
+
+type Scalar = THREE.UniformNode<'float', number>;
 
 const { arena, hole } = ORROWEN;
 /** Metres from the lake within which any of it is drawn, and at which its models are sent for. */
@@ -37,6 +42,8 @@ const RISES = { from: 3.4, up: 4.4, down: 8.2, gone: 9.4 } as const;
 /** Seconds its antlers stand where it burst up. */
 const BURST = 1.7;
 const TINES_SECONDS = 1.1;
+/** The hour of the sky over the fight. */
+const EVENING = 20.4;
 
 const SOUNDS: MarkSounds = {
   circle: { warns: 'hartGroans', before: 1.3, lands: 'hartTines' },
@@ -77,6 +84,7 @@ export class HartShow extends BossShow {
   readonly marks: IceMarks;
   /** The snow over whatever it swims under, as this page has rubbed it clear; nothing keeps it but the room. */
   private readonly look: THREE.Mesh;
+  private readonly looks = { long: uniform(1), seconds: uniform(0) };
   private readonly tines: { model: THREE.Group; at: number }[] = [];
   private eyes: { on: string; until: number } | undefined;
   private seen: { until: number; x: number; z: number; own: boolean } | undefined;
@@ -119,7 +127,7 @@ export class HartShow extends BossShow {
       spray: (x, z, count, speed, gold) => this.spray(x, z, count, speed, gold ? GOLD : ICE),
     });
     this.marks = new IceMarks(this.landed);
-    this.look = new THREE.Mesh(strip(0.34, 1.2, 1), lanePaint(this.floor.shine as never));
+    this.look = new THREE.Mesh(strip(0.42, 0, 1), gazePaint(this.looks));
     this.look.visible = false;
     this.look.renderOrder = 4;
     this.look.frustumCulled = false;
@@ -217,6 +225,16 @@ export class HartShow extends BossShow {
     return this.isFighting && this.mood !== 'called';
   }
 
+  /**
+   * The hour that the sky shows over the fight, whatever the clock says: evening
+   * comes with it, so that its light is what one sees by, and day comes back as it goes.
+   */
+  skyHour(real: number): number | undefined {
+    if (this.lean < 0.01) return undefined;
+    const off = ((EVENING - real + 36) % 24) - 12;
+    return (real + off * ease(this.lean) + 24) % 24;
+  }
+
   /** Whether its light warms the lake and the road to it. */
   get warms(): boolean {
     return this.mood !== 'asleep';
@@ -295,6 +313,12 @@ export class HartShow extends BossShow {
   protected override heart(out: THREE.Vector3): THREE.Vector3 {
     if (this.stands) return out.set(arena.x, 3.4, arena.z);
     return out.set(this.under.at.x, 0.4, this.under.at.y);
+  }
+
+  /** Along the cage of the ribs, from one end or the other, so that none of them stands before the floor. */
+  protected override ahead({ x, z }: { x: number; z: number }): { x: number; z: number } {
+    const side = x + z < 0 ? -1 : 1;
+    return { x: side, z: side };
   }
 
   protected override shakes({ kind }: Mark): number {
@@ -396,7 +420,7 @@ export class HartShow extends BossShow {
 
   protected draw(frame: BossFrame, since: number): void {
     const { now, delta, player, calm, facing, camera } = frame;
-    const { view, mood, phase } = this;
+    const { view, mood } = this;
     this.ownId = frame.ownId;
     this.player = { x: player.x, z: player.z, facing };
     this.near = Math.hypot(player.x - arena.x, player.z - arena.z) < NEAR;
@@ -504,12 +528,25 @@ export class HartShow extends BossShow {
         this.hooks.playAt('hartBursts', arena.x, arena.z);
         if (!this.calm && this.inside) this.hooks.feel().shake(3, 0.5);
       }
-      return { x: arena.x, z: arena.z, up, turn: Math.PI / 4 + Math.sin(since * 1.4) * 0.3 };
+      // First only the wood of it, and then its whole head, which looks about.
+      const more = ease((since - 5) / 1.1) * (1 - ease((since - RISES.down) / 0.8));
+      const turn = this.toCamera + Math.sin((since - 5) * 1.5) * 0.42 * more;
+      return { x: arena.x, z: arena.z, up: up + more * 0.34, turn, size: 1.3 };
     }
     if (!this.crown) return undefined;
     const t = now - this.crown.at;
     const up = ease(t / 0.16) * (1 - ease((t - BURST + 0.5) / 0.5));
-    return { ...this.crown, up: up * 0.9 };
+    return {
+      ...this.crown,
+      turn: this.toCamera + (this.crown.turn % 2 ? 0.3 : -0.3),
+      up: up * 0.9,
+    };
+  }
+
+  /** The way that looks out of the picture. */
+  private get toCamera(): number {
+    const { x, y } = this.floor.behind.value;
+    return Math.atan2(-x, -y);
   }
 
   private stabs(now: number): void {
@@ -535,7 +572,8 @@ export class HartShow extends BossShow {
     this.look.position.set(x, arena.y + 0.09, z);
     this.look.rotation.y = Math.atan2(on.x - x, on.z - z);
     this.look.scale.z = Math.max(1, long);
-    Object.assign(this.look.userData, { fill: 1, lands: 0, wide: 0.68, deep: 2.2 });
+    this.looks.long.value = this.look.scale.z;
+    this.looks.seconds.value = now;
   }
 
   private saws(now: number): void {
@@ -619,6 +657,24 @@ export class HartShow extends BossShow {
   }
 }
 
+/** Its gaze: a strip of its own light on the floor, with darts that run along it to whoever it looks at. */
+function gazePaint({ long, seconds }: { long: Scalar; seconds: Scalar }): THREE.Material {
+  const material = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false });
+  material.side = THREE.DoubleSide;
+  material.fog = false;
+  const across = abs(uv().x).div(0.42);
+  const along = uv().y.mul(long);
+  const darts = step(fract(along.add(across.mul(0.5)).mul(0.5).sub(seconds.mul(1.9))), 0.34);
+  const edge = step(0.72, across);
+  const shown = max(edge, darts);
+  const gold = new THREE.Color(PALETTE.lantern);
+  const colour = mix(vec3(gold.r, gold.g, gold.b), vec3(1, 1, 0.94), darts);
+  material.colorNode = colour;
+  material.maskNode = max(shown, 0.3).greaterThan(bayerThreshold());
+  glows(material, colour.mul(shown).mul(0.4));
+  return material;
+}
+
 const hex = (value: number): [number, number, number] => [
   ((value >> 16) & 255) / 255,
   ((value >> 8) & 255) / 255,
@@ -627,7 +683,7 @@ const hex = (value: number): [number, number, number] => [
 const LOOKS: readonly Partial<PlaceLook>[] = [
   {
     light: 0.72,
-    ambient: 1.14,
+    ambient: 1.4,
     tint: [0.86, 0.98, 1.12],
     sky: hex(0x6a9ade),
     skyShare: 0.7,
@@ -637,7 +693,7 @@ const LOOKS: readonly Partial<PlaceLook>[] = [
   },
   {
     light: 0.7,
-    ambient: 1.2,
+    ambient: 1.45,
     tint: [0.95, 0.95, 1.12],
     sky: hex(0x9a98e0),
     skyShare: 0.7,
@@ -647,7 +703,7 @@ const LOOKS: readonly Partial<PlaceLook>[] = [
   },
   {
     light: 0.74,
-    ambient: 1.24,
+    ambient: 1.45,
     tint: [0.95, 1.04, 1.03],
     sky: hex(0x62d0ae),
     skyShare: 0.62,

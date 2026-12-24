@@ -1767,7 +1767,7 @@ Proposed (task 5.19): the first of the four late areas, and the example for the 
 | The Arm       | violet snow          | pale blue marrow      | Three shelves one climbs from side to side, his arm in three lengths, his sleeve, his watch and his scarf. Cold, grade 2                      |
 | The Hand      | ice as dark as night | gold                  | Always an hour after sunset. A pool of melted sky under bent fingers, and the lantern. Cold, grade 2                                          |
 
-**The deed that is only there: rub, look, saw, wait.** The lake is under snow. Whoever walks and rubs clears a window, which everybody sees, and which snows over after about three minutes. Under it swim outlines: slivers, broad ones, and now and then a pane that goes dark. One saws a hole near what one would like, in two seconds, and the light that falls through it draws what is nearest. A hole is good for six fish. Nobody can cast without one. No fish is rolled for an outline before the bite, so there is none to leak. In the middle of the lake lies something with antlers that never comes to a hole: Orrowen, the boss of task 5.20.
+**The deed that is only there: rub, look, saw, wait.** The lake is under snow. Whoever walks and rubs clears a window, which everybody sees, and which snows over after about three minutes. Under it swim outlines: slivers, broad ones, and now and then a pane that goes dark. One saws a hole near what one would like, in two seconds, and the light that falls through it draws what is nearest. A hole is good for six fish. Nobody can cast without one. No fish is rolled for an outline before the bite, so there is none to leak. In the middle of the lake lies something with antlers that never comes to a hole: Orrowen, the boss of the Reach (after Ithmere, under Bosses). While it is awake the middle of the lake is its own, and nobody fishes there as usual.
 
 **What everybody does together.** Every fish landed anywhere on him is a drop of oil in the lantern, from 140 for one player alone to 700 for a full sea. When it is full anybody may climb up and light it. For five minutes there are lights over all of him, the snow on the lake lets everything through, fish bite in 72% of the time, and the pool in his hand holds other fish.
 
@@ -1963,6 +1963,30 @@ Prices must be set against real income data. Fisch cut some of its equivalent pr
 - **Got away:** 900 coins and 900 XP. Only who pulled for 12 seconds or stood there for a minute is paid.
 
 **What a win gives (decided):** each player their own: mask shards every time, enough for Ithmere's rod after about 6 wins at most; its page in the book; a coat only it gives; an outfit piece for each mask; a statue for the aquarium; and a gold trophy for a win nearly unhurt.
+
+**Orrowen, the Hart Under the Ice (proposed; built as a first version in task 5.20; name proposed):** the boss of Frostspire Reach. It has the head of a stag, under antlers as wide as a house, and a body that goes on as a fish's does, with one warm light in its chest. **The fight is about the floor:** the enemy is under one's feet, and one opens the ice to get at it, then has it opened by the enemy, and at last has hardly any of it left.
+
+- **1. Under the Glass** (blue and hushed). A light and a long body pass under the floor, and the snow melts over it. Go to where its light lies still, saw a hole there in a second, and throw down it. Its tines stab up out of rounds, and out of a row of them. New on the bar is **rime:** over it the bar moves at a third of its speed.
+- **2. The Winter Wood** (violet, with white trees of antler). Some rounds leave a tree standing, and round a tree every hole freezes shut. It looks at somebody along a strip of light and charges through them: stand so that it runs its own trees down. Each opens a hole and costs it 5%. New on the bar is a **tine:** a point that stands in the track and breaks once the bar has leant on it for 0.6 seconds.
+- **3. The Thaw** (green, and black water with gold on it). It stands up through the middle. Plates of the floor crack and go under for 15 seconds, up to four in ten of them. What is left always hangs together, and nobody is ever on a piece with no way off. New on the bar is a **beat:** the whole track lights up, and whoever holds on just then loses grip.
+
+What else belongs to it:
+
+- **It is evening while it is up,** for whoever is in the fight, whatever the clock says, so that one sees by its light. The picture is the wide one of the boats.
+- **How it wakes:** light draws it. The meter, Light Under the Ice, needs 270 catches on the Reach for each player fishing there. Sixty squares of snow rubbed off the lake count as one catch, at most every 20 seconds, and lighting the lantern in the hand fills 15%. One player alone wakes it in about 100 minutes, five in 90 and twenty in 75. It takes no gifts at the shrine.
+- **The call** lasts four minutes, or 12 seconds once everybody on the server stands on the lake. As long as it is awake nobody needs a coat on the Shin Road or by the lake, so that whoever comes may stay.
+- **The entrance:** its light runs once round under the floor and takes the snow with it. Then antlers come through the ice as trees do, with a face under them that looks at everybody, and go down again.
+- **The end:** it is not killed. The lamps of everybody who fought go up into its antlers, it bows until its brow lies on the ice, and takes its light home. The one sentence of truth in its page of the book: he who climbed asked it to keep a light on until he came back down.
+- **Falling in** costs one flame, and one is lifted out on to whole ice. Whoever loses all three wakes by a brazier on the bank, a few steps away.
+- **Marks** keep Ithmere's coral and its rule. Each kind has a shape and a pattern of its own, a plate that will go also cracks, and with less movement asked for there is no shaking and no flash.
+- **It lasts** about six to eight minutes with stand-in players (`pnpm boss orrowen 40`, with Control 18 and Calm 16, the least of the rods sold there), and nine and a half at most:
+
+@@TABLE@@
+
+- **Won:** 900 coins and 6,000 XP, because it is still open whether Ithmere's 6,000 coins are too many; **two Hart Tines** into the pouch; and a **Lake Fawn,** an Epic fish on the page of the great ones that comes up only with a win. The first win gives the statue Hart Under Glass, its page in the book and the title Bowed To; the second the bobber Lit Antlers; one with a single hit at most the title Light of Foot. Nothing is by chance.
+- **Got away:** 200 coins and 1,200 XP, and the meter starts a third full.
+- **Of tines the bench in the Boot makes** its rod (12, six wins, with 8 Old Ice, 4 Warm Marrow and 30,000 coins), the decoration Winter Wood (3, with 6 Old Ice and 20,000 coins) and a Star Relic (4, with two silver ones, one Star Rime and 150,000 coins).
+- **Its rod, the Listening Bough,** changes what the hand does: let go, and the bar stands still for 0.6 seconds before it falls, so one steps along the track instead of holding oneself up on it. Lure 62, Luck 180, Control 24, Calm 24, 60,000 kg, from level 100. In coins and luck it stays behind the rods sold on the Reach.
 
 ### Hunts
 

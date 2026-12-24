@@ -55,6 +55,7 @@ The book reveals a fish's conditions and odds as a player masters it, so those f
 | `src/townsfolk.ts`          | The townsfolk: who they are, where they stand, their greeting and lines                                                                                                                 |
 | `src/guide.ts`              | The guided first catch, step by step                                                                                                                                                    |
 | `src/bosses.ts`             | The great bosses: arena, masks, marks, the bar, the meter, news and prizes. Types in `src/bossTypes.ts`                                                                                 |
+| `src/orrowen.ts` | The boss under the Rime Lake: its plates, holes and trees. What it leaves is in `src/orrowenGear.ts` |
 | `src/secret/bosses.ts`      | How each boss fights and what wakes it. Rerun `pnpm boss` after a change                                                                                                                |
 | `src/hunts.ts`              | The hunts: when, where, how long, what they say and pay, and the bar. Shapes in `src/huntTypes.ts`                                                                                      |
 | `src/secret/hunts.ts`       | How each hunt's great fish fights and what XP it gives. Rerun `pnpm hunt` after a change                                                                                                |

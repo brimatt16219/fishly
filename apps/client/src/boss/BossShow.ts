@@ -241,6 +241,11 @@ export abstract class BossShow {
     return look;
   }
 
+  /** What the picture has up its middle, if the player sees the boss that way. */
+  protected ahead(way: { x: number; z: number }): { x: number; z: number } {
+    return way;
+  }
+
   /** Where the camera leans to in a fight, and how much higher than the player's feet. */
   protected heart(out: THREE.Vector3): THREE.Vector3 {
     // It stands tall while it is loose, so the picture goes up with it.
@@ -378,7 +383,7 @@ export abstract class BossShow {
     const wants = this.inside && (this.mood === 'entrance' || this.mood === 'line');
     if (wants && this.turnedFor !== (view?.turn ?? 0)) {
       this.turnedFor = view?.turn ?? 0;
-      this.hooks.face({ x: x - player.x, z: z - player.z });
+      this.hooks.face(this.ahead({ x: x - player.x, z: z - player.z }));
     }
     this.lay(frame, since);
   }

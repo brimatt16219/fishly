@@ -5849,7 +5849,8 @@ async function start(): Promise<void> {
       ? HOUR_BELOW
       : placeTest?.isOn
         ? 12
-        : works.skyHour(sky.hour, player.position.x, player.position.z, delta);
+        : (bossShow?.hart.skyHour(sky.hour) ??
+          works.skyHour(sky.hour, player.position.x, player.position.z, delta));
     if (!inHall) weatherShow.group.visible = !below && !placeTest?.isOn;
     insides?.update(delta, seconds, player.position);
     cups?.update(seconds, player.position);
@@ -5894,7 +5895,13 @@ async function start(): Promise<void> {
     const frostPlace =
       inHall || !frost
         ? undefined
-        : reachPlace(sky.hour, player.position.x, player.position.z, frost.whiteness, frost.light);
+        : reachPlace(
+            bossShow?.hart.skyHour(sky.hour) ?? sky.hour,
+            player.position.x,
+            player.position.z,
+            frost.whiteness,
+            frost.light,
+          );
     if (frostPlace && bossShow) frostPlace.look = bossShow.tintReach(frostPlace.look);
     sky.place = below ? { look: belowLook, share: 1 } : (emberPlace ?? frostPlace ?? fenPlace);
     // The water below is as dark and still as the Fen's.

@@ -48,7 +48,7 @@ export interface HartState {
   pull: number | undefined;
   strike: { mark: Mark; left: number } | undefined;
   /** Its head and antlers come up by themselves somewhere: so far, from 0 to 1. */
-  crown: { x: number; z: number; up: number; turn: number } | undefined;
+  crown: { x: number; z: number; up: number; turn: number; size?: number } | undefined;
 }
 
 /** How it holds its head, seen from the middle of the hole along the way it faces. */
@@ -338,11 +338,14 @@ export class Hart {
   }
 
   /** Only its antlers and brow break the ice, somewhere on the floor. */
-  private showCrown({ x, z, up, turn }: NonNullable<HartState['crown']>): void {
+  private showCrown({ x, z, up, turn, size = 1 }: NonNullable<HartState['crown']>): void {
     for (const mesh of this.necks.flat()) mesh.count = 0;
     this.whole.position.y = 0;
-    this.head.position.set(x - arena.x, -8.6 + up * 7.4, z - arena.z);
-    this.head.rotation.set(-0.25 + up * 0.4, turn, 0);
+    this.head.scale.setScalar(size);
+    this.head.position.set(x - arena.x, (-8.6 + up * 7.4) * size, z - arena.z);
+    // It lifts its face as it comes out farther than its brow.
+    const lifts = Math.max(0, up - 1) * 1.3;
+    this.head.rotation.set(-0.25 + Math.min(1, up) * 0.4 - lifts, turn, 0);
     this.heartAt.value.set(x, arena.y - 1, z);
   }
 

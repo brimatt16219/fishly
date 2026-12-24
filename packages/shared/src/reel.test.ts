@@ -16,6 +16,7 @@ import {
 import {
   barWidth,
   fillSeconds,
+  NO_HELP,
   type ReelSetup,
   type ReelState,
   reelResult,
@@ -262,6 +263,29 @@ describe('progress', () => {
     stepReel(state, rules, IN_THE_AIR + state.bar, false);
     expect(state.inside).toBe(true);
     expect(state.progress).toBe(before.progress);
+  });
+
+  it('leaves the bar where it is for a moment after a release, with a rod that waits', () => {
+    const plain = setup();
+    const waiting = reelSetup(0.3, STARTER, RULES, { ...NO_HELP, stands: 0.6 });
+    const state = startReel(waiting);
+    // Before anything was let go of it falls as any bar does.
+    const other = startReel(plain);
+    play(state, waiting, 6, 0.5, false);
+    play(other, plain, 6, 0.5, false);
+    expect(state.bar).toBe(other.bar);
+    play(state, waiting, 20, 0.5, true);
+    const { bar } = state;
+    const steps = Math.round(0.6 * RATE);
+    play(state, waiting, steps, 0.5, false);
+    expect(state.bar).toBe(bar);
+    stepReel(state, waiting, 0.5, false);
+    expect(state.bar).toBeLessThan(bar);
+    // A new press moves it at once, and a new release stands still afresh.
+    play(state, waiting, 5, 0.5, true);
+    const higher = state.bar;
+    play(state, waiting, steps, 0.5, false);
+    expect(state.bar).toBe(higher);
   });
 
   it('stops for good once the fight is over', () => {
