@@ -16,7 +16,7 @@ def mooring_rod(m, v):
     for z in (0.34, 0.66, 0.98, 1.3):
         ring_on(m, z, "iron", 0.1, 0.05)
     # The hook at its end, open to below, and a loop of rope hanging from it.
-    bent(m, [(1.56, 0.0), (1.72, 0.12), (1.861, 0.06), (1.84, -0.12), (1.74, -0.2)], "iron", 0.055)
+    bent(m, [(1.56, 0.0), (1.66, 0.13), (1.76, 0.12), (1.76, -0.13), (1.66, -0.2)], "iron", 0.055)
     bent(m, [(0.7, -0.06), (0.86, -0.3), (1.1, -0.34), (1.26, -0.08)], ["rope", "canvas", "rope"], 0.045)
     stick(m, (0.38, -0.17), (0.02, -0.17), "wetCopper", 0.06)
     grip(m, "bootLeatherDark", 0.09)
@@ -28,10 +28,10 @@ def weatherwise_rod(m, v):
     """A weathervane that has been let off its roof: an arrow, a cloud on one side and a sun on the other."""
     shaft(m, 0.055, 0.04, ["clothTeal", "stormSlateLight", "clothTeal"], pieces=5, sides=5)
     # The sun stands over the shaft, half behind the cloud.
-    plate(m, around(1.24, 0.26, 0.2, 10), "sunGold", 0.07)
+    plate(m, around(1.24, 0.19, 0.17, 10), "sunGold", 0.07)
     for k in range(7):
         a = math.radians(k * 30 - 0)
-        stick(m, (1.24 + 0.24 * math.cos(a), 0.26 + 0.24 * math.sin(a)), (1.24 + 0.34 * math.cos(a), 0.26 + 0.34 * math.sin(a)), "crownGoldLight", 0.04)
+        stick(m, (1.24 + 0.2 * math.cos(a), 0.19 + 0.2 * math.sin(a)), (1.24 + 0.29 * math.cos(a), 0.19 + 0.29 * math.sin(a)), "crownGoldLight", 0.04)
     for z, y, r, colour in ((0.94, 0.14, 0.12, "cloudShade"), (1.08, 0.2, 0.15, "cloudWhite"), (1.22, 0.13, 0.11, "cloudWhite")):
         plate(m, around(z, y, r, 8), colour, 0.13)
     # The arrow, and the four letters' arms cut down to two.
@@ -52,11 +52,11 @@ def count_of_seven(m, v):
         stick(m, (z, -0.03), (z, -0.12), "rope", 0.025)
         plate(m, [(z - 0.03, -0.1), (z + 0.03, -0.1), (z + 0.07, -0.24), (z - 0.07, -0.24)], ("stormSlateTop", "copperGreen")[i % 2], 0.12)
         plate(m, [(z - 0.02, 0.04), (z + 0.02, 0.04), (z + 0.02, 0.1), (z - 0.02, 0.1)], "paintWhite", 0.08)
-    bent(m, [(1.5, 0.02), (1.64, 0.18), (1.72, 0.16), (1.75, 0.0)], "wetCopper", 0.05)
-    plate(m, [(1.67, 0.0), (1.79, 0.0), (1.85, -0.2), (1.9, -0.3), (1.56, -0.3), (1.61, -0.2)], "crownGoldLight", 0.22)
-    m.ball(0.06, 1).at(0, -0.34, 1.73).paint("lampYellow").use("flame")
+    bent(m, [(1.5, 0.02), (1.56, 0.17), (1.62, 0.15), (1.64, 0.0)], "wetCopper", 0.05)
+    plate(m, [(1.57, 0.0), (1.69, 0.0), (1.75, -0.2), (1.8, -0.3), (1.46, -0.3), (1.51, -0.2)], "crownGoldLight", 0.22)
+    m.ball(0.06, 1).at(0, -0.34, 1.63).paint("lampYellow").use("flame")
     # A wave runs under the seven.
-    bent(m, [(0.34, -0.34), (0.6, -0.42), (0.86, -0.34), (1.12, -0.44), (1.38, -0.34), (1.56, -0.5)], "stormFoam", 0.04)
+    bent(m, [(0.34, -0.34), (0.6, -0.42), (0.86, -0.34), (1.12, -0.44), (1.38, -0.34), (1.56, -0.42)], "stormFoam", 0.04)
     grip(m, "bootLeather", 0.06)
     ring_on(m, 0.1, "crownGold", 0.09, 0.05)
     reel(m, "wetCopperDark", "crownGoldLight")
@@ -65,10 +65,10 @@ def count_of_seven(m, v):
 @rod("crown-prong-rod")
 def crown_prong(m, v):
     """A splinter of the crown: gold, bent outwards at its tip, a red stone in it, and lightning that has not left yet."""
-    shaft(m, 0.09, 0.06, ["crownGoldDark", "crownGold", "crownGoldLight", "crownGold"], z1=1.3, pieces=6, sides=6)
+    shaft(m, 0.09, 0.06, ["crownGoldDark", "crownGold", "crownGoldLight", "crownGold"], pieces=7, sides=6)
     # The point itself, broad at its shoulder.
-    plate(m, [(1.08, 0.2), (1.34, 0.17), (1.62, 0.2), (1.9, 0.44), (1.76, 0.1), (1.6, -0.08), (1.34, -0.17), (1.08, -0.2), (1.18, 0.0)], "crownGold", 0.13)
-    plate(m, [(1.3, 0.08), (1.62, 0.12), (1.8, 0.33), (1.66, 0.06), (1.34, -0.08)], "crownGoldLight", 0.17)
+    plate(m, [(1.08, 0.2), (1.34, 0.17), (1.56, 0.2), (1.8, 0.44), (1.7, 0.1), (1.6, -0.08), (1.34, -0.17), (1.08, -0.2), (1.18, 0.0)], "crownGold", 0.13)
+    plate(m, [(1.3, 0.08), (1.62, 0.12), (1.7, 0.33), (1.62, 0.06), (1.34, -0.08)], "crownGoldLight", 0.17)
     m.ball(0.1, 1).at(0, 0.0, 1.3).paint("stormGem").use("flame")
     # Two that broke off short, on either side of it.
     for s in (-1, 1):
