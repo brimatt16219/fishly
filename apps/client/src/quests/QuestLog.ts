@@ -689,7 +689,7 @@ export class QuestLog {
             spot,
             reach: task.reach,
             label: task.label,
-            model: open ? (clue ?? task.model) : leaves,
+            model: open ? (clue ?? spot.stands ?? task.model) : leaves,
             open,
           });
         }

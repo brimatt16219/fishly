@@ -1,5 +1,14 @@
-import { FISH, JOBS, type JobTag, POST, type Present, TOWNSFOLK } from '@fishly/content';
-import type { HungJob, Job, LetterView } from '@fishly/shared';
+import {
+  FISH,
+  JOBS,
+  type JobTag,
+  POST,
+  type Present,
+  ROUND,
+  TOWNS,
+  TOWNSFOLK,
+} from '@fishly/content';
+import { type HungJob, type Job, type LetterView, newRound, parcelsOf } from '@fishly/shared';
 import { PostSide } from '../post/PostSide';
 
 /** The mailbox and a board of jobs for the tour of the windows, with the longest words there are. */
@@ -81,6 +90,15 @@ export function makePost(
     askPost: ({ type }) => {
       if (type === 'look') post.hearPost({ type: 'letters', letters: isFull ? [...LETTERS] : [] });
     },
+    askRound: ({ type }) => {
+      if (type !== 'look') return;
+      const week = 2_973;
+      const [one, two] = parcelsOf({ round: ROUND, towns: TOWNS }, week);
+      const here = one && { ...one, to: 'frostspire-reach' as const };
+      const hands = isFull && here && two ? [here, two] : [];
+      post.hearRound({ type: 'round', week, ...newRound(), hands });
+    },
+    visited: () => TOWNS.map(({ id }) => id),
     level: () => options.level,
     coins: () => options.coins,
     name: () => options.name,

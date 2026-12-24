@@ -116,6 +116,7 @@ import {
   onlyWornChanged,
   opensBellows,
   openWays,
+  owedRods,
   PRIVACY,
   placeAt,
   placeIsOpen,
@@ -283,6 +284,7 @@ import { type Moved, Quests } from './Quests.ts';
 import { Reach } from './Reach.ts';
 import { Returning } from './Returning.ts';
 import { RodWorks } from './RodWorks.ts';
+import { Round } from './Round.ts';
 import { SEA_WRITES_MS, SeaKeeping } from './SeaKeeping.ts';
 import { Shadows } from './Shadows.ts';
 import { Shoals } from './Shoals.ts';
@@ -654,6 +656,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private readonly notes = new Notes(this.around);
   private readonly counts = new Counts(this.around, () => islandSettings.tallies);
   private acts = this.makeActs();
+  /** The parcels in the mailboxes. */
+  private readonly round = new Round(this.around);
   /** The three crews of Lashings, its seller and its parrot. */
   private readonly crews = new Crews(this.around, {
     seed: newSeed,
@@ -1180,6 +1184,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       const seat = this.seats.get(client.sessionId);
       if (seat) this.crews.receive(seat, message);
     });
+    this.onMessage(ROOM.round, (client, message: unknown) => {
+      const seat = this.seats.get(client.sessionId);
+      if (seat) this.round.receive(seat, message);
+    });
     this.onMessage(ROOM.market, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
       if (seat) this.market.receive(seat, message);
@@ -1520,6 +1528,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.seats.set(id, seat);
     // Before the quests are told: the jobs among them are the crews' to say.
     this.crews.arrived(seat, saved?.quests);
+    this.round.arrived(seat, saved?.quests);
+    this.settleRods(seat);
     host.start();
     if (owed) this.keepFindings(seat, owed);
     this.give(seat, earned);
@@ -2104,6 +2114,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.bill.greet(seat);
     this.caves.greet(seat);
     this.crews.greet(seat);
+    this.round.greet(seat);
     this.jugs.greet(seat);
     if (seat.inside) {
       this.sendHall(seat);
@@ -2160,6 +2171,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.caves.leave(seat);
       this.longCold.leave(seat);
       this.crews.left(seat);
+      this.round.left(seat);
       this.jugs.left(seat);
     }
     const page = this.pages.get(client.sessionId);
@@ -5771,6 +5783,16 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.sendQuests(seat);
   }
 
+  /** Gives the rods of quests finished before those had any to give. */
+  private settleRods(seat: Seat): void {
+    const { quests, bag } = seat;
+    const { content } = islandSettings;
+    for (const rod of owedRods(content.quests, quests.done, (id) => bag.owns(id))) {
+      bag.win(rod);
+      this.write(seat, (store, who) => store.pay(who, { coins: 0, xp: 0, rod }, 'quest'));
+    }
+  }
+
   /** Saves a quest that moved on, with the fish given for it, and pays its prize if that ends it. */
   private keepQuest(
     seat: Seat,
@@ -5790,8 +5812,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       if (stepped) this.waitOn(seat);
       return;
     }
-    const { xp, rod, trap, gear } = quest.prize;
+    const { xp, trap, gear } = quest.prize;
     const paid = seat.bag.paid(quest.prize);
+    // A rod they have from before, when another quest gave it, is not given twice.
+    const rod = owedRods([quest], [quest.id], (id) => seat.bag.owns(id))[0];
     if (rod) seat.bag.win(rod);
     const things = this.earned(seat);
     if (trap && !seat.bag.ownsMade('trap', trap)) {

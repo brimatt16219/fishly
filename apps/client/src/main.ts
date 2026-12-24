@@ -3452,6 +3452,8 @@ async function start(): Promise<void> {
   const post = new PostSide({
     askJobs: (request) => link.askJobs(request),
     askPost: (request) => link.askPost(request),
+    askRound: (request) => link.askRound(request),
+    visited: () => landedOn,
     level: () => shownLevel ?? 1,
     coins: () => bagPanel.view?.coins ?? 0,
     name: () => myName,
@@ -5553,6 +5555,7 @@ async function start(): Promise<void> {
     },
     jobs: (message) => post.hearJobs(message),
     post: (message) => post.hearPost(message),
+    round: (message) => post.hearRound(message),
     town: (message) => town.hear(message),
     shrine: (message) => {
       shrinePanel.hear(message);

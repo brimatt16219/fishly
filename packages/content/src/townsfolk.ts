@@ -328,6 +328,10 @@ export const TOWNSFOLK: TownsfolkRules = {
         'The door is open. It is 112 steps to the lamp, and you can see your own house from there.',
         'On a clear night there is a red light, far out to the north-east. It is no lighthouse. It breathes.',
       ],
+      after: {
+        quest: 'one-notch',
+        line: 'It goes out as far as it likes now. Somebody asked Cuthbert for one notch on Monday. He said NO.',
+      },
       says: [
         { when: { time: ['day'] }, greet: 'It is the middle of my night.' },
         {
@@ -655,6 +659,10 @@ export const TOWNSFOLK: TownsfolkRules = {
         'The Buttress will lift anything and hurry for nothing. The Spillway is the other way about.',
         'The Reefheart I did not make. It goes to someone who knows half the fish of these steps.',
       ],
+      after: {
+        quest: 'it-rolls-to-the-left',
+        line: 'I put my plane down on Monday. It is still there. I go and look at it, between rods.',
+      },
       says: [
         {
           when: { done: 'its-face-to-the-wall', days: 2 },

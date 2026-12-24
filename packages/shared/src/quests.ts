@@ -565,6 +565,19 @@ export function mattersWith(
   return matters.sort((a, b) => rank(a) - rank(b));
 }
 
+/**
+ * The rods that finished quests give and a player has not got: a quest may have come to give
+ * one after they had finished it. No rod is ever sold or given away, so none is owed twice.
+ */
+export const owedRods = (
+  quests: readonly Pick<Quest, 'id' | 'prize'>[],
+  done: readonly string[],
+  owns: (rod: string) => boolean,
+): string[] =>
+  quests.flatMap(({ id, prize: { rod } }) =>
+    rod !== undefined && done.includes(id) && !owns(rod) ? [rod] : [],
+  );
+
 /** The deed that a rod asks for beside its coins, if it asks for one. */
 export const deedFor = (rodId: string, quests: readonly Quest[]): Quest | undefined =>
   quests.find(({ opens }) => opens === rodId);

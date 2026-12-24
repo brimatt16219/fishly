@@ -266,6 +266,8 @@ export type {
   PostRules,
   PostSpot,
   Present,
+  RoundRules,
+  RoundThing,
   Town,
   TownId,
 } from './postTypes.ts';
@@ -287,6 +289,7 @@ export {
 } from './reelBars.ts';
 export { ROD_PAINTS, type RodPaint } from './rodPaints.ts';
 export { RODS } from './rods.ts';
+export { ROUND } from './round.ts';
 export { RULES } from './rules.ts';
 export { OFF_CHART, ROOM_BELOW, SEA } from './sea.ts';
 export { SEA_MARKS_RULES, type SeaMark, type SeaMarkRules } from './seaMarks.ts';
@@ -312,6 +315,7 @@ export { CAPS, type CapRules, type SinkingCap } from './toadstools.ts';
 export { CAMPS, FOLLOWERS, INNS, innOf, KNOWERS, WALKERS } from './townLife.ts';
 export { TOWNS } from './towns.ts';
 export { TOWNSFOLK } from './townsfolk.ts';
+export { LONG_BEAM_QUEST } from './townTales.ts';
 export type * from './townTypes.ts';
 export { WALKER_ACTS, WALKER_THINGS } from './townTypes.ts';
 export type * from './tradeTypes.ts';

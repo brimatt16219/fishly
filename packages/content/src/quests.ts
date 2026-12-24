@@ -30,6 +30,7 @@ import { ROOM_BELOW, SEA } from './sea.ts';
 import { SWELTER_QUESTS } from './swelterFolk.ts';
 import { SWELTER_MORE_QUESTS, SWELTER_PUZZLES } from './swelterTale.ts';
 import { TOWN_ERRANDS } from './townErrands.ts';
+import { TALE_PUZZLES, TOWN_TALES } from './townTales.ts';
 import { TRIALS } from './trials.ts';
 import type { Passage, Puzzle, Quest, RequestRules } from './types.ts';
 
@@ -1111,11 +1112,13 @@ export const QUESTS: readonly Quest[] = [
   ...EAR_QUESTS,
   ...TRADE_QUESTS,
   ...NOTICING_QUESTS,
+  // Before the tales that are told only to whoever has passed one.
+  ...TRIALS,
   ...TOWN_ERRANDS,
   ...FAR_TOWN_ERRANDS,
   ...LOOKOUT_QUESTS,
   ...DEEDS,
-  ...TRIALS,
+  ...TOWN_TALES,
   ...EXAMS,
 ];
 
@@ -1126,6 +1129,7 @@ export const QUESTS: readonly Quest[] = [
  */
 export const PUZZLES: readonly Puzzle[] = [
   ...CALDERA_PUZZLES,
+  ...TALE_PUZZLES,
   ...FROST_PUZZLES,
   ...SWELTER_PUZZLES,
   {

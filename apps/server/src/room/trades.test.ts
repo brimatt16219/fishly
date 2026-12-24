@@ -214,6 +214,10 @@ describe('a trade in the room', () => {
         { type: 'hand', at: 'lanternquay', town: 'lanternquay', day: 0, slot: 0 },
       ],
       post: [{ type: 'take', id: 1 }],
+      round: [
+        { type: 'take', week: 0, slot: 0 },
+        { type: 'deliver', week: 0, slot: 0 },
+      ],
       town: [{ type: 'sleep', town: 'coral-steps' }],
       crews: [
         { type: 'take', crew: 'bailers', job: 'bailers-leaks-1' },

@@ -31,6 +31,7 @@ import { SEA } from './sea.ts';
 import { SWELTER_HIDDEN } from './swelterFolk.ts';
 import { SWELTER_MORE_HIDDEN, SWELTER_TITLES } from './swelterTale.ts';
 import { TOWN_TITLES } from './townErrands.ts';
+import { TALE_TITLES } from './townTales.ts';
 import { TURTLE_TITLES } from './turtle.ts';
 import type { HiddenPlace, Title } from './types.ts';
 
@@ -201,6 +202,7 @@ export const TITLES: readonly Title[] = [
   ...NOTICING_TITLES,
   ...TOWN_TITLES,
   ...FAR_TOWN_TITLES,
+  ...TALE_TITLES,
   ...LOOKOUT_TITLES,
   ...LEVEL_TITLES,
   ...CREW_TITLES,

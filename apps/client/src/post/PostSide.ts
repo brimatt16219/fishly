@@ -1,9 +1,18 @@
 import { type Place, type Present, type Sent, TOWNS } from '@fishly/content';
-import type { Job, JobMessage, JobRequest, PostMessage, PostRequest } from '@fishly/shared';
+import type {
+  Job,
+  JobMessage,
+  JobRequest,
+  PostMessage,
+  PostRequest,
+  RoundMessage,
+  RoundRequest,
+} from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import { type DropJob, JobsPanel, rowOfJob } from './JobsPanel';
 import { PostPanel } from './PostPanel';
+import { deliveredWords, rowInHand } from './round';
 import { doneWords, readyWords } from './words';
 
 /** The mailboxes stand up their flags within this far of the player: past it nobody could see one. */
@@ -12,6 +21,9 @@ const SEEN = 60;
 export interface PostSideOptions {
   askJobs: (request: JobRequest) => void;
   askPost: (request: PostRequest) => void;
+  askRound: (request: RoundRequest) => void;
+  /** The places in the sea the player has landed on. */
+  visited: () => readonly string[];
   level: () => number;
   coins: () => number;
   name: () => string;
@@ -40,7 +52,13 @@ export class PostSide {
   constructor(options: PostSideOptions) {
     this.options = options;
     const { level, coins, name, picture } = options;
-    this.post = new PostPanel({ ask: options.askPost, name, picture });
+    this.post = new PostPanel({
+      ask: options.askPost,
+      askRound: options.askRound,
+      who: () => ({ level: level(), visited: options.visited() }),
+      name,
+      picture,
+    });
     this.jobs = new JobsPanel({ ask: options.askJobs, level, coins });
     this.flags.name = 'mail flags';
     this.flags.visible = false;
@@ -83,7 +101,7 @@ export class PostSide {
         label: 'Mailbox',
         places: [mailbox],
         use: () => {
-          if (mayOpen()) this.post.open();
+          if (mayOpen()) this.post.open(id);
         },
       },
       {
@@ -99,7 +117,8 @@ export class PostSide {
   /** What is in hand and the favours that wait, as rows for the quest book. */
   rows(dropping: DropJob): { jobs: Row[]; favours: Row[] } {
     const row = (job: Job): Row => rowOfJob(job, dropping);
-    return { jobs: this.jobs.jobs.map(row), favours: this.jobs.favours.map(row) };
+    const parcels = this.post.round.hands.map(rowInHand);
+    return { jobs: [...this.jobs.jobs.map(row), ...parcels], favours: this.jobs.favours.map(row) };
   }
 
   hearJobs(message: JobMessage): void {
@@ -111,6 +130,16 @@ export class PostSide {
       sound('questStep');
     } else if (message.type === 'done') {
       if (!this.jobs.isOpen) say(doneWords(message.job));
+      sound('questDone');
+    }
+  }
+
+  hearRound(message: RoundMessage): void {
+    this.post.hearRound(message);
+    const { say, sound, changed } = this.options;
+    if (message.type === 'round') changed();
+    else if (message.type === 'done') {
+      if (!this.post.isOpen) say(deliveredWords(message));
       sound('questDone');
     }
   }

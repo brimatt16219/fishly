@@ -46,7 +46,7 @@ import type { FruitId } from './orchard.ts';
 import type { HunterRules, PasserOdds, PasserRules } from './passerTypes.ts';
 import type { CaseRules, PersuadeRound, Persuasion } from './persuadeTypes.ts';
 import type { PetRules } from './petTypes.ts';
-import type { JobRules, PostRules, Town } from './postTypes.ts';
+import type { JobRules, PostRules, RoundRules, Town } from './postTypes.ts';
 import type { PourRules } from './pourTypes.ts';
 import type { CrustRules } from './slagwaterTypes.ts';
 import type { SocialRules } from './socialTypes.ts';
@@ -1362,6 +1362,7 @@ export interface Content {
   towns: readonly Town[];
   jobs: JobRules;
   post: PostRules;
+  round: RoundRules;
   /** Their inns, those who know it all, and whoever goes about their day. */
   inns: readonly Inn[];
   /** A bunk at each hut on the way up Frostspire, which is a bed like those of the inns. */
@@ -2104,6 +2105,8 @@ export interface QuestSpot {
   turn?: number;
   /** Times its size, for a piece of a puzzle whose pieces differ. */
   scale?: number;
+  /** For a `find`: what stands here until then, where each spot has something of its own. */
+  stands?: string;
   /** For a `find`: what stands here once it is seen to, where each spot has something of its own. */
   leaves?: string;
   /** For a `find`: what is read as this one is seen to. */

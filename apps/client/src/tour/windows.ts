@@ -659,7 +659,7 @@ export function makeWindows(player: MadeUp): Opening[] {
     { name: 'book', open: () => bookPanel.open() },
     { name: 'book-fish', open: () => bookPanel.open(longestFish?.id) },
     { name: 'quests', open: () => questPanel.open() },
-    { name: 'mailbox', open: () => post.post.open(), presses: ['Read'] },
+    { name: 'mailbox', open: () => post.post.open('frostspire-reach'), presses: ['Read'] },
     { name: 'jobs', open: () => post.jobs.open('frostspire-reach') },
     { name: 'tank', open: () => hallPanel.openTank(player.hall.tanks[0]?.id ?? '') },
     { name: 'keeper', open: () => hallPanel.openKeeper() },

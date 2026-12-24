@@ -149,6 +149,10 @@ export const CORAL_TOWNSFOLK: readonly Townsperson[] = [
       'It is having a rest, so I am having one. We have always been fair to each other about that.',
       'I could pick it up. It is just there. And then what would I do on Tuesdays?',
     ],
+    after: {
+      quest: 'it-rolls-to-the-left',
+      line: 'It lay still all Tuesday, so I had the day off. We both sat here. I think that it enjoyed it.',
+    },
     says: [
       {
         when: { weather: ['wind', 'storm'] },

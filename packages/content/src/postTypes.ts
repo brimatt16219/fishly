@@ -158,6 +158,24 @@ export interface LetterText {
   presents: readonly Present[];
 }
 
+/** What is in a parcel of the round, and what the post keeper has written on the slip. */
+export interface RoundThing {
+  id: string;
+  what: string;
+  note: string;
+}
+
+/** The parcel round: every week some parcels lie in the mailboxes of the large towns. */
+export interface RoundRules {
+  level: number;
+  /** How many lie ready in a week, and how many of them one player takes: as many as they carry. */
+  lie: number;
+  hands: number;
+  /** Paid for its way: how many times what the two towns bring in the time that the way takes. */
+  pays: number;
+  things: readonly RoundThing[];
+}
+
 export interface PostRules {
   /** The longest title and paragraph, how many paragraphs, and how many presents. */
   most: { title: number; line: number; lines: number; presents: number };

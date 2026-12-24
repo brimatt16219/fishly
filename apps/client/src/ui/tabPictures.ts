@@ -315,6 +315,20 @@ export const TAB_PICTURES = {
     'wwwwwwwwwwwwww',
   ],
 
+  parcel: [
+    'nnnnnnbnnnnnnn',
+    'nttttbbbtttttn',
+    'nttttbbbtttttn',
+    'ntttttbttttwwn',
+    'ntttttbttttwwn',
+    'nbbbbbbbbbbbbn',
+    'ntttttbttttttn',
+    'ntttttbttttttn',
+    'ntttttbttttttn',
+    'ntttttbttttttn',
+    'nnnnnnbnnnnnnn',
+  ],
+
   // --------------------------------------------------------------------- the halls
   decorate: [
     '...........nn.',

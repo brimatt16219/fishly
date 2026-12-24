@@ -1,11 +1,33 @@
-import type { Present } from '@fishly/content';
-import { type LetterView, letterWaits, type PostMessage, type PostRequest } from '@fishly/shared';
-import type { Kept } from '../ui/GameWindow';
+import { type Present, ROUND, SEA, type TownId } from '@fishly/content';
+import {
+  type LetterView,
+  letterWaits,
+  type PostMessage,
+  type PostRequest,
+  type RoundMessage,
+  type RoundParcel,
+  type RoundPlayer,
+  type RoundRequest,
+} from '@fishly/shared';
+import type { Kept, TabLook } from '../ui/GameWindow';
 import { type ListPage, ListPanel, type Row } from '../ui/ListPanel';
+import {
+  deliveredWords,
+  emptyRound,
+  handRows,
+  ROUND_PROBLEMS,
+  type RoundPress,
+  type RoundView,
+  weekRows,
+} from './round';
 import { dayWords, letterState, POST_PROBLEMS, presentWords, takenWords } from './words';
+
+type Tab = 'letters' | 'round';
 
 export interface PostPanelOptions {
   ask: (request: PostRequest) => void;
+  askRound: (request: RoundRequest) => void;
+  who: () => RoundPlayer;
   /** Whose post it is. */
   name: () => string;
   /** A small picture of a present, a new one each time, or undefined. */
@@ -15,13 +37,16 @@ export interface PostPanelOptions {
 /**
  * What is in the mailbox: letters from the maker of the game, and one of them
  * opened, with what came with it. All of it is the room's; words from a letter
- * are shown as words and never as anything else.
+ * are shown as words and never as anything else. And the parcels of the week.
  */
 export class PostPanel extends ListPanel {
   private readonly options: PostPanelOptions;
   private letters: readonly LetterView[] | undefined;
   /** The letter in hand. */
   private open_: number | undefined;
+  private tab: Tab = 'letters';
+  private at: TownId = 'lanternquay';
+  round: RoundView = emptyRound();
 
   constructor(options: PostPanelOptions) {
     super('post');
@@ -29,7 +54,7 @@ export class PostPanel extends ListPanel {
   }
 
   protected override get page(): string {
-    return `${this.open_ ?? 'all'}`;
+    return `${this.tab} ${this.open_ ?? 'all'}`;
   }
 
   protected override get purse(): number {
@@ -37,14 +62,26 @@ export class PostPanel extends ListPanel {
   }
 
   protected override get kept(): Kept {
-    return { line: true };
+    return { line: true, tabs: true };
   }
 
-  open(): void {
+  open(at: TownId): void {
+    this.at = at;
     this.open_ = undefined;
+    // With a parcel for this mailbox, that is what one has come for.
+    this.tab = this.round.hands.some(({ to }) => to === at) ? 'round' : 'letters';
     this.letters = undefined;
     this.show();
     this.options.ask({ type: 'look' });
+    this.options.askRound({ type: 'look' });
+  }
+
+  hearRound(message: RoundMessage): void {
+    if (message.type === 'round') {
+      this.round = message;
+      this.refresh();
+    } else if (message.type === 'done') this.say(deliveredWords(message));
+    else this.say(ROUND_PROBLEMS[message.problem]);
   }
 
   hear(message: PostMessage): void {
@@ -68,6 +105,7 @@ export class PostPanel extends ListPanel {
   }
 
   protected override draw(): ListPage {
+    if (this.tab === 'round') return this.roundPage();
     const letter = this.letters?.find(({ id }) => id === this.open_);
     if (letter?.opened) return this.letterPage(letter);
     const { letters } = this;
@@ -75,9 +113,48 @@ export class PostPanel extends ListPanel {
     return {
       title: 'Post',
       of: this.options.name(),
+      tabs: this.tabsNow(),
       line: letters && (waiting === 0 ? 'Nothing new' : `${waiting} waiting`),
       body: this.rows(),
       hint: 'The same post waits in the mailbox of every large town.',
+      sides: 1,
+    };
+  }
+
+  private tabsNow() {
+    const here = this.round.hands.filter(({ to }) => to === this.at).length;
+    const all: readonly TabLook<Tab>[] = [
+      { id: 'letters', name: 'Post', picture: 'post' },
+      { id: 'round', name: 'Parcels', picture: 'parcel', waiting: here },
+    ];
+    return this.turns(all, this.tab, (id) => {
+      this.tab = id;
+    });
+  }
+
+  private roundPage(): ListPage {
+    const { round, at } = this;
+    const send = (type: 'take' | 'deliver', { week, slot }: RoundParcel): void =>
+      this.options.askRound({ type, week, slot });
+    const press: RoundPress = {
+      at,
+      who: this.options.who(),
+      button: (words, act) => this.goButton(words, act),
+      take: (parcel) => send('take', parcel),
+      deliver: (parcel) => send('deliver', parcel),
+    };
+    const hands = handRows(round, press);
+    return {
+      title: 'Parcels',
+      of: SEA.places.find(({ id }) => id === at)?.name,
+      tabs: this.tabsNow(),
+      line: `${round.hands.length} of ${ROUND.hands} in hand`,
+      body: [
+        ...(hands.length > 0 ? [this.group('In hand'), ...hands] : []),
+        this.group('This week'),
+        ...weekRows(round, press),
+      ],
+      hint: 'Three a week are yours to carry. Take as long as you like.',
       sides: 1,
     };
   }

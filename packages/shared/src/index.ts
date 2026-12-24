@@ -658,6 +658,7 @@ export {
   mayTake,
   newQuest,
   newRequest,
+  owedRods,
   PEOPLE_RECORD,
   PLACES_RECORD,
   type PuzzleState,
@@ -760,6 +761,7 @@ export {
   turnsNeeded,
   writeKept,
 } from './rodKept.ts';
+export * from './round.ts';
 export {
   ASHORE_REACH,
   ashoreFrom,

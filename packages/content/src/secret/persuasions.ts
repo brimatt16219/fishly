@@ -6,5 +6,7 @@ export const PERSUASIONS: Readonly<Record<string, Persuasion>> = {
   owing: { by: 'rounds', goes: [['it-was-you'], ['read-it']] },
   // A frog likes to be spoken to in his own words, and to know who minds the traps.
   'the-foreman': { by: 'rounds', goes: [['croak'], ['me']] },
+  // He can say no only to what would hurt somebody else, and only when nobody looks at him.
+  'one-notch': { by: 'rounds', goes: [['put-it-out'], ['to-the-sea']] },
   'thirteen-plates': { by: 'case', case: 'thirteen-plates' },
 };

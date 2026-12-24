@@ -64,6 +64,7 @@ import { RARITIES } from './rarities.ts';
 import { BENCH, KEY_THINGS, RECIPES } from './recipes.ts';
 import { REEL_RULES } from './reel.ts';
 import { RODS } from './rods.ts';
+import { ROUND } from './round.ts';
 import { SEA } from './sea.ts';
 import { BELLOWS_SECRETS } from './secret/bellows.ts';
 import { BIRD_ODDS } from './secret/bird.ts';
@@ -339,6 +340,7 @@ export const CONTENT: Content = {
   towns: TOWNS,
   jobs: JOBS,
   post: POST,
+  round: ROUND,
   inns: INNS,
   camps: CAMPS,
   knowers: KNOWERS,

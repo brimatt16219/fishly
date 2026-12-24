@@ -96,6 +96,8 @@ import {
   ROOM_NAME,
   type RodMessage,
   type RodRequest,
+  type RoundMessage,
+  type RoundRequest,
   readHeld,
   type ScalesMessage,
   type ScalesRequest,
@@ -375,6 +377,7 @@ export interface RoomEvents {
   week(message: WeekMessage): void;
   jobs(message: JobMessage): void;
   post(message: PostMessage): void;
+  round(message: RoundMessage): void;
   town(message: TownMessage): void;
   /** The spirit bell was rung, or what the room made of the player's asking. */
   bell(message: BellMessage): void;
@@ -673,6 +676,11 @@ export class Connection implements FishingLink {
     if (this.available) this.room?.send(ROOM.jobs, request);
   }
 
+  /** About the parcels in a mailbox. */
+  askRound(request: RoundRequest): void {
+    if (this.available) this.room?.send(ROOM.round, request);
+  }
+
   /** About the letters in a mailbox. */
   askPost(request: PostRequest): void {
     if (this.available) this.room?.send(ROOM.post, request);
@@ -888,6 +896,7 @@ export class Connection implements FishingLink {
     on(ROOM.week, (message: WeekMessage) => this.events.week(message));
     on(ROOM.jobs, (message: JobMessage) => this.events.jobs(message));
     on(ROOM.post, (message: PostMessage) => this.events.post(message));
+    on(ROOM.round, (message: RoundMessage) => this.events.round(message));
     on(ROOM.town, (message: TownMessage) => this.events.town(message));
     on(ROOM.quest, (message: QuestMessage) => this.events.quest(message));
     on(ROOM.chart, (message: ChartMessage) => this.events.chart(message));

@@ -5,8 +5,8 @@ import type { PaperMove, Quest, Rod } from './types.ts';
  * old towns that only a quest gives (5.119.1). Swelter's is the first step of Let It Drum
  * (`swelterTale.ts`). What a rule means: `trialTypes.ts`.
  *
- * The rods are meant for the tales of their towns (5.117.1), which are not built. Until
- * they are, whoever passes the trial of the town has its rod.
+ * Each of the four rods is given by a tale of its town (`townTales.ts`, and Lally's in
+ * `farTownErrands.ts`), which is told only to whoever has passed the trial there.
  *
  * `trials.test.ts` in shared has a stand-in who keeps to each rule bring every one in, and
  * one who does not lose it.
@@ -107,9 +107,9 @@ export const TRIALS: readonly Quest[] = [
           'Neaps, mostly, and a bit of August. It has never got away with anything in its life.',
       },
       {
-        say: 'Who had the rod before?',
+        say: 'What do I get for it?',
         answer:
-          'Morwen. She put it down one evening and said it was for the next one. She did not say next what.',
+          'Patience. And Morwen Hale up at the light is looking for some. She has a rod put by for it, I think.',
       },
     ],
     no: 'As you like. It keeps. It is flat.',
@@ -130,12 +130,12 @@ export const TRIALS: readonly Quest[] = [
           lost: 'You pulled. They all do. Hands in your pockets, count to five, and then we will see.',
           lines: [
             'There. Did you feel that? It came to YOU. Took me until I was forty.',
-            'Morwen left a rod with me for whoever would learn it. It likes to leave a light on for people.',
+            'Now go up to Morwen Hale at the light. She has a worry, and it wants somebody who can wait.',
           ],
         },
       },
     ],
-    prize: { coins: 220, xp: 320, rod: 'latelight-rod' },
+    prize: { coins: 220, xp: 320 },
   },
   {
     id: 'as-things-roll',
@@ -177,13 +177,13 @@ export const TRIALS: readonly Quest[] = [
           ],
           lost: 'You went along with it. It is what it wants. Reach, and stay at home.',
           lines: [
-            'Clean as a dovetail. You may have the cup. It is on a pole already. I had a slow week.',
-            'Seven of them went under with the old kitchen. This is the eighth. Feed it, and it says thank you.',
+            'Clean as a dovetail. The cup stays where it is. I am using it to see which way the shelf leans.',
+            'It leans to the left. You know your way about with that now. Have you a moment for me?',
           ],
         },
       },
     ],
-    prize: { coins: 700, xp: 900, rod: 'eighth-cup-rod' },
+    prize: { coins: 700, xp: 900 },
   },
   {
     id: 'every-other-second',
@@ -191,24 +191,24 @@ export const TRIALS: readonly Quest[] = [
     kind: 'errand',
     giver: 'wick',
     needs: { level: 42, visited: 'mistmere-fen' },
-    soon: 'Somebody left a reed here for you. Not yet, they said. I did not see who. Nobody was there.',
+    soon: 'Somebody was asking for you. Not yet, they said. I did not see who. Nobody was there.',
     ask: [
       'On a night with mist I see the pole in my hand every other second. In between I go by what it was doing.',
       'It is most of lamplighting, that. I can show you, with a fish out of the almanac and one lamp.',
-      'There is a reed behind my door for whoever manages. It was left. I looked round, and nobody was there.',
+      'And somebody was asking for a person who can do it. In the fog. I looked round, and nobody was there.',
     ],
     replies: [
       {
         say: 'Nobody at all?',
         answer:
-          'A girl laughed. But that was the week before last, and the reed came on Thursday. So, no.',
+          'A girl laughed. But that was the week before last, and I was asked on Thursday. So, no.',
       },
       {
         say: 'What if I miss it?',
         answer: 'Then it is a fish of paper that got away. I iron it, and we begin again.',
       },
     ],
-    no: 'It has stood there a while. It drips a bit. It is no trouble.',
+    no: 'They will ask again. They sounded as if they had time.',
     off: 'I shall leave the lamp ON!',
     steps: [
       {
@@ -226,13 +226,13 @@ export const TRIALS: readonly Quest[] = [
           lost: 'You stopped, when it went dark. Do not stop. Go on doing what you were doing.',
           lines: [
             'You see? No. But you see.',
-            'Here is the reed. It is wet at the end you hold, every morning. It borrows its strength from the bait.',
-            'If you meet whoever lent it, say that it was in good hands. I would say it myself, but I have met nobody.',
+            'Whoever asked for you is out by the last houses, at dusk or in a fog. Go alone. They are shy, I think.',
+            'Say good evening from me. I would say it myself, but I have met nobody.',
           ],
         },
       },
     ],
-    prize: { coins: 2_000, xp: 2_600, rod: 'borrowed-reed-rod' },
+    prize: { coins: 2_000, xp: 2_600 },
   },
   {
     id: 'when-the-hammer-falls',
@@ -240,7 +240,7 @@ export const TRIALS: readonly Quest[] = [
     kind: 'errand',
     giver: 'ysolt',
     needs: { level: 80, visited: 'emberjaw-caldera' },
-    soon: 'I have a rod on the wall with a bell on it. It is for somebody with better timing than you have today.',
+    soon: 'I have a paper fish and a real hammer. It wants better timing than you have today.',
     ask: [
       'A smith who holds on when the hammer falls has a short career. I tell it to all of them. Then I show them.',
       'You hold the line, I hold the hammer. When it falls, let go. Then take hold again. That is all there is.',
@@ -275,12 +275,12 @@ export const TRIALS: readonly Quest[] = [
           lost: 'You held on. They do. It is a good quality, everywhere but here.',
           lines: [
             'Now you could work here. No, I am not asking. I am saying that you still could.',
-            'Take this off my wall. It has a hammer on it the size of a spoon. It has put bigger things to sleep.',
+            'There is a rod on my wall for whoever gets HIM a quiet night. Barnaby will tell you. He looks dreadful.',
           ],
         },
       },
     ],
-    prize: { coins: 6_000, xp: 6_500, rod: 'snooze-rod' },
+    prize: { coins: 6_000, xp: 6_500 },
   },
   {
     id: 'no-hook-at-all',

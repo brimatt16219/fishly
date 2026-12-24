@@ -236,6 +236,8 @@ export const ROOM = {
   shrine: 'shrine',
   /** Browser to room: a CrewRequest. Room to browser: a CrewMessage. */
   crews: 'crews',
+  /** Browser to room: a RoundRequest, about the parcel round. Room to browser: a RoundMessage. */
+  round: 'round',
   /** Browser to room: an AltarRequest. Room to browser: an AltarMessage. */
   altar: 'altar',
   /** Browser to room: a HazardRequest. Room to browser: a HazardMessage. For cold, storm, depth and the Huff. */
