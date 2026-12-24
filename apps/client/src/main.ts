@@ -17,6 +17,7 @@ import {
   BOSSES,
   BREATH,
   CAST_RULES,
+  CAVES,
   type CarrierRules,
   CHARMS,
   type CharacterLook,
@@ -129,6 +130,7 @@ import {
   isNews,
   isQuick,
   isSpecial,
+  isSunk,
   type LookAnswer,
   lampHolds,
   ledgesHold,
@@ -148,6 +150,7 @@ import {
   type QuestRequest,
   readLook,
   readStatue,
+  refusedHere,
   SeaMap,
   type Shown,
   type Standing,
@@ -187,6 +190,7 @@ import { FAWN_CARD_MS, HartShow } from './boss/HartShow';
 import { IthmereShow } from './boss/IthmereShow';
 import { DreamShow } from './caldera/DreamShow';
 import { CALDERA_WATER, calderaPlace } from './caldera/look';
+import { CaveShow } from './caves/CaveShow';
 import { buildBlobShadow } from './character/BlobShadow';
 import { Bobbers } from './character/Bobbers';
 import { Character } from './character/Character';
@@ -1131,6 +1135,10 @@ async function start(): Promise<void> {
     : undefined;
   if (dreams) scene.add(dreams.group);
   if (pastRooms && homes) scene.add(pastRooms.group, homes.group);
+  const ownRods = () => {
+    const mine = bagPanel.view?.rods ?? [];
+    return RODS.filter(({ id }) => mine.includes(id));
+  };
   /** Rooms under the ground and behind doors, and the cups on the stream of Coral Steps. The gallery has none. */
   const insides = world
     ? new InsideShow({
@@ -1143,6 +1151,7 @@ async function start(): Promise<void> {
           time: timeOfDay(sky.hour),
           dreams: dreams?.dreams === true,
           word: market?.knows === true,
+          rods: ownRods(),
         }),
         word: { ask: () => market?.ask() === true, said: () => market?.said() },
         past: () => pastRooms?.isPast === true,
@@ -1186,6 +1195,22 @@ async function start(): Promise<void> {
       })
     : undefined;
   if (lampShow) scene.add(lampShow.group);
+  /** The caves under the old islands. */
+  const caves = world
+    ? new CaveShow({
+        models,
+        sparks,
+        play: (effect) => sound.play(effect),
+        playAt: (effect, x, z) => sound.playAt(effect, x, z),
+        say: (words) => say(words, HELM_NOTE_SECONDS),
+        read: (title, lines) => noticePanel.open(title, lines),
+        tremble: () => {
+          if (!settings.lessFlashing) feel.shake(1, 0.4);
+        },
+        ask: (request) => link.askCave(request),
+      })
+    : undefined;
+  if (caves) scene.add(caves.group);
   const flameTip = new THREE.Vector3();
   const hourThings = world ? new HourThings(models) : undefined;
   if (hourThings) scene.add(hourThings.group);
@@ -4108,6 +4133,12 @@ async function start(): Promise<void> {
       link.askIsle({ type: 'lamp', lit: !holdLit });
     },
   });
+  /** What the button of a cave does: the nearest thing there is to do. */
+  const caveUse = () => {
+    const { x, z } = player.position;
+    const away = (one: { x: number; z: number }): number => Math.hypot(one.x - x, one.z - z);
+    return caves?.uses.sort((a, b) => away(a) - away(b))[0];
+  };
   const ownsNoBoat = (): boolean => bagPanel.view?.boats.length === 0;
   const placesToUse: Use[] = [
     ...BOAT_DOCKS.map((dock) => ({
@@ -4389,6 +4420,26 @@ async function start(): Promise<void> {
         insides?.go(threshold, seconds);
       },
     })),
+    {
+      // Whatever there is to do in a cave, the nearest first.
+      get label() {
+        return caveUse()?.label ?? '';
+      },
+      get places(): readonly Place[] {
+        return (caves?.uses ?? []).map(({ x, z, reach }) => ({
+          area: 'lanternquay' as const,
+          x,
+          z,
+          reach,
+        }));
+      },
+      use: () => {
+        if (loop.busy || seconds < pressAgainAt) return;
+        pressAgainAt = seconds + 0.4;
+        loop.walk();
+        caveUse()?.use();
+      },
+    },
     {
       label: 'Whisper to him',
       places: [{ area: 'lanternquay' as const, ...DREAMS.horn }],
@@ -4869,6 +4920,7 @@ async function start(): Promise<void> {
     homes?.left();
     dreams?.left();
     lampShow?.left();
+    caves?.left();
     glass.close();
     if (isIndoors(player.position.z) || insides?.at(player.position)) {
       const { x, z } = outOfDoors();
@@ -5058,6 +5110,7 @@ async function start(): Promise<void> {
       }
     },
     lamps: (message) => lampShow?.hear(message),
+    caves: (message) => caves?.hear(message),
     crews: (message) => crewSide.hear(message),
     hands: (message) => works.hearHands(message),
     scales: (message) => works.hearScales(message),
@@ -5384,6 +5437,15 @@ async function start(): Promise<void> {
     const rod = RODS.find(({ id }) => id === loop.rodId);
     return rod && isLava(spot.x, spot.z) && !mayCastInto(rod, 'lava') ? WOULD_BURN : undefined;
   };
+  /** Whether the water a cast of this charge lands in has sunk, or takes only another rod: words that say so, or nothing. */
+  const refusedThere = (charge: number): string | undefined => {
+    const spot = landingFor(charge);
+    const found = walk?.waterAt(spot.x, spot.z);
+    const { rodId } = loop;
+    if (!found || rodId === undefined) return undefined;
+    if (isSunk(CAVES, found.habitat, sky.hour)) return CAVES.springs.sunk;
+    return refusedHere({ areas: AREAS, rods: RODS }, rodId, found);
+  };
   /** Whether the crust of Slagwater Cut lies shut where a cast of this charge lands: words that say so, or nothing. */
   const covered = (charge: number): string | undefined => {
     const { x, z } = player.position;
@@ -5583,7 +5645,7 @@ async function start(): Promise<void> {
         return isOpenWater(spot.x, spot.z);
       },
       chargeOf: (held) => (flies() ? kite?.out(held) : undefined),
-      wouldBurn: (charge) => wouldBurn(charge) ?? covered(charge),
+      wouldBurn: (charge) => wouldBurn(charge) ?? refusedThere(charge) ?? covered(charge),
       windUp: () => {
         hideCard();
         character.startCast(true);
@@ -5792,6 +5854,7 @@ async function start(): Promise<void> {
       insides,
       cups,
       lampShow,
+      caves,
       crewSide,
       glass,
       buoys,
@@ -6194,7 +6257,7 @@ async function start(): Promise<void> {
       if (seconds - aimChecked >= AIM_CHECK_EVERY) {
         aimChecked = seconds;
         aimGround = groundAt(spot.x, spot.z);
-        const burns = wouldBurn(loop.charge);
+        const burns = wouldBurn(loop.charge) ?? refusedThere(loop.charge);
         // Said while there is still time to aim elsewhere, and so before anything is wasted.
         if (burns && noteElement.hidden) say(burns);
         aimOpen =
@@ -6643,6 +6706,26 @@ async function start(): Promise<void> {
       insides?.at(player.position)?.inside.of === HOMES.place,
     );
     dreams?.update(seconds, player.position, insides?.at(player.position));
+    caves?.update({
+      seconds,
+      placed: insides?.at(player.position),
+      bobbers: [
+        ...(line.state === 'floating'
+          ? [{ x: line.bobberPosition.x, z: line.bobberPosition.z, own: true as const }]
+          : []),
+        ...others.floating().map((one) => ({
+          ...one,
+          colour: island?.players.get(one.id)?.lent ?? '',
+        })),
+      ],
+      hooks: island?.hooks ?? 0,
+      hour: sky.hour,
+      delta,
+      player: { ...player.position, facing },
+      others: others.all.flatMap(({ at: { x, y, z }, facing: way }) =>
+        insides?.at({ x, z }) === insides?.at(player.position) ? [{ x, y, z, facing: way }] : [],
+      ),
+    });
     hourThings?.update(sky.hour, glass.focus ?? player.position);
     market?.update(glass.focus ?? player.position);
     character.setPole(lampShow?.carries === true);
@@ -7460,6 +7543,7 @@ async function start(): Promise<void> {
       lampShow?.goal ??
       cups?.goal ??
       homes?.goal ??
+      caves?.goal ??
       dreams?.goal;
     guideBar.goal(
       fishingNow || guideSpeaks || inFight || atHunt ? undefined : (running ?? toFriend ?? goal),
@@ -7593,19 +7677,26 @@ async function start(): Promise<void> {
     if (hold?.group.visible) {
       lightNearest({ ...lamps, spots: hold.spots }, rig.focus.x, rig.focus.z);
     }
+    // So are those of the Cuttings.
+    const byHand = caves?.carriesLight ? caves.lamps : [];
+    const [ownLamp] = byHand;
+    if (ownLamp) {
+      lightNearest({ ...lamps, spots: [...byHand, ...lamps.spots] }, ownLamp.x, ownLamp.z);
+    }
     // A few times a second, the lamp lights move to the lanterns nearest the player.
     lampClock += delta;
     if (lampClock > 0.25) {
       lampClock = 0;
       if (indoors) {
         lightNearest({ ...lamps, spots: indoors.spots }, rig.focus.x, rig.focus.z);
-      } else if (!hold?.group.visible) {
+      } else if (!hold?.group.visible && !ownLamp) {
         // The lamp in the Dawdler's tree goes where it goes.
         const spots = [
           ...(dreams?.lamps(inRoom?.room.id) ??
             pastRooms?.still(lamps.spots, inRoom) ??
             lamps.spots),
           ...((inRoom && insides?.lit(inRoom)) ?? []),
+          ...(caves?.lamps ?? []),
           ...((inRoom && pastRooms?.lamps(inRoom)) ?? []),
           ...(lampShow?.spots ?? []),
           ...(lampShow?.carries ? [flameTip] : []),

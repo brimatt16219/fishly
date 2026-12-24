@@ -79,6 +79,7 @@ const UNTOLD: readonly string[] = [
   'mistmere-within',
   'emberjaw-within',
   'undersold',
+  'one-root',
 ];
 /** The areas that have fish: each is a page of the book. */
 const PAGES = AREAS.filter((area) => FISH.some((fish) => fish.area === area.id));

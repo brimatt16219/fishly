@@ -101,6 +101,7 @@ export const WAITS_FOR_TRADE: Readonly<Record<keyof typeof ROOM, boolean>> = {
   door: true,
   market: true,
   cups: true,
+  caves: true,
   within: true,
   lamps: true,
   bell: false,

@@ -194,7 +194,7 @@ function checkRarities({ rarities }: Content, problems: string[]): void {
 
 // ---------------------------------------------------------------- areas
 
-function checkAreas({ areas, fish, levels }: Content, problems: string[]): void {
+function checkAreas({ areas, fish, levels, rods }: Content, problems: string[]): void {
   const list = new Entry('Areas', problems);
   if (
     !sameList(
@@ -225,6 +225,10 @@ function checkAreas({ areas, fish, levels }: Content, problems: string[]): void 
     for (const habitat of area.habitats) {
       entry.id('a habitat id', habitat.id);
       entry.text(`habitat ${show(habitat.id)} name`, habitat.name, LONGEST_NAME);
+      if (habitat.baseXp !== undefined) entry.range('its own baseXp', habitat.baseXp, 1, 100_000);
+      if (habitat.takes !== undefined && !rods.some(({ id }) => id === habitat.takes)) {
+        entry.fail(`habitat ${show(habitat.id)} takes ${show(habitat.takes)}, which is no rod.`);
+      }
     }
     const twice = repeated(area.habitats.map((habitat) => habitat.id));
     if (twice !== undefined) entry.fail(`habitat ${show(twice)} is listed twice.`);

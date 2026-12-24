@@ -22,6 +22,7 @@ import { BOOK } from './book.ts';
 import { BOSSES } from './bosses.ts';
 import { SLEEPER } from './caldera.ts';
 import { CAST_RULES } from './cast.ts';
+import { CAVES } from './caves.ts';
 import { CHARMS } from './charms.ts';
 import { BEDS } from './cinderbloom.ts';
 import { CUPS } from './cups.ts';
@@ -91,6 +92,7 @@ import { MISTMERE_WITHIN_SECRETS } from './secret/mistmereWithin.ts';
 import { MOTHWICK_WOOD_SECRETS } from './secret/mothwickWood.ts';
 import { CATCH_ODDS } from './secret/odds.ts';
 import { OFF_THE_TOP_SECRETS } from './secret/offTheTop.ts';
+import { ONE_ROOT_SECRETS } from './secret/oneRoot.ts';
 import { OPEN_PALM_SECRETS } from './secret/openPalm.ts';
 import { OPEN_SEA_SECRETS } from './secret/openSea.ts';
 import { PASSER_ODDS } from './secret/passers.ts';
@@ -188,6 +190,7 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...EMBERJAW_WITHIN_SECRETS,
   ...LOW_HARBOUR_SECRETS,
   ...UNDERSOLD_SECRETS,
+  ...ONE_ROOT_SECRETS,
   ...OPEN_SEA_SECRETS,
   ...POT_LUCK_SECRETS,
   ...OFF_THE_TOP_SECRETS,
@@ -287,6 +290,7 @@ export const CONTENT: Content = {
   homes: HOMES,
   dreams: DREAMS,
   market: MARKET,
+  caves: CAVES,
   lamps: LAMP_ROUND,
   titles: TITLES,
   social: SOCIAL,

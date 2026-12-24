@@ -207,6 +207,8 @@ export const ROOM = {
   boards: 'boards',
   /** Browser to room: a DoorRequest, at a door of an inside. Room to browser: a DoorMessage, if it stays shut. */
   door: 'door',
+  /** Browser to room: a CaveRequest, in the caves under the old islands. Room to browser: a CaveMessage. */
+  caves: 'caves',
   /** Browser to room: a CupRequest. Room to browser: a CupMessage. */
   cups: 'cups',
   /**

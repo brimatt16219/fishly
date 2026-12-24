@@ -87,6 +87,7 @@ MODULES = (
     "high_moss",
     "inside_fen",
     "inside_ember",
+    "inside_caves",
     "coral_folk",
     "within_folk",
     "inside_quay",

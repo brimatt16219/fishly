@@ -5,6 +5,7 @@ import type {
   InsideDoor,
   Opens,
   PlacedRoom,
+  Rod,
   TimeOfDay,
 } from '@fishly/content';
 
@@ -34,11 +35,20 @@ export interface Done {
   dreams?: boolean;
   /** Whether they have said tonight's word at the old boat of Lanternquay. */
   word?: boolean;
+  /** The rods they own, for a door that asks to see one. */
+  rods?: readonly Pick<Rod, 'id' | 'soldIn'>[];
 }
 
+/** Whether a door that asks to see a rod would take this one. */
+export const isShown = (
+  { soldIn, rods = [] }: NonNullable<Opens['shows']>,
+  rod: Pick<Rod, 'id' | 'soldIn'>,
+): boolean => rods.includes(rod.id) || (soldIn !== undefined && rod.soldIn === soldIn);
+
 /** Whether a player has done what something asks for. */
-export function hasDone({ quest, found, time, dreams, word }: Opens, done: Done): boolean {
+export function hasDone({ quest, found, time, dreams, word, shows }: Opens, done: Done): boolean {
   const { records, places } = done;
+  if (shows && !done.rods?.some((rod) => isShown(shows, rod))) return false;
   if (dreams && !done.dreams) return false;
   if (word && !done.word) return false;
   if (time && !(done.time && time.includes(done.time))) return false;

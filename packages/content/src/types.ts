@@ -12,6 +12,7 @@
 import type { BreathRules } from './bellowsTypes.ts';
 import type { BirdOdds, BirdRules } from './birdTypes.ts';
 import type { Boss, BossSecret } from './bossTypes.ts';
+import type { CaveRules } from './caveTypes.ts';
 import type { CrewId, CrewRules, HaggleRules, ParrotRules } from './crewTypes.ts';
 import type { CupRules } from './cupTypes.ts';
 import type { DreamRules } from './dreamTypes.ts';
@@ -103,6 +104,7 @@ export const AREA_IDS = [
   'swelter',
   'lashings',
   'great-fish',
+  'one-root',
 ] as const;
 export type AreaId = (typeof AREA_IDS)[number];
 
@@ -190,6 +192,10 @@ export interface Habitat {
   name: string;
   /** What it is, if not water: lava takes only a rod that was born heat-proof. */
   liquid?: 'lava';
+  /** The only rod it takes, by its id: any other is refused, whoever holds it. */
+  takes?: string;
+  /** XP for a Common fish out of it, where that is not its area's: for a page whose waters lie far apart. */
+  baseXp?: number;
 }
 
 export interface Area {
@@ -1253,6 +1259,8 @@ export interface Content {
   /** Every inside: its rooms and the doors between them. */
   insides: readonly Inside[];
   cups: CupRules;
+  /** The caves under the old islands, and the pieces of a boat in them. */
+  caves: CaveRules;
   homes: HomeRules;
   dreams: DreamRules;
   /** Undersold, the night market below the harbour. */

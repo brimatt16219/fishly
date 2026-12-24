@@ -220,7 +220,8 @@ export function rollCatch(
   const area = content.areas.find((entry) => entry.id === fish.area);
   if (!rarity || !area) throw new Error(`Fish ${fish.id} names a rarity or area that is missing`);
 
-  const baseXp = conditions.hunt?.baseXp ?? area.baseXp;
+  const water = area.habitats.find(({ id }) => id === conditions.habitat);
+  const baseXp = conditions.hunt?.baseXp ?? water?.baseXp ?? area.baseXp;
   return {
     fishId: fish.id,
     rarity: fish.rarity,

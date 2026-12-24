@@ -26,6 +26,7 @@ import { MISTMERE_FEN_FISH } from './fish/mistmereFen.ts';
 import { MISTMERE_WITHIN_FISH } from './fish/mistmereWithin.ts';
 import { MOTHWICK_WOOD_FISH } from './fish/mothwickWood.ts';
 import { OFF_THE_TOP_FISH } from './fish/offTheTop.ts';
+import { ONE_ROOT_FISH } from './fish/oneRoot.ts';
 import { OPEN_PALM_FISH } from './fish/openPalm.ts';
 import { OPEN_SEA_FISH } from './fish/openSea.ts';
 import { POT_LUCK_FISH } from './fish/potLuck.ts';
@@ -83,6 +84,9 @@ export {
 } from './bosses.ts';
 export { SLEEPER } from './caldera.ts';
 export { CAST_RULES } from './cast.ts';
+export { CAVES, FOXFIRE } from './caves.ts';
+export type * from './caveTypes.ts';
+export { LENT_COLOURS } from './caveTypes.ts';
 export { CHARMS } from './charms.ts';
 export { BEDS } from './cinderbloom.ts';
 export type * from './crewTypes.ts';
@@ -156,6 +160,7 @@ export { HOMES } from './homes.ts';
 export type * from './homeTypes.ts';
 export { GREAT_PAGE, HUNTS } from './hunts.ts';
 export type * from './huntTypes.ts';
+export { FOXFIRE_WITHIN } from './insides/cuttings.ts';
 export { INSIDE_ROOMS, INSIDES, inRoom } from './insides/index.ts';
 export { SPYGLASS } from './insides/quayTale.ts';
 export { OLD_BOAT } from './insides/undersoldInsides.ts';
@@ -441,6 +446,7 @@ export const FISH: readonly FishSpecies[] = [
   ...EMBERJAW_WITHIN_FISH,
   ...LOW_HARBOUR_FISH,
   ...UNDERSOLD_FISH,
+  ...ONE_ROOT_FISH,
   ...OPEN_SEA_FISH,
   ...POT_LUCK_FISH,
   ...OFF_THE_TOP_FISH,
