@@ -164,6 +164,20 @@ export {
   TOLLS,
 } from './past.ts';
 export {
+  type IsleDisc,
+  type NeckRules,
+  type NeckWay,
+  type PaneRules,
+  type PaneWidth,
+  PLACE_TESTS,
+  type PlaceTestRules,
+  type SkyRules,
+  type SkyWay,
+  type TrayRules,
+  type TrayThing,
+  type TrayWay,
+} from './placeTests.ts';
+export {
   type BeastMood,
   PLAYTEST,
   type PlaytestRules,
