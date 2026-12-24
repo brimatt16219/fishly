@@ -77,6 +77,7 @@ export const AREA_IDS = [
   'midway-isles',
   'far-isles',
   'ember-isles',
+  'lashings',
   'great-fish',
 ] as const;
 export type AreaId = (typeof AREA_IDS)[number];

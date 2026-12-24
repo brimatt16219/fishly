@@ -242,6 +242,8 @@ import { HoldShow, inHold } from './isles/Hold';
 import { IslesShow } from './isles/IslesShow';
 import { KiteCast } from './kitehook/KiteCast';
 import { KiteRig, watchKitesFrom } from './kitehook/KiteRig';
+import { LashShow } from './lashings/LashShow';
+import { LASHINGS_WATER, lashingsPlace } from './lashings/look';
 import { Midway } from './midway/Midway';
 import { ModelLibrary } from './models/ModelLibrary';
 import { PALETTE } from './models/palette';
@@ -1171,6 +1173,14 @@ async function start(): Promise<void> {
     isles?.group.add(frost.group);
     document.body.append(frost.meter);
   }
+  /** The ship that hangs over Lashings, and whatever else moves there. */
+  const lashShow = world
+    ? new LashShow(models, sparks, {
+        playAt: (effect, x, z, size) => sound.playAt(effect, x, z, { size }),
+        ripple: (x, z) => ripple(x, z),
+      })
+    : undefined;
+  if (lashShow) isles?.group.add(lashShow.group);
   /** The mirror of Skyglass Flats with the shadows on it, and the inside of the wreck. */
   const skyglass = world ? new Skyglass(pipeline.reflection) : undefined;
   const hold = world ? new HoldShow(models, sparks) : undefined;
@@ -5880,10 +5890,21 @@ async function start(): Promise<void> {
       inHall || !frost
         ? undefined
         : reachPlace(sky.hour, player.position.x, player.position.z, frost.whiteness, frost.light);
-    sky.place = below ? { look: belowLook, share: 1 } : (emberPlace ?? frostPlace ?? fenPlace);
+    const lashPlace = inHall
+      ? undefined
+      : lashingsPlace(sky.hour, player.position.x, player.position.z);
+    sky.place = below
+      ? { look: belowLook, share: 1 }
+      : (emberPlace ?? frostPlace ?? lashPlace ?? fenPlace);
     // The water below is as dark and still as the Fen's.
     water.setPlace(
-      emberPlace ? CALDERA_WATER : frostPlace && !below ? REACH_WATER : FEN_WATER,
+      emberPlace
+        ? CALDERA_WATER
+        : frostPlace && !below
+          ? REACH_WATER
+          : lashPlace && !below
+            ? LASHINGS_WATER
+            : FEN_WATER,
       sky.place?.share ?? 0,
     );
     const [green] = FEN_WATER.pools;
@@ -5943,6 +5964,15 @@ async function start(): Promise<void> {
       top: topBar.bottom,
       covered: panelOpen,
       touch: touch.visible,
+    });
+    lashShow?.update({
+      delta,
+      seconds,
+      dark: sky.dark,
+      wind: weatherShow.look.wind,
+      player: player.position,
+      camera: rig.camera,
+      isOut: island !== undefined && !inHall && !below,
     });
     if (skyglass) {
       skyglass.update({

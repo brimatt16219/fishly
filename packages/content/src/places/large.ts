@@ -1,5 +1,6 @@
 import { FROSTSPIRE_REACH } from './frostspireReach/index.ts';
 import { makeKitGround } from './kitGround.ts';
+import { LASHINGS } from './lashings/index.ts';
 import { makeProvingGround } from './provingGround.ts';
 import type { LargePlaceData } from './types.ts';
 
@@ -20,5 +21,6 @@ declare global {
  */
 export const LARGE_PLACES: readonly LargePlaceData[] = [
   FROSTSPIRE_REACH,
+  LASHINGS,
   ...(globalThis.__FISHLY_PROVING__ ? [makeProvingGround(), makeKitGround()] : []),
 ];

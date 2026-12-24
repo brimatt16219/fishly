@@ -18,6 +18,7 @@ import { GREAT_FISH } from './fish/greatFish.ts';
 import { KETTLE_ROCK_FISH } from './fish/kettleRock.ts';
 import { KITEHOOK_BLUFF_FISH } from './fish/kitehookBluff.ts';
 import { LANTERNQUAY_FISH } from './fish/lanternquay.ts';
+import { LASHINGS_FISH } from './fish/lashings.ts';
 import { LONG_LEGS_FISH } from './fish/longLegs.ts';
 import { LOW_HARBOUR_FISH } from './fish/lowHarbour.ts';
 import { LOW_HOLD_FISH } from './fish/lowHold.ts';
@@ -164,6 +165,7 @@ export {
   SUPPER_TALK,
   TOLLS,
 } from './past.ts';
+export { LASHINGS_SHOW } from './places/lashings/show.ts';
 export {
   type IsleDisc,
   type NeckRules,
@@ -362,6 +364,7 @@ export const FISH: readonly FishSpecies[] = [
   ...LONG_LEGS_FISH,
   ...MOTHWICK_WOOD_FISH,
   ...QUARTERHOLM_FISH,
+  ...LASHINGS_FISH,
   ...WHISTLING_ARCHES_FISH,
   ...DAWDLER_FISH,
   ...DRIZZLE_END_FISH,

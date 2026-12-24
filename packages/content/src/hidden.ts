@@ -13,6 +13,7 @@ import { NOTICING_TITLES } from './noticingQuests.ts';
 import { BELLOWS_HIDDEN } from './places/bellowsFolk.ts';
 import { EMBER_HIDDEN } from './places/emberQuests.ts';
 import { FAR_HIDDEN } from './places/farQuests.ts';
+import { LASHINGS_HIDDEN, LASHINGS_TITLES } from './places/lashingsQuests.ts';
 import { ISLES_HIDDEN } from './places/midwayHidden.ts';
 import { NEAR_HIDDEN } from './places/nearQuests.ts';
 import { QUARTERHOLM_HIDDEN } from './places/quarterholmGives.ts';
@@ -127,6 +128,7 @@ export const HIDDEN_PLACES: readonly HiddenPlace[] = [
   ...FEN_WITHIN_HIDDEN,
   ...NEAR_HIDDEN,
   ...QUARTERHOLM_HIDDEN,
+  ...LASHINGS_HIDDEN,
   ...FAR_HIDDEN,
   ...SLAGWATER_HIDDEN,
   ...BELLOWS_HIDDEN(BELLOWS_HATCH, JAW.tongue),
@@ -162,6 +164,7 @@ export const TITLES: readonly Title[] = [
   ...CALDERA_TITLES,
   ...FROST_TITLES,
   ...FROST_PLACE_TITLES,
+  ...LASHINGS_TITLES,
   ...EAR_TITLES,
   { id: 'sooty', name: 'Sooty', earn: { by: 'places', ids: ['humming-well'] } },
   { id: 'good-company', name: 'In Good Company', earn: { by: 'guildPoints', points: 1_000 } },
