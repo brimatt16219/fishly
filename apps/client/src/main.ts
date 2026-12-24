@@ -5463,7 +5463,13 @@ async function start(): Promise<void> {
   /** Whether the boat was at the edge of the sea when that was last looked at. */
   let wasAtEdge = false;
   let waterChecked = 0;
+  // Development: `?light` draws only so many frames a second, for a window that is only looked at now and then.
+  const lightGap =
+    import.meta.env.DEV && params.has('light') ? 1000 / (Number(params.get('light')) || 12) : 0;
+  let drawnAt = 0;
   pipeline.renderer.setAnimationLoop((frameTime: number) => {
+    if (frameTime - drawnAt < lightGap) return;
+    drawnAt = frameTime;
     // The time the frame is for, not when its work began: that wanders by some
     // milliseconds, which shows as a stutter in anything moving steadily.
     timer.update(frameTime);

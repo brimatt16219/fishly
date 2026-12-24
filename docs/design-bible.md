@@ -1518,7 +1518,7 @@ One continuous sea that players sail. **Decided:** these eight areas, in this or
 
 The Sunken Choir is reached by diving, and fishing there is done with a rod from flooded halls and air pockets. Diving is a way to travel, not a way to catch.
 
-**Proposed (2026-12-24, task 5.114): one plan for all places, people and quests,** in `docs/research/m5-world.md`. The owner chose what is wanted; how it hangs together waits for their word. In short: twelve large towns with about twenty people and one worry each; five caves under the five old islands, whose pieces right the family's upturned boat, Turnturtle; four festival places that lie by turns at one spot, the Fairway; the Half-Made Island as what everybody builds; and Osgood Wakeling, who cannot sleep, writes complaints to the giants and is talked round at the bottom of the sea. The quiet story of the eight still gates nothing.
+**One plan for all places, people and quests (task 5.114),** in `docs/research/m5-world.md`, **decided by the owner on 2026-12-24:** twelve large towns with about twenty people and one worry each, every town with a story of its own and no villain behind them all; background folk who walk, while whoever speaks stays in one place; five caves under the five old islands, whose pieces right the family's upturned boat, Turnturtle; the four festivals at home, as dresses of Lanternquay; the Half-Made Island as what everybody builds, each work staying for good; about 855 fish; casting into sand at the Upturned Glass alone; and the last of the eight giants, who stays awake. The open beta comes when all of it is done. The quiet story of the eight still gates nothing.
 
 ### Lanternquay
 

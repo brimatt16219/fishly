@@ -188,7 +188,6 @@ export const PLANNED: readonly PlannedPlace[] = [
   // Where the four festival places lie, one at a time, each in its season. Each
   // gets an id of its own when it is built: 'little-muffling', 'seconds',
   // 'shut-till-june' and 'whos-there'. Between them a post stands here.
-  { id: 'fairway', name: 'The Fairway', x: 190, z: 770, radius: 56, levels: [1, 300] },
 ];
 
 /** The eight spots where Doubtful Isle may stand on a day of fog, and how far it reaches (levels 25 to 60). */

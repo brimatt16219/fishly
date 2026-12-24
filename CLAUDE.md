@@ -99,6 +99,7 @@ pnpm release    Push main to live: the test copy's version goes to players. Only
 - Rerun `pnpm arches` after changing a boat's speed or turn, the arches or the rules of sailing, and copy the times into `packages/content/src/arches.ts`.
 - Rerun `pnpm reel` after changing the reel or fight numbers or a fish's tempo or stamina. Its players are stand-ins: they show which fish are harder than which, not how the reel feels.
 - Add `?gl` to the address to force WebGL 2 instead of WebGPU.
+- Add `?light` in development to draw only 12 frames a second (`?light=20` for 20): for looking at things while others use the computer too. Never judge motion, the reel or frame times with it.
 - Add `?quality=low`, `medium` or `high` to start at a quality level for that visit. A level chosen with the keys or on the Settings screen is kept in the browser and beats the automatic choice until `0` is pressed or Auto chosen. The other settings are kept in the browser under `fishly.settings`.
 - Thumb controls show on a phone or tablet. Add `?touch` to the address to show them on a computer, where the mouse works them. With them comes a Demo button that stands in for the keyboard.
 - `pnpm dev:phone` prints a Network address to open on a phone. It uses port 5174, so it runs beside `pnpm dev`. The address is `https` with a certificate made on this computer, so that a phone will allow WebGPU; the phone warns once that the connection is not private, and the owner has to choose to continue.
