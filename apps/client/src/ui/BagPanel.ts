@@ -1226,9 +1226,12 @@ export class BagPanel extends ListPanel {
   private weatherRows(bag: BagView): Row[] {
     const { sells } = this.options.weather;
     const stall = this.mode === 'weather' ? sells() : undefined;
-    return HAZARDS.gear
-      .filter(({ id }) => stall?.includes(id) ?? true)
-      .map((gear) => this.gearRow(gear, bag));
+    return (
+      HAZARDS.gear
+        // What is picked wilts, and is no thing to own.
+        .filter(({ id, picked }) => !picked && (stall?.includes(id) ?? true))
+        .map((gear) => this.gearRow(gear, bag))
+    );
   }
 
   private gearRow(gear: SafeGear, bag: BagView): Row {

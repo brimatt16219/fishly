@@ -268,9 +268,9 @@ Counted by the one who built it. **Bold** falls short of our value for a big pla
 
 Rows 2, 11, 13 and 17 are one reader's count.
 
-### Swelter measured, after task 5.66.1
+### Swelter measured, after tasks 5.66.1, 5.66.2 and 5.123.1
 
-Counted by the one who built it, as it stands with its first step of four. **Bold** falls short of our value for a big place.
+Counted by those who built it, as it stands with two steps of four and the Huff. **Bold** falls short of our value for a big place.
 
 | Row | Question | It has | Wanted |
 |---|---|---|---|
@@ -281,20 +281,20 @@ Counted by the one who built it, as it stands with its first step of four. **Bol
 | 5 | First landing | yes, 6 s | yes |
 | 6 | Heights | 8 | 5 |
 | 7 | Insides | **0** (the temple's rooms are 5.66.3) | 3, one fished in |
-| 8 | Waters | **3**, one of them only while the river is up | 4, one inside |
+| 8 | Waters | 11 by name: two of the river, the pads, the Basin and its six roads, the pool in the Huff. **None inside** | 4, one inside |
 | 9 | Water colours | 3, from turquoise by bronze to tea | 2 |
 | 10 | People | **4** (the rest are 5.66.4) | 7 to 9 |
 | 11 | Stories told with things | 11 | 8 |
 | 12 | Secrets with no marker | **4** | 6 |
 | 13 | Kinds of things that move | 9: the rain, its falls, the river, the jugs, the leaf, the float of the clock, flowers, moths, steam | 8 |
-| 14 | Verbs only there | **none but reading its clock** (pouring is 5.66.2) | 1 large, 2 small |
+| 14 | Verbs only there | pouring; picking sweet-nod, and reading its clock | 1 large, 2 small |
 | 15 | Changes with hour, weather, season | 3: the rain, which brings other fish; the garden that opens at dusk; rain or storm at sea, which holds the river up | 3 |
 | 16 | Stays changed by you | **0** | 4 |
-| 17 | Moods side by side | 6 | 4 |
+| 17 | Moods side by side | 7 | 4 |
 | 18 | Nearly bare screens | 2: the yard of dust, and the floor before the temple | 2 |
 | 19 | A sound of its own | 9 sources; **no phrase on arrival** (task 5.34) | phrase and 3 |
-| 20 | Fish that could live nowhere else | all 8 | all |
-| 21 | A reason to come back | **1**, the river in the rain | 2 |
+| 20 | Fish that could live nowhere else | all 23 | all |
+| 21 | A reason to come back | 3: the river in the rain, jugs that are full again after it, and the Huff from dusk to dawn | 2 |
 
 Rows 2, 11, 13 and 17 are one reader's count.
 

@@ -1,7 +1,7 @@
 import type { Corner, Place } from './types.ts';
 
 /** What stops a player who has not the gear for it. Never change one: the page and the room count them by their place here. */
-export const HAZARD_KINDS = ['cold', 'storm', 'depth'] as const;
+export const HAZARD_KINDS = ['cold', 'storm', 'depth', 'huff'] as const;
 export type HazardKind = (typeof HAZARD_KINDS)[number];
 
 /** Ground that asks for gear, as its place writes it: round the place's own middle. */
@@ -24,6 +24,18 @@ export interface HazardZone extends HazardGround {
   under?: { x: number; z: number };
 }
 
+/** Gear that is no thing to own, but something that grows: it is picked, and does for one night. */
+export interface PickedGear {
+  /** Where it grows, in the sea, and how near one has to be, in metres. */
+  spots: readonly { x: number; z: number }[];
+  reach: number;
+  /** The hours between which it can be picked. At the second it wilts, wherever it is. */
+  from: number;
+  to: number;
+  /** Where that is, said to whoever has none: "in the Night Bed, after dark". */
+  where: string;
+}
+
 /** Something worn against a hazard: bought or earned once, kept for good, never traded, and never worn out. */
 export interface SafeGear {
   /** Saved with what players own, among the key things. Its models are `gear-<id>-<joint>`. Never change one. */
@@ -32,8 +44,10 @@ export interface SafeGear {
   description: string;
   against: HazardKind;
   grade: number;
-  /** In coins. */
+  /** In coins. 0 for what is picked. */
   price: number;
+  /** It is picked and wilts, and is worn over one's own clothes. */
+  picked?: PickedGear;
   /** The other way to it: a recipe of the workbench, or a quest, by its id. */
   way?: { by: 'made'; recipe: string } | { by: 'quest'; quest: string };
 }

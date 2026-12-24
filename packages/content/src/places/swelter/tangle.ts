@@ -107,9 +107,9 @@ const HEDGES: readonly Row[] = [
   ['steam-hedge', -16.6, Y, 20.4, 30, 1],
   ['steam-hedge', 13, Y, 17.4, 10, 1],
   ['steam-hedge', 21.4, Y, 14.6, 20, 1],
-  ['steam-hedge', -3.4, Y, 3.4, 60, 0],
   ['steam-hedge', 13.6, Y, 9.4, 160, 0],
   ['steam-hedge', -20, Y, -1, 5, 1],
+  ['steam-hedge', 25.4, Y, -2.6, 84, 1],
   ['steam-hedge', -14.6, Y, 9.6, 110, 1],
   ['steam-hedge', -33.6, Y, 12.6, 20, 1],
   ['steam-hedge', -29, Y, 25.6, 170, 0],
@@ -118,8 +118,20 @@ const HEDGES: readonly Row[] = [
   ['steam-hedge', 50.8, Y, 36.6, 85, 1],
 ];
 
+/**
+ * The Basin, at the foot of the shelves: six lengths of one trough, each under a
+ * jug of the lowest shelf (`../../pour.ts`). One fishes it from the south.
+ */
+const BASIN_THINGS: readonly Row[] = [
+  ['bit-lamp-post', -7.4, Y, 0.2, 0, 1],
+  ['bit-lamp-post', 20.6, Y, -0.6, 0, 1],
+  ['bench', 3.6, Y, 5.4, 184],
+  ['steam-jug', -8, Y, -6.6, 40, 1, 1.1],
+  ['steam-jug', 21.6, Y, -6.4, 200, 1, 1.1],
+];
+const BASIN = line(SHAPE.basin);
 const WAYS = waysOf('tangle');
-const standing: readonly Row[] = [...LAMPS, ...THINGS, ...HEDGES];
+const standing: readonly Row[] = [...LAMPS, ...THINGS, ...HEDGES, ...BASIN_THINGS];
 const CLEARINGS = [
   clear(-33, 38, 3.4, 2.8),
   clear(16, 38.6, 3.4, 2.8),
@@ -128,6 +140,7 @@ const CLEARINGS = [
   clear(52, 30, 3),
   clear(46.4, 20.4, 3),
   clear(-10, -5.4, 3.4, 2.4),
+  clear(6.75, -1.8, 15.2, 6.4),
   clear(...([BRIDGE.x, BRIDGE.z, 9, 2.4] as const)),
 ];
 const SEEDS = [
@@ -175,7 +188,7 @@ export const TANGLE: PlacePart = {
   shore: [['isle-swelter-tangle', 0, 0, 0]],
   walkways: [['log-bridge', BRIDGE.x, Y + 0.05, BRIDGE.z], stair(stairs.one, AT_ONE, Y)],
   lamps: LAMPS,
-  things: [...THINGS, ...HEDGES, ...WEST, ...EAST],
+  things: [...THINGS, ...HEDGES, ...BASIN_THINGS, ...WEST, ...EAST],
   land: { tangle: line(SHAPE.tangleWest), farTangle: line(SHAPE.tangleEast) },
   walls: [
     ...banks('low', [{ ...BRIDGE, depth: BRIDGE.depth - 0.1 }]),
@@ -207,9 +220,10 @@ export const TANGLE: PlacePart = {
       [62, AT_ONE],
     ]),
     ...stairSides(stairs.one, AT_ONE),
+    ...barrier(BASIN),
   ],
   waters: [],
-  pools: [reachOf('low')],
+  pools: [reachOf('low'), { habitat: 'basin', y: WATER.basin, outline: BASIN }],
   falls: [
     { x: 33.9, z: AT_TOWN + 0.05, out: 0.7, from: WATER.low + 0.04, to: WATER.town, width: 6.4 },
   ],

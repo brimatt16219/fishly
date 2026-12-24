@@ -240,6 +240,7 @@ import {
   ShoalState,
 } from './IslandState.ts';
 import { Jobs } from './Jobs.ts';
+import { Jugs } from './Jugs.ts';
 import { LampRound } from './LampRound.ts';
 import { Lights } from './Lights.ts';
 import { Moths } from './Moths.ts';
@@ -653,6 +654,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     inFight: ({ placed }) => this.bosses.holds(placed.x, placed.z) !== undefined,
     // Its light goes up through all of him: whoever comes to it needs no coat.
     eased: ({ kind, grade }) => kind === 'cold' && grade <= 1 && this.hart.warms,
+    hour: () => this.state.hour,
     send: (seat, message) => this.clients.getById(seat.id)?.send(ROOM.hazard, message),
     write: (seat, run) => this.write(seat, run),
     sendBag: (seat) => this.sendBag(seat),
@@ -662,6 +664,16 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private readonly stopclock = new Stopclock(this.around);
   private readonly weighhouse = new Weighhouse(this.around);
   private readonly rodWorks = new RodWorks(this.around, seconds);
+  /** The jugs of Swelter, and what they have made of its Basin. */
+  private readonly jugs = new Jugs(this.around, {
+    now: seconds,
+    hour: () => this.state.hour,
+    weather: () => this.state.weather,
+    areMates: (seat, other) => {
+      const guild = this.guilds.guildOf(seat);
+      return guild !== undefined && guild === this.guilds.guildOf(other);
+    },
+  });
   /** The ice, the lantern and the slide of Frostspire Reach. */
   private reach = this.makeReach();
   private insides = this.makeInsides();
@@ -814,6 +826,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.birds.tick();
       this.dreams.tick();
       this.lampRound.tick();
+      this.jugs.tick();
       this.state.lamps = this.lampRound.burning;
       this.endPast();
       this.shutCracks();
@@ -945,6 +958,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.onMessage(ROOM.rods, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
       if (seat) this.rodWorks.receive(seat, message);
+    });
+    this.onMessage(ROOM.pour, (client, message: unknown) => {
+      const seat = this.seats.get(client.sessionId);
+      if (seat) this.jugs.receive(seat, message);
     });
     this.onMessage(ROOM.door, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
@@ -1163,8 +1180,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           this.flight,
           seconds(),
         );
-        const water = this.ember.water(this.seats.get(id), iced, from, power);
-        if (!water) return undefined;
+        const plain = this.ember.water(this.seats.get(id), iced, from, power);
+        if (!plain) return undefined;
+        const water = this.jugs.water(plain, x);
         // A bobber on the deck of the boat it was cast from is not in the water.
         const aboard = this.seats.get(id)?.aboard;
         if (aboard && this.fleet.covers(aboard.ownerId, x, z)) return undefined;
@@ -1846,6 +1864,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.post.greet(seat);
     this.dreams.greet(seat);
     this.lampRound.greet(seat);
+    this.jugs.greet(seat);
     if (seat.inside) {
       this.sendHall(seat);
       this.tellPlace(seat);
@@ -1894,6 +1913,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.post.gone(seat);
       this.dreams.gone(seat);
       this.lampRound.left(seat);
+      this.jugs.left(seat);
     }
     const page = this.pages.get(client.sessionId);
     this.pages.delete(client.sessionId);
@@ -2591,7 +2611,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const breathed = this.bellows.water(water, { x, z }, this.state.hour);
     const moving = this.watersOf(x, z, undefined);
     if (!breathed || moving === null) return undefined;
-    return { area: breathed.area, habitat: breathed.habitat, ...moving };
+    const { area, habitat } = this.jugs.water(breathed, x);
+    return { area, habitat, ...moving };
   }
 
   /** What a cast is told of its water if it comes down beside a fish that swims by, which turns to it. */
@@ -5736,6 +5757,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       bellows,
       dawdler,
       basin,
+      pour,
+      sweetNod,
       raft,
       oddDay,
       hunt,
@@ -5794,6 +5817,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (typeof basin === 'number' && basin >= 0 && basin <= 600 && seat) {
       this.weighhouse.fill(seat, basin);
     }
+    if (seat && Number.isInteger(pour) && (pour as number) >= 0 && (pour as number) <= 30) {
+      this.jugs.force(seat, pour as number);
+    }
+    if (sweetNod === true && seat) this.hazards.give(seat, 'sweet-nod');
     if (boss !== undefined) this.boss.force(boss, seconds());
     if (hart !== undefined) this.hart.force(hart, seconds());
     if (seat) this.playtest?.choose(seat, raw, seconds());

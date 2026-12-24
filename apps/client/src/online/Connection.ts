@@ -78,6 +78,8 @@ import {
   type PlaytestRequest,
   type PostMessage,
   type PostRequest,
+  type PourMessage,
+  type PourRequest,
   type QuestMessage,
   type QuestRequest,
   ROOM,
@@ -351,6 +353,8 @@ export interface RoomEvents {
   /** What rods do besides catching fish. */
   rods(message: RodMessage): void;
   frost(message: FrostMessage): void;
+  /** The jugs of Swelter and its Basin, for whoever is there. */
+  pour(message: PourMessage): void;
   /** Cold, storm or depth: a line crossed, a knock-out, or gear bought. */
   hazard(message: HazardMessage): void;
   /** How far round the seasons of Quarterholm the player is. */
@@ -511,6 +515,11 @@ export class Connection implements FishingLink {
   /** Gives the rod in hand a fish to eat. */
   askRod(request: RodRequest): void {
     if (this.available) this.room?.send(ROOM.rods, request);
+  }
+
+  /** Tips a jug of Swelter. */
+  askPour(request: PourRequest): void {
+    if (this.available) this.room?.send(ROOM.pour, request);
   }
 
   askEmber(request: EmberRequest): void {
@@ -798,6 +807,7 @@ export class Connection implements FishingLink {
     on(ROOM.ember, (message: EmberMessage) => this.events.ember(message));
     on(ROOM.rods, (message: RodMessage) => this.events.rods(message));
     on(ROOM.frost, (message: FrostMessage) => this.events.frost(message));
+    on(ROOM.pour, (message: PourMessage) => this.events.pour(message));
     on(ROOM.year, (message: YearMessage) => this.events.year(message));
     on(ROOM.trap, (message: TrapMessage) => this.events.trap(message));
     on(ROOM.net, (message: NetMessage) => this.events.net(message));

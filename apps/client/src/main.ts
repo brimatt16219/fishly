@@ -1238,6 +1238,10 @@ async function start(): Promise<void> {
         playAt: (effect, x, z, size) =>
           sound.playAt(effect, x, z, size === undefined ? {} : { size }),
         play: (effect) => sound.play(effect),
+        pour: (request) => link.askPour(request),
+        pick: (request) => link.askHazard(request),
+        self: () => link.id,
+        worn: () => character.wornSuit,
         prepare: (thing) => pipeline.prepare(thing),
       })
     : undefined;
@@ -4811,6 +4815,7 @@ async function start(): Promise<void> {
     ember: (message) => ember.hear(message),
     rods: (message) => rodDesk.hear(message),
     frost: (message) => frost?.hear(message),
+    pour: (message) => swelter?.jugs.hear(message),
     hazard: (message) => hazardDesk.receive(message),
     year: (message) => quarterholm.hear(message),
     net: (message) => trapDesk.hearNet(message),
