@@ -69,6 +69,7 @@ import { checkInsides } from './validateInsides.ts';
 import { checkLamps } from './validateLamps.ts';
 import { checkLargePlaces } from './validateLarge.ts';
 import { checkPassers } from './validatePassers.ts';
+import { checkPost } from './validatePost.ts';
 import { checkReplies, checkSays, checkSomeFish } from './validateSays.ts';
 import { checkSlagwater } from './validateSlagwater.ts';
 import { checkSocial } from './validateSocial.ts';
@@ -137,6 +138,7 @@ export function validate(content: Content): string[] {
   checkTrade(content, problems);
   checkLargePlaces(LARGE_PLACES, problems);
   checkHazards(content, problems);
+  checkPost(content, problems);
   return problems;
 }
 
@@ -482,6 +484,9 @@ function checkEarn(entry: Entry, earn: Earn, content: Content): void {
       break;
     // That the hatch sells it is checked with the Reach (`validateFrost.ts`).
     case 'whiteout':
+      break;
+    case 'post':
+      entry.id('earn.thing', earn.thing);
       break;
     case 'fish':
       entry.text('earn.name', earn.name, 30);

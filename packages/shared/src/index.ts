@@ -420,6 +420,7 @@ export {
   readIsleRequest,
   waterNow,
 } from './isles.ts';
+export * from './jobs.ts';
 export { blow, glassOf, heartOf, type KilnLoad, kilnPrice, shapeOf } from './kiln.ts';
 export {
   bandAt,
@@ -517,6 +518,7 @@ export {
 } from './people.ts';
 export * from './placetest/index.ts';
 export * from './playtest/index.ts';
+export * from './post.ts';
 export * from './quarterholm.ts';
 export {
   bellHolds,

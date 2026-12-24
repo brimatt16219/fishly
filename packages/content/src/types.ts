@@ -40,6 +40,7 @@ import type { LampRules } from './lampTypes.ts';
 import type { Dye } from './maps/dyes.ts';
 import type { FruitId } from './orchard.ts';
 import type { PasserOdds, PasserRules } from './passerTypes.ts';
+import type { JobRules, PostRules, Town } from './postTypes.ts';
 import type { CrustRules } from './slagwaterTypes.ts';
 import type { SocialRules } from './socialTypes.ts';
 import type { RainClock } from './swelterTypes.ts';
@@ -54,6 +55,7 @@ export type * from './frostTypes.ts';
 export type * from './homeTypes.ts';
 export type * from './insideTypes.ts';
 export type * from './lampTypes.ts';
+export type * from './postTypes.ts';
 export type * from './swelterTypes.ts';
 export type * from './tradeTypes.ts';
 export type * from './wanderTypes.ts';
@@ -512,6 +514,8 @@ export type Earn =
   | { by: 'quest'; quest: string }
   /** From a guild: bought from the clerk, a gift or a trophy. `thing` is its own id. Nothing gives it by itself. */
   | { by: 'guild'; thing: string }
+  /** Comes only with a letter from the maker of the game (`pnpm post`). `thing` is its own id. */
+  | { by: 'post'; thing: string }
   /** So many points earned for guilds, over all months. */
   | { by: 'guildPoints'; points: number }
   /** A level reached. */
@@ -1211,6 +1215,10 @@ export interface Content {
   enchants: readonly Enchant[];
   altar: AltarRules;
   week: WeekRules;
+  /** The large towns, their boards of jobs, and letters. */
+  towns: readonly Town[];
+  jobs: JobRules;
+  post: PostRules;
   hazards: HazardRules;
 }
 

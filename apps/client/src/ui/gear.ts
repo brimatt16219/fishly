@@ -151,6 +151,8 @@ export function earnWords(earn: Earn): string {
       return 'Given for fish at Raftmarket';
     case 'level':
       return `Reach level ${earn.level}`;
+    case 'post':
+      return 'It comes with a letter';
     case 'whiteout':
       return 'Sold on Frostspire Reach, from a hatch that opens only in a blizzard';
     case 'fish':

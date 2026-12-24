@@ -160,6 +160,10 @@ export const ROOM = {
   hall: 'hall',
   /** Browser to room: a QuestRequest. Room to browser: a QuestMessage. */
   quest: 'quest',
+  /** Browser to room: a JobRequest. Room to browser: a JobMessage. For the boards of jobs, and favours. */
+  jobs: 'jobs',
+  /** Browser to room: a PostRequest. Room to browser: a PostMessage. For the mailboxes. */
+  post: 'post',
   /** Browser to room: a BenchRequest. Room to browser: a BenchMessage. */
   bench: 'bench',
   /** Browser to room: a TrapRequest. Room to browser: a TrapMessage. */
