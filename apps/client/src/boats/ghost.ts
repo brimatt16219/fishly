@@ -3,7 +3,7 @@ import * as THREE from 'three/webgpu';
 import { bayerThreshold } from '../effects/dither';
 
 /** How much of a ship is there that one sees through: the rest is a scatter of holes, one pixel each. */
-const THERE = 0.66;
+const THERE = 0.74;
 
 /**
  * Has one see through a ship. It keeps its colours and its light, and what is behind it

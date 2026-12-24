@@ -72,6 +72,10 @@ const HOME = 70;
 /** Now and then he opens his wings, for so long. */
 const WINGS = { every: 9, lasts: 0.7 };
 
+/** He is heavier than he looks, and sits a little farther out than the diving bird does. */
+const SIZE = 1.4;
+const OUT = 0.14;
+
 interface Bird {
   root: THREE.Group;
   sits: THREE.Object3D;
@@ -285,6 +289,7 @@ export class CrewSide {
       const { models } = this.options;
       const root = new THREE.Group();
       const [sits, up] = [models.spawn('parrot-sits'), models.spawn('parrot-up')];
+      root.scale.setScalar(SIZE);
       root.add(sits, up);
       bird = { root, sits, up, phase: Math.random() * WINGS.every };
       this.birds.set(id, bird);
@@ -292,7 +297,8 @@ export class CrewSide {
     }
     const { root, sits, up, phase } = bird;
     root.visible = visible;
-    this.spot.set(x, y, z);
+    // Right of them, clear of any hat.
+    this.spot.set(x - Math.cos(facing) * OUT, y, z + Math.sin(facing) * OUT);
     this.options.snap(this.spot);
     root.position.copy(this.spot);
     root.rotation.y = facing;

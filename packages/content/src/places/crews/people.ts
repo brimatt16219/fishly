@@ -95,7 +95,7 @@ export const CREW_FOLK: readonly Townsperson[] = [
       },
     ],
   }),
-  stands(onQuay('kek', 2.0, 44.5), QUAY.turn, {
+  stands(onQuay('kek', -4.4, 44.5), QUAY.turn, {
     id: 'kek',
     name: 'Kek',
     role: 'Customs. A gull',

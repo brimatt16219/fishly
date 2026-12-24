@@ -130,7 +130,7 @@ export const OVERDUE_JOBS: readonly CrewJobPlan[] = [
     ask: 'Sit down by the gangway and play nothing with me. It is a good game. You lose if you look at the time.',
     steps: (rank) => [
       {
-        goal: "Keep still beside the ghosts' gangway",
+        goal: 'From dusk to dawn, keep still by the gangway',
         task: {
           by: 'still',
           ...at(aboard('gangway', 'square', 0.8, 8.6)),

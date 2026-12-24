@@ -5698,6 +5698,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (seat && crew && typeof crewTrust?.trust === 'number') {
       this.crews.trust(seat, crew, Math.max(0, Math.floor(crewTrust.trust)));
       this.give(seat, this.earned(seat));
+      this.sendBag(seat);
     }
     if (seat && barrow === true) this.crews.nextBarrow(seat);
     const spot = at as { x?: unknown; z?: unknown } | undefined;

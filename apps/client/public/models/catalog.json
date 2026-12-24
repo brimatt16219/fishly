@@ -74848,2123 +74848,6 @@
    ]
   },
   {
-   "name": "isle-lashings-berth",
-   "group": "islet-lashings-berth",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "isle-lashings-berth__0",
-     "triangles": 716,
-     "min": [
-      -5.248,
-      -3.2,
-      -5.68
-     ],
-     "max": [
-      58.131,
-      0.757,
-      56.083
-     ],
-     "lights": [],
-     "feet": [
-      -5.248,
-      -5.68,
-      58.131,
-      56.083
-     ]
-    }
-   ]
-  },
-  {
-   "name": "isle-lashings-quarterdecks",
-   "group": "islet-lashings-quarterdecks",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "isle-lashings-quarterdecks__0",
-     "triangles": 780,
-     "min": [
-      -4.6,
-      -3.2,
-      -57.635
-     ],
-     "max": [
-      56.801,
-      0.717,
-      1.658
-     ],
-     "lights": [],
-     "feet": [
-      -4.6,
-      -57.635,
-      56.801,
-      1.658
-     ]
-    }
-   ]
-  },
-  {
-   "name": "isle-lashings-back-rows",
-   "group": "islet-lashings-back-rows",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "isle-lashings-back-rows__0",
-     "triangles": 848,
-     "min": [
-      -59.569,
-      -3.2,
-      -60.024
-     ],
-     "max": [
-      1.539,
-      0.647,
-      4.625
-     ],
-     "lights": [],
-     "feet": [
-      -59.569,
-      -60.024,
-      1.539,
-      4.625
-     ]
-    }
-   ]
-  },
-  {
-   "name": "isle-lashings-galleys",
-   "group": "islet-lashings-galleys",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "isle-lashings-galleys__0",
-     "triangles": 728,
-     "min": [
-      -60.312,
-      -3.2,
-      -5.4
-     ],
-     "max": [
-      3.157,
-      0.853,
-      57.135
-     ],
-     "lights": [],
-     "feet": [
-      -60.312,
-      -5.4,
-      3.157,
-      57.135
-     ]
-    }
-   ]
-  },
-  {
-   "name": "isle-lashings-dregs",
-   "group": "islet-lashings-dregs",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "isle-lashings-dregs__0",
-     "triangles": 756,
-     "min": [
-      -62.51,
-      -3.2,
-      50.411
-     ],
-     "max": [
-      2.164,
-      0.618,
-      106.698
-     ],
-     "lights": [],
-     "feet": [
-      -62.51,
-      50.411,
-      2.164,
-      106.698
-     ]
-    }
-   ]
-  },
-  {
-   "name": "lash-hung-hull",
-   "group": "islet-lashings",
-   "sits": "free",
-   "variants": [
-    {
-     "node": "lash-hung-hull__0",
-     "triangles": 484,
-     "min": [
-      -4.825,
-      -1.35,
-      -13.0
-     ],
-     "max": [
-      4.825,
-      8.232,
-      -5.0
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    },
-    {
-     "node": "lash-hung-hull__1",
-     "triangles": 452,
-     "min": [
-      -4.93,
-      -1.387,
-      -6.2
-     ],
-     "max": [
-      4.93,
-      5.61,
-      5.0
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    },
-    {
-     "node": "lash-hung-hull__2",
-     "triangles": 524,
-     "min": [
-      -4.615,
-      -1.13,
-      5.0
-     ],
-     "max": [
-      4.615,
-      7.382,
-      14.2
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "lash-hung-gallery",
-   "group": "islet-lashings",
-   "sits": "free",
-   "variants": [
-    {
-     "node": "lash-hung-gallery__0",
-     "triangles": 430,
-     "min": [
-      -3.3,
-      0.9,
-      -14.6
-     ],
-     "max": [
-      3.3,
-      10.74,
-      -12.65
-     ],
-     "lights": [
-      [
-       0.0,
-       9.8,
-       -13.1
-      ]
-     ],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "lash-hung-cabin",
-   "group": "islet-lashings",
-   "sits": "free",
-   "variants": [
-    {
-     "node": "lash-hung-cabin__0",
-     "triangles": 360,
-     "min": [
-      -4.661,
-      4.1,
-      -11.884
-     ],
-     "max": [
-      4.661,
-      7.84,
-      -5.79
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "lash-hung-mid",
-   "group": "islet-lashings",
-   "sits": "free",
-   "variants": [
-    {
-     "node": "lash-hung-mid__0",
-     "triangles": 472,
-     "min": [
-      -4.84,
-      2.663,
-      -3.9
-     ],
-     "max": [
-      4.84,
-      14.5,
-      3.03
-     ],
-     "lights": [
-      [
-       -1.8,
-       5.2,
-       -2.2
-      ]
-     ],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "lash-hung-fore",
-   "group": "islet-lashings",
-   "sits": "free",
-   "variants": [
-    {
-     "node": "lash-hung-fore__0",
-     "triangles": 414,
-     "min": [
-      -3.406,
-      1.632,
-      7.607
-     ],
-     "max": [
-      3.016,
-      11.609,
-      20.643
-     ],
-     "lights": [
-      [
-       0.0,
-       7.9,
-       20.2
-      ]
-     ],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "lash-hung-slings",
-   "group": "islet-lashings",
-   "sits": "free",
-   "variants": [
-    {
-     "node": "lash-hung-slings__0",
-     "triangles": 520,
-     "min": [
-      -4.995,
-      -0.245,
-      -14.047
-     ],
-     "max": [
-      4.995,
-      17.362,
-      14.047
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "lash-shears",
-   "group": "islet-lashings",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "lash-shears__0",
-     "triangles": 614,
-     "min": [
-      -7.524,
-      -2.702,
-      -6.188
-     ],
-     "max": [
-      18.472,
-      25.9,
-      6.192
-     ],
-     "lights": [
-      [
-       -6.6,
-       24.4,
-       -0.0
-      ]
-     ],
-     "feet": [
-      -0.75,
-      -6.3,
-      0.75,
-      6.3
-     ]
-    },
-    {
-     "node": "lash-shears__1",
-     "triangles": 614,
-     "min": [
-      -7.524,
-      -2.702,
-      -6.188
-     ],
-     "max": [
-      18.489,
-      25.9,
-      6.192
-     ],
-     "lights": [
-      [
-       -6.6,
-       24.4,
-       -0.0
-      ]
-     ],
-     "feet": [
-      -0.75,
-      -6.3,
-      0.75,
-      6.3
-     ]
-    }
-   ]
-  },
-  {
-   "name": "lash-stay",
-   "group": "islet-lashings",
-   "sits": "free",
-   "variants": [
-    {
-     "node": "lash-stay__0",
-     "triangles": 124,
-     "min": [
-      -0.46,
-      0.0,
-      -13.074
-     ],
-     "max": [
-      0.414,
-      8.707,
-      0.448
-     ],
-     "lights": [],
-     "feet": [
-      -0.35,
-      -0.35,
-      0.35,
-      0.35
-     ]
-    },
-    {
-     "node": "lash-stay__1",
-     "triangles": 124,
-     "min": [
-      -0.46,
-      0.0,
-      -9.088
-     ],
-     "max": [
-      0.414,
-      8.095,
-      0.448
-     ],
-     "lights": [],
-     "feet": [
-      -0.35,
-      -0.35,
-      0.35,
-      0.35
-     ]
-    }
-   ]
-  },
-  {
-   "name": "lash-drawn-gangway",
-   "group": "islet-lashings",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "lash-drawn-gangway__0",
-     "triangles": 246,
-     "min": [
-      -1.13,
-      0.0,
-      -0.195
-     ],
-     "max": [
-      1.48,
-      5.053,
-      0.969
-     ],
-     "lights": [],
-     "feet": [
-      -1.1,
-      -0.25,
-      1.1,
-      0.25
-     ]
-    }
-   ]
-  },
-  {
-   "name": "lash-bridge",
-   "group": "islet-lashings",
-   "sits": "free",
-   "variants": [
-    {
-     "node": "lash-bridge__0",
-     "triangles": 518,
-     "min": [
-      -4.407,
-      -0.521,
-      -1.16
-     ],
-     "max": [
-      4.392,
-      1.65,
-      1.07
-     ],
-     "lights": [
-      [
-       -4.2,
-       1.3,
-       -0.95
-      ]
-     ],
-     "feet": [
-      -4.4,
-      -0.95,
-      4.4,
-      0.95
-     ]
-    },
-    {
-     "node": "lash-bridge__1",
-     "triangles": 586,
-     "min": [
-      -4.902,
-      -0.732,
-      -1.16
-     ],
-     "max": [
-      5.002,
-      1.65,
-      1.07
-     ],
-     "lights": [
-      [
-       -4.2,
-       1.3,
-       -0.95
-      ]
-     ],
-     "feet": [
-      -4.4,
-      -0.95,
-      4.4,
-      0.95
-     ]
-    },
-    {
-     "node": "lash-bridge__2",
-     "triangles": 554,
-     "min": [
-      -4.406,
-      -0.381,
-      -1.16
-     ],
-     "max": [
-      4.374,
-      1.65,
-      1.07
-     ],
-     "lights": [
-      [
-       -4.2,
-       1.3,
-       -0.95
-      ]
-     ],
-     "feet": [
-      -4.4,
-      -0.95,
-      4.4,
-      0.95
-     ]
-    }
-   ]
-  },
-  {
-   "name": "lash-berth-board",
-   "group": "islet-lashings",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "lash-berth-board__0",
-     "triangles": 100,
-     "min": [
-      -1.35,
-      0.0,
-      -0.1
-     ],
-     "max": [
-      1.35,
-      2.44,
-      0.18
-     ],
-     "lights": [],
-     "feet": [
-      -1.1,
-      -0.15,
-      1.1,
-      0.15
-     ]
-    }
-   ]
-  },
-  {
-   "name": "lash-pump",
-   "group": "islet-lashings",
-   "sits": "free",
-   "variants": [
-    {
-     "node": "lash-pump__0",
-     "triangles": 314,
-     "min": [
-      -0.92,
-      -0.5,
-      -0.906
-     ],
-     "max": [
-      0.865,
-      2.5,
-      3.234
-     ],
-     "lights": [],
-     "feet": [
-      -1.0,
-      -0.9,
-      1.0,
-      0.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "lash-pump-beam",
-   "group": "islet-lashings",
-   "sits": "free",
-   "variants": [
-    {
-     "node": "lash-pump-beam__0",
-     "triangles": 56,
-     "min": [
-      -1.7,
-      -0.12,
-      -0.75
-     ],
-     "max": [
-      1.7,
-      0.12,
-      0.75
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "lash-tally",
-   "group": "islet-lashings",
-   "sits": "wall",
-   "variants": [
-    {
-     "node": "lash-tally__0",
-     "triangles": 456,
-     "min": [
-      -0.809,
-      0.021,
-      0.01
-     ],
-     "max": [
-      1.389,
-      2.194,
-      0.265
-     ],
-     "lights": [],
-     "feet": [
-      -0.6,
-      0.0,
-      1.0,
-      0.4
-     ]
-    }
-   ]
-  },
-  {
-   "name": "lash-names",
-   "group": "islet-lashings",
-   "sits": "wall",
-   "variants": [
-    {
-     "node": "lash-names__0",
-     "triangles": 372,
-     "min": [
-      -1.223,
-      0.0,
-      0.01
-     ],
-     "max": [
-      1.217,
-      1.697,
-      0.29
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "lash-stair",
-   "group": "islet-lashings",
-   "sits": "free",
-   "variants": [
-    {
-     "node": "lash-stair__0",
-     "triangles": 228,
-     "min": [
-      -0.92,
-      -3.12,
-      -0.05
-     ],
-     "max": [
-      0.92,
-      1.051,
-      4.432
-     ],
-     "lights": [],
-     "feet": [
-      -0.85,
-      0.0,
-      0.85,
-      4.4
-     ]
-    }
-   ]
-  },
-  {
-   "name": "lash-lookout",
-   "group": "islet-lashings",
-   "sits": "free",
-   "variants": [
-    {
-     "node": "lash-lookout__0",
-     "triangles": 692,
-     "min": [
-      -2.61,
-      -9.428,
-      -2.61
-     ],
-     "max": [
-      2.609,
-      6.06,
-      2.477
-     ],
-     "lights": [
-      [
-       2.1,
-       5.9,
-       -2.1
-      ]
-     ],
-     "feet": [
-      -2.2,
-      -2.2,
-      2.2,
-      2.2
-     ]
-    }
-   ]
-  },
-  {
-   "name": "lash-lane-mast",
-   "group": "islet-lashings",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "lash-lane-mast__0",
-     "triangles": 282,
-     "min": [
-      -3.255,
-      -2.512,
-      -0.588
-     ],
-     "max": [
-      2.945,
-      12.852,
-      0.66
-     ],
-     "lights": [
-      [
-       -0.419,
-       11.993,
-       -0.0
-      ]
-     ],
-     "feet": [
-      -0.5,
-      -0.5,
-      0.5,
-      0.5
-     ]
-    },
-    {
-     "node": "lash-lane-mast__1",
-     "triangles": 390,
-     "min": [
-      -1.873,
-      -2.533,
-      -0.641
-     ],
-     "max": [
-      4.342,
-      12.653,
-      1.853
-     ],
-     "lights": [
-      [
-       1.877,
-       11.807,
-       1.033
-      ]
-     ],
-     "feet": [
-      -0.5,
-      -0.5,
-      0.5,
-      0.5
-     ]
-    }
-   ]
-  },
-  {
-   "name": "lash-rib",
-   "group": "islet-lashings",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "lash-rib__0",
-     "triangles": 330,
-     "min": [
-      -6.26,
-      -1.9,
-      -0.46
-     ],
-     "max": [
-      6.26,
-      9.962,
-      0.698
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    },
-    {
-     "node": "lash-rib__1",
-     "triangles": 252,
-     "min": [
-      -6.26,
-      -1.9,
-      -0.46
-     ],
-     "max": [
-      6.26,
-      9.962,
-      0.698
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    },
-    {
-     "node": "lash-rib__2",
-     "triangles": 198,
-     "min": [
-      -6.3,
-      -1.9,
-      -0.46
-     ],
-     "max": [
-      5.73,
-      5.232,
-      0.698
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "lash-keelson",
-   "group": "islet-lashings",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "lash-keelson__0",
-     "triangles": 120,
-     "min": [
-      -1.529,
-      -1.4,
-      -2.0
-     ],
-     "max": [
-      1.529,
-      0.73,
-      2.0
-     ],
-     "lights": [],
-     "feet": [
-      -1.2,
-      -2.0,
-      1.2,
-      2.0
-     ]
-    },
-    {
-     "node": "lash-keelson__1",
-     "triangles": 180,
-     "min": [
-      -1.529,
-      -1.4,
-      -2.0
-     ],
-     "max": [
-      1.529,
-      0.82,
-      2.0
-     ],
-     "lights": [],
-     "feet": [
-      -1.2,
-      -2.0,
-      1.2,
-      2.0
-     ]
-    },
-    {
-     "node": "lash-keelson__2",
-     "triangles": 208,
-     "min": [
-      -1.529,
-      -1.4,
-      -2.0
-     ],
-     "max": [
-      2.116,
-      0.82,
-      2.04
-     ],
-     "lights": [],
-     "feet": [
-      -1.2,
-      -2.0,
-      1.2,
-      2.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "lash-stern-post",
-   "group": "islet-lashings",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "lash-stern-post__0",
-     "triangles": 520,
-     "min": [
-      -4.683,
-      -1.535,
-      -3.0
-     ],
-     "max": [
-      3.447,
-      4.2,
-      1.34
-     ],
-     "lights": [],
-     "feet": [
-      -0.7,
-      -2.8,
-      0.7,
-      0.8
-     ]
-    }
-   ]
-  },
-  {
-   "name": "lash-bell",
-   "group": "islet-lashings",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "lash-bell__0",
-     "triangles": 150,
-     "min": [
-      -1.971,
-      -1.79,
-      -1.691
-     ],
-     "max": [
-      2.031,
-      5.12,
-      0.6
-     ],
-     "lights": [],
-     "feet": [
-      -1.7,
-      -0.4,
-      1.7,
-      0.4
-     ]
-    }
-   ]
-  },
-  {
-   "name": "lash-bell-cup",
-   "group": "islet-lashings",
-   "sits": "free",
-   "variants": [
-    {
-     "node": "lash-bell-cup__0",
-     "triangles": 186,
-     "min": [
-      -1.0,
-      -3.0,
-      -0.985
-     ],
-     "max": [
-      0.94,
-      0.0,
-      0.985
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "lash-drop-lamp",
-   "group": "islet-lashings",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "lash-drop-lamp__0",
-     "triangles": 120,
-     "min": [
-      -0.388,
-      -1.8,
-      -0.388
-     ],
-     "max": [
-      0.388,
-      0.95,
-      0.4
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    },
-    {
-     "node": "lash-drop-lamp__1",
-     "triangles": 286,
-     "min": [
-      -0.54,
-      -1.8,
-      -0.533
-     ],
-     "max": [
-      0.553,
-      0.8,
-      0.532
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "lash-leak",
-   "group": "islet-lashings",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "lash-leak__0",
-     "triangles": 142,
-     "min": [
-      -0.85,
-      -0.008,
-      -0.737
-     ],
-     "max": [
-      0.799,
-      0.939,
-      0.937
-     ],
-     "lights": [],
-     "feet": [
-      -0.85,
-      -0.737,
-      0.799,
-      0.937
-     ]
-    }
-   ]
-  },
-  {
-   "name": "lash-leak-stopped",
-   "group": "islet-lashings",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "lash-leak-stopped__0",
-     "triangles": 100,
-     "min": [
-      -0.362,
-      0.0,
-      -0.312
-     ],
-     "max": [
-      0.562,
-      0.38,
-      0.612
-     ],
-     "lights": [],
-     "feet": [
-      -0.362,
-      -0.312,
-      0.562,
-      0.612
-     ]
-    }
-   ]
-  },
-  {
-   "name": "lash-hatch",
-   "group": "islet-lashings",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "lash-hatch__0",
-     "triangles": 132,
-     "min": [
-      -0.95,
-      0.0,
-      -0.75
-     ],
-     "max": [
-      0.95,
-      0.145,
-      0.75
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    },
-    {
-     "node": "lash-hatch__1",
-     "triangles": 96,
-     "min": [
-      -0.98,
-      0.0,
-      -0.75
-     ],
-     "max": [
-      0.98,
-      0.22,
-      0.75
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "lash-patch",
-   "group": "islet-lashings",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "lash-patch__0",
-     "triangles": 72,
-     "min": [
-      -0.85,
-      0.0,
-      -0.85
-     ],
-     "max": [
-      0.85,
-      0.065,
-      1.0
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    },
-    {
-     "node": "lash-patch__1",
-     "triangles": 60,
-     "min": [
-      -0.651,
-      0.0,
-      -1.1
-     ],
-     "max": [
-      0.651,
-      0.065,
-      1.22
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    },
-    {
-     "node": "lash-patch__2",
-     "triangles": 84,
-     "min": [
-      -1.05,
-      0.0,
-      -0.7
-     ],
-     "max": [
-      1.05,
-      0.065,
-      0.94
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "lash-mat",
-   "group": "islet-lashings",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "lash-mat__0",
-     "triangles": 260,
-     "min": [
-      -0.955,
-      0.0,
-      -0.98
-     ],
-     "max": [
-      0.955,
-      0.058,
-      0.98
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    },
-    {
-     "node": "lash-mat__1",
-     "triangles": 204,
-     "min": [
-      -0.45,
-      0.0,
-      -1.34
-     ],
-     "max": [
-      0.45,
-      0.042,
-      1.34
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "lash-chalk",
-   "group": "islet-lashings",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "lash-chalk__0",
-     "triangles": 404,
-     "min": [
-      -0.62,
-      0.0,
-      -1.8
-     ],
-     "max": [
-      0.62,
-      0.06,
-      1.8
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    },
-    {
-     "node": "lash-chalk__1",
-     "triangles": 180,
-     "min": [
-      -1.0,
-      0.0,
-      -0.9
-     ],
-     "max": [
-      1.0,
-      0.022,
-      0.825
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "lash-puddle",
-   "group": "islet-lashings",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "lash-puddle__0",
-     "triangles": 204,
-     "min": [
-      -0.904,
-      0.0,
-      -0.684
-     ],
-     "max": [
-      1.223,
-      0.05,
-      0.746
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    },
-    {
-     "node": "lash-puddle__1",
-     "triangles": 180,
-     "min": [
-      -0.542,
-      0.0,
-      -0.41
-     ],
-     "max": [
-      0.734,
-      0.036,
-      0.448
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "lash-freight",
-   "group": "islet-lashings",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "lash-freight__0",
-     "triangles": 316,
-     "min": [
-      -1.012,
-      0.0,
-      -0.582
-     ],
-     "max": [
-      1.022,
-      1.526,
-      0.655
-     ],
-     "lights": [],
-     "feet": [
-      -0.95,
-      -0.55,
-      0.95,
-      0.55
-     ]
-    },
-    {
-     "node": "lash-freight__1",
-     "triangles": 718,
-     "min": [
-      -1.0,
-      0.0,
-      -0.582
-     ],
-     "max": [
-      1.057,
-      1.526,
-      0.655
-     ],
-     "lights": [],
-     "feet": [
-      -0.95,
-      -0.55,
-      0.95,
-      0.55
-     ]
-    }
-   ]
-  },
-  {
-   "name": "townsfolk-wren",
-   "group": "islet-lashings",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "townsfolk-wren__0",
-     "triangles": 204,
-     "min": [
-      -0.565,
-      0.0,
-      -0.18
-     ],
-     "max": [
-      0.584,
-      0.903,
-      0.195
-     ],
-     "lights": [],
-     "feet": [
-      -0.565,
-      -0.18,
-      0.584,
-      0.195
-     ]
-    }
-   ]
-  },
-  {
-   "name": "townsfolk-wren-head",
-   "group": "islet-lashings",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "townsfolk-wren-head__0",
-     "triangles": 196,
-     "min": [
-      -0.553,
-      0.02,
-      -0.25
-     ],
-     "max": [
-      0.558,
-      0.54,
-      0.23
-     ],
-     "lights": [],
-     "feet": [
-      -0.553,
-      -0.25,
-      0.558,
-      0.23
-     ]
-    }
-   ]
-  },
-  {
-   "name": "townsfolk-brack",
-   "group": "islet-lashings",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "townsfolk-brack__0",
-     "triangles": 386,
-     "min": [
-      -0.607,
-      0.0,
-      -0.323
-     ],
-     "max": [
-      0.586,
-      1.585,
-      0.781
-     ],
-     "lights": [],
-     "feet": [
-      -0.607,
-      -0.323,
-      0.586,
-      0.781
-     ]
-    }
-   ]
-  },
-  {
-   "name": "townsfolk-brack-head",
-   "group": "islet-lashings",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "townsfolk-brack-head__0",
-     "triangles": 180,
-     "min": [
-      -0.46,
-      -0.18,
-      -0.24
-     ],
-     "max": [
-      0.46,
-      0.88,
-      0.26
-     ],
-     "lights": [],
-     "feet": [
-      -0.46,
-      -0.24,
-      0.46,
-      0.26
-     ]
-    }
-   ]
-  },
-  {
-   "name": "townsfolk-mercy",
-   "group": "islet-lashings",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "townsfolk-mercy__0",
-     "triangles": 252,
-     "min": [
-      -0.47,
-      0.0,
-      -0.463
-     ],
-     "max": [
-      0.442,
-      1.26,
-      0.5
-     ],
-     "lights": [],
-     "feet": [
-      -0.47,
-      -0.463,
-      0.442,
-      0.5
-     ]
-    }
-   ]
-  },
-  {
-   "name": "townsfolk-mercy-head",
-   "group": "islet-lashings",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "townsfolk-mercy-head__0",
-     "triangles": 152,
-     "min": [
-      -0.305,
-      0.02,
-      -0.405
-     ],
-     "max": [
-      0.305,
-      0.7,
-      0.23
-     ],
-     "lights": [],
-     "feet": [
-      -0.305,
-      -0.405,
-      0.305,
-      0.23
-     ]
-    }
-   ]
-  },
-  {
-   "name": "townsfolk-tully",
-   "group": "islet-lashings",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "townsfolk-tully__0",
-     "triangles": 266,
-     "min": [
-      -0.41,
-      0.0,
-      -0.19
-     ],
-     "max": [
-      0.41,
-      1.332,
-      0.802
-     ],
-     "lights": [],
-     "feet": [
-      -0.41,
-      -0.19,
-      0.41,
-      0.802
-     ]
-    }
-   ]
-  },
-  {
-   "name": "townsfolk-tully-head",
-   "group": "islet-lashings",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "townsfolk-tully-head__0",
-     "triangles": 98,
-     "min": [
-      -0.3,
-      -0.073,
-      -0.4
-     ],
-     "max": [
-      0.26,
-      0.54,
-      0.273
-     ],
-     "lights": [],
-     "feet": [
-      -0.3,
-      -0.4,
-      0.26,
-      0.273
-     ]
-    }
-   ]
-  },
-  {
-   "name": "townsfolk-nettie",
-   "group": "islet-lashings",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "townsfolk-nettie__0",
-     "triangles": 220,
-     "min": [
-      -0.575,
-      0.0,
-      -0.414
-     ],
-     "max": [
-      0.778,
-      1.814,
-      0.473
-     ],
-     "lights": [],
-     "feet": [
-      -0.52,
-      -0.414,
-      0.778,
-      0.473
-     ]
-    }
-   ]
-  },
-  {
-   "name": "townsfolk-nettie-head",
-   "group": "islet-lashings",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "townsfolk-nettie-head__0",
-     "triangles": 144,
-     "min": [
-      -0.385,
-      0.02,
-      -0.28
-     ],
-     "max": [
-      0.385,
-      0.882,
-      0.24
-     ],
-     "lights": [],
-     "feet": [
-      -0.385,
-      -0.28,
-      0.385,
-      0.24
-     ]
-    }
-   ]
-  },
-  {
-   "name": "townsfolk-purser",
-   "group": "islet-lashings",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "townsfolk-purser__0",
-     "triangles": 310,
-     "min": [
-      -0.56,
-      0.0,
-      -0.31
-     ],
-     "max": [
-      0.48,
-      1.5,
-      0.31
-     ],
-     "lights": [],
-     "feet": [
-      -0.3,
-      -0.3,
-      0.3,
-      0.3
-     ]
-    }
-   ]
-  },
-  {
-   "name": "townsfolk-purser-head",
-   "group": "islet-lashings",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "townsfolk-purser-head__0",
-     "triangles": 182,
-     "min": [
-      -0.33,
-      -0.04,
-      -0.2
-     ],
-     "max": [
-      0.33,
-      0.55,
-      0.378
-     ],
-     "lights": [],
-     "feet": [
-      -0.33,
-      -0.2,
-      0.33,
-      0.378
-     ]
-    }
-   ]
-  },
-  {
-   "name": "townsfolk-maybury",
-   "group": "islet-lashings",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "townsfolk-maybury__0",
-     "triangles": 324,
-     "min": [
-      -0.42,
-      0.0,
-      -0.36
-     ],
-     "max": [
-      1.035,
-      1.419,
-      0.535
-     ],
-     "lights": [],
-     "feet": [
-      -0.42,
-      -0.36,
-      1.035,
-      0.535
-     ]
-    }
-   ]
-  },
-  {
-   "name": "townsfolk-maybury-head",
-   "group": "islet-lashings",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "townsfolk-maybury-head__0",
-     "triangles": 274,
-     "min": [
-      -0.31,
-      0.02,
-      -0.3
-     ],
-     "max": [
-      0.62,
-      0.77,
-      0.32
-     ],
-     "lights": [],
-     "feet": [
-      -0.31,
-      -0.3,
-      0.62,
-      0.32
-     ]
-    }
-   ]
-  },
-  {
-   "name": "townsfolk-dot",
-   "group": "islet-lashings",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "townsfolk-dot__0",
-     "triangles": 346,
-     "min": [
-      -0.463,
-      0.1,
-      -0.414
-     ],
-     "max": [
-      0.572,
-      1.26,
-      0.716
-     ],
-     "lights": [],
-     "feet": [
-      -0.463,
-      -0.414,
-      0.572,
-      0.716
-     ]
-    }
-   ]
-  },
-  {
-   "name": "townsfolk-dot-head",
-   "group": "islet-lashings",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "townsfolk-dot-head__0",
-     "triangles": 152,
-     "min": [
-      -0.27,
-      0.02,
-      -0.25
-     ],
-     "max": [
-      0.27,
-      0.76,
-      0.23
-     ],
-     "lights": [],
-     "feet": [
-      -0.27,
-      -0.25,
-      0.27,
-      0.23
-     ]
-    }
-   ]
-  },
-  {
-   "name": "townsfolk-jethro",
-   "group": "islet-lashings",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "townsfolk-jethro__0",
-     "triangles": 368,
-     "min": [
-      -0.872,
-      0.0,
-      -0.28
-     ],
-     "max": [
-      0.872,
-      1.284,
-      0.325
-     ],
-     "lights": [],
-     "feet": [
-      -0.872,
-      -0.28,
-      0.872,
-      0.325
-     ]
-    }
-   ]
-  },
-  {
-   "name": "townsfolk-jethro-head",
-   "group": "islet-lashings",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "townsfolk-jethro-head__0",
-     "triangles": 376,
-     "min": [
-      -0.323,
-      0.02,
-      -0.34
-     ],
-     "max": [
-      0.323,
-      0.979,
-      0.34
-     ],
-     "lights": [],
-     "feet": [
-      -0.323,
-      -0.34,
-      0.323,
-      0.34
-     ]
-    }
-   ]
-  },
-  {
-   "name": "townsfolk-kek",
-   "group": "islet-lashings",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "townsfolk-kek__0",
-     "triangles": 356,
-     "min": [
-      -0.49,
-      0.0,
-      -0.51
-     ],
-     "max": [
-      0.49,
-      1.235,
-      0.33
-     ],
-     "lights": [],
-     "feet": [
-      -0.49,
-      -0.51,
-      0.49,
-      0.33
-     ]
-    }
-   ]
-  },
-  {
-   "name": "townsfolk-kek-head",
-   "group": "islet-lashings",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "townsfolk-kek-head__0",
-     "triangles": 224,
-     "min": [
-      -0.23,
-      -0.04,
-      -0.227
-     ],
-     "max": [
-      0.216,
-      0.41,
-      0.41
-     ],
-     "lights": [],
-     "feet": [
-      -0.23,
-      -0.227,
-      0.216,
-      0.41
-     ]
-    }
-   ]
-  },
-  {
-   "name": "lash-let-down-gangway",
-   "group": "islet-lashings",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "lash-let-down-gangway__0",
-     "triangles": 258,
-     "min": [
-      -1.13,
-      0.0,
-      -0.195
-     ],
-     "max": [
-      1.48,
-      4.326,
-      4.324
-     ],
-     "lights": [],
-     "feet": [
-      -1.1,
-      -0.25,
-      1.1,
-      0.25
-     ]
-    }
-   ]
-  },
-  {
-   "name": "lash-back-soon",
-   "group": "islet-lashings",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "lash-back-soon__0",
-     "triangles": 114,
-     "min": [
-      -0.33,
-      0.0,
-      -0.18
-     ],
-     "max": [
-      0.42,
-      1.23,
-      0.18
-     ],
-     "lights": [],
-     "feet": [
-      -0.33,
-      -0.18,
-      0.42,
-      0.18
-     ]
-    }
-   ]
-  },
-  {
    "name": "hat-corks",
    "group": "character",
    "sits": "joint",
@@ -79954,6 +77837,2123 @@
       -0.34,
       0.29,
       0.23
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-lashings-berth",
+   "group": "islet-lashings-berth",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-lashings-berth__0",
+     "triangles": 716,
+     "min": [
+      -5.248,
+      -3.2,
+      -5.68
+     ],
+     "max": [
+      58.131,
+      0.757,
+      56.083
+     ],
+     "lights": [],
+     "feet": [
+      -5.248,
+      -5.68,
+      58.131,
+      56.083
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-lashings-quarterdecks",
+   "group": "islet-lashings-quarterdecks",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-lashings-quarterdecks__0",
+     "triangles": 780,
+     "min": [
+      -4.6,
+      -3.2,
+      -57.635
+     ],
+     "max": [
+      56.801,
+      0.717,
+      1.658
+     ],
+     "lights": [],
+     "feet": [
+      -4.6,
+      -57.635,
+      56.801,
+      1.658
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-lashings-back-rows",
+   "group": "islet-lashings-back-rows",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-lashings-back-rows__0",
+     "triangles": 848,
+     "min": [
+      -59.569,
+      -3.2,
+      -60.024
+     ],
+     "max": [
+      1.539,
+      0.647,
+      4.625
+     ],
+     "lights": [],
+     "feet": [
+      -59.569,
+      -60.024,
+      1.539,
+      4.625
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-lashings-galleys",
+   "group": "islet-lashings-galleys",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-lashings-galleys__0",
+     "triangles": 728,
+     "min": [
+      -60.312,
+      -3.2,
+      -5.4
+     ],
+     "max": [
+      3.157,
+      0.853,
+      57.135
+     ],
+     "lights": [],
+     "feet": [
+      -60.312,
+      -5.4,
+      3.157,
+      57.135
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-lashings-dregs",
+   "group": "islet-lashings-dregs",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-lashings-dregs__0",
+     "triangles": 756,
+     "min": [
+      -62.51,
+      -3.2,
+      50.411
+     ],
+     "max": [
+      2.164,
+      0.618,
+      106.698
+     ],
+     "lights": [],
+     "feet": [
+      -62.51,
+      50.411,
+      2.164,
+      106.698
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lash-hung-hull",
+   "group": "islet-lashings",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "lash-hung-hull__0",
+     "triangles": 484,
+     "min": [
+      -4.825,
+      -1.35,
+      -13.0
+     ],
+     "max": [
+      4.825,
+      8.232,
+      -5.0
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "lash-hung-hull__1",
+     "triangles": 452,
+     "min": [
+      -4.93,
+      -1.387,
+      -6.2
+     ],
+     "max": [
+      4.93,
+      5.61,
+      5.0
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "lash-hung-hull__2",
+     "triangles": 524,
+     "min": [
+      -4.615,
+      -1.13,
+      5.0
+     ],
+     "max": [
+      4.615,
+      7.382,
+      14.2
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lash-hung-gallery",
+   "group": "islet-lashings",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "lash-hung-gallery__0",
+     "triangles": 430,
+     "min": [
+      -3.3,
+      0.9,
+      -14.6
+     ],
+     "max": [
+      3.3,
+      10.74,
+      -12.65
+     ],
+     "lights": [
+      [
+       0.0,
+       9.8,
+       -13.1
+      ]
+     ],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lash-hung-cabin",
+   "group": "islet-lashings",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "lash-hung-cabin__0",
+     "triangles": 360,
+     "min": [
+      -4.661,
+      4.1,
+      -11.884
+     ],
+     "max": [
+      4.661,
+      7.84,
+      -5.79
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lash-hung-mid",
+   "group": "islet-lashings",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "lash-hung-mid__0",
+     "triangles": 472,
+     "min": [
+      -4.84,
+      2.663,
+      -3.9
+     ],
+     "max": [
+      4.84,
+      14.5,
+      3.03
+     ],
+     "lights": [
+      [
+       -1.8,
+       5.2,
+       -2.2
+      ]
+     ],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lash-hung-fore",
+   "group": "islet-lashings",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "lash-hung-fore__0",
+     "triangles": 414,
+     "min": [
+      -3.406,
+      1.632,
+      7.607
+     ],
+     "max": [
+      3.016,
+      11.609,
+      20.643
+     ],
+     "lights": [
+      [
+       0.0,
+       7.9,
+       20.2
+      ]
+     ],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lash-hung-slings",
+   "group": "islet-lashings",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "lash-hung-slings__0",
+     "triangles": 520,
+     "min": [
+      -4.995,
+      -0.245,
+      -14.047
+     ],
+     "max": [
+      4.995,
+      17.362,
+      14.047
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lash-shears",
+   "group": "islet-lashings",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "lash-shears__0",
+     "triangles": 614,
+     "min": [
+      -7.524,
+      -2.702,
+      -6.188
+     ],
+     "max": [
+      18.472,
+      25.9,
+      6.192
+     ],
+     "lights": [
+      [
+       -6.6,
+       24.4,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -0.75,
+      -6.3,
+      0.75,
+      6.3
+     ]
+    },
+    {
+     "node": "lash-shears__1",
+     "triangles": 614,
+     "min": [
+      -7.524,
+      -2.702,
+      -6.188
+     ],
+     "max": [
+      18.489,
+      25.9,
+      6.192
+     ],
+     "lights": [
+      [
+       -6.6,
+       24.4,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -0.75,
+      -6.3,
+      0.75,
+      6.3
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lash-stay",
+   "group": "islet-lashings",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "lash-stay__0",
+     "triangles": 124,
+     "min": [
+      -0.46,
+      0.0,
+      -13.074
+     ],
+     "max": [
+      0.414,
+      8.707,
+      0.448
+     ],
+     "lights": [],
+     "feet": [
+      -0.35,
+      -0.35,
+      0.35,
+      0.35
+     ]
+    },
+    {
+     "node": "lash-stay__1",
+     "triangles": 124,
+     "min": [
+      -0.46,
+      0.0,
+      -9.088
+     ],
+     "max": [
+      0.414,
+      8.095,
+      0.448
+     ],
+     "lights": [],
+     "feet": [
+      -0.35,
+      -0.35,
+      0.35,
+      0.35
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lash-drawn-gangway",
+   "group": "islet-lashings",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "lash-drawn-gangway__0",
+     "triangles": 246,
+     "min": [
+      -1.13,
+      0.0,
+      -0.195
+     ],
+     "max": [
+      1.48,
+      5.053,
+      0.969
+     ],
+     "lights": [],
+     "feet": [
+      -1.1,
+      -0.25,
+      1.1,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lash-bridge",
+   "group": "islet-lashings",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "lash-bridge__0",
+     "triangles": 518,
+     "min": [
+      -4.407,
+      -0.521,
+      -1.16
+     ],
+     "max": [
+      4.392,
+      1.65,
+      1.07
+     ],
+     "lights": [
+      [
+       -4.2,
+       1.3,
+       -0.95
+      ]
+     ],
+     "feet": [
+      -4.4,
+      -0.95,
+      4.4,
+      0.95
+     ]
+    },
+    {
+     "node": "lash-bridge__1",
+     "triangles": 586,
+     "min": [
+      -4.902,
+      -0.732,
+      -1.16
+     ],
+     "max": [
+      5.002,
+      1.65,
+      1.07
+     ],
+     "lights": [
+      [
+       -4.2,
+       1.3,
+       -0.95
+      ]
+     ],
+     "feet": [
+      -4.4,
+      -0.95,
+      4.4,
+      0.95
+     ]
+    },
+    {
+     "node": "lash-bridge__2",
+     "triangles": 554,
+     "min": [
+      -4.406,
+      -0.381,
+      -1.16
+     ],
+     "max": [
+      4.374,
+      1.65,
+      1.07
+     ],
+     "lights": [
+      [
+       -4.2,
+       1.3,
+       -0.95
+      ]
+     ],
+     "feet": [
+      -4.4,
+      -0.95,
+      4.4,
+      0.95
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lash-berth-board",
+   "group": "islet-lashings",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "lash-berth-board__0",
+     "triangles": 100,
+     "min": [
+      -1.35,
+      0.0,
+      -0.1
+     ],
+     "max": [
+      1.35,
+      2.44,
+      0.18
+     ],
+     "lights": [],
+     "feet": [
+      -1.1,
+      -0.15,
+      1.1,
+      0.15
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lash-pump",
+   "group": "islet-lashings",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "lash-pump__0",
+     "triangles": 314,
+     "min": [
+      -0.92,
+      -0.5,
+      -0.906
+     ],
+     "max": [
+      0.865,
+      2.5,
+      3.234
+     ],
+     "lights": [],
+     "feet": [
+      -1.0,
+      -0.9,
+      1.0,
+      0.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lash-pump-beam",
+   "group": "islet-lashings",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "lash-pump-beam__0",
+     "triangles": 56,
+     "min": [
+      -1.7,
+      -0.12,
+      -0.75
+     ],
+     "max": [
+      1.7,
+      0.12,
+      0.75
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lash-tally",
+   "group": "islet-lashings",
+   "sits": "wall",
+   "variants": [
+    {
+     "node": "lash-tally__0",
+     "triangles": 456,
+     "min": [
+      -0.809,
+      0.021,
+      0.01
+     ],
+     "max": [
+      1.389,
+      2.194,
+      0.265
+     ],
+     "lights": [],
+     "feet": [
+      -0.6,
+      0.0,
+      1.0,
+      0.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lash-names",
+   "group": "islet-lashings",
+   "sits": "wall",
+   "variants": [
+    {
+     "node": "lash-names__0",
+     "triangles": 372,
+     "min": [
+      -1.223,
+      0.0,
+      0.01
+     ],
+     "max": [
+      1.217,
+      1.697,
+      0.29
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lash-stair",
+   "group": "islet-lashings",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "lash-stair__0",
+     "triangles": 228,
+     "min": [
+      -0.92,
+      -3.12,
+      -0.05
+     ],
+     "max": [
+      0.92,
+      1.051,
+      4.432
+     ],
+     "lights": [],
+     "feet": [
+      -0.85,
+      0.0,
+      0.85,
+      4.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lash-lookout",
+   "group": "islet-lashings",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "lash-lookout__0",
+     "triangles": 692,
+     "min": [
+      -2.61,
+      -9.428,
+      -2.61
+     ],
+     "max": [
+      2.609,
+      6.06,
+      2.477
+     ],
+     "lights": [
+      [
+       2.1,
+       5.9,
+       -2.1
+      ]
+     ],
+     "feet": [
+      -2.2,
+      -2.2,
+      2.2,
+      2.2
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lash-lane-mast",
+   "group": "islet-lashings",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "lash-lane-mast__0",
+     "triangles": 282,
+     "min": [
+      -3.255,
+      -2.512,
+      -0.588
+     ],
+     "max": [
+      2.945,
+      12.852,
+      0.66
+     ],
+     "lights": [
+      [
+       -0.419,
+       11.993,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -0.5,
+      -0.5,
+      0.5,
+      0.5
+     ]
+    },
+    {
+     "node": "lash-lane-mast__1",
+     "triangles": 390,
+     "min": [
+      -1.873,
+      -2.533,
+      -0.641
+     ],
+     "max": [
+      4.342,
+      12.653,
+      1.853
+     ],
+     "lights": [
+      [
+       1.877,
+       11.807,
+       1.033
+      ]
+     ],
+     "feet": [
+      -0.5,
+      -0.5,
+      0.5,
+      0.5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lash-rib",
+   "group": "islet-lashings",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "lash-rib__0",
+     "triangles": 330,
+     "min": [
+      -6.26,
+      -1.9,
+      -0.46
+     ],
+     "max": [
+      6.26,
+      9.962,
+      0.698
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "lash-rib__1",
+     "triangles": 252,
+     "min": [
+      -6.26,
+      -1.9,
+      -0.46
+     ],
+     "max": [
+      6.26,
+      9.962,
+      0.698
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "lash-rib__2",
+     "triangles": 198,
+     "min": [
+      -6.3,
+      -1.9,
+      -0.46
+     ],
+     "max": [
+      5.73,
+      5.232,
+      0.698
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lash-keelson",
+   "group": "islet-lashings",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "lash-keelson__0",
+     "triangles": 120,
+     "min": [
+      -1.529,
+      -1.4,
+      -2.0
+     ],
+     "max": [
+      1.529,
+      0.73,
+      2.0
+     ],
+     "lights": [],
+     "feet": [
+      -1.2,
+      -2.0,
+      1.2,
+      2.0
+     ]
+    },
+    {
+     "node": "lash-keelson__1",
+     "triangles": 180,
+     "min": [
+      -1.529,
+      -1.4,
+      -2.0
+     ],
+     "max": [
+      1.529,
+      0.82,
+      2.0
+     ],
+     "lights": [],
+     "feet": [
+      -1.2,
+      -2.0,
+      1.2,
+      2.0
+     ]
+    },
+    {
+     "node": "lash-keelson__2",
+     "triangles": 208,
+     "min": [
+      -1.529,
+      -1.4,
+      -2.0
+     ],
+     "max": [
+      2.116,
+      0.82,
+      2.04
+     ],
+     "lights": [],
+     "feet": [
+      -1.2,
+      -2.0,
+      1.2,
+      2.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lash-stern-post",
+   "group": "islet-lashings",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "lash-stern-post__0",
+     "triangles": 520,
+     "min": [
+      -4.683,
+      -1.535,
+      -3.0
+     ],
+     "max": [
+      3.447,
+      4.2,
+      1.34
+     ],
+     "lights": [],
+     "feet": [
+      -0.7,
+      -2.8,
+      0.7,
+      0.8
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lash-bell",
+   "group": "islet-lashings",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "lash-bell__0",
+     "triangles": 150,
+     "min": [
+      -1.971,
+      -1.79,
+      -1.691
+     ],
+     "max": [
+      2.031,
+      5.12,
+      0.6
+     ],
+     "lights": [],
+     "feet": [
+      -1.7,
+      -0.4,
+      1.7,
+      0.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lash-bell-cup",
+   "group": "islet-lashings",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "lash-bell-cup__0",
+     "triangles": 186,
+     "min": [
+      -1.0,
+      -3.0,
+      -0.985
+     ],
+     "max": [
+      0.94,
+      0.0,
+      0.985
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lash-drop-lamp",
+   "group": "islet-lashings",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "lash-drop-lamp__0",
+     "triangles": 120,
+     "min": [
+      -0.388,
+      -1.8,
+      -0.388
+     ],
+     "max": [
+      0.388,
+      0.95,
+      0.4
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "lash-drop-lamp__1",
+     "triangles": 286,
+     "min": [
+      -0.54,
+      -1.8,
+      -0.533
+     ],
+     "max": [
+      0.553,
+      0.8,
+      0.532
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lash-leak",
+   "group": "islet-lashings",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "lash-leak__0",
+     "triangles": 142,
+     "min": [
+      -0.85,
+      -0.008,
+      -0.737
+     ],
+     "max": [
+      0.799,
+      0.939,
+      0.937
+     ],
+     "lights": [],
+     "feet": [
+      -0.85,
+      -0.737,
+      0.799,
+      0.937
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lash-leak-stopped",
+   "group": "islet-lashings",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "lash-leak-stopped__0",
+     "triangles": 100,
+     "min": [
+      -0.362,
+      0.0,
+      -0.312
+     ],
+     "max": [
+      0.562,
+      0.38,
+      0.612
+     ],
+     "lights": [],
+     "feet": [
+      -0.362,
+      -0.312,
+      0.562,
+      0.612
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lash-hatch",
+   "group": "islet-lashings",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "lash-hatch__0",
+     "triangles": 132,
+     "min": [
+      -0.95,
+      0.0,
+      -0.75
+     ],
+     "max": [
+      0.95,
+      0.145,
+      0.75
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "lash-hatch__1",
+     "triangles": 96,
+     "min": [
+      -0.98,
+      0.0,
+      -0.75
+     ],
+     "max": [
+      0.98,
+      0.22,
+      0.75
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lash-patch",
+   "group": "islet-lashings",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "lash-patch__0",
+     "triangles": 72,
+     "min": [
+      -0.85,
+      0.0,
+      -0.85
+     ],
+     "max": [
+      0.85,
+      0.065,
+      1.0
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "lash-patch__1",
+     "triangles": 60,
+     "min": [
+      -0.651,
+      0.0,
+      -1.1
+     ],
+     "max": [
+      0.651,
+      0.065,
+      1.22
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "lash-patch__2",
+     "triangles": 84,
+     "min": [
+      -1.05,
+      0.0,
+      -0.7
+     ],
+     "max": [
+      1.05,
+      0.065,
+      0.94
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lash-mat",
+   "group": "islet-lashings",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "lash-mat__0",
+     "triangles": 260,
+     "min": [
+      -0.955,
+      0.0,
+      -0.98
+     ],
+     "max": [
+      0.955,
+      0.058,
+      0.98
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "lash-mat__1",
+     "triangles": 204,
+     "min": [
+      -0.45,
+      0.0,
+      -1.34
+     ],
+     "max": [
+      0.45,
+      0.042,
+      1.34
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lash-chalk",
+   "group": "islet-lashings",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "lash-chalk__0",
+     "triangles": 404,
+     "min": [
+      -0.62,
+      0.0,
+      -1.8
+     ],
+     "max": [
+      0.62,
+      0.06,
+      1.8
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "lash-chalk__1",
+     "triangles": 180,
+     "min": [
+      -1.0,
+      0.0,
+      -0.9
+     ],
+     "max": [
+      1.0,
+      0.022,
+      0.825
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lash-puddle",
+   "group": "islet-lashings",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "lash-puddle__0",
+     "triangles": 204,
+     "min": [
+      -0.904,
+      0.0,
+      -0.684
+     ],
+     "max": [
+      1.223,
+      0.05,
+      0.746
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "lash-puddle__1",
+     "triangles": 180,
+     "min": [
+      -0.542,
+      0.0,
+      -0.41
+     ],
+     "max": [
+      0.734,
+      0.036,
+      0.448
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lash-freight",
+   "group": "islet-lashings",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "lash-freight__0",
+     "triangles": 316,
+     "min": [
+      -1.012,
+      0.0,
+      -0.582
+     ],
+     "max": [
+      1.022,
+      1.526,
+      0.655
+     ],
+     "lights": [],
+     "feet": [
+      -0.95,
+      -0.55,
+      0.95,
+      0.55
+     ]
+    },
+    {
+     "node": "lash-freight__1",
+     "triangles": 718,
+     "min": [
+      -1.0,
+      0.0,
+      -0.582
+     ],
+     "max": [
+      1.057,
+      1.526,
+      0.655
+     ],
+     "lights": [],
+     "feet": [
+      -0.95,
+      -0.55,
+      0.95,
+      0.55
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-wren",
+   "group": "islet-lashings",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-wren__0",
+     "triangles": 204,
+     "min": [
+      -0.565,
+      0.0,
+      -0.18
+     ],
+     "max": [
+      0.584,
+      0.903,
+      0.195
+     ],
+     "lights": [],
+     "feet": [
+      -0.565,
+      -0.18,
+      0.584,
+      0.195
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-wren-head",
+   "group": "islet-lashings",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-wren-head__0",
+     "triangles": 196,
+     "min": [
+      -0.553,
+      0.02,
+      -0.25
+     ],
+     "max": [
+      0.558,
+      0.54,
+      0.23
+     ],
+     "lights": [],
+     "feet": [
+      -0.553,
+      -0.25,
+      0.558,
+      0.23
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-brack",
+   "group": "islet-lashings",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-brack__0",
+     "triangles": 386,
+     "min": [
+      -0.607,
+      0.0,
+      -0.323
+     ],
+     "max": [
+      0.586,
+      1.585,
+      0.781
+     ],
+     "lights": [],
+     "feet": [
+      -0.607,
+      -0.323,
+      0.586,
+      0.781
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-brack-head",
+   "group": "islet-lashings",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-brack-head__0",
+     "triangles": 180,
+     "min": [
+      -0.46,
+      -0.18,
+      -0.24
+     ],
+     "max": [
+      0.46,
+      0.88,
+      0.26
+     ],
+     "lights": [],
+     "feet": [
+      -0.46,
+      -0.24,
+      0.46,
+      0.26
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-mercy",
+   "group": "islet-lashings",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-mercy__0",
+     "triangles": 252,
+     "min": [
+      -0.47,
+      0.0,
+      -0.463
+     ],
+     "max": [
+      0.442,
+      1.26,
+      0.5
+     ],
+     "lights": [],
+     "feet": [
+      -0.47,
+      -0.463,
+      0.442,
+      0.5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-mercy-head",
+   "group": "islet-lashings",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-mercy-head__0",
+     "triangles": 152,
+     "min": [
+      -0.305,
+      0.02,
+      -0.405
+     ],
+     "max": [
+      0.305,
+      0.7,
+      0.23
+     ],
+     "lights": [],
+     "feet": [
+      -0.305,
+      -0.405,
+      0.305,
+      0.23
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-tully",
+   "group": "islet-lashings",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-tully__0",
+     "triangles": 266,
+     "min": [
+      -0.41,
+      0.0,
+      -0.19
+     ],
+     "max": [
+      0.41,
+      1.332,
+      0.802
+     ],
+     "lights": [],
+     "feet": [
+      -0.41,
+      -0.19,
+      0.41,
+      0.802
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-tully-head",
+   "group": "islet-lashings",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-tully-head__0",
+     "triangles": 98,
+     "min": [
+      -0.3,
+      -0.073,
+      -0.4
+     ],
+     "max": [
+      0.26,
+      0.54,
+      0.273
+     ],
+     "lights": [],
+     "feet": [
+      -0.3,
+      -0.4,
+      0.26,
+      0.273
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-nettie",
+   "group": "islet-lashings",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-nettie__0",
+     "triangles": 220,
+     "min": [
+      -0.575,
+      0.0,
+      -0.414
+     ],
+     "max": [
+      0.778,
+      1.814,
+      0.473
+     ],
+     "lights": [],
+     "feet": [
+      -0.52,
+      -0.414,
+      0.778,
+      0.473
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-nettie-head",
+   "group": "islet-lashings",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-nettie-head__0",
+     "triangles": 144,
+     "min": [
+      -0.385,
+      0.02,
+      -0.28
+     ],
+     "max": [
+      0.385,
+      0.882,
+      0.24
+     ],
+     "lights": [],
+     "feet": [
+      -0.385,
+      -0.28,
+      0.385,
+      0.24
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-purser",
+   "group": "islet-lashings",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-purser__0",
+     "triangles": 310,
+     "min": [
+      -0.56,
+      0.0,
+      -0.31
+     ],
+     "max": [
+      0.48,
+      1.5,
+      0.31
+     ],
+     "lights": [],
+     "feet": [
+      -0.3,
+      -0.3,
+      0.3,
+      0.3
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-purser-head",
+   "group": "islet-lashings",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-purser-head__0",
+     "triangles": 182,
+     "min": [
+      -0.33,
+      -0.04,
+      -0.2
+     ],
+     "max": [
+      0.33,
+      0.55,
+      0.378
+     ],
+     "lights": [],
+     "feet": [
+      -0.33,
+      -0.2,
+      0.33,
+      0.378
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-maybury",
+   "group": "islet-lashings",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-maybury__0",
+     "triangles": 324,
+     "min": [
+      -0.42,
+      0.0,
+      -0.36
+     ],
+     "max": [
+      1.035,
+      1.419,
+      0.535
+     ],
+     "lights": [],
+     "feet": [
+      -0.42,
+      -0.36,
+      1.035,
+      0.535
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-maybury-head",
+   "group": "islet-lashings",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-maybury-head__0",
+     "triangles": 274,
+     "min": [
+      -0.31,
+      0.02,
+      -0.3
+     ],
+     "max": [
+      0.62,
+      0.77,
+      0.32
+     ],
+     "lights": [],
+     "feet": [
+      -0.31,
+      -0.3,
+      0.62,
+      0.32
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-dot",
+   "group": "islet-lashings",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-dot__0",
+     "triangles": 374,
+     "min": [
+      -0.463,
+      0.0,
+      -0.414
+     ],
+     "max": [
+      0.572,
+      1.26,
+      0.716
+     ],
+     "lights": [],
+     "feet": [
+      -0.463,
+      -0.414,
+      0.572,
+      0.716
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-dot-head",
+   "group": "islet-lashings",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-dot-head__0",
+     "triangles": 152,
+     "min": [
+      -0.27,
+      0.02,
+      -0.25
+     ],
+     "max": [
+      0.27,
+      0.76,
+      0.23
+     ],
+     "lights": [],
+     "feet": [
+      -0.27,
+      -0.25,
+      0.27,
+      0.23
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-jethro",
+   "group": "islet-lashings",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-jethro__0",
+     "triangles": 368,
+     "min": [
+      -0.872,
+      0.0,
+      -0.28
+     ],
+     "max": [
+      0.872,
+      1.284,
+      0.325
+     ],
+     "lights": [],
+     "feet": [
+      -0.872,
+      -0.28,
+      0.872,
+      0.325
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-jethro-head",
+   "group": "islet-lashings",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-jethro-head__0",
+     "triangles": 376,
+     "min": [
+      -0.323,
+      0.02,
+      -0.34
+     ],
+     "max": [
+      0.323,
+      0.979,
+      0.34
+     ],
+     "lights": [],
+     "feet": [
+      -0.323,
+      -0.34,
+      0.323,
+      0.34
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-kek",
+   "group": "islet-lashings",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-kek__0",
+     "triangles": 356,
+     "min": [
+      -0.49,
+      0.0,
+      -0.51
+     ],
+     "max": [
+      0.49,
+      1.235,
+      0.33
+     ],
+     "lights": [],
+     "feet": [
+      -0.49,
+      -0.51,
+      0.49,
+      0.33
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-kek-head",
+   "group": "islet-lashings",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-kek-head__0",
+     "triangles": 224,
+     "min": [
+      -0.23,
+      -0.04,
+      -0.227
+     ],
+     "max": [
+      0.216,
+      0.41,
+      0.41
+     ],
+     "lights": [],
+     "feet": [
+      -0.23,
+      -0.227,
+      0.216,
+      0.41
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lash-let-down-gangway",
+   "group": "islet-lashings",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "lash-let-down-gangway__0",
+     "triangles": 498,
+     "min": [
+      -1.13,
+      0.0,
+      -0.195
+     ],
+     "max": [
+      1.48,
+      4.626,
+      3.005
+     ],
+     "lights": [],
+     "feet": [
+      -1.1,
+      -0.25,
+      1.1,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lash-back-soon",
+   "group": "islet-lashings",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "lash-back-soon__0",
+     "triangles": 114,
+     "min": [
+      -0.33,
+      0.0,
+      -0.18
+     ],
+     "max": [
+      0.42,
+      1.23,
+      0.18
+     ],
+     "lights": [],
+     "feet": [
+      -0.33,
+      -0.18,
+      0.42,
+      0.18
      ]
     }
    ]

@@ -3353,6 +3353,7 @@ async function start(): Promise<void> {
     questThings?.set(questLog.things(), questLog.pieces());
     questUses = usesOfQuests();
     questsDue = true;
+    crewSide.work.refresh();
     // What a quest earns is listed with the things still to earn.
     bagPanel.refresh();
     hallPanel.refresh();

@@ -171,12 +171,19 @@ def let_down_gangway(m, v):
         m.box(0.26, 0.34, 0.26).at(s * 0.95, 1.9, 0).paint("wisp").use("glow")
     with m.group() as way:
         for i in range(8):
-            m.box(1.5, 0.1, 0.5).at(0, 0, i * 0.6 + 0.3).paint("fenDeck" if i % 2 else "ghostPath")
+            m.box(1.5, 0.1, 0.42).at(0, 0, i * 0.6 + 0.3).paint("fenDeck" if i % 2 else "ghostPath")
+            # Lit from under, for that is the side one sees from the deck.
+            m.box(1.24, 0.03, 0.2).at(0, -0.03, i * 0.6 + 0.3).paint("wisp").use("glow")
         for s in (-1, 1):
             m.box(0.12, 0.2, 4.8).at(s * 0.7, 0.02, 2.4).paint("ghostCloth")
-    way.tilt(x=-34).at(0, 0.05, 0.2)
+        # Lamps up both rails, for whoever has been told to come up.
+        for s in (-1, 1):
+            for z in (1.0, 2.5, 4.0):
+                m.box(0.05, 0.3, 0.05).at(s * 0.7, 0.2, z).paint("ghostCloth")
+                m.box(0.16, 0.18, 0.16).at(s * 0.7, 0.48, z).paint("wisp").use("glow")
+    way.tilt(x=-54).at(0, 0.05, 0.2)
     for s in (-1, 1):
-        limb(m, [(s * 0.95, 2.5, 0, 0.05), (s * 0.8, 3.3, 3.2, 0.05), (s * 0.75, 4.3, 4.3, 0.04)], "rope", 3)
+        limb(m, [(s * 0.95, 2.5, 0, 0.05), (s * 0.8, 3.5, 1.6, 0.05), (s * 0.75, 4.6, 2.8, 0.04)], "rope", 3)
     m.lathe([(0.2, 1.0), (0.17, 1.1), (0.08, 1.35)], 7).at(1.3, 0.4, 0).paint("verdigris")
     m.box(0.4, 0.08, 0.1).at(1.2, 1.8, 0).paint("fenWood")
     m.stands(2.2, 0.5)
