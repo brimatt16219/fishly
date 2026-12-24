@@ -36,8 +36,8 @@ def pour_jug(m, v):
     m.lathe(body, 9).paint("steamLime").use("leaves")
     # A darker foot, and veins up it.
     m.lathe([(0.34, 0), (0.9, 0.5), (1.09, 0.86)], 9).paint("steamGreen").use("leaves")
-    for i in range(5):
-        a = i / 5 + 0.05
+    for i in range(4):
+        a = i / 4 + 0.05
         limb(m, [(*polar(1.02, a, 0.7), 0.07), (*polar(1.17, a, 1.3), 0.08), (*polar(0.8, a, 2.3), 0.05)], "steamBright", 3, "leaves")
     # The rim, turned out, and drawn down into a spout to the left and to the right.
     m.lathe([(WIDE - 0.02, TALL - 0.14), (WIDE + 0.24, TALL - 0.05), (WIDE + 0.22, TALL + 0.08), (WIDE - 0.05, TALL + 0.02)], 10).paint("jugLip").use("leaves")
@@ -166,15 +166,16 @@ def huff_tree(m, v):
     for s in (-1, 1):
         y = tall * (0.46 + 0.03 * s)
         limb(m, [(s * thick * 0.9, tall * 0.54, -thick * 0.6, thick * 0.5), (s * thick * 1.75, y, thick * 0.1, thick * 0.36), (s * thick * 0.7, y - 0.12, thick * 1.05, thick * 0.3), (-s * thick * 0.7, y + 0.02, thick * 0.98, thick * 0.2), (-s * thick * 1.2, y + 0.12, thick * 0.6, 0.05)], shade if s > 0 else bark, 5)
-    # The mouth, and two knots drawn down in a frown.
+    # The mouth, two knots drawn down in a frown, and under them what can be seen of its eyes after dark.
     m.box(thick * 0.8, 0.08, 0.14).at(0, tall * 0.655, thick * 0.94).paint("nightDeep")
     for s in (-1, 1):
         m.box(thick * 0.46, 0.09, 0.16).tilt(z=-s * 26).at(s * thick * 0.32, tall * 0.735, thick * 1.12).paint("nightDeep")
+        m.box(thick * 0.3, 0.09, 0.1).at(s * thick * 0.34, tall * 0.7, thick * 1.12).paint("sunGold").use("glow")
     # Its crown, in heaps, drawn down at the back like a collar.
     for i, (x, y, z, r, colour) in enumerate((
         (0, 0.98, 0.1, 0.74, "nightViolet"), (0.62, 0.86, -0.2, 0.6, "glimCap"), (-0.62, 0.84, -0.16, 0.62, "nightViolet"),
         (0.1, 0.76, -0.62, 0.66, "glimCapDark"), (-0.14, 0.9, 0.55, 0.42, "glimCap"),
-    )[: 4 + min(v, 1)]):
+    )[:4]):
         plate(m, star(r * wide, 6, 0.8, m, 0.1, i * 0.09), 0.3 * r * wide, 0.42 * r * wide, colour, inner=0.66).at(x * wide * 0.8, y * tall, z * wide * 0.8)
     m.stands(thick * 2.4)
 

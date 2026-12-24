@@ -49,8 +49,15 @@ const THINGS: readonly Row[] = [
   ['huff-stump', -61.6, Y, -53.6, 80, 1],
   ['huff-stump', -55, Y, -51.2, 140, 1],
   ['ruin-sign', -62.4, Y, -50.8, 10, 5, 1, 0, 'rust'],
-  ['ruin-block', -73.6, Y, -24.6, 30, 1, 1, 0, 'rust'],
   ['bench', -58.6, Y, -33.6, 215],
+  // What gives light here after dark: they grow where a tree has breathed.
+  ['glim-cap', -62.2, Y, -20.6, 0, 1],
+  ['glim-cap', -80.6, Y, -27, 40, 2],
+  ['glim-bells', -66, Y, -32.2, 80, 1],
+  ['glim-cap', -54.4, Y, -35, 200, 1],
+  ['glim-bells', -79.6, Y, -47.6, 20, 2],
+  ['glim-cap', -63.8, Y, -51.2, 120, 2],
+  ['glim-bells', -56.4, Y, -43.6, 300, 1],
 ];
 
 const GROWN = sown(
@@ -67,7 +74,8 @@ const GROWN = sown(
       { model: 'steam-fern', variant: 0, room: 0.6, often: 7, dye: 'night' },
       { model: 'steam-leaf', variant: 1, room: 1.3, often: 1.6, dye: 'night' },
       { model: 'steam-bloom', variant: 0, room: 0.5, often: 2, dye: 'plum' },
-      { model: 'steam-roots', variant: 1, room: 1.6, often: 1 },
+      { model: 'glim-cap', variant: 0, room: 0.5, often: 2 },
+      { model: 'glim-puffs', variant: 0, room: 0.5, often: 1.4 },
     ],
   },
   THINGS,

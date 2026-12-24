@@ -205,7 +205,7 @@ export class JugShow {
   readonly group = new THREE.Group();
   /** What the room last said, with the page's own clock for what runs out. */
   private spent = 0;
-  private loads = new Map<number, { water: number; mine: boolean; ownUntil: number }>();
+  private loads = new Map<number, { water: number; mine: boolean; from: number }>();
   private runs = new Map<number, { until: number; water: number; from: number }>();
 
   private jugs: THREE.InstancedMesh[] = [];
@@ -247,7 +247,7 @@ export class JugShow {
 
     const dot = new THREE.MeshBasicNodeMaterial({ color: PALETTE.sparkWhite });
     glows(dot, vec3(0.7, 0.9, 0.8) as unknown as Vec3Node);
-    this.dots = new THREE.InstancedMesh(new THREE.BoxGeometry(0.13, 0.13, 0.13), dot, DOTS);
+    this.dots = new THREE.InstancedMesh(new THREE.BoxGeometry(0.13, 0.13, 0.13), dot, DOTS * 2);
 
     this.basin = new THREE.Mesh(this.basinShape(), this.basinMaterial());
     this.basin.receiveShadow = true;
@@ -296,7 +296,8 @@ export class JugShow {
       this.loads = new Map(
         message.loads.map(({ jug, water, mine, own }) => [
           jug,
-          { water, mine, ownUntil: this.seconds + own },
+          // While it is still in the air it is its pourer's for longer than it will be in the jug.
+          { water, mine, from: this.seconds + Math.max(0, own - POUR.own) },
         ]),
       );
       const before = this.runs;
@@ -460,9 +461,9 @@ export class JugShow {
       if (Math.random() < 0.6)
         this.throw(x, FOOT.y, MIDDLE_Z + FOOT.z, RAMPS[road] ?? SPLASH, 1, 1);
     }
-    for (const [jug, { mine }] of this.loads) {
+    for (const [jug, { mine, from }] of this.loads) {
       const at = POUR.jugs[jug];
-      if (!mine || !at || Math.random() > 0.5) continue;
+      if (!mine || seconds < from || !at || Math.random() > 0.5) continue;
       this.sparks.add({
         x: at.x + (Math.random() - 0.5) * 1.4,
         y: at.y + MOUTH.y + 0.1,
@@ -517,11 +518,12 @@ export class JugShow {
     const gold = colour('sunGold');
     const white = colour('sparkWhite');
     POUR.jugs.forEach(({ road }, i) => {
-      const load = this.loads.get(i);
-      const [, light = 'poolMint'] = ROAD_PAINTS[road ?? -1] ?? [];
-      const full = road === undefined ? mint : colour(light);
+      const waits = this.loads.get(i);
+      const load = waits && seconds >= waits.from ? waits : undefined;
+      const [body = 'poolMint'] = ROAD_PAINTS[road ?? -1] ?? [];
+      const full = road === undefined ? mint : colour(body);
       const paint = load ? (load.mine && beats ? gold : white) : this.canTip(i) ? full : deep;
-      const glow = load ? 1.4 : this.canTip(i) ? 0.85 : 0;
+      const glow = load ? 0.7 : this.canTip(i) ? 0.3 : 0;
       this.tints.setXYZW(i, paint.r, paint.g, paint.b, glow);
     });
     this.tints.needsUpdate = true;
@@ -578,22 +580,29 @@ export class JugShow {
     this.spills.visible = any;
   }
 
-  /** Dots along the way the water would take from the jug the player stands at. */
+  /**
+   * Dots along the way the water would take from the jug the player stands at, and
+   * smaller ones along the other way.
+   */
   private showWay(seconds: number): void {
     const from = this.near && POUR.jugs[this.near.jug];
     this.dots.visible = from !== undefined;
     if (!this.near || !from) return;
-    const to = from.to ? POUR.jugs[from.to[this.near.side]] : undefined;
-    const path = pathOf(from, to);
+    const { side } = this.near;
     const march = (Math.floor(seconds * 8) / 8) * 0.9;
-    for (let i = 0; i < DOTS; i++) {
-      const t = (((i + march) % DOTS) + 0.5) / DOTS;
-      along(path, t, this.dummy.position);
-      this.dummy.quaternion.identity();
-      this.dummy.scale.setScalar(t > 0.86 ? 1.7 : 1);
-      this.dummy.updateMatrix();
-      this.dots.setMatrixAt(i, this.dummy.matrix);
-    }
+    const ways = from.to ? [from.to[side], from.to[side === 1 ? 0 : 1]] : [undefined];
+    this.dots.count = ways.length * DOTS;
+    ways.forEach((way, k) => {
+      const path = pathOf(from, way === undefined ? undefined : POUR.jugs[way]);
+      for (let i = 0; i < DOTS; i++) {
+        const t = (((i + march) % DOTS) + 0.5) / DOTS;
+        along(path, t, this.dummy.position);
+        this.dummy.quaternion.identity();
+        this.dummy.scale.setScalar(k > 0 ? (i % 2 ? 0 : 0.55) : t > 0.86 ? 1.7 : 1);
+        this.dummy.updateMatrix();
+        this.dots.setMatrixAt(k * DOTS + i, this.dummy.matrix);
+      }
+    });
     this.dots.instanceMatrix.needsUpdate = true;
   }
 
@@ -657,22 +666,22 @@ export class JugShow {
     const bodies = uniformArray(ROAD_PAINTS.map(([body]) => colour(body)));
     const lights = uniformArray(ROAD_PAINTS.map(([, light]) => colour(light)));
     // Rings that run out from where it comes down, and slow long glints.
-    const ring = step(fract(away.mul(0.9).sub(poolSeconds.mul(0.7))), 0.2);
+    const ring = step(fract(away.mul(0.9).sub(poolSeconds.mul(0.7))), 0.11).mul(step(away, 3.4));
     const glint = step(
-      0.35,
-      mx_noise_float(vec3(x.mul(0.7), z.mul(1.6), poolSeconds.mul(0.3))) as FloatNode,
+      0.42,
+      mx_noise_float(vec3(x.mul(0.8), z.mul(2.6), poolSeconds.mul(0.3))) as FloatNode,
     );
     const lit = ring.max(glint);
     const body = mix(
       bodies.element(road) as unknown as Vec3Node,
       lights.element(road) as unknown as Vec3Node,
-      lit,
+      lit.mul(0.6),
     );
     material.colorNode = body;
     material.maskNode = away
       .lessThan(share.mul(8.6))
       .and(share.greaterThan(0.01)) as unknown as THREE.Node<'bool'>;
-    glows(material, body.mul(0.24) as unknown as Vec3Node);
+    glows(material, body.mul(0.18) as unknown as Vec3Node);
     return material;
   }
 

@@ -28,7 +28,7 @@ const BREATHS = { cross: 2.6, kind: 6.5 } as const;
  */
 export class HuffShow {
   readonly group = new THREE.Group();
-  private readonly breath = new Steam(90, PALETTE.nightViolet);
+  private readonly breath = new Steam(90, PALETTE.glimCap);
   private readonly due = SWELTER.huff.trees.map((_, i) => (i * 0.71) % BREATHS.cross);
   private nodded = 0;
 
