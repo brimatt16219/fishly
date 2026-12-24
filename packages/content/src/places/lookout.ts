@@ -21,8 +21,8 @@ export const LOOKOUT_FOLK: readonly Townsperson[] = [
     name: 'Philippa Stint',
     role: 'Deputy lookout',
     area: 'lanternquay',
-    // Beside the perch, with her back to the rail.
-    ...at(14.5, -11.5),
+    // At the back of the deck, where she has the perch in sight and nothing before her.
+    ...at(13.5, -11.9),
     y: LONG_LEGS_DECKS.upper,
     turn: 45,
     reach: 2.2,
@@ -94,7 +94,7 @@ export const LOOKOUT_QUESTS: readonly Quest[] = [
           by: 'emote',
           emote: 'bow',
           ...at(LOOKOUT_PERCH.x, LOOKOUT_PERCH.z),
-          reach: 3,
+          reach: 4.5,
           reads: [
             'It looks at you for some time. Then it looks at your boots. Then, in no hurry, it gets down.',
             'It is heavier than it looks, and it has decided on your left shoulder.',

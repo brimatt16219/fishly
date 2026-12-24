@@ -33,6 +33,7 @@ const GLEAMS = 0.07;
 const TAUGHT = 3;
 const TAUGHT_STORE = 'fishly.told.bird';
 const NOTE = 4;
+const TELLS_EVERY = 14;
 /** The perch on the lookout is drawn within so many metres, and its bird turns to whoever is so near. */
 const SEEN = 70;
 const NOTICES = 7;
@@ -151,14 +152,7 @@ export class BirdShow {
         const had = this.bird;
         this.bird = message.bird;
         this.heardAt = this.seconds;
-        if (!had && message.bird && this.taught < TAUGHT) {
-          options.say(
-            options.isTouch()
-              ? 'Hold the button with the bird: it flies out over the water.'
-              : 'Hold B: it flies out over the water.',
-            NOTE * 2,
-          );
-        }
+        if (!had && message.bird) this.tellAt = this.seconds + 2;
         if (had?.left === 1 && message.bird?.left === 0) this.tiredAt = this.seconds + 3;
         options.changed();
         return;
@@ -189,6 +183,8 @@ export class BirdShow {
     }
   }
   private tiredAt = Number.POSITIVE_INFINITY;
+  /** When whoever has not had it bring anything yet is next told how it is sent out. */
+  private tellAt = Number.POSITIVE_INFINITY;
 
   private comesUp({ by, end }: Extract<BirdMessage, { type: 'up' }>): void {
     const { options } = this;
@@ -423,6 +419,18 @@ export class BirdShow {
       const { fish } = this.landing;
       this.landing = undefined;
       options.brought(fish);
+    }
+    if (seconds >= this.tellAt && frame.isFree && this.hand.stage === 'idle') {
+      this.tellAt =
+        this.taught === 0 && this.bird ? seconds + TELLS_EVERY : Number.POSITIVE_INFINITY;
+      if (this.taught === 0 && this.bird?.out && this.choose(player.x, player.z, facing)) {
+        options.say(
+          options.isTouch()
+            ? 'Hold the button with the bird: it flies out over the water.'
+            : 'Hold B: the bird flies out over the water.',
+          NOTE * 1.5,
+        );
+      }
     }
     if (seconds >= this.tiredAt) {
       this.tiredAt = Number.POSITIVE_INFINITY;

@@ -1421,11 +1421,11 @@ async function start(): Promise<void> {
     if (!touch.visible) {
       lines.push(
         'WASD move  Q/E turn camera',
-        'Hold Space or the mouse to cast, press at the bite, hold to reel',
+        'Hold Space or the mouse to cast, press at the bite, hold to reel\nHold B to send the bird out, if one is with you',
         'R next rod  C new look  Shift+F next fish  Shift+G next variant',
         '[ ] change hour  P pause time  hold T fast  (for everyone in the room)',
         'Y weather  U season  V wind  (this page only)',
-        'B glow  L light shafts  X reflections',
+        'Shift+B glow  L light shafts  X reflections',
         '1 2 3 quality  0 auto',
         'I bag  J book  Z quests  M sea chart  F people  G emotes',
         'O sample menu  N font  - text size  arrows pick',
@@ -6372,6 +6372,8 @@ async function start(): Promise<void> {
     const huntHere = huntUse && { ...huntUse, away: -1 };
     const usable =
       island !== undefined &&
+      !birds.isAiming &&
+      !birds.isOut &&
       !panelOpen &&
       !loop.busy &&
       !hunts?.isReeling &&

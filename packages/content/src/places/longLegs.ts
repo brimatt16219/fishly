@@ -25,7 +25,7 @@ export const LONG_LEGS_DECKS = { main: shape.main, upper: shape.upper } as const
 const { main: MAIN, upper: UPPER } = LONG_LEGS_DECKS;
 
 /** The lookout's perch, on the deck named after it (`bird.ts`). */
-export const LOOKOUT_PERCH = { x: 15.9, z: -12.4, turn: 30 } as const;
+export const LOOKOUT_PERCH = { x: 12.6, z: -7.8, turn: 45 } as const;
 
 /** The four winches at the edges of the decks: a foot, and the way the arm points out over the sea. */
 export const WINCH_SPOTS = [
