@@ -20,7 +20,7 @@ export const UNPAID_BILL_FISH: readonly FishSpecies[] = [
     rarity: 'common',
     hint: 'Every stroke on it is a round that somebody still owes.',
     weight: { min: 0.15, max: 1.1 },
-    pricePerKg: 31,
+    pricePerKg: 23.5,
     look: {
       seeThrough: 0.34,
       length: 0.44,
@@ -56,7 +56,7 @@ export const UNPAID_BILL_FISH: readonly FishSpecies[] = [
     rarity: 'rare',
     hint: 'It was only going to stay for one. That was in the spring.',
     weight: { min: 0.8, max: 5 },
-    pricePerKg: 31,
+    pricePerKg: 23.5,
     look: {
       seeThrough: 0.34,
       length: 1.3,
@@ -118,7 +118,7 @@ export const UNPAID_BILL_FISH: readonly FishSpecies[] = [
     rarity: 'epic',
     hint: 'Laid for a large party. It is still being waited for.',
     weight: { min: 6, max: 34 },
-    pricePerKg: 13.6,
+    pricePerKg: 10.6,
     look: {
       seeThrough: 0.34,
       length: 0.86,
@@ -165,7 +165,7 @@ export const UNPAID_BILL_FISH: readonly FishSpecies[] = [
     rarity: 'mythic',
     hint: 'All of it is owed to this one. It has never once asked.',
     weight: { min: 300, max: 1600 },
-    pricePerKg: 6,
+    pricePerKg: 4.8,
     look: {
       seeThrough: 0.34,
       length: 2.5,

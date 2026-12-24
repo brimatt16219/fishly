@@ -632,6 +632,14 @@ Proposed (tasks 5.66.1, 5.66.2 and 5.123.1). Twenty-three on one page so far, ba
 
 Each also likes a bait. The island's own coat is **Pitcherlit**, lime with a crimson rim and lamps of mint in it: 3 times the price, on 8 in 1,000 of the island's fish. The Rainstick is to bring it more often (5.66.4).
 
+### Within Lashings (tasks 5.67.4 and 5.117.7, proposed)
+
+- **The Unpaid Bill** is reached only by the third gangway, for the last rank with both living crews, and nobody needs anything from it. A round of drinks there is served from memory, in three servings of three, four and five, and pays 260 coins and 210 XP once in 20 minutes, less than fishing for the two or three minutes it takes. What it is for is the quiet after it: for seven minutes everybody at the window waits a fifth less for a bite.
+- **Its water**, the Long Drop, has four fish one sees through: Slate Herring (Common), Nightcap Eel (Rare), Tablecloth Ray (Epic) and Quittance (Mythic). By `pnpm places` an hour there lies between 0% and 13% over the middle place of its levels, beside the Low Harbour's 6% to 23%.
+- **The Strongroom** has seven locks. Each asks to be shown a fish from another place, looks, and gives it back: Lanternquay, the Near Isles, the open sea, Coral Steps, the Fen, the Caldera and the Midway Isles. Behind them lie thirteen coins, and a book of all that was borrowed.
+- **Owing**, the tale of the town, opens at level 50, for its hardest lock asks for a fish of the Caldera. It pays 13,013 coins, 11,000 XP, a title and a bobber, the Paper Promise. For good: six things in six places, three hats at one table, every window of the hung ship lit, and she no longer drips.
+- **Thirteen Plates** opens after Three Corks, for beginners as well. Who it was is one of four, drawn for each player. A wrong accusation costs nothing.
+
 ### The fish of Lashings
 
 Proposed (task 5.67.1). Eight of the twenty the town is to have, all in the Dregs, which are water for a first rod: seven of them can be hooked with the Driftwood Rod, and the shark with the Lamplighter. Base XP is 22, as for the places without a band of levels. Each has moved into, put on or been mistaken for something that a ship lost. The other twelve come with their waters (task 5.67.5): the Drop, the bilge under the Cutaways and the window of the Unpaid Bill.

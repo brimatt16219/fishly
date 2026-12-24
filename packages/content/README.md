@@ -175,8 +175,8 @@ A place of more than about 150 m is written in **parts**. The page builds each p
 **Lashings** (`src/places/lashings`) is written ship by ship and cut into parts at the end (`cut` in `index.ts`), each row going to the part it stands in, so nobody has to think of parts while writing. `at.ts` has its measures and frames: `onShip(angle).at(u, v)` is a spot on a ship of the ring, `v` from -12 at her stern to 12 at her bow, `QUAY` and `KEEL` the same for the quay and the thirteenth ship. `ships.ts` says what is on each deck; `hull` is how a ship is painted. Keep the way across her waist, between her gates, clear: `packages/shared/src/lashings.test.ts` walks all of it. Where the next tasks go on:
 
 - **Hauling (5.67.2):** the two cranes on `cranes`, at the edge of the Drop, which is open water about 29 m across under the ship; and any boat in the Dregs. The Drop gets a habitat of its own beside `dregs` in `index.ts`, whose outline is the circle `LASHINGS_WATER.pools` has.
-- **The crews** are in `src/places/crews`, see below. The third gangway, at the bow of `square` right under the side of the hung ship, is drawn by the page alone: in, or let down for whoever has the last rank with both other crews. It leads nowhere yet: the way into the tavern (5.67.4) begins at its foot, and Dot Lately, who deals out the work of the Overdue there, may go up into it.
-- **The tavern, the hold and the vault (5.67.4):** the hung ship is drawn by the page alone, 5 m over the sea; the hold can have its door in the wall behind the stalls of `soup`, `maps`, `pumps` or `washing`, and the vault the cabin doors of the six whole ships. The honest captain is not here yet. The board of the thirteenth ship says that there is still room for one.
+- **The crews** are in `src/places/crews`, see below. The third gangway, at the bow of `square` right under the side of the hung ship, is drawn by the page alone: in, or let down for whoever has the last rank with both other crews. The door `third-gangway` at its foot leads up into the tavern. Dot Lately stays below, where whoever has no rank yet can talk to her.
+- **What lies within (5.67.4)** is in `src/insides/lashInsides.ts`, with its people, tale, case and hidden places in `lashTale.ts`. The pool of the hold is water of the Dregs until the bilge has fish of its own (5.67.5): give it a habitat of its own there. The Strongroom's reward leaves room for Long Splice, and `LOCKS` in `lashTale.ts` says what each lock asks to be shown.
 
 ### The crews of Lashings
 
@@ -345,8 +345,15 @@ says: [
 | `gather`                       | Does several `parts` in any order, each ticked off in the quest book. A part is any of `talk`, `bring`, `show`, `catch`, `visit`, `emote`, `still` and `net`                |
 | `net`, `sail`, `lull`, `lamps` | What one does in one place only: moths, the arches, the giant's lullaby, the lamplighter's round                                                                            |
 | `dive`                         | Has the diving bird bring up so many fish                                                                                                                                   |
+| `persuade`                     | Talks somebody round, in rounds of answers. See below |
 
 A step already in the game keeps its place in its quest, and a part its `id`: players are in the middle of them.
+
+A `find` may give each spot words of its own (`tells`) and something of its own that stays there (`leaves`).
+
+**Somebody to talk round, and a case.** A step `persuade` has one or more `rounds`, each with what they say (`says`) and up to six `answers`. An answer may have `opens`, as a door has (a quest, a hidden place found, a rank with a crew), and a `hint` that is said until then. Which answers get anywhere is in `src/secret/persuasions.ts` by the id of the quest, a list for each round; a page is only told what came of one. A wrong one costs nothing. One such step to a quest.
+
+A **case** (`src/plates.ts`) is something that happened and a few who might have done it. Each suspect has `marks`, no two alike, that show at spots of a `find`, and an `alibi`, a spot where one hears whether it holds. Who it was is drawn for each player by who they are (`culpritOf` in `packages/shared/src/persuade.ts`); a page is told only what lies in plain sight and what has been looked at. It ends with a `persuade` of two rounds, who and how one knows, judged together at the end, so nobody can feel their way. Write what everybody owns up to when they are accused for nothing (`thanks`): a wrong name should be as good to read as the right one. The checker sees that what one can see leaves one suspect, and a test that what one can hear does as well.
 
 **An errand takes four or five lines, and hardly more:** the ask (what they want, and the odd reason), the reminder (`waiting`), the wrong thing (`wrong`), the thanks, which should turn it round once more rather than say thank you, and one some days later (`says` with `done` and `days`), when it has had consequences. The three in `src/noticingQuests.ts` are there to be copied.
 
