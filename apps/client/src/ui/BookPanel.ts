@@ -401,6 +401,7 @@ export class BookPanel {
     const record = this.options.bosses?.().find((one) => one.boss === boss.id);
     const met = record !== undefined && record.wins > 0;
     const picture = bossPicture(
+      boss,
       met,
       window.devicePixelRatio >= 2 ? 10 : 5,
       window.devicePixelRatio,

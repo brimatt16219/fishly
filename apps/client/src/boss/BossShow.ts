@@ -1,10 +1,9 @@
-import { type Boss, ITHMERE } from '@fishly/content';
+import type { Boss } from '@fishly/content';
 import {
   type BossMessage,
   type BossRecord,
   type BossRequest,
-  inLair,
-  isHitBy,
+  isOnGround,
   type Mark,
 } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
@@ -12,14 +11,11 @@ import type { BossEffect } from '../audio/bossRecipes';
 import type { Spark } from '../effects/Sparks';
 import type { Feel } from '../feel/Feel';
 import { countWords } from '../fen/BellCount';
-import { fenShare, type PlaceLook } from '../fen/look';
+import type { PlaceLook } from '../fen/look';
 import type { ModelLibrary } from '../models/ModelLibrary';
-import { PALETTE } from '../models/palette';
-import { BossHud, type FlameOver } from './BossHud';
+import { type BossArt, BossHud, type FlameOver } from './BossHud';
 import { BossLine } from './BossLine';
-import { Lair } from './Lair';
-import { Marks } from './Marks';
-import { Serpent } from './Serpent';
+import type { MarkList } from './Marks';
 import type { BossView, SerpentMood } from './view';
 
 export interface BossHooks {
@@ -49,6 +45,8 @@ export interface BossFrame {
   now: number;
   delta: number;
   player: THREE.Vector3;
+  /** The way they look. */
+  facing: number;
   /** On their feet, and connected. */
   onFoot: boolean;
   /** Reel input is down. */
@@ -57,8 +55,9 @@ export interface BossFrame {
   gateOpen: boolean;
   camera: THREE.Camera;
   canvas: HTMLCanvasElement;
-  /** CSS pixels: where the panels at the top end, and whether it is a phone. */
+  /** CSS pixels: where the panels at the top end, and what lies under them besides; and whether it is a phone. */
   top: number;
+  under: number;
   touch: boolean;
   /** Less flashing and shaking. */
   calm: boolean;
@@ -73,78 +72,74 @@ export interface BossFrame {
 
 /** How far over a player's feet their flames stand. */
 const OVER_HEAD = 2.3;
-/** Metres from the lair within which it is drawn at all. */
-const NEAR = 80;
 /** Seconds a few words at the start of a phase stay up. */
 const WORDS_SECONDS = 5;
-/** Seconds before it lands that a mark's own sound begins. */
-const WARNS: Partial<Record<Mark['kind'], { sound: BossEffect; before: number }>> = {
-  circle: { sound: 'bossWells', before: 1.45 },
-  lane: { sound: 'bossCharge', before: 1.15 },
-  band: { sound: 'bossReach', before: 1.5 },
-  grasp: { sound: 'bossReach', before: 1.5 },
-  lunge: { sound: 'bossDraws', before: 1.6 },
-  tail: { sound: 'bossDraws', before: 1.6 },
-};
-const LANDS: Record<Mark['kind'], BossEffect> = {
-  circle: 'bossSpout',
-  lane: 'bossBeam',
-  band: 'bossHands',
-  grasp: 'bossHands',
-  lunge: 'bossLunge',
-  tail: 'bossLunge',
-};
-const MOONLIGHT = [PALETTE.moonlight, PALETTE.wisp, PALETTE.finEdge, PALETTE.serpentSheen].map(
-  (colour) => new THREE.Color(colour),
-);
+/** How each kind of mark is heard: a sound of its own so many seconds before it lands, and one as it does. */
+export type MarkSounds = Partial<
+  Record<Mark['kind'], { warns: BossEffect; before: number; lands: BossEffect }>
+>;
+
+/** What is said over a fight. Everything else the words need is in the game data. */
+export interface BossWords {
+  /** Under the picture's banner as it wakes, after "It comes up in 4 minutes, ". */
+  where: string;
+  /** To whoever presses before it is up, whose last flame goes out, and who wakes. */
+  waits: string;
+  out: string;
+  woke: string;
+  /** As it breaks loose. */
+  loose: string;
+  /** At the end, in the banner. */
+  beaten: string;
+  gone: string;
+}
 
 /**
- * All a page shows of a great boss: the serpent, its lair and its marks, the
- * player's own line on it, and what lies over the picture. The room decides
- * the fight; this draws it and passes on what the player does.
+ * What a page shows of any great boss: the player's own line on it, the flames
+ * and bars over the picture, and what is heard and said as the fight goes on.
+ * The room decides the fight; this follows it and passes on what the player
+ * does. The animal itself and what it does to the ground are drawn by a class
+ * for each boss, over this one.
  */
-export class BossShow {
+export abstract class BossShow {
   readonly group = new THREE.Group();
-  readonly hud = new BossHud();
-  readonly serpent: Serpent;
-  readonly marks: Marks;
-  readonly lair: Lair;
+  readonly hud: BossHud;
+  abstract readonly marks: MarkList;
   readonly line: BossLine;
   /** What the player has done against the bosses, for the book and what it earns. */
   records: readonly BossRecord[] = [];
 
-  private readonly boss: Boss = ITHMERE;
-  private view: BossView | undefined;
-  private mood: SerpentMood = 'asleep';
-  private moodAt = 0;
-  private phase = 0;
+  protected view: BossView | undefined;
+  protected mood: SerpentMood = 'asleep';
+  protected moodAt = 0;
+  protected phase = 0;
   private cracked = false;
   /** Its strength as the bar lets it fall: a moment behind. */
   private tired = 1;
-  private strength = 1;
-  private now = 0;
+  protected strength = 1;
+  protected now = 0;
   private saidAt = Number.NEGATIVE_INFINITY;
-  private inside = false;
+  protected inside = false;
   /** They went in by the gate, and have not come out. */
   private passed = false;
   private turnedFor = -1;
   /** How far the camera has gone over from the player to the lair, 0 to 1. */
-  private lean = 0;
-  private dimmed = 0;
+  protected lean = 0;
   private warned = new Set<number>();
   private holding = false;
-  private down = false;
-  private readonly spot = new THREE.Vector3();
+  protected down = false;
+  protected readonly spot = new THREE.Vector3();
   private readonly overHeads: THREE.Vector3[] = [];
-  private nextMote = 0;
 
-  constructor(private readonly hooks: BossHooks) {
-    const water = { splash: hooks.splash, ripple: hooks.ripple };
-    this.serpent = new Serpent(hooks.models, water);
-    this.lair = new Lair(hooks.models, water);
-    this.marks = new Marks((mark) => this.landed(mark));
+  constructor(
+    protected readonly hooks: BossHooks,
+    protected readonly boss: Boss,
+    art: BossArt,
+    private readonly told: BossWords,
+    private readonly sounds: MarkSounds,
+  ) {
+    this.hud = new BossHud(boss, art);
     this.group.name = 'boss';
-    this.group.add(this.serpent.group, this.lair.group, this.marks.group);
     const { line } = this.boss;
     this.line = new BossLine(line.recastSeconds, line.stepsPerSecond, hooks.ask, {
       took: () => {
@@ -159,6 +154,41 @@ export class BossShow {
     });
   }
 
+  // -------------------------------------------------------------- what each boss draws by itself
+
+  /** Everything that moves: its body, its ground, and what comes down on the marks. Every frame. */
+  protected abstract draw(frame: BossFrame, since: number): void;
+  /** Where a line at it goes, in the sea. */
+  abstract headAt(out: THREE.Vector3): THREE.Vector3;
+  /** Whether a player here is told how full the meter is that wakes it, and in which words. */
+  protected abstract meter(player: THREE.Vector3): string | undefined;
+  /** A mark has come down: what is seen of it. */
+  protected struckGround(_mark: Mark): void {}
+  /** It has gone from one stage to the next, and this page saw it. */
+  protected turned(_was: SerpentMood, _mood: SerpentMood): void {}
+  /** Half of a phase is gone. */
+  protected halfWay(): void {}
+  /** Whether a mark's landing is felt under every foot, in game pixels. */
+  protected shakes(_mark: Mark): number {
+    return 1;
+  }
+  /** Whether the bar is drawn in the dark. */
+  protected get isDark(): boolean {
+    return false;
+  }
+  /** The button went down with no way for a line to get to it, and something was done about that. */
+  protected instead(): boolean {
+    return false;
+  }
+  /** What stands under the bars while there is nothing else to say. */
+  protected get hint(): string {
+    return 'Throw your line at it!';
+  }
+  /** Seconds after a win until it is told what it brought. */
+  protected get endsAfter(): number {
+    return 8.6;
+  }
+
   // -------------------------------------------------------------- what the page asks
 
   /** Its id while it is awake, for the gate and the mist. */
@@ -166,7 +196,7 @@ export class BossShow {
     return this.mood === 'asleep' ? undefined : this.boss.id;
   }
 
-  /** The gate lets the player by: it is awake, or it has gone and they are still inside. */
+  /** Its way lets the player by: it is awake, or it has gone and they are still inside. */
   get opensGate(): string | undefined {
     return this.awake ?? (this.passed ? this.boss.id : undefined);
   }
@@ -194,39 +224,38 @@ export class BossShow {
   press(): void {
     if (!this.isFighting || this.down) return;
     if (this.mood !== 'line') {
-      if (this.mood === 'called') this.hooks.say('Nothing bites. The water is turning.');
+      if (this.mood === 'called') this.hooks.say(this.told.waits);
       return;
     }
     const rests = this.line.rests(this.now);
+    if (this.instead()) return;
     if (rests > 0) this.hooks.say(`Tying a new line: ${Math.ceil(rests)}`, 1);
     else if (this.line.throw(this.now)) {
-      const { x, z } = this.serpent.headAt(this.spot);
+      const { x, z } = this.headAt(this.spot);
       this.hooks.throwLine(x, z);
     }
   }
 
-  /** What the place looks like while it is awake: less mist, and in the Hollow Mask's turn half the light. */
+  /** What the place looks like while it is awake. */
   tint(look: PlaceLook): PlaceLook {
-    const { lean, dimmed } = this;
-    if (lean < 0.01 && dimmed < 0.01) return look;
-    const dark = 1 - 0.5 * dimmed;
-    return {
-      ...look,
-      mist: look.mist * (1 - lean) + Math.min(look.mist, 0.1) * lean,
-      light: look.light * dark,
-      ambient: look.ambient * dark,
-    };
+    return look;
   }
 
-  /** Moves what the camera follows towards the middle of the basin. `share` is how far it goes. */
+  /** Where the camera leans to in a fight, and how much higher than the player's feet. */
+  protected heart(out: THREE.Vector3): THREE.Vector3 {
+    // It stands tall while it is loose, so the picture goes up with it.
+    return out.set(this.boss.arena.x, 0.8, this.boss.arena.z);
+  }
+
+  /** Moves what the camera follows towards it. `share` is how far it goes. */
   focus(focus: THREE.Vector3, share: number): void {
-    const { x, z } = this.boss.arena;
+    const { x, y, z } = this.heart(this.leans);
     const by = this.lean * share;
     focus.x += (x - focus.x) * by;
     focus.z += (z - focus.z) * by;
-    // It stands tall while it is loose, so the picture goes up with it.
-    focus.y += this.lean * 0.8;
+    focus.y += this.lean * y;
   }
+  private readonly leans = new THREE.Vector3();
 
   /**
    * How far the picture is raised on a phone: up while a line is out, clear of
@@ -258,7 +287,7 @@ export class BossShow {
         break;
       case 'wakes':
         this.down = false;
-        this.hooks.say('You wake at the shrine with your flames lit. It is still there.', 5);
+        this.hooks.say(this.told.woke, 5);
         this.hooks.play('bossFlame');
         break;
       case 'over':
@@ -279,9 +308,9 @@ export class BossShow {
     this.down = true;
     this.line.letGo();
     this.hooks.bringIn();
-    this.hooks.say('Your last flame is out. The dark takes you for a moment.', 5);
+    this.hooks.say(this.told.out, 5);
   }
-  private calm = false;
+  protected calm = false;
 
   private over(message: Extract<BossMessage, { type: 'over' }>): void {
     const { won, helped, coins, xp, shards, hits, coated, unhurt, seconds } = message;
@@ -289,7 +318,7 @@ export class BossShow {
       this.hooks.say(won ? 'It is over. You came too late to help.' : 'It has gone.', 5);
       return;
     }
-    const { shard, name, title } = this.boss;
+    const { shard, title } = this.boss;
     const lines = [
       ...(shards > 0 ? [`${shards} ${shard.names}`] : []),
       `${coins.toLocaleString('en-GB')} coins, ${xp.toLocaleString('en-GB')} XP`,
@@ -298,10 +327,14 @@ export class BossShow {
     ].filter((line) => line !== '');
     if (unhurt) lines.push('Hardly touched!');
     // After the light has gone up.
-    const wait = won ? 8600 : 1500;
+    const wait = won ? this.endsAfter * 1000 : 1500;
     setTimeout(
       () =>
-        this.hooks.announce(won ? 'Beaten' : `${name} sank`, won ? title : 'It got away', lines),
+        this.hooks.announce(
+          won ? this.told.beaten : this.told.gone,
+          won ? title : 'It got away',
+          lines,
+        ),
       wait,
     );
   }
@@ -323,59 +356,23 @@ export class BossShow {
     this.view = view;
     this.calm = calm;
     const { x, z } = this.boss.arena;
-    const near = Math.hypot(player.x - x, player.z - z) < NEAR;
     if (view) this.follow(view);
-    const within = frame.onFoot && inLair(this.boss, player);
+    const within = frame.onFoot && isOnGround(this.boss, player);
     this.inside = within && this.mood !== 'asleep';
     this.passed = within && (this.passed || this.inside);
     const since = now - this.moodAt;
 
-    this.group.visible = near;
     this.marks.update(now, now, calm);
-    if (near) {
-      const strike = this.mood === 'loose' ? this.marks.next(now) : undefined;
-      this.serpent.update(
-        {
-          mood: this.mood,
-          since,
-          phase: this.phase,
-          strength: this.strength,
-          facing: view?.facing ?? this.boss.arena.way.angle,
-          turn: view?.turn ?? 0,
-          pull: this.mood === 'line' ? this.line.pull(now) : undefined,
-          strike,
-        },
-        now,
-        delta,
-        calm,
-      );
-      this.warn();
-    }
-    const awake = this.mood !== 'asleep';
-    const swirls: Partial<Record<SerpentMood, number>> = { asleep: 0, won: 0, sunk: 0.4 };
-    this.lair.update(
-      {
-        seconds: now,
-        now,
-        delta,
-        stir: view?.stir ?? 0,
-        awake,
-        open: frame.gateOpen,
-        swirl: awake ? (swirls[this.mood] ?? (this.phase === 0 ? 1 : 0.7)) : 0,
-      },
-      near,
-    );
+    this.warn();
+    this.draw(frame, since);
 
     this.holding = frame.holding && !this.down;
     this.line.update(now, this.holding);
     const drawn = Math.min(1, delta * 1.4);
     this.lean += ((this.isFighting && this.mood !== 'called' ? 1 : 0) - this.lean) * drawn;
-    const dark = this.phase === 2 && (this.mood === 'line' || this.mood === 'loose');
-    this.dimmed += ((dark && this.inside ? 1 : 0) - this.dimmed) * drawn;
     const lift = this.line.isOn ? 0.07 : this.isFighting && this.mood !== 'line' ? -0.075 : 0;
     this.lift += (lift - this.lift) * drawn;
     this.tired += (this.strength - this.tired) * Math.min(1, delta * 1.8);
-    if (this.mood === 'won' && since > 5 && since < 11) this.motes(delta);
 
     // Up the screen from the player as each turn on the line begins, and never while it strikes.
     const wants = this.inside && (this.mood === 'entrance' || this.mood === 'line');
@@ -388,8 +385,7 @@ export class BossShow {
 
   /** Follows the room's state, and marks what has changed since the last frame. */
   private follow(view: BossView): void {
-    const { hooks, boss, now } = this;
-    const { x, z } = boss.arena;
+    const { hooks, now } = this;
     if (view.mood !== this.mood) {
       const was = this.mood;
       this.mood = view.mood;
@@ -400,7 +396,7 @@ export class BossShow {
         if (this.line.isOut) hooks.bringIn();
         this.line.letGo();
       }
-      if (fresh) this.heard(was, view.mood, x, z);
+      if (fresh) this.heard(was, view.mood);
       if (view.mood === 'asleep') this.marks.clear();
       if (view.mood === 'line' || view.mood === 'entrance') this.saidAt = now;
       if (view.mood === 'won' || view.mood === 'sunk') {
@@ -416,14 +412,17 @@ export class BossShow {
     this.strength = view.strength;
     if (!this.cracked && view.strength < 0.5 && this.mood !== 'asleep') {
       this.cracked = true;
+      const { x, z } = this.headAt(this.spot);
       hooks.playAt('bossCrack', x, z);
-      this.glitter(14, 3);
+      this.halfWay();
     }
   }
 
   /** What is heard and felt as it goes from one stage to the next. */
-  private heard(was: SerpentMood, mood: SerpentMood, x: number, z: number): void {
+  private heard(was: SerpentMood, mood: SerpentMood): void {
     const { hooks, boss } = this;
+    const { x, z } = boss.arena;
+    this.turned(was, mood);
     const feel = hooks.feel();
     const shake = (pixels: number, seconds: number): void => {
       if (!this.calm && this.inside) feel.shake(pixels, seconds);
@@ -432,12 +431,9 @@ export class BossShow {
       case 'called': {
         hooks.play('bossCalled');
         const minutes = countWords(this.view?.left ?? boss.seconds.called);
-        hooks.announce('It wakes', boss.title, [
-          `It comes up in ${minutes}, in Mistmere Fen`,
-          ...(hooks.hasLight() ? [] : ['The mist lets every boat in now']),
-        ]);
+        hooks.announce('It wakes', boss.title, [`It comes up in ${minutes}, ${this.told.where}`]);
         hooks.news(boss.news.called);
-        if (!hooks.hasLight()) hooks.news(boss.news.mist);
+        this.saysWay();
         break;
       }
       case 'entrance':
@@ -450,7 +446,7 @@ export class BossShow {
       case 'loose':
         hooks.playAt('bossLoose', x, z);
         shake(2, 0.35);
-        if (this.inside) hooks.say('It is loose! Get out of the marks.', 2.5);
+        if (this.inside) hooks.say(this.told.loose, 2.5);
         break;
       case 'shatter':
         hooks.playAt('bossShatter', x, z);
@@ -460,7 +456,6 @@ export class BossShow {
           if (!this.calm) feel.flash('light');
           setTimeout(() => hooks.play('bossFlame'), 900);
         }
-        this.glitter(26, 6);
         break;
       case 'won':
         hooks.playAt('bossWon', x, z);
@@ -478,108 +473,74 @@ export class BossShow {
     }
   }
 
+  /** What the server is told of the way there. */
+  protected saysWay(): void {
+    this.hooks.news(this.boss.news.way);
+  }
+
   /** The sound that tells what is coming, a little before it lands. */
   private warn(): void {
     const next = this.marks.next(this.now);
     if (!next || this.warned.has(next.mark.id)) return;
     const { mark, left } = next;
-    const warning = WARNS[mark.kind];
+    const warning = this.sounds[mark.kind];
     if (!warning || left > warning.before) return;
     this.warned.add(mark.id);
     if (left < 0.3) return;
-    const { x, z } = mark.kind === 'circle' ? mark : this.boss.arena;
-    this.hooks.playAt(warning.sound, x, z);
+    this.hooks.playAt(warning.warns, mark.x, mark.z);
   }
 
-  private landed(mark: Mark): void {
-    const { x, z } = mark.kind === 'circle' ? mark : this.boss.arena;
-    this.hooks.playAt(LANDS[mark.kind], x, z);
-    this.lair.strike(mark, this.phase, this.now);
-    if (this.calm || !this.inside) return;
-    if (mark.kind === 'lunge' || mark.kind === 'tail') this.hooks.feel().shake(3, 0.4);
-    else if (mark.kind === 'grasp') this.hooks.feel().shake(2, 0.25);
-    else this.hooks.feel().shake(1, 0.12);
-  }
-
-  /** Gold and light from a mask that cracks or breaks. */
-  private glitter(count: number, speed: number): void {
-    const { x, y, z } = this.serpent.headAt(this.spot);
-    const ramp = [PALETTE.sparkWhite, PALETTE.lantern, PALETTE.sunGold, PALETTE.brass].map(
-      (colour) => new THREE.Color(colour),
-    );
-    for (let i = 0; i < count; i++) {
-      const angle = i * 2.39996;
-      this.hooks.spark({
-        x,
-        y,
-        z,
-        vx: Math.sin(angle) * speed * (0.5 + ((i * 7) % 10) / 18),
-        vy: 1.5 + ((i * 3) % 7) * 0.5,
-        vz: Math.cos(angle) * speed * (0.5 + ((i * 7) % 10) / 18),
-        gravity: 5,
-        drag: 0.8,
-        life: 0.9 + ((i * 5) % 6) * 0.12,
-        ramp,
-        shapes: i % 3 ? ['plus', 'dot', 'plus', 'dot'] : ['star', 'plus', 'dot'],
-      });
-    }
-  }
-
-  /** Beaten, it goes up as moonlight. */
-  private motes(delta: number): void {
-    this.nextMote -= delta;
-    if (this.nextMote > 0) return;
-    this.nextMote = 0.05;
-    const head = this.serpent.headAt(this.spot);
-    const angle = this.now * 7.7;
-    const wide = 1 + ((this.now * 13) % 1) * 3.4;
-    this.hooks.spark({
-      x: head.x + Math.sin(angle) * wide,
-      y: ((this.now * 5.3) % 1) * Math.max(1, head.y + 2),
-      z: head.z + Math.cos(angle) * wide,
-      vy: 1.6,
-      gravity: -0.9,
-      life: 2.1,
-      ramp: MOONLIGHT,
-      shapes: ['star', 'plus', 'plus', 'dot'],
-    });
-  }
+  /** For the list of marks, which says when one comes down. */
+  protected readonly landed = (mark: Mark): void => {
+    const sound = this.sounds[mark.kind];
+    if (sound) this.hooks.playAt(sound.lands, mark.x, mark.z);
+    this.struckGround(mark);
+    const pixels = this.shakes(mark);
+    if (this.calm || !this.inside || pixels <= 0) return;
+    this.hooks.feel().shake(pixels, [0, 0.12, 0.25, 0.4][pixels] ?? 0.4);
+  };
 
   // -------------------------------------------------------------- over the picture
 
   private lay(frame: BossFrame, since: number): void {
     const { hud, view, mood } = this;
     const { covered, touch } = frame;
-    hud.showLine(covered ? undefined : this.line.picture(), this.phase === 2);
+    hud.showLine(covered ? undefined : this.line.picture(), this.isDark);
 
     const fighting = mood !== 'asleep' && mood !== 'called' && view !== undefined;
     const sees = fighting && this.inside && !covered && mood !== 'won' && mood !== 'sunk';
     const says = this.now - this.saidAt < WORDS_SECONDS && this.line.isOut === false;
-    const words = this.words(says, since);
+    const spoken = this.words(says, since);
     hud.showStrength(
       sees
-        ? { phase: this.phase, strength: this.strength, tired: this.tired, left: view.left, words }
+        ? {
+            phase: this.phase,
+            strength: this.strength,
+            tired: this.tired,
+            left: view.left,
+            words: spoken,
+          }
         : undefined,
       touch ? frame.top + 6 : 12,
     );
     this.warned.size > 200 && this.warned.clear();
 
-    const inFen = fenShare(frame.player.x, frame.player.z) > 0.5;
     const called = mood === 'called' && view !== undefined;
-    const asleep = mood === 'asleep' && view !== undefined && view.stir > 0;
+    const stirs = mood === 'asleep' && view !== undefined && view.stir > 0;
+    const words = this.meter(frame.player);
     const stir = called
       ? { share: 1, words: `${this.boss.name} comes up in ${countWords(view.left)}` }
-      : asleep && inFen
-        ? { share: view.stir, words: `Stir ${Math.min(99, Math.round(view.stir * 100))}%` }
+      : stirs && words !== undefined
+        ? { share: view.stir, words: `${words} ${Math.min(99, Math.round(view.stir * 100))}%` }
         : undefined;
-    hud.showStir(covered || frame.bannered ? undefined : stir, frame.top);
+    hud.showStir(covered || frame.bannered ? undefined : stir, frame.top + frame.under);
 
     const over: FlameOver[] = [];
     if (sees) {
       let used = 0;
       for (const [id, { flames }] of view.fighters) {
         const at = id === frame.ownId ? frame.player : frame.whereIs(id);
-        if (!at || !inLair(this.boss, at)) continue;
+        if (!at || !isOnGround(this.boss, at)) continue;
         const spot = this.overHeads[used] ?? new THREE.Vector3();
         this.overHeads[used++] = spot;
         over.push({ id, at: spot.copy(at).setY(at.y + OVER_HEAD), flames });
@@ -594,12 +555,7 @@ export class BossShow {
     if (this.mood === 'shatter' && since > 2) return this.boss.phases[this.phase]?.says ?? '';
     if (this.mood !== 'line') return '';
     if (says && this.view?.turn === 1) return this.boss.phases[0]?.says ?? '';
-    if (!this.line.isOut && this.line.rests(this.now) === 0) return 'Throw your line at it!';
+    if (!this.line.isOut && this.line.rests(this.now) === 0) return this.hint;
     return '';
-  }
-
-  /** Whether the player stands in something about to land, for tests and stand-ins. */
-  inDanger(player: { x: number; z: number }): boolean {
-    return this.marks.over((mark) => isHitBy(this.boss, mark, player));
   }
 }

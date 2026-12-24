@@ -930,12 +930,12 @@
       }
       .fight-top canvas,
       .fight-line,
-      #boss-stir canvas,
+      .boss-stir canvas,
       #frost-meter canvas,
-      #boss-flames canvas {
+      .boss-flames canvas {
         image-rendering: pixelated;
       }
-      #boss-stir,
+      .boss-stir,
       #frost-meter {
         position: fixed;
         left: calc(8px + env(safe-area-inset-left));
@@ -955,7 +955,7 @@
       body.in-fight .name-tag {
         visibility: hidden;
       }
-      #boss-flames canvas {
+      .boss-flames canvas {
         position: fixed;
         left: 0;
         top: 0;
@@ -1054,9 +1054,9 @@
       .fight-top[hidden],
       .fight-top [hidden],
       .fight-line[hidden],
-      #boss-stir[hidden],
+      .boss-stir[hidden],
       #frost-meter[hidden],
-      #boss-flames [hidden] {
+      .boss-flames [hidden] {
         display: none;
       }
       #bell-count {

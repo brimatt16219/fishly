@@ -33,6 +33,7 @@ const MOST_BY_GROUP: Readonly<Record<string, number>> = {
   aquarium: MOST_TRIANGLES_OF_A_HALL,
   grotto: MOST_TRIANGLES_OF_A_HALL,
   ithmere: MOST_TRIANGLES_OF_A_BOSS,
+  orrowen: MOST_TRIANGLES_OF_A_BOSS,
   // The great fish of the hunts, one at a time and as long as a street.
   hunts: MOST_TRIANGLES_OF_A_BOSS,
   // A third of a ship is 8 m long and walked on, and a street has a dozen of them.
@@ -205,6 +206,11 @@ describe('the model files', () => {
             // Hung on the serpent's own joints, a body's radius being one metre.
             for (const value of [...version.min, ...version.max]) {
               expect(Math.abs(value)).toBeLessThanOrEqual(6);
+            }
+          } else if (model.group === 'orrowen' && model.sits === 'joint') {
+            // Antlers as wide as a house, and a chest that stands in the water.
+            for (const value of [...version.min, ...version.max]) {
+              expect(Math.abs(value)).toBeLessThanOrEqual(7);
             }
           } else if (model.group === 'hunts' && model.sits === 'joint') {
             // Pieces of a clam as big as a cottage and of a whale.

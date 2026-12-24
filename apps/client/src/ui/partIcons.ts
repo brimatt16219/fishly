@@ -326,6 +326,18 @@ export const PART_PICTURES: Readonly<Record<string, readonly string[]>> = {
     '..www.....',
     '...w......',
   ],
+  'hart-tine': [
+    '.a.....a..',
+    '.a..a..a..',
+    '.w..w..w..',
+    '.w..w.ww..',
+    '..w.w.w...',
+    '..wwwww...',
+    '...www....',
+    '....ws....',
+    '...wss....',
+    '...ss.....',
+  ],
   // The charms of the workbench.
   'brass-thimble': [
     '...oooo...',

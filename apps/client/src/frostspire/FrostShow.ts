@@ -60,6 +60,8 @@ export interface FrostFrame {
   top: number;
   covered: boolean;
   touch: boolean;
+  /** Orrowen is up: no fish swims under the lake, and what lay there still has gone. */
+  taken: boolean;
 }
 
 const PROBLEMS: Readonly<Record<FrostProblem, string>> = {
@@ -346,6 +348,8 @@ export class FrostShow {
     const onLake = Math.hypot(player.x - FROST.lake.x, player.z - FROST.lake.z) < NEAR;
     this.ice.update(delta, seconds, frame.dark, this.lit);
     this.shadows.update(delta, seconds, frame.dark);
+    this.shadows.group.visible = !frame.taken;
+    this.ice.takes(frame.taken, delta);
     this.work(frame, onLake);
     this.slide(frame);
     this.blow(frame);
@@ -389,6 +393,7 @@ export class FrostShow {
     this.mark.visible =
       onLake &&
       free &&
+      !frame.taken &&
       grid.covers(player.x, player.z) &&
       !this.rubs &&
       this.lands(player.x, player.z, facing) === undefined;

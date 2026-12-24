@@ -163,7 +163,10 @@ import { BellowsShow, inBellows } from './bellows/Bellows';
 import { Boats } from './boats/Boats';
 import { Crew } from './boats/Crew';
 import { Hop } from './boats/Hop';
-import { BossShow } from './boss/BossShow';
+import type { BossHooks } from './boss/BossShow';
+import { BossShows } from './boss/BossShows';
+import { HartShow } from './boss/HartShow';
+import { IthmereShow } from './boss/IthmereShow';
 import { DreamShow } from './caldera/DreamShow';
 import { CALDERA_WATER, calderaPlace } from './caldera/look';
 import { buildBlobShadow } from './character/BlobShadow';
@@ -890,31 +893,6 @@ async function start(): Promise<void> {
   /** When the spirit bell was last rung, and what comes of it. */
   const bell = new BellWatch(BELL);
   const bellCount = new BellCount(BELL.rings);
-  /** Ithmere, its lair, and the player's own line on it. The gallery has none. */
-  const bossShow = world
-    ? new BossShow({
-        models,
-        splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
-        ripple: (x, z) => ripple(x, z),
-        spark: (spark) => sparks.add(spark),
-        playAt: (effect, x, z) => sound.playAt(effect, x, z),
-        play: (effect) => sound.play(effect),
-        feel: () => feel,
-        ask: (request) => link.askBoss(request),
-        throwLine: (x, z) => {
-          greatHook = bossHook;
-          throwAtGreat(x, z);
-        },
-        bringIn: () => bossLineIn(),
-        say: (words, lasts) => say(words, lasts),
-        news: (words) => chatPanel.news(words),
-        announce: (heading, title, lines) =>
-          banner.announce(heading, title, lines, () => sound.play('page')),
-        face: (way) => rig.turnClearOf(way),
-        hasLight: () => SEA.mists.every((mist) => hasLight(mist)),
-      })
-    : undefined;
-  if (bossShow) scene.add(bossShow.group);
   /** The great fish that come by, and the player's own line on one. The gallery has none. */
   const hunts = world
     ? new HuntsShow({
@@ -992,10 +970,6 @@ async function start(): Promise<void> {
   if (arches) scene.add(arches.group);
   const ARCHES_AT = SEA.places.find(({ id }) => id === ARCHES.place) ?? { x: 0, z: 0 };
   document.body.append(bellCount.element);
-  if (bossShow) {
-    const { top, line: bar, stir, heads } = bossShow.hud;
-    document.body.append(heads, top, bar, stir);
-  }
   if (fen && bank) scene.add(fen.group, fen.lamplight, bank.group);
   /** The clock of Stopclock and the scales of the Weighhouse, as they stand for this player. */
   const works = new WorksDesk({
@@ -1170,6 +1144,42 @@ async function start(): Promise<void> {
   if (frost) {
     isles?.group.add(frost.group);
     document.body.append(frost.meter);
+  }
+  /** What a great boss asks of the page, but for the channel it speaks on. */
+  const bossHooks: Omit<BossHooks, 'ask'> = {
+    models,
+    splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
+    ripple: (x, z) => ripple(x, z),
+    spark: (spark) => sparks.add(spark),
+    playAt: (effect, x, z) => sound.playAt(effect, x, z),
+    play: (effect) => sound.play(effect),
+    feel: () => feel,
+    throwLine: (x, z) => {
+      greatHook = bossHook;
+      throwAtGreat(x, z);
+    },
+    bringIn: () => bossLineIn(),
+    say: (words, lasts) => say(words, lasts),
+    news: (words) => chatPanel.news(words),
+    announce: (heading, title, lines) =>
+      banner.announce(heading, title, lines, () => sound.play('page')),
+    face: (way) => rig.turnClearOf(way),
+    hasLight: () => SEA.mists.every((mist) => hasLight(mist)),
+  };
+  /** Ithmere and Orrowen, and the player's own line on either. The gallery has none. */
+  const bossShow =
+    world && frost
+      ? new BossShows(
+          new IthmereShow({ ...bossHooks, ask: (request) => link.askBoss(request) }),
+          new HartShow(
+            { ...bossHooks, ask: (request) => link.askBoss(request, 'hart') },
+            frost.ice.seenAt(),
+          ),
+        )
+      : undefined;
+  if (bossShow) {
+    scene.add(bossShow.group);
+    bossShow.mount();
   }
   /** The mirror of Skyglass Flats with the shadows on it, and the inside of the wreck. */
   const skyglass = world ? new Skyglass(pipeline.reflection) : undefined;
@@ -1444,7 +1454,7 @@ async function start(): Promise<void> {
       window.devicePixelRatio,
     );
     menu.setScreen(window.innerWidth, window.innerHeight, window.devicePixelRatio);
-    for (const one of [bossShow?.hud, hunts?.hud]) {
+    for (const one of [bossShow, hunts?.hud]) {
       one?.setScreen(
         window.innerWidth,
         chooseInterfacePixel(window.devicePixelRatio),
@@ -1474,7 +1484,7 @@ async function start(): Promise<void> {
     blobShadow,
     ...(fen?.unmirrored ?? []),
     ...(skyglass?.unmirrored ?? []),
-    ...(bossShow ? [bossShow.marks.group, bossShow.lair.group] : []),
+    ...(bossShow?.unmirrored ?? []),
     ...(bank ? [bank.group] : []),
   );
   pipeline.reflection.shadows.push(sun.light.shadow);
@@ -1982,7 +1992,7 @@ async function start(): Promise<void> {
     ask: (request) => link.askBoat(request),
     sea: new SeaMap(SEA_MAP, walk ?? new WalkMap(SEA_MAP)),
     mists: crewMists,
-    letIn: (ownerId) => boats.letIn(ownerId) || bossShow?.awake !== undefined,
+    letIn: (ownerId) => boats.letIn(ownerId) || bossShow?.ithmere.awake !== undefined,
     turnedBack: (mist) => {
       const [first, later] = mist.turned;
       say(readStored(TURNED_STORE) ? later : first);
@@ -2977,7 +2987,7 @@ async function start(): Promise<void> {
     const open = openWays(SEA_MAP.ways, {
       bell: bell.holds(seconds),
       breath: ledgesHold(BREATH, sky.hour),
-      awake: bossShow?.opensGate,
+      awake: bossShow?.ithmere.opensGate,
       quests: questLog.done().map(({ id }) => id),
       puzzles: questLog.solved(),
     });
@@ -4328,7 +4338,8 @@ async function start(): Promise<void> {
     const isIndoor = isIndoors(z);
     const isFighting = bossShow?.isFighting === true;
     // In the Fen its bell and whoever wakes there may ask for the player at any moment.
-    const isCalled = fenShare(x, z) > 0 && (bell.holds(seconds) || bossShow?.awake !== undefined);
+    const isCalled =
+      fenShare(x, z) > 0 && (bell.holds(seconds) || bossShow?.ithmere.awake !== undefined);
     const hasFish = shown || held || cardDue || landed || card.visible;
     views.update({
       seconds,
@@ -4624,7 +4635,8 @@ async function start(): Promise<void> {
         sound.play('spiritToll');
       }
     },
-    boss: (message) => bossShow?.receive(message),
+    boss: (message) => bossShow?.hear('ithmere', message),
+    hart: (message) => bossShow?.hear('hart', message),
     hunt: (message) => hunts?.receive(message),
     bell: (message) => {
       if (message.type === 'rung') bell.rung(message.ago, seconds);
@@ -5416,7 +5428,7 @@ async function start(): Promise<void> {
       reelSound = progress >= lastProgress ? 'fast' : 'slow';
     }
     lastProgress = progress ?? 0;
-    const onBoss = bossShow?.line.picture() ?? hunts?.line.picture();
+    const onBoss = bossShow?.picture() ?? hunts?.line.picture();
     if (onBoss) reelSound = onBoss.inside ? 'fast' : 'slow';
     sound.reel(reelSound);
     // The next rod the player owns.
@@ -5638,7 +5650,9 @@ async function start(): Promise<void> {
       const toX = fromX + move.x * stride;
       const toZ = fromZ + move.z * stride;
       const floorPlan = inHall ? indoors?.walk : walkNow();
-      const to = floorPlan?.step(fromX, fromZ, toX, toZ) ?? { x: toX, z: toZ };
+      const walked = floorPlan?.step(fromX, fromZ, toX, toZ) ?? { x: toX, z: toZ };
+      // On the lake there may be less floor than there was.
+      const to = inHall ? walked : (bossShow?.hart.steps({ x: fromX, z: fromZ }, walked) ?? walked);
       player.position.x = to.x;
       player.position.z = to.z;
       // Legs move as far as the player really went, so they stop against a wall.
@@ -5870,7 +5884,7 @@ async function start(): Promise<void> {
       pipeline.setEffects(pipeline.glow, rainbowSeen || QUALITY[quality].lightShafts);
     }
     const fenPlace = inHall ? undefined : fen?.look(sky.hour, player.position.x, player.position.z);
-    if (fenPlace && bossShow) fenPlace.look = bossShow.tint(fenPlace.look);
+    if (fenPlace && bossShow) fenPlace.look = bossShow.tintFen(fenPlace.look);
     const emberPlace = inHall
       ? undefined
       : calderaPlace(sky.hour, player.position.x, player.position.z);
@@ -5880,6 +5894,7 @@ async function start(): Promise<void> {
       inHall || !frost
         ? undefined
         : reachPlace(sky.hour, player.position.x, player.position.z, frost.whiteness, frost.light);
+    if (frostPlace && bossShow) frostPlace.look = bossShow.tintReach(frostPlace.look);
     sky.place = below ? { look: belowLook, share: 1 } : (emberPlace ?? frostPlace ?? fenPlace);
     // The water below is as dark and still as the Fen's.
     water.setPlace(
@@ -5943,6 +5958,7 @@ async function start(): Promise<void> {
       top: topBar.bottom,
       covered: panelOpen,
       touch: touch.visible,
+      taken: bossShow?.hart.warms === true,
     });
     if (skyglass) {
       skyglass.update({
@@ -6423,9 +6439,8 @@ async function start(): Promise<void> {
     rig.nudge.set(feel.nudge.x, feel.nudge.y);
     rig.update(delta);
     if (bossShow) {
-      bossShow.serpent.headAt(bossHook);
-      bossHook.y -= 1.6;
-      bossShow.update(island?.boss, {
+      bossShow.hook(bossHook);
+      bossShow.update(island?.boss, island?.hart, {
         now: frameNow,
         delta: drawnDelta,
         player: player.position,
@@ -6433,13 +6448,15 @@ async function start(): Promise<void> {
         holding: actionHeld,
         gateOpen: openWays(SEA_MAP.ways, {
           bell: false,
-          awake: bossShow.opensGate,
+          awake: bossShow.ithmere.opensGate,
           quests: questLog.done().map(({ id }) => id),
           puzzles: [],
         }).includes('fen-gate'),
         camera: rig.camera,
         canvas: pipeline.canvas,
+        facing,
         top: topBar.bottom,
+        under: frost && !frost.meter.hidden ? frost.meter.offsetHeight + 4 : 0,
         touch: touch.visible,
         calm: settings.lessFlashing,
         ownId: link.id,

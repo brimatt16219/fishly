@@ -126,6 +126,7 @@ const LATER_PACKS = [
   'aquarium',
   'grotto',
   'ithmere',
+  'orrowen',
   'hunts',
   'weather-gear',
 ];
