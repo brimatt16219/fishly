@@ -45,6 +45,8 @@ export interface ReelSetup {
    * after the fight begins and after each press and release, and no longer.
    */
   helped: { steps: number; fill: number; drain: number; strike: number };
+  /** With a rod that freezes what is on it: how much of the fish it covers in a step with the bar on it, and loses in one with it off. */
+  frost?: { covers: number; melts: number };
 }
 
 /**
@@ -62,6 +64,7 @@ export interface ReelHelp {
   drain: number;
   slack: number;
   strike: number;
+  frost?: { seconds: number; melts: number };
 }
 export const NO_HELP: ReelHelp = { fill: 1, start: 0, drain: 1, slack: 1, strike: 0 };
 
@@ -84,6 +87,8 @@ export interface ReelState {
   /** The input on the last step, and the steps since it last changed. */
   holding: boolean;
   still: number;
+  /** How much of the fish is under frost, from 0 to 1. Once all of it is, it stays so. */
+  frost: number;
   outcome: ReelOutcome;
 }
 
@@ -94,6 +99,8 @@ export interface ReelResult {
   steps: number;
   seconds: number;
   progress: number;
+  /** Set with a rod that freezes: whether the fish was frozen over. */
+  frosted?: boolean;
 }
 
 /** How wide a rod's bar is, as a share of the track. */
@@ -144,6 +151,12 @@ export function reelSetup(
       drain: drain * help.drain,
       strike: fill * rate * help.strike,
     },
+    ...(help.frost && {
+      frost: {
+        covers: 1 / (help.frost.seconds * rate),
+        melts: help.frost.melts / (help.frost.seconds * rate),
+      },
+    }),
   };
 }
 
@@ -158,6 +171,7 @@ export function startReel(setup: ReelSetup): ReelState {
     outsideSteps: 0,
     holding: false,
     still: 0,
+    frost: 0,
     outcome: 'fighting',
   };
 }
@@ -202,9 +216,16 @@ export function stepReel(state: ReelState, setup: ReelSetup, fish: number, holdi
   } else if (inside) {
     state.progress += fill;
     if (helped && isStruck(fish)) state.progress += setup.helped.strike;
+    // Frost asks for a hand as well: a bar that nobody touches freezes nothing.
+    if (setup.frost && helped && state.frost < 1) {
+      state.frost = Math.min(1, state.frost + setup.frost.covers);
+    }
   } else if (state.step >= setup.graceSteps) {
     state.progress -= drain;
     state.outsideSteps++;
+  }
+  if (setup.frost && !inside && !isInTheAir(fish) && state.frost < 1) {
+    state.frost = Math.max(0, state.frost - setup.frost.melts);
   }
   state.step++;
 
@@ -227,6 +248,7 @@ export function reelResult(state: ReelState, setup: ReelSetup): ReelResult {
     steps: state.step,
     seconds: state.step / setup.stepsPerSecond,
     progress: state.progress,
+    ...(setup.frost && { frosted: state.outcome === 'landed' && state.frost >= 1 }),
   };
 }
 

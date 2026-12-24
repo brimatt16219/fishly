@@ -1,5 +1,6 @@
 import { CALDERA_BOBBERS } from './calderaGear.ts';
 import { FEN_BOBBERS, FEN_OPEN } from './fenGear.ts';
+import { FROST_BOBBERS } from './frostGear.ts';
 import { BLOWN_BOBBERS } from './glasswrackKiln.ts';
 import { HUNT_BOBBERS } from './huntGear.ts';
 import { QUAY_BOBBERS } from './insides/quayTale.ts';
@@ -191,6 +192,7 @@ export const BOBBERS: readonly Bobber[] = [
     effect: { kind: 'glint', colors: [0xf2c04c, 0xa8e0c4, 0xffffff], rate: 0.8, burst: 14 },
   },
   ...CALDERA_BOBBERS,
+  ...FROST_BOBBERS,
   {
     id: 'bottled-ship',
     name: 'Bottled Ship',

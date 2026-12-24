@@ -14,6 +14,7 @@ import {
   canHook,
   catchXp,
   dayOf,
+  drawnOrder,
   FACES,
   freshPuzzle,
   isWithPerson,
@@ -353,9 +354,20 @@ export class Quests {
     });
   }
 
+  /** Whose they are, for puzzles that have another answer for each player. */
+  owner = '';
+
+  /** The tune of a puzzle that is played where one asks for it. */
+  tuneOf(puzzle: Puzzle): number[] {
+    return [...this.answerOf(puzzle).pieces];
+  }
+
   private answerOf(puzzle: Puzzle) {
     const answer = this.content.answers[puzzle.id];
     if (!answer) throw new Error(`The game data has no answer to ${puzzle.id}`);
+    if (answer.drawn) {
+      return { ...answer, pieces: drawnOrder(this.owner, puzzle.id, puzzle.pieces.length) };
+    }
     return answer;
   }
 

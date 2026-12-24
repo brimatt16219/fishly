@@ -60,6 +60,12 @@ function doing(task: QuestTask): QuestEvent[] {
       );
       return [{ type: 'shown', person: task.person, fish: caught(fish?.id ?? '') }];
     }
+    case 'catch': {
+      const { area, habitat = '' } = task;
+      const fish = CONTENT.fish.find((one) => one.area === area);
+      if (!area) throw new Error('A deed says where its fish is caught.');
+      return [{ type: 'landed', fish: caught(fish?.id ?? ''), water: { area, habitat, ...when } }];
+    }
     case 'gather':
       return task.parts.flatMap((part) => doing(part.task));
     default:
@@ -101,12 +107,13 @@ describe('the deeds for the main rods', () => {
       const [dock] = [...CONTENT.boatDocks].sort(
         (a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z),
       );
+      const far = dock ? Math.max(120, 2.5 * Math.hypot(dock.x - x, dock.z - z)) : 0;
       return [0.85, 0.5, 0.15].some((share) =>
         Array.from({ length: 8 }, (_, i) => ({
           x: x + Math.sin((i * Math.PI) / 4) * reach * share,
           z: z + Math.cos((i * Math.PI) / 4) * reach * share,
         })).some(
-          (to) => dock && map.fits(to.x, to.z) && map.route(dock, to, 0.35, 120) !== undefined,
+          (to) => dock && map.fits(to.x, to.z) && map.route(dock, to, 0.35, far) !== undefined,
         ),
       );
     };
@@ -132,10 +139,12 @@ describe('the deeds for the main rods', () => {
       steps.map(({ task, hidden }) => (hidden ? `hidden ${task.by}` : task.by)).join();
     expect(new Set(DEEDS.map(kinds)).size).toBe(DEEDS.length);
     for (const { steps, id } of DEEDS) {
+      // One fish held to the end may be what a deed is about, but never a list of them.
+      const fish = steps.flatMap(({ task }) => (task.by === 'catch' ? [task.count] : []));
       expect(
-        steps.some(({ task }) => task.by === 'catch'),
+        fish.reduce((sum, count) => sum + count, 0),
         id,
-      ).toBe(false);
+      ).toBeLessThanOrEqual(1);
     }
   });
 

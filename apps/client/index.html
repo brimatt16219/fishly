@@ -931,10 +931,12 @@
       .fight-top canvas,
       .fight-line,
       #boss-stir canvas,
+      #frost-meter canvas,
       #boss-flames canvas {
         image-rendering: pixelated;
       }
-      #boss-stir {
+      #boss-stir,
+      #frost-meter {
         position: fixed;
         left: calc(8px + env(safe-area-inset-left));
         display: flex;
@@ -1047,6 +1049,7 @@
       .fight-top [hidden],
       .fight-line[hidden],
       #boss-stir[hidden],
+      #frost-meter[hidden],
       #boss-flames [hidden] {
         display: none;
       }

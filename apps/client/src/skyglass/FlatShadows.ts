@@ -60,6 +60,8 @@ export class FlatShadows {
   constructor(
     private readonly rules: ShadowRules,
     private readonly level: number,
+    /** Where they can be seen at all, and in what colour, if they are under something. */
+    private readonly under?: { seen: THREE.Node<'float'>; day: number; night: number },
   ) {
     this.group.name = 'shadows';
   }
@@ -104,7 +106,9 @@ export class FlatShadows {
 
   update(delta: number, seconds: number, dark: number): void {
     this.seconds.value = seconds;
-    this.tint.value.setHex(0x2a5a8c).lerp(NIGHT, dark);
+    if (this.under)
+      this.tint.value.setHex(this.under.day).lerp(BLACK.setHex(this.under.night), dark);
+    else this.tint.value.setHex(0x2a5a8c).lerp(NIGHT, dark);
     for (const one of [...this.shadows.values()]) {
       const share = one.left <= 0 ? 1 : Math.min(1, delta / one.left);
       one.x += (one.toX - one.x) * share;
@@ -193,13 +197,14 @@ export class FlatShadows {
   private lookOf(kind: ShadowKind): [THREE.PlaneGeometry, THREE.Material] {
     let look = this.looks.get(kind.id);
     if (!look) {
-      const shape = new THREE.PlaneGeometry(kind.length * 1.5, kind.length * 1.5);
-      shape.rotateX(-Math.PI / 2);
+      const plane = new THREE.PlaneGeometry(kind.length * 1.5, kind.length * 1.5);
+      plane.rotateX(-Math.PI / 2);
       const material = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false });
       material.colorNode = this.tint;
-      material.opacity = 0.62;
-      material.maskNode = this.outline(kind).greaterThan(0.5);
-      look = { shape, material };
+      material.opacity = this.under ? 0.85 : 0.62;
+      const shape = this.outline(kind);
+      material.maskNode = (this.under ? shape.mul(this.under.seen) : shape).greaterThan(0.5);
+      look = { shape: plane, material };
       this.looks.set(kind.id, look);
     }
     return [look.shape, look.material];
@@ -245,6 +250,14 @@ export class FlatShadows {
         .max(fish(-0.28, -0.27, 0.56, 0.34, 14));
     }
     if (kind.id === 'leaf') return fish(0, 0, 1, kind.width / kind.length, 6);
+    if (kind.id === 'hulk') {
+      // Long and heavy, with a paddle of a fin to each side, and in no hurry at all.
+      const body = fish(0, 0, 1, (kind.width / kind.length) * 1.5, 1.6);
+      const fins = step(abs(along.sub(0.16).sub(abs(across).mul(-0.7))), 0.035).mul(
+        step(abs(across), 0.24),
+      );
+      return body.max(fins);
+    }
     // A kite: wings that beat slowly, drawn in at the tips as they do, and a long thin tail.
     const beat = sin(t.mul(1.7)).mul(0.05).add(0.5);
     const wing = abs(across).div(beat);
@@ -260,6 +273,8 @@ export class FlatShadows {
 
 /** By night the water is darker than any shadow, so what swims in it is seen by the moon on its back. */
 const NIGHT = new THREE.Color(0x9ab4f0);
+
+const BLACK = new THREE.Color();
 
 const turnTo = (from: number, to: number): number =>
   Math.atan2(Math.sin(to - from), Math.cos(to - from));

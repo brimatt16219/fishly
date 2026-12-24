@@ -76,7 +76,9 @@ describe('the places in the sea', () => {
     // And those that no chart shows, and every room of an inside.
     const rooms = INSIDE_ROOMS.map(({ sea }) => sea);
     const all = [...SEA.places, ...OFF_CHART, ...rooms].map(({ id }) => id);
-    expect(PLACES.map((place) => place.id).sort()).toEqual(all.sort());
+    // A large place comes in parts, each called after it.
+    const built = new Set(PLACES.map((place) => place.id.split('/')[0]));
+    expect([...built].sort()).toEqual(all.sort());
     // What stands in a room while the bell rings, or in one dream of several.
     const sometimes = (id: string) => {
       const past = INSIDE_ROOMS.find(({ room }) => room.id === id)?.room.past;
@@ -99,7 +101,9 @@ describe('the places in the sea', () => {
         const group = models.get(spot.model)?.group ?? '';
         // What stands indoors may be of the island the room is under, too.
         const here = [place.pack, place.alsoPack];
-        if (/^(islet|inside)-/.test(group)) expect(here, spot.model).toContain(group);
+        // A part of a large place fetches whatever its models are in (`SeaScene.packsOf`).
+        if (place.part) expect(group, spot.model).not.toBe('');
+        else if (/^(islet|inside)-/.test(group)) expect(here, spot.model).toContain(group);
       }
     }
   });

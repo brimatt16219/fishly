@@ -94,7 +94,7 @@ describe('the shipped data', () => {
   it('has a main path of rods, each dearer and better than the last', () => {
     const main = RODS.filter((rod) => rod.path === 'main');
     expect(main.map((rod) => rod.price)).toEqual([
-      0, 500, 2500, 10_000, 30_000, 75_000, 200_000, 400_000, 800_000,
+      0, 500, 2500, 10_000, 30_000, 75_000, 200_000, 400_000, 800_000, 1_600_000,
     ]);
     main.slice(1).forEach((rod, index) => {
       const before = main[index];
@@ -110,6 +110,7 @@ describe('the shipped data', () => {
     ['coral-steps', 'reefheart-rod', 'lamplighter-rod'],
     ['mistmere-fen', 'moonrake-rod', 'reefheart-rod'],
     ['emberjaw-caldera', 'hundredheat-rod', 'moonrake-rod'],
+    ['frostspire-reach', 'slowfrost-rod', 'hundredheat-rod'],
   ])(
     'has three rods at %s that each lead in one thing and lag in another',
     (area, dearest, before) => {
@@ -260,15 +261,26 @@ describe('bait, charms and bobbers', () => {
     const own = <T extends { earn?: { by: string } | undefined }>(list: readonly T[]) =>
       list.filter(
         ({ earn }) =>
-          !['quest', 'made', 'blown', 'swap', 'cards', 'guild', 'hunt', 'homes', 'dreams'].includes(
-            earn?.by ?? '',
-          ),
+          ![
+            'quest',
+            'made',
+            'blown',
+            'swap',
+            'cards',
+            'guild',
+            'hunt',
+            'fish',
+            'whiteout',
+            'homes',
+            'dreams',
+          ].includes(earn?.by ?? ''),
       );
     expect(own(CONTENT.charms)).toHaveLength(10);
-    // And so are those that belong to the small places.
-    const local = CONTENT.bobbers.filter(
-      ({ soldIn, earn }) =>
-        soldIn === 'midway-isles' || (earn?.by === 'page' && earn.area === 'midway-isles'),
+    // And so are those that belong to the small places, and to the late areas.
+    const local = CONTENT.bobbers.filter(({ soldIn, earn }) =>
+      ['midway-isles', 'frostspire-reach'].includes(
+        soldIn ?? (earn?.by === 'page' ? earn.area : ''),
+      ),
     );
     expect(own(CONTENT.bobbers).filter((bobber) => !local.includes(bobber))).toHaveLength(25);
     expect(CONTENT.baits.filter((bait) => bait.coat).length).toBeGreaterThanOrEqual(5);
@@ -336,6 +348,7 @@ describe('bait, charms and bobbers', () => {
           'threadbare',
           'longvigil',
           'grandmoth',
+          'the-sky-he-meant',
         ])
           fish(content, mythic).rarity = 'legendary';
         at(content.charms, 'moth-jar').earn = { by: 'rarity', rarity: 'mythic' };

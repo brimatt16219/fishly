@@ -40,7 +40,7 @@ export function checkDeeds(content: Content, problems: string[]): void {
     for (const { task } of steps) {
       if (task.by === 'wait' && task.days > LONGEST_WAIT)
         fail('nobody may wait so long for a rod.');
-      if (task.by === 'catch' && task.count > 3) fail('a deed is not a list of fish.');
+      if (task.by === 'catch' && task.count > 1) fail('a deed is not a list of fish.');
       if (task.by === 'show' && task.wants.special) fail('a deed may not hang on luck.');
     }
   }

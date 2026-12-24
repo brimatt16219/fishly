@@ -684,6 +684,25 @@ export const VARIANTS: VariantRules = {
         ],
       },
     },
+    {
+      // Frozen over in the fight: windows of clear ice with the fish dark behind them, and lights
+      // from the lantern running along their edges. Deep where Frozen is white.
+      id: 'rimeclad',
+      name: 'Rimeclad',
+      price: 5,
+      look: {
+        colors: { back: 0x1f3f7c, side: 0x3f8ed0, belly: 0xb4f0ff, fin: 0x8fd8ff },
+        blend: 0.86,
+        mark: 0xf0fcff,
+        patches: { colors: [0x8ff2ff, 0x5668ac, 0xe8f8ff], amount: 0.34, where: 'all' },
+        sparks: [0xffffff, 0x8ff2ff, 0x6a7fe0],
+        aura: [
+          { kind: 'haze', colors: [0xd8f8ff, 0x5fb8f0, 0x3448a0] },
+          { kind: 'motes', colors: [0xffffff, 0x8ff2ff, 0xb08cf0], shape: 'flake', count: 7 },
+          { kind: 'motes', colors: [0xffffff, 0x8ff2c8, 0x6a7fe0], shape: 'dot', count: 6 },
+        ],
+      },
+    },
     // ---- Only from an enchant
     {
       id: 'ropebound',

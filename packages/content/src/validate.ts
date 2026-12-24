@@ -478,6 +478,17 @@ function checkEarn(entry: Entry, earn: Earn, content: Content): void {
     case 'made':
     case 'blown':
       break;
+    // That the hatch sells it is checked with the Reach (`validateFrost.ts`).
+    case 'whiteout':
+      break;
+    case 'fish':
+      entry.text('earn.name', earn.name, 30);
+      if (earn.fish.length < 2) entry.fail('earn names fewer than two fish.');
+      for (const id of earn.fish) {
+        if (!content.fish.some((fish) => fish.id === id))
+          entry.fail(`earn names no fish ${show(id)}.`);
+      }
+      break;
     // That a stall gives it is checked with the stalls (`validateWander.ts`).
     case 'swap':
       break;
@@ -680,7 +691,7 @@ function checkRod(rod: Rod, levelCap: number, entry: Entry): void {
   entry.range('stats.luck', rod.stats.luck, -50, 300);
   entry.range('stats.control', rod.stats.control, -50, 100);
   entry.range('stats.calm', rod.stats.calm, -50, 90);
-  entry.range('stats.strength', rod.stats.strength, 0.1, 100_000);
+  entry.range('stats.strength', rod.stats.strength, 0.1, 200_000);
 }
 
 /**

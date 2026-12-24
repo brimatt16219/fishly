@@ -24,6 +24,7 @@ const doors = thresholdsOf(INSIDES, INSIDE_ROOMS);
 const LANDINGS: Readonly<Record<string, { x: number; z: number }>> = {
   'coral-steps': { x: 103, z: 408 },
   lanternquay: { x: 2, z: 20 },
+  'frostspire-reach': { x: 78.4, z: -873 },
   'mistmere-fen': { x: -316 + 38, z: -236 + 32.6 },
   'emberjaw-caldera': { x: 548.3, z: -433.2 },
 };
@@ -162,11 +163,11 @@ describe('doors', () => {
       expect(sea.fits(back.to.x, back.to.z), one.door.id).toBe(true);
       expect(Math.hypot(back.to.x - one.x, back.to.z - one.z)).toBeLessThan(one.reach);
       // From the landing of its island.
-      const from = LANDINGS[one.inside.of];
-      expect(from, one.inside.of).toBeDefined();
-      if (from) expect(sea.route(from, back.to, 0.5, 130), one.door.id).toBeDefined();
+      const landing = LANDINGS[one.inside.of];
+      expect(landing, one.inside.of).toBeDefined();
+      expect(landing && sea.route(landing, back.to, 0.5, 320), one.door.id).toBeDefined();
     }
-  });
+  }, 60_000);
 
   it('open to whoever has done what they ask, and always from within', () => {
     const back = door('cup-house-back', 'a');

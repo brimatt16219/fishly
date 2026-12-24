@@ -1,4 +1,5 @@
 import { FEN_OPEN, FEN_PARTS } from './fenGear.ts';
+import { FROST_PARTS } from './frostGear.ts';
 import type { Part, StockRules } from './gearTypes.ts';
 
 export const STOCK: StockRules = {
@@ -145,4 +146,5 @@ export const PARTS: readonly Part[] = [
     from: { by: 'area', every: 150 },
   },
   ...(FEN_OPEN ? FEN_PARTS : []),
+  ...FROST_PARTS,
 ];

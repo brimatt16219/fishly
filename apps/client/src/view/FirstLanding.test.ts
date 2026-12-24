@@ -199,7 +199,8 @@ describe('the flights of the game', () => {
       for (const [x, y, z] of stops) {
         expect(Math.hypot(x, z), place).toBeLessThan(radius);
         expect(y, place).toBeGreaterThanOrEqual(0);
-        expect(y, place).toBeLessThanOrEqual(12);
+        // The palm of a titan is higher up than any other ground, and his lantern hangs over it.
+        expect(y, place).toBeLessThanOrEqual(place === 'frostspire-reach' ? 20 : 12);
       }
       expect(line.length, place).toBeGreaterThan(5);
       // One line of the banner on a phone.

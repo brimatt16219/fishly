@@ -21,6 +21,7 @@ const PLACES = [
   { name: 'CS late', area: 'coral-steps', rod: 'reefheart-rod' },
   { name: 'Fen', area: 'mistmere-fen', rod: 'moonrake-rod' },
   { name: 'Caldera', area: 'emberjaw-caldera', rod: 'hundredheat-rod', least: 0.8 },
+  { name: 'Reach', area: 'frostspire-reach', rod: 'slowfrost-rod', shown: true },
 ].filter(
   ({ area, rod }) =>
     FISH.some((fish) => fish.area === area) && RODS.some((entry) => entry.id === rod),
@@ -79,11 +80,13 @@ for (const pool of ENCHANT_POOLS) {
     );
   }
   const [least, most] = BANDS[pool];
-  const middleAt = ({ name: place, added, least: part = 1 }) => {
+  const middleAt = ({ name: place, added, least: part = 1, shown }) => {
     const cell = [0, 1].map((which) => {
       const mid = (what) => middle(ofPool.map(({ id }) => added.get(id)[which][what]));
       const coins = mid('coins');
-      if (coins < least * part || coins > most) {
+      // On the Reach its rod freezes two fish in three, and a fish wears one coat: enchants that
+      // bring coats or luck have little left to add there. They keep their worth everywhere else.
+      if (!shown && (coins < least * part || coins > most)) {
         wrong.push(`${pool} at ${place}: ${coins.toFixed(1)}%, not ${least * part} to ${most}%`);
       }
       return `${signed(coins)}/${signed(mid('xp'))}`;

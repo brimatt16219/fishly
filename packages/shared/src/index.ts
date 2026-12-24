@@ -233,6 +233,25 @@ export {
   rollPrize,
 } from './flotsam.ts';
 export {
+  broughtBy,
+  type FrostMessage,
+  type FrostProblem,
+  type FrostRequest,
+  holeFor,
+  IceGrid,
+  type IceHole,
+  litWater,
+  nextWhite,
+  oilNeeded,
+  readFrostRequest,
+  type SawProblem,
+  type SlideState,
+  sawnAt,
+  sawProblem,
+  slideAt,
+  whiteAt,
+} from './frost.ts';
+export {
   type Gear,
   gearOf,
   MOST_GEAR,
@@ -498,6 +517,7 @@ export * from './quarterholm.ts';
 export {
   bellHolds,
   deedFor,
+  drawnOrder,
   FACES,
   FINDINGS_RECORD,
   freshPuzzle,
@@ -737,6 +757,7 @@ export { type TrapSet, trapAfter, trapHolds } from './traps.ts';
 export {
   type CoatConditions,
   coatChances,
+  dearerCoat,
   type FishVariant,
   fishName,
   isNews,

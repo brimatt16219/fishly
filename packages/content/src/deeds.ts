@@ -2,6 +2,7 @@ import { emberjaw } from './caldera.ts';
 import { STEPS } from './maps/coralSteps.ts';
 import { JAW } from './maps/emberjawCaldera.ts';
 import { DECK, LAWN, SAND } from './maps/rows.ts';
+import { byRibs, onBoot, LEVEL as REACH } from './places/frostspireReach/at.ts';
 import { KETTLE, KETTLE_ROCK } from './places/kettleRock.ts';
 import { QUARTERHOLM_AT } from './places/quarterholm.ts';
 import { SEA } from './sea.ts';
@@ -28,8 +29,8 @@ const PLANTED = { x: 142.3, y: SAND, z: 395.8 } as const;
  * Each is a small adventure that suits its rod, of five to twenty-five
  * minutes, and another thing to do each time: lamps hung by hand, a stair
  * asked about, something planted and waited for, a last passenger sailed out,
- * a riddle by night, a sleep and a fish to show, and a voyage. None is a list
- * of fish or a matter of luck.
+ * a riddle by night, a sleep and a fish to show, a voyage, and something
+ * held on to. None is a list of fish or a matter of luck.
  *
  * How to write one is told in the README, under "Adding a rod".
  */
@@ -645,5 +646,82 @@ export const DEEDS: readonly Quest[] = [
       },
     ],
     prize: { coins: 5_000, xp: 10_000 },
+  },
+  {
+    id: 'do-not-let-go',
+    name: 'Do Not Let Go',
+    kind: 'deed',
+    opens: 'slowfrost-rod',
+    stands: { ...onBoot(8.1, 23.2), y: REACH.welt, turn: 20 },
+    giver: 'halvard',
+    needs: { level: 126, visited: 'frostspire-reach' },
+    ask: [
+      'It freezes what is on it, if you stay. Everybody hears the first half of that and gets out their purse.',
+      'So I ask one thing. Break a splinter off the old ice of the lake, and hold it. In your hand. No mitten.',
+      'It will burn, and then it will hurt, and then it will do neither. Most people put it down just before that.',
+    ],
+    replies: [
+      {
+        say: 'How long do I hold it?',
+        answer: 'Until it stops being a question of how long.',
+      },
+      {
+        say: 'Have you ever done it?',
+        answer:
+          'Twenty-six times. Once for each rod. How do you think I came to be so easy to talk to?',
+      },
+    ],
+    no: 'That is the sensible answer. The rod has never once been asked for by a sensible person.',
+    off: 'Left hand! You need the right!',
+    steps: [
+      {
+        goal: 'Break a splinter off the old ice',
+        waiting:
+          'Out on the lake, where it is oldest. Not a new piece. New ice gives up as soon as you do.',
+        task: {
+          by: 'find',
+          label: 'Break off a splinter',
+          reach: 2.2,
+          spots: [{ id: 'splinter', ...byRibs(4, -9), y: REACH.top + 0.1 }],
+          reads: [
+            'It comes away with a sound like a small bell. It is as long as a finger, and bluer than it need be.',
+          ],
+        },
+      },
+      {
+        goal: 'Stand on the lake and hold it',
+        waiting:
+          'You are back early. Show me the hand. ... No. That is a hand that has let go of something.',
+        task: {
+          by: 'still',
+          ...byRibs(4, -9),
+          reach: 6,
+          seconds: 40,
+          reads: [
+            'It burns. Then it hurts. Water runs down your wrist, and you think of other things one could hold.',
+            'Then the water stops. Frost grows between your fingers like a small fern. Now the ice is holding you.',
+          ],
+        },
+      },
+      {
+        goal: 'Land a fish of the Reach cleanly',
+        waiting:
+          'Now the same with something that pulls. Any fish from here will do. Only stay on it, right to the end.',
+        task: { by: 'catch', count: 1, area: 'frostspire-reach', clean: true },
+      },
+      {
+        goal: 'Show Halvard Brim your hand',
+        task: {
+          by: 'talk',
+          person: 'halvard',
+          lines: [
+            'There. Do you see the white line across it? That is where it held on. Mine has twenty-six of them.',
+            'People think that the frost is in the rod. The frost is out there. The rod only knows how to wait for it.',
+            'It has a price as well. That part hurts at once, and then not at all.',
+          ],
+        },
+      },
+    ],
+    prize: { coins: 8_000, xp: 14_000 },
   },
 ];
