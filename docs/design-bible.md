@@ -477,34 +477,34 @@ The Warm Shore takes any rod and has six of them, up to an Epic. Twelve live in 
 
 Proposed (task 5.19). 26 on one page, in ten waters: the floes, the green deep under the Shin Road, the Rime Lake with a water for each of the three outlines under its ice, the bath and the black well inside his arm, and the sky in his hand, which is another water while the lantern burns. Each part's fish together give a small prize long before the page is full: a bobber, an ornament, a charm and a lamp. The two rarest belong to none of them. Where and when each bites is in `packages/content/src/secret/frostspireReach.ts`, and players work it out.
 
-| Fish | Rarity |
-| --- | --- |
-| Hobnail Herring | Common |
-| Lone Mitten | Common |
-| Frostbeard Cod | Uncommon |
-| Left Ski | Rare |
-| Muffler Shark | Epic |
-| Splint Eel | Common |
-| Longdrop Sculpin | Uncommon |
-| Crampon Ray | Rare |
-| Ropelength | Epic |
-| Sliver Smelt | Common |
-| Skateblade | Uncommon |
-| Breath Char | Common |
-| Snowglobe Puffer | Rare |
-| Undersnow Burbot | Common |
-| Icicle Pike | Uncommon |
-| Slowthaw | Rare |
-| Grandfather Rime | Epic |
-| Old Midwinter | Legendary |
-| Marrowbone Goby | Common |
-| Honeycomb Shrimp | Uncommon |
-| Bathhouse Newt | Rare |
-| Tallowblind | Common |
-| Funny Bone | Epic |
-| Skydrip | Common |
-| Wishfall | Rare |
-| The Sky He Meant | Mythic |
+| Fish             | Rarity    |
+| ---------------- | --------- |
+| Hobnail Herring  | Common    |
+| Lone Mitten      | Common    |
+| Frostbeard Cod   | Uncommon  |
+| Left Ski         | Rare      |
+| Muffler Shark    | Epic      |
+| Splint Eel       | Common    |
+| Longdrop Sculpin | Uncommon  |
+| Crampon Ray      | Rare      |
+| Ropelength       | Epic      |
+| Sliver Smelt     | Common    |
+| Skateblade       | Uncommon  |
+| Breath Char      | Common    |
+| Snowglobe Puffer | Rare      |
+| Undersnow Burbot | Common    |
+| Icicle Pike      | Uncommon  |
+| Slowthaw         | Rare      |
+| Grandfather Rime | Epic      |
+| Old Midwinter    | Legendary |
+| Marrowbone Goby  | Common    |
+| Honeycomb Shrimp | Uncommon  |
+| Bathhouse Newt   | Rare      |
+| Tallowblind      | Common    |
+| Funny Bone       | Epic      |
+| Skydrip          | Common    |
+| Wishfall         | Rare      |
+| The Sky He Meant | Mythic    |
 
 ### The fish of the Midway Isles
 
@@ -1214,15 +1214,17 @@ The two dear ones were planned at 600,000 and 1,500,000 coins. By `pnpm economy`
 
 **Built (task 5.19), proposed: Frostspire Reach sells four,** by Halvard Brim, and a fifth is sawn out of its lake at the end of the main tale.
 
-| Rod | Coins | Lure | Luck | Control | Calm | Strength | Its one job |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Sledge Runner Rod | 350,000 | 90 | 165 | 18 | 16 | 8,000 kg | The quickest there is. The hole one fishes through on the lake never skins over |
-| Shinbone Rod | 420,000 | 46 | 160 | 32 | 34 | 150,000 kg | The steadiest and the strongest. A fish lies still for the first three seconds |
-| Clearpane Rod | 500,000 | 58 | 300 | 9 | 20 | 12,000 kg | The luckiest, with a small bar. Fish out of their hour bite twice as often; Shiny and Blessed 60% more |
-| Slowfrost Rod | 1,600,000 | 78 | 230 | 33 | 32 | 120,000 kg | The main path; needs half of the page. In the waters of the Reach frost creeps over what one holds, and then it is Rimeclad for certain. One plain fish in ten is so anywhere |
-| Fortieth Step | not sold | 40 | 190 | 30 | 30 | 90,000 kg | For one great fish: Giants 2.2 times as often, and all come heavier |
+| Rod               | Coins     | Lure | Luck | Control | Calm | Strength   | Its one job                                                                                                                                                                   |
+| ----------------- | --------- | ---- | ---- | ------- | ---- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sledge Runner Rod | 350,000   | 90   | 165  | 18      | 16   | 8,000 kg   | The quickest there is. The hole one fishes through on the lake never skins over                                                                                               |
+| Shinbone Rod      | 420,000   | 46   | 160  | 32      | 34   | 150,000 kg | The steadiest and the strongest. A fish lies still for the first three seconds                                                                                                |
+| Clearpane Rod     | 500,000   | 58   | 300  | 9       | 20   | 12,000 kg  | The luckiest, with a small bar. Fish out of their hour bite twice as often; Shiny and Blessed 60% more                                                                        |
+| Slowfrost Rod     | 1,600,000 | 78   | 230  | 33      | 32   | 120,000 kg | The main path; needs half of the page. In the waters of the Reach frost creeps over what one holds, and then it is Rimeclad for certain. One plain fish in ten is so anywhere |
+| Fortieth Step     | not sold  | 40   | 190  | 30      | 30   | 90,000 kg  | For one great fish: Giants 2.2 times as often, and all come heavier                                                                                                           |
 
-The Slowfrost rests on the reel more than any rod before it: with the stand-in players of `pnpm pacing` about two fish in three are frozen over. If players do it more often, the seconds in `gives.frost` are the number to raise.
+The Slowfrost rests on the reel more than any rod before it: with the stand-in players of `pnpm pacing` more than half of all fish are frozen over, which brings 32,500 coins an hour on the Reach, against the 30,000 planned. If players do it more often, the seconds in `gives.frost` are the number to raise.
+
+**For the owner to look at:** without the Slowfrost the Reach pays less than the Caldera does. With the Hundredheat Rod it brings about 11,000 coins and 15,000 XP an hour in all its waters alike, and about 9,300 to somebody who rubs and saws, where the same rod has some 18,000 in the Caldera, out of lava. So a player comes to the Reach for its page, its tales and its rod, and earns the 1,600,000 for it largely elsewhere. Prices follow rarity, not place, by an earlier decision, so this was left as it is. A sum of coins stuck to fish, as the gold out of lava is, would be the way to change it.
 
 Whoever skips the Fen goes from the Reefheart or the Pothook to the Toothpick, and from there to the Cradlerail.
 
@@ -1664,13 +1666,13 @@ Proposed (task 5.19): the first of the four late areas, and the example for the 
 
 **Five parts,** 320 m by 200 m in all, each with its own light at every hour:
 
-| Part | Rules | Breaks it | What it is |
-| --- | --- | --- | --- |
-| The Boot | snow and leather | yellow lamps | A town in and on his boot, with round doors in the eyelets, a dock, shops, a workbench, a shrine and a notice board. Nobody needs a coat here |
-| The Shin Road | old bone | green water far below | Two bones over a crevasse with a pillar half way, three climbers' huts, his oar, and the bow of his boat in the wall. Cold, grade 1 |
-| The Ribs | blue ice | orange tents | A frozen lake under a cage of ribs, and the Rib Hall behind the breastbone. Cold, grade 1 |
-| The Arm | violet snow | pale blue marrow | Three shelves one climbs from side to side, his arm in three lengths, his sleeve, his watch and his scarf. Cold, grade 2 |
-| The Hand | ice as dark as night | gold | Always an hour after sunset. A pool of melted sky under bent fingers, and the lantern. Cold, grade 2 |
+| Part          | Rules                | Breaks it             | What it is                                                                                                                                    |
+| ------------- | -------------------- | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| The Boot      | snow and leather     | yellow lamps          | A town in and on his boot, with round doors in the eyelets, a dock, shops, a workbench, a shrine and a notice board. Nobody needs a coat here |
+| The Shin Road | old bone             | green water far below | Two bones over a crevasse with a pillar half way, three climbers' huts, his oar, and the bow of his boat in the wall. Cold, grade 1           |
+| The Ribs      | blue ice             | orange tents          | A frozen lake under a cage of ribs, and the Rib Hall behind the breastbone. Cold, grade 1                                                     |
+| The Arm       | violet snow          | pale blue marrow      | Three shelves one climbs from side to side, his arm in three lengths, his sleeve, his watch and his scarf. Cold, grade 2                      |
+| The Hand      | ice as dark as night | gold                  | Always an hour after sunset. A pool of melted sky under bent fingers, and the lantern. Cold, grade 2                                          |
 
 **The deed that is only there: rub, look, saw, wait.** The lake is under snow. Whoever walks and rubs clears a window, which everybody sees, and which snows over after about three minutes. Under it swim outlines: slivers, broad ones, and now and then a pane that goes dark. One saws a hole near what one would like, in two seconds, and the light that falls through it draws what is nearest. A hole is good for six fish. Nobody can cast without one. No fish is rolled for an outline before the bite, so there is none to leak. In the middle of the lake lies something with antlers that never comes to a hole: Orrowen, the boss of task 5.20.
 
@@ -1684,7 +1686,7 @@ Proposed (task 5.19): the first of the four late areas, and the example for the 
 
 **The second ways to the coats.** The Felted Coat is sewn from forty tufts of down, which come up with the fish that anybody can catch from the shelf. The Down Suit is a tale of three warm things from three other islands.
 
-**Its rods** (section 7): the Sledge Runner keeps a hole open for good; the Shinbone is the steadiest, for the heaviest; the Clearpane minds the hour less; the **Slowfrost**, on the main path at 1,600,000 for half the page, lets frost creep over the fish's marker while the bar is on it and melt while it is off, and after five and a half seconds the Rimeclad coat, worth five times, is certain. It does so in the waters of the Reach alone, as gold is in lava alone: everywhere else it has to be worth its price without. The Fortieth Step is not sold. It lies in the ice of the lake by the doors, for everybody to walk over, until one is asked to saw it out.
+**Its rods** (section 7): the Sledge Runner keeps a hole open for good; the Shinbone is the steadiest, for the heaviest; the Clearpane minds the hour less; the **Slowfrost**, on the main path at 1,600,000 for half the page, lets frost creep over the fish's marker while the bar is on it and melt while it is off, and after seven seconds the Rimeclad coat, worth five times, is certain. It does so in the waters of the Reach alone, as gold is in lava alone: everywhere else it has to be worth its price without. The Fortieth Step is not sold. It lies in the ice of the lake by the doors, for everybody to walk over, until one is asked to saw it out.
 
 ### The Ember Isles
 

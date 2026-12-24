@@ -59,7 +59,7 @@ export const FROST_RODS: readonly Rod[] = [
     stats: { lure: 78, luck: 230, control: 33, calm: 32, strength: 120_000 },
     coat: { id: 'rimeclad', chance: 0.1 },
     gives: {
-      frost: { area: 'frostspire-reach', coat: 'rimeclad', seconds: 5.5, melts: 1.5, quick: 0.25 },
+      frost: { area: 'frostspire-reach', coat: 'rimeclad', seconds: 7, melts: 1.5, quick: 0.25 },
       heavier: 1.35,
     },
     effect: {

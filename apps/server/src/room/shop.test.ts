@@ -321,6 +321,8 @@ describe('the bag in the room', () => {
         'dreaming-god',
         'swallowed-bell',
         'counted-sheep',
+        'raised-hand',
+        'odd-mitten',
         'moth-lamp',
       ],
       bobber: 'bath-duck',
@@ -345,6 +347,7 @@ describe('the bag in the room', () => {
       'moth-jar',
       'salt-compass',
       'thimble-bell',
+      'unmelting-pane',
       'warm-penny',
     ]);
     await page.room.leave();
@@ -360,6 +363,7 @@ describe('the bag in the room', () => {
         'keepers-pebble',
         'thimble-bell',
         'warm-penny',
+        'unmelting-pane',
       ],
     });
     expect(again.bag.some((message) => message.type === 'earned')).toBe(false);

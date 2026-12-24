@@ -305,6 +305,7 @@ describe('gear', () => {
       'keepers-pebble',
       'thimble-bell',
       'warm-penny',
+      'unmelting-pane',
     ]);
   });
 

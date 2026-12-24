@@ -70,7 +70,7 @@ describe('gear on the page', () => {
       'Fish out of their hour or season bite 100% more often',
       'Turns 10% of plain fish Rimeclad, wherever you fish',
       'In Frostspire Reach frost creeps over what you hold',
-      '5.5 s on a fish and it is Rimeclad for certain',
+      '7 s on a fish and it is Rimeclad for certain',
       'Landed without a fight, 25% of the time',
       'Fish come heavier',
       'Every fight starts with the reel 12% fuller',
