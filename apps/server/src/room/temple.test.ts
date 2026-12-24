@@ -27,9 +27,14 @@ const step = (page: Page, { x, z }: { x: number; z: number }): void => {
 };
 const touch = async (page: Page, spot: { x: number; z: number }, request: TempleRequest) => {
   step(page, { x: spot.x + 0.7, z: spot.z });
+  // What they are shown on coming in is no answer.
+  await new Promise((resolve) => setTimeout(resolve, 40));
   const before = page.heard[ROOM.temple]?.length ?? 0;
   page.room.send(ROOM.temple, request);
-  await until(() => (page.heard[ROOM.temple]?.length ?? 0) > before, `an answer to ${request.type}`);
+  await until(
+    () => (page.heard[ROOM.temple]?.length ?? 0) > before,
+    `an answer to ${request.type}`,
+  );
 };
 const answersOf = (page: Page) => templeAnswers(TEMPLE, page.seat.quests.owner);
 const at = <T>(list: readonly T[], i: number): T => {
@@ -140,7 +145,7 @@ describe('the rooms of the temple', () => {
 
 describe('the wheel of the rains', () => {
   it('turns for whoever has all five back, for them alone, and stays as it was left', async () => {
-    const page = await pages.join('wheeler');
+    const page = await pages.join('wheel-turner');
     const other = await pages.join('no-wheeler');
     const turn = (rain: RainId) => touch(page, TEMPLE.wheel, { type: 'wheel', rain });
     await turn('dew');
@@ -153,7 +158,7 @@ describe('the wheel of the rains', () => {
     expect(waterIn(page)?.habitat).toBe('cistern-dew');
     expect(waterIn(other)?.habitat).toBe('cistern');
     await page.leave();
-    const again = await pages.join('wheeler');
+    const again = await pages.join('wheel-turner');
     await until(() => told(again, 'rains') !== undefined, 'what was kept');
     expect(told(again, 'rains')).toMatchObject({ wheel: 'dew', back: [...RAIN_IDS] });
     await again.leave();
@@ -183,8 +188,8 @@ describe('a pour by one hand', () => {
     [...page.seat.quests.taken].find(({ quest }) => quest === 'what-falls-out-last')?.step;
 
   it('counts for the Rainstick from the highest shelf to the Basin, and not with a friend', async () => {
-    const one = await pages.join('solo');
-    const other = await pages.join('duet');
+    const one = await pages.join('solo-pourer');
+    const other = await pages.join('duet-pourer');
     one.room.send(ROOM.clock, { hour: 1, weather: 'clear', paused: true });
     one.room.send(ROOM.clock, { quest: 'what-falls-out-last', step: 0 });
     await until(() => stepOf(one) === 0, 'the deed');

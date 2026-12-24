@@ -278,6 +278,7 @@ export {
   type Gear,
   gearOf,
   givesNow,
+  leavesOn,
   MOST_GEAR,
   type Moment,
   type OwnCoat,
