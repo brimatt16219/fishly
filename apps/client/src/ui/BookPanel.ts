@@ -70,7 +70,13 @@ const OF_WATERS =
   /^(When it bites|Its season|Exact odds|Bites best|In weather|In season|Likes|Chance )/;
 
 /** Pages of waters that the game says nothing of until something has been caught there. */
-const UNTOLD: readonly string[] = ['room-below', 'scullery', 'mistmere-within', 'emberjaw-within'];
+const UNTOLD: readonly string[] = [
+  'room-below',
+  'scullery',
+  'mistmere-within',
+  'emberjaw-within',
+  'one-root',
+];
 /** The areas that have fish: each is a page of the book. */
 const PAGES = AREAS.filter((area) => FISH.some((fish) => fish.area === area.id));
 

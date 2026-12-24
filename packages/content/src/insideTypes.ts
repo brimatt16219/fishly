@@ -40,6 +40,8 @@ export interface Opens {
   time?: readonly TimeOfDay[];
   /** Something whispered to the giant of Emberjaw that he is dreaming of now (`dreams.ts`). */
   dreams?: true;
+  /** A rod of the player's own that is sold there, or one of these: it is looked at and handed back. */
+  shows?: { soldIn?: AreaId; rods?: readonly string[] };
 }
 
 export interface InsideDoor {

@@ -26,6 +26,7 @@ import { MISTMERE_FEN_FISH } from './fish/mistmereFen.ts';
 import { MISTMERE_WITHIN_FISH } from './fish/mistmereWithin.ts';
 import { MOTHWICK_WOOD_FISH } from './fish/mothwickWood.ts';
 import { OFF_THE_TOP_FISH } from './fish/offTheTop.ts';
+import { ONE_ROOT_FISH } from './fish/oneRoot.ts';
 import { OPEN_PALM_FISH } from './fish/openPalm.ts';
 import { OPEN_SEA_FISH } from './fish/openSea.ts';
 import { POT_LUCK_FISH } from './fish/potLuck.ts';
@@ -71,6 +72,8 @@ export {
 } from './bosses.ts';
 export { SLEEPER } from './caldera.ts';
 export { CAST_RULES } from './cast.ts';
+export { CAVES } from './caves.ts';
+export type * from './caveTypes.ts';
 export { CHARMS } from './charms.ts';
 export { BEDS } from './cinderbloom.ts';
 export { CUPS } from './cups.ts';
@@ -374,6 +377,7 @@ export const FISH: readonly FishSpecies[] = [
   ...MISTMERE_WITHIN_FISH,
   ...EMBERJAW_WITHIN_FISH,
   ...LOW_HARBOUR_FISH,
+  ...ONE_ROOT_FISH,
   ...OPEN_SEA_FISH,
   ...POT_LUCK_FISH,
   ...OFF_THE_TOP_FISH,

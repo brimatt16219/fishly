@@ -33,6 +33,7 @@ import {
   quickReels,
   type ReelResult,
   type ReelSetup,
+  refusedHere,
   replayReel,
   rollCatch,
   rollDrops,
@@ -425,6 +426,11 @@ export class FishingHost {
     // Before anything is rolled or taken: the bait, the wait and the run of clean catches are kept.
     if (!mayCastInto(this.rod, water.liquid ?? 'water')) {
       send({ type: 'refused', reason: WOULD_BURN });
+      return;
+    }
+    const refused = refusedHere(content, this.rod.id, water);
+    if (refused) {
+      send({ type: 'refused', reason: refused });
       return;
     }
     const seed = this.options.seed();

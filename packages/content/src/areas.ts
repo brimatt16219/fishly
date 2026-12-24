@@ -278,4 +278,13 @@ export const AREAS: readonly Area[] = [
     baseXp: 24,
     habitats: GREAT_WATERS,
   },
+  // The caves under the old islands (`insides/caveInsides.ts`), one page for all of them, as one root
+  // grows through all. Each lies under an island of its own, and gives the XP of that.
+  {
+    id: 'one-root',
+    name: 'One Root',
+    levels: null,
+    baseXp: 26,
+    habitats: [{ id: 'first-water', name: 'The First Water', takes: 'driftwood-rod', baseXp: 19 }],
+  },
 ];

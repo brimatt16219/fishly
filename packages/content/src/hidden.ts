@@ -1,5 +1,6 @@
 import { BELLOWS_HATCH } from './bellows.ts';
 import { CALDERA_HIDDEN, CALDERA_TITLES } from './calderaQuests.ts';
+import { CAVE_HIDDEN } from './caves.ts';
 import { FROST_TITLES } from './frostGear.ts';
 import { FROST_HIDDEN, FROST_PLACE_TITLES } from './frostQuests.ts';
 import { HUNT_TITLES } from './huntGear.ts';
@@ -139,6 +140,7 @@ export const HIDDEN_PLACES: readonly HiddenPlace[] = [
   ...FROST_HIDDEN,
   ...SWELTER_HIDDEN,
   ...EAR_HIDDEN,
+  ...CAVE_HIDDEN,
 ];
 
 /** Titles that are not for mastering a fish. Worn under the name, and chosen in the quest book. */

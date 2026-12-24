@@ -157,6 +157,7 @@ export {
   rollCatch,
   rollWait,
 } from './catch.ts';
+export * from './caves.ts';
 export {
   type Bearing,
   bearings,
@@ -432,7 +433,7 @@ export {
 export * from './lampRound.ts';
 export * from './leaving.ts';
 export { nextLight } from './light.ts';
-export { type Liquid, liquidOf, mayCastInto, slagOf, WOULD_BURN } from './liquid.ts';
+export { type Liquid, liquidOf, mayCastInto, refusedHere, slagOf, WOULD_BURN } from './liquid.ts';
 export {
   baitKept,
   charmSlots,

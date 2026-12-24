@@ -20,6 +20,8 @@ import {
   type BookMessage,
   type BossMessage,
   type BossRequest,
+  type CaveMessage,
+  type CaveRequest,
   type CharacterLook,
   type ChartMessage,
   type ChatMessage,
@@ -298,6 +300,7 @@ export interface RoomEvents {
   within(message: HomeMessage | DreamMessage): void;
   /** The lamplighter's round, for the player alone. */
   lamps(message: LampMessage): void;
+  caves(message: CaveMessage): void;
   /** Where the hands of Stopclock stand for this player. */
   hands(message: HandsMessage): void;
   /** How long the player's basin at the Weighhouse holds water. */
@@ -511,6 +514,10 @@ export class Connection implements FishingLink {
   /** Goes through a door of an inside. */
   askDoor(request: DoorRequest): void {
     if (this.available) this.room?.send(ROOM.door, request);
+  }
+
+  askCave(request: CaveRequest): void {
+    if (this.available) this.room?.send(ROOM.caves, request);
   }
 
   askLamp(request: LampRequest): void {
@@ -784,6 +791,7 @@ export class Connection implements FishingLink {
     on(ROOM.cups, (message: CupMessage) => this.events.cups(message));
     on(ROOM.within, (message: HomeMessage | DreamMessage) => this.events.within(message));
     on(ROOM.lamps, (message: LampMessage) => this.events.lamps(message));
+    on(ROOM.caves, (message: CaveMessage) => this.events.caves(message));
     on(ROOM.hands, (message: HandsMessage) => this.events.hands(message));
     on(ROOM.scales, (message: ScalesMessage) => this.events.scales(message));
     on(ROOM.hall, (message: HallMessage) => this.events.hall(message));

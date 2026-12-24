@@ -1,0 +1,32 @@
+import type { AreaId } from './types.ts';
+
+/** One piece of the great boat that lies under the islands (Turnturtle, task 5.117.3). */
+export interface BoatPiece {
+  /** Kept with the player for good. Never change one. */
+  id: string;
+  /** What it is, in words that follow "the". */
+  name: string;
+  /** Where one lays a hand on it, and where it is, in the sea's metres. */
+  x: number;
+  z: number;
+  reach: number;
+  /** Its model, which goes from the cave once its player has freed it. */
+  model: string;
+  at: { x: number; y: number; z: number; turn: number };
+  /** What is said to whoever pulls too soon. */
+  held: string;
+  /** What is read as it comes free. */
+  lines: readonly string[];
+  /** What it brings, once. */
+  pay: { coins: number; xp: number };
+}
+
+/** The caves under the old islands (`caves.ts`), each with a rule of its own. */
+export interface CaveRules {
+  area: AreaId;
+  /** What each door says as it hands the rod back, with `{rod}` for its name. */
+  doors: readonly { door: string; takes: string }[];
+  pieces: readonly BoatPiece[];
+  /** Lanternquay: how many fish on a first rod it takes to tire the root. */
+  first: { habitat: string; piece: string; tugs: number };
+}

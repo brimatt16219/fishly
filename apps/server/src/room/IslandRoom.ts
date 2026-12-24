@@ -211,6 +211,7 @@ import { Birds } from './Birds.ts';
 import { Boards } from './Boards.ts';
 import { Boss, type BossOutcome } from './Boss.ts';
 import type { Carrier } from './Carrier.ts';
+import { Caves } from './Caves.ts';
 import { COUNT_MS, Counts } from './Counts.ts';
 import { Cups } from './Cups.ts';
 import { Dreams } from './Dreams.ts';
@@ -650,6 +651,16 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private readonly cups = new Cups(this.around, seconds, (seat) =>
     this.give(seat, this.earned(seat)),
   );
+  /** The caves under the old islands, and the pieces of a boat in them. */
+  private readonly caves = new Caves(this.around, (seat, record, due) => {
+    const paid = seat.bag.paid({ coins: due.coins });
+    this.write(seat, (store, who) =>
+      store.setQuest(who, record, { counted: true, pay: { ...paid, xp: due.xp } }),
+    );
+    seat.host.gainXp(due.xp);
+    this.sendBag(seat);
+    return { coins: due.coins, xp: due.xp };
+  });
   private readonly dreams = new Dreams(
     this.around,
     seconds,
@@ -911,6 +922,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.onMessage(ROOM.door, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
       if (seat) this.insides.receive(seat, message);
+    });
+    this.onMessage(ROOM.caves, (client, message: unknown) => {
+      const seat = this.seats.get(client.sessionId);
+      if (seat) this.caves.receive(seat, message);
     });
     this.onMessage(ROOM.cups, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
@@ -1258,6 +1273,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.birds.arrived(seat, saved?.quests);
     this.dreams.arrived(seat, saved?.quests);
     this.lampRound.arrived(seat, saved?.quests);
+    this.caves.arrived(seat, saved?.quests);
     if (joiner?.near) this.putNear(seat, joiner.near);
     else this.returning.back(seat, saved?.whereabouts);
     this.keepForFriends();
@@ -1778,6 +1794,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.birds.greet(seat);
     this.dreams.greet(seat);
     this.lampRound.greet(seat);
+    this.caves.greet(seat);
     if (seat.inside) {
       this.sendHall(seat);
       this.tellPlace(seat);
@@ -1823,6 +1840,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.birds.gone(seat);
       this.dreams.gone(seat);
       this.lampRound.left(seat);
+      this.caves.left(seat);
     }
     const page = this.pages.get(client.sessionId);
     this.pages.delete(client.sessionId);
@@ -2191,7 +2209,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private makeInsides(): Insides {
     return new Insides(
       this.around,
-      (seat, to) => {
+      (seat, to, { door, side }) => {
+        if (side === 'a') this.caves.through(seat, door.id);
         seat.host.pullIn(to.room === undefined ? 'You went outside.' : 'You went through.');
         seat.placed = { x: to.x, z: to.z, facing: to.facing, at: performance.now() };
         seat.firm = { x: to.x, z: to.z };
@@ -2201,6 +2220,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       },
       (seat) => ({
         time: timeOfDay(this.state.hour),
+        rods: islandSettings.content.rods.filter(({ id }) => seat.bag.owns(id)),
         dreams: this.dreams.of(seat) !== undefined,
       }),
     );
@@ -5368,6 +5388,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           }
           const { cups } = islandSettings.content;
           if (water?.area === cups.area && water.habitat === cups.habitat) this.cups.landed(seat);
+          if (water) this.caves.landed(seat, water);
           if (water?.area === islandSettings.content.dreams.area) {
             this.dreams.landed(seat, water.habitat);
           }

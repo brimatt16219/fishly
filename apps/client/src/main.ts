@@ -136,6 +136,7 @@ import {
   type QuestRequest,
   readLook,
   readStatue,
+  refusedHere,
   SeaMap,
   type Shown,
   type Standing,
@@ -171,6 +172,7 @@ import { Hop } from './boats/Hop';
 import { BossShow } from './boss/BossShow';
 import { DreamShow } from './caldera/DreamShow';
 import { CALDERA_WATER, calderaPlace } from './caldera/look';
+import { CaveShow } from './caves/CaveShow';
 import { buildBlobShadow } from './character/BlobShadow';
 import { Bobbers } from './character/Bobbers';
 import { Character } from './character/Character';
@@ -1099,6 +1101,10 @@ async function start(): Promise<void> {
     : undefined;
   if (dreams) scene.add(dreams.group);
   if (pastRooms && homes) scene.add(pastRooms.group, homes.group);
+  const ownRods = () => {
+    const mine = bagPanel.view?.rods ?? [];
+    return RODS.filter(({ id }) => mine.includes(id));
+  };
   /** Rooms under the ground and behind doors, and the cups on the stream of Coral Steps. The gallery has none. */
   const insides = world
     ? new InsideShow({
@@ -1110,6 +1116,7 @@ async function start(): Promise<void> {
           places: questLog.places,
           time: timeOfDay(sky.hour),
           dreams: dreams?.dreams === true,
+          rods: ownRods(),
         }),
         past: () => pastRooms?.isPast === true,
         dreamt: (room) => (room === DREAMS.room ? dreams?.look : undefined),
@@ -1152,6 +1159,19 @@ async function start(): Promise<void> {
       })
     : undefined;
   if (lampShow) scene.add(lampShow.group);
+  /** The caves under the old islands. */
+  const caves = world
+    ? new CaveShow({
+        models,
+        sparks,
+        play: (effect) => sound.play(effect),
+        playAt: (effect, x, z) => sound.playAt(effect, x, z),
+        say: (words) => say(words, HELM_NOTE_SECONDS),
+        read: (title, lines) => noticePanel.open(title, lines),
+        ask: (request) => link.askCave(request),
+      })
+    : undefined;
+  if (caves) scene.add(caves.group);
   const flameTip = new THREE.Vector3();
   const hourThings = world ? new HourThings(models) : undefined;
   if (hourThings) scene.add(hourThings.group);
@@ -3729,6 +3749,12 @@ async function start(): Promise<void> {
       link.askIsle({ type: 'lamp', lit: !holdLit });
     },
   });
+  /** What the button of a cave does: the nearest thing there is to do. */
+  const caveUse = () => {
+    const { x, z } = player.position;
+    const away = (one: { x: number; z: number }): number => Math.hypot(one.x - x, one.z - z);
+    return caves?.uses.sort((a, b) => away(a) - away(b))[0];
+  };
   const ownsNoBoat = (): boolean => bagPanel.view?.boats.length === 0;
   const placesToUse: Use[] = [
     ...BOAT_DOCKS.map((dock) => ({
@@ -3964,6 +3990,26 @@ async function start(): Promise<void> {
         insides?.go(threshold, seconds);
       },
     })),
+    {
+      // Whatever there is to do in a cave, the nearest first.
+      get label() {
+        return caveUse()?.label ?? '';
+      },
+      get places(): readonly Place[] {
+        return (caves?.uses ?? []).map(({ x, z, reach }) => ({
+          area: 'lanternquay' as const,
+          x,
+          z,
+          reach,
+        }));
+      },
+      use: () => {
+        if (loop.busy || seconds < pressAgainAt) return;
+        pressAgainAt = seconds + 0.4;
+        loop.walk();
+        caveUse()?.use();
+      },
+    },
     {
       label: 'Whisper to him',
       places: [{ area: 'lanternquay' as const, ...DREAMS.horn }],
@@ -4438,6 +4484,7 @@ async function start(): Promise<void> {
     homes?.left();
     dreams?.left();
     lampShow?.left();
+    caves?.left();
     glass.close();
     if (isIndoors(player.position.z) || insides?.at(player.position)) {
       const { x, z } = outOfDoors();
@@ -4619,6 +4666,7 @@ async function start(): Promise<void> {
       }
     },
     lamps: (message) => lampShow?.hear(message),
+    caves: (message) => caves?.hear(message),
     hands: (message) => works.hearHands(message),
     scales: (message) => works.hearScales(message),
     boat: (message) => {
@@ -4934,6 +4982,14 @@ async function start(): Promise<void> {
     const rod = RODS.find(({ id }) => id === loop.rodId);
     return rod && isLava(spot.x, spot.z) && !mayCastInto(rod, 'lava') ? WOULD_BURN : undefined;
   };
+  /** Whether the water a cast of this charge lands in takes only another rod: words that say so, or nothing. */
+  const refusedThere = (charge: number): string | undefined => {
+    const spot = landingFor(charge);
+    const found = walk?.waterAt(spot.x, spot.z);
+    const { rodId } = loop;
+    if (!found || rodId === undefined) return undefined;
+    return refusedHere({ areas: AREAS, rods: RODS }, rodId, found);
+  };
   /** Whether the crust of Slagwater Cut lies shut where a cast of this charge lands: words that say so, or nothing. */
   const covered = (charge: number): string | undefined => {
     const { x, z } = player.position;
@@ -5116,7 +5172,7 @@ async function start(): Promise<void> {
         return isOpenWater(spot.x, spot.z);
       },
       chargeOf: (held) => (flies() ? kite?.out(held) : undefined),
-      wouldBurn: (charge) => wouldBurn(charge) ?? covered(charge),
+      wouldBurn: (charge) => wouldBurn(charge) ?? refusedThere(charge) ?? covered(charge),
       windUp: () => {
         hideCard();
         character.startCast(true);
@@ -5305,6 +5361,7 @@ async function start(): Promise<void> {
       insides,
       cups,
       lampShow,
+      caves,
       glass,
       buoys,
       midway,
@@ -5692,7 +5749,7 @@ async function start(): Promise<void> {
       if (seconds - aimChecked >= AIM_CHECK_EVERY) {
         aimChecked = seconds;
         aimGround = groundAt(spot.x, spot.z);
-        const burns = wouldBurn(loop.charge);
+        const burns = wouldBurn(loop.charge) ?? refusedThere(loop.charge);
         // Said while there is still time to aim elsewhere, and so before anything is wasted.
         if (burns && noteElement.hidden) say(burns);
         aimOpen =
@@ -6136,6 +6193,7 @@ async function start(): Promise<void> {
       insides?.at(player.position)?.inside.of === HOMES.place,
     );
     dreams?.update(seconds, player.position, insides?.at(player.position));
+    caves?.update(seconds, insides?.at(player.position));
     hourThings?.update(sky.hour, glass.focus ?? player.position);
     character.setPole(lampShow?.carries === true);
     lampShow?.update(
@@ -6902,6 +6960,7 @@ async function start(): Promise<void> {
       lampShow?.goal ??
       cups?.goal ??
       homes?.goal ??
+      caves?.goal ??
       dreams?.goal;
     guideBar.goal(
       fishingNow || guideSpeaks || inFight || atHunt ? undefined : (running ?? toFriend ?? goal),
@@ -7048,6 +7107,7 @@ async function start(): Promise<void> {
             pastRooms?.still(lamps.spots, inRoom) ??
             lamps.spots),
           ...((inRoom && insides?.lit(inRoom)) ?? []),
+          ...(caves?.lamps ?? []),
           ...((inRoom && pastRooms?.lamps(inRoom)) ?? []),
           ...(lampShow?.spots ?? []),
           ...(lampShow?.carries ? [flameTip] : []),
