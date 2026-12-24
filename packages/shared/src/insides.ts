@@ -2,6 +2,7 @@ import type {
   CrewId,
   DoorKind,
   DoorSide,
+  HazardKind,
   Inside,
   InsideDoor,
   Opens,
@@ -40,6 +41,8 @@ export interface Done {
   word?: boolean;
   /** The rods they own, for a door that asks to see one. */
   rods?: readonly Pick<Rod, 'id' | 'soldIn'>[];
+  /** What they own gear against, for a door that wants to feel a coat. */
+  warm?: readonly HazardKind[];
 }
 
 /** Whether a door that asks to see a rod would take this one. */
@@ -50,11 +53,12 @@ export const isShown = (
 
 /** Whether a player has done what something asks for. */
 export function hasDone(
-  { quest, found, time, dreams, word, shows, ranks = {} }: Opens,
+  { quest, found, time, dreams, word, shows, warm, ranks = {} }: Opens,
   done: Done,
 ): boolean {
   const { records, places } = done;
   if (shows && !done.rods?.some((rod) => isShown(shows, rod))) return false;
+  if (warm && !done.warm?.includes(warm)) return false;
   for (const [crew, least] of Object.entries(ranks)) {
     if ((done.ranks?.[crew as CrewId] ?? 0) < least) return false;
   }

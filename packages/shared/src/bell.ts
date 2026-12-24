@@ -42,6 +42,8 @@ export interface WaysOpenBy {
   bell: boolean;
   /** The giant has breathed in, and the ledges in his chest are dry (`bellows.ts`). */
   breath?: boolean;
+  /** How the boat of Turnturtle lies (`turtle.ts`): bottom up if left out. `either`: she is about half way round, and stops nobody. */
+  turtle?: 'lies' | 'up' | 'either';
   /** The boss that is awake, if one is. */
   awake?: string | undefined;
   /** Whether a quest has come as far as a step, for ways that open on the way through one. */
@@ -53,10 +55,11 @@ export interface WaysOpenBy {
 
 /** The ways open to a player, by their ids, in the map's order. */
 export function openWays(ways: readonly Way[] | undefined, standing: WaysOpenBy): string[] {
-  const { bell, breath = false, awake, quests, puzzles, reached } = standing;
+  const { bell, breath = false, turtle = 'lies', awake, quests, puzzles, reached } = standing;
   const fits = (key: WayKey): boolean => {
     if (key.by === 'bell') return bell;
     if (key.by === 'breath') return breath;
+    if (key.by === 'turtle') return turtle === 'either' || key.up === (turtle === 'up');
     if (key.by === 'awake') return key.boss === awake;
     if (key.by === 'puzzle') return puzzles.includes(key.puzzle);
     const isDone = quests.includes(key.quest);

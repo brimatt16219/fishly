@@ -4,6 +4,7 @@ import { CORAL_INSIDES } from './coralInsides.ts';
 import { EMBER_INSIDES } from './emberInsides.ts';
 import { FEN_INSIDES } from './fenInsides.ts';
 import { FROST_INSIDES } from './frostInsides.ts';
+import { LARDER_INSIDE } from './larderInside.ts';
 import { LASH_INSIDES } from './lashInsides.ts';
 import { QUAY_INSIDES } from './quayInsides.ts';
 import { INN_INSIDES } from './spareBlanket.ts';
@@ -25,6 +26,7 @@ export const INSIDES: readonly Inside[] = [
   ...INN_INSIDES,
   ...UNDERSOLD_INSIDES,
   ...CAVE_INSIDES,
+  LARDER_INSIDE,
 ];
 
 /** The first row of rooms lies here, past the sea and everything else that is off the chart. */

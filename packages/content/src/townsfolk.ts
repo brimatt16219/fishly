@@ -26,6 +26,7 @@ import { TRADE_FOLK } from './places/tradeFolk.ts';
 import { WHISTLING_ARCHES } from './places/whistlingArches.ts';
 import { QUAY_TOWNSFOLK } from './quayTown.ts';
 import { SWELTER_FOLK } from './swelterFolk.ts';
+import { TURTLE_FOLK } from './turtle.ts';
 import type { TownsfolkRules } from './types.ts';
 
 const ARCHES_AT = WHISTLING_ARCHES.sea;
@@ -1163,6 +1164,7 @@ export const TOWNSFOLK: TownsfolkRules = {
     ...SLAGWATER_FOLK,
     ...SEVEN_FOLK,
     ...TOAD_FOLK,
+    ...TURTLE_FOLK,
     ...BELLOWS_FOLK,
     ...EMBER_FOLK,
     ...TRADE_FOLK,

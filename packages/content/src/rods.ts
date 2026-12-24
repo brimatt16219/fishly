@@ -7,7 +7,15 @@ import { EMBER_RODS } from './places/emberQuests.ts';
 import { NEAR_RODS } from './places/nearQuests.ts';
 import { QUARTERHOLM_RODS } from './places/quarterholmGives.ts';
 import { TRADE_RODS } from './places/tradeQuests.ts';
-import { ALL_THUMBS, GULLWAKE, MANYHANDS, MOONRAKE, MOTHWING, REEFHEART } from './rodAbilities.ts';
+import {
+  ALL_THUMBS,
+  GULLWAKE,
+  LONG_THAW,
+  MANYHANDS,
+  MOONRAKE,
+  MOTHWING,
+  REEFHEART,
+} from './rodAbilities.ts';
 import type { Rod } from './types.ts';
 import { UNDERSOLD_RODS } from './undersoldGear.ts';
 
@@ -289,6 +297,7 @@ export const RODS: readonly Rod[] = [
     effect: { kind: 'drip', colors: [0xffffff, 0xa9bcc8, 0x4f84a8], rate: 0.8 },
   },
   ALL_THUMBS,
+  LONG_THAW,
   ...(FEN_OPEN ? FEN_RODS : []),
   ...NEAR_RODS,
   ...BELLOWS_RODS,

@@ -655,6 +655,8 @@ export interface HiddenPlace {
   hours?: { from: number; to: number; else: string };
   /** It shows only from a cap of Toadstools that has sunk so many steps, and what is said until then. */
   low?: { cap: string; steps: number; else: string };
+  /** It is there only while the boat of Turnturtle is right way up. With `else` only for whoever has set her right, and that is said to others. */
+  righted?: { else?: string };
   /** What is to be seen there during those hours. */
   shows?: { model: string; x: number; y: number; z: number; turn: number };
   /** It takes the flame of the lantern that the mist of its island asks for. */
@@ -1518,6 +1520,8 @@ export interface WatersBeyond {
 export type WayKey =
   | { by: 'bell' }
   | { by: 'breath' }
+  /** How the boat of Turnturtle lies: right way up, or as she always does. */
+  | { by: 'turtle'; up: boolean }
   | { by: 'awake'; boss: string }
   /** A quest finished, or with `step`, come as far as that step of it, counted from 0. */
   | { by: 'quest'; quest: string; step?: number }

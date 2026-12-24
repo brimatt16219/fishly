@@ -1,4 +1,5 @@
 import type { Corner } from '../../types.ts';
+import { LARDER_DOOR } from '../larderDoor.ts';
 import type { PlacePart } from '../types.ts';
 import {
   edgeWalls,
@@ -65,7 +66,6 @@ const THINGS: readonly Row[] = [
   ['flag-mast', 23, TOP, 19.8, 0],
   ['flag-string', 49.4, TOP + 1.2, 22.2, 0, 0],
   ['flag-string', 11.4, TOP + 1.4, 19.4, 4, 1],
-  ['bow-in-ice', 3.4, GREEN, 43.4, 0],
   ['snow-goat', 9.4, CRAG, 9.2, 30, 0],
   ['snow-goat', 41.4, CRAG, 8, -20, 1],
   ['snow-goat', 26.6, CRAG, 10, 60, 0],
@@ -128,7 +128,14 @@ const ROAD: readonly Corner[] = [
   [-9, 27],
   [-20, 34],
 ];
-const standing = [...LAMPS, ...THINGS];
+/**
+ * The bow of a great boat, looking out of the ice. The page draws it (`apps/client/src/caves`),
+ * for as long as its player has not had it out of the larder behind it.
+ */
+const BOW: Row = ['bow-in-ice', 3.4, GREEN, 43.4, 0];
+/** The hatch to the larder. What is strewn about keeps clear of the front of it by where it is. */
+const HATCH: Row = ['larder-door', LARDER_DOOR.x, TOP, LARDER_DOOR.z, 0];
+const standing = [...LAMPS, ...THINGS, BOW];
 const STREWN: readonly Row[] = (
   [
     [EAST, 12, 193],
@@ -191,7 +198,7 @@ export const SHIN: PlacePart = {
   cliffs: [['isle-frostspire-reach-shin-high', 0, 0, 0]],
   walkways: BONES.map(({ model, x, z, variant }): Row => [model, x, TOP, z, 0, variant]),
   lamps: LAMPS,
-  things: [...THINGS, ...STREWN],
+  things: [...THINGS, HATCH, ...STREWN],
   land: {
     crevasse: line(floor),
     sill: line(sill),

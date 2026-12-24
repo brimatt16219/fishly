@@ -1,4 +1,4 @@
-import type { AreaId } from './types.ts';
+import type { AreaId, Corner } from './types.ts';
 
 /** The four colours that a coral of the Borrowed Light lends. */
 export const LENT_COLOURS = ['rose', 'gold', 'green', 'blue'] as const;
@@ -45,10 +45,73 @@ export interface CuttingSpot {
   z: number;
 }
 
+/** Something warm that a player brings to the Ice Larder. It is held to the ice, and kept. */
+export interface WarmThing {
+  /** Kept with the player for good. Never change one. */
+  id: string;
+  /** What it is, in words that follow "your". */
+  name: string;
+  /** What the slate in the larder says of where it is to be had. */
+  hint: string;
+  /** Where one takes it, in the sea's metres, and what the button there says. */
+  x: number;
+  z: number;
+  reach: number;
+  label: string;
+  /** It is only there in this dream of the giant's, by the word for it. */
+  dream?: string;
+  /** What is said as one takes it. */
+  takes: string;
+}
+
+/** Frostspire Reach: a rod in a block of ice, and what thaws it, a hand's breadth each. */
+export interface LarderRules {
+  room: string;
+  door: string;
+  habitat: string;
+  piece: string;
+  things: readonly WarmThing[];
+  block: { x: number; z: number; reach: number };
+  /** Seconds one thing takes for somebody alone. With another player by the block it is half. */
+  seconds: number;
+  /** The rod in it, and what is read as it comes free. */
+  rod: string;
+  xp: number;
+  lines: readonly string[];
+}
+
+/** Turnturtle: the boat that the pieces belong to, and how she turns over. */
+export interface TurtleRules {
+  place: string;
+  /** Her outline and what is inside her sides, in the sea's metres, and her middle. */
+  hull: readonly Corner[];
+  inside: readonly Corner[];
+  well: readonly Corner[];
+  middle: { x: number; z: number };
+  area: AreaId;
+  habitat: string;
+  oars: readonly { x: number; z: number }[];
+  reach: number;
+  /** Seconds of pulling, of all hands together. */
+  seconds: number;
+  /** Seconds that she creaks, that she takes to go over, and that she is up; and how long before the end she says so. */
+  stirs: number;
+  rolls: number;
+  up: number;
+  tires: number;
+  /** The hidden place under her eighth bench, whose finder's boats carry a lamp from then on. */
+  bench: string;
+  /** What is read by whoever sets the five pieces in. */
+  mends: readonly string[];
+  /** What is said of a cast into the well while there is none, and to whoever had a line in it. */
+  gone: string;
+  drained: string;
+}
+
 /** The caves under the old islands (`caves.ts`), each with a rule of its own. */
 export interface CaveRules {
   area: AreaId;
-  /** What each door says as it hands the rod back, with `{rod}` for its name. */
+  /** What each door says as it hands the rod back, with `{rod}` for its name, or for that of the coat it has felt. */
   doors: readonly { door: string; takes: string }[];
   pieces: readonly BoatPiece[];
   /** Lanternquay: how many fish on a first rod it takes to tire the root. */
@@ -83,4 +146,6 @@ export interface CaveRules {
     /** The chain on the rudder iron, and seconds of hauling for one alone. */
     chain: { x: number; z: number; reach: number; seconds: number };
   };
+  larder: LarderRules;
+  turtle: TurtleRules;
 }

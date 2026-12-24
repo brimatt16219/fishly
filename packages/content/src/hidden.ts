@@ -28,6 +28,7 @@ import { SLAGWATER_HIDDEN } from './places/slagwaterFolk.ts';
 import { TOAD_HIDDEN } from './places/toadFolk.ts';
 import { SEA } from './sea.ts';
 import { SWELTER_HIDDEN } from './swelterFolk.ts';
+import { TURTLE_TITLES } from './turtle.ts';
 import type { HiddenPlace, Title } from './types.ts';
 
 const fen = SEA.places.find(({ id }) => id === 'mistmere-fen') ?? { x: 0, z: 0 };
@@ -184,6 +185,7 @@ export const TITLES: readonly Title[] = [
   ...LASHINGS_TITLES,
   ...LASH_TITLES,
   ...EAR_TITLES,
+  ...TURTLE_TITLES,
   { id: 'sooty', name: 'Sooty', earn: { by: 'places', ids: ['humming-well'] } },
   { id: 'good-company', name: 'In Good Company', earn: { by: 'guildPoints', points: 1_000 } },
   { id: 'steady-oar', name: 'Steady Oar', earn: { by: 'guildPoints', points: 10_000 } },

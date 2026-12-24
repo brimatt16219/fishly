@@ -166,4 +166,64 @@ export const ONE_ROOT_SECRETS: Readonly<Record<string, FishSecret>> = {
     ['dusk', 'night'],
     'mild',
   ),
+  // The larder: one likes it best when everybody else has gone to bed.
+  leftover: below(['larder-melt'], 'lugworm', {
+    behaviours: ['drifter', 'sulker'],
+    tempo: 0.55,
+    stamina: 0.4,
+  }),
+  'bottom-shelf': below(
+    ['larder-melt'],
+    'glow-grub',
+    { behaviours: ['sulker', 'diver'], tempo: 0.55, stamina: 0.6 },
+    ['dawn', 'day'],
+    'mild',
+  ),
+  'old-preserve': below(
+    ['larder-melt'],
+    'shore-shrimp',
+    { behaviours: ['circler', 'thrasher'], tempo: 0.65, stamina: 0.8 },
+    ['day', 'dusk'],
+    'mild',
+  ),
+  'midnight-snack': below(
+    ['larder-melt'],
+    'eel-strip',
+    { behaviours: ['feinter', 'darter', 'diver'], tempo: 0.75, stamina: 0.95 },
+    ['night'],
+  ),
+  // Turnturtle lies under the sky, and its fish go by that too.
+  'tiptoe-goby': below(['turtle-lee'], 'shore-shrimp', {
+    behaviours: ['drifter', 'darter'],
+    tempo: 0.45,
+    stamina: 0.35,
+  }),
+  'hush-ray': {
+    ...below(['turtle-lee'], 'peeler-crab', {
+      behaviours: ['circler', 'sulker'],
+      tempo: 0.5,
+      stamina: 0.5,
+    }),
+    prefers: { bait: ['peeler-crab'], weather: ['clear', 'fog'] },
+  },
+  benchwarmer: below(['fish-well'], 'lugworm', {
+    behaviours: ['sulker', 'drifter'],
+    tempo: 0.5,
+    stamina: 0.4,
+  }),
+  'bilge-ladle': {
+    ...below(['fish-well'], 'peeler-crab', {
+      behaviours: ['diver', 'circler'],
+      tempo: 0.6,
+      stamina: 0.7,
+    }),
+    prefers: { bait: ['peeler-crab'], weather: ['rain', 'storm'] },
+    even: ['weather'],
+  },
+  'last-one-in': below(
+    ['fish-well'],
+    'glow-grub',
+    { behaviours: ['circler', 'feinter', 'thrasher'], tempo: 0.7, stamina: 1 },
+    ['dusk'],
+  ),
 };

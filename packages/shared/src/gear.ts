@@ -129,6 +129,15 @@ function counts({ when }: GearGives, { time, area, sky }: Moment): boolean {
   return when.area === undefined || when.area === area;
 }
 
+/** What so many steps of cold give a rod that likes it. */
+export function chillStats(
+  { most, each }: NonNullable<GearGives['chill']>,
+  turns: number,
+): StatChange {
+  const steps = Math.min(most, turns);
+  return Object.fromEntries(Object.entries(each).map(([stat, value]) => [stat, value * steps]));
+}
+
 /** What a stronger bait adds to its stats. Only what is good about it grows. */
 function strongerBait(stats: StatChange | undefined, stronger: number): StatChange {
   const more: StatChange = {};
@@ -154,6 +163,7 @@ export function gearOf(worn: Worn, at: Moment): Gear {
   const more: StatChange[] = [strongerBait(bait?.stats, stronger)];
   for (const gives of all) {
     if (gives.stats) more.push(gives.stats);
+    if (gives.chill) more.push(chillStats(gives.chill, kept?.turns ?? 0));
     if (gives.when && counts(gives, at)) more.push(gives.when.stats);
     if (gives.streak) {
       more.push({ lure: gives.streak.lure * Math.min(at.streak, gives.streak.most) });

@@ -85,6 +85,8 @@ export const BoatState = schema(
     lantern: t.boolean().default(false),
     /** Its owner's Crest Flag: empty for none, 'plain' for somebody in no guild, or their guild's crest. */
     flag: t.string().default(''),
+    /** Its owner has the lamp from under the eighth bench of Turnturtle, which hangs over the stern. */
+    homeLamp: t.boolean().default(false),
     /** The mist lets it through, for that lantern or because it was called inside. */
     letIn: t.boolean().default(false),
     /** Tied up beside the Dawdler or Raftmarket (`hitchCode`), or 0. It goes where that goes. */

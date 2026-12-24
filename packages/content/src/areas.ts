@@ -324,6 +324,10 @@ export const AREAS: readonly Area[] = [
       { id: 'peat-heart', name: 'The Heart of the Peat', baseXp: 28 },
       { id: 'left-spring', name: 'His Left Side', baseXp: 32 },
       { id: 'right-spring', name: 'His Right Side', baseXp: 32 },
+      { id: 'larder-melt', name: 'The Larder Melt', baseXp: 34 },
+      // Turnturtle: about her as she lies, and the well that is there while she is right way up.
+      { id: 'turtle-lee', name: 'The Lee of the Hill', baseXp: 26 },
+      { id: 'fish-well', name: 'The Fish Well', baseXp: 32 },
     ],
   },
   // The page of the fish that are on their way: in another water every day of the week (`travellers.ts`).

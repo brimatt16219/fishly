@@ -2,7 +2,9 @@ import type { CaveRules, CuttingSpot, LendingCoral, LentColour } from './caveTyp
 import { CAVE_FLOOR, CHAIN, LENDERS, SPRING_BED } from './insides/caveInsides.ts';
 import { CUTTING_GLOWS, CUTTING_HOOKS, CUTTING_KNOTS } from './insides/cuttings.ts';
 import { inRoom } from './insides/index.ts';
+import { BOAT_BOW, LARDER, LARDER_HIDDEN } from './larder.ts';
 import { placements } from './maps/rows.ts';
+import { TURTLE, TURTLE_HIDDEN } from './turtle.ts';
 import type { HiddenPlace, Placement } from './types.ts';
 
 /** A coral of the Borrowed Light, and the water its colour makes of the pool. */
@@ -46,6 +48,11 @@ export const CAVES: CaveRules = {
       door: 'spring-door',
       takes:
         'You put your {rod} in the slit. The seam gives way, lets you by, and pushes the rod out after you.',
+    },
+    {
+      door: LARDER.door,
+      takes:
+        'Somebody behind the hatch feels your {rod} between two fingers. "Well, wipe your feet," they say.',
     },
   ],
   pieces: [
@@ -105,6 +112,7 @@ export const CAVES: CaveRules = {
       ],
       pay: { coins: 2_800, xp: 3_000 },
     },
+    BOAT_BOW,
   ],
   first: { habitat: 'first-water', piece: 'stern-lamp', tugs: 5 },
   lent: {
@@ -138,6 +146,8 @@ export const CAVES: CaveRules = {
     drained: 'He turned over, and the water went from under your bobber. Your bait is still on it.',
     chain: { ...inRoom('the-springs', CHAIN.x, CHAIN.z), reach: 1.8, seconds: 12 },
   },
+  larder: LARDER,
+  turtle: TURTLE,
 };
 
 /** The foxfire along the way through the Cuttings, in the sea's metres, for the page. */
@@ -208,4 +218,6 @@ export const CAVE_HIDDEN: readonly HiddenPlace[] = [
     ],
     prize: { coins: 700, xp: 800 },
   },
+  ...LARDER_HIDDEN,
+  ...TURTLE_HIDDEN,
 ];

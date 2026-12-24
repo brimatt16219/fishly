@@ -13,6 +13,7 @@ import { SLAGWATER_CUT } from './slagwaterCut.ts';
 import { SNUFFED_LIGHT } from './snuffedLight.ts';
 import { STOPCLOCK_PLACE } from './stopclock.ts';
 import { TOADSTOOLS } from './toadstools.ts';
+import { TURNTURTLE } from './turnturtle.ts';
 import type { PlaceData } from './types.ts';
 import { WEIGHHOUSE_PLACE } from './weighhouse.ts';
 import { WHISTLING_ARCHES } from './whistlingArches.ts';
@@ -45,4 +46,5 @@ export const SMALL_PLACES: readonly PlaceData[] = [
   WEIGHHOUSE_PLACE,
   SEVEN_ALONE,
   TOADSTOOLS,
+  TURNTURTLE,
 ];

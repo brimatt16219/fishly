@@ -68,6 +68,7 @@ import {
   darkShapes,
   type FindsMessage,
   fishFor,
+  floorSpot,
   GROTTO_AT,
   type GuideEvent,
   type GuideMessage,
@@ -258,6 +259,7 @@ import { Jobs } from './Jobs.ts';
 import { Jugs } from './Jugs.ts';
 import { LampRound } from './LampRound.ts';
 import { Lights } from './Lights.ts';
+import { LongCold } from './LongCold.ts';
 import { Moths } from './Moths.ts';
 import { markWater } from './marks.ts';
 import { acceptDeckMove, acceptMove, type Placed, readMove, SPAWN } from './movement.ts';
@@ -721,13 +723,34 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     () => this.state.hour,
     (seat, record, due) => {
       const paid = seat.bag.paid({ coins: due.coins });
+      const { rod } = due;
+      if (rod !== undefined) seat.bag.win(rod);
       this.write(seat, (store, who) =>
-        store.setQuest(who, record, { counted: true, pay: { ...paid, xp: due.xp } }),
+        store.setQuest(who, record, { counted: true, pay: { ...paid, xp: due.xp, rod } }),
       );
       seat.host.gainXp(due.xp);
       this.sendBag(seat);
       return { coins: due.coins, xp: due.xp };
     },
+    {
+      dreamOf: (seat) => this.dreams.of(seat),
+      putDown: (seat) => {
+        const { turtle } = islandSettings.content.caves;
+        const { x, z } = seat.placed;
+        const walk = this.walkOf(seat);
+        const spot = floorSpot(turtle, { x, z }, (atX, atZ) => walk.fits(atX, atZ));
+        // Whoever has a fish on is stood right once that is over, like anybody (`sinking`).
+        if ((spot.x === x && spot.z === z) || seat.host.busy) return;
+        seat.placed = { ...seat.placed, ...spot, at: performance.now() };
+        seat.firm = spot;
+        this.showPlace(seat);
+        this.tellPlace(seat);
+      },
+    },
+  );
+  /** Who has been out in the cold, and for how long, for the rod that likes it. */
+  private readonly longCold = new LongCold(this.around, this.rodWorks, (seat) =>
+    this.hazards.isCold(seat),
   );
   private readonly dreams = new Dreams(
     this.around,
@@ -940,6 +963,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.bill.tick();
       this.caves.tick();
       this.state.hooks = this.caves.hung;
+      this.longCold.tick(CLOCK_WRITE_MS / 1000);
       this.jugs.tick();
       this.state.lamps = this.lampRound.burning;
       this.endPast();
@@ -2085,6 +2109,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.lampRound.left(seat);
       this.bill.left(seat);
       this.caves.leave(seat);
+      this.longCold.leave(seat);
       this.crews.left(seat);
       this.jugs.left(seat);
     }
@@ -2220,6 +2245,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const open = openWays(ways, {
       bell: past && this.bell.holds(seconds()),
       breath: this.bellows.holds(this.state.hour),
+      turtle: this.caves.turtle.ways,
       ...(this.boss.opens(seat.id) && { awake: this.boss.boss.id }),
       reached: (quest, step) => hasReached(seat.quests.taken, quest, step),
       quests: seat.quests.done,
@@ -2522,6 +2548,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       (seat) => ({
         time: timeOfDay(this.state.hour),
         rods: islandSettings.content.rods.filter(({ id }) => seat.bag.owns(id)),
+        warm: islandSettings.content.hazards.gear.flatMap(({ id, against }) =>
+          seat.bag.ownsMade('key', id) ? [against] : [],
+        ),
         dreams: this.dreams.of(seat) !== undefined,
         ranks: this.crews.ranks(seat),
         word: this.market.hasSaid(seat),
@@ -2792,7 +2821,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     );
     const breathed = this.bellows.water(water, { x, z }, this.state.hour);
     const moving = this.watersOf(x, z, undefined);
-    if (!breathed || moving === null) return undefined;
+    if (!breathed || moving === null || !this.caves.turtle.isThere(breathed.habitat)) {
+      return undefined;
+    }
     const { area, habitat } = this.jugs.water(breathed, x);
     return { area, habitat, ...moving };
   }
@@ -3575,6 +3606,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const crew = seat && this.crews.flag(seat);
     const flag = crew ? `crew:${crew}` : crest;
     if (boat.flag !== flag) boat.flag = flag;
+    const { bench } = islandSettings.content.caves.turtle;
+    const hasLamp = seat?.quests.places.includes(bench) === true;
+    if (boat.homeLamp !== hasLamp) boat.homeLamp = hasLamp;
   }
 
   /** Reads who stands on the statues: as the room opens, and now and then for a month that was closed. */
@@ -5475,6 +5509,11 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         if (place.id === content.hold.hidden) return this.goDownHatch(seat, place);
         if (place.id === content.breath.hidden) return this.goDownBellows(seat, place);
         if (!placeIsOpen(place, this.state.hour)) return 'now';
+        if (place.righted) {
+          // It is in the boat, and only while there is one; and some of it only for whoever has set her right.
+          if (!this.caves.turtle.at.isUp) return 'now';
+          if (place.righted.else !== undefined && !this.caves.of(seat).mended) return 'now';
+        }
         if (place.low && this.caps.steps(place.low.cap, seconds()) < place.low.steps) return 'now';
         this.findPlace(seat, place);
         if (place.leads) this.putAshore(seat, place.leads);
@@ -5593,6 +5632,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (xp > 0) seat.host.gainXp(xp);
     this.tellQuest(seat, { type: 'place', place: place.id, found: true, xp, ...paid });
     this.tellEarned(seat, things);
+    this.showFlag(seat.id);
     if (place.prize) this.sendBag(seat);
     this.sendQuests(seat);
   }
@@ -6017,7 +6057,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       bird,
       market,
       next,
+      turtle,
     } = raw as Record<string, unknown>;
+    // Turnturtle goes over ('up'), goes back in a few seconds ('back'), or lies as she always did ('lies').
+    if (turtle !== undefined) this.caves.turtle.force(turtle);
     // The lantern of Frostspire Reach: full at 1, and lit above that.
     if (typeof oil === 'number') this.reach.fill(oil, seconds());
     const seat = this.seats.get(client.sessionId);
