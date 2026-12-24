@@ -31,6 +31,8 @@ import {
   type ClientMessage,
   type ClockChange,
   type CourseMessage,
+  type CrewMessage,
+  type CrewRequest,
   type CupMessage,
   type CupRequest,
   type Device,
@@ -86,6 +88,8 @@ import {
   type QuestRequest,
   ROOM,
   ROOM_NAME,
+  type RodMessage,
+  type RodRequest,
   readHeld,
   type ScalesMessage,
   type ScalesRequest,
@@ -165,6 +169,8 @@ export interface PlayerView {
   bird: string;
   /** The colour that a coral of the Borrowed Light has lent their bobber, or empty. */
   lent: string;
+  /** Who sits on their other shoulder: the Purser of Lashings, by his id, or empty. */
+  rider: string;
   /** On the lamplighter's round, with a flame on a pole in place of the rod. */
   flame: boolean;
   /** What they are doing: empty, an emote's id, 'sit', or 'sit:' and a seat's id. */
@@ -313,6 +319,8 @@ export interface RoomEvents {
   /** The lamplighter's round, for the player alone. */
   lamps(message: LampMessage): void;
   caves(message: CaveMessage): void;
+  /** The crews of Lashings, Jethro's barrow and the Purser. */
+  crews(message: CrewMessage): void;
   /** Where the hands of Stopclock stand for this player. */
   hands(message: HandsMessage): void;
   /** How long the player's basin at the Weighhouse holds water. */
@@ -355,6 +363,8 @@ export interface RoomEvents {
   /** What goes on at the small places with a rule of their own. */
   midway(message: MidwayMessage): void;
   ember(message: EmberMessage): void;
+  /** What rods do besides catching fish. */
+  rods(message: RodMessage): void;
   frost(message: FrostMessage): void;
   /** The jugs of Swelter and its Basin, for whoever is there. */
   pour(message: PourMessage): void;
@@ -515,6 +525,11 @@ export class Connection implements FishingLink {
     if (this.available) this.room?.send(ROOM.frost, request);
   }
 
+  /** Gives the rod in hand a fish to eat. */
+  askRod(request: RodRequest): void {
+    if (this.available) this.room?.send(ROOM.rods, request);
+  }
+
   /** Tips a jug of Swelter. */
   askPour(request: PourRequest): void {
     if (this.available) this.room?.send(ROOM.pour, request);
@@ -541,6 +556,11 @@ export class Connection implements FishingLink {
 
   askCave(request: CaveRequest): void {
     if (this.available) this.room?.send(ROOM.caves, request);
+  }
+
+  /** Asks a crew of Lashings for work, haggles, or has the Purser come along. */
+  askCrew(request: CrewRequest): void {
+    if (this.available) this.room?.send(ROOM.crews, request);
   }
 
   askLamp(request: LampRequest): void {
@@ -807,6 +827,7 @@ export class Connection implements FishingLink {
     on(ROOM.midway, (message: MidwayMessage) => this.events.midway(message));
     on(ROOM.hazard, (message: HazardMessage) => this.events.hazard(message));
     on(ROOM.ember, (message: EmberMessage) => this.events.ember(message));
+    on(ROOM.rods, (message: RodMessage) => this.events.rods(message));
     on(ROOM.frost, (message: FrostMessage) => this.events.frost(message));
     on(ROOM.pour, (message: PourMessage) => this.events.pour(message));
     on(ROOM.year, (message: YearMessage) => this.events.year(message));
@@ -829,6 +850,7 @@ export class Connection implements FishingLink {
     on(ROOM.within, (message: HomeMessage | DreamMessage) => this.events.within(message));
     on(ROOM.lamps, (message: LampMessage) => this.events.lamps(message));
     on(ROOM.caves, (message: CaveMessage) => this.events.caves(message));
+    on(ROOM.crews, (message: CrewMessage) => this.events.crews(message));
     on(ROOM.hands, (message: HandsMessage) => this.events.hands(message));
     on(ROOM.scales, (message: ScalesMessage) => this.events.scales(message));
     on(ROOM.hall, (message: HallMessage) => this.events.hall(message));

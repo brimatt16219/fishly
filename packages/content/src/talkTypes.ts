@@ -1,3 +1,4 @@
+import type { CrewId } from './crewTypes.ts';
 import type { AreaId, RarityId, Season, TimeOfDay, Weather } from './types.ts';
 
 /**
@@ -54,6 +55,8 @@ export interface When {
   which?: string;
   /** The first time they talk, or the first after a week or more. */
   met?: 'first' | 'long';
+  /** A rank they have with one of the crews of Lashings, or a higher one. */
+  rank?: { crew: CrewId; least: number };
   /** A friend of theirs stands by. */
   friend?: true;
 }

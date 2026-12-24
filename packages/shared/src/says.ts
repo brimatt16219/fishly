@@ -10,6 +10,7 @@ import {
   type Weather,
   type When,
 } from '@fishly/content';
+import type { CrewRanks } from './crews.ts';
 import type { FishVariant } from './variants.ts';
 
 /**
@@ -44,6 +45,8 @@ export interface Noticed {
   /** The hunts near here, and those only just over, by id. */
   huntsHere: readonly string[];
   huntsOver: readonly string[];
+  /** Their rank with each crew of Lashings. */
+  crews?: CrewRanks;
   friend: boolean;
 }
 
@@ -123,6 +126,7 @@ export function isTime(when: When, now: Noticed, known: Known, facts: FishFacts)
     const near = when.hunt === 'here' ? now.huntsHere : now.huntsOver;
     if (when.which === undefined ? near.length === 0 : !near.includes(when.which)) return false;
   }
+  if (when.rank && (now.crews?.[when.rank.crew] ?? 0) < when.rank.least) return false;
   if (when.met === 'first' && known.days !== undefined) return false;
   if (when.met === 'long' && (known.days ?? 0) < LONG_DAYS) return false;
   return !when.friend || now.friend;
@@ -138,6 +142,7 @@ const TELLING: Readonly<Record<keyof When, number>> = {
   hunt: 28,
   which: 2,
   friend: 14,
+  rank: 11,
   days: 1,
   carrying: 13,
   doing: 12,
@@ -157,7 +162,8 @@ const RARE: readonly Weather[] = ['rainbow', 'eclipse', 'stars', 'aurora'];
 
 /** How particular a condition is: the more it asks for, and the seldomer that is, the more. */
 export function particular(when: When): number {
-  let sum = 0;
+  // Of two ranks with one crew the higher is the news.
+  let sum = when.rank?.least ?? 0;
   for (const key of Object.keys(when) as (keyof When)[]) {
     if (when[key] !== undefined) sum += TELLING[key];
   }

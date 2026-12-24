@@ -92,6 +92,8 @@ export class Townsfolk {
   voice: FolkVoice | undefined;
   /** Somebody the player is talking to, who looks at them all the while. */
   talking: string | undefined;
+  /** Whoever is not at their place for this player, such as a parrot who is on their shoulder. */
+  readonly gone = new Set<string>();
   private now = 0;
   /** Screen pixels to a CSS pixel, as the signs were painted for. */
   private ratio = window.devicePixelRatio;
@@ -162,6 +164,10 @@ export class Townsfolk {
 
   /** Has somebody stand there while a player is about, once their models are here, and not otherwise. */
   private attend(one: Standing, away: number): void {
+    if (this.gone.has(one.person.id)) {
+      one.body.visible = false;
+      return;
+    }
     if (one.body.visible ? away <= GONE_BEYOND : away > STANDS_WITHIN) return;
     if (one.body.visible) {
       one.body.visible = false;
@@ -247,7 +253,7 @@ export class Townsfolk {
       const dz = player ? player.z - one.person.z : 0;
       const away = player ? Math.hypot(dx, dz) : Number.POSITIVE_INFINITY;
       this.attend(one, away);
-      const near = away <= this.greetReach;
+      const near = away <= this.greetReach && !this.gone.has(one.person.id);
       const { person } = one;
       const isTalking = person.id === this.talking;
       const isAsleep = this.sleeps(one, isTalking);

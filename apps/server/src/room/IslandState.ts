@@ -61,6 +61,8 @@ export const PlayerState = schema(
     bird: t.string().default(''),
     /** The colour a coral of the Borrowed Light has lent their bobber, or empty. */
     lent: t.string().default(''),
+    /** Who sits on their shoulder besides: the Purser of Lashings, by his id, or empty. */
+    rider: t.string().default(''),
     /** On the lamplighter's round, with a flame on a pole in place of the rod. */
     flame: t.boolean().default(false),
     /** At a bite: the splash size, 1 to 3, and how the bobber moves. */

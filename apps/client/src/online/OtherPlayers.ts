@@ -5,6 +5,7 @@ import {
   type GearEffect,
   KITE,
   LOOKS,
+  ROD_AURAS,
   TITLES,
   VARIANTS,
 } from '@fishly/content';
@@ -26,6 +27,8 @@ import { buildBlobShadow } from '../character/BlobShadow';
 import type { Bobbers } from '../character/Bobbers';
 import { Character, type PartLibrary } from '../character/Character';
 import { FishingLine, type Flown } from '../character/FishingLine';
+import type { AuraHolder, GearAuras } from '../effects/auras/GearAuras';
+import { clothesAura, rodAura } from '../effects/auras/wearing';
 import { GearSparks, ROD_SPARKS_FROM, rodEffectOf } from '../effects/GearEffects';
 import type { Sparks } from '../effects/Sparks';
 import { designOf } from '../fish/design';
@@ -170,6 +173,8 @@ export interface OthersWorld {
   sparks: Sparks;
   /** Where the light round special fish is drawn. */
   auras: WorldAuras;
+  /** And what goes about their rods and clothes. */
+  gearAuras: GearAuras;
   /** Whether a player inside this hall, or out in the world if empty, can be seen from where this one is. */
   sees(inside: string, x: number, z: number): boolean;
   /** Called as they hold up a fish the whole island hears of, which the words end in the name of. */
@@ -211,6 +216,8 @@ class Other {
   readonly heldTag: HTMLDivElement;
   bubble: Bubble | undefined;
   private glide = new Glide();
+  /** Who sits on their other shoulder, or empty. */
+  rider = '';
   /** The plumage of the bird that is with them, or empty. */
   bird = '';
   /** Whose boat they are aboard, or empty. Their places are then places on it. */
@@ -231,6 +238,8 @@ class Other {
   private bobberEffect: GearEffect | undefined;
   private readonly rodSparks: GearSparks;
   private readonly bobberSparks: GearSparks;
+  private readonly rodAura: AuraHolder;
+  private readonly clothesAura: AuraHolder;
   private sight: PlayerView['line'] = 'stowed';
   private casts = 0;
   private bobber = { x: 0, z: 0 };
@@ -265,6 +274,8 @@ class Other {
     this.line = new FishingLine(flightSeconds, world.bobbers, world.makeKite);
     this.rodSparks = new GearSparks(world.sparks);
     this.bobberSparks = new GearSparks(world.sparks);
+    this.rodAura = rodAura(world.gearAuras, this.character, false);
+    this.clothesAura = clothesAura(world.gearAuras, this.character, false);
     this.character.root.add(this.shadow);
     group.add(this.character.root, this.line.object);
     const built = buildTag();
@@ -281,6 +292,7 @@ class Other {
       // On the Dawdler it lies where that has got to.
       const { x, z } = world.bobberAt?.(this.aboard, this.bobber) ?? this.bobber;
       this.line.cast(this.tip, x, z, this.flown);
+      if (!this.flown) this.flourish('cast', this.tip, this.head.set(x, 0, z));
     };
     this.line.onLand = (x, z) => {
       world.sound?.('plunk', x, z);
@@ -301,6 +313,7 @@ class Other {
   apply(view: PlayerView, now: number): void {
     this.name = view.name;
     this.bird = view.bird;
+    this.rider = view.rider;
     this.guild = view.tag;
     this.title = titleWords(view.title, { fish: FISH, titles: TITLES }) ?? '';
     this.line.setBobber(view.bobber, view.crest);
@@ -311,6 +324,7 @@ class Other {
     this.character.setRod(view.rod);
     this.character.setPole(view.flame);
     this.rodEffect = rodEffectOf(view.rod, [view.glow]);
+    this.rodAura.aura = ROD_AURAS[view.rod];
     if (view.aboard !== this.aboard) {
       this.aboard = view.aboard;
       // Places on a boat and places on the island are not to be mixed.
@@ -418,6 +432,9 @@ class Other {
     }
     root.visible = this.world.sees(this.inside, root.position.x, root.position.z);
     this.character.update(delta, seconds, moved);
+    this.rodAura.shown = root.visible && this.character.hasRod;
+    this.clothesAura.shown = root.visible;
+    this.clothesAura.aura = this.character.aura;
     if (root.visible) {
       this.breath.update(this.character.ailment, seconds, root.position, root.rotation.y);
     }
@@ -504,6 +521,8 @@ class Other {
 
   dispose(): void {
     this.dropHeld();
+    this.world.gearAuras.letGo(this.rodAura);
+    this.world.gearAuras.letGo(this.clothesAura);
     this.group.remove(this.character.root, this.line.object);
     this.character.dispose();
     this.tag.remove();
@@ -512,6 +531,12 @@ class Other {
   /** Takes their line along with what carries them. */
   carryLine(move: (x: number, z: number) => { x: number; z: number }): void {
     this.line.carry(move);
+  }
+
+  /** What the rod's aura throws at a cast, and as a fish comes up. */
+  private flourish(kind: 'cast' | 'rise', from: THREE.Vector3, to: THREE.Vector3): void {
+    if (this.tag.hidden || !this.character.root.visible) return;
+    this.world.gearAuras.flourish(this.rodAura.aura, kind, from, to, false);
   }
 
   private throwTo(x: number, z: number): void {
@@ -554,6 +579,7 @@ class Other {
       this.world.ripple(x, z);
       this.world.splash(x, z, 16, 1.5);
       this.world.sound?.('landed', x, z);
+      this.flourish('rise', this.line.bobberPosition, this.line.bobberPosition);
     }
     this.line.reel(this.held !== undefined);
   }
@@ -656,6 +682,13 @@ export class OtherPlayers {
   get keepers(): { id: string; plumage: string; character: Character; aboard: string }[] {
     return [...this.others].flatMap(([id, { bird, character, aboard }]) =>
       bird ? [{ id, plumage: bird, character, aboard }] : [],
+    );
+  }
+
+  /** Those with the Purser of Lashings on their shoulder. */
+  get ridden(): { id: string; rider: string; character: Character }[] {
+    return [...this.others].flatMap(([id, { rider, character }]) =>
+      rider ? [{ id, rider, character }] : [],
     );
   }
 

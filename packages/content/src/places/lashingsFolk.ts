@@ -1,4 +1,5 @@
 import type { Townsperson } from '../types.ts';
+import { CREW_FOLK } from './crews/people.ts';
 import { inSea, LEVEL, onShip, QUAY } from './lashings/at.ts';
 import { type WreckId, wreckAngle } from './lashings/ships.ts';
 
@@ -284,4 +285,5 @@ export const LASHINGS_FOLK: readonly Townsperson[] = [
       },
     ],
   }),
+  ...CREW_FOLK,
 ];

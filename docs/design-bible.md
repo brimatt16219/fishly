@@ -1453,6 +1453,37 @@ At the coins an hour in section 7's table, the second rod is about 12 minutes aw
 
 **Decided (2026-12-23), built in task 5.90: a reel bar comes with each rod,** free: its ends, frame, fill, a mark for the fish and a small ornament. **It changes looks only.** The bar is as wide, lies where it lay and moves as it did, and it is dark while it misses the fish and light while it has it, so that whoever does not see the colours can tell. A few ornaments move, and hold still for whoever chose Calm. In fights with bosses and hunts the rod gives frame, ends and ornament alone, so that whirlpools, beams and hands read the same on all. Whoever wants the plain bar has it in Settings.
 
+**Decided (2026-12-23), built in task 5.91: the later rods, the grander boats and some clothes have an aura.** It is made of small pictures that belong to the thing's own tale: the moon that was raked out of the mere, the giant's lullaby and his sleep, a spark that runs up the Quickmatch, footprints that climb the Fortieth Step. **It grows with the climb:** the first four main rods have none, Reefheart and Ferrypole a little, Moonrake and Cradlerail more, Hundredheat and Slowfrost are a sight. They throw something of it along with a cast, and round the water as a fish comes up. Boats from the Ketch on have one, the Bathtub blows bubbles, and seven boats leave coloured water behind them. On clothes only what is earned has one, and of several things worn the greatest alone shows. It is looks only, others see it, and it is slow under Calm, thin in a crowd, and next to nothing in a boss's fight, where only marks may be seen on the ground.
+
+**Decided (2026-12-23), built in task 5.92: some rods can do something of their own,** one thing each, said in a line and seen as it happens. All of it is help: no rod that players own got worse, none multiplies luck, and what helps in the fight counts only for a hand that works the reel.
+
+| Rod         | What it does                                                                                                                                                                          | Where one sees it                                                           |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Cradlerail  | It rocks every 2.4 s. The second button at that moment, with the bar on the fish, pulls it in 0.6 s' worth. Too early costs that beat, too late nothing                               | Two marks close in on the fish; on a phone a button takes the stick's place |
+| Hundredheat | Every 2 s that the bar stays on the fish it tires 5% faster, up to 20%. One slip and it is cold                                                                                       | Four flames under the bar                                                   |
+| Manyhands   | A clean catch saves a heart, up to three. A fight all but lost takes one and goes on at 30%. It is not clean then                                                                     | Three hearts under the bar                                                  |
+| Gullwake    | After eight clean catches a gull brings a second fish. With a full bag it waits                                                                                                       | Eight gulls under the bar, and a line on the card                           |
+| Moonrake    | Every third clean catch leaves the moon in the water for 90 s, within 3.5 m: bites come 10% sooner for whoever fishes there, and 4% of plain fish are Bogwrapped. One for each player | Its light on the water, for everybody                                       |
+| Reefheart   | It eats plain fish that are Reefgrown, and grows at 3, 10 and 25. In full flower it is about as good as the Ferrypole                                                                 | A Feed button in the bag, which names the fish                              |
+| Mothwing    | Lucky bait brings heavier fish, quick bait XP, calm bait a head start, coat bait more coats, and any other comes back more often                                                      | In its lines in the bag                                                     |
+| All Thumbs  | Each fish in a row that got away on it starts the next reel 10% fuller, up to 30%                                                                                                     | Three thumbs under the bar                                                  |
+
+**All Thumbs is the rod for the clumsy:** nobody sells it, and it comes by itself with the 25th fish that gets away. What a rod remembers (hearts, meals, counts) is saved. The Slowfrost's frost (5.8) is the ninth of the kind.
+
+What they are worth, by `pnpm reel` and `pnpm gear` before and after (2026-12-24), for a steady player who has mastered nothing:
+
+| Rod                   | Fights                                                                | Coins and XP an hour                               |
+| --------------------- | --------------------------------------------------------------------- | -------------------------------------------------- |
+| Cradlerail            | 10.9 s to 9.1 s; a slow player 11.9 s to 10.6 s, and clean 78% to 83% | +8%                                                |
+| Hundredheat           | 11.0 s to 10.5 s                                                      | +2%                                                |
+| Moonrake              | the same                                                              | +8% coins, +4% XP                                  |
+| Gullwake              | the same                                                              | +6% coins, +8% XP                                  |
+| Mothwing              | the same                                                              | +7% coins with lucky bait, +10% XP with quick bait |
+| Reefheart, full grown | the same                                                              | about +10%, for 25 Reefgrown fish                  |
+| Manyhands             | the same for whoever never loses: a heart is for others               | none                                               |
+
+Nobody lands more by not playing: a player who never touches the reel, or never lets go, lands as few as before. The middle of every enchant pool is in its band, and the whole climb is an hour shorter in 311 (`pnpm economy`).
+
 **What each rod has landed (proposed, built in task 5.85)** is counted for each player: fish, how many of them special, and the heaviest. The bag says so in a line under each rod. It counts from 2026-12-23 on, and a book of rods can grow from it (task 5.62).
 
 ### Collection book
@@ -1974,7 +2005,7 @@ At every parting in the Tangle a **blue flower** stands on the side of the templ
 
 ### Lashings
 
-Proposed (task 5.67.1): the first of the four large places that are no great area, and the only one that is open from the first boat on. Every name is a placeholder. Its whole design is section 2.2 of `docs/research/m5-more-places.md`. What stands so far is the ground, the people and the first water; hauling (5.67.2), the three crews (5.67.3), the tavern, the hold and the tale (5.67.4) and most of its fish (5.67.5) are to come.
+Proposed (tasks 5.67.1, 5.67.3 and 5.116.3): the first of the four large places that are no great area, and the only one that is open from the first boat on. Every name is a placeholder. Its whole design is section 2.2 of `docs/research/m5-more-places.md`. What stands so far is the ground, the people, the first water and the three crews; hauling (5.67.2), the tavern, the hold and the tale (5.67.4) and most of its fish (5.67.5) are to come.
 
 **What it is.** A town of old pirates who hid everything so well that they have been looking for it ever since, on eleven wrecks tied in a ring, because none of them floats by herself. Where the twelfth should lie is a quay with a sign that points up. She kept sinking, so they hung her over the lagoon, and she drips.
 
@@ -1989,9 +2020,27 @@ Proposed (task 5.67.1): the first of the four large places that are no great are
 
 **The first ten minutes.** Masts stand in the sea like the lamps of a lane, and no hazard lies on the way. The camera flies over the ring at the first landing. Wren tells a visitor to go once round and to fish off any edge. Orlo Brack, who is deaf, whispers at the top of his voice about three leaks: three corks, three fish out of the Dregs, 260 coins. The Purser buys fish.
 
-**The people** are seven, old, polite and sorry, and each has one odd thing that they never explain: Wren Orlop has never stood on anything that keeps still; Captain Brack of the Bailers hears no answer; Captain Maybury of the Searchers holds her map upside down; Mercy Windlass pours two cups every evening; Tully Splice will not have the word "nail" said; Nettie Broadbowl cooks for the living and the dead out of one pot; and the Purser, a parrot, keeps his captain's cabin quiet, who has been dead for nine years. Nobody has told him. That there are three crews, and that the third gangway is hauled in, one hears and sees; ranks come with task 5.67.3.
+**The people** are ten, old, polite and sorry, and each has one odd thing that they never explain: Wren Orlop has never stood on anything that keeps still; Captain Brack of the Bailers hears no answer; Captain Maybury of the Searchers holds her map upside down; Mercy Windlass pours two cups every evening; Tully Splice will not have the word "nail" said; Nettie Broadbowl cooks for the living and the dead out of one pot; and the Purser, a parrot, keeps his captain's cabin quiet, who has been dead for nine years. Nobody has told him. Dot Lately, who is late, stands at the third gangway; Jethro Knockdown suffers behind his barrow; and Kek, a gull, is the customs.
 
 **What moves:** the ship sways in steps, more in a wind, and thins out to a scatter of pixels when somebody walks behind her; a candle goes from window to window in her; she drips; smoke, steam, gulls, a pump, washing and a bell. Nothing of this decides anything, so the room is never asked.
+
+**The three crews (built, task 5.67.3; the owner chose crews in the manner of Fisch's pirates, open from the start).** The Bailers keep the town up, the Searchers look for what they hid, and the Overdue died owing. Each has five ranks with a title: Damp, Bailer, Stopper, Plank, Never Sunk; Blinker, Digger, Cornered, Getting Warmer, Found It; Late, Later, Long Overdue, Written Off, Quits. **Trust only grows,** nothing is bought with it, and work for one crew takes nothing away with another, so all three can be finished. The first two have work for anybody from the first landing. The third gangway is let down only for whoever has the last rank with both.
+
+Three jobs lie open with each crew, drawn from 11 to 20 that suit the rank, and one a day may be changed. A job done is paid at once, wherever it ends, and another lies in its place, also after the last rank. What the ranks give, beside the title: a hat, the crew's flag for one's boats, a tool of no power (a bucket, the map, a mug, as emotes that everybody sees) and a ship: the Patch, which is driven by what she pumps out; Eleven Paces, with a crane in the bow; and the Late Arrival, which one sees through and which leaves no wake. None is the fastest of her size.
+
+A job pays what fishing would have brought in the time it takes away from it, in the farthest area the player fishes in, and a fifth of that for the fishing in it (`pnpm crews`, with minutes that are guesses from the distances):
+
+| Crew      | Beside an hour of fishing | Jobs and hours of work to the last rank |
+| --------- | ------------------------- | --------------------------------------- |
+| Bailers   | 105 to 108%               | 44 jobs, 4 hours                        |
+| Searchers | 103 to 108%               | 60 jobs, 9 hours                        |
+| Overdue   | 104 to 108%               | 53 jobs, 11 hours                       |
+
+The design said 25, 35 and 35 jobs in 6, 15 and 25 hours. Jobs came out shorter than that, so there are more of them and fewer hours.
+
+**Jethro Knockdown (task 5.116.3).** Three things lie on his barrow for eight hours, bait and crafting parts, each player's own. He looks into one's purse first: his price is 1.4 times what a thing is worth for an empty one and 2.2 times for a full one. One offers less, politely, cheekily or rudely; the lower, the more he gives way and the less he can bear, and one word too many has him cover the barrow until the next. Whoever turns to go is called back once, for less. The least he takes does not go by the purse, and his face says how near he is to the end. All of it is drawn once and saved, so coming back changes nothing, and nothing he sells can be sold on for coins. Paying what he asks costs 140 to 220% of the usual price; four polite offers bring it to 92% for a poor player and 143% for a rich one. Ten bargains earn his gold tooth as a bobber.
+
+**The Purser** is told at last, in a tale that Wren begins, and it turns out that he knew. He comes along on a shoulder to four places his captain liked, and after that for twenty minutes whenever he is asked, with remarks.
 
 **What an hour there is worth** (`pnpm places`): with a Lamplighter Rod 3,270 coins and 4,930 XP, 6% and 4% under the middle of its neighbours, with a Stairwright 18% and 9% under, for the Dregs alone. Hauling is meant to make up for that with better rods.
 

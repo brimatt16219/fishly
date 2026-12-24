@@ -571,6 +571,12 @@ export class Bag {
       this.bobbers.add(bobber.id);
       things.push({ kind: 'bobber', id: bobber.id });
     }
+    for (const rod of this.content.rods) {
+      if (!rod.earn || this.rods.has(rod.id)) continue;
+      if (!isEarned(rod.earn, this.content, records, deeds)) continue;
+      this.rods.add(rod.id);
+      things.push({ kind: 'rod', id: rod.id });
+    }
     for (const boat of boats) {
       if (!boat.earn || this.boats.has(boat.id)) continue;
       if (!isEarned(boat.earn, this.content, records, deeds)) continue;
@@ -587,6 +593,14 @@ export class Bag {
     this.coinsHeld += coins;
     if (count > 0) this.baits.set(bait.id, held + count);
     return { coins, bait: { id: bait.id, count } };
+  }
+
+  /** How many more of a bait, or of a crafting part, there is room for. */
+  roomForBait(id: string): number {
+    return MOST_BAIT - (this.baits.get(id) ?? 0);
+  }
+  roomForPart(id: string): number {
+    return this.content.stock.most - this.pouch.count(id);
   }
 
   /** Fish of a species that may be handed over to somebody, the lightest first. */

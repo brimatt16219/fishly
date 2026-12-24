@@ -1,13 +1,17 @@
-import { BOATS, type Boat } from '@fishly/content';
+import { BOAT_WAKES, BOATS, type Boat } from '@fishly/content';
 import { deckHeight, oneTurn, type Pose, readHitch, toBoat, toSea } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
+import type { AuraHolder, GearAuras } from '../effects/auras/GearAuras';
+import { boatAura } from '../effects/auras/wearing';
 import { CrestFlag } from '../guild/crestThings';
+import { flagDesign } from '../guild/crewFlag';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import type { BoatView } from '../online/Connection';
 import { Glide } from '../online/Glide';
 import { SternNet } from '../traps/SternNet';
 import { cutaway } from './cutaway';
 import { Follow } from './Follow';
+import { thinOut } from './ghost';
 import { rideSwell } from './swell';
 import { Wake } from './Wake';
 
@@ -34,6 +38,8 @@ export interface BoatsWorld {
   models: ModelLibrary;
   ripple(x: number, z: number): void;
   splash(x: number, z: number, droplets: number, power: number): void;
+  /** Where what goes about the grander boats is drawn. */
+  gearAuras?: GearAuras;
 }
 
 /** Seconds a boat takes to come round to where it is tied up beside a carrier. */
@@ -83,6 +89,8 @@ class Afloat {
   private flown = '';
   /** The net over its stern or behind it, if its owner has one on. */
   private net: { id: string; drawn: SternNet } | undefined;
+  /** What goes about it, for the grander ones. */
+  aura: AuraHolder | undefined;
   private set: THREE.Object3D | undefined;
   private furled: THREE.Object3D | undefined;
 
@@ -97,6 +105,7 @@ class Afloat {
       this.set.visible = false;
       this.root.add(this.set, this.furled);
     }
+    if (boat.ghost) thinOut(this.root);
   }
 
   /** Hangs a spirit lantern at the bow, or takes it in. It is in the Fen's own file, sent for when needed. */
@@ -122,7 +131,7 @@ class Afloat {
     this.flag?.drop();
     this.flag = undefined;
     if (!flag) return;
-    this.flag = new CrestFlag(models, flag === 'plain' ? '' : flag);
+    this.flag = new CrestFlag(models, flagDesign(flag === 'plain' ? '' : flag));
     const { helm, length } = this.boat;
     const stern = -length / 2 + 0.35;
     // On the deck if it goes that far, or as high as the helm stands.
@@ -201,7 +210,8 @@ export class Boats {
       Object.assign(afloat.at, { x: view.x, z: view.z, facing: view.facing });
       this.boats.set(ownerId, afloat);
       this.group.add(afloat.root);
-      if (this.seenThrough === ownerId) this.cut.apply(afloat.root, true);
+      afloat.aura = boatAura(this.world.gearAuras, boat, afloat.root);
+      if (this.seenThrough === ownerId && !boat.ghost) this.cut.apply(afloat.root, true);
     }
     const { x, z, facing } = view;
     if (view.hitch !== afloat.hitch) {
@@ -231,6 +241,7 @@ export class Boats {
     const afloat = this.boats.get(ownerId);
     if (!afloat) return;
     this.group.remove(afloat.root);
+    if (afloat.aura) this.world.gearAuras?.letGo(afloat.aura);
     this.boats.delete(ownerId);
     this.world.splash(afloat.at.x, afloat.at.z, 12, 1.2);
     this.world.ripple(afloat.at.x, afloat.at.z);
@@ -377,7 +388,9 @@ export class Boats {
     if (was) this.cut.apply(was, false);
     this.seenThrough = ownerId;
     const now = this.rootOf(ownerId);
-    if (now) this.cut.apply(now, true);
+    // A ship that one sees through anyway hides nobody, and has a surface of its own.
+    const isGhost = this.boats.get(ownerId ?? '')?.boat.ghost === true;
+    if (now && !isGhost) this.cut.apply(now, true);
     this.dressed = this.carriers.find(({ id }) => id === ownerId)?.parts ?? 0;
   }
 
@@ -474,20 +487,22 @@ export class Boats {
   /** White water thrown aside at the bow and churned up astern. */
   private leaveFoam(afloat: Afloat, delta: number): void {
     const { boat, at, speed } = afloat;
-    if (speed < 0.6) return;
+    if (speed < 0.6 || boat.ghost) return;
     afloat.sinceFoam += speed * delta;
     if (afloat.sinceFoam < FOAM_EVERY) return;
     afloat.sinceFoam %= FOAM_EVERY;
     const hard = Math.min(1, speed / 9);
+    const colors = BOAT_WAKES[boat.id];
     const cos = Math.cos(at.facing);
     const sin = Math.sin(at.facing);
     for (const side of [-1, 1]) {
       const bow = toSea(at, side * boat.beam * 0.24, boat.length * 0.34);
       const out = side * (0.6 + speed * 0.16);
-      this.wake.add(bow.x, bow.z, cos * out, -sin * out, 0.4, 0.9 + hard * 0.5, 1.2 + hard * 0.8);
+      const life = 1.2 + hard * 0.8;
+      this.wake.add(bow.x, bow.z, cos * out, -sin * out, 0.4, 0.9 + hard * 0.5, life, colors);
       const spread = side * boat.beam * (0.12 + Math.random() * 0.16);
       const stern = toSea(at, spread, -boat.length * 0.47);
-      this.wake.add(stern.x, stern.z, 0, 0, 0.6, 1 + hard * 0.8, 1.4 + hard * 1.4);
+      this.wake.add(stern.x, stern.z, 0, 0, 0.6, 1 + hard * 0.8, 1.4 + hard * 1.4, colors);
     }
   }
 

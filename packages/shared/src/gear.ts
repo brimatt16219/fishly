@@ -1,4 +1,13 @@
-import type { Bait, Charm, GearGives, RodStats, StatChange, WeatherKind } from '@fishly/content';
+import type {
+  Bait,
+  BaitClass,
+  Charm,
+  GearGives,
+  RodKept,
+  RodStats,
+  StatChange,
+  WeatherKind,
+} from '@fishly/content';
 import type { PathHelp } from './fishPath.ts';
 import { baitKept, coatBoost, loadoutStats } from './loadout.ts';
 import type { LandedIn } from './quests.ts';
@@ -11,6 +20,28 @@ export interface Worn {
   enchants: readonly { gives: GearGives }[];
   charms: readonly Charm[];
   bait?: Bait;
+  /** What the rod remembers. Nothing, if left out. */
+  kept?: RodKept;
+}
+
+/** What a bait is for, for a rod whose gift follows it. A coat of its own comes before any stat, and its best stat before the rest. */
+export function baitClassOf({ coat, coats, stats }: Bait): BaitClass {
+  if (coat || coats) return 'coat';
+  const { lure = 0, luck = 0, calm = 0, control = 0 } = stats ?? {};
+  const best = Math.max(lure, luck, calm, control);
+  if (best <= 0) return 'plain';
+  if (luck === best) return 'luck';
+  return lure === best ? 'lure' : 'steady';
+}
+
+/** All that one piece gives with this bait on the hook and so many meals in it, its own first. */
+export function givesNow(gives: GearGives, bait?: Bait, meals = 0): GearGives[] {
+  const grown = gives.grows?.steps.filter((step) => step.meals <= meals) ?? [];
+  return [
+    gives,
+    ...(gives.byBait && bait ? [gives.byBait[baitClassOf(bait)]] : []),
+    ...grown.map((step) => step.gives),
+  ];
 }
 
 /** When and where, as far as gear cares. */
@@ -46,6 +77,10 @@ export interface Gear {
   frost: { coat: string; quick: number } | undefined;
   /** The hole one fishes through never skins over. */
   keepsHole: boolean;
+  /** Clean catches from one second fish of a helper's to the next, and who it is. */
+  helper: { every: number; who: string } | undefined;
+  /** What the rod leaves in the water for everybody. */
+  leaves: GearGives['leaves'];
   reel: ReelHelp;
   path: PathHelp;
 }
@@ -107,7 +142,10 @@ function strongerBait(stats: StatChange | undefined, stronger: number): StatChan
 export function gearOf(worn: Worn, at: Moment): Gear {
   const { rod, enchants, charms, bait } = worn;
   const loadout = { charms, ...(bait && { bait }) };
-  const all = [rod, ...enchants, ...charms].flatMap(({ gives }) => gives ?? []);
+  const { kept } = worn;
+  const all = [rod, ...enchants, ...charms].flatMap(({ gives }) =>
+    gives ? givesNow(gives, bait, kept?.meals) : [],
+  );
   const stronger = times(all, (gives) => gives.bait?.stronger);
   const more: StatChange[] = [strongerBait(bait?.stats, stronger)];
   for (const gives of all) {
@@ -129,6 +167,9 @@ export function gearOf(worn: Worn, at: Moment): Gear {
     MOST_GEAR.nap,
     sum(all, (gives) => gives.nap),
   );
+  const hearts = all.find((gives) => gives.hearts)?.hearts;
+  const beat = all.find((gives) => gives.beat)?.beat;
+  const heat = all.find((gives) => gives.heat)?.heat;
   // Two of them do not add up: the longest counts.
   const stands = Math.max(0, ...all.map((gives) => gives.stands ?? 0));
   const frost = all.find((gives) => gives.frost?.area === at.area)?.frost;
@@ -185,12 +226,20 @@ export function gearOf(worn: Worn, at: Moment): Gear {
     ),
     frost: frost && { coat: frost.coat, quick: frost.quick },
     keepsHole: all.some((gives) => gives.keepsHole === true),
+    helper: all.find((gives) => gives.helper)?.helper,
+    leaves: all.find((gives) => gives.leaves)?.leaves,
     reel: {
       ...(frost && { frost: { seconds: frost.seconds, melts: frost.melts } }),
+      ...(beat && { beat }),
+      ...(heat && { heat }),
+      ...(hearts && {
+        hearts: { left: Math.min(hearts.most, kept?.hearts ?? 0), back: hearts.back },
+      }),
       fill: times(all, ({ reel }) => reel?.fill),
       start: Math.min(
         MOST_GEAR.start,
-        sum(all, ({ reel }) => reel?.start),
+        sum(all, ({ reel }) => reel?.start) +
+          sum(all, ({ falls }) => falls && falls.start * Math.min(falls.most, kept?.falls ?? 0)),
       ),
       drain: times(all, ({ reel }) => reel?.drain),
       slack: times(all, ({ reel }) => reel?.slack),

@@ -18,6 +18,7 @@ import { FISH } from './index.ts';
 import { LEVELS } from './levels.ts';
 import { LOOKS } from './looks.ts';
 import { PARTS } from './parts.ts';
+import { CREW_RULES } from './places/crews/crews.ts';
 import { QUESTS } from './quests.ts';
 import { RAFTMARKET } from './raftmarket.ts';
 import { RECIPES } from './recipes.ts';
@@ -45,6 +46,7 @@ export function tierOf(kind: TieredKind | OtherKind, id: string): TierId | undef
     book: BOOK,
     bosses: BOSSES,
     charms: CHARMS,
+    crews: CREW_RULES,
     cups: CUPS,
     dreams: DREAMS,
     fish: FISH,
