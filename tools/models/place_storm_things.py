@@ -52,6 +52,8 @@ def crown_point(m, v):
             ring.append((girth * math.cos(a), t * tall + jag, at(t) + girth * 0.62 * math.sin(a)))
         rings.append(ring)
     colours = ("copperGreen", "crownGoldDark", "crownGold", "crownGold", "crownGoldLight", "crownGoldPale")
+    # It goes on down under the sea.
+    m.loft([[(x, -1, z) for x, _, z in rings[0]], rings[0]]).paint("copperGreen")
     for i, (low, high) in enumerate(zip(rings, rings[1:])):
         m.loft([low, high]).paint(colours[i])
     # A band round it with beads, and a stone set in its front.
@@ -213,7 +215,7 @@ def fork_rack(m, v):
 # --- Bridges and decks --------------------------------------------------------
 
 
-@thing("storm-bridge", 2, sits="air")
+@thing("storm-bridge", 2, sits="free")
 def storm_bridge(m, v):
     """Four metres of hanging bridge along z, its planks at 0, with a chain on each side."""
     count = 7
@@ -228,7 +230,7 @@ def storm_bridge(m, v):
     m.stands(2.6, 4)
 
 
-@thing("market-deck", 3, sits="air")
+@thing("market-deck", 3, sits="free")
 def market_deck(m, v):
     """One of the three decks of the Hanging Market, slung from chains, with a rail to fish over and a frill of net."""
     wide = (20, 16.65, 16.65)[v]
@@ -267,7 +269,7 @@ def market_deck(m, v):
 def storm_slab(m, v):
     """Slate that has been picked up by a wave and put down again, leaning on what was there."""
     for i in range((3, 2, 4)[v]):
-        m.box(1.7 - i * 0.24, 0.16, 1.0 - i * 0.1).tilt(x=m.between(8, 30), z=m.between(-10, 10)).turn(m.between(-24, 24)).at(m.between(-0.2, 0.2), 0.08 + i * 0.2, i * 0.16 - 0.2).paint(("stormSlateLight", "stormSlateTop", "stormSlateDark")[i % 3])
+        m.box(1.7 - i * 0.24, 0.16, 1.0 - i * 0.1).tilt(x=m.between(8, 22), z=m.between(-10, 10)).turn(m.between(-24, 24)).at(m.between(-0.2, 0.2), 0.14 + i * 0.2, i * 0.16 - 0.2).paint(("stormSlateLight", "stormSlateTop", "stormSlateDark")[i % 3])
     m.box(0.5, 0.1, 0.36).at(0.7, 0, 0.5).paint("stormMoss")
     m.stands(1.6, 1.1)
 
@@ -278,7 +280,7 @@ def storm_shell(m, v):
     for i in range(6):
         a = i * 0.95
         r = 0.62 - i * 0.085
-        m.ball(r, 1).at(math.cos(a) * (0.62 - i * 0.05), r * 0.86 + i * 0.05, math.sin(a) * (0.5 - i * 0.04)).paint(("wallPink", "canvas", "coralPink")[i % 3])
+        m.ball(r, 1).at(math.cos(a) * (0.62 - i * 0.05), i * 0.1, math.sin(a) * (0.5 - i * 0.04)).paint(("wallPink", "canvas", "coralPink")[i % 3])
     m.stands(1.5)
 
 
@@ -328,7 +330,7 @@ def glass_kiln(m, v):
     m.box(1.3, 0.14, 0.7).at(0, 0.18, 1.6).paint("stormSlateTop")
     for s in (-1, 1):
         m.box(0.2, 0.14, 0.42).at(s * 0.2 + 0.9, 1.3, 0.5).paint("glassPale")
-    m.light(0, 0.9, 2.0)
+    m.light(0, 0.9, 1.9)
     m.stands(2.8)
 
 
