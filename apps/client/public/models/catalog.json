@@ -75213,6 +75213,230 @@
    ]
   },
   {
+   "name": "townsfolk-tuppence",
+   "group": "townsfolk",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-tuppence__0",
+     "triangles": 268,
+     "min": [
+      -0.43,
+      0.0,
+      -0.294
+     ],
+     "max": [
+      0.43,
+      1.72,
+      0.285
+     ],
+     "lights": [],
+     "feet": [
+      -0.3,
+      -0.3,
+      0.3,
+      0.3
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-tuppence-head",
+   "group": "townsfolk",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-tuppence-head__0",
+     "triangles": 176,
+     "min": [
+      -0.215,
+      0.0,
+      -0.205
+     ],
+     "max": [
+      0.215,
+      0.46,
+      0.72
+     ],
+     "lights": [],
+     "feet": [
+      -0.215,
+      -0.205,
+      0.215,
+      0.72
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-henna",
+   "group": "townsfolk",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-henna__0",
+     "triangles": 232,
+     "min": [
+      -0.441,
+      0.0,
+      -0.314
+     ],
+     "max": [
+      0.521,
+      1.215,
+      0.682
+     ],
+     "lights": [],
+     "feet": [
+      -0.45,
+      -0.35,
+      0.45,
+      0.55
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-henna-head",
+   "group": "townsfolk",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-henna-head__0",
+     "triangles": 220,
+     "min": [
+      -0.27,
+      0.02,
+      -0.31
+     ],
+     "max": [
+      0.27,
+      0.9,
+      0.32
+     ],
+     "lights": [],
+     "feet": [
+      -0.27,
+      -0.31,
+      0.27,
+      0.32
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-leopold",
+   "group": "townsfolk",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-leopold__0",
+     "triangles": 212,
+     "min": [
+      -0.525,
+      0.0,
+      -0.19
+     ],
+     "max": [
+      0.68,
+      1.264,
+      0.619
+     ],
+     "lights": [],
+     "feet": [
+      -0.525,
+      -0.19,
+      0.68,
+      0.619
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-leopold-head",
+   "group": "townsfolk",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-leopold-head__0",
+     "triangles": 144,
+     "min": [
+      -0.46,
+      -0.04,
+      -0.453
+     ],
+     "max": [
+      0.432,
+      0.68,
+      0.453
+     ],
+     "lights": [],
+     "feet": [
+      -0.46,
+      -0.453,
+      0.432,
+      0.453
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-cosima",
+   "group": "townsfolk",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-cosima__0",
+     "triangles": 244,
+     "min": [
+      -0.41,
+      0.0,
+      -0.273
+     ],
+     "max": [
+      0.585,
+      1.307,
+      0.655
+     ],
+     "lights": [],
+     "feet": [
+      -0.41,
+      -0.273,
+      0.585,
+      0.655
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-cosima-head",
+   "group": "townsfolk",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-cosima-head__0",
+     "triangles": 144,
+     "min": [
+      -0.29,
+      -0.06,
+      -0.34
+     ],
+     "max": [
+      0.29,
+      0.54,
+      0.23
+     ],
+     "lights": [],
+     "feet": [
+      -0.29,
+      -0.34,
+      0.29,
+      0.23
+     ]
+    }
+   ]
+  },
+  {
    "name": "isle-swelter-town",
    "group": "islet-swelter-town",
    "sits": "water",
@@ -75471,11 +75695,11 @@
    "variants": [
     {
      "node": "great-leaf-veins__0",
-     "triangles": 310,
+     "triangles": 320,
      "min": [
       -23.002,
       -0.791,
-      -11.995
+      -12.852
      ],
      "max": [
       23.002,
@@ -76420,230 +76644,6 @@
       -0.35,
       1.25,
       0.35
-     ]
-    }
-   ]
-  },
-  {
-   "name": "townsfolk-tuppence",
-   "group": "townsfolk",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "townsfolk-tuppence__0",
-     "triangles": 268,
-     "min": [
-      -0.43,
-      0.0,
-      -0.294
-     ],
-     "max": [
-      0.43,
-      1.72,
-      0.285
-     ],
-     "lights": [],
-     "feet": [
-      -0.3,
-      -0.3,
-      0.3,
-      0.3
-     ]
-    }
-   ]
-  },
-  {
-   "name": "townsfolk-tuppence-head",
-   "group": "townsfolk",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "townsfolk-tuppence-head__0",
-     "triangles": 176,
-     "min": [
-      -0.215,
-      0.0,
-      -0.205
-     ],
-     "max": [
-      0.215,
-      0.46,
-      0.72
-     ],
-     "lights": [],
-     "feet": [
-      -0.215,
-      -0.205,
-      0.215,
-      0.72
-     ]
-    }
-   ]
-  },
-  {
-   "name": "townsfolk-henna",
-   "group": "townsfolk",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "townsfolk-henna__0",
-     "triangles": 232,
-     "min": [
-      -0.441,
-      0.0,
-      -0.314
-     ],
-     "max": [
-      0.521,
-      1.215,
-      0.682
-     ],
-     "lights": [],
-     "feet": [
-      -0.45,
-      -0.35,
-      0.45,
-      0.55
-     ]
-    }
-   ]
-  },
-  {
-   "name": "townsfolk-henna-head",
-   "group": "townsfolk",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "townsfolk-henna-head__0",
-     "triangles": 220,
-     "min": [
-      -0.27,
-      0.02,
-      -0.31
-     ],
-     "max": [
-      0.27,
-      0.9,
-      0.32
-     ],
-     "lights": [],
-     "feet": [
-      -0.27,
-      -0.31,
-      0.27,
-      0.32
-     ]
-    }
-   ]
-  },
-  {
-   "name": "townsfolk-leopold",
-   "group": "townsfolk",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "townsfolk-leopold__0",
-     "triangles": 212,
-     "min": [
-      -0.525,
-      0.0,
-      -0.19
-     ],
-     "max": [
-      0.68,
-      1.264,
-      0.619
-     ],
-     "lights": [],
-     "feet": [
-      -0.525,
-      -0.19,
-      0.68,
-      0.619
-     ]
-    }
-   ]
-  },
-  {
-   "name": "townsfolk-leopold-head",
-   "group": "townsfolk",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "townsfolk-leopold-head__0",
-     "triangles": 144,
-     "min": [
-      -0.46,
-      -0.04,
-      -0.453
-     ],
-     "max": [
-      0.432,
-      0.68,
-      0.453
-     ],
-     "lights": [],
-     "feet": [
-      -0.46,
-      -0.453,
-      0.432,
-      0.453
-     ]
-    }
-   ]
-  },
-  {
-   "name": "townsfolk-cosima",
-   "group": "townsfolk",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "townsfolk-cosima__0",
-     "triangles": 244,
-     "min": [
-      -0.41,
-      0.0,
-      -0.273
-     ],
-     "max": [
-      0.585,
-      1.307,
-      0.655
-     ],
-     "lights": [],
-     "feet": [
-      -0.41,
-      -0.273,
-      0.585,
-      0.655
-     ]
-    }
-   ]
-  },
-  {
-   "name": "townsfolk-cosima-head",
-   "group": "townsfolk",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "townsfolk-cosima-head__0",
-     "triangles": 144,
-     "min": [
-      -0.29,
-      -0.06,
-      -0.34
-     ],
-     "max": [
-      0.29,
-      0.54,
-      0.23
-     ],
-     "lights": [],
-     "feet": [
-      -0.29,
-      -0.34,
-      0.29,
-      0.23
      ]
     }
    ]

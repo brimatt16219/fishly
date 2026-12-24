@@ -298,6 +298,8 @@ Counted by the one who built it, as it stands with its first step of four. **Bol
 
 Rows 2, 11, 13 and 17 are one reader's count.
 
+**What it costs,** measured alone in Chrome at 1280 by 800 on 2026-12-24 with `fishly.measure`, which is rough: the Tangle, its densest part, takes 4.1 to 7.0 ms a frame at high quality, 2.3 to 3.1 at medium and 1.4 to 2.1 at low; the Boot of Frostspire 2.2 to 2.9, 1.7 to 3.7 and about 1; the quay of Lanternquay 3.2 to 3.4, 1.8 and 1.3 to 1.9. The longest step of building it as a boat comes near at 11 m/s is 9.4 ms, and 4.6 the second time. One frame of that first approach took 92 ms.
+
 ### For the four areas to come
 
 - **Stormcrown:** the apron and the one black cloud are the place. The camera never sees the sky, so the cloud must be a **shadow with an edge** on the sea that one sails under.

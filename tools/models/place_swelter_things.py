@@ -98,8 +98,9 @@ def great_leaf_veins(m, v):
     """What of the leaf is always there: its veins. The lamps hang from them."""
     at = lambda x, z, up=0.2: (x, leaf_high(x, z) + up, z)
     tip = leaf_edge(0.5)
-    spine = [(0, -LEAF["halfZ"] * 0.6), (0, -5), (0, 4), (0, 13), tip]
-    limb(m, [(*at(x, z), r) for (x, z), r in zip(spine, (0.34, 0.3, 0.24, 0.16, 0.05))], "steamVein", 5)
+    spine = [(0, -LEAF["halfZ"] * 0.5), (0, -5), (0, 4), (0, 13), tip]
+    # It goes on where the stalk ends.
+    limb(m, [(-0.2, 2.05, -12.8, 0.37)] + [(*at(x, z), r) for (x, z), r in zip(spine, (0.34, 0.3, 0.24, 0.16, 0.05))], "steamVein", 5)
     for side in (-1, 1):
         for z0, t, bend in VEINS:
             (ex, ez), mid = _vein(side, z0, t, bend)
