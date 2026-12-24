@@ -233,7 +233,7 @@ export class SettingsPanel {
       plain('The rules', () => this.actions.rules()),
     );
     const motion = document.createElement('h2');
-    motion.textContent = 'Flashing and motion';
+    motion.textContent = 'Motion and light';
     const calm = document.createElement('p');
     calm.className = 'about';
     calm.textContent = CALM_WORDS;

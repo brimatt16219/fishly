@@ -446,6 +446,8 @@ const DEEP_BELL_AFTER = 2;
 const WAKE_SECONDS = 0.9;
 /** And on a step down or up between the pond and the Room Below. */
 const STEP_SECONDS = 0.7;
+/** As long as a server takes to start anew, and a little more. */
+const ADRIFT_SECONDS = 12;
 /** How much of a stride is left to somebody going softly, and seconds they are told of it. */
 const SOFTLY = 0.5;
 const SOFTLY_NOTE_SECONDS = 6;
@@ -4353,11 +4355,17 @@ async function start(): Promise<void> {
   const landAt = (x: number, z: number): void => {
     hopTo.set(x, landHeight(x, z), z);
   };
-  /** The connection is gone, and every boat with it. The room starts everyone at the quay. */
+  /** Until this page second whoever was on a deck waits in the dark for the room to have them back. */
+  let adriftUntil: number | undefined;
+  /**
+   * The connection is gone, and every boat with it. A room that is back soon has the player on
+   * their own again; if none is, they are put ashore at the old quay.
+   */
   const abandonShip = (): void => {
     if (crew.aboard) {
-      hop.start(player.position);
-      landAt(2, 12);
+      adriftUntil = seconds + ADRIFT_SECONDS;
+      wakesAt = adriftUntil;
+      fade.classList.add('dark');
     }
     crew.leave();
     boats.cutAway(undefined);
@@ -4592,6 +4600,10 @@ async function start(): Promise<void> {
     corrected: (move) => {
       const was = crew.aboard?.ownerId;
       crew.placed(move);
+      if (adriftUntil !== undefined) {
+        adriftUntil = undefined;
+        wakesAt = seconds + STEP_SECONDS;
+      }
       if (was !== move.aboard) {
         hop.start(player.position);
         boats.cutAway(move.aboard);
@@ -6711,6 +6723,10 @@ async function start(): Promise<void> {
       (!bellowsHere || world?.standing.includes('bellows')) &&
       (!inRoom || world?.standing.includes(inRoom.room.id)) &&
       !insides?.isWaiting(seconds);
+    if (adriftUntil !== undefined && seconds >= adriftUntil) {
+      adriftUntil = undefined;
+      player.position.set(2, landHeight(2, 12), 12);
+    }
     if (canSee && seconds >= wakesAt && !wasBelow) fade.classList.remove('dark');
     altarDesk.update(indoors?.ready === true && !fade.classList.contains('dark'));
     // A fish still coming in is seen before what it counted for is told.
