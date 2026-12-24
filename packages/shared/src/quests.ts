@@ -47,7 +47,7 @@ export interface QuestStanding {
   level: number;
   visited: readonly string[];
   records: readonly QuestRecord[];
-  /** The rods they own, by id. The deed for one of those is not asked of them. */
+  /** The rods they own, by id. The deed for one of those is not asked of them, and an exam only with it. */
   rods?: readonly string[];
 }
 
@@ -75,6 +75,7 @@ export function mayTake(
   // A crew deals out its own.
   if (quest.kind === 'job' || recordOf(records, quest.id)) return false;
   if (quest.opens !== undefined && rods.includes(quest.opens)) return false;
+  if (quest.exams !== undefined && !rods.includes(quest.exams)) return false;
   const { needs } = quest;
   if (needs?.level !== undefined && level < needs.level) return false;
   if (needs?.visited !== undefined && !visited.includes(needs.visited)) return false;
@@ -109,7 +110,13 @@ export function whereNow<P extends Pick<Townsperson, 'x' | 'y' | 'z' | 'turn' | 
 }
 
 /** The kinds of quest that may be given up. The tale of a place, and the long riddle, only wait. */
-const GIVEN_UP_KINDS: ReadonlySet<Quest['kind']> = new Set(['errand', 'chain', 'deed', 'job']);
+const GIVEN_UP_KINDS: ReadonlySet<Quest['kind']> = new Set([
+  'errand',
+  'chain',
+  'deed',
+  'exam',
+  'job',
+]);
 
 /**
  * Whether a player may give a quest up, to begin it again another time. Not
@@ -281,6 +288,8 @@ export type QuestEvent =
     }
   /** Talked somebody round, or named whoever it was. The room has judged it (`persuade.ts`). */
   | { type: 'persuaded'; person: string }
+  /** A paper fish brought in under the rule of its trial. The room has played it again (`trial.ts`). */
+  | { type: 'passed'; person: string }
   /** Time going by, here or away: the room's clock, and how long one of the game's days is, in milliseconds. */
   | { type: 'clock'; now: number; day: number };
 
@@ -352,6 +361,8 @@ function taskAfter(
         : undefined;
     case 'persuade':
       return event.type === 'persuaded' && event.person === task.person ? 'done' : undefined;
+    case 'trial':
+      return event.type === 'passed' && event.person === task.person ? 'done' : undefined;
     case 'catch':
       if (event.type !== 'landed' || !counts(task, event.fish, event.water, rules)) {
         return undefined;
@@ -503,9 +514,16 @@ export type QuestMatter =
   | { about: 'waiting'; quest: Quest; step: QuestStep; record: QuestRecord };
 
 /** The tasks that are done beside somebody. */
-export type WithPerson = Extract<QuestTask, { by: 'talk' | 'bring' | 'show' | 'persuade' }>;
+export type WithPerson = Extract<
+  QuestTask,
+  { by: 'talk' | 'bring' | 'show' | 'persuade' | 'trial' }
+>;
 export const isWithPerson = (task: QuestTask): task is WithPerson =>
-  task.by === 'talk' || task.by === 'bring' || task.by === 'show' || task.by === 'persuade';
+  task.by === 'talk' ||
+  task.by === 'bring' ||
+  task.by === 'show' ||
+  task.by === 'persuade' ||
+  task.by === 'trial';
 
 export function mattersWith(
   person: string,
@@ -541,6 +559,10 @@ export function mattersWith(
 /** The deed that a rod asks for beside its coins, if it asks for one. */
 export const deedFor = (rodId: string, quests: readonly Quest[]): Quest | undefined =>
   quests.find(({ opens }) => opens === rodId);
+
+/** The main rods that wear a gilded mark, by id: those whose exam is among the quests done. */
+export const gildedRods = (quests: readonly Quest[], done: readonly string[]): string[] =>
+  quests.flatMap(({ id, exams }) => (exams !== undefined && done.includes(id) ? exams : []));
 
 // ---------------------------------------------------------------- puzzles
 
@@ -688,6 +710,8 @@ export type QuestRequest =
   | { type: 'show'; quest: string; part?: string; item: string }
   /** Says something to somebody who has to be talked round, by the answer's id. */
   | { type: 'persuade'; quest: string; answer: string }
+  /** Begins the trial of a quest, or one passed before, once more for nothing. How it ends comes with the fishing (`ServerMessage`). */
+  | { type: 'try'; quest: string }
   /** Says hello: the room notes the day, for what they say the next time. */
   | { type: 'greet'; person: string }
   | { type: 'use'; quest: string; spot: string }
@@ -730,7 +754,11 @@ export type QuestProblem =
   /** The hatch of the Bellows, for whoever has not half of the Caldera's page. */
   | 'page'
   /** A trade is open: nothing is given or paid until it is over. */
-  | 'trading';
+  | 'trading'
+  /** An exam is taken with its own rod in hand. */
+  | 'rod'
+  /** The line is out. */
+  | 'busy';
 
 /** A puzzle as the page shows it. */
 export interface PuzzleView {
@@ -803,6 +831,7 @@ export function readQuestRequest(value: unknown): QuestRequest | undefined {
   const isId = (id: unknown): id is string => typeof id === 'string' && ID.test(id);
   switch (type) {
     case 'take':
+    case 'try':
     case 'giveUp':
       return isId(quest) ? { type, quest } : undefined;
     case 'tell':

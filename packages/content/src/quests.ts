@@ -1,5 +1,6 @@
 import { CALDERA_PUZZLES, CALDERA_QUESTS } from './calderaQuests.ts';
 import { DEEDS } from './deeds.ts';
+import { EXAMS } from './exams.ts';
 import { FROST_PASSAGES, FROST_PUZZLES, FROST_QUESTS, FROST_REQUESTS } from './frostQuests.ts';
 import { CUP_QUESTS } from './insides/coralTale.ts';
 import { EAR_QUESTS } from './insides/emberTale.ts';
@@ -28,6 +29,7 @@ import { ROOM_BELOW, SEA } from './sea.ts';
 import { SWELTER_QUESTS } from './swelterFolk.ts';
 import { SWELTER_MORE_QUESTS, SWELTER_PUZZLES } from './swelterTale.ts';
 import { TOWN_ERRANDS } from './townErrands.ts';
+import { TRIALS } from './trials.ts';
 import type { Passage, Puzzle, Quest, RequestRules } from './types.ts';
 
 // ------------------------------------------------------------ Mistmere Fen
@@ -1111,6 +1113,8 @@ export const QUESTS: readonly Quest[] = [
   ...TOWN_ERRANDS,
   ...LOOKOUT_QUESTS,
   ...DEEDS,
+  ...TRIALS,
+  ...EXAMS,
 ];
 
 /**

@@ -17,6 +17,7 @@ import {
   REEFHEART,
 } from './rodAbilities.ts';
 import { SWELTER_RODS } from './swelterGear.ts';
+import { TRIAL_RODS } from './trials.ts';
 import type { Rod } from './types.ts';
 import { UNDERSOLD_RODS } from './undersoldGear.ts';
 
@@ -333,4 +334,6 @@ export const RODS: readonly Rod[] = [
   },
   // Thawed out in the Ice Larder. For whoever stays out in the cold.
   LONG_THAW,
+  // For passing the trials at the reel of the old towns.
+  ...TRIAL_RODS,
 ];

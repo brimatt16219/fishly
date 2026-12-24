@@ -19,6 +19,7 @@ import {
   RODS,
   TITLES,
   type Townsperson,
+  type TrialTask,
   VARIANTS,
 } from '@fishly/content';
 import {
@@ -36,6 +37,7 @@ import {
   roundOf,
   saidSoFar,
   type Thing,
+  type TrialEnd,
   variantOf,
   type Wish,
   type WithPerson,
@@ -117,6 +119,8 @@ const PROBLEMS: Record<QuestProblem, string> = {
   locked: 'It is locked.',
   page: 'That door is shut to you.',
   trading: 'Finish your trade first.',
+  rod: 'That is done with the rod itself in your hand.',
+  busy: 'Bring your line in first.',
 };
 
 /** Everything that finishing a quest could earn. */
@@ -225,6 +229,11 @@ type Tell = Extract<QuestMatter, { about: 'tell' }>;
 
 type PersuadeTell = Extract<QuestTask, { by: 'persuade' }>;
 
+/** Said of a trial that a slow connection ended, which is nobody's fault. */
+const TOO_LATE = 'The line to the game fell too far behind. That one does not count.';
+/** Said to whoever passes one again. */
+const FOR_NOTHING = 'And that one was for nothing at all.';
+
 /** Whether it is something to tell somebody, with nothing to hand over. */
 const isNews = (matter: QuestMatter): matter is Tell =>
   matter.about === 'tell' && matter.task.by === 'talk' && !matter.task.coins;
@@ -246,6 +255,7 @@ function waitingLines(person: Townsperson, matter: QuestMatter, held: Holding): 
   if (matter.about === 'tell' && matter.task.by === 'persuade') {
     return [...(roundOf(matter.task, matter.record.found)?.says ?? [])];
   }
+  if (matter.about === 'tell' && matter.task.by === 'trial') return [...matter.task.says];
   if (matter.about === 'waiting' || matter.task.by !== 'bring') return lines;
   const { task } = matter;
   const { count } = task;
@@ -262,6 +272,7 @@ function waitingLines(person: Townsperson, matter: QuestMatter, held: Holding): 
 /** What is handed over at the end of a step, if anything is, such as "Hand over 1 coin". */
 function handOver(task: WithPerson): string | undefined {
   if (task.by === 'show') return 'Show a fish';
+  if (task.by === 'trial') return 'Try it at the reel';
   if (task.by === 'bring') return `Hand over ${someFish(task.count, nameOf(task.fish))}`;
   if (task.by !== 'talk' || !task.coins) return undefined;
   return `Hand over ${task.coins.toLocaleString('en-GB')} ${task.coins === 1 ? 'coin' : 'coins'}`;
@@ -459,6 +470,10 @@ class Talk {
       this.show(this.persuadePage(quest, task, saidSoFar(task, record.found)));
       return;
     }
+    if (task.by === 'trial') {
+      this.show(this.trialPage(quest, task));
+      return;
+    }
     if (task.by === 'show') {
       this.pickFish({ quest, task, part });
       return;
@@ -525,6 +540,45 @@ class Talk {
       ],
       closeLabel: 'Not now',
     };
+  }
+
+  /** The rule of a trial, and the way into it. The panel shuts as the reel comes up. */
+  private trialPage(quest: Quest, task: TrialTask, says: readonly string[] = task.says): Page {
+    return {
+      lines: says,
+      choices: [
+        {
+          label: 'Begin',
+          main: true,
+          use: () => this.ask({ type: 'try', quest: quest.id }, () => undefined),
+        },
+      ],
+      closeLabel: 'Not now',
+    };
+  }
+
+  /** A trial with them is over. What passing it brought is in the room's next word. */
+  afterTrial(quest: Quest, task: TrialTask, as: TrialEnd, isDone: boolean): void {
+    if (as !== 'passed') {
+      this.show(this.trialPage(quest, task, [as === 'late' ? TOO_LATE : task.lost, ...task.says]));
+      return;
+    }
+    if (isDone) {
+      this.show({ lines: [...task.lines, FOR_NOTHING] });
+      return;
+    }
+    this.told = quest.id;
+    this.show({ lines: task.lines });
+    this.answer = (message) => this.thanks(quest, task, message);
+  }
+
+  /** Trials passed with them before, which may be tried again for nothing. */
+  private get again(): Choice[] {
+    const { log } = this.options;
+    return log.passedWith(this.person.id).map(({ quest, task }) => ({
+      label: `Again: ${quest.name}`,
+      use: () => this.show(this.trialPage(quest, task)),
+    }));
   }
 
   /** Says it, and waits for what the room makes of it. */
@@ -743,6 +797,7 @@ class Talk {
       use: () => this.bringUp(topic),
     }));
     topics.push(...(this.options.extras?.(this.person) ?? []).map((extra) => this.choiceOf(extra)));
+    topics.push(...this.again);
     if (hasMore) {
       const { lines } = this.person;
       topics.push({ label: 'Tell me again', use: () => this.show({ lines }) });
@@ -823,6 +878,15 @@ export class QuestTalk {
   shut(): void {
     this.talk?.left();
     this.talk = undefined;
+  }
+
+  /** A trial is over: whoever held it says so. */
+  tried(person: Townsperson, quest: Quest, as: TrialEnd): void {
+    const task = quest.steps.find((step) => step.task.by === 'trial')?.task;
+    if (task?.by !== 'trial') return;
+    const isDone = this.options.log.passedWith(person.id).some((one) => one.quest.id === quest.id);
+    this.talk = new Talk(person, this.options);
+    this.talk.afterTrial(quest, task, as, isDone);
   }
 
   /** Opens the panel with what somebody has to say. */

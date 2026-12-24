@@ -3,6 +3,7 @@ import type { Tell } from './bite.ts';
 import type { PlaceChoice } from './placetest/messages.ts';
 import type { TowChoice } from './playtest/messages.ts';
 import type { ReelSetup } from './reel.ts';
+import type { TrialEnd } from './trialRule.ts';
 import type { FishVariant } from './variants.ts';
 import type { FishSize } from './weight.ts';
 
@@ -96,8 +97,8 @@ export type ServerMessage =
    */
   | { type: 'bite'; tell: Tell; rarity?: RarityId }
   | { type: 'missed' }
-  /** The fight begins. `path` is the fish marker's first steps. */
-  | { type: 'fight'; setup: ReelSetup; path: number[] }
+  /** The fight begins. `path` is the fish marker's first steps. `trial`: it is that of this quest, with no line out. */
+  | { type: 'fight'; setup: ReelSetup; path: number[]; trial?: string }
   /** More of the fish marker's path, starting at step `from`. */
   | { type: 'path'; from: number; path: number[] }
   | { type: 'result'; outcome: 'landed'; fish: CaughtFish; standing: Standing }
@@ -107,6 +108,8 @@ export type ServerMessage =
   | { type: 'standing'; standing: Standing }
   /** `late`: the player's reel presses arrived too long after they were due. */
   | { type: 'result'; outcome: 'escaped'; late?: true }
+  /** How the trial of a quest ended. What passing it brings comes with the quests. */
+  | { type: 'trial'; quest: string; as: TrialEnd }
   | { type: 'equipped'; rodId: string }
   /** What a rod remembers now: as it is taken up, and whenever that changes. */
   | { type: 'kept'; rodId: string; kept: RodKept };

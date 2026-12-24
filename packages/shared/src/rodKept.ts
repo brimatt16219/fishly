@@ -46,8 +46,9 @@ export const remembers = ({
   leaves,
   sprouts,
   chill,
+  cup,
 }: GearGives = {}): boolean =>
-  [hearts, falls, grows, helper, leaves, sprouts, chill].some((one) => one !== undefined);
+  [hearts, falls, grows, helper, leaves, sprouts, chill, cup].some((one) => one !== undefined);
 
 /** Clean catches it takes for what a rod's count is of: a helper, or something left in the water. */
 export const turnsNeeded = ({ helper, leaves }: GearGives): number | undefined =>
@@ -71,7 +72,10 @@ export function keptAfterCatch(
   // What the cold has done to a rod is not a matter of catches.
   if (gives.chill) return { kept: { ...kept, hearts: saved, falls: 0 }, due: false };
   const turns = every === undefined ? 0 : Math.min(every, kept.turns + (clean ? 1 : 0));
-  const after = { ...kept, hearts: saved, falls: 0, turns };
+  const { cup } = gives;
+  // It is drunk with the first fish that comes up after it was full.
+  const meals = cup && kept.meals >= cup.fish ? 0 : kept.meals;
+  const after = { ...kept, hearts: saved, falls: 0, turns, meals };
   if (!sprouts || fish === undefined) return { kept: after, due: turns === every };
   // A kind that has just been takes every leaf along, and is the first of the next.
   const before = kept.kinds ?? [];
@@ -116,6 +120,14 @@ export function rodGrowth(
   return { step, ...(name && { name }), ...(next !== undefined && { next: next - meals }) };
 }
 
+/** Whether a rod takes fish out of the bag at all: to grow, or to be filled. */
+export const eats = ({ grows, cup }: GearGives): boolean =>
+  grows !== undefined || cup !== undefined;
+
+/** Whether it would take one more after so many. */
+export const isHungry = (gives: GearGives, meals: number): boolean =>
+  gives.cup ? meals < gives.cup.fish : rodGrowth(gives, meals).next !== undefined;
+
 export const nothingKept = (): RodKept => ({ ...NOTHING_KEPT });
 
 /** From a page: give the rod in hand a fish out of the bag, by its item id. */
@@ -138,7 +150,7 @@ export interface LeftView {
 }
 
 export type RodMessage =
-  | { type: 'fed'; rodId: string; meals: number; grew?: string }
+  | { type: 'fed'; rodId: string; meals: number; grew?: string; full?: true }
   | { type: 'refused'; problem: RodProblem }
   /** All that lies in the water now, on joining and whenever something is left. */
   | { type: 'left'; all: LeftView[] };

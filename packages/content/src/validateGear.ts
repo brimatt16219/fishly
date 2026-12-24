@@ -100,7 +100,20 @@ export function checkGives(
 /** What a rod can do of its own in the fight and after it. Each stays small: help, never a fight that wins itself. */
 function checkAbility(
   entry: Entry,
-  { beat, heat, hearts, falls, helper, byBait, grows, leaves, lends, sprouts, chill }: GearGives,
+  {
+    beat,
+    heat,
+    hearts,
+    falls,
+    helper,
+    byBait,
+    grows,
+    leaves,
+    lends,
+    sprouts,
+    chill,
+    cup,
+  }: GearGives,
   content: Pick<Content, 'variants' | 'areas'>,
 ): void {
   const coats = content.variants.coats.map(({ id }) => id);
@@ -108,7 +121,13 @@ function checkAbility(
     entry.range('gives.beat.every', beat.every, 1.5, 6);
     entry.range('gives.beat.window', beat.window, 0.08, 0.25);
     // Whoever never misses one is through a fight a third sooner, and no more.
-    entry.range('gives.beat.seconds', beat.seconds, 0.2, beat.every / 2);
+    if (beat.once) {
+      entry.range('gives.beat.seconds', beat.seconds, 0, 1);
+      entry.range('gives.beat.sleeps', beat.sleeps ?? 0, 1, 4);
+    } else {
+      entry.range('gives.beat.seconds', beat.seconds, 0.2, beat.every / 2);
+      if (beat.sleeps) entry.fail('only a beat that comes once may send a fish to sleep.');
+    }
   }
   if (heat) {
     entry.range('gives.heat.seconds', heat.seconds, 1, 6);
@@ -130,6 +149,11 @@ function checkAbility(
   if (sprouts) {
     entry.range('gives.sprouts.lure', sprouts.lure, 1, 12);
     entry.whole('gives.sprouts.most', sprouts.most, 2, 8);
+  }
+  if (cup) {
+    entry.whole('gives.cup.fish', cup.fish, 2, 12);
+    entry.range('gives.cup.heavier', cup.heavier, 1.2, 3);
+    if (grows) entry.fail('a cup cannot grow as well: both count its meals.');
   }
   if (falls) {
     entry.whole('gives.falls.most', falls.most, 1, 5);
@@ -160,12 +184,14 @@ function checkAbility(
     }
   }
   if (leaves) {
-    entry.whole('gives.leaves.every', leaves.every, 2, 20);
+    entry.whole('gives.leaves.every', leaves.every, 1, 20);
     entry.range('gives.leaves.seconds', leaves.seconds, 20, 180);
     entry.range('gives.leaves.radius', leaves.radius, 1.5, 6);
     entry.range('gives.leaves.wait', leaves.wait, 0.7, 0.95);
-    entry.oneOf('gives.leaves.coat.id', leaves.coat.id, coats);
-    entry.range('gives.leaves.coat.chance', leaves.coat.chance, 0.01, 0.1);
+    if (leaves.coat) {
+      entry.oneOf('gives.leaves.coat.id', leaves.coat.id, coats);
+      entry.range('gives.leaves.coat.chance', leaves.coat.chance, 0.01, 0.1);
+    }
   }
 }
 

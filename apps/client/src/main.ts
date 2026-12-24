@@ -119,6 +119,7 @@ import {
   fishName,
   freeHooks,
   GUIDE_FINISHED,
+  gildedRods,
   goalLine,
   guideStep,
   HALL_AT,
@@ -381,7 +382,7 @@ import { ChartPanel } from './ui/ChartPanel';
 import { ChatPanel } from './ui/ChatPanel';
 import { type AlsoLine, cameWith, pictureOf, smallIcon } from './ui/cameWith';
 import { cellMark } from './ui/cellPictures';
-import { FishingHud } from './ui/FishingHud';
+import { FishingHud, type ReelPicture } from './ui/FishingHud';
 import { forecastElement, forecastLines } from './ui/forecast';
 import { setFrames } from './ui/frames';
 import { GuideBar } from './ui/GuideBar';
@@ -399,7 +400,7 @@ import { PET_PICTURE, PetPanel } from './ui/PetPanel';
 import { isRelic, stockList } from './ui/pouchWords';
 import { goalWords, QuestPanel } from './ui/QuestPanel';
 import { caughtA, RAINBOW, RARITY_COLORS, rarityNamed, rarityOfFish } from './ui/rarity';
-import { type BeatMark, beatMark, type Pips, pipsOf } from './ui/rodAbility';
+import { beatMark, pipsOf } from './ui/rodAbility';
 import { SampleMenu } from './ui/SampleMenu';
 import { placesAhead, raftsAhead, SeaMarks, walkerAhead } from './ui/SeaMarks';
 import { type QualityChoice, SettingsPanel } from './ui/SettingsPanel';
@@ -407,6 +408,7 @@ import { minutesWords, ShrinePanel } from './ui/ShrinePanel';
 import { type Entry, SignIn } from './ui/SignIn';
 import { readSettings, SETTINGS_STORE, type Settings, settingsText } from './ui/settings';
 import { TopBar } from './ui/TopBar';
+import { trialMarks } from './ui/trialMarks';
 import { VisitPanel } from './ui/VisitPanel';
 import { WhisperPanel } from './ui/WhisperPanel';
 import { isShopWare, WARE_TABS, wareWords } from './ui/wareWords';
@@ -622,6 +624,8 @@ const QUEST_PROBLEMS: Record<QuestProblem, string> = {
   locked: HOLD_RULES.locked,
   page: BREATH.locked,
   trading: 'Finish your trade first.',
+  rod: 'That is done with the rod itself in your hand.',
+  busy: 'Bring your line in first.',
 };
 
 /** How near the player likes the view, in steps from the usual one. */
@@ -2133,7 +2137,8 @@ async function start(): Promise<void> {
   };
   let standingText = '';
   /** What the rod in hand does in a fight, as the reel bar shows it. */
-  const abilityMarks = (reel: Reel): { beat?: BeatMark; pips?: Pips } => {
+  const abilityMarks = (reel: Reel): Partial<ReelPicture> => {
+    if (reel.setup.trial) return trialMarks(reel);
     const beat = beatMark(reel.state, reel.setup);
     const pips = pipsOf(RODS.find(({ id }) => id === loop.rodId)?.gives, loop.kept, reel);
     return { ...(beat && { beat }), ...(pips && { pips }) };
@@ -2704,6 +2709,11 @@ async function start(): Promise<void> {
     equip: (rodId) => loop.equip(rodId),
     rodInUse: () => loop.rodId,
     rodKept: () => loop.kept,
+    gilded: () =>
+      gildedRods(
+        QUESTS,
+        questLog.done().map(({ id }) => id),
+      ),
     feedRod: (fish) => link.askRod({ type: 'feed', fish }),
     level: () => shownLevel ?? 1,
     book: () => bookPanel.records,
@@ -6001,6 +6011,23 @@ async function start(): Promise<void> {
         character.startReel();
       },
       pullIn: () => bringLineIn(false),
+      trying: (id) => {
+        noticePanel.close();
+        sound.play('hook');
+        character.startReel();
+        const quest = QUESTS.find((one) => one.id === id);
+        const step = quest?.steps.find(({ task }) => task.by === 'trial');
+        if (step) say(step.goal, 6);
+      },
+      tried: (id, as) => {
+        character.finishFishing();
+        sound.play(as === 'passed' ? 'landed' : 'escape');
+        const quest = QUESTS.find((one) => one.id === id);
+        const task = quest?.steps.find((step) => step.task.by === 'trial')?.task;
+        const person =
+          task?.by === 'trial' && TOWNSFOLK.people.find((one) => one.id === task.person);
+        if (quest && person) questTalk.tried(person, quest, as);
+      },
       escaped: () => {
         sound.play('escape');
         crewSide.remark('lost');

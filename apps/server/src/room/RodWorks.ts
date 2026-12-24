@@ -1,5 +1,7 @@
 import type { GearGives, RodKept } from '@fishly/content';
 import {
+  eats,
+  isHungry,
   type LeftView,
   newQuest,
   nothingKept,
@@ -89,12 +91,13 @@ export class RodWorks {
     if (this.room.isTrading(seat)) return 'trading';
     if (!seat.host.idle) return 'busy';
     const { id: rodId, gives } = seat.host.rodInHand;
-    if (!gives?.grows) return 'rod';
+    if (!gives || !eats(gives)) return 'rod';
     const before = this.of(seat.id, rodId);
     const grown = rodGrowth(gives, before.meals);
-    if (grown.next === undefined) return 'full';
+    if (!isHungry(gives, before.meals)) return 'full';
     const fish = seat.bag.fishOf(itemId);
-    if (!fish || fish.coat !== gives.grows.coat) return 'fish';
+    // A cup takes plain fish, and one that grows only those in its coat.
+    if (!fish || fish.coat !== gives.grows?.coat) return 'fish';
     if (fish.favourite || fish.shiny || fish.blessed) return 'kept';
     const meals = before.meals + 1;
     const record = this.put(seat.id, rodId, { ...before, meals });
@@ -109,6 +112,7 @@ export class RodWorks {
       rodId,
       meals,
       ...(now.step > grown.step && now.name && { grew: now.name }),
+      ...(gives.cup && meals >= gives.cup.fish && { full: true }),
     });
     return undefined;
   }

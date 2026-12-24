@@ -39,10 +39,12 @@ export function baitClassOf({ coat, coats, stats }: Bait): BaitClass {
 /** All that one piece gives with this bait on the hook and so many meals in it, its own first. */
 export function givesNow(gives: GearGives, bait?: Bait, meals = 0): GearGives[] {
   const grown = gives.grows?.steps.filter((step) => step.meals <= meals) ?? [];
+  const { cup } = gives;
   return [
     gives,
     ...(gives.byBait && bait ? [gives.byBait[baitClassOf(bait)]] : []),
     ...grown.map((step) => step.gives),
+    ...(cup && meals >= cup.fish ? [{ heavier: cup.heavier }] : []),
   ];
 }
 

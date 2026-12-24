@@ -86,6 +86,7 @@ import { checkTiers, checkWonders } from './validateTiers.ts';
 import { checkTowns } from './validateTown.ts';
 import { checkTrade } from './validateTrade.ts';
 import { checkTravels } from './validateTravels.ts';
+import { checkExams, checkTrial } from './validateTrials.ts';
 import { checkWander } from './validateWander.ts';
 import { checkWares } from './validateWares.ts';
 
@@ -125,6 +126,7 @@ export function validate(content: Content): string[] {
   checkGuide(content, problems);
   checkQuests(content, problems);
   checkDeeds(content, problems);
+  checkExams(content, problems);
   checkMaps(content, problems);
   checkSea(content, problems);
   checkLava(content, problems);
@@ -2275,6 +2277,9 @@ function checkQuests(content: Content, problems: string[]): void {
       case 'pour':
         entry.whole('the jugs of a pour', task.water, 2, content.pour.whole);
         break;
+      case 'trial':
+        checkTrial(entry, task, content);
+        break;
       case 'solve':
         if (!puzzles.some(({ id }) => id === task.puzzle)) {
           entry.fail(`${show(task.puzzle)} is not a puzzle.`);
@@ -2371,7 +2376,11 @@ function checkQuests(content: Content, problems: string[]): void {
     const last = quest.steps.at(-1)?.task;
     // A riddle keeps to itself where it ends.
     const beside =
-      last?.by === 'talk' || last?.by === 'bring' || last?.by === 'show' || last?.by === 'persuade';
+      last?.by === 'talk' ||
+      last?.by === 'bring' ||
+      last?.by === 'show' ||
+      last?.by === 'persuade' ||
+      last?.by === 'trial';
     if (!beside && quest.kind !== 'riddle') {
       entry.fail('its last step must end beside a person, who gives the prize.');
     }
@@ -2390,7 +2399,8 @@ function checkQuests(content: Content, problems: string[]): void {
         (task.by === 'talk' ||
           task.by === 'bring' ||
           task.by === 'show' ||
-          task.by === 'persuade') &&
+          task.by === 'persuade' ||
+          task.by === 'trial') &&
         task.person === quest.giver;
       if (!endsHere && step.waiting === undefined) {
         entry.fail(`step ${at + 1} must say what the giver answers meanwhile.`);

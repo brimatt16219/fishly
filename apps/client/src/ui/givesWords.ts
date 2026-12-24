@@ -126,7 +126,12 @@ const WORDS: Words = {
   parts: (times) => [`Parts ${often(times)}`],
   outOfHours: (times) => [`Fish out of their hour or season bite ${percent(times - 1)} more often`],
   shoal: (times) => [`In a shoal, fish bite in ${percent(times)} of the time`],
-  beat: () => ['Press the second key as it rocks, on a fish, and it comes nearer'],
+  beat: ({ once, sleeps }) =>
+    once
+      ? [
+          `Once in a fight a hammer comes down. Press the second key as it strikes, and the fish sleeps for ${sleeps} s`,
+        ]
+      : ['Press the second key as it rocks, on a fish, and it comes nearer'],
   heat: ({ most, fill }) => [
     `Stay on a fish and it tires up to ${percent(most * fill)} faster, till you slip`,
   ],
@@ -150,9 +155,12 @@ const WORDS: Words = {
   ],
   grows: ({ coat }) => [`Feed it ${coatName(coat)} fish and it grows`],
   leaves: ({ every, seconds, coat }) => [
-    `Every ${every} clean catches it leaves its light in the water for ${seconds} s`,
-    `In it fish bite sooner for all, and some are ${coatName(coat.id)}`,
+    every === 1
+      ? `Each clean catch leaves its light in the water for ${seconds} s`
+      : `Every ${every} clean catches it leaves its light in the water for ${seconds} s`,
+    `In it fish bite sooner for all${coat ? `, and some are ${coatName(coat.id)}` : ''}`,
   ],
+  cup: ({ fish }) => [`Feed it ${fish} plain fish, and the next one comes up heavy`],
   stir: (times) => [`Stirs bosses ${times === 2 ? 'twice as fast' : `x${times}`}`],
 };
 

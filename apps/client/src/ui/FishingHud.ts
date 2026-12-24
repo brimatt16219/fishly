@@ -79,6 +79,9 @@ export interface ReelPicture {
   frostIsLight?: boolean;
   /** With a rod that has a beat: the marks that close in on the fish. */
   beat?: BeatMark;
+  /** At a trial: the bar is not to be seen now, and where its right end may not go past. */
+  hidden?: boolean;
+  limit?: number;
   /** What the rod counts, in a row under the bar. */
   pips?: Pips;
 }
@@ -101,13 +104,22 @@ export function drawReel(width: number, picture: ReelPicture, inks = PLAIN_INKS)
   const barWide = Math.max(3, Math.round(picture.barWidth * room));
   const barLeft = 2 + Math.round((picture.bar - picture.barWidth / 2) * room);
   const left = Math.min(Math.max(barLeft, 2), 2 + room - barWide);
-  fill(sprite, left, top + 2, barWide, TRACK_HEIGHT - 4, picture.inside ? lit : rest);
-  if (picture.inside) weaveOver(sprite, inks, left, top + 2, barWide, TRACK_HEIGHT - 4);
-  // Bright ends, so the bar's reach reads without colour.
-  fill(sprite, left, top + 2, 1, TRACK_HEIGHT - 4, CREAM);
-  fill(sprite, left + barWide - 1, top + 2, 1, TRACK_HEIGHT - 4, CREAM);
+  const isOn = picture.inside && !picture.hidden;
+  if (!picture.hidden) {
+    fill(sprite, left, top + 2, barWide, TRACK_HEIGHT - 4, isOn ? lit : rest);
+    if (isOn) weaveOver(sprite, inks, left, top + 2, barWide, TRACK_HEIGHT - 4);
+    // Bright ends, so the bar's reach reads without colour.
+    fill(sprite, left, top + 2, 1, TRACK_HEIGHT - 4, CREAM);
+    fill(sprite, left + barWide - 1, top + 2, 1, TRACK_HEIGHT - 4, CREAM);
+  }
+  if (picture.limit !== undefined) {
+    // A post that the bar's right end keeps to the left of.
+    const post = 2 + Math.round(picture.limit * room);
+    fill(sprite, post, top + 1, 3, TRACK_HEIGHT - 2, DARK);
+    fill(sprite, post + 1, top + 1, 1, TRACK_HEIGHT - 2, GOLD);
+  }
 
-  const plain = picture.inside ? DARK : mark;
+  const plain = isOn ? DARK : mark;
   const fish = shape(picture.inTheAir ? LANDING : inks.fish, picture.held ? CREAM : plain);
   const fishWide = fish.width;
   const centre = 2 + Math.round(Math.min(1, Math.max(0, picture.fish)) * (room - 1));
@@ -375,6 +387,8 @@ export class FishingHud {
       picture.inTheAir === true,
       picture.struck === true,
       picture.held === true,
+      picture.hidden === true,
+      picture.limit,
       Math.ceil((picture.frost ?? 0) * TRACK_HEIGHT),
       picture.beat ? `${picture.beat.apart}${picture.beat.isNow}` : '',
       picture.pips ? `${picture.pips.lit}/${picture.pips.of}` : '',

@@ -103,9 +103,10 @@ export interface GearGives {
   /**
    * A beat in the fight, `every` so many seconds. A press of the second button at that
    * moment, give or take `window`, with the bar on the fish, pulls it in as far as so many
-   * `seconds` on it would. A press before that moment costs the beat, and no more.
+   * `seconds` on it would. A press before that moment costs the beat, and no more. With `once`
+   * it comes a single time in a fight, and the fish `sleeps` for so many seconds after it.
    */
-  beat?: { every: number; window: number; seconds: number };
+  beat?: { every: number; window: number; seconds: number; once?: true; sleeps?: number };
   /**
    * The longer the bar stays on the fish the faster it tires: `fill` more for every so many
    * `seconds`, up to `most` times. One slip and it starts again.
@@ -127,6 +128,8 @@ export interface GearGives {
   chill?: { seconds: number; most: number; each: StatChange };
   /** It eats fish that wear a coat, and grows with so many `meals` of them: all that it has come to counts. */
   grows?: { coat: string; steps: readonly { meals: number; name: string; gives: GearGives }[] };
+  /** Fed so many plain `fish` it is full, and the next catch comes `heavier`. Then it is empty again. */
+  cup?: { fish: number; heavier: number };
   /**
    * Every so many clean catches it leaves something in the water where the fish was, for so
    * many seconds: whoever fishes there, the player or anybody, waits less and may get the coat.
@@ -136,7 +139,7 @@ export interface GearGives {
     seconds: number;
     radius: number;
     wait: number;
-    coat: { id: string; chance: number };
+    coat?: { id: string; chance: number };
   };
 }
 
@@ -152,7 +155,7 @@ export interface RodKept {
   hearts: number;
   /** Fish in a row that got away. */
   falls: number;
-  /** Fish it has eaten. */
+  /** Fish it has eaten. For one that is a cup, since it was last empty. */
   meals: number;
   /** Clean catches since the helper last came, or since it last left something in the water. */
   turns: number;

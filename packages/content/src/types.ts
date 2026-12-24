@@ -56,6 +56,7 @@ import type { TempleRules } from './templeTypes.ts';
 import type { Follower, Inn, Knower, Walker } from './townTypes.ts';
 import type { RaftmarketRules, StopclockRules, WeighhouseRules } from './tradeTypes.ts';
 import type { TravelRules } from './travellers.ts';
+import type { TrialTask } from './trialTypes.ts';
 import type { ArchesRules, DawdlerRules } from './wanderTypes.ts';
 
 export type * from './billTypes.ts';
@@ -73,6 +74,7 @@ export type * from './postTypes.ts';
 export type * from './swelterTypes.ts';
 export type * from './templeTypes.ts';
 export type * from './tradeTypes.ts';
+export type * from './trialTypes.ts';
 export type * from './wanderTypes.ts';
 
 export const RARITY_IDS = [
@@ -2077,10 +2079,11 @@ export interface GuideRules {
 /**
  * An errand is one small favour, a chain several steps for one prize, a main
  * quest the tale of a place, a riddle the long one across every island, and a
- * deed the small adventure that a main rod asks for (`deeds.ts`). A job is one of a crew's,
+ * deed the small adventure that a main rod asks for (`deeds.ts`). An exam is three small
+ * tasks for whoever has a main rod, and gilds it (`exams.ts`). A job is one of a crew's,
  * which is never in the list of quests and may come again (`crewTypes.ts`).
  */
-export const QUEST_KINDS = ['errand', 'chain', 'main', 'riddle', 'deed', 'job'] as const;
+export const QUEST_KINDS = ['errand', 'chain', 'main', 'riddle', 'deed', 'exam', 'job'] as const;
 export type QuestKind = (typeof QUEST_KINDS)[number];
 
 /** Somewhere a quest leads: a spot in the world, with the height of the ground there. */
@@ -2221,6 +2224,8 @@ export type QuestTask =
       /** What there is to see there. Without one, the words must not speak of any. */
       sight?: QuestSight;
     }
+  /** Bring in a fish of paper under one rule, as often as one likes (`trialTypes.ts`). */
+  | TrialTask
   | { by: 'solve'; puzzle: string }
   /** Cast something somewhere: a letter, into the net beside another rock. The spot is in water. */
   | { by: 'post'; x: number; z: number; reach: number }
@@ -2361,6 +2366,8 @@ export interface Quest {
    */
   opens?: string;
   stands?: Omit<QuestSpot, 'id'> & { lean?: number };
+  /** For an exam: the main rod it is of. Only whoever has the rod is asked, and nothing hangs on it but a gilded mark. */
+  exams?: string;
   /** What stands in the world from then on, for whoever has finished it. */
   leaves?: readonly (QuestSpot & { model: string; variant?: number })[];
 }

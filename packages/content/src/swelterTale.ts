@@ -2,6 +2,7 @@ import { inRoom } from './insides/index.ts';
 import { TEMPLE_FLOOR } from './insides/swelterInsides.ts';
 import { onSwelter } from './places/swelter/at.ts';
 import { LEVEL } from './places/swelter/shape.ts';
+import { PAPER_WAYS } from './trials.ts';
 import type { HiddenPlace, Puzzle, Quest, Title, Townsperson } from './types.ts';
 
 /**
@@ -776,10 +777,29 @@ export const SWELTER_MORE_QUESTS: readonly Quest[] = [
     soon: 'There is something I should like to hear a rod do. Yours is not quite old enough yet. Nor are you.',
     ask: [
       'When it rains the drops drum on the rod, and everybody grips it, and thinks that it is a fish.',
-      'I want to hear somebody let it drum. Three fish out of the river while it is up, each of them landed cleanly.',
-      'The bar on the fish from the first to the last, whatever the rain says. I shall be listening from here.',
+      'I want to hear somebody let it drum. First here, with a paper fish. I am the rain. Try as often as you like.',
+      'Then three out of the river while it is up, each of them landed cleanly. I shall be listening from here.',
     ],
     steps: [
+      {
+        goal: 'Hold the bar still each time it drums',
+        task: {
+          by: 'trial',
+          person: 'calliope',
+          rule: { by: 'still', seconds: 2, within: 0.1 },
+          lands: 16,
+          path: PAPER_WAYS.BETWEEN_DRUMS,
+          says: [
+            'I shake this, and that is the rain. While it drums, your bar stays where it was. When it stops, find the fish.',
+            'It will not run while it rains. They do not. They are listening as well.',
+          ],
+          lost: 'That was a grip. I heard it. Loosely. It is only weather.',
+          lines: [
+            'Oh, that was nice. That was very nearly nobody.',
+            'Now with the real thing. Wait for the rain, and go down to the river while it is up.',
+          ],
+        },
+      },
       {
         goal: 'Land three fish cleanly in the risen river',
         waiting:

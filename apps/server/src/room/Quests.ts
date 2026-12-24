@@ -5,6 +5,7 @@ import type {
   Quest,
   Requester,
   TimeOfDay,
+  TrialTask,
   Weather,
 } from '@fishly/content';
 import type { Content } from '@fishly/content/secret';
@@ -280,6 +281,20 @@ export class Quests {
     const open = at ? toDo(at.step, at.record) : [];
     const task = open.find(({ part }) => part?.id === partId)?.task;
     return task && isWithPerson(task) ? task : undefined;
+  }
+
+  /**
+   * The trial of a quest that a player may try now: the one in hand, for which something
+   * `hangs` on it, or one they have passed before, for nothing.
+   */
+  trialOf(questId: string): { task: TrialTask; hangs: boolean } | undefined {
+    const quest = this.questOf(questId);
+    const record = this.records.get(questId);
+    if (!quest || !record) return undefined;
+    const at = quest.steps.findIndex(({ task }) => task.by === 'trial');
+    const task = quest.steps[at]?.task;
+    if (task?.by !== 'trial' || (!record.done && record.step < at)) return undefined;
+    return { task, hangs: !record.done && record.step === at };
   }
 
   /** What a player has said so far to somebody who has to be talked round. Gives the record to save if it changed. */

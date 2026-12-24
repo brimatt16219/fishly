@@ -643,6 +643,7 @@ export {
   FACES,
   FINDINGS_RECORD,
   freshPuzzle,
+  gildedRods,
   hasReached,
   holdsNow,
   isFresh,
@@ -711,9 +712,11 @@ export { createRandom, pick, type Random, stream, streamSeed } from './random.ts
 export {
   barWidth,
   fillSeconds,
+  fishNext,
   HANDS_ON_SECONDS,
   heatOf,
   NO_HELP,
+  pathStep,
   type ReelHelp,
   type ReelOutcome,
   type ReelResult,
@@ -738,6 +741,8 @@ export {
 export {
   type Chill,
   chilled,
+  eats,
+  isHungry,
   keptAfterCatch,
   keptAfterLoss,
   type LeftView,
@@ -906,6 +911,8 @@ export {
 } from './trapMessages.ts';
 export { type TrapSet, trapAfter, trapHolds } from './traps.ts';
 export { abroad, stopOf, visitorsTo } from './travellers.ts';
+export * from './trial.ts';
+export * from './trialRule.ts';
 export * from './turtle.ts';
 export {
   type CoatConditions,
