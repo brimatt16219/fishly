@@ -137,7 +137,7 @@ CLOTHS = (
     ("ivoryDark", "coralMagenta", "poolMint", "lampSky"),
     ("woodPale", "poolDeep", "ivoryLight", "lampSky"),
     ("crate", "fenMoss", "coralYellow", "lampPaper"),
-    ("fenDeck", "clothGrey", "ivoryLight", "moonWhite"),
+    ("fenDeck", "ghostWall", "ivoryLight", "moonWhite"),
 )
 
 
@@ -534,9 +534,9 @@ def chalk_word(m, v):
     boat upside down. A patch of the wall is blackened for it, and the strokes are as broad
     as two pixels of the game, so that it is seen from across a lane, also after dark.
     """
-    m.box(1.45, 1.1, 0.03).at(0, -0.1, 0).paint("belowRock")
-    for y, x, w in ((0.76, -0.3, 0.5), (0.76, 0.34, 0.42), (0.52, -0.36, 0.38), (0.52, 0.22, 0.62)):
+    m.box(1.45, 1.1, 0.03).at(0, 0, 0).paint("belowRock")
+    for y, x, w in ((0.86, -0.3, 0.5), (0.86, 0.34, 0.42), (0.62, -0.36, 0.38), (0.62, 0.22, 0.62)):
         m.box(w, 0.13, 0.03).at(x, y, 0.02).paint("sparkWhite").use("lamp")
     # The boat, as a child would draw it, and wrong way up.
-    m.loft([[(-0.52, 0.02, 0.02), (0.52, 0.02, 0.02), (0.52, 0.02, 0.05), (-0.52, 0.02, 0.05)],
-            [(-0.26, 0.34, 0.02), (0.26, 0.34, 0.02), (0.26, 0.34, 0.05), (-0.26, 0.34, 0.05)]]).paint("lampRose").use("lamp")
+    m.loft([[(-0.52, 0.12, 0.02), (0.52, 0.12, 0.02), (0.52, 0.12, 0.05), (-0.52, 0.12, 0.05)],
+            [(-0.26, 0.44, 0.02), (0.26, 0.44, 0.02), (0.26, 0.44, 0.05), (-0.26, 0.44, 0.05)]]).paint("lampRose").use("lamp")

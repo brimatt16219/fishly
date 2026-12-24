@@ -30,7 +30,7 @@ const wall = (id: string, words: string, x: number, z: number, turn: 0 | 90 | -9
     x: x + Math.sin(way) * 0.6,
     z: z + Math.cos(way) * 0.6,
     reach: 1.5,
-    chalk: { x, y: LAWN + 1.05, z, turn },
+    chalk: { x, y: LAWN + 0.95, z, turn },
   };
 };
 

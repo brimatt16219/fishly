@@ -19,7 +19,7 @@ export const MARKET_PROBLEMS: Readonly<Record<MarketProblem, string>> = {
   day: 'Nobody answers by day.',
   wrong: 'Something under the boat shakes its head.',
   wait: 'It has stopped listening for a moment.',
-  changed: 'Night has gone round. That is put away until the next but one.',
+  changed: 'It is another night now, and other things are out.',
   level: 'You are not at the level it asks for yet.',
   coins: 'You have not enough coins for that.',
   owned: 'You have one, and nobody needs two.',
