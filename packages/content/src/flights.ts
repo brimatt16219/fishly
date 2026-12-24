@@ -186,6 +186,17 @@ export const FLIGHTS: readonly Flight[] = [
       [0, 1.5, 0],
     ],
   },
+  // Round from Wilfred's rock to the captain's, over the water that nobody mentions.
+  {
+    place: 'seven-alone',
+    line: 'Quite alone, every one of them',
+    seconds: 4.6,
+    stops: [
+      [16, 1.5, 6],
+      [4, 1.5, -13],
+      [-3, 1, 1],
+    ],
+  },
   { place: 'stopclock', line: 'It lay down for a minute', seconds: 3.4, stops: [[-1, 0.8, -1]] },
   { place: 'weighhouse', line: 'It wants no more and no less', seconds: 3.6, stops: [[0, 4, -3]] },
 

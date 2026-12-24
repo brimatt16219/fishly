@@ -75,6 +75,7 @@ import {
   HOMES_RECORD,
   halfDay,
   hasOil,
+  hasReached,
   holdsNow,
   holdWater,
   huntDeeds,
@@ -168,6 +169,7 @@ import {
   weekAreas,
   weekAt,
   weekFish,
+  whereNow,
   whyNoSwap,
   whyNot,
   winchAt,
@@ -1158,6 +1160,14 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         };
         return { ...whole, ...this.passerFor(id, whole, x, z) };
       },
+      posts: (x, z) => {
+        const seat = this.seats.get(id);
+        if (!seat?.quests.expects({ type: 'posted', x, z })) return undefined;
+        return () => {
+          this.quest(seat, { type: 'posted', x, z });
+          return 'It is in the net.';
+        };
+      },
       show: (sight) => this.show(id, sight),
       holding: () => this.hunts.hasLine(id),
       bagFull: () => bag.full,
@@ -1957,6 +1967,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       bell: past && this.bell.holds(seconds()),
       breath: this.bellows.holds(this.state.hour),
       ...(this.boss.opens(seat.id) && { awake: this.boss.boss.id }),
+      reached: (quest, step) => hasReached(seat.quests.taken, quest, step),
       quests: seat.quests.done,
       puzzles: seat.quests.solved,
     });
@@ -4939,7 +4950,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     }
     const past = this.bell.rings(seconds()) ? pastFolk : [];
     const there = [...townsfolk.people, ...past].find(({ id }) => id === person);
-    return there !== undefined && this.stands(seat, there, there.reach);
+    return there !== undefined && this.stands(seat, whereNow(there, seat.quests.done), there.reach);
   }
 
   /** Does what a quest request asks, or gives the reason it cannot. */

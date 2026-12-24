@@ -7,6 +7,7 @@ import { LONG_LEGS } from './longLegs.ts';
 import { MOTHWICK_WOOD } from './mothwickWood.ts';
 import { OPEN_PALM } from './openPalm.ts';
 import { QUARTERHOLM } from './quarterholm.ts';
+import { SEVEN_ALONE } from './sevenAlone.ts';
 import { SKYGLASS_FLATS } from './skyglassFlats.ts';
 import { SLAGWATER_CUT } from './slagwaterCut.ts';
 import { SNUFFED_LIGHT } from './snuffedLight.ts';
@@ -41,4 +42,5 @@ export const SMALL_PLACES: readonly PlaceData[] = [
   QUARTERHOLM,
   STOPCLOCK_PLACE,
   WEIGHHOUSE_PLACE,
+  SEVEN_ALONE,
 ];

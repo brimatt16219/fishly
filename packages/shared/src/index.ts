@@ -525,6 +525,7 @@ export {
   FACES,
   FINDINGS_RECORD,
   freshPuzzle,
+  hasReached,
   holdsNow,
   isTicked,
   isWithPerson,
@@ -567,6 +568,7 @@ export {
   touchPuzzle,
   type WithPerson,
   waitLeft,
+  whereNow,
 } from './quests.ts';
 export {
   berthOf,

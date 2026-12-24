@@ -1378,7 +1378,8 @@ export type WayKey =
   | { by: 'bell' }
   | { by: 'breath' }
   | { by: 'awake'; boss: string }
-  | { by: 'quest'; quest: string }
+  /** A quest finished, or with `step`, come as far as that step of it, counted from 0. */
+  | { by: 'quest'; quest: string; step?: number }
   | { by: 'puzzle'; puzzle: string };
 
 /**
@@ -1857,6 +1858,11 @@ export interface Townsperson extends Place {
   neck?: number;
   /** The hours they sleep, if they do: chin on chest, where they are. A talk wakes them for a while. */
   asleep?: readonly TimeOfDay[];
+  /**
+   * Where they are instead for a player who has finished a quest, and for good.
+   * Such a one stands in nobody's way, as the map is the same for everybody.
+   */
+  later?: { quest: string; x: number; y: number; z: number; turn: number };
 }
 
 /** Every island's townsfolk, and how near a player comes before they speak. */
@@ -2035,6 +2041,8 @@ export type QuestTask =
       sight?: QuestSight;
     }
   | { by: 'solve'; puzzle: string }
+  /** Cast something somewhere: a letter, into the net beside another rock. The spot is in water. */
+  | { by: 'post'; x: number; z: number; reach: number }
   /** Catch so many moths in Mothwick Wood. */
   | { by: 'net'; count: number }
   /** Have the diving bird bring up so many fish (`bird.ts`). It comes along for as long as the step lasts. */

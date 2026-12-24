@@ -109,6 +109,7 @@ import {
   type HallMessage,
   HOLD_AT,
   hasOil,
+  hasReached,
   heaviestForStone,
   huntDeeds,
   inside,
@@ -297,6 +298,8 @@ import { DAY_LENGTH_SECONDS, formatHour, HOURS_PER_DAY } from './sky/dayCycle';
 import { createLampLevel, lightNearest } from './sky/lamps';
 import { Sky } from './sky/Sky';
 import { Skyglass } from './skyglass/Skyglass';
+import { smallPlace } from './smallPlaces/look';
+import { SmallPlaces } from './smallPlaces/SmallPlaces';
 import { Actor, seatIn } from './social/Actor';
 import { SocialSide } from './social/SocialSide';
 import { SWELTER_WATER, swelterPlace } from './swelter/look';
@@ -609,7 +612,9 @@ async function start(): Promise<void> {
   if (!drawn) throw new Error('There is nothing to draw');
   const { scene, lamps, plants } = drawn;
   // The character walks up steps and down onto the beach. The gallery is flat.
-  const footing = world ? new Footing(world.ground, world.decks, () => fen?.deck ?? []) : undefined;
+  const footing = world
+    ? new Footing(world.ground, world.decks, () => [...(fen?.deck ?? []), ...(small?.deck ?? [])])
+    : undefined;
   // Walls, deep water and the edges of the dock stop the player, by the same
   // map the room checks moves with. The gallery has no edges.
   const walk = world ? new WalkMap(SEA_MAP) : undefined;
@@ -1235,6 +1240,17 @@ async function start(): Promise<void> {
       })
     : undefined;
   if (lashShow) isles?.group.add(lashShow.group);
+  /** Seven Alone, the Toadstools and the sea marks: what of them moves, or is each player's own. */
+  const small = world
+    ? new SmallPlaces({
+        models,
+        sound: (name, x, z, note) => sound.playAt(name, x, z, note === undefined ? {} : { note }),
+        splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
+        ripple: (x, z) => ripple(x, z),
+        stand: (person, turn) => townsfolk?.stand(person, turn),
+      })
+    : undefined;
+  if (small) isles?.group.add(small.group);
   /** The mirror of Skyglass Flats with the shadows on it, and the inside of the wreck. */
   const skyglass = world ? new Skyglass(pipeline.reflection) : undefined;
   const hold = world ? new HoldShow(models, sparks) : undefined;
@@ -3092,6 +3108,7 @@ async function start(): Promise<void> {
       bell: bell.holds(seconds),
       breath: ledgesHold(BREATH, sky.hour),
       awake: bossShow?.opensGate,
+      reached: (quest, step) => hasReached(questLog.records, quest, step),
       quests: questLog.done().map(({ id }) => id),
       puzzles: questLog.solved(),
     });
@@ -3105,6 +3122,15 @@ async function start(): Promise<void> {
         bell: false,
         quests: questLog.done().map(({ id }) => id),
         puzzles: questLog.solved(),
+      }),
+    );
+    small?.quests(
+      questLog.records,
+      openWays(SEA_MAP.ways, {
+        bell: false,
+        reached: (quest, step) => hasReached(questLog.records, quest, step),
+        quests: questLog.done().map(({ id }) => id),
+        puzzles: [],
       }),
     );
   };
@@ -5304,6 +5330,7 @@ async function start(): Promise<void> {
       glass,
       buoys,
       midway,
+      small,
       ember,
       kite,
       line,
@@ -6157,9 +6184,10 @@ async function start(): Promise<void> {
     const lashPlace = inHall
       ? undefined
       : lashingsPlace(sky.hour, player.position.x, player.position.z);
+    const nearPlace = inHall ? undefined : smallPlace(sky.hour, hereX, hereZ);
     sky.place = below
       ? { look: belowLook, share: 1 }
-      : (emberPlace ?? frostPlace ?? leafPlace ?? lashPlace ?? fenPlace);
+      : (emberPlace ?? frostPlace ?? leafPlace ?? lashPlace ?? nearPlace ?? fenPlace);
     // The water below is as dark and still as the Fen's.
     water.setPlace(
       emberPlace
@@ -6170,7 +6198,9 @@ async function start(): Promise<void> {
             ? SWELTER_WATER
             : lashPlace && !below
               ? LASHINGS_WATER
-              : FEN_WATER,
+              : nearPlace && !below
+                ? nearPlace.water
+                : FEN_WATER,
       sky.place?.share ?? 0,
     );
     const [green] = FEN_WATER.pools;
@@ -6241,6 +6271,7 @@ async function start(): Promise<void> {
       camera: rig.camera,
       isOut: island !== undefined && !inHall && !below,
     });
+    small?.update(seconds, player.position);
     lashShow?.update({
       delta,
       seconds,

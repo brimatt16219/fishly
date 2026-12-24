@@ -27,6 +27,15 @@ export { HOLD } from '../places/lowHold.ts';
 export { MOTHWICK_POOLS, MOTHWICK_WOOD } from '../places/mothwickWood.ts';
 export { FINGERS, PALM } from '../places/openPalm.ts';
 export { BASIN, VANE } from '../places/quarterholm.ts';
+export {
+  onRock,
+  SEVEN_ALONE,
+  SEVEN_NETS,
+  SEVEN_PLANKS,
+  SEVEN_QUEST,
+  SEVEN_RAFT,
+  SEVEN_ROCKS,
+} from '../places/sevenAlone.ts';
 export { FLATS, FLATS_PAN } from '../places/skyglassFlats.ts';
 export { CUT, CUT_AT, inCut, SLAGWATER_CUT } from '../places/slagwaterCut.ts';
 export { LAMP_HEIGHT } from '../places/snuffedLight.ts';
@@ -96,11 +105,11 @@ export const BLOCKING: Readonly<Record<string, number>> = {
   ...Object.fromEntries(TOWNSFOLK.people.map(({ id, model }) => [`townsfolk-${model ?? id}`, 0.7])),
 };
 
-/** Where the townsfolk stand, on every island, as models in the way. */
+/** Where the townsfolk stand, on every island, as models in the way: but for those who go elsewhere for some players. */
 export const TOWNSFOLK_PLACED = placements(
-  TOWNSFOLK.people.map(
-    ({ id, model, x, y, z, turn }) => [`townsfolk-${model ?? id}`, x, y, z, turn] as const,
-  ),
+  TOWNSFOLK.people
+    .filter(({ later }) => !later)
+    .map(({ id, model, x, y, z, turn }) => [`townsfolk-${model ?? id}`, x, y, z, turn] as const),
 );
 
 /** What the pieces of puzzles stand on, on every island. */

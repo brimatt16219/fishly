@@ -245,6 +245,14 @@ export const BOBBERS: readonly Bobber[] = [
     effect: { kind: 'petals', colors: [0xffe9c4, 0xffc9b8, 0x7f78d8], rate: 0.9, burst: 10 },
   },
   {
+    id: 'sealed-letter',
+    name: 'Sealed Letter',
+    description: 'It was the first one written, and never sent. It only asks if anybody is there.',
+    soldIn: null,
+    price: 0,
+    earn: { by: 'quest', quest: 'to-whom-it-may-concern' },
+  },
+  {
     id: 'little-keg',
     name: 'Little Keg',
     description: 'It holds one swallow of something. Nobody has got it open to ask.',

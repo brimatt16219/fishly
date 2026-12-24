@@ -96,6 +96,7 @@ import { RAFTMARKET_SECRETS } from './secret/raftmarket.ts';
 import { ROOM_BELOW_SECRETS } from './secret/roomBelow.ts';
 import { CATCH_RULES } from './secret/rules.ts';
 import { SCULLERY_SECRETS } from './secret/scullery.ts';
+import { SEVEN_ALONE_SECRETS } from './secret/sevenAlone.ts';
 import { SHADOW_ODDS } from './secret/shadows.ts';
 import { SHOAL_RULES } from './secret/shoals.ts';
 import { SKYGLASS_FLATS_SECRETS } from './secret/skyglassFlats.ts';
@@ -170,6 +171,7 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...WINDFALL_ORCHARD_SECRETS,
   ...LONG_LEGS_SECRETS,
   ...MOTHWICK_WOOD_SECRETS,
+  ...SEVEN_ALONE_SECRETS,
   ...QUARTERHOLM_SECRETS,
   ...LASHINGS_SECRETS,
   ...WHISTLING_ARCHES_SECRETS,

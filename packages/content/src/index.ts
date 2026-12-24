@@ -33,6 +33,7 @@ import { QUARTERHOLM_FISH } from './fish/quarterholm.ts';
 import { RAFTMARKET_FISH } from './fish/raftmarket.ts';
 import { ROOM_BELOW_FISH } from './fish/roomBelow.ts';
 import { SCULLERY_FISH } from './fish/scullery.ts';
+import { SEVEN_ALONE_FISH } from './fish/sevenAlone.ts';
 import { SKYGLASS_FLATS_FISH } from './fish/skyglassFlats.ts';
 import { SLAGWATER_CUT_FISH } from './fish/slagwaterCut.ts';
 import { SNUFFED_LIGHT_FISH } from './fish/snuffedLight.ts';
@@ -372,6 +373,7 @@ export const FISH: readonly FishSpecies[] = [
   ...WINDFALL_ORCHARD_FISH,
   ...LONG_LEGS_FISH,
   ...MOTHWICK_WOOD_FISH,
+  ...SEVEN_ALONE_FISH,
   ...QUARTERHOLM_FISH,
   ...LASHINGS_FISH,
   ...WHISTLING_ARCHES_FISH,

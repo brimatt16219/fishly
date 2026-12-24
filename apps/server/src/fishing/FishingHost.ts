@@ -178,6 +178,11 @@ export interface HostOptions {
   ) => Water | undefined;
   /** Where a line lands that is not thrown but flown, from places where it is. */
   lands?: (x: number, z: number, facing: number) => { x: number; z: number } | undefined;
+  /**
+   * Something that is waited for where a line comes down, such as a letter, in
+   * place of any fish. It is seen to as the line lands, and says so in words.
+   */
+  posts?: (x: number, z: number) => (() => string) | undefined;
   /** Told what others may see, for the room to show them. */
   show?: (sight: Sight) => void;
   /** Where the player starts. A new player, or one nothing is saved for, starts at nothing. */
@@ -413,6 +418,13 @@ export class FishingHost {
     }
     const flown = this.options.lands?.(x, z, facing);
     const spot = flown ?? castLanding(x, z, facing, power, castRulesWith(content.cast, this.rod));
+    const post = this.options.posts?.(spot.x, spot.z);
+    if (post) {
+      this.after(content.cast.flightSeconds * 1000, () =>
+        send({ type: 'refused', reason: post() }),
+      );
+      return;
+    }
     const water = this.options.waterAt(spot.x, spot.z, { x, z }, power);
     if (!water) {
       send({ type: 'refused', reason: 'The bobber did not land in water.' });

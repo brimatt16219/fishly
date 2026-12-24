@@ -18,6 +18,7 @@ import { LOOKOUT_TITLES } from './places/lookout.ts';
 import { ISLES_HIDDEN } from './places/midwayHidden.ts';
 import { NEAR_HIDDEN } from './places/nearQuests.ts';
 import { QUARTERHOLM_HIDDEN } from './places/quarterholmGives.ts';
+import { SEVEN_HIDDEN } from './places/sevenFolk.ts';
 import { SLAGWATER_HIDDEN } from './places/slagwaterFolk.ts';
 import { SEA } from './sea.ts';
 import { SWELTER_HIDDEN } from './swelterFolk.ts';
@@ -138,6 +139,7 @@ export const HIDDEN_PLACES: readonly HiddenPlace[] = [
   ...CALDERA_HIDDEN,
   ...FROST_HIDDEN,
   ...SWELTER_HIDDEN,
+  ...SEVEN_HIDDEN,
   ...EAR_HIDDEN,
 ];
 
