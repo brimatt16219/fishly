@@ -33,6 +33,7 @@ import {
   FLOTSAM,
   LEVELS,
   NETS,
+  pageOf,
   QUESTS,
   RECIPES,
   RELICS,
@@ -490,7 +491,7 @@ async function climb(
   let hours = 0;
 
   const pageOf = (areaId) => {
-    const local = FULL.fish.filter((species) => species.area === areaId);
+    const local = pageOf(FULL.fish, areaId);
     return (
       local.filter((species) => (player.landed.get(species.id) ?? 0) >= 1).length / local.length
     );

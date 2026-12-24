@@ -48,6 +48,7 @@ import {
   PAST_FOLK,
   type Place,
   PUZZLES,
+  pageOf,
   QUESTS,
   type QuestSight,
   type QuestSpot,
@@ -4989,7 +4990,7 @@ async function start(): Promise<void> {
   /** Every fish of an area caught: a banner and a fanfare. What it earns has a banner of its own. */
   const markPage = (area: AreaId): void => {
     const place = AREAS.find((entry) => entry.id === area);
-    const count = FISH.filter((fish) => fish.area === area).length;
+    const count = pageOf(FISH, area).length;
     banner.announce(
       'Page finished',
       place?.name ?? 'A page of the book',
