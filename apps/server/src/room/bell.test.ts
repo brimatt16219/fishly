@@ -242,13 +242,16 @@ describe('quests that wait for the bell', () => {
     return false;
   };
 
+  /** Rooms are walked by the tests of the insides (`insides.test.ts` in shared). */
+  const isOut = ({ z }: { z: number }): boolean => z < 1000;
+
   it('can be done on foot, with the bell where they need it and without it where not', () => {
     const [cook] = PAST_FOLK;
     if (!cook) throw new Error('No cook');
     expect(comes(past, cook)).toBe(true);
     expect(comes(present, cook)).toBe(false);
     for (const { id, giver, steps } of QUESTS) {
-      if (!['emlyn', 'wick', 'jory', 'posset', 'dorrit'].includes(giver)) continue;
+      if (!['emlyn', 'wick', 'jory', 'posset', 'dorrit', 'agnes'].includes(giver)) continue;
       for (const { task } of steps) {
         const spots =
           task.by === 'find'
@@ -257,7 +260,9 @@ describe('quests that wait for the bell', () => {
               ? [task]
               : [];
         const bell = 'bell' in task && task.bell !== undefined;
-        for (const spot of spots) expect(comes(bell ? past : present, spot), id).toBe(true);
+        for (const spot of spots.filter(isOut)) {
+          expect(comes(bell ? past : present, spot), id).toBe(true);
+        }
       }
     }
     for (const { id, reach, pieces } of PUZZLES) {
@@ -271,10 +276,11 @@ describe('quests that wait for the bell', () => {
   it('has a way to every hidden place, and one on from where any of them leads', () => {
     const only = ['bell-yard', 'supper-loft', 'water-house'];
     for (const place of HIDDEN_PLACES.filter(({ island }) => island === 'mistmere-fen')) {
+      if (place.leads) expect(comes(present, { ...place.leads, reach: 0.4 }), place.id).toBe(true);
+      if (!isOut(place)) continue;
       const needsBell = only.includes(place.id);
       expect(comes(present, place), place.id).toBe(!needsBell);
       expect(comes(past, place), place.id).toBe(true);
-      if (place.leads) expect(comes(present, { ...place.leads, reach: 0.4 }), place.id).toBe(true);
     }
   });
 

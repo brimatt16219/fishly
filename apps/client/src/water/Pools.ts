@@ -20,7 +20,7 @@ import {
 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import { ToonMaterial } from '../render/toon';
-import { glowMaterial, swimInPools } from './GlowPool';
+import { glowMaterial } from './GlowPool';
 import { heatOf, lavaMaterial } from './Lava';
 import { measureStream, streamMaterial } from './Stream';
 import { RIPPLE_SECONDS, RIPPLE_SPEED } from './Water';
@@ -58,7 +58,6 @@ const colour = (hex: number): Vec3Node => {
 const seconds = uniform(0);
 export function runPools(time: number): void {
   seconds.value = time;
-  swimInPools(time);
 }
 
 /** The most rings from bobbers and splashes drawn at once: x, z and when each began. */

@@ -30,6 +30,7 @@ const PARTS: Readonly<Record<string, string>> = {
   carryAll: 'the Dawdler and Raftmarket, moving on',
   tellCarriers: 'the Dawdler and Raftmarket, telling the pages',
   moveShadows: 'the shadows of Skyglass Flats',
+  movePassers: 'the fish one can see',
   lookUpWords: 'the switches',
   showStatues: 'the statues',
 };

@@ -79,11 +79,14 @@ export async function startGameServer(options: {
   appeals?: string | undefined;
   /** The great fish of the clock come by, as on every server of the game. */
   huntClock?: boolean;
+  /** Fish that one can see come by themselves, as on every server of the game. */
+  fishSwim?: boolean;
   publicAddress?: string;
 }): Promise<GameServer> {
   islandSettings.devTools = options.devTools === true;
   islandSettings.store = options.store;
   islandSettings.huntClock = options.huntClock === true;
+  islandSettings.fishSwim = options.fishSwim === true;
   islandSettings.signIn = options.signIn;
   const { errors: log } = options;
   islandSettings.reportError = log

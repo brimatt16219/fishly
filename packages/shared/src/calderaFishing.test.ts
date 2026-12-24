@@ -110,8 +110,10 @@ describe('the errands of the Caldera', () => {
       ),
     );
   };
-  const own = QUESTS.filter(({ giver }) =>
-    ['tam', 'maud', 'ysolt', 'posy', 'barnaby'].includes(giver),
+  // What is behind his doors has tests of its own (`insides.test.ts`).
+  const own = QUESTS.filter(
+    ({ id, giver }) =>
+      id !== 'one-giant-lower-front' && ['tam', 'maud', 'ysolt', 'posy', 'barnaby'].includes(giver),
   );
 
   it('are four, and a tale in which no two steps are done in the same way', () => {

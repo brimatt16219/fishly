@@ -212,7 +212,6 @@ export const CORAL_INSIDES: readonly Inside[] = [
               { x: 0, y: 1.5, z: 2.4 },
               { x: 4.8, y: 1.5, z: -0.8 },
             ],
-            shapes: 5,
           },
         ],
         falls: [{ x: TAP.x, z: TAP.z, out: 0.5, from: 3.1, to: 0.74, width: 0.7 }],

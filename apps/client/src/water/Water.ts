@@ -27,7 +27,6 @@ import {
 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import { bayerThreshold } from '../effects/dither';
-import type { FishShadow } from '../fish/shoal';
 import { glows } from '../render/glow';
 import { ToonMaterial } from '../render/toon';
 import { WAVES } from './waves';
@@ -41,16 +40,10 @@ const CELL = 0.5;
 const MAX_RIPPLES = 8;
 export const RIPPLE_SECONDS = 2.6;
 export const RIPPLE_SPEED = 1.1;
-/** The most fish shadows the water can draw at once. */
-export const MAX_FISH_SHADOWS = 16;
-/** How much darker the water is over a fish. */
-const FISH_SHADOW_DARKNESS = 0.4;
 /** How much of a glint's light goes into the halo round it. */
 const GLINT_GLOW = 0.45;
 /** The colour of the sand under the shallows, for water drawn without refraction. */
 const SEA_FLOOR = 0xc9b683;
-/** Fish shadows only show where the water is at least this deep, in metres. */
-const FISH_SHADOW_MIN_DEPTH = 0.55;
 /** How much of the sea's brightness comes from the sun and from the sky. */
 const SUN_SHARE = 0.55;
 const SKY_SHARE = 0.65;
@@ -172,10 +165,6 @@ export class Water {
     Array.from({ length: MAX_RIPPLES }, () => new THREE.Vector3(0, 0, -1000)),
   );
   private nextRipple = 0;
-  /** Each fish is its position, then its direction scaled by its length. */
-  private readonly fishShadows = uniformArray(
-    Array.from({ length: MAX_FISH_SHADOWS }, () => new THREE.Vector4(0, 0, 0, 0)),
-  );
 
   constructor() {
     const material = this.material;
@@ -290,24 +279,6 @@ export class Water {
     this.nextRipple = (this.nextRipple + 1) % MAX_RIPPLES;
   }
 
-  /** Sets the dark fish shapes seen under the surface. Extra ones are left out. */
-  setFishShadows(fish: readonly FishShadow[]): void {
-    for (let i = 0; i < MAX_FISH_SHADOWS; i++) {
-      const slot = this.fishShadows.array[i] as THREE.Vector4;
-      const one = fish[i];
-      if (one) {
-        slot.set(
-          one.x,
-          one.z,
-          Math.sin(one.heading) * one.length,
-          Math.cos(one.heading) * one.length,
-        );
-      } else {
-        slot.set(0, 0, 0, 0);
-      }
-    }
-  }
-
   /** Keeps the water under the camera. Call every frame with the game clock. */
   update(focus: THREE.Vector3, seconds: number): void {
     this.seconds.value = seconds;
@@ -403,39 +374,6 @@ export class Water {
     const sand = uniform(new THREE.Color(SEA_FLOOR)) as unknown as THREE.Node<'vec3'>;
     const seaFloor = behind ?? sand.mul(this.bottomLight);
     let color: THREE.Node<'vec3'> = mix(tint, seaFloor, clarity.mul(float(1).sub(inBlack)));
-
-    // --- Fish under the surface ---
-    // Each is a dark oval with a triangle for a tail, bending as it swims.
-    let fishShadow: FloatNode = float(0);
-    for (let i = 0; i < MAX_FISH_SHADOWS; i++) {
-      const fish = this.fishShadows.element(i) as unknown as THREE.Node<'vec4'>;
-      const offset = xz.sub(fish.xy);
-      const lengthSquared = fish.z.mul(fish.z).add(fish.w.mul(fish.w));
-      const scale = lengthSquared.max(0.0001);
-      // Measured in fish lengths: `along` runs from -0.5 at the tail to 0.5 at the nose.
-      const along = offset.x.mul(fish.z).add(offset.y.mul(fish.w)).div(scale);
-      const tailward = float(0.5).sub(along).clamp(0, 1);
-      const bend = sin(
-        t
-          .mul(8)
-          .add(along.mul(5))
-          .add(i * 1.7),
-      )
-        .mul(tailward)
-        .mul(tailward)
-        .mul(0.14);
-      const across = offset.x.mul(fish.w).sub(offset.y.mul(fish.z)).div(scale).sub(bend);
-      const bodyAlong = along.sub(0.1).div(0.4);
-      const bodyAcross = across.div(0.17);
-      const body = step(bodyAlong.mul(bodyAlong).add(bodyAcross.mul(bodyAcross)), 1);
-      const tailAlong = float(-0.25).sub(along).div(0.25);
-      const tail = step(0, tailAlong)
-        .mul(step(tailAlong, 1))
-        .mul(step(abs(across), tailAlong.mul(0.15)));
-      fishShadow = fishShadow.max(body.max(tail).mul(step(0.0002, lengthSquared)));
-    }
-    fishShadow = fishShadow.mul(step(FISH_SHADOW_MIN_DEPTH, depth));
-    color = color.mul(float(1).sub(fishShadow.mul(FISH_SHADOW_DARKNESS)));
 
     // --- Light patches that drift across open water ---
     const patch = step(

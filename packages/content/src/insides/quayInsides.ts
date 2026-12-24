@@ -417,7 +417,6 @@ export const QUAY_INSIDES: readonly Inside[] = [
               { x: -7, y: 1.6, z: 4 },
               { x: 5.6, y: 1.6, z: 4.4 },
             ],
-            shapes: 6,
           },
         ],
         walkways: [

@@ -116,6 +116,35 @@ export const AREAS: readonly Area[] = [
       { id: 'cup-wake', name: "A Cup's Wake" },
     ],
   },
+  // Behind the doors of Mistmere Fen and on its High Moss (`insides/fenInsides.ts`,
+  // `maps/highMoss.ts`), and the light of a house somebody was seen home to (`homes.ts`).
+  {
+    id: 'mistmere-within',
+    name: 'Mistmere Within',
+    levels: null,
+    baseXp: 28,
+    habitats: [
+      { id: 'flooded-kitchen', name: 'The Flooded Kitchen' },
+      { id: 'second-bell', name: 'The Second Bell' },
+      { id: 'homelight', name: 'The Light of a House' },
+      { id: 'high-water', name: 'The High Water' },
+    ],
+  },
+  // Inside the head of the giant of Emberjaw (`insides/emberInsides.ts`): the sea
+  // in his ear, and what he dreams of (`dreams.ts`).
+  {
+    id: 'emberjaw-within',
+    name: 'Emberjaw Within',
+    levels: null,
+    baseXp: 32,
+    habitats: [
+      { id: 'ear-water', name: 'The Sea in His Ear' },
+      { id: 'dream-sea', name: 'A Dream of the Sea' },
+      { id: 'dream-snow', name: 'A Dream of Snow' },
+      { id: 'dream-supper', name: 'A Dream of Supper' },
+      { id: 'dream-night', name: 'A Dream of Good Night' },
+    ],
+  },
   // Under the market lane of Lanternquay (`insides/quayInsides.ts`): where its light has run down to.
   {
     id: 'low-harbour',

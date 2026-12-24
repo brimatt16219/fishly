@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { INSIDE_ROOMS, OFF_CHART, SEA } from '@fishly/content';
-import { ALL_PLACEMENTS, ISLETS, LAMPS, WALKWAYS } from '@fishly/content/lanternquay';
+import { DREAMS, INSIDE_ROOMS, OFF_CHART, SEA } from '@fishly/content';
+import { ALL_PLACEMENTS, ISLETS, LAMPS, placements, WALKWAYS } from '@fishly/content/lanternquay';
 import { describe, expect, it } from 'vitest';
 import type { Catalog } from '../models/ModelLibrary';
 import { SEEN_FAR } from '../view/seen';
@@ -79,6 +79,12 @@ describe('the places in the sea', () => {
     // A large place comes in parts, each called after it.
     const built = new Set(PLACES.map((place) => place.id.split('/')[0]));
     expect([...built].sort()).toEqual(all.sort());
+    // What stands in a room while the bell rings, or in one dream of several.
+    const sometimes = (id: string) => {
+      const past = INSIDE_ROOMS.find(({ room }) => room.id === id)?.room.past;
+      const dreamt = id === DREAMS.room ? DREAMS.words.flatMap(({ things }) => things) : [];
+      return placements([...(past?.thenOnly ?? []), ...(past?.nowOnly ?? []), ...dreamt]);
+    };
     for (const place of PLACES) {
       const spots = [
         ...place.shore,
@@ -88,6 +94,7 @@ describe('the places in the sea', () => {
         ...place.things,
         ...place.afloat,
         ...(place.sides ?? []).flatMap(({ things }) => things),
+        ...sometimes(place.id),
       ];
       expect(spots.length).toBeGreaterThan(5);
       for (const spot of spots) {

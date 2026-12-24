@@ -146,6 +146,10 @@ export function earnWords(earn: Earn): string {
       return `Fill the Tide Table ${earn.cards === 1 ? 'once' : `${earn.cards} times`}`;
     case 'cup':
       return `Land a fish beside one cup on ${earn.waters} waters of Coral Steps`;
+    case 'dreams':
+      return `Land a fish in each of ${earn.count} dreams of the giant of Emberjaw`;
+    case 'homes':
+      return `See somebody home to each of the ${earn.count} old houses of Mistmere Fen`;
     case 'lamps':
       return `Light the nine old lamps of Lanternquay within ${LAMP_ROUND.swift} seconds`;
     case 'places': {

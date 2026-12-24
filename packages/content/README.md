@@ -81,6 +81,7 @@ The book reveals a fish's conditions and odds as a player masters it, so those f
 | `src/calderaQuests.ts`      | Its quests, the chimes, its hidden places and titles                                                                                                                                    |
 | `src/isles.ts`              | What the small places do by the hour of the day: the boil, the closing hand, the beam                                                                                                   |
 | `src/shadows.ts`            | The shadows of Skyglass Flats: the kinds, what each sees and minds. How many is in `secret/shadows.ts`                                                                                  |
+| `src/passers.ts`            | Fish one can see in every other water: the five outlines. How many is in `secret/passers.ts`                                                                                            |
 | `src/insides/`              | Rooms under the ground and behind doors, with the people, quests and secrets that belong to them                                                                                        |
 | `src/cups.ts`               | The cups that float down Coral Steps: their two ways, how fast, and the water beside them                                                                                               |
 | `src/hold.ts`               | The Low Hold: its key, its hatch and ladder, and its two waters by a player's lamp                                                                                                      |
@@ -167,12 +168,18 @@ An inside is a group of rooms joined by doors: a cellar, a home, a temple, a lib
    - `openAir: true` is for a room without a roof, such as the gallery of the lighthouse: the hour, the weather and the season of the real sky fall on it, and what lies round it stands in it as things, however far down. `view` says how such a room is looked at.
    - `turns` give the room another light once the player has done something. `motes` drift in it, and `sounds` are heard now and then, never all the time.
    - A door has two sides, `a` out and `b` in; a side without a room is out in the world, in the sea's metres. Kinds: door, stairs, ladder, lift, crawl, slide. An open door or stair is gone through by walking into it from inside, all else by a button. `opens` says what a player must have done, a quest up to some step or a hidden place, and `shut` what is said until then. From `b` a door is always open, and the checker makes sure that no room can be a trap. `oneWay` is for a chute.
+   - **Two times in one room:** `past` gives a room of Mistmere Fen another look while the bell rings, with things that are there `thenOnly` or `nowOnly` and folk of the past. A pool with `drains` is dry floor for as long, and whoever stands on it when the bell stops is put back where the pool says. A quest step with `bell` counts only while it rings, one with `still` only while it does not.
+   - `opens` can also wait for a `time` of day, or for a dream (`dreams: true`). A pool that is `dreamt` takes its water, fish and light from what its player has whispered (`src/dreams.ts`).
    - A cave that a boat sails into is not built yet. Give it a door at its mouth.
 4. **People, quests, hidden places** go in their own lists. A hidden place may have `hours`, with what is said at any other time, and `shows` a model that is there only then. All of them stand at `inRoom('<room>', x, z)`. Things that stay as a player left them are what a quest or a hidden place `leaves`, with a `turns` for the light and an `opens` for the way on. Marks and arrows lead through doors by themselves.
 5. **Models:** `tools/models/insides.py` builds the floor and the walls of a room from its outline (`Room(...).floor(...)`, `.walls(...)`), in pieces by the way they face, so that the page leaves out those before the camera and only their stubs are seen. What stands in it goes in a script of its own, in the group `inside-<pack>`, which the page sends for near the first door. Mark a door that is in a near wall by a mat or a streak of light on the floor.
 6. Run the tests of `packages/shared/src/insides.test.ts`: they walk every room of every inside, from each door to every other and to everybody and everything in it. Look at each room on a computer and on a portrait phone, turned all the way round.
 
 `fishly.connection.changeClock({ at: ... })` with a spot of a room stands you in it.
+
+## Somebody to see home, and dreams
+
+`src/homes.ts` has who can be lost in Mistmere Fen while the bell rings, and the houses with their hints. A hint must fit its house and no other, by what can be seen on the roof; the room sends the words only, never the house. `src/dreams.ts` has the words that can be whispered to the giant of Emberjaw: each is a look, a habitat with its Common fish, things, a colour for his eyelid and what then hangs over his eye. What a player has done is kept in the quests table under `homes` and `dreams`, so those two can never be the name of a quest.
 
 ## Lava
 
@@ -286,6 +293,17 @@ In development `fishly.connection.changeClock({ quest: '<id>', step: 1 })` puts 
 ## Adding an emote or a seat
 
 Emotes, seats and the numbers of friends and trading are in `src/social.ts`. An emote also needs its poses in `apps/client/src/character/emotes.ts` and a picture in `apps/client/src/ui/emotePictures.ts`; a test asks for both. Every bench in a layout seats two by itself. A dock's edge is listed with its height and the way it faces: water below, boards behind.
+
+## Fish one can see
+
+Outlines swim about in every water, alone or in schools, two or three about each player (`apps/server/src/room/Passers.ts`). There is nothing to add for a new water or a new fish:
+
+- **Which outline a fish is** follows from its look and weight (`outlineOf` in `packages/shared/src/passers.ts`): small fry, a fair-sized fish, a ribbon, a broad round one. The heaviest of a water's Rare fish and rarer are its **great** ones besides. `kindsOf` sorts a water's fish so that no outline is ever one fish alone. `node packages/content/src/check.ts` checks the numbers and a test every water.
+- **A water that should have none** goes into `without` in `src/secret/passers.ts`, with the reason: one that is there for a moment, one that is carried about, one that lies over cloud.
+- **How many, when and how long,** what the hour, weather and season do, where each likes to be, and what a cast beside one is worth are in the same file. After changing `draw`, `wait` or `greatGives`, run `pnpm places seen`: to cast beside one always should bring within about 5% of never doing so.
+- **The rule that must hold:** a page is told what it draws and no more. No fish is chosen for an outline, so none can be told; how long one stays, and when a bobber will be taken, is never sent.
+
+Whatever hunts or calls them asks the room's `passers`: `near(x, z, now, within)` gives every fish near a spot that no line has, the nearest first, with its outline and its water; `take(id, fish)` takes one out for good, and is false if somebody was quicker; `call(x, z, now, { kind, count, lasts })` brings a school to a spot; `scare(x, z, within, now)` sends off what is there. The page's `Passers.near` has the same fish in the same places, to aim by. What a caught one is has to be rolled by the room, as for a cast, with `seen` set to its outline (`catchTable`).
 
 ## Adding a hunt
 

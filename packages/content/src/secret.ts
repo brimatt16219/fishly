@@ -25,6 +25,7 @@ import { CHARMS } from './charms.ts';
 import { BEDS } from './cinderbloom.ts';
 import { CUPS } from './cups.ts';
 import { DAWDLER } from './dawdler.ts';
+import { DREAMS } from './dreams.ts';
 import { ENCHANTS } from './enchants.ts';
 import { FLOTSAM } from './flotsam.ts';
 import { FROST } from './frost.ts';
@@ -34,6 +35,7 @@ import { GUILDS } from './guilds.ts';
 import { HAZARDS } from './hazards.ts';
 import { HIDDEN_PLACES, TITLES } from './hidden.ts';
 import { HOLD_RULES } from './hold.ts';
+import { HOMES } from './homes.ts';
 import { HUNTS } from './hunts.ts';
 import { FISH } from './index.ts';
 import { INSIDES } from './insides/index.ts';
@@ -44,6 +46,7 @@ import { LEVELS } from './levels.ts';
 import { LOOKS } from './looks.ts';
 import { SEA_MAP } from './maps/lanternquay.ts';
 import { PARTS, STOCK } from './parts.ts';
+import { PASSERS } from './passers.ts';
 import { PAST_FOLK } from './past.ts';
 import { PASSAGES, PUZZLES, QUESTS, REQUESTS } from './quests.ts';
 import { RAFTMARKET } from './raftmarket.ts';
@@ -59,6 +62,7 @@ import { CORAL_STEPS_SECRETS } from './secret/coralSteps.ts';
 import { DAWDLER_SECRETS } from './secret/dawdler.ts';
 import { DRIZZLE_END_SECRETS } from './secret/drizzleEnd.ts';
 import { EMBERJAW_CALDERA_SECRETS } from './secret/emberjawCaldera.ts';
+import { EMBERJAW_WITHIN_SECRETS } from './secret/emberjawWithin.ts';
 import { FIGHT_RULES } from './secret/fight.ts';
 import { FLOTSAM_ODDS } from './secret/flotsam.ts';
 import { FROST_ODDS } from './secret/frost.ts';
@@ -74,10 +78,12 @@ import { LONG_LEGS_SECRETS } from './secret/longLegs.ts';
 import { LOW_HARBOUR_SECRETS } from './secret/lowHarbour.ts';
 import { LOW_HOLD_SECRETS } from './secret/lowHold.ts';
 import { MISTMERE_FEN_SECRETS } from './secret/mistmereFen.ts';
+import { MISTMERE_WITHIN_SECRETS } from './secret/mistmereWithin.ts';
 import { MOTHWICK_WOOD_SECRETS } from './secret/mothwickWood.ts';
 import { CATCH_ODDS } from './secret/odds.ts';
 import { OPEN_PALM_SECRETS } from './secret/openPalm.ts';
 import { OPEN_SEA_SECRETS } from './secret/openSea.ts';
+import { PASSER_ODDS } from './secret/passers.ts';
 import { POT_LUCK_SECRETS } from './secret/potLuck.ts';
 import { PUZZLE_ANSWERS } from './secret/puzzles.ts';
 import { QUARTERHOLM_SECRETS } from './secret/quarterholm.ts';
@@ -113,6 +119,7 @@ import { WORLD_RULES } from './world.ts';
 
 export type { BossPhaseSecret, BossSecret, WaveKind } from './bossTypes.ts';
 export type { HuntSecret } from './huntTypes.ts';
+export type { Haunt, Kinds, PasserOdds } from './passerTypes.ts';
 export { MOTH_ODDS } from './secret/moths.ts';
 export { GRAFTED } from './secret/orchard.ts';
 export { ODD_DAY_WAIT } from './secret/quarterholm.ts';
@@ -148,6 +155,8 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...FROSTSPIRE_REACH_SECRETS,
   ...ROOM_BELOW_SECRETS,
   ...SCULLERY_SECRETS,
+  ...MISTMERE_WITHIN_SECRETS,
+  ...EMBERJAW_WITHIN_SECRETS,
   ...LOW_HARBOUR_SECRETS,
   ...OPEN_SEA_SECRETS,
   ...POT_LUCK_SECRETS,
@@ -214,6 +223,8 @@ export const CONTENT: Content = {
   sleeper: SLEEPER,
   shadows: SHADOWS,
   shadowOdds: SHADOW_ODDS,
+  passers: PASSERS,
+  passerOdds: PASSER_ODDS,
   hold: HOLD_RULES,
   crust: CRUST,
   breath: BREATH,
@@ -236,6 +247,8 @@ export const CONTENT: Content = {
   passages: PASSAGES,
   insides: INSIDES,
   cups: CUPS,
+  homes: HOMES,
+  dreams: DREAMS,
   lamps: LAMP_ROUND,
   titles: TITLES,
   social: SOCIAL,

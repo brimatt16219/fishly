@@ -1,5 +1,7 @@
 import type { Inside, InsideRoom, PlacedRoom } from '../insideTypes.ts';
 import { CORAL_INSIDES } from './coralInsides.ts';
+import { EMBER_INSIDES } from './emberInsides.ts';
+import { FEN_INSIDES } from './fenInsides.ts';
 import { FROST_INSIDES } from './frostInsides.ts';
 import { QUAY_INSIDES } from './quayInsides.ts';
 
@@ -9,7 +11,13 @@ import { QUAY_INSIDES } from './quayInsides.ts';
  * out of sight and hearing of the next. Nothing is saved by where they are,
  * so a new inside may go anywhere in the list.
  */
-export const INSIDES: readonly Inside[] = [...CORAL_INSIDES, ...FROST_INSIDES, ...QUAY_INSIDES];
+export const INSIDES: readonly Inside[] = [
+  ...CORAL_INSIDES,
+  ...QUAY_INSIDES,
+  ...FEN_INSIDES,
+  ...EMBER_INSIDES,
+  ...FROST_INSIDES,
+];
 
 /** The first row of rooms lies here, past the sea and everything else that is off the chart. */
 const FROM_Z = 3000;

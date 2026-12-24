@@ -365,7 +365,6 @@ const BATH_ROOM: InsideRoom = {
         { x: 2.4, y: 1.5, z: -2.2 },
         { x: 0, y: 1.5, z: 1.4 },
       ],
-      shapes: 4,
     },
   ],
   falls: [{ x: -0.6, z: -4.1, out: 0.4, from: 2.4, to: 0.76, width: 0.8 }],
@@ -417,7 +416,6 @@ const BLACK_WELL: InsideRoom = {
         { x: 3, y: 1.4, z: -2.6 },
         { x: 0, y: 1.4, z: 1.8 },
       ],
-      shapes: 2,
     },
   ],
   things: [

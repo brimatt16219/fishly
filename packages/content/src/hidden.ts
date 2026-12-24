@@ -4,6 +4,8 @@ import { FROST_TITLES } from './frostGear.ts';
 import { FROST_HIDDEN, FROST_PLACE_TITLES } from './frostQuests.ts';
 import { HUNT_TITLES } from './huntGear.ts';
 import { CORAL_HIDDEN, CORAL_TITLES } from './insides/coralTale.ts';
+import { EAR_HIDDEN, EAR_TITLES } from './insides/emberTale.ts';
+import { FEN_WITHIN_HIDDEN, FEN_WITHIN_TITLES } from './insides/fenTale.ts';
 import { QUAY_HIDDEN, QUAY_TITLES } from './insides/quayTale.ts';
 import { JAW } from './maps/emberjawCaldera.ts';
 import { NOTICING_TITLES } from './noticingQuests.ts';
@@ -121,6 +123,7 @@ export const HIDDEN_PLACES: readonly HiddenPlace[] = [
       scale: 1.015,
     },
   },
+  ...FEN_WITHIN_HIDDEN,
   ...NEAR_HIDDEN,
   ...QUARTERHOLM_HIDDEN,
   ...FAR_HIDDEN,
@@ -129,6 +132,7 @@ export const HIDDEN_PLACES: readonly HiddenPlace[] = [
   ...EMBER_HIDDEN,
   ...CALDERA_HIDDEN,
   ...FROST_HIDDEN,
+  ...EAR_HIDDEN,
 ];
 
 /** Titles that are not for mastering a fish. Worn under the name, and chosen in the quest book. */
@@ -136,18 +140,28 @@ export const TITLES: readonly Title[] = [
   {
     id: 'knows-the-way',
     name: 'Knows the Way',
-    // Those of the Fen: a title already earned never asks for more.
+    // The first seven of the Fen: a title already earned never asks for more.
     earn: {
       by: 'places',
-      ids: HIDDEN_PLACES.filter(({ island }) => island === 'mistmere-fen').map(({ id }) => id),
+      ids: [
+        'bell-yard',
+        'supper-loft',
+        'water-house',
+        'room-of-faces',
+        'humming-well',
+        'still-reeds',
+        'dark-shrine',
+      ],
     },
   },
   { id: 'tenth-lamp', name: 'Lamp of Ten', earn: { by: 'quest', quest: 'a-step-down' } },
   ...QUAY_TITLES,
   ...CORAL_TITLES,
+  ...FEN_WITHIN_TITLES,
   ...CALDERA_TITLES,
   ...FROST_TITLES,
   ...FROST_PLACE_TITLES,
+  ...EAR_TITLES,
   { id: 'sooty', name: 'Sooty', earn: { by: 'places', ids: ['humming-well'] } },
   { id: 'good-company', name: 'In Good Company', earn: { by: 'guildPoints', points: 1_000 } },
   { id: 'steady-oar', name: 'Steady Oar', earn: { by: 'guildPoints', points: 10_000 } },

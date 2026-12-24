@@ -92,6 +92,9 @@ describe('the collection book', () => {
     expect(entry.nextTier).toBe(50);
     expect(entry.prefers).toEqual({ time: ['dusk', 'night'], weather: [] });
     expect(entry.odds).toBeUndefined();
+    // And with them how it looked before it was caught.
+    expect(entry.outlines).toEqual(['fish']);
+    expect(bookEntry(CONTENT, record('wickfish', 10), NOW).outlines).toEqual(['fish', 'great']);
   });
 
   it('adds the season and its baits at tier 2', () => {

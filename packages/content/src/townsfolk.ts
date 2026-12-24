@@ -1,6 +1,8 @@
 import { EMBERJAW_FOLK } from './caldera.ts';
 import { FROST_FOLK } from './frostFolk.ts';
 import { CUP_FOLK } from './insides/coralTale.ts';
+import { EAR_FOLK } from './insides/emberTale.ts';
+import { MOSS_FOLK } from './insides/fenTale.ts';
 import { QUAY_FOLK } from './insides/quayTale.ts';
 import { STEPS } from './maps/coralSteps.ts';
 import { BANK } from './maps/mistmereFen.ts';
@@ -153,7 +155,7 @@ export const TOWNSFOLK: TownsfolkRules = {
       neck: 1.02,
       greeting: 'Bite is on, if you are patient.',
       lines: [
-        'Sixty years I have fished off these boards.',
+        'Sixty years off these boards. See a dark shape swim by? Put your bobber down beside it.',
         'Never strike at a nibble. Wait till the bobber goes right under.',
         'When a fish runs, keep the bar over it and let it tire before you do.',
       ],
@@ -809,6 +811,7 @@ export const TOWNSFOLK: TownsfolkRules = {
       ],
     },
     ...CUP_FOLK,
+    ...MOSS_FOLK,
     ...QUAY_FOLK,
     ...ISLES_FOLK,
     {
@@ -1073,6 +1076,7 @@ export const TOWNSFOLK: TownsfolkRules = {
     },
     ...EMBERJAW_FOLK,
     ...FROST_FOLK,
+    ...EAR_FOLK,
     {
       id: 'bryony',
       name: 'Bryony Fetch',
