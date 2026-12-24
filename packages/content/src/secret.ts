@@ -104,6 +104,7 @@ import { SLAGWATER_CUT_SECRETS } from './secret/slagwaterCut.ts';
 import { SNUFFED_LIGHT_SECRETS } from './secret/snuffedLight.ts';
 import { STOPCLOCK_SECRETS } from './secret/stopclock.ts';
 import { SWELTER_SECRETS } from './secret/swelter.ts';
+import { TOADSTOOLS_SECRETS } from './secret/toadstools.ts';
 import { WEATHER_ODDS } from './secret/weather.ts';
 import { WEIGHHOUSE_SECRETS } from './secret/weighhouse.ts';
 import { WHISTLING_ARCHES_SECRETS } from './secret/whistlingArches.ts';
@@ -172,6 +173,7 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...LONG_LEGS_SECRETS,
   ...MOTHWICK_WOOD_SECRETS,
   ...SEVEN_ALONE_SECRETS,
+  ...TOADSTOOLS_SECRETS,
   ...QUARTERHOLM_SECRETS,
   ...LASHINGS_SECRETS,
   ...WHISTLING_ARCHES_SECRETS,

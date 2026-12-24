@@ -253,6 +253,15 @@ export const BOBBERS: readonly Bobber[] = [
     earn: { by: 'quest', quest: 'to-whom-it-may-concern' },
   },
   {
+    id: 'button-cap',
+    name: 'Button Cap',
+    description: 'It came up overnight. It goes down by itself if you do not fidget.',
+    soldIn: null,
+    price: 0,
+    earn: { by: 'quest', quest: 'rent-in-arrears' },
+    effect: { kind: 'bubbles', colors: [0xc4fff0, 0x7dffd8, 0x8a5ccc], rate: 0.6, burst: 9 },
+  },
+  {
     id: 'little-keg',
     name: 'Little Keg',
     description: 'It holds one swallow of something. Nobody has got it open to ask.',

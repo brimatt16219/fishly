@@ -197,6 +197,17 @@ export const FLIGHTS: readonly Flight[] = [
       [-3, 1, 1],
     ],
   },
+  // Over the first caps to the light in the middle, and the one who has sat by it for eleven years.
+  {
+    place: 'toadstools',
+    line: 'Keep still, and it comes to you',
+    seconds: 4.6,
+    stops: [
+      [-8, 3, 6],
+      [-4, 3.5, -9],
+      [1, 1, -2],
+    ],
+  },
   { place: 'stopclock', line: 'It lay down for a minute', seconds: 3.4, stops: [[-1, 0.8, -1]] },
   { place: 'weighhouse', line: 'It wants no more and no less', seconds: 3.6, stops: [[0, 4, -3]] },
 

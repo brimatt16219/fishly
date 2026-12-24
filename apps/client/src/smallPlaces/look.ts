@@ -73,6 +73,45 @@ const SEVEN_NIGHT: PlaceLook = {
   lanterns: 1,
 };
 
+/** Toadstools: an evening under a violet roof at any hour, lit from below. */
+const TOADS_DAY: PlaceLook = {
+  light: 0.62,
+  ambient: 0.9,
+  saturation: 1.12,
+  tint: [0.98, 0.98, 1.08],
+  sun: hex(0xc8a8ff),
+  sunShare: 0.6,
+  sky: hex(0x5f78b8),
+  skyShare: 0.6,
+  shafts: 0.9,
+  mist: 0.14,
+  mistTop: 1.2,
+  mistColor: hex(0x7a8fd0),
+  glow: hex(0x5a6fc0),
+  glowShare: 0.75,
+  lanterns: 1,
+  houses: 0,
+  bell: 0,
+};
+const TOADS_DUSK: PlaceLook = {
+  ...TOADS_DAY,
+  light: 0.66,
+  ambient: 0.96,
+  sun: hex(0xff9ad0),
+  sunShare: 0.45,
+  sky: hex(0x6a5ab0),
+};
+const TOADS_NIGHT: PlaceLook = {
+  ...TOADS_DAY,
+  light: 0.84,
+  ambient: 1.12,
+  sun: hex(0x9fa8ff),
+  sky: hex(0x3f4a98),
+  skyShare: 0.55,
+  mistColor: hex(0x4a5aa8),
+  glow: hex(0x33408a),
+};
+
 const LOOKS: Readonly<Record<string, SmallLook>> = {
   'seven-alone': {
     day: SEVEN_DAY,
@@ -89,6 +128,23 @@ const LOOKS: Readonly<Record<string, SmallLook>> = {
     },
     from: 74,
     whole: 42,
+  },
+  toadstools: {
+    day: TOADS_DAY,
+    dusk: TOADS_DUSK,
+    night: TOADS_NIGHT,
+    water: {
+      shallow: 0x5fc8c0,
+      mid: 0x2f9aa8,
+      deep: 0x245f8a,
+      abyss: 0x2a3a78,
+      foam: 0xd8fff4,
+      limits: [0.4, 1, 1.9],
+      // A bog lies quite still.
+      lively: 0.12,
+    },
+    from: 58,
+    whole: 27,
   },
 };
 

@@ -20,6 +20,7 @@ import { NEAR_HIDDEN } from './places/nearQuests.ts';
 import { QUARTERHOLM_HIDDEN } from './places/quarterholmGives.ts';
 import { SEVEN_HIDDEN } from './places/sevenFolk.ts';
 import { SLAGWATER_HIDDEN } from './places/slagwaterFolk.ts';
+import { TOAD_HIDDEN } from './places/toadFolk.ts';
 import { SEA } from './sea.ts';
 import { SWELTER_HIDDEN } from './swelterFolk.ts';
 import type { HiddenPlace, Title } from './types.ts';
@@ -140,6 +141,7 @@ export const HIDDEN_PLACES: readonly HiddenPlace[] = [
   ...FROST_HIDDEN,
   ...SWELTER_HIDDEN,
   ...SEVEN_HIDDEN,
+  ...TOAD_HIDDEN,
   ...EAR_HIDDEN,
 ];
 

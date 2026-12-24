@@ -4,6 +4,7 @@ import * as THREE from 'three/webgpu';
 import type { SmallEffect } from '../audio/smallRecipes';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import { SevenShow } from './SevenShow';
+import { ToadShow } from './ToadShow';
 
 /** A letter is thrown towards its net from this near, if the player faces it at all: this far to either side, in radians. */
 const LETTER = { within: 10.5, aside: 1.2 } as const;
@@ -15,6 +16,7 @@ export interface SmallPlacesOptions {
   ripple: (x: number, z: number) => void;
   /** Stands somebody where their game data has them now, turned some way in radians. */
   stand: (person: string, turn: number) => void;
+  say: (words: string, lasts?: number) => void;
 }
 
 /**
@@ -24,6 +26,7 @@ export interface SmallPlacesOptions {
 export class SmallPlaces {
   readonly group = new THREE.Group();
   readonly seven: SevenShow;
+  readonly toads: ToadShow;
   /** Those who go elsewhere for a player who has finished something, as the game data has them. */
   private readonly movers = TOWNSFOLK.people
     .filter(({ later }) => later)
@@ -32,7 +35,8 @@ export class SmallPlaces {
   constructor(private readonly options: SmallPlacesOptions) {
     this.group.name = 'small-places';
     this.seven = new SevenShow(options);
-    this.group.add(this.seven.group);
+    this.toads = new ToadShow(options);
+    this.group.add(this.seven.group, this.toads.group);
   }
 
   /** Where a letter in hand is meant for, when the player winds up to throw one its way. */
@@ -40,7 +44,7 @@ export class SmallPlaces {
 
   /** What there is to stand on that comes and goes. */
   get deck(): readonly THREE.Object3D[] {
-    return this.seven.deck;
+    return [...this.seven.deck, ...this.toads.deck];
   }
 
   /** Whether a line that comes down here brings a letter to its net. */
@@ -84,5 +88,6 @@ export class SmallPlaces {
 
   update(seconds: number, player: THREE.Vector3): void {
     this.seven.update(seconds, player.x, player.z);
+    this.toads.update(seconds, player);
   }
 }

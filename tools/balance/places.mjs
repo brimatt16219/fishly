@@ -114,6 +114,13 @@ export const PLACES = [
     levels: [12, 30],
     waters: { 'between-neighbours': {} },
   },
+  // Somebody who keeps still fishes on the way down and then stays by the light. Those in a hurry have the shade.
+  {
+    name: 'Toadstools',
+    area: 'midway-isles',
+    levels: [18, 40],
+    waters: { 'cap-shade': { often: 1 }, 'half-light': { often: 1.5 }, 'toad-light': { often: 4 } },
+  },
   // Water for the first rods. What the town has for the later ones is not built yet.
   { name: 'Lashings', area: 'lashings', levels: [5, 30], waters: { dregs: {} } },
   { name: 'Coral Steps', area: 'coral-steps', levels: [15, 35] },

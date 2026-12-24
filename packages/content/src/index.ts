@@ -39,6 +39,7 @@ import { SLAGWATER_CUT_FISH } from './fish/slagwaterCut.ts';
 import { SNUFFED_LIGHT_FISH } from './fish/snuffedLight.ts';
 import { STOPCLOCK_FISH } from './fish/stopclock.ts';
 import { SWELTER_FISH } from './fish/swelter.ts';
+import { TOADSTOOLS_FISH } from './fish/toadstools.ts';
 import { WEIGHHOUSE_FISH } from './fish/weighhouse.ts';
 import { WHISTLING_ARCHES_FISH } from './fish/whistlingArches.ts';
 import { WINDFALL_ORCHARD_FISH } from './fish/windfallOrchard.ts';
@@ -217,6 +218,7 @@ export { SWELTER_RAIN } from './swelterRain.ts';
 export type * from './swelterTypes.ts';
 export type * from './talkTypes.ts';
 export { NUMBERS, POSES } from './talkTypes.ts';
+export { CAPS, type CapRules, type SinkingCap } from './toadstools.ts';
 export { TOWNSFOLK } from './townsfolk.ts';
 export type * from './tradeTypes.ts';
 export { NETS, TRAPS } from './traps.ts';
@@ -374,6 +376,7 @@ export const FISH: readonly FishSpecies[] = [
   ...LONG_LEGS_FISH,
   ...MOTHWICK_WOOD_FISH,
   ...SEVEN_ALONE_FISH,
+  ...TOADSTOOLS_FISH,
   ...QUARTERHOLM_FISH,
   ...LASHINGS_FISH,
   ...WHISTLING_ARCHES_FISH,

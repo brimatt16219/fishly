@@ -575,6 +575,8 @@ export interface HiddenPlace {
   dream?: string;
   /** The hours of the day at which there is anything to it, and what is said at any other. */
   hours?: { from: number; to: number; else: string };
+  /** It shows only from a cap of Toadstools that has sunk so many steps, and what is said until then. */
+  low?: { cap: string; steps: number; else: string };
   /** What is to be seen there during those hours. */
   shows?: { model: string; x: number; y: number; z: number; turn: number };
   /** It takes the flame of the lantern that the mist of its island asks for. */

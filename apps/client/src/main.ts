@@ -1248,6 +1248,7 @@ async function start(): Promise<void> {
         splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
         ripple: (x, z) => ripple(x, z),
         stand: (person, turn) => townsfolk?.stand(person, turn),
+        say: (words, lasts) => say(words, lasts),
       })
     : undefined;
   if (small) isles?.group.add(small.group);
@@ -4097,13 +4098,17 @@ async function start(): Promise<void> {
         askQuest({ type: 'passage', passage: id });
       },
     })),
-    ...HIDDEN_PLACES.flatMap(({ id, label, x, z, reach, hours }) =>
+    ...HIDDEN_PLACES.flatMap(({ id, label, x, z, reach, hours, low }) =>
       label === undefined
         ? []
         : [
             {
               label,
-              places: [{ area: 'lanternquay' as const, x, z, reach }],
+              // Nothing shows of one that is low down, but from as far down.
+              get places(): readonly Place[] {
+                if (low && (small?.toads.steps(low.cap) ?? 0) < low.steps) return [];
+                return [{ area: 'lanternquay' as const, x, z, reach }];
+              },
               use: () => {
                 if (loop.busy || seconds < pressAgainAt) return;
                 if (hours && !placeIsOpen({ hours }, sky.hour)) {
@@ -4444,6 +4449,7 @@ async function start(): Promise<void> {
     birds.forget();
     birdChanged();
     midway.left();
+    small?.toads.clear();
     ember.left();
     frost?.left();
     quarterholm.left();
@@ -4611,7 +4617,10 @@ async function start(): Promise<void> {
     },
     trap: (message) => trapDesk.hearTrap(message),
     passers: (message) => passers.hear(message),
-    midway: (message) => midway.hear(message, player.position),
+    midway: (message) => {
+      if (message.type === 'caps') small?.toads.hear(message.caps);
+      else midway.hear(message, player.position);
+    },
     ember: (message) => ember.hear(message),
     frost: (message) => frost?.hear(message),
     hazard: (message) => hazardDesk.receive(message),

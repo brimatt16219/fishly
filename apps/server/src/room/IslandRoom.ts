@@ -212,6 +212,7 @@ import { Bellows } from './Bellows.ts';
 import { Birds } from './Birds.ts';
 import { Boards } from './Boards.ts';
 import { Boss, type BossOutcome } from './Boss.ts';
+import { Caps } from './Caps.ts';
 import type { Carrier } from './Carrier.ts';
 import { COUNT_MS, Counts } from './Counts.ts';
 import { Cups } from './Cups.ts';
@@ -587,6 +588,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private shoals = new Shoals(islandSettings.content, this.walk, newSeed);
   private lights = new Lights(islandSettings.content, newSeed);
   private readonly orchard = new Orchard(newSeed);
+  private readonly caps = new Caps();
   private readonly moths = new Moths(newSeed);
   private readonly quarterholm = new Quarterholm(islandSettings.content.sea);
   private lamp = new SnuffedLight(islandSettings.content.isles, islandSettings.content.sea);
@@ -784,6 +786,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.showShoals();
       this.showLight();
       this.stirMoths();
+      this.sinkCaps();
       this.state.beam = this.lamp.burns(this.state.hour);
       this.showSleeper();
       this.clearDocks();
@@ -1113,7 +1116,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         );
         const breathed = this.bellows.water(own, { x, z }, this.state.hour);
         if (!breathed) return undefined;
-        const crusted = this.slagwater.water(breathed, { x, z }, this.state.hour);
+        const capped = this.caps.water(breathed, from, seconds());
+        const crusted = this.slagwater.water(capped, { x, z }, this.state.hour);
         const iced = this.reach.water(
           this.seats.get(id),
           crusted,
@@ -2609,6 +2613,17 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     }
   }
 
+  /** The caps of Toadstools go down under whoever keeps still, and every page is told which have turned. */
+  private sinkCaps(): void {
+    const ashore = [...this.seats.values()].filter(({ aboard, inside }) => !aboard && !inside);
+    const caps = this.caps.tick(
+      seconds(),
+      ashore.map(({ id, placed: { x, z } }) => ({ id, x, z })),
+    );
+    if (caps.length === 0) return;
+    for (const seat of this.seats.values()) this.tellMidway(seat, { type: 'caps', caps });
+  }
+
   /** The keeper's net goes round, and whatever is in it is the player's, one piece of bait a moth. */
   private swingNet(seat: Seat, facing: number): void {
     const { x, z } = seat.placed;
@@ -2652,6 +2667,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.tellMidway(seat, { type: 'fell', ...fall });
     }
     this.tellMidway(seat, { type: 'moths', moths: this.moths.all(seconds()) });
+    this.tellMidway(seat, { type: 'caps', caps: this.caps.all(seconds()) });
     this.clients.getById(seat.id)?.send(ROOM.year, this.quarterholm.tell(seat.id, seconds()));
   }
 
@@ -5079,6 +5095,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         if (place.id === content.hold.hidden) return this.goDownHatch(seat, place);
         if (place.id === content.breath.hidden) return this.goDownBellows(seat, place);
         if (!placeIsOpen(place, this.state.hour)) return 'now';
+        if (place.low && this.caps.steps(place.low.cap, seconds()) < place.low.steps) return 'now';
         this.findPlace(seat, place);
         if (place.leads) this.putAshore(seat, place.leads);
         return undefined;

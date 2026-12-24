@@ -125,6 +125,7 @@ MODULES = (
     "place_swelter_things",
     "place_swelter_folk",
     "place_seven_alone",
+    "place_toadstools",
 )
 COLLECTION = "Fishly models"
 # Space between models where they stand in the Blender scene, for looking at.

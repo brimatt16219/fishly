@@ -2,6 +2,7 @@ import { DRAWABLE, Entry, ID, MOST_COLOR, repeated, show } from './entry.ts';
 import { INSIDE_ROOMS } from './insides/index.ts';
 import { MOTHS } from './moths.ts';
 import { LARGE_PLACES } from './places/large.ts';
+import { CAPS } from './toadstools.ts';
 import {
   AREA_IDS,
   type AuraKind,
@@ -2324,6 +2325,12 @@ function checkQuests(content: Content, problems: string[]): void {
       entry.range('hours.from', place.hours.from, 0, 24);
       entry.range('hours.to', place.hours.to, place.hours.from + 0.5, 24);
       entry.text('hours.else', place.hours.else, LONGEST_TALK_LINE);
+    }
+    if (place.low) {
+      const { cap, steps } = place.low;
+      if (!CAPS.caps.some(({ id }) => id === cap)) entry.fail(`${show(cap)} is no cap that sinks.`);
+      entry.whole('low.steps', steps, 1, CAPS.most);
+      entry.text('low.else', place.low.else, LONGEST_TALK_LINE);
     }
     if (place.shows && !place.hours) entry.fail('it shows something, but at no hour.');
     if (place.leads && place.label === undefined) entry.fail('it leads on, but has no button.');

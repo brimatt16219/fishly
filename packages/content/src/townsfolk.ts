@@ -18,6 +18,7 @@ import { provingFolk } from './places/provingGround.ts';
 import { QUARTERHOLM_FOLK } from './places/quarterholmFolk.ts';
 import { SEVEN_FOLK } from './places/sevenFolk.ts';
 import { SLAGWATER_FOLK } from './places/slagwaterFolk.ts';
+import { TOAD_FOLK } from './places/toadFolk.ts';
 import { TRADE_FOLK } from './places/tradeFolk.ts';
 import { WHISTLING_ARCHES } from './places/whistlingArches.ts';
 import { SWELTER_FOLK } from './swelterFolk.ts';
@@ -1155,6 +1156,7 @@ export const TOWNSFOLK: TownsfolkRules = {
     ...FAR_FOLK,
     ...SLAGWATER_FOLK,
     ...SEVEN_FOLK,
+    ...TOAD_FOLK,
     ...BELLOWS_FOLK,
     ...EMBER_FOLK,
     ...TRADE_FOLK,
