@@ -4847,7 +4847,8 @@ async function start(): Promise<void> {
         case 'earned':
           earnedDue.push(...message.things);
           // What a catch earned waits for its fish to be shown, and what a chest held for its lid.
-          if (!loop.busy && !cardDue && !chestHolds) markEarned();
+          // Nor while the fish that earned it is still coming in: it is not seen yet.
+          if (!loop.busy && !landed && !cardDue && !chestHolds) markEarned();
           break;
         case 'refused':
           bagPanel.refused(message.problem);
@@ -5045,7 +5046,11 @@ async function start(): Promise<void> {
     if (big) {
       const name = fishName({ ...variant, fishId }, { fish: FISH, variants: VARIANTS });
       chatPanel.news(`You caught ${aOrAn(name)}`, undefined, { name, tier: rarityOfFish(fishId) });
-      if (rarest?.wonder.banner) wonderBanner(rarest.name, name, 'You have it.');
+      // With the card, for on a phone it would lie over the fish that is held up.
+      if (rarest?.wonder.banner) {
+        const { alone } = rarest.wonder;
+        setTimeout(() => wonderBanner(rarest.name, name, 'You have it.'), alone * 1000);
+      }
     }
   };
   const say = (words: string, lasts = NOTE_SECONDS): void => {
