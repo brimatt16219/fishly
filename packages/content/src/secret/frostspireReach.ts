@@ -178,7 +178,7 @@ export const FROSTSPIRE_REACH_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['floe-water'],
     share: 1,
     prefers: { time: ['dawn', 'day'], weather: ['clear'], bait: ['eel-strip'] },
-    fight: { behaviours: ['leaper', 'darter', 'circler'], tempo: 0.7, stamina: 0.95 },
+    fight: { behaviours: ['leaper', 'circler', 'drifter'], tempo: 0.66, stamina: 0.9 },
   },
   'undelivered-morning': {
     habitats: ['melted-sky', 'lit-sky'],
