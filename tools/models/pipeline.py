@@ -56,6 +56,7 @@ MODULES = (
     "grotto",
     "town",
     "town_folk",
+    "coral_town",
     "place_windfall_orchard",
     "place_long_legs",
     "place_mothwick_wood",

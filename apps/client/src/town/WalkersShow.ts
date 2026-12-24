@@ -43,6 +43,12 @@ const NECK = 0.6;
 const ARM = 0.3;
 /** Where what is held in both arms is, from the hip. */
 const IN_ARMS = { y: 0.27, z: 0.4 } as const;
+/** Where a yoke lies, from the hip: across the shoulders, behind the neck. */
+const ON_SHOULDERS = { y: 0.63, z: -0.12 } as const;
+/** How quickly what follows somebody goes round a corner after them, and from how far off it is simply there, in metres. */
+const TRAILS = { rate: 7, within: 2 } as const;
+/** Who does not look up from what they are at. */
+const BUSY: readonly string[] = ['mend', 'hop', 'play'];
 
 const JOINTS = [
   'root',
@@ -228,6 +234,9 @@ class Crowd {
     if (isInArms(id)) {
       bones.torso?.add(bone);
       bone.position.set(0, IN_ARMS.y, IN_ARMS.z);
+    } else if (id === 'yoke') {
+      bones.torso?.add(bone);
+      bone.position.set(0, ON_SHOULDERS.y, ON_SHOULDERS.z);
     } else if (id !== 'net') {
       bones.elbowR?.add(bone);
       bone.position.set(0, -ARM, 0);
@@ -263,13 +272,18 @@ class Crowd {
         figure.facing === undefined
           ? stand.facing
           : towards(figure.facing, stand.facing, 1 - Math.exp(-BODY_RATE * delta));
-      root.position.set(stand.x, stand.y, stand.z);
+      const { x, z } = root.position;
+      const trails =
+        !bones.hips && Math.hypot(stand.x - x, stand.z - z) < TRAILS.within
+          ? 1 - Math.exp(-TRAILS.rate * delta)
+          : 1;
+      root.position.set(x + (stand.x - x) * trails, stand.y, z + (stand.z - z) * trails);
       root.rotation.y = figure.facing;
       root.scale.setScalar(size);
       this.place.makeTranslation(stand.x, stand.y + 0.03, stand.z);
       if (bones.hips) this.patches.setMatrixAt(i, this.place);
-      else if (stand.doing === 'walk') {
-        // A gull runs in small hops, and leaves are never quite down.
+      else if (stand.doing === 'walk' && figure.id !== 'snail') {
+        // A gull runs in small hops, and leaves are never quite down. A snail is.
         root.position.y += Math.abs(Math.sin((seconds + figure.offset) * 11)) * 0.07;
       }
       if (!bones.hips) {
@@ -295,7 +309,7 @@ class Crowd {
     player: { x: number; z: number },
   ): void {
     const [dx, dz] = [player.x - x, player.z - z];
-    const isNear = Math.hypot(dx, dz) < NODS_WITHIN && doing !== 'mend' && doing !== 'hop';
+    const isNear = Math.hypot(dx, dz) < NODS_WITHIN && !BUSY.includes(doing);
     const aside = Math.atan2(dx, dz) - (figure.facing ?? 0);
     const turned = Math.atan2(Math.sin(aside), Math.cos(aside));
     const sees = isNear && Math.abs(turned) < 2;
@@ -312,13 +326,15 @@ class Crowd {
   private carry(figure: Figure, stand: WalkerStand, pose: Pose, seconds: number): void {
     for (const { id, bone } of figure.things) {
       bone.scale.setScalar(stand.with === id ? 1 : 0);
-      if (stand.with !== id || isInArms(id) || id === 'net') continue;
+      if (stand.with !== id || isInArms(id) || id === 'net' || id === 'yoke') continue;
       const upright = pose.armRSwing + pose.armRElbow - pose.lean;
       const swings = Math.sin(((seconds + figure.offset) / 1.5) * Math.PI * 2);
       if (id === 'broom') {
         const sweeps = stand.doing === 'sweep';
         bone.position.y = sweeps ? -ARM + 0.08 : -ARM + 0.32;
         bone.rotation.set(upright - (sweeps ? 0.3 : 0), 0, sweeps ? swings * 0.3 : 0);
+      } else if (id === 'lead') {
+        bone.rotation.set(upright, 0, 0);
       } else {
         // A rod is carried over the shoulder, and held out over the water.
         bone.rotation.set(upright + (stand.doing === 'fish' ? 0.85 : -0.35), 0, 0);

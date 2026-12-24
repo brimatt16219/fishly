@@ -18,8 +18,24 @@ const HOLDS = {
   armLOut: 0,
   armROut: 0,
 } as const;
+/** Both hands up on the ends of a yoke that lies across the shoulders. */
+const YOKED = {
+  armLSwing: 0.35,
+  armRSwing: 0.35,
+  armLElbow: 1.9,
+  armRElbow: 1.9,
+  armLOut: 0.75,
+  armROut: 0.75,
+} as const;
 /** How far below a standing hip somebody sits on a box, in metres. */
 const SITS = -0.25;
+const SEATED = {
+  bob: SITS,
+  legLSwing: 1.45,
+  legRSwing: 1.45,
+  legLKnee: 1.4,
+  legRKnee: 1.4,
+} as const;
 const TURN = Math.PI * 2;
 
 const wave = (seconds: number, takes: number): number => Math.sin((seconds / takes) * TURN);
@@ -31,7 +47,7 @@ export function walkerPose(
   size: number,
   offset: number,
 ): Pose {
-  const held = isInArms(thing) ? HOLDS : {};
+  const held = isInArms(thing) ? HOLDS : thing === 'yoke' ? YOKED : {};
   const breath = wave(since + offset, 3.6);
   switch (doing) {
     case 'walk': {
@@ -90,6 +106,38 @@ export function walkerPose(
         armRElbow: 0.9 + Math.max(0, pull) * 0.6,
       });
     }
+    case 'play': {
+      // Reaches over for a piece, thinks better of it, and slides it after all.
+      const t = ((since + offset) % 9) / 9;
+      const reach = bump((t - 0.55) / 0.4);
+      return poseOf({
+        ...SEATED,
+        lean: 0.14 + reach * 0.16,
+        headPitch: 0.34 + breath * 0.03,
+        headYaw: t < 0.5 ? wave(t, 0.5) * 0.18 : 0,
+        // His chin is in his other hand.
+        armLSwing: 0.95,
+        armLElbow: 2.05,
+        armRSwing: 0.6 + reach * 0.6,
+        armRElbow: 1.1 - reach * 0.75,
+      });
+    }
+    case 'sit':
+      return poseOf({
+        ...SEATED,
+        lean: 0.02 + breath * 0.012,
+        headPitch: 0.1 + breath * 0.02,
+        headYaw: wave(since + offset, 13) * 0.35,
+        // His hands are folded over his middle.
+        armLSwing: 0.35,
+        armRSwing: 0.35,
+        armLElbow: 1.25,
+        armRElbow: 1.25,
+        armLOut: -0.12,
+        armROut: -0.12,
+      });
+    case 'nod':
+      return poseOf({ headPitch: nod(since - 0.3), bob: breath * 0.01, ...held });
     case 'fish':
       return poseOf({
         bob: breath * 0.01,
@@ -136,6 +184,7 @@ export function walkerPose(
         legRSwing: down * 0.55,
         legLKnee: down * 0.95,
         legRKnee: down * 0.95,
+        ...held,
       });
     }
     default:

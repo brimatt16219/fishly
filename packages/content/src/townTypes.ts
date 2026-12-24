@@ -58,11 +58,23 @@ export const WALKER_ACTS = [
   'offer',
   'hop',
   'lift',
+  'nod',
+  'play',
+  'sit',
 ] as const;
 export type WalkerAct = (typeof WALKER_ACTS)[number];
 
 /** Something in their hands, by the model `walker-<id>`. */
-export const WALKER_THINGS = ['crate', 'broom', 'tray', 'basket', 'rod', 'net'] as const;
+export const WALKER_THINGS = [
+  'crate',
+  'broom',
+  'tray',
+  'basket',
+  'rod',
+  'net',
+  'yoke',
+  'lead',
+] as const;
 export type WalkerThing = (typeof WALKER_THINGS)[number];
 
 /** One piece of a round: a walk to somewhere, or a while of doing something there. */
@@ -99,7 +111,7 @@ export interface Walker {
   /** Times a grown person's size: 0.66 is a child. */
   size?: number;
   /** A model in place of a person, such as a gull, which slides along instead of walking. */
-  model?: 'gull' | 'walker-leaves';
+  model?: 'gull' | 'walker-leaves' | 'walker-snail';
   /** How fast they go, in metres a second. */
   speed: number;
   /** The parts of their day, by the hour each begins. The last goes on until the first of the next day. */

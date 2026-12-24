@@ -40,6 +40,10 @@ export const CUP_FOLK: readonly Townsperson[] = [
         line: 'It is a good day for cups. They go farther, and nobody else wants the stream.',
       },
       {
+        when: { time: ['day'] },
+        line: 'Three hang their washing out here, one below the other. The lowest wears a rain hat. She never says why.',
+      },
+      {
         when: { done: 'cups-that-went-under', days: 2 },
         line: 'I have thought about who washes them. I have decided that it is good manners not to know.',
       },

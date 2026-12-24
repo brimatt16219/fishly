@@ -352,6 +352,13 @@ export const AQUARIUM: AquariumRules = {
       earn: { by: 'asked', person: 'petra', count: 25 },
     },
     {
+      id: 'halfway-bench',
+      name: 'Halfway Bench',
+      kind: 'ornament',
+      price: 0,
+      earn: { by: 'asked', person: 'marisol', count: 25 },
+    },
+    {
       id: 'quay-in-a-bottle',
       name: 'Quay in a Bottle',
       kind: 'ornament',
