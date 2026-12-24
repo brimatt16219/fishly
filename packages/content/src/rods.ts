@@ -298,7 +298,6 @@ export const RODS: readonly Rod[] = [
     effect: { kind: 'drip', colors: [0xffffff, 0xa9bcc8, 0x4f84a8], rate: 0.8 },
   },
   ALL_THUMBS,
-  LONG_THAW,
   ...(FEN_OPEN ? FEN_RODS : []),
   ...NEAR_RODS,
   ...BELLOWS_RODS,
@@ -332,4 +331,6 @@ export const RODS: readonly Rod[] = [
       burst: 13,
     },
   },
+  // Thawed out in the Ice Larder. For whoever stays out in the cold.
+  LONG_THAW,
 ];

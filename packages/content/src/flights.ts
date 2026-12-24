@@ -241,6 +241,18 @@ export const FLIGHTS: readonly Flight[] = [
     ],
   },
 
+  // Along her whole length, from the root over her bow to the letters on their heads.
+  {
+    place: 'turnturtle',
+    line: 'Softly. It is asleep',
+    seconds: 4.6,
+    stops: [
+      [-20, 3, 6],
+      [-4, 5, 0],
+      [18, 3, -2],
+    ],
+  },
+
   // Those that move. Once round the shell; along the stalls to the cat.
   { place: 'dawdler', line: 'It did not notice you', seconds: 3.4, stops: [[0, 3, 5.5]] },
   { place: 'raftmarket', line: 'Here today', seconds: 3.4, stops: [[0, 1, -1.5]] },
@@ -249,11 +261,18 @@ export const FLIGHTS: readonly Flight[] = [
   { place: 'room-below', line: 'It was here all along', seconds: 3.4, stops: [[0, 0, -1.5]] },
   { place: 'low-hold', line: 'Still afloat, in its way', seconds: 3.4, stops: [[-5.4, 1, -1.5]] },
   { place: 'bellows', line: 'In, and out', seconds: 3.8, stops: [[10.8, 1, -7.1]] },
+  { place: 'ice-larder', line: 'Something was left over', seconds: 3.4, stops: [[-4.4, 1, -0.6]] },
   { place: 'undersold-upper', line: 'It was never here', seconds: 3.4, stops: [[2.4, 1, -2]] },
 ];
 
 /** Rooms on no chart, which the page itself remembers having shown. */
-export const FLIGHT_ROOMS = [ROOM_BELOW.id, 'low-hold', 'bellows', 'undersold-upper'] as const;
+export const FLIGHT_ROOMS = [
+  ROOM_BELOW.id,
+  'low-hold',
+  'bellows',
+  'ice-larder',
+  'undersold-upper',
+] as const;
 
 /** The flight over a place, by its id. */
 export const flightOver = (place: string): Flight | undefined =>

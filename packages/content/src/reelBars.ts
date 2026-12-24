@@ -891,6 +891,24 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
       ),
     ],
   },
+  // A bar of ice, with the ember of its grip still going in it.
+  'long-thaw-rod': {
+    rim: 'I',
+    track: 'x',
+    rest: 'J',
+    fill: 'i',
+    grain: 'M',
+    weave: WEAVE.slant,
+    mark: 'o',
+    fish: FISH.round,
+    cap: art(
+      '...ii./..iiIi/.iiIIi/.iIoIi/.iogoI/.iIoIi/..iIIi/..IiI./..iIi./..Iii./..CCC./..cCC./..CcC./..CCc./..GGG./.GoroG/.GrorG/..GGG.',
+    ),
+    crest: [
+      art('...iiiii.../..iIIIIIi../.iIIoooIIi./.iIoogooIi./.iIIoooIIi./..iIIIIIi../...iiiii...'),
+      art('...iiiii.../..iIIIIIi../.iIIOOOIIi./.iIOoooOIi./.iIIOOOIIi./..iIIIIIi../...iiiii...'),
+    ],
+  },
   'fortieth-step-rod': {
     rim: 'H',
     track: 'Z',
