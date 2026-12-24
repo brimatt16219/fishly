@@ -173,6 +173,8 @@ Proposed numbers for the cast and the bite, first-pass and to be tuned by the ow
 - A cast lands 2.5 metres away with no charge and 9 metres at full charge, which takes 1 second of holding. The bobber is in the air for 0.6 seconds.
 - A wait has up to 2 nibbles, each somewhere between a fifth and four fifths of the way through it, and at least 2 seconds apart and from the bite.
 - The player has 1.5 seconds to press at the bite. The server allows a quarter of a second more for the message to arrive.
+- **Rarity at the bite (built, task 5.93).** From Rare up the mark over the bobber stands in the rarity's colour under a sign of its own shape, a few sparks of that colour go up, and a sound says the same: one more rising note for each rarity up to Mythic, and for the four past it a thing that nothing else in the game sounds like. The sign never blinks, and with a steady mark nothing does. Others see only the splash.
+- **A fish let go makes the next one come later,** by what is left of nine seconds since its bite, whether it was missed, walked away from or hooked and dropped; whoever fought it out waits no longer. Without that, leaving every plain fish alone would bring up to a third more coins an hour from the Fen on (proposed; `pnpm choosy`).
 - The splash has three sizes: under 400 grams, up to 3 kilograms, and heavier.
 - Walking away calls off a cast or a wait. It does not let go of a fish that has bitten.
 
@@ -2348,7 +2350,7 @@ There is no official idle fishing and no idle kick, so macros will be tempting. 
 - The server decides every catch. The client is never told the species before the reveal.
 - Quick-reel removes the most repetitive catches for honest players. It also leaves a macro only the bite to press on those fish, so the scoring of unnatural input must watch the timing of that press, not the reel alone.
 - Drifting shoals make unattended fishing pay less over time.
-- The server quietly scores unnatural input (built, task 3.19): how soon and how evenly a player strikes, how the reel follows the fish, casts held for the very same time, and hours without a pause. No one sign is enough. A flag keeps the player's last ten fights for a person to judge, for at most 30 days, and will limit trading and leaderboards. **The limits start off:** the first weeks only watch, so that the numbers can be set by real players. `pnpm watch` lists who is flagged and `pnpm switch limits on` turns the limits on.
+- The server quietly scores unnatural input (built, task 3.19): how soon and how evenly a player strikes, how the reel follows the fish, casts held for the very same time, hours without a pause, and since the bite tells of rarity, who takes the marked bites and leaves the others. No one sign is enough. A flag keeps the player's last ten fights for a person to judge, for at most 30 days, and will limit trading and leaderboards. **The limits start off:** the first weeks only watch, so that the numbers can be set by real players. `pnpm watch` lists who is flagged and `pnpm switch limits on` turns the limits on.
 - No pop-up tests in the middle of fishing. RuneScape's were hated and macros solved them anyway.
 - The rules say in plain words that automation is not allowed.
 
