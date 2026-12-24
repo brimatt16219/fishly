@@ -57,6 +57,8 @@ import {
   type HuntRequest,
   type IsleMessage,
   type IsleRequest,
+  type JobMessage,
+  type JobRequest,
   type LampMessage,
   type LampRequest,
   type LineSight,
@@ -74,6 +76,8 @@ import {
   type PlaceRequest,
   type PlaytestMessage,
   type PlaytestRequest,
+  type PostMessage,
+  type PostRequest,
   type QuestMessage,
   type QuestRequest,
   ROOM,
@@ -331,6 +335,8 @@ export interface RoomEvents {
   bench(message: BenchMessage): void;
   altar(message: AltarMessage): void;
   week(message: WeekMessage): void;
+  jobs(message: JobMessage): void;
+  post(message: PostMessage): void;
   /** The spirit bell was rung, or what the room made of the player's asking. */
   bell(message: BellMessage): void;
   /** Something on one of the small places: the shadows of the flats, or the way in and out of the hold. */
@@ -580,6 +586,16 @@ export class Connection implements FishingLink {
   }
 
   /** Asks for the Tide Table, or changes one of its jobs. */
+  /** About a board of jobs, or one in hand. */
+  askJobs(request: JobRequest): void {
+    if (this.available) this.room?.send(ROOM.jobs, request);
+  }
+
+  /** About the letters in a mailbox. */
+  askPost(request: PostRequest): void {
+    if (this.available) this.room?.send(ROOM.post, request);
+  }
+
   askWeek(request: WeekRequest): void {
     if (this.available) this.room?.send(ROOM.week, request);
   }
@@ -779,6 +795,8 @@ export class Connection implements FishingLink {
     on(ROOM.bench, (message: BenchMessage) => this.events.bench(message));
     on(ROOM.altar, (message: AltarMessage) => this.events.altar(message));
     on(ROOM.week, (message: WeekMessage) => this.events.week(message));
+    on(ROOM.jobs, (message: JobMessage) => this.events.jobs(message));
+    on(ROOM.post, (message: PostMessage) => this.events.post(message));
     on(ROOM.quest, (message: QuestMessage) => this.events.quest(message));
     on(ROOM.chart, (message: ChartMessage) => this.events.chart(message));
     on(ROOM.boat, (message: BoatMessage) => this.events.boat(message));

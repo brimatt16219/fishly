@@ -1,6 +1,7 @@
 import type { Season, Weather } from '@fishly/content';
 import type { Standing } from '@fishly/shared';
 import { PEOPLE, SMILE } from './emotePictures';
+import { drawnWith, GEAR_COLORS } from './gearIcons';
 import {
   BAG,
   BOOK,
@@ -16,6 +17,7 @@ import {
 import { PALETTE } from './palette';
 import { paint, type Sprite } from './pixelArt';
 import { rateThing } from './rarity';
+import { TAB_PICTURES } from './tabPictures';
 import { seasonIcon, weatherIcon } from './weatherIcons';
 
 interface IconEntry {
@@ -72,6 +74,7 @@ export class TopBar {
   private readonly rodText = document.createElement('span');
   private readonly baitText = document.createElement('span');
   private readonly statusText = document.createElement('p');
+  private readonly postMark = document.createElement('span');
   private readonly icons: Record<IconName, IconEntry>;
   private pixel = 3;
   private devicePixelRatio = 1;
@@ -93,6 +96,10 @@ export class TopBar {
     this.statusText.className = 'status';
     this.statusText.setAttribute('role', 'status');
     this.statusText.hidden = true;
+    this.postMark.className = 'mail';
+    this.postMark.setAttribute('role', 'img');
+    this.postMark.append(document.createElement('canvas'));
+    this.postMark.hidden = true;
     const line = (className: string, ...parts: HTMLElement[]): HTMLElement => {
       const element = document.createElement('div');
       element.className = className;
@@ -104,7 +111,7 @@ export class TopBar {
     this.skyIcons.hidden = true;
     const money = line('money', this.coinCanvas, this.coinsText);
     this.panel.append(
-      line('who', this.nameText, line('when', this.skyIcons, this.clockText)),
+      line('who', this.nameText, line('when', this.skyIcons, this.clockText, this.postMark)),
       line('standing', this.levelText, this.xpCanvas, this.xpText),
       line('things', money, this.bagText),
       line('gear', this.rodText, this.baitText),
@@ -173,6 +180,7 @@ export class TopBar {
     this.paint(this.coinCanvas, coin());
     this.paint(this.xpCanvas, xpBar(this.xpShare));
     this.paintSky();
+    this.paintPost();
   }
 
   name(name: string): void {
@@ -222,6 +230,21 @@ export class TopBar {
     const full = bag !== undefined && bag.count >= bag.capacity;
     this.bagText.classList.toggle('full', full);
     this.setLook('bag', { warn: full });
+  }
+
+  /** An envelope beside the bag while letters wait, and what that means in words. */
+  post(words: string | undefined): void {
+    this.postMark.hidden = words === undefined;
+    this.postMark.title = words ?? '';
+    this.postMark.setAttribute('aria-label', words ?? '');
+  }
+
+  private paintPost(): void {
+    const canvas = this.postMark.querySelector('canvas');
+    if (!canvas) return;
+    // Its own colours, at two thirds of the icons' size at most.
+    const pixel = Math.max(1, Math.round((this.pixel * 2) / 3));
+    paint(canvas, drawnWith(TAB_PICTURES.post, 'k'), GEAR_COLORS, pixel, this.devicePixelRatio);
   }
 
   /** The rod in hand, in the colour of its tier. */

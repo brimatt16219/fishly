@@ -194,6 +194,7 @@ export function earnProgress(
     case 'quest':
       return out(deeds.quests?.includes(earn.quest) ? 1 : 0, 1);
     case 'guild':
+    case 'post':
       return out(deeds.guild?.includes(earn.thing) ? 1 : 0, 1);
     case 'guildPoints':
       return out(deeds.guildPoints ?? 0, earn.points);

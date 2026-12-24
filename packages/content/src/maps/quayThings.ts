@@ -1,5 +1,6 @@
 import { LOW_DOOR } from '../insides/quayInsides.ts';
 import { LAMP_ROUND } from '../lamps.ts';
+import { POST_BLOCKING, postThings } from './postThings.ts';
 import { LAWN, type Row } from './rows.ts';
 
 /**
@@ -16,6 +17,8 @@ export const QUAY_THINGS: readonly Row[] = [
   ['lane-grate', 9.1, LAWN, -7.4, 4],
   ['lane-grate', 11.2, LAWN, -12.4, -3],
   ['lane-grate', 9.5, LAWN, -15.6, 2],
+  // The mailbox and the board of jobs by the boat dock (task 5.107).
+  ...postThings('lanternquay'),
 ];
 
 /** How much of its box each of them blocks. */
@@ -24,6 +27,7 @@ export const QUAY_BLOCKING: Readonly<Record<string, number>> = {
   'ivy-lamp': 0.6,
   'lamp-barrow': 0.9,
   'low-door': 1,
+  ...POST_BLOCKING,
 };
 
 /** Two marks out in the bay, one red and one green, that a boat comes in between. */

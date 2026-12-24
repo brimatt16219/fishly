@@ -165,6 +165,10 @@ export const ROOM = {
   hall: 'hall',
   /** Browser to room: a QuestRequest. Room to browser: a QuestMessage. */
   quest: 'quest',
+  /** Browser to room: a JobRequest. Room to browser: a JobMessage. For the boards of jobs, and favours. */
+  jobs: 'jobs',
+  /** Browser to room: a PostRequest. Room to browser: a PostMessage. For the mailboxes. */
+  post: 'post',
   /** Browser to room: a BenchRequest. Room to browser: a BenchMessage. */
   bench: 'bench',
   /** Browser to room: a TrapRequest. Room to browser: a TrapMessage. */
@@ -259,6 +263,9 @@ export interface ClockChange extends TowChoice, PlaceChoice {
   at?: { x: number; z: number };
   /** Walks the Dawdler on to where its round comes nearest this player, or puts them on it. */
   dawdler?: true | 'on';
+  /** Finishes the jobs in this player's hand, and leaves them a letter with something of everything. */
+  jobs?: true;
+  letter?: true;
   /** Fills the player's basin at the Weighhouse for so many seconds. */
   basin?: number;
   /**

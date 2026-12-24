@@ -273,6 +273,8 @@ import { reportPageErrors } from './online/errorReports';
 import { turnBetween } from './online/Glide';
 import { OtherPlayers } from './online/OtherPlayers';
 import { Passers } from './passers/Passers';
+import { PostSide } from './post/PostSide';
+import { waitingWords } from './post/words';
 import {
   chooseQuality,
   extraLights,
@@ -2790,6 +2792,7 @@ async function start(): Promise<void> {
     const was = guideStep(GUIDE, guideAt);
     guideAt = step;
     questsDue = true;
+    post.told();
     // Finished just now, rather than long ago or by skipping: say so.
     if (was && !guideStep(GUIDE, step) && !guideSkipped && guideRod) {
       guideSaysUntil = seconds + GUIDE_SAYS_SECONDS;
@@ -2997,7 +3000,45 @@ async function start(): Promise<void> {
     if (bagPanel.view?.recipe) link.askBench({ type: 'follow', recipeId: null });
   };
   const questPeople = [...TOWNSFOLK.people, ...DAWDLER.people, ...RAFTMARKET.people];
+  /** The mailboxes and the boards of jobs in the large towns, and the favours people ask. */
+  const post = new PostSide({
+    askJobs: (request) => link.askJobs(request),
+    askPost: (request) => link.askPost(request),
+    level: () => shownLevel ?? 1,
+    coins: () => bagPanel.view?.coins ?? 0,
+    name: () => myName,
+    picture: (present) => {
+      if (present.give !== 'fish') return 'id' in present ? smallIcon(present.id, 3) : undefined;
+      const { id, shiny, blessed, coat } = present;
+      const variant = {
+        ...(shiny && { shiny }),
+        ...(blessed && { blessed }),
+        ...(coat && { coat }),
+      };
+      return fishPicture(id, variant);
+    },
+    mayOpen: () => {
+      if (loop.busy) return false;
+      loop.walk();
+      shutPanels();
+      return true;
+    },
+    say: (words) => say(words, HELM_NOTE_SECONDS),
+    sound: (name) => sound.play(name === 'coins' ? 'coin' : name),
+    waits: (count) => {
+      // The guide comes first: a new player has enough to look at until then.
+      topBar.post(count > 0 && !guided() ? waitingWords(count) : undefined);
+    },
+    changed: () => questPanel.refresh(),
+  });
+  if (world) {
+    post.raise(models);
+    scene.add(post.flags);
+  }
+  document.body.append(post.post.element, post.jobs.element);
   const questPanel = new QuestPanel({
+    jobs: (dropping) => post.rows(dropping),
+    dropJob: ({ town, day, slot }) => link.askJobs({ type: 'drop', town, day, slot }),
     log: questLog,
     people: questPeople,
     prizeThing: questThing,
@@ -3523,6 +3564,8 @@ async function start(): Promise<void> {
       bagPanel,
       bookPanel,
       questPanel,
+      post.post,
+      post.jobs,
       chartPanel,
       benchPanel,
       trapDesk.panel,
@@ -3565,6 +3608,8 @@ async function start(): Promise<void> {
       swapPanel,
       bookPanel,
       questPanel,
+      post.post,
+      post.jobs,
       chartPanel,
       chatPanel,
       noticePanel,
@@ -3839,6 +3884,7 @@ async function start(): Promise<void> {
       },
     },
     ...works.uses,
+    ...post.uses,
     {
       // Only the anvil that the lullaby comes to next, and only while the giant stirs.
       label: 'Strike the anvil',
@@ -4794,6 +4840,8 @@ async function start(): Promise<void> {
       say(doneWords(message.task, message.done, message.prize), HELM_NOTE_SECONDS);
       sound.play(message.prize?.card ? 'stamp' : 'questStep');
     },
+    jobs: (message) => post.hearJobs(message),
+    post: (message) => post.hearPost(message),
     shrine: (message) => {
       shrinePanel.hear(message);
       if (message.type === 'granted') {
@@ -5356,6 +5404,7 @@ async function start(): Promise<void> {
       placeTest,
       quests: questLog,
       questPanel,
+      post,
       questThings,
       benchPanel,
       traps: trapDesk,
@@ -6481,6 +6530,7 @@ async function start(): Promise<void> {
       rig.camera,
       pipeline.canvas,
     );
+    post.update(player.position);
     questThings?.update(drawnDelta, seconds, player.position, questLights);
     const sailed = crew.atHelm ? boats.of(link.id ?? '') : undefined;
     arches?.update(

@@ -255,6 +255,9 @@ export function tiersOf(content: TierContent): Tiers {
         return { level: byHours(earn.kinds * HOURS.hunt), steps: 1 };
       case 'level':
         return { level: earn.level };
+      // Only ever sent by the maker of the game.
+      case 'post':
+        return { level: 1, steps: 2 };
       case 'quest': {
         const quest = content.quests.find((one) => one.id === earn.quest);
         return { level: quest ? levelOfQuest(quest) : 1 };

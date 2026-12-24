@@ -3,6 +3,7 @@ import {
   FISH,
   HIDDEN_PLACES,
   INSIDE_ROOMS,
+  JOBS,
   QUESTS,
   type Quest,
   REQUESTS,
@@ -14,11 +15,13 @@ import {
 } from '@fishly/content';
 import {
   insideOf,
+  type JobId,
   requestGift,
   type WeekMessage,
   type WeekRequest,
   type WeekView,
 } from '@fishly/shared';
+import type { DropJob } from '../post/JobsPanel';
 import type { QuestLog, UnderWay } from '../quests/QuestLog';
 import type { Kept, TabLook } from './GameWindow';
 import { deedWords, earnWords, prizeWords } from './gear';
@@ -37,10 +40,11 @@ import {
   WEEK_PROBLEMS,
 } from './weekWords';
 
-type Tab = 'underWay' | 'wanted' | 'places' | 'done' | 'week';
+type Tab = 'underWay' | 'jobs' | 'wanted' | 'places' | 'done' | 'week';
 
 const TABS = [
   { id: 'underWay', name: 'Under way', picture: 'underWay' },
+  { id: 'jobs', name: 'Odd jobs', picture: 'jobs' },
   { id: 'wanted', name: 'Wanted', picture: 'wanted' },
   { id: 'places', name: 'Places', picture: 'places' },
   { id: 'done', name: 'Done', picture: 'done' },
@@ -70,6 +74,9 @@ export interface QuestPanelOptions {
   wear: (title: string | null) => void;
   /** Called after Follow or Unfollow. */
   followed: () => void;
+  /** The jobs in hand from the boards of the towns, and the favours that wait (`post/PostSide.ts`). */
+  jobs: (dropping: DropJob) => { jobs: Row[]; favours: Row[] };
+  dropJob: (job: JobId) => void;
   /** Gives up a quest under way. */
   giveUp: (questId: string) => void;
   level: () => number;
@@ -229,7 +236,10 @@ export class QuestPanel extends ListPanel {
       line: this.lineOf(),
       body: this.rows(),
       hint: this.hint(),
-      ...((this.tab === 'underWay' || this.tab === 'places' || this.tab === 'week') && {
+      ...((this.tab === 'jobs' ||
+        this.tab === 'underWay' ||
+        this.tab === 'places' ||
+        this.tab === 'week') && {
         sides: 1 as const,
       }),
     };
@@ -253,6 +263,8 @@ export class QuestPanel extends ListPanel {
     switch (this.tab) {
       case 'underWay':
         return this.underWay();
+      case 'jobs':
+        return this.jobs();
       case 'wanted':
         return this.wanted();
       case 'places':
@@ -267,6 +279,7 @@ export class QuestPanel extends ListPanel {
   /** The line under the list. */
   private hint(): string | undefined {
     const { log } = this.options;
+    if (this.tab === 'jobs') return 'Any board pays, in any large town, whenever you come by.';
     if (this.tab === 'wanted') return 'Favourites and special fish are never taken.';
     if (this.tab === 'week') return this.weekPay();
     if (this.tab === 'places') return 'Nothing on the chart or the goal line leads to these.';
@@ -282,6 +295,25 @@ export class QuestPanel extends ListPanel {
 
   private person(id: string): Townsperson | undefined {
     return this.options.people.find((person) => person.id === id);
+  }
+
+  // ------------------------------------------------------- odd jobs and favours
+
+  /** To read anywhere. They are taken down and paid at a board. */
+  private jobs(): (Row | HTMLElement)[] {
+    const { jobs, favours } = this.options.jobs({
+      button: (words, press) => this.button(words, press),
+      ask: (question, yes) => this.ask(question, yes),
+      drop: this.options.dropJob,
+    });
+    const none =
+      this.options.level() < JOBS.level
+        ? `The boards in the large towns are for anglers of level ${JOBS.level}.`
+        : 'None in hand. A board with eight of them hangs in every large town.';
+    return [
+      ...(jobs.length > 0 ? [this.group('In hand'), ...jobs] : [this.text(none)]),
+      ...(favours.length > 0 ? [this.group('Favours'), ...favours] : []),
+    ];
   }
 
   // ---------------------------------------------------------------- under way

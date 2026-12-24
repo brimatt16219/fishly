@@ -482,6 +482,84 @@ export const weekTasks = pgTable(
   ],
 );
 
+/**
+ * Jobs in a player's hand from the boards of the large towns, and the favours that
+ * wait (town 'favour'). Each is kept as it was dealt, with what it pays. One that
+ * was paid stays for its day, so that nobody takes it down twice.
+ */
+export const jobs = pgTable(
+  'jobs',
+  {
+    playerId: owner(),
+    town: text('town').notNull(),
+    /** Days since 1 January 1970, UTC. */
+    day: integer('day').notNull(),
+    slot: smallint('slot').notNull(),
+    tag: text('tag').notNull(),
+    /** A water as area/habitat, a fish, a person or a town. */
+    about: text('about'),
+    goal: integer('goal').notNull(),
+    count: integer('count').notNull().default(0),
+    coins: integer('coins').notNull(),
+    xp: integer('xp').notNull(),
+    paidAt: when('paid_at'),
+  },
+  (table) => [
+    primaryKey({ columns: [table.playerId, table.town, table.day, table.slot] }),
+    check('jobs_slot', sql`${table.slot} between 0 and 7`),
+    check('jobs_count', sql`${table.goal} > 0 and ${table.count} between 0 and ${table.goal}`),
+    check('jobs_pay', sql`${table.coins} >= 0 and ${table.xp} >= 0`),
+  ],
+);
+
+/**
+ * Letters from the maker of the game (`pnpm post`): one row each, also for one
+ * that is for everybody. Who has opened it is in `letter_reads`, and only that.
+ */
+export const letters = pgTable(
+  'letters',
+  {
+    id: integer('id').primaryKey().generatedAlwaysAsIdentity(),
+    /** For letters that the game writes by itself, such as 'welcome': there is one of each. */
+    key: text('key').unique(),
+    /** Whom it is for, or empty for everybody who joined in between these two. */
+    playerId: uuid('player_id').references(() => players.id, { onDelete: 'cascade' }),
+    joinedAfter: when('joined_after'),
+    joinedBefore: when('joined_before'),
+    title: text('title').notNull(),
+    /** Its paragraphs. */
+    lines: text('lines').array().notNull(),
+    /** What comes with it, as a list of `Present`. */
+    presents: jsonb('presents').notNull().default([]),
+    writtenAt: when('written_at').notNull().defaultNow(),
+    /** From then on nobody finds it any more who has not opened it. */
+    endsAt: when('ends_at'),
+    /** The same, as the owner took it back. */
+    recalledAt: when('recalled_at'),
+  },
+  (table) => [
+    index('letters_player').on(table.playerId).where(sql`${table.playerId} is not null`),
+    check('letters_lines', sql`cardinality(${table.lines}) between 1 and 8`),
+  ],
+);
+
+/** A letter somebody has opened, and when they took out what came with it. */
+export const letterReads = pgTable(
+  'letter_reads',
+  {
+    playerId: owner(),
+    letterId: integer('letter_id')
+      .notNull()
+      .references(() => letters.id, { onDelete: 'cascade' }),
+    openedAt: when('opened_at').notNull().defaultNow(),
+    takenAt: when('taken_at'),
+  },
+  (table) => [
+    primaryKey({ columns: [table.playerId, table.letterId] }),
+    index('letter_reads_letter').on(table.letterId),
+  ],
+);
+
 /** Per player and species, for the book: how many, the heaviest, Giant and Tiny, and when the first came. */
 export const speciesProgress = pgTable(
   'species_progress',
@@ -603,8 +681,11 @@ export const ledger = pgTable(
   },
   (table) => [
     index('ledger_player').on(table.playerId),
-    // A thing given back by `pnpm mend` has a line too, which changes no coins.
-    check('ledger_change_not_zero', sql`${table.change} <> 0 or ${table.reason} like 'mended: %'`),
+    // A thing given back by `pnpm mend`, or that came with a letter, has a line too, which changes no coins.
+    check(
+      'ledger_change_not_zero',
+      sql`${table.change} <> 0 or ${table.reason} like 'mended: %' or ${table.reason} like 'letter %'`,
+    ),
   ],
 );
 

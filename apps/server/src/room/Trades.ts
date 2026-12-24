@@ -83,6 +83,9 @@ export const WAITS_FOR_TRADE: Readonly<Record<keyof typeof ROOM, boolean>> = {
   // Making takes parts, a trap gives fish and takes bait, and a net comes in full.
   bench: true,
   trap: true,
+  // A job may want fish and pays coins, and a letter brings things.
+  jobs: true,
+  post: true,
   // Glass is blown out of a fish, a part, a bait and coins.
   ember: true,
   net: true,
