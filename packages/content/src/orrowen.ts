@@ -142,6 +142,6 @@ export const ORROWEN: IceBoss = {
     won: { coins: 900, xp: 6_000, shards: 2, coated: 0 },
     lost: { coins: 200, xp: 1_200, shards: 0, coated: 0 },
     unhurt: 1,
-    trophy: 'title for it',
+    trophy: 'title',
   },
 };
