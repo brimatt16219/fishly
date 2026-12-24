@@ -367,6 +367,7 @@ function isle(id: IsleId, things: readonly Row[], more: Partial<PlacePart> = {})
       ground: line(top as unknown as Outline, x),
     },
     waters: [],
+    givesWay: true,
     ...more,
   };
 }

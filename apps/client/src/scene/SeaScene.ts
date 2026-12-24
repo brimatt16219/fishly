@@ -3,6 +3,7 @@ import { WALL_WAYS } from '@fishly/content/lanternquay';
 import * as THREE from 'three/webgpu';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import { PALETTE } from '../models/palette';
+import { Thicket } from '../models/Thicket';
 import type { LampLevel, LampSpot, Lamps } from '../sky/lamps';
 import { landFalls } from '../water/Pools';
 import type { Wind } from '../wind/Wind';
@@ -153,6 +154,9 @@ export class SeaScene {
   /** The longest step of building a place while sailing, in milliseconds, for measuring. */
   longestStep = 0;
 
+  /** The plants of the kits, on whatever stands. */
+  readonly thicket: Thicket;
+
   private readonly built = new Map<string, BuiltPlace>();
   /** Plants of places that have been taken down, kept for the next visit, the longest kept first. */
   private readonly grown = new Map<string, readonly THREE.InstancedMesh[]>();
@@ -170,6 +174,8 @@ export class SeaScene {
     start: { x: number; z: number },
   ) {
     this.scene.background = new THREE.Color(PALETTE.deepWater);
+    this.thicket = new Thicket(models);
+    this.scene.add(this.thicket.group);
     // A few lights, moved to the lanterns nearest the player as they walk.
     // Their number never changes, as every surface is drawn for that many.
     const lights = Array.from({ length: MOST_LIGHTS }, () => new THREE.PointLight());
@@ -236,7 +242,10 @@ export class SeaScene {
     );
     const isWanted = (id: string): boolean => wanted.some((one) => one.id === id);
     for (const id of [...this.built.keys()]) if (!isWanted(id)) this.takeDown(id);
-    if (this.building && !isWanted(this.building.id)) this.building = undefined;
+    if (this.building && !isWanted(this.building.id)) {
+      this.thicket.clear(this.building.id);
+      this.building = undefined;
+    }
     this.chooseFalls(x, z);
     if (!this.building) {
       const next = wanted.find(({ id }) => !this.built.has(id) && this.ready(id));
@@ -350,7 +359,7 @@ export class SeaScene {
   }
 
   private stepsOf(id: string): Generator<void, BuiltPlace> {
-    return buildPlace(this.partsOf(id), this.models, this.wind, this.grown.get(id));
+    return buildPlace(this.partsOf(id), this.models, this.wind, this.thicket, this.grown.get(id));
   }
 
   private putUp(id: string, place: BuiltPlace, isNow: boolean): void {
@@ -373,6 +382,7 @@ export class SeaScene {
     this.built.delete(id);
     this.hidden = this.hidden.filter((one) => one.id !== id);
     this.scene.remove(place.group, ...place.plants);
+    this.thicket.clear(id);
     clearPlace(place);
     this.grown.set(id, place.plants);
     this.forget();

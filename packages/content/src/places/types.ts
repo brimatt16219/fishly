@@ -47,6 +47,12 @@ export interface GroundData {
   ways?: readonly (Omit<Way, 'walkways'> & { walkways: readonly Placement[] })[];
   /** How much of its box each of its own models blocks, as `BLOCKING` for Lanternquay. */
   blocking?: Readonly<Record<string, number>>;
+  /**
+   * Things stand high and close here: whatever of them is before a player or
+   * over them is left out round them (`apps/client/src/render/giveWay.ts`).
+   * Plants of the kits always give way.
+   */
+  givesWay?: true;
   /** Where it asks for gear against cold, storm or depth. Of two that lie over each other the first counts. */
   hazards?: readonly HazardGround[];
 }

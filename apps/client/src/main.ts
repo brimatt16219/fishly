@@ -271,6 +271,7 @@ import { CASTS_OFF_SECONDS } from './raft/RaftClock';
 import { RaftShow } from './raft/RaftShow';
 import { SwapPanel } from './raft/SwapPanel';
 import { CAMERA_PITCH, CameraRig } from './render/CameraRig';
+import { giveWayTo } from './render/giveWay';
 import { type GlowMode, PixelPipeline } from './render/PixelPipeline';
 import { chooseInterfacePixel, PAD } from './render/resolution';
 import { Sun } from './render/Sun';
@@ -6331,6 +6332,7 @@ async function start(): Promise<void> {
       // A flight over a place looks at what is far from the player.
       ...(views.landing.going && { seen: rig.focus }),
     });
+    world?.thicket.update(rig.focus.x, rig.focus.z, rig.reach);
     if (world) placeSounds.update(world.sounds, seconds, builtAt.x, builtAt.z);
     if (
       Math.hypot(ALTAR.way.x - player.position.x, ALTAR.way.z - player.position.z) < HALL_WITHIN
@@ -6422,6 +6424,12 @@ async function start(): Promise<void> {
     player.visible = !tankSeen && placeTest?.hides !== true;
     rig.nudge.set(feel.nudge.x, feel.nudge.y);
     rig.update(delta);
+    giveWayTo(
+      player.position,
+      rig.camera,
+      line.state === 'floating' ? line.bobberPosition : undefined,
+      !views.landing.going,
+    );
     if (bossShow) {
       bossShow.serpent.headAt(bossHook);
       bossHook.y -= 1.6;
