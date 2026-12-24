@@ -10,6 +10,7 @@ import type {
 } from '@fishly/content';
 import type { Content } from '@fishly/content/secret';
 import {
+  biteRarity,
   type Catch,
   type CatchConditions,
   type CaughtFish,
@@ -52,6 +53,7 @@ import {
   variantPrices,
   WOULD_BURN,
   type Worn,
+  waryFor,
   weatherKind,
 } from '@fishly/shared';
 import type { FightTrace } from '../watching/signs.ts';
@@ -301,6 +303,8 @@ export class FishingHost {
   /** When the bite was sent, and when the last line came in. */
   private bittenAt = 0;
   private stowedAt: number | undefined;
+  /** Milliseconds that the next bite comes later, for a fish let go. Owed until there is one. */
+  private wary = 0;
 
   constructor(options: HostOptions) {
     this.options = options;
@@ -374,6 +378,7 @@ export class FishingHost {
       case 'hook':
         if (this.stage !== 'biting') break;
         this.options.watch?.strike(this.options.now() - this.bittenAt);
+        this.chose(true);
         // Only now, with the fish hooked, may the browser learn it was one they have mastered.
         if (this.quickReels()) this.land(true, true);
         else this.startFight();
@@ -385,6 +390,7 @@ export class FishingHost {
         if (this.stage === 'fighting') this.decide();
         break;
       case 'cancel':
+        this.letGo();
         this.reset();
         break;
       case 'equip':
@@ -395,6 +401,7 @@ export class FishingHost {
 
   private cast(x: number, z: number, facing: number, power: number): void {
     // A new cast ends whatever the last one was doing.
+    this.letGo();
     this.reset();
     const { content, send } = this.options;
     if (this.options.bagFull?.()) {
@@ -440,7 +447,7 @@ export class FishingHost {
     }
     const { least, most } = hunt?.bites ?? { least: 0, most: 0 };
     const soon = Math.round(least + (most - least) * stream(seed, 'wait')());
-    const fish = hunt ? { ...rolled, waitMs: soon } : rolled;
+    const fish = { ...rolled, waitMs: hunt ? soon : rolled.waitMs + this.wary };
     this.hooked = { seed, fish, water, worn, gear };
     this.stage = 'waiting';
     const { stowedAt } = this;
@@ -478,8 +485,11 @@ export class FishingHost {
     this.clearTimers();
     this.stage = 'biting';
     const tell = tellOf(hooked.fish.grams, secret.fight.behaviours, content.rules);
-    send({ type: 'bite', tell });
+    // How rare it is goes to its player alone, and which fish it is to nobody yet.
+    const rarity = biteRarity(hooked.fish.rarity);
+    send({ type: 'bite', tell, ...(rarity && { rarity }) });
     this.bittenAt = this.options.now();
+    this.wary = 0;
     this.options.show?.({ type: 'bite', tell });
     // The bite takes the bait, whatever becomes of the fish. Pulled in before this, it is kept.
     const { bait } = hooked.worn;
@@ -488,6 +498,7 @@ export class FishingHost {
     }
     // The player's window on their own screen, and time for the connection both ways.
     this.after((content.cast.hookSeconds + content.rules.bite.lateSeconds) * 1000, () => {
+      this.letGo();
       this.reset();
       send({ type: 'missed' });
     });
@@ -522,6 +533,7 @@ export class FishingHost {
     this.after(STREAM_MS, () => this.sendPath());
     // A browser that never reports back has lost the fish.
     this.after((setup.mostSteps / setup.stepsPerSecond + OVERDUE_SECONDS) * 1000, () => {
+      this.letGo();
       this.reset();
       send({ type: 'result', outcome: 'escaped' });
     });
@@ -834,8 +846,27 @@ export class FishingHost {
     return (this.options.now() - due) / 1000;
   }
 
+  /** Whether the player takes the bite or leaves it, for the watch: some leave every plain one. */
+  private chose(hooked: boolean): void {
+    if (this.hooked && !this.hooked.water.hunt) {
+      this.options.watch?.bite(biteRarity(this.hooked.fish.rarity) !== undefined, hooked);
+    }
+  }
+
+  /**
+   * A fish that was at the hook or on the line is not going to be landed. The next bite
+   * comes later by what a fight would still have taken.
+   */
+  private letGo(): void {
+    if (this.stage !== 'biting' && this.stage !== 'fighting') return;
+    if (this.stage === 'biting') this.chose(false);
+    if (this.hooked?.water.hunt) return;
+    this.wary = waryFor(this.options.now() - this.bittenAt, this.options.content.rules);
+  }
+
   /** The fish gets away; `late` says it was the connection, not the player. */
   private lose(late = false): void {
+    this.letGo();
     this.reset();
     this.options.send(
       late

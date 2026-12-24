@@ -86,7 +86,7 @@ export {
   whyNot,
 } from './bench.ts';
 export * from './bird.ts';
-export { rollNibbles, type Tell, tellOf } from './bite.ts';
+export { biteRarity, rollNibbles, type Tell, tellOf, waryFor } from './bite.ts';
 export {
   type BoardRow,
   type BoardsMessage,

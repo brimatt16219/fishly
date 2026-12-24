@@ -1,4 +1,4 @@
-import { type AquariumRules, type FishFood, GREAT_PAGE } from '@fishly/content';
+import { type AquariumRules, type FishFood, GREAT_PAGE, isWonder } from '@fishly/content';
 import type { Content } from '@fishly/content/secret';
 import { masteryTier } from './book.ts';
 import { openRooms } from './hall.ts';
@@ -66,7 +66,8 @@ function rateAlone(
   if (!species || !rarity || !area) return undefined;
   const usual = averageGrams(species, rules);
   const sold = (species.pricePerKg * usual) / 1000;
-  const price = species.area === GREAT_PAGE ? Math.min(sold, income.great) : sold;
+  const most = isWonder(species.rarity) ? income.wonder : Number.POSITIVE_INFINITY;
+  const price = Math.min(sold, species.area === GREAT_PAGE ? income.great : most);
   const heavy = 1 + Math.max(0, fish.grams / usual - 1) * income.weight;
   const sells = variantPrices(fish, variants).reduce((product, one) => product * one, 1);
   const special = 1 + (Math.min(sells, rules.mostSaleMultiplier) - 1) * income.special;

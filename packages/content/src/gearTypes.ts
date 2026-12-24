@@ -98,6 +98,8 @@ export interface Part {
   area: AreaId;
   /** Coins one of it counts as in a trade (3.14). Nobody ever pays it. 0 for a boss's, which is never traded. */
   worth: number;
+  /** Something nobody would miss. Its tier is Trash, and no prize or chest ever gives it. */
+  junk?: true;
   from:
     | ({ by: 'area' } & Drop)
     /** Only beside these fish, and `every` counts only them. */

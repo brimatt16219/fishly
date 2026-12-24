@@ -1,4 +1,4 @@
-import type { OutlineId, Season, Weather } from '@fishly/content';
+import type { OutlineId, RarityId, Season, Weather } from '@fishly/content';
 import type { Tell } from './bite.ts';
 import type { PlaceChoice } from './placetest/messages.ts';
 import type { TowChoice } from './playtest/messages.ts';
@@ -75,8 +75,11 @@ export type ServerMessage =
   | { type: 'fishing'; habitat: string; shoal?: true; light?: true; seen?: OutlineId }
   /** A twitch with no fish. */
   | { type: 'nibble' }
-  /** A fish has taken the bait. The player must hook it before `missed` comes. */
-  | { type: 'bite'; tell: Tell }
+  /**
+   * A fish has taken the bait. The player must hook it before `missed` comes. `rarity` is
+   * there from Rare up (`biteRarity`). Which fish it is they learn when it is landed.
+   */
+  | { type: 'bite'; tell: Tell; rarity?: RarityId }
   | { type: 'missed' }
   /** The fight begins. `path` is the fish marker's first steps. */
   | { type: 'fight'; setup: ReelSetup; path: number[] }

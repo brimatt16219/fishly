@@ -196,7 +196,7 @@ export {
 export { QUARTERS, type QuarterRules } from './quarterholm.ts';
 export { GIVEN_UP, PASSAGES, PUZZLES, QUESTS, REQUESTS } from './quests.ts';
 export { RAFTMARKET, RAFTMARKET_SPOTS } from './raftmarket.ts';
-export { RARITIES } from './rarities.ts';
+export { isWonder, pageOf, RARITIES } from './rarities.ts';
 export { BENCH, KEY_THINGS, RECIPES } from './recipes.ts';
 export { REEL_RULES } from './reel.ts';
 export { RODS } from './rods.ts';
@@ -212,6 +212,8 @@ export type * from './socialTypes.ts';
 export { STOPCLOCK } from './stopclock.ts';
 export type * from './talkTypes.ts';
 export { NUMBERS, POSES } from './talkTypes.ts';
+export { lookId, THING_KINDS, TIER_IDS, TIERS, type TieredKind, type TierId } from './tiers.ts';
+export { tierOf, tierOfLook } from './tierTable.ts';
 export { TOWNSFOLK } from './townsfolk.ts';
 export type * from './tradeTypes.ts';
 export { NETS, TRAPS } from './traps.ts';
@@ -321,6 +323,7 @@ export type {
   WeatherKind,
   WeatherRules,
   Wish,
+  Wonder,
   WorldRules,
 } from './types.ts';
 export {

@@ -1,4 +1,10 @@
-import type { FindingRules, FishSpecies, Rod, SeaRules } from '@fishly/content';
+import {
+  type FindingRules,
+  type FishSpecies,
+  pageOf,
+  type Rod,
+  type SeaRules,
+} from '@fishly/content';
 
 /**
  * XP for finding things: a place landed on, a rod come by and a page of the
@@ -52,7 +58,7 @@ export function findingsOf(content: FindingContent, has: HasFound): Finding[] {
     .map(({ id, level }): Finding => ({ kind: 'rod', id, xp: rod.least + rod.perLevel * level }));
   const caught = new Set(has.caught);
   const pages = content.areas.flatMap(({ id, baseXp }): Finding[] => {
-    const species = content.fish.filter((fish) => fish.area === id);
+    const species = pageOf(content.fish, id);
     if (species.length === 0 || !species.every((fish) => caught.has(fish.id))) return [];
     return [{ kind: 'page', id, xp: Math.round(species.length * baseXp * page.perFish) }];
   });

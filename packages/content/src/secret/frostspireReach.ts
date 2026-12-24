@@ -174,4 +174,16 @@ export const FROSTSPIRE_REACH_SECRETS: Readonly<Record<string, FishSecret>> = {
     },
     fight: { behaviours: ['circler', 'leaper', 'drifter'], tempo: 0.7, stamina: 1 },
   },
+  sundog: {
+    habitats: ['floe-water'],
+    share: 1,
+    prefers: { time: ['dawn', 'day'], weather: ['clear'], bait: ['eel-strip'] },
+    fight: { behaviours: ['leaper', 'darter', 'circler'], tempo: 0.7, stamina: 0.95 },
+  },
+  'undelivered-morning': {
+    habitats: ['melted-sky', 'lit-sky'],
+    share: 1,
+    prefers: { time: ['night', 'dawn'], bait: ['glow-grub'] },
+    fight: { behaviours: ['circler', 'drifter', 'diver'], tempo: 0.68, stamina: 1 },
+  },
 };

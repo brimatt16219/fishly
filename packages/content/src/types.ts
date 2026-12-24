@@ -56,7 +56,18 @@ export type * from './lampTypes.ts';
 export type * from './tradeTypes.ts';
 export type * from './wanderTypes.ts';
 
-export const RARITY_IDS = ['common', 'uncommon', 'rare', 'epic', 'legendary', 'mythic'] as const;
+export const RARITY_IDS = [
+  'common',
+  'uncommon',
+  'rare',
+  'epic',
+  'legendary',
+  'mythic',
+  'exotic',
+  'prismatic',
+  'secret',
+  'divine',
+] as const;
 export type RarityId = (typeof RARITY_IDS)[number];
 
 export const AREA_IDS = [
@@ -142,6 +153,25 @@ export interface Rarity {
   name: string;
   /** XP for a catch is the area's base XP times this. */
   xp: number;
+  /**
+   * A rarity past Mythic. Its fish are found by luck alone and nobody needs one:
+   * they count for no page, no prize, no rod and no errand.
+   */
+  wonder?: Wonder;
+}
+
+/** What the rarest fish have about them, whatever variant they are. */
+export interface Wonder {
+  aura: readonly AuraLayer[];
+  /** How far the aura reaches: 2 is a full one, 3 the greatest. */
+  power: 2 | 3;
+  /** The sparks of its reveal, first to last. */
+  sparks: readonly [number, number, number];
+  /** Seconds it is held up over its catcher's head, and seconds of those before its card comes. */
+  held: number;
+  alone: number;
+  /** The whole sea gets a banner, not only a line in chat. */
+  banner?: true;
 }
 
 /** A kind of water within an area, such as the shallows off a beach. */
@@ -381,6 +411,8 @@ export interface FishSpecies {
   /** Coins a merchant pays for one kilogram, before variants. */
   pricePerKg: number;
   look: FishLook;
+  /** One true thing about what it is after, told in the book once it has been caught. */
+  fact?: string;
 }
 
 /**
@@ -665,7 +697,8 @@ export interface FishSecret {
 export interface CatchOdds {
   /**
    * The chance of each rarity on a plain cast, and the most that luck can
-   * raise it to. The plain chances add up to 1.
+   * raise it to. The plain chances add up to 1, without those of the wonders:
+   * where one lives, its chance comes off the Common fish of that water alone.
    */
   tiers: Readonly<Record<RarityId, { chance: number; most: number }>>;
   /** A fish outside its hours or its weather has its share multiplied by this, for each. */
@@ -752,6 +785,12 @@ export interface CatchRules {
      * only covers the connection.
      */
     lateSeconds: number;
+    /**
+     * After a fish let go at the bite the next one waits this many seconds longer: about what
+     * its fight would have taken. The bite says how rare a fish is, so without this it would
+     * pay to leave every plain one alone. `pnpm choosy` plays both.
+     */
+    wary: number;
   };
   /** False twitches of the bobber before the real bite. They change nothing but the player's nerve. */
   nibbles: {
@@ -1012,6 +1051,8 @@ export interface BookRules {
  */
 export const AURA_KINDS = [
   'haze',
+  'shade',
+  'spectrum',
   'flames',
   'flares',
   'bolts',
@@ -2332,6 +2373,8 @@ export interface AquariumIncome {
    * looks. They come by the clock, so a tank is not to live off them alone.
    */
   great: number;
+  /** The same for a wonder (`Rarity.wonder`). */
+  wonder: number;
   /** And this share of the XP its catch gives. */
   xp: number;
   /** Each further fish of a species already earning brings this much of the one before. */

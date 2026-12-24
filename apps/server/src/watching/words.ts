@@ -1,6 +1,6 @@
 import { CONTENT } from '@fishly/content/secret';
 import { startFight } from '@fishly/shared';
-import { delayOf, type Sign, WATCH, type WatchNumbers } from './signs.ts';
+import { delayOf, type Sign, takenOf, WATCH, type WatchNumbers } from './signs.ts';
 import type { KeptFight } from './Watch.ts';
 
 const middle = (list: readonly number[]): number =>
@@ -19,6 +19,11 @@ export function signInWords(sign: Sign, numbers: WatchNumbers): string {
       return `${numbers.same} casts in a row charged exactly alike`;
     case 'pause':
       return `waits ${middle(numbers.pauses)} ms before each cast, every time`;
+    case 'choosy': {
+      const { plain, rare } = takenOf(numbers);
+      const percent = (share: number): string => `${Math.round(share * 100)}%`;
+      return `takes ${percent(rare.share)} of the bites with a mark and ${percent(plain.share)} of the plain ones`;
+    }
     case 'long':
       return `${WATCH.longHours} hours without five quiet minutes`;
   }

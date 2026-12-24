@@ -1,4 +1,4 @@
-import { OUTLINE_IDS, type OutlineId, PASSERS } from '@fishly/content';
+import { isWonder, OUTLINE_IDS, type OutlineId, PASSERS } from '@fishly/content';
 import {
   CONTENT,
   type Content,
@@ -65,10 +65,15 @@ describe('which fish an outline may be', () => {
       }
       // Whatever bites at any time swims there as something.
       const seen = new Set(Object.values(kinds).flat());
-      for (const { id, area: its } of fish) {
+      for (const { id, area: its, rarity } of fish) {
         const secret = FISH_SECRETS[id];
         if (its !== area || !secret?.habitats.includes(habitat) || secret.only || secret.under)
           continue;
+        // A wonder is never told of, not even as a shape.
+        if (isWonder(rarity)) {
+          expect(seen.has(id), id).toBe(false);
+          continue;
+        }
         expect(seen.has(id), `${id} in ${habitat}`).toBe(true);
       }
     }
