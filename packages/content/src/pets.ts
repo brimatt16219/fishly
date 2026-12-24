@@ -30,7 +30,7 @@ export const PETS: PetRules = {
       tells: 'Has never caught a fish in its life, and has opinions on how you do it.',
       clue: 'It has four favourite places in Lanternquay, one for each part of the day.',
       meets: {
-        spots: [at(2, 8.6, 20), at(8.5, -6, 40), at(12, -1, 0), at(1.6, -25.2, 60)],
+        spots: [at(2, 8.6, 20), at(16, 1, 40), at(12, -1, 0), at(1.6, -25.2, 60)],
         reach: 3.2,
         asks: { by: 'still', seconds: 4 },
         shy: 'A cat. It looks past you, as if waiting for somebody who can stand still.',
