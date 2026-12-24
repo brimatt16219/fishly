@@ -163,6 +163,8 @@ export const IslandState = schema(
     statues: t.array('string'),
     /** The great boss of Mistmere Fen: its meter, and the fight while there is one. */
     boss: t.ref(BossState),
+    /** And Orrowen, under the lake of Frostspire Reach. */
+    hart: t.ref(BossState),
     /** The great fish about now, or on their way. A new one always has a new id. */
     hunts: t.map(HuntState),
   },

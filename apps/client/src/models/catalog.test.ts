@@ -33,6 +33,7 @@ const MOST_BY_GROUP: Readonly<Record<string, number>> = {
   aquarium: MOST_TRIANGLES_OF_A_HALL,
   grotto: MOST_TRIANGLES_OF_A_HALL,
   ithmere: MOST_TRIANGLES_OF_A_BOSS,
+  orrowen: MOST_TRIANGLES_OF_A_BOSS,
   // The great fish of the hunts, one at a time and as long as a street.
   hunts: MOST_TRIANGLES_OF_A_BOSS,
   // A third of a ship is 8 m long and walked on, and a street has a dozen of them.
@@ -199,16 +200,21 @@ describe('the model files', () => {
             expect(lowY).toBeGreaterThanOrEqual(fell ? -1.7 : hangs ? -0.6 : -0.2);
             expect(lowY).toBeLessThanOrEqual(0.01);
           } else if (model.group === 'rods') {
-            // Held at the origin, its tip exactly where the line leaves it.
+            // Held at the origin, its tip exactly where the line leaves it. `rodShapes.test.ts` holds its shape.
             expect(lowZ).toBeGreaterThanOrEqual(-0.5);
             expect(highZ).toBeCloseTo(1.9, 2);
             for (const value of [lowX, highX, lowY, highY]) {
-              expect(Math.abs(value)).toBeLessThanOrEqual(0.45);
+              expect(Math.abs(value)).toBeLessThanOrEqual(0.5);
             }
           } else if (model.group === 'ithmere') {
             // Hung on the serpent's own joints, a body's radius being one metre.
             for (const value of [...version.min, ...version.max]) {
               expect(Math.abs(value)).toBeLessThanOrEqual(6);
+            }
+          } else if (model.group === 'orrowen' && model.sits === 'joint') {
+            // Antlers as wide as a house, and a chest that stands in the water.
+            for (const value of [...version.min, ...version.max]) {
+              expect(Math.abs(value)).toBeLessThanOrEqual(7);
             }
           } else if (model.group === 'hunts' && model.sits === 'joint') {
             // Pieces of a clam as big as a cottage and of a whale.

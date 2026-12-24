@@ -11,142 +11,130 @@ from aquarium import decor
 from bobbers import bobber
 from emberjaw import ember
 from kit import model
-from rods import BUTT, TIP, grip, length, reel, ring_on, rod, shaft
+from rods import BUTT, TIP, bent, crescent, grip, length, plate, reel, ring_on, rod, round_plate, shaft, star, stick
 
 # ------------------------------------------------------------------ the rods
 
 
 @rod("toothpick-rod")
 def toothpick(m, v):
-    """A splinter of ironwood as thick as a wrist, chewed at one end, and flat grips where he held it."""
-    colors = ["woodPale", "ivoryWarm", "woodPale", "ivoryWarm", "ivoryLight", "ivoryLight"]
-    shaft(m, 0.088, 0.05, colors, pieces=6, sides=4)
+    """A splinter of ironwood as thick as a wrist, chewed at one end, and the onion he never got to on the other."""
+    shaft(m, 0.095, 0.045, ["woodPale", "ivoryWarm"], pieces=6, sides=4)
+    # The onion, which has been boiled, with its papery top.
+    m.ball(0.27, 1).at(0, -0.27, 1.26).paint("ivoryLight")
+    ring_on(m, 1.26, "coralLavender", 0.262, 0.08, 8)
+    for y, dz in ((0.2, -0.12), (0.2, 0.1)):
+        stick(m, (1.26, y), (1.26 + dz, y + 0.24), "reedStem", 0.062, 0.05)
     # Two bands of twine, for whoever is not his size.
-    for z in (0.5, 0.98):
-        ring_on(m, z, "canvasRed", 0.094 - z * 0.012, 0.09)
-        ring_on(m, z + 0.09, "rope", 0.092 - z * 0.012, 0.05)
+    ring_on(m, 0.5, "canvasRed", 0.105, 0.09)
+    ring_on(m, 0.6, "rope", 0.1, 0.05)
     grip(m, "door", 0.078)
     # The end he chewed: splinters, all ways.
-    for i, (x, y, long) in enumerate(((0.0, 0.1, 0.2), (-0.09, 0.02, 0.16), (0.09, 0.0, 0.22), (0.03, -0.09, 0.17))):
-        length(m, 0.045, 0.02, BUTT, BUTT - long, "ivoryWarm" if i % 2 else "woodPale", 4, x * 0.4, y * 0.4, x, y)
-    # A bit of last century's spinach.
-    m.box(0.05, 0.16, 0.05).tilt(z=24).at(0.05, -0.16, 1.5).paint("fenMossSun")
-    reel(m, "iron", "ivoryLight", 0.125, 0.22, -0.16)
+    for i, (x, y, long) in enumerate(((0.0, 0.13, 0.2), (-0.09, 0.02, 0.16), (0.09, 0.0, 0.22), (0.03, -0.13, 0.17))):
+        length(m, 0.045, 0.028, BUTT, BUTT - long, "ivoryWarm" if i % 2 else "woodPale", 4, x * 0.4, y * 0.4, x, y)
+    # A splinter lifting, and a bit of last century's spinach.
+    stick(m, (0.98, 0.05), (0.74, 0.2), "ivoryWarm", 0.05, 0.036)
+    plate(m, [(0.84, -0.04), (0.98, -0.04), (0.96, -0.26), (0.88, -0.2)], "fenMossSun", 0.07)
+    reel(m, "iron", "ivoryLight", 0.115, 0.22, -0.16)
 
 
 @rod("quickmatch-rod")
 def quickmatch(m, v):
-    """A red squib of a rod with its fuse run out along it, and the spark already at the tip."""
-    shaft(m, 0.05, 0.041, ["canvasRed", "roofDark", "canvasRed", "canvasRed", "roofDark", "eye"], pieces=6)
-    # The fuse, wound round and round and standing off the wood.
-    turns = 13
-    for i in range(turns):
-        a, b = i * 1.75, (i + 1) * 1.75
-        z0, z1 = 0.36 + i * 0.105, 0.36 + (i + 1) * 0.105
-        length(
-            m, 0.024, 0.024, z0, z1, "canvas", 4,
-            0.068 * math.cos(a), 0.068 * math.sin(a), 0.068 * math.cos(b), 0.068 * math.sin(b),
-        )
-    m.ball(0.075, 1).at(0, -0.075, TIP - 0.08).paint("coralYellow").use("flame")
-    for turn in range(4):
-        with m.group() as ray:
-            m.pyramid(0.05, 0.17, 0.05).at(0, 0.05, 0).paint("sparkWhite" if turn % 2 else "coralOrange").use("flame")
-        ray.tilt(z=turn * 90 + 45).at(0, 0, TIP - 0.08)
+    """A red squib as fat as a fist, its fuse looped out over it, and the spark already at the tip."""
+    shaft(m, 0.052, 0.042, ["roofDark", "canvasRed"], pieces=5, sides=5)
+    # The squib, in its paper.
+    length(m, 0.06, 0.16, 0.42, 0.5, "coralYellow")
+    length(m, 0.16, 0.16, 0.5, 0.7, "canvasRed")
+    length(m, 0.162, 0.162, 0.7, 0.78, "coralYellow")
+    length(m, 0.16, 0.16, 0.78, 0.92, "canvasRed")
+    length(m, 0.16, 0.06, 0.92, 1.0, "coralYellow")
+    # The fuse leaves it, thinks better of it, and goes round.
+    bent(m, [(0.8, 0.12), (0.62, 0.3), (0.72, 0.44), (0.94, 0.42), (1.06, 0.26), (1.22, 0.1)], "canvas", 0.054)
+    # The spark.
+    star(m, 1.46, 0, 8, 0.44, 0.19, "coralOrange", 0.09, 0).use("flame")
+    star(m, 1.46, 0, 4, 0.26, 0.11, "coralYellow", 0.13, 45).use("flame")
+    m.ball(0.09, 1).at(0, -0.09, 1.46).paint("sparkWhite").use("flame")
     grip(m, "eye", 0.055)
     ring_on(m, 0.15, "brass", 0.066, 0.05)
-    ring_on(m, 0.28, "coralYellow", 0.062, 0.05)
     # A matchbox, where another rod has a weight.
-    m.box(0.16, 0.07, 0.12).at(0, -0.07, BUTT + 0.02).paint("canvasBlue")
-    m.box(0.17, 0.03, 0.05).at(0, -0.045, BUTT + 0.02).paint("canvasRed")
+    m.box(0.16, 0.08, 0.14).at(0, -0.075, BUTT + 0.02).paint("canvasBlue")
+    m.box(0.17, 0.03, 0.05).at(0, -0.05, BUTT + 0.02).paint("canvasRed")
     reel(m, "brass", "canvasRed", 0.085, 0.2, -0.11)
 
 
 @rod("longstraw-rod")
 def longstraw(m, v):
-    """One straw out of a very large stack, a sheaf of the shorter ones round the hand, and a green clover."""
-    shaft(m, 0.052, 0.042, ["hairBlond", "sunGold", "hairBlond", "wallYellow"], pieces=8, sides=5)
-    for z in (0.62, 1.02, 1.42):
-        ring_on(m, z, "crate", 0.06, 0.045)
-    # The short ones, bound with a blue ribbon.
-    for i in range(7):
-        a = i / 7 * math.tau
-        x, y = math.cos(a), math.sin(a)
-        far = (0.3, 0.42, 0.34, 0.5, 0.36, 0.44, 0.3)[i]
-        length(m, 0.03, 0.026, BUTT - 0.1 - far * 0.2, 0.12 + far, "sunGold" if i % 2 else "hairBlond", 4,
-               x * 0.11, y * 0.11, x * 0.1, y * 0.1)
-    ring_on(m, 0.02, "canvasBlue", 0.125, 0.09)
+    """One straw out of a very large stack, a sheaf of the shorter ones bound round it, and a green clover."""
+    shaft(m, 0.052, 0.042, ["hairBlond", "sunGold"], pieces=6, sides=5)
+    # The sheaf, tied near the hand with a blue ribbon and as ragged as they come beyond it.
+    ends = [(1.12, 0.42), (0.98, 0.33), (1.18, 0.26), (1.04, 0.17), (1.2, 0.09)]
+    ends += [(z - 0.04, -y) for z, y in ends[::-1]]
+    for i, (one, two) in enumerate(zip(ends, ends[1:])):
+        near = [(0.58, 0.09 - 0.02 * i), (0.58, 0.07 - 0.02 * i)]
+        plate(m, [near[0], one, two, near[1]], "sunGold" if i % 2 else "hairBlond", 0.2 - 0.03 * abs(i - 4))
     for side in (-1, 1):
-        m.box(0.2, 0.09, 0.05).tilt(z=side * 24).at(side * 0.15, 0.06, 0.02).paint("canvasBlue")
+        plate(m, [(0.54, side * 0.02), (0.54, side * 0.09), (0.3, side * 0.24), (0.34, side * 0.06)], "hairBlond" if side > 0 else "sunGold", 0.14)
+        plate(m, [(0.56, side * 0.08), (0.44, side * 0.26), (0.64, side * 0.24)], "canvasBlue", 0.08)
+    ring_on(m, 0.56, "canvasBlue", 0.135, 0.12)
     # Four leaves near the end: it has always had them.
-    for turn in range(4):
-        with m.group() as leaf:
-            m.box(0.1, 0.12, 0.05).at(0, 0.03, 0).paint("palmLeaf" if turn % 2 else "leavesLight").use("glow")
-        leaf.tilt(z=turn * 90 + 45).at(0, 0, 1.66)
-    m.ball(0.04).at(0, -0.04, 1.66).paint("sunGold")
-    reel(m, "crate", "hairBlond", 0.09, 0.24, -0.17)
+    for a in (45, 135, 225, 315):
+        r = math.radians(a)
+        z, y = 1.6 + 0.13 * math.cos(r), 0.13 * math.sin(r)
+        round_plate(m, z, y, 0.115, "palmLeaf" if a % 180 == 45 else "leavesLight", 0.09, 6).use("glow")
+    m.ball(0.05).at(0, -0.05, 1.6).paint("sunGold")
+    grip(m, "crate", 0.06)
+    reel(m, "crate", "hairBlond", 0.09, 0.2, -0.13)
 
 
 @rod("cradlerail-rod")
 def cradlerail(m, v):
-    """A turned rail of brass and dark iron, with a moon, a star and a bell hung from it as over any cradle."""
-    shaft(m, 0.058, 0.046, ["clothNavy", "clothNavy", "iron"], pieces=6)
-    for z, wide in ((0.34, 0.09), (0.44, 0.075), (0.92, 0.082), (1.5, 0.074)):
-        m.lathe([(0.05, 0), (wide, 0.045), (0.05, 0.09)], 6).tilt(x=90).at(0, 0, z).paint("brass")
+    """A turned rail of brass and dark iron, bowed over at the top, with a moon, a star and a bell hung as over any cradle."""
+    shaft(m, 0.056, 0.046, ["clothNavy", "iron"], pieces=5, sides=5)
     grip(m, "canvasBlue", 0.064)
-    m.lathe([(0.03, 0), (0.1, 0.06), (0.085, 0.13), (0.02, 0.18)], 8).tilt(x=-90).at(0, 0, BUTT).paint("brass")
-    # What hangs over a cradle.
-    for z, drop in ((0.68, 0.34), (1.14, 0.2), (1.66, 0.14)):
-        m.box(0.022, drop, 0.022).at(0, -drop, z).paint("canvas")
-    for i in range(5):
-        a0, a1 = math.radians(-100 + i * 40), math.radians(-60 + i * 40)
-        r = lambda k: 0.028 + 0.03 * math.sin(k / 5 * math.pi)
-        length(m, r(i), r(i + 1), 0.68 + 0.1 * math.sin(a0), 0.68 + 0.1 * math.sin(a1), "moonWhite", 4,
-               0.0, -0.27 - 0.1 * math.cos(a0), 0.0, -0.27 - 0.1 * math.cos(a1)).use("flame")
-    for turn in range(5):
-        with m.group() as point:
-            m.pyramid(0.07, 0.13, 0.06).at(0, 0.02, 0).paint("sunGold").use("flame")
-        point.tilt(x=turn * 72).at(0, -0.3, 1.14)
-    m.lathe([(0.085, 0), (0.07, 0.03), (0.045, 0.1), (0.02, 0.13)], 7).at(0, -0.27, 1.66).paint("brass")
-    m.ball(0.026).at(0, -0.31, 1.66).paint("canvasRed")
-    reel(m, "brass", "clothNavy", 0.115, 0.2, -0.14)
+    ring_on(m, BUTT, "brass", 0.1, 0.08)
+    for z in (0.4, 1.76):
+        ring_on(m, z, "brass", 0.085, 0.07)
+    # The hood of the cradle.
+    bent(m, [(0.42, 0.02), (0.56, 0.24), (0.86, 0.37), (1.2, 0.37), (1.5, 0.25), (1.72, 0.03)], "brass", 0.052)
+    # What hangs over it.
+    for z in (0.7, 1.12, 1.52):
+        stick(m, (z, 0), (z, -0.16), "canvas", 0.046)
+    for piece in crescent(m, 0.7, -0.3, 0.165, "moonWhite", 0.1, 0.5, 115, 5, 20):
+        piece.use("flame")
+    star(m, 1.12, -0.29, 5, 0.19, 0.08, "sunGold", 0.1, 90).use("flame")
+    m.lathe([(0.13, 0), (0.09, 0.07), (0.07, 0.16), (0.03, 0.2)], 6).at(0, -0.36, 1.52).paint("brass")
+    m.ball(0.045).at(0, -0.44, 1.52).paint("canvasRed")
+    reel(m, "brass", "clothNavy", 0.105, 0.2, -0.14)
 
 
 @rod("hundredheat-rod")
 def hundredheat(m, v):
     """
-    Steel that shows how it was cooled: white heat at the hand, then straw, plum
-    and blue to the tip, twisted all the way along, with a ring for every tenth fire.
+    A sword that was never told it is one: steel that shows how it was cooled, white heat at the hilt, then
+    straw, plum and blue to the point, its edge run in and out by a hundred fires.
     """
     colors = ["coralYellow", "coralOrange", "coralMagenta", "clothPurple", "paintBlue", "canvasBlue", "ice"]
-    pieces = 10
-    for i in range(pieces):
-        a, b = i / pieces, (i + 1) / pieces
-        z0, z1 = 0.12 + (TIP - 0.12) * a, 0.12 + (TIP - 0.12) * b
-        r0, r1 = 0.068 - 0.02 * a, 0.068 - 0.02 * b
-        color = colors[min(len(colors) - 1, int(a * len(colors)))]
-        # Two strands twisted together, so that its edge runs in and out.
-        for strand in (0, 1):
-            t0, t1 = i * 1.2 + strand * math.pi, (i + 1) * 1.2 + strand * math.pi
-            part = length(m, r0 * 0.82, r1 * 0.82, z0, z1, color, 4,
-                          0.03 * math.cos(t0), 0.03 * math.sin(t0), 0.03 * math.cos(t1), 0.03 * math.sin(t1))
-            if a < 0.3 or a > 0.86:
-                part.use("flame")
-    # A guard like a hilt's, with the first fire still in it.
-    m.box(0.36, 0.07, 0.07).at(0, -0.035, 0.13).paint("iron")
+    edges = [(0.42, 0.14), (0.64, 0.21), (0.84, 0.14), (1.04, 0.2), (1.24, 0.13), (1.44, 0.17), (1.64, 0.08), (1.8, 0.045)]
+    for i, ((z0, w0), (z1, w1)) in enumerate(zip(edges, edges[1:])):
+        part = plate(m, [(z0, w0), (z1, w1), (z1, -w1), (z0, -w0)], colors[i], 0.09)
+        if i < 2 or i == 6:
+            part.use("flame")
+    # The groove down its middle, still hot.
+    for z0, z1, color in ((0.4, 0.8, "sparkWhite"), (0.8, 1.2, "coralYellow"), (1.2, 1.5, "coralPink")):
+        m.box(0.12, 0.05, z1 - z0).at(0, -0.025, (z0 + z1) / 2).paint(color).use("flame")
+    length(m, 0.046, 0.04, 1.76, TIP, "ice", 5)
+    # The hilt, its ends turned forward.
     for side in (-1, 1):
-        m.pyramid(0.09, 0.15, 0.09).tilt(z=-side * 62, x=20).at(side * 0.17, 0.0, 0.13).paint("iron")
-        m.ball(0.035).at(side * 0.12, 0.02, 0.17).paint("coralOrange").use("flame")
+        stick(m, (0.34, 0), (0.36, side * 0.34), "iron", 0.075, 0.062)
+        stick(m, (0.36, side * 0.34), (0.52, side * 0.42), "iron", 0.062, 0.05)
+        m.ball(0.05).at(0, side * 0.42 - 0.05, 0.52).paint("coralOrange").use("flame")
+    length(m, 0.06, 0.08, 0.12, 0.36, "iron")
     grip(m, "eye", 0.062)
-    for z in (-0.18, -0.06):
-        ring_on(m, z, "brass", 0.072, 0.035)
+    for z in (-0.18, -0.04):
+        ring_on(m, z, "brass", 0.074, 0.04)
     # A drop of the sea it was put in, that never boiled off.
-    m.ball(0.08, 1).at(0, -0.08, BUTT - 0.06).paint("sparkAqua").use("flame")
-    for z in (0.62, 1.06, 1.46):
-        ring_on(m, z, "sparkWhite", 0.078, 0.035)
-    # Two wisps of steam at the end that is still hissing.
-    for y, z, r in ((0.12, 1.62, 0.05), (0.21, 1.52, 0.065), (0.16, 1.78, 0.04)):
-        m.ball(r, 1).at(0, y - r, z).paint("ice").use("leaves")
-    reel(m, "iron", "coralOrange", 0.13, 0.24, -0.16)
+    m.ball(0.09, 1).at(0, -0.09, BUTT - 0.06).paint("sparkAqua").use("flame")
+    reel(m, "iron", "coralOrange", 0.09, 0.18, -0.13)
 
 
 # ------------------------------------------------------------------ the bobbers

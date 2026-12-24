@@ -40,6 +40,7 @@ import type { LampRules } from './lampTypes.ts';
 import type { Dye } from './maps/dyes.ts';
 import type { FruitId } from './orchard.ts';
 import type { PasserOdds, PasserRules } from './passerTypes.ts';
+import type { JobRules, PostRules, Town } from './postTypes.ts';
 import type { CrustRules } from './slagwaterTypes.ts';
 import type { SocialRules } from './socialTypes.ts';
 import type { RainClock } from './swelterTypes.ts';
@@ -54,11 +55,23 @@ export type * from './frostTypes.ts';
 export type * from './homeTypes.ts';
 export type * from './insideTypes.ts';
 export type * from './lampTypes.ts';
+export type * from './postTypes.ts';
 export type * from './swelterTypes.ts';
 export type * from './tradeTypes.ts';
 export type * from './wanderTypes.ts';
 
-export const RARITY_IDS = ['common', 'uncommon', 'rare', 'epic', 'legendary', 'mythic'] as const;
+export const RARITY_IDS = [
+  'common',
+  'uncommon',
+  'rare',
+  'epic',
+  'legendary',
+  'mythic',
+  'exotic',
+  'prismatic',
+  'secret',
+  'divine',
+] as const;
 export type RarityId = (typeof RARITY_IDS)[number];
 
 export const AREA_IDS = [
@@ -145,6 +158,25 @@ export interface Rarity {
   name: string;
   /** XP for a catch is the area's base XP times this. */
   xp: number;
+  /**
+   * A rarity past Mythic. Its fish are found by luck alone and nobody needs one:
+   * they count for no page, no prize, no rod and no errand.
+   */
+  wonder?: Wonder;
+}
+
+/** What the rarest fish have about them, whatever variant they are. */
+export interface Wonder {
+  aura: readonly AuraLayer[];
+  /** How far the aura reaches: 2 is a full one, 3 the greatest. */
+  power: 2 | 3;
+  /** The sparks of its reveal, first to last. */
+  sparks: readonly [number, number, number];
+  /** Seconds it is held up over its catcher's head, and seconds of those before its card comes. */
+  held: number;
+  alone: number;
+  /** The whole sea gets a banner, not only a line in chat. */
+  banner?: true;
 }
 
 /** A kind of water within an area, such as the shallows off a beach. */
@@ -384,6 +416,8 @@ export interface FishSpecies {
   /** Coins a merchant pays for one kilogram, before variants. */
   pricePerKg: number;
   look: FishLook;
+  /** One true thing about what it is after, told in the book once it has been caught. */
+  fact?: string;
 }
 
 /**
@@ -512,6 +546,8 @@ export type Earn =
   | { by: 'quest'; quest: string }
   /** From a guild: bought from the clerk, a gift or a trophy. `thing` is its own id. Nothing gives it by itself. */
   | { by: 'guild'; thing: string }
+  /** Comes only with a letter from the maker of the game (`pnpm post`). `thing` is its own id. */
+  | { by: 'post'; thing: string }
   /** So many points earned for guilds, over all months. */
   | { by: 'guildPoints'; points: number }
   /** A level reached. */
@@ -670,7 +706,8 @@ export interface FishSecret {
 export interface CatchOdds {
   /**
    * The chance of each rarity on a plain cast, and the most that luck can
-   * raise it to. The plain chances add up to 1.
+   * raise it to. The plain chances add up to 1, without those of the wonders:
+   * where one lives, its chance comes off the Common fish of that water alone.
    */
   tiers: Readonly<Record<RarityId, { chance: number; most: number }>>;
   /** A fish outside its hours or its weather has its share multiplied by this, for each. */
@@ -757,6 +794,12 @@ export interface CatchRules {
      * only covers the connection.
      */
     lateSeconds: number;
+    /**
+     * After a fish let go at the bite the next one waits this many seconds longer: about what
+     * its fight would have taken. The bite says how rare a fish is, so without this it would
+     * pay to leave every plain one alone. `pnpm choosy` plays both.
+     */
+    wary: number;
   };
   /** False twitches of the bobber before the real bite. They change nothing but the player's nerve. */
   nibbles: {
@@ -1000,6 +1043,8 @@ export interface BookRules {
  * the world.
  *
  * - haze: a living halo that hugs the fish and licks upward. Three colours, inside to out.
+ * - shade: the same halo in the dark: two blacks, then the thin rim that shows it.
+ * - spectrum: the same in even bands, one for each colour, that run outward.
  * - flames: fire off the back, hottest colour first.
  * - flares: loops of fire that rise off the edge and fall back.
  * - bolts: lightning along the edge: the core's colour, then its light.
@@ -1017,6 +1062,8 @@ export interface BookRules {
  */
 export const AURA_KINDS = [
   'haze',
+  'shade',
+  'spectrum',
   'flames',
   'flares',
   'bolts',
@@ -1213,6 +1260,10 @@ export interface Content {
   enchants: readonly Enchant[];
   altar: AltarRules;
   week: WeekRules;
+  /** The large towns, their boards of jobs, and letters. */
+  towns: readonly Town[];
+  jobs: JobRules;
+  post: PostRules;
   hazards: HazardRules;
 }
 
@@ -2347,6 +2398,8 @@ export interface AquariumIncome {
    * looks. They come by the clock, so a tank is not to live off them alone.
    */
   great: number;
+  /** The same for a wonder (`Rarity.wonder`). */
+  wonder: number;
   /** And this share of the XP its catch gives. */
   xp: number;
   /** Each further fish of a species already earning brings this much of the one before. */

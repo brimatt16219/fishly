@@ -17,7 +17,7 @@ import {
 } from './altarWords';
 import { coinCount, type Kept } from './GameWindow';
 import { gearIcon } from './gearIcons';
-import { coins, KEPT_SPACE, type ListPage, ListPanel, type Row } from './ListPanel';
+import { coins, KEPT_SPACE, type ListPage, ListPanel, ofThing, type Row } from './ListPanel';
 
 export interface AltarPanelOptions {
   /** Asks the room, which answers and sends a new bag. */
@@ -156,6 +156,7 @@ export class AltarPanel extends ListPanel {
       key: 'rod',
       picture: this.options.rod(this.options.rodInUse()),
       name: this.rodName,
+      thing: { kind: 'rod', id: this.options.rodInUse() },
       details: [
         ...(lines.length > 0 ? lines : ['Wears no enchant']),
         ...(second ? ['A Star Relic opens its second slot'] : []),
@@ -169,7 +170,8 @@ export class AltarPanel extends ListPanel {
     const picture = this.iconPicture(gearIcon(id));
     if (this.options.level() < relic.level) {
       const details = [`The altar takes it from level ${relic.level}`];
-      return { key: id, picture, name, count: `x${held}`, details, locked: true };
+      const thing = { kind: 'relic', id } as const;
+      return { key: id, picture, name, thing, count: `x${held}`, details, locked: true };
     }
     const all = ENCHANTS.filter(({ pool }) => pool === relic.pool).length;
     const left = stillToCome(id, this.hadAlready, this.worn).length;
@@ -182,6 +184,7 @@ export class AltarPanel extends ListPanel {
       key: id,
       picture,
       name,
+      thing: { kind: 'relic', id },
       count: `x${held.toLocaleString('en-GB')}`,
       details: [`${left} of ${all} still to come`, `One of the ${POOL_WORDS[relic.pool]}`],
       packs: [give, see],
@@ -279,13 +282,14 @@ export class AltarPanel extends ListPanel {
     const count = coinCount(sold.price);
     if (this.options.level() < sold.level) {
       const details = [`For sale from level ${sold.level}`];
-      return [{ key: id, picture, name, count, details, locked: true }];
+      return [ofThing('relic', id, { key: id, picture, name, count, details, locked: true })];
     }
     return [
       {
         key: id,
         picture,
         name,
+        thing: { kind: 'relic', id },
         count,
         details: [`You have ${bag.pouch[id] ?? 0}`, `One of the ${POOL_WORDS[relic.pool]}`],
         packs: PACKS.map((many) =>

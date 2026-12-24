@@ -303,6 +303,9 @@ export class QuestThings {
       if (now.onShow) {
         // A rod is built lying along +z, as a hand holds it.
         model.rotation.x = -Math.PI / 2 + ((now.lean ?? 0) * Math.PI) / 180;
+        // Its shape is drawn from its side: it is turned about itself where that side would not be seen.
+        const away = Math.abs(Math.cos(((now.spot.turn ?? 0) * Math.PI) / 180 - Math.PI / 4));
+        model.rotation.z = away > 0.7 ? Math.PI / 2 : 0;
         model.position.y = STANDS.foot;
         model.scale.setScalar(STANDS.scale);
         thing.root.add(models.spawn('rod-stand'));

@@ -1,3 +1,4 @@
+import type { LineAttackKind } from '@fishly/content';
 import type { BossPhaseSecret } from '@fishly/content/secret';
 import { type Random, stream } from '../random.ts';
 import { type LineAttack, TRACK } from './line.ts';
@@ -19,7 +20,16 @@ const TIMES = {
   whirl: { shows: 54, lasts: 210 },
   beam: { shows: 72, lasts: 24 },
   hands: { shows: 45, lasts: 300 },
+  rime: { shows: 54, lasts: 240 },
+  tine: { shows: 66, lasts: 270 },
+  beat: { shows: 78, lasts: 12 },
 } as const;
+
+/** How much of the track a stretch takes. */
+const WIDE: Partial<Record<LineAttackKind, readonly [number, number]>> = {
+  whirl: [0.22, 0.3],
+  rime: [0.28, 0.38],
+};
 
 export function createAttacks(
   phase: Pick<BossPhaseSecret, 'attacks' | 'gap'>,
@@ -62,7 +72,12 @@ function oneAttack(
     const low = whole(between(0.1, 0.22));
     return { kind, shown, from, until, low, high: whole(1 - between(0.1, 0.22)) };
   }
-  const wide = kind === 'whirl' ? between(0.22, 0.3) : between(0.15, 0.22);
+  if (kind === 'beat') return { kind, shown, from, until, low: 0, high: TRACK };
+  if (kind === 'tine') {
+    const at = whole(between(0.32, 0.68));
+    return { kind, shown, from, until, low: at, high: at };
+  }
+  const wide = WIDE[kind] ? between(...WIDE[kind]) : between(0.15, 0.22);
   const low = between(0.05, 0.95 - wide);
   return { kind, shown, from, until, low: whole(low), high: whole(low + wide) };
 }

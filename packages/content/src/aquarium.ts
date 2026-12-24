@@ -4,6 +4,7 @@ import { FROST_DECOR } from './frostGear.ts';
 import { GUILDS } from './guilds.ts';
 import { HUNT_DECOR } from './huntGear.ts';
 import shapeData from './maps/aquariumHall.json' with { type: 'json' };
+import { ORROWEN_DECOR } from './orrowenGear.ts';
 import type { AquariumRules, Decor, HallRoom, Tank } from './types.ts';
 
 /** The rooms and the sizes of the tanks. The Blender script `aquarium.py` builds them from the same file. */
@@ -379,6 +380,7 @@ export const AQUARIUM: AquariumRules = {
     },
     ...CALDERA_DECOR,
     ...FROST_DECOR,
+    ...ORROWEN_DECOR,
     // --- Trophies: one for each statue in each finish. Won by the best guilds of a month ---
     ...TROPHIES,
     {
@@ -429,6 +431,8 @@ export const AQUARIUM: AquariumRules = {
     coins: 0.25,
     // What an Epic fish of any other page sells for.
     great: 240,
+    // What a Mythic sells for: a wonder in a tank is for looking at.
+    wonder: 5_000,
     xp: 0.2,
     duplicate: 0.75,
     special: 0.25,
@@ -443,6 +447,10 @@ export const AQUARIUM: AquariumRules = {
       epic: { hourly: 2, kinds: ['sugared-fly', 'salted-roe'] },
       legendary: { hourly: 3, kinds: ['changeling-grub', 'glowpaste'] },
       mythic: { hourly: 4, kinds: ['goldleaf-minnow', 'bloodmoon-leech'] },
+      exotic: { hourly: 4, kinds: ['bloodmoon-leech'] },
+      prismatic: { hourly: 4, kinds: ['goldleaf-minnow'] },
+      secret: { hourly: 5, kinds: ['bloodmoon-leech'] },
+      divine: { hourly: 5, kinds: ['goldleaf-minnow'] },
     },
     foods: [
       {

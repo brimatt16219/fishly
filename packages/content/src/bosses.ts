@@ -1,8 +1,9 @@
-import type { Boss } from './bossTypes.ts';
+import type { Boss, RingBoss } from './bossTypes.ts';
+import { ORROWEN } from './orrowen.ts';
 import { SEA } from './sea.ts';
 
 export type * from './bossTypes.ts';
-export { LINE_ATTACKS, MARK_KINDS, WAVES } from './bossTypes.ts';
+export { ICE_MARKS, ICE_WAVES, LINE_ATTACKS, RING_MARKS, WAVES } from './bossTypes.ts';
 
 /**
  * The great bosses, as every player may know them. How each fights is in the
@@ -14,8 +15,9 @@ export { LINE_ATTACKS, MARK_KINDS, WAVES } from './bossTypes.ts';
 
 const fen = SEA.places.find(({ id }) => id === 'mistmere-fen') ?? { x: 0, z: 0 };
 
-export const ITHMERE: Boss = {
+export const ITHMERE: RingBoss = {
   id: 'ithmere',
+  ground: 'ring',
   name: 'Ithmere',
   title: 'Ithmere, the Three-Masked',
   area: 'mistmere-fen',
@@ -28,7 +30,7 @@ export const ITHMERE: Boss = {
   },
   news: {
     called: 'All six eyes are open. Ithmere is coming up in Mistmere Fen!',
-    mist: 'The mist lets every boat in. Follow the lamps, far out to the west.',
+    way: 'The mist lets every boat in. Follow the lamps, far out to the west.',
     sank: 'Ithmere has sunk back into the black water. It sleeps lightly now.',
     beaten: 'The last mask is broken. Ithmere has gone back to moonlight.',
   },
@@ -110,7 +112,9 @@ export const ITHMERE: Boss = {
     won: { coins: 6_000, xp: 5_000, shards: 2, coated: 1 },
     lost: { coins: 900, xp: 900, shards: 0, coated: 0 },
     unhurt: 1,
+    trophy: 'gold trophy',
   },
 };
 
-export const BOSSES: readonly Boss[] = [ITHMERE];
+export { ORROWEN };
+export const BOSSES: readonly Boss[] = [ITHMERE, ORROWEN];

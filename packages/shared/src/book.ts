@@ -5,6 +5,7 @@ import {
   type FruitId,
   GREAT_PAGE,
   type OutlineId,
+  pageOf,
   type RarityId,
   type RodStats,
   type Season,
@@ -213,14 +214,14 @@ export function bookEntry(content: Content, record: BookRecord, now: BookConditi
 /**
  * Whether every species of an area has been caught: its page of the book is
  * finished. An area with no fish yet has no page to finish, and that of the great
- * fish never is: there are always more to come.
+ * fish never is: there are always more to come. A wonder is no part of any page.
  */
 export function pageFinished(
   fish: readonly FishSpecies[],
   area: AreaId,
   caught: (fishId: string) => boolean,
 ): boolean {
-  const page = fish.filter((species) => species.area === area);
+  const page = pageOf(fish, area);
   if (area === GREAT_PAGE) return false;
   return page.length > 0 && page.every((species) => caught(species.id));
 }

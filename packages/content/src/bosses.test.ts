@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { ITHMERE } from './bosses.ts';
+import { ITHMERE, ORROWEN } from './bosses.ts';
 import { CONTENT, validate } from './secret.ts';
 
 const secret = CONTENT.bossSecrets.ithmere;
 if (!secret) throw new Error('Ithmere has no secret half');
 const withBoss = (change: Partial<typeof ITHMERE>) =>
-  validate({ ...CONTENT, bosses: [{ ...ITHMERE, ...change }] });
+  validate({ ...CONTENT, bosses: [{ ...ITHMERE, ...change }, ORROWEN] });
 
 describe('the great bosses', () => {
   it('are refused with a strike nobody can walk out of in time', () => {
@@ -29,10 +29,16 @@ describe('the great bosses', () => {
   });
 
   it('are refused when their two halves do not fit, or a line on them would always snap', () => {
-    const bossSecrets = { ithmere: { ...secret, phases: secret.phases.slice(1) } };
+    const bossSecrets = {
+      ...CONTENT.bossSecrets,
+      ithmere: { ...secret, phases: secret.phases.slice(1) },
+    };
     expect(validate({ ...CONTENT, bossSecrets }).join()).toContain('4 faces but fights with 3');
     const quick = secret.phases.map((face) => ({ ...face, tempo: 0.95 }));
-    const all = validate({ ...CONTENT, bossSecrets: { ithmere: { ...secret, phases: quick } } });
+    const all = validate({
+      ...CONTENT,
+      bossSecrets: { ...CONTENT.bossSecrets, ithmere: { ...secret, phases: quick } },
+    });
     expect(all).toHaveLength(4);
   });
 });

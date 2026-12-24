@@ -29,6 +29,8 @@ export interface HazardRoom {
   isTrading(seat: Seat): boolean;
   /** Whether the great boss has them: its own flames count there, and nothing else. */
   inFight(seat: Seat): boolean;
+  /** Whether a zone is none for now, whoever is in it. */
+  eased(zone: Pick<HazardZone, 'kind' | 'grade'>): boolean;
   send(seat: Seat, message: HazardMessage): void;
   write(seat: Seat, run: (store: PlayerStore, who: SeatKey) => Promise<void>): void;
   sendBag(seat: Seat): void;
@@ -141,7 +143,7 @@ export class Hazards {
     if (seat.inside && !onSeaMap(seat.inside)) return undefined;
     const { x, z } = this.room.where(seat);
     const zone = this.map.at(x, z, seat.aboard !== undefined);
-    if (!zone || this.room.inFight(seat)) return undefined;
+    if (!zone || this.room.eased(zone) || this.room.inFight(seat)) return undefined;
     return asksMore(rules, (id) => seat.bag.ownsMade('key', id), zone) ? zone : undefined;
   }
 

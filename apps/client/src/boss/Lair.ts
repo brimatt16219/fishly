@@ -22,6 +22,7 @@ import { FEN_AT } from '../fen/look';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import { glows } from '../render/glow';
 import type { SerpentHooks } from './Serpent';
+import { ease } from './spine';
 
 /**
  * What is round the serpent and moves with it: the gate's roots and its three
@@ -42,11 +43,6 @@ const MOST_HANDS = 72;
 const HAND_SECONDS = 1.5;
 const SPOUT_SECONDS = 1.1;
 const BEAM_SECONDS = 0.42;
-
-const ease = (t: number): number => {
-  const x = Math.min(1, Math.max(0, t));
-  return x * x * (3 - 2 * x);
-};
 
 interface Risen {
   at: number;

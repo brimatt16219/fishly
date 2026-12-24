@@ -20,7 +20,7 @@ import { gearIcon } from './gearIcons';
 import { type ListPage, ListPanel, type Row } from './ListPanel';
 import { GOLD, ORANGE, PALETTE, VIOLET } from './palette';
 import { blank, paint, stamp } from './pixelArt';
-import { rateFish } from './rarity';
+import { rateFish, rateThing } from './rarity';
 import { fishLines, inCoins, thingName, wholeName } from './tradeWords';
 
 type Trade = Extract<TradeMessage, { type: 'trade' }>;
@@ -311,7 +311,8 @@ export class TradePanel extends ListPanel {
     }
     const { thing } = slot;
     const worth = this.text(`Counts as ${inCoins(thing.worth)} coins`);
-    return { body: [this.text(thingName(thing), 'name'), worth], foot };
+    const name = rateThing(this.text(thingName(thing), 'name'), thing.kind, thing.id);
+    return { body: [name, worth], foot };
   }
 
   /** The player's own things, to put in. */
@@ -345,6 +346,7 @@ export class TradePanel extends ListPanel {
       return {
         key: id,
         name,
+        thing: { kind: 'bobber', id },
         details: [isIn ? 'In the trade' : inUse ? 'On your line' : 'A bobber'],
         off: isIn || inUse,
         press: () => put({ kind: 'bobber', id }),
@@ -365,6 +367,7 @@ export class TradePanel extends ListPanel {
       key: id,
       picture: this.thingPicture({ kind, id }),
       name,
+      thing: { kind, id },
       details: [`${count - given} left`, ...(given > 0 ? [`${given} in the trade`] : [])],
       packs: (kind === 'bait' ? BAIT_PACKS : PART_PACKS).map((pack) => {
         const more = this.button(`+${pack}`, () => put({ kind, id, count: given + pack }));
@@ -411,7 +414,7 @@ export class TradePanel extends ListPanel {
       }
       for (const thing of side.things) {
         page.push(
-          this.text(thingName(thing), 'name'),
+          rateThing(this.text(thingName(thing), 'name'), thing.kind, thing.id),
           this.text(`Counts as ${inCoins(thing.worth)} coins`, 'label'),
         );
       }
