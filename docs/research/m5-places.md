@@ -268,6 +268,36 @@ Counted by the one who built it. **Bold** falls short of our value for a big pla
 
 Rows 2, 11, 13 and 17 are one reader's count.
 
+### Lashings measured, after task 5.67.1
+
+Counted by the one who built it, of its ground alone: hauling, the crews, the insides and most fish come after it. **Bold** falls short of our value for a big place.
+
+| Row | Question | It has | Wanted |
+|---|---|---|---|
+| 1 | Seconds on foot | 43 from the pier to the bell, 78 from the bell to the lookout, 48 once round, by the length of the way | 30 to 45 |
+| 2 | Different pictures | 19 | 14 |
+| 3 | One drawn shape | yes: a wheel of ships with one hung over it | yes |
+| 4 | Outriders | **4 kinds:** masts with lamps, a rope as thick as a boat, half-sunk hulls, scraps | 5 |
+| 5 | First landing | yes, 6 s | yes |
+| 6 | Heights | 5: planks, keel, decks, sterns, lookout | 5 |
+| 7 | Insides | **none yet;** twelve rooms one looks into. Three come with 5.67.4 | 3, one fished in |
+| 8 | Waters | **1 yet;** three more with 5.67.5 | 4, one inside |
+| 9 | Water colours | 2: over the mud, and the Drop | 2 |
+| 10 | People | 7 | 7 to 9 |
+| 11 | Stories told with things | 8: a berth, a table laid, a captain's hat, two cups, chalk drawings, a cannon with a doormat, five names on one door, the thirteenth ship | 8 |
+| 12 | Secrets with no marker | **4** | 6 |
+| 13 | Kinds of things that move | 9: the ship, a candle, drips, smoke and steam, gulls, a pump, a bell, washing, light under water | 8 |
+| 14 | Verbs only there | **none yet:** hauling is 5.67.2 | 1 large, 2 small |
+| 15 | Changes with hour, weather, season | **2:** the lamps in the Drop, with a secret that is there only by night; and all that swings, by the wind | 3 |
+| 16 | Stays changed by you | **1:** the leaks stay corked | 4 |
+| 17 | Moods side by side | 5 | 4 |
+| 18 | Nearly bare screens | 3: the sunken deck, the keel, the lookout | 2 |
+| 19 | A sound of its own | 5 sources; **no phrase on arrival** (task 5.34) | phrase and 3 |
+| 20 | Fish that could live nowhere else | 6 of 8 | all |
+| 21 | A reason to come back | **none yet:** the crews are 5.67.3 | 2 |
+
+Rows 2, 11, 13 and 17 are one reader's count. The ship is not seen from far out: at the helm the picture is about 60 m wide, so the masts have to say it, and the flight shows her.
+
 ### For the four areas to come
 
 - **Stormcrown:** the apron and the one black cloud are the place. The camera never sees the sky, so the cloud must be a **shadow with an edge** on the sea that one sails under.

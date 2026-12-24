@@ -413,7 +413,7 @@ export function reasonGroup(reason: string): string {
   if (reason === 'week') return 'The Tide Table';
   if (reason === 'aquarium earnings') return 'The aquarium';
   if (/^(beat|fought) /.test(reason)) return 'The great boss';
-  if (reason.startsWith('gains ')) return 'Taken or given back';
+  if (/^(gains |mended: )/.test(reason)) return 'Taken or given back';
   if (reason.startsWith('made ')) return 'The workbench';
   if (reason.startsWith('guild') || reason.endsWith(' for a guild')) return 'Guilds';
   if (reason.startsWith('offered for ')) return 'The shrine';

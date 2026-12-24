@@ -82,5 +82,59 @@
     "glimLight": "lantern",
     "glimGill": "ashLight",
     "glimStem": "ivoryWarm"
+  },
+  "cherry": {
+    "dyeMain": "clothPurple",
+    "dyeShade": "coralDark",
+    "dyeTrim": "blossomLight",
+    "wreckDeck": "kilnBrick",
+    "wreckDeckDark": "gardenWall"
+  },
+  "scrubbed": {
+    "dyeMain": "canvasBlue",
+    "dyeShade": "inkIndigo",
+    "dyeTrim": "sunGold",
+    "wreckDeck": "woodPale",
+    "wreckDeckDark": "rope"
+  },
+  "tarred": {
+    "dyeMain": "clothMustard",
+    "dyeShade": "crateDark",
+    "dyeTrim": "clothNavy",
+    "wreckDeck": "bootLeather",
+    "wreckDeckDark": "bootLeatherDark"
+  },
+  "oxblood": {
+    "dyeMain": "ivoryLight",
+    "dyeShade": "roofDark",
+    "dyeTrim": "sunGold",
+    "wreckHull": "roofDark",
+    "wreckHullTop": "roof"
+  },
+  "limed": {
+    "dyeMain": "leaves",
+    "dyeShade": "ivoryDark",
+    "dyeTrim": "canvasRed",
+    "wreckHull": "ivoryDark",
+    "wreckHullTop": "ivoryLight",
+    "wreckTar": "fenRoot",
+    "wreckDeck": "bluffRock",
+    "wreckDeckDark": "bluffRockDark"
+  },
+  "pine": {
+    "dyeMain": "ivoryLight",
+    "dyeShade": "ivoryDark",
+    "dyeTrim": "canvasRed",
+    "wreckHull": "pineDark",
+    "wreckHullTop": "pine"
+  },
+  "midnight": {
+    "dyeMain": "sunGold",
+    "dyeShade": "inkIndigo",
+    "dyeTrim": "sunGold",
+    "wreckHull": "clothNavy",
+    "wreckHullTop": "inkIndigo",
+    "wreckDeck": "ashDark",
+    "wreckDeckDark": "slateViolet"
   }
 }

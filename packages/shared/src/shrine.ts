@@ -16,7 +16,8 @@ export type ShrineRequest =
 /**
  * Why nothing came of an offering. `away`: not at the shrine. `rests`: that
  * wish was granted less than a day ago. `held`: a sky somebody paid for holds.
- * `already`: it is so now. `busy`: the bell rings, or something great is
+ * `rare`: a rare sky is over everybody, and no other sky or hour is given before
+ * it is done. `already`: it is so now. `busy`: the bell rings, or something great is
  * awake. `coins`: not enough. `fish`: one of them is not there to give.
  * `full`: the meter takes no more gifts now. `trading`: a trade is open.
  */
@@ -24,6 +25,7 @@ export type ShrineProblem =
   | 'away'
   | 'rests'
   | 'held'
+  | 'rare'
   | 'already'
   | 'busy'
   | 'coins'

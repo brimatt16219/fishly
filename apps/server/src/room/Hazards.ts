@@ -96,6 +96,21 @@ export class Hazards {
     return zone && rules.kinds[zone.kind].noCast;
   }
 
+  /**
+   * Where somebody would wake who had stayed at a spot without the gear for it, or
+   * nothing if they may be there. For whoever comes back after a break: to begin the
+   * seconds afresh by going away for a moment would be as good as a coat.
+   */
+  wakesFrom(seat: Seat, { x, z }: { x: number; z: number }, afloat: boolean) {
+    const rules = this.room.rules();
+    const zone = this.map.at(x, z, afloat);
+    if (!zone || !asksMore(rules, (id) => seat.bag.ownsMade('key', id), zone)) return undefined;
+    const from = zone.under ?? { x, z };
+    const away = (spot: { x: number; z: number }): number =>
+      Math.hypot(spot.x - from.x, spot.z - from.z);
+    return [...rules.wakes].sort((a, b) => away(a) - away(b))[0];
+  }
+
   left(id: string): void {
     this.out.delete(id);
     this.told.delete(id);

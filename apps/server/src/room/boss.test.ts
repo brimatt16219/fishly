@@ -16,6 +16,7 @@ import {
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { type OpenDatabase, openDatabase } from '../db/database.ts';
 import { PlayerStore } from '../db/PlayerStore.ts';
+import { seas } from '../db/schema.ts';
 import { type GameServer, startGameServer } from '../gameServer.ts';
 import type { Boss } from './Boss.ts';
 import { islandSettings } from './IslandRoom.ts';
@@ -73,7 +74,12 @@ beforeAll(async () => {
   endpoint = `http://127.0.0.1:${server.port}`;
 }, 30_000);
 afterEach(async () => {
-  for (const room of joined.splice(0)) if (room.connection.isOpen) await room.leave();
+  const rooms = joined.splice(0);
+  const seen = rooms.map(({ roomId }) => matchMaker.getLocalRoomById(roomId));
+  for (const room of rooms) if (room.connection.isOpen) await room.leave();
+  // Each begins with an empty meter, and not with what the sea of the last had filled.
+  await until(() => seen.every((room) => !room || !matchMaker.getLocalRoomById(room.roomId)));
+  await database.db.delete(seas);
 });
 afterAll(async () => {
   await server.close();

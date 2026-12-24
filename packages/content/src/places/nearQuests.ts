@@ -86,6 +86,8 @@ export const NEAR_QUESTS: readonly Quest[] = [
     name: 'A Can of Oil',
     kind: 'errand',
     giver: 'morwen',
+    // Whoever has lit the lamp may light it on any evening.
+    keepsFrom: 2,
     // From when the first boat can be bought.
     needs: { level: 5 },
     ask: [

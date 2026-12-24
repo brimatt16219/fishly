@@ -37,6 +37,8 @@ const MOST_BY_GROUP: Readonly<Record<string, number>> = {
   hunts: MOST_TRIANGLES_OF_A_BOSS,
   // A third of a ship is 8 m long and walked on, and a street has a dozen of them.
   'kit-wrecks': 900,
+  // The lookout and the shears of Lashings, each as large as a house and there once or twice.
+  'islet-lashings': 720,
 };
 
 const folder = new URL('../../public/models/', import.meta.url);
@@ -234,8 +236,10 @@ describe('the model files', () => {
             // Part of something else, or as far down as one sees from the lighthouse: it is put where it goes.
             // The bones of a titan are larger than that, and lie deep in the snow.
             const ofTitan = model.group.startsWith('islet-frostspire-reach');
-            expect(lowY).toBeGreaterThanOrEqual(ofTitan ? -1.4 : -1);
-            expect(highY).toBeLessThanOrEqual(ofTitan ? 13 : 10);
+            // The ship that hangs over Lashings, and what stands on masts there, is written from its keel or its floor.
+            const ofLashings = model.group === 'islet-lashings';
+            expect(lowY).toBeGreaterThanOrEqual(ofLashings ? -9.5 : ofTitan ? -1.4 : -1);
+            expect(highY).toBeLessThanOrEqual(ofLashings ? 18 : ofTitan ? 13 : 10);
           } else if (model.sits === 'air') {
             // Over every head, though the boughs of an orchard may brush a hat.
             expect(lowY).toBeGreaterThan(model.name.startsWith('orchard-crown') ? 1.9 : 2.5);

@@ -61,6 +61,13 @@ describe('settings', () => {
     });
   });
 
+  it('goes by what the browser says of motion until the player has chosen', () => {
+    expect(readSettings(null, true).lessFlashing).toBe(true);
+    expect(readSettings('{"textSize":2}', true).lessFlashing).toBe(true);
+    expect(readSettings('{"lessFlashing":false}', true).lessFlashing).toBe(false);
+    expect(readSettings('{"lessFlashing":true}', false).lessFlashing).toBe(true);
+  });
+
   it('keeps each volume to a whole step from 0 to 10', () => {
     const read = readSettings('{"master":11,"effects":2.5,"ambience":-1}');
     expect(read.master).toBe(DEFAULT_SETTINGS.master);

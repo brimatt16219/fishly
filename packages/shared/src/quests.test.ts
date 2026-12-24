@@ -9,6 +9,7 @@ import {
   type LandedIn,
   litPieces,
   mattersWith,
+  mayGiveUp,
   mayTake,
   newQuest,
   type PuzzleState,
@@ -92,6 +93,78 @@ describe('taking a quest', () => {
     expect(about([{ ...newQuest(nell.id), step: 1 }])).toEqual(['tell']);
     expect(about([{ ...newQuest(nell.id), step: 2, done: true }])).toEqual([]);
     expect(mattersWith('pip', CONTENT.quests, { ...standing, records: [] })).toHaveLength(1);
+  });
+});
+
+describe('giving a quest up', () => {
+  const at = (id: string, step: number, found: string[] = []): QuestRecord => ({
+    ...newQuest(id),
+    step,
+    found,
+  });
+  /** The first step from which a quest is kept, or how many it has if it can always be given up. */
+  const keptFrom = (quest: Quest): number =>
+    [...quest.steps.keys()].find((step) => !mayGiveUp(quest, at(quest.id, step))) ??
+    quest.steps.length;
+
+  it('is for errands, chains and deeds that are still under way', () => {
+    for (const quest of CONTENT.quests) {
+      const may = ['errand', 'chain', 'deed'].includes(quest.kind) && !quest.starts;
+      expect(mayGiveUp(quest, newQuest(quest.id)), quest.id).toBe(may);
+      const done = { ...at(quest.id, quest.steps.length), done: true };
+      expect(mayGiveUp(quest, done), quest.id).toBe(false);
+    }
+  });
+
+  it('is over once a step has taken fish, or given a light', () => {
+    const kept = CONTENT.quests
+      .filter((quest) => mayGiveUp(quest, newQuest(quest.id)))
+      .filter((quest) => keptFrom(quest) < quest.steps.length)
+      .map((quest) => [quest.id, keptFrom(quest)]);
+    expect(Object.fromEntries(kept)).toEqual({
+      'the-long-rope': 1,
+      'one-fish-short': 1,
+      'something-loud': 1,
+      'three-kettles': 1,
+      'three-warm-things': 2,
+      'something-to-hold': 6,
+      // A lamp that may be lit on any evening, and a lantern that the mist knows.
+      'a-can-of-oil': 2,
+      'a-light-that-answers': 2,
+    });
+    for (const { quest, from } of CONTENT.sea.mists) {
+      expect(keptFrom(questOf(quest)), quest).toBeLessThanOrEqual(from);
+    }
+  });
+
+  it('goes by the parts of a step that are ticked off, whatever their order', () => {
+    const quest: Quest = {
+      ...questOf('the-shy-pond'),
+      steps: [
+        {
+          goal: 'Both',
+          task: {
+            by: 'gather',
+            parts: [
+              {
+                id: 'word',
+                goal: 'A word',
+                task: { by: 'talk', person: 'nell', lines: ['Yes?'] },
+              },
+              {
+                id: 'coin',
+                goal: 'A coin',
+                task: { by: 'talk', person: 'pip', lines: ['Ta.'], coins: 5 },
+              },
+            ],
+          },
+        },
+        { goal: 'Back', task: { by: 'talk', person: 'pip', lines: ['Done.'] } },
+      ],
+    };
+    expect(mayGiveUp(quest, at(quest.id, 0, ['word']))).toBe(true);
+    expect(mayGiveUp(quest, at(quest.id, 0, ['coin']))).toBe(false);
+    expect(mayGiveUp(quest, at(quest.id, 1))).toBe(false);
   });
 });
 
@@ -325,6 +398,7 @@ describe('reading a request', () => {
       type: 'take',
       quest: 'clean-hands',
     });
+    expect(readQuestRequest({ type: 'giveUp', quest: 'clean-hands' })).toBeDefined();
     expect(readQuestRequest({ type: 'touch', puzzle: 'jugs-song', piece: 2 })).toBeDefined();
     for (const wrong of [
       undefined,
@@ -332,6 +406,7 @@ describe('reading a request', () => {
       {},
       { type: 'take' },
       { type: 'take', quest: 'A B' },
+      { type: 'giveUp' },
       { type: 'use', quest: 'clean-hands' },
       { type: 'touch', puzzle: 'jugs-song', piece: -1 },
       { type: 'touch', puzzle: 'jugs-song', piece: 0.5 },

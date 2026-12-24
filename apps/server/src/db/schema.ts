@@ -125,6 +125,8 @@ export const players = pgTable(
     guildLeftAt: when('guild_left_at'),
     /** When everything about them is deleted, if they have asked for it (`leaving.ts`). */
     leavesAt: when('leaves_at'),
+    /** Where in the sea they last were, as `Whereabouts`: for a quarter of an hour the way back there. */
+    whereabouts: jsonb('whereabouts'),
     createdAt: created(),
     lastSeenAt: timestamp('last_seen_at', { withTimezone: true }).notNull().defaultNow(),
   },
@@ -513,6 +515,25 @@ export const speciesProgress = pgTable(
   ],
 );
 
+/** Per player and rod: how many fish came in on it, how many of them were special, and the heaviest. Counted since task 5.85. */
+export const rodCatches = pgTable(
+  'rod_catches',
+  {
+    playerId: player('player_id'),
+    /** The rod's id in the game data. */
+    rodId: text('rod_id').notNull(),
+    landed: integer('landed').notNull(),
+    special: integer('special').notNull().default(0),
+    heaviestGrams: integer('heaviest_grams').notNull(),
+    heaviestFish: text('heaviest_fish').notNull(),
+    since: when('since').notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.playerId, table.rodId] }),
+    check('rod_catches_special', sql`${table.special} between 0 and ${table.landed}`),
+  ],
+);
+
 /** What a player has done against each great boss (task 3.6). */
 export const bossRecords = pgTable(
   'boss_records',
@@ -582,7 +603,8 @@ export const ledger = pgTable(
   },
   (table) => [
     index('ledger_player').on(table.playerId),
-    check('ledger_change_not_zero', sql`${table.change} <> 0`),
+    // A thing given back by `pnpm mend` has a line too, which changes no coins.
+    check('ledger_change_not_zero', sql`${table.change} <> 0 or ${table.reason} like 'mended: %'`),
   ],
 );
 
@@ -744,6 +766,25 @@ export const errorReports = pgTable(
     index('error_reports_last_seen').on(table.lastSeen),
   ],
 );
+
+/**
+ * What the players of one sea have filled together, for the sea that is opened next: after a new
+ * version of the server, or once everybody was gone for a moment. Taken once, and kept a quarter
+ * of an hour (`seas.ts`).
+ */
+export const seas = pgTable('seas', {
+  id: uuid('id').primaryKey(),
+  /** The meter that wakes Ithmere, and how much of it was gifts; and the oil in the lantern of Frostspire Reach. */
+  stir: doublePrecision('stir').notNull().default(0),
+  gifted: doublePrecision('gifted').notNull().default(0),
+  oil: doublePrecision('oil').notNull().default(0),
+  /** Until when that lantern burns, and each old lamp of Lanternquay, by its place in the list. */
+  lanternUntil: when('lantern_until'),
+  lamps: jsonb('lamps').notNull().default({}),
+  /** Whether that sea is closed. One that is not may only have fallen silent. */
+  closed: boolean('closed').notNull().default(false),
+  at: when('at').notNull().defaultNow(),
+});
 
 /** Things the owner can turn off at once, such as 'trading'. Each room reads it twice a minute. */
 export const switches = pgTable('switches', {

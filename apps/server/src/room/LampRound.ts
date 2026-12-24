@@ -89,6 +89,24 @@ export class LampRound {
     return burning(this.until, this.now());
   }
 
+  /** Seconds that each lamp still burns, by its place in the list. */
+  get remaining(): Record<number, number> {
+    const now = this.now();
+    return Object.fromEntries(
+      [...this.until].filter(([, end]) => end > now).map(([lamp, end]) => [lamp, end - now]),
+    );
+  }
+
+  /** Lamps that burnt in the sea before this one burn on. */
+  add(lamps: Readonly<Record<number, number>>): void {
+    for (const [lamp, seconds] of Object.entries(lamps)) {
+      const at = Number(lamp);
+      if (!lampsOf(this.rules)[at]) continue;
+      const end = this.now() + Math.min(seconds, this.rules.burns);
+      this.until.set(at, Math.max(end, this.until.get(at) ?? 0));
+    }
+  }
+
   /** How long a wait is in one of the island's own waters while the whole town is lit. */
   wait(area: string): number | undefined {
     return area === this.rules.area && townLit(this.rules, this.burning)

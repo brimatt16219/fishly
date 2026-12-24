@@ -675,6 +675,11 @@
       }
       /* In larger text its button goes under the words, so they keep their room. What it pays
          is kept whole on a line, and split only where the largest text leaves no other way. */
+      #quests .words .small {
+        min-height: 32px;
+        margin-top: 6px;
+        color: #b9c8d4;
+      }
       #quests .item {
         flex-wrap: wrap;
       }
@@ -1940,6 +1945,10 @@
         margin: 14px 0 4px;
         font-size: var(--text);
         font-weight: normal;
+        color: #b9c8d4;
+      }
+      #settings .about {
+        margin: 2px 0 8px;
         color: #b9c8d4;
       }
       #settings [aria-pressed='true'] {

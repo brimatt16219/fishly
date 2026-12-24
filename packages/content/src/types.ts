@@ -80,6 +80,7 @@ export const AREA_IDS = [
   'midway-isles',
   'far-isles',
   'ember-isles',
+  'lashings',
   'great-fish',
 ] as const;
 export type AreaId = (typeof AREA_IDS)[number];
@@ -2148,6 +2149,12 @@ export interface Quest {
   off?: string;
   steps: readonly QuestStep[];
   prize: QuestPrize;
+  /**
+   * From this step on it cannot be given up: the player has been given something for
+   * good that hangs on it, such as a light that the mist knows. What a step has taken
+   * from them (`bring`, or `talk` with coins) keeps it by itself.
+   */
+  keepsFrom?: number;
   /**
    * For a deed: the main rod, by its id, that its shop sells only to whoever has
    * finished this. Nobody who has the rod is asked for it. `stands` is where the rod

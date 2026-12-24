@@ -15,6 +15,7 @@ import {
   type Rate,
   type RequestRecord,
   type RodEnchants,
+  type RodRecord,
   type Thing,
   type TrophyView,
   variantOf,
@@ -51,6 +52,7 @@ import {
   type SeatKey,
   type Who,
 } from './moving.ts';
+import { landedOnRod } from './rodCatches.ts';
 import {
   accounts,
   altarDrawn,
@@ -68,6 +70,7 @@ import {
   quests,
   reports,
   requests,
+  rodCatches,
   rodEnchants,
   speciesProgress,
   stock,
@@ -79,6 +82,7 @@ import {
   weekTasks,
 } from './schema.ts';
 import { addStock, landDrops, takeStock } from './stock.ts';
+import { keepWhereabouts, type Whereabouts } from './whereabouts.ts';
 
 /** What the game needs of a saved player when they join. */
 export interface SavedPlayer {
@@ -98,6 +102,8 @@ export interface SavedPlayer {
   fish: SavedFish[];
   /** The rods they have bought. The first rod is everyone's and is not listed. */
   rods: string[];
+  /** What came in on each rod, by its id. */
+  landedWith: Record<string, RodRecord>;
   /** How many of each bait they have, by id. */
   baits: Record<string, number>;
   /** The bobbers and charms they own, by id. The first bobber is everyone's and is not listed. */
@@ -119,6 +125,8 @@ export interface SavedPlayer {
   title: string | null;
   /** The places in the sea they have landed on, unchecked. */
   visited: string[];
+  /** Where they were last, as `Whereabouts`, unchecked. */
+  whereabouts: unknown;
   sea: SavedFinds;
   hall: SavedHall;
   quests: QuestRecord[];
@@ -364,9 +372,14 @@ export class PlayerStore {
     return claim(this.db, playerId, patience);
   }
 
-  /** Lets go of them, as the page's last write. */
-  giveUp(seat: SeatKey): Promise<void> {
-    return giveUp(this.db, seat);
+  /** Lets go of them, as the page's last write, with where they were. */
+  giveUp(seat: SeatKey, whereabouts?: Whereabouts): Promise<void> {
+    return giveUp(this.db, seat, whereabouts);
+  }
+
+  /** Keeps where they are, for the way back. */
+  keepWhereabouts(seat: SeatKey, whereabouts: Whereabouts): Promise<void> {
+    return keepWhereabouts(this.db, seat, whereabouts);
   }
 
   /** Every change to what one player has goes through here. */
@@ -490,6 +503,10 @@ export class PlayerStore {
     for (const { rodId, slot, enchantId } of worn) {
       enchants[rodId] = { ...enchants[rodId], [slot === 2 ? 'second' : 'first']: enchantId };
     }
+    const counted = await this.db
+      .select()
+      .from(rodCatches)
+      .where(eq(rodCatches.playerId, playerId));
     const drawn = await this.db
       .select({ id: altarDrawn.enchantId })
       .from(altarDrawn)
@@ -557,6 +574,12 @@ export class PlayerStore {
       canRemake: player.canRemake,
       fish: fish.filter(({ tankId }) => tankId === null).map((held) => held.fish),
       rods: ownedOf('rod'),
+      landedWith: Object.fromEntries(
+        counted.map(({ rodId, landed, special, heaviestGrams: grams, heaviestFish: fishId }) => [
+          rodId,
+          { landed, special, grams, fishId },
+        ]),
+      ),
       baits: Object.fromEntries(baits.map(({ id, count }) => [id, count])),
       bobbers: ownedOf('bobber'),
       charms: ownedOf('charm'),
@@ -586,6 +609,7 @@ export class PlayerStore {
       guideStep: player.guideStep,
       title: player.title,
       visited: player.visited,
+      whereabouts: player.whereabouts,
       sea: {
         count: { hour: player.findHour, finds: player.finds },
         burial: player.burial,
@@ -1246,6 +1270,7 @@ export class PlayerStore {
       more,
       gold = 0,
       hunt,
+      rodId,
     }: {
       drops?: readonly DropRoll[];
       second?: Landed | undefined;
@@ -1258,6 +1283,8 @@ export class PlayerStore {
       gold?: number;
       /** It is a great fish, out of this visit. */
       hunt?: HuntMet | undefined;
+      /** The rod they came in on, for its count. */
+      rodId?: string | undefined;
     } = {},
   ): Promise<T | undefined> {
     return this.change(who, async (tx, playerId) => {
@@ -1278,6 +1305,10 @@ export class PlayerStore {
       if (hunt) await metHunt(tx, playerId, hunt);
       const all = [{ fish, itemId }, ...(second ? [second] : [])];
       for (const one of all) await landFish(tx, playerId, one, 'rod');
+      if (rodId) {
+        const landed = all.map((one) => one.fish);
+        await landedOnRod(tx, playerId, rodId, landed);
+      }
       await landDrops(tx, playerId, drops);
       if (gold > 0) await coinsChange(tx, playerId, gold, 'gold out of the lava');
       return more?.(tx, playerId);
@@ -1491,6 +1522,17 @@ export class PlayerStore {
       await handOver(tx, playerId, given);
       if (pay) await payOut(tx, playerId, pay, `quest ${questId}`);
       await giveThings(tx, playerId, things);
+    });
+  }
+
+  /** Forgets a quest that was given up. One that is finished stays: its prize was paid. */
+  async dropQuest(who: Who, questId: string): Promise<void> {
+    await this.change(who, async (tx, playerId) => {
+      const theirs = and(eq(quests.playerId, playerId), eq(quests.questId, questId));
+      await tx.delete(quests).where(and(theirs, isNull(quests.doneAt)));
+      if ((await tx.$count(quests, theirs)) > 0) {
+        throw new Error(`Player ${playerId} has finished ${questId} already`);
+      }
     });
   }
 

@@ -1,6 +1,9 @@
 import type { Boss } from '@fishly/content';
 import type { BossSecret } from '@fishly/content/secret';
 
+/** The fullest that a meter is handed on: the next catch or two wakes it, with somebody there to see. */
+export const NEARLY = 0.98;
+
 /**
  * The meter that wakes a great boss, one for the whole server and seen by all.
  * Every catch in its waters fills it by a part of what is needed just then, by
@@ -39,6 +42,17 @@ export class Stir {
   mayGive(now: number): number {
     if (now < this.restsUntil) return 0;
     return Math.max(0, Math.min(this.boss.stir.gifts - this.gifted, 1 - this.share));
+  }
+
+  /** How much of the meter was given, for a sea that has to remember it. */
+  get given(): number {
+    return this.gifted;
+  }
+
+  /** What the sea before this one had filled is added, but it never wakes by that alone. */
+  add(share: number, gifted: number): void {
+    this.gifted = Math.min(this.boss.stir.gifts, this.gifted + gifted);
+    this.share = Math.max(this.share, Math.min(NEARLY, this.share + share));
   }
 
   /** Seconds until it takes gifts again, after a fight. */
