@@ -31,6 +31,7 @@ The book reveals a fish's conditions and odds as a player masters it, so those f
 | `src/altar.ts`              | The relics, the altar in its grotto, its hours and prices                                                                                                                               |
 | `src/enchants.ts`           | What the altar puts on a rod, in four pools                                                                                                                                             |
 | `src/week.ts`               | The Tide Table: the jobs of a week, what they pay and the prizes                                                                                                                        |
+| `src/towns.ts`, `src/jobTags.ts`, `src/favours.ts`, `src/letters.ts` | The large towns with their mailbox and board, the odd jobs that hang there, the favours people ask, and the first letter |
 | `src/recipes.ts`            | What the workbench makes, out of what, and where one stands                                                                                                                             |
 | `src/traps.ts`              | Traps and nets                                                                                                                                                                          |
 | `src/fenGear.ts`            | The Fen's parts, recipes and gear, and what waits for its boss, behind a switch                                                                                                         |
@@ -370,6 +371,12 @@ In a hunt a great fish comes by at a time anybody can know, everybody near may j
 8. **Play it.** `node packages/content/src/check.ts` finds what is missing, and `pnpm hunt <id>` plays it with stand-ins alone and in a crowd. In the running game `fishly.connection.changeClock({ hunt: '<id>' })` brings it at once, `{ hunt: 0.05 }` leaves it that much strength and `{ hunt: 'gone' }` sends all away.
 
 What the system does by itself: the news, the notice board, the chart, the arrows, the wider view, the page in the book, pay for helpers, keeping a part over a lost connection, and paying nobody twice for one visit, on two servers either. Which hunt it is, is told only to pages within 110 m: never put its name in `news`.
+
+## Adding odd jobs, favours and a town
+
+1. **A tag** goes in its town's list in `src/jobTags.ts`: a new `id`, `words` with `{n}` for how many and `{x}` for what the day draws, a note in the voice of somebody of the town, and what it asks. Say with `needs` what one must have; without it, and with `catch`, `bring`, `show` or `meet`, it counts as one that anybody can do, of which every board has five. Run `pnpm jobs <town>` and write its minutes down: it is paid by them.
+2. **A favour** goes in `src/favours.ts`: who asks, and what they say once it is done. A minute or two, near where they stand.
+3. **A town** joins `TOWN_IDS` in `src/postTypes.ts` at the end, with its spots in `src/maps/postThings.ts` (put `...postThings('<id>')` in the town's list of things), a row in `src/towns.ts` with what an hour of fishing brings there, at least ten tags, and a version of `post-box`, `post-flag` and `job-board` in `tools/models/post.py`.
 
 ## Adding to guilds
 
