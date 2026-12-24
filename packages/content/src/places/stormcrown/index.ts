@@ -31,7 +31,7 @@ export const STORMCROWN: LargePlaceData = {
     ferry: true,
     moorings: [
       { x: 8.6, z: 166, turn: 0, length: 6.3, beam: 2.4 },
-      { x: 14, z: 173.4, turn: -90, length: 15, beam: 4.7 },
+      { x: 14, z: 172.4, turn: -90, length: 15, beam: 4.7 },
     ],
   },
   wakes: [

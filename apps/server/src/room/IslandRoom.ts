@@ -6238,9 +6238,13 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.temple.force(seat, rains as number);
     }
     if (sweetNod === true && seat) this.hazards.give(seat, 'sweet-nod');
-    // The warmest suit there is, for that visit.
-    if (coat === true && seat) {
-      seat.bag.made('key', 'down-suit', 1);
+    // Any gear by its id for that visit, or the warmest suit there is.
+    const lent =
+      coat === true
+        ? 'down-suit'
+        : islandSettings.content.hazards.gear.find(({ id }) => id === coat)?.id;
+    if (lent !== undefined && seat) {
+      seat.bag.made('key', lent, 1);
       this.sendBag(seat);
     }
     if (boss !== undefined) this.boss.force(boss, seconds());

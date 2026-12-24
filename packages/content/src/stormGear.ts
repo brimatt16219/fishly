@@ -16,7 +16,7 @@ export const STORM_RODS: readonly Rod[] = [
     soldIn: 'stormcrown-isles',
     price: 900_000,
     level: 138,
-    stats: { lure: 50, luck: 170, control: 40, calm: 36, strength: 200_000 },
+    stats: { lure: 50, luck: 170, control: 34, calm: 32, strength: 200_000 },
     gives: { heavier: 1.5, giants: 1.5 },
     effect: { kind: 'glint', colors: [0xfff2b0, 0xc8b070, 0x5a6b78], rate: 1.2, burst: 12 },
   },
@@ -66,7 +66,7 @@ export const STORM_RODS: readonly Rod[] = [
     price: 3_500_000,
     level: 150,
     needs: { by: 'page', area: 'stormcrown-isles', share: 0.5 },
-    stats: { lure: 88, luck: 262, control: 35, calm: 34, strength: 180_000 },
+    stats: { lure: 88, luck: 262, control: 34, calm: 32, strength: 180_000 },
     coat: { id: 'thundermarked', chance: 0.05 },
     gives: {
       home: { area: 'stormcrown-isles', coat: 'thundermarked', chance: 0.36 },

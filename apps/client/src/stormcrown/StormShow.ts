@@ -96,7 +96,9 @@ function bands(
   const shape = new THREE.BufferGeometry();
   shape.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   shape.setAttribute('color', new THREE.Float32BufferAttribute(colours, 3));
-  shape.computeVertexNormals();
+  // All of it looks up, whichever way round its outline is written.
+  const up = positions.map((_, i) => (i % 3 === 1 ? 1 : 0));
+  shape.setAttribute('normal', new THREE.Float32BufferAttribute(up, 3));
   return shape;
 }
 
@@ -184,7 +186,7 @@ export class StormShow {
     private readonly events: StormEvents,
   ) {
     this.group.name = 'stormcrown';
-    const water = new ToonMaterial({ vertexColors: true });
+    const water = new ToonMaterial({ vertexColors: true, side: THREE.DoubleSide });
     const gold = this.lit('crownGold', 0.3);
     gold.vertexColors = true;
     gold.color.set(0xffffff);
@@ -438,7 +440,7 @@ export class StormShow {
       const count = Math.ceil((isle.east - isle.west) / PIECE);
       for (let k = 0; k < count; k++, i++) {
         const x = isle.west + (k + 0.5) * PIECE;
-        const jag = Math.sin(k * 2.7) * 0.8 + Math.sin(k * 0.61 + 2) * 1.1;
+        const jag = Math.sin(k * 2.7) * 0.3 + Math.sin(k * 0.61 + 2) * 0.7;
         const z = isle.south - at * PACE + (x - isle.west) * SLANT + jag;
         const ground = this.groundAt(x, z, now);
         const isIn = z < isle.south + BEFORE * PACE + 4 && z > isle.north - 2;
@@ -446,16 +448,16 @@ export class StormShow {
         // Out at sea it is low, on the land it stands up.
         const tall = !isIn || isHarbour || ground === undefined ? 0 : ground > 0.2 ? 0.95 : 0.6;
         const bob = 0.75 + 0.25 * Math.sin(k * 1.9 + step * 1.3);
-        this.put(this.body, i, x, (ground ?? 0) - 0.1, z - 0.5, PIECE, tall * bob, 1.8);
+        this.put(this.body, i, x, (ground ?? 0) - 0.1, z - 0.7, PIECE, tall * bob, 2.4);
         this.put(
           this.crest,
           i,
           x,
           (ground ?? 0) + tall * bob - 0.16,
           z - 1.1,
-          PIECE * (0.7 + 0.3 * bob),
-          tall === 0 ? 0 : 0.3 + 0.2 * bob,
-          0.9,
+          PIECE,
+          tall === 0 ? 0 : 0.28 + 0.24 * bob,
+          1.5,
         );
         if (tall > 0.9 && (k + step) % 9 === 0)
           this.throw(x, (ground ?? 0) + 0.8, z, SPRAY, 1, 2, 2.4);

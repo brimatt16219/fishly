@@ -18,10 +18,11 @@ const hex = (value: number): Rgb => [
 const DAY: PlaceLook = {
   houses: 0,
   bell: 0,
-  light: 0.92,
-  ambient: 1.16,
-  saturation: 0.94,
-  tint: [0.98, 1, 1.04],
+  // The weather itself takes a good third of it away again.
+  light: 1.8,
+  ambient: 2.15,
+  saturation: 1.05,
+  tint: [1.03, 1.01, 0.98],
   sun: hex(0xe4ecf4),
   sunShare: 0.7,
   sky: hex(0x8a9eb4),
@@ -36,8 +37,8 @@ const DAY: PlaceLook = {
 };
 const DUSK: PlaceLook = {
   ...DAY,
-  light: 1,
-  ambient: 1.24,
+  light: 1.8,
+  ambient: 2.2,
   tint: [1.02, 0.99, 1.04],
   sun: hex(0xf0ccb4),
   sky: hex(0x74809c),
@@ -47,9 +48,9 @@ const DUSK: PlaceLook = {
 };
 const NIGHT: PlaceLook = {
   ...DAY,
-  light: 1.5,
-  ambient: 1.95,
-  saturation: 1,
+  light: 2.5,
+  ambient: 3.3,
+  saturation: 1.05,
   tint: [0.95, 1, 1.08],
   sun: hex(0xa4bcdc),
   sky: hex(0x4c6488),

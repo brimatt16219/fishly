@@ -28,7 +28,7 @@ export const HANGING: PlacePart = {
   walkways: [
     ['market-deck', -112, TOP, -100, 0, 0],
     ['market-deck', -92.33, MID, -100, 0, 1],
-    ['market-deck', -73.8, LOW, -100, 0, 2],
+    ['market-deck', -74.33, LOW, -100, 0, 2],
     ['ruin-steps', -101.33, MID, -100, -90],
     ['ruin-steps', -83.33, LOW, -100, -90],
     ...THIRD_IN_MARKET,

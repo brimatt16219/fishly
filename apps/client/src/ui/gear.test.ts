@@ -136,6 +136,19 @@ describe('gear on the page', () => {
       'Any other: 30% of your bait comes back',
       'Heat-proof: lava does not burn it',
       'Once in a fight a hammer comes down. Press the second key as it strikes, and the fish sleeps for 2.5 s',
+      'Fish come heavier',
+      'Giants 50% more often',
+      'Luck +30 in the sun',
+      'Lure +24 in wind',
+      'Lure +14, Luck +14 in rain',
+      'Luck +10, Calm +10 in fog',
+      'Luck +24, Control +8 in storm',
+      'XP +5%',
+      'Every 7th fish landed counts as a clean catch',
+      'Turns 5% of plain fish Thunderlit, wherever you fish',
+      '25% of its moves pull a fish in, if you are on it',
+      'Fish come heavier',
+      '36% of fish are Thunderlit at Stormcrown Isles',
     ]);
     expect(charm('brass-thimble')).toBe('Every fight starts with the reel 5% fuller');
     expect(charm('pocket-barometer')).toBe('Lure +10 in rain, fog, wind and storm');

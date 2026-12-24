@@ -154,6 +154,16 @@ export const STORM_FOLK: readonly Townsperson[] = [
   {
     // Always dry. She sits on the wall of the quay, and goes round nothing.
     id: 'never',
+    says: [
+      {
+        when: { weather: ['storm'] },
+        line: '(She yawns. A drop that was coming down thinks better of it.)',
+      },
+      {
+        when: { done: 'has-anybody-asked' },
+        line: '(She moves over by the width of one cat, which leaves room for one person.)',
+      },
+    ],
     name: 'Never',
     role: 'Cat',
     area: 'lanternquay',
@@ -190,6 +200,10 @@ export const STORM_FOLK: readonly Townsperson[] = [
     ],
     says: [
       {
+        when: { time: ['night'] },
+        line: 'At night I write down what he sells, and in the morning I row it back.',
+      },
+      {
         when: { carrying: { fish: 'porthole-grouper' } },
         greet: 'I KNOW that window.',
         line: 'That is off the Obliging Harriet. I hung up her other eleven. Ask it whether the captain is still cross.',
@@ -212,6 +226,10 @@ export const STORM_FOLK: readonly Townsperson[] = [
       'All of it fell off ships by itself. Most of it. Some of it I looked at for a long time first.',
     ],
     says: [
+      {
+        when: { time: ['night'] },
+        line: 'Half price after dark. You cannot see what is wrong with it, so that is fair.',
+      },
       {
         when: { weather: ['storm'] },
         line: 'Lovely morning for it. Three hats, a drawer and half of a piano, and it is not even noon.',
@@ -264,6 +282,10 @@ export const STORM_FOLK: readonly Townsperson[] = [
       'In the middle there is one! A sun! You can see it from the wall, on the water. It is as big as a town.',
     ],
     says: [
+      {
+        when: { number: { of: 'level', least: 180 } },
+        line: 'You are the biggest person I have ever seen, and I have seen Magnus.',
+      },
       {
         when: { done: 'somebody-sat-here' },
         greet: 'Shh! It is lying down!',

@@ -1038,11 +1038,11 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
   // -------------------------------------------------------------- Stormcrown: weather, held on to
   // An anchor, and rope for the rest of it
   'mooring-rod': {
-    rim: 's',
+    rim: 'G',
     track: 'N',
-    rest: 'd',
+    rest: 'c',
     fill: 's',
-    grain: 'w',
+    grain: 'b',
     weave: WEAVE.slant,
     mark: 'w',
     fish: FISH.plain,
@@ -1058,10 +1058,10 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
   // Sun and rain at once
   'weatherwise-rod': {
     rim: 'a',
-    track: 'J',
-    rest: 'j',
+    track: 'N',
+    rest: 'U',
     fill: 'i',
-    grain: 'W',
+    grain: 'i',
     weave: WEAVE.slant,
     mark: 'g',
     fish: FISH.plain,
@@ -1070,22 +1070,22 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
     ),
     crest: [
       art(
-        '.....y..y....../..y..gggg..y../....gyyyyg...../..iiigyyyg..../.iWWWiiigg..r./iWWWWWWWi.rrr./.iiiiiiii...r./.I..I..I.......',
+        '.....y..y....../..y..gggg..y.../....gyyyyg...../..iiigyyyg...../.iWWWiiigg..r../iWWWWWWWi.rrr../.iiiiiiii...r../.I..I..I.......',
       ),
       art(
-        '.....y..y....../..y..gggg..y../....gyyyyg...../..iiigyyyg..../.iWWWiiigg..r./iWWWWWWWi.rrr./.iiiiiiii...r./..I..I..I......',
+        '.....y..y....../..y..gggg..y.../....gyyyyg...../..iiigyyyg...../.iWWWiiigg..r../iWWWWWWWi.rrr../.iiiiiiii...r../..I..I..I......',
       ),
     ],
   },
   // The bell, which swings
   'count-of-seven-rod': {
-    rim: 'T',
-    track: 'U',
-    rest: 'u',
+    rim: 'u',
+    track: 'X',
+    rest: 'U',
     fill: 't',
-    grain: 'W',
+    grain: 'T',
     weave: WEAVE.slant,
-    mark: 'g',
+    mark: 'y',
     fish: FISH.plain,
     cap: art(
       '..bb../..bb../.wbbw./..bb../.wbbw./..bb../.wbbw./..bb../.wbbw./..bb../.wbbw./..gg../.gyyg.',
@@ -1095,19 +1095,19 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
         '......ggg....../.....gyyyg...../.....gyyyg...../....gyyyyyg..../....gyyyyyg..../...ggggggggg.../.......G.......',
       ),
       art(
-        '.......ggg...../.....ggyyyg..../....gyyyyyg..../....gyyyyg...../...gyyyyyg...../...ggggggg...../.....G.........',
+        '.......ggg...../......gyyyg..../.....gyyyg...../....gyyyyyg..../...gyyyyyg...../...ggggggggg.../.....G.........',
       ),
     ],
   },
   // The crown itself, with a flash in it now and then
   'crown-prong-rod': {
     rim: 'G',
-    track: 'N',
+    track: 'q',
     rest: 'd',
     fill: 'g',
-    grain: 'W',
+    grain: 'y',
     weave: WEAVE.slant,
-    mark: 'y',
+    mark: 'i',
     fish: FISH.plain,
     cap: art(
       '....g./...gg./..ggg./..gGg./.ggGg./.gGGg./.gGGg./.gGdg./.gGdg./.gdrg./.gdrg./.gGdg./gggggg',
