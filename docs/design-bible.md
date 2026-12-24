@@ -893,16 +893,16 @@ The script also plays the fish that are written through the real catch rules, fo
 
 | Rod                           | XP a cast | Coins a cast | Landed | Clean | Casts an hour | XP an hour | Coins an hour |
 | ----------------------------- | --------- | ------------ | ------ | ----- | ------------- | ---------- | ------------- |
-| Driftwood Rod                 | 32.8      | 21.8         | 100%   | 78%   | 118           | 3,873      | 2,576         |
-| Driftwood Rod, all mastered   | 34.7      | 23.0         | 100%   | 96%   | 141           | 4,891      | 3,240         |
-| Quayside Rod                  | 34.3      | 23.4         | 100%   | 83%   | 127           | 4,346      | 2,961         |
-| Quayside Rod, all mastered    | 35.8      | 24.6         | 100%   | 96%   | 152           | 5,452      | 3,755         |
-| Lamplighter Rod               | 36.3      | 26.4         | 100%   | 87%   | 136           | 4,930      | 3,590         |
-| Lamplighter Rod, all mastered | 37.3      | 27.8         | 100%   | 96%   | 166           | 6,179      | 4,605         |
-| Stairwright Rod               | 37.8      | 28.2         | 100%   | 90%   | 147           | 5,547      | 4,137         |
-| Stairwright Rod, all mastered | 38.5      | 29.7         | 100%   | 96%   | 182           | 6,988      | 5,386         |
-| Reefheart Rod                 | 40.9      | 38.7         | 100%   | 93%   | 161           | 6,596      | 6,233         |
-| Reefheart Rod, all mastered   | 41.2      | 40.7         | 100%   | 96%   | 204           | 8,413      | 8,293         |
+| Driftwood Rod                 | 32.8      | 22.1         | 100%   | 78%   | 118           | 3,872      | 2,607         |
+| Driftwood Rod, all mastered   | 34.8      | 23.3         | 100%   | 96%   | 141           | 4,893      | 3,279         |
+| Quayside Rod                  | 34.3      | 23.7         | 100%   | 83%   | 127           | 4,343      | 2,997         |
+| Quayside Rod, all mastered    | 35.8      | 24.9         | 100%   | 96%   | 152           | 5,456      | 3,802         |
+| Lamplighter Rod               | 36.3      | 26.8         | 100%   | 87%   | 136           | 4,935      | 3,636         |
+| Lamplighter Rod, all mastered | 37.4      | 28.2         | 100%   | 96%   | 166           | 6,191      | 4,666         |
+| Stairwright Rod               | 37.9      | 28.6         | 100%   | 90%   | 147           | 5,559      | 4,193         |
+| Stairwright Rod, all mastered | 38.6      | 30.1         | 100%   | 96%   | 182           | 7,010      | 5,460         |
+| Reefheart Rod                 | 41.0      | 39.2         | 100%   | 93%   | 161           | 6,611      | 6,319         |
+| Reefheart Rod, all mastered   | 41.4      | 41.2         | 100%   | 96%   | 204           | 8,440      | 8,411         |
 
 For Coral Steps' 17, over its three waters:
 
@@ -989,24 +989,24 @@ Fisch's level 1,000 is estimated at hundreds of hours, so this is the same order
 
 | Rod                                  | XP a cast | Coins a cast | Landed | Clean | Casts an hour | XP an hour | Coins an hour |
 | ------------------------------------ | --------- | ------------ | ------ | ----- | ------------- | ---------- | ------------- |
-| Reefheart Rod (shore)                | 67.1      | 39.6         | 100%   | 75%   | 145           | 9,753      | 5,753         |
-| Reefheart Rod (shore), all mastered  | 70.9      | 41.8         | 100%   | 95%   | 194           | 13,790     | 8,135         |
-| Moonrake Rod (shore)                 | 79.8      | 51.6         | 100%   | 90%   | 163           | 12,976     | 8,395         |
-| Moonrake Rod (shore), all mastered   | 81.2      | 54.3         | 100%   | 98%   | 218           | 17,691     | 11,840        |
-| Toothpick Rod                        | 86.1      | 66.0         | 100%   | 96%   | 122           | 10,533     | 8,074         |
-| Toothpick Rod, all mastered          | 86.8      | 68.7         | 100%   | 100%  | 152           | 13,192     | 10,438        |
-| Quickmatch Rod (shore)               | 68.2      | 38.5         | 100%   | 62%   | 208           | 14,188     | 8,013         |
-| Quickmatch Rod (shore), all mastered | 73.8      | 40.7         | 100%   | 90%   | 327           | 24,109     | 13,294        |
-| Longstraw Rod (shore)                | 69.5      | 43.9         | 100%   | 55%   | 144           | 10,041     | 6,342         |
-| Longstraw Rod (shore), all mastered  | 75.9      | 46.5         | 100%   | 86%   | 193           | 14,623     | 8,957         |
-| Cradlerail Rod                       | 92.4      | 88.0         | 100%   | 96%   | 168           | 15,534     | 14,791        |
-| Cradlerail Rod, all mastered         | 93.0      | 91.8         | 100%   | 99%   | 227           | 21,094     | 20,807        |
-| Hundredheat Rod                      | 92.6      | 106.0        | 100%   | 95%   | 177           | 16,428     | 18,804        |
-| Hundredheat Rod, all mastered        | 93.4      | 110.7        | 100%   | 99%   | 245           | 22,871     | 27,098        |
-| Pothook Rod                          | 58.6      | 46.8         | 100%   | 46%   | 121           | 7,091      | 5,664         |
-| Pothook Rod, all mastered            | 67.2      | 48.9         | 100%   | 93%   | 159           | 10,700     | 7,784         |
-| Held Breath                          | 79.2      | 63.9         | 100%   | 75%   | 126           | 9,972      | 8,047         |
-| Held Breath, all mastered            | 83.5      | 66.7         | 100%   | 97%   | 160           | 13,360     | 10,672        |
+| Reefheart Rod (shore)                | 67.8      | 42.5         | 100%   | 75%   | 145           | 9,855      | 6,181         |
+| Reefheart Rod (shore), all mastered  | 71.5      | 44.9         | 100%   | 95%   | 194           | 13,894     | 8,729         |
+| Moonrake Rod (shore)                 | 80.6      | 55.3         | 100%   | 89%   | 162           | 13,074     | 8,970         |
+| Moonrake Rod (shore), all mastered   | 82.2      | 58.2         | 100%   | 97%   | 218           | 17,879     | 12,669        |
+| Toothpick Rod                        | 86.5      | 68.0         | 100%   | 95%   | 122           | 10,562     | 8,302         |
+| Toothpick Rod, all mastered          | 87.4      | 70.7         | 100%   | 100%  | 152           | 13,266     | 10,743        |
+| Quickmatch Rod (shore)               | 68.8      | 41.3         | 100%   | 62%   | 208           | 14,341     | 8,612         |
+| Quickmatch Rod (shore), all mastered | 74.3      | 43.7         | 100%   | 89%   | 327           | 24,265     | 14,269        |
+| Longstraw Rod (shore)                | 70.3      | 46.9         | 100%   | 56%   | 145           | 10,167     | 6,786         |
+| Longstraw Rod (shore), all mastered  | 76.3      | 49.6         | 100%   | 86%   | 193           | 14,698     | 9,562         |
+| Cradlerail Rod                       | 93.0      | 90.4         | 100%   | 96%   | 168           | 15,634     | 15,192        |
+| Cradlerail Rod, all mastered         | 93.7      | 94.3         | 100%   | 100%  | 226           | 21,222     | 21,365        |
+| Hundredheat Rod                      | 93.0      | 108.9        | 100%   | 94%   | 177           | 16,483     | 19,296        |
+| Hundredheat Rod, all mastered        | 94.0      | 113.8        | 100%   | 99%   | 245           | 22,990     | 27,828        |
+| Pothook Rod                          | 59.0      | 48.2         | 100%   | 47%   | 121           | 7,137      | 5,825         |
+| Pothook Rod, all mastered            | 67.5      | 50.3         | 100%   | 93%   | 159           | 10,743     | 8,005         |
+| Held Breath                          | 79.5      | 65.8         | 100%   | 74%   | 126           | 9,996      | 8,271         |
+| Held Breath, all mastered            | 84.0      | 68.6         | 100%   | 97%   | 160           | 13,438     | 10,980        |
 
 | Water        | Coins an hour | While he sighs |
 | ------------ | ------------- | -------------- |
@@ -1365,7 +1365,7 @@ The two dear ones were planned at 600,000 and 1,500,000 coins. By `pnpm economy`
 | Slowfrost Rod     | 1,600,000 | 78   | 230  | 33      | 32   | 120,000 kg | The main path; needs half of the page. In the waters of the Reach frost creeps over what one holds, and then it is Rimeclad for certain. One plain fish in ten is so anywhere |
 | Fortieth Step     | not sold  | 40   | 190  | 30      | 30   | 90,000 kg  | For one great fish: Giants 2.2 times as often, and all come heavier                                                                                                           |
 
-The Slowfrost rests on the reel more than any rod before it: with the stand-in players of `pnpm pacing` more than half of all fish are frozen over, which brings 32,500 coins an hour on the Reach, against the 30,000 planned. If players do it more often, the seconds in `gives.frost` are the number to raise.
+The Slowfrost rests on the reel more than any rod before it: with the stand-in players of `pnpm pacing` more than half of all fish are frozen over, which brings 32,900 coins an hour on the Reach, against the 30,000 planned. If players do it more often, the seconds in `gives.frost` are the number to raise.
 
 **For the owner to look at:** without the Slowfrost the Reach pays less than the Caldera does. With the Hundredheat Rod it brings about 11,000 coins and 15,000 XP an hour in all its waters alike, and about 9,300 to somebody who rubs and saws, where the same rod has some 18,000 in the Caldera, out of lava. So a player comes to the Reach for its page, its tales and its rod, and earns the 1,600,000 for it largely elsewhere. Prices follow rarity, not place, by an earlier decision, so this was left as it is. A sum of coins stuck to fish, as the gold out of lava is, would be the way to change it.
 
