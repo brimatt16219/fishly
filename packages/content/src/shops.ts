@@ -13,8 +13,6 @@ import { MARKET } from './undersold.ts';
 export const SHOPS: ShopRules = {
   // The fish stall on the green behind the quay.
   merchants: [
-    // Before the stall of Sexton Moult in Undersold.
-    { area: 'lanternquay', x: MARKET.buyer.x, z: MARKET.buyer.z, reach: MARKET.buyer.reach },
     { area: 'lanternquay', x: 5.6, z: 2.9, reach: 2.5 },
     // Out at sea, at the counter of the hut on Pedlar's Stack.
     { area: 'lanternquay', x: 94.4, z: 188, reach: 1.9 },
@@ -36,6 +34,8 @@ export const SHOPS: ShopRules = {
     { area: 'lanternquay', ...onBoot(0, 25), reach: 1.9 },
     // Leopold Sodden's boards on the square under the leaf of Swelter.
     { area: 'lanternquay', ...onSwelter(3.8, 89), reach: 2 },
+    // Before the stall of Sexton Moult in Undersold.
+    { area: 'lanternquay', x: MARKET.buyer.x, z: MARKET.buyer.z, reach: MARKET.buyer.reach },
   ],
   // In front of the tackle shop on the rise.
   rodShops: [
