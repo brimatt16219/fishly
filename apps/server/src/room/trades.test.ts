@@ -175,7 +175,7 @@ describe('a trade in the room', () => {
       shrine: [{ type: 'offer', wish: CONTENT.shrine.wishes[0]?.id, fish: [mine] }],
       quest: [
         { type: 'take', quest: CONTENT.quests[0]?.id },
-        { type: 'deliver', person: 'tamsin' },
+        { type: 'deliver', person: 'tamsin', fish: 'dock-sprat' },
       ],
       bench: [{ type: 'make', recipeId: 'wicker-pot', times: 1 }],
       altar: [

@@ -277,7 +277,7 @@ def walker_broom(m, v):
     m.box(0.16, 0.05, 0.1).at(0, -0.74, 0).paint("canvasRed")
 
 
-@thing("rod")
+@thing("rod", sits="free")
 def walker_rod(m, v):
     """A plain old rod with its line up, as nobody has ever seen it otherwise."""
     m.cylinder(0.022, 0.46, 5).at(0, -0.2, 0).paint("post")
