@@ -83,6 +83,7 @@ export {
   readBenchRequest,
   whyNot,
 } from './bench.ts';
+export * from './bird.ts';
 export { rollNibbles, type Tell, tellOf } from './bite.ts';
 export {
   type BoardRow,

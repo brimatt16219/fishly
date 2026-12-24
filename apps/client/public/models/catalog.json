@@ -29565,6 +29565,727 @@
    ]
   },
   {
+   "name": "plummet-sits",
+   "group": "flotsam",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "plummet-sits__0",
+     "triangles": 460,
+     "min": [
+      -0.24,
+      0.0,
+      -0.313
+     ],
+     "max": [
+      0.24,
+      0.934,
+      0.428
+     ],
+     "lights": [],
+     "feet": [
+      -0.24,
+      -0.313,
+      0.24,
+      0.428
+     ]
+    },
+    {
+     "node": "plummet-sits__1",
+     "triangles": 460,
+     "min": [
+      -0.24,
+      0.0,
+      -0.313
+     ],
+     "max": [
+      0.24,
+      0.934,
+      0.428
+     ],
+     "lights": [],
+     "feet": [
+      -0.24,
+      -0.313,
+      0.24,
+      0.428
+     ]
+    },
+    {
+     "node": "plummet-sits__2",
+     "triangles": 460,
+     "min": [
+      -0.24,
+      0.0,
+      -0.313
+     ],
+     "max": [
+      0.24,
+      0.934,
+      0.428
+     ],
+     "lights": [],
+     "feet": [
+      -0.24,
+      -0.313,
+      0.24,
+      0.428
+     ]
+    },
+    {
+     "node": "plummet-sits__3",
+     "triangles": 460,
+     "min": [
+      -0.24,
+      0.0,
+      -0.313
+     ],
+     "max": [
+      0.24,
+      0.934,
+      0.428
+     ],
+     "lights": [],
+     "feet": [
+      -0.24,
+      -0.313,
+      0.24,
+      0.428
+     ]
+    }
+   ]
+  },
+  {
+   "name": "plummet-looks",
+   "group": "flotsam",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "plummet-looks__0",
+     "triangles": 460,
+     "min": [
+      -0.377,
+      0.0,
+      -0.333
+     ],
+     "max": [
+      0.381,
+      0.944,
+      0.263
+     ],
+     "lights": [],
+     "feet": [
+      -0.377,
+      -0.333,
+      0.381,
+      0.263
+     ]
+    },
+    {
+     "node": "plummet-looks__1",
+     "triangles": 460,
+     "min": [
+      -0.377,
+      0.0,
+      -0.333
+     ],
+     "max": [
+      0.381,
+      0.944,
+      0.263
+     ],
+     "lights": [],
+     "feet": [
+      -0.377,
+      -0.333,
+      0.381,
+      0.263
+     ]
+    },
+    {
+     "node": "plummet-looks__2",
+     "triangles": 460,
+     "min": [
+      -0.377,
+      0.0,
+      -0.333
+     ],
+     "max": [
+      0.381,
+      0.944,
+      0.263
+     ],
+     "lights": [],
+     "feet": [
+      -0.377,
+      -0.333,
+      0.381,
+      0.263
+     ]
+    },
+    {
+     "node": "plummet-looks__3",
+     "triangles": 460,
+     "min": [
+      -0.377,
+      0.0,
+      -0.333
+     ],
+     "max": [
+      0.381,
+      0.944,
+      0.263
+     ],
+     "lights": [],
+     "feet": [
+      -0.377,
+      -0.333,
+      0.381,
+      0.263
+     ]
+    }
+   ]
+  },
+  {
+   "name": "plummet-hides",
+   "group": "flotsam",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "plummet-hides__0",
+     "triangles": 320,
+     "min": [
+      -0.24,
+      0.0,
+      -0.313
+     ],
+     "max": [
+      0.349,
+      0.84,
+      0.23
+     ],
+     "lights": [],
+     "feet": [
+      -0.24,
+      -0.313,
+      0.349,
+      0.23
+     ]
+    },
+    {
+     "node": "plummet-hides__1",
+     "triangles": 320,
+     "min": [
+      -0.24,
+      0.0,
+      -0.313
+     ],
+     "max": [
+      0.349,
+      0.84,
+      0.23
+     ],
+     "lights": [],
+     "feet": [
+      -0.24,
+      -0.313,
+      0.349,
+      0.23
+     ]
+    },
+    {
+     "node": "plummet-hides__2",
+     "triangles": 320,
+     "min": [
+      -0.24,
+      0.0,
+      -0.313
+     ],
+     "max": [
+      0.349,
+      0.84,
+      0.23
+     ],
+     "lights": [],
+     "feet": [
+      -0.24,
+      -0.313,
+      0.349,
+      0.23
+     ]
+    },
+    {
+     "node": "plummet-hides__3",
+     "triangles": 320,
+     "min": [
+      -0.24,
+      0.0,
+      -0.313
+     ],
+     "max": [
+      0.349,
+      0.84,
+      0.23
+     ],
+     "lights": [],
+     "feet": [
+      -0.24,
+      -0.313,
+      0.349,
+      0.23
+     ]
+    }
+   ]
+  },
+  {
+   "name": "plummet-full",
+   "group": "flotsam",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "plummet-full__0",
+     "triangles": 508,
+     "min": [
+      -0.285,
+      0.0,
+      -0.313
+     ],
+     "max": [
+      0.285,
+      0.944,
+      0.656
+     ],
+     "lights": [],
+     "feet": [
+      -0.285,
+      -0.313,
+      0.285,
+      0.656
+     ]
+    },
+    {
+     "node": "plummet-full__1",
+     "triangles": 508,
+     "min": [
+      -0.285,
+      0.0,
+      -0.313
+     ],
+     "max": [
+      0.285,
+      0.944,
+      0.656
+     ],
+     "lights": [],
+     "feet": [
+      -0.285,
+      -0.313,
+      0.285,
+      0.656
+     ]
+    },
+    {
+     "node": "plummet-full__2",
+     "triangles": 508,
+     "min": [
+      -0.285,
+      0.0,
+      -0.313
+     ],
+     "max": [
+      0.285,
+      0.944,
+      0.656
+     ],
+     "lights": [],
+     "feet": [
+      -0.285,
+      -0.313,
+      0.285,
+      0.656
+     ]
+    },
+    {
+     "node": "plummet-full__3",
+     "triangles": 508,
+     "min": [
+      -0.285,
+      0.0,
+      -0.313
+     ],
+     "max": [
+      0.285,
+      0.944,
+      0.656
+     ],
+     "lights": [],
+     "feet": [
+      -0.285,
+      -0.313,
+      0.285,
+      0.656
+     ]
+    }
+   ]
+  },
+  {
+   "name": "plummet-up",
+   "group": "flotsam",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "plummet-up__0",
+     "triangles": 372,
+     "min": [
+      -0.66,
+      -0.17,
+      -0.52
+     ],
+     "max": [
+      0.66,
+      0.46,
+      0.748
+     ],
+     "lights": [],
+     "feet": [
+      -0.66,
+      -0.52,
+      0.66,
+      0.748
+     ]
+    },
+    {
+     "node": "plummet-up__1",
+     "triangles": 372,
+     "min": [
+      -0.66,
+      -0.17,
+      -0.52
+     ],
+     "max": [
+      0.66,
+      0.46,
+      0.748
+     ],
+     "lights": [],
+     "feet": [
+      -0.66,
+      -0.52,
+      0.66,
+      0.748
+     ]
+    },
+    {
+     "node": "plummet-up__2",
+     "triangles": 372,
+     "min": [
+      -0.66,
+      -0.17,
+      -0.52
+     ],
+     "max": [
+      0.66,
+      0.46,
+      0.748
+     ],
+     "lights": [],
+     "feet": [
+      -0.66,
+      -0.52,
+      0.66,
+      0.748
+     ]
+    },
+    {
+     "node": "plummet-up__3",
+     "triangles": 372,
+     "min": [
+      -0.66,
+      -0.17,
+      -0.52
+     ],
+     "max": [
+      0.66,
+      0.46,
+      0.748
+     ],
+     "lights": [],
+     "feet": [
+      -0.66,
+      -0.52,
+      0.66,
+      0.748
+     ]
+    }
+   ]
+  },
+  {
+   "name": "plummet-down",
+   "group": "flotsam",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "plummet-down__0",
+     "triangles": 372,
+     "min": [
+      -0.66,
+      -0.21,
+      -0.52
+     ],
+     "max": [
+      0.66,
+      0.394,
+      0.748
+     ],
+     "lights": [],
+     "feet": [
+      -0.66,
+      -0.52,
+      0.66,
+      0.748
+     ]
+    },
+    {
+     "node": "plummet-down__1",
+     "triangles": 372,
+     "min": [
+      -0.66,
+      -0.21,
+      -0.52
+     ],
+     "max": [
+      0.66,
+      0.394,
+      0.748
+     ],
+     "lights": [],
+     "feet": [
+      -0.66,
+      -0.52,
+      0.66,
+      0.748
+     ]
+    },
+    {
+     "node": "plummet-down__2",
+     "triangles": 372,
+     "min": [
+      -0.66,
+      -0.21,
+      -0.52
+     ],
+     "max": [
+      0.66,
+      0.394,
+      0.748
+     ],
+     "lights": [],
+     "feet": [
+      -0.66,
+      -0.52,
+      0.66,
+      0.748
+     ]
+    },
+    {
+     "node": "plummet-down__3",
+     "triangles": 372,
+     "min": [
+      -0.66,
+      -0.21,
+      -0.52
+     ],
+     "max": [
+      0.66,
+      0.394,
+      0.748
+     ],
+     "lights": [],
+     "feet": [
+      -0.66,
+      -0.52,
+      0.66,
+      0.748
+     ]
+    }
+   ]
+  },
+  {
+   "name": "plummet-dives",
+   "group": "flotsam",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "plummet-dives__0",
+     "triangles": 372,
+     "min": [
+      -0.33,
+      -0.748,
+      -0.17
+     ],
+     "max": [
+      0.33,
+      0.52,
+      0.394
+     ],
+     "lights": [],
+     "feet": [
+      -0.33,
+      -0.17,
+      0.33,
+      0.394
+     ]
+    },
+    {
+     "node": "plummet-dives__1",
+     "triangles": 372,
+     "min": [
+      -0.33,
+      -0.748,
+      -0.17
+     ],
+     "max": [
+      0.33,
+      0.52,
+      0.394
+     ],
+     "lights": [],
+     "feet": [
+      -0.33,
+      -0.17,
+      0.33,
+      0.394
+     ]
+    },
+    {
+     "node": "plummet-dives__2",
+     "triangles": 372,
+     "min": [
+      -0.33,
+      -0.748,
+      -0.17
+     ],
+     "max": [
+      0.33,
+      0.52,
+      0.394
+     ],
+     "lights": [],
+     "feet": [
+      -0.33,
+      -0.17,
+      0.33,
+      0.394
+     ]
+    },
+    {
+     "node": "plummet-dives__3",
+     "triangles": 372,
+     "min": [
+      -0.33,
+      -0.748,
+      -0.17
+     ],
+     "max": [
+      0.33,
+      0.52,
+      0.394
+     ],
+     "lights": [],
+     "feet": [
+      -0.33,
+      -0.17,
+      0.33,
+      0.394
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lookout-perch",
+   "group": "islet-long-legs",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "lookout-perch__0",
+     "triangles": 124,
+     "min": [
+      -0.36,
+      0.0,
+      -0.222
+     ],
+     "max": [
+      0.36,
+      1.067,
+      0.222
+     ],
+     "lights": [],
+     "feet": [
+      -0.36,
+      -0.222,
+      0.36,
+      0.222
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-philippa",
+   "group": "townsfolk",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-philippa__0",
+     "triangles": 348,
+     "min": [
+      -0.43,
+      0.0,
+      -0.222
+     ],
+     "max": [
+      0.411,
+      1.34,
+      0.482
+     ],
+     "lights": [],
+     "feet": [
+      -0.43,
+      -0.222,
+      0.411,
+      0.482
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-philippa-head",
+   "group": "townsfolk",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-philippa-head__0",
+     "triangles": 280,
+     "min": [
+      -0.32,
+      0.0,
+      -0.352
+     ],
+     "max": [
+      0.475,
+      0.649,
+      0.365
+     ],
+     "lights": [],
+     "feet": [
+      -0.32,
+      -0.352,
+      0.475,
+      0.365
+     ]
+    }
+   ]
+  },
+  {
    "name": "isle-dawdler",
    "group": "islet-dawdler",
    "sits": "water",

@@ -704,7 +704,10 @@ describe('the fish in the game data', () => {
   }
 
   const hookable = (rod: RodStats) =>
-    CONTENT.fish.filter((species) => canHook(species, rod.strength));
+    // What only the bird brings up is never on a line.
+    CONTENT.fish.filter(
+      (species) => canHook(species, rod.strength) && species.area !== CONTENT.bird.only.area,
+    );
 
   // One test to a rod, so that no single test runs long.
   it.each(CONTENT.rods)(

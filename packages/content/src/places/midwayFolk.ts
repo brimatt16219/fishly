@@ -250,6 +250,10 @@ export const ISLES_FOLK: readonly Townsperson[] = [
         when: { weather: ['rain'] },
         line: 'Rain is only the sky trying to go down my hole. I let it.',
       },
+      {
+        when: { done: 'long-service' },
+        line: 'I salute the perch, Sundays. Philippa says that somebody has to be saluted, and I said ME, and she did.',
+      },
       { when: { holding: { special: 'any' } }, greet: 'Say what you see! It is a RULE!' },
     ],
   },

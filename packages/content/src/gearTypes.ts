@@ -312,6 +312,8 @@ export type WeekCount =
         | 'chest'
         | 'trapped'
         | 'hauled'
+        /** Brought up by the diving bird. */
+        | 'dived'
         | 'part'
         | 'made'
         | 'drawn'
@@ -324,7 +326,8 @@ export type WeekCount =
     };
 
 /** What a player must have before a kind of task is dealt to them. */
-export type WeekNeed = 'boat' | 'trap' | 'net' | 'altar' | 'halls' | 'lullaby' | 'heatproof';
+export type WeekNeed =
+  'boat' | 'trap' | 'net' | 'bird' | 'altar' | 'halls' | 'lullaby' | 'heatproof';
 
 export interface WeekKind {
   /** Saved with players' weeks. Never change one. */

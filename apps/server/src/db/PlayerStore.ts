@@ -967,6 +967,18 @@ export class PlayerStore {
     });
   }
 
+  /** A fish that a player's diving bird brought up, with what is kept of the bird. */
+  async dived(who: Who, landed: Landed, { quest: questId, step, count, found }: QuestRecord) {
+    await this.change(who, async (tx, playerId) => {
+      await landFish(tx, playerId, landed, 'bird');
+      const set = { step, count, found };
+      await tx
+        .insert(quests)
+        .values({ playerId, questId, ...set })
+        .onConflictDoUpdate({ target: [quests.playerId, quests.questId], set });
+    });
+  }
+
   /** Keeps the recipe a player follows, or none. */
   async setRecipe(who: Who, recipeId: string | null): Promise<void> {
     await this.change(who, async (tx, playerId) => {
@@ -1713,7 +1725,7 @@ async function landFish(
   tx: Transaction,
   playerId: string,
   { fish, itemId }: Landed,
-  by: 'rod' | 'trap' | 'net',
+  by: 'rod' | 'trap' | 'net' | 'bird',
 ): Promise<void> {
   const onLine = by === 'rod';
   await tx.insert(items).values({

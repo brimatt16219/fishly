@@ -15,6 +15,7 @@ import { BAGS } from './bags.ts';
 import { BAITS } from './baits.ts';
 import { BELL } from './bell.ts';
 import { BREATH } from './bellows.ts';
+import { BIRD } from './bird.ts';
 import { BOAT_DOCKS, BOATS } from './boats.ts';
 import { BOBBERS } from './bobbers.ts';
 import { BOOK } from './book.ts';
@@ -56,6 +57,7 @@ import { REEL_RULES } from './reel.ts';
 import { RODS } from './rods.ts';
 import { SEA } from './sea.ts';
 import { BELLOWS_SECRETS } from './secret/bellows.ts';
+import { BIRD_ODDS } from './secret/bird.ts';
 import { BOSS_SECRETS } from './secret/bosses.ts';
 import { CINDERBLOOM_BEDS_SECRETS } from './secret/cinderbloomBeds.ts';
 import { CORAL_STEPS_SECRETS } from './secret/coralSteps.ts';
@@ -81,6 +83,7 @@ import { MISTMERE_FEN_SECRETS } from './secret/mistmereFen.ts';
 import { MISTMERE_WITHIN_SECRETS } from './secret/mistmereWithin.ts';
 import { MOTHWICK_WOOD_SECRETS } from './secret/mothwickWood.ts';
 import { CATCH_ODDS } from './secret/odds.ts';
+import { OFF_THE_TOP_SECRETS } from './secret/offTheTop.ts';
 import { OPEN_PALM_SECRETS } from './secret/openPalm.ts';
 import { OPEN_SEA_SECRETS } from './secret/openSea.ts';
 import { PASSER_ODDS } from './secret/passers.ts';
@@ -166,6 +169,7 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...LOW_HARBOUR_SECRETS,
   ...OPEN_SEA_SECRETS,
   ...POT_LUCK_SECRETS,
+  ...OFF_THE_TOP_SECRETS,
   ...WINDFALL_ORCHARD_SECRETS,
   ...LONG_LEGS_SECRETS,
   ...MOTHWICK_WOOD_SECRETS,
@@ -249,6 +253,8 @@ export const CONTENT: Content = {
   keyThings: KEY_THINGS,
   traps: TRAPS,
   nets: NETS,
+  bird: BIRD,
+  birdOdds: BIRD_ODDS,
   hidden: HIDDEN_PLACES,
   passages: PASSAGES,
   insides: INSIDES,

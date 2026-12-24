@@ -288,8 +288,9 @@ describe('bait, charms and bobbers', () => {
   });
 
   it('gives every fish a bait it likes, and says so nowhere a browser can read', () => {
-    // A great fish takes any hook, so it has none to like.
-    for (const species of FISH.filter(({ area }) => area !== GREAT_PAGE)) {
+    // A great fish takes any hook, and what only the bird brings up takes none: they like no bait.
+    const without: readonly string[] = [GREAT_PAGE, CONTENT.bird.only.area];
+    for (const species of FISH.filter(({ area }) => !without.includes(area))) {
       expect(CONTENT.secrets[species.id]?.prefers.bait?.length, species.id).toBeGreaterThan(0);
       expect(JSON.stringify(species)).not.toContain('bait');
     }

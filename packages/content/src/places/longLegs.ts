@@ -24,6 +24,9 @@ export const LONG_LEGS_AT = { x: -392, z: 54 } as const;
 export const LONG_LEGS_DECKS = { main: shape.main, upper: shape.upper } as const;
 const { main: MAIN, upper: UPPER } = LONG_LEGS_DECKS;
 
+/** The lookout's perch, on the deck named after it (`bird.ts`). */
+export const LOOKOUT_PERCH = { x: 12.6, z: -7.8, turn: 45 } as const;
+
 /** The four winches at the edges of the decks: a foot, and the way the arm points out over the sea. */
 export const WINCH_SPOTS = [
   { id: 'square', x: 5.6, z: 15.2, turn: 0, level: 'main' },
@@ -192,6 +195,7 @@ const THINGS: readonly Row[] = [
   ['barrel', 6.9, UPPER, -12.9],
   ['crate', 7, UPPER, -11.6, 25],
   // The lookout.
+  ['lookout-perch', LOOKOUT_PERCH.x, UPPER, LOOKOUT_PERCH.z, LOOKOUT_PERCH.turn],
   ['legs-crane', 17.7, UPPER, -8.7, 90],
   ['crate', 14.4, UPPER, -13.1, 10, 1],
   ['rope-coil', 16.8, UPPER, -13.2],

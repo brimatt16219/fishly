@@ -150,6 +150,7 @@ export function stepCount(
         need: task.parts.length,
       };
     case 'net':
+    case 'dive':
     case 'catch':
       return { have: Math.min(record.count, task.count), need: task.count };
     case 'bring':
@@ -200,6 +201,8 @@ export type QuestEvent =
   | { type: 'solved'; puzzle: string }
   /** So many moths in one swing of a net. */
   | { type: 'netted'; count: number }
+  /** The diving bird brought up a fish. */
+  | { type: 'dived' }
   /** Sailing the course through the Whistling Arches, and how good the time was for the boat. */
   | { type: 'sailed'; mark?: CourseMark }
   /** There as the giant of Emberjaw was sung back to sleep. */
@@ -328,6 +331,8 @@ function taskAfter(
     }
     case 'net':
       return event.type === 'netted' ? counted(event.count, task.count) : undefined;
+    case 'dive':
+      return event.type === 'dived' ? counted(1, task.count) : undefined;
     case 'solve':
       return event.type === 'solved' && event.puzzle === task.puzzle ? 'done' : undefined;
     case 'sail': {
