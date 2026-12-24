@@ -492,7 +492,7 @@ const CORAL_ERRANDS: readonly Quest[] = [
             },
             {
               id: 'east',
-              ...onCoral(34.4, 10.6),
+              ...onCoral(32, 11.6),
               y: ONE,
               turn: 200,
               tells: ['Flat, and two fingers thick. The stair might have had it ready.'],

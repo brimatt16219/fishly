@@ -97,11 +97,11 @@ const POURS = 7;
 
 const UP = {
   first: [...LOW_WAY, MEET_UP],
-  then: [MEET_UP, ...HIGH_WAY],
+  second: [MEET_UP, ...HIGH_WAY],
 } as const;
 const DOWN = {
   first: [...back(HIGH_WAY), MEET_DOWN],
-  then: [MEET_DOWN, ...back(LOW_WAY)],
+  second: [MEET_DOWN, ...back(LOW_WAY)],
 } as const;
 const takes = (way: readonly WalkerSpot[]): number => metres(way) / CARRY;
 
@@ -109,7 +109,7 @@ const takes = (way: readonly WalkerSpot[]): number => metres(way) / CARRY;
  * How long one stands at the pool below, so that they meet at the same spot each
  * time, on the way there and on the way back: the way from it to the top is longer.
  */
-const FILLS = POURS + takes(UP.then) + takes(DOWN.first) - takes(DOWN.then) - takes(UP.first);
+const FILLS = POURS + takes(UP.second) + takes(DOWN.first) - takes(DOWN.second) - takes(UP.first);
 /** So much later than the one at the top does the one at the pool set out, in hours. */
 const LATER = (takes(DOWN.first) - takes(UP.first)) / HOUR;
 
@@ -117,12 +117,12 @@ const NOD: WalkerLeg = { act: 'nod', seconds: NODS, with: 'yoke' };
 const CLIMB: readonly WalkerLeg[] = [
   ...walks(UP.first.slice(1), 'yoke'),
   NOD,
-  ...walks(UP.then.slice(1), 'yoke'),
+  ...walks(UP.second.slice(1), 'yoke'),
 ];
 const DESCENT: readonly WalkerLeg[] = [
   ...walks(DOWN.first.slice(1), 'yoke'),
   NOD,
-  ...walks(DOWN.then.slice(1), 'yoke'),
+  ...walks(DOWN.second.slice(1), 'yoke'),
 ];
 const AT_TOP: WalkerLeg = { act: 'lift', seconds: POURS, turn: -120, with: 'yoke' };
 const AT_POOL: readonly WalkerLeg[] = [

@@ -74,7 +74,7 @@ export const CORAL_TOWNSFOLK: readonly Townsperson[] = [
     role: 'Knows it all',
     area: 'lanternquay',
     // On the beach, before the foot of the stairs, holding her line up against the sea.
-    ...onCoral(-24.6, 17.6),
+    ...onCoral(-27.8, 17.8),
     y: SAND,
     turn: 25,
     reach: 2.2,
