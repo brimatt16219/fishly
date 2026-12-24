@@ -77,6 +77,15 @@ export interface GearGives {
   shoal?: number;
   /** Times as far as a full cast goes else. */
   cast?: number;
+  /** Times as long as a bite waits for the hand. */
+  hook?: number;
+  /**
+   * An hour or a weather that lies over the water the line is in, for its player alone: fish that
+   * wish for it bite, though less often than when it is really so (`CatchOdds.borrowed`).
+   */
+  lends?: { time?: TimeOfDay; weather?: Weather };
+  /** Lure for each new kind of fish landed in a row, up to `most` of them. One that has just been and they are all gone. */
+  sprouts?: { lure: number; most: number };
   /** Times as much for the boss's meter. */
   stir?: number;
   /**
@@ -129,6 +138,8 @@ export interface RodKept {
   meals: number;
   /** Clean catches since the helper last came, or since it last left something in the water. */
   turns: number;
+  /** The last kinds of fish landed on it, none of them twice, by id. Only for one that sprouts. */
+  kinds?: readonly string[];
 }
 export const NOTHING_KEPT: RodKept = { hearts: 0, falls: 0, meals: 0, turns: 0 };
 

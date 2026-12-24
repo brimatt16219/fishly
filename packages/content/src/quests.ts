@@ -21,6 +21,7 @@ import { SLAGWATER_QUESTS } from './places/slagwaterFolk.ts';
 import { TRADE_QUESTS } from './places/tradeQuests.ts';
 import { ROOM_BELOW, SEA } from './sea.ts';
 import { SWELTER_QUESTS } from './swelterFolk.ts';
+import { SWELTER_MORE_QUESTS, SWELTER_PUZZLES } from './swelterTale.ts';
 import type { Passage, Puzzle, Quest, RequestRules } from './types.ts';
 
 // ------------------------------------------------------------ Mistmere Fen
@@ -1092,6 +1093,7 @@ export const QUESTS: readonly Quest[] = [
   ...CALDERA_QUESTS,
   ...FROST_QUESTS,
   ...SWELTER_QUESTS,
+  ...SWELTER_MORE_QUESTS,
   ...EAR_QUESTS,
   ...TRADE_QUESTS,
   ...NOTICING_QUESTS,
@@ -1107,6 +1109,7 @@ export const QUESTS: readonly Quest[] = [
 export const PUZZLES: readonly Puzzle[] = [
   ...CALDERA_PUZZLES,
   ...FROST_PUZZLES,
+  ...SWELTER_PUZZLES,
   {
     id: 'old-watchers',
     kind: 'turn',

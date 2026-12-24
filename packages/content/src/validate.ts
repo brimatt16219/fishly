@@ -72,6 +72,7 @@ import { checkLargePlaces } from './validateLarge.ts';
 import { checkPassers } from './validatePassers.ts';
 import { checkPost } from './validatePost.ts';
 import { checkPour } from './validatePour.ts';
+import { checkTemple } from './validateTemple.ts';
 import { checkReplies, checkSays, checkSomeFish } from './validateSays.ts';
 import { checkSlagwater } from './validateSlagwater.ts';
 import { checkSocial } from './validateSocial.ts';
@@ -129,6 +130,7 @@ export function validate(content: Content): string[] {
   checkLamps(content, problems);
   checkSlagwater(content, problems);
   checkPour(content, problems);
+  checkTemple(content, problems);
   checkBellows(content, problems);
   checkEmber(content, problems);
   checkAquarium(content, problems);
@@ -606,7 +608,8 @@ function checkLoadout(content: Content, problems: string[]): void {
       }
       if (rules.variants.coats[id]) entry.fail(`its coat ${show(id)} also comes without bait.`);
     }
-    if (!bait.stats && !bait.draw && !bait.coats && !bait.coat) entry.fail('it does nothing.');
+    const does = bait.stats || bait.draw || bait.coats || bait.coat || bait.lends;
+    if (!does) entry.fail('it does nothing.');
   }
 
   for (const charm of charms) {
@@ -2167,6 +2170,12 @@ function checkQuests(content: Content, problems: string[]): void {
       case 'sail':
       case 'lull':
       case 'lamps':
+        break;
+      case 'rains':
+        entry.whole('the count of rains', task.count, 1, content.temple.rains.length);
+        break;
+      case 'pour':
+        entry.whole('the jugs of a pour', task.water, 2, content.pour.whole);
         break;
       case 'solve':
         if (!puzzles.some(({ id }) => id === task.puzzle)) {

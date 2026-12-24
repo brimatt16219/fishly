@@ -129,6 +129,11 @@ export const WARES: readonly WareStand[] = [
     rod('clearpane-rod', -0.2, -1.4),
     bobber('good-dog', 2.9, 1, -1.4),
   ]),
+  // The Rainstick waits for its deed on a stand of its own beside her.
+  ...rodShop('swelter', [
+    rod('brolly-rod', -1.3, -1.7, 8, 20),
+    bait('nectar-drop', 0.9, -1.5, 'bit-jar'),
+  ]),
   ...SHOPS.baitShops.map(
     ({ x, z, reach }, i): WareStand => ({
       shop: 'bait',

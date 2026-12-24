@@ -98,6 +98,15 @@ const WORDS: Words = {
     `Turns ${percent(chance)} of plain fish ${VARIANTS.coats.find((one) => one.id === id)?.name ?? 'special'}`,
   ],
   cast: (times) => [`Casts go ${percent(times - 1)} farther`],
+  hook: (times) => [`A bite waits ${percent(times - 1)} longer for your hand`],
+  lends: ({ time, weather }) => [
+    ...(weather ? [`Fish that wait for ${weather} bite as if it were ${weather}`] : []),
+    ...(time ? [`Fish of the ${time} bite at any hour`] : []),
+  ],
+  sprouts: ({ lure, most }) => [
+    `A leaf and Lure +${lure} for each new kind you land, up to ${most}`,
+    'A kind that it has just seen takes them all off again',
+  ],
   shiny: (times) => [`Shiny ${often(times)}`],
   blessed: (times) => [`Blessed ${often(times)}`],
   xp: (times) => [`XP ${times > 1 ? '+' : '-'}${percent(Math.abs(times - 1))}`],

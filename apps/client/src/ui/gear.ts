@@ -49,6 +49,7 @@ function coatsWords(times: number): string {
 
 export function baitWords(bait: Bait): string {
   const words: string[] = [];
+  if (bait.lends) words.push(...givesWords({ lends: bait.lends }));
   if (bait.draw) {
     words.push(
       bait.draw === 100

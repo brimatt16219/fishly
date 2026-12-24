@@ -2,6 +2,7 @@ import { FISH, type GearGives, type Rod, type RodKept, VARIANTS } from '@fishly/
 import {
   type BagFish,
   heatOf,
+  leavesOn,
   type ReelSetup,
   type ReelState,
   rodGrowth,
@@ -10,7 +11,7 @@ import {
 } from '@fishly/shared';
 import { formatWeight } from '../fishing/format';
 import { coins } from './ListPanel';
-import { CREAM, DARK, GOLD, LIFT, ORANGE, PINK } from './palette';
+import { CREAM, DARK, GOLD, GREEN, LIFT, ORANGE, PINK } from './palette';
 import { blank, fill, overlay, type Sprite, stamp } from './pixelArt';
 
 /*
@@ -19,7 +20,7 @@ import { blank, fill, overlay, type Sprite, stamp } from './pixelArt';
  * small things under the reel bar for whatever is counted.
  */
 
-export type PipKind = 'heart' | 'flame' | 'gull' | 'moon' | 'thumb';
+export type PipKind = 'heart' | 'flame' | 'gull' | 'moon' | 'thumb' | 'leaf';
 export interface Pips {
   kind: PipKind;
   lit: number;
@@ -38,6 +39,7 @@ const PIP_PICTURES: Record<PipKind, { rows: readonly string[]; lit: number }> = 
   gull: { rows: ['.....', '##.##', '#.#.#', '..#..', '.....'], lit: CREAM },
   moon: { rows: ['.###.', '##...', '#....', '##...', '.###.'], lit: CREAM },
   thumb: { rows: ['.##..', '.##..', '#####', '####.', '####.'], lit: GOLD },
+  leaf: { rows: ['...##', '.####', '.###.', '####.', '#....'], lit: GREEN },
 };
 const PIP = 5;
 /** Rows that they add under the bar. */
@@ -55,6 +57,9 @@ export function pipsOf(
   if (setup.heat) return { kind: 'flame', lit: heatOf(state, setup), of: setup.heat.most };
   if (!gives || !kept) return undefined;
   if (gives.falls) return { kind: 'thumb', lit: kept.falls, of: gives.falls.most };
+  if (gives.sprouts) {
+    return { kind: 'leaf', lit: leavesOn(gives.sprouts, kept), of: gives.sprouts.most };
+  }
   if (gives.helper) return { kind: 'gull', lit: kept.turns, of: gives.helper.every };
   if (gives.leaves) return { kind: 'moon', lit: kept.turns, of: gives.leaves.every };
   return undefined;
@@ -123,8 +128,9 @@ const times = (count: number, one: string, more: string): string =>
 /** What the rod in hand remembers, in words, for the bag. */
 export function keptWords({ gives }: Pick<Rod, 'gives'>, kept: RodKept): string[] {
   if (!gives) return [];
-  const { hearts, falls, helper, leaves, grows } = gives;
+  const { hearts, falls, helper, leaves, grows, sprouts } = gives;
   const words: string[] = [];
+  if (sprouts) words.push(`Leaves: ${leavesOn(sprouts, kept)} of ${sprouts.most}`);
   if (hearts) words.push(`Hearts saved: ${kept.hearts} of ${hearts.most}`);
   if (falls && kept.falls > 0) {
     words.push(`After ${times(kept.falls, 'fish', 'fish')} lost, the next reel starts fuller`);

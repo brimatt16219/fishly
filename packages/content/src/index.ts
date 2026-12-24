@@ -39,6 +39,7 @@ import { SNUFFED_LIGHT_FISH } from './fish/snuffedLight.ts';
 import { STOPCLOCK_FISH } from './fish/stopclock.ts';
 import { SWELTER_FISH } from './fish/swelter.ts';
 import { SWELTER_BASIN_FISH } from './fish/swelterBasin.ts';
+import { SWELTER_CAVE_FISH } from './fish/swelterCave.ts';
 import { SWELTER_HUFF_FISH } from './fish/swelterHuff.ts';
 import { WEIGHHOUSE_FISH } from './fish/weighhouse.ts';
 import { WHISTLING_ARCHES_FISH } from './fish/whistlingArches.ts';
@@ -266,6 +267,9 @@ export { SOCIAL } from './social.ts';
 export type * from './socialTypes.ts';
 export { STOPCLOCK } from './stopclock.ts';
 export { SWELTER } from './swelter.ts';
+export { TEMPLE } from './temple.ts';
+export { RAIN_IDS } from './templeTypes.ts';
+export type * from './templeTypes.ts';
 export { SWELTER_RAIN } from './swelterRain.ts';
 export type * from './swelterTypes.ts';
 export type * from './talkTypes.ts';
@@ -422,6 +426,7 @@ export const FISH: readonly FishSpecies[] = [
   ...SWELTER_FISH,
   ...SWELTER_BASIN_FISH,
   ...SWELTER_HUFF_FISH,
+  ...SWELTER_CAVE_FISH,
   ...ROOM_BELOW_FISH,
   ...SCULLERY_FISH,
   ...MISTMERE_WITHIN_FISH,

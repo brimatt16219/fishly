@@ -5,6 +5,7 @@ import type {
   InsideDoor,
   Opens,
   PlacedRoom,
+  RainId,
   TimeOfDay,
 } from '@fishly/content';
 
@@ -32,12 +33,15 @@ export interface Done {
   /** The hour outside, and whether the giant of Emberjaw dreams of something they whispered. */
   time?: TimeOfDay;
   dreams?: boolean;
+  /** The rains they have let back in at the temple of Swelter. */
+  rains?: readonly RainId[];
 }
 
 /** Whether a player has done what something asks for. */
-export function hasDone({ quest, found, time, dreams }: Opens, done: Done): boolean {
+export function hasDone({ quest, found, time, dreams, rains }: Opens, done: Done): boolean {
   const { records, places } = done;
   if (dreams && !done.dreams) return false;
+  if (rains?.some((rain) => !done.rains?.includes(rain))) return false;
   if (time && !(done.time && time.includes(done.time))) return false;
   if (found !== undefined && !places.includes(found)) return false;
   if (!quest) return true;

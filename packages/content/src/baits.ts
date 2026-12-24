@@ -1,4 +1,5 @@
 import { FROST_BAITS } from './frostGear.ts';
+import { SWELTER_BAITS } from './swelterGear.ts';
 import type { Bait } from './types.ts';
 
 /**
@@ -199,4 +200,5 @@ export const BAITS: readonly Bait[] = [
     coat: { id: 'bloodmoon', chance: 0.02 },
   },
   ...FROST_BAITS,
+  ...SWELTER_BAITS,
 ];

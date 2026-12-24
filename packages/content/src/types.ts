@@ -45,6 +45,7 @@ import type { PourRules } from './pourTypes.ts';
 import type { CrustRules } from './slagwaterTypes.ts';
 import type { SocialRules } from './socialTypes.ts';
 import type { RainClock } from './swelterTypes.ts';
+import type { TempleRules } from './templeTypes.ts';
 import type { Pose, Reply, Say, SomeFish } from './talkTypes.ts';
 import type { RaftmarketRules, StopclockRules, WeighhouseRules } from './tradeTypes.ts';
 import type { ArchesRules, DawdlerRules } from './wanderTypes.ts';
@@ -58,6 +59,7 @@ export type * from './insideTypes.ts';
 export type * from './lampTypes.ts';
 export type * from './postTypes.ts';
 export type * from './swelterTypes.ts';
+export type * from './templeTypes.ts';
 export type * from './tradeTypes.ts';
 export type * from './wanderTypes.ts';
 
@@ -455,6 +457,11 @@ export interface Rod {
    * any level: nobody is ever kept from a rod that is theirs.
    */
   level: number;
+  /**
+   * The main rod it stands beside on the climb, by its id: as dear and as good in another way, and sold
+   * somewhere else. Nobody needs both, and like a main rod it asks for a deed.
+   */
+  twin?: string;
   /** What a player must have done before it is sold to them, besides the coins and its deed (`Quest.opens`). */
   needs?: Earn;
   /** For one that comes by itself once this is done, as charms do. */
@@ -523,6 +530,8 @@ export interface Bait {
   coats?: number;
   /** A coat this bait can give, found no other way, and its chance. */
   coat?: { id: string; chance: number };
+  /** An hour that fish believe it is while it is on the hook (`GearGives.lends`). */
+  lends?: { time?: TimeOfDay; weather?: Weather };
 }
 
 /**
@@ -1216,6 +1225,8 @@ export interface Content {
   crust: CrustRules;
   /** The jugs of Swelter, and the Basin they are poured into. */
   pour: PourRules;
+  /** The five rooms of the temple of Swelter, and the wheel they turn. */
+  temple: TempleRules;
   breath: BreathRules;
   /** Frostspire Reach: its ice, its lantern, its slide and its blizzards. */
   frost: FrostRules;
@@ -1907,6 +1918,8 @@ export interface Townsperson extends Place {
   greeting: string;
   /** What they say when talked to, a line each. */
   lines: readonly string[];
+  /** For somebody who says one line in a day of the game and no more: what there is to see of them after that. */
+  daily?: string;
   /** What they say first, once the player has finished a quest. */
   after?: { quest: string; line: string };
   /** What else they say, each when its time is right: the hour, the weather, what the player has done. */
@@ -2087,6 +2100,8 @@ export type QuestTask =
       time?: readonly TimeOfDay[];
       weather?: readonly Weather[];
       bell?: number;
+      /** Only while the rain of Swelter does not fall (`swelterRain.ts`). */
+      dry?: true;
       /** Out on the water: it counts aboard a boat, their own or somebody else's, and only there. */
       afloat?: true;
       /** What is read there as it ends. */
@@ -2105,6 +2120,10 @@ export type QuestTask =
   | { by: 'lull' }
   /** Light the nine old lamps of Lanternquay in one round. */
   | { by: 'lamps' }
+  /** Have let so many rains back in at the temple of Swelter, before or since. */
+  | { by: 'rains'; count: number }
+  /** Bring a pour of so many jugs from the highest shelf of Swelter to its Basin, every tip by their own hand. */
+  | { by: 'pour'; water: number }
   /** Let so many of the game's days go by, here or away. Nothing is lost by coming late. */
   | { by: 'wait'; days: number }
   /** Use an emote somewhere: a wave, a bow. */

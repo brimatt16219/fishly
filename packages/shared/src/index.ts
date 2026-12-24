@@ -561,6 +561,7 @@ export {
   tipJug,
 } from './pour.ts';
 export * from './quarterholm.ts';
+export * from './temple.ts';
 export {
   bellHolds,
   deedFor,

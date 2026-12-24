@@ -234,6 +234,8 @@ export const ROOM = {
   frost: 'frost',
   /** Browser to room: a PourRequest, at a jug of Swelter. Room to browser: a PourMessage. */
   pour: 'pour',
+  /** Browser to room: a TempleRequest, in one of the rooms of the temple of Swelter. Room to browser: a TempleMessage. */
+  temple: 'temple',
   /** Room to browser: a PassersMessage, of the fish that swim by near the player. */
   passers: 'passers',
   /** Browser to room: a HandsRequest, for the clock of Stopclock. Room to browser: a HandsMessage. */
@@ -283,6 +285,8 @@ export interface ClockChange extends TowChoice, PlaceChoice {
   dawdler?: true | 'on';
   /** Has the water of so many jugs come down by every road into the Basin of Swelter, or with 0 fills the jugs again. */
   pour?: number;
+  /** Lets so many rains back in at the temple of Swelter, from the left, or with 0 shuts them all up again. */
+  rains?: number;
   /** Puts a sprig of sweet-nod behind the player's ear, at any hour. It wilts at the next dawn. */
   sweetNod?: true;
   /** Finishes the jobs in this player's hand, and leaves them a letter with something of everything. */

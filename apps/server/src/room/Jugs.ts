@@ -1,6 +1,7 @@
 import { type PourRules, SWELTER_RAIN, type Weather } from '@fishly/content';
 import {
   newPour,
+  type Poured,
   type PourMessage,
   type PourRequest,
   pouredWater,
@@ -27,6 +28,8 @@ export interface JugWorld {
   weather(): Weather;
   /** Whether two are in one guild. */
   areMates(seat: Seat, other: Seat): boolean;
+  /** Somebody has brought a pour of so many jugs down from the highest shelf, every tip their own. */
+  carried?(seat: Seat, water: number): void;
 }
 
 /**
@@ -43,6 +46,8 @@ export class Jugs {
   /** Rains since the room began, and whether one falls. */
   private rains = 0;
   private falling: boolean | undefined;
+  /** Pours that one hand alone has brought on from the highest shelf, by the jug they stand in. */
+  private readonly solo = new Map<number, string>();
   /** What each page near was last told is spent. */
   private readonly told = new Map<string, number>();
 
@@ -110,6 +115,7 @@ export class Jugs {
       const name = this.nameOf(this.state.loads.get(jug)?.by);
       return { ...done, ...(done.problem === 'theirs' && name !== undefined && { name }) };
     }
+    this.follow(seat, jug, done.poured);
     if (fresh) {
       const mine = this.spent.get(by) ?? new Map<number, number>();
       mine.set(jug, this.filled(jug, rain));
@@ -122,6 +128,20 @@ export class Jugs {
       this.tell(one, rain);
     }
     return undefined;
+  }
+
+  /** Whether a pour is still by one hand alone, and what becomes of it at the Basin. */
+  private follow(seat: Seat, jug: number, { to, water }: Poured): void {
+    const by = seat.quests.owner;
+    const isOwn = this.rules.jugs[jug]?.shelf === 0 || this.solo.get(jug) === by;
+    this.solo.delete(jug);
+    if (to === undefined) {
+      if (isOwn) this.world.carried?.(seat, water);
+      return;
+    }
+    // Whatever stood there before, somebody else's hand is in it now.
+    if (isOwn && this.state.loads.get(to)?.by === by) this.solo.set(to, by);
+    else this.solo.delete(to);
   }
 
   /** Development tools: has so many jugs' water come down by every road, or with 0 fills them all for a player. */

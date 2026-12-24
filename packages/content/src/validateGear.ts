@@ -35,6 +35,8 @@ const LIMITS = {
   nap: [0.5, 3],
   stands: [0.2, 1],
   parts: [1.1, 2],
+  // Longer, and nobody would look at the bobber any more.
+  hook: [1.1, 2],
   outOfHours: [1.1, 2],
   shoal: [0.2, 0.6],
   stir: [1.1, 2],
@@ -96,7 +98,7 @@ export function checkGives(
 /** What a rod can do of its own in the fight and after it. Each stays small: help, never a fight that wins itself. */
 function checkAbility(
   entry: Entry,
-  { beat, heat, hearts, falls, helper, byBait, grows, leaves }: GearGives,
+  { beat, heat, hearts, falls, helper, byBait, grows, leaves, lends, sprouts }: GearGives,
   content: Pick<Content, 'variants' | 'areas'>,
 ): void {
   const coats = content.variants.coats.map(({ id }) => id);
@@ -114,6 +116,11 @@ function checkAbility(
   if (hearts) {
     entry.whole('gives.hearts.most', hearts.most, 1, 5);
     entry.range('gives.hearts.back', hearts.back, 0.1, 0.4);
+  }
+  if (lends && !lends.time && !lends.weather) entry.fail('gives.lends lends nothing.');
+  if (sprouts) {
+    entry.range('gives.sprouts.lure', sprouts.lure, 1, 12);
+    entry.whole('gives.sprouts.most', sprouts.most, 2, 8);
   }
   if (falls) {
     entry.whole('gives.falls.most', falls.most, 1, 5);

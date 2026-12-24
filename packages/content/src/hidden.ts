@@ -22,6 +22,7 @@ import { QUARTERHOLM_HIDDEN } from './places/quarterholmGives.ts';
 import { SLAGWATER_HIDDEN } from './places/slagwaterFolk.ts';
 import { SEA } from './sea.ts';
 import { SWELTER_HIDDEN } from './swelterFolk.ts';
+import { SWELTER_MORE_HIDDEN, SWELTER_TITLES } from './swelterTale.ts';
 import type { HiddenPlace, Title } from './types.ts';
 
 const fen = SEA.places.find(({ id }) => id === 'mistmere-fen') ?? { x: 0, z: 0 };
@@ -139,6 +140,7 @@ export const HIDDEN_PLACES: readonly HiddenPlace[] = [
   ...CALDERA_HIDDEN,
   ...FROST_HIDDEN,
   ...SWELTER_HIDDEN,
+  ...SWELTER_MORE_HIDDEN,
   ...EAR_HIDDEN,
 ];
 
@@ -169,6 +171,7 @@ export const TITLES: readonly Title[] = [
   ...FROST_TITLES,
   ...ORROWEN_TITLES,
   ...FROST_PLACE_TITLES,
+  ...SWELTER_TITLES,
   ...LASHINGS_TITLES,
   ...EAR_TITLES,
   { id: 'sooty', name: 'Sooty', earn: { by: 'places', ids: ['humming-well'] } },
