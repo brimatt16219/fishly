@@ -244,7 +244,8 @@ describe('an offering in the room', () => {
     // The fog of the test before may still hold: a day goes by.
     here.room.send(ROOM.clock, { hour: 4.99 });
     await pause(1500);
-    here.room.send(ROOM.clock, { hour: 16 });
+    // The dawn may have brought a rare sky, which nobody can wish away.
+    here.room.send(ROOM.clock, { hour: 16, weather: 'clear' });
     await pause(200);
     here.room.send(ROOM.shrine, { type: 'offer', wish: 'dusk', fish: [] });
     await until(() => here.heard.some((m) => m.type === 'granted' && m.wish === 'dusk'));
