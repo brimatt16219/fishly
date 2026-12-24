@@ -21,11 +21,11 @@ export interface InnSpots {
 export type OutdoorInn = Exclude<TownId, 'lanternquay'>;
 
 export const INN_SPOTS: Readonly<Record<OutdoorInn, InnSpots>> = {
-  // On the lowest step, its back to the wall behind the stalls.
+  // On the lowest step, at the top of the stairs from the beach.
   'coral-steps': {
-    bed: [-11, 2.2, 8.5, 0],
-    keeper: [-13.2, 2.2, 9.6, 30],
-    wakes: [-11, 10.4],
+    bed: [-17.5, 2.2, 9.5, 0],
+    keeper: [-15.1, 2.2, 10.4, -10],
+    wakes: [-17.5, 11.4],
   },
   // On the western isle, over the water from the quay.
   'mistmere-fen': {
@@ -51,11 +51,11 @@ export const INN_SPOTS: Readonly<Record<OutdoorInn, InnSpots>> = {
     keeper: [3.8, 0.8, 34.9, 20],
     wakes: [5.7, 35.7],
   },
-  // Just in from the rain, under the leaf.
+  // Under the middle of the leaf, by the square.
   swelter: {
-    bed: [-11.5, 1.05, 102, 0],
-    keeper: [-9.2, 1.05, 103, -20],
-    wakes: [-11.5, 103.9],
+    bed: [-2.5, 1.05, 83.5, 0],
+    keeper: [-4.9, 1.05, 84.4, 15],
+    wakes: [-2.5, 85.4],
   },
 };
 

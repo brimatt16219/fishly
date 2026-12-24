@@ -160,8 +160,8 @@ def lace_bed(m):
 
 def hammock_bed(m):
     # A hammock between two spars, with a fringe, and a rope to pull it by.
-    for z, lean in ((-1.16, 7), (1.16, -7)):
-        m.cylinder(0.1, 2.2, 6, top=0.07).tilt(x=lean).at(0, 0, z).paint("wreckTar")
+    for z, high, lean in ((-1.16, 2.2, 7), (1.16, 1.44, -7)):
+        m.cylinder(0.1, high, 6, top=0.07).tilt(x=lean).at(0, 0, z).paint("wreckTar")
         m.box(0.5, 0.1, 0.24).at(0, 0, z).paint("wreckDeckDark")
     rings = []
     for i in range(7):
@@ -181,8 +181,10 @@ def hammock_bed(m):
     # What she rocks it by.
     m.box(0.86, 0.035, 0.035).tilt(z=-20).at(0.62, 0.88, 0.24).paint("rope")
     m.box(0.12, 0.12, 0.12).at(1.02, 0.7, 0.24).paint("rope")
-    m.box(1.24, 0.05, 1.5).tilt(z=6).at(0, 2.14, -0.5).paint("wreckDeck")
-    m.box(1.28, 0.06, 0.16).tilt(z=6).at(0, 2.17, -0.1).paint("weedDark")
+    # An old sail over it, blue, or nobody could tell it from the deck.
+    for i in range(4):
+        x = -0.54 + i * 0.36
+        m.box(0.37, 0.05, 1.3).tilt(z=6).at(x, 2.14 + x * 0.1, -0.6).paint(("clothNavy", "canvas")[i % 2])
     lamp(m, -0.44, 2.04, 0.1, "brass")
 
 
