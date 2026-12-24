@@ -26,14 +26,13 @@ export const STORM: StormRules = {
   })),
   brights: 4,
   reaches: [
-    ...[a.one, a.two, a.three, b.three].map((outline) => ({
-      outline: outlineOnCrown(outline),
-      high: false,
-    })),
-    ...[a.four, b.four, b.five].map((outline) => ({
-      outline: outlineOnCrown(outline),
-      high: true,
-    })),
+    { outline: outlineOnCrown(a.one), y: LEVEL.one, high: false },
+    { outline: outlineOnCrown(a.two), y: LEVEL.two, high: false },
+    { outline: outlineOnCrown(a.three), y: LEVEL.three, high: false },
+    { outline: outlineOnCrown(b.three), y: LEVEL.three, high: false },
+    { outline: outlineOnCrown(a.four), y: LEVEL.four, high: true },
+    { outline: outlineOnCrown(b.four), y: LEVEL.four, high: true },
+    { outline: outlineOnCrown(b.five), y: LEVEL.five, high: true },
   ],
   gear: 'oilskins',
   to: [onCrown(-26, 152), onCrown(-24.6, 153), onCrown(-27.4, 153), onCrown(-26, 154.4)],
@@ -48,4 +47,11 @@ export const STORM: StormRules = {
     turn,
     variant: POINT_KINDS[i] ?? 0,
   })),
+};
+
+/** The pool on the Kiln Isle that lightning wakes. */
+export const GLASS_POOL = {
+  ...onCrown(SHAPE.glassPool.x, SHAPE.glassPool.z),
+  y: SHAPE.glassPool.y,
+  outline: outlineOnCrown(SHAPE.glassPool.outline),
 };

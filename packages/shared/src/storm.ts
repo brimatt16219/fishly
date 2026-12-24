@@ -119,8 +119,8 @@ export type StormRequest = { type: 'toll' } | { type: 'glass' };
 export type StormProblem = 'away' | 'none' | 'taken';
 /** Room to browser. */
 export type StormMessage =
-  /** The bell was rung by somebody near, and whether it was with the seventh. */
-  | { type: 'tolled'; by: string; right: boolean }
+  /** The bell was rung by somebody near, or by themselves, and whether it was with the seventh. */
+  | { type: 'tolled'; by: string; right: boolean; own: boolean }
   /** A splinter of the last strike is theirs. */
   | { type: 'glass' }
   /** The wave has carried them down to the stairs of the harbour. */

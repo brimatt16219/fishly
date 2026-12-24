@@ -32,6 +32,7 @@ import {
   FROST,
   type GearEffect,
   GIVEN_UP,
+  GLASS_POOL,
   GOOD_NIGHTS,
   GUIDE,
   GUILDS,
@@ -75,6 +76,7 @@ import {
   SHRINE,
   SLEEPER,
   SPYGLASS,
+  STORM,
   SUPPER_TALK,
   THAW,
   TITLES,
@@ -360,6 +362,8 @@ import { smallPlace } from './smallPlaces/look';
 import { SmallPlaces } from './smallPlaces/SmallPlaces';
 import { Actor, seatIn } from './social/Actor';
 import { SocialSide } from './social/SocialSide';
+import { crownPlace } from './stormcrown/look';
+import { StormShow } from './stormcrown/StormShow';
 import { SWELTER_WATER, swelterPlace } from './swelter/look';
 import { SwelterShow } from './swelter/SwelterShow';
 import { TempleShow } from './swelter/TempleShow';
@@ -1398,6 +1402,18 @@ async function start(): Promise<void> {
       })
     : undefined;
   if (swelter) isles?.group.add(swelter.group);
+  /** The Stormcrown Isles: the seventh wave, the basins it fills, and lightning on the glass. */
+  const storm = world
+    ? new StormShow(STORM, GLASS_POOL, models, sparks, {
+        say: (words, lasts) => say(words, lasts),
+        playAt: (effect, x, z, size) =>
+          sound.playAt(effect, x, z, size === undefined ? {} : { size }),
+        play: (effect) => sound.play(effect),
+        ask: (request) => link.askStorm(request),
+        prepare: (thing) => pipeline.prepare(thing),
+      })
+    : undefined;
+  if (storm) isles?.group.add(storm.group);
   if (frost) {
     isles?.group.add(frost.group);
     document.body.append(frost.meter);
@@ -3193,6 +3209,7 @@ async function start(): Promise<void> {
     },
     // On the round itself the lamps have an arrow of their own.
     lampAhead: () => (lampShow?.carries ? undefined : LAMP_ROUND.start),
+    stormSpot: (what, from) => storm?.spotFor(what, from),
     rainsBack: () => temple?.back ?? [],
     sky: () => ({ time: timeOfDay(sky.hour), weather: weatherSeen() }),
     still: () => stillness,
@@ -5373,6 +5390,7 @@ async function start(): Promise<void> {
     rods: (message) => rodDesk.hear(message),
     frost: (message) => frost?.hear(message),
     pour: (message) => swelter?.jugs.hear(message),
+    storm: (message) => storm?.hear(message),
     temple: (message) => temple?.hear(message),
     hazard: (message) => hazardDesk.receive(message),
     year: (message) => quarterholm.hear(message),
@@ -6173,6 +6191,7 @@ async function start(): Promise<void> {
       skyglass,
       frost,
       swelter,
+      storm,
       temple,
       hold,
       boss: bossShow,
@@ -7178,13 +7197,14 @@ async function start(): Promise<void> {
       inHall || !swelter
         ? undefined
         : swelterPlace(sky.hour, hereX, hereZ, swelter.wetAt(hereX, hereZ));
+    const stormPlace = inHall ? undefined : crownPlace(sky.hour, hereX, hereZ);
     const lashPlace = inHall
       ? undefined
       : lashingsPlace(sky.hour, player.position.x, player.position.z);
     const nearPlace = inHall ? undefined : smallPlace(sky.hour, hereX, hereZ);
     sky.place = below
       ? { look: belowLook, share: 1 }
-      : (emberPlace ?? frostPlace ?? leafPlace ?? lashPlace ?? nearPlace ?? fenPlace);
+      : (emberPlace ?? frostPlace ?? leafPlace ?? stormPlace ?? lashPlace ?? nearPlace ?? fenPlace);
     // The water below is as dark and still as the Fen's.
     water.setPlace(
       emberPlace
@@ -7193,11 +7213,13 @@ async function start(): Promise<void> {
           ? REACH_WATER
           : leafPlace && !below
             ? SWELTER_WATER
-            : lashPlace && !below
-              ? LASHINGS_WATER
-              : nearPlace && !below
-                ? nearPlace.water
-                : FEN_WATER,
+            : stormPlace && !below
+              ? stormPlace.water
+              : lashPlace && !below
+                ? LASHINGS_WATER
+                : nearPlace && !below
+                  ? nearPlace.water
+                  : FEN_WATER,
       sky.place?.share ?? 0,
     );
     const [green] = FEN_WATER.pools;
@@ -7269,6 +7291,15 @@ async function start(): Promise<void> {
       player: player.position,
       camera: rig.camera,
       isOut: island !== undefined && !inHall && !below,
+    });
+    storm?.update({
+      delta,
+      seconds,
+      hour: sky.hour,
+      weather: weatherSeen(),
+      player: player.position,
+      isOut: island !== undefined && !inHall && !below,
+      calm: settings.lessFlashing,
     });
     small?.update(
       seconds,
@@ -7560,6 +7591,7 @@ async function start(): Promise<void> {
         : (ember.use(player.position.x, player.position.z) ??
           frost?.use(player.position.x, player.position.z, facing) ??
           swelter?.use(player.position.x, player.position.z) ??
+          storm?.use(player.position.x, player.position.z) ??
           temple?.use(player.position.x, player.position.z));
     }
     // While there is something to do for a great fish, that comes before a boat or a net.
@@ -8150,6 +8182,7 @@ async function start(): Promise<void> {
           ...(raft?.lamps ?? []),
           ...(hunts?.lamps ?? []),
           ...(swelter?.lamps ?? []),
+          ...(storm?.lamps ?? []),
           ...(small?.lamps ?? []),
         ];
         lightNearest({ ...lamps, spots }, rig.focus.x, rig.focus.z);

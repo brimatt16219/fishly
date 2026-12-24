@@ -20,6 +20,11 @@ export const QUICK_WATERS: QuickWaters = {
   // What lies under a crust that opens for a minute has been waiting for it.
   'red-cracks': 0.65,
   'the-grin': 0.65,
+  // What the seventh wave has set down has fifty seconds to be caught in, and has had a long way.
+  'seventh-basin': 0.6,
+  'bright-basin': 0.5,
+  'great-basin': 0.5,
+  'woken-pool': 0.6,
   // What has just come down four shelves is hungry, and it is gone again in minutes.
   ...Object.fromEntries(POUR.roads.map(({ habitat }) => [habitat, 0.75])),
 };

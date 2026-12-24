@@ -300,7 +300,7 @@ export type * from './slagwaterTypes.ts';
 export { SOCIAL } from './social.ts';
 export type * from './socialTypes.ts';
 export { STOPCLOCK } from './stopclock.ts';
-export { STORM } from './storm.ts';
+export { GLASS_POOL, STORM } from './storm.ts';
 export type * from './stormTypes.ts';
 export { STORM_DEEDS } from './stormTypes.ts';
 export { SWELTER } from './swelter.ts';

@@ -291,6 +291,7 @@ import { Slagwater } from './Slagwater.ts';
 import { Sleeper } from './Sleeper.ts';
 import { SnuffedLight } from './SnuffedLight.ts';
 import { Stopclock } from './Stopclock.ts';
+import { Storm } from './Storm.ts';
 import { Temple } from './Temple.ts';
 import { Trades } from './Trades.ts';
 import { type SavedTrap, Traps } from './Traps.ts';
@@ -717,6 +718,15 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     },
     carried: (seat, water) => this.quest(seat, { type: 'poured', water }),
   });
+  /** The seventh wave of the Stormcrown Isles, and whom it finds. */
+  private readonly storm = new Storm(this.around, {
+    hour: () => this.state.hour,
+    weather: () => this.state.weather,
+    hourSeconds: () => islandSettings.content.world.dayLengthSeconds / 24,
+    has: (seat, gear) => seat.bag.ownsMade('key', gear),
+    putAshore: (seat, spot) => this.putAshore(seat, spot),
+    did: (seat, what) => this.quest(seat, { type: 'storm', what }),
+  });
   /** The five rooms of the temple of Swelter, and the wheel in its hall. */
   private readonly temple = new Temple(this.around, {
     roomOf: (seat) => this.insides.roomOf(seat),
@@ -997,6 +1007,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.state.hooks = this.caves.hung;
       this.longCold.tick(CLOCK_WRITE_MS / 1000);
       this.jugs.tick();
+      this.storm.tick();
       this.state.lamps = this.lampRound.burning;
       this.endPast();
       this.shutCracks();
@@ -1142,6 +1153,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.onMessage(ROOM.pour, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
       if (seat) this.jugs.receive(seat, message);
+    });
+    this.onMessage(ROOM.storm, (client, message: unknown) => {
+      const seat = this.seats.get(client.sessionId);
+      if (seat) this.storm.receive(seat, message);
     });
     this.onMessage(ROOM.temple, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
@@ -1387,7 +1402,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         );
         const plain = this.ember.water(this.seats.get(id), iced, from, power);
         if (!plain) return undefined;
-        const water = this.temple.water(id, this.jugs.water(plain, x));
+        const water = this.temple.water(id, this.storm.water(this.jugs.water(plain, x), x, z));
         // A bobber on the deck of the boat it was cast from is not in the water.
         const aboard = this.seats.get(id)?.aboard;
         if (aboard && this.fleet.covers(aboard.ownerId, x, z)) return undefined;
@@ -2877,7 +2892,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (!breathed || moving === null || !this.caves.turtle.isThere(breathed.habitat)) {
       return undefined;
     }
-    const { area, habitat } = this.jugs.water(breathed, x);
+    const { area, habitat } = this.storm.water(this.jugs.water(breathed, x), x, z);
     return { area, habitat, ...moving };
   }
 

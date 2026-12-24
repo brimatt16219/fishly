@@ -5,6 +5,7 @@ import {
   type GearGives,
   type StatChange,
   VARIANTS,
+  type Weather,
 } from '@fishly/content';
 
 /** What a rod, a charm or an enchant gives, in words: a line for each thing `GearGives` can hold. */
@@ -54,6 +55,18 @@ function whenWords({ time, weather, area, stats }: NonNullable<GearGives['when']
     ...(place ? [area === 'open-sea' ? `in the ${place}` : `at ${place}`] : []),
   ].join(' ');
 }
+
+const WEATHER_WORDS: Record<Weather, string> = {
+  clear: 'the sun',
+  wind: 'wind',
+  rain: 'rain',
+  fog: 'fog',
+  storm: 'storm',
+  aurora: 'the aurora',
+  eclipse: 'an eclipse',
+  rainbow: 'a rainbow',
+  stars: 'falling stars',
+};
 
 type Words = { [K in keyof GearGives]-?: (value: NonNullable<GearGives[K]>) => string[] };
 
@@ -159,6 +172,14 @@ const WORDS: Words = {
       ? `Each clean catch leaves its light in the water for ${seconds} s`
       : `Every ${every} clean catches it leaves its light in the water for ${seconds} s`,
     `In it fish bite sooner for all${coat ? `, and some are ${coatName(coat.id)}` : ''}`,
+  ],
+  byWeather: (kinds) =>
+    Object.entries(kinds).map(
+      ([weather, stats]) => `${statWords(stats)} in ${WEATHER_WORDS[weather as Weather]}`,
+    ),
+  seventh: ({ every }) => [`Every ${every}th fish landed counts as a clean catch`],
+  home: ({ area, coat, chance }) => [
+    `${percent(chance)} of fish are ${coatName(coat)} at ${AREAS.find(({ id }) => id === area)?.name}`,
   ],
   cup: ({ fish }) => [`Feed it ${fish} plain fish, and the next one comes up heavy`],
   stir: (times) => [`Stirs bosses ${times === 2 ? 'twice as fast' : `x${times}`}`],

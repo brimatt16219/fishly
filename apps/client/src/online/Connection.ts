@@ -103,6 +103,8 @@ import {
   type Shown,
   type ShrineMessage,
   type ShrineRequest,
+  type StormMessage,
+  type StormRequest,
   type SwapMessage,
   type SwapRequest,
   type TempleMessage,
@@ -390,6 +392,8 @@ export interface RoomEvents {
   frost(message: FrostMessage): void;
   /** The jugs of Swelter and its Basin, for whoever is there. */
   pour(message: PourMessage): void;
+  /** The bell, the wave and the glass of the Stormcrown Isles, for whoever they concern. */
+  storm(message: StormMessage): void;
   temple(message: TempleMessage): void;
   /** Cold, storm or depth: a line crossed, a knock-out, or gear bought. */
   hazard(message: HazardMessage): void;
@@ -551,6 +555,11 @@ export class Connection implements FishingLink {
   /** Gives the rod in hand a fish to eat. */
   askRod(request: RodRequest): void {
     if (this.available) this.room?.send(ROOM.rods, request);
+  }
+
+  /** Rings the bell of the seventh wave, or takes a splinter of glass. */
+  askStorm(request: StormRequest): void {
+    if (this.available) this.room?.send(ROOM.storm, request);
   }
 
   /** Tips a jug of Swelter. */
@@ -876,6 +885,7 @@ export class Connection implements FishingLink {
     on(ROOM.ember, (message: EmberMessage) => this.events.ember(message));
     on(ROOM.rods, (message: RodMessage) => this.events.rods(message));
     on(ROOM.frost, (message: FrostMessage) => this.events.frost(message));
+    on(ROOM.storm, (message: StormMessage) => this.events.storm(message));
     on(ROOM.pour, (message: PourMessage) => this.events.pour(message));
     on(ROOM.temple, (message: TempleMessage) => this.events.temple(message));
     on(ROOM.year, (message: YearMessage) => this.events.year(message));

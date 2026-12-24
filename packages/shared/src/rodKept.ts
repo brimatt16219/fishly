@@ -57,6 +57,10 @@ export const remembers = ({
 export const turnsNeeded = ({ helper, leaves }: GearGives): number | undefined =>
   helper?.every ?? leaves?.every;
 
+/** Whether the fish that is landed now is the one that a rod has counted up to, and so a clean catch. */
+export const isSeventh = ({ seventh }: GearGives, kept: RodKept): boolean =>
+  seventh !== undefined && kept.turns >= seventh.every - 1;
+
 /**
  * After a fish is landed on it. `spent` are the hearts that the fight took. `due` says that
  * the count is full: once the helper has come, or the thing lies in the water, call `turned`.
@@ -74,6 +78,11 @@ export function keptAfterCatch(
     : 0;
   // What the cold has done to a rod is not a matter of catches.
   if (gives.chill) return { kept: { ...kept, hearts: saved, falls: 0 }, due: false };
+  // This one counts whatever is landed, and begins again after its last.
+  if (gives.seventh) {
+    const turns = isSeventh(gives, kept) ? 0 : kept.turns + 1;
+    return { kept: { ...kept, hearts: saved, falls: 0, turns }, due: false };
+  }
   const turns = every === undefined ? 0 : Math.min(every, kept.turns + (clean ? 1 : 0));
   const { cup } = gives;
   // It is drunk with the first fish that comes up after it was full.

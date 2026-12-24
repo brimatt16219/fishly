@@ -744,6 +744,7 @@ export {
   chilled,
   eats,
   isHungry,
+  isSeventh,
   keptAfterCatch,
   keptAfterLoss,
   type LeftView,

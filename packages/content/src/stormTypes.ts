@@ -40,7 +40,11 @@ export interface StormRules {
   /** How many basins of each seventh wave hold something better. */
   brights: number;
   /** Ground that the great wave comes over: on any day, and on one of storm besides. Whoever stands there without `gear` is washed `to` the stairs of the harbour. */
-  reaches: readonly { outline: readonly Corner[]; high: boolean }[];
+  reaches: readonly {
+    outline: readonly Corner[];
+    high: boolean /** How high it stands. */;
+    y: number;
+  }[];
   gear: string;
   to: readonly { x: number; z: number }[];
   /** The bell on the wall, and how many seconds before or after the seventh a ring still counts. */
