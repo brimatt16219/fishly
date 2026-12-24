@@ -28,13 +28,13 @@ export const STORMCROWN_SECRETS: Readonly<Record<string, FishSecret>> = {
     fight: { behaviours: ['sulker', 'diver'], tempo: 0.45, stamina: 0.6 },
   },
   'oilskin-mullet': {
-    habitats: ['lee-water'],
+    habitats: ['lee-water', 'eye-water'],
     share: 1,
     prefers: { weather: ['rain', 'storm'], bait: ['lugworm'] },
     fight: { behaviours: ['darter', 'circler'], tempo: 0.6, stamina: 0.5 },
   },
   'anchor-crab': {
-    habitats: ['lee-water'],
+    habitats: ['lee-water', 'eye-water'],
     share: 1,
     prefers: { time: ['night', 'dawn'], weather: ['wind', 'storm'], bait: ['eel-strip'] },
     fight: { behaviours: ['sulker', 'thrasher', 'diver'], tempo: 0.42, stamina: 0.78 },
@@ -60,7 +60,7 @@ export const STORMCROWN_SECRETS: Readonly<Record<string, FishSecret>> = {
     fight: { behaviours: ['thrasher', 'circler', 'diver'], tempo: 0.6, stamina: 0.8 },
   },
   'porthole-grouper': {
-    habitats: ['wild-sea'],
+    habitats: ['wild-sea', 'eye-water'],
     share: 1,
     prefers: { time: ['dawn', 'day'], weather: ['storm', 'fog'], bait: ['peeler-crab'] },
     fight: { behaviours: ['sulker', 'diver', 'thrasher'], tempo: 0.5, stamina: 0.9 },
@@ -98,7 +98,7 @@ export const STORMCROWN_SECRETS: Readonly<Record<string, FishSecret>> = {
     fight: { behaviours: ['darter', 'leaper', 'circler'], tempo: 0.76, stamina: 0.7 },
   },
   'seventh-bell-wrasse': {
-    habitats: ['bright-basin', 'great-basin'],
+    habitats: ['seventh-basin', 'bright-basin', 'great-basin'],
     share: 1,
     prefers: { time: ['day', 'dusk'], weather: ['storm', 'rain'], bait: ['peeler-crab'] },
     fight: { behaviours: ['circler', 'sulker', 'thrasher'], tempo: 0.55, stamina: 0.88 },

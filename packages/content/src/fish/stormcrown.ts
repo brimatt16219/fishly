@@ -431,7 +431,7 @@ export const STORMCROWN_FISH: readonly FishSpecies[] = [
     hint: 'Shake hands with it once, and then never again.',
     fact: 'An electric ray stuns its dinner with a jolt from its wings.',
     weight: { min: 3, max: 18 },
-    pricePerKg: 8.31,
+    pricePerKg: 11.2,
     look: {
       length: 0.7,
       depth: 0.22,
@@ -465,7 +465,7 @@ export const STORMCROWN_FISH: readonly FishSpecies[] = [
     hint: 'The storm switched it on. Nobody has found the switch.',
     fact: 'The glass catfish is so clear that one can count its bones as it swims.',
     weight: { min: 14, max: 70 },
-    pricePerKg: 6.33,
+    pricePerKg: 8.23,
     look: {
       length: 1.1,
       depth: 0.34,
@@ -544,7 +544,7 @@ export const STORMCROWN_FISH: readonly FishSpecies[] = [
     hint: 'It has its own crown, and never asks about the other.',
     fact: 'The lionfish spreads a ring of tall spines, and very little dares to come near.',
     weight: { min: 180, max: 620 },
-    pricePerKg: 2.39,
+    pricePerKg: 2.03,
     look: {
       length: 2.1,
       depth: 0.4,
@@ -601,7 +601,7 @@ export const STORMCROWN_FISH: readonly FishSpecies[] = [
     hint: 'All of the blue that the storm has no use for.',
     fact: 'A sailfish changes colour from one moment to the next when it hunts.',
     weight: { min: 1200, max: 3400 },
-    pricePerKg: 2.38,
+    pricePerKg: 2.14,
     look: {
       length: 4,
       depth: 0.2,

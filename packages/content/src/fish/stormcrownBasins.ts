@@ -170,7 +170,7 @@ export const STORMCROWN_BASIN_FISH: readonly FishSpecies[] = [
     hint: 'It comes in with the wave, and insists that it brought it.',
     fact: 'A roosterfish raises a comb of seven long spines when it hunts in the surf.',
     weight: { min: 4, max: 22 },
-    pricePerKg: 6.68,
+    pricePerKg: 9.02,
     look: {
       length: 1,
       depth: 0.36,
@@ -203,7 +203,7 @@ export const STORMCROWN_BASIN_FISH: readonly FishSpecies[] = [
     hint: 'It lets six waves go by. It has an ear for the seventh.',
     fact: 'The humphead wrasse grows a great bump on its brow, larger every year.',
     weight: { min: 60, max: 260 },
-    pricePerKg: 1.65,
+    pricePerKg: 2.31,
     look: {
       length: 1.6,
       depth: 0.52,
@@ -238,7 +238,7 @@ export const STORMCROWN_BASIN_FISH: readonly FishSpecies[] = [
     hint: 'She takes the great stairs, in all of her skirts at once.',
     fact: 'A sea hare is a slug the size of a cat, and swims by flapping its skirts.',
     weight: { min: 180, max: 620 },
-    pricePerKg: 2.39,
+    pricePerKg: 3.11,
     look: {
       length: 1.9,
       depth: 0.4,

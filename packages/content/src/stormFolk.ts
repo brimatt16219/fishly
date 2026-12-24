@@ -349,12 +349,12 @@ export const STORM_HIDDEN: readonly HiddenPlace[] = [
     name: 'Room for two',
     hint: 'Where there is no weather, somebody has sat down to rest.',
     label: 'Read what is cut in it',
-    x: onCrown(BENCH.x, BENCH.z).x,
-    z: onCrown(BENCH.x, EYE.z + 0.6).z,
+    // In its back, so that it does not stand before what the tale has one look at from the front.
+    ...onCrown(BENCH.x, BENCH.z - 1.3),
     y: BENCH.y,
-    reach: 1.8,
+    reach: 1.5,
     lines: [
-      'It has been cut with a small knife, by somebody who had time: BACK SOON.',
+      'It has been cut into the back with a small knife, by somebody who had time: BACK SOON.',
       'Somebody else has cut a line under it for each year. You stop counting when they go over the edge.',
     ],
     prize: { coins: 6_000, xp: 8_000 },
