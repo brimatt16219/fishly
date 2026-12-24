@@ -115,4 +115,22 @@ The reports hold the full tables. Put together:
 
 ## 6. What the owner chose
 
-To be filled in.
+2026-12-23, in three rounds of questions.
+
+| Asked | Chosen |
+| --- | --- |
+| Rarity at the bite | **At the bite, like Fisch:** a mark in its colour and a sound |
+| Getting around | **Sailing only,** with the beds that were planned |
+| Rolling a fish again | **None of it,** not the sure improvement either |
+| Players' own shops | **Stalls with coins, like Fisch,** with a 10% fee. Not chosen: a higher level, a range of prices, fish and looks only |
+| Help for a time | **Potions like Fisch, within our cap** of twice the luck |
+| Animals | **With powers and levels, like Fisch** (5.48 said none) |
+| Boxes | **Crates for coins, like Fisch,** odds shown. Never for money |
+| What money buys | **Boosts too:** luck for a whole sea, double XP, a starter pack. Not chosen: comfort. **Coins are never sold,** because of the crates |
+| Festivals | **Gone for good, like Fisch;** some may come back now and then, with no promise |
+| More | **Clothes with small powers, gliders, spears and harpoons** (after the open beta), **daily rewards** that pause when a day is missed |
+| Private seas, controllers, languages | None for now |
+| What Frostspire pays | Left as it is: its rod opens it |
+| Which new ideas first | **How things look, fish and rods that surprise, livelier places and people.** "Knowing what to do" after them |
+
+What follows from it, proposed: a festival's fish stand on a page of their own that no other page or rod asks for, so that a newcomer can still finish everything else; potions, blessings, weathers and paid luck share one cap; a power of clothes and of an animal is small, is named in the list of what helps now, and clothes can be shown over others; a paid hour is announced once and never in the middle of a fight.
