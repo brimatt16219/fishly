@@ -78,6 +78,7 @@
 /* Names of groups, and words where there is nothing to show, go across. */
 .screen .grid > :not(.cell-box) {
   grid-column: 1 / -1;
+  min-height: var(--row-line);
   margin: 4px 0 0;
   overflow-wrap: break-word;
 }

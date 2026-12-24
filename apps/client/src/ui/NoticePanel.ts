@@ -29,6 +29,9 @@ export interface Choice {
 export class NoticePanel extends GameWindow {
   private opened = 0;
   private hasChoices = false;
+  /** Draws the face of whoever speaks, by the name in the title. */
+  faceOf: ((name: string) => HTMLElement | undefined) | undefined;
+  private isSaid = false;
   /** Called when the panel shuts, so the game can take the keys back. */
   closed: (() => void) | undefined;
 
@@ -38,7 +41,7 @@ export class NoticePanel extends GameWindow {
 
   /** The line says who somebody is, and the notice board leaves it empty. */
   protected override get kept(): Kept {
-    return { line: true, news: 0 };
+    return { line: true, news: 0, face: this.isSaid };
   }
 
   /**
@@ -64,6 +67,7 @@ export class NoticePanel extends GameWindow {
     choices: readonly Choice[] = [],
     closeLabel = 'Close',
   ): void {
+    this.isSaid = role !== undefined;
     const list = document.createElement(role === undefined ? 'ul' : 'div');
     list.id = LINES_ID;
     list.className = role === undefined ? 'notes' : 'said';
@@ -95,6 +99,7 @@ export class NoticePanel extends GameWindow {
     start.setAttribute('aria-describedby', LINES_ID);
     this.put({
       title,
+      face: role === undefined ? undefined : this.faceOf?.(title),
       line: role,
       body: [...(above ? [above] : []), list],
       choices: answers,

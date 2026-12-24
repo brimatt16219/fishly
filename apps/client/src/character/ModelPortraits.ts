@@ -49,6 +49,14 @@ export const DECOR_PICTURE: PortraitShape = {
 /** A trap's or a net's. Each fills it. */
 export const TRAP_PICTURE: PortraitShape = { ...DECOR_PICTURE, from: [4, 5, 8] };
 
+/** Whatever a quest gives, as small as a line of words is high. */
+export const PRIZE_PICTURE: PortraitShape = {
+  width: 24,
+  height: 24,
+  scale: 'fit',
+  from: [-7, 3, 5],
+};
+
 /** Somebody in gear against cold, storm or depth, from the front and a little above. */
 export const GEAR_PICTURE: PortraitShape = {
   width: 24,

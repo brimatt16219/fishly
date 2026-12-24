@@ -90,6 +90,9 @@ export const CELL_PICTURES = {
   fresh: ['.ll.', 'llll', 'llll', '.ll.'],
   coin: ['.yyy.', 'ywyyy', 'ywyyy', 'yyyyo', '.yoo.'],
   'coin-short': ['.sss.', 's...s', 's...s', 's...s', '.sss.'],
+  xp: ['l.l.lll', 'l.l.l.l', '.l..lll', 'l.l.l..', 'l.l.l..'],
+  /** Something that is no picture by itself: clothes, or a title. */
+  gift: ['..rr.rr..', '...rrr...', 'ppppypppp', 'ppppypppp', '.pppyppp.', '.pppyppp.', '.pppyppp.'],
   // ------------------------------------------------------------- the filters of the bag
   sparkle: [
     '.....a......',

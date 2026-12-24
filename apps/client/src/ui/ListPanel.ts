@@ -82,6 +82,8 @@ export interface Row {
   /** At the right end: a price, a weight, how many. */
   count?: string | HTMLElement | undefined;
   details?: readonly (string | Detail)[];
+  /** Always whole at the foot of the words, however many of those there are: what something pays. */
+  tail?: HTMLElement;
   /** Beside the words, at the right edge, at most three: the last is under the last of the rows above. */
   buttons?: readonly HTMLElement[];
   /** Only where the whole of the row is shown: for what is seldom wanted and never by accident. */
@@ -422,6 +424,10 @@ export abstract class ListPanel extends GameWindow {
     list.classList.toggle('pictures', wide > 0);
     list.classList.toggle('sides', hasSide);
     list.classList.toggle('close', buttons > 1);
+    list.classList.toggle(
+      'tailed',
+      rows.some(({ tail }) => tail !== undefined),
+    );
     list.classList.toggle('packed', page.packed ?? rows.some(({ packs }) => packs !== undefined));
     list.style.setProperty('--row-lines', `${page.lines ?? 3}`);
     list.style.setProperty('--picture', `${wide}px`);
@@ -457,6 +463,7 @@ export abstract class ListPanel extends GameWindow {
       side.append(countOf(row), ...(row.buttons?.length ? [does] : []));
       box.append(side);
     }
+    if (row.tail) box.append(row.tail);
     if (row.packs) box.append(this.packs(...row.packs));
     return box;
   }
@@ -469,6 +476,7 @@ export abstract class ListPanel extends GameWindow {
     const lines = this.linesOf(row);
     box.append(lines);
     if (row.count !== undefined) lines.querySelector('.name')?.after(countOf(row));
+    if (row.tail) box.append(row.tail);
     if (row.packs) box.append(this.packs(...row.packs));
     return box;
   }

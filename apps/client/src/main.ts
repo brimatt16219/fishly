@@ -175,6 +175,7 @@ import { buildBlobShadow } from './character/BlobShadow';
 import { Bobbers } from './character/Bobbers';
 import { Character } from './character/Character';
 import { matters, SUIT_PIECE } from './character/dress';
+import { FACE_PICTURE, FacePortraits } from './character/FacePortraits';
 import { FishingLine, type Flown } from './character/FishingLine';
 import { LookPortraits } from './character/LookPortraits';
 import { DEFAULT_LOOK, randomLook } from './character/look';
@@ -184,6 +185,7 @@ import {
   DECOR_PICTURE,
   GEAR_PICTURE,
   ModelPortraits,
+  PRIZE_PICTURE,
   ROD_PICTURE,
   TRAP_PICTURE,
 } from './character/ModelPortraits';
@@ -274,7 +276,7 @@ import { Quarterholm } from './quarterholm/Quarterholm';
 import { washAt } from './quarterholm/seasons';
 import { Noticing } from './quests/Noticing';
 import { QuestLog, type QuestTarget } from './quests/QuestLog';
-import { QuestTalk, questThing } from './quests/QuestTalk';
+import { type PrizeThing, QuestTalk, questPicture, questThing } from './quests/QuestTalk';
 import { CASTS_OFF_SECONDS } from './raft/RaftClock';
 import { RaftShow } from './raft/RaftShow';
 import { SwapPanel } from './raft/SwapPanel';
@@ -316,6 +318,7 @@ import { CatchCard } from './ui/CatchCard';
 import { ChartPanel } from './ui/ChartPanel';
 import { ChatPanel } from './ui/ChatPanel';
 import { type AlsoLine, cameWith, pictureOf, smallIcon } from './ui/cameWith';
+import { cellCanvas } from './ui/cellPictures';
 import { FishingHud } from './ui/FishingHud';
 import { forecastElement, forecastLines } from './ui/forecast';
 import { setFrames } from './ui/frames';
@@ -326,7 +329,7 @@ import { HallPanel } from './ui/HallPanel';
 import { baitList, decorName, HALL_PROBLEMS } from './ui/hallWords';
 import { loadInterfaceFont, setTextSizes, TEXT_POINTS } from './ui/interfaceFont';
 import { LevelBanner } from './ui/LevelBanner';
-import { pictureScale } from './ui/ListPanel';
+import { modelPicture, pictureScale } from './ui/ListPanel';
 import { LookMaker, lowerFirst } from './ui/LookMaker';
 import { NoticePanel } from './ui/NoticePanel';
 import { isRelic, stockList } from './ui/pouchWords';
@@ -2773,6 +2776,8 @@ async function start(): Promise<void> {
       guideBar.finished(`You have the ${guideRod.name}. Good fishing!`, GUIDE_SAYS_SECONDS);
     }
   };
+  /** Everybody who may ask for something, wherever they stand. */
+  const questPeople = [...TOWNSFOLK.people, ...DAWDLER.people, ...RAFTMARKET.people];
   /** Whether the guide still has something to show, besides saving up for the rod. Quests wait for that. */
   const guided = (): boolean => {
     const step = guideStep(GUIDE, guideAt);
@@ -2944,6 +2949,55 @@ async function start(): Promise<void> {
     });
     return canvas;
   };
+  /** The same as small as a cell of the bag has it. */
+  const smallFishPicture = (fishId: string): HTMLElement | undefined => {
+    const species = FISH.find((fish) => fish.id === fishId);
+    const isKnown = bookPanel.records.some((record) => record.fishId === fishId);
+    return (
+      species &&
+      modelPicture(
+        smallFish()
+          .get(species)
+          .then(
+            (image) =>
+              image &&
+              (isKnown
+                ? image
+                : new ImageData(
+                    silhouette(image.data, image.width, image.height, SHAPE_BODY, SHAPE_RIM),
+                    image.width,
+                    image.height,
+                  )),
+          ),
+        SMALL.shown,
+      )
+    );
+  };
+  const facePortraits = new FacePortraits(pipeline.renderer, models);
+  const facePicture = (person: Townsperson): HTMLElement =>
+    modelPicture(facePortraits.get(person), FACE_PICTURE);
+  noticePanel.faceOf = (name) => {
+    const person = questPeople.find((one) => one.name === name);
+    return person && facePicture(person);
+  };
+  /** What a quest gives beside coins, small enough for a line of words. */
+  const prizePortraits = new ModelPortraits(
+    pipeline.renderer,
+    (key) => {
+      const [kind = '', id = ''] = key.split(' ');
+      if (kind === 'bobber') return bobbers.make(id).object;
+      if (kind === 'decor') return models.spawn(`decor-${id}`);
+      return models.spawn(kind === 'rod' ? id : `${kind}-${id}`);
+    },
+    PRIZE_PICTURE,
+  );
+  const prizePicture = ({ kind, id }: PrizeThing): HTMLElement | undefined => {
+    if (kind === 'other') return cellCanvas('gift');
+    if (kind === 'charm') return smallIcon(id, 2);
+    if (kind === 'gear') return modelPicture(gearPicture(id), GEAR_PICTURE, 1);
+    if (!['bobber', 'decor', 'rod', 'trap', 'boat'].includes(kind)) return cellCanvas('gift');
+    return modelPicture(prizePortraits.get(`${kind} ${id}`), PRIZE_PICTURE, 1);
+  };
   /** Asks the room about a quest. Without a connection a talk hears so at once, or it would wait for good. */
   const askQuest = (request: QuestRequest): void => {
     if (link.available) {
@@ -2973,15 +3027,19 @@ async function start(): Promise<void> {
   const unfollowRecipe = (): void => {
     if (bagPanel.view?.recipe) link.askBench({ type: 'follow', recipeId: null });
   };
-  const questPeople = [...TOWNSFOLK.people, ...DAWDLER.people, ...RAFTMARKET.people];
   const questPanel = new QuestPanel({
     log: questLog,
     people: questPeople,
     prizeThing: questThing,
+    prizePicture: (questId) => {
+      const thing = questPicture(questId);
+      return thing && prizePicture(thing);
+    },
+    face: facePicture,
     progress: (earn) => earnProgress(earn, { fish: FISH, book: BOOK }, bookPanel.records, deeds()),
     title: () => bookPanel.title,
     wear: (title) => link.wearTitle(title),
-    picture: fishPicture,
+    picture: smallFishPicture,
     coins: () => bagPanel.view?.coins ?? 0,
     guided,
     landed: () => landedOn,
