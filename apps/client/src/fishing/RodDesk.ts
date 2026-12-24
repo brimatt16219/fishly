@@ -11,6 +11,9 @@ const PROBLEMS: Record<RodProblem, string> = {
   trading: 'Finish your trade first.',
 };
 
+/** Metres over the water that a light left in it is drawn. */
+const OVER = 0.3;
+
 export interface RodDeskOptions {
   auras: GearAuras;
   /** Says something in the bag, which is open while a rod is fed. */
@@ -63,7 +66,8 @@ export class RodDesk {
     }
     for (const { id, rodId, x, z, left } of all) {
       if (this.lying.has(id)) continue;
-      const y = heightAt(x, z) + 0.05;
+      // So high that what goes round behind it is not under the water.
+      const y = heightAt(x, z) + OVER;
       const holder = auras.hold('water', false, (_along, _side, _over, out) => {
         out.set(x, y, z);
       });

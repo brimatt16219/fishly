@@ -61,7 +61,7 @@ describe('the rod that eats', () => {
       time: 'day',
       weather: 'clear',
     }).stats;
-    expect(luck).toBe(66);
+    expect(luck).toBe(64);
     await page.server.saved();
     await page.leave();
     const saved = await pages.store.load(playerId);

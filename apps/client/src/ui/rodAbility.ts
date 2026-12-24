@@ -10,7 +10,7 @@ import {
 } from '@fishly/shared';
 import { formatWeight } from '../fishing/format';
 import { coins } from './ListPanel';
-import { CREAM, DARK, GOLD, ORANGE, PINK, SHADE } from './palette';
+import { CREAM, DARK, GOLD, LIFT, ORANGE, PINK } from './palette';
 import { blank, fill, overlay, type Sprite, stamp } from './pixelArt';
 
 /*
@@ -36,7 +36,7 @@ const PIP_PICTURES: Record<PipKind, { rows: readonly string[]; lit: number }> = 
   heart: { rows: ['.#.#.', '#####', '#####', '.###.', '..#..'], lit: PINK },
   flame: { rows: ['..#..', '.##..', '.###.', '#####', '.###.'], lit: ORANGE },
   gull: { rows: ['.....', '##.##', '#.#.#', '..#..', '.....'], lit: CREAM },
-  moon: { rows: ['.##..', '..##.', '...##', '..##.', '.##..'], lit: CREAM },
+  moon: { rows: ['.###.', '##...', '#....', '##...', '.###.'], lit: CREAM },
   thumb: { rows: ['.##..', '.##..', '#####', '####.', '####.'], lit: GOLD },
 };
 const PIP = 5;
@@ -71,7 +71,7 @@ export function withPips(bar: Sprite, { kind, lit, of }: Pips): Sprite {
   const top = bar.height + 1;
   fill(out, left, top, wide, PIP + 2, DARK);
   for (let i = 0; i < of; i++) {
-    const picture = stamp(blank(PIP, PIP), rows, i < lit ? colour : SHADE);
+    const picture = stamp(blank(PIP, PIP), rows, i < lit ? colour : LIFT);
     overlay(out, picture, left + 1 + i * step, top + 1);
   }
   return out;

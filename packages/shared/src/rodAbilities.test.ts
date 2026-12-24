@@ -68,11 +68,13 @@ describe('a beat in the fight', () => {
     expect(playTo(250, [120, 240]).progress).toBeGreaterThan(playTo(250, [120]).progress);
   });
 
-  it('does nothing at any other moment, but costs the next one', () => {
+  it('does nothing at any other moment, and too early it costs that beat', () => {
     expect(playTo(250, [60]).progress).toBeCloseTo(plain, 10);
     // Too early at 100: the beat at 120 is passed over, and the one after it is good again.
     expect(playTo(230, [100, 120]).progress).toBeCloseTo(playTo(230, []).progress, 10);
     expect(playTo(250, [100, 120, 240]).pulledAt).toBe(240);
+    // Too late for the first is no harm to the second.
+    expect(playTo(250, [140, 240]).pulledAt).toBe(240);
   });
 
   it('is good for one press each, so that pressing without end brings nothing', () => {
@@ -292,8 +294,8 @@ describe('what a rod remembers', () => {
     const luck = (meals: number) =>
       gearWith('reefheart-rod', { kept: { ...NOTHING_KEPT, meals } }).stats.luck;
     expect(luck(2)).toBe(60);
-    expect(luck(3)).toBe(66);
-    expect(luck(99)).toBe(76);
+    expect(luck(3)).toBe(64);
+    expect(luck(99)).toBe(70);
   });
 
   it('is written down and read again, whatever is in the way', () => {

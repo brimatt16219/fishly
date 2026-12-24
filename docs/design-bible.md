@@ -1370,6 +1370,35 @@ At the coins an hour in section 7's table, the second rod is about 12 minutes aw
 
 **Decided (2026-12-23), built in task 5.91: the later rods, the grander boats and some clothes have an aura.** It is made of small pictures that belong to the thing's own tale: the moon that was raked out of the mere, the giant's lullaby and his sleep, a spark that runs up the Quickmatch, footprints that climb the Fortieth Step. **It grows with the climb:** the first four main rods have none, Reefheart and Ferrypole a little, Moonrake and Cradlerail more, Hundredheat and Slowfrost are a sight. They throw something of it along with a cast, and round the water as a fish comes up. Boats from the Ketch on have one, the Bathtub blows bubbles, and seven boats leave coloured water behind them. On clothes only what is earned has one, and of several things worn the greatest alone shows. It is looks only, others see it, and it is slow under Calm, thin in a crowd, and next to nothing in a boss's fight, where only marks may be seen on the ground.
 
+**Decided (2026-12-23), built in task 5.92: some rods can do something of their own,** one thing each, said in a line and seen as it happens. All of it is help: no rod that players own got worse, none multiplies luck, and what helps in the fight counts only for a hand that works the reel.
+
+| Rod         | What it does                                                                                                                                                                          | Where one sees it                                                           |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Cradlerail  | It rocks every 2.4 s. The second button at that moment, with the bar on the fish, pulls it in 0.6 s' worth. Too early costs that beat, too late nothing                               | Two marks close in on the fish; on a phone a button takes the stick's place |
+| Hundredheat | Every 2 s that the bar stays on the fish it tires 5% faster, up to 20%. One slip and it is cold                                                                                       | Four flames under the bar                                                   |
+| Manyhands   | A clean catch saves a heart, up to three. A fight all but lost takes one and goes on at 30%. It is not clean then                                                                     | Three hearts under the bar                                                  |
+| Gullwake    | After eight clean catches a gull brings a second fish. With a full bag it waits                                                                                                       | Eight gulls under the bar, and a line on the card                           |
+| Moonrake    | Every third clean catch leaves the moon in the water for 90 s, within 3.5 m: bites come 10% sooner for whoever fishes there, and 4% of plain fish are Bogwrapped. One for each player | Its light on the water, for everybody                                       |
+| Reefheart   | It eats plain fish that are Reefgrown, and grows at 3, 10 and 25. In full flower it is about as good as the Ferrypole                                                                 | A Feed button in the bag, which names the fish                              |
+| Mothwing    | Lucky bait brings heavier fish, quick bait XP, calm bait a head start, coat bait more coats, and any other comes back more often                                                      | In its lines in the bag                                                     |
+| All Thumbs  | Each fish in a row that got away on it starts the next reel 10% fuller, up to 30%                                                                                                     | Three thumbs under the bar                                                  |
+
+**All Thumbs is the rod for the clumsy:** nobody sells it, and it comes by itself with the 25th fish that gets away. What a rod remembers (hearts, meals, counts) is saved. The Slowfrost's frost (5.8) is the ninth of the kind.
+
+What they are worth, by `pnpm reel` and `pnpm gear` before and after (2026-12-24), for a steady player who has mastered nothing:
+
+| Rod                   | Fights                                                                | Coins and XP an hour                               |
+| --------------------- | --------------------------------------------------------------------- | -------------------------------------------------- |
+| Cradlerail            | 10.9 s to 9.1 s; a slow player 11.9 s to 10.6 s, and clean 78% to 83% | +8%                                                |
+| Hundredheat           | 11.0 s to 10.5 s                                                      | +2%                                                |
+| Moonrake              | the same                                                              | +8% coins, +4% XP                                  |
+| Gullwake              | the same                                                              | +6% coins, +8% XP                                  |
+| Mothwing              | the same                                                              | +7% coins with lucky bait, +10% XP with quick bait |
+| Reefheart, full grown | the same                                                              | about +10%, for 25 Reefgrown fish                  |
+| Manyhands             | the same for whoever never loses: a heart is for others               | none                                               |
+
+Nobody lands more by not playing: a player who never touches the reel, or never lets go, lands as few as before. The middle of every enchant pool is in its band, and the whole climb is an hour shorter in 311 (`pnpm economy`).
+
 **What each rod has landed (proposed, built in task 5.85)** is counted for each player: fish, how many of them special, and the heaviest. The bag says so in a line under each rod. It counts from 2026-12-23 on, and a book of rods can grow from it (task 5.62).
 
 ### Collection book

@@ -8,18 +8,18 @@ import type { Rod } from './types.ts';
  *
  * - All of it is help and nothing punishes. A rod that players own is never made worse.
  * - What helps in the fight counts only for a hand that works the reel (`stepReel`).
- * - None of them touches luck.
+ * - None of them multiplies luck: a point more on a rod is all there is.
  * - `pnpm reel` and `pnpm gear` say what each comes to.
  */
 
-/** The Reefheart grows: it eats what it has put its own coat on. */
+/** The Reefheart grows: it eats what it has put its own coat on. In full flower it is about as good as the Ferrypole, no better. */
 export const REEFHEART = {
   grows: {
     coat: 'reefgrown',
     steps: [
-      { meals: 3, name: 'A first bud', gives: { stats: { luck: 6, lure: 2 } } },
+      { meals: 3, name: 'A first bud', gives: { stats: { luck: 4, lure: 2 } } },
       { meals: 10, name: 'A branch', gives: { stats: { control: 2, calm: 2 } } },
-      { meals: 25, name: 'In full flower', gives: { stats: { luck: 10 }, coats: 1.2 } },
+      { meals: 25, name: 'In full flower', gives: { stats: { luck: 6 }, coats: 1.1 } },
     ],
   },
 } as const satisfies GearGives;

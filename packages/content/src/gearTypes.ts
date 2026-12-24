@@ -80,7 +80,7 @@ export interface GearGives {
   /**
    * A beat in the fight, `every` so many seconds. A press of the second button at that
    * moment, give or take `window`, with the bar on the fish, pulls it in as far as so many
-   * `seconds` on it would. A press at any other moment passes over the next beat.
+   * `seconds` on it would. A press before that moment costs the beat, and no more.
    */
   beat?: { every: number; window: number; seconds: number };
   /**

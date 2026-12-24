@@ -623,14 +623,14 @@ export const LEFT_AURAS: Readonly<Record<string, GearAura>> = {
     power: 3,
     layers: [
       {
-        motion: 'stay',
+        motion: 'flash',
         shapes: ['moon'],
         inks: [[WHITE, 0xcfe4ff]],
         count: 1,
         from: 0,
         to: 0,
         reach: 0,
-        seconds: 5,
+        seconds: 9,
       },
       {
         motion: 'ring',

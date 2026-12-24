@@ -234,20 +234,18 @@ export function untilBeat(
 
 /**
  * A press of the second button on this step. On the beat, with the bar on the fish, it
- * pulls. Each beat is good for one press, and one that is off costs the next beat, so
- * that pressing without end brings nothing.
+ * pulls. Each beat is good for one press, the first that is nearer to it than to any
+ * other: one too early costs that beat, one too late costs nothing more, and pressing
+ * without end brings nothing.
  */
 function pressBeat(state: ReelState, setup: ReelSetup, fish: number): void {
   const { beat } = setup;
   if (!beat) return;
   const nearest = Math.round(state.step / beat.every);
-  const isOn = Math.abs(state.step - nearest * beat.every) <= beat.window;
-  if (!isOn || nearest <= state.beat) {
-    state.beat = Math.max(state.beat, Math.ceil(state.step / beat.every));
-    return;
-  }
+  if (nearest <= state.beat) return;
   state.beat = nearest;
-  if (!state.inside || isInTheAir(fish)) return;
+  const isOn = Math.abs(state.step - nearest * beat.every) <= beat.window;
+  if (!isOn || !state.inside || isInTheAir(fish)) return;
   state.progress += beat.pulls;
   state.pulledAt = state.step;
 }
