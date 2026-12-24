@@ -5,6 +5,7 @@ import {
   type BossEvent,
   BossFight,
   type BossMessage,
+  comesBy,
   isOnGround,
   readBossRequest,
   Stir,
@@ -46,7 +47,7 @@ export interface BossHost {
   wake(id: string): void;
   /** The floor went from under a player: puts them on another piece of it. */
   put(id: string, spot: { x: number; z: number }): void;
-  /** On ice: it has come up, or its light goes from one spot to another and takes the snow with it. */
+  /** On ice: it begins to come, or its light goes from one spot to another and takes the snow with it. */
   rises?(): void;
   shines?(from: { x: number; z: number }, to: { x: number; z: number }): void;
   /** A player's line is on it, near this spot, or is in again: for the others to see. */
@@ -295,6 +296,11 @@ export class Boss {
     }
     for (const { to, event } of fight.tick(now)) this.pass(event, to, now);
     this.showGround(fight);
+    if (fight.stage === 'entrance' && this.boss.ground === 'ice') {
+      // It runs once round under the floor, and what it runs under is clear after that.
+      const since = now - fight.stageAt;
+      this.host.shines?.(comesBy(this.boss, Math.max(0, since - 0.1)), comesBy(this.boss, since));
+    }
     if (fight.stage !== this.state.mood) this.enter(fight.stage, now);
     this.show(fight, now);
     if (fight.isOver && !wasOver) this.reward(fight, now);

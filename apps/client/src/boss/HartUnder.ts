@@ -1,5 +1,5 @@
 import { ORROWEN } from '@fishly/content';
-import { float, length, mix, sin, step, uniform, uv, vec3 } from 'three/tsl';
+import { float, fract, length, mix, sin, step, uniform, uv, vec3 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import { bayerThreshold } from '../effects/dither';
 import { PALETTE } from '../models/palette';
@@ -49,7 +49,9 @@ export class HartUnder {
     const dark = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false });
     dark.side = THREE.DoubleSide;
     dark.colorNode = vec3(0.055, 0.13, 0.22);
-    dark.maskNode = seen.mul(step(bayerThreshold(), this.shape)).greaterThan(0.5);
+    // Through snow it is no more than a shade of itself.
+    const through = seen.max(step(bayerThreshold(), float(0.3)));
+    dark.maskNode = through.mul(step(bayerThreshold(), this.shape)).greaterThan(0.5);
     const pale = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false });
     pale.side = THREE.DoubleSide;
     const rime = new THREE.Color(PALETTE.marrowGlow);
@@ -67,7 +69,29 @@ export class HartUnder {
       index.push(at, at + 1, at + 2, at + 1, at + 3, at + 2);
     }
     geometry.setIndex(index);
-    this.body = new THREE.Mesh(geometry, dark);
+    // Along it from the head, in metres, and across, for the lights on its flanks.
+    const uvs = Array.from({ length: JOINTS }, (_, i) => [i * EVERY, -1, i * EVERY, 1]).flat();
+    geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    // A row of small cold lights down each flank, that run from its head to its tail.
+    const flank = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false });
+    flank.side = THREE.DoubleSide;
+    const along = uv().x.div(1.9);
+    const spot = step(fract(along).sub(0.5).abs(), 0.1).mul(
+      step(uv().y.abs().sub(0.62).abs(), 0.13),
+    );
+    const pulse = step(0.25, sin(along.mul(1.1).sub((this.seconds as unknown as Float).mul(2.6))));
+    const lights = spot.mul(step(2.2, uv().x));
+    flank.colorNode = mix(
+      vec3(0.055, 0.13, 0.22),
+      vec3(rime.r, rime.g, rime.b).mul(pulse.mul(0.45).add(0.55)),
+      lights,
+    );
+    flank.maskNode = through
+      .max(lights.mul(pulse))
+      .mul(step(bayerThreshold(), this.shape))
+      .greaterThan(0.5);
+    glows(flank, vec3(rime.r, rime.g, rime.b).mul(lights.mul(pulse).mul(0.3)));
+    this.body = new THREE.Mesh(geometry, flank);
     this.body.frustumCulled = false;
     this.body.renderOrder = 1;
     this.tail = new THREE.Mesh(tailShape(), dark);

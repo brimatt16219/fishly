@@ -10,6 +10,8 @@ import { drawFlames, drawLine } from './drawLine';
 const LINE_WIDEST = 128;
 const STRENGTH_WIDEST = 170;
 const MARGIN = 4;
+/** CSS pixels that the player's panel and the buttons take at either side of a wide screen. */
+const PANELS = 452;
 
 /** Somebody in the fight, for the flames over their head. */
 export interface FlameOver {
@@ -83,6 +85,13 @@ export class BossHud {
     return Math.max(60, Math.min(most, all - MARGIN * 2));
   }
 
+  /** What is free at the top of a wide screen between the player's panel and the buttons, in interface pixels. */
+  private between(): number {
+    if (this.screenWidth < 1000) return STRENGTH_WIDEST;
+    const free = this.screenWidth - PANELS * 2;
+    return Math.max(110, Math.floor((free * this.ratio) / this.pixel));
+  }
+
   private show(canvas: HTMLCanvasElement, key: string, draw: () => Sprite): void {
     if (this.drawn.get(canvas) === key) return;
     this.drawn.set(canvas, key);
@@ -118,7 +127,7 @@ export class BossHud {
     const { phase, strength, tired, left, words } = fight;
     const place = `${Math.round(top)}px`;
     if (this.top.style.top !== place) this.top.style.top = place;
-    const width = this.wide(STRENGTH_WIDEST);
+    const width = Math.min(this.wide(STRENGTH_WIDEST), this.between());
     const steps = (share: number): number => Math.round(share * width);
     this.show(this.strength, [width, phase, steps(strength), steps(tired)].join(' '), () =>
       this.art.strength(width, phase, strength, tired),

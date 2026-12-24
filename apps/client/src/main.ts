@@ -4378,6 +4378,7 @@ async function start(): Promise<void> {
         !social.card.isOpen &&
         !fade.classList.contains('dark') &&
         !panelIsOpen(),
+      isGrand: bossShow?.hart.isGrand === true,
     });
   };
   const roomEvents: RoomEvents = {

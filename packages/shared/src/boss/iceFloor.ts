@@ -30,6 +30,17 @@ export interface IceFloor {
   out: number[];
 }
 
+/** How far from the middle it runs round as it comes, and the seconds of one round. */
+const ROUND = { radius: 9, seconds: 3 } as const;
+
+/** Where its light is so many seconds after it began to come: once round the floor, and in to the middle. */
+export function comesBy({ arena }: IceBoss, since: number): { x: number; z: number } {
+  const { radius, seconds } = ROUND;
+  const out = since <= seconds ? radius : Math.max(0, radius - (since - seconds) * 14);
+  const angle = -2 + (Math.min(since, seconds + 1) / seconds) * Math.PI * 2;
+  return { x: arena.x + Math.sin(angle) * out, z: arena.z + Math.cos(angle) * out };
+}
+
 /** Where somebody is put whose floor has gone. */
 export type Lifted = Spot;
 

@@ -61,6 +61,8 @@ export interface ViewsFrame {
   isFree: boolean;
   /** They look through a spyglass. */
   atGlass: boolean;
+  /** They stand before something too large for the usual picture. */
+  isGrand: boolean;
 }
 
 /** Metres from a spot to the nearest landing: a dock's bell, one of its moorings, or the edge of a place that moves. */
@@ -129,7 +131,7 @@ export class Views {
     if (!this.shown.includes(HOME)) this.found(HOME);
   }
 
-  update({ seconds, delta, helm, aboard, room, isFree, atGlass }: ViewsFrame): void {
+  update({ seconds, delta, helm, aboard, room, isFree, atGlass, isGrand }: ViewsFrame): void {
     const { landing, world } = this;
     if (room !== this.room) {
       this.room = room;
@@ -151,7 +153,7 @@ export class Views {
     world.wide.calm = this.lessMotion.matches;
     world.wide.update(
       delta,
-      this.held ?? (atGlass || (settings.wideHelm && (wide || landing.going))),
+      this.held ?? (atGlass || (settings.wideHelm && (wide || landing.going || isGrand))),
     );
   }
 

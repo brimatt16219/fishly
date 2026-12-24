@@ -131,6 +131,8 @@ export class Hart {
     const skin = new ToonMaterial({ vertexColors: true });
     skin.emissiveNode = vec3(gold.r, gold.g, gold.b)
       .mul(lit.mul(this.glow))
+      // It is seen at midnight as well.
+      .add(vertexColor().rgb.mul(0.14))
       .add(vec3(0.2, 0.7, 0.62).mul(run.mul(this.aura).mul(0.3)));
     this.skin = skin;
     const lamp = new THREE.MeshBasicNodeMaterial();
@@ -217,7 +219,8 @@ export class Hart {
   /** Light that stands up out of the hole round it, in thin shafts that travel. */
   private buildShafts(): THREE.Mesh {
     const material = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false });
-    material.side = THREE.DoubleSide;
+    // Only the far side of it: the light stands behind the animal and never over it.
+    material.side = THREE.BackSide;
     material.fog = false;
     const at = uv();
     const t = this.seconds as unknown as Float;

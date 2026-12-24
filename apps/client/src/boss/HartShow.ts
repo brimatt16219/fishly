@@ -1,6 +1,7 @@
 import { ORROWEN } from '@fishly/content';
 import {
   type BossMessage,
+  comesBy,
   isHitOnIce,
   isWater,
   type Mark,
@@ -211,6 +212,11 @@ export class HartShow extends BossShow {
     return stepsOnIce(ORROWEN, this.floor.floor, from, to);
   }
 
+  /** Whether the picture has to be a wide one: from its entrance until it has gone, for whoever is in the fight. */
+  get isGrand(): boolean {
+    return this.isFighting && this.mood !== 'called';
+  }
+
   /** Whether its light warms the lake and the road to it. */
   get warms(): boolean {
     return this.mood !== 'asleep';
@@ -287,7 +293,7 @@ export class HartShow extends BossShow {
   }
 
   protected override heart(out: THREE.Vector3): THREE.Vector3 {
-    if (this.stands) return out.set(arena.x, 2.6, arena.z);
+    if (this.stands) return out.set(arena.x, 3.4, arena.z);
     return out.set(this.under.at.x, 0.4, this.under.at.y);
   }
 
@@ -338,7 +344,8 @@ export class HartShow extends BossShow {
     if (!free) {
       if (this.tines.length >= 14) [free] = this.tines;
       else {
-        free = { model: this.hooks.models.spawn('orrowen-tines', this.tines.length % 2), at: 0 };
+        const model = this.hooks.models.spawn('orrowen-tines', this.tines.length % 2);
+        free = { model: this.floor.lit(model), at: 0 };
         this.tines.push(free);
         this.group.add(free.model);
       }
@@ -377,7 +384,10 @@ export class HartShow extends BossShow {
 
   protected override turned(_was: SerpentMood, mood: SerpentMood): void {
     if (mood === 'asleep') this.floor.clear();
-    if (mood === 'entrance') this.under.put(arena.x - 9, arena.z + 3);
+    if (mood === 'entrance') {
+      const { x, z } = comesBy(ORROWEN, 0);
+      this.under.put(x, z);
+    }
     if (mood !== 'line') this.sawing = undefined;
     if (mood !== 'won') this.hung = false;
   }
@@ -452,8 +462,8 @@ export class HartShow extends BossShow {
       to = ring(7.5, 0.3);
       light = Math.min(0.95, 0.5 + since / 400);
     } else if (mood === 'entrance') {
-      to = since < RISES.from - 0.8 ? ring(9.5, 1.15) : arena;
-      fast = 13;
+      to = comesBy(ORROWEN, since);
+      fast = 24;
       if (since > RISES.from && since < RISES.gone) shape = 0;
     } else if (this.stands) {
       to = arena;
@@ -616,33 +626,33 @@ const hex = (value: number): [number, number, number] => [
 ];
 const LOOKS: readonly Partial<PlaceLook>[] = [
   {
-    light: 0.5,
-    ambient: 0.9,
-    tint: [0.84, 0.97, 1.12],
-    sky: hex(0x5f8fd0),
-    skyShare: 0.75,
-    mist: 0.08,
-    shafts: 0,
-    lanterns: 1,
-  },
-  {
-    light: 0.42,
-    ambient: 0.86,
-    tint: [0.9, 0.92, 1.16],
-    sky: hex(0x7a78c8),
-    skyShare: 0.8,
-    mist: 0.16,
-    shafts: 0,
-    lanterns: 1,
-  },
-  {
-    light: 0.5,
-    ambient: 0.98,
-    tint: [0.94, 1.04, 1.02],
-    sky: hex(0x4fc0a0),
+    light: 0.72,
+    ambient: 1.14,
+    tint: [0.86, 0.98, 1.12],
+    sky: hex(0x6a9ade),
     skyShare: 0.7,
+    mist: 0.05,
+    shafts: 0,
+    lanterns: 1,
+  },
+  {
+    light: 0.7,
+    ambient: 1.2,
+    tint: [0.95, 0.95, 1.12],
+    sky: hex(0x9a98e0),
+    skyShare: 0.7,
+    mist: 0.04,
+    shafts: 0,
+    lanterns: 1,
+  },
+  {
+    light: 0.74,
+    ambient: 1.24,
+    tint: [0.95, 1.04, 1.03],
+    sky: hex(0x62d0ae),
+    skyShare: 0.62,
     saturation: 1.18,
-    mist: 0.06,
+    mist: 0.03,
     shafts: 0,
     lanterns: 1,
   },

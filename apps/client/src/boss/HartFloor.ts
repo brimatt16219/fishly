@@ -15,6 +15,7 @@ import {
   uniform,
   vec2,
   vec3,
+  vertexColor,
 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import { bayerThreshold } from '../effects/dither';
@@ -22,6 +23,7 @@ import { HoleShape } from '../frostspire/RimeIce';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import { PALETTE } from '../models/palette';
 import { glows } from '../render/glow';
+import { ToonMaterial } from '../render/toon';
 import { HART_PACK } from './Hart';
 import type { Float } from './Marks';
 import { ease } from './spine';
@@ -108,6 +110,7 @@ export class HartFloor {
   private loose: Loose[] = [];
   private warm = 4;
   private warmed: THREE.Object3D[] = [];
+  private readonly pale: THREE.Material;
   private readonly matrix = new THREE.Matrix4();
   private readonly turnTo = new THREE.Quaternion();
   private readonly size = new THREE.Vector3();
@@ -121,6 +124,9 @@ export class HartFloor {
     this.group.name = 'hart floor';
     this.plates.minFilter = THREE.NearestFilter;
     this.plates.magFilter = THREE.NearestFilter;
+    const pale = new ToonMaterial({ vertexColors: true });
+    pale.emissiveNode = vertexColor().rgb.mul(0.2);
+    this.pale = pale;
     this.mesh = this.buildWater();
     this.group.add(this.mesh);
   }
@@ -158,13 +164,21 @@ export class HartFloor {
 
   private grow(id: number, x: number, z: number, now: number): void {
     if (!this.models.holds(HART_PACK)) return;
-    const model = this.models.spawn('orrowen-tree', id % 4);
+    const model = this.lit(this.models.spawn('orrowen-tree', id % 4));
     model.position.set(x, arena.y, z);
     model.rotation.y = id * 2.4;
     model.scale.setScalar(0.01);
     this.group.add(model);
     this.trees.set(id, { x, z, model, at: now });
     this.throwUp(x, z, 5, 3);
+  }
+
+  /** Antler gives back a little light of its own, so that the wood is white at every hour. */
+  lit(model: THREE.Group): THREE.Group {
+    for (const part of model.children) {
+      if (part instanceof THREE.Mesh && part.castShadow) part.material = this.pale;
+    }
+    return model;
   }
 
   private fell(id: number, { x, z, model }: Tree): void {
@@ -278,7 +292,8 @@ export class HartFloor {
       const spawned = this.models.spawn(name, variant);
       return spawned.children.flatMap((part) => {
         if (!(part instanceof THREE.Mesh)) return [];
-        const mesh = new THREE.InstancedMesh(part.geometry, part.material, most);
+        const own = part.castShadow ? this.pale : part.material;
+        const mesh = new THREE.InstancedMesh(part.geometry, own, most);
         mesh.frustumCulled = false;
         mesh.receiveShadow = part.receiveShadow;
         mesh.count = 0;
@@ -410,7 +425,7 @@ export class HartFloor {
 
     const t = this.seconds;
     const swell = mx_noise_float(vec3(at.x.mul(0.5), at.y.mul(0.5), t.mul(0.35)));
-    let water = mix(color(0x0b1d33), color(0x123352), step(0.08, swell)) as Vec3Node;
+    let water = mix(color(0x061222), color(0x0c2440), step(0.08, swell)) as Vec3Node;
     // Its light lies on the water in steps, and is broken by it.
     const away = length(at.sub(this.heart as unknown as Vec2Node)).add(swell.mul(1.6));
     const lit = (within: number): Float =>
@@ -422,7 +437,8 @@ export class HartFloor {
       0.985,
       sin(at.x.mul(2.3).add(at.y.mul(5.1)).add(t.mul(1.1)).add(swell.mul(5))),
     );
-    water = mix(water, color(PALETTE.iceSheet), glint) as Vec3Node;
+    const some = step(0.12, mx_noise_float(vec3(at.x.mul(0.7), at.y.mul(0.7), t.mul(0.2).add(9))));
+    water = mix(water, color(PALETTE.iceBlue), glint.mul(some)) as Vec3Node;
     const side = mix(
       color(PALETTE.iceBlue),
       color(PALETTE.iceDeep),
@@ -451,7 +467,7 @@ export class HartFloor {
       .mul(step(edge, cracks.mul(3.4)))
       .max(step(edge, cracks.mul(0.16)));
     const shown = isOpen.max(crack).mul(isIn);
-    colour = mix(color(0x0b1d33), colour, isOpen) as Vec3Node;
+    colour = mix(color(0x061222), colour, isOpen) as Vec3Node;
 
     const material = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false });
     material.colorNode = colour;
