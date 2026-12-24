@@ -50,7 +50,7 @@ export function modelPicture(
         canvas.width = image.width;
         canvas.height = image.height;
       }
-      canvas.getContext('2d')?.putImageData(image, 0, 0);
+      canvas.getContext('2d', { willReadFrequently: true })?.putImageData(image, 0, 0);
     },
     () => undefined,
   );
