@@ -565,7 +565,7 @@ export const EMBERJAW_CALDERA_FISH: readonly FishSpecies[] = [
     area: 'emberjaw-caldera',
     rarity: 'rare',
     hint: 'Dented in the middle, where somebody laid his head.',
-    fact: 'A largemouth bass takes in its food by opening up and letting the water pull.',
+    fact: 'A largemouth bass opens up so fast that the water rushes in with its food.',
     weight: { min: 2, max: 12 },
     pricePerKg: 12.3,
     look: {

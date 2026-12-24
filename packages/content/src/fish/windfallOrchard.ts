@@ -14,7 +14,7 @@ export const WINDFALL_ORCHARD_FISH: readonly FishSpecies[] = [
     area: 'midway-isles',
     rarity: 'common',
     hint: 'You took it for a twig. So did the heron.',
-    fact: 'A pipefish holds itself upright among sea grass, and sways as the grass does.',
+    fact: 'Some pipefish hold themselves upright among sea grass, and sway as it does.',
     weight: { min: 0.02, max: 0.14 },
     pricePerKg: 119,
     look: {
@@ -96,7 +96,7 @@ export const WINDFALL_ORCHARD_FISH: readonly FishSpecies[] = [
     area: 'midway-isles',
     rarity: 'uncommon',
     hint: 'All of it is at the back. It sits down when it swims.',
-    fact: 'A male lumpfish guards the eggs for weeks, and hardly eats.',
+    fact: 'A male lumpfish guards the eggs for weeks, and fans fresh water over them.',
     weight: { min: 0.3, max: 1.8 },
     pricePerKg: 23.5,
     look: {

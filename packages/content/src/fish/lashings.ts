@@ -127,7 +127,7 @@ export const LASHINGS_FISH: readonly FishSpecies[] = [
     area: 'lashings',
     rarity: 'uncommon',
     hint: 'A hundred of them swim as one flag. Nobody knows whose.',
-    fact: 'In a school each fish watches only its nearest neighbours. That is enough.',
+    fact: 'In some schools each fish heeds only its nearest neighbour. That is enough.',
     weight: { min: 0.1, max: 0.8 },
     pricePerKg: 59,
     look: {

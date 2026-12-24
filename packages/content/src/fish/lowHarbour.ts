@@ -103,7 +103,7 @@ export const LOW_HARBOUR_FISH: readonly FishSpecies[] = [
     area: 'low-harbour',
     rarity: 'uncommon',
     hint: 'Somebody over a door is still up, and has been for ages.',
-    fact: "A ray's skin is set with tiny teeth. It was once used to polish wood.",
+    fact: 'Sharks and rays have tiny teeth for scales. The skin was once used as sandpaper.',
     weight: { min: 1.2, max: 8 },
     pricePerKg: 7.2,
     look: {

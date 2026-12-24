@@ -23,7 +23,7 @@ export const OPEN_SEA_FISH: readonly FishSpecies[] = [
     area: 'open-sea',
     rarity: 'common',
     hint: 'Follows boats, as if one had left without it.',
-    fact: 'A herring has silver scales that work as mirrors and hide it from below.',
+    fact: 'The silver scales of a herring work as mirrors, and hide it from the side.',
     weight: { min: 0.1, max: 0.6 },
     pricePerKg: 30,
     look: {
@@ -50,7 +50,7 @@ export const OPEN_SEA_FISH: readonly FishSpecies[] = [
     area: 'open-sea',
     rarity: 'common',
     hint: 'The marks on its back look like coiled line.',
-    fact: 'A mackerel has to keep swimming. If it stops, it cannot breathe.',
+    fact: 'A fast mackerel does not pump water over its gills. It opens up and swims.',
     weight: { min: 0.4, max: 2.4 },
     pricePerKg: 7.4,
     look: {
@@ -187,7 +187,7 @@ export const OPEN_SEA_FISH: readonly FishSpecies[] = [
     area: 'open-sea',
     rarity: 'uncommon',
     hint: 'Sailors once measured the deep with one. It objected.',
-    fact: 'Conger eels live in wrecks for years, and leave them once in life, to spawn.',
+    fact: 'A conger eel leaves its hole for the deep only once in life, to spawn.',
     weight: { min: 2, max: 14 },
     pricePerKg: 3.1,
     look: {
@@ -243,7 +243,7 @@ export const OPEN_SEA_FISH: readonly FishSpecies[] = [
     area: 'open-sea',
     rarity: 'rare',
     hint: 'Raises its fin in a good wind, and leaves the boats behind.',
-    fact: 'Sailfish raise the great fin to herd small fish into a ball.',
+    fact: 'A sailfish raises its great fin as it strikes, which holds its head steady.',
     weight: { min: 60, max: 280 },
     pricePerKg: 0.56,
     look: {
