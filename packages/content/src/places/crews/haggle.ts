@@ -165,7 +165,7 @@ export const HAGGLE: HaggleRules = {
   offers: [
     {
       id: 'polite',
-      label: 'Would you take',
+      label: 'Would you take {n}?',
       share: 0.88,
       gives: 0.65,
       hurts: 1,
@@ -178,7 +178,7 @@ export const HAGGLE: HaggleRules = {
     },
     {
       id: 'cheeky',
-      label: 'What about',
+      label: 'What about {n}?',
       share: 0.7,
       gives: 0.55,
       hurts: 2,
@@ -191,7 +191,7 @@ export const HAGGLE: HaggleRules = {
     },
     {
       id: 'rude',
-      label: 'It is worth',
+      label: 'It is worth {n}.',
       share: 0.45,
       gives: 0.42,
       hurts: 4,

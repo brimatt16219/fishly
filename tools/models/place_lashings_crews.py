@@ -33,7 +33,8 @@ def head(name):
 @person("dot")
 def dot(m, v):
     """Dot Lately, who is late: an apron, a tray with nothing on it, and nothing at all below the hem."""
-    # She stops a hand over the boards, and comes to a wisp.
+    # She stops a hand over the boards, and drips.
+    m.cylinder(0.2, 0.012, 8).at(0.05, 0, 0.02).paint("poolFilm")
     m.lathe([(0.02, 0.1), (0.14, 0.2), (0.1, 0.32)], 7).at(0.1, 0, -0.16).paint("ghostWall")
     m.lathe([(0.1, 0.16), (0.3, 0.26), (0.42, 0.4), (0.36, 0.6), (0.27, HIP + 0.1)], 9).paint("ghostPath")
     for i in range(5):

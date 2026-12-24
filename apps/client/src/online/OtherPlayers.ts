@@ -193,6 +193,8 @@ class Other {
   readonly heldTag: HTMLDivElement;
   bubble: Bubble | undefined;
   private glide = new Glide();
+  /** Who sits on their other shoulder, or empty. */
+  rider = '';
   /** The plumage of the bird that is with them, or empty. */
   bird = '';
   /** Whose boat they are aboard, or empty. Their places are then places on it. */
@@ -283,6 +285,7 @@ class Other {
   apply(view: PlayerView, now: number): void {
     this.name = view.name;
     this.bird = view.bird;
+    this.rider = view.rider;
     this.guild = view.tag;
     this.title = titleWords(view.title, { fish: FISH, titles: TITLES }) ?? '';
     this.line.setBobber(view.bobber, view.crest);
@@ -630,6 +633,13 @@ export class OtherPlayers {
   get keepers(): { id: string; plumage: string; character: Character; aboard: string }[] {
     return [...this.others].flatMap(([id, { bird, character, aboard }]) =>
       bird ? [{ id, plumage: bird, character, aboard }] : [],
+    );
+  }
+
+  /** Those with the Purser of Lashings on their shoulder. */
+  get ridden(): { id: string; rider: string; character: Character }[] {
+    return [...this.others].flatMap(([id, { rider, character }]) =>
+      rider ? [{ id, rider, character }] : [],
     );
   }
 

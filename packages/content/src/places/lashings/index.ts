@@ -88,7 +88,16 @@ const afloat: Row[] = [
   shears(SHAPE.hung.axis, 1),
   ...dregsAfloat,
 ];
-const walls: Corner[][] = [...IDS.flatMap(wallsOf), ...lookoutWalls, ...dregsWalls];
+/** Round the foot of the third gangway, which is drawn by the page alone. */
+const gangwayWall: Corner[] = (
+  [
+    [-1.2, 11.3],
+    [-1.2, 10.7],
+    [1.5, 10.7],
+    [1.5, 11.3],
+  ] as const
+).map(([u, v]) => square.at(u, v));
+const walls: Corner[][] = [...IDS.flatMap(wallsOf), ...lookoutWalls, gangwayWall, ...dregsWalls];
 
 /** Its water out to where the chart has it end, for all of it is the Dregs' until the Drop has fish of its own. */
 const WATER: Corner[] = Array.from({ length: 24 }, (_, i) => polar(i * 15, 113));
@@ -154,7 +163,6 @@ const parts: PlacePart[] = PARTS.map(({ id, box, mud }) => ({
     blocking: {
       'lash-berth-board': 1,
       'lash-stay': 1,
-      'lash-drawn-gangway': 1,
       'lash-pump': 1,
       'lash-tally': 1,
       'lash-freight': 1,

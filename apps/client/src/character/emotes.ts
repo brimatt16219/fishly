@@ -127,6 +127,58 @@ const EMOTES: Readonly<Record<string, (t: number) => Partial<Pose>>> = {
       armRElbow: 1.1 * up,
     };
   },
+  /** Down into the bilge with the bucket, and over the side with it, twice. */
+  bail: (t) => {
+    const at = (t / 1.6) % 1;
+    const down = Math.sin(Math.min(1, at / 0.45) * Math.PI) ** 2;
+    const over = Math.sin(Math.max(0, (at - 0.45) / 0.55) * Math.PI) ** 2;
+    return {
+      lean: down * 0.7 - over * 0.12,
+      twist: -over * 0.7,
+      headPitch: down * 0.2,
+      bob: -down * 0.12,
+      legLKnee: down * 0.6,
+      legRKnee: down * 0.6,
+      legLSwing: down * 0.3,
+      legRSwing: down * 0.3,
+      armRSwing: 0.5 + down * 0.3 + over * 1.1,
+      armLSwing: 0.5 + down * 0.3 + over * 0.7,
+      armLOut: -0.3,
+      armRElbow: 0.5 - over * 0.3,
+      armLElbow: 0.7,
+      rodTilt: -over * 1.9,
+    };
+  },
+  /** The map held out by both ends, looked at, and looked past at where one is. */
+  map: (t) => {
+    const up = rise(t, 0, 0.35) * (1 - rise(t, 3.6, 4));
+    const past = rise(t, 1.5, 1.8) * (1 - rise(t, 2.5, 2.8));
+    return {
+      armLSwing: 0.75 * up,
+      armRSwing: 0.75 * up,
+      armLOut: -0.12 * up,
+      armROut: -0.12 * up,
+      armLElbow: 0.75 * up,
+      armRElbow: 0.75 * up,
+      headPitch: up * (0.32 - past * 0.42),
+      headYaw: past * Math.sin((t - 1.5) * 5) * 0.5,
+      twist: Math.sin(t * 2.2) * 0.12 * up,
+    };
+  },
+  /** A mug raised to whoever is there, and then seen to. */
+  toast: (t) => {
+    const up = rise(t, 0, 0.4) * (1 - rise(t, 1.1, 1.5));
+    const drinks = rise(t, 1.2, 1.6) * (1 - rise(t, 2.4, 2.8));
+    return {
+      armRSwing: 0.4 + up * 1.9 + drinks * 0.9,
+      armROut: up * 0.2 - drinks * 0.35,
+      armRElbow: 0.9 - up * 0.6 + drinks * 1.1,
+      rodTilt: drinks * 0.9,
+      headPitch: -up * 0.15 - drinks * 0.3,
+      lean: -drinks * 0.1,
+      armLSwing: -0.1,
+    };
+  },
   /** A step to each side with the hips, the arms up in turn, and a slow turn round. */
   dance: (t) => {
     const step = Math.sin(t * TURN * 0.9);

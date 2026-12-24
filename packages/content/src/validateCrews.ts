@@ -125,6 +125,7 @@ function checkBarrow(
   entry.whole('patience', rules.patience[0], 2, rules.patience[1]);
   for (const { id, label, share, gives, hurts, answers } of rules.offers) {
     entry.text(`the label of ${id}`, label, LONGEST_LABEL);
+    if (!label.includes('{n}')) entry.fail(`the label of ${id} does not say how much.`);
     entry.range(`the share of ${id}`, share, 0.1, rules.near - 0.01);
     entry.range(`what ${id} gives`, gives, 0, 1);
     entry.whole(`what ${id} hurts`, hurts, 1, rules.patience[0]);

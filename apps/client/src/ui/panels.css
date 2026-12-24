@@ -296,3 +296,17 @@
   border-image: var(--frame-chip) var(--cut-chip) / calc(var(--px) * 2) stretch;
   pointer-events: none;
 }
+
+/* ----------------------------------------------- Jethro's face, and what he says */
+#haggle .haggler {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  /* Four lines on a phone, so that nothing jumps with his answers. */
+  min-height: calc(var(--text) * 1.4 * 4);
+  margin-bottom: 8px;
+}
+#haggle .haggler p {
+  margin: 0;
+}

@@ -117,7 +117,7 @@ export interface Ware {
 /** What one may say to a price. */
 export interface HaggleOffer {
   id: string;
-  /** On the button, before the coins. */
+  /** On the button, with the coins for `{n}`. */
   label: string;
   /** What is offered, of the price as it stands. */
   share: number;

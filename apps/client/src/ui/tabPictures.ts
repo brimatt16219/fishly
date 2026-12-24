@@ -153,6 +153,38 @@ export const TAB_PICTURES = {
     '...nnnnnnnn...',
   ],
 
+  // ------------------------------------------------------------------ the crews of Lashings
+  jobs: [
+    '......kk......',
+    '.....k..k.....',
+    '....k....k....',
+    '.nnnnnnnnnnnn.',
+    '.niiiiiiiiiin.',
+    '.niwiwiwiwiin.',
+    '.niwiwiwiwiin.',
+    '.nwwwwwwwwwin.',
+    '.niwiwiwiwiin.',
+    '.niiiiiiiiiin.',
+    '.niwiwiiiiiin.',
+    '.niiiiiiiiiin.',
+    '.nnnnnnnnnnnn.',
+  ],
+  ranks: [
+    'yy............',
+    'yyyy..........',
+    '..yyyy........',
+    '....yyyy......',
+    '......yyyy....',
+    'yy......yyyy..',
+    'yyyy......yyyy',
+    '..yyyy......yy',
+    '....yyyy......',
+    '......yyyy....',
+    '........yyyy..',
+    '..........yyyy',
+    '............yy',
+  ],
+
   // ------------------------------------------------------------------ the quest book
   underWay: [
     '..tttttttttt..',
