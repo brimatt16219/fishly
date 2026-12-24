@@ -26,7 +26,7 @@ function checkRule(entry: Entry, rule: TrialRule): void {
       entry.range('what a blow costs', rule.costs, 0.05, 0.3);
       break;
     case 'gentle':
-      entry.range('the speed that is gentle', rule.speed, 0.3, 0.8);
+      entry.range('the speed that is gentle', rule.speed, 0.2, 0.8);
       break;
     case 'ends':
       entry.whole('the plates', rule.plates, 3, 14);
@@ -52,7 +52,7 @@ export function checkTrial(entry: Entry, task: TrialTask, content: Content): voi
   if (path.length < 2) entry.fail('its paper fish goes nowhere.');
   for (const [to, seconds, stays = 0] of path) {
     entry.range('a place on its way', to, 0.05, 0.95);
-    entry.range('the seconds of a move', seconds, 0.4, 6);
+    entry.range('the seconds of a move', seconds, 0.3, 6);
     entry.range('the seconds of a rest', stays, 0, 8);
   }
   for (const line of [...says, ...lines, lost]) {

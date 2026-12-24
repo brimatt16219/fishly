@@ -470,7 +470,8 @@ export class FishingHost {
   }
 
   private cast(x: number, z: number, facing: number, power: number): void {
-    // A new cast ends whatever the last one was doing.
+    // A new cast ends whatever the last one was doing, and a trial.
+    this.endTrial('lost');
     this.letGo();
     this.reset();
     const { content, send } = this.options;

@@ -26,10 +26,9 @@ export interface TrialKept {
 export type TrialEnd = 'passed' | 'broke' | 'lost' | 'late';
 
 /**
- * What a rule makes of one step. `counts`: as in any fight. `idle`: nothing is won or lost.
- * `slips`: the fish counts as off the bar. `broke`: it is over.
+ * What a rule makes of one step. `counts`: as in any fight. `slips`: the fish counts as off the bar. `broke`: it is over.
  */
-export type TrialSays = 'counts' | 'idle' | 'slips' | 'broke';
+export type TrialSays = 'counts' | 'slips' | 'broke';
 
 export interface TrialMoment {
   step: number;
@@ -70,7 +69,7 @@ export function judgeTrial(
     case 'blind':
       return { says: 'counts' };
     case 'gentle':
-      return { says: Math.abs(barSpeed) > rule.speed ? 'idle' : 'counts' };
+      return { says: Math.abs(barSpeed) > rule.speed ? 'slips' : 'counts' };
     case 'ends':
       return { says: step >= graceSteps && (bar <= half || bar >= 1 - half) ? 'broke' : 'counts' };
     case 'still': {

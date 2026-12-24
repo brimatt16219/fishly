@@ -348,7 +348,7 @@ export function stepReel(
       : undefined;
   const inside = Math.abs(markOf(fish) - bar) <= half && judged?.says !== 'slips';
   state.inside = inside;
-  if (isInTheAir(fish) || (inside && judged?.says === 'idle')) {
+  if (isInTheAir(fish)) {
     // Nothing is won or lost (design bible, section 5).
   } else if (inside) {
     state.progress += fill;

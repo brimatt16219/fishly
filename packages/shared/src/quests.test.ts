@@ -107,9 +107,9 @@ describe('giving a quest up', () => {
     [...quest.steps.keys()].find((step) => !mayGiveUp(quest, at(quest.id, step))) ??
     quest.steps.length;
 
-  it('is for errands, chains and deeds that are still under way', () => {
+  it('is for errands, chains, deeds and exams that are still under way', () => {
     for (const quest of CONTENT.quests) {
-      const may = ['errand', 'chain', 'deed'].includes(quest.kind) && !quest.starts;
+      const may = ['errand', 'chain', 'deed', 'exam'].includes(quest.kind) && !quest.starts;
       expect(mayGiveUp(quest, newQuest(quest.id)), quest.id).toBe(may);
       const done = { ...at(quest.id, quest.steps.length), done: true };
       expect(mayGiveUp(quest, done), quest.id).toBe(false);

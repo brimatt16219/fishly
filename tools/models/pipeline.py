@@ -93,6 +93,7 @@ MODULES = (
     "inside_ember",
     "inside_caves",
     "inside_larder",
+    "trial_rods",
     "coral_folk",
     "within_folk",
     "inside_quay",

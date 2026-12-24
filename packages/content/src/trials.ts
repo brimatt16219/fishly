@@ -22,15 +22,15 @@ const LIES_LOW: readonly PaperMove[] = [
   [0.7, 1.8, 0.4],
   [0.3, 1.8, 0.3],
 ];
-/** Never far beyond the middle, and it would love to be followed there. */
+/** It leans over beyond the middle for long, and would love to be followed there. */
 const LEANS_LEFT: readonly PaperMove[] = [
-  [0.3, 1.4, 0.4],
-  [0.58, 1.3, 0.5],
-  [0.2, 1.5, 0.4],
-  [0.45, 1.2, 0.3],
-  [0.6, 1, 0.6],
-  [0.14, 1.8, 0.5],
-  [0.38, 1.1, 0.3],
+  [0.38, 0.8, 0.3],
+  [0.58, 1.1, 1.6],
+  [0.24, 1.5, 0.4],
+  [0.59, 1.4, 1.7],
+  [0.45, 0.8, 0.2],
+  [0.58, 0.9, 1.6],
+  [0.16, 1.8, 0.4],
 ];
 /** Long even swings. */
 const SWINGS: readonly PaperMove[] = [
@@ -41,12 +41,18 @@ const SWINGS: readonly PaperMove[] = [
   [0.28, 1.5, 0.5],
   [0.55, 1.7, 0.4],
 ];
-/** So slow that whoever hurries is at fault. */
+/** It darts out and is back at once, all along a slow way. Whoever darts after it is too quick. */
 const DRIFTS: readonly PaperMove[] = [
-  [0.6, 2.4, 0.6],
-  [0.4, 2.8, 0.6],
-  [0.66, 3, 0.5],
-  [0.32, 3.4, 0.6],
+  [0.62, 1.6, 0.3],
+  [0.76, 0.35, 0.15],
+  [0.6, 0.4, 0.5],
+  [0.46, 0.35, 0.15],
+  [0.58, 0.4, 0.4],
+  [0.42, 1.8, 0.3],
+  [0.28, 0.35, 0.15],
+  [0.42, 0.4, 0.5],
+  [0.56, 0.35, 0.15],
+  [0.44, 0.4, 0.4],
 ];
 /** Right out to where the plates begin to slide. */
 const TO_THE_EDGE: readonly PaperMove[] = [
@@ -57,12 +63,20 @@ const TO_THE_EDGE: readonly PaperMove[] = [
   [0.78, 1.7, 0.6],
   [0.3, 2, 0.4],
 ];
-/** Still whenever it drums, two seconds in every four. */
+/** At rest as the drumming begins, two seconds in every four, and then a start that nobody should follow. */
 const BETWEEN_DRUMS: readonly PaperMove[] = [
-  [0.6, 1.4, 2.6],
-  [0.36, 1.4, 2.6],
-  [0.68, 1.4, 2.6],
-  [0.42, 1.4, 2.6],
+  [0.6, 1.4, 0.7],
+  [0.74, 0.3, 1.1],
+  [0.6, 0.5],
+  [0.36, 1.4, 0.7],
+  [0.22, 0.3, 1.1],
+  [0.36, 0.5],
+  [0.68, 1.4, 0.7],
+  [0.82, 0.3, 1.1],
+  [0.68, 0.5],
+  [0.42, 1.4, 0.7],
+  [0.28, 0.3, 1.1],
+  [0.42, 0.5],
 ];
 export const PAPER_WAYS = {
   LIES_LOW,
@@ -299,7 +313,7 @@ export const TRIALS: readonly Quest[] = [
         task: {
           by: 'trial',
           person: 'dagny',
-          rule: { by: 'gentle', speed: 0.45 },
+          rule: { by: 'gentle', speed: 0.3 },
           lands: 14,
           path: DRIFTS,
           says: [
@@ -382,7 +396,6 @@ export const TRIAL_RODS: readonly Rod[] = [
     level: 9,
     stats: { lure: 20, luck: 24, control: 11, calm: 11, strength: 700 },
     gives: { leaves: { every: 1, seconds: 60, radius: 3, wait: 0.9 } },
-    effect: { kind: 'embers', colors: [0xffffff, 0xffe0a0], rate: 0.5, burst: 6 },
   },
   {
     id: 'eighth-cup-rod',

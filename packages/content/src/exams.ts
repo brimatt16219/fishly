@@ -149,7 +149,7 @@ export const EXAMS: readonly Quest[] = [
     waiting: 'Cleanly. A joint does not mind weight. It minds being jerked. So do I.',
     goal: 'Bring it in with a slow bar',
     trial: {
-      rule: { by: 'gentle', speed: 0.5 },
+      rule: { by: 'gentle', speed: 0.34 },
       lands: 14,
       path: DRIFTS,
       says: [
@@ -315,7 +315,7 @@ export const EXAMS: readonly Quest[] = [
     waiting: 'Up here, where it is at home. Somewhere warm it only looks offended.',
     goal: 'Bring it in as slowly as frost',
     trial: {
-      rule: { by: 'gentle', speed: 0.4 },
+      rule: { by: 'gentle', speed: 0.26 },
       lands: 18,
       path: DRIFTS,
       says: [

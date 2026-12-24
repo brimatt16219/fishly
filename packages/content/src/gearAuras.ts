@@ -139,6 +139,97 @@ export const ROD_AURAS: Readonly<Record<string, GearAura>> = {
     ],
     throws: { shapes: ['flake', 'ember'], inks: [[WHITE, 0xff9a4a]] },
   },
+  // A moth that thinks the light was left on for it.
+  'latelight-rod': {
+    power: 1,
+    layers: [
+      {
+        motion: 'ring',
+        shapes: ['moth', 'mothShut'],
+        inks: [[0xffe0a0, WHITE]],
+        count: 2,
+        from: 0.72,
+        to: 0.72,
+        reach: 11,
+        seconds: 4,
+      },
+    ],
+    throws: { shapes: ['ember', 'lamp'], inks: [[0xffe0a0, 0xf08a3c]] },
+  },
+  // It was filled a little too full, and drips.
+  'eighth-cup-rod': {
+    power: 1,
+    layers: [
+      {
+        motion: 'fall',
+        shapes: ['drop', 'drop', 'ripple'],
+        inks: [[WHITE, 0x6fd3d6]],
+        count: 3,
+        from: 0.6,
+        to: 0.8,
+        reach: 16,
+        seconds: 2.2,
+      },
+    ],
+    throws: { shapes: ['drop', 'bubble'], inks: [[WHITE, 0x6fd3d6]] },
+  },
+  // Somebody goes by behind it who is not there, and the light of the Fen with her.
+  'borrowed-reed-rod': {
+    power: 2,
+    layers: [
+      {
+        motion: 'stay',
+        shapes: ['wisp'],
+        inks: [[0xbfe8e0, WHITE]],
+        count: 1,
+        from: 0.8,
+        to: 0.8,
+        reach: 9,
+        seconds: 5,
+        sway: 3,
+      },
+      {
+        motion: 'rise',
+        shapes: ['bud', 'petal', 'dot'],
+        inks: [[0x9ad8a0, 0xe8fff4]],
+        count: 4,
+        from: 0.3,
+        to: 0.8,
+        reach: 18,
+        seconds: 3.4,
+        sway: 3,
+      },
+    ],
+    throws: { shapes: ['wisp', 'petal'], inks: [[0xe8fff4, 0x9ad8a0]] },
+  },
+  // It sleeps on its feet until it is wanted, and rings very quietly in its dreams.
+  'snooze-rod': {
+    power: 2,
+    layers: [
+      {
+        motion: 'rise',
+        shapes: ['sleep'],
+        inks: [[WHITE, 0xffd070]],
+        count: 3,
+        from: 0.68,
+        to: 0.78,
+        reach: 22,
+        seconds: 3.6,
+        sway: 3,
+      },
+      {
+        motion: 'flash',
+        shapes: ['ripple', 'wideRipple'],
+        inks: [[0xffd070, 0xf08a3c]],
+        count: 2,
+        from: 0.72,
+        to: 0.72,
+        reach: 3,
+        seconds: 2.4,
+      },
+    ],
+    throws: { shapes: ['note', 'notes'], inks: [[0xffd070, WHITE]] },
+  },
   // It was never made. It grew, and it is growing still: polyps open and shut on it.
   'reefheart-rod': {
     power: 1,
@@ -783,6 +874,33 @@ export const ROD_AURAS: Readonly<Record<string, GearAura>> = {
 
 /** What a rod left in the water, for as long as it lies there: round the spot, some way out. */
 export const LEFT_AURAS: Readonly<Record<string, GearAura>> = {
+  // A lamp somebody left on the water, and a round of light about it.
+  'latelight-rod': {
+    power: 1,
+    layers: [
+      {
+        motion: 'stay',
+        shapes: ['lamp'],
+        inks: [[0xffe0a0, WHITE]],
+        count: 1,
+        from: 0,
+        to: 0,
+        reach: 6,
+        seconds: 4,
+      },
+      {
+        motion: 'ring',
+        shapes: ['dot', 'ripple', 'dot'],
+        inks: [[0xffe0a0, 0xf08a3c]],
+        count: 8,
+        from: 0,
+        to: 0,
+        reach: 26,
+        seconds: 20,
+        tilt: 0.5,
+      },
+    ],
+  },
   // The moon, where it was raked for, and its light broken up all about it.
   'moonrake-rod': {
     power: 3,

@@ -930,6 +930,88 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
       ),
     ],
   },
+  // -------------------------------------------- What the trials of the old towns are won for
+  'latelight-rod': {
+    rim: 'B',
+    track: 'x',
+    rest: 'J',
+    fill: 'h',
+    grain: 'Y',
+    weave: WEAVE.dots,
+    mark: 'o',
+    fish: FISH.plain,
+    cap: art(
+      '...o../..oy../..oyo./..yWo./...y../...k../..yyy./..hhH./..hhH./..hyH./..hhH./..hhH./.yhhH./..hhH./..hhH./G.hhHG/GGGGGG/.GgGGd/..dddd',
+    ),
+    crest: [
+      art(
+        '......o....../.....oy....../.....yWo...../......y....../.....hhH...../.G...hhH...G./.GGGGGGGGGGG./..dGgGGGGGd..',
+      ),
+      art(
+        '............./......yo...../.....oWy...../......y....../.....hhH...../.G...hhH...G./.GGGGGGGGGGG./..dGgGGGGGd..',
+      ),
+    ],
+  },
+  'eighth-cup-rod': {
+    rim: 'T',
+    track: 'X',
+    rest: 'U',
+    fill: 'W',
+    grain: 'i',
+    weave: WEAVE.ripple,
+    mark: 'p',
+    fish: FISH.round,
+    cap: art(
+      '.WWWWW/W...../WiiiiW/.WWWWi/.TTTTT/..WWWi/...WWa/..aaaa/.WWWWW/W...../WiiiiW/.WWWWi/.TTTTT/..WWWi/...WWa/..aaaa',
+    ),
+    crest: [
+      art(
+        '..WWWWWWW..../.WTTTTTTTWWW./.WWWWWWWWW..W/.TTTTTTTTT..W/..WWWWWWiWWW./...WWWWia..../....aaaa.....',
+      ),
+      art(
+        '..WWWWWWW..../.WTTToTTTWWW./.WWWWoWWWW..W/.TTTTTTTTT..W/..WWWWWWiWWW./...WWWWia..../....aaaa.....',
+      ),
+    ],
+  },
+  'borrowed-reed-rod': {
+    rim: 'L',
+    track: 'Z',
+    rest: 'D',
+    fill: 'F',
+    grain: 'l',
+    weave: WEAVE.cloth,
+    mark: 'g',
+    fish: FISH.long,
+    cap: art(
+      '....c./...cBc/...cBc/...cBc/...cBc/...cBc/....c./L...l./LL..l./.LL.l./..LLl./...Ll./....lL/....LL/....l./.L..l./.LL.l./..LLl./....l./...cLc',
+    ),
+    crest: [
+      art(
+        '...BB.......BB./...cc..L....cc./...cc...L...cc./...cc..LL...cc./....l.LL....l../.L..lLL..L..l../..LLlL....LLl../...LlL.....Ll..',
+      ),
+    ],
+  },
+  'snooze-rod': {
+    rim: 'B',
+    track: 'E',
+    rest: 'e',
+    fill: 'g',
+    grain: 'y',
+    weave: WEAVE.tiles,
+    mark: 'm',
+    fish: FISH.finned,
+    cap: art(
+      '...g../.gg.gg/gyg.gy/.g.oo./..oooo/.oowww/oowwkw/oowwkw/oowwkk/oowwww/.oowww/..oooo/..O..O/.OO.../...g../...G../...g../...G../..GGGG',
+    ),
+    crest: [
+      art(
+        '......BB......./..ggg.BB..ggg../.gyyg.dd.gyyyg./.gggOOOOOOOggg./...OwwwkwwwO.../...OwwwkkwwO.../...OwwwwwwwO.../....OOOOOOO..../...OO.....OO...',
+      ),
+      art(
+        '....BB........./..ggBBd...ggg../.gyygd...gyyyg./.gggOOOOOOOggg./...OwwwkwwwO.../...OwwwkkwwO.../...OwwwwwwwO.../....OOOOOOO..../...OO.....OO...',
+      ),
+    ],
+  },
   // -------------------------------------------------------------- Swelter: all of it wet
   'brolly-rod': {
     rim: 'r',

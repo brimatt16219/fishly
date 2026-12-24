@@ -150,21 +150,25 @@ describe('saved hearts', () => {
 
 describe('the abilities of rods', () => {
   const able = RODS.filter(({ gives }) => {
-    const { beat, heat, hearts, falls, helper, byBait, grows, leaves } = gives ?? {};
-    return [beat, heat, hearts, falls, helper, byBait, grows, leaves].some((one) => one);
+    const { beat, heat, hearts, falls, helper, byBait, grows, leaves, cup } = gives ?? {};
+    return [beat, heat, hearts, falls, helper, byBait, grows, leaves, cup].some((one) => one);
   });
 
-  it('are eight, one to a rod', () => {
+  it('are one to a rod, and four are from the trials', () => {
     expect(able.map(({ id }) => id).sort()).toEqual(
       [
         'all-thumbs-rod',
+        'borrowed-reed-rod',
         'cradlerail-rod',
+        'eighth-cup-rod',
         'gullwake-rod',
         'hundredheat-rod',
+        'latelight-rod',
         'manyhands-rod',
         'moonrake-rod',
         'mothwing-rod',
         'reefheart-rod',
+        'snooze-rod',
       ].sort(),
     );
   });

@@ -14,9 +14,11 @@ import type { TrialStep } from './trialRule.ts';
 /** Seconds at the start in which nothing is lost, to get the bar where it belongs. */
 const GRACE = 1.5;
 /** Nobody needs longer than so many times what it takes on the fish. */
-const MOST_TIMES = 4;
+const MOST_TIMES = 3;
 /** How full the reel is at the start. */
 const START = 0.35;
+/** What a moment off the fish costs, against what one on it brings: half is not good enough. */
+const DRAIN = 1.5;
 
 /** What is lent to whoever holds no rod of their own at it: nothing helps, and nothing hinders. */
 const LENT = { lure: 0, luck: 0, control: 0, calm: 0, strength: 1 } as const;
@@ -88,6 +90,7 @@ export function startTrial(
     progress: {
       ...reel.progress,
       start: START,
+      drain: DRAIN,
       graceSeconds: GRACE,
       fillSeconds: { least: lands, most: lands },
     },
