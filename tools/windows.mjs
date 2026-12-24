@@ -15,7 +15,7 @@ import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const PORT = 5198;
 const client = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'apps', 'client');
@@ -49,11 +49,16 @@ async function until(what, seconds, words) {
 }
 
 const profile = mkdtempSync(path.join(tmpdir(), 'fishly-windows-'));
-const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', '--strictPort'], {
-  cwd: client,
-  env: { ...process.env, FISHLY_PAGE_PORT: String(PORT) },
-  stdio: 'ignore',
+// It watches no files, so that nothing written meanwhile loads the page afresh.
+process.env.FISHLY_PAGE_PORT = String(PORT);
+const vite = path.join(client, 'node_modules', 'vite', 'dist', 'node', 'index.js');
+const { createServer } = await import(pathToFileURL(vite).href);
+const server = await createServer({
+  root: client,
+  logLevel: 'error',
+  server: { port: PORT, strictPort: true, watch: null, hmr: false },
 });
+await server.listen();
 const browser = spawn(
   chrome,
   [
@@ -207,7 +212,7 @@ try {
   }
 } finally {
   browser.kill();
-  server.kill();
+  await server.close();
   await wait(500);
   try {
     rmSync(profile, { recursive: true, force: true });

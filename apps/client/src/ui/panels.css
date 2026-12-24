@@ -15,6 +15,14 @@
     --cells: 5;
   }
 }
+/* With large text on a computer four to a row, so that the longest word of a name has room. */
+@media (min-aspect-ratio: 1 / 1) {
+  @container window (max-width: 36em) {
+    #book[data-size="wide"] .cells {
+      --cells: 4;
+    }
+  }
+}
 #book .cell {
   height: calc(var(--row-line) * 2 + 92px);
   background-clip: padding-box;

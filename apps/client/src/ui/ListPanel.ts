@@ -253,6 +253,7 @@ export abstract class ListPanel extends GameWindow {
     const hasSide = buttons > 0 || rows.some(({ count }) => count !== undefined);
     list.classList.toggle('pictures', wide > 0);
     list.classList.toggle('sides', hasSide);
+    list.classList.toggle('close', buttons > 1);
     list.classList.toggle('packed', page.packed ?? rows.some(({ packs }) => packs !== undefined));
     list.style.setProperty('--row-lines', `${page.lines ?? 3}`);
     list.style.setProperty('--picture', `${wide}px`);
