@@ -39,7 +39,7 @@ export const DEEDS: readonly Quest[] = [
     name: 'A Lamp for the Late',
     kind: 'deed',
     opens: 'lamplighter-rod',
-    stands: { x: 9.9, y: LAWN, z: -2, turn: 30 },
+    stands: { x: 9.2, y: LAWN, z: -3.2, turn: 30 },
     giver: 'amos',
     needs: { level: 6 },
     soon: 'You have your eye on my old pole, in the tackle shop. Come by when you have a few more fish behind you.',
