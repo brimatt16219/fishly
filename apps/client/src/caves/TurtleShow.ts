@@ -200,7 +200,9 @@ export class TurtleShow {
           : 'She creaks, and stays. It takes somebody who has set her right.';
       }
       const share = `She gives: ${Math.floor(pull.done)}/${pull.of}.`;
-      return pull.hands > 1 ? `${share} ${pull.hands} of you pull.` : `${share} More hands, sooner.`;
+      return pull.hands > 1
+        ? `${share} ${pull.hands} of you pull.`
+        : `${share} More hands, sooner.`;
     }
     if (!this.near) return undefined;
     if (last && seconds < last.until) return last.words;
@@ -286,7 +288,8 @@ export class TurtleShow {
       options.tremble();
       tell('It is a boat. It always was.');
     } else if (phase === 'tires') options.playAt('hullGroans', x, z);
-    else if (phase === 'lies' && this.was === 'returns') tell('She lies as before. Not a word to Blythe.');
+    else if (phase === 'lies' && this.was === 'returns')
+      tell('She lies as before. Not a word to Blythe.');
   }
 
   /** The sea goes up all round her as she turns. */

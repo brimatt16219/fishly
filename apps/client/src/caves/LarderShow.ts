@@ -260,7 +260,11 @@ export class LarderShow {
       const [dx, dz] = [LARDER.block.x - player.x, LARDER.block.z - player.z];
       const away = Math.hypot(dx, dz) || 1;
       const bob = Math.round(Math.sin(this.seconds * 2.4) * 1.4) / 16;
-      thing.position.set(player.x + (dx / away) * 0.55, FLOOR + 1.05 + bob, player.z + (dz / away) * 0.55);
+      thing.position.set(
+        player.x + (dx / away) * 0.55,
+        FLOOR + 1.05 + bob,
+        player.z + (dz / away) * 0.55,
+      );
     });
   }
 

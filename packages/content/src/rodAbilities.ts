@@ -89,7 +89,7 @@ export const LONG_THAW: Rod = {
   price: 0,
   worth: 420_000,
   level: 96,
-  stats: { lure: 40, luck: 150, control: 20, calm: 22, strength: 60_000 },
+  stats: { lure: 40, luck: 150, control: 25, calm: 24, strength: 60_000 },
   gives: { chill: { seconds: 60, most: 5, each: { lure: 8, luck: 16, calm: 1 } } },
   effect: {
     kind: 'embers',

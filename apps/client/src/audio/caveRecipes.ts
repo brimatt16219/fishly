@@ -69,7 +69,14 @@ export function caveRecipes(tone: Tone, hiss: Hiss): Record<CaveEffect, Recipe> 
       });
     },
     iceTicks: (kit, out, when) =>
-      tone(kit, out, when, { from: 2100, to: 1700, glide: 0.03, peak: 0.07, attack: 0.002, decay: 0.07 }),
+      tone(kit, out, when, {
+        from: 2100,
+        to: 1700,
+        glide: 0.03,
+        peak: 0.07,
+        attack: 0.002,
+        decay: 0.07,
+      }),
     iceGives: (kit, out, when) => {
       let end = when;
       for (const [after, pitch] of [
@@ -131,7 +138,14 @@ export function caveRecipes(tone: Tone, hiss: Hiss): Record<CaveEffect, Recipe> 
       return end;
     },
     hullOver: (kit, out, when) => {
-      tone(kit, out, when + 1.5, { from: 74, to: 40, glide: 0.4, peak: 0.34, attack: 0.01, decay: 0.8 });
+      tone(kit, out, when + 1.5, {
+        from: 74,
+        to: 40,
+        glide: 0.4,
+        peak: 0.34,
+        attack: 0.01,
+        decay: 0.8,
+      });
       const over = hiss(kit, out, when, {
         filter: 'lowpass',
         from: 300,

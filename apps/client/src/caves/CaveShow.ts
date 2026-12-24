@@ -25,8 +25,8 @@ import { SPARK_STEP, type Sparks } from '../effects/Sparks';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import type { LampSpot } from '../sky/lamps';
 import { CuttingLamps, type Walker } from './CuttingLamps';
-import { LentLight, type LitBobber } from './LentLight';
 import { LarderShow } from './LarderShow';
+import { LentLight, type LitBobber } from './LentLight';
 import { SpringsShow } from './SpringsShow';
 import { TurtleShow } from './TurtleShow';
 
