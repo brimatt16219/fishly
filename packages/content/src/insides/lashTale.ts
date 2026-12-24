@@ -456,7 +456,7 @@ const ask = (person: string, goal: string, ...lines: string[]) => ({
   goal,
   task: { by: 'talk' as const, person, lines },
 });
-const HOW = 'And how would you know? Where was it that they had not been?';
+const HOW = 'And how would you know that?';
 
 export const LASH_TALES: readonly Quest[] = [
   {
