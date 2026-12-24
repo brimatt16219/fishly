@@ -200,6 +200,10 @@ export const FROST_FOLK: readonly Townsperson[] = [
         when: { holding: { fish: 'lone-mitten' } },
         line: 'That is my mitten! No. Mine has a thumb on the other side. But it could be its FRIEND.',
       },
+      {
+        when: { holding: { fish: 'lake-fawn' } },
+        line: 'It has ANTLERS. Little ones. Does its mother know that you have it? Did you ASK?',
+      },
     ],
     lines: [
       'I did a line in chalk at midwinter where his ankle was. It is not where the line is now. LOOK.',
@@ -232,6 +236,10 @@ export const FROST_FOLK: readonly Townsperson[] = [
       {
         when: { done: 'the-last-forty-steps', days: 1 },
         line: 'All five of us had supper on the pillar. Nobody could think of what to say. It was wonderful.',
+      },
+      {
+        when: { owns: 'lit-antlers' },
+        line: 'I saw it bow, from my door, with all your lamps in it. The kettle boiled dry. I have never let it do that.',
       },
       {
         when: { met: 'long' },

@@ -8,7 +8,7 @@ import {
 import { GEAR_COLORS } from './gearIcons';
 import { KEPT_SPACE } from './keptSpace';
 import type { Sprite } from './pixelArt';
-import { rate } from './rarity';
+import { type Named, rate, type ThingKind } from './rarity';
 import { type Cell, ThingGrid, tierOf } from './ThingGrid';
 
 export { KEPT_SPACE };
@@ -72,13 +72,11 @@ export interface Detail {
  * what does not fit in three lines is read by pressing the words, which shows
  * the whole of it with its buttons in the foot. So put first what matters most.
  */
-export interface Row {
+export interface Row extends Named {
   /** Tells it from others with the same name. */
   key?: string;
   picture?: HTMLElement | undefined;
   name: string;
-  /** A fish, whose rarity gives the name its colour and mark. */
-  fishId?: string;
   /** At the right end: a price, a weight, how many. */
   count?: string | HTMLElement | undefined;
   details?: readonly (string | Detail)[];
@@ -104,6 +102,12 @@ export interface Row {
   /** Something to choose with it, such as the bait for a trap, over its words beside the cells. */
   extra?: readonly HTMLElement[];
 }
+
+/** The row with the name of what it is about in the colour of its tier. */
+export const ofThing = (kind: ThingKind, id: string, row: Row): Row => ({
+  ...row,
+  thing: { kind, id },
+});
 
 /** What a list panel shows: a page whose body may hold rows. */
 export interface ListPage extends Omit<Laid, 'body' | 'news' | 'foot'> {

@@ -42,7 +42,7 @@ import {
   tankWords,
   trophySigns,
 } from './hallWords';
-import { coins, type ListPage, ListPanel, type Row } from './ListPanel';
+import { coins, type ListPage, ListPanel, ofThing, type Row } from './ListPanel';
 import type { Cell } from './ThingGrid';
 
 type Tab = 'fish' | 'decorate' | 'water' | 'earnings' | 'tanks' | 'habitats' | 'decor';
@@ -408,7 +408,7 @@ export class HallPanel extends ListPanel {
         this.group(`${KIND_NAMES[kind]}s`),
         ...rules.decor
           .filter((entry) => entry.kind === kind)
-          .map((entry) => this.ware(hall, entry)),
+          .map((entry) => ofThing('decor', entry.id, this.ware(hall, entry))),
       ]),
       this.group('Gold statues'),
       ...statues.map(

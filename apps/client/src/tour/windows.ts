@@ -58,6 +58,7 @@ import { HandsPanel } from '../works/HandsPanel';
 import { ScalesPanel } from '../works/ScalesPanel';
 import { newWorks } from '../works/state';
 import { guildCards, LONG_NAME, type MadeUp } from './players';
+import { makePost } from './post';
 
 /** One window as a player can open it. `page.ts` goes through its tabs from there. */
 export interface Opening {
@@ -200,8 +201,11 @@ export function makeWindows(player: MadeUp): Opening[] {
   );
   bookPanel.update({ entries: book } as Parameters<BookPanel['update']>[0]);
 
+  const post = makePost(isFull, { level, coins: bag.coins, name: LONG_NAME, picture: fishPicture });
   const questPanel = add(
     new QuestPanel({
+      jobs: (dropping) => post.rows(dropping),
+      dropJob: nothing,
       log,
       people: TOWNSFOLK.people,
       prizeThing: () => undefined,
@@ -222,6 +226,9 @@ export function makeWindows(player: MadeUp): Opening[] {
     }),
   );
   questPanel.hearWeek({ type: 'week', view: player.week } as Parameters<QuestPanel['hearWeek']>[0]);
+
+  add(post.post);
+  add(post.jobs);
 
   // ------------------------------------------------------------------- the halls
 
@@ -565,6 +572,8 @@ export function makeWindows(player: MadeUp): Opening[] {
     { name: 'book', open: () => bookPanel.open() },
     { name: 'book-fish', open: () => bookPanel.open(longestFish?.id) },
     { name: 'quests', open: () => questPanel.open() },
+    { name: 'mailbox', open: () => post.post.open(), presses: ['Read'] },
+    { name: 'jobs', open: () => post.jobs.open('frostspire-reach') },
     { name: 'tank', open: () => hallPanel.openTank(player.hall.tanks[0]?.id ?? '') },
     { name: 'keeper', open: () => hallPanel.openKeeper() },
     { name: 'guild-tank', open: () => guildHall.openTank(player.hall.tanks[0]?.id ?? '') },

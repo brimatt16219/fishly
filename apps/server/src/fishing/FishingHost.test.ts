@@ -1097,3 +1097,117 @@ describe('a great fish', () => {
     expect(JSON.stringify(game.sent)).toContain('Not with that.');
   });
 });
+
+describe('how rare the fish is', () => {
+  /** The first seed whose fish is, or is not, told of at the bite. */
+  const seedOf = (rare: boolean): number => {
+    for (let seed = 1; seed < 5000; seed++) {
+      const { rarity } = rolled(seed).fish;
+      if ((rarity !== 'common' && rarity !== 'uncommon') === rare) return seed;
+    }
+    throw new Error('No such seed');
+  };
+  const biteOf = (seed: number) => {
+    const game = world(seed);
+    game.cast();
+    game.advance(FLIGHT + rolled(seed).fish.waitMs - 1);
+    // Up to the very last moment nothing that was sent says anything of it.
+    const { fishId, rarity } = rolled(seed).fish;
+    expect(JSON.stringify([game.sent, game.sights])).not.toMatch(new RegExp(`${rarity}|${fishId}`));
+    game.advance(1);
+    return game;
+  };
+
+  it('comes with the bite from Rare up, to its player alone, and never which fish it is', () => {
+    const seed = seedOf(true);
+    const game = biteOf(seed);
+    const { fishId, rarity } = rolled(seed).fish;
+    expect(game.last()).toEqual({ type: 'bite', tell: expect.anything(), rarity });
+    expect(JSON.stringify(game.sent)).not.toContain(fishId);
+    // Bystanders see a splash.
+    expect(JSON.stringify(game.sights)).not.toContain(rarity);
+    game.host.receive({ type: 'hook' });
+    expect(JSON.stringify(game.sent)).not.toContain(fishId);
+  });
+
+  it('is left unsaid for a plain one', () => {
+    const game = biteOf(seedOf(false));
+    expect(game.last()).toEqual({ type: 'bite', tell: expect.anything() });
+  });
+});
+
+describe('a fish let go', () => {
+  const WARY = CONTENT.rules.bite.wary * 1000;
+  const wait = rolled(7).fish.waitMs;
+  /** Milliseconds from the next cast's landing to its bite. */
+  const nextWait = (game: ReturnType<typeof world>): number => {
+    game.sent.length = 0;
+    game.cast();
+    let ms = 0;
+    while (!game.types().includes('bite')) {
+      game.advance(10);
+      ms += 10;
+      if (ms > 200_000) throw new Error('No bite');
+    }
+    return ms - FLIGHT;
+  };
+  const toBite = () => {
+    const game = world(7);
+    game.cast();
+    game.advance(FLIGHT + wait);
+    return game;
+  };
+
+  it('makes the next one come later by what its fight would have taken, however it was let go', () => {
+    const ways: [string, (game: ReturnType<typeof world>) => void, number][] = [
+      ['missed', (game) => game.advance(HOOK), HOOK],
+      ['walked off', (game) => game.host.receive({ type: 'cancel' }), 0],
+      ['cast again', () => {}, 0],
+      [
+        'hooked and dropped',
+        (game) => {
+          game.host.receive({ type: 'hook' });
+          game.advance(2000);
+          game.host.receive({ type: 'cancel' });
+        },
+        2000,
+      ],
+    ];
+    for (const [name, letGo, took] of ways) {
+      const game = toBite();
+      letGo(game);
+      const later = nextWait(game) - wait;
+      expect(later, name).toBeGreaterThanOrEqual(WARY - took - 10);
+      expect(later, name).toBeLessThanOrEqual(WARY - took + 10);
+      // And it is owed once: the one after that is as ever, if this one is fought.
+      game.host.receive({ type: 'hook' });
+      game.advance(WARY);
+      game.host.receive({ type: 'cancel' });
+      expect(nextWait(game), name).toBeLessThanOrEqual(wait + 10);
+    }
+  });
+
+  it('is not forgotten by pulling the line in before the next bite', () => {
+    const game = toBite();
+    game.host.receive({ type: 'cancel' });
+    for (let i = 0; i < 3; i++) {
+      game.cast();
+      game.advance(1000);
+      game.host.receive({ type: 'cancel' });
+    }
+    expect(nextWait(game)).toBeGreaterThanOrEqual(wait + WARY - 10);
+  });
+
+  it('costs nobody anything who pulls in before a bite, or fights and loses', () => {
+    const early = world(7);
+    early.cast();
+    early.advance(FLIGHT + 100);
+    early.host.receive({ type: 'cancel' });
+    expect(nextWait(early)).toBeLessThanOrEqual(wait + 10);
+    const lost = toBite();
+    lost.host.receive({ type: 'hook' });
+    lost.advance(WARY + 1000);
+    lost.host.receive({ type: 'done' });
+    expect(nextWait(lost)).toBeLessThanOrEqual(wait + 10);
+  });
+});

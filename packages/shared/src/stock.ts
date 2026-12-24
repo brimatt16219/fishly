@@ -94,7 +94,8 @@ export function chestStock(
   const held: Record<string, number> = {};
   const { chestParts, chestRelic } = stock;
   const plain = parts.filter(
-    ({ area, from }) => area === chestParts.area && from.by === 'area' && from.every <= stock.rare,
+    ({ area, from, junk }) =>
+      area === chestParts.area && from.by === 'area' && from.every <= stock.rare && !junk,
   );
   const random = stream(seed, 'chest parts');
   for (let i = 0; i < chestParts.count && plain.length > 0; i++) {

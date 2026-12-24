@@ -1,4 +1,4 @@
-import { ITHMERE, type MarkKind } from '@fishly/content';
+import { ITHMERE, type RingMark } from '@fishly/content';
 import { EIGHTH, HALF_SIDE, type Mark } from '@fishly/shared';
 import {
   abs,
@@ -32,20 +32,20 @@ import { glows } from '../render/glow';
  * every quality level.
  */
 
-/** Coral, and nothing else in the Fen is. */
+/** Coral, and nothing else where a boss is fought is. */
 const DANGER = 0xff6a5a;
 const DARK = 0x4a1420;
 const SAFE = 0xeaf4ff;
 /** Over the kerbs of the ring. */
 const OVER = 0.1;
 /** Two game pixels, in metres. */
-const EDGE = 0.13;
+export const EDGE = 0.13;
 /** Steps in which a mark fills. */
 const FILLS = 8;
 /** Seconds a landed mark is still to be seen. */
 export const AFTER = 0.45;
 
-type Float = THREE.Node<'float'>;
+export type Float = THREE.Node<'float'>;
 
 export interface ShownMark {
   mark: Mark;
@@ -57,17 +57,17 @@ export interface ShownMark {
 }
 
 /** The fill as it stands, in steps, from 0 to 1. */
-const filled = floor((userData('fill', 'float') as unknown as Float).mul(FILLS)).div(FILLS);
+export const filled = floor((userData('fill', 'float') as unknown as Float).mul(FILLS)).div(FILLS);
 /** 1 for the moment in which it lands. */
 const lands = userData('lands', 'float') as unknown as Float;
-const wide = userData('wide', 'float') as unknown as Float;
-const deep = userData('deep', 'float') as unknown as Float;
+export const wide = userData('wide', 'float') as unknown as Float;
+export const deep = userData('deep', 'float') as unknown as Float;
 
 /**
  * A mark's own paint: solid at the edge and in the pattern, a scatter of
  * pixels where it has filled, and whole as it lands.
  */
-function paint(edge: Float, pattern: Float, fill: Float): THREE.Material {
+export function paint(edge: Float, pattern: Float, fill: Float): THREE.Material {
   const material = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false });
   material.fog = false;
   material.side = THREE.DoubleSide;
@@ -86,139 +86,69 @@ function paint(edge: Float, pattern: Float, fill: Float): THREE.Material {
   return material;
 }
 
-/** Everything the page shows of the places that are struck. */
-export class Marks {
+/** The step of a line two pixels wide, so far off. */
+export const lineAt = (off: Float): Float => step(off, EDGE);
+
+/** A round: a whirl of two arms that turns, and fills from the middle. `uv` is metres from the middle. */
+export function roundPaint(seconds: Float): THREE.Material {
+  const at = uv();
+  const far = length(at);
+  const turn = atan(at.y, at.x).div(Math.PI * 2);
+  const arms = fract(turn.mul(2).add(far.mul(0.55)).sub(seconds.mul(0.7)));
+  return paint(
+    lineAt(
+      wide
+        .sub(far)
+        .abs()
+        .sub(EDGE * 0.4),
+    ),
+    step(arms, 0.2).mul(step(0.3, far)),
+    step(far, wide.mul(filled)),
+  );
+}
+
+/** Straight out: dashes that run along it. `uv` is across from the middle line, and out from its near end. */
+export function lanePaint(seconds: Float): THREE.Material {
+  const at = uv();
+  const dash = step(fract(at.y.mul(0.42).sub(seconds.mul(1.5))), 0.5);
+  return paint(
+    lineAt(wide.mul(0.5).sub(abs(at.x))),
+    dash.mul(step(abs(at.x).sub(0.42).abs(), 0.09)),
+    step(at.y, deep.mul(filled)),
+  );
+}
+
+/** The same, wider: great arrowheads. */
+export function lungePaint(seconds: Float): THREE.Material {
+  const at = uv();
+  const inside = min(wide.mul(0.5).sub(abs(at.x)), min(at.y, deep.sub(at.y)));
+  const heads = step(fract(at.y.sub(abs(at.x)).mul(0.36).sub(seconds.mul(0.9))), 0.3);
+  return paint(lineAt(inside), heads, step(at.y, deep.mul(filled)));
+}
+
+/**
+ * The marks that show now, whatever they lie on: when each begins to be seen,
+ * how full it is, when it has come down and when it is gone.
+ */
+export abstract class MarkList {
   readonly group = new THREE.Group();
-  private readonly seconds = uniform(0);
-  private readonly paints: Record<MarkKind, THREE.Material>;
-  private readonly calmLight: THREE.Material;
+  protected readonly seconds = uniform(0);
   private shown: ShownMark[] = [];
   private warm = 4;
 
   constructor(private readonly landed: (mark: Mark) => void) {
     this.group.name = 'marks';
-    this.group.position.set(ITHMERE.arena.x, ITHMERE.arena.y + OVER, ITHMERE.arena.z);
-    const now = this.seconds as unknown as Float;
-    // `uv` is metres from the middle of a circle; elsewhere across from the
-    // middle line, and out from the near edge.
-    const at = uv();
-    const far = length(at);
-    const turn = atan(at.y, at.x).div(Math.PI * 2);
-    const line = (off: Float): Float => step(off, EDGE);
-
-    // A round: a whirl of two arms that turns, and fills from the middle.
-    const arms = fract(turn.mul(2).add(far.mul(0.55)).sub(now.mul(0.7)));
-    const round = paint(
-      line(
-        wide
-          .sub(far)
-          .abs()
-          .sub(EDGE * 0.4),
-      ),
-      step(arms, 0.2).mul(step(0.3, far)),
-      step(far, wide.mul(filled)),
-    );
-    // Across and out from the near edge, for all that is straight.
-    const inside = min(wide.mul(0.5).sub(abs(at.x)), min(at.y, deep.sub(at.y)));
-    const sides = line(wide.mul(0.5).sub(abs(at.x)));
-    // A lane: dashes that run outward along it.
-    const dash = step(fract(at.y.mul(0.42).sub(now.mul(1.5))), 0.5);
-    const lane = paint(
-      sides,
-      dash.mul(step(abs(at.x).sub(0.42).abs(), 0.09)),
-      step(at.y, deep.mul(filled)),
-    );
-    // The lunge: great arrowheads.
-    const heads = step(fract(at.y.sub(abs(at.x)).mul(0.36).sub(now.mul(0.9))), 0.3);
-    const lunge = paint(line(inside), heads, step(at.y, deep.mul(filled)));
-    // Hands: fingers that reach in from the water.
-    const finger = abs(fract(at.x.mul(1.1)).sub(0.5));
-    const tips = step(finger, float(0.26)).mul(
-      step(at.y, deep.mul(filled.mul(0.7).add(0.22)).add(mod(floor(at.x.mul(1.1)), 2).mul(0.35))),
-    );
-    const slant = wide.mul(0.5).add(at.y.mul(HALF_SIDE)).sub(abs(at.x));
-    const band = paint(
-      line(min(slant, min(at.y, deep.sub(at.y)))),
-      tips,
-      step(at.y, deep.mul(filled)),
-    );
-    // The whole ring in their reach, but for four rounds of light, a quarter turn apart.
-    const first = userData('first', 'float') as unknown as Float;
-    const quarter = Math.PI / 2;
-    const bearing = atan(at.x, at.y).sub(first);
-    const folded = mod(bearing.add(quarter / 2), quarter).sub(quarter / 2);
-    const spot = vec2(folded.sin().mul(far), folded.cos().mul(far));
-    const { lamps } = ITHMERE.arena;
-    const away = length(spot.sub(vec2(0, lamps)));
-    const spared = ITHMERE.marks.grasp.size;
-    const rays = step(abs(fract(bearing.mul(9)).sub(0.5)), 0.24);
-    const reach = step(far, mix(float(10), float(15.6), filled)).mul(rays);
-    const grasp = paint(
-      line(
-        away
-          .sub(spared)
-          .abs()
-          .sub(EDGE * 0.4),
-      ).mul(step(spared, away)),
-      reach,
-      filled.mul(0.9),
-    );
-    const { maskNode } = grasp as THREE.MeshBasicNodeMaterial;
-    (grasp as THREE.MeshBasicNodeMaterial).maskNode = (
-      maskNode as unknown as THREE.Node<'bool'>
-    ).and(away.greaterThan(spared));
-    this.paints = { circle: round, lane, lunge, tail: lunge, band, grasp };
-
-    // A round of light: two calm rings that do not turn.
-    const calm = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false });
-    calm.fog = false;
-    calm.side = THREE.DoubleSide;
-    const white = new THREE.Color(SAFE);
-    const rings = max(
-      line(
-        wide
-          .sub(far)
-          .abs()
-          .sub(EDGE * 0.6),
-      ),
-      line(wide.mul(0.62).sub(far).abs()),
-    );
-    calm.colorNode = vec3(white.r, white.g, white.b);
-    calm.maskNode = max(rings, float(0.3)).greaterThan(bayerThreshold());
-    glows(calm, vec3(white.r, white.g, white.b).mul(rings.mul(0.5).add(0.12)));
-    this.calmLight = calm;
   }
+
+  /** What is drawn for a mark, with what its paint reads, and any rounds of light in it. */
+  protected abstract shape(mark: Mark): { mesh: THREE.Mesh; safe?: THREE.Mesh[] };
+  /** Every paint there is, so that none is first built in a fight. */
+  protected abstract paintsOf(): THREE.Material[];
 
   /** Shows marks that have just come. `now` is in page seconds. */
   add(marks: readonly Mark[], now: number): void {
     for (const mark of marks) {
-      const mesh = new THREE.Mesh(shapeOf(mark), this.paints[mark.kind]);
-      mesh.renderOrder = 3;
-      mesh.frustumCulled = false;
-      const { inner, outer } = ITHMERE.arena;
-      Object.assign(mesh.userData, {
-        fill: 0,
-        lands: 0,
-        wide: mark.kind === 'band' ? 2 * bandFrom(mark) * HALF_SIDE : mark.size,
-        deep: mark.kind === 'band' ? mark.size : outer - inner,
-        first: 0,
-      });
-      const safe: THREE.Mesh[] = [];
-      if (mark.kind === 'circle') {
-        mesh.position.set(mark.x - ITHMERE.arena.x, 0, mark.z - ITHMERE.arena.z);
-      } else if (mark.kind === 'grasp') {
-        for (const { x, z } of mark.safe ?? []) {
-          const round = new THREE.Mesh(roundOf(mark.size), this.calmLight);
-          round.position.set(x - ITHMERE.arena.x, 0.02, z - ITHMERE.arena.z);
-          round.renderOrder = 4;
-          round.userData.wide = mark.size;
-          safe.push(round);
-          mesh.userData.first = Math.atan2(round.position.x, round.position.z);
-        }
-      } else {
-        mesh.rotation.y = mark.angle;
-        if (mark.kind === 'tail') mesh.userData.deep = ITHMERE.arena.way.until - outer;
-      }
+      const { mesh, safe = [] } = this.shape(mark);
       this.group.add(mesh, ...safe);
       this.shown.push({ mark, mesh, safe, at: now + mark.lands, landed: false });
     }
@@ -281,8 +211,7 @@ export class Marks {
   private warmUp(): void {
     if (this.warm < 0) return;
     if (this.warm === 4) {
-      const kinds = Object.keys(this.paints) as MarkKind[];
-      for (const material of [...kinds.map((kind) => this.paints[kind]), this.calmLight]) {
+      for (const material of this.paintsOf()) {
         const mesh = new THREE.Mesh(roundOf(1), material);
         mesh.name = 'warm';
         mesh.position.y = -60;
@@ -299,12 +228,126 @@ export class Marks {
   }
 }
 
+/** Everything the page shows of the places that Ithmere strikes. */
+export class Marks extends MarkList {
+  private readonly paints: Record<RingMark, THREE.Material>;
+  private readonly calmLight: THREE.Material;
+
+  constructor(landed: (mark: Mark) => void) {
+    super(landed);
+    this.group.position.set(ITHMERE.arena.x, ITHMERE.arena.y + OVER, ITHMERE.arena.z);
+    const now = this.seconds as unknown as Float;
+    // `uv` is metres from the middle of a circle; elsewhere across from the
+    // middle line, and out from the near edge.
+    const at = uv();
+    const far = length(at);
+    const line = lineAt;
+    const round = roundPaint(now);
+    const lane = lanePaint(now);
+    const lunge = lungePaint(now);
+    // Hands: fingers that reach in from the water.
+    const finger = abs(fract(at.x.mul(1.1)).sub(0.5));
+    const tips = step(finger, float(0.26)).mul(
+      step(at.y, deep.mul(filled.mul(0.7).add(0.22)).add(mod(floor(at.x.mul(1.1)), 2).mul(0.35))),
+    );
+    const slant = wide.mul(0.5).add(at.y.mul(HALF_SIDE)).sub(abs(at.x));
+    const band = paint(
+      line(min(slant, min(at.y, deep.sub(at.y)))),
+      tips,
+      step(at.y, deep.mul(filled)),
+    );
+    // The whole ring in their reach, but for four rounds of light, a quarter turn apart.
+    const first = userData('first', 'float') as unknown as Float;
+    const quarter = Math.PI / 2;
+    const bearing = atan(at.x, at.y).sub(first);
+    const folded = mod(bearing.add(quarter / 2), quarter).sub(quarter / 2);
+    const spot = vec2(folded.sin().mul(far), folded.cos().mul(far));
+    const { lamps } = ITHMERE.arena;
+    const away = length(spot.sub(vec2(0, lamps)));
+    const spared = ITHMERE.marks.grasp.size;
+    const rays = step(abs(fract(bearing.mul(9)).sub(0.5)), 0.24);
+    const reach = step(far, mix(float(10), float(15.6), filled)).mul(rays);
+    const grasp = paint(
+      line(
+        away
+          .sub(spared)
+          .abs()
+          .sub(EDGE * 0.4),
+      ).mul(step(spared, away)),
+      reach,
+      filled.mul(0.9),
+    );
+    const { maskNode } = grasp as THREE.MeshBasicNodeMaterial;
+    (grasp as THREE.MeshBasicNodeMaterial).maskNode = (
+      maskNode as unknown as THREE.Node<'bool'>
+    ).and(away.greaterThan(spared));
+    this.paints = { circle: round, lane, lunge, tail: lunge, band, grasp };
+
+    // A round of light: two calm rings that do not turn.
+    const calm = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false });
+    calm.fog = false;
+    calm.side = THREE.DoubleSide;
+    const white = new THREE.Color(SAFE);
+    const rings = max(
+      line(
+        wide
+          .sub(far)
+          .abs()
+          .sub(EDGE * 0.6),
+      ),
+      line(wide.mul(0.62).sub(far).abs()),
+    );
+    calm.colorNode = vec3(white.r, white.g, white.b);
+    calm.maskNode = max(rings, float(0.3)).greaterThan(bayerThreshold());
+    glows(calm, vec3(white.r, white.g, white.b).mul(rings.mul(0.5).add(0.12)));
+    this.calmLight = calm;
+  }
+
+  protected paintsOf(): THREE.Material[] {
+    return [...Object.values(this.paints), this.calmLight];
+  }
+
+  protected shape(mark: Mark): { mesh: THREE.Mesh; safe: THREE.Mesh[] } {
+    const mesh = new THREE.Mesh(shapeOf(mark), this.paints[mark.kind as RingMark]);
+    mesh.renderOrder = 3;
+    mesh.frustumCulled = false;
+    const { inner, outer } = ITHMERE.arena;
+    Object.assign(mesh.userData, {
+      fill: 0,
+      lands: 0,
+      wide: mark.kind === 'band' ? 2 * bandFrom(mark) * HALF_SIDE : mark.size,
+      deep: mark.kind === 'band' ? mark.size : outer - inner,
+      first: 0,
+    });
+    const safe: THREE.Mesh[] = [];
+    if (mark.kind === 'circle') {
+      mesh.position.set(mark.x - ITHMERE.arena.x, 0, mark.z - ITHMERE.arena.z);
+    } else if (mark.kind === 'grasp') {
+      for (const { x, z } of mark.safe ?? []) {
+        const round = new THREE.Mesh(roundOf(mark.size), this.calmLight);
+        round.position.set(x - ITHMERE.arena.x, 0.02, z - ITHMERE.arena.z);
+        round.renderOrder = 4;
+        round.userData.wide = mark.size;
+        safe.push(round);
+        mesh.userData.first = Math.atan2(round.position.x, round.position.z);
+      }
+    } else {
+      mesh.rotation.y = mark.angle;
+      if (mark.kind === 'tail') mesh.userData.deep = ITHMERE.arena.way.until - outer;
+    }
+    return { mesh, safe };
+  }
+}
+
 const half = (ITHMERE.arena.inner + ITHMERE.arena.outer) / 2;
 /** How far from the middle of the basin a band begins. */
 const bandFrom = (mark: Mark): number => (mark.outer ? half : ITHMERE.arena.inner);
 
 /** Flat corners as [across, out] in metres, and what `uv` says there. */
-function flat(corners: readonly (readonly [number, number])[], from = 0): THREE.BufferGeometry {
+export function flat(
+  corners: readonly (readonly [number, number])[],
+  from = 0,
+): THREE.BufferGeometry {
   const geometry = new THREE.BufferGeometry();
   const positions: number[] = [];
   const uvs: number[] = [];
@@ -322,7 +365,7 @@ function flat(corners: readonly (readonly [number, number])[], from = 0): THREE.
   return geometry;
 }
 
-const roundOf = (radius: number): THREE.BufferGeometry =>
+export const roundOf = (radius: number): THREE.BufferGeometry =>
   flat(
     Array.from({ length: 24 }, (_, i) => {
       const angle = (i / 24) * Math.PI * 2;
@@ -354,12 +397,12 @@ function shapeOf(mark: Mark): THREE.BufferGeometry {
       ] as const;
       return flat(corners, from);
     }
-    case 'grasp':
+    default:
       return ringShape(inner, outer);
   }
 }
 
-const strip = (across: number, from: number, to: number): THREE.BufferGeometry =>
+export const strip = (across: number, from: number, to: number): THREE.BufferGeometry =>
   flat(
     [
       [-across, from],

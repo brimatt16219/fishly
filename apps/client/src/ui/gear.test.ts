@@ -92,6 +92,7 @@ describe('gear on the page', () => {
       'Every fight starts with the reel 12% fuller',
       'Fish come heavier',
       'Giants 120% more often',
+      'Let go, and the bar stands still for 0.6 s before it falls',
       'Fish out of their hour or season bite 100% more often',
       'Fish out of their hour or season bite 50% more often',
       'Lure +11 at dusk and night and dawn',

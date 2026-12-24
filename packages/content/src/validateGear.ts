@@ -35,6 +35,7 @@ const LIMITS = {
   again: [0.01, 0.25],
   knock: [1.1, 4],
   nap: [0.5, 3],
+  stands: [0.2, 1],
   parts: [1.1, 2],
   outOfHours: [1.1, 2],
   shoal: [0.2, 0.6],
@@ -153,7 +154,8 @@ function checkStock({ parts, relics, stock, fish, areas }: Content, problems: st
   }
   const plainOf = (area: string) =>
     parts.filter(
-      ({ area: at, from }) => at === area && from.by === 'area' && from.every <= stock.rare,
+      ({ area: at, from, junk }) =>
+        at === area && from.by === 'area' && from.every <= stock.rare && !junk,
     );
   for (const area of new Set(parts.map((part) => part.area))) {
     const { length } = plainOf(area);
@@ -288,10 +290,11 @@ function checkRecipes(content: Content, problems: string[]): void {
       list.fail(`the ${kind} "${id}" has a recipe but is not marked as made.`);
     }
   }
-  for (const { id } of parts) {
+  for (const { id, junk } of parts) {
     const uses = recipes.filter((recipe) => recipe.parts.some((part) => part.id === id)).length;
-    if (uses < FEWEST_USES) {
-      list.fail(`${id} is used by ${uses} recipes and must be by at least ${FEWEST_USES}.`);
+    const fewest = junk ? 1 : FEWEST_USES;
+    if (uses < fewest) {
+      list.fail(`${id} is used by ${uses} recipes and must be by at least ${fewest}.`);
     }
   }
 }

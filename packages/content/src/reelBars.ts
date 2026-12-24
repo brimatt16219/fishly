@@ -543,6 +543,28 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
       ),
     ],
   },
+  // An antler at either end, and its light between two more.
+  'orrowen-rod': {
+    rim: 'H',
+    track: 'E',
+    rest: 'J',
+    fill: 'y',
+    grain: 'Y',
+    weave: WEAVE.dots,
+    mark: 'i',
+    fish: FISH.finned,
+    cap: art(
+      'w....w/.w..w./.ww.w./w.www./.w.wwo/..wwo./...wo./..wwo./w..wo./.wwwo./..wwog/...wgg/..ccgy/..cCgg/..ccB./..cCB./..ccB./..cCB./..ccB./..cCB./gggggg',
+    ),
+    crest: [
+      art(
+        'w...w.....w...w/.w.ww.....ww.w./..www.....www../w..ww..g..ww..w/.wwwwwgggwwwww./...wwwgygwww.../.....wgggw...../......www....../.......w.......',
+      ),
+      art(
+        'w...w.....w...w/.w.ww.....ww.w./..www.....www../w..ww..y..ww..w/.wwwwwoyowwwww./...wwwyyywww.../.....woyow...../......www....../.......w.......',
+      ),
+    ],
+  },
   'manyhands-rod': {
     rim: 'B',
     track: 'Z',

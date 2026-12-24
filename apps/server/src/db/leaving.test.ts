@@ -133,6 +133,19 @@ const SEEDS: Record<string, (me: Person, other: Person, guildId: string) => Prom
     db
       .insert(t.weekTasks)
       .values({ playerId, week: WEEK, slot: 0, kindId: 'land', goal: 3, coins: 1, xp: 1 }),
+  jobs: ({ playerId }) =>
+    db
+      .insert(t.jobs)
+      .values({ playerId, town: 'swelter', day: 1, slot: 0, tag: 'x', goal: 3, coins: 1, xp: 1 }),
+  letters: ({ playerId }) =>
+    db.insert(t.letters).values({ playerId, title: 'Hello', lines: ['You.'] }),
+  letter_reads: async ({ playerId }) => {
+    const [letter] = await db
+      .insert(t.letters)
+      .values({ title: 'All', lines: ['Everybody.'] })
+      .returning({ id: t.letters.id });
+    await db.insert(t.letterReads).values({ playerId, letterId: letter?.id ?? 0 });
+  },
   species_progress: ({ playerId }) =>
     db
       .insert(t.speciesProgress)

@@ -10,7 +10,7 @@ import {
   shapeOf,
 } from '@fishly/shared';
 import type { Kept, TabLook } from '../ui/GameWindow';
-import { coins, type ListPage, ListPanel, type Row } from '../ui/ListPanel';
+import { coins, type ListPage, ListPanel, ofThing, type Row } from '../ui/ListPanel';
 
 type Slot = 'fish' | 'part' | 'bait';
 const SLOTS: readonly Slot[] = ['fish', 'part', 'bait'];
@@ -180,21 +180,24 @@ export class KilnPanel extends ListPanel {
         const glass = species && glassOf(KILN, species);
         if (!species || !glass) return [];
         const gives = `${glass.name} glass`;
-        return [this.choice(slot, fish.id, species.name, gives, fishPicture(species.id))];
+        const row = this.choice(slot, fish.id, species.name, gives, fishPicture(species.id));
+        return [{ ...row, fishId: species.id }];
       });
     }
     if (slot === 'part') {
       return PARTS.filter(({ id }) => (bag.pouch[id] ?? 0) > 0).flatMap(({ id, name }) => {
         const shape = shapeOf(KILN, id);
         const held = `${name}  ${bag.pouch[id]}`;
-        return shape ? [this.choice(slot, id, held, shape.name, stuffPicture(id))] : [];
+        if (!shape) return [];
+        return [ofThing('part', id, this.choice(slot, id, held, shape.name, stuffPicture(id)))];
       });
     }
     return BAITS.flatMap(({ id, name }) => {
       const count = bag.baits.find((one) => one.id === id)?.count ?? 0;
       const heart = heartOf(KILN, id);
       if (count < 1 || !heart) return [];
-      return [this.choice(slot, id, `${name}  ${count}`, heart.name, stuffPicture(id))];
+      const row = this.choice(slot, id, `${name}  ${count}`, heart.name, stuffPicture(id));
+      return [ofThing('bait', id, row)];
     });
   }
 

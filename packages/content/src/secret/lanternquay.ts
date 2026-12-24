@@ -113,4 +113,11 @@ export const LANTERNQUAY_SECRETS: Readonly<Record<string, FishSecret>> = {
     prefers: { time: ['night'], weather: ['fog'], bait: ['eel-strip'] },
     fight: { behaviours: ['leaper', 'diver', 'sulker'], tempo: 0.6, stamina: 0.95 },
   },
+  // One in 10,000 casts of the harbour by night, with any rod.
+  'last-ferry-home': {
+    habitats: ['harbour'],
+    share: 1,
+    prefers: { time: ['night'], bait: ['glow-grub'] },
+    fight: { behaviours: ['drifter', 'circler', 'sulker'], tempo: 0.55, stamina: 0.9 },
+  },
 };

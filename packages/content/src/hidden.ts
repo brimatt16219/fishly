@@ -11,6 +11,7 @@ import { UNDERSOLD_HIDDEN, UNDERSOLD_TITLES } from './insides/undersoldTale.ts';
 import { LEVEL_TITLES } from './levelTitles.ts';
 import { JAW } from './maps/emberjawCaldera.ts';
 import { NOTICING_TITLES } from './noticingQuests.ts';
+import { ORROWEN_TITLES } from './orrowenGear.ts';
 import { BELLOWS_HIDDEN } from './places/bellowsFolk.ts';
 import { EMBER_HIDDEN } from './places/emberQuests.ts';
 import { FAR_HIDDEN } from './places/farQuests.ts';
@@ -169,6 +170,7 @@ export const TITLES: readonly Title[] = [
   ...FEN_WITHIN_TITLES,
   ...CALDERA_TITLES,
   ...FROST_TITLES,
+  ...ORROWEN_TITLES,
   ...FROST_PLACE_TITLES,
   ...LASHINGS_TITLES,
   ...EAR_TITLES,

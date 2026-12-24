@@ -1,5 +1,6 @@
-import { MARKET } from '@fishly/content';
+import { BOOK, FISH, LOOKS, MARKET } from '@fishly/content';
 import { describe, expect, it } from 'vitest';
+import { unearnedParts } from './look.ts';
 import {
   halfOf,
   type MarketBuyer,
@@ -105,6 +106,16 @@ describe('a sale', () => {
     expect(whyNotSold(cheese, 10, { ...rich, coins: 10 * cheese.price - 1 })).toBe('coins');
     expect(whyNotSold(cheese, 7, rich)).toBe('unknown');
     expect(whyNotSold(cheese, 50, { ...rich, roomFor: () => 49 })).toBe('full');
+  });
+});
+
+describe('clothes from a stall', () => {
+  it('are put on by whoever bought them, and by nobody else', () => {
+    const look = { ...LOOKS.starting, hat: 'awning' };
+    const rules = { fish: FISH, book: BOOK };
+    expect(unearnedParts(look, LOOKS, rules, [], {})).toEqual(['hat']);
+    expect(unearnedParts(look, LOOKS, rules, [], { guild: ['hatonhat'] })).toEqual(['hat']);
+    expect(unearnedParts(look, LOOKS, rules, [], { guild: ['awning'] })).toEqual([]);
   });
 });
 

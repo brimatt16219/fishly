@@ -1,4 +1,4 @@
-import { BAITS, BOBBERS, type MarketWare, RELICS, RODS, STOCK } from '@fishly/content';
+import { BAITS, BOBBERS, lookId, type MarketWare, RELICS, RODS, STOCK } from '@fishly/content';
 import {
   type BagView,
   type MarketProblem,
@@ -12,7 +12,7 @@ import { coinCount, type Kept } from '../ui/GameWindow';
 import { baitWords, rodCoatWords, rodLine } from '../ui/gear';
 import { coins, type ListPage, ListPanel, type Row } from '../ui/ListPanel';
 import type { Cell } from '../ui/ThingGrid';
-import { MARKET_PROBLEMS, stallOf, wareName } from './words';
+import { lookPartOf, MARKET_PROBLEMS, stallOf, wareName } from './words';
 
 export interface StallPanelOptions {
   request: (request: MarketRequest) => void;
@@ -126,6 +126,8 @@ export class StallPanel extends ListPanel {
         roomFor: () => this.roomFor(ware, bag),
       });
     const problem = why(packs?.[0] ?? 1);
+    const part = kind === 'look' ? lookPartOf(id) : undefined;
+    const thing = { kind, id: part ? lookId(part, id) : id };
     const held =
       kind === 'bait'
         ? (bag.baits.find((one) => one.id === id)?.count ?? 0)
@@ -141,6 +143,7 @@ export class StallPanel extends ListPanel {
     if (problem === 'owned') {
       return {
         key: id,
+        thing,
         name,
         count: 'Yours',
         details: does,
@@ -161,6 +164,7 @@ export class StallPanel extends ListPanel {
     };
     return {
       key: id,
+      thing,
       name,
       count: coinCount(price),
       details: [

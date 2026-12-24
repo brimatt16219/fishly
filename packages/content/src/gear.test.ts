@@ -15,7 +15,9 @@ const partsWith = (id: string, change: Partial<Part>): Partial<Content> => ({
 describe('parts and relics', () => {
   it('are five to an area: two plain, two of named fish and one rare', () => {
     for (const area of new Set(CONTENT.parts.map((part) => part.area))) {
-      const here = CONTENT.parts.filter((part) => part.area === area && part.from.by !== 'boss');
+      const here = CONTENT.parts.filter(
+        (part) => part.area === area && part.from.by !== 'boss' && !part.junk,
+      );
       expect(here, area).toHaveLength(5);
       expect(
         here.filter(({ from }) => from.by === 'species'),
@@ -170,7 +172,7 @@ describe('what waits for the boss', () => {
   });
 
   it('leaves every part with three uses or more', () => {
-    for (const { id } of all.parts) {
+    for (const { id } of all.parts.filter(({ junk }) => !junk)) {
       const uses = all.recipes.filter(({ parts }) => parts.some((part) => part.id === id));
       expect(uses.length, id).toBeGreaterThanOrEqual(3);
     }

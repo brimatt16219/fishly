@@ -62,13 +62,13 @@ export const KILN: KilnRules = {
     {
       id: 'hourglass',
       name: 'Hourglass',
-      parts: ['stair-chip', 'mosaic-tile'],
+      parts: ['stair-chip', 'mosaic-tile', 'odd-boot'],
       bubble: { y: 0, z: 0.22 },
     },
     {
       id: 'horn',
       name: 'Horn',
-      parts: ['coral-twig', 'sabre-tooth', 'singing-reed', 'mask-shard'],
+      parts: ['coral-twig', 'sabre-tooth', 'singing-reed', 'mask-shard', 'hart-tine'],
       bubble: { y: -0.02, z: 0.24 },
     },
     {
@@ -80,7 +80,7 @@ export const KILN: KilnRules = {
     {
       id: 'fish',
       name: 'Fish',
-      parts: ['long-sinew', 'sea-oak', 'bone-splinter'],
+      parts: ['long-sinew', 'sea-oak', 'bone-splinter', 'bent-hook'],
       bubble: { y: 0.05, z: 0.2 },
     },
   ],

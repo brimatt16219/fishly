@@ -116,11 +116,12 @@ export function someOf(names: readonly string[]): string {
 
 /**
  * How far Sell all may reach: a rarity and all below it, or nothing for every
- * fish. The highest rarity is left out, as it would be the same as every fish.
+ * fish. Up to Mythic is as far as it goes: the few past that are sold with everything, which
+ * asks first, or one at a time.
  */
 export const REACHES: readonly (string | undefined)[] = [
   undefined,
-  ...RARITIES.slice(0, -1).map((rarity) => rarity.id),
+  ...RARITIES.filter(({ wonder }) => !wonder).map((rarity) => rarity.id),
 ];
 
 export function reachWords(upTo: string | undefined): string {

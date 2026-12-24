@@ -7,6 +7,7 @@ import {
   type LookPart,
   type LookStyle,
   type LookStylePart,
+  lookId,
 } from '@fishly/content';
 import { LOOK_PICTURE } from '../character/LookPortraits';
 import { randomLook } from '../character/look';
@@ -395,6 +396,7 @@ export class LookMaker extends GameWindow {
       return {
         key: id,
         name,
+        ...(id !== 'none' && { thing: { kind: 'look' as const, id: lookId(part, id) } }),
         locked: isLocked,
         cell: {
           art: picture?.key(part, look) ?? id,

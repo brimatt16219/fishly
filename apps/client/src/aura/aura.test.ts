@@ -1,4 +1,4 @@
-import { AURA_KINDS, AURA_SHAPES, type AuraLayer, VARIANTS } from '@fishly/content';
+import { AURA_KINDS, AURA_SHAPES, type AuraLayer, RARITIES, VARIANTS } from '@fishly/content';
 import { describe, expect, it } from 'vitest';
 import { type AuraBody, bodyOfFish, bodyOfSprite, insideBody } from './body';
 import { NoiseSheet, noise } from './noise';
@@ -31,6 +31,11 @@ function layerOf(kind: AuraLayer['kind']): AuraLayer {
   const colors = [0xffffff, 0xff8800, 0x3322aa];
   return kind === 'motes' || kind === 'orbit' ? { kind, colors, shape: 'star' } : { kind, colors };
 }
+
+/** The auras of the rarities past Mythic. */
+const WONDERS = RARITIES.flatMap(({ id, wonder }): [string, readonly AuraLayer[]][] =>
+  wonder ? [[id, wonder.aura]] : [],
+);
 
 /** Pixels drawn over a second and a half of one aura. */
 function drawn(layers: readonly AuraLayer[], power: AuraPower, length: number): number {
@@ -102,6 +107,7 @@ describe('the aura painter', () => {
         ['shiny', VARIANTS.shiny.aura],
         ['blessed', VARIANTS.blessed.look.aura],
         ...VARIANTS.coats.map(({ id, look }): [string, readonly AuraLayer[]] => [id, look.aura]),
+        ...WONDERS,
       ];
       for (const [name, layers] of looks) {
         for (const layer of layers) {
@@ -163,6 +169,62 @@ describe('the aura painter', () => {
         }
       }
     }
+  });
+
+  it('is black for an Exotic fish, with a bright edge all round that shows on a dark sea', () => {
+    const [, layers = []] = WONDERS.find(([id]) => id === 'exotic') ?? [];
+    const halo = layers.filter(({ kind }) => kind === 'shade');
+    const painter = new AuraPainter(160, 120);
+    const body = oval(160, 120, 100);
+    const light = (at: number): number =>
+      Math.max(...[0, 1, 2].map((channel) => painter.back[at + channel] ?? 0));
+    for (let step = 0; step < 24; step += 3) {
+      painter.paint({ layers: halo, power: 2 }, body, step);
+      let dark = 0;
+      let bright = 0;
+      for (let at = 0; at < painter.back.length; at += 4) {
+        if (!painter.back[at + 3]) continue;
+        // Nothing in between: it is no glow.
+        expect(light(at) > 200 || light(at) < 48).toBe(true);
+        if (light(at) > 200) bright++;
+        else dark++;
+      }
+      expect(dark).toBeGreaterThan(bright);
+      // The outermost pixel over the back and under the belly is the edge.
+      for (const x of [60, 80, 100]) {
+        const column = Array.from({ length: 120 }, (_, y) => (y * 160 + x) * 4);
+        const drawn = column.filter((at) => painter.back[at + 3]);
+        expect(light(drawn[0] ?? 0), `${step} ${x}`).toBeGreaterThan(200);
+        expect(light(drawn.at(-1) ?? 0), `${step} ${x}`).toBeGreaterThan(200);
+      }
+    }
+  });
+
+  it('runs a Prismatic fish through seven colours, slower for whoever asks for less flashing', () => {
+    const [, layers = []] = WONDERS.find(([id]) => id === 'prismatic') ?? [];
+    const halo = layers.filter(({ kind }) => kind === 'spectrum');
+    const painter = new AuraPainter(160, 120);
+    const body = oval(160, 120, 100);
+    const changes = (calm: boolean): number => {
+      let last = '';
+      let count = 0;
+      for (let step = 0; step < 48; step++) {
+        painter.paint({ layers: halo, power: 3 }, body, step, calm);
+        // The colour right over the fish's back.
+        const at = (((body.top[80] ?? 0) - 1) * 160 + 80) * 4;
+        const now = painter.back.slice(at, at + 3).join();
+        if (now !== last) count++;
+        last = now;
+      }
+      return count;
+    };
+    expect(changes(false)).toBeGreaterThan(changes(true));
+    painter.paint({ layers: halo, power: 3 }, body, 0);
+    const seen = new Set<string>();
+    for (let at = 0; at < painter.back.length; at += 4) {
+      if (painter.back[at + 3]) seen.add(painter.back.slice(at, at + 3).join());
+    }
+    expect(seen.size).toBe(7);
   });
 
   it('holds lightning longer when the player asks for less flashing', () => {

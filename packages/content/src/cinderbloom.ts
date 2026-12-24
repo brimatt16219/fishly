@@ -42,7 +42,7 @@ export const BEDS: BedRules = {
     {
       id: 'kindlecrown',
       name: 'Kindlecrown',
-      scales: ['legendary', 'mythic'],
+      scales: ['legendary', 'mythic', 'exotic', 'prismatic', 'secret', 'divine'],
       hours: 16,
       habitat: 'kindlecrown-pool',
     },

@@ -105,7 +105,7 @@ import {
   rodLine,
 } from './gear';
 import { darkIcon, gearIcon } from './gearIcons';
-import { coins, type ListPage, ListPanel, pictureScale, type Row } from './ListPanel';
+import { coins, type ListPage, ListPanel, ofThing, pictureScale, type Row } from './ListPanel';
 import { comesFrom } from './pouchWords';
 import { rate } from './rarity';
 import type { Cell, Quick } from './ThingGrid';
@@ -787,17 +787,20 @@ export class BagPanel extends ListPanel {
       case 'rods':
         return RODS.filter((rod) =>
           this.isShop ? rod.soldIn === this.shop?.wares : bag.rods.includes(rod.id),
-        ).map((rod) => this.rodRow(rod, bag));
+        ).map((rod) => ofThing('rod', rod.id, this.rodRow(rod, bag)));
       case 'bait': {
         if (this.isShop) {
           return BAITS.filter((bait) => bait.soldIn !== null).map((bait) =>
-            this.baitRow(bait, bag),
+            ofThing('bait', bait.id, this.baitRow(bait, bag)),
           );
         }
         const held = BAITS.filter((bait) => bag.baits.some((entry) => entry.id === bait.id));
         return held.length === 0
           ? [this.text('No bait. The tackle shop sells it.')]
-          : [this.bareHookRow(bag), ...held.map((bait) => this.baitRow(bait, bag))];
+          : [
+              this.bareHookRow(bag),
+              ...held.map((bait) => ofThing('bait', bait.id, this.baitRow(bait, bag))),
+            ];
       }
       case 'bobbers':
         return BOBBERS.filter((bobber) =>
@@ -805,9 +808,9 @@ export class BagPanel extends ListPanel {
             ? bobber.soldIn === this.shop?.wares
             : // There are hundreds to blow at the kiln, and only the player's own are worth a row.
               bag.bobbers.includes(bobber.id) || (bobber.earn !== undefined && !bobber.blown),
-        ).map((bobber) => this.bobberRow(bobber, bag));
+        ).map((bobber) => ofThing('bobber', bobber.id, this.bobberRow(bobber, bag)));
       case 'charms':
-        return CHARMS.map((charm) => this.charmRow(charm, bag));
+        return CHARMS.map((charm) => ofThing('charm', charm.id, this.charmRow(charm, bag)));
       case 'parts':
         return this.partRows(bag);
       case 'traps':
@@ -1056,14 +1059,14 @@ export class BagPanel extends ListPanel {
     if (this.mode !== 'boatyard') {
       return mine.length === 0
         ? [this.text('You have no boat yet. Hattie sells them by the boat dock.')]
-        : mine.map((boat) => this.boatRow(boat, bag));
+        : mine.map((boat) => ofThing('boat', boat.id, this.boatRow(boat, bag)));
     }
     const others = BOATS.filter((boat) => !bag.boats.includes(boat.id));
     const sold = others
       .filter((boat) => boat.soldIn !== null)
       .sort((a, b) => a.level - b.level || a.price - b.price);
     return [...mine, ...sold, ...others.filter((boat) => boat.soldIn === null)].map((boat) =>
-      this.boatRow(boat, bag),
+      ofThing('boat', boat.id, this.boatRow(boat, bag)),
     );
   }
 
@@ -1097,13 +1100,17 @@ export class BagPanel extends ListPanel {
   private bagRows(bag: BagView): Row[] {
     const mine = BAGS.findIndex((size) => size.id === bag.bagId);
     return BAGS.slice(Math.max(mine, 0)).map((size, ahead, sizes) =>
-      ahead === 0
-        ? {
-            name: size.name,
-            details: [`Holds ${size.holds} fish`, 'In use'],
-            cell: { ...this.drawnIcon(size.id), foot: 'Yours', own: true, on: true },
-          }
-        : this.largerBagRow(size, ahead > 1 ? sizes[ahead - 1] : undefined),
+      ofThing(
+        'bag',
+        size.id,
+        ahead === 0
+          ? {
+              name: size.name,
+              details: [`Holds ${size.holds} fish`, 'In use'],
+              cell: { ...this.drawnIcon(size.id), foot: 'Yours', own: true, on: true },
+            }
+          : this.largerBagRow(size, ahead > 1 ? sizes[ahead - 1] : undefined),
+      ),
     );
   }
 
@@ -1176,18 +1183,18 @@ export class BagPanel extends ListPanel {
     const { open, next } = traps.places(level());
     const rows: (Row | HTMLElement)[] = this.birdRow();
     if (open > 0) rows.push(this.group(`In the water: ${traps.all.length} of ${open}`));
-    rows.push(...traps.all.map((trap) => this.trapRow(trap)));
+    rows.push(...traps.all.map((trap) => ofThing('trap', trap.kindId, this.trapRow(trap))));
     if (next !== undefined) rows.push(this.text(`One more place at level ${next}`, 'label'));
     if (bag.traps.length > 0) {
       const free = this.options.winch?.();
       rows.push(this.group(free ? 'Hang one on this winch' : 'Set one here'));
       const best = [...TRAPS.kinds].reverse().filter(({ id }) => bag.traps.includes(id));
-      rows.push(...best.map((kind) => this.trapKindRow(kind, bag, free)));
+      rows.push(...best.map((kind) => ofThing('trap', kind.id, this.trapKindRow(kind, bag, free))));
     }
     if (bag.nets.length > 0) {
       rows.push(this.group('Nets, for the stern of your boat'));
       const nets = [...NETS.kinds].reverse().filter(({ id }) => bag.nets.includes(id));
-      rows.push(...nets.map((net) => this.netRow(net, bag)));
+      rows.push(...nets.map((net) => ofThing('net', net.id, this.netRow(net, bag))));
     }
     return rows;
   }
@@ -1357,7 +1364,7 @@ export class BagPanel extends ListPanel {
   /** The pouch, area by area, then the relics. What was never found is only a shape. */
   private partRows(bag: BagView): (Row | HTMLElement)[] {
     const caught = new Set([...this.options.book()].map(({ fishId }) => fishId));
-    const thingRow = (thing: Part | Relic, unknown: string): Row => {
+    const thingRow = (thing: Part | Relic, unknown: string, kind: 'part' | 'relic'): Row => {
       const held = bag.pouch[thing.id];
       const from = comesFrom(thing, bag, this.options.level(), (id) => caught.has(id));
       if (held === undefined) {
@@ -1367,6 +1374,7 @@ export class BagPanel extends ListPanel {
       return {
         key: thing.id,
         name: thing.name,
+        thing: { kind, id: thing.id },
         count: `x${held.toLocaleString('en-GB')}`,
         cell: {
           ...this.drawnIcon(thing.id),
@@ -1381,11 +1389,11 @@ export class BagPanel extends ListPanel {
       ...areas.flatMap(({ id, name }) => [
         this.group(name),
         ...PARTS.filter((part) => part.area === id).map((part) =>
-          thingRow(part, `Something from ${id === 'open-sea' ? 'the ' : ''}${name}`),
+          thingRow(part, `Something from ${id === 'open-sea' ? 'the ' : ''}${name}`, 'part'),
         ),
       ]),
       this.group('Relics'),
-      ...RELICS.map((relic) => thingRow(relic, 'A small old figure')),
+      ...RELICS.map((relic) => thingRow(relic, 'A small old figure', 'relic')),
     ];
   }
 

@@ -45,11 +45,13 @@ import {
   MARKET,
   type MistRules,
   NOTICES,
+  ORROWEN,
   PASSAGES,
   PASSERS,
   PAST_FOLK,
   type Place,
   PUZZLES,
+  pageOf,
   QUESTS,
   type QuestSight,
   type QuestSpot,
@@ -162,6 +164,7 @@ import * as THREE from 'three/webgpu';
 import { AltarDesk } from './altar/AltarDesk';
 import { ArchesShow } from './arches/ArchesShow';
 import { slateLines } from './arches/slate';
+import { toldNote } from './audio/rarityRecipes';
 import { EFFECTS } from './audio/recipes';
 import { measureEffect, type ReelSound, Sound } from './audio/Sound';
 import { surfaceAt } from './audio/surface';
@@ -172,7 +175,10 @@ import { BirdShow } from './bird/BirdShow';
 import { Boats } from './boats/Boats';
 import { Crew } from './boats/Crew';
 import { Hop } from './boats/Hop';
-import { BossShow } from './boss/BossShow';
+import type { BossHooks } from './boss/BossShow';
+import { BossShows } from './boss/BossShows';
+import { FAWN_CARD_MS, HartShow } from './boss/HartShow';
+import { IthmereShow } from './boss/IthmereShow';
 import { DreamShow } from './caldera/DreamShow';
 import { CALDERA_WATER, calderaPlace } from './caldera/look';
 import { buildBlobShadow } from './character/BlobShadow';
@@ -200,7 +206,13 @@ import { GalleryLabels } from './debug/GalleryLabels';
 import { Overlay } from './debug/Overlay';
 import { ResultsPanel } from './debug/ResultsPanel';
 import { Desk } from './desk/Desk';
-import { levelUpBurst, madeBurst, newSpeciesBurst, specialBurst } from './effects/bursts';
+import {
+  levelUpBurst,
+  madeBurst,
+  newSpeciesBurst,
+  specialBurst,
+  toldBurst,
+} from './effects/bursts';
 import { GearSparks, ROD_SPARKS_FROM, rodEffectOf } from './effects/GearEffects';
 import { Sparks } from './effects/Sparks';
 import { Splashes } from './effects/Splashes';
@@ -227,6 +239,7 @@ import { PortraitShelf } from './fish/PortraitShelf';
 import { StandBy } from './fish/StandBy';
 import { type Rgb, silhouette } from './fish/sprite';
 import { auraOf, shineAt, sparkColors } from './fish/variant';
+import { wonderOf } from './fish/wonder';
 import { AimMark } from './fishing/AimMark';
 import { bitePull, biteSplash, fightPull, nibblePull } from './fishing/bobberMotion';
 import { FishingLoop } from './fishing/FishingLoop';
@@ -269,6 +282,8 @@ import { reportPageErrors } from './online/errorReports';
 import { turnBetween } from './online/Glide';
 import { OtherPlayers } from './online/OtherPlayers';
 import { Passers } from './passers/Passers';
+import { PostSide } from './post/PostSide';
+import { waitingWords } from './post/words';
 import {
   chooseQuality,
   extraLights,
@@ -342,6 +357,7 @@ import { LookMaker, lowerFirst } from './ui/LookMaker';
 import { NoticePanel } from './ui/NoticePanel';
 import { isRelic, stockList } from './ui/pouchWords';
 import { goalWords, QuestPanel } from './ui/QuestPanel';
+import { aOrAn, RAINBOW, RARITY_COLORS, rarityNamed, rarityOfFish } from './ui/rarity';
 import { SampleMenu } from './ui/SampleMenu';
 import { placesAhead, raftsAhead, SeaMarks, walkerAhead } from './ui/SeaMarks';
 import { type QualityChoice, SettingsPanel } from './ui/SettingsPanel';
@@ -501,6 +517,9 @@ const SMALLEST_SHOWN = 0.8;
 const MOVE_EVERY = 0.1;
 /** Seconds a special fish is held up before its card comes over the picture. */
 const CARD_WAITS = 1.5;
+/** The same for one fish: none for a plain one, and longer for the rarest of all. */
+const aloneFor = (fishId: string, variant: FishVariant): number =>
+  wonderOf(fishId)?.wonder.alone ?? (isSpecial(variant) ? CARD_WAITS : 0);
 /** How far the page's clock may drift from the room's before it is set right, in game hours. */
 const CLOCK_DRIFT = 0.05;
 /** How quickly the character's feet settle onto a step, per second. */
@@ -886,13 +905,19 @@ async function start(): Promise<void> {
       levelUp: (x, y, z) => levelUpBurst(sparks, x, y, z),
       special: (x, y, z, colors, big) => specialBurst(sparks, x, y, z, colors, big),
       auras,
-      news: (id, words) => chatPanel.news(words, id),
+      news: (id, words, about) => chatPanel.news(words, id, about),
+      wonder: (id, rarity, name, whose) => {
+        if (!chatPanel.isMuted(id)) wonderBanner(rarity, name, whose);
+      },
       groundAt: (x, feet, z) =>
         isIndoors(z) ? 0 : (planks?.heightAt(x, z, waysNow) ?? footing?.heightAt(x, feet, z)),
       highestAt: (x, _feet, z) =>
         isIndoors(z) ? 0 : (planks?.heightAt(x, z, waysNow) ?? footing?.topAt(x, z)),
-      sound: (name, x, z, size) =>
-        sound.playAt(name === 'plunk' && isLava(x, z) ? 'sizzle' : name, x, z, { size }),
+      sound: (name, x, z, size, note) =>
+        sound.playAt(name === 'plunk' && isLava(x, z) ? 'sizzle' : name, x, z, {
+          size,
+          ...(note !== undefined && { note }),
+        }),
       deckAt: (ownerId, x, z, way, out) => boats.deckAt(ownerId, x, z, way, out),
       bobberAt: (aboard, spot) => {
         const under = boats.carrierOf(aboard);
@@ -948,31 +973,6 @@ async function start(): Promise<void> {
   /** When the spirit bell was last rung, and what comes of it. */
   const bell = new BellWatch(BELL);
   const bellCount = new BellCount(BELL.rings);
-  /** Ithmere, its lair, and the player's own line on it. The gallery has none. */
-  const bossShow = world
-    ? new BossShow({
-        models,
-        splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
-        ripple: (x, z) => ripple(x, z),
-        spark: (spark) => sparks.add(spark),
-        playAt: (effect, x, z) => sound.playAt(effect, x, z),
-        play: (effect) => sound.play(effect),
-        feel: () => feel,
-        ask: (request) => link.askBoss(request),
-        throwLine: (x, z) => {
-          greatHook = bossHook;
-          throwAtGreat(x, z);
-        },
-        bringIn: () => bossLineIn(),
-        say: (words, lasts) => say(words, lasts),
-        news: (words) => chatPanel.news(words),
-        announce: (heading, title, lines) =>
-          banner.announce(heading, title, lines, () => sound.play('page')),
-        face: (way) => rig.turnClearOf(way),
-        hasLight: () => SEA.mists.every((mist) => hasLight(mist)),
-      })
-    : undefined;
-  if (bossShow) scene.add(bossShow.group);
   /** The great fish that come by, and the player's own line on one. The gallery has none. */
   const hunts = world
     ? new HuntsShow({
@@ -1050,10 +1050,6 @@ async function start(): Promise<void> {
   if (arches) scene.add(arches.group);
   const ARCHES_AT = SEA.places.find(({ id }) => id === ARCHES.place) ?? { x: 0, z: 0 };
   document.body.append(bellCount.element);
-  if (bossShow) {
-    const { top, line: bar, stir, heads } = bossShow.hud;
-    document.body.append(heads, top, bar, stir);
-  }
   if (fen && bank) scene.add(fen.group, fen.lamplight, bank.group);
   /** The clock of Stopclock and the scales of the Weighhouse, as they stand for this player. */
   const works = new WorksDesk({
@@ -1242,6 +1238,42 @@ async function start(): Promise<void> {
     isles?.group.add(frost.group);
     document.body.append(frost.meter);
   }
+  /** What a great boss asks of the page, but for the channel it speaks on. */
+  const bossHooks: Omit<BossHooks, 'ask'> = {
+    models,
+    splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
+    ripple: (x, z) => ripple(x, z),
+    spark: (spark) => sparks.add(spark),
+    playAt: (effect, x, z) => sound.playAt(effect, x, z),
+    play: (effect) => sound.play(effect),
+    feel: () => feel,
+    throwLine: (x, z) => {
+      greatHook = bossHook;
+      throwAtGreat(x, z);
+    },
+    bringIn: () => bossLineIn(),
+    say: (words, lasts) => say(words, lasts),
+    news: (words) => chatPanel.news(words),
+    announce: (heading, title, lines) =>
+      banner.announce(heading, title, lines, () => sound.play('page')),
+    face: (way) => rig.turnClearOf(way),
+    hasLight: () => SEA.mists.every((mist) => hasLight(mist)),
+  };
+  /** Ithmere and Orrowen, and the player's own line on either. The gallery has none. */
+  const bossShow =
+    world && frost
+      ? new BossShows(
+          new IthmereShow({ ...bossHooks, ask: (request) => link.askBoss(request) }),
+          new HartShow(
+            { ...bossHooks, ask: (request) => link.askBoss(request, 'hart') },
+            frost.ice.seenAt(),
+          ),
+        )
+      : undefined;
+  if (bossShow) {
+    scene.add(bossShow.group);
+    bossShow.mount();
+  }
   /** The ship that hangs over Lashings, and whatever else moves there. */
   const lashShow = world
     ? new LashShow(models, sparks, {
@@ -1332,7 +1364,8 @@ async function start(): Promise<void> {
   const hud = new FishingHud();
   hud.steady = settings.lessFlashing;
   hud.dress.plain = !settings.rodBar;
-  for (const one of [bossShow?.hud, hunts?.hud]) if (one) one.dress = hud.dress;
+  const fightHuds = [...(bossShow?.all ?? []).map((one) => one.hud), ...(hunts ? [hunts.hud] : [])];
+  for (const one of fightHuds) one.dress = hud.dress;
   const bannerElement = document.getElementById('level-banner');
   if (!bannerElement) throw new Error('Missing #level-banner element');
   const flashElement = document.getElementById('flash') ?? undefined;
@@ -1531,7 +1564,7 @@ async function start(): Promise<void> {
       window.devicePixelRatio,
     );
     menu.setScreen(window.innerWidth, window.innerHeight, window.devicePixelRatio);
-    for (const one of [bossShow?.hud, hunts?.hud]) {
+    for (const one of [bossShow, hunts?.hud]) {
       one?.setScreen(
         window.innerWidth,
         chooseInterfacePixel(window.devicePixelRatio),
@@ -1561,7 +1594,7 @@ async function start(): Promise<void> {
     blobShadow,
     ...(fen?.unmirrored ?? []),
     ...(skyglass?.unmirrored ?? []),
-    ...(bossShow ? [bossShow.marks.group, bossShow.lair.group] : []),
+    ...(bossShow?.unmirrored ?? []),
     ...(bank ? [bank.group] : []),
   );
   pipeline.reflection.shadows.push(sun.light.shadow);
@@ -1968,7 +2001,7 @@ async function start(): Promise<void> {
     shown?.dispose();
     shown = new FishModel(design, variant);
     portraits.setFish(shown);
-    const aura = auraOf(variant);
+    const aura = auraOf(variant, wonderOf(design.id)?.wonder);
     card.show(design.name, rarityName(design.id), variant, details, stamp, aura, also);
     for (const words of broughtDue.splice(0)) card.bring(words);
   };
@@ -1977,7 +2010,10 @@ async function start(): Promise<void> {
     held = undefined;
   };
   /** The player holds a fish over their head, as everyone else sees it. Takes the model over. */
-  const holdUp = (model: FishModel, lasting = holdSeconds(model.variant)): void => {
+  const holdUp = (
+    model: FishModel,
+    lasting = holdSeconds(model.design.id, model.variant),
+  ): void => {
     putAway();
     auras.group.add(model.root);
     held = new HeldFish(model, auras);
@@ -2070,7 +2106,7 @@ async function start(): Promise<void> {
     ask: (request) => link.askBoat(request),
     sea: new SeaMap(SEA_MAP, walk ?? new WalkMap(SEA_MAP)),
     mists: crewMists,
-    letIn: (ownerId) => boats.letIn(ownerId) || bossShow?.awake !== undefined,
+    letIn: (ownerId) => boats.letIn(ownerId) || bossShow?.ithmere.awake !== undefined,
     turnedBack: (mist) => {
       const [first, later] = mist.turned;
       say(readStored(TURNED_STORE) ? later : first);
@@ -2787,6 +2823,7 @@ async function start(): Promise<void> {
     const was = guideStep(GUIDE, guideAt);
     guideAt = step;
     questsDue = true;
+    post.told();
     // Finished just now, rather than long ago or by skipping: say so.
     if (was && !guideStep(GUIDE, step) && !guideSkipped && guideRod) {
       guideSaysUntil = seconds + GUIDE_SAYS_SECONDS;
@@ -3044,7 +3081,45 @@ async function start(): Promise<void> {
   const unfollowRecipe = (): void => {
     if (bagPanel.view?.recipe) link.askBench({ type: 'follow', recipeId: null });
   };
+  /** The mailboxes and the boards of jobs in the large towns, and the favours people ask. */
+  const post = new PostSide({
+    askJobs: (request) => link.askJobs(request),
+    askPost: (request) => link.askPost(request),
+    level: () => shownLevel ?? 1,
+    coins: () => bagPanel.view?.coins ?? 0,
+    name: () => myName,
+    picture: (present) => {
+      if (present.give !== 'fish') return 'id' in present ? smallIcon(present.id, 3) : undefined;
+      const { id, shiny, blessed, coat } = present;
+      const variant = {
+        ...(shiny && { shiny }),
+        ...(blessed && { blessed }),
+        ...(coat && { coat }),
+      };
+      return fishPicture(id, variant);
+    },
+    mayOpen: () => {
+      if (loop.busy) return false;
+      loop.walk();
+      shutPanels();
+      return true;
+    },
+    say: (words) => say(words, HELM_NOTE_SECONDS),
+    sound: (name) => sound.play(name === 'coins' ? 'coin' : name),
+    waits: (count) => {
+      // The guide comes first: a new player has enough to look at until then.
+      topBar.post(count > 0 && !guided() ? waitingWords(count) : undefined);
+    },
+    changed: () => questPanel.refresh(),
+  });
+  if (world) {
+    post.raise(models);
+    scene.add(post.flags);
+  }
+  document.body.append(post.post.element, post.jobs.element);
   const questPanel = new QuestPanel({
+    jobs: (dropping) => post.rows(dropping),
+    dropJob: ({ town, day, slot }) => link.askJobs({ type: 'drop', town, day, slot }),
     log: questLog,
     people: questPeople,
     prizeThing: questThing,
@@ -3180,7 +3255,7 @@ async function start(): Promise<void> {
     const open = openWays(SEA_MAP.ways, {
       bell: bell.holds(seconds),
       breath: ledgesHold(BREATH, sky.hour),
-      awake: bossShow?.opensGate,
+      awake: bossShow?.ithmere.opensGate,
       quests: questLog.done().map(({ id }) => id),
       puzzles: questLog.solved(),
     });
@@ -3570,6 +3645,8 @@ async function start(): Promise<void> {
       bagPanel,
       bookPanel,
       questPanel,
+      post.post,
+      post.jobs,
       chartPanel,
       benchPanel,
       trapDesk.panel,
@@ -3613,6 +3690,8 @@ async function start(): Promise<void> {
       swapPanel,
       bookPanel,
       questPanel,
+      post.post,
+      post.jobs,
       chartPanel,
       chatPanel,
       noticePanel,
@@ -3966,6 +4045,7 @@ async function start(): Promise<void> {
       },
     },
     ...works.uses,
+    ...post.uses,
     {
       // Only the anvil that the lullaby comes to next, and only while the giant stirs.
       label: 'Strike the anvil',
@@ -4662,7 +4742,8 @@ async function start(): Promise<void> {
     const isIndoor = isIndoors(z);
     const isFighting = bossShow?.isFighting === true;
     // In the Fen its bell and whoever wakes there may ask for the player at any moment.
-    const isCalled = fenShare(x, z) > 0 && (bell.holds(seconds) || bossShow?.awake !== undefined);
+    const isCalled =
+      fenShare(x, z) > 0 && (bell.holds(seconds) || bossShow?.ithmere.awake !== undefined);
     const hasFish = shown || held || cardDue || landed || card.visible;
     views.update({
       seconds,
@@ -4707,6 +4788,7 @@ async function start(): Promise<void> {
         !social.card.isOpen &&
         !fade.classList.contains('dark') &&
         !panelIsOpen(),
+      isGrand: bossShow?.hart.isGrand === true,
     });
   };
   const roomEvents: RoomEvents = {
@@ -4955,6 +5037,8 @@ async function start(): Promise<void> {
       say(doneWords(message.task, message.done, message.prize), HELM_NOTE_SECONDS);
       sound.play(message.prize?.card ? 'stamp' : 'questStep');
     },
+    jobs: (message) => post.hearJobs(message),
+    post: (message) => post.hearPost(message),
     shrine: (message) => {
       shrinePanel.hear(message);
       if (message.type === 'granted') {
@@ -4970,7 +5054,8 @@ async function start(): Promise<void> {
         sound.play('spiritToll');
       }
     },
-    boss: (message) => bossShow?.receive(message),
+    boss: (message) => bossShow?.hear('ithmere', message),
+    hart: (message) => bossShow?.hear('hart', message),
     hunt: (message) => hunts?.receive(message),
     bell: (message) => {
       if (message.type === 'rung') bell.rung(message.ago, seconds);
@@ -5057,7 +5142,8 @@ async function start(): Promise<void> {
         case 'earned':
           earnedDue.push(...message.things);
           // What a catch earned waits for its fish to be shown, and what a chest held for its lid.
-          if (!loop.busy && !cardDue && !chestHolds) markEarned();
+          // Nor while the fish that earned it is still coming in: it is not seen yet.
+          if (!loop.busy && !landed && !cardDue && !chestHolds) markEarned();
           break;
         case 'refused':
           bagPanel.refused(message.problem);
@@ -5206,7 +5292,7 @@ async function start(): Promise<void> {
   /** Every fish of an area caught: a banner and a fanfare. What it earns has a banner of its own. */
   const markPage = (area: AreaId): void => {
     const place = AREAS.find((entry) => entry.id === area);
-    const count = FISH.filter((fish) => fish.area === area).length;
+    const count = pageOf(FISH, area).length;
     banner.announce(
       'Page finished',
       place?.name ?? 'A page of the book',
@@ -5228,26 +5314,38 @@ async function start(): Promise<void> {
     feel.shake(1, 0.2);
     if (tier !== undefined && tier >= BOOK.title) feel.flash('gold');
   };
+  /** The whole sea is told of one of the very rarest: what it is, and whose. */
+  const wonderBanner = (rarity: string, name: string, whose: string): void =>
+    banner.announce(`${rarity} fish`, name, [whose], undefined, rarityNamed(rarity));
   /**
    * A special fish revealed: light in its colours over the player and a sound
    * of its own. A Shiny, a Blessed or the rarest coat also holds the picture
    * for a moment, jolts it and flashes, and is news in chat.
    */
   const markSpecial = (fishId: string, variant: FishVariant): void => {
-    const colors = sparkColors(variant);
+    const rarest = wonderOf(fishId);
+    const colors = sparkColors(variant, rarest?.wonder);
     if (!colors) return;
-    const big = isNews(variant, VARIANTS);
+    const big = isNews(variant, VARIANTS, rarest?.rarity);
     const { x, y, z } = player.position;
     specialBurst(sparks, x, y, z, colors, big);
-    sound.play(big ? 'special' : 'coat');
-    feel.freeze(big ? 0.18 : 0.1);
+    // One of the rarest has a sound that nothing else makes, whatever it wears.
+    const note = toldNote(rarest?.rarity);
+    if (note === undefined) sound.play(big ? 'special' : 'coat');
+    else sound.play('wonder', { note });
+    feel.freeze(rarest ? 0.3 : big ? 0.18 : 0.1);
     if (!settings.lessFlashing) {
       feel.shake(big ? 2 : 1, big ? 0.35 : 0.2);
       if (big) feel.flash(variant.blessed ? 'gold' : 'light');
     }
     if (big) {
       const name = fishName({ ...variant, fishId }, { fish: FISH, variants: VARIANTS });
-      chatPanel.news(`You caught a ${name}`);
+      chatPanel.news(`You caught ${aOrAn(name)}`, undefined, { name, tier: rarityOfFish(fishId) });
+      // With the card, for on a phone it would lie over the fish that is held up.
+      if (rarest?.wonder.banner) {
+        const { alone } = rarest.wonder;
+        setTimeout(() => wonderBanner(rarest.name, name, 'You have it.'), alone * 1000);
+      }
     }
   };
   const say = (words: string, lasts = NOTE_SECONDS): void => {
@@ -5282,7 +5380,8 @@ async function start(): Promise<void> {
       if (fish.pageDone) markPage(species.area);
       markEarned();
     };
-    if (isSpecial(variant)) cardDue = { after: CARD_WAITS, reveal };
+    const alone = aloneFor(design.id, variant);
+    if (alone > 0) cardDue = { after: alone, reveal };
     else reveal();
   };
 
@@ -5348,9 +5447,17 @@ async function start(): Promise<void> {
         sound.play('nibble');
         ripple(line.bobberPosition.x, line.bobberPosition.z);
       },
-      bite: (tell) => {
+      bite: (tell, rarity) => {
         biteAt = seconds;
         sound.play('bite', { size: tell.splash });
+        const note = toldNote(rarity);
+        if (rarity && note !== undefined) {
+          sound.play('biteTold', { note });
+          const { x, y, z } = line.bobberPosition;
+          const inks = rarity === 'prismatic' ? RAINBOW : [RARITY_COLORS[rarity]];
+          const colors = inks.map((ink) => Number.parseInt(ink.slice(1), 16));
+          toldBurst(sparks, x, Math.max(0, y), z, colors, note + 1);
+        }
         const { droplets, power, rings } = biteSplash(tell.splash);
         splashes.burst(line.bobberPosition.x, line.bobberPosition.z, droplets, power);
         for (let i = 0; i < rings; i++) ringsDue.push(seconds + i * 0.2);
@@ -5403,7 +5510,7 @@ async function start(): Promise<void> {
           character.setRod(rodId);
           hud.dress.wear(rodId);
         }
-        topBar.rod(rodName);
+        topBar.rod(rodName, loop.rodId);
         bagPanel.refresh();
         if (standing) {
           // A new level, but not the standing that comes on joining. It is
@@ -5435,7 +5542,8 @@ async function start(): Promise<void> {
   link.onMessage = (message) => {
     if (message.type === 'great') {
       // First they see how it ends: its card would lie over all of it.
-      setTimeout(() => takeGreat(message.fish, message.standing), GREAT_CARD_MS);
+      const wait = message.fish.fishId === ORROWEN.fish ? FAWN_CARD_MS : GREAT_CARD_MS;
+      setTimeout(() => takeGreat(message.fish, message.standing), wait);
       return;
     }
     loop.receive(message);
@@ -5499,6 +5607,7 @@ async function start(): Promise<void> {
       placeTest,
       quests: questLog,
       questPanel,
+      post,
       questThings,
       benchPanel,
       traps: trapDesk,
@@ -5626,7 +5735,8 @@ async function start(): Promise<void> {
       markEarned();
     };
     // A special fish is seen over the player's head first: on a phone the card covers them.
-    if (isSpecial(variant)) cardDue = { after: CARD_WAITS, reveal };
+    const alone = aloneFor(design.id, variant);
+    if (alone > 0) cardDue = { after: alone, reveal };
     else reveal();
   };
 
@@ -5842,7 +5952,7 @@ async function start(): Promise<void> {
       reelSound = progress >= lastProgress ? 'fast' : 'slow';
     }
     lastProgress = progress ?? 0;
-    const onBoss = bossShow?.line.picture() ?? hunts?.line.picture();
+    const onBoss = bossShow?.picture() ?? hunts?.line.picture();
     if (onBoss) reelSound = onBoss.inside ? 'fast' : 'slow';
     sound.reel(reelSound);
     // The next rod the player owns.
@@ -5985,6 +6095,7 @@ async function start(): Promise<void> {
         box.left + (markPoint.x * 0.5 + 0.5) * box.width,
         box.top + (0.5 - markPoint.y * 0.5) * box.height,
         over !== undefined && isLava(line.bobberPosition.x, line.bobberPosition.z),
+        loop.told,
       );
     } else if (birds.shine) {
       const { x, y, z, since } = birds.shine;
@@ -6077,7 +6188,9 @@ async function start(): Promise<void> {
       const toX = fromX + move.x * stride;
       const toZ = fromZ + move.z * stride;
       const floorPlan = inHall ? indoors?.walk : walkNow();
-      const to = floorPlan?.step(fromX, fromZ, toX, toZ) ?? { x: toX, z: toZ };
+      const walked = floorPlan?.step(fromX, fromZ, toX, toZ) ?? { x: toX, z: toZ };
+      // On the lake there may be less floor than there was.
+      const to = inHall ? walked : (bossShow?.hart.steps({ x: fromX, z: fromZ }, walked) ?? walked);
       player.position.x = to.x;
       player.position.z = to.z;
       // Legs move as far as the player really went, so they stop against a wall.
@@ -6320,7 +6433,8 @@ async function start(): Promise<void> {
       ? HOUR_BELOW
       : placeTest?.isOn
         ? 12
-        : works.skyHour(sky.hour, player.position.x, player.position.z, delta);
+        : (bossShow?.hart.skyHour(sky.hour) ??
+          works.skyHour(sky.hour, player.position.x, player.position.z, delta));
     if (!inHall) weatherShow.group.visible = !below && !placeTest?.isOn;
     insides?.update(delta, seconds, player.position);
     cups?.update(seconds, player.position);
@@ -6357,7 +6471,7 @@ async function start(): Promise<void> {
       pipeline.setEffects(pipeline.glow, rainbowSeen || QUALITY[quality].lightShafts);
     }
     const fenPlace = inHall ? undefined : fen?.look(sky.hour, player.position.x, player.position.z);
-    if (fenPlace && bossShow) fenPlace.look = bossShow.tint(fenPlace.look);
+    if (fenPlace && bossShow) fenPlace.look = bossShow.tintFen(fenPlace.look);
     const emberPlace = inHall
       ? undefined
       : calderaPlace(sky.hour, player.position.x, player.position.z);
@@ -6366,7 +6480,14 @@ async function start(): Promise<void> {
     const frostPlace =
       inHall || !frost
         ? undefined
-        : reachPlace(sky.hour, player.position.x, player.position.z, frost.whiteness, frost.light);
+        : reachPlace(
+            bossShow?.hart.skyHour(sky.hour) ?? sky.hour,
+            player.position.x,
+            player.position.z,
+            frost.whiteness,
+            frost.light,
+          );
+    if (frostPlace && bossShow) frostPlace.look = bossShow.tintReach(frostPlace.look);
     const { x: hereX, z: hereZ } = player.position;
     const leafPlace =
       inHall || !swelter
@@ -6448,6 +6569,7 @@ async function start(): Promise<void> {
       top: topBar.bottom,
       covered: panelOpen,
       touch: touch.visible,
+      taken: bossShow?.hart.warms === true,
     });
     swelter?.update({
       delta,
@@ -6612,6 +6734,7 @@ async function start(): Promise<void> {
       rig.camera,
       pipeline.canvas,
     );
+    post.update(player.position);
     questThings?.update(drawnDelta, seconds, player.position, questLights);
     const sailed = crew.atHelm ? boats.of(link.id ?? '') : undefined;
     arches?.update(
@@ -6962,9 +7085,8 @@ async function start(): Promise<void> {
       !views.landing.going,
     );
     if (bossShow) {
-      bossShow.serpent.headAt(bossHook);
-      bossHook.y -= 1.6;
-      bossShow.update(island?.boss, {
+      bossShow.hook(bossHook);
+      bossShow.update(island?.boss, island?.hart, {
         now: frameNow,
         delta: drawnDelta,
         player: player.position,
@@ -6972,13 +7094,15 @@ async function start(): Promise<void> {
         holding: actionHeld,
         gateOpen: openWays(SEA_MAP.ways, {
           bell: false,
-          awake: bossShow.opensGate,
+          awake: bossShow.ithmere.opensGate,
           quests: questLog.done().map(({ id }) => id),
           puzzles: [],
         }).includes('fen-gate'),
         camera: rig.camera,
         canvas: pipeline.canvas,
+        facing,
         top: topBar.bottom,
+        under: frost && !frost.meter.hidden ? frost.meter.offsetHeight + 4 : 0,
         touch: touch.visible,
         calm: settings.lessFlashing,
         ownId: link.id,

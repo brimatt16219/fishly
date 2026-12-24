@@ -211,7 +211,7 @@ export class SettingsPanel extends GameWindow {
     const motion = document.createElement('h2');
     motion.textContent = 'Motion and light';
     const calm = document.createElement('p');
-    calm.className = 'about';
+    calm.className = 'hint';
     calm.textContent = CALM_WORDS;
     const rows = [
       tell,

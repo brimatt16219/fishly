@@ -1839,7 +1839,7 @@ async function landFish(
 }
 
 /** Takes fish out of a player's bag for somebody. Refuses any that is not there to give. */
-async function handOver(
+export async function handOver(
   tx: Transaction,
   playerId: string,
   itemIds: readonly string[],
@@ -1914,7 +1914,7 @@ async function metHunt(
   }
 }
 
-async function payOut(
+export async function payOut(
   tx: Transaction,
   playerId: string,
   { coins, xp, bait: pieces, rod, stock: things }: Pay,

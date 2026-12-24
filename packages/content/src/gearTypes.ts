@@ -50,6 +50,8 @@ export interface GearGives {
   frost?: { area: AreaId; coat: string; seconds: number; melts: number; quick: number };
   /** The hole a player fishes through in the Rime Lake never skins over. */
   keepsHole?: true;
+  /** Seconds the bar stands still on the reel after the hand lets go, before it begins to fall. */
+  stands?: number;
   /** Seconds a fish lies still when the fight begins. */
   nap?: number;
   /** Nearer to the top of its weight. Over 1 is heavier. */
@@ -102,6 +104,8 @@ export interface Part {
   area: AreaId;
   /** Coins one of it counts as in a trade (3.14). Nobody ever pays it. 0 for a boss's, which is never traded. */
   worth: number;
+  /** Something nobody would miss. Its tier is Trash, and no prize or chest ever gives it. */
+  junk?: true;
   from:
     | ({ by: 'area' } & Drop)
     /** Only beside these fish, and `every` counts only them. */

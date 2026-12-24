@@ -3,6 +3,7 @@ import * as THREE from 'three/webgpu';
 import type { HeldAura, WorldAuras } from '../aura/WorldAuras';
 import type { FishModel } from './FishModel';
 import { auraOf, shineAt } from './variant';
+import { wonderOf } from './wonder';
 
 /** How high over a player's feet a fish is held up. */
 const SHOWN_HEIGHT = 2.6;
@@ -50,9 +51,10 @@ const HOOK_GAP = 0.05;
 const PLAIN_SECONDS = 4;
 const SPECIAL_SECONDS = 7;
 
-/** How long a fish is held up for everyone to see. */
-export function holdSeconds(variant: FishVariant): number {
-  return isSpecial(variant) ? SPECIAL_SECONDS : PLAIN_SECONDS;
+/** How long a fish is held up for everyone to see: the rarer, the longer. */
+export function holdSeconds(fishId: string, variant: FishVariant): number {
+  const { held = 0 } = wonderOf(fishId)?.wonder ?? {};
+  return Math.max(held, isSpecial(variant) ? SPECIAL_SECONDS : PLAIN_SECONDS);
 }
 
 /**
@@ -80,7 +82,7 @@ export class HeldFish {
     this.behind = -centre.z * root.scale.x;
     this.over = centre.y * root.scale.x;
     this.height = Math.max(SHOWN_HEIGHT, OVER_HEAD + (size.y / 2) * root.scale.x);
-    const aura = auraOf(variant);
+    const aura = auraOf(variant, wonderOf(model.design.id)?.wonder);
     this.aura = aura && auras.add(aura, model.sideView(), root.scale.x);
   }
 

@@ -173,6 +173,8 @@ Proposed numbers for the cast and the bite, first-pass and to be tuned by the ow
 - A cast lands 2.5 metres away with no charge and 9 metres at full charge, which takes 1 second of holding. The bobber is in the air for 0.6 seconds.
 - A wait has up to 2 nibbles, each somewhere between a fifth and four fifths of the way through it, and at least 2 seconds apart and from the bite.
 - The player has 1.5 seconds to press at the bite. The server allows a quarter of a second more for the message to arrive.
+- **Rarity at the bite (built, task 5.93).** From Rare up the mark over the bobber stands in the rarity's colour under a sign of its own shape, a few sparks of that colour go up, and a sound says the same: one more rising note for each rarity up to Mythic, and for the four past it a thing that nothing else in the game sounds like. The sign never blinks, and with a steady mark nothing does. Others see only the splash.
+- **A fish let go makes the next one come later,** by what is left of nine seconds since its bite, whether it was missed, walked away from or hooked and dropped; whoever fought it out waits no longer. Without that, leaving every plain fish alone would bring up to a third more coins an hour from the Fen on (proposed; `pnpm choosy`).
 - The splash has three sizes: under 400 grams, up to 3 kilograms, and heavier.
 - Walking away calls off a cast or a wait. It does not let go of a fish that has bitten.
 
@@ -285,7 +287,22 @@ Experts should be able to name the fish from its movement before the reveal. The
 
 ### Rarity
 
-**Ten tiers for fish, and tiers for things (decided 2026-12-23, task 5.113).** Above Mythic come **Exotic** with a black aura, **Prismatic** with a rainbow one, **Secret** and **Divine.** Rods, bait, bobbers, crafting parts, charms, boats, looks and decorations have the same tiers and colours, with **Trash** below Common for things alone; a fish is never trash. No fish that exists changes its tier or price. What stands below of six rarities is how it is until then.
+**Ten tiers for fish, and tiers for things (decided 2026-12-23, task 5.113).** Above Mythic come **Exotic** with a black aura, **Prismatic** with a rainbow one, **Secret** and **Divine.** Rods, bait, bobbers, crafting parts, charms, boats, looks and decorations have the same tiers and colours, with **Trash** below Common for things alone; a fish is never trash. No fish that exists changes its tier or price.
+
+**Built (task 5.113; the numbers are proposed): the four past Mythic are wonders.** Luck alone brings one, and nobody needs one: a wonder stands under its page in the book and is not counted on it, and no page, prize, rod, errand, part or weekly job may ask for one (the content check refuses it). It comes only to a line in a hand, never into a trap, a net or a bird, no outline is ever its own, and its chance is taken from the Common fish of the one water it lives in, so that no other fish is a hair rarer for it. In a hall it earns what a Mythic does.
+
+| Wonder              | Tier      | Where                                     | Weight, kg | Worth, about | Prefers          |
+| ------------------- | --------- | ----------------------------------------- | ---------- | ------------ | ---------------- |
+| Blackdamp           | Exotic    | Warm Shore and Slowfire, Emberjaw Caldera | 40 to 160  | 7,500        | Dusk, night      |
+| Sundog              | Prismatic | Under the Floes, Frostspire Reach         | 30 to 120  | 10,000       | Dawn, day; clear |
+| Last Ferry Home     | Secret    | The harbour of Lanternquay, for any rod   | 5 to 9.5   | 12,000       | Night            |
+| Undelivered Morning | Divine    | The melted sky, Frostspire Reach          | 60 to 240  | 25,000       | Night, dawn      |
+
+Each tier has an aura of its own whatever the fish wears: black with a thin cold rim that shows on a night sea, seven bands of colour that run outward, moonlight with signs in it and what the fish was a moment ago, and a sunrise. It is held up for 8 to 12 seconds, two to three of them before its card, has a sound that nothing else makes and is told in chat; a Secret or a Divine one also puts a banner before the whole sea. A fish may carry one true fact (`fact`), told in the book once it is caught.
+
+**Built (task 5.113): the tier of a thing follows from the climb, and nobody writes one down** (`packages/content/src/tiers.ts`). The eight areas have the first eight tiers, from Common at Lanternquay to Prismatic in the Godsdeep, and a thing has the tier of where on that climb somebody comes by it: by its level, or, for what is only looks, by when a tenth of all the coins earned so far would pay for it, or by what earns it, in hours of fishing. What is seldom found, comes by luck or is won from a boss stands a step or two higher. Rods, bait, bobbers, charms, parts, relics, boats, bags, traps, nets, decorations and every style of a look have one. The name of a thing stands in its tier's colour with its mark in the bag, the shops, at the bench, in trades, at the altar, the kiln, the wardrobe, in the hall, on the catch card, on the player panel and in chat. All eleven colours have a contrast of at least 4.5 on the panels, measured by a test. A tier changes nothing that a thing does.
+
+**Trash** is two new things, a Bent Hook and an Odd Boot, beside one fish in 30 at Lanternquay and out at sea. Neither is a prize or in a chest; the bench turns four hooks into five Silver Minnows and three boots into twenty Lugworms. Nothing that players own already became Trash.
 
 Split for one launch area of 17 species (it was 19 until the two trap creatures were dropped, 2026-12-22):
 
@@ -310,6 +327,10 @@ Proposed chance of each tier on a plain cast, and the most that luck can raise i
 | Epic      | 2.4%         | 6%             | 6                       |
 | Legendary | 0.5%         | 1.5%           | 15                      |
 | Mythic    | 0.1%         | 0.4%           | 40                      |
+| Exotic    | 1 in 4,000   | twice that     | 60                      |
+| Prismatic | 1 in 6,250   | twice that     | 80                      |
+| Secret    | 1 in 10,000  | twice that     | 100                     |
+| Divine    | 1 in 25,000  | twice that     | 150                     |
 
 When a water has no fish of a tier that the rod can hook, that tier's chance is shared among the rest. Lanternquay's base XP is 19, the open sea's 22, Coral Steps' 26 and Mistmere Fen's 28. A catch whose reel progress never drops pays one and a half times the XP.
 
@@ -822,6 +843,10 @@ Lessons kept from Fisch: natural variants stay modest and the strong ones belong
 | Epic      | 222 to 240 |
 | Legendary | 764 to 900 |
 | Mythic    | 5,000      |
+| Exotic    | 7,500      |
+| Prismatic | 10,000     |
+| Secret    | 12,000     |
+| Divine    | 25,000     |
 
 So a new water earns more only by holding more of the big, rare fish. How the later areas reach the coins an hour in section 7 under this rule is open until each is written: better rods, more casts an hour and more rare fish all count toward it.
 
@@ -870,16 +895,16 @@ The script also plays the fish that are written through the real catch rules, fo
 
 | Rod                           | XP a cast | Coins a cast | Landed | Clean | Casts an hour | XP an hour | Coins an hour |
 | ----------------------------- | --------- | ------------ | ------ | ----- | ------------- | ---------- | ------------- |
-| Driftwood Rod                 | 32.8      | 21.8         | 100%   | 78%   | 118           | 3,873      | 2,576         |
-| Driftwood Rod, all mastered   | 34.7      | 23.0         | 100%   | 96%   | 141           | 4,891      | 3,240         |
-| Quayside Rod                  | 34.3      | 23.4         | 100%   | 83%   | 127           | 4,346      | 2,961         |
-| Quayside Rod, all mastered    | 35.8      | 24.6         | 100%   | 96%   | 152           | 5,452      | 3,755         |
-| Lamplighter Rod               | 36.3      | 26.4         | 100%   | 87%   | 136           | 4,930      | 3,590         |
-| Lamplighter Rod, all mastered | 37.3      | 27.8         | 100%   | 96%   | 166           | 6,179      | 4,605         |
-| Stairwright Rod               | 37.8      | 28.2         | 100%   | 90%   | 147           | 5,547      | 4,137         |
-| Stairwright Rod, all mastered | 38.5      | 29.7         | 100%   | 96%   | 182           | 6,988      | 5,386         |
-| Reefheart Rod                 | 40.9      | 38.7         | 100%   | 93%   | 161           | 6,596      | 6,233         |
-| Reefheart Rod, all mastered   | 41.2      | 40.7         | 100%   | 96%   | 204           | 8,413      | 8,293         |
+| Driftwood Rod                 | 32.8      | 22.1         | 100%   | 78%   | 118           | 3,872      | 2,607         |
+| Driftwood Rod, all mastered   | 34.8      | 23.3         | 100%   | 96%   | 141           | 4,893      | 3,279         |
+| Quayside Rod                  | 34.3      | 23.7         | 100%   | 83%   | 127           | 4,343      | 2,997         |
+| Quayside Rod, all mastered    | 35.8      | 24.9         | 100%   | 96%   | 152           | 5,456      | 3,802         |
+| Lamplighter Rod               | 36.3      | 26.8         | 100%   | 87%   | 136           | 4,935      | 3,636         |
+| Lamplighter Rod, all mastered | 37.4      | 28.2         | 100%   | 96%   | 166           | 6,191      | 4,666         |
+| Stairwright Rod               | 37.9      | 28.6         | 100%   | 90%   | 147           | 5,559      | 4,193         |
+| Stairwright Rod, all mastered | 38.6      | 30.1         | 100%   | 96%   | 182           | 7,010      | 5,460         |
+| Reefheart Rod                 | 41.0      | 39.2         | 100%   | 93%   | 161           | 6,611      | 6,319         |
+| Reefheart Rod, all mastered   | 41.4      | 41.2         | 100%   | 96%   | 204           | 8,440      | 8,411         |
 
 For Coral Steps' 17, over its three waters:
 
@@ -966,24 +991,24 @@ Fisch's level 1,000 is estimated at hundreds of hours, so this is the same order
 
 | Rod                                  | XP a cast | Coins a cast | Landed | Clean | Casts an hour | XP an hour | Coins an hour |
 | ------------------------------------ | --------- | ------------ | ------ | ----- | ------------- | ---------- | ------------- |
-| Reefheart Rod (shore)                | 67.1      | 39.6         | 100%   | 75%   | 145           | 9,753      | 5,753         |
-| Reefheart Rod (shore), all mastered  | 70.9      | 41.8         | 100%   | 95%   | 194           | 13,790     | 8,135         |
-| Moonrake Rod (shore)                 | 79.8      | 51.6         | 100%   | 90%   | 163           | 12,976     | 8,395         |
-| Moonrake Rod (shore), all mastered   | 81.2      | 54.3         | 100%   | 98%   | 218           | 17,691     | 11,840        |
-| Toothpick Rod                        | 86.1      | 66.0         | 100%   | 96%   | 122           | 10,533     | 8,074         |
-| Toothpick Rod, all mastered          | 86.8      | 68.7         | 100%   | 100%  | 152           | 13,192     | 10,438        |
-| Quickmatch Rod (shore)               | 68.2      | 38.5         | 100%   | 62%   | 208           | 14,188     | 8,013         |
-| Quickmatch Rod (shore), all mastered | 73.8      | 40.7         | 100%   | 90%   | 327           | 24,109     | 13,294        |
-| Longstraw Rod (shore)                | 69.5      | 43.9         | 100%   | 55%   | 144           | 10,041     | 6,342         |
-| Longstraw Rod (shore), all mastered  | 75.9      | 46.5         | 100%   | 86%   | 193           | 14,623     | 8,957         |
-| Cradlerail Rod                       | 92.4      | 88.0         | 100%   | 96%   | 168           | 15,534     | 14,791        |
-| Cradlerail Rod, all mastered         | 93.0      | 91.8         | 100%   | 99%   | 227           | 21,094     | 20,807        |
-| Hundredheat Rod                      | 92.6      | 106.0        | 100%   | 95%   | 177           | 16,428     | 18,804        |
-| Hundredheat Rod, all mastered        | 93.4      | 110.7        | 100%   | 99%   | 245           | 22,871     | 27,098        |
-| Pothook Rod                          | 58.6      | 46.8         | 100%   | 46%   | 121           | 7,091      | 5,664         |
-| Pothook Rod, all mastered            | 67.2      | 48.9         | 100%   | 93%   | 159           | 10,700     | 7,784         |
-| Held Breath                          | 79.2      | 63.9         | 100%   | 75%   | 126           | 9,972      | 8,047         |
-| Held Breath, all mastered            | 83.5      | 66.7         | 100%   | 97%   | 160           | 13,360     | 10,672        |
+| Reefheart Rod (shore)                | 67.8      | 42.5         | 100%   | 75%   | 145           | 9,855      | 6,181         |
+| Reefheart Rod (shore), all mastered  | 71.5      | 44.9         | 100%   | 95%   | 194           | 13,894     | 8,729         |
+| Moonrake Rod (shore)                 | 80.6      | 55.3         | 100%   | 89%   | 162           | 13,074     | 8,970         |
+| Moonrake Rod (shore), all mastered   | 82.2      | 58.2         | 100%   | 97%   | 218           | 17,879     | 12,669        |
+| Toothpick Rod                        | 86.5      | 68.0         | 100%   | 95%   | 122           | 10,562     | 8,302         |
+| Toothpick Rod, all mastered          | 87.4      | 70.7         | 100%   | 100%  | 152           | 13,266     | 10,743        |
+| Quickmatch Rod (shore)               | 68.8      | 41.3         | 100%   | 62%   | 208           | 14,341     | 8,612         |
+| Quickmatch Rod (shore), all mastered | 74.3      | 43.7         | 100%   | 89%   | 327           | 24,265     | 14,269        |
+| Longstraw Rod (shore)                | 70.3      | 46.9         | 100%   | 56%   | 145           | 10,167     | 6,786         |
+| Longstraw Rod (shore), all mastered  | 76.3      | 49.6         | 100%   | 86%   | 193           | 14,698     | 9,562         |
+| Cradlerail Rod                       | 93.0      | 90.4         | 100%   | 96%   | 168           | 15,634     | 15,192        |
+| Cradlerail Rod, all mastered         | 93.7      | 94.3         | 100%   | 100%  | 226           | 21,222     | 21,365        |
+| Hundredheat Rod                      | 93.0      | 108.9        | 100%   | 94%   | 177           | 16,483     | 19,296        |
+| Hundredheat Rod, all mastered        | 94.0      | 113.8        | 100%   | 99%   | 245           | 22,990     | 27,828        |
+| Pothook Rod                          | 59.0      | 48.2         | 100%   | 47%   | 121           | 7,137      | 5,825         |
+| Pothook Rod, all mastered            | 67.5      | 50.3         | 100%   | 93%   | 159           | 10,743     | 8,005         |
+| Held Breath                          | 79.5      | 65.8         | 100%   | 74%   | 126           | 9,996      | 8,271         |
+| Held Breath, all mastered            | 84.0      | 68.6         | 100%   | 97%   | 160           | 13,438     | 10,980        |
 
 | Water        | Coins an hour | While he sighs |
 | ------------ | ------------- | -------------- |
@@ -1342,7 +1367,7 @@ The two dear ones were planned at 600,000 and 1,500,000 coins. By `pnpm economy`
 | Slowfrost Rod     | 1,600,000 | 78   | 230  | 33      | 32   | 120,000 kg | The main path; needs half of the page. In the waters of the Reach frost creeps over what one holds, and then it is Rimeclad for certain. One plain fish in ten is so anywhere |
 | Fortieth Step     | not sold  | 40   | 190  | 30      | 30   | 90,000 kg  | For one great fish: Giants 2.2 times as often, and all come heavier                                                                                                           |
 
-The Slowfrost rests on the reel more than any rod before it: with the stand-in players of `pnpm pacing` more than half of all fish are frozen over, which brings 32,500 coins an hour on the Reach, against the 30,000 planned. If players do it more often, the seconds in `gives.frost` are the number to raise.
+The Slowfrost rests on the reel more than any rod before it: with the stand-in players of `pnpm pacing` more than half of all fish are frozen over, which brings 32,900 coins an hour on the Reach, against the 30,000 planned. If players do it more often, the seconds in `gives.frost` are the number to raise.
 
 **For the owner to look at:** without the Slowfrost the Reach pays less than the Caldera does. With the Hundredheat Rod it brings about 11,000 coins and 15,000 XP an hour in all its waters alike, and about 9,300 to somebody who rubs and saws, where the same rod has some 18,000 in the Caldera, out of lava. So a player comes to the Reach for its page, its tales and its rod, and earns the 1,600,000 for it largely elsewhere. Prices follow rarity, not place, by an earlier decision, so this was left as it is. A sum of coins stuck to fish, as the gold out of lava is, would be the way to change it.
 
@@ -1476,6 +1501,13 @@ A player who has mastered all of Lanternquay's fish earns about a quarter more X
   - **Poses.** Some sit, lean, look down at their work or have their back turned, and three sleep at their hours until somebody talks to them. Nobody walks and nobody has moved.
   - **What is kept:** whom a player has talked to and on which day, and how many fish have got away, as one more line among their quests.
 - **Weekly pool.** A set of tasks that can be finished at any time during the week, with a few rerolls. There is no login streak and no daily reset, so missing a day costs nothing.
+- **Built (task 5.107): a mailbox in every large town,** in place of codes. **Decided:** letters and presents from the maker of the game, for events, gifts and apologies, kept until they are opened. Players do not write to each other. Built so: the same post waits in every mailbox; a flag stands up on each and an envelope shows on the player panel while something waits; a letter is opened at a mailbox and emptied there, once, all of it or nothing, with a line in the ledger for each thing, so that a full bag loses nothing. The owner writes with `pnpm post` (`docs/hosting.md`). One letter to everybody is one row, and a player has a row only for what they have opened. A new player finds one that says welcome, with ten worms and 60 coins. A postal cap comes only with a letter.
+- **Built (task 5.118.1): a board of odd jobs in every large town,** where one comes ashore. **Decided:** eight tags hang there, new ones each day (UTC) and the same for everybody; five may be in hand, with no clock on them; any board pays, in any town. Proposed, in `packages/content/src/jobTags.ts` and `jobs.ts`:
+  - 84 tags, twelve a town, each written by somebody of the town: fish from one water, of one kind, at night or cleanly landed; fish to bring or to show; something to take to a neighbour; a parcel for one of the three nearest towns; lamps, moths, traps, crates, cups, a lullaby.
+  - At least five of the eight can be done by whoever stands there, with the first rod and no boat. A tag that asks for more says for what, and cannot be taken. No board has two that one fish counts for twice, but for one water, one kind and one that is for the whole place.
+  - **A job pays a little more than fishing for the same time and no more:** 20% on top where one fishes for it and has the fish as well, 115% where it keeps one from fishing, and fish handed over as at a stall besides. `pnpm jobs` plays them. A job brings 73 coins and 102 XP on Lanternquay, 101 and 141 on Coral Steps, 83 and 122 at Lashings, and about 250 and 340 in the four others; all eight are about half an hour's work.
+  - The notice board on Lanternquay stays for reading, with the Tide Table of the week; the odd jobs hang apart from it, by the boat dock. From level 3. The quest book has them on a page of their own.
+- **Built (task 5.118.1): favours.** **Decided:** three small things a day from people one has met, and up to nine that wait, so that nobody loses anything by three days away. No streaks. Proposed: 39 of them in `favours.ts`, each a minute or two: wave to somebody, tell somebody something, stand by somebody and say nothing, two or three fish. They come once one knows three people, pay the moment they are done, and one may say no.
 - **Built (task 3.12): the Tide Table.** Numbers and jobs are proposals, in `packages/content/src/week.ts`.
   - **Nine jobs a week from level 13,** all there at once: three on the line, three about where and when, three of anything else, out of 29 kinds. Whatever the player does counts by itself, and a job pays the moment it is done. It hangs on the notice board and is a tab of the quest book.
   - **Three swaps** put another job of the same group in place of one that is not done.
@@ -1821,7 +1853,7 @@ Proposed (task 5.19): the first of the four late areas, and the example for the 
 | The Arm       | violet snow          | pale blue marrow      | Three shelves one climbs from side to side, his arm in three lengths, his sleeve, his watch and his scarf. Cold, grade 2                      |
 | The Hand      | ice as dark as night | gold                  | Always an hour after sunset. A pool of melted sky under bent fingers, and the lantern. Cold, grade 2                                          |
 
-**The deed that is only there: rub, look, saw, wait.** The lake is under snow. Whoever walks and rubs clears a window, which everybody sees, and which snows over after about three minutes. Under it swim outlines: slivers, broad ones, and now and then a pane that goes dark. One saws a hole near what one would like, in two seconds, and the light that falls through it draws what is nearest. A hole is good for six fish. Nobody can cast without one. No fish is rolled for an outline before the bite, so there is none to leak. In the middle of the lake lies something with antlers that never comes to a hole: Orrowen, the boss of task 5.20.
+**The deed that is only there: rub, look, saw, wait.** The lake is under snow. Whoever walks and rubs clears a window, which everybody sees, and which snows over after about three minutes. Under it swim outlines: slivers, broad ones, and now and then a pane that goes dark. One saws a hole near what one would like, in two seconds, and the light that falls through it draws what is nearest. A hole is good for six fish. Nobody can cast without one. No fish is rolled for an outline before the bite, so there is none to leak. In the middle of the lake lies something with antlers that never comes to a hole: Orrowen, the boss of the Reach (after Ithmere, under Bosses). While it is awake the middle of the lake is its own, and nobody fishes there as usual.
 
 **What everybody does together.** Every fish landed anywhere on him is a drop of oil in the lantern, from 140 for one player alone to 700 for a full sea. When it is full anybody may climb up and light it. For five minutes there are lights over all of him, the snow on the lake lets everything through, fish bite in 72% of the time, and the pool in his hand holds other fish.
 
@@ -2069,6 +2101,39 @@ Prices must be set against real income data. Fisch cut some of its equivalent pr
 - **Got away:** 900 coins and 900 XP. Only who pulled for 12 seconds or stood there for a minute is paid.
 
 **What a win gives (decided):** each player their own: mask shards every time, enough for Ithmere's rod after about 6 wins at most; its page in the book; a coat only it gives; an outfit piece for each mask; a statue for the aquarium; and a gold trophy for a win nearly unhurt.
+
+**Orrowen, the Hart Under the Ice (proposed; built as a first version in task 5.20; name proposed):** the boss of Frostspire Reach. It has the head of a stag, under antlers as wide as a house, and a body that goes on as a fish's does, with one warm light in its chest. **The fight is about the floor:** the enemy is under one's feet, and one opens the ice to get at it, then has it opened by the enemy, and at last has hardly any of it left.
+
+- **1. Under the Glass** (blue and hushed). A light and a long body pass under the floor, and the snow melts over it. Go to where its light lies still, saw a hole there in a second, and throw down it. Its tines stab up out of rounds, and out of a row of them. New on the bar is **rime:** over it the bar moves at a third of its speed.
+- **2. The Winter Wood** (violet, with white trees of antler). Some rounds leave a tree standing, and round a tree every hole freezes shut. It looks at somebody along a strip of light and charges through them: stand so that it runs its own trees down. Each opens a hole and costs it 5%. New on the bar is a **tine:** a point that stands in the track and breaks once the bar has leant on it for 0.6 seconds.
+- **3. The Thaw** (green, and black water with gold on it). It stands up through the middle. Plates of the floor crack and go under for 15 seconds, up to four in ten of them. What is left always hangs together, and nobody is ever on a piece with no way off. New on the bar is a **beat:** the whole track lights up, and whoever holds on just then loses grip.
+
+What else belongs to it:
+
+- **It is evening while it is up,** for whoever is in the fight, whatever the clock says, so that one sees by its light. The picture is the wide one of the boats.
+- **How it wakes:** light draws it. The meter, Light Under the Ice, needs 270 catches on the Reach for each player fishing there. Sixty squares of snow rubbed off the lake count as one catch, at most every 20 seconds, and lighting the lantern in the hand fills 15%. One player alone wakes it in about 100 minutes, five in 90 and twenty in 75. It takes no gifts at the shrine.
+- **The call** lasts four minutes, or 12 seconds once everybody on the server stands on the lake. As long as it is awake nobody needs a coat on the Shin Road or by the lake, so that whoever comes may stay, and the lake stays warm for two minutes after a fight.
+- **The entrance:** its light runs once round under the floor and takes the snow with it. Then antlers come through the ice as trees do, with a face under them that looks at everybody, and go down again.
+- **The end:** it is not killed. It gets dark, the lamps of everybody who fought go up into its antlers, it bows until its brow lies on the ice, and as it takes its light home the day breaks. Only then is the fish shown that comes with a win. The one sentence of truth in its page of the book: he who climbed asked it to keep a light on until he came back down.
+- **Falling in** costs one flame, and one is lifted out on to whole ice. Whoever loses all three wakes by a brazier on the bank, a few steps away.
+- **Marks** keep Ithmere's coral and its rule. Each kind has a shape and a pattern of its own, a plate that will go also cracks, and with less movement asked for there is no shaking and no flash.
+- **It lasts** about six to eight minutes with stand-in players (`pnpm boss orrowen 40`, with Control 18 and Calm 16, the least of the rods sold there), and ten at most:
+
+| Stand-ins    | Wins | Minutes | Hits each | Knocked out |
+| ------------ | ---- | ------- | --------- | ----------- |
+| One sharp    | 100% | 5.6     | 0.8       | 0.0         |
+| One steady   | 100% | 5.9     | 2.5       | 0.2         |
+| One slow     | 100% | 6.9     | 6.6       | 1.4         |
+| One careless | 100% | 6.2     | 8.3       | 2.2         |
+| Two slow     | 100% | 7.7     | 6.8       | 1.5         |
+| Four mixed   | 100% | 6.0     | 2.9       | 0.4         |
+| Five mixed   | 100% | 5.8     | 3.1       | 0.5         |
+| Twenty       | 100% | 5.6     | 2.6       | 0.3         |
+
+- **Won:** 900 coins and 6,000 XP, because it is still open whether Ithmere's 6,000 coins are too many; **two Hart Tines** into the pouch; and a **Lake Fawn,** an Epic fish on the page of the great ones that comes up only with a win. The first win gives the statue Hart Under Glass, its page in the book and the title Bowed To; the second the bobber Lit Antlers; one with a single hit at most the title Light of Foot. Nothing is by chance.
+- **Got away:** 200 coins and 1,200 XP, and the meter starts a third full.
+- **Of tines the bench in the Boot makes** its rod (12, six wins, with 8 Old Ice, 4 Warm Marrow and 30,000 coins), the decoration Winter Wood (3, with 6 Old Ice and 20,000 coins) and a Star Relic (4, with two silver ones, one Star Rime and 150,000 coins).
+- **Its rod, the Listening Bough,** changes what the hand does: let go, and the bar stands still for 0.6 seconds before it falls, so one steps along the track instead of holding oneself up on it. Lure 62, Luck 180, Control 24, Calm 24, 60,000 kg, from level 100. In coins and luck it stays behind the rods sold on the Reach.
 
 ### Hunts
 
@@ -2332,7 +2397,7 @@ There is no official idle fishing and no idle kick, so macros will be tempting. 
 - The server decides every catch. The client is never told the species before the reveal.
 - Quick-reel removes the most repetitive catches for honest players. It also leaves a macro only the bite to press on those fish, so the scoring of unnatural input must watch the timing of that press, not the reel alone.
 - Drifting shoals make unattended fishing pay less over time.
-- The server quietly scores unnatural input (built, task 3.19): how soon and how evenly a player strikes, how the reel follows the fish, casts held for the very same time, and hours without a pause. No one sign is enough. A flag keeps the player's last ten fights for a person to judge, for at most 30 days, and will limit trading and leaderboards. **The limits start off:** the first weeks only watch, so that the numbers can be set by real players. `pnpm watch` lists who is flagged and `pnpm switch limits on` turns the limits on.
+- The server quietly scores unnatural input (built, task 3.19): how soon and how evenly a player strikes, how the reel follows the fish, casts held for the very same time, hours without a pause, and since the bite tells of rarity, who takes the marked bites and leaves the others. No one sign is enough. A flag keeps the player's last ten fights for a person to judge, for at most 30 days, and will limit trading and leaderboards. **The limits start off:** the first weeks only watch, so that the numbers can be set by real players. `pnpm watch` lists who is flagged and `pnpm switch limits on` turns the limits on.
 - No pop-up tests in the middle of fishing. RuneScape's were hated and macros solved them anyway.
 - The rules say in plain words that automation is not allowed.
 

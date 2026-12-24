@@ -1,4 +1,5 @@
 import './grid.css';
+import { tierOf as tierOfThing } from '@fishly/content';
 import { type CellPicture, cellMark, pixelMark } from './cellPictures';
 import { shortNumber, stepTo } from './cellWords';
 import type { Row } from './ListPanel';
@@ -44,8 +45,9 @@ export interface Cell {
 }
 
 /** What the tier of a thing is, wherever a cell or its name shows one. */
-export const tierOf = ({ cell, fishId }: Row): string | undefined =>
-  cell?.tier ?? (fishId === undefined ? undefined : rarityOfFish(fishId));
+export const tierOf = ({ cell, fishId, thing }: Row): string | undefined =>
+  cell?.tier ??
+  (fishId !== undefined ? rarityOfFish(fishId) : thing && tierOfThing(thing.kind, thing.id));
 
 /** What a cell is called by, with all that its marks say. */
 export function cellLabel({ name, locked, cell }: Row): string {

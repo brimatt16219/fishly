@@ -295,6 +295,7 @@ export class GuildHallPanel extends ListPanel {
             ...(has > 0 && { held: has }),
           },
           name,
+          thing: { kind: 'decor', id },
           count: coinCount(price),
           details: has > 0 ? [`The guild has ${has}, ${setOut(hall, id)} set out`] : [],
           buttons: [this.buyFor(guild.name, 'decor', id, name, price)],

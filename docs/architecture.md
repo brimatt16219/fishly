@@ -83,7 +83,7 @@ Goals: feel instant, never reveal the answer early, and be checkable by the serv
 1. The client sends a cast: where the player stands, which way they face, and the power.
 2. The server works out where the bobber lands and which water that is, rolls the fish and a random seed, and keeps both private. It answers with the water only.
 3. During the wait the server may send a nibble or two. They carry nothing.
-4. At the bite, the server sends only the tell: the size of the splash and how the bobber moves. The client has a short time to answer with a hook.
+4. At the bite, the server sends the tell, which is the size of the splash and how the bobber moves, and from Rare up how rare the fish is (task 5.93). That goes to its player alone and not a moment sooner; which fish it is stays with the server. The client has a short time to answer with a hook. A fish let go, however it is let go, makes the next bite come later by what its fight would have taken (`waryFor` in `packages/shared/src/bite.ts`), so nobody earns by leaving the plain ones: `pnpm choosy` plays both.
 5. During the fight, the server streams the fish marker's path slightly ahead of time.
 6. The client moves the player's bar immediately on input, and sends each press and release with its step number.
 7. When its own fight ends, the client says so. The server replays the inputs through the shared simulation and decides the result.
@@ -113,7 +113,7 @@ The messages, all in `packages/shared/src/messages.ts`:
 | Server | `refused` reason                | The cast came to nothing, with a sentence for the player               |
 | Server | `fishing` habitat               | The bobber landed in this water                                        |
 | Server | `nibble`                        | Twitch the bobber                                                      |
-| Server | `bite` tell                     | Splash size 1 to 3 and the bobber's motion                             |
+| Server | `bite` tell, rarity             | Splash size 1 to 3 and the bobber's motion; the rarity from Rare up    |
 | Server | `missed`                        | The hook came too late                                                 |
 | Server | `fight` setup, path             | The fight's numbers and the first second and a half of the fish's path |
 | Server | `path` from, path               | More of the path, starting at this step                                |

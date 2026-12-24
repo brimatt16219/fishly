@@ -170,7 +170,8 @@ export class BenchPanel extends ListPanel {
     const name = madeName(recipe);
     const does = doesWords(recipe, bag).filter(Boolean);
     const kind = kindWords(recipe);
-    const base = { key: recipe.id, name };
+    const { kind: makes, id } = recipe.makes;
+    const base = { key: recipe.id, name, thing: { kind: makes, id } };
     const art = {
       art: recipe.id,
       draw: (isBig: boolean) => this.options.picture(recipe, isBig),

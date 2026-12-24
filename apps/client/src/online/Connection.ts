@@ -57,6 +57,8 @@ import {
   type HuntRequest,
   type IsleMessage,
   type IsleRequest,
+  type JobMessage,
+  type JobRequest,
   type LampMessage,
   type LampRequest,
   type LineSight,
@@ -76,6 +78,8 @@ import {
   type PlaceRequest,
   type PlaytestMessage,
   type PlaytestRequest,
+  type PostMessage,
+  type PostRequest,
   type QuestMessage,
   type QuestRequest,
   ROOM,
@@ -245,6 +249,8 @@ export interface IslandView {
   statues: Iterable<string>;
   /** The great boss of Mistmere Fen. */
   boss: BossView;
+  /** And Orrowen, under the lake of Frostspire Reach. */
+  hart: BossView;
   /** The great fish about now, or on their way. A new one has a new id. */
   hunts: Map<string, HuntView>;
 }
@@ -327,11 +333,15 @@ export interface RoomEvents {
   quest(message: QuestMessage): void;
   /** A great boss: what it does on the player's bar and to the ground, and what a fight brought. */
   boss(message: BossMessage): void;
+  /** The same of Orrowen. */
+  hart(message: BossMessage): void;
   /** The hunts: what a great fish does on the player's bar, which one is near, and what a visit brought. */
   hunt(message: HuntMessage): void;
   bench(message: BenchMessage): void;
   altar(message: AltarMessage): void;
   week(message: WeekMessage): void;
+  jobs(message: JobMessage): void;
+  post(message: PostMessage): void;
   /** The spirit bell was rung, or what the room made of the player's asking. */
   bell(message: BellMessage): void;
   /** Something on one of the small places: the shadows of the flats, or the way in and out of the hold. */
@@ -481,8 +491,8 @@ export class Connection implements FishingLink {
   }
 
   /** Throws a line at a great boss, or says when the reel input changed. */
-  askBoss(request: BossRequest): void {
-    if (this.available) this.room?.send(ROOM.boss, request);
+  askBoss(request: BossRequest, which: 'boss' | 'hart' = 'boss'): void {
+    if (this.available) this.room?.send(ROOM[which], request);
   }
 
   /** Asks for what only one of the small places has, such as shaking a tree. */
@@ -586,6 +596,16 @@ export class Connection implements FishingLink {
   }
 
   /** Asks for the Tide Table, or changes one of its jobs. */
+  /** About a board of jobs, or one in hand. */
+  askJobs(request: JobRequest): void {
+    if (this.available) this.room?.send(ROOM.jobs, request);
+  }
+
+  /** About the letters in a mailbox. */
+  askPost(request: PostRequest): void {
+    if (this.available) this.room?.send(ROOM.post, request);
+  }
+
   askWeek(request: WeekRequest): void {
     if (this.available) this.room?.send(ROOM.week, request);
   }
@@ -769,6 +789,7 @@ export class Connection implements FishingLink {
     on(ROOM.guide, (message: GuideMessage) => this.events.guide(message));
     on(ROOM.shrine, (message: ShrineMessage) => this.events.shrine(message));
     on(ROOM.boss, (message: BossMessage) => this.events.boss(message));
+    on(ROOM.hart, (message: BossMessage) => this.events.hart(message));
     on(ROOM.hunt, (message: HuntMessage) => this.events.hunt(message));
     on(ROOM.bell, (message: BellMessage) => this.events.bell(message));
     on(ROOM.isle, (message: IsleMessage) => this.events.isle(message));
@@ -784,6 +805,8 @@ export class Connection implements FishingLink {
     on(ROOM.bench, (message: BenchMessage) => this.events.bench(message));
     on(ROOM.altar, (message: AltarMessage) => this.events.altar(message));
     on(ROOM.week, (message: WeekMessage) => this.events.week(message));
+    on(ROOM.jobs, (message: JobMessage) => this.events.jobs(message));
+    on(ROOM.post, (message: PostMessage) => this.events.post(message));
     on(ROOM.quest, (message: QuestMessage) => this.events.quest(message));
     on(ROOM.chart, (message: ChartMessage) => this.events.chart(message));
     on(ROOM.boat, (message: BoatMessage) => this.events.boat(message));
