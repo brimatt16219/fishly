@@ -64,6 +64,8 @@ export interface InsideShowOptions {
   /** How a room looks that is another in every dream (`caldera/DreamShow.ts`). */
   dreamt?: (room: string) => Partial<RoomLook> | undefined;
   ask: (request: DoorRequest) => void;
+  /** The door that wants the word of the night: asks for it, if anybody is behind it now, and says it. */
+  word?: { ask: () => boolean; said: () => void };
   say: (words: string) => void;
   /** Darkens the picture for so many seconds, from now. */
   darken: (seconds: number) => void;
@@ -212,11 +214,16 @@ export class InsideShow {
     if (this.isWaiting(seconds)) return;
     const { door, side } = threshold;
     if (!isOpen(threshold, this.options.done())) {
+      if (door.opens?.word && this.options.word?.ask()) {
+        this.options.play('latch');
+        return;
+      }
       this.options.play('rattle');
       this.options.say(door.shut ?? 'It is shut.');
       return;
     }
     this.asked = { door: door.id, until: seconds + ANSWER_WITHIN };
+    if (door.opens?.word && side === 'a') this.options.word?.said();
     this.options.play(SOUNDS[door.kind]);
     this.options.darken(DARK_SECONDS[door.kind]);
     this.options.ask({ type: 'through', door: door.id, side });

@@ -24,6 +24,7 @@ import {
   DAWDLER,
   DREAMS,
   FISH,
+  FLIGHT_ROOMS,
   FLOTSAM,
   FROST,
   type GearEffect,
@@ -41,6 +42,7 @@ import {
   LAMP_ROUND,
   LEVELS,
   LOOKS,
+  MARKET,
   type MistRules,
   NOTICES,
   PASSAGES,
@@ -179,7 +181,7 @@ import { Character } from './character/Character';
 import { matters, SUIT_PIECE } from './character/dress';
 import { FACE_PICTURE, FacePortraits } from './character/FacePortraits';
 import { FishingLine, type Flown } from './character/FishingLine';
-import { LookPortraits } from './character/LookPortraits';
+import { LOOK_PICTURE, LookPortraits } from './character/LookPortraits';
 import { DEFAULT_LOOK, randomLook } from './character/look';
 import {
   BOAT_PICTURE,
@@ -255,6 +257,8 @@ import { KiteCast } from './kitehook/KiteCast';
 import { KiteRig, watchKitesFrom } from './kitehook/KiteRig';
 import { LashShow } from './lashings/LashShow';
 import { LASHINGS_WATER, lashingsPlace } from './lashings/look';
+import { lastWords, MarketDesk, wareModel } from './market/MarketDesk';
+import { lookPartOf } from './market/words';
 import { Midway } from './midway/Midway';
 import { ModelLibrary } from './models/ModelLibrary';
 import { PALETTE } from './models/palette';
@@ -347,7 +351,7 @@ import { readSettings, SETTINGS_STORE, type Settings, settingsText } from './ui/
 import { TopBar } from './ui/TopBar';
 import { VisitPanel } from './ui/VisitPanel';
 import { WhisperPanel } from './ui/WhisperPanel';
-import { WARE_TABS, wareWords } from './ui/wareWords';
+import { isShopWare, WARE_TABS, wareWords } from './ui/wareWords';
 import { doneWords } from './ui/weekWords';
 import { createRandom } from './util/random';
 import { Lookout } from './view/Lookout';
@@ -1119,7 +1123,9 @@ async function start(): Promise<void> {
           places: questLog.places,
           time: timeOfDay(sky.hour),
           dreams: dreams?.dreams === true,
+          word: market?.knows === true,
         }),
+        word: { ask: () => market?.ask() === true, said: () => market?.said() },
         past: () => pastRooms?.isPast === true,
         dreamt: (room) => (room === DREAMS.room ? dreams?.look : undefined),
         ask: (request) => link.askDoor(request),
@@ -2924,7 +2930,7 @@ async function start(): Promise<void> {
   /** What the player has done besides catching fish, for things earned by it. */
   const deeds = (): Deeds => ({
     level: shownLevel ?? 1,
-    guild: socialMade?.guild.panel.things ?? [],
+    guild: [...(socialMade?.guild.panel.things ?? []), ...(market?.looks ?? [])],
     guildPoints: socialMade?.guild.panel.earned ?? 0,
     chests: chestsDug,
     cards: questPanel.cards,
@@ -3581,6 +3587,7 @@ async function start(): Promise<void> {
       settingsPanel,
       desk,
       social,
+      ...(market ? [market.stall, market.password] : []),
     ]) {
       panel.close();
     }
@@ -3612,6 +3619,7 @@ async function start(): Promise<void> {
       settingsPanel,
       desk,
       social,
+      ...(market ? [market.stall, market.password] : []),
     ].some((panel) => panel.isOpen);
   /** Opens the panel. A cast or wait is called off; a fish on the line keeps it shut. */
   const openBag = (mode: BagMode, shop?: RodShop, thing?: BagThing): void => {
@@ -3622,6 +3630,48 @@ async function start(): Promise<void> {
     link.askBook();
     bagPanel.open(mode, shop, thing);
   };
+  /** Undersold: the word of the night and what is on its stalls. The gallery has none. */
+  const market = world
+    ? new MarketDesk({
+        models,
+        request: (request) => link.askMarket(request),
+        night: () => island?.night ?? 0,
+        hour: () => sky.hour,
+        level: () => shownLevel ?? 1,
+        picture: ({ kind, id }, isBig) => {
+          const part = kind === 'look' ? lookPartOf(id) : undefined;
+          if (kind !== 'look') return madePicture({ makes: { kind, id } }, isBig ? 'big' : 'cell');
+          return (
+            part &&
+            pictureOf(
+              lookPortraits.get(part, { ...look, [part]: id }),
+              LOOK_PICTURE,
+              pictureScale() * (isBig ? 2 : 1),
+            )
+          );
+        },
+        say: (words) => say(words, HELM_NOTE_SECONDS),
+        read: (title, lines) => {
+          shutPanels();
+          noticePanel.open(title, lines);
+        },
+        play: (effect) => sound.play(effect),
+        beforePanel: () => {
+          loop.walk();
+          shutPanels();
+        },
+        enter: () => {
+          const way = insides?.doors.find(
+            ({ door, side }) => door.id === MARKET.door && side === 'a',
+          );
+          if (way) insides?.go(way, seconds);
+        },
+      })
+    : undefined;
+  if (market) {
+    scene.add(market.group);
+    document.body.append(market.stall.element, market.password.element);
+  }
   /** What stands at the stalls, with a name and a price over the nearest. */
   const wares = world
     ? new Wares(WARES, {
@@ -3629,8 +3679,17 @@ async function start(): Promise<void> {
         bobber: (id) => bobbers.make(id).object,
         gear: (id) => coatOnStand(models, id),
         ground: (x, z) => footing?.topAt(x, z),
-        words: ({ kind, id }) => wareWords(kind, id, bagPanel.view),
+        other: (ware) => wareModel(models, ware),
+        lies: (stand) => market?.lies(stand) !== false,
+        words: (ware, stand) =>
+          isShopWare(ware.kind) && stand.shop !== 'market'
+            ? wareWords(ware.kind, ware.id, bagPanel.view)
+            : (market?.wareWords(ware, stand, bagPanel.view) ?? { name: '', price: '', key: '' }),
         open: (stand, { kind, id }) => {
+          if (stand.shop === 'market' || !isShopWare(kind)) {
+            if (!loop.busy) market?.openStall(stand.sells ?? '', id);
+            return;
+          }
           const shop = SHOPS.rodShops.find((one) => one.wares === stand.sells);
           openBag(stand.shop, shop, { tab: WARE_TABS[kind], id });
         },
@@ -3641,7 +3700,7 @@ async function start(): Promise<void> {
   /** The thing the player stands before, for a shop to open on. */
   const wareHere = (shop: WareStand['shop']): BagThing | undefined => {
     const near = wares?.near;
-    if (!near || near.stand.shop !== shop) return undefined;
+    if (!near || near.stand.shop !== shop || !isShopWare(near.ware.kind)) return undefined;
     return { tab: WARE_TABS[near.ware.kind], id: near.ware.id };
   };
   /** The book opens anywhere; a cast or wait is called off, as for the bag. */
@@ -3817,6 +3876,11 @@ async function start(): Promise<void> {
     /** A second thing to do there, with a button of its own over the first. */
     also?: { label: string; use: () => void } | undefined;
   }
+  /** Talking to somebody across the boards that they sell over. */
+  const talkToKeeper = (id: string): Use['also'] => {
+    const person = TOWNSFOLK.people.find((one) => one.id === id);
+    return person && { label: `Talk to ${person.name}`, use: () => talkTo(person) };
+  };
   /** The player's own lamp in the hold, to be lit or put out. */
   const holdLamp = (): { label: string; use: () => void } => ({
     label: holdLit ? 'Put out lamp' : 'Light lamp',
@@ -3916,7 +3980,38 @@ async function start(): Promise<void> {
       },
     },
     { label: 'Change clothes', places: wardrobes, use: openWardrobe },
-    { label: 'Sell fish', places: SHOPS.merchants, use: () => openBag('merchant') },
+    {
+      label: 'Sell fish',
+      places: SHOPS.merchants.filter(({ x }) => x !== MARKET.buyer.x),
+      use: () => openBag('merchant'),
+    },
+    {
+      label: 'Sell fish',
+      places: [{ ...MARKET.buyer, area: 'lanternquay' as const }],
+      use: () => openBag('merchant'),
+      also: talkToKeeper(MARKET.buyer.person),
+    },
+    ...MARKET.stalls.map(({ id, person, name, x, z, reach }) => ({
+      label: name,
+      places: [{ area: 'lanternquay' as const, x, z, reach }],
+      use: () => {
+        if (loop.busy) return;
+        const near = wares?.near;
+        market?.openStall(id, near?.stand.sells === id ? near.ware.id : undefined);
+      },
+      also: talkToKeeper(person),
+    })),
+    {
+      label: 'Read the chalk',
+      get places(): readonly Place[] {
+        return market?.wall ?? [];
+      },
+      use: () => {
+        if (loop.busy) return;
+        loop.walk();
+        market?.readWall();
+      },
+    },
     ...SHOPS.rodShops.map((shop) => ({
       label: shop.name,
       places: [shop],
@@ -3968,7 +4063,7 @@ async function start(): Promise<void> {
       use: () =>
         readNotices(
           'Notice board',
-          [...sightingNews(), ...raftNews(), ...NOTICES.tips],
+          [...sightingNews(), ...raftNews(), ...(market ? [market.news] : []), ...NOTICES.tips],
           forecast(),
         ),
       get also() {
@@ -4589,7 +4684,7 @@ async function start(): Promise<void> {
           ? 'bellows'
           : isBelow(x, z)
             ? ROOM_BELOW.id
-            : undefined,
+            : FLIGHT_ROOMS.find((id) => id === insides?.at(player.position)?.room.id),
       atGlass: glass.on,
       isFramed:
         isFighting ||
@@ -4705,6 +4800,7 @@ async function start(): Promise<void> {
     finds: (message) => foundAtSea(message),
     course: (message) => arches?.hear(message),
     swap: (message) => swapPanel.hear(message),
+    market: (message) => market?.hear(message),
     door: (message) => insides?.hear(message),
     cups: (message) => cups?.hear(message),
     within: (message) => {
@@ -4919,6 +5015,7 @@ async function start(): Promise<void> {
           ember.update(message.bag);
           works.setBag(message.bag);
           swapPanel.setBag(message.bag);
+          market?.stall.setBag(message.bag);
           showRodSparks();
           showBag();
           hallPanel.refresh();
@@ -4932,7 +5029,11 @@ async function start(): Promise<void> {
         case 'sold':
           sound.play('coin');
           bagPanel.say(
-            `Sold ${message.count} fish for ${message.coins.toLocaleString('en-GB')} coins.`,
+            `Sold ${message.count} fish for ${message.coins.toLocaleString('en-GB')} coins.${
+              Math.hypot(player.position.x - MARKET.buyer.x, player.position.z - MARKET.buyer.z) < 3
+                ? ` "${lastWords(message.coins, message.count)}"`
+                : ''
+            }`,
           );
           break;
         case 'bought': {
@@ -6239,6 +6340,7 @@ async function start(): Promise<void> {
     );
     dreams?.update(seconds, player.position, insides?.at(player.position));
     hourThings?.update(sky.hour, glass.focus ?? player.position);
+    market?.update(glass.focus ?? player.position);
     character.setPole(lampShow?.carries === true);
     lampShow?.update(
       seconds,

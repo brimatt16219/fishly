@@ -143,8 +143,10 @@ export class Undersold {
       one.doors.some(({ id }) => id === this.rules.door),
     ) ?? { doors: [] };
     const door = doors.find(({ id }) => id === this.rules.door)?.a;
-    if (!door || !this.by(seat, door)) return this.refuse(seat, 'away');
-    if (!this.isOpen) return this.refuse(seat, 'day');
+    if (!door || !this.by(seat, door) || !this.isOpen) {
+      this.refuse(seat, this.isOpen ? 'away' : 'day');
+      return;
+    }
     const who = this.who(seat);
     const before = this.wrongs.get(who) ?? { count: 0, until: 0 };
     const now = this.own.now();

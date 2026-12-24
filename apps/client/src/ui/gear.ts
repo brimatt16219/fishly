@@ -149,6 +149,8 @@ export function earnWords(earn: Earn): string {
       return 'Blow it at the kiln on Glasswrack';
     case 'swap':
       return 'Given for fish at Raftmarket';
+    case 'stall':
+      return 'Sold below the harbour, by night, every second one';
     case 'level':
       return `Reach level ${earn.level}`;
     case 'whiteout':

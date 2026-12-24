@@ -93,6 +93,8 @@ describe('what gear gives, in words', () => {
     blessed: 3,
     xp: 0.8,
     second: 0.1,
+    again: 0.2,
+    knock: 3,
     bait: { kept: 0.5, stronger: 1.25 },
     parts: 2,
     outOfHours: 1.6,

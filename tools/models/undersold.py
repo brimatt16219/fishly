@@ -408,6 +408,26 @@ def hat_stand(m, v):
     m.box(0.3, 0.55, 0.08).at(0.0, 0.76, 0.08).paint("coralMagenta")
 
 
+@here("figure-two-faced-relic")
+def figure_two_faced(m, v):
+    """The Two-Faced Relic on a cushion: half of it smiles."""
+    m.box(0.36, 0.08, 0.28).paint("clothPurple")
+    m.ball(0.12, 1).scale(1.4, 1, 0.7).at(-0.02, 0.08, 0).paint("porcelain")
+    m.box(0.18, 0.2, 0.18).at(0.09, 0.1, 0).paint("inkRed")
+    m.box(0.09, 0.14, 0.05).at(-0.2, 0.14, 0).paint("porcelain")
+    m.box(0.045, 0.045, 0.03).at(0.1, 0.22, 0.09).paint("sunGold")
+
+
+@here("figure-star-relic")
+def figure_star(m, v):
+    """The Star Relic, which has not quite gone out."""
+    m.box(0.36, 0.08, 0.28).paint("clothNavy")
+    for turn in (0, 45):
+        m.box(0.26, 0.26, 0.1).tilt(z=turn).at(0 if turn == 0 else 0.092, 0.1 if turn == 0 else 0.138, 0).paint("moonWhite").use("flame")
+    m.box(0.07, 0.07, 0.06).at(0, 0.2, 0.05).paint("coralYellow").use("flame")
+    m.light(0, 0.3, 0.2)
+
+
 # --- The lower row -------------------------------------------------------------------------
 
 

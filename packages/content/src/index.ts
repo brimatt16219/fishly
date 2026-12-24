@@ -127,6 +127,7 @@ export { GREAT_PAGE, HUNTS } from './hunts.ts';
 export type * from './huntTypes.ts';
 export { INSIDE_ROOMS, INSIDES, inRoom } from './insides/index.ts';
 export { SPYGLASS } from './insides/quayTale.ts';
+export { OLD_BOAT } from './insides/undersoldInsides.ts';
 export type {
   DoorKind,
   DoorSide,

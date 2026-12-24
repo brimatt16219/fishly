@@ -83,6 +83,8 @@ const WORDS: Words = {
   blessed: (times) => [`Blessed ${often(times)}`],
   xp: (times) => [`XP ${times > 1 ? '+' : '-'}${percent(Math.abs(times - 1))}`],
   second: (chance) => [`${percent(chance)} of catches bring a second fish`],
+  again: (chance) => [`${percent(chance)} of catches come up twice, the same fish again`],
+  knock: (times) => [`Let a bite go by, and the next fish is a Giant ${times} times as often`],
   bait: ({ kept, stronger }) => [
     ...(kept > 0 ? [`${percent(kept)} of your bait comes back`] : []),
     ...(stronger > 1 ? [`Bait works ${percent(stronger - 1)} better`] : []),
