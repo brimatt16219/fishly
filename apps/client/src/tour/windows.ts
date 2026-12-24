@@ -38,7 +38,7 @@ import { GuildPanel } from '../ui/GuildPanel';
 import { GEAR_COLORS, gearIcon } from '../ui/gearIcons';
 import { HallPanel } from '../ui/HallPanel';
 import { HaulPanel } from '../ui/HaulPanel';
-import { ListPanel } from '../ui/ListPanel';
+import { ListPanel, pictureScale } from '../ui/ListPanel';
 import { LookMaker } from '../ui/LookMaker';
 import { NoticePanel } from '../ui/NoticePanel';
 import { PeoplePanel } from '../ui/PeoplePanel';
@@ -157,6 +157,8 @@ export function makeWindows(player: MadeUp): Opening[] {
       rodInUse: () => bag.rods[0],
       level: () => level,
       book: () => book,
+      fish: (_species, _variant, isBig) =>
+        isBig ? oval(128, 80) : oval(SMALL.shown.width, SMALL.shown.height),
       rod: () => oval(40, 40),
       bobber: () => oval(24, 24),
       traps,
@@ -200,7 +202,9 @@ export function makeWindows(player: MadeUp): Opening[] {
       log,
       people: TOWNSFOLK.people,
       prizeThing: () => undefined,
-      picture: fishPicture,
+      prizePicture: () => canvasOf(24, 24, 1),
+      face: () => canvasOf(32, 32, pictureScale()),
+      picture: () => canvasOf(SMALL.shown.width, SMALL.shown.height, pictureScale()),
       coins: () => bag.coins,
       guided: () => !isFull,
       landed: () => player.landed,
@@ -501,7 +505,12 @@ export function makeWindows(player: MadeUp): Opening[] {
   chart.setPixel(Math.max(1, Math.round(2 * ratio)), ratio);
   chart.setVisited(player.landed, isFull ? [] : ['mistmere-fen']);
   const looks = add(
-    new LookMaker({ preview: nothing, turn: nothing, submit: () => Promise.resolve(undefined) }),
+    new LookMaker({
+      picture: { key: (part, look) => String(look[part]), draw: () => oval(32, 32) },
+      preview: nothing,
+      turn: nothing,
+      submit: () => Promise.resolve(undefined),
+    }),
   );
   const settings = add(
     new SettingsPanel(DEFAULT_SETTINGS, {
@@ -516,6 +525,7 @@ export function makeWindows(player: MadeUp): Opening[] {
   settings.setDoors(true);
   settings.setPrivacy({ ...privacy });
   const notice = add(new NoticePanel());
+  notice.faceOf = () => canvasOf(32, 32, pictureScale());
   const note = add(new NotePanel({ send: () => true }));
   const word = add(new WordPanel(nothing));
   const talkers = [...TOWNSFOLK.people].sort(
@@ -525,7 +535,7 @@ export function makeWindows(player: MadeUp): Opening[] {
   const terse = talkers.at(-1);
 
   return [
-    { name: 'bag', open: () => bagPanel.open('bag') },
+    { name: 'bag', open: () => bagPanel.open('bag'), presses: ['Rarity', 'From', 'Order'] },
     { name: 'merchant', open: () => bagPanel.open('merchant') },
     ...SHOPS.rodShops.map((shop, i) => ({
       name: `shop-${i}`,

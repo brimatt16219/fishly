@@ -72,6 +72,8 @@ import {
   type Townsperson,
   TRAPS,
   VARIANTS,
+  WARES,
+  type WareStand,
   WEATHER,
   WEATHERS,
   WEEK,
@@ -175,7 +177,9 @@ import { buildBlobShadow } from './character/BlobShadow';
 import { Bobbers } from './character/Bobbers';
 import { Character } from './character/Character';
 import { matters, SUIT_PIECE } from './character/dress';
+import { FACE_PICTURE, FacePortraits } from './character/FacePortraits';
 import { FishingLine, type Flown } from './character/FishingLine';
+import { LookPortraits } from './character/LookPortraits';
 import { DEFAULT_LOOK, randomLook } from './character/look';
 import {
   BOAT_PICTURE,
@@ -183,6 +187,7 @@ import {
   DECOR_PICTURE,
   GEAR_PICTURE,
   ModelPortraits,
+  PRIZE_PICTURE,
   ROD_PICTURE,
   TRAP_PICTURE,
 } from './character/ModelPortraits';
@@ -274,7 +279,7 @@ import { Quarterholm } from './quarterholm/Quarterholm';
 import { washAt } from './quarterholm/seasons';
 import { Noticing } from './quests/Noticing';
 import { QuestLog, type QuestTarget } from './quests/QuestLog';
-import { QuestTalk, questThing } from './quests/QuestTalk';
+import { type PrizeThing, QuestTalk, questPicture, questThing } from './quests/QuestTalk';
 import { CASTS_OFF_SECONDS } from './raft/RaftClock';
 import { RaftShow } from './raft/RaftShow';
 import { SwapPanel } from './raft/SwapPanel';
@@ -293,6 +298,7 @@ import { SeaFinds } from './scene/SeaFinds';
 import { SeaScene } from './scene/SeaScene';
 import { SeaShoals } from './scene/SeaShoals';
 import { Townsfolk } from './scene/Townsfolk';
+import { coatOnStand, Wares } from './scene/Wares';
 import { DAY_LENGTH_SECONDS, formatHour, HOURS_PER_DAY } from './sky/dayCycle';
 import { createLampLevel, lightNearest } from './sky/lamps';
 import { Sky } from './sky/Sky';
@@ -305,7 +311,7 @@ import { Buoys } from './traps/Buoys';
 import { hullAway, TrapBook } from './traps/TrapBook';
 import { TrapDesk } from './traps/TrapDesk';
 import { AccountPanel } from './ui/AccountPanel';
-import { type BagMode, BagPanel } from './ui/BagPanel';
+import { type BagMode, BagPanel, type BagThing } from './ui/BagPanel';
 import { BenchPanel } from './ui/BenchPanel';
 import { BirdPanel } from './ui/BirdPanel';
 import { BoardPanel } from './ui/BoardPanel';
@@ -316,6 +322,7 @@ import { CatchCard } from './ui/CatchCard';
 import { ChartPanel } from './ui/ChartPanel';
 import { ChatPanel } from './ui/ChatPanel';
 import { type AlsoLine, cameWith, pictureOf, smallIcon } from './ui/cameWith';
+import { cellMark } from './ui/cellPictures';
 import { FishingHud } from './ui/FishingHud';
 import { forecastElement, forecastLines } from './ui/forecast';
 import { setFrames } from './ui/frames';
@@ -326,6 +333,7 @@ import { HallPanel } from './ui/HallPanel';
 import { baitList, decorName, HALL_PROBLEMS } from './ui/hallWords';
 import { loadInterfaceFont, setTextSizes, TEXT_POINTS } from './ui/interfaceFont';
 import { LevelBanner } from './ui/LevelBanner';
+import { modelPicture, pictureScale } from './ui/ListPanel';
 import { LookMaker, lowerFirst } from './ui/LookMaker';
 import { NoticePanel } from './ui/NoticePanel';
 import { isRelic, stockList } from './ui/pouchWords';
@@ -339,6 +347,7 @@ import { readSettings, SETTINGS_STORE, type Settings, settingsText } from './ui/
 import { TopBar } from './ui/TopBar';
 import { VisitPanel } from './ui/VisitPanel';
 import { WhisperPanel } from './ui/WhisperPanel';
+import { WARE_TABS, wareWords } from './ui/wareWords';
 import { doneWords } from './ui/weekWords';
 import { createRandom } from './util/random';
 import { Lookout } from './view/Lookout';
@@ -2197,7 +2206,12 @@ async function start(): Promise<void> {
   let canRemake = false;
   let submitLook: (chosen: CharacterLook) => Promise<string | undefined> = async () => undefined;
   let answerLook: ((answer: LookAnswer) => void) | undefined;
+  const lookPortraits = new LookPortraits(pipeline.renderer, models);
   const lookMaker = new LookMaker({
+    picture: {
+      key: LookPortraits.key,
+      draw: (part, shown) => lookPortraits.get(part, shown),
+    },
     preview: (shown) => character.setLook(shown),
     turn: () => {
       dressTurn += Math.PI / 4;
@@ -2358,6 +2372,12 @@ async function start(): Promise<void> {
   };
   /** Its panel is to open, once whoever gave it has said what they had to say. */
   let namesDue = false;
+  /** Small pictures of fish, for the cells of the bag and the slots of a trade. Made when first wanted. */
+  let smallShelf: PortraitShelf | undefined;
+  const smallFish = (): PortraitShelf => {
+    smallShelf ??= new PortraitShelf(pipeline.renderer, SMALL);
+    return smallShelf;
+  };
   const bagPanel = new BagPanel({
     traps: trapBook,
     askTrap: (request) => link.askTrap(request),
@@ -2386,6 +2406,7 @@ async function start(): Promise<void> {
     rodInUse: () => loop.rodId,
     level: () => shownLevel ?? 1,
     book: () => bookPanel.records,
+    fish: (species, variant, isBig) => (isBig ? shelf : smallFish()).get(species, variant),
     rod: (id) => rodPortraits.get(id),
     bobber: (id) => bobberPortraits.get(id),
     boat: (id) => boatPortraits.get(id),
@@ -2550,19 +2571,23 @@ async function start(): Promise<void> {
   // --- The workbench ---
   // The room takes the parts and makes the thing; the panel asks and shows.
   /** A picture of something the workbench makes. */
-  const madePicture = ({ makes: { kind, id } }: Pick<Recipe, 'makes'>): HTMLElement | undefined => {
+  const madePicture = (
+    { makes: { kind, id } }: Pick<Recipe, 'makes'>,
+    size: 'usual' | 'cell' | 'big' = 'usual',
+  ): HTMLElement | undefined => {
+    const scale = size === 'usual' ? undefined : pictureScale() * (size === 'big' ? 2 : 1);
     switch (kind) {
       case 'rod':
-        return pictureOf(rodPortraits.get(id), ROD_PICTURE);
+        return pictureOf(rodPortraits.get(id), ROD_PICTURE, scale);
       case 'bobber':
-        return pictureOf(bobberPortraits.get(id), BOBBER_PICTURE);
+        return pictureOf(bobberPortraits.get(id), BOBBER_PICTURE, scale);
       case 'decor':
-        return pictureOf(decorPortraits.get(id), DECOR_PICTURE);
+        return pictureOf(decorPortraits.get(id), DECOR_PICTURE, scale);
       case 'trap':
       case 'net':
-        return pictureOf(trapPortraits.get(`${kind}-${id}`), TRAP_PICTURE);
+        return pictureOf(trapPortraits.get(`${kind}-${id}`), TRAP_PICTURE, scale);
       default:
-        return smallIcon(id, 3);
+        return smallIcon(id, { usual: 3, cell: 4, big: 8 }[size]);
     }
   };
   const benchPanel = new BenchPanel({
@@ -2575,7 +2600,7 @@ async function start(): Promise<void> {
     level: () => shownLevel ?? 1,
     book: () => bookPanel.records,
     deeds: () => deeds(),
-    picture: madePicture,
+    picture: (recipe, isBig) => madePicture(recipe, isBig ? 'big' : 'cell'),
     made: () => {
       sound.play('hammer');
       // Sparks over the bench the player stands at.
@@ -2762,6 +2787,8 @@ async function start(): Promise<void> {
       guideBar.finished(`You have the ${guideRod.name}. Good fishing!`, GUIDE_SAYS_SECONDS);
     }
   };
+  /** Everybody who may ask for something, wherever they stand. */
+  const questPeople = [...TOWNSFOLK.people, ...DAWDLER.people, ...RAFTMARKET.people];
   /** Whether the guide still has something to show, besides saving up for the rod. Quests wait for that. */
   const guided = (): boolean => {
     const step = guideStep(GUIDE, guideAt);
@@ -2933,6 +2960,55 @@ async function start(): Promise<void> {
     });
     return canvas;
   };
+  /** The same as small as a cell of the bag has it. */
+  const smallFishPicture = (fishId: string): HTMLElement | undefined => {
+    const species = FISH.find((fish) => fish.id === fishId);
+    const isKnown = bookPanel.records.some((record) => record.fishId === fishId);
+    return (
+      species &&
+      modelPicture(
+        smallFish()
+          .get(species)
+          .then(
+            (image) =>
+              image &&
+              (isKnown
+                ? image
+                : new ImageData(
+                    silhouette(image.data, image.width, image.height, SHAPE_BODY, SHAPE_RIM),
+                    image.width,
+                    image.height,
+                  )),
+          ),
+        SMALL.shown,
+      )
+    );
+  };
+  const facePortraits = new FacePortraits(pipeline.renderer, models);
+  const facePicture = (person: Townsperson): HTMLElement =>
+    modelPicture(facePortraits.get(person), FACE_PICTURE);
+  noticePanel.faceOf = (name) => {
+    const person = questPeople.find((one) => one.name === name);
+    return person && facePicture(person);
+  };
+  /** What a quest gives beside coins, small enough for a line of words. */
+  const prizePortraits = new ModelPortraits(
+    pipeline.renderer,
+    (key) => {
+      const [kind = '', id = ''] = key.split(' ');
+      if (kind === 'bobber') return bobbers.make(id).object;
+      if (kind === 'decor') return models.spawn(`decor-${id}`);
+      return models.spawn(kind === 'rod' ? id : `${kind}-${id}`);
+    },
+    PRIZE_PICTURE,
+  );
+  const prizePicture = ({ kind, id }: PrizeThing): HTMLElement | undefined => {
+    if (kind === 'other') return cellMark('gift');
+    if (kind === 'charm') return smallIcon(id, 2);
+    if (kind === 'gear') return modelPicture(gearPicture(id), GEAR_PICTURE, 1);
+    if (!['bobber', 'decor', 'rod', 'trap', 'boat'].includes(kind)) return cellMark('gift');
+    return modelPicture(prizePortraits.get(`${kind} ${id}`), PRIZE_PICTURE, 1);
+  };
   /** Asks the room about a quest. Without a connection a talk hears so at once, or it would wait for good. */
   const askQuest = (request: QuestRequest): void => {
     if (link.available) {
@@ -2962,15 +3038,19 @@ async function start(): Promise<void> {
   const unfollowRecipe = (): void => {
     if (bagPanel.view?.recipe) link.askBench({ type: 'follow', recipeId: null });
   };
-  const questPeople = [...TOWNSFOLK.people, ...DAWDLER.people, ...RAFTMARKET.people];
   const questPanel = new QuestPanel({
     log: questLog,
     people: questPeople,
     prizeThing: questThing,
+    prizePicture: (questId) => {
+      const thing = questPicture(questId);
+      return thing && prizePicture(thing);
+    },
+    face: facePicture,
     progress: (earn) => earnProgress(earn, { fish: FISH, book: BOOK }, bookPanel.records, deeds()),
     title: () => bookPanel.title,
     wear: (title) => link.wearTitle(title),
-    picture: fishPicture,
+    picture: smallFishPicture,
     coins: () => bagPanel.view?.coins ?? 0,
     guided,
     landed: () => landedOn,
@@ -3418,8 +3498,6 @@ async function start(): Promise<void> {
   // --- Other people ---
   // Friends, emotes and finding one another. The room decides all of it.
   const ownActor = new Actor(character);
-  /** Small pictures of fish, for the slots of a trade. Made when there is a trade. */
-  let smallShelf: PortraitShelf | undefined;
   const social = new SocialSide({
     wayTo: (at) => insides?.wayTo(player.position, at),
     askPeople: (request) => link.askPeople(request),
@@ -3444,10 +3522,7 @@ async function start(): Promise<void> {
     },
     level: () => shownLevel ?? 1,
     bag: () => bagPanel.view,
-    smallFish: (species, variant) => {
-      smallShelf ??= new PortraitShelf(pipeline.renderer, SMALL);
-      return smallShelf.get(species, variant);
-    },
+    smallFish: (species, variant) => smallFish().get(species, variant),
     bobberPicture: (id) => bobberPortraits.get(id),
     moveTo: (ticket) => {
       loop.connectionLost();
@@ -3539,13 +3614,35 @@ async function start(): Promise<void> {
       social,
     ].some((panel) => panel.isOpen);
   /** Opens the panel. A cast or wait is called off; a fish on the line keeps it shut. */
-  const openBag = (mode: BagMode, shop?: RodShop): void => {
+  const openBag = (mode: BagMode, shop?: RodShop, thing?: BagThing): void => {
     if (loop.busy) return;
     loop.walk();
     shutPanels();
     // How near the charms are to being earned is read from the book.
     link.askBook();
-    bagPanel.open(mode, shop);
+    bagPanel.open(mode, shop, thing);
+  };
+  /** What stands at the stalls, with a name and a price over the nearest. */
+  const wares = world
+    ? new Wares(WARES, {
+        models,
+        bobber: (id) => bobbers.make(id).object,
+        gear: (id) => coatOnStand(models, id),
+        ground: (x, z) => footing?.topAt(x, z),
+        words: ({ kind, id }) => wareWords(kind, id, bagPanel.view),
+        open: (stand, { kind, id }) => {
+          const shop = SHOPS.rodShops.find((one) => one.wares === stand.sells);
+          openBag(stand.shop, shop, { tab: WARE_TABS[kind], id });
+        },
+        names: others.names,
+      })
+    : undefined;
+  if (wares) scene.add(wares.group);
+  /** The thing the player stands before, for a shop to open on. */
+  const wareHere = (shop: WareStand['shop']): BagThing | undefined => {
+    const near = wares?.near;
+    if (!near || near.stand.shop !== shop) return undefined;
+    return { tab: WARE_TABS[near.ware.kind], id: near.ware.id };
   };
   /** The book opens anywhere; a cast or wait is called off, as for the bag. */
   const toggleBook = (): void => {
@@ -3823,13 +3920,17 @@ async function start(): Promise<void> {
     ...SHOPS.rodShops.map((shop) => ({
       label: shop.name,
       places: [shop],
-      use: () => openBag('shop', shop),
+      use: () => openBag('shop', shop, wareHere('shop')),
     })),
-    { label: 'Buy bait', places: SHOPS.baitShops, use: () => openBag('bait') },
+    {
+      label: 'Buy bait',
+      places: SHOPS.baitShops,
+      use: () => openBag('bait', undefined, wareHere('bait')),
+    },
     ...HAZARDS.shops.map(({ name, x, z, reach }) => ({
       label: name,
       places: [{ area: 'lanternquay' as const, x, z, reach }],
-      use: () => openBag('weather'),
+      use: () => openBag('weather', undefined, wareHere('weather')),
     })),
     {
       label: 'Workbench',
@@ -5264,6 +5365,7 @@ async function start(): Promise<void> {
       aim,
       others,
       townsfolk,
+      wares,
       guide: { bar: guideBar, step: () => guideAt },
       /** The camera: `views.held = true` holds the wide view open, and `views.found('coral-steps')` flies over it. */
       views,
@@ -6506,6 +6608,12 @@ async function start(): Promise<void> {
       showInfo();
     }
 
+    wares?.update(
+      inHall || crew.aboard ? undefined : player.position,
+      rig.camera,
+      pipeline.canvas,
+      !panelOpen && !loop.busy && !card.visible,
+    );
     // The button for a place the player stands at, with the line in and no panel open.
     // Where two places reach over each other, the nearer one is used.
     if (seconds - boatLookedAt > 0.15) {

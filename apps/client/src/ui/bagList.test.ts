@@ -1,8 +1,11 @@
 import type { BagFish } from '@fishly/shared';
 import { describe, expect, it } from 'vitest';
 import {
-  nextSort,
+  areasIn,
+  filtered,
+  NO_FILTER,
   REACHES,
+  raritiesIn,
   reachWords,
   readSort,
   SORTS,
@@ -38,17 +41,35 @@ describe('the order of the bag', () => {
     expect(ids(bag)).toBe('abcd');
   });
 
-  it('steps through every order, and reads back only one it knows', () => {
-    let sort = readSort(null);
-    const seen = SORTS.map(() => {
-      const now = sort;
-      sort = nextSort(sort);
-      return now;
-    });
-    expect(seen).toEqual([...SORTS]);
-    expect(sort).toBe('newest');
+  it('reads back only an order it knows', () => {
+    expect(readSort(null)).toBe(SORTS[0]);
     expect(readSort('value')).toBe('value');
     expect(readSort('luck')).toBe('newest');
+  });
+});
+
+describe('the filters of the bag', () => {
+  const special = { ...fish('e', 'dock-sprat', 210, 9), shiny: true as const, favourite: true };
+  const all = [...bag, special];
+  const by = (filter: Partial<typeof NO_FILTER>): string =>
+    ids(filtered(all, { ...NO_FILTER, ...filter }, (id) => id === 'c' || id === 'e'));
+
+  it('let through what all of them ask for', () => {
+    expect(by({})).toBe('abcde');
+    expect(by({ favourite: true })).toBe('e');
+    expect(by({ special: true })).toBe('e');
+    expect(by({ fresh: true })).toBe('ce');
+    expect(by({ rarity: 'common' })).toBe('bde');
+    expect(by({ rarity: 'common', fresh: true })).toBe('e');
+    expect(by({ area: 'coral-steps' })).toBe('');
+    expect(by({ area: 'lanternquay' })).toBe('abcde');
+  });
+
+  it('offer only what there is, the rarest first', () => {
+    const rarities = raritiesIn(all);
+    expect(rarities.at(-1)).toEqual({ id: 'common', name: 'Common', count: 3 });
+    expect(rarities.reduce((sum, { count }) => sum + count, 0)).toBe(5);
+    expect(areasIn(all).map(({ id }) => id)).toEqual(['lanternquay']);
   });
 });
 

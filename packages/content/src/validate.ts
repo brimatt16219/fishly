@@ -74,6 +74,7 @@ import { checkSlagwater } from './validateSlagwater.ts';
 import { checkSocial } from './validateSocial.ts';
 import { checkTrade } from './validateTrade.ts';
 import { checkWander } from './validateWander.ts';
+import { checkWares } from './validateWares.ts';
 
 /**
  * Checks the game data and returns every problem found, in plain words, each
@@ -137,6 +138,7 @@ export function validate(content: Content): string[] {
   checkTrade(content, problems);
   checkLargePlaces(LARGE_PLACES, problems);
   checkHazards(content, problems);
+  checkWares(content, problems);
   return problems;
 }
 
