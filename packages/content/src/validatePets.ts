@@ -19,7 +19,7 @@ const MOST: Readonly<Record<string, number>> = {
   'when.stats.calm': 8,
   'when.stats.control': 6,
   'reel.start': 0.05,
-  stands: 0.15,
+  'reel.slack': 1.25,
   nap: 0.5,
   xp: 1.03,
   parts: 1.1,

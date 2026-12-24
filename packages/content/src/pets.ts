@@ -30,7 +30,7 @@ export const PETS: PetRules = {
       tells: 'Has never caught a fish in its life, and has opinions on how you do it.',
       clue: 'It has four favourite places in Lanternquay, one for each part of the day.',
       meets: {
-        spots: [at(2, 8.6, 20), at(16, 1, 40), at(12, -1, 0), at(1.6, -25.2, 60)],
+        spots: [at(2, 8.6, 20), at(8, 3, 40), at(16, -5, 20), at(1.6, -22.2, 60)],
         reach: 3.2,
         asks: { by: 'still', seconds: 4 },
         shy: 'A cat. It looks past you, as if waiting for somebody who can stand still.',
@@ -110,7 +110,7 @@ export const PETS: PetRules = {
       tells: 'Its ears can hear a moth land. It is too polite to say what else they hear.',
       clue: 'It shows itself in Mothwick Wood from dusk to dawn, and likes to be followed.',
       meets: {
-        spots: [at(-110, -344, 200), at(-84, -340, 250), at(-80, -362, 300)],
+        spots: [at(-107.5, -346, 200), at(-84, -340, 250), at(-78, -363, 300)],
         time: ['dusk', 'night', 'dawn'],
         reach: 3,
         asks: { by: 'leads' },
@@ -131,7 +131,7 @@ export const PETS: PetRules = {
       tells: 'It waited for a boat for a very long time. Yours, it has decided, was the one.',
       clue: 'It sits by the water in Mistmere Fen after dark, waiting for a ferry.',
       meets: {
-        spots: [at(-287, -219, 45)],
+        spots: [at(-288, -220.5, 200)],
         time: ['dusk', 'night'],
         reach: 3.2,
         asks: { by: 'sits' },
@@ -152,7 +152,7 @@ export const PETS: PetRules = {
       tells: 'It has eaten two kites, a ladder, and a letter of complaint about the ladder.',
       clue: 'It keeps to Kitehook Bluff, and goes higher whenever somebody comes near.',
       meets: {
-        spots: [at(214, -556, 90), at(240, -582, 200), at(224, -589, 0)],
+        spots: [at(226, -590, 0), at(240, -582, 200), at(218, -561, 90)],
         reach: 3.2,
         asks: { by: 'leads' },
         shy: 'A goat, chewing part of a kite. It goes on up, and looks back to see if you can.',
@@ -222,7 +222,7 @@ export const PETS: PetRules = {
       eats: { words: 'a fish of Swelter, up to 1.5 kg', fish: { area: 'swelter', most: 1500 } },
       visits: 5,
       won: 'The sloth holds out an arm. You are to pull the tray.',
-      gives: { first: { stands: 0.03 }, last: { stands: 0.12 } },
+      gives: { first: { reel: { slack: 1.05 } }, last: { reel: { slack: 1.2 } } },
     },
   ],
   hats: [

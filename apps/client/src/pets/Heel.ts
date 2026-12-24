@@ -13,9 +13,27 @@ const LOST = 9;
 /** A step of the way is kept each so many metres, and there are at most so many of them. */
 const EVERY = 0.3;
 const MOST_STEPS = 60;
+/** How far to the side of its player it starts, and how much higher or lower the ground there may be. */
+const BESIDE = 0.9;
+const LEVEL = 0.3;
 /** Metres a second at the least, and how much quicker for each metre it is behind. */
 const PACE = 2;
 const HURRY = 2.4;
+
+/** At their side, else behind them, else where they stand. */
+function besideOf(
+  player: Step,
+  facing: number,
+  roomAt: ((x: number, z: number) => number | undefined) | undefined,
+): Step {
+  for (const turn of [Math.PI / 2, -Math.PI / 2, Math.PI]) {
+    const x = player.x + Math.sin(facing + turn) * BESIDE;
+    const z = player.z + Math.cos(facing + turn) * BESIDE;
+    const y = roomAt?.(x, z);
+    if (y !== undefined && Math.abs(y - player.y) < LEVEL) return { x, y, z };
+  }
+  return { x: player.x, y: player.y, z: player.z };
+}
 
 /**
  * An animal at somebody's heel. It walks where they walked, one step after another, so it
@@ -34,15 +52,23 @@ export class Heel {
     this.isPlaced = false;
   }
 
-  /** `player` is where they stand now, and `facing` the way they face. */
-  update(delta: number, player: Step, facing: number): void {
+  /**
+   * `player` is where they stand now, and `facing` the way they face. `roomAt` is how high the
+   * ground is where there is room to stand.
+   */
+  update(
+    delta: number,
+    player: Step,
+    facing: number,
+    roomAt?: (x: number, z: number) => number | undefined,
+  ): void {
     const { at } = this;
     const away = Math.hypot(player.x - at.x, player.z - at.z);
     if (!this.isPlaced || away > LOST) {
       this.isPlaced = true;
       this.walks = false;
       this.way = [];
-      Object.assign(at, { x: player.x, y: player.y, z: player.z });
+      Object.assign(at, besideOf(player, facing, roomAt));
       this.facing = facing;
       return;
     }

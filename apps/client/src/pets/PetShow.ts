@@ -28,6 +28,8 @@ const WAKES = 2.4;
 /** One is stroked from so near, and by whoever faces it as nearly as this, in radians. */
 const HAND = 1.9;
 const FACED = 0.9;
+/** Its distance counts for this much beside a person's: something small is easily talked past. */
+const SMALL = 0.6;
 /** Seconds a player stands still before a stroke is offered, and before it is offered again. */
 const RESTS = 0.8;
 const AGAIN = 5;
@@ -77,6 +79,8 @@ export interface PetShowOptions {
   ownId: () => string | undefined;
   /** How high the ground is, or nothing where none is built. */
   groundAt: (x: number, z: number) => number | undefined;
+  /** The same, but only where there is room to stand. */
+  roomAt: (x: number, z: number) => number | undefined;
   waveAt: (x: number, z: number) => number;
   boatOf: (ownerId: string) => Boat | undefined;
   /** Something that carries people and is no boat, such as the rafts: there one goes at the heel as ashore. */
@@ -412,7 +416,7 @@ export class PetShow {
       return;
     }
     const { heel } = one;
-    heel.update(delta, at, keeper.facing);
+    heel.update(delta, at, keeper.facing, this.options.roomAt);
     root.position.set(heel.at.x, heel.at.y, heel.at.z);
     if (heel.walks) {
       one.restsSince = this.seconds;
@@ -545,7 +549,7 @@ export class PetShow {
       if (!view || view.won || runs || !figure.root.visible) continue;
       const away = Math.hypot(at.x - mine.at.x, at.z - mine.at.z);
       if (away > kind.meets.reach) continue;
-      return { label: `Feed the ${kind.name}`, use: () => open(kind.id, true), away };
+      return { label: `Feed the ${kind.name}`, use: () => open(kind.id, true), away: away * SMALL };
     }
     if (still < RESTS || this.seconds - this.strokedAt < AGAIN) return undefined;
     let best: { one: Drawn; away: number } | undefined;

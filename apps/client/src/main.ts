@@ -917,6 +917,7 @@ async function start(): Promise<void> {
     models,
     ownId: () => link.id,
     groundAt: (x, z) => footing?.topAt(x, z),
+    roomAt: (x, z) => (walk?.fits(x, z) ? footing?.topAt(x, z) : undefined),
     waveAt: (x, z) => waveHeight(x, z, seconds),
     boatOf: (ownerId) => (boats.isCarrier(ownerId) ? undefined : boats.of(ownerId)?.boat),
     isCarrier: (ownerId) => boats.isCarrier(ownerId),

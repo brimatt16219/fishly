@@ -50,4 +50,13 @@ describe('an animal at the heel', () => {
     heel.update(FRAME, at(300, 40, 5), 0);
     expect(heel.at).toEqual({ x: 300, y: 5, z: 40 });
   });
+
+  it('starts at the side where there is room, and never over an edge', () => {
+    const heel = new Heel();
+    heel.update(FRAME, at(0, 0), 0, () => 0);
+    expect(heel.at.x).toBeCloseTo(0.9);
+    heel.lose();
+    heel.update(FRAME, at(0, 0), 0, (x) => (x > 0.5 ? -2 : 0));
+    expect(heel.at.x).toBeCloseTo(-0.9);
+  });
 });

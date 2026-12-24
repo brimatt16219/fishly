@@ -146,7 +146,7 @@ export class PetPanel extends ListPanel {
     return {
       title: 'Animals',
       line: `${own.length} of ${PETS.kinds.length}${name ? `, and ${name} is with you` : ''}`,
-      sides: 2,
+      sides: 4,
       grid: {},
       body: PETS.kinds.map((kind) => this.kindRow(kind)),
       hint: 'They live on your boat. One goes with you, and helps a little.',
@@ -191,10 +191,13 @@ export class PetPanel extends ListPanel {
     const { level, into, of } = petLevel(PETS, pet.grown);
     const { ask } = this.options;
     const called = calledPet(kind, pet.name);
-    const along = this.button(pet.along ? 'Leave aboard' : 'Take along', () =>
+    const along = this.button(pet.along ? 'Leave' : 'Take', () =>
       ask({ type: 'along', kind: pet.along ? null : kind.id }),
     );
-    along.setAttribute('aria-label', `${pet.along ? 'Leave' : 'Take'} ${called}`);
+    along.setAttribute(
+      'aria-label',
+      `${pet.along ? 'Leave' : 'Take'} ${called} ${pet.along ? 'aboard' : 'along'}`,
+    );
     const go = (words: string, page: PetPage): HTMLButtonElement => {
       const button = this.button(words, () => this.turnTo(page, kind.id));
       button.setAttribute('aria-label', `${words}: ${called}`);
@@ -325,6 +328,7 @@ export class PetPanel extends ListPanel {
       draw: this.modelCell(() => this.options.hatPicture(id), PET_PICTURE),
       on: isOn,
       own: isOwn,
+      foot: isOn ? 'Worn' : isOwn ? 'Yours' : '?',
     };
     if (!isOwn)
       return { key: id, name, details: earn ? [earnWords(earn)] : [], locked: true, cell };
