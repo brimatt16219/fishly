@@ -19,6 +19,8 @@ The book reveals a fish's conditions and odds as a player masters it, so those f
 | `src/areas.ts`              | The eight areas and the open sea, their level bands, base XP and waters                                                                                                                 |
 | `src/rarities.ts`           | The six rarities and their XP multipliers                                                                                                                                               |
 | `src/rods.ts`               | Rods. Each needs a model of the same name as its id                                                                                                                                     |
+| `src/reelBars.ts`           | The reel bar that comes with each rod: colours, ends, ornament, the mark of the fish                                                                                                    |
+| `src/rodPaints.ts`          | Room for other colourings of rods. None yet                                                                                                                                             |
 | `src/deeds.ts`              | What each main rod asks for beside its coins: a small adventure each                                                                                                                    |
 | `src/levelTitles.ts`        | A title every few levels                                                                                                                                                                |
 | `src/shops.ts`              | Where fish are sold and gear is bought, and whose rods each tackle shop sells                                                                                                           |
@@ -214,7 +216,8 @@ In the game, `F` shows a fish and `G` steps it through every look.
 ## Adding a rod
 
 1. Add it to `src/rods.ts`. `soldIn` says whose shop sells it: the one in `src/shops.ts` whose `wares` is that area. `needs` asks for something done first, such as half a page of the book.
-2. Build a model named as its id in `tools/models/rods.py`. A test fails without one.
+2. Build a model named as its id, by the rule for shapes at the top of `tools/models/rods.py`. A test fails without one, and if its outline is too like another rod's.
+   Give it a reel bar in `src/reelBars.ts`: rows of letters, each a colour of `REEL_PAINTS`. Looks only; `reelBars.test.ts` says what is too long, too large or too dark to read.
 3. `effect` gives it sparks and `coat` a coat of its own; both are optional. A rod's coat may add at most a quarter to what an average fish is worth, which the build checks.
 4. `heatproof: true` marks a rod that lava does not burn. Only a rod born so has it, and `mayCastInto` in `packages/shared` asks for it.
 5. Give it a `level`: one that whoever fishes has before the coins. The last table of `pnpm economy` shows it for main rods. A side rod lies between the two main rods whose prices it lies between. A rod that a quest gives has the level of that quest, and a made one that of its recipe; the checker compares them. The level is asked where the rod is come by and never of somebody who owns it.

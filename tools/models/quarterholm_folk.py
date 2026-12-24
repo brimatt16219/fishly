@@ -7,7 +7,7 @@ place_quarterholm.py.
 import math
 
 from kit import model
-from rods import BUTT, TIP, grip, length, reel, ring_on, rod
+from rods import BUTT, TIP, grip, length, reel, ring_on, rod, stick
 from townsfolk import FRONT, HEAD, HIP, arm, body, eyes, hair_cap, head_of, legs, skull, townsperson
 
 
@@ -108,7 +108,7 @@ def tobit_head(m, v):
 
 @rod("contrary-rod")
 def contrary(m, v):
-    """One green branch that keeps all four seasons on it at once, and none where it ought to be."""
+    """One branch that keeps all four seasons on it at once, and none where it ought to be."""
     parts = (
         (0.12, 0.56, "hairBrown", "springTurfDark"),
         (0.56, 1.0, "springTurfDark", "leaves"),
@@ -116,25 +116,27 @@ def contrary(m, v):
         (1.44, TIP, "clothGrey", "birchBark"),
     )
     for i, (z0, z1, one, two) in enumerate(parts):
-        r = 0.07 - i * 0.007
+        r = 0.068 - i * 0.007
         middle = (z0 + z1) / 2
-        length(m, r, r - 0.003, z0, middle, one)
-        length(m, r - 0.003, r - 0.006, middle, z1, two)
+        length(m, r, r - 0.003, z0, middle, one, 5)
+        length(m, r - 0.003, r - 0.006, middle, z1, two, 5)
     grip(m, "maple", 0.074)
-    ring_on(m, 0.13, "sunGold", 0.09, 0.05)
     ring_on(m, BUTT, "snow", 0.085, 0.08)
-    # Blossom by the hand, summer leaves, red leaves, and snow at the tip that does not melt.
-    for z, side in ((0.32, 1), (0.42, -1), (0.52, 1)):
-        m.box(0.15, 0.13, 0.15).turn(z * 300).at(side * 0.07, 0.03, z).paint("blossom")
-        m.box(0.06, 0.06, 0.06).at(side * 0.07, 0.15, z).paint("sunGold")
-    for z, side in ((0.68, -1), (0.78, 1), (0.88, -1), (0.96, 1)):
-        m.box(0.2, 0.05, 0.13).turn(side * 24).at(side * 0.12, 0.03, z).paint(("leavesLight", "meadow")[int(z * 50) % 2])
-    for z, side in ((1.1, 1), (1.2, -1), (1.3, 1), (1.38, -1)):
-        m.box(0.17, 0.05, 0.13).turn(side * 30).at(side * 0.1, -0.02, z).paint(("maple", "mapleGold")[int(z * 50) % 2])
-    for z in (1.54, 1.68, 1.8):
-        m.box(0.1, 0.06, 0.1).at(0, 0.03, z).paint("snow")
-    m.pyramid(0.05, 0.14, 0.05).tilt(x=180).at(0, -0.03, 1.72).paint("ice")
-    reel(m, "sunGold", "springTurfDark", 0.12)
+    # Blossom, summer leaves and red ones, a round head of each on a bough of its own.
+    for z, y, r, x, colour, bright in (
+        (0.56, 0.24, 0.15, 0.03, "blossom", "blossomLight"),
+        (0.88, 0.26, 0.19, -0.03, "leavesLight", "meadow"),
+        (1.2, 0.2, 0.16, 0.03, "maple", "mapleGold"),
+    ):
+        stick(m, (z - 0.12, 0), (z, y - 0.08), "post", 0.05)
+        m.ball(r, 1).at(x, y - r, z).paint(colour)
+        m.ball(r * 0.6, 1).at(x + 0.07, y - r * 0.3, z + 0.06).paint(bright)
+    # Winter: bare twigs, with snow on them that does not melt.
+    for z, dz, dy in ((1.4, 0.12, 0.3), (1.52, 0.16, 0.22), (1.3, 0.12, -0.26), (0.98, 0.12, -0.3), (1.5, 0.12, -0.18)):
+        stick(m, (z, 0), (z + dz, dy), "clothGrey", 0.05, 0.04)
+        if dy > 0:
+            m.box(0.1, 0.05, 0.12).at(0, dy - 0.01, z + dz).paint("snow")
+    reel(m, "sunGold", "springTurfDark", 0.11)
 
 
 @model("bobber-shaken-globe", "bobbers", variants=2, sits="water")

@@ -5,7 +5,7 @@ people in townsfolk.py and the rods in rods.py are.
 
 import math
 
-from rods import grip, length, reel, ring_on, rod, shaft
+from rods import BUTT, grip, length, plate, reel, ring_on, rod, shaft, stick
 from townsfolk import FRONT, HIP, arm, body, eyes, hair_cap, head_of, legs, skull, townsperson
 
 
@@ -63,27 +63,23 @@ def phyllida_head(m, v):
 
 @rod("held-breath-rod")
 def held_breath(m, v):
-    """What she poked the fire with: iron, with a small pair of bellows for a butt, and pleats up the shaft."""
-    shaft(m, 0.07, 0.05, ["iron", "bogWood", "iron"], pieces=6)
-    grip(m, "freckle", 0.08)
-    # The bellows, one board over the other, and their brass nose.
-    for y, colour in ((0.11, "plankDark"), (-0.13, "plankDark")):
-        m.loft([[(-0.05, y - 0.02, -0.02), (0.05, y - 0.02, -0.02), (0.05, y + 0.02, -0.02), (-0.05, y + 0.02, -0.02)],
-                [(-0.16, y - 0.02, -0.26), (0.16, y - 0.02, -0.26), (0.16, y + 0.02, -0.26), (-0.16, y + 0.02, -0.26)],
-                [(-0.1, y - 0.02, -0.46), (0.1, y - 0.02, -0.46), (0.1, y + 0.02, -0.46), (-0.1, y + 0.02, -0.46)]]).paint(colour)
-    for i, y in enumerate((-0.08, -0.03, 0.02, 0.07)):
-        wide = 0.13 if i % 2 else 0.1
-        m.box(wide * 2, 0.045, 0.34).at(0, y, -0.26).paint("canvasRed" if i % 2 else "roofDark")
-    ring_on(m, 0.16, "brass", 0.1, 0.08)
-    # Pleats up the shaft, each a little smaller.
-    for i in range(5):
-        z = 0.44 + i * 0.12
-        r = 0.115 - i * 0.008
-        length(m, 0.07, r, z - 0.05, z, "canvasRed")
-        length(m, r, 0.07, z, z + 0.05, "roofDark")
-    ring_on(m, 1.08, "brass", 0.08, 0.06)
-    ring_on(m, 1.46, "brass", 0.068, 0.04)
+    """What she blew the fire up with: a pair of bellows, its boards apart, and the iron pipe it breathes through."""
+    # The boards, meeting at the nose, with a handle on each.
+    for side in (-1, 1):
+        plate(m, [(0.36, side * 0.3), (0.44, side * 0.36), (0.7, side * 0.28), (1.06, side * 0.1), (1.06, side * 0.02), (0.66, side * 0.19)], "plankDark", 0.2)
+        stick(m, (0.42, side * 0.33), (0.2, side * 0.41), "plank", 0.062, 0.054)
+    # The leather between them, in its pleats.
+    for i in range(4):
+        z0, z1 = 0.38 + i * 0.16, 0.38 + (i + 1) * 0.16
+        h0, h1 = 0.27 - i * 0.055, 0.27 - (i + 1) * 0.055
+        plate(m, [(z0, h0), (z1, h1), (z1, -h1), (z0, -h0)], "canvasRed" if i % 2 else "roofDark", 0.24 - i * 0.02)
+    length(m, 0.062, 0.062, 0.12, 0.4, "iron", 5)
+    length(m, 0.1, 0.075, 1.04, 1.16, "brass")
+    shaft(m, 0.066, 0.056, ["iron", "bogWood", "iron"], z0=1.14, z1=1.68, pieces=3, sides=5)
+    ring_on(m, 1.46, "brass", 0.078, 0.05)
     # The end still glows, and dims, and glows.
-    length(m, 0.06, 0.056, 1.66, 1.8, "canvasRed")
-    length(m, 0.058, 0.048, 1.78, 1.9, "coralOrange")
-    reel(m, "door", "brass", 0.125, 0.27, -0.17)
+    length(m, 0.06, 0.056, 1.66, 1.8, "canvasRed", 5)
+    length(m, 0.058, 0.048, 1.78, 1.9, "coralOrange", 5).use("flame")
+    grip(m, "freckle", 0.075)
+    ring_on(m, BUTT, "brass", 0.09, 0.06)
+    reel(m, "door", "brass", 0.09, 0.14, -0.13)

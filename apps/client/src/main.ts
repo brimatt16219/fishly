@@ -1316,6 +1316,8 @@ async function start(): Promise<void> {
   weatherShow.calm = settings.lessFlashing;
   const hud = new FishingHud();
   hud.steady = settings.lessFlashing;
+  hud.dress.plain = !settings.rodBar;
+  for (const one of [bossShow?.hud, hunts?.hud]) if (one) one.dress = hud.dress;
   const bannerElement = document.getElementById('level-banner');
   if (!bannerElement) throw new Error('Missing #level-banner element');
   const flashElement = document.getElementById('flash') ?? undefined;
@@ -1597,6 +1599,7 @@ async function start(): Promise<void> {
       writeStored(SETTINGS_STORE, settingsText(settings));
       sound.setVolumes(settings);
       hud.steady = settings.lessFlashing;
+      hud.dress.plain = !settings.rodBar;
       auras.calm = settings.lessFlashing;
       card.calm = settings.lessFlashing;
       weatherShow.calm = settings.lessFlashing;
@@ -5196,6 +5199,7 @@ async function start(): Promise<void> {
           rodName = rod?.name ?? rodId;
           showRodSparks();
           character.setRod(rodId);
+          hud.dress.wear(rodId);
         }
         topBar.rod(rodName);
         bagPanel.refresh();
@@ -5459,7 +5463,13 @@ async function start(): Promise<void> {
   /** Whether the boat was at the edge of the sea when that was last looked at. */
   let wasAtEdge = false;
   let waterChecked = 0;
+  // Development: `?light` draws only so many frames a second, for a window that is only looked at now and then.
+  const lightGap =
+    import.meta.env.DEV && params.has('light') ? 1000 / (Number(params.get('light')) || 12) : 0;
+  let drawnAt = 0;
   pipeline.renderer.setAnimationLoop((frameTime: number) => {
+    if (frameTime - drawnAt < lightGap) return;
+    drawnAt = frameTime;
     // The time the frame is for, not when its work began: that wanders by some
     // milliseconds, which shows as a stutter in anything moving steadily.
     timer.update(frameTime);
@@ -5794,20 +5804,24 @@ async function start(): Promise<void> {
       if (kite.isOver(x, z, facing)) line.raise(rodTip, spot.x, spot.z, flownBy(out));
     } else if (loop.stage === 'charging') hud.showCharge(loop.charge);
     else if (reel) {
-      hud.showReel({
-        bar: reel.state.bar,
-        barWidth: reel.setup.barWidth,
-        fish: reel.fish,
-        progress: reel.state.progress,
-        inside: reel.state.inside,
-        inTheAir: reel.inTheAir,
-        held: reel.held,
-        ...(reel.setup.frost && { frost: reel.state.frost }),
-        struck:
-          reel.struckAt !== undefined &&
-          reel.state.step - reel.struckAt <
-            (settings.lessFlashing ? STRUCK_SHOWN_LONG : STRUCK_SHOWN) * reel.setup.stepsPerSecond,
-      });
+      hud.showReel(
+        {
+          bar: reel.state.bar,
+          barWidth: reel.setup.barWidth,
+          fish: reel.fish,
+          progress: reel.state.progress,
+          inside: reel.state.inside,
+          inTheAir: reel.inTheAir,
+          held: reel.held,
+          ...(reel.setup.frost && { frost: reel.state.frost }),
+          struck:
+            reel.struckAt !== undefined &&
+            reel.state.step - reel.struckAt <
+              (settings.lessFlashing ? STRUCK_SHOWN_LONG : STRUCK_SHOWN) *
+                reel.setup.stepsPerSecond,
+        },
+        seconds,
+      );
     } else hud.hide();
 
     if (notice && seconds > noticeUntil) {

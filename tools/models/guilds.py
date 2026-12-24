@@ -11,7 +11,7 @@ are is written in `crestThings.ts` and `Statues.ts` in `apps/client/src/guild`, 
 import math
 
 from kit import model
-from rods import grip, length, reel
+from rods import bent, grip, length, plate, reel, ring_on, stick
 
 # A statue and its trophy are one scene in two sizes. (body, folds and shadows, what catches the light)
 BRONZE = ("bronze", "bronzeDark", "brass")
@@ -284,19 +284,27 @@ def guild_banner(m, v):
 
 @model("manyhands-rod", "rods", sits="joint")
 def manyhands(m, v):
-    """Five lengths of different woods, each whipped with thread of another colour."""
-    woods = ("trunk", "crate", "door", "woodPale", "barrel", "woodPale")
-    threads = ("paintRed", "clothTeal", "clothMustard", "clothPurple", "paintBlue")
+    """Lengths of different woods, each spliced on beside the last by another hand; and at the end one of the hands, pointing."""
+    woods = ("trunk", "crate", "door", "woodPale")
+    threads = ("paintRed", "clothTeal", "clothMustard", "clothPurple")
     for i, wood in enumerate(woods):
-        a, b = i / 6, (i + 1) / 6
-        length(m, 0.062 - 0.02 * a, 0.062 - 0.02 * b, 0.12 + 1.78 * a, 0.12 + 1.78 * b, wood)
-        if i < 5:
-            z = 0.12 + 1.78 * b
-            length(m, 0.075 - 0.016 * b, 0.075 - 0.016 * b, z - 0.07, z + 0.05, threads[i])
+        z = 0.1 + i * 0.24
+        y = 0.04 if i % 2 else -0.04
+        length(m, 0.056, 0.054, z, z + 0.36, wood, 5, 0, y, 0, y)
+        ring_on(m, z + 0.31, threads[i], 0.1, 0.11)
+    # The cuff, the fist, its thumb and three fingers folded in, and the one that points at the fish.
+    length(m, 0.13, 0.21, 1.04, 1.18, "clothMustard")
+    ring_on(m, 1.19, "paintRed", 0.215, 0.05)
+    plate(m, [(1.2, 0.13), (1.5, 0.15), (1.54, 0.02), (1.5, -0.34), (1.38, -0.36), (1.2, -0.17)], "woodPale", 0.18)
+    for i in range(3):
+        m.box(0.21, 0.09, 0.11).at(0, -0.12 - i * 0.1, 1.5).paint("crate" if i % 2 else "woodPale")
+    bent(m, [(1.26, 0.1), (1.3, 0.32), (1.38, 0.45)], "crate", 0.085, 0.07)
+    stick(m, (1.46, 0.07), (1.8, 0.03), "woodPale", 0.1, 0.082, 5)
+    length(m, 0.07, 0.046, 1.78, 1.9, "woodPale", 5)
     grip(m, "canvas", 0.056)
     for i, thread in enumerate(("paintBlue", "canvasRed", "clothGreen")):
-        length(m, 0.066, 0.066, -0.2 + i * 0.12, -0.14 + i * 0.12, thread)
+        length(m, 0.066, 0.066, -0.2 + i * 0.12, -0.14 + i * 0.12, thread, 5)
     reel(m, "plankDark", "brass", 0.1)
     # Loose ends of thread, one for each hand that tied one.
-    for z, side, thread in ((0.42, 1, "paintRed"), (0.72, -1, "clothTeal"), (1.02, 1, "clothMustard")):
-        m.box(0.045, 0.16, 0.045).tilt(z=side * 24).at(side * 0.05, -0.18, z).paint(thread)
+    for z, thread in ((0.41, "paintRed"), (0.68, "clothTeal"), (0.95, "clothMustard")):
+        stick(m, (z, -0.06), (z + 0.05, -0.24), thread, 0.046)
