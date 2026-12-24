@@ -72,6 +72,7 @@ import { checkLamps } from './validateLamps.ts';
 import { checkLargePlaces } from './validateLarge.ts';
 import { checkPassers } from './validatePassers.ts';
 import { checkPost } from './validatePost.ts';
+import { checkPour } from './validatePour.ts';
 import { checkReplies, checkSays, checkSomeFish } from './validateSays.ts';
 import { checkSlagwater } from './validateSlagwater.ts';
 import { checkSocial } from './validateSocial.ts';
@@ -128,6 +129,7 @@ export function validate(content: Content): string[] {
   checkInsides(content, problems);
   checkLamps(content, problems);
   checkSlagwater(content, problems);
+  checkPour(content, problems);
   checkBellows(content, problems);
   checkEmber(content, problems);
   checkAquarium(content, problems);
@@ -803,6 +805,7 @@ function checkSecrets({ fish, areas, secrets, rods, beds }: Content, problems: s
           Object.keys(secret.prefers).every((key) => key === 'bait') &&
           !secret.only &&
           !secret.under &&
+          !secret.poured &&
           species.weight.min <= weakest
         );
       });

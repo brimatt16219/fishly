@@ -1,7 +1,7 @@
 import { ASKING } from './places/swelter/asking.ts';
 import { onSwelter } from './places/swelter/at.ts';
-import { JUGS } from './places/swelter/jugs.ts';
-import { NIGHT_FLOWERS } from './places/swelter/night.ts';
+import { HUFF_TREES } from './places/swelter/huff.ts';
+import { NIGHT_FLOWERS, SWEET_NOD } from './places/swelter/night.ts';
 import { SHAPE } from './places/swelter/shape.ts';
 import { CLOCK } from './places/swelter/town.ts';
 import type { Shelter } from './swelterTypes.ts';
@@ -29,7 +29,16 @@ export const SWELTER = {
     bowl: { ...ASKING.bowl, z: far(ASKING.bowl.z) },
     doors: ASKING.doors.map((door) => onSwelter(door.x, door.z)),
   },
-  jugs: JUGS.map((jug) => ({ ...jug, ...onSwelter(jug.x, jug.z) })),
+  /** The offended trees of the Huff, as high as each is, and where sweet-nod grows. */
+  huff: {
+    y: SHAPE.levels.low,
+    trees: HUFF_TREES.map(({ x, y, z, variant }) => ({
+      ...onSwelter(x, z),
+      y,
+      tall: [4.6, 5.6, 6.6][variant] ?? 5,
+    })),
+    nods: SWEET_NOD.map(({ x, z }) => onSwelter(x, z)),
+  },
   /** The great flowers of the Night Bed, and the hours at which they begin to open and to shut. */
   flowers: NIGHT_FLOWERS.map((flower) => ({ ...flower, ...onSwelter(flower.x, flower.z) })),
   opens: { from: 18.4, to: 5.2, takes: 1 },

@@ -1,5 +1,5 @@
 import type { PlacePart } from '../types.ts';
-import { jugsOf } from './jugs.ts';
+import { greatJugs, jugWalls, smallJugs } from './jugs.ts';
 import {
   AT_COURT,
   barrier,
@@ -83,8 +83,8 @@ const THINGS: readonly Row[] = [
   // One floor stone with each sign, trodden smooth.
   ...[0, 1, 2, 3, 4].map((i): Row => ['ruin-sign', -10 + i * 6, Y, -85, 0, i, 1, 0, 'rust']),
 ];
-const JUGS_HERE = jugsOf('court');
-const standing: readonly Row[] = [...LAMPS, ...THINGS, ...JUGS_HERE];
+const JUGS_HERE = smallJugs('court');
+const standing: readonly Row[] = [...LAMPS, ...THINGS, ...JUGS_HERE, ...greatJugs('court')];
 const WAYS = waysOf('asking');
 const GROWN = sown(
   {
@@ -143,6 +143,7 @@ export const COURT: PlacePart = {
       [{ ...STONES, width: STONES.width - 0.1 }],
     ),
     ...sideWalls(STONES, 'z'),
+    ...jugWalls('court'),
   ],
   waters: [],
   pools: [

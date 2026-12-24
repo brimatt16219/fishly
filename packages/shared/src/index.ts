@@ -424,7 +424,9 @@ export {
   type HazardMessage,
   type HazardProblem,
   type HazardRequest,
+  inBloom,
   lineWords,
+  pickedAt,
   readAiling,
   readHazardRequest,
 } from './hazard.ts';
@@ -584,6 +586,24 @@ export {
 export * from './placetest/index.ts';
 export * from './playtest/index.ts';
 export * from './post.ts';
+export {
+  isSpent,
+  newPour,
+  type Poured,
+  type PourLoad,
+  type PourMessage,
+  type PourProblem,
+  type PourRequest,
+  type PourRun,
+  type PourState,
+  pouredWater,
+  prunePour,
+  rainFills,
+  readPourRequest,
+  roadAt,
+  spentBits,
+  tipJug,
+} from './pour.ts';
 export * from './quarterholm.ts';
 export {
   bellHolds,

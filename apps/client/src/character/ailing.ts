@@ -17,7 +17,8 @@ const PIXEL = 1 / 16;
  *
  * Cold: arms round themselves, shaking by whole pixels. Storm: bent into the
  * wind with an arm before the face, thrown a step aside now and then. Depth:
- * a hand on the nose, the other arm rowing, head back for the air.
+ * a hand on the nose, the other arm rowing, head back for the air. Huff: a hand
+ * that waves it away from before the nose, and a head that turns aside.
  */
 export function ail(pose: Pose, { kind, step }: Ailment, seconds: number, free: boolean): void {
   if (kind === 'cold') {
@@ -45,6 +46,17 @@ export function ail(pose: Pose, { kind, step }: Ailment, seconds: number, free: 
     pose.armLElbow = 1.5;
     pose.armLOut = -0.2;
     pose.armROut += 0.25 + 0.15 * step;
+    return;
+  }
+  if (kind === 'huff') {
+    pose.headPitch += 0.09 * step;
+    pose.lean += 0.05 * step;
+    pose.sway += Math.sin(seconds * 1.4) * 0.03 * step;
+    if (!free) return;
+    pose.armRSwing = 1.5;
+    pose.armRElbow = 1.5 + Math.sin(seconds * (5 + step * 2)) * 0.45;
+    pose.armROut = -0.1;
+    pose.armLSwing = 0.3 + 0.1 * step;
     return;
   }
   pose.bob += Math.sin(seconds * 2.4) * 0.03 * step;

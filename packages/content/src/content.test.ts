@@ -360,6 +360,7 @@ describe('bait, charms and bobbers', () => {
           'sundog',
           'last-ferry-home',
           'undelivered-morning',
+          'what-they-asked-for',
         ])
           fish(content, mythic).rarity = 'legendary';
         at(content.charms, 'moth-jar').earn = { by: 'rarity', rarity: 'mythic' };

@@ -99,7 +99,8 @@
   "islet-swelter-asking": "islet-swelter-asking.glb",
   "islet-swelter-night": "islet-swelter-night.glb",
   "islet-swelter-dry": "islet-swelter-dry.glb",
-  "islet-swelter": "islet-swelter.glb"
+  "islet-swelter": "islet-swelter.glb",
+  "islet-swelter-huff": "islet-swelter-huff.glb"
  },
  "models": [
   {
@@ -79755,21 +79756,21 @@
    "variants": [
     {
      "node": "isle-swelter-tangle__0",
-     "triangles": 3432,
+     "triangles": 4724,
      "min": [
-      -42.191,
+      -42.185,
       -0.6,
-      -8.0
+      -8.02
      ],
      "max": [
-      62.504,
-      2.145,
+      62.451,
+      3.45,
       48.329
      ],
      "lights": [],
      "feet": [
       -42.0,
-      -8.0,
+      -8.02,
       62.0,
       48.329
      ]
@@ -79895,7 +79896,7 @@
    "variants": [
     {
      "node": "isle-swelter-night__0",
-     "triangles": 1616,
+     "triangles": 1676,
      "min": [
       -111.078,
       -6.5,
@@ -81152,6 +81153,237 @@
       -0.34,
       0.29,
       0.23
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pour-jug",
+   "group": "islet-swelter-jugs",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "pour-jug__0",
+     "triangles": 590,
+     "min": [
+      -1.753,
+      0.0,
+      -2.0
+     ],
+     "max": [
+      1.753,
+      4.64,
+      2.0
+     ],
+     "lights": [],
+     "feet": [
+      -0.8,
+      -0.8,
+      0.8,
+      0.8
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-swelter-huff",
+   "group": "islet-swelter-huff",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-swelter-huff__0",
+     "triangles": 1495,
+     "min": [
+      -107.356,
+      -6.5,
+      -81.783
+     ],
+     "max": [
+      -31.0,
+      2.488,
+      -3.0
+     ],
+     "lights": [],
+     "feet": [
+      -107.356,
+      -81.783,
+      -31.0,
+      -3.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "huff-tree",
+   "group": "islet-swelter-huff",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "huff-tree__0",
+     "triangles": 546,
+     "min": [
+      -2.026,
+      -0.118,
+      -2.106
+     ],
+     "max": [
+      2.046,
+      5.099,
+      1.447
+     ],
+     "lights": [],
+     "feet": [
+      -0.624,
+      -0.624,
+      0.624,
+      0.624
+     ]
+    },
+    {
+     "node": "huff-tree__1",
+     "triangles": 546,
+     "min": [
+      -2.694,
+      -0.138,
+      -2.499
+     ],
+     "max": [
+      2.353,
+      6.203,
+      1.758
+     ],
+     "lights": [],
+     "feet": [
+      -0.744,
+      -0.744,
+      0.744,
+      0.744
+     ]
+    },
+    {
+     "node": "huff-tree__2",
+     "triangles": 546,
+     "min": [
+      -3.047,
+      -0.167,
+      -3.215
+     ],
+     "max": [
+      2.94,
+      7.338,
+      2.119
+     ],
+     "lights": [],
+     "feet": [
+      -0.888,
+      -0.888,
+      0.888,
+      0.888
+     ]
+    }
+   ]
+  },
+  {
+   "name": "huff-stump",
+   "group": "islet-swelter-huff",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "huff-stump__0",
+     "triangles": 294,
+     "min": [
+      -1.072,
+      0.0,
+      -1.056
+     ],
+     "max": [
+      1.007,
+      1.16,
+      1.056
+     ],
+     "lights": [],
+     "feet": [
+      -0.72,
+      -0.72,
+      0.72,
+      0.72
+     ]
+    },
+    {
+     "node": "huff-stump__1",
+     "triangles": 210,
+     "min": [
+      -0.75,
+      0.0,
+      -0.739
+     ],
+     "max": [
+      0.705,
+      0.458,
+      0.739
+     ],
+     "lights": [],
+     "feet": [
+      -0.504,
+      -0.504,
+      0.504,
+      0.504
+     ]
+    }
+   ]
+  },
+  {
+   "name": "sweet-nod",
+   "group": "islet-swelter-night",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "sweet-nod__0",
+     "triangles": 386,
+     "min": [
+      -1.075,
+      -0.013,
+      -1.033
+     ],
+     "max": [
+      1.075,
+      0.928,
+      1.043
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gear-sweet-nod-head",
+   "group": "weather-gear",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "gear-sweet-nod-head__0",
+     "triangles": 60,
+     "min": [
+      0.222,
+      0.232,
+      -0.2
+     ],
+     "max": [
+      0.468,
+      0.66,
+      0.22
+     ],
+     "lights": [],
+     "feet": [
+      0.222,
+      -0.2,
+      0.468,
+      0.22
      ]
     }
    ]

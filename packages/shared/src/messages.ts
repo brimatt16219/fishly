@@ -208,7 +208,7 @@ export const ROOM = {
   crews: 'crews',
   /** Browser to room: an AltarRequest. Room to browser: an AltarMessage. */
   altar: 'altar',
-  /** Browser to room: a HazardRequest. Room to browser: a HazardMessage. For cold, storm and depth. */
+  /** Browser to room: a HazardRequest. Room to browser: a HazardMessage. For cold, storm, depth and the Huff. */
   hazard: 'hazard',
   /** Browser to room: a WeekRequest. Room to browser: a WeekMessage. */
   week: 'week',
@@ -218,6 +218,8 @@ export const ROOM = {
   isle: 'isle',
   /** Browser to room: a FrostRequest, for the ice, the lantern and the slide of Frostspire Reach. Room to browser: a FrostMessage. */
   frost: 'frost',
+  /** Browser to room: a PourRequest, at a jug of Swelter. Room to browser: a PourMessage. */
+  pour: 'pour',
   /** Room to browser: a PassersMessage, of the fish that swim by near the player. */
   passers: 'passers',
   /** Browser to room: a HandsRequest, for the clock of Stopclock. Room to browser: a HandsMessage. */
@@ -265,6 +267,10 @@ export interface ClockChange extends TowChoice, PlaceChoice {
   at?: { x: number; z: number };
   /** Walks the Dawdler on to where its round comes nearest this player, or puts them on it. */
   dawdler?: true | 'on';
+  /** Has the water of so many jugs come down by every road into the Basin of Swelter, or with 0 fills the jugs again. */
+  pour?: number;
+  /** Puts a sprig of sweet-nod behind the player's ear, at any hour. It wilts at the next dawn. */
+  sweetNod?: true;
   /** Finishes the jobs in this player's hand, and leaves them a letter with something of everything. */
   jobs?: true;
   letter?: true;

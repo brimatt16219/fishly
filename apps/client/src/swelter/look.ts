@@ -144,6 +144,28 @@ const ZONES: readonly Zone[] = [
     },
     night: 1,
   },
+  // The Huff: what has been breathed out there hangs between the trees, and shines a little.
+  {
+    x: -68,
+    z: -40,
+    halfX: 18,
+    halfZ: 20,
+    by: {
+      light: 1.5,
+      ambient: 1.85,
+      tint: [1.16, 0.94, 1.1],
+      sun: hex(0xf0c8f0),
+      sky: hex(0xb080d0),
+      skyShare: 0.5,
+      saturation: 0.9,
+      shafts: 0.5,
+      mist: 0.24,
+      mistTop: 3.2,
+      mistColor: hex(0x9a68b8),
+      lanterns: 0.7,
+    },
+    night: 1,
+  },
   // The Dry Yard: nothing in the air at all.
   {
     x: 84,

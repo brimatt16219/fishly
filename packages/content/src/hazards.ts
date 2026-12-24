@@ -3,11 +3,13 @@ import type { GearShop, HazardGround, HazardRules, HazardZone, SafeGear } from '
 import { INSIDE_ROOMS } from './insides/index.ts';
 import { SMALL_PLACES } from './places/index.ts';
 import { LARGE_PLACES } from './places/large.ts';
+import { onSwelter } from './places/swelter/at.ts';
+import { SWEET_NOD } from './places/swelter/night.ts';
 import { SEA } from './sea.ts';
 import { SHRINE } from './shrine.ts';
 
 /**
- * Cold, storm and depth: one rule (`packages/shared/src/hazard.ts`). With gear
+ * Cold, storm, depth and the Huff: one rule (`packages/shared/src/hazard.ts`). With gear
  * of its grade a hazard is not there at all, and nothing runs down or wears
  * out. Without it a player may run in for some seconds and look, and turn
  * back, and is knocked out softly in the end.
@@ -78,14 +80,32 @@ const GEAR: readonly SafeGear[] = [
     grade: 3,
     price: 320_000,
   },
+  {
+    id: 'sweet-nod',
+    name: 'Sweet-nod',
+    description: 'A sprig for behind the ear. It is asleep, and nods.',
+    against: 'huff',
+    grade: 1,
+    price: 0,
+    picked: {
+      spots: SWEET_NOD.map(({ x, z }) => onSwelter(x, z)),
+      reach: 1.8,
+      // Once the garden lies open, until the dawn.
+      from: 19,
+      to: 5,
+      where: 'in the Night Bed, after dark',
+    },
+  },
 ];
 
-/** Those kept among the key things a player owns. */
-export const GEAR_KEYS: readonly KeyThing[] = GEAR.map(({ id, name, description }) => ({
-  id,
-  name,
-  description,
-}));
+/** Those kept among the key things a player owns: all but what is picked. */
+export const GEAR_KEYS: readonly KeyThing[] = GEAR.filter(({ picked }) => !picked).map(
+  ({ id, name, description }) => ({
+    id,
+    name,
+    description,
+  }),
+);
 
 const SHOPS: readonly GearShop[] = [
   ...LARGE_PLACES.flatMap(({ sea, gearShop }) =>
@@ -125,6 +145,12 @@ export const HAZARDS: HazardRules = {
       line: 'From here on the water is too deep to hold your breath.',
       out: 'You ran out of breath. You wake at the shrine, a little damp, with everything you had.',
       noCast: 'You cannot hold your breath and a rod.',
+    },
+    huff: {
+      name: 'The Huff',
+      line: 'The trees have turned their backs, and breathe out.',
+      out: 'The trees would not have you. You wake in the Night Bed, a little violet, with everything you had.',
+      noCast: 'Nobody can cast with so many backs turned to them.',
     },
   },
   gear: GEAR,
