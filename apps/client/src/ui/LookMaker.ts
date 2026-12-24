@@ -11,6 +11,7 @@ import {
 import { randomLook } from '../character/look';
 import { GameWindow, type Kept } from './GameWindow';
 import { earnWords } from './gear';
+import { rateLook } from './rarity';
 import type { TabPicture } from './tabPictures';
 
 /** Making a character at sign-up, or changing clothes at a wardrobe. */
@@ -370,7 +371,10 @@ export class LookMaker extends GameWindow {
         },
       ),
     );
-    const earn = this.wanting(styles[at]);
+    const style = styles[at];
+    const name = all.querySelector<HTMLElement>('.stepper > p');
+    if (style && style.id !== 'none' && name) rateLook(name, part, style.id);
+    const earn = this.wanting(style);
     if (earn) {
       const { have, need } = this.standing.progress(earn);
       const far = need > 1 ? ` (${have.toLocaleString('en-GB')} so far)` : '';

@@ -724,7 +724,7 @@ export class Guilds {
         rarest: this.room.rarenessOf(fish),
         fish: told,
       };
-      const isGreat = GREAT.has(species.rarity) || isNews(fish, variants);
+      const isGreat = GREAT.has(species.rarity) || isNews(fish, variants, species.rarity);
       return [{ scored, told, isGreat, counts: countsFor(goal, fish, species.rarity, time) }];
     });
     return async (tx, playerId) => {

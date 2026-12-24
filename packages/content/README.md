@@ -17,7 +17,7 @@ The book reveals a fish's conditions and odds as a player masters it, so those f
 | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `src/types.ts`              | The shape of every entry, with a note on each field                                                                                                                                     |
 | `src/areas.ts`              | The eight areas and the open sea, their level bands, base XP and waters                                                                                                                 |
-| `src/rarities.ts`           | The six rarities and their XP multipliers                                                                                                                                               |
+| `src/rarities.ts`           | The ten rarities, their XP and the show of the four past Mythic                                                                                                                         |
 | `src/rods.ts`               | Rods. Each needs a model of the same name as its id                                                                                                                                     |
 | `src/reelBars.ts`           | The reel bar that comes with each rod: colours, ends, ornament, the mark of the fish                                                                                                    |
 | `src/rodPaints.ts`          | Room for other colourings of rods. None yet                                                                                                                                             |
@@ -114,6 +114,14 @@ A new area also needs its list added to `FISH` in `src/index.ts` and to `FISH_SE
 An animal that is not a fish is a body with `parts` laid on it: legs, claws, a shell, flippers, tentacles and so on (`ExtraPart` in `src/types.ts`). Start from the nearest sample in `apps/client/src/fish/menagerie.ts`, which `await fishly.menagerie()` shows.
 
 A painted band (`marks`) may glow a little (`glows`), and `seeThrough` makes a ghost of the whole fish. `only: 'bell'` in its secret half keeps a fish to the time the Spirit Bell rings: it wishes for a bait at most, nobody asks for one, and it never counts as the Common fish that every water needs.
+
+### Adding a wonder
+
+A fish of one of the four rarities past Mythic (Exotic, Prismatic, Secret, Divine) is written as any other, and the rest follows from its rarity: its odds (`src/secret/odds.ts`, out of all casts in its water and off the Common fish there alone), its aura, sound, banner and how long it is held up (`wonder` in `src/rarities.ts`). It is counted on no page, and the check refuses whatever would ask for one. Give it an outline and a story that no other fish has, a `fact` that is true, a preference or two and a bait it likes; one on an early island must be light enough for the first rod. Look at it with `fishly.special('last-ferry-home', {})`, and bring its bite with `fishly.connection.changeClock({ next: 'last-ferry-home' })`.
+
+## Tiers of things
+
+Nobody writes the tier of a thing down: it follows from where on the climb a player comes by it (`src/tiers.ts`). So give a new rod its level, a bobber its price or its `earn`, a recipe its level, and look at what comes out: `tierOf('bobber', 'pocket-volcano')`. If it seems wrong, the level or the price is, or a line for a new kind of `Earn` is missing in `earnedAt`. On the page a name goes through `rateName` of `apps/client/src/ui/rarity.ts`, which takes any fish or thing; a row of a list only says what it is of, by its `fishId` or with `ofThing(kind, id, row)`. A part marked `junk` is Trash: it needs one recipe in place of three, and no prize or chest ever holds it.
 
 ## Adding a small place
 

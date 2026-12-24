@@ -49,6 +49,7 @@ import {
   PAST_FOLK,
   type Place,
   PUZZLES,
+  pageOf,
   QUESTS,
   type QuestSight,
   type QuestSpot,
@@ -159,6 +160,7 @@ import * as THREE from 'three/webgpu';
 import { AltarDesk } from './altar/AltarDesk';
 import { ArchesShow } from './arches/ArchesShow';
 import { slateLines } from './arches/slate';
+import { toldNote } from './audio/rarityRecipes';
 import { EFFECTS } from './audio/recipes';
 import { measureEffect, type ReelSound, Sound } from './audio/Sound';
 import { surfaceAt } from './audio/surface';
@@ -197,7 +199,13 @@ import { GalleryLabels } from './debug/GalleryLabels';
 import { Overlay } from './debug/Overlay';
 import { ResultsPanel } from './debug/ResultsPanel';
 import { Desk } from './desk/Desk';
-import { levelUpBurst, madeBurst, newSpeciesBurst, specialBurst } from './effects/bursts';
+import {
+  levelUpBurst,
+  madeBurst,
+  newSpeciesBurst,
+  specialBurst,
+  toldBurst,
+} from './effects/bursts';
 import { GearSparks, ROD_SPARKS_FROM, rodEffectOf } from './effects/GearEffects';
 import { Sparks } from './effects/Sparks';
 import { Splashes } from './effects/Splashes';
@@ -224,6 +232,7 @@ import { PortraitShelf } from './fish/PortraitShelf';
 import { StandBy } from './fish/StandBy';
 import { type Rgb, silhouette } from './fish/sprite';
 import { auraOf, shineAt, sparkColors } from './fish/variant';
+import { wonderOf } from './fish/wonder';
 import { AimMark } from './fishing/AimMark';
 import { bitePull, biteSplash, fightPull, nibblePull } from './fishing/bobberMotion';
 import { FishingLoop } from './fishing/FishingLoop';
@@ -334,6 +343,7 @@ import { LookMaker, lowerFirst } from './ui/LookMaker';
 import { NoticePanel } from './ui/NoticePanel';
 import { isRelic, stockList } from './ui/pouchWords';
 import { goalWords, QuestPanel } from './ui/QuestPanel';
+import { aOrAn, RAINBOW, RARITY_COLORS, rarityNamed, rarityOfFish } from './ui/rarity';
 import { SampleMenu } from './ui/SampleMenu';
 import { placesAhead, raftsAhead, SeaMarks, walkerAhead } from './ui/SeaMarks';
 import { type QualityChoice, SettingsPanel } from './ui/SettingsPanel';
@@ -492,6 +502,9 @@ const SMALLEST_SHOWN = 0.8;
 const MOVE_EVERY = 0.1;
 /** Seconds a special fish is held up before its card comes over the picture. */
 const CARD_WAITS = 1.5;
+/** The same for one fish: none for a plain one, and longer for the rarest of all. */
+const aloneFor = (fishId: string, variant: FishVariant): number =>
+  wonderOf(fishId)?.wonder.alone ?? (isSpecial(variant) ? CARD_WAITS : 0);
 /** How far the page's clock may drift from the room's before it is set right, in game hours. */
 const CLOCK_DRIFT = 0.05;
 /** How quickly the character's feet settle onto a step, per second. */
@@ -877,13 +890,19 @@ async function start(): Promise<void> {
       levelUp: (x, y, z) => levelUpBurst(sparks, x, y, z),
       special: (x, y, z, colors, big) => specialBurst(sparks, x, y, z, colors, big),
       auras,
-      news: (id, words) => chatPanel.news(words, id),
+      news: (id, words, about) => chatPanel.news(words, id, about),
+      wonder: (id, rarity, name, whose) => {
+        if (!chatPanel.isMuted(id)) wonderBanner(rarity, name, whose);
+      },
       groundAt: (x, feet, z) =>
         isIndoors(z) ? 0 : (planks?.heightAt(x, z, waysNow) ?? footing?.heightAt(x, feet, z)),
       highestAt: (x, _feet, z) =>
         isIndoors(z) ? 0 : (planks?.heightAt(x, z, waysNow) ?? footing?.topAt(x, z)),
-      sound: (name, x, z, size) =>
-        sound.playAt(name === 'plunk' && isLava(x, z) ? 'sizzle' : name, x, z, { size }),
+      sound: (name, x, z, size, note) =>
+        sound.playAt(name === 'plunk' && isLava(x, z) ? 'sizzle' : name, x, z, {
+          size,
+          ...(note !== undefined && { note }),
+        }),
       deckAt: (ownerId, x, z, way, out) => boats.deckAt(ownerId, x, z, way, out),
       bobberAt: (aboard, spot) => {
         const under = boats.carrierOf(aboard);
@@ -1965,7 +1984,7 @@ async function start(): Promise<void> {
     shown?.dispose();
     shown = new FishModel(design, variant);
     portraits.setFish(shown);
-    const aura = auraOf(variant);
+    const aura = auraOf(variant, wonderOf(design.id)?.wonder);
     card.show(design.name, rarityName(design.id), variant, details, stamp, aura, also);
     for (const words of broughtDue.splice(0)) card.bring(words);
   };
@@ -1974,7 +1993,10 @@ async function start(): Promise<void> {
     held = undefined;
   };
   /** The player holds a fish over their head, as everyone else sees it. Takes the model over. */
-  const holdUp = (model: FishModel, lasting = holdSeconds(model.variant)): void => {
+  const holdUp = (
+    model: FishModel,
+    lasting = holdSeconds(model.design.id, model.variant),
+  ): void => {
     putAway();
     auras.group.add(model.root);
     held = new HeldFish(model, auras);
@@ -4870,7 +4892,8 @@ async function start(): Promise<void> {
         case 'earned':
           earnedDue.push(...message.things);
           // What a catch earned waits for its fish to be shown, and what a chest held for its lid.
-          if (!loop.busy && !cardDue && !chestHolds) markEarned();
+          // Nor while the fish that earned it is still coming in: it is not seen yet.
+          if (!loop.busy && !landed && !cardDue && !chestHolds) markEarned();
           break;
         case 'refused':
           bagPanel.refused(message.problem);
@@ -5019,7 +5042,7 @@ async function start(): Promise<void> {
   /** Every fish of an area caught: a banner and a fanfare. What it earns has a banner of its own. */
   const markPage = (area: AreaId): void => {
     const place = AREAS.find((entry) => entry.id === area);
-    const count = FISH.filter((fish) => fish.area === area).length;
+    const count = pageOf(FISH, area).length;
     banner.announce(
       'Page finished',
       place?.name ?? 'A page of the book',
@@ -5041,26 +5064,38 @@ async function start(): Promise<void> {
     feel.shake(1, 0.2);
     if (tier !== undefined && tier >= BOOK.title) feel.flash('gold');
   };
+  /** The whole sea is told of one of the very rarest: what it is, and whose. */
+  const wonderBanner = (rarity: string, name: string, whose: string): void =>
+    banner.announce(`${rarity} fish`, name, [whose], undefined, rarityNamed(rarity));
   /**
    * A special fish revealed: light in its colours over the player and a sound
    * of its own. A Shiny, a Blessed or the rarest coat also holds the picture
    * for a moment, jolts it and flashes, and is news in chat.
    */
   const markSpecial = (fishId: string, variant: FishVariant): void => {
-    const colors = sparkColors(variant);
+    const rarest = wonderOf(fishId);
+    const colors = sparkColors(variant, rarest?.wonder);
     if (!colors) return;
-    const big = isNews(variant, VARIANTS);
+    const big = isNews(variant, VARIANTS, rarest?.rarity);
     const { x, y, z } = player.position;
     specialBurst(sparks, x, y, z, colors, big);
-    sound.play(big ? 'special' : 'coat');
-    feel.freeze(big ? 0.18 : 0.1);
+    // One of the rarest has a sound that nothing else makes, whatever it wears.
+    const note = toldNote(rarest?.rarity);
+    if (note === undefined) sound.play(big ? 'special' : 'coat');
+    else sound.play('wonder', { note });
+    feel.freeze(rarest ? 0.3 : big ? 0.18 : 0.1);
     if (!settings.lessFlashing) {
       feel.shake(big ? 2 : 1, big ? 0.35 : 0.2);
       if (big) feel.flash(variant.blessed ? 'gold' : 'light');
     }
     if (big) {
       const name = fishName({ ...variant, fishId }, { fish: FISH, variants: VARIANTS });
-      chatPanel.news(`You caught a ${name}`);
+      chatPanel.news(`You caught ${aOrAn(name)}`, undefined, { name, tier: rarityOfFish(fishId) });
+      // With the card, for on a phone it would lie over the fish that is held up.
+      if (rarest?.wonder.banner) {
+        const { alone } = rarest.wonder;
+        setTimeout(() => wonderBanner(rarest.name, name, 'You have it.'), alone * 1000);
+      }
     }
   };
   const say = (words: string, lasts = NOTE_SECONDS): void => {
@@ -5095,7 +5130,8 @@ async function start(): Promise<void> {
       if (fish.pageDone) markPage(species.area);
       markEarned();
     };
-    if (isSpecial(variant)) cardDue = { after: CARD_WAITS, reveal };
+    const alone = aloneFor(design.id, variant);
+    if (alone > 0) cardDue = { after: alone, reveal };
     else reveal();
   };
 
@@ -5161,9 +5197,17 @@ async function start(): Promise<void> {
         sound.play('nibble');
         ripple(line.bobberPosition.x, line.bobberPosition.z);
       },
-      bite: (tell) => {
+      bite: (tell, rarity) => {
         biteAt = seconds;
         sound.play('bite', { size: tell.splash });
+        const note = toldNote(rarity);
+        if (rarity && note !== undefined) {
+          sound.play('biteTold', { note });
+          const { x, y, z } = line.bobberPosition;
+          const inks = rarity === 'prismatic' ? RAINBOW : [RARITY_COLORS[rarity]];
+          const colors = inks.map((ink) => Number.parseInt(ink.slice(1), 16));
+          toldBurst(sparks, x, Math.max(0, y), z, colors, note + 1);
+        }
         const { droplets, power, rings } = biteSplash(tell.splash);
         splashes.burst(line.bobberPosition.x, line.bobberPosition.z, droplets, power);
         for (let i = 0; i < rings; i++) ringsDue.push(seconds + i * 0.2);
@@ -5216,7 +5260,7 @@ async function start(): Promise<void> {
           character.setRod(rodId);
           hud.dress.wear(rodId);
         }
-        topBar.rod(rodName);
+        topBar.rod(rodName, loop.rodId);
         bagPanel.refresh();
         if (standing) {
           // A new level, but not the standing that comes on joining. It is
@@ -5439,7 +5483,8 @@ async function start(): Promise<void> {
       markEarned();
     };
     // A special fish is seen over the player's head first: on a phone the card covers them.
-    if (isSpecial(variant)) cardDue = { after: CARD_WAITS, reveal };
+    const alone = aloneFor(design.id, variant);
+    if (alone > 0) cardDue = { after: alone, reveal };
     else reveal();
   };
 
@@ -5798,6 +5843,7 @@ async function start(): Promise<void> {
         box.left + (markPoint.x * 0.5 + 0.5) * box.width,
         box.top + (0.5 - markPoint.y * 0.5) * box.height,
         over !== undefined && isLava(line.bobberPosition.x, line.bobberPosition.z),
+        loop.told,
       );
     } else if (birds.shine) {
       const { x, y, z, since } = birds.shine;

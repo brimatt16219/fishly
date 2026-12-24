@@ -431,6 +431,8 @@ export const AQUARIUM: AquariumRules = {
     coins: 0.25,
     // What an Epic fish of any other page sells for.
     great: 240,
+    // What a Mythic sells for: a wonder in a tank is for looking at.
+    wonder: 5_000,
     xp: 0.2,
     duplicate: 0.75,
     special: 0.25,
@@ -445,6 +447,10 @@ export const AQUARIUM: AquariumRules = {
       epic: { hourly: 2, kinds: ['sugared-fly', 'salted-roe'] },
       legendary: { hourly: 3, kinds: ['changeling-grub', 'glowpaste'] },
       mythic: { hourly: 4, kinds: ['goldleaf-minnow', 'bloodmoon-leech'] },
+      exotic: { hourly: 4, kinds: ['bloodmoon-leech'] },
+      prismatic: { hourly: 4, kinds: ['goldleaf-minnow'] },
+      secret: { hourly: 5, kinds: ['bloodmoon-leech'] },
+      divine: { hourly: 5, kinds: ['goldleaf-minnow'] },
     },
     foods: [
       {

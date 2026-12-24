@@ -8,6 +8,7 @@ import {
   nothingYet,
   type Sign,
   type Standing,
+  sawBite,
   sawCast,
   sawFight,
   sawStrike,
@@ -123,6 +124,31 @@ describe('the signs of a script', () => {
     expect(isFlagged(['fast', 'long'])).toBe(false);
     expect(isFlagged(['power', 'pause', 'long'])).toBe(false);
     expect(isFlagged(['fast', 'power'])).toBe(true);
+  });
+
+  it('notices who takes the bites with a mark and leaves the plain ones, and thinks little of it', () => {
+    const random = createRandom(5);
+    /** Bites of an evening: one in eight has a mark. */
+    const bites = (plain: number, rare: number) => {
+      let numbers = nothingYet(0);
+      for (let i = 0; i < 300; i++) {
+        const isRare = random() < 0.125;
+        numbers = sawBite(numbers, isRare, random() < (isRare ? rare : plain));
+      }
+      expect(numbers.bites).toHaveLength(WATCH.bites);
+      return signsOf(numbers, 0);
+    };
+    expect(bites(0.05, 1)).toEqual(['choosy']);
+    // Somebody slow, somebody quick, and somebody who lets a few go.
+    expect(bites(0.7, 0.75)).toEqual([]);
+    expect(bites(0.98, 1)).toEqual([]);
+    expect(bites(0.6, 1)).toEqual([]);
+    // Anybody may do it. It counts only beside a sign that no person gives.
+    expect(isFlagged(['choosy', 'power', 'long'])).toBe(false);
+    expect(isFlagged(['choosy', 'fast'])).toBe(true);
+    // Numbers saved before there was a mark have none of it, and that is no sign.
+    const { bites: _, ...old } = nothingYet(0);
+    expect(signsOf(old, 0)).toEqual([]);
   });
 
   it('counts long hours from the last quiet five minutes', () => {

@@ -23,6 +23,30 @@ const figure = (edge: string, body: string, eye: string, back = body): readonly 
   );
 
 export const PART_PICTURES: Readonly<Record<string, readonly string[]>> = {
+  'bent-hook': [
+    '......ss..',
+    '.....s..s.',
+    '.....s..s.',
+    '......ss..',
+    '......n...',
+    '....nn....',
+    '..nn......',
+    '.n.....n..',
+    '.n....nn..',
+    '..nnnnn...',
+  ],
+  'odd-boot': [
+    '..nnnnn...',
+    '..tttttn..',
+    '..ntttn...',
+    '..nttnn...',
+    '..ntttn...',
+    '..nttttn..',
+    '..nttttttn',
+    '.nntt.tttn',
+    '.nnnnnnnnn',
+    '..nn..nnn.',
+  ],
   'tuft-of-down': [
     '..........',
     '....ww....',

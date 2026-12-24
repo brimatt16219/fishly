@@ -8,7 +8,7 @@ import {
 import { GEAR_COLORS } from './gearIcons';
 import { KEPT_SPACE } from './keptSpace';
 import type { Sprite } from './pixelArt';
-import { rateFish } from './rarity';
+import { type Named, rateName, type ThingKind } from './rarity';
 
 export { KEPT_SPACE };
 
@@ -41,13 +41,11 @@ export interface Detail {
  * what does not fit in three lines is read by pressing the words, which shows
  * the whole of it with its buttons in the foot. So put first what matters most.
  */
-export interface Row {
+export interface Row extends Named {
   /** Tells it from others with the same name. */
   key?: string;
   picture?: HTMLElement | undefined;
   name: string;
-  /** A fish, whose rarity gives the name its colour and mark. */
-  fishId?: string;
   /** At the right end: a price, a weight, how many. */
   count?: string | HTMLElement | undefined;
   details?: readonly (string | Detail)[];
@@ -65,6 +63,12 @@ export interface Row {
   off?: boolean;
   className?: string;
 }
+
+/** The row with the name of what it is about in the colour of its tier. */
+export const ofThing = (kind: ThingKind, id: string, row: Row): Row => ({
+  ...row,
+  thing: { kind, id },
+});
 
 /** What a list panel shows: a page whose body may hold rows. */
 export interface ListPage extends Omit<Laid, 'body' | 'news' | 'foot'> {
@@ -307,13 +311,13 @@ export abstract class ListPanel extends GameWindow {
     return box;
   }
 
-  private linesOf({ name, fishId, details = [] }: Row): HTMLElement {
+  private linesOf({ name, fishId, thing, details = [] }: Row): HTMLElement {
     const lines = document.createElement('span');
     lines.className = 'lines';
     const title = document.createElement('span');
     title.className = 'name';
     title.textContent = name;
-    if (fishId !== undefined) rateFish(title, fishId);
+    rateName(title, { fishId, thing });
     lines.append(
       title,
       ...details.map((one) => {

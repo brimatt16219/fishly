@@ -125,11 +125,12 @@ export class SwapPanel extends ListPanel {
     const has = toHandOver(bag.fish, want.fish).length;
     const problem = this.problemOf(swap, bag);
     const makes = { makes: swap.gives };
+    const thing = { kind: swap.gives.kind, id: swap.gives.id };
     const name = madeName(makes);
     const picture = this.options.picture(makes);
     const does = swap.gives.kind === 'bait' ? doesWords(makes, bag) : [];
     if (problem === 'owned') {
-      return { key: swap.id, picture, name, count: 'Yours', details: does, locked: true };
+      return { key: swap.id, picture, name, thing, count: 'Yours', details: does, locked: true };
     }
     const give = this.goButton('Swap', () => {
       const fish = `${want.count} ${nameOf(want.fish)}`;
@@ -143,6 +144,7 @@ export class SwapPanel extends ListPanel {
       key: swap.id,
       picture,
       name,
+      thing,
       count: `${Math.min(has, want.count)}/${want.count}`,
       details: [
         {

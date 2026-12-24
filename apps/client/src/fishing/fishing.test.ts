@@ -1,4 +1,4 @@
-import { BEHAVIOURS } from '@fishly/content';
+import { BEHAVIOURS, RARITY_IDS } from '@fishly/content';
 import { describe, expect, it } from 'vitest';
 import { drawCharge, drawHookNow, drawReel } from '../ui/FishingHud';
 import { DARK, GOLD, GREEN, LIFT } from '../ui/palette';
@@ -186,5 +186,24 @@ describe('the cast meter and the bite mark', () => {
     expect(mark.cells.includes(DARK)).toBe(true);
     expect(mark.cells.includes(GOLD)).toBe(true);
     expect(drawHookNow(false).cells.includes(GOLD)).toBe(false);
+  });
+
+  it('says from Rare up how rare the fish is, by a sign and a colour of its own', () => {
+    const told = RARITY_IDS.slice(RARITY_IDS.indexOf('rare'));
+    const marks = told.map((id) => drawHookNow(true, false, id));
+    // The shape alone tells each from every other, for whoever sees no colours.
+    const shapes = marks.map(({ cells }) =>
+      [...cells].map((cell) => (cell === 0 || cell === DARK ? cell : '#')).join(''),
+    );
+    expect(new Set(shapes).size).toBe(told.length);
+    const plain = drawHookNow(true);
+    for (const [i, mark] of marks.entries()) {
+      expect(mark.height, told[i]).toBeGreaterThan(plain.height);
+      expect(mark.cells.includes(GOLD), told[i]).toBe(false);
+      // Its sign stays in its colour while the call under it blinks.
+      const dim = drawHookNow(false, false, told[i]);
+      const top = (cells: Uint8Array) => [...cells.slice(0, mark.width * 9)];
+      expect(top(dim.cells)).toEqual(top(mark.cells));
+    }
   });
 });

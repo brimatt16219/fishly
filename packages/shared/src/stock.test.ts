@@ -54,7 +54,12 @@ describe('what comes up beside a fish', () => {
     const ids = (at: Parameters<typeof rollDrops>[1]): string[] =>
       rollDrops(ALL, at, new Map(), 1).map(({ id }) => id);
     expect(ids({ ...SPRAT, level: 6 })).toEqual([]);
-    expect(ids({ ...SPRAT, level: 7 })).toEqual(['tarred-twine', 'sea-oak', 'harbour-amber']);
+    expect(ids({ ...SPRAT, level: 7 })).toEqual([
+      'tarred-twine',
+      'sea-oak',
+      'harbour-amber',
+      'bent-hook',
+    ]);
     expect(ids({ ...SPRAT, fishId: 'wickfish', level: 7 })).toContain('lamp-glass');
     expect(ids({ ...SPRAT, level: 20 })).toContain('clay-relic');
     expect(ids({ ...SPRAT, level: 44 })).not.toContain('silver-relic');

@@ -836,9 +836,15 @@
         color: #ffd84a;
       }
       /*
-       * How rare a fish is, wherever one is named: a colour, and a small mark of
-       * its own shape in front (`ui/rarity.ts`, which has the same colours).
+       * How rare a fish is and how high a thing stands, wherever one is named: a
+       * colour, and a small mark of its own shape in front (`ui/rarity.ts`, which has
+       * the same colours).
        */
+      [data-rarity='trash'],
+      #catch [data-rarity='trash'],
+      .screen [data-rarity='trash'] {
+        color: #b09a80;
+      }
       [data-rarity='common'],
       #catch [data-rarity='common'],
       .screen [data-rarity='common'] {
@@ -869,7 +875,50 @@
       .screen [data-rarity='mythic'] {
         color: #ff7398;
       }
+      [data-rarity='exotic'],
+      #catch [data-rarity='exotic'],
+      .screen [data-rarity='exotic'] {
+        color: #3fe6cf;
+      }
+      [data-rarity='prismatic'],
+      #catch [data-rarity='prismatic'],
+      .screen [data-rarity='prismatic'] {
+        color: #ffc4f0;
+      }
+      [data-rarity='secret'],
+      #catch [data-rarity='secret'],
+      .screen [data-rarity='secret'] {
+        color: #ffffff;
+      }
+      [data-rarity='divine'],
+      #catch [data-rarity='divine'],
+      .screen [data-rarity='divine'] {
+        color: #fff08a;
+      }
+      /*
+       * On a panel a Prismatic name runs through its seven colours, in bands of whole
+       * pixels. Over the world, where letters need a shadow, it has the one colour.
+       */
+      #catch [data-rarity='prismatic'],
+      #level-banner [data-rarity='prismatic'],
+      .screen [data-rarity='prismatic'] {
+        color: #ffc4f0;
+        background-image: linear-gradient(
+          90deg,
+          #ff8080 0 8px,
+          #ffa94d 0 16px,
+          #ffe066 0 24px,
+          #74dd86 0 32px,
+          #5fcdf7 0 40px,
+          #93a7ff 0 48px,
+          #e08cf5 0 56px
+        );
+        background-size: 56px 100%;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
       .rarity-mark,
+      #top .rarity-mark,
       #catch .rarity-mark {
         display: inline-block;
         margin: 0 6px 0 0;
@@ -1016,6 +1065,13 @@
         font-size: var(--title);
         line-height: 1.2;
         color: #fff8e2;
+      }
+      /* The name of a thing or a fish keeps the colour of its tier. */
+      #level-banner .banner-level[data-rarity='secret'] {
+        color: #ffffff;
+      }
+      #level-banner .banner-level[data-rarity='divine'] {
+        color: #fff08a;
       }
       #level-banner .banner-opened:empty {
         display: none;

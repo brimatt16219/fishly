@@ -284,7 +284,7 @@ export function prizeParts(
   seed: number,
 ): Record<string, number> {
   const common = parts.filter(
-    ({ area, from }) => from.by === 'area' && from.every <= rare && areas.has(area),
+    ({ area, from, junk }) => from.by === 'area' && from.every <= rare && areas.has(area) && !junk,
   );
   const out: Record<string, number> = {};
   const random = stream(seed, 'prize parts');

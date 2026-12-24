@@ -8,6 +8,7 @@ import {
   MOTHS,
   OUTLINE_IDS,
   type Place,
+  type RarityId,
   type Recipe,
   SEASONS,
   type Season,
@@ -5409,7 +5410,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         };
         const seat = this.seats.get(id);
         const news =
-          isNews(sight.fish, islandSettings.content.variants) && this.mayTell(seat, sight.fish);
+          isNews(sight.fish, islandSettings.content.variants, rarityOf(sight.fish.fishId)) &&
+          this.mayTell(seat, sight.fish);
         for (const other of this.seats.values()) {
           if (other.id === id) continue;
           // Chat's word of a rare catch keeps to chat's blocks; the fish itself is seen by all.
@@ -5469,8 +5471,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   }
 
   /** Whether the sea hears of a rare fish: at most so often of one player's Shiny and Blessed ones. */
-  private mayTell(seat: Seat | undefined, { coat }: CaughtFish): boolean {
-    if (!seat || isNews(variantOf({ coat }), islandSettings.content.variants)) return true;
+  private mayTell(seat: Seat | undefined, { coat, fishId }: CaughtFish): boolean {
+    const { variants } = islandSettings.content;
+    if (!seat || isNews(variantOf({ coat }), variants, rarityOf(fishId))) return true;
     const now = performance.now();
     if (seat.newsAt !== undefined && now - seat.newsAt < NEWS_REST_MS) return false;
     seat.newsAt = now;
@@ -5653,6 +5656,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       boatAt,
       oil,
       bird,
+      next,
     } = raw as Record<string, unknown>;
     // The lantern of Frostspire Reach: full at 1, and lit above that.
     if (typeof oil === 'number') this.reach.fill(oil, seconds());
@@ -5671,6 +5675,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       if (seat.aboard) this.showLantern(seat.aboard.ownerId);
     }
     if (bell === true) this.bell.ready();
+    if (typeof next === 'string') seat?.host.bringNext(next);
     // The diving bird, for that visit, and rested.
     if (bird === true && seat) {
       seat.bag.made('key', islandSettings.content.bird.id, 1);
@@ -5766,6 +5771,9 @@ const HALL_WHILE_TRADING: ReadonlySet<HallRequest['type']> = new Set(['look', 'l
 const hasLight = (seat: Seat): boolean =>
   seat.lantern === true ||
   islandSettings.content.sea.mists.every((mist) => mistKnows(mist, seat.quests.taken));
+
+const rarityOf = (fishId: string): RarityId | undefined =>
+  islandSettings.content.fish.find(({ id }) => id === fishId)?.rarity;
 
 /** The day it is, the same everywhere in the world: "2026-12-22". */
 const today = (): string => new Date().toISOString().slice(0, 10);

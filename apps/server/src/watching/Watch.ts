@@ -5,6 +5,7 @@ import {
   nothingYet,
   type Sign,
   type Standing,
+  sawBite,
   sawCast,
   sawFight,
   sawStrike,
@@ -50,6 +51,8 @@ export interface WatchSight {
   cast(power: number, pause?: number): void;
   /** Milliseconds from the bite sent to the press received. */
   strike(after: number): void;
+  /** A bite, whether it told of a rare fish, and whether the player took it. */
+  bite(rare: boolean, taken: boolean): void;
   fight(trace: FightTrace, kept: Omit<KeptFight, 'at'>): void;
 }
 
@@ -83,6 +86,10 @@ export class Watch implements WatchSight {
 
   strike(after: number): void {
     this.numbers = sawStrike(this.numbers, this.now(), after);
+  }
+
+  bite(rare: boolean, taken: boolean): void {
+    this.numbers = sawBite(this.numbers, rare, taken);
   }
 
   fight(trace: FightTrace, kept: Omit<KeptFight, 'at'>): void {

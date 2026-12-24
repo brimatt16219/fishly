@@ -15,6 +15,7 @@ import {
 } from './icons';
 import { PALETTE } from './palette';
 import { paint, type Sprite } from './pixelArt';
+import { rateThing } from './rarity';
 import { seasonIcon, weatherIcon } from './weatherIcons';
 
 interface IconEntry {
@@ -223,8 +224,10 @@ export class TopBar {
     this.setLook('bag', { warn: full });
   }
 
-  rod(name: string): void {
+  /** The rod in hand, in the colour of its tier. */
+  rod(name: string, rodId = ''): void {
     this.rodText.textContent = name;
+    rateThing(this.rodText, 'rod', rodId);
   }
 
   /** The bait on the hook and how much of it is left, or nothing. */

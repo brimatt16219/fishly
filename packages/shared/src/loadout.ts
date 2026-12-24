@@ -12,7 +12,7 @@ import type {
   TimeOfDay,
   WeatherKind,
 } from '@fishly/content';
-import { RARITY_IDS } from '@fishly/content';
+import { pageOf, RARITY_IDS } from '@fishly/content';
 import { type BookRecord, masteryTier } from './book.ts';
 
 /**
@@ -226,7 +226,7 @@ function ofPage(
   fish: readonly FishSpecies[],
   records: readonly BookRecord[],
 ) {
-  const page = fish.filter((species) => species.area === area);
+  const page = pageOf(fish, area);
   const need = Math.ceil(page.length * share);
   const caught = new Set(
     records.filter((record) => record.catches > 0).map((record) => record.fishId),
