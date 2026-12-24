@@ -67,7 +67,7 @@ def bill_window(m, v):
                 m.box(0.7, 0.1, 0.12).at(0, y, 0).paint("ghostCloth")
         leaf.turn(s * 58).at(s * 5.0, 0.9, 0.5)
     m.cylinder(0.09, 0.4, 6).tilt(z=90).at(3.4, 0.5, 0.05).paint("rope")
-    m.box(0.03, 0.9, 0.03).at(3.4, -0.45, -0.32).paint("rope")
+    m.box(0.03, 0.6, 0.03).at(3.4, -0.15, -0.32).paint("rope")
 
 
 @here("bill-bar")
@@ -211,6 +211,8 @@ def guest(m, v, up):
     coat, trim, wears = GUESTS[v]
     stands = v == 4
     seat = 0 if stands else STOOL
+    # As with Dot: she dripped, and so do they.
+    m.cylinder(0.2, 0.012, 8).at(0.04, 0, 0.3).paint("poolFilm")
     if stands:
         m.lathe([(0.1, 0.16), (0.3, 0.26), (0.36, 0.5), (0.26, HIP + 0.08)], 8).paint(coat)
     else:
@@ -409,12 +411,11 @@ def mess_table(m, v):
     def place(x, z, turn, i):
         with m.group() as laid:
             m.box(0.42, 0.07, 0.4).at(0, 0.42, -0.42).paint(("woodPale", "crate", "clothTeal", "canvasRed", "clothMustard")[i % 5])
-            for s in (-1, 1):
-                m.box(0.06, 0.42, 0.34).at(s * 0.17, 0, -0.42).paint("wreckTar")
+            m.box(0.36, 0.42, 0.3).at(0, 0, -0.42).paint("wreckTar")
             if i % 3:
                 m.box(0.42, 0.5, 0.06).at(0, 0.46, -0.62).paint(("woodPale", "crate", "clothTeal", "canvasRed", "clothMustard")[i % 5])
-            m.cylinder(0.15, 0.03, 9).at(0, 0.83, 0.24).paint("porcelain")
-            m.cylinder(0.09, 0.02, 8).at(0, 0.86, 0.24).paint(("paintBlue", "porcelainShade", "canvasRed")[i % 3])
+            m.cylinder(0.15, 0.03, 7).at(0, 0.83, 0.24).paint("porcelain")
+            m.box(0.12, 0.02, 0.12).at(0, 0.86, 0.24).paint(("paintBlue", "porcelainShade", "canvasRed")[i % 3])
         laid.turn(turn).at(x, 0, z)
 
     for i in range(6):
@@ -541,7 +542,7 @@ def clue_spoon_right(m, v):
 @here("clue-feather")
 def clue_feather(m, v):
     blade(m, [(-0.24, 0.03, 0), (0, 0.09, 0.03), (0.28, 0.05, 0)], (0.05, 0.13, 0), "sparkWhite", 0.2, "solid", side=(0, 1))
-    m.box(0.5, 0.02, 0.02).at(-0.04, 0.05, 0.01).paint("rockLight")
+    m.box(0.5, 0.05, 0.02).at(-0.04, 0, 0.01).paint("rockLight")
 
 
 @here("captains-supper")
@@ -716,7 +717,7 @@ def debt_shelf(m, v):
 @model("map-cross", "quests")
 def map_cross(m, v):
     for t in (40, -44):
-        m.box(1.0, 0.014, 0.17).turn(t).at(0, 0.012 if t > 0 else 0.02, 0).paint("sparkWhite")
+        m.box(1.0, 0.014 if t > 0 else 0.022, 0.17).turn(t).paint("sparkWhite")
 
 
 @model("debt-clapper", "quests")

@@ -50,8 +50,8 @@ export const UNPAID_BILL_FISH: readonly FishSpecies[] = [
     },
   },
   {
-    id: 'nightcap-eel',
-    name: 'Nightcap Eel',
+    id: 'overslept-eel',
+    name: 'Overslept Eel',
     area: 'unpaid-bill',
     rarity: 'rare',
     hint: 'It was only going to stay for one. That was in the spring.',

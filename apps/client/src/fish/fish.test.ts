@@ -123,6 +123,7 @@ describe('a curved body', () => {
       'marestail-seahorse',
       'nightcap-octopus',
       'noodlewhip',
+      'overslept-eel',
       'pilgrim-snail',
       'plumbline',
       'porchlight-eel',

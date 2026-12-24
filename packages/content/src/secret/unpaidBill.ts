@@ -13,7 +13,7 @@ export const UNPAID_BILL_SECRETS: Readonly<Record<string, FishSecret>> = {
     prefers: { bait: ['lugworm'] },
     fight: { behaviours: ['drifter', 'darter'], tempo: 0.46, stamina: 0.3 },
   },
-  'nightcap-eel': {
+  'overslept-eel': {
     habitats,
     share: 1,
     prefers: { time: ['dusk', 'night'], bait: ['glow-grub'] },
