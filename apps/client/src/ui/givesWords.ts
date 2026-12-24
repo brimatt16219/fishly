@@ -102,7 +102,7 @@ const WORDS: Words = {
   cast: (times) => [`Casts go ${percent(times - 1)} farther`],
   hook: (times) => [`A bite waits ${percent(times - 1)} longer for your hand`],
   lends: ({ time, weather }) => [
-    ...(weather ? [`Fish that wait for ${weather} bite as if it were ${weather}`] : []),
+    ...(weather ? [`Fish that wait for ${weather} bite without it`] : []),
     ...(time ? [`Fish of the ${time} bite at any hour`] : []),
   ],
   sprouts: ({ lure, most }) => [

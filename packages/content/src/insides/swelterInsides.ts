@@ -230,7 +230,7 @@ const HALL: InsideRoom = {
   things: [
     ['hall-plan', 0, F, 0, 0],
     ['rain-wheel', TEMPLE_SPOTS.wheel.x, F, TEMPLE_SPOTS.wheel.z, 0],
-    ['hush-chair', 0, F, 5.9, 180],
+    ['cut-block', 0, F, 5.8, 80, 1],
     ['asking-mat', inHall('house', 5.9).x, F, inHall('house', 5.9).z, 45, 5],
     ['asking-mat', inHall('cave', 5.9).x, F, inHall('cave', 5.9).z, -45, 6],
   ],
@@ -249,7 +249,7 @@ const HALL: InsideRoom = {
     ['rain-arch', inHall('house', HALL_WALL).x, F, inHall('house', HALL_WALL).z, 225, 5],
     ['rain-arch', inHall('cave', HALL_WALL).x, F, inHall('cave', HALL_WALL).z, 135, 6],
   ],
-  blocking: { 'rain-wheel': 0.9, 'hush-chair': 0.9 },
+  blocking: { 'rain-wheel': 0.9, 'cut-block': 0.9 },
 };
 
 const HOUSE: InsideRoom = {

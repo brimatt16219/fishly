@@ -314,8 +314,8 @@ def drizzle_lamps(m, v):
         m.box(0.03, drop, 0.03).at(x, 3.12 - drop, 0.16).paint("rope")
         m.box(0.2, 0.26, 0.2).at(x, 2.86 - drop, 0.16).paint("lantern").use("flame")
         m.box(0.26, 0.05, 0.26).at(x, 3.12 - drop, 0.16).paint("brass")
-    m.light(-1.9, 2.6, 0.5)
-    m.light(1.9, 2.6, 0.5)
+    m.light(-1.9, 2.6, 0.28)
+    m.light(1.9, 2.6, 0.28)
 
 
 # --- Downpour -----------------------------------------------------------------------------
@@ -343,7 +343,7 @@ def flood_plaque(m, v):
     m.box(1.4, 1.4, 0.06).at(0, 0.15, 0.08).paint("nightIceDark")
     for x in (-0.85, 0.85):
         for y in (0, 1.7):
-            m.box(0.24, 0.24, 0.16).at(x, y - 0.12, 0.05).paint("iceBlue")
+            m.box(0.24, 0.24, 0.16).at(x, max(0, y - 0.12), 0.05).paint("iceBlue")
 
 
 @thing("flood-course", sits="wall")
@@ -414,7 +414,7 @@ def dew_bowl(m, v):
         blade(m, [polar(0.2, a, 0.1), polar(0.8, a, 0.24), polar(1.04, a, 0.7)], (0.2, 0.6, 0.12), "blossom" if k % 2 else "oddRose", 0.12)
     m.lathe([(0.3, 0), (0.7, 0.22), (0.76, 0.4)], 9).paint("coralPink")
     m.cylinder(0.64, 0.05, 9).at(0, 0.36, 0).paint("poolMint").use("flame")
-    m.light(0, 0.8, 0)
+    m.light(0, 0.6, 0)
 
 
 @thing("dew-drop", sits="free")

@@ -43,8 +43,8 @@ def asked_head(m, v):
         m.box(0.12, 0.4, 0.16).at(s * 0.52, 0.2, 0.0).paint("ruinTop")
     m.box(0.4, 0.07, 0.06).at(0, 0.12, 0.45).paint("ruinDark")
     m.ball(0.36).scale(1.2, 0.34, 1).at(0.06, 0.8, -0.04).paint("ruinMossTop")
-    m.box(0.05, 0.26, 0.05).at(-0.14, 0.94, 0).paint("steamLime").use("leaves")
-    m.ball(0.08).at(-0.14, 1.18, 0).paint("steamBloom")
+    m.box(0.05, 0.2, 0.05).at(-0.14, 0.86, 0).paint("steamLime").use("leaves")
+    m.ball(0.07).at(-0.14, 1.04, 0).paint("steamBloom")
 
 
 # --- Keeper Placid ------------------------------------------------------------------
@@ -326,7 +326,7 @@ def asking_light(m, v):
         part = m.box(0.4, 0.05, 0.1).turn(math.degrees(a)).at(0.68 * math.sin(a), 0, 0.68 * math.cos(a))
         part.paint("poolMint" if v else "fenStoneWet").use("flame" if v else "solid")
     if v:
-        m.light(0, 0.6, 0)
+        m.light(0, 0.04, 0)
 
 
 @thing("door-rain", "asking", variants=5)
@@ -339,24 +339,24 @@ def door_rain(m, v):
     for x in (-0.16, 0.04, 0.2):
         m.box(0.09, 0.8, 0.05).at(x, 0.04, 0.3).paint("poolFilm").use("flame")
     m.box(0.56, 0.1, 0.46).at(0, 0, 0).paint(colour)
-    m.light(0, 1.0, 0.2)
+    m.light(0, 0.84, 0.2)
 
 
-@thing("shoot-leaf", "dry")
+@thing("shoot-leaf", "dry", sits="free")
 def shoot_leaf(m, v):
     """One more leaf on the shoot in the Dry Yard, for the page to set higher each time."""
     limb(m, [(0, -0.26, 0, 0.04), (0, 0.02, 0, 0.035)], "steamLime", 4, "leaves")
     blade(m, [(0, 0, 0), (0.24, 0.2, 0), (0.52, 0.1, 0)], (0.03, 0.15, 0), "steamBright", 0.3)
 
 
-@thing("shoot-bloom", "dry")
+@thing("shoot-bloom", "dry", sits="free")
 def shoot_bloom(m, v):
     """What it was going to be all along."""
     for i in range(7):
         a = i / 7
         blade(m, [polar(0.03, a, 0), polar(0.26, a, 0.16), polar(0.44, a, 0.02)], (0.03, 0.13, 0.02), "sparkWhite" if i % 2 else "poolFilm", 0.2)
     m.ball(0.1).at(0, 0.02, 0).paint("sunGold").use("flame")
-    m.light(0, 0.4, 0)
+    m.light(0, 0.12, 0)
 
 
 @thing("left-bowl", "asking")
@@ -425,9 +425,9 @@ def dust_jar(m, v):
 @thing("drift-stick")
 def drift_stick(m, v):
     """What has come out of the last jug: a long dry stick, humming a little, at the edge of the water."""
-    m.cylinder(0.07, 1.5, 7).tilt(x=84).at(0, 0.12, -0.7).paint("reedStem")
+    m.cylinder(0.07, 1.5, 7).tilt(x=84).at(0, 0.07, -0.7).paint("reedStem")
     for z in (-0.4, 0.05, 0.5):
-        m.cylinder(0.09, 0.08, 7).tilt(x=84).at(0, 0.12, z).paint("poolTurquoise")
+        m.cylinder(0.09, 0.08, 7).tilt(x=84).at(0, 0.09, z).paint("poolTurquoise")
     m.box(0.09, 0.09, 0.09).at(0, 0.2, 0.86).paint("poolMint").use("flame")
-    m.light(0, 0.5, 0.4)
+    m.light(0, 0.2, 0.4)
     m.stands(0.4)

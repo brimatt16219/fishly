@@ -14,7 +14,7 @@ def brolly_rod(m, v):
     shaft(m, 0.055, 0.046, ["woodPale", "crate"], pieces=5, sides=5)
     # The top of it leans forward, so that the line leaves from its point.
     hub = 1.62
-    rim = [(1.02, 0.5), (0.98, 0.26), (1.02, 0.02), (0.98, -0.24), (1.02, -0.48)]
+    rim = [(1.02, 0.47), (0.98, 0.25), (1.02, 0.02), (0.98, -0.23), (1.02, -0.45)]
     for i, (a, b) in enumerate(zip(rim, rim[1:])):
         plate(m, [a, b, (hub, 0.0)], ("parasolRed", "canvas", "parasolRed", "canvasBlue")[i], 0.12)
     for z, y in rim:
@@ -66,7 +66,7 @@ def rainstick_rod(m, v):
     for s in (-1, 1):
         m.ball(0.12, 1).at(s * 0.13, 0.12, 1.26).paint("cloudShade")
     # And the rain under it, aslant, each drop lit from inside.
-    for i, (z, long) in enumerate(((0.96, 0.24), (1.14, 0.36), (1.32, 0.28), (1.5, 0.4), (1.64, 0.22))):
+    for i, (z, long) in enumerate(((0.96, 0.24), (1.14, 0.36), (1.32, 0.28), (1.5, 0.35), (1.64, 0.22))):
         stick(m, (z, -0.1), (z - 0.1, -0.1 - long), ("poolTurquoise", "steamBloom")[i % 2], 0.045).use("flame")
     m.ball(0.075, 1).at(0, -0.075, BUTT - 0.02).paint("poolMint").use("flame")
     grip(m, "bronzeDark", 0.066)

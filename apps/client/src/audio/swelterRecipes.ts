@@ -286,7 +286,7 @@ export function swelterRecipes(tone: Tone, hiss: Hiss): Record<SwelterEffect, Re
     },
     // One rain more: it comes in quietly, and then it has always been there.
     rainBack: (kit, out, when) => {
-      hiss(kit, out, when, {
+      const falls = hiss(kit, out, when, {
         filter: 'bandpass',
         from: 900,
         to: 2200,
@@ -306,7 +306,7 @@ export function swelterRecipes(tone: Tone, hiss: Hiss): Record<SwelterEffect, Re
           decay: 0.7,
         });
       });
-      return end;
+      return Math.max(end, falls);
     },
     // The only dry sound on the island.
     dustTicks: (kit, out, when) => {
