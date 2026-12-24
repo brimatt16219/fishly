@@ -105,6 +105,7 @@ MODULES = (
     "ember_blown",
     "ember_folk",
     "hunts",
+    "far_hunts",
     "place_proving_ground",
     "kit_growth",
     "kit_steam",

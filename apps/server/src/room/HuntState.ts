@@ -10,6 +10,8 @@ export const HuntState = schema(
   {
     /** Its news, for the whole sea: where, and never what. */
     says: t.string().default(''),
+    /** The level it is advised for, so that nobody far below it is told. */
+    level: t.uint16().default(1),
     mood: t.string<HuntMood>().default('coming'),
     /** Whole seconds this has lasted, for a page that joins in the middle of it. */
     since: t.uint16().default(0),
@@ -25,9 +27,9 @@ export const HuntState = schema(
     strength: t.float32().default(1),
     /** Lines on it now. */
     lines: t.uint8().default(0),
-    /** Lights at first, or bells that are off. */
+    /** What its rule counts: lights at first, bells that are off, strokes, mouthfuls poured, ropes needed. */
     count: t.uint8().default(0),
-    /** The lights off the chain, by their place in it. */
+    /** By their place in its list: lights off the chain, lit windows, the anvil struck last, ropes held. */
     taken: t.array('uint8'),
     /** Metres along its way of the next place where it comes up, or 0. */
     next: t.float32().default(0),

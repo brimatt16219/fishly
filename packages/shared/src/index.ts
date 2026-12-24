@@ -450,16 +450,20 @@ export {
   readHuntRequest,
   type Sighting,
 } from './hunt/messages.ts';
-export { type Turn, turnAt } from './hunt/rota.ts';
+export { ROTAS, type Rota, type Turn, turnAt } from './hunt/rota.ts';
 export {
   type HuntEvent,
   type HuntPart,
   type HuntPlayer,
+  type HuntRod,
   HuntRun,
   type HuntSaid,
 } from './hunt/run.ts';
+export { anvilAt } from './hunt/things/crust.ts';
 export { untilRing } from './hunt/things/meetings.ts';
-export type { HuntMood } from './hunt/things/thing.ts';
+export { ropeAt } from './hunt/things/ropes.ts';
+export { type HuntMood, holdsLines } from './hunt/things/thing.ts';
+export { windowAt } from './hunt/things/windows.ts';
 export {
   fromBody,
   type Going,

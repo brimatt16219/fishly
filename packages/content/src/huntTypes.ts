@@ -12,8 +12,8 @@ import type { AreaId, Behaviour, Corner, Weather } from './types.ts';
 
 /** What brings it. Every way is certain: none is a chance. */
 export type HuntBegins =
-  /** Its turn in the rota, the same on every server. */
-  | { by: 'clock' }
+  /** Its turn in a rota, the same on every server. The far ones have a rota of their own. */
+  | { by: 'clock'; far?: true }
   /** Catches in its area fill a meter: for one player fishing there, and for each one more. */
   | { by: 'meter'; catches: number; eachMore: number }
   /** The first time this weather comes after a rest, in minutes. */
@@ -66,6 +66,76 @@ export type HuntThing =
        */
       hums: { every: number; speed: number; reach: number; slack: number };
       longer: { seconds: number; most: number };
+    }
+  /**
+   * A house on legs, with lit windows that change. Only behind a lit one is somebody to
+   * take the hook. A knock has one more light up, on the side one knocks at.
+   */
+  | {
+      kind: 'windows';
+      /** The windows, `[across, ahead]` from its middle, in metres. */
+      windows: readonly (readonly [number, number])[];
+      /** How many are lit on each side, for how many seconds, and seconds until one may knock again. */
+      lit: number;
+      burns: { least: number; most: number };
+      again: number;
+      near: number;
+    }
+  /**
+   * Its skin cools to a crust that holds no hook. Strokes on two anvils by turns shake
+   * it off, and it glows. For somebody alone a smith is at the other.
+   */
+  | {
+      kind: 'crust';
+      anvils: readonly [Corner, Corner];
+      reach: number;
+      /** Strokes that count until the crust is off, seconds it glows, and until the smith strikes. */
+      strokes: number;
+      glows: number;
+      smith: number;
+    }
+  /**
+   * It goes by under ice, and only a hole somebody has sawn lets a line down to it. It
+   * stops at each hole on its way to look up.
+   */
+  | {
+      kind: 'candle';
+      /** A hole this near its way is on it, in metres; seconds it looks up, and until it does so there again. */
+      sees: number;
+      looks: number;
+      again: number;
+    }
+  /**
+   * It lies along a river and drinks. Each mouthful goes down its neck as a lump, and
+   * lines take hold there alone. What is poured for it makes the mouthful larger, and slower.
+   */
+  | {
+      kind: 'gulps';
+      /** Seconds it drinks, and how fast a mouthful goes down with nothing poured, in metres a second. */
+      drinks: number;
+      falls: number;
+      /** What each who pours leaves of that speed, and the slowest. */
+      pours: number;
+      slowest: number;
+      near: number;
+    }
+  /**
+   * It leans on the town. Unless enough ropes are held as it does, it slips every line.
+   * A rope is held for a while after somebody hauled it.
+   */
+  | {
+      kind: 'ropes';
+      ropes: readonly Corner[];
+      reach: number;
+      /** Seconds from one lean to the next, how long it shows before, and how long a rope holds. */
+      every: number;
+      warns: number;
+      holds: number;
+      /** Players have to hold one, and one more for each so many of them. The town holds the others. */
+      eachMore: number;
+      /** Seconds until lines hold again after it slipped them, and what it gets back of its strength. */
+      slips: number;
+      gains: number;
     };
 export type HuntThingKind = HuntThing['kind'];
 
@@ -89,6 +159,10 @@ export interface Hunt {
   begins: HuntBegins;
   /** The corners of its way, in the sea. They are rounded off. A single one is a spot where it stays. */
   way: { corners: readonly Corner[]; closed?: true; speed: number };
+  /** The height of the water it is in, if that is not the sea's. */
+  lies?: number;
+  /** It is in lava, and only a rod that lava takes holds it. */
+  heat?: true;
   /** Seconds from its coming up until it goes. */
   stays: number;
   /**
@@ -125,12 +199,16 @@ export interface Hunt {
 }
 
 export interface HuntRules {
-  /** The rota of the clock: one of its hunts every so many minutes, whose news comes this many seconds before it. */
+  /**
+   * The two rotas of the clock: one hunt of each every so many minutes, whose news comes this many
+   * seconds before it. That of the far ones goes half a turn after the other.
+   */
   clock: { minutes: number; notice: number };
   /** The most about at once in one sea. */
   most: number;
-  /** Nobody below this level is told of them. */
+  /** Nobody below this level is told of them, nor of one that is advised for so many levels above theirs. */
   level: number;
+  ahead: number;
   /** How near a page has to be to be told which it is, in metres. */
   near: number;
   /** The bar of the hunts that all pull at together. */

@@ -264,6 +264,7 @@ export const LOOKS: LookCatalogue = {
         name: 'Long lights',
         earn: { by: 'hunt', hunt: 'long-lantern', landings: 7 },
       },
+      { id: 'poker', name: 'Hot poker', earn: { by: 'hunt', hunt: 'slowburn', landings: 7 } },
       ...UNDERSOLD_LOOKS.back,
     ],
   },
