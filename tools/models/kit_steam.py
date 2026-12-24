@@ -163,6 +163,8 @@ def vine(m, v):
         x, y, z = at(t)
         m.cone(0.2, 0.3, 5).tilt(x=180).at(x, y - 0.02, z).paint("dyeMain").use("leaves")
         m.box(0.08, 0.1, 0.08).at(x, y - 0.4, z).paint("dyeTrim").use("leaves")
+    # It hangs over every head.
+    m.stands()
 
 
 @plant("hedge")

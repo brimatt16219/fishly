@@ -11,6 +11,7 @@ import { type QuarterEffect, quarterRecipes } from './quarterholmRecipes';
 import { type ReachEffect, reachRecipes } from './reachRecipes';
 import { type SlagwaterEffect, slagwaterRecipes } from './slagwaterRecipes';
 import type { Surface } from './surface';
+import { type SwelterEffect, swelterRecipes } from './swelterRecipes';
 import { type WanderEffect, wanderRecipes } from './wanderRecipes';
 import { type WorksEffect, worksRecipes } from './worksRecipes';
 
@@ -198,6 +199,7 @@ export type Effect =
   | MidwayEffect
   | BirdEffect
   | EmberEffect
+  | SwelterEffect
   | QuarterEffect
   | WanderEffect;
 
@@ -731,6 +733,7 @@ const RECIPES: Record<Effect, Recipe> = {
   ...calderaRecipes(tone, hiss),
   ...insideRecipes(tone, hiss),
   ...reachRecipes(tone, hiss),
+  ...swelterRecipes(tone, hiss),
   ...lashRecipes(tone, hiss),
   ...slagwaterRecipes(tone, hiss),
   ...bellowsRecipes(tone, hiss),

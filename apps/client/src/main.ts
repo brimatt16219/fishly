@@ -278,6 +278,7 @@ import { CASTS_OFF_SECONDS } from './raft/RaftClock';
 import { RaftShow } from './raft/RaftShow';
 import { SwapPanel } from './raft/SwapPanel';
 import { CAMERA_PITCH, CameraRig } from './render/CameraRig';
+import { giveWayTo } from './render/giveWay';
 import { type GlowMode, PixelPipeline } from './render/PixelPipeline';
 import { chooseInterfacePixel, PAD } from './render/resolution';
 import { Sun } from './render/Sun';
@@ -297,6 +298,8 @@ import { Sky } from './sky/Sky';
 import { Skyglass } from './skyglass/Skyglass';
 import { Actor, seatIn } from './social/Actor';
 import { SocialSide } from './social/SocialSide';
+import { SWELTER_WATER, swelterPlace } from './swelter/look';
+import { SwelterShow } from './swelter/SwelterShow';
 import { Buoys } from './traps/Buoys';
 import { hullAway, TrapBook } from './traps/TrapBook';
 import { TrapDesk } from './traps/TrapDesk';
@@ -847,6 +850,7 @@ async function start(): Promise<void> {
   const rig = new CameraRig();
   const sun = new Sun(scene);
   const pipeline = new PixelPipeline(scene, rig.camera, { forceWebGL: params.has('gl') });
+  if (world) world.prepare = (thing) => pipeline.prepare(thing);
   const sky = new Sky(scene, sun, pipeline, water, lamps);
   const startHour = Number(params.get('hour'));
   if (params.has('hour') && Number.isFinite(startHour)) sky.setHour(startHour);
@@ -1204,6 +1208,17 @@ async function start(): Promise<void> {
         FROST.sky,
       )
     : undefined;
+  /** Swelter: its leaf, its rain by the clock and all that it sets running, and the garden of the night. */
+  const swelter = world
+    ? new SwelterShow(models, sparks, {
+        say: (words, lasts) => say(words, lasts),
+        playAt: (effect, x, z, size) =>
+          sound.playAt(effect, x, z, size === undefined ? {} : { size }),
+        play: (effect) => sound.play(effect),
+        prepare: (thing) => pipeline.prepare(thing),
+      })
+    : undefined;
+  if (swelter) isles?.group.add(swelter.group);
   if (frost) {
     isles?.group.add(frost.group);
     document.body.append(frost.meter);
@@ -5248,6 +5263,7 @@ async function start(): Promise<void> {
       raft,
       skyglass,
       frost,
+      swelter,
       hold,
       boss: bossShow,
       /** The great fish that come by: `fishly.connection.changeClock({ hunt: 'yawnshell' })` calls one. */
@@ -6009,7 +6025,10 @@ async function start(): Promise<void> {
     }
     // On joining, the weather is simply there; after that it turns slowly.
     // Over some places hangs a sky of their own. It is a look: what the room says holds.
-    const overhead = placeSky(SEA, player.position.x, player.position.z);
+    const overhead = placeSky(SEA, player.position.x, player.position.z, {
+      hour: sky.hour,
+      weather: weatherSeen(),
+    });
     weatherShow.show(
       lookAs.weather ?? overhead.weather ?? weatherSeen(),
       seasonSeen(),
@@ -6089,21 +6108,28 @@ async function start(): Promise<void> {
       inHall || !frost
         ? undefined
         : reachPlace(sky.hour, player.position.x, player.position.z, frost.whiteness, frost.light);
+    const { x: hereX, z: hereZ } = player.position;
+    const leafPlace =
+      inHall || !swelter
+        ? undefined
+        : swelterPlace(sky.hour, hereX, hereZ, swelter.wetAt(hereX, hereZ));
     const lashPlace = inHall
       ? undefined
       : lashingsPlace(sky.hour, player.position.x, player.position.z);
     sky.place = below
       ? { look: belowLook, share: 1 }
-      : (emberPlace ?? frostPlace ?? lashPlace ?? fenPlace);
+      : (emberPlace ?? frostPlace ?? leafPlace ?? lashPlace ?? fenPlace);
     // The water below is as dark and still as the Fen's.
     water.setPlace(
       emberPlace
         ? CALDERA_WATER
         : frostPlace && !below
           ? REACH_WATER
-          : lashPlace && !below
-            ? LASHINGS_WATER
-            : FEN_WATER,
+          : leafPlace && !below
+            ? SWELTER_WATER
+            : lashPlace && !below
+              ? LASHINGS_WATER
+              : FEN_WATER,
       sky.place?.share ?? 0,
     );
     const [green] = FEN_WATER.pools;
@@ -6163,6 +6189,16 @@ async function start(): Promise<void> {
       top: topBar.bottom,
       covered: panelOpen,
       touch: touch.visible,
+    });
+    swelter?.update({
+      delta,
+      seconds,
+      hour: sky.hour,
+      weather: weatherSeen(),
+      dark: sky.dark,
+      player: player.position,
+      camera: rig.camera,
+      isOut: island !== undefined && !inHall && !below,
     });
     lashShow?.update({
       delta,
@@ -6425,7 +6461,8 @@ async function start(): Promise<void> {
       emberHere = crew.aboard
         ? undefined
         : (ember.use(player.position.x, player.position.z) ??
-          frost?.use(player.position.x, player.position.z, facing));
+          frost?.use(player.position.x, player.position.z, facing) ??
+          swelter?.use(player.position.x, player.position.z));
     }
     // While there is something to do for a great fish, that comes before a boat or a net.
     const huntUse = hunts?.use();
@@ -6562,6 +6599,7 @@ async function start(): Promise<void> {
       // A flight over a place looks at what is far from the player.
       ...(views.landing.going && { seen: rig.focus }),
     });
+    world?.thicket.update(rig.focus.x, rig.focus.z, rig.reach);
     if (world) placeSounds.update(world.sounds, seconds, builtAt.x, builtAt.z);
     if (
       Math.hypot(ALTAR.way.x - player.position.x, ALTAR.way.z - player.position.z) < HALL_WITHIN
@@ -6653,6 +6691,12 @@ async function start(): Promise<void> {
     player.visible = !tankSeen && placeTest?.hides !== true;
     rig.nudge.set(feel.nudge.x, feel.nudge.y);
     rig.update(delta);
+    giveWayTo(
+      player.position,
+      rig.camera,
+      line.state === 'floating' ? line.bobberPosition : undefined,
+      !views.landing.going,
+    );
     if (bossShow) {
       bossShow.serpent.headAt(bossHook);
       bossHook.y -= 1.6;
@@ -6956,6 +7000,7 @@ async function start(): Promise<void> {
           ...(dawdler ? [dawdler.lamp] : []),
           ...(raft?.lamps ?? []),
           ...(hunts?.lamps ?? []),
+          ...(swelter?.lamps ?? []),
         ];
         lightNearest({ ...lamps, spots }, rig.focus.x, rig.focus.z);
       }

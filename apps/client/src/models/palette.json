@@ -265,5 +265,15 @@
   "hallMoss": "#6fa860",
   "hallLeaf": "#4f9a58",
   "hallLeafLight": "#a6d678",
-  "skyMelt": "#6a7fe0"
+  "skyMelt": "#6a7fe0",
+  "riverTea": "#80683c",
+  "riverTeaDeep": "#5c5034",
+  "riverTeaLight": "#a58a50",
+  "dustWhite": "#ece6d4",
+  "dustShade": "#cfc6ae",
+  "nightPetal": "#efe4ff",
+  "nightViolet": "#7a4fd0",
+  "nightDeep": "#3a2a6c",
+  "parasolRed": "#d8352c",
+  "parasolDark": "#9c2424"
 }

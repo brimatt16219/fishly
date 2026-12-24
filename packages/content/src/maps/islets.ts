@@ -230,6 +230,8 @@ export interface Islet {
   sides?: readonly RoomSide[];
   /** Outlines round it where there is no water, whatever else lies about. */
   dry?: IslandMap['stillWaters'];
+  /** What stands on it gives way to a player behind it or under it (`apps/client/src/render/giveWay.ts`). */
+  givesWay?: true;
   /** Where light falls on it that is not a lamp's, as from its water. */
   shines?: readonly { x: number; y: number; z: number; color: number }[];
 }
@@ -321,6 +323,7 @@ interface BigIsland {
   pools?: readonly Pool[];
   falls?: readonly Fall[];
   ways?: readonly Way[];
+  givesWay?: true;
 }
 
 /** A big island as it stands in the sea. Its waters are its own area's. */
@@ -362,6 +365,7 @@ function bigIsland(island: BigIsland, { x, z } = placeOf(island.id)): Islet {
       })),
     }),
     ...(falls && { falls: move(falls) }),
+    ...(island.givesWay && { givesWay: true }),
     ...(ways && {
       ways: ways.map((way) => ({
         ...way,
@@ -410,6 +414,7 @@ function groundOf(ground: GroundData, id: string, area: AreaId): BigIsland {
     ...(ways && { ways }),
     ...(pools && { pools: pools.map((pool) => ({ ...pool, area, warm: false })) }),
     ...(falls && { falls }),
+    ...(ground.givesWay && { givesWay: true }),
   };
 }
 

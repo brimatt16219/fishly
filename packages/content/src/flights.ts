@@ -68,6 +68,19 @@ export const FLIGHTS: readonly Flight[] = [
       [-124, 19, -64],
     ],
   },
+  // Up from the leaf, over the shelves, to rest on the bowl that caught too much.
+  {
+    place: 'swelter',
+    line: 'They asked too well',
+    seconds: 6,
+    sound: 'leavesRoll',
+    stops: [
+      [-8, 7, 82],
+      [-4, 5, 22],
+      [4, 9, -32],
+      [2, 19, -96],
+    ],
+  },
   // In over the quay, up to her keel, and past her windows to what holds her.
   {
     place: 'lashings',

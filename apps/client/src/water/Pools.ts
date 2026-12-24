@@ -22,7 +22,7 @@ import * as THREE from 'three/webgpu';
 import { ToonMaterial } from '../render/toon';
 import { glowMaterial } from './GlowPool';
 import { heatOf, lavaMaterial } from './Lava';
-import { measureStream, streamMaterial } from './Stream';
+import { measureStreamSlowly, streamMaterial } from './Stream';
 import { RIPPLE_SECONDS, RIPPLE_SPEED } from './Water';
 
 /**
@@ -95,8 +95,11 @@ export function landFalls(falls: readonly Fall[], x: number, z: number): void {
   });
 }
 
+/** The clock of pools and falls, for whoever draws moving water of their own. */
+export const poolSeconds = seconds as unknown as FloatNode;
+
 /** The rings that spread from bobbers and splashes. */
-function rippleRings(): FloatNode {
+export function rippleRings(): FloatNode {
   let ring: FloatNode = float(0);
   for (let i = 0; i < MOST_RIPPLES; i++) {
     const ripple = ripples.element(i) as unknown as Vec3Node;
@@ -146,7 +149,8 @@ function poolMaterial(): ToonMaterial {
   return material;
 }
 
-function fallMaterial(): ToonMaterial {
+/** Falling water. With `amount`, from 0 to 1, only so many of its strands are there: a fall that comes and goes. */
+export function fallMaterial(amount?: FloatNode): ToonMaterial {
   const material = new ToonMaterial({ side: THREE.DoubleSide });
   // Across the sheet in metres, and how far it has dropped.
   const across = uv().x;
@@ -171,12 +175,14 @@ function fallMaterial(): ToonMaterial {
     white,
   );
   // Its sides are ragged, and wander as it falls.
-  material.opacityNode = step(
+  const ragged = step(
     sin(fallen.mul(4).add(chance.mul(5)))
       .mul(0.07)
       .add(0.09),
     edge,
   );
+  const strands = amount && step(fract(chance.mul(17.3)), amount).mul(step(0.004, amount));
+  material.opacityNode = strands ? ragged.mul(strands) : ragged;
   material.alphaTest = 0.5;
   return material;
 }
@@ -366,7 +372,7 @@ export function* buildPools(
       continue;
     }
     if (pool.flow) {
-      measureStream(shape, pool);
+      yield* measureStreamSlowly(shape, pool);
       running ??= streamMaterial(seconds as unknown as FloatNode, rippleRings());
     }
     const mesh = new THREE.Mesh(shape, pool.flow && running ? running : materials.pool);

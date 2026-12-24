@@ -181,6 +181,9 @@ describe('the way a flight takes', () => {
   });
 });
 
+/** What a flight may rest at that stands higher than 12 m over the sea. */
+const HIGHEST: Readonly<Record<string, number>> = { 'frostspire-reach': 20, swelter: 22 };
+
 describe('the flights of the game', () => {
   const places = [...SEA.places, ...OFF_CHART, DAWDLER, RAFTMARKET];
 
@@ -199,8 +202,8 @@ describe('the flights of the game', () => {
       for (const [x, y, z] of stops) {
         expect(Math.hypot(x, z), place).toBeLessThan(radius);
         expect(y, place).toBeGreaterThanOrEqual(0);
-        // The palm of a titan is higher up than any other ground, and his lantern hangs over it.
-        expect(y, place).toBeLessThanOrEqual(place === 'frostspire-reach' ? 20 : 12);
+        // The palm of a titan and the bowl of a temple are higher up than any other ground, and his lantern hangs over it.
+        expect(y, place).toBeLessThanOrEqual(HIGHEST[place] ?? 12);
       }
       expect(line.length, place).toBeGreaterThan(5);
       // One line of the banner on a phone.
