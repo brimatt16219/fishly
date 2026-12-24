@@ -82,7 +82,7 @@ export const AREAS: readonly Area[] = [
       { id: 'lee-water', name: 'In the Lee' },
       { id: 'wild-sea', name: 'The Wild Sea' },
       { id: 'slate-basin', name: 'A Slate Basin' },
-      { id: 'seventh-basin', name: 'The Seventh's Basin' },
+      { id: 'seventh-basin', name: 'After the Seventh' },
       { id: 'bright-basin', name: 'A Basin That Jumps About' },
       { id: 'great-basin', name: 'A Great Basin, Filled' },
       { id: 'glass-pool', name: 'The Pool on Glass' },

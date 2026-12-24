@@ -122,6 +122,18 @@ const PICTURES: Readonly<Record<string, readonly string[]>> = {
     '...oyyo...',
     '....oo....',
   ],
+  'thunder-shrimp': [
+    '......y...',
+    '..ooo.yy..',
+    '.oyyyo.y..',
+    '.oywyyo...',
+    '..oooyyo..',
+    '....oyyo..',
+    '..y.oyyo..',
+    '.yy.oyo...',
+    '..y..oro..',
+    '....r.r...',
+  ],
   'hot-crumb': [
     '...r..r...',
     '..r..r....',

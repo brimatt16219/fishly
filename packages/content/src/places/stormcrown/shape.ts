@@ -78,10 +78,10 @@ export const STORM_BLOCKING: Readonly<Record<string, number>> = {
   'storm-lamp': 0.6,
   'storm-shrine': 0.9,
   'wave-bell': 0.8,
-  'glass-tree': 0.36,
-  'glass-kiln': 0.9,
+  'storm-tree': 0.36,
+  'clog-kiln': 0.9,
   'eye-bench': 0.9,
   'storm-hook': 0.6,
   'glass-counter': 1,
-  'fork-rack': 1,
+  'alaric-rack': 1,
 };

@@ -14,7 +14,7 @@ export const BENCH = { x: 1.6, y: Y, z: -25 } as const;
 
 export const EYE_ISLE: PlacePart = {
   id: 'eye',
-  box: [-54, -90, 58, 26],
+  box: [-50, -88, 50, 22],
   shore: [['isle-stormcrown-eye', 0, 0, 0]],
   walkways: LAST_IN_EYE,
   things: [

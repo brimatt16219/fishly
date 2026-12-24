@@ -1,4 +1,4 @@
-import type { Rod } from './types.ts';
+import type { Bait, Rod } from './types.ts';
 
 /**
  * The rods of the Stormcrown Isles (task 5.22). Alaric Tine sells the main one, the
@@ -79,5 +79,17 @@ export const STORM_RODS: readonly Rod[] = [
       rate: 2.8,
       burst: 16,
     },
+  },
+];
+
+export const STORM_BAITS: readonly Bait[] = [
+  {
+    id: 'thunder-shrimp',
+    name: 'Thunder Shrimp',
+    description: 'It clicks. Fish that bite in a storm think that there is one.',
+    soldIn: 'stormcrown-isles',
+    price: 34,
+    level: 135,
+    lends: { weather: 'storm' },
   },
 ];

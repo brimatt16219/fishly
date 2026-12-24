@@ -44,7 +44,7 @@ const FLIGHTS_B = [
   { x: xOf('bFive'), brink: -32, y: FOUR },
 ] as const;
 
-const LOW_BOX = [-166, 34, -54, 126] as const;
+const LOW_BOX = [-160, 34, -50, 126] as const;
 const HIGH_BOX = [-176, -62, -98, 34] as const;
 const inBox = (
   rows: readonly Row[],

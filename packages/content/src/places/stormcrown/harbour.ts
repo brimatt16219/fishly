@@ -51,7 +51,7 @@ const THINGS: readonly Row[] = [
   // The buyer's scales, and what the tailor has hung out.
   ['stall-awning', 6.8, Y, 138.2, 0, 0, 1, 0, 'mustard'],
   ['stall-shelves', 27.4, Y, 130.4, -30, 0, 1, 0, 'mustard'],
-  ['fork-rack', 24.6, Y, 114.6, -14],
+  ['alaric-rack', 24.6, Y, 114.6, -14],
   ['storm-hook', -20, Y, 128, 0, 0],
   ['storm-hook', 10.6, Y, 117.4, 40, 1],
   ['storm-hook', 31, Y, 139.6, 0, 0],
@@ -96,7 +96,7 @@ const THINGS: readonly Row[] = [
 /** The bridge to the Terraces lies in two parts. */
 export const FIRST_BRIDGE = bridge(0);
 
-const BOX = [-54, 88, 64, 196] as const;
+const BOX = [-50, 88, 60, 196] as const;
 export const HARBOUR: PlacePart = {
   id: 'harbour',
   box: BOX,

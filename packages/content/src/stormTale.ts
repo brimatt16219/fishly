@@ -118,6 +118,10 @@ export const STORM_QUESTS: readonly Quest[] = [
         answer:
           'You are the first who has asked that since I came. Hold the string, and then let us ask.',
       },
+      {
+        say: 'What if it closes?',
+        answer: 'Then we are all of us inside a ring, dear, and somebody will want it back on.',
+      },
     ],
     no: 'Of course. I shall tie it to the cat again.',
     off: 'Come BACK and pull it TIGHT!',

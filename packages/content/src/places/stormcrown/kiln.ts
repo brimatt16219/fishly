@@ -23,7 +23,7 @@ import {
 const { kiln: Y, strand: LOW } = LEVEL;
 const BRINK = -112;
 const STAIR = SHAPE.stairs.kiln[0]?.[0] ?? 22;
-const BOX = [-52, -188, 64, -90] as const;
+const BOX = [-52, -188, 58, -88] as const;
 
 /** The great trees that are struck in turn. The tallest first. */
 export const GLASS_TREES: readonly (readonly [number, number])[] = [
@@ -80,11 +80,11 @@ export const KILN: PlacePart = {
     ['storm-lamp', -38, Y, -103, 0],
     ['storm-lamp', 25.4, LOW, -108.6, 0],
     ['storm-lamp', -3, LOW, -96, 0],
-    ['glass-kiln', -20.4, LOW, -107, 20],
+    ['clog-kiln', -20.4, LOW, -107, 20],
   ],
   things: [
-    ...GLASS_TREES.map(([x, z], i): Row => ['glass-tree', x, Y, z, i * 70, 0, 1.15 - i * 0.05]),
-    ...SMALL.map(([x, z, variant], i): Row => ['glass-tree', x, Y, z, i * 50, variant]),
+    ...GLASS_TREES.map(([x, z], i): Row => ['storm-tree', x, Y, z, i * 70, 0, 1.15 - i * 0.05]),
+    ...SMALL.map(([x, z, variant], i): Row => ['storm-tree', x, Y, z, i * 50, variant]),
     ['glass-counter', -11.6, LOW, -97.6, 30],
     ['bit-crate', -24, LOW, -103.6, 10, 0],
     ['bit-bucket', -16, LOW, -104.8, 0, 0],
