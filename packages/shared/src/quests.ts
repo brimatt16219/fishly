@@ -78,6 +78,29 @@ export function mayTake(
   return (needs?.quests ?? []).every((id) => recordOf(records, id)?.done);
 }
 
+/** Whether a task takes something from the player that they would have to find again: fish or coins. */
+const takes = (task: QuestTask): boolean =>
+  task.by === 'bring' || (task.by === 'talk' && (task.coins ?? 0) > 0);
+
+/** The kinds of quest that may be given up. The tale of a place, and the long riddle, only wait. */
+const GIVEN_UP_KINDS: ReadonlySet<Quest['kind']> = new Set(['errand', 'chain', 'deed']);
+
+/**
+ * Whether a player may give a quest up, to begin it again another time. Not
+ * once a step has taken something from them, which would be asked for twice,
+ * nor once one has given them something that hangs on it (`keepsFrom`).
+ */
+export function mayGiveUp(quest: Quest, record: QuestRecord): boolean {
+  if (record.done || quest.starts || !GIVEN_UP_KINDS.has(quest.kind)) return false;
+  if (quest.keepsFrom !== undefined && record.step >= quest.keepsFrom) return false;
+  return !quest.steps.slice(0, record.step + 1).some(({ task }, at) => {
+    if (task.by !== 'gather') return at < record.step && takes(task);
+    return task.parts.some(
+      (part) => takes(part.task) && (at < record.step || isTicked(record, part)),
+    );
+  });
+}
+
 /** Whether a quest begins by itself for somebody standing here now. */
 export function startsHere(
   quest: Quest,
@@ -596,6 +619,8 @@ export function toHandOver<
 /** From the browser. */
 export type QuestRequest =
   | { type: 'take'; quest: string }
+  /** Gives up a quest under way. It may be taken again, from its beginning. */
+  | { type: 'giveUp'; quest: string }
   /** Talks to the person a step ends with, or a part of it, and hands over what they asked for. */
   | { type: 'tell'; quest: string; part?: string }
   /** Shows them a fish from the bag, by its item's id. They only look. */
@@ -622,6 +647,7 @@ export type QuestRequest =
  * `light`: it wants the flame of the spirit lantern. `coins`: not enough of them.
  * `now`: it is there at another hour, or in other weather.
  * `other`: that is not the fish they meant.
+ * `kept`: it cannot be given up, or not any more.
  * `unknown`: no such quest, or not at that step.
  */
 export type QuestProblem =
@@ -633,6 +659,7 @@ export type QuestProblem =
   | 'coins'
   | 'now'
   | 'other'
+  | 'kept'
   | 'unknown'
   /** It moves only while snow comes down. */
   | 'snow'
@@ -676,6 +703,8 @@ export type QuestMessage =
       bait?: { id: string; count: number };
     }
   | ({ type: 'puzzle'; touched?: number; wrong?: true; solved?: true } & PuzzleView)
+  /** A quest given up, as the player asked. */
+  | { type: 'gaveUp'; quest: string }
   /** A step finished, with more to come, or one part of it. */
   | { type: 'step'; quest: string; part?: string }
   /** A quest finished, and what it paid. */
@@ -710,6 +739,7 @@ export function readQuestRequest(value: unknown): QuestRequest | undefined {
   const isId = (id: unknown): id is string => typeof id === 'string' && ID.test(id);
   switch (type) {
     case 'take':
+    case 'giveUp':
       return isId(quest) ? { type, quest } : undefined;
     case 'tell':
       if (!isId(quest) || (part !== undefined && !isId(part))) return undefined;

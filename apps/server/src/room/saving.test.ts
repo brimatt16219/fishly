@@ -105,6 +105,26 @@ describe('a saved player in the room', () => {
     await again.room.leave();
   });
 
+  it('counts a fish for the rod it came in on, as the bag tells it and as it is saved', async () => {
+    const player = await join('saving-rod-count');
+    const water = { rod: 'driftwood-rod', area: 'lanternquay', habitat: 'harbour' } as const;
+    change(player.server, player.room.sessionId, {
+      type: 'catch',
+      fish: { ...sprat, coat: 'mossback' },
+      water: { ...water, time: 'day', weather: 'clear' },
+    });
+    const counted = { landed: 1, special: 1, grams: sprat.grams, fishId: sprat.fishId };
+    const { seats } = player.server as unknown as {
+      seats: Map<string, { bag: { view(): { landedWith: object } } }>;
+    };
+    const { bag } = seats.get(player.room.sessionId) ?? {};
+    expect(bag?.view().landedWith).toEqual({ 'driftwood-rod': counted });
+    await player.server.saved();
+    const { landedWith } = await store.devPlayer('saving-rod-count', 'driftwood-rod');
+    expect(landedWith).toEqual({ 'driftwood-rod': counted });
+    await player.room.leave();
+  });
+
   it('saves nothing for a browser with no key, or a key that is not one', async () => {
     for (const key of [undefined, 'short', 'not a key; drop table players']) {
       const before = await database.db.$count((await import('../db/schema.ts')).accounts);

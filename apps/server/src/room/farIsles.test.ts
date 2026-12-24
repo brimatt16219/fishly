@@ -181,14 +181,14 @@ describe('the Low Hold', () => {
     page.room.send(ROOM.isle, { type: 'climb' });
     await until(() => page.seat.inside === undefined, 'the deck');
 
-    // Gone for good and back again, as after a restart of the server: at the quay, like everybody.
+    // Gone for good and back again, as after a restart of the server: on the deck, before the way in.
     await goDown(page);
     await page.leave();
     const again = await pages.join('hold-four');
     expect(again.seat.inside).toBeUndefined();
-    expect(insideOf(again.seat.placed.x, again.seat.placed.z)).toBeUndefined();
-    // A page that still thinks it is down there is told where it is.
-    await rest(1200);
+    expect(again.seat.placed).toMatchObject({ x: hold.out.x, z: hold.out.z });
+    // A page that still thinks it is down there is told again where it is, a while after the first time.
+    await rest(1600);
     const { entrance } = hold;
     const before = again.heard[ROOM.move]?.length ?? 0;
     again.room.send(ROOM.move, { x: entrance.x, z: entrance.z, facing: 0 });

@@ -16,12 +16,14 @@ import {
   MOST_BAIT,
   masterySale,
   type Rate,
+  type RodRecord,
   saleValue,
   sellable,
   type Thing,
   toHandOver,
   variantOf,
   variantPrices,
+  withLanded,
 } from '@fishly/shared';
 import type { SavedFish } from '../db/PlayerStore.ts';
 import { Pouch, type SavedStock, type Stock } from './Pouch.ts';
@@ -31,6 +33,8 @@ export interface Carried {
   coins: number;
   fish: readonly SavedFish[];
   rods: readonly string[];
+  /** What came in on each of them. */
+  landedWith?: Readonly<Record<string, RodRecord>>;
   /** Gear besides the rod. Left out for a player who has none. */
   baits?: Readonly<Record<string, number>>;
   bobbers?: readonly string[];
@@ -98,6 +102,7 @@ export class Bag {
   private readonly content: Content;
   private readonly fish = new Map<string, SavedFish>();
   private readonly rods = new Set<string>();
+  private readonly landedWith: Map<string, RodRecord>;
   private readonly baits = new Map<string, number>();
   private readonly bobbers = new Set<string>();
   private readonly charms = new Set<string>();
@@ -127,6 +132,7 @@ export class Bag {
     this.catchesOf = catchesOf;
     this.pouch = new Pouch(content, carried?.stock);
     this.coinsHeld = carried?.coins ?? 0;
+    this.landedWith = new Map(Object.entries(carried?.landedWith ?? {}));
     for (const fish of carried?.fish ?? []) this.fish.set(fish.id, { ...fish });
     for (const rodId of carried?.rods ?? []) this.rods.add(rodId);
     for (const [id, count] of Object.entries(carried?.baits ?? {})) this.baits.set(id, count);
@@ -711,6 +717,12 @@ export class Bag {
     return [{ kind: 'bobber', id: bobber.id }];
   }
 
+  /** Counts fish that came in on a rod. */
+  landedOn(rodId: string, fish: readonly CaughtFish[]): void {
+    const record = withLanded(this.landedWith.get(rodId), fish);
+    if (record) this.landedWith.set(rodId, record);
+  }
+
   view(): BagView {
     return {
       coins: this.coinsHeld,
@@ -718,6 +730,7 @@ export class Bag {
       capacity: this.capacity,
       fish: [...this.fish.values()].map((fish) => this.fishView(fish)),
       rods: this.content.rods.filter((rod) => this.owns(rod.id)).map((rod) => rod.id),
+      landedWith: Object.fromEntries(this.landedWith),
       baits: this.content.baits
         .map(({ id }) => ({ id, count: this.baits.get(id) ?? 0 }))
         .filter(({ count }) => count > 0),

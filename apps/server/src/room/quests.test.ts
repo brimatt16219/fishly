@@ -154,6 +154,39 @@ const taskOf = <T extends QuestTask['by']>(id: string, step: number, by: T) => {
 };
 
 describe.concurrent('quests in the room', () => {
+  it('lets a quest be given up and begun again, but not once fish were given for it', async () => {
+    const player = await store.devPlayer('quest-quits', 'driftwood-rod');
+    const at = (quest: string, step: number) =>
+      store.setQuest(player.id, { ...newQuest(quest), step, count: step === 0 ? 2 : 0 });
+    await at('what-the-tide-took', 0);
+    await at('the-long-rope', 1);
+    await at('the-second-bell', 0);
+    const page = await join('quest-quits');
+
+    // From wherever they stand, and it is gone for good.
+    await page.ask({ type: 'giveUp', quest: 'what-the-tide-took' });
+    expect(page.all('gaveUp')).toEqual([{ type: 'gaveUp', quest: 'what-the-tide-took' }]);
+    expect(page.record('what-the-tide-took')).toBeUndefined();
+    await page.ask({ type: 'giveUp', quest: 'what-the-tide-took' });
+    expect(page.all('refused').at(-1)?.problem).toBe('unknown');
+    for (const quest of ['the-long-rope', 'the-second-bell']) {
+      await page.ask({ type: 'giveUp', quest });
+      expect(page.all('refused').at(-1)?.problem).toBe('kept');
+      expect(page.record(quest)).toBeDefined();
+    }
+    expect(page.all('gaveUp')).toHaveLength(1);
+    await page.inside.saved();
+    const { quests } = await store.load(player.id);
+    expect(quests.map(({ quest }) => quest).sort()).toEqual(['the-long-rope', 'the-second-bell']);
+
+    // Nell has it to give again, from its beginning.
+    await page.walkTo(beside('nell'));
+    await page.ask({ type: 'take', quest: 'what-the-tide-took' });
+    expect(page.record('what-the-tide-took')).toMatchObject({ step: 0, count: 0, found: [] });
+    await page.inside.saved();
+    expect((await store.load(player.id)).quests).toHaveLength(3);
+  }, 30_000);
+
   it('takes fish for a quest, pays once and saves it all', async () => {
     const player = await store.devPlayer('quest-petra', 'driftwood-rod');
     const page = await join('quest-petra');
