@@ -599,10 +599,10 @@ export class OtherPlayers {
   }
 
   /** Where the bobbers of others lie now, for what lies round one to show it. */
-  floating(): { x: number; z: number }[] {
-    return [...this.others.values()].flatMap(({ line }) => {
+  floating(): { id: string; x: number; z: number }[] {
+    return [...this.others].flatMap(([id, { line }]) => {
       const { x, z } = line.bobberPosition;
-      return line.state === 'floating' ? [{ x, z }] : [];
+      return line.state === 'floating' ? [{ id, x, z }] : [];
     });
   }
 

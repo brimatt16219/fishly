@@ -319,3 +319,166 @@ def stern_lamp(m, v):
     m.lathe([(0.38, -0.08), (0.44, 0.0), (0.4, 0.05)], 8).paint("bronze")
     m.lathe([(0.12, 0.04), (0.2, 0.2), (0.12, 0.42), (0.0, 0.62)], 7).paint("marrowBlue").use("flame")
     m.lathe([(0.06, 0.06), (0.1, 0.16), (0.0, 0.36)], 6).paint("moonlight").use("flame")
+
+# --- The Borrowed Light, under Coral Steps ------------------------------------------
+
+TWO = "inside-borrowed-light"
+#: The four that lend, and a darker and a paler of each.
+HUES = (
+    ("coralPink", "coralRed", "blossomLight"),
+    ("coralYellow", "coralOrange", "emberWhite"),
+    ("reedGlow", "poolMint", "glassWhite"),
+    ("wisp", "canvasBlue", "moonlight"),
+)
+
+
+def second(name, variants=1, sits="ground"):
+    return model(name, TWO, variants=variants, sits=sits)
+
+
+hollow = Room(FILE, "borrowed-light", TWO)
+hollow.floor(
+    slabs(("rockDark", "rock", "fenStoneWet", "rockDark"), 84, 0.5, 1.3),
+    stub="rockDark",
+    under="iron",
+    rim="rockLight",
+)
+hollow.walls(rock("rockDark", "rock", "iron"))
+
+
+@model("light-door", "islet-coral-steps")
+def light_door(m, v):
+    """The way down, in the riser: a round hole behind a slab, a niche for a rod over it, a grey coral to each side."""
+    m.box(2.5, 0.2, 1.3).at(0, 0, 0.1).paint("ivoryShade")
+    m.box(2.2, 2.2, 0.7).bevel(0.12).at(0, 0.1, -0.12).paint("ivoryDark")
+    m.cylinder(0.78, 0.1, 14).tilt(x=90).at(0, 0.98, 0.22).paint("ivoryShade")
+    m.cylinder(0.66, 0.1, 14).tilt(x=90).at(0, 0.98, 0.26).paint("belowRock")
+    # Its colours are seen from here, as four specks far down.
+    for i, (x, y) in enumerate(((-0.24, 0.9), (0.02, 1.2), (0.26, 0.96), (0.04, 0.72))):
+        m.box(0.12, 0.12, 0.04).turn(0).at(x, y, 0.37).paint(HUES[i][0]).use("glow")
+    # The niche, the length of a rod, and the mark of the stall over it.
+    m.box(1.9, 0.26, 0.1).at(0, 1.86, 0.22).paint("ivoryLight")
+    m.box(1.7, 0.12, 0.06).at(0, 1.93, 0.26).paint("belowRock")
+    m.box(0.3, 0.22, 0.12).at(0, 2.2, 0.1).paint("bronze")
+    for side in (-1, 1):
+        for i in range(3):
+            a = (i - 1) * 24
+            m.cylinder(0.075, 0.6 + 0.12 * (i % 2), 5, top=0.05).tilt(z=a * side).at(side * 1.2 + (i - 1) * 0.08, 0.15, 0.38).paint("rockLight" if i % 2 else "rock")
+
+
+@second("light-mat")
+def light_mat(m, v):
+    """The mat before the way out, and a white line of day."""
+    m.box(1.7, 0.02, 0.5).at(0, 0, 0.42).paint("sparkWhite")
+    m.box(1.4, 0.05, 0.75).paint("clothTeal")
+    m.box(1.1, 0.055, 0.45).paint("poolMint")
+
+
+@second("lending-coral", 4)
+def lending_coral(m, v):
+    """One of the four that lend: each its own shape, so that nobody has to tell them by their colour."""
+    main, dark, pale = HUES[v]
+    m.rock(0.72, 0.2).scale(1.15, 0.62, 1.05).paint("rockDark")
+    if v == 0:
+        # Rose: a fan, all one way.
+        for i in range(7):
+            a = -60 + i * 20
+            tall = 1.75 - abs(i - 3) * 0.22
+            m.cylinder(0.08, tall, 5, top=0.05).tilt(z=a).at(0, 0.3, 0).paint(dark if i % 2 else main).use("glow")
+            r = math.radians(a)
+            m.ball(0.15).at(-math.sin(r) * tall, 0.3 + math.cos(r) * tall - 0.12, 0).paint(pale).use("glow")
+        for h in (0.75, 1.15):
+            ring = [(-math.sin(math.radians(a)) * h, 0.3 + math.cos(math.radians(a)) * h, 0, 0.045) for a in range(-56, 57, 14)]
+            tube(m, ring, main, 5).use("glow")
+    elif v == 1:
+        # Gold: a round brain of it, with its furrows.
+        m.ball(0.85, 2).scale(1, 0.95, 1).at(0, 0.1, 0).paint(dark).use("glow")
+        for i in range(5):
+            a = i / 5 * math.pi
+            ring = [(0.88 * math.sin(t) * math.cos(a), 0.92 + 0.84 * math.cos(t), 0.88 * math.sin(t) * math.sin(a), 0.07) for t in (j / 8 * math.pi - math.pi / 2 for j in range(9))]
+            tube(m, ring, pale if i % 2 else main, 5).use("glow")
+    elif v == 2:
+        # Green: pipes, open at the top, tall and short.
+        for i, (x, z, tall, r) in enumerate(((0, 0, 1.9, 0.2), (-0.38, 0.16, 1.35, 0.17), (0.36, 0.2, 1.5, 0.18), (0.12, -0.36, 1.1, 0.16), (-0.26, -0.3, 1.6, 0.15), (0.46, -0.18, 0.85, 0.14))):
+            m.lathe([(r * 0.7, 0), (r, tall * 0.9), (r * 1.2, tall)], 7).at(x, 0.25, z).paint(main if i % 2 else dark).use("glow")
+            m.cylinder(r * 0.75, 0.04, 7).at(x, 0.25 + tall, z).paint(pale).use("glow")
+    else:
+        # Blue: antlers, forked twice.
+        for i in range(5):
+            a = i / 5 * math.tau
+            x, z = math.cos(a), math.sin(a)
+            tube(m, [(0, 0.2, 0, 0.13), (x * 0.4, 0.8, z * 0.4, 0.11), (x * 0.66, 1.3, z * 0.66, 0.08)], dark, 5).use("glow")
+            for k in (-0.5, 0.5):
+                cx, cz = math.cos(a + k), math.sin(a + k)
+                tube(m, [(x * 0.66, 1.25, z * 0.66, 0.08), (x * 0.6 + cx * 0.3, 1.65, z * 0.6 + cz * 0.3, 0.06), (x * 0.6 + cx * 0.36, 1.95, z * 0.6 + cz * 0.36, 0.03)], main if k > 0 else pale, 5).use("glow")
+    m.stands(1.3)
+
+
+@second("coral-tuft", 4)
+def coral_tuft(m, v):
+    """Low corals round the pool, of two colours each."""
+    for i in range(9):
+        a = i / 9 * math.tau + v
+        r = 0.18 + 0.34 * ((i * 5 + v) % 4) / 3
+        x, z = r * math.cos(a), r * math.sin(a)
+        main, dark, pale = HUES[(v + (i % 3 == 0)) % 4]
+        kind = (i + v) % 3
+        if kind == 0:
+            m.cylinder(0.05, 0.4 + 0.1 * (i % 3), 5, top=0.035).tilt(x=14 * math.sin(a), z=-14 * math.cos(a)).at(x, 0, z).paint(main).use("glow")
+            m.ball(0.075).at(x * 1.35, 0.38 + 0.1 * (i % 3), z * 1.35).paint(pale).use("glow")
+        elif kind == 1:
+            m.ball(0.17).scale(1, 0.75, 1).at(x, -0.02, z).paint(dark).use("glow")
+        else:
+            m.lathe([(0.05, 0), (0.09, 0.22), (0.13, 0.27)], 6).at(x, 0, z).paint(main).use("glow")
+    m.rock(0.3, 0.2).scale(1.3, 0.4, 1.1).paint("rock")
+
+
+@second("dull-stones", 2)
+def dull_stones(m, v):
+    """Grey stones, with a grey coral on them that has lent its colour to somebody and is waiting."""
+    for x, z, r in (((0, 0, 0.7), (0.72, 0.3, 0.42), (-0.5, 0.52, 0.34)), ((0, 0, 0.55), (-0.7, 0.1, 0.6), (0.5, -0.4, 0.3)))[v]:
+        m.rock(r, 0.24).paint("rockDark" if r > 0.5 else "rock")
+    for i in range(4):
+        a = i / 4 * math.tau + 0.4
+        m.cylinder(0.06, 0.55, 5, top=0.04).tilt(x=24 * math.sin(a), z=-24 * math.cos(a)).at(0.05 * math.cos(a), 1.0 if v == 0 else 0.78, 0.05 * math.sin(a)).paint("rockLight")
+
+
+@second("root-borrowed")
+def root_borrowed(m, v):
+    """The root under Coral Steps: along the back, low, and out to the north-west. An arm of it holds the bung."""
+    great_root(
+        m,
+        [
+            (7.0, 2.9, -6.9, 0.6),
+            (5.6, 1.6, -7.4, 0.62),
+            (3.2, 0.5, -7.6, 0.62),
+            (0.2, 0.3, -7.7, 0.6),
+            (-2.8, 0.25, -7.6, 0.6),
+            (-5.4, 0.2, -6.9, 0.58),
+            (-7.6, 0.1, -5.8, 0.56),
+            (-9.0, 0.0, -4.8, 0.54),
+        ],
+        11,
+    )
+    tube(
+        m,
+        smooth([(-8.0, 0.2, -5.2, 0.34), (-9.0, 0.12, -3.2, 0.28), (-9.2, 0.1, -0.6, 0.26), (-9.1, 0.1, 2.0, 0.24), (-8.2, 0.12, 4.0, 0.22), (-7.2, 0.3, 4.9, 0.2), (-6.3, 0.9, 5.0, 0.17), (-5.6, 1.2, 4.4, 0.14), (-5.6, 1.0, 3.6, 0.11), (-6.2, 0.6, 3.3, 0.08)]),
+        BARK_TOP,
+        6,
+    )
+
+
+@second("boat-bung")
+def boat_bung(m, v):
+    """The bung out of the bottom of the great boat: cork, a bronze ring in it, and a chain that goes nowhere now."""
+    with m.group() as bung:
+        m.lathe([(0.62, 0), (0.78, 0.75), (0.74, 0.85)], 12).paint("bootLeatherLight")
+        m.lathe([(0.7, 0.3), (0.715, 0.4), (0.7, 0.42)], 12).paint("bootLeatherDark")
+        for i in range(7):
+            a = i * 2.4
+            m.box(0.12, 0.02, 0.09).at(0.45 * math.cos(a), 0.85, 0.45 * math.sin(a)).paint("bootLeatherDark")
+        m.cylinder(0.24, 0.06, 8).at(0, 0.85, 0).paint("bronzeDark")
+        tube(m, [(0.24 * math.cos(t), 1.1 + 0.24 * math.sin(t), 0, 0.045) for t in (j / 10 * math.tau for j in range(11))], "bronze", 5)
+    bung.tilt(x=24)
+    for i in range(6):
+        m.box(0.16, 0.07, 0.1).turn(40 if i % 2 else -40).at(0.3 + i * 0.15, 0.02, 0.95 + (i % 3) * 0.05).paint("bronzeDark" if i % 2 else "bronze")

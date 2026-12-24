@@ -1,5 +1,22 @@
 import type { AreaId } from './types.ts';
 
+/** The four colours that a coral of the Borrowed Light lends. */
+export const LENT_COLOURS = ['rose', 'gold', 'green', 'blue'] as const;
+export type LentColour = (typeof LENT_COLOURS)[number];
+
+/** A coral that lends its light to a bobber. */
+export interface LendingCoral {
+  id: LentColour;
+  /** What its button says, and its colour on the water. */
+  label: string;
+  color: number;
+  /** The water it makes of the pool, for the line of whoever has borrowed it. */
+  habitat: string;
+  x: number;
+  z: number;
+  reach: number;
+}
+
 /** One piece of the great boat that lies under the islands (Turnturtle, task 5.117.3). */
 export interface BoatPiece {
   /** Kept with the player for good. Never change one. */
@@ -29,4 +46,6 @@ export interface CaveRules {
   pieces: readonly BoatPiece[];
   /** Lanternquay: how many fish on a first rod it takes to tire the root. */
   first: { habitat: string; piece: string; tugs: number };
+  /** Coral Steps: the corals, and seconds a loan lasts. Its piece comes free by a fish in each colour. */
+  lent: { habitat: string; piece: string; lasts: number; corals: readonly LendingCoral[] };
 }

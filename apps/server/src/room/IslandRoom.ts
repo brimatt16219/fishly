@@ -652,7 +652,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.give(seat, this.earned(seat)),
   );
   /** The caves under the old islands, and the pieces of a boat in them. */
-  private readonly caves = new Caves(this.around, (seat, record, due) => {
+  private readonly caves = new Caves(this.around, seconds, (seat, record, due) => {
     const paid = seat.bag.paid({ coins: due.coins });
     this.write(seat, (store, who) =>
       store.setQuest(who, record, { counted: true, pay: { ...paid, xp: due.xp } }),
@@ -801,6 +801,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.birds.tick();
       this.dreams.tick();
       this.lampRound.tick();
+      this.caves.tick();
       this.state.lamps = this.lampRound.burning;
       this.endPast();
       this.shutCracks();
@@ -1119,10 +1120,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         const hunted = this.hunts.water(this.seats.get(id), x, z, seconds());
         const { isles, hold } = islandSettings.content;
         const lit = this.seats.get(id)?.lampOut !== true;
-        const own = holdWater(
-          hold,
-          waterNow(isles, found, this.state.hour, this.state.weather),
-          lit,
+        const own = this.caves.water(
+          id,
+          holdWater(hold, waterNow(isles, found, this.state.hour, this.state.weather), lit),
         );
         const breathed = this.bellows.water(own, { x, z }, this.state.hour);
         if (!breathed) return undefined;

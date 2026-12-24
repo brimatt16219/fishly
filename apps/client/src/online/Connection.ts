@@ -157,6 +157,8 @@ export interface PlayerView {
   towing: boolean;
   /** The plumage of the diving bird that is with them, by its id, or empty. */
   bird: string;
+  /** The colour that a coral of the Borrowed Light has lent their bobber, or empty. */
+  lent: string;
   /** On the lamplighter's round, with a flame on a pole in place of the rod. */
   flame: boolean;
   /** What they are doing: empty, an emote's id, 'sit', or 'sit:' and a seat's id. */

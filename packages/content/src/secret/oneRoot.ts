@@ -40,4 +40,32 @@ export const ONE_ROOT_SECRETS: Readonly<Record<string, FishSecret>> = {
     tempo: 0.42,
     stamina: 0.85,
   }),
+  // What a fish likes down there is a colour: each but the common one comes to two of the four.
+  dimling: below(
+    ['dull-light', 'rose-light', 'gold-light', 'green-light', 'blue-light'],
+    'shore-shrimp',
+    { behaviours: ['drifter', 'darter'], tempo: 0.5, stamina: 0.35 },
+  ),
+  blushgill: below(['rose-light', 'gold-light'], 'lugworm', {
+    behaviours: ['circler', 'drifter'],
+    tempo: 0.55,
+    stamina: 0.45,
+  }),
+  verdigrim: below(['rose-light', 'green-light'], 'peeler-crab', {
+    behaviours: ['sulker', 'feinter'],
+    tempo: 0.55,
+    stamina: 0.65,
+  }),
+  'noonday-ray': below(
+    ['gold-light', 'blue-light'],
+    'eel-strip',
+    { behaviours: ['diver', 'circler'], tempo: 0.6, stamina: 0.8 },
+    ['day'],
+  ),
+  sevenlight: below(
+    ['green-light', 'blue-light'],
+    'glow-grub',
+    { behaviours: ['circler', 'feinter', 'darter'], tempo: 0.7, stamina: 0.95 },
+    ['dusk', 'night'],
+  ),
 };

@@ -74,6 +74,7 @@ export { SLEEPER } from './caldera.ts';
 export { CAST_RULES } from './cast.ts';
 export { CAVES } from './caves.ts';
 export type * from './caveTypes.ts';
+export { LENT_COLOURS } from './caveTypes.ts';
 export { CHARMS } from './charms.ts';
 export { BEDS } from './cinderbloom.ts';
 export { CUPS } from './cups.ts';

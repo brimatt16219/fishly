@@ -285,6 +285,13 @@ export const AREAS: readonly Area[] = [
     name: 'One Root',
     levels: null,
     baseXp: 26,
-    habitats: [{ id: 'first-water', name: 'The First Water', takes: 'driftwood-rod', baseXp: 19 }],
+    habitats: [
+      { id: 'first-water', name: 'The First Water', takes: 'driftwood-rod', baseXp: 19 },
+      { id: 'dull-light', name: 'The Dull Pool', baseXp: 26 },
+      { id: 'rose-light', name: 'By Rose Light', baseXp: 26 },
+      { id: 'gold-light', name: 'By Gold Light', baseXp: 26 },
+      { id: 'green-light', name: 'By Green Light', baseXp: 26 },
+      { id: 'blue-light', name: 'By Blue Light', baseXp: 26 },
+    ],
   },
 ];

@@ -1,4 +1,10 @@
-import type { BoatPiece, CaveRules } from '@fishly/content';
+import {
+  type BoatPiece,
+  type CaveRules,
+  LENT_COLOURS,
+  type LendingCoral,
+  type LentColour,
+} from '@fishly/content';
 
 /**
  * The caves under the old islands. The room decides all that is done in them by
@@ -16,12 +22,15 @@ export interface CaveDeeds {
   opened: readonly string[];
   /** Fish landed on a first rod, no more than are needed. */
   tugs: number;
+  /** The lent colours they have landed a fish by. */
+  hues: readonly LentColour[];
 }
 
-export const NO_DEEDS: CaveDeeds = { freed: [], opened: [], tugs: 0 };
+export const NO_DEEDS: CaveDeeds = { freed: [], opened: [], tugs: 0, hues: [] };
 
 const OPENED = 'opened:';
 const TUGS = 'tugs:';
+const HUE = 'hue:';
 
 /** The deeds out of a saved record. Whatever is not known any more is dropped. */
 export function readCaveDeeds(
@@ -36,13 +45,15 @@ export function readCaveDeeds(
     freed: rules.pieces.flatMap(({ id }) => (found.includes(id) ? id : [])),
     opened: after(OPENED).filter((door) => rules.doors.some((one) => one.door === door)),
     tugs: Number.isInteger(tugs) ? Math.max(0, Math.min(tugs, rules.first.tugs)) : 0,
+    hues: rules.lent.corals.flatMap(({ id }) => (after(HUE).includes(id) ? id : [])),
   };
 }
 
-export const writeCaveDeeds = ({ freed, opened, tugs }: CaveDeeds): string[] => [
+export const writeCaveDeeds = ({ freed, opened, tugs, hues }: CaveDeeds): string[] => [
   ...freed,
   ...opened.map((door) => `${OPENED}${door}`),
   `${TUGS}${tugs}`,
+  ...hues.map((hue) => `${HUE}${hue}`),
 ];
 
 export const pieceOf = ({ pieces }: CaveRules, id: string): BoatPiece | undefined =>
@@ -51,16 +62,33 @@ export const pieceOf = ({ pieces }: CaveRules, id: string): BoatPiece | undefine
 /** How much is still to be done before the root lets go of a piece. At nothing it may be taken. */
 export function heldBy(rules: CaveRules, piece: string, deeds: CaveDeeds): number {
   if (piece === rules.first.piece) return rules.first.tugs - deeds.tugs;
+  if (piece === rules.lent.piece) return rules.lent.corals.length - deeds.hues.length;
   return Number.POSITIVE_INFINITY;
 }
 
-/** From the browser: pull at a piece of the boat. */
-export type CaveRequest = { type: 'pull'; piece: string };
+export const coralOf = ({ lent }: CaveRules, id: string | undefined): LendingCoral | undefined =>
+  lent.corals.find((coral) => coral.id === id);
+
+/** Which water the pool of the Borrowed Light is to somebody, by the colour they have borrowed. Any other stays what it is. */
+export function lentWater<W extends { area: string; habitat: string }>(
+  rules: CaveRules,
+  water: W,
+  colour: LentColour | undefined,
+): W {
+  if (water.area !== rules.area || water.habitat !== rules.lent.habitat) return water;
+  const coral = coralOf(rules, colour);
+  return coral ? { ...water, habitat: coral.habitat } : water;
+}
+
+/** From the browser: pull at a piece of the boat, or touch a coral that lends its light. */
+export type CaveRequest = { type: 'pull'; piece: string } | { type: 'touch'; coral: LentColour };
 
 export function readCaveRequest(value: unknown): CaveRequest | undefined {
   if (typeof value !== 'object' || value === null) return undefined;
-  const { type, piece } = value as Record<string, unknown>;
+  const { type, piece, coral } = value as Record<string, unknown>;
   if (type === 'pull' && typeof piece === 'string' && piece.length <= 40) return { type, piece };
+  const lent = LENT_COLOURS.find((one) => one === coral);
+  if (type === 'touch' && lent) return { type, coral: lent };
   return undefined;
 }
 
@@ -73,5 +101,7 @@ export type CaveMessage =
   | ({ type: 'deeds' } & CaveDeeds)
   /** A door has seen a rod of theirs for the first time, by the rod's id. */
   | { type: 'shown'; door: string; rod: string }
+  /** The colour their bobber has now and for how many seconds, or none any more. */
+  | { type: 'lent'; colour?: LentColour; seconds: number }
   | { type: 'freed'; piece: string; coins: number; xp: number }
   | { type: 'refused'; problem: CaveProblem };

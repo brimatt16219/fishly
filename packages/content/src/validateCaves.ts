@@ -7,7 +7,7 @@ const LONGEST_LINE = 120;
 /** The checks of the caves under the old islands (`caves.ts`). */
 export function checkCaves({ caves, areas, insides }: Content, problems: string[]): void {
   const entry = new Entry('Caves', problems);
-  const { area, doors, pieces, first } = caves;
+  const { area, doors, pieces, first, lent } = caves;
   const waters = areas.find(({ id }) => id === area)?.habitats.map(({ id }) => id) ?? [];
   const known = insides.flatMap((inside) => inside.doors);
   for (const { door, takes } of doors) {
@@ -33,4 +33,14 @@ export function checkCaves({ caves, areas, insides }: Content, problems: string[
   if (!waters.includes(first.habitat)) entry.fail(`${show(first.habitat)} is no water of ${area}.`);
   if (!isPiece(first.piece)) entry.fail(`${show(first.piece)} is no piece.`);
   entry.whole('the tugs it takes', first.tugs, 1, 20);
+  if (!waters.includes(lent.habitat)) entry.fail(`${show(lent.habitat)} is no water of ${area}.`);
+  if (!isPiece(lent.piece)) entry.fail(`${show(lent.piece)} is no piece.`);
+  entry.range('the seconds of a loan', lent.lasts, 60, 3600);
+  for (const { id, label, color, habitat, reach } of lent.corals) {
+    const coral = new Entry(`Coral ${show(id)}`, problems);
+    coral.text('label', label, LONGEST_NAME);
+    coral.color('color', color);
+    coral.range('reach', reach, 0.5, 3);
+    if (!waters.includes(habitat)) coral.fail(`${show(habitat)} is no water of ${area}.`);
+  }
 }

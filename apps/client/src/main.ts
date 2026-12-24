@@ -6193,7 +6193,19 @@ async function start(): Promise<void> {
       insides?.at(player.position)?.inside.of === HOMES.place,
     );
     dreams?.update(seconds, player.position, insides?.at(player.position));
-    caves?.update(seconds, insides?.at(player.position));
+    caves?.update({
+      seconds,
+      placed: insides?.at(player.position),
+      bobbers: [
+        ...(line.state === 'floating'
+          ? [{ x: line.bobberPosition.x, z: line.bobberPosition.z, own: true as const }]
+          : []),
+        ...others.floating().map((one) => ({
+          ...one,
+          colour: island?.players.get(one.id)?.lent ?? '',
+        })),
+      ],
+    });
     hourThings?.update(sky.hour, glass.focus ?? player.position);
     character.setPole(lampShow?.carries === true);
     lampShow?.update(

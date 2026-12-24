@@ -1,11 +1,14 @@
-import type { CaveRules, Rod } from '@fishly/content';
+import { type CaveRules, INSIDE_ROOMS, type LentColour, type Rod } from '@fishly/content';
 import {
   CAVES_RECORD,
   type CaveDeeds,
   type CaveMessage,
   type CaveProblem,
+  coralOf,
   heldBy,
+  insideAt,
   isShown,
+  lentWater,
   NO_DEEDS,
   newQuest,
   pieceOf,
@@ -36,9 +39,13 @@ export class Caves {
   private readonly room: Around;
   private readonly pay: PayPiece;
   private readonly deeds = new Map<string, CaveDeeds>();
+  /** Whose bobbers have a colour now, and until when, in seconds on the room's clock. */
+  private readonly lent = new Map<string, { colour: LentColour; until: number }>();
+  private readonly now: () => number;
 
-  constructor(room: Around, pay: PayPiece) {
+  constructor(room: Around, now: () => number, pay: PayPiece) {
     this.room = room;
+    this.now = now;
     this.pay = pay;
   }
 
@@ -55,9 +62,11 @@ export class Caves {
   /** Tells a page how its player stands, on joining and after a dropped connection. */
   greet(seat: Seat): void {
     this.tell(seat, { type: 'deeds', ...this.of(seat) });
+    this.tellLent(seat);
   }
 
   left(seat: Seat): void {
+    this.lent.delete(seat.id);
     this.deeds.delete(seat.id);
   }
 
@@ -89,12 +98,41 @@ export class Caves {
     if (habitat === rules.first.habitat && deeds.tugs < rules.first.tugs) {
       this.keep(seat, { ...deeds, tugs: deeds.tugs + 1 });
     }
+    const hue = rules.lent.corals.find((coral) => coral.habitat === habitat)?.id;
+    if (hue && !deeds.hues.includes(hue)) {
+      this.keep(seat, { ...deeds, hues: [...deeds.hues, hue] });
+    }
+  }
+
+  /** What a cast finds in the caves, for whoever throws it. */
+  water<W extends { area: string; habitat: string }>(id: string, water: W): W {
+    return lentWater(this.rules, water, this.lent.get(id)?.colour);
+  }
+
+  /** Once a second: a colour goes back as its time is up, or as its player goes out. */
+  tick(): void {
+    for (const [id, { until }] of this.lent) {
+      const seat = this.room.seat(id);
+      if (seat?.host.busy) continue;
+      const { habitat } = this.rules.lent;
+      const inside = seat && !seat.aboard && !seat.inside;
+      const room = inside && insideAt(INSIDE_ROOMS, seat.placed.x, seat.placed.z)?.room;
+      if (room && this.now() < until && room.pools?.some((pool) => pool.habitat === habitat)) {
+        continue;
+      }
+      this.lent.delete(id);
+      if (!seat) continue;
+      this.showLent(seat);
+      this.tellLent(seat);
+    }
   }
 
   receive(seat: Seat, raw: unknown): void {
     const request = readCaveRequest(raw);
     if (!request) return;
-    const problem = this.whyBusy(seat) ?? this.pull(seat, request.piece);
+    const problem =
+      this.whyBusy(seat) ??
+      (request.type === 'pull' ? this.pull(seat, request.piece) : this.touch(seat, request.coral));
     if (problem) this.tell(seat, { type: 'refused', problem });
   }
 
@@ -103,6 +141,31 @@ export class Caves {
     if (this.room.isTrading(seat)) return 'trading';
     const line = this.room.player(seat.id)?.line ?? 'stowed';
     return line !== 'stowed' || seat.host.busy || this.room.isHeld(seat) ? 'busy' : undefined;
+  }
+
+  /** A coral lends its light. */
+  private touch(seat: Seat, id: LentColour): CaveProblem | undefined {
+    const coral = coralOf(this.rules, id);
+    if (!coral || !this.room.stands(seat, coral, coral.reach + REACH_SLACK)) return 'away';
+    this.lent.set(seat.id, { colour: id, until: this.now() + this.rules.lent.lasts });
+    this.showLent(seat);
+    this.tellLent(seat);
+    return undefined;
+  }
+
+  /** Everybody sees the colour of a bobber. */
+  private showLent(seat: Seat): void {
+    const player = this.room.player(seat.id);
+    if (player) player.lent = this.lent.get(seat.id)?.colour ?? '';
+  }
+
+  private tellLent(seat: Seat): void {
+    const lent = this.lent.get(seat.id);
+    this.tell(seat, {
+      type: 'lent',
+      ...(lent && { colour: lent.colour }),
+      seconds: lent ? Math.max(0, lent.until - this.now()) : 0,
+    });
   }
 
   private pull(seat: Seat, id: string): CaveProblem | undefined {

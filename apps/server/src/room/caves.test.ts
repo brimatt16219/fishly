@@ -128,3 +128,69 @@ describe('the First Rods', () => {
     });
   });
 });
+
+const lender = (id: string) => {
+  const coral = CAVES.lent.corals.find((one) => one.id === id);
+  if (!coral) throw new Error(id);
+  return coral;
+};
+const waterFor = (page: Page, x: number, z: number) => {
+  const { host } = page.seat as unknown as {
+    host: {
+      options: {
+        waterAt(x: number, z: number, from: object, power: number): { habitat: string } | undefined;
+      };
+    };
+  };
+  return host.options.waterAt(x, z, page.seat.placed, 0.5)?.habitat;
+};
+
+describe('the Borrowed Light', () => {
+  const pool = INSIDE_ROOMS.find(({ room }) => room.id === 'borrowed-light')?.sea;
+  if (!pool) throw new Error('no such room');
+
+  it('asks for a rod that was made on Coral Steps, and hands it back', async () => {
+    const page = await join('light-door');
+    const out = doors.find((one) => one.door.id === 'light-door' && one.side === 'b')?.to;
+    page.stand(out?.x ?? 0, out?.z ?? 0);
+    const ask = { type: 'through', door: 'light-door', side: 'a' };
+    expect(await page.ask(ROOM.door, ask, 'refused')).toMatchObject({ problem: 'shut' });
+    page.room.send(ROOM.clock, { give: { rod: 'spillway-rod' } });
+    await until(() => page.seat.bag.owns('spillway-rod'), 'the rod');
+    page.room.send(ROOM.door, ask);
+    await until(() => page.count(ROOM.caves, 'shown') === 1, 'the door');
+    expect(page.last(ROOM.caves, 'shown')).toMatchObject({ rod: 'spillway-rod' });
+    expect(page.seat.bag.owns('spillway-rod')).toBe(true);
+  });
+
+  it('makes the pool another water for whoever has borrowed a colour, and for nobody else', async () => {
+    const [one, two] = [await join('light-one'), await join('light-two')];
+    const rose = lender('rose');
+    for (const page of [one, two]) page.stand(rose.x, rose.z);
+    const lent = await one.ask(ROOM.caves, { type: 'touch', coral: 'rose' }, 'lent');
+    expect(lent).toMatchObject({ colour: 'rose' });
+    expect(waterFor(one, pool.x, pool.z)).toBe('rose-light');
+    expect(waterFor(two, pool.x, pool.z)).toBe('dull-light');
+    expect(one.server.state.players.get(one.id)?.lent).toBe('rose');
+    // From the other side of the pool no coral can be reached.
+    expect(await one.ask(ROOM.caves, { type: 'touch', coral: 'blue' }, 'refused')).toMatchObject({
+      problem: 'away',
+    });
+    // Out of the cave it goes back.
+    one.stand(-13.4, 6.4);
+    await until(() => one.server.state.players.get(one.id)?.lent === '', 'the light to go back');
+  });
+
+  it('lets go of the bung for a fish in each colour, however many there are of one', async () => {
+    const page = await join('light-bung');
+    standAt(page, 'bung');
+    const pull = { type: 'pull', piece: 'bung' };
+    for (let i = 0; i < 6; i++) landIn(page, 'rose-light');
+    landIn(page, 'gold-light');
+    landIn(page, 'green-light');
+    landIn(page, 'dull-light');
+    expect(await page.ask(ROOM.caves, pull, 'refused')).toMatchObject({ problem: 'held' });
+    landIn(page, 'blue-light');
+    expect(await page.ask(ROOM.caves, pull, 'freed')).toMatchObject({ piece: 'bung' });
+  });
+});

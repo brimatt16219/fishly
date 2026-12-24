@@ -19,9 +19,13 @@ const shapeOf = (id: string): RoomShape => {
 /** The floor of every cave. */
 export const CAVE_FLOOR = 1;
 
+/** The middle of Coral Steps, as `sea.ts` has it: it cannot be read from there without a circle. */
+const CORAL = { x: 128, z: 380 } as const;
+
 /** What stands over each way down, out in the world, in the sea's metres. */
 export const CAVE_DOORS = {
   rods: { x: -13.4, y: LAWN, z: 4.1 },
+  light: { x: CORAL.x - 34.7, z: CORAL.z + 1.9 },
 } as const;
 
 const firstRods: InsideRoom = {
@@ -88,6 +92,76 @@ const firstRods: InsideRoom = {
   blocking: { 'rod-bier': 0.9, 'rod-sheaf': 0.7, 'cave-candles': 0.6, 'rod-guestbook': 0.8 },
 };
 
+/** The corals that lend their light, round the middle of the room. */
+export const LENDERS = {
+  rose: { x: -6.8, z: -2.4 },
+  gold: { x: -2.9, z: -6.1 },
+  green: { x: 3.5, z: -6 },
+  blue: { x: 7.1, z: -2.2 },
+} as const;
+
+const borrowedLight: InsideRoom = {
+  id: 'borrowed-light',
+  name: 'The Borrowed Light',
+  shape: shapeOf('borrowed-light'),
+  look: {
+    rules: 0x767c86,
+    breaks: 0xff9ab0,
+    wears: 'corals of every colour, low round one pool',
+    light: { color: 0xdce6f0, strength: 0.6 },
+    soft: { above: 0x8a94a6, below: 0x4e5564, strength: 1.35 },
+    lamps: 0xe8f0ff,
+    lampsLit: 0.6,
+    dark: 0x0a0c12,
+    motes: [{ colors: [0xffffff, 0xc8d4e4, 0x767c86], rise: 0.05, every: 1.2, shape: 'dot' }],
+    sounds: [
+      { effect: 'drip', every: [5, 12] },
+      { effect: 'farTown', every: [20, 44], at: { x: 0, z: 7 } },
+    ],
+  },
+  pools: [
+    {
+      area: 'one-root',
+      habitat: 'dull-light',
+      pool: 'dull',
+      // What falls on the floor is the light of the corals, and none of its own.
+      glow: { rim: 0xccd8e2, deep: 0x546a7c, light: 0xf4fbff },
+    },
+  ],
+  things: [
+    ['root-borrowed', 0, CAVE_FLOOR, 0, 0],
+    ['lending-coral', LENDERS.rose.x, CAVE_FLOOR, LENDERS.rose.z, 60, 0],
+    ['lending-coral', LENDERS.gold.x, CAVE_FLOOR, LENDERS.gold.z, 10, 1],
+    ['lending-coral', LENDERS.green.x, CAVE_FLOOR, LENDERS.green.z, -20, 2],
+    ['lending-coral', LENDERS.blue.x, CAVE_FLOOR, LENDERS.blue.z, -60, 3],
+    ['coral-tuft', -5, CAVE_FLOOR, -3.2, 20, 0],
+    ['coral-tuft', -5.6, CAVE_FLOOR, 0.6, 80, 3],
+    ['coral-tuft', -4, CAVE_FLOOR, 2.7, 140, 1],
+    ['coral-tuft', -0.8, CAVE_FLOOR, 3.5, 0, 2],
+    ['coral-tuft', 2.6, CAVE_FLOOR, 3.2, 50, 0],
+    ['coral-tuft', 4.9, CAVE_FLOOR, 2, 200, 1],
+    ['coral-tuft', 5.6, CAVE_FLOOR, -0.4, 260, 2],
+    ['coral-tuft', 5, CAVE_FLOOR, -3.4, 300, 3],
+    ['coral-tuft', 0.4, CAVE_FLOOR, -5.2, 330, 0],
+    ['dull-stones', -8, CAVE_FLOOR, 2.4, 0, 0],
+    ['dull-stones', 7.8, CAVE_FLOOR, 3.4, 90, 1],
+    ['dull-stones', 5, CAVE_FLOOR, 6.2, 30, 0],
+    ['dull-stones', -3.6, CAVE_FLOOR, 6.8, 200, 1],
+    ['light-mat', 0, CAVE_FLOOR, 7.3, 0],
+  ],
+  walls: [
+    [
+      [6.8, -6.8],
+      [3, -6.9],
+      [-2.4, -6.95],
+      [-5.6, -6.1],
+      [-7.9, -4.7],
+      [-9.4, -3.4],
+    ],
+  ],
+  blocking: { 'lending-coral': 0.7, 'coral-tuft': 0.5, 'dull-stones': 0.7 },
+};
+
 export const CAVE_INSIDES: readonly Inside[] = [
   {
     id: 'under-the-quay',
@@ -115,6 +189,36 @@ export const CAVE_INSIDES: readonly Inside[] = [
           reach: 1,
           label: 'Up to the quay',
           stand: { x: 0, z: 5, facing: 180 },
+        },
+      },
+    ],
+  },
+  {
+    id: 'under-the-steps',
+    name: 'Under the steps',
+    of: 'coral-steps',
+    pack: 'borrowed-light',
+    rooms: [borrowedLight],
+    doors: [
+      {
+        id: 'light-door',
+        kind: 'crawl',
+        opens: { shows: { soldIn: 'coral-steps' } },
+        shut: 'A niche in the riser, as long as a rod. Over it somebody has cut: "One of Corin\'s, please."',
+        a: {
+          x: CAVE_DOORS.light.x,
+          z: CAVE_DOORS.light.z + 1.2,
+          reach: 1.6,
+          label: "Show a rod of Corin's",
+          stand: { x: CAVE_DOORS.light.x, z: CAVE_DOORS.light.z + 2.2, facing: 0 },
+        },
+        b: {
+          room: 'borrowed-light',
+          x: 0,
+          z: 7.4,
+          reach: 1,
+          label: 'Up to the steps',
+          stand: { x: 0, z: 5.9, facing: 180 },
         },
       },
     ],

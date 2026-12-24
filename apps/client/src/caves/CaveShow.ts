@@ -1,9 +1,17 @@
-import { type BoatPiece, CAVES, INSIDE_ROOMS, type PlacedRoom, RODS } from '@fishly/content';
+import {
+  type BoatPiece,
+  CAVES,
+  INSIDE_ROOMS,
+  type LentColour,
+  type PlacedRoom,
+  RODS,
+} from '@fishly/content';
 import {
   type CaveDeeds,
   type CaveMessage,
   type CaveProblem,
   type CaveRequest,
+  coralOf,
   heldBy,
   insideAt,
   NO_DEEDS,
@@ -14,12 +22,15 @@ import type { Effect } from '../audio/recipes';
 import { SPARK_STEP, type Sparks } from '../effects/Sparks';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import type { LampSpot } from '../sky/lamps';
+import { LentLight, type LitBobber } from './LentLight';
 
 /** Seconds the last word on something stays in the goal line. */
 const LAST_WORD = 6;
 /** How high over its foot the flame of the stern lamp burns, and its light. */
 const FLAME = 0.3;
 const BLUE = 0x5aa0ff;
+/** How high the light of a coral hangs. */
+const CORAL_LIGHT = 2;
 
 const PROBLEMS: Record<CaveProblem, string> = {
   away: 'Stand a little nearer.',
@@ -49,6 +60,14 @@ export interface CaveShowOptions {
   ask: (request: CaveRequest) => void;
 }
 
+/** What the page knows of the players in a cave. */
+export interface CaveFrame {
+  seconds: number;
+  placed: PlacedRoom | undefined;
+  /** The bobbers on the water, and what colour each has borrowed. */
+  bobbers: readonly { x: number; z: number; own?: true; colour?: string }[];
+}
+
 interface Shown {
   piece: BoatPiece;
   placed: PlacedRoom;
@@ -70,6 +89,15 @@ export class CaveShow {
   });
   private readonly lamp: LampSpot = Object.assign(new THREE.Vector3(), { color: BLUE });
   private readonly blue = [0xffffff, 0xb8dcff, BLUE, 0x2c4c9c].map((one) => new THREE.Color(one));
+  private readonly lent = new LentLight();
+  /** The colour this player's bobber has, until the page's clock says so. */
+  private loan: { colour: LentColour; until: number } | undefined;
+  private readonly corals: readonly LampSpot[] = CAVES.lent.corals.map(({ x, z, color }) =>
+    Object.assign(new THREE.Vector3(x, CORAL_LIGHT, z), { color }),
+  );
+  /** The light on the water round the player's own bobber. */
+  private readonly own: LampSpot = Object.assign(new THREE.Vector3(), { color: 0xffffff });
+  private isAfloat = false;
   private room: string | undefined;
   private last: { words: string; until: number } | undefined;
   private seconds = 0;
@@ -78,18 +106,25 @@ export class CaveShow {
   constructor(options: CaveShowOptions) {
     this.options = options;
     this.group.name = 'caves';
+    this.group.add(this.lent.group);
   }
 
   hear(message: CaveMessage): void {
     const { options } = this;
     switch (message.type) {
       case 'deeds': {
-        const { freed, opened, tugs } = message;
-        const more = tugs > this.deeds.tugs && this.room === 'first-rods';
-        this.deeds = { freed, opened, tugs };
-        if (more) this.tugged();
+        const { freed, opened, tugs, hues } = message;
+        const before = this.deeds;
+        this.deeds = { freed, opened, tugs, hues };
+        if (tugs > before.tugs && this.room === 'first-rods') this.loosened(CAVES.first.piece);
+        if (hues.length > before.hues.length && this.room === 'borrowed-light') {
+          this.loosened(CAVES.lent.piece);
+        }
         return;
       }
+      case 'lent':
+        this.borrowed(message.colour, message.seconds);
+        return;
       case 'shown': {
         const rod = RODS.find(({ id }) => id === message.rod)?.name ?? 'rod';
         const words = CAVES.doors.find(({ door }) => door === message.door)?.takes;
@@ -116,6 +151,7 @@ export class CaveShow {
   left(): void {
     this.deeds = NO_DEEDS;
     this.last = undefined;
+    this.loan = undefined;
   }
 
   /** The pieces that lie free, by id. */
@@ -125,6 +161,24 @@ export class CaveShow {
 
   /** What there is to do in the room the player is in. */
   get uses(): CaveUse[] {
+    return [...this.pulls, ...this.touches];
+  }
+
+  /** The corals to touch, but for the one whose light the player has. */
+  private get touches(): CaveUse[] {
+    if (this.room !== 'borrowed-light') return [];
+    return CAVES.lent.corals
+      .filter(({ id }) => id !== this.loan?.colour)
+      .map(({ id, label, x, z, reach }) => ({
+        label,
+        x,
+        z,
+        reach,
+        use: () => this.options.ask({ type: 'touch', coral: id }),
+      }));
+  }
+
+  private get pulls(): CaveUse[] {
     return this.pieces
       .filter(({ piece, placed }) => placed.room.id === this.room && !this.isFree(piece))
       .map(({ piece }) => {
@@ -153,14 +207,20 @@ export class CaveShow {
 
   /** The light of what still hangs here. */
   get lamps(): readonly LampSpot[] {
-    return this.room === 'first-rods' && !this.deeds.freed.includes(CAVES.first.piece)
-      ? [this.lamp]
-      : [];
+    switch (this.room) {
+      case 'first-rods':
+        return this.deeds.freed.includes(CAVES.first.piece) ? [] : [this.lamp];
+      case 'borrowed-light':
+        return this.isAfloat && this.loan ? [this.own, ...this.corals] : this.corals;
+      default:
+        return [];
+    }
   }
 
-  update(seconds: number, placed: PlacedRoom | undefined): void {
+  update({ seconds, placed, bobbers }: CaveFrame): void {
     this.seconds = seconds;
     this.room = placed?.room.id;
+    this.glow(this.room === 'borrowed-light' ? bobbers : []);
     for (const shown of this.pieces) {
       const { piece, placed: home } = shown;
       const isHere = home === placed && !this.isFree(piece);
@@ -179,17 +239,67 @@ export class CaveShow {
     return this.deeds.freed.includes(id);
   }
 
-  /** One more fish on a first rod, and the root felt it. */
-  private tugged(): void {
-    const { tugs, piece: id } = CAVES.first;
+  /** A coral has lent its light, or has it back. */
+  private borrowed(colour: LentColour | undefined, seconds: number): void {
+    const had = this.loan;
+    this.loan = colour && { colour, until: this.seconds + seconds };
+    const coral = coralOf(CAVES, colour);
+    if (colour === had?.colour) return;
+    if (coral && this.room === 'borrowed-light') {
+      this.options.playAt('lampCatch', coral.x, coral.z);
+      this.sparkle(coral);
+      this.last = { words: `Your bobber glows ${coral.id}.`, until: this.seconds + LAST_WORD };
+    } else if (had && this.room === 'borrowed-light') {
+      this.last = { words: 'The light went back to its coral.', until: this.seconds + LAST_WORD };
+    }
+  }
+
+  /** What a coral gives away flies up off it. */
+  private sparkle({ x, z, color }: { x: number; z: number; color: number }): void {
+    const ramp = [0xffffff, color, color].map((one) => new THREE.Color(one));
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2;
+      this.options.sparks.add({
+        x: x + Math.cos(a) * 0.5,
+        y: 1.7 + (i % 4) * 0.2,
+        z: z + Math.sin(a) * 0.5,
+        vx: Math.cos(a) * 0.6,
+        vy: 0.9 + (i % 3) * 0.4,
+        vz: Math.sin(a) * 0.6,
+        life: 12 * SPARK_STEP,
+        ramp,
+        shapes: ['plus', 'dot'],
+      });
+    }
+  }
+
+  /** The colour round every bobber that has one, for all to see. */
+  private glow(bobbers: CaveFrame['bobbers']): void {
+    const own = bobbers.find((one) => one.own);
+    this.isAfloat = own !== undefined;
+    const mine = coralOf(CAVES, this.loan?.colour);
+    if (own && mine) {
+      this.own.set(own.x, CORAL_LIGHT - 0.4, own.z);
+      this.own.color = mine.color;
+    }
+    const lit = bobbers.flatMap((one): LitBobber[] => {
+      const coral = one.own ? mine : coralOf(CAVES, one.colour);
+      return coral ? [{ x: one.x, z: one.z, color: coral.color }] : [];
+    });
+    this.lent.show(lit, this.seconds);
+  }
+
+  /** The root has felt what the player did, and lets go a little. */
+  private loosened(id: string): void {
     const piece = pieceOf(CAVES, id);
-    if (!piece) return;
-    const left = tugs - this.deeds.tugs;
+    if (!piece || this.isFree(piece)) return;
+    const left = heldBy(CAVES, id, this.deeds);
+    const all = heldBy(CAVES, id, NO_DEEDS);
     this.options.playAt('ropeCreak', piece.x, piece.z);
     this.last = {
       words:
         left > 0
-          ? `The root gives a little. ${this.deeds.tugs}/${tugs}`
+          ? `The root gives a little. ${all - left}/${all}`
           : `The root has let go of the ${piece.name}. Take it.`,
       until: this.seconds + LAST_WORD * (left > 0 ? 1 : 2),
     };
