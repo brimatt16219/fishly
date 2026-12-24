@@ -35,7 +35,7 @@ def head(name):
 # --- The Unpaid Bill ----------------------------------------------------------------------
 
 bill = Room(FILE, "unpaid-bill", GROUP)
-bill.floor(boards(("ghostPath", "fenDeck", "ghostPath", "moonWhite"), 0.46), stub="ghostCloth", under="serpentDeep", rim="ghostCloth", deep=0.5)
+bill.floor(boards(("ghostPath", "fenDeck", "ghostPath", "moonWhite"), 0.46), stub="ghostCloth", under="serpentDeep", rim="voidBlack", deep=0.5)
 bill.walls(studs("ghostWall", "ghostCloth", "moonWhite", every=1.7))
 
 
@@ -422,7 +422,8 @@ def mess_table(m, v):
     for x in (-2.3, 0.4, 2.6):
         m.cylinder(0.05, 0.2, 6).at(x, 0.84, 0).paint("ivoryLight")
         m.lathe([(0.0, 0), (0.05, 0.06), (0.0, 0.2)], 6).at(x, 1.04, 0).paint("windowLit").use("glow")
-        m.light(x, 1.2, 0)
+        if x == 0.4:
+            m.light(x, 1.2, 0)
     # The thirteenth, at the end: a chair from no ship here, pushed back a little.
     with m.group() as last:
         m.box(0.46, 0.08, 0.44).at(0, 0.42, -0.6).paint("inkIndigo")
@@ -519,9 +520,9 @@ def clue_prints_large(m, v):
 
 def spoon(m, side):
     """Beside the plate, on the side of the hand that put it down; seen from the chair, which is towards -z."""
-    m.box(0.045, 0.025, 0.26).at(side * 0.3, 0.01, 0.04).paint("sunGold")
-    m.ball(0.06).scale(0.9, 0.4, 1.3).at(side * 0.3, 0.02, 0.2).paint("sunGold")
-    m.box(0.16, 0.02, 0.2).at(side * 0.3, 0, 0.02).paint("canvasRed")
+    m.box(0.3, 0.02, 0.44).at(side * 0.38, 0, 0.0).paint("canvasRed")
+    m.box(0.075, 0.04, 0.38).at(side * 0.38, 0.02, -0.02).paint("sparkWhite")
+    m.ball(0.1).scale(0.9, 0.4, 1.3).at(side * 0.38, 0.03, 0.2).paint("sparkWhite")
 
 
 @here("clue-spoon-left")

@@ -1,3 +1,5 @@
+import { inRoom } from './insides/index.ts';
+import { BILL } from './insides/lashInsides.ts';
 import type { Emote, FriendRules, SeatRules, SocialRules, TradeRules } from './socialTypes.ts';
 
 /** The emote tray, in its order: three rows of three on a phone. */
@@ -54,6 +56,19 @@ const SEATS: SeatRules = {
     ],
   },
   edges: [
+    // In the Unpaid Bill: two stools at the one free table, and the sill of the window, to fish from.
+    ...[
+      { id: 'bill-stool-1', x: 4.8, z: 2.6, up: 0.52, turn: 90 },
+      { id: 'bill-stool-2', x: 6.8, z: 2.6, up: 0.52, turn: -90 },
+      { id: 'bill-sill-1', x: -0.8, z: -4.6, up: 0.38, turn: 180 },
+      { id: 'bill-sill-2', x: 0.8, z: -4.6, up: 0.38, turn: 180 },
+    ].map(({ id, x, z, up, turn }) => ({
+      id,
+      area: 'lanternquay' as const,
+      ...inRoom('unpaid-bill', x, z),
+      y: BILL + up,
+      turn,
+    })),
     { id: 'quay-west-1', area: 'lanternquay', x: 0.9, y: 0.8, z: 11.7, turn: -90 },
     { id: 'quay-west-2', area: 'lanternquay', x: 0.9, y: 0.8, z: 15.4, turn: -90 },
     { id: 'quay-west-3', area: 'lanternquay', x: 0.9, y: 0.8, z: 18.2, turn: -90 },

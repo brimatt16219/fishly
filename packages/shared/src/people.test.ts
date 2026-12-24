@@ -49,7 +49,8 @@ describe('seats', () => {
   });
 
   it('have their legs over water at the edge of a dock, and boards behind', () => {
-    for (const { id, x, z, turn } of RULES.edges) {
+    // The two stools of the Unpaid Bill stand at a table, and not at an edge.
+    for (const { id, x, z, turn } of RULES.edges.filter((one) => !one.id.includes('stool'))) {
       const facing = (turn * Math.PI) / 180;
       const at = (far: number) => [x + Math.sin(facing) * far, z + Math.cos(facing) * far] as const;
       expect(walk.waterAt(...at(0.6)), id).toBeDefined();

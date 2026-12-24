@@ -33,6 +33,7 @@ import {
   type QuestRequest,
   type RequestView,
   requestGift,
+  roundOf,
   saidSoFar,
   type Thing,
   variantOf,
@@ -236,6 +237,9 @@ function waitingLines(person: Townsperson, matter: QuestMatter, held: Holding): 
   const { waiting } = step;
   // The words a step has for meanwhile are its giver's, who may be somebody else.
   const lines = quest.giver === person.id && waiting !== undefined ? [waiting] : [];
+  if (matter.about === 'tell' && matter.task.by === 'persuade') {
+    return [...(roundOf(matter.task, matter.record.found)?.says ?? [])];
+  }
   if (matter.about === 'waiting' || matter.task.by !== 'bring') return lines;
   const { task } = matter;
   const { count } = task;

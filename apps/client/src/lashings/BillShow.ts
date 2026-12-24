@@ -11,6 +11,7 @@ const RADIANS = Math.PI / 180;
 /** Seconds a glass stays raised by whoever has just been served, and the last word in the goal line. */
 const DRINKS = 2.6;
 const LAST_WORD = 6;
+const QUIET_TOLD = 14;
 /** Seconds before the first of them calls, once the tray is taken. */
 const SETTLES = 1.2;
 /** How far before the player the tray is held, and how high. */
@@ -182,7 +183,9 @@ export class BillShow {
     if (!run) {
       if (last && seconds < last.until) return last.words;
       const left = Math.ceil((this.quietUntil - seconds) / 60);
-      return this.inside && left > 0 ? `Quiet: fish bite sooner, ${left} min` : undefined;
+      // Said for a while, and then whatever else the player has set out to do comes back.
+      const isNew = this.quietUntil - seconds > UNPAID_BILL.quiet.seconds - QUIET_TOLD;
+      return this.inside && isNew ? `Quiet: fish bite sooner, ${left} min` : undefined;
     }
     const caller = this.calling(run);
     if (caller) return `${caller.name}: "${caller.call}"`;
