@@ -99,6 +99,7 @@ describe('a curved body', () => {
       'fortune-fin',
       'funny-bone',
       'godsash',
+      'hem-runner',
       'honeycomb-shrimp',
       'hot-icicle',
       'jughandle-eel',
