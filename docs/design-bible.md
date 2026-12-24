@@ -565,6 +565,21 @@ Proposed (task 5.19). 26 on one page, in ten waters: the floes, the green deep u
 | Wishfall         | Rare      |
 | The Sky He Meant | Mythic    |
 
+### The fish of Swelter
+
+Proposed (task 5.66.1). The first eight of about twenty on one page, base XP 36. The river is two waters by the hour: while the rain falls, and until most of it has run off, it is the risen one, where what lives in the gutters comes down. Any rod will do for seven of them. The jugs, the Basin, the temple's pools and the Night Bed bring the rest (tasks 5.66.2 and 5.66.3).
+
+| Fish           | Rarity   | Water                |
+| -------------- | -------- | -------------------- |
+| Litterleaf     | Common   | The river, always    |
+| Lampspitter    | Uncommon | The river, not risen |
+| Rootwhisker    | Rare     | All three            |
+| Gutterling     | Uncommon | The river, risen     |
+| Downspout Eel  | Rare     | The river, risen     |
+| Brolly Ray     | Epic     | The river, risen     |
+| Padling        | Common   | Under the pads       |
+| Drip-tip Angel | Uncommon | Under the pads       |
+
 ### The fish of the Midway Isles
 
 **Proposed (task 4.3):** 25, on the page the places of this region share, nine in the orchard, seven at Long Legs and nine in Mothwick Wood. Base XP is 24. Those marked with a fruit come up only among it.
@@ -1780,6 +1795,33 @@ Proposed (task 5.19): the first of the four late areas, and the example for the 
 **The second ways to the coats.** The Felted Coat is sewn from forty tufts of down, which come up with the fish that anybody can catch from the shelf. The Down Suit is a tale of three warm things from three other islands.
 
 **Its rods** (section 7): the Sledge Runner keeps a hole open for good; the Shinbone is the steadiest, for the heaviest; the Clearpane minds the hour less; the **Slowfrost**, on the main path at 1,600,000 for half the page, lets frost creep over the fish's marker while the bar is on it and melt while it is off, and after seven seconds the Rimeclad coat, worth five times, is certain. It does so in the waters of the Reach alone, as gold is in lava alone: everywhere else it has to be worth its price without. The Fortieth Step is not sold. It lies in the ice of the lake by the doors, for everybody to walk over, until one is asked to saw it out.
+
+### Swelter
+
+Proposed (task 5.66.1): the jungle island, the first step of four. Every name is a placeholder.
+
+**What it is.** A dry island on which a careful people built a temple to ask for rain. It was well built, and has worked for nine hundred years. No one page tells this: it is in the five stone umbrellas of a stand made for six, a clock that knows only when it will rain, gutters better made than the walls, and one round of ground where it has never rained.
+
+**Six parts,** about 200 by 230 m in all, eight heights, each part with a light of its own at every hour:
+
+| Part           | Rules       | Breaks it          | What it is                                                                                                                   |
+| -------------- | ----------- | ------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| Under the Leaf | deep green  | umbrella red       | The town: six houses, four stalls and a square under one leaf 48 m wide, propped on poles, with lamps hung from its veins    |
+| The Tangle     | emerald     | one blue flower    | Paths between walls of leaves, ten small clearings with something in each, and a giant tree that fell over the river         |
+| The Pitchers   | lime        | crimson lips       | Four shelves of old stone, 1.6 m each, climbed from side to side, and thirty plants like jugs                                |
+| The Asking     | rust stone  | turquoise water    | A wide wet court, a pool as clear as glass, five shut doors, and for a roof a bowl of stone 19 m wide, turned up to the sky  |
+| The Night Bed  | violet      | white, gold moths  | A garden shut up tight by day. After dusk it opens, bank after bank, and is the only light for 60 m                          |
+| The Dry Yard   | chalk       | one green shoot    | A round of white dust. A bench, a cracked jar, and nothing else                                                              |
+
+At every parting in the Tangle a **blue flower** stands on the side of the temple, and nobody has to know the way.
+
+**The rain goes by the clock:** at three and at nine, by day and by night, for an hour and a half. Ten seconds before, the leaves roll all the way down the hill. The bowl runs over between its petals, the roof, all five steps and the edge of the court become one waterfall, the jugs light from the top shelf down, and the river comes up 34 cm, over its banks, three times as quick. It takes an hour to run off, while the ground steams. A post on the square with a float in it tells how long it is until the next. It all follows from the hour and the weather, so nothing is sent (`packages/content/src/swelterRain.ts`, `packages/shared/src/rain.ts`). **With the weather of the sea:** in rain the river never quite goes down between two rains, and in a storm one follows another every two hours and it stays up. Under the leaf and in the Dry Yard no rain falls, whosever it is. It is a borrowed sky, as everywhere: fish that wish for rain come sooner, and the coats of the rain do not.
+
+**Its people so far:** Henna Gusset, who has mended the same umbrella for thirty years and is the first whom one meets; Mayor Tuppence, a toucan, who repeats the last words of everything and is thought very wise; Leopold Sodden, who buys fish, weighs them wet and says so; and Cosima Recto, who has read four of the temple's five signs. One errand, _How Was It Up There?_, leads whoever has just landed up to the temple and has them fish in the risen river. Four hidden places.
+
+**Still to come:** the jugs that pour and the Basin (5.66.2), the temple's five rooms (5.66.3), and the rest of its people, the main tale and its rods (5.66.4).
+
+**What stands before a player gives way** (proposed for every place). A leaf, a roof or a wall that the camera sees before the player, higher than their knees, is left out round them, whole pixels at a time: a clear round of 1.75 m, then dots that thicken in four steps to 3.1 m. The same lies about the bobber. Its foot and its shadow stay. Plants within a step are brushed aside. A roof wider than the picture, such as the town's leaf, opens all at once in six steps, and its rim and veins stay.
 
 ### The Ember Isles
 

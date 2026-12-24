@@ -160,8 +160,8 @@ describe('the waters of Swelter', () => {
 
 describe('what stands on Swelter', () => {
   it('leaves two views nearly bare: the yard of dust, and the floor before the temple', () => {
-    const things = ISLETS.filter(({ part }) => part?.of === place.id).flatMap(
-      ({ things: all }) => all.map((one) => ({ x: one.x - place.x, z: one.z - place.z })),
+    const things = ISLETS.filter(({ part }) => part?.of === place.id).flatMap(({ things: all }) =>
+      all.map((one) => ({ x: one.x - place.x, z: one.z - place.z })),
     );
     const within = (x: number, z: number, far: number) =>
       things.filter((one) => Math.hypot(one.x - x, one.z - z) < far).length;
