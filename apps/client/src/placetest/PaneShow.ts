@@ -12,8 +12,7 @@ import {
 } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import type { HudView } from '../playtest/PlaytestHud';
-import { plain } from '../playtest/shapes';
-import { Boxes, box, callMark, flat, free, paintOf, span } from './boxes';
+import { Boxes, box, callMark, free, ground, span } from './boxes';
 import { Porthole } from './Porthole';
 import { onTwos, type PlaceFrame, type PlaceShow, type PlaceStage } from './show';
 
@@ -82,18 +81,12 @@ export class PaneShow implements PlaceShow<PaneView> {
   }
 
   private flats(): THREE.Mesh[] {
-    const bed = flat(new THREE.PlaneGeometry(170, 170), plain(paintOf('glassDeep')), BED);
-    bed.renderOrder = 0;
+    const bed = ground(new THREE.PlaneGeometry(170, 170), 'glassDeep', BED);
     const random = createRandom(7);
     const sand = Array.from({ length: 26 }, () => {
-      const patch = flat(
-        new THREE.CircleGeometry(2 + random() * 4, 9),
-        plain(paintOf('bronzeDark')),
-        BED + 0.02,
-      );
+      const patch = ground(new THREE.CircleGeometry(2 + random() * 4, 9), 'bronzeDark', BED + 0.02);
       patch.position.x = (random() - 0.5) * 100;
       patch.position.z = (random() - 0.5) * 100;
-      patch.renderOrder = 0;
       return patch;
     });
     return [bed, ...sand];
@@ -320,9 +313,7 @@ export class PaneShow implements PlaceShow<PaneView> {
     const y = BED + 7 * (1 - down) + (isBite ? 0 : 0.5);
     const { x, z } = this.at;
     this.hook.position.set(x, y, z);
-    const { position } = this.root;
-    span(this.rope, this.a.set(x, y, z).add(position), this.b.set(x, y + 14, z).add(position));
-    this.rope.position.sub(position);
+    span(this.rope, this.a.set(x, y, z), this.b.set(x, y + 14, z));
     this.mark.position.set(x, y + 0.9, z);
     this.mark.visible = isBite;
     if (isBite && !this.bit) {
@@ -333,12 +324,12 @@ export class PaneShow implements PlaceShow<PaneView> {
 
   private words(view: PaneView, near: { away: number; isHeld: boolean }, t: number): HudView {
     const { found, caught, wide, line, alone } = view;
-    const title = `Window ${wide} m. Found ${found.length} of ${RULES.finds.length}, fish ${caught}`;
+    const title = `Found ${found.length} of ${RULES.finds.length}, fish ${caught}`;
     const pace = Math.hypot(this.at.vx, this.at.vz);
     const role = this.hasLamp
-      ? 'You have the lamp: the stick turns it'
+      ? 'The stick turns the lamp'
       : alone
-        ? 'You steer. The lamp shines straight down'
+        ? 'You steer'
         : 'You steer. The other has the lamp';
     const says = (cue: string, alarm = false): HudView => ({
       title,
@@ -357,9 +348,11 @@ export class PaneShow implements PlaceShow<PaneView> {
       return says(this.hasLamp ? 'A fish! Hold the light on it' : 'A fish! Go over it');
     }
     return says(
-      found.length === RULES.finds.length
-        ? 'All found. Fish as you like'
-        : 'Follow the pale chain on the bed',
+      this.hasLamp
+        ? 'Look about with the light'
+        : found.length === RULES.finds.length
+          ? 'All found. Fish as you like'
+          : 'Follow the pale chain on the bed',
     );
   }
 

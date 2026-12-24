@@ -93,11 +93,24 @@ export function box(
   return new Boxes().box(paint, size, [0, stands ? 0 : -size[1] / 2, 0]).mesh();
 }
 
-/** Lies between two spots, however far they are apart: a box one metre long, drawn out. */
+/** Lies between two spots of what it hangs in, however far apart: a box one metre long, drawn out. */
 export function span(mesh: THREE.Object3D, from: THREE.Vector3, to: THREE.Vector3): void {
+  const long = Math.max(0.01, from.distanceTo(to));
   mesh.position.copy(from).add(to).multiplyScalar(0.5);
-  mesh.lookAt(to);
-  mesh.scale.set(1, 1, Math.max(0.01, from.distanceTo(to)));
+  // `lookAt` wants its target in the world.
+  target.copy(to);
+  mesh.parent?.updateWorldMatrix(true, false);
+  mesh.lookAt(mesh.parent?.localToWorld(target) ?? target);
+  mesh.scale.set(1, 1, long);
+}
+const target = new THREE.Vector3();
+
+/** Ground: flat, and in the way of what is under it. */
+export function ground(shape: THREE.BufferGeometry, paint: string, over: number): THREE.Mesh {
+  const mesh = new THREE.Mesh(painted(shape.rotateX(-Math.PI / 2), paintOf(paint)), boxPaint());
+  mesh.position.y = over;
+  mesh.frustumCulled = false;
+  return mesh;
 }
 
 /** Everything of it is freed, but for the paint they share. */

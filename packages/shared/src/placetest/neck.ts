@@ -184,7 +184,7 @@ interface Walker extends StandsAt {
 }
 
 /** Seconds after the first has stepped on that it waits for others. */
-const OTHERS = 1.6;
+const OTHERS = 3;
 
 export class NeckRun implements PlaceRun {
   version = 0;
@@ -293,7 +293,7 @@ export class NeckRun implements PlaceRun {
     if (!isByHead(who, head)) return;
     const at = {
       on: 'head',
-      x: [0, 1.1, -1.1, 0][onIt] ?? 0,
+      x: [-0.6, 1.2, -1.6, 0][onIt] ?? 0,
       z: onIt === 3 ? -1.4 : 0.4,
       facing: 0,
     };
@@ -451,7 +451,7 @@ export class NeckRun implements PlaceRun {
     if (!bot || !lead) return;
     if (bot.on === 'land') {
       if (lead.on === 'head') {
-        if (this.steppedAt !== undefined && now > this.steppedAt + 0.7) {
+        if (this.steppedAt !== undefined && now > this.steppedAt + 1) {
           // They may stand a little farther off than a player would have to.
           const { head } = this.pose(now);
           const far = Math.hypot(bot.x - head.x, bot.z - head.z);

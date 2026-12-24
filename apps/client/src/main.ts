@@ -1651,7 +1651,10 @@ async function start(): Promise<void> {
           );
         },
       ],
-      // Four plain tests of places to come: docs/playtests/new-places.md.
+      ['End test', () => link.changeClock({ tow: false })],
+    ],
+    // Four plain tests of places to come: docs/playtests/new-places.md.
+    [
       ['Tray: level', () => link.changeClock({ tray: 'level' })],
       ['Tray: wind', () => link.changeClock({ tray: 'wind' })],
       ['Tray: two', () => link.changeClock({ tray: 'two' })],
@@ -1665,7 +1668,7 @@ async function start(): Promise<void> {
       ['Window: 16', () => link.changeClock({ pane: 16 })],
       ['Window: lamp', () => link.changeClock({ pane: 12, lamp: true })],
       ['Window size', () => say(placeTest?.nextSize() ?? '')],
-      ['End test', () => link.changeClock({ tow: false, boxes: false })],
+      ['End test', () => link.changeClock({ boxes: false })],
     ],
   );
   topBar.addUnder('buttons', demoMenu.element);
@@ -5732,7 +5735,7 @@ async function start(): Promise<void> {
       : placeTest?.isOn
         ? 12
         : works.skyHour(sky.hour, player.position.x, player.position.z, delta);
-    if (!inHall) weatherShow.group.visible = !below;
+    if (!inHall) weatherShow.group.visible = !below && !placeTest?.isOn;
     insides?.update(delta, seconds, player.position);
     cups?.update(seconds, player.position);
     runSides(seconds);
@@ -6484,7 +6487,7 @@ async function start(): Promise<void> {
         (inFight || panelOpen || card.visible || glass.on
           ? undefined
           : (lampShow?.at ?? cupTarget())) ??
-        (playtest?.isOn
+        (playtest?.isOn || placeTest?.isOn
           ? undefined
           : friendInSight
             ? friendTarget

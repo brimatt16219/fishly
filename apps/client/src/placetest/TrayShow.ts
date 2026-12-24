@@ -9,8 +9,7 @@ import {
 } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import type { HudView } from '../playtest/PlaytestHud';
-import { plain } from '../playtest/shapes';
-import { Boxes, box, flat, free, paintOf } from './boxes';
+import { Boxes, box, free, ground, span } from './boxes';
 import { BAD, GOOD, PALE, type PlaceFrame, type PlaceShow, type PlaceStage, WARN } from './show';
 
 const RULES = PLACE_TESTS.tray;
@@ -67,9 +66,7 @@ export class TrayShow implements PlaceShow<TrayView> {
       .box('iron', [0.4, 1.5, 0.4], [-4.1, BEAM + 0.6, -0.4])
       .box('iron', [0.4, 1.5, 0.4], [4.1, BEAM + 0.6, -0.4]);
     this.root.add(well.mesh());
-    const ground = flat(new THREE.PlaneGeometry(90, 90), plain(paintOf('iceDeep')), 0);
-    ground.renderOrder = 0;
-    this.root.add(ground);
+    this.root.add(ground(new THREE.PlaneGeometry(90, 90), 'iceDeep', 0));
     this.tray.add(
       new Boxes()
         .box('plankDark', [RULES.half * 2 + 0.2, 0.3, 1.6], [0, -0.3, 0])
@@ -190,7 +187,7 @@ export class TrayShow implements PlaceShow<TrayView> {
     // Its ends move by whole pixels, so that it never crawls.
     const rise = Math.round(tray.tilt * half * UP_PIXELS) / UP_PIXELS;
     const lean = Math.atan2(rise, half);
-    const y = 1.2 + tray.up * (DEEP - 1.2);
+    const y = 2.2 + tray.up * (DEEP - 2.2);
     const swing = this.view?.way === 'wind' ? Math.round(tray.tilt * 3.2 * 16) / 16 : 0;
     this.tray.position.set(swing, y, 0);
     this.tray.rotation.z = lean;
@@ -203,7 +200,7 @@ export class TrayShow implements PlaceShow<TrayView> {
       const side = i === 0 ? -1 : 1;
       this.a.set(two ? side * 4.1 : swing * 0.6, top, 0);
       this.b.set(swing + side * half * Math.cos(lean), y + side * rise, 0);
-      this.between(rope, this.a, this.b);
+      span(rope, this.a, this.b);
       const mark = this.caught[i];
       if (mark) {
         mark.visible = two && tray.caught?.end === i && Math.floor(step / 10) % 2 === 0;
@@ -214,7 +211,7 @@ export class TrayShow implements PlaceShow<TrayView> {
     this.hook.visible = !two;
     this.block.visible = !two;
     this.block.position.set(swing * 0.6, top, 0);
-    this.between(this.hook, this.a.set(0, BEAM, 0), this.b.set(swing * 0.6, top, 0));
+    span(this.hook, this.a.set(0, BEAM, 0), this.b.set(swing * 0.6, top, 0));
     tray.load.forEach((one, i) => {
       const mesh = this.things[i];
       if (!mesh) return;
@@ -225,18 +222,6 @@ export class TrayShow implements PlaceShow<TrayView> {
       mesh.rotation.z = -(one.over ?? 0) * Math.floor(since * 4) * (Math.PI / 4);
       mesh.visible = mesh.position.y > -9;
     });
-  }
-
-  /** A rope from one spot of the root to another. */
-  private between(rope: THREE.Object3D, from: THREE.Vector3, to: THREE.Vector3): void {
-    // `lookAt` works in the world, so the ends are given there and the place in the root.
-    const [fromX, fromY, fromZ] = [from.x, from.y, from.z];
-    const world = to.clone().applyMatrix4(this.root.matrixWorld);
-    const long = from.distanceTo(to);
-    rope.position.set((fromX + to.x) / 2, (fromY + to.y) / 2, (fromZ + to.z) / 2);
-    rope.updateWorldMatrix(true, false);
-    rope.lookAt(world);
-    rope.scale.set(1, 1, Math.max(0.01, long));
   }
 
   private words(view: TrayView, tray: Tray, t: number): HudView {
@@ -255,9 +240,9 @@ export class TrayShow implements PlaceShow<TrayView> {
     }
     const wait = Math.ceil(view.from - t);
     const how = {
-      level: 'Hold: its right end rises. Let go: it sinks',
-      wind: 'Hold to wind it up. Let go when it swings',
-      two: 'Hold to wind your end. Keep level with the other',
+      level: 'Hold: right end up. Let go: down',
+      wind: 'Hold to wind. Let go when it swings',
+      two: 'Hold to wind your end. Stay level',
     }[way];
     if (this.hand === undefined) {
       const whose = hands[0]

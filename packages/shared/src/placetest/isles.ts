@@ -136,17 +136,21 @@ export function islesStep(
   at: { on: string; x: number; z: number },
   to: { x: number; z: number },
 ): { on: string; x: number; z: number } {
-  const tries = [to, { x: to.x, z: at.z }, { x: at.x, z: to.z }];
   const bridge = bridges.find(({ id }) => id === at.on);
-  for (const spot of tries) {
-    if (bridge) {
-      for (const end of [bridge.a, bridge.b]) if (isOn(end, spot)) return { on: end.id, ...spot };
-      const { gone, aside, long } = along(bridge, spot);
-      if (gone > -0.6 && gone < long + 0.6 && Math.abs(aside) <= rules.bridge / 2 - 0.25) {
-        return { on: bridge.id, ...spot };
-      }
-      continue;
-    }
+  if (bridge) {
+    for (const end of [bridge.a, bridge.b]) if (isOn(end, to)) return { on: end.id, ...to };
+    // Along its edge, whichever way they push: keys know eight ways only, and a bridge may lie in another.
+    const { gone, aside, long, ux, uz } = along(bridge, to);
+    const most = rules.bridge / 2 - 0.25;
+    const side = Math.max(-most, Math.min(most, aside));
+    const far = Math.max(-0.6, Math.min(long + 0.6, gone));
+    return {
+      on: bridge.id,
+      x: bridge.from.x + ux * far + uz * side,
+      z: bridge.from.z + uz * far - ux * side,
+    };
+  }
+  for (const spot of [to, { x: to.x, z: at.z }, { x: at.x, z: to.z }]) {
     const isle = isleOf(rules, at.on);
     if (isle && isOn(isle, spot)) return { on: isle.id, ...spot };
     const way = bridges.find((one) => {
@@ -157,7 +161,7 @@ export function islesStep(
     if (way) return { on: way.id, ...spot };
   }
   // Along the rim of a round isle, instead of standing still at it.
-  const isle = bridge ? undefined : isleOf(rules, at.on);
+  const isle = isleOf(rules, at.on);
   if (isle) {
     const middle = fromView(isle.right, isle.away);
     const [dx, dz] = [to.x - middle.x, to.z - middle.z];

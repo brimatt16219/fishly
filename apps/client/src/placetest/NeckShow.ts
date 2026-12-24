@@ -16,7 +16,7 @@ import * as THREE from 'three/webgpu';
 import { AimMark } from '../fishing/AimMark';
 import type { HudView } from '../playtest/PlaytestHud';
 import { dotted, plain } from '../playtest/shapes';
-import { Boxes, box, callMark, flat, free, paintOf, span } from './boxes';
+import { Boxes, box, callMark, flat, free, ground, paintOf, span } from './boxes';
 import { onTwos, PALE, type PlaceFrame, type PlaceShow, type PlaceStage } from './show';
 
 const RULES = PLACE_TESTS.neck;
@@ -65,11 +65,8 @@ export class NeckShow implements PlaceShow<NeckView> {
     this.stage = stage;
     this.root.position.set(AT.x, 0, AT.z);
     const { land } = RULES;
-    const ring = (from: number, until: number, paint: string, over: number): THREE.Mesh => {
-      const mesh = flat(new THREE.RingGeometry(from, until, 48), plain(paintOf(paint)), over);
-      mesh.renderOrder = 0;
-      return mesh;
-    };
+    const ring = (from: number, until: number, paint: string, over: number): THREE.Mesh =>
+      ground(new THREE.RingGeometry(from, until, 48), paint, over);
     this.root.add(
       ring(land.from - 0.2, land.from + 0.9, 'sunGold', GROUND),
       ring(land.from + 0.9, land.until, 'fenMoss', GROUND - 0.02),
@@ -295,14 +292,13 @@ export class NeckShow implements PlaceShow<NeckView> {
     const spot = (share: number, out: THREE.Vector3): THREE.Vector3 => {
       const [a, b, c] = [(1 - share) ** 2, 2 * share * (1 - share), share ** 2];
       return out.set(
-        from.x * a + bend.x * b + to.x * c + AT.x,
+        from.x * a + bend.x * b + to.x * c,
         from.y * a + bend.y * b + to.y * c,
-        from.z * a + bend.z * b + to.z * c + AT.z,
+        from.z * a + bend.z * b + to.z * c,
       );
     };
     this.neck.forEach((part, i) => {
       span(part, spot(i / NECK, this.tip), spot((i + 1.1) / NECK, this.end));
-      part.position.sub(this.root.position);
     });
     const onLand = Math.hypot(head.x, head.z) > RULES.land.from;
     this.shade.position.set(head.x, (onLand ? GROUND : WATER) + 0.03, head.z);
@@ -360,9 +356,7 @@ export class NeckShow implements PlaceShow<NeckView> {
       } else if (isBite) this.end.y -= 0.25;
       else this.end.y += Math.round(Math.sin(onTwos(t) * 2.4)) / 16;
       drawn.bobber.position.copy(this.end);
-      const world = this.root.position;
-      span(drawn.line, this.tip.clone().add(world), this.end.clone().add(world));
-      drawn.line.position.sub(world);
+      span(drawn.line, this.tip, this.end);
       drawn.mark.visible = own && isBite;
       drawn.mark.position.copy(this.end).y += 0.9;
       if (isBite && !drawn.bit) {
@@ -397,7 +391,7 @@ export class NeckShow implements PlaceShow<NeckView> {
   }
 
   private words({ phase, caught, way }: NeckView, pose: NeckPose, t: number): HudView {
-    const title = `Fish from up there: ${caught}`;
+    const title = `Fish from above: ${caught}`;
     const { mood } = phase;
     const isUp = this.at.on === 'head';
     const bars: HudView['bars'][number][] = [];
@@ -407,7 +401,7 @@ export class NeckShow implements PlaceShow<NeckView> {
     }
     if (mood === 'carries') {
       const left = 1 - (t - phase.at) / RULES.carries;
-      bars.push({ name: 'It stays', share: Math.max(0, left), colour: PALE });
+      bars.push({ name: 'Stays', share: Math.max(0, left), colour: PALE });
     }
     const near = isByHead(this.at, pose.head);
     const cues: Record<typeof mood, string> = {

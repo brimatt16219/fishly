@@ -21,7 +21,7 @@ import {
 import * as THREE from 'three/webgpu';
 import type { HudView } from '../playtest/PlaytestHud';
 import { dotted, plain } from '../playtest/shapes';
-import { Boxes, box, flat, free, paintOf, span } from './boxes';
+import { Boxes, box, flat, free, ground, paintOf, span } from './boxes';
 import { GOOD, onTwos, PALE, type PlaceFrame, type PlaceShow, type PlaceStage, WARN } from './show';
 
 const RULES = PLACE_TESTS.isles;
@@ -76,9 +76,7 @@ export class IslesShow implements PlaceShow<IslesView> {
   constructor(stage: PlaceStage) {
     this.stage = stage;
     this.root.position.set(AT.x, 0, AT.z);
-    const cloud = flat(new THREE.PlaneGeometry(110, 110), plain(paintOf('cloudBlue')), CLOUD);
-    cloud.renderOrder = 0;
-    this.root.add(cloud);
+    this.root.add(ground(new THREE.PlaneGeometry(190, 190), 'cloudBlue', CLOUD));
     this.isles = RULES.isles.map((isle) => this.makeIsle(isle.id));
     for (const bridge of this.bridges) this.makeBridge(bridge);
     const { pond, to } = RULES.fall;
@@ -175,7 +173,7 @@ export class IslesShow implements PlaceShow<IslesView> {
           box('plankDark', [RULES.bridge, 0.16, 0.7], false),
           box('plankDark', [RULES.bridge, 0.16, 0.7], false),
         ];
-    this.root.add(...stubs);
+    for (const stub of stubs) this.root.add(stub);
     this.planks.set(bridge.id, { whole, stubs });
   }
 
@@ -255,7 +253,7 @@ export class IslesShow implements PlaceShow<IslesView> {
     const { player, rig } = this.stage;
     // A little towards the middle of them all, and more of what is above than below.
     const upright = rig.span.height > rig.span.width;
-    const share = upright ? 0.45 : 0.6;
+    const share = upright ? 0.75 : 0.6;
     const middle = fromView(1, 3);
     out.set(
       player.x + (AT.x + middle.x - player.x) * share,
@@ -294,19 +292,13 @@ export class IslesShow implements PlaceShow<IslesView> {
     const sway = fromView(lean * (isle.handle ? 1 : 0.3), 0);
     this.a.set(x + behind.x, y, z + behind.z);
     isle.top.set(this.a.x + sway.x * 2, y + 30, this.a.z + sway.z * 2);
-    this.span(isle.line, this.a, isle.top);
+    span(isle.line, this.a, isle.top);
     if (!isle.handle || !isle.plate) return;
     // By whole steps, so that its end goes from pixel to pixel.
     isle.handle.rotation.z = Math.round(lean * 8) * 0.075;
     const canGo = (view.hangs[isle.id]?.to ?? 0) < RULES.heights && heights(isle.id).isStill;
     isle.plate.visible = view.way === 'tug' && canGo && isInTime(RULES, view.swung, t);
     isle.handle.visible = canGo;
-  }
-
-  private span(mesh: THREE.Object3D, from: THREE.Vector3, to: THREE.Vector3): void {
-    const { root } = this;
-    span(mesh, from.clone().add(root.position), to.clone().add(root.position));
-    mesh.position.sub(root.position);
   }
 
   private drawBridges(heights: Heights): void {
@@ -318,7 +310,7 @@ export class IslesShow implements PlaceShow<IslesView> {
       this.a.set(bridge.from.x, up(bridge.a.id), bridge.from.z);
       this.b.set(bridge.to.x, up(bridge.b.id), bridge.to.z);
       planks.whole.visible = open;
-      if (open) this.span(planks.whole, this.a, this.b);
+      if (open) span(planks.whole, this.a, this.b);
       const [first, last] = planks.stubs;
       if (!first || !last) continue;
       const way = Math.atan2(this.b.x - this.a.x, this.b.z - this.a.z);
@@ -391,8 +383,8 @@ export class IslesShow implements PlaceShow<IslesView> {
       : !rose
         ? '1. Make your isle go up'
         : !crossed
-          ? '2. Get to the blue isle. Bridges join what is level'
-          : '3. Hang the blue isle higher than the red';
+          ? '2. Get to the blue isle'
+          : '3. Hang the blue isle above the red';
     const title = fell ? 'Isles on lines' : `Isles on lines: ${step} of 3`;
     const { post } = this;
     const bars: HudView['bars'][number][] = [];
@@ -421,16 +413,18 @@ export class IslesShow implements PlaceShow<IslesView> {
       });
       const isLate = performance.now() / 1000 - this.missedAt < 0.9;
       const cue =
-        view.way === 'pull'
-          ? 'Hold on to the line'
-          : isLate
-            ? 'Not yet! Wait for the yellow plate'
-            : 'Tug as it touches the plate';
+        view.way === 'pull' ? 'Hold on to the line' : isLate ? 'Not yet!' : 'Tug at the plate';
       const isNow = view.way === 'tug' && isInTime(RULES, view.swung, t);
       return { title, cue: isNow ? 'TUG!' : cue, next: goal, alarm: isNow, bars };
     }
-    const cue = fell ? goal : !rose ? 'Go to the post with the red weight' : goal;
-    return { title, cue, next: fell || rose ? ' ' : goal, alarm: false, bars };
+    const cue = fell ? goal : !rose ? 'Go to the post on your isle' : goal;
+    return {
+      title,
+      cue,
+      next: fell ? ' ' : rose ? 'Only what hangs level is joined' : goal,
+      alarm: false,
+      bars,
+    };
   }
 
   close(): void {
