@@ -161,6 +161,20 @@ Taken 2026-12-24 at low quality on a picture of 390 by 844, at 10:00 in clear we
 
 **It holds:** about 0.3 ms or a tenth more, less than the spread between two runs, and the town stays within what other places cost. Everybody who walks is one shape and one round of patches, so two draws in all; the rest is the four new people who speak. Moving the walkers takes the processor 0.03 ms a frame. **No real phone was used:** this is the development desktop, with other work on it, and the page was a tab in the background whose frames were timed by when the graphics card had done with them. An earlier round the same day in Chrome made to be a phone (three screen pixels to one) had the town before the change at 3.3 to 4.3 ms, 54 to 68 draws.
 
+### Coral Steps with all its people (task 5.115.2)
+
+Taken 2026-12-24 as the table above, in a hidden Chrome made to be a phone of 390 by 844, low quality, 10:00, clear weather: four times each, without and with the three new people who speak and the eight who walk. The washing lines and the table are there in both.
+
+| Where                        | Without | With |
+| ---------------------------- | ------- | ---- |
+| The village                  | 1.81    | 1.86 |
+| The second step              | 1.98    | 1.74 |
+| The third step               | 1.65    | 2.05 |
+| The table of the two old men | 1.22    | 1.36 |
+| All together                 | 1.67    | 1.75 |
+
+**It holds:** less than a tenth of a millisecond more, within the spread between runs. The development desktop, not a phone.
+
 ### The wide view at the helm
 
 Taken 2026-12-23 (task 5.1) in Chrome on the development desktop with WebGPU, at 10:00 in clear weather, with `fishly.measure(24, 10)`, and 48 repeats at low, where 24 would only have measured the screen's refresh. The usual and the wide view took turns four times, the first of them changing each time, and each number is the middle two of four. **No real phone was used:** the phone's size was emulated, on a graphics card many times faster than a phone's.

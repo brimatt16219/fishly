@@ -1,14 +1,15 @@
-import { bool, float, positionWorld, uniform, vec2, vec3 } from 'three/tsl';
+import { bool, float, max, positionWorld, step, uniform, vec2, vec3 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import { bayerThreshold } from '../effects/dither';
+import { OUTLINE, outlined } from './outline';
 
 /**
  * One rule for whatever stands before a player or over them: it gives way.
  *
  * Seen from the camera, a piece of a leaf, a roof or a wall hides a player if
  * it is nearer than they are and higher than their knees. Round the player it
- * is left out, whole pixels at a time: nothing of it in the middle, then a ring
- * of dots that thickens in steps, then all of it. What is lower than their
+ * is left out: a clean round with one thin ring of dots at its rim, and no dark
+ * outline there, so that it reads as an opening and not as a net. What is lower than their
  * knees stays, so that a hedge or a house keeps its foot and shows where it
  * stands. The same round lies about the bobber while a line is out.
  *
@@ -23,18 +24,20 @@ const MIDDLE = 0.95;
 const STAYS = 1.05;
 /** What is this much nearer the camera than the player's middle, or less, stands beside them and hides nothing. */
 const BESIDE = 0.35;
-/** Round a player: clear within so many metres on the picture, and whole again from so many. */
-const PLAYER = { clear: 1.75, whole: 3.1 } as const;
+/** How far round a player on the picture it is clear, in metres. */
+const PLAYER = 2.15;
 /** The same round a bobber, which is small and lies on the water. */
-const BOBBER = { clear: 0.8, whole: 1.9 } as const;
-/** The dots thicken in so many steps. */
-const STEPS = 4;
+const BOBBER = 1.15;
+/** How wide the ring of dots is at the rim, about two pixels, and how far beyond it no outline is drawn. */
+const RIM = 0.13;
+const PLAIN = 0.2;
 /** Leaves within this of a player's feet are brushed aside, by so much for each metre of their height, up to a height. */
 const BRUSH = { within: 1.35, by: 0.42, high: 1.3 } as const;
 /** Where something is that is nowhere. */
 const NOWHERE = -500;
 
 type Bool = THREE.Node<'bool'>;
+type Float = THREE.Node<'float'>;
 type Vec3 = THREE.Node<'vec3'>;
 
 const feet = uniform(new THREE.Vector3(0, NOWHERE, 0));
@@ -57,40 +60,58 @@ export function giveWayTo(
   open.value = isOpen ? 1 : 0;
 }
 
-/** How much is left of a pixel beside one of the two rounds, from 0 to 1 in steps. */
-function left(
-  at: THREE.Node<'vec3'>,
-  middle: number,
-  stays: number,
-  { clear, whole }: { clear: number; whole: number },
-): THREE.Node<'float'> {
+/**
+ * How far outside an opening a pixel of a surface is, in metres on the picture. What stands
+ * beside or behind the middle of it, or under `stays`, hides nothing and is far outside.
+ */
+export function outside(at: Vec3, reach: number | Float, middle = MIDDLE, stays = STAYS): Float {
   const from = positionWorld.sub(vec3(at).add(vec3(0, middle, 0)));
   const along = from.dot(vec3(toCamera));
   const aside = from.sub(vec3(toCamera).mul(along)).length();
-  const share = aside
-    .sub(clear)
-    .div(whole - clear)
-    .mul(STEPS)
-    .ceil()
-    .div(STEPS)
-    .clamp(0, 1);
   const hides = along.greaterThan(BESIDE).and(from.y.greaterThan(stays - middle));
-  return hides.select(share, float(1));
+  return hides.select(aside.sub(reach), float(99)) as unknown as Float;
 }
+
+/** Which pixels are left beside an edge they are so far outside of: all, or in the ring at its rim every second. */
+export function leftAt(far: Float, rim: number | Float = RIM): Bool {
+  const left = step(0, far).mul(0.5).add(step(rim, far).mul(0.5));
+  return left.greaterThan(bayerThreshold()) as unknown as Bool;
+}
+
+/** What gives way, and what has already: has it cut at an edge, with no dark line along it. Its shadow stays whole. */
+export function opensAt<M extends THREE.NodeMaterial>(
+  material: M,
+  far: Float,
+  rim: number | Float = RIM,
+): M {
+  material.maskNode = leftAt(far, rim);
+  material.maskShadowNode = bool(true);
+  outlined(
+    material,
+    step(far, max(rim, RIM).add(PLAIN))
+      .mul(OUTLINE.none - OUTLINE.dark)
+      .add(1),
+  );
+  return material;
+}
+
+/** How far outside the rounds about the player and the bobber a pixel is. */
+const rounds = (): Float =>
+  outside(feet as unknown as Vec3, PLAYER)
+    .min(outside(bobber as unknown as Vec3, BOBBER, 0, 0.3))
+    .add(float(1).sub(open).mul(99)) as unknown as Float;
 
 /** Which pixels of a surface are drawn. For `maskNode` of whatever may stand before a player. */
-export function givesWay(): Bool {
-  const both = left(feet as unknown as Vec3, MIDDLE, STAYS, PLAYER).min(
-    left(bobber as unknown as Vec3, 0, 0.3, BOBBER),
-  );
-  return both.max(float(1).sub(open)).greaterThan(bayerThreshold()) as unknown as Bool;
+export const givesWay = (): Bool => leftAt(rounds());
+
+/** Has a material give way, and keep its shadow whole. `also`: how far outside another opening it is. */
+export function giveWay<M extends THREE.NodeMaterial>(material: M, also?: Float): M {
+  return opensAt(material, (also ? rounds().min(also) : rounds()) as unknown as Float);
 }
 
-/** Has a material give way, and keep its shadow whole. */
-export function giveWay<M extends THREE.NodeMaterial>(material: M, also?: Bool): M {
-  material.maskNode = also ? givesWay().and(also) : givesWay();
-  material.maskShadowNode = bool(true);
-  return material;
+/** An opening of one's own about the player, so wide and no wider: 0 has it shut. */
+export function opensRound<M extends THREE.NodeMaterial>(material: M, reach: Float): M {
+  return opensAt(material, outside(feet as unknown as Vec3, reach.sub(RIM + PLAIN), MIDDLE, STAYS));
 }
 
 /**
@@ -112,10 +133,10 @@ export function brushed(base: Vec3, height: THREE.Node<'float'>): Vec3 {
 }
 
 /** Steps a great roof opens and shuts in, and seconds from the one to the other. */
-const ROOF_STEPS = 6;
+const ROOF_STEPS = 9;
 const ROOF_SECONDS = 0.55;
-/** What is left of an open roof: a rim of dots, so thick, from this share of the way out. */
-const RIM = { from: 0.93, left: 0.34 } as const;
+/** What is left of an open roof: its rim, from this share of the way out. */
+const ROOF_RIM = 0.95;
 
 /** A roof wider than the picture: an oval round its middle, and how high it lies over the sea. */
 export interface GreatRoofShape {
@@ -128,8 +149,8 @@ export interface GreatRoofShape {
 
 /**
  * A roof so wide that a round about the player would only be a hole in it. All
- * of it opens while they are under it, or behind where it would hide them, by
- * dots that thin out in steps, and its rim is left to say that it is there.
+ * of it opens while they are under it, or behind where it would hide them, from
+ * its middle outwards, and its rim is left to say that it is there.
  */
 export class GreatRoof {
   readonly material: THREE.NodeMaterial;
@@ -142,9 +163,11 @@ export class GreatRoof {
   ) {
     const { x, z, halfX, halfZ } = shape;
     const out = positionWorld.xz.sub(vec2(x, z)).div(vec2(halfX, halfZ)).length();
-    const least = out.greaterThan(RIM.from).select(float(RIM.left), float(0));
-    const whole = float(1).sub(this.opened).max(least);
-    this.material = giveWay(material, whole.greaterThan(bayerThreshold()) as unknown as Bool);
+    // In metres, near enough: what is open of it, and nothing at all while it is shut.
+    const edge = this.opened.mul(ROOF_RIM);
+    const far = out.sub(edge).mul(Math.min(halfX, halfZ));
+    const isShut = float(1).sub(step(0.001, this.opened));
+    this.material = giveWay(material, far.add(isShut.mul(99)) as unknown as Float);
   }
 
   /** How far open it is, from 0 to 1. */

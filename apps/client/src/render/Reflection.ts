@@ -1,5 +1,6 @@
-import { mrt, output, vec4 } from 'three/tsl';
+import { mrt, output } from 'three/tsl';
 import * as THREE from 'three/webgpu';
+import { blended, unlit } from './glow';
 import { placeMirrorCamera } from './mirror';
 
 /**
@@ -39,7 +40,7 @@ export class Reflection {
   private readonly camera = new THREE.OrthographicCamera();
   // Glowing things write a second picture; without one to write into they
   // cannot be drawn at all.
-  private readonly outputs = mrt({ output, glow: vec4(0, 0, 0, 1) });
+  private readonly outputs = blended(mrt({ output, glow: unlit }), 'glow');
   private readonly clearColor = new THREE.Color();
 
   constructor(

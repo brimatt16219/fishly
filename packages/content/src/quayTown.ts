@@ -27,6 +27,10 @@ export const QUAY_TOWNSFOLK: readonly Townsperson[] = [
       'When the flag is up, there is something in it. I put the flags up myself. If it is raining, I run.',
       'A card would do. A bill would do.',
     ],
+    after: {
+      quest: 'a-card-for-linus',
+      line: 'That is how I always used to put it. I have had SIX now. But I still like the sound of it.',
+    },
     says: [
       {
         when: { post: 'waits' },
@@ -61,6 +65,10 @@ export const QUAY_TOWNSFOLK: readonly Townsperson[] = [
       {
         when: { weather: ['wind', 'storm'] },
         line: 'The wind takes the ones that nobody was waiting for. Those are the ones I run after.',
+      },
+      {
+        when: { done: 'a-card-for-linus', days: 3 },
+        line: 'I wrote back to all six, and carried them round. Nobody was in. I put the flags up myself.',
       },
       {
         when: { friend: true },
@@ -100,6 +108,10 @@ export const QUAY_TOWNSFOLK: readonly Townsperson[] = [
       {
         when: { time: ['dawn'] },
         line: 'I was right about the stars.',
+      },
+      {
+        when: { done: 'one-bed-too-many', days: 1 },
+        line: 'You asked whom that bed was for, and I did not know. It was the best afternoon I have had in years.',
       },
       {
         when: { number: { of: 'kinds', least: 40 } },
@@ -165,6 +177,10 @@ export const QUAY_TOWNSFOLK: readonly Townsperson[] = [
       {
         when: { been: 'lashings' },
         line: 'Lashings wrote to ask if they might be a harbour. I had stamped it before I got to the end.',
+      },
+      {
+        when: { done: 'one-bed-too-many', days: 1 },
+        line: 'I slept, in a BED. The man with the trombone has mine, and has asked if a cousin may join them.',
       },
       {
         when: { time: ['night'] },

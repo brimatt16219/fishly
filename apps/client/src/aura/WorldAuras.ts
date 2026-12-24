@@ -187,7 +187,7 @@ export class WorldAuras {
     // Kept out of the depth picture, so no outline is drawn round it.
     material.depthWrite = false;
     material.fog = false;
-    glows(material, seen.rgb.mul(seen.a).mul(GLOW));
+    glows(material, seen.rgb.mul(GLOW));
     const mesh = new THREE.Mesh(this.plane, material);
     mesh.frustumCulled = false;
     mesh.renderOrder = order;

@@ -13,15 +13,32 @@ export type HuntMood =
   | 'under'
   | 'up'
   | 'rings'
+  /** The house goes its way, and so does the light under the ice, which stops to look up. */
+  | 'walks'
+  | 'looks'
+  /** With its crust on, and with it off. */
+  | 'cools'
+  | 'glows'
+  /** Its mouth is in the river; a mouthful is on its way down. */
+  | 'drinks'
+  | 'gulps'
+  /** It pulls at the town, is about to lean on it, and has slipped every line. */
+  | 'pulls'
+  | 'leans'
+  | 'slips'
   /** It is over. */
   | 'lands'
   | 'leaves';
 
+/** What it is about while lines hold. */
+const HOLDING: ReadonlySet<HuntMood> = new Set(['yawns', 'up', 'glows', 'gulps', 'pulls', 'leans']);
+export const holdsLines = (mood: HuntMood): boolean => HOLDING.has(mood);
+
 /** What pages are told of the one thing a hunt has to itself, besides its mood. */
 export interface ThingSight {
-  /** Lights at first, or meetings won. */
+  /** Lights at first, meetings won, strokes on the anvils, mouthfuls poured, or ropes needed. */
   count: number;
-  /** The lights that are off the chain, by their place in it. */
+  /** By their place in its list: lights off the chain, lit windows, the anvil struck last, or ropes that are held. */
   taken: readonly number[];
   /** Metres along its way of the next place where there will be something to do, or 0. */
   next: number;

@@ -50,6 +50,10 @@ export const INN_FOLK: readonly Townsperson[] = [
         line: 'I aired it every day. On the sixth it had stopped looking at the door, so I turned it over.',
       },
       {
+        when: { done: 'one-bed-too-many', days: 1 },
+        line: 'Cuthbert slept until noon, and nobody asked him for a thing. So tonight I have made up five.',
+      },
+      {
         when: { time: ['day'] },
         line: 'Settle something for me. How many pillows does a person want?',
         replies: [
@@ -94,6 +98,14 @@ export const INN_FOLK: readonly Townsperson[] = [
       {
         when: { time: ['dawn'] },
         line: 'Did you sleep? With your head where I put it? Then why is your hair all on one side?',
+      },
+      {
+        when: { done: 'uphill', days: 1 },
+        line: 'A pillow at both ends. One guest sat up in the middle all night, to be fair to both of them.',
+      },
+      {
+        when: { time: ['day'] },
+        line: 'Theodora says that the stair is straight. Then it is my guests who are crooked. Some of them are.',
       },
     ],
   },

@@ -44,7 +44,7 @@ export class Kettle implements IsleShow {
   readonly group = new THREE.Group();
   readonly place: string;
   /** Thins the handle out in front of whoever walks behind it. */
-  private readonly veil = new Veil(0.9, 1.9);
+  private readonly veil = new Veil(1.3);
   private readonly steam = new Steam(90, 0xf4f7f4);
   private readonly boil = uniform(0);
   private readonly seconds = uniform(0);

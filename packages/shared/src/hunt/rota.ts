@@ -38,15 +38,33 @@ function roundOrder(ids: readonly string[], round: number): string[] {
   return [second as string, first as string, ...order.slice(2)];
 }
 
-/** The turn of the clock that the moment falls in, or one so many after it. */
-export function turnAt(rules: HuntRules, milliseconds: number, after = 0): Turn | undefined {
-  const ids = rules.hunts.filter(({ begins }) => begins.by === 'clock').map(({ id }) => id);
+/** The two rotas of the clock: that of the waters near home, and that of the large places far out. */
+export type Rota = 'near' | 'far';
+export const ROTAS: readonly Rota[] = ['near', 'far'];
+
+/** The turn of a rota that the moment falls in, or one so many after it. That of the far ones goes half a turn after the other. */
+export function turnAt(
+  rules: HuntRules,
+  milliseconds: number,
+  after = 0,
+  rota: Rota = 'near',
+): Turn | undefined {
+  const isFar = rota === 'far';
+  const ids = rules.hunts
+    .filter(({ begins }) => begins.by === 'clock' && (begins.far ?? false) === isFar)
+    .map(({ id }) => id);
   if (ids.length === 0) return undefined;
   const long = rules.clock.minutes * 60_000;
-  const slot = Math.floor(milliseconds / long) + after;
+  const later = isFar ? long / 2 : 0;
+  const slot = Math.floor((milliseconds - later) / long) + after;
   const round = Math.floor(slot / ids.length);
   const hunt = roundOrder(ids, round)[slot - round * ids.length];
   if (hunt === undefined) return undefined;
-  const told = slot * long;
-  return { hunt, visit: `clock ${slot}`, told, comes: told + rules.clock.notice * 1000 };
+  const told = slot * long + later;
+  return {
+    hunt,
+    visit: `${isFar ? 'far' : 'clock'} ${slot}`,
+    told,
+    comes: told + rules.clock.notice * 1000,
+  };
 }

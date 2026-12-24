@@ -2,6 +2,7 @@ import type { Pose } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import { ghostly } from '../boats/ghost';
 import type { ModelLibrary } from '../models/ModelLibrary';
+import { OUTLINE, outlined } from '../render/outline';
 
 /** How often a run is written down, in seconds, and the longest that is kept. */
 const EVERY = 0.12;
@@ -88,6 +89,7 @@ export class GhostBoat {
 
   constructor(private readonly models: ModelLibrary) {
     this.material.colorNode = ghostly(SHADES);
+    outlined(this.material, OUTLINE.light);
     this.group.visible = false;
   }
 

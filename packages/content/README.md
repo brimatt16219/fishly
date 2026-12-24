@@ -64,6 +64,7 @@ The book reveals a fish's conditions and odds as a player masters it, so those f
 | `src/orrowen.ts`            | The boss under the Rime Lake: its plates, holes and trees. What it leaves is in `src/orrowenGear.ts`                                                                                                                                              |
 | `src/secret/bosses.ts`      | How each boss fights and what wakes it. Rerun `pnpm boss` after a change                                                                                                                                                                          |
 | `src/hunts.ts`              | The hunts: when, where, how long, what they say and pay, and the bar. Shapes in `src/huntTypes.ts`                                                                                                                                                |
+| `src/farHunts.ts`           | The hunts of the large places, in the rota `far`. A new kind of rule is a shape in `HuntThing`, a class in `packages/shared/src/hunt/things`, a beast in `apps/client/src/hunts` and its words in `huntRules.ts` there                            |
 | `src/secret/hunts.ts`       | How each hunt's great fish fights and what XP it gives. Rerun `pnpm hunt` after a change                                                                                                                                                          |
 | `src/fish/greatFish.ts`     | The great fish themselves, on a page of their own whose waters are the hunts                                                                                                                                                                      |
 | `src/huntGear.ts`           | What landing them again gives: bobbers, decorations and a title                                                                                                                                                                                   |
@@ -385,6 +386,8 @@ A **case** (`src/plates.ts`) is something that happened and a few who might have
 **Poses.** `pose` is how they hold themselves: `sits` and `leans` are in their model, and `neck` says how high it is if not 1.26 m; `works` keeps their eyes on their hands and `away` their back to whoever comes, but for a look when somebody does. `asleep` names the hours they nod off in: they snore, and a talk wakes them. `sitting`, `crate` and the other helpers are in `tools/models/townsfolk.py`. A name, a mark and the button stay where they are.
 
 In development `fishly.connection.changeClock({ quest: '<id>', step: 1 })` puts you at a step, `{ give: { fish: 'dock-sprat', coat: 'mossback' } }` puts a fish in the bag to show, and `{ hour: 19 }`, `{ weather: 'fog' }` and `{ at: { x, z } }` do the rest.
+
+**Two walkers who meet** (`src/coralWalkers.ts`): both have rounds of the same length, one of them waits longer at one end so that they come to the same spot at the same time on the way out and back, and a test holds them to it. A way over stairs or a bridge needs a spot with its height at each bend, and a round of stairs is laid where a player could walk it.
 
 ## Adding an emote or a seat
 

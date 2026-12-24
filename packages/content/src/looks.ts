@@ -113,6 +113,11 @@ export const LOOKS: LookCatalogue = {
       { id: 'crown', name: 'Gold crown', earn: { by: 'shiny', species: 10 } },
       { id: 'moonhood', name: 'Moon hood', earn: { by: 'cards', cards: 10 } },
       { id: 'boater', name: 'Boater', earn: { by: 'asked', person: 'petra', count: 50 } },
+      {
+        id: 'fishbasket',
+        name: 'Empty basket',
+        earn: { by: 'asked', person: 'marisol', count: 50 },
+      },
       { id: 'postcap', name: 'Postal cap', earn: { by: 'post', thing: 'postcap' } },
       {
         id: 'moon',
@@ -264,6 +269,7 @@ export const LOOKS: LookCatalogue = {
         name: 'Long lights',
         earn: { by: 'hunt', hunt: 'long-lantern', landings: 7 },
       },
+      { id: 'poker', name: 'Hot poker', earn: { by: 'hunt', hunt: 'slowburn', landings: 7 } },
       ...UNDERSOLD_LOOKS.back,
     ],
   },

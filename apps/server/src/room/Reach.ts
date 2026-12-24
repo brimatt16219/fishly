@@ -518,6 +518,11 @@ export class Reach {
     }
   }
 
+  /** Where holes are now, for what goes by under them. */
+  get sawn(): { id: number; x: number; z: number }[] {
+    return [...this.holes.values()].map(({ id, x, z }) => ({ id, x, z }));
+  }
+
   private holesView(): IceHole[] {
     const round = (value: number): number => Math.round(value * 100) / 100;
     return [...this.holes.values()].map(({ id, x, z, left }) => ({

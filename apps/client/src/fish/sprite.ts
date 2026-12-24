@@ -4,11 +4,11 @@
  */
 
 /**
- * A pixel less solid than this, but still part of the model, is a gap in a
- * see-through fish: whatever is behind the sprite shows through it.
+ * A pixel less solid than this, but still part of the model, is of a see-through
+ * fish: whatever is behind the sprite shows through it, evenly.
  */
 const SOLID_FROM = 230;
-const GAP_SOLIDNESS = 96;
+const SEEN_THROUGH = 168;
 
 /** The renderer hands back linear light; screens want the sRGB curve. */
 const TO_SCREEN = new Uint8ClampedArray(256);
@@ -44,7 +44,7 @@ export function finishSprite(
       out[to] = TO_SCREEN[source[from] ?? 0] ?? 0;
       out[to + 1] = TO_SCREEN[source[from + 1] ?? 0] ?? 0;
       out[to + 2] = TO_SCREEN[source[from + 2] ?? 0] ?? 0;
-      out[to + 3] = solidness < SOLID_FROM ? GAP_SOLIDNESS : 255;
+      out[to + 3] = solidness < SOLID_FROM ? SEEN_THROUGH : 255;
       solid[y * width + x] = 1;
     }
   }

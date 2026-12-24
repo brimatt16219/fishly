@@ -2421,7 +2421,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       rod: (seat) => ({
         ...this.reelsWith(seat, this.boss.boss.area),
         strength: seat.host.rodInHand.stats.strength,
+        heatproof: seat.host.rodInHand.heatproof === true,
       }),
+      holes: (area) => (area === islandSettings.content.frost.area ? this.reach.sawn : []),
       casts: (seat) =>
         castRulesWith(islandSettings.content.cast, seat.host.rodInHand).distance.most,
       line: (seat, at) => {

@@ -1,6 +1,4 @@
-import { instancedDynamicBufferAttribute } from 'three/tsl';
 import * as THREE from 'three/webgpu';
-import { bayerThreshold } from '../effects/dither';
 import { SPARK_STEP } from '../effects/Sparks';
 import { faceted, ToonMaterial } from '../render/toon';
 
@@ -22,20 +20,30 @@ interface Puff {
 /** One puff to let go. Sizes are half widths in metres, speeds metres a second. */
 export type PuffOf = Omit<Puff, 'age' | 'turn'>;
 
-/** From this share of its life on, a puff thins out. */
-const THINS = 0.5;
+/** From this share of its life on a puff shrinks away, in so many steps. */
+const SHRINKS = 0.5;
+const STEPS = 4;
 /** The share of its speed a puff loses each second. */
 const DRAG = 0.35;
 
 /**
- * Steam: round pale puffs that rise, swell and thin out by a pattern of whole
- * pixels. They move on the same twelve steps a second as sparks do.
+ * How large a puff is at a share of its life: it swells, and then goes by shrinking in a
+ * few steps, solid to the last. The last step is a speck.
+ */
+export function puffSize(share: number, from: number, to: number): number {
+  const full = from + (to - from) * Math.sqrt(share);
+  if (share <= SHRINKS) return full;
+  const gone = Math.floor(((share - SHRINKS) / (1 - SHRINKS)) * STEPS) + 1;
+  return Math.max(0, full * (1 - gone / (STEPS + 1)));
+}
+
+/**
+ * Steam: round pale puffs that rise, swell and shrink away, never see-through
+ * and never in dots. They move on the same twelve steps a second as sparks do.
  */
 export class Steam {
   readonly mesh: THREE.InstancedMesh;
   private readonly puffs: Puff[] = [];
-  private readonly left: Float32Array;
-  private readonly leftOf: THREE.InstancedBufferAttribute;
   private readonly matrix = new THREE.Matrix4();
   private readonly spot = new THREE.Vector3();
   private readonly turn = new THREE.Quaternion();
@@ -47,15 +55,7 @@ export class Steam {
     private readonly most: number,
     color: number,
   ) {
-    this.left = new Float32Array(most);
-    this.leftOf = new THREE.InstancedBufferAttribute(this.left, 1);
-    this.leftOf.setUsage(THREE.DynamicDrawUsage);
-    const left = instancedDynamicBufferAttribute(
-      this.leftOf,
-      'float',
-    ) as unknown as THREE.Node<'float'>;
     const material = new ToonMaterial({ color });
-    material.maskNode = left.greaterThan(bayerThreshold());
     // Drawn after the sea, as sparks are.
     material.transparent = true;
     this.mesh = new THREE.InstancedMesh(
@@ -92,18 +92,15 @@ export class Steam {
       if ((this.puffs[i]?.age ?? 0) >= (this.puffs[i]?.life ?? 0)) this.puffs.splice(i, 1);
     }
     this.puffs.forEach(({ x, y, z, age, life, from, to, turn }, i) => {
-      const share = age / life;
-      const size = from + (to - from) * Math.sqrt(share);
+      const size = puffSize(age / life, from, to);
       this.matrix.compose(
         this.spot.set(x, y, z),
         this.turn.setFromAxisAngle(this.up, turn),
         this.size.set(size, size * 0.85, size),
       );
       this.mesh.setMatrixAt(i, this.matrix);
-      this.left[i] = Math.min(1, (1 - share) / (1 - THINS));
     });
     this.mesh.count = this.puffs.length;
     this.mesh.instanceMatrix.needsUpdate = true;
-    this.leftOf.needsUpdate = true;
   }
 }

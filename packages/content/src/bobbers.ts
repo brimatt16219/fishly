@@ -125,6 +125,14 @@ export const BOBBERS: readonly Bobber[] = [
     earn: { by: 'asked', person: 'petra', count: 10 },
   },
   {
+    id: 'lift-basket',
+    name: 'Going Down',
+    description: 'Off the rope lift of Coral Steps. It always wanted to go one stop further.',
+    soldIn: null,
+    price: 0,
+    earn: { by: 'asked', person: 'marisol', count: 10 },
+  },
+  {
     id: 'doorstep-lamp',
     name: 'Doorstep Lamp',
     description: 'Left out for whoever is still on the way.',

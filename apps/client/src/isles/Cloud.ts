@@ -23,7 +23,7 @@ export class Cloud implements IsleShow {
   readonly group = new THREE.Group();
   readonly place: string;
   private readonly cloud: THREE.Group;
-  private readonly veil = new Veil(2.2, 4);
+  private readonly veil = new Veil(2.8);
 
   constructor(
     models: ModelLibrary,

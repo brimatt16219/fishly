@@ -32,7 +32,7 @@ const NEAR = 17;
 export class Scales implements IsleShow {
   readonly group = new THREE.Group();
   readonly place: string;
-  private readonly veil = new Veil(1.3, 2.4);
+  private readonly veil = new Veil(1.7);
   private readonly beam: THREE.Object3D;
   private readonly bowls: { root: THREE.Group; side: -1 | 1 }[];
   private readonly stone: THREE.Object3D;

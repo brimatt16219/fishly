@@ -47,6 +47,16 @@ function pass(run: HuntRun, from: number, seconds: number, test?: () => boolean)
 
 describe('the rota of the clock', () => {
   const long = HUNTS.clock.minutes * 60_000;
+  const near = HUNTS.hunts.filter(({ begins }) => begins.by === 'clock' && !begins.far);
+
+  it('has one of its own for the far ones, half a turn after the other', () => {
+    const now = Date.UTC(2026, 11, 23, 12, 1);
+    const [here, there] = [turnAt(HUNTS, now), turnAt(HUNTS, now, 0, 'far')];
+    expect(near.map(({ id }) => id)).toContain(here?.hunt);
+    expect(near.map(({ id }) => id)).not.toContain(there?.hunt);
+    expect(Math.abs((here?.comes ?? 0) - (there?.comes ?? 0))).toBe(long / 2);
+    expect(here?.visit).not.toBe(there?.visit);
+  });
 
   it('is the same for whoever asks, and says when each comes', () => {
     const now = Date.UTC(2026, 11, 23, 12, 3);
@@ -63,20 +73,20 @@ describe('the rota of the clock', () => {
     ids.forEach((id, i) => {
       if (i > 0) expect(id).not.toBe(ids[i - 1]);
     });
-    for (const { id } of HUNTS.hunts) {
+    for (const { id } of near) {
       const times = ids.flatMap((one, i) => (one === id ? [i] : []));
       const gaps = times.slice(1).map((at, i) => at - (times[i] ?? 0));
-      expect(Math.max(...gaps)).toBeLessThanOrEqual(HUNTS.hunts.length * 2 - 1);
-      expect(times.length).toBe(600 / HUNTS.hunts.length);
+      expect(Math.max(...gaps)).toBeLessThanOrEqual(near.length * 2 - 1);
+      expect(times.length).toBe(600 / near.length);
     }
   });
 
   it('meets somebody who plays at the same time each day with all of them in a few days', () => {
     const seen = new Set<string>();
-    for (let day = 0; day < 7; day++) {
+    for (let day = 0; day < 9; day++) {
       seen.add(turnAt(HUNTS, Date.UTC(2026, 0, 5 + day, 19, 5))?.hunt ?? '');
     }
-    expect(seen.size).toBe(HUNTS.hunts.length);
+    expect(seen.size).toBe(near.length);
   });
 });
 
@@ -86,7 +96,9 @@ describe('the ways', () => {
       const path = wayOf({ way });
       for (let along = 0; along <= path.length; along += 1) {
         const { x, z } = path.at(along);
-        expect(walk.onLand(x, z), `${id} at ${along}`).toBe(false);
+        // A stream and a lake lie on the land.
+        const pool = walk.poolAt(x, z);
+        expect(pool === undefined && walk.onLand(x, z), `${id} at ${along}`).toBe(false);
         // Under a dock there is water too, though nobody can fish there.
         const isWet = walk.waterAt(x, z) !== undefined || walk.onWalkway(x, z, 1);
         expect(isWet, `${id} at ${along}`).toBe(true);
@@ -412,12 +424,13 @@ describe('what brings one', () => {
     const from = new HuntCalls(HUNTS, () => 'x');
     const turn = turnAt(HUNTS, Date.UTC(2026, 11, 23, 12));
     if (!turn) throw new Error('No turn');
-    const [one] = from.due(turn.comes + 30_000, () => true);
+    const near = ({ begins }: Hunt) => begins.by === 'clock' && !begins.far;
+    const [one] = from.due(turn.comes + 30_000, near);
     expect(one).toMatchObject({ visit: turn.visit, comes: -30 });
-    expect(from.due(turn.comes + 31_000, () => true)).toEqual([]);
+    expect(from.due(turn.comes + 31_000, near)).toEqual([]);
     // Nearly over, it is not begun any more.
     const late = new HuntCalls(HUNTS, () => 'x');
-    expect(late.due(turn.comes + 470_000, () => true)).toEqual([]);
+    expect(late.due(turn.comes + 470_000, near)).toEqual([]);
     expect(new HuntCalls(HUNTS, () => 'x', false).due(turn.comes, () => true)).toEqual([]);
   });
 
