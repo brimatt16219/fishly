@@ -4,6 +4,7 @@ import { FROST_RECIPES } from './frostGear.ts';
 import type { BenchRules, KeyThing, Recipe } from './gearTypes.ts';
 import { GEAR_KEYS } from './hazards.ts';
 import { onBoot } from './places/frostspireReach/at.ts';
+import { PLUMMET } from './places/lookout.ts';
 
 export const BENCH: BenchRules = {
   level: 10,
@@ -21,7 +22,7 @@ export const BENCH: BenchRules = {
 };
 
 /** Things made or bought once that open something. */
-export const KEY_THINGS: readonly KeyThing[] = [ALTAR_LANTERN, ...GEAR_KEYS];
+export const KEY_THINGS: readonly KeyThing[] = [ALTAR_LANTERN, ...GEAR_KEYS, PLUMMET];
 
 /**
  * What the workbench makes. Parts are the price and the coins are a small fee, but

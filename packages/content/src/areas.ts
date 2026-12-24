@@ -1,4 +1,5 @@
 import { GREAT_WATERS } from './fish/greatFish.ts';
+import { OFF_THE_TOP_WATERS } from './fish/offTheTop.ts';
 import { POT_LUCK_WATERS } from './fish/potLuck.ts';
 import type { Area } from './types.ts';
 
@@ -160,6 +161,14 @@ export const AREAS: readonly Area[] = [
     levels: null,
     baseXp: 24,
     habitats: POT_LUCK_WATERS,
+  },
+  // Nor is this: the page of what skims along the surface, and only a diving bird brings up (`bird.ts`).
+  {
+    id: 'off-the-top',
+    name: 'Off the Top',
+    levels: null,
+    baseXp: 24,
+    habitats: OFF_THE_TOP_WATERS,
   },
   // The small places between the big islands share a page by region, as one
   // page for each would drown the book. Each has a water or more in it.

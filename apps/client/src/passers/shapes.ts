@@ -22,6 +22,8 @@ interface Drawing {
   beats?: number;
   /** The part of its flank that flashes as it turns: from where to where along. */
   flank?: readonly [from: number, to: number];
+  /** The two lines of its wake, pale, on either side of it: corners of triangles, as `sides`. */
+  wake?: readonly (readonly [Spot, Spot, Spot])[];
   /** A darker heart to it, this share of its width: a deep body, and so a big one. */
   heart?: number;
 }
@@ -153,6 +155,37 @@ const DRAWINGS: Readonly<Record<OutlineId, Drawing>> = {
     flank: [0.2, -0.05],
     heart: 0.52,
   },
+  // Slim, and its back out of the water: what one sees first is the wake.
+  skim: {
+    body: [
+      [0.5, 0.02],
+      [0.36, 0.085],
+      [0.16, 0.12],
+      [-0.06, 0.1],
+      [-0.24, 0.05],
+      [-0.32, 0.04],
+    ],
+    sides: [
+      [
+        [0.04, -0.3],
+        [0.19, -0.5],
+        [0, -0.4],
+      ],
+    ],
+    sway: { far: 0.1, waves: 0.7, from: 0.2 },
+    wake: [
+      [
+        [0.13, 0.24],
+        [0.22, 0.12],
+        [0.52, -0.88],
+      ],
+      [
+        [0.13, 0.24],
+        [0.52, -0.88],
+        [0.42, -0.9],
+      ],
+    ],
+  },
 };
 
 /** What a corner of a shape says besides where it is. */
@@ -164,13 +197,13 @@ export interface Corner {
   behind: number;
   /** How much it draws in with each beat. */
   beats: number;
-  /** 1 on the flank, which shows only while it flashes. */
+  /** 1 on the flank, which shows only while it flashes, and on a wake. */
   flank: number;
 }
 
 /** The corners of an outline, three to a triangle. */
 export function cornersOf(kind: OutlineId): Corner[] {
-  const { body, sides, sway, beats = 0, flank, heart } = DRAWINGS[kind];
+  const { body, sides, sway, beats = 0, flank, wake = [], heart } = DRAWINGS[kind];
   const widest = Math.max(...body.map(([, half]) => half));
   const corners: Corner[] = [];
   const put = ([across, along]: Spot, isFlank = false): void => {
@@ -202,6 +235,9 @@ export function cornersOf(kind: OutlineId): Corner[] {
   strip(body);
   for (const triangle of sides) {
     for (const side of [1, -1]) for (const [x, z] of triangle) put([x * side, z]);
+  }
+  for (const triangle of wake) {
+    for (const side of [1, -1]) for (const [x, z] of triangle) put([x * side, z], true);
   }
   const within = (high: number, low: number): Station[] =>
     body.filter(([along]) => along <= high + 1e-6 && along >= low - 1e-6);

@@ -4,9 +4,10 @@ import type { AreaId, Season, TimeOfDay, Weather } from './types.ts';
 
 /**
  * What a fish looks like from above, through water. Several fish share each. A
- * great one is any of the biggest in its water, whatever its shape.
+ * great one is any of the biggest in its water, whatever its shape. A skimmer
+ * is of no water's own fish: it is what only a diving bird brings up (`bird.ts`).
  */
-export const OUTLINE_IDS = ['fry', 'fish', 'ribbon', 'round', 'great'] as const;
+export const OUTLINE_IDS = ['fry', 'fish', 'ribbon', 'round', 'great', 'skim'] as const;
 export type OutlineId = (typeof OUTLINE_IDS)[number];
 
 export interface Outline {
@@ -19,6 +20,8 @@ export interface Outline {
   length: number;
   /** Metres a second, as it goes about. */
   speed: number;
+  /** The quickest it goes round its beat, in radians a second, if quicker than others do. */
+  round?: number;
   /** How far from the middle of its beat it goes, in metres. In a small pool, less. */
   roam: { least: number; most: number };
   /** How wide a school of them is, in metres. */

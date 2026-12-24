@@ -193,6 +193,8 @@ class Other {
   readonly heldTag: HTMLDivElement;
   bubble: Bubble | undefined;
   private glide = new Glide();
+  /** The plumage of the bird that is with them, or empty. */
+  bird = '';
   /** Whose boat they are aboard, or empty. Their places are then places on it. */
   aboard = '';
   /** The aquarium hall they are in, or empty. */
@@ -280,6 +282,7 @@ class Other {
   /** Takes the room's latest word on this player. */
   apply(view: PlayerView, now: number): void {
     this.name = view.name;
+    this.bird = view.bird;
     this.guild = view.tag;
     this.title = titleWords(view.title, { fish: FISH, titles: TITLES }) ?? '';
     this.line.setBobber(view.bobber, view.crest);
@@ -621,6 +624,13 @@ export class OtherPlayers {
   /** Where another player is drawn now, or nothing if they are not here. */
   whereIs(id: string): THREE.Vector3 | undefined {
     return this.others.get(id)?.character.root.position;
+  }
+
+  /** Whoever has a diving bird with them. */
+  get keepers(): { id: string; plumage: string; character: Character; aboard: string }[] {
+    return [...this.others].flatMap(([id, { bird, character, aboard }]) =>
+      bird ? [{ id, plumage: bird, character, aboard }] : [],
+    );
   }
 
   /** Everybody else, with where they are, and the hall they are in, if any. */

@@ -7,7 +7,7 @@ const LONGEST = 110;
 
 /** Cold, storm and depth: grades without a gap, gear that is a thing to own, and a way to every piece that is asked for. */
 export function checkHazards(content: Content, problems: string[]): void {
-  const { hazards, keyThings, recipes, quests, sea } = content;
+  const { hazards, keyThings, recipes, quests, sea, bird } = content;
   const { gear, zones, shops, kinds, wakes } = hazards;
   const list = new Entry('Hazards', problems);
   list.range('holdsOut', hazards.holdsOut, 5, 60);
@@ -44,7 +44,7 @@ export function checkHazards(content: Content, problems: string[]): void {
     }
   }
   for (const { id, prize } of quests) {
-    if (prize.gear !== undefined && !gear.some((one) => one.id === prize.gear)) {
+    if (prize.gear !== undefined && ![...gear, bird].some((one) => one.id === prize.gear)) {
       list.fail(`the quest "${id}" gives the gear "${prize.gear}", which does not exist.`);
     }
   }

@@ -528,8 +528,8 @@ describe('where the followed quest leads', () => {
             : task.by === 'show'
               ? [fish('dock-sprat', { coat: 'mossback' }), fish(fromTheCaldera)]
               : [];
-        // Fish are wherever they bite, and days go by everywhere.
-        const isSaid = !hidden && task.by !== 'catch' && task.by !== 'wait';
+        // Fish are wherever they bite, for a hook or for the bird, and days go by everywhere.
+        const isSaid = !hidden && !['catch', 'dive', 'wait'].includes(task.by);
         expect(leads(at(id, step), QUAY, bag) !== undefined, `${id}, step ${step}`).toBe(isSaid);
       });
     }

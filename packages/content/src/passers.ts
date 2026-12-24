@@ -60,5 +60,17 @@ export const PASSERS: PasserRules = {
       spread: 0,
       near: 4,
     },
+    {
+      id: 'skim',
+      name: 'something quick with a wake behind it',
+      // A bobber is nothing to it, so this is never said.
+      turns: 'It goes by your bobber without a look.',
+      length: 0.7,
+      speed: 1.9,
+      round: 0.62,
+      roam: { least: 1.5, most: 5 },
+      spread: 2.4,
+      near: 1.5,
+    },
   ],
 };

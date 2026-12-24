@@ -12,6 +12,8 @@ import { rideSwell } from './swell';
 import { Wake } from './Wake';
 
 /** The model file the spirit lantern is in. */
+/** The rail of a stern over its deck, about. */
+const STERN_RAIL = 0.36;
 const LANTERN_PACK = 'islet-mistmere-fen';
 /** A boat this much from where it was has been called somewhere, not sailed there. */
 const CALLED_FAR = 6;
@@ -350,6 +352,18 @@ export class Boats {
   isOver(x: number, z: number): boolean {
     for (const ownerId of this.boats.keys()) if (this.covers(ownerId, x, z)) return true;
     return false;
+  }
+
+  /** The rail at a boat's stern, where a bird sits while it sails: puts it into `out` and gives the way the boat goes. */
+  sternOf(ownerId: string, out: THREE.Vector3): number | undefined {
+    const { boat } = this.boats.get(ownerId) ?? {};
+    if (!boat) return undefined;
+    const stern = -boat.length / 2 + 0.3;
+    this.deckAt(ownerId, 0, stern + 0.6, 0, out);
+    const rail = out.y + STERN_RAIL;
+    const way = this.deckAt(ownerId, boat.beam * 0.26, stern, 0, out);
+    out.y = rail;
+    return way;
   }
 
   deckOver(boat: Boat, x: number, z: number): number {

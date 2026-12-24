@@ -169,7 +169,7 @@ export type WeekEvent =
     }
   /** Coins for fish the seller landed on the line themselves. */
   | { on: 'sold'; coins: number }
-  | { on: 'trapped' | 'part'; count: number }
+  | { on: 'trapped' | 'dived' | 'part'; count: number }
   | {
       on:
         | 'brought'
@@ -254,6 +254,7 @@ export function weekAfter(
     case 'sold':
       return upTo(progress.count + event.coins);
     case 'trapped':
+    case 'dived':
     case 'part':
       return upTo(progress.count + event.count);
     default:

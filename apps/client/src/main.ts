@@ -8,6 +8,7 @@ import {
   BAITS,
   BELL,
   BENCH,
+  BIRD,
   BOAT_DOCKS,
   BOATS,
   BOBBERS,
@@ -81,6 +82,7 @@ import { BLUFF, BLUFF_CLOUD, FLATS, KITEHOOK_AT } from '@fishly/content/lanternq
 import {
   anvilNext,
   ashoreFrom,
+  type BirdView,
   BOARD_REACH,
   type BoardsRequest,
   type BoatProblem,
@@ -160,6 +162,8 @@ import { measureEffect, type ReelSound, Sound } from './audio/Sound';
 import { surfaceAt } from './audio/surface';
 import { WorldAuras } from './aura/WorldAuras';
 import { BellowsShow, inBellows } from './bellows/Bellows';
+import type { Perch } from './bird/BirdFigure';
+import { BirdShow } from './bird/BirdShow';
 import { Boats } from './boats/Boats';
 import { Crew } from './boats/Crew';
 import { Hop } from './boats/Hop';
@@ -296,6 +300,7 @@ import { TrapDesk } from './traps/TrapDesk';
 import { AccountPanel } from './ui/AccountPanel';
 import { type BagMode, BagPanel } from './ui/BagPanel';
 import { BenchPanel } from './ui/BenchPanel';
+import { BirdPanel } from './ui/BirdPanel';
 import { BoardPanel } from './ui/BoardPanel';
 import { BookPanel } from './ui/BookPanel';
 import { readSort, SORT_STORE } from './ui/bagList';
@@ -780,6 +785,29 @@ async function start(): Promise<void> {
     midway.group,
   );
   scene.add(quarterholm.group);
+  /** The diving birds, and the hand that sends the player's own out. */
+  const birds = new BirdShow({
+    models,
+    sparks,
+    passers,
+    ownId: () => link.id,
+    walk: () => walk,
+    poolAt: poolLevel,
+    waveAt: (x, z) => waveHeight(x, z, seconds),
+    splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
+    ripple: (x, z) => ripple(x, z),
+    play: (effect, options) => sound.play(effect, options),
+    playAt: (effect, x, z) => sound.playAt(effect, x, z),
+    say: (words, lasts) => say(words, lasts),
+    ask: (request) => link.askBird(request),
+    begins: () => hideCard(),
+    brought: (fish) => showBrought(fish),
+    changed: () => birdChanged(),
+    read: readStored,
+    write: writeStored,
+    isTouch: () => touch.visible,
+  });
+  scene.add(birds.group);
   /** What quests put in the world for this player, and the stones of the puzzles. The gallery has none. */
   const questThings = world
     ? new QuestThings({ models, sparks, groundAt: (x, z) => footing?.landAt(x, z) })
@@ -1393,11 +1421,11 @@ async function start(): Promise<void> {
     if (!touch.visible) {
       lines.push(
         'WASD move  Q/E turn camera',
-        'Hold Space or the mouse to cast, press at the bite, hold to reel',
+        'Hold Space or the mouse to cast, press at the bite, hold to reel\nHold B to send the bird out, if one is with you',
         'R next rod  C new look  Shift+F next fish  Shift+G next variant',
         '[ ] change hour  P pause time  hold T fast  (for everyone in the room)',
         'Y weather  U season  V wind  (this page only)',
-        'B glow  L light shafts  X reflections',
+        'Shift+B glow  L light shafts  X reflections',
         '1 2 3 quality  0 auto',
         'I bag  J book  Z quests  M sea chart  F people  G emotes',
         'O sample menu  N font  - text size  arrows pick',
@@ -2248,9 +2276,41 @@ async function start(): Promise<void> {
   };
   const trapPortraits = new ModelPortraits(
     pipeline.renderer,
-    (id) => new THREE.Group().add(models.spawn(id)),
+    (id) => {
+      // A bird's plumage is a version of its model.
+      const [name = id, version] = id.split('#');
+      return new THREE.Group().add(models.spawn(name, Number(version ?? 0)));
+    },
     TRAP_PICTURE,
   );
+  const birdPicture = (id: string): Promise<ImageData> => {
+    const { variant = 0 } = BIRD.looks.find((look) => look.id === id) ?? {};
+    return trapPortraits.get(`plummet-sits#${variant}`);
+  };
+  const birdPanel = new BirdPanel({
+    bird: () => birds.bird,
+    minutes: () => birds.minutes,
+    page: () => {
+      const own = new Set(FISH.filter(({ area }) => area === BIRD.only.area).map(({ id }) => id));
+      return [...bookPanel.records].filter(({ fishId }) => own.has(fishId)).length;
+    },
+    picture: ({ id }) => birdPicture(id),
+    ask: (request) => link.askBird(request),
+    isTouch: () => touch.visible,
+  });
+  document.body.append(birdPanel.element);
+  let hadBird: BirdView['has'] | undefined;
+  /** The room has said something new of the bird. One that has just become theirs is given a name. */
+  const birdChanged = (): void => {
+    const { has, out = false, name } = birds.bird ?? {};
+    touch.setBird(out);
+    birdPanel.refresh();
+    bagPanel.refresh();
+    if (hadBird === 'lent' && has === 'own' && !name) namesDue = true;
+    hadBird = has;
+  };
+  /** Its panel is to open, once whoever gave it has said what they had to say. */
+  let namesDue = false;
   const bagPanel = new BagPanel({
     traps: trapBook,
     askTrap: (request) => link.askTrap(request),
@@ -2262,6 +2322,14 @@ async function start(): Promise<void> {
       return winch && freeHooks(WINCHES, winch, trapBook.all);
     },
     trap: (id) => trapPortraits.get(id),
+    bird: {
+      view: () => birds.bird,
+      picture: birdPicture,
+      open: () => {
+        bagPanel.close();
+        birdPanel.open();
+      },
+    },
     request: (request) => link.askBag(request),
     show: (itemId) => {
       bagPanel.close();
@@ -3366,6 +3434,7 @@ async function start(): Promise<void> {
       chartPanel,
       benchPanel,
       trapDesk.panel,
+      birdPanel,
       altarDesk.panel,
       ...ember.panels,
       works.hands,
@@ -3396,6 +3465,7 @@ async function start(): Promise<void> {
       whisperPanel,
       benchPanel,
       trapDesk.panel,
+      birdPanel,
       altarDesk.panel,
       ...ember.panels,
       works.hands,
@@ -4280,6 +4350,8 @@ async function start(): Promise<void> {
     seaFinds.clear();
     buoys.clear();
     trapDesk.left();
+    birds.forget();
+    birdChanged();
     midway.left();
     ember.left();
     frost?.left();
@@ -4448,6 +4520,7 @@ async function start(): Promise<void> {
     hazard: (message) => hazardDesk.receive(message),
     year: (message) => quarterholm.hear(message),
     net: (message) => trapDesk.hearNet(message),
+    bird: (message) => birds.hear(message),
     lightSeen: (id, light) => {
       driftingLight.apply(id, light);
       // Whoever walks about there hears of it. One that lay there as they joined is not news.
@@ -4915,6 +4988,26 @@ async function start(): Promise<void> {
     }
   };
 
+  /** What the bird put down before the player: held up, and told as a catch is. */
+  const showBrought = (fish: CaughtFish): void => {
+    const species = FISH.find(({ id }) => id === fish.fishId);
+    if (!species) return;
+    const design = designOf(species);
+    const variant = variantOf(fish);
+    sound.play('reveal');
+    holdUp(new FishModel(design, variant, true));
+    markSpecial(design.id, variant);
+    const reveal = (): void => {
+      showCard(design, variant, [...catchLines(fish), ...bagLine()], catchStamp(fish));
+      if (catchStamp(fish)) setTimeout(() => stampCard(fish.tier), STAMP_LANDS_MS);
+      if (levelDue) markLevel();
+      if (fish.pageDone) markPage(species.area);
+      markEarned();
+    };
+    if (isSpecial(variant)) cardDue = { after: CARD_WAITS, reveal };
+    else reveal();
+  };
+
   /** Where a line thrown at a great boss goes, while one is out, and what it is fast to. */
   let bossCast: { x: number; z: number } | undefined;
   const bossHook = new THREE.Vector3();
@@ -5128,6 +5221,7 @@ async function start(): Promise<void> {
       questThings,
       benchPanel,
       traps: trapDesk,
+      birds,
       altar: altarDesk,
       grotto,
       insides,
@@ -5232,6 +5326,19 @@ async function start(): Promise<void> {
   };
 
   const toCamera = new THREE.Vector3();
+  const perchPoint = new THREE.Vector3();
+  /** Where a player's bird sits: at the stern of their own boat, or on their shoulder. */
+  const perchOf = (
+    who: Character,
+    id: string | undefined,
+    aboard: string | undefined,
+    way: number,
+  ): Perch => {
+    const stern = id !== undefined && aboard === id ? boats.sternOf(id, perchPoint) : undefined;
+    if (stern === undefined) who.shoulderAt(perchPoint);
+    const { x, y, z } = perchPoint;
+    return { x, y, z, facing: stern ?? way };
+  };
   /** Where the player's body is, which on a seat is not where they stood. */
   const bodyPoint = new THREE.Vector3();
   const friendTarget = new THREE.Vector3();
@@ -5335,7 +5442,11 @@ async function start(): Promise<void> {
     // Walking or sailing off puts a catch's card away. A brush of the stick does not.
     movedWithCard = card.visible && push > 0 ? movedWithCard + delta : 0;
     if (movedWithCard >= CARD_CLOSES_AFTER) closeCard();
-    const wantsToMove = push > 0;
+    // With the bird out over the water, what would walk them turns them.
+    const steersBird =
+      birds.isAiming && move.length() > 0.25 ? { x: move.x, z: move.z } : undefined;
+    if (birds.isAiming) move.set(0, 0, 0);
+    const wantsToMove = push > 0 && !birds.isAiming;
 
     // --- Casting and reeling ---
     const down = !panelOpen && (keys.isHeld('Space') || actionPointers.size > 0);
@@ -5371,6 +5482,8 @@ async function start(): Promise<void> {
       // Where it is up, every line is thrown at it.
       if (loop.stage !== 'idle' && loop.stage !== 'returning') loop.walk();
       if ((actionHeld || tapped) && !actionWasHeld && character.action === 'free') bossShow.press();
+    } else if (birds.isAiming || birds.isOut) {
+      // The next press of anything calls the bird up, and none is a cast.
     } else if (playtest?.isOn || placeTest?.isOn) {
       // Every press is for the line, or for holding on: the test sees to it.
     } else if (glass.on) {
@@ -5401,6 +5514,9 @@ async function start(): Promise<void> {
       loop.press();
       loop.release();
     }
+    const birdHeld = !panelOpen && keys.isHeld('KeyB') && !shiftHeld;
+    const pressedNow =
+      ((actionHeld || tapped) && !actionWasHeld) || (!panelOpen && keys.wasPressed('KeyB'));
     actionWasHeld = actionHeld;
     // Walking away calls a cast off and brings the line in, but not with a fish on.
     if (wantsToMove) {
@@ -5560,6 +5676,15 @@ async function start(): Promise<void> {
         box.top + (0.5 - markPoint.y * 0.5) * box.height,
         over !== undefined && isLava(line.bobberPosition.x, line.bobberPosition.z),
       );
+    } else if (birds.shine) {
+      const { x, y, z, since } = birds.shine;
+      const box = pipeline.canvas.getBoundingClientRect();
+      markPoint.set(x, y, z).project(rig.camera);
+      hud.showHookNow(
+        since,
+        box.left + (markPoint.x * 0.5 + 0.5) * box.width,
+        box.top + (0.5 - markPoint.y * 0.5) * box.height,
+      );
     } else {
       hud.hideHookNow();
     }
@@ -5668,6 +5793,50 @@ async function start(): Promise<void> {
       player.position.copy(hopTo);
     }
     hop.apply(player.position, delta);
+    // --- The diving bird ---
+    const faced = birds.update({
+      seconds,
+      delta,
+      camera: rig.camera,
+      perMetre: rig.pixelsPerMetre,
+      player: player.position,
+      facing,
+      perch: perchOf(character, link.id, crew.aboard?.ownerId, facing),
+      held: birdHeld,
+      pressed: pressedNow,
+      steer: steersBird,
+      isFree:
+        island !== undefined &&
+        !panelOpen &&
+        !inHall &&
+        !rocking &&
+        !hop.going &&
+        !glass.on &&
+        !crew.atHelm &&
+        loop.stage === 'idle' &&
+        character.action === 'free' &&
+        !bossShow?.isFighting &&
+        !hunts?.isReeling &&
+        !playtest?.isOn &&
+        !placeTest?.isOn,
+      isStorm: island?.weather === 'storm',
+      others: others.keepers.map((one) => ({
+        id: one.id,
+        plumage: one.plumage,
+        perch: perchOf(one.character, one.id, one.aboard, one.character.root.rotation.y),
+        visible: one.character.root.visible,
+      })),
+    });
+    if (faced !== facing) {
+      if (crew.aboard) crew.aboard.facing += faced - facing;
+      facing = faced;
+      player.rotation.y = faced;
+    }
+    if (namesDue && !panelOpen && !card.visible) {
+      namesDue = false;
+      shutPanels();
+      birdPanel.open();
+    }
     if (crew.aboard && link.available && seconds - moveSentAt >= MOVE_EVERY) {
       crew.report();
       const { ownerId, x, z, facing: way } = crew.aboard;
@@ -6171,7 +6340,7 @@ async function start(): Promise<void> {
     }
 
     // --- Single effects, for comparing ---
-    if (keys.wasPressed('KeyB')) {
+    if (keys.wasPressed('KeyB') && shifted) {
       const next = GLOWS[(GLOWS.indexOf(pipeline.glow) + 1) % GLOWS.length] ?? 'soft';
       if (next !== 'off') glowStyle = next;
       pipeline.setEffects(next, pipeline.shafts);
@@ -6203,6 +6372,8 @@ async function start(): Promise<void> {
     const huntHere = huntUse && { ...huntUse, away: -1 };
     const usable =
       island !== undefined &&
+      !birds.isAiming &&
+      !birds.isOut &&
       !panelOpen &&
       !loop.busy &&
       !hunts?.isReeling &&

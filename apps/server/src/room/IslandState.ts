@@ -57,6 +57,8 @@ export const PlayerState = schema(
     /** The net over their stern, by its id, or empty; and whether it is in the water behind them. */
     net: t.string().default(''),
     towing: t.boolean().default(false),
+    /** The plumage of the diving bird that is with them, by its id, or empty. */
+    bird: t.string().default(''),
     /** On the lamplighter's round, with a flame on a pole in place of the rod. */
     flame: t.boolean().default(false),
     /** At a bite: the splash size, 1 to 3, and how the bobber moves. */
