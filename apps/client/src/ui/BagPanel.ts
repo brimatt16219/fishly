@@ -28,6 +28,7 @@ import {
   type Relic,
   RODS,
   type Rod,
+  type RodKept,
   type RodShop,
   type SafeGear,
   SHOPS,
@@ -56,6 +57,7 @@ import {
   MOST_BAIT,
   type NetRequest,
   fishName as nameOf,
+  rodGrowth,
   sellable,
   type TrapRequest,
   type TrapView,
@@ -108,6 +110,7 @@ import { darkIcon, gearIcon } from './gearIcons';
 import { coins, type ListPage, ListPanel, ofThing, pictureScale, type Row } from './ListPanel';
 import { comesFrom } from './pouchWords';
 import { rate } from './rarity';
+import { keptWords, mealWords, nextMeal } from './rodAbility';
 import type { Cell, Quick } from './ThingGrid';
 import type { TabPicture } from './tabPictures';
 import { trapLines, trapName } from './trapWords';
@@ -198,6 +201,9 @@ export interface BagPanelOptions {
   equip: (rodId: string) => void;
   /** The rod in hand. */
   rodInUse: () => string | undefined;
+  /** What the rod in hand remembers, if it does, and giving it a fish to eat. */
+  rodKept: () => RodKept | undefined;
+  feedRod: (itemId: string) => void;
   /** The player's level, which some baits and the charm slots wait for. */
   level: () => number;
   /** What the player has caught, to show how near each thing is to being earned. */
@@ -870,11 +876,28 @@ export class BagPanel extends ListPanel {
     if (bag.rods.includes(rod.id)) {
       const use = (): void => this.options.equip(rod.id);
       const inUse = this.options.rodInUse() === rod.id;
+      const kept = inUse ? this.options.rodKept() : undefined;
+      const buttons = [this.useButton(rod.name, inUse, use)];
+      const eats = kept && rod.gives?.grows?.coat;
+      const hungry = eats && rodGrowth(rod.gives ?? {}, kept.meals).next !== undefined;
+      const meal = nextMeal(rod.gives, kept, bag.fish);
+      if (hungry) {
+        const feed = this.button('Feed', () => {
+          if (meal) this.options.feedRod(meal.id);
+        });
+        feed.disabled = !meal;
+        feed.setAttribute('aria-label', `Feed the ${rod.name}`);
+        buttons.push(feed);
+      }
       return {
         key,
         name: rod.name,
-        details: does,
-        buttons: [this.useButton(rod.name, inUse, use)],
+        details: [
+          ...(hungry ? [mealWords(meal, eats)] : []),
+          ...(kept ? keptWords(rod, kept) : []),
+          ...does,
+        ],
+        buttons,
         cell: {
           ...art,
           ...this.ownFoot(shortWeight(rod.stats.strength * 1000)),

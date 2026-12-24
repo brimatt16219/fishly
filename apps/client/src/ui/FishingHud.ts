@@ -5,6 +5,7 @@ import { blank, fill, overlay, paint, type Sprite, stamp } from './pixelArt';
 import { drawText, measureText } from './pixelFont';
 import { markOf, RAINBOW, RARITY_COLORS } from './rarity';
 import { BarDress, dressed, inksOf, PLAIN_INKS, REEL_PALETTE, weaveOver } from './reelDress';
+import { type BeatMark, drawBeat, PIPS_TALL, type Pips, withPips } from './rodAbility';
 
 // Sizes in interface pixels.
 /** The reel bar is at most this wide, and never wider than the screen allows. */
@@ -74,6 +75,10 @@ export interface ReelPicture {
   held?: boolean;
   /** With a rod that freezes: how much of the marker is under frost, from 0 to 1. */
   frost?: number;
+  /** With a rod that has a beat: the marks that close in on the fish. */
+  beat?: BeatMark;
+  /** What the rod counts, in a row under the bar. */
+  pips?: Pips;
 }
 
 /** The reel bar, in its own pixels: a progress meter over the track. `inks`: as the rod in hand colours it. */
@@ -106,6 +111,10 @@ export function drawReel(width: number, picture: ReelPicture, inks = PLAIN_INKS)
   const centre = 2 + Math.round(Math.min(1, Math.max(0, picture.fish)) * (room - 1));
   const fishLeft = Math.min(Math.max(centre - Math.floor(fishWide / 2), 2), 2 + room - fishWide);
   const fishTop = top + Math.floor((TRACK_HEIGHT - fish.height) / 2);
+  if (picture.beat) {
+    const track = { left: 2, right: 2 + room, top: top + 2, height: TRACK_HEIGHT - 4 };
+    drawBeat(sprite, picture.beat, { left: fishLeft, width: fishWide }, track);
+  }
   if (picture.struck) {
     fill(sprite, fishLeft - 1, fishTop - 1, fishWide + 2, fish.height + 2, CREAM);
     fill(sprite, fishLeft, fishTop, fishWide, fish.height, picture.inside ? lit : track);
@@ -358,12 +367,17 @@ export class FishingHud {
       picture.struck === true,
       picture.held === true,
       Math.ceil((picture.frost ?? 0) * TRACK_HEIGHT),
+      picture.beat ? `${picture.beat.apart}${picture.beat.isNow}` : '',
+      picture.pips ? `${picture.pips.lit}/${picture.pips.of}` : '',
     ].join(' ');
     this.show(key, () => {
       const core = drawReel(width, picture, inksOf(bar));
-      return bar ? dressed(core, bar, crest) : core;
+      const whole = bar ? dressed(core, bar, crest) : core;
+      return picture.pips ? withPips(whole, picture.pips) : whole;
     });
-    this.dress.hang(this.element, this.pixel, this.devicePixelRatio);
+    // The row lies under where the bar ends, so that the bar stays in its place.
+    const under = picture.pips ? PIPS_TALL : 0;
+    this.dress.hang(this.element, this.pixel, this.devicePixelRatio, under);
   }
 
   hide(): void {

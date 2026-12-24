@@ -81,6 +81,7 @@ export const WAITS_FOR_TRADE: Readonly<Record<keyof typeof ROOM, boolean>> = {
   crews: true,
   finds: true,
   shrine: true,
+  rods: true,
   // Making takes parts, a trap gives fish and takes bait, and a net comes in full.
   bench: true,
   trap: true,

@@ -93,6 +93,8 @@ export interface Deeds {
   level?: number;
   /** Buried chests dug up. */
   chests?: number;
+  /** Fish that got away from them in the fight. */
+  lost?: number;
   /** Weekly cards filled. */
   cards?: number;
   /** Quests finished, by id. */
@@ -170,6 +172,8 @@ export function earnProgress(
       return out(new Set(records.flatMap((record) => record.coats)).size, earn.coats);
     case 'chests':
       return out(deeds.chests ?? 0, earn.chests);
+    case 'lost':
+      return out(deeds.lost ?? 0, earn.fish);
     // Handed over by the workbench, the stalls and the week, never by the book.
     case 'made':
     case 'blown':

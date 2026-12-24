@@ -1,3 +1,4 @@
+import { CRADLERAIL, HUNDREDHEAT } from './rodAbilities.ts';
 import type { Bobber, Charm, Decor, Rod } from './types.ts';
 
 /**
@@ -58,7 +59,7 @@ export const CALDERA_RODS: readonly Rod[] = [
     stats: { lure: 64, luck: 185, control: 30, calm: 31, strength: 20_000 },
     // Without it the Moonrake, for a third of the price, would bring more coins.
     coat: { id: 'quenched', chance: 0.12 },
-    gives: { nap: 1.5 },
+    gives: { nap: 1.5, ...CRADLERAIL },
     heatproof: true,
     effect: { kind: 'embers', colors: [0xfff8e2, 0xf2c14e, 0x7f78d8], rate: 1.8, burst: 13 },
   },
@@ -73,7 +74,7 @@ export const CALDERA_RODS: readonly Rod[] = [
     needs: { by: 'page', area: 'emberjaw-caldera', share: 0.5 },
     stats: { lure: 70, luck: 215, control: 32, calm: 32, strength: 60_000 },
     coat: { id: 'quenched', chance: 0.2 },
-    gives: { heavier: 1.3 },
+    gives: { heavier: 1.3, ...HUNDREDHEAT },
     heatproof: true,
     effect: {
       kind: 'embers',

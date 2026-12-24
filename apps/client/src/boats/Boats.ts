@@ -1,6 +1,8 @@
-import { BOATS, type Boat } from '@fishly/content';
+import { BOAT_WAKES, BOATS, type Boat } from '@fishly/content';
 import { deckHeight, oneTurn, type Pose, readHitch, toBoat, toSea } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
+import type { AuraHolder, GearAuras } from '../effects/auras/GearAuras';
+import { boatAura } from '../effects/auras/wearing';
 import { CrestFlag } from '../guild/crestThings';
 import { flagDesign } from '../guild/crewFlag';
 import type { ModelLibrary } from '../models/ModelLibrary';
@@ -36,6 +38,8 @@ export interface BoatsWorld {
   models: ModelLibrary;
   ripple(x: number, z: number): void;
   splash(x: number, z: number, droplets: number, power: number): void;
+  /** Where what goes about the grander boats is drawn. */
+  gearAuras?: GearAuras;
 }
 
 /** Seconds a boat takes to come round to where it is tied up beside a carrier. */
@@ -85,6 +89,8 @@ class Afloat {
   private flown = '';
   /** The net over its stern or behind it, if its owner has one on. */
   private net: { id: string; drawn: SternNet } | undefined;
+  /** What goes about it, for the grander ones. */
+  aura: AuraHolder | undefined;
   private set: THREE.Object3D | undefined;
   private furled: THREE.Object3D | undefined;
 
@@ -204,6 +210,7 @@ export class Boats {
       Object.assign(afloat.at, { x: view.x, z: view.z, facing: view.facing });
       this.boats.set(ownerId, afloat);
       this.group.add(afloat.root);
+      afloat.aura = boatAura(this.world.gearAuras, boat, afloat.root);
       if (this.seenThrough === ownerId && !boat.ghost) this.cut.apply(afloat.root, true);
     }
     const { x, z, facing } = view;
@@ -234,6 +241,7 @@ export class Boats {
     const afloat = this.boats.get(ownerId);
     if (!afloat) return;
     this.group.remove(afloat.root);
+    if (afloat.aura) this.world.gearAuras?.letGo(afloat.aura);
     this.boats.delete(ownerId);
     this.world.splash(afloat.at.x, afloat.at.z, 12, 1.2);
     this.world.ripple(afloat.at.x, afloat.at.z);
@@ -484,15 +492,17 @@ export class Boats {
     if (afloat.sinceFoam < FOAM_EVERY) return;
     afloat.sinceFoam %= FOAM_EVERY;
     const hard = Math.min(1, speed / 9);
+    const colors = BOAT_WAKES[boat.id];
     const cos = Math.cos(at.facing);
     const sin = Math.sin(at.facing);
     for (const side of [-1, 1]) {
       const bow = toSea(at, side * boat.beam * 0.24, boat.length * 0.34);
       const out = side * (0.6 + speed * 0.16);
-      this.wake.add(bow.x, bow.z, cos * out, -sin * out, 0.4, 0.9 + hard * 0.5, 1.2 + hard * 0.8);
+      const life = 1.2 + hard * 0.8;
+      this.wake.add(bow.x, bow.z, cos * out, -sin * out, 0.4, 0.9 + hard * 0.5, life, colors);
       const spread = side * boat.beam * (0.12 + Math.random() * 0.16);
       const stern = toSea(at, spread, -boat.length * 0.47);
-      this.wake.add(stern.x, stern.z, 0, 0, 0.6, 1 + hard * 0.8, 1.4 + hard * 1.4);
+      this.wake.add(stern.x, stern.z, 0, 0, 0.6, 1 + hard * 0.8, 1.4 + hard * 1.4, colors);
     }
   }
 

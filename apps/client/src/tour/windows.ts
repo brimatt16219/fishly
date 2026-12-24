@@ -159,7 +159,10 @@ export function makeWindows(player: MadeUp): Opening[] {
       request: nothing,
       show: nothing,
       equip: nothing,
-      rodInUse: () => bag.rods[0],
+      // The one that eats, for it has the most to say of itself and two buttons.
+      rodInUse: () => bag.rods.find((id) => id === 'reefheart-rod') ?? bag.rods[0],
+      rodKept: () => ({ hearts: 2, falls: 1, meals: 4, turns: 2 }),
+      feedRod: () => {},
       level: () => level,
       book: () => book,
       fish: (_species, _variant, isBig) =>

@@ -481,6 +481,9 @@ function checkEarn(entry: Entry, earn: Earn, content: Content): void {
         entry.fail('earn.chests must be the chest its prize is certain by.');
       }
       break;
+    case 'lost':
+      entry.whole('earn.fish', earn.fish, 1, 1000);
+      break;
     case 'cards':
       entry.whole('earn.cards', earn.cards, 1, 500);
       break;

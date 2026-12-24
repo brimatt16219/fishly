@@ -1,4 +1,4 @@
-import type { CastRules, OutlineId, RarityId } from '@fishly/content';
+import type { CastRules, OutlineId, RarityId, RodKept } from '@fishly/content';
 import {
   type CaughtFish,
   type ClientMessage,
@@ -77,6 +77,10 @@ export interface FishingEvents {
   note: (text: string) => void;
   /** The bobber comes down beside a fish that swims by, and one turns to it. */
   beside?: (kind: OutlineId) => void;
+  /** The rod in hand remembers something else now. */
+  kept?: (kept: RodKept) => void;
+  /** A heart was spent, and the fish is still on. */
+  saved?: (left: number) => void;
   /** The rod in hand or the player's standing changed. */
   standing: (rodId: string | undefined, standing: Standing | undefined) => void;
 }
@@ -90,6 +94,8 @@ export interface Reel {
   inTheAir: boolean;
   /** Something holds the fish still. */
   held: boolean;
+  /** The second button went down since the last step. */
+  beaten?: boolean;
   /** The step on which the rod last pulled at the fish, if it has. */
   struckAt?: number;
 }
@@ -124,6 +130,8 @@ export class FishingLoop {
   /** The id of the water the bobber is in. */
   habitat: string | undefined;
   rodId: string | undefined;
+  /** What the rod in hand remembers, if it is one that does. */
+  kept: RodKept | undefined;
   /** Seconds spent in the current stage. */
   sinceStage = 0;
 
@@ -175,6 +183,11 @@ export class FishingLoop {
       this.send({ type: 'hook' });
       this.enter('hooking');
     }
+  }
+
+  /** The second button went down: with a rod that has a beat it counts, and with any other it is nothing. */
+  beat(): void {
+    if (this.stage === 'fighting' && this.reel?.setup.beat) this.reel.beaten = true;
   }
 
   /** The button came up. */
@@ -253,8 +266,14 @@ export class FishingLoop {
         this.rodId = message.rodId;
         this.events.standing(message.rodId, message.standing);
         break;
+      case 'kept':
+        if (message.rodId !== this.rodId) break;
+        this.kept = message.kept;
+        this.events.kept?.(message.kept);
+        break;
       case 'equipped':
         this.rodId = message.rodId;
+        this.kept = undefined;
         this.events.standing(message.rodId, undefined);
         break;
       case 'standing':
@@ -264,6 +283,9 @@ export class FishingLoop {
         this.habitat = message.habitat;
         if (message.shoal) this.events.note('You cast into the shoal. Fish bite sooner here.');
         if (message.light) this.events.note('You cast into the light. Fish bite sooner here.');
+        if (message.left) {
+          this.events.note('You cast into what somebody left here. Fish bite sooner.');
+        }
         if (message.seen) this.events.beside?.(message.seen);
         break;
       case 'refused':
@@ -379,7 +401,16 @@ export class FishingLoop {
         this.toldHeld = this.holding;
         this.send({ type: 'input', step: reel.state.step });
       }
-      stepReel(reel.state, reel.setup, fish, this.holding);
+      const { beaten = false } = reel;
+      reel.beaten = false;
+      if (beaten) this.send({ type: 'beat', step: reel.state.step });
+      const { hearts, step } = reel.state;
+      stepReel(reel.state, reel.setup, fish, this.holding, beaten);
+      if (reel.state.pulledAt === step) {
+        reel.struckAt = reel.state.step;
+        this.events.struck?.(true);
+      }
+      if (reel.state.hearts < hearts) this.events.saved?.(reel.state.hearts);
       reel.fish = markOf(fish);
       reel.inTheAir = isInTheAir(fish);
       reel.held = isHeld(fish);

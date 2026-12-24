@@ -7,6 +7,7 @@ import { EMBER_RODS } from './places/emberQuests.ts';
 import { NEAR_RODS } from './places/nearQuests.ts';
 import { QUARTERHOLM_RODS } from './places/quarterholmGives.ts';
 import { TRADE_RODS } from './places/tradeQuests.ts';
+import { ALL_THUMBS, GULLWAKE, MANYHANDS, MOONRAKE, MOTHWING, REEFHEART } from './rodAbilities.ts';
 import type { Rod } from './types.ts';
 
 /**
@@ -113,6 +114,7 @@ export const RODS: readonly Rod[] = [
     needs: { by: 'page', area: 'coral-steps', share: 0.5 },
     stats: { lure: 42, luck: 60, control: 20, calm: 20, strength: 2500 },
     coat: { id: 'reefgrown', chance: 0.2 },
+    gives: REEFHEART,
     effect: { kind: 'bubbles', colors: [0xffd9a0, 0xff8f86, 0x6fd3d6], rate: 1.6, burst: 10 },
   },
   {
@@ -171,6 +173,7 @@ export const RODS: readonly Rod[] = [
     needs: { by: 'page', area: 'mistmere-fen', share: 0.5 },
     stats: { lure: 56, luck: 130, control: 28, calm: 28, strength: 8000 },
     coat: { id: 'bogwrapped', chance: 0.16 },
+    gives: MOONRAKE,
     effect: { kind: 'embers', colors: [0xffffff, 0xcfe4ff, 0xa58ae8], rate: 2.2, burst: 13 },
   },
   {
@@ -184,6 +187,7 @@ export const RODS: readonly Rod[] = [
     worth: 75_000,
     level: 40,
     stats: { lure: 60, luck: 62, control: 30, calm: 30, strength: 4_000 },
+    gives: MANYHANDS,
   },
   // The prize of the long riddle (`a-step-down` in quests.ts): the quickest to a
   // bite of all that are this strong, and no steadier than most.
@@ -210,7 +214,7 @@ export const RODS: readonly Rod[] = [
     worth: 13_000,
     level: 15,
     stats: { lure: 26, luck: 40, control: 12, calm: 10, strength: 700 },
-    gives: { bait: { kept: 0.3, stronger: 1.3 } },
+    gives: { bait: { kept: 0.3, stronger: 1.3 }, ...MOTHWING },
     effect: { kind: 'petals', colors: [0xfffaf0, 0xcfe4ff, 0x7f78d8], rate: 0.9, burst: 8 },
   },
   // For the swift time through the Whistling Arches (`before-the-echo`): nothing much on a
@@ -280,9 +284,10 @@ export const RODS: readonly Rod[] = [
     worth: 18_000,
     level: 33,
     stats: { lure: 32, luck: 38, control: 12, calm: 12, strength: 4_000 },
-    gives: { shoal: 0.4 },
+    gives: { shoal: 0.4, ...GULLWAKE },
     effect: { kind: 'drip', colors: [0xffffff, 0xa9bcc8, 0x4f84a8], rate: 0.8 },
   },
+  ALL_THUMBS,
   ...(FEN_OPEN ? FEN_RODS : []),
   ...NEAR_RODS,
   ...BELLOWS_RODS,

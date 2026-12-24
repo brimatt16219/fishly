@@ -396,6 +396,13 @@ Scaling is whole-number nearest-neighbour with the sub-pixel shift from section 
 - **No shadow.** It is too thin for one to be worth drawing.
 - **Sparks from gear** (`apps/client/src/effects/GearEffects.ts`) use the same pool of 160 sparks. A rod or bobber gives off at most four a second and sixteen at a bite, and lower quality throws fewer. Other players' are thrown only while they are on the screen.
 
+**Auras of gear (task 5.91).** `apps/client/src/effects/auras` draws what goes about rods, boats and clothes (`packages/content/src/gearAuras.ts`), at most 420 pictures in one instanced draw.
+
+- **Everything follows from the step of a clock** (`motes.ts`), 12 a second, with nothing kept in between. The world and the small pictures in the bag (`picture.ts`) therefore draw the same thing, and `keepMoving` has any canvas that shows such a picture move until it leaves the page.
+- **Two colours a picture.** The strip holds which pixel is which; each picture brings its own two. Pixels, thinning and glow are as for sparks, at 0.35 strength.
+- **It moves with its thing in every frame,** unlike a spark, and only its own going round is on twos.
+- **What it costs:** twenty people with the Slowfrost Rod and the Ray wings come to 214 pictures on high, 122 on medium and 103 on low, 0.13 ms of the processor in a frame, and no difference that `measure` can tell from its own noise (6.3 ms without and 6.4 ms with them on high, 2026-12-24, on the owner's computer).
+
 **The feel layer (task 2.1).** `apps/client/src/feel/Feel.ts` is one place for a moment's freeze, shake and flash. A freeze stops what is drawn from moving (the character, splashes and sparks), never the fishing, the reel or the clock. A shake moves the camera by whole game pixels only, 24 times a second, settling to nothing (`CameraRig.nudge`). A flash is a page element that steps through two levels of light in a quarter of a second. Every reveal freezes for 0.07 s and jolts one pixel; a new level adds a gold flash and a two-pixel shake. A player who chose the steady bite mark gets no flash or shake. The interface's own motion is CSS with `steps()` and whole-pixel moves only, and none of it plays for a player whose device asks for reduced motion.
 
 ### Game feel
