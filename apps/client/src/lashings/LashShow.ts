@@ -3,12 +3,12 @@ import { uniform } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import type { LashEffect } from '../audio/lashRecipes';
 import { Gulls } from '../dawdler/Gulls';
-import { bayerThreshold } from '../effects/dither';
 import type { Sparks } from '../effects/Sparks';
 import { levelOf, ON_WATER } from '../hunts/glow';
 import { Steam } from '../isles/Steam';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import { PALETTE, type Paint } from '../models/palette';
+import { opensRound } from '../render/giveWay';
 import { glows } from '../render/glow';
 import { underwaterLight } from './light';
 import { lashingsShare } from './look';
@@ -54,8 +54,8 @@ const DRAWN_WITHIN = 170;
 /** Heard and dripped on within this. */
 const NEAR = 46;
 const RADIANS = Math.PI / 180;
-/** How much of her is left while somebody is behind her: a scatter of pixels, so that one still knows she is there. */
-const THIN = 0.26;
+/** How wide she opens round whoever walks behind her, in metres. */
+const OPEN = 5.2;
 
 /** Seconds from one window to the next. */
 const CANDLE_STAYS = 7;
@@ -79,7 +79,7 @@ export class LashShow {
   private readonly candle: THREE.Mesh;
   /** One behind every window, for whoever has paid what was owed. */
   private readonly lit = new THREE.Group();
-  private readonly there = levelOf(1);
+  private readonly opened = levelOf(0);
   private readonly shine = levelOf(0);
   private readonly time = levelOf(0);
   private readonly smoke = new Steam(34, 0xb9b2aa);
@@ -127,6 +127,7 @@ export class LashShow {
     const material = new THREE.MeshBasicNodeMaterial();
     material.colorNode = this.flame;
     glows(material, this.flame.mul(this.pale.mul(0.8)) as unknown as THREE.Node<'vec3'>);
+    opensRound(material, this.opened as unknown as THREE.Node<'float'>);
     this.candle = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.5, 0.36), material);
     this.ship.add(this.candle);
     for (const [z, y, x] of WINDOWS) {
@@ -150,7 +151,7 @@ export class LashShow {
     const { group } = this.models.place(
       PIECES.map(([model, variant = 0]) => ({ model, variant, x: 0, y: HUNG.y - HUNG.from, z: 0 })),
     );
-    // Materials of her own, so that she can be thinned out before whoever walks behind her.
+    // Materials of her own, so that she can open before whoever walks behind her.
     const own = new Map<THREE.Material, THREE.Material>();
     group.traverse((part) => {
       if (!(part instanceof THREE.Mesh)) return;
@@ -158,7 +159,7 @@ export class LashShow {
       let mine = own.get(shared) as THREE.NodeMaterial | undefined;
       if (!mine) {
         mine = shared.clone() as THREE.NodeMaterial;
-        mine.maskNode = this.there.greaterThan(bayerThreshold().mul(0.98).add(0.01));
+        opensRound(mine, this.opened as unknown as THREE.Node<'float'>);
         own.set(shared, mine);
       }
       part.material = mine;
@@ -193,7 +194,7 @@ export class LashShow {
     const wide = 0.006 + wind * 0.012;
     this.ship.rotation.z = step(Math.sin(seconds * 0.42)) * wide;
     this.ship.rotation.x = step(Math.sin(seconds * 0.31 + 1)) * wide * 0.5;
-    this.thin(frame);
+    this.open(frame);
 
     this.shine.value = dark * (0.86 + 0.14 * Math.sin(seconds * 0.7));
     this.pale.value = dark * (0.62 + 0.12 * Math.sin(seconds * 0.43 + 2));
@@ -214,8 +215,8 @@ export class LashShow {
     }
   }
 
-  /** How much of her is there: thinned while she is between the camera and the player. */
-  private thin({ camera, player, delta }: LashFrame): void {
+  /** How wide she is open: while she is between the camera and the player, and not otherwise. */
+  private open({ camera, player, delta }: LashFrame): void {
     camera.getWorldDirection(this.aim).negate();
     const { x: dx, y: dy, z: dz } = this.aim;
     const [sin, cos] = [Math.sin(HUNG.turn * RADIANS), Math.cos(HUNG.turn * RADIANS)];
@@ -229,9 +230,9 @@ export class LashShow {
       const across = x * cos - z * sin;
       hides = Math.abs(long) < HUNG.half.long && Math.abs(across) < HUNG.half.wide;
     }
-    const aim = hides ? THIN : 1;
-    const step = delta * 2.4;
-    this.there.value += Math.max(-step, Math.min(step, aim - this.there.value));
+    const aim = hides ? OPEN : 0;
+    const step = delta * OPEN * 2.4;
+    this.opened.value += Math.max(-step, Math.min(step, aim - this.opened.value));
   }
 
   /** The candle goes along the row, waits at a window, and goes on. */

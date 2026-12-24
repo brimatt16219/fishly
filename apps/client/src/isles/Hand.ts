@@ -38,7 +38,7 @@ const radians = (degrees: number): number => (degrees * Math.PI) / 180;
 export class Hand implements IsleShow {
   readonly group = new THREE.Group();
   readonly place: string;
-  private readonly veil = new Veil(1.5, 2.8);
+  private readonly veil = new Veil(2);
   private readonly fingers: { joints: THREE.Group[]; kind: keyof typeof BENDS; order: number }[];
   private share = -1;
   private wasMoving: boolean | undefined;
