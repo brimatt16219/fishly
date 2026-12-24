@@ -1114,11 +1114,11 @@ export const QUESTS: readonly Quest[] = [
   ...NOTICING_QUESTS,
   // Before the tales that are told only to whoever has passed one.
   ...TRIALS,
+  ...TOWN_TALES,
   ...TOWN_ERRANDS,
   ...FAR_TOWN_ERRANDS,
   ...LOOKOUT_QUESTS,
   ...DEEDS,
-  ...TOWN_TALES,
   ...EXAMS,
 ];
 

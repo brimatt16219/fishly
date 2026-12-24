@@ -560,8 +560,11 @@ export function mattersWith(
   }
   const order = ['tell', 'offer', 'waiting'];
   // Of what they offer, the deed for a rod comes first: whoever comes from its shop has come for that.
+  // Then what goes on from a quest that is done. Somebody brings up only so much at a time.
+  const sooner = ({ opens, needs }: Quest): number =>
+    opens !== undefined ? 0.5 : needs?.quests ? 0.25 : 0;
   const rank = ({ about, quest }: QuestMatter): number =>
-    order.indexOf(about) - (about === 'offer' && quest.opens !== undefined ? 0.5 : 0);
+    order.indexOf(about) - (about === 'offer' ? sooner(quest) : 0);
   return matters.sort((a, b) => rank(a) - rank(b));
 }
 

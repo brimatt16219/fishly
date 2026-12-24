@@ -252,9 +252,9 @@ const ONE_NOTCH: Quest = {
 /** Under the lowest tread of the first stairs, as one stands before it. */
 const TREAD = onCoral(-19, 17);
 /** Where everything that is dropped on the island ends up. */
-const CORNER = { x: -38, z: 22 } as const;
+const CORNER = { x: -43.5, z: 23.4 } as const;
 /** Where Tobias dries what he paints. */
-const DRYING = onCoral(-28.5, 23.9);
+const DRYING = onCoral(-20.7, 23.3);
 
 const rolled = (id: string, x: number, z: number, tells: string) => ({
   id,
@@ -318,8 +318,8 @@ const IT_ROLLS_TO_THE_LEFT: Quest = {
           ),
           rolled(
             'plane',
-            0.5,
-            3.4,
+            0.4,
+            1.9,
             "Corin's plane. It has shaved the beach quite flat for the last three metres.",
           ),
           rolled(
