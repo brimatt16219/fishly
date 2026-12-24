@@ -196,7 +196,30 @@ export class Fleet {
       .sort((a, b) => away(a) - away(b))[0];
   }
 
-  /** Puts a boat out on open water, in place of the one under that id: for the rough tests. */
+  /**
+   * Puts the boat of a player who has come back where it lay as they went, if a
+   * boat may lie there now. In the mist that is only for one that is `lit`; where
+   * another has come to lie at a dock meanwhile, it takes the next berth there.
+   */
+  bringBack(ownerId: string, boat: Boat, at: Pose, now: number, lit: boolean): Afloat | undefined {
+    const misted = mistAt(this.mists, at) !== undefined;
+    if (misted && !lit) return undefined;
+    const there = this.keptOff(boat, at) ?? at;
+    if (Math.hypot(there.x, there.z) > this.sea.reach) return undefined;
+    if (this.sea.clearance(boat, there) < -HULL_SLACK) return undefined;
+    const away = (spot: { x: number; z: number }): number =>
+      Math.hypot(spot.x - there.x, spot.z - there.z);
+    const isTaken = [...this.boats.values()].some(
+      (other) => away(other.at) < (other.boat.length + boat.length) / 3,
+    );
+    const dock = isTaken ? this.docks.find((one) => away(one) < AT_DOCK) : undefined;
+    if (dock) return this.call(ownerId, boat, dock, now);
+    const afloat = this.float(ownerId, boat, there, now);
+    afloat.letIn = misted;
+    return afloat;
+  }
+
+  /** Puts a boat out on open water, in place of the one under that id. */
   float(ownerId: string, boat: Boat, at: Pose, now: number): Afloat {
     const afloat: Afloat = {
       boat,

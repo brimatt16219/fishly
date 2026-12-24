@@ -118,7 +118,12 @@ MODULES = (
     "place_frostspire_more",
     "place_frostspire_folk",
     "place_frostspire_gear",
+    "place_lashings",
+    "place_lashings_folk",
     "weather_gear",
+    "place_swelter",
+    "place_swelter_things",
+    "place_swelter_folk",
 )
 COLLECTION = "Fishly models"
 # Space between models where they stand in the Blender scene, for looking at.
@@ -229,8 +234,16 @@ def _export(path, objects):
     )
 
 
-def build_all(out_dir=OUT_DIR, log=print):
+def build_all(out_dir=OUT_DIR, log=print, only=()):
+    """
+    Builds and writes every model. With `only`, the beginnings of some groups'
+    names, just those are written, and the catalogue keeps all it says of the
+    others: for trying one place while it is made. All are built together, with
+    nothing left out, before the work is done.
+    """
     kit = _load()
+    if only:
+        kit.MODELS[:] = [one for one in kit.MODELS if one.group.startswith(tuple(only))]
     with open(PALETTE_PATH, encoding="utf-8") as file:
         palette = json.load(file)
     materials = _materials(kit)
@@ -288,6 +301,12 @@ def build_all(out_dir=OUT_DIR, log=print):
     for group in groups:
         packs[group] = "{:s}.glb".format(group)
         _export(os.path.join(out_dir, packs[group]), by_group[group])
+
+    if only:
+        with open(os.path.join(out_dir, "catalog.json"), encoding="utf-8") as file:
+            before = json.load(file)
+        packs = {**before["packs"], **packs}
+        entries = [one for one in before["models"] if one["group"] not in groups] + entries
 
     with open(os.path.join(out_dir, "catalog.json"), "w", encoding="utf-8", newline="\n") as file:
         json.dump({"packs": packs, "models": entries}, file, indent=1)

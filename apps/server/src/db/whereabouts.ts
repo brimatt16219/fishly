@@ -1,0 +1,61 @@
+import { and, eq } from 'drizzle-orm';
+import type { Database } from './database.ts';
+import { LostSeat, type SeatKey } from './moving.ts';
+import { players } from './schema.ts';
+
+/**
+ * Where a player was in the sea, so that they are back there after a new
+ * version of the server or a short break (`room/Returning.ts`). It is written
+ * now and then and as they go, with nothing about when or where they were before.
+ */
+export interface Whereabouts {
+  /** When it was so, in milliseconds since 1970. */
+  at: number;
+  x: number;
+  z: number;
+  facing: number;
+  /**
+   * - `foot`: on ground they may come back to.
+   * - `boat`: aboard their own boat, which `boat` tells of.
+   * - `none`: on something that moves, or in the middle of a fight or a trade.
+   */
+  on: 'foot' | 'boat' | 'none';
+  /** On their own feet and no deck, though it may be in the middle of something. */
+  ashore?: true;
+  /** Their own boat, if it lay on the water by itself. */
+  boat?: { id: string; x: number; z: number; facing: number };
+}
+
+const isNumber = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isFinite(value);
+
+/** What the database has of it, if it still makes sense. */
+export function readWhereabouts(value: unknown): Whereabouts | undefined {
+  if (typeof value !== 'object' || value === null) return undefined;
+  const { at, x, z, facing, on, ashore, boat } = value as Record<string, unknown>;
+  if (!isNumber(at) || !isNumber(x) || !isNumber(z) || !isNumber(facing)) return undefined;
+  if (on !== 'foot' && on !== 'boat' && on !== 'none') return undefined;
+  const lay = (boat ?? {}) as Record<string, unknown>;
+  const isBoat =
+    typeof lay.id === 'string' && isNumber(lay.x) && isNumber(lay.z) && isNumber(lay.facing);
+  if (on === 'boat' && !isBoat) return undefined;
+  return {
+    ...{ at, x, z, facing, on },
+    ...(ashore === true && { ashore }),
+    ...(isBoat && { boat: lay as NonNullable<Whereabouts['boat']> }),
+  };
+}
+
+/** Keeps it, for the page that has the player: one small statement. */
+export async function keepWhereabouts(
+  db: Database,
+  { playerId, key }: SeatKey,
+  whereabouts: Whereabouts,
+): Promise<void> {
+  const kept = await db
+    .update(players)
+    .set({ whereabouts })
+    .where(and(eq(players.id, playerId), eq(players.seatKey, key)))
+    .returning({ id: players.id });
+  if (kept.length !== 1) throw new LostSeat(playerId);
+}

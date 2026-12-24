@@ -348,6 +348,22 @@ export class Reach {
     this.told.delete(id);
   }
 
+  /** The oil in the lantern, and how many seconds it still burns. */
+  filled(now: number): { oil: number; lantern: number } {
+    return { oil: this.oil, lantern: Math.max(0, this.litUntil - now) };
+  }
+
+  /** Adds what the sea before this one had in it, or has it burn on as it did there. */
+  add({ oil, lantern }: { oil: number; lantern: number }, now: number): void {
+    this.oil = Math.min(1, this.oil + oil);
+    this.litUntil = Math.max(
+      this.litUntil,
+      now + Math.min(lantern, this.room.rules().lantern.burns),
+    );
+    if (!this.burns(now)) this.litUntil = 0;
+    this.show(now);
+  }
+
   /** For development: fills the lantern, or lights it. */
   fill(share: number, now: number): void {
     this.oil = Math.min(1, Math.max(0, share));

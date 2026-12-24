@@ -139,6 +139,7 @@ export class TestPages {
   endpoint = '';
   private server: GameServer | undefined;
   private readonly pages: Page[] = [];
+  private more: (db: Database) => Partial<Parameters<typeof startGameServer>[0]> = () => ({});
 
   /** `more` gives further settings of the server, once there is a database for them. */
   async open(
@@ -146,13 +147,24 @@ export class TestPages {
   ): Promise<void> {
     this.database = await openDatabase();
     this.store = new PlayerStore(this.database.db);
+    this.more = more;
+    await this.start();
+  }
+
+  private async start(): Promise<void> {
     this.server = await startGameServer({
       port: 0,
       devTools: true,
       store: this.store,
-      ...more(this.database.db),
+      ...this.more(this.database.db),
     });
     this.endpoint = `http://127.0.0.1:${this.server.port}`;
+  }
+
+  /** Stops the server with everybody on it, and starts another on the same database, as a new version does. */
+  async restart(): Promise<void> {
+    await this.server?.close();
+    await this.start();
   }
 
   async close(): Promise<void> {

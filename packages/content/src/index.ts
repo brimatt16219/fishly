@@ -18,6 +18,7 @@ import { GREAT_FISH } from './fish/greatFish.ts';
 import { KETTLE_ROCK_FISH } from './fish/kettleRock.ts';
 import { KITEHOOK_BLUFF_FISH } from './fish/kitehookBluff.ts';
 import { LANTERNQUAY_FISH } from './fish/lanternquay.ts';
+import { LASHINGS_FISH } from './fish/lashings.ts';
 import { LONG_LEGS_FISH } from './fish/longLegs.ts';
 import { LOW_HARBOUR_FISH } from './fish/lowHarbour.ts';
 import { LOW_HOLD_FISH } from './fish/lowHold.ts';
@@ -36,6 +37,7 @@ import { SKYGLASS_FLATS_FISH } from './fish/skyglassFlats.ts';
 import { SLAGWATER_CUT_FISH } from './fish/slagwaterCut.ts';
 import { SNUFFED_LIGHT_FISH } from './fish/snuffedLight.ts';
 import { STOPCLOCK_FISH } from './fish/stopclock.ts';
+import { SWELTER_FISH } from './fish/swelter.ts';
 import { WEIGHHOUSE_FISH } from './fish/weighhouse.ts';
 import { WHISTLING_ARCHES_FISH } from './fish/whistlingArches.ts';
 import { WINDFALL_ORCHARD_FISH } from './fish/windfallOrchard.ts';
@@ -167,6 +169,7 @@ export {
   SUPPER_TALK,
   TOLLS,
 } from './past.ts';
+export { LASHINGS_SHOW } from './places/lashings/show.ts';
 export {
   type IsleDisc,
   type NeckRules,
@@ -192,7 +195,7 @@ export {
   type WhirlRules,
 } from './playtest.ts';
 export { QUARTERS, type QuarterRules } from './quarterholm.ts';
-export { PASSAGES, PUZZLES, QUESTS, REQUESTS } from './quests.ts';
+export { GIVEN_UP, PASSAGES, PUZZLES, QUESTS, REQUESTS } from './quests.ts';
 export { RAFTMARKET, RAFTMARKET_SPOTS } from './raftmarket.ts';
 export { RARITIES } from './rarities.ts';
 export { BENCH, KEY_THINGS, RECIPES } from './recipes.ts';
@@ -208,6 +211,9 @@ export type * from './slagwaterTypes.ts';
 export { SOCIAL } from './social.ts';
 export type * from './socialTypes.ts';
 export { STOPCLOCK } from './stopclock.ts';
+export { SWELTER } from './swelter.ts';
+export { SWELTER_RAIN } from './swelterRain.ts';
+export type * from './swelterTypes.ts';
 export type * from './talkTypes.ts';
 export { NUMBERS, POSES } from './talkTypes.ts';
 export { TOWNSFOLK } from './townsfolk.ts';
@@ -354,6 +360,7 @@ export const FISH: readonly FishSpecies[] = [
   ...MISTMERE_FEN_FISH,
   ...EMBERJAW_CALDERA_FISH,
   ...FROSTSPIRE_REACH_FISH,
+  ...SWELTER_FISH,
   ...ROOM_BELOW_FISH,
   ...SCULLERY_FISH,
   ...MISTMERE_WITHIN_FISH,
@@ -366,6 +373,7 @@ export const FISH: readonly FishSpecies[] = [
   ...LONG_LEGS_FISH,
   ...MOTHWICK_WOOD_FISH,
   ...QUARTERHOLM_FISH,
+  ...LASHINGS_FISH,
   ...WHISTLING_ARCHES_FISH,
   ...DAWDLER_FISH,
   ...DRIZZLE_END_FISH,

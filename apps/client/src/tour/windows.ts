@@ -208,6 +208,7 @@ export function makeWindows(player: MadeUp): Opening[] {
       title: () => undefined,
       wear: nothing,
       followed: nothing,
+      giveUp: nothing,
       level: () => level,
       rods: () => bag.rods,
       askWeek: nothing,

@@ -53,9 +53,12 @@ const VOLUME_LABELS: Record<VolumeName, string> = {
 };
 
 const FLASH_CHOICES: Choice<boolean>[] = [
-  { value: false, label: 'Blinks' },
-  { value: true, label: 'Stays lit' },
+  { value: false, label: 'All of it' },
+  { value: true, label: 'Calm' },
 ];
+/** What Calm does, under its row. Every use of `lessFlashing` has to be in it. */
+const CALM_WORDS =
+  'Calm: nothing flashes or shakes, not even lightning. Auras move slowly, and the bite mark stays lit instead of blinking.';
 
 const HELM_CHOICES: Choice<boolean>[] = [
   { value: true, label: 'Wide' },
@@ -102,8 +105,8 @@ const JOIN_CHOICES: Choice<Privacy['joins']>[] = [
 ];
 
 /**
- * The Settings screen: text size, quality, how the reel is worked, whether
- * the bite mark blinks, and the account. Settings are kept in this browser;
+ * The Settings screen: text size, quality, how the reel is worked, how much
+ * flashes, shakes and moves, and the account. Settings are kept in this browser;
  * the account part is the room's.
  */
 export class SettingsPanel extends GameWindow {
@@ -201,6 +204,11 @@ export class SettingsPanel extends GameWindow {
       plain('Send a note', () => this.actions.note()),
       plain('The rules', () => this.actions.rules()),
     );
+    const motion = document.createElement('h2');
+    motion.textContent = 'Motion and light';
+    const calm = document.createElement('p');
+    calm.className = 'about';
+    calm.textContent = CALM_WORDS;
     const rows = [
       tell,
       row('Text size', TEXT_CHOICES, this.settings.textSize, (textSize) => change({ textSize })),
@@ -210,17 +218,19 @@ export class SettingsPanel extends GameWindow {
         this.render();
       }),
       row('Reeling', REEL_CHOICES, this.settings.reeling, (reeling) => change({ reeling })),
-      row('Bite mark', FLASH_CHOICES, this.settings.lessFlashing, (lessFlashing) =>
+      row('News of great fish', SIGHTING_CHOICES, this.settings.sightings, (sightings) =>
+        change({ sightings }),
+      ),
+      motion,
+      row('Flashing and shaking', FLASH_CHOICES, this.settings.lessFlashing, (lessFlashing) =>
         change({ lessFlashing }),
       ),
+      calm,
       row('View at the helm', HELM_CHOICES, this.settings.wideHelm, (wideHelm) =>
         change({ wideHelm }),
       ),
       row('Camera at a new place', LANDING_CHOICES, this.settings.firstLanding, (firstLanding) =>
         change({ firstLanding }),
-      ),
-      row('News of great fish', SIGHTING_CHOICES, this.settings.sightings, (sightings) =>
-        change({ sightings }),
       ),
     ];
     if (this.doorsOpen !== undefined) {

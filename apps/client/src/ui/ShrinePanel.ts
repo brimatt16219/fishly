@@ -10,6 +10,7 @@ export const SHRINE_PROBLEMS: Readonly<Record<ShrineProblem, string>> = {
   away: 'Stand closer to the bowl.',
   rests: 'That wish has been granted already today.',
   held: 'Somebody has paid for this sky. Let them have it.',
+  rare: 'The bowl takes nothing against a sky as rare as this. Let it finish.',
   already: 'It is so already.',
   busy: 'Not now. Something else is being listened to.',
   coins: 'Not enough coins.',

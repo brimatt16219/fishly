@@ -106,6 +106,7 @@ const emptyBag: BagView = {
   recipe: null,
   enchants: {},
   candle: 100,
+  landedWith: {},
 };
 
 /** Every other one, so that a list has both what is owned and what is not. */
@@ -122,6 +123,12 @@ const fullBag = (): BagView => {
     capacity: BAGS.at(-2)?.holds ?? 150,
     fish: carried(60),
     rods: half(RODS),
+    landedWith: Object.fromEntries(
+      half(RODS).map((id, i) => [
+        id,
+        { landed: 123_456, special: 12_345, grams: 4_200_000, fishId: FISH[i * 7]?.id ?? '' },
+      ]),
+    ),
     baits: BAITS.filter((_, i) => i % 3 !== 2).map(({ id }, i) => ({ id, count: i ? 7 : 999 })),
     bait: BAITS[0]?.id ?? null,
     bobbers: half(BOBBERS),

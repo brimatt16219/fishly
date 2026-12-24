@@ -42,6 +42,7 @@ import type { FruitId } from './orchard.ts';
 import type { PasserOdds, PasserRules } from './passerTypes.ts';
 import type { CrustRules } from './slagwaterTypes.ts';
 import type { SocialRules } from './socialTypes.ts';
+import type { RainClock } from './swelterTypes.ts';
 import type { Pose, Reply, Say, SomeFish } from './talkTypes.ts';
 import type { RaftmarketRules, StopclockRules, WeighhouseRules } from './tradeTypes.ts';
 import type { ArchesRules, DawdlerRules } from './wanderTypes.ts';
@@ -53,6 +54,7 @@ export type * from './frostTypes.ts';
 export type * from './homeTypes.ts';
 export type * from './insideTypes.ts';
 export type * from './lampTypes.ts';
+export type * from './swelterTypes.ts';
 export type * from './tradeTypes.ts';
 export type * from './wanderTypes.ts';
 
@@ -80,6 +82,8 @@ export const AREA_IDS = [
   'midway-isles',
   'far-isles',
   'ember-isles',
+  'swelter',
+  'lashings',
   'great-fish',
 ] as const;
 export type AreaId = (typeof AREA_IDS)[number];
@@ -1472,7 +1476,7 @@ export interface Flight {
   /** What it passes on its way, and last what it rests at. */
   stops: readonly FlightStop[];
   /** Something heard as it sets off. */
-  sound?: 'spiritToll' | 'iceSings';
+  sound?: 'spiritToll' | 'iceSings' | 'leavesRoll';
 }
 
 /** An island or an islet in the sea. */
@@ -1504,6 +1508,8 @@ export interface PlaceSky {
   weather?: OrdinaryWeather;
   /** The same season all over, or four: to its +z, +x, -z and -x sides. */
   season?: Season | readonly [Season, Season, Season, Season];
+  /** Rain by the clock, over this place alone. */
+  rains?: RainClock;
   /** Degrees the four are turned on by, from +z towards +x: 45 has them meet along x and z. */
   turned?: number;
 }
@@ -1641,8 +1647,8 @@ export interface IslesRules {
     area: AreaId;
     habitat: string;
     becomes: string;
-    /** `boil`: while the kettle boils. `closed`: while the hand is shut. */
-    while: 'boil' | 'closed';
+    /** `boil`: while the kettle boils. `closed`: while the hand is shut. A clock of rain: while the water stands high after it. */
+    while: 'boil' | 'closed' | RainClock;
   }[];
 }
 
@@ -2148,6 +2154,12 @@ export interface Quest {
   off?: string;
   steps: readonly QuestStep[];
   prize: QuestPrize;
+  /**
+   * From this step on it cannot be given up: the player has been given something for
+   * good that hangs on it, such as a light that the mist knows. What a step has taken
+   * from them (`bring`, or `talk` with coins) keeps it by itself.
+   */
+  keepsFrom?: number;
   /**
    * For a deed: the main rod, by its id, that its shop sells only to whoever has
    * finished this. Nobody who has the rod is asked for it. `stands` is where the rod

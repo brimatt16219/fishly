@@ -76,11 +76,18 @@ export async function claim(
   }
 }
 
-/** The last write of a page that is going: whoever sits down next need not wait. */
-export async function giveUp(db: Database, { playerId, key }: SeatKey): Promise<void> {
+/**
+ * The last write of a page that is going: whoever sits down next need not wait. With it
+ * goes where the player was, so that this costs no write of its own (`whereabouts.ts`).
+ */
+export async function giveUp(
+  db: Database,
+  { playerId, key }: SeatKey,
+  whereabouts?: object,
+): Promise<void> {
   await db
     .update(players)
-    .set({ seatKey: null })
+    .set({ seatKey: null, ...(whereabouts && { whereabouts }) })
     .where(and(eq(players.id, playerId), eq(players.seatKey, key)));
 }
 

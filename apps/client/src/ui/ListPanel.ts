@@ -53,6 +53,8 @@ export interface Row {
   details?: readonly (string | Detail)[];
   /** Beside the words, at the right edge, at most three: the last is under the last of the rows above. */
   buttons?: readonly HTMLElement[];
+  /** Only where the whole of the row is shown: for what is seldom wanted and never by accident. */
+  more?: readonly HTMLElement[];
   /** On a line of their own under the words, for several amounts to choose from. */
   packs?: readonly HTMLElement[];
   /** Something the player cannot have yet, or is done with. */
@@ -187,7 +189,7 @@ export abstract class ListPanel extends GameWindow {
         beside: undefined,
         news,
         body: [this.whole(read)],
-        foot: [back, ...(read.buttons ?? [])],
+        foot: [back, ...(read.more ?? []), ...(read.buttons ?? [])],
       });
       return;
     }

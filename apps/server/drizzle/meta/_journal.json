@@ -204,6 +204,13 @@
       "when": 1798078523232,
       "tag": "0028_ancient_zaladane",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1798085756715,
+      "tag": "0029_back_where_they_were",
+      "breakpoints": true
     }
   ]
 }

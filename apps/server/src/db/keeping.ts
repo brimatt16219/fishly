@@ -157,7 +157,10 @@ export const KEEPING: Readonly<Record<string, Keeping>> = {
         .where(and(eq(t.accounts.provider, 'auth'), eq(t.accounts.subject, userId))),
     ),
   },
-  players: goes('You in the game', t.players, t.players.id, 'accountId', 'seatKey'),
+  players: {
+    ...goes('You in the game', t.players, t.players.id, 'accountId', 'seatKey'),
+    note: 'With where in the game you last stood, so that you are back there after a short break.',
+  },
 
   // ------------------------------------------------------------ what they own and did
   items: goes('Your fish and things', t.items, t.items.playerId, 'caughtBy', 'guildId'),
@@ -178,6 +181,7 @@ export const KEEPING: Readonly<Record<string, Keeping>> = {
     ),
   },
   species_progress: goes('Your book', t.speciesProgress, t.speciesProgress.playerId),
+  rod_catches: goes('What you landed with each rod', t.rodCatches, t.rodCatches.playerId),
   book_standings: goes('How full your book is', t.bookStandings, t.bookStandings.playerId),
   bait: goes('Your bait', t.bait, t.bait.playerId),
   stock: goes('Your parts and relics', t.stock, t.stock.playerId),
@@ -413,4 +417,5 @@ export const KEEPING: Readonly<Record<string, Keeping>> = {
   tallies: nobody('Counts of what happens in the game over everybody together'),
   error_reports: nobody('Error reports'),
   switches: nobody('Things the owner can turn off'),
+  seas: nobody('What a sea has filled together, for some minutes'),
 };

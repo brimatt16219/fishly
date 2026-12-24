@@ -65,6 +65,13 @@ export class Reflection {
     this.target.setSize(width, height);
   }
 
+  /** Sets the renderer to draw into the mirrored picture and has shaders made for something in it (`PixelPipeline.prepare`). */
+  prepare(thing: THREE.Object3D): Promise<void> {
+    this.renderer.setMRT(this.outputs);
+    this.renderer.setRenderTarget(this.target);
+    return this.renderer.compileAsync(thing, this.camera, this.scene);
+  }
+
   /** Draws the mirrored picture. `hidden` is left out of it, such as the sea itself. */
   render(hidden: readonly THREE.Object3D[]): void {
     const { renderer, scene } = this;

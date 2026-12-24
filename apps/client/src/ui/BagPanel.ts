@@ -72,7 +72,15 @@ import { BIRD_PICTURE } from './BirdPanel';
 import { nextSort, reachWords, SORT_NAMES, type Sort, someOf, sorted, stepReach } from './bagList';
 import { trapWords } from './benchWords';
 import { coinCount, type Kept } from './GameWindow';
-import { baitWords, boatWords, charmWords, earnWords, rodCoatWords, rodLine } from './gear';
+import {
+  baitWords,
+  boatWords,
+  charmWords,
+  earnWords,
+  landedWords,
+  rodCoatWords,
+  rodLine,
+} from './gear';
 import { darkIcon, gearIcon } from './gearIcons';
 import { coins, type ListPage, ListPanel, type Row } from './ListPanel';
 import { comesFrom } from './pouchWords';
@@ -539,12 +547,14 @@ export class BagPanel extends ListPanel {
   }
 
   private rodRow(rod: Rod, bag: BagView): Row {
+    const record = bag.landedWith[rod.id];
     const picture = this.modelPicture(this.options.rod(rod.id), ROD_PICTURE);
     // What it does before what is told of it: a row has room for little.
     const does = [
       rodLine(rod),
       ...rodCoatWords(rod),
       ...wornLines(bag.enchants[rod.id]),
+      ...(record ? [landedWords(record)] : []),
       rod.description,
     ];
     if (bag.rods.includes(rod.id)) {

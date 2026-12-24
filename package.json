@@ -29,6 +29,7 @@
     "switch": "node apps/server/src/tools/flip.ts",
     "sound": "node apps/server/src/tools/checkCopy.ts",
     "guild": "node apps/server/src/tools/resetGuild.ts",
+    "mend": "node apps/server/src/tools/mend.ts",
     "load": "node apps/server/src/load/run.ts",
     "release": "git push origin main:live"
   },

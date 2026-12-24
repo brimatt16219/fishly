@@ -268,6 +268,68 @@ Counted by the one who built it. **Bold** falls short of our value for a big pla
 
 Rows 2, 11, 13 and 17 are one reader's count.
 
+### Swelter measured, after task 5.66.1
+
+Counted by the one who built it, as it stands with its first step of four. **Bold** falls short of our value for a big place.
+
+| Row | Question | It has | Wanted |
+|---|---|---|---|
+| 1 | Seconds on foot | about 90 from the landing to the doors of the temple, by the length of the way; not timed | 30 to 45 |
+| 2 | Different pictures | 17 | 14 |
+| 3 | One drawn shape | yes: a leaf on poles, and a temple with an umbrella blown inside out for a roof | yes |
+| 4 | Outriders | 4: brown still water, leaves as large as sails, two stones carved with drops, an umbrella adrift | 5 |
+| 5 | First landing | yes, 6 s | yes |
+| 6 | Heights | 8 | 5 |
+| 7 | Insides | **0** (the temple's rooms are 5.66.3) | 3, one fished in |
+| 8 | Waters | **3**, one of them only while the river is up | 4, one inside |
+| 9 | Water colours | 3, from turquoise by bronze to tea | 2 |
+| 10 | People | **4** (the rest are 5.66.4) | 7 to 9 |
+| 11 | Stories told with things | 11 | 8 |
+| 12 | Secrets with no marker | **4** | 6 |
+| 13 | Kinds of things that move | 9: the rain, its falls, the river, the jugs, the leaf, the float of the clock, flowers, moths, steam | 8 |
+| 14 | Verbs only there | **none but reading its clock** (pouring is 5.66.2) | 1 large, 2 small |
+| 15 | Changes with hour, weather, season | 3: the rain, which brings other fish; the garden that opens at dusk; rain or storm at sea, which holds the river up | 3 |
+| 16 | Stays changed by you | **0** | 4 |
+| 17 | Moods side by side | 6 | 4 |
+| 18 | Nearly bare screens | 2: the yard of dust, and the floor before the temple | 2 |
+| 19 | A sound of its own | 9 sources; **no phrase on arrival** (task 5.34) | phrase and 3 |
+| 20 | Fish that could live nowhere else | all 8 | all |
+| 21 | A reason to come back | **1**, the river in the rain | 2 |
+
+Rows 2, 11, 13 and 17 are one reader's count.
+
+**What it costs,** measured alone in Chrome at 1280 by 800 on 2026-12-24 with `fishly.measure`, which is rough: the Tangle, its densest part, takes 4.1 to 7.0 ms a frame at high quality, 2.3 to 3.1 at medium and 1.4 to 2.1 at low; the Boot of Frostspire 2.2 to 2.9, 1.7 to 3.7 and about 1; the quay of Lanternquay 3.2 to 3.4, 1.8 and 1.3 to 1.9. The longest step of building it as a boat comes near at 11 m/s is 9.4 ms, and 4.6 the second time. One frame of that first approach took 92 ms.
+
+### Lashings measured, after task 5.67.1
+
+Counted by the one who built it, of its ground alone: hauling, the crews, the insides and most fish come after it. **Bold** falls short of our value for a big place.
+
+| Row | Question | It has | Wanted |
+|---|---|---|---|
+| 1 | Seconds on foot | 43 from the pier to the bell, 78 from the bell to the lookout, 48 once round, by the length of the way | 30 to 45 |
+| 2 | Different pictures | 19 | 14 |
+| 3 | One drawn shape | yes: a wheel of ships with one hung over it | yes |
+| 4 | Outriders | **4 kinds:** masts with lamps, a rope as thick as a boat, half-sunk hulls, scraps | 5 |
+| 5 | First landing | yes, 6 s | yes |
+| 6 | Heights | 5: planks, keel, decks, sterns, lookout | 5 |
+| 7 | Insides | **none yet;** twelve rooms one looks into. Three come with 5.67.4 | 3, one fished in |
+| 8 | Waters | **1 yet;** three more with 5.67.5 | 4, one inside |
+| 9 | Water colours | 2: over the mud, and the Drop | 2 |
+| 10 | People | 7 | 7 to 9 |
+| 11 | Stories told with things | 8: a berth, a table laid, a captain's hat, two cups, chalk drawings, a cannon with a doormat, five names on one door, the thirteenth ship | 8 |
+| 12 | Secrets with no marker | **4** | 6 |
+| 13 | Kinds of things that move | 9: the ship, a candle, drips, smoke and steam, gulls, a pump, a bell, washing, light under water | 8 |
+| 14 | Verbs only there | **none yet:** hauling is 5.67.2 | 1 large, 2 small |
+| 15 | Changes with hour, weather, season | **2:** the lamps in the Drop, with a secret that is there only by night; and all that swings, by the wind | 3 |
+| 16 | Stays changed by you | **1:** the leaks stay corked | 4 |
+| 17 | Moods side by side | 5 | 4 |
+| 18 | Nearly bare screens | 3: the sunken deck, the keel, the lookout | 2 |
+| 19 | A sound of its own | 5 sources; **no phrase on arrival** (task 5.34) | phrase and 3 |
+| 20 | Fish that could live nowhere else | 6 of 8 | all |
+| 21 | A reason to come back | **none yet:** the crews are 5.67.3 | 2 |
+
+Rows 2, 11, 13 and 17 are one reader's count. The ship is not seen from far out: at the helm the picture is about 60 m wide, so the masts have to say it, and the flight shows her.
+
 ### For the four areas to come
 
 - **Stormcrown:** the apron and the one black cloud are the place. The camera never sees the sky, so the cloud must be a **shadow with an edge** on the sea that one sails under.

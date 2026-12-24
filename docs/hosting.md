@@ -98,7 +98,8 @@ The server will not start without the first five. It says which are missing, nev
 - **A bad guild name:** `pnpm guild <tag>` shows a guild and `pnpm guild <tag> reset` gives it a plain name, tag and crest.
 - **Switches:** `pnpm switch` prints what can be turned off without a new version, and `pnpm switch trading off` does it within half a minute. `limits` starts off: turn it on once the numbers of the watch have been set.
 - **Players and trades:** `pnpm watch` lists players flagged for playing by script, and `pnpm trades <name>` a player's trades. Both read `DATABASE_URL` as `pnpm errors` does.
-- **A new version** of the server drops everyone from the room for a few seconds; pages join again by themselves.
+- **One player's loss:** `pnpm mend <name>`, see "Giving back what somebody lost" below.
+- **A new version** of the server drops everyone from the room for a few seconds; pages join again by themselves. Players are then back where they stood, or at the helm of their boat as it lay, and a sea has Ithmere's meter, the lantern of Frostspire Reach and the lamps of Lanternquay as they were. Both are kept for a quarter of an hour.
 
 ## If the players' database is lost or damaged
 
@@ -116,6 +117,29 @@ Practise this once before the closed test, on a day when nothing is wrong. It ta
 A backup is a day old at the worst. To lose less than that, Supabase sells going back to any minute as an extra; the closed test does not need it.
 
 With every change GitHub makes a copy of a database that was played in, restores it elsewhere and compares the two, table by table ("Restore drill" in `.github/workflows/checks.yml`). That shows that our tables survive it. Only the drill above shows that the backups at Supabase are really there.
+
+## Giving back what somebody lost
+
+For a loss that was the game's fault: a fish gone with a crash, coins that never came. `pnpm mend` works on the database itself, with the address in `DATABASE_URL` or `apps/server/.env.production`, so only you can use it: nothing on the server leads to it.
+
+1. **Look.** `pnpm mend Nell` shows what the player has, their latest fish and the last 20 lines of their ledger. See whether what they say is missing really is.
+2. **Say what and why.** One thing at a time, with the reason in quotation marks:
+
+   ```
+   pnpm mend Nell coins 500 "Lost as the server stopped on 23 December"
+   pnpm mend Nell fish kelp-wrasse 1240 shiny coat=mossback "..."
+   pnpm mend Nell rod quayside-rod "..."
+   pnpm mend Nell bait lugworm 20 "..."
+   ```
+
+   It only says what the player would get and what their ledger would say. A fish without a weight gets the average of its kind. Things go by their ids; a wrong one gets the list of those there are. The kinds are `rod`, `bobber`, `charm`, `boat`, `bag`, `trap`, `net`, `key`, `habitat` and `decor`, and with a number `bait` and `part` (relics too).
+
+3. **Do it.** Send the same again with `do` at the end.
+4. **Tell the player.** Somebody who is playing has it once they load the game again.
+
+- Every one leaves a line in the ledger that begins with "mended:", also when no coins change. It is never deleted, and the player can read it in the file of all we hold about them, so write a reason you would say to them.
+- The same thing for the same reason is given once. If a command seems to have failed, send it again: it says so if it went through.
+- It gives and never takes. A fish given back adds no XP and no page to the book. What was lost in a trade is not mended here: `pnpm trades` shows where it went.
 
 ## The owner's page
 

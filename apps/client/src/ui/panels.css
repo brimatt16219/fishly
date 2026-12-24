@@ -172,6 +172,10 @@
 }
 
 /* -------------------------------------------------------------------- settings */
+#settings .about {
+  margin: 2px 0 8px;
+  color: #b9c8d4;
+}
 #settings .meter {
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr) 44px 4.5ch;

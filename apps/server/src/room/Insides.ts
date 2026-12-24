@@ -67,9 +67,14 @@ export class Insides {
     return isOpen(threshold, { records, places, ...this.now(seat) }) ? undefined : 'shut';
   }
 
+  /** The room that a spot is in, by its id. */
+  at(x: number, z: number): string | undefined {
+    return insideAt(INSIDE_ROOMS, x, z)?.room.id;
+  }
+
   /** The room somebody is in, by its id. */
   roomOf({ placed, aboard, inside }: Seat): string | undefined {
-    return aboard || inside ? undefined : insideAt(INSIDE_ROOMS, placed.x, placed.z)?.room.id;
+    return aboard || inside ? undefined : this.at(placed.x, placed.z);
   }
 
   /** Whether somebody is in a room that the spirit bell empties of its water. */
