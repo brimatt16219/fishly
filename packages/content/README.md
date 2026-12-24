@@ -373,6 +373,7 @@ says: [
 | `net`, `sail`, `lull`, `lamps` | What one does in one place only: moths, the arches, the giant's lullaby, the lamplighter's round                                                                            |
 | `dive`                         | Has the diving bird bring up so many fish                                                                                                                                   |
 | `persuade`                     | Talks somebody round, in rounds of answers. See below                                                                                                                       |
+| `trial`                        | Brings in a paper fish at the reel under one `rule`, beside its `person`. With `rod` it is an exam, held with that rod. See `src/trialTypes.ts`                             |
 
 A step already in the game keeps its place in its quest, and a part its `id`: players are in the middle of them.
 

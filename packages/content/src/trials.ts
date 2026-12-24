@@ -394,7 +394,7 @@ export const TRIAL_RODS: readonly Rod[] = [
     price: 0,
     worth: 4_500,
     level: 9,
-    stats: { lure: 20, luck: 24, control: 11, calm: 11, strength: 700 },
+    stats: { lure: 18, luck: 22, control: 11, calm: 11, strength: 700 },
     gives: { leaves: { every: 1, seconds: 60, radius: 3, wait: 0.9 } },
   },
   {
