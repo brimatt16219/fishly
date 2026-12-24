@@ -1,15 +1,15 @@
 import type { Pose } from '@fishly/shared';
-import { float, vertexColor } from 'three/tsl';
 import * as THREE from 'three/webgpu';
-import { bayerThreshold } from '../effects/dither';
+import { ghostly } from '../boats/ghost';
 import type { ModelLibrary } from '../models/ModelLibrary';
-import { PALETTE } from '../models/palette';
 
 /** How often a run is written down, in seconds, and the longest that is kept. */
 const EVERY = 0.12;
 const MOST = 1500;
-/** The share of its pixels that are drawn. */
-const SEEN = 0.55;
+/** How much it covers what is behind it: it sets out from the player's own boat, which has to show. */
+const SEEN = 0.62;
+/** Pale and cool, and never the green of a ghost ship, which is somebody's. */
+const SHADES = ['#4a6a94', '#6f93bd', '#9dbfdc', '#c9e2f0', '#f4fcff'] as const;
 
 /** A run as it is kept: the boat, and where it was at every tick, in centimetres and hundredths of a radian. */
 export interface Track {
@@ -69,24 +69,25 @@ export class Tracker {
 
 /**
  * The player's last run, sailed again beside them by a pale boat that nobody
- * else sees. It is drawn by a pattern of pixels, so it stays as crisp as the
- * rest, and it stands in nobody's way.
+ * else sees. One sees through it evenly, and only to what is behind the whole
+ * of it, never to its own far side. It stands in nobody's way.
  */
 export class GhostBoat {
   readonly group = new THREE.Group();
-  private readonly material: THREE.MeshBasicNodeMaterial;
+  /** Lays down how near it is and no colour, so that only its nearest side is painted after. */
+  private readonly nearest = new THREE.MeshBasicNodeMaterial({
+    transparent: true,
+    colorWrite: false,
+  });
+  private readonly material = new THREE.MeshBasicNodeMaterial({
+    transparent: true,
+    depthWrite: false,
+    opacity: SEEN,
+  });
   private shown = '';
 
   constructor(private readonly models: ModelLibrary) {
-    const pale = new THREE.Color(PALETTE.spiritPale);
-    this.material = new THREE.MeshBasicNodeMaterial();
-    // Its own light and dark, all in one pale colour.
-    const own = vertexColor().rgb;
-    const bright = own.r.add(own.g).add(own.b).div(3).mul(0.6).add(0.45);
-    this.material.colorNode = bright.mul(
-      new THREE.Vector3(pale.r, pale.g, pale.b) as unknown as THREE.Node<'vec3'>,
-    ) as unknown as THREE.Node<'vec3'>;
-    this.material.maskNode = bayerThreshold().lessThan(float(SEEN));
+    this.material.colorNode = ghostly(SHADES);
     this.group.visible = false;
   }
 
@@ -100,7 +101,11 @@ export class GhostBoat {
       for (const name of [`boat-${boat}`, `boat-${boat}-set`]) {
         if (!this.models.has(name)) continue;
         for (const { geometry } of this.models.partsOf(name)) {
-          this.group.add(new THREE.Mesh(geometry, this.material));
+          const near = new THREE.Mesh(geometry, this.nearest);
+          const pale = new THREE.Mesh(geometry, this.material);
+          near.renderOrder = 3;
+          pale.renderOrder = 4;
+          this.group.add(near, pale);
         }
       }
     }

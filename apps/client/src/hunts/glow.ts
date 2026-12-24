@@ -18,7 +18,8 @@ import { ToonMaterial } from '../render/toon';
 /*
  * What the great fish of the hunts are drawn with besides their models: paper
  * and pearl that shine by themselves, and light and shade that lie on the sea.
- * All of it is thinned out by the pattern of whole pixels, never by blending.
+ * Light and shade are blended in a few flat steps, which keeps their edges as
+ * crisp as the rest: a pattern of dots there reads as a net (the owner, 2026-12-24).
  */
 
 type Level = ReturnType<typeof uniform<'float', number>>;
@@ -57,17 +58,33 @@ const flat = (size: number): THREE.PlaneGeometry => {
   return plane;
 };
 
-function onWater(
-  color: THREE.ColorRepresentation,
+type Float = THREE.Node<'float'>;
+
+/** The share from 0 to 1 in so many flat steps, the outermost of them nothing. */
+const inSteps = (share: Float, steps: number): Float =>
+  floor(share.mul(steps).add(0.5)).div(steps) as Float;
+
+/** Lays a colour on what is under it, as thick as `strength`, and lets it shine as much. */
+function laid(
+  material: THREE.MeshBasicNodeMaterial,
+  tone: THREE.Node<'vec3'>,
+  strength: Float,
   shine: number,
-): {
+): void {
+  const cover = strength.clamp(0, 1);
+  material.opacityNode = cover;
+  // Where there is none of it, it must not wipe out the glow of what it lies on.
+  material.maskNode = cover.greaterThan(0.01);
+  if (shine > 0) glows(material, tone.mul(cover.mul(shine)));
+}
+
+function onWater(color: THREE.ColorRepresentation): {
   material: THREE.MeshBasicNodeMaterial;
   tone: THREE.Node<'vec3'>;
 } {
   const material = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false });
   const tone = uniform(new THREE.Color(color)) as unknown as THREE.Node<'vec3'>;
   material.colorNode = tone;
-  if (shine > 0) glows(material, tone.mul(shine));
   return { material, tone };
 }
 
@@ -80,22 +97,22 @@ export function poolOfLight(
   reach: number,
   level: Level,
 ): { geometry: THREE.BufferGeometry; material: THREE.Material } {
-  const { material } = onWater(color, 0.35);
+  const { material, tone } = onWater(color);
   // From its own middle, whatever the copy's place.
   const away = length(uv().sub(0.5)).mul(2);
   const strength = step(away, 0.36)
     .mul(0.34)
     .add(step(away, 0.66).mul(0.14))
     .add(step(away, 0.98).mul(0.07));
-  material.maskNode = strength.mul(level).greaterThan(bayerThreshold());
+  laid(material, tone, strength.mul(level), 0.35);
   return { geometry: flat(reach * 2), material };
 }
 
 /** A dark shape under the water: a round that thins out towards its edge. */
 export function shade(color: THREE.ColorRepresentation, level: Level): THREE.Material {
-  const { material } = onWater(color, 0);
+  const { material, tone } = onWater(color);
   const away = length(uv().sub(0.5)).mul(2);
-  material.maskNode = smoothstep(1, 0.35, away).mul(level).greaterThan(bayerThreshold());
+  laid(material, tone, inSteps(smoothstep(1, 0.35, away), 4).mul(level), 0);
   return material;
 }
 
@@ -117,14 +134,14 @@ export class Rings {
       thick = 0.3,
     }: { every: number; speed: number; reach: number; thick?: number },
   ) {
-    const { material } = onWater(color, 0.5);
+    const { material, tone } = onWater(color);
     const away = length(positionLocal.xz);
     // How far behind the last ring this spot is, in metres.
     const behind = mod(this.since.mul(speed).sub(away), every * speed);
     const reached = step(away, this.since.mul(speed));
-    const fades = smoothstep(reach, reach * 0.15, away);
+    const fades = inSteps(smoothstep(reach, reach * 0.15, away), 5);
     const ring = step(behind, thick).add(step(behind, thick * 3).mul(0.35));
-    material.maskNode = ring.mul(reached).mul(fades).mul(this.level).greaterThan(bayerThreshold());
+    laid(material, tone, ring.mul(reached).mul(fades).mul(this.level), 0.5);
     this.mesh = new THREE.Mesh(flat(reach * 2), material);
     this.mesh.position.y = ON_WATER;
     this.mesh.renderOrder = 2;
@@ -138,7 +155,7 @@ export function shaft(
   level: Level,
   seconds: Level,
 ): THREE.Mesh {
-  const { material } = onWater(color, 0.4);
+  const { material, tone } = onWater(color);
   material.side = THREE.DoubleSide;
   const up = uv().y;
   // Slow streaks run up it.
@@ -150,10 +167,9 @@ export function shaft(
         .add(floor(up.mul(9).sub(seconds.mul(2.5))).mul(1.7)),
     ),
   );
-  material.maskNode = smoothstep(1, 0.05, up)
-    .mul(streaks.mul(0.22).add(0.16))
-    .mul(level)
-    .greaterThan(bayerThreshold());
+  // Its near and its far side are both drawn, so each has half of the light.
+  const strength = inSteps(smoothstep(1, 0.05, up), 5).mul(streaks.mul(0.14).add(0.1));
+  laid(material, tone, strength.mul(level), 0.4);
   const geometry = new THREE.CylinderGeometry(high, low, tall, 18, 1, true);
   geometry.translate(0, tall / 2, 0);
   const mesh = new THREE.Mesh(geometry, material);

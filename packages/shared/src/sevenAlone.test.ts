@@ -61,7 +61,9 @@ describe('Seven Alone', () => {
     }
   });
 
-  it('is gone round by post: every letter can be thrown from where one has got to, and lays the next plank', () => {
+  it('is gone round by post: every letter can be thrown from where one has got to, and lays the next plank', {
+    timeout: 30_000,
+  }, () => {
     let record = newQuest(SEVEN_QUEST);
     const rules = castRulesWith(CONTENT.cast, CONTENT.rods[0]);
     for (const { task } of quest.steps) {

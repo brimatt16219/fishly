@@ -30,6 +30,38 @@ const GLOW = '#5ff0c8';
 /** Metres over the water in which the hull comes to an end, and only a scatter of pixels is left. */
 const ENDS = 0.42;
 
+const paint = (color: string): THREE.Node<'vec3'> => {
+  const { r, g, b } = new THREE.Color(color);
+  return vec3(r, g, b);
+};
+
+/**
+ * What a ghost is painted with, in five flat steps from its darkest side to its
+ * brightest edge, whatever the hour: no lamp and no sun changes it.
+ */
+export function ghostly(shades: readonly string[]): THREE.Node<'vec3'> {
+  return Fn(() => {
+    const own = vertexColor().rgb;
+    const pale = own.r.add(own.g).add(own.b).div(3);
+    // Lit from over one's shoulder, and brightest where it turns away: that is what shines.
+    const lit = max(dot(normalWorld, vec3(0.35, 0.8, 0.48)), 0);
+    const edge = float(1).sub(abs(normalView.z));
+    const breath = sin(time.mul(0.9)).mul(0.03);
+    const bright = pale
+      .mul(0.4)
+      .add(lit.mul(lit).mul(0.52))
+      .add(edge.mul(edge).mul(0.34))
+      .add(breath);
+    const step = floor(bright.mul(shades.length)).clamp(0, shades.length - 1);
+    return shades
+      .slice(1)
+      .reduce(
+        (under, shade, at) => select(step.greaterThan(at + 0.5), paint(shade), under),
+        paint(shades[0] ?? '#000000'),
+      );
+  })() as unknown as THREE.Node<'vec3'>;
+}
+
 /**
  * A ghost ship: whole and solid, in a few steps of cold blue-green that no lamp and
  * no sun changes, so that it shines by night. Only its foot breaks up, where it does not
@@ -41,28 +73,7 @@ export class GhostShips {
   private readonly disc = new THREE.CircleGeometry(1, 24).rotateX(-Math.PI / 2);
 
   constructor(hides: THREE.Node<'bool'>) {
-    const paint = (color: string): THREE.Node<'vec3'> => {
-      const { r, g, b } = new THREE.Color(color);
-      return vec3(r, g, b);
-    };
-    this.surface.colorNode = Fn(() => {
-      const own = vertexColor().rgb;
-      const pale = own.r.add(own.g).add(own.b).div(3);
-      // Lit from over one's shoulder, and brightest where it turns away: that is what shines.
-      const lit = max(dot(normalWorld, vec3(0.35, 0.8, 0.48)), 0);
-      const edge = float(1).sub(abs(normalView.z));
-      const breath = sin(time.mul(0.9)).mul(0.03);
-      const bright = pale
-        .mul(0.4)
-        .add(lit.mul(lit).mul(0.52))
-        .add(edge.mul(edge).mul(0.34))
-        .add(breath);
-      const step = floor(bright.mul(SHADES.length)).clamp(0, SHADES.length - 1);
-      return SHADES.slice(1).reduce(
-        (under, shade, at) => select(step.greaterThan(at + 0.5), paint(shade), under),
-        paint(SHADES[0]),
-      );
-    })() as unknown as THREE.Node<'vec3'>;
+    this.surface.colorNode = ghostly(SHADES);
     const there = smoothstep(-0.05, ENDS, positionLocal.y);
     this.surface.maskNode = there.greaterThan(bayerThreshold().mul(0.98)).and(hides.not());
     this.surface.maskShadowNode = bool(false);

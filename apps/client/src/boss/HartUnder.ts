@@ -1,7 +1,6 @@
 import { ORROWEN } from '@fishly/content';
-import { float, fract, length, mix, sin, step, uniform, uv, vec3 } from 'three/tsl';
+import { float, floor, fract, length, mix, sin, step, uniform, uv, vec3 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
-import { bayerThreshold } from '../effects/dither';
 import { PALETTE } from '../models/palette';
 import { glows } from '../render/glow';
 import type { Float } from './Marks';
@@ -50,13 +49,14 @@ export class HartUnder {
     dark.side = THREE.DoubleSide;
     dark.colorNode = vec3(0.055, 0.13, 0.22);
     // Through snow it is no more than a shade of itself.
-    const through = seen.max(step(bayerThreshold(), float(0.3)));
-    dark.maskNode = through.mul(step(bayerThreshold(), this.shape)).greaterThan(0.5);
+    const shape = this.shape as unknown as Float;
+    const through = seen.max(0.3);
+    dark.opacityNode = through.mul(shape);
     const pale = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false });
     pale.side = THREE.DoubleSide;
     const rime = new THREE.Color(PALETTE.marrowGlow);
     pale.colorNode = vec3(rime.r, rime.g, rime.b);
-    pale.maskNode = seen.mul(step(bayerThreshold(), this.shape)).greaterThan(0.5);
+    pale.opacityNode = seen.mul(shape);
 
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute(
@@ -86,11 +86,10 @@ export class HartUnder {
       vec3(rime.r, rime.g, rime.b).mul(pulse.mul(0.45).add(0.55)),
       lights,
     );
-    flank.maskNode = through
-      .max(lights.mul(pulse))
-      .mul(step(bayerThreshold(), this.shape))
-      .greaterThan(0.5);
-    glows(flank, vec3(rime.r, rime.g, rime.b).mul(lights.mul(pulse).mul(0.3)));
+    const flanks = through.max(lights.mul(pulse)).mul(shape);
+    flank.opacityNode = flanks;
+    flank.maskNode = flanks.greaterThan(0.01);
+    glows(flank, vec3(rime.r, rime.g, rime.b).mul(lights.mul(pulse).mul(shape).mul(0.3)));
     this.body = new THREE.Mesh(geometry, flank);
     this.body.frustumCulled = false;
     this.body.renderOrder = 1;
@@ -103,7 +102,7 @@ export class HartUnder {
     lit.renderOrder = 2;
     this.head.add(skull, lit);
 
-    // The light: a white heart, gold, and a wide scatter of gold over the snow round it.
+    // The light: a white heart, gold, and three flat rounds of fainter gold over the snow.
     const lamp = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false });
     const far = length(uv().sub(0.5)).mul(2 * GLOWS) as unknown as Float;
     const beat = sin((this.seconds as unknown as Float).mul(2.6))
@@ -123,16 +122,17 @@ export class HartUnder {
       vec3(1, 0.97, 0.86),
       white,
     );
-    const fades = float(1).sub(far.div(strong.mul(GLOWS).max(0.01)));
+    const nearness = float(1).sub(far.div(strong.mul(GLOWS).max(0.01)));
+    const fades = floor(nearness.max(0).mul(4).add(0.5)).div(4);
     const cover = core
       .max(inner.mul(0.66))
       .max(fades.mul(0.5).mul(mix(float(0.7), float(1), seen)));
-    lamp.maskNode = cover.mul(step(0.02, strong)).greaterThan(bayerThreshold());
+    const lies = cover.mul(step(0.02, strong));
+    lamp.opacityNode = lies;
+    lamp.maskNode = lies.greaterThan(0.01);
     glows(
       lamp,
-      vec3(gold.r, gold.g, gold.b).mul(
-        core.mul(0.55).add(inner.mul(0.25)).add(fades.max(0).mul(0.2)),
-      ),
+      vec3(gold.r, gold.g, gold.b).mul(core.mul(0.55).add(inner.mul(0.25)).add(fades.mul(0.2))),
     );
     const disc = new THREE.PlaneGeometry(GLOWS * 2, GLOWS * 2).rotateX(-Math.PI / 2);
     this.lamp = new THREE.Mesh(disc, lamp);
