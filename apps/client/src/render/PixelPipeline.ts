@@ -121,6 +121,15 @@ const PATTER_RATE = 11;
 /** Game pixels in a metre. */
 const PIXELS_PER_METRE = 16;
 
+/** What two meshes have in common that are drawn by the same shader: their surface, what their shape tells of each corner, and how they are lit. */
+function kindOf(mesh: THREE.Mesh, isMirrored: boolean): string {
+  const { material, geometry, receiveShadow } = mesh;
+  const surfaces = (Array.isArray(material) ? material : [material]).map(({ uuid }) => uuid);
+  const tells = Object.keys(geometry.attributes).sort();
+  const copies = mesh instanceof THREE.InstancedMesh;
+  return [...surfaces, ...tells, copies, receiveShadow, isMirrored].join();
+}
+
 class FixedSizePass extends THREE.PassNode {
   internalWidth = 1;
   internalHeight = 1;
@@ -379,24 +388,38 @@ export class PixelPipeline {
    * asks keeps the thing hidden until this is done.
    */
   prepare(thing: THREE.Object3D): Promise<void> {
-    const { renderer, scenePass } = this;
-    // Three.js makes one thing at a time: two at once would undo each other's settings.
-    this.preparing = this.preparing
-      .then(() =>
-        this.make(thing, () => {
-          renderer.setRenderTarget(scenePass.renderTarget);
-          renderer.setMRT(scenePass.getMRT());
-          return renderer.compileAsync(thing, this.camera, this.scene);
-        }),
-      )
-      .then(() =>
-        this.reflections ? this.make(thing, () => this.reflection.prepare(thing)) : undefined,
-      )
-      // Something that cannot be made ahead is made as it is first drawn, as ever.
-      .catch(() => {});
-    return this.preparing;
+    const kinds = new Set<string>();
+    thing.traverse((part) => {
+      if (part instanceof THREE.Mesh) kinds.add(kindOf(part, this.reflections));
+    });
+    if ([...kinds].some((kind) => !this.prepared.has(kind))) {
+      // Three.js makes one thing at a time: two at once would undo each other's settings.
+      this.preparing = this.preparing.then(() => this.makeBoth(thing));
+      for (const kind of kinds) {
+        if (!this.prepared.has(kind)) this.prepared.set(kind, this.preparing);
+      }
+    }
+    // A hundredth cottage waits for no more than what the first one asked for.
+    return Promise.all([...kinds].map((kind) => this.prepared.get(kind))).then(() => {});
   }
+  /** The kinds of surface asked for so far, and when each is ready. */
+  private readonly prepared = new Map<string, Promise<void>>();
   private preparing: Promise<void> = Promise.resolve();
+
+  /** For the picture of the world, and for the mirrored one where that is drawn. */
+  private async makeBoth(thing: THREE.Object3D): Promise<void> {
+    const { renderer, scenePass } = this;
+    try {
+      await this.make(thing, () => {
+        renderer.setRenderTarget(scenePass.renderTarget);
+        renderer.setMRT(scenePass.getMRT());
+        return renderer.compileAsync(thing, this.camera, this.scene);
+      });
+      if (this.reflections) await this.make(thing, () => this.reflection.prepare(thing));
+    } catch {
+      // What cannot be made ahead is made as it is first drawn, as ever.
+    }
+  }
 
   /** Up to its first wait `compile` takes note of all that it needs, and of the thing as it is then. */
   private make(thing: THREE.Object3D, compile: () => Promise<void>): Promise<void> {
