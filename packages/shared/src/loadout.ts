@@ -180,6 +180,9 @@ export function earnProgress(
     case 'swap':
     case 'whiteout':
       return out(0, 1);
+    // Clothes bought at Undersold are kept with a guild's gifts, and are told by them.
+    case 'stall':
+      return out(deeds.guild?.includes(earn.thing) ? 1 : 0, 1);
     case 'level':
       return out(deeds.level ?? 1, earn.level);
     case 'fish':

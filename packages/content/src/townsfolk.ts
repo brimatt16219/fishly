@@ -4,6 +4,7 @@ import { CUP_FOLK } from './insides/coralTale.ts';
 import { EAR_FOLK } from './insides/emberTale.ts';
 import { MOSS_FOLK } from './insides/fenTale.ts';
 import { QUAY_FOLK } from './insides/quayTale.ts';
+import { UNDERSOLD_FOLK } from './insides/undersoldTale.ts';
 import { STEPS } from './maps/coralSteps.ts';
 import { BANK } from './maps/mistmereFen.ts';
 import { CLIFF, DECK, LAWN, ROCK, SAND, TERRACE } from './maps/rows.ts';
@@ -16,7 +17,9 @@ import { ISLES_FOLK } from './places/midwayFolk.ts';
 import { NEAR_FOLK } from './places/nearFolk.ts';
 import { provingFolk } from './places/provingGround.ts';
 import { QUARTERHOLM_FOLK } from './places/quarterholmFolk.ts';
+import { SEVEN_FOLK } from './places/sevenFolk.ts';
 import { SLAGWATER_FOLK } from './places/slagwaterFolk.ts';
+import { TOAD_FOLK } from './places/toadFolk.ts';
 import { TRADE_FOLK } from './places/tradeFolk.ts';
 import { WHISTLING_ARCHES } from './places/whistlingArches.ts';
 import { SWELTER_FOLK } from './swelterFolk.ts';
@@ -832,6 +835,7 @@ export const TOWNSFOLK: TownsfolkRules = {
     ...CUP_FOLK,
     ...MOSS_FOLK,
     ...QUAY_FOLK,
+    ...UNDERSOLD_FOLK,
     ...ISLES_FOLK,
     ...LOOKOUT_FOLK,
     {
@@ -1153,6 +1157,8 @@ export const TOWNSFOLK: TownsfolkRules = {
     ...LASHINGS_FOLK,
     ...FAR_FOLK,
     ...SLAGWATER_FOLK,
+    ...SEVEN_FOLK,
+    ...TOAD_FOLK,
     ...BELLOWS_FOLK,
     ...EMBER_FOLK,
     ...TRADE_FOLK,

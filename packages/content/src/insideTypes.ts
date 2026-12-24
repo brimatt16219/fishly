@@ -40,6 +40,8 @@ export interface Opens {
   time?: readonly TimeOfDay[];
   /** Something whispered to the giant of Emberjaw that he is dreaming of now (`dreams.ts`). */
   dreams?: true;
+  /** Tonight's word said to whoever is behind it (`undersold.ts`): it holds until the next night. */
+  word?: true;
 }
 
 export interface InsideDoor {

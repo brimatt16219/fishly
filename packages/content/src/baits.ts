@@ -1,5 +1,6 @@
 import { FROST_BAITS } from './frostGear.ts';
 import type { Bait } from './types.ts';
+import { UNDERSOLD_BAITS } from './undersoldGear.ts';
 
 /**
  * The baits in the tackle shop, cheapest kind first. A bait does one or two
@@ -199,4 +200,5 @@ export const BAITS: readonly Bait[] = [
     coat: { id: 'bloodmoon', chance: 0.02 },
   },
   ...FROST_BAITS,
+  ...UNDERSOLD_BAITS,
 ];

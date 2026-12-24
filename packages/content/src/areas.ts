@@ -154,6 +154,14 @@ export const AREAS: readonly Area[] = [
     baseXp: 34,
     habitats: [{ id: 'sunk-light', name: 'The Sunk Light' }],
   },
+  // Below the harbour of Lanternquay, from dusk to dawn (`undersold.ts`): the pool that everybody throws a coin in.
+  {
+    id: 'undersold',
+    name: 'Undersold',
+    levels: null,
+    baseXp: 26,
+    habitats: [{ id: 'coin-pool', name: 'The Coin Pool' }],
+  },
   // No place at all, but a page of the book for what comes up only in a trap (`fish/potLuck.ts`).
   {
     id: 'pot-luck',
@@ -199,6 +207,10 @@ export const AREAS: readonly Area[] = [
       { id: 'humming-water', name: 'Humming Water' },
       { id: 'stirred-water', name: 'Stirred Water' },
       { id: 'shell-pond', name: 'The Shell Pond' },
+      { id: 'between-neighbours', name: 'Between the Neighbours' },
+      { id: 'cap-shade', name: 'Cap Shade' },
+      { id: 'half-light', name: 'The Half-Light' },
+      { id: 'toad-light', name: 'Down by the Light' },
     ],
   },
   {

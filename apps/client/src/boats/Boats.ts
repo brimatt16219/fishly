@@ -11,7 +11,7 @@ import { Glide } from '../online/Glide';
 import { SternNet } from '../traps/SternNet';
 import { cutaway } from './cutaway';
 import { Follow } from './Follow';
-import { thinOut } from './ghost';
+import { GhostShips } from './ghost';
 import { rideSwell } from './swell';
 import { Wake } from './Wake';
 
@@ -94,7 +94,7 @@ class Afloat {
   private set: THREE.Object3D | undefined;
   private furled: THREE.Object3D | undefined;
 
-  constructor(boat: Boat, models: ModelLibrary) {
+  constructor(boat: Boat, models: ModelLibrary, ghosts: GhostShips) {
     this.boat = boat;
     // Turned first, then tipped, so a boat pitches about its own beam.
     this.root.rotation.order = 'YXZ';
@@ -105,7 +105,7 @@ class Afloat {
       this.set.visible = false;
       this.root.add(this.set, this.furled);
     }
-    if (boat.ghost) thinOut(this.root);
+    if (boat.ghost) ghosts.haunt(this.root, boat);
   }
 
   /** Hangs a spirit lantern at the bow, or takes it in. It is in the Fen's own file, sent for when needed. */
@@ -182,6 +182,7 @@ export class Boats {
   /** The boat the player is aboard, seen through where it hides them. */
   private seenThrough: string | undefined;
   private readonly cut = cutaway();
+  private readonly ghosts = new GhostShips(this.cut.hides);
   private readonly point = new THREE.Vector3();
   /** Where the room's reports put the boat being drawn. */
   private readonly reported: Pose = { x: 0, z: 0, facing: 0 };
@@ -205,13 +206,13 @@ export class Boats {
       this.depart(ownerId);
       const boat = BOATS.find((entry) => entry.id === view.kind);
       if (!boat) return;
-      afloat = new Afloat(boat, this.world.models);
+      afloat = new Afloat(boat, this.world.models, this.ghosts);
       // Known at once to whoever is put aboard in the same moment, before it is first drawn.
       Object.assign(afloat.at, { x: view.x, z: view.z, facing: view.facing });
       this.boats.set(ownerId, afloat);
       this.group.add(afloat.root);
       afloat.aura = boatAura(this.world.gearAuras, boat, afloat.root);
-      if (this.seenThrough === ownerId && !boat.ghost) this.cut.apply(afloat.root, true);
+      if (this.seenThrough === ownerId) this.cut.apply(afloat.root, true);
     }
     const { x, z, facing } = view;
     if (view.hitch !== afloat.hitch) {
@@ -388,9 +389,7 @@ export class Boats {
     if (was) this.cut.apply(was, false);
     this.seenThrough = ownerId;
     const now = this.rootOf(ownerId);
-    // A ship that one sees through anyway hides nobody, and has a surface of its own.
-    const isGhost = this.boats.get(ownerId ?? '')?.boat.ghost === true;
-    if (now && !isGhost) this.cut.apply(now, true);
+    if (now) this.cut.apply(now, true);
     this.dressed = this.carriers.find(({ id }) => id === ownerId)?.parts ?? 0;
   }
 
@@ -487,7 +486,7 @@ export class Boats {
   /** White water thrown aside at the bow and churned up astern. */
   private leaveFoam(afloat: Afloat, delta: number): void {
     const { boat, at, speed } = afloat;
-    if (speed < 0.6 || boat.ghost) return;
+    if (speed < 0.6) return;
     afloat.sinceFoam += speed * delta;
     if (afloat.sinceFoam < FOAM_EVERY) return;
     afloat.sinceFoam %= FOAM_EVERY;

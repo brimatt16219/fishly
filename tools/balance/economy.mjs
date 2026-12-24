@@ -32,6 +32,7 @@ import {
   ENCHANTS,
   FLOTSAM,
   LEVELS,
+  MARKET,
   NETS,
   pageOf,
   QUESTS,
@@ -396,6 +397,16 @@ const WARES = [
     area: bobber.soldIn,
     sink: 'boats, bags and gear',
   })),
+  // The stalls of Undersold: its rods and bobbers are among the others, and its bait is small change.
+  ...MARKET.stalls
+    .flatMap(({ wares }) => wares)
+    .filter(({ kind }) => ['relic', 'look', 'decor'].includes(kind))
+    .map(({ kind, id, price, level = 20 }) => ({
+      name: `${id} at Undersold`,
+      price,
+      level,
+      sink: kind === 'decor' ? 'aquarium' : 'boats, bags and gear',
+    })),
   ...AQUARIUM.tanks
     .filter((tank) => tank.price > 0)
     .map((tank) => ({

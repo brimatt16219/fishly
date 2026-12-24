@@ -168,6 +168,7 @@ export {
   readBossRequest,
 } from './boss/messages.ts';
 export { Stir } from './boss/stir.ts';
+export * from './caps.ts';
 export { castDistance, castLanding, castRulesWith, chargeAfter } from './cast.ts';
 export {
   type Catch,
@@ -525,6 +526,22 @@ export {
 } from './look.ts';
 export { luckMultiplier, tierChances } from './luck.ts';
 export {
+  halfOf,
+  type MarketBuyer,
+  type MarketMessage,
+  type MarketProblem,
+  type MarketRequest,
+  type MarketWord,
+  nightAfter,
+  readMarketRequest,
+  sayWord,
+  swallowedBy,
+  wallOf,
+  waresOn,
+  whyNotSold,
+  wordOfNight,
+} from './market.ts';
+export {
   type CaughtFish,
   CLOSE_HELD,
   CLOSE_RELOAD,
@@ -614,6 +631,7 @@ export {
   FACES,
   FINDINGS_RECORD,
   freshPuzzle,
+  hasReached,
   holdsNow,
   isTicked,
   isWithPerson,
@@ -656,6 +674,7 @@ export {
   touchPuzzle,
   type WithPerson,
   waitLeft,
+  whereNow,
 } from './quests.ts';
 export {
   berthOf,

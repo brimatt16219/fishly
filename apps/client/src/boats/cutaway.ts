@@ -19,6 +19,8 @@ export function cutaway(): {
   /** Cuts a boat, or makes it whole again. */
   apply(boat: THREE.Object3D, on: boolean): void;
   round(player: THREE.Vector3, toCamera: THREE.Vector3): void;
+  /** Which pixels are left out, for a surface of another kind. */
+  hides: THREE.Node<'bool'>;
 } {
   const middle = uniform(new THREE.Vector3(0, -100, 0));
   const toCamera = uniform(new THREE.Vector3(0, 0.6, 0.8));
@@ -44,6 +46,7 @@ export function cutaway(): {
   material.maskShadowNode = bool(true);
   const whole = new Map<THREE.Mesh, THREE.Material>();
   return {
+    hides: hides as unknown as THREE.Node<'bool'>,
     apply(boat, on) {
       boat.traverse((child) => {
         if (!(child instanceof THREE.Mesh)) return;

@@ -186,6 +186,28 @@ export const FLIGHTS: readonly Flight[] = [
       [0, 1.5, 0],
     ],
   },
+  // Round from Wilfred's rock to the captain's, over the water that nobody mentions.
+  {
+    place: 'seven-alone',
+    line: 'Quite alone, every one of them',
+    seconds: 4.6,
+    stops: [
+      [16, 1.5, 6],
+      [4, 1.5, -13],
+      [-3, 1, 1],
+    ],
+  },
+  // Over the first caps to the light in the middle, and the one who has sat by it for eleven years.
+  {
+    place: 'toadstools',
+    line: 'Keep still, and it comes to you',
+    seconds: 4.6,
+    stops: [
+      [-8, 3, 6],
+      [-4, 3.5, -9],
+      [1, 1, -2],
+    ],
+  },
   { place: 'stopclock', line: 'It lay down for a minute', seconds: 3.4, stops: [[-1, 0.8, -1]] },
   { place: 'weighhouse', line: 'It wants no more and no less', seconds: 3.6, stops: [[0, 4, -3]] },
 
@@ -227,10 +249,11 @@ export const FLIGHTS: readonly Flight[] = [
   { place: 'room-below', line: 'It was here all along', seconds: 3.4, stops: [[0, 0, -1.5]] },
   { place: 'low-hold', line: 'Still afloat, in its way', seconds: 3.4, stops: [[-5.4, 1, -1.5]] },
   { place: 'bellows', line: 'In, and out', seconds: 3.8, stops: [[10.8, 1, -7.1]] },
+  { place: 'undersold-upper', line: 'It was never here', seconds: 3.4, stops: [[2.4, 1, -2]] },
 ];
 
 /** Rooms on no chart, which the page itself remembers having shown. */
-export const FLIGHT_ROOMS = [ROOM_BELOW.id, 'low-hold', 'bellows'] as const;
+export const FLIGHT_ROOMS = [ROOM_BELOW.id, 'low-hold', 'bellows', 'undersold-upper'] as const;
 
 /** The flight over a place, by its id. */
 export const flightOver = (place: string): Flight | undefined =>

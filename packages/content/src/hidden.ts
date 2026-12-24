@@ -7,6 +7,7 @@ import { CORAL_HIDDEN, CORAL_TITLES } from './insides/coralTale.ts';
 import { EAR_HIDDEN, EAR_TITLES } from './insides/emberTale.ts';
 import { FEN_WITHIN_HIDDEN, FEN_WITHIN_TITLES } from './insides/fenTale.ts';
 import { QUAY_HIDDEN, QUAY_TITLES } from './insides/quayTale.ts';
+import { UNDERSOLD_HIDDEN, UNDERSOLD_TITLES } from './insides/undersoldTale.ts';
 import { LEVEL_TITLES } from './levelTitles.ts';
 import { JAW } from './maps/emberjawCaldera.ts';
 import { NOTICING_TITLES } from './noticingQuests.ts';
@@ -20,7 +21,9 @@ import { LOOKOUT_TITLES } from './places/lookout.ts';
 import { ISLES_HIDDEN } from './places/midwayHidden.ts';
 import { NEAR_HIDDEN } from './places/nearQuests.ts';
 import { QUARTERHOLM_HIDDEN } from './places/quarterholmGives.ts';
+import { SEVEN_HIDDEN } from './places/sevenFolk.ts';
 import { SLAGWATER_HIDDEN } from './places/slagwaterFolk.ts';
+import { TOAD_HIDDEN } from './places/toadFolk.ts';
 import { SEA } from './sea.ts';
 import { SWELTER_HIDDEN } from './swelterFolk.ts';
 import type { HiddenPlace, Title } from './types.ts';
@@ -41,6 +44,7 @@ const at = (x: number, y: number, z: number, reach: number) => ({
  */
 export const HIDDEN_PLACES: readonly HiddenPlace[] = [
   ...QUAY_HIDDEN,
+  ...UNDERSOLD_HIDDEN,
   ...CORAL_HIDDEN,
   ...ISLES_HIDDEN,
   {
@@ -140,6 +144,8 @@ export const HIDDEN_PLACES: readonly HiddenPlace[] = [
   ...CALDERA_HIDDEN,
   ...FROST_HIDDEN,
   ...SWELTER_HIDDEN,
+  ...SEVEN_HIDDEN,
+  ...TOAD_HIDDEN,
   ...EAR_HIDDEN,
 ];
 
@@ -164,6 +170,7 @@ export const TITLES: readonly Title[] = [
   },
   { id: 'tenth-lamp', name: 'Lamp of Ten', earn: { by: 'quest', quest: 'a-step-down' } },
   ...QUAY_TITLES,
+  ...UNDERSOLD_TITLES,
   ...CORAL_TITLES,
   ...FEN_WITHIN_TITLES,
   ...CALDERA_TITLES,

@@ -912,4 +912,68 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
       ),
     ],
   },
+  // --------------------------------------------- Undersold: a bird asleep, a knocker, a shell
+  'nightjar-rod': {
+    rim: 'H',
+    track: 'Z',
+    rest: 'c',
+    fill: 'h',
+    grain: 'Y',
+    weave: WEAVE.scales,
+    mark: 'y',
+    fish: FISH.round,
+    cap: art(
+      '....CC/...CcC/..CccC/..CgcC/.PPccC/..PccC/..CccC/..CHcC/..CccC/..CHcC/..CccC/..CHcC/..CccC/..CccC/...CcC/...CcC/....CC/....cC/....cC/...bcC/..bbbB/..BBBB',
+    ),
+    crest: [
+      art(
+        '............cc./.........cccc../..CCCCCCCccc.../.CcccccccC...../CcgCccHccC...../PPccccccC....../.CCCCCCCC......',
+      ),
+      art(
+        '............cc./.........cccc../..CCCCCCCccc.../.CcccccccC...../CcCCccHccC...../PPccccccC....../.CCCCCCCC......',
+      ),
+    ],
+  },
+  'second-knock-rod': {
+    rim: 'G',
+    track: 'X',
+    rest: 'R',
+    fill: 'y',
+    grain: 'g',
+    weave: WEAVE.tiles,
+    mark: 'h',
+    fish: FISH.finned,
+    cap: art(
+      '..RRRR/.RRRRR/.RGGGR/RGGgGG/RGkGkG/RGgggG/RGkkkG/RRGGGR/.RGRGR/.G...G/.G...G/.G...G/..G.G./..GGG./.RRRRR/.R..RR/.R..RR/.RRRRR/.R..RR/.R..RR/.RRRRR/RRRRRR',
+    ),
+    crest: [
+      art(
+        '....RRRRRRR..../...RGGGGGGGR.../...RGkGGGkGR.../...RGGkkkGGR.../....GRRRRRG..../....G.....G..../.....GGGGG.....',
+      ),
+      art(
+        '....RRRRRRR..../...RGGGGGGGR.../...RGkGGGkGR.../...RGGGkGGGR.../....GRRRRRG..../...G.......G.../....GGgggGG....',
+      ),
+    ],
+  },
+  'say-again-rod': {
+    rim: 'v',
+    track: 'x',
+    rest: 'V',
+    fill: 'p',
+    grain: 'h',
+    weave: WEAVE.ripple,
+    mark: 'y',
+    fish: FISH.plain,
+    cap: art(
+      '....vv/...vpv/...vpv/..vppv/..PPPP/..vppv/..vppv/.vpppv/.PPPPP/.vpppv/.vpppv/vppppv/PPPPPP/vppppv/vpPPpv/vPkkPv/vPkWPv/vPkkPv/vpPPpv/.vpppv/..vvvv/..qqqq',
+    ),
+    crest: [
+      art(
+        '.........vvv.../.....vvvvpppv../..vvvppvpPPPpv./vvppvppvpPkkPv./..vvvppvpPPPpv./.....vvvvpppv../.........vvv...',
+      ),
+      art(
+        '.........vvv.../.....vvvvpppv.W/..vvvppvpPPPpv./vvppvppvpPkkPvW/..vvvppvpPPPpv./.....vvvvpppv.W/.........vvv...',
+      ),
+    ],
+  },
 };

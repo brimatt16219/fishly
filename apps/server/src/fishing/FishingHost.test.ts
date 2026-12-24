@@ -165,6 +165,22 @@ describe('a cast', () => {
     expect(game.sent).toEqual([{ type: 'fishing', habitat: 'harbour' }]);
   });
 
+  it('brings a letter to its net as the line comes down, with no fish and also with a full bag', () => {
+    const posted = vi.fn(() => 'It is in the net.');
+    const posts = (_x: number, z: number) => (z > 14 ? posted : undefined);
+    const game = world(7, undefined, { posts, bagFull: () => true });
+    game.cast();
+    expect(game.sent).toEqual([]);
+    game.advance(FLIGHT);
+    expect(posted).toHaveBeenCalledTimes(1);
+    expect(game.sent).toEqual([{ type: 'refused', reason: 'It is in the net.' }]);
+    // Pulled in before it lands, it brings nothing.
+    game.cast();
+    game.host.receive({ type: 'cancel' });
+    game.advance(60_000);
+    expect(posted).toHaveBeenCalledTimes(1);
+  });
+
   it('asks what water a cast reaches from where it is thrown', () => {
     // A pool on a step above is water, but not to a player below it.
     const reaches = vi.fn<HostOptions['waterAt']>((_x, _z, from) =>
@@ -956,6 +972,84 @@ describe('what the gear and the water bring with a fish', () => {
       }
     }
     expect(seconds).toBeGreaterThan(5);
+  });
+
+  it('lands the very same fish once more on a rod that says it again, where both fit', () => {
+    const progress = {
+      xp: 5_000_000,
+      book: caught(
+        CONTENT.fish.map(({ id }) => id),
+        200,
+      ),
+      rodId: 'say-again-rod',
+    };
+    let echoes = 0;
+    for (let seed = 0; seed < 150; seed++) {
+      const got = landed(seed, { progress, bagRoom: () => 2 });
+      const twin = got?.fish.second;
+      if (!twin) continue;
+      echoes++;
+      expect([twin.fishId, twin.grams, twin.size]).toEqual([
+        got.fish.fishId,
+        got.fish.grams,
+        got.fish.size,
+      ]);
+      expect(landed(seed, { progress, bagRoom: () => 1 })?.fish.second).toBeUndefined();
+    }
+    expect(echoes / 150).toBeGreaterThan(0.1);
+    expect(echoes / 150).toBeLessThan(0.3);
+  });
+
+  it('answers a second knock with more Giants, once for each bite let go by', () => {
+    /** The size of a seed's fish, right after so many bites that nobody pressed at. */
+    const sizeOf = (seed: number, rodId: string, missed: number): string | undefined => {
+      const progress = {
+        xp: 5_000_000,
+        book: caught(
+          CONTENT.fish.map(({ id }) => id),
+          200,
+        ),
+        rodId,
+      };
+      let turn = 0;
+      const sizes: string[] = [];
+      const game = world(0, () => HARBOUR, {
+        progress,
+        seed: () => (turn < missed ? 5 : seed),
+        save: (change) => {
+          if (change.type === 'catch') sizes.push(change.fish.size);
+        },
+      });
+      const bites = (): number => game.types().filter((type) => type === 'bite').length;
+      for (; turn <= missed; turn++) {
+        game.cast();
+        for (let i = 0; i < 1000 && bites() <= turn; i++) game.advance(100);
+        if (turn < missed) game.advance(HOOK + 100);
+      }
+      game.host.receive({ type: 'hook' });
+      return sizes[0];
+    };
+    const giants = (rodId: string, missed: number): number =>
+      Array.from({ length: 700 }, (_, seed) => sizeOf(seed + 10, rodId, missed)).filter(
+        (size) => size === 'giant',
+      ).length;
+    const plain = giants('second-knock-rod', 0);
+    expect(plain).toBeGreaterThan(0);
+    expect(giants('second-knock-rod', 1)).toBeGreaterThan(plain * 1.8);
+    // Any other rod only loses a fish by it.
+    expect(giants('hundredheat-rod', 1)).toBe(giants('hundredheat-rod', 0));
+  });
+
+  it('finds coins in fish of the pool of Undersold, and in no other water', () => {
+    const pool = { ...HARBOUR, area: 'undersold' as const, habitat: 'coin-pool' };
+    const got = Array.from({ length: 80 }, (_, seed) => landed(seed, { waterAt: () => pool }));
+    const paid = got.flatMap((one) => one?.fish.gold ?? []);
+    expect(paid.length).toBeGreaterThan(7);
+    for (const coins of paid) {
+      expect(coins).toBeGreaterThanOrEqual(CONTENT.market.swallowed.coins.least);
+      expect(coins).toBeLessThanOrEqual(CONTENT.market.swallowed.coins.most);
+    }
+    expect(landed(3, {})?.fish.gold).toBeUndefined();
   });
 
   it('brings gold only out of lava, the same on the card and in what is saved', () => {

@@ -3,6 +3,7 @@ import {
   FLIGHT_ROOMS,
   FLIGHTS,
   type Flight,
+  INSIDE_ROOMS,
   OFF_CHART,
   RAFTMARKET,
   SEA,
@@ -185,12 +186,17 @@ describe('the way a flight takes', () => {
 const HIGHEST: Readonly<Record<string, number>> = { 'frostspire-reach': 20, swelter: 22 };
 
 describe('the flights of the game', () => {
-  const places = [...SEA.places, ...OFF_CHART, DAWDLER, RAFTMARKET];
+  // A room of an inside may have one as well, and none has to.
+  const rooms = INSIDE_ROOMS.map(({ sea }) => sea).filter(({ id }) =>
+    FLIGHT_ROOMS.some((one) => one === id),
+  );
+  const places = [...SEA.places, ...OFF_CHART, ...rooms, DAWDLER, RAFTMARKET];
 
   it('are there for every place, one each', () => {
     const all = places.map(({ id }) => id).sort();
     expect(FLIGHTS.map(({ place }) => place).sort()).toEqual(all);
-    for (const id of FLIGHT_ROOMS) expect(OFF_CHART.map((place) => place.id)).toContain(id);
+    const within = [...OFF_CHART, ...rooms].map((place) => place.id);
+    for (const id of FLIGHT_ROOMS) expect(within).toContain(id);
   });
 
   it('stay over their place, and last three to six seconds', () => {

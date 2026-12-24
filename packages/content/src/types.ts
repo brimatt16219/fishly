@@ -39,6 +39,7 @@ import type { HuntRules, HuntSecret } from './huntTypes.ts';
 import type { Inside } from './insideTypes.ts';
 import type { LampRules } from './lampTypes.ts';
 import type { Dye } from './maps/dyes.ts';
+import type { MarketRules } from './marketTypes.ts';
 import type { FruitId } from './orchard.ts';
 import type { PasserOdds, PasserRules } from './passerTypes.ts';
 import type { JobRules, PostRules, Town } from './postTypes.ts';
@@ -92,6 +93,7 @@ export const AREA_IDS = [
   'mistmere-within',
   'emberjaw-within',
   'low-harbour',
+  'undersold',
   'pot-luck',
   'off-the-top',
   'near-isles',
@@ -567,6 +569,8 @@ export type Earn =
   | { by: 'blown' }
   /** Given for fish at a stall of Raftmarket (`raftmarket.ts`). Nothing gives it by itself. */
   | { by: 'swap' }
+  /** Bought at a stall of Undersold (`undersold.ts`). `thing` is its own id. Nothing gives it by itself. */
+  | { by: 'stall'; thing: string }
   /** Bought out of the hatch of Frostspire Reach that opens only in a blizzard (`frost.ts`). Nothing gives it by itself. */
   | { by: 'whiteout' }
   /** All of these fish caught, which belong together: `name` as in "the fish of the marrow". */
@@ -622,6 +626,8 @@ export interface HiddenPlace {
   dream?: string;
   /** The hours of the day at which there is anything to it, and what is said at any other. */
   hours?: { from: number; to: number; else: string };
+  /** It shows only from a cap of Toadstools that has sunk so many steps, and what is said until then. */
+  low?: { cap: string; steps: number; else: string };
   /** What is to be seen there during those hours. */
   shows?: { model: string; x: number; y: number; z: number; turn: number };
   /** It takes the flame of the lantern that the mist of its island asks for. */
@@ -1249,6 +1255,8 @@ export interface Content {
   cups: CupRules;
   homes: HomeRules;
   dreams: DreamRules;
+  /** Undersold, the night market below the harbour. */
+  market: MarketRules;
   lamps: LampRules;
   titles: readonly Title[];
   /** Emotes, seats, friends and trading. */
@@ -1447,7 +1455,8 @@ export type WayKey =
   | { by: 'bell' }
   | { by: 'breath' }
   | { by: 'awake'; boss: string }
-  | { by: 'quest'; quest: string }
+  /** A quest finished, or with `step`, come as far as that step of it, counted from 0. */
+  | { by: 'quest'; quest: string; step?: number }
   | { by: 'puzzle'; puzzle: string };
 
 /**
@@ -1928,6 +1937,11 @@ export interface Townsperson extends Place {
   neck?: number;
   /** The hours they sleep, if they do: chin on chest, where they are. A talk wakes them for a while. */
   asleep?: readonly TimeOfDay[];
+  /**
+   * Where they are instead for a player who has finished a quest, and for good.
+   * Such a one stands in nobody's way, as the map is the same for everybody.
+   */
+  later?: { quest: string; x: number; y: number; z: number; turn: number };
 }
 
 /** Every island's townsfolk, and how near a player comes before they speak. */
@@ -2107,6 +2121,8 @@ export type QuestTask =
       sight?: QuestSight;
     }
   | { by: 'solve'; puzzle: string }
+  /** Cast something somewhere: a letter, into the net beside another rock. The spot is in water. */
+  | { by: 'post'; x: number; z: number; reach: number }
   /** Catch so many moths in Mothwick Wood. */
   | { by: 'net'; count: number }
   /** Have the diving bird bring up so many fish (`bird.ts`). It comes along for as long as the step lasts. */

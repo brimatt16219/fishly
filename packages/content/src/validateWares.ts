@@ -12,6 +12,8 @@ export function checkWares({ rods, bobbers, baits, hazards }: Content, problems:
       `Wares of ${sells ?? shop} at ${x.toFixed(1)}, ${z.toFixed(1)}`,
       problems,
     );
+    // A stall of Undersold may have one thing out, and is checked by itself (`validateMarket.ts`).
+    if (shop === 'market') continue;
     if (wares.length < 2 || wares.length > 6) list.fail('there are not two to six of them.');
     for (const ware of wares) {
       const { kind, id } = ware;
@@ -21,6 +23,9 @@ export function checkWares({ rods, bobbers, baits, hazards }: Content, problems:
         bait: () => shop !== 'weather' && baits.some((one) => one.id === id && one.soldIn !== null),
         gear: () =>
           hazards.shops.some((one) => one.x === x && one.z === z && one.sells.includes(id)),
+        look: () => false,
+        decor: () => false,
+        relic: () => false,
       }[kind];
       if (!isSold()) list.fail(`"${id}" is not sold there.`);
       if (kind === 'bait' && ware.on === undefined) list.fail(`"${id}" has nothing to lie in.`);

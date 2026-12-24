@@ -28,6 +28,7 @@ import { lookId, type TieredKind, type TierId, type Tiers, tiersOf } from './tie
 import { TOWNSFOLK } from './townsfolk.ts';
 import { NETS, TRAPS } from './traps.ts';
 import type { LookStylePart } from './types.ts';
+import { MARKET } from './undersold.ts';
 
 let table: Tiers | undefined;
 
@@ -55,6 +56,7 @@ export function tierOf(kind: TieredKind | OtherKind, id: string): TierId | undef
     homes: HOMES,
     levels: LEVELS,
     looks: LOOKS,
+    market: MARKET,
     nets: NETS,
     parts: PARTS,
     quests: QUESTS,

@@ -83,7 +83,8 @@ export function unlocksReached(
   const reached: { level: number; words: string }[] = [];
   for (const rod of content.rods) {
     // A rod that is won, given or bought by a guild is not opened by a level.
-    const where = rod.soldIn ? 'at the shop' : rod.path === 'crafted' && 'at a workbench';
+    const shop = rod.soldIn === 'undersold' ? 'by night, below the harbour' : 'at the shop';
+    const where = rod.soldIn ? shop : rod.path === 'crafted' && 'at a workbench';
     if (where && rod.level > from && rod.level <= to) {
       const deed = content.quests?.some(({ opens }) => opens === rod.id);
       reached.push({

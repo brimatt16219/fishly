@@ -3,6 +3,7 @@ import { INSIDE_ROOMS } from './insides/index.ts';
 import { MOTHS } from './moths.ts';
 import { LARGE_PLACES } from './places/large.ts';
 import { isWonder } from './rarities.ts';
+import { CAPS } from './toadstools.ts';
 import {
   AREA_IDS,
   type AuraKind,
@@ -70,6 +71,7 @@ import { checkHunts, GREAT_AREA } from './validateHunts.ts';
 import { checkInsides } from './validateInsides.ts';
 import { checkLamps } from './validateLamps.ts';
 import { checkLargePlaces } from './validateLarge.ts';
+import { checkMarket } from './validateMarket.ts';
 import { checkPassers } from './validatePassers.ts';
 import { checkPost } from './validatePost.ts';
 import { checkPour } from './validatePour.ts';
@@ -127,6 +129,7 @@ export function validate(content: Content): string[] {
   checkPassers(content, problems);
   checkBird(content, problems);
   checkInsides(content, problems);
+  checkMarket(content, problems);
   checkLamps(content, problems);
   checkSlagwater(content, problems);
   checkPour(content, problems);
@@ -496,6 +499,8 @@ function checkEarn(entry: Entry, earn: Earn, content: Content): void {
       break;
     // That the hatch sells it is checked with the Reach (`validateFrost.ts`).
     case 'whiteout':
+    // That a stall sells it is checked with Undersold (`validateMarket.ts`).
+    case 'stall':
       break;
     case 'post':
       entry.id('earn.thing', earn.thing);
@@ -572,6 +577,10 @@ function checkEarn(entry: Entry, earn: Earn, content: Content): void {
 const atLeastAsRare = (rarity: RarityId, than: RarityId): boolean =>
   RARITY_IDS.indexOf(rarity) >= RARITY_IDS.indexOf(than);
 
+/** Whether something is sold at a stall of Undersold. */
+const marketSells = ({ market }: Content, kind: string, id: string): boolean =>
+  market.stalls.some(({ wares }) => wares.some((ware) => ware.kind === kind && ware.id === id));
+
 function checkLoadout(content: Content, problems: string[]): void {
   const { baits, charms, bobbers, levels, variants, secrets, rules } = content;
   const list = new Entry('Loadout', problems);
@@ -593,7 +602,10 @@ function checkLoadout(content: Content, problems: string[]): void {
     entry.text('name', bait.name, LONGEST_NAME);
     entry.text('description', bait.description, LONGEST_DESCRIPTION);
     if (bait.soldIn !== null) entry.oneOf('soldIn', bait.soldIn, AREA_IDS);
-    else if (!MOTHS.kinds.some((moth) => moth.bait === bait.id)) {
+    else if (
+      !MOTHS.kinds.some((moth) => moth.bait === bait.id) &&
+      !marketSells(content, 'bait', bait.id)
+    ) {
       entry.fail('it is not sold, and no moth is this bait.');
     }
     entry.whole('price', bait.price, 1, 1_000_000);
@@ -678,7 +690,11 @@ function checkRods(content: Content, problems: string[]): void {
     checkRod(rod, levels.cap, entry);
     checkEffect(entry, rod.effect);
     if (rod.needs) checkEarn(entry, rod.needs, content);
-    if (rod.soldIn !== null && !shops.rodShops.some((shop) => shop.wares === rod.soldIn)) {
+    if (
+      rod.soldIn !== null &&
+      !shops.rodShops.some((shop) => shop.wares === rod.soldIn) &&
+      !marketSells(content, 'rod', rod.id)
+    ) {
       entry.fail(`it is sold in ${rod.soldIn}, where no rod shop sells it.`);
     }
     if (rod.coat) {
@@ -1993,7 +2009,7 @@ export const LONGEST_GREETING = 32;
 /** Longest line in their talk, to fit a few lines in the panel on a phone. */
 export const LONGEST_TALK_LINE = 110;
 
-function checkTownsfolk({ townsfolk, areas }: Content, problems: string[]): void {
+function checkTownsfolk({ townsfolk, areas, quests }: Content, problems: string[]): void {
   if (!(townsfolk.greetReach > 0 && townsfolk.greetReach <= 12)) {
     problems.push('Townsfolk: greetReach must be more than 0 and at most 12 metres.');
   }
@@ -2018,6 +2034,9 @@ function checkTownsfolk({ townsfolk, areas }: Content, problems: string[]): void
     }
     if (!person.role || person.role.length > LONGEST_NAME) {
       problems.push(`${who}: the role must have 1 to ${LONGEST_NAME} letters.`);
+    }
+    if (person.later && !quests.some(({ id }) => id === person.later?.quest)) {
+      problems.push(`${who}: goes elsewhere after ${person.later.quest}, which is not a quest.`);
     }
     if (!person.greeting || person.greeting.length > LONGEST_GREETING) {
       problems.push(`${who}: the greeting must have 1 to ${LONGEST_GREETING} letters.`);
@@ -2167,6 +2186,9 @@ function checkQuests(content: Content, problems: string[]): void {
         entry.range('the distance to its sight', away, 0, SEEN_ON_A_PHONE);
         break;
       }
+      case 'post':
+        entry.range('reach', task.reach, 0.8, 4);
+        break;
       case 'net':
         entry.whole('the count of moths', task.count, 1, 50);
         break;
@@ -2346,6 +2368,12 @@ function checkQuests(content: Content, problems: string[]): void {
       entry.range('hours.from', place.hours.from, 0, 24);
       entry.range('hours.to', place.hours.to, place.hours.from + 0.5, 24);
       entry.text('hours.else', place.hours.else, LONGEST_TALK_LINE);
+    }
+    if (place.low) {
+      const { cap, steps } = place.low;
+      if (!CAPS.caps.some(({ id }) => id === cap)) entry.fail(`${show(cap)} is no cap that sinks.`);
+      entry.whole('low.steps', steps, 1, CAPS.most);
+      entry.text('low.else', place.low.else, LONGEST_TALK_LINE);
     }
     if (place.shows && !place.hours) entry.fail('it shows something, but at no hour.');
     if (place.leads && place.label === undefined) entry.fail('it leads on, but has no button.');
