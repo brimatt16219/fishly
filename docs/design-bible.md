@@ -2316,12 +2316,17 @@ What else belongs to it:
 | The Long Lantern | Round Lanternquay's shore   | 1         | A chain of 26 to 44 paper-lantern fish passes every dock. Each player lifts one out on the usual reel, and the rest close up behind it                     |
 | Yawnshell        | The lagoon of Coral Steps   | 15        | A clam as big as a boat sleeps and can be held only while it yawns. Yawning is catching: yawn at it and it wakes sooner. All pull at one body              |
 | The Hum Below    | The open sea, south of home | 10        | A whale with three bells on its back, met three times along its way. Rings of its song go out, and whoever rings back as one reaches them keeps it up more |
+| The Bailiff | Lashings, in the Empty Berth | 20 | A strongbox with fins that leans on the town every 27 seconds. If too few of four ropes are hauled at that moment it slips every line. One rope for one player, and one more for each five |
+| The House That Left | Mistmere Fen, the lanes | 35 | A cottage on six legs walks up and down. Its windows light and go dark, one on each side at least, and only a lit one takes a hook, on the usual reel. A knock has another light up |
+| Slowburn | Emberjaw Caldera, his throat | 60, a heat-proof rod | An eel of lava with a crust no hook goes through. Six strokes on two anvils by turns shake it off, and it glows for 24 seconds. For somebody alone a smith is at the other anvil |
+| The Long Drink | Swelter, the Steeped River | 95 | A neck 40 m long out of the trees. Lines take hold only where its mouthful is, which goes from the mouth to the trees. Whoever pours for it makes that larger, and slower |
+| The Walking Light | Frostspire Reach, the lake | 95 | Somebody with a candle goes round under the ice, and stops at every hole that players have sawn on its way. The usual reel, through a hole |
 
-- **When:** one every 12 minutes, in an order that is shuffled for every round, so each comes about every 36 minutes. It is the same on every server. The news comes two minutes ahead, from level 3, and says where but never what. The notice board says when the next three come. A setting keeps the news to those near by, or switches it off.
+- **When:** two rotas, one for the three near home and one for the five of the large places, half a turn after the other (task 5.30). Each has one every 12 minutes, in an order that is shuffled for every round, so one near home comes about every 36 minutes and one far out about every 60. Nobody is told of one advised for more than 15 levels above theirs, unless they are near it. It is the same on every server. The news comes two minutes ahead, from level 3, and says where but never what. The notice board says when the next three come. A setting keeps the news to those near by, or switches it off.
 - **Finding it:** a mark on the chart, an arrow at the helm, its light and its sound from far off. What it is called stands there only for players who have landed one.
-- **Two of the three pull together** on the bar of the boss fights, made gentler. Somebody who pulled long enough lands one, whatever they are doing when it ends, and even if their bag has filled up.
+- **All but the Long Lantern, the House That Left and the Walking Light are pulled at together** on the bar of the boss fights, made gentler. Somebody who pulled long enough lands one, whatever they are doing when it ends, and even if their bag has filled up.
 - **Helpers** get 340 to 380 coins and 400 to 450 XP if it is landed, and about a third of that if it gets away.
-- **Keepsakes:** a bobber at the third landing of each, a decoration or a piece to wear on the back at the seventh, and the title Was There for landing all three. Great Fish is a page of its own in the book, which is never finished, because there will be more.
+- **Keepsakes:** a bobber at the third landing of each, a decoration or a piece to wear on the back at the seventh, and the titles Was There for three different ones and Always Around for six. Great Fish is a page of its own in the book, which is never finished, because there will be more.
 
 **What else had to be settled (proposed):**
 
@@ -2344,14 +2349,24 @@ What else belongs to it:
 | The Long Lantern | all landed, 1.8 min          | 2.1 min             | 1.7 min | none          |
 | Yawnshell        | all landed, 3.6 / 3.7 / 3.9  | 3.5 min             | 2.7 min | none          |
 | The Hum Below    | all landed, 3.6 / 3.8 / 4.2  | 5.2 min, 92% landed | 3.8 min | none          |
+| The Bailiff | all landed, 2.3 / 2.4 / 2.5 | 2.7 min | 2.2 min | none |
+| The House That Left | all landed, 0.8 / 0.8 / 0.9 | 0.8 min | 0.9 min | none |
+| Slowburn | all landed, 2.3 / 2.5 / 2.9 | 2.9 min | 2.2 min | none |
+| The Long Drink | all landed, 2.6 / 2.6 / 3.0 | 3.6 min | 2.8 min | none |
+| The Walking Light | all landed, 1.2 | 1.5 min | 2.5 min | none |
 
 | Hunt             | One sells for, with looks | Minutes of fishing | XP         | Minutes of XP |
 | ---------------- | ------------------------- | ------------------ | ---------- | ------------- |
 | The Long Lantern | 499                       | 15                 | 432 or 648 | 10            |
 | Yawnshell        | 923                       | 12                 | 840        | 9             |
 | The Hum Below    | 877                       | 14                 | 1,020      | 16            |
+| The Bailiff | 1,528 | 12 | 1,380 | 12 |
+| The House That Left | 2,402 | 12 | 1,410 or 2,115 | 13 |
+| Slowburn | 3,808 | 11 | 2,520 | 12 |
+| The Long Drink | 5,818 | 12 | 3,360 | 11 |
+| The Walking Light | 5,022 | 10 | 2,940 or 4,410 | 12 |
 
-The minutes of coins are against the target for the area. For the Hum Below they are against what the Lamplighter Rod really makes at sea (3,713 coins an hour in `pnpm pacing open-sea`), because the sea's target is lower than any rod brings there.
+The minutes of coins are against the target for the area; Lashings is measured by that of the far isles, and Swelter by that of Frostspire Reach. Stand-ins never look away, so the times are the least one needs. For the Hum Below they are against what the Lamplighter Rod really makes at sea (3,713 coins an hour in `pnpm pacing open-sea`), because the sea's target is lower than any rod brings there.
 
 ## 9. The aquarium
 
