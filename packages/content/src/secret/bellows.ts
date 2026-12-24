@@ -15,7 +15,8 @@ export const BELLOWS_SECRETS: Readonly<Record<string, FishSecret>> = {
   coughdrop: {
     habitats: ['breath-dew'],
     share: 1,
-    prefers: { bait: ['glow-grub'] },
+    prefers: { time: ['night', 'dawn'], bait: ['glow-grub'] },
+    even: ['time'],
     fight: { behaviours: ['sulker', 'circler'], tempo: 0.55, stamina: 0.5 },
   },
   stokestoat: {
@@ -27,19 +28,22 @@ export const BELLOWS_SECRETS: Readonly<Record<string, FishSecret>> = {
   grateperch: {
     habitats: ['banked-fire'],
     share: 1,
-    prefers: { bait: ['peeler-crab'] },
+    prefers: { time: ['night', 'dawn'], bait: ['peeler-crab'] },
+    even: ['time'],
     fight: { behaviours: ['sulker', 'diver'], tempo: 0.5, stamina: 0.5 },
   },
   'leather-bellowsfish': {
     habitats: ['risen-fire', 'heart-fire'],
     share: 1,
-    prefers: { bait: ['eel-strip'] },
+    prefers: { time: ['day', 'dusk'], bait: ['eel-strip'] },
+    even: ['time'],
     fight: { behaviours: ['diver', 'leaper'], tempo: 0.6, stamina: 0.75 },
   },
   kindleheart: {
     habitats: ['heart-fire'],
     share: 1,
-    prefers: { bait: ['glow-grub', 'eel-strip'] },
+    prefers: { time: ['dusk', 'night'], bait: ['glow-grub', 'eel-strip'] },
+    even: ['time'],
     fight: { behaviours: ['circler', 'thrasher', 'drifter'], tempo: 0.65, stamina: 0.95 },
   },
 };

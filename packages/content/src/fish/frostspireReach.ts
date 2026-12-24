@@ -19,6 +19,7 @@ export const FROSTSPIRE_REACH_FISH: readonly FishSpecies[] = [
     area: 'frostspire-reach',
     rarity: 'common',
     hint: 'Drop a handful, and you will hear which it was.',
+    fact: 'Herring may talk to each other at night by letting out small bubbles.',
     weight: { min: 0.1, max: 0.8 },
     pricePerKg: 23.3,
     look: {
@@ -87,6 +88,7 @@ export const FROSTSPIRE_REACH_FISH: readonly FishSpecies[] = [
     area: 'frostspire-reach',
     rarity: 'uncommon',
     hint: 'It sleeps standing up, so that the beard will hang straight.',
+    fact: 'Some cod of the far north have a substance in the blood that keeps out the ice.',
     weight: { min: 1.5, max: 9 },
     pricePerKg: 4.48,
     look: {
@@ -192,6 +194,7 @@ export const FROSTSPIRE_REACH_FISH: readonly FishSpecies[] = [
     area: 'frostspire-reach',
     rarity: 'epic',
     hint: 'Somebody knitted it. Somebody must have been very brave.',
+    fact: 'A frilled shark has some three hundred teeth, and looks much as it did long ago.',
     weight: { min: 60, max: 260 },
     pricePerKg: 1.65,
     look: {
@@ -251,6 +254,7 @@ export const FROSTSPIRE_REACH_FISH: readonly FishSpecies[] = [
     area: 'frostspire-reach',
     rarity: 'common',
     hint: 'It was broken in three places, and all of them were here.',
+    fact: 'Glass eels are quite see-through on their way in from the ocean.',
     weight: { min: 0.4, max: 2.6 },
     pricePerKg: 6.91,
     look: {
@@ -293,6 +297,7 @@ export const FROSTSPIRE_REACH_FISH: readonly FishSpecies[] = [
     area: 'frostspire-reach',
     rarity: 'uncommon',
     hint: 'It lives on what is dropped from the bridge, and on hats.',
+    fact: 'A sculpin has no swim bladder, and sinks like a stone when it stops swimming.',
     weight: { min: 1, max: 6 },
     pricePerKg: 6.72,
     look: {
@@ -331,6 +336,7 @@ export const FROSTSPIRE_REACH_FISH: readonly FishSpecies[] = [
     area: 'frostspire-reach',
     rarity: 'rare',
     hint: 'It walks up the ice at night, and leaves two rows of holes.',
+    fact: 'Skates lay their eggs in leathery purses, even in water near freezing.',
     weight: { min: 3, max: 18 },
     pricePerKg: 8.31,
     look: {
@@ -371,6 +377,7 @@ export const FROSTSPIRE_REACH_FISH: readonly FishSpecies[] = [
     area: 'frostspire-reach',
     rarity: 'epic',
     hint: 'One end was landed at noon and the other at a quarter past.',
+    fact: 'A snipe eel can have some seven hundred bones in its back, more than any animal.',
     weight: { min: 9, max: 42 },
     pricePerKg: 10.4,
     look: {
@@ -424,6 +431,7 @@ export const FROSTSPIRE_REACH_FISH: readonly FishSpecies[] = [
     area: 'frostspire-reach',
     rarity: 'common',
     hint: 'Hold it up. You can read the time through it.',
+    fact: 'Fresh smelt smell of cucumber.',
     weight: { min: 0.03, max: 0.2 },
     pricePerKg: 90,
     look: {
@@ -483,6 +491,7 @@ export const FROSTSPIRE_REACH_FISH: readonly FishSpecies[] = [
     area: 'frostspire-reach',
     rarity: 'common',
     hint: 'Slow, red, bearded and polite. It lets you go first.',
+    fact: 'The Arctic char lives farther north than any other fresh-water fish.',
     weight: { min: 0.6, max: 4 },
     pricePerKg: 4.51,
     look: {
@@ -567,6 +576,7 @@ export const FROSTSPIRE_REACH_FISH: readonly FishSpecies[] = [
     area: 'frostspire-reach',
     rarity: 'common',
     hint: 'Dark is not always deep. Sometimes it is only him.',
+    fact: 'Burbot spawn in the middle of winter, at night, under the ice.',
     weight: { min: 2, max: 11 },
     pricePerKg: 1.58,
     look: {
@@ -606,6 +616,7 @@ export const FROSTSPIRE_REACH_FISH: readonly FishSpecies[] = [
     area: 'frostspire-reach',
     rarity: 'uncommon',
     hint: 'It hangs under the ice by its tail, and waits.',
+    fact: 'Pike go on hunting all winter under the ice, when other fish hardly stir.',
     weight: { min: 2.4, max: 14 },
     pricePerKg: 2.86,
     look: {
@@ -801,6 +812,7 @@ export const FROSTSPIRE_REACH_FISH: readonly FishSpecies[] = [
     area: 'frostspire-reach',
     rarity: 'common',
     hint: 'Soup, if it is patient. So far it has not been.',
+    fact: 'One goby of warm springs in the desert lives in water as hot as a bath.',
     weight: { min: 0.1, max: 0.8 },
     pricePerKg: 23.3,
     look: {
@@ -840,6 +852,7 @@ export const FROSTSPIRE_REACH_FISH: readonly FishSpecies[] = [
     area: 'frostspire-reach',
     rarity: 'uncommon',
     hint: 'It built the walls. Nobody asked it first.',
+    fact: 'Some shrimps live in colonies with one queen, much as bees do.',
     weight: { min: 0.05, max: 0.4 },
     pricePerKg: 106,
     look: {
@@ -889,6 +902,7 @@ export const FROSTSPIRE_REACH_FISH: readonly FishSpecies[] = [
     area: 'frostspire-reach',
     rarity: 'rare',
     hint: 'It has a towel. Nobody knows how it folds it.',
+    fact: 'A newt can grow back a leg, a tail and even part of its eye.',
     weight: { min: 1, max: 6 },
     pricePerKg: 24.9,
     look: {
@@ -932,6 +946,7 @@ export const FROSTSPIRE_REACH_FISH: readonly FishSpecies[] = [
     area: 'frostspire-reach',
     rarity: 'common',
     hint: 'It has never seen anybody, and is glad you have come.',
+    fact: 'Cave fish have lost their eyes, and feel the walls by the push of the water.',
     weight: { min: 1, max: 6.5 },
     pricePerKg: 2.76,
     look: {

@@ -15,6 +15,7 @@ export const LASHINGS_FISH: readonly FishSpecies[] = [
     area: 'lashings',
     rarity: 'common',
     hint: 'Lives in a drain, and speaks well of it.',
+    fact: 'Some gobies share a burrow with a shrimp. It digs, and the goby keeps watch.',
     weight: { min: 0.05, max: 0.35 },
     pricePerKg: 45,
     look: {
@@ -48,6 +49,7 @@ export const LASHINGS_FISH: readonly FishSpecies[] = [
     area: 'lashings',
     rarity: 'common',
     hint: 'Do not scrub it. It is holding together.',
+    fact: 'Some rockfish live for two hundred years.',
     weight: { min: 0.2, max: 1.4 },
     pricePerKg: 11.6,
     look: {
@@ -76,6 +78,7 @@ export const LASHINGS_FISH: readonly FishSpecies[] = [
     area: 'lashings',
     rarity: 'uncommon',
     hint: 'It went in when it was small. It says it likes the light.',
+    fact: 'Blennies move into empty shells, holes and even old bottles.',
     weight: { min: 0.15, max: 0.9 },
     pricePerKg: 45,
     look: {
@@ -124,6 +127,7 @@ export const LASHINGS_FISH: readonly FishSpecies[] = [
     area: 'lashings',
     rarity: 'uncommon',
     hint: 'A hundred of them swim as one flag. Nobody knows whose.',
+    fact: 'In a school each fish watches only its nearest neighbours. That is enough.',
     weight: { min: 0.1, max: 0.8 },
     pricePerKg: 59,
     look: {
@@ -214,6 +218,7 @@ export const LASHINGS_FISH: readonly FishSpecies[] = [
     area: 'lashings',
     rarity: 'rare',
     hint: 'You hear it before you see it. Tick, tick, tick, tock.',
+    fact: 'A crab can drop a leg to get away, and grow another.',
     weight: { min: 0.5, max: 3.2 },
     pricePerKg: 49,
     look: {
@@ -259,6 +264,7 @@ export const LASHINGS_FISH: readonly FishSpecies[] = [
     area: 'lashings',
     rarity: 'rare',
     hint: 'Somebody loaded one, by mistake. Neither got over it.',
+    fact: 'Many puffers carry a strong poison that does them no harm at all.',
     weight: { min: 0.8, max: 5 },
     pricePerKg: 31,
     look: {
@@ -293,6 +299,7 @@ export const LASHINGS_FISH: readonly FishSpecies[] = [
     area: 'lashings',
     rarity: 'epic',
     hint: 'There is nothing wrong with the eye under the patch.',
+    fact: 'Some sharks have a third lid, which closes over the eye as they bite.',
     weight: { min: 28, max: 90 },
     pricePerKg: 3.95,
     look: {

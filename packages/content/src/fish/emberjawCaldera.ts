@@ -20,6 +20,7 @@ export const EMBERJAW_CALDERA_FISH: readonly FishSpecies[] = [
     area: 'emberjaw-caldera',
     rarity: 'common',
     hint: 'Land one, and see whether the sea goes down.',
+    fact: 'Lumpsuckers cling to rocks with a round sucker under the belly.',
     weight: { min: 0.1, max: 0.7 },
     pricePerKg: 23,
     look: {
@@ -77,6 +78,7 @@ export const EMBERJAW_CALDERA_FISH: readonly FishSpecies[] = [
     area: 'emberjaw-caldera',
     rarity: 'common',
     hint: 'Somebody filled it, screwed it shut, and let it go.',
+    fact: 'Lungfish can sleep in dry mud for years, and wake when the rain comes.',
     weight: { min: 0.3, max: 1.8 },
     pricePerKg: 9.8,
     look: {
@@ -121,6 +123,7 @@ export const EMBERJAW_CALDERA_FISH: readonly FishSpecies[] = [
     area: 'emberjaw-caldera',
     rarity: 'common',
     hint: 'Would sooner not go out. It is cold out.',
+    fact: 'A toadfish sings to its mate at night, so loudly that it keeps people awake.',
     weight: { min: 0.4, max: 2.4 },
     pricePerKg: 7.4,
     look: {
@@ -176,6 +179,7 @@ export const EMBERJAW_CALDERA_FISH: readonly FishSpecies[] = [
     area: 'emberjaw-caldera',
     rarity: 'common',
     hint: 'Three prongs and no toast. It has not given up.',
+    fact: 'Sticklebacks build a nest, and the father guards it and fans it with his fins.',
     weight: { min: 0.1, max: 0.6 },
     pricePerKg: 29,
     look: {
@@ -289,6 +293,7 @@ export const EMBERJAW_CALDERA_FISH: readonly FishSpecies[] = [
     area: 'emberjaw-caldera',
     rarity: 'uncommon',
     hint: 'Posy has offered it work. It is thinking it over.',
+    fact: 'Cleaner gobies eat pests off larger fish, which queue up and hold still for it.',
     weight: { min: 0.05, max: 0.35 },
     pricePerKg: 115,
     look: {
@@ -382,6 +387,7 @@ export const EMBERJAW_CALDERA_FISH: readonly FishSpecies[] = [
     area: 'emberjaw-caldera',
     rarity: 'uncommon',
     hint: 'Keep it this way up, or all the luck runs out.',
+    fact: 'An electric eel is no eel at all. It is nearer to a carp or a catfish.',
     weight: { min: 1, max: 5 },
     pricePerKg: 7.6,
     look: {
@@ -437,6 +443,7 @@ export const EMBERJAW_CALDERA_FISH: readonly FishSpecies[] = [
     area: 'emberjaw-caldera',
     rarity: 'uncommon',
     hint: 'Lies by the fire all evening, and will not be called.',
+    fact: 'The firemouth cichlid puffs out its red throat to scare off its neighbours.',
     weight: { min: 3, max: 14 },
     pricePerKg: 2.66,
     look: {
@@ -558,6 +565,7 @@ export const EMBERJAW_CALDERA_FISH: readonly FishSpecies[] = [
     area: 'emberjaw-caldera',
     rarity: 'rare',
     hint: 'Dented in the middle, where somebody laid his head.',
+    fact: 'A largemouth bass takes in its food by opening up and letting the water pull.',
     weight: { min: 2, max: 12 },
     pricePerKg: 12.3,
     look: {
@@ -606,6 +614,7 @@ export const EMBERJAW_CALDERA_FISH: readonly FishSpecies[] = [
     area: 'emberjaw-caldera',
     rarity: 'rare',
     hint: 'Fast asleep, and it has never spilt a drop.',
+    fact: "A pelican eel's mouth is far larger than the rest of it, and opens like a net.",
     weight: { min: 6, max: 34 },
     pricePerKg: 4.34,
     look: {

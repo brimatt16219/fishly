@@ -195,6 +195,7 @@ export const BELLOWS_FISH: readonly FishSpecies[] = [
     area: 'ember-isles',
     rarity: 'uncommon',
     hint: 'Lies on the bottom while the fire is low, and keeps it in.',
+    fact: "Some microbes by hot vents live in water hotter than any kettle's.",
     weight: { min: 0.6, max: 3.4 },
     pricePerKg: 11.8,
     look: {
@@ -239,6 +240,7 @@ export const BELLOWS_FISH: readonly FishSpecies[] = [
     area: 'ember-isles',
     rarity: 'epic',
     hint: 'Comes up with the fire, and thinks that it does the blowing.',
+    fact: 'The real bellowsfish, or snipefish, has a snout like the nozzle of bellows.',
     weight: { min: 3, max: 14 },
     pricePerKg: 31,
     look: {

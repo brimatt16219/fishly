@@ -168,6 +168,7 @@ export {
   readBossRequest,
 } from './boss/messages.ts';
 export { Stir } from './boss/stir.ts';
+export { type CallMoment, callKindOf, pickCall } from './calls.ts';
 export * from './caps.ts';
 export { castDistance, castLanding, castRulesWith, chargeAfter } from './cast.ts';
 export {
@@ -239,6 +240,7 @@ export {
   nudgedOff,
   type Walking,
 } from './dawdler.ts';
+export { type DarkShapes, darkShapes } from './draws.ts';
 export * from './dreams.ts';
 export {
   type BedView,
@@ -888,6 +890,7 @@ export {
   type TrapView,
 } from './trapMessages.ts';
 export { type TrapSet, trapAfter, trapHolds } from './traps.ts';
+export { abroad, stopOf, visitorsTo } from './travellers.ts';
 export {
   type CoatConditions,
   coatChances,

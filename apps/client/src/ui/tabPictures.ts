@@ -933,6 +933,21 @@ export const TAB_PICTURES = {
     'r..rrrrrrrr..r',
     '.r..r....r..r.',
   ],
+  // A signpost, with one arm for each way.
+  wayfarers: [
+    '......nn......',
+    '..tttttttttt..',
+    '..twwwwwwwwtt.',
+    '..tttttttttt..',
+    '......nn......',
+    '..tttttttttt..',
+    '.ttwwwwwwwwt..',
+    '..tttttttttt..',
+    '......nn......',
+    '......nn......',
+    '......nn......',
+    '....ggnngg....',
+  ],
   'off-the-top': [
     'ww............',
     'wwww..........',

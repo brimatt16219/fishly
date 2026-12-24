@@ -1,6 +1,7 @@
 import { GREAT_WATERS } from './fish/greatFish.ts';
 import { OFF_THE_TOP_WATERS } from './fish/offTheTop.ts';
 import { POT_LUCK_WATERS } from './fish/potLuck.ts';
+import { TRAVEL_WATERS } from './travellers.ts';
 import type { Area } from './types.ts';
 
 /**
@@ -316,5 +317,13 @@ export const AREAS: readonly Area[] = [
       { id: 'left-spring', name: 'His Left Side', baseXp: 32 },
       { id: 'right-spring', name: 'His Right Side', baseXp: 32 },
     ],
+  },
+  // The page of the fish that are on their way: in another water every day of the week (`travellers.ts`).
+  {
+    id: 'wayfarers',
+    name: 'The Wayfarers',
+    levels: null,
+    baseXp: 24,
+    habitats: TRAVEL_WATERS,
   },
 ];

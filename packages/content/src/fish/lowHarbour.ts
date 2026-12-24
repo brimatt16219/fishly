@@ -17,6 +17,7 @@ export const LOW_HARBOUR_FISH: readonly FishSpecies[] = [
     area: 'low-harbour',
     rarity: 'common',
     hint: 'A light on the water that is not a light on the water.',
+    fact: 'Dabs change their spots to match the sea bed they are lying on.',
     weight: { min: 0.3, max: 2.2 },
     pricePerKg: 15,
     look: {
@@ -59,6 +60,7 @@ export const LOW_HARBOUR_FISH: readonly FishSpecies[] = [
     area: 'low-harbour',
     rarity: 'uncommon',
     hint: 'One under every lamp. Most of them are only light.',
+    fact: 'A streak of light on the water always points at whoever looks at it.',
     weight: { min: 0.8, max: 5 },
     pricePerKg: 11.2,
     look: {
@@ -101,6 +103,7 @@ export const LOW_HARBOUR_FISH: readonly FishSpecies[] = [
     area: 'low-harbour',
     rarity: 'uncommon',
     hint: 'Somebody over a door is still up, and has been for ages.',
+    fact: "A ray's skin is set with tiny teeth. It was once used to polish wood.",
     weight: { min: 1.2, max: 8 },
     pricePerKg: 7.2,
     look: {
@@ -148,6 +151,7 @@ export const LOW_HARBOUR_FISH: readonly FishSpecies[] = [
     area: 'low-harbour',
     rarity: 'rare',
     hint: 'You will see somebody you know in it. Do not strike yet.',
+    fact: "A pike's teeth lean backwards, so that what goes in does not come out.",
     weight: { min: 3, max: 18 },
     pricePerKg: 9.8,
     look: {
@@ -191,6 +195,7 @@ export const LOW_HARBOUR_FISH: readonly FishSpecies[] = [
     area: 'low-harbour',
     rarity: 'epic',
     hint: 'Eight arms, eight candles. It is expecting company.',
+    fact: 'A firefly squid lights up blue from end to end, with small lamps on its arms.',
     weight: { min: 5, max: 26 },
     pricePerKg: 19.5,
     look: {

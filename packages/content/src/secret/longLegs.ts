@@ -61,7 +61,8 @@ export const WINCH_SECRETS: Readonly<Record<string, FishSecret>> = {
   'cooper-shrimp': {
     habitats: ['half-rope'],
     share: 1,
-    prefers: { bait: ['glow-grub'] },
+    prefers: { time: ['night', 'dawn'], bait: ['glow-grub'] },
+    even: ['time'],
     fight: NO_FIGHT,
   },
   mittenclaw: {
@@ -79,13 +80,15 @@ export const WINCH_SECRETS: Readonly<Record<string, FishSecret>> = {
   'cobweb-crab': {
     habitats: ['long-rope'],
     share: 1,
-    prefers: { bait: ['shore-shrimp'] },
+    prefers: { season: ['summer', 'autumn'], bait: ['shore-shrimp'] },
+    even: ['season'],
     fight: NO_FIGHT,
   },
   'gramophone-whelk': {
     habitats: ['long-rope'],
     share: 1,
-    prefers: { bait: ['peeler-crab'] },
+    prefers: { time: ['dusk', 'night'], bait: ['peeler-crab'] },
+    even: ['time'],
     fight: NO_FIGHT,
   },
   'nightcap-octopus': {

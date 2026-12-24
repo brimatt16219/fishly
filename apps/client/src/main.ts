@@ -80,6 +80,7 @@ import {
   TOWNSFOLK,
   type Townsperson,
   TRAPS,
+  TRAVELS,
   VARIANTS,
   WARES,
   type WareStand,
@@ -92,6 +93,7 @@ import {
 } from '@fishly/content';
 import { BLUFF, BLUFF_CLOUD, FLATS, KITEHOOK_AT } from '@fishly/content/lanternquay';
 import {
+  abroad,
   anvilNext,
   ashoreFrom,
   type BirdView,
@@ -190,6 +192,7 @@ import { FAWN_CARD_MS, HartShow } from './boss/HartShow';
 import { IthmereShow } from './boss/IthmereShow';
 import { DreamShow } from './caldera/DreamShow';
 import { CALDERA_WATER, calderaPlace } from './caldera/look';
+import { callOut } from './calls/callOut';
 import { CaveShow } from './caves/CaveShow';
 import { buildBlobShadow } from './character/BlobShadow';
 import { Bobbers } from './character/Bobbers';
@@ -353,6 +356,7 @@ import { BirdPanel } from './ui/BirdPanel';
 import { BoardPanel } from './ui/BoardPanel';
 import { BookPanel } from './ui/BookPanel';
 import { readSort, SORT_STORE } from './ui/bagList';
+import { areaNear } from './ui/baitDraws';
 import { recipeGoal } from './ui/benchWords';
 import { CatchCard } from './ui/CatchCard';
 import { ChartPanel } from './ui/ChartPanel';
@@ -374,7 +378,7 @@ import { LookMaker, lowerFirst } from './ui/LookMaker';
 import { NoticePanel } from './ui/NoticePanel';
 import { isRelic, stockList } from './ui/pouchWords';
 import { goalWords, QuestPanel } from './ui/QuestPanel';
-import { aOrAn, RAINBOW, RARITY_COLORS, rarityNamed, rarityOfFish } from './ui/rarity';
+import { caughtA, RAINBOW, RARITY_COLORS, rarityNamed, rarityOfFish } from './ui/rarity';
 import { type BeatMark, beatMark, type Pips, pipsOf } from './ui/rodAbility';
 import { SampleMenu } from './ui/SampleMenu';
 import { placesAhead, raftsAhead, SeaMarks, walkerAhead } from './ui/SeaMarks';
@@ -930,6 +934,12 @@ async function start(): Promise<void> {
       splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
       levelUp: (x, y, z) => levelUpBurst(sparks, x, y, z),
       special: (x, y, z, colors, big) => specialBurst(sparks, x, y, z, colors, big),
+      called: (id, called, at) =>
+        callOut(chatPanel.isMuted(id) ? { daft: called.daft } : called, at, {
+          say: (words) => others.say(id, words, false),
+          sparks,
+          sound: (name) => sound.playAt(name, at.x, at.z),
+        }),
       auras,
       gearAuras,
       news: (id, words, about) => chatPanel.news(words, id, about),
@@ -2538,6 +2548,11 @@ async function start(): Promise<void> {
     feedRod: (fish) => link.askRod({ type: 'feed', fish }),
     level: () => shownLevel ?? 1,
     book: () => bookPanel.records,
+    draws: () => ({
+      book: bookPanel.records,
+      dark: bookPanel.dark,
+      area: walk && areaNear((x, z) => walk?.waterAt(x, z), player.position),
+    }),
     fish: (species, variant, isBig) => (isBig ? shelf : smallFish()).get(species, variant),
     rod: rodPicture,
     bobber: (id) => bobberPortraits.get(id),
@@ -3073,6 +3088,7 @@ async function start(): Promise<void> {
       huntsOver: heardOf.over,
       crews: crewSide.ranks,
       friend: near.some(({ id }) => socialMade?.people.isFriend(id)),
+      abroad: abroad(TRAVELS, Date.now()),
     };
   };
   const noticing = new Noticing({ now: noticed, known: (person) => questLog.known(person) });
@@ -5564,7 +5580,10 @@ async function start(): Promise<void> {
     }
     if (big) {
       const name = fishName({ ...variant, fishId }, { fish: FISH, variants: VARIANTS });
-      chatPanel.news(`You caught ${aOrAn(name)}`, undefined, { name, tier: rarityOfFish(fishId) });
+      chatPanel.news(`You caught${caughtA(name, variant.coat)}`, undefined, {
+        name,
+        tier: rarityOfFish(fishId),
+      });
       // With the card, for on a phone it would lie over the fish that is held up.
       if (rarest?.wonder.banner) {
         const { alone } = rarest.wonder;
@@ -5572,6 +5591,18 @@ async function start(): Promise<void> {
       }
     }
   };
+  /** Seconds that the scene of a daft bait has to itself before the card. */
+  const DAFT_ALONE = 1.6;
+  /** The daft duck is on the hook, which says so. */
+  const hasDuck = (): boolean =>
+    BAITS.find(({ id }) => id === bagPanel.view?.bait)?.daft === 'squeaks';
+  /** The player calls out over their own fish. */
+  const callOutOwn = (fish: CaughtFish): void =>
+    callOut(fish, player.position, {
+      say: (words) => others.say(link.id ?? '', words, true),
+      sparks,
+      sound: (name) => sound.play(name),
+    });
   const say = (words: string, lasts = NOTE_SECONDS): void => {
     noteElement.textContent = words;
     noteElement.hidden = false;
@@ -5678,6 +5709,7 @@ async function start(): Promise<void> {
       bite: (tell, rarity) => {
         biteAt = seconds;
         sound.play('bite', { size: tell.splash });
+        if (hasDuck()) sound.play('squeak');
         const note = toldNote(rarity);
         if (rarity && note !== undefined) {
           sound.play('biteTold', { note });
@@ -5935,6 +5967,7 @@ async function start(): Promise<void> {
     // A bait on a kite only stops where it hangs.
     if (!line.isFlown) {
       sound.play(isLava(x, z) ? 'sizzle' : 'plunk');
+      if (hasDuck()) sound.play('squeak');
       ripple(x, z);
       splashes.burst(x, z, 7);
     }
@@ -5959,6 +5992,7 @@ async function start(): Promise<void> {
     feel.freeze(0.07);
     if (!settings.lessFlashing) feel.shake(1, 0.15);
     markSpecial(design.id, variant);
+    if (fresh) callOutOwn(fresh);
     const reveal = (): void => {
       const stamp = fresh && catchStamp(fresh);
       const goals = nextGoals();
@@ -5982,7 +6016,8 @@ async function start(): Promise<void> {
       markEarned();
     };
     // A special fish is seen over the player's head first: on a phone the card covers them.
-    const alone = aloneFor(design.id, variant);
+    // So is the scene that a daft bait makes.
+    const alone = Math.max(aloneFor(design.id, variant), fresh?.daft ? DAFT_ALONE : 0);
     if (alone > 0) cardDue = { after: alone, reveal };
     else reveal();
   };

@@ -227,6 +227,7 @@ export const EMBERJAW_WITHIN_FISH: readonly FishSpecies[] = [
     area: 'emberjaw-within',
     rarity: 'epic',
     hint: 'He had one just like it. It is why he dreams of the sea.',
+    fact: 'A sleeping sperm whale stands upright in the water.',
     weight: { min: 20, max: 90 },
     pricePerKg: 4.8,
     look: {
@@ -258,6 +259,7 @@ export const EMBERJAW_WITHIN_FISH: readonly FishSpecies[] = [
     area: 'emberjaw-within',
     rarity: 'common',
     hint: 'No two are alike. He is quite sure of that bit.',
+    fact: 'Some fish of the far south carry tiny crystals of ice about in them, unharmed.',
     weight: { min: 0.03, max: 0.25 },
     pricePerKg: 68,
     look: {
@@ -285,6 +287,7 @@ export const EMBERJAW_WITHIN_FISH: readonly FishSpecies[] = [
     area: 'emberjaw-within',
     rarity: 'rare',
     hint: 'Flat, laced, and always the left one.',
+    fact: 'Soles hunt at night by smell and touch, and spend the day under the sand.',
     weight: { min: 1, max: 5.6 },
     pricePerKg: 26,
     look: {
@@ -321,6 +324,7 @@ export const EMBERJAW_WITHIN_FISH: readonly FishSpecies[] = [
     area: 'emberjaw-within',
     rarity: 'epic',
     hint: 'Hangs up. Burns your tongue. Everybody knows about icicles.',
+    fact: 'Icefish have no red blood at all. It is as clear as water.',
     weight: { min: 3, max: 15 },
     pricePerKg: 29.5,
     look: {
@@ -359,6 +363,7 @@ export const EMBERJAW_WITHIN_FISH: readonly FishSpecies[] = [
     area: 'emberjaw-within',
     rarity: 'common',
     hint: 'It comes up with a slurp, and flicks you in the eye.',
+    fact: 'Hagfish tie themselves in knots to scrape off their own slime.',
     weight: { min: 0.06, max: 0.4 },
     pricePerKg: 41,
     look: {
@@ -397,6 +402,7 @@ export const EMBERJAW_WITHIN_FISH: readonly FishSpecies[] = [
     area: 'emberjaw-within',
     rarity: 'rare',
     hint: 'Crisp when you hook it. You have about a minute.',
+    fact: 'Hermit crabs queue up by size, and all change shells when the largest does.',
     weight: { min: 0.7, max: 4.4 },
     pricePerKg: 34,
     look: {
@@ -433,6 +439,7 @@ export const EMBERJAW_WITHIN_FISH: readonly FishSpecies[] = [
     area: 'emberjaw-within',
     rarity: 'epic',
     hint: 'Cherry, he thinks. He never got to it. He fell asleep.',
+    fact: 'A ray breathes in through two holes behind its eyes while it lies on the sand.',
     weight: { min: 8, max: 44 },
     pricePerKg: 10.2,
     look: {
@@ -503,6 +510,7 @@ export const EMBERJAW_WITHIN_FISH: readonly FishSpecies[] = [
     area: 'emberjaw-within',
     rarity: 'rare',
     hint: 'Comes down over you from above. Nobody has ever minded.',
+    fact: 'A manta ray has the largest brain of any fish.',
     weight: { min: 3, max: 16 },
     pricePerKg: 9,
     look: {

@@ -21,7 +21,8 @@ export const LOW_HARBOUR_SECRETS: Readonly<Record<string, FishSecret>> = {
   'fanlight-ray': {
     habitats: ['sunk-light'],
     share: 1,
-    prefers: { bait: ['glow-grub'] },
+    prefers: { time: ['dusk', 'night'], bait: ['glow-grub'] },
+    even: ['time'],
     fight: { behaviours: ['sulker', 'drifter'], tempo: 0.48, stamina: 0.5 },
   },
   'pierglass-pike': {

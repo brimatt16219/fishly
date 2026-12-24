@@ -22,6 +22,7 @@ export const CORAL_STEPS_FISH: readonly FishSpecies[] = [
     area: 'coral-steps',
     rarity: 'common',
     hint: 'Climbs from pool to pool, and rests on the way up.',
+    fact: 'Mudskippers breathe through their skin, and can walk about on land while wet.',
     weight: { min: 0.02, max: 0.12 },
     pricePerKg: 133,
     look: {
@@ -51,6 +52,7 @@ export const CORAL_STEPS_FISH: readonly FishSpecies[] = [
     area: 'coral-steps',
     rarity: 'common',
     hint: 'Holds to its stone through every fall of water.',
+    fact: 'Clingfish hold on with a sucker so strong that it grips even rough stone.',
     weight: { min: 0.01, max: 0.08 },
     pricePerKg: 210,
     look: {
@@ -86,6 +88,7 @@ export const CORAL_STEPS_FISH: readonly FishSpecies[] = [
     area: 'coral-steps',
     rarity: 'common',
     hint: 'Chews the old stone to sand. You can hear it work.',
+    fact: 'A parrotfish eats coral and lets it out as sand. Many a white beach is that.',
     weight: { min: 0.5, max: 4 },
     pricePerKg: 4.7,
     look: {
@@ -117,6 +120,7 @@ export const CORAL_STEPS_FISH: readonly FishSpecies[] = [
     area: 'coral-steps',
     rarity: 'common',
     hint: 'Square on every side. One fell out of a wall, perhaps.',
+    fact: 'A boxfish lives in a stiff case of bone, and rows itself about with small fins.',
     weight: { min: 0.1, max: 1.2 },
     pricePerKg: 16,
     look: {
@@ -155,6 +159,7 @@ export const CORAL_STEPS_FISH: readonly FishSpecies[] = [
     area: 'coral-steps',
     rarity: 'common',
     hint: 'Like a post at the head of a stair, and as easily moved.',
+    fact: 'Most blennies have no scales, only slime, and prop themselves on their fins.',
     weight: { min: 0.6, max: 4.5 },
     pricePerKg: 4.3,
     look: {
@@ -189,6 +194,7 @@ export const CORAL_STEPS_FISH: readonly FishSpecies[] = [
     area: 'coral-steps',
     rarity: 'uncommon',
     hint: 'A mosaic with nowhere to hang, so it walks about.',
+    fact: 'The mandarin dragonet is one of very few animals with truly blue skin cells.',
     weight: { min: 0.01, max: 0.04 },
     pricePerKg: 910,
     look: {
@@ -222,6 +228,7 @@ export const CORAL_STEPS_FISH: readonly FishSpecies[] = [
     area: 'coral-steps',
     rarity: 'uncommon',
     hint: 'Stands in rows in the sand, like a rail with no stair.',
+    fact: 'Garden eels live in burrows, hundreds together, and hardly ever come right out.',
     weight: { min: 0.05, max: 0.4 },
     pricePerKg: 105,
     look: {
@@ -261,6 +268,7 @@ export const CORAL_STEPS_FISH: readonly FishSpecies[] = [
     area: 'coral-steps',
     rarity: 'uncommon',
     hint: 'Flies its streamer on clear days, as the old steps did.',
+    fact: 'Some bannerfish pick small pests off the skin of larger fish.',
     weight: { min: 0.1, max: 0.6 },
     pricePerKg: 67,
     look: {
@@ -294,6 +302,7 @@ export const CORAL_STEPS_FISH: readonly FishSpecies[] = [
     area: 'coral-steps',
     rarity: 'uncommon',
     hint: 'Best left on the stair for someone else to step on.',
+    fact: 'A porcupinefish swallows water until its spines stand out on every side.',
     weight: { min: 0.3, max: 2.5 },
     pricePerKg: 17,
     look: {
@@ -323,6 +332,7 @@ export const CORAL_STEPS_FISH: readonly FishSpecies[] = [
     area: 'coral-steps',
     rarity: 'uncommon',
     hint: 'Wedges itself in a gap, and the whole reef leans on it.',
+    fact: 'A triggerfish locks itself into a crack with one spine that a second one holds.',
     weight: { min: 0.4, max: 2.4 },
     pricePerKg: 17,
     look: {
@@ -358,6 +368,7 @@ export const CORAL_STEPS_FISH: readonly FishSpecies[] = [
     area: 'coral-steps',
     rarity: 'rare',
     hint: 'Fell off the top of a pillar, and swam away.',
+    fact: 'It is the father seahorse that carries the young, in a pouch.',
     weight: { min: 0.03, max: 0.2 },
     pricePerKg: 770,
     look: {
@@ -413,6 +424,7 @@ export const CORAL_STEPS_FISH: readonly FishSpecies[] = [
     area: 'coral-steps',
     rarity: 'rare',
     hint: 'Opens at dusk, when the other sun has gone.',
+    fact: 'A lionfish spreads its fins like a net, and herds small fish into corners.',
     weight: { min: 0.3, max: 1.6 },
     pricePerKg: 91,
     look: {
@@ -442,6 +454,7 @@ export const CORAL_STEPS_FISH: readonly FishSpecies[] = [
     area: 'coral-steps',
     rarity: 'rare',
     hint: 'Older than the stair, and still under its last step.',
+    fact: 'Moray eels have a second pair of jaws in the throat, which come forward to pull.',
     weight: { min: 12, max: 95 },
     pricePerKg: 1.66,
     look: {
@@ -473,6 +486,7 @@ export const CORAL_STEPS_FISH: readonly FishSpecies[] = [
     area: 'coral-steps',
     rarity: 'epic',
     hint: 'One block in the wall was not there yesterday.',
+    fact: 'An octopus has three hearts and blue blood, and can taste with its arms.',
     weight: { min: 1, max: 8 },
     pricePerKg: 61,
     look: {
@@ -515,6 +529,7 @@ export const CORAL_STEPS_FISH: readonly FishSpecies[] = [
     area: 'coral-steps',
     rarity: 'epic',
     hint: 'What the sleeper is thinking of, it seems to know.',
+    fact: "The bump on a Napoleon wrasse's head grows larger as it grows older.",
     weight: { min: 30, max: 190 },
     pricePerKg: 2.45,
     look: {
@@ -549,6 +564,7 @@ export const CORAL_STEPS_FISH: readonly FishSpecies[] = [
     area: 'coral-steps',
     rarity: 'legendary',
     hint: 'A shadow on a cloudless noon, with small suns on it.',
+    fact: 'Eagle rays leap right out of the sea, and nobody is certain why.',
     weight: { min: 40, max: 230 },
     pricePerKg: 7.2,
     look: {
@@ -580,6 +596,7 @@ export const CORAL_STEPS_FISH: readonly FishSpecies[] = [
     area: 'coral-steps',
     rarity: 'mythic',
     hint: 'Someone vast undressed for bed here, and left it lying.',
+    fact: 'The oarfish is the longest bony fish there is. Few people have seen one alive.',
     weight: { min: 120, max: 270 },
     pricePerKg: 27.8,
     look: {
@@ -615,6 +632,68 @@ export const CORAL_STEPS_FISH: readonly FishSpecies[] = [
       colors: { back: 0xa8bcd0, side: 0xdce8f0, belly: 0xf8fcff, fin: 0xd83028, eye: DARK_EYE },
       pattern: { kind: 'bars', color: 0xf0c850, amount: 8 },
       marks: [{ color: 0xf0c850, from: 0, to: 0.04, rows: [0, 1] }],
+    },
+  },
+  // ---- Secret. No part of the page.
+  {
+    id: 'barefoot',
+    name: 'Barefoot',
+    area: 'coral-steps',
+    rarity: 'secret',
+    hint: 'He came down these stairs once, in the dark, on tiptoe.',
+    fact: 'Footprints of people on a beach in Wales have lasted for thousands of years.',
+    // Light enough for the rod everybody starts with, as every wonder of the early places is.
+    weight: { min: 5, max: 9.5 },
+    pricePerKg: 1_750,
+    look: {
+      // The sole of a foot: a round heel, a narrow arch, the ball, and five toes in front.
+      length: 1.05,
+      depth: 0.42,
+      girth: 0.42,
+      peak: 0.24,
+      snout: 1,
+      stalk: 0.62,
+      belly: 0.5,
+      profile: [
+        [0, 0.7],
+        [0.07, 0.92],
+        [0.2, 1],
+        [0.36, 0.8],
+        [0.56, 0.52],
+        [0.72, 0.56],
+        [0.88, 0.66],
+        [1, 0.4],
+      ],
+      tail: { shape: 'none', length: 0.02, spread: 0.02 },
+      dorsal: null,
+      anal: null,
+      pectoral: 0,
+      pelvic: 0,
+      eye: 0.1,
+      eyesAt: { along: 0.2, up: 0.3, oneSide: true },
+      turn: 12,
+      colors: { back: 0xf0d8b0, side: 0xffeccc, belly: 0xfff8e8, fin: 0xf4c890, eye: 0x3a6ab0 },
+      pattern: { kind: 'none', color: 0xffffff, amount: 0 },
+      marks: [
+        { color: 0xffd890, from: 0.1, to: 0.32, rows: [1, 3], glows: true },
+        { color: 0xffd890, from: 0.78, to: 0.94, rows: [1, 3], glows: true },
+      ],
+      parts: [
+        ...[0.92, 0.5, 0.08, -0.36, -0.78].map(
+          (up, i) =>
+            ({
+              part: 'feelers',
+              at: 0.05,
+              up,
+              way: 'forward',
+              pairs: 1,
+              length: 0.2 - i * 0.022,
+              thick: 0.105 - i * 0.013,
+              color: 0xffeccc,
+            }) as const,
+        ),
+      ],
+      swim: 'still',
     },
   },
 ];

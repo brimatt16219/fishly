@@ -147,7 +147,7 @@ export function gearOf(worn: Worn, at: Moment): Gear {
   const { rod, enchants, charms, bait } = worn;
   const loadout = { charms, ...(bait && { bait }) };
   const { kept } = worn;
-  const all = [rod, ...enchants, ...charms].flatMap(({ gives }) =>
+  const all = [rod, ...enchants, ...charms, ...(bait ? [bait] : [])].flatMap(({ gives }) =>
     gives ? givesNow(gives, bait, kept?.meals) : [],
   );
   const stronger = times(all, (gives) => gives.bait?.stronger);

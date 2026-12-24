@@ -21,7 +21,8 @@ export const DAWDLER_SECRETS: Readonly<Record<string, FishSecret>> = {
   'barnacle-porter': {
     habitats: ['stirred-water', 'shell-pond'],
     share: 1,
-    prefers: { bait: ['peeler-crab'] },
+    prefers: { time: ['day', 'dusk'], bait: ['peeler-crab'] },
+    even: ['time'],
     fight: { behaviours: ['sulker'], tempo: 0.3, stamina: 0.45 },
   },
   'potted-newt': {

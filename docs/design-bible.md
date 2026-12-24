@@ -296,9 +296,12 @@ Experts should be able to name the fish from its movement before the reveal. The
 | Blackdamp           | Exotic    | Warm Shore and Slowfire, Emberjaw Caldera | 40 to 160  | 7,500        | Dusk, night      |
 | Sundog              | Prismatic | Under the Floes, Frostspire Reach         | 30 to 120  | 10,000       | Dawn, day; clear |
 | Last Ferry Home     | Secret    | The harbour of Lanternquay, for any rod   | 5 to 9.5   | 12,000       | Night            |
+| Barefoot            | Secret    | The lagoon of Coral Steps, for any rod    | 5 to 9.5   | 12,000       | Night            |
+| Somebody Home       | Secret    | The Drowned Lanes of the Fen, for any rod | 5 to 9.5   | 12,000       | Dusk, night      |
+| Ninth Wave          | Secret    | The open sea, all of it, for any rod      | 5 to 9.5   | 12,000       | Wind, storm      |
 | Undelivered Morning | Divine    | The melted sky, Frostspire Reach          | 60 to 240  | 25,000       | Night, dawn      |
 
-Each tier has an aura of its own whatever the fish wears: black with a thin cold rim that shows on a night sea, seven bands of colour that run outward, moonlight with signs in it and what the fish was a moment ago, and a sunrise. It is held up for 8 to 12 seconds, two to three of them before its card, has a sound that nothing else makes and is told in chat; a Secret or a Divine one also puts a banner before the whole sea. A fish may carry one true fact (`fact`), told in the book once it is caught.
+Each tier has an aura of its own whatever the fish wears: black with a thin cold rim that shows on a night sea, seven bands of colour that run outward, moonlight with signs in it and what the fish was a moment ago, and a sunrise. It is held up for 8 to 12 seconds, two to three of them before its card, has a sound that nothing else makes and is told in chat; a Secret or a Divine one also puts a banner before the whole sea. Every fish that is made after a real one, or after a real thing, carries one true fact (`fact`, 80 letters at most), told in the book once it is caught: 236 of them (task 5.94).
 
 **Built (task 5.113): the tier of a thing follows from the climb, and nobody writes one down** (`packages/content/src/tiers.ts`). The eight areas have the first eight tiers, from Common at Lanternquay to Prismatic in the Godsdeep, and a thing has the tier of where on that climb somebody comes by it: by its level, or, for what is only looks, by when a tenth of all the coins earned so far would pay for it, or by what earns it, in hours of fishing. What is seldom found, comes by luck or is won from a boss stands a step or two higher. Rods, bait, bobbers, charms, parts, relics, boats, bags, traps, nets, decorations and every style of a look have one. The name of a thing stands in its tier's colour with its mark in the bag, the shops, at the bench, in trades, at the altar, the kiln, the wardrobe, in the hall, on the catch card, on the player panel and in chat. All eleven colours have a contrast of at least 4.5 on the panels, measured by a test. A tier changes nothing that a thing does.
 
@@ -361,6 +364,18 @@ A species is one entry of data in `packages/content`, in two halves.
 Each area has a few kinds of water. Lanternquay has shallows, harbour and rocks. Every water must have a Common fish with no preferences, so a cast always has something to catch.
 
 Preferences shift odds; they do not lock fish out. A fish at the wrong time of day is much less likely, not impossible: proposed, it keeps a quarter of its usual chance for each preference it misses, and what it gives up goes to the other fish in that water. Hard locks are saved for a few landmark fish. This keeps every session productive.
+
+**Built (tasks 5.96 and 5.120.1; the numbers are proposed): every fish from Uncommon up is a small riddle,** with two things at least that it likes: a bait, and an hour, a sky or a season. Of the Common fish 21 of 94 like an hour or a sky besides their bait, which is every one that can: each water keeps one Common fish that minds nothing, and most of the small waters have only one. A liking that a fish got after players knew it without is `even`: it is mild, about twice as likely in its hours as out of them, and takes nothing away over the days. What such a fish gives up outside its hours it has back within them, at the cost of the plain Common fish of that water alone, so every other fish bites exactly as often at every hour as before. A test holds each rarity in each water to that.
+
+**The book tells it bit by bit:** its bait and a riddle at the first catch ("It comes once the lamps are lit, when hats come off."), its hour at 4 catches, its weather at 10 and its season at 25. This is sooner than the mastery tiers told it.
+
+**Hunters and prey:** 21 fish live on others. Within 9 m of a school of what one eats it is a third likelier, and a great outline comes by twice as often where a school is about. Nothing says which fish hunt.
+
+**Travellers:** four fish on a page of their own, the Wayfarers, are in another water every day of the week, by the clock (`packages/content/src/travellers.ts`), and nine people say where one is today or will be tomorrow. Caught three times, the book has its whole round. The Journeyman Salmon (Uncommon) keeps to the early waters; Poste Restante (Rare), the Tinker Turtle (Epic) and the Big Top Ray (Legendary) go farther. The chance is out of all casts there that day (4%, 2.5%, 1.2%, 0.5%), off the Common fish alone.
+
+**The famous one among its kind:** ten Common and Uncommon species have one with a name, one in 300 of them, such as Nelson the Dock Sprat. It looks its part, sells for four times the price, is told in chat and has a line in the book. It is kept as a coat is, but is counted among none, and nothing brings it sooner.
+
+**What one calls out (task 5.94):** the catcher shouts something over the fish, in a bubble that those near read too: about 160 lines by how rare it is, what animal it is and what is special about it, in capitals from Legendary up, never the same twice running. The room picks it. Mute and block hold for it.
 
 ### The first fish
 
@@ -1239,10 +1254,10 @@ A cast fishes with what was on the line when it was thrown. Changing gear while 
 
 ### Bait
 
-**Decided (task 2.5):** sixteen baits, sold by 1, 10 or 50 at the tackle shop.
+**Decided (task 2.5):** baits are sold by 1, 10 or 50 at the tackle shop: sixteen at first, and six more with task 5.96.
 
 - **The bite takes the bait.** Landed, lost or missed, one piece is gone. Pulling in before a bite keeps it. When the last piece goes, the hook is bare and the player is told.
-- **Some baits draw certain fish.** The shop hints at which; the book names a species' favourites at mastery tier 2. A drawn fish counts for up to twice its usual share. That can bring rare fish more often too, but no rarity can pass the same ceiling that holds for luck.
+- **Some baits draw certain fish.** The shop and the bag show whom: pictures of the fish of these waters that the player knows, and dark shapes of those they do not, by outline and number alone, so that nothing says which fish it is (task 5.96). The book names a species' favourite at its first catch. A drawn fish counts for up to twice its usual share. That can bring rare fish more often too, but no rarity can pass the same ceiling that holds for luck.
 - **Some trade one stat for another.**
 - **Some give coats, and six coats come only from bait.** The owner asked for this. A fish that already has an ordinary coat keeps it.
 
@@ -1264,6 +1279,12 @@ A cast fishes with what was on the line when it was thrown. Changing gear while 
 | Glowpaste       | 12    | 12    | 4% chance of Neon, 4 times                     |
 | Goldleaf Minnow | 18    | 15    | 2.5% chance of Gilded, 6 times. Luck +10       |
 | Bloodmoon Leech | 25    | 18    | 2% chance of Bloodmoon, 8 times. Lure -10      |
+| Cold Porridge   | 2     | 2     | Common fish are twice as likely beside others  |
+| Bookworm        | 12    | 9     | XP +25%, Lure -12                              |
+| Suet Pudding    | 15    | 13    | Nearer their top weight, giants +50%, Lure -10 |
+| Raw Onion       | 3     | 5     | Nothing. Everybody near is in tears            |
+| Fizzing Lozenge | 4     | 7     | Nothing. The fish and you have the hiccups     |
+| Squeaky Duck    | 5     | 10    | Nothing. It squeaks                            |
 
 The prices and strengths are proposed. By `pnpm pacing`, every bait costs a little more than it brings in at Lanternquay, so bait is chosen for the fish, the coat or the XP, never as a way to make coins. The most any adds to XP is about 15%, with Dancing Midge.
 
@@ -1507,8 +1528,8 @@ Every species gains mastery as it is caught.
 
 | Tier | Catches | Reward                                                                          |
 | ---- | ------- | ------------------------------------------------------------------------------- |
-| 1    | 10      | The book shows its preferred time and weather                                   |
-| 2    | 50      | The book shows its preferred bait and season                                    |
+| 1    | 10      | The book has told its bait, hour and weather by now (since task 5.96)           |
+| 2    | 50      | The book has told its season too, at 25                                         |
 | 3    | 200     | The book shows exact odds. Quick-reel (Common and Uncommon). 5% more sale value |
 | 4    | 750     | Higher aquarium income for this species                                         |
 | 5    | 2,500   | Golden book entry, a title, and an aquarium ornament                            |

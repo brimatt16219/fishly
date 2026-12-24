@@ -15,6 +15,7 @@ export const KETTLE_ROCK_FISH: readonly FishSpecies[] = [
     area: 'near-isles',
     rarity: 'common',
     hint: 'Has not been descaled in years, and it shows.',
+    fact: 'Some old river turtles grow a coat of long green hair, which is weed.',
     weight: { min: 0.1, max: 0.7 },
     pricePerKg: 24,
     look: {
@@ -42,6 +43,7 @@ export const KETTLE_ROCK_FISH: readonly FishSpecies[] = [
     area: 'near-isles',
     rarity: 'uncommon',
     hint: 'Knitted, by the look of it, by somebody fond of it.',
+    fact: 'The pouting is a small cousin of the cod, and is also called a bib.',
     weight: { min: 0.5, max: 2.6 },
     pricePerKg: 15,
     look: {
@@ -85,6 +87,7 @@ export const KETTLE_ROCK_FISH: readonly FishSpecies[] = [
     area: 'near-isles',
     rarity: 'common',
     hint: 'Comes up on one long note, and only when it is hot.',
+    fact: 'Hot springs in the deep can be hotter than an oven, and still not boil.',
     weight: { min: 0.2, max: 1.2 },
     pricePerKg: 14,
     look: {

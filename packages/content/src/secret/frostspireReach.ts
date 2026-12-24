@@ -143,7 +143,8 @@ export const FROSTSPIRE_REACH_SECRETS: Readonly<Record<string, FishSecret>> = {
   tallowblind: {
     habitats: ['black-well'],
     share: 1.2,
-    prefers: { bait: ['shore-shrimp'] },
+    prefers: { time: ['night', 'dawn'], bait: ['shore-shrimp'] },
+    even: ['time'],
     fight: { behaviours: ['drifter', 'diver'], tempo: 0.5, stamina: 0.5 },
   },
   'funny-bone': {

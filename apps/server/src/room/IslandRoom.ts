@@ -14,6 +14,7 @@ import {
   SEASONS,
   type Season,
   type Swap,
+  TRAVEL_PAGE,
   WEATHERS,
   type WeekNeed,
   WINCHES,
@@ -63,6 +64,7 @@ import {
   type Deeds,
   DREAMS_RECORD,
   DUSK_HOUR,
+  darkShapes,
   type FindsMessage,
   fishFor,
   GROTTO_AT,
@@ -163,6 +165,7 @@ import {
   turnWeather,
   unearnedParts,
   variantOf,
+  visitorsTo,
   WalkMap,
   type WeatherNow,
   type WeekEvent,
@@ -1323,7 +1326,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           whole.wait = Math.min(whole.wait ?? 1, lying.wait);
           whole.gift = lying.coat;
         }
-        return { ...whole, ...this.passerFor(id, whole, x, z) };
+        return { ...whole, ...this.passerFor(id, whole, x, z), ...this.aboutFor(whole, x, z) };
       },
       posts: (x, z) => {
         const seat = this.seats.get(id);
@@ -2760,6 +2763,14 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     return { seen, wait: Math.min(wait, islandSettings.content.passerOdds.wait) };
   }
 
+  /** What else a cast is told of its water: the fish that travel and are here today, and the schools about it. */
+  private aboutFor(water: Water, x: number, z: number): Pick<Water, 'visitors' | 'prey'> {
+    if (water.hunt || water.lone) return {};
+    const visitors = visitorsTo(islandSettings.content.travels, water, Date.now());
+    const prey = this.passers.schoolsNear(x, z, seconds() + this.flight);
+    return { ...(visitors.length > 0 && { visitors }), ...(prey.length > 0 && { prey }) };
+  }
+
   /** Twice a second: fish come and go, and whoever is near hears of those. */
   private movePassers(): void {
     const now = seconds();
@@ -4108,6 +4119,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         bookEntry(content, record, nowIn(areaOf.get(record.fishId) ?? 'lanternquay')),
       ),
       ...(title && { title }),
+      dark: darkShapes(content, (fishId) => seat.book.has(fishId)),
     };
     this.clients.getById(seat.id)?.send(ROOM.book, message);
   }
@@ -4937,6 +4949,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     // What comes up in traps alone, or with a bird, is no place to send anybody with a line.
     fished.delete(traps.only.area);
     fished.delete(bird.only.area);
+    fished.delete(TRAVEL_PAGE);
     const boat = bag.ownsBoat;
     const open = weekAreas(areas, { fished, level: host.level, boat });
     const heatproof = bag.hasHeatproof;
@@ -5680,8 +5693,14 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         for (const other of this.seats.values()) {
           if (other.id === id) continue;
           // Chat's word of a rare catch keeps to chat's blocks; the fish itself is seen by all.
-          const told = news && !(seat && this.apart(seat, other));
-          this.clients.getById(other.id)?.send(ROOM.shown, told ? { ...shown, news: true } : shown);
+          const isApart = seat !== undefined && this.apart(seat, other);
+          const { call, daft } = sight.fish;
+          this.clients.getById(other.id)?.send(ROOM.shown, {
+            ...shown,
+            ...(news && !isApart && { news: true }),
+            ...(call !== undefined && !isApart && { call }),
+            ...(daft && { daft }),
+          });
         }
         // The fish is in the bag. Only now, after the reveal, may the bag show it.
         if (seat) {

@@ -16,7 +16,8 @@ export const MISTMERE_WITHIN_SECRETS: Readonly<Record<string, FishSecret>> = {
   'dumpling-goby': {
     habitats: ['flooded-kitchen'],
     share: 1,
-    prefers: { bait: ['lugworm'] },
+    prefers: { time: ['day', 'dusk'], bait: ['lugworm'] },
+    even: ['time'],
     fight: { behaviours: ['diver', 'sulker'], tempo: 0.4, stamina: 0.45 },
   },
   simmerling: {
@@ -40,7 +41,8 @@ export const MISTMERE_WITHIN_SECRETS: Readonly<Record<string, FishSecret>> = {
   clapperling: {
     habitats: ['second-bell'],
     share: 1,
-    prefers: { bait: ['lugworm'] },
+    prefers: { weather: ['wind', 'storm'], bait: ['lugworm'] },
+    even: ['weather'],
     fight: { behaviours: ['drifter', 'thrasher'], tempo: 0.5, stamina: 0.45 },
   },
   overtone: {
@@ -64,19 +66,22 @@ export const MISTMERE_WITHIN_SECRETS: Readonly<Record<string, FishSecret>> = {
   'windowlit-perch': {
     habitats: ['homelight'],
     share: 1,
-    prefers: { bait: ['shore-shrimp'] },
+    prefers: { time: ['dusk', 'night'], bait: ['shore-shrimp'] },
+    even: ['time'],
     fight: { behaviours: ['drifter', 'diver'], tempo: 0.5, stamina: 0.45 },
   },
   latecomer: {
     habitats: ['homelight'],
     share: 1,
-    prefers: { bait: ['lugworm'] },
+    prefers: { time: ['night', 'dawn'], bait: ['lugworm'] },
+    even: ['time'],
     fight: { behaviours: ['darter', 'leaper'], tempo: 0.65, stamina: 0.5 },
   },
   'porchlight-eel': {
     habitats: ['homelight'],
     share: 1,
-    prefers: { bait: ['eel-strip'] },
+    prefers: { weather: ['rain', 'fog', 'storm'], bait: ['eel-strip'] },
+    even: ['weather'],
     fight: { behaviours: ['circler', 'diver'], tempo: 0.6, stamina: 0.8 },
   },
   peatling: {

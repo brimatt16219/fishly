@@ -44,6 +44,7 @@ import { SWELTER_BASIN_FISH } from './fish/swelterBasin.ts';
 import { SWELTER_HUFF_FISH } from './fish/swelterHuff.ts';
 import { TOADSTOOLS_FISH } from './fish/toadstools.ts';
 import { UNDERSOLD_FISH } from './fish/undersold.ts';
+import { WAYFARER_FISH } from './fish/wayfarers.ts';
 import { WEIGHHOUSE_FISH } from './fish/weighhouse.ts';
 import { WHISTLING_ARCHES_FISH } from './fish/whistlingArches.ts';
 import { WINDFALL_ORCHARD_FISH } from './fish/windfallOrchard.ts';
@@ -83,6 +84,16 @@ export {
   type RingMark,
 } from './bosses.ts';
 export { SLEEPER } from './caldera.ts';
+export {
+  CALL_EVENTS,
+  CALL_KINDS,
+  CALL_TIERS,
+  CALLS,
+  type Call,
+  type CallEvent,
+  type CallKind,
+  type CallTier,
+} from './calls.ts';
 export { CAST_RULES } from './cast.ts';
 export { CAVES, FOXFIRE } from './caves.ts';
 export type * from './caveTypes.ts';
@@ -98,6 +109,7 @@ export { DREAMS } from './dreams.ts';
 export type * from './dreamTypes.ts';
 export type * from './emberTypes.ts';
 export { ENCHANTS } from './enchants.ts';
+export { FAMOUS } from './famous.ts';
 export type * from './farTypes.ts';
 export { SHADOW_KINDS } from './farTypes.ts';
 export { FLIGHT_ROOMS, FLIGHTS, flightOver } from './flights.ts';
@@ -293,6 +305,14 @@ export { TOWNS } from './towns.ts';
 export { TOWNSFOLK } from './townsfolk.ts';
 export type * from './tradeTypes.ts';
 export { NETS, TRAPS } from './traps.ts';
+export {
+  type Hearsay,
+  type Stop,
+  TRAVEL_PAGE,
+  TRAVELS,
+  type Traveller,
+  type TravelRules,
+} from './travellers.ts';
 export type {
   AquariumRules,
   Area,
@@ -314,6 +334,7 @@ export type {
   Charm,
   Coat,
   Corner,
+  DaftId,
   DeckPiece,
   DeckPost,
   Decor,
@@ -386,6 +407,7 @@ export type {
   StatChange,
   Tank,
   TankHabitat,
+  TellsOf,
   TimeOfDay,
   Title,
   TownsfolkRules,
@@ -474,4 +496,5 @@ export const FISH: readonly FishSpecies[] = [
   ...WEIGHHOUSE_FISH,
   ...RAFTMARKET_FISH,
   ...GREAT_FISH,
+  ...WAYFARER_FISH,
 ];

@@ -18,6 +18,7 @@ export const STOPCLOCK_FISH: readonly FishSpecies[] = [
     area: 'far-isles',
     rarity: 'common',
     hint: 'Sixty to a shoal. Count them, and they start again.',
+    fact: 'A second was once a small part of a day. Now it is told by atoms.',
     weight: { min: 0.05, max: 0.4 },
     pricePerKg: 42,
     look: {
@@ -101,6 +102,7 @@ export const STOPCLOCK_FISH: readonly FishSpecies[] = [
     area: 'far-isles',
     rarity: 'uncommon',
     hint: 'Up before anybody, and wants everybody to know it.',
+    fact: 'Cocks crow before dawn by a clock inside them, and the top one goes first.',
     weight: { min: 0.4, max: 2.6 },
     pricePerKg: 16,
     look: {
@@ -156,6 +158,7 @@ export const STOPCLOCK_FISH: readonly FishSpecies[] = [
     area: 'far-isles',
     rarity: 'rare',
     hint: 'Its own shadow is the only one it trusts.',
+    fact: 'The part of a sundial that throws the shadow is called the gnomon.',
     weight: { min: 0.8, max: 5.5 },
     pricePerKg: 28,
     look: {

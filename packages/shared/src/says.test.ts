@@ -120,7 +120,7 @@ describe('which line is said', () => {
 
   it("has the player's own number in it", () => {
     const numbers = { ...plain.numbers, lost: 1234 };
-    expect(inWords('{n} got away', { number: { of: 'lost', least: 1 } }, numbers)).toBe(
+    expect(inWords('{n} got away', { number: { of: 'lost', least: 1 } }, { numbers })).toBe(
       '1,234 got away',
     );
   });

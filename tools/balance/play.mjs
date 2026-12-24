@@ -171,7 +171,13 @@ function besides(spots, now, habitat, often) {
     { ...spot, share: spot.share * (1 - often) },
     ...shares.map(({ id, share }) => ({
       share: spot.share * often * share,
-      now: { ...spot.now, seen: id, wait: Math.min(spot.now.wait ?? 1, CONTENT.passerOdds.wait) },
+      // Small fry are nearly always a school, and what lives on them is near.
+      now: {
+        ...spot.now,
+        seen: id,
+        ...(id === 'fry' && { prey: [id] }),
+        wait: Math.min(spot.now.wait ?? 1, CONTENT.passerOdds.wait),
+      },
       walk: LOOKS.walk,
       giants: id === 'great' ? CONTENT.passerOdds.greatGives.giants : 1,
     })),

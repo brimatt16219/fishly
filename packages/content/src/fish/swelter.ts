@@ -15,6 +15,7 @@ export const SWELTER_FISH: readonly FishSpecies[] = [
     area: 'swelter',
     rarity: 'common',
     hint: 'It has been a leaf so long that it goes brown in autumn.',
+    fact: 'The leaf fish drifts head down like a dead leaf, and swallows whoever is fooled.',
     weight: { min: 0.2, max: 1.2 },
     pricePerKg: 14.8,
     look: {
@@ -59,6 +60,7 @@ export const SWELTER_FISH: readonly FishSpecies[] = [
     area: 'swelter',
     rarity: 'uncommon',
     hint: 'It has never missed. The lamps on the quay are all new.',
+    fact: 'An archerfish shoots insects down with a jet of water, and seldom misses.',
     weight: { min: 0.8, max: 5 },
     pricePerKg: 8.1,
     look: {
@@ -99,6 +101,7 @@ export const SWELTER_FISH: readonly FishSpecies[] = [
     area: 'swelter',
     rarity: 'rare',
     hint: 'Its moustache is older than you, and holds up the bank.',
+    fact: 'A catfish has taste buds all over its skin. It is a tongue with fins.',
     weight: { min: 5, max: 26 },
     pricePerKg: 5.6,
     look: {
@@ -184,6 +187,7 @@ export const SWELTER_FISH: readonly FishSpecies[] = [
     area: 'swelter',
     rarity: 'rare',
     hint: 'It is bent like that because the pipe is.',
+    fact: 'Eels can cross wet grass at night to get from one pond to the next.',
     weight: { min: 3, max: 15 },
     pricePerKg: 9.6,
     look: {
@@ -313,6 +317,7 @@ export const SWELTER_FISH: readonly FishSpecies[] = [
     area: 'swelter',
     rarity: 'uncommon',
     hint: 'Hangs under a leaf, as a drop does, for the right moment.',
+    fact: 'Angelfish lay their eggs on an upright leaf, and both parents fan them.',
     weight: { min: 0.7, max: 4.4 },
     pricePerKg: 9.2,
     look: {
