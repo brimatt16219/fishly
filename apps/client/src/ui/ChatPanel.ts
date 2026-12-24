@@ -10,6 +10,7 @@ import {
   REPORT_REASONS,
   type ReportReason,
 } from '@fishly/shared';
+import { rate } from './rarity';
 
 export interface ChatPanelOptions {
   /** Sends a request to the room, which decides it. */
@@ -59,7 +60,7 @@ const MOST_LINES_KEPT = 60;
 export type ChatTab = 'sea' | 'guild';
 
 /** One entry in the log: a line someone said, or a note only this player sees. */
-type Entry = { line: ChatLine } | { note: string };
+type Entry = { line: ChatLine } | { note: string; tier?: string };
 
 /** Stands for a speaker of guild chat, who has no id here: they may be on another sea. */
 const byName = (name: string): string => `guild ${name}`;
@@ -233,9 +234,9 @@ export class ChatPanel {
    * Word of a rare catch, in the log. `from` is whose it was, so a player
    * muted or blocked is not heard of; left out for this player's own.
    */
-  news(words: string, from?: string): void {
+  news(words: string, from?: string, tier?: string): void {
     if (from !== undefined && (this.muted.has(from) || this.hidden.has(from))) return;
-    this.add({ note: words });
+    this.add({ note: words, ...(tier && { tier }) });
     this.render();
   }
 
@@ -323,6 +324,7 @@ export class ChatPanel {
       if ('note' in entry) {
         row.className = 'note';
         row.textContent = entry.note;
+        if (entry.tier) rate(row, entry.tier);
       } else {
         const { line } = entry;
         if (this.muted.has(line.from) || this.hidden.has(line.from)) continue;

@@ -8,6 +8,7 @@ import { type InsideEffect, insideRecipes } from './insideRecipes';
 import { type LashEffect, lashRecipes } from './lashRecipes';
 import { type MidwayEffect, midwayRecipes } from './midwayRecipes';
 import { type QuarterEffect, quarterRecipes } from './quarterholmRecipes';
+import { type RarityEffect, rarityRecipes } from './rarityRecipes';
 import { type ReachEffect, reachRecipes } from './reachRecipes';
 import { type SlagwaterEffect, slagwaterRecipes } from './slagwaterRecipes';
 import type { Surface } from './surface';
@@ -199,13 +200,14 @@ export type Effect =
   | BirdEffect
   | EmberEffect
   | QuarterEffect
-  | WanderEffect;
+  | WanderEffect
+  | RarityEffect;
 
 export interface EffectOptions {
   /** Bigger is a bigger fish or a harder throw: 1 to 3. */
   size?: number;
   surface?: Surface;
-  /** Which of the five bowls is struck: 0 to 4, from the lowest note to the highest. */
+  /** Which of the five bowls is struck: 0 to 4, from the lowest note to the highest. For a rarity, `toldNote`. */
   note?: number;
 }
 
@@ -739,6 +741,7 @@ const RECIPES: Record<Effect, Recipe> = {
   ...emberRecipes(tone, hiss),
   ...quarterRecipes(tone, hiss),
   ...wanderRecipes(tone, hiss),
+  ...rarityRecipes(tone, hiss),
   ...worksRecipes(tone, hiss),
 };
 

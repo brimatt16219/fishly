@@ -1034,6 +1034,8 @@ export interface BookRules {
  * the world.
  *
  * - haze: a living halo that hugs the fish and licks upward. Three colours, inside to out.
+ * - shade: the same halo in the dark: two blacks, then the thin rim that shows it.
+ * - spectrum: the same in even bands, one for each colour, that run outward.
  * - flames: fire off the back, hottest colour first.
  * - flares: loops of fire that rise off the edge and fall back.
  * - bolts: lightning along the edge: the core's colour, then its light.

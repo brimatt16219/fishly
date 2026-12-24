@@ -1,7 +1,9 @@
+import { TIER_IDS, type TierId } from '@fishly/content';
 import { FONTS } from './fonts';
 import { BLUE, CREAM, DARK, GOLD, GREEN, LIFT, MUTED, NAVY, PALETTE, SHADE } from './palette';
 import { blank, fill, overlay, paint, type Sprite, stamp } from './pixelArt';
 import { drawText, measureText } from './pixelFont';
+import { markOf, RAINBOW, RARITY_COLORS } from './rarity';
 
 // Sizes in interface pixels.
 /** The reel bar is at most this wide, and never wider than the screen allows. */
@@ -199,24 +201,48 @@ export function drawKite(
   return sprite;
 }
 
-/** The mark that says a fish is on: press now. `plated` lays it on a dark plate, over lava as bright as itself. */
-export function drawHookNow(bright: boolean, plated = false): Sprite {
-  const mark = shape(HOOK_NOW, bright ? GOLD : CREAM);
-  if (plated) {
-    const plate = frame(mark.width + 8, mark.height + 8, DARK);
-    return overlay(plate, mark, 4, 4);
-  }
+/** The interface's colours, and after them those of the tiers and the rainbow of a Prismatic one. */
+const TIER_INKS = PALETTE.length;
+const RAINBOW_INKS = TIER_INKS + TIER_IDS.length;
+const BITE_PALETTE = [...PALETTE, ...TIER_IDS.map((id) => RARITY_COLORS[id]), ...RAINBOW];
+
+/** The same with how rare the fish is over it: the tier's own sign, and all of it in its colour. */
+function drawTold(bright: boolean, rarity: TierId): Sprite {
+  const ink = TIER_INKS + TIER_IDS.indexOf(rarity);
+  const call = shape(HOOK_NOW, bright ? ink : CREAM);
+  const sign = markOf(rarity) ?? blank(0, 0);
+  const inks = rarity === 'prismatic' ? RAINBOW_INKS - 1 : ink - 1;
+  const both = blank(Math.max(sign.width, call.width), sign.height + 2 + call.height);
+  overlay(both, { ...sign, cells: sign.cells.map((cell) => (cell ? cell + inks : 0)) }, 0, 0);
+  return overlay(both, call, Math.floor((both.width - call.width) / 2), sign.height + 2);
+}
+
+/** A sprite with a dark line all round it, so that it shows over bright water. */
+function edged(mark: Sprite): Sprite {
   const sprite = blank(mark.width + 4, mark.height + 4);
-  // A dark edge all round, so it shows over bright water.
+  const dark = { ...mark, cells: mark.cells.map((cell) => (cell ? DARK : 0)) };
   for (const [dx, dy] of [
     [1, 2],
     [3, 2],
     [2, 1],
     [2, 3],
   ] as const) {
-    overlay(sprite, shape(HOOK_NOW, DARK), dx, dy);
+    overlay(sprite, dark, dx, dy);
   }
   return overlay(sprite, mark, 2, 2);
+}
+
+/**
+ * The mark that says a fish is on: press now. `plated` lays it on a dark plate, over lava as
+ * bright as itself. `rarity` is what the bite told of the fish, from Rare up.
+ */
+export function drawHookNow(bright: boolean, plated = false, rarity?: TierId): Sprite {
+  const mark = rarity ? drawTold(bright, rarity) : shape(HOOK_NOW, bright ? GOLD : CREAM);
+  if (plated) {
+    const plate = frame(mark.width + 8, mark.height + 8, DARK);
+    return overlay(plate, mark, 4, 4);
+  }
+  return edged(mark);
 }
 
 /**
@@ -236,6 +262,7 @@ export class FishingHud {
   private drawn = '';
   private markBright: boolean | undefined;
   private markPlated = false;
+  private markRarity: TierId | undefined;
   /** The bite mark stays lit instead of blinking, for players who want less flashing. */
   steady = false;
 
@@ -277,13 +304,17 @@ export class FishingHud {
   /**
    * Shows the mark at the bite with its foot at a point on the screen, in
    * screen points. It blinks, so `seconds` counts from the bite. `plated`: it lies over lava.
+   * `rarity`: what the bite told of the fish.
    */
-  showHookNow(seconds: number, x: number, y: number, plated = false): void {
+  showHookNow(seconds: number, x: number, y: number, plated = false, rarity?: TierId): void {
     const bright = this.steady || Math.floor(seconds * 6) % 2 === 0;
-    if (bright !== this.markBright || plated !== this.markPlated) {
+    const isNew = plated !== this.markPlated || rarity !== this.markRarity;
+    if (bright !== this.markBright || isNew) {
       this.markBright = bright;
       this.markPlated = plated;
-      paint(this.mark, drawHookNow(bright, plated), PALETTE, this.pixel, this.devicePixelRatio);
+      this.markRarity = rarity;
+      const mark = drawHookNow(bright, plated, rarity);
+      paint(this.mark, mark, BITE_PALETTE, this.pixel, this.devicePixelRatio);
     }
     // On whole screen pixels, so the mark's own pixels stay square.
     const snap = (points: number): number =>

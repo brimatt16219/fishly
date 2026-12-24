@@ -1,34 +1,72 @@
-import { FISH, RARITIES } from '@fishly/content';
+import {
+  FISH,
+  type LookStylePart,
+  RARITIES,
+  type TieredKind,
+  type TierId,
+  tierOf,
+  tierOfLook,
+} from '@fishly/content';
 import { blank, paint, type Sprite, stamp } from './pixelArt';
 
 /**
- * How rare a fish is, told by a colour and by the shape of a small mark, so
- * that whoever cannot tell the colours apart sees it too. Only for a fish
- * already caught or told of: nothing here is shown before the reveal.
+ * How rare a fish is and how high a thing stands, told by a colour and by the shape of a
+ * small mark, so that whoever cannot tell the colours apart sees it too. Wherever a fish or a
+ * thing is named, its name goes through one of `rateFish`, `rateThing` and `rateLook`.
+ *
+ * Of a fish only what is caught or told of is shown: before the reveal there is the bite's
+ * own mark (`FishingHud`) and nothing else.
  */
 
 /** The colours are read from the style sheet too: `--rarity-<id>` in `index.html`. */
-export const RARITY_COLORS: Readonly<Record<string, string>> = {
+export const RARITY_COLORS: Readonly<Record<TierId, string>> = {
+  trash: '#b09a80',
   common: '#c3ccd4',
   uncommon: '#7edb74',
   rare: '#62b6ff',
   epic: '#c792ff',
   legendary: '#ffb13d',
   mythic: '#ff7398',
+  exotic: '#3fe6cf',
+  prismatic: '#ffc4f0',
+  secret: '#ffffff',
+  divine: '#fff08a',
 };
 
-/** One shape more pointed than the last, from a dot to a star with a crown of sparks. */
-const MARKS: Readonly<Record<string, readonly string[]>> = {
+/** The bands of a Prismatic mark and name, from the top or the left. */
+export const RAINBOW = [
+  '#ff8080',
+  '#ffa94d',
+  '#ffe066',
+  '#74dd86',
+  '#5fcdf7',
+  '#93a7ff',
+  '#e08cf5',
+] as const;
+
+/** One shape more pointed than the last up to a star with a crown of sparks, and past it signs of their own. */
+const MARKS: Readonly<Record<TierId, readonly string[]>> = {
+  trash: ['.......', '.#...#.', '..#.#..', '...#...', '..#.#..', '.#...#.', '.......'],
   common: ['.......', '.......', '..###..', '..###..', '..###..', '.......', '.......'],
   uncommon: ['.......', '...#...', '..###..', '.#####.', '..###..', '...#...', '.......'],
   rare: ['...#...', '..###..', '.#####.', '#######', '.#####.', '..###..', '...#...'],
   epic: ['...#...', '...#...', '.#####.', '..###..', '..###..', '.##.##.', '.#...#.'],
   legendary: ['...#...', '...#...', '#######', '.#####.', '..###..', '.##.##.', '##...##'],
   mythic: ['#..#..#', '.#.#.#.', '..###..', '#######', '..###..', '.#.#.#.', '#..#..#'],
+  // A hole with something in it.
+  exotic: ['..###..', '.#...#.', '#..#..#', '#.###.#', '#..#..#', '.#...#.', '..###..'],
+  // A prism, in seven colours.
+  prismatic: ['...#...', '...#...', '..###..', '..###..', '.#####.', '.#####.', '#######'],
+  // A keyhole.
+  secret: ['.#####.', '##...##', '##...##', '###.###', '##...##', '##...##', '.#####.'],
+  // Wings under a ring of light.
+  divine: ['.#####.', '.......', '#..#..#', '##.#.##', '#######', '.#####.', '..###..'],
 };
 const SIZE = 7;
 /** Screen pixels in each pixel of a mark, in CSS pixels. */
 const SCALE = 2;
+
+const isTier = (tier: string): tier is TierId => tier in MARKS;
 
 const RARITY_OF = new Map(FISH.map(({ id, rarity }) => [id, rarity as string]));
 
@@ -39,31 +77,39 @@ export const rarityOfFish = (fishId: string): string | undefined => RARITY_OF.ge
 export const rarityNamed = (name: string): string | undefined =>
   RARITIES.find((rarity) => rarity.name === name)?.id;
 
-export function markOf(rarity: string): Sprite | undefined {
-  const rows = MARKS[rarity];
-  return rows && stamp(blank(SIZE, SIZE), rows, 1);
+/** The rows of a tier's mark, `#` for a filled pixel. */
+export const markRows = (tier: TierId): readonly string[] => MARKS[tier];
+
+/** The mark of a tier, in the colours that `inksOf` gives. */
+export function markOf(tier: string): Sprite | undefined {
+  if (!isTier(tier)) return undefined;
+  const sprite = stamp(blank(SIZE, SIZE), MARKS[tier], 1);
+  if (tier !== 'prismatic') return sprite;
+  // Each row in the next of its colours.
+  sprite.cells.forEach((cell, at) => {
+    if (cell) sprite.cells[at] = 1 + Math.floor(at / SIZE);
+  });
+  return sprite;
 }
 
-/** Gives a line of text the colour of a rarity and its mark in front. */
-export function rate<T extends HTMLElement>(line: T, rarity: string | undefined): T {
-  const mark = rarity === undefined ? undefined : markOf(rarity);
+/** The colours of a tier's mark, for `paint`. */
+export const inksOf = (tier: string): readonly string[] =>
+  tier === 'prismatic' ? ['', ...RAINBOW] : ['', isTier(tier) ? RARITY_COLORS[tier] : ''];
+
+/** Gives a line of text the colour of a tier and its mark in front. */
+export function rate<T extends HTMLElement>(line: T, tier: string | undefined): T {
+  const mark = tier === undefined ? undefined : markOf(tier);
   line.querySelector(':scope > .rarity-mark')?.remove();
-  if (rarity === undefined || !mark) {
+  if (tier === undefined || !mark) {
     delete line.dataset.rarity;
     return line;
   }
-  line.dataset.rarity = rarity;
+  line.dataset.rarity = tier;
   const picture = document.createElement('canvas');
   picture.className = 'rarity-mark';
   picture.setAttribute('aria-hidden', 'true');
   const ratio = window.devicePixelRatio;
-  paint(
-    picture,
-    mark,
-    ['', RARITY_COLORS[rarity] ?? ''],
-    Math.max(1, Math.round(SCALE * ratio)),
-    ratio,
-  );
+  paint(picture, mark, inksOf(tier), Math.max(1, Math.round(SCALE * ratio)), ratio);
   line.prepend(picture);
   return line;
 }
@@ -72,9 +118,24 @@ export function rate<T extends HTMLElement>(line: T, rarity: string | undefined)
 export const rateFish = <T extends HTMLElement>(line: T, fishId: string): T =>
   rate(line, rarityOfFish(fishId));
 
+/** The same for a line that names a rod, a bait, a part or anything else one can own. */
+export const rateThing = <T extends HTMLElement>(line: T, kind: TieredKind, id: string): T =>
+  rate(line, tierOf(kind, id));
+
+/** The same for a line that names a style of a part of the player's look. */
+export const rateLook = <T extends HTMLElement>(line: T, part: LookStylePart, style: string): T =>
+  rate(line, tierOfLook(part, style));
+
 /** The name in a row of a list, coloured by the fish that it names. */
 export function rateRow<T extends HTMLElement>(row: T, fishId: string): T {
   const name = row.querySelector<HTMLElement>('.name');
   if (name) rateFish(name, fishId);
+  return row;
+}
+
+/** The same for a row that names a thing. */
+export function rateThingRow<T extends HTMLElement>(row: T, kind: TieredKind, id: string): T {
+  const name = row.querySelector<HTMLElement>('.name');
+  if (name) rateThing(name, kind, id);
   return row;
 }

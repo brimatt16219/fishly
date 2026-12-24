@@ -1,7 +1,8 @@
-import { ISLAND_PATHS, SEA_MAP, TOWNSFOLK } from '@fishly/content';
+import { CAST_RULES, ISLAND_PATHS, RARITY_IDS, SEA_MAP, TOWNSFOLK } from '@fishly/content';
 import { WalkMap } from '@fishly/shared';
 import { describe, expect, it } from 'vitest';
 import { FAR, falloff, NEAR, panFor, stepGain } from './mix';
+import { TOLD_RARITIES, toldNote } from './rarityRecipes';
 import { EFFECTS, type Effect, type EffectOptions, makeNoise, playEffect } from './recipes';
 import { surfaceAt } from './surface';
 
@@ -121,6 +122,27 @@ describe('the effects', () => {
   it('make more of a quest than of a step of it, and most of a new level', () => {
     expect(listen('questDone').seconds).toBeGreaterThan(listen('questStep').seconds * 2);
     expect(listen('questDone').seconds).toBeLessThan(listen('level').seconds);
+  });
+});
+
+describe('the sound of a rarity', () => {
+  it('is another for each from Rare up, over before it is too late to hook', () => {
+    const heard = TOLD_RARITIES.map((_, note) => listen('biteTold', { note }));
+    const tunes = heard.map(({ sources }) =>
+      sources.map(({ pitch, from }) => `${pitch}@${from}`).join(),
+    );
+    expect(new Set(tunes).size).toBe(TOLD_RARITIES.length);
+    for (const { seconds } of heard) expect(seconds).toBeLessThan(CAST_RULES.hookSeconds);
+    expect(toldNote('uncommon')).toBeUndefined();
+    expect(toldNote('rare')).toBe(0);
+    expect(TOLD_RARITIES).toEqual(RARITY_IDS.slice(RARITY_IDS.indexOf('rare')));
+  });
+
+  it('lasts longer at the reveal of a wonder', () => {
+    for (const note of [4, 5, 6, 7]) {
+      const [bite, reveal] = [listen('biteTold', { note }), listen('wonder', { note })];
+      expect(reveal.seconds).toBeGreaterThan(bite.seconds);
+    }
   });
 });
 

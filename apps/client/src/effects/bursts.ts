@@ -51,6 +51,39 @@ export function newSpeciesBurst(sparks: Sparks, x: number, y: number, z: number)
   sparks.add({ x, y: top, z, life: 0.7, ramp: NEW, shapes: ['star', 'burst', 'burst', 'ring'] });
 }
 
+/**
+ * A bite that says how rare the fish is: sparks thrown up out of the ring in the water, in the
+ * rarity's colours. `steps` is how far past Uncommon it is, and makes it more.
+ */
+export function toldBurst(
+  sparks: Sparks,
+  x: number,
+  y: number,
+  z: number,
+  colors: readonly number[],
+  steps: number,
+): void {
+  const ramps = colors.map((color) => rampOf([color]));
+  const count = sparks.howMany(5 + steps * 3);
+  for (let i = 0; i < count; i++) {
+    const angle = (i / count) * Math.PI * 2;
+    const speed = 0.7 + steps * 0.12;
+    sparks.add({
+      x: x + Math.cos(angle) * 0.2,
+      y: y + 0.1,
+      z: z + Math.sin(angle) * 0.2,
+      vx: Math.cos(angle) * speed,
+      vy: between(1.6, 2.2 + steps * 0.22),
+      vz: Math.sin(angle) * speed,
+      gravity: 3.6,
+      drag: 0.8,
+      life: between(0.6, 0.9 + steps * 0.05),
+      ramp: ramps[i % ramps.length] ?? NEW,
+      shapes: i % 3 === 0 ? ['star', 'plus', 'plus', 'dot'] : ['plus', 'plus', 'dot'],
+    });
+  }
+}
+
 /** A ramp of a special fish's own colours, which are game data, from white-hot. */
 const rampOf = (colors: readonly number[]): THREE.Color[] => [
   new THREE.Color(PALETTE.sparkWhite),

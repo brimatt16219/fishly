@@ -353,7 +353,7 @@ describe('bait, charms and bobbers', () => {
           'the-sky-he-meant',
           'blackdamp',
           'sundog',
-          'borrowed-moon',
+          'last-ferry-home',
           'undelivered-morning',
         ])
           fish(content, mythic).rarity = 'legendary';

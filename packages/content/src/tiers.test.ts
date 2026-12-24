@@ -108,10 +108,10 @@ describe('wonders', () => {
       one.id === 'lamp-glass'
         ? {
             ...one,
-            from: { by: 'species', fish: ['wickfish', 'borrowed-moon'], every: 3 } as const,
+            from: { by: 'species', fish: ['wickfish', 'last-ferry-home'], every: 3 } as const,
           }
         : one,
     );
-    expect(asks({ parts })).toContain('the part "lamp-glass" needs "borrowed-moon"');
+    expect(asks({ parts })).toContain('the part "lamp-glass" needs "last-ferry-home"');
   });
 });

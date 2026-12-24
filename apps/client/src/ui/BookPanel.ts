@@ -31,6 +31,7 @@ import { bossLines, bossPicture } from '../boss/bookPage';
 import { PORTRAIT_HEIGHT, PORTRAIT_WIDTH } from '../fish/FishPortraits';
 import { type Rgb, silhouette } from '../fish/sprite';
 import { auraOf } from '../fish/variant';
+import { wonderOf } from '../fish/wonder';
 import { formatWeight } from '../fishing/format';
 import { huntLines, huntOfFish } from '../hunts/huntWords';
 import { carriedWords } from './pouchWords';
@@ -420,7 +421,7 @@ export class BookPanel {
     const entry = this.book?.get(species.id);
     const rarity = RARITIES.find((entry) => entry.id === species.rarity)?.name ?? '';
     const scale = window.innerWidth >= PORTRAIT_WIDTH * BIG_SCALE + 80 ? BIG_SCALE : 1;
-    const aura = entry && auraOf(this.look);
+    const aura = entry && auraOf(this.look, wonderOf(species.id)?.wonder);
     const picture = aura
       ? this.surrounded(species, aura, scale)
       : this.portrait(species, Boolean(entry), scale, this.look);

@@ -43,11 +43,11 @@ describe('a wonder', () => {
 
   it('comes once in 10,000 casts by the old quay at night, on any rod', () => {
     const table = catchTable(CONTENT, cast({}));
-    const moon = table.find(({ fish }) => fish.id === 'borrowed-moon');
-    expect(moon?.chance).toBeCloseTo(1 / 10_000, 12);
+    const ferry = table.find(({ fish }) => fish.id === 'last-ferry-home');
+    expect(ferry?.chance).toBeCloseTo(1 / 10_000, 12);
     // By day a quarter of that, and with the bait it likes not twice as often.
     const chance = (change: Partial<CatchConditions>): number =>
-      catchTable(CONTENT, cast(change)).find(({ fish }) => fish.id === 'borrowed-moon')?.chance ??
+      catchTable(CONTENT, cast(change)).find(({ fish }) => fish.id === 'last-ferry-home')?.chance ??
       0;
     expect(chance({ time: 'day' })).toBeCloseTo(1 / 40_000, 12);
     expect(chance({ bait: 'glow-grub' })).toBeCloseTo(1.8 / 10_000, 12);
@@ -126,12 +126,12 @@ describe('a wonder', () => {
     const sky = { time: 'night', weather: 'clear', season: 'summer' } as const;
     for (let i = 0; i < 200; i++) {
       const trapped = trapFish(often, TRAPS, { seed: i, ...water, kind }, i, { season: 'summer' });
-      expect(trapped?.fishId).not.toBe('borrowed-moon');
-      expect(netFish(often, NETS, { ...water, ...sky }, i, i)?.fishId).not.toBe('borrowed-moon');
+      expect(trapped?.fishId).not.toBe('last-ferry-home');
+      expect(netFish(often, NETS, { ...water, ...sky }, i, i)?.fishId).not.toBe('last-ferry-home');
     }
     for (const seen of ['fry', 'fish', 'round'] as const) {
       const table = birdTable(often, { ...water, ...sky }, seen);
-      expect(table.map(({ fish }) => fish.id)).not.toContain('borrowed-moon');
+      expect(table.map(({ fish }) => fish.id)).not.toContain('last-ferry-home');
     }
     expect(BIRD.carries).toBeGreaterThan(0);
   });
