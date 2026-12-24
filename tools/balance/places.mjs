@@ -120,6 +120,14 @@ export const PLACES = [
   },
   // Behind a door that opens at level 60.
   { name: 'The Low Harbour', area: 'low-harbour', levels: [60, 95], waters: { 'sunk-light': {} } },
+  // Up the third gangway, for whoever both the living crews swear by: some forty hours of their work.
+  // A round of drinks keeps the dead quiet for about half of the time.
+  {
+    name: 'The Unpaid Bill',
+    area: 'unpaid-bill',
+    levels: [60, 95],
+    waters: { 'long-drop': { wait: sooner(CONTENT.bill.quiet.wait, 0.5) } },
+  },
   {
     name: 'Mothwick Wood',
     area: 'midway-isles',

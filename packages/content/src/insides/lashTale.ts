@@ -1,6 +1,7 @@
 import { aboard } from '../places/crews/steps.ts';
 import { onShip } from '../places/lashings/at.ts';
 import { wreckAngle } from '../places/lashings/ships.ts';
+import type { Say } from '../talkTypes.ts';
 import type { HiddenPlace, Quest, QuestSpot, Title, Townsperson } from '../types.ts';
 import { inRoom } from './index.ts';
 import { BILL, CABINS, HOLD, LOCK_SPOTS, LONG_TABLE, THIRTEENTH } from './lashInsides.ts';
@@ -26,6 +27,7 @@ interface Lock {
   greeting: string;
   /** What it asks for, and something about itself. */
   lines: readonly string[];
+  says: readonly Say[];
   goal: string;
   area:
     | 'lanternquay'
@@ -49,6 +51,16 @@ const LOCKS: readonly Lock[] = [
       'SHOW ME A FISH FROM WHERE EVERYBODY BEGINS. THERE IS A LIGHTHOUSE. THERE IS AN OLD MAN ON A PIER.',
       'I GIVE IT BACK. I ONLY WANT TO SEE THAT YOU HAVE BEEN SOMEWHERE.',
     ],
+    says: [
+      {
+        when: { weather: ['storm', 'wind'] },
+        line: 'IS THAT WIND? I HEAR IT EVEN IN HERE. OR IT IS BRACK. IT IS HARD TO TELL.',
+      },
+      {
+        when: { done: 'owing' },
+        line: 'I AM OPEN. TELL EVERYBODY. NO: TELL NOBODY. I HAVE JUST DONE IT MYSELF.',
+      },
+    ],
     goal: 'One from where everybody begins',
     area: 'lanternquay',
     yes: 'THAT IS ONE. ONE BOLT. BEWARE OF THIEVES. THEY MADE THIS DOOR.',
@@ -62,6 +74,16 @@ const LOCKS: readonly Lock[] = [
     lines: [
       'A fish from the four small islands near home: a hand, a kettle, a lamp, and one that is always wet.',
       'Hold it up. No, up. I had better hinges when I was made.',
+    ],
+    says: [
+      {
+        when: { met: 'long' },
+        line: 'Do I know you? You have the outline of somebody I know. Everybody has.',
+      },
+      {
+        when: { done: 'owing' },
+        line: 'My bolt is back. I can see right into the white room. That is, I can see that it is white.',
+      },
     ],
     goal: 'One from the four small isles near home',
     area: 'near-isles',
@@ -77,6 +99,16 @@ const LOCKS: readonly Lock[] = [
       'A fish of the open sea, please. Out where there is nobody to sell it to.',
       'My parrot has the spare key. He thinks that it is a toothpick. I have not corrected him.',
     ],
+    says: [
+      {
+        when: { done: 'somebody-tells-the-parrot' },
+        line: 'You told him. I felt it, in the hinge. He was a good parrot to me. I was a fair captain to him.',
+      },
+      {
+        when: { done: 'owing' },
+        line: 'Open. The Captain would have liked that. He never could bear a shut door, he only owned one.',
+      },
+    ],
     goal: 'One of the open sea',
     area: 'open-sea',
     yes: 'Oh, that is a fresh one. Any thief is asked to wipe his feet. It has cut the numbers down a good deal.',
@@ -90,6 +122,16 @@ const LOCKS: readonly Lock[] = [
     lines: [
       'Something from the giant stair, if it is no trouble. Coral Steps. I can wait. I have been waiting.',
       'I ought to say that I am not a very good lock. I have always said so.',
+    ],
+    says: [
+      {
+        when: { weather: ['rain', 'storm'] },
+        line: 'If it is raining out there, do bring people in. I shall say that I was picked.',
+      },
+      {
+        when: { done: 'owing' },
+        line: 'I am open, and I should like to apologise to the other six for having enjoyed it.',
+      },
     ],
     goal: 'One from the giant stair',
     area: 'coral-steps',
@@ -105,6 +147,16 @@ const LOCKS: readonly Lock[] = [
       'Bring one to look at from the drowned village. Mistmere. Where there is a light on under the water.',
       'He went up to the tavern and never came down. I kept shut. One does what one can.',
     ],
+    says: [
+      {
+        when: { rank: { crew: 'overdue', least: 1 } },
+        line: 'You have been up there. Did he ask after me? No. No, he would think that I was being picked.',
+      },
+      {
+        when: { done: 'owing' },
+        line: 'It is done, then. I shall still keep the hour that he used to come by. One gets used to an hour.',
+      },
+    ],
     goal: 'One from the drowned village',
     area: 'mistmere-fen',
     yes: 'That is one of theirs. If you are a thief, do say so. We have nothing against it. We should like to compare.',
@@ -118,6 +170,16 @@ const LOCKS: readonly Lock[] = [
     lines: [
       "One from under the giant's tongue. It may be warm still. Put it down slowly, and mind the paint.",
       'My captain said that he had been there. Nobody believed him. I have the marks.',
+    ],
+    says: [
+      {
+        when: { been: 'kettle-rock' },
+        line: 'You have been near a boiling kettle. I can smell it on you. Kindly stand a little to the left.',
+      },
+      {
+        when: { done: 'owing' },
+        line: 'My bolt is back, and quite cool. I keep trying it. Cool. Cool. Still cool.',
+      },
     ],
     goal: "One from under a giant's tongue",
     area: 'emberjaw-caldera',
@@ -133,6 +195,16 @@ const LOCKS: readonly Lock[] = [
       'Something from one of the little places in between. An orchard, a wood, a village on legs. I am not grand.',
       'He was a small captain. He had a small ship. He was always asked last, so I ask last.',
     ],
+    says: [
+      {
+        when: { been: 'long-legs' },
+        line: 'You have been to the village on legs! He always said that he would go. He was afraid of the steps.',
+      },
+      {
+        when: { done: 'owing' },
+        line: 'I was the last bolt! They all had to wait for ME. I shall never get over it.',
+      },
+    ],
     goal: 'One from the little places between',
     area: 'midway-isles',
     yes: 'That will do! We could never agree whom to lock out, you see. So each of us locked out the other six.',
@@ -140,26 +212,24 @@ const LOCKS: readonly Lock[] = [
   },
 ];
 
-/** What a lock says once its bolt is back. */
-const OPENED =
-  'My bolt is back. I feel quite light. Do go in. We only ever meant to keep each other out.';
-
-const LOCK_FOLK: readonly Townsperson[] = LOCKS.map(({ id, name, role, greeting, lines }, i) => {
-  const { x, z, turn } = LOCK_SPOTS[i] ?? LOCK_SPOTS[0];
-  return within('strongroom', x, z, {
-    id,
-    model: i === LOCKS.length - 1 ? 'small-lock' : 'iron-lock',
-    name,
-    role,
-    y: HOLD,
-    turn,
-    reach: 1.7,
-    neck: i === LOCKS.length - 1 ? 0.62 : 1.02,
-    greeting,
-    lines,
-    says: [{ when: { done: 'owing' }, line: OPENED }],
-  });
-});
+const LOCK_FOLK: readonly Townsperson[] = LOCKS.map(
+  ({ id, name, role, greeting, lines, says }, i) => {
+    const { x, z, turn } = LOCK_SPOTS[i] ?? LOCK_SPOTS[0];
+    return within('strongroom', x, z, {
+      id,
+      model: i === LOCKS.length - 1 ? 'small-lock' : 'iron-lock',
+      name,
+      role,
+      y: HOLD,
+      turn,
+      reach: 1.7,
+      neck: i === LOCKS.length - 1 ? 0.62 : 1.02,
+      greeting,
+      lines,
+      says,
+    });
+  },
+);
 
 // ---------------------------------------------------------------- people
 

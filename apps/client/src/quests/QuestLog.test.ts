@@ -539,7 +539,8 @@ describe('where the followed quest leads', () => {
         const bag =
           task.by === 'bring'
             ? fishes(task.fish, task.count)
-            : task.by === 'show'
+            : task.by === 'show' ||
+                (task.by === 'gather' && task.parts.some((part) => part.task.by === 'show'))
               ? [fish('dock-sprat', { coat: 'mossback' }), fish(fromTheCaldera)]
               : [];
         // Fish are wherever they bite, for a hook or for the bird, and days go by everywhere.

@@ -10,7 +10,7 @@ export const UNPAID_BILL_SECRETS: Readonly<Record<string, FishSecret>> = {
   'slate-herring': {
     habitats,
     share: 1,
-    prefers: {},
+    prefers: { bait: ['lugworm'] },
     fight: { behaviours: ['drifter', 'darter'], tempo: 0.46, stamina: 0.3 },
   },
   'nightcap-eel': {

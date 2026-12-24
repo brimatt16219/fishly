@@ -142,6 +142,8 @@ function island(quests: readonly Quest[] = QUESTS, knowsBag = true) {
   const sees: Partial<Noticed> = {};
   const called: [string, string][] = [];
   const held: string[] = [];
+  /** Hidden places found. */
+  const places: string[] = [];
   const log = new QuestLog({
     quests,
     puzzles: PUZZLES,
@@ -166,6 +168,7 @@ function island(quests: readonly Quest[] = QUESTS, knowsBag = true) {
     }),
     callAfter: (person, words) => called.push([person, words]),
     held: (item) => held.push(item),
+    done: () => ({ records: log.records, places }),
   });
   const says = (message: QuestMessage): void => {
     if (message.type === 'quests') log.set(message);
@@ -177,6 +180,7 @@ function island(quests: readonly Quest[] = QUESTS, knowsBag = true) {
     sees,
     called,
     held,
+    places,
     log,
     /** The player shuts the panel, by its button or by Escape. */
     leaves: (): void => {
@@ -758,5 +762,66 @@ describe('answers, and the new kinds of step', () => {
     const day = 24 * MINUTE;
     lists([at('still-wet', 1, { found: [String(clock.now - day)] })]);
     expect(log.underWay()[0]?.note).toBe('About 24 minutes more, here or away');
+  });
+});
+
+describe('somebody who has to be talked round', () => {
+  it('goes through the rounds, and shuts what one has nothing to say it by', () => {
+    const { panel, places, lists, says, meet, asked } = island();
+    const [KEY, CROSS] = [2, 'I think that it was you.'];
+    lists([at('owing', KEY)]);
+    meet('trewe');
+    panel.press('Quest: Owing');
+    expect(panel.lines[0]).toContain('The key? I have it.');
+    panel.press('Please.');
+    expect(asked.at(-1)).toEqual({ type: 'persuade', quest: 'owing', answer: 'please' });
+    says({ type: 'persuaded', quest: 'owing', answer: 'please', as: 'no' });
+    expect(panel.lines[0]).toContain('How very civil');
+    panel.press('Go on');
+    panel.press(CROSS);
+    says({ type: 'persuaded', quest: 'owing', answer: 'it-was-you', as: 'on' });
+    expect(panel.lines[0]).toContain('Go on. What was it that I did?');
+    const before = asked.length;
+    panel.press('(You read the book. Every night.)');
+    expect(asked).toHaveLength(before);
+    expect(panel.lines[0]).toContain('Look about the hold');
+    places.push('trewes-glasses');
+    lists([at('owing', KEY, { found: ['it-was-you'] })]);
+    meet('trewe');
+    panel.press('Quest: Owing');
+    panel.press('You read the book. Every night.');
+    says({ type: 'persuaded', quest: 'owing', answer: 'read-it', as: 'won' });
+    expect(panel.lines[0]).toBe('Oh.');
+    expect(panel.lines[1]).toContain('I did.');
+    says({ type: 'step', quest: 'owing' });
+    expect(panel.lines.at(-1)).toContain('Here: the key.');
+  });
+
+  it('hears out an accusation, and thanks one for the wrong name', () => {
+    const { panel, lists, says, meet } = island();
+    const quest = 'thirteen-plates';
+    lists([finished('three-corks'), at(quest, 3)]);
+    meet('nettie');
+    panel.press('Quest: Thirteen Plates');
+    expect(panel.buttons).toHaveLength(7);
+    panel.press('Tully Splice');
+    says({ type: 'persuaded', quest, answer: 'tully', as: 'on' });
+    panel.press('The bucket was full');
+    says({ type: 'persuaded', quest, answer: 'chart-room', as: 'no' });
+    expect(panel.lines[0]).toContain('not where they said that they were');
+    panel.press('Go on');
+    panel.press('Tully Splice');
+    says({ type: 'persuaded', quest, answer: 'tully', as: 'on' });
+    panel.press('No rope was creaking');
+    says({ type: 'persuaded', quest, answer: 'rope-locker', as: 'no' });
+    expect(panel.lines[0]).toContain('He has a NAIL');
+    panel.press('Go on');
+    panel.press('Mercy Windlass');
+    says({ type: 'persuaded', quest, answer: 'mercy', as: 'on' });
+    panel.press('The clock had stopped');
+    says({ type: 'persuaded', quest, answer: 'clock-cabin', as: 'won' });
+    expect(panel.lines[0]).toContain('Mercy.');
+    says({ type: 'done', quest, coins: 800, xp: 850 });
+    expect(panel.lines.at(-1)).toContain('800 coins');
   });
 });
