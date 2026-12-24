@@ -27,6 +27,7 @@ const LANDINGS: Readonly<Record<string, { x: number; z: number }>> = {
   'frostspire-reach': { x: 78.4, z: -873 },
   'mistmere-fen': { x: -316 + 38, z: -236 + 32.6 },
   'emberjaw-caldera': { x: 548.3, z: -433.2 },
+  lashings: { x: -676.6, z: 347.4 },
 };
 const nothing: Done = { records: [], places: [] };
 const everything: Done = {
@@ -34,6 +35,7 @@ const everything: Done = {
   places: HIDDEN_PLACES.map(({ id }) => id),
   time: 'night',
   dreams: true,
+  ranks: { bailers: 5, searchers: 5, overdue: 5 },
 };
 const door = (id: string, side: 'a' | 'b'): Threshold => {
   const found = doors.find((one) => one.door.id === id && one.side === side);
