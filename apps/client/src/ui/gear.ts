@@ -199,11 +199,11 @@ export function prizeWords(prize: {
   return words;
 }
 
-/** What a deed opens, for its end: "The Lamplighter Rod is yours to buy". Nothing for any other quest. */
+/** What a deed opens: "For the Lamplighter Rod, which its shop then sells you". Nothing for any other quest. */
 export function deedWords(questId: string): string[] {
   const opens = QUESTS.find(({ id }) => id === questId)?.opens;
   const rod = RODS.find(({ id }) => id === opens);
-  return rod ? [`${rod.name}: the shop may sell it to you`] : [];
+  return rod ? [`For the ${rod.name}, which its shop then sells you`] : [];
 }
 
 /** XP for finding things, such as "220 XP for landing at Coral Steps". */

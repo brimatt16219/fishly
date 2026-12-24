@@ -2105,10 +2105,11 @@ export interface Quest {
   /**
    * For a deed: the main rod, by its id, that its shop sells only to whoever has
    * finished this. Nobody who has the rod is asked for it. `stands` is where the rod
-   * itself is to be seen in the world until it is theirs.
+   * itself is to be seen in the world until it is theirs, and `lean` how far it leans,
+   * in degrees, until the deed is done.
    */
   opens?: string;
-  stands?: Omit<QuestSpot, 'id'>;
+  stands?: Omit<QuestSpot, 'id'> & { lean?: number };
   /** What stands in the world from then on, for whoever has finished it. */
   leaves?: readonly (QuestSpot & { model: string; variant?: number })[];
 }

@@ -63,6 +63,8 @@ export interface QuestThing {
   open: boolean;
   /** A rod upright in its stand, for whoever may have it one day: it glints, and that is all. */
   onShow?: true;
+  /** Degrees by which it leans over the way it is turned. */
+  lean?: number;
 }
 
 /** One piece of a puzzle, as this player has it. */
@@ -595,12 +597,16 @@ export class QuestLog {
     }
     // The rods that wait for their deed stand beside whoever sells them, until the player has their own.
     const owned = this.options.standing().rods;
-    for (const { opens, stands } of owned ? this.options.quests : []) {
+    for (const { id, opens, stands } of owned ? this.options.quests : []) {
       if (opens === undefined || !stands || owned?.includes(opens)) continue;
+      const { lean = 0, ...spot } = stands;
+      const leans = lean !== 0 && !this.isDone(id);
       things.push({
-        key: `rod/${opens}`,
+        // Another thing once it stands straight, so that it is set up anew.
+        key: `rod/${opens}${leans ? '/leaning' : ''}`,
         quest: '',
-        spot: { id: opens, ...stands },
+        spot: { id: opens, ...spot },
+        ...(leans && { lean }),
         reach: 0,
         label: '',
         model: opens,

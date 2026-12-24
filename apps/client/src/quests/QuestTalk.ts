@@ -34,7 +34,7 @@ import {
   type WithPerson,
 } from '@fishly/shared';
 import { formatWeight } from '../fishing/format';
-import { prizeWords, thingWords } from '../ui/gear';
+import { deedWords, prizeWords, thingWords } from '../ui/gear';
 import { KEPT_SPACE } from '../ui/ListPanel';
 import type { Choice, NoticePanel } from '../ui/NoticePanel';
 import type { Noticing } from './Noticing';
@@ -150,8 +150,7 @@ export function questThing(questId: string): string | undefined {
     const its = list.find(({ earn }) => earn?.by === 'quest' && earn.quest === questId);
     if (its) return thingWords({ kind, id: its.id });
   }
-  const { opens, prize: { rod, gear } = {} } = QUESTS.find(({ id }) => id === questId) ?? {};
-  if (opens) return `a word for the ${RODS.find(({ id }) => id === opens)?.name}`;
+  const { rod, gear } = QUESTS.find(({ id }) => id === questId)?.prize ?? {};
   if (rod) return RODS.find(({ id }) => id === rod)?.name;
   if (gear) return HAZARDS.gear.find(({ id }) => id === gear)?.name;
   const style = questStyle(questId);
@@ -168,7 +167,8 @@ function questPays(questId: string, prize: QuestPrize): string[] {
 
 /** A quest as its giver puts it, and what it pays. */
 export function offerLines({ id, ask, prize }: Quest): string[] {
-  return [...ask, ...listLine('Pays', questPays(id, prize))];
+  const opens = deedWords(id).map((words) => `${words}.`);
+  return [...ask, ...listLine('Pays', questPays(id, prize)), ...opens];
 }
 
 // ---------------------------------------------------------------- what to say

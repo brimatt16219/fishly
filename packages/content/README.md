@@ -256,17 +256,17 @@ A person is one entry with everything about them in it: `id`, `name`, `role`, wh
 ```ts
 says: [
   {
-    when: { weather: ["storm"] },
-    greet: "Get under!",
-    line: "It rains up here first. We are proud of that.",
+    when: { weather: ['storm'] },
+    greet: 'Get under!',
+    line: 'It rains up here first. We are proud of that.',
   },
   {
-    when: { done: "the-shy-pond", days: 2 },
-    line: "I said good night to them. One said it back.",
+    when: { done: 'the-shy-pond', days: 2 },
+    line: 'I said good night to them. One said it back.',
   },
   {
-    when: { number: { of: "lost", least: 10 } },
-    line: "You have let {n} get away.",
+    when: { number: { of: 'lost', least: 10 } },
+    line: 'You have let {n} get away.',
   },
 ];
 ```

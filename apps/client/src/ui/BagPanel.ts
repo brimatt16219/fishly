@@ -542,7 +542,11 @@ export class BagPanel extends ListPanel {
           this.options.quests.lead(deed.id);
         });
         show.setAttribute('aria-label', `Show me the way to ${deed.name}`);
-        row.append(show);
+        // On a line of its own, as there is a good deal to read beside it.
+        const line = document.createElement('div');
+        line.className = 'packs';
+        line.append(show);
+        row.append(line);
       }
       return row;
     }

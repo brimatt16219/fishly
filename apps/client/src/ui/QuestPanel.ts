@@ -20,7 +20,7 @@ import {
   type WeekView,
 } from '@fishly/shared';
 import type { QuestLog, UnderWay } from '../quests/QuestLog';
-import { earnWords, prizeWords } from './gear';
+import { deedWords, earnWords, prizeWords } from './gear';
 import { coins, KEPT_SPACE, ListPanel } from './ListPanel';
 import { partMark } from './questMarks';
 import {
@@ -328,6 +328,7 @@ export class QuestPanel extends ListPanel {
         ...(note ? [note] : []),
         ...(giver ? [giverWords(giver)] : []),
         paysWords([...prizeWords(quest.prize), ...(thing ? [thing] : [])]),
+        ...deedWords(quest.id),
       ],
       follow,
     );
