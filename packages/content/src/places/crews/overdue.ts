@@ -45,11 +45,11 @@ export const OVERDUE_JOBS: readonly CrewJobPlan[] = [
   {
     id: 'at-dawn',
     ranks: [1, 5],
-    name: 'One Clean One',
+    name: 'Without a Sound',
     by: 'dot',
-    ask: 'A fish at dawn, landed without a splash. We used to argue about who had done it last. Nobody had.',
+    ask: 'Some fish at dawn, landed without a splash. We used to argue about who had done it last. Nobody had.',
     steps: (rank) => [
-      land('At dawn, land fish cleanly', 1 + rank, { time: ['dawn'], clean: true }),
+      land('At dawn, land fish cleanly', 3 + rank * 2, { time: ['dawn'], clean: true }),
     ],
     away: 4,
   },
@@ -206,7 +206,7 @@ export const OVERDUE_JOBS: readonly CrewJobPlan[] = [
     by: 'dot',
     ask: 'Fish a night through for us, and do it well. We used to be good at night. Now we are nothing else.',
     steps: (rank) => [
-      land('At night, land fish cleanly', 3 + rank * 2, { time: ['night'], clean: true }),
+      land('At night, land fish cleanly', 8 + rank * 4, { time: ['night'], clean: true }),
     ],
     away: 4,
   },
@@ -217,7 +217,7 @@ export const OVERDUE_JOBS: readonly CrewJobPlan[] = [
     by: 'dot',
     ask: 'Something Rare, out of the open sea, where one cannot see a light. That is where most of us stopped.',
     steps: (rank) => [
-      land('Land Rare or rarer out of the open sea', rank < 4 ? 1 : 2, {
+      land('Land Rare or rarer out of the open sea', 2 + Math.floor(rank / 2), {
         area: 'open-sea',
         rarity: 'rare',
       }),
@@ -278,8 +278,8 @@ export const OVERDUE_JOBS: readonly CrewJobPlan[] = [
     ranks: [3, 5],
     name: 'As It Ought to Be',
     by: 'dot',
-    ask: 'A Rare one, and clean, and nobody watching. We shall know. We have not much else to do but know.',
-    steps: () => [land('Land a Rare fish or rarer cleanly', 1, { rarity: 'rare', clean: true })],
+    ask: 'Rare ones, and clean, and nobody watching. We shall know. We have not much else to do but know.',
+    steps: () => [land('Land Rare fish or rarer cleanly', 2, { rarity: 'rare', clean: true })],
     away: 3,
   },
   {

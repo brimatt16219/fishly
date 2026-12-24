@@ -2,6 +2,7 @@ import { randomInt, randomUUID } from 'node:crypto';
 import { type AuthContext, type Client, Deferred, Room, ServerError } from '@colyseus/core';
 import {
   type AreaId,
+  CREW_IDS,
   type HiddenPlace,
   MOTHS,
   OUTLINE_IDS,
@@ -36,6 +37,7 @@ import {
   type BookMessage,
   type BookRecord,
   type BossMessage,
+  bandOf,
   bellHolds,
   bookEntry,
   bossDeeds,
@@ -212,6 +214,7 @@ import { Boards } from './Boards.ts';
 import { Boss, type BossOutcome } from './Boss.ts';
 import type { Carrier } from './Carrier.ts';
 import { COUNT_MS, Counts } from './Counts.ts';
+import { Crews, crewDeeds } from './Crews.ts';
 import { Cups } from './Cups.ts';
 import { Dreams } from './Dreams.ts';
 import { Bed, Ember } from './Ember.ts';
@@ -610,7 +613,22 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private readonly words = new Words(this.around);
   private readonly notes = new Notes(this.around);
   private readonly counts = new Counts(this.around, () => islandSettings.tallies);
-  private acts = new Acts(this.around, (seat, emote) => this.didEmote(seat, emote));
+  private acts = this.makeActs();
+  /** The three crews of Lashings, its seller and its parrot. */
+  private readonly crews = new Crews(this.around, {
+    seed: newSeed,
+    now: () => Date.now(),
+    band: (seat) => bandOf(this.weekPlayer(seat), islandSettings.content.week),
+    earned: (seat) => this.earned(seat),
+    tellEarned: (seat, things) => this.tellEarned(seat, things),
+    tellQuest: (seat, message) => this.tellQuest(seat, message),
+    took: (seat) => {
+      this.sendQuests(seat);
+      this.questsAt(seat);
+      this.waitOn(seat);
+    },
+    sendQuests: (seat) => this.sendQuests(seat),
+  });
   private readonly ember = new Ember({
     content: () => islandSettings.content,
     stands: (seat, spot, reach) => this.stands(seat, spot, reach),
@@ -772,7 +790,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     });
     this.passers = this.makePassers();
     this.clock.setInterval(() => this.movePassers(), PASSER_TICK_MS);
-    this.acts = new Acts(this.around, (seat, emote) => this.didEmote(seat, emote));
+    this.acts = this.makeActs();
     this.showShoals();
     this.showLight();
     this.setWeather(startWeather(islandSettings.content, newSeed()));
@@ -803,6 +821,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         // Night may fall round somebody standing still.
         this.questsAt(seat);
         this.waitOn(seat);
+        this.crews.tick(seat);
       }
       this.people.tick(performance.now());
       this.guilds.tick(performance.now());
@@ -928,6 +947,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.lampRound.receive(seat, message);
       this.state.lamps = this.lampRound.burning;
     });
+    this.onMessage(ROOM.crews, (client, message: unknown) => {
+      const seat = this.seats.get(client.sessionId);
+      if (seat) this.crews.receive(seat, message);
+    });
     this.onMessage(ROOM.swap, (client, message: unknown) => this.swapRequest(client, message));
     this.tellCarriers();
     this.clock.setInterval(() => this.carryAll(), CARRIERS_TICK_MS);
@@ -1046,6 +1069,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       ),
       guild: [...guildThings],
       guildPoints,
+      ...crewDeeds(content, saved?.quests),
       bosses: bossDeeds(bosses, content.bosses),
       hunts: huntDeeds(hunts),
     };
@@ -1226,6 +1250,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       ...(saved && { playerId: saved.id }),
     };
     this.seats.set(id, seat);
+    // Before the quests are told: the jobs among them are the crews' to say.
+    this.crews.arrived(seat, saved?.quests);
     host.start();
     if (owed) this.keepFindings(seat, owed);
     this.give(seat, earned);
@@ -1297,6 +1323,15 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.around.run('keeping places for friends', () => this.setPrivate(full));
   }
   private isKept = false;
+
+  /** What players do with their hands: any emote, but one with a tool in it only once the tool is theirs. */
+  private makeActs(): Acts {
+    return new Acts(
+      this.around,
+      (seat, emote) => this.didEmote(seat, emote),
+      (seat, earn) => isEarned(earn, islandSettings.content, seat.book.values(), this.deeds(seat)),
+    );
+  }
 
   private lookAround(): Around {
     const room = this;
@@ -1778,6 +1813,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.birds.greet(seat);
     this.dreams.greet(seat);
     this.lampRound.greet(seat);
+    this.crews.greet(seat);
     if (seat.inside) {
       this.sendHall(seat);
       this.tellPlace(seat);
@@ -1823,6 +1859,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.birds.gone(seat);
       this.dreams.gone(seat);
       this.lampRound.left(seat);
+      this.crews.left(seat);
     }
     const page = this.pages.get(client.sessionId);
     this.pages.delete(client.sessionId);
@@ -3211,12 +3248,18 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     return aboard !== undefined && this.fleet.carrier(aboard.ownerId)?.atBell(aboard.on) === true;
   }
 
-  /** The Crest Flag flies on every boat of whoever has one, with the crest of the guild they are in. */
+  /**
+   * The Crest Flag flies on every boat of whoever has one, with the crest of the guild they
+   * are in; and in its place that of a crew of Lashings, once they choose to fly it.
+   */
   private showFlag(ownerId: string): void {
     const boat = this.state.boats.get(ownerId);
     if (!boat) return;
     const flies = this.seats.get(ownerId)?.guildThings.has('crest-flag') === true;
-    const flag = flies ? this.state.players.get(ownerId)?.crest || 'plain' : '';
+    const crest = flies ? this.state.players.get(ownerId)?.crest || 'plain' : '';
+    const seat = this.seats.get(ownerId);
+    const crew = seat && this.crews.flag(seat);
+    const flag = crew ? `crew:${crew}` : crest;
     if (boat.flag !== flag) boat.flag = flag;
   }
 
@@ -3736,6 +3779,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       homes: this.homes.count(seat),
       dreams: this.dreams.count(seat),
       quickLamps: this.lampRound.isQuick(seat),
+      crews: this.crews.ranks(seat),
+      bargains: this.crews.bargains(seat),
       guild: [...seat.guildThings],
       guildPoints: seat.guildPoints,
       cards: seat.week.cards,
@@ -4973,6 +5018,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         if (!quests.stepOf(quest)) return 'unknown';
         if (!quests.giveUp(quest)) return 'kept';
         this.write(seat, (store, who) => store.dropQuest(who, quest));
+        this.crews.gaveUp(seat, quest);
         this.tellQuest(seat, { type: 'gaveUp', quest });
         return undefined;
       }
@@ -5234,6 +5280,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     { quest, record, stepped, part }: Moved,
     given: string[] = [],
   ): void {
+    if (record.done && quest.kind === 'job') {
+      this.crews.finished(seat, quest, given);
+      return;
+    }
     if (!record.done) {
       this.write(seat, (store, who) => store.setQuest(who, record, { given }));
       if (stepped || part) {
@@ -5565,6 +5615,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       light,
       quest,
       step,
+      trust,
+      barrow,
       boss,
       give,
       hold,
@@ -5641,6 +5693,13 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       seat.quests.putAt(quest, typeof step === 'number' ? step : undefined);
       this.sendQuests(seat);
     }
+    const crewTrust = trust as { crew?: unknown; trust?: unknown } | undefined;
+    const crew = CREW_IDS.find((id) => id === crewTrust?.crew);
+    if (seat && crew && typeof crewTrust?.trust === 'number') {
+      this.crews.trust(seat, crew, Math.max(0, Math.floor(crewTrust.trust)));
+      this.give(seat, this.earned(seat));
+    }
+    if (seat && barrow === true) this.crews.nextBarrow(seat);
     const spot = at as { x?: unknown; z?: unknown } | undefined;
     if (seat && typeof spot?.x === 'number' && typeof spot.z === 'number') {
       this.putAshore(seat, { x: spot.x, z: spot.z });

@@ -248,8 +248,8 @@ export type CrewMessage =
     }
   /** The barrow, and what he says to what was just done. */
   | { type: 'barrow'; barrow: HaggleView; says?: string; sold?: { ware: string; steal: boolean } }
-  /** How long the Purser stays, in seconds; nothing while he is at his stall. */
-  | { type: 'parrot'; stays: number | undefined }
+  /** Whether the Purser is on their shoulder, and for how many seconds more where that ends by itself. */
+  | { type: 'parrot'; along: boolean; left?: number }
   | { type: 'refused'; problem: CrewProblem };
 
 const ID = /^[a-z0-9-]{1,40}$/;

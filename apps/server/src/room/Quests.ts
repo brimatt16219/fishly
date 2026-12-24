@@ -220,6 +220,27 @@ export class Quests {
     return true;
   }
 
+  /** A job of one of the crews of Lashings is taken in hand. The crews say whether it may be (`Crews.ts`). */
+  startJob(quest: Quest): QuestRecord {
+    const record = newQuest(quest.id);
+    this.records.set(quest.id, record);
+    return record;
+  }
+
+  hasJob(id: string): boolean {
+    return this.records.has(id) && this.questOf(id)?.kind === 'job';
+  }
+
+  /** The jobs in hand, by id. */
+  get jobs(): string[] {
+    return [...this.records.keys()].filter((id) => this.hasJob(id));
+  }
+
+  /** A job is done or laid down. It may be taken again another time, from its beginning. */
+  dropJob(id: string): void {
+    this.records.delete(id);
+  }
+
   /** A quest that begins by itself where the player stands now, taken for them. */
   begin(
     at: { x: number; z: number; time: TimeOfDay; weather: Weather },
@@ -488,6 +509,9 @@ export class Quests {
   }
 
   private questOf(id: string): Quest | undefined {
-    return this.content.quests.find((quest) => quest.id === id);
+    return (
+      this.content.quests.find((quest) => quest.id === id) ??
+      this.content.crews.jobs.find(({ quest }) => quest.id === id)?.quest
+    );
   }
 }

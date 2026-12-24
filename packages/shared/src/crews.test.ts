@@ -37,7 +37,7 @@ describe('the ranks of a crew', () => {
   it('go by trust alone, and trust only ever adds up', () => {
     expect(crewRank(bailers, 0)).toBe(0);
     let last = 0;
-    for (let trust = 0; trust <= 60; trust++) {
+    for (let trust = 0; trust <= 80; trust++) {
       const rank = crewRank(bailers, trust);
       expect(rank).toBeGreaterThanOrEqual(last);
       last = rank;
@@ -77,7 +77,7 @@ describe('the jobs that lie open', () => {
     const done = 'bailers-leaks-2';
     const state: CrewState = {
       ...newCrewState(),
-      trust: 8,
+      trust: 9,
       open: [{ id: 'bailers-lamps-1', taken: true }],
     };
     for (let seed = 0; seed < 60; seed++) {

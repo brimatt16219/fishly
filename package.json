@@ -21,6 +21,7 @@
     "gear": "node tools/balance/gear.mjs",
     "boss": "node tools/balance/boss.mjs",
     "hunt": "node tools/balance/hunt.mjs",
+    "crews": "node tools/balance/crews.mjs",
     "windows": "node tools/windows.mjs",
     "models": "node tools/models/run.mjs",
     "errors": "node apps/server/src/showErrors.ts",

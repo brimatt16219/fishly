@@ -834,6 +834,7 @@ export {
   weatherKind,
 } from './weather.ts';
 export {
+  bandOf,
   dealWeek,
   prizeParts,
   readWeekRequest,

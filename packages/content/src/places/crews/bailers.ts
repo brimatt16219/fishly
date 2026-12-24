@@ -63,7 +63,7 @@ export const BAILER_JOBS: readonly CrewJobPlan[] = [
     name: 'Less Water',
     by: 'brack',
     ask: 'TAKE FISH OUT OF THE DREGS. EVERY FISH THAT IS OUT IS WATER THAT IS NOT IN. I WORKED IT OUT.',
-    steps: (rank) => [land('Land fish out of the Dregs', 5 + rank * 2, { area: 'lashings' })],
+    steps: (rank) => [land('Land fish out of the Dregs', 8 + rank * 4, { area: 'lashings' })],
     away: 0,
   },
   {
@@ -193,7 +193,7 @@ export const BAILER_JOBS: readonly CrewJobPlan[] = [
     by: 'brack',
     ask: 'FISH FOR US AT NIGHT. QUIETLY. THE WATER COMES IN AT NIGHT. IT THINKS THAT I DO NOT KNOW.',
     steps: (rank) => [
-      land('At night, land fish out of the Dregs', 3 + rank * 2, {
+      land('At night, land fish out of the Dregs', 6 + rank * 3, {
         area: 'lashings',
         time: ['night'],
       }),
@@ -218,7 +218,7 @@ export const BAILER_JOBS: readonly CrewJobPlan[] = [
     by: 'mercy',
     ask: 'At dawn or at dusk the Dregs go quite still. I would like some fish from then. I shall not say why.',
     steps: (rank) => [
-      land('Fish the Dregs at dawn or dusk', 2 + rank * 2, {
+      land('Fish the Dregs at dawn or dusk', 4 + rank * 2, {
         area: 'lashings',
         time: ['dawn', 'dusk'],
       }),
@@ -268,7 +268,7 @@ export const BAILER_JOBS: readonly CrewJobPlan[] = [
     by: 'brack',
     ask: 'CLEAN, I SAID. NO THRASHING ABOUT. EVERY SPLASH GOES OVER THE SIDE AND I HAVE TO PUMP IT.',
     steps: (rank) => [
-      land('Land fish cleanly out of the Dregs', 2 + rank * 2, { area: 'lashings', clean: true }),
+      land('Land fish cleanly out of the Dregs', 4 + rank * 3, { area: 'lashings', clean: true }),
     ],
     away: 0,
   },
@@ -307,7 +307,7 @@ export const BAILER_JOBS: readonly CrewJobPlan[] = [
     by: 'nettie',
     ask: 'We have had what comes up. I would like what does not come up. Anything a little out of the way.',
     steps: (rank) => [
-      land('Land Uncommon or rarer out of the Dregs', 1 + rank, {
+      land('Land Uncommon or rarer out of the Dregs', 2 + rank * 2, {
         area: 'lashings',
         rarity: 'uncommon',
       }),
@@ -321,7 +321,7 @@ export const BAILER_JOBS: readonly CrewJobPlan[] = [
     by: 'brack',
     ask: 'GO OUT IN BAD WEATHER. RAIN, FOG, WIND, I DO NOT MIND. YOU CANNOT GET ANY WETTER. I HAVE TRIED.',
     steps: (rank) => [
-      land('Land fish in rain, fog, wind or storm', 3 + rank * 2, {
+      land('Land fish in rain, fog, wind or storm', 6 + rank * 3, {
         weather: ['rain', 'fog', 'wind', 'storm'],
       }),
     ],

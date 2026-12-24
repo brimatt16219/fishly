@@ -21,26 +21,26 @@ export const CREWS: readonly Crew[] = [
       { title: 'Damp', trust: 1, words: 'YOU ARE DAMP. THAT IS A RANK. WELCOME.' },
       {
         title: 'Bailer',
-        trust: 8,
+        trust: 9,
         gift: { is: 'look', style: 'corks' },
         words: 'HERE IS A HAT. IT FLOATS. YOU MAY NOT, BUT WE SHALL KNOW WHERE YOU WERE.',
       },
       {
         title: 'Stopper',
-        trust: 18,
+        trust: 21,
         gift: { is: 'flag' },
         words: 'OUR FLAG. FLY IT. IF ANYBODY ASKS, YOU DO NOT KNOW US.',
       },
       {
         title: 'Plank',
-        trust: 30,
+        trust: 37,
         gift: { is: 'tool', emote: 'bail' },
         words:
           'THIS WAS MY FIRST BUCKET. DO NOT THANK ME. I SHOULD ONLY HAVE TO ASK WHAT YOU SAID.',
       },
       {
         title: 'Never Sunk',
-        trust: 45,
+        trust: 56,
         gift: { is: 'boat', boat: 'bailers-tub' },
         words:
           'SHE IS YOURS. SHE IS ALL PATCH. THERE WAS A BOAT IN THERE ONCE, AND WE KEPT THE SHAPE.',
@@ -66,28 +66,28 @@ export const CREWS: readonly Crew[] = [
       },
       {
         title: 'Digger',
-        trust: 11,
+        trust: 14,
         gift: { is: 'look', style: 'mapfold' },
         words:
           'A hat, folded from the first map. It is the only one that has ever kept the rain off anybody.',
       },
       {
         title: 'Cornered',
-        trust: 26,
+        trust: 34,
         gift: { is: 'flag' },
         words:
           'Fly our flag. The cross is where it is. We are not agreed on what the rest of it is.',
       },
       {
         title: 'Getting Warmer',
-        trust: 45,
+        trust: 60,
         gift: { is: 'tool', emote: 'map' },
         words:
           'You may hold the map. Upside down is quite all right. It is how I have always held it.',
       },
       {
         title: 'Found It',
-        trust: 66,
+        trust: 90,
         gift: { is: 'boat', boat: 'searchers-cutter' },
         words:
           'I have been standing on this ship for nine years, looking for her. She is yours. Do not lose her.',
@@ -113,27 +113,27 @@ export const CREWS: readonly Crew[] = [
       },
       {
         title: 'Later',
-        trust: 11,
+        trust: 16,
         gift: { is: 'look', style: 'candle' },
         words: 'A candle for your head. We cannot blow it out, you see. We have all had a go.',
       },
       {
         title: 'Long Overdue',
-        trust: 26,
+        trust: 40,
         gift: { is: 'flag' },
         words:
           'It is a tablecloth, but it has been up there for so long that ships give way to it.',
       },
       {
         title: 'Written Off',
-        trust: 45,
+        trust: 72,
         gift: { is: 'tool', emote: 'toast' },
         words:
           'Your own mug, behind the bar. Nobody has their own mug but us. Do not ask what it is made of.',
       },
       {
         title: 'Quits',
-        trust: 66,
+        trust: 108,
         gift: { is: 'boat', boat: 'overdue-ship' },
         words:
           'We are quits. Take her. She is the one we went down in, and she has been no trouble since.',
