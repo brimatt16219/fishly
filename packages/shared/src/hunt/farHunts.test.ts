@@ -27,13 +27,13 @@ if (!map) throw new Error('No sea');
 const walk = new WalkMap(map);
 const ROD = { control: 20, calm: 20, strength: 100_000, heatproof: true };
 
-function visit(id: string, seed = 3): HuntRun {
+function visit(id: string, seed = 3, players = 1): HuntRun {
   const one = hunt(id);
   const secret = CONTENT.huntSecrets[id];
   const kg = CONTENT.fish.find(({ id: fish }) => fish === one.fish)?.weight.min ?? 0;
   if (!secret) throw new Error(`No secret ${id}`);
   const { fight: moves } = CONTENT;
-  return new HuntRun({ hunt: one, secret, rules: HUNTS, moves, seed, now: 0, players: 1, kg });
+  return new HuntRun({ hunt: one, secret, rules: HUNTS, moves, seed, now: 0, players, kg });
 }
 
 const put = (run: HuntRun, id: string, x: number, z: number, more: object = {}): void =>
@@ -382,6 +382,55 @@ describe('the Stray Point', () => {
         expect(sea.clearance(boat, { x: x + dx, z: z + dz, facing: 0 })).toBeGreaterThan(3);
       }
     }
+  });
+});
+
+describe('the Empty Robes', () => {
+  const thing = thingOf('empty-robes', 'robes');
+  const { every } = thing.drum;
+  /** Beside the first of them at a stroke, or so much off it. */
+  const step = (run: HuntRun, id: string, stroke: number, off = 0): void => {
+    pass(run, 100, () => run.time >= stroke * every + off);
+    const { x, z } = run.at(run.time);
+    put(run, id, x + 2, z);
+    run.work(id, run.time);
+  };
+
+  it('turn a hood to whoever goes eight steps in time, and to nobody else', () => {
+    const run = visit('empty-robes');
+    const { x, z } = run.at(run.time);
+    for (let i = 1; i <= thing.steps; i++) {
+      expect(run.thing.hold(x + 14, z, run.time, 'a')).toBeUndefined();
+      step(run, 'a', i);
+    }
+    expect(run.player('a')?.worked).toBe(thing.steps);
+    expect(run.thing.hold(x + 14, z, run.time, 'a')).toBeDefined();
+    expect(run.thing.hold(x + 14, z, run.time, 'b')).toBeUndefined();
+    expect(run.partOf('a')).toBe('gone');
+  });
+
+  it('do not count a step out of time, nor drumming on the button', () => {
+    const run = visit('empty-robes');
+    step(run, 'a', 1, every / 2);
+    expect(run.player('a')?.worked).toBe(0);
+    for (let press = 0; press < 60; press++) step(run, 'a', 3 + press * 0.25);
+    expect(run.player('a')?.worked).toBeLessThan(thing.steps);
+  });
+
+  it('have a hood for each of twenty', () => {
+    const run = visit('empty-robes', 3, 20);
+    const taken = new Set<number>();
+    for (let i = 0; i < 20; i++) {
+      const id = `p${i}`;
+      const { x, z } = run.at(run.time);
+      put(run, id, x, z);
+      for (let good = 0; good < thing.steps; good++) run.credit(id, true);
+      const one = run.thing.hold(x + 12, z, run.time, id);
+      if (one === undefined) throw new Error(`None for ${id}`);
+      run.thing.take(one);
+      taken.add(one);
+    }
+    expect(taken.size).toBe(20);
   });
 });
 

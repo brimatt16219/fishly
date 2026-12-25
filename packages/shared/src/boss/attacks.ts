@@ -25,6 +25,7 @@ const TIMES = {
   beat: { shows: 78, lasts: 12 },
   gust: { shows: 48, lasts: 90 },
   charge: { shows: 105, lasts: 6 },
+  echo: { shows: 66, lasts: 300 },
 } as const;
 
 /** How much of the track a stretch takes. */
@@ -75,7 +76,7 @@ function oneAttack(
     const low = whole(between(0.1, 0.22));
     return { kind, shown, from, until, low, high: whole(1 - between(0.1, 0.22)) };
   }
-  if (kind === 'beat') return { kind, shown, from, until, low: 0, high: TRACK };
+  if (kind === 'beat' || kind === 'echo') return { kind, shown, from, until, low: 0, high: TRACK };
   if (kind === 'gust') {
     const [low, high] = random() < 0.5 ? [0, TRACK] : [TRACK, 0];
     return { kind, shown, from, until, low, high };

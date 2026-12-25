@@ -7,6 +7,7 @@ import {
   markFor,
   startLine,
   stepLine,
+  wasHeld,
 } from '@fishly/shared';
 
 /** How a player's line stands, for the picture. */
@@ -21,6 +22,8 @@ export interface LinePicture {
   /** The start of the last tine it broke, and how near it is to breaking the one it leans on, 0 to 1. */
   broken?: number;
   leans?: number;
+  /** Whether the hand was down as long ago as an echo takes. */
+  echoes?: boolean;
   /** What attacks the bar now, and the step it is. */
   attacks: readonly LineAttack[];
   step: number;
@@ -180,6 +183,7 @@ export class BossLine {
       held: state.held > 0,
       broken: state.broken,
       leans: setup.lean ? state.leant / setup.lean : 0,
+      ...(setup.after && { echoes: wasHeld(state, state.step - setup.after) }),
       attacks: this.attacks.filter(({ shown, until }) => step >= shown && step < until),
       step,
     };

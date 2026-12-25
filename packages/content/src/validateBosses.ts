@@ -3,6 +3,9 @@ import {
   ICE_MARKS,
   ICE_WAVES,
   type IceBoss,
+  NAVE_MARKS,
+  NAVE_WAVES,
+  type NaveBoss,
   RING_MARKS,
   type RingBoss,
   SEA_MARKS,
@@ -16,7 +19,7 @@ import type { Content } from './types.ts';
 /** Seconds to see a mark, choose a way and press, on a slow connection too. */
 const TO_REACT = 0.8;
 /** What a line does only if the boss says how much. */
-const SAID: readonly string[] = ['rime', 'tine', 'beat', 'gust', 'charge'];
+const SAID: readonly string[] = ['rime', 'tine', 'beat', 'gust', 'charge', 'echo'];
 /** Metres somebody in the middle of a mark has to go to be out of it. */
 const wayOut = (kind: string, size: number): number => {
   if (kind === 'circle' || kind === 'burst') return size + 0.25;
@@ -32,7 +35,9 @@ const marksOf = (boss: Boss): { kind: string; size: number; warning: number }[] 
     ? RING_MARKS.map((kind) => ({ kind, ...boss.marks[kind] }))
     : boss.ground === 'ice'
       ? ICE_MARKS.map((kind) => ({ kind, ...boss.marks[kind] }))
-      : SEA_MARKS.map((kind) => ({ kind, ...boss.marks[kind] }));
+      : boss.ground === 'sea'
+        ? SEA_MARKS.map((kind) => ({ kind, ...boss.marks[kind] }))
+        : NAVE_MARKS.map((kind) => ({ kind, ...boss.marks[kind] }));
 
 function checkRing({ arena }: RingBoss, content: Content, fail: (words: string) => void): void {
   if (!content.maps.some(({ ways }) => ways?.some(({ id }) => id === arena.gate))) {
@@ -82,6 +87,34 @@ function checkSea(boss: SeaBoss, content: Content, fail: (words: string) => void
   }
 }
 
+function checkNave(boss: NaveBoss, content: Content, fail: (words: string) => void): void {
+  const { arena, marks, toll, ropes, voices, bare, water } = boss;
+  const { walkSpeed } = content.world;
+  if (arena.wakes.length === 0) fail('nobody who is knocked out wakes anywhere.');
+  if (!(arena.from < arena.aisle && arena.aisle < arena.bank && arena.bank < arena.wide)) {
+    fail('its hall does not lie between two banks.');
+  }
+  if (ropes.needs.some((many) => many > ropes.ends.length || many > arena.piers.length)) {
+    fail('more of its ropes have to be tied than there are ropes or piers.');
+  }
+  // From the end of a rope somebody has to get behind a pier before the ring is there.
+  const walked = walkSpeed * (marks.toll.warning - TO_REACT);
+  for (const [out, along] of ropes.ends) {
+    const at = [arena.pool[0] + out, arena.pool[1] + along] as const;
+    const away = Math.min(...arena.piers.map(([x, z]) => Math.hypot(x - at[0], z - at[1])));
+    if (away > walked + 2) fail(`the end of a rope lies ${away.toFixed(1)} m from every pier.`);
+  }
+  if (toll.quiet.wide < 0.8) fail('hardly anybody finds the quiet behind a pier.');
+  const far = Math.max(
+    ...voices.staves.flatMap(([x, z]) => voices.staves.map(([a, b]) => Math.hypot(x - a, z - b))),
+  );
+  if ((voices.seconds - TO_REACT) * walkSpeed + voices.reach < far) {
+    fail(`from one stand to another is ${far.toFixed(0)} m, more than a voice waits for.`);
+  }
+  if (!arena.piers[bare.pier]) fail('the rope of the new bell is at no pier.');
+  if (!(water.knee < water.lifts && water.lifts < 1)) fail('its low water lifts people too.');
+}
+
 /** Checks the great bosses, above all that every strike can be walked out of in time. */
 export function checkBosses(content: Content, problems: string[]): void {
   const { bosses, bossSecrets, areas, variants, rods, fight, world, parts, recipes, fish } =
@@ -128,12 +161,13 @@ export function checkBosses(content: Content, problems: string[]): void {
     const { seconds, prizes } = boss;
     if (boss.ground === 'ring') checkRing(boss, content, fail);
     else if (boss.ground === 'ice') checkIce(boss, fail);
-    else checkSea(boss, content, fail);
+    else if (boss.ground === 'sea') checkSea(boss, content, fail);
+    else checkNave(boss, content, fail);
     for (const { kind, size, warning } of marksOf(boss)) {
       const far = wayOut(kind, size);
       const reach = world.walkSpeed * (warning - TO_REACT);
       if (warning < 1.2) fail(`a ${kind} shows for ${warning} s, under the least of 1.2 s.`);
-      const isWalked = boss.ground !== 'sea' || kind === 'circle';
+      const isWalked = kind === 'circle' || (boss.ground !== 'sea' && kind !== 'toll');
       if (isWalked && reach + 1e-9 < far) {
         fail(`a ${kind} takes ${far} m to leave, and in ${warning} s a player gets ${reach} m.`);
       }
@@ -162,7 +196,12 @@ export function checkBosses(content: Content, problems: string[]): void {
         fail(`${name} moves in a way that is not built for a boss.`);
       }
       if (face.waves.length === 0 || face.attacks.length === 0) fail(`${name} never attacks.`);
-      const waves: readonly string[] = { ring: WAVES, ice: ICE_WAVES, sea: SEA_WAVES }[boss.ground];
+      const waves: readonly string[] = {
+        ring: WAVES,
+        ice: ICE_WAVES,
+        sea: SEA_WAVES,
+        nave: NAVE_WAVES,
+      }[boss.ground];
       for (const wave of face.waves) {
         if (!waves.includes(wave)) fail(`${name} has ${wave}, which its ground does not know.`);
       }

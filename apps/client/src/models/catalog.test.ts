@@ -35,6 +35,7 @@ const MOST_BY_GROUP: Readonly<Record<string, number>> = {
   ithmere: MOST_TRIANGLES_OF_A_BOSS,
   orrowen: MOST_TRIANGLES_OF_A_BOSS,
   weatherback: MOST_TRIANGLES_OF_A_BOSS,
+  clamorne: MOST_TRIANGLES_OF_A_BOSS,
   // The great fish of the hunts, one at a time and as long as a street.
   hunts: MOST_TRIANGLES_OF_A_BOSS,
   // A third of a ship is 8 m long and walked on, and a street has a dozen of them.
@@ -216,6 +217,11 @@ describe('the model files', () => {
             }
           } else if (model.group === 'orrowen' && model.sits === 'joint') {
             // Antlers as wide as a house, and a chest that stands in the water.
+            for (const value of [...version.min, ...version.max]) {
+              expect(Math.abs(value)).toBeLessThanOrEqual(7);
+            }
+          } else if (model.group === 'clamorne') {
+            // A bell as wide as a room, and the legs under it.
             for (const value of [...version.min, ...version.max]) {
               expect(Math.abs(value)).toBeLessThanOrEqual(7);
             }

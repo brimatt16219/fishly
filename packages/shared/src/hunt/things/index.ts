@@ -8,6 +8,7 @@ import { Lamps } from './lamps.ts';
 import { Lanterns } from './lanterns.ts';
 import { Lure } from './lure.ts';
 import { Meetings } from './meetings.ts';
+import { Robes } from './robes.ts';
 import { Ropes } from './ropes.ts';
 import { Strikes } from './strikes.ts';
 import type { Thing } from './thing.ts';
@@ -42,6 +43,8 @@ export function makeThing(run: HuntRun, players: number): Thing {
       return new Climbs(run, thing);
     case 'guest':
       return new Guest(run, thing);
+    case 'robes':
+      return new Robes(run, thing, players);
     case 'lure':
       return new Lure(run, thing);
   }

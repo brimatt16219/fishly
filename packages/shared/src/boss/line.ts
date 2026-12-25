@@ -56,6 +56,9 @@ export interface LineSetup {
   /** What a gust adds to the bar's speed at each step, and what a charge costs. */
   gust?: number;
   charge?: number;
+  /** What an echo adds to the bar's speed at each step, and how many steps later it comes. */
+  echo?: number;
+  after?: number;
 }
 
 export interface LineState {
@@ -78,6 +81,30 @@ export interface LineState {
   grace: number;
   inside: boolean;
   snapped: boolean;
+  /** With a boss that echoes: the steps at which the hand went down, up, down and so on, as far back as it echoes. */
+  turned?: number[];
+}
+
+/** One of its own, which goes its own way from here. */
+export const copyLine = (line: LineState): LineState => ({
+  ...line,
+  ...(line.turned && { turned: [...line.turned] }),
+});
+
+/** Whether the hand was down at a step that is no longer ago than it echoes. */
+export function wasHeld({ turned = [] }: LineState, step: number): boolean {
+  let held = false;
+  for (const at of turned) if (at <= step) held = !held;
+  return held;
+}
+
+/** Keeps in mind what the hand does at this step, and forgets what no echo reaches any more. */
+function remember(line: LineState, holding: boolean, after: number): void {
+  line.turned ??= [];
+  const { turned, step } = line;
+  if ((turned.length % 2 === 1) !== holding) turned.push(step);
+  // By twos, so that the first of them is always a hand that goes down.
+  while (turned.length >= 2 && (turned[1] ?? 0) <= step - after) turned.splice(0, 2);
 }
 
 export function lineSetup(
@@ -86,7 +113,7 @@ export function lineSetup(
   movement: number,
 ): LineSetup {
   const { stepsPerSecond: rate, bar, grip, whirl, beam, hands, rime, tine, beat } = rules;
-  const { gust, charge } = rules;
+  const { gust, charge, echo } = rules;
   return {
     width: Math.min(bar.widest, Math.max(0.1, bar.width + control * bar.perControl)),
     movement,
@@ -109,6 +136,7 @@ export function lineSetup(
     ...(beat && { beat: beat.cost }),
     ...(gust && { gust: gust.push / (rate * rate) }),
     ...(charge && { charge: charge.cost }),
+    ...(echo && { echo: echo.push / (rate * rate), after: Math.round(echo.after * rate) }),
   };
 }
 
@@ -176,6 +204,7 @@ export function stepLine(
   let topSpeed = setup.topSpeed;
   let tine: LineAttack | undefined;
   let blows = 0;
+  if (setup.after !== undefined) remember(line, holding, setup.after);
   for (const attack of attacks) {
     if (line.step < attack.from || line.step >= attack.until) continue;
     const from = attack.low / TRACK;
@@ -184,6 +213,9 @@ export function stepLine(
       if (line.bar > from && line.bar < to) turning = true;
     } else if (attack.kind === 'gust') {
       blows = to > from ? (setup.gust ?? 0) : -(setup.gust ?? 0);
+    } else if (attack.kind === 'echo') {
+      const did = wasHeld(line, line.step - (setup.after ?? 0));
+      blows = did ? (setup.echo ?? 0) : -(setup.echo ?? 0);
     } else if (attack.kind === 'beam' || attack.kind === 'charge') {
       const half = (setup.width * line.size) / 2;
       if (line.burnt !== attack.from && line.bar + half > from && line.bar - half < to) {

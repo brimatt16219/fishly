@@ -1,5 +1,6 @@
 import { CALDERA_RODS } from './calderaGear.ts';
 import { CHOIR_RODS } from './choirGear.ts';
+import { CLAMORNE_RODS } from './clamorneGear.ts';
 import { FEN_OPEN, FEN_RODS } from './fenGear.ts';
 import { FROST_RODS } from './frostGear.ts';
 import { ORROWEN_RODS } from './orrowenGear.ts';
@@ -310,6 +311,7 @@ export const RODS: readonly Rod[] = [
   ...FROST_RODS,
   ...ORROWEN_RODS,
   ...WEATHERBACK_RODS,
+  ...CLAMORNE_RODS,
   ...STORM_RODS,
   ...CHOIR_RODS,
   ...SWELTER_RODS,

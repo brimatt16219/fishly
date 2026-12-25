@@ -2177,6 +2177,8 @@ Proposed (task 5.22, first version). Every name is a placeholder.
 
 Proposed (task 5.25, first version). Every name is a placeholder.
 
+**Its boss and its hunt** are Clamorne and the Empty Robes: see Bosses and Hunts.
+
 **What it is.** A white temple city that went down in the middle of a song, and has not stopped singing. Only the tip of one tower stands out of the sea: the Spire, with a quay, a shrine, a stall of suits and four people. The city lies under it, off the chart, as seven rooms full of air.
 
 **The way down is a whirlpool** (decided), one on either hand of the Spire, a little apart from its home as it wanders. Three rings: in the outer one every boat gets away, in the middle one it is drawn in, and the black takes it. With a diving suit one lands in the Dry Dock, with the boat on a cradle beside; without, one wakes at the Spire. Nobody loses anything, boat, fish or coin. **Its strength is Proposed:** the middle one of the three of the rough test (task 5.24), which the owner has not played yet. One word changes it, `REAL_STRENGTH` in `packages/content/src/whirlpools.ts`. Once the tale has been begun a bell on a winch goes down and up as often as one likes.
@@ -2487,6 +2489,32 @@ One sharp takes 5.3 minutes, one careless 5.7, five steady and twenty mixed 5.4,
 - **Of scales the bench in the Boot makes** its rod (12, six wins, with 12 Torn Sailcloth, 3 Star Iron and 60,000 coins), the decoration Cloud on a String (3) and a Star Relic (4).
 - **Its rod, Fair Wind Following:** in wind, rain and storm every fight begins with two seconds in which the fish swims to you. Level 145, 150,000 kg. In coins and luck it stays behind the Crown Prong.
 
+**Clamorne, the Bell That Walks (first version; design and name decided by the owner, the numbers proposed):** the boss of the Sunken Choir, a shy hermit crab as high as a house that lives in the city's greatest bell. **The fight is about the water of the Nave:** at each stroke it changes floors.
+
+- **How it wakes:** catches in the city and round the Spire, about 240 for one player and 140 for each other. The stone singers fall quieter as the meter fills. The call lasts four minutes, or a few seconds once everybody is there.
+- **Where:** the half of the Nave that lies dry when it comes. **It takes that half only, and holds its water whatever the song does; in the other half everybody fishes on,** and is neither struck nor paid. The song goes on in the rest of the city. A line in water that goes is given back at once, with the bait.
+- **1. The Bell That Walks.** Loose, it walks over the dry floor with four ropes trailing. Take one and carry it to a pier: once enough are tied (two for one player, three or four for more) it lies longer on the line. As it draws in its legs, get **behind a pier:** a ring of sound runs over the floor. Then the water comes, everybody is lifted on to the bank without harm, and it is **on the line.**
+- **2. Muffled.** It sits under the bell, and a voice sounds in it, one to four strokes, also drawn as gold strokes over the bell. Answer at the stand with as many, two of them over on the other bank. One voice for one player, several for more. A wrong answer or none gives it strength back.
+- **3. Nothing On.** It has run out of the bell and hides from whoever comes near. One holds the founder's new bell low by its rope, the others keep away, and it goes under.
+- **On the bar** an **echo:** what the hand did two seconds ago pushes again. Bows along the track run the way they push.
+- **The end:** the new bell rings, and it walks home in it.
+- **With stand-ins (`pnpm boss clamorne 40`, the others 16)** it is the first that careless play can lose:
+
+| Stand-ins    | Clamorne         | Ithmere       | Orrowen       | The Weatherback |
+| ------------ | ---------------- | ------------- | ------------- | --------------- |
+| One sharp    | 100%, 6.3 min    | 100%, 6.4 min | 100%, 5.6 min | 100%, 5.3 min   |
+| One steady   | 95%, 6.5 min     | 100%, 6.7 min | 100%, 5.9 min | 100%, 5.6 min   |
+| One slow     | 90%, 7.0 min     | 100%, 8.0 min | 100%, 6.9 min | 100%, 6.3 min   |
+| One careless | **38%**, 8.4 min | 100%, 6.5 min | 100%, 6.1 min | 100%, 5.8 min   |
+| Two slow     | 100%, 6.2 min    | 94%, 8.4 min  | 100%, 7.7 min | 100%, 6.8 min   |
+| Five mixed   | 100%, 4.7 min    | 100%, 6.3 min | 100%, 5.8 min | 100%, 5.5 min   |
+
+- **Won:** 3,000 coins and 14,000 XP; **two Bell Shards;** the next fish landed wears its coat, Bellcast. The first win gives the statue Small Clamorne, its page in the book and the title Found It a House; the second the bell as a hat; one with a single hit at most the title Heard Nothing. Nothing is by chance.
+- **Got away:** 600 coins and 2,800 XP, and the meter starts a third full.
+- **Of shards the bench makes** its rod (12, six wins, with 24 Tarred Twine, 5 Star Iron and 90,000 coins), the decoration Bell with Legs (3) and a Star Relic (4).
+- **Its rod, Said Twice:** 12% of catches come up twice. Level 188, 260,000 kg. In coins and luck it stays behind the Rose Window.
+- **The song in place of the reel** (task 5.78) is not part of this version.
+
 ### Hunts
 
 **Decided (2026-12-23):** hunts are great fish that turn up by a clock, a full meter, a weather, a deed or a call, and never by a hidden chance. Everybody near may join, at every level. Everybody who lands their part has one of their own, which is kept, sold, traded, shown and mounted like any other fish; nobody can end it for others or take theirs. A rod too weak for one does not hook it, and says so before the throw; whoever has such a rod does the hunt's other work and is paid coins and XP for that. Hunts knock nobody out and give no luck. One fish is worth about 10 to 15 minutes of fishing.
@@ -2504,12 +2532,13 @@ One sharp takes 5.3 minutes, one careless 5.7, five steady and twenty mixed 5.4,
 | The Long Drink      | Swelter, the Steeped River      | 95                   | A neck 40 m long out of the trees. Lines take hold only where its mouthful is, which goes from the mouth to the trees. Whoever pours for it makes that larger, and slower                                                                                                                                   |
 | The Walking Light   | Frostspire Reach, the lake      | 95                   | Somebody with a candle goes round under the ice, and stops at every hole that players have sawn on its way. The usual reel, through a hole                                                                                                                                                                  |
 | The Stray Point     | East of the Stormcrown Isles    | 140                  | A crab that wears a point of the crown. Lightning takes it for the real one every 20 seconds and runs down every taut line: whoever lets go as it hums keeps theirs. A weak rod, or none, hums along                                                                                                        |
+| The Empty Robes     | The Nave of the Sunken Choir    | 185                  | A row of robes with candles and nobody in them goes round the aisle to a drum. Walk beside them and step as it strikes (a ring closes round the feet, so it can be played without sound): after eight good steps a hood turns to the player, and the next cast hooks one, on the usual reel                 |
 | Old Douse           | Lanternquay, the old quay       | 5                    | A ray that cannot sleep by lamplight. In the dark it cannot be held at all. Light one of four old lamps and it comes, lies there for 17 seconds and blows it out; with two lit it cannot decide, and lies there for 10 more. The lamps are its own: no lamp of the town and none of the lamp round goes out |
 | The Odd Guest       | Four small isles, by turns      | 8                    | It does as is done where it is. At Kettle Rock it is a lid that lifts now and then, in the Windfall Orchard it naps until somebody says good day, on Skyglass Flats one sees only its picture and casts where the rings go out, at Drizzle End it goes from puddle to puddle. The usual reel                |
 | The Stairgoer       | Coral Steps, its pools          | 12                   | An octopus on its way up. Tired in one pool it hauls itself into the next, and is landed in the fourth: run up beside it. Left alone for 90 seconds it slides down one step, never more than one. Cheering keeps it sitting for longer                                                                      |
 | Nobody's Ship       | The open sea, southeast of home | 22                   | A galleon in the fog that is a fish. A hook thrown at the ship goes through the man at the rail, and it dives and comes up farther on. Three bells, and the hull opens: that is its mouth, for 42 seconds. Ringing on keeps it open for longer                                                              |
 
-- **When:** two rotas, one for the four near home and one for the five of the large places, half a turn after the other (task 5.30). Each has one every 12 minutes, in an order that is shuffled for every round, so one near home comes about every 48 minutes and one far out about every 60. Nobody is told of one advised for more than 15 levels above theirs, unless they are near it. It is the same on every server. The news comes two minutes ahead, from level 3, and says where but never what. The notice board says when the next three come. A setting keeps the news to those near by, or switches it off.
+- **When:** two rotas, one for the four near home and one for the six of the large places, half a turn after the other (task 5.30). Each has one every 12 minutes, in an order that is shuffled for every round, so one near home comes about every 48 minutes and one far out about every 60. Nobody is told of one advised for more than 15 levels above theirs, unless they are near it. It is the same on every server. The news comes two minutes ahead, from level 3, and says where but never what. The notice board says when the next three come. A setting keeps the news to those near by, or switches it off.
 - **Three come by themselves (proposed, built 2026-12-24).** Old Douse and the Stairgoer are stirred up by fishing: 60 catches at Lanternquay and 80 at Coral Steps, 35 and 45 more for each further player there, and nothing is counted for 25 minutes after a visit. Only those within 130 and 170 m hear of them. Nobody's Ship comes with fog, at most once in 45 minutes, and waits until neither rota has news within 100 seconds. So the whole sea hears of ten great fish an hour as before, and of one more in fog.
 - **The first quests stay undisturbed.** Below level 3 Old Douse and the Stairgoer say nothing, ask nothing and take no press of the button. From level 3 a throw is for them only if the player faces them: beside them everybody fishes as ever. Old Douse keeps to one side of the old quay and leaves its end and other side free. The button goes to the nearer of a lamp and a person, and cheering gives way to people within reach.
 - **Finding it:** a mark on the chart, an arrow at the helm, its light and its sound from far off. What it is called stands there only for players who have landed one.
@@ -2533,21 +2562,22 @@ One sharp takes 5.3 minutes, one careless 5.7, five steady and twenty mixed 5.4,
 
 **With stand-in players (`pnpm hunt`, 12 visits each):**
 
-| Hunt                | Alone, sharp / steady / slow | Two slow            | Twenty  | Snapped lines                         |
-| ------------------- | ---------------------------- | ------------------- | ------- | ------------------------------------- |
-| The Long Lantern    | all landed, 1.8 min          | 2.1 min             | 1.7 min | none                                  |
-| Yawnshell           | all landed, 3.6 / 3.7 / 3.9  | 3.5 min             | 2.7 min | none                                  |
-| The Hum Below       | all landed, 3.6 / 3.8 / 4.2  | 5.2 min, 92% landed | 3.8 min | none                                  |
-| The Bailiff         | all landed, 2.3 / 2.4 / 2.5  | 2.7 min             | 2.2 min | none                                  |
-| The House That Left | all landed, 0.8 / 0.8 / 0.9  | 0.8 min             | 0.9 min | none                                  |
-| Slowburn            | all landed, 2.3 / 2.5 / 2.9  | 2.9 min             | 2.2 min | none                                  |
-| The Long Drink      | all landed, 2.6 / 2.6 / 3.0  | 3.6 min             | 2.8 min | none                                  |
-| The Walking Light   | all landed, 1.2              | 1.5 min             | 2.5 min | none                                  |
-| The Stray Point     | all landed, 1.9 / 1.9 / 2.0  | 2.3 min             | 2.0 min | 0.0 / 0.2 / 0.7 alone, 0.5 for twenty |
-| Old Douse           | all landed, 1.2 / 1.2 / 1.3  | 1.4 min             | 1.2 min | none                                  |
-| The Odd Guest       | all landed, 0.4              | 0.4 min             | 0.4 min | none                                  |
-| The Stairgoer       | all landed, 1.9 / 2.0 / 2.2  | 2.4 min             | 2.0 min | none                                  |
-| Nobody's Ship       | all landed, 2.1 / 2.2 / 2.3  | 2.3 min             | 1.8 min | none                                  |
+| Hunt                | Alone, sharp / steady / slow | Two slow            | Twenty              | Snapped lines                         |
+| ------------------- | ---------------------------- | ------------------- | ------------------- | ------------------------------------- |
+| The Long Lantern    | all landed, 1.8 min          | 2.1 min             | 1.7 min             | none                                  |
+| Yawnshell           | all landed, 3.6 / 3.7 / 3.9  | 3.5 min             | 2.7 min             | none                                  |
+| The Hum Below       | all landed, 3.6 / 3.8 / 4.2  | 5.2 min, 92% landed | 3.8 min             | none                                  |
+| The Bailiff         | all landed, 2.3 / 2.4 / 2.5  | 2.7 min             | 2.2 min             | none                                  |
+| The House That Left | all landed, 0.8 / 0.8 / 0.9  | 0.8 min             | 0.9 min             | none                                  |
+| Slowburn            | all landed, 2.3 / 2.5 / 2.9  | 2.9 min             | 2.2 min             | none                                  |
+| The Long Drink      | all landed, 2.6 / 2.6 / 3.0  | 3.6 min             | 2.8 min             | none                                  |
+| The Walking Light   | all landed, 1.2              | 1.5 min             | 2.5 min             | none                                  |
+| The Stray Point     | all landed, 1.9 / 1.9 / 2.0  | 2.3 min             | 2.0 min             | 0.0 / 0.2 / 0.7 alone, 0.5 for twenty |
+| The Empty Robes     | all landed, 0.5 / 0.5 / 0.7  | 0.7 min             | 0.6 min, 92% landed | none                                  |
+| Old Douse           | all landed, 1.2 / 1.2 / 1.3  | 1.4 min             | 1.2 min             | none                                  |
+| The Odd Guest       | all landed, 0.4              | 0.4 min             | 0.4 min             | none                                  |
+| The Stairgoer       | all landed, 1.9 / 2.0 / 2.2  | 2.4 min             | 2.0 min             | none                                  |
+| Nobody's Ship       | all landed, 2.1 / 2.2 / 2.3  | 2.3 min             | 1.8 min             | none                                  |
 
 | Hunt                | One sells for, with looks | Minutes of fishing | XP             | Minutes of XP |
 | ------------------- | ------------------------- | ------------------ | -------------- | ------------- |
@@ -2560,6 +2590,7 @@ One sharp takes 5.3 minutes, one careless 5.7, five steady and twenty mixed 5.4,
 | The Long Drink      | 5,818                     | 12                 | 3,360          | 11            |
 | The Walking Light   | 5,022                     | 10                 | 2,940 or 4,410 | 12            |
 | The Stray Point     | 9,939                     | 14                 | 4,800          | 12            |
+| The Empty Robes     | 11,872                    | 12                 | 5,100 or 7,650 | 12            |
 | Old Douse           | 405                       | 12                 | 480            | 9             |
 | The Odd Guest       | 524                       | 11                 | 390 or 585     | 7             |
 | The Stairgoer       | 933                       | 12                 | 840            | 9             |

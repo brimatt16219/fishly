@@ -22,6 +22,7 @@ import { BossLine, type LinePicture } from '../boss/BossLine';
 import type { SeaMark } from '../ui/SeaMarks';
 import { Bailiff } from './Bailiff';
 import type { Beast, BeastWorld, Sighted } from './beast';
+import { EmptyRobes } from './EmptyRobes';
 import { HouseThatLeft } from './HouseThatLeft';
 import { HumBelow } from './HumBelow';
 import { HuntHud } from './HuntHud';
@@ -51,6 +52,7 @@ const BEASTS: Readonly<Record<string, new (world: BeastWorld) => Beast>> = {
   'stray-point': StrayPoint,
   'old-douse': OldDouse,
   'odd-guest': OddGuest,
+  'empty-robes': EmptyRobes,
   stairgoer: Stairgoer,
   'nobodys-ship': NobodysShip,
 };
@@ -128,6 +130,10 @@ interface Visit {
   /** When this page heard where it was, by its own clock, and what it was about then. */
   heardAt: number;
   along: number;
+  /** How often the player has done its work well. */
+  worked: number;
+  /** The player has landed one of it. */
+  isDone: boolean;
   mood: HuntMood | '';
   moodAt: number;
   hunt: Hunt | undefined;
@@ -247,9 +253,11 @@ export class HuntsShow {
     if (hunt.body.length > 0) return fromBody(hunt.body, way.at(along), x, z);
     const { thing } = hunt;
     let least = Number.POSITIVE_INFINITY;
-    const count = thing.kind === 'lanterns' ? Math.max(1, view.count) : 1;
-    for (let i = 0; i < count; i += 4) {
-      const at = way.at(along - i * (thing.kind === 'lanterns' ? thing.gap : 0));
+    const isRow = thing.kind === 'lanterns' || thing.kind === 'robes';
+    const count = isRow ? Math.max(1, view.count) : 1;
+    for (let i = 0; i < count; i += thing.kind === 'robes' ? 1 : 4) {
+      if (thing.kind === 'robes' && [...view.taken].includes(i)) continue;
+      const at = way.at(along - i * (isRow ? thing.gap : 0));
       least = Math.min(least, Math.hypot(at.x - x, at.z - z));
     }
     return least;
@@ -323,6 +331,7 @@ export class HuntsShow {
         if (hunt.thing.kind === 'meetings') this.hooks.play('huntAnswer');
         if (hunt.thing.kind === 'climbs') this.hooks.play('huntCheer');
         if (hunt.thing.kind === 'guest') this.hooks.play('huntPolite');
+        if (hunt.thing.kind === 'robes') this.hooks.play('huntStep');
         // The ship's own answer is heard from where it is.
         if (hunt.thing.kind === 'lure') this.hooks.play('huntBell');
       },
@@ -358,6 +367,8 @@ export class HuntsShow {
       start: wayOf(hunt).at(0),
       count: view.count,
       taken: [...view.taken],
+      worked: visit.worked,
+      isDone: visit.isDone,
       stop:
         hunt.thing.kind === 'guest'
           ? guestStop(hunt.thing, wayOf(hunt).stopAt(this.along(visit)))?.as
@@ -504,6 +515,11 @@ export class HuntsShow {
         break;
       }
       case 'over':
+        if (message.part === 'lands') {
+          for (const visit of this.visits.values()) {
+            if (visit.hunt?.id === message.hunt) visit.isDone = true;
+          }
+        }
         this.over(message);
         break;
       case 'records':
@@ -542,6 +558,7 @@ export class HuntsShow {
   private worked(good: boolean, count: number): void {
     const near = this.nearest(true);
     const kind = near?.hunt.thing.kind;
+    if (near) near.visit.worked = count;
     const words = near && workedWords(near.hunt, good, count);
     if (words) this.hooks.say(words, 2.5);
     if (kind === 'meetings') {
@@ -628,6 +645,8 @@ export class HuntsShow {
       const sees = {
         ...this.seen(visit, hunt, own === visit ? this.line.pull(now) : undefined),
         hooked: hooked?.water === hunt.id ? hooked.at : undefined,
+        player,
+        worked: visit.worked,
       };
       visit.beast.update(sees, seconds, delta);
       visit.tired += (visit.view.strength - visit.tired) * Math.min(1, delta * 1.8);
@@ -688,6 +707,8 @@ export class HuntsShow {
         hunt: undefined,
         beast: undefined,
         tired: view.strength,
+        worked: 0,
+        isDone: false,
         isTold: false,
         isNear: false,
         isLeft: false,
@@ -761,7 +782,11 @@ export class HuntsShow {
       return;
     }
     const { visit, hunt } = near;
-    const { won, of } = pipsOf(hunt, { count: visit.view.count, taken: [...visit.view.taken] });
+    const { won, of } = pipsOf(hunt, {
+      count: visit.view.count,
+      taken: [...visit.view.taken],
+      worked: visit.worked,
+    });
     hud.showTop(
       {
         name: this.called(visit),
@@ -771,11 +796,17 @@ export class HuntsShow {
         tired: visit.tired,
         won,
         of,
-        open: visit.mood !== '' && holdsLines(visit.mood),
+        open: visit.mood !== '' && (holdsLines(visit.mood) || this.isOnBeat(near)),
         words: this.words(near),
       },
       frame.touch ? frame.top + 6 : 12,
     );
+  }
+
+  /** The drum has just been struck: the sign at the front lights up with it. */
+  private isOnBeat({ visit, hunt }: { visit: Visit; hunt: Hunt }): boolean {
+    if (hunt.thing.kind !== 'robes') return false;
+    return ((this.now - visit.moodAt) / hunt.thing.drum.every) % 1 < 0.35;
   }
 
   private words(near: { visit: Visit; hunt: Hunt; away: number }): string {

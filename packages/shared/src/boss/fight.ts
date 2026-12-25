@@ -8,6 +8,7 @@ import type { BossGround, GroundTools } from './ground.ts';
 import type { IceFloor, Lifted } from './iceFloor.ts';
 import { IceGround } from './iceGround.ts';
 import {
+  copyLine,
   type LineAttack,
   type LineSetup,
   type LineState,
@@ -17,6 +18,9 @@ import {
   TRACK,
 } from './line.ts';
 import type { Laid, Mark, Spot } from './marks.ts';
+import type { BossWork } from './messages.ts';
+import { NaveGround } from './naveGround.ts';
+import type { NaveEvent, NaveSide } from './naveWay.ts';
 import { RingGround } from './ringGround.ts';
 import { SeaGround } from './seaGround.ts';
 import type { SeaEvent } from './seaWay.ts';
@@ -75,7 +79,8 @@ export type BossEvent =
   | { type: 'saws'; by: string; x: number; z: number; seconds: number }
   /** The floor went from under a player, and they are put on another piece of it. */
   | ({ type: 'lifted'; to: string } & Lifted)
-  | SeaEvent;
+  | SeaEvent
+  | NaveEvent;
 
 /** The boat somebody is aboard, and where that is. */
 export interface FightBoat {
@@ -146,6 +151,8 @@ export interface BossFightOptions {
   seed: number;
   /** Seconds on any clock that only goes forward. */
   now: number;
+  /** In the Nave, the side that it takes. */
+  side?: NaveSide;
 }
 
 export class BossFight {
@@ -185,7 +192,7 @@ export class BossFight {
   private emptySince: number;
   private last: number;
 
-  constructor({ boss, secret, moves, seed, now }: BossFightOptions) {
+  constructor({ boss, secret, moves, seed, now, side = 1 }: BossFightOptions) {
     this.boss = boss;
     this.secret = secret;
     this.moves = moves;
@@ -195,14 +202,15 @@ export class BossFight {
     this.startedAt = now;
     this.emptySince = now;
     this.last = now;
-    this.ground = this.groundOf(boss);
+    this.ground = this.groundOf(boss, side);
   }
 
-  private groundOf(boss: Boss): BossGround {
+  private groundOf(boss: Boss, side: NaveSide): BossGround {
     const fight = this;
     const tools = <B extends Boss>(own: B): GroundTools<B> => ({
       boss: own,
       secret: this.secret,
+      side,
       random: this.random,
       phase: () => this.phaseSecret,
       number: () => this.phase,
@@ -220,6 +228,9 @@ export class BossFight {
       weaken: (share) => {
         this.strength = Math.min(this.strength, Math.max(LEAST_LEFT, this.strength - share));
       },
+      mend: (share) => {
+        this.strength = Math.min(this.strength > 0.5 ? 1 : 0.5, this.strength + share);
+      },
       hurt: (one, now) => {
         const own = this.fighters.get(one.id);
         if (own && now >= own.sparedUntil) this.hurt(own, 'mark', now);
@@ -233,6 +244,7 @@ export class BossFight {
       },
     });
     if (boss.ground === 'ring') return new RingGround(tools(boss));
+    if (boss.ground === 'nave') return new NaveGround(tools(boss));
     return boss.ground === 'ice' ? new IceGround(tools(boss)) : new SeaGround(tools(boss));
   }
 
@@ -287,16 +299,19 @@ export class BossFight {
       one.there = false;
       one.leftAt = now;
       one.line = undefined;
+      this.ground.gone?.(id);
     }
   }
 
   /** A player has left the server for good. */
   remove(id: string): void {
+    this.ground.gone?.(id);
     this.fighters.delete(id);
   }
 
   /** A player's connection dropped: their line is gone, and they stand where they stood. */
   drop(id: string): void {
+    this.ground.gone?.(id);
     const one = this.fighters.get(id);
     if (one) one.line = undefined;
   }
@@ -326,16 +341,28 @@ export class BossFight {
     this.ground.saw?.(one, facing, now);
   }
 
-  /** A player on the wall holds up a fork or rings the bell, where a boss is fought by one. */
-  work(id: string, what: 'fork' | 'ring', now: number): void {
+  /** A player uses what stands by them, where a boss is fought by such things. */
+  work(id: string, what: BossWork, now: number): void {
     const one = this.fighters.get(id);
     if (!one?.there || one.downUntil !== undefined || this.isOver) return;
+    const before = one.pulled;
     this.ground.work?.(one, what, now);
+    if (one.pulled > before) one.pulledAt = now;
   }
 
   /** Whether it draws a boat along now, which then goes faster than it could by itself. */
   tows(boat: string): boolean {
     return this.stage === 'line' && this.ground.tows?.(boat) === true;
+  }
+
+  /** Whether a spot belongs to the fight, for whoever would do something else there. */
+  claims(spot: Place): boolean {
+    return this.ground.claims?.(spot) ?? this.ground.holds(spot);
+  }
+
+  /** Whether somebody has a part in it, and does not only stand by. */
+  tookPart(id: string): boolean {
+    return this.fighters.has(id) && this.ground.tookPart?.(id) !== false;
   }
 
   hasLine(id: string): boolean {
@@ -364,6 +391,7 @@ export class BossFight {
 
   private counts(one: Fighter): boolean {
     const now = this.last;
+    if (this.ground.tookPart?.(one.id) === false) return false;
     if (!one.there && one.downUntil === undefined && now - one.leftAt > KEPT) return false;
     return now - one.pulledAt < IDLE || now - one.cameAt < NEWLY;
   }
@@ -492,7 +520,7 @@ export class BossFight {
           type: 'fix',
           to: one.id,
           turn,
-          line: { ...state },
+          line: copyLine(state),
           holding: line.holding,
         });
       }
@@ -559,6 +587,7 @@ export class BossFight {
     one.hits++;
     if (by === 'snap' || !this.ground.spares?.(one)) one.flames--;
     one.sparedUntil = now + SPARED;
+    this.ground.struck?.(one.id, by, now);
     this.events.push({ type: 'struck', to: one.id, by, flames: one.flames });
     if (one.flames > 0) return;
     one.line = undefined;
@@ -600,14 +629,14 @@ export class BossFight {
     const since = now - this.stageAt;
     switch (this.stage) {
       case 'entrance':
-        if (since >= seconds.entrance) this.hook(now);
+        if (since >= seconds.entrance) this.begin(now);
         break;
       case 'line':
         this.sendPath(now);
         this.playLines(now);
         if (this.ground.strikesOnLine) this.judge(now);
         if (this.strength <= 0) this.breakMask(now);
-        else if (this.strength <= this.bound || since >= this.secret.hookedSeconds) {
+        else if (this.strength <= this.bound || since >= this.liesFor) {
           this.breakLoose(now);
         }
         break;
@@ -620,12 +649,19 @@ export class BossFight {
         break;
       case 'shatter':
         this.judge(now);
-        if (since >= seconds.shatter) {
-          if (this.phaseSecret.loose) this.breakLoose(now);
-          else this.hook(now);
-        }
+        if (since >= seconds.shatter) this.begin(now);
         break;
     }
+  }
+
+  /** A phase begins, on the line or loose. */
+  private begin(now: number): void {
+    if (this.phaseSecret.loose) this.breakLoose(now);
+    else this.hook(now);
+  }
+
+  private get liesFor(): number {
+    return this.ground.lies?.() ?? this.secret.hookedSeconds;
   }
 
   private keep(one: Fighter, now: number, passed: number): void {
@@ -637,8 +673,10 @@ export class BossFight {
       this.events.push({ type: 'wakes', to: one.id });
     }
     if (!one.there || one.downUntil !== undefined) return;
-    one.stayed += passed;
+    if (this.ground.tookPart?.(one.id) !== false) one.stayed += passed;
+    const before = one.pulled;
     this.ground.keep(one, now);
+    if (one.pulled > before) one.pulledAt = now;
   }
 
   private breakMask(now: number): void {

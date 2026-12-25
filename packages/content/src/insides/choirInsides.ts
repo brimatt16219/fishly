@@ -1,3 +1,4 @@
+import { NAVE_PIERS } from '../clamorne.ts';
 import type {
   DoorSide,
   Inside,
@@ -121,6 +122,7 @@ const row = (
 const BLOCKING = {
   'choir-singer': 0.9,
   'choir-column': 0.7,
+  'choir-pier': 0.9,
   'choir-stave': 0.8,
   'choir-cradle': 0.86,
   'choir-bell-cage': 0.8,
@@ -228,8 +230,22 @@ const NAVE: InsideRoom = {
     water('choir-nave', 'tenor', 'tenor-pool', GILT),
     water('choir-nave', 'bass', 'bass-pool', GILT),
   ],
-  walkways: [flight(-13, -7, -1), flight(13, -7, 1), flight(-38, 4, 1), flight(38, 4, -1)],
-  walls: [...beside(-13, -7, -1), ...beside(13, -7, 1), ...beside(-38, 4, 1), ...beside(38, 4, -1)],
+  walkways: [
+    flight(-13, -7, -1),
+    flight(13, -7, 1),
+    flight(-13, 12.1, -1),
+    flight(13, 12.1, 1),
+    flight(-38, 4, 1),
+    flight(38, 4, -1),
+  ],
+  walls: [
+    ...beside(-13, -7, -1),
+    ...beside(13, -7, 1),
+    ...beside(-13, 12.1, -1),
+    ...beside(13, 12.1, 1),
+    ...beside(-38, 4, 1),
+    ...beside(38, 4, -1),
+  ],
   things: [
     // Twenty-four singers in two rows up the aisle, and one of them has its mouth shut.
     ...row('choir-singer', [-11.4, -13.4], [0, 4.64], 7, HIGH, 90, 2).filter(
@@ -246,6 +262,11 @@ const NAVE: InsideRoom = {
     ...row('choir-column', [17.8, -14.6], [7.6, 0], 3, LOW, 0),
     ...row('choir-column', [-33, 13.8], [7.6, 0], 3, LOW, 0),
     ...row('choir-column', [17.8, 13.8], [7.6, 0], 3, LOW, 0),
+    // Stout enough to stand behind, with a ring for a rope: Clamorne's hall is either of them.
+    ...NAVE_PIERS.flatMap(([out, z]): Row[] => [
+      ['choir-pier', -out, LOW, z, 0],
+      ['choir-pier', out, LOW, z, 180],
+    ]),
     // By each pool its own strokes, to be read from the aisle.
     ['choir-stave', 12.2, HIGH, -11.1, 0, 0],
     ['choir-stave', 12.2, HIGH, 7.5, 0, 1],

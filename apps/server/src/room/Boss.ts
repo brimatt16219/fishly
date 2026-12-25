@@ -7,7 +7,11 @@ import {
   type BossMessage,
   comesBy,
   type FightBoat,
+  type HeldWater,
   isOnGround,
+  type NaveFloor,
+  type NaveSide,
+  naveHeld,
   readBossRequest,
   Stir,
   takesPart,
@@ -54,6 +58,8 @@ export interface BossHost {
   /** On ice: it begins to come, or its light goes from one spot to another and takes the snow with it. */
   rises?(): void;
   shines?(from: { x: number; z: number }, to: { x: number; z: number }): void;
+  /** In the Nave: the side that the song has left dry, which it takes. */
+  side?(): NaveSide;
   /** A player's line is on it, near this spot, or is in again: for the others to see. */
   line(id: string, at: { x: number; z: number } | undefined): void;
   /** Pays somebody, once, and tells them. */
@@ -103,6 +109,8 @@ export class Boss {
   /** Who has been told how its floor is, whether or not they fight. */
   private readonly watching = new Set<string>();
   private light: { x: number; z: number } | undefined;
+  /** How the Nave stands, as it was last told. */
+  private nave: NaveFloor | undefined;
 
   constructor(options: {
     content: Content;
@@ -205,7 +213,17 @@ export class Boss {
 
   /** Why a player may not fish as usual, if they may not. */
   holds(x: number, z: number): string | undefined {
+    // In the Nave the other half is left to whoever fishes there, and all of it until it has come.
+    if (this.boss.ground === 'nave') {
+      return this.fightsAt(x, z, 'foot') ? this.holdsWords : undefined;
+    }
     return this.awake && isOnGround(this.boss, { x, z }) ? this.holdsWords : undefined;
+  }
+
+  /** What it does to the water of its hall, if it is one that does. */
+  held(now: number): HeldWater | undefined {
+    const { boss, nave } = this;
+    return boss.ground === 'nave' && nave ? naveHeld(boss, nave, now) : undefined;
   }
 
   /** Whether a spot is in its lair, where nobody goes while it sleeps. */
@@ -216,7 +234,9 @@ export class Boss {
   /** Whether it fights whoever is here now, on their feet or aboard a boat. */
   fightsAt(x: number, z: number, stands: 'foot' | 'boat'): boolean {
     const { fight } = this;
-    return fight !== undefined && !fight.isOver && takesPart(this.boss, { x, z }, stands);
+    if (!fight || fight.isOver) return false;
+    if (this.boss.ground === 'nave') return stands === 'foot' && fight.claims({ x, z });
+    return takesPart(this.boss, { x, z }, stands);
   }
 
   /** Whether it draws somebody's boat along now. */
@@ -268,6 +288,7 @@ export class Boss {
     this.emptySince = undefined;
     this.enter('called', now);
     this.write(now);
+    if (this.boss.ground === 'nave') return;
     for (const { id, x, z } of this.host.players()) {
       if (isOnGround(this.boss, { x, z })) this.host.bringIn(id);
     }
@@ -319,11 +340,14 @@ export class Boss {
       moves: this.content.fight,
       seed: this.seed(),
       now,
+      side: this.host.side?.() ?? 1,
     });
     this.light = undefined;
     this.watching.clear();
     this.enter('entrance', now);
     this.host.rises?.();
+    if (this.boss.ground !== 'nave') return;
+    for (const { id, x, z } of players) if (this.fight.claims({ x, z })) this.host.bringIn(id);
   }
 
   private play(fight: BossFight, now: number): void {
@@ -356,6 +380,7 @@ export class Boss {
     if (!fight) return;
     if (event.type === 'wakes') this.host.wake(event.to);
     if (event.type === 'lifted') this.host.put(event.to, event);
+    if (event.type === 'nave') this.nave = event;
     if (event.type === 'floor') {
       const { heart } = event;
       const from = this.light ?? heart;
@@ -402,7 +427,8 @@ export class Boss {
   /** Everybody who helped is paid, each their own. Those who only looked on are told that it is over. */
   private reward(fight: BossFight, now: number): void {
     const won = fight.stage === 'won';
-    const fighters = fight.everybody();
+    // Whoever only stood by is told nothing: they were fishing.
+    const fighters = fight.everybody().filter(({ id }) => fight.tookPart(id));
     for (const { id, hits } of fighters) {
       this.host.pay(id, {
         boss: this.boss,
@@ -419,6 +445,7 @@ export class Boss {
 
   private sleep(won: boolean, now: number): void {
     if (this.fight) this.warmUntil = now + (this.boss.seconds.warm ?? 0);
+    this.letGoOfWater(now);
     this.fight = undefined;
     this.risesAt = undefined;
     this.state.fighters.clear();
@@ -426,6 +453,14 @@ export class Boss {
     this.stir.reset(won, now);
     this.state.stir = Math.round(this.stir.share * 1000) / 1000;
     this.enter('asleep', now);
+  }
+
+  /** Sent to sleep before its time, it leaves the water to the song as well. */
+  private letGoOfWater(now: number): void {
+    const { nave } = this;
+    if (!nave || nave.holds.ends !== undefined) return;
+    this.nave = { ...nave, now, holds: { ...nave.holds, ends: now } };
+    for (const id of this.watching) this.host.tell(id, { type: 'nave', ...this.nave });
   }
 
   // -------------------------------------------------------------- the shared state
@@ -461,6 +496,7 @@ export class Boss {
     state.facing = fight.facing;
     state.turn = fight.turn;
     for (const { id, flames, downUntil } of fight.everybody()) {
+      if (!fight.tookPart(id)) continue;
       const shown = state.fighters.get(id) ?? new BossFighterState();
       shown.flames = flames;
       const line = fight.hasLine(id);

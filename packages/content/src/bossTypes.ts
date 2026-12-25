@@ -20,6 +20,8 @@ import type { AreaId, Behaviour, Corner } from './types.ts';
  * - gust: it blows the bar towards one end for as long as it lasts.
  * - charge: a wide patch that fills up, and a bar still over it as it goes off
  *   loses grip.
+ * - echo: for as long as it lasts the bar is pushed again by what the player
+ *   pressed two seconds before. Whoever presses calmly hears little of it.
  */
 export const LINE_ATTACKS = [
   'whirl',
@@ -30,6 +32,7 @@ export const LINE_ATTACKS = [
   'beat',
   'gust',
   'charge',
+  'echo',
 ] as const;
 export type LineAttackKind = (typeof LINE_ATTACKS)[number];
 
@@ -56,14 +59,21 @@ export type LineAttackKind = (typeof LINE_ATTACKS)[number];
  *   the crown comes up.
  * - foam: a wave across all of the water. It knocks over whatever does not have
  *   its bow into it.
+ *
+ * In the Nave, where a circle strikes only those who take part, there is one more:
+ *
+ * - toll: a ring of sound that runs out over the floor from the bell. Whoever stands
+ *   behind a pier as it goes by does not hear it.
  */
 export const RING_MARKS = ['circle', 'lane', 'lunge', 'band', 'grasp', 'tail'] as const;
 export const ICE_MARKS = ['circle', 'burst', 'lane', 'lunge', 'plate'] as const;
 export const SEA_MARKS = ['circle', 'bolt', 'point', 'foam'] as const;
+export const NAVE_MARKS = ['circle', 'toll'] as const;
 export type RingMark = (typeof RING_MARKS)[number];
 export type IceMark = (typeof ICE_MARKS)[number];
 export type SeaMark = (typeof SEA_MARKS)[number];
-export type MarkKind = RingMark | IceMark | SeaMark;
+export type NaveMark = (typeof NAVE_MARKS)[number];
+export type MarkKind = RingMark | IceMark | SeaMark | NaveMark;
 
 /** The reel bar of a boss fight. The page moves it by these the moment the player presses. */
 export interface BossLineRules {
@@ -97,6 +107,8 @@ export interface BossLineRules {
   /** How hard a gust blows the bar along, beside `push`, and the grip a charge takes. */
   gust?: { push: number };
   charge?: { cost: number };
+  /** Seconds until an echo comes back, and how hard it pushes, beside `push`. */
+  echo?: { after: number; push: number };
   /** Seconds after a line has snapped before the next can be thrown. */
   recastSeconds: number;
 }
@@ -293,7 +305,72 @@ export interface SeaBoss extends BossBase {
   bell: { x: number; z: number; reach: number; before: number };
 }
 
-export type Boss = RingBoss | IceBoss | SeaBoss;
+/**
+ * A boss that walks about in a hall whose water goes and comes with it. Of the two halls
+ * of the Nave it takes the one that the song has left dry, so that whoever fishes in the
+ * other goes on fishing. Spots are `[out, along]` in metres: out from the middle of the
+ * aisle towards that hall, whichever it is, and along the Nave.
+ */
+export interface NaveBoss extends BossBase {
+  ground: 'nave';
+  arena: {
+    /** The middle of the Nave, in the sea, and how high the floor of its halls and its aisle lie. */
+    x: number;
+    z: number;
+    y: number;
+    aisleY: number;
+    /** The room it is in. */
+    room: string;
+    /** The hall lies between the first two; what belongs to the fight, between `from` and `wide`. */
+    aisle: number;
+    bank: number;
+    from: number;
+    wide: number;
+    deep: number;
+    /** The feet of the steps down to the floor. */
+    steps: readonly Corner[];
+    /** Stout pieces of stone that sound does not go round, and that a rope can be tied to. */
+    piers: readonly Corner[];
+    /** Where it lies while it is on the line. */
+    pool: Corner;
+    /** Where somebody who was knocked out wakes, in the sea. */
+    wakes: readonly Corner[];
+    /** Metres from the middle within which all of it is told of. */
+    told: number;
+  };
+  marks: MarkSizes<NaveMark>;
+  /** How fast a ring of sound runs, and how wide and how long the quiet is behind a pier. */
+  toll: { speed: number; quiet: { wide: number; long: number } };
+  /** How it walks up and down the hall: so far to either side, so fast, and when it has somewhere to be. */
+  walk: { along: number; speed: number; hurries: number };
+  /** The ropes it drags, and how many have to be tied: with one player, with two or three, and with more. */
+  ropes: {
+    /** Where their ends lie, from its middle. */
+    ends: readonly Corner[];
+    needs: readonly [number, number, number];
+    /** How near one takes hold of one, how near a pier it is tied, and from how far off it slips away. */
+    reach: number;
+    ties: number;
+    slips: number;
+  };
+  /** Seconds that the water takes, and how full a hall is, from 0 to 1, when it lifts whoever stands in it. */
+  water: { takes: number; lifts: number; knee: number };
+  /** Muffled: where it sits, and where each voice is answered, from the one of one stroke on. Neither goes by the side. */
+  voices: { seat: Corner; staves: readonly Corner[]; reach: number; seconds: number };
+  /** Out of its bell: where the old one lies, where the new one comes down, and the pier its rope is at. */
+  bare: {
+    old: Corner;
+    ring: Corner;
+    pier: number;
+    reach: number;
+    /** Nobody may be so near it or the ring, or it runs; and how fast it creeps, and runs. */
+    shy: number;
+    creeps: number;
+    runs: number;
+  };
+}
+
+export type Boss = RingBoss | IceBoss | SeaBoss | NaveBoss;
 
 // ---------------------------------------------------------------- secret
 
@@ -303,10 +380,13 @@ export const WAVES = ['wells', 'feet', 'fan', 'star', 'march', 'reach', 'grasp']
 export const ICE_WAVES = ['stamp', 'grow', 'furrow', 'charge', 'floes', 'sweep'] as const;
 /** And for one at sea (`seaGround.ts`), in the order they are written here as well. */
 export const SEA_WAVES = ['bolts', 'walk', 'foam', 'twice'] as const;
+/** And for one in a hall (`naveGround.ts`), in the order they are written here as well. */
+export const NAVE_WAVES = ['toll', 'peal', 'knock', 'voices'] as const;
 export type RingWave = (typeof WAVES)[number];
 export type IceWave = (typeof ICE_WAVES)[number];
 export type SeaWave = (typeof SEA_WAVES)[number];
-export type WaveKind = RingWave | IceWave | SeaWave;
+export type NaveWave = (typeof NAVE_WAVES)[number];
+export type WaveKind = RingWave | IceWave | SeaWave | NaveWave;
 
 /** How one of its faces fights. */
 export interface BossPhaseSecret {
@@ -330,6 +410,10 @@ export interface BossPhaseSecret {
   tree?: number;
   /** And what a bolt that somebody catches with a fork costs it. */
   fork?: number;
+  /** What it costs it in all to have every rope tied, every voice answered, or a new bell put over it. */
+  deed?: number;
+  /** Seconds it lies hooked if nothing of that was done. */
+  slack?: number;
 }
 
 export interface BossSecret {

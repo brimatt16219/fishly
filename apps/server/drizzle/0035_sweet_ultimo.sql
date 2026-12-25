@@ -1,0 +1,1 @@
+ALTER TABLE "seas" ADD COLUMN "crab" double precision DEFAULT 0 NOT NULL;

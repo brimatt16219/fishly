@@ -216,6 +216,23 @@ export type HuntThing =
       stays: { seconds: number; most: number; again: number };
       /** How far off it comes up again if it was startled, in metres, and in how many seconds. */
       flees: { metres: number; seconds: number };
+    }
+  /**
+   * A line of robes that goes to a drum, with a fish in each hood. It minds nobody, unless
+   * somebody goes beside it for so many steps in time: then one of the hoods turns to them.
+   */
+  | {
+      kind: 'robes';
+      /** Robes for one player, for each one more, and the most; and metres from one to the next. */
+      least: number;
+      each: number;
+      most: number;
+      gap: number;
+      /** Seconds from one stroke to the next, and how near it a step has to be. */
+      drum: { every: number; slack: number };
+      steps: number;
+      /** How near one has to be to walk along, in metres. */
+      near: number;
     };
 /**
  * How the guest behaves at a stop. `lid`: it shuts and lifts, and takes a hook only lifted.

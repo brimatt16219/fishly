@@ -212,6 +212,18 @@ export function playTogether(hunt, who, seed, { secret = SECRETS[hunt.id], lag =
   };
 }
 
+/** Beside the robes, a step to each stroke that falls in the next half second, and now and then out of step. */
+function walkAlong({ drum }, run, players, rod, now, random) {
+  const stroke = Math.ceil(now / drum.every) * drum.every;
+  if (stroke >= now + 0.5) return;
+  for (const { id, skill } of players) {
+    const at = run.way.at(run.along(now));
+    run.put({ id, x: at.x + 2, z: at.z, rod, casts: REACH, ready: true, near: true });
+    if (random() < BOT_SKILLS[skill].misses) continue;
+    run.work(id, stroke + (random() - 0.35) * BOT_SKILLS[skill].sees);
+  }
+}
+
 /** Plays one visit of a hunt where everybody lands their own: throws from one spot on its way. */
 export function playEach(hunt, who, seed) {
   const secret = SECRETS[hunt.id];
@@ -250,6 +262,7 @@ export function playEach(hunt, who, seed) {
   let now = 0;
   for (; !run.isOver && players.some((one) => !one.landed); now += 0.5) {
     run.tick(now);
+    if (hunt.thing.kind === 'robes') walkAlong(hunt.thing, run, players, STATS, now, random);
     if (hunt.thing.kind === 'guest' && run.mood === 'sleeps' && now - run.moodAt > 3) {
       const [{ id, spot }] = players;
       run.put({ id, ...spot, rod: STATS, casts: REACH, ready: true, near: true });
@@ -257,7 +270,7 @@ export function playEach(hunt, who, seed) {
     }
     for (const one of players) {
       if (one.landed || now < one.until) continue;
-      const light = run.thing.hold(one.spot.x, one.spot.z, now + 0.6);
+      const light = run.thing.hold(one.spot.x, one.spot.z, now + 0.6, one.id);
       if (light === undefined) continue;
       one.tries++;
       const { setup, path } = startFight(CONTENT, hunt.fish, STATS, Math.floor(random() * 2 ** 32));

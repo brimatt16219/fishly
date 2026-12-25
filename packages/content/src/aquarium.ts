@@ -1,4 +1,5 @@
 import { CALDERA_DECOR } from './calderaGear.ts';
+import { CLAMORNE_DECOR } from './clamorneGear.ts';
 import { FEN_DECOR, FEN_OPEN } from './fenGear.ts';
 import { FROST_DECOR } from './frostGear.ts';
 import { GUILDS } from './guilds.ts';
@@ -419,6 +420,7 @@ export const AQUARIUM: AquariumRules = {
     ...FROST_DECOR,
     ...ORROWEN_DECOR,
     ...WEATHERBACK_DECOR,
+    ...CLAMORNE_DECOR,
     // --- Trophies: one for each statue in each finish. Won by the best guilds of a month ---
     ...TROPHIES,
     {

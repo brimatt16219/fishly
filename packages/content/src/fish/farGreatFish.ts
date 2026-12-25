@@ -11,9 +11,42 @@ export const FAR_GREAT_WATERS: readonly Habitat[] = [
   { id: 'long-drink', name: 'At the Steeped River' },
   { id: 'walking-light', name: 'Under the ice, going by' },
   { id: 'stray-point', name: 'Outside the ring' },
+  { id: 'empty-robes', name: 'In a hood, in the Nave' },
 ];
 
 export const FAR_GREAT_FISH: readonly FishSpecies[] = [
+  {
+    id: 'evensong',
+    name: 'Evensong',
+    area: 'great-fish',
+    rarity: 'legendary',
+    hint: 'Nobody is wearing it, and keeps in step.',
+    fact: 'A pineconefish carries a lamp of glowing bacteria on each side of its chin.',
+    weight: { min: 900, max: 2600 },
+    pricePerKg: 6,
+    look: {
+      length: 1.3,
+      depth: 0.62,
+      girth: 0.8,
+      peak: 0.4,
+      snout: 0.8,
+      stalk: 0.2,
+      belly: 0.5,
+      tail: { shape: 'fan', length: 0.24, spread: 0.3, edge: 0xffd890 },
+      // The hood it has slept in for so long that its back has grown to the shape of it.
+      dorsal: { shape: 'sail', from: 0.12, to: 0.86, height: 0.34, edge: 0xffd890 },
+      anal: { shape: 'low', from: 0.56, to: 0.86, height: 0.16 },
+      pectoral: 0.24,
+      pelvic: 0.2,
+      eye: 0.24,
+      sideFins: { shape: 'fan', edge: 0xffd890 },
+      colors: { back: 0x5a2434, side: 0x8f3a4a, belly: 0xf4e4cc, fin: 0x6a2c3e, eye: DARK_EYE },
+      pattern: { kind: 'bars', color: 0x6a2c3e, amount: 5 },
+      // The candle, held where hands would be.
+      marks: [{ color: 0xffd890, from: 0.16, to: 0.22, rows: [3, 4], glows: true }],
+      parts: [],
+    },
+  },
   {
     id: 'pretender',
     name: 'Pretender',

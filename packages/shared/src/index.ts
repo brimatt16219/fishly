@@ -152,6 +152,7 @@ export {
   startLine,
   stepLine,
   TRACK,
+  wasHeld,
 } from './boss/line.ts';
 export {
   angleTo,
@@ -174,6 +175,27 @@ export {
   bossDeeds,
   readBossRequest,
 } from './boss/messages.ts';
+export {
+  bankOf,
+  depthOf,
+  drySide,
+  fromAisle,
+  hasArrived,
+  inHall,
+  inItsHall,
+  type NaveEvent,
+  type NaveFloor,
+  type NaveRope,
+  type NaveSide,
+  type NaveWalk,
+  type NaveWater,
+  naveHeld,
+  onNaveFloor,
+  quietAt,
+  ropeEnd,
+  staveAt,
+  walkedTo,
+} from './boss/naveWay.ts';
 export {
   foamReaches,
   lineOf,
@@ -485,6 +507,7 @@ export { anvilAt } from './hunt/things/crust.ts';
 export { guestStop } from './hunt/things/guest.ts';
 export { lampAt } from './hunt/things/lamps.ts';
 export { untilRing } from './hunt/things/meetings.ts';
+export { strokeAt } from './hunt/things/robes.ts';
 export { ropeAt } from './hunt/things/ropes.ts';
 export { marksLeft } from './hunt/things/strikes.ts';
 export { type HuntMood, holdsLines } from './hunt/things/thing.ts';

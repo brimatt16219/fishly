@@ -39,6 +39,9 @@ export interface Sighted {
   pull: number | undefined;
   /** Where the one is that is on the player's own hook, of those that everybody lands for themselves. */
   hooked?: THREE.Vector3 | undefined;
+  /** Where the player stands, and how often they have done its work well. */
+  player?: THREE.Vector3;
+  worked?: number;
 }
 
 /**

@@ -75,6 +75,7 @@ export const KILN: KilnRules = {
         'mask-shard',
         'hart-tine',
         'weather-scale',
+        'bell-shard',
       ],
       bubble: { y: -0.02, z: 0.24 },
     },

@@ -1069,6 +1069,36 @@ export const ROD_AURAS: Readonly<Record<string, GearAura>> = {
     ],
     throws: { shapes: ['dot', 'star', 'polyp'], inks: [[0xc8dcf0, WHITE]] },
   },
+  // Struck twice: a ring runs out from it, and a second follows, for whoever did not hear the first.
+  'clamorne-rod': {
+    power: 3,
+    layers: [
+      {
+        motion: 'ring',
+        shapes: ['dot', 'star', 'dot'],
+        inks: [
+          [0xffe49c, WHITE],
+          [0xc89a3c, 0xffe49c],
+        ],
+        count: 4,
+        from: 0.5,
+        to: 1,
+        reach: 11,
+        seconds: 1.8,
+      },
+      {
+        motion: 'flash',
+        shapes: ['dot', 'star', 'dot'],
+        inks: [[0x8ac4a4, WHITE]],
+        count: 3,
+        from: 0.2,
+        to: 1,
+        reach: 7,
+        seconds: 3.6,
+      },
+    ],
+    throws: { shapes: ['dot', 'star'], inks: [[0xffe49c, WHITE]] },
+  },
   // It has buds on it, and it listens: they open one after another, and lamps come to see.
   'orrowen-rod': {
     power: 2,

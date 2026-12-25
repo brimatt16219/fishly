@@ -52,6 +52,58 @@ export const isLow = (
   slack = 0,
 ): boolean => levelOf(now, song) <= lifts / changes + slack;
 
+/**
+ * Something that has the water of one room in its hand for a while, whatever is sung: great
+ * Clamorne, in the Nave (`boss/naveWay.ts`). The pools of one song stay full, so that
+ * whoever fishes there goes on, and it does as it likes with the others.
+ */
+export interface HeldWater {
+  room: string;
+  full: Song;
+  /** How full the others are, from 0 to 1. */
+  deep: number;
+  /** How much of all this holds, from 0 to 1, against the song of the hour. */
+  weight: number;
+}
+
+/** How full a pool is, from 0 to 1, with whatever holds it. */
+export function levelIn(now: SongNow, { room, song }: SongPool, held?: HeldWater): number {
+  const own = levelOf(now, song);
+  if (held?.room !== room) return own;
+  return own + ((song === held.full ? 1 : held.deep) - own) * held.weight;
+}
+
+export const isFullIn = (now: SongNow, pool: SongPool, held?: HeldWater, slack = 0): boolean =>
+  levelIn(now, pool, held) >= FULL - slack;
+
+export const isLowIn = (
+  { song: { lifts, changes } }: ChoirRules,
+  now: SongNow,
+  pool: SongPool,
+  held?: HeldWater,
+  slack = 0,
+): boolean => levelIn(now, pool, held) <= lifts / changes + slack;
+
+/** The open ways of the map (`openWays`), with those over the floors of a held room put right. */
+export function heldWays(
+  rules: ChoirRules,
+  open: string[],
+  now: SongNow,
+  held: HeldWater | undefined,
+  slack = 0,
+): string[] {
+  if (!held) return open;
+  const own = rules.song.pools.filter(({ room }) => room === held.room);
+  const id = (pool: SongPool): string => `song-${pool.room}-${pool.pool}`;
+  const isOpen = (pool: SongPool): boolean =>
+    // Up to where it lifts whoever stands there, which it does itself.
+    pool.song !== held.full && held.weight >= 1
+      ? held.deep < 0.5
+      : isLowIn(rules, now, pool, held, slack);
+  const others = open.filter((way) => !own.some((pool) => id(pool) === way));
+  return [...others, ...own.filter(isOpen).map(id)];
+}
+
 /** What a door or a way may ask of the song. `between`: the water moves, and everybody breathes in. */
 export type SongWay = Song | 'between';
 

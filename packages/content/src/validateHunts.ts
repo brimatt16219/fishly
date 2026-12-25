@@ -10,7 +10,7 @@ const LONGEST_NEWS = 110;
 const LONGEST_NOTE = 130;
 const LONGEST_LABEL = 14;
 /** The rules for the form `each`: everybody hooks one of their own, on the usual reel. */
-const FOR_EACH = ['lanterns', 'windows', 'candle', 'guest'];
+const FOR_EACH = ['lanterns', 'windows', 'candle', 'guest', 'robes'];
 /** What no news, page or title calls anything: there is always more to come. */
 const NOT_SAID = /final|last boss|the end\b/i;
 
@@ -121,6 +121,11 @@ function checkWay({ way, stays, begins, thing, form }: Hunt, entry: Entry, free:
   }
   if (thing.kind === 'lanterns') {
     if (thing.least + thing.each * 19 < 20) entry.fail('it has too few lights for twenty players.');
+  }
+  if (thing.kind === 'robes') {
+    if (thing.least + thing.each * 19 < 20) entry.fail('it has too few robes for twenty players.');
+    if (thing.drum.slack * 2 >= thing.drum.every) entry.fail('any moment is in step with it.');
+    entry.whole('thing.steps', thing.steps, 1, 12);
   }
   if (thing.kind === 'windows') {
     for (const side of [1, -1]) {

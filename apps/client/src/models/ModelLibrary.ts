@@ -130,6 +130,7 @@ const LATER_PACKS = [
   'ithmere',
   'orrowen',
   'weatherback',
+  'clamorne',
   'hunts',
   'weather-gear',
   'pets',
