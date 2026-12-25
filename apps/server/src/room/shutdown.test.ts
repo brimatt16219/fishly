@@ -36,7 +36,8 @@ it('writes what players have just been paid before the server closes', async () 
   inside.quest(inside.seats.get(room.sessionId), { type: 'told', person: quest.giver }, quest.id);
   await server.close();
   const saved = await store.load(player.id);
-  expect(saved.quests).toMatchObject([{ quest: quest.id, done: true }]);
+  const quests = saved.quests.filter((one) => QUESTS.some(({ id }) => id === one.quest));
+  expect(quests).toMatchObject([{ quest: quest.id, done: true }]);
   expect(saved.coins).toBe(quest.prize.coins);
   expect(saved.bobbers).toEqual(['folded-fish']);
   await database.close();

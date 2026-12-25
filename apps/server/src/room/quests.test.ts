@@ -6,7 +6,6 @@ import {
   averageGrams,
   type BagMessage,
   type CaughtFish,
-  JOBS_RECORD,
   newQuest,
   type QuestMessage,
   type QuestRequest,
@@ -44,6 +43,8 @@ afterAll(async () => {
   await database.close();
 });
 
+/** Not one of the records that days and rounds keep beside the quests. */
+const isQuest = ({ quest }: { quest: string }) => QUESTS.some(({ id }) => id === quest);
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 async function until(test: () => boolean, ms = 5000): Promise<void> {
   const end = Date.now() + ms;
@@ -177,7 +178,8 @@ describe.concurrent('quests in the room', () => {
     }
     expect(page.all('gaveUp')).toHaveLength(1);
     await page.inside.saved();
-    const { quests } = await store.load(player.id);
+    // Beside them stands the record of the day's finds on the shore, which is no quest.
+    const quests = (await store.load(player.id)).quests.filter(isQuest);
     expect(quests.map(({ quest }) => quest).sort()).toEqual(['the-long-rope', 'the-second-bell']);
 
     // Nell has it to give again, from its beginning.
@@ -185,7 +187,7 @@ describe.concurrent('quests in the room', () => {
     await page.ask({ type: 'take', quest: 'what-the-tide-took' });
     expect(page.record('what-the-tide-took')).toMatchObject({ step: 0, count: 0, found: [] });
     await page.inside.saved();
-    expect((await store.load(player.id)).quests).toHaveLength(3);
+    expect((await store.load(player.id)).quests.filter(isQuest)).toHaveLength(3);
   }, 30_000);
 
   it('takes fish for a quest, pays once and saves it all', async () => {
@@ -225,8 +227,8 @@ describe.concurrent('quests in the room', () => {
     const saved = await store.load(player.id);
     expect(saved.coins).toBe(quest.prize.coins);
     expect(saved.fish).toHaveLength(1);
-    // Beside it only what the jobs of the rod have come to.
-    const quests = saved.quests.filter((one) => one.quest !== JOBS_RECORD);
+    // Beside it only records, such as what the jobs of the rod have come to.
+    const quests = saved.quests.filter(isQuest);
     expect(quests).toMatchObject([{ quest: quest.id, done: true }]);
     expect(saved.xp).toBe(sprat.xp * (count + 1) + quest.prize.xp);
     await page.room.leave();
