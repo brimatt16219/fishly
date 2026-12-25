@@ -2237,7 +2237,15 @@ Each mark further down takes a second to let out, has fish wait 12% longer and t
 
 **What the climb pays for it** (`pnpm economy`, with this area in it): the collector is at level 300 after 312 hours and the fisher after 362, and **neither has the Night Light by then**. The collector buys the Rose Window at level 298, and the fisher puts the coins into tanks before it. Whoever wants the rod has to save for it past the last level, or leave other things out, so its 14 million, proposed long before, is a question for the owner. The tables of section 11 are from before this area. The script used to pay out every quest by level 95, which with the late tales lifted a player of level 20 to 95 in an hour; it now pays a late quest at its own level.
 
-**Left for the second round:** its boss (the fish still on his line) and its hunt, a trial, a board of jobs, a crew, a race, most of those who talk and all who walk about, Wakeling's quest (5.116.5), and the Draught, the Paintbox and the Dormitory (5.123.3). The Bedside's water and its great hand stand ready for the boss.
+**The town whispers,** because somebody sleeps below. Wilhelmina Drop lets the post down on a line, Jot (nine) listens for a coin she dropped at five, Thomasina Berth keeps the Level Bunks, whose beds hang by one bolt, and Caspar Lull has fished for fourteen years without waking anything. Six more walk about in felt slippers. The crew of the town, the **Soft Soles**, see to it that nothing bangs: five ranks, all on deck and with no suit, for a title, a felt cap, a flag and an ear trumpet to listen at the deck with. **The round of the rope** goes once round the town, the shortest of the three rounds.
+
+**Wakeling** is no villain: he is tired and polite. He has written forty letters about the breathing and means to cut the line. One looks into his four complaints and the line itself, and answers them in five rounds at the Bedside; then he holds the line himself, and falls asleep. _Kindly Disregard_ pays 38,000 coins, 46,000 XP and a title. The picture does not go dark in the talk, as first proposed: he says that hours go by.
+
+**The Draught** lies behind the Long Table. Under the hem of the blanket it blows: fish there wait 0.8 of the time and luck is 1.25 times (within the cap), but 8% of the reel is gone at the start. Five pins tuck it in for the errand, and afterwards everybody chooses for themselves, with the corner. **The Dormitory** lies beyond the Ink: seven anglerfish snore for 4.4 seconds and hush for 2.8. Whoever walks in the hush is put back at the door and loses nothing else. The room decides it from the hour of the world, and hears nobody while its clock stands or runs fast. Behind it is Number Eight, Wakeling's room.
+
+**What the town pays** is by the time it takes, at 29,000 coins and 34,000 XP an hour (`pnpm places`, `pnpm jobs`).
+
+**Left:** its boss (the fish still on his line) and its hunt, the Paintbox (5.123.3), and Wakeling's flat and his passage on Long Legs (5.116.2). The Bedside's water and its great hand stand ready for the boss.
 
 ### Lashings
 
