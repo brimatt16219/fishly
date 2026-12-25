@@ -13,13 +13,13 @@ const FLOOR = shape.floor;
 
 /** The seven on their hooks along the back, from the first sliver to the rind: by their place in `LATE.moon.phases`. */
 export const MOON_HOOKS = [
-  { phase: 1, x: -6.6, z: 2.6, turn: 90 },
-  { phase: 2, x: -6.6, z: -1.2, turn: 80 },
+  { phase: 1, x: -6.6, z: 2.6, turn: 50 },
+  { phase: 2, x: -6.6, z: -1.2, turn: 50 },
   { phase: 3, x: -4.4, z: -4.8, turn: 45 },
   { phase: 4, x: 0, z: -5.9, turn: 0 },
   { phase: 5, x: 4.4, z: -4.8, turn: -45 },
-  { phase: 6, x: 6.6, z: -1.2, turn: -80 },
-  { phase: 7, x: 6.6, z: 2.6, turn: -90 },
+  { phase: 6, x: 6.6, z: -1.2, turn: -50 },
+  { phase: 7, x: 6.6, z: 2.6, turn: -50 },
 ] as const;
 
 export const MOON_INSIDE: Inside = {

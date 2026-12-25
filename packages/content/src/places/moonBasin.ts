@@ -9,7 +9,7 @@ const outer = shape.outer as unknown as readonly Corner[];
 const pan = shape.pan as unknown as readonly Corner[];
 
 /** How far the water reaches from the middle, how high it stands at night, and the floor under it. */
-export const MOON_PAN = { radius: shape.radius, water: 0.62, floor: 0.35 } as const;
+export const MOON_PAN = { radius: shape.radius, water: 1.02, floor: 0.9 } as const;
 /** Where the days are told. */
 export const MOON_BOARD = { x: -6.6, z: 7.4 } as const;
 
@@ -39,6 +39,7 @@ export const MOON_BASIN: PlaceData = {
     ['basin-lamp', 10.2, LAWN, 1.6],
   ],
   things: [
+    ['moon-door', 0, MOON_PAN.floor, 0, 0],
     ['moon-board', MOON_BOARD.x, LAWN, MOON_BOARD.z, 35],
     ['moon-stone', -9.4, LAWN, -6.2, 20, 0],
     ['moon-stone', -5.2, LAWN, -9.8, 70, 1],

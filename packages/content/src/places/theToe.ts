@@ -27,7 +27,6 @@ export const THE_TOE: PlaceData = {
   },
   area: 'late-isles',
   shore: [['isle-the-toe', 0, 0, 0]],
-  lawn: [['isle-the-toe-green', 0, 0, 0]],
   walkways: [
     ['dock-straight', 0, 0, 15.5],
     ['dock-end', 0, 0, 18.8],

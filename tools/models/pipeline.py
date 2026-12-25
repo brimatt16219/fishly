@@ -172,6 +172,8 @@ MODULES = (
     "place_seven_alone",
     "place_toadstools",
     "place_turnturtle",
+    "place_late_isles",
+    "place_late_insides",
     "place_sea_marks",
     "undersold",
     "undersold_folk",
