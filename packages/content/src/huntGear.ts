@@ -4,7 +4,7 @@ import type { Bobber, Decor, Title } from './types.ts';
  * Keepsakes of the hunts: a bobber for the third great fish of a kind landed,
  * and something of its own for the seventh. All are certain, and all are looks.
  * The seventh of the Long Lantern and of Slowburn is worn on the back (`looks.ts`), and
- * that of the Stray Point on the head.
+ * those of the Stray Point, Old Douse and the Stairgoer on the head.
  */
 export const HUNT_BOBBERS: readonly Bobber[] = [
   {
@@ -88,6 +88,42 @@ export const HUNT_BOBBERS: readonly Bobber[] = [
     earn: { by: 'hunt', hunt: 'stray-point', landings: 3 },
     effect: { kind: 'glint', colors: [0xffffff, 0xfff0a0, 0xe0b650], rate: 1.2, burst: 10 },
   },
+  {
+    id: 'last-lamp',
+    name: 'Last Lamp',
+    description: 'It has been blown out four times tonight. It does not mind.',
+    soldIn: null,
+    price: 0,
+    earn: { by: 'hunt', hunt: 'old-douse', landings: 3 },
+    effect: { kind: 'embers', colors: [0xffe9c4, 0xffc060, 0x5a4a8a], rate: 0.7, burst: 7 },
+  },
+  {
+    id: 'visiting-card',
+    name: 'Visiting Card',
+    description: 'Folded at one corner. Somebody called while the fish were out.',
+    soldIn: null,
+    price: 0,
+    earn: { by: 'hunt', hunt: 'odd-guest', landings: 3 },
+    effect: { kind: 'bubbles', colors: [0xffffff, 0xffe0c0, 0xf79a3e], rate: 0.7, burst: 7 },
+  },
+  {
+    id: 'one-more-step',
+    name: 'One More Step',
+    description: 'A stair with nothing at the top of it, which is the best part.',
+    soldIn: null,
+    price: 0,
+    earn: { by: 'hunt', hunt: 'stairgoer', landings: 3 },
+    effect: { kind: 'bubbles', colors: [0xffffff, 0xffc9d8, 0xd65a94], rate: 0.8, burst: 8 },
+  },
+  {
+    id: 'man-at-the-rail',
+    name: 'Man at the Rail',
+    description: 'He has not moved since you tied him on. He never does.',
+    soldIn: null,
+    price: 0,
+    earn: { by: 'hunt', hunt: 'nobodys-ship', landings: 3 },
+    effect: { kind: 'glint', colors: [0xe6f6ff, 0xa8d8ff, 0x6f86b8], rate: 0.7, burst: 8 },
+  },
 ];
 
 export const HUNT_DECOR: readonly Decor[] = [
@@ -132,6 +168,20 @@ export const HUNT_DECOR: readonly Decor[] = [
     kind: 'ornament',
     price: 0,
     earn: { by: 'hunt', hunt: 'walking-light', landings: 7 },
+  },
+  {
+    id: 'packed-suitcase',
+    name: 'Packed Suitcase',
+    kind: 'ornament',
+    price: 0,
+    earn: { by: 'hunt', hunt: 'odd-guest', landings: 7 },
+  },
+  {
+    id: 'bottled-ship',
+    name: 'Ship in a Bottle',
+    kind: 'ornament',
+    price: 0,
+    earn: { by: 'hunt', hunt: 'nobodys-ship', landings: 7 },
   },
 ];
 

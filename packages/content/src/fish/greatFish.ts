@@ -1,5 +1,6 @@
 import type { FishSpecies, Habitat } from '../types.ts';
 import { FAR_GREAT_FISH, FAR_GREAT_WATERS } from './farGreatFish.ts';
+import { NEAR_GREAT_FISH, NEAR_GREAT_WATERS } from './nearGreatFish.ts';
 
 const DARK_EYE = 0x1a2028;
 
@@ -10,6 +11,7 @@ export const GREAT_WATERS: readonly Habitat[] = [
   { id: 'hum-below', name: 'Out in the open sea' },
   { id: 'orrowen', name: 'Under the Rime Lake' },
   ...FAR_GREAT_WATERS,
+  ...NEAR_GREAT_WATERS,
 ];
 
 /**
@@ -205,4 +207,5 @@ export const GREAT_FISH: readonly FishSpecies[] = [
     },
   },
   ...FAR_GREAT_FISH,
+  ...NEAR_GREAT_FISH,
 ];

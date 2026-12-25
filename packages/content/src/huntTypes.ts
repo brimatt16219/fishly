@@ -14,8 +14,11 @@ import type { AreaId, Behaviour, Corner, Weather } from './types.ts';
 export type HuntBegins =
   /** Its turn in a rota, the same on every server. The far ones have a rota of their own. */
   | { by: 'clock'; far?: true }
-  /** Catches in its area fill a meter: for one player fishing there, and for each one more. */
-  | { by: 'meter'; catches: number; eachMore: number }
+  /**
+   * Catches in its area fill a meter: for one player fishing there, and for each one more.
+   * After it was here nothing fills it for `rest` minutes.
+   */
+  | { by: 'meter'; catches: number; eachMore: number; rest?: number }
   /** The first time this weather comes after a rest, in minutes. */
   | { by: 'weather'; weather: Weather; rest: number }
   /** Something done so many times, by anybody. The room says when (`Hunts.deed`). */
@@ -150,7 +153,86 @@ export type HuntThing =
       /** Metres to its side from which humming along steadies it, and what of its strength the first to do so takes off. */
       near: number;
       helps: number;
+    }
+  /**
+   * It cannot bear a lamp, and in the dark it is not there to be held. Whoever lights one
+   * of the lamps brings it to that lamp, where it lies until it has blown it out. With
+   * another one lit by then it cannot make up its mind, and lies there for longer.
+   */
+  | {
+      kind: 'lamps';
+      /** The lamps. For each it lies at the corner of its way that has the same place in the list. */
+      lamps: readonly Corner[];
+      reach: number;
+      /** Seconds it lies at a lamp, how many more with another one lit, and how long a lamp burns if it does not come. */
+      basks: number;
+      dithers: number;
+      burns: number;
+      /** Seconds until one that it blew out can be lit again. */
+      rests: number;
+    }
+  /**
+   * It climbs from pool to pool, the corners of its way. In each it has to be tired anew,
+   * or it slides down again, but never more than one below the highest it has been in.
+   */
+  | {
+      kind: 'climbs';
+      /** Seconds it sits in a pool, and what is left of its strength where it has slid down to. */
+      sits: number;
+      keeps: number;
+      /** Cheering keeps it there for longer: from how near, seconds between two cheers of one player, and what each gives. */
+      cheers: { near: number; again: number; seconds: number; most: number };
+    }
+  /**
+   * It is on a tour of the isles, and at each it does as things are done there: another
+   * stop at each visit, by turns. The corners of its way are the spots of all its stops.
+   */
+  | {
+      kind: 'guest';
+      stops: readonly GuestStop[];
+      /** Seconds: shut and lifted as a lid; awake once greeted; at one spot, and from there to the next. */
+      shuts: number;
+      lifts: number;
+      wakes: number;
+      stands: number;
+      moves: number;
+      /** How near one has to be to greet it, in metres. */
+      near: number;
+    }
+  /**
+   * It pretends to be a ship. Bells rung beside it are answered, and with enough of them it
+   * opens its mouth, and holds lines until that shuts. A hook before that startles it, once.
+   */
+  | {
+      kind: 'lure';
+      /** Rings until it opens, and seconds between two of one player. */
+      rings: number;
+      again: number;
+      near: number;
+      /** Seconds it stays open, and takes to be a ship again. */
+      gapes: number;
+      shuts: number;
+      /** Ringing on beside its open mouth keeps it open: seconds for each, the most, and until the same player may again. */
+      stays: { seconds: number; most: number; again: number };
+      /** How far off it comes up again if it was startled, in metres, and in how many seconds. */
+      flees: { metres: number; seconds: number };
     };
+/**
+ * How the guest behaves at a stop. `lid`: it shuts and lifts, and takes a hook only lifted.
+ * `dozes`: asleep until somebody greets it. `mirror`: it is seen at the first spot and is at
+ * the second. `hops`: it goes from spot to spot.
+ */
+export type GuestManner = 'lid' | 'dozes' | 'mirror' | 'hops';
+export interface GuestStop {
+  as: GuestManner;
+  spots: readonly Corner[];
+  /** The height of its water. */
+  y: number;
+  /** These stand for those of the hunt's `words` at this stop. */
+  where: string;
+  news: string;
+  near: string;
+}
 export type HuntThingKind = HuntThing['kind'];
 
 /** Coins and XP. */
@@ -171,8 +253,17 @@ export interface Hunt {
   /** Its fish, on the page of the great ones. */
   fish: string;
   begins: HuntBegins;
-  /** The corners of its way, in the sea. They are rounded off. A single one is a spot where it stays. */
-  way: { corners: readonly Corner[]; closed?: true; speed: number };
+  /**
+   * The corners of its way, in the sea. They are rounded off, but with `stops`, where each
+   * is a place it lies at, in water as high as `heights` says. A single one is a spot where it stays.
+   */
+  way: {
+    corners: readonly Corner[];
+    closed?: true;
+    speed: number;
+    stops?: true;
+    heights?: readonly number[];
+  };
   /** The height of the water it is in, if that is not the sea's. */
   lies?: number;
   /** It is in lava, and only a rod that lava takes holds it. */
@@ -189,6 +280,12 @@ export interface Hunt {
   body: readonly (readonly [number, number, number])[];
   /** A bobber this near its body takes hold, in metres. */
   reach: number;
+  /** However far a rod throws, one has to be this near its side for it, in metres. */
+  within?: number;
+  /** Only those this near are told its news, in metres, and it takes no place of those that the whole sea hears of. */
+  tells?: number;
+  /** A throw is for it only if the player faces it, since others fish beside it. */
+  faced?: true;
   words: {
     /** Where, for the notice board. */
     where: string;

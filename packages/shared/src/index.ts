@@ -481,6 +481,8 @@ export {
   type HuntSaid,
 } from './hunt/run.ts';
 export { anvilAt } from './hunt/things/crust.ts';
+export { guestStop } from './hunt/things/guest.ts';
+export { lampAt } from './hunt/things/lamps.ts';
 export { untilRing } from './hunt/things/meetings.ts';
 export { ropeAt } from './hunt/things/ropes.ts';
 export { marksLeft } from './hunt/things/strikes.ts';
@@ -493,6 +495,9 @@ export {
   HuntWay,
   liesAfloat,
   type OnWay,
+  placeWords,
+  startOf,
+  waterOf,
   wayOf,
 } from './hunt/way.ts';
 export {

@@ -16,6 +16,8 @@ export interface Turn {
   /** Milliseconds since 1970 of its news and of its coming up. */
   told: number;
   comes: number;
+  /** How often the rota has gone round, for one that comes to another place each time. */
+  round: number;
 }
 
 /** The order of a round: a shuffle, whose first is never the last of the round before. */
@@ -66,5 +68,6 @@ export function turnAt(
     visit: `${isFar ? 'far' : 'clock'} ${slot}`,
     told,
     comes: told + rules.clock.notice * 1000,
+    round,
   };
 }

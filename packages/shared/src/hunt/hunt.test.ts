@@ -95,7 +95,9 @@ describe('the ways', () => {
     for (const { id, way } of HUNTS.hunts) {
       const path = wayOf({ way });
       for (let along = 0; along <= path.length; along += 1) {
-        const { x, z } = path.at(along);
+        // Of one that goes from pool to pool, or from isle to isle, only its stops are water.
+        if (way.stops && Math.abs(path.stop(path.stopAt(along)) - along) > 0.5) continue;
+        const { x, z } = path.at(way.stops ? path.stop(path.stopAt(along)) : along);
         // A stream and a lake lie on the land.
         const pool = walk.poolAt(x, z);
         expect(pool === undefined && walk.onLand(x, z), `${id} at ${along}`).toBe(false);
@@ -437,7 +439,10 @@ describe('what brings one', () => {
   it('tells the notice board of the next ones by place alone', () => {
     const now = Date.UTC(2026, 11, 23, 12);
     const list = new HuntCalls(HUNTS, () => 'x').sightings(now, ({ words }) => words.where, 3);
-    expect(list).toHaveLength(3);
+    // Three of the clock, and then the two meters and the one that waits for its weather.
+    expect(
+      list.map((one) => ('within' in one ? 'clock' : 'full' in one ? 'meter' : 'sky')),
+    ).toEqual(['clock', 'clock', 'clock', 'meter', 'meter', 'sky']);
     for (const { name } of HUNTS.hunts) expect(JSON.stringify(list)).not.toContain(name);
   });
 });

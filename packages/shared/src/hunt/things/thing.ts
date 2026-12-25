@@ -28,6 +28,17 @@ export type HuntMood =
   | 'slips'
   /** Lightning is about to find it. */
   | 'hums'
+  /** No lamp burns; it lies at one, and cannot decide between two. */
+  | 'dark'
+  | 'basks'
+  | 'dithers'
+  /** It sits in a pool, hauls itself up to the next, and lets itself down. */
+  | 'sits'
+  | 'climbs'
+  | 'slides'
+  /** It is a ship, and it is not. */
+  | 'poses'
+  | 'gapes'
   /** It is over. */
   | 'lands'
   | 'leaves';
@@ -41,14 +52,18 @@ const HOLDING: ReadonlySet<HuntMood> = new Set([
   'pulls',
   'leans',
   'hums',
+  'basks',
+  'dithers',
+  'sits',
+  'gapes',
 ]);
 export const holdsLines = (mood: HuntMood): boolean => HOLDING.has(mood);
 
 /** What pages are told of the one thing a hunt has to itself, besides its mood. */
 export interface ThingSight {
-  /** Lights at first, meetings won, strokes on the anvils, mouthfuls poured, ropes needed, or strikes so far. */
+  /** Lights at first, meetings won, strokes on the anvils, mouthfuls poured, ropes needed, strikes so far, lamps lit, pools climbed, or bells rung. */
   count: number;
-  /** By their place in its list: lights off the chain, lit windows, the anvil struck last, or ropes that are held. */
+  /** By their place in its list: lights off the chain, lit windows, the anvil struck last, ropes that are held, or lamps that burn. */
   taken: readonly number[];
   /** Metres along its way of the next place where there will be something to do, or 0. */
   next: number;
@@ -80,6 +95,14 @@ export abstract class Thing<Rules extends HuntThing = HuntThing> {
   /** Its time is up. It may go now, or has to finish something first. */
   get mayLeave(): boolean {
     return true;
+  }
+
+  /**
+   * A line was thrown at it while it holds none. What the player is told of that, if there is
+   * more to say than that it does not hold.
+   */
+  touched(_now: number): string | undefined {
+    return undefined;
   }
 
   /** It is over, and there is still something to see. */
