@@ -197,6 +197,10 @@ def goer_arm(m, v):
 # --- Nobody's Ship ------------------------------------------------------------------------
 
 
+# From its middle back to the hinge at its stern, from which it is measured here.
+ABAFT = -5.6
+
+
 def deck(z, half, low, high):
     """An outline of the ship across: straight sides that lean out."""
     return [(-half * 0.86, low, z), (-half, high, z), (half, high, z), (half * 0.86, low, z)]
@@ -204,61 +208,65 @@ def deck(z, half, low, high):
 
 @piece("ship-upper")
 def ship_upper(m, v):
-    """All of a galleon that shows over the water, about the hinge at its stern, bow at +z. It is all skin."""
-    m.loft([deck(0, 1.7, 0, 1.5), deck(2.2, 2.35, 0, 1.15), deck(6.2, 2.5, 0, 1.05), deck(9.2, 1.7, 0, 1.25), deck(11.2, 0.3, 0.1, 1.7)]).paint("wreckHull")
-    for s in (-1, 1):
-        for a, b in (((2.05, 0.6, 0.4), (2.42, 0.6, 4)), ((2.45, 0.6, 4), (2.42, 0.6, 6.4))):
-            bar(m, (s * a[0], a[1], a[2]), (s * b[0], b[1], b[2]), 0.15, "wreckHullTop")
-    # The deck, and the house at the stern, whose two windows are its eyes.
-    m.loft([deck(2.3, 2.15, 1.0, 1.18), deck(6.2, 2.3, 0.9, 1.08), deck(9.2, 1.5, 1.0, 1.28)]).paint("wreckDeckDark")
-    m.box(3.3, 1.35, 2.2).at(0, 1.35, 1.1).paint("wreckHullTop")
-    m.box(3.7, 0.16, 2.6).at(0, 2.66, 1.1).paint("wreckTar")
-    for s in (-1, 1):
-        m.box(0.72, 0.62, 0.08).at(s * 0.85, 1.72, 2.2).paint("lantern").use("flame")
-        m.box(0.2, 0.42, 0.06).at(s * 0.76, 1.82, 2.26).paint("eye")
-        # Lids, half down.
-        m.box(0.84, 0.24, 0.16).at(s * 0.85, 2.16, 2.24).paint("wreckTar")
-    # Masts that are spines, and sails that are fins.
-    for z, tall, wide in ((4.4, 5.6, 1.75), (7.8, 4.4, 1.35)):
-        m.cylinder(0.17, tall, 5, top=0.07).at(0, 1.0, z).paint("boneOldDark")
-        for k, y in enumerate((tall * 0.52, tall * 0.86)):
-            w = wide * (1 - k * 0.35)
-            bar(m, (-w, y, z), (w, y, z), 0.11, "boneOldDark", end=0.07)
-            m.loft([[(-w * 0.94, y - 0.06, z + 0.02), (0, y - 0.06, z + 0.24), (w * 0.94, y - 0.06, z + 0.02)], [(-w, y - tall * 0.3, z + 0.12), (0, y - tall * 0.24, z + 0.42), (w, y - tall * 0.34, z + 0.12)]]).paint("fenStoneTop")
-    # The lamp over the bow, on the stalk that no ship has.
-    for a, b in (((0, 1.5, 10.4), (0, 3.1, 10.9)), ((0, 3.1, 10.9), (0, 3.9, 11.9)), ((0, 3.9, 11.9), (0, 3.5, 12.6))):
-        bar(m, a, b, 0.13, "weedDark", end=0.1)
-    m.ball(0.34, 1).at(0, 3.15, 12.65).paint("lampPaper").use("flame")
-    # The man at the rail. He is very well done, from in front.
-    m.box(0.34, 0.62, 0.24).at(1.7, 1.1, 6.6).paint("clothNavy")
-    m.ball(0.17, 1).at(1.7, 1.72, 6.6).paint("ivoryCool")
-    m.cylinder(0.24, 0.05, 6).at(1.7, 1.98, 6.6).paint("wreckTar")
-    m.cylinder(0.14, 0.14, 6).at(1.7, 2.02, 6.6).paint("wreckTar")
-    # A bell, where a bell belongs.
-    m.lathe([(0.24, 0), (0.16, 0.14), (0, 0.34)], 6).at(0, 1.6, 9.0).paint("sunGold")
-    for z in (3.8, 6.1, 8.4):
+    """All of a galleon that shows over the water, about its middle, bow at +z; it is hinged at the stern. It is all skin."""
+    with m.group() as whole:
+        m.loft([deck(0, 1.7, 0, 1.5), deck(2.2, 2.35, 0, 1.15), deck(6.2, 2.5, 0, 1.05), deck(9.2, 1.7, 0, 1.25), deck(11.2, 0.3, 0.1, 1.7)]).paint("wreckHull")
         for s in (-1, 1):
-            m.box(0.09, 0.42, 0.09).at(s * (2.3 if z < 8 else 1.9), 1.02, z).paint("boneOldDark")
-    # The upper row of teeth, under the bow.
-    for i in range(5):
+            for a, b in (((2.05, 0.6, 0.4), (2.42, 0.6, 4)), ((2.45, 0.6, 4), (2.42, 0.6, 6.4))):
+                bar(m, (s * a[0], a[1], a[2]), (s * b[0], b[1], b[2]), 0.15, "wreckHullTop")
+        # The deck, and the house at the stern, whose two windows are its eyes.
+        m.loft([deck(2.3, 2.15, 1.0, 1.18), deck(6.2, 2.3, 0.9, 1.08), deck(9.2, 1.5, 1.0, 1.28)]).paint("wreckDeckDark")
+        m.box(3.3, 1.35, 2.2).at(0, 1.35, 1.1).paint("wreckHullTop")
+        m.box(3.7, 0.16, 2.6).at(0, 2.66, 1.1).paint("wreckTar")
         for s in (-1, 1):
-            z = 4.2 + i * 1.35
-            half = 2.05 if z < 7.5 else 2.05 - (z - 7.5) * 0.42
-            m.pyramid(0.34, 0.6, 0.3).tilt(x=180).at(s * half, 0.06, z).paint("boneOld")
+            m.box(0.72, 0.62, 0.08).at(s * 0.85, 1.72, 2.2).paint("lantern").use("flame")
+            m.box(0.2, 0.42, 0.06).at(s * 0.76, 1.82, 2.26).paint("eye")
+            # Lids, half down.
+            m.box(0.84, 0.24, 0.16).at(s * 0.85, 2.16, 2.24).paint("wreckTar")
+        # Masts that are spines, and sails that are fins.
+        for z, tall, wide in ((4.4, 5.6, 1.75), (7.8, 4.4, 1.35)):
+            m.cylinder(0.17, tall, 5, top=0.07).at(0, 1.0, z).paint("boneOldDark")
+            for k, y in enumerate((tall * 0.52, tall * 0.86)):
+                w = wide * (1 - k * 0.35)
+                bar(m, (-w, y, z), (w, y, z), 0.11, "boneOldDark", end=0.07)
+                m.loft([[(-w * 0.94, y - 0.06, z + 0.02), (0, y - 0.06, z + 0.24), (w * 0.94, y - 0.06, z + 0.02)], [(-w, y - tall * 0.3, z + 0.12), (0, y - tall * 0.24, z + 0.42), (w, y - tall * 0.34, z + 0.12)]]).paint("fenStoneTop")
+        # The lamp over the bow, on the stalk that no ship has.
+        for a, b in (((0, 1.5, 10.4), (0, 3.1, 10.9)), ((0, 3.1, 10.9), (0, 3.9, 11.9)), ((0, 3.9, 11.9), (0, 3.5, 12.6))):
+            bar(m, a, b, 0.13, "weedDark", end=0.1)
+        m.ball(0.34, 1).at(0, 3.15, 12.65).paint("lampPaper").use("flame")
+        # The man at the rail. He is very well done, from in front.
+        m.box(0.34, 0.62, 0.24).at(1.7, 1.1, 6.6).paint("clothNavy")
+        m.ball(0.17, 1).at(1.7, 1.72, 6.6).paint("ivoryCool")
+        m.cylinder(0.24, 0.05, 6).at(1.7, 1.98, 6.6).paint("wreckTar")
+        m.cylinder(0.14, 0.14, 6).at(1.7, 2.02, 6.6).paint("wreckTar")
+        # A bell, where a bell belongs.
+        m.lathe([(0.24, 0), (0.16, 0.14), (0, 0.34)], 6).at(0, 1.6, 9.0).paint("sunGold")
+        for z in (3.8, 6.1, 8.4):
+            for s in (-1, 1):
+                m.box(0.09, 0.42, 0.09).at(s * (2.3 if z < 8 else 1.9), 1.02, z).paint("boneOldDark")
+        # The upper row of teeth, under the bow.
+        for i in range(5):
+            for s in (-1, 1):
+                z = 4.2 + i * 1.35
+                half = 2.05 if z < 7.5 else 2.05 - (z - 7.5) * 0.42
+                m.pyramid(0.34, 0.6, 0.3).tilt(x=180).at(s * half, 0.06, z).paint("boneOld")
+    whole.at(0, 0, ABAFT)
 
 
 @piece("ship-lower")
 def ship_lower(m, v):
-    """The hull under water, which is its lower jaw, about the same hinge."""
-    m.loft([deck(-0.4, 1.4, -1.3, 0), deck(2.2, 2.0, -1.7, 0), deck(6.2, 2.2, -1.5, 0), deck(9.2, 1.45, -1.0, 0), deck(10.9, 0.3, -0.3, 0)]).paint("wreckTar")
-    m.loft([deck(3.0, 1.75, -0.3, 0.05), deck(6.2, 1.95, -0.3, 0.05), deck(9.0, 1.25, -0.3, 0.05)]).paint("coralRed")
-    # A tongue like a gangway: it would like people to come aboard.
-    m.loft([deck(3.0, 0.7, 0, 0.16), deck(7.0, 0.8, 0, 0.18), deck(9.0, 0.6, 0, 0.12)]).paint("coralPink")
-    for i in range(5):
-        for s in (-1, 1):
-            z = 4.8 + i * 1.15
-            half = 2.0 if z < 7.5 else 2.0 - (z - 7.5) * 0.42
-            m.pyramid(0.32, 0.55, 0.28).at(s * half, -0.05, z).paint("boneOld")
+    """The hull under water, which is its lower jaw, hinged there too."""
+    with m.group() as whole:
+        m.loft([deck(-0.4, 1.4, -1.3, 0), deck(2.2, 2.0, -1.7, 0), deck(6.2, 2.2, -1.5, 0), deck(9.2, 1.45, -1.0, 0), deck(10.9, 0.3, -0.3, 0)]).paint("wreckTar")
+        m.loft([deck(3.0, 1.75, -0.3, 0.05), deck(6.2, 1.95, -0.3, 0.05), deck(9.0, 1.25, -0.3, 0.05)]).paint("coralRed")
+        # A tongue like a gangway: it would like people to come aboard.
+        m.loft([deck(3.0, 0.7, 0, 0.16), deck(7.0, 0.8, 0, 0.18), deck(9.0, 0.6, 0, 0.12)]).paint("coralPink")
+        for i in range(5):
+            for s in (-1, 1):
+                z = 4.8 + i * 1.15
+                half = 2.0 if z < 7.5 else 2.0 - (z - 7.5) * 0.42
+                m.pyramid(0.32, 0.55, 0.28).at(s * half, -0.05, z).paint("boneOld")
+    whole.at(0, 0, ABAFT)
 
 
 @piece("ship-glow")
@@ -380,7 +388,7 @@ def hat_snuffer(m, v):
     second(m.lathe([(0.03, 0), (0.075, 0.03), (0.03, 0.07)], 8).at(0, TOP + 0.42, 0), "brass")
     for a, b in (((0.2, 0.2, -0.05), (0.42, 0.26, -0.12)), ((0.42, 0.26, -0.12), (0.52, 0.16, -0.16))):
         bar(m, (a[0], TOP + a[1], a[2]), (b[0], TOP + b[1], b[2]), 0.045, "brass")
-    for x, y, r in ((0.03, 0.56, 0.045), (-0.03, 0.65, 0.035), (0.02, 0.73, 0.025)):
+    for x, y, r in ((0.03, 0.48, 0.045), (-0.03, 0.56, 0.035), (0.02, 0.64, 0.025)):
         m.ball(r, 1).at(x, TOP + y, 0).paint("cloudShade")
 
 

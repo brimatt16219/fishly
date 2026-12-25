@@ -2,6 +2,7 @@ import { type Boat, FISH, HUNTS, type Hunt } from '@fishly/content';
 import {
   fromBody,
   goneBy,
+  guestStop,
   type HuntMessage,
   type HuntMood,
   type HuntRecord,
@@ -10,6 +11,7 @@ import {
   liesAfloat,
   nudgedOff,
   type Pose,
+  placeWords,
   type Sighting,
   untilRing,
   wayOf,
@@ -26,7 +28,11 @@ import { HuntHud } from './HuntHud';
 import { type AtHand, hasRuleWork, pipsOf, ruleWords, workedWords } from './huntRules';
 import { LongDrink } from './LongDrink';
 import { LongLantern } from './LongLantern';
+import { NobodysShip } from './NobodysShip';
+import { OddGuest } from './OddGuest';
+import { OldDouse } from './OldDouse';
 import { Slowburn } from './Slowburn';
+import { Stairgoer } from './Stairgoer';
 import { StrayPoint } from './StrayPoint';
 import type { HuntView } from './view';
 import { WalkingLight } from './WalkingLight';
@@ -43,6 +49,10 @@ const BEASTS: Readonly<Record<string, new (world: BeastWorld) => Beast>> = {
   'long-drink': LongDrink,
   'walking-light': WalkingLight,
   'stray-point': StrayPoint,
+  'old-douse': OldDouse,
+  'odd-guest': OddGuest,
+  stairgoer: Stairgoer,
+  'nobodys-ship': NobodysShip,
 };
 /** Whether a hunt can be drawn, for the tests: every one must be. */
 export const hasBeast = (id: string): boolean => Object.hasOwn(BEASTS, id);
@@ -77,6 +87,8 @@ export interface HuntFrame {
   seconds: number;
   delta: number;
   player: THREE.Vector3;
+  /** Which way the player looks, in radians. */
+  facing: number;
   /** Out of doors, and connected. */
   isOut: boolean;
   aboard: boolean;
@@ -100,6 +112,8 @@ const LEANS_MOST = 6.5;
 const POINTS_WITHIN = 140;
 /** How much sooner the page lets a player throw than the room would refuse it, in metres. */
 const REACH = 0.6;
+/** A throw is for one that is met only by facing it if it is this near to straight ahead, in radians. */
+const AHEAD = 1.05;
 
 /** Seconds in which people still talk of one that has gone. */
 const TALKED_OF = 600;
@@ -147,6 +161,7 @@ export class HuntsShow {
   /** Which one each is, by its id in the state: said by the room to pages near it. */
   private readonly kinds = new Map<string, Hunt>();
   private now = 0;
+  private facing = 0;
   private readonly at = new THREE.Vector3();
   private canWork = false;
   /** When each was last there, by its id, for what people say of it afterwards. */
@@ -194,11 +209,28 @@ export class HuntsShow {
     for (const visit of this.visits.values()) {
       const { hunt } = visit;
       if (!hunt || visit.mood === 'coming' || visit.mood === '') continue;
+      if (this.isTooNew(hunt)) continue;
       if (hunt.form === 'each' && (!any || hunt.thing.kind === 'lanterns')) continue;
       const away = this.away(visit, this.at.x, this.at.z);
       if (away < (best?.away ?? Number.POSITIVE_INFINITY)) best = { visit, hunt, away };
     }
     return best;
+  }
+
+  /** Where people fish for the very first time, none of them is told to do something else. */
+  private isTooNew(hunt: Hunt): boolean {
+    return hunt.faced === true && this.hooks.level() < HUNTS.level;
+  }
+
+  /** A ship that nobody has rung for yet: a hook goes through it, and it takes fright. */
+  private isPosing({ hunt, mood }: Visit): boolean {
+    return hunt?.thing.kind === 'lure' && mood === 'poses';
+  }
+
+  private isFaced(visit: Visit, hunt: Hunt): boolean {
+    const at = wayOf(hunt).at(this.along(visit));
+    const off = Math.atan2(at.x - this.at.x, at.z - this.at.z) - this.facing;
+    return Math.abs(Math.atan2(Math.sin(off), Math.cos(off))) < AHEAD;
   }
 
   private along(visit: Visit): number {
@@ -229,8 +261,12 @@ export class HuntsShow {
     const near = this.nearest();
     if (!near) return false;
     const { visit, hunt, away } = near;
-    if (away > this.hooks.casts() + hunt.reach + REACH) return false;
-    if (visit.mood === '' || !holdsLines(visit.mood)) return false;
+    const most = Math.min(this.hooks.casts() + hunt.reach, hunt.within ?? Number.POSITIVE_INFINITY);
+    if (away > most + REACH) return false;
+    const isPosing = this.isPosing(visit);
+    if (visit.mood === '' || !(holdsLines(visit.mood) || isPosing)) return false;
+    // Beside it one may fish as ever.
+    if ((hunt.faced || isPosing) && !this.isFaced(visit, hunt)) return false;
     if (this.isLight(hunt)) {
       // Said once, and then they may fish beside it as ever.
       const said = this.saidWeak === `${hunt.id} ${visit.moodAt}`;
@@ -282,6 +318,10 @@ export class HuntsShow {
         this.hooks.ask({ type: 'work' });
         if (hunt.thing.kind === 'windows') this.hooks.play('huntKnock');
         if (hunt.thing.kind === 'meetings') this.hooks.play('huntAnswer');
+        if (hunt.thing.kind === 'climbs') this.hooks.play('huntCheer');
+        if (hunt.thing.kind === 'guest') this.hooks.play('huntPolite');
+        // The ship's own answer is heard from where it is.
+        if (hunt.thing.kind === 'lure') this.hooks.play('huntBell');
       },
     };
   }
@@ -304,6 +344,10 @@ export class HuntsShow {
       start: wayOf(hunt).at(0),
       count: view.count,
       taken: [...view.taken],
+      stop:
+        hunt.thing.kind === 'guest'
+          ? guestStop(hunt.thing, wayOf(hunt).stopAt(this.along(visit)))?.as
+          : undefined,
     };
   }
 
@@ -327,7 +371,7 @@ export class HuntsShow {
     if (this.hooks.hears() === 'none') return [];
     return [...this.visits.values()].flatMap((visit) => {
       const { view, hunt } = visit;
-      if (visit.mood === 'leaves' || visit.mood === 'lands') return [];
+      if (visit.mood === 'leaves' || visit.mood === 'lands' || !this.isHeardOf(visit)) return [];
       const away = this.away(visit, x, z);
       if (!aboard && away > POINTS_WITHIN) return [];
       if (hunt && view.next > 0) {
@@ -354,8 +398,15 @@ export class HuntsShow {
   /** Where they are, for the chart. */
   get spots(): { x: number; z: number }[] {
     return [...this.visits.values()]
-      .filter(({ mood }) => mood !== 'leaves' && mood !== 'lands')
+      .filter((visit) => visit.mood !== 'leaves' && visit.mood !== 'lands' && this.isHeardOf(visit))
       .map(({ view }) => ({ x: view.x, z: view.z }));
+  }
+
+  /** Some are only talked of near where they are, and none to somebody quite new there. */
+  private isHeardOf(visit: Visit): boolean {
+    const { hunt, view } = visit;
+    if (hunt && this.isTooNew(hunt)) return false;
+    return view.tells === 0 || this.away(visit, this.at.x, this.at.z) < view.tells;
   }
 
   /** Where lamps shine from them now. */
@@ -391,7 +442,7 @@ export class HuntsShow {
   focus(focus: THREE.Vector3, share: number, delta: number): void {
     const near = this.nearest();
     let [x, z] = [0, 0];
-    const isOver = near?.visit.mood === 'leaves';
+    const isOver = near?.visit.mood === 'leaves' || near?.visit.mood === 'dark';
     if (near && !isOver && near.away < LEANS_WITHIN) {
       const at = wayOf(near.hunt).at(this.along(near.visit));
       [x, z] = [(at.x - focus.x) * share, (at.z - focus.z) * share];
@@ -532,6 +583,7 @@ export class HuntsShow {
   update(views: Map<string, HuntView> | undefined, frame: HuntFrame): void {
     const { now, seconds, delta, player } = frame;
     this.now = now;
+    this.facing = frame.facing;
     this.at.copy(player);
     if (views && now - this.askedAt > ASKS_EVERY) {
       this.askedAt = now;
@@ -570,7 +622,9 @@ export class HuntsShow {
     if (near?.visit.beast) {
       near.visit.beast.hook(this.seen(near.visit, near.hunt, undefined), player, this.hook);
     }
-    const holds = near && near.visit.mood !== '' && holdsLines(near.visit.mood);
+    // What is thrown at a ship is on its way until the room has said what came of it.
+    const holds =
+      near && near.visit.mood !== '' && (holdsLines(near.visit.mood) || this.isPosing(near.visit));
     if (this.line.isOut && !holds) {
       // It has let go of every line.
       this.line.letGo();
@@ -652,7 +706,8 @@ export class HuntsShow {
     const hears = hooks.hears();
     const away = this.away(visit, player.x, player.z);
     const isNear = isOut && away < HUNTS.near;
-    if (!visit.isTold && (hears === 'all' || (hears === 'near' && isNear))) {
+    const isMeant = hears === 'all' || (hears === 'near' && isNear);
+    if (!visit.isTold && isMeant && (view.tells === 0 || away < view.tells)) {
       visit.isTold = true;
       // A new player's first catch is not talked over.
       const isFor = isNear || view.level <= hooks.level() + HUNTS.ahead;
@@ -662,7 +717,7 @@ export class HuntsShow {
         hooks.play('huntNews');
       }
     }
-    if (!hunt || mood === 'coming') return;
+    if (!hunt || mood === 'coming' || this.isTooNew(hunt)) return;
     if (
       !visit.isNear &&
       isOut &&
@@ -672,7 +727,7 @@ export class HuntsShow {
       mood !== 'leaves'
     ) {
       visit.isNear = true;
-      hooks.say(hunt.words.near, 8);
+      hooks.say(placeWords(hunt, this.along(visit)).near, 8);
     }
     if (!visit.isLeft && (mood === 'lands' || mood === 'leaves')) {
       visit.isLeft = true;

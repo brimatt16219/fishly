@@ -31,6 +31,13 @@ export const HUNT_EFFECTS = [
   'huntPour',
   'huntGulp',
   'huntHiccup',
+  'huntLight',
+  'huntPuff',
+  'huntClimb',
+  'huntSlide',
+  'huntCheer',
+  'huntPolite',
+  'huntShipBell',
 ] as const;
 export type HuntSound = (typeof HUNT_EFFECTS)[number];
 
@@ -266,6 +273,63 @@ export function huntRecipes(tone: Tone, hiss: Hiss): Record<HuntSound, Recipe> {
     huntHiccup: (kit, out, when) => {
       tone(kit, out, when, { from: 160, to: 420, glide: 0.1, peak: 0.42, decay: 0.14 });
       return water(kit, out, when + 0.2, 0.7, 1.8);
+    },
+    // A match, and then a small flame that has taken.
+    huntLight: (kit, out, when) => {
+      hiss(kit, out, when, { filter: 'highpass', from: 2600, peak: 0.14, decay: 0.16 });
+      tone(kit, out, when + 0.16, { from: 392, to: 523, glide: 0.12, peak: 0.08, decay: 0.3 });
+      return bell(kit, out, when + 0.24, 784, 0.07, 0.6);
+    },
+    // Somebody very large blows out a candle, and is satisfied.
+    huntPuff: (kit, out, when) => {
+      hiss(kit, out, when, {
+        filter: 'bandpass',
+        from: 500,
+        to: 1400,
+        q: 1,
+        peak: 0.34,
+        attack: 0.12,
+        decay: 0.4,
+      });
+      return tone(kit, out, when + 0.45, { from: 147, to: 98, glide: 0.4, peak: 0.2, decay: 0.6 });
+    },
+    // Eight arms on wet stone, each a little higher.
+    huntClimb: (kit, out, when, { note = 0 }) => {
+      [0, 2, 4, 7].forEach((step, i) => {
+        const from = 220 * 2 ** ((note + step) / 12);
+        const at = when + i * 0.28;
+        hiss(kit, out, at, { filter: 'bandpass', from: 900, q: 2, peak: 0.12, decay: 0.08 });
+        tone(kit, out, at, { from: from * 0.8, to: from, glide: 0.1, peak: 0.22, decay: 0.26 });
+      });
+      return when + 1.4;
+    },
+    huntSlide: (kit, out, when) => {
+      tone(kit, out, when, {
+        from: 440,
+        to: 165,
+        glide: 1.1,
+        peak: 0.16,
+        attack: 0.05,
+        decay: 1.2,
+      });
+      return water(kit, out, when, 0.2, 1.3);
+    },
+    huntCheer: (kit, out, when) => {
+      [392, 494, 587].forEach((from, i) => {
+        tone(kit, out, when + i * 0.11, { wave: 'triangle', from, peak: 0.12, decay: 0.16 });
+      });
+      return when + 0.6;
+    },
+    // Two notes, as a hat is raised.
+    huntPolite: (kit, out, when) => {
+      tone(kit, out, when, { wave: 'triangle', from: 330, peak: 0.13, decay: 0.16 });
+      return tone(kit, out, when + 0.17, { wave: 'triangle', from: 440, peak: 0.13, decay: 0.3 });
+    },
+    // The only word it knows. It means it.
+    huntShipBell: (kit, out, when, { note = 0 }) => {
+      const pitch = 262 * 2 ** (note / 12);
+      bell(kit, out, when, pitch, 0.26, 1.6);
+      return bell(kit, out, when + 0.28, pitch * 0.995, 0.2, 2);
     },
   };
 }

@@ -7500,6 +7500,7 @@ async function start(): Promise<void> {
       seconds,
       delta: drawnDelta,
       player: player.position,
+      facing,
       isOut: island !== undefined && !inHall && !below && !holdHere && !bellowsHere,
       aboard: crew.aboard !== undefined,
       holding: actionHeld,
