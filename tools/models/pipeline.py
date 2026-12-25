@@ -114,6 +114,7 @@ MODULES = (
     "hunts",
     "far_hunts",
     "near_hunts",
+    "loud_hunts",
     "place_proving_ground",
     "kit_growth",
     "kit_steam",

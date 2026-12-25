@@ -1,6 +1,7 @@
 import { type Boat, FISH, HUNTS, type Hunt } from '@fishly/content';
 import {
   fromBody,
+  fromShore,
   goneBy,
   guestStop,
   type HuntMessage,
@@ -20,7 +21,9 @@ import * as THREE from 'three/webgpu';
 import type { HuntSound } from '../audio/huntRecipes';
 import { BossLine, type LinePicture } from '../boss/BossLine';
 import type { SeaMark } from '../ui/SeaMarks';
+import { AshFlight } from './AshFlight';
 import { Bailiff } from './Bailiff';
+import { Bergback } from './Bergback';
 import type { Beast, BeastWorld, Sighted } from './beast';
 import { EmptyRobes } from './EmptyRobes';
 import { HouseThatLeft } from './HouseThatLeft';
@@ -32,6 +35,7 @@ import { LongLantern } from './LongLantern';
 import { NobodysShip } from './NobodysShip';
 import { OddGuest } from './OddGuest';
 import { OldDouse } from './OldDouse';
+import { Quarrel } from './Quarrel';
 import { Slowburn } from './Slowburn';
 import { Stairgoer } from './Stairgoer';
 import { StrayPoint } from './StrayPoint';
@@ -55,6 +59,9 @@ const BEASTS: Readonly<Record<string, new (world: BeastWorld) => Beast>> = {
   'empty-robes': EmptyRobes,
   stairgoer: Stairgoer,
   'nobodys-ship': NobodysShip,
+  'ash-flight': AshFlight,
+  'the-quarrel': Quarrel,
+  bergback: Bergback,
 };
 /** Whether a hunt can be drawn, for the tests: every one must be. */
 export const hasBeast = (id: string): boolean => Object.hasOwn(BEASTS, id);
@@ -100,8 +107,12 @@ export interface HuntFrame {
   top: number;
   touch: boolean;
   /** What is on the player's own hook now, by the water it is in, and where. */
-  hooked: { water: string | undefined; at: THREE.Vector3 } | undefined;
+  hooked: { water: string | undefined; at: THREE.Vector3; isFought: boolean } | undefined;
 }
+
+/** What can be done with a line out: a word, or an anchor thrown with the other hand. */
+const isOneHanded = ({ thing }: Hunt): boolean =>
+  thing.kind === 'quarrel' || thing.kind === 'sides';
 
 /** Farther than this from the player's own spot nothing of one is drawn, in metres. */
 const DRAWN_WITHIN = 90;
@@ -252,6 +263,7 @@ export class HuntsShow {
     const along = this.along(visit);
     if (hunt.body.length > 0) return fromBody(hunt.body, way.at(along), x, z);
     const { thing } = hunt;
+    if (thing.kind === 'flight') return fromShore(thing, x, z);
     let least = Number.POSITIVE_INFINITY;
     const isRow = thing.kind === 'lanterns' || thing.kind === 'robes';
     const count = isRow ? Math.max(1, view.count) : 1;
@@ -321,8 +333,8 @@ export class HuntsShow {
       away: this.workAway(hunt),
       use: () => {
         this.workedAt = this.now;
-        // Whoever hauls a rope has to let go of their line for it.
-        if (this.line.isOut) {
+        // Whoever hauls a rope has to let go of their line for it. One hand is enough for the rest.
+        if (this.line.isOut && !isOneHanded(hunt)) {
           this.line.letGo();
           this.hooks.bringIn();
         }
@@ -332,6 +344,8 @@ export class HuntsShow {
         if (hunt.thing.kind === 'climbs') this.hooks.play('huntCheer');
         if (hunt.thing.kind === 'guest') this.hooks.play('huntPolite');
         if (hunt.thing.kind === 'robes') this.hooks.play('huntStep');
+        if (hunt.thing.kind === 'quarrel') this.hooks.play('huntScold');
+        if (hunt.thing.kind === 'sides') this.hooks.play('huntAnchor');
         // The ship's own answer is heard from where it is.
         if (hunt.thing.kind === 'lure') this.hooks.play('huntBell');
       },
@@ -349,9 +363,9 @@ export class HuntsShow {
     return Math.min(...thing.lamps.map(([lampX, lampZ]) => Math.hypot(lampX - x, lampZ - z)));
   }
 
-  /** A line on it keeps the hands full, but for a rope that nobody else may be there to haul. */
+  /** A line on it keeps the hands full, but for what nobody else may be there to do. */
   private isBusy(hunt: Hunt): boolean {
-    return this.line.isOut && hunt.thing.kind !== 'ropes';
+    return this.line.isOut && hunt.thing.kind !== 'ropes' && !isOneHanded(hunt);
   }
 
   private atHand({ visit, hunt, away }: { visit: Visit; hunt: Hunt; away: number }): AtHand {
@@ -369,12 +383,20 @@ export class HuntsShow {
       taken: [...view.taken],
       worked: visit.worked,
       isDone: visit.isDone,
+      fought: this.fought(hunt),
+      at: wayOf(hunt).at(this.along(visit)),
       stop:
         hunt.thing.kind === 'guest'
           ? guestStop(hunt.thing, wayOf(hunt).stopAt(this.along(visit)))?.as
           : undefined,
     };
   }
+
+  /** Seconds that the player has been pulling at their own one of it, if it is on their hook. */
+  private fought(hunt: Hunt): number | undefined {
+    return this.own?.water === hunt.id ? this.now - this.own.from : undefined;
+  }
+  private own: { water: string; from: number } | undefined;
 
   /** Whether there is work for the player: near enough to one that sleeps, or that hums. */
   private hasWork(): boolean {
@@ -515,7 +537,7 @@ export class HuntsShow {
         break;
       }
       case 'over':
-        if (message.part === 'lands') {
+        if (message.part === 'lands' || message.part === 'cooled') {
           for (const visit of this.visits.values()) {
             if (visit.hunt?.id === message.hunt) visit.isDone = true;
           }
@@ -592,6 +614,10 @@ export class HuntsShow {
       if (together[0]) this.hooks.say(`${together[0]}.`, 5);
       return;
     }
+    if (part === 'cooled') {
+      this.hooks.say('It had turned to stone. It is yours all the same, but not landed.', 7);
+      return;
+    }
     const known = this.hooks.knows(hunt.fish) ? hunt.name : hunt.words.unknown;
     const pay = `${coins.toLocaleString('en-GB')} coins, ${xp.toLocaleString('en-GB')} XP`;
     this.hooks.announce(part === 'helped' ? 'You helped' : 'It got away', known, [
@@ -627,6 +653,9 @@ export class HuntsShow {
       this.visits.delete(id);
       this.kinds.delete(id);
     }
+    const { water, isFought = false } = frame.hooked ?? {};
+    if (!isFought || water === undefined) this.own = undefined;
+    else if (this.own?.water !== water) this.own = { water, from: now };
     let own: Visit | undefined;
     if (this.line.isOut) own = this.nearest()?.visit;
     for (const visit of this.visits.values()) {
@@ -645,6 +674,7 @@ export class HuntsShow {
       const sees = {
         ...this.seen(visit, hunt, own === visit ? this.line.pull(now) : undefined),
         hooked: hooked?.water === hunt.id ? hooked.at : undefined,
+        fought: this.fought(hunt) ?? 0,
         player,
         worked: visit.worked,
       };
@@ -794,6 +824,8 @@ export class HuntsShow {
         // Where everybody lands their own there is no strength to share.
         strength: hunt.form === 'together' ? visit.view.strength : undefined,
         tired: visit.tired,
+        // Two that must be tired alike have a bar each.
+        both: hunt.thing.kind === 'quarrel' ? [...visit.view.taken] : undefined,
         won,
         of,
         open: visit.mood !== '' && (holdsLines(visit.mood) || this.isOnBeat(near)),
@@ -815,7 +847,7 @@ export class HuntsShow {
     const { thing } = hunt;
     if (this.isBusy(hunt)) return '';
     // With a line on it only a rope that is wanted is worth a word.
-    const isHeld = visit.view.count <= [...visit.view.taken].length;
+    const isHeld = !isOneHanded(hunt) && visit.view.count <= [...visit.view.taken].length;
     if (this.line.isOut && isHeld) return '';
     const isLight = this.isLight(hunt);
     if (thing.kind === 'yawn') {

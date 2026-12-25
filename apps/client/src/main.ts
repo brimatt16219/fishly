@@ -7662,7 +7662,13 @@ async function start(): Promise<void> {
       covered: panelOpen,
       top: topBar.bottom + (touch.visible ? (bossShow?.stirs ?? 0) : 0),
       touch: touch.visible,
-      hooked: loop.busy ? { water: loop.habitat, at: line.bobberPosition } : undefined,
+      hooked: loop.busy
+        ? {
+            water: loop.habitat,
+            at: line.bobberPosition,
+            isFought: loop.stage === 'fighting',
+          }
+        : undefined,
     });
     seaFinds.update(seconds, player.position.x, player.position.z);
     buoys.update(seconds, player.position.x, player.position.z);

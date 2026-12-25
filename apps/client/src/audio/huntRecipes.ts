@@ -36,6 +36,12 @@ export const HUNT_EFFECTS = [
   'huntClimb',
   'huntSlide',
   'huntCheer',
+  'huntSigh',
+  'huntSizzle',
+  'huntBicker',
+  'huntScold',
+  'huntAnchor',
+  'huntRoll',
   'huntPolite',
   'huntShipBell',
   'huntDrum',
@@ -326,6 +332,46 @@ export function huntRecipes(tone: Tone, hiss: Hiss): Record<HuntSound, Recipe> {
         tone(kit, out, when + i * 0.11, { wave: 'triangle', from, peak: 0.12, decay: 0.16 });
       });
       return when + 0.6;
+    },
+    // Somebody as large as an island lets it out at last.
+    huntSigh: (kit, out, when) => {
+      const breath = { filter: 'bandpass', from: 900, to: 240, q: 0.8 } as const;
+      hiss(kit, out, when, { ...breath, peak: 0.4, attack: 0.9, decay: 2.8 });
+      const voice = { from: 110, to: 55, glide: 2.4, peak: 0.22 };
+      return tone(kit, out, when + 0.3, { ...voice, attack: 0.5, decay: 2.6 });
+    },
+    huntSizzle: (kit, out, when) =>
+      hiss(kit, out, when, { filter: 'highpass', from: 3200, peak: 0.1, attack: 0.01, decay: 0.5 }),
+    // Four words, each louder than the one before. `note` is how high the voice is.
+    huntBicker: (kit, out, when, { note = 0 }) => {
+      const pitch = 147 * 2 ** (note / 12);
+      [1, 1.12, 0.94, 1.26].forEach((step, i) => {
+        tone(kit, out, when + i * 0.17, {
+          wave: 'sawtooth',
+          from: pitch * step,
+          to: pitch * step * 0.8,
+          glide: 0.1,
+          peak: 0.05 + i * 0.015,
+          decay: 0.13,
+        });
+      });
+      return when + 0.8;
+    },
+    huntScold: (kit, out, when) => {
+      const voice = { wave: 'triangle', peak: 0.17 } as const;
+      tone(kit, out, when, { ...voice, from: 523, to: 440, glide: 0.08, decay: 0.12 });
+      return tone(kit, out, when + 0.16, { ...voice, from: 392, to: 294, glide: 0.16, decay: 0.3 });
+    },
+    // A rope runs out, and iron bites into ice.
+    huntAnchor: (kit, out, when) => {
+      const rope = { filter: 'bandpass', from: 700, to: 1800, q: 2 } as const;
+      hiss(kit, out, when, { ...rope, peak: 0.12, decay: 0.3 });
+      hiss(kit, out, when + 0.32, { filter: 'highpass', from: 2400, peak: 0.26, decay: 0.09 });
+      return bell(kit, out, when + 0.32, 415, 0.12, 0.35);
+    },
+    huntRoll: (kit, out, when) => {
+      tone(kit, out, when, { from: 82, to: 41, glide: 1.2, peak: 0.3, attack: 0.1, decay: 1.6 });
+      return water(kit, out, when + 0.3, 0.32, 2);
     },
     // Two notes, as a hat is raised.
     huntPolite: (kit, out, when) => {
