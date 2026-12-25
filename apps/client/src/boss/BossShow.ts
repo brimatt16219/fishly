@@ -182,6 +182,10 @@ export abstract class BossShow {
   protected shakes(_mark: Mark): number {
     return 1;
   }
+  /** What is said as it comes loose, or nothing. */
+  protected get looseWords(): string {
+    return this.told.loose;
+  }
   /** Nobody is to be woken: nothing shakes and nothing flashes. */
   protected get isQuiet(): boolean {
     return false;
@@ -450,7 +454,9 @@ export abstract class BossShow {
       case 'called': {
         hooks.play('bossCalled');
         const minutes = countWords(this.view?.left ?? boss.seconds.called);
-        hooks.announce('It wakes', boss.title, [`It comes up in ${minutes}, ${this.told.where}`]);
+        hooks.announce(this.isQuiet ? 'Something tugs' : 'It wakes', boss.title, [
+          `It comes up in ${minutes}, ${this.told.where}`,
+        ]);
         hooks.news(boss.news.called);
         this.saysWay();
         break;
@@ -465,7 +471,7 @@ export abstract class BossShow {
       case 'loose':
         hooks.playAt('bossLoose', x, z);
         shake(2, 0.35);
-        if (this.inside) hooks.say(this.told.loose, 2.5);
+        if (this.inside && this.looseWords) hooks.say(this.looseWords, 2.5);
         break;
       case 'shatter':
         hooks.playAt('bossShatter', x, z);

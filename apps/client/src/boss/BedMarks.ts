@@ -6,6 +6,7 @@ import { deep, type Float, filled, lineAt, MarkList, paint, roundOf, roundPaint 
 
 const { arena } = STILL_ON_LINE;
 const OVER = 0.09;
+const LIGHT = 0xffe2a0;
 
 /**
  * What he does in his sleep. A round is a finger that comes down to feel for the edge of the
@@ -27,6 +28,8 @@ export class BedMarks extends MarkList {
       max(lineAt(abs(off.sub(half.mul(filled)))), lineAt(half.sub(off))),
       step(fract(at.x.mul(0.25)), 0.06).mul(step(off, half.mul(filled))) as unknown as Float,
       step(off, half.mul(filled)).mul(float(0.7)) as unknown as Float,
+      // Lamplight, not red: this is for standing still in, and not for running from.
+      LIGHT,
     );
   }
 

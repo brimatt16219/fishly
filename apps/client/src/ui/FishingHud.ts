@@ -404,7 +404,7 @@ export class FishingHud {
 
   showCharge(charge: number): void {
     const filled = Math.round(charge * (CHARGE_WIDTH - 4));
-    this.element.classList.remove('kite');
+    this.element.classList.remove('kite', 'deep');
     this.show(`charge ${filled} ${charge >= 1}`, () => drawCharge(charge));
   }
 
@@ -412,6 +412,7 @@ export class FishingHud {
   showKite(out: number, band: number, bands: readonly { name: string; end: number }[]): void {
     const step = Math.round(out * STRING_TALL);
     // At the player's side, where neither thumb nor kite is.
+    this.element.classList.remove('deep');
     this.element.classList.add('kite');
     this.show(`kite ${step} ${band}`, () => drawKite(step / STRING_TALL, band, bands));
   }
@@ -420,7 +421,7 @@ export class FishingHud {
   showDeep(gauge: DeepGauge): void {
     const steps = gauge.names.length * MARK_TALL;
     const step = Math.round(gauge.out * steps);
-    this.element.classList.add('kite');
+    this.element.classList.add('kite', 'deep');
     const known = `${gauge.lies} ${gauge.not?.join()}`;
     this.show(`deep ${step} ${gauge.mark} ${steps} ${known}`, () => drawDeep(gauge));
   }
@@ -458,7 +459,7 @@ export class FishingHud {
     const { bar } = this.dress;
     const crest = this.dress.picture(seconds);
     const width = this.reelWidth;
-    this.element.classList.remove('kite');
+    this.element.classList.remove('kite', 'deep');
     const room = width - 4;
     const key = [
       'reel',

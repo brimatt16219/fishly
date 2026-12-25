@@ -555,10 +555,7 @@ export class Connection implements FishingLink {
   }
 
   /** Throws a line at a great boss, or says when the reel input changed. */
-  askBoss(
-    request: BossRequest,
-    which: 'boss' | 'hart' | 'ray' | 'crab' | 'still' = 'boss',
-  ): void {
+  askBoss(request: BossRequest, which: 'boss' | 'hart' | 'ray' | 'crab' | 'still' = 'boss'): void {
     if (this.available) this.room?.send(ROOM[which], request);
   }
 

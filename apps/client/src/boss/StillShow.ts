@@ -204,6 +204,11 @@ export class StillShow extends BossShow {
     return Math.hypot(x - arena.x, z - arena.z) < TOLD ? 'His rod dips:' : undefined;
   }
 
+  /** In the last part it does not dive any more, and its own words have said what to do. */
+  protected override get looseWords(): string {
+    return this.phase === LAST ? '' : super.looseWords;
+  }
+
   protected override get isQuiet(): boolean {
     return true;
   }
@@ -441,7 +446,7 @@ export class StillShow extends BossShow {
       this.still.hide();
       return;
     }
-    this.breathes(now, delta);
+    this.breathes(delta);
     this.pulse.value = this.breath?.isIn ? 1 : 0.4;
     this.taut = Math.max(0, this.taut - delta * 1.1);
     this.drawFish(now, delta, since);
@@ -484,11 +489,11 @@ export class StillShow extends BossShow {
       delta,
     );
     this.glow.set(at.x, WATER + 1.6, at.z);
-    this.drawHook(since, goes);
+    this.drawHook(since);
   }
 
   /** The hook hangs from its lip, comes out little by little, and at last lies on the bank. */
-  private drawHook(since: number, goes: number): void {
+  private drawHook(since: number): void {
     const { hook, mood, phase } = this;
     if (!this.build()) return;
     const isIn = phase >= LAST || mood === 'won';
@@ -502,7 +507,7 @@ export class StillShow extends BossShow {
       return;
     }
     // On its side, where whoever took it out has laid it.
-    const laid = Math.min(1, (since + goes * 0) / 1.4);
+    const laid = Math.min(1, since / 1.4);
     hook.position.set(arena.x + 2.4 * laid, arena.y + 0.2 + (1 - laid) * 1.8, arena.z + 17.4);
     hook.rotation.set(-Math.PI / 2, 0, 0.7);
   }
@@ -562,7 +567,7 @@ export class StillShow extends BossShow {
   }
 
   /** His breath is heard, and is to be seen as it goes out over the pool. */
-  private breathes(now: number, delta: number): void {
+  private breathes(delta: number): void {
     const { breath } = this;
     if (!breath || breath.number < 0) {
       this.heardIn = this.heardOut = -1;
@@ -576,6 +581,7 @@ export class StillShow extends BossShow {
       this.heardOut = breath.number;
       this.bed.playAt('bedOut', x, z);
     }
+    // Drawn in or let out through his nose, over the pillow.
     for (this.due += delta * (breath.isIn ? 9 : 5); this.due >= 1; this.due--) {
       const across = (Math.random() - 0.5) * 9;
       const out = breath.isIn ? 9 : 1.5;
@@ -591,7 +597,6 @@ export class StillShow extends BossShow {
         shapes: ['dot'],
       });
     }
-    void now;
   }
 
   /** The great line: it hangs from loop to loop, and is drawn tight by every pull. */
@@ -650,7 +655,8 @@ export class StillShow extends BossShow {
       if (bead instanceof THREE.Mesh) bead.material = i < full ? this.lit : this.unlit;
       edge.scale.setScalar(breath.isIn ? 1.25 : 1);
     });
-    this.beads.position.set(player.x, player.y + 3.1, player.z);
+    // Over the flames.
+    this.beads.position.set(player.x, player.y + 4, player.z);
     this.beads.quaternion.copy(camera.quaternion);
   }
 

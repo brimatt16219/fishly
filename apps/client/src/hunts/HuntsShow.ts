@@ -543,7 +543,8 @@ export class HuntsShow {
       case 'refused':
         this.line.letGo();
         this.hooks.bringIn();
-        this.hooks.say(message.reason, 6);
+        // Of a mark with nothing at it the next try is due at once.
+        this.hooks.say(message.reason, message.reason.startsWith('Nothing at') ? 3 : 6);
         break;
       case 'worked':
         this.worked(message.good, message.count);

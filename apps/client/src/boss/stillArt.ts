@@ -126,7 +126,7 @@ export function drawWaking(width: number, share: number): Sprite {
   fill(sprite, 1, 1, 11, 7, NAVY);
   overlay(sprite, shape(LIDS[lid] ?? LIDS[0], colour), 2, 2);
   fill(sprite, 14, 1, width - 14, 7, DARK);
-  fill(sprite, 15, 2, width - 16, 5, SHADE);
+  fill(sprite, 15, 2, width - 16, 5, NAVY);
   fill(sprite, 15, 2, Math.round(Math.min(1, share) * (width - 16)), 5, colour);
   // Up to here nobody has to mind.
   for (const at of [0.34, 0.7]) fill(sprite, 15 + Math.round(at * (width - 16)), 2, 1, 5, DARK);
