@@ -17,7 +17,8 @@ for (const boat of BOATS) {
   }
   const now = RING.times[boat.id];
   console.log(
-    `    ${boat.id}: { fair: ${Math.ceil(best * 1.25)}, swift: ${Math.ceil(best * 1.08)} },`.padEnd(52) +
-      ` best ${best.toFixed(1)}  now ${now ? `${now.fair} / ${now.swift}` : 'none'}`,
+    `    ${boat.id}: { fair: ${Math.ceil(best * 1.25)}, swift: ${Math.ceil(best * 1.08)} },`.padEnd(
+      52,
+    ) + ` best ${best.toFixed(1)}  now ${now ? `${now.fair} / ${now.swift}` : 'none'}`,
   );
 }

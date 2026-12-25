@@ -90,7 +90,8 @@ export const STORM_ERRANDS: readonly Quest[] = [
     steps: [
       {
         goal: 'Sail round the crown in a fair time',
-        waiting: 'Off the end of the wall, between the gold buoy and the red one. Then keep the crown on your right.',
+        waiting:
+          'Off the end of the wall, between the gold buoy and the red one. Then keep the crown on your right.',
         task: { by: 'sail', course: 'ring', within: 'fair' },
       },
       {
@@ -121,7 +122,8 @@ export const STORM_ERRANDS: readonly Quest[] = [
     steps: [
       {
         goal: 'Sail round the crown in a swift time',
-        waiting: 'It is up there, stretching. Close in along the gold ones, and do not brake for anybody.',
+        waiting:
+          'It is up there, stretching. Close in along the gold ones, and do not brake for anybody.',
         task: { by: 'sail', course: 'ring', within: 'swift' },
       },
       {
@@ -230,7 +232,8 @@ export const STORM_ERRANDS: readonly Quest[] = [
       },
       {
         goal: 'Bring Rafe his book',
-        waiting: 'You have it? Then I never said anything. I was asleep. Take it upstairs, before I hide it again.',
+        waiting:
+          'You have it? Then I never said anything. I was asleep. Take it upstairs, before I hide it again.',
         task: {
           by: 'talk',
           person: 'rafe',
