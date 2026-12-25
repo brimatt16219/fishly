@@ -1,0 +1,61 @@
+import type { WalkMap } from '@fishly/shared';
+import type { Seat } from './IslandRoom.ts';
+
+/** What two of the late rods ask of the room (task 5.31): who fishes beside whom, and which other water is near. */
+
+type Angler = Pick<Seat, 'id' | 'placed' | 'inside'> & {
+  host: Pick<Seat['host'], 'idle' | 'working'>;
+};
+
+/**
+ * What the wait for a bite is multiplied by for the company a player is in. The rod for it may
+ * be anybody's within its reach, their own among them, and it counts those beside the player
+ * whose lines are out: nobody is company who only stands there. Two such rods are as one.
+ */
+export function companyAt(seats: Iterable<Angler>, id: string): number {
+  const all = [...seats];
+  const me = all.find((seat) => seat.id === id);
+  if (!me || me.inside) return 1;
+  const near = (seat: Angler, radius: number): boolean =>
+    !seat.inside && Math.hypot(seat.placed.x - me.placed.x, seat.placed.z - me.placed.z) <= radius;
+  const sooner = all.flatMap(({ host, ...seat }) => {
+    const company = host.working.gives?.company;
+    if (!company || !near({ host, ...seat }, company.radius)) return [];
+    const others = all.filter(
+      (other) => other.id !== id && !other.host.idle && near(other, company.radius),
+    );
+    return Math.min(company.most, others.length) * company.each;
+  });
+  return 1 - Math.max(0, ...sooner);
+}
+
+/** How far apart the spots are that are tried, in metres, and in how many directions. */
+const STEP = 6;
+const WAYS = 16;
+
+/**
+ * The other ordinary waters of the same place about a spot, the nearest first. Not from a water
+ * that is something else just now than the map says, and never one that is dreamt or drained.
+ */
+export function watersNear(
+  walk: Pick<WalkMap, 'waterAt' | 'poolAt'>,
+  { x, z }: { x: number; z: number },
+  { area, habitat, liquid }: { area: string; habitat: string; liquid?: string | undefined },
+  metres: number,
+): string[] {
+  const here = walk.waterAt(x, z);
+  if (liquid || here?.area !== area || here.habitat !== habitat) return [];
+  const found: string[] = [];
+  for (let far = STEP; far <= metres; far += STEP) {
+    for (let way = 0; way < WAYS; way += 1) {
+      const turn = (way / WAYS) * Math.PI * 2;
+      const [px, pz] = [x + Math.sin(turn) * far, z + Math.cos(turn) * far];
+      const water = walk.waterAt(px, pz);
+      if (!water || water.area !== area || water.habitat === habitat) continue;
+      const pool = walk.poolAt(px, pz);
+      if (pool?.dreamt || pool?.drains || water.liquid) continue;
+      if (!found.includes(water.habitat)) found.push(water.habitat);
+    }
+  }
+  return found;
+}

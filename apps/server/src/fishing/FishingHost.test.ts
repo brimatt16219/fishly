@@ -978,6 +978,46 @@ describe('what the gear and the water bring with a fish', () => {
     expect(seconds).toBeGreaterThan(5);
   });
 
+  it('has the second line in another water half of the time, of those its player knows', () => {
+    const at = (area: string, habitat: string) => (id: string) =>
+      CONTENT.fish.find((fish) => fish.id === id)?.area === area &&
+      CONTENT.secrets[id]?.habitats.includes(habitat);
+    const [here, there] = [at('lanternquay', 'harbour'), at('lanternquay', 'rocks')];
+    const all = CONTENT.fish.map(({ id }) => id);
+    const progress = { xp: 5_000_000, book: caught(all, 200), rodId: 'two-waters-rod' };
+    const others = () => ['rocks'];
+    let [away, count] = [0, 0];
+    for (let seed = 0; seed < 120; seed++) {
+      const got = landed(seed, { progress, others });
+      if (!got) continue;
+      count++;
+      if (!here(got.fish.fishId)) {
+        away++;
+        expect(there(got.fish.fishId)).toBe(true);
+      }
+      // What it was cast into is what a quest is told.
+      expect(got.change.water?.habitat).toBe('harbour');
+    }
+    expect(away).toBeGreaterThan(count * 0.1);
+    // Nothing out of the rocks was ever theirs, so the line has nothing to say of them.
+    const book = caught(
+      all.filter((id) => here(id) || !there(id)),
+      200,
+    );
+    for (let seed = 0; seed < 60; seed++) {
+      const got = landed(seed, { progress: { ...progress, book }, others });
+      if (got) expect(here(got.fish.fishId)).toBe(true);
+    }
+  });
+
+  it('counts a clean catch twice on the bare hook', () => {
+    const { working } = world(7, () => HARBOUR, {
+      progress: { xp: 0, book: [], rodId: 'any-old-rod' },
+      lent: () => 'bare-hook-rod',
+    }).host;
+    expect(working.gives?.mastery).toBe(2);
+  });
+
   it('lands the very same fish once more on a rod that says it again, where both fit', () => {
     const progress = {
       xp: 5_000_000,

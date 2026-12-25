@@ -1800,6 +1800,7 @@ async function landFish(
   by: 'rod' | 'trap' | 'net' | 'bird',
 ): Promise<void> {
   const onLine = by === 'rod';
+  const { counts = 1 } = fish;
   await tx.insert(items).values({
     id: itemId,
     playerId,
@@ -1818,7 +1819,7 @@ async function landFish(
     .values({
       playerId,
       fishId: fish.fishId,
-      catches: 1,
+      catches: counts,
       heaviestGrams: fish.grams,
       lineGrams: onLine ? fish.grams : 0,
       giant: fish.size === 'giant',
@@ -1831,7 +1832,7 @@ async function landFish(
     .onConflictDoUpdate({
       target: [speciesProgress.playerId, speciesProgress.fishId],
       set: {
-        catches: sql`${speciesProgress.catches} + 1`,
+        catches: sql`${speciesProgress.catches} + ${counts}::int`,
         heaviestGrams: sql`greatest(${speciesProgress.heaviestGrams}, ${fish.grams})`,
         ...(onLine && {
           lineGrams: sql`greatest(${speciesProgress.lineGrams}, ${fish.grams})`,
@@ -1850,7 +1851,8 @@ async function landFish(
     .returning({ catches: speciesProgress.catches });
   // A species new to the book, or at a new tier: the book stands higher on its board.
   const catches = record?.catches ?? 0;
-  if (catches === 1 || BOOK.mastery.includes(catches)) {
+  const reached = BOOK.mastery.some((tier) => tier > catches - counts && tier <= catches);
+  if (catches === counts || reached) {
     await standBook(tx, BOOK.mastery, playerId);
   }
   await tx

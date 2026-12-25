@@ -53,7 +53,7 @@ export class LongCold {
         const steps = now < before ? Math.min(kept.turns, Math.ceil(now / chill.seconds)) : turns;
         if (steps === kept.turns) continue;
         this.rods.keep(seat.id, rod.id, { ...kept, turns: steps });
-        if (seat.host.rodInHand.id === rod.id) seat.host.showKept();
+        if (seat.host.working.id === rod.id) seat.host.showKept();
       }
     }
   }

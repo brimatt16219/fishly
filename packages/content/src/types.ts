@@ -598,10 +598,10 @@ export type Earn =
   | { by: 'quest'; quest: string }
   /** So many fish brought to somebody who asks for them (`REQUESTS`). */
   | { by: 'asked'; person: string; count: number }
-  /** So many fish brought to all of those people together. */
-  | { by: 'requests'; count: number }
+  /** So many fish brought to all of those people together, by somebody of this level. */
+  | { by: 'requests'; count: number; level: number }
   /** So many rods owned, the first among them. */
-  | { by: 'rods'; rods: number }
+  | { by: 'rods'; rods: number; level: number }
   /** From a guild: bought from the clerk, a gift or a trophy. `thing` is its own id. Nothing gives it by itself. */
   | { by: 'guild'; thing: string }
   /** Comes only with a letter from the maker of the game (`pnpm post`). `thing` is its own id. */

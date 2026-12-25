@@ -537,6 +537,11 @@ export class Quests {
   }
 
   /** How many fish each person has had, for what comes after so many. */
+  /** Every fish that somebody would like of them, by id. */
+  get wanted(): string[] {
+    return [...this.requests.values()].flatMap(({ wants }) => wants);
+  }
+
   get broughtTo(): { person: string; done: number }[] {
     return [...this.requests.values()].map(({ person, done }) => ({ person, done }));
   }

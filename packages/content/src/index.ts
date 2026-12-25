@@ -316,10 +316,9 @@ export {
 } from './reelBars.ts';
 export type * from './ring.ts';
 export { RING } from './ring.ts';
-export { ROD_PAINTS, type RodPaint } from './rodPaints.ts';
 export { ROD_JOBS, type RodJob, type RodJobs } from './rodJobs.ts';
+export { ROD_PAINTS, type RodPaint } from './rodPaints.ts';
 export { RODS } from './rods.ts';
-export { MARK_PICTURES, type MarkPicture, TACKLE, type TackleRules } from './tackle.ts';
 export { ROUND } from './round.ts';
 export { RULES } from './rules.ts';
 export { OFF_CHART, ROOM_BELOW, SEA } from './sea.ts';
@@ -339,6 +338,7 @@ export { STRAYS, type StrayKind, type StrayRules, type StrayWeather } from './st
 export { SWELTER } from './swelter.ts';
 export { SWELTER_RAIN } from './swelterRain.ts';
 export type * from './swelterTypes.ts';
+export { MARK_PICTURES, type MarkPicture, TACKLE, type TackleRules } from './tackle.ts';
 export type * from './talkTypes.ts';
 export { NUMBERS, POSES } from './talkTypes.ts';
 export { TEMPLE } from './temple.ts';

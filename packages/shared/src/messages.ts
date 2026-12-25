@@ -45,6 +45,8 @@ export interface CaughtFish extends FishVariant {
   pageDone?: true;
   /** The mastery tier of its species, when this catch raised it. */
   tier?: number;
+  /** How many catches it counts as towards mastery, if more than one. */
+  counts?: number;
   /** Landed at once, with no fight, by a player who has mastered the species. */
   quick?: true;
   /** Coins of gold that were stuck to it, out of lava, or that it had swallowed, out of the pool of Undersold. They are the player's at once, apart from its price. */
@@ -206,6 +208,8 @@ export const ROOM = {
   net: 'net',
   /** Browser to room: a RodRequest. Room to browser: a RodMessage. */
   rods: 'rods',
+  /** Browser to room: a TackleRequest. Room to browser: a TackleMessage. */
+  tackle: 'tackle',
   /** Browser to room: a BirdRequest, for the diving bird. Room to browser: a BirdMessage. */
   bird: 'bird',
   /** Browser to room: a PetRequest, for the animals won by kindness. Room to browser: a PetMessage. */

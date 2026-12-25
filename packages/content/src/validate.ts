@@ -566,8 +566,10 @@ function checkEarn(entry: Entry, earn: Earn, content: Content): void {
       break;
     case 'requests':
       entry.whole('earn.count', earn.count, 1, 1000);
+      entry.whole('earn.level', earn.level, 1, content.levels.cap);
       break;
     case 'rods':
+      entry.whole('earn.level', earn.level, 1, content.levels.cap);
       entry.whole('earn.rods', earn.rods, 2, content.rods.length - 1);
       break;
     case 'homes':

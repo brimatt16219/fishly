@@ -19,6 +19,7 @@ export interface RolledWeight {
  *
  * `giants` is how many times likelier the weather and the gear make a Giant. With
  * `heavier` over 1 more of them come near the top of their size, and none goes past it.
+ * `tinies` is the same for the Tiny ones.
  */
 export function rollWeight(
   species: FishSpecies,
@@ -27,12 +28,13 @@ export function rollWeight(
   weightRoll: number,
   giants = 1,
   heavier = 1,
+  tinies = 1,
 ): RolledWeight {
   const { min, max } = species.weight;
   const { skew, tinyChance, tinyLeast, giantChance, giantMost } = rules.weight;
   let kilograms: number;
   let size: FishSize;
-  if (sizeRoll < tinyChance) {
+  if (sizeRoll < tinyChance * tinies) {
     size = 'tiny';
     kilograms = min * (tinyLeast + (1 - tinyLeast) * weightRoll);
   } else if (sizeRoll >= 1 - giantChance * giants) {

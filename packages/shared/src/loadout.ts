@@ -116,6 +116,8 @@ export interface Deeds {
   guild?: readonly string[];
   /** How many fish they have brought to people who ask for them. */
   brought?: readonly { person: string; done: number }[];
+  /** How many rods they own, the first among them. */
+  rods?: number;
   /** Points earned for guilds, over all months. */
   guildPoints?: number;
   /** Bosses beaten: how often, and whether ever nearly unhurt. */
@@ -224,6 +226,14 @@ export function earnProgress(
         deeds.brought?.find(({ person }) => person === earn.person)?.done ?? 0,
         earn.count,
       );
+    // One short of it until the level is there too.
+    case 'requests':
+    case 'rods': {
+      const brought = deeds.brought?.reduce((sum, { done }) => sum + done, 0) ?? 0;
+      const [have, need] =
+        earn.by === 'rods' ? [deeds.rods ?? 1, earn.rods] : [brought, earn.count];
+      return out((deeds.level ?? 1) < earn.level ? Math.min(have, need - 1) : have, need);
+    }
     case 'guild':
     case 'post':
       return out(deeds.guild?.includes(earn.thing) ? 1 : 0, 1);

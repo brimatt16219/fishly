@@ -24,6 +24,8 @@ export interface Worn {
   pet?: GearGives;
   /** What the rod remembers. Nothing, if left out. */
   kept?: RodKept;
+  /** How many rings are on a rod that has them (`tackle.ts`). */
+  rings?: number;
 }
 
 /** What a bait is for, for a rod whose gift follows it. A coat of its own comes before any stat, and its best stat before the rest. */
@@ -83,6 +85,13 @@ export interface Gear {
   baitKept: number;
   baitStronger: number;
   parts: number;
+  /** Times as many Tiny ones, and as many of the fish that somebody asked for. */
+  tinies: number;
+  asked: number;
+  /** Times a clean catch counts towards mastery. */
+  mastery: number;
+  company: GearGives['company'];
+  waters: GearGives['waters'];
   outOfHours: number;
   /** What a shoal multiplies the wait by, in place of its own. */
   shoal: number | undefined;
@@ -184,6 +193,14 @@ export function gearOf(worn: Worn, at: Moment): Gear {
     if (gives.when && counts(gives, at)) more.push(gives.when.stats);
     const mood = gives.byWeather?.[at.sky.id];
     if (mood) more.push(mood);
+    if (gives.rings) {
+      const { each } = gives.rings;
+      more.push(
+        Object.fromEntries(
+          Object.entries(each).map(([stat, by]) => [stat, by * (worn.rings ?? 0)]),
+        ),
+      );
+    }
     if (gives.sprouts) {
       more.push({ lure: gives.sprouts.lure * leavesOn(gives.sprouts, kept) });
     }
@@ -224,7 +241,10 @@ export function gearOf(worn: Worn, at: Moment): Gear {
   return {
     stats: {
       ...loadoutStats(rod.stats, loadout, at.time, at.sky, at.area, more),
-      strength: rod.stats.strength * times(all, (gives) => gives.strength),
+      strength:
+        rod.stats.strength *
+        times(all, (gives) => gives.strength) *
+        times(all, ({ rings }) => rings && rings.strength ** (worn.rings ?? 0)),
     },
     // What a bait adds to the coats grows with it too: twice as often becomes 2.25 times.
     coatBoost: Math.min(
@@ -236,6 +256,10 @@ export function gearOf(worn: Worn, at: Moment): Gear {
     coats: [
       ...own('bait', bait?.coat && { ...bait.coat, chance: bait.coat.chance * stronger }),
       ...own('rod', rod.coat),
+      // Every pipe of it sounds, and whatever comes up next has heard them.
+      ...all.flatMap(({ chord }) =>
+        chord && (kept?.turns ?? 0) >= chord.every ? own('rod', { id: chord.coat, chance: 1 }) : [],
+      ),
       ...all.flatMap(({ home }) =>
         home?.area === at.area ? own('rod', { id: home.coat, chance: home.chance }) : [],
       ),
@@ -264,6 +288,11 @@ export function gearOf(worn: Worn, at: Moment): Gear {
       MOST_GEAR.parts,
       times(all, (gives) => gives.parts),
     ),
+    tinies: times(all, (gives) => gives.tinies),
+    asked: times(all, (gives) => gives.asked),
+    mastery: Math.max(1, ...all.map((gives) => gives.mastery ?? 1)),
+    company: all.find((gives) => gives.company)?.company,
+    waters: all.find((gives) => gives.waters)?.waters,
     outOfHours: times(all, (gives) => gives.outOfHours),
     shoal: shoals.length > 0 ? Math.min(...shoals) : undefined,
     stir: Math.min(

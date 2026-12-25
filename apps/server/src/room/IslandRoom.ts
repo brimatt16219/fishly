@@ -252,6 +252,7 @@ import { CHOIR_TICK_MS, Choir } from './Choir.ts';
 import { COUNT_MS, Counts } from './Counts.ts';
 import { Crews, crewDeeds } from './Crews.ts';
 import { Cups } from './Cups.ts';
+import { companyAt, watersNear } from './company.ts';
 import { Deep } from './Deep.ts';
 import { Dreams } from './Dreams.ts';
 import { Bed, Ember } from './Ember.ts';
@@ -312,6 +313,7 @@ import { Sleeper } from './Sleeper.ts';
 import { SnuffedLight } from './SnuffedLight.ts';
 import { Stopclock } from './Stopclock.ts';
 import { Storm } from './Storm.ts';
+import { Tackle } from './Tackle.ts';
 import { Temple } from './Temple.ts';
 import { Trades } from './Trades.ts';
 import { type SavedTrap, Traps } from './Traps.ts';
@@ -736,6 +738,11 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private readonly stopclock = new Stopclock(this.around);
   private readonly weighhouse = new Weighhouse(this.around);
   private readonly rodWorks = new RodWorks(this.around, seconds);
+  private readonly tackle = new Tackle(this.around, {
+    saveGear: (seat) => this.saveGear(seat),
+    sendBag: (seat) => this.sendBag(seat),
+    sendBook: (seat) => this.sendBook(seat),
+  });
   /** The jugs of Swelter, and what they have made of its Basin. */
   private readonly jugs = new Jugs(this.around, {
     now: seconds,
@@ -1241,6 +1248,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       const seat = this.seats.get(client.sessionId);
       if (seat) this.rodWorks.receive(seat, message);
     });
+    this.onMessage(ROOM.tackle, (client, message: unknown) => {
+      const seat = this.seats.get(client.sessionId);
+      if (seat) this.tackle.receive(seat, message);
+    });
     this.onMessage(ROOM.pour, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
       if (seat) this.jugs.receive(seat, message);
@@ -1487,6 +1498,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     player.glow = altar.shownOn(player.rod);
     const watch = new Watch(saved?.social.watch);
     this.rodWorks.bring(id, saved?.quests);
+    this.tackle.bring(id, saved?.quests);
+    player.gilt = this.tackle.isGilded(id, player.rod);
     const host = new FishingHost({
       content: islandSettings.content,
       send: (message: ServerMessage) => {
@@ -1590,6 +1603,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           whole.wait = Math.min(whole.wait ?? 1, lying.wait);
           if (lying.coat) whole.gift = lying.coat;
         }
+        const merry = whole.hunt ? 1 : companyAt(this.seats.values(), id);
+        if (merry < 1) whole.wait = (whole.wait ?? 1) * merry;
         const blown = this.ledges.water(this.seats.get(id), whole);
         return { ...blown, ...this.passerFor(id, blown, x, z), ...this.aboutFor(blown, x, z) };
       },
@@ -1631,6 +1646,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       enchants: (rodId) => altar.on(rodId),
       kept: (rodId) => this.rodWorks.of(id, rodId),
       keep: (rodId, kept) => this.rodWorks.keep(id, rodId, kept),
+      lent: () => this.tackle.lent(id),
+      asked: () => this.seats.get(id)?.quests.wanted ?? [],
+      others: ({ x, z }, water, metres) => watersNear(this.walk, { x, z }, water, metres),
       leave: (rodId, leaves, spot) => {
         // Not in a dream, which is one player's, nor in what sails or walks away from under it.
         const pool = this.walk.poolAt(spot.x, spot.z);
@@ -1714,6 +1732,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.stopclock.arrived(seat, saved?.quests);
     this.weighhouse.arrived(seat, saved?.quests);
     this.rodWorks.arrived(seat);
+    this.tackle.arrived(seat);
     this.hunts.arrived(seat);
     this.cups.arrived(seat, saved?.quests);
     this.homes.arrived(seat, saved?.quests);
@@ -1994,6 +2013,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       if (player) {
         player.rod = change.rodId;
         player.glow = seat.altar.shownOn(change.rodId);
+        player.gilt = this.tackle.isGilded(id, change.rodId);
       }
       this.write(seat, (store, who) => store.setRod(who, change.rodId));
       // The odds the book shows are for the rod in hand.
@@ -2323,6 +2343,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.stopclock.left(seat);
       this.weighhouse.left(seat);
       this.rodWorks.gone(seat);
+      this.tackle.gone(seat);
       this.hunts.left(seat);
       this.night.left(seat, seconds());
       this.cups.left(seat);
@@ -6001,6 +6022,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private gotAway(id: string): void {
     const seat = this.seats.get(id);
     if (!seat) return;
+    this.tackle.lost(seat);
     const record = seat.quests.gotAway();
     this.write(seat, (store, who) => store.setQuest(who, record));
     // Somebody has been watching, and means well.
@@ -6264,6 +6286,11 @@ export class IslandRoom extends Room<{ state: IslandState }> {
             const lava = liquidOf(islandSettings.content.areas, water) === 'lava';
             this.weekly(seat, { on: 'landed', fish: one, water, shoal, baited, lava });
           }
+          if (water) {
+            const lava = liquidOf(islandSettings.content.areas, water) === 'lava';
+            const both = [fish, ...(fish.second ? [fish.second] : [])];
+            this.tackle.landed(seat, water.rod, both, { ...water, lava });
+          }
           const { cups } = islandSettings.content;
           if (water) this.caves.landed(seat, water);
           if (water?.area === cups.area && water.habitat === cups.habitat) {
@@ -6278,10 +6305,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           if (found.length > 0) this.weekly(seat, { on: 'part', count: found.length });
           if (water) {
             this.bosses.caught(id, water.area, seconds());
-            const inHand = islandSettings.content.rods.find(
-              (rod) => rod.id === this.state.players.get(id)?.rod,
-            );
-            const keeps = inHand?.gives?.keepsHole === true;
+            const keeps = seat.host.working.gives?.keepsHole === true;
             this.reach.landed(seat, water.area, seconds(), keeps);
             this.hunts.caught(seat, water.area);
           }

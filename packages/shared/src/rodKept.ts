@@ -48,8 +48,9 @@ export const remembers = ({
   chill,
   cup,
   seventh,
+  chord,
 }: GearGives = {}): boolean =>
-  [hearts, falls, grows, helper, leaves, sprouts, chill, cup, seventh].some(
+  [hearts, falls, grows, helper, leaves, sprouts, chill, cup, seventh, chord].some(
     (one) => one !== undefined,
   );
 
@@ -81,6 +82,11 @@ export function keptAfterCatch(
   // This one counts whatever is landed, and begins again after its last.
   if (gives.seventh) {
     const turns = isSeventh(gives, kept) ? 0 : kept.turns + 1;
+    return { kept: { ...kept, hearts: saved, falls: 0, turns }, due: false };
+  }
+  // The fish that comes after the last voice has the whole chord, and it begins anew.
+  if (gives.chord) {
+    const turns = kept.turns >= gives.chord.every ? 0 : kept.turns + (clean ? 1 : 0);
     return { kept: { ...kept, hearts: saved, falls: 0, turns }, due: false };
   }
   const turns = every === undefined ? 0 : Math.min(every, kept.turns + (clean ? 1 : 0));

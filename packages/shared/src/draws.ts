@@ -18,7 +18,7 @@ const HOME: AreaId = 'lanternquay';
  * Server only.
  */
 export function darkShapes(content: Content, caught: (fishId: string) => boolean): DarkShapes {
-  const { fish, secrets } = content;
+  const { baits, fish, secrets } = content;
   const known = new Set<AreaId>([
     HOME,
     ...fish.filter(({ id }) => caught(id)).map(({ area }) => area),
@@ -27,7 +27,8 @@ export function darkShapes(content: Content, caught: (fishId: string) => boolean
   for (const species of fish) {
     const { id, area, rarity } = species;
     if (caught(id) || !known.has(area) || isWonder(rarity)) continue;
-    for (const bait of secrets[id]?.prefers.bait ?? []) {
+    const families = baits.filter(({ kin }) => kin === outlineOf(species)).map((bait) => bait.id);
+    for (const bait of [...(secrets[id]?.prefers.bait ?? []), ...families]) {
       const areas = shapes[bait] ?? {};
       shapes[bait] = areas;
       areas[area] = [...(areas[area] ?? []), outlineOf(species)].sort();

@@ -964,6 +964,32 @@ export {
 } from './stopclock.ts';
 export * from './storm.ts';
 export { strayAt, strayOver } from './strays.ts';
+export {
+  allDone,
+  borrowing,
+  type ChartMark,
+  type Drawer,
+  isLendable,
+  JOBS_RECORD,
+  type JobsDone,
+  jobsAfter,
+  type LandedOn,
+  noTackle,
+  openAt,
+  readJobs,
+  readTackle,
+  readTackleRequest,
+  ringsOn,
+  suitsJob,
+  TACKLE_RECORD,
+  type Tackle,
+  type TackleMessage,
+  type TackleProblem,
+  type TackleRequest,
+  type TackleView,
+  writeJobs,
+  writeTackle,
+} from './tackle.ts';
 export * from './temple.ts';
 export { DAY_PARTS, hoursIn, timeOfDay } from './time.ts';
 export { masterTitle, titleEarned, titleWords } from './titles.ts';
