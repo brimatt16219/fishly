@@ -45,6 +45,9 @@ const TABS: readonly Tab[] = [
   { id: 'extras', title: 'Extras', parts: ['glasses', 'glassesColor', 'ears', 'earsColor'] },
   { id: 'neck', title: 'Neck', parts: ['neck', 'neckColor', 'hands', 'handsColor'] },
   { id: 'back', title: 'Back', parts: ['back', 'backColor'] },
+  { id: 'costume', title: 'Costume', parts: ['costume', 'costumeColor'] },
+  { id: 'lamp', title: 'Lamp', parts: ['lamp', 'lampColor'] },
+  { id: 'over', title: 'Overhead', parts: ['over', 'overColor'] },
 ];
 
 const LABELS: Record<LookPart, string> = {
@@ -76,6 +79,12 @@ const LABELS: Record<LookPart, string> = {
   handsColor: 'Colour of what is on them',
   back: 'On your back',
   backColor: 'Colour',
+  costume: 'Costume',
+  costumeColor: 'Colour',
+  lamp: 'At your belt',
+  lampColor: 'Colour',
+  over: 'Over your head',
+  overColor: 'Colour',
 };
 
 /** Someone with nothing earned and nothing owed. */
@@ -111,6 +120,10 @@ export interface LookMakerOptions {
    * panel stays open.
    */
   submit: (look: CharacterLook) => Promise<string | undefined>;
+  /** Buys something the wardrobe sells. Gives a problem to show if it was not sold. */
+  buy?: (thing: string) => Promise<string | undefined>;
+  /** What the player has to spend. */
+  coins?: () => number;
   /** The panel has closed, whichever way. */
   closed?: () => void;
   /** The wardrobe was left without changing anything. */
@@ -300,6 +313,8 @@ export class LookMaker extends GameWindow {
       }
     });
     done.disabled = borrowed.length > 0;
+    const ware = this.forSale(here?.parts ?? []);
+    if (ware) foot.push(this.buyButton(ware));
     this.put({
       title: here?.title ?? '',
       of: this.mode === 'create' ? 'Your character' : 'Wardrobe',
@@ -313,16 +328,47 @@ export class LookMaker extends GameWindow {
     });
   }
 
+  /** What is on and not theirs, and is sold right here: the part last pressed, or any on the page. */
+  private forSale(parts: readonly LookPart[]): { thing: string; price: number } | undefined {
+    const earn = this.wantedOn(parts);
+    return earn?.by === 'wardrobe' && this.options.buy ? earn : undefined;
+  }
+
+  private buyButton({ thing, price }: { thing: string; price: number }): HTMLButtonElement {
+    const button = this.button(`Buy for ${price.toLocaleString('en-GB')}`, () => {
+      if (this.busy) return;
+      this.busy = true;
+      button.disabled = true;
+      void this.options.buy?.(thing).then((problem) => {
+        this.busy = false;
+        this.problem = problem ?? '';
+        if (!this.element.hidden) this.render();
+      });
+    });
+    button.disabled = this.busy || (this.options.coins?.() ?? price) < price;
+    return button;
+  }
+
   /** What a style that is on and not earned asks for: that of the part last pressed, or of any on the page. */
   private toEarn(parts: readonly LookPart[]): string | undefined {
-    const on = this.borrowed.filter((part) => parts.includes(part));
-    const part = on.find((one) => one === this.told) ?? on[0];
-    const style = part && this.looks.styles[part].find(({ id }) => id === this.look[part]);
-    const earn = this.wanting(style);
+    const earn = this.wantedOn(parts);
     if (!earn) return undefined;
+    if (earn.by === 'wardrobe') {
+      const short = earn.price - (this.options.coins?.() ?? earn.price);
+      const price = `It is sold here for ${earn.price.toLocaleString('en-GB')} coins`;
+      return short > 0
+        ? `${price}: ${short.toLocaleString('en-GB')} more than you have.`
+        : `${price}, for good.`;
+    }
     const { have, need } = this.standing.progress(earn);
     const far = need > 1 ? ` (${have.toLocaleString('en-GB')} so far)` : '';
     return `To earn it: ${lowerFirst(earnWords(earn))}${far}.`;
+  }
+
+  private wantedOn(parts: readonly LookPart[]): Earn | undefined {
+    const on = this.borrowed.filter((part) => parts.includes(part));
+    const part = on.find((one) => one === this.told) ?? on[0];
+    return this.wanting(part && this.looks.styles[part].find(({ id }) => id === this.look[part]));
   }
 
   private drawConfirm(tabs: HTMLElement[]): void {
@@ -391,6 +437,11 @@ export class LookMaker extends GameWindow {
       const look = { ...this.look, [part]: id };
       // Hair is seen without the hat that would hide it.
       if (part === 'hairStyle') look.hat = 'none';
+      // Nor are clothes seen under a costume, or a face under a mask.
+      if (part !== 'costume' && part !== 'over' && part !== 'lamp') look.costume = 'none';
+      if (part === 'face' || part === 'beard' || part === 'glasses' || part === 'ears') {
+        look.hat = 'none';
+      }
       const far = earn && this.standing.progress(earn);
       const isLocked = far !== undefined && far.have < far.need;
       return {

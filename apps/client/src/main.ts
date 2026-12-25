@@ -187,6 +187,7 @@ import {
   unlocksReached,
   variantOf,
   WalkMap,
+  type WardrobeProblem,
   WOULD_BURN,
   weatherKind,
   winchOf,
@@ -1777,6 +1778,7 @@ async function start(): Promise<void> {
   let noticeUntil = 0;
   /** Time since the lamp lights last moved to the lanterns nearest the player. */
   let lampClock = 1;
+  const wornLampAt = new THREE.Vector3();
 
   // --- Quality level ---
   // The player's own choice wins; without one the device picks, and frames
@@ -2632,6 +2634,8 @@ async function start(): Promise<void> {
     },
     submit: (chosen) => submitLook(chosen),
     matters: (part, shown) => matters(part, shown, models),
+    buy: (thing) => buyClothes(thing),
+    coins: () => bagPanel.view?.coins ?? 0,
     cancel: () => character.setLook(look),
     closed: () => {
       rig.turn(-dressSteps);
@@ -2645,6 +2649,28 @@ async function start(): Promise<void> {
     'not-a-look': 'That look is not one the game has.',
     unearned: 'You have not earned something you have on.',
   };
+  const WARE_PROBLEMS: Record<WardrobeProblem, string> = {
+    away: 'Stand by the wardrobe to buy that.',
+    coins: 'You do not have the coins for that.',
+    owned: 'That is yours already.',
+    unknown: 'The wardrobe does not sell that.',
+    trading: 'Finish your trade first.',
+  };
+  let answerWare: ((problem: string | undefined) => void) | undefined;
+  const buyClothes = (thing: string): Promise<string | undefined> =>
+    new Promise((resolve) => {
+      const done = (problem: string | undefined): void => {
+        window.clearTimeout(timeout);
+        answerWare = undefined;
+        resolve(problem);
+      };
+      const timeout = window.setTimeout(
+        () => done('The game server did not answer. Try again.'),
+        5000,
+      );
+      answerWare = done;
+      link.buyClothes(thing);
+    });
   const openWardrobe = (): void => {
     dressTurn = 0;
     const [wardrobe] = LOOKS.wardrobes;
@@ -5763,6 +5789,10 @@ async function start(): Promise<void> {
       if (!lookMaker.isOpen) character.setLook(look);
     },
     lookAnswered: (answer) => answerLook?.(answer),
+    wardrobe: (answer) => {
+      if (answer.type === 'bought') sound.play('coin');
+      answerWare?.(answer.type === 'bought' ? undefined : WARE_PROBLEMS[answer.problem]);
+    },
     chat: (message) => chatPanel.receive(message),
     guide: (message) => guideStepped(message.step),
     quest: (message) => questNews(message),
@@ -8536,7 +8566,10 @@ async function start(): Promise<void> {
       lightNearest({ ...lamps, spots: hold.spots }, rig.focus.x, rig.focus.z);
     }
     // So are those of the Cuttings, and of the Ink.
-    const byHand = caves?.carriesLight ? caves.lamps : (ink?.lamps ?? []);
+    // So is a lamp worn at the belt. It takes one of the lights there are, and adds none.
+    const worn = indoors || hold?.group.visible ? undefined : character.lampAt(wornLampAt);
+    const carried = caves?.carriesLight ? caves.lamps : (ink?.lamps ?? []);
+    const byHand = worn ? [...carried, worn] : carried;
     const [ownLamp] = byHand;
     if (ownLamp) {
       lightNearest({ ...lamps, spots: [...byHand, ...lamps.spots] }, ownLamp.x, ownLamp.z);

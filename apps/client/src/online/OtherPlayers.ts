@@ -536,7 +536,9 @@ class Other {
   /** Where the name goes on the screen, and what is said of a fish held up. */
   label(): { at: THREE.Vector3; held: string; fishId: string | undefined } {
     const at = this.character.bodyAt(this.head);
-    at.y += this.held?.left !== undefined ? SHOWN_NAME_HEIGHT : NAME_HEIGHT;
+    // A mask or a pie over the head never covers whose head it is.
+    const name = Math.max(NAME_HEIGHT, this.character.overTop);
+    at.y += this.held?.left !== undefined ? SHOWN_NAME_HEIGHT : name;
     if (this.character.isSitting) at.y -= SITTING_LOWER;
     const up = this.held?.left === undefined ? undefined : this.held;
     return { at, held: up?.words ?? '', fishId: up?.shown.fishId };

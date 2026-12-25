@@ -62,6 +62,9 @@ const VIEWS: Record<LookStylePart, View> = {
   bottomStyle: { y: 0.5, metres: 1.05, shows: [...TRUNK, ...LEGS] },
   shoeStyle: { y: 0.16, metres: 0.6, shows: LEGS },
   hands: { y: 0.85, metres: 0.85, shows: [...TRUNK, ...LEGS] },
+  costume: { y: 1.15, metres: 2.3, shows: [...HEAD, ...TRUNK, ...LEGS, 'costume', 'costumeColor'] },
+  lamp: { y: 0.62, metres: 0.62, shows: [...TRUNK, ...LEGS, 'costume', 'lamp', 'lampColor'] },
+  over: { y: 1.95, metres: 1.2, shows: [...HEAD, 'costume', 'over', 'overColor'] },
   back: { y: 1.15, metres: 1.3, isBehind: true, shows: [...HEAD, ...TRUNK, ...LEGS] },
 };
 
