@@ -2565,7 +2565,7 @@ One sharp takes 5.3 minutes, one careless 5.7, five steady and twenty mixed 5.4,
 | The Long Drink      | all landed, 2.6 / 2.6 / 3.0  | 3.6 min             | 2.8 min | none                                  |
 | The Walking Light   | all landed, 1.2              | 1.5 min             | 2.5 min | none                                  |
 | The Stray Point     | all landed, 1.9 / 1.9 / 2.0  | 2.3 min             | 2.0 min | 0.0 / 0.2 / 0.7 alone, 0.5 for twenty |
-| The Empty Robes     | ROBES1 |
+| The Empty Robes     | all landed, 0.5 / 0.5 / 0.7  | 0.7 min             | 0.6 min, 92% landed | none                                  |
 | Old Douse           | all landed, 1.2 / 1.2 / 1.3  | 1.4 min             | 1.2 min | none                                  |
 | The Odd Guest       | all landed, 0.4              | 0.4 min             | 0.4 min | none                                  |
 | The Stairgoer       | all landed, 1.9 / 2.0 / 2.2  | 2.4 min             | 2.0 min | none                                  |
@@ -2582,7 +2582,7 @@ One sharp takes 5.3 minutes, one careless 5.7, five steady and twenty mixed 5.4,
 | The Long Drink      | 5,818                     | 12                 | 3,360          | 11            |
 | The Walking Light   | 5,022                     | 10                 | 2,940 or 4,410 | 12            |
 | The Stray Point     | 9,939                     | 14                 | 4,800          | 12            |
-| The Empty Robes     | ROBES2 |
+| The Empty Robes     | 11,872                    | 12                 | 5,100 or 7,650 | 12            |
 | Old Douse           | 405                       | 12                 | 480            | 9             |
 | The Odd Guest       | 524                       | 11                 | 390 or 585     | 7             |
 | The Stairgoer       | 933                       | 12                 | 840            | 9             |
