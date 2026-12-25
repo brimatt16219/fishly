@@ -6,6 +6,7 @@ import {
   ITHMERE,
   LOOKS,
   ORROWEN,
+  STILL_ON_LINE,
   WEATHERBACK,
   WORLD_RULES,
 } from '@fishly/content';
@@ -64,6 +65,7 @@ const QUICK = {
     },
     WEATHERBACK,
     CLAMORNE,
+    STILL_ON_LINE,
   ],
   bossSecrets: {
     ...CONTENT.bossSecrets,

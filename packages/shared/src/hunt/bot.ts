@@ -4,6 +4,7 @@ import { type LineAttack, startLine, stepLine } from '../boss/line.ts';
 import type { Random } from '../random.ts';
 import type { HuntRequest } from './messages.ts';
 import type { HuntEvent } from './run.ts';
+import { depthOut } from './things/depths.ts';
 import { untilRing } from './things/meetings.ts';
 import { type HuntMood, holdsLines } from './things/thing.ts';
 
@@ -96,6 +97,8 @@ export class HuntBot {
       away: number;
       reaches: boolean;
       turn?: boolean;
+      /** What the room says is ruled out, for the one that lies at a depth. */
+      taken?: readonly number[];
     },
   ): HuntRequest[] {
     if (at.mood !== this.mood) {
@@ -115,7 +118,13 @@ export class HuntBot {
     if (open && this.canHold && at.reaches) {
       if (now < this.castAt || this.path.length === 0) return [];
       this.castAt = now + 1.5;
-      return [{ type: 'cast' }];
+      const { thing } = this.hunt;
+      if (thing.kind !== 'depths') return [{ type: 'cast' }];
+      // The middle one of those that are left, and as long as a line takes to go down there.
+      const left = thing.marks.map((_, i) => i).filter((i) => !at.taken?.includes(i));
+      const mark = left[Math.floor(left.length / 2)] ?? 0;
+      this.castAt += (mark + 1) * thing.runs + this.random();
+      return [{ type: 'cast', out: depthOut(thing, (mark + 0.5) * thing.runs) }];
     }
     return this.work(now, at);
   }

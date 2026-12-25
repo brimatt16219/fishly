@@ -128,7 +128,7 @@ export abstract class BossShow {
   /** How far the camera has gone over from the player to the lair, 0 to 1. */
   protected lean = 0;
   private warned = new Set<number>();
-  private holding = false;
+  protected holding = false;
   protected down = false;
   protected readonly spot = new THREE.Vector3();
   private readonly overHeads: THREE.Vector3[] = [];
@@ -181,6 +181,14 @@ export abstract class BossShow {
   /** Whether a mark's landing is felt under every foot, in game pixels. */
   protected shakes(_mark: Mark): number {
     return 1;
+  }
+  /** What is said as it comes loose, or nothing. */
+  protected get looseWords(): string {
+    return this.told.loose;
+  }
+  /** Nobody is to be woken: nothing shakes and nothing flashes. */
+  protected get isQuiet(): boolean {
+    return false;
   }
   /** Whether the bar is drawn in the dark. */
   protected get isDark(): boolean {
@@ -440,13 +448,15 @@ export abstract class BossShow {
     this.turned(was, mood);
     const feel = hooks.feel();
     const shake = (pixels: number, seconds: number): void => {
-      if (!this.calm && this.inside) feel.shake(pixels, seconds);
+      if (!this.calm && this.inside && !this.isQuiet) feel.shake(pixels, seconds);
     };
     switch (mood) {
       case 'called': {
         hooks.play('bossCalled');
         const minutes = countWords(this.view?.left ?? boss.seconds.called);
-        hooks.announce('It wakes', boss.title, [`It comes up in ${minutes}, ${this.told.where}`]);
+        hooks.announce(this.isQuiet ? 'Something tugs' : 'It wakes', boss.title, [
+          `It comes up in ${minutes}, ${this.told.where}`,
+        ]);
         hooks.news(boss.news.called);
         this.saysWay();
         break;
@@ -461,14 +471,14 @@ export abstract class BossShow {
       case 'loose':
         hooks.playAt('bossLoose', x, z);
         shake(2, 0.35);
-        if (this.inside) hooks.say(this.told.loose, 2.5);
+        if (this.inside && this.looseWords) hooks.say(this.looseWords, 2.5);
         break;
       case 'shatter':
         hooks.playAt('bossShatter', x, z);
         shake(3, 0.5);
         if (this.inside) {
           feel.freeze(0.14);
-          if (!this.calm) feel.flash('light');
+          if (!this.calm && !this.isQuiet) feel.flash('light');
           setTimeout(() => hooks.play('bossFlame'), 900);
         }
         break;
@@ -477,7 +487,7 @@ export abstract class BossShow {
         shake(3, 0.6);
         if (this.inside) {
           feel.freeze(0.2);
-          if (!this.calm) feel.flash('light');
+          if (!this.calm && !this.isQuiet) feel.flash('light');
         }
         hooks.news(boss.news.beaten);
         break;

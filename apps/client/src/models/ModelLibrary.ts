@@ -131,6 +131,7 @@ const LATER_PACKS = [
   'orrowen',
   'weatherback',
   'clamorne',
+  'still-on-line',
   'hunts',
   'weather-gear',
   'pets',

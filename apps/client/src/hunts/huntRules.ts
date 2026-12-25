@@ -73,6 +73,9 @@ export function hasRuleWork(at: AtHand): boolean {
       return mood === 'sits' && away <= thing.cheers.near && sinceWork > thing.cheers.again;
     case 'guest':
       return at.stop === 'dozes' && mood === 'sleeps' && away <= thing.near && sinceWork > 1;
+    case 'depths':
+      // Once at each place that it comes to.
+      return mood === 'lies' && away <= thing.near && sinceWork > since;
     case 'lure': {
       if (away > thing.near) return false;
       if (mood === 'gapes') return sinceWork > thing.stays.again;
@@ -151,6 +154,13 @@ export function ruleWords(at: AtHand, isLight: boolean, canWork: boolean): strin
       if (canWork) return 'It naps. Say good day!';
       return mood === 'up' ? now : not;
     }
+    case 'depths': {
+      if (mood === 'sinks') return 'It sinks away, to another mark...';
+      const left = hunt.thing.marks.filter((_, i) => !taken.includes(i));
+      if (left.length === 1 && !isLight) return `It must be at ${left[0]?.name}!`;
+      if (isLight) return canWork ? 'Listen: it rules a mark out for all.' : 'It lies at a mark.';
+      return 'Hold, and let go at a mark.';
+    }
     case 'lure':
       if (mood === 'under') return 'It took fright. It will come up farther on.';
       if (mood === 'shuts') return 'Its mouth is shut.';
@@ -184,6 +194,8 @@ export function workedWords(
       return good ? undefined : 'The wick still smokes. A moment...';
     case 'climbs':
       return count === 1 ? 'It heard you, and holds on a little longer.' : undefined;
+    case 'depths':
+      return 'You hear where it is not.';
     case 'guest':
       return 'It wakes, and lifts its hat.';
     default:
@@ -203,5 +215,6 @@ export function pipsOf(
   if (thing.kind === 'lamps') return { won: taken.length, of: thing.lamps.length };
   if (thing.kind === 'climbs') return { won: count, of: way.corners.length };
   if (thing.kind === 'lure') return { won: count, of: thing.rings };
+  if (thing.kind === 'depths') return { won: taken.length, of: thing.marks.length - 1 };
   return { won: 0, of: 1 };
 }

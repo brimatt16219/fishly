@@ -8,6 +8,9 @@ export interface DeepGauge {
   mark: number;
   names: readonly string[];
   metres: number;
+  /** The mark that something is known to lie at, and those where nothing is. */
+  lies?: number;
+  not?: readonly number[];
 }
 
 /**

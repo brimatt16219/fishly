@@ -182,6 +182,7 @@ export const IslandState = schema(
     ray: t.ref(BossState),
     /** And Clamorne, in the Nave of the Sunken Choir. */
     crab: t.ref(BossState),
+    still: t.ref(BossState),
     /** The great fish about now, or on their way. A new one always has a new id. */
     hunts: t.map(HuntState),
   },

@@ -6,6 +6,7 @@ import { GUILDS } from './guilds.ts';
 import { HUNT_DECOR } from './huntGear.ts';
 import shapeData from './maps/aquariumHall.json' with { type: 'json' };
 import { ORROWEN_DECOR } from './orrowenGear.ts';
+import { STILL_DECOR } from './stillOnLineGear.ts';
 import type { AquariumRules, Decor, HallRoom, Tank } from './types.ts';
 import { UNDERSOLD_DECOR, UNDERSOLD_LIGHTS } from './undersoldGear.ts';
 import { WEATHERBACK_DECOR } from './weatherbackGear.ts';
@@ -421,6 +422,7 @@ export const AQUARIUM: AquariumRules = {
     ...ORROWEN_DECOR,
     ...WEATHERBACK_DECOR,
     ...CLAMORNE_DECOR,
+    ...STILL_DECOR,
     // --- Trophies: one for each statue in each finish. Won by the best guilds of a month ---
     ...TROPHIES,
     {

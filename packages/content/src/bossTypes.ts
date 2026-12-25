@@ -22,6 +22,8 @@ import type { AreaId, Behaviour, Corner } from './types.ts';
  *   loses grip.
  * - echo: for as long as it lasts the bar is pushed again by what the player
  *   pressed two seconds before. Whoever presses calmly hears little of it.
+ * - hush: everything goes slowly for a while, and each new press is heard and
+ *   loses a little grip. Whoever presses seldom and long is let be.
  */
 export const LINE_ATTACKS = [
   'whirl',
@@ -33,6 +35,7 @@ export const LINE_ATTACKS = [
   'gust',
   'charge',
   'echo',
+  'hush',
 ] as const;
 export type LineAttackKind = (typeof LINE_ATTACKS)[number];
 
@@ -64,16 +67,22 @@ export type LineAttackKind = (typeof LINE_ATTACKS)[number];
  *
  * - toll: a ring of sound that runs out over the floor from the bell. Whoever stands
  *   behind a pier as it goes by does not hear it.
+ *
+ * At the Bedside, where a circle again strikes only those who take part:
+ *
+ * - hush: an eye opens, and whoever walks before it has closed again is seen.
  */
 export const RING_MARKS = ['circle', 'lane', 'lunge', 'band', 'grasp', 'tail'] as const;
 export const ICE_MARKS = ['circle', 'burst', 'lane', 'lunge', 'plate'] as const;
 export const SEA_MARKS = ['circle', 'bolt', 'point', 'foam'] as const;
 export const NAVE_MARKS = ['circle', 'toll'] as const;
+export const BED_MARKS = ['circle', 'hush'] as const;
 export type RingMark = (typeof RING_MARKS)[number];
 export type IceMark = (typeof ICE_MARKS)[number];
 export type SeaMark = (typeof SEA_MARKS)[number];
 export type NaveMark = (typeof NAVE_MARKS)[number];
-export type MarkKind = RingMark | IceMark | SeaMark | NaveMark;
+export type BedMark = (typeof BED_MARKS)[number];
+export type MarkKind = RingMark | IceMark | SeaMark | NaveMark | BedMark;
 
 /** The reel bar of a boss fight. The page moves it by these the moment the player presses. */
 export interface BossLineRules {
@@ -109,6 +118,8 @@ export interface BossLineRules {
   charge?: { cost: number };
   /** Seconds until an echo comes back, and how hard it pushes, beside `push`. */
   echo?: { after: number; push: number };
+  /** In a hush the bar has this share of its speed and of its push, and each new press costs grip. */
+  hush?: { slow: number; cost: number };
   /** Seconds after a line has snapped before the next can be thrown. */
   recastSeconds: number;
 }
@@ -370,7 +381,65 @@ export interface NaveBoss extends BossBase {
   };
 }
 
-export type Boss = RingBoss | IceBoss | SeaBoss | NaveBoss;
+/**
+ * A fish on the line of somebody who has fallen asleep over it, landed for him by everybody
+ * at his bedside, and quietly. It hangs at one of the marks of his line and comes up through
+ * them; at last it lies beside the bed, and its hook is taken out. Spots are metres from the
+ * middle of the room.
+ */
+export interface BedBoss extends BossBase {
+  ground: 'bed';
+  arena: {
+    /** The middle of the Bedside, in the sea, and how high its floor lies. */
+    x: number;
+    z: number;
+    y: number;
+    /** The room it is in. */
+    room: string;
+    /** What belongs to the fight: so far to either side, and between these two along the bed. */
+    wide: number;
+    from: number;
+    to: number;
+    /** The water it lies in, and where it lies while it is on the line. */
+    pool: readonly Corner[];
+    lies: Corner;
+    /** Where somebody who was knocked out wakes, in the sea. */
+    wakes: readonly Corner[];
+    /** Metres from the middle within which all of it is told of. */
+    told: number;
+  };
+  marks: MarkSizes<BedMark>;
+  /** How long he breathes in, in each phase, and out, and for how long his eye is open. */
+  breath: { in: readonly number[]; out: number; looks: number };
+  /** The marks a line runs down past, seconds from one to the next, and where it hangs: before and after the half of each phase. */
+  depths: {
+    marks: readonly { name: string; metres: number }[];
+    runs: number;
+    at: readonly (readonly [number, number])[];
+  };
+  /**
+   * The great line, which goes round the pool: where hands get hold of it and from how far,
+   * how many breaths all of them need, and what one pull of everybody counts for more.
+   */
+  haul: { grips: readonly Corner[]; reach: number; breaths: number; together: number };
+  /**
+   * How near he is to waking, from 0 to 1: what goes off it in a second, and what a pull out
+   * of time, somebody struck and a snapped line put on it. In a crowd each is heard the less,
+   * and once he has half woken, the line gives so much again.
+   */
+  quiet: {
+    calms: number;
+    wrong: number;
+    struck: number;
+    snap: number;
+    crowd: number;
+    gives: number;
+  };
+  /** Its hook: where it lies at last, from how far a hand gets to it, how many it takes of those there, and for how long. */
+  hook: { at: Corner; reach: number; share: number; most: number; seconds: number };
+}
+
+export type Boss = RingBoss | IceBoss | SeaBoss | NaveBoss | BedBoss;
 
 // ---------------------------------------------------------------- secret
 
@@ -382,11 +451,14 @@ export const ICE_WAVES = ['stamp', 'grow', 'furrow', 'charge', 'floes', 'sweep']
 export const SEA_WAVES = ['bolts', 'walk', 'foam', 'twice'] as const;
 /** And for one in a hall (`naveGround.ts`), in the order they are written here as well. */
 export const NAVE_WAVES = ['toll', 'peal', 'knock', 'voices'] as const;
+/** And for one at a bedside (`bedGround.ts`), one for each breath, in the order they are written here as well. */
+export const BED_WAVES = ['pat', 'walk', 'hush', 'feels', 'calm'] as const;
 export type RingWave = (typeof WAVES)[number];
 export type IceWave = (typeof ICE_WAVES)[number];
 export type SeaWave = (typeof SEA_WAVES)[number];
 export type NaveWave = (typeof NAVE_WAVES)[number];
-export type WaveKind = RingWave | IceWave | SeaWave | NaveWave;
+export type BedWave = (typeof BED_WAVES)[number];
+export type WaveKind = RingWave | IceWave | SeaWave | NaveWave | BedWave;
 
 /** How one of its faces fights. */
 export interface BossPhaseSecret {
@@ -410,7 +482,7 @@ export interface BossPhaseSecret {
   tree?: number;
   /** And what a bolt that somebody catches with a fork costs it. */
   fork?: number;
-  /** What it costs it in all to have every rope tied, every voice answered, or a new bell put over it. */
+  /** What it costs it in all to have every rope tied, every voice answered, a new bell put over it, or all of its line pulled in. */
   deed?: number;
   /** Seconds it lies hooked if nothing of that was done. */
   slack?: number;

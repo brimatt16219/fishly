@@ -120,6 +120,7 @@ export function drawLine(
   }
   for (const attack of picture.attacks) {
     if (attack.kind === 'gust') drawGust(sprite, attack, picture.step, top + 2, room, tall);
+    if (attack.kind === 'hush') drawHush(sprite, attack, picture.step, top + 2, room, tall);
     if (attack.kind === 'echo') drawEcho(sprite, attack, picture, top + 2, room, tall);
   }
   const barColour = picture.held ? VIOLET : picture.inside ? GREEN : LIFT;
@@ -212,6 +213,34 @@ function drawEcho(
       fill(sprite, 2 + x, top + y, 1, 1, blows ? (echoes ? GOLD : CREAM) : MUTED);
     }
   }
+}
+
+/**
+ * A hush: the track is a lid that opens, row by row from the middle, and through it one eye
+ * looks along it. While it does, the bar goes slowly, and every press is heard.
+ */
+function drawHush(
+  sprite: Sprite,
+  attack: LineAttack,
+  step: number,
+  top: number,
+  room: number,
+  tall: number,
+): void {
+  const looks = step >= attack.from;
+  const share = Math.min(1, (step - attack.shown) / Math.max(1, attack.from - attack.shown));
+  const open = Math.round((share * (tall - 3)) / 2);
+  const middle = Math.floor(tall / 2);
+  fill(sprite, 2, top, room, tall, SHADE);
+  fill(sprite, 2, top + middle - open, room, open * 2 + 1, looks ? CREAM : MUTED);
+  // The lashes, along the edge of the lid.
+  for (let x = 3; x < room; x += 6) fill(sprite, 2 + x, top + middle - open - 1, 1, 2, DARK);
+  if (!looks) return;
+  // It looks one way, and then the other.
+  const at = 2 + Math.round(room * (0.5 + 0.34 * Math.sin((step - attack.from) / 26)));
+  fill(sprite, at - 5, top + 1, 11, tall - 2, ORANGE);
+  fill(sprite, at - 2, top + 2, 5, tall - 4, DARK);
+  fill(sprite, at + 1, top + 3, 2, 2, CREAM);
 }
 
 /** A gust: arrowheads along the whole track, the way it blows; far apart as it comes, and close while it does. */

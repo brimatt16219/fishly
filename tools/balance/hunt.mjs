@@ -92,6 +92,10 @@ function placed(hunt, run, i, who, now) {
     const ready = run.mood !== 'under';
     return { x: at.x + Math.sin(angle) * out, z: at.z + Math.cos(angle) * out, ready };
   }
+  if (hunt.thing.kind === 'depths') {
+    // Round the edge of the hole.
+    return { x: at.x + Math.sin(angle) * 8, z: at.z + Math.cos(angle) * 8, ready: true };
+  }
   if (hunt.thing.kind === 'ropes') {
     const [x, z] = hunt.thing.ropes[i % 4];
     return { x, z, ready: true };
@@ -108,6 +112,8 @@ function hasTurn(hunt, run, who, index) {
   const { taken, count } = run.thing.sight;
   if (thing.kind === 'crust') return i < 4 && run.mood === 'cools' && taken[0] !== index % 2;
   if (thing.kind === 'gulps') return run.mood === 'drinks';
+  // Only who has no rod for it listens.
+  if (thing.kind === 'depths') return who[index] === 'works' && run.mood === 'lies';
   // One of them lights a lamp in the dark, and nobody thinks of a second one.
   if (thing.kind === 'lamps') return i === 0 && run.mood === 'dark' && taken.length === 0;
   // The first few keep the ropes that are needed, each their own.
@@ -150,7 +156,7 @@ export function playTogether(hunt, who, seed, { secret = SECRETS[hunt.id], lag =
     for (const [i, one] of bots.entries()) {
       while (one.back[0] && one.back[0].at <= now) {
         const { act } = one.back.shift();
-        if (act.type === 'cast') run.cast(one.id, now);
+        if (act.type === 'cast') run.cast(one.id, now, act.out);
         else if (act.type === 'work') run.work(one.id, now);
         else if (act.type === 'letGo') run.drop(one.id);
         else run.press(one.id, act.turn, act.step, act.held);
@@ -194,6 +200,7 @@ export function playTogether(hunt, who, seed, { secret = SECRETS[hunt.id], lag =
         away,
         reaches,
         turn: hasTurn(hunt, run, who, bots.indexOf(one)),
+        taken: run.thing.sight.taken,
       };
       for (const act of one.bot.tick(now, sees)) one.back.push({ at: now + lag / 2, act });
     }

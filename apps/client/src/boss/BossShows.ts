@@ -7,6 +7,7 @@ import type { BossFrame, BossShow } from './BossShow';
 import type { HartShow } from './HartShow';
 import type { IthmereShow } from './IthmereShow';
 import type { RayShow } from './RayShow';
+import type { StillShow } from './StillShow';
 import type { BossView } from './view';
 
 /**
@@ -27,16 +28,17 @@ export class BossShows {
     readonly hart: HartShow,
     readonly ray: RayShow,
     readonly crab: BellShow,
+    readonly still: StillShow,
   ) {
-    this.all = [ithmere, hart, ray, crab];
+    this.all = [ithmere, hart, ray, crab, still];
     this.group.name = 'bosses';
-    this.group.add(ithmere.group, hart.group, ray.group, crab.group);
+    this.group.add(ithmere.group, hart.group, ray.group, crab.group, still.group);
   }
 
   /** What the sea has no reflection of. */
   get unmirrored(): THREE.Object3D[] {
-    const { ithmere, hart, ray, crab } = this;
-    const flat = [ray.marks.group, ray.ray.light, ...crab.flat];
+    const { ithmere, hart, ray, crab, still } = this;
+    const flat = [ray.marks.group, ray.ray.light, ...crab.flat, ...still.flat];
     return [ithmere.marks.group, ithmere.lair.group, hart.group, ...flat];
   }
 
@@ -58,7 +60,9 @@ export class BossShows {
   }
   /** How far the picture is raised on a phone. */
   get raise(): number {
-    return this.ithmere.raise + this.hart.raise + this.ray.raise + this.crab.raise;
+    return (
+      this.ithmere.raise + this.hart.raise + this.ray.raise + this.crab.raise + this.still.raise
+    );
   }
 
   press(): void {
@@ -92,20 +96,20 @@ export class BossShows {
     return this.hart.tint(look);
   }
 
-  hear(which: 'ithmere' | 'hart' | 'ray' | 'crab', message: BossMessage): void {
+  hear(which: 'ithmere' | 'hart' | 'ray' | 'crab' | 'still', message: BossMessage): void {
     if (message.type === 'records') this.records = message.records;
     this[which].receive(message);
   }
 
   update(
-    views: { boss?: BossView; hart?: BossView; ray?: BossView; crab?: BossView },
+    views: { boss?: BossView; hart?: BossView; ray?: BossView; crab?: BossView; still?: BossView },
     frame: BossFrame,
   ): void {
-    const { boss, hart, ray, crab } = views;
+    const { boss, hart, ray, crab, still } = views;
     // Each under the others' meters, if several of them are on their way at once.
     let { under } = frame;
     this.all.forEach((one, i) => {
-      one.update([boss, hart, ray, crab][i], { ...frame, under });
+      one.update([boss, hart, ray, crab, still][i], { ...frame, under });
       const { stir } = one.hud;
       if (!stir.hidden) under += stir.offsetHeight + 4;
     });

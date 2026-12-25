@@ -444,7 +444,7 @@ export class Hunts {
     if (!one || !run) return;
     switch (request.type) {
       case 'cast':
-        this.cast(seat, one, run, now);
+        this.cast(seat, one, run, now, request.out);
         break;
       case 'press':
         run.press(key, request.turn, request.step, request.held);
@@ -467,12 +467,12 @@ export class Hunts {
     }
   }
 
-  private cast(seat: Seat, one: Visit, run: HuntRun, now: number): void {
+  private cast(seat: Seat, one: Visit, run: HuntRun, now: number, out?: number): void {
     const why = this.whyNot(seat, one, run);
     if (why === undefined) {
       if (seat.host.busy || this.room.isTrading(seat)) return;
       seat.host.pullIn('You throw at something greater.');
-      if (run.cast(this.keyOf(seat), now)) return;
+      if (run.cast(this.keyOf(seat), now, out)) return;
     }
     const reason = why ?? run.refusal ?? (run.pull?.holds ? FAR : NOT_NOW);
     this.tell(seat, { type: 'refused', reason });

@@ -30,6 +30,8 @@ export interface BossArt {
   strength(width: number, phase: number, strength: number, tired: number): Sprite;
   /** The meter that wakes it. */
   stir(share: number): Sprite;
+  /** A second bar under its strength, for what only this fight has to mind. */
+  minds?(width: number, share: number): Sprite;
 }
 
 /** Everything of a boss fight that lies over the picture. All of it is drawn as pixels. */
@@ -43,6 +45,7 @@ export class BossHud {
 
   private readonly name = document.createElement('b');
   private readonly strength = document.createElement('canvas');
+  private readonly minds = document.createElement('canvas');
   private readonly words = document.createElement('span');
   private readonly eyes = document.createElement('canvas');
   private readonly stirWords = document.createElement('span');
@@ -64,7 +67,8 @@ export class BossHud {
     this.top.hidden = true;
     this.top.setAttribute('role', 'status');
     this.words.className = 'says';
-    this.top.append(this.name, this.strength, this.words);
+    this.minds.hidden = true;
+    this.top.append(this.name, this.strength, this.minds, this.words);
     this.line.id = `${id}-line`;
     this.line.className = 'fight-line';
     this.line.hidden = true;
@@ -149,6 +153,17 @@ export class BossHud {
     if (this.name.textContent !== name) this.name.textContent = name;
     if (this.words.textContent !== words) this.words.textContent = words;
     this.words.hidden = words === '';
+  }
+
+  /** The second bar, or nothing where there is none. */
+  showMinds(share: number | undefined): void {
+    const isShown = share !== undefined && this.art.minds !== undefined;
+    if (this.minds.hidden === isShown) this.minds.hidden = !isShown;
+    if (share === undefined) return;
+    const width = Math.min(this.wide(STRENGTH_WIDEST), this.between());
+    const shown = Math.round(Math.min(1, share) * 40) / 40;
+    const draw = (): Sprite => this.art.minds?.(width, shown) ?? this.art.stir(shown);
+    if (isShown) this.show(this.minds, `${width} ${shown}`, draw);
   }
 
   /** The meter while it sleeps, and the count until it comes up. */

@@ -59,6 +59,9 @@ export interface LineSetup {
   /** What an echo adds to the bar's speed at each step, and how many steps later it comes. */
   echo?: number;
   after?: number;
+  /** The share of its push and speed a bar has in a hush, and what each press costs there. */
+  hush?: number;
+  heard?: number;
 }
 
 export interface LineState {
@@ -83,6 +86,8 @@ export interface LineState {
   snapped: boolean;
   /** With a boss that echoes: the steps at which the hand went down, up, down and so on, as far back as it echoes. */
   turned?: number[];
+  /** With a boss that hushes: whether the hand was down at the step before. */
+  was?: boolean;
 }
 
 /** One of its own, which goes its own way from here. */
@@ -113,7 +118,7 @@ export function lineSetup(
   movement: number,
 ): LineSetup {
   const { stepsPerSecond: rate, bar, grip, whirl, beam, hands, rime, tine, beat } = rules;
-  const { gust, charge, echo } = rules;
+  const { gust, charge, echo, hush } = rules;
   return {
     width: Math.min(bar.widest, Math.max(0.1, bar.width + control * bar.perControl)),
     movement,
@@ -137,6 +142,7 @@ export function lineSetup(
     ...(gust && { gust: gust.push / (rate * rate) }),
     ...(charge && { charge: charge.cost }),
     ...(echo && { echo: echo.push / (rate * rate), after: Math.round(echo.after * rate) }),
+    ...(hush && { hush: hush.slow, heard: hush.cost }),
   };
 }
 
@@ -204,6 +210,7 @@ export function stepLine(
   let topSpeed = setup.topSpeed;
   let tine: LineAttack | undefined;
   let blows = 0;
+  let { push, drift } = setup;
   if (setup.after !== undefined) remember(line, holding, setup.after);
   for (const attack of attacks) {
     if (line.step < attack.from || line.step >= attack.until) continue;
@@ -216,6 +223,12 @@ export function stepLine(
     } else if (attack.kind === 'echo') {
       const did = wasHeld(line, line.step - (setup.after ?? 0));
       blows = did ? (setup.echo ?? 0) : -(setup.echo ?? 0);
+    } else if (attack.kind === 'hush') {
+      const slow = setup.hush ?? 1;
+      topSpeed *= slow;
+      push *= slow;
+      drift *= slow;
+      if (holding && line.was === false) line.grip -= setup.heard ?? 0;
     } else if (attack.kind === 'beam' || attack.kind === 'charge') {
       const half = (setup.width * line.size) / 2;
       if (line.burnt !== attack.from && line.bar + half > from && line.bar - half < to) {
@@ -238,6 +251,7 @@ export function stepLine(
       high = 1 - (1 - to) * shut;
     }
   }
+  if (setup.hush !== undefined) line.was = holding;
   line.size += turning ? -setup.shrink : setup.grow;
   if (line.size > 1) line.size = 1;
   if (line.size < setup.least) line.size = setup.least;
@@ -248,7 +262,7 @@ export function stepLine(
     line.held--;
     line.speed = 0;
   } else {
-    let speed = line.speed + (holding ? setup.push : -setup.drift) + blows;
+    let speed = line.speed + (holding ? push : -drift) + blows;
     if (speed > topSpeed) speed = topSpeed;
     if (speed < -topSpeed) speed = -topSpeed;
     line.bar += speed;

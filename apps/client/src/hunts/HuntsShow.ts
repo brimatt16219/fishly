@@ -1,5 +1,9 @@
 import { type Boat, FISH, HUNTS, type Hunt } from '@fishly/content';
 import {
+  type DepthRules,
+  depthMark,
+  depthMetres,
+  depthOut,
   fromBody,
   goneBy,
   guestStop,
@@ -19,6 +23,7 @@ import {
 import * as THREE from 'three/webgpu';
 import type { HuntSound } from '../audio/huntRecipes';
 import { BossLine, type LinePicture } from '../boss/BossLine';
+import { Lowering } from '../boss/Lowering';
 import type { SeaMark } from '../ui/SeaMarks';
 import { Bailiff } from './Bailiff';
 import type { Beast, BeastWorld, Sighted } from './beast';
@@ -32,6 +37,7 @@ import { LongLantern } from './LongLantern';
 import { NobodysShip } from './NobodysShip';
 import { OddGuest } from './OddGuest';
 import { OldDouse } from './OldDouse';
+import { SinkerTaker } from './SinkerTaker';
 import { Slowburn } from './Slowburn';
 import { Stairgoer } from './Stairgoer';
 import { StrayPoint } from './StrayPoint';
@@ -55,6 +61,7 @@ const BEASTS: Readonly<Record<string, new (world: BeastWorld) => Beast>> = {
   'empty-robes': EmptyRobes,
   stairgoer: Stairgoer,
   'nobodys-ship': NobodysShip,
+  'sinker-taker': SinkerTaker,
 };
 /** Whether a hunt can be drawn, for the tests: every one must be. */
 export const hasBeast = (id: string): boolean => Object.hasOwn(BEASTS, id);
@@ -156,6 +163,15 @@ export class HuntsShow {
   readonly light = new THREE.Group();
   readonly hud = new HuntHud();
   readonly line: BossLine;
+  /** The player's line as it runs down to a mark, where it is the depth that counts. */
+  readonly lowering = new Lowering({
+    names: HUNTS.hunts.flatMap(({ thing }) =>
+      thing.kind === 'depths' ? thing.marks.map(({ name }) => name) : [],
+    ),
+    out: (seconds) => depthOut(this.depths, seconds),
+    mark: (out) => depthMark(this.depths, out),
+    metres: (out) => depthMetres(this.depths, out),
+  });
   /** What the player has done in each of them. */
   records: readonly HuntRecord[] = [];
   /** What is still to come, as the notice board last heard, and when that was. */
@@ -205,7 +221,7 @@ export class HuntsShow {
 
   /** The player's feet stay where they are: a line is on it. */
   get isHeld(): boolean {
-    return this.line.isOn;
+    return this.line.isOn || this.lowering.isOn;
   }
 
   /**
@@ -291,8 +307,31 @@ export class HuntsShow {
     }
     const rests = this.line.rests(this.now);
     if (rests > 0) this.hooks.say(`Tying a new line: ${Math.ceil(rests)}`, 1);
-    else if (this.line.throw(this.now)) this.hooks.throwLine(this.hook.x, this.hook.z);
+    else if (hunt.thing.kind === 'depths') {
+      if (!this.lowering.isOn && !this.line.isOut) {
+        this.lowering.begin(this.now, { not: [...visit.view.taken] });
+      }
+    } else if (this.line.throw(this.now)) this.hooks.throwLine(this.hook.x, this.hook.z);
     return true;
+  }
+
+  /** Lets the line run on for as long as the button is held, and leaves it where it stops. */
+  private lower(holding: boolean): void {
+    if (!this.lowering.isOn) return;
+    const near = this.nearest();
+    if (near?.hunt.thing.kind !== 'depths' || near.visit.mood !== 'lies') {
+      this.lowering.stop();
+      return;
+    }
+    const known = { not: [...near.visit.view.taken] };
+    const out = this.lowering.update(this.now, holding, known);
+    if (out === undefined || !this.line.throw(this.now, out)) return;
+    this.hooks.throwLine(this.hook.x, this.hook.z);
+  }
+
+  private get depths(): DepthRules {
+    for (const { thing } of HUNTS.hunts) if (thing.kind === 'depths') return thing;
+    throw new Error('No hunt goes by depth');
   }
 
   private lightest(hunt: Hunt): number {
@@ -504,7 +543,8 @@ export class HuntsShow {
       case 'refused':
         this.line.letGo();
         this.hooks.bringIn();
-        this.hooks.say(message.reason, 6);
+        // Of a mark with nothing at it the next try is due at once.
+        this.hooks.say(message.reason, message.reason.startsWith('Nothing at') ? 3 : 6);
         break;
       case 'worked':
         this.worked(message.good, message.count);
@@ -603,6 +643,7 @@ export class HuntsShow {
   /** The connection is gone, and all of it with it. */
   clear(): void {
     this.line.letGo();
+    this.lowering.stop();
     for (const { beast } of this.visits.values()) beast?.dispose();
     this.visits.clear();
     this.kinds.clear();
@@ -663,6 +704,7 @@ export class HuntsShow {
       this.line.letGo();
       this.hooks.bringIn();
     }
+    this.lower(frame.holding);
     this.line.update(now, frame.holding);
     this.canWork = frame.isOut && this.hasWork();
     this.lay(frame, this.nearest(true));

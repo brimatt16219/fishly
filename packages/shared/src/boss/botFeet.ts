@@ -28,6 +28,8 @@ export interface BotFeet {
   step(at: Spot, to: Spot, far: number): { at: Spot; isThere: boolean };
   /** What it needs before a line can be thrown: somewhere to go, a hole to saw, or nothing. */
   before(at: Spot): { go: Spot } | { saw: number } | undefined;
+  /** The share of its line that it lets out, where that matters. */
+  lets?(): number;
 }
 
 /** How near the edges of the ring it walks, as metres from the middle of the basin. */

@@ -1,5 +1,6 @@
 import type { Boat, Boss, SeaBoss } from '@fishly/content';
 import type { Random } from '../random.ts';
+import { bedFeet } from './botBed.ts';
 import { type BotFeet, iceFeet, ringFeet } from './botFeet.ts';
 import { type NaveFeet, naveFeet } from './botNave.ts';
 import { BotHull, wallFeet } from './botSea.ts';
@@ -41,7 +42,7 @@ export const BOT_SKILLS: Readonly<Record<'sharp' | 'steady' | 'slow' | 'careless
 };
 
 export type BotAct =
-  | { type: 'cast' }
+  | { type: 'cast'; out?: number }
   | { type: 'press'; turn: number; step: number; held: boolean }
   | { type: 'saw'; facing: number }
   | { type: 'work'; what: BossWork };
@@ -52,6 +53,8 @@ const THINKS = 0.1;
 const LETS_GO = 4;
 /** The fewest steps between a press and letting go. */
 const THUMB = 6;
+/** And in a hush, where each press is heard. */
+const SELDOM = 18;
 
 export class BossBot {
   /** Where it stands, in the sea. */
@@ -64,7 +67,7 @@ export class BossBot {
   private readonly feet: BotFeet;
   /** The boat it fights from at sea. Without one it stands on the wall. */
   private readonly hull: BotHull | undefined;
-  /** The same feet, if they are in the Nave, where there is work to do. */
+  /** The same feet, if they are where there is work to do. */
   private readonly nave: NaveFeet | undefined;
   private worksAt = 0;
   /** The forks that hum, and until when. */
@@ -98,7 +101,8 @@ export class BossBot {
     this.skill = skill;
     this.random = random;
     this.walks = walks;
-    this.nave = boss.ground === 'nave' ? naveFeet(boss, random, id, skill.heeds) : undefined;
+    if (boss.ground === 'nave') this.nave = naveFeet(boss, random, id, skill.heeds);
+    else if (boss.ground === 'bed') this.nave = bedFeet(boss, random, id, skill);
     this.feet =
       this.nave ??
       (boss.ground === 'ring'
@@ -212,7 +216,8 @@ export class BossBot {
         return [{ type: 'saw', facing: first.saw }];
       }
       this.castAt = now + 1.5;
-      return [{ type: 'cast' }];
+      const out = this.feet.lets?.();
+      return [{ type: 'cast', ...(out !== undefined && { out }) }];
     }
     return this.reel(now);
   }
@@ -341,7 +346,11 @@ export function steerLine(
     if (((from * 37) % 100) / 100 >= misses / 2) return false;
   }
   // A thumb does not change its mind sixty times a second.
-  if (state.step - changed < THUMB) return holding;
+  // In a hush it presses seldom, if it minds that at all.
+  const hush = attacks.find(
+    ({ kind, from, until }) => kind === 'hush' && state.step >= from && state.step < until,
+  );
+  if (state.step - changed < (hush && heeds ? SELDOM : THUMB)) return holding;
   let want = markFor(setup, path[Math.max(0, state.step - reaction)] ?? 500);
   const half = (setup.width * state.size) / 2;
   for (const attack of heeds ? attacks : []) {
@@ -368,6 +377,7 @@ export function steerLine(
     }
   }
   const braking = state.speed >= 0 ? setup.drift : setup.push;
-  const coast = (state.speed * Math.abs(state.speed)) / (2 * braking);
+  const slow = hush ? (setup.hush ?? 1) : 1;
+  const coast = (state.speed * Math.abs(state.speed)) / (2 * braking * slow);
   return want > state.bar + coast;
 }

@@ -115,6 +115,21 @@ export {
   quickReels,
   readBookRequest,
 } from './book.ts';
+export {
+  atBed,
+  type BedBreath,
+  type BedEvent,
+  type BedFloor,
+  type BedWork,
+  bedBreathAt,
+  bedMark,
+  bedMetres,
+  bedOut,
+  byHook,
+  gripAt,
+  noiseAt,
+  onBed,
+} from './boss/bedWay.ts';
 export { BOT_SKILLS, BossBot, type BotSkill } from './boss/bot.ts';
 export {
   type BossEvent,
@@ -505,6 +520,7 @@ export {
   type HuntSaid,
 } from './hunt/run.ts';
 export { anvilAt } from './hunt/things/crust.ts';
+export { type DepthRules, depthMark, depthMetres, depthOut } from './hunt/things/depths.ts';
 export { guestStop } from './hunt/things/guest.ts';
 export { lampAt } from './hunt/things/lamps.ts';
 export { untilRing } from './hunt/things/meetings.ts';

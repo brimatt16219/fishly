@@ -899,6 +899,7 @@ export const seas = pgTable('seas', {
   ray: doublePrecision('ray').notNull().default(0),
   /** And the one that wakes Clamorne. */
   crab: doublePrecision('crab').notNull().default(0),
+  still: doublePrecision('still').notNull().default(0),
   oil: doublePrecision('oil').notNull().default(0),
   /** Until when that lantern burns, and each old lamp of Lanternquay, by its place in the list. */
   lanternUntil: when('lantern_until'),

@@ -8,6 +8,7 @@ import { GEAR_KEYS } from './hazards.ts';
 import { ORROWEN_RECIPES } from './orrowenGear.ts';
 import { onBoot } from './places/frostspireReach/at.ts';
 import { PLUMMET } from './places/lookout.ts';
+import { STILL_RECIPES } from './stillOnLineGear.ts';
 import { WEATHERBACK_RECIPES } from './weatherbackGear.ts';
 
 export const BENCH: BenchRules = {
@@ -296,5 +297,6 @@ export const RECIPES: readonly Recipe[] = [
   ...ORROWEN_RECIPES,
   ...WEATHERBACK_RECIPES,
   ...CLAMORNE_RECIPES,
+  ...STILL_RECIPES,
   ...GODSDEEP_RECIPES,
 ];

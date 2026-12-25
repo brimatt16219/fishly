@@ -22,6 +22,7 @@ const RODS = {
   orrowen: { control: 18, calm: 16 },
   weatherback: { control: 26, calm: 24 },
   clamorne: { control: 32, calm: 32 },
+  'still-on-line': { control: 33, calm: 33 },
 };
 
 /** Plays one fight. `who` names the skill of each player, and `lag` is a round trip in seconds. */
@@ -65,7 +66,7 @@ export function playBoss(
     for (const { id, bot, back } of bots) {
       while (back[0] && back[0].at <= now) {
         const { act } = back.shift();
-        if (act.type === 'cast') fight.cast(id, now);
+        if (act.type === 'cast') fight.cast(id, now, act.out);
         else if (act.type === 'saw') fight.saw(id, act.facing, now);
         else if (act.type === 'work') fight.work(id, act.what, now);
         else fight.press(id, act.turn, act.step, act.held);

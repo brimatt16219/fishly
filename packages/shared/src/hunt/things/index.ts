@@ -2,6 +2,7 @@ import type { HuntRun } from '../run.ts';
 import { Candle } from './candle.ts';
 import { Climbs } from './climbs.ts';
 import { Crust } from './crust.ts';
+import { Depths } from './depths.ts';
 import { Guest } from './guest.ts';
 import { Gulps } from './gulps.ts';
 import { Lamps } from './lamps.ts';
@@ -45,6 +46,8 @@ export function makeThing(run: HuntRun, players: number): Thing {
       return new Guest(run, thing);
     case 'robes':
       return new Robes(run, thing, players);
+    case 'depths':
+      return new Depths(run, thing);
     case 'lure':
       return new Lure(run, thing);
   }

@@ -290,6 +290,7 @@ export interface IslandView {
   hart: BossView;
   ray: BossView;
   crab: BossView;
+  still: BossView;
   /** The great fish about now, or on their way. A new one has a new id. */
   hunts: Map<string, HuntView>;
 }
@@ -382,6 +383,7 @@ export interface RoomEvents {
   hart(message: BossMessage): void;
   ray(message: BossMessage): void;
   crab(message: BossMessage): void;
+  still(message: BossMessage): void;
   /** The hunts: what a great fish does on the player's bar, which one is near, and what a visit brought. */
   hunt(message: HuntMessage): void;
   bench(message: BenchMessage): void;
@@ -559,7 +561,7 @@ export class Connection implements FishingLink {
   }
 
   /** Throws a line at a great boss, or says when the reel input changed. */
-  askBoss(request: BossRequest, which: 'boss' | 'hart' | 'ray' | 'crab' = 'boss'): void {
+  askBoss(request: BossRequest, which: 'boss' | 'hart' | 'ray' | 'crab' | 'still' = 'boss'): void {
     if (this.available) this.room?.send(ROOM[which], request);
   }
 
@@ -922,6 +924,7 @@ export class Connection implements FishingLink {
     on(ROOM.hart, (message: BossMessage) => this.events.hart(message));
     on(ROOM.ray, (message: BossMessage) => this.events.ray(message));
     on(ROOM.crab, (message: BossMessage) => this.events.crab(message));
+    on(ROOM.still, (message: BossMessage) => this.events.still(message));
     on(ROOM.hunt, (message: HuntMessage) => this.events.hunt(message));
     on(ROOM.bell, (message: BellMessage) => this.events.bell(message));
     on(ROOM.isle, (message: IsleMessage) => this.events.isle(message));

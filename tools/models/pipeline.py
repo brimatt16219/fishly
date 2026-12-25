@@ -166,6 +166,7 @@ MODULES = (
     "place_godsdeep_rods",
     "place_godsdeep_town",
     "place_godsdeep_later",
+    "still_on_line",
     "place_seven_alone",
     "place_toadstools",
     "place_turnturtle",

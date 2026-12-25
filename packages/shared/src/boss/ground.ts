@@ -1,6 +1,7 @@
 import type { Boss, MarkKind } from '@fishly/content';
 import type { BossPhaseSecret, BossSecret } from '@fishly/content/secret';
 import type { Random } from '../random.ts';
+import { onBed } from './bedWay.ts';
 import type { BossEvent, BossFighter, Place } from './fight.ts';
 import { onFloor } from './iceFloor.ts';
 import { inLair, type Laid, type Mark, type Spot } from './marks.ts';
@@ -23,8 +24,8 @@ export interface BossGround {
   isHit(mark: Mark, spot: Place): boolean;
   /** Somebody in the fight, on their feet, on every tick. */
   keep(one: BossFighter, now: number): void;
-  /** Whether a player's line can get to it from where they stand. */
-  mayCast(one: BossFighter): boolean;
+  /** Whether a player's line can get to it from where they stand, with this share of it let out. */
+  mayCast(one: BossFighter, out?: number): boolean;
   /** Where it lies while it is on the line, for lines thrown at it. */
   headAt(): Spot;
   /** A turn on the line begins, or it breaks loose. */
@@ -76,7 +77,9 @@ export const isOnGround = (boss: Boss, spot: Spot): boolean =>
       ? onFloor(boss, spot)
       : boss.ground === 'nave'
         ? inNave(boss, spot)
-        : onSeaGround(boss, spot);
+        : boss.ground === 'bed'
+          ? onBed(boss, spot)
+          : onSeaGround(boss, spot);
 
 /** Whether somebody there can take part in a fight: on their own feet, or at sea aboard a boat or up on the wall. */
 export function takesPart(boss: Boss, spot: Spot, stands: 'foot' | 'boat'): boolean {
@@ -105,6 +108,9 @@ export interface GroundTools<B extends Boss = Boss> {
   facing: number;
   /** Takes a share of the strength that is left of this phase off it, and never the last of it. */
   weaken(share: number): void;
+  /** What is left of it in this phase, and the taking of the last of it, by hand. */
+  left(): number;
+  finish(): void;
   /** Gives a share of it back, and never more than this half of it had. */
   mend(share: number): void;
   /** A flame goes out, as for a mark that struck. */

@@ -8,14 +8,14 @@ import type { BossEvent } from './fight.ts';
  * shared state; this is the rest.
  */
 
-/** What stands on a boss's ground for a player to use: on the wall at sea, and in the Nave. */
-const WORKS = ['fork', 'ring', 'rope', 'answer', 'hold'] as const;
+/** What stands on a boss's ground for a player to use: on the wall at sea, in the Nave, and at the Bedside. */
+const WORKS = ['fork', 'ring', 'rope', 'answer', 'hold', 'haul', 'hook'] as const;
 export type BossWork = (typeof WORKS)[number];
 
 /** From the browser. */
 export type BossRequest =
-  /** Throws a line at the boss, from where the room has the player. */
-  | { type: 'cast' }
+  /** Throws a line at the boss, from where the room has the player, or lets this share of it down. */
+  | { type: 'cast'; out?: number }
   /** The reel input went down or came up on this step of this turn. */
   | { type: 'press'; turn: number; step: number; held: boolean }
   /** On ice: begins to saw a hole a step before them, the way they face. */
@@ -70,10 +70,11 @@ export function bossDeeds(
 
 export function readBossRequest(value: unknown): BossRequest | undefined {
   if (typeof value !== 'object' || value === null) return undefined;
-  const { type, turn, step, held, id, facing, what } = value as Record<string, unknown>;
+  const { type, turn, step, held, id, facing, what, out } = value as Record<string, unknown>;
   switch (type) {
     case 'cast':
-      return { type };
+      if (out === undefined) return { type };
+      return typeof out === 'number' && out >= 0 && out <= 1 ? { type, out } : undefined;
     case 'press':
       return isCount(turn) && isCount(step) && typeof held === 'boolean'
         ? { type, turn, step, held }

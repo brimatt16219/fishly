@@ -23,6 +23,19 @@ const figure = (edge: string, body: string, eye: string, back = body): readonly 
   );
 
 export const PART_PICTURES: Readonly<Record<string, readonly string[]>> = {
+  // A long splinter of varnished wood, with a turn of red thread still round it.
+  'rod-splinter': [
+    '........ii',
+    '......iiti',
+    '.....itni.',
+    '....itni..',
+    '...irrni..',
+    '..itrri...',
+    '..itni....',
+    '.itni.....',
+    '.ini......',
+    'iii.......',
+  ],
   // A piece of a bell's rim, broken on three sides, with a stroke of gold on it.
   'bell-shard': [
     '......i...',
