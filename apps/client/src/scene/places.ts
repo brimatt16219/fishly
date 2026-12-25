@@ -111,7 +111,9 @@ const LANTERNQUAY: PlaceParts = {
 const packAround = (roomId: string): { alsoPack?: string } => {
   const island = INSIDE_ROOMS.find(({ room }) => room.id === roomId)?.inside.of;
   // Home has none of its own: what stands on it is loaded with the page.
-  return island === LANTERNQUAY.id ? {} : { alsoPack: `islet-${island}` };
+  if (island === LANTERNQUAY.id) return {};
+  // Of the crown each part has a file, and there is none of the whole but its town's.
+  return { alsoPack: island === 'stormcrown-isles' ? 'place-stormcrown' : `islet-${island}` };
 };
 
 /** An islet's ground is one low model, with grass on it only if it has a lawn. */

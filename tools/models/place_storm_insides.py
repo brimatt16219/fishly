@@ -164,7 +164,7 @@ def battened_stove(m, v):
     for x in (-0.5, 0.5):
         for z in (-0.4, 0.4):
             screw(m, x, 0.1, z)
-    m.light(0, 0.7, 0.9)
+    m.light(0, 0.7, 0.45)
 
 
 @thing("guest-chair")
@@ -219,7 +219,7 @@ def rim_stone(m, v):
         for z in (-0.3, 0.3):
             m.box(0.14, 1.1, 0.14).tilt(z=s * 8).at(s * 0.62, 0.2, z).paint("crownGoldLight")
             m.box(0.32, 0.14, 0.14).at(s * 0.46, 1.26, z).paint("crownGoldLight")
-    m.light(0, 1.0, 0.9)
+    m.light(0, 1.0, 0.7)
 
 
 @thing("rim-lining", sits="wall")

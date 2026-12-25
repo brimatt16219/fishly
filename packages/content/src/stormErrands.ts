@@ -341,7 +341,7 @@ export const STORM_ERRANDS: readonly Quest[] = [
           by: 'find',
           label: 'Cut off the frill',
           reach: 1.7,
-          spots: [{ id: 'chair-frill', ...inRoom('battened-room', 2.8, -1.4), y: FLOOR }],
+          spots: [{ id: 'chair-frill', ...inRoom('battened-room', 3.7, -2.1), y: FLOOR }],
           reads: [
             'It goes round the back, where nobody has looked since it was screwed down. Four metres of it, quite clean.',
           ],
