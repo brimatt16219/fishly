@@ -2481,7 +2481,7 @@ One sharp takes 5.3 minutes, one careless 5.7, five steady and twenty mixed 5.4,
 
 - **When:** two rotas, one for the four near home and one for the five of the large places, half a turn after the other (task 5.30). Each has one every 12 minutes, in an order that is shuffled for every round, so one near home comes about every 48 minutes and one far out about every 60. Nobody is told of one advised for more than 15 levels above theirs, unless they are near it. It is the same on every server. The news comes two minutes ahead, from level 3, and says where but never what. The notice board says when the next three come. A setting keeps the news to those near by, or switches it off.
 - **Three come by themselves (proposed, built 2026-12-24).** Old Douse and the Stairgoer are stirred up by fishing: 60 catches at Lanternquay and 80 at Coral Steps, 35 and 45 more for each further player there, and nothing is counted for 25 minutes after a visit. Only those within 130 and 170 m hear of them. Nobody's Ship comes with fog, at most once in 45 minutes, and waits until neither rota has news within 100 seconds. So the whole sea hears of ten great fish an hour as before, and of one more in fog.
-- **The first quests stay undisturbed.** Below level 3 Old Douse and the Stairgoer say nothing, ask nothing and take no press of the button. From level 3 a throw is for them only if the player faces them: beside them everybody fishes as ever. Old Douse keeps to one side of the old quay and leaves its end and other side free.
+- **The first quests stay undisturbed.** Below level 3 Old Douse and the Stairgoer say nothing, ask nothing and take no press of the button. From level 3 a throw is for them only if the player faces them: beside them everybody fishes as ever. Old Douse keeps to one side of the old quay and leaves its end and other side free. Whoever stands within reach is talked to first: the button for a lamp counts by its distance, and cheering gives way to people.
 - **Finding it:** a mark on the chart, an arrow at the helm, its light and its sound from far off. What it is called stands there only for players who have landed one.
 - **All but the Long Lantern, the House That Left, the Walking Light and the Odd Guest are pulled at together** on the bar of the boss fights, made gentler. Somebody who pulled long enough lands one, whatever they are doing when it ends, and even if their bag has filled up.
 - **Helpers** of those near home get 340 to 380 coins and 380 to 460 XP if it is landed (170 and 220 for Old Douse), and about a third of that if it gets away.
@@ -2517,7 +2517,7 @@ One sharp takes 5.3 minutes, one careless 5.7, five steady and twenty mixed 5.4,
 | Old Douse           | all landed, 1.2 / 1.2 / 1.3  | 1.4 min             | 1.2 min | none                                  |
 | The Odd Guest       | all landed, 0.4              | 0.4 min             | 0.4 min | none                                  |
 | The Stairgoer       | all landed, 1.9 / 2.0 / 2.2  | 2.4 min             | 2.0 min | none                                  |
-| Nobody's Ship       | all landed, 2.1 / 2.1 / 2.3  | 2.3 min             | 1.8 min | none                                  |
+| Nobody's Ship       | all landed, 2.1 / 2.2 / 2.3  | 2.3 min             | 1.8 min | none                                  |
 
 | Hunt                | One sells for, with looks | Minutes of fishing | XP             | Minutes of XP |
 | ------------------- | ------------------------- | ------------------ | -------------- | ------------- |
