@@ -2205,11 +2205,11 @@ Proposed (task 5.27, first version). Every name is a placeholder.
 
 **A line is let down as deep as one likes** (`packages/shared/src/deep.ts`, and the room's `Deep.ts`, which decides). Over a lip the time a cast is held is no width but a depth, and a gauge beside the bobber shows the marks as they pass:
 
-| From                   | Marks on its gauge                                        | Waters                                         |
-| ---------------------- | --------------------------------------------------------- | ---------------------------------------------- |
-| The hole in Soundings  | Day 40 m, Dusk 100 m                                      | The First Rope, the Last Daylight              |
-| The lip of the ledge   | Dusk 100 m, Table 300 m, Ink 900 m                        | The Last Daylight, the Table Water, the Ink    |
-| The brink in the Ink   | Ink 900 m, His 2,000 m                                    | The Ink, His Water                             |
+| From                  | Marks on its gauge                 | Waters                                      |
+| --------------------- | ---------------------------------- | ------------------------------------------- |
+| The hole in Soundings | Day 40 m, Dusk 100 m               | The First Rope, the Last Daylight           |
+| The lip of the ledge  | Dusk 100 m, Table 300 m, Ink 900 m | The Last Daylight, the Table Water, the Ink |
+| The brink in the Ink  | Ink 900 m, His 2,000 m             | The Ink, His Water                          |
 
 Each mark further down takes a second to let out, has fish wait 12% longer and takes 4% from the start of the reel, so deep is a choice and not simply better.
 
