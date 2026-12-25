@@ -1,5 +1,6 @@
 import type { Hunt } from './huntTypes.ts';
 import { inSea, QUAY } from './places/lashings/at.ts';
+import { onCrown } from './places/stormcrown/at.ts';
 import type { Corner } from './types.ts';
 
 /**
@@ -287,10 +288,49 @@ export const BAILIFF: Hunt = {
   pays: { helped: { coins: 560, xp: 560 }, gone: { coins: 190, xp: 190 } },
 };
 
+/** Eight corners of a round out on the open sea, east of the Isles. */
+const outside = Array.from({ length: 8 }, (_, i): Corner => {
+  const angle = (i / 8) * Math.PI * 2;
+  const { x, z } = onCrown(212 + Math.sin(angle) * 15, 12 + Math.cos(angle) * 15);
+  return [x, z];
+});
+
+export const STRAY_POINT: Hunt = {
+  id: 'stray-point',
+  name: 'The Stray Point',
+  area: 'stormcrown-isles',
+  level: 140,
+  fish: 'pretender',
+  begins: { by: 'clock', far: true },
+  way: { corners: outside, closed: true, speed: 0.35 },
+  stays: 600,
+  form: 'together',
+  thing: { kind: 'strikes', every: 20, warns: 3.6, marks: 3, near: 24, helps: 0.012 },
+  body: [[0, 0, 2.6]],
+  reach: 1.2,
+  words: {
+    where: 'East of the Stormcrown',
+    news: 'One point too many has been counted in the ring of the Stormcrown Isles. It stands outside.',
+    unknown: 'A point too many',
+    near: 'Lightning looks for it. When it hums, let go of the line and drift, until it has struck!',
+    weak: 'Your rod would never hold that. Hum along with it as it hums: that steadies it, and is paid for.',
+    work: 'Hum along',
+    gone: 'The point has walked off along the sea floor. The ring has its old number again.',
+    landed: 'It bowed, and the point slid over its eyes. Everybody pretended not to have seen.',
+    book: [
+      'It found the thing lying about and put it on. As far as it knows, that is how it is done.',
+      'Lightning takes it for the real one. It has never put that right, and it is flattered.',
+      'It is waiting to be asked back in. Nobody has told it that the ring has been full for ages.',
+    ],
+  },
+  pays: { helped: { coins: 3300, xp: 1600 }, gone: { coins: 1100, xp: 530 } },
+};
+
 export const FAR_HUNTS: readonly Hunt[] = [
   BAILIFF,
   HOUSE_THAT_LEFT,
   SLOWBURN,
   LONG_DRINK,
   WALKING_LIGHT,
+  STRAY_POINT,
 ];

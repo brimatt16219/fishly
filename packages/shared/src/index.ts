@@ -483,6 +483,7 @@ export {
 export { anvilAt } from './hunt/things/crust.ts';
 export { untilRing } from './hunt/things/meetings.ts';
 export { ropeAt } from './hunt/things/ropes.ts';
+export { marksLeft } from './hunt/things/strikes.ts';
 export { type HuntMood, holdsLines } from './hunt/things/thing.ts';
 export { windowAt } from './hunt/things/windows.ts';
 export {

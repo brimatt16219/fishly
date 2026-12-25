@@ -69,6 +69,11 @@ function placed(hunt, run, i, who, now) {
     }
     return { x, z, ready: true };
   }
+  if (hunt.thing.kind === 'strikes') {
+    // In boats that lie still, and follow a little now and then.
+    const out = 9 + (i % 3);
+    return { x: at.x + Math.sin(angle) * out, z: at.z + Math.cos(angle) * out, ready: true };
+  }
   if (hunt.thing.kind === 'ropes') {
     const [x, z] = hunt.thing.ropes[i % 4];
     return { x, z, ready: true };

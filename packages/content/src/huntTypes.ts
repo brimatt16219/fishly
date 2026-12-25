@@ -136,6 +136,20 @@ export type HuntThing =
       /** Seconds until lines hold again after it slipped them, and what it gets back of its strength. */
       slips: number;
       gains: number;
+    }
+  /**
+   * It draws lightning, again and again. Whoever holds the button down as one comes down
+   * loses the line. Before that it hums, with three marks that go out one after another.
+   */
+  | {
+      kind: 'strikes';
+      /** Seconds from one to the next, how long it hums before, and the marks it shows. */
+      every: number;
+      warns: number;
+      marks: number;
+      /** Metres to its side from which humming along steadies it, and what of its strength the first to do so takes off. */
+      near: number;
+      helps: number;
     };
 export type HuntThingKind = HuntThing['kind'];
 

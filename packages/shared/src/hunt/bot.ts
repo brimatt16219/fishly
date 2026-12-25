@@ -27,6 +27,8 @@ export class HuntBot {
   private line: BotLine | undefined;
   private castAt = 0;
   private workAt = 0;
+  /** Whether it thinks of the next strike. */
+  private minds = true;
   private mood: HuntMood = 'coming';
 
   constructor(options: {
@@ -109,7 +111,7 @@ export class HuntBot {
       this.castAt = now + 1.2;
       return [{ type: 'letGo' }, { type: 'work' }];
     }
-    if (this.line) return this.reel(now);
+    if (this.line) return this.reel(now, this.isLoose(at));
     if (open && this.canHold && at.reaches) {
       if (now < this.castAt || this.path.length === 0) return [];
       this.castAt = now + 1.5;
@@ -140,6 +142,11 @@ export class HuntBot {
       this.workAt = now + thing.hums.every * 0.6;
       return this.random() < this.skill.misses ? [] : [{ type: 'work' }];
     }
+    if (thing.kind === 'strikes') {
+      if (mood !== 'hums' || away > thing.near) return [];
+      this.workAt = now + thing.warns;
+      return [{ type: 'work' }];
+    }
     if (turn) {
       this.workAt = now + 0.5 + this.random() * 0.4;
       return [{ type: 'work' }];
@@ -147,7 +154,18 @@ export class HuntBot {
     return [];
   }
 
-  private reel(now: number): HuntRequest[] {
+  /** Whether it has let go because lightning is on its way. Now and then it does not think of it in time. */
+  private isLoose({ mood, since }: { mood: HuntMood; since: number }): boolean {
+    const { thing } = this.hunt;
+    if (thing.kind !== 'strikes') return false;
+    if (mood === 'pulls') {
+      if (since > 1) this.minds = this.random() >= this.skill.misses;
+      return this.minds && since < 0.25;
+    }
+    return mood === 'hums' && this.minds && since > thing.warns - 0.7;
+  }
+
+  private reel(now: number, isLoose: boolean): HuntRequest[] {
     const { line } = this;
     if (!line) return [];
     const acts: HuntRequest[] = [];
@@ -155,7 +173,7 @@ export class HuntBot {
     while (line.state.step <= until && this.path[line.state.step] !== undefined) {
       if (line.state.snapped) break;
       const { step } = line.state;
-      const held = steerLine(line, this.path, this.attacks, this.skill);
+      const held = !isLoose && steerLine(line, this.path, this.attacks, this.skill);
       if (held !== line.holding) {
         line.holding = held;
         line.changed = step;

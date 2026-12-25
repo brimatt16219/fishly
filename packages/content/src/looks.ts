@@ -141,6 +141,12 @@ export const LOOKS: LookCatalogue = {
         earn: { by: 'boss', boss: 'ithmere', wins: 2 },
       },
       {
+        id: 'smallcrown',
+        name: 'Small crown',
+        showsHair: true,
+        earn: { by: 'hunt', hunt: 'stray-point', landings: 7 },
+      },
+      {
         id: 'raincloud',
         name: 'Small rain',
         showsHair: true,

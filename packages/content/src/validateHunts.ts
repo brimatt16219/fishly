@@ -111,6 +111,11 @@ function checkWay({ way, stays, begins, thing, form }: Hunt, entry: Entry, free:
   if (thing.kind === 'ropes' && thing.holds <= thing.warns) {
     entry.fail('a rope hauled as it begins to lean would not hold until it does.');
   }
+  if (thing.kind === 'strikes') {
+    entry.range('thing.warns', thing.warns, 2.4, thing.every / 3);
+    entry.whole('thing.marks', thing.marks, 2, 5);
+    entry.range('thing.helps', thing.helps, 0.005, 0.03);
+  }
   if (thing.kind === 'gulps' && thing.slowest > thing.falls)
     entry.fail('a full mouth is no slower.');
   if (thing.kind === 'yawn') {

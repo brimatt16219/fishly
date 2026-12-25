@@ -5,6 +5,7 @@ import { Gulps } from './gulps.ts';
 import { Lanterns } from './lanterns.ts';
 import { Meetings } from './meetings.ts';
 import { Ropes } from './ropes.ts';
+import { Strikes } from './strikes.ts';
 import type { Thing } from './thing.ts';
 import { Windows } from './windows.ts';
 import { Yawn } from './yawn.ts';
@@ -29,5 +30,7 @@ export function makeThing(run: HuntRun, players: number): Thing {
       return new Gulps(run, thing);
     case 'ropes':
       return new Ropes(run, thing);
+    case 'strikes':
+      return new Strikes(run, thing);
   }
 }
