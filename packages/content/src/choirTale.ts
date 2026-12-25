@@ -11,14 +11,18 @@ import type { PaperMove, Quest, Title } from './types.ts';
 const [ANVIL = { x: 0, z: 0 }] = SLEEPER.anvils;
 const nave = (x: number, z: number) => ({ ...inRoom('choir-nave', x, z), y: HIGH });
 
-/** One long note: it leans, and leans back, and never jumps. */
+/** One long note: it leans and leans back, with a catch in the breath now and then that one must not follow. */
 const LONG_NOTE: readonly PaperMove[] = [
-  [0.44, 2.2, 0.6],
-  [0.58, 2.6, 0.5],
-  [0.5, 1.9, 0.8],
-  [0.62, 2.4, 0.4],
-  [0.47, 2.7, 0.6],
-  [0.38, 2, 0.5],
+  [0.44, 1.8, 0.2],
+  [0.6, 0.35, 0.15],
+  [0.44, 0.4, 0.4],
+  [0.28, 0.35, 0.15],
+  [0.44, 0.4, 0.4],
+  [0.6, 1.8, 0.2],
+  [0.76, 0.35, 0.15],
+  [0.6, 0.4, 0.4],
+  [0.44, 0.35, 0.15],
+  [0.6, 0.4, 0.4],
 ];
 
 /** A sound taken home from where it is made: one stands and keeps still, and has it. */

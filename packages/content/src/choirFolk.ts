@@ -89,6 +89,10 @@ export const CHOIR_FOLK: readonly Townsperson[] = [
     ],
     says: [
       {
+        when: { weather: ['wind'] },
+        line: 'Free air today, all over the place. It is ruin. I hold a jar up now and then, to be polite.',
+      },
+      {
         when: { weather: ['fog'] },
         greet: 'Do not breathe that.',
         line: 'Fog. It is air that somebody has had already. I would not put it in a jar.',
