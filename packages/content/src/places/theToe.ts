@@ -23,7 +23,7 @@ export const THE_TOE: PlaceData = {
     name: 'The Toe',
     note: 'A pink hill with a nail on it. Do not tickle it.',
     ...TOE_AT,
-    radius: 22,
+    radius: 21,
   },
   area: 'late-isles',
   shore: [['isle-the-toe', 0, 0, 0]],

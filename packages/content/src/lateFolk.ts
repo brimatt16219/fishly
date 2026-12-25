@@ -68,7 +68,7 @@ export const LATE_FOLK: readonly Townsperson[] = [
     says: [
       {
         when: { time: ['day'] },
-        greet: 'Dry as a plate. Come back at dusk.',
+        greet: 'Dry as a plate. Come at dusk.',
         line: 'By day it is only a bowl. I sweep it. You would not believe what a moon leaves behind.',
       },
       {

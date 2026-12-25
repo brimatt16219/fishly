@@ -5,6 +5,7 @@ import {
   DREAMS,
   FISH,
   HAGGLE,
+  LATE,
   LOOKS,
   MARKET,
   PETS,
@@ -29,6 +30,8 @@ import { SMALL } from '../fish/FishPortraits';
 import { KilnPanel } from '../glasswrack/KilnPanel';
 import { CrewPanel } from '../lashings/CrewPanel';
 import { HagglePanel } from '../lashings/HagglePanel';
+import { MoonPanel, TollPanel } from '../late/panels';
+import { newLate } from '../late/state';
 import { PasswordPanel } from '../market/PasswordPanel';
 import { StallPanel } from '../market/StallPanel';
 import { QuestLog } from '../quests/QuestLog';
@@ -605,6 +608,18 @@ export function makeWindows(player: MadeUp): Opening[] {
     }),
   );
   scales.setBag(bag);
+  const lateState = { ...newLate(), day: 3, door: { id: 'yellow', until: 432 } };
+  const moons = add(new MoonPanel(LATE, lateState));
+  const toll = add(
+    new TollPanel({
+      rules: LATE,
+      state: lateState,
+      seconds: () => 0,
+      pay: nothing,
+      picture: fishPicture,
+    }),
+  );
+  toll.setBag(bag);
 
   // ------------------------------------------------------- the chart, looks, settings, words
 
@@ -742,6 +757,8 @@ export function makeWindows(player: MadeUp): Opening[] {
     { name: 'swaps', open: () => swaps.open(RAFTMARKET.swaps[0]?.person ?? '') },
     { name: 'hands', open: () => hands.open() },
     { name: 'scales', open: () => scales.openBowl() },
+    { name: 'moons', open: () => moons.open() },
+    { name: 'toll', open: () => toll.open() },
     { name: 'counter', open: () => scales.openCounter(), presses: ['Weigh'] },
     { name: 'chart', open: () => chart.open({ x: 0, z: 40, facing: 1 }) },
     { name: 'looks-create', open: () => looks.open('create', LOOKS.starting) },

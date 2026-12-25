@@ -18,13 +18,13 @@ export const LATE_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['hush-water', 'dead-quiet'],
     share: 1,
     prefers: { bait: ['lugworm'] },
-    fight: { behaviours: ['drifter', 'darter'], tempo: 0.36, stamina: 0.36 },
+    fight: { behaviours: ['drifter', 'darter'], tempo: 0.3, stamina: 0.3 },
   },
   'felt-slipper': {
     habitats: ['hush-water'],
     share: 1,
     prefers: { bait: ['shore-shrimp'] },
-    fight: { behaviours: ['sulker'], tempo: 0.34, stamina: 0.42 },
+    fight: { behaviours: ['sulker'], tempo: 0.3, stamina: 0.34 },
   },
   'mums-the-wrasse': {
     habitats: ['hush-water'],
@@ -61,7 +61,7 @@ export const LATE_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: EVERY_MOON,
     share: 1,
     prefers: { bait: ['glow-grub'] },
-    fight: { behaviours: ['drifter', 'darter'], tempo: 0.38, stamina: 0.38 },
+    fight: { behaviours: ['drifter', 'darter'], tempo: 0.31, stamina: 0.31 },
   },
   'waxing-bream': {
     habitats: ['moon-sliver', 'moon-half', 'moon-swelling', 'moon-full'],
@@ -128,13 +128,13 @@ export const LATE_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['toe-water', 'toe-stirred'],
     share: 1,
     prefers: { bait: ['lugworm'] },
-    fight: { behaviours: ['drifter', 'sulker'], tempo: 0.36, stamina: 0.42 },
+    fight: { behaviours: ['drifter', 'sulker'], tempo: 0.3, stamina: 0.34 },
   },
   fluffling: {
     habitats: ['toe-water'],
     share: 1,
     prefers: { bait: ['shore-shrimp'] },
-    fight: { behaviours: ['darter'], tempo: 0.44, stamina: 0.3 },
+    fight: { behaviours: ['darter'], tempo: 0.36, stamina: 0.28 },
   },
   tickletail: {
     habitats: ['toe-stirred', 'toe-water'],
@@ -171,7 +171,7 @@ export const PAINTBOX_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: [...WARM, ...COLD, 'paint-rinse'],
     share: 1,
     prefers: { bait: ['shore-shrimp'] },
-    fight: { behaviours: ['drifter', 'darter'], tempo: 0.38, stamina: 0.4 },
+    fight: { behaviours: ['drifter', 'darter'], tempo: 0.32, stamina: 0.32 },
   },
   'first-coat': {
     habitats: [...WARM, 'paint-rinse'],

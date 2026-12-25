@@ -1,4 +1,4 @@
-import type { LateRules } from '@fishly/content';
+import { type LateRules, SEA } from '@fishly/content';
 import {
   type BagView,
   biteHookAt,
@@ -68,6 +68,7 @@ export class LateDesk {
   private readonly tollShow: TollShow;
   private readonly toeShow: ToeShow;
   private readonly player = new THREE.Vector3();
+  private readonly rock: { x: number; z: number };
   private area = '';
   private wasQuiet = false;
   private drawnAt = 0;
@@ -75,6 +76,7 @@ export class LateDesk {
   constructor(private readonly options: LateDeskOptions) {
     const { rules, models, seconds, ask, picture, say, ripple, splash, playAt } = options;
     const { state } = this;
+    this.rock = SEA.places.find(({ id }) => id === rules.toll.place) ?? { x: 0, z: 0 };
     this.moons = new MoonPanel(rules, state);
     this.toll = new TollPanel({
       rules,
@@ -193,7 +195,8 @@ export class LateDesk {
       return { label: 'Ask the rock', away: mouth, use };
     }
     const sole = within(toe.sole);
-    if (sole !== undefined) return { label: 'Tickle it', away: sole, use: () => ask({ type: 'tickle' }) };
+    if (sole !== undefined)
+      return { label: 'Tickle it', away: sole, use: () => ask({ type: 'tickle' }) };
     let nearest: { away: number; phase: number } | undefined;
     for (const hook of moon.hooks) {
       const away = within(hook);
@@ -235,7 +238,7 @@ export class LateDesk {
       this.drawnAt = seconds;
       if (down) this.toll.turned();
     }
-    const byDoors = Math.hypot(player.x - rules.toll.x, player.z - rules.toll.z) < DOORS_NEAR;
+    const byDoors = Math.hypot(player.x - this.rock.x, player.z - this.rock.z) < DOORS_NEAR;
     this.goal =
       quiet && bobber && !bites
         ? this.hushShow.still >= rules.hush.still

@@ -61,7 +61,7 @@ export const MOON_INSIDE: Inside = {
         ...lateSpot(MOON_AT, 0, 0),
         reach: 1.9,
         label: 'Open the round door',
-        stand: { ...lateSpot(MOON_AT, 0, 2.6), facing: 0 },
+        stand: { ...lateSpot(MOON_AT, 0, 1.7), facing: 0 },
       },
       b: {
         room: 'moon-cellar',

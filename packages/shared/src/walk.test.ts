@@ -426,7 +426,12 @@ describe('Coral Steps', () => {
       const [i = 0, j = 0] = spot.split(',').map(Number);
       return { x: i * STEP, z: j * STEP };
     });
-    for (const pool of (SEA_MAP.pools ?? []).filter(({ area }) => area === 'coral-steps')) {
+    // Not the one behind a door of the Toll Rock, which is this area's water too.
+    const isHere = ([x, z]: readonly [number, number] | readonly number[] = []) =>
+      Math.hypot((x ?? 0) - place.x, (z ?? 0) - place.z) < 200;
+    for (const pool of (SEA_MAP.pools ?? []).filter(
+      ({ area, outline }) => area === 'coral-steps' && isHere(outline[0]),
+    )) {
       const { outline, y } = pool;
       const [x, z] = [0, 1].map(
         (axis) => outline.reduce((sum, at) => sum + (at[axis] ?? 0), 0) / outline.length,

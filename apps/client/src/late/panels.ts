@@ -92,8 +92,7 @@ export class MoonPanel extends ListPanel {
       sides: 0,
       lines: 2,
       body: moonsToCome(this.rules, day).map(({ phase, nights }): Row => {
-        const when =
-          nights === 0 ? 'Tonight' : nights === 1 ? 'Tomorrow' : `In ${nights} nights`;
+        const when = nights === 0 ? 'Tonight' : nights === 1 ? 'Tomorrow' : `In ${nights} nights`;
         const k = moon.phases.indexOf(phase);
         return {
           key: phase.id,
@@ -178,10 +177,7 @@ export class TollPanel extends ListPanel {
         return {
           key: id,
           name,
-          details: [
-            behind,
-            { words: `Wants: ${wants}`, as: mine ? 'taken' : 'todo' },
-          ],
+          details: [behind, { words: `Wants: ${wants}`, as: mine ? 'taken' : 'todo' }],
           buttons: [give],
           ...(drawn && { picture: drawn }),
         };

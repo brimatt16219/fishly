@@ -19,7 +19,7 @@ export const LATE_FISH: readonly FishSpecies[] = [
     hint: 'It goes about on the very ends of its fins.',
     fact: 'Fish hear with small stones inside their heads.',
     weight: { min: 0.3, max: 2 },
-    pricePerKg: 15.3,
+    pricePerKg: 11.9,
     look: {
       length: 0.42,
       depth: 0.26,
@@ -46,7 +46,7 @@ export const LATE_FISH: readonly FishSpecies[] = [
     hint: 'The other one is under the bed.',
     fact: 'Some fish of the deep have no scales, only a soft, loose skin.',
     weight: { min: 0.4, max: 2.6 },
-    pricePerKg: 11.7,
+    pricePerKg: 9.13,
     look: {
       length: 0.4,
       depth: 0.34,
@@ -77,7 +77,7 @@ export const LATE_FISH: readonly FishSpecies[] = [
     hint: 'It knows what you did, and has told nobody.',
     fact: 'Wrasses bury themselves in the sand at night to sleep.',
     weight: { min: 0.8, max: 5 },
-    pricePerKg: 13.6,
+    pricePerKg: 10.6,
     look: {
       length: 0.56,
       depth: 0.38,
@@ -106,7 +106,7 @@ export const LATE_FISH: readonly FishSpecies[] = [
     hint: 'Somebody heard it once, and has been insufferable since.',
     fact: 'A pipefish is a seahorse that was never bent.',
     weight: { min: 1, max: 6 },
-    pricePerKg: 11.2,
+    pricePerKg: 8.74,
     look: {
       length: 0.9,
       depth: 0.06,
@@ -135,7 +135,7 @@ export const LATE_FISH: readonly FishSpecies[] = [
     hint: 'It looks up at you over its spectacles, and down again.',
     fact: 'Garden eels stand half out of the sand, all facing one way.',
     weight: { min: 3, max: 18 },
-    pricePerKg: 21.8,
+    pricePerKg: 17,
     look: {
       length: 1.3,
       depth: 0.11,
@@ -174,7 +174,7 @@ export const LATE_FISH: readonly FishSpecies[] = [
     hint: 'One fin laid against its mouth. It asks only once.',
     fact: 'The scales of a shark are shaped so that it swims without a sound.',
     weight: { min: 14, max: 70 },
-    pricePerKg: 14.4,
+    pricePerKg: 11.2,
     look: {
       length: 1.7,
       depth: 0.24,
@@ -203,7 +203,7 @@ export const LATE_FISH: readonly FishSpecies[] = [
     hint: 'It swims between two people who should have spoken.',
     fact: 'A ghost shark is neither a ghost nor quite a shark.',
     weight: { min: 180, max: 620 },
-    pricePerKg: 5.2,
+    pricePerKg: 4.06,
     look: {
       length: 2.3,
       depth: 0.32,
@@ -234,7 +234,7 @@ export const LATE_FISH: readonly FishSpecies[] = [
     hint: 'Small change of the moon. It is under every one of them.',
     fact: 'Many fish of the reef spawn by the moon, all on one night.',
     weight: { min: 0.4, max: 2.6 },
-    pricePerKg: 11.7,
+    pricePerKg: 14.6,
     look: {
       length: 0.34,
       depth: 0.8,
@@ -262,7 +262,7 @@ export const LATE_FISH: readonly FishSpecies[] = [
     hint: 'A little fatter every night, and very proud of it.',
     fact: 'The tides are highest when the moon is new and when it is full.',
     weight: { min: 0.8, max: 5 },
-    pricePerKg: 13.6,
+    pricePerKg: 17,
     look: {
       length: 0.5,
       depth: 0.62,
@@ -290,7 +290,7 @@ export const LATE_FISH: readonly FishSpecies[] = [
     hint: 'It says that it was much bigger last week.',
     fact: 'Some corals can tell moonlight from every other light.',
     weight: { min: 1.5, max: 9 },
-    pricePerKg: 7.5,
+    pricePerKg: 9.38,
     look: {
       length: 0.58,
       depth: 0.4,
@@ -318,7 +318,7 @@ export const LATE_FISH: readonly FishSpecies[] = [
     hint: 'As thin as the first moon, and as sharp.',
     fact: 'Cutlassfish drift upright in the water, head up.',
     weight: { min: 3, max: 18 },
-    pricePerKg: 21.8,
+    pricePerKg: 27.2,
     look: {
       length: 1.2,
       depth: 0.16,
@@ -353,7 +353,7 @@ export const LATE_FISH: readonly FishSpecies[] = [
     hint: 'Cut quite straight. Nobody has the other side.',
     fact: 'An ocean sunfish has no real tail, and looks as if cut off short.',
     weight: { min: 14, max: 80 },
-    pricePerKg: 4.2,
+    pricePerKg: 5.25,
     look: {
       length: 0.9,
       depth: 0.96,
@@ -381,7 +381,7 @@ export const LATE_FISH: readonly FishSpecies[] = [
     hint: 'Nearly done. One more night, it says every night.',
     fact: 'A grouper opens its mouth so fast that its dinner is sucked in.',
     weight: { min: 14, max: 80 },
-    pricePerKg: 4.2,
+    pricePerKg: 5.25,
     look: {
       length: 1.1,
       depth: 0.56,
@@ -410,7 +410,7 @@ export const LATE_FISH: readonly FishSpecies[] = [
     hint: 'On one night in eight it needs a shave.',
     fact: 'The wolf eel mates for life, and shares one den.',
     weight: { min: 180, max: 620 },
-    pricePerKg: 5.2,
+    pricePerKg: 6.5,
     look: {
       length: 2.4,
       depth: 0.28,
@@ -455,7 +455,7 @@ export const LATE_FISH: readonly FishSpecies[] = [
     hint: 'Something has been at it. There is a smell of cheese.',
     fact: 'The cookiecutter shark bites its dinner out in neat rounds.',
     weight: { min: 3, max: 18 },
-    pricePerKg: 21.8,
+    pricePerKg: 27.2,
     look: {
       length: 0.7,
       depth: 0.86,
@@ -483,7 +483,7 @@ export const LATE_FISH: readonly FishSpecies[] = [
     hint: 'One side silver, one side dark. Ask which is which.',
     fact: 'Now and then a lobster grows in two colours, split down the middle.',
     weight: { min: 14, max: 70 },
-    pricePerKg: 14.4,
+    pricePerKg: 18,
     look: {
       length: 1.4,
       depth: 0.5,
@@ -514,7 +514,7 @@ export const LATE_FISH: readonly FishSpecies[] = [
     hint: 'What the night has left on its plate.',
     fact: 'A nautilus grows one new room in its shell about every month.',
     weight: { min: 3, max: 18 },
-    pricePerKg: 21.8,
+    pricePerKg: 27.2,
     look: {
       length: 0.7,
       depth: 0.3,
@@ -563,7 +563,7 @@ export const LATE_FISH: readonly FishSpecies[] = [
     hint: 'You know where it is, because there are no stars there.',
     fact: 'The moon draws a hill of water after it, all the way round the world.',
     weight: { min: 1200, max: 3400 },
-    pricePerKg: 3.5,
+    pricePerKg: 4.38,
     look: {
       length: 2.6,
       depth: 0.94,

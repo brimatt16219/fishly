@@ -308,8 +308,8 @@ export const AREAS: readonly Area[] = [
     levels: null,
     baseXp: 60,
     habitats: [
-      { id: 'hush-water', name: 'Hush Water' },
-      { id: 'dead-quiet', name: 'Dead Quiet' },
+      { id: 'hush-water', name: 'Hush Water', baseXp: 52 },
+      { id: 'dead-quiet', name: 'Dead Quiet', baseXp: 52 },
       { id: 'moon-none', name: 'No Moon' },
       { id: 'moon-sliver', name: 'The First Sliver' },
       { id: 'moon-half', name: 'The Half Moon' },

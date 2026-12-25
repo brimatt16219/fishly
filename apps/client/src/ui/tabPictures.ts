@@ -1066,6 +1066,22 @@ export const TAB_PICTURES = {
     '..rrrrrrrrrr..',
     '...rrr..rrr...',
   ],
+  // A moon in a bowl of water.
+  'late-isles': [
+    '..............',
+    '......ww......',
+    '.....www......',
+    '....www.......',
+    '....www.......',
+    '....www.......',
+    '.....www..w...',
+    '......wwww....',
+    '..............',
+    'aaaaaaaaaaaaaa',
+    '.bbbbbbbbbbbb.',
+    '.nnnnnnnnnnnn.',
+    '..nnnnnnnnnn..',
+  ],
   'far-isles': [
     '...tttttttt...',
     '..tttttttttt..',

@@ -25,6 +25,7 @@ export { KETTLE } from '../places/kettleRock.ts';
 export { BLUFF, BLUFF_CLOUD, BLUFF_TOP, KITEHOOK_AT } from '../places/kitehookBluff.ts';
 export { LONG_LEGS } from '../places/longLegs.ts';
 export { HOLD } from '../places/lowHold.ts';
+export { MOON_PAN } from '../places/moonBasin.ts';
 export { MOTHWICK_POOLS, MOTHWICK_WOOD } from '../places/mothwickWood.ts';
 export { FINGERS, PALM } from '../places/openPalm.ts';
 export { BASIN, VANE } from '../places/quarterholm.ts';
@@ -40,6 +41,7 @@ export {
 export { FLATS, FLATS_PAN } from '../places/skyglassFlats.ts';
 export { CUT, CUT_AT, inCut, SLAGWATER_CUT } from '../places/slagwaterCut.ts';
 export { LAMP_HEIGHT } from '../places/snuffedLight.ts';
+export { TOE } from '../places/theToe.ts';
 export {
   CAP_REST,
   STEM_DOOR,
