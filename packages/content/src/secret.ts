@@ -34,6 +34,7 @@ import { ENCHANTS } from './enchants.ts';
 import { FLOTSAM } from './flotsam.ts';
 import { FROST } from './frost.ts';
 import { KILN } from './glasswrackKiln.ts';
+import { GODSDEEP } from './godsdeep.ts';
 import { GUIDE } from './guide.ts';
 import { GUILDS } from './guilds.ts';
 import { HAZARDS } from './hazards.ts';
@@ -84,6 +85,7 @@ import { FLOTSAM_ODDS } from './secret/flotsam.ts';
 import { FROST_ODDS } from './secret/frost.ts';
 import { FROSTSPIRE_REACH_SECRETS } from './secret/frostspireReach.ts';
 import { GLASSWRACK_SECRETS } from './secret/glasswrack.ts';
+import { GODSDEEP_SECRETS } from './secret/godsdeep.ts';
 import { GREAT_FISH_SECRETS } from './secret/greatFish.ts';
 import { HUNTERS } from './secret/hunters.ts';
 import { HUNT_SECRETS } from './secret/hunts.ts';
@@ -206,6 +208,7 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...SWELTER_SECRETS,
   ...STORMCROWN_SECRETS,
   ...SUNKEN_CHOIR_SECRETS,
+  ...GODSDEEP_SECRETS,
   ...SWELTER_BASIN_SECRETS,
   ...SWELTER_HUFF_SECRETS,
   ...SWELTER_CAVE_SECRETS,
@@ -299,6 +302,7 @@ export const CONTENT: Content = {
   temple: TEMPLE,
   storm: STORM,
   choir: CHOIR,
+  godsdeep: GODSDEEP,
   jar: JAR,
   ring: RING,
   bells: CHOIR_ROUND,

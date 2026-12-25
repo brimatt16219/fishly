@@ -57,6 +57,8 @@ export interface Opens {
   wave?: true;
   /** This song of the Sunken Choir, or the moment between two (`choir.ts`). */
   song?: Song | 'between';
+  /** To have stood in one fight with this boss, by its id, whether it was won or lost. */
+  fought?: string;
 }
 
 export interface InsideDoor {

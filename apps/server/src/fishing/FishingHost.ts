@@ -20,8 +20,10 @@ import {
   castLanding,
   castRulesWith,
   catchXp,
+  type Deepness,
   type DropRoll,
   dearerCoat,
+  eased,
   type Fight,
   type Gear,
   gearOf,
@@ -131,6 +133,8 @@ export interface Water {
   hunt?: GreatWater;
   /** A coat that whoever fishes here may get, which somebody's rod left in it. */
   gift?: { id: string; chance: number };
+  /** What its depth costs a line that was let down (`packages/shared/src/deep.ts`). */
+  depth?: Deepness;
 }
 
 /** The water about a great fish that has come by (`room/Hunts.ts`). */
@@ -318,12 +322,16 @@ function conditionsOf({
   worn,
   gear,
 }: Pick<Hooked, 'water' | 'worn' | 'gear'>): CatchConditions {
-  const { shoal, stats, heavier, giants, outOfHours, baitStronger, xp, lends } = gear;
+  const { depth, wait } = water;
+  const { plumb, shoal, stats, heavier, giants, outOfHours, baitStronger, xp, lends } = gear;
   return {
     ...water,
     rod: stats,
     // In a shoal the shorter of the two waits.
-    ...(water.wait !== undefined && { wait: Math.min(water.wait, shoal ?? water.wait) }),
+    ...(wait !== undefined && { wait: Math.min(wait, shoal ?? wait) }),
+    ...(depth && {
+      wait: Math.min(wait ?? 1, (wait !== undefined && shoal) || 1) * eased(depth, plumb).wait,
+    }),
     ...(worn.bait && { bait: worn.bait.id }),
     // What a water lends of its own comes before what the gear does.
     borrowed: { ...lends, ...water.borrowed },
@@ -528,9 +536,12 @@ export class FishingHost {
     const gifted = water.gift
       ? { ...own, coats: [...own.coats, { from: 'rod' as const, ...water.gift }] }
       : own;
-    const gear = this.knocked
+    const knocked = this.knocked
       ? { ...gifted, giants: Math.min(MOST_GEAR.giants, gifted.giants * gifted.knock) }
       : gifted;
+    // The more line is out, the less of the catch is there at the start.
+    const longer = water.depth ? eased(water.depth, knocked.plumb).longer : 0;
+    const gear = { ...knocked, reel: { ...knocked.reel, start: knocked.reel.start - longer } };
     const rolled = rollCatch(content, conditionsOf({ water, worn, gear }), seed);
     if (!rolled) {
       const reason = hunt?.weak ?? 'Every fish in this water is too heavy for this rod.';

@@ -168,6 +168,7 @@ describe('the abilities of rods', () => {
         'manyhands-rod',
         'moonrake-rod',
         'mothwing-rod',
+        'not-today-rod',
         'reefheart-rod',
         'snooze-rod',
         'spare-verse-rod',

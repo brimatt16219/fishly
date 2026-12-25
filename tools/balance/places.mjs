@@ -390,6 +390,21 @@ export const PLACES = [
     levels: [180, 235],
     waters: { 'whirling-sea': { walk: 3 } },
   },
+  // Each depth from the ledge that lies beside it. Seconds of letting down are walked seconds here,
+  // and what depth takes from the start of a catch is not reckoned. In the Ink the light that
+  // answers is within a cast for about half of them. His water is fished from the brink, one mark down.
+  {
+    name: 'The Godsdeep',
+    area: 'godsdeep',
+    levels: [235, 300],
+    waters: {
+      'first-rope': { walk: 1 },
+      'last-daylight': { walk: 1 },
+      'table-water': {},
+      'the-ink': { wait: sooner(CONTENT.godsdeep.answer.wait, 0.5), walk: 2 },
+      'his-water': { wait: 1 + CONTENT.godsdeep.line.slower, walk: 2 },
+    },
+  },
   // A dream lasts five minutes, the last of them the best, and then it is round to his ear again.
   {
     name: 'Emberjaw Within',
@@ -446,7 +461,7 @@ export function watersOf({ area: areaId, waters }) {
   return { area, habitats };
 }
 
-const LEVELS = [3, 10, 20, 30, 45, 60, 75, 90, 110, 140, 165, 200, 230];
+const LEVELS = [3, 10, 20, 30, 45, 60, 75, 90, 110, 140, 165, 200, 230, 260, 285];
 /** Past this, over or under the middle of its neighbours, a place is marked. */
 const APART = 0.4;
 

@@ -97,6 +97,8 @@ export interface Gear {
   leaves: GearGives['leaves'];
   /** Times as long as a bite waits. */
   hook: number;
+  /** What is left of all that depth costs a line that is let down. */
+  plumb: number;
   /** The hour and the weather that fish under this line believe it is. */
   lends: NonNullable<GearGives['lends']>;
   reel: ReelHelp;
@@ -273,6 +275,7 @@ export function gearOf(worn: Worn, at: Moment): Gear {
     helper: all.find((gives) => gives.helper)?.helper,
     leaves: all.find((gives) => gives.leaves)?.leaves,
     hook: Math.max(1, ...all.map((gives) => gives.hook ?? 1)),
+    plumb: Math.min(1, ...all.map((gives) => gives.plumb ?? 1)),
     // The bait's comes before the rod's: it is nearer to the fish.
     lends: Object.assign({}, ...all.map(({ lends }) => lends), bait?.lends),
     reel: {

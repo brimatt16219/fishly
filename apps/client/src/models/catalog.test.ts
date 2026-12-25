@@ -264,9 +264,25 @@ describe('the model files', () => {
             const ofLashings = model.group === 'islet-lashings';
             // Turnturtle is written round the line she rolls about.
             const ofBoat = model.group === 'islet-turnturtle';
-            const least = ofLashings ? -9.5 : ofLeaf ? -4.6 : ofBoat ? -2 : ofTitan ? -1.4 : -1;
+            // The lines of Soundings hang from its crown to the water and under it.
+            const ofSoundings = model.group === 'islet-godsdeep';
+            // What sits at the end of the Godsdeep is larger than any of these, asleep.
+            const ofGiant = model.group === 'inside-godsdeep';
+            const least = ofSoundings
+              ? -12.5
+              : ofGiant
+                ? -2.5
+                : ofLashings
+                  ? -9.5
+                  : ofLeaf
+                    ? -4.6
+                    : ofBoat
+                      ? -2
+                      : ofTitan
+                        ? -1.4
+                        : -1;
             expect(lowY).toBeGreaterThanOrEqual(least);
-            expect(highY).toBeLessThanOrEqual(ofLashings ? 18 : ofTitan ? 13 : 10);
+            expect(highY).toBeLessThanOrEqual(ofLashings ? 18 : ofTitan ? 13 : ofGiant ? 11 : 10);
           } else if (model.sits === 'air') {
             // Over every head, though the boughs of an orchard may brush a hat.
             expect(lowY).toBeGreaterThan(model.name.startsWith('orchard-crown') ? 1.9 : 2.5);

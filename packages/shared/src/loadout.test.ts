@@ -215,7 +215,9 @@ describe('earning a charm or a bobber', () => {
     expect(isEarned(half, CONTENT, some(9))).toBe(true);
     expect(earnProgress(half, CONTENT, some(17))).toEqual({ have: 9, need: 9 });
     // An area with no fish written yet has nothing to finish.
-    expect(isEarned({ by: 'page', area: 'godsdeep' }, CONTENT, all)).toBe(false);
+    const without = CONTENT.fish.filter(({ area }) => area !== 'godsdeep');
+    const unwritten = { ...CONTENT, fish: without };
+    expect(isEarned({ by: 'page', area: 'godsdeep' }, unwritten, all)).toBe(false);
   });
 });
 

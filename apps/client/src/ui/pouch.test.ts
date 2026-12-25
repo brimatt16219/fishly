@@ -80,6 +80,7 @@ describe('what gear gives, in words', () => {
     when: { time: ['dusk', 'night'], stats: { lure: 12 } },
     streak: { lure: 1.5, most: 10, back: 2 },
     strength: 4,
+    plumb: 0.5,
     cup: { fish: 8, heavier: 2.4 },
     reel: { fill: 1.25, start: 0.15, drain: 0.7, slack: 2 },
     strike: { chance: 0.4, seconds: 0.8 },

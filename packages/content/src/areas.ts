@@ -107,7 +107,19 @@ export const AREAS: readonly Area[] = [
       { id: 'under-the-rose', name: 'Under the Rose' },
     ],
   },
-  { id: 'godsdeep', name: 'The Godsdeep', levels: { from: 235, to: 300 }, baseXp: 0, habitats: [] },
+  {
+    id: 'godsdeep',
+    name: 'The Godsdeep',
+    levels: { from: 235, to: 300 },
+    baseXp: 64,
+    habitats: [
+      { id: 'first-rope', name: 'On Forty Metres of Rope' },
+      { id: 'last-daylight', name: 'The Last Daylight' },
+      { id: 'table-water', name: 'Beside the Long Table' },
+      { id: 'the-ink', name: 'The Ink' },
+      { id: 'his-water', name: 'The Water by His Bed' },
+    ],
+  },
   {
     id: 'open-sea',
     name: 'Open Sea',

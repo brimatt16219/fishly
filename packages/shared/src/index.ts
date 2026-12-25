@@ -284,6 +284,7 @@ export {
   nudgedOff,
   type Walking,
 } from './dawdler.ts';
+export * from './deep.ts';
 export { type DarkShapes, darkShapes } from './draws.ts';
 export * from './dreams.ts';
 export {

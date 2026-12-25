@@ -134,7 +134,7 @@ function checkHomes({ homes, areas, bell }: Content, problems: string[]): void {
 }
 
 export function checkOpens(entry: Entry, opens: Opens, content: Content): void {
-  const { quest, found, time, dreams, word, shows, ranks, rains, warm, wave, song } = opens;
+  const { quest, found, time, dreams, word, shows, ranks, rains, warm, wave, song, fought } = opens;
   if (
     shows &&
     !content.rods.some(
@@ -156,6 +156,7 @@ export function checkOpens(entry: Entry, opens: Opens, content: Content): void {
     !warm &&
     !wave &&
     !song &&
+    fought === undefined &&
     !ranks &&
     !rains?.length
   )
@@ -165,6 +166,9 @@ export function checkOpens(entry: Entry, opens: Opens, content: Content): void {
     entry.whole(`the rank with ${crew}`, least, 1, known?.ranks.length ?? 0);
   }
   if (time?.length === 0) entry.fail('it opens at no hour.');
+  if (fought !== undefined && !content.bosses.some(({ id }) => id === fought)) {
+    entry.fail(`there is no boss ${show(fought)}.`);
+  }
   if (found !== undefined && !content.hidden.some(({ id }) => id === found)) {
     entry.fail(`${show(found)} is no hidden place.`);
   }

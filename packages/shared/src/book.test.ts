@@ -141,7 +141,8 @@ describe('the collection book', () => {
     all.delete('tidewarden');
     expect(pageFinished(CONTENT.fish, 'lanternquay', (id) => all.has(id))).toBe(false);
     // An area with no fish yet has no page.
-    expect(pageFinished(CONTENT.fish, 'godsdeep', () => true)).toBe(false);
+    const without = CONTENT.fish.filter(({ area }) => area !== 'godsdeep');
+    expect(pageFinished(without, 'godsdeep', () => true)).toBe(false);
   });
 
   it('quick-reels Common and Uncommon fish from tier 3, and no others', () => {

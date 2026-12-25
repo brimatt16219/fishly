@@ -69,6 +69,7 @@ import { checkDeeds } from './validateDeeds.ts';
 import { bloomWaters, checkEmber } from './validateEmber.ts';
 import { checkFar } from './validateFar.ts';
 import { checkGear, checkGives } from './validateGear.ts';
+import { checkGodsdeep } from './validateGodsdeep.ts';
 import { checkGuilds, guildThings } from './validateGuilds.ts';
 import { checkHazards } from './validateHazards.ts';
 import { checkHunts, GREAT_AREA } from './validateHunts.ts';
@@ -151,6 +152,7 @@ export function validate(content: Content): string[] {
   checkPour(content, problems);
   checkStorm(content, problems);
   checkChoir(content, problems);
+  checkGodsdeep(content, problems);
   checkTemple(content, problems);
   checkBellows(content, problems);
   checkEmber(content, problems);

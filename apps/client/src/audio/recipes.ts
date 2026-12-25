@@ -6,6 +6,7 @@ import { type CallEffect, callRecipes } from './callRecipes';
 import { type CaveEffect, caveRecipes } from './caveRecipes';
 import { type ChoirEffect, choirRecipes } from './choirRecipes';
 import { type EmberEffect, emberRecipes } from './emberRecipes';
+import { type GodsdeepEffect, godsdeepRecipes } from './godsdeepRecipes';
 import { type HuntSound, huntRecipes } from './huntRecipes';
 import { type InsideEffect, insideRecipes } from './insideRecipes';
 import { type LashEffect, lashRecipes } from './lashRecipes';
@@ -211,6 +212,7 @@ export type Effect =
   | EmberEffect
   | StormEffect
   | ChoirEffect
+  | GodsdeepEffect
   | SwelterEffect
   | QuarterEffect
   | WanderEffect
@@ -749,6 +751,7 @@ const RECIPES: Record<Effect, Recipe> = {
   ...reachRecipes(tone, hiss),
   ...stormRecipes(tone, hiss),
   ...choirRecipes(tone, hiss),
+  ...godsdeepRecipes(tone, hiss),
   ...swelterRecipes(tone, hiss),
   ...lashRecipes(tone, hiss),
   ...slagwaterRecipes(tone, hiss),

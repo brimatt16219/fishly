@@ -121,6 +121,7 @@ const WORDS: Words = {
   ],
   cast: (times) => [`Casts go ${percent(times - 1)} farther`],
   hook: (times) => [`A bite waits ${percent(times - 1)} longer for your hand`],
+  plumb: (left) => [`Let down over an edge, depth costs ${percent(1 - left)} less`],
   lends: ({ time, weather }) => [
     ...(weather ? [`Fish that wait for ${weather} bite without it`] : []),
     ...(time ? [`Fish of the ${time} bite at any hour`] : []),

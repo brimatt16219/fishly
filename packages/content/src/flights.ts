@@ -107,6 +107,19 @@ export const FLIGHTS: readonly Flight[] = [
       [0, 14, -6],
     ],
   },
+  // Along the flagged lines, over the decks, and down to the hole that they all look into.
+  {
+    place: 'godsdeep',
+    line: 'They have not found the bottom',
+    seconds: 6,
+    sound: 'ropesHum',
+    stops: [
+      [96, 4, -8],
+      [40, 7, 4],
+      [8, 10, -8],
+      [0, 3, 2],
+    ],
+  },
   // In over the quay, up to her keel, and past her windows to what holds her.
   {
     place: 'lashings',

@@ -5,6 +5,7 @@ import { DEEDS } from './deeds.ts';
 import { EXAMS } from './exams.ts';
 import { FAR_TOWN_ERRANDS } from './farTownErrands.ts';
 import { FROST_PASSAGES, FROST_PUZZLES, FROST_QUESTS, FROST_REQUESTS } from './frostQuests.ts';
+import { GODSDEEP_QUESTS } from './godsdeepTale.ts';
 import { CUP_QUESTS } from './insides/coralTale.ts';
 import { EAR_QUESTS } from './insides/emberTale.ts';
 import { FEN_TALE } from './insides/fenTale.ts';
@@ -1111,6 +1112,7 @@ export const QUESTS: readonly Quest[] = [
   ...STORM_QUESTS,
   ...CHOIR_QUESTS,
   ...CHOIR_ERRANDS,
+  ...GODSDEEP_QUESTS,
   ...SWELTER_QUESTS,
   ...SWELTER_MORE_QUESTS,
   ...SEVEN_QUESTS,

@@ -14,6 +14,7 @@ import { EMBERJAW_CALDERA_FISH } from './fish/emberjawCaldera.ts';
 import { EMBERJAW_WITHIN_FISH } from './fish/emberjawWithin.ts';
 import { FROSTSPIRE_REACH_FISH } from './fish/frostspireReach.ts';
 import { GLASSWRACK_FISH } from './fish/glasswrack.ts';
+import { GODSDEEP_FISH } from './fish/godsdeep.ts';
 import { GREAT_FISH } from './fish/greatFish.ts';
 import { KETTLE_ROCK_FISH } from './fish/kettleRock.ts';
 import { KITEHOOK_BLUFF_FISH } from './fish/kitehookBluff.ts';
@@ -175,6 +176,8 @@ export {
   type WeekRules,
 } from './gearTypes.ts';
 export { BLOWN_BOBBERS, blownId, KILN } from './glasswrackKiln.ts';
+export { GODSDEEP } from './godsdeep.ts';
+export type * from './godsdeepTypes.ts';
 export { GUIDE } from './guide.ts';
 export { GUILDS } from './guilds.ts';
 export type * from './guildTypes.ts';
@@ -513,6 +516,7 @@ export const FISH: readonly FishSpecies[] = [
   ...STORMCROWN_FISH,
   ...STORMCROWN_BASIN_FISH,
   ...SUNKEN_CHOIR_FISH,
+  ...GODSDEEP_FISH,
   ...SWELTER_BASIN_FISH,
   ...SWELTER_HUFF_FISH,
   ...SWELTER_CAVE_FISH,

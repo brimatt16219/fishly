@@ -85,6 +85,7 @@ const GEAR: readonly SafeGear[] = [
     against: 'depth',
     grade: 3,
     price: 320_000,
+    way: { by: 'made', recipe: 'pressure-suit' },
   },
   {
     id: 'sweet-nod',

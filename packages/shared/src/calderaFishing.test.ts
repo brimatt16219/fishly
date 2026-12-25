@@ -77,9 +77,13 @@ describe("Ysolt's rods", () => {
       ['hundredheat-rod', true],
     ]);
     const most = (stat: 'lure' | 'luck') =>
-      RODS.filter(({ soldIn }) => soldIn !== 'frostspire-reach' && soldIn !== 'sunken-choir').sort(
-        (a, b) => b.stats[stat] - a.stats[stat],
-      )[0]?.id;
+      RODS.filter(
+        ({ soldIn, id }) =>
+          soldIn !== 'frostspire-reach' &&
+          soldIn !== 'sunken-choir' &&
+          soldIn !== 'godsdeep' &&
+          id !== 'not-today-rod',
+      ).sort((a, b) => b.stats[stat] - a.stats[stat])[0]?.id;
     expect(most('lure')).toBe('quickmatch-rod');
     expect(most('luck')).toBe('longstraw-rod');
     for (const id of ['quickmatch-rod', 'longstraw-rod']) {

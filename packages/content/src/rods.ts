@@ -3,6 +3,7 @@ import { CHOIR_RODS } from './choirGear.ts';
 import { CLAMORNE_RODS } from './clamorneGear.ts';
 import { FEN_OPEN, FEN_RODS } from './fenGear.ts';
 import { FROST_RODS } from './frostGear.ts';
+import { GODSDEEP_RODS } from './godsdeepGear.ts';
 import { ORROWEN_RODS } from './orrowenGear.ts';
 import { BELLOWS_RODS } from './places/bellowsFolk.ts';
 import { EMBER_RODS } from './places/emberQuests.ts';
@@ -314,6 +315,7 @@ export const RODS: readonly Rod[] = [
   ...CLAMORNE_RODS,
   ...STORM_RODS,
   ...CHOIR_RODS,
+  ...GODSDEEP_RODS,
   ...SWELTER_RODS,
   ...TRADE_RODS,
   ...QUARTERHOLM_RODS,
