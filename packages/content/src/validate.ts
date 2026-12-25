@@ -486,6 +486,8 @@ function checkStats(entry: Entry, stats: StatChange | undefined, most: number): 
 
 function checkEarn(entry: Entry, earn: Earn, content: Content): void {
   switch (earn.by) {
+    case 'book':
+      break;
     case 'page':
       if (!content.fish.some((fish) => fish.area === earn.area)) {
         entry.fail(`earn names the page of ${earn.area}, which has no fish.`);

@@ -54,7 +54,7 @@ const NAME_HEIGHT = 2.05;
 /** How much lower the name is over somebody who sits. */
 const SITTING_LOWER = 0.45;
 /** The name's height over the feet while a fish is held up above it. */
-const SHOWN_NAME_HEIGHT = 3.3;
+export const SHOWN_NAME_HEIGHT = 3.3;
 /** A fish on the line is drawn at least this long, so a small one can be seen. */
 const SMALLEST_SHOWN = 0.8;
 /** Space left between two tags stacked one above the other, in CSS pixels. */
@@ -68,6 +68,8 @@ const OWN_BUBBLE_HEIGHT = 2.05;
 interface Bubble {
   text: string;
   until: number;
+  /** Metres over their feet, for the player's own. */
+  over?: number;
 }
 
 interface Tag {
@@ -682,8 +684,8 @@ export class OtherPlayers {
   }
 
   /** Shows what someone said over their head: another player, or this one when `own`. */
-  say(id: string, text: string, own: boolean): void {
-    const bubble = { text, until: this.now + BUBBLE_SECONDS };
+  say(id: string, text: string, own: boolean, over?: number): void {
+    const bubble = { text, until: this.now + BUBBLE_SECONDS, over };
     if (own) this.ownBubble = bubble;
     else {
       const other = this.others.get(id);
@@ -850,7 +852,7 @@ export class OtherPlayers {
     const ownTag = this.own.tag;
     if (this.ownBubble && this.ownAt) {
       this.ownPoint.copy(this.ownAt);
-      this.ownPoint.y += OWN_BUBBLE_HEIGHT;
+      this.ownPoint.y += this.ownBubble.over ?? OWN_BUBBLE_HEIGHT;
       this.ownPoint.project(camera);
       ownTag.hidden = false;
       if (this.own.bubble.textContent !== this.ownBubble.text) {

@@ -94,6 +94,12 @@ interface BuiltRoom {
   spots: THREE.Vector3[];
 }
 
+/** The wall behind what faces so many eighths. */
+const WALL_OF: Readonly<Record<number, Side>> = { 0: 'back', 2: 'left', 4: 'front', 6: 'right' };
+/** How far before its middle the face of a board on a wall is (`tools/models/furniture.py`), and how flat the fish on it is. */
+const WALL_FACE = 0.03;
+const PRESSED = 0.7;
+
 /** How far over the floor a rug lies, on the one that came with the hall, and each a little over the last. */
 const RUG = { over: 0.034, each: 0.003 } as const;
 /** Where a guild's banners hang along the back wall, from its middle, and how high their feet are. */
@@ -289,11 +295,23 @@ export class HallScene implements Indoors {
     const group = new THREE.Group();
     const clocks: Hands[] = [];
     let rugs = 0;
-    for (const { kind: id, paint, at } of this.piecesIn(room)) {
+    const hung = SIDES.map(() => ({ boards: [] as Placement[], casts: [] as FishModel[] }));
+    for (const { kind: id, paint, at, fish } of this.piecesIn(room)) {
       const kind = kindOfPiece(rules, id);
       if (!kind || !at) continue;
       const tint = rules.pieces.paints[paint]?.color;
       const turn = pieceTurn(at.turn);
+      if (kind.wall) {
+        // It goes with its wall, which is left out when it would be in the way of the view.
+        const side = hung[SIDES.indexOf(WALL_OF[at.turn] ?? 'back')];
+        side?.boards.push({
+          ...{ model: `piece-${id}`, x: at.x, y: 0, z: at.z, turn },
+          ...(tint !== undefined && { tint }),
+        });
+        const cast = fish && kind.mounts && this.castFish(fish.id, kind.mounts, at.x, at.z, turn);
+        if (cast) side?.casts.push(cast);
+        continue;
+      }
       const y = kind.flat ? RUG.over + RUG.each * ++rugs : 0;
       things.push({
         model: `piece-${id}`,
@@ -349,8 +367,13 @@ export class HallScene implements Indoors {
     const lights = [...placed.lights];
     group.add(placed.group);
     if (tanks.length > 0) group.add(buildTankWater(rules, tanks));
-    const walls = SIDES.map((side) => {
-      const wall = this.models.place(wallPieces(rules, room, side, open));
+    const walls = SIDES.map((side, i) => {
+      const { boards = [], casts = [] } = hung[i] ?? {};
+      const wall = this.models.place([...wallPieces(rules, room, side, open), ...boards]);
+      for (const cast of casts) {
+        statues.push(cast);
+        wall.group.add(cast.root);
+      }
       lights.push(...wall.lights);
       // The lamplight comes from over the walls, which are not to shade the room.
       wall.group.traverse((part) => {
@@ -392,6 +415,32 @@ export class HallScene implements Indoors {
   }
 
   /** A fish in gold over its plinth. */
+  /** A cast of a fish on a board on the wall, side on, and pressed a little flat against it. */
+  private castFish(
+    fishId: string,
+    { long, high, y }: { long: number; high: number; y: number },
+    x: number,
+    z: number,
+    turn: number,
+  ): FishModel | undefined {
+    const species = FISH.find((entry) => entry.id === fishId);
+    if (!species) return undefined;
+    const model = new FishModel(designOf(species));
+    const { root, size, centre } = model;
+    const scale = Math.min(long / size.z, high / size.y);
+    root.scale.set(scale * PRESSED, scale, scale);
+    // Its left side looks into the room.
+    root.rotation.y = turn - Math.PI / 2;
+    const out = WALL_FACE + size.x * scale * PRESSED * 0.3;
+    root.position
+      .copy(centre)
+      .multiply(root.scale)
+      .applyEuler(root.rotation)
+      .negate()
+      .add(new THREE.Vector3(x + Math.sin(turn) * out, y, z + Math.cos(turn) * out));
+    return model;
+  }
+
   private castStatue(
     fishId: string,
     tank: Tank,

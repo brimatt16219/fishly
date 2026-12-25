@@ -586,6 +586,8 @@ export type DaftId = (typeof DAFT_IDS)[number];
 export type Earn =
   /** Every species of an area caught, or this share of them. */
   | { by: 'page'; area: AreaId; share?: number }
+  /** Every fish of every page that can be finished: the whole book. */
+  | { by: 'book' }
   /** So many species at a mastery tier. */
   | { by: 'mastery'; tier: number; species: number }
   /** A species of this rarity, or a rarer one, caught. */

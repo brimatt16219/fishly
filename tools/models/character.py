@@ -659,6 +659,21 @@ def hat_crown(m, v):
     cloth(m.ball(0.2).at(0, TOP - 0.08, 0), "coralRed")
 
 
+@hat("laurel")
+def hat_laurel(m, v):
+    """Gold leaves in two sprays that all but meet at the brow, for whoever has the whole book."""
+    m.lathe([(0.27, TOP - 0.05), (0.29, TOP - 0.02), (0.27, TOP + 0.01)], 10).paint("crownGold")
+    for side in (-1, 1):
+        for i in range(6):
+            a = math.radians(16 + i * 28)
+            x, z = side * 0.28 * math.sin(a), 0.28 * math.cos(a)
+            up = 0.02 + (0.02 if i % 2 else 0.06)
+            leaf = m.ball(0.1).scale(0.42, 1.15, 0.8).tilt(x=24).turn(side * math.degrees(a))
+            leaf.at(x, TOP + up, z).paint("sunGold" if i % 2 else "crownGold")
+    # The berry in the middle takes the hat's colour.
+    cloth(m.ball(0.05).at(0, TOP + 0.02, 0.3), "coralRed")
+
+
 @hat("moon")
 def hat_moon(m, v):
     """The horns of a new moon standing over a thin gold band: the second gift of Ithmere's masks."""

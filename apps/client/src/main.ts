@@ -351,7 +351,7 @@ import { Connection, GAME_PATH, type IslandView, type RoomEvents } from './onlin
 import { devKey } from './online/devKey';
 import { reportPageErrors } from './online/errorReports';
 import { turnBetween } from './online/Glide';
-import { OtherPlayers } from './online/OtherPlayers';
+import { OtherPlayers, SHOWN_NAME_HEIGHT } from './online/OtherPlayers';
 import { Passers } from './passers/Passers';
 import { petPicture } from './pets/PetFigure';
 import { type PetKeeper, PetShow } from './pets/PetShow';
@@ -2469,7 +2469,7 @@ async function start(): Promise<void> {
       heldFor = Math.max(heldFor, HANDS.seconds);
     }
     actOut(act, player.position, {
-      say: (words) => others.say(link.id ?? '', words, true),
+      say: (words) => others.say(link.id ?? '', words, true, SHOWN_NAME_HEIGHT),
       sparks,
       sound: (name) => sound.play(name),
       right,

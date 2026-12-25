@@ -234,6 +234,9 @@ export const furniture = pgTable(
     x: doublePrecision('x'),
     z: doublePrecision('z'),
     turn: integer('turn'),
+    /** The species of the fish mounted on it, and how heavy the owner's heaviest was then. */
+    fish: text('fish'),
+    grams: integer('grams'),
     createdAt: created(),
   },
   (table) => [

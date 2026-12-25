@@ -4472,12 +4472,25 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         break;
       }
       case 'buyPiece': {
-        const offer = hall.offerPiece(request.kind);
+        const { content } = islandSettings;
+        const offer = hall.offerPiece(request.kind, (earn) =>
+          isEarned(earn, content, seat.book.values(), this.deeds(seat)),
+        );
         if (!offer.ok) return offer.problem;
         if (!bag.spend(offer.price)) return 'coins';
         const piece = hall.addPiece(offer.id);
         this.write(seat, (store, who) => store.buyPiece(who, piece, offer.price));
         this.tellHall(seat, { type: 'bought', kind: 'piece', id: piece.id });
+        break;
+      }
+      case 'mount': {
+        const { id, fishId } = request;
+        const record = fishId === null ? undefined : seat.book.get(fishId);
+        if (fishId !== null && !record?.catches) return 'unknown';
+        const fish = record && { id: record.fishId, grams: record.heaviestGrams };
+        const done = hall.mount(id, fish);
+        if (!done.ok) return done.problem;
+        this.write(seat, (store, who) => store.mountFish(who, id, fish));
         break;
       }
       case 'setPiece':

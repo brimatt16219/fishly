@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { DecorKind, Tank } from '@fishly/content';
+import type { DecorKind, Earn, Tank } from '@fishly/content';
 import type { Content } from '@fishly/content/secret';
 import {
   type BookRecord,
@@ -155,9 +155,14 @@ export class Hall {
     return [...this.pieces.values()].filter((piece): piece is PlacedPiece => !!piece.at);
   }
 
-  offerPiece(kindId: string): Offer {
+  /** A piece for sale, or a prize for whoever has `earned` it: one, and no more. */
+  offerPiece(kindId: string, earned: (earn: Earn) => boolean = () => false): Offer {
     const kind = kindOfPiece(this.rules, kindId);
     if (!kind) return no('unknown');
+    if (kind.earn) {
+      if (!earned(kind.earn)) return no('unearned');
+      if ([...this.pieces.values()].some((one) => one.kind === kindId)) return no('owned');
+    }
     if (this.pieces.size >= this.rules.pieces.most) return no('plenty');
     return { ok: true, id: kind.id, price: kind.price };
   }
@@ -200,6 +205,15 @@ export class Hall {
     const { at: _at, ...stored } = piece;
     this.pieces.set(id, stored);
     this.walkMap = undefined;
+    return { ok: true };
+  }
+
+  /** Hangs a cast of a fish on a piece that holds one, or with nothing takes it off. */
+  mount(id: string, fish: PieceView['fish']): HallDone {
+    const piece = this.pieces.get(id);
+    if (!piece || !kindOfPiece(this.rules, piece.kind)?.mounts) return no('unknown');
+    const { fish: _fish, ...bare } = piece;
+    this.pieces.set(id, { ...bare, ...(fish && { fish }) });
     return { ok: true };
   }
 

@@ -304,3 +304,62 @@ def deck_hammock(m, v):
         strip = m.loft(ring)
         strip.paint("canvas") if i % 2 else dyed(strip)
     m.box(0.26, 0.1, 0.44).tilt(z=24).at(-0.62, 0.74, 0).paint("canvas")
+
+
+# ---- For the walls. The middle stands 0.25 from the wall, so the wall is at z = -0.25, its pillars
+# come out to -0.01, and every board has its face at 0.02 (`WALL_FACE` in apps/client).
+
+WALL = -0.25
+
+
+def brass_plate(m, y, wide=0.3):
+    m.box(wide, 0.09, 0.03).at(0, y, 0.03).paint("brass")
+    m.box(wide - 0.08, 0.02, 0.01).at(0, y + 0.035, 0.05).paint("plankDark")
+
+
+@piece("trophy-plaque")
+def trophy_plaque(m, v):
+    slab(m, -0.46, WALL, 0.46, -0.03, 1.5, 2.14).paint("plankDark").bevel(0.04)
+    dyed(slab(m, -0.41, WALL, 0.41, 0.02, 1.55, 2.09)).bevel(0.03)
+    brass_plate(m, 1.43, 0.26)
+
+
+@piece("trophy-board")
+def trophy_board(m, v):
+    slab(m, -0.84, WALL, 0.84, -0.03, 1.34, 2.34).paint("plankDark").bevel(0.05)
+    dyed(slab(m, -0.77, WALL, 0.77, 0.02, 1.41, 2.27)).bevel(0.04)
+    for x in (-0.7, 0.7):
+        for y in (1.48, 2.16):
+            m.ball(0.035).at(x, y, 0.02).paint("brass")
+    brass_plate(m, 1.27, 0.42)
+
+
+@piece("trophy-shield")
+def trophy_shield(m, v):
+    # Three boards and a point under the middle, with rope all round the top.
+    slab(m, -1.32, WALL, 1.32, -0.04, 1.3, 2.46).paint("plankDark").bevel(0.06)
+    dyed(slab(m, -1.24, WALL, 1.24, 0.02, 1.38, 2.38)).bevel(0.05)
+    slab(m, -0.8, WALL, 0.8, -0.05, 1.18, 1.32).paint("plankDark")
+    slab(m, -1.34, -0.12, 1.34, 0.06, 2.42, 2.5).paint("brass")
+    slab(m, -1.34, -0.12, 1.34, 0.06, 1.28, 1.34).paint("brass")
+    for x in (-1.2, 1.2):
+        m.ball(0.09).at(x, 2.46, 0.02).paint("crownGold")
+    m.box(0.5, 0.16, 0.05).at(0, 1.13, 0).paint("crownGold")
+
+
+@piece("last-page")
+def last_page(m, v):
+    """A page of the book in a gold frame: rows of small fish, and a space among them for one more."""
+    slab(m, -0.86, WALL, 0.86, 0.04, 1.14, 2.5).paint("crownGold").bevel(0.05)
+    dyed(slab(m, -0.76, WALL, 0.76, 0.05, 1.24, 2.4))
+    slab(m, -0.7, WALL, 0.7, 0.06, 1.3, 2.34).paint("canvas")
+    for row, y in enumerate((1.38, 1.53)):
+        for i in range(5):
+            x = -0.52 + i * 0.26
+            paint = ("clothNavy", "canvasRed", "poolDeep")[(i + row) % 3]
+            m.ball(0.075).scale(1, 0.55, 0.3).at(x, y, 0.06).paint(paint)
+            m.box(0.05, 0.07, 0.02).at(x + 0.085, y, 0.07).paint(paint)
+    for sx in (-1, 1):
+        for y in (1.18, 2.44):
+            m.ball(0.085).at(sx * 0.8, y - 0.03, 0.02).paint("sunGold")
+    m.box(0.46, 0.13, 0.05).at(0, 2.46, 0.02).paint("sunGold")

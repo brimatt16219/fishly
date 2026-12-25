@@ -140,6 +140,8 @@ export function charmWords(charm: Charm): string {
 /** What to do to earn something, such as "Land 300 fish". */
 export function earnWords(earn: Earn): string {
   switch (earn.by) {
+    case 'book':
+      return 'Catch every fish on every page of the book';
     case 'page': {
       const page = `the ${AREAS.find((area) => area.id === earn.area)?.name ?? 'last'} page of the book`;
       if (earn.share === undefined) return `Catch every fish on ${page}`;

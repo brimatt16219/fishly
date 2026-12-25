@@ -639,11 +639,12 @@ export class PlayerStore {
         tanks: hallTanks,
         habitats: ownedOf('habitat'),
         decor: ownedOf('decor'),
-        pieces: pieces.map(({ id, kind, paint, x, z, turn }) => ({
+        pieces: pieces.map(({ id, kind, paint, x, z, turn, fish: cast, grams }) => ({
           id,
           kind,
           paint,
           ...(x !== null && z !== null && turn !== null && { at: { x, z, turn } }),
+          ...(cast !== null && grams !== null && { fish: { id: cast, grams } }),
         })),
         trophies: won,
         fish: fish.flatMap(({ tankId, fish: held }) =>
@@ -1461,7 +1462,7 @@ export class PlayerStore {
   /** Buys a piece of furniture for the hall. It begins put away. */
   async buyPiece(who: Who, { id, kind, paint }: PieceView, price: number): Promise<void> {
     await this.change(who, async (tx, playerId) => {
-      await coinsChange(tx, playerId, -price, `bought furniture ${kind}`);
+      if (price > 0) await coinsChange(tx, playerId, -price, `bought furniture ${kind}`);
       await tx.insert(furniture).values({ id, playerId, kind, paint });
     });
   }
@@ -1472,6 +1473,16 @@ export class PlayerStore {
       await tx
         .update(furniture)
         .set({ paint, x: at?.x ?? null, z: at?.z ?? null, turn: at?.turn ?? null })
+        .where(and(eq(furniture.playerId, playerId), eq(furniture.id, id)));
+    });
+  }
+
+  /** Keeps which fish is mounted on a piece, or that none is. */
+  async mountFish(who: Who, id: string, cast: PieceView['fish']): Promise<void> {
+    await this.change(who, async (tx, playerId) => {
+      await tx
+        .update(furniture)
+        .set({ fish: cast?.id ?? null, grams: cast ? Math.round(cast.grams) : null })
         .where(and(eq(furniture.playerId, playerId), eq(furniture.id, id)));
     });
   }

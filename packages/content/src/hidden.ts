@@ -196,6 +196,7 @@ export const TITLES: readonly Title[] = [
       ],
     },
   },
+  { id: 'last-page', name: 'Who Read It All', earn: { by: 'book' } },
   { id: 'tenth-lamp', name: 'Lamp of Ten', earn: { by: 'quest', quest: 'a-step-down' } },
   ...QUAY_TITLES,
   ...UNDERSOLD_TITLES,

@@ -193,6 +193,8 @@ export type HallRequest =
   /** Stands a piece somewhere, painted so, or puts it away. */
   | { type: 'setPiece'; id: string; paint: number; at: PieceSpot }
   | { type: 'stowPiece'; id: string }
+  /** Hangs a cast of a fish from the player's book on a piece that holds one, or takes it off. */
+  | { type: 'mount'; id: string; fishId: string | null }
   /** Put a fish from the bag into a tank, or take one back out. */
   | { type: 'put'; tankId: string; itemId: string }
   | { type: 'take'; itemId: string }
@@ -227,6 +229,8 @@ export type HallProblem =
   /** Why furniture cannot stand somewhere. `sat`: somebody else sits on it. `plenty`: they own as much as they may. */
   | SpotProblem
   | 'sat'
+  /** It is a prize, and not theirs yet. */
+  | 'unearned'
   | 'plenty'
   /** A trade is open: nothing the player owns changes until it is over. */
   | 'trading';
@@ -285,6 +289,7 @@ export function readHallRequest(value: unknown): HallRequest | undefined {
     id,
     paint,
     at,
+    fishId,
   } = value as Record<string, unknown>;
   const isId = (one: unknown): one is string => typeof one === 'string' && CONTENT_ID.test(one);
   const isItem = (one: unknown): one is string => typeof one === 'string' && ITEM_ID.test(one);
@@ -322,6 +327,8 @@ export function readHallRequest(value: unknown): HallRequest | undefined {
       if (!isItem(id) || !spot || !isPaint) return undefined;
       return { type, id, paint: paint as number, at: spot };
     }
+    case 'mount':
+      return isItem(id) && (fishId === null || isId(fishId)) ? { type, id, fishId } : undefined;
     case 'stowPiece':
       return isItem(id) ? { type, id } : undefined;
     case 'put':
@@ -442,7 +449,7 @@ export function hallWalkMap(
   });
   for (const { id, kind, at } of pieces) {
     const known = kindOfPiece(rules, kind);
-    if (!known || known.flat) continue;
+    if (!known || known.flat || known.wall) continue;
     const [across, deep] = [known.size[0] / 2, known.size[1] / 2];
     block(`piece:${id}`, at.x, at.z, [-across, -deep, across, deep], pieceTurn(at.turn));
   }

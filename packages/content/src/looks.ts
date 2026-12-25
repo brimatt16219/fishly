@@ -124,6 +124,7 @@ export const LOOKS: LookCatalogue = {
         showsHair: true,
         earn: { by: 'page', area: 'coral-steps' },
       },
+      { id: 'laurel', name: 'Gold laurel', earn: { by: 'book' } },
       { id: 'crown', name: 'Gold crown', earn: { by: 'shiny', species: 10 } },
       { id: 'moonhood', name: 'Moon hood', earn: { by: 'cards', cards: 10 } },
       { id: 'boater', name: 'Boater', earn: { by: 'asked', person: 'petra', count: 50 } },

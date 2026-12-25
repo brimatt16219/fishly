@@ -190,6 +190,7 @@ export class Furnish extends GameWindow {
   }
 
   private turn(by: 1 | -1): void {
+    if (this.kind?.wall) return;
     this.go({ ...this.at, turn: (this.at.turn + by + TURNS) % TURNS });
   }
 
@@ -323,9 +324,12 @@ export class Furnish extends GameWindow {
       title: kind.name,
       of: room.name,
       line: `Colour: ${paints[paint]?.name ?? ''}`,
-      body: [turn, colours],
+      // What hangs faces away from its wall.
+      body: kind.wall ? [colours] : [turn, colours],
       news: this.news || (problem && HALL_PROBLEMS[problem]),
-      hint: 'Drag over the floor to move it, or press a spot. Keys: arrows, R and Enter.',
+      hint: kind.wall
+        ? 'Drag along the walls to move it, or press by one. Keys: arrows and Enter.'
+        : 'Drag over the floor to move it, or press a spot. Keys: arrows, R and Enter.',
       foot: [...foot, set],
     });
     if (focused) {

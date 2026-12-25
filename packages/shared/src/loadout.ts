@@ -12,7 +12,7 @@ import type {
   TimeOfDay,
   WeatherKind,
 } from '@fishly/content';
-import { FAMOUS, pageOf, RARITY_IDS } from '@fishly/content';
+import { FAMOUS, GREAT_PAGE, pageOf, RARITY_IDS, TRAVEL_PAGE } from '@fishly/content';
 import { type BookRecord, masteryTier } from './book.ts';
 import type { CrewRanks } from './crews.ts';
 import { isWatch } from './night.ts';
@@ -146,6 +146,16 @@ export function earnProgress(
   switch (earn.by) {
     case 'page':
       return ofPage(earn, rules.fish, records);
+    case 'book': {
+      // What is on its way comes when it comes, and of the great fish there are always more.
+      const areas = [...new Set(rules.fish.map((fish) => fish.area))];
+      const pages = areas.filter((area) => area !== GREAT_PAGE && area !== TRAVEL_PAGE);
+      const all = pages.map((area) => ofPage({ area }, rules.fish, records));
+      return {
+        have: all.reduce((sum, { have }) => sum + have, 0),
+        need: all.reduce((sum, { need }) => sum + need, 0),
+      };
+    }
     case 'mastery':
       return out(
         some((record) => masteryTier(record.catches, rules.book) >= earn.tier),

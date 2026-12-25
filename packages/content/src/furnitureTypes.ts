@@ -1,3 +1,5 @@
+import type { Earn } from './types.ts';
+
 /** Furniture that players own and stand where they like in their aquarium halls. */
 
 /** What somebody sits on: where the hips go from the middle of the piece. They face the way it does. */
@@ -19,6 +21,15 @@ export interface FurnitureKind {
   size: readonly [across: number, deep: number];
   /** It lies on the floor and is walked over, so that other pieces may stand on it. */
   flat?: true;
+  /**
+   * It hangs on a wall: it stands on the net with its back to one, half its depth from it, and
+   * takes no floor. The board's face is at `WALL_FACE` in front of the middle.
+   */
+  wall?: true;
+  /** A fish out of its owner's book may be mounted on it, as long and as high as this, with its middle so high up. */
+  mounts?: { long: number; high: number; y: number };
+  /** It is not sold: whoever has done this may take one, for nothing. */
+  earn?: Earn;
   seats?: readonly PieceSeat[];
   /** The paint it comes in: its place in the list of paints. */
   paint: number;
