@@ -196,8 +196,8 @@ def number_nine(m, v):
 
 @head_of("number-nine")
 def number_nine_head(m, v):
-    """Two eyes on stalks, and one brow. It hangs at the joint, so it is let down to where he has a neck."""
-    low = -(HIP + 0.56) + 0.42
+    """Two eyes on stalks, and one brow. It hangs at the joint, which is `neck` in `choirTown.ts`, 0.58."""
+    low = 0.42 - 0.58
     m.box(0.36, 0.26, 0.26).at(0, low, 0.62).paint("dustShade")
     m.box(0.16, 0.03, 0.03).at(0, low + 0.07, 0.75).paint("inkRed")
     for s in (-1, 1):

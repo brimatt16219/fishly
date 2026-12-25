@@ -20,7 +20,7 @@ export const SUNKEN: readonly JobTag[] = [
     note: 'They go round with it, and I think that they are asking to get off.',
     who: 'Margery Thwaite',
     ask: { by: 'catch', area: 'sunken-choir', count: 4, fish: ['roundabout-mackerel'] },
-    minutes: 5,
+    minutes: 3,
   },
   {
     id: 'ch-clean',
@@ -28,7 +28,7 @@ export const SUNKEN: readonly JobTag[] = [
     note: 'Without a wrong note, if you please. I hear it all the way down here.',
     who: 'Ludovic Stopp',
     ask: { by: 'catch', area: 'sunken-choir', count: 8, clean: true },
-    minutes: 4,
+    minutes: 2.5,
   },
   {
     id: 'ch-night',
@@ -52,7 +52,7 @@ export const SUNKEN: readonly JobTag[] = [
     note: 'They are about the shape of a wreath. I have a door that wants one.',
     who: 'Margery Thwaite',
     ask: { by: 'bring', fish: ['roundabout-mackerel'], count: 3 },
-    minutes: 4.5,
+    minutes: 2.5,
   },
   {
     id: 'ch-bottle',
@@ -98,7 +98,7 @@ export const SUNKEN: readonly JobTag[] = [
       count: 7,
       waters: ['treble-pool', 'alto-pool'],
     },
-    minutes: 4.5,
+    minutes: 2.5,
     needs: ['suit'],
   },
   {
@@ -112,7 +112,7 @@ export const SUNKEN: readonly JobTag[] = [
       count: 7,
       waters: ['tenor-pool', 'bass-pool'],
     },
-    minutes: 4.5,
+    minutes: 2.5,
     needs: ['suit'],
   },
   {

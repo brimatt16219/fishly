@@ -151,6 +151,8 @@ export const CHOIR_TOWNSFOLK: readonly Townsperson[] = [
     y: HIGH,
     turn: -50,
     reach: 2.2,
+    // Of a snail, as low as his eyes begin.
+    neck: 0.58,
     greeting: 'Are YOU Number Eight?',
     lines: [
       '(It is a snail. There is a brass 9 on its shell, and a very small door mat.)',
