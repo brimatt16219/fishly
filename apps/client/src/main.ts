@@ -7671,9 +7671,8 @@ async function start(): Promise<void> {
           jar?.use(player.position.x, player.position.z) ??
           temple?.use(player.position.x, player.position.z));
     }
-    // While there is something to do for a great fish, that comes before a boat or a net.
-    const huntUse = hunts?.use();
-    const huntHere = huntUse && { ...huntUse, away: -1 };
+    // At sea, what there is to do for a great fish comes before a boat or a net.
+    const huntHere = hunts?.use();
     const usable =
       island !== undefined &&
       !birds.isAiming &&

@@ -114,6 +114,8 @@ const POINTS_WITHIN = 140;
 const REACH = 0.6;
 /** A throw is for one that is met only by facing it if it is this near to straight ahead, in radians. */
 const AHEAD = 1.05;
+/** How far off that counts for the button which can be done from a way off, in metres: farther than a person's reach. */
+const FROM_AFAR = 4;
 
 /** Seconds in which people still talk of one that has gone. */
 const TALKED_OF = 600;
@@ -300,7 +302,7 @@ export class HuntsShow {
   }
 
   /** Its other work, if there is any for the player just now, as a button. */
-  use(): { label: string; use: () => void } | undefined {
+  use(): { label: string; away: number; use: () => void } | undefined {
     const near = this.nearest(true);
     if (!near || !this.canWork || this.isBusy(near.hunt)) return undefined;
     const { hunt } = near;
@@ -308,6 +310,7 @@ export class HuntsShow {
     if (!label) return undefined;
     return {
       label,
+      away: this.workAway(hunt),
       use: () => {
         this.workedAt = this.now;
         // Whoever hauls a rope has to let go of their line for it.
@@ -324,6 +327,17 @@ export class HuntsShow {
         if (hunt.thing.kind === 'lure') this.hooks.play('huntBell');
       },
     };
+  }
+
+  /**
+   * How far off that is, for the button. Out at sea a great fish comes before everything. Among people
+   * a lamp counts by its distance, and what is done from afar gives way to whoever stands within reach.
+   */
+  private workAway({ thing }: Hunt): number {
+    if (thing.kind === 'climbs') return FROM_AFAR;
+    if (thing.kind !== 'lamps') return -1;
+    const { x, z } = this.at;
+    return Math.min(...thing.lamps.map(([lampX, lampZ]) => Math.hypot(lampX - x, lampZ - z)));
   }
 
   /** A line on it keeps the hands full, but for a rope that nobody else may be there to haul. */
