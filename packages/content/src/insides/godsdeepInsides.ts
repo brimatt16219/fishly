@@ -415,7 +415,7 @@ const DOORS: readonly InsideDoor[] = [
     kind: 'lift',
     a: {
       ...onSoundings(CAGE.x, CAGE.z),
-      reach: 2.4,
+      reach: 2.8,
       label: 'Go down in the cage',
       stand: { ...onSoundings(CAGE.x + 2.6, CAGE.z + 0.4), facing: 90 },
     },

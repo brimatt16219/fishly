@@ -243,6 +243,7 @@ import { CHOIR_TICK_MS, Choir } from './Choir.ts';
 import { COUNT_MS, Counts } from './Counts.ts';
 import { Crews, crewDeeds } from './Crews.ts';
 import { Cups } from './Cups.ts';
+import { Deep } from './Deep.ts';
 import { Dreams } from './Dreams.ts';
 import { Bed, Ember } from './Ember.ts';
 import { Findings } from './Findings.ts';
@@ -682,6 +683,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     },
     sendQuests: (seat) => this.sendQuests(seat),
   });
+  private readonly deep = new Deep(() => islandSettings.content.godsdeep);
   private readonly ember = new Ember({
     content: () => islandSettings.content,
     stands: (seat, spot, reach) => this.stands(seat, spot, reach),
@@ -1436,7 +1438,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       lands: (x, z, facing) =>
         this.seats.get(id)?.aboard
           ? undefined
-          : (this.reach.lands(this.seats.get(id), x, z, facing) ?? this.ember.lands(x, z, facing)),
+          : (this.reach.lands(this.seats.get(id), x, z, facing) ??
+            this.deep.lands(this.seats.get(id), x, z) ??
+            this.ember.lands(x, z, facing)),
       waterAt: (x, z, from, power) => {
         const found = this.walk.waterAt(x, z);
         if (!found || !this.walk.castReaches(from.x, from.z, x, z)) return undefined;
@@ -1461,7 +1465,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           this.flight,
           seconds(),
         );
-        const plain = this.ember.water(this.seats.get(id), iced, from, power);
+        const sunk = this.deep.water(this.seats.get(id), iced, from, power);
+        const depth = this.deep.costs(this.seats.get(id), from, power);
+        const plain = this.ember.water(this.seats.get(id), sunk, from, power);
         if (!plain) return undefined;
         const water = this.choir.water(
           this.temple.water(id, this.storm.water(this.jugs.water(plain, x), x, z)),
@@ -1502,6 +1508,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           ...this.shadowFor(id, water, x, z),
           ...this.orchard.under(x, z, seconds(), sooner.wait),
           ...markWater(x, z, sooner.wait),
+          ...(depth && { depth }),
           ...hunted,
         };
         const lying = whole.hunt ? undefined : this.rodWorks.at(x, z);
@@ -2731,6 +2738,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         word: this.market.hasSaid(seat),
         wave: this.storm.dry(),
         songs: this.choir.ways,
+        fought: seat.bosses.map(({ boss }) => boss),
       }),
     );
   }
@@ -2831,6 +2839,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const lamps = this.caves.wait(habitat);
     const jar = this.jar.wait(area, habitat);
     const sung = this.choir.wait(x, z);
+    const answered = this.deep.wait(habitat, x, z, this.state.hour);
     const waits = [
       ...(always === undefined ? [] : [always]),
       ...(shoal ? [shoals.wait] : []),
@@ -2841,6 +2850,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       ...(this.humsAt(x, z) ? [islandSettings.content.arches.wait] : []),
       ...(dripped === undefined ? [] : [dripped]),
       ...(sung === undefined ? [] : [sung]),
+      ...(answered === undefined ? [] : [answered]),
       ...(lantern === undefined ? [] : [lantern]),
       ...(town === undefined ? [] : [town]),
       ...(quiet === undefined ? [] : [quiet]),
@@ -5997,7 +6007,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         // A line let down through the ice hangs from no kite.
         player.kite = this.ember.kiteShown(
           this.seats.get(id),
-          this.reach.isHole(sight.x, sight.z) ? undefined : sight.flown,
+          this.reach.isHole(sight.x, sight.z) || this.deep.isUnder(sight.x, sight.z)
+            ? undefined
+            : sight.flown,
         );
         player.casts = (player.casts + 1) % 65536;
         this.slagwater.thrown(id, sight.x, sight.z);
