@@ -294,6 +294,11 @@
         padding: 0 6px;
         background-color: #1d2a3a;
       }
+      /* Never wider than its strength, so that long words break before the buttons beside them. */
+      .hunt-top .says {
+        max-width: min(100%, calc(var(--px) * 150));
+        box-sizing: border-box;
+      }
       .fight-top canvas,
       .fight-line,
       .boss-stir canvas,
