@@ -1054,6 +1054,26 @@ export const VARIANTS: VariantRules = {
         ],
       },
     },
+    {
+      // It was left on for them, down there, and they have kept a little of it.
+      id: 'nightlit',
+      name: 'Nightlit',
+      price: 9,
+      look: {
+        colors: { back: 0x2c3478, side: 0x5c64b8, belly: 0xffe8c0, fin: 0x7c84d8 },
+        blend: 0.9,
+        mark: 0xffd88c,
+        patches: { colors: [0xffd88c, 0xffa86c], amount: 0.24, where: 'all', glows: true },
+        glow: { color: 0xffd88c, strength: 0.2 },
+        eye: 0xfff4d0,
+        sparks: [0xffffff, 0xffe0a0, 0x7c84d8],
+        aura: [
+          { kind: 'haze', colors: [0xfff4d0, 0xffd88c, 0x5c64b8] },
+          { kind: 'orbit', colors: [0xffffff, 0xffe0a0, 0xffa86c], shape: 'shard', count: 4 },
+          { kind: 'glints', colors: [0xffffff, 0xffe0a0], count: 5 },
+        ],
+      },
+    },
     // The ten fish with a name of their own, which are no coats.
     ...FAMOUS,
   ],

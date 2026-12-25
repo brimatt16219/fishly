@@ -5,6 +5,7 @@ import { CORAL_INSIDES } from './coralInsides.ts';
 import { EMBER_INSIDES } from './emberInsides.ts';
 import { FEN_INSIDES } from './fenInsides.ts';
 import { FROST_INSIDES } from './frostInsides.ts';
+import { GODSDEEP_INSIDES, LEDGES } from './godsdeepInsides.ts';
 import { LARDER_INSIDE } from './larderInside.ts';
 import { LASH_INSIDES } from './lashInsides.ts';
 import { QUAY_INSIDES } from './quayInsides.ts';
@@ -33,6 +34,7 @@ export const INSIDES: readonly Inside[] = [
   ...STORM_INSIDES,
   LARDER_INSIDE,
   ...CHOIR_INSIDES,
+  ...GODSDEEP_INSIDES,
 ];
 
 /** The first row of rooms lies here, past the sea and everything else that is off the chart. */
@@ -59,6 +61,7 @@ export const INSIDE_ROOMS: readonly PlacedRoom[] = INSIDES.flatMap((inside) =>
     radius: reachOf(room),
     // The drowned city lies together, where the plan of the world has it (`planned.ts`).
     ...CITY[room.id],
+    ...LEDGES[room.id],
   },
 }));
 

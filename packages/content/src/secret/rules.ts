@@ -47,6 +47,7 @@ export const CATCH_RULES: CatchRules = {
       pitcherlit: { chance: 0.008, area: 'swelter' },
       thundermarked: { chance: 0.003, area: 'stormcrown-isles' },
       choirglass: { chance: 0.003, area: 'sunken-choir' },
+      nightlit: { chance: 0.003, area: 'godsdeep' },
       petalfall: { chance: 0.004, season: ['spring'] },
       highsummer: { chance: 0.004, season: ['summer'] },
       harvestgilt: { chance: 0.004, season: ['autumn'] },

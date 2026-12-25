@@ -698,6 +698,117 @@ export const ROD_AURAS: Readonly<Record<string, GearAura>> = {
       ],
     },
   },
+  // -------------------------------------------------------------- the Godsdeep: small lights, a long way down
+  // What falls off it falls straight.
+  'dead-weight-rod': {
+    power: 1,
+    layers: [
+      {
+        motion: 'fall',
+        shapes: ['drop'],
+        inks: [[0xb8c8d8, WHITE]],
+        count: 5,
+        from: 0.3,
+        to: 1,
+        reach: 20,
+        seconds: 1.2,
+      },
+    ],
+    throws: { shapes: ['drop'], inks: [[0xb8c8d8, WHITE]] },
+  },
+  // One small flame, and what flies round it.
+  'wick-rod': {
+    power: 1,
+    layers: [
+      {
+        motion: 'wind',
+        shapes: ['wisp', 'star'],
+        inks: [[0xffc060, WHITE]],
+        count: 4,
+        from: 0.8,
+        to: 1,
+        reach: 9,
+        sway: 3,
+        seconds: 1.5,
+      },
+    ],
+    throws: { shapes: ['wisp', 'star'], inks: [[0xffc060, WHITE]] },
+  },
+  // Snow of the deep, and warm dust out of a box.
+  'not-today-rod': {
+    power: 2,
+    layers: [
+      {
+        motion: 'fall',
+        shapes: ['star'],
+        inks: [[0xf0c890, WHITE]],
+        count: 4,
+        from: 0.4,
+        to: 1,
+        reach: 16,
+        seconds: 3,
+      },
+      {
+        motion: 'wind',
+        shapes: ['ripple'],
+        inks: [[0x58c8b0, WHITE]],
+        count: 2,
+        from: 0.6,
+        to: 0.9,
+        reach: 12,
+        sway: 2,
+        seconds: 2.8,
+      },
+    ],
+    throws: {
+      shapes: ['star', 'ripple'],
+      inks: [
+        [0xf0c890, WHITE],
+        [0x58c8b0, WHITE],
+      ],
+    },
+  },
+  // A lamp by a bed, and small stars that go round it slowly.
+  'night-light-rod': {
+    power: 3,
+    layers: [
+      {
+        motion: 'wind',
+        shapes: ['star', 'wisp'],
+        inks: [
+          [0xffd88c, WHITE],
+          [0xffa86c, WHITE],
+          [0xa0a8ff, WHITE],
+        ],
+        count: 12,
+        from: 0.5,
+        to: 1,
+        reach: 19,
+        sway: 5,
+        seconds: 2.4,
+      },
+      {
+        motion: 'fall',
+        shapes: ['star'],
+        inks: [
+          [0xffe8c0, WHITE],
+          [0x7c84d8, WHITE],
+        ],
+        count: 7,
+        from: 0.4,
+        to: 1,
+        reach: 22,
+        seconds: 3,
+      },
+    ],
+    throws: {
+      shapes: ['star', 'wisp'],
+      inks: [
+        [0xffd88c, WHITE],
+        [0xa0a8ff, WHITE],
+      ],
+    },
+  },
   // -------------------------------------------------------------- the Sunken Choir: sound that one can see
   // One note, and then the same one again.
   'pitch-pipe-rod': {

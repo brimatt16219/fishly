@@ -4,6 +4,7 @@ import { CORAL_TOWNSFOLK } from './coralTown.ts';
 import { FEN_TOWNSFOLK } from './fenTown.ts';
 import { FROST_FOLK } from './frostFolk.ts';
 import { FROST_TOWNSFOLK } from './frostTown.ts';
+import { GODSDEEP_FOLK } from './godsdeepFolk.ts';
 import { INN_FOLK } from './innFolk.ts';
 import { CUP_FOLK } from './insides/coralTale.ts';
 import { EAR_FOLK } from './insides/emberTale.ts';
@@ -1178,6 +1179,7 @@ export const TOWNSFOLK: TownsfolkRules = {
     ...FROST_FOLK,
     ...STORM_FOLK,
     ...CHOIR_FOLK,
+    ...GODSDEEP_FOLK,
     ...SWELTER_FOLK,
     ...SWELTER_MORE_FOLK,
     ...EAR_FOLK,

@@ -69,6 +69,8 @@ export interface GearGives {
    * many seconds it keeps still on the bar, and so much of the catch is there already.
    */
   tow?: { weather: readonly Weather[]; seconds: number; start: number };
+  /** Where a line is let down (`godsdeep.ts`): what is left of all that depth costs it. */
+  plumb?: number;
   /** Seconds a fish lies still when the fight begins. */
   nap?: number;
   /** Nearer to the top of its weight. Over 1 is heavier. */

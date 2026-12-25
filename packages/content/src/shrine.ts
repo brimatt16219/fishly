@@ -1,6 +1,7 @@
 import { emberjaw } from './caldera.ts';
 import { onSpire } from './places/choir/at.ts';
 import { onBoot } from './places/frostspireReach/at.ts';
+import { onSoundings } from './places/godsdeep/at.ts';
 import { onCrown } from './places/stormcrown/at.ts';
 import { SEA } from './sea.ts';
 import type { ShrineRules } from './types.ts';
@@ -26,6 +27,8 @@ export const SHRINE: ShrineRules = {
     { area: 'lanternquay', ...onCrown(-13, 135.2), reach: 1.7 },
     // The niche at the foot of the Spire, with a pillow in it.
     { area: 'lanternquay', ...onSpire(8.4, -0.6), reach: 1.7 },
+    // The stool with a plumb line over it on the quarterdeck of Soundings.
+    { area: 'lanternquay', ...onSoundings(9.6, -14.6), reach: 1.7 },
   ],
   wishes: [
     { id: 'clear', name: 'A clear sky', by: 'weather', weather: 'clear', price: WEATHER },

@@ -1,5 +1,6 @@
 import { SUNKEN_CHOIR } from './choir/index.ts';
 import { FROSTSPIRE_REACH } from './frostspireReach/index.ts';
+import { GODSDEEP_TOWN } from './godsdeep/index.ts';
 import { makeKitGround } from './kitGround.ts';
 import { LASHINGS } from './lashings/index.ts';
 import { makeProvingGround } from './provingGround.ts';
@@ -28,5 +29,6 @@ export const LARGE_PLACES: readonly LargePlaceData[] = [
   LASHINGS,
   STORMCROWN,
   SUNKEN_CHOIR,
+  GODSDEEP_TOWN,
   ...(globalThis.__FISHLY_PROVING__ ? [makeProvingGround(), makeKitGround()] : []),
 ];

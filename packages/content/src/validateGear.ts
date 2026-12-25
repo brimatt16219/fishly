@@ -42,6 +42,7 @@ const LIMITS = {
   outOfHours: [1.1, 2],
   shoal: [0.2, 0.6],
   stir: [1.1, 2],
+  plumb: [0.3, 0.9],
 } as const;
 const REEL_LIMITS = { fill: [0.5, 2], start: [0.01, 0.3], drain: [0.3, 1], slack: [1, 3] } as const;
 

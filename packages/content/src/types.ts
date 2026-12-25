@@ -35,6 +35,7 @@ import type {
   TrapRules,
   WeekRules,
 } from './gearTypes.ts';
+import type { DeepRules } from './godsdeepTypes.ts';
 import type { GuildRules } from './guildTypes.ts';
 import type { HazardRules } from './hazardTypes.ts';
 import type { HomeRules } from './homeTypes.ts';
@@ -1306,6 +1307,8 @@ export interface Content {
   storm: StormRules;
   /** The whirlpools of the Sunken Choir, and the song that moves its water. */
   choir: ChoirRules;
+  /** The line that is let down at the Godsdeep, and the light that answers. */
+  godsdeep: DeepRules;
   /** The great jar of Lee Harbour, and the copper forks. */
   jar: JarRules;
   /** The round of the crown by boat, and the times to beat. */
@@ -1655,7 +1658,7 @@ export interface Flight {
   /** What it passes on its way, and last what it rests at. */
   stops: readonly FlightStop[];
   /** Something heard as it sets off. */
-  sound?: 'spiritToll' | 'crownRings' | 'iceSings' | 'leavesRoll' | 'choirSings';
+  sound?: 'spiritToll' | 'crownRings' | 'iceSings' | 'leavesRoll' | 'choirSings' | 'ropesHum';
 }
 
 /** An island or an islet in the sea. */

@@ -2,6 +2,7 @@ import { ALTAR_LANTERN } from './altar.ts';
 import { FEN_OPEN, FEN_RECIPES } from './fenGear.ts';
 import { FROST_RECIPES } from './frostGear.ts';
 import type { BenchRules, KeyThing, Recipe } from './gearTypes.ts';
+import { GODSDEEP_RECIPES } from './godsdeepGear.ts';
 import { GEAR_KEYS } from './hazards.ts';
 import { ORROWEN_RECIPES } from './orrowenGear.ts';
 import { onBoot } from './places/frostspireReach/at.ts';
@@ -293,4 +294,5 @@ export const RECIPES: readonly Recipe[] = [
   ...FROST_RECIPES,
   ...ORROWEN_RECIPES,
   ...WEATHERBACK_RECIPES,
+  ...GODSDEEP_RECIPES,
 ];

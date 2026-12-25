@@ -6,6 +6,8 @@ import { CHOIR_TITLES } from './choirTale.ts';
 import { FAR_TOWN_TITLES } from './farTownErrands.ts';
 import { FROST_TITLES } from './frostGear.ts';
 import { FROST_HIDDEN, FROST_PLACE_TITLES } from './frostQuests.ts';
+import { GODSDEEP_HIDDEN } from './godsdeepFolk.ts';
+import { GODSDEEP_TITLES } from './godsdeepTale.ts';
 import { HUNT_TITLES } from './huntGear.ts';
 import { CORAL_HIDDEN, CORAL_TITLES } from './insides/coralTale.ts';
 import { EAR_HIDDEN, EAR_TITLES } from './insides/emberTale.ts';
@@ -160,6 +162,7 @@ export const HIDDEN_PLACES: readonly HiddenPlace[] = [
   ...STORM_HIDDEN,
   ...STORM_WITHIN_HIDDEN,
   ...CHOIR_HIDDEN,
+  ...GODSDEEP_HIDDEN,
   ...SWELTER_HIDDEN,
   ...SWELTER_MORE_HIDDEN,
   ...SEVEN_HIDDEN,
@@ -199,6 +202,7 @@ export const TITLES: readonly Title[] = [
   ...FROST_PLACE_TITLES,
   ...STORM_TITLES,
   ...CHOIR_TITLES,
+  ...GODSDEEP_TITLES,
   ...SWELTER_TITLES,
   ...LASHINGS_TITLES,
   ...LASH_TITLES,
