@@ -16,9 +16,11 @@ def dial(m, radius, thick, y, numbers, face="paintWhite", mark="inkIndigo"):
     for i in range(12):
         a = i / 12 * math.tau
         size = numbers * (1.7 if i % 3 == 0 else 1)
-        m.box(numbers, size, 0.03).tilt(z=math.degrees(-a)).at(
-            math.sin(a) * radius * 0.8, y + math.cos(a) * radius * 0.8 - size / 2, thick + 0.01
-        ).paint(mark)
+        # A flat face with a point behind it, inside the dial: half the triangles of a box.
+        w = numbers / 2
+        m.loft([[(-w, 0, 0.03), (w, 0, 0.03), (w, size, 0.03), (-w, size, 0.03)], [(0, size / 2, -0.03)] * 4]).tilt(
+            z=math.degrees(-a)
+        ).at(math.sin(a) * radius * 0.8, y + math.cos(a) * radius * 0.8 - size / 2, thick + 0.01).paint(mark)
 
 
 def hand(m, y, z, long, wide, clockwise, colour):
@@ -198,20 +200,20 @@ def town_clock(m, v):
     for x in (-0.72, 0.72):
         m.cylinder(0.14, 0.72, 6, 0.2).tilt(z=-x * 24).at(x * 1.25, 0, 0).paint("brass")
         m.ball(0.24, 1).at(x * 1.28, 0.08, 0).paint("rockDark")
-    m.cylinder(1.3, 0.9, 16).tilt(x=90).at(0, 1.72, -0.45).paint("canvasRed")
-    m.cylinder(1.38, 0.16, 16).tilt(x=90).at(0, 1.72, 0.36).paint("brass")
+    m.cylinder(1.3, 0.9, 14).tilt(x=90).at(0, 1.72, -0.45).paint("canvasRed")
+    m.cylinder(1.38, 0.16, 14).tilt(x=90).at(0, 1.72, 0.36).paint("brass")
     with m.group() as front:
         dial(m, 1.18, 0.06, 0, 0.12)
         hand(m, 0, 0.1, 0.46, 0.13, -1, "eye")
         hand(m, 0, 0.13, 0.74, 0.09, -7, "eye")
         hand(m, 0, 0.16, 0.5, 0.05, 128, "paintRed")
-        m.cylinder(0.13, 0.12, 8).tilt(x=90).at(0, 0, 0.1).paint("brass")
+        m.cylinder(0.13, 0.12, 6).tilt(x=90).at(0, 0, 0.1).paint("brass")
     front.at(0, 1.72, 0.48)
     for x in (-1, 1):
         with m.group() as bell:
-            m.cylinder(0.06, 0.3, 6).paint("iron")
-            m.lathe([(0.52, 0.22), (0.5, 0.36), (0.34, 0.58), (0.0, 0.68)], 10).paint("sunGold")
-            m.ball(0.09, 1).at(0, 0.7, 0).paint("brass")
+            m.box(0.11, 0.3, 0.11).paint("iron")
+            m.lathe([(0.52, 0.22), (0.5, 0.36), (0.34, 0.58), (0.0, 0.68)], 8).paint("sunGold")
+            m.ball(0.09, 1).at(0, 0.62, 0).paint("brass")
         bell.tilt(z=-x * 32).at(x * 0.68, 2.8, 0)
     m.box(0.09, 0.62, 0.09).at(0, 2.95, 0).paint("iron")
     m.box(0.36, 0.2, 0.2).at(0, 3.5, 0).paint("iron")
