@@ -84,8 +84,6 @@ export interface LateRules {
     /** Everything behind them is one size larger: how many times likelier a Giant is, and what is left of the wait. */
     giants: number;
     wait: number;
-    /** XP for a catch behind them, before its rarity: they are for late levels, whatever sea it is. */
-    baseXp: number;
   };
   toe: {
     place: string;

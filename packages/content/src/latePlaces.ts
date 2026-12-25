@@ -97,7 +97,6 @@ export const LATE: LateRules = {
     })),
     giants: 4,
     wait: 0.65,
-    baseXp: 52,
   },
   toe: {
     place: 'the-toe',

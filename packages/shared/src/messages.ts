@@ -270,6 +270,8 @@ export const ROOM = {
   rope: 'rope',
   /** Browser to room: a LedgeRequest, below the Godsdeep. Room to browser: a LedgeMessage (`ledges.ts`). */
   ledges: 'ledges',
+  /** Browser to room: a LateRequest, on the four late small places. Room to browser: a LateMessage (`late.ts`). */
+  late: 'late',
   /** The copper forks round the Stormcrown Isles, and the great jar. */
   jar: 'jar',
   /** Browser to room: a TempleRequest, in one of the rooms of the temple of Swelter. Room to browser: a TempleMessage. */
@@ -342,6 +344,11 @@ export interface ClockChange extends TowChoice, PlaceChoice {
   letter?: true;
   /** Fills the player's basin at the Weighhouse for so many seconds. */
   basin?: number;
+  /**
+   * The late small places: `day` sets which it is, counted on from 0 for a night without a
+   * moon, `door` lets one of the Toll Rock down, and `stir` tickles the Toe, rested or not.
+   */
+  late?: { day?: number; door?: string; stir?: true };
   /**
    * Raftmarket goes on by so many berths, or is about to cast off, for the whole room;
    * or this player is put on it.

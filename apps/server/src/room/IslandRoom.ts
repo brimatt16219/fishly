@@ -278,6 +278,7 @@ import { Jar } from './Jar.ts';
 import { Jobs } from './Jobs.ts';
 import { Jugs } from './Jugs.ts';
 import { LampRound } from './LampRound.ts';
+import { Late } from './Late.ts';
 import { Ledges } from './Ledges.ts';
 import { Lights } from './Lights.ts';
 import { LongCold } from './LongCold.ts';
@@ -808,6 +809,20 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.tellPlace(seat);
     },
   });
+  /** Hush, the Moon Basin, the Toll Rock and the Toe. */
+  private readonly late = new Late(this.around, {
+    hour: () => this.state.hour,
+    now: () => Date.now(),
+    still: ({ stillSince }) =>
+      stillSince === undefined ? 0 : (performance.now() - stillSince) / 1000,
+    put: (seat, { x, z, facing }) => {
+      seat.host.pullIn('The hill moved.');
+      seat.placed = { x, z, facing: (facing * Math.PI) / 180, at: performance.now() };
+      seat.firm = { x, z };
+      this.showPlace(seat);
+      this.tellPlace(seat);
+    },
+  });
   /** The ice, the lantern and the slide of Frostspire Reach. */
   private reach = this.makeReach();
   private insides = this.makeInsides();
@@ -1266,6 +1281,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       const seat = this.seats.get(client.sessionId);
       if (seat) this.ledges.receive(seat, message);
     });
+    this.onMessage(ROOM.late, (client, message: unknown) => {
+      const seat = this.seats.get(client.sessionId);
+      if (seat) this.late.receive(seat, message);
+    });
     this.onMessage(ROOM.door, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
       if (seat) this.insides.receive(seat, message);
@@ -1590,7 +1609,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           whole.wait = Math.min(whole.wait ?? 1, lying.wait);
           if (lying.coat) whole.gift = lying.coat;
         }
-        const blown = this.ledges.water(this.seats.get(id), whole);
+        const kept = this.ledges.water(this.seats.get(id), whole);
+        const blown = hunted ? kept : this.late.water(this.seats.get(id), kept, { x, z });
+        if (!blown) return undefined;
         return { ...blown, ...this.passerFor(id, blown, x, z), ...this.aboutFor(blown, x, z) };
       },
       posts: (x, z) => {
@@ -1713,6 +1734,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.rope.arrived(seat, saved?.quests);
     this.stopclock.arrived(seat, saved?.quests);
     this.weighhouse.arrived(seat, saved?.quests);
+    this.late.arrived(seat, saved?.quests);
     this.rodWorks.arrived(seat);
     this.hunts.arrived(seat);
     this.cups.arrived(seat, saved?.quests);
@@ -2258,6 +2280,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.playtest?.returned(seat.id, seconds());
     this.stopclock.greet(seat);
     this.weighhouse.greet(seat);
+    this.late.greet(seat);
     this.hunts.returned(seat);
     this.night.returned(seat, seconds());
     this.hazards.returned(seat);
@@ -2322,6 +2345,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.rope.left(seat);
       this.stopclock.left(seat);
       this.weighhouse.left(seat);
+      this.late.left(seat);
       this.rodWorks.gone(seat);
       this.hunts.left(seat);
       this.night.left(seat, seconds());
@@ -2888,6 +2912,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         wave: this.storm.dry(),
         songs: this.choir.ways,
         fought: seat.bosses.map(({ boss }) => boss),
+        moonless: this.late.isMoonless(),
       }),
     );
   }
@@ -3166,8 +3191,11 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (!breathed || moving === null || !this.caves.turtle.isThere(breathed.habitat)) {
       return undefined;
     }
-    const { area, habitat } = this.storm.water(this.jugs.water(breathed, x), x, z);
-    return { area, habitat, ...moving };
+    const plain = this.storm.water(this.jugs.water(breathed, x), x, z);
+    // Behind a door of the Toll Rock is water only for whoever has paid.
+    const late = this.late.water(undefined, plain, { x, z });
+    if (!late || late.shut !== undefined) return undefined;
+    return { area: late.area, habitat: late.habitat, ...moving };
   }
 
   /** What a cast is told of its water if it comes down beside a fish that swims by, which turns to it. */
@@ -5411,7 +5439,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const heatproof = bag.hasHeatproof;
     const { area: his } = islandSettings.content.sleeper;
     /** The basin of the Weighhouse is there only for fish. */
-    const costs = (habitat: string): boolean => habitat === weighhouse.water;
+    const costs = (habitat: string): boolean =>
+      habitat === weighhouse.water || this.late.isFleeting(habitat);
     const has: [WeekNeed, boolean][] = [
       ['boat', boat],
       ['trap', traps.kinds.some(({ id }) => bag.ownsMade('trap', id))],
@@ -6309,8 +6338,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.turnSeason();
     if (this.state.paused) return;
     const hours = (seconds * this.state.speed * 24) / islandSettings.content.world.dayLengthSeconds;
-    const before = halfDay(this.state.hour);
-    this.state.hour = wrapHour(this.state.hour + hours);
+    const from = this.state.hour;
+    const before = halfDay(from);
+    this.state.hour = wrapHour(from + hours);
+    this.late.turned(from, this.state.hour);
     // The weather changes at dawn and at dusk. A cast keeps the weather it was made in.
     const half = halfDay(this.state.hour);
     if (half === before) return;
@@ -6520,6 +6551,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       bellows,
       dawdler,
       basin,
+      late,
       pour,
       rains,
       sweetNod,
@@ -6598,6 +6630,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (typeof basin === 'number' && basin >= 0 && basin <= 600 && seat) {
       this.weighhouse.fill(seat, basin);
     }
+    if (typeof late === 'object' && late !== null) this.late.choose(seat, late);
     if (seat && Number.isInteger(pour) && (pour as number) >= 0 && (pour as number) <= 30) {
       this.jugs.force(seat, pour as number);
     }

@@ -65,7 +65,21 @@ export const isShown = (
 
 /** Whether a player has done what something asks for. */
 export function hasDone(
-  { quest, found, time, dreams, word, shows, ranks = {}, rains, warm, wave, song, fought, moonless }: Opens,
+  {
+    quest,
+    found,
+    time,
+    dreams,
+    word,
+    shows,
+    ranks = {},
+    rains,
+    warm,
+    wave,
+    song,
+    fought,
+    moonless,
+  }: Opens,
   done: Done,
 ): boolean {
   const { records, places } = done;

@@ -582,6 +582,7 @@ export {
   stringOut,
 } from './kite.ts';
 export * from './lampRound.ts';
+export * from './late.ts';
 export * from './leaving.ts';
 export * from './ledges.ts';
 export { nextLight } from './light.ts';

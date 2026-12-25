@@ -132,6 +132,8 @@ export const WAITS_FOR_TRADE: Readonly<Record<keyof typeof ROOM, boolean>> = {
   rope: false,
   // Nothing is given or taken there; `Ledges` asks `isTrading` all the same.
   ledges: false,
+  // The toll is a fish.
+  late: true,
   // What lies behind a trick of the temple is paid.
   temple: true,
   scales: true,
