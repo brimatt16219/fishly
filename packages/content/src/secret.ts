@@ -64,6 +64,7 @@ import { RAFTMARKET } from './raftmarket.ts';
 import { RARITIES } from './rarities.ts';
 import { BENCH, KEY_THINGS, RECIPES } from './recipes.ts';
 import { REEL_RULES } from './reel.ts';
+import { RING } from './ring.ts';
 import { RODS } from './rods.ts';
 import { ROUND } from './round.ts';
 import { SEA } from './sea.ts';
@@ -292,6 +293,7 @@ export const CONTENT: Content = {
   temple: TEMPLE,
   storm: STORM,
   jar: JAR,
+  ring: RING,
   breath: BREATH,
   frost: FROST,
   frostOdds: FROST_ODDS,

@@ -35,6 +35,12 @@ function checkRule(entry: Entry, rule: TrialRule): void {
       entry.range('the seconds of drumming', rule.seconds, 1, 4);
       entry.range('how far the bar may stray', rule.within, 0.05, 0.15);
       break;
+    case 'gusts':
+      entry.range('the seconds from gust to gust', rule.every, 1.5, 5);
+      entry.range('the seconds of a gust', rule.lasts, 0.3, rule.every / 2);
+      entry.range('how fast a gust is', rule.speed, 0.2, 1);
+      entry.range('what a gust costs', rule.costs, 0.05, 0.3);
+      break;
   }
 }
 

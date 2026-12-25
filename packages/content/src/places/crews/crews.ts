@@ -4,6 +4,7 @@ import { BAILER_JOBS } from './bailers.ts';
 import { OVERDUE_JOBS } from './overdue.ts';
 import { SEARCHER_JOBS } from './searchers.ts';
 import { aboard, at, jobsOf } from './steps.ts';
+import { WALL_WATCH, WALL_WATCH_JOBS } from './wallWatch.ts';
 
 /**
  * The three crews of Lashings (task 5.67.3). Trust with each is a count that only
@@ -147,6 +148,7 @@ export const CREWS: readonly Crew[] = [
       rows: ['#######', '.#...#.', '..###..', '...#...', '..#.#..', '.#.#.#.', '#######'],
     },
   },
+  WALL_WATCH,
 ];
 
 export const CREW_RULES: CrewRules = {
@@ -155,6 +157,7 @@ export const CREW_RULES: CrewRules = {
     ...jobsOf('bailers', BAILER_JOBS),
     ...jobsOf('searchers', SEARCHER_JOBS),
     ...jobsOf('overdue', OVERDUE_JOBS),
+    ...jobsOf('wall-watch', WALL_WATCH_JOBS),
   ],
   open: 3,
   swaps: 1,

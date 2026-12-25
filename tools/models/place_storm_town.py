@@ -245,6 +245,30 @@ def jar_light(m, v):
     m.ball(0.26, 1).at(0, 3.92, 0).paint("sparkWhite").use("flame")
 
 
+@thing("ring-buoy", 2, sits="water")
+def ring_buoy(m, v):
+    """One of the two buoys of a gate: gold on the side of the crown, red on the side of the sea."""
+    main, band = (("crownGold", "wetCopperDark"), ("canvasRed", "paintWhite"))[v]
+    m.cylinder(0.95, 0.5, 9, top=0.85).at(0, -0.3, 0).paint("stormSlateDark")
+    m.cylinder(0.8, 0.34, 9, top=0.6).at(0, 0.2, 0).paint(main)
+    m.cylinder(0.46, 1.5, 8, top=0.22).at(0, 0.54, 0).paint(main)
+    m.cylinder(0.42, 0.3, 8, top=0.36).at(0, 1.0, 0).paint(band)
+    m.cylinder(0.06, 1.4, 6).at(0, 2.0, 0).paint("iron")
+    if v == 0:
+        for s in (-1, 0, 1):
+            m.box(0.14, 0.44 + (0.2 if s == 0 else 0), 0.1).at(s * 0.24, 3.36, 0).paint("crownGoldLight")
+        m.box(0.7, 0.16, 0.14).at(0, 3.24, 0).paint("crownGold")
+    else:
+        m.box(0.92, 0.6, 0.06).at(0.5, 2.8, 0).paint("canvasRed")
+        m.box(0.5, 0.3, 0.08).at(0.5, 2.95, 0).paint("paintWhite")
+
+
+@thing("ring-light", sits="free")
+def ring_light(m, v):
+    """What blinks on the gate that comes next."""
+    m.ball(0.32, 1).at(0, 2.3, 0).paint("sparkWhite").use("flame")
+
+
 @thing("fork-post")
 def fork_post(m, v):
     """A stone with a hole in it and a copper wire down its side: where a fork is set."""

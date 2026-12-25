@@ -14,7 +14,7 @@ import {
 } from './reel.ts';
 import { playReel, playWithoutSteering } from './reelBot.ts';
 import { startTrial } from './trial.ts';
-import { isBarShown, isSecondSpell } from './trialRule.ts';
+import { isBarShown, isGust, isSecondSpell } from './trialRule.ts';
 
 const TRIALS = CONTENT.quests.flatMap((quest) =>
   quest.steps.flatMap(({ task }) => (task.by === 'trial' ? [[quest.id, task] as const] : [])),
@@ -56,6 +56,8 @@ function keepsTo(
       const off = Math.abs(step - Math.round(step / rule.every) * rule.every);
       if (step > rule.every / 2 && off <= rule.window + 4) want = false;
     }
+    // Leaning a little early costs less than leaning late.
+    if (rule?.by === 'gusts' && (isGust(rule, step) || isGust(rule, step + 5))) want = true;
     // Nobody presses more often than so many times a second.
     const last = toggles.at(-1) ?? Number.NEGATIVE_INFINITY;
     if (want !== holding && step - last >= 4) {
@@ -69,7 +71,7 @@ function keepsTo(
 
 describe('the trials at the reel', () => {
   it('are there for every large town, and an exam for every main rod', () => {
-    expect(TRIALS).toHaveLength(7 + 12);
+    expect(TRIALS).toHaveLength(8 + 12);
   });
 
   it.each(TRIALS)('%s can be passed by whoever keeps to the rule', (_, task) => {
@@ -125,6 +127,21 @@ describe('the rules', () => {
     const result = replayReel(setup, path, []);
     expect(result).toMatchObject({ outcome: 'escaped', broke: true });
     expect(result.steps).toBeGreaterThanOrEqual(setup.graceSteps);
+  });
+
+  it('carry off a bar that is let go in a gust, and leave one that leans', () => {
+    const { setup } = start({ by: 'gusts', every: 2, lasts: 0.5, speed: 0.4, costs: 0.1 });
+    const { trial: rule } = setup;
+    if (rule?.by !== 'gusts') throw new Error('No gusts');
+    const blown = [false, true].map((leans) => {
+      const state = startReel(setup);
+      while (!isGust(rule, state.step)) stepReel(state, setup, 0.5, state.step % 8 < 4);
+      const before = state.bar;
+      while (isGust(rule, state.step)) stepReel(state, setup, 0.5, leans);
+      return state.bar - before;
+    });
+    expect(blown[0]).toBeLessThan(-0.1);
+    expect(blown[1]).toBe(0);
   });
 
   it('hide the bar every other spell', () => {

@@ -181,7 +181,7 @@ export const STORM_INSIDES: readonly Inside[] = [
         {
           ...WAVE_DOOR,
           label: 'Pull it open, quickly',
-          stand: { x: -40.6, z: 155.8, facing: 120 },
+          stand: { x: -41, z: 156.2, facing: 120 },
         },
         {
           opens: { wave: true },

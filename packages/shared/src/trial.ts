@@ -67,6 +67,14 @@ export function trialStep(rule: TrialRule, rate: number): TrialStep {
       };
     case 'gentle':
       return { by: rule.by, speed: rule.speed / rate };
+    case 'gusts':
+      return {
+        by: rule.by,
+        every: Math.round(rule.every * rate),
+        lasts: Math.round(rule.lasts * rate),
+        speed: rule.speed / rate,
+        costs: rule.costs,
+      };
     case 'half':
     case 'ends':
       return { ...rule };

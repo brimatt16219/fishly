@@ -291,6 +291,8 @@ export {
   type ReelBar,
   type ReelPaint,
 } from './reelBars.ts';
+export type * from './ring.ts';
+export { RING } from './ring.ts';
 export { ROD_PAINTS, type RodPaint } from './rodPaints.ts';
 export { RODS } from './rods.ts';
 export { ROUND } from './round.ts';

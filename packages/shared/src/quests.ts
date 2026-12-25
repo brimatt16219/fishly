@@ -277,7 +277,7 @@ export type QuestEvent =
   /** The diving bird brought up a fish. */
   | { type: 'dived' }
   /** Sailing the course through the Whistling Arches, and how good the time was for the boat. */
-  | { type: 'sailed'; mark?: CourseMark }
+  | { type: 'sailed'; mark?: CourseMark; course?: 'ring' }
   /** There as the giant of Emberjaw was sung back to sleep. */
   | { type: 'lulled' }
   /** A whole round of the old lamps of Lanternquay. */
@@ -426,7 +426,7 @@ function taskAfter(
     case 'solve':
       return event.type === 'solved' && event.puzzle === task.puzzle ? 'done' : undefined;
     case 'sail': {
-      if (event.type !== 'sailed') return undefined;
+      if (event.type !== 'sailed' || event.course !== task.course) return undefined;
       const { within } = task;
       return !within || event.mark === 'swift' || event.mark === within ? 'done' : undefined;
     }

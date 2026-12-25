@@ -3,6 +3,7 @@ import type { Content } from './types.ts';
 
 /** The seventh wave: a whole number of sets makes a day, and whatever it changes is there to be changed. */
 export function checkStorm(content: Content, problems: string[]): void {
+  checkRing(content, problems);
   const { storm, areas, sea, hazards, jar } = content;
   const list = new Entry('Storm', problems);
   const { clock, basins, brights, reaches, to, bell, trees, splinters } = storm;
@@ -31,5 +32,25 @@ export function checkStorm(content: Content, problems: string[]): void {
   list.range('reach', storm.reach, 1, 4);
   for (const [name, some] of Object.entries({ reaches, to, trees, splinters })) {
     if (some.length === 0) list.fail(`it has no ${name}.`);
+  }
+}
+
+/** The round of the crown: gates one after another the same way about, and times for every boat. */
+function checkRing({ ring, boats, sea }: Content, problems: string[]): void {
+  const list = new Entry('The round of the crown', problems);
+  if (!sea.places.some(({ id }) => id === ring.place)) list.fail('there is no such place.');
+  list.range('its width', ring.outer - ring.inner, 12, 40);
+  list.whole('its gates', ring.gates.length, 4, 16);
+  ring.gates.forEach((gate, i) => {
+    const next = ring.gates[(i + 1) % ring.gates.length] ?? gate;
+    // Wider apart, and one could cut across from one to the next.
+    list.range(`the way from gate ${i + 1}`, (gate - next + 720) % 360, 10, 60);
+  });
+  for (const { id } of boats) {
+    const times = ring.times[id];
+    if (!times) list.fail(`it has no times for ${id}.`);
+    else if (times.swift >= times.fair || times.fair > ring.most) {
+      list.fail(`the times of ${id} do not fit.`);
+    }
   }
 }

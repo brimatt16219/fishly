@@ -8,5 +8,7 @@ export const PERSUASIONS: Readonly<Record<string, Persuasion>> = {
   'the-foreman': { by: 'rounds', goes: [['croak'], ['me']] },
   // He can say no only to what would hurt somebody else, and only when nobody looks at him.
   'one-notch': { by: 'rounds', goes: [['put-it-out'], ['to-the-sea']] },
+  // Each of the others makes the second sentence true as well.
+  'one-in-five': { by: 'rounds', goes: [['cat']] },
   'thirteen-plates': { by: 'case', case: 'thirteen-plates' },
 };

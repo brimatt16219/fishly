@@ -157,6 +157,11 @@ export const LOOKS: LookCatalogue = {
         showsHair: true,
         earn: { by: 'crew', crew: 'overdue', rank: 2 },
       },
+      {
+        id: 'watch',
+        name: 'Watch hat',
+        earn: { by: 'crew', crew: 'wall-watch', rank: 2 },
+      },
       ...UNDERSOLD_LOOKS.hat,
     ],
     glasses: [

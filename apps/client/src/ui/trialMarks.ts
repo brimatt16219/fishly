@@ -1,4 +1,4 @@
-import { isBarShown, isSecondSpell, type ReelSetup, type ReelState } from '@fishly/shared';
+import { isBarShown, isGust, isSecondSpell, type ReelSetup, type ReelState } from '@fishly/shared';
 import type { ReelPicture } from './FishingHud';
 import { beatMark, pipsOf } from './rodAbility';
 
@@ -39,6 +39,12 @@ export function trialMarks({
       const isDown = step > rule.window && since <= rule.window * 2;
       const lit = isDown ? COUNTED : Math.floor((since / rule.every) * COUNTED);
       return { ...own, pips: { kind: 'hammer', lit, of: COUNTED } };
+    }
+    case 'gusts': {
+      // It is counted in by three, and with the fourth it blows.
+      const calm = rule.every - rule.lasts;
+      const lit = isGust(rule, step) ? COUNTED : Math.floor(((step % rule.every) / calm) * COUNTED);
+      return { ...own, pips: { kind: 'gust', lit, of: COUNTED } };
     }
     case 'gentle': {
       const isGentle = Math.abs(state.barSpeed) <= rule.speed;

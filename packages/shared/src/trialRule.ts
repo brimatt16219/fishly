@@ -10,7 +10,8 @@ export type TrialStep =
   | { by: 'hammer'; every: number; window: number; costs: number }
   | { by: 'gentle'; speed: number }
   | { by: 'ends'; plates: number }
-  | { by: 'still'; steps: number; within: number };
+  | { by: 'still'; steps: number; within: number }
+  | { by: 'gusts'; every: number; lasts: number; speed: number; costs: number };
 
 /** What a fight on trial remembers: where the bar was as the drumming began, and which blow is done with. */
 export interface TrialKept {
@@ -55,6 +56,18 @@ export const isSecondSpell = (steps: number, step: number): boolean =>
 export const isBarShown = (rule: TrialStep | undefined, step: number): boolean =>
   rule?.by !== 'blind' || !isSecondSpell(rule.steps, step);
 
+/** Whether a gust blows on this step: each comes at the end of its spell, so there is time before the first. */
+export const isGust = (rule: { every: number; lasts: number }, step: number): boolean =>
+  step % rule.every >= rule.every - rule.lasts;
+
+/** How fast the bar goes on this step whatever it was doing: a gust carries it off, or it leans on it. */
+export const blownSpeed = (
+  rule: TrialStep | undefined,
+  step: number,
+  holding: boolean,
+): number | undefined =>
+  rule?.by === 'gusts' && isGust(rule, step) ? (holding ? 0 : -rule.speed) : undefined;
+
 /** Judges one step, after the bar has moved. `costs`: a blow on a held line, and what it takes of the catch. */
 export function judgeTrial(
   rule: TrialStep,
@@ -76,6 +89,14 @@ export function judgeTrial(
       if (!isSecondSpell(rule.steps, step)) return { says: 'counts' };
       if (step % rule.steps === 0) kept.from = bar;
       return { says: Math.abs(bar - kept.from) > rule.within ? 'slips' : 'counts' };
+    }
+    case 'gusts': {
+      if (!isGust(rule, step) || holding) return { says: 'counts' };
+      const gust = Math.floor(step / rule.every) + 1;
+      if (gust <= kept.blow) return { says: 'slips' };
+      kept.blow = gust;
+      kept.hitAt = step;
+      return { says: 'slips', costs: rule.costs };
     }
     case 'hammer': {
       const blow = Math.round(step / rule.every);

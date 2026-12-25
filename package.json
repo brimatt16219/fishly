@@ -18,6 +18,7 @@
     "economy": "node tools/balance/economy.mjs",
     "bounty": "node tools/balance/bounty.mjs",
     "arches": "node tools/balance/arches.mjs",
+    "ring": "node tools/balance/ring.mjs",
     "reel": "node tools/balance/reel.mjs",
     "gear": "node tools/balance/gear.mjs",
     "pets": "node tools/balance/pets.mjs",

@@ -151,6 +151,7 @@ MODULES = (
     "place_storm_rods",
     "place_storm_town",
     "place_storm_insides",
+    "place_storm_watch",
     "place_seven_alone",
     "place_toadstools",
     "place_turnturtle",

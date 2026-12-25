@@ -63,7 +63,7 @@ export const STORM_WALKERS: readonly Walker[] = [
       { from: 0, there: [town(-26.6, 128.8)], away: true },
       {
         from: 6,
-        there: [town(-22.4, 126.4), town(-19, 129.2)],
+        there: [town(-22.4, 126.4), town(-19, 126.6), town(-19, 129.2)],
         round: [
           holds(5, 200),
           { to: town(-14.4, 121.4) },
@@ -73,7 +73,7 @@ export const STORM_WALKERS: readonly Walker[] = [
           ...runs([town(2, 125), town(-7.6, 121.6), town(-14.4, 121.4), town(-19, 129.2)]),
         ],
       },
-      { from: 21, there: [town(-22.4, 126.4), town(-26.6, 128.8)], away: true },
+      { from: 21, there: [town(-19, 126.6), town(-22.4, 126.4), town(-26.6, 128.8)], away: true },
     ],
   },
   {
