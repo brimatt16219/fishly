@@ -38,7 +38,23 @@ export const piecesFound = ({ day, today, at }: StarPieces): string[] => [
 ];
 
 /** The day of a moment, the same everywhere in the world: "2026-12-25". */
-export const calendarDay = (now: number): string => new Date(now).toISOString().slice(0, 10);
+export function calendarDay(now: number): string {
+  // The calendar by whole numbers alone, counted from 1 March of the year 0.
+  const days = Math.floor(now / 86_400_000) + 719_468;
+  const era = Math.floor(days / 146_097);
+  const inEra = days - era * 146_097;
+  const years = Math.floor(
+    (inEra - Math.floor(inEra / 1460) + Math.floor(inEra / 36_524) - Math.floor(inEra / 146_096)) /
+      365,
+  );
+  const inYear = inEra - (365 * years + Math.floor(years / 4) - Math.floor(years / 100));
+  const from = Math.floor((5 * inYear + 2) / 153);
+  const day = inYear - Math.floor((153 * from + 2) / 5) + 1;
+  const month = from < 10 ? from + 3 : from - 9;
+  const year = years + era * 400 + (month <= 2 ? 1 : 0);
+  const two = (value: number): string => `${value}`.padStart(2, '0');
+  return `${year}-${two(month)}-${two(day)}`;
+}
 
 /** What a player has after one more piece, or why they get none. */
 export function breakOff(

@@ -2,6 +2,7 @@ import { COMFORTS } from '@fishly/content';
 import { describe, expect, it } from 'vitest';
 import {
   breakOff,
+  calendarDay,
   countsForSea,
   fillShore,
   goodLeft,
@@ -106,4 +107,16 @@ it('reads requests and nothing else', () => {
   ]) {
     expect(readComfortRequest(bad)).toBeUndefined();
   }
+});
+
+describe('the day by the calendar', () => {
+  it('is the one everybody else has, over leap years and turns of the century', () => {
+    for (let day = 0; day < 60_000; day += 1) {
+      const at = day * 86_400_000 + 86_399_999;
+      const is = calendarDay(at);
+      if (is !== new Date(at).toISOString().slice(0, 10))
+        expect(is).toBe(new Date(at).toISOString());
+    }
+    expect(calendarDay(Date.UTC(2028, 1, 29))).toBe('2028-02-29');
+  });
 });
