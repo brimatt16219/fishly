@@ -279,6 +279,8 @@ export interface IslandView {
   seasonMinutes: number;
   /** Seconds the Dawdler is into its round. Written every few seconds. */
   dawdler: number;
+  /** The real time in whole seconds, by which the stray weathers wander. */
+  strays: number;
   /** Which stay at a berth Raftmarket is on, and the seconds left of it. Written every few seconds. */
   raft: number;
   raftLeft: number;

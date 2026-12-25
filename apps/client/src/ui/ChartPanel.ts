@@ -27,6 +27,8 @@ export interface ChartPanelOptions {
   rafts?: Walker;
   /** Great fish that are about, where they are now. */
   visitors?: () => readonly Spot[];
+  /** The four small weathers that wander over the sea. */
+  strays?: () => readonly (Spot & { name: string; sign: Sign })[];
   /** The player's own boat out on the water, and where the followed quest leads, with what it asks for. */
   boat?: () => Spot | undefined;
   quest?: () => (Spot & { words: string }) | undefined;
@@ -240,7 +242,7 @@ export class ChartPanel extends GameWindow {
 
   /** Everything that can be pressed, in pixels of the view. */
   private marksNow(at: Standing): Mark[] {
-    const { sea, walker, rafts, visitors, boat, quest } = this.options;
+    const { sea, walker, rafts, visitors, strays, boat, quest } = this.options;
     const { left, top, metres } = this.view;
     const mark = (spot: Spot, name: string, rank: number, more: Partial<Mark> = {}): Mark => {
       const on = onChart(sea, metres, spot);
@@ -267,6 +269,9 @@ export class ChartPanel extends GameWindow {
       marks.push(mark(walks, walker.name, 2, { sign: 'walker', left: isLeft }));
     }
     marks.push(...this.trapMarks(mark));
+    for (const { name, sign, ...spot } of strays?.() ?? []) {
+      marks.push(mark(spot, name, 2, { sign }));
+    }
     for (const spot of visitors?.() ?? []) {
       marks.push(mark(spot, 'Something great', 4, { sign: 'visitor' }));
     }

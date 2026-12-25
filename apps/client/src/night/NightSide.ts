@@ -1,9 +1,9 @@
 import { INSIDE_ROOMS, NIGHT, type Place } from '@fishly/content';
 import type { NightMessage, NightProblem, NightRequest } from '@fishly/shared';
 import { drawFlames } from '../boss/drawLine';
+import { chooseInterfacePixel } from '../render/resolution';
 import { PALETTE } from '../ui/palette';
 import { paint } from '../ui/pixelArt';
-import { chooseInterfacePixel } from '../render/resolution';
 
 /** Seconds it is dark for whoever lies down, and gets up. */
 const SLEEPS = 1.6;

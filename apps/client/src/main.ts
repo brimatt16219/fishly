@@ -448,6 +448,7 @@ import { ripplePool, runPools } from './water/Pools';
 import { Water } from './water/Water';
 import { waveHeight } from './water/waves';
 import { SEASON_LOOKS, WEATHER_LOOKS } from './weather/looks';
+import { StrayShow } from './weather/StrayShow';
 import { WeatherShow } from './weather/WeatherShow';
 import { Wind } from './wind/Wind';
 import { WorksDesk } from './works/WorksDesk';
@@ -779,6 +780,9 @@ async function start(): Promise<void> {
     isWater: (x, z) => walk?.waterAt(x, z) !== undefined && poolLevel(x, z) === undefined,
   });
   scene.add(weatherShow.group);
+  /** The four small weathers that wander over the open sea. */
+  const strays = new StrayShow((words, long) => say(words, long));
+  scene.add(strays.group);
 
   const water = new Water();
   /** Starts a ring spreading over the sea, or the pool at that spot. */
@@ -1595,7 +1599,13 @@ async function start(): Promise<void> {
   const outside = scene.background;
   const dark = new THREE.Color(PALETTE.deepWater).multiplyScalar(0.12);
   if (hunts) pipeline.unreflected.push(hunts.light);
-  pipeline.unreflected.push(sparks.mesh, auras.group, weatherShow.group, boats.wake.mesh);
+  pipeline.unreflected.push(
+    sparks.mesh,
+    auras.group,
+    weatherShow.group,
+    strays.group,
+    boats.wake.mesh,
+  );
   await pipeline.init();
   pipeline.canvas.id = 'game';
   document.body.prepend(pipeline.canvas);
@@ -1658,6 +1668,7 @@ async function start(): Promise<void> {
       walker: { ...DAWDLER, at: () => (dawdler.isKnown ? dawdler.at : undefined) },
     }),
     visitors: () => hunts?.spots ?? [],
+    strays: () => strays.spots,
     ...(raft && {
       rafts: { ...RAFTMARKET, at: () => (raft.isKnown ? raft.at : undefined) },
     }),
@@ -2142,6 +2153,7 @@ async function start(): Promise<void> {
         auras,
         gearAuras,
         weather: weatherShow,
+        strays,
         /** Shows a weather or season on this page alone; nothing goes back to the room's. */
         look: (weather?: Weather, season?: Season) => {
           lookAs.weather = weather;
@@ -2372,6 +2384,7 @@ async function start(): Promise<void> {
         child !== driftingLight.group &&
         child !== hunts?.group &&
         child !== hunts?.light &&
+        child !== strays.group &&
         child !== sparks.mesh &&
         child !== blueLight?.group &&
         child !== fen?.group &&
@@ -8190,6 +8203,19 @@ async function start(): Promise<void> {
       wind: wind.direction.value,
       light: sky.airLight,
       dark: sky.dark,
+    });
+    if (island) strays.hear(island.strays, frameNow);
+    strays.update({
+      now: frameNow,
+      delta: drawnDelta,
+      seconds,
+      player: player.position,
+      isOut: island !== undefined && !inHall && !below && !holdHere && !bellowsHere,
+      share: weatherShow.share,
+      camera: rig.camera,
+      distance: rig.camera.position.distanceTo(rig.focus),
+      pixelsPerMetre: rig.pixelsPerMetre,
+      light: sky.airLight,
     });
     labels?.update(rig.camera, pipeline.canvas);
     waysNow = walkNow();
