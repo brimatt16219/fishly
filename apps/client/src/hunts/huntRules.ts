@@ -134,6 +134,8 @@ function sidesWords(at: AtHand, isLight: boolean, canWork: boolean): string {
   const short = Math.max(count - left - heldLeft, count - right - heldRight);
   if (short <= 0) return 'Held from both sides. Pull!';
   if (canWork) return 'It goes round you. Throw the anchor!';
+  const isFar = at.hunt.thing.kind === 'sides' && at.away > at.hunt.thing.near;
+  if (isFar) return 'Too far for an anchor. Let go, and get closer!';
   return short === 1 ? 'One more on its other side!' : `${short} more on its other side!`;
 }
 

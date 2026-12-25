@@ -7918,7 +7918,8 @@ async function start(): Promise<void> {
     const elsewhere =
       usable && !inHall
         ? [trapDesk.netUse(), boatHere, trapsHere, midwayHere, emberHere, huntHere]
-        : [fightHere];
+        : // What wants only one hand of them is done with a line on it, too.
+          [fightHere ?? (hunts?.isReeling && !panelOpen ? huntHere : undefined)];
     const petHere = usable
       ? petShow.use(
           { at: player.position, facing, aboard: crew.aboard?.ownerId ?? '' },
@@ -8324,7 +8325,7 @@ async function start(): Promise<void> {
     const guideSpeaks = seconds < guideSaysUntil;
     const inFight = bossShow?.isFighting === true;
     // A great fish tells of itself where the goal's line stands.
-    const atHunt = hunts?.hud.top.hidden === false;
+    const atHunt = hunts?.hud.top.hidden === false || !night.top.hidden;
     // Before all of them comes the friend the player has just asked to be led to.
     const toFriend = inHall || holdHere || bellowsHere ? undefined : social.lead(friendTarget);
     // And before that, a run through the arches: it is over in half a minute.

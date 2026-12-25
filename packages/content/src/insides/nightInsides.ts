@@ -23,7 +23,8 @@ export const NIGHT_ANVILS: readonly [readonly [number, number], readonly [number
 
 /** The pillow on the highest of the Coral Steps, on the chart of the sea, and where one gets up from it. */
 export const PILLOW = {
-  area: 'coral-steps' as const,
+  // The sea's whole map goes by this name, as for every place one uses.
+  area: 'lanternquay' as const,
   x: 145,
   z: 356.2,
   reach: 4.2,
@@ -53,7 +54,7 @@ const roomOf = (n: number): InsideRoom => ({
       area: 'open-sea',
       habitat: 'deep',
       pool: 'dream',
-      glow: { rim: 0xa8b4ff, deep: 0x2c3488, light: 0xffffff },
+      glow: { rim: 0xa8b4ff, deep: 0x2c3488, light: 0x6470c8 },
       shines: [
         { x: 0, y: 1.8, z: -12 },
         { x: 11, y: 1.8, z: 5 },

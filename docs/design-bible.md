@@ -2571,10 +2571,14 @@ One sharp takes 5.3 minutes, one careless 5.7, five steady and twenty mixed 5.4,
 | The Odd Guest       | Four small isles, by turns      | 8                    | It does as is done where it is. At Kettle Rock it is a lid that lifts now and then, in the Windfall Orchard it naps until somebody says good day, on Skyglass Flats one sees only its picture and casts where the rings go out, at Drizzle End it goes from puddle to puddle. The usual reel                |
 | The Stairgoer       | Coral Steps, its pools          | 12                   | An octopus on its way up. Tired in one pool it hauls itself into the next, and is landed in the fourth: run up beside it. Left alone for 90 seconds it slides down one step, never more than one. Cheering keeps it sitting for longer                                                                      |
 | Nobody's Ship       | The open sea, southeast of home | 22                   | A galleon in the fog that is a fish. A hook thrown at the ship goes through the man at the rail, and it dives and comes up farther on. Three bells, and the hull opens: that is its mouth, for 42 seconds. Ringing on keeps it open for longer                                                              |
+| The Ash Flight      | The shore of Emberjaw Caldera   | 25                   | Rays of ash fly out of the giant and fall hissing along the shore. Each lies there glowing and cools: whoever hooks one has 25 seconds to land it on the usual reel, for a cold one is only ash. One for each player, and the rest for the others                                     |
+| The Quarrel         | The open sea, to the east       | 45                   | Two great eels tied into one knot, each sure that the other is in the way. Each has a strength of its own, and both must be tired alike: let one fall behind, and the other feeds it. Scold them and neither says a word for eight seconds, in which every pull counts                             |
+| Bergback            | West of Frostspire Reach        | 105                  | It lay down one winter and has carried the ice ever since. Pulled at from one side it only goes round; it tires while lines or an anchor hold it from the other as well. An anchor thrown over its back counts as one line there, and comes off each time it rolls, every 26 seconds. Of four lines one has to be on the far side, so a crowd has to share itself out |
 
 - **When:** two rotas, one for the four near home and one for the six of the large places, half a turn after the other (task 5.30). Each has one every 12 minutes, in an order that is shuffled for every round, so one near home comes about every 48 minutes and one far out about every 60. Nobody is told of one advised for more than 15 levels above theirs, unless they are near it. It is the same on every server. The news comes two minutes ahead, from level 3, and says where but never what. The notice board says when the next three come. A setting keeps the news to those near by, or switches it off.
 - **Three come by themselves (proposed, built 2026-12-24).** Old Douse and the Stairgoer are stirred up by fishing: 60 catches at Lanternquay and 80 at Coral Steps, 35 and 45 more for each further player there, and nothing is counted for 25 minutes after a visit. Only those within 130 and 170 m hear of them. Nobody's Ship comes with fog, at most once in 45 minutes, and waits until neither rota has news within 100 seconds. So the whole sea hears of ten great fish an hour as before, and of one more in fog.
 - **The first quests stay undisturbed.** Below level 3 Old Douse and the Stairgoer say nothing, ask nothing and take no press of the button. From level 3 a throw is for them only if the player faces them: beside them everybody fishes as ever. Old Douse keeps to one side of the old quay and leaves its end and other side free. The button goes to the nearer of a lamp and a person, and cheering gives way to people within reach.
+- **Three more come by themselves (proposed, built 2026-12-25, `packages/content/src/loudHunts.ts`).** The Ash Flight comes after the giant of Emberjaw has been sung to three times; the Quarrel out of 70 catches in the open sea, 40 more for each further player there; Bergback when the weather turns to wind. The last two rest for 45 minutes after a visit. A room test has each come by nothing but that.
 - **Finding it:** a mark on the chart, an arrow at the helm, its light and its sound from far off. What it is called stands there only for players who have landed one.
 - **All but the Long Lantern, the House That Left, the Walking Light and the Odd Guest are pulled at together** on the bar of the boss fights, made gentler. Somebody who pulled long enough lands one, whatever they are doing when it ends, and even if their bag has filled up.
 - **Helpers** of those near home get 340 to 380 coins and 380 to 460 XP if it is landed (170 and 220 for Old Douse), and about a third of that if it gets away.
@@ -2612,6 +2616,9 @@ One sharp takes 5.3 minutes, one careless 5.7, five steady and twenty mixed 5.4,
 | The Odd Guest       | all landed, 0.4              | 0.4 min             | 0.4 min             | none                                  |
 | The Stairgoer       | all landed, 1.9 / 2.0 / 2.2  | 2.4 min             | 2.0 min             | none                                  |
 | Nobody's Ship       | all landed, 2.1 / 2.2 / 2.3  | 2.3 min             | 1.8 min             | none                                  |
+| The Ash Flight      | 0.5 / 0.6 / 0.6, a slow one lands 58% | 0.7 min, 63% landed | 0.7 min, 92% landed | none                                  |
+| The Quarrel         | all landed, 2.0 / 2.2 / 2.5  | 2.5 min             | 2.3 min             | none                                  |
+| Bergback            | all landed, 2.1              | 2.1 min             | 2.1 min             | none                                  |
 
 | Hunt                | One sells for, with looks | Minutes of fishing | XP             | Minutes of XP |
 | ------------------- | ------------------------- | ------------------ | -------------- | ------------- |
@@ -2629,8 +2636,32 @@ One sharp takes 5.3 minutes, one careless 5.7, five steady and twenty mixed 5.4,
 | The Odd Guest       | 524                       | 11                 | 390 or 585     | 7             |
 | The Stairgoer       | 933                       | 12                 | 840            | 9             |
 | Nobody's Ship       | 873                       | 14                 | 1,050          | 16            |
+| The Ash Flight      | 3,179                     | 10                 | 1,230 or 1,845 | 7             |
+| The Quarrel         | 2,757                     | 14                 | 1,980          | 14            |
+| Bergback            | 6,449                     | 13                 | 3,360          | 11            |
 
 The minutes of coins are against the target for the area; Lashings is measured by that of the far isles, and Swelter by that of Frostspire Reach. Stand-ins never look away, so the times are the least one needs. For the Hum Below and Nobody's Ship they are against what the Lamplighter Rod really makes at sea (3,713 coins an hour in `pnpm pacing open-sea`), because the sea's target is lower than any rod brings there.
+
+### The Unquiet Night
+
+**Proposed, built 2026-12-25** (`packages/content/src/unquietNight.ts`, the room's `Night.ts`): the gauntlet. On the highest of the Coral Steps lies a pillow of stone. Whoever lies down on it dreams of the great fish they have met, one after another, out of one round pool.
+
+- **For whom:** from level 40, with five different great fish or bosses landed. One to four in one dream: whoever lies down within 15 seconds comes along. Five dreams at once, so twenty players; the rest are asked to come back.
+- **What comes:** every great fish that all pull at together, in a short form with its own rule, 45 to 70 seconds each. Two watches of five, chosen for the week and the same for everybody, the easier ones first. Adding such a hunt means a line in `DREAMT`, or a reason in `UNDREAMT`: a test asks for one.
+- **Three flames each.** One that gets away takes a flame from everybody and comes again. One that is landed takes a flame from whoever did nothing for it. Without a flame one wakes up. The window is the way out at any time, and what one has slept through stays.
+- **What it pays:** each watch once a week, by level: 1,100 coins and 800 XP at the least, 3,000 and 1,900 at level 95, 8,000 and 4,200 from level 235. That is what the six minutes of a watch bring by fishing. The fish of a dream are not kept, bring no landing and count for no job.
+- **To be seen by:** the Long cap for the first watch and the Longer cap for the second, with the title Slept Through It and a pillow for one's rooms.
+- Any rod will do. Outside, everything goes on: a dream is no hunt of the sea's, and stops none.
+
+| A watch of five            | Alone, sharp / steady / slow | Two     | Four    |
+| -------------------------- | ---------------------------- | ------- | ------- |
+| Minutes (`hunt.mjs night`) | 4.9 / 5.0 / 5.4              | 5.4     | 5.1     |
+
+**Other than in `docs/research/m5-hunts.md`:** it was to pay no coins and no XP. The four bosses, the hunts where everybody lands their own, the board of times, guild points and plaques are left out.
+
+### Stray weathers
+
+**Proposed, built 2026-12-25** (`packages/content/src/strays.ts`): a rain, a fog, a snow and one lost gust, forty metres across, wander over the open sea by the clock, 0.7 metres a second, the same on every server and always on the chart. Under one the fish bite as in its real weather or, in the snow, as in winter, and two bite that do so nowhere else: eight fish. They bring no luck, so the cap of 2 times is not touched.
 
 ## 9. The aquarium
 
