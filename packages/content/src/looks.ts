@@ -8,6 +8,9 @@ const CLOTH = [
   0xe6d8b8, 0xb98a4e, 0x5e4230, 0x4a4038, 0xf2ece0, 0x8a909a, 0x26262e,
 ] as const;
 
+/** What the wardrobe itself sells, once and for good. */
+const buy = (thing: string, price: number) => ({ by: 'wardrobe', thing, price }) as const;
+
 const SHOES = [
   0x3a2c24, 0x4a4038, 0x5e4230, 0x2f3a52, 0x6a3a3a, 0xb98a4e, 0xe6d8b8, 0x4a505c, 0xb5483a,
   0x3f7a3a, 0xd8a838, 0x3f6fb5, 0xf2ece0, 0x26262e,
@@ -223,6 +226,14 @@ export const LOOKS: LookCatalogue = {
         earn: { by: 'crew', crew: 'soft-soles', rank: 2 },
       },
       ...UNDERSOLD_LOOKS.hat,
+      // Masks over the whole head. Whoever is in one is known by the name over it, as ever.
+      { id: 'paperbag', name: 'Paper bag', whole: true, earn: buy('paperbag', 3_000) },
+      { id: 'kettle', name: 'Kettle', whole: true, earn: buy('kettle', 12_000) },
+      { id: 'gull', name: 'Gull', whole: true, earn: buy('gull', 25_000) },
+      { id: 'fullmoon', name: 'Full moon', whole: true, earn: buy('fullmoon', 60_000) },
+      // For everything that got away.
+      { id: 'cabbage', name: 'Cabbage', whole: true, earn: { by: 'lost', fish: 100 } },
+      { id: 'otter', name: 'Otter', whole: true, earn: { by: 'catches', catches: 2500 } },
     ],
     glasses: [
       { id: 'none', name: 'None' },
@@ -369,6 +380,31 @@ export const LOOKS: LookCatalogue = {
       { id: 'poker', name: 'Hot poker', earn: { by: 'hunt', hunt: 'slowburn', landings: 7 } },
       ...UNDERSOLD_LOOKS.back,
     ],
+    // From head to foot, in place of everything but the face and what is on it.
+    costume: [
+      { id: 'none', name: 'None' },
+      { id: 'haystack', name: 'Haystack', earn: buy('haystack', 40_000) },
+      { id: 'lobster', name: 'Lobster', earn: { by: 'giant', species: 15 } },
+      { id: 'lighthouse', name: 'Lighthouse', earn: buy('lighthouse', 150_000) },
+    ],
+    // Hung at the belt. They glow after dark, and light nobody's way but a little of their own.
+    lamp: [
+      { id: 'none', name: 'None' },
+      { id: 'candlestub', name: 'Candle end', earn: buy('candlestub', 1_500) },
+      { id: 'beltlantern', name: 'Belt lantern', earn: buy('beltlantern', 5_000) },
+      { id: 'sidelights', name: 'Side lights', earn: buy('sidelights', 18_000) },
+      { id: 'glowjar', name: 'Jar of glow', earn: buy('glowjar', 30_000) },
+      { id: 'pocketmoon', name: 'Pocket moon', earn: { by: 'lamps', swift: true } },
+    ],
+    // They hang in the air over the head, below the name, and nobody has an explanation.
+    over: [
+      { id: 'none', name: 'None' },
+      { id: 'pie', name: 'Warm pie', earn: buy('pie', 8_000) },
+      { id: 'question', name: 'Question', earn: buy('question', 15_000) },
+      { id: 'paperboat', name: 'Paper boat', earn: buy('paperboat', 22_000) },
+      { id: 'fishidea', name: 'Fishy idea', earn: buy('fishidea', 35_000) },
+      { id: 'sock', name: 'Lost sock', earn: { by: 'lost', fish: 250 } },
+    ],
   },
   swatches: {
     skin: [
@@ -392,6 +428,9 @@ export const LOOKS: LookCatalogue = {
     shoes: SHOES,
     handsColor: CLOTH,
     backColor: CLOTH,
+    costumeColor: CLOTH,
+    lampColor: CLOTH,
+    overColor: CLOTH,
   },
   body: ['build', 'skin', 'face', 'eyes'],
   worn: [
@@ -419,6 +458,12 @@ export const LOOKS: LookCatalogue = {
     'handsColor',
     'back',
     'backColor',
+    'costume',
+    'costumeColor',
+    'lamp',
+    'lampColor',
+    'over',
+    'overColor',
   ],
   // Also what a character made before a part existed is given for it.
   starting: {
@@ -450,6 +495,12 @@ export const LOOKS: LookCatalogue = {
     handsColor: 0x5e4230,
     back: 'basket',
     backColor: 0xb98a4e,
+    costume: 'none',
+    costumeColor: 0xb5483a,
+    lamp: 'none',
+    lampColor: 0xd8a838,
+    over: 'none',
+    overColor: 0xb5483a,
   },
   // Among the market stalls on the lane south of the old quay's green.
   wardrobes: [{ area: 'lanternquay', x: 7, z: -15.6 }],

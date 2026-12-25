@@ -171,7 +171,9 @@ describe('a trade in the room', () => {
         { type: 'put', tankId: 'first-light', itemId: mine },
         { type: 'collect' },
         { type: 'buyTank', tankId: 'first-light' },
+        { type: 'buyPiece', kind: 'keg-stool' },
       ],
+      wardrobe: [{ type: 'buy', thing: 'paperbag' }],
       shrine: [{ type: 'offer', wish: CONTENT.shrine.wishes[0]?.id, fish: [mine] }],
       quest: [
         { type: 'take', quest: CONTENT.quests[0]?.id },

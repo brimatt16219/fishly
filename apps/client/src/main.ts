@@ -80,6 +80,7 @@ import {
   SHOPS,
   SHRINE,
   SLEEPER,
+  SOCIAL,
   SPYGLASS,
   STORM,
   SUPPER_TALK,
@@ -163,6 +164,8 @@ import {
   petLevel,
   petsText,
   petText,
+  pieceNear,
+  pieceSeats,
   placeAt,
   placeIsOpen,
   placeSky,
@@ -175,6 +178,8 @@ import {
   SeaMap,
   type Shown,
   type Standing,
+  seatNear,
+  seatsOfPiece,
   sleeperAt,
   songAt,
   songWays,
@@ -187,6 +192,7 @@ import {
   unlocksReached,
   variantOf,
   WalkMap,
+  type WardrobeProblem,
   WOULD_BURN,
   weatherKind,
   winchOf,
@@ -298,6 +304,7 @@ import { LedgeShow } from './godsdeep/LedgeShow';
 import { DEEP_WATER, deepPlace } from './godsdeep/look';
 import { Statues } from './guild/Statues';
 import { decorModel } from './hall/decorModel';
+import { Furnish } from './hall/Furnish';
 import { GrottoScene } from './hall/GrottoScene';
 import { goldFish, HallScene } from './hall/HallScene';
 import type { Indoors } from './hall/Indoors';
@@ -328,6 +335,7 @@ import { Midway } from './midway/Midway';
 import { gild } from './models/gilt';
 import { ModelLibrary } from './models/ModelLibrary';
 import { PALETTE } from './models/palette';
+import { paintTint } from './models/tinted';
 import { NightSide } from './night/NightSide';
 import { accountApi, explain } from './online/account';
 import { Connection, GAME_PATH, type IslandView, type RoomEvents } from './online/Connection';
@@ -1814,6 +1822,7 @@ async function start(): Promise<void> {
   let noticeUntil = 0;
   /** Time since the lamp lights last moved to the lanterns nearest the player. */
   let lampClock = 1;
+  const wornLampAt = new THREE.Vector3();
 
   // --- Quality level ---
   // The player's own choice wins; without one the device picks, and frames
@@ -2670,6 +2679,8 @@ async function start(): Promise<void> {
     },
     submit: (chosen) => submitLook(chosen),
     matters: (part, shown) => matters(part, shown, models),
+    buy: (thing) => buyClothes(thing),
+    coins: () => bagPanel.view?.coins ?? 0,
     cancel: () => character.setLook(look),
     closed: () => {
       rig.turn(-dressSteps);
@@ -2683,6 +2694,28 @@ async function start(): Promise<void> {
     'not-a-look': 'That look is not one the game has.',
     unearned: 'You have not earned something you have on.',
   };
+  const WARE_PROBLEMS: Record<WardrobeProblem, string> = {
+    away: 'Stand by the wardrobe to buy that.',
+    coins: 'You do not have the coins for that.',
+    owned: 'That is yours already.',
+    unknown: 'The wardrobe does not sell that.',
+    trading: 'Finish your trade first.',
+  };
+  let answerWare: ((problem: string | undefined) => void) | undefined;
+  const buyClothes = (thing: string): Promise<string | undefined> =>
+    new Promise((resolve) => {
+      const done = (problem: string | undefined): void => {
+        window.clearTimeout(timeout);
+        answerWare = undefined;
+        resolve(problem);
+      };
+      const timeout = window.setTimeout(
+        () => done('The game server did not answer. Try again.'),
+        5000,
+      );
+      answerWare = done;
+      link.buyClothes(thing);
+    });
   const openWardrobe = (): void => {
     dressTurn = 0;
     const [wardrobe] = LOOKS.wardrobes;
@@ -2968,6 +3001,17 @@ async function start(): Promise<void> {
   document.body.append(bagPanel.element);
   // --- The aquarium hall ---
   // The room keeps the hall; the panel asks and shows, and `HallScene` draws it.
+  const piecePortraits = new ModelPortraits(
+    pipeline.renderer,
+    (key) => {
+      const [kind = '', paint] = key.split(' ');
+      const model = models.spawn(`piece-${kind}`);
+      const tint = AQUARIUM.pieces.paints[Number(paint)]?.color;
+      if (tint !== undefined) paintTint(model, { tint });
+      return model;
+    },
+    DECOR_PICTURE,
+  );
   const decorPortraits = new ModelPortraits(
     pipeline.renderer,
     (id) => {
@@ -2990,6 +3034,12 @@ async function start(): Promise<void> {
     book: () => bookPanel.records,
     deeds: () => deeds(),
     decor: (id) => decorPortraits.get(id),
+    piece: (kind, paint) => piecePortraits.get(`${kind} ${paint}`),
+    room: () => hall?.room?.id,
+    furnish: (id) => {
+      hallPanel.close();
+      furnish.open(id);
+    },
   });
   document.body.append(hallPanel.element);
   const guildHallPanel = new GuildHallPanel({
@@ -3001,6 +3051,42 @@ async function start(): Promise<void> {
   document.body.append(guildHallPanel.element);
   const visitPanel = new VisitPanel(AQUARIUM, (request) => link.askHall(request));
   document.body.append(visitPanel.element);
+  /** Moving furniture about the player's own hall. */
+  const furnishRay = new THREE.Raycaster();
+  const furnishFloor = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  const furnish = new Furnish(
+    {
+      rules: AQUARIUM,
+      request: (request) => link.askHall(request),
+      player: () => ({
+        x: player.position.x - HALL_AT.x,
+        z: player.position.z - HALL_AT.z,
+        facing,
+      }),
+      people: () =>
+        [player.position, ...others.standing()].map(({ x, z }) => ({
+          x: x - HALL_AT.x,
+          z: z - HALL_AT.z,
+        })),
+      floorAt: (clientX, clientY) => {
+        const { left, top, width, height } = pipeline.canvas.getBoundingClientRect();
+        const spot = new THREE.Vector2(
+          ((clientX - left) / width) * 2 - 1,
+          1 - ((clientY - top) / height) * 2,
+        );
+        furnishRay.setFromCamera(spot, rig.camera);
+        const hit = furnishRay.ray.intersectPlane(furnishFloor, new THREE.Vector3());
+        return hit ? { x: hit.x - HALL_AT.x, z: hit.z - HALL_AT.z } : undefined;
+      },
+      axes: () => ({
+        up: rig.forward(new THREE.Vector3()),
+        right: rig.rightward(new THREE.Vector3()),
+      }),
+      show: (held) => hall?.hold(held),
+    },
+    pipeline.canvas,
+  );
+  document.body.append(furnish.element);
   /** Black over the picture while the player goes through the doors, then gone. */
   const fade = document.createElement('div');
   fade.id = 'fade';
@@ -3021,6 +3107,7 @@ async function start(): Promise<void> {
         }
         hall?.set(message.hall);
         hallPanel.update(message.hall);
+        furnish.update(message.hall);
         guildHallPanel.update(message.hall);
         visitPanel.update(message.hall);
         if (message.welcome) welcomeDue = true;
@@ -3056,6 +3143,10 @@ async function start(): Promise<void> {
         const food = AQUARIUM.income.foods.find((entry) => entry.id === id);
         const name = tank?.name ?? habitat?.name ?? food?.name ?? decorName(AQUARIUM, id);
         sound.play('coin');
+        if (kind === 'piece') {
+          hallPanel.say('It is yours, and waits under Yours to be set out.');
+          break;
+        }
         hallPanel.say(`Bought ${name}.`);
         const first = AQUARIUM.tanks.find((entry) => entry.room === tank?.room);
         const wing = AQUARIUM.rooms.find((entry) => entry.id === tank?.room);
@@ -3069,7 +3160,8 @@ async function start(): Promise<void> {
         break;
       }
       case 'refused':
-        if (hallPanel.isOpen) hallPanel.refused(message.problem);
+        if (furnish.isOpen) furnish.refused(message.problem);
+        else if (hallPanel.isOpen) hallPanel.refused(message.problem);
         else if (visitPanel.isOpen) visitPanel.refused(message.problem);
         else say(HALL_PROBLEMS[message.problem]);
         break;
@@ -3079,6 +3171,7 @@ async function start(): Promise<void> {
   const leaveHall = (): void => {
     hall?.set(undefined);
     hallPanel.update(undefined);
+    furnish.update(undefined);
     guildHallPanel.update(undefined);
     visitPanel.update(undefined);
     welcomeDue = false;
@@ -4296,6 +4389,7 @@ async function start(): Promise<void> {
       ...crewSide.panels,
       noticePanel,
       hallPanel,
+      furnish,
       guildHallPanel,
       boardPanel,
       visitPanel,
@@ -5247,7 +5341,25 @@ async function start(): Promise<void> {
         add(from(door), 2.6, `${door.room.name}: shut`, () => hallPanel.openKeeper('tanks'));
       }
     }
-    return uses.sort((a, b) => a.away - b.away)[0];
+    // A seat to sit on comes after whatever else there is to do, and with it.
+    const nearest = uses.sort((a, b) => a.away - b.away)[0];
+    if (character.isSitting) return nearest;
+    const seats = pieceSeats(AQUARIUM, view.pieces, HALL_AT);
+    const seat = seatNear(seats, { x, z }, new Set(), SOCIAL.seats);
+    const piece = seat && view.pieces.find(({ id }) => seat.id.startsWith(seatsOfPiece(id)));
+    const sit = { label: 'Sit down', use: () => link.act({ type: 'emote', id: 'sit' }) };
+    const move = { label: 'Move it', use: () => piece && furnish.open(piece.id) };
+    if (nearest) return seat ? { ...nearest, also: sit } : nearest;
+    if (seat) return { ...sit, places: [], ...(view.mine && { also: move }) };
+    if (!view.mine) return undefined;
+    const beside = pieceNear(AQUARIUM, view.pieces, { x: x - HALL_AT.x, z: z - HALL_AT.z });
+    return (
+      beside && {
+        label: `Move the ${beside.name.toLowerCase()}`,
+        places: [],
+        use: () => furnish.open(beside.id),
+      }
+    );
   };
   /** Of places the player stands at, the one whose spot is nearest. */
   const nearest = <T extends { places: readonly Place[] }>(
@@ -5816,6 +5928,10 @@ async function start(): Promise<void> {
       if (!lookMaker.isOpen) character.setLook(look);
     },
     lookAnswered: (answer) => answerLook?.(answer),
+    wardrobe: (answer) => {
+      if (answer.type === 'bought') sound.play('coin');
+      answerWare?.(answer.type === 'bought' ? undefined : WARE_PROBLEMS[answer.problem]);
+    },
     chat: (message) => chatPanel.receive(message),
     guide: (message) => guideStepped(message.step),
     quest: (message) => questNews(message),
@@ -6465,6 +6581,8 @@ async function start(): Promise<void> {
       world,
       hall,
       hallPanel,
+      furnish,
+      lookMaker,
       visitPanel,
       bagPanel,
       seaShoals,
@@ -6542,8 +6660,10 @@ async function start(): Promise<void> {
     zoom: (step) => {
       if (wideView.zoom(step)) writeStored(ZOOM_STORE, String(wideView.chosen));
     },
-    isFree: () => !panelIsOpen() && !views.landing.going,
-    isReeling: () => loop.busy || bossShow?.isReeling === true || hunts?.isReeling === true,
+    // With furniture in hand a mouse still turns the view, and a finger moves the furniture.
+    isFree: () => (furnish.isOpen || !panelIsOpen()) && !views.landing.going,
+    isReeling: () =>
+      furnish.isOpen || loop.busy || bossShow?.isReeling === true || hunts?.isReeling === true,
   });
   /** Shown while the view stands at an angle of its own. A phone has a button of its own for it. */
   const straightPrompt = document.createElement('button');
@@ -8212,6 +8332,15 @@ async function start(): Promise<void> {
         rig.focus.addScaledVector(rig.rightward(toCamera), (width * TANK_ASIDE) / zoom);
       }
       closeUp = true;
+    } else if (inHall && furnish.focus) {
+      // Over the piece in hand, clear of the window.
+      const { width, height } = rig.span;
+      const tallView = height > width;
+      rig.setZoom(1);
+      rig.raise = tallView ? DRESSING_RAISE : 0;
+      rig.focus.set(HALL_AT.x + furnish.focus.x, 0.4, HALL_AT.z + furnish.focus.z);
+      if (!tallView) rig.focus.addScaledVector(rig.rightward(toCamera), width * TANK_ASIDE);
+      closeUp = true;
     } else {
       if (closeUp) {
         rig.setZoom(roomZoom);
@@ -8374,6 +8503,7 @@ async function start(): Promise<void> {
         now: frameNow,
         player: player.position,
         yaw: rig.yawAngle,
+        hour: sky.hour,
         camera: rig.camera,
         canvas: pipeline.canvas,
       });
@@ -8592,7 +8722,10 @@ async function start(): Promise<void> {
       lightNearest({ ...lamps, spots: hold.spots }, rig.focus.x, rig.focus.z);
     }
     // So are those of the Cuttings, and of the Ink.
-    const byHand = caves?.carriesLight ? caves.lamps : (ink?.lamps ?? []);
+    // So is a lamp worn at the belt. It takes one of the lights there are, and adds none.
+    const worn = indoors || hold?.group.visible ? undefined : character.lampAt(wornLampAt);
+    const carried = caves?.carriesLight ? caves.lamps : (ink?.lamps ?? []);
+    const byHand = worn ? [...carried, worn] : carried;
     const [ownLamp] = byHand;
     if (ownLamp) {
       lightNearest({ ...lamps, spots: [...byHand, ...lamps.spots] }, ownLamp.x, ownLamp.z);

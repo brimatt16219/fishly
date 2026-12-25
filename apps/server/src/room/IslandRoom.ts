@@ -166,6 +166,7 @@ import {
   type SwapProblem,
   savedLook,
   seasonAt,
+  seatsOfPiece,
   settledGuide,
   songAt,
   startTrial,
@@ -184,6 +185,7 @@ import {
   variantOf,
   visitorsTo,
   WalkMap,
+  type WardrobeProblem,
   type WeatherNow,
   type WeekEvent,
   type WeekMessage,
@@ -318,6 +320,7 @@ import { Temple } from './Temple.ts';
 import { Trades } from './Trades.ts';
 import { type SavedTrap, Traps } from './Traps.ts';
 import { Undersold } from './Undersold.ts';
+import { Wardrobe } from './Wardrobe.ts';
 import { Week } from './Week.ts';
 import { Weighhouse } from './Weighhouse.ts';
 import { Words } from './Words.ts';
@@ -900,6 +903,34 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     },
     islandSettings.content.world.dayLengthSeconds,
   );
+  /** What the wardrobe sells: clothes kept with those of Undersold, and told of as they are. */
+  private readonly wardrobe = new Wardrobe(this.around, {
+    sell: (seat, { thing, price }, check, done, refused) =>
+      this.deed(seat, {
+        check: () => {
+          const why = check();
+          return why ? { ok: false, why } : { ok: true, price: { coins: price } };
+        },
+        run: (store, who) =>
+          store.make(
+            who,
+            {
+              id: `wardrobe ${thing}`,
+              makes: { kind: 'look', id: thing },
+              parts: [],
+              coins: price,
+            },
+            1,
+            [],
+          ),
+        done: () => {
+          done();
+          this.market.tellWorn(seat);
+          this.sendBag(seat);
+        },
+        refused: (why) => refused(why as WardrobeProblem),
+      }),
+  });
   /** The boards of jobs, the favours people ask, and the mailboxes of the large towns. */
   private readonly jobs = new Jobs(this.around, newSeed);
   private readonly post = new Post(this.around);
@@ -1313,6 +1344,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.onMessage(ROOM.round, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
       if (seat) this.round.receive(seat, message);
+    });
+    this.onMessage(ROOM.wardrobe, (client, message: unknown) => {
+      const seat = this.seats.get(client.sessionId);
+      if (seat) this.wardrobe.receive(seat, message);
     });
     this.onMessage(ROOM.market, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
@@ -4382,6 +4417,21 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         this.tellHall(seat, { type: 'bought', kind, id: offer.id });
         break;
       }
+      case 'buyPiece': {
+        const offer = hall.offerPiece(request.kind);
+        if (!offer.ok) return offer.problem;
+        if (!bag.spend(offer.price)) return 'coins';
+        const piece = hall.addPiece(offer.id);
+        this.write(seat, (store, who) => store.buyPiece(who, piece, offer.price));
+        this.tellHall(seat, { type: 'bought', kind: 'piece', id: piece.id });
+        break;
+      }
+      case 'setPiece':
+      case 'stowPiece': {
+        const problem = this.arrange(seat, hall, request);
+        if (problem) return problem;
+        break;
+      }
       case 'put': {
         const { tankId, itemId } = request;
         const fish = bag.fishOf(itemId);
@@ -4420,6 +4470,31 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     }
     this.sendBag(seat);
     this.showHall(hall);
+    return undefined;
+  }
+
+  /** Moves, paints or puts away a piece of furniture, unless somebody else sits on it or it would be in the way. */
+  private arrange(
+    seat: Seat,
+    hall: Hall,
+    request: Extract<HallRequest, { type: 'setPiece' | 'stowPiece' }>,
+  ): HallProblem | undefined {
+    const { id } = request;
+    const inIt = [...this.seats.values()].filter((one) => hallIn(one.inside)?.hall === hall);
+    const sits = (one: Seat): boolean =>
+      this.state.players.get(one.id)?.pose.startsWith(`sit:${seatsOfPiece(id)}`) === true;
+    if (inIt.some((one) => one !== seat && sits(one))) return 'sat';
+    const people = inIt.map(({ placed: { x, z } }) => ({ x: x - HALL_AT.x, z: z - HALL_AT.z }));
+    const done =
+      request.type === 'stowPiece'
+        ? hall.stowPiece(id)
+        : hall.setPiece(id, request.at, request.paint, people);
+    if (!done.ok) return done.problem;
+    // Its owner gets up from it.
+    const self = this.state.players.get(seat.id);
+    if (self && sits(seat)) self.pose = '';
+    const piece = hall.piece(id);
+    if (piece) this.write(seat, (store, who) => store.setPiece(who, piece));
     return undefined;
   }
 

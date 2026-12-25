@@ -1581,6 +1581,11 @@ export const BOAT_WAKES: Readonly<Record<string, readonly number[]>> = {
   bathtub: [0xffffff, 0xffe4f2, 0xd8f0ff],
   'paper-ship': [0xf4fbf6, 0xc4ccd8, 0x8a94ac],
   'overdue-ship': [0xd8fff0, 0x7fdcc4, 0x3aa8a0],
+  // Pink with green after it; tea, and then more of it; the sheets; and the keys.
+  'melon-slice': [0xfff0f4, 0xff8fa8, 0x7ad08a],
+  'sailing-teapot': [0xfff4e0, 0xe0a868, 0xb07840],
+  'four-poster': [0xffffff, 0xe0d8ff, 0xb0a4f0],
+  'grand-piano': [0xffffff, 0x9a9ab0, 0x3a3a50],
 };
 
 export const BOAT_AURAS: Readonly<Record<string, GearAura>> = {

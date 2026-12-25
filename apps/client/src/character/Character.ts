@@ -3,6 +3,7 @@ import type { SeatSpot } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import { auraOfLook } from '../effects/auras/wearing';
 import { gild } from '../models/gilt';
+import { paintTint } from '../models/tinted';
 import { ToonMaterial } from '../render/toon';
 import { type Ailment, ail } from './ailing';
 import {
@@ -45,6 +46,17 @@ export interface PartLibrary extends WornLibrary {
   /** A new copy of a model, in the materials the world uses. */
   spawn(name: string): THREE.Group;
 }
+
+/** How high the neck is over the ground, standing. */
+const STANDING_NECK = THIGH + SHIN + TORSO;
+/** What is over a head is this far over the top of it, or of a low one, and this tall over its middle. */
+const OVER_GAP = 0.36;
+const LOWEST_OVER = 0.55;
+const OVER_HALF = 0.32;
+/** How much further out the front of a costume is than that of clothes: a lamp hangs before it. */
+const COSTUME_DEEP = 0.2;
+/** Where the lamps at a belt shine from, over its waist: a little before them, not to light their own side alone. */
+const LAMP_AT = new THREE.Vector3(0.2, -0.1, 0.45);
 
 /** Every surface of a character: its colours are painted into its shapes. */
 const painted = new ToonMaterial({ vertexColors: true });
@@ -104,7 +116,7 @@ export class Character {
     shin: [this.kneeL, this.kneeR],
   };
   /** What is drawn for the current look, and its shapes, which are thrown away with it. */
-  private readonly worn: THREE.Mesh[] = [];
+  private readonly worn: THREE.Object3D[] = [];
   private look: CharacterLook | undefined;
   private crest = '';
   /** Gear against cold, storm or depth that is on over the clothes, and what is to be, once its models are here. */
@@ -117,6 +129,10 @@ export class Character {
   /** What has hold of them, if anything has. */
   ailment: Ailment | undefined;
   private readonly shapes: THREE.BufferGeometry[] = [];
+  /** What hangs in the air over their head, and how high over their neck it does. */
+  private over: { thing: THREE.Object3D; at: number } | undefined;
+  /** The lamp at their belt, whose glass shines by itself. */
+  private lamp: THREE.Object3D | undefined;
 
   private readonly target = restPose();
   private readonly shown = restPose();
@@ -170,6 +186,7 @@ export class Character {
     this.look = look;
     this.crest = crest;
     this.undress();
+    let top = 0;
     const { width, arm, leg } = buildOf(look);
     const shoulderX = width / 2 + arm / 2;
     this.shoulderL.position.set(shoulderX, TORSO - 0.06, 0);
@@ -187,7 +204,37 @@ export class Character {
         joint.add(mesh);
         this.worn.push(mesh);
       }
+      if (limb === 'head') shape.computeBoundingBox();
+      if (limb === 'head') top = shape.boundingBox?.max.y ?? top;
     }
+    // Gear against the weather covers the belt, and a hood is no place to think of pies.
+    if (this.suit) return;
+    this.lamp = this.hang(`lamp-${look.lamp}`, look.lampColor, this.torso);
+    if (this.lamp && look.costume !== 'none') this.lamp.position.z = COSTUME_DEEP;
+    const thing = this.hang(`over-${look.over}`, look.overColor, this.place);
+    if (thing) this.over = { thing, at: Math.max(top, LOWEST_OVER) + OVER_GAP };
+  }
+
+  /** Hangs a model from a joint in the player's colour, with surfaces of its own, as some of it shines. */
+  private hang(model: string, tint: number, from: THREE.Object3D): THREE.Object3D | undefined {
+    if (!this.library.has(model)) return undefined;
+    const thing = this.library.spawn(model);
+    this.shapes.push(...paintTint(thing, { tint }));
+    from.add(thing);
+    this.worn.push(thing);
+    return thing;
+  }
+
+  /** How high the top of what is over their head is over where their feet would be. */
+  get overTop(): number {
+    return this.over ? STANDING_NECK + this.over.at + OVER_HALF : 0;
+  }
+
+  /** Where the lamp at their belt shines from in the world, if they wear one. */
+  lampAt(out: THREE.Vector3): THREE.Vector3 | undefined {
+    if (!this.lamp) return undefined;
+    this.lamp.updateWorldMatrix(true, false);
+    return out.copy(LAMP_AT).applyMatrix4(this.lamp.matrixWorld);
   }
 
   /** Puts gear on over the clothes, by its id, or with an empty word takes it off. */
@@ -209,6 +256,8 @@ export class Character {
     for (const shape of this.shapes) shape.dispose();
     this.worn.length = 0;
     this.shapes.length = 0;
+    this.over = undefined;
+    this.lamp = undefined;
   }
 
   /** Begins an emote by its id, or sits down with 'sit': on a seat if one is given. Nothing ends either. */
@@ -468,6 +517,13 @@ export class Character {
       ail(this.shown, this.ailment, seconds, isFree);
     }
     this.applyPose(this.shown);
+    if (this.over) {
+      // It keeps level whatever they do under it, turning and rising and falling a little.
+      const { thing, at } = this.over;
+      const crouch = this.hips.position.y - THIGH - SHIN;
+      thing.position.y = STANDING_NECK + at + crouch + 0.05 * Math.sin(seconds * 1.8);
+      thing.rotation.y = 0.5 * Math.sin(seconds * 0.7);
+    }
   }
 
   /** From here the body eases from how it is into whatever comes next. */

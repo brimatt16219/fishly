@@ -100,6 +100,7 @@ const WORN_ON: Partial<Record<string, readonly string[]>> = {
   topStyle: ['-torso', '-upper', '-lower'],
   bottomStyle: ['-waist', '-thigh', '-shin'],
   shoeStyle: ['-shin'],
+  costume: ['-torso', '-hips', '-upper', '-lower', '-thigh', '-shin', '-head'],
 };
 
 describe('the model files', () => {

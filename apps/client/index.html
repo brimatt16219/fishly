@@ -1413,7 +1413,7 @@
       }
       /* On a phone the player panel would hide half of the tank being looked into. */
       @media (max-aspect-ratio: 1/1) {
-        body:has(:is(#hall, #guild-hall):not([hidden])) #player {
+        body:has(:is(#hall, #guild-hall, #furnish):not([hidden])) #player {
           visibility: hidden;
         }
       }

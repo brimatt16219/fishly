@@ -362,6 +362,22 @@ export {
   whiteAt,
 } from './frost.ts';
 export {
+  kindOfPiece,
+  onNet,
+  type PieceSpot,
+  type PieceView,
+  type PlacedPiece,
+  pieceNear,
+  pieceRoom,
+  pieceSeats,
+  pieceTurn,
+  type SpotProblem,
+  seatsOfPiece,
+  snapPiece,
+  TURNS,
+  whyNotThere,
+} from './furniture.ts';
+export {
   baitClassOf,
   chillStats,
   type Gear,
@@ -635,9 +651,13 @@ export {
   type Move,
   ROOM,
   ROOM_NAME,
+  readWardrobeRequest,
   type ServerMessage,
   type Shown,
   type Standing,
+  type WardrobeAnswer,
+  type WardrobeProblem,
+  type WardrobeRequest,
 } from './messages.ts';
 export * from './midway.ts';
 export { keepsToLane, type Mist, mistAt, mistKnows, mistsOf, steerOut } from './mist.ts';

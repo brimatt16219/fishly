@@ -2,6 +2,7 @@ import { CALDERA_DECOR } from './calderaGear.ts';
 import { CLAMORNE_DECOR } from './clamorneGear.ts';
 import { FEN_DECOR, FEN_OPEN } from './fenGear.ts';
 import { FROST_DECOR } from './frostGear.ts';
+import { FURNITURE } from './furniture.ts';
 import { GUILDS } from './guilds.ts';
 import { HUNT_DECOR } from './huntGear.ts';
 import shapeData from './maps/aquariumHall.json' with { type: 'json' };
@@ -556,6 +557,7 @@ export const AQUARIUM: AquariumRules = {
     ],
     lines: ['Fine company they make, do they not?', 'I could stand here all day. In fact I do.'],
   },
+  pieces: FURNITURE,
   furniture: [
     { model: 'hall-desk', room: 'lamplit', x: 6, z: 4.4, turn: 0, foot: [-1, -0.4, 1, 0.4] },
     { model: 'hall-rug', room: 'lamplit', x: 0, z: 0.6 },

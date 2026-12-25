@@ -164,14 +164,29 @@ export function dress(
     return new Map([...layers].map(([limb, list]) => [limb, joined(list)]));
   }
 
+  // A mask goes over the whole head, and a costume over all but the face. A mask goes with any costume.
+  const masked = styleOf(looks, 'hat', look.hat)?.whole === true;
+  const disguised = look.costume !== 'none' && library.has(`costume-${look.costume}-torso`);
   put('head', { geometry: head(), colour: look.skin, scale: asBuilt, back: 0 });
-  wear('head', `face-${look.face}`, { tint: look.eyes });
-  wear('head', `hairStyle-${look.hairStyle}`, {});
-  wear('head', `beard-${look.beard}`, {});
-  wear('head', `hat-${look.hat}`, { tint: look.hatColor, trim: look.hatTrim });
-  wear('head', `glasses-${look.glasses}`, { tint: look.glassesColor });
-  wear('head', `ears-${look.ears}`, { tint: look.earsColor });
+  if (!masked) {
+    wear('head', `face-${look.face}`, { tint: look.eyes });
+    if (!disguised) wear('head', `hairStyle-${look.hairStyle}`, {});
+    wear('head', `beard-${look.beard}`, {});
+    wear('head', `glasses-${look.glasses}`, { tint: look.glassesColor });
+    if (!disguised) wear('head', `ears-${look.ears}`, { tint: look.earsColor });
+  }
+  if (masked || !disguised) {
+    wear('head', `hat-${look.hat}`, { tint: look.hatColor, trim: look.hatTrim });
+  }
   if (isSprig) wear('head', `gear-${suit}-head`, {});
+
+  if (disguised) {
+    for (const limb of LIMBS) {
+      if (limb === 'head' && masked) continue;
+      wear(limb, `costume-${look.costume}-${limb}`, { tint: look.costumeColor });
+    }
+    return new Map([...layers].map(([limb, list]) => [limb, joined(list)]));
+  }
 
   const top = { tint: look.top, trim: look.topTrim };
   for (const limb of TOP_LIMBS) wear(limb, `topStyle-${look.topStyle}-${limb}`, top);
@@ -267,6 +282,9 @@ const PAINTS: Partial<Record<LookPart, [keyof LookCatalogue['styles'], Character
   shoes: ['shoeStyle', 'tint'],
   handsColor: ['hands', 'tint'],
   backColor: ['back', 'tint'],
+  costumeColor: ['costume', 'tint'],
+  lampColor: ['lamp', 'tint'],
+  overColor: ['over', 'tint'],
 };
 
 /** Whether choosing this part would change anything: bare feet have no colour to choose. */

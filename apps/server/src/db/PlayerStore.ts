@@ -11,6 +11,7 @@ import {
   type HallStore,
   type HuntRecord,
   type PetKept,
+  type PieceView,
   type Planted,
   type QuestRecord,
   type Rate,
@@ -63,6 +64,7 @@ import {
   beds,
   blocks,
   bossRecords,
+  furniture,
   guestStickers,
   halls,
   huntRecords,
@@ -261,6 +263,8 @@ export interface SavedHall {
   decor: string[];
   /** What the signs of their guild trophies say. */
   trophies: TrophyView[];
+  /** Their furniture. A guild's hall has none. */
+  pieces?: PieceView[];
   fish: { tankId: string; fish: SavedFish }[];
   /** Whether visitors may come in. */
   open: boolean;
@@ -482,6 +486,11 @@ export class PlayerStore {
       })
       .from(tanks)
       .where(eq(tanks.playerId, playerId));
+    const pieces = await this.db
+      .select()
+      .from(furniture)
+      .where(eq(furniture.playerId, playerId))
+      .orderBy(asc(furniture.createdAt), asc(furniture.id));
     const [hall] = await this.db.select().from(halls).where(eq(halls.playerId, playerId));
     const guests = await this.db
       .select({
@@ -630,6 +639,12 @@ export class PlayerStore {
         tanks: hallTanks,
         habitats: ownedOf('habitat'),
         decor: ownedOf('decor'),
+        pieces: pieces.map(({ id, kind, paint, x, z, turn }) => ({
+          id,
+          kind,
+          paint,
+          ...(x !== null && z !== null && turn !== null && { at: { x, z, turn } }),
+        })),
         trophies: won,
         fish: fish.flatMap(({ tankId, fish: held }) =>
           tankId === null ? [] : [{ tankId, fish: held }],
@@ -1440,6 +1455,24 @@ export class PlayerStore {
       if (price > 0) await coinsChange(tx, playerId, -price, `bought tank ${tank.id}`);
       const { id: tankId, ...look } = tank;
       await tx.insert(tanks).values({ playerId, tankId, ...look });
+    });
+  }
+
+  /** Buys a piece of furniture for the hall. It begins put away. */
+  async buyPiece(who: Who, { id, kind, paint }: PieceView, price: number): Promise<void> {
+    await this.change(who, async (tx, playerId) => {
+      await coinsChange(tx, playerId, -price, `bought furniture ${kind}`);
+      await tx.insert(furniture).values({ id, playerId, kind, paint });
+    });
+  }
+
+  /** Keeps where a piece stands and how it is painted. The room checks both. */
+  async setPiece(who: Who, { id, paint, at }: PieceView): Promise<void> {
+    await this.change(who, async (tx, playerId) => {
+      await tx
+        .update(furniture)
+        .set({ paint, x: at?.x ?? null, z: at?.z ?? null, turn: at?.turn ?? null })
+        .where(and(eq(furniture.playerId, playerId), eq(furniture.id, id)));
     });
   }
 

@@ -38,6 +38,9 @@ const WORN = library({
   'hairStyle-short': ['hair', 'crown'],
   'hat-cap': ['tint'],
   'hat-flowers': ['tint', 'trim'],
+  'hat-kettle': ['tint'],
+  'costume-haystack-torso': ['tint'],
+  'costume-haystack-hips': ['tint'],
 });
 const PLAIN: CharacterLook = {
   ...LOOKS.starting,
@@ -87,6 +90,16 @@ describe('a dressed character', () => {
     expect(boxes(PLAIN, 'head')).toBe(2);
     expect(boxes({ ...PLAIN, hat: 'cap' }, 'head')).toBe(2);
     expect(boxes({ ...PLAIN, hat: 'flowers' }, 'head')).toBe(4);
+  });
+
+  it('puts a mask over the whole head, hair and all', () => {
+    expect(boxes({ ...PLAIN, hat: 'kettle' }, 'head')).toBe(1);
+  });
+
+  it('wears a costume in place of clothes', () => {
+    const look = { ...PLAIN, costume: 'haystack' };
+    expect(boxes(look, 'torso')).toBe(1);
+    expect(boxes(look, 'hips')).toBe(1);
   });
 
   it('is stretched to its build', () => {

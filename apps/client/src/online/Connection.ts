@@ -127,6 +127,7 @@ import {
   type TradeRequest,
   type TrapMessage,
   type TrapRequest,
+  type WardrobeAnswer,
   type WeekMessage,
   type WeekRequest,
   type WordMessage,
@@ -376,6 +377,8 @@ export interface RoomEvents {
   ownLook(look: string): void;
   /** The room's answer to a change of clothes. */
   lookAnswered(answer: LookAnswer): void;
+  /** Its answer to buying something at the wardrobe. */
+  wardrobe(answer: WardrobeAnswer): void;
   /** What the player carries, and the answers to selling and buying. */
   bag(message: BagMessage): void;
   book(message: BookMessage): void;
@@ -533,6 +536,11 @@ export class Connection implements FishingLink {
   setLook(look: CharacterLook): void {
     this.look = look;
     if (this.available) this.room?.send(ROOM.look, look);
+  }
+
+  /** Buys something the wardrobe sells. */
+  buyClothes(thing: string): void {
+    if (this.available) this.room?.send(ROOM.wardrobe, { type: 'buy', thing });
   }
 
   /** Asks the room to sell, let go, mark or buy. It answers with a new bag. */
@@ -935,6 +943,7 @@ export class Connection implements FishingLink {
     });
     on(ROOM.shown, (shown: Shown) => this.events.shown(shown));
     on(ROOM.look, (answer: LookAnswer) => this.events.lookAnswered(answer));
+    on(ROOM.wardrobe, (answer: WardrobeAnswer) => this.events.wardrobe(answer));
     on(ROOM.bag, (message: BagMessage) => this.events.bag(message));
     on(ROOM.book, (message: BookMessage) => this.events.book(message));
     on(ROOM.chat, (message: ChatMessage) => this.events.chat(message));

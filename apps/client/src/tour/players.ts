@@ -196,6 +196,15 @@ const hallOf = (full: boolean): HallView => {
       .slice(0, full ? 5 : 1)
       .map(({ id }, i) => tankOf(id, i === 0 ? kept : [])),
     habitats: AQUARIUM.habitats.slice(0, full ? 5 : 1).map(({ id }) => id),
+    pieces: AQUARIUM.pieces.kinds.slice(0, full ? 9 : 0).map(({ id, paint }, i) => ({
+      id: `placed-${id}`,
+      kind: id,
+      paint,
+      at: { x: -6 + i * 1.5, z: 2, turn: i % 8 },
+    })),
+    stored: AQUARIUM.pieces.kinds
+      .slice(0, full ? 14 : 0)
+      .map(({ id }, i) => ({ id: `stored-${id}`, kind: id, paint: i % 10 })),
     decor: full ? Object.fromEntries(half(AQUARIUM.decor).map((id) => [id, 12])) : {},
     income: {
       coins: full ? 1_234_567 : 0,

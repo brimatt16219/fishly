@@ -193,7 +193,17 @@ describe('boats', () => {
     for (const fleet of ['working', 'fast', 'deck', 'odd']) {
       expect(bought.filter((entry) => entry.fleet === fleet)).toHaveLength(3);
     }
+    expect(bought.filter((entry) => entry.fleet === 'joke')).toHaveLength(4);
     for (const entry of CONTENT.boats) expect(entry.soldIn === null).toBe(entry.fleet === 'odd');
+  });
+
+  it('refuses a joke boat that is better than the usual one of its price', () => {
+    expect(changed((content) => (boat(content, 'sailing-teapot').speed = 9))).toContain(
+      'Boat "sailing-teapot": it is better than every usual boat of its price.',
+    );
+    expect(changed((content) => (boat(content, 'melon-slice').price = 20_000))).toContain(
+      'Boat "melon-slice": it is better than every usual boat of its price.',
+    );
   });
 
   it('refuses a helm off the deck, a deck in two parts or outside the hull', () => {

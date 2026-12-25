@@ -149,6 +149,24 @@ export const CLOSE_HELD = 4102;
 export type LookAnswer =
   { ok: true } | { ok: false; problem: 'not-a-look' | 'body' | 'away' | 'unearned' };
 
+/** Buys something the wardrobe sells, by its id. */
+export interface WardrobeRequest {
+  type: 'buy';
+  thing: string;
+}
+export type WardrobeProblem = 'away' | 'coins' | 'owned' | 'unknown' | 'trading';
+/** It is theirs, or why not. */
+export type WardrobeAnswer =
+  { type: 'bought'; thing: string } | { type: 'refused'; problem: WardrobeProblem };
+
+/** A request from a browser, or nothing if it is not one. */
+export function readWardrobeRequest(value: unknown): WardrobeRequest | undefined {
+  if (typeof value !== 'object' || value === null) return undefined;
+  const { type, thing } = value as Record<string, unknown>;
+  if (type !== 'buy' || typeof thing !== 'string' || thing.length > 40) return undefined;
+  return { type, thing };
+}
+
 /** Room message names. */
 export const ROOM = {
   /** Browser to room: a ClientMessage. Room to browser: a ServerMessage. */
@@ -157,6 +175,8 @@ export const ROOM = {
   move: 'move',
   /** Browser to room: a CharacterLook. Room to browser: a LookAnswer. */
   look: 'look',
+  /** Browser to room: a WardrobeRequest. Room to browser: a WardrobeAnswer. */
+  wardrobe: 'wardrobe',
   /** Browser to room, in development only: a ClockChange. */
   clock: 'clock',
   /** Room to browser: a Shown, after another player's reveal. */

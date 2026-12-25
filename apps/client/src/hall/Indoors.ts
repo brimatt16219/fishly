@@ -8,6 +8,8 @@ export interface IndoorFrame {
   now: number;
   player: THREE.Vector3;
   yaw: number;
+  /** The hour of the island's day. */
+  hour: number;
   camera: THREE.Camera;
   canvas: HTMLCanvasElement;
 }
