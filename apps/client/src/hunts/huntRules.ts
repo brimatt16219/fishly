@@ -23,6 +23,8 @@ export interface AtHand {
   taken: readonly number[];
   /** How often the player has done its work well. */
   worked?: number;
+  /** The player has landed theirs, where everybody lands one. */
+  isDone?: boolean;
   /** What the one that goes visiting is doing where it is now. */
   stop?: GuestManner | undefined;
 }
@@ -121,6 +123,7 @@ export function ruleWords(at: AtHand, isLight: boolean, canWork: boolean): strin
     case 'robes': {
       const { steps } = hunt.thing;
       const worked = at.worked ?? 0;
+      if (at.isDone) return 'One of them has gone with you. The rest walk on.';
       if (worked >= steps) {
         return isLight
           ? 'A hood has turned to you, and nods.'

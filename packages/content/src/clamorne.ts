@@ -49,17 +49,17 @@ export const CLAMORNE: NaveBoss = {
     {
       id: 'walks',
       name: 'The Bell That Walks',
-      says: 'Take hold of its ropes, and tie them to the piers. Stand behind a pier when it rings!',
+      says: 'Tie its ropes to the piers. Stand behind a pier when it rings!',
     },
     {
       id: 'muffled',
       name: 'Muffled',
-      says: 'Voices, under the bell! Count the strokes, and answer at the stand that has as many.',
+      says: 'Voices, under the bell! Count the strokes, and answer at that stand.',
     },
     {
       id: 'bare',
       name: 'Nothing On',
-      says: 'It has run out of its bell! Hold the new one low for it, and keep well away from it.',
+      says: 'It has run out! Hold the new bell low, and keep away from it.',
     },
   ],
   arena: {

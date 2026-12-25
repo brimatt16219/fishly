@@ -7588,7 +7588,7 @@ async function start(): Promise<void> {
       aboard: crew.aboard !== undefined,
       holding: actionHeld,
       covered: panelOpen,
-      top: topBar.bottom,
+      top: topBar.bottom + (touch.visible ? (bossShow?.stirs ?? 0) : 0),
       touch: touch.visible,
       hooked: loop.busy ? { water: loop.habitat, at: line.bobberPosition } : undefined,
     });

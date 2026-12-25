@@ -132,6 +132,8 @@ interface Visit {
   along: number;
   /** How often the player has done its work well. */
   worked: number;
+  /** The player has landed one of it. */
+  isDone: boolean;
   mood: HuntMood | '';
   moodAt: number;
   hunt: Hunt | undefined;
@@ -366,6 +368,7 @@ export class HuntsShow {
       count: view.count,
       taken: [...view.taken],
       worked: visit.worked,
+      isDone: visit.isDone,
       stop:
         hunt.thing.kind === 'guest'
           ? guestStop(hunt.thing, wayOf(hunt).stopAt(this.along(visit)))?.as
@@ -512,6 +515,11 @@ export class HuntsShow {
         break;
       }
       case 'over':
+        if (message.part === 'lands') {
+          for (const visit of this.visits.values()) {
+            if (visit.hunt?.id === message.hunt) visit.isDone = true;
+          }
+        }
         this.over(message);
         break;
       case 'records':
@@ -700,6 +708,7 @@ export class HuntsShow {
         beast: undefined,
         tired: view.strength,
         worked: 0,
+        isDone: false,
         isTold: false,
         isNear: false,
         isLeft: false,

@@ -18,6 +18,8 @@ export class BossShows {
   readonly group = new THREE.Group();
   /** What the player has done against any of them, for the book and what it earns. */
   records: readonly BossRecord[] = [];
+  /** CSS pixels: how much room the meters of those on their way take. */
+  stirs = 0;
   readonly all: readonly BossShow[];
 
   constructor(
@@ -107,6 +109,7 @@ export class BossShows {
       const { stir } = one.hud;
       if (!stir.hidden) under += stir.offsetHeight + 4;
     });
+    this.stirs = under - frame.under;
   }
 
   setScreen(width: number, pixel: number, ratio: number): void {

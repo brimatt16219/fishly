@@ -75,7 +75,7 @@ export class Bell {
   private readonly waves = new Rings(PALETTE.choirGoldPale, {
     every: 0.62,
     speed: 6,
-    reach: 15,
+    reach: 10,
     thick: 0.16,
   });
   private isBuilt = false;
