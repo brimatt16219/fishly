@@ -1366,7 +1366,7 @@ The prices and strengths are proposed. By `pnpm pacing`, every bait costs a litt
 | Blink Shrimp    | 255   | 40    | Lure +30, Control -8                                                   |
 | Daylight Button | 265   | 42    | Fish of the day bite at any hour                                       |
 
-A bait for a family goes by the outline that anybody can see. The page shows of it, as of the others, only fish that the player has caught, and dark shapes for the rest.
+By `pnpm pacing` (2026-12-25) each of them costs more than it brings in, as every bait should: with the Night Light among the Wayfarers an hour brings 33,490 coins on a bare hook and 23,600 to 30,840 with these. A bait for a family goes by the outline that anybody can see. The page shows of it, as of the others, only fish that the player has caught, and dark shapes for the rest.
 
 **Five more are caught and never sold (task 4.3):** the Paper, Candle, Fern, Dusk and Cinder Moth of Mothwick Wood. Each makes the fish that like it bite twice as often.
 
@@ -1467,6 +1467,7 @@ Five stats, each with one job and a stated limit. Four are percentages, where 0 
 | Any Old Rod    | 275   | 12 rods of one's own                | It does what any one of the player's other rods does, but for the one with rings                    |
 | Bare Hook      | 300   | Level 300                           | A clean catch counts twice towards mastery, with little Control and Calm: for whoever wants a fight |
 
+- **What they earn** (`pnpm places rods`, 2026-12-25: an hour in Mistmere Fen with nothing mastered, coins and XP): Same Old Stick without a ring 6,270 and 7,660, Pinhook 12,080 and 14,550, Magpie Shelf 11,530 and 14,000, Errand Pole 12,590 and 15,420, Good Company alone 13,220 and 16,270, Two Waters 13,370 and 16,280, Whole Chord 13,080 and 16,030, Any Old Rod with nothing borrowed 13,810 and 16,710, Bare Hook 7,660 and 7,690 with 14% clean. Say Again, the best of its age before them, has 13,460 and 16,460, so none of them makes an old rod worse. By `pnpm economy` the climb is as long as before: 309 hours for the collector and 361 for the fisher.
 - **Three small jobs for every rod, all 76 (`rodJobs.ts`),** and then its owner may wear it gilded, for everybody to see: every colour gives way to the gold that is as light, and what glows keeps its glow. A job is an evening's worth with that rod in hand. None asks for one named fish, nor for one in a coat that luck alone brings. It pays nothing and changes no number.
 - **Tackle drawers** at levels 20, 55, 118, 198 and 284: each remembers a rod with its bait, bobber and charms, and one press puts all of it to use. What is in one stays in the bag, so nothing is stored twice.
 - **Marks of one's own on the sea chart** at levels 12, 65, 175 and 292, chosen from eight pictures. There is no text on them, so none to mind, and nobody else sees them.
