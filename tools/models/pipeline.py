@@ -149,6 +149,7 @@ MODULES = (
     "place_storm_things",
     "place_storm_folk",
     "place_storm_rods",
+    "weatherback",
     "place_seven_alone",
     "place_toadstools",
     "place_turnturtle",
