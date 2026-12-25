@@ -175,6 +175,10 @@
   border-image: var(--frame-line) var(--cut-line) / calc(var(--px) * 3) stretch;
 }
 
+/* It has little to say, and the floor beside it is what counts. */
+#furnish[data-size="half"] {
+  height: min(calc(var(--text) * 19), 100dvh);
+}
 #furnish .stepper {
   margin-bottom: 10px;
 }

@@ -6528,6 +6528,8 @@ async function start(): Promise<void> {
       world,
       hall,
       hallPanel,
+      furnish,
+      lookMaker,
       visitPanel,
       bagPanel,
       seaShoals,

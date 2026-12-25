@@ -50,7 +50,7 @@ const STATUE = { height: 0.62, length: 0.72 } as const;
 const RIM = 0.14;
 
 /** The patch of floor under a piece that is being moved: how far past it that reaches, and its colours. */
-const PATCH = { past: 0.12, up: 0.062, fits: 0x58d08a, not: 0xe0584a } as const;
+const PATCH = { past: 0.12, up: 0.1, fits: 0x58d08a, not: 0xe0584a } as const;
 
 const patchOf = (color: number): THREE.MeshBasicMaterial =>
   new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.5, depthWrite: false });
@@ -94,8 +94,8 @@ interface BuiltRoom {
   spots: THREE.Vector3[];
 }
 
-/** How far over the floor a rug lies, and each one a little over the last, so that none flickers. */
-const RUG = 0.004;
+/** How far over the floor a rug lies, on the one that came with the hall, and each a little over the last. */
+const RUG = { over: 0.034, each: 0.003 } as const;
 /** Where a guild's banners hang along the back wall, from its middle, and how high their feet are. */
 const BANNERS = [-1.9, 1.9];
 const BANNER_FOOT = 1.9;
@@ -294,7 +294,7 @@ export class HallScene implements Indoors {
       if (!kind || !at) continue;
       const tint = rules.pieces.paints[paint]?.color;
       const turn = pieceTurn(at.turn);
-      const y = kind.flat ? RUG * ++rugs : 0;
+      const y = kind.flat ? RUG.over + RUG.each * ++rugs : 0;
       things.push({
         model: `piece-${id}`,
         x: at.x,

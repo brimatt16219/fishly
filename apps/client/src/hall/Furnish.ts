@@ -106,9 +106,12 @@ export class Furnish extends GameWindow {
     return { line: true };
   }
 
-  /** What the view is to look at while a piece is moved, in the hall's own metres. */
+  /**
+   * What the view is to look at while a piece is moved, in the hall's own metres. It waits
+   * for the end of a drag, or the floor would slide away under the thumb.
+   */
   get focus(): PieceSpot | undefined {
-    return this.isOpen ? this.at : undefined;
+    return this.isOpen ? (this.drag?.at ?? this.at) : undefined;
   }
 
   /** Takes a piece of the player's in hand: where it stands, or by them if it is put away. */
