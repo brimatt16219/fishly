@@ -160,6 +160,7 @@ import { WEIGHHOUSE } from './weighhouse.ts';
 import { WORLD_RULES } from './world.ts';
 
 export type {
+  BedWave,
   BossPhaseSecret,
   BossSecret,
   IceWave,

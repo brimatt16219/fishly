@@ -71,6 +71,9 @@ export { BOAT_DOCKS, BOATS } from './boats.ts';
 export { BOBBERS } from './bobbers.ts';
 export { BOOK } from './book.ts';
 export {
+  BED_MARKS,
+  type BedBoss,
+  type BedMark,
   BOSSES,
   type Boss,
   type BossLineRules,
@@ -94,6 +97,7 @@ export {
   type RingMark,
   SEA_MARKS,
   type SeaBoss,
+  STILL_ON_LINE,
   WEATHERBACK,
 } from './bosses.ts';
 export { SLEEPER } from './caldera.ts';

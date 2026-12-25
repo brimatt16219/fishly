@@ -169,6 +169,11 @@ export const LOOKS: LookCatalogue = {
         name: 'Second bell',
         earn: { by: 'boss', boss: 'clamorne', wins: 2 },
       },
+      {
+        id: 'hisbutton',
+        name: 'His button',
+        earn: { by: 'boss', boss: 'still-on-line', wins: 2 },
+      },
       // From the crews of Lashings (`places/crews`).
       {
         id: 'corks',

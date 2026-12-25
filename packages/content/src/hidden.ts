@@ -34,6 +34,7 @@ import { SEVEN_HIDDEN } from './places/sevenFolk.ts';
 import { SLAGWATER_HIDDEN } from './places/slagwaterFolk.ts';
 import { TOAD_HIDDEN } from './places/toadFolk.ts';
 import { SEA } from './sea.ts';
+import { STILL_TITLES } from './stillOnLineGear.ts';
 import { STORM_WITHIN_HIDDEN } from './stormErrands.ts';
 import { STORM_HIDDEN } from './stormFolk.ts';
 import { STORM_TITLES } from './stormTale.ts';
@@ -202,6 +203,7 @@ export const TITLES: readonly Title[] = [
   ...ORROWEN_TITLES,
   ...WEATHERBACK_TITLES,
   ...CLAMORNE_TITLES,
+  ...STILL_TITLES,
   ...FROST_PLACE_TITLES,
   ...STORM_TITLES,
   ...CHOIR_TITLES,

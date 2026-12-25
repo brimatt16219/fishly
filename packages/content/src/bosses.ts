@@ -2,10 +2,13 @@ import type { Boss, RingBoss } from './bossTypes.ts';
 import { CLAMORNE } from './clamorne.ts';
 import { ORROWEN } from './orrowen.ts';
 import { SEA } from './sea.ts';
+import { STILL_ON_LINE } from './stillOnLine.ts';
 import { WEATHERBACK } from './weatherback.ts';
 
 export type * from './bossTypes.ts';
 export {
+  BED_MARKS,
+  BED_WAVES,
   ICE_MARKS,
   ICE_WAVES,
   LINE_ATTACKS,
@@ -128,5 +131,5 @@ export const ITHMERE: RingBoss = {
   },
 };
 
-export { CLAMORNE, ORROWEN, WEATHERBACK };
-export const BOSSES: readonly Boss[] = [ITHMERE, ORROWEN, WEATHERBACK, CLAMORNE];
+export { CLAMORNE, ORROWEN, STILL_ON_LINE, WEATHERBACK };
+export const BOSSES: readonly Boss[] = [ITHMERE, ORROWEN, WEATHERBACK, CLAMORNE, STILL_ON_LINE];

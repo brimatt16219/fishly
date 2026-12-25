@@ -115,6 +115,21 @@ export {
   quickReels,
   readBookRequest,
 } from './book.ts';
+export {
+  atBed,
+  type BedBreath,
+  type BedEvent,
+  type BedFloor,
+  type BedWork,
+  bedBreathAt,
+  bedMark,
+  bedMetres,
+  bedOut,
+  byHook,
+  gripAt,
+  noiseAt,
+  onBed,
+} from './boss/bedWay.ts';
 export { BOT_SKILLS, BossBot, type BotSkill } from './boss/bot.ts';
 export {
   type BossEvent,

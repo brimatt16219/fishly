@@ -4,6 +4,8 @@ import { createFishPath, type FishPath, movementLeft } from '../fishPath.ts';
 import { type Random, stream, streamSeed } from '../random.ts';
 import type { Pose } from '../sail.ts';
 import { type AttackSource, createAttacks } from './attacks.ts';
+import { BedGround } from './bedGround.ts';
+import type { BedEvent } from './bedWay.ts';
 import type { BossGround, GroundTools } from './ground.ts';
 import type { IceFloor, Lifted } from './iceFloor.ts';
 import { IceGround } from './iceGround.ts';
@@ -80,7 +82,8 @@ export type BossEvent =
   /** The floor went from under a player, and they are put on another piece of it. */
   | ({ type: 'lifted'; to: string } & Lifted)
   | SeaEvent
-  | NaveEvent;
+  | NaveEvent
+  | BedEvent;
 
 /** The boat somebody is aboard, and where that is. */
 export interface FightBoat {
@@ -228,6 +231,10 @@ export class BossFight {
       weaken: (share) => {
         this.strength = Math.min(this.strength, Math.max(LEAST_LEFT, this.strength - share));
       },
+      left: () => this.strength,
+      finish: () => {
+        if (this.stage === 'loose') this.strength = 0;
+      },
       mend: (share) => {
         this.strength = Math.min(this.strength > 0.5 ? 1 : 0.5, this.strength + share);
       },
@@ -245,6 +252,7 @@ export class BossFight {
     });
     if (boss.ground === 'ring') return new RingGround(tools(boss));
     if (boss.ground === 'nave') return new NaveGround(tools(boss));
+    if (boss.ground === 'bed') return new BedGround(tools(boss));
     return boss.ground === 'ice' ? new IceGround(tools(boss)) : new SeaGround(tools(boss));
   }
 
@@ -398,12 +406,15 @@ export class BossFight {
 
   // -------------------------------------------------------------- the line
 
-  /** Throws a player's line at it. Any line that lands while it lies hooked takes hold at once. */
-  cast(id: string, now: number): boolean {
+  /**
+   * Throws a player's line at it. Any line that lands while it lies hooked takes hold at
+   * once; where it is let down, only with the right share of it out.
+   */
+  cast(id: string, now: number, out?: number): boolean {
     const one = this.fighters.get(id);
     if (!one || this.stage !== 'line' || one.line || !one.there) return false;
-    if (one.downUntil !== undefined || now < one.recastAt || !this.ground.mayCast(one))
-      return false;
+    if (one.downUntil !== undefined || now < one.recastAt) return false;
+    if (!this.ground.mayCast(one, out)) return false;
     const from = this.stepAt(now) + TAKES_HOLD;
     const setup = lineSetup(this.boss.line, one.rod, movementLeft(one.rod.calm, this.moves));
     one.line = {
@@ -644,7 +655,8 @@ export class BossFight {
         {
           const isStill = this.ground.strike(now);
           this.judge(now);
-          if (isStill) this.hook(now);
+          if (this.strength <= 0) this.breakMask(now);
+          else if (isStill) this.hook(now);
         }
         break;
       case 'shatter':
