@@ -448,6 +448,13 @@ export const AQUARIUM: AquariumRules = {
     // Given for fish at Raftmarket (`raftmarket.ts`), as often as anybody cares to.
     { id: 'grand-knot', name: 'Grand Knot', kind: 'ornament', price: 0, earn: { by: 'swap' } },
     { id: 'tiny-stall', name: 'Tiny Stall', kind: 'ornament', price: 0, earn: { by: 'swap' } },
+    {
+      id: 'star-under-glass',
+      name: 'Star Under Glass',
+      kind: 'ornament',
+      price: 0,
+      earn: { by: 'stars', pieces: 3 },
+    },
     { id: 'festoon', name: 'Festoon', kind: 'ornament', price: 0, earn: { by: 'swap' } },
     // Bought at Undersold (`undersold.ts`), each once.
     ...UNDERSOLD_DECOR,

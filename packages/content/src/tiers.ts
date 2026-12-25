@@ -302,6 +302,8 @@ export function tiersOf(content: TierContent): Tiers {
         return { level: levelsOf('unpaid-bill').from };
       case 'whiteout':
         return { level: levelsOf('frostspire-reach').from };
+      case 'stars':
+        return { level: 40 };
       case 'swap':
         return { level: levelsOf(content.raftmarket.area).from };
       // As anything else for coins and looks: by what it costs.

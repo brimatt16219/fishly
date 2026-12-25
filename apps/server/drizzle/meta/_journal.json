@@ -267,6 +267,13 @@
       "when": 1798220787881,
       "tag": "0037_narrow_obadiah_stane",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1798232442516,
+      "tag": "0038_public_vivisector",
+      "breakpoints": true
     }
   ]
 }

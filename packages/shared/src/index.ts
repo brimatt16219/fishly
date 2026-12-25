@@ -261,6 +261,7 @@ export {
   readChatRequest,
 } from './chat.ts';
 export * from './choir.ts';
+export * from './comforts.ts';
 export { type BotHand, bestCourse, sailCourse } from './courseBot.ts';
 export {
   anHour,

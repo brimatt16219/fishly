@@ -184,6 +184,7 @@ export const KEEPING: Readonly<Record<string, Keeping>> = {
   species_progress: goes('Your book', t.speciesProgress, t.speciesProgress.playerId),
   rod_catches: goes('What you landed with each rod', t.rodCatches, t.rodCatches.playerId),
   book_standings: goes('How full your book is', t.bookStandings, t.bookStandings.playerId),
+  day_catches: goes('Your heaviest fish of these days', t.dayCatches, t.dayCatches.playerId),
   bait: goes('Your bait', t.bait, t.bait.playerId),
   stock: goes('Your parts and relics', t.stock, t.stock.playerId),
   stock_log: goes('How they came and went', t.stockLog, t.stockLog.playerId),
@@ -423,6 +424,7 @@ export const KEEPING: Readonly<Record<string, Keeping>> = {
 
   // ------------------------------------------------------------ about nobody
   notes: nobody('Notes to us, which do not say who sent them'),
+  sea_goals: nobody('The goal of all seas, counted over everybody together'),
   tallies: nobody('Counts of what happens in the game over everybody together'),
   error_reports: nobody('Error reports'),
   switches: nobody('Things the owner can turn off'),

@@ -27,6 +27,7 @@ import { CHARMS } from './charms.ts';
 import { CHOIR } from './choir.ts';
 import { CHOIR_ROUND } from './choirRound.ts';
 import { BEDS } from './cinderbloom.ts';
+import { COMFORTS } from './comforts.ts';
 import { CUPS } from './cups.ts';
 import { DAWDLER } from './dawdler.ts';
 import { DREAMS } from './dreams.ts';
@@ -343,6 +344,7 @@ export const CONTENT: Content = {
   passages: PASSAGES,
   insides: INSIDES,
   cups: CUPS,
+  comforts: COMFORTS,
   homes: HOMES,
   dreams: DREAMS,
   market: MARKET,

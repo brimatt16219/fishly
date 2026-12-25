@@ -163,6 +163,9 @@ export class Bot {
       ROOM.guide,
       ROOM.look,
       ROOM.book,
+      ROOM.midway,
+      ROOM.passers,
+      ROOM.comforts,
     ]) {
       room.onMessage(type, () => {});
     }

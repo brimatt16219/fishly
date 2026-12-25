@@ -267,6 +267,8 @@ export const ROOM = {
   shrine: 'shrine',
   /** Browser to room: a CrewRequest. Room to browser: a CrewMessage. */
   crews: 'crews',
+  /** Browser to room: a ComfortRequest. Room to browser: a ComfortMessage (`comforts.ts`). */
+  comforts: 'comforts',
   /** Browser to room: a RoundRequest, about the parcel round. Room to browser: a RoundMessage. */
   round: 'round',
   /** Browser to room: an AltarRequest. Room to browser: an AltarMessage. */
@@ -368,6 +370,11 @@ export interface ClockChange extends TowChoice, PlaceChoice {
   /** Finishes the jobs in this player's hand, and leaves them a letter with something of everything. */
   jobs?: true;
   letter?: true;
+  /**
+   * The comforts: `star`, `shore` and `bucket` may be had again at once, of the goal of every sea
+   * `everySea` are still missing, and `good` begins a good day of an hour.
+   */
+  comforts?: { star?: true; shore?: true; bucket?: true; everySea?: number; good?: true };
   /** Fills the player's basin at the Weighhouse for so many seconds. */
   basin?: number;
   /**

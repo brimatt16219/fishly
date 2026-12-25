@@ -145,6 +145,7 @@ export const WARES: readonly WareStand[] = [
     bobber('striped-quill', -1.9, 1, 0.3),
     bobber('bath-duck', -2.5, 1, 0.3),
     bobber('little-buoy', 2.9, 1, -0.2),
+    bait('hour-biscuit', 2, -0.5, 'bit-jar'),
   ]),
   ...rodShop('coral-steps', [
     rod('buttress-rod', -1.6, -0.95),
@@ -152,6 +153,7 @@ export const WARES: readonly WareStand[] = [
     rod('spillway-rod', 1.6, -1.2),
     bobber('teacup-crab', -0.7, 1, -1.1),
     bobber('pearl-clam', 0.4, 1, -1.1),
+    bait('daylight-button', 2.1, -0.8, 'bit-jar'),
   ]),
   ...rodShop('midway-isles', [
     rod('derrick-rod', 0.2, -0.95),
@@ -162,6 +164,7 @@ export const WARES: readonly WareStand[] = [
     rod('strayfire-rod', -2.4, -1.45, 8, 45),
     bobber('lily-frog', 1.2, 0.48, -1.5, 'bit-stool'),
     bobber('chipped-mask', 1.9, 0.48, -1.3, 'bit-stool'),
+    bait('fog-dumpling', -1.5, -1.1, 'bit-basket'),
   ]),
   ...rodShop('ember-isles', [
     rod('highflier-rod', -1, -0.9),
@@ -176,23 +179,33 @@ export const WARES: readonly WareStand[] = [
   ...rodShop('frostspire-reach', [
     rod('sledge-runner-rod', -1, -1),
     rod('clearpane-rod', -0.2, -1.4),
+    rod('pinhook-rod', -1.8, -1.2),
+    bait('second-helping', 0.5, -1.4, 'bit-basket'),
     bobber('good-dog', 2.9, 1, -1.4),
   ]),
   // The Rainstick waits for its deed on a stand of its own beside her.
   ...rodShop('stormcrown-isles', [
     rod('mooring-rod', -1.7, -1.4, 8, 20),
+    rod('good-company-rod', -2.4, -1.1, 8, 20),
     bait('thunder-shrimp', 0.9, -1.5, 'bit-jar'),
+    bait('long-noodle', 1.6, -1.3, 'bit-basket'),
   ]),
   ...rodShop('sunken-choir', [
     rod('pitch-pipe-rod', -1.7, -1.4, 8, 20),
     rod('upbeat-rod', 0.9, -1.5, 8, -20),
+    rod('two-waters-rod', -2.4, -1.1, 8, 20),
+    rod('whole-chord-rod', 1.6, -1.2, 8, -20),
+    bait('saucer-crumb', 2.2, -0.8, 'bit-jar'),
   ]),
   ...rodShop('godsdeep', [
     rod('dead-weight-rod', -1.7, -1.4, 8, 20),
     rod('wick-rod', 0.9, -1.5, 8, -20),
+    bait('ink-drop', -2.4, -1.1, 'bit-jar'),
+    bait('blink-shrimp', 1.6, -1.2, 'bit-basket'),
   ]),
   ...rodShop('swelter', [
     rod('brolly-rod', -1.3, -1.7, 8, 20),
+    rod('magpie-shelf-rod', -2, -1.4, 8, 20),
     bait('nectar-drop', 0.9, -1.5, 'bit-jar'),
   ]),
   ...SHOPS.baitShops.map(

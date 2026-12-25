@@ -110,6 +110,7 @@ export class BoardPanel extends ListPanel {
   private title(): string {
     const { asked } = this;
     if (asked.type === 'books') return 'Fullest books';
+    if (asked.type === 'day') return "Today's heaviest";
     if (asked.type === 'guilds') {
       return GUILDS.boards.find(({ id }) => id === asked.board)?.name ?? 'Guilds';
     }
@@ -119,6 +120,9 @@ export class BoardPanel extends ListPanel {
   private hint(): string {
     const { asked, board } = this;
     if (asked.type === 'books') return 'By species caught, then by mastery over all of them.';
+    if (asked.type === 'day') {
+      return 'Each angler with their heaviest fish today, in every sea. Wiped clean at midnight, by Greenwich.';
+    }
     if (asked.type === 'fish') return 'Each angler with their heaviest off their own rod.';
     if (board?.checking && asked.month === undefined) {
       return 'The month before is being checked. Its statues change tomorrow.';
@@ -149,7 +153,7 @@ export class BoardPanel extends ListPanel {
       name: `${number(place)}. ${tag ? `[${tag}] ` : ''}${name}`,
       count: this.worth(value),
       details: [
-        ...(what ? [what] : []),
+        ...(what ? [what] : this.asked.type === 'day' ? ['A fish you have yet to meet'] : []),
         ...(tiers === undefined ? [] : [`${number(tiers)} mastery tier${tiers === 1 ? '' : 's'}`]),
       ],
       className: mine ? 'mine' : '',
@@ -160,7 +164,7 @@ export class BoardPanel extends ListPanel {
     const { asked } = this;
     if (value === undefined) return '';
     if (asked.type === 'books') return `${value} of ${FISH.length}`;
-    const isWeight = asked.type === 'fish' || asked.board === 'heaviest';
+    const isWeight = asked.type === 'fish' || asked.type === 'day' || asked.board === 'heaviest';
     return isWeight ? formatWeight(value) : number(value);
   }
 

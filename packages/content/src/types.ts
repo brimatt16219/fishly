@@ -15,6 +15,7 @@ import type { BirdOdds, BirdRules } from './birdTypes.ts';
 import type { Boss, BossSecret } from './bossTypes.ts';
 import type { CaveRules } from './caveTypes.ts';
 import type { ChoirRules, Song } from './choirTypes.ts';
+import type { ComfortRules } from './comfortTypes.ts';
 import type { CrewId, CrewRules, HaggleRules, ParrotRules } from './crewTypes.ts';
 import type { CupRules } from './cupTypes.ts';
 import type { DreamRules } from './dreamTypes.ts';
@@ -68,6 +69,7 @@ import type { ArchesRules, DawdlerRules } from './wanderTypes.ts';
 
 export type * from './billTypes.ts';
 export type * from './birdTypes.ts';
+export type * from './comfortTypes.ts';
 export type * from './crewTypes.ts';
 export type * from './cupTypes.ts';
 export type * from './dreamTypes.ts';
@@ -631,6 +633,8 @@ export type Earn =
   | { by: 'fish'; name: string; fish: readonly string[] }
   /** Hidden places found, all of these. */
   | { by: 'places'; ids: readonly string[] }
+  /** So many pieces broken off stars that came down (`comforts.ts`). */
+  | { by: 'stars'; pieces: number }
   /** A fish landed beside one cup on so many of the waters of its way (`cups.ts`). */
   | { by: 'cup'; waters: number }
   /** People of the past seen home in Mistmere Fen, to so many different houses (`homes.ts`). */
@@ -1359,6 +1363,7 @@ export interface Content {
   /** Every inside: its rooms and the doors between them. */
   insides: readonly Inside[];
   cups: CupRules;
+  comforts: ComfortRules;
   /** The caves under the old islands, and the pieces of a boat in them. */
   caves: CaveRules;
   homes: HomeRules;

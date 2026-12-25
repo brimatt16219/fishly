@@ -8,6 +8,8 @@ export type BoardsRequest =
   | { type: 'fish'; fishId: string }
   /** The fullest books. */
   | { type: 'books' }
+  /** The heaviest fish that anybody landed today, one for each player. */
+  | { type: 'day' }
   /** `month`: one that has closed, such as '2027-01'. Left out for the one under way. */
   | { type: 'guilds'; board: GuildBoardId; month?: string };
 
@@ -20,7 +22,7 @@ export interface BoardRow {
   value?: number;
   /** For books: mastery tiers over all species. */
   tiers?: number;
-  /** For a board of fish: which it was. */
+  /** For a board of fish: which it was. On the day's board only if the reader has met that fish. */
   fish?: { fishId: string } & FishVariant;
   /** The reader's own row, or their guild's. */
   mine?: true;
@@ -49,7 +51,7 @@ const MONTH = /^\d{4}-\d{2}$/;
 export function readBoardsRequest(value: unknown): BoardsRequest | undefined {
   if (typeof value !== 'object' || value === null) return undefined;
   const { type, fishId, board, month } = value as Record<string, unknown>;
-  if (type === 'books') return { type };
+  if (type === 'books' || type === 'day') return { type };
   if (type === 'fish') {
     return typeof fishId === 'string' && CONTENT_ID.test(fishId) ? { type, fishId } : undefined;
   }

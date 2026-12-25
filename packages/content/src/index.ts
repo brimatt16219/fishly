@@ -124,6 +124,8 @@ export { CHOIR_ROUND } from './choirRound.ts';
 export type * from './choirTypes.ts';
 export { SONGS, VOICES } from './choirTypes.ts';
 export { BEDS } from './cinderbloom.ts';
+export { COMFORTS } from './comforts.ts';
+export type * from './comfortTypes.ts';
 export type * from './crewTypes.ts';
 export { CREW_IDS, PARROT_SUBJECTS } from './crewTypes.ts';
 export { CUPS } from './cups.ts';

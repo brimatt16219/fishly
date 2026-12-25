@@ -164,6 +164,10 @@ const SEEDS: Record<string, (me: Person, other: Person, guildId: string) => Prom
     }),
   book_standings: ({ playerId }) =>
     db.insert(t.bookStandings).values({ playerId, species: 1, tiers: 0 }),
+  day_catches: ({ playerId }) =>
+    db
+      .insert(t.dayCatches)
+      .values({ day: '2026-12-01', playerId, fishId: 'dock-sprat', grams: 55 }),
   boss_records: ({ playerId }) =>
     db.insert(t.bossRecords).values({ playerId, bossId: 'ithmere', lastFight: randomUUID() }),
   hunt_records: ({ playerId }) =>
@@ -281,6 +285,7 @@ const SEEDS: Record<string, (me: Person, other: Person, guildId: string) => Prom
       .insert(t.notes)
       .values({ text: 'The pier is dark', place: 'sea', x: 1, z: 1, level: 3, device: 'phone' }),
   tallies: () => db.insert(t.tallies).values({ day: '2026-12-01', kind: 'visit', count: 1 }),
+  sea_goals: () => db.insert(t.seaGoals).values({ week: 1, count: 1, helpers: 1, needs: 300 }),
   error_reports: async () => {},
   switches: async () => {},
   seas: () => db.insert(t.seas).values({ id: randomUUID(), stir: 0.5 }),
