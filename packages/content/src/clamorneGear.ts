@@ -30,7 +30,7 @@ export const CLAMORNE_RODS: readonly Rod[] = [
     price: 0,
     worth: 2_700_000,
     level: 188,
-    stats: { lure: 80, luck: 262, control: 36, calm: 36, strength: 260_000 },
+    stats: { lure: 80, luck: 262, control: 33, calm: 34, strength: 260_000 },
     coat: { id: 'bellcast', chance: 0.05 },
     gives: { again: 0.12 },
     effect: {

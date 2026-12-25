@@ -42,7 +42,7 @@ export const GODSDEEP_RODS: readonly Rod[] = [
     price: 0,
     worth: 5_000_000,
     level: 235,
-    stats: { lure: 84, luck: 318, control: 34, calm: 36, strength: 380_000 },
+    stats: { lure: 84, luck: 318, control: 33, calm: 34, strength: 380_000 },
     gives: { hearts: { most: 1, back: 0.4 }, xp: 1.06 },
     effect: { kind: 'petals', colors: [0xffffff, 0xf0c890, 0xa8643c], rate: 1.3, burst: 14 },
   },
@@ -56,7 +56,7 @@ export const GODSDEEP_RODS: readonly Rod[] = [
     price: 14_000_000,
     level: 245,
     needs: { by: 'page', area: 'godsdeep', share: 0.5 },
-    stats: { lure: 90, luck: 340, control: 35, calm: 34, strength: 400_000 },
+    stats: { lure: 90, luck: 340, control: 34, calm: 32, strength: 400_000 },
     coat: { id: 'nightlit', chance: 0.05 },
     gives: {
       home: { area: 'godsdeep', coat: 'nightlit', chance: 0.31 },

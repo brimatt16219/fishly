@@ -47,7 +47,7 @@ export const GODSDEEP_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['last-daylight', 'table-water'],
     share: 1.1,
     prefers: { bait: ['eel-strip'] },
-    fight: { behaviours: ['darter', 'thrasher'], tempo: 0.46, stamina: 0.42 },
+    fight: { behaviours: ['darter', 'thrasher'], tempo: 0.4, stamina: 0.36 },
   },
   'windowpane-catfish': {
     habitats: ['last-daylight'],
@@ -84,7 +84,7 @@ export const GODSDEEP_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['table-water', 'the-ink'],
     share: 1,
     prefers: { bait: ['eel-strip'] },
-    fight: { behaviours: ['thrasher', 'sulker'], tempo: 0.44, stamina: 0.44 },
+    fight: { behaviours: ['sulker', 'drifter'], tempo: 0.34, stamina: 0.36 },
   },
   'second-helping-crab': {
     habitats: ['table-water'],
@@ -109,7 +109,7 @@ export const GODSDEEP_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['the-ink'],
     share: 1.1,
     prefers: { bait: ['peeler-crab'] },
-    fight: { behaviours: ['thrasher', 'darter'], tempo: 0.46, stamina: 0.42 },
+    fight: { behaviours: ['darter', 'sulker'], tempo: 0.36, stamina: 0.34 },
   },
   'vain-angler': {
     habitats: ['the-ink'],
