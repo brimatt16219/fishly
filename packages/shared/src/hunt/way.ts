@@ -1,4 +1,5 @@
 import type { Hunt } from '@fishly/content';
+import { firstSpot, guestStop } from './things/guest.ts';
 import type { HuntMood } from './things/thing.ts';
 
 /** A spot on the way of a great fish, and which way it swims there, in radians. */
@@ -32,7 +33,8 @@ export class HuntWay {
     const { corners } = way;
     const closed = way.closed ?? false;
     let line = corners.map(([x, z]) => ({ x, z }));
-    for (let i = 0; i < ROUNDS && line.length > 2; i++) line = cut(line, closed);
+    const rounds = way.stops ? 0 : ROUNDS;
+    for (let i = 0; i < rounds && line.length > 2; i++) line = cut(line, closed);
     if (closed && line[0]) line.push(line[0]);
     let from = 0;
     this.spots = line.map(({ x, z }, i) => {
@@ -42,6 +44,20 @@ export class HuntWay {
     });
     this.length = from;
     this.closed = closed;
+  }
+
+  /** Metres to a corner of a way whose corners are stops, by its place in the list. */
+  stop(corner: number): number {
+    return this.spots[corner]?.from ?? 0;
+  }
+
+  /** The corner of such a way that is nearest to so many metres along it. */
+  stopAt(along: number): number {
+    let best = 0;
+    this.spots.forEach(({ from }, i) => {
+      if (Math.abs(from - along) < Math.abs(this.stop(best) - along)) best = i;
+    });
+    return best;
   }
 
   /** The spot so many metres along. Round and round if it is closed, and else no farther than its ends. */
@@ -114,6 +130,8 @@ const AFLOAT: ReadonlySet<HuntMood> = new Set([
   'pulls',
   'leans',
   'slips',
+  'poses',
+  'gapes',
   'lands',
 ]);
 export const liesAfloat = (mood: HuntMood): boolean => AFLOAT.has(mood);
@@ -124,6 +142,35 @@ export function wayOf({ way }: Pick<Hunt, 'way'>): HuntWay {
   const known = waysOf.get(way) ?? new HuntWay(way);
   waysOf.set(way, known);
   return known;
+}
+
+/** How high the water is that it lies in so many metres along its way; between two pools it is between their heights. */
+export function waterOf({ way, lies = 0 }: Pick<Hunt, 'way' | 'lies'>, along: number): number {
+  const { heights } = way;
+  if (!heights) return lies;
+  const line = wayOf({ way });
+  const near = line.stopAt(along);
+  const at = line.stop(near);
+  const next = along > at ? near + 1 : near - 1;
+  const span = Math.abs(line.stop(next) - at);
+  const [here = 0, there = here] = [heights[near], heights[next]];
+  return span > 0 ? here + (there - here) * (Math.abs(along - at) / span) : here;
+}
+
+/** Where one is as it comes up, in metres along its way. `turn` counts its visits. */
+export function startOf({ way, thing }: Pick<Hunt, 'way' | 'thing'>, turn: number): number {
+  const line = wayOf({ way });
+  if (thing.kind === 'guest') return line.stop(firstSpot(thing, turn));
+  return thing.kind === 'lamps' ? line.stop(thing.lamps.length - 1) : 0;
+}
+
+/** Where it is in words, its news and what is said to whoever comes near: for one on a tour those of its stop. */
+export function placeWords(
+  { way, thing, words }: Pick<Hunt, 'way' | 'thing' | 'words'>,
+  along: number,
+): { where: string; news: string; near: string } {
+  if (thing.kind !== 'guest') return words;
+  return guestStop(thing, wayOf({ way }).stopAt(along)) ?? words;
 }
 
 /** How far a spot is from the side of a body that lies at a place of its way, in metres. Below 0 inside it. */

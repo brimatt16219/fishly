@@ -23,6 +23,8 @@ const TARGETS = {
   ...OF_AREAS,
   lashings: OF_AREAS['far-isles'],
   swelter: OF_AREAS['frostspire-reach'],
+  // Beside the way to them lies the open sea, which brings as much.
+  'near-isles': OF_AREAS['open-sea'],
 };
 
 const TICK = 0.05;
@@ -74,6 +76,22 @@ function placed(hunt, run, i, who, now) {
     const out = 9 + (i % 3);
     return { x: at.x + Math.sin(angle) * out, z: at.z + Math.cos(angle) * out, ready: true };
   }
+  if (hunt.thing.kind === 'lamps') {
+    // All go along with it on the quay, and one of them lights the nearest lamp in the dark.
+    const [x, z] = hunt.thing.lamps[run.way.stopAt(run.along())];
+    return { x, z: i === 0 ? z : at.z, ready: true };
+  }
+  if (hunt.thing.kind === 'climbs') {
+    // Up the stairs beside it: some twelve seconds' run from the pool before.
+    const isThere = run.mood === 'sits' && (now - run.moodAt > 9 || now < 60);
+    return { x: at.x + 6, z: at.z, ready: isThere };
+  }
+  if (hunt.thing.kind === 'lure') {
+    const out = 9 + (i % 3);
+    // After it, if it has gone off.
+    const ready = run.mood !== 'under';
+    return { x: at.x + Math.sin(angle) * out, z: at.z + Math.cos(angle) * out, ready };
+  }
   if (hunt.thing.kind === 'ropes') {
     const [x, z] = hunt.thing.ropes[i % 4];
     return { x, z, ready: true };
@@ -90,6 +108,8 @@ function hasTurn(hunt, run, who, index) {
   const { taken, count } = run.thing.sight;
   if (thing.kind === 'crust') return i < 4 && run.mood === 'cools' && taken[0] !== index % 2;
   if (thing.kind === 'gulps') return run.mood === 'drinks';
+  // One of them lights a lamp in the dark, and nobody thinks of a second one.
+  if (thing.kind === 'lamps') return i === 0 && run.mood === 'dark' && taken.length === 0;
   // The first few keep the ropes that are needed, each their own.
   if (thing.kind === 'ropes')
     return i < count && run.mood !== 'slips' && !taken.includes(index % 4);
@@ -204,6 +224,7 @@ export function playEach(hunt, who, seed) {
     now: 0,
     players: who.length,
     kg: lightest(hunt),
+    turn: seed,
   });
   const STATS = statsFor(hunt);
   const random = stream(seed, 'each');
@@ -212,6 +233,13 @@ export function playEach(hunt, who, seed) {
     const on = run.way.at((run.way.length * (i + random())) / who.length);
     // At a house one throws from the bank, beside its windows; under ice through a hole of one's own.
     const out = hunt.thing.kind === 'windows' ? 1.9 * (random() < 0.5 ? 1 : -1) : 0;
+    // At the guest's one stands where it is, or where it will be next.
+    const { thing } = hunt;
+    if (thing.kind === 'guest') {
+      const stop = thing.stops[seed % thing.stops.length];
+      const [x, z] = stop.spots[stop.as === 'mirror' ? 1 : i % stop.spots.length];
+      return { id: `bot ${i}`, skill, spot: { x, z }, until: 0, tries: 0, landed: 0, clean: false };
+    }
     const spot = {
       x: on.x + Math.cos(on.heading) * out,
       z: on.z - Math.sin(on.heading) * out,
@@ -222,6 +250,11 @@ export function playEach(hunt, who, seed) {
   let now = 0;
   for (; !run.isOver && players.some((one) => !one.landed); now += 0.5) {
     run.tick(now);
+    if (hunt.thing.kind === 'guest' && run.mood === 'sleeps' && now - run.moodAt > 3) {
+      const [{ id, spot }] = players;
+      run.put({ id, ...spot, rod: STATS, casts: REACH, ready: true, near: true });
+      run.work(id, now);
+    }
     for (const one of players) {
       if (one.landed || now < one.until) continue;
       const light = run.thing.hold(one.spot.x, one.spot.z, now + 0.6);

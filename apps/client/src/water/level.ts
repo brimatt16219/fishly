@@ -12,13 +12,14 @@ export function carryPool(levelAt: (x: number, z: number) => number | undefined)
 }
 
 /** Lava or water that rises and sinks: how high it stands now, by the water it is on the map, if it is one that does. */
-const moved: ((habitat: string) => number | undefined)[] = [];
-export function moveLava(levelOf: (habitat: string) => number | undefined): void {
+type LevelOf = (habitat: string, x: number, z: number) => number | undefined;
+const moved: LevelOf[] = [];
+export function moveLava(levelOf: LevelOf): void {
   moved.push(levelOf);
 }
-const movedTo = (habitat: string): number | undefined => {
+const movedTo: LevelOf = (habitat, x, z) => {
   for (const levelOf of moved) {
-    const level = levelOf(habitat);
+    const level = levelOf(habitat, x, z);
     if (level !== undefined) return level;
   }
   return undefined;
@@ -35,7 +36,7 @@ export function poolLevel(x: number, z: number): number | undefined {
   map ??= new WalkMap(SEA_MAP);
   const pool = map.poolAt(x, z);
   return pool
-    ? (movedTo(pool.habitat) ?? pool.y) + (risen?.(pool.area, pool.habitat) ?? 0)
+    ? (movedTo(pool.habitat, x, z) ?? pool.y) + (risen?.(pool.area, pool.habitat) ?? 0)
     : carried?.(x, z);
 }
 

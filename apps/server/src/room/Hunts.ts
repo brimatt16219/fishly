@@ -12,8 +12,10 @@ import {
   liesAfloat,
   nudgedOff,
   type Pose,
+  placeWords,
   ROOM,
   readHuntRequest,
+  startOf,
   wayOf,
 } from '@fishly/shared';
 import type { HuntMet, Pay, SavedHuntRecord } from '../db/PlayerStore.ts';
@@ -77,6 +79,11 @@ interface Visit {
   /** Seconds of the room's clock at which it comes up. */
   comesAt: number;
   run: HuntRun | undefined;
+  /** Which of its visits it is, and where it will come up, in metres along its way. */
+  turn: number;
+  starts: number;
+  /** How it was going when that was last written. */
+  going: HuntRun['going'] | undefined;
   shown: HuntState;
   /** The seats that know which it is, and those that are sent its bar. */
   told: Set<string>;
@@ -199,7 +206,9 @@ export class Hunts {
     const { hunts: rules } = this.room.content;
     if ([...this.room.seats()].length === 0) return;
     const free = (hunt: Hunt): boolean =>
-      this.visits.length < rules.most &&
+      // One that only those near by hear of takes no place of the others.
+      (hunt.tells !== undefined ||
+        this.visits.filter((one) => one.hunt.tells === undefined).length < rules.most) &&
       this.visits.every(({ hunt: other }) => other.area !== hunt.area) &&
       !this.host.isTaken(hunt.area);
     for (const due of this.calls.due(Date.now(), free)) this.begin(due, now);
@@ -210,10 +219,13 @@ export class Hunts {
     this.calls.sky(weather, Date.now());
   }
 
-  private begin({ hunt, visit, comes }: Due, now: number): void {
+  private begin({ hunt, visit, comes, turn }: Due, now: number): void {
     const { hunts } = this.room.content.hunts;
     const shown = new HuntState();
-    shown.says = hunt.words.news;
+    const starts = startOf(hunt, turn);
+    shown.says = placeWords(hunt, starts).news;
+    shown.tells = hunt.tells ?? 0;
+    shown.along = roundTo(starts, 100);
     shown.level = hunt.level;
     const one: Visit = {
       hunt,
@@ -221,6 +233,9 @@ export class Hunts {
       visit,
       comesAt: now + comes,
       run: undefined,
+      turn,
+      starts,
+      going: undefined,
       shown,
       told: new Set(),
       hears: new Set(),
@@ -250,6 +265,7 @@ export class Hunts {
       players: [...this.room.seats()].length,
       kg: species.weight.min,
       late: Math.max(0, now - one.comesAt),
+      turn: one.turn,
     });
   }
 
@@ -324,9 +340,9 @@ export class Hunts {
   private readonly lined = new Set<string>();
 
   /** How far somebody is from it, or before it comes from where it will. */
-  private away({ hunt, run }: Visit, x: number, z: number, now: number): number {
+  private away({ hunt, run, starts }: Visit, x: number, z: number, now: number): number {
     if (run && hunt.body.length > 0) return run.away(x, z, now);
-    const at = run?.at(now) ?? wayOf(hunt).at(0);
+    const at = run?.at(now) ?? wayOf(hunt).at(starts);
     const { thing } = hunt;
     if (thing.kind !== 'lanterns' || !run) return Math.hypot(at.x - x, at.z - z);
     // A chain is near if any of it is.
@@ -357,7 +373,8 @@ export class Hunts {
       shown.mood = run.mood;
       shown.since = 0;
     }
-    if (run && shown.speed !== roundTo(run.going.speed, 100)) {
+    if (run && one.going !== run.going) {
+      one.going = run.going;
       shown.speed = roundTo(run.going.speed, 100);
       shown.along = roundTo(run.along(now), 100);
     }
@@ -379,7 +396,7 @@ export class Hunts {
     }
     if (now - one.wroteAt < WRITES_EVERY) return;
     one.wroteAt = now;
-    const at = run?.at(now) ?? wayOf(hunt).at(0);
+    const at = run?.at(now) ?? wayOf(hunt).at(one.starts);
     shown.x = Math.round(at.x);
     shown.z = Math.round(at.z);
     if (run) shown.along = roundTo(run.along(now), 100);
@@ -412,7 +429,9 @@ export class Hunts {
     if (request.type === 'board') {
       const { hunts } = this.room.content;
       if (hunts.hunts.length === 0) return;
-      const list = this.calls.sightings(Date.now(), ({ words }) => words.where, ON_BOARD);
+      const where = (hunt: Hunt, turn: number): string =>
+        placeWords(hunt, startOf(hunt, turn)).where;
+      const list = this.calls.sightings(Date.now(), where, ON_BOARD);
       this.tell(seat, { type: 'sightings', list: this.room.isOff('hunts') ? [] : list });
       return;
     }
@@ -455,7 +474,7 @@ export class Hunts {
       seat.host.pullIn('You throw at something greater.');
       if (run.cast(this.keyOf(seat), now)) return;
     }
-    const reason = why ?? (run.pull?.holds ? FAR : NOT_NOW);
+    const reason = why ?? run.refusal ?? (run.pull?.holds ? FAR : NOT_NOW);
     this.tell(seat, { type: 'refused', reason });
   }
 

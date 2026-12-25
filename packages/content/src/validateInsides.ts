@@ -134,7 +134,7 @@ function checkHomes({ homes, areas, bell }: Content, problems: string[]): void {
 }
 
 export function checkOpens(entry: Entry, opens: Opens, content: Content): void {
-  const { quest, found, time, dreams, word, shows, ranks, rains, warm, wave } = opens;
+  const { quest, found, time, dreams, word, shows, ranks, rains, warm, wave, song } = opens;
   if (
     shows &&
     !content.rods.some(
@@ -155,6 +155,7 @@ export function checkOpens(entry: Entry, opens: Opens, content: Content): void {
     !shows &&
     !warm &&
     !wave &&
+    !song &&
     !ranks &&
     !rains?.length
   )
@@ -214,13 +215,16 @@ function checkRoom({ areas, ...content }: Content, room: InsideRoom, problems: s
     if (!waters.includes(habitat)) entry.fail(`${show(habitat)} is not a water of ${area}.`);
     const water = shape.pools?.[pool];
     if (!water) entry.fail(`it has no outline of its pool ${show(pool)}.`);
-    else if (!water.drains && water.y >= shape.floor)
+    else if (!water.drains && !water.song && water.y >= shape.floor)
       entry.fail('its water stands over its floor.');
     for (const [name, color] of Object.entries(glow)) entry.color(`glow.${name}`, color);
     // The water is the lamp: brighter at its rim than anything round it.
     if (bright(glow.rim) < 0.55) entry.fail('its water is too dark to be the lamp of the room.');
     // Whoever is there as it fills again has to have somewhere to be put.
-    if (water?.drains && Object.values(shape.raised ?? {}).every(({ y }) => y <= water.y)) {
+    if (
+      (water?.drains || water?.song) &&
+      Object.values(shape.raised ?? {}).every(({ y }) => y <= water.y)
+    ) {
       entry.fail('it fills to over its highest floor.');
     }
   }

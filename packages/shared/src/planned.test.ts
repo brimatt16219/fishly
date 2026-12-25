@@ -217,7 +217,10 @@ describe('what is on no chart', () => {
         expect(between(one, other), `${one.id} ${other.id}`).toBeGreaterThan(90);
       }
     });
+    const city = PLANNED_BELOW.find(({ id }) => id === 'choir-below');
     for (const { sea } of INSIDE_ROOMS) {
+      // The drowned city lies in the ground kept for it, and leaves none of it.
+      if (city && Math.hypot(sea.x - city.x, sea.z - city.z) < city.radius) continue;
       expect(sea.z, sea.id).toBeGreaterThanOrEqual(ROOMS_FROM);
     }
     // The sea and all that is planned in it end long before the rooms.

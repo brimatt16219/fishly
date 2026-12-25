@@ -3,6 +3,7 @@ import {
   CASES,
   FISH,
   type HiddenPlace,
+  INSIDE_ROOMS,
   LAMP_ROUND,
   MOTHS,
   POUR,
@@ -622,6 +623,10 @@ export class QuestLog {
           from,
           left.map((door) => ({ ...door, reach: 1.5 })),
         );
+      }
+      case 'song': {
+        const at = INSIDE_ROOMS.find(({ room }) => room.id === task.room)?.sea;
+        return at && { x: at.x, z: at.z, reach: at.radius };
       }
       case 'storm':
         return this.options.stormSpot?.(task.what, from);

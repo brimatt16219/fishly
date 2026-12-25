@@ -75,6 +75,8 @@ export interface HuntRunOptions {
   kg: number;
   /** Seconds of its stay that are over already, for a room that opens in the middle of it. */
   late?: number;
+  /** Which of its visits this is, for one that comes to another place each time. */
+  turn?: number;
 }
 
 /** Somebody who has pulled nothing for this long is not counted for its strength. */
@@ -92,6 +94,7 @@ export class HuntRun {
   readonly pull: Pull | undefined;
   readonly startedAt: number;
   readonly seed: number;
+  readonly turn: number;
   /** Holes in the ice over its way, for the one that goes under ice. */
   holes: readonly { id: number; x: number; z: number }[] = [];
   readonly endsAt: number;
@@ -103,18 +106,32 @@ export class HuntRun {
   /** When it was landed, or left. */
   overAt: number | undefined;
   won = false;
+  /** What there is to say of the last throw that was for nothing, if anything. */
+  refusal: string | undefined;
   private readonly kg: number;
   private readonly parts = new Map<string, Part>();
   private said: HuntSaid[] = [];
   private now: number;
 
-  constructor({ hunt, secret, rules, moves, seed, now, players, kg, late = 0 }: HuntRunOptions) {
+  constructor({
+    hunt,
+    secret,
+    rules,
+    moves,
+    seed,
+    now,
+    players,
+    kg,
+    late = 0,
+    turn = 0,
+  }: HuntRunOptions) {
     this.kg = kg;
     this.hunt = hunt;
     this.secret = secret;
     this.way = wayOf(hunt);
     this.now = now;
     this.seed = seed;
+    this.turn = turn;
     this.startedAt = now;
     this.moodAt = now;
     this.endsAt = now + Math.max(0, hunt.stays - late);
@@ -146,6 +163,11 @@ export class HuntRun {
   setSpeed(speed: number, now: number): void {
     if (speed === this.going.speed) return;
     this.going = { along: this.along(now), speed, since: now };
+  }
+
+  /** It is at this place of its way now, and goes on from there. */
+  place(along: number, speed: number, now: number): void {
+    this.going = { along, speed, since: now };
   }
 
   /** How far a spot is from its body, in metres: 0 or less under it. */
@@ -226,8 +248,15 @@ export class HuntRun {
   /** Throws a player's line at it. Any that reaches it while it can be held takes hold at once. */
   cast(id: string, now: number): boolean {
     const part = this.parts.get(id);
-    if (!part?.ready || this.isOver || !this.pull?.holds || !this.holds(part.rod)) return false;
-    if (this.away(part.x, part.z, now) > part.casts + this.hunt.reach + CAST_SLACK) return false;
+    this.refusal = undefined;
+    if (!part?.ready || this.isOver || !this.pull || !this.holds(part.rod)) return false;
+    const { reach, within = Number.POSITIVE_INFINITY } = this.hunt;
+    const most = Math.min(within, part.casts + reach) + CAST_SLACK;
+    if (this.away(part.x, part.z, now) > most) return false;
+    if (!this.pull.holds) {
+      this.refusal = this.thing.touched(now);
+      return false;
+    }
     return this.pull.cast(id, part.rod, now);
   }
 

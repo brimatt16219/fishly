@@ -4,6 +4,7 @@ import { type BossEffect, bossRecipes } from './bossRecipes';
 import { type CalderaEffect, calderaRecipes } from './calderaRecipes';
 import { type CallEffect, callRecipes } from './callRecipes';
 import { type CaveEffect, caveRecipes } from './caveRecipes';
+import { type ChoirEffect, choirRecipes } from './choirRecipes';
 import { type EmberEffect, emberRecipes } from './emberRecipes';
 import { type HuntSound, huntRecipes } from './huntRecipes';
 import { type InsideEffect, insideRecipes } from './insideRecipes';
@@ -209,6 +210,7 @@ export type Effect =
   | PetEffect
   | EmberEffect
   | StormEffect
+  | ChoirEffect
   | SwelterEffect
   | QuarterEffect
   | WanderEffect
@@ -746,6 +748,7 @@ const RECIPES: Record<Effect, Recipe> = {
   ...insideRecipes(tone, hiss),
   ...reachRecipes(tone, hiss),
   ...stormRecipes(tone, hiss),
+  ...choirRecipes(tone, hiss),
   ...swelterRecipes(tone, hiss),
   ...lashRecipes(tone, hiss),
   ...slagwaterRecipes(tone, hiss),

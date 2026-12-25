@@ -12,6 +12,8 @@ export const HuntState = schema(
     says: t.string().default(''),
     /** The level it is advised for, so that nobody far below it is told. */
     level: t.uint16().default(1),
+    /** Only those this near its place are told of it, in metres, or 0 for the whole sea. */
+    tells: t.uint16().default(0),
     mood: t.string<HuntMood>().default('coming'),
     /** Whole seconds this has lasted, for a page that joins in the middle of it. */
     since: t.uint16().default(0),

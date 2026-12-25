@@ -41,6 +41,8 @@ const MOST_BY_GROUP: Readonly<Record<string, number>> = {
   'kit-wrecks': 900,
   // The lookout and the shears of Lashings, each as large as a house and there once or twice.
   'islet-lashings': 720,
+  // The three pieces of the one Spire, seven metres each.
+  'islet-sunken-choir': 1050,
 };
 
 const folder = new URL('../../public/models/', import.meta.url);

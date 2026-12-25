@@ -1,4 +1,5 @@
 import { emberjaw } from './caldera.ts';
+import { ROSE_DEED } from './choirTale.ts';
 import { STEPS } from './maps/coralSteps.ts';
 import { JAW } from './maps/emberjawCaldera.ts';
 import { DECK, LAWN, SAND } from './maps/rows.ts';
@@ -730,5 +731,6 @@ export const DEEDS: readonly Quest[] = [
     prize: { coins: 8_000, xp: 14_000 },
   },
   PRONG_DEED,
+  ROSE_DEED,
   RAINSTICK_DEED,
 ];

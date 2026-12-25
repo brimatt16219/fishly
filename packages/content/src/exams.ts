@@ -1,5 +1,5 @@
 import { PAPER_WAYS } from './trials.ts';
-import type { GatherPart, Quest, QuestTask, TrialTask } from './types.ts';
+import type { GatherPart, PaperMove, Quest, QuestTask, TrialTask } from './types.ts';
 
 /**
  * An exam for each main rod (task 5.118.2): two small things on the water with that rod and
@@ -51,6 +51,15 @@ function exam({ rod, id, name, giver, ask, waiting, goal, trial, pays, ...tasks 
     prize: { coins: pays[0], xp: pays[1] },
   };
 }
+
+/** Always near the middle, and never quite at rest in it. */
+const INSIDE: readonly PaperMove[] = [
+  [0.6, 1.2, 0.3],
+  [0.42, 1.4, 0.4],
+  [0.66, 1.6, 0.2],
+  [0.36, 1.7, 0.3],
+  [0.54, 1.1, 0.5],
+];
 
 export const EXAMS: readonly Quest[] = [
   exam({
@@ -382,5 +391,32 @@ export const EXAMS: readonly Quest[] = [
       ],
     },
     pays: [14_000, 15_000],
+  }),
+  exam({
+    rod: 'rose-window-rod',
+    id: 'rose-window',
+    name: 'Not a Fingerprint',
+    giver: 'stopp',
+    ask: [
+      'It is glass. People hold it as if it were glass, and that is why it breaks. One holds it as one holds a note.',
+      'Never at the ends. A note that is pushed to its end cracks, and so does this. Stay in the middle of yourself.',
+    ],
+    first: { goal: 'Land 8 fish on it in the Sunken Choir', count: 8, area: 'sunken-choir' },
+    second: { goal: 'Land 6 fish cleanly on the Window', count: 6, clean: true },
+    waiting: 'It rings when you set it down. That is a good sign. If it tinkles, that is not.',
+    goal: 'Bring it in without touching either end',
+    trial: {
+      rule: { by: 'ends', plates: 4 },
+      lands: 18,
+      path: INSIDE,
+      says: [
+        'I have put my best cups at both ends. Touch neither of them. They were a present, from me.',
+      ],
+      lost: 'That was the blue one. I have others. I have fewer others. Again.',
+      lines: [
+        'Not a chip. (He breathes out.) I have run gold down the leads, so that people see where to hold it.',
+      ],
+    },
+    pays: [18_000, 20_000],
   }),
 ];

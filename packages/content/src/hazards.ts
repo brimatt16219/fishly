@@ -67,6 +67,7 @@ const GEAR: readonly SafeGear[] = [
     against: 'depth',
     grade: 1,
     price: 120_000,
+    way: { by: 'quest', quest: 'five-parts' },
   },
   {
     id: 'brass-suit',
@@ -75,6 +76,7 @@ const GEAR: readonly SafeGear[] = [
     against: 'depth',
     grade: 2,
     price: 240_000,
+    way: { by: 'quest', quest: 'a-bell-that-walks' },
   },
   {
     id: 'pressure-suit',

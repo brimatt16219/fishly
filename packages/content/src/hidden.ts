@@ -1,6 +1,8 @@
 import { BELLOWS_HATCH } from './bellows.ts';
 import { CALDERA_HIDDEN, CALDERA_TITLES } from './calderaQuests.ts';
 import { CAVE_HIDDEN } from './caves.ts';
+import { CHOIR_HIDDEN } from './choirFolk.ts';
+import { CHOIR_TITLES } from './choirTale.ts';
 import { FAR_TOWN_TITLES } from './farTownErrands.ts';
 import { FROST_TITLES } from './frostGear.ts';
 import { FROST_HIDDEN, FROST_PLACE_TITLES } from './frostQuests.ts';
@@ -157,6 +159,7 @@ export const HIDDEN_PLACES: readonly HiddenPlace[] = [
   ...FROST_HIDDEN,
   ...STORM_HIDDEN,
   ...STORM_WITHIN_HIDDEN,
+  ...CHOIR_HIDDEN,
   ...SWELTER_HIDDEN,
   ...SWELTER_MORE_HIDDEN,
   ...SEVEN_HIDDEN,
@@ -195,6 +198,7 @@ export const TITLES: readonly Title[] = [
   ...WEATHERBACK_TITLES,
   ...FROST_PLACE_TITLES,
   ...STORM_TITLES,
+  ...CHOIR_TITLES,
   ...SWELTER_TITLES,
   ...LASHINGS_TITLES,
   ...LASH_TITLES,

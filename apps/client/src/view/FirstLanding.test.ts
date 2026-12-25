@@ -187,6 +187,7 @@ const HIGHEST: Readonly<Record<string, number>> = {
   'frostspire-reach': 20,
   swelter: 22,
   'stormcrown-isles': 21,
+  'sunken-choir': 24,
 };
 
 describe('the flights of the game', () => {

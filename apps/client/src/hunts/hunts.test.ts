@@ -103,4 +103,38 @@ describe('the work of the hunts of the large places', () => {
     expect(hasRuleWork(at('house-that-left', {}))).toBe(true);
     expect(hasRuleWork(at('house-that-left', { sinceWork: 3 }))).toBe(false);
   });
+
+  it('is at a lamp that is dark, once a while at a pool, and by a ship that poses', () => {
+    const { thing: quay } = at('old-douse', {}).hunt;
+    if (quay.kind !== 'lamps') throw new Error('Another rule');
+    const [[x, z] = [0, 0]] = quay.lamps;
+    expect(hasRuleWork(at('old-douse', { x, z, mood: 'dark' }))).toBe(true);
+    expect(hasRuleWork(at('old-douse', { x, z, mood: 'dark', taken: [0] }))).toBe(false);
+    expect(hasRuleWork(at('old-douse', { mood: 'dark', x: 40 }))).toBe(false);
+    expect(ruleWords(at('old-douse', { mood: 'basks', taken: [0] }), false, false)).toContain(
+      'Throw',
+    );
+
+    expect(hasRuleWork(at('stairgoer', { mood: 'sits' }))).toBe(true);
+    expect(hasRuleWork(at('stairgoer', { mood: 'sits', sinceWork: 2 }))).toBe(false);
+    expect(hasRuleWork(at('stairgoer', { mood: 'climbs' }))).toBe(false);
+    expect(ruleWords(at('stairgoer', { mood: 'sits', away: 20 }), false, false)).toContain('pool');
+
+    expect(hasRuleWork(at('nobodys-ship', { mood: 'poses' }))).toBe(true);
+    expect(hasRuleWork(at('nobodys-ship', { mood: 'gapes', sinceWork: 4 }))).toBe(false);
+    expect(hasRuleWork(at('nobodys-ship', { mood: 'under' }))).toBe(false);
+    expect(ruleWords(at('nobodys-ship', { mood: 'poses', count: 1 }), false, true)).toContain(
+      '1 of 3',
+    );
+  });
+
+  it('is to greet the guest only where it naps, and each stop has its own words', () => {
+    expect(hasRuleWork(at('odd-guest', { mood: 'sleeps', stop: 'dozes' }))).toBe(true);
+    expect(hasRuleWork(at('odd-guest', { mood: 'up', stop: 'hops' }))).toBe(false);
+    const stops = ['lid', 'dozes', 'mirror', 'hops'] as const;
+    const words = stops.map((stop) =>
+      ruleWords(at('odd-guest', { mood: 'up', stop }), false, false),
+    );
+    expect(new Set(words).size).toBe(4);
+  });
 });

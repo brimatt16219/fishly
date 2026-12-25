@@ -41,6 +41,7 @@ import { SNUFFED_LIGHT_FISH } from './fish/snuffedLight.ts';
 import { STOPCLOCK_FISH } from './fish/stopclock.ts';
 import { STORMCROWN_FISH } from './fish/stormcrown.ts';
 import { STORMCROWN_BASIN_FISH } from './fish/stormcrownBasins.ts';
+import { SUNKEN_CHOIR_FISH } from './fish/sunkenChoir.ts';
 import { SWELTER_FISH } from './fish/swelter.ts';
 import { SWELTER_BASIN_FISH } from './fish/swelterBasin.ts';
 import { SWELTER_CAVE_FISH } from './fish/swelterCave.ts';
@@ -106,6 +107,9 @@ export { CAVES, FOXFIRE } from './caves.ts';
 export type * from './caveTypes.ts';
 export { LENT_COLOURS } from './caveTypes.ts';
 export { CHARMS } from './charms.ts';
+export { CHOIR } from './choir.ts';
+export type * from './choirTypes.ts';
+export { SONGS, VOICES } from './choirTypes.ts';
 export { BEDS } from './cinderbloom.ts';
 export type * from './crewTypes.ts';
 export { CREW_IDS, PARROT_SUBJECTS } from './crewTypes.ts';
@@ -489,6 +493,7 @@ export { WARES, type Ware, type WareStand } from './wares.ts';
 export { WEATHER } from './weather.ts';
 export { WEEK } from './week.ts';
 export { WEIGHHOUSE } from './weighhouse.ts';
+export { REAL_STRENGTH, WHIRL } from './whirlpools.ts';
 export { WINCHES, type Winch, type WinchHook, type WinchRules } from './winches.ts';
 export { WORLD_RULES } from './world.ts';
 
@@ -502,6 +507,7 @@ export const FISH: readonly FishSpecies[] = [
   ...SWELTER_FISH,
   ...STORMCROWN_FISH,
   ...STORMCROWN_BASIN_FISH,
+  ...SUNKEN_CHOIR_FISH,
   ...SWELTER_BASIN_FISH,
   ...SWELTER_HUFF_FISH,
   ...SWELTER_CAVE_FISH,

@@ -147,6 +147,17 @@ export class HuntBot {
       this.workAt = now + thing.warns;
       return [{ type: 'work' }];
     }
+    if (thing.kind === 'climbs') {
+      if (mood !== 'sits' || away > thing.cheers.near) return [];
+      this.workAt = now + thing.cheers.again + this.random();
+      return [{ type: 'work' }];
+    }
+    if (thing.kind === 'lure') {
+      if ((mood !== 'poses' && mood !== 'gapes') || away > thing.near) return [];
+      const again = mood === 'gapes' ? thing.stays.again : thing.again;
+      this.workAt = now + again + this.random();
+      return [{ type: 'work' }];
+    }
     if (turn) {
       this.workAt = now + 0.5 + this.random() * 0.4;
       return [{ type: 'work' }];

@@ -1,5 +1,5 @@
-import type { Hunt } from '@fishly/content';
-import { anvilAt, type HuntMood, ropeAt } from '@fishly/shared';
+import type { GuestManner, Hunt } from '@fishly/content';
+import { anvilAt, type HuntMood, lampAt, ropeAt } from '@fishly/shared';
 
 /**
  * What a player is told and may do under the rule of each hunt but the first
@@ -21,6 +21,8 @@ export interface AtHand {
   start: { x: number; z: number };
   count: number;
   taken: readonly number[];
+  /** What the one that goes visiting is doing where it is now. */
+  stop?: GuestManner | undefined;
 }
 
 /** Seconds until a rope that holds can be hauled again. */
@@ -51,10 +53,31 @@ export function hasRuleWork(at: AtHand): boolean {
     }
     case 'strikes':
       return mood === 'hums' && away <= thing.near && sinceWork > since;
+    case 'lamps': {
+      const lamp = lampAt(thing, x, z);
+      if (lamp === undefined || taken.includes(lamp) || sinceWork <= 0.6) return false;
+      return mood === 'dark' || mood === 'basks' || mood === 'dithers';
+    }
+    case 'climbs':
+      return mood === 'sits' && away <= thing.cheers.near && sinceWork > thing.cheers.again;
+    case 'guest':
+      return at.stop === 'dozes' && mood === 'sleeps' && away <= thing.near && sinceWork > 1;
+    case 'lure': {
+      if (away > thing.near) return false;
+      if (mood === 'gapes') return sinceWork > thing.stays.again;
+      return mood === 'poses' && sinceWork > thing.again;
+    }
     default:
       return false;
   }
 }
+
+const VISITING: Readonly<Record<GuestManner, readonly [now: string, not: string]>> = {
+  lid: ['The lid lifts. Cast under it!', 'The lid is on. Wait for it to lift.'],
+  dozes: ['It is awake. Cast now!', 'It naps.'],
+  mirror: ['That is only its picture. Cast where the rings go out!', ''],
+  hops: ['It stands about in the rain. Cast!', 'It goes one puddle farther...'],
+};
 
 /** The words under its name, for somebody with no line on it. */
 export function ruleWords(at: AtHand, isLight: boolean, canWork: boolean): string {
@@ -86,6 +109,31 @@ export function ruleWords(at: AtHand, isLight: boolean, canWork: boolean): strin
     case 'strikes':
       if (mood === 'hums') return canWork ? 'It hums. Hum along!' : 'It hums. Let go!';
       return isLight ? '' : 'Throw your line, and let go when it hums.';
+    case 'lamps':
+      if (canWork) return 'Light the lamp!';
+      if (mood === 'dark') {
+        return taken.length > 0
+          ? 'It is coming to the light...'
+          : 'Too dark. Light one of the lamps!';
+      }
+      if (isLight) return 'It lies at the lamp.';
+      return mood === 'dithers' ? 'Two lamps! It cannot decide.' : 'There it is. Throw your line!';
+    case 'climbs':
+      if (mood === 'climbs') return 'Up it goes! Run up beside it.';
+      if (mood === 'slides') return 'It slides one step down...';
+      if (isLight) return 'Cheer it on from the rim.';
+      return at.away > (hunt.within ?? 9) ? 'Go to the pool it sits in.' : 'Throw your line!';
+    case 'guest': {
+      const [now, not] = at.stop ? VISITING[at.stop] : ['', ''];
+      if (canWork) return 'It naps. Say good day!';
+      return mood === 'up' ? now : not;
+    }
+    case 'lure':
+      if (mood === 'under') return 'It took fright. It will come up farther on.';
+      if (mood === 'shuts') return 'Its mouth is shut.';
+      if (mood === 'gapes')
+        return isLight ? 'Ring on, and it listens for longer.' : 'Throw your line in!';
+      return `Ring for it: ${count} of ${hunt.thing.rings}.`;
     default:
       return '';
   }
@@ -106,6 +154,12 @@ export function workedWords(
       return count === 1 ? 'A larger mouthful goes down slower.' : undefined;
     case 'strikes':
       return count === 1 ? 'It holds still for you, a little.' : undefined;
+    case 'lamps':
+      return good ? undefined : 'The wick still smokes. A moment...';
+    case 'climbs':
+      return count === 1 ? 'It heard you, and holds on a little longer.' : undefined;
+    case 'guest':
+      return 'It wakes, and lifts its hat.';
     default:
       return undefined;
   }
@@ -113,11 +167,14 @@ export function workedWords(
 
 /** The small signs under its strength: how many there are, and how many of them are full. */
 export function pipsOf(
-  { thing }: Pick<Hunt, 'thing'>,
+  { thing, way }: Pick<Hunt, 'thing' | 'way'>,
   { count, taken }: { count: number; taken: readonly number[] },
 ): { won: number; of: number } {
   if (thing.kind === 'meetings') return { won: count, of: thing.wins };
   if (thing.kind === 'crust') return { won: count, of: thing.strokes };
   if (thing.kind === 'ropes') return { won: taken.length, of: thing.ropes.length };
+  if (thing.kind === 'lamps') return { won: taken.length, of: thing.lamps.length };
+  if (thing.kind === 'climbs') return { won: count, of: way.corners.length };
+  if (thing.kind === 'lure') return { won: count, of: thing.rings };
   return { won: 0, of: 1 };
 }

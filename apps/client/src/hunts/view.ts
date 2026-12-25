@@ -4,6 +4,8 @@ import type { HuntMood } from '@fishly/shared';
 export interface HuntView {
   says: string;
   level: number;
+  /** Only those this near are told of it, in metres, or 0 for the whole sea. */
+  tells: number;
   mood: HuntMood;
   since: number;
   left: number;

@@ -11,6 +11,7 @@ import type {
   Rod,
   TimeOfDay,
 } from '@fishly/content';
+import type { SongWay } from './choir.ts';
 
 /**
  * Insides: which room a spot is in, and what the doors between rooms let
@@ -48,6 +49,8 @@ export interface Done {
   warm?: readonly HazardKind[];
   /** Whether the seventh wave has just gone out from before the door under the breakwater. */
   wave?: boolean;
+  /** What holds of the song of the Sunken Choir (`choir.ts`). */
+  songs?: readonly SongWay[];
 }
 
 /** Whether a door that asks to see a rod would take this one. */
@@ -58,7 +61,7 @@ export const isShown = (
 
 /** Whether a player has done what something asks for. */
 export function hasDone(
-  { quest, found, time, dreams, word, shows, ranks = {}, rains, warm, wave }: Opens,
+  { quest, found, time, dreams, word, shows, ranks = {}, rains, warm, wave, song }: Opens,
   done: Done,
 ): boolean {
   const { records, places } = done;
@@ -69,6 +72,7 @@ export function hasDone(
   }
   if (dreams && !done.dreams) return false;
   if (wave && !done.wave) return false;
+  if (song && !done.songs?.includes(song)) return false;
   if (rains?.some((rain) => !done.rains?.includes(rain))) return false;
   if (word && !done.word) return false;
   if (time && !(done.time && time.includes(done.time))) return false;

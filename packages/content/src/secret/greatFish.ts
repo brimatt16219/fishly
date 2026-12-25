@@ -60,6 +60,30 @@ export const GREAT_FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
     prefers: {},
     fight: { behaviours: ['drifter', 'feinter'], tempo: 0.58, stamina: 0.8 },
   },
+  'old-douse': {
+    habitats: ['old-douse'],
+    share: 1,
+    prefers: {},
+    fight: { behaviours: ['drifter'], tempo: 0.4, stamina: 0.5 },
+  },
+  'odd-guest': {
+    habitats: ['odd-guest'],
+    share: 1,
+    prefers: {},
+    fight: { behaviours: ['drifter', 'sulker'], tempo: 0.42, stamina: 0.72 },
+  },
+  stairgoer: {
+    habitats: ['stairgoer'],
+    share: 1,
+    prefers: {},
+    fight: { behaviours: ['sulker'], tempo: 0.45, stamina: 0.5 },
+  },
+  'nobodys-mate': {
+    habitats: ['nobodys-ship'],
+    share: 1,
+    prefers: {},
+    fight: { behaviours: ['sulker'], tempo: 0.5, stamina: 0.5 },
+  },
   // It comes up with a win over Orrowen, and never fights.
   'lake-fawn': {
     habitats: ['orrowen'],

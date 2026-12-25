@@ -16,6 +16,8 @@ export interface Due {
   visit: string;
   /** Seconds until it comes up. Below 0 it has been there for so long: a room has opened in the middle. */
   comes: number;
+  /** Which of its visits this is. */
+  turn: number;
 }
 
 interface Waiting {
@@ -24,12 +26,17 @@ interface Waiting {
   /** Milliseconds since 1970 at which it comes, and after which there is no point any more. */
   comes: number;
   until: number;
+  turn: number;
+  /** Asked for by a developer: it waits for no quiet moment. */
+  isForced?: true;
 }
 
 /** A player who landed nothing in its waters for so many seconds no longer counts for a meter. */
 const COUNTED = 300;
 /** Of a meter, one player's catches fill at most so many a minute. */
 const A_MINUTE = 2;
+/** The clock's own news is at least so many seconds before and after that of any other that the whole sea hears of. */
+const APART = 100;
 
 export class HuntCalls {
   private readonly rules: HuntRules;
@@ -38,6 +45,7 @@ export class HuntCalls {
   private readonly given = new Map<Rota, string>();
   private waiting: Waiting[] = [];
   /** How full each meter is, and how often each deed was done. */
+  private readonly turns = new Map<string, number>();
   private readonly full = new Map<string, number>();
   private readonly done = new Map<string, number>();
   /** Milliseconds until which one rests after it was here. */
@@ -54,10 +62,18 @@ export class HuntCalls {
     this.keepsTime = keepsTime;
   }
 
+  /** Counts the visits of one that no clock brings. */
+  private turnOf({ id }: Hunt): number {
+    const turn = this.turns.get(id) ?? 0;
+    this.turns.set(id, turn + 1);
+    return turn;
+  }
+
   private queue(hunt: Hunt, now: number): void {
     if (this.waiting.some((one) => one.hunt === hunt)) return;
     const comes = now + this.rules.clock.notice * 1000;
-    this.waiting.push({ hunt, visit: this.name(), comes, until: Number.POSITIVE_INFINITY });
+    const until = Number.POSITIVE_INFINITY;
+    this.waiting.push({ hunt, visit: this.name(), comes, until, turn: this.turnOf(hunt) });
   }
 
   private isResting(hunt: Hunt, now: number): boolean {
@@ -69,6 +85,7 @@ export class HuntCalls {
     for (const hunt of this.rules.hunts) {
       const { begins } = hunt;
       if (begins.by !== 'meter' || hunt.area !== area || this.isHere(hunt)) continue;
+      if (this.isResting(hunt, now)) continue;
       const all = this.fished.get(hunt.id) ?? new Map<string, number[]>();
       this.fished.set(hunt.id, all);
       const own = (all.get(player) ?? []).filter((at) => now - at < COUNTED * 1000);
@@ -123,13 +140,21 @@ export class HuntCalls {
     return true;
   }
 
-  /** Development: one comes at once, whatever brings it. */
-  force(id: string, now: number, within = 0): boolean {
+  /** Development: one comes at once, whatever brings it. `odd-guest 2` is its visit of that number. */
+  force(what: string, now: number, within = 0): boolean {
+    const [id, turn] = what.split(' ');
     const hunt = this.rules.hunts.find((one) => one.id === id);
     if (!hunt) return false;
     this.waiting = this.waiting.filter((one) => one.hunt !== hunt);
     const comes = now + within * 1000;
-    this.waiting.push({ hunt, visit: this.name(), comes, until: Number.POSITIVE_INFINITY });
+    this.waiting.push({
+      hunt,
+      visit: this.name(),
+      comes,
+      until: Number.POSITIVE_INFINITY,
+      turn: turn === undefined ? this.turnOf(hunt) : Math.max(0, Math.floor(Number(turn)) || 0),
+      isForced: true,
+    });
     return true;
   }
 
@@ -143,6 +168,9 @@ export class HuntCalls {
     this.here.delete(hunt);
     const { begins } = hunt;
     if (begins.by === 'meter' && !won) this.full.set(hunt.id, 1 / 3);
+    if (begins.by === 'meter' && begins.rest) {
+      this.rests.set(hunt.id, now + begins.rest * 60_000);
+    }
     if (begins.by === 'weather' || begins.by === 'call') {
       this.rests.set(hunt.id, now + begins.rest * 60_000);
     }
@@ -161,27 +189,41 @@ export class HuntCalls {
       if (hunt) {
         // With less than half of it left there is nothing in it for anybody.
         const until = turn.comes + hunt.stays * 500;
-        if (now < until) this.waiting.push({ hunt, visit: turn.visit, comes: turn.comes, until });
+        const { visit, comes, round } = turn;
+        if (now < until) this.waiting.push({ hunt, visit, comes, until, turn: round });
       }
     }
     this.waiting = this.waiting.filter(({ until }) => now < until);
     const out: Due[] = [];
     for (const one of [...this.waiting]) {
       if (this.here.has(one.hunt) || !free(one.hunt)) continue;
+      const isOfClock = Number.isFinite(one.until);
+      if (!isOfClock && !one.isForced && !one.hunt.tells && !this.isQuiet(now)) continue;
       this.waiting.splice(this.waiting.indexOf(one), 1);
       this.here.add(one.hunt);
       // One that had to wait still has its news before it.
       const { notice } = this.rules.clock;
-      const comes = Number.isFinite(one.until)
+      const comes = isOfClock
         ? (one.comes - now) / 1000
         : Math.max(0, Math.min(notice, (one.comes - now) / 1000));
-      out.push({ hunt: one.hunt, visit: one.visit, comes });
+      out.push({ hunt: one.hunt, visit: one.visit, comes, turn: one.turn });
     }
     return out;
   }
 
+  /** No rota has just had its news, or is about to: the whole sea is not told of two at once. */
+  private isQuiet(now: number): boolean {
+    if (!this.keepsTime) return true;
+    return ROTAS.every((rota) =>
+      [0, 1].every((after) => {
+        const turn = turnAt(this.rules, now, after, rota);
+        return !turn || Math.abs(turn.told - now) >= APART * 1000;
+      }),
+    );
+  }
+
   /** What the notice board says of those to come: the next of the clock, the meters, and the weathers. */
-  sightings(now: number, where: (hunt: Hunt) => string, count: number): Sighting[] {
+  sightings(now: number, where: (hunt: Hunt, turn: number) => string, count: number): Sighting[] {
     const turns = (this.keepsTime ? ROTAS : []).flatMap((rota) =>
       Array.from({ length: count + 1 }, (_, after) => turnAt(this.rules, now, after, rota)),
     );
@@ -189,7 +231,7 @@ export class HuntCalls {
       .flatMap((turn) => {
         const hunt = this.rules.hunts.find(({ id }) => id === turn?.hunt);
         if (!turn || !hunt || now > turn.comes + hunt.stays * 1000) return [];
-        return [{ where: where(hunt), within: Math.round((turn.comes - now) / 1000) }];
+        return [{ where: where(hunt, turn.round), within: Math.round((turn.comes - now) / 1000) }];
       })
       .sort((a, b) => a.within - b.within)
       .slice(0, count);
@@ -197,10 +239,11 @@ export class HuntCalls {
       const { begins } = hunt;
       if (this.isHere(hunt)) continue;
       if (begins.by === 'meter') {
+        if (this.isResting(hunt, now)) continue;
         const full = Math.round((this.full.get(hunt.id) ?? 0) * 100) / 100;
-        list.push({ where: where(hunt), full });
+        list.push({ where: where(hunt, 0), full });
       } else if (begins.by === 'weather' && !this.isResting(hunt, now)) {
-        list.push({ where: where(hunt), weather: begins.weather });
+        list.push({ where: where(hunt, 0), weather: begins.weather });
       }
     }
     return list;

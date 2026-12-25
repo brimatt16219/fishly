@@ -1,6 +1,6 @@
 import { Entry, show } from './entry.ts';
 import { GREAT_PAGE } from './hunts.ts';
-import type { Hunt } from './huntTypes.ts';
+import type { GuestStop, Hunt } from './huntTypes.ts';
 import type { Content } from './types.ts';
 
 /** The page of the great fish, whose waters are the hunts. */
@@ -10,7 +10,7 @@ const LONGEST_NEWS = 110;
 const LONGEST_NOTE = 130;
 const LONGEST_LABEL = 14;
 /** The rules for the form `each`: everybody hooks one of their own, on the usual reel. */
-const FOR_EACH = ['lanterns', 'windows', 'candle'];
+const FOR_EACH = ['lanterns', 'windows', 'candle', 'guest'];
 /** What no news, page or title calls anything: there is always more to come. */
 const NOT_SAID = /final|last boss|the end\b/i;
 
@@ -91,7 +91,27 @@ export function checkHunts(content: Content, problems: string[]): void {
 function checkWay({ way, stays, begins, thing, form }: Hunt, entry: Entry, free: number): void {
   if (way.corners.length === 0) entry.fail('its way has no corner.');
   if (way.corners.length === 1 && way.speed !== 0) entry.fail('it moves, but has nowhere to go.');
-  if (way.corners.length > 1) entry.range('way.speed', way.speed, 0.2, 4);
+  // The guest does not swim from isle to isle while anybody looks.
+  if (way.corners.length > 1 && thing.kind !== 'guest') {
+    entry.range('way.speed', way.speed, 0.2, 4);
+  }
+  if (way.heights && way.heights.length !== way.corners.length) {
+    entry.fail('it does not have a height for each of its stops.');
+  }
+  if (begins.by === 'meter') {
+    entry.whole('begins.catches', begins.catches, 20, 200);
+    entry.whole('begins.eachMore', begins.eachMore, 5, begins.catches);
+  }
+  if (thing.kind === 'lamps') {
+    if (!way.stops || thing.lamps.length !== way.corners.length) {
+      entry.fail('it does not have a place to lie at for each lamp.');
+    }
+  }
+  if (thing.kind === 'climbs' && (!way.stops || way.corners.length < 2)) {
+    entry.fail('it has nowhere to climb to.');
+  }
+  if (thing.kind === 'guest') checkStops(thing.stops, way, entry);
+  if (thing.kind === 'lure') entry.range('thing.gapes', thing.gapes, 15, stays / 4);
   entry.whole('stays', stays, 60, 900);
   if (begins.by === 'clock' && stays > free) {
     entry.fail(`it stays ${stays} s, but the next of the clock comes after ${free} s.`);
@@ -124,6 +144,20 @@ function checkWay({ way, stays, begins, thing, form }: Hunt, entry: Entry, free:
   }
   if (thing.kind === 'meetings' && thing.hums.slack * 2 >= thing.hums.every) {
     entry.fail('any moment is the right one to answer its hum.');
+  }
+}
+
+function checkStops(stops: readonly GuestStop[], way: Hunt['way'], entry: Entry): void {
+  const count = stops.reduce((sum, { spots }) => sum + spots.length, 0);
+  if (!way.stops || way.speed !== 0 || count !== way.corners.length) {
+    entry.fail('its way is not made of the spots of its stops.');
+  }
+  for (const { as, spots, where, news, near } of stops) {
+    const needs = as === 'mirror' ? 2 : as === 'hops' ? 3 : 1;
+    if (spots.length !== needs) entry.fail(`${as} needs ${needs} spots.`);
+    entry.text('stops.where', where, 28);
+    entry.text('stops.news', news, LONGEST_NEWS);
+    entry.text('stops.near', near, LONGEST_NOTE);
   }
 }
 
