@@ -109,6 +109,8 @@ describe('gear on the page', () => {
       'Let go, and the bar stands still for 0.6 s before it falls',
       'Turns 5% of plain fish Overcast, wherever you fish',
       'In wind, rain and storm fish swim to you for 2 s at first',
+      'Turns 5% of plain fish Bellcast, wherever you fish',
+      '12% of catches come up twice, the same fish again',
       'Fish come heavier',
       'Giants 50% more often',
       'Luck +30 in the sun',

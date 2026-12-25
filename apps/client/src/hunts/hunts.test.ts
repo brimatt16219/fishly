@@ -96,6 +96,15 @@ describe('the work of the hunts of the large places', () => {
     expect(ruleWords(held, false, false)).toBe('It leans. The ropes hold.');
   });
 
+  it('is beside the robes until eight steps have gone well, and tells how many have', () => {
+    const beside = at('empty-robes', { mood: 'marches', away: 3 });
+    expect(hasRuleWork(beside)).toBe(true);
+    expect(hasRuleWork({ ...beside, away: 9 })).toBe(false);
+    expect(hasRuleWork({ ...beside, worked: 8 })).toBe(false);
+    expect(ruleWords({ ...beside, worked: 3 }, true, false)).toContain('3 of 8');
+    expect(ruleWords({ ...beside, worked: 8 }, false, false)).toContain('A hood turns to you');
+  });
+
   it('is once a mouthful by the mouth, and at the house once in a while', () => {
     expect(hasRuleWork(at('long-drink', { mood: 'drinks' }))).toBe(true);
     expect(hasRuleWork(at('long-drink', { mood: 'drinks', sinceWork: 2 }))).toBe(false);

@@ -7746,14 +7746,18 @@ async function start(): Promise<void> {
         : (ember.use(player.position.x, player.position.z) ??
           frost?.use(player.position.x, player.position.z, facing) ??
           swelter?.use(player.position.x, player.position.z) ??
-          bossShow?.ray.use(player.position.x, player.position.z) ??
-          bossShow?.crab.use(player.position.x, player.position.z) ??
           storm?.use(player.position.x, player.position.z) ??
           jar?.use(player.position.x, player.position.z) ??
           temple?.use(player.position.x, player.position.z));
     }
     // At sea, what there is to do for a great fish comes before a boat or a net.
     const huntHere = hunts?.use();
+    // What there is to do in a fight: the forks on the wall, the ropes and stands of the Nave.
+    const fightHere =
+      panelOpen || bossShow?.isHeld
+        ? undefined
+        : (bossShow?.ray.use(player.position.x, player.position.z) ??
+          bossShow?.crab.use(player.position.x, player.position.z));
     const usable =
       island !== undefined &&
       !birds.isAiming &&
@@ -7787,7 +7791,7 @@ async function start(): Promise<void> {
     const elsewhere =
       usable && !inHall
         ? [trapDesk.netUse(), boatHere, trapsHere, midwayHere, emberHere, huntHere]
-        : [];
+        : [fightHere];
     const petHere = usable
       ? petShow.use(
           { at: player.position, facing, aboard: crew.aboard?.ownerId ?? '' },
