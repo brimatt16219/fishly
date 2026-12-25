@@ -4595,9 +4595,19 @@ async function start(): Promise<void> {
     { label: 'Change clothes', places: wardrobes, use: openWardrobe },
     {
       label: 'Sell fish',
-      places: SHOPS.merchants.filter(({ x }) => x !== MARKET.buyer.x),
+      places: SHOPS.merchants.filter(({ x, person }) => x !== MARKET.buyer.x && !person),
       use: () => openBag('merchant'),
     },
+    ...SHOPS.merchants.flatMap(({ person, ...place }) =>
+      person
+        ? {
+            label: 'Sell fish',
+            places: [place],
+            use: () => openBag('merchant'),
+            also: talkToKeeper(person),
+          }
+        : [],
+    ),
     {
       label: 'Sell fish',
       places: [{ ...MARKET.buyer, area: 'lanternquay' as const }],

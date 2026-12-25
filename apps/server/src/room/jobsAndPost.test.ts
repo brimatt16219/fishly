@@ -97,6 +97,39 @@ describe('a board of jobs', () => {
     await page.leave();
   });
 
+  it('says what it takes to go below the Sunken Choir, and counts a song that one was there for', async () => {
+    const choir = TOWNS.find(({ id }) => id === 'sunken-choir');
+    if (!choir) throw new Error('No Choir');
+    await game.player('jobs-player-choir', 'Reed', { xp: 60_000_000 });
+    const page = await game.join('jobs-player-choir');
+    const hung = [
+      job({ town: choir.id, slot: 0, tag: 'ch-song', about: '' }),
+      job({ town: choir.id, slot: 1, tag: 'ch-lamp', about: '' }),
+    ];
+    const { boards } = (page.server as unknown as { jobs: { boards: Map<string, object> } }).jobs;
+    const before = boards.get(choir.id);
+    boards.set(choir.id, { day: today(), jobs: hung });
+    page.stand(choir.board.x, choir.board.z + 1);
+    const look = { type: 'look', at: choir.id };
+    const lacks = async () =>
+      (await page.ask<Board>(ROOM.jobs, look, 'board')).jobs.map((one) => one.lacks?.lacks);
+    const take = (slot: number) => ({ type: 'take', at: choir.id, day: today(), slot });
+    expect(await lacks()).toEqual(['suit', 'brass']);
+    expect(await page.ask(ROOM.jobs, take(0), 'refused')).toMatchObject({ problem: 'lacks' });
+
+    const bag = page.seat.bag as unknown as { ownsMade: (kind: string, id: string) => boolean };
+    bag.ownsMade = (kind, id) => kind === 'key' && id === 'canvas-suit';
+    expect(await lacks()).toEqual([undefined, 'brass']);
+    page.room.send(ROOM.jobs, take(0));
+    await until(() => mine(page)?.jobs.length === 1, 'the song in hand');
+    const { quest } = page.server as unknown as { quest: (seat: object, event: object) => void };
+    quest.call(page.server, page.seat, { type: 'songChanged', room: 'choir-nave' });
+    await until(() => mine(page)?.jobs[0]?.count === 1, 'the song to count');
+    if (before) boards.set(choir.id, before);
+    else boards.delete(choir.id);
+    await page.leave();
+  });
+
   it('pays once, at any board, for fish handed over and for parcels at the right one', async () => {
     const id = await game.player('jobs-player-c', 'Cedar', { xp: ENOUGH_XP });
     const { db } = game.database;

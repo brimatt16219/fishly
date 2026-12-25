@@ -1964,8 +1964,8 @@ export interface RodShop extends Place {
 
 /** Selling fish and buying rods and other gear. */
 export interface ShopRules {
-  /** Where fish are sold. Every merchant pays the same. */
-  merchants: readonly Place[];
+  /** Where fish are sold. Every merchant pays the same. `person` is talked to over the counter. */
+  merchants: readonly (Place & { person?: string })[];
   /** Where rods are bought, with bait, bobbers and, at some, bags. */
   rodShops: readonly RodShop[];
   /** Where bait is bought and nothing else. */

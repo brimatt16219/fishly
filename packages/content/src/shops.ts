@@ -19,7 +19,12 @@ export const SHOPS: ShopRules = {
   merchants: [
     { area: 'lanternquay', x: 5.6, z: 2.9, reach: 2.5 },
     // Drusilla Keel's scales in the Dry Dock of the Sunken Choir.
-    { area: 'lanternquay', ...inRoom('choir-dock', KEEL.x, KEEL.z + 1.6), reach: 2 },
+    {
+      area: 'lanternquay',
+      ...inRoom('choir-dock', KEEL.x, KEEL.z + 1.6),
+      reach: 2,
+      person: 'keel',
+    },
     // Under Magnus Squall's awning in Lee Harbour. One hears it from the quay.
     { area: 'lanternquay', ...onCrown(6.8, 140), reach: 2 },
     // Out at sea, at the counter of the hut on Pedlar's Stack.
