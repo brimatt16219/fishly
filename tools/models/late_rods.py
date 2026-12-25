@@ -116,7 +116,7 @@ def two_waters(m, v):
     # Two small wheels, one to a line.
     grip(m, "clothTeal", 0.062)
     reel(m, "poolDeep", "poolMint", 0.09, 0.2)
-    reel(m, "emberDeep", "coralYellow", 0.09, 0.44)
+    reel(m, "coralOrange", "coralYellow", 0.09, 0.44)
 
 
 @rod("whole-chord-rod")
@@ -139,8 +139,8 @@ def whole_chord(m, v):
 def any_old(m, v):
     """Pale peeled wood with a hoop in the middle of it, and nothing in the hoop yet."""
     shaft(m, 0.064, 0.044, ["birchBark", "ivoryLight", "birchBark"], pieces=6, sides=5)
-    crescent(m, 1.0, 0.24, 0.24, "ivoryLight", 0.1, 0.24, 176, 12, 270)
-    crescent(m, 1.0, 0.24, 0.27, "birchBark", 0.06, 0.12, 176, 12, 270)
+    crescent(m, 1.0, 0.24, 0.24, "ivoryLight", 0.1, 0.24, 176, 11, 270)
+    crescent(m, 1.0, 0.24, 0.27, "birchBark", 0.06, 0.12, 176, 10, 270)
     # A gleam that hangs there: it might be anything.
     star(m, 1.0, 0.24, 4, 0.13, 0.05, "moonWhite", 0.07).use("flame")
     for z in (0.56, 1.42):

@@ -122428,6 +122428,258 @@
      ]
     }
    ]
+  },
+  {
+   "name": "same-old-stick-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "same-old-stick-rod__0",
+     "triangles": 336,
+     "min": [
+      -0.082,
+      -0.192,
+      -0.262
+     ],
+     "max": [
+      0.082,
+      0.53,
+      1.903
+     ],
+     "lights": [],
+     "feet": [
+      -0.082,
+      -0.262,
+      0.082,
+      1.903
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pinhook-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "pinhook-rod__0",
+     "triangles": 512,
+     "min": [
+      -0.134,
+      -0.3,
+      -0.365
+     ],
+     "max": [
+      0.134,
+      0.258,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.134,
+      -0.365,
+      0.134,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "magpie-shelf-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "magpie-shelf-rod__0",
+     "triangles": 464,
+     "min": [
+      -0.11,
+      -0.227,
+      -0.28
+     ],
+     "max": [
+      0.11,
+      0.518,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.11,
+      -0.28,
+      0.11,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "errand-pole-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "errand-pole-rod__0",
+     "triangles": 398,
+     "min": [
+      -0.125,
+      -0.365,
+      -0.28
+     ],
+     "max": [
+      0.125,
+      0.33,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.125,
+      -0.28,
+      0.125,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "good-company-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "good-company-rod__0",
+     "triangles": 484,
+     "min": [
+      -0.085,
+      -0.283,
+      -0.28
+     ],
+     "max": [
+      0.085,
+      0.5,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.085,
+      -0.28,
+      0.085,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "two-waters-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "two-waters-rod__0",
+     "triangles": 368,
+     "min": [
+      -0.085,
+      -0.39,
+      -0.28
+     ],
+     "max": [
+      0.085,
+      0.37,
+      1.908
+     ],
+     "lights": [],
+     "feet": [
+      -0.085,
+      -0.28,
+      0.085,
+      1.908
+     ]
+    }
+   ]
+  },
+  {
+   "name": "whole-chord-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "whole-chord-rod__0",
+     "triangles": 428,
+     "min": [
+      -0.085,
+      -0.227,
+      -0.351
+     ],
+     "max": [
+      0.085,
+      0.52,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.085,
+      -0.351,
+      0.085,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "any-old-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "any-old-rod__0",
+     "triangles": 568,
+     "min": [
+      -0.085,
+      -0.227,
+      -0.28
+     ],
+     "max": [
+      0.085,
+      0.51,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.085,
+      -0.28,
+      0.085,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bare-hook-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "bare-hook-rod__0",
+     "triangles": 392,
+     "min": [
+      -0.045,
+      -0.348,
+      -0.13
+     ],
+     "max": [
+      0.045,
+      0.13,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.045,
+      -0.13,
+      0.045,
+      1.9
+     ]
+    }
+   ]
   }
  ]
 }
