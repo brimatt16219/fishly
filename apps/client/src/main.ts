@@ -6602,6 +6602,9 @@ async function start(): Promise<void> {
     ) {
       // Where a great fish can be held, the line is thrown at it.
       pressWasGreat = true;
+    } else if (loop.stage === 'idle' && character.action === 'reeling' && !actionWasHeld) {
+      // A line that was on a great fish is still coming in: no cast can leave the rod yet.
+      pressWasGreat = actionHeld;
     } else if (actionHeld && !actionWasHeld) {
       const { x, z } = player.position;
       if (loop.stage === 'idle' && skyglass?.near) skyglass.shadows.begin(x, z, facing);
