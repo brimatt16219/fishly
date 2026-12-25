@@ -72,7 +72,10 @@ function doing(task: QuestTask): QuestEvent[] {
         { type: 'poured', water: task.water },
       ];
     case 'storm':
-      return Array.from({ length: task.count }, () => ({ type: 'storm' as const, what: task.what }));
+      return Array.from({ length: task.count }, () => ({
+        type: 'storm' as const,
+        what: task.what,
+      }));
     case 'gather':
       return task.parts.flatMap((part) => doing(part.task));
     default:

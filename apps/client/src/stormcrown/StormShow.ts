@@ -334,11 +334,13 @@ export class StormShow {
     what: StormDeed,
     from: { x: number; z: number },
   ): { x: number; z: number; reach: number } | undefined {
-    const { bell, basins, reach, near, trees } = this.rules;
+    const { bell, basins, reach, near, trees, splinters } = this.rules;
     if (what === 'toll') return bell;
     if (what === 'glass') {
-      const found = this.splinterNow();
-      return found && { ...found, reach };
+      // Before a strike, to where its splinter will fall.
+      const next = this.next();
+      const spot = this.splinterNow() ?? (next && splinterOf(this.rules, next)) ?? splinters[0];
+      return spot && { ...spot, reach };
     }
     if (what === 'struck') {
       const next = this.nextTree() ?? trees[0];
@@ -352,10 +354,16 @@ export class StormShow {
   }
 
   /** The tree that lightning goes to next. */
-  private nextTree() {
+  /** The storm as it is after the next strike, as far as trees and splinters go. */
+  private next(): StormNow | undefined {
     const { now, rules } = this;
     const sets = Math.round(24 / rules.clock.every);
-    return now && treeOf(rules, { ...now, strike: (now.strike + 1) % sets });
+    return now && { ...now, strike: (now.strike + 1) % sets };
+  }
+
+  private nextTree() {
+    const next = this.next();
+    return next && treeOf(this.rules, next);
   }
 
   update(frame: StormFrame): void {

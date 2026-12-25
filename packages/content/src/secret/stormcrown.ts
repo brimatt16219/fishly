@@ -13,13 +13,13 @@ export const STORMCROWN_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['lee-water'],
     share: 1.2,
     prefers: { bait: ['lugworm'] },
-    fight: { behaviours: ['sulker', 'drifter'], tempo: 0.5, stamina: 0.45 },
+    fight: { behaviours: ['sulker', 'drifter'], tempo: 0.42, stamina: 0.45 },
   },
   'tin-herring': {
     habitats: ['lee-water', 'wild-sea'],
     share: 1,
     prefers: { bait: ['shore-shrimp'] },
-    fight: { behaviours: ['darter', 'leaper'], tempo: 0.6, stamina: 0.35 },
+    fight: { behaviours: ['darter', 'leaper'], tempo: 0.5, stamina: 0.3 },
   },
   'bollard-blenny': {
     habitats: ['lee-water'],
@@ -31,7 +31,7 @@ export const STORMCROWN_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['lee-water', 'eye-water'],
     share: 1,
     prefers: { weather: ['rain', 'storm'], bait: ['lugworm'] },
-    fight: { behaviours: ['darter', 'circler'], tempo: 0.6, stamina: 0.5 },
+    fight: { behaviours: ['darter', 'circler'], tempo: 0.48, stamina: 0.4 },
   },
   'anchor-crab': {
     habitats: ['lee-water', 'eye-water'],
@@ -51,7 +51,7 @@ export const STORMCROWN_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['wild-sea'],
     share: 1,
     prefers: { time: ['night', 'dusk'], bait: ['glow-grub'] },
-    fight: { behaviours: ['darter', 'feinter'], tempo: 0.66, stamina: 0.5 },
+    fight: { behaviours: ['darter', 'feinter'], tempo: 0.54, stamina: 0.42 },
   },
   'flag-shark': {
     habitats: ['wild-sea'],
@@ -71,7 +71,7 @@ export const STORMCROWN_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['slate-basin', 'seventh-basin', 'bright-basin', 'great-basin'],
     share: 1.2,
     prefers: { bait: ['shore-shrimp'] },
-    fight: { behaviours: ['darter', 'sulker'], tempo: 0.55, stamina: 0.35 },
+    fight: { behaviours: ['darter', 'sulker'], tempo: 0.42, stamina: 0.3 },
   },
   'landing-loach': {
     habitats: ['slate-basin', 'seventh-basin'],
@@ -89,7 +89,7 @@ export const STORMCROWN_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['slate-basin', 'seventh-basin'],
     share: 1,
     prefers: { time: ['dusk', 'night'], bait: ['eel-strip'] },
-    fight: { behaviours: ['feinter', 'sulker'], tempo: 0.6, stamina: 0.6 },
+    fight: { behaviours: ['feinter', 'sulker'], tempo: 0.5, stamina: 0.55 },
   },
   'foam-maned-jack': {
     habitats: ['seventh-basin', 'bright-basin', 'great-basin'],
@@ -115,13 +115,13 @@ export const STORMCROWN_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['glass-pool', 'woken-pool'],
     share: 1,
     prefers: { bait: ['lugworm'] },
-    fight: { behaviours: ['sulker', 'darter'], tempo: 0.5, stamina: 0.45 },
+    fight: { behaviours: ['sulker', 'darter'], tempo: 0.36, stamina: 0.4 },
   },
   'windowpane-eel': {
     habitats: ['glass-pool', 'woken-pool'],
     share: 1,
     prefers: { time: ['day', 'dawn'], bait: ['glow-grub'] },
-    fight: { behaviours: ['feinter', 'drifter'], tempo: 0.6, stamina: 0.55 },
+    fight: { behaviours: ['feinter', 'drifter'], tempo: 0.54, stamina: 0.5 },
   },
   'crackle-ray': {
     habitats: ['woken-pool'],

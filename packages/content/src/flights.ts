@@ -85,12 +85,12 @@ export const FLIGHTS: readonly Flight[] = [
   {
     place: 'stormcrown-isles',
     line: 'It has not stopped spinning',
-    seconds: 7,
+    seconds: 6,
     sound: 'crownRings',
     stops: [
       [-100, 6, 96],
       [-150, 10, 2],
-      [-112, 14, -100],
+      [-112, 12, -100],
       [0, 4, -24],
     ],
   },

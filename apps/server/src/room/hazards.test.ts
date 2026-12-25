@@ -119,7 +119,8 @@ describe('somebody without the gear', () => {
     stand(page, ROOM_AT);
     await until(() => page.count(ROOM.hazard, 'out') === 1, 'the end of it');
     expect(isAtShrine(page)).toBe(true);
-    expect(Math.hypot(page.seat.placed.x - 992, page.seat.placed.z - 255)).toBeLessThan(5);
+    const by = at(-14, 87);
+    expect(Math.hypot(page.seat.placed.x - by.x, page.seat.placed.z - by.z)).toBeLessThan(5);
   });
 
   it('wakes beside others who were knocked out with them, not in them', async () => {

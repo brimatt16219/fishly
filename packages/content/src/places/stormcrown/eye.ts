@@ -47,6 +47,8 @@ export const GATE: PlacePart = {
   afloat: [
     ['buoy', 120, 0, 34],
     ['buoy', 122, 0, 12],
+    ['buoy', 146, 0, 42],
+    ['buoy', 148, 0, 14],
   ],
   blocking: STORM_BLOCKING,
 };
@@ -57,5 +59,13 @@ export const GATE_NORTH: PlacePart = {
   things: pointsIn(NORTH),
   land: {},
   waters: [],
+  // The buoys lead on along the points, and a boat has come loose from somebody.
+  afloat: [
+    ['buoy', 124, 0, -40],
+    ['buoy', 120, 0, -62],
+    ['buoy', 148, 0, -44],
+    ['buoy', 146, 0, -70],
+    ['rowboat', 134, 0, -56, 70, 0],
+  ],
   blocking: STORM_BLOCKING,
 };

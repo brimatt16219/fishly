@@ -27,7 +27,11 @@ describe('the clock of the seventh wave', () => {
   it('goes round in whole sets, over midnight too', () => {
     expect(sets * clock.every).toBeCloseTo(24, 9);
     for (let set = 0; set < sets; set++) {
-      expect(stormAt(STORM, set * clock.every + 0.001)).toMatchObject({ set, count: 0, full: true });
+      expect(stormAt(STORM, set * clock.every + 0.001)).toMatchObject({
+        set,
+        count: 0,
+        full: true,
+      });
       expect(stormAt(STORM, (set + 1) * clock.every - 0.001)).toMatchObject({
         set,
         count: clock.count - 1,

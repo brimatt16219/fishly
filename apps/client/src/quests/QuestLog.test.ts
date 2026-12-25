@@ -94,6 +94,7 @@ function page(kept: string | null = null, changes: Partial<QuestLogOptions> = {}
     standing: () => player,
     kept: { read: () => kept, write: (quest) => written.push(quest) },
     now: () => clock.here,
+    stormSpot: () => ({ x: 1000, z: 350, reach: 2 }),
     ...changes,
   });
   const tell = (quests: QuestRecord[], requests: RequestView[] = []) =>

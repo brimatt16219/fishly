@@ -248,17 +248,17 @@ How it is built:
 
 Taken 2026-12-24 on the development desktop at 1280 by 800, ten seconds at each spot, counted between the pictures the browser shows. Both hold the screen's 60 a second at every quality; the last column is the time that 95 of 100 frames stay under.
 
-| Spot                          | Quality | Average | Middle  | 95 of 100 |
-| ----------------------------- | ------- | ------- | ------- | --------- |
-| Terraces, basins full         | low     | 16.8 ms | 16.7 ms | 23.5 ms   |
-| Swelter in rain               | low     | 16.7 ms | 16.7 ms | 22.1 ms   |
-| Lee Harbour                   | medium  | 16.7 ms | 16.7 ms | 17.9 ms   |
-| Terraces, basins full         | medium  | 16.7 ms | 16.7 ms | 19.7 ms   |
-| Terraces in storm             | medium  | 16.7 ms | 16.7 ms | 22.4 ms   |
-| Swelter                       | medium  | 16.8 ms | 16.7 ms | 19.1 ms   |
-| Swelter in rain               | medium  | 16.7 ms | 16.7 ms | 21.6 ms   |
-| Terraces in storm             | high    | 16.8 ms | 16.7 ms | 24.0 ms   |
-| Swelter in rain               | high    | 16.7 ms | 16.7 ms | 20.9 ms   |
+| Spot                  | Quality | Average | Middle  | 95 of 100 |
+| --------------------- | ------- | ------- | ------- | --------- |
+| Terraces, basins full | low     | 16.8 ms | 16.7 ms | 23.5 ms   |
+| Swelter in rain       | low     | 16.7 ms | 16.7 ms | 22.1 ms   |
+| Lee Harbour           | medium  | 16.7 ms | 16.7 ms | 17.9 ms   |
+| Terraces, basins full | medium  | 16.7 ms | 16.7 ms | 19.7 ms   |
+| Terraces in storm     | medium  | 16.7 ms | 16.7 ms | 22.4 ms   |
+| Swelter               | medium  | 16.8 ms | 16.7 ms | 19.1 ms   |
+| Swelter in rain       | medium  | 16.7 ms | 16.7 ms | 21.6 ms   |
+| Terraces in storm     | high    | 16.8 ms | 16.7 ms | 24.0 ms   |
+| Swelter in rain       | high    | 16.7 ms | 16.7 ms | 20.9 ms   |
 
 No phone has been measured there.
 

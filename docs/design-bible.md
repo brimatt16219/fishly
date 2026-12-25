@@ -2749,19 +2749,19 @@ One who plays 2 hours a day. Coins are for each hour in the game:
 
 When each has the main rods, by level and hour:
 
-| Rod          | Coins     | Fisher        | Collector     |
-| ------------ | --------- | ------------- | ------------- |
-| Quayside     | 500       | 4, in 0.3 h   | 4, in 0.3 h   |
-| Lamplighter  | 2,500     | 8, in 1.1 h   | 11, in 1.6 h  |
-| Stairwright  | 10,000    | 17, in 3.2 h  | 23, in 4.8 h  |
-| Reefheart    | 30,000    | 30, in 7.2 h  | 38, in 9.4 h  |
-| Ferrypole    | 75,000    | 44, in 12 h   | 65, in 22 h   |
-| Moonrake     | 200,000   | 69, in 23 h   | 98, in 48 h   |
-| Cradlerail   | 400,000   | 88, in 34 h   | 133, in 91 h  |
-| Hundredheat  | 800,000   | 112, in 54 h  | 157, in 122 h |
-| Slowfrost    | 1,600,000 | 143, in 77 h  | 203, in 170 h |
-| Crown Prong  | 3,500,000 | 182, in 135 h | 244, in 226 h |
-| The Choir's  | 7,000,000 | 240, in 210 h | 297, in 303 h |
+| Rod         | Coins     | Fisher        | Collector     |
+| ----------- | --------- | ------------- | ------------- |
+| Quayside    | 500       | 4, in 0.3 h   | 4, in 0.3 h   |
+| Lamplighter | 2,500     | 8, in 1.1 h   | 11, in 1.6 h  |
+| Stairwright | 10,000    | 17, in 3.2 h  | 23, in 4.8 h  |
+| Reefheart   | 30,000    | 30, in 7.2 h  | 38, in 9.4 h  |
+| Ferrypole   | 75,000    | 44, in 12 h   | 65, in 22 h   |
+| Moonrake    | 200,000   | 69, in 23 h   | 98, in 48 h   |
+| Cradlerail  | 400,000   | 88, in 34 h   | 133, in 91 h  |
+| Hundredheat | 800,000   | 112, in 54 h  | 157, in 122 h |
+| Slowfrost   | 1,600,000 | 143, in 77 h  | 203, in 170 h |
+| Crown Prong | 3,500,000 | 182, in 135 h | 244, in 226 h |
+| The Choir's | 7,000,000 | 240, in 210 h | 297, in 303 h |
 
 **Whether the levels on rods hold anybody up (task 5.84).** The level each kind of player is at when they first have the coins for a main rod, and its half of a page where it asks for one:
 
