@@ -11,6 +11,7 @@ import {
   type HallStore,
   type HuntRecord,
   type PetKept,
+  type PieceView,
   type Planted,
   type QuestRecord,
   type Rate,
@@ -63,6 +64,7 @@ import {
   beds,
   blocks,
   bossRecords,
+  furniture,
   guestStickers,
   halls,
   huntRecords,
@@ -261,6 +263,8 @@ export interface SavedHall {
   decor: string[];
   /** What the signs of their guild trophies say. */
   trophies: TrophyView[];
+  /** Their furniture. A guild's hall has none. */
+  pieces?: PieceView[];
   fish: { tankId: string; fish: SavedFish }[];
   /** Whether visitors may come in. */
   open: boolean;
@@ -482,6 +486,11 @@ export class PlayerStore {
       })
       .from(tanks)
       .where(eq(tanks.playerId, playerId));
+    const pieces = await this.db
+      .select()
+      .from(furniture)
+      .where(eq(furniture.playerId, playerId))
+      .orderBy(asc(furniture.createdAt), asc(furniture.id));
     const [hall] = await this.db.select().from(halls).where(eq(halls.playerId, playerId));
     const guests = await this.db
       .select({
@@ -630,6 +639,12 @@ export class PlayerStore {
         tanks: hallTanks,
         habitats: ownedOf('habitat'),
         decor: ownedOf('decor'),
+        pieces: pieces.map(({ id, kind, paint, x, z, turn }) => ({
+          id,
+          kind,
+          paint,
+          ...(x !== null && z !== null && turn !== null && { at: { x, z, turn } }),
+        })),
         trophies: won,
         fish: fish.flatMap(({ tankId, fish: held }) =>
           tankId === null ? [] : [{ tankId, fish: held }],
@@ -1443,6 +1458,24 @@ export class PlayerStore {
     });
   }
 
+  /** Buys a piece of furniture for the hall. It begins put away. */
+  async buyPiece(who: Who, { id, kind, paint }: PieceView, price: number): Promise<void> {
+    await this.change(who, async (tx, playerId) => {
+      await coinsChange(tx, playerId, -price, `bought furniture ${kind}`);
+      await tx.insert(furniture).values({ id, playerId, kind, paint });
+    });
+  }
+
+  /** Keeps where a piece stands and how it is painted. The room checks both. */
+  async setPiece(who: Who, { id, paint, at }: PieceView): Promise<void> {
+    await this.change(who, async (tx, playerId) => {
+      await tx
+        .update(furniture)
+        .set({ paint, x: at?.x ?? null, z: at?.z ?? null, turn: at?.turn ?? null })
+        .where(and(eq(furniture.playerId, playerId), eq(furniture.id, id)));
+    });
+  }
+
   /** Keeps a tank's habitat and what is set out in it. The room checks them. */
   async setTank(who: Who, { id, ...look }: SavedTank): Promise<void> {
     await this.change(who, async (tx, playerId) => {
@@ -1800,6 +1833,7 @@ async function landFish(
   by: 'rod' | 'trap' | 'net' | 'bird',
 ): Promise<void> {
   const onLine = by === 'rod';
+  const { counts = 1 } = fish;
   await tx.insert(items).values({
     id: itemId,
     playerId,
@@ -1818,7 +1852,7 @@ async function landFish(
     .values({
       playerId,
       fishId: fish.fishId,
-      catches: 1,
+      catches: counts,
       heaviestGrams: fish.grams,
       lineGrams: onLine ? fish.grams : 0,
       giant: fish.size === 'giant',
@@ -1831,7 +1865,7 @@ async function landFish(
     .onConflictDoUpdate({
       target: [speciesProgress.playerId, speciesProgress.fishId],
       set: {
-        catches: sql`${speciesProgress.catches} + 1`,
+        catches: sql`${speciesProgress.catches} + ${counts}::int`,
         heaviestGrams: sql`greatest(${speciesProgress.heaviestGrams}, ${fish.grams})`,
         ...(onLine && {
           lineGrams: sql`greatest(${speciesProgress.lineGrams}, ${fish.grams})`,
@@ -1850,7 +1884,8 @@ async function landFish(
     .returning({ catches: speciesProgress.catches });
   // A species new to the book, or at a new tier: the book stands higher on its board.
   const catches = record?.catches ?? 0;
-  if (catches === 1 || BOOK.mastery.includes(catches)) {
+  const reached = BOOK.mastery.some((tier) => tier > catches - counts && tier <= catches);
+  if (catches === counts || reached) {
     await standBook(tx, BOOK.mastery, playerId);
   }
   await tx

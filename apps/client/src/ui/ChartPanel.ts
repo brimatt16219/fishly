@@ -1,5 +1,6 @@
-import type { SeaPlace, SeaRules } from '@fishly/content';
-import { GameWindow, type Kept } from './GameWindow';
+import { MARK_PICTURES, type MarkPicture, type SeaPlace, type SeaRules } from '@fishly/content';
+import type { ChartMark } from '@fishly/shared';
+import { GameWindow, type Kept, spriteCanvas } from './GameWindow';
 import type { Sprite } from './pixelArt';
 import { metresAway } from './SeaMarks';
 import {
@@ -15,6 +16,7 @@ import {
   putSign,
   type Sign,
   type Spot,
+  signSprite,
   viewAt,
 } from './seaChart';
 
@@ -32,6 +34,16 @@ export interface ChartPanelOptions {
   /** The player's own boat out on the water, and where the followed quest leads, with what it asks for. */
   boat?: () => Spot | undefined;
   quest?: () => (Spot & { words: string }) | undefined;
+  /** Marks of the player's own, chosen from pictures. */
+  own?: OwnMarks;
+}
+
+export interface OwnMarks {
+  all: () => readonly (ChartMark | null)[];
+  /** How many there may be now, and the level at which there may be one more. */
+  open: () => { open: number; next: number | undefined };
+  put: (at: number, mark: ChartMark) => void;
+  take: (at: number) => void;
 }
 
 export interface Walker {
@@ -65,6 +77,8 @@ interface Mark {
   left?: boolean;
   /** Of two at one spot the higher is meant. */
   rank: number;
+  /** The place of a mark of the player's own among them. */
+  own?: number;
 }
 
 /**
@@ -79,6 +93,10 @@ export class ChartPanel extends GameWindow {
   private readonly canvas = document.createElement('canvas');
   private readonly label = document.createElement('p');
   private readonly spoken = document.createElement('ul');
+  /** The pictures to choose a mark from, over the chart while marks are being put. */
+  private readonly strip = document.createElement('div');
+  private readonly marker: HTMLButtonElement;
+  private marking: MarkPicture | undefined;
   private readonly nearer: HTMLButtonElement;
   private readonly wider: HTMLButtonElement;
   private visited: readonly string[] = [];
@@ -119,10 +137,26 @@ export class ChartPanel extends GameWindow {
     this.nearer.setAttribute('aria-label', 'Look closer');
     const own = this.button('Me', () => this.lookAt(this.player));
     own.setAttribute('aria-label', 'Go to where I am');
+    this.marker = this.button('Mark', () => {
+      this.marking = this.marking ? undefined : MARK_PICTURES[0];
+      this.drawStrip();
+    });
+    this.marker.setAttribute('aria-label', 'Put marks of my own');
+    this.strip.className = 'own-marks';
+    this.strip.hidden = true;
+    // A press on it is no press on the chart under it.
+    this.strip.addEventListener('pointerdown', (event) => event.stopPropagation());
+    map.append(this.strip);
     this.put({
       title: 'Sea chart',
       body: [map],
-      foot: [this.wider, this.nearer, own, this.closing()],
+      foot: [
+        this.wider,
+        this.nearer,
+        own,
+        ...(this.options.own ? [this.marker] : []),
+        this.closing(),
+      ],
     });
     this.takePointer();
   }
@@ -176,8 +210,17 @@ export class ChartPanel extends GameWindow {
     this.shown = '';
   }
 
+  /** The player's own marks have changed, or how many there may be. */
+  ownChanged(): void {
+    this.shown = '';
+    if (this.isOpen) this.drawStrip();
+    this.again();
+  }
+
   open(at: Standing): void {
     this.element.hidden = false;
+    this.marking = undefined;
+    this.drawStrip();
     this.player = at;
     this.named = undefined;
     this.shown = '';
@@ -242,7 +285,7 @@ export class ChartPanel extends GameWindow {
 
   /** Everything that can be pressed, in pixels of the view. */
   private marksNow(at: Standing): Mark[] {
-    const { sea, walker, rafts, visitors, strays, boat, quest } = this.options;
+    const { sea, walker, rafts, visitors, strays, boat, quest, own } = this.options;
     const { left, top, metres } = this.view;
     const mark = (spot: Spot, name: string, rank: number, more: Partial<Mark> = {}): Mark => {
       const on = onChart(sea, metres, spot);
@@ -272,12 +315,17 @@ export class ChartPanel extends GameWindow {
     for (const { name, sign, ...spot } of strays?.() ?? []) {
       marks.push(mark(spot, name, 2, { sign }));
     }
+    (own?.all() ?? []).forEach((one, i) => {
+      if (!one) return;
+      const name = `Your mark ${i + 1}: ${one.picture}`;
+      marks.push(mark(one, name, 3, { sign: `mark-${one.picture}`, own: i }));
+    });
     for (const spot of visitors?.() ?? []) {
       marks.push(mark(spot, 'Something great', 4, { sign: 'visitor' }));
     }
-    const own = boat?.();
-    if (own && Math.hypot(own.x - at.x, own.z - at.z) > ABOARD) {
-      marks.push(mark(own, 'Your boat', 5, { sign: 'boat' }));
+    const lying = boat?.();
+    if (lying && Math.hypot(lying.x - at.x, lying.z - at.z) > ABOARD) {
+      marks.push(mark(lying, 'Your boat', 5, { sign: 'boat' }));
     }
     if (this.dig) marks.push(mark(this.dig, 'Your map: dig here', 6, { sign: 'cross' }));
     const leads = quest?.();
@@ -371,6 +419,56 @@ export class ChartPanel extends GameWindow {
     );
   }
 
+  // ------------------------------------------------------------- marks of the player's own
+
+  private drawStrip(): void {
+    const { strip, marking } = this;
+    const { own } = this.options;
+    const { open = 0, next } = own?.open() ?? {};
+    this.marker.setAttribute('aria-pressed', String(marking !== undefined));
+    strip.hidden = marking === undefined;
+    if (!own || !marking) return;
+    const used = own.all().filter((one) => one !== null).length;
+    const more =
+      next === undefined ? '' : ` ${open === 0 ? 'The first' : 'One more'} at level ${next}.`;
+    const words = document.createElement('p');
+    words.setAttribute('role', 'status');
+    words.textContent =
+      open === 0
+        ? `No mark yet.${more}`
+        : used >= open
+          ? `All ${open} used. Press one to take it up.${more}`
+          : `Press the chart to put it. ${open - used} left.`;
+    const pictures = MARK_PICTURES.map((picture) => {
+      const button = this.button('', () => {
+        this.marking = picture;
+        this.drawStrip();
+      });
+      button.append(spriteCanvas(signSprite(`mark-${picture}`), CHART_COLORS, 2));
+      button.setAttribute('aria-label', `A ${picture}`);
+      button.setAttribute('aria-pressed', String(picture === marking));
+      button.disabled = open === 0;
+      return button;
+    });
+    const row = document.createElement('div');
+    row.append(...pictures);
+    strip.replaceChildren(words, row);
+  }
+
+  /** While marks are being put, a press takes up the one it is on, or puts one there. */
+  private pressMark(x: number, z: number, on: Mark | undefined): void {
+    const { own } = this.options;
+    if (!own || !this.marking) return;
+    if (on?.own !== undefined) {
+      own.take(on.own);
+      return;
+    }
+    const all = own.all();
+    const free = Array.from({ length: own.open().open }, (_, at) => at).find((at) => !all[at]);
+    if (free === undefined) return;
+    own.put(free, { picture: this.marking, x: Math.round(x), z: Math.round(z) });
+  }
+
   // ----------------------------------------------------------------------- the hand
 
   private zoom(by: 1 | -1): void {
@@ -445,6 +543,15 @@ export class ChartPanel extends GameWindow {
     const css = this.pixel / this.devicePixelRatio;
     const far = ({ x, y, rank }: Mark): number =>
       Math.hypot(clientX - box.left - x * css, clientY - box.top - y * css) - rank;
+    if (this.marking) {
+      const { left, top, metres } = this.view;
+      const [near] = this.marks
+        .filter((mark) => mark.own !== undefined && far(mark) <= REACH / 2)
+        .sort((a, b) => far(a) - far(b));
+      const x = ((clientX - box.left) / css + left) * metres;
+      this.pressMark(x, ((clientY - box.top) / css + top) * metres, near);
+      return;
+    }
     const [mark] = [...this.marks].sort((a, b) => far(a) - far(b));
     const place = this.options.sea.places.find(({ name }) => name === mark?.name);
     // A place that is large on the chart is pressed anywhere on it.

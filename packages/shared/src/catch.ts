@@ -1,5 +1,6 @@
 import {
   type AreaId,
+  type Bait,
   type FishSpecies,
   type FruitId,
   isWonder,
@@ -13,7 +14,7 @@ import {
 import type { CatchRules, Content, FishSecret, Plenty } from '@fishly/content/secret';
 import { likesNow, makeRoom } from './likings.ts';
 import { luckMultiplier, tierChances, wonderChance } from './luck.ts';
-import { kindsOf } from './passers.ts';
+import { kindsOf, outlineOf } from './passers.ts';
 import { stream } from './random.ts';
 import { catchXp, saleValue } from './reward.ts';
 import { weatherKind } from './weather.ts';
@@ -53,6 +54,8 @@ export interface CatchConditions {
     outOfHours?: number;
     baitStronger?: number;
     xp?: number;
+    tinies?: number;
+    asked?: number;
   };
   /** The outline of a fish that swims by, if the bobber came down beside one (`passers.ts`). */
   seen?: OutlineId;
@@ -68,6 +71,8 @@ export interface CatchConditions {
   unheld?: true;
   /** Fish on their way that are in this water today, by id (`travellers.ts`). */
   visitors?: readonly string[];
+  /** Fish that somebody has asked this player for, by id. */
+  asked?: readonly string[];
   /** Schools that swim about where the bobber is, which draw what lives on them. */
   prey?: readonly OutlineId[];
   /** Nobody knows what the sky was, as with a trap (`likings.ts`). */
@@ -167,6 +172,7 @@ export function catchTable(content: Content, conditions: CatchConditions): Catch
   );
   makeRoom(content, local, parts, without);
   drawWithBait(content, conditions.bait, conditions.gear?.baitStronger ?? 1, local, parts);
+  drawAsked(content, conditions, local, parts);
   drawAsSeen(content, conditions, local, parts);
   drawPlenty(content, conditions.plenty, local, parts);
   drawHunters(content, conditions, local, parts);
@@ -180,10 +186,16 @@ export function catchTable(content: Content, conditions: CatchConditions): Catch
   return seldom.length === 0 ? table : withSeldom(table, seldom);
 }
 
+/** Whether a bait draws a fish: by name, as one that likes it, or by the shape of its whole family. */
+export const isDrawn = (content: Content, bait: Bait, fish: FishSpecies): boolean =>
+  bait.kin
+    ? outlineOf(fish) === bait.kin
+    : (secretOf(content, fish).prefers.bait?.includes(bait.id) ?? false);
+
 /** How much likelier the bait on the hook makes a fish: 1 for one that does not care for it. */
 function drawnBy(content: Content, conditions: CatchConditions, fish: FishSpecies): number {
   const bait = content.baits.find(({ id }) => id === conditions.bait);
-  if (!bait || !secretOf(content, fish).prefers.bait?.includes(bait.id)) return 1;
+  if (!bait || !isDrawn(content, bait, fish)) return 1;
   return 1 + ((bait.draw ?? 0) * (conditions.gear?.baitStronger ?? 1)) / 100;
 }
 
@@ -255,6 +267,7 @@ export function rollCatch(
       (conditions.gear?.giants ?? 1) *
       greatly(content, conditions).giants,
     conditions.gear?.heavier,
+    conditions.gear?.tinies,
   );
 
   const rarity = content.rarities.find((entry) => entry.id === fish.rarity);
@@ -323,10 +336,30 @@ function drawWithBait(
     });
   }
   if (!bait?.draw) return;
-  const drawn = local.map((species, index) => {
-    const likes = secretOf(content, species).prefers.bait?.includes(bait.id) ?? false;
-    return (parts[index] ?? 0) * (likes ? 1 + ((bait.draw ?? 0) * stronger) / 100 : 1);
-  });
+  const times = 1 + (bait.draw * stronger) / 100;
+  raise(content, local, parts, (species) => (isDrawn(content, bait, species) ? times : 1));
+}
+
+/** Raises the parts of what somebody asked for, in place, for a rod that knows. */
+function drawAsked(
+  content: Content,
+  { gear, asked = [] }: CatchConditions,
+  local: readonly FishSpecies[],
+  parts: number[],
+): void {
+  const times = gear?.asked ?? 1;
+  if (times === 1 || asked.length === 0) return;
+  raise(content, local, parts, ({ id }) => (asked.includes(id) ? times : 1));
+}
+
+/** Makes some fish so many times as likely, in place, each rarity never past its ceiling. */
+function raise(
+  content: Content,
+  local: readonly FishSpecies[],
+  parts: number[],
+  times: (species: FishSpecies) => number,
+): void {
+  const drawn = local.map((species, index) => (parts[index] ?? 0) * times(species));
   for (const rarity of new Set(local.map((species) => species.rarity))) {
     const sum = (from: readonly number[]): number =>
       from.reduce((total, part, i) => (local[i]?.rarity === rarity ? total + part : total), 0);

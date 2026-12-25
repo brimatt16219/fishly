@@ -47,6 +47,7 @@ import {
   JAR,
   KITE,
   LAMP_ROUND,
+  LATE,
   LEDGE_RULES,
   LEVELS,
   LONG_BEAM_QUEST,
@@ -80,6 +81,7 @@ import {
   SHOPS,
   SHRINE,
   SLEEPER,
+  SOCIAL,
   SPYGLASS,
   STORM,
   SUPPER_TALK,
@@ -163,6 +165,8 @@ import {
   petLevel,
   petsText,
   petText,
+  pieceNear,
+  pieceSeats,
   placeAt,
   placeIsOpen,
   placeSky,
@@ -175,6 +179,8 @@ import {
   SeaMap,
   type Shown,
   type Standing,
+  seatNear,
+  seatsOfPiece,
   sleeperAt,
   songAt,
   songWays,
@@ -187,6 +193,7 @@ import {
   unlocksReached,
   variantOf,
   WalkMap,
+  type WardrobeProblem,
   WOULD_BURN,
   weatherKind,
   winchOf,
@@ -298,6 +305,7 @@ import { LedgeShow } from './godsdeep/LedgeShow';
 import { DEEP_WATER, deepPlace } from './godsdeep/look';
 import { Statues } from './guild/Statues';
 import { decorModel } from './hall/decorModel';
+import { Furnish } from './hall/Furnish';
 import { GrottoScene } from './hall/GrottoScene';
 import { goldFish, HallScene } from './hall/HallScene';
 import type { Indoors } from './hall/Indoors';
@@ -322,11 +330,14 @@ import { BillShow } from './lashings/BillShow';
 import { CrewSide } from './lashings/CrewSide';
 import { LashShow } from './lashings/LashShow';
 import { LASHINGS_WATER, lashingsPlace } from './lashings/look';
+import { LateDesk } from './late/LateDesk';
 import { lastWords, MarketDesk, wareModel } from './market/MarketDesk';
 import { lookPartOf } from './market/words';
 import { Midway } from './midway/Midway';
+import { gild } from './models/gilt';
 import { ModelLibrary } from './models/ModelLibrary';
 import { PALETTE } from './models/palette';
+import { paintTint } from './models/tinted';
 import { NightSide } from './night/NightSide';
 import { accountApi, explain } from './online/account';
 import { Connection, GAME_PATH, type IslandView, type RoomEvents } from './online/Connection';
@@ -389,6 +400,9 @@ import { StormShow } from './stormcrown/StormShow';
 import { SWELTER_WATER, swelterPlace } from './swelter/look';
 import { SwelterShow } from './swelter/SwelterShow';
 import { TempleShow } from './swelter/TempleShow';
+import { AlmanacPanel } from './tackle/AlmanacPanel';
+import { BELL_STORE } from './tackle/bell';
+import { TackleDesk } from './tackle/TackleDesk';
 import { LongBeam } from './town/LongBeam';
 import { leftHere } from './town/leftHere';
 import { TownSide } from './town/TownSide';
@@ -411,7 +425,7 @@ import { ChatPanel } from './ui/ChatPanel';
 import { type AlsoLine, cameWith, pictureOf, smallIcon } from './ui/cameWith';
 import { cellMark } from './ui/cellPictures';
 import { FishingHud, type ReelPicture } from './ui/FishingHud';
-import { forecastElement, forecastLines } from './ui/forecast';
+import { forecastElement, forecastLines, type SkyNews } from './ui/forecast';
 import { setFrames } from './ui/frames';
 import { GuideBar } from './ui/GuideBar';
 import { GuildHallPanel } from './ui/GuildHallPanel';
@@ -1235,6 +1249,31 @@ async function start(): Promise<void> {
     },
   });
   document.body.append(works.hands.element, works.scales.element);
+  /** Hush, the Moon Basin, the Toll Rock and the Toe. */
+  const late = new LateDesk({
+    rules: LATE,
+    models,
+    seconds: () => seconds,
+    ask: (request) => link.askLate(request),
+    say: (words, lasts) => say(words, lasts),
+    play: (effect) => sound.play(effect),
+    playAt: (effect, x, z) => sound.playAt(effect, x, z),
+    splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
+    ripple: (x, z) => ripple(x, z),
+    shake: (pixels, lasts) => {
+      if (!settings.lessFlashing) feel.shake(pixels, lasts);
+    },
+    hush: (share) => sound.hush(share),
+    picture: (fishId) => fishPicture(fishId),
+    beforePanel: () => {
+      if (loop.busy) return false;
+      loop.walk();
+      shutPanels();
+      return true;
+    },
+  });
+  document.body.append(late.moons.element, late.toll.element);
+  if (world) scene.add(late.group);
   /** The rooms of the Fen that the bell changes, and its lost folk. The gallery has none. */
   const pastRooms = world ? new PastRooms(models) : undefined;
   const homes = world
@@ -1299,6 +1338,7 @@ async function start(): Promise<void> {
           wave: !bossShow?.ray.awake && isDry(STORM, sky.hour, WORLD_RULES.dayLengthSeconds / 24),
           rods: ownRods(),
           songs: songWays(CHOIR, sky.hour),
+          moonless: late.isMoonless,
           fought: bossShow?.records.map(({ boss }) => boss) ?? [],
         }),
         word: { ask: () => market?.ask() === true, said: () => market?.said() },
@@ -1696,6 +1736,12 @@ async function start(): Promise<void> {
       rafts: { ...RAFTMARKET, at: () => (raft.isKnown ? raft.at : undefined) },
     }),
     boat: () => boats.of(link.id ?? '')?.at,
+    own: {
+      all: () => tackle.view.marks,
+      open: () => tackle.marksOpen,
+      put: (mark, spot) => tackle.ask({ type: 'mark', mark, ...spot }),
+      take: (mark) => tackle.ask({ type: 'unmark', mark }),
+    },
     // What is on a floor of its own, far off on the sea's map, is nowhere on the chart.
     quest: () =>
       questLead && Math.hypot(questLead.x, questLead.z) < SEA.reach
@@ -1704,6 +1750,33 @@ async function start(): Promise<void> {
   });
   const seaMarks = new SeaMarks();
   document.body.append(chartPanel.element, seaMarks.element);
+  /** Drawers, the player's marks, the small jobs of the rods and the bell of the almanac. */
+  const tackle: TackleDesk = new TackleDesk({
+    ask: (request) => link.askTackle(request),
+    level: () => shownLevel ?? 1,
+    say: (words) => bagPanel.say(words),
+    // In the chat too, where it stays: other news may come over it at the same moment.
+    note: (words) => {
+      say(words, 6);
+      chatPanel.news(words);
+    },
+    sound: (name) => sound.play(name),
+    changed: () => {
+      chartPanel.ownChanged();
+      bagPanel.refresh();
+      const { rodId } = loop;
+      if (rodId) character.setRod(rodId, tackle.isGilded(rodId));
+    },
+    read: () => readStored(BELL_STORE),
+    write: (bell) => writeStored(BELL_STORE, bell),
+  });
+  const almanacPanel = new AlmanacPanel({
+    level: () => shownLevel ?? 1,
+    sky: () => skyNews(),
+    bell: () => tackle.bell,
+    setBell: (bell) => tackle.setBell(bell),
+  });
+  document.body.append(almanacPanel.element);
   const topBar = new TopBar({
     bag: () => {
       if (bagPanel.isOpen) bagPanel.close();
@@ -1777,6 +1850,7 @@ async function start(): Promise<void> {
   let noticeUntil = 0;
   /** Time since the lamp lights last moved to the lanterns nearest the player. */
   let lampClock = 1;
+  const wornLampAt = new THREE.Vector3();
 
   // --- Quality level ---
   // The player's own choice wins; without one the device picks, and frames
@@ -2158,7 +2232,9 @@ async function start(): Promise<void> {
   if (import.meta.env.DEV) {
     Object.assign(window, {
       fishly: {
+        tackle,
         player,
+        late,
         character,
         line,
         rig,
@@ -2280,7 +2356,7 @@ async function start(): Promise<void> {
   const abilityMarks = (reel: Reel): Partial<ReelPicture> => {
     if (reel.setup.trial) return trialMarks(reel);
     const beat = beatMark(reel.state, reel.setup);
-    const pips = pipsOf(RODS.find(({ id }) => id === loop.rodId)?.gives, loop.kept, reel);
+    const pips = pipsOf(tackle.working(loop.rodId)?.gives, loop.kept, reel);
     return { ...(beat && { beat }), ...(pips && { pips }) };
   };
   /** What rods do besides: the one that eats, and what some leave in the water. */
@@ -2585,7 +2661,7 @@ async function start(): Promise<void> {
   const isOpenWater = (x: number, z: number): boolean => {
     // The net that a letter is for is as good as water.
     if (small?.takesLetter(x, z)) return true;
-    if (!works.isThere(walk?.waterAt(x, z))) return false;
+    if (!works.isThere(walk?.waterAt(x, z)) || !late.isThere(walk?.waterAt(x, z))) return false;
     const level = poolLevel(x, z);
     const ground = groundAt(x, z);
     if (level === undefined) return ground === undefined;
@@ -2632,6 +2708,8 @@ async function start(): Promise<void> {
     },
     submit: (chosen) => submitLook(chosen),
     matters: (part, shown) => matters(part, shown, models),
+    buy: (thing) => buyClothes(thing),
+    coins: () => bagPanel.view?.coins ?? 0,
     cancel: () => character.setLook(look),
     closed: () => {
       rig.turn(-dressSteps);
@@ -2645,6 +2723,28 @@ async function start(): Promise<void> {
     'not-a-look': 'That look is not one the game has.',
     unearned: 'You have not earned something you have on.',
   };
+  const WARE_PROBLEMS: Record<WardrobeProblem, string> = {
+    away: 'Stand by the wardrobe to buy that.',
+    coins: 'You do not have the coins for that.',
+    owned: 'That is yours already.',
+    unknown: 'The wardrobe does not sell that.',
+    trading: 'Finish your trade first.',
+  };
+  let answerWare: ((problem: string | undefined) => void) | undefined;
+  const buyClothes = (thing: string): Promise<string | undefined> =>
+    new Promise((resolve) => {
+      const done = (problem: string | undefined): void => {
+        window.clearTimeout(timeout);
+        answerWare = undefined;
+        resolve(problem);
+      };
+      const timeout = window.setTimeout(
+        () => done('The game server did not answer. Try again.'),
+        5000,
+      );
+      answerWare = done;
+      link.buyClothes(thing);
+    });
   const openWardrobe = (): void => {
     dressTurn = 0;
     const [wardrobe] = LOOKS.wardrobes;
@@ -2702,15 +2802,17 @@ async function start(): Promise<void> {
   const rodPortraits = new ModelPortraits(
     pipeline.renderer,
     (id) => {
-      const rod = models.spawn(id);
+      const [name = '', isGilt] = id.split('|');
+      const rod = models.spawn(name);
+      if (isGilt) gild(rod);
       rod.rotation.x = -Math.PI / 4;
       return new THREE.Group().add(rod);
     },
     ROD_PICTURE,
   );
   /** A rod with what goes about it. */
-  const rodPicture = async (id: string): Promise<ImageData> =>
-    withAura(await rodPortraits.get(id), ROD_AURAS[id], ROD_LINE);
+  const rodPicture = async (id: string, isGilt = false): Promise<ImageData> =>
+    withAura(await rodPortraits.get(isGilt ? `${id}|gilt` : id), ROD_AURAS[id], ROD_LINE);
   /** Somebody of the player's own build in each piece of gear. */
   const gearPortraits = new ModelPortraits(
     pipeline.renderer,
@@ -2875,7 +2977,14 @@ async function start(): Promise<void> {
     equip: (rodId) => loop.equip(rodId),
     rodInUse: () => loop.rodId,
     rodKept: () => loop.kept,
-    gilded: () =>
+    tackle: {
+      desk: tackle,
+      almanac: () => {
+        bagPanel.close();
+        almanacPanel.open();
+      },
+    },
+    examined: () =>
       gildedRods(
         QUESTS,
         questLog.done().map(({ id }) => id),
@@ -2889,7 +2998,7 @@ async function start(): Promise<void> {
       area: walk && areaNear((x, z) => walk?.waterAt(x, z), player.position),
     }),
     fish: (species, variant, isBig) => (isBig ? shelf : smallFish()).get(species, variant),
-    rod: rodPicture,
+    rod: (id) => rodPicture(id, tackle.isGilded(id)),
     bobber: (id) => bobberPortraits.get(id),
     boat: async (id) => withAura(await boatPortraits.get(id), BOAT_AURAS[id], BOAT_LINE),
     callBoat: (boatId) => link.askBoat({ type: 'call', boatId }),
@@ -2921,6 +3030,17 @@ async function start(): Promise<void> {
   document.body.append(bagPanel.element);
   // --- The aquarium hall ---
   // The room keeps the hall; the panel asks and shows, and `HallScene` draws it.
+  const piecePortraits = new ModelPortraits(
+    pipeline.renderer,
+    (key) => {
+      const [kind = '', paint] = key.split(' ');
+      const model = models.spawn(`piece-${kind}`);
+      const tint = AQUARIUM.pieces.paints[Number(paint)]?.color;
+      if (tint !== undefined) paintTint(model, { tint });
+      return model;
+    },
+    DECOR_PICTURE,
+  );
   const decorPortraits = new ModelPortraits(
     pipeline.renderer,
     (id) => {
@@ -2943,6 +3063,12 @@ async function start(): Promise<void> {
     book: () => bookPanel.records,
     deeds: () => deeds(),
     decor: (id) => decorPortraits.get(id),
+    piece: (kind, paint) => piecePortraits.get(`${kind} ${paint}`),
+    room: () => hall?.room?.id,
+    furnish: (id) => {
+      hallPanel.close();
+      furnish.open(id);
+    },
   });
   document.body.append(hallPanel.element);
   const guildHallPanel = new GuildHallPanel({
@@ -2954,6 +3080,42 @@ async function start(): Promise<void> {
   document.body.append(guildHallPanel.element);
   const visitPanel = new VisitPanel(AQUARIUM, (request) => link.askHall(request));
   document.body.append(visitPanel.element);
+  /** Moving furniture about the player's own hall. */
+  const furnishRay = new THREE.Raycaster();
+  const furnishFloor = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  const furnish = new Furnish(
+    {
+      rules: AQUARIUM,
+      request: (request) => link.askHall(request),
+      player: () => ({
+        x: player.position.x - HALL_AT.x,
+        z: player.position.z - HALL_AT.z,
+        facing,
+      }),
+      people: () =>
+        [player.position, ...others.standing()].map(({ x, z }) => ({
+          x: x - HALL_AT.x,
+          z: z - HALL_AT.z,
+        })),
+      floorAt: (clientX, clientY) => {
+        const { left, top, width, height } = pipeline.canvas.getBoundingClientRect();
+        const spot = new THREE.Vector2(
+          ((clientX - left) / width) * 2 - 1,
+          1 - ((clientY - top) / height) * 2,
+        );
+        furnishRay.setFromCamera(spot, rig.camera);
+        const hit = furnishRay.ray.intersectPlane(furnishFloor, new THREE.Vector3());
+        return hit ? { x: hit.x - HALL_AT.x, z: hit.z - HALL_AT.z } : undefined;
+      },
+      axes: () => ({
+        up: rig.forward(new THREE.Vector3()),
+        right: rig.rightward(new THREE.Vector3()),
+      }),
+      show: (held) => hall?.hold(held),
+    },
+    pipeline.canvas,
+  );
+  document.body.append(furnish.element);
   /** Black over the picture while the player goes through the doors, then gone. */
   const fade = document.createElement('div');
   fade.id = 'fade';
@@ -2974,6 +3136,7 @@ async function start(): Promise<void> {
         }
         hall?.set(message.hall);
         hallPanel.update(message.hall);
+        furnish.update(message.hall);
         guildHallPanel.update(message.hall);
         visitPanel.update(message.hall);
         if (message.welcome) welcomeDue = true;
@@ -3009,6 +3172,10 @@ async function start(): Promise<void> {
         const food = AQUARIUM.income.foods.find((entry) => entry.id === id);
         const name = tank?.name ?? habitat?.name ?? food?.name ?? decorName(AQUARIUM, id);
         sound.play('coin');
+        if (kind === 'piece') {
+          hallPanel.say('It is yours, and waits under Yours to be set out.');
+          break;
+        }
         hallPanel.say(`Bought ${name}.`);
         const first = AQUARIUM.tanks.find((entry) => entry.room === tank?.room);
         const wing = AQUARIUM.rooms.find((entry) => entry.id === tank?.room);
@@ -3022,7 +3189,8 @@ async function start(): Promise<void> {
         break;
       }
       case 'refused':
-        if (hallPanel.isOpen) hallPanel.refused(message.problem);
+        if (furnish.isOpen) furnish.refused(message.problem);
+        else if (hallPanel.isOpen) hallPanel.refused(message.problem);
         else if (visitPanel.isOpen) visitPanel.refused(message.problem);
         else say(HALL_PROBLEMS[message.problem]);
         break;
@@ -3032,6 +3200,7 @@ async function start(): Promise<void> {
   const leaveHall = (): void => {
     hall?.set(undefined);
     hallPanel.update(undefined);
+    furnish.update(undefined);
     guildHallPanel.update(undefined);
     visitPanel.update(undefined);
     welcomeDue = false;
@@ -3232,16 +3401,19 @@ async function start(): Promise<void> {
       `Raftmarket is tied up ${news.here}, for ${minutesWords(news.left)} more. After that, ${news.next}.`,
     ];
   };
-  /** The weather to come and the season, for the top of the notice board. */
-  const forecast = (): HTMLElement | undefined => {
-    if (!island) return undefined;
-    const news = {
+  /** What the room has said about the sky. */
+  const skyNews = (): SkyNews | undefined =>
+    island && {
       hour: sky.hour,
       weather: island.weather,
       forecast: [...island.forecast] as Weather[],
       season: island.season,
       seasonMinutes: island.seasonMinutes,
     };
+  /** The weather to come and the season, for the top of the notice board. */
+  const forecast = (): HTMLElement | undefined => {
+    const news = skyNews();
+    if (!news) return undefined;
     return forecastElement(
       forecastLines(news, WEATHER),
       chooseInterfacePixel(window.devicePixelRatio),
@@ -4228,6 +4400,7 @@ async function start(): Promise<void> {
   const shutPanels = (): void => {
     for (const panel of [
       bagPanel,
+      almanacPanel,
       bookPanel,
       questPanel,
       post.post,
@@ -4241,10 +4414,13 @@ async function start(): Promise<void> {
       ...ember.panels,
       works.hands,
       works.scales,
+      late.moons,
+      late.toll,
       swapPanel,
       ...crewSide.panels,
       noticePanel,
       hallPanel,
+      furnish,
       guildHallPanel,
       boardPanel,
       visitPanel,
@@ -4261,6 +4437,7 @@ async function start(): Promise<void> {
     lookMaker.isOpen ||
     [
       bagPanel,
+      almanacPanel,
       hallPanel,
       guildHallPanel,
       boardPanel,
@@ -4275,6 +4452,8 @@ async function start(): Promise<void> {
       ...ember.panels,
       works.hands,
       works.scales,
+      late.moons,
+      late.toll,
       swapPanel,
       ...crewSide.panels,
       bookPanel,
@@ -5195,7 +5374,25 @@ async function start(): Promise<void> {
         add(from(door), 2.6, `${door.room.name}: shut`, () => hallPanel.openKeeper('tanks'));
       }
     }
-    return uses.sort((a, b) => a.away - b.away)[0];
+    // A seat to sit on comes after whatever else there is to do, and with it.
+    const nearest = uses.sort((a, b) => a.away - b.away)[0];
+    if (character.isSitting) return nearest;
+    const seats = pieceSeats(AQUARIUM, view.pieces, HALL_AT);
+    const seat = seatNear(seats, { x, z }, new Set(), SOCIAL.seats);
+    const piece = seat && view.pieces.find(({ id }) => seat.id.startsWith(seatsOfPiece(id)));
+    const sit = { label: 'Sit down', use: () => link.act({ type: 'emote', id: 'sit' }) };
+    const move = { label: 'Move it', use: () => piece && furnish.open(piece.id) };
+    if (nearest) return seat ? { ...nearest, also: sit } : nearest;
+    if (seat) return { ...sit, places: [], ...(view.mine && { also: move }) };
+    if (!view.mine) return undefined;
+    const beside = pieceNear(AQUARIUM, view.pieces, { x: x - HALL_AT.x, z: z - HALL_AT.z });
+    return (
+      beside && {
+        label: `Move the ${beside.name.toLowerCase()}`,
+        places: [],
+        use: () => furnish.open(beside.id),
+      }
+    );
   };
   /** Of places the player stands at, the one whose spot is nearest. */
   const nearest = <T extends { places: readonly Place[] }>(
@@ -5406,6 +5603,7 @@ async function start(): Promise<void> {
     bells?.left();
     rope?.left();
     ledges?.left();
+    late.left();
     bossShow?.clear();
     hunts?.clear();
     night.clear();
@@ -5583,6 +5781,7 @@ async function start(): Promise<void> {
     },
     ember: (message) => ember.hear(message),
     rods: (message) => rodDesk.hear(message),
+    tackle: (message) => tackle.hear(message),
     frost: (message) => frost?.hear(message),
     pour: (message) => swelter?.jugs.hear(message),
     storm: (message) => storm?.hear(message),
@@ -5615,6 +5814,7 @@ async function start(): Promise<void> {
     bells: (message) => bells?.hear(message),
     rope: (message) => rope?.hear(message),
     ledges: (message) => ledges?.hear(message),
+    late: (message) => late.hear(message),
     swap: (message) => swapPanel.hear(message),
     market: (message) => market?.hear(message),
     door: (message) => insides?.hear(message),
@@ -5763,6 +5963,10 @@ async function start(): Promise<void> {
       if (!lookMaker.isOpen) character.setLook(look);
     },
     lookAnswered: (answer) => answerLook?.(answer),
+    wardrobe: (answer) => {
+      if (answer.type === 'bought') sound.play('coin');
+      answerWare?.(answer.type === 'bought' ? undefined : WARE_PROBLEMS[answer.problem]);
+    },
     chat: (message) => chatPanel.receive(message),
     guide: (message) => guideStepped(message.step),
     quest: (message) => questNews(message),
@@ -5842,6 +6046,7 @@ async function start(): Promise<void> {
           altarDesk.panel.update(message.bag);
           ember.update(message.bag);
           works.setBag(message.bag);
+          late.setBag(message.bag);
           swapPanel.setBag(message.bag);
           crewSide.setBag(message.bag);
           market?.stall.setBag(message.bag);
@@ -6204,7 +6409,9 @@ async function start(): Promise<void> {
         const edge = sinksAt();
         return edge && deepCast?.out(edge.lip, held);
       },
-      hookOf: () => RODS.find(({ id }) => id === loop.rodId)?.gives?.hook ?? 1,
+      hookOf: () =>
+        (RODS.find(({ id }) => id === loop.rodId)?.gives?.hook ?? 1) *
+        late.hookAt(line.bobberPosition),
       wouldBurn: (charge) => wouldBurn(charge) ?? refusedThere(charge) ?? covered(charge),
       windUp: () => {
         hideCard();
@@ -6331,7 +6538,7 @@ async function start(): Promise<void> {
           const rod = RODS.find((entry) => entry.id === rodId);
           rodName = rod?.name ?? rodId;
           showRodSparks();
-          character.setRod(rodId);
+          character.setRod(rodId, tackle.isGilded(rodId));
           hud.dress.wear(rodId);
         }
         topBar.rod(rodName, loop.rodId);
@@ -6412,6 +6619,8 @@ async function start(): Promise<void> {
       world,
       hall,
       hallPanel,
+      furnish,
+      lookMaker,
       visitPanel,
       bagPanel,
       seaShoals,
@@ -6489,8 +6698,10 @@ async function start(): Promise<void> {
     zoom: (step) => {
       if (wideView.zoom(step)) writeStored(ZOOM_STORE, String(wideView.chosen));
     },
-    isFree: () => !panelIsOpen() && !views.landing.going,
-    isReeling: () => loop.busy || bossShow?.isReeling === true || hunts?.isReeling === true,
+    // With furniture in hand a mouse still turns the view, and a finger moves the furniture.
+    isFree: () => (furnish.isOpen || !panelIsOpen()) && !views.landing.going,
+    isReeling: () =>
+      furnish.isOpen || loop.busy || bossShow?.isReeling === true || hunts?.isReeling === true,
   });
   /** Shown while the view stands at an angle of its own. A phone has a button of its own for it. */
   const straightPrompt = document.createElement('button');
@@ -7589,6 +7800,19 @@ async function start(): Promise<void> {
           ? { x: line.bobberPosition.x, z: line.bobberPosition.z }
           : undefined,
     });
+    if (world) {
+      late.update({
+        delta,
+        seconds,
+        hour: sky.hour,
+        player: player.position,
+        area:
+          walk?.waterAt(player.position.x, player.position.z)?.area ??
+          (inRoom?.inside.of === GODSDEEP.place ? GODSDEEP.place : ''),
+        bobber: line.state === 'floating' ? line.bobberPosition : undefined,
+        bites: loop.stage === 'bite',
+      });
+    }
     ledges?.update({
       delta,
       hour: sky.hour,
@@ -7694,6 +7918,9 @@ async function start(): Promise<void> {
       );
       showInfo();
     }
+    tackle.listen(
+      island && { time: timeOfDay(sky.hour), weather: island.weather, season: island.season },
+    );
     // A rare weather is news: a banner as it begins, and a line in chat for whoever comes later.
     if (island && island.weather !== roomWeather) {
       const was = roomWeather;
@@ -7923,6 +8150,7 @@ async function start(): Promise<void> {
           storm?.use(player.position.x, player.position.z) ??
           jar?.use(player.position.x, player.position.z) ??
           ledges?.use(player.position.x, player.position.z) ??
+          late.use(player.position.x, player.position.z) ??
           temple?.use(player.position.x, player.position.z));
     }
     // At sea, what there is to do for a great fish comes before a boat or a net.
@@ -8156,6 +8384,15 @@ async function start(): Promise<void> {
         rig.focus.addScaledVector(rig.rightward(toCamera), (width * TANK_ASIDE) / zoom);
       }
       closeUp = true;
+    } else if (inHall && furnish.focus) {
+      // Over the piece in hand, clear of the window.
+      const { width, height } = rig.span;
+      const tallView = height > width;
+      rig.setZoom(1);
+      rig.raise = tallView ? DRESSING_RAISE : 0;
+      rig.focus.set(HALL_AT.x + furnish.focus.x, 0.4, HALL_AT.z + furnish.focus.z);
+      if (!tallView) rig.focus.addScaledVector(rig.rightward(toCamera), width * TANK_ASIDE);
+      closeUp = true;
     } else {
       if (closeUp) {
         rig.setZoom(roomZoom);
@@ -8318,6 +8555,7 @@ async function start(): Promise<void> {
         now: frameNow,
         player: player.position,
         yaw: rig.yawAngle,
+        hour: sky.hour,
         camera: rig.camera,
         canvas: pipeline.canvas,
       });
@@ -8386,6 +8624,7 @@ async function start(): Promise<void> {
       bells?.goal ??
       rope?.goal ??
       ledges?.goal ??
+      late.goal ??
       lampShow?.goal ??
       bill?.goal ??
       cups?.goal ??
@@ -8536,7 +8775,10 @@ async function start(): Promise<void> {
       lightNearest({ ...lamps, spots: hold.spots }, rig.focus.x, rig.focus.z);
     }
     // So are those of the Cuttings, and of the Ink.
-    const byHand = caves?.carriesLight ? caves.lamps : (ink?.lamps ?? []);
+    // So is a lamp worn at the belt. It takes one of the lights there are, and adds none.
+    const worn = indoors || hold?.group.visible ? undefined : character.lampAt(wornLampAt);
+    const carried = caves?.carriesLight ? caves.lamps : (ink?.lamps ?? []);
+    const byHand = worn ? [...carried, worn] : carried;
     const [ownLamp] = byHand;
     if (ownLamp) {
       lightNearest({ ...lamps, spots: [...byHand, ...lamps.spots] }, ownLamp.x, ownLamp.z);

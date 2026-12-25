@@ -412,7 +412,7 @@ function groundOf(ground: GroundData, id: string, area: AreaId): BigIsland {
     waters,
     ...(terraces && { terraces }),
     ...(ways && { ways }),
-    ...(pools && { pools: pools.map((pool) => ({ ...pool, area, warm: false })) }),
+    ...(pools && { pools: pools.map((pool) => ({ area, ...pool, warm: false })) }),
     ...(falls && { falls }),
     ...(ground.givesWay && { givesWay: true }),
   };

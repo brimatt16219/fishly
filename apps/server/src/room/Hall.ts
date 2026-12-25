@@ -16,7 +16,12 @@ import {
   hoursKept,
   type IncomeView,
   isEarned,
+  kindOfPiece,
   masteryTier,
+  openRooms,
+  type PieceSpot,
+  type PieceView,
+  type PlacedPiece,
   placesIn,
   type Rate,
   settleStore,
@@ -29,6 +34,7 @@ import {
   totalRate,
   variantOf,
   type WalkMap,
+  whyNotThere,
 } from '@fishly/shared';
 import {
   GUESTS_SHOWN,
@@ -62,6 +68,8 @@ export class Hall {
   /** How many of each decoration the player has bought or been given. */
   private readonly decor = new Map<string, number>();
   private readonly catchesOf: (fishId: string) => number;
+  /** Their furniture by its id, set out or put away, in the order it was bought. */
+  private readonly pieces = new Map<string, PieceView>();
   private walkMap: WalkMap | undefined;
   private store: HallStore;
   /** Newest first. */
@@ -88,6 +96,7 @@ export class Hall {
     for (const tank of saved?.tanks ?? []) {
       if (this.tankOf(tank.id)) this.tanks.set(tank.id, { ...tank });
     }
+    for (const piece of saved?.pieces ?? []) this.pieces.set(piece.id, piece);
     for (const { tankId, fish } of saved?.fish ?? []) this.fish.set(fish.id, { tankId, fish });
   }
 
@@ -100,9 +109,9 @@ export class Hall {
     return this.tanks.size === 0;
   }
 
-  /** Where players may walk in it. It changes with the tanks. */
+  /** Where players may walk in it. It changes with the tanks and the furniture. */
   get walk(): WalkMap {
-    this.walkMap ??= hallWalkMap(this.rules, this.tanks.keys());
+    this.walkMap ??= hallWalkMap(this.rules, this.tanks.keys(), this.placed);
     return this.walkMap;
   }
 
@@ -139,6 +148,63 @@ export class Hall {
 
   addDecor(decorId: string): void {
     this.decor.set(decorId, (this.decor.get(decorId) ?? 0) + 1);
+  }
+
+  /** The furniture that stands in it. */
+  get placed(): PlacedPiece[] {
+    return [...this.pieces.values()].filter((piece): piece is PlacedPiece => !!piece.at);
+  }
+
+  offerPiece(kindId: string): Offer {
+    const kind = kindOfPiece(this.rules, kindId);
+    if (!kind) return no('unknown');
+    if (this.pieces.size >= this.rules.pieces.most) return no('plenty');
+    return { ok: true, id: kind.id, price: kind.price };
+  }
+
+  /** Gives them a piece, put away. */
+  addPiece(kindId: string): PieceView {
+    const paint = kindOfPiece(this.rules, kindId)?.paint ?? 0;
+    const piece: PieceView = { id: randomUUID(), kind: kindId, paint };
+    this.pieces.set(piece.id, piece);
+    return piece;
+  }
+
+  /** Stands a piece somewhere, if it can stand there. `people` is everybody in the hall, in its own metres. */
+  setPiece(
+    id: string,
+    at: PieceSpot,
+    paint: number,
+    people: readonly { x: number; z: number }[],
+  ): HallDone {
+    const { rules } = this;
+    const piece = this.pieces.get(id);
+    const kind = piece && kindOfPiece(rules, piece.kind);
+    if (!piece || !kind || !rules.pieces.paints[paint]) return no('unknown');
+    const was = piece.at;
+    // One that is only painted anew stays, whoever stands by it.
+    if (!was || was.x !== at.x || was.z !== at.z || was.turn !== at.turn) {
+      const others = this.placed.filter((one) => one !== piece);
+      const rooms = openRooms(rules, this.tanks.keys());
+      const problem = whyNotThere(rules, rooms, others, kind, at, people);
+      if (problem) return no(problem);
+    }
+    this.pieces.set(id, { ...piece, paint, at: { x: at.x, z: at.z, turn: at.turn } });
+    this.walkMap = undefined;
+    return { ok: true };
+  }
+
+  stowPiece(id: string): HallDone {
+    const piece = this.pieces.get(id);
+    if (!piece) return no('unknown');
+    const { at: _at, ...stored } = piece;
+    this.pieces.set(id, stored);
+    this.walkMap = undefined;
+    return { ok: true };
+  }
+
+  piece(id: string): PieceView | undefined {
+    return this.pieces.get(id);
   }
 
   /** Whether a fish may go into a tank. The fish itself is still in the bag. */
@@ -352,6 +418,8 @@ export class Hall {
           })),
         };
       }),
+      pieces: this.placed,
+      ...(mine && { stored: [...this.pieces.values()].filter(({ at }) => !at) }),
       habitats: mine
         ? this.rules.habitats.filter(({ id }) => this.hasHabitat(id)).map(({ id }) => id)
         : [],

@@ -29,6 +29,8 @@ export interface GroundData {
   /** Water on its land that is fished, over the sea; `flow` is the middle of a stream, from its spring on. */
   pools?: readonly {
     habitat: string;
+    /** Whose water it is, where that is not the place's. */
+    area?: AreaId;
     y: number;
     outline: readonly Corner[];
     /** It is not always there, and the page draws it where that is known. */

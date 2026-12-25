@@ -1,10 +1,14 @@
 import {
   AQUARIUM,
+  BAITS,
   BIRD,
+  BOBBERS,
+  CHARMS,
   CREW_RULES,
   DREAMS,
   FISH,
   HAGGLE,
+  LATE,
   LOOKS,
   MARKET,
   PETS,
@@ -12,6 +16,7 @@ import {
   QUESTS,
   RAFTMARKET,
   REQUESTS,
+  ROD_JOBS,
   RODS,
   SEA,
   SEA_MAP,
@@ -27,12 +32,17 @@ import { NotePanel } from '../desk/NotePanel';
 import { WordPanel } from '../desk/WordPanel';
 import { SMALL } from '../fish/FishPortraits';
 import { KilnPanel } from '../glasswrack/KilnPanel';
+import { Furnish } from '../hall/Furnish';
 import { CrewPanel } from '../lashings/CrewPanel';
 import { HagglePanel } from '../lashings/HagglePanel';
+import { MoonPanel, TollPanel } from '../late/panels';
+import { newLate } from '../late/state';
 import { PasswordPanel } from '../market/PasswordPanel';
 import { StallPanel } from '../market/StallPanel';
 import { QuestLog } from '../quests/QuestLog';
 import { SwapPanel } from '../raft/SwapPanel';
+import { AlmanacPanel } from '../tackle/AlmanacPanel';
+import { TackleDesk } from '../tackle/TackleDesk';
 import { TrapBook } from '../traps/TrapBook';
 import { AltarPanel } from '../ui/AltarPanel';
 import { BagPanel } from '../ui/BagPanel';
@@ -159,6 +169,52 @@ export function makeWindows(player: MadeUp): Opening[] {
 
   // ------------------------------------------------------ the bag, the book, the quests
 
+  const tackle = new TackleDesk({
+    ask: nothing,
+    level: () => level,
+    say: nothing,
+    note: nothing,
+    sound: nothing,
+    changed: nothing,
+    read: () => 'rare',
+    write: nothing,
+  });
+  // All three jobs of one rod done, one drawer full, and two marks on the chart.
+  const [ownRod = ''] = bag.rods;
+  const longestOf = (all: readonly { id: string; name: string }[]): { id: string } =>
+    [...all].sort((a, b) => b.name.length - a.name.length)[0] ?? { id: '' };
+  const goals = ROD_JOBS[ownRod]?.map(({ goal }) => goal) ?? [];
+  const drawer = {
+    rod: longestOf(RODS).id,
+    bait: longestOf(BAITS).id,
+    bobber: longestOf(BOBBERS).id,
+    charms: CHARMS.slice(0, 4).map(({ id }) => id),
+  };
+  if (isFull) {
+    tackle.view = {
+      drawers: [drawer, null, drawer],
+      marks: [
+        { picture: 'fish', x: 0, z: 120 },
+        { picture: 'heart', x: 200, z: -90 },
+      ],
+      jobs: { [ownRod]: { counts: [goals[0] ?? 0, goals[1] ?? 0, goals[2] ?? 0], gilded: true } },
+      lent: 'whole-chord-rod',
+    };
+  }
+  const almanac = add(
+    new AlmanacPanel({
+      level: () => level,
+      sky: () => ({
+        hour: 7,
+        weather: 'stars',
+        forecast: ['fog', 'rainbow', 'storm'],
+        season: 'autumn',
+        seasonMinutes: 1_290,
+      }),
+      bell: () => tackle.bell,
+      setBell: nothing,
+    }),
+  );
   const bagPanel = add(
     new BagPanel({
       request: nothing,
@@ -166,6 +222,7 @@ export function makeWindows(player: MadeUp): Opening[] {
       equip: nothing,
       // The one that eats, for it has the most to say of itself and two buttons.
       rodInUse: () => bag.rods.find((id) => id === 'reefheart-rod') ?? bag.rods[0],
+      tackle: { desk: tackle, almanac: nothing },
       rodKept: () => ({ hearts: 2, falls: 1, meals: 4, turns: 2 }),
       feedRod: () => {},
       level: () => level,
@@ -255,9 +312,27 @@ export function makeWindows(player: MadeUp): Opening[] {
       book: () => book,
       deeds,
       decor: () => oval(28, 28),
+      piece: () => oval(28, 28),
+      room: () => AQUARIUM.rooms[0]?.id,
+      furnish: nothing,
     }),
   );
   hallPanel.update(player.hall);
+  const furnish = add(
+    new Furnish(
+      {
+        rules: AQUARIUM,
+        request: nothing,
+        player: () => ({ x: 3, z: 1, facing: 0 }),
+        people: () => [],
+        floorAt: () => undefined,
+        axes: () => ({ up: { x: 0, z: -1 }, right: { x: 1, z: 0 } }),
+        show: nothing,
+      },
+      document.createElement('canvas'),
+    ),
+  );
+  furnish.update(player.hall);
   const guildHall = add(
     new GuildHallPanel({
       rules: AQUARIUM,
@@ -605,12 +680,34 @@ export function makeWindows(player: MadeUp): Opening[] {
     }),
   );
   scales.setBag(bag);
+  const lateState = { ...newLate(), day: 3, door: { id: 'yellow', until: 432 } };
+  const moons = add(new MoonPanel(LATE, lateState));
+  const toll = add(
+    new TollPanel({
+      rules: LATE,
+      state: lateState,
+      seconds: () => 0,
+      pay: nothing,
+      picture: fishPicture,
+    }),
+  );
+  toll.setBag(bag);
 
   // ------------------------------------------------------- the chart, looks, settings, words
 
   const walk = new WalkMap(SEA_MAP);
   const chart = add(
-    new ChartPanel({ sea: SEA, landAt: (x, z) => walk.landAt(x, z), visitors: () => [] }),
+    new ChartPanel({
+      sea: SEA,
+      landAt: (x, z) => walk.landAt(x, z),
+      visitors: () => [],
+      own: {
+        all: () => tackle.view.marks,
+        open: () => tackle.marksOpen,
+        put: nothing,
+        take: nothing,
+      },
+    }),
   );
   const ratio = window.devicePixelRatio;
   chart.setPixel(Math.max(1, Math.round(2 * ratio)), ratio);
@@ -621,6 +718,8 @@ export function makeWindows(player: MadeUp): Opening[] {
       preview: nothing,
       turn: nothing,
       submit: () => Promise.resolve(undefined),
+      buy: () => Promise.resolve(undefined),
+      coins: () => bag.coins,
     }),
   );
   const settings = add(
@@ -647,6 +746,12 @@ export function makeWindows(player: MadeUp): Opening[] {
 
   return [
     { name: 'bag', open: () => bagPanel.open('bag'), presses: ['Rarity', 'From', 'Order'] },
+    {
+      name: 'bag-borrow',
+      open: () => bagPanel.open('bag', undefined, { tab: 'rods', id: 'any-old-rod' }),
+      presses: ['Borrow'],
+    },
+    { name: 'almanac', open: () => almanac.open() },
     { name: 'merchant', open: () => bagPanel.open('merchant') },
     ...SHOPS.rodShops.map((shop, i) => ({
       name: `shop-${i}`,
@@ -663,6 +768,11 @@ export function makeWindows(player: MadeUp): Opening[] {
     { name: 'jobs', open: () => post.jobs.open('frostspire-reach') },
     { name: 'tank', open: () => hallPanel.openTank(player.hall.tanks[0]?.id ?? '') },
     { name: 'keeper', open: () => hallPanel.openKeeper() },
+    { name: 'keeper-furniture', open: () => hallPanel.openKeeper('furniture') },
+    {
+      name: 'furnish',
+      open: () => furnish.open((player.hall.pieces[0] ?? player.hall.stored?.[0])?.id ?? ''),
+    },
     { name: 'guild-tank', open: () => guildHall.openTank(player.hall.tanks[0]?.id ?? '') },
     { name: 'guild-desk', open: () => guildHall.openDesk() },
     {
@@ -742,6 +852,8 @@ export function makeWindows(player: MadeUp): Opening[] {
     { name: 'swaps', open: () => swaps.open(RAFTMARKET.swaps[0]?.person ?? '') },
     { name: 'hands', open: () => hands.open() },
     { name: 'scales', open: () => scales.openBowl() },
+    { name: 'moons', open: () => moons.open() },
+    { name: 'toll', open: () => toll.open() },
     { name: 'counter', open: () => scales.openCounter(), presses: ['Weigh'] },
     { name: 'chart', open: () => chart.open({ x: 0, z: 40, facing: 1 }) },
     { name: 'looks-create', open: () => looks.open('create', LOOKS.starting) },
@@ -752,6 +864,18 @@ export function makeWindows(player: MadeUp): Opening[] {
           remake: false,
           progress: () => ({ have: 0, need: 9 }),
         }),
+    },
+    {
+      name: 'wardrobe-ware',
+      open: () =>
+        looks.open(
+          'wardrobe',
+          { ...LOOKS.starting, costume: 'lighthouse', over: 'fishidea', lamp: 'glowjar' },
+          {
+            remake: false,
+            progress: () => ({ have: 0, need: 9 }),
+          },
+        ),
     },
     { name: 'settings', open: () => settings.open() },
     {

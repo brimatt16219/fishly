@@ -17,6 +17,7 @@ import {
   type HallProblem,
   type HallRequest,
   type HallView,
+  pieceRoom,
   placesIn,
   type TankView,
 } from '@fishly/shared';
@@ -45,7 +46,8 @@ import {
 import { coins, type ListPage, ListPanel, ofThing, type Row } from './ListPanel';
 import type { Cell } from './ThingGrid';
 
-type Tab = 'fish' | 'decorate' | 'water' | 'earnings' | 'tanks' | 'habitats' | 'decor';
+type Tab =
+  'fish' | 'decorate' | 'water' | 'earnings' | 'tanks' | 'habitats' | 'decor' | 'furniture';
 
 const TANK_TABS = [
   { id: 'fish', name: 'Fish', picture: 'fish' },
@@ -57,6 +59,7 @@ const KEEPER_TABS = [
   { id: 'tanks', name: 'Tanks', picture: 'tanks' },
   { id: 'habitats', name: 'Habitats', picture: 'habitats' },
   { id: 'decor', name: 'Decor', picture: 'decor' },
+  { id: 'furniture', name: 'Furniture', picture: 'furniture' },
 ] as const satisfies readonly TabLook<Tab>[];
 /** A dearer purchase than this asks first. */
 const ASK_OVER = 5_000;
@@ -70,6 +73,12 @@ export interface HallPanelOptions {
   book: () => Iterable<BookRecord>;
   /** What the player has done besides catching fish, for decorations earned by it. */
   deeds: () => Deeds;
+  /** Takes a piece of furniture in hand, to stand it somewhere. */
+  furnish: (id: string) => void;
+  /** A small picture of a piece of furniture, in one of the paints. */
+  piece: (kind: string, paint: number) => Promise<ImageData>;
+  /** The room the player is in, whose furniture they can move. */
+  room: () => string | undefined;
   /** A small picture of a decoration. */
   decor: (id: string) => Promise<ImageData>;
 }
@@ -164,7 +173,10 @@ export class HallPanel extends ListPanel {
       purse: hall.mine ? this.purse : undefined,
       body: tank && view ? this.tankRows(hall, tank, view) : this.wares(hall),
       sides: !hall.mine ? 0 : this.tab === 'decorate' ? 2 : 1,
-      ...(!tank && (this.tab === 'habitats' || this.tab === 'decor') && { grid: {} }),
+      ...(!tank &&
+        (this.tab === 'habitats' || this.tab === 'decor' || this.tab === 'furniture') && {
+          grid: {},
+        }),
       hint: this.hint(hall),
     };
   }
@@ -176,6 +188,11 @@ export class HallPanel extends ListPanel {
       return 'They earn the same while you are away.';
     }
     if (this.tab === 'decorate') return 'The keeper sells more of these.';
+    if (this.tab === 'furniture') {
+      const { kinds: _kinds, most } = this.options.rules.pieces;
+      const have = hall.pieces.length + (hall.stored?.length ?? 0);
+      return `You have ${have} of ${most} pieces. Painting them costs nothing.`;
+    }
     if (this.tab === 'habitats') return 'A habitat you have can go in every tank.';
     return undefined;
   }
@@ -289,6 +306,7 @@ export class HallPanel extends ListPanel {
       return rules.habitats.map((habitat) => this.habitatRow(hall, habitat));
     }
     if (this.tab === 'decor') return this.decorRows(hall);
+    if (this.tab === 'furniture') return this.furnitureRows(hall);
     const has = (tank: Tank): boolean => hall.tanks.some(({ id }) => id === tank.id);
     // Those still to buy come first.
     return [...rules.tanks.filter((tank) => !has(tank)), ...rules.tanks.filter(has)].map((tank) =>
@@ -424,6 +442,64 @@ export class HallPanel extends ListPanel {
         'hint',
       ),
     ];
+  }
+
+  /** What they own, by where it stands, and then what is for sale. */
+  private furnitureRows(hall: HallView): (Row | HTMLElement)[] {
+    const { rules, request, furnish, room } = this.options;
+    const { kinds, paints } = rules.pieces;
+    const here = room();
+    const own = [...(hall.stored ?? []), ...hall.pieces].flatMap((piece): Row[] => {
+      const kind = kinds.find(({ id }) => id === piece.kind);
+      if (!kind) return [];
+      const stands = piece.at && pieceRoom(rules, piece.at);
+      const isNear = !stands || stands.id === here;
+      const move = this.goButton(stands ? 'Move' : 'Set out', () => furnish(piece.id));
+      move.disabled = !isNear;
+      const away = this.button('Put away', () => request({ type: 'stowPiece', id: piece.id }));
+      return [
+        {
+          key: piece.id,
+          name: kind.name,
+          details: [
+            stands ? `In ${stands.name}` : 'Put away',
+            ...(isNear ? [] : ['Go to it to move it']),
+            paints[piece.paint]?.name ?? '',
+          ],
+          buttons: stands ? [away, move] : [move],
+          cell: {
+            ...this.pieceArt(kind.id, piece.paint),
+            foot: stands ? 'Set out' : 'Put away',
+            own: true,
+          },
+        },
+      ];
+    });
+    const wares = kinds.map(({ id, name, description, price, paint, seats }): Row => {
+      const sits = seats?.length ?? 0;
+      const buy = this.buy(name, price, { type: 'buyPiece', kind: id });
+      return {
+        key: id,
+        name,
+        count: coinCount(price),
+        details: [
+          ...(sits > 0 ? [sits === 1 ? 'A seat for one' : `Seats ${sits}`] : []),
+          description,
+        ],
+        buttons: [buy],
+        cell: { ...this.pieceArt(id, paint), ...this.priced(price) },
+      };
+    });
+    return [
+      ...(own.length > 0 ? [this.group('Yours'), ...own] : []),
+      this.group('For sale'),
+      ...wares,
+    ];
+  }
+
+  private pieceArt(kind: string, paint: number): Pick<Cell, 'art' | 'draw'> {
+    const draw = this.modelCell(() => this.options.piece(kind, paint), DECOR_PICTURE);
+    return { art: `piece ${kind} ${paint}`, draw };
   }
 
   private ware(hall: HallView, decor: Decor): Row {

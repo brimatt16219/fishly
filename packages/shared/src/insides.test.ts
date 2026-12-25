@@ -41,6 +41,7 @@ const LANDINGS: Readonly<Record<string, { x: number; z: number }>> = {
   'stormcrown-isles': { x: 1020, z: 335.6 },
   'sunken-choir': { x: -230, z: 805 },
   godsdeep: { x: -985 + 4, z: 130 + 23 },
+  'moon-basin': { x: 240, z: 930 + 18 },
 };
 const nothing: Done = { records: [], places: [] };
 const everything: Done = {
@@ -52,6 +53,7 @@ const everything: Done = {
   ranks: { bailers: 5, searchers: 5, overdue: 5 },
   rods: CONTENT.rods,
   songs: ['low', 'high', 'between'],
+  moonless: true,
   fought: CONTENT.bosses.map(({ id }) => id),
 };
 /** The drowned city lies, and the ledges below Soundings, in a place of its own between the sea and all other rooms. */

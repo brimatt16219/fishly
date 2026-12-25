@@ -362,6 +362,22 @@ export {
   whiteAt,
 } from './frost.ts';
 export {
+  kindOfPiece,
+  onNet,
+  type PieceSpot,
+  type PieceView,
+  type PlacedPiece,
+  pieceNear,
+  pieceRoom,
+  pieceSeats,
+  pieceTurn,
+  type SpotProblem,
+  seatsOfPiece,
+  snapPiece,
+  TURNS,
+  whyNotThere,
+} from './furniture.ts';
+export {
   baitClassOf,
   chillStats,
   type Gear,
@@ -582,6 +598,7 @@ export {
   stringOut,
 } from './kite.ts';
 export * from './lampRound.ts';
+export * from './late.ts';
 export * from './leaving.ts';
 export * from './ledges.ts';
 export { nextLight } from './light.ts';
@@ -635,9 +652,13 @@ export {
   type Move,
   ROOM,
   ROOM_NAME,
+  readWardrobeRequest,
   type ServerMessage,
   type Shown,
   type Standing,
+  type WardrobeAnswer,
+  type WardrobeProblem,
+  type WardrobeRequest,
 } from './messages.ts';
 export * from './midway.ts';
 export { keepsToLane, type Mist, mistAt, mistKnows, mistsOf, steerOut } from './mist.ts';
@@ -964,6 +985,32 @@ export {
 } from './stopclock.ts';
 export * from './storm.ts';
 export { strayAt, strayOver } from './strays.ts';
+export {
+  allDone,
+  borrowing,
+  type ChartMark,
+  type Drawer,
+  isLendable,
+  JOBS_RECORD,
+  type JobsDone,
+  jobsAfter,
+  type LandedOn,
+  noTackle,
+  openAt,
+  readJobs,
+  readTackle,
+  readTackleRequest,
+  ringsOn,
+  suitsJob,
+  TACKLE_RECORD,
+  type Tackle,
+  type TackleMessage,
+  type TackleProblem,
+  type TackleRequest,
+  type TackleView,
+  writeJobs,
+  writeTackle,
+} from './tackle.ts';
 export * from './temple.ts';
 export { DAY_PARTS, hoursIn, timeOfDay } from './time.ts';
 export { masterTitle, titleEarned, titleWords } from './titles.ts';

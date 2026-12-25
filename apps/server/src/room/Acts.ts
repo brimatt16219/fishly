@@ -1,7 +1,9 @@
 import type { Earn } from '@fishly/content';
 import {
+  HALL_AT,
   hallSeats,
   isIndoors,
+  pieceSeats,
   ROOM,
   readActRequest,
   type SeatSpot,
@@ -95,8 +97,10 @@ export class Acts {
     // There is nothing to sit on at the altar, or in the hold, but the floor.
     if (typeof seat.inside === 'string') return undefined;
     const walk = seat.inside?.hall.walk ?? this.room.walk;
+    const placed = seat.inside?.hall.placed ?? [];
+    const { aquarium } = this.room.content;
     return seatNear(
-      isIndoors(z) ? this.inHalls : this.seats,
+      isIndoors(z) ? [...this.inHalls, ...pieceSeats(aquarium, placed, HALL_AT)] : this.seats,
       { x, z },
       taken,
       this.room.content.social.seats,

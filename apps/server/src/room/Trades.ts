@@ -77,11 +77,13 @@ export const WAITS_FOR_TRADE: Readonly<Record<keyof typeof ROOM, boolean>> = {
   fishing: true,
   bag: true,
   hall: true,
+  wardrobe: true,
   quest: true,
   crews: true,
   finds: true,
   shrine: true,
   rods: true,
+  tackle: true,
   // Making takes parts, a trap gives fish and takes bait, and a net comes in full.
   bench: true,
   trap: true,
@@ -132,6 +134,8 @@ export const WAITS_FOR_TRADE: Readonly<Record<keyof typeof ROOM, boolean>> = {
   rope: false,
   // Nothing is given or taken there; `Ledges` asks `isTrading` all the same.
   ledges: false,
+  // The toll is a fish.
+  late: true,
   // What lies behind a trick of the temple is paid.
   temple: true,
   scales: true,

@@ -370,7 +370,7 @@ Each area has a few kinds of water. Lanternquay has shallows, harbour and rocks.
 
 Preferences shift odds; they do not lock fish out. A fish at the wrong time of day is much less likely, not impossible: proposed, it keeps a quarter of its usual chance for each preference it misses, and what it gives up goes to the other fish in that water. Hard locks are saved for a few landmark fish. This keeps every session productive.
 
-**Built (tasks 5.96 and 5.120.1; the numbers are proposed): every fish from Uncommon up is a small riddle,** with two things at least that it likes: a bait, and an hour, a sky or a season. Of the Common fish 21 of 94 like an hour or a sky besides their bait, which is every one that can: each water keeps one Common fish that minds nothing, and most of the small waters have only one. A liking that a fish got after players knew it without is `even`: it is mild, about twice as likely in its hours as out of them, and takes nothing away over the days. What such a fish gives up outside its hours it has back within them, at the cost of the plain Common fish of that water alone, so every other fish bites exactly as often at every hour as before. A test holds each rarity in each water to that.
+**Built (tasks 5.96 and 5.120.1; the numbers are proposed): every fish from Uncommon up is a small riddle,** with two things at least that it likes: a bait, and an hour, a sky or a season. Of the 132 Common fish 33 like an hour or a sky besides their bait, which is every one that can: each water keeps one Common fish that minds nothing, and 110 of the 148 waters have only one Common fish. So half of them, as once planned, cannot be reached without taking the free one away (counted with task 5.96). A liking that a fish got after players knew it without is `even`: it is mild, about twice as likely in its hours as out of them, and takes nothing away over the days. What such a fish gives up outside its hours it has back within them, at the cost of the plain Common fish of that water alone, so every other fish bites exactly as often at every hour as before. A test holds each rarity in each water to that.
 
 **The book tells it bit by bit:** its bait and a riddle at the first catch ("It comes once the lamps are lit, when hats come off."), its hour at 4 catches, its weather at 10 and its season at 25. This is sooner than the mastery tiers told it.
 
@@ -1319,7 +1319,7 @@ A cast fishes with what was on the line when it was thrown. Changing gear while 
 
 ### Bait
 
-**Decided (task 2.5):** baits are sold by 1, 10 or 50 at the tackle shop: sixteen at first, and six more with task 5.96.
+**Decided (task 2.5):** baits are sold by 1, 10 or 50 at the tackle shop: sixteen at first, six more with task 5.96, and eight for the levels 45 to 270 with task 5.32.
 
 - **The bite takes the bait.** Landed, lost or missed, one piece is gone. Pulling in before a bite keeps it. When the last piece goes, the hook is bare and the player is told.
 - **Some baits draw certain fish.** The shop and the bag show whom: pictures of the fish of these waters that the player knows, and dark shapes of those they do not, by outline and number alone, so that nothing says which fish it is (task 5.96). The book names a species' favourite at its first catch. A drawn fish counts for up to twice its usual share. That can bring rare fish more often too, but no rarity can pass the same ceiling that holds for luck.
@@ -1352,6 +1352,21 @@ A cast fishes with what was on the line when it was thrown. Changing gear while 
 | Squeaky Duck    | 5     | 10    | Nothing. It squeaks                            |
 
 The prices and strengths are proposed. By `pnpm pacing`, every bait costs a little more than it brings in at Lanternquay, so bait is chosen for the fish, the coat or the XP, never as a way to make coins. The most any adds to XP is about 15%, with Dancing Midge.
+
+**Eight for the levels 45 to 270 (task 5.32, built, proposed; `packages/content/src/lateGear.ts`).** Every tackle shop has them.
+
+| Bait            | Level | Price | What it does                                                           |
+| --------------- | ----- | ----- | ---------------------------------------------------------------------- |
+| Hour Biscuit    | 48    | 14    | Fish out of their hour or season bite 60% more often                   |
+| Long Noodle     | 70    | 18    | Draws a whole family: every fish that is long and thin, in every water |
+| Fog Dumpling    | 158   | 32    | Fish that wait for fog bite without it                                 |
+| Second Helping  | 168   | 34    | Giants 2.2 times as often, Lure -14                                    |
+| Saucer Crumb    | 208   | 36    | Draws the other family: every fish that is round and flat              |
+| Ink Drop        | 228   | 38    | Luck +46, Lure -14                                                     |
+| Blink Shrimp    | 255   | 40    | Lure +30, Control -8                                                   |
+| Daylight Button | 265   | 42    | Fish of the day bite at any hour                                       |
+
+By `pnpm pacing` (2026-12-25) each of them costs more than it brings in, as every bait should: with the Night Light among the Wayfarers an hour brings 33,490 coins on a bare hook and 23,600 to 30,840 with these. A bait for a family goes by the outline that anybody can see. The page shows of it, as of the others, only fish that the player has caught, and dark shapes for the rest.
 
 **Five more are caught and never sold (task 4.3):** the Paper, Candle, Fern, Dusk and Cinder Moth of Mothwick Wood. Each makes the fish that like it bite twice as often.
 
@@ -1437,6 +1452,27 @@ Five stats, each with one job and a stated limit. Four are percentages, where 0 
 **Decided:** Strength is a hard filter, the same rule as Fisch. A rod never hooks a species whose lightest fish is heavier than its Strength. That species' chance goes to the other fish of its rarity in the water, or to all the rest if there are none. The rule looks only at the lightest of the species, so a species the rod can hook may still come up heavier than its Strength, and is fought like any other fish. The data checker makes sure the weakest rod can always hook something in every water.
 
 **Decided:** about 25 rods at launch. **Proposed split:** 12 main-path rods, 6 sidegrades, 4 quest rods and 3 boss rods.
+
+**The rods of the levels 90 to 300 (task 5.31, built, proposed).** The plan was 28, each with one job. 22 stood already; nine fill the gaps, in `packages/content/src/lateGear.ts`. None of the nine helps at the reel, for more than the four that were planned do so already.
+
+| Rod            | Level | From                                | Its one job                                                                                         |
+| -------------- | ----- | ----------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Same Old Stick | 100   | Level 100                           | A ring for each of eight areas with half of its page in the book: more of every stat                |
+| Pinhook        | 108   | Frostspire Reach, 1,000,000         | Tiny ones 8 times as often                                                                          |
+| Magpie Shelf   | 115   | Swelter, 1,250,000                  | Parts twice as often                                                                                |
+| Errand Pole    | 120   | 60 fish brought to people who asked | Fish that somebody has asked for bite twice as often                                                |
+| Good Company   | 160   | Stormcrown Isles, 2,200,000         | Bites come 4% sooner for each angler within 8 m, up to four, and for them as well                   |
+| Two Waters     | 205   | Sunken Choir, 3,000,000             | Half the time a fish of the next water of the same place bites                                      |
+| Whole Chord    | 218   | Sunken Choir, 3,800,000             | Eight clean catches, and the next fish is Bellcast                                                  |
+| Any Old Rod    | 275   | 12 rods of one's own                | It does what any one of the player's other rods does, but for the one with rings                    |
+| Bare Hook      | 300   | Level 300                           | A clean catch counts twice towards mastery, with little Control and Calm: for whoever wants a fight |
+
+- **What they earn** (`pnpm places rods`, 2026-12-25: an hour in Mistmere Fen with nothing mastered, coins and XP): Same Old Stick without a ring 6,270 and 7,660, Pinhook 12,080 and 14,550, Magpie Shelf 11,530 and 14,000, Errand Pole 12,590 and 15,420, Good Company alone 13,220 and 16,270, Two Waters 13,370 and 16,280, Whole Chord 13,080 and 16,030, Any Old Rod with nothing borrowed 13,810 and 16,710, Bare Hook 7,660 and 7,690 with 14% clean. Say Again, the best of its age before them, has 13,460 and 16,460, so none of them makes an old rod worse. By `pnpm economy` the climb is as long as before: 309 hours for the collector and 361 for the fisher.
+- **Three small jobs for every rod, all 76 (`rodJobs.ts`),** and then its owner may wear it gilded, for everybody to see: every colour gives way to the gold that is as light, and what glows keeps its glow. A job is an evening's worth with that rod in hand. None asks for one named fish, nor for one in a coat that luck alone brings. It pays nothing and changes no number.
+- **Tackle drawers** at levels 20, 55, 118, 198 and 284: each remembers a rod with its bait, bobber and charms, and one press puts all of it to use. What is in one stays in the bag, so nothing is stored twice.
+- **Marks of one's own on the sea chart** at levels 12, 65, 175 and 292, chosen from eight pictures. There is no text on them, so none to mind, and nobody else sees them.
+- **The pocket almanac** at level 28: the forecast of the notice board anywhere, and one bell for an hour, a weather, any rare weather or a new season. The bell is kept by the browser and not by the game.
+- **Something opens at least every 10 levels up to 300,** and a test holds it to that (`openings.test.ts`).
 
 **A deed for every main rod (decided 2026-12-23, built in task 5.83).** From the Lamplighter on, each main rod asks for its coins and for a small adventure of its own, five to twenty-five minutes long, that suits the rod and is another thing to do each time. None is a list of fish, asks for a coat or hangs on luck. The rod stands beside whoever gives its deed until the player has their own, the shop says in lines of gold what is still to do and leads there by "Show me", and the quest book has the rest. The first is short, so that nobody new is held up. The halves of a page that three rods asked for already stay. Whoever owns a rod keeps it and uses it, whatever their level, and is not asked for its deed. The tales are proposals:
 
@@ -1691,7 +1727,7 @@ A player who has mastered all of Lanternquay's fish earns about a quarter more X
 - **Built (task 5.117.1, first version): three town tales.** Each has a cause in its own town and none has a letter of Wakeling's in it (decided 2026-12-24). Proposed: One Notch (Morwen, level 9: 900 coins, 1,100 XP, Latelight), It Rolls to the Left (Corin, level 19: 1,500 and 1,700, Eighth Cup), The Tick (Barnaby, level 80: 12,000 and 12,000, Snooze). Each leaves something in the town that only its finisher sees: the long beam, the folded list under the stair, the great clock on the hill.
 - **Built (task 5.117.5, first version): the parcel nobody can deliver.** To Whoever Is Still Up, from Linus at level 20: eight stamps, one from each of the seven large towns and one from Nib on Seven Alone, for 6,000 coins and 6,500 XP. It ends with Linus until there is somebody at the bottom of the sea to send it down to.
 - **Built (task 5.117.5, first version): the parcel round.** From level 9, at the mailboxes of the seven large towns, since Lashings and Swelter have a mailbox and nobody who minds it: five parcels a week, the same for everybody, three to a player, each for a town they have been to. No clock runs on one, and each pays once, by how far it goes. Proposed, in `packages/content/src/round.ts`.
-- **Built (task 5.118.2, first version): an exam for each main rod.** Two small things on the water with that rod and a trial with it in hand, as the shop sells it. **Proposed: an exam is an extra honour.** It is offered only to whoever has the rod, locks nothing, pays a little and shows the rod as gilded in the bag. Whether an exam should ever stand before a rod is for the owner to say; nothing does now.
+- **Built (task 5.118.2, first version): an exam for each main rod.** Two small things on the water with that rod and a trial with it in hand, as the shop sells it. **Proposed: an exam is an extra honour.** It is offered only to whoever has the rod, locks nothing, pays a little and is written beside the rod in the bag (what gilds a rod since task 5.31 are its three small jobs, below). Whether an exam should ever stand before a rod is for the owner to say; nothing does now.
 - **Built (task 3.12): the Tide Table.** Numbers and jobs are proposals, in `packages/content/src/week.ts`.
   - **Nine jobs a week from level 13,** all there at once: three on the line, three about where and when, three of anything else, out of 29 kinds. Whatever the player does counts by itself, and a job pays the moment it is done. It hangs on the notice board and is a tab of the quest book.
   - **Three swaps** put another job of the same group in place of one that is not done.
@@ -2245,7 +2281,20 @@ Each mark further down takes a second to let out, has fish wait 12% longer and t
 
 **What the town pays** is by the time it takes, at 29,000 coins and 34,000 XP an hour (`pnpm places`, `pnpm jobs`).
 
-**Left:** its boss (the fish still on his line) and its hunt, the Paintbox (5.123.3), and Wakeling's flat and his passage on Long Legs (5.116.2). The Bedside's water and its great hand stand ready for the boss.
+**The Paintbox (task 5.123.3, proposed, built)** lies between the Ink and the Dormitory: after the dark, and before the quiet, a rest. The smallest of the eight washed the brushes here. Six colours lie round a basin like slices of a cake, with the water they were rinsed in at the middle, and the colour under the bobber decides who bites. It has seven fish.
+
+**Left:** Wakeling's flat and his passage on Long Legs (5.116.2).
+
+### The Late Isles: Hush, the Moon Basin, the Toll Rock and the Toe
+
+Proposed, and built as a first version (task 5.28). Four small places at sea for levels 200 to 300, one area in the book, each with one idea, its own fish and a reason to come back. They hold no rod and no bait. The room decides all of it.
+
+- **Hush.** A white islet with one bare tree. Within its ring nothing is heard, so a bite is a white mark that hops over the bobber, with rings that go on for as long as it bites, and it waits 1.3 times as long: it plays the same with the sound off. Whoever keeps still for 20 seconds fishes the Dead Quiet, with other fish. Perpetua Mumm talks in cards.
+- **The Moon Basin.** A silver bowl on a dark hill, dry by day. From 18:00 to 6:00 there is water in it, and tonight's moon lies in the water: eight nights, eight moons, a fish to each. Another day begins at noon, and rooms that open together have the same moon. The board says in how many nights each comes, which is the visible guarantee: never more than eight nights, or 3.2 hours. On the night without a moon the round door is bare, and under it seven moons hang on hooks. One of them may be hung in the basin until the next noon, for oneself alone, so any moon can be had on that night.
+- **The Toll Rock.** A rock with a troll's face and five round doors in the ground. For each door it names a common or uncommon fish of another sea, another one each noon. The fish is given up for good, never a favourite, and that door is down for ten minutes for whoever paid, also over a new connection. One door at a time. Behind them is a water of Emberjaw, Lashings, Coral Steps, the Fen or Frostspire, where bites take 0.65 of the wait and Giants are 4 times as likely, up to the cap that holds everywhere. Its fish count for their own area and pay what they pay there.
+- **The Toe.** At the other end of the sea from the sleeper of the Godsdeep, one toe sticks out of the blanket, and the Hampers picnic beside it. Whoever tickles it is set down on the jetty. The water round it is odd for two minutes, with fish that come for nothing else, and in the Godsdeep the wait is 0.85 for as long. Then it sleeps for two minutes more.
+
+What an hour brings (`pnpm places`, coins and XP, not mastered): at level 200 Hush 18,830 and 26,050 beside the Choir's 14,180 and 23,010; at 260 the Toe 25,250 and 31,310, the Moon Basin 24,470 and 31,540, Hush 22,260 and 30,770, beside the Godsdeep's 29,220 and 34,460; at 285, with the Night Light, the Paintbox 66,530 and 38,380 beside the Godsdeep's 82,810 and 37,500.
 
 ### Lashings
 
@@ -2414,6 +2463,7 @@ Prices must be set against real income data. Fisch cut some of its equivalent pr
 | Paper Ship      | Odd     | Earned: the Lanternquay page finished  | 5 m/s   | 2      |
 
 - **Getting one (decided):** coins at a set level from Hattie Oakum, the shipwright by the boat dock; the odd ones by feats and never for sale. Boats are never sold for real money.
+- **Joke boats (built, task 5.99; prices proposed):** a slice of melon, a sailing teapot, a four-poster bed and a grand piano, from Hattie for 28,000 to 550,000 coins. Each leaves a wake in its own colours, and none is as good as a usual boat of its price.
 - **Calling one:** at the boat dock, the end of the old quay or the landing on any islet, which has a berth or two that takes each size. It comes up at the berth. A player has one boat out at a time.
 - **Steering (decided):** like a car, from the boat's own point of view: W speeds up, A and D turn it to its left and right, S slows it down. On a phone the stick does the same with one thumb: up, sideways and down. (Pushing the way to go was tried first and felt odd to the owner.) Let go of, a boat runs on and slowly stops, each to its own weight. Slowed to a stop, it lies still a moment and then, if S is still held, backs slowly. It can turn where it lies, only slower. A boat lying against a dock with no room to turn is walked off it. How to steer is shown the first time a player takes the helm on a visit.
 - **Aboard (decided):** the owner sails. Nearby players can hop on until it is full, and everyone walks about on deck, also while it sails. Anyone can fish from the deck once it lies still; a boat cannot set off while someone aboard has a fish on. Setting off pulls in every other line.
@@ -2742,6 +2792,7 @@ The minutes of coins are against the target for the area; Lashings is measured b
 - **Income:** built as above. The first target, a full cap worth 60 to 90 minutes of active fishing, gave way to Fisch's rates.
 - **Growth:** the hall starts with one tank of 6 fish. Players buy more tanks, larger tanks, and habitats themed on each area. A habitat raises income for fish from its area. This is the largest coin sink in the game.
 - **Decoration:** ornaments, plants, lighting and backdrops. Mastery, book pages and bosses award some. Cosmetics sold for real money mostly live here.
+- **Furniture (built, task 5.98; the numbers are proposed):** 14 pieces for 400 to 60,000 coins, set down freely, turned in eighths and painted for nothing. 60 at most for each player and 24 in a room, and none is bought back. Visitors see them and may sit on them. The room refuses a piece that would shut a way or anybody in. Guild halls have none yet.
 - **Visiting:** any player on the server can walk in. Visitors can leave a sticker in a guest book. The hall shows the owner's title, rarest catch and book completion.
 - A fish in a tank cannot be traded or sold until it is taken out.
 - **Photo mode** works here and in the world: pause, frame, and save a picture.
@@ -3130,6 +3181,7 @@ Full detail is in `docs/rendering.md`.
 - **Hair changes as freely as clothes (decided 2026-12-22, task 2.16).** Its style and colour, and beards, change at the wardrobe. Build, skin and face stay as chosen at sign-up. Players who already have a character get one free chance to choose again.
 - **Built (task 1.9):** 2 builds, 6 faces, 8 hair styles, 8 hats and 6 back items (counting "none"), with 8 skin, 10 hair, 17 cloth and 8 shoe swatches. The creator has tabs for body, face, hair, hat, clothes and what is carried, Turn and Random buttons, and asks once more before keeping the body. It sits beside the character on a computer and below it on a phone, with the character lifted clear of it. The wardrobe is a cabinet on the green behind the quay; a "Change clothes" button shows within reach of it (Enter on a keyboard). Development stand-ins may still change anything with `C`.
 - **Built (task 2.16):** 5 builds, 14 faces, 18 hair styles, 8 beards, 22 hats, 8 pairs of glasses, 6 earrings, 9 things for the neck, 20 tops, 12 trousers and skirts, 10 shoes, 6 things for the hands and 14 back items; 10 skin, 8 eye, 14 hair, 25 cloth and 14 shoe swatches. A dress takes the place of a skirt, a coat covers the belt and the bib of overalls, and a hat covers the top of the hair unless it sits in it. A character made before is given plain clothes in its old colours, and may choose its body once more at the wardrobe. While dressing, the camera swings round so that the wardrobe is behind the player, and the player panel is hidden.
+- **Sold at the wardrobe for coins (built, task 5.99; prices proposed):** whole-head masks, costumes, lamps for the belt and things that float over the head, some of them by deeds instead. Nothing here is sold for money. A mask covers the face and never the name, which stands above whatever is worn.
 - **Showpieces (proposed, task 2.16).** Eleven of these are earned, never sold. The wardrobe shows them to everyone, lets a player try them on, and says what earns them and how far they have come; the room refuses one not yet earned. New players are not shown them at sign-up.
 
 | Showpiece    | Worn as | Earned by                             |

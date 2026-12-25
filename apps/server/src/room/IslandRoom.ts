@@ -166,6 +166,7 @@ import {
   type SwapProblem,
   savedLook,
   seasonAt,
+  seatsOfPiece,
   settledGuide,
   songAt,
   startTrial,
@@ -184,6 +185,7 @@ import {
   variantOf,
   visitorsTo,
   WalkMap,
+  type WardrobeProblem,
   type WeatherNow,
   type WeekEvent,
   type WeekMessage,
@@ -252,6 +254,7 @@ import { CHOIR_TICK_MS, Choir } from './Choir.ts';
 import { COUNT_MS, Counts } from './Counts.ts';
 import { Crews, crewDeeds } from './Crews.ts';
 import { Cups } from './Cups.ts';
+import { companyAt, watersNear } from './company.ts';
 import { Deep } from './Deep.ts';
 import { Dreams } from './Dreams.ts';
 import { Bed, Ember } from './Ember.ts';
@@ -278,6 +281,7 @@ import { Jar } from './Jar.ts';
 import { Jobs } from './Jobs.ts';
 import { Jugs } from './Jugs.ts';
 import { LampRound } from './LampRound.ts';
+import { Late } from './Late.ts';
 import { Ledges } from './Ledges.ts';
 import { Lights } from './Lights.ts';
 import { LongCold } from './LongCold.ts';
@@ -312,10 +316,12 @@ import { Sleeper } from './Sleeper.ts';
 import { SnuffedLight } from './SnuffedLight.ts';
 import { Stopclock } from './Stopclock.ts';
 import { Storm } from './Storm.ts';
+import { Tackle } from './Tackle.ts';
 import { Temple } from './Temple.ts';
 import { Trades } from './Trades.ts';
 import { type SavedTrap, Traps } from './Traps.ts';
 import { Undersold } from './Undersold.ts';
+import { Wardrobe } from './Wardrobe.ts';
 import { Week } from './Week.ts';
 import { Weighhouse } from './Weighhouse.ts';
 import { Words } from './Words.ts';
@@ -736,6 +742,11 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private readonly stopclock = new Stopclock(this.around);
   private readonly weighhouse = new Weighhouse(this.around);
   private readonly rodWorks = new RodWorks(this.around, seconds);
+  private readonly tackle = new Tackle(this.around, {
+    saveGear: (seat) => this.saveGear(seat),
+    sendBag: (seat) => this.sendBag(seat),
+    sendBook: (seat) => this.sendBook(seat),
+  });
   /** The jugs of Swelter, and what they have made of its Basin. */
   private readonly jugs = new Jugs(this.around, {
     now: seconds,
@@ -804,6 +815,20 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       seat.host.pullIn('Somebody breathed out.');
       seat.placed = { ...spot, facing: (spot.facing * Math.PI) / 180, at: performance.now() };
       seat.firm = { x: spot.x, z: spot.z };
+      this.showPlace(seat);
+      this.tellPlace(seat);
+    },
+  });
+  /** Hush, the Moon Basin, the Toll Rock and the Toe. */
+  private readonly late = new Late(this.around, {
+    hour: () => this.state.hour,
+    now: () => Date.now(),
+    still: ({ stillSince }) =>
+      stillSince === undefined ? 0 : (performance.now() - stillSince) / 1000,
+    put: (seat, { x, z, facing }) => {
+      seat.host.pullIn('The hill moved.');
+      seat.placed = { x, z, facing: (facing * Math.PI) / 180, at: performance.now() };
+      seat.firm = { x, z };
       this.showPlace(seat);
       this.tellPlace(seat);
     },
@@ -893,6 +918,34 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     },
     islandSettings.content.world.dayLengthSeconds,
   );
+  /** What the wardrobe sells: clothes kept with those of Undersold, and told of as they are. */
+  private readonly wardrobe = new Wardrobe(this.around, {
+    sell: (seat, { thing, price }, check, done, refused) =>
+      this.deed(seat, {
+        check: () => {
+          const why = check();
+          return why ? { ok: false, why } : { ok: true, price: { coins: price } };
+        },
+        run: (store, who) =>
+          store.make(
+            who,
+            {
+              id: `wardrobe ${thing}`,
+              makes: { kind: 'look', id: thing },
+              parts: [],
+              coins: price,
+            },
+            1,
+            [],
+          ),
+        done: () => {
+          done();
+          this.market.tellWorn(seat);
+          this.sendBag(seat);
+        },
+        refused: (why) => refused(why as WardrobeProblem),
+      }),
+  });
   /** The boards of jobs, the favours people ask, and the mailboxes of the large towns. */
   private readonly jobs = new Jobs(this.around, newSeed);
   private readonly post = new Post(this.around);
@@ -1241,6 +1294,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       const seat = this.seats.get(client.sessionId);
       if (seat) this.rodWorks.receive(seat, message);
     });
+    this.onMessage(ROOM.tackle, (client, message: unknown) => {
+      const seat = this.seats.get(client.sessionId);
+      if (seat) this.tackle.receive(seat, message);
+    });
     this.onMessage(ROOM.pour, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
       if (seat) this.jugs.receive(seat, message);
@@ -1265,6 +1322,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.onMessage(ROOM.ledges, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
       if (seat) this.ledges.receive(seat, message);
+    });
+    this.onMessage(ROOM.late, (client, message: unknown) => {
+      const seat = this.seats.get(client.sessionId);
+      if (seat) this.late.receive(seat, message);
     });
     this.onMessage(ROOM.door, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
@@ -1302,6 +1363,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.onMessage(ROOM.round, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
       if (seat) this.round.receive(seat, message);
+    });
+    this.onMessage(ROOM.wardrobe, (client, message: unknown) => {
+      const seat = this.seats.get(client.sessionId);
+      if (seat) this.wardrobe.receive(seat, message);
     });
     this.onMessage(ROOM.market, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
@@ -1487,6 +1552,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     player.glow = altar.shownOn(player.rod);
     const watch = new Watch(saved?.social.watch);
     this.rodWorks.bring(id, saved?.quests);
+    this.tackle.bring(id, saved?.quests);
+    player.gilt = this.tackle.isGilded(id, player.rod);
     const host = new FishingHost({
       content: islandSettings.content,
       send: (message: ServerMessage) => {
@@ -1590,7 +1657,11 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           whole.wait = Math.min(whole.wait ?? 1, lying.wait);
           if (lying.coat) whole.gift = lying.coat;
         }
-        const blown = this.ledges.water(this.seats.get(id), whole);
+        const merry = whole.hunt ? 1 : companyAt(this.seats.values(), id);
+        if (merry < 1) whole.wait = (whole.wait ?? 1) * merry;
+        const kept = this.ledges.water(this.seats.get(id), whole);
+        const blown = hunted ? kept : this.late.water(this.seats.get(id), kept, { x, z });
+        if (!blown) return undefined;
         return { ...blown, ...this.passerFor(id, blown, x, z), ...this.aboutFor(blown, x, z) };
       },
       posts: (x, z) => {
@@ -1631,6 +1702,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       enchants: (rodId) => altar.on(rodId),
       kept: (rodId) => this.rodWorks.of(id, rodId),
       keep: (rodId, kept) => this.rodWorks.keep(id, rodId, kept),
+      lent: () => this.tackle.lent(id),
+      asked: () => this.seats.get(id)?.quests.wanted ?? [],
+      others: ({ x, z }, water, metres) => watersNear(this.walk, { x, z }, water, metres),
       leave: (rodId, leaves, spot) => {
         // Not in a dream, which is one player's, nor in what sails or walks away from under it.
         const pool = this.walk.poolAt(spot.x, spot.z);
@@ -1713,7 +1787,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.rope.arrived(seat, saved?.quests);
     this.stopclock.arrived(seat, saved?.quests);
     this.weighhouse.arrived(seat, saved?.quests);
+    this.late.arrived(seat, saved?.quests);
     this.rodWorks.arrived(seat);
+    this.tackle.arrived(seat);
     this.hunts.arrived(seat);
     this.cups.arrived(seat, saved?.quests);
     this.homes.arrived(seat, saved?.quests);
@@ -1994,6 +2070,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       if (player) {
         player.rod = change.rodId;
         player.glow = seat.altar.shownOn(change.rodId);
+        player.gilt = this.tackle.isGilded(id, change.rodId);
       }
       this.write(seat, (store, who) => store.setRod(who, change.rodId));
       // The odds the book shows are for the rod in hand.
@@ -2258,6 +2335,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.playtest?.returned(seat.id, seconds());
     this.stopclock.greet(seat);
     this.weighhouse.greet(seat);
+    this.late.greet(seat);
     this.hunts.returned(seat);
     this.night.returned(seat, seconds());
     this.hazards.returned(seat);
@@ -2322,7 +2400,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.rope.left(seat);
       this.stopclock.left(seat);
       this.weighhouse.left(seat);
+      this.late.left(seat);
       this.rodWorks.gone(seat);
+      this.tackle.gone(seat);
       this.hunts.left(seat);
       this.night.left(seat, seconds());
       this.cups.left(seat);
@@ -2888,6 +2968,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         wave: this.storm.dry(),
         songs: this.choir.ways,
         fought: seat.bosses.map(({ boss }) => boss),
+        moonless: this.late.isMoonless(),
       }),
     );
   }
@@ -3166,8 +3247,11 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (!breathed || moving === null || !this.caves.turtle.isThere(breathed.habitat)) {
       return undefined;
     }
-    const { area, habitat } = this.storm.water(this.jugs.water(breathed, x), x, z);
-    return { area, habitat, ...moving };
+    const plain = this.storm.water(this.jugs.water(breathed, x), x, z);
+    // Behind a door of the Toll Rock is water only for whoever has paid.
+    const late = this.late.water(undefined, plain, { x, z });
+    if (!late || late.shut !== undefined) return undefined;
+    return { area: late.area, habitat: late.habitat, ...moving };
   }
 
   /** What a cast is told of its water if it comes down beside a fish that swims by, which turns to it. */
@@ -4361,6 +4445,21 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         this.tellHall(seat, { type: 'bought', kind, id: offer.id });
         break;
       }
+      case 'buyPiece': {
+        const offer = hall.offerPiece(request.kind);
+        if (!offer.ok) return offer.problem;
+        if (!bag.spend(offer.price)) return 'coins';
+        const piece = hall.addPiece(offer.id);
+        this.write(seat, (store, who) => store.buyPiece(who, piece, offer.price));
+        this.tellHall(seat, { type: 'bought', kind: 'piece', id: piece.id });
+        break;
+      }
+      case 'setPiece':
+      case 'stowPiece': {
+        const problem = this.arrange(seat, hall, request);
+        if (problem) return problem;
+        break;
+      }
       case 'put': {
         const { tankId, itemId } = request;
         const fish = bag.fishOf(itemId);
@@ -4399,6 +4498,31 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     }
     this.sendBag(seat);
     this.showHall(hall);
+    return undefined;
+  }
+
+  /** Moves, paints or puts away a piece of furniture, unless somebody else sits on it or it would be in the way. */
+  private arrange(
+    seat: Seat,
+    hall: Hall,
+    request: Extract<HallRequest, { type: 'setPiece' | 'stowPiece' }>,
+  ): HallProblem | undefined {
+    const { id } = request;
+    const inIt = [...this.seats.values()].filter((one) => hallIn(one.inside)?.hall === hall);
+    const sits = (one: Seat): boolean =>
+      this.state.players.get(one.id)?.pose.startsWith(`sit:${seatsOfPiece(id)}`) === true;
+    if (inIt.some((one) => one !== seat && sits(one))) return 'sat';
+    const people = inIt.map(({ placed: { x, z } }) => ({ x: x - HALL_AT.x, z: z - HALL_AT.z }));
+    const done =
+      request.type === 'stowPiece'
+        ? hall.stowPiece(id)
+        : hall.setPiece(id, request.at, request.paint, people);
+    if (!done.ok) return done.problem;
+    // Its owner gets up from it.
+    const self = this.state.players.get(seat.id);
+    if (self && sits(seat)) self.pose = '';
+    const piece = hall.piece(id);
+    if (piece) this.write(seat, (store, who) => store.setPiece(who, piece));
     return undefined;
   }
 
@@ -5411,7 +5535,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const heatproof = bag.hasHeatproof;
     const { area: his } = islandSettings.content.sleeper;
     /** The basin of the Weighhouse is there only for fish. */
-    const costs = (habitat: string): boolean => habitat === weighhouse.water;
+    const costs = (habitat: string): boolean =>
+      habitat === weighhouse.water || this.late.isFleeting(habitat);
     const has: [WeekNeed, boolean][] = [
       ['boat', boat],
       ['trap', traps.kinds.some(({ id }) => bag.ownsMade('trap', id))],
@@ -6001,6 +6126,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private gotAway(id: string): void {
     const seat = this.seats.get(id);
     if (!seat) return;
+    this.tackle.lost(seat);
     const record = seat.quests.gotAway();
     this.write(seat, (store, who) => store.setQuest(who, record));
     // Somebody has been watching, and means well.
@@ -6264,6 +6390,11 @@ export class IslandRoom extends Room<{ state: IslandState }> {
             const lava = liquidOf(islandSettings.content.areas, water) === 'lava';
             this.weekly(seat, { on: 'landed', fish: one, water, shoal, baited, lava });
           }
+          if (water) {
+            const lava = liquidOf(islandSettings.content.areas, water) === 'lava';
+            const both = [fish, ...(fish.second ? [fish.second] : [])];
+            this.tackle.landed(seat, water.rod, both, { ...water, lava });
+          }
           const { cups } = islandSettings.content;
           if (water) this.caves.landed(seat, water);
           if (water?.area === cups.area && water.habitat === cups.habitat) {
@@ -6278,10 +6409,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           if (found.length > 0) this.weekly(seat, { on: 'part', count: found.length });
           if (water) {
             this.bosses.caught(id, water.area, seconds());
-            const inHand = islandSettings.content.rods.find(
-              (rod) => rod.id === this.state.players.get(id)?.rod,
-            );
-            const keeps = inHand?.gives?.keepsHole === true;
+            const keeps = seat.host.working.gives?.keepsHole === true;
             this.reach.landed(seat, water.area, seconds(), keeps);
             this.hunts.caught(seat, water.area);
           }
@@ -6309,8 +6437,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.turnSeason();
     if (this.state.paused) return;
     const hours = (seconds * this.state.speed * 24) / islandSettings.content.world.dayLengthSeconds;
-    const before = halfDay(this.state.hour);
-    this.state.hour = wrapHour(this.state.hour + hours);
+    const from = this.state.hour;
+    const before = halfDay(from);
+    this.state.hour = wrapHour(from + hours);
+    this.late.turned(from, this.state.hour);
     // The weather changes at dawn and at dusk. A cast keeps the weather it was made in.
     const half = halfDay(this.state.hour);
     if (half === before) return;
@@ -6520,9 +6650,11 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       bellows,
       dawdler,
       basin,
+      late,
       pour,
       rains,
       sweetNod,
+      rodJobs,
       raft,
       oddDay,
       hunt,
@@ -6598,12 +6730,14 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (typeof basin === 'number' && basin >= 0 && basin <= 600 && seat) {
       this.weighhouse.fill(seat, basin);
     }
+    if (typeof late === 'object' && late !== null) this.late.choose(seat, late);
     if (seat && Number.isInteger(pour) && (pour as number) >= 0 && (pour as number) <= 30) {
       this.jugs.force(seat, pour as number);
     }
     if (seat && Number.isInteger(rains) && (rains as number) >= 0) {
       this.temple.force(seat, rains as number);
     }
+    if (rodJobs === true && seat) this.tackle.finish(seat);
     if (sweetNod === true && seat) this.hazards.give(seat, 'sweet-nod');
     // Any gear by its id for that visit, or the warmest suit there is.
     const lent =

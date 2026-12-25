@@ -39,6 +39,9 @@ const LIMITS = {
   parts: [1.1, 2],
   // Longer, and nobody would look at the bobber any more.
   hook: [1.1, 2],
+  tinies: [1.1, 10],
+  asked: [1.1, 2.5],
+  mastery: [2, 2],
   outOfHours: [1.1, 2],
   shoal: [0.2, 0.6],
   stir: [1.1, 2],
@@ -117,6 +120,10 @@ function checkAbility(
     chill,
     cup,
     tow,
+    company,
+    waters,
+    chord,
+    rings,
   }: GearGives,
   content: Pick<Content, 'variants' | 'areas'>,
 ): void {
@@ -153,6 +160,31 @@ function checkAbility(
     if (tow.weather.length === 0) entry.fail('gives.tow never says in which weather.');
     entry.range('gives.tow.seconds', tow.seconds, 0.5, 3);
     entry.range('gives.tow.start', tow.start, 0.02, 0.2);
+  }
+  if (company) {
+    entry.range('gives.company.each', company.each, 0.01, 0.06);
+    entry.whole('gives.company.most', company.most, 1, 6);
+    entry.range('gives.company.radius', company.radius, 2, 12);
+  }
+  if (waters) {
+    entry.range('gives.waters.chance', waters.chance, 0.1, 0.5);
+    entry.range('gives.waters.metres', waters.metres, 5, 80);
+  }
+  if (chord) {
+    entry.whole('gives.chord.every', chord.every, 5, 20);
+    entry.oneOf('gives.chord.coat', chord.coat, coats);
+    if (helper || seventh || leaves || chill)
+      entry.fail('counts for a chord and for something else.');
+  }
+  if (rings) {
+    entry.range('gives.rings.share', rings.share, 0.25, 1);
+    entry.range('gives.rings.strength', rings.strength, 1, 3);
+    for (const id of rings.areas) {
+      if (!content.areas.some((area) => area.id === id)) entry.fail(`a ring is of no area: ${id}.`);
+    }
+    for (const value of Object.values(rings.each)) {
+      if (value <= 0) entry.fail('a ring makes it worse.');
+    }
   }
   if (lends && !lends.time && !lends.weather) entry.fail('gives.lends lends nothing.');
   if (sprouts) {

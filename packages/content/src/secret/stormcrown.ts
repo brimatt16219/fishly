@@ -12,7 +12,8 @@ export const STORMCROWN_SECRETS: Readonly<Record<string, FishSecret>> = {
   'chain-bream': {
     habitats: ['lee-water'],
     share: 1.2,
-    prefers: { bait: ['lugworm'] },
+    prefers: { time: ['dawn', 'day'], bait: ['lugworm'] },
+    even: ['time'],
     fight: { behaviours: ['sulker', 'drifter'], tempo: 0.42, stamina: 0.45 },
   },
   'tin-herring': {
@@ -44,7 +45,8 @@ export const STORMCROWN_SECRETS: Readonly<Record<string, FishSecret>> = {
   'gale-gurnard': {
     habitats: ['wild-sea'],
     share: 1.2,
-    prefers: { bait: ['shore-shrimp'] },
+    prefers: { weather: ['wind', 'storm'], bait: ['shore-shrimp'] },
+    even: ['weather'],
     fight: { behaviours: ['leaper', 'drifter'], tempo: 0.56, stamina: 0.45 },
   },
   'ten-umbrella-squid': {
@@ -76,7 +78,8 @@ export const STORMCROWN_SECRETS: Readonly<Record<string, FishSecret>> = {
   'landing-loach': {
     habitats: ['slate-basin', 'seventh-basin'],
     share: 1,
-    prefers: { bait: ['lugworm'] },
+    prefers: { time: ['dawn', 'dusk'], bait: ['lugworm'] },
+    even: ['time'],
     fight: { behaviours: ['sulker', 'drifter'], tempo: 0.42, stamina: 0.5 },
   },
   'loose-slate': {

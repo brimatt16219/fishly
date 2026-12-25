@@ -278,6 +278,7 @@ describe('the bag in the room', () => {
         { kind: 'bobber', id: 'raised-hand' },
         { kind: 'bobber', id: 'odd-mitten' },
         { kind: 'bobber', id: 'moth-lamp' },
+        { kind: 'boat', id: 'barrel-raft' },
         { kind: 'boat', id: 'paper-ship' },
         { kind: 'decor', id: 'quay-in-a-bottle' },
         { kind: 'decor', id: 'whale-bones' },

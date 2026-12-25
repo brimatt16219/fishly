@@ -118,6 +118,13 @@ export const AREAS: readonly Area[] = [
       { id: 'table-water', name: 'Beside the Long Table' },
       { id: 'the-ink', name: 'The Ink' },
       { id: 'his-water', name: 'The Water by His Bed' },
+      { id: 'paint-red', name: 'Red Paint' },
+      { id: 'paint-orange', name: 'Orange Paint' },
+      { id: 'paint-yellow', name: 'Yellow Paint' },
+      { id: 'paint-green', name: 'Green Paint' },
+      { id: 'paint-blue', name: 'Blue Paint' },
+      { id: 'paint-violet', name: 'Violet Paint' },
+      { id: 'paint-rinse', name: 'The Rinse' },
     ],
   },
   {
@@ -291,6 +298,28 @@ export const AREAS: readonly Area[] = [
       { id: 'low-cloud', name: 'Low on the Cloud' },
       { id: 'open-air', name: 'Over the Cloud' },
       { id: 'high-air', name: 'High over the Cloud' },
+    ],
+  },
+  // The last small places, for levels 150 and on (`latePlaces.ts`). What is behind the doors of the
+  // Toll Rock is other areas' water.
+  {
+    id: 'late-isles',
+    name: 'The Late Isles',
+    levels: null,
+    baseXp: 60,
+    habitats: [
+      { id: 'hush-water', name: 'Hush Water', baseXp: 52 },
+      { id: 'dead-quiet', name: 'Dead Quiet', baseXp: 52 },
+      { id: 'moon-none', name: 'No Moon' },
+      { id: 'moon-sliver', name: 'The First Sliver' },
+      { id: 'moon-half', name: 'The Half Moon' },
+      { id: 'moon-swelling', name: 'The Swelling Moon' },
+      { id: 'moon-full', name: 'The Full Moon' },
+      { id: 'moon-shrinking', name: 'The Shrinking Moon' },
+      { id: 'moon-late-half', name: 'The Other Half' },
+      { id: 'moon-rind', name: 'The Rind' },
+      { id: 'toe-water', name: 'By the Toe' },
+      { id: 'toe-stirred', name: 'After a Tickle' },
     ],
   },
   // The jungle island. No band of levels: the river takes any rod from the first day on.

@@ -45,6 +45,8 @@ export interface CaughtFish extends FishVariant {
   pageDone?: true;
   /** The mastery tier of its species, when this catch raised it. */
   tier?: number;
+  /** How many catches it counts as towards mastery, if more than one. */
+  counts?: number;
   /** Landed at once, with no fight, by a player who has mastered the species. */
   quick?: true;
   /** Coins of gold that were stuck to it, out of lava, or that it had swallowed, out of the pool of Undersold. They are the player's at once, apart from its price. */
@@ -147,6 +149,24 @@ export const CLOSE_HELD = 4102;
 export type LookAnswer =
   { ok: true } | { ok: false; problem: 'not-a-look' | 'body' | 'away' | 'unearned' };
 
+/** Buys something the wardrobe sells, by its id. */
+export interface WardrobeRequest {
+  type: 'buy';
+  thing: string;
+}
+export type WardrobeProblem = 'away' | 'coins' | 'owned' | 'unknown' | 'trading';
+/** It is theirs, or why not. */
+export type WardrobeAnswer =
+  { type: 'bought'; thing: string } | { type: 'refused'; problem: WardrobeProblem };
+
+/** A request from a browser, or nothing if it is not one. */
+export function readWardrobeRequest(value: unknown): WardrobeRequest | undefined {
+  if (typeof value !== 'object' || value === null) return undefined;
+  const { type, thing } = value as Record<string, unknown>;
+  if (type !== 'buy' || typeof thing !== 'string' || thing.length > 40) return undefined;
+  return { type, thing };
+}
+
 /** Room message names. */
 export const ROOM = {
   /** Browser to room: a ClientMessage. Room to browser: a ServerMessage. */
@@ -155,6 +175,8 @@ export const ROOM = {
   move: 'move',
   /** Browser to room: a CharacterLook. Room to browser: a LookAnswer. */
   look: 'look',
+  /** Browser to room: a WardrobeRequest. Room to browser: a WardrobeAnswer. */
+  wardrobe: 'wardrobe',
   /** Browser to room, in development only: a ClockChange. */
   clock: 'clock',
   /** Room to browser: a Shown, after another player's reveal. */
@@ -206,6 +228,8 @@ export const ROOM = {
   net: 'net',
   /** Browser to room: a RodRequest. Room to browser: a RodMessage. */
   rods: 'rods',
+  /** Browser to room: a TackleRequest. Room to browser: a TackleMessage. */
+  tackle: 'tackle',
   /** Browser to room: a BirdRequest, for the diving bird. Room to browser: a BirdMessage. */
   bird: 'bird',
   /** Browser to room: a PetRequest, for the animals won by kindness. Room to browser: a PetMessage. */
@@ -270,6 +294,8 @@ export const ROOM = {
   rope: 'rope',
   /** Browser to room: a LedgeRequest, below the Godsdeep. Room to browser: a LedgeMessage (`ledges.ts`). */
   ledges: 'ledges',
+  /** Browser to room: a LateRequest, on the four late small places. Room to browser: a LateMessage (`late.ts`). */
+  late: 'late',
   /** The copper forks round the Stormcrown Isles, and the great jar. */
   jar: 'jar',
   /** Browser to room: a TempleRequest, in one of the rooms of the temple of Swelter. Room to browser: a TempleMessage. */
@@ -337,11 +363,18 @@ export interface ClockChange extends TowChoice, PlaceChoice {
   rains?: number;
   /** Puts a sprig of sweet-nod behind the player's ear, at any hour. It wilts at the next dawn. */
   sweetNod?: true;
+  /** Does all three small jobs of the rod in this player's hand. */
+  rodJobs?: true;
   /** Finishes the jobs in this player's hand, and leaves them a letter with something of everything. */
   jobs?: true;
   letter?: true;
   /** Fills the player's basin at the Weighhouse for so many seconds. */
   basin?: number;
+  /**
+   * The late small places: `day` sets which it is, counted on from 0 for a night without a
+   * moon, `door` lets one of the Toll Rock down, and `stir` tickles the Toe, rested or not.
+   */
+  late?: { day?: number; door?: string; stir?: true };
   /**
    * Raftmarket goes on by so many berths, or is about to cast off, for the whole room;
    * or this player is put on it.

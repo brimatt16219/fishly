@@ -9,7 +9,8 @@ export const TOADSTOOLS_SECRETS: Readonly<Record<string, FishSecret>> = {
   doffcap: {
     habitats: ['cap-shade'],
     share: 1,
-    prefers: { bait: ['lugworm'] },
+    prefers: { weather: ['rain', 'fog'], bait: ['lugworm'] },
+    even: ['weather'],
     fight: { behaviours: ['darter'], tempo: 0.45, stamina: 0.25 },
   },
   sporeling: {

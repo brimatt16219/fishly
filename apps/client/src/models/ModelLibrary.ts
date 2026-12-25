@@ -21,6 +21,7 @@ import type { Wind } from '../wind/Wind';
 import { dyed } from './dyes';
 import { fetchModelFile } from './packed';
 import { PALETTE } from './palette';
+import { oneColour } from './tinted';
 
 /**
  * What a surface of a model does. Most are `solid`. Leaves sway in the wind;
@@ -103,6 +104,8 @@ export interface Placement {
   lean?: number;
   /** Other colours than its own, for a model of the kits (`dyes.ts`). */
   dye?: Dye;
+  /** The colour of its `tint` surfaces, as a player has painted it. */
+  tint?: number;
 }
 
 /** Copies of models, joined together. */
@@ -246,6 +249,7 @@ interface Part {
   geometry: THREE.BufferGeometry;
   matrix: THREE.Matrix4;
   dye?: Dye;
+  tint?: number;
 }
 
 /**
@@ -274,14 +278,19 @@ function* join(parts: readonly Part[], bases: boolean): Generator<void, THREE.Bu
   let corner = 0;
   let next = 0;
   let rested = 0;
-  for (const { geometry, matrix, dye } of parts) {
+  for (const { geometry, matrix, dye, tint } of parts) {
     if (corner - rested > CORNERS_A_STEP) {
       rested = corner;
       yield;
     }
     const position = geometry.getAttribute('position');
     const normal = geometry.getAttribute('normal');
-    const colour = dye ? dyed(geometry, dye) : geometry.getAttribute('color');
+    const colour =
+      tint !== undefined
+        ? oneColour(position.count, tint)
+        : dye
+          ? dyed(geometry, dye)
+          : geometry.getAttribute('color');
     for (let i = 0; i < position.count; i++) {
       const at = (corner + i) * 3;
       point.fromBufferAttribute(position, i).applyMatrix4(matrix).toArray(positions, at);
@@ -455,7 +464,13 @@ export class ModelLibrary {
       );
       for (const { slot, geometry } of pieces) {
         const list = parts.get(slot) ?? [];
-        list.push(spot.dye ? { geometry, matrix, dye: spot.dye } : { geometry, matrix });
+        const tint = slot === 'tint' ? spot.tint : undefined;
+        list.push({
+          geometry,
+          matrix,
+          ...(spot.dye && { dye: spot.dye }),
+          ...(tint !== undefined && { tint }),
+        });
         parts.set(slot, list);
       }
       for (const [x, y, z] of version.lights) {

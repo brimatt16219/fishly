@@ -557,6 +557,7 @@ export class Bag {
    */
   earn(book: Iterable<BookRecord>, deeds: Deeds = {}): Thing[] {
     const records = [...book];
+    const rods = this.content.rods.filter(({ id }) => this.owns(id)).length;
     const { charms, bobbers, boats } = this.content;
     const things: Thing[] = [];
     for (const charm of charms) {
@@ -574,7 +575,7 @@ export class Bag {
     }
     for (const rod of this.content.rods) {
       if (!rod.earn || this.rods.has(rod.id)) continue;
-      if (!isEarned(rod.earn, this.content, records, deeds)) continue;
+      if (!isEarned(rod.earn, this.content, records, { ...deeds, rods })) continue;
       this.rods.add(rod.id);
       things.push({ kind: 'rod', id: rod.id });
     }

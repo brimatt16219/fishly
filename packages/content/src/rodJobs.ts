@@ -1,0 +1,132 @@
+import type { AreaId, RarityId, TimeOfDay, Weather } from './types.ts';
+
+/**
+ * Three small jobs for every rod, each of a kind that suits it (task 5.31). They count what is
+ * landed on that rod alone. Whoever has done all three may wear it gilded, which is a look and
+ * nothing else. Goals are an evening's worth with the rod, and nothing asks for one named fish
+ * or for one in a coat that luck alone brings.
+ */
+export interface RodJob {
+  goal: number;
+  time?: readonly TimeOfDay[];
+  weather?: readonly Weather[];
+  area?: AreaId;
+  /** This rare, or rarer. */
+  rarity?: RarityId;
+  clean?: true;
+  /** One after another: a fish that is not clean, or gets away, begins it again. */
+  inARow?: true;
+  /** In any coat. */
+  coat?: true;
+  size?: 'giant' | 'tiny';
+  baited?: true;
+  shoal?: true;
+  /** Out of lava. */
+  lava?: true;
+  /** Counted in whole kilograms and not in fish. */
+  kilos?: true;
+}
+export type RodJobs = readonly [RodJob, RodJob, RodJob];
+
+const any = (goal: number): RodJob => ({ goal });
+const by = (time: readonly TimeOfDay[], goal: number): RodJob => ({ goal, time });
+const night = (goal: number): RodJob => by(['night'], goal);
+const under = (weather: readonly Weather[], goal: number): RodJob => ({ goal, weather });
+const at = (area: AreaId, goal: number): RodJob => ({ goal, area });
+const clean = (goal: number): RodJob => ({ goal, clean: true });
+const row = (goal: number): RodJob => ({ goal, clean: true, inARow: true });
+const rare = (goal: number, rarity: RarityId = 'rare'): RodJob => ({ goal, rarity });
+const coats = (goal: number): RodJob => ({ goal, coat: true });
+const giants = (goal: number): RodJob => ({ goal, size: 'giant' });
+const baited = (goal: number): RodJob => ({ goal, baited: true });
+const shoal = (goal: number): RodJob => ({ goal, shoal: true });
+const lava = (goal: number): RodJob => ({ goal, lava: true });
+const kilos = (goal: number): RodJob => ({ goal, kilos: true });
+
+/** By the rod's id. A test fails for a rod without them, and for two rods with the same three. */
+export const ROD_JOBS: Readonly<Record<string, RodJobs>> = {
+  // ---- Sold and given on the way to the Caldera
+  'driftwood-rod': [any(25), at('lanternquay', 15), clean(5)],
+  'quayside-rod': [at('lanternquay', 40), by(['day'], 20), clean(15)],
+  'all-thumbs-rod': [any(40), clean(5), rare(2)],
+  'lamplighter-rod': [night(30), by(['dusk'], 15), clean(20)],
+  'latelight-rod': [night(25), clean(20), rare(3)],
+  'buttress-rod': [kilos(300), at('coral-steps', 25), clean(20)],
+  'derrick-rod': [at('midway-isles', 25), at('open-sea', 25), kilos(200)],
+  'bollard-rod': [any(50), row(5), under(['wind', 'storm'], 15)],
+  'stairwright-rod': [at('coral-steps', 40), clean(30), rare(5)],
+  'mothwing-rod': [baited(50), night(25), at('midway-isles', 20)],
+  'windpipe-rod': [under(['wind', 'storm'], 40), any(60), rare(4)],
+  'slowcoach-rod': [clean(40), by(['dawn'], 15), rare(5)],
+  'wishribbon-rod': [rare(10), coats(12), rare(2, 'epic')],
+  'spillway-rod': [any(80), shoal(20), under(['rain'], 20)],
+  'eighth-cup-rod': [kilos(250), at('coral-steps', 20), clean(24)],
+  'pothook-rod': [lava(30), by(['dawn', 'dusk'], 20), clean(25)],
+  'contrary-rod': [night(30), under(['rain', 'fog'], 25), rare(6)],
+  'reefheart-rod': [coats(30), at('coral-steps', 50), clean(40)],
+  'pendulum-rod': [night(30), by(['day'], 30), row(6)],
+  'mosaic-rod': [coats(35), baited(30), any(70)],
+  'bogoak-rod': [kilos(800), at('mistmere-fen', 30), row(8)],
+  'gullwake-rod': [shoal(40), at('open-sea', 40), clean(32)],
+  'reedwhistle-rod': [any(90), at('mistmere-fen', 40), under(['wind'], 20)],
+  'strayfire-rod': [rare(14), night(30), rare(3, 'epic')],
+  'ferrypole-rod': [at('mistmere-fen', 50), under(['fog'], 20), clean(40)],
+  'manyhands-rod': [clean(50), rare(10), any(100)],
+  'borrowed-reed-rod': [baited(60), at('mistmere-fen', 35), clean(35)],
+  'highflier-rod': [row(8), at('ember-isles', 30), clean(45)],
+  'toothpick-rod': [lava(40), kilos(1_200), clean(35)],
+  'tenth-lamp-rod': [by(['dusk', 'night'], 50), rare(12), clean(40)],
+  'ithmere-rod': [night(40), coats(15), row(8)],
+  'quickmatch-rod': [any(100), at('emberjaw-caldera', 35), by(['dawn'], 15)],
+  'nightjar-rod': [by(['dusk'], 20), night(45), clean(30)],
+  'held-breath-rod': [row(7), rare(10), kilos(700)],
+  'longstraw-rod': [rare(18), coats(20), rare(4, 'epic')],
+  'moonrake-rod': [night(50), coats(25), clean(45)],
+  'fourwater-rod': [any(100), row(8), at('open-sea', 30)],
+  'cradlerail-rod': [night(40), clean(50), lava(30)],
+  // ---- Frostspire and Swelter
+  'sledge-runner-rod': [at('frostspire-reach', 50), any(110), under(['wind'], 20)],
+  'brolly-rod': [under(['rain'], 40), at('swelter', 40), clean(40)],
+  'second-knock-rod': [giants(4), kilos(1_500), clean(35)],
+  'snooze-rod': [night(45), clean(45), rare(12)],
+  'shinbone-rod': [kilos(3_000), giants(2), row(9)],
+  'clearpane-rod': [rare(20), coats(22), rare(5, 'epic')],
+  'fortieth-step-rod': [giants(4), kilos(2_500), at('frostspire-reach', 35)],
+  'sprig-rod': [by(['day'], 45), at('swelter', 35), any(110)],
+  'long-thaw-rod': [at('frostspire-reach', 60), by(['dawn'], 20), clean(45)],
+  'hundredheat-rod': [lava(50), row(10), at('emberjaw-caldera', 60)],
+  'orrowen-rod': [clean(50), at('frostspire-reach', 45), coats(20)],
+  'same-old-stick-rod': [at('lanternquay', 30), any(120), rare(10)],
+  'pinhook-rod': [{ goal: 20, size: 'tiny' }, any(110), at('coral-steps', 20)],
+  'magpie-shelf-rod': [any(120), coats(20), by(['day'], 50)],
+  'errand-pole-rod': [any(100), baited(40), at('lanternquay', 25)],
+  'slowfrost-rod': [at('frostspire-reach', 70), coats(35), clean(55)],
+  'rainstick-rod': [under(['rain'], 50), at('swelter', 60), coats(35)],
+  'say-again-rod': [any(120), clean(45), at('open-sea', 40)],
+  // ---- Stormcrown
+  'weatherwise-rod': [
+    under(['rain', 'fog'], 40),
+    under(['clear'], 40),
+    under(['wind', 'storm'], 40),
+  ],
+  'count-of-seven-rod': [any(140), rare(14), row(7)],
+  'mooring-rod': [kilos(5_000), giants(3), at('stormcrown-isles', 40)],
+  'weatherback-rod': [under(['wind', 'rain', 'storm'], 60), at('open-sea', 45), clean(50)],
+  'crown-prong-rod': [at('stormcrown-isles', 70), under(['storm'], 25), coats(40)],
+  'good-company-rod': [any(130), shoal(40), clean(50)],
+  // ---- The Choir and the Godsdeep
+  'spare-verse-rod': [clean(60), at('sunken-choir', 50), rare(15)],
+  'pitch-pipe-rod': [any(140), at('sunken-choir', 45), by(['dawn'], 25)],
+  'clamorne-rod': [night(50), coats(25), at('sunken-choir', 55)],
+  'upbeat-rod': [row(10), at('sunken-choir', 40), clean(55)],
+  'rose-window-rod': [at('sunken-choir', 80), by(['day'], 50), coats(45)],
+  'two-waters-rod': [any(140), at('open-sea', 50), rare(15)],
+  'whole-chord-rod': [clean(80), coats(20), row(12)],
+  'not-today-rod': [at('godsdeep', 50), row(10), rare(16)],
+  'dead-weight-rod': [kilos(8_000), at('godsdeep', 45), any(130)],
+  'still-on-line-rod': [clean(60), night(50), at('godsdeep', 55)],
+  'wick-rod': [night(55), at('godsdeep', 40), clean(50)],
+  'night-light-rod': [at('godsdeep', 80), night(60), coats(45)],
+  'any-old-rod': [any(150), baited(60), rare(25)],
+  'bare-hook-rod': [clean(40), row(8), rare(10, 'epic')],
+};

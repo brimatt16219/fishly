@@ -133,13 +133,13 @@ export function masterySale(catches: number, rules: BookRules): number[] {
 /** The record after one more catch of its species. Only one off the line moves the way to a certain Shiny. */
 export function addToBook(
   record: BookRecord | undefined,
-  fish: { fishId: string; grams: number; size: FishSize } & FishVariant,
+  fish: { fishId: string; grams: number; size: FishSize; counts?: number } & FishVariant,
   onLine = true,
 ): BookRecord {
   const coats = record?.coats ?? [];
   return {
     fishId: fish.fishId,
-    catches: (record?.catches ?? 0) + 1,
+    catches: (record?.catches ?? 0) + (fish.counts ?? 1),
     heaviestGrams: Math.max(record?.heaviestGrams ?? 0, fish.grams),
     giant: (record?.giant ?? false) || fish.size === 'giant',
     tiny: (record?.tiny ?? false) || fish.size === 'tiny',

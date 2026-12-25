@@ -1463,4 +1463,182 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
       ),
     ],
   },
+  // ------------------------------------------------ Between the late places
+  // The oldest rod there is, with a bud on it
+  'same-old-stick-rod': {
+    rim: 'B',
+    track: 'N',
+    rest: 'J',
+    fill: 'l',
+    grain: 't',
+    weave: WEAVE.slant,
+    mark: 'w',
+    fish: FISH.plain,
+    cap: art(
+      '...ll./..lLl./...bB./..bBB./..wwww/..ssss/..BBB./..BcB./..bBB./..wwww/..ssss/..BBB./.BBBBB',
+    ),
+    crest: [
+      art(
+        '......pp......./.....pPPp....../......pp..ll.../..l...L..lLl.../.lLl..L.LL...../..bBBBBBBBBBb../.B....B......B.',
+      ),
+    ],
+  },
+  // A knitting needle and one red bead
+  'pinhook-rod': {
+    rim: 'a',
+    track: 'N',
+    rest: 'J',
+    fill: 'M',
+    grain: 'i',
+    weave: WEAVE.dots,
+    mark: 'g',
+    fish: FISH.plain,
+    cap: art(
+      '..rr../.rRRr./..rr../...a../...a../..aAa./...a../...a../..www./...a../...a../..aAa./.aaaaa',
+    ),
+    crest: [
+      art(
+        '............a../............aa./.............a./.rr.........a.a/rRRaaaaaaaaaa.a/.rr..........a./...............',
+      ),
+    ],
+  },
+  // Whatever shone
+  'magpie-shelf-rod': {
+    rim: 'G',
+    track: 'N',
+    rest: 'U',
+    fill: 'g',
+    grain: 'y',
+    weave: WEAVE.tiles,
+    mark: 'W',
+    fish: FISH.finned,
+    cap: art(
+      '.jjjj./jIIIIj/jIjjIj/jIIIIj/.jjjj./..GG../.rrrr./rRwwRr/.rrrr./..GG../..ii../.iiii./GGGGGG',
+    ),
+    crest: [
+      art(
+        '.ii.......jj.../iWWi.....jIIj../iWWi.rrr.jIIj../.ii.rRwRr.jj.gg/..i..rrr.....gG/.BBBBBBBBBBBBB./..B.........B..',
+      ),
+    ],
+  },
+  // Brown paper and red string
+  'errand-pole-rod': {
+    rim: 'B',
+    track: 'C',
+    rest: 'c',
+    fill: 'b',
+    grain: 'Y',
+    weave: WEAVE.cloth,
+    mark: 'W',
+    fish: FISH.plain,
+    cap: art(
+      '.bbbb./bBrBBb/brrrrb/bBrBBb/.bbbb./..rr../...r../..wwww/..ssss/..BBB./..wwww/..ssss/.BBBBB',
+    ),
+    crest: [
+      art(
+        '.....r...r...../......r.r....../..bbbbbrbbbbb../..bBBBBrBBBBb../..rrrrrrrrrrr../..bBBBBrBBBBb../..bbbbbrbbbbb..',
+      ),
+    ],
+  },
+  // Four ribbons on one grip, round a fire
+  'good-company-rod': {
+    rim: 'o',
+    track: 'C',
+    rest: 'c',
+    fill: 'y',
+    grain: 'h',
+    weave: WEAVE.planks,
+    mark: 'W',
+    fish: FISH.round,
+    cap: art(
+      '..oo../.oggo./.ogWo./..oo../..tt../..tt../..pp../..pp../..gg../..gg../..vv../..vv../oooooo',
+    ),
+    crest: [
+      art(
+        '.......g......./......gog....../..t...goog...v./.ttt..goWo..vvv/.tTt.OcccccOvVv/.ttt..c...c.vvv/...............',
+      ),
+      art(
+        '........g....../......gog....../..t...goog...v./.ttt.goWog..vvv/.tTt.OcccccOvVv/.ttt..c...c.vvv/...............',
+      ),
+    ],
+  },
+  // One line warm, one line cold
+  'two-waters-rod': {
+    rim: 't',
+    track: 'N',
+    rest: 'U',
+    fill: 'I',
+    grain: 't',
+    weave: WEAVE.ripple,
+    mark: 'W',
+    fish: FISH.long,
+    cap: art(
+      '.t..o./tTt.o./.t.oOo/.t..o./.t..o./.tttoo/..www./..iii./.tttoo/.t..o./tTt.o./.t.oOo/tttooo',
+    ),
+    crest: [
+      art(
+        '..tt......oo.../.tTTt.t..oOOoo./tTwTTtt.oOOwOOo/.tTTt.t..oOOoo./..tt......oo.../..I..I..I..I.../.I.II.II.II.I..',
+      ),
+    ],
+  },
+  // Eight pipes, the longest at the ends
+  'whole-chord-rod': {
+    rim: 'G',
+    track: 'q',
+    rest: 'V',
+    fill: 'y',
+    grain: 'h',
+    weave: WEAVE.rungs,
+    mark: 'W',
+    fish: FISH.finned,
+    cap: art(
+      'g....g/g....g/gg..gg/gg..gg/gggggg/gvvvvg/gvwwvg/gvvvvg/GGGGGG/.wwww./.iiii./.wwww./GGGGGG',
+    ),
+    crest: [
+      art(
+        'g.............g/g.g.........g.g/g.g.g.....g.g.g/g.g.g.g.g.g.g.g/GGGGGGGGGGGGGGG/.vwvwvwvwvwvwv./..vvvvvvvvvvv..',
+      ),
+    ],
+  },
+  // Pale wood, and a gap where a gift goes
+  'any-old-rod': {
+    rim: 's',
+    track: 'N',
+    rest: 'J',
+    fill: 'w',
+    grain: 'h',
+    weave: WEAVE.slant,
+    mark: 'g',
+    fish: FISH.round,
+    cap: art(
+      '.wwww./wssssw/ws..sw/ws..sw/wssssw/.wwww./..ss../..ww../..ss../..ww../..ss../..ww../ssssss',
+    ),
+    crest: [
+      art(
+        '.....wwwww...../....ws...sw..../...ws..g..sw.../...ws.....sw.../....ws...sw..../.sss.wwwww.sss./s.............s',
+      ),
+      art(
+        '.....wwwww...../....ws...sw..../...ws.....sw.../...ws..v..sw.../....ws...sw..../.sss.wwwww.sss./s.............s',
+      ),
+    ],
+  },
+  // A line, and a ring on a finger
+  'bare-hook-rod': {
+    rim: 'G',
+    track: 'K',
+    rest: 'N',
+    fill: 'W',
+    grain: 'i',
+    weave: WEAVE.plain,
+    mark: 'g',
+    fish: FISH.long,
+    cap: art(
+      '..W.../..W.../..W.../..W.../..W.../.GggG./.G..G./.GggG./..W.../..W.../..W.../..W.../.GGGG.',
+    ),
+    crest: [
+      art(
+        '.......W......./.......W......./.......W......./...W...W......./..WWW..W......./...W...W......./....WWW........',
+      ),
+    ],
+  },
 };

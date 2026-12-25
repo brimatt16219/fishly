@@ -186,6 +186,26 @@ const WORDS: Words = {
     `${percent(chance)} of fish are ${coatName(coat)} at ${AREAS.find(({ id }) => id === area)?.name}`,
   ],
   cup: ({ fish }) => [`Feed it ${fish} plain fish, and the next one comes up heavy`],
+  tinies: (times) => [`Tiny ones ${times} times as often`],
+  asked: (times) => [`Fish that somebody has asked you for bite ${often(times)}`],
+  company: ({ each, most, radius }) => [
+    `Bites come ${percent(each)} sooner for each angler within ${radius} m, up to ${percent(each * most)}`,
+    'And for them as well',
+  ],
+  waters: ({ chance }) => [
+    `${percent(chance)} of the time a fish of the next water of the same place bites`,
+  ],
+  chord: ({ every, coat }) => [
+    `Each clean catch adds a voice. With ${every} the next fish is ${coatName(coat)}`,
+  ],
+  rings: ({ areas, share, each, strength }) => [
+    `A ring for each of ${areas.length} areas with ${percent(share)} of its page in your book`,
+    `Each ring: ${statWords(each)}, Strength x${strength}`,
+  ],
+  borrows: () => ['It does what any one of your other rods does. You choose which'],
+  mastery: (times) => [
+    `A clean catch counts ${times === 2 ? 'twice' : `${times} times`} towards mastery`,
+  ],
   stir: (times) => [`Stirs bosses ${times === 2 ? 'twice as fast' : `x${times}`}`],
 };
 

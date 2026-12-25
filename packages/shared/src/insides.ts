@@ -49,6 +49,8 @@ export interface Done {
   warm?: readonly HazardKind[];
   /** Whether the seventh wave has just gone out from before the door under the breakwater. */
   wave?: boolean;
+  /** Whether it is night and no moon lies in the Moon Basin (`late.ts`). */
+  moonless?: boolean;
   /** What holds of the song of the Sunken Choir (`choir.ts`). */
   songs?: readonly SongWay[];
   /** The great bosses they have stood through a fight with, won or lost, by id. */
@@ -63,7 +65,21 @@ export const isShown = (
 
 /** Whether a player has done what something asks for. */
 export function hasDone(
-  { quest, found, time, dreams, word, shows, ranks = {}, rains, warm, wave, song, fought }: Opens,
+  {
+    quest,
+    found,
+    time,
+    dreams,
+    word,
+    shows,
+    ranks = {},
+    rains,
+    warm,
+    wave,
+    song,
+    fought,
+    moonless,
+  }: Opens,
   done: Done,
 ): boolean {
   const { records, places } = done;
@@ -74,6 +90,7 @@ export function hasDone(
   }
   if (dreams && !done.dreams) return false;
   if (wave && !done.wave) return false;
+  if (moonless && !done.moonless) return false;
   if (song && !done.songs?.includes(song)) return false;
   if (fought && !done.fought?.includes(fought)) return false;
   if (rains?.some((rain) => !done.rains?.includes(rain))) return false;

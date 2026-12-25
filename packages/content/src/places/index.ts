@@ -1,9 +1,11 @@
 import { CINDERBLOOM_BEDS } from './cinderbloomBeds.ts';
 import { DRIZZLE_END } from './drizzleEnd.ts';
 import { GLASSWRACK } from './glasswrack.ts';
+import { HUSH } from './hush.ts';
 import { KETTLE_ROCK } from './kettleRock.ts';
 import { KITEHOOK_BLUFF } from './kitehookBluff.ts';
 import { LONG_LEGS } from './longLegs.ts';
+import { MOON_BASIN } from './moonBasin.ts';
 import { MOTHWICK_WOOD } from './mothwickWood.ts';
 import { OPEN_PALM } from './openPalm.ts';
 import { QUARTERHOLM } from './quarterholm.ts';
@@ -12,7 +14,9 @@ import { SKYGLASS_FLATS } from './skyglassFlats.ts';
 import { SLAGWATER_CUT } from './slagwaterCut.ts';
 import { SNUFFED_LIGHT } from './snuffedLight.ts';
 import { STOPCLOCK_PLACE } from './stopclock.ts';
+import { THE_TOE } from './theToe.ts';
 import { TOADSTOOLS } from './toadstools.ts';
+import { TOLL_ROCK } from './tollRock.ts';
 import { TURNTURTLE } from './turnturtle.ts';
 import type { PlaceData } from './types.ts';
 import { WEIGHHOUSE_PLACE } from './weighhouse.ts';
@@ -47,4 +51,8 @@ export const SMALL_PLACES: readonly PlaceData[] = [
   SEVEN_ALONE,
   TOADSTOOLS,
   TURNTURTLE,
+  HUSH,
+  MOON_BASIN,
+  TOLL_ROCK,
+  THE_TOE,
 ];

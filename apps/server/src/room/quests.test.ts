@@ -6,6 +6,7 @@ import {
   averageGrams,
   type BagMessage,
   type CaughtFish,
+  JOBS_RECORD,
   newQuest,
   type QuestMessage,
   type QuestRequest,
@@ -224,7 +225,9 @@ describe.concurrent('quests in the room', () => {
     const saved = await store.load(player.id);
     expect(saved.coins).toBe(quest.prize.coins);
     expect(saved.fish).toHaveLength(1);
-    expect(saved.quests).toMatchObject([{ quest: quest.id, done: true }]);
+    // Beside it only what the jobs of the rod have come to.
+    const quests = saved.quests.filter((one) => one.quest !== JOBS_RECORD);
+    expect(quests).toMatchObject([{ quest: quest.id, done: true }]);
     expect(saved.xp).toBe(sprat.xp * (count + 1) + quest.prize.xp);
     await page.room.leave();
   }, 60_000);

@@ -21,6 +21,7 @@ import type { DreamRules } from './dreamTypes.ts';
 import type { BedRules, Blown, KilnRules, KiteRules } from './emberTypes.ts';
 import type { HoldRules, ShadowOdds, ShadowRules } from './farTypes.ts';
 import type { FrostOdds, FrostRules } from './frostTypes.ts';
+import type { FurnitureRules } from './furnitureTypes.ts';
 import type {
   AltarRules,
   BenchRules,
@@ -43,10 +44,11 @@ import type { HuntRules, HuntSecret } from './huntTypes.ts';
 import type { Inside } from './insideTypes.ts';
 import type { JarRules } from './jar.ts';
 import type { LampRules } from './lampTypes.ts';
+import type { LateRules } from './lateTypes.ts';
 import type { Dye } from './maps/dyes.ts';
 import type { MarketRules } from './marketTypes.ts';
 import type { FruitId } from './orchard.ts';
-import type { HunterRules, PasserOdds, PasserRules } from './passerTypes.ts';
+import type { HunterRules, OutlineId, PasserOdds, PasserRules } from './passerTypes.ts';
 import type { CaseRules, PersuadeRound, Persuasion } from './persuadeTypes.ts';
 import type { PetRules } from './petTypes.ts';
 import type { JobRules, PostRules, RoundRules, Town } from './postTypes.ts';
@@ -118,6 +120,7 @@ export const AREA_IDS = [
   'midway-isles',
   'far-isles',
   'ember-isles',
+  'late-isles',
   'swelter',
   'lashings',
   'unpaid-bill',
@@ -560,7 +563,9 @@ export interface Bait {
   /** An hour that fish believe it is while it is on the hook (`GearGives.lends`). */
   lends?: { time?: TimeOfDay; weather?: Weather };
   /** What gear gives besides its stats, of which a bait has only these. */
-  gives?: Pick<GearGives, 'xp' | 'heavier' | 'giants'>;
+  gives?: Pick<GearGives, 'xp' | 'heavier' | 'giants' | 'outOfHours'>;
+  /** With `draw`: it draws every fish of this outline, in every water, and no fish has it for a favourite. */
+  kin?: Exclude<OutlineId, 'great' | 'skim'>;
   /** Percent likelier that a Common fish bites, beside all others. */
   plain?: number;
   /** It does nothing to a catch but make a scene of it (`oddBaits.ts`). */
@@ -596,6 +601,10 @@ export type Earn =
   | { by: 'quest'; quest: string }
   /** So many fish brought to somebody who asks for them (`REQUESTS`). */
   | { by: 'asked'; person: string; count: number }
+  /** So many fish brought to all of those people together, by somebody of this level. */
+  | { by: 'requests'; count: number; level: number }
+  /** So many rods owned, the first among them. */
+  | { by: 'rods'; rods: number; level: number }
   /** From a guild: bought from the clerk, a gift or a trophy. `thing` is its own id. Nothing gives it by itself. */
   | { by: 'guild'; thing: string }
   /** Comes only with a letter from the maker of the game (`pnpm post`). `thing` is its own id. */
@@ -614,6 +623,8 @@ export type Earn =
   | { by: 'swap' }
   /** Bought at a stall of Undersold (`undersold.ts`). `thing` is its own id. Nothing gives it by itself. */
   | { by: 'stall'; thing: string }
+  /** Bought at a wardrobe, for good. `thing` is its own id. Nothing gives it by itself. */
+  | { by: 'wardrobe'; thing: string; price: number }
   /** Bought out of the hatch of Frostspire Reach that opens only in a blizzard (`frost.ts`). Nothing gives it by itself. */
   | { by: 'whiteout' }
   /** All of these fish caught, which belong together: `name` as in "the fish of the marrow". */
@@ -1312,6 +1323,8 @@ export interface Content {
   godsdeep: DeepRules;
   /** The Draught and the Dormitory below it. */
   ledges: LedgeRules;
+  /** Hush, the Moon Basin, the Toll Rock and the Toe. */
+  late: LateRules;
   /** The great jar of Lee Harbour, and the copper forks. */
   jar: JarRules;
   /** The round of the crown by boat, and the times to beat. */
@@ -1415,6 +1428,9 @@ export const LOOK_STYLE_PARTS = [
   'shoeStyle',
   'hands',
   'back',
+  'costume',
+  'lamp',
+  'over',
 ] as const;
 export type LookStylePart = (typeof LOOK_STYLE_PARTS)[number];
 /** Parts of a look that are a colour, picked from a row of swatches. */
@@ -1434,6 +1450,9 @@ export const LOOK_COLOUR_PARTS = [
   'shoes',
   'handsColor',
   'backColor',
+  'costumeColor',
+  'lampColor',
+  'overColor',
 ] as const;
 export type LookColourPart = (typeof LOOK_COLOUR_PARTS)[number];
 export type LookPart = LookStylePart | LookColourPart;
@@ -1454,6 +1473,8 @@ export interface LookStyle {
   over?: 'belt' | 'bib';
   /** A hat that sits in the hair instead of covering the top of it. */
   showsHair?: true;
+  /** A hat that is a mask over the whole head: no face, hair, beard, glasses or earrings are seen. The name over it always is. */
+  whole?: true;
 }
 
 /** A spot on an island where players do something, and how near they must stand. */
@@ -1901,7 +1922,7 @@ export interface LightRules {
 // ---------------------------------------------------------------- boats
 
 /** What a boat is for, which is how the boatyard sorts them. */
-export const BOAT_FLEETS = ['working', 'fast', 'deck', 'odd'] as const;
+export const BOAT_FLEETS = ['working', 'fast', 'deck', 'odd', 'joke'] as const;
 export type BoatFleet = (typeof BOAT_FLEETS)[number];
 
 /** A flat piece of deck: [lowest x, lowest z, highest x, highest z, height over the sea], in metres. */
@@ -2660,4 +2681,6 @@ export interface AquariumRules {
     /** Its foot, if it is in the way. */
     foot?: FloorRect;
   }[];
+  /** What players buy and stand where they like (`furniture.ts`). */
+  pieces: FurnitureRules;
 }

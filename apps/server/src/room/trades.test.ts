@@ -171,7 +171,9 @@ describe('a trade in the room', () => {
         { type: 'put', tankId: 'first-light', itemId: mine },
         { type: 'collect' },
         { type: 'buyTank', tankId: 'first-light' },
+        { type: 'buyPiece', kind: 'keg-stool' },
       ],
+      wardrobe: [{ type: 'buy', thing: 'paperbag' }],
       shrine: [{ type: 'offer', wish: CONTENT.shrine.wishes[0]?.id, fish: [mine] }],
       quest: [
         { type: 'take', quest: CONTENT.quests[0]?.id },
@@ -197,6 +199,7 @@ describe('a trade in the room', () => {
         { type: 'dig' },
       ],
       scales: [{ fish: [mine] }],
+      late: [{ type: 'toll', door: 'red', fish: mine }],
       swap: [{ swap: 'minnows', stay: 0 }],
       hazard: [{ type: 'buy', gear: 'felted-coat' }],
       frost: [{ type: 'look' }, { type: 'hatch' }],
@@ -225,6 +228,7 @@ describe('a trade in the room', () => {
         { type: 'buy', ware: 'crusts', price: 60 },
       ],
       rods: [{ type: 'feed', fish: mine }],
+      tackle: [{ type: 'take', drawer: 0 }],
       caves: [
         { type: 'pull', piece: 'bung' },
         { type: 'hang', hook: 0 },

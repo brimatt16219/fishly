@@ -9,7 +9,8 @@ export const GODSDEEP_SECRETS: Readonly<Record<string, FishSecret>> = {
   'plumbline-eel': {
     habitats: ['first-rope'],
     share: 1.2,
-    prefers: { bait: ['lugworm'] },
+    prefers: { time: ['dusk', 'night'], bait: ['lugworm'] },
+    even: ['time'],
     fight: { behaviours: ['sulker', 'drifter'], tempo: 0.36, stamina: 0.4 },
   },
   'inkwell-herring': {
@@ -40,7 +41,8 @@ export const GODSDEEP_SECRETS: Readonly<Record<string, FishSecret>> = {
   'bath-sponge-goby': {
     habitats: ['last-daylight'],
     share: 1.1,
-    prefers: { bait: ['shore-shrimp'] },
+    prefers: { time: ['dawn', 'day'], bait: ['shore-shrimp'] },
+    even: ['time'],
     fight: { behaviours: ['darter', 'sulker'], tempo: 0.36, stamina: 0.32 },
   },
   'wide-awake-pike': {
@@ -77,7 +79,8 @@ export const GODSDEEP_SECRETS: Readonly<Record<string, FishSecret>> = {
   'crumb-worm': {
     habitats: ['table-water'],
     share: 1.1,
-    prefers: { bait: ['lugworm'] },
+    prefers: { time: ['dusk', 'night'], bait: ['lugworm'] },
+    even: ['time'],
     fight: { behaviours: ['sulker', 'drifter'], tempo: 0.32, stamina: 0.34 },
   },
   'bowline-hagfish': {
@@ -108,7 +111,8 @@ export const GODSDEEP_SECRETS: Readonly<Record<string, FishSecret>> = {
   'sorry-fangtooth': {
     habitats: ['the-ink'],
     share: 1.1,
-    prefers: { bait: ['peeler-crab'] },
+    prefers: { time: ['night'], bait: ['peeler-crab'] },
+    even: ['time'],
     fight: { behaviours: ['darter', 'sulker'], tempo: 0.36, stamina: 0.34 },
   },
   'vain-angler': {

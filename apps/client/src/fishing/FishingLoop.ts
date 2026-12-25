@@ -1,4 +1,4 @@
-import type { CastRules, OutlineId, RarityId, RodKept } from '@fishly/content';
+import { type CastRules, type OutlineId, type RarityId, RODS, type RodKept } from '@fishly/content';
 import {
   type CaughtFish,
   type ClientMessage,
@@ -269,6 +269,10 @@ export class FishingLoop {
   }
 
   /** Asks for another rod. The server says if it is in hand. */
+  private get isBorrowing(): boolean {
+    return RODS.find(({ id }) => id === this.rodId)?.gives?.borrows === true;
+  }
+
   equip(rodId: string): void {
     if (this.stage === 'idle') this.send({ type: 'equip', rodId });
   }
@@ -280,7 +284,8 @@ export class FishingLoop {
         this.events.standing(message.rodId, message.standing);
         break;
       case 'kept':
-        if (message.rodId !== this.rodId) break;
+        // One that borrows the gift of another remembers what the other would.
+        if (message.rodId !== this.rodId && !this.isBorrowing) break;
         this.kept = message.kept;
         this.events.kept?.(message.kept);
         break;

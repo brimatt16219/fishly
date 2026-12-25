@@ -51,6 +51,7 @@ import { JAR } from './jar.ts';
 import { JOBS } from './jobs.ts';
 import { KITE } from './kitehook.ts';
 import { LAMP_ROUND } from './lamps.ts';
+import { LATE } from './latePlaces.ts';
 import { POST } from './letters.ts';
 import { LEVELS } from './levels.ts';
 import { LOOKS } from './looks.ts';
@@ -95,6 +96,7 @@ import { KETTLE_ROCK_SECRETS } from './secret/kettleRock.ts';
 import { KITEHOOK_BLUFF_SECRETS } from './secret/kitehookBluff.ts';
 import { LANTERNQUAY_SECRETS } from './secret/lanternquay.ts';
 import { LASHINGS_SECRETS } from './secret/lashings.ts';
+import { LATE_SECRETS, PAINTBOX_SECRETS } from './secret/lateIsles.ts';
 import { DRIFTING_LIGHTS } from './secret/lights.ts';
 import { LONG_LEGS_SECRETS } from './secret/longLegs.ts';
 import { LOW_HARBOUR_SECRETS } from './secret/lowHarbour.ts';
@@ -234,6 +236,8 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...MOTHWICK_WOOD_SECRETS,
   ...SEVEN_ALONE_SECRETS,
   ...TOADSTOOLS_SECRETS,
+  ...LATE_SECRETS,
+  ...PAINTBOX_SECRETS,
   ...QUARTERHOLM_SECRETS,
   ...LASHINGS_SECRETS,
   ...UNPAID_BILL_SECRETS,
@@ -311,6 +315,7 @@ export const CONTENT: Content = {
   choir: CHOIR,
   godsdeep: GODSDEEP,
   ledges: LEDGE_RULES,
+  late: LATE,
   jar: JAR,
   ring: RING,
   bells: CHOIR_ROUND,

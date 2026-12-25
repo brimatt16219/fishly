@@ -71,6 +71,8 @@ import {
   type JobRequest,
   type LampMessage,
   type LampRequest,
+  type LateMessage,
+  type LateRequest,
   type LedgeMessage,
   type LedgeRequest,
   type LineSight,
@@ -117,6 +119,8 @@ import {
   type StormRequest,
   type SwapMessage,
   type SwapRequest,
+  type TackleMessage,
+  type TackleRequest,
   type TempleMessage,
   type TempleRequest,
   type TownMessage,
@@ -125,6 +129,7 @@ import {
   type TradeRequest,
   type TrapMessage,
   type TrapRequest,
+  type WardrobeAnswer,
   type WeekMessage,
   type WeekRequest,
   type WordMessage,
@@ -152,6 +157,8 @@ export interface PlayerView {
   title: string;
   /** The id of the rod in their hand. */
   rod: string;
+  /** Whether that rod is worn gilded. */
+  gilt: boolean;
   /** The enchant on it whose sparks show, by its id, or empty. */
   glow: string;
   /** The id of the bobber on their line. */
@@ -372,6 +379,8 @@ export interface RoomEvents {
   ownLook(look: string): void;
   /** The room's answer to a change of clothes. */
   lookAnswered(answer: LookAnswer): void;
+  /** Its answer to buying something at the wardrobe. */
+  wardrobe(answer: WardrobeAnswer): void;
   /** What the player carries, and the answers to selling and buying. */
   bag(message: BagMessage): void;
   book(message: BookMessage): void;
@@ -409,6 +418,7 @@ export interface RoomEvents {
   ember(message: EmberMessage): void;
   /** What rods do besides catching fish. */
   rods(message: RodMessage): void;
+  tackle(message: TackleMessage): void;
   frost(message: FrostMessage): void;
   /** The jugs of Swelter and its Basin, for whoever is there. */
   pour(message: PourMessage): void;
@@ -424,6 +434,7 @@ export interface RoomEvents {
   rope(message: CourseMessage): void;
   /** The Draught and the Dormitory below the Godsdeep. */
   ledges(message: LedgeMessage): void;
+  late(message: LateMessage): void;
   /** The copper forks and the great jar of Lee Harbour. */
   jar(message: JarMessage): void;
   temple(message: TempleMessage): void;
@@ -530,6 +541,11 @@ export class Connection implements FishingLink {
     if (this.available) this.room?.send(ROOM.look, look);
   }
 
+  /** Buys something the wardrobe sells. */
+  buyClothes(thing: string): void {
+    if (this.available) this.room?.send(ROOM.wardrobe, { type: 'buy', thing });
+  }
+
   /** Asks the room to sell, let go, mark or buy. It answers with a new bag. */
   askBag(request: BagRequest): void {
     if (this.available) this.room?.send(ROOM.bag, request);
@@ -584,6 +600,11 @@ export class Connection implements FishingLink {
     if (this.available) this.room?.send(ROOM.frost, request);
   }
 
+  /** Drawers, marks on the chart, the gilding of a rod, and which rod another borrows from. */
+  askTackle(request: TackleRequest): void {
+    if (this.available) this.room?.send(ROOM.tackle, request);
+  }
+
   /** Gives the rod in hand a fish to eat. */
   askRod(request: RodRequest): void {
     if (this.available) this.room?.send(ROOM.rods, request);
@@ -614,6 +635,10 @@ export class Connection implements FishingLink {
   }
 
   /** Lifts the loose corner in the Draught, or lays it down. */
+  askLate(request: LateRequest): void {
+    if (this.available) this.room?.send(ROOM.late, request);
+  }
+
   askLedges(request: LedgeRequest): void {
     if (this.available) this.room?.send(ROOM.ledges, request);
   }
@@ -925,6 +950,7 @@ export class Connection implements FishingLink {
     });
     on(ROOM.shown, (shown: Shown) => this.events.shown(shown));
     on(ROOM.look, (answer: LookAnswer) => this.events.lookAnswered(answer));
+    on(ROOM.wardrobe, (answer: WardrobeAnswer) => this.events.wardrobe(answer));
     on(ROOM.bag, (message: BagMessage) => this.events.bag(message));
     on(ROOM.book, (message: BookMessage) => this.events.book(message));
     on(ROOM.chat, (message: ChatMessage) => this.events.chat(message));
@@ -943,6 +969,7 @@ export class Connection implements FishingLink {
     on(ROOM.hazard, (message: HazardMessage) => this.events.hazard(message));
     on(ROOM.ember, (message: EmberMessage) => this.events.ember(message));
     on(ROOM.rods, (message: RodMessage) => this.events.rods(message));
+    on(ROOM.tackle, (message: TackleMessage) => this.events.tackle(message));
     on(ROOM.frost, (message: FrostMessage) => this.events.frost(message));
     on(ROOM.storm, (message: StormMessage) => this.events.storm(message));
     on(ROOM.choir, (message: ChoirMessage) => this.events.choir(message));
@@ -950,6 +977,7 @@ export class Connection implements FishingLink {
     on(ROOM.bells, (message: CourseMessage) => this.events.bells(message));
     on(ROOM.rope, (message: CourseMessage) => this.events.rope(message));
     on(ROOM.ledges, (message: LedgeMessage) => this.events.ledges(message));
+    on(ROOM.late, (message: LateMessage) => this.events.late(message));
     on(ROOM.jar, (message: JarMessage) => this.events.jar(message));
     on(ROOM.pour, (message: PourMessage) => this.events.pour(message));
     on(ROOM.temple, (message: TempleMessage) => this.events.temple(message));

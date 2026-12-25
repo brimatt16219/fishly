@@ -90,7 +90,7 @@ export class RodWorks {
   private feed(seat: Seat, itemId: string): RodProblem | undefined {
     if (this.room.isTrading(seat)) return 'trading';
     if (!seat.host.idle) return 'busy';
-    const { id: rodId, gives } = seat.host.rodInHand;
+    const { id: rodId, gives } = seat.host.working;
     if (!gives || !eats(gives)) return 'rod';
     const before = this.of(seat.id, rodId);
     const grown = rodGrowth(gives, before.meals);

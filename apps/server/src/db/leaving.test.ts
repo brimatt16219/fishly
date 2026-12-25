@@ -98,6 +98,8 @@ const SEEDS: Record<string, (me: Person, other: Person, guildId: string) => Prom
   },
   tanks: ({ playerId }) =>
     db.insert(t.tanks).values({ playerId, tankId: 'first', habitat: 'sand' }),
+  furniture: ({ playerId }) =>
+    db.insert(t.furniture).values({ id: randomUUID(), playerId, kind: 'keg-stool', paint: 0 }),
   halls: ({ playerId }) => db.insert(t.halls).values({ playerId, coins: 3 }),
   guest_stickers: (me, other) =>
     db.insert(t.guestStickers).values([

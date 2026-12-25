@@ -69,6 +69,7 @@ import { checkCrews } from './validateCrews.ts';
 import { checkDeeds } from './validateDeeds.ts';
 import { bloomWaters, checkEmber } from './validateEmber.ts';
 import { checkFar } from './validateFar.ts';
+import { checkFurniture } from './validateFurniture.ts';
 import { checkGear, checkGives } from './validateGear.ts';
 import { checkGodsdeep } from './validateGodsdeep.ts';
 import { checkGuilds, guildThings } from './validateGuilds.ts';
@@ -77,6 +78,7 @@ import { checkHunts, GREAT_AREA } from './validateHunts.ts';
 import { checkInsides } from './validateInsides.ts';
 import { checkLamps } from './validateLamps.ts';
 import { checkLargePlaces } from './validateLarge.ts';
+import { checkLate } from './validateLate.ts';
 import { checkMarket } from './validateMarket.ts';
 import { checkPassers } from './validatePassers.ts';
 import { checkPets } from './validatePets.ts';
@@ -146,8 +148,10 @@ export function validate(content: Content): string[] {
     if (earn) checkEarn(new Entry(`Animal's hat ${show(id)}`, problems), earn, content);
   }
   checkInsides(content, problems);
+  checkLate(content, problems);
   checkBillAndCases(content, problems);
   checkMarket(content, problems);
+  checkFurniture(content, problems);
   checkLamps(content, problems);
   checkSlagwater(content, problems);
   checkPour(content, problems);
@@ -521,6 +525,10 @@ function checkEarn(entry: Entry, earn: Earn, content: Content): void {
     case 'level':
       entry.whole('earn.level', earn.level, 2, content.levels.cap);
       break;
+    case 'wardrobe':
+      entry.id('earn.thing', earn.thing);
+      entry.whole('earn.price', earn.price, 1, 1_000_000_000);
+      break;
     // That a recipe makes it is checked with the recipes.
     case 'made':
     case 'blown':
@@ -563,6 +571,14 @@ function checkEarn(entry: Entry, earn: Earn, content: Content): void {
       if (!content.requests.people.some(({ person }) => person === earn.person)) {
         entry.fail(`earn names ${show(earn.person)}, who asks for no fish.`);
       }
+      break;
+    case 'requests':
+      entry.whole('earn.count', earn.count, 1, 1000);
+      entry.whole('earn.level', earn.level, 1, content.levels.cap);
+      break;
+    case 'rods':
+      entry.whole('earn.level', earn.level, 1, content.levels.cap);
+      entry.whole('earn.rods', earn.rods, 2, content.rods.length - 1);
       break;
     case 'homes':
       entry.whole('earn.count', earn.count, 1, content.homes.houses.length);
@@ -653,7 +669,12 @@ function checkLoadout(content: Content, problems: string[]): void {
     checkStats(entry, bait.stats, MOST_BAIT_LUCK);
     if (bait.draw !== undefined) {
       entry.range('draw', bait.draw, 1, 100);
-      if (!drawn.has(bait.id)) entry.fail('it has a draw, but no fish prefers it.');
+      if (!drawn.has(bait.id) && !bait.kin) {
+        entry.fail('it has a draw, but no fish prefers it.');
+      }
+    }
+    if (bait.kin && (drawn.has(bait.id) || !bait.draw)) {
+      entry.fail('it draws a family, so it needs a draw and no fish may prefer it by name.');
     }
     if (bait.coats !== undefined) entry.range('coats', bait.coats, 1.01, 2);
     if (bait.coat) {
@@ -2011,6 +2032,19 @@ function checkBoats(content: Content, problems: string[]): void {
       checkEarn(entry, boat.earn, content);
     }
     checkDeck(entry, boat);
+    // A joke is paid for the joke: some usual boat that costs no more is as good at everything.
+    const isMatched = (other: Boat): boolean =>
+      other.fleet !== 'joke' &&
+      other.soldIn !== null &&
+      other.price <= boat.price &&
+      other.level <= boat.level &&
+      other.speed >= boat.speed &&
+      other.turn >= boat.turn &&
+      other.gather <= boat.gather &&
+      other.places >= boat.places;
+    if (boat.fleet === 'joke' && !boats.some(isMatched)) {
+      entry.fail('it is better than every usual boat of its price.');
+    }
     for (const dock of boatDocks) {
       const fits = dock.moorings.some((m) => boat.length <= m.length && boat.beam <= m.beam);
       if (!fits) entry.fail(`no mooring at the ${dock.name} is large enough for it.`);

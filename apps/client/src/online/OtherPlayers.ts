@@ -329,7 +329,7 @@ class Other {
     this.character.setSuit(view.suit);
     this.character.ailment = readAiling(view.ails);
     this.bobberEffect = BOBBERS.find((bobber) => bobber.id === view.bobber)?.effect;
-    this.character.setRod(view.rod);
+    this.character.setRod(view.rod, view.gilt);
     this.character.setPole(view.flame);
     this.rodEffect = rodEffectOf(view.rod, [view.glow]);
     this.rodAura.aura = ROD_AURAS[view.rod];
@@ -536,7 +536,9 @@ class Other {
   /** Where the name goes on the screen, and what is said of a fish held up. */
   label(): { at: THREE.Vector3; held: string; fishId: string | undefined } {
     const at = this.character.bodyAt(this.head);
-    at.y += this.held?.left !== undefined ? SHOWN_NAME_HEIGHT : NAME_HEIGHT;
+    // A mask or a pie over the head never covers whose head it is.
+    const name = Math.max(NAME_HEIGHT, this.character.overTop);
+    at.y += this.held?.left !== undefined ? SHOWN_NAME_HEIGHT : name;
     if (this.character.isSitting) at.y -= SITTING_LOWER;
     const up = this.held?.left === undefined ? undefined : this.held;
     return { at, held: up?.words ?? '', fishId: up?.shown.fishId };
@@ -657,6 +659,13 @@ export class OtherPlayers {
   /** Where the player's own feet are, for their own bubble. */
   followOwn(position: THREE.Vector3): void {
     this.ownAt = position;
+  }
+
+  /** Where everybody is who can be seen now. */
+  standing(): THREE.Vector3[] {
+    return [...this.others.values()].flatMap(({ character }) =>
+      character.root.visible ? [character.root.position] : [],
+    );
   }
 
   /** Shows what someone said over their head: another player, or this one when `own`. */

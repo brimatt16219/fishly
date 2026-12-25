@@ -15,6 +15,7 @@ import { LASH_WITHIN_FOLK } from './insides/lashTale.ts';
 import { QUAY_FOLK } from './insides/quayTale.ts';
 import { UNDERSOLD_FOLK } from './insides/undersoldTale.ts';
 import { JAW_TOWNSFOLK } from './jawTown.ts';
+import { LATE_FOLK } from './lateFolk.ts';
 import { STEPS } from './maps/coralSteps.ts';
 import { BANK } from './maps/mistmereFen.ts';
 import { CLIFF, DECK, LAWN, ROCK, SAND, TERRACE } from './maps/rows.ts';
@@ -1247,6 +1248,7 @@ export const TOWNSFOLK: TownsfolkRules = {
     ...STORM_TOWNSFOLK,
     ...CHOIR_TOWNSFOLK,
     ...GODSDEEP_TOWNSFOLK,
+    ...LATE_FOLK,
     ...INN_FOLK,
     ...(globalThis.__FISHLY_PROVING__ ? provingFolk() : []),
   ],

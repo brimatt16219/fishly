@@ -86,6 +86,7 @@ export function pipsOf(
     return { kind: 'leaf', lit: leavesOn(gives.sprouts, kept), of: gives.sprouts.most };
   }
   if (gives.helper) return { kind: 'gull', lit: kept.turns, of: gives.helper.every };
+  if (gives.chord) return { kind: 'bell', lit: kept.turns, of: gives.chord.every };
   if (gives.seventh) return { kind: 'bell', lit: kept.turns, of: gives.seventh.every };
   if (gives.cup) return { kind: 'cup', lit: kept.meals, of: gives.cup.fish };
   // One that leaves something each time has nothing to count.
@@ -157,9 +158,16 @@ const times = (count: number, one: string, more: string): string =>
 /** What the rod in hand remembers, in words, for the bag. */
 export function keptWords({ gives }: Pick<Rod, 'gives'>, kept: RodKept): string[] {
   if (!gives) return [];
-  const { hearts, falls, helper, leaves, grows, chill, sprouts, cup } = gives;
+  const { hearts, falls, helper, leaves, grows, chill, sprouts, cup, chord } = gives;
   const words: string[] = [];
   if (sprouts) words.push(`Leaves: ${leavesOn(sprouts, kept)} of ${sprouts.most}`);
+  if (chord) {
+    words.push(
+      kept.turns >= chord.every
+        ? `All ${chord.every} voices. The next fish is ${coatName(chord.coat)}`
+        : `Voices: ${kept.turns} of ${chord.every}`,
+    );
+  }
   if (hearts) words.push(`Hearts saved: ${kept.hearts} of ${hearts.most}`);
   if (chill) {
     const now = Math.min(chill.most, kept.turns);

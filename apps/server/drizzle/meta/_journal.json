@@ -260,6 +260,13 @@
       "when": 1798196899068,
       "tag": "0036_calm_masked_marvel",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1798220787881,
+      "tag": "0037_narrow_obadiah_stane",
+      "breakpoints": true
     }
   ]
 }
