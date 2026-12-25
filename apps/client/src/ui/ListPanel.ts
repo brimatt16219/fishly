@@ -100,7 +100,7 @@ export interface Row extends Named {
   /** How it looks as a picture among others, on a page that is a `grid`. */
   cell?: Cell;
   /** The rest of it, made only for the one that is chosen: a bag may hold 150 fish, each with its buttons. */
-  tell?: () => Pick<Row, 'count' | 'details' | 'buttons'>;
+  tell?: () => Pick<Row, 'count' | 'details' | 'buttons' | 'packs'>;
   /** Something to choose with it, such as the bait for a trap, over its words beside the cells. */
   extra?: readonly HTMLElement[];
 }

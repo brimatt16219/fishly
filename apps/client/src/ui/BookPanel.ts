@@ -54,6 +54,8 @@ export interface BookPanelOptions {
   wear: (title: string | null) => void;
   /** Opens the board of the heaviest of a species. */
   records: (fishId: string) => void;
+  /** Opens the window that says which of one's own fish bite now. */
+  biting: () => void;
   /** Opens the board of the fullest books. */
   fullest: () => void;
   closed?: () => void;
@@ -429,7 +431,11 @@ export class BookPanel extends ListPanel {
       beside: stamp,
       line: `${caught} of ${fish.length} caught`,
       body: [grid, ...beside],
-      foot: [this.button('Fullest books', () => this.options.fullest()), this.closing()],
+      foot: [
+        this.button('Biting now', () => this.options.biting()),
+        this.button('Fullest books', () => this.options.fullest()),
+        this.closing(),
+      ],
     };
   }
 

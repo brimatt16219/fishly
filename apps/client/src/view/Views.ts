@@ -89,6 +89,8 @@ export class Views {
   private readonly helm = new HelmView();
   private readonly lessMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   private place: string | undefined;
+  /** Something that has just opened, looked at once, which is no place of its own. */
+  private opening: Flight | undefined;
   private room: string | undefined;
   /** Seconds of frames, a long one counting for little: a stall must not swallow a flight. */
   private clock = 0;
@@ -99,13 +101,20 @@ export class Views {
     this.landing = new FirstLanding({
       begins: (flight) => {
         document.body.classList.toggle('in-flight', this.view !== 'name');
+        if (flight === this.opening) return;
         if (this.isOwn(flight.place)) {
           world.write(FLIGHTS_STORE, [...new Set([...this.shown, flight.place])].join(' '));
         }
         world.announce(flight, nameOf(flight.place));
       },
-      ends: ({ place }) => {
+      ends: (flight) => {
+        const { place } = flight;
         document.body.classList.remove('in-flight');
+        if (flight === this.opening) {
+          this.opening = undefined;
+          world.say(flight.line);
+          return;
+        }
         if (!this.isOwn(place)) world.say(`${nameOf(place)} is on your chart now.`);
       },
     });
@@ -125,8 +134,17 @@ export class Views {
     const flight = flightOver(place);
     if (!flight) return false;
     this.place = place;
+    this.opening = undefined;
     this.landing.landed(flight, this.groundOf(place));
     return true;
+  }
+
+  /** Something near has just opened: the camera goes there and back, once the player is free. */
+  opened(line: string, { x, y, z }: { x: number; y: number; z: number }): void {
+    if (this.landing.going || this.landing.waits) return;
+    const flight: Flight = { place: '', line, seconds: 3.4, stops: [[x, y, z]] };
+    this.opening = flight;
+    this.landing.landed(flight, { toWorld: (spot) => spot, toPlace: (spot) => spot });
   }
 
   /** A new player comes in: they are shown their harbour, once. */
@@ -154,7 +172,7 @@ export class Views {
     landing.update({
       seconds: this.clock,
       isFree,
-      isThere: this.isAt(aboard, room),
+      isThere: this.opening !== undefined || this.isAt(aboard, room),
       view: this.view,
     });
     const { x, z } = world.player;

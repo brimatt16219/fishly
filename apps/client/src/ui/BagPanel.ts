@@ -13,6 +13,7 @@ import {
   type Bobber,
   CHARMS,
   type Charm,
+  COMFORTS,
   type Earn,
   FISH,
   type FishSpecies,
@@ -212,6 +213,11 @@ export interface BagPanelOptions {
   request: (request: BagRequest) => void;
   /** Holds up a fish for others to see. */
   show: (itemId: string) => void;
+  /** The fish that go in the bucket with one, to call a shoal, or nothing if it is not for that; and doing so. */
+  bucket?: {
+    of: (fish: BagFish, carried: readonly BagFish[]) => BagFish[] | undefined;
+    throwIn: (fish: readonly BagFish[]) => void;
+  };
   /** Takes up an owned rod. */
   equip: (rodId: string) => void;
   /** The rod in hand. */
@@ -705,8 +711,27 @@ export class BagPanel extends ListPanel {
           ...(fish.catcher === undefined ? [] : [`Caught by ${fish.catcher}`]),
         ],
         buttons: this.fishButtons(fish),
+        packs: this.bucketButton(fish),
       }),
     };
+  }
+
+  /** Three small ones of a kind call a shoal: with too few of them the button says how many there are. */
+  private bucketButton(fish: BagFish): HTMLButtonElement[] {
+    const { bucket } = this.options;
+    const them = this.mode === 'bag' && this.bag ? bucket?.of(fish, this.bag.fish) : undefined;
+    if (!bucket || !them) return [];
+    const need = COMFORTS.bucket.fish;
+    const isEnough = them.length >= need;
+    const words = isEnough ? `Call a shoal with ${need}` : `Shoal: ${them.length} of ${need} small`;
+    const button = this.button(words, () => {
+      this.ask(`Throw in ${need} ${fishName(fish)}? They call a shoal of their kind.`, () => {
+        this.close();
+        bucket.throwIn(them);
+      });
+    });
+    button.disabled = !isEnough;
+    return [button];
   }
 
   private fishButtons(fish: BagFish): HTMLButtonElement[] {

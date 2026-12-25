@@ -231,6 +231,7 @@ export type { LampRules, OldLamp } from './lampTypes.ts';
 export { LATE } from './latePlaces.ts';
 export type * from './lateTypes.ts';
 export { POST } from './letters.ts';
+export { LEVEL_LINES, levelLine } from './levelLines.ts';
 export { LEVELS } from './levels.ts';
 export { LOOKS } from './looks.ts';
 export { DYES, type Dye } from './maps/dyes.ts';

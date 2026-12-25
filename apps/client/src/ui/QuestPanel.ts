@@ -56,6 +56,8 @@ const TABS = [
 const lead = (words: string): Detail => ({ words, as: 'todo' });
 
 export interface QuestPanelOptions {
+  /** Opens the window that says what is nearest to being done. */
+  whatNow: () => void;
   log: QuestLog;
   people: readonly Townsperson[];
   /** What a finished quest gives besides coins, such as "Folded Fish bobber", or undefined. */
@@ -223,6 +225,9 @@ export class QuestPanel extends ListPanel {
     return {
       title: name,
       of: 'Quests',
+      ...(this.tab === 'underWay' && {
+        beside: this.button('What now?', () => this.options.whatNow()),
+      }),
       tabs: this.turns(TABS, this.tab, (id) => {
         this.tab = id;
       }),
