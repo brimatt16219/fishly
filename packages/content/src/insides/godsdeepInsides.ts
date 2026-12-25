@@ -424,7 +424,7 @@ const DOORS: readonly InsideDoor[] = [
       ...LANDS,
       reach: 3,
       label: 'Go up in the cage',
-      stand: { x: LANDS.x + 2.6, z: LANDS.z + 1.4, facing: 90 },
+      stand: { x: LANDS.x + 2.2, z: LANDS.z + 1.2, facing: 90 },
     },
   },
   {
