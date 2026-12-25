@@ -1,3 +1,4 @@
+import { CHOIR_FAVOURS } from './choirJobs.ts';
 import type { Favour } from './postTypes.ts';
 import { STORM_FAVOURS } from './stormJobs.ts';
 
@@ -417,6 +418,7 @@ const LIST: readonly Asked[] = [
     minutes: 2,
   },
   ...STORM_FAVOURS,
+  ...CHOIR_FAVOURS,
 ];
 
 /** `who` is filled in from the townsfolk by whoever shows it. */

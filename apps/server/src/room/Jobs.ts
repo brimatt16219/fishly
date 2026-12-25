@@ -167,6 +167,11 @@ export class Jobs {
     const { bag, host, quests, visited } = seat;
     const { traps, nets, hazards } = this.room.content;
     const cold = hazards.gear.filter(({ against }) => against === 'cold');
+    const hasSuit = (least: number): boolean =>
+      hazards.gear.some(
+        ({ id, against, grade }) =>
+          against === 'depth' && grade >= least && bag.ownsMade('key', id),
+      );
     const has: Record<JobNeed, boolean> = {
       boat: bag.ownsBoat,
       trap: traps.kinds.some(({ id }) => bag.ownsMade('trap', id)),
@@ -177,6 +182,8 @@ export class Jobs {
       oilskins: hazards.gear.some(
         ({ id, against }) => against === 'storm' && bag.ownsMade('key', id),
       ),
+      suit: hasSuit(1),
+      brass: hasSuit(2),
     };
     return {
       level: host.level,

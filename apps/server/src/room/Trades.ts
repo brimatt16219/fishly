@@ -127,6 +127,7 @@ export const WAITS_FOR_TRADE: Readonly<Record<keyof typeof ROOM, boolean>> = {
   // A copper fork is nobody's to keep.
   jar: false,
   ring: false,
+  bells: false,
   // What lies behind a trick of the temple is paid.
   temple: true,
   scales: true,

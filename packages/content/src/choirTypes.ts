@@ -57,6 +57,18 @@ export interface ChoirRules {
     loud: { every: number; wait: number };
     words: { dry: string; drained: string; lifted: string };
   };
+  /**
+   * The dark lamps of the Streets, in the order in which their tale comes to them: each is
+   * lit by one step of it, and the reason is the step before. For whoever has told it to
+   * its end, fish in the water of the Streets bite after this share of the usual wait.
+   */
+  quarters: {
+    quest: string;
+    room: string;
+    habitat: string;
+    lamps: readonly { id: string; x: number; y: number; z: number }[];
+    wait: number;
+  };
   /** The cradles of the Dry Dock, for boats that have come down lately. */
   cradles: readonly { x: number; z: number; turn: number }[];
   /** Hulls that lie there as long as nobody's does. */

@@ -2,7 +2,7 @@ import type { RingRules } from '@fishly/content';
 import type { CourseRun, CourseStep, Passed } from './arches.ts';
 
 /**
- * One round of the crown of Stormcrown (`RingRules`), as the room times it and the page
+ * One round of the crown of Stormcrown, or of the bells of the Sunken Choir (`RingRules`), as the room times it and the page
  * draws it: gates that lie like the spokes of a wheel, gone through one after another.
  */
 
@@ -63,3 +63,5 @@ export function ringAfter(
 
 /** A player's best times round the ring are kept as those at the arches are (`COURSE_RECORD`). */
 export const RING_RECORD = 'stormcrown-ring-times';
+/** And those round the bells of the Sunken Choir. */
+export const BELLS_RECORD = 'sunken-choir-bell-times';

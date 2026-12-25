@@ -33,6 +33,8 @@ export const POST_SPOTS: Readonly<Record<TownId, Pair>> = {
   swelter: { mailbox: [-5.6, 1.05, 108.4, 10], board: [-3.4, 1.05, 104.8, -8] },
   // At the top of the stairs from the landing.
   'stormcrown-isles': { mailbox: [17.4, 1.8, 143.2, 0], board: [18.8, 1.8, 137.4, -20] },
+  // On the quay of the Spire, before the wall of its step.
+  'sunken-choir': { mailbox: [-9.8, 0.75, 7.2, 10], board: [0.4, 0.75, 7.2, 0] },
 };
 
 /** The two things of a town as rows of its list. Each is made for it: the version is its place among the towns. */

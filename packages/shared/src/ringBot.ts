@@ -5,7 +5,7 @@ import { oneTurn, type Sailing, sail, type Waters } from './sail.ts';
 
 const STEP = 1 / 30;
 
-/** A stand-in who sails round the crown, for tests and for its times (`pnpm ring`). Not part of the game. */
+/** A stand-in who sails round the crown or round the bells, for tests and for its times (`pnpm ring`). Not part of the game. */
 export function sailRing(
   rules: RingRules,
   boat: Boat,

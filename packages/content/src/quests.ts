@@ -1,4 +1,5 @@
 import { CALDERA_PUZZLES, CALDERA_QUESTS } from './calderaQuests.ts';
+import { CHOIR_ERRANDS } from './choirErrands.ts';
 import { CHOIR_QUESTS } from './choirTale.ts';
 import { DEEDS } from './deeds.ts';
 import { EXAMS } from './exams.ts';
@@ -1109,6 +1110,7 @@ export const QUESTS: readonly Quest[] = [
   ...FROST_QUESTS,
   ...STORM_QUESTS,
   ...CHOIR_QUESTS,
+  ...CHOIR_ERRANDS,
   ...SWELTER_QUESTS,
   ...SWELTER_MORE_QUESTS,
   ...SEVEN_QUESTS,
@@ -1280,6 +1282,17 @@ export const REQUESTS: RequestRules = {
       ],
       thanks: [
         'Oh. That went well. I do not like it when things go well. Something will be along to make up for it.',
+      ],
+    },
+    {
+      person: 'avis',
+      area: 'sunken-choir',
+      ask: [
+        'I have a chord with a hole in it. Any one of these would do for the middle. I can hear where it should be.',
+        'It has to be a new one. They forget the tune in a bag. I pay three times what Drusilla weeps for it.',
+      ],
+      thanks: [
+        'Laaa. There it is. Do you hear how the other two sat down? Now I shall not sleep, for joy.',
       ],
     },
   ],

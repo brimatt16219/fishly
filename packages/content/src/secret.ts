@@ -25,6 +25,7 @@ import { CAST_RULES } from './cast.ts';
 import { CAVES } from './caves.ts';
 import { CHARMS } from './charms.ts';
 import { CHOIR } from './choir.ts';
+import { CHOIR_ROUND } from './choirRound.ts';
 import { BEDS } from './cinderbloom.ts';
 import { CUPS } from './cups.ts';
 import { DAWDLER } from './dawdler.ts';
@@ -299,6 +300,7 @@ export const CONTENT: Content = {
   choir: CHOIR,
   jar: JAR,
   ring: RING,
+  bells: CHOIR_ROUND,
   breath: BREATH,
   frost: FROST,
   frostOdds: FROST_ODDS,

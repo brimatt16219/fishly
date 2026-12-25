@@ -1,4 +1,5 @@
 import { edgeWalls, type Opening, sideWalls } from '../../maps/edges.ts';
+import { POST_BLOCKING, postThings } from '../../maps/postThings.ts';
 import type { Row } from '../../maps/rows.ts';
 import type { Corner } from '../../types.ts';
 import shape from '../sunkenChoir.json' with { type: 'json' };
@@ -91,6 +92,7 @@ const SPIRE_PART: PlacePart = {
     ['bit-lifebelt', 12.4, LOW, 12, 200],
     ['bit-keg', -11.8, Y, -0.4, 0, 0],
     ['anchor', -8.4, LOW, 14, 40],
+    ...postThings('sunken-choir'),
   ],
   land: { quay: line(shape.quay), step: line(shape.step) },
   walls: [
@@ -123,6 +125,7 @@ const SPIRE_PART: PlacePart = {
     'choir-lamp': 0.6,
     'choir-singer': 0.9,
     'choir-pinnacle': 0.8,
+    ...POST_BLOCKING,
   },
 };
 

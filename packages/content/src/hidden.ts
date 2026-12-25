@@ -1,6 +1,7 @@
 import { BELLOWS_HATCH } from './bellows.ts';
 import { CALDERA_HIDDEN, CALDERA_TITLES } from './calderaQuests.ts';
 import { CAVE_HIDDEN } from './caves.ts';
+import { CHOIR_ERRAND_TITLES } from './choirErrands.ts';
 import { CHOIR_HIDDEN } from './choirFolk.ts';
 import { CHOIR_TITLES } from './choirTale.ts';
 import { FAR_TOWN_TITLES } from './farTownErrands.ts';
@@ -199,6 +200,7 @@ export const TITLES: readonly Title[] = [
   ...FROST_PLACE_TITLES,
   ...STORM_TITLES,
   ...CHOIR_TITLES,
+  ...CHOIR_ERRAND_TITLES,
   ...SWELTER_TITLES,
   ...LASHINGS_TITLES,
   ...LASH_TITLES,

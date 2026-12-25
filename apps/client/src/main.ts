@@ -373,7 +373,7 @@ import { Actor, seatIn } from './social/Actor';
 import { SocialSide } from './social/SocialSide';
 import { JarShow } from './stormcrown/JarShow';
 import { crownPlace } from './stormcrown/look';
-import { RingShow } from './stormcrown/RingShow';
+import { BELLS, CROWN, RingShow, type Round } from './stormcrown/RingShow';
 import { StormShow } from './stormcrown/StormShow';
 import { SWELTER_WATER, swelterPlace } from './swelter/look';
 import { SwelterShow } from './swelter/SwelterShow';
@@ -533,6 +533,7 @@ const BELL_PROBLEMS = {
 /** The last run through the Whistling Arches. */
 const ARCHES_RUN_STORE = 'fishly.arches.run';
 const RING_RUN_STORE = 'fishly.ring.run';
+const BELLS_RUN_STORE = 'fishly.bells.run';
 /** The eighth chair at supper, in the sea. */
 const SUPPER_CHAIR: Place = { area: 'lanternquay', x: -291, z: -231.5, reach: 1.3 };
 /** The hour at which the old houses say good night to whoever has said it to them. */
@@ -1169,22 +1170,21 @@ async function start(): Promise<void> {
       })
     : undefined;
   if (arches) scene.add(arches.group);
-  /** The round of the crown of Stormcrown by boat, against Dilys Gust's letter. */
-  const ring = world
-    ? new RingShow({
-        models,
-        sparks,
-        play: (effect, options) => sound.play(effect, options),
-        say: (words, lasts) => say(words, lasts),
-        announce: (heading, title, lines) => banner.announce(heading, title, lines),
-        prepare: (thing) => pipeline.prepare(thing),
-        kept: {
-          read: () => readStored(RING_RUN_STORE),
-          write: (track) => writeStored(RING_RUN_STORE, track),
-        },
-      })
-    : undefined;
-  if (ring) scene.add(ring.group);
+  /** The rounds by boat: of the crown of Stormcrown, and of the bells of the Sunken Choir. */
+  const roundOf = (round: Round, store: string): RingShow =>
+    new RingShow({
+      round,
+      models,
+      sparks,
+      play: (effect, options) => sound.play(effect, options),
+      say: (words, lasts) => say(words, lasts),
+      announce: (heading, title, lines) => banner.announce(heading, title, lines),
+      prepare: (thing) => pipeline.prepare(thing),
+      kept: { read: () => readStored(store), write: (track) => writeStored(store, track) },
+    });
+  const ring = world ? roundOf(CROWN, RING_RUN_STORE) : undefined;
+  const bells = world ? roundOf(BELLS, BELLS_RUN_STORE) : undefined;
+  if (ring && bells) scene.add(ring.group, bells.group);
   const ARCHES_AT = SEA.places.find(({ id }) => id === ARCHES.place) ?? { x: 0, z: 0 };
   document.body.append(bellCount.element);
   if (fen && bank) scene.add(fen.group, fen.lamplight, bank.group);
@@ -2364,6 +2364,7 @@ async function start(): Promise<void> {
         child !== aim.mesh &&
         child !== arches?.group &&
         child !== ring?.group &&
+        child !== bells?.group &&
         child !== whirls.group &&
         child !== playtest?.group &&
         child !== placeTest?.group &&
@@ -3293,7 +3294,7 @@ async function start(): Promise<void> {
     },
     // On the round itself the lamps have an arrow of their own.
     lampAhead: () => (lampShow?.carries ? undefined : LAMP_ROUND.start),
-    ringStart: () => ring?.start(),
+    ringStart: (course) => (course === 'bells' ? bells : ring)?.start(),
     stormSpot: (what, from) => (what === 'fork' ? jar : storm)?.spotFor(from, what),
     rainsBack: () => temple?.back ?? [],
     sky: () => ({ time: timeOfDay(sky.hour), weather: weatherSeen() }),
@@ -5304,6 +5305,7 @@ async function start(): Promise<void> {
     bell.forget();
     arches?.left();
     ring?.left();
+    bells?.left();
     bossShow?.clear();
     hunts?.clear();
     questThings?.clear();
@@ -5393,6 +5395,7 @@ async function start(): Promise<void> {
         character.action === 'free' &&
         !arches?.isRunning &&
         !ring?.isRunning &&
+        !bells?.isRunning &&
         !social.card.isOpen &&
         !fade.classList.contains('dark') &&
         !panelIsOpen(),
@@ -5507,6 +5510,7 @@ async function start(): Promise<void> {
     finds: (message) => foundAtSea(message),
     course: (message) => arches?.hear(message),
     ring: (message) => ring?.hear(message),
+    bells: (message) => bells?.hear(message),
     swap: (message) => swapPanel.hear(message),
     market: (message) => market?.hear(message),
     door: (message) => insides?.hear(message),
@@ -7616,7 +7620,9 @@ async function start(): Promise<void> {
     post.update(player.position);
     questThings?.update(drawnDelta, seconds, player.position, questLights);
     const sailed = crew.atHelm ? boats.of(link.id ?? '') : undefined;
-    ring?.update(seconds, player.position, sailed && { kind: sailed.boat.id, at: sailed.at });
+    const helmed = sailed && { kind: sailed.boat.id, at: sailed.at };
+    ring?.update(seconds, player.position, helmed);
+    bells?.update(seconds, player.position, helmed);
     arches?.update(
       seconds,
       player.position,
@@ -8172,6 +8178,7 @@ async function start(): Promise<void> {
       (glass.on ? 'Turn the glass, or press to step back' : undefined) ??
       arches?.goal ??
       ring?.goal ??
+      bells?.goal ??
       lampShow?.goal ??
       bill?.goal ??
       cups?.goal ??
@@ -8227,6 +8234,7 @@ async function start(): Promise<void> {
     guideBar.update(
       arches?.next ??
         ring?.next ??
+        bells?.next ??
         playtest?.wayOut(guideTarget) ??
         whirls.out ??
         (inFight || panelOpen || card.visible || glass.on

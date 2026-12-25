@@ -260,6 +260,7 @@ export const ROOM = {
   choir: 'choir',
   /** The round of the crown of Stormcrown, by boat. */
   ring: 'ring',
+  bells: 'bells',
   /** The copper forks round the Stormcrown Isles, and the great jar. */
   jar: 'jar',
   /** Browser to room: a TempleRequest, in one of the rooms of the temple of Swelter. Room to browser: a TempleMessage. */

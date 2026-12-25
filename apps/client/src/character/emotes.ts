@@ -192,6 +192,21 @@ const EMOTES: Readonly<Record<string, (t: number) => Partial<Pose>>> = {
       armLSwing: -0.1,
     };
   },
+  /** A fork, struck on the other palm, held up to the ear, and hummed after. */
+  hum: (t) => {
+    const up = rise(t, 0, 0.35) * (1 - rise(t, 3.2, 3.6));
+    const struck = rise(t, 0.45, 0.6) * (1 - rise(t, 0.6, 0.75));
+    const held = rise(t, 0.8, 1.2) * (1 - rise(t, 3.0, 3.3));
+    return {
+      armRSwing: up * (0.9 + held * 1.1 - struck * 0.4),
+      armROut: up * held * 0.35,
+      armRElbow: up * (0.9 + held * 0.9),
+      armLSwing: up * (1 - held) * 0.8,
+      armLElbow: up * (1 - held) * 1.1,
+      headPitch: -held * 0.12,
+      twist: Math.sin(t * TURN * 0.6) * 0.07 * held,
+    };
+  },
   /** A step to each side with the hips, the arms up in turn, and a slow turn round. */
   dance: (t) => {
     const step = Math.sin(t * TURN * 0.9);

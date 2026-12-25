@@ -49,6 +49,19 @@ export interface CityFrame {
   room: string | undefined;
 }
 
+/** Below everything, until it is to shine. */
+const lampAt = (x: number, z: number) =>
+  Object.assign(new THREE.Vector3(x, -50, z), { color: 0xffd880 });
+
+interface Quarter {
+  x: number;
+  y: number;
+  z: number;
+  light: ReturnType<typeof lampAt>;
+  out?: THREE.Object3D;
+  lit?: THREE.Object3D;
+}
+
 interface Moving {
   pool: SongPool;
   /** Its surface, once it is built. */
@@ -72,7 +85,9 @@ export class CityShow {
   readonly group = new THREE.Group();
   /** The light that lies over the loudest pool. */
   readonly lamps: readonly LampSpot[];
-  private readonly glow = Object.assign(new THREE.Vector3(0, -50, 0), { color: 0xffd880 });
+  private readonly glow = lampAt(0, 0);
+  /** The lamps that somebody put out: out, and lit, for whoever has lit them. */
+  private readonly quarters: Quarter[];
   private readonly moving: readonly Moving[];
   private readonly boats: THREE.Object3D[] = [];
   private chain: THREE.Object3D | undefined;
@@ -92,7 +107,8 @@ export class CityShow {
   ) {
     this.group.name = 'choir-city';
     this.group.visible = false;
-    this.lamps = [this.glow];
+    this.quarters = rules.quarters.lamps.map(({ x, y, z }) => ({ x, y, z, light: lampAt(x, z) }));
+    this.lamps = [this.glow, ...this.quarters.map(({ light }) => light)];
     this.moving = rules.song.pools.map((pool) => ({
       pool,
       level: pool.y,
@@ -125,15 +141,28 @@ export class CityShow {
       this.room = undefined;
       this.song = undefined;
       this.glow.y = -50;
+      for (const { light } of this.quarters) light.y = -50;
       return;
     }
     this.build();
+    this.burn();
     const now = songAt(this.rules, hour);
     this.flow(now);
     this.sing(frame, now);
     this.shine(frame, now);
     this.climb(frame);
     this.room = room;
+  }
+
+  /** The five lamps of the Streets: the step that lights one follows on the one that says why. */
+  private burn(): void {
+    const { quest } = this.rules.quarters;
+    this.quarters.forEach(({ y, light, out, lit }, i) => {
+      const burns = this.events.hasDone(quest, 2 * i + 2);
+      if (out) out.visible = !burns;
+      if (lit) lit.visible = burns;
+      light.y = burns ? y + 2.8 : -50;
+    });
   }
 
   /** The water, a pixel at a time and slower at either end. */
@@ -241,6 +270,12 @@ export class CityShow {
     this.chain = this.models.spawn('choir-chain');
     this.chain.position.set(x, 0, z);
     this.group.add(this.chain);
+    for (const one of this.quarters) {
+      one.out = this.models.spawn('choir-lamp-out');
+      one.lit = this.models.spawn('choir-lamp-lit');
+      for (const thing of [one.out, one.lit]) thing.position.set(one.x, one.y, one.z);
+      this.group.add(one.out, one.lit);
+    }
     this.fillCradles();
   }
 

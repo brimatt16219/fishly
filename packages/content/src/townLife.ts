@@ -1,3 +1,4 @@
+import { CHOIR_KNOWER } from './choirTown.ts';
 import { CORAL_KNOWER } from './coralTown.ts';
 import { FEN_KNOWER } from './fenTown.ts';
 import { FROST_KNOWER } from './frostTown.ts';
@@ -9,7 +10,7 @@ import type { Knower } from './townTypes.ts';
 /** All that makes a large town a living one, besides its mailbox and its board (`towns.ts`). */
 export { CAMPS } from './camps.ts';
 export { INNS, innOf } from './inns.ts';
-export { FOLLOWERS, WALKERS } from './walkers.ts';
+export { FOLLOWERS, WALKED_ROUND, WALKERS } from './walkers.ts';
 
 /** Those who know it all, one in a town at most. */
 export const KNOWERS: readonly Knower[] = [
@@ -19,4 +20,5 @@ export const KNOWERS: readonly Knower[] = [
   JAW_KNOWER,
   FROST_KNOWER,
   STORM_KNOWER,
+  CHOIR_KNOWER,
 ];

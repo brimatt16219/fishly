@@ -1,5 +1,6 @@
 import { EMBERJAW_FOLK } from './caldera.ts';
 import { CHOIR_FOLK } from './choirFolk.ts';
+import { CHOIR_TOWNSFOLK } from './choirTown.ts';
 import { CORAL_TOWNSFOLK } from './coralTown.ts';
 import { FEN_TOWNSFOLK } from './fenTown.ts';
 import { FROST_FOLK } from './frostFolk.ts';
@@ -1241,6 +1242,7 @@ export const TOWNSFOLK: TownsfolkRules = {
     ...JAW_TOWNSFOLK,
     ...FROST_TOWNSFOLK,
     ...STORM_TOWNSFOLK,
+    ...CHOIR_TOWNSFOLK,
     ...INN_FOLK,
     ...(globalThis.__FISHLY_PROVING__ ? provingFolk() : []),
   ],

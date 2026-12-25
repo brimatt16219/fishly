@@ -1,6 +1,9 @@
 import { onCrown } from './places/stormcrown/at.ts';
 import type { CourseTimes } from './types.ts';
 
+/** The two rounds there are, as a quest names them: of the crown, and of the bells (`choirRound.ts`). */
+export type SailCourse = 'ring' | 'bells';
+
 /**
  * Against the Letter (task 5.22): one round of the crown by boat, on the outside, past
  * eight pairs of buoys and with the storm. As at the Whistling Arches a run is set against

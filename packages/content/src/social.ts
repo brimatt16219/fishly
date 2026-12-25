@@ -49,6 +49,15 @@ const EMOTES: readonly Emote[] = [
     earn: { by: 'crew', crew: 'wall-watch', rank: 4 },
     holds: 'dumb-bell',
   },
+  // And that of the Second Row: a fork that is struck, held up, and listened to.
+  {
+    id: 'hum',
+    name: 'Hum',
+    seconds: 3.6,
+    handsFree: true,
+    earn: { by: 'crew', crew: 'second-row', rank: 4 },
+    holds: 'tuning-fork',
+  },
 ];
 
 /** Benches seat two. The dock edges were checked against the walk map: water below, boards behind, nothing in the way. */

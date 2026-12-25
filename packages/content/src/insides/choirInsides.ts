@@ -196,6 +196,8 @@ const DOCK: InsideRoom = {
     ['choir-banner', -8.4, LOW + 3.8, -21, 0, 0],
     ['choir-banner', 8.4, LOW + 3.8, -21, 0, 1],
     ['choir-door', 0, LOW, -21, 0],
+    // The way into the inn: a ship's stern, let into the wall.
+    ['choir-stern', -26, LOW, 4.4, 90],
   ],
   blocking: BLOCKING,
   hazards: deep('choir-dock', 1, 'the Dry Dock'),
@@ -482,6 +484,40 @@ const ROSE: InsideRoom = {
   hazards: deep('choir-rose', 2, 'the Rose Room'),
 };
 
+/** The inn: where its first berth is, by the middle of the room, and where one wakes, by that of the Dry Dock. */
+export const CABINS = { bed: [-4.2, -2.4], wakes: [-22.2, 4.4] } as const;
+
+const CABIN: InsideRoom = {
+  id: 'choir-cabins',
+  name: "The Captains' Cabins",
+  shape: shapeOf('choir-cabins'),
+  look: {
+    ...LOOK,
+    rules: 0x7c5038,
+    wears: 'the last bit of daylight, folded at the corners',
+    light: { color: 0xffe0b8, strength: 1.1 },
+    soft: { above: 0xc8a488, below: 0x4c3c50, strength: 1.3 },
+    lamps: 0xffb860,
+    lampsLit: 0.35,
+    underfoot: 'boards',
+    motes: [{ colors: GOLD, rise: 0.05, every: 2, shape: 'dot' }],
+    sounds: [
+      { effect: 'hullGroan', every: [16, 34] },
+      { effect: 'clockTick', every: [9, 17] },
+    ],
+  },
+  things: [
+    // Four sterns, sawn off whole, each with its captain's own berth and window.
+    ...row('choir-berth', [CABINS.bed[0], -2.5], [2.8, 0], 4, LOW, 0, 4),
+    ['choir-lamp', 5.4, LOW, 1.8, 0],
+    ['bit-stool', -5.4, LOW, 1.6, 0, 0],
+    ['bit-crate', 3.6, LOW, 2.9, 14, 1],
+  ],
+  hung: [],
+  blocking: { ...BLOCKING, 'choir-berth': 0.9 },
+  hazards: deep('choir-cabins', 1, 'the Dry Dock'),
+};
+
 const CRYPT: InsideRoom = {
   id: 'choir-crypt',
   name: 'Under the Tenors',
@@ -546,6 +582,7 @@ export const CITY: Readonly<Record<string, { x: number; z: number }>> = {
   'choir-rose': below(112, 0),
   'choir-crypt': below(-96, 92),
   'choir-breath': below(96, 92),
+  'choir-cabins': below(-52, 140),
 };
 
 const DOORS: readonly InsideDoor[] = [
@@ -575,6 +612,12 @@ const DOORS: readonly InsideDoor[] = [
     kind: 'door',
     a: side('choir-dock', 0, -20.4, 0, 'Into the Nave'),
     b: side('choir-nave', 0, 17.4, 180, 'To the Dry Dock'),
+  },
+  {
+    id: 'choir-cabin-door',
+    kind: 'door',
+    a: side('choir-dock', -25.3, 4.4, 90, "To the Captains' Cabins"),
+    b: side('choir-cabins', 0.2, 3.7, 180, 'To the Dry Dock'),
   },
   {
     id: 'choir-street-gate',
@@ -658,7 +701,7 @@ export const CHOIR_INSIDES: readonly Inside[] = [
     name: 'The Sunken Choir',
     of: 'sunken-choir',
     pack: 'choir',
-    rooms: [DOCK, NAVE, STREETS, FOUNDRY, ROSE, CRYPT, BREATH],
+    rooms: [DOCK, NAVE, STREETS, FOUNDRY, ROSE, CRYPT, BREATH, CABIN],
     doors: DOORS,
   },
 ];

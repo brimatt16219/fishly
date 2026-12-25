@@ -407,6 +407,8 @@ export interface RoomEvents {
   choir(message: ChoirMessage): void;
   /** The round of the crown of Stormcrown, as the room times it. */
   ring(message: CourseMessage): void;
+  /** And that of the bells of the Sunken Choir. */
+  bells(message: CourseMessage): void;
   /** The copper forks and the great jar of Lee Harbour. */
   jar(message: JarMessage): void;
   temple(message: TempleMessage): void;
@@ -918,6 +920,7 @@ export class Connection implements FishingLink {
     on(ROOM.storm, (message: StormMessage) => this.events.storm(message));
     on(ROOM.choir, (message: ChoirMessage) => this.events.choir(message));
     on(ROOM.ring, (message: CourseMessage) => this.events.ring(message));
+    on(ROOM.bells, (message: CourseMessage) => this.events.bells(message));
     on(ROOM.jar, (message: JarMessage) => this.events.jar(message));
     on(ROOM.pour, (message: PourMessage) => this.events.pour(message));
     on(ROOM.temple, (message: TempleMessage) => this.events.temple(message));
