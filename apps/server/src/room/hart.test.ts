@@ -1,6 +1,6 @@
 import { matchMaker } from '@colyseus/core';
 import { Client, type Room } from '@colyseus/sdk';
-import { FROST, ITHMERE, LOOKS, ORROWEN, WORLD_RULES } from '@fishly/content';
+import { FROST, ITHMERE, LOOKS, ORROWEN, WEATHERBACK, WORLD_RULES } from '@fishly/content';
 import { CONTENT } from '@fishly/content/secret';
 import {
   BOT_SKILLS,
@@ -54,6 +54,7 @@ const QUICK = {
         end: 0.5,
       },
     },
+    WEATHERBACK,
   ],
   bossSecrets: {
     ...CONTENT.bossSecrets,

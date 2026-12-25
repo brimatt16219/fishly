@@ -174,6 +174,10 @@ export class SeaGround implements BossGround {
     return hookAt(boss.tow, lineOf(boss, slot).hook, (at) => seaAt(boss, swim, at), moment);
   }
 
+  tows(boat: string): boolean {
+    return this.boats.get(boat)?.slot !== undefined;
+  }
+
   headAt(): Spot {
     const { boss } = this.tools;
     const { x, z } = this.swim ? seaAt(boss, this.swim, this.now) : onItsWay(boss, 0);

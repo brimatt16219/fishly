@@ -333,6 +333,11 @@ export class BossFight {
     this.ground.work?.(one, what, now);
   }
 
+  /** Whether it draws a boat along now, which then goes faster than it could by itself. */
+  tows(boat: string): boolean {
+    return this.stage === 'line' && this.ground.tows?.(boat) === true;
+  }
+
   hasLine(id: string): boolean {
     return this.fighters.get(id)?.line !== undefined;
   }

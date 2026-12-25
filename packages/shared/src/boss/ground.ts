@@ -39,6 +39,8 @@ export interface BossGround {
   later?(mark: Mark, one?: BossFighter): number;
   /** A mark that strikes somebody costs them no flame: it was not theirs to be out of. */
   spares?(one: BossFighter): boolean;
+  /** Whether it draws a boat along now, by its owner's id. */
+  tows?(boat: string): boolean;
   /** Somebody's line has taken hold. */
   took?(one: BossFighter, now: number): void;
   /** Its next phase begins, and it is not yet to be fought. */

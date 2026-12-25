@@ -6,9 +6,11 @@ import {
   BossFight,
   type BossMessage,
   comesBy,
+  type FightBoat,
   isOnGround,
   readBossRequest,
   Stir,
+  takesPart,
 } from '@fishly/shared';
 import { BossFighterState, type BossState } from './BossState.ts';
 
@@ -20,6 +22,8 @@ export interface BossPlayer {
   z: number;
   /** On their own feet, not aboard a boat or in an aquarium hall. */
   onFoot: boolean;
+  /** The boat they are aboard, if it is a player's. */
+  boat?: FightBoat | undefined;
   rod: Pick<RodStats, 'control' | 'calm'>;
 }
 
@@ -71,6 +75,9 @@ const MOST_SENT = 12;
 export class Boss {
   readonly boss: BossData;
   readonly stir: Stir;
+  /** Whether a player can fight it from where they are. */
+  private readonly canFight = ({ x, z, onFoot, boat }: BossPlayer): boolean =>
+    (onFoot || boat !== undefined) && takesPart(this.boss, { x, z }, boat ? 'boat' : 'foot');
   private readonly secret: BossSecret;
   private readonly content: Content;
   private readonly host: BossHost;
@@ -206,9 +213,15 @@ export class Boss {
     return isOnGround(this.boss, { x, z });
   }
 
-  /** Whether it fights whoever stands here now. */
-  fightsAt(x: number, z: number): boolean {
-    return this.fight !== undefined && !this.fight.isOver && isOnGround(this.boss, { x, z });
+  /** Whether it fights whoever is here now, on their feet or aboard a boat. */
+  fightsAt(x: number, z: number, stands: 'foot' | 'boat'): boolean {
+    const { fight } = this;
+    return fight !== undefined && !fight.isOver && takesPart(this.boss, { x, z }, stands);
+  }
+
+  /** Whether it draws somebody's boat along now. */
+  tows(boat: string): boolean {
+    return this.fight?.tows(boat) === true;
   }
 
   /** Whether a player lies knocked out, and does not move. */
@@ -226,6 +239,7 @@ export class Boss {
     else if (request.type === 'press') {
       fight?.press(id, request.turn, request.step, request.held);
     } else if (request.type === 'saw') fight?.saw(id, request.facing, now);
+    else if (request.type === 'work') fight?.work(id, request.what, now);
     else {
       const at = this.sent.get(id)?.get(request.id);
       if (at !== undefined) fight?.setLag(id, now - at);
@@ -283,7 +297,7 @@ export class Boss {
   private wait(now: number): void {
     if (this.risesAt === undefined) return;
     const players = this.host.players();
-    const there = players.filter(({ onFoot, x, z }) => onFoot && isOnGround(this.boss, { x, z }));
+    const there = players.filter(this.canFight);
     // With everybody on the server there already, nobody has to wait.
     if (!this.hurried && there.length > 0 && there.length === players.length) {
       this.hurried = true;
@@ -314,9 +328,11 @@ export class Boss {
 
   private play(fight: BossFight, now: number): void {
     const wasOver = fight.isOver;
-    for (const { id, x, z, onFoot, rod } of this.host.players()) {
-      // Somebody aboard a boat is nowhere near it.
-      if (onFoot) fight.put(id, x, z, rod, now);
+    for (const player of this.host.players()) {
+      const { id, x, z, onFoot, boat, rod } = player;
+      if (boat && this.boss.ground === 'sea') fight.put(id, x, z, rod, now, boat);
+      // Somebody aboard a boat is nowhere near any other.
+      else if (onFoot) fight.put(id, x, z, rod, now);
       else if (fight.fighter(id)?.there) fight.put(id, this.boss.arena.x, 0, rod, now);
     }
     for (const { to, event } of fight.tick(now)) this.pass(event, to, now);

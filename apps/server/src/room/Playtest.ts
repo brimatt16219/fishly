@@ -89,7 +89,7 @@ const SILENT = 2;
 /** A boat that steers itself waits for a player's line, but not for ever. */
 const WAITS = 20;
 /** How much faster than itself a boat may be towed. */
-const TOWED_FASTER = 13;
+export const TOWED_FASTER = 13;
 const MOST_BOATS = 3;
 /** How far to the side of the first boat each one lies at the start. */
 const BESIDE = [0, -13, 13];

@@ -25,6 +25,8 @@ const JUST_NOW = 0.12;
 const APART = 1;
 
 export interface StormWorld {
+  /** Whether there is no storm now, whatever the hour: what lives in it is awake. */
+  isStill(): boolean;
   hour(): number;
   weather(): Weather;
   hourSeconds(): number;
@@ -81,6 +83,8 @@ export class Storm {
   }
 
   private happen({ now, wave, strike }: ReturnType<Storm['look']>): void {
+    // It has gone out on the back of what lives in it.
+    if (this.world.isStill()) return;
     if (wave && now.since < JUST_NOW) this.wash();
     if (strike && now.struck < JUST_NOW) this.strike(now);
   }

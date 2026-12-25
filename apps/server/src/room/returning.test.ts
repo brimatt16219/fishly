@@ -386,6 +386,7 @@ describe('what a sea has filled', () => {
       stir: 0.4,
       gifted: 0.1,
       hart: 0.3,
+      ray: 0.2,
       oil: 0.2,
       lantern: 60,
       lamps: { 0: 30, 4: 90 },
@@ -400,6 +401,7 @@ describe('what a sea has filled', () => {
       stir: 0.4,
       gifted: 0.1,
       hart: 0.3,
+      ray: 0.2,
       oil: 0.2,
       lantern: 0,
       lamps: {},
@@ -414,7 +416,7 @@ describe('what a sea has filled', () => {
     await keepFilled(
       db,
       id,
-      { stir: 0, gifted: 0, hart: 0, oil: 0, lantern: 0, lamps: {} },
+      { stir: 0, gifted: 0, hart: 0, ray: 0, oil: 0, lantern: 0, lamps: {} },
       true,
       now,
     );

@@ -239,6 +239,13 @@
       "when": 1798123866590,
       "tag": "0033_sharp_invisible_woman",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1798163115894,
+      "tag": "0034_cheerful_luke_cage",
+      "breakpoints": true
     }
   ]
 }

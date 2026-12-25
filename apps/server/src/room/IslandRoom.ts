@@ -58,6 +58,7 @@ import {
   CLOSE_HELD,
   CLOSE_RELOAD,
   CLOSE_REPLACED,
+  type ClockChange,
   CUPS_RECORD,
   castRulesWith,
   chartOf,
@@ -69,6 +70,7 @@ import {
   DREAMS_RECORD,
   DUSK_HOUR,
   darkShapes,
+  type FightBoat,
   type FindsMessage,
   fishFor,
   floorSpot,
@@ -278,7 +280,7 @@ import { People, type Ticket } from './People.ts';
 import { casesOf, persuade } from './Persuading.ts';
 import { Pets } from './Pets.ts';
 import { PLACE_TICK_MS, PlaceTests } from './PlaceTests.ts';
-import { PLAYTEST_TICK_MS, Playtest } from './Playtest.ts';
+import { PLAYTEST_TICK_MS, Playtest, TOWED_FASTER } from './Playtest.ts';
 import { Post } from './Post.ts';
 import { Quarterholm } from './Quarterholm.ts';
 import { type Moved, Quests } from './Quests.ts';
@@ -619,8 +621,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private bell!: Bell;
   /** Ithmere: the meter that wakes it, and the fight. */
   private boss!: Boss;
-  /** Orrowen, under the Rime Lake, and the two of them for whoever asks about either. */
+  /** Orrowen, under the Rime Lake, and all of them for whoever asks about any. */
   private hart!: Boss;
+  /** The Weatherback, off the Stormcrown Isles. */
+  private ray!: Boss;
   private bosses!: Bosses;
   /** The great fish that come by. */
   private hunts!: Hunts;
@@ -728,6 +732,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     hour: () => this.state.hour,
     weather: () => this.state.weather,
     hourSeconds: () => islandSettings.content.world.dayLengthSeconds / 24,
+    isStill: () => this.ray.awake,
     holds: (seat, id) => {
       const { hazards } = islandSettings.content;
       const asked = hazards.gear.find((one) => one.id === id);
@@ -921,12 +926,14 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     () => ({
       ...this.boss.filled,
       hart: this.hart.filled.stir,
+      ray: this.ray.filled.stir,
       ...this.reach.filled(seconds()),
       lamps: this.lampRound.remaining,
     }),
     (left) => {
       this.boss.add(left);
       this.hart.add({ stir: left.hart, gifted: 0 });
+      this.ray.add({ stir: left.ray, gifted: 0 });
       this.reach.add(left, seconds());
       this.lampRound.add(left.lamps);
     },
@@ -1220,7 +1227,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.clock.setInterval(() => this.tellCarriers(), CARRIERS_TOLD_MS);
     this.boss = this.makeBoss();
     this.hart = this.makeHart();
-    this.bosses = new Bosses([this.boss, this.hart]);
+    this.ray = this.makeRay();
+    this.bosses = new Bosses([this.boss, this.hart, this.ray]);
     this.hazards.start();
     this.clock.setInterval(
       () => this.hazards.tick(HAZARD_TICK_MS / 1000, seconds()),
@@ -1239,6 +1247,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     );
     this.onMessage(ROOM.hart, (client, message: unknown) =>
       this.hart.request(client.sessionId, message, seconds()),
+    );
+    this.onMessage(ROOM.ray, (client, message: unknown) =>
+      this.ray.request(client.sessionId, message, seconds()),
     );
     this.hunts = this.makeHunts();
     this.fleet.alsoOff = (boat, at) => this.hunts.keepOff(boat, at, seconds());
@@ -1734,7 +1745,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
 
   /** Whether a player stands where the great boss fights, on foot. */
   private inFight({ aboard, inside, placed }: Seat): boolean {
-    return !aboard && !inside && this.bosses.fightsAt(placed.x, placed.z);
+    return !inside && this.bosses.fightsAt(placed.x, placed.z, aboard ? 'boat' : 'foot');
   }
 
   private isTradingAt(id: string): boolean {
@@ -2372,22 +2383,53 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         wake: (id) => {
           const seat = this.seats.get(id);
           const hart = content.bosses.find((one) => one.id === 'orrowen');
-          if (!seat || hart?.ground !== 'ice') return;
-          const others = [...this.seats.values()].filter((one) => one !== seat && !one.aboard);
-          const crowd = ([x, z]: Corner): number =>
-            others.filter(({ placed }) => Math.hypot(placed.x - x, placed.z - z) < 0.8).length;
-          const { x: ownX, z: ownZ } = seat.placed;
-          const away = ([x, z]: Corner): number => Math.hypot(x - ownX, z - ownZ);
-          // The nearest brazier that nobody stands at.
-          const [spot] = [...hart.arena.wakes].sort(
-            (a, b) => crowd(a) - crowd(b) || away(a) - away(b),
-          );
-          if (spot) this.putAshore(seat, { x: spot[0], z: spot[1] });
+          if (seat && hart?.ground === 'ice') this.wakeAtOne(seat, hart.arena.wakes);
         },
         rises: () => this.reach.clears(this.hart.boss.arena, HART_REACH),
         shines: (from, to) => this.reach.melts(from, to, HART_LIGHT, seconds()),
       },
     });
+  }
+
+  private makeRay(): Boss {
+    const { content } = islandSettings;
+    const words = 'The storm holds its breath, and everything that swims has gone down.';
+    return new Boss({
+      content,
+      id: 'weatherback',
+      state: this.state.ray,
+      seed: newSeed,
+      now: seconds,
+      host: {
+        ...this.bossHost(ROOM.ray, 'stormcrown-isles', words),
+        // Whoever is knocked out at sea comes to in their own boat.
+        wake: (id) => {
+          const seat = this.seats.get(id);
+          const ray = content.bosses.find((one) => one.id === 'weatherback');
+          if (seat && !seat.aboard && ray?.ground === 'sea') this.wakeAtOne(seat, ray.arena.wakes);
+        },
+      },
+    });
+  }
+
+  /** Stands somebody who was knocked out at the nearest of some spots, one that nobody stands at if there is one. */
+  private wakeAtOne(seat: Seat, wakes: readonly Corner[]): void {
+    const others = [...this.seats.values()].filter((one) => one !== seat && !one.aboard);
+    const crowd = ([x, z]: Corner): number =>
+      others.filter(({ placed }) => Math.hypot(placed.x - x, placed.z - z) < 0.8).length;
+    const { x: ownX, z: ownZ } = seat.placed;
+    const away = ([x, z]: Corner): number => Math.hypot(x - ownX, z - ownZ);
+    const [spot] = [...wakes].sort((a, b) => crowd(a) - crowd(b) || away(a) - away(b));
+    if (spot) this.putAshore(seat, { x: spot[0], z: spot[1] });
+  }
+
+  /** The boat a player is aboard as a boss at sea knows it. */
+  private fightBoat({ id, aboard }: Seat): FightBoat | undefined {
+    const afloat = aboard && this.fleet.of(aboard.ownerId);
+    if (!afloat) return undefined;
+    const { ownerId } = aboard;
+    const manned = this.seats.get(ownerId)?.aboard?.ownerId === ownerId;
+    return { id: ownerId, boat: afloat.boat, at: afloat.at, helm: ownerId === id, manned };
   }
 
   /** What every great boss asks of the room alike. */
@@ -2399,6 +2441,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           x: seat.placed.x,
           z: seat.placed.z,
           onFoot: !seat.aboard && !seat.inside,
+          boat: this.fightBoat(seat),
           rod: this.reelsWith(seat, area),
         })),
       tell: (id, message) => this.clients.getById(id)?.send(channel, message),
@@ -3624,7 +3667,11 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       case 'sail': {
         // Only the owner sails, and only from aboard.
         if (seat.aboard?.ownerId !== seat.id) return undefined;
-        const drawn = this.playtest?.drawn(seat.id, seconds());
+        // Knocked out by a boss at sea, nobody sails.
+        if (this.ray.isHeld(seat.id)) return undefined;
+        const drawn = this.ray.tows(seat.id)
+          ? { x: 0, z: 0, more: TOWED_FASTER }
+          : this.playtest?.drawn(seat.id, seconds());
         if (drawn === false) return undefined;
         const aboard = this.aboardOf(seat.id);
         if (this.fleet.moves(seat.id, request) && aboard.some((one) => one.host.busy)) {
@@ -6047,6 +6094,33 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   /** Development tools: the rough tests of the tow and of a whirlpool. A public server has none. */
   private playtest: Playtest | undefined;
 
+  /** Development: a boat under a player out at sea, or a place aboard somebody else's. */
+  private lendBoat(seat: Seat, afloat: NonNullable<ClockChange['afloat']>): void {
+    let ownerId = seat.id;
+    if ('with' in afloat) {
+      const owner = [...this.seats.keys()].find(
+        (id) => this.state.players.get(id)?.name === afloat.with,
+      );
+      if (!owner || !this.fleet.of(owner)) return;
+      ownerId = owner;
+    } else {
+      const { boats } = islandSettings.content;
+      const boat = boats.find(({ id }) => id === (afloat.boat ?? 'fishing-boat'));
+      const { x, z, facing = 0 } = afloat;
+      if (!boat || ![x, z, facing].every((one) => Number.isFinite(one))) return;
+      this.fleet.float(seat.id, boat, { x, z, facing }, performance.now());
+      const own = this.fleet.of(seat.id);
+      if (own) this.launch(seat, own);
+    }
+    const helm = this.fleet.of(ownerId)?.boat.helm;
+    if (!helm) return;
+    seat.host.pullIn('You are lent a boat.');
+    const on = ownerId === seat.id ? helm : { x: helm.x, z: helm.z + 0.9 };
+    seat.aboard = { ownerId, on: { x: on.x, z: on.z, facing: 0, at: performance.now() } };
+    this.showPlace(seat);
+    this.tellPlace(seat);
+  }
+
   private makePlaytest(): Playtest {
     const playtest = new Playtest({
       content: islandSettings.content,
@@ -6178,6 +6252,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       barrow,
       boss,
       hart,
+      ray,
+      afloat,
       give,
       hold,
       bellows,
@@ -6279,6 +6355,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     }
     if (boss !== undefined) this.boss.force(boss, seconds());
     if (hart !== undefined) this.hart.force(hart, seconds());
+    if (ray !== undefined) this.ray.force(ray, seconds());
+    if (seat && afloat) this.lendBoat(seat, afloat as NonNullable<ClockChange['afloat']>);
     if (seat) this.playtest?.choose(seat, raw, seconds());
     if (seat) this.placeTests?.choose(seat.id, raw, seconds());
     if (hunt !== undefined) this.hunts.force(hunt, seconds());

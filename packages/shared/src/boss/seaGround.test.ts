@@ -34,8 +34,9 @@ describe('the water it swims in', () => {
   it('is open all along its way, for boats behind it as well', () => {
     const sea = new SeaMap(SEA_MAP, new WalkMap(SEA_MAP));
     for (let gone = 0; gone < lapOf(boss); gone += 4) {
-      const { x, z } = onItsWay(boss, gone);
-      expect(sea.clearance(x, z), `${x}, ${z}`).toBeGreaterThan(12);
+      const at = onItsWay(boss, gone);
+      const { x, z } = at;
+      expect(sea.clearance(boatOf('paddle-steamer'), at), `${x}, ${z}`).toBeGreaterThan(6);
       expect(onSeaWater(boss, { x, z })).toBe(true);
     }
   });
