@@ -8,6 +8,14 @@ const { town: TOWN, one: ONE, three: THREE, five: TOP } = LEVEL;
 /** Before the worn half of the bench. */
 const WORN = onCrown(BENCH.x - 0.6, BENCH.z + 1);
 
+/** Where Pim sits down while his player looks round in the Eye, and where he stays afterwards (`stormFolk.ts`). */
+const PIM_BY_THE_BENCH = {
+  person: 'pim',
+  ...onCrown(4.4, -18.6),
+  y: BENCH.y,
+  turn: 30,
+} as const;
+
 /**
  * The quests of the Stormcrown Isles (task 5.22): the ways to its two pieces of gear
  * without a coin, its tale, and the errand about a cat. Every step can be done at any
@@ -217,10 +225,26 @@ export const STORM_QUESTS: readonly Quest[] = [
         waiting:
           'In from the east, where the ring is open. He gets sick if one goes round and round.',
         task: {
-          by: 'visit',
-          ...onCrown(EYE.x + 30, EYE.z + 4),
-          reach: 14,
-          afloat: true,
+          by: 'ride',
+          person: 'pim',
+          from: { ...onCrown(9.4, 151.6), y: 0.75, turn: 40 },
+          to: { ...onCrown(EYE.x + 30, EYE.z + 4), reach: 14 },
+          aboard: 'Take Pim into the Eye, from the east',
+          fast: 'I am NOT sick. I am only looking at the floor.',
+          says: [
+            {
+              at: 0.02,
+              line: 'These are my good boots. If there is a monster, it is not to think that I came as I am.',
+            },
+            {
+              at: 0.35,
+              line: 'Mother counts to seven, and then she holds on to me. Who is holding on to HER now?',
+            },
+            {
+              at: 0.7,
+              line: 'It is all going round. Is it going round, or are we? Do not say. I want to guess.',
+            },
+          ],
           reads: [
             'The rain stops as if somebody had shut a door on it. It is warm. The water is blue, and lies quite still.',
             'Pim looks down over the side for a long time. "There is one," he whispers. "It is IN the BOAT with us."',
@@ -229,6 +253,7 @@ export const STORM_QUESTS: readonly Quest[] = [
       },
       {
         goal: 'Find out who else has been here',
+        stands: [PIM_BY_THE_BENCH],
         hidden: true,
         waiting:
           'On the little green one, I should think. Where would you sit down, if you were tired of it?',
@@ -245,6 +270,7 @@ export const STORM_QUESTS: readonly Quest[] = [
       },
       {
         goal: 'Keep still by it for a whole round of waves',
+        stands: [PIM_BY_THE_BENCH],
         waiting: 'All seven, mind. One cannot get to know anybody in three.',
         task: {
           by: 'still',
@@ -260,6 +286,7 @@ export const STORM_QUESTS: readonly Quest[] = [
       },
       {
         goal: 'Ask Hepzibah what she heard',
+        stands: [PIM_BY_THE_BENCH],
         waiting:
           'I was at the other end of the string. It went warm in my hand. Hepzibah was on the wall, ask her!',
         task: {

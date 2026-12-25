@@ -457,6 +457,8 @@ export type {
   ReelRules,
   Requester,
   RequestRules,
+  RideTask,
+  RideWord,
   Rod,
   RodPath,
   RodShop,
@@ -577,6 +579,8 @@ export const FISH: readonly FishSpecies[] = [
   ...WAYFARER_FISH,
   ...STRAY_FISH,
 ];
+export { RIDER_NECKS } from './passengers.ts';
+export { QUIET_STORY, type Sleeper, THE_EIGHT } from './quietStory.ts';
 export {
   DREAMT,
   dreamOf,

@@ -20,6 +20,7 @@ const at = (
 export const NEAR_FOLK: readonly Townsperson[] = [
   at(DRIZZLE_END, 2.7, -4.5, {
     id: 'win',
+    travels: true,
     name: 'Win Puddock',
     role: 'Optimist',
     y: LAWN,

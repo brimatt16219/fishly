@@ -2303,6 +2303,27 @@ function checkQuests(content: Content, problems: string[]): void {
         entry.range('the distance to its sight', away, 0, SEEN_ON_A_PHONE);
         break;
       }
+      case 'ride': {
+        const who = townsfolk.people.find(({ id }) => id === task.person);
+        if (!who) entry.fail(`${task.person} is not one of the townsfolk.`);
+        else if (!who.travels && !who.called) entry.fail(`${task.person} does not travel.`);
+        entry.range('the reach of its end', task.to.reach, 6, 24);
+        const way = Math.hypot(task.to.x - task.from.x, task.to.z - task.from.z);
+        entry.range('the length of its way', way, 30, 3_000);
+        entry.text('the goal line aboard', task.aboard, LONGEST_QUEST_GOAL);
+        checkLines(
+          entry,
+          'what is said on the way',
+          task.says.map(({ line }) => line),
+        );
+        if (task.says.some(({ at }, i, all) => at < (all[i - 1]?.at ?? 0) || at >= 1)) {
+          entry.fail('what is said on the way must be in its order, before the end.');
+        }
+        if (task.fast)
+          entry.text('what is said when it goes too fast', task.fast, LONGEST_TALK_LINE);
+        if (task.reads) checkLines(entry, `what is read in ${where}`, task.reads);
+        break;
+      }
       case 'post':
         entry.range('reach', task.reach, 0.8, 4);
         break;
@@ -2465,6 +2486,11 @@ function checkQuests(content: Content, problems: string[]): void {
       }
       if ('bell' in task && task.bell !== undefined) {
         entry.range('the second of the bell', task.bell, 0, content.bell.rings - 20);
+      }
+      for (const { person } of step.stands ?? []) {
+        const who = townsfolk.people.find(({ id }) => id === person);
+        if (!who?.travels && !who?.called)
+          entry.fail(`${person} is put elsewhere, but does not travel.`);
       }
       checkTask(entry, `step ${at + 1}`, task);
     });

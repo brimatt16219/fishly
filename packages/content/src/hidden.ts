@@ -15,8 +15,10 @@ import { HUNT_TITLES } from './huntGear.ts';
 import { CORAL_HIDDEN, CORAL_TITLES } from './insides/coralTale.ts';
 import { EAR_HIDDEN, EAR_TITLES } from './insides/emberTale.ts';
 import { FEN_WITHIN_HIDDEN, FEN_WITHIN_TITLES } from './insides/fenTale.ts';
+import { inRoom } from './insides/index.ts';
 import { LASH_HIDDEN, LASH_TITLES } from './insides/lashTale.ts';
 import { QUAY_HIDDEN, QUAY_TITLES } from './insides/quayTale.ts';
+import { flatHidden } from './insides/tidyFlat.ts';
 import { UNDERSOLD_HIDDEN, UNDERSOLD_TITLES } from './insides/undersoldTale.ts';
 import { LATE_HIDDEN, LATE_TITLES } from './lateFolk.ts';
 import { LEVEL_TITLES } from './levelTitles.ts';
@@ -35,6 +37,7 @@ import { QUARTERHOLM_HIDDEN } from './places/quarterholmGives.ts';
 import { SEVEN_HIDDEN } from './places/sevenFolk.ts';
 import { SLAGWATER_HIDDEN } from './places/slagwaterFolk.ts';
 import { TOAD_HIDDEN } from './places/toadFolk.ts';
+import { QUIET_HIDDEN, QUIET_TITLES } from './quietStory.ts';
 import { SEA } from './sea.ts';
 import { STILL_TITLES } from './stillOnLineGear.ts';
 import { STORM_WITHIN_HIDDEN } from './stormErrands.ts';
@@ -169,6 +172,8 @@ export const HIDDEN_PLACES: readonly HiddenPlace[] = [
   ...CHOIR_HIDDEN,
   ...GODSDEEP_HIDDEN,
   ...LATE_HIDDEN,
+  ...QUIET_HIDDEN,
+  ...flatHidden(inRoom),
   ...SWELTER_HIDDEN,
   ...SWELTER_MORE_HIDDEN,
   ...SEVEN_HIDDEN,
@@ -214,6 +219,7 @@ export const TITLES: readonly Title[] = [
   ...GODSDEEP_TITLES,
   ...GODSDEEP_ERRAND_TITLES,
   ...LATE_TITLES,
+  ...QUIET_TITLES,
   ...SWELTER_TITLES,
   ...LASHINGS_TITLES,
   ...LASH_TITLES,

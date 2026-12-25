@@ -847,6 +847,15 @@ export {
   xpToNext,
   xpToReach,
 } from './reward.ts';
+export {
+  RIDE_BOAT,
+  RIDE_REACH,
+  type RideNow,
+  riderSeat,
+  ridesNow,
+  shareOfWay,
+  whereAbouts,
+} from './rides.ts';
 export * from './ring.ts';
 export * from './ringBot.ts';
 export {

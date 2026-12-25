@@ -272,6 +272,7 @@ export const STORM_FOLK: readonly Townsperson[] = [
   {
     // Six. After the tale he has his shadow, on the one island where there are any.
     id: 'pim',
+    travels: true,
     name: 'Pim',
     role: 'Is six',
     area: 'lanternquay',

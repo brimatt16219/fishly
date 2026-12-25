@@ -53,6 +53,7 @@ import type { CaseRules, PersuadeRound, Persuasion } from './persuadeTypes.ts';
 import type { PetRules } from './petTypes.ts';
 import type { JobRules, PostRules, RoundRules, Town } from './postTypes.ts';
 import type { PourRules } from './pourTypes.ts';
+import type { RideTask, Standing } from './rideTypes.ts';
 import type { RingRules, SailCourse } from './ring.ts';
 import type { CrustRules } from './slagwaterTypes.ts';
 import type { SocialRules } from './socialTypes.ts';
@@ -78,6 +79,7 @@ export type * from './lampTypes.ts';
 export type * from './persuadeTypes.ts';
 export type * from './petTypes.ts';
 export type * from './postTypes.ts';
+export type * from './rideTypes.ts';
 export type * from './swelterTypes.ts';
 export type * from './templeTypes.ts';
 export type * from './tradeTypes.ts';
@@ -2079,6 +2081,13 @@ export interface Townsperson extends Place {
    */
   later?: { quest: string; x: number; y: number; z: number; turn: number };
   /**
+   * A quest takes them along or puts them elsewhere for as long as a step of it lasts
+   * (`rideTypes.ts`). Such a one stands in nobody's way.
+   */
+  travels?: true;
+  /** The same, but they live nowhere: they are about only while a step says where. */
+  called?: true;
+  /**
    * They are there at these hours or in this weather and at no other time, and
    * in nobody's way. With `alone`, only for a player with nobody else within so
    * many metres: that part is the page's, as each page draws its own.
@@ -2284,6 +2293,8 @@ export type QuestTask =
     }
   /** Bring in a fish of paper under one rule, as often as one likes (`trialTypes.ts`). */
   | TrialTask
+  /** Take somebody along by boat (`rideTypes.ts`). */
+  | RideTask
   | { by: 'solve'; puzzle: string }
   /** Cast something somewhere: a letter, into the net beside another rock. The spot is in water. */
   | { by: 'post'; x: number; z: number; reach: number }
@@ -2361,6 +2372,8 @@ export interface QuestStep {
   waiting?: string;
   /** Set for a step whose place is for the player to work out: no marker leads there. */
   hidden?: true;
+  /** Who is somewhere else than at home while the step lasts (`rideTypes.ts`). */
+  stands?: readonly Standing[];
 }
 
 /** What a quest pays at its end, besides the things whose `earn` names it. */
@@ -2397,7 +2410,13 @@ export interface Quest {
   /** The townsperson who asks, by id. */
   giver: string;
   /** What must come first: a level, quests finished, places landed on. */
-  needs?: { level?: number; quests?: readonly string[]; visited?: string };
+  needs?: {
+    level?: number;
+    quests?: readonly string[];
+    visited?: string;
+    /** A quest that must not have been begun: after it, this one would make no sense. */
+    before?: string;
+  };
   /** What the giver says, after their own lines, to a player who has not yet what it needs. */
   soon?: string;
   /**

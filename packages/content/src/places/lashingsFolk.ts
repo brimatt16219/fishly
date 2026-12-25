@@ -34,6 +34,7 @@ export const LASHINGS_FOLK: readonly Townsperson[] = [
   onQuay(1.9, 41.9, {
     // Whom one meets first. She has never stood on anything that keeps still.
     id: 'wren',
+    travels: true,
     name: 'Wren Orlop',
     role: 'Was born here',
     y: Q,

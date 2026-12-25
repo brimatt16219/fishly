@@ -12,6 +12,7 @@ import { sideWalls } from '../maps/edges.ts';
 import type { Row } from '../maps/rows.ts';
 import { BELOW_AT, onSpire } from '../places/choir/at.ts';
 import { WINCH } from '../places/choir/index.ts';
+import { LULLABY_STONE } from '../quietThings.ts';
 import type { Corner } from '../types.ts';
 import shapes from './choirInsides.json' with { type: 'json' };
 
@@ -547,6 +548,7 @@ const CRYPT: InsideRoom = {
   things: [
     ['choir-boots', 0, LOW, -2, 0],
     ['choir-lamp', -3.4, LOW, -2.2, 0],
+    LULLABY_STONE,
     ['bit-bucket', 3.4, LOW, -2, 0, 0],
   ],
   blocking: BLOCKING,
