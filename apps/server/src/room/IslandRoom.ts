@@ -633,6 +633,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private ray!: Boss;
   /** Clamorne, in the Nave of the Sunken Choir. */
   private crab!: Boss;
+  private still!: Boss;
   private bosses!: Bosses;
   /** The great fish that come by. */
   private hunts!: Hunts;
@@ -961,6 +962,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       hart: this.hart.filled.stir,
       ray: this.ray.filled.stir,
       crab: this.crab.filled.stir,
+      still: this.still.filled.stir,
       ...this.reach.filled(seconds()),
       lamps: this.lampRound.remaining,
     }),
@@ -969,6 +971,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.hart.add({ stir: left.hart, gifted: 0 });
       this.ray.add({ stir: left.ray, gifted: 0 });
       this.crab.add({ stir: left.crab, gifted: 0 });
+      this.still.add({ stir: left.still, gifted: 0 });
       this.reach.add(left, seconds());
       this.lampRound.add(left.lamps);
     },
@@ -1282,7 +1285,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.hart = this.makeHart();
     this.ray = this.makeRay();
     this.crab = this.makeCrab();
-    this.bosses = new Bosses([this.boss, this.hart, this.ray, this.crab]);
+    this.still = this.makeStill();
+    this.bosses = new Bosses([this.boss, this.hart, this.ray, this.crab, this.still]);
     this.hazards.start();
     this.clock.setInterval(
       () => this.hazards.tick(HAZARD_TICK_MS / 1000, seconds()),
@@ -1307,6 +1311,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     );
     this.onMessage(ROOM.crab, (client, message: unknown) =>
       this.crab.request(client.sessionId, message, seconds()),
+    );
+    this.onMessage(ROOM.still, (client, message: unknown) =>
+      this.still.request(client.sessionId, message, seconds()),
     );
     this.hunts = this.makeHunts();
     this.fleet.alsoOff = (boat, at) => this.hunts.keepOff(boat, at, seconds());
@@ -2489,6 +2496,26 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           const seat = this.seats.get(id);
           const ray = content.bosses.find((one) => one.id === 'weatherback');
           if (seat && !seat.aboard && ray?.ground === 'sea') this.wakeAtOne(seat, ray.arena.wakes);
+        },
+      },
+    });
+  }
+
+  private makeStill(): Boss {
+    const { content } = islandSettings;
+    const words = 'The great line has gone tight, and somebody large is asleep. Quietly.';
+    return new Boss({
+      content,
+      id: 'still-on-line',
+      state: this.state.still,
+      seed: newSeed,
+      now: seconds,
+      host: {
+        ...this.bossHost(ROOM.still, 'godsdeep', words),
+        wake: (id) => {
+          const seat = this.seats.get(id);
+          const still = content.bosses.find((one) => one.id === 'still-on-line');
+          if (seat && still?.ground === 'bed') this.wakeAtOne(seat, still.arena.wakes);
         },
       },
     });
@@ -6390,6 +6417,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       hart,
       ray,
       crab,
+      still,
       afloat,
       give,
       hold,
@@ -6494,6 +6522,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (hart !== undefined) this.hart.force(hart, seconds());
     if (ray !== undefined) this.ray.force(ray, seconds());
     if (crab !== undefined) this.crab.force(crab, seconds());
+    if (still !== undefined) this.still.force(still, seconds());
     if (seat && afloat) this.lendBoat(seat, afloat as NonNullable<ClockChange['afloat']>);
     if (seat) this.playtest?.choose(seat, raw, seconds());
     if (seat) this.placeTests?.choose(seat.id, raw, seconds());
