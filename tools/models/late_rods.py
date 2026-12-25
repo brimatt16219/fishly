@@ -18,11 +18,11 @@ def same_old_stick(m, v):
     for z, paint in ((0.42, "coralOrange"), (0.52, "fenMossSun"), (0.62, "emberDeep"), (0.72, "iceBlue")):
         ring_on(m, z, paint, 0.095, 0.045)
     # The twig that was broken off has come again.
-    bent(m, [(1.18, 0.05), (1.36, 0.26), (1.6, 0.36)], "woodPale", 0.046, 0.03, 5)
-    for z, y in ((1.34, 0.36), (1.5, 0.22), (1.64, 0.46)):
+    bent(m, [(1.18, 0.05), (1.34, 0.24), (1.54, 0.33)], "woodPale", 0.046, 0.03, 5)
+    for z, y in ((1.3, 0.35), (1.46, 0.2), (1.56, 0.41)):
         plate(m, [(z - 0.1, y), (z, y + 0.07), (z + 0.12, y + 0.02), (z, y - 0.05)], "birchLeaf", 0.05)
-    star(m, 1.72, 0.36, 5, 0.12, 0.06, "blossom", 0.1)
-    plate(m, around(1.72, 0.36, 0.04, 6), "sunGold", 0.14)
+    star(m, 1.66, 0.3, 5, 0.12, 0.06, "blossom", 0.1)
+    plate(m, around(1.66, 0.3, 0.04, 6), "sunGold", 0.14)
 
 
 @rod("pinhook-rod")
@@ -38,7 +38,7 @@ def pinhook(m, v):
     for z in (0.92, 1.04, 1.16, 1.28):
         crescent(m, z, 0.0, 0.11, "coralPink", 0.09, 0.4, 130, 5, 90)
     # The pin.
-    bent(m, [(1.5, 0.02), (1.62, 0.2), (1.76, 0.24), (1.82, 0.14), (1.76, 0.07)], "brass", 0.026)
+    bent(m, [(1.5, 0.02), (1.6, 0.2), (1.72, 0.24), (1.78, 0.14), (1.72, 0.07)], "brass", 0.026)
     m.ball(0.045, 1).at(0, -0.04, 1.5).paint("brass")
 
 
@@ -53,8 +53,8 @@ def magpie_shelf(m, v):
     plate(m, around(0.63, 0.27, 0.1, 8), "paintBlue", 0.08)
     for z in (0.6, 0.66):
         plate(m, around(z, 0.27, 0.02, 4), "paintWhite", 0.1)
-    stick(m, (0.84, 0.17), (0.84, 0.36), "fishSilver", 0.025)
-    plate(m, around(0.84, 0.43, 0.065, 7, tall=0.09), "fishSilver", 0.06)
+    stick(m, (0.84, 0.17), (0.84, 0.33), "fishSilver", 0.025)
+    plate(m, around(0.84, 0.39, 0.065, 7, tall=0.09), "fishSilver", 0.06)
     plate(m, around(1.04, 0.17, 0.12, 6, 0, 180), "sunGold", 0.08)
     plate(m, around(1.04, 0.2, 0.05, 6), "paintRed", 0.12)
     crescent(m, 1.25, 0.36, 0.08, "brass", 0.06, 0.45, 170, 7, 270)
@@ -109,7 +109,7 @@ def two_waters(m, v):
     """It forks. One arm is for the warm water and one for the cold, and each has a drop on its line."""
     shaft(m, 0.066, 0.056, ["choirPale", "choirShade", "choirPale"], z1=0.92, pieces=4, sides=6)
     ring_on(m, 0.9, "sunGold", 0.09, 0.08)
-    bent(m, [(0.9, 0), (1.12, 0.12), (1.44, 0.13), (TIP, 0.0)], ["poolTurquoise", "poolMint", "poolTurquoise"], 0.05, 0.032, 5)
+    bent(m, [(0.9, 0), (1.12, 0.12), (1.44, 0.13), (TIP - 0.009, 0.0)], ["poolTurquoise", "poolMint", "poolTurquoise"], 0.05, 0.032, 5)
     bent(m, [(0.9, 0), (1.1, -0.12), (1.36, -0.2), (1.62, -0.18)], ["coralOrange", "coralYellow", "coralOrange"], 0.05, 0.032, 5)
     for z, y, paint in ((1.44, 0.24, "poolTurquoise"), (1.62, -0.32, "coralOrange")):
         plate(m, [(z, y + 0.13), (z + 0.075, y), (z + 0.04, y - 0.07), (z - 0.04, y - 0.07), (z - 0.075, y)], paint, 0.1).use("flame")
@@ -121,13 +121,13 @@ def two_waters(m, v):
 
 @rod("whole-chord-rod")
 def whole_chord(m, v):
-    """Eight pipes in a row on a rail, as in the loft of an organ, with a dark mouth in each."""
+    """Eight pipes that hang under the rod from the longest to the shortest, as a shepherd has them, with a dark mouth in each."""
     shaft(m, 0.07, 0.048, ["choirDeep", "choirDeep", "choirShade"], pieces=6, sides=6)
-    for i, high in enumerate((0.52, 0.42, 0.34, 0.28, 0.28, 0.34, 0.42, 0.52)):
+    for i, long in enumerate((0.47, 0.43, 0.38, 0.34, 0.29, 0.25, 0.2, 0.16)):
         z = 0.5 + i * 0.125
-        plate(m, [(z - 0.047, 0.02), (z - 0.047, high), (z + 0.047, high), (z + 0.047, 0.02)], ("choirGold", "choirGoldPale")[i % 2], 0.1)
-        plate(m, [(z - 0.028, 0.11), (z, 0.17), (z + 0.028, 0.11)], "choirDeep", 0.12)
-    plate(m, [(0.42, 0.2), (1.46, 0.2), (1.46, 0.24), (0.42, 0.24)], "paneViolet", 0.13)
+        plate(m, [(z - 0.047, 0.09), (z - 0.047, -long), (z + 0.047, -long), (z + 0.047, 0.09)], ("choirGold", "choirGoldPale")[i % 2], 0.1)
+        plate(m, [(z - 0.028, -0.07), (z, -0.13), (z + 0.028, -0.07)], "choirDeep", 0.12)
+    plate(m, [(0.42, 0.02), (1.46, 0.02), (1.46, 0.06), (0.42, 0.06)], "paneViolet", 0.13)
     stick(m, (0.42, -0.01), (1.46, -0.01), "choirGold", 0.085, 0.085, 5)
     ring_on(m, 1.6, "paneViolet", 0.07, 0.07)
     m.ball(0.06, 1).at(0, -0.06, BUTT - 0.02).paint("paneViolet")
@@ -139,10 +139,10 @@ def whole_chord(m, v):
 def any_old(m, v):
     """Pale peeled wood with a hoop in the middle of it, and nothing in the hoop yet."""
     shaft(m, 0.064, 0.044, ["birchBark", "ivoryLight", "birchBark"], pieces=6, sides=5)
-    crescent(m, 1.0, 0.24, 0.24, "ivoryLight", 0.1, 0.24, 176, 11, 270)
-    crescent(m, 1.0, 0.24, 0.27, "birchBark", 0.06, 0.12, 176, 10, 270)
+    crescent(m, 1.0, 0.22, 0.24, "ivoryLight", 0.1, 0.24, 176, 11, 270)
+    crescent(m, 1.0, 0.22, 0.27, "birchBark", 0.06, 0.12, 176, 10, 270)
     # A gleam that hangs there: it might be anything.
-    star(m, 1.0, 0.24, 4, 0.13, 0.05, "moonWhite", 0.07).use("flame")
+    star(m, 1.0, 0.22, 4, 0.13, 0.05, "moonWhite", 0.07).use("flame")
     for z in (0.56, 1.42):
         ring_on(m, z, "ivoryShade", 0.075, 0.05)
     # Two shavings that still hang on.
@@ -161,6 +161,6 @@ def bare_hook(m, v):
     for z in (0.5, 0.9, 1.3):
         ring_on(m, z, "sunGold", 0.042, 0.045)
     # The hook itself, bare and bright.
-    bent(m, [(1.5, 0.0), (1.5, -0.2), (1.56, -0.3), (1.66, -0.32), (1.74, -0.25), (1.74, -0.13)], "fishSilver", 0.034, 0.028, 5)
-    plate(m, [(1.68, -0.16), (1.74, -0.05), (1.8, -0.16)], "fishSilver", 0.05)
+    bent(m, [(1.32, 0.0), (1.32, -0.24), (1.4, -0.39), (1.54, -0.43), (1.68, -0.35), (1.72, -0.18)], "fishSilver", 0.05, 0.036, 5)
+    plate(m, [(1.58, -0.24), (1.73, -0.06), (1.78, -0.2)], "fishSilver", 0.05)
     star(m, 1.74, 0.02, 4, 0.1, 0.035, "sparkWhite", 0.05).use("flame")

@@ -261,7 +261,7 @@ export function gearOf(worn: Worn, at: Moment): Gear {
         chord && (kept?.turns ?? 0) >= chord.every ? own('rod', { id: chord.coat, chance: 1 }) : [],
       ),
       ...all.flatMap(({ home }) =>
-        home?.area === at.area ? own('rod', { id: home.coat, chance: home.chance }) : [],
+        home && home.area === at.area ? own('rod', { id: home.coat, chance: home.chance }) : [],
       ),
       ...all.flatMap(({ coat }) => own('enchant', coat)),
     ],
