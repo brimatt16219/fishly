@@ -938,7 +938,11 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   });
   /** The beds of the large towns, where a visit begins after a longer break. */
   private readonly inns = new Inns(this.around, {
-    holds: this.canBeAt,
+    // The Captains' Cabins of the Sunken Choir are in a room, whose floor holds whatever is sung.
+    holds: (seat, spot) =>
+      this.canBeAt(seat, spot) ||
+      (this.insides.at(spot.x, spot.z) !== undefined &&
+        this.walkOf(seat, false).fits(spot.x, spot.z, ROOM_SLACK)),
     isTooCold: (seat, spot) => this.hazards.wakesFrom(seat, spot, false) !== undefined,
     isLit: (seat) => hasLight(seat),
     put: this.beginAt,
