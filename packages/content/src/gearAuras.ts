@@ -698,6 +698,118 @@ export const ROD_AURAS: Readonly<Record<string, GearAura>> = {
       ],
     },
   },
+  // -------------------------------------------------------------- the Sunken Choir: sound that one can see
+  // One note, and then the same one again.
+  'pitch-pipe-rod': {
+    power: 1,
+    layers: [
+      {
+        motion: 'wind',
+        shapes: ['ripple'],
+        inks: [[0xffe49c, WHITE]],
+        count: 4,
+        from: 0.6,
+        to: 1,
+        reach: 14,
+        sway: 3,
+        seconds: 1.6,
+      },
+    ],
+    throws: { shapes: ['ripple', 'star'], inks: [[0xffe49c, WHITE]] },
+  },
+  // Bubbles that leave a little too early.
+  'upbeat-rod': {
+    power: 1,
+    layers: [
+      {
+        motion: 'fall',
+        shapes: ['ripple', 'drop'],
+        inks: [[0xa8ecff, WHITE]],
+        count: 4,
+        from: 0.4,
+        to: 0.9,
+        reach: 14,
+        seconds: 1.8,
+      },
+    ],
+    throws: { shapes: ['ripple', 'drop'], inks: [[0xa8ecff, WHITE]] },
+  },
+  // Three verses, kept.
+  'spare-verse-rod': {
+    power: 2,
+    layers: [
+      {
+        motion: 'wind',
+        shapes: ['star'],
+        inks: [[0xffcf58, WHITE]],
+        count: 3,
+        from: 0.7,
+        to: 1,
+        reach: 12,
+        sway: 3,
+        seconds: 2.4,
+      },
+      {
+        motion: 'fall',
+        shapes: ['ripple'],
+        inks: [[0xd0e8ff, WHITE]],
+        count: 3,
+        from: 0.5,
+        to: 0.9,
+        reach: 18,
+        seconds: 2.8,
+      },
+    ],
+    throws: {
+      shapes: ['star', 'ripple'],
+      inks: [
+        [0xffcf58, WHITE],
+        [0xd0e8ff, WHITE],
+      ],
+    },
+  },
+  // Panes of light, that fall off it and are never fewer.
+  'rose-window-rod': {
+    power: 3,
+    layers: [
+      {
+        motion: 'wind',
+        shapes: ['star', 'wisp'],
+        inks: [
+          [0xff9cb4, WHITE],
+          [0xffd05c, WHITE],
+          [0x8c9cf8, WHITE],
+        ],
+        count: 12,
+        from: 0.4,
+        to: 1,
+        reach: 18,
+        sway: 5,
+        seconds: 1.8,
+      },
+      {
+        motion: 'fall',
+        shapes: ['star'],
+        inks: [
+          [0x58c8b0, WHITE],
+          [0xff9cb4, WHITE],
+        ],
+        count: 8,
+        from: 0.6,
+        to: 1,
+        reach: 20,
+        seconds: 2,
+      },
+    ],
+    throws: {
+      shapes: ['star', 'wisp'],
+      inks: [
+        [0xff9cb4, WHITE],
+        [0xffd05c, WHITE],
+        [0x8c9cf8, WHITE],
+      ],
+    },
+  },
   'strayfire-rod': {
     power: 1,
     layers: [

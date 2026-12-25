@@ -1,5 +1,6 @@
 import type { Inside, InsideRoom, PlacedRoom } from '../insideTypes.ts';
 import { CAVE_INSIDES } from './caveInsides.ts';
+import { CHOIR_INSIDES, CITY } from './choirInsides.ts';
 import { CORAL_INSIDES } from './coralInsides.ts';
 import { EMBER_INSIDES } from './emberInsides.ts';
 import { FEN_INSIDES } from './fenInsides.ts';
@@ -31,6 +32,7 @@ export const INSIDES: readonly Inside[] = [
   ...CAVE_INSIDES,
   ...STORM_INSIDES,
   LARDER_INSIDE,
+  ...CHOIR_INSIDES,
 ];
 
 /** The first row of rooms lies here, past the sea and everything else that is off the chart. */
@@ -55,6 +57,8 @@ export const INSIDE_ROOMS: readonly PlacedRoom[] = INSIDES.flatMap((inside) =>
     x: ((index % IN_A_ROW) - (IN_A_ROW - 1) / 2) * APART,
     z: FROM_Z + Math.floor(index / IN_A_ROW) * APART,
     radius: reachOf(room),
+    // The drowned city lies together, where the plan of the world has it (`planned.ts`).
+    ...CITY[room.id],
   },
 }));
 

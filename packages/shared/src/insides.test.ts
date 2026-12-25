@@ -38,6 +38,7 @@ const LANDINGS: Readonly<Record<string, { x: number; z: number }>> = {
   swelter: { x: 492, z: -822.8 },
   lashings: { x: -676.6, z: 347.4 },
   'stormcrown-isles': { x: 1020, z: 335.6 },
+  'sunken-choir': { x: -230, z: 805 },
 };
 const nothing: Done = { records: [], places: [] };
 const everything: Done = {
@@ -48,7 +49,25 @@ const everything: Done = {
   rains: RAIN_IDS,
   ranks: { bailers: 5, searchers: 5, overdue: 5 },
   rods: CONTENT.rods,
+  songs: ['low', 'high', 'between'],
 };
+/** The drowned city lies in a place of its own between the sea and all other rooms. */
+const isCity = (id: string) => id.startsWith('choir-');
+/** The nearest that two outlines come to each other. */
+const gapOf = (one: (typeof INSIDE_ROOMS)[number], other: (typeof INSIDE_ROOMS)[number]) => {
+  const line = ({ room, sea: at }: typeof one) =>
+    room.shape.shell.flatMap(([x, z], i, all) => {
+      const [nx, nz] = all[(i + 1) % all.length] ?? [x, z];
+      return Array.from({ length: 12 }, (_, k) => ({
+        x: at.x + x + ((nx - x) * k) / 12,
+        z: at.z + z + ((nz - z) * k) / 12,
+      }));
+    });
+  const others = line(other);
+  return Math.min(...line(one).flatMap((a) => others.map((b) => Math.hypot(a.x - b.x, a.z - b.z))));
+};
+/** As far as the longest hall is from end to end. */
+const FAR = 110;
 const door = (id: string, side: 'a' | 'b'): Threshold => {
   const found = doors.find((one) => one.door.id === id && one.side === side);
   if (!found) throw new Error(id);
@@ -57,13 +76,20 @@ const door = (id: string, side: 'a' | 'b'): Threshold => {
 
 describe('the rooms of every inside', () => {
   it('lie apart from each other and from everything else', () => {
-    INSIDE_ROOMS.forEach(({ sea: one }, i) => {
-      for (const { sea: other } of INSIDE_ROOMS.slice(i + 1)) {
+    INSIDE_ROOMS.forEach((here, i) => {
+      const { sea: one, room } = here;
+      for (const there of INSIDE_ROOMS.slice(i + 1)) {
+        const { sea: other } = there;
+        // Its halls are so long that circles round them say little, so their walls are measured.
+        if (isCity(room.id) && isCity(there.room.id)) {
+          expect(gapOf(here, there), `${room.id} ${there.room.id}`).toBeGreaterThan(40);
+          continue;
+        }
         const apart = Math.hypot(one.x - other.x, one.z - other.z) - one.radius - other.radius;
         // Nobody sees 40 m on a computer, nor 60 with the wide view.
         expect(apart).toBeGreaterThan(60);
       }
-      expect(one.z).toBeGreaterThan(2500);
+      expect(one.z).toBeGreaterThan(isCity(room.id) ? 1600 : 2500);
     });
   });
 
@@ -86,7 +112,7 @@ describe('the rooms of every inside', () => {
                   z: one.z + Math.cos((i / 6) * Math.PI) * one.reach * share * 0.95,
                 })),
               )
-              .find(({ x, z }) => sea.fits(x, z) && sea.route(stand, { x, z }, 0.25, 40));
+              .find(({ x, z }) => sea.fits(x, z) && sea.route(stand, { x, z }, 0.25, FAR));
             expect(spot, `${one.door.id} from ${stand.x}, ${stand.z}`).toBeDefined();
           }
         }
@@ -95,7 +121,7 @@ describe('the rooms of every inside', () => {
       it('lets nobody walk out of it, into its water or off its shelves', () => {
         const { shell } = room.shape;
         for (const [x, z] of shell) expect(sea.fits(place.x + x, place.z + z)).toBe(false);
-        for (const { outline, drains } of Object.values(room.shape.pools ?? {})) {
+        for (const { outline, drains, song } of Object.values(room.shape.pools ?? {})) {
           const [mx, mz] = outline
             .reduce(([sx, sz], [x, z]) => [sx + x, sz + z] as const, [0, 0] as const)
             .map((sum) => sum / outline.length) as [number, number];
@@ -103,8 +129,8 @@ describe('the rooms of every inside', () => {
           if (!from) continue;
           // What the bell drains is walked on while it rings, and not before.
           const goal = { x: place.x + mx, z: place.z + mz };
-          expect(shut.route(from, goal, 0.25, 40)).toBeUndefined();
-          if (!drains) expect(sea.route(from, goal, 0.25, 40)).toBeUndefined();
+          expect(shut.route(from, goal, 0.25, FAR)).toBeUndefined();
+          if (!drains && !song) expect(sea.route(from, goal, 0.25, FAR)).toBeUndefined();
         }
       });
 
@@ -135,7 +161,7 @@ describe('the rooms of every inside', () => {
           const near = Array.from({ length: 48 }, (_, i) => ({
             x: x + Math.sin(i * 0.9) * reach * (0.35 + 0.6 * ((i % 8) / 8)),
             z: z + Math.cos(i * 0.9) * reach * (0.35 + 0.6 * ((i % 8) / 8)),
-          })).find((spot) => sea.fits(spot.x, spot.z) && sea.route(from, spot, 0.25, 40));
+          })).find((spot) => sea.fits(spot.x, spot.z) && sea.route(from, spot, 0.25, FAR));
           expect(near, id).toBeDefined();
         }
       });

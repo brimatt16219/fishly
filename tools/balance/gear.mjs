@@ -23,6 +23,7 @@ const PLACES = [
   { name: 'Caldera', area: 'emberjaw-caldera', rod: 'hundredheat-rod', least: 0.8 },
   { name: 'Reach', area: 'frostspire-reach', rod: 'slowfrost-rod', shown: true },
   { name: 'Storm', area: 'stormcrown-isles', rod: 'crown-prong-rod', shown: true },
+  { name: 'Choir', area: 'sunken-choir', rod: 'rose-window-rod', shown: true },
 ].filter(
   ({ area, rod }) =>
     FISH.some((fish) => fish.area === area) && RODS.some((entry) => entry.id === rod),

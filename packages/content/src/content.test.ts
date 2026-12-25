@@ -96,6 +96,7 @@ describe('the shipped data', () => {
     const main = RODS.filter((rod) => rod.path === 'main');
     expect(main.map((rod) => rod.price)).toEqual([
       0, 500, 2500, 10_000, 30_000, 75_000, 200_000, 400_000, 800_000, 1_600_000, 3_500_000,
+      7_000_000,
     ]);
     main.slice(1).forEach((rod, index) => {
       const before = main[index];
@@ -368,6 +369,7 @@ describe('bait, charms and bobbers', () => {
           'somebody-home',
           'ninth-wave',
           'fairweather',
+          'the-answer',
         ])
           fish(content, mythic).rarity = 'legendary';
         at(content.charms, 'moth-jar').earn = { by: 'rarity', rarity: 'mythic' };
@@ -690,12 +692,12 @@ describe('bad data is refused in plain words', () => {
       rod.needs = { by: 'page', area: 'coral-steps', share: 1.5 };
       rod.effect = { kind: 'embers', colors: [], rate: 90 };
       const [shop] = content.shops.rodShops;
-      if (shop) shop.wares = 'sunken-choir';
+      if (shop) shop.wares = 'godsdeep';
     }).join('\n');
     expect(problems).toContain('velvet');
     expect(problems).toMatch(/share/);
     expect(problems).toMatch(/sparks|rate/);
-    expect(problems).toContain('sells the rods of sunken-choir, and there are none');
+    expect(problems).toContain('sells the rods of godsdeep, and there are none');
   });
 
   it('refuses two townsfolk of one name, a long greeting and someone with nothing to say', () => {

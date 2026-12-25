@@ -1,3 +1,4 @@
+import type { Song } from './choirTypes.ts';
 import type { CrewId } from './crewTypes.ts';
 import type { HazardGround, HazardKind } from './hazardTypes.ts';
 import type { Fall } from './maps/coralSteps.ts';
@@ -54,6 +55,8 @@ export interface Opens {
   warm?: HazardKind;
   /** The few seconds after a seventh wave of the Stormcrown Isles (`storm.ts`), when the sea has sucked it dry. */
   wave?: true;
+  /** This song of the Sunken Choir, or the moment between two (`choir.ts`). */
+  song?: Song | 'between';
 }
 
 export interface InsideDoor {
@@ -168,6 +171,8 @@ export interface RoomShape {
          * spirit bell of Mistmere Fen rings: then what is under it is walked on.
          */
         drains?: true;
+        /** It stands over the floor for this song of the Sunken Choir, and is a floor to walk on for the other. */
+        song?: Song;
         outline: readonly Corner[];
         gaps?: readonly { x: number; z: number; width: number; depth: number }[];
       }

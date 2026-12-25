@@ -1,4 +1,5 @@
 import { EMBERJAW_FOLK } from './caldera.ts';
+import { CHOIR_FOLK } from './choirFolk.ts';
 import { CORAL_TOWNSFOLK } from './coralTown.ts';
 import { FEN_TOWNSFOLK } from './fenTown.ts';
 import { FROST_FOLK } from './frostFolk.ts';
@@ -1176,6 +1177,7 @@ export const TOWNSFOLK: TownsfolkRules = {
     ...EMBERJAW_FOLK,
     ...FROST_FOLK,
     ...STORM_FOLK,
+    ...CHOIR_FOLK,
     ...SWELTER_FOLK,
     ...SWELTER_MORE_FOLK,
     ...EAR_FOLK,

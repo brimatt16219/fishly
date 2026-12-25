@@ -183,6 +183,10 @@ export const WARES: readonly WareStand[] = [
     rod('mooring-rod', -1.7, -1.4, 8, 20),
     bait('thunder-shrimp', 0.9, -1.5, 'bit-jar'),
   ]),
+  ...rodShop('sunken-choir', [
+    rod('pitch-pipe-rod', -1.7, -1.4, 8, 20),
+    rod('upbeat-rod', 0.9, -1.5, 8, -20),
+  ]),
   ...rodShop('swelter', [
     rod('brolly-rod', -1.3, -1.7, 8, 20),
     bait('nectar-drop', 0.9, -1.5, 'bit-jar'),

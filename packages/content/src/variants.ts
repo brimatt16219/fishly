@@ -1036,6 +1036,24 @@ export const VARIANTS: VariantRules = {
         ],
       },
     },
+    {
+      // Light came through it once from the far side, and stayed.
+      id: 'choirglass',
+      name: 'Choirglass',
+      price: 8,
+      look: {
+        colors: { back: 0x4c5cd0, side: 0xff86a4, belly: 0xffdc7c, fin: 0x58c8b0 },
+        blend: 0.88,
+        mark: 0x2c2448,
+        patches: { colors: [0x58c8b0, 0xffd05c], amount: 0.34, where: 'all', glows: true },
+        sparks: [0xffffff, 0xff9cb4, 0x7c8cf0],
+        aura: [
+          { kind: 'haze', colors: [0xffe8f0, 0xff9cb4, 0x4c5cd0] },
+          { kind: 'orbit', colors: [0xffd05c, 0xff9cb4, 0x58c8b0], shape: 'shard', count: 5 },
+          { kind: 'glints', colors: [0xffffff, 0xffe49c], count: 4 },
+        ],
+      },
+    },
     // The ten fish with a name of their own, which are no coats.
     ...FAMOUS,
   ],

@@ -63,6 +63,7 @@ import { checkBellows } from './validateBellows.ts';
 import { checkBillAndCases } from './validateBill.ts';
 import { checkBird } from './validateBird.ts';
 import { checkBosses } from './validateBosses.ts';
+import { checkChoir } from './validateChoir.ts';
 import { checkCrews } from './validateCrews.ts';
 import { checkDeeds } from './validateDeeds.ts';
 import { bloomWaters, checkEmber } from './validateEmber.ts';
@@ -149,6 +150,7 @@ export function validate(content: Content): string[] {
   checkSlagwater(content, problems);
   checkPour(content, problems);
   checkStorm(content, problems);
+  checkChoir(content, problems);
   checkTemple(content, problems);
   checkBellows(content, problems);
   checkEmber(content, problems);
@@ -768,10 +770,10 @@ function checkRod(rod: Rod, levelCap: number, entry: Entry): void {
   if (rod.worth !== undefined) entry.whole('worth', rod.worth, 1, 1_000_000_000);
   entry.whole('level', rod.level, 1, levelCap);
   entry.range('stats.lure', rod.stats.lure, -50, 90);
-  entry.range('stats.luck', rod.stats.luck, -50, 300);
+  entry.range('stats.luck', rod.stats.luck, -50, 340);
   entry.range('stats.control', rod.stats.control, -50, 100);
   entry.range('stats.calm', rod.stats.calm, -50, 90);
-  entry.range('stats.strength', rod.stats.strength, 0.1, 200_000);
+  entry.range('stats.strength', rod.stats.strength, 0.1, 400_000);
 }
 
 /**
@@ -2279,6 +2281,15 @@ function checkQuests(content: Content, problems: string[]): void {
         break;
       case 'pour':
         entry.whole('the jugs of a pour', task.water, 2, content.pour.whole);
+        break;
+      case 'song':
+        if (
+          !content.choir.song.pools.length ||
+          !content.insides.some(({ rooms }) => rooms.some(({ id }) => id === task.room))
+        ) {
+          entry.fail(`${task.room} is no room.`);
+        }
+        entry.whole('how often', task.count, 1, 6);
         break;
       case 'storm':
         entry.oneOf('what the storm is asked for', task.what, STORM_DEEDS);

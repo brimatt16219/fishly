@@ -94,6 +94,19 @@ export const FLIGHTS: readonly Flight[] = [
       [0, 4, -24],
     ],
   },
+  // Past the ring of bells, low over the water that goes round, and up the one spire to its bell.
+  {
+    place: 'sunken-choir',
+    line: 'It has not stopped singing',
+    seconds: 6,
+    sound: 'choirSings',
+    stops: [
+      [60, 6, 120],
+      [104, 3, 0],
+      [30, 6, -40],
+      [0, 14, -6],
+    ],
+  },
   // In over the quay, up to her keel, and past her windows to what holds her.
   {
     place: 'lashings',

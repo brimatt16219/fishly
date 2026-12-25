@@ -141,6 +141,7 @@ describe('a curved body', () => {
       'reveille',
       'ropelength',
       'ropewalker',
+      'roundabout-mackerel',
       'seamsplitter',
       'sevenlight',
       'simmerling',

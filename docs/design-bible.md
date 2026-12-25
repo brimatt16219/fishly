@@ -2173,6 +2173,28 @@ Proposed (task 5.22, first version). Every name is a placeholder.
 
 **The rest of its tale.** In _One in Five_ Rolf, the dishonest twin, says five sentences of which one is true, and which it is can be worked out. In _Frills_ Tabitha wants to sew something that is of no use, for somebody who has no weather. In _The Finger_ it turns out that the crown is not closing: somebody has taken it in by a finger, as one does for a child, and left room to let it out again.
 
+### The Sunken Choir
+
+Proposed (task 5.25, first version). Every name is a placeholder.
+
+**What it is.** A white temple city that went down in the middle of a song, and has not stopped singing. Only the tip of one tower stands out of the sea: the Spire, with a quay, a shrine, a stall of suits and four people. The city lies under it, off the chart, as seven rooms full of air.
+
+**The way down is a whirlpool** (decided), one on either hand of the Spire, a little apart from its home as it wanders. Three rings: in the outer one every boat gets away, in the middle one it is drawn in, and the black takes it. With a diving suit one lands in the Dry Dock, with the boat on a cradle beside; without, one wakes at the Spire. Nobody loses anything, boat, fish or coin. **Its strength is Proposed:** the middle one of the three of the rough test (task 5.24), which the owner has not played yet. One word changes it, `REAL_STRENGTH` in `packages/content/src/whirlpools.ts`. Once the tale has been begun a bell on a winch goes down and up as often as one likes.
+
+**The song** (`packages/shared/src/choir.ts`) follows from the hour alone, so it is the same for everybody in a sea. Every fourth hour of the game, which is four minutes, the low song (0, 8, 16 o'clock) and the high one (4, 12, 20 o'clock) take turns, and in 20 seconds the water goes across. In the Nave the low song fills the pools of the tenors and basses in the west, the high one those of the trebles and altos in the east, and the side that is dry is a floor to walk on. In the Streets two lanes do the same. Whoever stands on a floor as its water comes is lifted to the step; a line in water that goes comes in with its bait. Every hour one of the four voices is the loudest: fish bite in its pool in 0.7 of the usual wait. Stands with one to four strokes tell the pools apart without the sound. While the water moves, a wall in the Nave gives way.
+
+**Its rooms:** the Dry Dock, the Nave, the Streets, the Foundry, the Rose Room, a crypt under the tenors' floor and the Held Breath behind the wall. The Canvas Suit does for five of them, the Streets and the Rose Room ask for the Brass Suit.
+
+**Its suits.** Canvas, 120,000 coins, or five parts from five harbours (_Five Parts of a Suit_). Brass, 240,000 coins, or two fish of each of the four voices for the bell-founder (_A Bell That Walks_). Both as in section 7.
+
+**Its tale, _The Missing Note_:** the song goes flat by a hair each year. Ten steps lead to the ring where the greatest bell stood, to five sounds from five islands, to a stone singer who was once told that it was loud, and to an eighth verse. It pays 140,000 coins, 110,000 XP and the Spare Verse, and to whoever has finished it the Rose Room shows a chain as thick as a person that goes straight on down.
+
+**Its rods.** The **Rose Window**, 7,000,000 from level 190 for half of the page and one deed (_Pane by Pane_: stand in the Nave as the song changes, twice), leaves more than a third of fish in Choirglass at home and one in twenty elsewhere, and brings up a second fish one time in four. The **Pitch Pipe**, 1,800,000 from level 183, leaves more time to hook. **The Upbeat**, 2,600,000 from level 188, starts the reel with a part of it done. The **Spare Verse** ends the tale.
+
+**What an hour is worth** (`pnpm places`, nothing mastered / everything): with the Rose Window 49,110 / 89,070 coins in the Nave, 44,180 / 82,730 in the rest of the city and 38,440 / 63,760 round the whirlpool, against a target of 58,000, which is as far under it as Stormcrown is under its own. With the Crown Prong, which one has on coming here, 12,480 to 16,240: that rod brings 35,670 at home, where its coat is common, so coming here pays in XP (24,340 against 20,900) until the Rose Window is bought. The prices of these fish were raised by 18%, and by 40% round the whirlpool.
+
+**Left for the second round:** its boss and its hunts, a trial, a board of jobs, a crew, a race, most of the fifteen people who talk, and those who walk about.
+
 ### Lashings
 
 Proposed (tasks 5.67.1, 5.67.3 and 5.116.3): the first of the four large places that are no great area, and the only one that is open from the first boat on. Every name is a placeholder. Its whole design is section 2.2 of `docs/research/m5-more-places.md`. What stands so far is the ground, the people, the first water and the three crews; hauling (5.67.2), the tavern, the hold and the tale (5.67.4) and most of its fish (5.67.5) are to come.
@@ -2820,7 +2842,7 @@ When each has the main rods, by level and hour:
 | Hundredheat | 800,000   | 112, in 54 h  | 157, in 122 h |
 | Slowfrost   | 1,600,000 | 143, in 77 h  | 203, in 170 h |
 | Crown Prong | 3,500,000 | 182, in 135 h | 244, in 226 h |
-| The Choir's | 7,000,000 | 240, in 210 h | 297, in 303 h |
+| Rose Window | 7,000,000 | 240, in 210 h | 295, in 298 h |
 
 **Whether the levels on rods hold anybody up (task 5.84).** The level each kind of player is at when they first have the coins for a main rod, and its half of a page where it asks for one:
 

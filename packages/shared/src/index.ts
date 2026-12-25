@@ -223,6 +223,7 @@ export {
   type ReportReason,
   readChatRequest,
 } from './chat.ts';
+export * from './choir.ts';
 export { type BotHand, bestCourse, sailCourse } from './courseBot.ts';
 export {
   anHour,
