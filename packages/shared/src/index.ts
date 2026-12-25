@@ -116,8 +116,14 @@ export {
   readBookRequest,
 } from './book.ts';
 export { BOT_SKILLS, BossBot, type BotSkill } from './boss/bot.ts';
-export { type BossEvent, BossFight, type BossFighter, type BossStage } from './boss/fight.ts';
-export { isOnGround } from './boss/ground.ts';
+export {
+  type BossEvent,
+  BossFight,
+  type BossFighter,
+  type BossStage,
+  type FightBoat,
+} from './boss/fight.ts';
+export { isOnGround, takesPart } from './boss/ground.ts';
 export {
   comesBy,
   emptyFloor,
@@ -168,6 +174,20 @@ export {
   bossDeeds,
   readBossRequest,
 } from './boss/messages.ts';
+export {
+  foamReaches,
+  lineOf,
+  offTheFoam,
+  onItsWay,
+  onSeaWall,
+  onSeaWater,
+  type SeaEvent,
+  type Swim,
+  seaAt,
+  speedAt,
+  swumBy,
+  towOf,
+} from './boss/seaWay.ts';
 export { Stir } from './boss/stir.ts';
 export { type CallMoment, callKindOf, pickCall } from './calls.ts';
 export * from './caps.ts';

@@ -1016,6 +1016,26 @@ export const VARIANTS: VariantRules = {
         ],
       },
     },
+    {
+      // Only the Weatherback gives it: on one fish for each win, and now and then by the rod of its scales.
+      id: 'overcast',
+      name: 'Overcast',
+      price: 6,
+      look: {
+        colors: { back: 0x3a4664, side: 0x7a8cae, belly: 0xe8eef8, fin: 0x56658c },
+        blend: 0.92,
+        mark: 0xffe070,
+        patches: { colors: [0xffffff, 0xb8c6de], amount: 0.34, where: 'all' },
+        glow: { color: 0xc8dcf0, strength: 0.12 },
+        eye: 0xffe070,
+        sparks: [0xffffff, 0xc8dcf0, 0xffe070],
+        aura: [
+          { kind: 'haze', colors: [0xffffff, 0xc8d4e8, 0x7a8cae] },
+          { kind: 'orbit', colors: [0xffffff, 0xe8eef8, 0xb8c6de], shape: 'shard', count: 3 },
+          { kind: 'glints', colors: [0xffffff, 0xffe070], count: 3 },
+        ],
+      },
+    },
     // The ten fish with a name of their own, which are no coats.
     ...FAMOUS,
   ],

@@ -21,6 +21,7 @@ import { SWELTER_RODS } from './swelterGear.ts';
 import { TRIAL_RODS } from './trials.ts';
 import type { Rod } from './types.ts';
 import { UNDERSOLD_RODS } from './undersoldGear.ts';
+import { WEATHERBACK_RODS } from './weatherbackGear.ts';
 
 /**
  * Lanternquay sells three rods, each simply better than the last. Coral Steps
@@ -307,6 +308,7 @@ export const RODS: readonly Rod[] = [
   ...CALDERA_RODS,
   ...FROST_RODS,
   ...ORROWEN_RODS,
+  ...WEATHERBACK_RODS,
   ...STORM_RODS,
   ...SWELTER_RODS,
   ...TRADE_RODS,

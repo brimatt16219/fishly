@@ -2,6 +2,7 @@ import { FEN_OPEN, FEN_PARTS } from './fenGear.ts';
 import { FROST_PARTS } from './frostGear.ts';
 import type { Part, StockRules } from './gearTypes.ts';
 import { ORROWEN_PARTS } from './orrowenGear.ts';
+import { WEATHERBACK_PARTS } from './weatherbackGear.ts';
 
 export const STOCK: StockRules = {
   level: 7,
@@ -170,4 +171,5 @@ export const PARTS: readonly Part[] = [
   ...(FEN_OPEN ? FEN_PARTS : []),
   ...FROST_PARTS,
   ...ORROWEN_PARTS,
+  ...WEATHERBACK_PARTS,
 ];

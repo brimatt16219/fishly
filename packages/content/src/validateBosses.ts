@@ -5,6 +5,9 @@ import {
   type IceBoss,
   RING_MARKS,
   type RingBoss,
+  SEA_MARKS,
+  SEA_WAVES,
+  type SeaBoss,
   WAVES,
 } from './bossTypes.ts';
 import { GREAT_PAGE } from './hunts.ts';
@@ -12,6 +15,8 @@ import type { Content } from './types.ts';
 
 /** Seconds to see a mark, choose a way and press, on a slow connection too. */
 const TO_REACT = 0.8;
+/** What a line does only if the boss says how much. */
+const SAID: readonly string[] = ['rime', 'tine', 'beat', 'gust', 'charge'];
 /** Metres somebody in the middle of a mark has to go to be out of it. */
 const wayOut = (kind: string, size: number): number => {
   if (kind === 'circle' || kind === 'burst') return size + 0.25;
@@ -25,7 +30,9 @@ const wayOut = (kind: string, size: number): number => {
 const marksOf = (boss: Boss): { kind: string; size: number; warning: number }[] =>
   boss.ground === 'ring'
     ? RING_MARKS.map((kind) => ({ kind, ...boss.marks[kind] }))
-    : ICE_MARKS.map((kind) => ({ kind, ...boss.marks[kind] }));
+    : boss.ground === 'ice'
+      ? ICE_MARKS.map((kind) => ({ kind, ...boss.marks[kind] }))
+      : SEA_MARKS.map((kind) => ({ kind, ...boss.marks[kind] }));
 
 function checkRing({ arena }: RingBoss, content: Content, fail: (words: string) => void): void {
   if (!content.maps.some(({ ways }) => ways?.some(({ id }) => id === arena.gate))) {
@@ -53,6 +60,26 @@ function checkIce({ arena, hole, trees, thaw, eyes }: IceBoss, fail: (words: str
   if (trees.trunk >= trees.chills) fail('a hole could stay open inside one of its trees.');
   if (!(thaw.most > 0 && thaw.most <= 0.5)) fail('more than half of its floor may be under.');
   if (eyes < 1) fail(`it looks at somebody for only ${eyes} s before it runs.`);
+}
+
+/** Metres a second that the slowest boat makes, and the seconds it needs to be under way. */
+const SLOWEST = { speed: 3.4, gathers: 1.4 };
+
+function checkSea(boss: SeaBoss, content: Content, fail: (words: string) => void): void {
+  const { arena, tow, foam, forks, marks } = boss;
+  if (arena.wall.length < 3 || arena.wakes.length === 0)
+    fail('its wall is no place to fight from.');
+  if (Math.min(arena.wide, arena.deep) <= tow.reach) fail('it swims in too small a round.');
+  if (tow.speeds.tows >= Math.max(...content.boats.map(({ speed }) => speed))) {
+    fail('it is faster than every boat, so whoever lets go never gets back to it.');
+  }
+  if (forks.at.length === 0) fail('it has no forks on its wall.');
+  if (!(foam.within >= 0.6 && foam.rung > foam.within)) fail('its waves ask for too true a bow.');
+  // A boat leaves a round under sail, from the middle of it at worst.
+  const { size, warning } = marks.bolt;
+  if ((warning - TO_REACT - SLOWEST.gathers) * SLOWEST.speed < size) {
+    fail(`a bolt takes ${size} m to leave, and in ${warning} s the slowest boat does not.`);
+  }
 }
 
 /** Checks the great bosses, above all that every strike can be walked out of in time. */
@@ -100,12 +127,14 @@ export function checkBosses(content: Content, problems: string[]): void {
     }
     const { seconds, prizes } = boss;
     if (boss.ground === 'ring') checkRing(boss, content, fail);
-    else checkIce(boss, fail);
+    else if (boss.ground === 'ice') checkIce(boss, fail);
+    else checkSea(boss, content, fail);
     for (const { kind, size, warning } of marksOf(boss)) {
       const far = wayOut(kind, size);
       const reach = world.walkSpeed * (warning - TO_REACT);
       if (warning < 1.2) fail(`a ${kind} shows for ${warning} s, under the least of 1.2 s.`);
-      if (reach + 1e-9 < far) {
+      const isWalked = boss.ground !== 'sea' || kind === 'circle';
+      if (isWalked && reach + 1e-9 < far) {
         fail(`a ${kind} takes ${far} m to leave, and in ${warning} s a player gets ${reach} m.`);
       }
     }
@@ -133,12 +162,12 @@ export function checkBosses(content: Content, problems: string[]): void {
         fail(`${name} moves in a way that is not built for a boss.`);
       }
       if (face.waves.length === 0 || face.attacks.length === 0) fail(`${name} never attacks.`);
-      const waves: readonly string[] = boss.ground === 'ring' ? WAVES : ICE_WAVES;
+      const waves: readonly string[] = { ring: WAVES, ice: ICE_WAVES, sea: SEA_WAVES }[boss.ground];
       for (const wave of face.waves) {
         if (!waves.includes(wave)) fail(`${name} has ${wave}, which its ground does not know.`);
       }
       for (const attack of face.attacks) {
-        if ((attack === 'rime' || attack === 'tine' || attack === 'beat') && !boss.line[attack]) {
+        if (SAID.includes(attack) && !boss.line[attack as keyof typeof boss.line]) {
           fail(`${name} attacks with ${attack}, and its line does not say what that does.`);
         }
       }

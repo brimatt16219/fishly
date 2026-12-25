@@ -140,6 +140,12 @@ export const LOOKS: LookCatalogue = {
         showsHair: true,
         earn: { by: 'boss', boss: 'ithmere', wins: 2 },
       },
+      {
+        id: 'raincloud',
+        name: 'Small rain',
+        showsHair: true,
+        earn: { by: 'boss', boss: 'weatherback', wins: 2 },
+      },
       // From the crews of Lashings (`places/crews`).
       {
         id: 'corks',

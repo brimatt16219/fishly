@@ -36,6 +36,7 @@ import { TOWN_TITLES } from './townErrands.ts';
 import { TALE_TITLES } from './townTales.ts';
 import { TURTLE_TITLES } from './turtle.ts';
 import type { HiddenPlace, Title } from './types.ts';
+import { WEATHERBACK_TITLES } from './weatherbackGear.ts';
 
 const fen = SEA.places.find(({ id }) => id === 'mistmere-fen') ?? { x: 0, z: 0 };
 const round = (metres: number): number => Math.round(metres * 100) / 100;
@@ -189,6 +190,7 @@ export const TITLES: readonly Title[] = [
   ...CALDERA_TITLES,
   ...FROST_TITLES,
   ...ORROWEN_TITLES,
+  ...WEATHERBACK_TITLES,
   ...FROST_PLACE_TITLES,
   ...STORM_TITLES,
   ...SWELTER_TITLES,

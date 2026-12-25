@@ -1,7 +1,8 @@
-import type { Boss } from '@fishly/content';
+import type { Boat, Boss } from '@fishly/content';
 import type { Random } from '../random.ts';
 import { type BotFeet, iceFeet, ringFeet } from './botFeet.ts';
-import type { BossEvent } from './fight.ts';
+import { BotHull, wallFeet } from './botSea.ts';
+import type { BossEvent, FightBoat } from './fight.ts';
 import {
   type LineAttack,
   type LineSetup,
@@ -39,7 +40,8 @@ export const BOT_SKILLS: Readonly<Record<'sharp' | 'steady' | 'slow' | 'careless
 export type BotAct =
   | { type: 'cast' }
   | { type: 'press'; turn: number; step: number; held: boolean }
-  | { type: 'saw'; facing: number };
+  | { type: 'saw'; facing: number }
+  | { type: 'work'; what: 'fork' | 'ring' };
 
 /** Seconds between two looks round for a way out of a mark. */
 const THINKS = 0.1;
@@ -57,6 +59,10 @@ export class BossBot {
   private readonly random: Random;
   private readonly walks: number;
   private readonly feet: BotFeet;
+  /** The boat it fights from at sea. Without one it stands on the wall. */
+  private readonly hull: BotHull | undefined;
+  /** The forks that hum, and until when. */
+  private hot: { forks: number[]; until: number } = { forks: [], until: 0 };
 
   private turn = 0;
   private turnAt = 0;
@@ -74,13 +80,26 @@ export class BossBot {
   /** Spots it walks to one after another before anything else, such as the way back from the shrine. */
   way: Spot[] = [];
 
-  constructor(boss: Boss, skill: BotSkill, random: Random, walks: number) {
+  constructor(
+    boss: Boss,
+    skill: BotSkill,
+    random: Random,
+    walks: number,
+    boat?: { id: string; boat: Boat },
+  ) {
     this.boss = boss;
     this.skill = skill;
     this.random = random;
     this.walks = walks;
-    this.feet = boss.ground === 'ring' ? ringFeet(boss, random) : iceFeet(boss, random);
-    const { x, z } = this.feet.start;
+    this.feet =
+      boss.ground === 'ring'
+        ? ringFeet(boss, random)
+        : boss.ground === 'ice'
+          ? iceFeet(boss, random)
+          : wallFeet(boss, random);
+    this.hull =
+      boat && boss.ground === 'sea' ? new BotHull(boss, boat.boat, boat.id, random) : undefined;
+    const { x, z } = this.hull?.sailing ?? this.feet.start;
     this.x = x;
     this.z = z;
   }
@@ -88,6 +107,7 @@ export class BossBot {
   /** Hears something the room said, `now` in seconds on its own clock. */
   hear(event: BossEvent, now: number): void {
     this.feet.hear(event);
+    this.hull?.hear(event, now);
     switch (event.type) {
       case 'path':
         if (event.turn !== this.turn) {
@@ -116,8 +136,8 @@ export class BossBot {
         if (this.line) this.line.state = { ...event.line };
         break;
       case 'marks':
-        this.hooked = false;
-        this.line = undefined;
+        // At sea they come up while it is on the line as well.
+        if (this.boss.ground !== 'sea') this.loose();
         for (const mark of event.marks) {
           if (this.random() < this.skill.misses) continue;
           this.marks.push({ mark, at: now + mark.lands, from: now + this.skill.sees });
@@ -130,7 +150,18 @@ export class BossBot {
           this.line = undefined;
         }
         break;
+      case 'off':
+        this.line = undefined;
+        this.castAt = now + 1;
+        break;
+      case 'forks':
+        this.hot = { forks: event.hot, until: now + event.seconds };
+        break;
+      case 'caught':
+        this.hot.forks = this.hot.forks.filter((fork) => fork !== event.fork);
+        break;
       case 'wakes':
+        if (this.hull) break;
         // The room says where, which `put` passes on. From there back by the gate.
         this.way = this.feet.back(this);
         break;
@@ -154,11 +185,13 @@ export class BossBot {
 
   /** Lets time pass, and gives what it does. */
   tick(now: number, passed: number): BotAct[] {
+    if (this.hull) this.sails(this.hull, now, passed);
     if (now < this.downUntil) return [];
-    this.walk(now, passed);
-    if (!this.hooked) return [];
+    if (!this.hull) this.walk(now, passed);
+    if (!this.hooked) return this.works(now);
     if (!this.line) {
-      if (now < this.castAt || now < this.sawsUntil || !this.feet.holds(this)) return [];
+      if (now < this.castAt || now < this.sawsUntil) return [];
+      if (!(this.hull ? this.hull.isInReach(now) : this.feet.holds(this))) return [];
       const first = this.feet.before(this);
       if (first && 'go' in first) {
         this.goal ??= first.go;
@@ -193,6 +226,33 @@ export class BossBot {
     }
     if (line.state.snapped) this.line = undefined;
     return acts;
+  }
+
+  /** Where the room has its boat, if it has one. */
+  get aboard(): FightBoat | undefined {
+    return this.hull?.place;
+  }
+
+  private sails(hull: BotHull, now: number, passed: number): void {
+    // A wave is still on its way to it for a while after it has gone over the middle.
+    this.marks = this.marks.filter(({ mark, at }) => now < at + (mark.kind === 'foam' ? 6 : 0.5));
+    const seen = this.marks.filter(({ from }) => now >= from);
+    hull.go(now, passed, seen, now < this.downUntil);
+    this.x = hull.sailing.x;
+    this.z = hull.sailing.z;
+  }
+
+  /** On the wall: it goes to a fork that hums, if nothing is about to come down on it, and holds it up. */
+  private works(now: number): BotAct[] {
+    const { boss, hot } = this;
+    if (boss.ground !== 'sea' || this.hull || !this.skill.heeds || now > hot.until) return [];
+    const away = ([x, z]: readonly [number, number]): number => Math.hypot(this.x - x, this.z - z);
+    const spots = hot.forks.flatMap((fork) => boss.forks.at.slice(fork, fork + 1));
+    const near = spots.sort((a, b) => away(a) - away(b))[0];
+    if (!near) return [];
+    if (away(near) <= boss.forks.reach) return [{ type: 'work', what: 'fork' }];
+    this.goal ??= { x: near[0], z: near[1] };
+    return [];
   }
 
   private walk(now: number, passed: number): void {

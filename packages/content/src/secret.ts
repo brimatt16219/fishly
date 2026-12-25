@@ -157,6 +157,7 @@ export type {
   BossSecret,
   IceWave,
   RingWave,
+  SeaWave,
   WaveKind,
 } from './bossTypes.ts';
 export type { HuntSecret } from './huntTypes.ts';

@@ -1,9 +1,18 @@
 import type { Boss, RingBoss } from './bossTypes.ts';
 import { ORROWEN } from './orrowen.ts';
 import { SEA } from './sea.ts';
+import { WEATHERBACK } from './weatherback.ts';
 
 export type * from './bossTypes.ts';
-export { ICE_MARKS, ICE_WAVES, LINE_ATTACKS, RING_MARKS, WAVES } from './bossTypes.ts';
+export {
+  ICE_MARKS,
+  ICE_WAVES,
+  LINE_ATTACKS,
+  RING_MARKS,
+  SEA_MARKS,
+  SEA_WAVES,
+  WAVES,
+} from './bossTypes.ts';
 
 /**
  * The great bosses, as every player may know them. How each fights is in the
@@ -116,5 +125,5 @@ export const ITHMERE: RingBoss = {
   },
 };
 
-export { ORROWEN };
-export const BOSSES: readonly Boss[] = [ITHMERE, ORROWEN];
+export { ORROWEN, WEATHERBACK };
+export const BOSSES: readonly Boss[] = [ITHMERE, ORROWEN, WEATHERBACK];

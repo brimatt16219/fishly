@@ -587,6 +587,28 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
       ),
     ],
   },
+  // A cloud at either end, with rain under the one that is awake.
+  'weatherback-rod': {
+    rim: 'H',
+    track: 'E',
+    rest: 'J',
+    fill: 'i',
+    grain: 'w',
+    weave: WEAVE.dots,
+    mark: 'y',
+    fish: FISH.finned,
+    cap: art(
+      '..ww../.wwww./wwwwww/wwwwww/HHHHHH/.i..i./i..i../...i.i/.i..../..yy../.yy.../..yy../.yy.../..yy../.i..i./i..i../...i.i/HHHHHH/wwwwww/wwwwww',
+    ),
+    crest: [
+      art(
+        '.....wwww....../...wwwwwwww..../.wwwwwwwwwwww../wwwwwwwwwwwwwww/wwwHwwwwwwHwwww/HHHHHHHHHHHHHHH/..i...i...i..../.....i...i...i.',
+      ),
+      art(
+        '.....wwww....../...wwwwwwww..../.wwwwwwwwwwww../wwwwwwwwwwwwwww/wwwHwwyywwHwwww/HHHHHHyyHHHHHHH/....i.y.i...i../..i..yy...i....',
+      ),
+    ],
+  },
   'manyhands-rod': {
     rim: 'B',
     track: 'Z',

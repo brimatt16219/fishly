@@ -86,6 +86,9 @@ export {
   RING_MARKS,
   type RingBoss,
   type RingMark,
+  SEA_MARKS,
+  type SeaBoss,
+  WEATHERBACK,
 } from './bosses.ts';
 export { SLEEPER } from './caldera.ts';
 export {

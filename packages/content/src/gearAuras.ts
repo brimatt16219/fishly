@@ -927,6 +927,36 @@ export const ROD_AURAS: Readonly<Record<string, GearAura>> = {
     ],
     throws: { shapes: ['pane', 'paneTurned', 'star'], inks: [[0xc8ecfa, WHITE]] },
   },
+  // Small weather goes round it, and now and then it drops some.
+  'weatherback-rod': {
+    power: 2,
+    layers: [
+      {
+        motion: 'flash',
+        shapes: ['dot', 'polyp', 'polyp', 'polyp', 'dot'],
+        inks: [
+          [0xc8dcf0, WHITE],
+          [0x7a94c0, 0xe8eef8],
+        ],
+        count: 4,
+        from: 0.4,
+        to: 1,
+        reach: 7,
+        seconds: 3.6,
+      },
+      {
+        motion: 'ring',
+        shapes: ['dot', 'star', 'dot'],
+        inks: [[0xffe070, WHITE]],
+        count: 2,
+        from: 0.6,
+        to: 1,
+        reach: 8,
+        seconds: 2.4,
+      },
+    ],
+    throws: { shapes: ['dot', 'star', 'polyp'], inks: [[0xc8dcf0, WHITE]] },
+  },
   // It has buds on it, and it listens: they open one after another, and lamps come to see.
   'orrowen-rod': {
     power: 2,

@@ -64,6 +64,11 @@ export interface GearGives {
   keepsHole?: true;
   /** Seconds the bar stands still on the reel after the hand lets go, before it begins to fall. */
   stands?: number;
+  /**
+   * In one of these weathers a fish swims towards its player as the fight begins: for so
+   * many seconds it keeps still on the bar, and so much of the catch is there already.
+   */
+  tow?: { weather: readonly Weather[]; seconds: number; start: number };
   /** Seconds a fish lies still when the fight begins. */
   nap?: number;
   /** Nearer to the top of its weight. Over 1 is heavier. */
