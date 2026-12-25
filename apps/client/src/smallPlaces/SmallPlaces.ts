@@ -28,7 +28,7 @@ export class SmallPlaces {
   readonly toads: ToadShow;
   readonly marks: MarkShow;
 
-  constructor(private readonly options: SmallPlacesOptions) {
+  constructor(options: SmallPlacesOptions) {
     this.group.name = 'small-places';
     this.seven = new SevenShow(options);
     this.toads = new ToadShow(options);

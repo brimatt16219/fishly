@@ -86,7 +86,8 @@ const SOFTLY: Quest = {
   steps: [
     {
       goal: 'Take the tidy gentleman along by boat',
-      waiting: 'He stands at the end of the boatyard pier. Bring your boat in. On tiptoe, if it can.',
+      waiting:
+        'He stands at the end of the boatyard pier. Bring your boat in. On tiptoe, if it can.',
       task: {
         by: 'ride',
         person: 'gentleman',
