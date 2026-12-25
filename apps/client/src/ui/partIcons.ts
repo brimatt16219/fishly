@@ -23,6 +23,19 @@ const figure = (edge: string, body: string, eye: string, back = body): readonly 
   );
 
 export const PART_PICTURES: Readonly<Record<string, readonly string[]>> = {
+  // A scale with a small bolt that has grown into it.
+  'weather-scale': [
+    '...iiii...',
+    '..isssbi..',
+    '.issyybbi.',
+    '.isyybbbi.',
+    '.isyyyybi.',
+    '.ibbyybbi.',
+    '.ibyybbbi.',
+    '..iybbbi..',
+    '...ibbi...',
+    '....ii....',
+  ],
   'bent-hook': [
     '......ss..',
     '.....s..s.',

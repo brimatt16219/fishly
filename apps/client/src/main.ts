@@ -203,6 +203,7 @@ import type { BossHooks } from './boss/BossShow';
 import { BossShows } from './boss/BossShows';
 import { FAWN_CARD_MS, HartShow } from './boss/HartShow';
 import { IthmereShow } from './boss/IthmereShow';
+import { RayShow } from './boss/RayShow';
 import { DreamShow } from './caldera/DreamShow';
 import { CALDERA_WATER, calderaPlace } from './caldera/look';
 import { callOut } from './calls/callOut';
@@ -1443,7 +1444,7 @@ async function start(): Promise<void> {
     face: (way) => rig.turnClearOf(way),
     hasLight: () => SEA.mists.every((mist) => hasLight(mist)),
   };
-  /** Ithmere and Orrowen, and the player's own line on either. The gallery has none. */
+  /** Ithmere, Orrowen and the Weatherback, and the player's own line on one of them. The gallery has none. */
   const bossShow =
     world && frost
       ? new BossShows(
@@ -1452,6 +1453,12 @@ async function start(): Promise<void> {
             { ...bossHooks, ask: (request) => link.askBoss(request, 'hart') },
             frost.ice.seenAt(),
           ),
+          new RayShow({
+            ...bossHooks,
+            ask: (request) => link.askBoss(request, 'ray'),
+            boats,
+            ownId: () => link.id,
+          }),
         )
       : undefined;
   if (bossShow) {
@@ -2346,7 +2353,8 @@ async function start(): Promise<void> {
         (there, one) => one.keepOff(boat, there ?? at) ?? there,
         undefined,
       ),
-    drawn: (boat, at, steer, lasts, sea) => playtest?.sails(boat, at, steer, lasts, sea),
+    drawn: (boat, at, steer, lasts, sea) =>
+      playtest?.sails(boat, at, steer, lasts, sea) ?? bossShow?.ray.sails(boat, at, lasts, sea),
   });
   /** The rough tests of the tow and of a whirlpool. A page that players get has none of it. */
   const playtest =
@@ -5596,6 +5604,7 @@ async function start(): Promise<void> {
     },
     boss: (message) => bossShow?.hear('ithmere', message),
     hart: (message) => bossShow?.hear('hart', message),
+    ray: (message) => bossShow?.hear('ray', message),
     hunt: (message) => hunts?.receive(message),
     bell: (message) => {
       if (message.type === 'rung') bell.rung(message.ago, seconds);
@@ -6801,13 +6810,16 @@ async function start(): Promise<void> {
     const isTied = bossShow?.isHeld || hunts?.isHeld;
     let moved = 0;
     if (playtest) Object.assign(playtest.push, { x: move.x, z: move.z });
+    if (bossShow) Object.assign(bossShow.ray.push, { x: move.x, z: move.z });
     const tested = placeTest?.walk(delta, move, actionHeld || tapped);
     if (tested) {
       moved = tested.moved;
       facing = tested.facing;
       player.rotation.y = facing;
     } else if (crew.aboard) {
-      const free = wantsToMove && character.action === 'free' && !hop.going && !isTied;
+      // Behind the Weatherback the wheel answers with a line out.
+      const hands = bossShow?.ray.steers || (character.action === 'free' && !isTied);
+      const free = wantsToMove && hands && !hop.going;
       moved = crew.step(
         delta,
         free
@@ -7309,7 +7321,8 @@ async function start(): Promise<void> {
       delta,
       seconds,
       hour: sky.hour,
-      weather: weatherSeen(),
+      // It lives on the Weatherback, and is out when that is.
+      weather: bossShow?.ray.awake ? 'clear' : weatherSeen(),
       player: player.position,
       isOut: island !== undefined && !inHall && !below,
       calm: settings.lessFlashing,
@@ -7604,6 +7617,7 @@ async function start(): Promise<void> {
         : (ember.use(player.position.x, player.position.z) ??
           frost?.use(player.position.x, player.position.z, facing) ??
           swelter?.use(player.position.x, player.position.z) ??
+          bossShow?.ray.use(player.position.x, player.position.z) ??
           storm?.use(player.position.x, player.position.z) ??
           temple?.use(player.position.x, player.position.z));
     }
@@ -7792,6 +7806,8 @@ async function start(): Promise<void> {
     // In a fight the camera stands between the player and what they fight.
     const upright = window.innerHeight > window.innerWidth;
     bossShow?.focus(rig.focus, upright && window.innerHeight < 700 ? 0.6 : 0.5);
+    bossShow?.ray.lead(rig.focus, rig, delta);
+    if (upright && !rig.isTurning) rig.turn(bossShow?.ray.turns(rig.yawAngle, delta) ?? 0);
     if (!bossShow?.isFighting) hunts?.focus(rig.focus, upright ? 0.55 : 0.3, delta);
     views.lead(rig.focus);
     if (playtest?.isOn) {
@@ -7856,11 +7872,15 @@ async function start(): Promise<void> {
     );
     if (bossShow) {
       bossShow.hook(bossHook);
-      bossShow.update(island?.boss, island?.hart, {
+      bossShow.update(island ?? {}, {
         now: frameNow,
         delta: drawnDelta,
         player: player.position,
         onFoot: island !== undefined && !crew.aboard && !inHall && !hop.going,
+        boat:
+          island && crew.aboard && !hop.going
+            ? { id: crew.aboard.ownerId, atHelm: crew.atHelm }
+            : undefined,
         holding: actionHeld,
         gateOpen: openWays(SEA_MAP.ways, {
           bell: false,

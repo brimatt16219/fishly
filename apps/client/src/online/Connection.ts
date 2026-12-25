@@ -282,6 +282,7 @@ export interface IslandView {
   boss: BossView;
   /** And Orrowen, under the lake of Frostspire Reach. */
   hart: BossView;
+  ray: BossView;
   /** The great fish about now, or on their way. A new one has a new id. */
   hunts: Map<string, HuntView>;
 }
@@ -372,6 +373,7 @@ export interface RoomEvents {
   boss(message: BossMessage): void;
   /** The same of Orrowen. */
   hart(message: BossMessage): void;
+  ray(message: BossMessage): void;
   /** The hunts: what a great fish does on the player's bar, which one is near, and what a visit brought. */
   hunt(message: HuntMessage): void;
   bench(message: BenchMessage): void;
@@ -537,7 +539,7 @@ export class Connection implements FishingLink {
   }
 
   /** Throws a line at a great boss, or says when the reel input changed. */
-  askBoss(request: BossRequest, which: 'boss' | 'hart' = 'boss'): void {
+  askBoss(request: BossRequest, which: 'boss' | 'hart' | 'ray' = 'boss'): void {
     if (this.available) this.room?.send(ROOM[which], request);
   }
 
@@ -884,6 +886,7 @@ export class Connection implements FishingLink {
     on(ROOM.shrine, (message: ShrineMessage) => this.events.shrine(message));
     on(ROOM.boss, (message: BossMessage) => this.events.boss(message));
     on(ROOM.hart, (message: BossMessage) => this.events.hart(message));
+    on(ROOM.ray, (message: BossMessage) => this.events.ray(message));
     on(ROOM.hunt, (message: HuntMessage) => this.events.hunt(message));
     on(ROOM.bell, (message: BellMessage) => this.events.bell(message));
     on(ROOM.isle, (message: IsleMessage) => this.events.isle(message));
