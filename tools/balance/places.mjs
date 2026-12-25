@@ -325,6 +325,40 @@ export const PLACES = [
     levels: [95, 145],
     waters: Object.fromEntries(CONTENT.temple.rains.map(({ habitat }) => [habitat, { walk: 1 }])),
   },
+  // Seven waves take 103 seconds. The basins hold for 50 of them, in which fish bite sooner, and four are
+  // bright: whoever has come for them goes from one to the next, and casts into what is left between waves.
+  {
+    name: 'Stormcrown Isles',
+    area: 'stormcrown-isles',
+    levels: [135, 180],
+    waters: {
+      'lee-water': { often: 0.5 },
+      'wild-sea': { often: 0.5 },
+      'eye-water': { often: 0.5 },
+    },
+  },
+  {
+    name: 'Stormcrown, the Terraces',
+    area: 'stormcrown-isles',
+    levels: [135, 180],
+    waters: {
+      'slate-basin': { often: 0.4 },
+      'seventh-basin': { often: 0.2, walk: 1 },
+      'bright-basin': { often: 0.4, walk: 2 },
+    },
+  },
+  // From up there, in glass clogs, the great basins are cast into while they are full, and the low ones between.
+  {
+    name: 'Stormcrown, in Glass Clogs',
+    area: 'stormcrown-isles',
+    levels: [140, 180],
+    waters: {
+      'slate-basin': { often: 0.35 },
+      'great-basin': { often: 0.35, walk: 2 },
+      'glass-pool': { often: 0.15 },
+      'woken-pool': { often: 0.15, walk: 1 },
+    },
+  },
   // A dream lasts five minutes, the last of them the best, and then it is round to his ear again.
   {
     name: 'Emberjaw Within',
@@ -381,7 +415,7 @@ export function watersOf({ area: areaId, waters }) {
   return { area, habitats };
 }
 
-const LEVELS = [3, 10, 20, 30, 45, 60, 75, 90, 110];
+const LEVELS = [3, 10, 20, 30, 45, 60, 75, 90, 110, 140, 165];
 /** Past this, over or under the middle of its neighbours, a place is marked. */
 const APART = 0.4;
 

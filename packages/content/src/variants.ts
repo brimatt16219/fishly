@@ -728,6 +728,30 @@ export const VARIANTS: VariantRules = {
         ],
       },
     },
+    {
+      // Struck once, and pleased about it: slate, with a yellow that will not go out.
+      id: 'thundermarked',
+      name: 'Thunderlit',
+      price: 8,
+      look: {
+        colors: { back: 0x1e2440, side: 0x4a5a90, belly: 0xcfd8f0, fin: 0xffc83d },
+        blend: 0.86,
+        mark: 0xfff0a0,
+        patches: { colors: [0xffe45a, 0xfffbe0], amount: 0.26, where: 'all', glows: true },
+        sparks: [0xfffbe0, 0xffe45a, 0x6a7cc0],
+        aura: [
+          { kind: 'haze', colors: [0xfff0a0, 0x6a7cc0, 0x1e2440] },
+          { kind: 'bolts', colors: [0xffffff, 0xffe45a, 0x8fa4f0], count: 4 },
+          {
+            kind: 'motes',
+            colors: [0xffffff, 0xffe45a, 0x8fa4f0],
+            shape: 'plus',
+            count: 6,
+            drift: 'up',
+          },
+        ],
+      },
+    },
     // ---- Only from an enchant
     {
       id: 'ropebound',

@@ -15,6 +15,7 @@ import { type RarityEffect, rarityRecipes } from './rarityRecipes';
 import { type ReachEffect, reachRecipes } from './reachRecipes';
 import { type SlagwaterEffect, slagwaterRecipes } from './slagwaterRecipes';
 import { type SmallEffect, smallRecipes } from './smallRecipes';
+import { type StormEffect, stormRecipes } from './stormRecipes';
 import type { Surface } from './surface';
 import { type SwelterEffect, swelterRecipes } from './swelterRecipes';
 import { type WanderEffect, wanderRecipes } from './wanderRecipes';
@@ -207,6 +208,7 @@ export type Effect =
   | BirdEffect
   | PetEffect
   | EmberEffect
+  | StormEffect
   | SwelterEffect
   | QuarterEffect
   | WanderEffect
@@ -743,6 +745,7 @@ const RECIPES: Record<Effect, Recipe> = {
   ...calderaRecipes(tone, hiss),
   ...insideRecipes(tone, hiss),
   ...reachRecipes(tone, hiss),
+  ...stormRecipes(tone, hiss),
   ...swelterRecipes(tone, hiss),
   ...lashRecipes(tone, hiss),
   ...slagwaterRecipes(tone, hiss),

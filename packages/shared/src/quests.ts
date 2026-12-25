@@ -9,6 +9,7 @@ import type {
   QuestTask,
   Rarity,
   RequestRules,
+  StormDeed,
   TimeOfDay,
   Townsperson,
   Weather,
@@ -215,6 +216,7 @@ export function stepCount(
         need: task.parts.length,
       };
     case 'net':
+    case 'storm':
     case 'dive':
     case 'catch':
       return { have: Math.min(record.count, task.count), need: task.count };
@@ -282,6 +284,8 @@ export type QuestEvent =
   | { type: 'lampsLit' }
   /** A pour carried from the highest shelf of Swelter into its Basin by one hand alone, and how many jugs it was. */
   | { type: 'poured'; water: number }
+  /** Something done about the storm of the Stormcrown Isles, once. */
+  | { type: 'storm'; what: StormDeed }
   /** Talking to somebody, or handing over what they asked for. */
   | { type: 'told'; person: string; bell?: number }
   /** Showing somebody a fish of one's own. */
@@ -432,6 +436,10 @@ function taskAfter(
       return event.type === 'lampsLit' ? 'done' : undefined;
     case 'rains':
       return event.type === 'at' && (event.rains ?? 0) >= task.count ? 'done' : undefined;
+    case 'storm':
+      return event.type === 'storm' && event.what === task.what
+        ? counted(1, task.count)
+        : undefined;
     case 'pour':
       return event.type === 'poured' && event.water >= task.water ? 'done' : undefined;
     case 'gather': {

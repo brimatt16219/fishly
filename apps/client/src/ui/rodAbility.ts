@@ -35,7 +35,8 @@ export type PipKind =
   | 'cup'
   | 'plate'
   | 'hammer'
-  | 'drop';
+  | 'drop'
+  | 'bell';
 export interface Pips {
   kind: PipKind;
   lit: number;
@@ -59,6 +60,7 @@ const PIP_PICTURES: Record<PipKind, { rows: readonly string[]; lit: number }> = 
   plate: { rows: ['.....', '#####', '#####', '.###.', '.....'], lit: CREAM },
   hammer: { rows: ['#####', '#####', '..#..', '..#..', '..#..'], lit: ORANGE },
   drop: { rows: ['..#..', '..#..', '.###.', '#####', '.###.'], lit: BLUE },
+  bell: { rows: ['..#..', '.###.', '.###.', '#####', '..#..'], lit: GOLD },
   leaf: { rows: ['...##', '.####', '.###.', '####.', '#....'], lit: GREEN },
 };
 const PIP = 5;
@@ -82,6 +84,7 @@ export function pipsOf(
     return { kind: 'leaf', lit: leavesOn(gives.sprouts, kept), of: gives.sprouts.most };
   }
   if (gives.helper) return { kind: 'gull', lit: kept.turns, of: gives.helper.every };
+  if (gives.seventh) return { kind: 'bell', lit: kept.turns, of: gives.seventh.every };
   if (gives.cup) return { kind: 'cup', lit: kept.meals, of: gives.cup.fish };
   // One that leaves something each time has nothing to count.
   if (gives.leaves && gives.leaves.every > 1)

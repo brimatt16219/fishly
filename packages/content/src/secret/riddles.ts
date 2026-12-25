@@ -35,6 +35,8 @@ export const RIDDLES: RiddleWords = {
     'clear+wind': 'on a good day for washing',
     'clear+fog': 'when nothing stirs',
     'wind+storm': 'when hats come off',
+    'fog+storm': 'when nobody can see their own hand, or keep it still',
+    'clear+rainbow': 'when the sun is out, and does not care who sees',
     'rain+storm': 'when the gutters run',
     'rain+fog': 'when everything drips',
     'rain+fog+storm': 'in the kind of weather that gets into boots',

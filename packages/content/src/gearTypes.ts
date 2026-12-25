@@ -29,6 +29,8 @@ export interface GearGives {
     area?: AreaId;
     stats: StatChange;
   };
+  /** On top of that, by the weather over the water. */
+  byWeather?: Readonly<Partial<Record<Weather, StatChange>>>;
   /** Lure for each clean catch in a row, up to `most` of them. One that is not clean takes `back` of them away. */
   streak?: { lure: number; most: number; back: number };
   /** Times the rod's own Strength. */
@@ -56,6 +58,8 @@ export interface GearGives {
     /** What it is, if not frost: the light that stands in a jug of Swelter. The rule is the same. */
     of?: 'light';
   };
+  /** In the waters of one area alone, whose income it is reckoned into: the chance of a coat on a fish that has none. */
+  home?: { area: AreaId; coat: string; chance: number };
   /** The hole a player fishes through in the Rime Lake never skins over. */
   keepsHole?: true;
   /** Seconds the bar stands still on the reel after the hand lets go, before it begins to fall. */
@@ -118,6 +122,8 @@ export interface GearGives {
   falls?: { start: number; most: number };
   /** Every so many clean catches somebody brings up a second fish of the same water. `who` is said on the card. */
   helper?: { every: number; who: string };
+  /** Every so many fish landed on it, the last of them counts as a clean catch, however it was landed. */
+  seventh?: { every: number };
   /** What it gives besides, by what the bait on the hook is for (`baitClassOf`). */
   byBait?: Readonly<Record<BaitClass, GearGives>>;
   /**

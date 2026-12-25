@@ -2,6 +2,7 @@ import { FROSTSPIRE_REACH } from './frostspireReach/index.ts';
 import { makeKitGround } from './kitGround.ts';
 import { LASHINGS } from './lashings/index.ts';
 import { makeProvingGround } from './provingGround.ts';
+import { STORMCROWN } from './stormcrown/index.ts';
 import { SWELTER_PLACE } from './swelter/index.ts';
 import type { LargePlaceData } from './types.ts';
 
@@ -24,5 +25,6 @@ export const LARGE_PLACES: readonly LargePlaceData[] = [
   FROSTSPIRE_REACH,
   SWELTER_PLACE,
   LASHINGS,
+  STORMCROWN,
   ...(globalThis.__FISHLY_PROVING__ ? [makeProvingGround(), makeKitGround()] : []),
 ];

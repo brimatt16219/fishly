@@ -117,6 +117,7 @@ import { SKYGLASS_FLATS_SECRETS } from './secret/skyglassFlats.ts';
 import { SLAGWATER_CUT_SECRETS } from './secret/slagwaterCut.ts';
 import { SNUFFED_LIGHT_SECRETS } from './secret/snuffedLight.ts';
 import { STOPCLOCK_SECRETS } from './secret/stopclock.ts';
+import { STORMCROWN_SECRETS } from './secret/stormcrown.ts';
 import { SWELTER_SECRETS } from './secret/swelter.ts';
 import { SWELTER_BASIN_SECRETS } from './secret/swelterBasin.ts';
 import { SWELTER_CAVE_SECRETS } from './secret/swelterCave.ts';
@@ -135,6 +136,7 @@ import { SHRINE } from './shrine.ts';
 import { CRUST } from './slagwaterCut.ts';
 import { SOCIAL } from './social.ts';
 import { STOPCLOCK } from './stopclock.ts';
+import { STORM } from './storm.ts';
 import { TEMPLE } from './temple.ts';
 import { CAMPS, FOLLOWERS, INNS, KNOWERS, WALKERS } from './townLife.ts';
 import { TOWNS } from './towns.ts';
@@ -195,6 +197,7 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...EMBERJAW_CALDERA_SECRETS,
   ...FROSTSPIRE_REACH_SECRETS,
   ...SWELTER_SECRETS,
+  ...STORMCROWN_SECRETS,
   ...SWELTER_BASIN_SECRETS,
   ...SWELTER_HUFF_SECRETS,
   ...SWELTER_CAVE_SECRETS,
@@ -286,6 +289,7 @@ export const CONTENT: Content = {
   crust: CRUST,
   pour: POUR,
   temple: TEMPLE,
+  storm: STORM,
   breath: BREATH,
   frost: FROST,
   frostOdds: FROST_ODDS,

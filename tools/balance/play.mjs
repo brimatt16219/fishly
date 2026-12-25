@@ -387,6 +387,7 @@ function layOut({
     }
   }
   for (const [id, sum] of chances) chances.set(id, sum / casts);
+  for (const sum of [fresh, mastered]) sum.counted = rod.gives?.seventh?.every;
   return { casts, chances, fresh, mastered };
 }
 
@@ -394,7 +395,9 @@ function layOut({
 function settle(sum, casts) {
   let { xp, coins, landed, clean, busy } = sum;
   for (const [kind, of] of sum.fights) {
-    const fight = averagesOf(kind);
+    const fight = { ...averagesOf(kind) };
+    // Every so many fish landed one counts as clean, however it was fought.
+    if (sum.counted) fight.clean += (fight.landed - fight.clean) / sum.counted;
     xp += of.xp * fight.landed + of.cleanXp * fight.clean;
     coins += of.coins * fight.landed + of.cleanCoins * fight.clean + of.iced * fight.frosted;
     landed += of.casts * fight.landed;
