@@ -588,3 +588,4 @@ export {
   type NightRules,
   UNDREAMT,
 } from './unquietNight.ts';
+export type { WornShape, WornThing } from './wornTypes.ts';

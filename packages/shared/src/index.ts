@@ -1058,6 +1058,7 @@ export * from './turtle.ts';
 export {
   type CoatConditions,
   coatChances,
+  coatPlace,
   dearerCoat,
   type FishVariant,
   fishName,

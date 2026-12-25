@@ -64,6 +64,7 @@ import {
   type ClockChange,
   CUPS_RECORD,
   castRulesWith,
+  coatPlace,
   chartOf,
   chestStock,
   chestWithKey,
@@ -1662,7 +1663,12 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         const kept = this.ledges.water(this.seats.get(id), whole);
         const blown = hunted ? kept : this.late.water(this.seats.get(id), kept, { x, z });
         if (!blown) return undefined;
-        return { ...blown, ...this.passerFor(id, blown, x, z), ...this.aboutFor(blown, x, z) };
+        return {
+          ...blown,
+          ...this.passerFor(id, blown, x, z),
+          ...this.aboutFor(blown, x, z),
+          ...coatPlace(islandSettings.content.sea, blown.habitat, x, z),
+        };
       },
       posts: (x, z) => {
         const seat = this.seats.get(id);

@@ -1,4 +1,5 @@
 import { FAMOUS } from './famous.ts';
+import { SMALL_COATS } from './smallCoats.ts';
 import type { VariantRules } from './types.ts';
 
 /**
@@ -57,6 +58,7 @@ export const VARIANTS: VariantRules = {
         colors: { back: 0x4f7a3a, side: 0x7d8f5e, belly: 0xb9b98c, fin: 0x5f7f42 },
         blend: 0.7,
         patches: { colors: [0x86b84f, 0x3f6330], amount: 0.5, where: 'back' },
+        wears: [{ thing: 'posy', count: 4, colors: [0xc8b07a, 0xa07850], second: 0xf0e0b0 }],
         sparks: [0xd6f0a0, 0x86b84f, 0x4f7a3a],
         aura: [
           { kind: 'haze', colors: [0xa8d468, 0x6fa040, 0x3f6330] },
@@ -285,6 +287,7 @@ export const VARIANTS: VariantRules = {
         mark: 0xffffff,
         patches: { colors: [0xffffff, 0xd8f4ff, 0x7fc4ec], amount: 0.36, where: 'all' },
         glow: { color: 0x7fc8ff, strength: 0.12 },
+        wears: [{ thing: 'block', from: 0.5, color: 0x9ad4f4, second: 0xe8faff }],
         sparks: [0xffffff, 0xc8ecfa, 0x6fb8e8],
         aura: [
           { kind: 'haze', colors: [0xe8faff, 0x9fdcf8, 0x4f9ad8] },
@@ -476,6 +479,7 @@ export const VARIANTS: VariantRules = {
         mark: 0xffffff,
         patches: { colors: [0xe0c8ff, 0x9a7af0, 0xb0ecff, 0xffc0f0], amount: 0.6, where: 'all' },
         shimmer: [0xffb0e8, 0xa8f0ff, 0xd8b0ff],
+        wears: [{ thing: 'shards', shape: 'sharp', count: 6, color: 0xc09aff, second: 0x9adcff }],
         sparks: [0xffffff, 0xe0b8ff, 0x8ad8ff],
         aura: [
           { kind: 'haze', colors: [0xf0d8ff, 0xb08af8, 0x5f6ad8] },
@@ -762,6 +766,18 @@ export const VARIANTS: VariantRules = {
         blend: 0.8,
         mark: 0x5a3a26,
         patches: { colors: [0xeadfb8, 0x8a6a3e], amount: 0.36, where: 'all' },
+        wears: [
+          {
+            thing: 'wound',
+            from: 0.26,
+            to: 0.84,
+            turns: 5,
+            wide: 0.42,
+            color: 0xe0c890,
+            second: 0x9a7a48,
+            slant: 0.07,
+          },
+        ],
         sparks: [0xfff3cf, 0xc8b07a, 0x6e4b33],
         aura: [
           { kind: 'haze', colors: [0xeadfb8, 0xc8b07a, 0x6e4b33] },
@@ -801,6 +817,7 @@ export const VARIANTS: VariantRules = {
         colors: { back: 0xd87a9a, side: 0xf4b4c4, belly: 0xfff4ee, fin: 0xe894ac },
         blend: 0.78,
         patches: { colors: [0xfff0f4, 0xe05a86, 0x9ac46a], amount: 0.28, where: 'back' },
+        wears: [{ thing: 'garland', colors: [0xffc8d8, 0xf08aa8, 0xffffff] }],
         sparks: [0xffffff, 0xffc4d4, 0xe05a86],
         aura: [
           { kind: 'haze', colors: [0xffe8ee, 0xf4a4bc, 0xb05a80] },
@@ -824,6 +841,7 @@ export const VARIANTS: VariantRules = {
         blend: 0.8,
         mark: 0xfff4c8,
         patches: { colors: [0xffd84a, 0xf4883a], amount: 0.24, where: 'back' },
+        wears: [{ thing: 'hat', shape: 'straw', color: 0xf0d080, second: 0xd8503a }],
         sparks: [0xffffff, 0xffe06a, 0x3ac0a8],
         aura: [
           { kind: 'haze', colors: [0xfff4c0, 0xffc84a, 0x2f9a90] },
@@ -840,6 +858,7 @@ export const VARIANTS: VariantRules = {
         colors: { back: 0x8a3a1a, side: 0xd07a2a, belly: 0xf4d08a, fin: 0xa84a1e },
         blend: 0.84,
         patches: { colors: [0xf0b030, 0xc0401c, 0x7a5a20], amount: 0.36, where: 'all' },
+        wears: [{ thing: 'garland', colors: [0xd87a2a, 0xe8b040, 0xa83a1e] }],
         sparks: [0xfff0b0, 0xf0a030, 0xb0401c],
         aura: [
           { kind: 'haze', colors: [0xffe0a0, 0xe08a2a, 0x7a3014] },
@@ -863,6 +882,7 @@ export const VARIANTS: VariantRules = {
         colors: { back: 0x6a86a8, side: 0xa8c0d8, belly: 0xf4faff, fin: 0x86a2c0 },
         blend: 0.78,
         patches: { colors: [0xffffff, 0xe8f4ff], amount: 0.62, where: 'back' },
+        wears: [{ thing: 'scarf', color: 0xc83a3a, second: 0xf4f0e8 }],
         sparks: [0xffffff, 0xd8ecff, 0x8ab0d8],
         aura: [
           { kind: 'haze', colors: [0xffffff, 0xc4dcf0, 0x7a98bc] },
@@ -897,6 +917,7 @@ export const VARIANTS: VariantRules = {
         blend: 0.88,
         mark: 0xffffff,
         patches: { colors: [0xffffff, 0x8ae8e0, 0xffd86a], amount: 0.3, where: 'all' },
+        wears: [{ thing: 'bow', at: 0.42, color: 0xffffff }],
         sparks: [0xffffff, 0xffa8cc, 0x8ae8e0],
         aura: [
           { kind: 'haze', colors: [0xffe4f0, 0xff9ac8, 0x9a7ae0] },
@@ -951,6 +972,7 @@ export const VARIANTS: VariantRules = {
         mark: 0xfff6c8,
         shimmer: [0xffe27a, 0xd8901a, 0xfff8d0],
         glow: { color: 0xffc840, strength: 0.25 },
+        wears: [{ thing: 'hat', shape: 'crown', color: 0xffd850, second: 0xe03a50 }],
         sparks: [0xffffff, 0xffe27a, 0xe0a020],
         aura: [
           { kind: 'rays', colors: [0xffe890, 0xe0a020], count: 10 },
@@ -1048,6 +1070,7 @@ export const VARIANTS: VariantRules = {
         patches: { colors: [0x4c8c74, 0x8ac4a4], amount: 0.26, where: 'back' },
         glow: { color: 0xffd890, strength: 0.14 },
         eye: 0xff9aa8,
+        wears: [{ thing: 'hung', shape: 'bell', color: 0xe0b050, second: 0x6a4a20 }],
         sparks: [0xffffff, 0xffe49c, 0xc89a3c],
         aura: [
           { kind: 'halo', colors: [0xffe49c, 0xc89a3c, 0x5a4024] },
@@ -1114,6 +1137,8 @@ export const VARIANTS: VariantRules = {
         ],
       },
     },
+    // ---- One small place's own each
+    ...Object.values(SMALL_COATS),
     // The ten fish with a name of their own, which are no coats.
     ...FAMOUS,
   ],

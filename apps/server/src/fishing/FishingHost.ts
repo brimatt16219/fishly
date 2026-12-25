@@ -102,6 +102,8 @@ export const LATE_SECONDS = 2;
 export interface Water {
   area: AreaId;
   habitat: string;
+  /** The place in the sea that it belongs to, if any, by its id. */
+  place?: string;
   /** What it is, if not water. */
   liquid?: 'lava';
   time: TimeOfDay;
@@ -1069,6 +1071,7 @@ export class FishingHost {
       {
         fishId: fish.fishId,
         area: water.area,
+        ...(water.place && { place: water.place }),
         time: water.time,
         weather: water.weather,
         season: water.season,

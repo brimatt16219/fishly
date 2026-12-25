@@ -65,6 +65,7 @@ import type { RaftmarketRules, StopclockRules, WeighhouseRules } from './tradeTy
 import type { TravelRules } from './travellers.ts';
 import type { TrialTask } from './trialTypes.ts';
 import type { ArchesRules, DawdlerRules } from './wanderTypes.ts';
+import type { WornShape, WornThing } from './wornTypes.ts';
 
 export type * from './billTypes.ts';
 export type * from './birdTypes.ts';
@@ -806,6 +807,8 @@ export interface CoatOdds {
   chance: number;
   /** The one area whose fish it comes on. */
   area?: AreaId;
+  /** The one place in the sea whose water it comes in, whatever fish that is. */
+  place?: string;
   time?: readonly TimeOfDay[];
   weather?: readonly Weather[];
   season?: readonly Season[];
@@ -1224,6 +1227,9 @@ export interface VariantLook {
   seeThrough?: number;
   /** The colour its eyes are lit in, if they are. */
   eye?: number;
+  /** Things that it puts on the fish, and what it does to the fish's own shape (`wornTypes.ts`). */
+  wears?: readonly WornThing[];
+  shape?: WornShape;
   /** Colours of its sparks, from first to last. */
   sparks: readonly [number, number, number];
   /** What surrounds it, drawn first to last. How far it reaches comes from the price. */

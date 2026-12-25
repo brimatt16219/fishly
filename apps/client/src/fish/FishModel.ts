@@ -22,7 +22,7 @@ import { buildFish } from './build';
 import type { FishDesign } from './design';
 import { SideView } from './SideView';
 import { eyeSpots, Spine, wholeLength } from './shape';
-import { type Dressed, dress } from './variant';
+import { type Dressed, dress, isUpsideDown, shaped } from './variant';
 
 /** How brightly glowing patches shine, and how far that rises and falls. */
 const PATCH_GLOW = 0.7;
@@ -75,19 +75,26 @@ export class FishModel {
   /** For eyes that are lit. */
   private readonly lamp: ToonMaterial | undefined;
 
+  readonly design: FishDesign;
+  private readonly upsideDown: boolean;
+
   constructor(
-    readonly design: FishDesign,
+    plain: FishDesign,
     /** What is special about it. A plain fish has nothing here. */
     readonly variant: FishVariant = {},
     /** True for a fish in the world, whose light should glow. Not for portraits. */
     inWorld = false,
   ) {
+    const design = shaped(plain, variant);
+    this.design = design;
+    this.upsideDown = isUpsideDown(variant);
     const dressed = dress(design, variant);
     const palette = dressed.colors;
     const spine = new Spine(design);
     const zAt = (t: number): number => design.length * (0.5 - t);
     const surface = buildFish(design, dressed, spine);
     this.nose.set(...spine.place([0, 0, zAt(0)]));
+    if (this.upsideDown) this.nose.y *= -1;
     this.rise = -spine.tilt(0);
     this.geometry = surface.toGeometry();
 
@@ -198,12 +205,13 @@ export class FishModel {
   leanToward(side: 1 | -1 | 0): void {
     const lean = ((this.design.lean ?? 0) * Math.PI) / 180;
     const turn = ((this.design.turn ?? 0) * Math.PI) / 180;
-    this.leaning.rotation.set(0, side * turn, -side * lean, 'ZYX');
+    const over = this.upsideDown ? Math.PI : 0;
+    this.leaning.rotation.set(0, side * turn, over - side * lean, 'ZYX');
     this.leaning.scale.x = this.design.eyesAt?.oneSide && side < 0 ? -1 : 1;
     this.leaning.updateMatrix();
     const box = new THREE.Box3();
     if (this.geometry.boundingBox) {
-      if (lean === 0 && turn === 0) box.copy(this.geometry.boundingBox);
+      if (lean === 0 && turn === 0 && over === 0) box.copy(this.geometry.boundingBox);
       else {
         const corner = new THREE.Vector3();
         const corners = this.geometry.getAttribute('position');

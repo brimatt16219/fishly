@@ -1,4 +1,10 @@
-import { type AuraKind, VARIANTS, type VariantLook, type Wonder } from '@fishly/content';
+import {
+  type AuraKind,
+  VARIANTS,
+  type VariantLook,
+  type Wonder,
+  type WornThing,
+} from '@fishly/content';
 import type { FishVariant } from '@fishly/shared';
 import type { Aura, AuraPower } from '../aura/painter';
 import type { FishColors, FishDesign } from './design';
@@ -93,6 +99,8 @@ export interface Dressed {
   seeThrough: number;
   /** The colour its eyes are lit in, if they are. */
   eye?: number;
+  /** What it wears, the coat's things first. */
+  wears: WornThing[];
 }
 
 /** The looks a variant lays over a fish, first to last. Shiny is not one: it turns the fish's own colours. */
@@ -101,6 +109,18 @@ export function looksOf(variant: FishVariant): VariantLook[] {
   const blessed = variant.blessed ? VARIANTS.blessed.look : undefined;
   return [coat, blessed].filter((look) => look !== undefined);
 }
+
+/** The design as its coat has it: pressed flat, for one. */
+export function shaped(design: FishDesign, variant: FishVariant): FishDesign {
+  const shape = looksOf(variant).find((look) => look.shape)?.shape;
+  if (!shape) return design;
+  const { deep = 1, wide = 1 } = shape;
+  return { ...design, depth: design.depth * deep, girth: (design.girth * wide) / deep };
+}
+
+/** Whether its coat has it swim with its belly up. */
+export const isUpsideDown = (variant: FishVariant): boolean =>
+  looksOf(variant).some((look) => look.shape?.upsideDown);
 
 /**
  * A fish's colours and surface as its variant: Shiny turns its own colours,
@@ -121,6 +141,7 @@ export function dress(design: FishDesign, variant: FishVariant): Dressed {
     mark,
     paint,
     patches: [],
+    wears: [],
     seeThrough: design.seeThrough ?? 0,
   };
   for (const look of looksOf(variant)) {
@@ -137,6 +158,7 @@ export function dress(design: FishDesign, variant: FishVariant): Dressed {
     coverings.push({ color: look.mark ?? look.colors.fin, blend: blend * MARKINGS_COVERED });
     // The last look laid on shows on top, so its patches are tried first.
     if (look.patches) dressed.patches.unshift(look.patches);
+    if (look.wears) dressed.wears.push(...look.wears);
     if (look.glow) dressed.glow = look.glow;
     if (look.shimmer) dressed.shimmer = look.shimmer;
     if (look.eye !== undefined) dressed.eye = look.eye;
