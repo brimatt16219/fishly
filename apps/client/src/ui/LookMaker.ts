@@ -314,7 +314,6 @@ export class LookMaker extends GameWindow {
     });
     done.disabled = borrowed.length > 0;
     const ware = this.forSale(here?.parts ?? []);
-    if (ware) foot.push(this.buyButton(ware));
     this.put({
       title: here?.title ?? '',
       of: this.mode === 'create' ? 'Your character' : 'Wardrobe',
@@ -324,7 +323,8 @@ export class LookMaker extends GameWindow {
         this.problem ||
         this.toEarn(here?.parts ?? []) ||
         (elsewhere && `Under ${elsewhere.title} is something you have not earned yet.`),
-      foot: [...foot, done],
+      // What is not theirs cannot be saved: buying it comes first, in the same place. The line says the price.
+      foot: [...foot, ware ? this.buyButton(ware) : done],
     });
   }
 
@@ -335,7 +335,7 @@ export class LookMaker extends GameWindow {
   }
 
   private buyButton({ thing, price }: { thing: string; price: number }): HTMLButtonElement {
-    const button = this.button(`Buy for ${price.toLocaleString('en-GB')}`, () => {
+    const button = this.goButton('Buy', () => {
       if (this.busy) return;
       this.busy = true;
       button.disabled = true;
