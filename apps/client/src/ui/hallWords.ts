@@ -38,6 +38,14 @@ export const HALL_PROBLEMS: Record<HallProblem, string> = {
   shut: 'That aquarium is shut to visitors.',
   signed: 'You left a sticker here today. Come back tomorrow.',
   trading: 'Finish your trade first.',
+  plenty: 'You have as much furniture as you may own.',
+  outside: 'It does not fit there.',
+  way: 'That spot is kept clear: people come through there.',
+  taken: 'Something else is there.',
+  stood: 'Somebody is standing there.',
+  shuts: 'That would shut the way to something, or somebody in.',
+  many: 'There is enough in this room already.',
+  sat: 'Somebody is sitting on it.',
 };
 
 export const metres = (length: number): string =>

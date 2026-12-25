@@ -345,3 +345,26 @@ export function pieceSeats(
 
 /** How the ids of all the seats of a piece begin. */
 export const seatsOfPiece = (id: string): string => `piece-${id}-`;
+
+/** The piece somebody stands beside, the nearest if there are several: by its edge, not its middle. */
+export function pieceNear(
+  rules: AquariumRules,
+  pieces: readonly PlacedPiece[],
+  { x, z }: { x: number; z: number },
+): { id: string; name: string } | undefined {
+  let best: { id: string; name: string } | undefined;
+  let nearest = 0.6;
+  for (const { id, kind: kindId, at } of pieces) {
+    const kind = kindOfPiece(rules, kindId);
+    if (!kind) continue;
+    const [cos, sin] = [COS[at.turn] ?? 1, SIN[at.turn] ?? 0];
+    const [dx, dz] = [x - at.x, z - at.z];
+    const across = Math.max(0, Math.abs(dx * cos - dz * sin) - kind.size[0] / 2);
+    const deep = Math.max(0, Math.abs(dx * sin + dz * cos) - kind.size[1] / 2);
+    const away = Math.sqrt(across * across + deep * deep);
+    if (away >= nearest) continue;
+    nearest = away;
+    best = { id, name: kind.name };
+  }
+  return best;
+}

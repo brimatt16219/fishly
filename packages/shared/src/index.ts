@@ -367,6 +367,7 @@ export {
   type PieceSpot,
   type PieceView,
   type PlacedPiece,
+  pieceNear,
   pieceRoom,
   pieceSeats,
   pieceTurn,

@@ -10,7 +10,12 @@ import {
   HALL_AT,
   type HallView,
   hallWalkMap,
+  kindOfPiece,
   openRooms,
+  type PieceView,
+  pieceRoom,
+  pieceSeats,
+  pieceTurn,
   roomAt,
   statueFish,
   type TankFish,
@@ -23,8 +28,11 @@ import { FishModel } from '../fish/FishModel';
 import { shineAt } from '../fish/variant';
 import { crestBanner } from '../guild/crestThings';
 import type { ModelLibrary, Placement } from '../models/ModelLibrary';
+import { paintTint } from '../models/tinted';
 import { Townsfolk } from '../scene/Townsfolk';
+import { setPlacedSeats } from '../social/Actor';
 import { decorModel } from './decorModel';
+import type { HeldPiece } from './Furnish';
 import type { IndoorFrame, Indoors } from './Indoors';
 import { BED, SIDES, type Side, tankScenery, tankSpots, wallPieces, wallShows } from './layout';
 import { gaitOf, Swimmer } from './swim';
@@ -40,6 +48,14 @@ const MADE_AT_ONCE = 3;
 const STATUE = { height: 0.62, length: 0.72 } as const;
 /** How high a tank's rim stands over its water. */
 const RIM = 0.14;
+
+/** The patch of floor under a piece that is being moved: how far past it that reaches, and its colours. */
+const PATCH = { past: 0.12, up: 0.062, fits: 0x58d08a, not: 0xe0584a } as const;
+
+const patchOf = (color: number): THREE.MeshBasicMaterial =>
+  new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.5, depthWrite: false });
+const patchFits = patchOf(PATCH.fits);
+const patchNot = patchOf(PATCH.not);
 
 const degrees = (turn: number): number => (turn * Math.PI) / 180;
 
@@ -62,7 +78,14 @@ interface Kept {
 }
 
 /** What stands in one room, as it was last built. */
+interface Hands {
+  hour: THREE.Object3D;
+  minute: THREE.Object3D;
+}
+
 interface BuiltRoom {
+  /** The hands of its clocks. */
+  clocks: Hands[];
   room: HallRoom;
   group: THREE.Group;
   walls: { side: Side; group: THREE.Group }[];
@@ -71,6 +94,8 @@ interface BuiltRoom {
   spots: THREE.Vector3[];
 }
 
+/** How far over the floor a rug lies, and each one a little over the last, so that none flickers. */
+const RUG = 0.004;
 /** Where a guild's banners hang along the back wall, from its middle, and how high their feet are. */
 const BANNERS = [-1.9, 1.9];
 const BANNER_FOOT = 1.9;
@@ -91,6 +116,10 @@ export class HallScene implements Indoors {
   private stale = true;
   private readonly fish = new Map<string, Kept>();
   private keeper: Townsfolk | undefined;
+  /** The piece in the player's hand, as it is drawn. */
+  private held:
+    | { shown: HeldPiece; group: THREE.Group; shapes: THREE.BufferGeometry[] }
+    | undefined;
 
   constructor(
     private readonly rules: AquariumRules,
@@ -138,15 +167,51 @@ export class HallScene implements Indoors {
     const was = this.shown;
     this.shown = view;
     this.stale = true;
+    setPlacedSeats(pieceSeats(this.rules, view?.pieces ?? [], HALL_AT));
     if (!view) {
       this.clear();
       return;
     }
     this.prepare();
     const ids = view.tanks.map(({ id }) => id);
-    if (was?.key !== view.key || was.tanks.length !== ids.length) {
-      this.walk = hallWalkMap(this.rules, ids);
+    const stands = (hall: HallView): string => JSON.stringify([hall.key, hall.pieces]);
+    if (!was || was.tanks.length !== ids.length || stands(was) !== stands(view)) {
+      this.walk = hallWalkMap(this.rules, ids, view.pieces);
     }
+  }
+
+  /** Shows a piece as the player moves it, in place of where it stands, or nothing any more. */
+  hold(piece: HeldPiece | undefined): void {
+    const { held } = this;
+    if (held?.shown.id !== piece?.id) this.stale = true;
+    if (held) {
+      this.group.remove(held.group);
+      for (const shape of held.shapes) shape.dispose();
+      this.held = undefined;
+    }
+    if (!piece || !this.models.holds(HALL_PACK)) return;
+    const { kind, at, paint, fits } = piece;
+    const group = new THREE.Group();
+    const model = this.models.spawn(`piece-${kind.id}`);
+    const tint = this.rules.pieces.paints[paint]?.color;
+    const shapes = paintTint(model, tint === undefined ? {} : { tint });
+    const [across, deep] = kind.size;
+    const plane = new THREE.PlaneGeometry(across + PATCH.past * 2, deep + PATCH.past * 2);
+    const patch = new THREE.Mesh(plane.rotateX(-Math.PI / 2), fits ? patchFits : patchNot);
+    patch.position.y = PATCH.up;
+    shapes.push(plane);
+    group.add(model, patch);
+    group.position.set(at.x, 0, at.z);
+    group.rotation.y = pieceTurn(at.turn);
+    this.group.add(group);
+    this.held = { shown: piece, group, shapes };
+  }
+
+  /** The furniture of a room, but for what is in the player's hand. */
+  private piecesIn(room: HallRoom): PieceView[] {
+    return (this.shown?.pieces ?? []).filter(
+      ({ id, at }) => pieceRoom(this.rules, at)?.id === room.id && id !== this.held?.shown.id,
+    );
   }
 
   /** Whether someone at a spot can be seen by a player in this hall: in the same hall, and the same room. */
@@ -171,6 +236,10 @@ export class HallScene implements Indoors {
     if (!room) return;
     if (this.stale || room.id !== this.built?.room.id) this.build(room);
     runTanks(at.seconds);
+    for (const { hour, minute } of this.built?.clocks ?? []) {
+      hour.rotation.z = -(at.hour / 12) * 2 * Math.PI;
+      minute.rotation.z = -(at.hour % 1) * 2 * Math.PI;
+    }
     for (const { side, group } of this.built?.walls ?? []) group.visible = wallShows(side, at.yaw);
     this.stock(room);
     this.swim(at.delta, at.seconds);
@@ -218,6 +287,30 @@ export class HallScene implements Indoors {
     }
     const statues: FishModel[] = [];
     const group = new THREE.Group();
+    const clocks: Hands[] = [];
+    let rugs = 0;
+    for (const { kind: id, paint, at } of this.piecesIn(room)) {
+      const kind = kindOfPiece(rules, id);
+      if (!kind || !at) continue;
+      const tint = rules.pieces.paints[paint]?.color;
+      const turn = pieceTurn(at.turn);
+      const y = kind.flat ? RUG * ++rugs : 0;
+      things.push({
+        model: `piece-${id}`,
+        x: at.x,
+        y,
+        z: at.z,
+        turn,
+        ...(tint !== undefined && { tint }),
+      });
+      if (kind.clock) {
+        const { hands, face } = this.clockHands(kind.clock);
+        face.position.set(at.x, 0, at.z);
+        face.rotation.y = turn;
+        group.add(face);
+        clocks.push(hands);
+      }
+    }
     for (const { tank, view } of tanks) {
       const bed = tank.stand + BED;
       things.push({ model: `tank-${tank.frame}`, x: tank.x, y: 0, z: tank.z });
@@ -277,7 +370,25 @@ export class HallScene implements Indoors {
     });
     this.group.add(group);
     const spots = lights.map((spot) => spot.add(this.group.position));
-    this.built = { room, group, walls, statues, spots };
+    this.built = { room, group, walls, statues, spots, clocks };
+  }
+
+  /** The two hands of a clock, before its face. */
+  private clockHands({ y, z, long }: { y: number; z: number; long: number }): {
+    hands: Hands;
+    face: THREE.Group;
+  } {
+    const face = new THREE.Group();
+    const [hour, minute] = [0.62, 0.95].map((share, i) => {
+      const hand = this.models.spawn('piece-clock-hand');
+      const size = long * share;
+      hand.scale.set(size * (i ? 0.9 : 1.6), size, size);
+      hand.position.set(0, y, z + 0.02 + i * 0.012);
+      face.add(hand);
+      return hand;
+    });
+    if (!hour || !minute) throw new Error('A clock has two hands');
+    return { hands: { hour, minute }, face };
   }
 
   /** A fish in gold over its plinth. */

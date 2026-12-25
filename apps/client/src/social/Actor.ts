@@ -9,11 +9,26 @@ const SEATS: ReadonlyMap<string, SeatSpot> = new Map(
   ),
 );
 
+/** The seats of the furniture in the hall the player is in, by their ids. */
+let placed: ReadonlyMap<string, SeatSpot> = new Map();
+/** Those who sit on one that this page has not heard of yet. */
+const waiting = new Set<Actor>();
+
+/** Says where the seats of the furniture are, whenever the hall changes. */
+export function setPlacedSeats(seats: readonly SeatSpot[]): void {
+  placed = new Map(seats.map((seat) => [seat.id, seat]));
+  const all = [...waiting];
+  waiting.clear();
+  for (const actor of all) actor.sitAgain();
+}
+
 const SIT = 'sit';
 
 /** The seat in a pose as the room gives it, if it is one of sitting on a seat. */
 export const seatIn = (pose: string): SeatSpot | undefined =>
-  pose.startsWith(`${SIT}:`) ? SEATS.get(pose.slice(SIT.length + 1)) : undefined;
+  pose.startsWith(`${SIT}:`)
+    ? (SEATS.get(pose.slice(SIT.length + 1)) ?? placed.get(pose.slice(SIT.length + 1)))
+    : undefined;
 
 /** Makes a character do what the room says its player does. */
 export class Actor {
@@ -33,6 +48,8 @@ export class Actor {
     this.pose = pose;
     this.poses = poses;
     const seat = seatIn(pose);
+    if (!seat && pose.startsWith(`${SIT}:`)) waiting.add(this);
+    else waiting.delete(this);
     const id = seat || pose === SIT ? SIT : pose;
     if (id === '') this.character.act(undefined);
     else if (id === SIT || !first) {
@@ -40,5 +57,11 @@ export class Actor {
       return first ? undefined : id;
     }
     return undefined;
+  }
+
+  /** Sits down after all, now that the seat may be known. */
+  sitAgain(): void {
+    const seat = seatIn(this.pose);
+    if (seat) this.character.act(SIT, seat);
   }
 }

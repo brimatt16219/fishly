@@ -661,6 +661,13 @@ export class OtherPlayers {
     this.ownAt = position;
   }
 
+  /** Where everybody is who can be seen now. */
+  standing(): THREE.Vector3[] {
+    return [...this.others.values()].flatMap(({ character }) =>
+      character.root.visible ? [character.root.position] : [],
+    );
+  }
+
   /** Shows what someone said over their head: another player, or this one when `own`. */
   say(id: string, text: string, own: boolean): void {
     const bubble = { text, until: this.now + BUBBLE_SECONDS };

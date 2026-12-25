@@ -27,6 +27,7 @@ import { NotePanel } from '../desk/NotePanel';
 import { WordPanel } from '../desk/WordPanel';
 import { SMALL } from '../fish/FishPortraits';
 import { KilnPanel } from '../glasswrack/KilnPanel';
+import { Furnish } from '../hall/Furnish';
 import { CrewPanel } from '../lashings/CrewPanel';
 import { HagglePanel } from '../lashings/HagglePanel';
 import { PasswordPanel } from '../market/PasswordPanel';
@@ -255,9 +256,27 @@ export function makeWindows(player: MadeUp): Opening[] {
       book: () => book,
       deeds,
       decor: () => oval(28, 28),
+      piece: () => oval(28, 28),
+      room: () => AQUARIUM.rooms[0]?.id,
+      furnish: nothing,
     }),
   );
   hallPanel.update(player.hall);
+  const furnish = add(
+    new Furnish(
+      {
+        rules: AQUARIUM,
+        request: nothing,
+        player: () => ({ x: 3, z: 1, facing: 0 }),
+        people: () => [],
+        floorAt: () => undefined,
+        axes: () => ({ up: { x: 0, z: -1 }, right: { x: 1, z: 0 } }),
+        show: nothing,
+      },
+      document.createElement('canvas'),
+    ),
+  );
+  furnish.update(player.hall);
   const guildHall = add(
     new GuildHallPanel({
       rules: AQUARIUM,
@@ -621,6 +640,8 @@ export function makeWindows(player: MadeUp): Opening[] {
       preview: nothing,
       turn: nothing,
       submit: () => Promise.resolve(undefined),
+      buy: () => Promise.resolve(undefined),
+      coins: () => bag.coins,
     }),
   );
   const settings = add(
@@ -663,6 +684,11 @@ export function makeWindows(player: MadeUp): Opening[] {
     { name: 'jobs', open: () => post.jobs.open('frostspire-reach') },
     { name: 'tank', open: () => hallPanel.openTank(player.hall.tanks[0]?.id ?? '') },
     { name: 'keeper', open: () => hallPanel.openKeeper() },
+    { name: 'keeper-furniture', open: () => hallPanel.openKeeper('furniture') },
+    {
+      name: 'furnish',
+      open: () => furnish.open((player.hall.pieces[0] ?? player.hall.stored?.[0])?.id ?? ''),
+    },
     { name: 'guild-tank', open: () => guildHall.openTank(player.hall.tanks[0]?.id ?? '') },
     { name: 'guild-desk', open: () => guildHall.openDesk() },
     {
@@ -752,6 +778,18 @@ export function makeWindows(player: MadeUp): Opening[] {
           remake: false,
           progress: () => ({ have: 0, need: 9 }),
         }),
+    },
+    {
+      name: 'wardrobe-ware',
+      open: () =>
+        looks.open(
+          'wardrobe',
+          { ...LOOKS.starting, costume: 'lighthouse', over: 'fishidea', lamp: 'glowjar' },
+          {
+            remake: false,
+            progress: () => ({ have: 0, need: 9 }),
+          },
+        ),
     },
     { name: 'settings', open: () => settings.open() },
     {
