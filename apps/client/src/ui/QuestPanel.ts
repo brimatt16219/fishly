@@ -235,7 +235,6 @@ export class QuestPanel extends ListPanel {
       ...((this.tab === 'jobs' ||
         this.tab === 'underWay' ||
         this.tab === 'places' ||
-        this.tab === 'eight' ||
         this.tab === 'week') && {
         sides: 1 as const,
       }),
