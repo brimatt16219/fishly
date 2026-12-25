@@ -201,9 +201,10 @@ export function gearOf(worn: Worn, at: Moment): Gear {
     MOST_GEAR.second,
     sum(all, (gives) => gives.second),
   );
+  const tows = all.flatMap(({ tow }) => (tow?.weather.includes(at.sky.id) ? [tow] : []));
   const nap = Math.min(
     MOST_GEAR.nap,
-    sum(all, (gives) => gives.nap),
+    sum(all, (gives) => gives.nap) + tows.reduce((all, { seconds }) => all + seconds, 0),
   );
   const hearts = all.find((gives) => gives.hearts)?.hearts;
   const beat = all.find((gives) => gives.beat)?.beat;
@@ -285,6 +286,7 @@ export function gearOf(worn: Worn, at: Moment): Gear {
       start: Math.min(
         MOST_GEAR.start,
         sum(all, ({ reel }) => reel?.start) +
+          tows.reduce((all, { start }) => all + start, 0) +
           sum(all, ({ falls }) => falls && falls.start * Math.min(falls.most, kept?.falls ?? 0)),
       ),
       drain: times(all, ({ reel }) => reel?.drain),

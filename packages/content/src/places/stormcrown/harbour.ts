@@ -1,4 +1,7 @@
+import { INN_BLOCKING, innThings } from '../../maps/innThings.ts';
+import { POST_BLOCKING, postThings } from '../../maps/postThings.ts';
 import type { PlacePart } from '../types.ts';
+import { GREAT_JAR, postsOn } from './jarSpots.ts';
 import {
   barrier,
   bridge,
@@ -25,6 +28,14 @@ const BRINK = 148;
 /** The bell on the wall, where the rim is highest over the outer sea. */
 export const WAVE_BELL = { x: -6, y: Y, z: 185.4 } as const;
 
+/** Tall forks of copper along the wall. They catch lightning if somebody holds one up. */
+export const STORM_FORKS = [
+  [-32, 179.4],
+  [-15, 184.6],
+  [2, 185.6],
+  [15.4, 184],
+] as const;
+
 const LAMPS: readonly Row[] = [
   ['storm-house', -31, Y, 125, 30, 0],
   ['storm-house', -30.4, Y, 137, 60, 1],
@@ -48,6 +59,14 @@ const LAMPS: readonly Row[] = [
 
 const THINGS: readonly Row[] = [
   ['wave-bell', WAVE_BELL.x, Y, WAVE_BELL.z, 0],
+  ...STORM_FORKS.map(([x, z]): Row => ['storm-fork', x, Y, z, 0]),
+  ...postThings('stormcrown-isles'),
+  ...innThings('stormcrown-isles'),
+  // The door that has no house any more, and the one under the breakwater.
+  ['storm-door', -35.2, Y, 104.4, 30],
+  ['wave-door', -42.6, LOW, 158.4, 143],
+  ['great-jar', GREAT_JAR.x, GREAT_JAR.y, GREAT_JAR.z, 0],
+  ...postsOn('wall'),
   // The buyer's scales, and what the tailor has hung out.
   ['stall-awning', 6.8, Y, 138.2, 0, 0, 1, 0, 'mustard'],
   ['stall-shelves', 27.4, Y, 130.4, -30, 0, 1, 0, 'mustard'],
@@ -164,5 +183,5 @@ export const HARBOUR: PlacePart = {
     { effect: 'chainsPull', x: -8, z: 128, every: { least: 9, most: 22 }, size: 1 },
     { effect: 'chainsPull', x: 26, z: 136, every: { least: 12, most: 26 }, size: 1 },
   ],
-  blocking: STORM_BLOCKING,
+  blocking: { ...STORM_BLOCKING, ...POST_BLOCKING, ...INN_BLOCKING },
 };

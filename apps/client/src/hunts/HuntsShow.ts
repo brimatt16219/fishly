@@ -16,7 +16,7 @@ import {
 } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import type { HuntSound } from '../audio/huntRecipes';
-import { BossLine } from '../boss/BossLine';
+import { BossLine, type LinePicture } from '../boss/BossLine';
 import type { SeaMark } from '../ui/SeaMarks';
 import { Bailiff } from './Bailiff';
 import type { Beast, BeastWorld, Sighted } from './beast';
@@ -27,6 +27,7 @@ import { type AtHand, hasRuleWork, pipsOf, ruleWords, workedWords } from './hunt
 import { LongDrink } from './LongDrink';
 import { LongLantern } from './LongLantern';
 import { Slowburn } from './Slowburn';
+import { StrayPoint } from './StrayPoint';
 import type { HuntView } from './view';
 import { WalkingLight } from './WalkingLight';
 import { Yawnshell } from './Yawnshell';
@@ -41,6 +42,7 @@ const BEASTS: Readonly<Record<string, new (world: BeastWorld) => Beast>> = {
   slowburn: Slowburn,
   'long-drink': LongDrink,
   'walking-light': WalkingLight,
+  'stray-point': StrayPoint,
 };
 /** Whether a hunt can be drawn, for the tests: every one must be. */
 export const hasBeast = (id: string): boolean => Object.hasOwn(BEASTS, id);
@@ -420,6 +422,7 @@ export class HuntsShow {
         this.line.receive(message, this.now);
         break;
       case 'snapped':
+        this.tellStruck();
         this.line.receive({ type: 'struck', to: message.to, by: 'snap', flames: 1 }, this.now);
         break;
       case 'refused':
@@ -446,6 +449,29 @@ export class HuntsShow {
         this.sightingsAt = this.now;
         break;
     }
+  }
+
+  /** A bolt has just come down: why the line is off. */
+  private tellStruck(): void {
+    const near = this.nearest();
+    if (near?.hunt.thing.kind !== 'strikes') return;
+    const { mood, moodAt } = near.visit;
+    if (mood !== 'pulls' || this.now - moodAt > 2) return;
+    this.hooks.say('Your line was taut as it struck. Let go when the lights meet!', 4);
+  }
+
+  /** The player's bar. As lightning comes, two lights run in along its frame, as with a beat. */
+  private picture(near: ReturnType<HuntsShow['nearest']>): LinePicture | undefined {
+    const picture = this.line.picture();
+    if (!picture || near?.hunt.thing.kind !== 'strikes' || near.visit.mood !== 'hums') {
+      return picture;
+    }
+    const rate = HUNTS.line.stepsPerSecond;
+    const begun = picture.step - Math.round((this.now - near.visit.moodAt) * rate);
+    // A little before it, for the way that a hand and the news of it take.
+    const from = begun + Math.round((near.hunt.thing.warns - 0.45) * rate);
+    const beat = { kind: 'beat' as const, shown: begun, from, until: from + rate, low: 0, high: 0 };
+    return { ...picture, attacks: [...picture.attacks, beat] };
   }
 
   private worked(good: boolean, count: number): void {
@@ -658,7 +684,7 @@ export class HuntsShow {
   private lay(frame: HuntFrame, near: ReturnType<HuntsShow['nearest']>): void {
     const { hud } = this;
     const kind = near?.hunt.thing.kind ?? 'yawn';
-    hud.showLine(frame.covered ? undefined : this.line.picture(), kind, performance.now() / 1000);
+    hud.showLine(frame.covered ? undefined : this.picture(near), kind, performance.now() / 1000);
     const isOver = near?.visit.mood === 'lands' || near?.visit.mood === 'leaves';
     const sees = near && near.away < SHOWS_WITHIN && frame.isOut && !frame.covered && !isOver;
     if (!sees) {

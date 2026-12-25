@@ -163,6 +163,8 @@ export const ROOM = {
   boss: 'boss',
   /** The same for Orrowen, so that a player who has been in two fights hears each by itself. */
   hart: 'hart',
+  /** And for the Weatherback. */
+  ray: 'ray',
   /** Browser to room: a HuntRequest. Room to browser: a HuntMessage. */
   hunt: 'hunt',
   /** Browser to room: a BagRequest. Room to browser: a BagMessage. */
@@ -254,6 +256,10 @@ export const ROOM = {
   pour: 'pour',
   /** Browser to room: a StormRequest, on the Stormcrown Isles. Room to browser: a StormMessage. */
   storm: 'storm',
+  /** The round of the crown of Stormcrown, by boat. */
+  ring: 'ring',
+  /** The copper forks round the Stormcrown Isles, and the great jar. */
+  jar: 'jar',
   /** Browser to room: a TempleRequest, in one of the rooms of the temple of Swelter. Room to browser: a TempleMessage. */
   temple: 'temple',
   /** Room to browser: a PassersMessage, of the fish that swim by near the player. */
@@ -301,6 +307,10 @@ export interface ClockChange extends TowChoice, PlaceChoice {
   boss?: number | 'call' | 'rise' | 'break' | 'sleep';
   /** The same for Orrowen under the Rime Lake. */
   hart?: number | 'call' | 'rise' | 'break' | 'sleep';
+  /** And for the Weatherback off the Stormcrown Isles. */
+  ray?: number | 'call' | 'rise' | 'break' | 'sleep';
+  /** Lends this player a boat out at sea, at its helm, or puts them aboard somebody else's by their name. */
+  afloat?: { boat?: string; x: number; z: number; facing?: number } | { with: string };
   /** Stands this player at a spot, on their feet. */
   at?: { x: number; z: number };
   /** Walks the Dawdler on to where its round comes nearest this player, or puts them on it. */

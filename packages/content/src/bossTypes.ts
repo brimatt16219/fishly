@@ -17,8 +17,20 @@ import type { AreaId, Behaviour, Corner } from './types.ts';
  *   has leant on it long enough to break it.
  * - beat: the whole track lights up for a moment, and whoever holds the button
  *   down just then loses grip.
+ * - gust: it blows the bar towards one end for as long as it lasts.
+ * - charge: a wide patch that fills up, and a bar still over it as it goes off
+ *   loses grip.
  */
-export const LINE_ATTACKS = ['whirl', 'beam', 'hands', 'rime', 'tine', 'beat'] as const;
+export const LINE_ATTACKS = [
+  'whirl',
+  'beam',
+  'hands',
+  'rime',
+  'tine',
+  'beat',
+  'gust',
+  'charge',
+] as const;
 export type LineAttackKind = (typeof LINE_ATTACKS)[number];
 
 /**
@@ -36,12 +48,22 @@ export type LineAttackKind = (typeof LINE_ATTACKS)[number];
  *
  * - burst: a great round, where it comes up itself.
  * - plate: a whole plate of the floor, which then goes under.
+ *
+ * At sea they strike boats, and a circle whoever stands on the wall:
+ *
+ * - bolt: a round on the water that lightning comes down on.
+ * - point: a round that a towed boat would be drawn over, where a splinter of
+ *   the crown comes up.
+ * - foam: a wave across all of the water. It knocks over whatever does not have
+ *   its bow into it.
  */
 export const RING_MARKS = ['circle', 'lane', 'lunge', 'band', 'grasp', 'tail'] as const;
 export const ICE_MARKS = ['circle', 'burst', 'lane', 'lunge', 'plate'] as const;
+export const SEA_MARKS = ['circle', 'bolt', 'point', 'foam'] as const;
 export type RingMark = (typeof RING_MARKS)[number];
 export type IceMark = (typeof ICE_MARKS)[number];
-export type MarkKind = RingMark | IceMark;
+export type SeaMark = (typeof SEA_MARKS)[number];
+export type MarkKind = RingMark | IceMark | SeaMark;
 
 /** The reel bar of a boss fight. The page moves it by these the moment the player presses. */
 export interface BossLineRules {
@@ -72,6 +94,9 @@ export interface BossLineRules {
   tine?: { leanSeconds: number };
   /** Grip lost by whoever holds on through a beat. */
   beat?: { cost: number };
+  /** How hard a gust blows the bar along, beside `push`, and the grip a charge takes. */
+  gust?: { push: number };
+  charge?: { cost: number };
   /** Seconds after a line has snapped before the next can be thrown. */
   recastSeconds: number;
 }
@@ -222,7 +247,53 @@ export interface IceBoss extends BossBase {
   thaw: { under: number; most: number };
 }
 
-export type Boss = RingBoss | IceBoss;
+/**
+ * A boss that swims round and round on open water and tows whoever has a line
+ * on it. It is fought from boats, and from a wall that its way goes past.
+ */
+export interface SeaBoss extends BossBase {
+  ground: 'sea';
+  arena: {
+    /** The middle of its way, in the sea, and how high the water is. */
+    x: number;
+    z: number;
+    y: number;
+    /** Its way is an oval that reaches this far to either side of that, along x and along z. */
+    wide: number;
+    deep: number;
+    /** Metres round its way that still belong to the fight. */
+    round: number;
+    /** How far the flat water reaches that goes with it. */
+    calm: number;
+    /** The wall whoever has no boat fights from, how high it stands, and where one of them wakes. */
+    wall: readonly Corner[];
+    wallY: number;
+    wakes: readonly Corner[];
+    /** Metres from the middle within which all of it is told of. */
+    told: number;
+  };
+  marks: MarkSizes<SeaMark>;
+  /** How it tows. The middle part is what `towed` in packages/shared works by. */
+  tow: {
+    /** Metres from which a line thrown from a boat takes hold, and more than which one comes off. */
+    reach: number;
+    parts: number;
+    /** Where lines take hold, in metres from its middle, its nose at +z. More boats than these lie farther back. */
+    hooks: readonly { x: number; z: number }[];
+    swing: { line: number; lean: number; leans: number };
+    /** Metres a second: as it comes, waiting for whoever has no line on, with everybody on, and while it is loose. */
+    speeds: { comes: number; waits: number; tows: number; loose: number };
+    /** Seconds between two rows of splinters in its way. */
+    points: number;
+  };
+  /** How fast a wave goes, how far it comes from, and how far off it a bow may point: as it is, and with the bell rung in time. */
+  foam: { speed: number; span: number; within: number; rung: number };
+  /** On the wall: forks that catch a bolt if somebody holds them up in time, and the bell. */
+  forks: { at: readonly Corner[]; reach: number; each: number };
+  bell: { x: number; z: number; reach: number; before: number };
+}
+
+export type Boss = RingBoss | IceBoss | SeaBoss;
 
 // ---------------------------------------------------------------- secret
 
@@ -230,9 +301,12 @@ export type Boss = RingBoss | IceBoss;
 export const WAVES = ['wells', 'feet', 'fan', 'star', 'march', 'reach', 'grasp'] as const;
 /** The same for one under the ice: `iceGround.ts` in packages/shared lays them, in the order they are written here for each phase. */
 export const ICE_WAVES = ['stamp', 'grow', 'furrow', 'charge', 'floes', 'sweep'] as const;
+/** And for one at sea (`seaGround.ts`), in the order they are written here as well. */
+export const SEA_WAVES = ['bolts', 'walk', 'foam', 'twice'] as const;
 export type RingWave = (typeof WAVES)[number];
 export type IceWave = (typeof ICE_WAVES)[number];
-export type WaveKind = RingWave | IceWave;
+export type SeaWave = (typeof SEA_WAVES)[number];
+export type WaveKind = RingWave | IceWave | SeaWave;
 
 /** How one of its faces fights. */
 export interface BossPhaseSecret {
@@ -254,6 +328,8 @@ export interface BossPhaseSecret {
   loose?: true;
   /** What breaking one of its trees costs it, as a share of this phase. */
   tree?: number;
+  /** And what a bolt that somebody catches with a fork costs it. */
+  fork?: number;
 }
 
 export interface BossSecret {

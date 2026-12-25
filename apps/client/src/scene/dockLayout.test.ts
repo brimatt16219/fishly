@@ -97,6 +97,10 @@ describe('the places in the sea', () => {
         ...sometimes(place.id),
       ];
       expect(spots.length).toBeGreaterThan(5);
+      // A room whose file does not exist would stay dark for good.
+      for (const pack of [place.pack, place.alsoPack]) {
+        if (pack) expect(Object.keys(catalog.packs), place.id).toContain(pack);
+      }
       for (const spot of spots) {
         const group = models.get(spot.model)?.group ?? '';
         // What stands indoors may be of the island the room is under, too.

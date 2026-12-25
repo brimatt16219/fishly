@@ -55,7 +55,11 @@ const GONE = 'A tag that nobody can read any more';
 export function jobWords(job: Pick<Job, 'town' | 'tag' | 'about' | 'goal'>, at?: string): string {
   const tag = tagOf(JOBS, job);
   if (!tag) return GONE;
-  const words = tag.words.replace('{n}', number(job.goal)).replace('{x}', aboutWords(job));
+  const words = tag.words
+    .replace('{n}', number(job.goal))
+    .replace('{x}', aboutWords(job))
+    // A water called "In the Lee" is fished in, not from.
+    .replace('from the In the', 'in the');
   if (at === job.town || job.town === FAVOUR) return words;
   const town = townName(job.town);
   return words.replace(/ here\b/, ` at ${town}`).replace('of these waters', `of ${town}`);
@@ -111,6 +115,8 @@ export function lackWords(lack: JobLack): string {
       return 'For whoever has something warm on';
     case 'heatproof':
       return 'For whoever has a rod that lava does not burn';
+    case 'oilskins':
+      return 'For whoever has oilskins';
   }
 }
 

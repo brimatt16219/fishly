@@ -49,6 +49,8 @@ export function hasRuleWork(at: AtHand): boolean {
       if (rope === undefined || (mood !== 'pulls' && mood !== 'leans')) return false;
       return sinceWork > (taken.includes(rope) ? HAULED : 0.6);
     }
+    case 'strikes':
+      return mood === 'hums' && away <= thing.near && sinceWork > since;
     default:
       return false;
   }
@@ -81,6 +83,9 @@ export function ruleWords(at: AtHand, isLight: boolean, canWork: boolean): strin
       if (mood === 'leans') return 'It leans. The ropes hold.';
       return isLight ? 'The ropes hold.' : 'The ropes hold. Throw your line!';
     }
+    case 'strikes':
+      if (mood === 'hums') return canWork ? 'It hums. Hum along!' : 'It hums. Let go!';
+      return isLight ? '' : 'Throw your line, and let go when it hums.';
     default:
       return '';
   }
@@ -99,6 +104,8 @@ export function workedWords(
       return good ? undefined : 'This anvil has had its stroke. The other one!';
     case 'gulps':
       return count === 1 ? 'A larger mouthful goes down slower.' : undefined;
+    case 'strikes':
+      return count === 1 ? 'It holds still for you, a little.' : undefined;
     default:
       return undefined;
   }

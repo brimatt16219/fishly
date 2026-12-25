@@ -1,4 +1,5 @@
 import type { Favour } from './postTypes.ts';
+import { STORM_FAVOURS } from './stormJobs.ts';
 
 /**
  * Small things that people ask of somebody they know (task 5.118.1): three a day,
@@ -415,6 +416,7 @@ const LIST: readonly Asked[] = [
     ask: { by: 'catch', area: 'swelter', count: 3, waters: ['steeped-river'] },
     minutes: 2,
   },
+  ...STORM_FAVOURS,
 ];
 
 /** `who` is filled in from the townsfolk by whoever shows it. */

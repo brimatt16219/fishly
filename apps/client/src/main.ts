@@ -42,6 +42,7 @@ import {
   HOMES,
   ISLAND_PATHS,
   ISLES,
+  JAR,
   KITE,
   LAMP_ROUND,
   LEVELS,
@@ -135,6 +136,7 @@ import {
   huntDeeds,
   inside,
   insideOf,
+  isDry,
   isEarned,
   isIndoors,
   isNews,
@@ -203,6 +205,7 @@ import type { BossHooks } from './boss/BossShow';
 import { BossShows } from './boss/BossShows';
 import { FAWN_CARD_MS, HartShow } from './boss/HartShow';
 import { IthmereShow } from './boss/IthmereShow';
+import { RayShow } from './boss/RayShow';
 import { DreamShow } from './caldera/DreamShow';
 import { CALDERA_WATER, calderaPlace } from './caldera/look';
 import { callOut } from './calls/callOut';
@@ -363,7 +366,9 @@ import { smallPlace } from './smallPlaces/look';
 import { SmallPlaces } from './smallPlaces/SmallPlaces';
 import { Actor, seatIn } from './social/Actor';
 import { SocialSide } from './social/SocialSide';
+import { JarShow } from './stormcrown/JarShow';
 import { crownPlace } from './stormcrown/look';
+import { RingShow } from './stormcrown/RingShow';
 import { StormShow } from './stormcrown/StormShow';
 import { SWELTER_WATER, swelterPlace } from './swelter/look';
 import { SwelterShow } from './swelter/SwelterShow';
@@ -522,6 +527,7 @@ const BELL_PROBLEMS = {
 } as const;
 /** The last run through the Whistling Arches. */
 const ARCHES_RUN_STORE = 'fishly.arches.run';
+const RING_RUN_STORE = 'fishly.ring.run';
 /** The eighth chair at supper, in the sea. */
 const SUPPER_CHAIR: Place = { area: 'lanternquay', x: -291, z: -231.5, reach: 1.3 };
 /** The hour at which the old houses say good night to whoever has said it to them. */
@@ -1158,6 +1164,22 @@ async function start(): Promise<void> {
       })
     : undefined;
   if (arches) scene.add(arches.group);
+  /** The round of the crown of Stormcrown by boat, against Dilys Gust's letter. */
+  const ring = world
+    ? new RingShow({
+        models,
+        sparks,
+        play: (effect, options) => sound.play(effect, options),
+        say: (words, lasts) => say(words, lasts),
+        announce: (heading, title, lines) => banner.announce(heading, title, lines),
+        prepare: (thing) => pipeline.prepare(thing),
+        kept: {
+          read: () => readStored(RING_RUN_STORE),
+          write: (track) => writeStored(RING_RUN_STORE, track),
+        },
+      })
+    : undefined;
+  if (ring) scene.add(ring.group);
   const ARCHES_AT = SEA.places.find(({ id }) => id === ARCHES.place) ?? { x: 0, z: 0 };
   document.body.append(bellCount.element);
   if (fen && bank) scene.add(fen.group, fen.lamplight, bank.group);
@@ -1252,6 +1274,7 @@ async function start(): Promise<void> {
           ),
           ranks: crewSide.ranks,
           word: market?.knows === true,
+          wave: !bossShow?.ray.awake && isDry(STORM, sky.hour, WORLD_RULES.dayLengthSeconds / 24),
           rods: ownRods(),
         }),
         word: { ask: () => market?.ask() === true, said: () => market?.said() },
@@ -1418,6 +1441,17 @@ async function start(): Promise<void> {
       })
     : undefined;
   if (storm) isles?.group.add(storm.group);
+  /** The copper forks round the ring, and the great jar in the harbour. */
+  const jar = world
+    ? new JarShow(JAR, STORM.points, models, sparks, {
+        say: (words, lasts) => say(words, lasts),
+        playAt: (effect, x, z, size) =>
+          sound.playAt(effect, x, z, size === undefined ? {} : { size }),
+        ask: (request) => link.askJar(request),
+        prepare: (thing) => pipeline.prepare(thing),
+      })
+    : undefined;
+  if (jar) isles?.group.add(jar.group);
   if (frost) {
     isles?.group.add(frost.group);
     document.body.append(frost.meter);
@@ -1443,7 +1477,7 @@ async function start(): Promise<void> {
     face: (way) => rig.turnClearOf(way),
     hasLight: () => SEA.mists.every((mist) => hasLight(mist)),
   };
-  /** Ithmere and Orrowen, and the player's own line on either. The gallery has none. */
+  /** Ithmere, Orrowen and the Weatherback, and the player's own line on one of them. The gallery has none. */
   const bossShow =
     world && frost
       ? new BossShows(
@@ -1452,6 +1486,12 @@ async function start(): Promise<void> {
             { ...bossHooks, ask: (request) => link.askBoss(request, 'hart') },
             frost.ice.seenAt(),
           ),
+          new RayShow({
+            ...bossHooks,
+            ask: (request) => link.askBoss(request, 'ray'),
+            boats,
+            ownId: () => link.id,
+          }),
         )
       : undefined;
   if (bossShow) {
@@ -2306,6 +2346,7 @@ async function start(): Promise<void> {
         child !== splashes.mesh &&
         child !== aim.mesh &&
         child !== arches?.group &&
+        child !== ring?.group &&
         child !== playtest?.group &&
         child !== placeTest?.group &&
         child !== trapRing.mesh &&
@@ -2346,7 +2387,8 @@ async function start(): Promise<void> {
         (there, one) => one.keepOff(boat, there ?? at) ?? there,
         undefined,
       ),
-    drawn: (boat, at, steer, lasts, sea) => playtest?.sails(boat, at, steer, lasts, sea),
+    drawn: (boat, at, steer, lasts, sea) =>
+      playtest?.sails(boat, at, steer, lasts, sea) ?? bossShow?.ray.sails(boat, at, lasts, sea),
   });
   /** The rough tests of the tow and of a whirlpool. A page that players get has none of it. */
   const playtest =
@@ -3213,7 +3255,8 @@ async function start(): Promise<void> {
     },
     // On the round itself the lamps have an arrow of their own.
     lampAhead: () => (lampShow?.carries ? undefined : LAMP_ROUND.start),
-    stormSpot: (what, from) => storm?.spotFor(what, from),
+    ringStart: () => ring?.start(),
+    stormSpot: (what, from) => (what === 'fork' ? jar : storm)?.spotFor(from, what),
     rainsBack: () => temple?.back ?? [],
     sky: () => ({ time: timeOfDay(sky.hour), weather: weatherSeen() }),
     still: () => stillness,
@@ -5221,6 +5264,7 @@ async function start(): Promise<void> {
     quarterholm.left();
     bell.forget();
     arches?.left();
+    ring?.left();
     bossShow?.clear();
     hunts?.clear();
     questThings?.clear();
@@ -5309,6 +5353,7 @@ async function start(): Promise<void> {
         loop.stage === 'idle' &&
         character.action === 'free' &&
         !arches?.isRunning &&
+        !ring?.isRunning &&
         !social.card.isOpen &&
         !fade.classList.contains('dark') &&
         !panelIsOpen(),
@@ -5397,6 +5442,7 @@ async function start(): Promise<void> {
     frost: (message) => frost?.hear(message),
     pour: (message) => swelter?.jugs.hear(message),
     storm: (message) => storm?.hear(message),
+    jar: (message) => jar?.hear(message),
     temple: (message) => temple?.hear(message),
     hazard: (message) => hazardDesk.receive(message),
     year: (message) => quarterholm.hear(message),
@@ -5416,6 +5462,7 @@ async function start(): Promise<void> {
     lightGone: (id) => driftingLight.remove(id),
     finds: (message) => foundAtSea(message),
     course: (message) => arches?.hear(message),
+    ring: (message) => ring?.hear(message),
     swap: (message) => swapPanel.hear(message),
     market: (message) => market?.hear(message),
     door: (message) => insides?.hear(message),
@@ -5596,6 +5643,7 @@ async function start(): Promise<void> {
     },
     boss: (message) => bossShow?.hear('ithmere', message),
     hart: (message) => bossShow?.hear('hart', message),
+    ray: (message) => bossShow?.hear('ray', message),
     hunt: (message) => hunts?.receive(message),
     bell: (message) => {
       if (message.type === 'rung') bell.rung(message.ago, seconds);
@@ -6801,13 +6849,16 @@ async function start(): Promise<void> {
     const isTied = bossShow?.isHeld || hunts?.isHeld;
     let moved = 0;
     if (playtest) Object.assign(playtest.push, { x: move.x, z: move.z });
+    if (bossShow) Object.assign(bossShow.ray.push, { x: move.x, z: move.z });
     const tested = placeTest?.walk(delta, move, actionHeld || tapped);
     if (tested) {
       moved = tested.moved;
       facing = tested.facing;
       player.rotation.y = facing;
     } else if (crew.aboard) {
-      const free = wantsToMove && character.action === 'free' && !hop.going && !isTied;
+      // Behind the Weatherback the wheel answers with a line out.
+      const hands = bossShow?.ray.steers || (character.action === 'free' && !isTied);
+      const free = wantsToMove && hands && !hop.going;
       moved = crew.step(
         delta,
         free
@@ -7068,8 +7119,10 @@ async function start(): Promise<void> {
       hour: sky.hour,
       weather: weatherSeen(),
     });
+    // While the Weatherback is up, the storm over the Isles is out with it.
+    const isStilled = overhead.weather === 'storm' && (bossShow?.ray.stills ?? 0) > 0.5;
     weatherShow.show(
-      lookAs.weather ?? overhead.weather ?? weatherSeen(),
+      lookAs.weather ?? (isStilled ? 'clear' : overhead.weather) ?? weatherSeen(),
       seasonSeen(),
       roomWeather === undefined,
     );
@@ -7210,7 +7263,9 @@ async function start(): Promise<void> {
       inHall || !swelter
         ? undefined
         : swelterPlace(sky.hour, hereX, hereZ, swelter.wetAt(hereX, hereZ));
-    const stormPlace = inHall ? undefined : crownPlace(sky.hour, hereX, hereZ);
+    const stormPlace = inHall
+      ? undefined
+      : crownPlace(sky.hour, hereX, hereZ, bossShow?.ray.stills);
     const lashPlace = inHall
       ? undefined
       : lashingsPlace(sky.hour, player.position.x, player.position.z);
@@ -7309,11 +7364,13 @@ async function start(): Promise<void> {
       delta,
       seconds,
       hour: sky.hour,
-      weather: weatherSeen(),
+      // It lives on the Weatherback, and is out when that is.
+      weather: bossShow?.ray.awake ? 'clear' : weatherSeen(),
       player: player.position,
       isOut: island !== undefined && !inHall && !below,
       calm: settings.lessFlashing,
     });
+    jar?.update(seconds, player.position, island !== undefined && !inHall && !below);
     small?.update(
       seconds,
       player.position,
@@ -7490,6 +7547,7 @@ async function start(): Promise<void> {
     post.update(player.position);
     questThings?.update(drawnDelta, seconds, player.position, questLights);
     const sailed = crew.atHelm ? boats.of(link.id ?? '') : undefined;
+    ring?.update(seconds, player.position, sailed && { kind: sailed.boat.id, at: sailed.at });
     arches?.update(
       seconds,
       player.position,
@@ -7604,7 +7662,9 @@ async function start(): Promise<void> {
         : (ember.use(player.position.x, player.position.z) ??
           frost?.use(player.position.x, player.position.z, facing) ??
           swelter?.use(player.position.x, player.position.z) ??
+          bossShow?.ray.use(player.position.x, player.position.z) ??
           storm?.use(player.position.x, player.position.z) ??
+          jar?.use(player.position.x, player.position.z) ??
           temple?.use(player.position.x, player.position.z));
     }
     // While there is something to do for a great fish, that comes before a boat or a net.
@@ -7792,6 +7852,8 @@ async function start(): Promise<void> {
     // In a fight the camera stands between the player and what they fight.
     const upright = window.innerHeight > window.innerWidth;
     bossShow?.focus(rig.focus, upright && window.innerHeight < 700 ? 0.6 : 0.5);
+    bossShow?.ray.lead(rig.focus, rig, delta);
+    if (upright && !rig.isTurning) rig.turn(bossShow?.ray.turns(rig.yawAngle, delta) ?? 0);
     if (!bossShow?.isFighting) hunts?.focus(rig.focus, upright ? 0.55 : 0.3, delta);
     views.lead(rig.focus);
     if (playtest?.isOn) {
@@ -7856,11 +7918,15 @@ async function start(): Promise<void> {
     );
     if (bossShow) {
       bossShow.hook(bossHook);
-      bossShow.update(island?.boss, island?.hart, {
+      bossShow.update(island ?? {}, {
         now: frameNow,
         delta: drawnDelta,
         player: player.position,
         onFoot: island !== undefined && !crew.aboard && !inHall && !hop.going,
+        boat:
+          island && crew.aboard && !hop.going
+            ? { id: crew.aboard.ownerId, atHelm: crew.atHelm }
+            : undefined,
         holding: actionHeld,
         gateOpen: openWays(SEA_MAP.ways, {
           bell: false,
@@ -8030,6 +8096,7 @@ async function start(): Promise<void> {
     const running =
       (glass.on ? 'Turn the glass, or press to step back' : undefined) ??
       arches?.goal ??
+      ring?.goal ??
       lampShow?.goal ??
       bill?.goal ??
       cups?.goal ??
@@ -8084,6 +8151,7 @@ async function start(): Promise<void> {
     if (glass.on || homes?.seeks) pointed = false;
     guideBar.update(
       arches?.next ??
+        ring?.next ??
         playtest?.wayOut(guideTarget) ??
         (inFight || panelOpen || card.visible || glass.on
           ? undefined
@@ -8109,6 +8177,7 @@ async function start(): Promise<void> {
     const lookout =
       crew.aboard &&
       !beside &&
+      !inFight &&
       !(touch.visible && helmTip) &&
       !panelOpen &&
       !card.visible &&
@@ -8122,36 +8191,39 @@ async function start(): Promise<void> {
     seaMarks.update(
       playtest?.isOn
         ? playtest.ahead()
-        : lookout
-          ? [
-              ...(hunts?.marks(atX, atZ, true) ?? []),
-              ...placesAhead(
-                inUnheardMist(atX, atZ) ? NO_SEA : seaHeardOf,
-                atX,
-                atZ,
-                touch.visible ? 2 : 4,
-                questAt?.place ?? map?.place,
-              ),
-              ...(gulls ? [{ name: 'Gulls', ...gulls }] : []),
-              ...(dawdler
-                ? walkerAhead(
-                    dawdler.away(atX, atZ),
-                    dawdler.at,
-                    placesSeen.includes(DAWDLER.id),
-                    DAWDLER.people.some(({ id }) => id === questAt?.person),
-                  )
-                : []),
-              ...(raft
-                ? raftsAhead(
-                    raft.away(atX, atZ),
-                    raft.at,
-                    RAFTMARKET.people.some(({ id }) => id === questAt?.person),
-                  )
-                : []),
-            ]
-          : ashoreLooks
-            ? (hunts?.marks(atX, atZ, false) ?? [])
-            : [],
+        : inFight && !panelOpen && !card.visible && !bossShow?.ray.line.isOut
+          ? (bossShow?.ray.signs(atX, atZ) ?? [])
+          : lookout
+            ? [
+                ...(bossShow?.ray.signs(atX, atZ) ?? []),
+                ...(hunts?.marks(atX, atZ, true) ?? []),
+                ...placesAhead(
+                  inUnheardMist(atX, atZ) ? NO_SEA : seaHeardOf,
+                  atX,
+                  atZ,
+                  touch.visible ? 2 : 4,
+                  questAt?.place ?? map?.place,
+                ),
+                ...(gulls ? [{ name: 'Gulls', ...gulls }] : []),
+                ...(dawdler
+                  ? walkerAhead(
+                      dawdler.away(atX, atZ),
+                      dawdler.at,
+                      placesSeen.includes(DAWDLER.id),
+                      DAWDLER.people.some(({ id }) => id === questAt?.person),
+                    )
+                  : []),
+                ...(raft
+                  ? raftsAhead(
+                      raft.away(atX, atZ),
+                      raft.at,
+                      RAFTMARKET.people.some(({ id }) => id === questAt?.person),
+                    )
+                  : []),
+              ]
+            : ashoreLooks
+              ? (hunts?.marks(atX, atZ, false) ?? [])
+              : [],
       player.position,
       rig.camera,
       pipeline.canvas.getBoundingClientRect(),
@@ -8196,6 +8268,7 @@ async function start(): Promise<void> {
           ...(hunts?.lamps ?? []),
           ...(swelter?.lamps ?? []),
           ...(storm?.lamps ?? []),
+          ...(jar?.lamps ?? []),
           ...(small?.lamps ?? []),
         ];
         lightNearest({ ...lamps, spots }, rig.focus.x, rig.focus.z);

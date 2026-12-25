@@ -49,6 +49,8 @@ export interface BossFrame {
   facing: number;
   /** On their feet, and connected. */
   onFoot: boolean;
+  /** The boat they are aboard, by whose it is, and whether they are at its wheel. */
+  boat?: { id: string; atHelm: boolean } | undefined;
   /** Reel input is down. */
   holding: boolean;
   /** The gate lets the player by. */
@@ -158,6 +160,14 @@ export abstract class BossShow {
 
   /** Everything that moves: its body, its ground, and what comes down on the marks. Every frame. */
   protected abstract draw(frame: BossFrame, since: number): void;
+  /** Whether the player stands where it is fought. */
+  protected takesPart({ onFoot, player }: BossFrame): boolean {
+    return onFoot && isOnGround(this.boss, player);
+  }
+  /** What somebody has to be told at once, whatever else there is to say. */
+  protected get callsOut(): string {
+    return '';
+  }
   /** Where a line at it goes, in the sea. */
   abstract headAt(out: THREE.Vector3): THREE.Vector3;
   /** Whether a player here is told how full the meter is that wakes it, and in which words. */
@@ -362,7 +372,7 @@ export abstract class BossShow {
     this.calm = calm;
     const { x, z } = this.boss.arena;
     if (view) this.follow(view);
-    const within = frame.onFoot && isOnGround(this.boss, player);
+    const within = this.takesPart(frame);
     this.inside = within && this.mood !== 'asleep';
     this.passed = within && (this.passed || this.inside);
     const since = now - this.moodAt;
@@ -556,6 +566,7 @@ export abstract class BossShow {
 
   private words(says: boolean, since: number): string {
     if (this.down) return 'You lie still for a moment.';
+    if (this.callsOut) return this.callsOut;
     if (this.mood === 'entrance') return 'Get ready.';
     if (this.mood === 'shatter' && since > 2) return this.boss.phases[this.phase]?.says ?? '';
     if (this.mood !== 'line') return '';

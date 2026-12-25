@@ -178,6 +178,8 @@ export const IslandState = schema(
     boss: t.ref(BossState),
     /** And Orrowen, under the lake of Frostspire Reach. */
     hart: t.ref(BossState),
+    /** And the Weatherback, off the Stormcrown Isles. */
+    ray: t.ref(BossState),
     /** The great fish about now, or on their way. A new one always has a new id. */
     hunts: t.map(HuntState),
   },

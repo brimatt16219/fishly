@@ -18,6 +18,7 @@ import { PALETTE, type Paint } from '../models/palette';
 import { glows } from '../render/glow';
 import { ToonMaterial } from '../render/toon';
 import type { TrapUse } from '../traps/TrapDesk';
+import { boltShape } from './bolt';
 import { crownShare } from './look';
 
 export interface StormEvents {
@@ -112,40 +113,6 @@ const BRIGHT = [
   { share: 0.84, paint: 'crownGold' },
   { share: 0.5, paint: 'lampYellow' },
 ] as const satisfies readonly { share: number; paint: Paint }[];
-
-/** A jagged line from the cloud to the top of a tree, as flat pieces that are seen from any side. */
-function boltShape(): THREE.BufferGeometry {
-  const joints: [number, number][] = [
-    [0, 0],
-    [0.7, 3.2],
-    [-0.5, 5.6],
-    [0.5, 9.4],
-    [-0.8, 12.4],
-    [0.3, 17],
-    [-0.4, 24],
-  ];
-  const positions: number[] = [];
-  const quad = (a: [number, number], b: [number, number], wide: number, turned: boolean): void => {
-    // The other way round, so that from the way one mostly looks the two lie on one line.
-    const at = ([x, y]: [number, number], side: number): [number, number, number] =>
-      turned ? [0, y, -x - side * wide] : [x + side * wide, y, 0];
-    const [p, q, r, s] = [at(a, -1), at(a, 1), at(b, 1), at(b, -1)];
-    positions.push(...p, ...q, ...r, ...p, ...r, ...s);
-  };
-  for (const turned of [false, true]) {
-    joints.forEach((joint, i) => {
-      const next = joints[i + 1];
-      if (next) quad(joint, next, 0.16, turned);
-    });
-    // One fork, part of the way.
-    quad([-0.5, 5.6], [-2.2, 3.4], 0.1, turned);
-    quad([-2.2, 3.4], [-1.9, 1.8], 0.08, turned);
-  }
-  const shape = new THREE.BufferGeometry();
-  shape.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  shape.computeVertexNormals();
-  return shape;
-}
 
 /**
  * All that comes and goes on the Stormcrown Isles: the line of the seventh wave over
@@ -331,8 +298,8 @@ export class StormShow {
 
   /** Where what a quest asks for is to be done. */
   spotFor(
-    what: StormDeed,
     from: { x: number; z: number },
+    what: StormDeed,
   ): { x: number; z: number; reach: number } | undefined {
     const { bell, basins, reach, near, trees, splinters } = this.rules;
     if (what === 'toll') return bell;

@@ -48,6 +48,12 @@ export const GREAT_FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
     prefers: {},
     fight: { behaviours: ['diver'], tempo: 0.5, stamina: 0.5 },
   },
+  pretender: {
+    habitats: ['stray-point'],
+    share: 1,
+    prefers: {},
+    fight: { behaviours: ['sulker'], tempo: 0.5, stamina: 0.5 },
+  },
   'walking-light': {
     habitats: ['walking-light'],
     share: 1,

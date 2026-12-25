@@ -45,6 +45,20 @@ export const BOSS_EFFECTS = [
   'hartSaw',
   'hartBows',
   'hartSinks',
+  // The Weatherback's own: wind over a bottle, thunder, slate on slate, and a low song.
+  'rayCalled',
+  'rayRises',
+  'rayVoice',
+  'rayLoose',
+  'rayGrinds',
+  'rayTooth',
+  'rayCrackles',
+  'rayBolt',
+  'rayRoars',
+  'rayRings',
+  'rayTurns',
+  'rayFlies',
+  'raySinks',
 ] as const;
 export type BossEffect = (typeof BOSS_EFFECTS)[number];
 
@@ -124,7 +138,116 @@ export function bossRecipes(tone: Tone, hiss: Hiss): Record<BossEffect, Recipe> 
     return end;
   };
 
+  /** Its song: a slow slide between two notes with a second voice under it, as wind sings in a mast. */
+  const song = (kit: Kit, out: AudioNode, when: number, low: number, long: number): number => {
+    for (const [up, peak, late] of [
+      [1, 0.26, 0],
+      [1.5, 0.13, 0.15],
+      [2, 0.08, 0.3],
+    ] as const) {
+      const from = low * up;
+      const rises = { from, to: from * 1.34, glide: long * 0.45 };
+      tone(kit, out, when + late, { ...rises, peak, attack: 0.3, decay: long * 0.6 });
+      const falls = { from: from * 1.34, to: from * 0.9, glide: long * 0.5 };
+      const after = when + late + long * 0.5;
+      tone(kit, out, after, { ...falls, peak: peak * 0.8, attack: 0.2, decay: long * 0.6 });
+    }
+    return when + long * 1.4;
+  };
+  const wind = (kit: Kit, out: AudioNode, when: number, peak: number, long: number): number =>
+    hiss(kit, out, when, {
+      filter: 'bandpass',
+      from: 260,
+      to: 820,
+      glide: long * 0.7,
+      q: 1.1,
+      peak,
+      attack: long * 0.4,
+      decay: long * 0.6,
+    });
+  const thunder = (kit: Kit, out: AudioNode, when: number, peak: number, long: number): number => {
+    for (const [after, share] of [
+      [0, 1],
+      [0.22, 0.6],
+      [0.55, 0.45],
+    ] as const) {
+      const roll = { filter: 'lowpass', from: 420, to: 70 } as const;
+      hiss(kit, out, when + after, { ...roll, peak: peak * share, attack: 0.03, decay: long });
+    }
+    tone(kit, out, when, { from: 70, to: 30, peak: peak * 0.7, decay: long });
+    return when + 0.58 + long;
+  };
+
   return {
+    // The storm stops as if a door had been shut, and something sings under the sea.
+    rayCalled: (kit, out, when) => {
+      wind(kit, out, when, 0.3, 1.2);
+      return song(kit, out, when + 1.5, 98, 2.6);
+    },
+    rayRises: (kit, out, when) => {
+      water(kit, out, when + 1.4, 0.7, 2);
+      wind(kit, out, when, 0.3, 2.4);
+      return song(kit, out, when + 2.2, 82, 2.6);
+    },
+    rayVoice: (kit, out, when) => song(kit, out, when, 110, 1.4),
+    rayLoose: (kit, out, when) => {
+      const line = { wave: 'triangle', from: 520, to: 80, glide: 0.2 } as const;
+      tone(kit, out, when, { ...line, peak: 0.2, decay: 0.24 });
+      return wind(kit, out, when + 0.1, 0.4, 1);
+    },
+    // Stone on stone, from under the water.
+    rayGrinds: (kit, out, when) => {
+      const low = { wave: 'triangle', from: 52, to: 104, glide: 1.4 } as const;
+      tone(kit, out, when, { ...low, peak: 0.24, attack: 0.8, decay: 0.7 });
+      const rubs = { filter: 'bandpass', from: 320, to: 900, glide: 1.4, q: 2 } as const;
+      return hiss(kit, out, when, { ...rubs, peak: 0.2, attack: 1, decay: 0.4 });
+    },
+    rayTooth: (kit, out, when) => {
+      tone(kit, out, when, { from: 130, to: 40, peak: 0.44, decay: 0.4 });
+      glass(kit, out, when + 0.04, 784, 0.12);
+      return water(kit, out, when, 0.5, 0.8);
+    },
+    // It crackles quicker and quicker.
+    rayCrackles: (kit, out, when) => {
+      let end = when;
+      for (let i = 0; i < 9; i++) {
+        const after = 1.45 * (1 - (1 - i / 9) ** 1.5);
+        const spit = { filter: 'highpass', from: 2600 + (i % 3) * 500 } as const;
+        end = hiss(kit, out, when + after, { ...spit, peak: 0.1 + i * 0.022, decay: 0.04 });
+      }
+      return end;
+    },
+    rayBolt: (kit, out, when) => {
+      hiss(kit, out, when, { filter: 'highpass', from: 1800, peak: 0.5, decay: 0.07 });
+      return thunder(kit, out, when + 0.03, 0.5, 0.7);
+    },
+    rayRoars: (kit, out, when) => {
+      const comes = { filter: 'lowpass', from: 180, to: 900, glide: 2.6 } as const;
+      return hiss(kit, out, when, { ...comes, peak: 0.36, attack: 2.4, decay: 0.9 });
+    },
+    rayRings: (kit, out, when) => {
+      glass(kit, out, when, 392, 0.26);
+      return glass(kit, out, when + 0.02, 588, 0.14);
+    },
+    rayTurns: (kit, out, when) => {
+      thunder(kit, out, when, 0.6, 1.2);
+      return song(kit, out, when + 0.7, 104, 2);
+    },
+    // It is off, and the rain goes with it: the song climbs until it cannot be heard.
+    rayFlies: (kit, out, when) => {
+      thunder(kit, out, when, 0.4, 1);
+      song(kit, out, when + 0.6, 98, 2.2);
+      song(kit, out, when + 3, 147, 2.4);
+      let end = when;
+      [294, 392, 440, 587, 784, 880].forEach((pitch, i) => {
+        end = Math.max(end, glass(kit, out, when + 3.4 + i * 0.4, pitch, 0.1));
+      });
+      return end;
+    },
+    raySinks: (kit, out, when) => {
+      water(kit, out, when + 1, 0.6, 2.2);
+      return song(kit, out, when, 74, 2.8);
+    },
     hartCalled: (kit, out, when) => {
       cracks(kit, out, when, 0.3, 4);
       call(kit, out, when + 0.5, 87, 1.9);

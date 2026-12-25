@@ -1111,6 +1111,24 @@ export const TAB_PICTURES = {
     '.....yyyy.....',
   ],
 
+  // A ray from above under a cloud, with rain that goes up past it.
+  weatherback: [
+    'a....w..w....a',
+    '.....wwww.....',
+    'a..bbbbbbbb..a',
+    '..bbybbbbybb..',
+    '.bbbbbbbbbbbb.',
+    'bbbbggggggbbbb',
+    'bbbbggyyggbbbb',
+    'b.bbbggggbbb.b',
+    '...bbbbbbbb...',
+    'a....bbbb....a',
+    '......bb......',
+    'a......b.....a',
+    '......bb......',
+    '......a.......',
+  ],
+
   // ------------------------------------------------------- buttons with a picture only
   star: [
     '......yy......',

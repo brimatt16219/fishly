@@ -5,6 +5,7 @@ import type { LinePicture } from './BossLine';
 import type { BossFrame, BossShow } from './BossShow';
 import type { HartShow } from './HartShow';
 import type { IthmereShow } from './IthmereShow';
+import type { RayShow } from './RayShow';
 import type { BossView } from './view';
 
 /**
@@ -21,16 +22,18 @@ export class BossShows {
   constructor(
     readonly ithmere: IthmereShow,
     readonly hart: HartShow,
+    readonly ray: RayShow,
   ) {
-    this.all = [ithmere, hart];
+    this.all = [ithmere, hart, ray];
     this.group.name = 'bosses';
-    this.group.add(ithmere.group, hart.group);
+    this.group.add(ithmere.group, hart.group, ray.group);
   }
 
   /** What the sea has no reflection of. */
   get unmirrored(): THREE.Object3D[] {
-    const { ithmere, hart } = this;
-    return [ithmere.marks.group, ithmere.lair.group, hart.group];
+    const { ithmere, hart, ray } = this;
+    const flat = [ray.marks.group, ray.ray.light];
+    return [ithmere.marks.group, ithmere.lair.group, hart.group, ...flat];
   }
 
   private get fighting(): BossShow | undefined {
@@ -51,7 +54,7 @@ export class BossShows {
   }
   /** How far the picture is raised on a phone. */
   get raise(): number {
-    return this.ithmere.raise + this.hart.raise;
+    return this.ithmere.raise + this.hart.raise + this.ray.raise;
   }
 
   press(): void {
@@ -85,16 +88,21 @@ export class BossShows {
     return this.hart.tint(look);
   }
 
-  hear(which: 'ithmere' | 'hart', message: BossMessage): void {
+  hear(which: 'ithmere' | 'hart' | 'ray', message: BossMessage): void {
     if (message.type === 'records') this.records = message.records;
     this[which].receive(message);
   }
 
-  update(ithmere: BossView | undefined, hart: BossView | undefined, frame: BossFrame): void {
-    this.ithmere.update(ithmere, frame);
+  update(
+    { boss, hart, ray }: { boss?: BossView; hart?: BossView; ray?: BossView },
+    frame: BossFrame,
+  ): void {
+    this.ithmere.update(boss, frame);
     // Under the other's meter, if both of them are on their way at once.
     const below = this.ithmere.hud.stir.hidden ? 0 : this.ithmere.hud.stir.offsetHeight + 4;
     this.hart.update(hart, { ...frame, under: frame.under + below });
+    const beside = this.hart.hud.stir.hidden ? 0 : this.hart.hud.stir.offsetHeight + 4;
+    this.ray.update(ray, { ...frame, under: frame.under + below + beside });
   }
 
   setScreen(width: number, pixel: number, ratio: number): void {

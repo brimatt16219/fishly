@@ -155,6 +155,7 @@ export interface QuestLogOptions {
   /** Where the lamplighter's round begins, unless it has. */
   lampAhead?: () => QuestTarget | undefined;
   /** Where something about the storm of the Stormcrown Isles is to be done just now. */
+  ringStart?: () => { x: number; z: number; reach: number } | undefined;
   stormSpot?: (
     what: StormDeed,
     from: { x: number; z: number },
@@ -637,6 +638,7 @@ export class QuestLog {
       case 'post':
         return { x: task.x, z: task.z, reach: task.reach };
       case 'sail': {
+        if (task.course === 'ring') return this.options.ringStart?.();
         // To the mouth of the course, on the side it is entered from.
         const [first] = ARCHES.course;
         const arch = first && ARCHES.arches[first.arch];

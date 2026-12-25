@@ -116,8 +116,14 @@ export {
   readBookRequest,
 } from './book.ts';
 export { BOT_SKILLS, BossBot, type BotSkill } from './boss/bot.ts';
-export { type BossEvent, BossFight, type BossFighter, type BossStage } from './boss/fight.ts';
-export { isOnGround } from './boss/ground.ts';
+export {
+  type BossEvent,
+  BossFight,
+  type BossFighter,
+  type BossStage,
+  type FightBoat,
+} from './boss/fight.ts';
+export { isOnGround, takesPart } from './boss/ground.ts';
 export {
   comesBy,
   emptyFloor,
@@ -168,6 +174,20 @@ export {
   bossDeeds,
   readBossRequest,
 } from './boss/messages.ts';
+export {
+  foamReaches,
+  lineOf,
+  offTheFoam,
+  onItsWay,
+  onSeaWall,
+  onSeaWater,
+  type SeaEvent,
+  type Swim,
+  seaAt,
+  speedAt,
+  swumBy,
+  towOf,
+} from './boss/seaWay.ts';
 export { Stir } from './boss/stir.ts';
 export { type CallMoment, callKindOf, pickCall } from './calls.ts';
 export * from './caps.ts';
@@ -463,6 +483,7 @@ export {
 export { anvilAt } from './hunt/things/crust.ts';
 export { untilRing } from './hunt/things/meetings.ts';
 export { ropeAt } from './hunt/things/ropes.ts';
+export { marksLeft } from './hunt/things/strikes.ts';
 export { type HuntMood, holdsLines } from './hunt/things/thing.ts';
 export { windowAt } from './hunt/things/windows.ts';
 export {
@@ -500,6 +521,7 @@ export {
   readIsleRequest,
   waterNow,
 } from './isles.ts';
+export * from './jar.ts';
 export * from './jobs.ts';
 export { blow, glassOf, heartOf, type KilnLoad, kilnPrice, shapeOf } from './kiln.ts';
 export {
@@ -740,6 +762,8 @@ export {
   xpToNext,
   xpToReach,
 } from './reward.ts';
+export * from './ring.ts';
+export * from './ringBot.ts';
 export {
   type Chill,
   chilled,

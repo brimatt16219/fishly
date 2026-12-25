@@ -2,6 +2,7 @@ import { emberjaw } from './caldera.ts';
 import { POST_SPOTS } from './maps/postThings.ts';
 import { onReach } from './places/frostspireReach/at.ts';
 import { inSea, QUAY } from './places/lashings/at.ts';
+import { onCrown } from './places/stormcrown/at.ts';
 import { onSwelter } from './places/swelter/at.ts';
 import type { PostSpot, Town, TownId } from './postTypes.ts';
 import { SEA } from './sea.ts';
@@ -34,6 +35,7 @@ const LIES: Readonly<Record<TownId, Lies>> = {
   'frostspire-reach': { at: onReach },
   lashings: { at: (x, z) => inSea(QUAY.at(x, z)), turn: QUAY.turn },
   swelter: { at: onSwelter },
+  'stormcrown-isles': { at: onCrown },
 };
 
 const REACH = { mailbox: 1.9, board: 2.2 } as const;
@@ -90,5 +92,11 @@ export const TOWNS: readonly Town[] = [
     area: 'swelter',
     says: 'The ink runs. If it reads oddly, that is the rain.',
     hour: { coins: 10_000, xp: 14_500 },
+  }),
+  town({
+    id: 'stormcrown-isles',
+    area: 'stormcrown-isles',
+    says: 'Nailed down. So is the nail.',
+    hour: { coins: 12_000, xp: 18_000 },
   }),
 ];

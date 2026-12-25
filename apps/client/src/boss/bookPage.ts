@@ -4,6 +4,12 @@ import { PALETTE } from '../ui/palette';
 import { paint } from '../ui/pixelArt';
 import { drawFaces } from './drawLine';
 import { drawFloors } from './hartArt';
+import { drawWeathers } from './rayArt';
+
+const PICTURES: Readonly<Record<string, typeof drawFaces>> = {
+  orrowen: drawFloors,
+  weatherback: drawWeathers,
+};
 
 /** What the book says of a great boss, line by line: before it is beaten, and after. `shards`: in the pouch. */
 export function bossLines(boss: Boss, record: BossRecord | undefined, shards = 0): string[] {
@@ -30,6 +36,7 @@ export function bossPicture(
 ): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
   canvas.setAttribute('aria-hidden', 'true');
-  paint(canvas, boss.id === 'orrowen' ? drawFloors(met) : drawFaces(met), PALETTE, pixel, ratio);
+  const draws = PICTURES[boss.id] ?? drawFaces;
+  paint(canvas, draws(met), PALETTE, pixel, ratio);
   return canvas;
 }

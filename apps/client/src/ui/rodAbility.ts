@@ -36,6 +36,7 @@ export type PipKind =
   | 'plate'
   | 'hammer'
   | 'drop'
+  | 'gust'
   | 'bell';
 export interface Pips {
   kind: PipKind;
@@ -59,6 +60,7 @@ const PIP_PICTURES: Record<PipKind, { rows: readonly string[]; lit: number }> = 
   cup: { rows: ['#...#', '#####', '#####', '.###.', '..#..'], lit: GOLD },
   plate: { rows: ['.....', '#####', '#####', '.###.', '.....'], lit: CREAM },
   hammer: { rows: ['#####', '#####', '..#..', '..#..', '..#..'], lit: ORANGE },
+  gust: { rows: ['.##..', '...#.', '####.', '.....', '###..'], lit: CREAM },
   drop: { rows: ['..#..', '..#..', '.###.', '#####', '.###.'], lit: BLUE },
   bell: { rows: ['..#..', '.###.', '.###.', '#####', '..#..'], lit: GOLD },
   leaf: { rows: ['...##', '.####', '.###.', '####.', '#....'], lit: GREEN },

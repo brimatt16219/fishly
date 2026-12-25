@@ -115,6 +115,7 @@ function checkAbility(
     sprouts,
     chill,
     cup,
+    tow,
   }: GearGives,
   content: Pick<Content, 'variants' | 'areas'>,
 ): void {
@@ -146,6 +147,11 @@ function checkAbility(
     for (const [stat, value] of Object.entries(chill.each)) {
       entry.range(`gives.chill.each.${stat}`, value * chill.most, 1, 100);
     }
+  }
+  if (tow) {
+    if (tow.weather.length === 0) entry.fail('gives.tow never says in which weather.');
+    entry.range('gives.tow.seconds', tow.seconds, 0.5, 3);
+    entry.range('gives.tow.start', tow.start, 0.02, 0.2);
   }
   if (lends && !lends.time && !lends.weather) entry.fail('gives.lends lends nothing.');
   if (sprouts) {
@@ -269,7 +275,9 @@ function checkStock({ parts, relics, stock, fish, areas }: Content, problems: st
       ({ area: at, from, junk }) =>
         at === area && from.by === 'area' && from.every <= stock.rare && !junk,
     );
-  for (const area of new Set(parts.map((part) => part.area))) {
+  // What only a boss leaves makes no area one where parts are found.
+  const found = parts.filter(({ from }) => from.by !== 'boss');
+  for (const area of new Set(found.map((part) => part.area))) {
     const { length } = plainOf(area);
     if (length < 2) list.fail(`${area} has ${length} plain parts and needs two, for prizes.`);
   }

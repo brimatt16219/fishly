@@ -129,6 +129,7 @@ const LATER_PACKS = [
   'grotto',
   'ithmere',
   'orrowen',
+  'weatherback',
   'hunts',
   'weather-gear',
   'pets',

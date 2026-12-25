@@ -23,7 +23,8 @@ export interface LineAttack {
   until: number;
   /**
    * The stretch of the track it takes, in thousandths. For hands, the stretch they leave
-   * free; for a tine both are the spot it stands on; for a beat, the whole track.
+   * free; for a tine both are the spot it stands on; for a beat, the whole track; for
+   * a gust the end that it blows from, and the one that it blows to.
    */
   low: number;
   high: number;
@@ -52,6 +53,9 @@ export interface LineSetup {
   slow?: number;
   lean?: number;
   beat?: number;
+  /** What a gust adds to the bar's speed at each step, and what a charge costs. */
+  gust?: number;
+  charge?: number;
 }
 
 export interface LineState {
@@ -82,6 +86,7 @@ export function lineSetup(
   movement: number,
 ): LineSetup {
   const { stepsPerSecond: rate, bar, grip, whirl, beam, hands, rime, tine, beat } = rules;
+  const { gust, charge } = rules;
   return {
     width: Math.min(bar.widest, Math.max(0.1, bar.width + control * bar.perControl)),
     movement,
@@ -102,6 +107,8 @@ export function lineSetup(
     ...(rime && { slow: rime.slow }),
     ...(tine && { lean: Math.round(tine.leanSeconds * rate) }),
     ...(beat && { beat: beat.cost }),
+    ...(gust && { gust: gust.push / (rate * rate) }),
+    ...(charge && { charge: charge.cost }),
   };
 }
 
@@ -168,17 +175,20 @@ export function stepLine(
   let turning = false;
   let topSpeed = setup.topSpeed;
   let tine: LineAttack | undefined;
+  let blows = 0;
   for (const attack of attacks) {
     if (line.step < attack.from || line.step >= attack.until) continue;
     const from = attack.low / TRACK;
     const to = attack.high / TRACK;
     if (attack.kind === 'whirl') {
       if (line.bar > from && line.bar < to) turning = true;
-    } else if (attack.kind === 'beam') {
+    } else if (attack.kind === 'gust') {
+      blows = to > from ? (setup.gust ?? 0) : -(setup.gust ?? 0);
+    } else if (attack.kind === 'beam' || attack.kind === 'charge') {
       const half = (setup.width * line.size) / 2;
       if (line.burnt !== attack.from && line.bar + half > from && line.bar - half < to) {
         line.burnt = attack.from;
-        line.grip -= setup.burn;
+        line.grip -= attack.kind === 'beam' ? setup.burn : (setup.charge ?? 0);
       }
     } else if (attack.kind === 'rime') {
       if (line.bar > from && line.bar < to) topSpeed *= setup.slow ?? 1;
@@ -206,7 +216,7 @@ export function stepLine(
     line.held--;
     line.speed = 0;
   } else {
-    let speed = line.speed + (holding ? setup.push : -setup.drift);
+    let speed = line.speed + (holding ? setup.push : -setup.drift) + blows;
     if (speed > topSpeed) speed = topSpeed;
     if (speed < -topSpeed) speed = -topSpeed;
     line.bar += speed;

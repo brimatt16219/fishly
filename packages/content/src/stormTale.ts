@@ -1,6 +1,7 @@
 import { onCrown } from './places/stormcrown/at.ts';
 import { BENCH, EYE } from './places/stormcrown/eye.ts';
 import { LEVEL } from './places/stormcrown/shape.ts';
+import { STORM_ERRAND_TITLES, STORM_ERRANDS } from './stormErrands.ts';
 import type { Quest, Title } from './types.ts';
 
 const { town: TOWN, one: ONE, three: THREE, five: TOP } = LEVEL;
@@ -390,6 +391,7 @@ export const STORM_QUESTS: readonly Quest[] = [
     ],
     prize: { coins: 9_000, xp: 14_000, rod: 'weatherwise-rod' },
   },
+  ...STORM_ERRANDS,
 ];
 
 /** The deed for the Crown Prong, which stands with the others in `deeds.ts`. */
@@ -446,4 +448,5 @@ export const STORM_TITLES: readonly Title[] = [
   { id: 'sat-with-it', name: 'Good Company', earn: { by: 'quest', quest: 'somebody-sat-here' } },
   { id: 'counted-to-seven', name: 'Counted to Seven', earn: { by: 'quest', quest: 'ringing-in' } },
   { id: 'stormproof', name: 'Stormproof', earn: { by: 'page', area: 'stormcrown-isles' } },
+  ...STORM_ERRAND_TITLES,
 ];

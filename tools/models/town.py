@@ -209,7 +209,27 @@ def bucket_bed(m):
     lamp(m, -0.5, 2.06, -0.5, "steamRoot", "lampPaper")
 
 
-BEDS = (riser_bed, dry_bed, molar_bed, lace_bed, hammock_bed, bucket_bed)
+def screwed_bed(m):
+    # Four great brass screws, a hood against the spray, and a strap for whoever does not object in time.
+    m.box(1.4, 0.1, 2.3).paint("stormSlateDark")
+    for x in (-0.52, 0.52):
+        for z in (-0.9, 0.9):
+            m.box(0.16, 0.86 if z < 0 else 0.7, 0.16).at(x, 0.1, z).paint("stormPlankDark")
+            m.cylinder(0.15, 0.1, 8).at(x * 1.16, 0.1, z * 1.12).paint("brass")
+            m.box(0.22, 0.04, 0.05).turn(x * 60).at(x * 1.16, 0.2, z * 1.12).paint("bronzeDark")
+    m.box(1.12, 0.14, 1.9).at(0, 0.44, 0).paint("stormPlank")
+    bedding(m, 0.58, cover="lampYellow", band="canvasRed")
+    m.box(1.2, 0.08, 0.16).at(0, 0.86, 0.36).paint("bootLeather")
+    m.box(0.2, 0.05, 0.22).at(0.2, 0.93, 0.36).paint("brass")
+    for x in (-0.66, 0.66):
+        m.box(0.12, 2.0, 0.12).at(x, 0.1, -1.0).paint("wetCopper")
+        m.box(0.12, 1.7, 0.12).at(x, 0.1, 0.1).paint("wetCopper")
+    for i in range(3):
+        m.box(1.6, 0.09, 0.56).tilt(x=-13).at(0, 2.06 - i * 0.12, -0.96 + i * 0.5).paint(("wetCopper", "copperGreen")[i % 2])
+    lamp(m, -0.44, 1.98, -0.5, "wetCopperDark", "lampYellow")
+
+
+BEDS = (riser_bed, dry_bed, molar_bed, lace_bed, hammock_bed, bucket_bed, screwed_bed)
 
 
 @model("inn-bed", GROUP, variants=len(BEDS))

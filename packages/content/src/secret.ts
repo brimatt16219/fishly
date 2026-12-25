@@ -42,6 +42,7 @@ import { HUNTS } from './hunts.ts';
 import { FISH } from './index.ts';
 import { INSIDES } from './insides/index.ts';
 import { ISLES } from './isles.ts';
+import { JAR } from './jar.ts';
 import { JOBS } from './jobs.ts';
 import { KITE } from './kitehook.ts';
 import { LAMP_ROUND } from './lamps.ts';
@@ -63,6 +64,7 @@ import { RAFTMARKET } from './raftmarket.ts';
 import { RARITIES } from './rarities.ts';
 import { BENCH, KEY_THINGS, RECIPES } from './recipes.ts';
 import { REEL_RULES } from './reel.ts';
+import { RING } from './ring.ts';
 import { RODS } from './rods.ts';
 import { ROUND } from './round.ts';
 import { SEA } from './sea.ts';
@@ -157,6 +159,7 @@ export type {
   BossSecret,
   IceWave,
   RingWave,
+  SeaWave,
   WaveKind,
 } from './bossTypes.ts';
 export type { HuntSecret } from './huntTypes.ts';
@@ -290,6 +293,8 @@ export const CONTENT: Content = {
   pour: POUR,
   temple: TEMPLE,
   storm: STORM,
+  jar: JAR,
+  ring: RING,
   breath: BREATH,
   frost: FROST,
   frostOdds: FROST_ODDS,

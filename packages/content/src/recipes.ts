@@ -6,6 +6,7 @@ import { GEAR_KEYS } from './hazards.ts';
 import { ORROWEN_RECIPES } from './orrowenGear.ts';
 import { onBoot } from './places/frostspireReach/at.ts';
 import { PLUMMET } from './places/lookout.ts';
+import { WEATHERBACK_RECIPES } from './weatherbackGear.ts';
 
 export const BENCH: BenchRules = {
   level: 10,
@@ -291,4 +292,5 @@ export const RECIPES: readonly Recipe[] = [
   ...(FEN_OPEN ? FEN_RECIPES : []),
   ...FROST_RECIPES,
   ...ORROWEN_RECIPES,
+  ...WEATHERBACK_RECIPES,
 ];

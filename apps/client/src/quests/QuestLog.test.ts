@@ -558,6 +558,8 @@ describe('where the followed quest leads', () => {
                 (task.by === 'gather' && task.parts.some((part) => part.task.by === 'show'))
               ? [fish('dock-sprat', { coat: 'mossback' }), fish(fromTheCaldera)]
               : [];
+        // Where the round of the crown begins, the page that shows it says.
+        if (task.by === 'sail' && task.course) return;
         // Fish are wherever they bite, for a hook or for the bird, and days go by everywhere.
         const anywhere = (one: { by: string }) => ['catch', 'dive', 'wait'].includes(one.by);
         const isSaid =

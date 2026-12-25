@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { ITHMERE, ORROWEN } from './bosses.ts';
+import { ITHMERE, ORROWEN, WEATHERBACK } from './bosses.ts';
 import { CONTENT, validate } from './secret.ts';
 
 const secret = CONTENT.bossSecrets.ithmere;
 if (!secret) throw new Error('Ithmere has no secret half');
 const withBoss = (change: Partial<typeof ITHMERE>) =>
-  validate({ ...CONTENT, bosses: [{ ...ITHMERE, ...change }, ORROWEN] });
+  validate({ ...CONTENT, bosses: [{ ...ITHMERE, ...change }, ORROWEN, WEATHERBACK] });
 
 describe('the great bosses', () => {
   it('are refused with a strike nobody can walk out of in time', () => {
@@ -26,6 +26,16 @@ describe('the great bosses', () => {
     );
     const { prizes } = ITHMERE;
     expect(withBoss({ prizes: { ...prizes, lost: prizes.won } })).toHaveLength(2);
+  });
+
+  it('are refused at sea with lightning that the slowest boat cannot leave, or no bow true enough', () => {
+    const withSea = (change: Partial<typeof WEATHERBACK>) =>
+      validate({ ...CONTENT, bosses: [ITHMERE, ORROWEN, { ...WEATHERBACK, ...change }] }).join();
+    const { marks, foam } = WEATHERBACK;
+    const bolt = { ...marks.bolt, size: 6 };
+    expect(withSea({})).toBe('');
+    expect(withSea({ marks: { ...marks, bolt } })).toContain('the slowest boat does not');
+    expect(withSea({ foam: { ...foam, within: 0.3 } })).toContain('too true a bow');
   });
 
   it('are refused when their two halves do not fit, or a line on them would always snap', () => {

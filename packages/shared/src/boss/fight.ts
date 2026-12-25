@@ -1,7 +1,8 @@
-import type { Boss, MarkKind, MarkSizes, RodStats } from '@fishly/content';
+import type { Boat, Boss, MarkKind, MarkSizes, RodStats } from '@fishly/content';
 import type { BossPhaseSecret, BossSecret, FightRules } from '@fishly/content/secret';
 import { createFishPath, type FishPath, movementLeft } from '../fishPath.ts';
 import { type Random, stream, streamSeed } from '../random.ts';
+import type { Pose } from '../sail.ts';
 import { type AttackSource, createAttacks } from './attacks.ts';
 import type { BossGround, GroundTools } from './ground.ts';
 import type { IceFloor, Lifted } from './iceFloor.ts';
@@ -17,6 +18,8 @@ import {
 } from './line.ts';
 import type { Laid, Mark, Spot } from './marks.ts';
 import { RingGround } from './ringGround.ts';
+import { SeaGround } from './seaGround.ts';
+import type { SeaEvent } from './seaWay.ts';
 
 /**
  * A whole fight with a great boss, from its rearing up to its end, for
@@ -71,12 +74,27 @@ export type BossEvent =
   | { type: 'eyes'; on: string; seconds: number }
   | { type: 'saws'; by: string; x: number; z: number; seconds: number }
   /** The floor went from under a player, and they are put on another piece of it. */
-  | ({ type: 'lifted'; to: string } & Lifted);
+  | ({ type: 'lifted'; to: string } & Lifted)
+  | SeaEvent;
 
-export interface BossFighter {
+/** The boat somebody is aboard, and where that is. */
+export interface FightBoat {
+  /** Its owner's id, who alone sails it. */
   id: string;
-  x: number;
-  z: number;
+  boat: Boat;
+  at: Pose;
+  /** This is the one who sails it; and whether they are aboard at all. */
+  helm: boolean;
+  manned: boolean;
+}
+
+/** Where somebody stands, and on what. */
+export interface Place extends Spot {
+  boat?: FightBoat | undefined;
+}
+
+export interface BossFighter extends Place {
+  id: string;
   /** In the lair, and on their feet. */
   there: boolean;
   flames: number;
@@ -206,8 +224,16 @@ export class BossFight {
         const own = this.fighters.get(one.id);
         if (own && now >= own.sparedUntil) this.hurt(own, 'mark', now);
       },
+      hasLine: (id) => this.hasLine(id),
+      letGo: (id) => {
+        const own = this.fighters.get(id);
+        if (!own?.line) return;
+        own.line = undefined;
+        this.events.push({ type: 'off', to: id });
+      },
     });
-    return boss.ground === 'ring' ? new RingGround(tools(boss)) : new IceGround(tools(boss));
+    if (boss.ground === 'ring') return new RingGround(tools(boss));
+    return boss.ground === 'ice' ? new IceGround(tools(boss)) : new SeaGround(tools(boss));
   }
 
   // -------------------------------------------------------------- the players
@@ -219,8 +245,9 @@ export class BossFight {
     z: number,
     rod: Pick<RodStats, 'control' | 'calm'>,
     now: number,
+    boat?: FightBoat,
   ): void {
-    const inside = this.ground.holds({ x, z });
+    const inside = this.ground.holds({ x, z, boat });
     let one = this.fighters.get(id);
     if (!one) {
       if (!inside) return;
@@ -228,6 +255,7 @@ export class BossFight {
         id,
         x,
         z,
+        boat,
         rod,
         there: true,
         flames: this.boss.flames,
@@ -248,6 +276,7 @@ export class BossFight {
     }
     one.x = x;
     one.z = z;
+    one.boat = boat;
     one.rod = rod;
     if (one.downUntil !== undefined) return;
     if (inside && !one.there) {
@@ -295,6 +324,18 @@ export class BossFight {
     const one = this.fighters.get(id);
     if (!one?.there || one.downUntil !== undefined || one.line || this.isOver) return;
     this.ground.saw?.(one, facing, now);
+  }
+
+  /** A player on the wall holds up a fork or rings the bell, where a boss is fought by one. */
+  work(id: string, what: 'fork' | 'ring', now: number): void {
+    const one = this.fighters.get(id);
+    if (!one?.there || one.downUntil !== undefined || this.isOver) return;
+    this.ground.work?.(one, what, now);
+  }
+
+  /** Whether it draws a boat along now, which then goes faster than it could by itself. */
+  tows(boat: string): boolean {
+    return this.stage === 'line' && this.ground.tows?.(boat) === true;
   }
 
   hasLine(id: string): boolean {
@@ -347,6 +388,7 @@ export class BossFight {
       late: false,
     };
     this.events.push({ type: 'line', to: id, turn: this.turn, from, setup });
+    this.ground.took?.(one, now);
     return true;
   }
 
@@ -471,13 +513,14 @@ export class BossFight {
     );
   }
 
-  private lay(now: number, laid: readonly Laid[]): void {
+  private lay(now: number, laid: readonly Laid[]): readonly Mark[] {
     const marks = laid.map((one): Mark => ({ ...one, id: ++this.marked }));
     for (const { kind } of marks) this.seen.add(kind);
     for (const mark of marks) {
       this.landings.push({ mark, at: now + mark.lands, looks: new Map() });
     }
     this.events.push({ type: 'marks', marks });
+    return marks;
   }
 
   /** The first time a fight shows a kind of mark it takes half as long again. */
@@ -498,7 +541,8 @@ export class BossFight {
       for (const one of this.standing()) {
         const look = looks.get(one.id) ?? { taken: 0, inside: false };
         looks.set(one.id, look);
-        if (look.taken > most || now < at + one.lag + look.taken * LOOKS) continue;
+        const later = this.ground.later?.(mark, one) ?? 0;
+        if (look.taken > most || now < at + later + one.lag + look.taken * LOOKS) continue;
         look.taken++;
         const inside = this.ground.isHit(mark, one);
         if (inside && look.inside && now >= one.sparedUntil) this.hurt(one, 'mark', now);
@@ -506,13 +550,14 @@ export class BossFight {
       }
     }
     this.landings = this.landings.filter(
-      ({ mark, at }) => now < at + (mark.lasts ?? 0) + MOST_LAG + LOOKS * 3,
+      ({ mark, at }) =>
+        now < at + (mark.lasts ?? 0) + (this.ground.later?.(mark) ?? 0) + MOST_LAG + LOOKS * 3,
     );
   }
 
   private hurt(one: Fighter, by: 'mark' | 'snap', now: number): void {
     one.hits++;
-    one.flames--;
+    if (by === 'snap' || !this.ground.spares?.(one)) one.flames--;
     one.sparedUntil = now + SPARED;
     this.events.push({ type: 'struck', to: one.id, by, flames: one.flames });
     if (one.flames > 0) return;
@@ -560,6 +605,7 @@ export class BossFight {
       case 'line':
         this.sendPath(now);
         this.playLines(now);
+        if (this.ground.strikesOnLine) this.judge(now);
         if (this.strength <= 0) this.breakMask(now);
         else if (this.strength <= this.bound || since >= this.secret.hookedSeconds) {
           this.breakLoose(now);

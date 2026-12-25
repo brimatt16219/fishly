@@ -93,6 +93,7 @@ describe('the workbench on the page', () => {
       'coral-steps',
       'mistmere-fen',
       'frostspire-reach',
+      'stormcrown-isles',
     ]);
     const page = RECIPES.filter(({ area }) => area === 'lanternquay');
     const order = inBenchOrder(page, ({ id }) =>

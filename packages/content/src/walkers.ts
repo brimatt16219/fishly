@@ -4,6 +4,7 @@ import { FROST_WALKERS } from './frostWalkers.ts';
 import { JAW_FOLLOWERS, JAW_WALKERS } from './jawWalkers.ts';
 import { LOOKS } from './looks.ts';
 import { DECK, LAWN } from './maps/rows.ts';
+import { STORM_FOLLOWERS, STORM_WALKERS } from './stormWalkers.ts';
 import type { Follower, Walker, WalkerLeg, WalkerSpot } from './townTypes.ts';
 import type { CharacterLook } from './types.ts';
 
@@ -408,6 +409,7 @@ export const WALKERS: readonly Walker[] = [
   ...FEN_WALKERS,
   ...JAW_WALKERS,
   ...FROST_WALKERS,
+  ...STORM_WALKERS,
 ];
 
 export const FOLLOWERS: readonly Follower[] = [
@@ -435,4 +437,5 @@ export const FOLLOWERS: readonly Follower[] = [
   ...CORAL_FOLLOWERS,
   ...FEN_FOLLOWERS,
   ...JAW_FOLLOWERS,
+  ...STORM_FOLLOWERS,
 ];

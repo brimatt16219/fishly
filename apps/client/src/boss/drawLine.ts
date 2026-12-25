@@ -114,9 +114,12 @@ export function drawLine(
   }
   for (const attack of picture.attacks) {
     if (attack.kind === 'rime') drawRime(sprite, attack, picture.step, top + 2, room, tall);
-    else if (attack.kind === 'whirl' || attack.kind === 'beam') {
+    else if (attack.kind === 'whirl' || attack.kind === 'beam' || attack.kind === 'charge') {
       drawStretch(sprite, attack, picture.step, top + 2, room, tall);
     }
+  }
+  for (const attack of picture.attacks) {
+    if (attack.kind === 'gust') drawGust(sprite, attack, picture.step, top + 2, room, tall);
   }
   const barColour = picture.held ? VIOLET : picture.inside ? GREEN : LIFT;
   // The bar leaves what is under it to be seen above and below it.
@@ -182,6 +185,29 @@ function drawStretch(
   }
   fill(sprite, from, top, 1, tall, GOLD);
   fill(sprite, to - 1, top, 1, tall, GOLD);
+}
+
+/** A gust: arrowheads along the whole track, the way it blows; far apart as it comes, and close while it does. */
+function drawGust(
+  sprite: Sprite,
+  attack: LineAttack,
+  step: number,
+  top: number,
+  room: number,
+  tall: number,
+): void {
+  const way = attack.high > attack.low ? 1 : -1;
+  const blows = step >= attack.from;
+  const apart = blows ? 9 : 18;
+  const run = Math.floor(step / (blows ? 2 : 5)) * way;
+  const middle = Math.floor(tall / 2);
+  for (let x = 0; x < room; x++) {
+    for (let y = 0; y < tall; y++) {
+      const tip = x + Math.abs(y - middle) * way - run;
+      const on = ((tip % apart) + apart) % apart;
+      if (on < 2) fill(sprite, 2 + x, top + y, 1, 1, blows ? CREAM : BLUE);
+    }
+  }
 }
 
 /** Rime: crystals that grow in from below, and then lie over the whole stretch. */

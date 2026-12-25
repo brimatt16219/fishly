@@ -124,6 +124,9 @@ export const WAITS_FOR_TRADE: Readonly<Record<keyof typeof ROOM, boolean>> = {
   pour: false,
   // A ring of the bell and a splinter of glass are nothing that is carried.
   storm: false,
+  // A copper fork is nobody's to keep.
+  jar: false,
+  ring: false,
   // What lies behind a trick of the temple is paid.
   temple: true,
   scales: true,
@@ -133,6 +136,7 @@ export const WAITS_FOR_TRADE: Readonly<Record<keyof typeof ROOM, boolean>> = {
   // Nothing is asked there but to throw at the boss, and a trade in its lair has ended by then.
   boss: false,
   hart: false,
+  ray: false,
   hunt: false,
   look: false,
   book: false,

@@ -3,7 +3,8 @@ import type { Bobber, Decor, Title } from './types.ts';
 /**
  * Keepsakes of the hunts: a bobber for the third great fish of a kind landed,
  * and something of its own for the seventh. All are certain, and all are looks.
- * The seventh of the Long Lantern and of Slowburn is worn on the back (`looks.ts`).
+ * The seventh of the Long Lantern and of Slowburn is worn on the back (`looks.ts`), and
+ * that of the Stray Point on the head.
  */
 export const HUNT_BOBBERS: readonly Bobber[] = [
   {
@@ -77,6 +78,15 @@ export const HUNT_BOBBERS: readonly Bobber[] = [
     price: 0,
     earn: { by: 'hunt', hunt: 'walking-light', landings: 3 },
     effect: { kind: 'embers', colors: [0xffffff, 0xffe9c4, 0x8fc4de], rate: 1, burst: 9 },
+  },
+  {
+    id: 'one-point-over',
+    name: 'One Point Over',
+    description: 'Gold, and not from any ring that anybody will own up to.',
+    soldIn: null,
+    price: 0,
+    earn: { by: 'hunt', hunt: 'stray-point', landings: 3 },
+    effect: { kind: 'glint', colors: [0xffffff, 0xfff0a0, 0xe0b650], rate: 1.2, burst: 10 },
   },
 ];
 

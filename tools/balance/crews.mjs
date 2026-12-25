@@ -9,9 +9,9 @@
 import { CREW_RULES, HAGGLE, WEEK } from '../../packages/content/src/index.ts';
 import {
   anHour,
+  crewPay,
   crewRank,
   fillJobs,
-  jobPay,
   layOut,
   makeOffer,
   newCrewState,
@@ -28,7 +28,7 @@ const hour = anHour(WEEK, 0);
 /** What a job brings in all, with the fish landed for it, as a share of fishing for as long. */
 function worth(job, by = hour) {
   const { fishing, away } = job.minutes;
-  const pay = jobPay(job, CREW_RULES, by);
+  const pay = crewPay(job, CREW_RULES, by);
   return (pay.coins + (by.coins * fishing) / 60) / ((by.coins * (fishing + away)) / 60);
 }
 
@@ -40,7 +40,7 @@ if (process.argv.includes('jobs')) {
       fishing: job.minutes.fishing,
       away: job.minutes.away,
       trust: job.trust,
-      'at Lanternquay': `${fmt(jobPay(job, CREW_RULES, hour).coins)} coins`,
+      'at Lanternquay': `${fmt(crewPay(job, CREW_RULES, hour).coins)} coins`,
       'beside fishing': share(worth(job)),
     })),
   );
@@ -70,7 +70,7 @@ console.table(
 console.log('\nWhat ten minutes on foot pay, by the farthest place a player fishes in.\n');
 console.table(
   WEEK.bands.map(({ area }, band) => {
-    const pay = jobPay({ minutes: { fishing: 0, away: 10 } }, CREW_RULES, anHour(WEEK, band));
+    const pay = crewPay({ minutes: { fishing: 0, away: 10 } }, CREW_RULES, anHour(WEEK, band));
     return { area, coins: fmt(pay.coins), xp: fmt(pay.xp) };
   }),
 );

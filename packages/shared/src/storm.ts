@@ -109,6 +109,15 @@ export function tolledSet(
   return left <= within ? (set + 1) % setsOf(rules) : undefined;
 }
 
+/** Whether the last seventh has just gone out from before the door under the breakwater, which it leaves dry for a moment. */
+export const isDry = (
+  rules: StormRules,
+  hour: number,
+  hourSeconds: number,
+  /** Seconds that the room allows for a press to arrive. */
+  late = 0,
+): boolean => stormAt(rules, hour).since * hourSeconds <= rules.dry + late;
+
 /** Where the splinter of the last strike lies, and the tree that was struck. */
 export const splinterOf = ({ splinters }: StormRules, { strike }: StormNow) =>
   splinters[strike % splinters.length];

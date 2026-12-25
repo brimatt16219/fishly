@@ -2,9 +2,11 @@ import type { Hunt, HuntThing } from '@fishly/content';
 import { HUNTS } from '@fishly/content';
 import { CONTENT } from '@fishly/content/secret';
 import { describe, expect, it } from 'vitest';
+import { SeaMap } from '../sail.ts';
 import { WalkMap } from '../walk.ts';
 import { HuntRun, type HuntSaid } from './run.ts';
 import { ropesNeeded } from './things/ropes.ts';
+import { marksLeft } from './things/strikes.ts';
 import { windowAt } from './things/windows.ts';
 import { wayOf } from './way.ts';
 
@@ -313,6 +315,71 @@ describe('the Bailiff', () => {
       for (let along = 0; along < way.length; along += 2) {
         const spot = way.at(along);
         expect(Math.hypot(spot.x - x, spot.z - z)).toBeLessThan(17);
+      }
+    }
+  });
+});
+
+describe('the Stray Point', () => {
+  const thing = thingOf('stray-point', 'strikes');
+  const beside = (run: HuntRun, id: string): void => {
+    const { x, z } = run.at();
+    put(run, id, x + 7, z);
+  };
+  const stepNow = (run: HuntRun): number => run.pull?.stepAt(run.time) ?? 0;
+
+  it('takes the line of whoever holds the button as it is struck, and of nobody else', () => {
+    const run = visit('stray-point');
+    pass(run, thing.every - 2.5);
+    for (const id of ['taut', 'loose']) {
+      beside(run, id);
+      expect(run.cast(id, run.time)).toBe(true);
+    }
+    const said = pass(run, 2);
+    run.press('taut', run.pull?.turn ?? 0, stepNow(run), true);
+    said.push(...pass(run, 3));
+    const lost = said.flatMap((one) => (one.event.type === 'snapped' ? [one.to] : []));
+    expect(lost).toEqual(['taut']);
+    expect(run.pull?.has('loose')).toBe(true);
+  });
+
+  it('is steadied by whoever hums along, once a strike each, and pays them', () => {
+    const run = visit('stray-point');
+    const works = CONTENT.huntSecrets['stray-point']?.works ?? 0;
+    beside(run, 'a');
+    run.work('a', run.time);
+    expect(run.player('a')?.worked).toBe(0);
+    for (let i = 0; i < works; i++) {
+      pass(run, thing.every + 1, () => run.mood === 'hums');
+      beside(run, 'a');
+      run.work('a', run.time);
+      run.work('a', run.time);
+      expect(run.player('a')?.worked).toBe(i + 1);
+      pass(run, thing.every, () => run.mood === 'pulls');
+    }
+    expect(run.strength).toBeCloseTo(1 - thing.helps * works);
+    expect(run.partOf('a')).toBe('gone');
+  });
+
+  it('puts its marks out one after another', () => {
+    const { warns } = thing;
+    expect([0, 0.4, 0.7, 1].map((share) => marksLeft(thing, warns * share))).toEqual([3, 2, 1, 0]);
+  });
+
+  it('stands on open water a boat can lie on all round', () => {
+    const boat = CONTENT.boats.find(({ id }) => id === 'fishing-boat');
+    if (!boat) throw new Error('No boat');
+    const sea = new SeaMap(map, walk);
+    const way = wayOf(hunt('stray-point'));
+    for (let along = 0; along < way.length; along += 6) {
+      const { x, z } = way.at(along);
+      for (const [dx, dz] of [
+        [9, 0],
+        [-9, 0],
+        [0, 9],
+        [0, -9],
+      ] as const) {
+        expect(sea.clearance(boat, { x: x + dx, z: z + dz, facing: 0 })).toBeGreaterThan(3);
       }
     }
   });

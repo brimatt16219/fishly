@@ -7,6 +7,7 @@ import shapeData from './maps/aquariumHall.json' with { type: 'json' };
 import { ORROWEN_DECOR } from './orrowenGear.ts';
 import type { AquariumRules, Decor, HallRoom, Tank } from './types.ts';
 import { UNDERSOLD_DECOR, UNDERSOLD_LIGHTS } from './undersoldGear.ts';
+import { WEATHERBACK_DECOR } from './weatherbackGear.ts';
 
 /** The rooms and the sizes of the tanks. The Blender script `aquarium.py` builds them from the same file. */
 const shape = shapeData;
@@ -417,6 +418,7 @@ export const AQUARIUM: AquariumRules = {
     ...CALDERA_DECOR,
     ...FROST_DECOR,
     ...ORROWEN_DECOR,
+    ...WEATHERBACK_DECOR,
     // --- Trophies: one for each statue in each finish. Won by the best guilds of a month ---
     ...TROPHIES,
     {

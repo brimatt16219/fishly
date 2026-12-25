@@ -140,6 +140,18 @@ export const LOOKS: LookCatalogue = {
         showsHair: true,
         earn: { by: 'boss', boss: 'ithmere', wins: 2 },
       },
+      {
+        id: 'smallcrown',
+        name: 'Small crown',
+        showsHair: true,
+        earn: { by: 'hunt', hunt: 'stray-point', landings: 7 },
+      },
+      {
+        id: 'raincloud',
+        name: 'Small rain',
+        showsHair: true,
+        earn: { by: 'boss', boss: 'weatherback', wins: 2 },
+      },
       // From the crews of Lashings (`places/crews`).
       {
         id: 'corks',
@@ -156,6 +168,11 @@ export const LOOKS: LookCatalogue = {
         name: 'Pale candle',
         showsHair: true,
         earn: { by: 'crew', crew: 'overdue', rank: 2 },
+      },
+      {
+        id: 'watch',
+        name: 'Watch hat',
+        earn: { by: 'crew', crew: 'wall-watch', rank: 2 },
       },
       ...UNDERSOLD_LOOKS.hat,
     ],

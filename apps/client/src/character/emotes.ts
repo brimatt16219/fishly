@@ -179,6 +179,19 @@ const EMOTES: Readonly<Record<string, (t: number) => Partial<Pose>>> = {
       armLSwing: -0.1,
     };
   },
+  /** A bell without a clapper, swung six times and then once with all one has. */
+  ring: (t) => {
+    const up = rise(t, 0, 0.3) * (1 - rise(t, 3.1, 3.4));
+    const great = rise(t, 2.3, 2.5) * (1 - rise(t, 2.8, 3.1));
+    return {
+      armRSwing: up * (1.3 + great * 0.9),
+      armROut: up * (0.2 + Math.sin(t * TURN * 3) * 0.22 * (1 - great)),
+      armRElbow: up * 0.7 * (1 - great),
+      headPitch: -great * 0.25,
+      twist: Math.sin(t * TURN * 1.5) * 0.08 * up,
+      armLSwing: -0.1,
+    };
+  },
   /** A step to each side with the hips, the arms up in turn, and a slow turn round. */
   dance: (t) => {
     const step = Math.sin(t * TURN * 0.9);

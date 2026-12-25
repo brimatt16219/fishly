@@ -109,6 +109,9 @@ const WORDS: Words = {
   },
   keepsHole: () => ['No hole in the ice skins over under it'],
   stands: (seconds) => [`Let go, and the bar stands still for ${seconds} s before it falls`],
+  tow: ({ weather, seconds }) => [
+    `In ${listed(weather)} fish swim to you for ${seconds} s at first`,
+  ],
   nap: (seconds) => [`Fish lie still for the first ${seconds} s of a fight`],
   heavier: (times) => [times > 1 ? 'Fish come heavier' : 'Fish come lighter'],
   giants: (times) => [`Giants ${often(times)}`],

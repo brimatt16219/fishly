@@ -55,6 +55,8 @@ export class Pull {
   private startedAt = 0;
   /** The step this turn ends at, once that is known. */
   private last = Number.POSITIVE_INFINITY;
+  /** Steps at which every line that is held taut comes off. */
+  private shocks: number[] = [];
   private isOn = false;
   private path: FishPath | undefined;
   private source: AttackSource | undefined;
@@ -89,6 +91,7 @@ export class Pull {
     this.source = createAttacks(this.how, seed, rate);
     this.steps = [];
     this.attacks = [];
+    this.shocks = [];
     this.sentUntil = 0;
     this.pathSent = 0;
     this.lines.clear();
@@ -98,6 +101,11 @@ export class Pull {
   /** It lets go of every line now. What was pulled up to this moment is still counted, a second later. */
   end(now: number): void {
     this.last = Math.min(this.last, this.stepAt(now));
+  }
+
+  /** Every line on which the button is down at this moment comes off. It is known who that was a second later. */
+  shock(now: number): void {
+    this.shocks.push(this.stepAt(now));
   }
 
   /** Nothing more is played, not even what is owed. */
@@ -182,6 +190,10 @@ export class Pull {
           line.presses.shift();
           press = line.presses[0];
         }
+        if (line.holding && this.shocks.includes(state.step)) {
+          state.snapped = true;
+          break;
+        }
         stepLine(state, line.setup, this.steps[state.step] ?? 500, this.attacks, line.holding);
         if (state.inside) goes = pulled(id, 1 / rate);
       }
@@ -209,7 +221,7 @@ export class Pull {
     if (until >= this.last) this.stop();
   }
 
-  private stepAt(now: number): number {
+  stepAt(now: number): number {
     return Math.max(0, Math.floor((now - this.startedAt) * this.rules.stepsPerSecond));
   }
 

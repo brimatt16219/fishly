@@ -26,17 +26,27 @@ export type HuntMood =
   | 'pulls'
   | 'leans'
   | 'slips'
+  /** Lightning is about to find it. */
+  | 'hums'
   /** It is over. */
   | 'lands'
   | 'leaves';
 
 /** What it is about while lines hold. */
-const HOLDING: ReadonlySet<HuntMood> = new Set(['yawns', 'up', 'glows', 'gulps', 'pulls', 'leans']);
+const HOLDING: ReadonlySet<HuntMood> = new Set([
+  'yawns',
+  'up',
+  'glows',
+  'gulps',
+  'pulls',
+  'leans',
+  'hums',
+]);
 export const holdsLines = (mood: HuntMood): boolean => HOLDING.has(mood);
 
 /** What pages are told of the one thing a hunt has to itself, besides its mood. */
 export interface ThingSight {
-  /** Lights at first, meetings won, strokes on the anvils, mouthfuls poured, or ropes needed. */
+  /** Lights at first, meetings won, strokes on the anvils, mouthfuls poured, ropes needed, or strikes so far. */
   count: number;
   /** By their place in its list: lights off the chain, lit windows, the anvil struck last, or ropes that are held. */
   taken: readonly number[];

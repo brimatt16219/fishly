@@ -1,6 +1,7 @@
 import type { FishSpecies, Habitat } from '../types.ts';
 
 const DARK_EYE = 0x1a2028;
+const NO_TAIL = { shape: 'none', length: 0.02, spread: 0.02 } as const;
 
 /** The great fish of the hunts past the first three (`farHunts.ts`), and the waters of their page. */
 export const FAR_GREAT_WATERS: readonly Habitat[] = [
@@ -9,9 +10,47 @@ export const FAR_GREAT_WATERS: readonly Habitat[] = [
   { id: 'slowburn', name: 'Down his throat' },
   { id: 'long-drink', name: 'At the Steeped River' },
   { id: 'walking-light', name: 'Under the ice, going by' },
+  { id: 'stray-point', name: 'Outside the ring' },
 ];
 
 export const FAR_GREAT_FISH: readonly FishSpecies[] = [
+  {
+    id: 'pretender',
+    name: 'Pretender',
+    area: 'great-fish',
+    rarity: 'legendary',
+    hint: 'It found it, so it is wearing it.',
+    fact: 'A sponge crab cuts a sponge to its size and carries it on its back like a hat.',
+    weight: { min: 1700, max: 4800 },
+    pricePerKg: 2.7,
+    look: {
+      length: 1.5,
+      depth: 0.5,
+      girth: 2.1,
+      peak: 0.46,
+      snout: 0.95,
+      stalk: 0.6,
+      belly: 0.42,
+      tail: NO_TAIL,
+      // The point: one great prong, and a small one before and behind it.
+      dorsal: { shape: 'spikes', from: 0.34, to: 0.66, height: 0.6, edge: 0xfff0a0 },
+      anal: null,
+      pectoral: 0,
+      pelvic: 0,
+      eye: 0.2,
+      eyesAt: { along: 0.1, up: 0.8, stalk: 0.24 },
+      swim: 'still',
+      turn: 58,
+      lean: 16,
+      colors: { back: 0x33405e, side: 0x5a6b9c, belly: 0xd8deea, fin: 0xe0b650, eye: DARK_EYE },
+      pattern: { kind: 'dots', color: 0x8fa4d0, amount: 0.3 },
+      marks: [{ color: 0xe0b650, from: 0.36, to: 0.64, rows: [0, 0], glows: true }],
+      parts: [
+        { part: 'legs', pairs: 4, from: 0.36, to: 0.88, length: 0.9, color: 0x5a6b9c },
+        { part: 'claws', at: 0.14, length: 0.62, size: 1, color: 0x7f92c4 },
+      ],
+    },
+  },
   {
     id: 'bailiff',
     name: 'Bailiff',

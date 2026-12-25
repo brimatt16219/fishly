@@ -16,6 +16,9 @@
  * - ends: the bar may touch neither end. Shown as plates on a tray. Once, and it is over.
  * - still: every other `seconds` it drums, and a bar that strays by more than `within` from
  *   where it was as that began counts as off the fish.
+ * - gusts: every so many seconds one blows for `lasts` seconds. It carries a bar that is let
+ *   go off to the left at `speed` track lengths a second, and, once a
+ *   gust, `costs` of the catch. One that is held leans on it, and stands.
  */
 export type TrialRule =
   | { by: 'handsOff'; seconds: number }
@@ -24,7 +27,8 @@ export type TrialRule =
   | { by: 'hammer'; every: number; window: number; costs: number }
   | { by: 'gentle'; speed: number }
   | { by: 'ends'; plates: number }
-  | { by: 'still'; seconds: number; within: number };
+  | { by: 'still'; seconds: number; within: number }
+  | { by: 'gusts'; every: number; lasts: number; speed: number; costs: number };
 
 /** Where the paper fish goes next, from 0 to 1 along the track, how long it takes, and how long it stays there. */
 export type PaperMove = readonly [to: number, seconds: number, stays?: number];

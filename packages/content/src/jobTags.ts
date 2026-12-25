@@ -1,4 +1,5 @@
 import type { JobTag, TownId } from './postTypes.ts';
+import { STORMCROWN } from './stormJobs.ts';
 
 /**
  * What may hang on each town's board of jobs (`jobs.ts` has the rules). A tag is
@@ -739,4 +740,5 @@ export const JOB_TAGS: Readonly<Record<TownId, readonly JobTag[]>> = {
   'frostspire-reach': FROSTSPIRE,
   lashings: LASHINGS,
   swelter: SWELTER,
+  'stormcrown-isles': STORMCROWN,
 };

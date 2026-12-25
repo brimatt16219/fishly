@@ -76,7 +76,7 @@ function play(
       for (const act of bot.tick(now, STEP)) {
         if (act.type === 'cast') fight.cast(id, now);
         else if (act.type === 'saw') fight.saw(id, act.facing, now);
-        else fight.press(id, act.turn, act.step, act.held);
+        else if (act.type === 'press') fight.press(id, act.turn, act.step, act.held);
       }
     }
   }

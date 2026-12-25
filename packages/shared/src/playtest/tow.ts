@@ -19,11 +19,16 @@ export interface HookSpot {
   vz: number;
 }
 
+/** What a tow goes by: where lines take hold, how long one is, and how the wheel leans. */
+export type TowsBy = Pick<TowRules, 'hooks'> & {
+  swing: Pick<TowRules['swing'], 'line' | 'lean' | 'leans'>;
+};
+
 const MOMENT = 0.05;
 
 /** The spot a boat's line holds on to, of something whose place at any moment is known. */
 export function hookAt(
-  rules: TowRules,
+  rules: Pick<TowsBy, 'hooks'>,
   slot: number,
   at: (moment: number) => Pose | undefined,
   now: number,
@@ -51,7 +56,7 @@ const TAKES_OFF = 0.9;
  * holds against the line.
  */
 export function towed(
-  rules: TowRules,
+  rules: Pick<TowsBy, 'swing'>,
   boat: Boat,
   at: Sailing,
   steer: Steer,

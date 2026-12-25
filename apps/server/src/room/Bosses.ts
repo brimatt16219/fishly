@@ -31,8 +31,8 @@ export class Bosses {
     return undefined;
   }
 
-  fightsAt(x: number, z: number): boolean {
-    return this.all.some((boss) => boss.fightsAt(x, z));
+  fightsAt(x: number, z: number, stands: 'foot' | 'boat'): boolean {
+    return this.all.some((boss) => boss.fightsAt(x, z, stands));
   }
 
   /** Whether a player lies knocked out by one, and does not move. */

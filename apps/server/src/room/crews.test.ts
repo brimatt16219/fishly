@@ -298,5 +298,5 @@ describe('the Purser', () => {
 
 it('keeps the crews and the barrow under names that no quest has', () => {
   const names = [...CREW_RULES.crews.map(({ id }) => crewRecord(id)), HAGGLE_RECORD];
-  expect(new Set(names).size).toBe(4);
+  expect(new Set(names).size).toBe(CREW_RULES.crews.length + 1);
 });
