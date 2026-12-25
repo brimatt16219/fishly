@@ -132,6 +132,8 @@ export function crownPlace(
   hour: number,
   x: number,
   z: number,
+  /** How far the storm has died down over all of them, 0 to 1. */
+  still = 0,
 ): { look: PlaceLook; share: number; water: PlaceWater } | undefined {
   const share = crownShare(x, z);
   if (share <= 0) return undefined;
@@ -140,7 +142,7 @@ export function crownPlace(
   const to = KEYS[next] ?? { hour: HOURS_PER_DAY, look: NIGHT };
   const from = KEYS[next - 1] ?? to;
   const t = to.hour === from.hour ? 0 : (now - from.hour) / (to.hour - from.hour);
-  const calm = eyeShare(x, z);
+  const calm = Math.max(eyeShare(x, z), still * 0.85);
   const isNight = now < 6 || now > 19.5;
   const look = blend(blend(from.look, to.look, t), isNight ? EYE_NIGHT : EYE_DAY, calm);
   return { look, share, water: calm > 0.5 ? EYE_WATER : CROWN_WATER };

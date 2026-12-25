@@ -31,6 +31,8 @@ import type { SerpentMood } from './view';
 const { arena, tow, bell, forks, foam } = WEATHERBACK;
 /** Metres from the middle of its way within which any of it is drawn. */
 const NEAR = 190;
+/** And within which an arrow shows a boat the way to it. */
+const SIGNS = 500;
 /** What the bow sees of the water ahead, as a share of the way between them, and at the most on the screen. */
 const LEADS = 0.5;
 const SQUEEZED = 0.63;
@@ -55,6 +57,9 @@ const VOICES: Partial<Record<BossEffect, BossEffect>> = {
   bossSinks: 'raySinks',
 };
 const own = (effect: BossEffect): BossEffect => VOICES[effect] ?? effect;
+
+/** How still the Isles are in each of its weathers. */
+const STILLS = [1, 0.4, 0.7];
 
 const oneTurn = (angle: number): number => Math.atan2(Math.sin(angle), Math.cos(angle));
 
@@ -89,6 +94,8 @@ export class RayShow extends BossShow {
   private foamed = new Set<number>();
   private readonly led = new THREE.Vector2();
   private asideFor = 0;
+  /** How far the storm over the Isles has died down, 0 to 1: it is out, on the back of its beast. */
+  stills = 0;
 
   constructor(private readonly sea: RayHooks) {
     super(
@@ -168,6 +175,14 @@ export class RayShow extends BossShow {
     if (far <= tow.reach) return false;
     this.hooks.say('It is too far off. Sail up to it.', 2);
     return true;
+  }
+
+  /** For the arrows at the edge of the picture: which way it is, for whoever is near the Isles. */
+  signs(x: number, z: number): { name: string; x: number; z: number; away: number }[] {
+    const at = this.mood === 'called' ? arena : this.pose();
+    if (!at || !this.awake || this.mood === 'won' || this.mood === 'sunk') return [];
+    const away = Math.hypot(at.x - x, at.z - z);
+    return away < SIGNS ? [{ name: WEATHERBACK.name, x: at.x, z: at.z, away }] : [];
   }
 
   protected override shakes({ kind }: Mark): number {
@@ -376,6 +391,8 @@ export class RayShow extends BossShow {
       now,
       delta,
     );
+    const still = isAwake ? (this.mood === 'called' ? 1 : (STILLS[this.phase] ?? 1)) : 0;
+    this.stills += (still - this.stills) * Math.min(1, delta * 0.6);
     this.meetFoam();
     this.sparkle(now);
     this.drawRopes();

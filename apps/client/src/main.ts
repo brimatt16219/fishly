@@ -7080,8 +7080,10 @@ async function start(): Promise<void> {
       hour: sky.hour,
       weather: weatherSeen(),
     });
+    // While the Weatherback is up, the storm over the Isles is out with it.
+    const isStilled = overhead.weather === 'storm' && (bossShow?.ray.stills ?? 0) > 0.5;
     weatherShow.show(
-      lookAs.weather ?? overhead.weather ?? weatherSeen(),
+      lookAs.weather ?? (isStilled ? 'clear' : overhead.weather) ?? weatherSeen(),
       seasonSeen(),
       roomWeather === undefined,
     );
@@ -7222,7 +7224,9 @@ async function start(): Promise<void> {
       inHall || !swelter
         ? undefined
         : swelterPlace(sky.hour, hereX, hereZ, swelter.wetAt(hereX, hereZ));
-    const stormPlace = inHall ? undefined : crownPlace(sky.hour, hereX, hereZ);
+    const stormPlace = inHall
+      ? undefined
+      : crownPlace(sky.hour, hereX, hereZ, bossShow?.ray.stills);
     const lashPlace = inHall
       ? undefined
       : lashingsPlace(sky.hour, player.position.x, player.position.z);
@@ -8129,6 +8133,7 @@ async function start(): Promise<void> {
     const lookout =
       crew.aboard &&
       !beside &&
+      !inFight &&
       !(touch.visible && helmTip) &&
       !panelOpen &&
       !card.visible &&
@@ -8142,36 +8147,39 @@ async function start(): Promise<void> {
     seaMarks.update(
       playtest?.isOn
         ? playtest.ahead()
-        : lookout
-          ? [
-              ...(hunts?.marks(atX, atZ, true) ?? []),
-              ...placesAhead(
-                inUnheardMist(atX, atZ) ? NO_SEA : seaHeardOf,
-                atX,
-                atZ,
-                touch.visible ? 2 : 4,
-                questAt?.place ?? map?.place,
-              ),
-              ...(gulls ? [{ name: 'Gulls', ...gulls }] : []),
-              ...(dawdler
-                ? walkerAhead(
-                    dawdler.away(atX, atZ),
-                    dawdler.at,
-                    placesSeen.includes(DAWDLER.id),
-                    DAWDLER.people.some(({ id }) => id === questAt?.person),
-                  )
-                : []),
-              ...(raft
-                ? raftsAhead(
-                    raft.away(atX, atZ),
-                    raft.at,
-                    RAFTMARKET.people.some(({ id }) => id === questAt?.person),
-                  )
-                : []),
-            ]
-          : ashoreLooks
-            ? (hunts?.marks(atX, atZ, false) ?? [])
-            : [],
+        : inFight && !panelOpen && !card.visible && !bossShow?.ray.line.isOut
+          ? (bossShow?.ray.signs(atX, atZ) ?? [])
+          : lookout
+            ? [
+                ...(bossShow?.ray.signs(atX, atZ) ?? []),
+                ...(hunts?.marks(atX, atZ, true) ?? []),
+                ...placesAhead(
+                  inUnheardMist(atX, atZ) ? NO_SEA : seaHeardOf,
+                  atX,
+                  atZ,
+                  touch.visible ? 2 : 4,
+                  questAt?.place ?? map?.place,
+                ),
+                ...(gulls ? [{ name: 'Gulls', ...gulls }] : []),
+                ...(dawdler
+                  ? walkerAhead(
+                      dawdler.away(atX, atZ),
+                      dawdler.at,
+                      placesSeen.includes(DAWDLER.id),
+                      DAWDLER.people.some(({ id }) => id === questAt?.person),
+                    )
+                  : []),
+                ...(raft
+                  ? raftsAhead(
+                      raft.away(atX, atZ),
+                      raft.at,
+                      RAFTMARKET.people.some(({ id }) => id === questAt?.person),
+                    )
+                  : []),
+              ]
+            : ashoreLooks
+              ? (hunts?.marks(atX, atZ, false) ?? [])
+              : [],
       player.position,
       rig.camera,
       pipeline.canvas.getBoundingClientRect(),
