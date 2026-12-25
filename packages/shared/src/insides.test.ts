@@ -64,9 +64,7 @@ const gapOf = (one: (typeof INSIDE_ROOMS)[number], other: (typeof INSIDE_ROOMS)[
       }));
     });
   const others = line(other);
-  return Math.min(
-    ...line(one).flatMap((a) => others.map((b) => Math.hypot(a.x - b.x, a.z - b.z))),
-  );
+  return Math.min(...line(one).flatMap((a) => others.map((b) => Math.hypot(a.x - b.x, a.z - b.z))));
 };
 /** As far as the longest hall is from end to end. */
 const FAR = 110;

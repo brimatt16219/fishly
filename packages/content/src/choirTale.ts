@@ -73,7 +73,7 @@ export const CHOIR_QUESTS: readonly Quest[] = [
           model: 'choir-suit-part',
           reach: 2.2,
           spots: [
-            { id: 'the-hat', x: 6, z: 17.6, y: 0.95 },
+            { id: 'the-hat', x: 2.4, z: 15.6, y: 0.95 },
             { id: 'the-glove', x: 105.2, z: 405, y: 1 },
             { id: 'the-hose', x: -678.6, z: 345, y: 1 },
             { id: 'the-boot', ...onCrown(9.4, 156.2), y: 0.75 },

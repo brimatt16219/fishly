@@ -96,7 +96,8 @@ describe('the places in the sea', () => {
         ...(place.sides ?? []).flatMap(({ things }) => things),
         ...sometimes(place.id),
       ];
-      expect(spots.length).toBeGreaterThan(5);
+      // One buoy may be a part by itself.
+      expect(spots.length, place.id).toBeGreaterThan(place.part ? 0 : 5);
       // A room whose file does not exist would stay dark for good.
       for (const pack of [place.pack, place.alsoPack]) {
         if (pack) expect(Object.keys(catalog.packs), place.id).toContain(pack);

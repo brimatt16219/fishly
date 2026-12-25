@@ -20,6 +20,7 @@ import {
   CAVES,
   type CarrierRules,
   CHARMS,
+  CHOIR,
   type CharacterLook,
   CREW_RULES,
   CRUST,
@@ -172,6 +173,7 @@ import {
   type Shown,
   type Standing,
   sleeperAt,
+  songWays,
   statueFish,
   type Thing,
   type TrapView,
@@ -228,6 +230,9 @@ import {
   ROD_PICTURE,
   TRAP_PICTURE,
 } from './character/ModelPortraits';
+import { CityShow } from './choir/CityShow';
+import { CHOIR_WATER, choirPlace } from './choir/look';
+import { WhirlShow } from './choir/WhirlShow';
 import { DawdlerShow } from './dawdler/DawdlerShow';
 import { Benchmark, type BenchReport, formatBrief, formatReport } from './debug/benchmark';
 import { DemoMenu } from './debug/DemoMenu';
@@ -1276,6 +1281,7 @@ async function start(): Promise<void> {
           word: market?.knows === true,
           wave: !bossShow?.ray.awake && isDry(STORM, sky.hour, WORLD_RULES.dayLengthSeconds / 24),
           rods: ownRods(),
+          songs: songWays(CHOIR, sky.hour),
         }),
         word: { ask: () => market?.ask() === true, said: () => market?.said() },
         past: () => pastRooms?.isPast === true,
@@ -1441,6 +1447,17 @@ async function start(): Promise<void> {
       })
     : undefined;
   if (storm) isles?.group.add(storm.group);
+  /** The drowned city under the Sunken Choir, whose water goes where the song wants it. */
+  const city = world
+    ? new CityShow(CHOIR, models, sparks, {
+        say: (words, lasts) => say(words, lasts),
+        playAt: (effect, x, z, size) =>
+          sound.playAt(effect, x, z, size === undefined ? {} : { size }),
+        play: (effect) => sound.play(effect),
+        hasDone: (quest, steps) => hasReached(questLog.records, quest, steps),
+      })
+    : undefined;
+  if (city) isles?.group.add(city.group);
   /** The copper forks round the ring, and the great jar in the harbour. */
   const jar = world
     ? new JarShow(JAR, STORM.points, models, sparks, {
@@ -2347,6 +2364,7 @@ async function start(): Promise<void> {
         child !== aim.mesh &&
         child !== arches?.group &&
         child !== ring?.group &&
+        child !== whirls.group &&
         child !== playtest?.group &&
         child !== placeTest?.group &&
         child !== trapRing.mesh &&
@@ -2388,8 +2406,26 @@ async function start(): Promise<void> {
         undefined,
       ),
     drawn: (boat, at, steer, lasts, sea) =>
-      playtest?.sails(boat, at, steer, lasts, sea) ?? bossShow?.ray.sails(boat, at, lasts, sea),
+      playtest?.sails(boat, at, steer, lasts, sea) ??
+      whirls.sails(boat, at, steer, lasts, sea) ??
+      bossShow?.ray.sails(boat, at, lasts, sea),
   });
+  /** The whirlpools by the Spire of the Sunken Choir, and the way down in one. */
+  const whirls = new WhirlShow(CHOIR.whirl, {
+    boats,
+    ownId: () => link.id,
+    ask: (request) => link.askChoir(request),
+    page: () => frameAt,
+    say: (words, lasts) => say(words, lasts),
+    play: (effect) => sound.play(effect),
+    playAt: (effect, x, z, size) => sound.playAt(effect, x, z, size === undefined ? {} : { size }),
+    shake: (pixels, lasts) => {
+      if (!settings.lessFlashing) feel.shake(pixels, lasts);
+    },
+  });
+  scene.add(whirls.group);
+  // Flat on the water, they are not mirrored in it.
+  pipeline.unreflected.push(whirls.group);
   /** The rough tests of the tow and of a whirlpool. A page that players get has none of it. */
   const playtest =
     import.meta.env.DEV && world
@@ -2446,6 +2482,8 @@ async function start(): Promise<void> {
   /** The page's clock at the frame being made. */
   let frameAt = performance.now() / 1000;
   let wasBelow = false;
+  /** Whether the picture has closed for the way down a whirlpool. */
+  let isWhirled = false;
   if (playtest) {
     scene.add(playtest.group);
     // Flat on the water, it is not mirrored in it.
@@ -3693,6 +3731,7 @@ async function start(): Promise<void> {
       reached: (quest, step) => hasReached(questLog.records, quest, step),
       quests: questLog.done().map(({ id }) => id),
       puzzles: questLog.solved(),
+      songs: songWays(CHOIR, sky.hour),
     });
     return walk?.with(open);
   };
@@ -5442,6 +5481,11 @@ async function start(): Promise<void> {
     frost: (message) => frost?.hear(message),
     pour: (message) => swelter?.jugs.hear(message),
     storm: (message) => storm?.hear(message),
+    choir: (message) => {
+      if (message.type === 'cradles') city?.cradles(message.boats);
+      else if (message.type === 'lifted') say(CHOIR.song.words.lifted, 6);
+      else whirls.hear(message);
+    },
     jar: (message) => jar?.hear(message),
     temple: (message) => temple?.hear(message),
     hazard: (message) => hazardDesk.receive(message),
@@ -5819,6 +5863,8 @@ async function start(): Promise<void> {
     if (!found || rodId === undefined) return undefined;
     if (isSunk(CAVES, found.habitat, sky.hour)) return CAVES.springs.sunk;
     if (found.habitat === CAVES.turtle.habitat && !caves?.turtle.isUp) return CAVES.turtle.gone;
+    const dry = city?.refuses(spot.x, spot.z, sky.hour);
+    if (dry) return dry;
     return refusedHere({ areas: AREAS, rods: RODS }, rodId, found);
   };
   /** Whether the crust of Slagwater Cut lies shut where a cast of this charge lands: words that say so, or nothing. */
@@ -6247,6 +6293,8 @@ async function start(): Promise<void> {
       frost,
       swelter,
       storm,
+      city,
+      whirls,
       temple,
       hold,
       boss: bossShow,
@@ -7266,13 +7314,21 @@ async function start(): Promise<void> {
     const stormPlace = inHall
       ? undefined
       : crownPlace(sky.hour, hereX, hereZ, bossShow?.ray.stills);
+    const choirAt = inHall ? undefined : choirPlace(sky.hour, hereX, hereZ);
     const lashPlace = inHall
       ? undefined
       : lashingsPlace(sky.hour, player.position.x, player.position.z);
     const nearPlace = inHall ? undefined : smallPlace(sky.hour, hereX, hereZ);
     sky.place = below
       ? { look: belowLook, share: 1 }
-      : (emberPlace ?? frostPlace ?? leafPlace ?? stormPlace ?? lashPlace ?? nearPlace ?? fenPlace);
+      : (emberPlace ??
+        frostPlace ??
+        leafPlace ??
+        stormPlace ??
+        choirAt ??
+        lashPlace ??
+        nearPlace ??
+        fenPlace);
     // The water below is as dark and still as the Fen's.
     water.setPlace(
       emberPlace
@@ -7283,11 +7339,13 @@ async function start(): Promise<void> {
             ? SWELTER_WATER
             : stormPlace && !below
               ? stormPlace.water
-              : lashPlace && !below
-                ? LASHINGS_WATER
-                : nearPlace && !below
-                  ? nearPlace.water
-                  : FEN_WATER,
+              : choirAt && !below
+                ? CHOIR_WATER
+                : lashPlace && !below
+                  ? LASHINGS_WATER
+                  : nearPlace && !below
+                    ? nearPlace.water
+                    : FEN_WATER,
       sky.place?.share ?? 0,
     );
     const [green] = FEN_WATER.pools;
@@ -7360,6 +7418,13 @@ async function start(): Promise<void> {
       camera: rig.camera,
       isOut: island !== undefined && !inHall && !below,
     });
+    city?.update({
+      delta,
+      hour: sky.hour,
+      player: player.position,
+      room: inRoom && inRoom.inside.of === CHOIR.place ? inRoom.room.id : undefined,
+    });
+    whirls.update({ delta, player: player.position, aboard: crew.aboard?.ownerId });
     storm?.update({
       delta,
       seconds,
@@ -7962,8 +8027,15 @@ async function start(): Promise<void> {
         pipeline.veil.value = 1.1 - Math.floor(playtest.closing * 10) / 10.5;
       } else if (wasBelow) pipeline.veil.value = 2;
     }
+    if (whirls.closing > 0) {
+      pipeline.veil.value = 1.1 - Math.floor(whirls.closing * 10) / 10.5;
+      isWhirled = true;
+    } else if (isWhirled) {
+      isWhirled = false;
+      pipeline.veil.value = 2;
+    }
     placeTest?.update();
-    const goneDown = playtest?.isBelow === true;
+    const goneDown = playtest?.isBelow === true || whirls.closing >= 1;
     if (goneDown !== wasBelow) {
       wasBelow = goneDown;
       fade.classList.toggle('dark', goneDown);
@@ -8153,6 +8225,7 @@ async function start(): Promise<void> {
       arches?.next ??
         ring?.next ??
         playtest?.wayOut(guideTarget) ??
+        whirls.out ??
         (inFight || panelOpen || card.visible || glass.on
           ? undefined
           : (lampShow?.at ?? cupTarget())) ??
@@ -8197,6 +8270,7 @@ async function start(): Promise<void> {
             ? [
                 ...(bossShow?.ray.signs(atX, atZ) ?? []),
                 ...(hunts?.marks(atX, atZ, true) ?? []),
+                ...whirls.marks(atX, atZ),
                 ...placesAhead(
                   inUnheardMist(atX, atZ) ? NO_SEA : seaHeardOf,
                   atX,
@@ -8268,6 +8342,7 @@ async function start(): Promise<void> {
           ...(hunts?.lamps ?? []),
           ...(swelter?.lamps ?? []),
           ...(storm?.lamps ?? []),
+          ...(city?.lamps ?? []),
           ...(jar?.lamps ?? []),
           ...(small?.lamps ?? []),
         ];

@@ -15,7 +15,8 @@ from place_storm_things import chain
 
 SHAPE = shapes("sunkenChoir")
 Y = SHAPE["levels"]
-GROUP = "kit-choir"
+# With the rock itself: the rooms below fetch the file of the place they are under.
+GROUP = "islet-sunken-choir"
 PANES = ("paneRose", "paneAmber", "paneBlue", "paneTeal", "paneViolet")
 
 

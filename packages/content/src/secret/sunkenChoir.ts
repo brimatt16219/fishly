@@ -21,7 +21,7 @@ export const SUNKEN_CHOIR_SECRETS: Readonly<Record<string, FishSecret>> = {
   'postal-squid': {
     habitats: ['whirling-sea'],
     share: 1,
-    prefers: { time: ['night', 'dusk'], weather: ['wind', 'storm', 'fog'], bait: ['glow-grub'] },
+    prefers: { time: ['night', 'dusk'], weather: ['wind', 'storm'], bait: ['glow-grub'] },
     fight: { behaviours: ['darter', 'feinter', 'diver'], tempo: 0.62, stamina: 0.68 },
   },
   // ---- The Dry Dock

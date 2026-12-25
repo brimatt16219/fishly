@@ -19,9 +19,9 @@ def pitch_pipe(m, v):
         stick(m, (0.5, -0.12 - i * 0.07), (0.5 + long, -0.12 - i * 0.07), ("copperGreen", "choirGoldPale", "copperGreen")[i], 0.04)
     for z in (0.5, 0.72):
         plate(m, [(z - 0.03, -0.02), (z + 0.03, -0.02), (z + 0.03, -0.3), (z - 0.03, -0.3)], "wetCopper", 0.1)
-    ring_on(m, 1.5, "copperGreen", 0.08, 0.06)
+    ring_on(m, 1.46, "copperGreen", 0.08, 0.06)
     # It opens at the end like a trumpet that has thought better of it.
-    plate(m, [(1.66, 0.05), (TIP, 0.13), (TIP, -0.13), (1.66, -0.05)], "choirGoldPale", 0.16)
+    plate(m, [(1.5, 0.05), (1.74, 0.15), (1.78, 0.15), (1.78, -0.15), (1.74, -0.15), (1.5, -0.05)], "choirGoldPale", 0.16)
     grip(m, "clothNavy", 0.06)
     reel(m, "wetCopper", "choirGoldPale")
 
@@ -66,24 +66,26 @@ def spare_verse(m, v):
 def rose_window(m, v):
     """The great window on a handle: twelve panes in gold leads, a white eye, and leaded glass down to the grip."""
     shaft(m, 0.08, 0.05, ["choirGold", "choirGoldPale", "choirGold"], pieces=7, sides=6)
-    mid_z, mid_y, out = 1.3, 0.0, 0.42
+    mid_z, mid_y, out = 1.05, 0.13, 0.36
     plate(m, around(mid_z, mid_y, out, 12), "choirGold", 0.08)
     panes = ("paneRose", "paneAmber", "paneBlue", "paneTeal", "paneViolet", "paneRose")
     for i in range(12):
         a0, a1 = math.radians(i * 30 + 4), math.radians(i * 30 + 26)
         corners = [
             (mid_z + r * math.cos(a), mid_y + r * math.sin(a))
-            for r, a in ((0.15, a0), (0.36, a0), (0.36, a1), (0.15, a1))
+            for r, a in ((0.14, a0), (0.31, a0), (0.31, a1), (0.14, a1))
         ]
         plate(m, corners, panes[i % 6], 0.13).use("flame")
     star(m, mid_z, mid_y, 6, 0.13, 0.07, "choirGoldPale", 0.17)
     m.ball(0.06, 1).at(0, mid_y - 0.06, mid_z).paint("paintWhite").use("flame")
-    # The point of a spire at the tip, and two lancets let into the shaft.
-    plate(m, [(1.66, 0.07), (TIP, 0.0), (1.66, -0.07)], "choirWhite", 0.11)
-    for z, colour in ((0.42, "paneBlue"), (0.62, "paneRose")):
-        plate(m, [(z, 0.09), (z + 0.1, 0.09), (z + 0.15, 0.0), (z + 0.1, -0.09), (z, -0.09)], "choirWhite", 0.13)
-        plate(m, [(z + 0.02, 0.05), (z + 0.09, 0.05), (z + 0.12, 0.0), (z + 0.09, -0.05), (z + 0.02, -0.05)], colour, 0.17).use("flame")
-    ring_on(m, 0.86, "choirWhite", 0.1, 0.06)
+    # Three pinnacles stand over the way to the tip, each lower than the last.
+    for z, high in ((1.47, 0.36), (1.58, 0.28), (1.69, 0.2)):
+        plate(m, [(z - 0.035, 0), (z - 0.035, high - 0.1), (z, high), (z + 0.035, high - 0.1), (z + 0.035, 0)], "choirPale", 0.08)
+    # And they are seen again below, as in water.
+    for z, high in ((1.47, 0.26), (1.58, 0.18)):
+        plate(m, [(z - 0.035, 0), (z, -high), (z + 0.035, 0)], "choirShade", 0.08)
+    # The point of a spire at the tip.
+    plate(m, [(1.5, 0.09), (TIP, 0.0), (1.5, -0.09)], "choirWhite", 0.11)
     m.ball(0.075, 1).at(0, -0.075, BUTT - 0.03).paint("paneAmber")
     grip(m, "choirDeep", 0.07)
     ring_on(m, 0.12, "choirGoldPale", 0.1, 0.05, 5)

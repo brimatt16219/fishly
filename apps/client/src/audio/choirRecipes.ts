@@ -61,17 +61,17 @@ export function choirRecipes(tone: Tone, hiss: Hiss): Record<ChoirEffect, Recipe
       }),
     // A pool goes over to the other side, and stone is heard under it.
     waterMoves: (kit, out, when) => {
-      hiss(kit, out, when, {
+      const end = hiss(kit, out, when, {
         filter: 'lowpass',
         from: 260,
         to: 900,
         glide: 2.4,
         peak: 0.2,
         attack: 1.2,
-        decay: 2.4,
+        decay: 2.2,
       });
-      const low = { from: 62, to: 48, glide: 2.5, peak: 0.16, attack: 0.8, decay: 2 };
-      return tone(kit, out, when + 0.3, low);
+      const low = { from: 62, to: 48, glide: 2.5, peak: 0.16, attack: 0.8, decay: 1.8 };
+      return Math.max(end, tone(kit, out, when + 0.3, low));
     },
     // One note, going round.
     whirlHums: (kit, out, when, { size = 1 }) => {

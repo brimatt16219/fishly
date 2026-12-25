@@ -16,7 +16,7 @@ export const CHOIR_RODS: readonly Rod[] = [
     price: 1_800_000,
     level: 183,
     stats: { lure: 90, luck: 214, control: 26, calm: 26, strength: 160_000 },
-    gives: { hook: 1.25, cast: 1.2 },
+    gives: { hook: 1.4 },
     effect: { kind: 'glint', colors: [0xffffff, 0xffe49c, 0xc89a3c], rate: 1.5, burst: 13 },
   },
   {

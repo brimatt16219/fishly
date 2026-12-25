@@ -28,6 +28,8 @@ import {
   type ChartMessage,
   type ChatMessage,
   type ChatRequest,
+  type ChoirMessage,
+  type ChoirRequest,
   CLOSE_HELD,
   CLOSE_REPLACED,
   type ClientMessage,
@@ -401,6 +403,8 @@ export interface RoomEvents {
   pour(message: PourMessage): void;
   /** The bell, the wave and the glass of the Stormcrown Isles, for whoever they concern. */
   storm(message: StormMessage): void;
+  /** The whirlpools by the Spire of the Sunken Choir, and what its water does with the player. */
+  choir(message: ChoirMessage): void;
   /** The round of the crown of Stormcrown, as the room times it. */
   ring(message: CourseMessage): void;
   /** The copper forks and the great jar of Lee Harbour. */
@@ -575,6 +579,11 @@ export class Connection implements FishingLink {
 
   askStorm(request: StormRequest): void {
     if (this.available) this.room?.send(ROOM.storm, request);
+  }
+
+  /** Says that somebody is at the helm by a whirlpool, and how long they have touched nothing. */
+  askChoir(request: ChoirRequest): void {
+    if (this.available) this.room?.send(ROOM.choir, request);
   }
 
   /** Tips a jug of Swelter. */
@@ -907,6 +916,7 @@ export class Connection implements FishingLink {
     on(ROOM.rods, (message: RodMessage) => this.events.rods(message));
     on(ROOM.frost, (message: FrostMessage) => this.events.frost(message));
     on(ROOM.storm, (message: StormMessage) => this.events.storm(message));
+    on(ROOM.choir, (message: ChoirMessage) => this.events.choir(message));
     on(ROOM.ring, (message: CourseMessage) => this.events.ring(message));
     on(ROOM.jar, (message: JarMessage) => this.events.jar(message));
     on(ROOM.pour, (message: PourMessage) => this.events.pour(message));
