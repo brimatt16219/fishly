@@ -147,7 +147,7 @@ export const QUIET_STORY = {
   none: 'Some things lie about in this sea that belong together. This page is for them.',
   some: 'They were eight, and they were out fishing. It got late.',
   /** Where nothing is found yet: the book does not say where to look, only that there is something. */
-  blank: 'Somebody sleeps here. Nothing is known of them yet.',
+  blank: 'Somebody sleeps here.',
   /** Under it, once all eight are found. */
   all: 'Good night, Manere.',
 } as const;

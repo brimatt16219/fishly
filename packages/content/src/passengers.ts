@@ -206,7 +206,7 @@ const IN_PERSON: Quest = {
 };
 
 /** Where Wren comes to lie, at the very end of the old quay. */
-const QUAY_END = { x: 2.2, y: 0.8, z: 26.2, turn: 160 } as const;
+const QUAY_END = { x: 0.9, y: 0.8, z: 26.6, turn: 160 } as const;
 
 const KEEPS_STILL: Quest = {
   id: 'it-keeps-still',
@@ -418,7 +418,7 @@ const DRY_MINUTE: Quest = {
       task: {
         by: 'ride',
         person: 'win',
-        from: { x: -155.4, y: 0.8, z: -20.6, turn: 30 },
+        from: { x: -155.4, y: 0.7, z: -20.6, turn: 30 },
         to: { ...UNDER_THE_LEAF, z: -812, reach: 16 },
         aboard: 'Take Win Puddock to Swelter',
         fast: 'Not so fast! We shall arrive before it has stopped!',
@@ -448,11 +448,11 @@ const DRY_MINUTE: Quest = {
     {
       goal: 'Wait with her until no rain falls',
       waiting: 'Two minutes. I would not even open that if I were you.',
-      stands: [{ person: 'win', x: 491.2, y: 0.8, z: -823.6, turn: 10 }],
+      stands: [{ person: 'win', x: 494.4, y: 0.5, z: -825.6, turn: 10 }],
       task: {
         by: 'visit',
-        x: 491.2,
-        z: -823.2,
+        x: 494.4,
+        z: -825.2,
         reach: 5,
         dry: true,
         reads: [
@@ -464,7 +464,7 @@ const DRY_MINUTE: Quest = {
     {
       goal: 'Ask Win Puddock how it is',
       waiting: 'She stands on the landing with her face up, and will not hear of shade.',
-      stands: [{ person: 'win', x: 491.2, y: 0.8, z: -823.6, turn: 10 }],
+      stands: [{ person: 'win', x: 494.4, y: 0.5, z: -825.6, turn: 10 }],
       task: {
         by: 'talk',
         person: 'win',
