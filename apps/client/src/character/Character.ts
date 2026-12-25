@@ -52,6 +52,8 @@ const STANDING_NECK = THIGH + SHIN + TORSO;
 const OVER_GAP = 0.36;
 const LOWEST_OVER = 0.55;
 const OVER_HALF = 0.32;
+/** How much further out the front of a costume is than that of clothes: a lamp hangs before it. */
+const COSTUME_DEEP = 0.2;
 /** Where the lamps at a belt shine from, over its waist: a little before them, not to light their own side alone. */
 const LAMP_AT = new THREE.Vector3(0.2, -0.1, 0.45);
 
@@ -206,6 +208,7 @@ export class Character {
     // Gear against the weather covers the belt, and a hood is no place to think of pies.
     if (this.suit) return;
     this.lamp = this.hang(`lamp-${look.lamp}`, look.lampColor, this.torso);
+    if (this.lamp && look.costume !== 'none') this.lamp.position.z = COSTUME_DEEP;
     const thing = this.hang(`over-${look.over}`, look.overColor, this.place);
     if (thing) this.over = { thing, at: Math.max(top, LOWEST_OVER) + OVER_GAP };
   }
