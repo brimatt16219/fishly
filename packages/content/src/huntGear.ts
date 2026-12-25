@@ -89,6 +89,15 @@ export const HUNT_BOBBERS: readonly Bobber[] = [
     effect: { kind: 'glint', colors: [0xffffff, 0xfff0a0, 0xe0b650], rate: 1.2, burst: 10 },
   },
   {
+    id: 'candle-end',
+    name: 'Candle End',
+    description: 'It is carried very straight, and nobody can be seen carrying it.',
+    soldIn: null,
+    price: 0,
+    earn: { by: 'hunt', hunt: 'empty-robes', landings: 3 },
+    effect: { kind: 'embers', colors: [0xffffff, 0xffe49c, 0xd8788a], rate: 0.9, burst: 9 },
+  },
+  {
     id: 'last-lamp',
     name: 'Last Lamp',
     description: 'It has been blown out four times tonight. It does not mind.',

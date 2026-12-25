@@ -1,4 +1,5 @@
 import type { Hunt } from './huntTypes.ts';
+import { BELOW_AT } from './places/choir/at.ts';
 import { inSea, QUAY } from './places/lashings/at.ts';
 import { onCrown } from './places/stormcrown/at.ts';
 import type { Corner } from './types.ts';
@@ -326,6 +327,58 @@ export const STRAY_POINT: Hunt = {
   pays: { helped: { coins: 3300, xp: 1600 }, gone: { coins: 1100, xp: 530 } },
 };
 
+/** Down one side of the aisle of the Nave and up the other. */
+const aisle = (
+  [
+    [4.6, -13.2],
+    [4.6, 13.4],
+    [-4.6, 13.4],
+    [-4.6, -13.2],
+  ] as const
+).map(([x, z]): Corner => [BELOW_AT.x + x, BELOW_AT.z + z]);
+
+export const EMPTY_ROBES: Hunt = {
+  id: 'empty-robes',
+  name: 'The Empty Robes',
+  area: 'sunken-choir',
+  level: 185,
+  fish: 'evensong',
+  begins: { by: 'clock', far: true },
+  way: { corners: aisle, closed: true, speed: 0.7 },
+  lies: 2.05,
+  stays: 300,
+  form: 'each',
+  thing: {
+    kind: 'robes',
+    least: 8,
+    each: 1,
+    most: 24,
+    gap: 2.1,
+    drum: { every: 1.2, slack: 0.4 },
+    steps: 8,
+    near: 5,
+  },
+  body: [],
+  // From the aisle to wherever the water of either side begins, and a throw farther.
+  reach: 24,
+  words: {
+    where: 'The Nave of the Sunken Choir',
+    news: 'Candles are coming up the Nave of the Sunken Choir, in a line, and at a walk.',
+    unknown: 'Robes, and nobody',
+    near: 'Walk along beside the robes, one step to each stroke of the drum. Eight, and a hood turns to you!',
+    weak: 'Your rod would never hold that. Walk along for eight steps all the same: that is noticed, and paid.',
+    work: 'Step',
+    gone: 'The last candle has gone out at the north door. The robes hang in their cupboard again.',
+    landed: 'One hood was empty as they went out. The others walked on as if they had not noticed.',
+    book: [
+      'There is nobody in it. It is most particular about that, and holds its sleeves accordingly.',
+      'They have forgotten what the walk was for. None of them wants to be the first to ask.',
+      'Somebody irons them. The cupboard has been locked since before the water.',
+    ],
+  },
+  pays: { helped: { coins: 3900, xp: 1900 }, gone: { coins: 1300, xp: 640 } },
+};
+
 export const FAR_HUNTS: readonly Hunt[] = [
   BAILIFF,
   HOUSE_THAT_LEFT,
@@ -333,4 +386,5 @@ export const FAR_HUNTS: readonly Hunt[] = [
   LONG_DRINK,
   WALKING_LIGHT,
   STRAY_POINT,
+  EMPTY_ROBES,
 ];

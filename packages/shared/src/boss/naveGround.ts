@@ -53,6 +53,7 @@ export class NaveGround implements BossGround {
   private needs = 0;
   private voices: NaveFloor['voices'];
   private bare: NaveFloor['bare'];
+  private hand: NaveFloor['holds'] = { at: 0 };
   private changed = true;
   private now = 0;
 
@@ -143,12 +144,13 @@ export class NaveGround implements BossGround {
   }
 
   news(): BossEvent[] {
-    const { now, side, water, walk, needs, voices, bare } = this;
+    const { now, side, hand, water, walk, needs, voices, bare } = this;
     return [
       {
         type: 'nave',
         now,
         side,
+        holds: { ...hand },
         water: { ...water },
         walk: { ...walk },
         ropes: this.ropes.map((rope) => ({ ...rope })),
@@ -235,6 +237,7 @@ export class NaveGround implements BossGround {
   }
 
   end(): void {
+    this.hand = { ...this.hand, ends: this.now };
     this.voices = undefined;
     this.ropes = [];
     this.changed = true;
@@ -244,7 +247,10 @@ export class NaveGround implements BossGround {
   tick(now: number): void {
     this.now = now;
     // Its way in begins with the fight.
-    if (this.walk.at === 0) this.walk.at = now;
+    if (this.walk.at === 0) {
+      this.walk.at = now;
+      this.hand = { at: now };
+    }
     this.tell();
   }
 
@@ -322,7 +328,7 @@ export class NaveGround implements BossGround {
     this.letGo(id);
     if (by === 'snap' || this.number !== 0) return;
     // Whoever is struck goes over into the ropes, and one that was tied is off again.
-    const tied = this.ropes.findLast(({ pier }) => pier !== undefined);
+    const tied = [...this.ropes].reverse().find(({ pier }) => pier !== undefined);
     if (!tied || !this.isLoose) return;
     delete tied.pier;
     this.done -= 1 / this.needs;
@@ -361,7 +367,10 @@ export class NaveGround implements BossGround {
 
   private takeRope(one: BossFighter, now: number): void {
     const { boss } = this.tools;
-    if (this.ropes.some(({ by }) => by === one.id)) return this.letGo(one.id);
+    if (this.ropes.some(({ by }) => by === one.id)) {
+      this.letGo(one.id);
+      return;
+    }
     const body = this.body(now);
     let best: NaveRope | undefined;
     let least = boss.ropes.reach + 0.6;

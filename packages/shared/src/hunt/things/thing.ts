@@ -39,6 +39,8 @@ export type HuntMood =
   /** It is a ship, and it is not. */
   | 'poses'
   | 'gapes'
+  /** A line of robes goes by, to a drum. */
+  | 'marches'
   /** It is over. */
   | 'lands'
   | 'leaves';
@@ -61,9 +63,9 @@ export const holdsLines = (mood: HuntMood): boolean => HOLDING.has(mood);
 
 /** What pages are told of the one thing a hunt has to itself, besides its mood. */
 export interface ThingSight {
-  /** Lights at first, meetings won, strokes on the anvils, mouthfuls poured, ropes needed, strikes so far, lamps lit, pools climbed, or bells rung. */
+  /** Lights or robes at first, meetings won, strokes on the anvils, mouthfuls poured, ropes needed, strikes so far, lamps lit, pools climbed, or bells rung. */
   count: number;
-  /** By their place in its list: lights off the chain, lit windows, the anvil struck last, ropes that are held, or lamps that burn. */
+  /** By their place in its list: lights off the chain, robes with nobody in them, lit windows, the anvil struck last, ropes that are held, or lamps that burn. */
   taken: readonly number[];
   /** Metres along its way of the next place where there will be something to do, or 0. */
   next: number;
@@ -113,8 +115,8 @@ export abstract class Thing<Rules extends HuntThing = HuntThing> {
     return undefined;
   }
 
-  /** What a bobber at a spot has hold of, for the form `each`: a number of its own, or nothing. */
-  hold(_x: number, _z: number, _now: number): number | undefined {
+  /** What a bobber at a spot has hold of, for the form `each`: a number of its own, or nothing. `player` threw it. */
+  hold(_x: number, _z: number, _now: number, _player?: string): number | undefined {
     return undefined;
   }
 

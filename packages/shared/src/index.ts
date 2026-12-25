@@ -177,6 +177,7 @@ export {
 export {
   bankOf,
   depthOf,
+  drySide,
   fromAisle,
   hasArrived,
   inHall,
@@ -187,6 +188,7 @@ export {
   type NaveSide,
   type NaveWalk,
   type NaveWater,
+  naveHeld,
   onNaveFloor,
   quietAt,
   ropeEnd,
@@ -504,6 +506,7 @@ export { anvilAt } from './hunt/things/crust.ts';
 export { guestStop } from './hunt/things/guest.ts';
 export { lampAt } from './hunt/things/lamps.ts';
 export { untilRing } from './hunt/things/meetings.ts';
+export { strokeAt } from './hunt/things/robes.ts';
 export { ropeAt } from './hunt/things/ropes.ts';
 export { marksLeft } from './hunt/things/strikes.ts';
 export { type HuntMood, holdsLines } from './hunt/things/thing.ts';

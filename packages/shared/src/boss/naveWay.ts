@@ -1,4 +1,5 @@
-import type { NaveBoss } from '@fishly/content';
+import type { NaveBoss, Song } from '@fishly/content';
+import type { HeldWater } from '../choir.ts';
 import type { Mark, Spot } from './marks.ts';
 
 /**
@@ -36,6 +37,8 @@ export interface NaveRope {
 export interface NaveFloor {
   now: number;
   side: NaveSide;
+  /** Since when it has the water of the Nave in its hand, and when it let go of it. */
+  holds: { at: number; ends?: number };
   water: NaveWater;
   walk: NaveWalk;
   ropes: NaveRope[];
@@ -55,6 +58,28 @@ export type NaveEvent =
 
 /** What a player there asks to do, by the button: a rope or the bell's rope, or an answer. */
 export type NaveWork = 'rope' | 'answer' | 'hold';
+
+/** Seconds until it has all of the water in its hand, and until the song has it back. */
+const TAKES_HOLD = 7;
+const LETS_GO = 14;
+
+/** What it does to the water of the Nave now. Without a fight nothing, and the song has it. */
+export function naveHeld(
+  { arena }: NaveBoss,
+  { side, holds, water }: Pick<NaveFloor, 'side' | 'holds' | 'water'>,
+  now: number,
+): HeldWater | undefined {
+  const { at, ends } = holds;
+  const weight =
+    Math.min(1, Math.max(0, (now - at) / TAKES_HOLD)) *
+    (ends === undefined ? 1 : Math.max(0, 1 - (now - ends) / LETS_GO));
+  if (weight <= 0) return undefined;
+  // The voices of the high song have the east.
+  return { room: arena.room, full: side === 1 ? 'low' : 'high', deep: depthOf(water, now), weight };
+}
+
+/** The side that lies dry, by the song that is sung: that is the one it takes. */
+export const drySide = (song: Song): NaveSide => (song === 'low' ? 1 : -1);
 
 export function depthOf({ from, to, at, takes }: NaveWater, now: number): number {
   const t = takes > 0 ? Math.min(1, Math.max(0, (now - at) / takes)) : 1;

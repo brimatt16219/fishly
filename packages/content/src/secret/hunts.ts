@@ -100,6 +100,11 @@ export const HUNT_SECRETS: Readonly<Record<string, HuntSecret>> = {
       lands: 9,
     },
   },
+  'empty-robes': {
+    bites: { least: 700, most: 1500 },
+    baseXp: 340,
+    works: 8,
+  },
   'old-douse': {
     baseXp: 160,
     works: 2,

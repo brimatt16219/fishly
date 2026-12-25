@@ -92,7 +92,9 @@ describe('the rota of the clock', () => {
 
 describe('the ways', () => {
   it('keep to water, and off every shore', () => {
-    for (const { id, way } of HUNTS.hunts) {
+    for (const { id, way, thing } of HUNTS.hunts) {
+      // Robes walk, and not on water.
+      if (thing.kind === 'robes') continue;
       const path = wayOf({ way });
       for (let along = 0; along <= path.length; along += 1) {
         // Of one that goes from pool to pool, or from isle to isle, only its stops are water.
