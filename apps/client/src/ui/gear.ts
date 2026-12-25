@@ -169,6 +169,8 @@ export function earnWords(earn: Earn): string {
       return 'Given for fish at Raftmarket';
     case 'stall':
       return 'Sold below the harbour, by night, every second one';
+    case 'wardrobe':
+      return `Sold at the wardrobe for ${earn.price.toLocaleString('en-GB')} coins`;
     case 'level':
       return `Reach level ${earn.level}`;
     case 'post':

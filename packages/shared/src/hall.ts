@@ -11,6 +11,14 @@ import {
   type Tank,
 } from '@fishly/content';
 import type { BagFish } from './bag.ts';
+import {
+  kindOfPiece,
+  type PieceSpot,
+  type PieceView,
+  type PlacedPiece,
+  pieceTurn,
+  type SpotProblem,
+} from './furniture.ts';
 import { WalkMap } from './walk.ts';
 
 /**
@@ -142,6 +150,9 @@ export interface HallView {
   owner: string;
   mine: boolean;
   tanks: TankView[];
+  /** The furniture that stands in it; and for the owner, what they have put away. */
+  pieces: PlacedPiece[];
+  stored?: PieceView[];
   /** For the owner: the habitats they have, and how many of each decoration, set out or not. */
   habitats: string[];
   decor: Record<string, number>;
@@ -177,6 +188,11 @@ export type HallRequest =
   | { type: 'buyTank'; tankId: string }
   | { type: 'buyHabitat'; habitatId: string }
   | { type: 'buyDecor'; decorId: string }
+  /** Buys a piece of furniture, which begins put away. */
+  | { type: 'buyPiece'; kind: string }
+  /** Stands a piece somewhere, painted so, or puts it away. */
+  | { type: 'setPiece'; id: string; paint: number; at: PieceSpot }
+  | { type: 'stowPiece'; id: string }
   /** Put a fish from the bag into a tank, or take one back out. */
   | { type: 'put'; tankId: string; itemId: string }
   | { type: 'take'; itemId: string }
@@ -208,6 +224,10 @@ export type HallProblem =
   | 'fed'
   | 'shut'
   | 'signed'
+  /** Why furniture cannot stand somewhere. `sat`: somebody else sits on it. `plenty`: they own as much as they may. */
+  | SpotProblem
+  | 'sat'
+  | 'plenty'
   /** A trade is open: nothing the player owns changes until it is over. */
   | 'trading';
 
@@ -217,7 +237,7 @@ export type HallMessage =
   | { type: 'hall'; hall: HallView; welcome?: true }
   /** Outside again. `shut`: because the hall's owner shut its doors. */
   | { type: 'left'; shut?: true }
-  | { type: 'bought'; kind: 'tank' | 'habitat' | 'decor' | 'food'; id: string }
+  | { type: 'bought'; kind: 'tank' | 'habitat' | 'decor' | 'food' | 'piece'; id: string }
   | { type: 'collected'; coins: number; xp: number; bait: { id: string; count: number }[] }
   | { type: 'halls'; halls: HallListing[]; name?: string }
   | { type: 'signed' }
@@ -231,6 +251,20 @@ const ITEM_ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 const LONGEST_SEARCH = 24;
 /** More places than any tank has. */
 const MOST_PLACES = 40;
+/** Farther out than any hall reaches, in metres, and more paints than there are. */
+const FARTHEST = 100;
+const MOST_PAINTS = 100;
+
+/** A spot for furniture, if it is one: numbers, and in reach. */
+function readSpot(value: unknown): PieceSpot | undefined {
+  if (typeof value !== 'object' || value === null) return undefined;
+  const { x, z, turn } = value as Record<string, unknown>;
+  const isNear = (one: unknown): one is number =>
+    typeof one === 'number' && Number.isFinite(one) && Math.abs(one) <= FARTHEST;
+  if (!isNear(x) || !isNear(z) || typeof turn !== 'number') return undefined;
+  // Whether it is a spot of the net, and a free one, is for the hall to say.
+  return { x, z, turn };
+}
 
 /** A request from a browser, or nothing if it is not one. */
 export function readHallRequest(value: unknown): HallRequest | undefined {
@@ -248,9 +282,12 @@ export function readHallRequest(value: unknown): HallRequest | undefined {
     sticker,
     open,
     foodId,
+    id,
+    paint,
+    at,
   } = value as Record<string, unknown>;
-  const isId = (id: unknown): id is string => typeof id === 'string' && CONTENT_ID.test(id);
-  const isItem = (id: unknown): id is string => typeof id === 'string' && ITEM_ID.test(id);
+  const isId = (one: unknown): one is string => typeof one === 'string' && CONTENT_ID.test(one);
+  const isItem = (one: unknown): one is string => typeof one === 'string' && ITEM_ID.test(one);
   switch (type) {
     case 'enter':
     case 'leave':
@@ -276,6 +313,17 @@ export function readHallRequest(value: unknown): HallRequest | undefined {
       return isId(habitatId) ? { type, habitatId } : undefined;
     case 'buyDecor':
       return isId(decorId) ? { type, decorId } : undefined;
+    case 'buyPiece':
+      return isId(kind) ? { type, kind } : undefined;
+    case 'setPiece': {
+      const spot = readSpot(at);
+      const isPaint =
+        Number.isInteger(paint) && (paint as number) >= 0 && (paint as number) < MOST_PAINTS;
+      if (!isItem(id) || !spot || !isPaint) return undefined;
+      return { type, id, paint: paint as number, at: spot };
+    }
+    case 'stowPiece':
+      return isItem(id) ? { type, id } : undefined;
     case 'put':
       return isId(tankId) && isItem(itemId) ? { type, tankId, itemId } : undefined;
     case 'take':
@@ -284,9 +332,10 @@ export function readHallRequest(value: unknown): HallRequest | undefined {
       return isId(tankId) && isId(habitatId) ? { type, tankId, habitatId } : undefined;
     case 'place': {
       const known = DECOR_KINDS.find((one) => one === kind);
-      const at =
+      const isPlace =
         Number.isInteger(place) && (place as number) >= 0 && (place as number) < MOST_PLACES;
-      if (!isId(tankId) || !known || !at || !(decorId === null || isId(decorId))) return undefined;
+      if (!isId(tankId) || !known || !isPlace || !(decorId === null || isId(decorId)))
+        return undefined;
       return { type, tankId, kind: known, place: place as number, decorId };
     }
     default:
@@ -362,8 +411,12 @@ const corners = ([minX, minZ, maxX, maxZ]: FloorRect) =>
     [minX + HALL_AT.x, maxZ + HALL_AT.z],
   ] as const;
 
-/** Where a player may walk in a hall with these tanks. The page and the room each build it. */
-export function hallWalkMap(rules: AquariumRules, tanks: Iterable<string>): WalkMap {
+/** Where a player may walk in a hall with these tanks and this furniture. The page and the room each build it. */
+export function hallWalkMap(
+  rules: AquariumRules,
+  tanks: Iterable<string>,
+  pieces: readonly PlacedPiece[] = [],
+): WalkMap {
   const owned = new Set(tanks);
   const open = openRooms(rules, owned);
   const land: Record<string, IslandMap['land'][string]> = {};
@@ -387,6 +440,12 @@ export function hallWalkMap(rules: AquariumRules, tanks: Iterable<string>): Walk
     if (!thing.foot || !open.some((room) => room.id === thing.room)) return;
     block(`thing:${index}`, thing.x, thing.z, thing.foot, ((thing.turn ?? 0) * Math.PI) / 180);
   });
+  for (const { id, kind, at } of pieces) {
+    const known = kindOfPiece(rules, kind);
+    if (!known || known.flat) continue;
+    const [across, deep] = [known.size[0] / 2, known.size[1] / 2];
+    block(`piece:${id}`, at.x, at.z, [-across, -deep, across, deep], pieceTurn(at.turn));
+  }
   const half = KEEPER_HALF;
   block('keeper', rules.keeper.x, rules.keeper.z, [-half, -half, half, half]);
   return new WalkMap({

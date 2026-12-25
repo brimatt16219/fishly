@@ -139,6 +139,8 @@ export { FLOTSAM } from './flotsam.ts';
 export { FROST } from './frost.ts';
 export { PERRIN_AT, THAW } from './frostFolk.ts';
 export type * from './frostTypes.ts';
+export { FURNITURE } from './furniture.ts';
+export type * from './furnitureTypes.ts';
 export {
   AURA_MOTIONS,
   type AuraInk,

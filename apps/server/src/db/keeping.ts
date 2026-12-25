@@ -49,6 +49,7 @@ const NAMES: ReadonlyMap<string, string> = new Map(
     CONTENT.aquarium.habitats,
     CONTENT.aquarium.decor,
     CONTENT.aquarium.tanks,
+    CONTENT.aquarium.pieces.kinds,
     CONTENT.traps.kinds,
     CONTENT.nets.kinds,
   ].flatMap((list) =>
@@ -191,6 +192,7 @@ export const KEEPING: Readonly<Record<string, Keeping>> = {
   altar_drawn: goes('Enchants you have drawn', t.altarDrawn, t.altarDrawn.playerId),
   tanks: goes('Your aquarium: tanks', t.tanks, t.tanks.playerId),
   halls: goes('Your aquarium', t.halls, t.halls.playerId),
+  furniture: goes('Your aquarium: furniture', t.furniture, t.furniture.playerId),
   traps: {
     ...goes('Your traps', t.traps, t.traps.playerId, 'seed'),
     note: 'But for the number that decides what gets in, which would tell it beforehand.',

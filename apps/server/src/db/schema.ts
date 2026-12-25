@@ -219,6 +219,32 @@ export const tanks = pgTable(
   (table) => [primaryKey({ columns: [table.playerId, table.tankId] })],
 );
 
+/** The furniture a player owns for their aquarium hall, a row for each piece. One with no spot is put away. */
+export const furniture = pgTable(
+  'furniture',
+  {
+    id: uuid('id').primaryKey(),
+    playerId: uuid('player_id')
+      .notNull()
+      .references(() => players.id, { onDelete: 'cascade' }),
+    /** Its kind in the game data, and its place in the list of paints. */
+    kind: text('kind').notNull(),
+    paint: integer('paint').notNull(),
+    /** Where it stands in the hall's own metres, and how many eighths it is turned. */
+    x: doublePrecision('x'),
+    z: doublePrecision('z'),
+    turn: integer('turn'),
+    createdAt: created(),
+  },
+  (table) => [
+    index('furniture_player').on(table.playerId),
+    check(
+      'furniture_spot',
+      sql`(${table.x} is null) = (${table.z} is null) and (${table.x} is null) = (${table.turn} is null)`,
+    ),
+  ],
+);
+
 /**
  * A player's aquarium hall as a whole: whether visitors may come in, and what
  * its fish have earned that waits to be collected (`income.ts` in

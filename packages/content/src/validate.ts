@@ -69,6 +69,7 @@ import { checkCrews } from './validateCrews.ts';
 import { checkDeeds } from './validateDeeds.ts';
 import { bloomWaters, checkEmber } from './validateEmber.ts';
 import { checkFar } from './validateFar.ts';
+import { checkFurniture } from './validateFurniture.ts';
 import { checkGear, checkGives } from './validateGear.ts';
 import { checkGodsdeep } from './validateGodsdeep.ts';
 import { checkGuilds, guildThings } from './validateGuilds.ts';
@@ -148,6 +149,7 @@ export function validate(content: Content): string[] {
   checkInsides(content, problems);
   checkBillAndCases(content, problems);
   checkMarket(content, problems);
+  checkFurniture(content, problems);
   checkLamps(content, problems);
   checkSlagwater(content, problems);
   checkPour(content, problems);
@@ -520,6 +522,10 @@ function checkEarn(entry: Entry, earn: Earn, content: Content): void {
       break;
     case 'level':
       entry.whole('earn.level', earn.level, 2, content.levels.cap);
+      break;
+    case 'wardrobe':
+      entry.id('earn.thing', earn.thing);
+      entry.whole('earn.price', earn.price, 1, 1_000_000_000);
       break;
     // That a recipe makes it is checked with the recipes.
     case 'made':
@@ -2011,6 +2017,19 @@ function checkBoats(content: Content, problems: string[]): void {
       checkEarn(entry, boat.earn, content);
     }
     checkDeck(entry, boat);
+    // A joke is paid for the joke: some usual boat that costs no more is as good at everything.
+    const isMatched = (other: Boat): boolean =>
+      other.fleet !== 'joke' &&
+      other.soldIn !== null &&
+      other.price <= boat.price &&
+      other.level <= boat.level &&
+      other.speed >= boat.speed &&
+      other.turn >= boat.turn &&
+      other.gather <= boat.gather &&
+      other.places >= boat.places;
+    if (boat.fleet === 'joke' && !boats.some(isMatched)) {
+      entry.fail('it is better than every usual boat of its price.');
+    }
     for (const dock of boatDocks) {
       const fits = dock.moorings.some((m) => boat.length <= m.length && boat.beam <= m.beam);
       if (!fits) entry.fail(`no mooring at the ${dock.name} is large enough for it.`);

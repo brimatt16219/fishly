@@ -304,6 +304,8 @@ export function tiersOf(content: TierContent): Tiers {
         const wares = content.market.stalls.flatMap((stall) => stall.wares);
         return { level: byPrice(wares.find((ware) => ware.id === earn.thing)?.price ?? 1) };
       }
+      case 'wardrobe':
+        return { level: byPrice(earn.price) };
       case 'blown':
         return { level: levelsOf('ember-isles').from };
       case 'crew': {
