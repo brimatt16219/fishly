@@ -6,11 +6,13 @@ import { drawHouses } from './bellArt';
 import { drawFaces } from './drawLine';
 import { drawFloors } from './hartArt';
 import { drawWeathers } from './rayArt';
+import { drawNight } from './stillArt';
 
 const PICTURES: Readonly<Record<string, typeof drawFaces>> = {
   orrowen: drawFloors,
   weatherback: drawWeathers,
   clamorne: drawHouses,
+  'still-on-line': drawNight,
 };
 
 /** What the book says of a great boss, line by line: before it is beaten, and after. `shards`: in the pouch. */

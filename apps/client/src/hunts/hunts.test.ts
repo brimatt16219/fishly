@@ -96,6 +96,16 @@ describe('the work of the hunts of the large places', () => {
     expect(ruleWords(held, false, false)).toBe('It leans. The ropes hold.');
   });
 
+  it('lets anybody listen once at each mark, and names the only one left', () => {
+    const lies = { mood: 'lies', away: 2 } as const;
+    expect(hasRuleWork(at('sinker-taker', lies))).toBe(true);
+    expect(hasRuleWork(at('sinker-taker', { ...lies, sinceWork: 2 }))).toBe(false);
+    expect(hasRuleWork(at('sinker-taker', { ...lies, mood: 'sinks' }))).toBe(false);
+    const one = at('sinker-taker', { ...lies, taken: [0, 1, 3, 4] });
+    expect(ruleWords(one, false, false)).toContain('Table');
+    expect(ruleWords(one, true, true)).toContain('Listen');
+  });
+
   it('is beside the robes until eight steps have gone well, and tells how many have', () => {
     const beside = at('empty-robes', { mood: 'marches', away: 3 });
     expect(hasRuleWork(beside)).toBe(true);

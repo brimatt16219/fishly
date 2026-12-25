@@ -25,7 +25,8 @@ const put = (run: HuntRun, id: string, more: object = {}): void =>
   run.put({ id, x: X + 8, z: Z, rod: ROD, casts: 9, ready: true, near: true, ...more });
 const at = (mark: number): number => (mark + 0.5) / thing.marks.length;
 function pass(run: HuntRun, seconds: number): void {
-  for (const until = run.time + seconds; run.time < until && !run.isOver; ) run.tick(run.time + 0.05);
+  for (const until = run.time + seconds; run.time < until && !run.isOver; )
+    run.tick(run.time + 0.05);
 }
 /** The mark it lies at, as somebody with a line for each finds out. */
 function found(run: HuntRun): number {

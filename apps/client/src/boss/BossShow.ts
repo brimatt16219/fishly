@@ -128,7 +128,7 @@ export abstract class BossShow {
   /** How far the camera has gone over from the player to the lair, 0 to 1. */
   protected lean = 0;
   private warned = new Set<number>();
-  private holding = false;
+  protected holding = false;
   protected down = false;
   protected readonly spot = new THREE.Vector3();
   private readonly overHeads: THREE.Vector3[] = [];
@@ -181,6 +181,10 @@ export abstract class BossShow {
   /** Whether a mark's landing is felt under every foot, in game pixels. */
   protected shakes(_mark: Mark): number {
     return 1;
+  }
+  /** Nobody is to be woken: nothing shakes and nothing flashes. */
+  protected get isQuiet(): boolean {
+    return false;
   }
   /** Whether the bar is drawn in the dark. */
   protected get isDark(): boolean {
@@ -440,7 +444,7 @@ export abstract class BossShow {
     this.turned(was, mood);
     const feel = hooks.feel();
     const shake = (pixels: number, seconds: number): void => {
-      if (!this.calm && this.inside) feel.shake(pixels, seconds);
+      if (!this.calm && this.inside && !this.isQuiet) feel.shake(pixels, seconds);
     };
     switch (mood) {
       case 'called': {
@@ -468,7 +472,7 @@ export abstract class BossShow {
         shake(3, 0.5);
         if (this.inside) {
           feel.freeze(0.14);
-          if (!this.calm) feel.flash('light');
+          if (!this.calm && !this.isQuiet) feel.flash('light');
           setTimeout(() => hooks.play('bossFlame'), 900);
         }
         break;
@@ -477,7 +481,7 @@ export abstract class BossShow {
         shake(3, 0.6);
         if (this.inside) {
           feel.freeze(0.2);
-          if (!this.calm) feel.flash('light');
+          if (!this.calm && !this.isQuiet) feel.flash('light');
         }
         hooks.news(boss.news.beaten);
         break;

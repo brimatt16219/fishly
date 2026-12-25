@@ -212,6 +212,7 @@ import { BossShows } from './boss/BossShows';
 import { FAWN_CARD_MS, HartShow } from './boss/HartShow';
 import { IthmereShow } from './boss/IthmereShow';
 import { RayShow } from './boss/RayShow';
+import { StillShow } from './boss/StillShow';
 import { DreamShow } from './caldera/DreamShow';
 import { CALDERA_WATER, calderaPlace } from './caldera/look';
 import { callOut } from './calls/callOut';
@@ -1531,6 +1532,11 @@ async function start(): Promise<void> {
           new BellShow({
             ...bossHooks,
             ask: (request) => link.askBoss(request, 'crab'),
+            ownId: () => link.id,
+          }),
+          new StillShow({
+            ...bossHooks,
+            ask: (request) => link.askBoss(request, 'still'),
             ownId: () => link.id,
           }),
         )
@@ -5727,6 +5733,7 @@ async function start(): Promise<void> {
     hart: (message) => bossShow?.hear('hart', message),
     ray: (message) => bossShow?.hear('ray', message),
     crab: (message) => bossShow?.hear('crab', message),
+    still: (message) => bossShow?.hear('still', message),
     hunt: (message) => hunts?.receive(message),
     bell: (message) => {
       if (message.type === 'rung') bell.rung(message.ago, seconds);
@@ -6900,7 +6907,13 @@ async function start(): Promise<void> {
       hud.hideHookNow();
     }
     const edgeHere = loop.stage === 'charging' ? sinksAt() : undefined;
-    if (edgeHere && deepCast) {
+    // A line for something great is let down past marks as well.
+    const lowered = bossShow?.still.lowering.gauge ?? hunts?.lowering.gauge;
+    if (lowered) {
+      if (lowered.mark !== deepMark) sound.play('markPasses', { size: 1 + lowered.mark * 0.35 });
+      deepMark = lowered.mark;
+      hud.showDeep(lowered);
+    } else if (edgeHere && deepCast) {
       const gauge = deepCast.gauge(edgeHere.lip, loop.charge);
       if (gauge.mark !== deepMark) sound.play('markPasses', { size: 1 + gauge.mark * 0.35 });
       deepMark = gauge.mark;
@@ -7831,7 +7844,8 @@ async function start(): Promise<void> {
       panelOpen || bossShow?.isHeld
         ? undefined
         : (bossShow?.ray.use(player.position.x, player.position.z) ??
-          bossShow?.crab.use(player.position.x, player.position.z));
+          bossShow?.crab.use(player.position.x, player.position.z) ??
+          bossShow?.still.use(player.position.x, player.position.z));
     const usable =
       island !== undefined &&
       !birds.isAiming &&
@@ -8364,7 +8378,9 @@ async function start(): Promise<void> {
       playtest?.isOn
         ? playtest.ahead()
         : inFight && !panelOpen && !card.visible && !bossShow?.isReeling
-          ? [...(bossShow?.ray.signs(atX, atZ) ?? []), ...(bossShow?.crab.signs(atX, atZ) ?? [])]
+          ? [bossShow?.ray, bossShow?.crab, bossShow?.still].flatMap(
+              (one) => one?.signs(atX, atZ) ?? [],
+            )
           : lookout
             ? [
                 ...(bossShow?.ray.signs(atX, atZ) ?? []),
@@ -8443,6 +8459,7 @@ async function start(): Promise<void> {
           ...(storm?.lamps ?? []),
           ...(city?.lamps ?? []),
           ...(bossShow?.crab.lamps ?? []),
+          ...(bossShow?.still.lamps ?? []),
           ...(jar?.lamps ?? []),
           ...(small?.lamps ?? []),
         ];

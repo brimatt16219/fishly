@@ -1141,6 +1141,21 @@ export const TAB_PICTURES = {
     '.....yyyy.....',
   ],
 
+  // A long fish on a line, looking up, and the moon over it.
+  'still-on-line': [
+    '....w.....yy..',
+    '....w....yy...',
+    '....w....yy...',
+    '....w.....yy..',
+    '....w.........',
+    '...bbbbb......',
+    '..bbbbbbbb....',
+    '.bwkbbbbbbbb..',
+    '.bwwbybbybbbb.',
+    '.pwwbbbbbbbabb',
+    '..wwwwwwww..aa',
+    '....wwww...aa.',
+  ],
   // A bell on six legs, with its eyes out under the rim.
   clamorne: [
     '......yy......',

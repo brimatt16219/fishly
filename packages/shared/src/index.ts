@@ -520,10 +520,10 @@ export {
   type HuntSaid,
 } from './hunt/run.ts';
 export { anvilAt } from './hunt/things/crust.ts';
+export { type DepthRules, depthMark, depthMetres, depthOut } from './hunt/things/depths.ts';
 export { guestStop } from './hunt/things/guest.ts';
 export { lampAt } from './hunt/things/lamps.ts';
 export { untilRing } from './hunt/things/meetings.ts';
-export { depthMark, depthMetres, depthOut, type DepthRules } from './hunt/things/depths.ts';
 export { strokeAt } from './hunt/things/robes.ts';
 export { ropeAt } from './hunt/things/ropes.ts';
 export { marksLeft } from './hunt/things/strikes.ts';

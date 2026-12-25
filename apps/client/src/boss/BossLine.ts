@@ -80,10 +80,11 @@ export class BossLine {
     return at === undefined ? undefined : at / 1000;
   }
 
-  throw(now: number): boolean {
+  /** `out`: how far it is let down, as a share of the gauge, where a boss or a hunt minds that. */
+  throw(now: number, out?: number): boolean {
     if (this.isOut || this.path.length === 0 || now < this.restsUntil) return false;
     this.thrownAt = now;
-    this.send({ type: 'cast' });
+    this.send({ type: 'cast', ...(out !== undefined && { out }) });
     return true;
   }
 
@@ -136,6 +137,13 @@ export class BossLine {
         if (event.by === 'snap' && this.own && !this.own.state.snapped) this.snap(now);
         break;
     }
+  }
+
+  /** The room has said that a throw found nothing. */
+  refuse(): void {
+    if (this.thrownAt === undefined) return;
+    this.thrownAt = undefined;
+    this.events.refused();
   }
 
   /** The turn is over, or the player is out of the fight. */

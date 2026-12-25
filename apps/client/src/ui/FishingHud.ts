@@ -1,7 +1,19 @@
 import { TIER_IDS, type TierId } from '@fishly/content';
 import type { DeepGauge } from '../godsdeep/DeepCast';
 import { FONTS } from './fonts';
-import { BLUE, CREAM, DARK, GOLD, GREEN, LIFT, MUTED, NAVY, PALETTE, SHADE } from './palette';
+import {
+  BLUE,
+  CREAM,
+  DARK,
+  GOLD,
+  GREEN,
+  LIFT,
+  MUTED,
+  NAVY,
+  ORANGE,
+  PALETTE,
+  SHADE,
+} from './palette';
 import { blank, fill, overlay, paint, type Sprite, stamp } from './pixelArt';
 import { drawText, measureText } from './pixelFont';
 import { markOf, RAINBOW, RARITY_COLORS } from './rarity';
@@ -240,7 +252,7 @@ const MARK_TALL = 19;
  * is at lit, with its name beside it and the metres under that, and a lead on a line that
  * sinks past them.
  */
-export function drawDeep({ out, mark, names, metres }: DeepGauge): Sprite {
+export function drawDeep({ out, mark, names, metres, lies, not = [] }: DeepGauge): Sprite {
   const [font] = FONTS;
   const told = `${metres} m`;
   const wide = font ? Math.max(...[...names, '2000 m'].map((name) => measureText(font, name))) : 0;
@@ -258,6 +270,19 @@ export function drawDeep({ out, mark, names, metres }: DeepGauge): Sprite {
       const y = top + 5 + wave * 4;
       for (const x of [4, 5, 9, 10, 14]) fill(sprite, left + x, y, 1, 1, isAt ? GOLD : BLUE);
       for (const x of [3, 6, 8, 11, 13]) fill(sprite, left + x, y + 1, 1, 1, isAt ? GOLD : BLUE);
+    }
+    if (not.includes(i)) {
+      // Nothing there: struck through.
+      for (let x = 0; x < 9; x++) {
+        fill(sprite, left + 4 + x, top + 5 + x, 2, 2, ORANGE);
+        fill(sprite, left + 12 - x, top + 5 + x, 2, 2, ORANGE);
+      }
+    }
+    if (lies === i) {
+      // A fish lies here.
+      const fish = ['..####...#', '.#.#####.#', '##########', '.#######.#', '..####...#'];
+      overlay(sprite, shape(fish, DARK), left + 5, top + MARK_TALL - 7);
+      overlay(sprite, shape(fish, GOLD), left + 4, top + MARK_TALL - 8);
     }
     if (font && isAt) {
       const width = Math.max(measureText(font, name), measureText(font, told));
@@ -396,7 +421,8 @@ export class FishingHud {
     const steps = gauge.names.length * MARK_TALL;
     const step = Math.round(gauge.out * steps);
     this.element.classList.add('kite');
-    this.show(`deep ${step} ${gauge.mark} ${steps}`, () => drawDeep(gauge));
+    const known = `${gauge.lies} ${gauge.not?.join()}`;
+    this.show(`deep ${step} ${gauge.mark} ${steps} ${known}`, () => drawDeep(gauge));
   }
 
   /**
