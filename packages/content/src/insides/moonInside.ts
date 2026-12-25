@@ -59,7 +59,7 @@ export const MOON_INSIDE: Inside = {
       kind: 'ladder',
       a: {
         ...lateSpot(MOON_AT, 0, 0),
-        reach: 1.9,
+        reach: 2.4,
         label: 'Open the round door',
         stand: { ...lateSpot(MOON_AT, 0, 1.7), facing: 0 },
       },

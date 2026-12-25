@@ -8,6 +8,7 @@ import {
   tollOf,
 } from '@fishly/shared';
 import { formatWeight } from '../fishing/format';
+import type { Kept } from '../ui/GameWindow';
 import { type ListPage, ListPanel, type Row } from '../ui/ListPanel';
 import { CREAM, DARK, NAVY, PALETTE, SHADE } from '../ui/palette';
 import { blank, fill, type Sprite } from '../ui/pixelArt';
@@ -99,7 +100,7 @@ export class MoonPanel extends ListPanel {
           name: phase.name,
           count: when,
           picture: this.iconPicture(moonPicture(k), PALETTE),
-          details: [k === 0 ? 'The round door is bare' : 'It has a fish of its own'],
+          details: [k === 0 ? 'The door is bare' : 'Its own fish'],
         };
       }),
       hint: `The water comes at ${moon.rises}:00 and goes at ${moon.sets}:00.`,
@@ -129,6 +130,10 @@ export class TollPanel extends ListPanel {
 
   protected override get purse(): number {
     return 0;
+  }
+
+  protected override get kept(): Kept {
+    return { line: true };
   }
 
   open(): void {
@@ -177,7 +182,7 @@ export class TollPanel extends ListPanel {
         return {
           key: id,
           name,
-          details: [behind, { words: `Wants: ${wants}`, as: mine ? 'taken' : 'todo' }],
+          details: [{ words: `Wants: ${wants}`, as: mine ? 'taken' : 'todo' }, behind],
           buttons: [give],
           ...(drawn && { picture: drawn }),
         };

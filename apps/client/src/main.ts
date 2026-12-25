@@ -2187,6 +2187,7 @@ async function start(): Promise<void> {
     Object.assign(window, {
       fishly: {
         player,
+        late,
         character,
         line,
         rig,

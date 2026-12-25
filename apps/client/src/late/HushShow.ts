@@ -47,26 +47,34 @@ export class HushShow {
 
   constructor(private readonly rules: LateRules) {
     this.group.name = 'hush';
-    this.rings = Array.from({ length: RINGS.count }, () =>
-      flat(new THREE.RingGeometry(0.86, 1, 18), WHITE),
-    );
+    this.rings = Array.from({ length: RINGS.count }, () => {
+      const ring = flat(new THREE.RingGeometry(0.8, 0.95, 18), WHITE);
+      const edge = flat(new THREE.RingGeometry(0.95, 1.05, 18), INK);
+      edge.visible = true;
+      ring.add(edge);
+      return ring;
+    });
     this.steps = Array.from({ length: STEP.most }, () => ({
       mesh: flat(new THREE.RingGeometry(0.78, 1, 10), 0xa9b8cc),
       at: Number.NEGATIVE_INFINITY,
     }));
-    // An exclamation mark, square, so that it reads the same from all round.
-    const block = (wide: number, high: number, y: number, color: number): void => {
-      const mesh = new THREE.Mesh(
-        new THREE.BoxGeometry(wide, high, wide),
-        new THREE.MeshBasicNodeMaterial({ color }),
-      );
-      mesh.position.y = y;
-      this.mark.add(mesh);
+    // An exclamation mark, square, so that it reads the same from all round. The dark hull
+    // about it keeps it in sight over white sand and white water.
+    const block = (wide: number, high: number, y: number): void => {
+      for (const [more, color, side] of [
+        [0, WHITE, THREE.FrontSide],
+        [0.24, INK, THREE.BackSide],
+      ] as const) {
+        const mesh = new THREE.Mesh(
+          new THREE.BoxGeometry(wide + more, high + more, wide + more),
+          new THREE.MeshBasicNodeMaterial({ color, side }),
+        );
+        mesh.position.y = y;
+        this.mark.add(mesh);
+      }
     };
-    block(0.3, 0.85, 0.75, WHITE);
-    block(0.3, 0.3, 0, WHITE);
-    block(0.42, 0.1, 1.2, INK);
-    block(0.42, 0.1, 0.28, INK);
+    block(0.42, 1.15, 1.05);
+    block(0.42, 0.42, 0);
     this.mark.visible = false;
     this.group.add(this.mark, ...this.rings, ...this.steps.map(({ mesh }) => mesh));
   }

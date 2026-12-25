@@ -13,7 +13,7 @@ export const HUSH_TREE = { x: -2.6, z: -2.8 } as const;
 
 /**
  * Hush: a white islet with one bare tree, and a ring about it in which there is no sound at
- * all. A bite there can only be seen (`apps/client/src/smallPlaces/HushShow.ts`), and
+ * all. A bite there can only be seen (`apps/client/src/late/HushShow.ts`), and
  * whoever keeps still has another water before them (`latePlaces.ts`).
  */
 export const HUSH: PlaceData = {
