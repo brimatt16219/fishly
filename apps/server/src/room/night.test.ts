@@ -30,6 +30,7 @@ const inside = (page: Page) =>
           isOver: boolean;
           credit(id: string, good: boolean): void;
           strength: number;
+          pull?: { turn: number };
         };
         hunt: { id: string };
       }[];
@@ -212,9 +213,21 @@ describe('a night', () => {
     await lie(a);
     soon(a);
     await until(() => partyOf(a)?.phase === 'between', 'the first watch');
+    const pulls = new Set<number | undefined>();
+    const noted = () => {
+      for (const { dream, run } of inside(a).hunts.visits) {
+        if (dream && run) pulls.add(run.pull?.turn);
+      }
+    };
+    const noting = setInterval(noted, 10);
     const first = await meet(a, false);
+    const before = new Set(pulls);
     expect(partyOf(a)?.sleepers.get(a.id)).toBe(2);
+    pulls.clear();
     expect(await meet(a, false)).toBe(first);
+    clearInterval(noting);
+    // The page would take a turn of the same number for the one it knows, minutes on.
+    expect([...pulls].some((turn) => turn !== undefined && !before.has(turn))).toBe(true);
     soon(a);
     await until(() => partyOf(a)?.phase === 'fights', 'it again');
     await new Promise((resolve) => setTimeout(resolve, 120));

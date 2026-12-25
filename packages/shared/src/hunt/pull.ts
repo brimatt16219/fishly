@@ -50,6 +50,7 @@ export class Pull {
   private readonly how: NonNullable<HuntSecret['pull']>;
   private readonly moves: FightRules;
   private readonly seed: number;
+  private readonly first: number;
   private readonly lines = new Map<string, Running>();
   private readonly rests = new Map<string, number>();
   private startedAt = 0;
@@ -71,11 +72,15 @@ export class Pull {
     how: NonNullable<HuntSecret['pull']>;
     moves: FightRules;
     seed: number;
+    /** Its turns are counted from here. */
+    first: number;
   }) {
     this.rules = options.rules;
     this.how = options.how;
     this.moves = options.moves;
     this.seed = options.seed;
+    this.first = options.first;
+    this.turn = options.first;
   }
 
   /** It can be held from now on. Every turn moves another way. */
@@ -84,7 +89,7 @@ export class Pull {
     this.isOn = true;
     this.startedAt = now;
     this.last = Number.POSITIVE_INFINITY;
-    const seed = streamSeed(this.seed, `turn ${this.turn}`);
+    const seed = streamSeed(this.seed, `turn ${this.turn - this.first}`);
     const rate = this.rules.stepsPerSecond;
     const { tempo, behaviours } = this.how;
     this.path = createFishPath(seed, { stamina: 1, tempo, behaviours }, 0, this.moves, rate);

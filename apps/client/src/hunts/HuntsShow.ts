@@ -325,6 +325,18 @@ export class HuntsShow {
     return isBurnt || this.hooks.strength() < this.lightest(hunt);
   }
 
+  /** Lets go of the line, so that the feet are free again. The room has to hear of it: there it would hold on. */
+  private release(): void {
+    this.line.letGo();
+    this.hooks.bringIn();
+    this.hooks.ask({ type: 'letGo' });
+  }
+
+  /** What there is to do with a line on it besides pulling, as the second button. */
+  get letsGo(): { label: string; use: () => void } | undefined {
+    return this.line.isOn ? { label: 'Let go', use: () => this.release() } : undefined;
+  }
+
   /** Its other work, if there is any for the player just now, as a button. */
   use(): { label: string; away: number; use: () => void } | undefined {
     const near = this.nearest(true);
@@ -338,10 +350,7 @@ export class HuntsShow {
       use: () => {
         this.workedAt = this.now;
         // Whoever hauls a rope has to let go of their line for it. One hand is enough for the rest.
-        if (this.line.isOut && !isOneHanded(hunt)) {
-          this.line.letGo();
-          this.hooks.bringIn();
-        }
+        if (this.line.isOut && !isOneHanded(hunt)) this.release();
         this.hooks.ask({ type: 'work' });
         if (hunt.thing.kind === 'windows') this.hooks.play('huntKnock');
         if (hunt.thing.kind === 'meetings') this.hooks.play('huntAnswer');
@@ -523,7 +532,9 @@ export class HuntsShow {
       case 'path':
       case 'line':
       case 'fix':
-        this.line.receive(message, this.now);
+        // By the clock and not by the last frame: after a long one, as when its model has just come,
+        // the page would think itself far ahead in the turn, and snap every line it is given.
+        this.line.receive(message, performance.now() / 1000);
         break;
       case 'snapped':
         this.tellStruck();
@@ -634,7 +645,7 @@ export class HuntsShow {
 
   /** The connection is gone, and all of it with it. */
   clear(): void {
-    this.line.letGo();
+    this.line.forget();
     for (const { beast } of this.visits.values()) beast?.dispose();
     this.visits.clear();
     this.kinds.clear();

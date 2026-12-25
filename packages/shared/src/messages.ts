@@ -378,7 +378,7 @@ export interface ClockChange extends TowChoice, PlaceChoice {
     fish?: string;
     coat?: string;
     shiny?: boolean;
-    /** Great fish they have landed once, by their hunts, without what those pay. */
+    /** Great fish they have landed once, by their hunts, without what those pay, or watches of the Unquiet Night this week. */
     greats?: string[];
   };
 }

@@ -8,6 +8,7 @@ import {
   type HiddenPlace,
   type HuntPay,
   MOTHS,
+  NIGHT,
   OUTLINE_IDS,
   type Place,
   type RarityId,
@@ -190,6 +191,7 @@ import {
   type WeekProblem,
   type WordMessage,
   wardrobeDistance,
+  watchName,
   waterNow,
   weekAreas,
   weekAt,
@@ -6398,9 +6400,11 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         },
       });
     }
-    for (const { id } of islandSettings.content.hunts.hunts) {
+    const visit = watchName(weekAt(Date.now()).week);
+    const { hunts } = islandSettings.content.hunts;
+    for (const id of [...hunts.map((hunt) => hunt.id), ...NIGHT.watches]) {
       if (!Array.isArray(give.greats) || !give.greats.includes(id)) continue;
-      const met = { hunt: id, visit: 'development tools', landed: true, company: 1 };
+      const met = { hunt: id, visit, landed: true, company: 1 };
       this.hunts.record(seat, met);
       this.payHunt(seat, met, { coins: 0, xp: 0 });
     }

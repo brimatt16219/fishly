@@ -27,11 +27,22 @@ if (!map) throw new Error('No sea');
 const walk = new WalkMap(map);
 const ROD = { control: 60, calm: 60, strength: 100_000, heatproof: true };
 
-function visit(id: string, { players = 1, seed = 3 } = {}): HuntRun {
+function visit(id: string, { players = 1, seed = 3, firstPull = 0 } = {}): HuntRun {
   const secret = CONTENT.huntSecrets[id];
   if (!secret) throw new Error(`No secret ${id}`);
   const { fight: moves } = CONTENT;
-  return new HuntRun({ hunt: hunt(id), secret, rules: HUNTS, moves, seed, now: 0, players, kg: 1 });
+  const rules = HUNTS;
+  return new HuntRun({
+    hunt: hunt(id),
+    secret,
+    rules,
+    moves,
+    seed,
+    now: 0,
+    players,
+    kg: 1,
+    firstPull,
+  });
 }
 
 const put = (run: HuntRun, id: string, x: number, z: number): void =>
@@ -134,6 +145,19 @@ describe('the Quarrel', () => {
     expect(run.player('a')?.worked).toBe(1);
     pass(run, 1);
     expect(run.mood).toBe('feeds');
+  });
+
+  it('pulls the same way whatever its turns are counted from', () => {
+    const paths = [0, 5000].map((firstPull) => {
+      const run = visit('the-quarrel', { firstPull });
+      return pass(run, 2).flatMap((said) =>
+        'event' in said && said.event.type === 'path'
+          ? [[said.event.turn - firstPull, said.event.path]]
+          : [],
+      );
+    });
+    expect(paths[0]?.length).toBeGreaterThan(0);
+    expect(paths[1]).toEqual(paths[0]);
   });
 
   it('gives in once neither has anything left', () => {

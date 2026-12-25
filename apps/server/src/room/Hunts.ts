@@ -61,6 +61,8 @@ export interface HuntHost {
 /** Seconds between two looks at what is due, and two writes of where one is. */
 const LOOKS_EVERY = 1;
 const WRITES_EVERY = 2;
+/** More turns at the line than any of them takes: none counts into the turns of the next one. */
+const PULLS_EACH = 1000;
 /** Pages this near its body are sent the bar's path, in metres. They need not have a line out. */
 const HEARS_WITHIN = 48;
 /** How long a bobber flies, in seconds, about. */
@@ -289,6 +291,7 @@ export class Hunts {
       kg: species.weight.min,
       late: Math.max(0, now - one.comesAt),
       turn: one.turn,
+      firstPull: Number(this.names.get(one) ?? 0) * PULLS_EACH,
     });
   }
 

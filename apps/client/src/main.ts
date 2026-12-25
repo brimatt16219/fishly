@@ -7957,7 +7957,7 @@ async function start(): Promise<void> {
     // Taking the helm of the player's own boat, or leaving it to walk the deck.
     const helmHere = usable && (crew.atHelm || crew.canTakeHelm);
     // Ashore, the same button is for the second thing to do at a place.
-    const also = here?.also;
+    const also = here?.also ?? (panelOpen ? undefined : hunts?.letsGo);
     helmPrompt.hidden = !(helmHere || also) || card.visible || playtest?.isOn === true;
     const helmLabel = also?.label ?? (crew.atHelm ? 'Leave the helm' : 'Take the helm');
     if (!helmPrompt.hidden && helmPrompt.textContent !== helmLabel) {

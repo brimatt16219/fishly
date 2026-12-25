@@ -138,6 +138,14 @@ export class BossLine {
     }
   }
 
+  /** The next room counts its turns afresh. */
+  forget(): void {
+    this.letGo();
+    this.turn = 0;
+    this.path = [];
+    this.attacks = [];
+  }
+
   /** The turn is over, or the player is out of the fight. */
   letGo(): void {
     this.own = undefined;

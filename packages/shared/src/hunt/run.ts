@@ -79,6 +79,11 @@ export interface HuntRunOptions {
   late?: number;
   /** Which of its visits this is, for one that comes to another place each time. */
   turn?: number;
+  /**
+   * The number its turns at the line are counted from. No two great fish of a room may share a
+   * turn: a page tells by it that a new one has begun, and would think itself minutes into it.
+   */
+  firstPull?: number;
 }
 
 /** Somebody who has pulled nothing for this long is not counted for its strength. */
@@ -126,6 +131,7 @@ export class HuntRun {
     kg,
     late = 0,
     turn = 0,
+    firstPull = 0,
   }: HuntRunOptions) {
     this.kg = kg;
     this.hunt = hunt;
@@ -139,7 +145,7 @@ export class HuntRun {
     this.endsAt = now + Math.max(0, hunt.stays - late);
     this.going = { along: hunt.way.speed * late, speed: hunt.way.speed, since: now };
     if (secret.pull) {
-      this.pull = new Pull({ rules: rules.line, how: secret.pull, moves, seed });
+      this.pull = new Pull({ rules: rules.line, how: secret.pull, moves, seed, first: firstPull });
     }
     this.thing = makeThing(this, Math.max(1, players));
     this.thing.begin(now);
