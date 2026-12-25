@@ -104,6 +104,10 @@ export class NaveGround implements BossGround {
     return inItsHall(this.tools.boss, this.side, spot, this.number === MUFFLED);
   }
 
+  claims(spot: Place): boolean {
+    return inItsHall(this.tools.boss, this.side, spot);
+  }
+
   tookPart(id: string): boolean {
     return this.joined.has(id);
   }

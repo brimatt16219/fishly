@@ -1,9 +1,11 @@
 import { type Boat, type ChoirRules, INSIDE_ROOMS, type SongPool } from '@fishly/content';
 import {
   type ChoirMessage,
+  type HeldWater,
+  heldWays,
   insideAt,
-  isFull,
-  isLow,
+  isFullIn,
+  isLowIn,
   liftOf,
   loudest,
   type PoolEvent,
@@ -45,6 +47,8 @@ export interface ChoirWorld {
   putAshore(seat: Seat, spot: { x: number; z: number }): void;
   /** Takes a player's boat off the water. It is still theirs, at any dock. */
   putAway(ownerId: string): void;
+  /** Something that has the water of a room in its hand now. */
+  held(): HeldWater | undefined;
   /** The song has changed while they stood in a room. */
   heardSong(seat: Seat, room: string): void;
 }
@@ -97,10 +101,15 @@ export class Choir {
     return songWays(this.rules, this.world.hour(), SLACK);
   }
 
+  /** The open ways of the map, with those over the floor of a room whose water is held put right. */
+  walks(open: string[]): string[] {
+    return heldWays(this.rules, open, this.song, this.world.held(), SLACK);
+  }
+
   /** The water at a spot: shut while the song has it on the other side. */
   water<Of extends object>(water: Of, x: number, z: number): Of & Pick<Water, 'shut'> {
     const pool = songPoolAt(this.rules, x, z);
-    if (!pool || isFull(this.song, pool.song, SLACK)) return water;
+    if (!pool || isFullIn(this.song, pool, this.world.held(), SLACK)) return water;
     return { ...water, shut: this.rules.song.words.dry };
   }
 
@@ -131,15 +140,18 @@ export class Choir {
       }
     }
     this.verse = now.verse;
+    const held = this.world.held();
     for (const [id, pool] of [...this.lines]) {
-      if (isFull(now, pool.song, SLACK)) continue;
+      if (isFullIn(now, pool, held, SLACK)) continue;
       this.lines.delete(id);
       this.room.seat(id)?.host.pullIn(words.drained);
     }
     for (const seat of this.room.seats()) {
       if (seat.aboard || seat.inside) continue;
       const pool = songPoolAt(this.rules, seat.placed.x, seat.placed.z);
-      if (!pool || isLow(this.rules, now, pool.song)) continue;
+      if (!pool || isLowIn(this.rules, now, pool, held)) continue;
+      // Whoever has the water in hand sets them down by itself.
+      if (held?.weight === 1 && pool.room === held.room && pool.song !== held.full) continue;
       this.world.putAshore(seat, liftOf(pool, seat.placed.x, seat.placed.z));
       this.say(seat, { type: 'lifted' });
     }

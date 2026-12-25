@@ -153,7 +153,7 @@ describe('Clamorne in the Nave', () => {
     expect(all.fight.fighter('b')?.hits).toBe(0);
     expect(all.fight.counted).toBe(1);
     // The other hall is no part of it at all.
-    expect(all.fight.holds(inHall(CLAMORNE, -1, [20, 0]))).toBe(false);
+    expect(all.fight.claims(inHall(CLAMORNE, -1, [20, 0]))).toBe(false);
   });
 
   it('wants its voices answered where they belong, and settles down again if they are not', () => {

@@ -356,8 +356,8 @@ export class BossFight {
   }
 
   /** Whether a spot belongs to the fight, for whoever would do something else there. */
-  holds(spot: Place): boolean {
-    return this.ground.holds(spot);
+  claims(spot: Place): boolean {
+    return this.ground.claims?.(spot) ?? this.ground.holds(spot);
   }
 
   /** Whether somebody has a part in it, and does not only stand by. */

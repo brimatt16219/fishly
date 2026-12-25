@@ -17,6 +17,8 @@ import { onSeaGround, onSeaWall, onSeaWater } from './seaWay.ts';
 export interface BossGround {
   /** Whether a spot is in the fight at all. */
   holds(spot: Place): boolean;
+  /** Whether nobody can do anything else at a spot, if that is not the same: whoever takes no part goes on beside it. */
+  claims?(spot: Place): boolean;
   /** Whether somebody standing at a spot is struck by a mark. */
   isHit(mark: Mark, spot: Place): boolean;
   /** Somebody in the fight, on their feet, on every tick. */
