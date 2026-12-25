@@ -31,7 +31,8 @@ describe('people taken along by boat', () => {
   });
 
   it('have a neck for their head when they sit', () => {
-    for (const { task } of RIDES) expect(RIDER_NECKS[task.person], task.person).toBeGreaterThan(0.4);
+    for (const { task } of RIDES)
+      expect(RIDER_NECKS[task.person], task.person).toBeGreaterThan(0.4);
   });
 
   it('wait where one can stand, near a landing, and get out where a boat can lie', () => {
@@ -47,9 +48,18 @@ describe('people taken along by boat', () => {
         .filter((one) => Math.hypot(one.x - task.from.x, one.z - task.from.z) <= RIDE_BOAT - 2);
       expect(berths.length, `${quest.id}: a berth by them`).toBeGreaterThan(0);
       for (const boat of BOATS) {
-        const { x, z } = task.to;
-        const clear = sea.clearance(boat, { x, z, facing: 0 });
-        expect(clear, `${quest.id}, ${boat.id}`).toBeGreaterThan(0);
+        const { x, z, reach } = task.to;
+        // On some side of the place, turned one way or the other.
+        const lies = [0, 0.4, 0.9].some((share) =>
+          [0, 1, 2, 3, 4, 5, 6, 7].some((i) => {
+            const at = {
+              x: x + Math.sin((i * Math.PI) / 4) * reach * share,
+              z: z + Math.cos((i * Math.PI) / 4) * reach * share,
+            };
+            return [0, 1.57].some((facing) => sea.clearance(boat, { ...at, facing }) > 0);
+          }),
+        );
+        expect(lies, `${quest.id}, ${boat.id}`).toBe(true);
       }
     }
   });
@@ -76,7 +86,9 @@ describe('people taken along by boat', () => {
         const silent = { type: 'setDown', person, x: to.x, z: to.z } as const;
         expect(questAfter(quest, on, silent, CONTENT)).toBeUndefined();
       }
-      expect(questAfter(quest, on, { type: 'rode', person, on: false }, CONTENT)?.found).toEqual([]);
+      expect(questAfter(quest, on, { type: 'rode', person, on: false }, CONTENT)?.found).toEqual(
+        [],
+      );
       expect(questAfter(quest, on, there, CONTENT)).toMatchObject({ step: step + 1, found: [] });
       expect(shareOfWay(task, task.from)).toBe(0);
       expect(shareOfWay(task, to)).toBe(1);

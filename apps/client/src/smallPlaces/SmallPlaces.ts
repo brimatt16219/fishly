@@ -1,5 +1,5 @@
-import { QUESTS, TOWNSFOLK, type Townsperson } from '@fishly/content';
-import { type QuestRecord, stepOf, whereNow } from '@fishly/shared';
+import { QUESTS } from '@fishly/content';
+import { type QuestRecord, stepOf } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import type { SmallEffect } from '../audio/smallRecipes';
 import type { ModelLibrary } from '../models/ModelLibrary';
@@ -15,8 +15,6 @@ export interface SmallPlacesOptions {
   sound: (name: SmallEffect, x: number, z: number, note?: number) => void;
   splash: (x: number, z: number, droplets: number, power: number) => void;
   ripple: (x: number, z: number) => void;
-  /** Stands somebody where their game data has them now, turned some way in radians. */
-  stand: (person: string, turn: number) => void;
   say: (words: string, lasts?: number) => void;
 }
 
@@ -29,10 +27,6 @@ export class SmallPlaces {
   readonly seven: SevenShow;
   readonly toads: ToadShow;
   readonly marks: MarkShow;
-  /** Those who go elsewhere for a player who has finished something, as the game data has them. */
-  private readonly movers = TOWNSFOLK.people
-    .filter(({ later }) => later)
-    .map((person) => ({ live: person, home: { ...person } }));
 
   constructor(private readonly options: SmallPlacesOptions) {
     this.group.name = 'small-places';
@@ -79,14 +73,6 @@ export class SmallPlaces {
       const task = quest && stepOf(quest, record)?.task;
       return task?.by === 'post' ? [{ x: task.x, z: task.z, reach: task.reach }] : [];
     });
-    const done = records.filter((record) => record.done).map(({ quest }) => quest);
-    for (const { live, home } of this.movers) {
-      const { x, y, z, turn } = whereNow<Townsperson>(home, done);
-      if (live.x === x && live.z === z) continue;
-      // The same object, moved: names, marks and buttons all look at it.
-      Object.assign(live, { x, y, z, turn });
-      this.options.stand(live.id, (turn * Math.PI) / 180);
-    }
   }
 
   /** `foggy`: it is night, and there is fog. */

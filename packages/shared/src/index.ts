@@ -744,6 +744,7 @@ export {
 } from './pour.ts';
 export * from './quarterholm.ts';
 export {
+  ABOARD,
   bellHolds,
   comesNow,
   deedFor,

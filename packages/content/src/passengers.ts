@@ -18,7 +18,7 @@ export const QUAY_WAIT = { x: 19.3, y: LAWN, z: 6.1, turn: 20 } as const;
 /** The water where whoever comes to Lanternquay gets out, between the old quay and the boatyard. */
 export const QUAY_WATER = { x: 14, z: 21, reach: 16 } as const;
 /** The bar where the door stands without a house. */
-const BAR_WATER = { x: -281, z: 407, reach: 14 } as const;
+const BAR_WATER = { x: -281, z: 411, reach: 16 } as const;
 const ON_THE_BAR = { x: -278.2, y: 0.8, z: 400.6, turn: 20 } as const;
 
 /** How high over the deck the neck of each is as they sit (`rider-<id>`, `tools/models/passengers.py`). */

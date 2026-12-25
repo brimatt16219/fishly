@@ -83,7 +83,7 @@ describe('somebody taken along by boat', () => {
       () =>
         page
           .last<Extract<QuestMessage, { type: 'quests' }>>(ROOM.quest, 'quests')
-          ?.quests.some((one) => one.quest === QUEST && one.step === 1),
+          ?.quests.some((one) => one.quest === QUEST && one.step === 1) === true,
       'the page to hear of it',
     );
   });

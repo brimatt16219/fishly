@@ -1,5 +1,13 @@
-import { BOAT_WAKES, BOATS, type Boat } from '@fishly/content';
-import { deckHeight, oneTurn, type Pose, readHitch, toBoat, toSea } from '@fishly/shared';
+import { BOAT_WAKES, BOATS, type Boat, RIDER_NECKS, TOWNSFOLK } from '@fishly/content';
+import {
+  deckHeight,
+  oneTurn,
+  type Pose,
+  readHitch,
+  riderSeat,
+  toBoat,
+  toSea,
+} from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import type { AuraHolder, GearAuras } from '../effects/auras/GearAuras';
 import { boatAura } from '../effects/auras/wearing';
@@ -8,6 +16,7 @@ import { flagDesign } from '../guild/crewFlag';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import type { BoatView } from '../online/Connection';
 import { Glide } from '../online/Glide';
+import { modelOfPerson } from '../scene/folkModels';
 import { SternNet } from '../traps/SternNet';
 import { cutaway } from './cutaway';
 import { Follow } from './Follow';
@@ -88,6 +97,8 @@ class Afloat {
   private flag: CrestFlag | undefined;
   /** The lamp from under the eighth bench of Turnturtle, over the stern. */
   private homeLamp: THREE.Object3D | undefined;
+  /** Somebody taken along for a quest. */
+  private rider: { id: string; figure: THREE.Object3D } | undefined;
   private flown = '';
   /** The net over its stern or behind it, if its owner has one on. */
   private net: { id: string; drawn: SternNet } | undefined;
@@ -139,6 +150,23 @@ class Afloat {
       this.root.add(this.homeLamp);
     }
     if (this.homeLamp) this.homeLamp.visible = lit;
+  }
+
+  /** Has somebody whom the owner takes along sit on the deck, or nobody. */
+  take(id: string, models: ModelLibrary): void {
+    if ((this.rider?.id ?? '') === id) return;
+    this.rider?.figure.removeFromParent();
+    this.rider = undefined;
+    const person = id && TOWNSFOLK.people.find((one) => one.id === id);
+    if (!person) return;
+    const figure = models.spawn(`rider-${id}`);
+    const head = models.spawn(`${modelOfPerson(person)}-head`);
+    head.position.y = RIDER_NECKS[id] ?? 1;
+    figure.add(head);
+    const { x, z } = riderSeat(this.boat);
+    figure.position.set(x, deckHeight(this.boat, x, z) ?? 0.4, z);
+    this.rider = { id, figure };
+    this.root.add(figure);
   }
 
   /** Flies the owner's flag at the stern, or takes it in. */
@@ -253,6 +281,7 @@ export class Boats {
     afloat.lit = view.lantern;
     afloat.fly(view.flag, this.world.models);
     afloat.light(view.homeLamp === true, this.world.models);
+    afloat.take(view.rider ?? '', this.world.models);
     afloat.glide.push(now, { x, z, facing });
   }
 
@@ -284,6 +313,11 @@ export class Boats {
 
   of(ownerId: string): { boat: Boat; at: Pose } | undefined {
     return this.carrying(ownerId) ?? this.boats.get(ownerId);
+  }
+
+  /** A player's own boat with how fast it goes, for whoever sits in it. */
+  sailing(ownerId: string | undefined): { boat: Boat; at: Pose; speed: number } | undefined {
+    return ownerId === undefined ? undefined : this.boats.get(ownerId);
   }
 
   /** Whether an id is that of something that carries people and is no boat. */

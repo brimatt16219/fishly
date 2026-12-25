@@ -258,6 +258,21 @@ export const TAB_PICTURES = {
     'wwggwwggwwwwww',
     'wwwwwwwwwwwwww',
   ],
+  // A moon, and somebody asleep.
+  eight: [
+    '....yyy...bbbb',
+    '..yyyy.......b',
+    '.yyyy.......b.',
+    '.yyy.......b..',
+    'yyyy......bbbb',
+    'yyy....bbb....',
+    'yyyy.....b....',
+    'yyyyy...b.....',
+    '.yyyyy.bbb..y.',
+    '.yyyyyyyyyyyy.',
+    '..yyyyyyyyyy..',
+    '....yyyyyy....',
+  ],
 
   // --------------------------------------------------------- the boards of jobs, the post
   jobs: [
