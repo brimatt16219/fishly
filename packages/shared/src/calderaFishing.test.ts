@@ -82,7 +82,8 @@ describe("Ysolt's rods", () => {
           soldIn !== 'frostspire-reach' &&
           soldIn !== 'sunken-choir' &&
           soldIn !== 'godsdeep' &&
-          id !== 'not-today-rod',
+          id !== 'not-today-rod' &&
+          id !== 'still-on-line-rod',
       ).sort((a, b) => b.stats[stat] - a.stats[stat])[0]?.id;
     expect(most('lure')).toBe('quickmatch-rod');
     expect(most('luck')).toBe('longstraw-rod');

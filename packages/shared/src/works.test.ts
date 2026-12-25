@@ -82,7 +82,8 @@ describe('the scales of the Weighhouse', () => {
   it('have a stone that grows with the best catch, and that twelve fish can always match', () => {
     expect(stoneGrams(WEIGHHOUSE, 0)).toBe(2000);
     let before = 0;
-    for (const fish of FISH) {
+    // The great fish of the hunts lie in neither bowl (below).
+    for (const fish of FISH.filter(({ area }) => area !== 'great-fish')) {
       const heaviest = fish.weight.max * 1000 * CONTENT.rules.weight.giantMost;
       const weight = stoneGrams(WEIGHHOUSE, heaviest);
       // Somebody who can land one so heavy balances it with a few usual ones of the kind, or with less.
