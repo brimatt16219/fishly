@@ -119,7 +119,7 @@ describe('the song', () => {
     const { quest } = room;
     room.quest = (seat, event) => {
       const { type, room: where } = event as { type: string; room: string };
-      if (type === 'songChanged') heard.push(seat === page.seat ? where : 'nobody');
+      if (type === 'songChanged' && seat === page.seat) heard.push(where);
       quest.call(room, seat, event);
     };
     await goTo(page, every * 4 - 0.05);

@@ -249,9 +249,9 @@ export const CHOIR_QUESTS: readonly Quest[] = [
           by: 'talk',
           person: 'gervase',
           lines: [
-            'She gave the note. Everybody else took it from her. Then we went down, and she went on down, through the floor.',
+            'She gave the note. Everybody else took it from her. We went down, and she went on down, through the floor.',
             'I have had the mould ready for eleven years. But a bell is poured with a sound in it. I have none.',
-            'Five, from five islands. Stand still by each until it is yours. You carry it in your chest. Really.',
+            'Five, from five islands. Stand still by each until it is yours. One carries it in the chest.',
           ],
         },
       },
@@ -298,7 +298,7 @@ export const CHOIR_QUESTS: readonly Quest[] = [
         task: {
           by: 'trial',
           person: 'cecily',
-          rule: { by: 'gentle', speed: 0.34 },
+          rule: { by: 'gentle', speed: 0.27 },
           lands: 16,
           path: LONG_NOTE,
           says: [

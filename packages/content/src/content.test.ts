@@ -96,6 +96,7 @@ describe('the shipped data', () => {
     const main = RODS.filter((rod) => rod.path === 'main');
     expect(main.map((rod) => rod.price)).toEqual([
       0, 500, 2500, 10_000, 30_000, 75_000, 200_000, 400_000, 800_000, 1_600_000, 3_500_000,
+      7_000_000,
     ]);
     main.slice(1).forEach((rod, index) => {
       const before = main[index];

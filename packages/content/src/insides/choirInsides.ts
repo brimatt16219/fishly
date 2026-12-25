@@ -121,6 +121,7 @@ const row = (
 const BLOCKING = {
   'choir-singer': 0.9,
   'choir-column': 0.7,
+  'choir-stave': 0.8,
   'choir-cradle': 0.86,
   'choir-bell-cage': 0.8,
   'choir-stall': 1,
@@ -192,8 +193,8 @@ const DOCK: InsideRoom = {
   hung: [
     ['choir-window', -16, LOW + 1.8, -21, 0, 0],
     ['choir-window', 16, LOW + 1.8, -21, 0, 1],
-    ['choir-banner', -8.4, LOW + 5.4, -21, 0, 0],
-    ['choir-banner', 8.4, LOW + 5.4, -21, 0, 1],
+    ['choir-banner', -8.4, LOW + 3.8, -21, 0, 0],
+    ['choir-banner', 8.4, LOW + 3.8, -21, 0, 1],
     ['choir-door', 0, LOW, -21, 0],
   ],
   blocking: BLOCKING,
@@ -243,6 +244,11 @@ const NAVE: InsideRoom = {
     ...row('choir-column', [17.8, -14.6], [7.6, 0], 3, LOW, 0),
     ...row('choir-column', [-33, 13.8], [7.6, 0], 3, LOW, 0),
     ...row('choir-column', [17.8, 13.8], [7.6, 0], 3, LOW, 0),
+    // By each pool its own strokes, to be read from the aisle.
+    ['choir-stave', 12.2, HIGH, -11.1, 0, 0],
+    ['choir-stave', 12.2, HIGH, 7.5, 0, 1],
+    ['choir-stave', -12.2, HIGH, -11.1, 0, 2],
+    ['choir-stave', -12.2, HIGH, 7.5, 0, 3],
     ['choir-bell-mark', BELL_MARK.x, HIGH, BELL_MARK.z, 0],
     ['choir-hatch', HATCH.x, LOW, HATCH.z, 0],
     ['choir-broom-pile', 5.4, HIGH, 13, 20],
@@ -264,8 +270,8 @@ const NAVE: InsideRoom = {
     ['choir-mark', -25.5, LOW + 4.6, -18, 0, 2],
     ['choir-window', -18.8, LOW + 2.8, -18, 0, 1],
     ['choir-window', -32.2, LOW + 2.8, -18, 0, 2],
-    ['choir-banner', -13, LOW + 7, -18, 0, 0],
-    ['choir-banner', 13, LOW + 7, -18, 0, 1],
+    ['choir-banner', -13, LOW + 5, -18, 0, 0],
+    ['choir-banner', 13, LOW + 5, -18, 0, 1],
     ['choir-door', -44, HIGH, 0, 90],
     ['choir-door', 44, HIGH, 0, -90],
   ],
@@ -354,8 +360,8 @@ const STREETS: InsideRoom = {
     ['choir-door', -46, LOW, 0, 90],
     ['choir-door', 46, LOW, 0, -90],
     ['choir-window', 0, LOW + 3, -31, 0, 2],
-    ['choir-banner', -7, LOW + 6, -31, 0, 1],
-    ['choir-banner', 7, LOW + 6, -31, 0, 0],
+    ['choir-banner', -7, LOW + 4.2, -31, 0, 1],
+    ['choir-banner', 7, LOW + 4.2, -31, 0, 0],
   ],
   blocking: BLOCKING,
   hazards: deep('choir-streets', 2, 'the Streets'),
@@ -413,7 +419,7 @@ const FOUNDRY: InsideRoom = {
     ['choir-small-bell', -2, LOW, -11.6, 30, 1],
     ['choir-small-bell', -13.4, LOW, -9.6, 60, 0],
     ['choir-small-bell', 5, LOW, 10.6, 10, 1],
-    ['choir-lamp', 15.6, LOW, 4, 0],
+    ['choir-lamp', 15.6, LOW, 7.4, 0],
     ['choir-lamp', -15, LOW, -6.6, 0],
     ['choir-lamp', 0.4, LOW, 11.4, 0],
     ['bit-bucket', 3.8, LOW, -1.4, 0, 0],
@@ -453,7 +459,7 @@ const ROSE: InsideRoom = {
     }),
   ],
   things: [
-    ['choir-rose-light', 0, LOW, 9.8, 0],
+    ['choir-rose-light', 0, LOW, 10.4, 0],
     ...Array.from({ length: 8 }, (_, i): Row => {
       const angle = ((i + 0.5) / 8) * Math.PI * 2;
       return [

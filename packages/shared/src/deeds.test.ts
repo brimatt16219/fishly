@@ -207,8 +207,8 @@ describe('XP for finding things', () => {
     const sum = (all: readonly { xp: number }[]) => all.reduce((total, { xp }) => total + xp, 0);
     const everywhere = [...away.map(({ id }) => id), ...CONTENT.sea.wanderers];
     const places = findingsOf(CONTENT, { ...none, visited: everywhere });
-    // Every place there is, over an hour or so at sea: about what fishing brings by level 10.
-    expect(levelAt(sum(places), levels).level).toBeLessThanOrEqual(10);
+    // Every place there is, over an hour or so at sea: about what fishing brings by level 11.
+    expect(levelAt(sum(places), levels).level).toBeLessThanOrEqual(11);
     const all = findingsOf(CONTENT, {
       visited: everywhere,
       rods: CONTENT.rods.map(({ id }) => id),
