@@ -14,6 +14,7 @@ import type { BillRules } from './billTypes.ts';
 import type { BirdOdds, BirdRules } from './birdTypes.ts';
 import type { Boss, BossSecret } from './bossTypes.ts';
 import type { CaveRules } from './caveTypes.ts';
+import type { ChoirRules, Song } from './choirTypes.ts';
 import type { CrewId, CrewRules, HaggleRules, ParrotRules } from './crewTypes.ts';
 import type { CupRules } from './cupTypes.ts';
 import type { DreamRules } from './dreamTypes.ts';
@@ -1303,6 +1304,8 @@ export interface Content {
   temple: TempleRules;
   /** The seventh wave and the lightning of the Stormcrown Isles. */
   storm: StormRules;
+  /** The whirlpools of the Sunken Choir, and the song that moves its water. */
+  choir: ChoirRules;
   /** The great jar of Lee Harbour, and the copper forks. */
   jar: JarRules;
   /** The round of the crown by boat, and the times to beat. */
@@ -1548,6 +1551,8 @@ export interface WatersBeyond {
 export type WayKey =
   | { by: 'bell' }
   | { by: 'breath' }
+  /** The song of the Sunken Choir that fills it is not being sung. */
+  | { by: 'song'; fills: Song }
   /** How the boat of Turnturtle lies: right way up, or as she always does. */
   | { by: 'turtle'; up: boolean }
   | { by: 'awake'; boss: string }
@@ -1650,7 +1655,7 @@ export interface Flight {
   /** What it passes on its way, and last what it rests at. */
   stops: readonly FlightStop[];
   /** Something heard as it sets off. */
-  sound?: 'spiritToll' | 'crownRings' | 'iceSings' | 'leavesRoll';
+  sound?: 'spiritToll' | 'crownRings' | 'iceSings' | 'leavesRoll' | 'choirSings';
 }
 
 /** An island or an islet in the sea. */
@@ -2274,6 +2279,8 @@ export type QuestTask =
    * stand by the glass tree that is struck.
    */
   | { by: 'storm'; what: StormDeed; count: number }
+  /** Stand in a room of the Sunken Choir as its song changes, so many times (`choir.ts`). */
+  | { by: 'song'; room: string; count: number }
   /** Let so many of the game's days go by, here or away. Nothing is lost by coming late. */
   | { by: 'wait'; days: number }
   /** Use an emote somewhere: a wave, a bow. */

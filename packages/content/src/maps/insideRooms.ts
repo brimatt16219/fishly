@@ -55,6 +55,19 @@ export function roomPlace({ sea, inside, room }: PlacedRoom) {
   const waters = Object.values(shape.pools ?? {});
   // A room that drains has no floor but its raised ones, until the bell has emptied it.
   const drained = waters.filter(({ drains }) => drains);
+  // What a song fills is floor like the rest, and barred at its edge for as long as it is full.
+  const sung = Object.entries(shape.pools ?? {}).flatMap(([name, { song, outline }]): Way[] =>
+    song
+      ? [
+          {
+            id: `song-${room.id}-${name}`,
+            open: [{ by: 'song', fills: song }],
+            walkways: [],
+            walls: [line([...outline, outline[0] ?? [0, 0]])],
+          },
+        ]
+      : [],
+  );
   const stairs = raised.flatMap(([, { gaps = [] }]) => gaps);
   const hung = room.hung ?? [];
   const sides: RoomSide[] = wallWays(room).map((way) => ({
@@ -112,7 +125,9 @@ export function roomPlace({ sea, inside, room }: PlacedRoom) {
         : []),
     ]),
     walkways: put(room.walkways ?? []),
-    ...(drained.length > 0 && { ways: [dryFloor()] }),
+    ...(drained.length + sung.length > 0 && {
+      ways: [...(drained.length > 0 ? [dryFloor()] : []), ...sung],
+    }),
     lamps: [],
     things: put(room.things),
     afloat: [],
@@ -120,8 +135,8 @@ export function roomPlace({ sea, inside, room }: PlacedRoom) {
     walls: [
       line([...shape.shell, shape.shell[0] ?? [0, 0]]),
       ...raised.flatMap(([, { outline, gaps = [] }]) => edgeWalls(outline, gaps).map(line)),
-      ...waters.flatMap(({ outline, gaps = [], drains }) =>
-        drains ? [] : edgeWalls(outline, gaps).map(line),
+      ...waters.flatMap(({ outline, gaps = [], drains, song }) =>
+        drains || song ? [] : edgeWalls(outline, gaps).map(line),
       ),
       ...(room.walls ?? []).map(line),
     ],

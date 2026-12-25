@@ -71,6 +71,11 @@ function doing(task: QuestTask): QuestEvent[] {
         { type: 'poured', water: task.water - 1 },
         { type: 'poured', water: task.water },
       ];
+    case 'song':
+      return Array.from({ length: task.count }, () => ({
+        type: 'songChanged' as const,
+        room: task.room,
+      }));
     case 'storm':
       return Array.from({ length: task.count }, () => ({
         type: 'storm' as const,

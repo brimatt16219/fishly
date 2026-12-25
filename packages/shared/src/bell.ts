@@ -1,4 +1,5 @@
 import type { BellRules, Way, WayKey } from '@fishly/content';
+import { isLaidDry, type SongWay } from './choir.ts';
 
 /**
  * The spirit bell, as the page and the room both reckon it: from how long ago
@@ -44,6 +45,8 @@ export interface WaysOpenBy {
   breath?: boolean;
   /** How the boat of Turnturtle lies (`turtle.ts`): bottom up if left out. `either`: she is about half way round, and stops nobody. */
   turtle?: 'lies' | 'up' | 'either';
+  /** What holds of the song of the Sunken Choir (`choir.ts`): neither side is dry if left out. */
+  songs?: readonly SongWay[];
   /** The boss that is awake, if one is. */
   awake?: string | undefined;
   /** Whether a quest has come as far as a step, for ways that open on the way through one. */
@@ -55,11 +58,21 @@ export interface WaysOpenBy {
 
 /** The ways open to a player, by their ids, in the map's order. */
 export function openWays(ways: readonly Way[] | undefined, standing: WaysOpenBy): string[] {
-  const { bell, breath = false, turtle = 'lies', awake, quests, puzzles, reached } = standing;
+  const {
+    bell,
+    breath = false,
+    turtle = 'lies',
+    songs = [],
+    awake,
+    quests,
+    puzzles,
+    reached,
+  } = standing;
   const fits = (key: WayKey): boolean => {
     if (key.by === 'bell') return bell;
     if (key.by === 'breath') return breath;
     if (key.by === 'turtle') return turtle === 'either' || key.up === (turtle === 'up');
+    if (key.by === 'song') return isLaidDry(songs, key.fills);
     if (key.by === 'awake') return key.boss === awake;
     if (key.by === 'puzzle') return puzzles.includes(key.puzzle);
     const isDone = quests.includes(key.quest);

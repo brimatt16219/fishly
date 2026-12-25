@@ -1,0 +1,66 @@
+import type { PoolRules, WhirlRules } from './playtest.ts';
+import type { AreaId } from './types.ts';
+
+/** The two songs of the Sunken Choir, by turns. Each fills some of its halls and empties others. */
+export const SONGS = ['low', 'high'] as const;
+export type Song = (typeof SONGS)[number];
+
+/** The four voices, from the highest: as many strokes stand over a voice's pool. */
+export const VOICES = ['treble', 'alto', 'tenor', 'bass'] as const;
+export type Voice = (typeof VOICES)[number];
+
+/** Water that is there for one song and gone for the other. */
+export interface SongPool {
+  /** The room it is in, and its name in the room's shape file. */
+  room: string;
+  pool: string;
+  habitat: string;
+  /** The song that fills it. */
+  song: Song;
+  /** Whose it is, in the Nave. */
+  voice?: Voice;
+  /** Its place in the sea, how high it stands when full, and the floor under it. */
+  outline: readonly (readonly [number, number])[];
+  y: number;
+  floor: number;
+  /** Firm ground beside it, on either side: whoever still stands in it is lifted to the nearest. */
+  lifts: readonly { x: number; z: number }[];
+}
+
+export interface ChoirRules {
+  area: AreaId;
+  place: string;
+  whirl: {
+    rules: WhirlRules;
+    pool: PoolRules;
+    /** Where each has its home in the sea, and what its water is told by. */
+    homes: readonly { id: string; x: number; z: number }[];
+    /** What they keep off. */
+    landings: readonly { x: number; z: number }[];
+    /** The room keeps them only while a boat is so near the Spire. */
+    near: number;
+    /** The gear one needs to go on below, by its grade against depth. */
+    grade: number;
+    /** Where whoever has it comes down, and which way they look, in radians. */
+    lands: readonly { x: number; z: number }[];
+    facing: number;
+    words: { down: string; without: string; first: string };
+  };
+  song: {
+    /** Hours of the game from one song to the next. */
+    every: number;
+    /** Hours that the water takes, and after which whoever is still in it is lifted out. */
+    changes: number;
+    lifts: number;
+    pools: readonly SongPool[];
+    /** Hours that one voice is the loudest, and the share of the usual wait in its pool. */
+    loud: { every: number; wait: number };
+    words: { dry: string; drained: string; lifted: string };
+  };
+  /** The cradles of the Dry Dock, for boats that have come down lately. */
+  cradles: readonly { x: number; z: number; turn: number }[];
+  /** Hulls that lie there as long as nobody's does. */
+  wrecks: readonly string[];
+  /** At the bottom of the pool under the rose, for whoever has finished the tale. */
+  chain: { x: number; z: number; quest: string; steps: number };
+}

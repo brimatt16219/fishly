@@ -1143,6 +1143,89 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
       ),
     ],
   },
+  // -------------------------------------------------------------- the Sunken Choir: sound that one can see
+  // A round pipe with its holes
+  'pitch-pipe-rod': {
+    rim: 'G',
+    track: 'N',
+    rest: 'd',
+    fill: 'g',
+    grain: 'y',
+    weave: WEAVE.dots,
+    mark: 'w',
+    fish: FISH.plain,
+    cap: art(
+      '..gg../.gyyg./.gGGg./.gyyg./.gGGg./.gyyg./.gGGg./.gyyg./.gGGg./.gyyg./.gGGg./.gyyg./..gg..',
+    ),
+    crest: [
+      art(
+        '.....ggggg...../....g.....g..../...g..yyy..g.../...g.yGGGy.g.../...g..yyy..g.../....g.....g..../.....ggggg.....',
+      ),
+    ],
+  },
+  // A bar of music, begun before the line
+  'upbeat-rod': {
+    rim: 'w',
+    track: 'X',
+    rest: 'U',
+    fill: 't',
+    grain: 'T',
+    weave: WEAVE.ripple,
+    mark: 'y',
+    fish: FISH.plain,
+    cap: art(
+      '..tt../.tTTt./.tTTt./..tt../..ww../..tt../.tTTt./.tTTt./..tt../..ww../..tt../.tTTt./..tt..',
+    ),
+    crest: [
+      art(
+        '.......wwww..../.......w..w..../wwwwwwwwwwwwwww/.......w..w..../wwwwwwwwwwwwwww/.....www.www.../.....www.www...',
+      ),
+    ],
+  },
+  // A page, with three lines kept on it
+  'spare-verse-rod': {
+    rim: 'g',
+    track: 'N',
+    rest: 'U',
+    fill: 'w',
+    grain: 'i',
+    weave: WEAVE.rungs,
+    mark: 'y',
+    fish: FISH.plain,
+    cap: art(
+      '.wwww./wwwwww/wGGGGw/wwwwww/wGGGGw/wwwwww/wGGGGw/wwwwww/wGGGGw/wwwwww/wGGGGw/wwwwww/.wwww.',
+    ),
+    crest: [
+      art(
+        '..wwwww.wwwww../.wwwwwwwwwwwww./.wGGGww.wwGGGw./.wwwwww.wwwwww./.wGGGww.wwGGGw./.wwwwwwwwwwwww./..wwwww.wwwww..',
+      ),
+      art(
+        '..wwwww.wwwww../.wwwwwwwwwwwww./.wyyyww.wwyyyw./.wwwwww.wwwwww./.wyyyww.wwyyyw./.wwwwwwwwwwwww./..wwwww.wwwww..',
+      ),
+    ],
+  },
+  // The rose itself, and its light goes round
+  'rose-window-rod': {
+    rim: 'G',
+    track: 'N',
+    rest: 'U',
+    fill: 'r',
+    grain: 'y',
+    weave: WEAVE.scales,
+    mark: 'w',
+    fish: FISH.round,
+    cap: art(
+      '..GG../.GrrG./GryyrG/GrttrG/.GrrG./..GG../..GG../.GttG./GtyytG/GtrrtG/.GttG./..GG../GGGGGG',
+    ),
+    crest: [
+      art(
+        '....GGGGGGG..../...GrrGyyGtt.../..GrrrGyyyGttt./..GGGGGwwGGGGG./..GtttGrrrGyyy./...GttGrrGyy.../....GGGGGGG....',
+      ),
+      art(
+        '....GGGGGGG..../...GyyGttGrr.../..GyyyGtttGrrr./..GGGGGwwGGGGG./..GrrrGyyyGttt./...GrrGyyGtt.../....GGGGGGG....',
+      ),
+    ],
+  },
   'sprig-rod': {
     rim: 'l',
     track: 'C',

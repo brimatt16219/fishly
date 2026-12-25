@@ -690,7 +690,7 @@ describe('bad data is refused in plain words', () => {
       rod.needs = { by: 'page', area: 'coral-steps', share: 1.5 };
       rod.effect = { kind: 'embers', colors: [], rate: 90 };
       const [shop] = content.shops.rodShops;
-      if (shop) shop.wares = 'sunken-choir';
+      if (shop) shop.wares = 'godsdeep';
     }).join('\n');
     expect(problems).toContain('velvet');
     expect(problems).toMatch(/share/);

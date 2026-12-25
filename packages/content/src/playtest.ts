@@ -1,3 +1,5 @@
+import { WHIRL } from './whirlpools.ts';
+
 /**
  * The numbers of two rough tests of milestone 5: three boats on one great
  * thing, and the pull of a whirlpool. They run only on a development server
@@ -113,7 +115,7 @@ export interface WhirlRules {
 }
 
 export interface PlaytestRules {
-  /** Open water with nothing within 500 m. */
+  /** Open water, 230 m from the nearest ground. */
   at: { x: number; z: number };
   /** The boats of those who steer themselves, and the one lent to a player who has none out. */
   standIns: readonly string[];
@@ -169,29 +171,5 @@ export const PLAYTEST: PlaytestRules = {
       moves: 1.3,
     },
   },
-  whirl: {
-    strengths: {
-      gentle: { curl: 58, pull: 38, black: 8, round: 0.4, inward: 0.5 },
-      fair: { curl: 60, pull: 39, black: 11, round: 0.5, inward: 0.8 },
-      wild: { curl: 64, pull: 42, black: 15, round: 0.65, inward: 0.93 },
-    },
-    heavy: 7,
-    heaviest: 4.5,
-    wheel: 80,
-    gathers: 1.6,
-    wanders: 1.2,
-    roams: 45,
-    stretch: 5,
-    notice: 5,
-    berth: 12,
-    landing: 60,
-    heard: 150,
-    blinks: 90,
-    idle: 12,
-    silent: 2,
-    sinks: 4,
-    turns: 2.5,
-    after: 9,
-    holdOn: 0.5,
-  },
+  whirl: WHIRL,
 };

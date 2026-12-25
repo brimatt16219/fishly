@@ -1,3 +1,4 @@
+import { SUNKEN_CHOIR } from './choir/index.ts';
 import { FROSTSPIRE_REACH } from './frostspireReach/index.ts';
 import { makeKitGround } from './kitGround.ts';
 import { LASHINGS } from './lashings/index.ts';
@@ -26,5 +27,6 @@ export const LARGE_PLACES: readonly LargePlaceData[] = [
   SWELTER_PLACE,
   LASHINGS,
   STORMCROWN,
+  SUNKEN_CHOIR,
   ...(globalThis.__FISHLY_PROVING__ ? [makeProvingGround(), makeKitGround()] : []),
 ];

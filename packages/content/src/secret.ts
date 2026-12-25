@@ -24,6 +24,7 @@ import { SLEEPER } from './caldera.ts';
 import { CAST_RULES } from './cast.ts';
 import { CAVES } from './caves.ts';
 import { CHARMS } from './charms.ts';
+import { CHOIR } from './choir.ts';
 import { BEDS } from './cinderbloom.ts';
 import { CUPS } from './cups.ts';
 import { DAWDLER } from './dawdler.ts';
@@ -120,6 +121,7 @@ import { SLAGWATER_CUT_SECRETS } from './secret/slagwaterCut.ts';
 import { SNUFFED_LIGHT_SECRETS } from './secret/snuffedLight.ts';
 import { STOPCLOCK_SECRETS } from './secret/stopclock.ts';
 import { STORMCROWN_SECRETS } from './secret/stormcrown.ts';
+import { SUNKEN_CHOIR_SECRETS } from './secret/sunkenChoir.ts';
 import { SWELTER_SECRETS } from './secret/swelter.ts';
 import { SWELTER_BASIN_SECRETS } from './secret/swelterBasin.ts';
 import { SWELTER_CAVE_SECRETS } from './secret/swelterCave.ts';
@@ -201,6 +203,7 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...FROSTSPIRE_REACH_SECRETS,
   ...SWELTER_SECRETS,
   ...STORMCROWN_SECRETS,
+  ...SUNKEN_CHOIR_SECRETS,
   ...SWELTER_BASIN_SECRETS,
   ...SWELTER_HUFF_SECRETS,
   ...SWELTER_CAVE_SECRETS,
@@ -293,6 +296,7 @@ export const CONTENT: Content = {
   pour: POUR,
   temple: TEMPLE,
   storm: STORM,
+  choir: CHOIR,
   jar: JAR,
   ring: RING,
   breath: BREATH,

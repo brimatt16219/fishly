@@ -256,6 +256,8 @@ export const ROOM = {
   pour: 'pour',
   /** Browser to room: a StormRequest, on the Stormcrown Isles. Room to browser: a StormMessage. */
   storm: 'storm',
+  /** Browser to room: a ChoirRequest. Room to browser: a ChoirMessage, of the whirlpools and the song. */
+  choir: 'choir',
   /** The round of the crown of Stormcrown, by boat. */
   ring: 'ring',
   /** The copper forks round the Stormcrown Isles, and the great jar. */

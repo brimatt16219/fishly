@@ -1,4 +1,5 @@
 import { emberjaw } from './caldera.ts';
+import { onSpire } from './places/choir/at.ts';
 import { onBoot } from './places/frostspireReach/at.ts';
 import { onCrown } from './places/stormcrown/at.ts';
 import { SEA } from './sea.ts';
@@ -23,6 +24,8 @@ export const SHRINE: ShrineRules = {
     { area: 'lanternquay', ...onBoot(-10.4, 42.2), reach: 1.7 },
     // The candle under glass in Lee Harbour, that has never gone out.
     { area: 'lanternquay', ...onCrown(-13, 135.2), reach: 1.7 },
+    // The niche at the foot of the Spire, with a pillow in it.
+    { area: 'lanternquay', ...onSpire(8.4, -0.6), reach: 1.7 },
   ],
   wishes: [
     { id: 'clear', name: 'A clear sky', by: 'weather', weather: 'clear', price: WEATHER },
