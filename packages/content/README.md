@@ -323,6 +323,16 @@ Add it to `src/traps.ts` after the one it is better than, a recipe for it, and m
 
 Every line a person says must be true of the game as it is, and no step may ask for something that luck alone decides without an end.
 
+### Somebody to take along
+
+A step of a quest may be `by: 'ride'` (`rideTypes.ts`): somebody waits at `from`, gets into the player's own boat, and gets out by themselves once it lies still within `to.reach` of `to`. Look at `passengers.ts` for five of them.
+
+- `from` lies within 32 metres of a mooring, and clear of whatever else has a button (a dock's sign, a mailbox): the nearest thing gets the button. `to` is water in which every boat can lie. `packages/shared/src/rides.test.ts` looks at both.
+- `says` are lines for shares of the way, from 0 to 1. `fast` is said once at full speed and costs nothing. With `bell` they get out only while the spirit bell has rung for that long.
+- The passenger takes no place in the boat, so that a boat for one will do. If the boat is called, changed, put away or sunk, they wait at the landing again.
+- Whoever travels has `travels: true`, or `called: true` if they are about only during their quest. `stands` of a later step says where they are then.
+- They need a sitting model `rider-<id>` without a head (`tools/models/passengers.py`), and the height of their neck in `RIDER_NECKS`.
+
 ## Writing for people
 
 A person is one entry with everything about them in it: `id`, `name`, `role`, where they stand, `greeting` (over the head, at most 32 letters), `lines` (at most 110 letters each) and `says`. The checker counts letters, and stops at a line nobody could ever hear.

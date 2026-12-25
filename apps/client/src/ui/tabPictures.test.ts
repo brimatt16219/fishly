@@ -42,7 +42,7 @@ describe('the pictures on tabs', () => {
   const windows: Record<string, (keyof typeof TAB_PICTURES)[]> = {
     bag: ['fish', 'rods', 'bait', 'bobbers', 'charms', 'parts', 'traps', 'drawers', 'weather'],
     shop: ['rods', 'bait', 'bobbers', 'bags'],
-    quests: ['underWay', 'wanted', 'places', 'done', 'week'],
+    quests: ['underWay', 'wanted', 'places', 'done', 'week', 'eight'],
     tank: ['fish', 'decorate', 'habitats'],
     keeper: ['earnings', 'tanks', 'habitats', 'decor', 'doors'],
     people: ['here', 'friends', 'guild', 'members', 'news', 'run'],
