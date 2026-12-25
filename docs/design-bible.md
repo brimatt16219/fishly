@@ -2524,7 +2524,7 @@ One sharp takes 5.3 minutes, one careless 5.7, five steady and twenty mixed 5.4,
 | The Long Drink      | Swelter, the Steeped River      | 95                   | A neck 40 m long out of the trees. Lines take hold only where its mouthful is, which goes from the mouth to the trees. Whoever pours for it makes that larger, and slower                                                                                                                                   |
 | The Walking Light   | Frostspire Reach, the lake      | 95                   | Somebody with a candle goes round under the ice, and stops at every hole that players have sawn on its way. The usual reel, through a hole                                                                                                                                                                  |
 | The Stray Point     | East of the Stormcrown Isles    | 140                  | A crab that wears a point of the crown. Lightning takes it for the real one every 20 seconds and runs down every taut line: whoever lets go as it hums keeps theirs. A weak rod, or none, hums along                                                                                                        |
-| The Empty Robes     | The Nave of the Sunken Choir    | 185                  | A row of robes with candles and nobody in them goes round the aisle to a drum. Walk beside them and step as it strikes (a ring closes round the feet, so it can be played without sound): after eight good steps a hood turns to the player, and the next cast hooks one, on the usual reel |
+| The Empty Robes     | The Nave of the Sunken Choir    | 185                  | A row of robes with candles and nobody in them goes round the aisle to a drum. Walk beside them and step as it strikes (a ring closes round the feet, so it can be played without sound): after eight good steps a hood turns to the player, and the next cast hooks one, on the usual reel                 |
 | Old Douse           | Lanternquay, the old quay       | 5                    | A ray that cannot sleep by lamplight. In the dark it cannot be held at all. Light one of four old lamps and it comes, lies there for 17 seconds and blows it out; with two lit it cannot decide, and lies there for 10 more. The lamps are its own: no lamp of the town and none of the lamp round goes out |
 | The Odd Guest       | Four small isles, by turns      | 8                    | It does as is done where it is. At Kettle Rock it is a lid that lifts now and then, in the Windfall Orchard it naps until somebody says good day, on Skyglass Flats one sees only its picture and casts where the rings go out, at Drizzle End it goes from puddle to puddle. The usual reel                |
 | The Stairgoer       | Coral Steps, its pools          | 12                   | An octopus on its way up. Tired in one pool it hauls itself into the next, and is landed in the fourth: run up beside it. Left alone for 90 seconds it slides down one step, never more than one. Cheering keeps it sitting for longer                                                                      |
@@ -2554,22 +2554,22 @@ One sharp takes 5.3 minutes, one careless 5.7, five steady and twenty mixed 5.4,
 
 **With stand-in players (`pnpm hunt`, 12 visits each):**
 
-| Hunt                | Alone, sharp / steady / slow | Two slow            | Twenty  | Snapped lines                         |
-| ------------------- | ---------------------------- | ------------------- | ------- | ------------------------------------- |
-| The Long Lantern    | all landed, 1.8 min          | 2.1 min             | 1.7 min | none                                  |
-| Yawnshell           | all landed, 3.6 / 3.7 / 3.9  | 3.5 min             | 2.7 min | none                                  |
-| The Hum Below       | all landed, 3.6 / 3.8 / 4.2  | 5.2 min, 92% landed | 3.8 min | none                                  |
-| The Bailiff         | all landed, 2.3 / 2.4 / 2.5  | 2.7 min             | 2.2 min | none                                  |
-| The House That Left | all landed, 0.8 / 0.8 / 0.9  | 0.8 min             | 0.9 min | none                                  |
-| Slowburn            | all landed, 2.3 / 2.5 / 2.9  | 2.9 min             | 2.2 min | none                                  |
-| The Long Drink      | all landed, 2.6 / 2.6 / 3.0  | 3.6 min             | 2.8 min | none                                  |
-| The Walking Light   | all landed, 1.2              | 1.5 min             | 2.5 min | none                                  |
-| The Stray Point     | all landed, 1.9 / 1.9 / 2.0  | 2.3 min             | 2.0 min | 0.0 / 0.2 / 0.7 alone, 0.5 for twenty |
+| Hunt                | Alone, sharp / steady / slow | Two slow            | Twenty              | Snapped lines                         |
+| ------------------- | ---------------------------- | ------------------- | ------------------- | ------------------------------------- |
+| The Long Lantern    | all landed, 1.8 min          | 2.1 min             | 1.7 min             | none                                  |
+| Yawnshell           | all landed, 3.6 / 3.7 / 3.9  | 3.5 min             | 2.7 min             | none                                  |
+| The Hum Below       | all landed, 3.6 / 3.8 / 4.2  | 5.2 min, 92% landed | 3.8 min             | none                                  |
+| The Bailiff         | all landed, 2.3 / 2.4 / 2.5  | 2.7 min             | 2.2 min             | none                                  |
+| The House That Left | all landed, 0.8 / 0.8 / 0.9  | 0.8 min             | 0.9 min             | none                                  |
+| Slowburn            | all landed, 2.3 / 2.5 / 2.9  | 2.9 min             | 2.2 min             | none                                  |
+| The Long Drink      | all landed, 2.6 / 2.6 / 3.0  | 3.6 min             | 2.8 min             | none                                  |
+| The Walking Light   | all landed, 1.2              | 1.5 min             | 2.5 min             | none                                  |
+| The Stray Point     | all landed, 1.9 / 1.9 / 2.0  | 2.3 min             | 2.0 min             | 0.0 / 0.2 / 0.7 alone, 0.5 for twenty |
 | The Empty Robes     | all landed, 0.5 / 0.5 / 0.7  | 0.7 min             | 0.6 min, 92% landed | none                                  |
-| Old Douse           | all landed, 1.2 / 1.2 / 1.3  | 1.4 min             | 1.2 min | none                                  |
-| The Odd Guest       | all landed, 0.4              | 0.4 min             | 0.4 min | none                                  |
-| The Stairgoer       | all landed, 1.9 / 2.0 / 2.2  | 2.4 min             | 2.0 min | none                                  |
-| Nobody's Ship       | all landed, 2.1 / 2.2 / 2.3  | 2.3 min             | 1.8 min | none                                  |
+| Old Douse           | all landed, 1.2 / 1.2 / 1.3  | 1.4 min             | 1.2 min             | none                                  |
+| The Odd Guest       | all landed, 0.4              | 0.4 min             | 0.4 min             | none                                  |
+| The Stairgoer       | all landed, 1.9 / 2.0 / 2.2  | 2.4 min             | 2.0 min             | none                                  |
+| Nobody's Ship       | all landed, 2.1 / 2.2 / 2.3  | 2.3 min             | 1.8 min             | none                                  |
 
 | Hunt                | One sells for, with looks | Minutes of fishing | XP             | Minutes of XP |
 | ------------------- | ------------------------- | ------------------ | -------------- | ------------- |
