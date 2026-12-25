@@ -10,9 +10,11 @@ export function gearOpens({ against, grade }: SafeGear): string[] {
   const grades = HAZARDS.gear.filter((one) => one.against === against).length;
   const grounds = HAZARDS.zones.filter((zone) => zone.kind === against && zone.grade === grade);
   const names = [...new Set(grounds.map((zone) => zone.name ?? placeName(zone.place)))];
+  // A phone has no room for a long row of rooms.
+  const told = names.length > 3 ? [...names.slice(0, 2), `${names.length - 2} more places`] : names;
   return [
     `${name}, grade ${grade} of ${grades}`,
-    ...(names.length > 0 ? [`Opens ${listed(names)}`] : []),
+    ...(told.length > 0 ? [`Opens ${listed(told)}`] : []),
   ];
 }
 
