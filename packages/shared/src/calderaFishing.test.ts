@@ -122,12 +122,12 @@ describe('the errands of the Caldera', () => {
 
   it('are four, the tale of the clock, and a tale in which no two steps are done in the same way', () => {
     expect(own.map(({ id, kind }) => [id, kind])).toEqual([
-      ['the-tick', 'main'],
       ['under-the-pillow', 'errand'],
       ['something-loud', 'errand'],
       ['he-said-hm', 'errand'],
       ['thirty-teeth', 'errand'],
       ['something-to-hold', 'chain'],
+      ['the-tick', 'main'],
     ]);
     const labels = quest('something-to-hold').steps.map(({ task }) =>
       task.by === 'find' ? task.label : task.by === 'talk' ? task.person : task.by,
