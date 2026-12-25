@@ -1,4 +1,13 @@
-import { BOAT_DOCKS, CAMPS, INNS, type Inn, innOf, SEA, TOWNSFOLK } from '@fishly/content';
+import {
+  BOAT_DOCKS,
+  CAMPS,
+  INNS,
+  INSIDE_ROOMS,
+  type Inn,
+  innOf,
+  SEA,
+  TOWNSFOLK,
+} from '@fishly/content';
 import { ROOM, type TownMessage } from '@fishly/shared';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -104,7 +113,12 @@ describe('a bed in an inn', () => {
   it('can be woken in, in every town, by whoever has been there and may be', async () => {
     const beds = [...INNS, ...CAMPS];
     for (const { town, wakes } of beds) {
-      const place = SEA.places.find(({ id }) => id === town);
+      // The Captains' Cabins are down in the city, in a room of the Choir's own.
+      const room = INSIDE_ROOMS.find(
+        ({ inside, sea }) =>
+          inside.of === town && Math.hypot(wakes.x - sea.x, wakes.z - sea.z) < sea.radius,
+      );
+      const place = room?.sea ?? SEA.places.find(({ id }) => id === town);
       expect(Math.hypot(wakes.x - (place?.x ?? 0), wakes.z - (place?.z ?? 0))).toBeLessThan(
         place?.radius ?? 0,
       );
@@ -112,10 +126,12 @@ describe('a bed in an inn', () => {
     const key = 'sleeps-everywhere';
     const id = await pages.player(key, undefined, { visited: everywhere });
     await pages.store.setQuest(id, LANTERN);
-    // The huts of the Frostspire lie in the cold, and nobody gets to one without a coat.
+    // The huts of the Frostspire lie in the cold, and nobody gets to one without a coat, nor to the Choir without a suit.
     await pages.database.db
       .insert(items)
-      .values({ playerId: id, kind: 'key', contentId: 'down-suit' });
+      .values(
+        ['down-suit', 'canvas-suit'].map((contentId) => ({ playerId: id, kind: 'key', contentId })),
+      );
     for (const { id: bed, wakes } of beds) {
       await pages.database.db.update(players).set({ inn: bed }).where(eq(players.id, id));
       const page = await backAfter(await pages.join(key), LONG);
@@ -123,4 +139,13 @@ describe('a bed in an inn', () => {
       await page.leave();
     }
   }, 60_000);
+
+  it('waits for whoever cannot go down to it without a suit', async () => {
+    const key = 'sleeps-below';
+    const id = await pages.player(key, undefined, { visited: everywhere });
+    await pages.database.db.update(players).set({ inn: 'sunken-choir' }).where(eq(players.id, id));
+    const page = await backAfter(await pages.join(key), LONG);
+    isAt(page, SPAWN);
+    await page.leave();
+  }, 20_000);
 });

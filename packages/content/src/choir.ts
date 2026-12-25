@@ -1,3 +1,4 @@
+import { DARK_LAMPS } from './choirQuarters.ts';
 import type { ChoirRules, SongPool, Voice } from './choirTypes.ts';
 import { ARRIVALS, CRADLES } from './insides/choirInsides.ts';
 import { INSIDE_ROOMS, inRoom } from './insides/index.ts';
@@ -104,6 +105,13 @@ export const CHOIR: ChoirRules = {
         'The song has changed, and the water goes. Your line comes in, with the bait still on.',
       lifted: 'The water came up under you, slowly, and set you down on the step.',
     },
+  },
+  quarters: {
+    quest: 'who-put-out-the-lamps',
+    room: 'choir-streets',
+    habitat: 'drowned-streets',
+    lamps: DARK_LAMPS.map(({ id, x, z, y }) => ({ id, ...inRoom('choir-streets', x, z), y })),
+    wait: 0.85,
   },
   cradles: CRADLES.map(({ x, z, turn }) => ({ ...inRoom('choir-dock', x, z), turn })),
   wrecks: ['rowboat', 'fishing-boat', 'rowboat'],

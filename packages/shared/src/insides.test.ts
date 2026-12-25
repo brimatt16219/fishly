@@ -39,6 +39,7 @@ const LANDINGS: Readonly<Record<string, { x: number; z: number }>> = {
   lashings: { x: -676.6, z: 347.4 },
   'stormcrown-isles': { x: 1020, z: 335.6 },
   'sunken-choir': { x: -230, z: 805 },
+  godsdeep: { x: -985 + 4, z: 130 + 23 },
 };
 const nothing: Done = { records: [], places: [] };
 const everything: Done = {
@@ -50,9 +51,10 @@ const everything: Done = {
   ranks: { bailers: 5, searchers: 5, overdue: 5 },
   rods: CONTENT.rods,
   songs: ['low', 'high', 'between'],
+  fought: CONTENT.bosses.map(({ id }) => id),
 };
-/** The drowned city lies in a place of its own between the sea and all other rooms. */
-const isCity = (id: string) => id.startsWith('choir-');
+/** The drowned city lies, and the ledges below Soundings, in a place of its own between the sea and all other rooms. */
+const isCity = (id: string) => id.startsWith('choir-') || id.startsWith('deep-');
 /** The nearest that two outlines come to each other. */
 const gapOf = (one: (typeof INSIDE_ROOMS)[number], other: (typeof INSIDE_ROOMS)[number]) => {
   const line = ({ room, sea: at }: typeof one) =>

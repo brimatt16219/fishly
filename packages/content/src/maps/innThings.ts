@@ -6,7 +6,8 @@ import type { Row } from './rows.ts';
  * Where the bed of each large town stands, who keeps it and where one wakes,
  * written as that town's own file writes its things: round its own middle, and
  * turned as it is. `inns.ts` says the same in the sea. The bed of Lanternquay is
- * indoors, in the Spare Blanket (`insides/spareBlanket.ts`); the others are out
+ * indoors, in the Spare Blanket (`insides/spareBlanket.ts`), and so is that of the
+ * Sunken Choir, in the Captains' Cabins (`insides/choirInsides.ts`); the others are out
  * where people walk by, each under a bit of roof of its own.
  */
 
@@ -18,7 +19,7 @@ export interface InnSpots {
 }
 
 /** A town whose bed is out of doors. */
-export type OutdoorInn = Exclude<TownId, 'lanternquay'>;
+export type OutdoorInn = Exclude<TownId, 'lanternquay' | 'sunken-choir'>;
 
 export const INN_SPOTS: Readonly<Record<OutdoorInn, InnSpots>> = {
   // On the lowest step, at the top of the stairs from the beach.

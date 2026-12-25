@@ -1,6 +1,14 @@
 import type { ChoirRules, SongPool, Voice } from '@fishly/content';
 import { ISLETS } from '@fishly/content/lanternquay';
-import { isFull, levelOf, loudest, type SongNow, songAt, songPoolAt } from '@fishly/shared';
+import {
+  type HeldWater,
+  isFullIn,
+  levelIn,
+  loudest,
+  type SongNow,
+  songAt,
+  songPoolAt,
+} from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import type { ChoirEffect } from '../audio/choirRecipes';
 import type { Sparks } from '../effects/Sparks';
@@ -37,6 +45,10 @@ export interface CityEvents {
   say: (words: string, lasts?: number) => void;
   playAt: (effect: ChoirEffect, x: number, z: number, size?: number) => void;
   play: (effect: ChoirEffect) => void;
+  /** Whatever has the water of a room in its hand now. */
+  held: () => HeldWater | undefined;
+  /** The share of the singers that have fallen silent. */
+  hush: () => number;
   /** Whether the player has done a quest as far as this many steps. */
   hasDone: (quest: string, steps: number) => boolean;
 }
@@ -47,6 +59,19 @@ export interface CityFrame {
   player: THREE.Vector3;
   /** The room of the city that the player is in, if they are in one. */
   room: string | undefined;
+}
+
+/** Below everything, until it is to shine. */
+const lampAt = (x: number, z: number) =>
+  Object.assign(new THREE.Vector3(x, -50, z), { color: 0xffd880 });
+
+interface Quarter {
+  x: number;
+  y: number;
+  z: number;
+  light: ReturnType<typeof lampAt>;
+  out?: THREE.Object3D;
+  lit?: THREE.Object3D;
 }
 
 interface Moving {
@@ -72,7 +97,9 @@ export class CityShow {
   readonly group = new THREE.Group();
   /** The light that lies over the loudest pool. */
   readonly lamps: readonly LampSpot[];
-  private readonly glow = Object.assign(new THREE.Vector3(0, -50, 0), { color: 0xffd880 });
+  private readonly glow = lampAt(0, 0);
+  /** The lamps that somebody put out: out, and lit, for whoever has lit them. */
+  private readonly quarters: Quarter[];
   private readonly moving: readonly Moving[];
   private readonly boats: THREE.Object3D[] = [];
   private chain: THREE.Object3D | undefined;
@@ -92,7 +119,8 @@ export class CityShow {
   ) {
     this.group.name = 'choir-city';
     this.group.visible = false;
-    this.lamps = [this.glow];
+    this.quarters = rules.quarters.lamps.map(({ x, y, z }) => ({ x, y, z, light: lampAt(x, z) }));
+    this.lamps = [this.glow, ...this.quarters.map(({ light }) => light)];
     this.moving = rules.song.pools.map((pool) => ({
       pool,
       level: pool.y,
@@ -114,7 +142,7 @@ export class CityShow {
   /** Why a line will not lie at a spot just now, or nothing. */
   refuses(x: number, z: number, hour: number): string | undefined {
     const pool = songPoolAt(this.rules, x, z);
-    if (!pool || isFull(songAt(this.rules, hour), pool.song)) return undefined;
+    if (!pool || isFullIn(songAt(this.rules, hour), pool, this.events.held())) return undefined;
     return this.rules.song.words.dry;
   }
 
@@ -125,9 +153,11 @@ export class CityShow {
       this.room = undefined;
       this.song = undefined;
       this.glow.y = -50;
+      for (const { light } of this.quarters) light.y = -50;
       return;
     }
     this.build();
+    this.burn();
     const now = songAt(this.rules, hour);
     this.flow(now);
     this.sing(frame, now);
@@ -136,11 +166,23 @@ export class CityShow {
     this.room = room;
   }
 
+  /** The five lamps of the Streets: the step that lights one follows on the one that says why. */
+  private burn(): void {
+    const { quest } = this.rules.quarters;
+    this.quarters.forEach(({ y, light, out, lit }, i) => {
+      const burns = this.events.hasDone(quest, 2 * i + 2);
+      if (out) out.visible = !burns;
+      if (lit) lit.visible = burns;
+      light.y = burns ? y + 2.8 : -50;
+    });
+  }
+
   /** The water, a pixel at a time and slower at either end. */
   private flow(now: SongNow): void {
+    const held = this.events.held();
     for (const one of this.moving) {
       const { pool, mesh } = one;
-      const share = levelOf(now, pool.song);
+      const share = levelIn(now, pool, held);
       const eased = share * share * (3 - 2 * share);
       const low = pool.floor - PIXEL;
       one.level = Math.round((low + (pool.y - low) * eased) / PIXEL) * PIXEL;
@@ -154,7 +196,12 @@ export class CityShow {
   private sing({ player, room }: CityFrame, now: SongNow): void {
     const { events } = this;
     const voice = loudest(this.rules, now);
-    if (this.song !== undefined && this.song !== now.song) {
+    if (events.held()?.room === room) {
+      // Here the water does not go with the song, and nobody hears one over that bell.
+      if (this.song !== undefined && this.song !== now.song) {
+        events.say('Out in the city the song changes. In here Clamorne has the water.', 6);
+      }
+    } else if (this.song !== undefined && this.song !== now.song) {
       events.play('choirBreath');
       for (const { pool, mid } of this.moving) {
         if (pool.room === room) events.playAt('waterMoves', mid.x, mid.z);
@@ -166,7 +213,7 @@ export class CityShow {
         6,
       );
     } else if (room === 'choir-nave' && voice && (this.room !== room || this.voice !== voice)) {
-      events.playAt('choirSings', player.x, player.z, 0.7);
+      events.playAt('choirSings', player.x, player.z, 0.7 * (1 - 0.8 * events.hush()));
       events.say(VOICE_WORDS[voice], 5);
     }
     this.song = now.song;
@@ -176,7 +223,7 @@ export class CityShow {
   /** Gold comes up out of the pool of the loudest voice. */
   private shine({ delta, room }: CityFrame, now: SongNow): void {
     const loud = this.moving.find(({ pool }) => pool.voice && pool.voice === this.voice);
-    if (!loud || room !== loud.pool.room || !isFull(now, loud.pool.song)) {
+    if (!loud || room !== loud.pool.room || !isFullIn(now, loud.pool, this.events.held())) {
       this.glow.y = -50;
       return;
     }
@@ -241,6 +288,12 @@ export class CityShow {
     this.chain = this.models.spawn('choir-chain');
     this.chain.position.set(x, 0, z);
     this.group.add(this.chain);
+    for (const one of this.quarters) {
+      one.out = this.models.spawn('choir-lamp-out');
+      one.lit = this.models.spawn('choir-lamp-lit');
+      for (const thing of [one.out, one.lit]) thing.position.set(one.x, one.y, one.z);
+      this.group.add(one.out, one.lit);
+    }
     this.fillCradles();
   }
 

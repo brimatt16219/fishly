@@ -14,7 +14,7 @@ import math
 
 from kit import model
 
-TOWNS = 8
+TOWNS = 9
 GROUP = "post"
 
 
@@ -152,12 +152,29 @@ def gale_box(m):
             m.box(0.06, 0.96, 0.06).tilt(z=s * 20).at(s * 0.5, 0.1, z).paint("iron")
 
 
-BOXES = (quay_box, stair_box, fen_box, maw_box, boot_box, wreck_box, rain_box, gale_box)
+def choir_box(m):
+    # A great green bottle on its side, on a stand of white stone. One puts it in at the neck.
+    m.box(0.8, 0.14, 0.6).paint("choirShade")
+    m.box(0.3, 0.6, 0.3).at(0, 0.14, 0).paint("choirWhite")
+    m.box(0.62, 0.12, 0.5).at(0, 0.74, 0).paint("choirGold")
+    m.cylinder(0.3, 0.5, 8).tilt(x=90).at(0, 1.12, -0.3).paint("copperGreen")
+    m.cylinder(0.3, 0.16, 8, top=0.13).tilt(x=90).at(0, 1.12, 0.2).paint("copperGreen")
+    m.cylinder(0.13, 0.16, 8).tilt(x=90).at(0, 1.12, 0.34).paint("glassGreen")
+    m.cylinder(0.09, 0.03, 8).tilt(x=90).at(0, 1.12, 0.5).paint("voidBlack")
+    m.box(0.3, 0.02, 0.34).at(0, 1.42, -0.06).paint("paintWhite")
+    m.box(0.18, 0.02, 0.05).at(0, 1.44, -0.06).paint("inkIndigo")
+    # The cork hangs on a string.
+    m.box(0.02, 0.3, 0.02).at(0.16, 0.78, 0.46).paint("rope")
+    m.box(0.12, 0.13, 0.12).at(0.16, 0.66, 0.46).paint("rope")
+
+
+BOXES = (quay_box, stair_box, fen_box, maw_box, boot_box, wreck_box, rain_box, gale_box, choir_box)
 # The staff of the flag of each: how far to its side, from which height and up to which.
 FLAGS = (
     (-0.44, 1.0, 2.3), (-0.44, 0.86, 2.1), (-0.42, 1.0, 2.35), (-0.42, 0.9, 2.15),
     (-0.38, 1.0, 2.3), (-0.46, 0.7, 2.2), (-0.8, 0.0, 2.35),
     (-0.46, 0.9, 2.3),
+    (-0.42, 0.0, 2.2),
 )
 
 
@@ -350,7 +367,24 @@ def gale_board(m):
     tags(m, 0.54, 0.07, 1.6, pin="canvasRed", lean=1.9)
 
 
-BOARDS = (quay_board, stair_board, fen_board, maw_board, boot_board, wreck_board, rain_board, gale_board)
+def choir_board(m):
+    # The hymn board of the city: a pointed frame of white stone, blue inside, and a stave to hang tags on.
+    for x in (-1.0, 1.0):
+        m.box(0.34, 0.2, 0.5).at(x, 0, 0).paint("choirShade")
+        m.box(0.2, 1.9, 0.24).at(x, 0.2, 0).paint("choirWhite")
+        m.box(0.28, 0.1, 0.32).at(x, 2.06, 0).paint("choirGold")
+    m.box(1.86, 1.6, 0.1).at(0, 0.44, -0.04).paint("choirDeep")
+    m.box(2.2, 0.12, 0.26).at(0, 2.12, 0).paint("choirWhite")
+    m.prism(2.2, 0.66, 0.24).at(0, 2.24, 0).paint("choirWhite")
+    m.prism(1.4, 0.4, 0.28).at(0, 2.28, 0).paint("paneBlue")
+    m.box(0.09, 0.3, 0.34).at(0, 2.32, 0).paint("choirGold")
+    for i in range(5):
+        m.box(1.8, 0.03, 0.05).at(0, 0.6 + i * 0.28, 0.02).paint("choirGold")
+    m.box(1.9, 0.12, 0.2).at(0, 0.36, 0).paint("choirGold")
+    tags(m, 0.52, 0.07, 1.6, pin="sunGold", lean=0.5)
+
+
+BOARDS = (quay_board, stair_board, fen_board, maw_board, boot_board, wreck_board, rain_board, gale_board, choir_board)
 
 
 @model("job-board", GROUP, variants=TOWNS)

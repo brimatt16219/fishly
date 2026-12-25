@@ -8,7 +8,7 @@
 // `pnpm boss` plays Ithmere and `pnpm boss orrowen` the other. `pnpm boss orrowen 40` plays
 // 40 fights for each small group, and `pnpm boss orrowen 40 '{"tempo":0.1,"pull":0.9}'` tries
 // other numbers. The Weatherback is fought at sea: whoever's skill begins with `wall ` stands on
-// the wall, and everybody else sails a boat. A rod can be named as well: `'{"rod":"shinbone-rod"}'`.
+// the wall, and everybody else sails a boat. `pnpm boss all` sets all of them side by side. A rod can be named as well: `'{"rod":"shinbone-rod"}'`.
 
 import { CONTENT } from '../../packages/content/src/secret.ts';
 import { BOT_SKILLS, BossBot } from '../../packages/shared/src/boss/bot.ts';
@@ -21,6 +21,7 @@ const RODS = {
   ithmere: { control: 14, calm: 14 },
   orrowen: { control: 18, calm: 16 },
   weatherback: { control: 26, calm: 24 },
+  clamorne: { control: 32, calm: 32 },
 };
 
 /** Plays one fight. `who` names the skill of each player, and `lag` is a round trip in seconds. */
@@ -49,6 +50,7 @@ export function playBoss(
       boss.ground === 'sea' && !skill.startsWith('wall ')
         ? { id: `bot ${i}`, boat: CONTENT.boats.find((one) => one.id === boat) }
         : undefined,
+      `bot ${i}`,
     ),
     post: [],
     back: [],
@@ -171,7 +173,26 @@ function wakesIn(boss, { catches, eachMore, lantern }) {
   });
 }
 
-if (import.meta.main) {
+/** One table of how hard each of them is, for a few groups that all of them have. */
+function sideBySide(fights) {
+  const groups = GROUPS.filter(([name]) => /^(1|2|5 mixed)/.test(name));
+  const rows = groups.map(([group, who]) => {
+    const row = { group };
+    for (const { id } of CONTENT.bosses) {
+      const all = Array.from({ length: fights }, (_, seed) => playBoss(who, seed + 1, { id }));
+      const won = all.filter((one) => one.won).length / fights;
+      const minutes = all.reduce((sum, one) => sum + one.seconds, 0) / fights / 60;
+      const hits = all.reduce((sum, one) => sum + one.hits, 0) / fights;
+      row[id] = `${Math.round(won * 100)}%  ${minutes.toFixed(1)} min  ${hits.toFixed(1)} hits`;
+    }
+    return row;
+  });
+  console.table(rows);
+}
+
+if (import.meta.main && process.argv[2] === 'all') {
+  sideBySide(Number(process.argv[3] ?? 30));
+} else if (import.meta.main) {
   const args = process.argv.slice(2);
   const id = CONTENT.bosses.some((one) => one.id === args[0]) ? args.shift() : 'ithmere';
   const boss = CONTENT.bosses.find((one) => one.id === id);

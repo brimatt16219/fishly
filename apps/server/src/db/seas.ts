@@ -22,6 +22,8 @@ export interface Filled {
   hart: number;
   /** The one that wakes the Weatherback. */
   ray: number;
+  /** And Clamorne. */
+  crab: number;
   /** The oil in the lantern of Frostspire Reach, from 0 to 1. */
   oil: number;
   /** Seconds that lantern still burns, and each lamp of Lanternquay, by its place in the list. */
@@ -29,8 +31,11 @@ export interface Filled {
   lamps: Readonly<Record<number, number>>;
 }
 
-export const isEmpty = ({ stir, hart, ray, oil, lantern, lamps }: Filled): boolean =>
-  Math.max(stir, hart, ray) <= 0 && oil <= 0 && lantern <= 0 && Object.keys(lamps).length === 0;
+export const isEmpty = ({ stir, hart, ray, crab, oil, lantern, lamps }: Filled): boolean =>
+  Math.max(stir, hart, ray, crab) <= 0 &&
+  oil <= 0 &&
+  lantern <= 0 &&
+  Object.keys(lamps).length === 0;
 
 /** Keeps what a sea has filled under that sea's own id, or forgets it once there is nothing. */
 export async function keepFilled(
@@ -44,13 +49,14 @@ export async function keepFilled(
     await db.delete(seas).where(eq(seas.id, id));
     return;
   }
-  const { stir, gifted, hart, ray, oil, lantern, lamps } = filled;
+  const { stir, gifted, hart, ray, crab, oil, lantern, lamps } = filled;
   const until = (seconds: number): number => Math.round(now + seconds * 1000);
   const set = {
     stir,
     gifted,
     hart,
     ray,
+    crab,
     oil,
     lanternUntil: lantern > 0 ? new Date(until(lantern)) : null,
     lamps: Object.fromEntries(Object.entries(lamps).map(([lamp, left]) => [lamp, until(left)])),
@@ -88,6 +94,7 @@ export async function takeFilled(db: Database, now = Date.now()): Promise<Filled
     gifted: row.gifted,
     hart: row.hart,
     ray: row.ray,
+    crab: row.crab,
     oil: row.oil,
     lantern: left(row.lanternUntil?.getTime() ?? 0),
     lamps: Object.fromEntries(lamps),

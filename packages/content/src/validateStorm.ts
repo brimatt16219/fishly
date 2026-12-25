@@ -1,9 +1,10 @@
 import { Entry } from './entry.ts';
+import type { RingRules } from './ring.ts';
 import type { Content } from './types.ts';
 
 /** The seventh wave: a whole number of sets makes a day, and whatever it changes is there to be changed. */
 export function checkStorm(content: Content, problems: string[]): void {
-  checkRing(content, problems);
+  checkRing(content.ring, 'The round of the crown', content, problems);
   const { storm, areas, sea, hazards, jar } = content;
   const list = new Entry('Storm', problems);
   const { clock, basins, brights, reaches, to, bell, trees, splinters } = storm;
@@ -35,9 +36,14 @@ export function checkStorm(content: Content, problems: string[]): void {
   }
 }
 
-/** The round of the crown: gates one after another the same way about, and times for every boat. */
-function checkRing({ ring, boats, sea }: Content, problems: string[]): void {
-  const list = new Entry('The round of the crown', problems);
+/** A round by boat: gates one after another the same way about, and times for every boat. */
+export function checkRing(
+  ring: RingRules,
+  name: string,
+  { boats, sea }: Content,
+  problems: string[],
+): void {
+  const list = new Entry(name, problems);
   if (!sea.places.some(({ id }) => id === ring.place)) list.fail('there is no such place.');
   list.range('its width', ring.outer - ring.inner, 12, 40);
   list.whole('its gates', ring.gates.length, 4, 16);

@@ -609,6 +609,28 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
       ),
     ],
   },
+  // A bell at either end, one hanging and one standing on its legs.
+  'clamorne-rod': {
+    rim: 'd',
+    track: 'E',
+    rest: 'c',
+    fill: 'y',
+    grain: 'g',
+    weave: WEAVE.dots,
+    mark: 'w',
+    fish: FISH.finned,
+    cap: art(
+      '..dd../.dggd./.dggd./.dgGd./dgggGd/dgggGd/dTTTTd/dgggGd/dddddd/..pp../..pp../dddddd/dgggGd/dTTTTd/dgggGd/dgggGd/.dgGd./.dggd./.dggd./..dd..',
+    ),
+    crest: [
+      art(
+        '......ddd....../.....dgggd...../....dggggGd..../....dggggGd..../...dgggggGGd.../..dTTTTTTTTTd../..dgggggggGGd../..ddddddddddd..',
+      ),
+      art(
+        '......ddd....../.....dgggd...../....dggggGd..../....dggggGd..../...dgggggGGd.../..dTTTTTTTTTd../..ddddddddddd../...pp.k.k.pp...',
+      ),
+    ],
+  },
   'manyhands-rod': {
     rim: 'B',
     track: 'Z',
@@ -1140,6 +1162,92 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
       ),
       art(
         'g...W..g......g/gg.WW.ggg....gg/gggW.ggggg..ggg/.gggggggggggggg/.ggGrrGGGrrGgg./.ggggggggggggg./..GGGGGGGGGGG..',
+      ),
+    ],
+  },
+  // -------------------------------------------------------------- the Godsdeep: small lights, a long way down
+  // A lead on a line, and its knots
+  'dead-weight-rod': {
+    rim: 'G',
+    track: 'N',
+    rest: 'd',
+    fill: 'i',
+    grain: 'w',
+    weave: WEAVE.rungs,
+    mark: 'g',
+    fish: FISH.plain,
+    cap: art(
+      '..ii../..ii../..gg../..ii../..ii../..gg../..ii../.iiii./.iwwi./iiwiii/iiwiii/iiiiii/.iiii.',
+    ),
+    crest: [
+      art(
+        '.......ggg...../......g...g..../.......ggg...../.......iii...../......iiiii..../.....iiwiiii.../.....iiiiiii...',
+      ),
+    ],
+  },
+  // A small flame that is never blown out
+  'wick-rod': {
+    rim: 'G',
+    track: 'N',
+    rest: 'U',
+    fill: 'g',
+    grain: 'y',
+    weave: WEAVE.dots,
+    mark: 'w',
+    fish: FISH.plain,
+    cap: art(
+      '..gg../.gyyg./.gwyg./gywwyg/gywwyg/.gyyg./..NN../.wwww./.wiiw./.wwww./.wiiw./.wwww./GGGGGG',
+    ),
+    crest: [
+      art(
+        '.......g......./......gyg....../......gyyg...../.....gywyg...../.....gywwyg..../......gyyg...../.......NN......',
+      ),
+      art(
+        '........g....../.......gyg...../......gyyg...../......gywyg..../.....gywwyg..../......gyyg...../.......NN......',
+      ),
+    ],
+  },
+  // Lent, and mended, and very neat
+  'not-today-rod': {
+    rim: 'G',
+    track: 'X',
+    rest: 'U',
+    fill: 't',
+    grain: 'T',
+    weave: WEAVE.rungs,
+    mark: 'w',
+    fish: FISH.plain,
+    cap: art(
+      '.gggg./gttttg/gtwwtg/gttttg/.gggg./..gg../..gg../.gggg./gttttg/gtwwtg/gttttg/.gggg./GGGGGG',
+    ),
+    crest: [
+      art(
+        '..tt.......tt../.tTTt.....tTTt./.tTt.ttttt.tTt./..ttttwtwtttt../....ttttttt..../...t.t...t.t.../..t..t...t..t..',
+      ),
+      art(
+        '.tt.........tt./tTTt.......tTTt/.tTt.ttttt.tTt./..ttttwtwtttt../....ttttttt..../...t.t...t.t.../..t..t...t..t..',
+      ),
+    ],
+  },
+  // A lamp by a bed, and two stars
+  'night-light-rod': {
+    rim: 'G',
+    track: 'N',
+    rest: 'U',
+    fill: 'g',
+    grain: 'w',
+    weave: WEAVE.scales,
+    mark: 'y',
+    fish: FISH.round,
+    cap: art(
+      '..GG../.GyyG./GyywyG/GywwyG/GyywyG/.GyyG./..GG../..UU../.UyU../.UUUU./.UyUU./.UUUU./GGGGGG',
+    ),
+    crest: [
+      art(
+        '......GGG....../..y..GyyyG...../.....GywwyG..y./....GyywwyyG.../....GyyyyyyG.../.y..GGGGGGGG.../.......GG......',
+      ),
+      art(
+        '......GGG....../.....GyyyG..y../.y...GywwyG..../....GyywwyyG.../....GyyyyyyG.y./....GGGGGGGG.../.......GG......',
       ),
     ],
   },

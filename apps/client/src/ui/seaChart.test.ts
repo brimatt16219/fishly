@@ -121,7 +121,7 @@ describe('the sea chart', () => {
     if (!place) throw new Error('No Stopclock');
     const middle = onChart(SEA, 8, place);
     const shore = onChart(SEA, 8, { x: place.x + place.radius, z: place.z });
-    expect(shore.x - middle.x).toBeGreaterThan(place.radius / 8 + 2);
+    expect(shore.x - middle.x).toBeGreaterThan(place.radius / 8 + 1);
     expect(onChart(SEA, 8, { x: 80, z: -90 })).toEqual({ x: 10, y: -12 });
   });
 

@@ -212,12 +212,28 @@ function weekIn(level) {
   return { coins: band.coins * anHour, xp: band.xp * anHour };
 }
 
-/** What all errands and tales pay, and how much of it a player has had by a level: little at first, and all by the last level with quests. */
-const PRIZES = QUESTS.reduce(
-  (sum, { prize }) => ({ coins: sum.coins + (prize.coins ?? 0), xp: sum.xp + (prize.xp ?? 0) }),
-  { coins: 0, xp: 0 },
-);
-const prizesBy = (level) => Math.min(1, Math.max(0, (level - 5) / 90)) ** 2;
+/** The level a quest is really for: its own, that of the area it begins in, or that of the rod it is an exam of. */
+const levelOf = ({ id, needs }) =>
+  Math.max(
+    needs?.level ?? 0,
+    AREAS.find((area) => area.id === needs?.visited)?.from ?? 0,
+    RODS.find((rod) => id === `exam-${rod.id.replace(/-rod$/, '')}`)?.level ?? 0,
+  );
+/** Past this level a prize comes with its own quest, and not on the curve of the early ones. */
+const LATE = 95;
+const sumOf = (quests) =>
+  quests.reduce(
+    (sum, { prize }) => ({ coins: sum.coins + (prize.coins ?? 0), xp: sum.xp + (prize.xp ?? 0) }),
+    { coins: 0, xp: 0 },
+  );
+const EARLY = sumOf(QUESTS.filter((quest) => levelOf(quest) < LATE));
+const LATER = QUESTS.filter((quest) => levelOf(quest) >= LATE);
+/** What errands and tales have paid by a level: the early ones little at first, the late ones five levels in. */
+function prizesBy(level) {
+  const share = Math.min(1, Math.max(0, (level - 5) / 90)) ** 2;
+  const late = sumOf(LATER.filter((quest) => level >= levelOf(quest) + 5));
+  return { coins: EARLY.coins * share + late.coins, xp: EARLY.xp * share + late.xp };
+}
 
 /** What an hour takes for relics and candles, spread over the week. */
 function altarIn(level) {
@@ -635,10 +651,10 @@ async function climb(
       player.level++;
     }
     if (player.level > before) {
-      const done = prizesBy(player.level) - prizesBy(before);
-      player.coins += PRIZES.coins * done;
-      player.into += PRIZES.xp * done;
-      part.week += PRIZES.coins * done;
+      const [had, has] = [prizesBy(before), prizesBy(player.level)];
+      player.coins += has.coins - had.coins;
+      player.into += has.xp - had.xp;
+      part.week += has.coins - had.coins;
       now.opened.push(
         ...unlocksReached(before, player.level, {
           levels: LEVELS,

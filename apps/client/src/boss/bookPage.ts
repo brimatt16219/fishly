@@ -2,6 +2,7 @@ import type { Boss } from '@fishly/content';
 import type { BossRecord } from '@fishly/shared';
 import { PALETTE } from '../ui/palette';
 import { paint } from '../ui/pixelArt';
+import { drawHouses } from './bellArt';
 import { drawFaces } from './drawLine';
 import { drawFloors } from './hartArt';
 import { drawWeathers } from './rayArt';
@@ -9,6 +10,7 @@ import { drawWeathers } from './rayArt';
 const PICTURES: Readonly<Record<string, typeof drawFaces>> = {
   orrowen: drawFloors,
   weatherback: drawWeathers,
+  clamorne: drawHouses,
 };
 
 /** What the book says of a great boss, line by line: before it is beaten, and after. `shards`: in the pouch. */

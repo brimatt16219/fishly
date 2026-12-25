@@ -1,4 +1,5 @@
 import { TIER_IDS, type TierId } from '@fishly/content';
+import type { DeepGauge } from '../godsdeep/DeepCast';
 import { FONTS } from './fonts';
 import { BLUE, CREAM, DARK, GOLD, GREEN, LIFT, MUTED, NAVY, PALETTE, SHADE } from './palette';
 import { blank, fill, overlay, paint, type Sprite, stamp } from './pixelArt';
@@ -232,6 +233,56 @@ export function drawKite(
   return sprite;
 }
 
+const MARK_TALL = 19;
+
+/**
+ * How far down a line has run: the depths one under another, darker as they go, the one it
+ * is at lit, with its name beside it and the metres under that, and a lead on a line that
+ * sinks past them.
+ */
+export function drawDeep({ out, mark, names, metres }: DeepGauge): Sprite {
+  const [font] = FONTS;
+  const told = `${metres} m`;
+  const wide = font ? Math.max(...[...names, '2000 m'].map((name) => measureText(font, name))) : 0;
+  const left = 9;
+  const tall = names.length * MARK_TALL;
+  const sprite = blank(left + LAYER_WIDE + 3 + wide + 4, tall + 5);
+  names.forEach((name, i) => {
+    const top = 2 + i * MARK_TALL;
+    const isAt = i === mark;
+    fill(sprite, left, top - 1, LAYER_WIDE, MARK_TALL + 2, DARK);
+    fill(sprite, left + 1, top, LAYER_WIDE - 2, MARK_TALL, isAt ? GOLD : CREAM);
+    fill(sprite, left + 2, top + 1, LAYER_WIDE - 4, MARK_TALL - 2, isAt ? LIFT : NAVY);
+    // As many waves as marks lie over it.
+    for (let wave = 0; wave <= i; wave++) {
+      const y = top + 5 + wave * 4;
+      for (const x of [4, 5, 9, 10, 14]) fill(sprite, left + x, y, 1, 1, isAt ? GOLD : BLUE);
+      for (const x of [3, 6, 8, 11, 13]) fill(sprite, left + x, y + 1, 1, 1, isAt ? GOLD : BLUE);
+    }
+    if (font && isAt) {
+      const width = Math.max(measureText(font, name), measureText(font, told));
+      const line = Math.min(top, tall - 17);
+      fill(sprite, left + LAYER_WIDE + 1, line - 1, width + 4, 22, DARK);
+      drawText(sprite, font, name, left + LAYER_WIDE + 3, line, CREAM);
+      drawText(sprite, font, told, left + LAYER_WIDE + 3, line + 10, GOLD);
+    }
+  });
+  // The line down the side, and the lead at its end.
+  const at = 2 + Math.round(Math.min(1, Math.max(0, out)) * (tall - 5));
+  fill(sprite, 3, 0, 3, at + 1, DARK);
+  fill(sprite, 4, 0, 1, at, CREAM);
+  const lead = ['.##.', '####', '####', '.##.'];
+  for (const [dx, dy] of [
+    [0, 1],
+    [2, 1],
+    [1, 0],
+    [1, 2],
+  ] as const) {
+    overlay(sprite, shape(lead, DARK), dx + 1, at - 1 + dy);
+  }
+  return overlay(sprite, shape(lead, out >= 1 ? MUTED : GOLD), 2, at);
+}
+
 /** The interface's colours, and after them those of the tiers and the rainbow of a Prismatic one. */
 const TIER_INKS = PALETTE.length;
 const RAINBOW_INKS = TIER_INKS + TIER_IDS.length;
@@ -338,6 +389,14 @@ export class FishingHud {
     // At the player's side, where neither thumb nor kite is.
     this.element.classList.add('kite');
     this.show(`kite ${step} ${band}`, () => drawKite(step / STRING_TALL, band, bands));
+  }
+
+  /** The gauge of a line that is let down, in the same place. */
+  showDeep(gauge: DeepGauge): void {
+    const steps = gauge.names.length * MARK_TALL;
+    const step = Math.round(gauge.out * steps);
+    this.element.classList.add('kite');
+    this.show(`deep ${step} ${gauge.mark} ${steps}`, () => drawDeep(gauge));
   }
 
   /**

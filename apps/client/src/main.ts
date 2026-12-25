@@ -34,6 +34,7 @@ import {
   type GearEffect,
   GIVEN_UP,
   GLASS_POOL,
+  GODSDEEP,
   GOOD_NIGHTS,
   GUIDE,
   GUILDS,
@@ -134,6 +135,7 @@ import {
   hasOil,
   hasReached,
   heaviestForStone,
+  heldWays,
   huntDeeds,
   inside,
   insideOf,
@@ -173,6 +175,7 @@ import {
   type Shown,
   type Standing,
   sleeperAt,
+  songAt,
   songWays,
   statueFish,
   type Thing,
@@ -203,6 +206,7 @@ import { BirdShow } from './bird/BirdShow';
 import { Boats } from './boats/Boats';
 import { Crew } from './boats/Crew';
 import { Hop } from './boats/Hop';
+import { BellShow } from './boss/BellShow';
 import type { BossHooks } from './boss/BossShow';
 import { BossShows } from './boss/BossShows';
 import { FAWN_CARD_MS, HartShow } from './boss/HartShow';
@@ -286,6 +290,9 @@ import { catchLines, catchStamp, standingLine } from './fishing/format';
 import { RodDesk } from './fishing/RodDesk';
 import { FrostShow } from './frostspire/FrostShow';
 import { REACH_WATER, reachPlace } from './frostspire/look';
+import { DeepCast } from './godsdeep/DeepCast';
+import { DeepShow } from './godsdeep/DeepShow';
+import { DEEP_WATER, deepPlace } from './godsdeep/look';
 import { Statues } from './guild/Statues';
 import { decorModel } from './hall/decorModel';
 import { GrottoScene } from './hall/GrottoScene';
@@ -373,7 +380,7 @@ import { Actor, seatIn } from './social/Actor';
 import { SocialSide } from './social/SocialSide';
 import { JarShow } from './stormcrown/JarShow';
 import { crownPlace } from './stormcrown/look';
-import { RingShow } from './stormcrown/RingShow';
+import { BELLS, CROWN, RingShow, type Round } from './stormcrown/RingShow';
 import { StormShow } from './stormcrown/StormShow';
 import { SWELTER_WATER, swelterPlace } from './swelter/look';
 import { SwelterShow } from './swelter/SwelterShow';
@@ -533,6 +540,7 @@ const BELL_PROBLEMS = {
 /** The last run through the Whistling Arches. */
 const ARCHES_RUN_STORE = 'fishly.arches.run';
 const RING_RUN_STORE = 'fishly.ring.run';
+const BELLS_RUN_STORE = 'fishly.bells.run';
 /** The eighth chair at supper, in the sea. */
 const SUPPER_CHAIR: Place = { area: 'lanternquay', x: -291, z: -231.5, reach: 1.3 };
 /** The hour at which the old houses say good night to whoever has said it to them. */
@@ -1169,22 +1177,21 @@ async function start(): Promise<void> {
       })
     : undefined;
   if (arches) scene.add(arches.group);
-  /** The round of the crown of Stormcrown by boat, against Dilys Gust's letter. */
-  const ring = world
-    ? new RingShow({
-        models,
-        sparks,
-        play: (effect, options) => sound.play(effect, options),
-        say: (words, lasts) => say(words, lasts),
-        announce: (heading, title, lines) => banner.announce(heading, title, lines),
-        prepare: (thing) => pipeline.prepare(thing),
-        kept: {
-          read: () => readStored(RING_RUN_STORE),
-          write: (track) => writeStored(RING_RUN_STORE, track),
-        },
-      })
-    : undefined;
-  if (ring) scene.add(ring.group);
+  /** The rounds by boat: of the crown of Stormcrown, and of the bells of the Sunken Choir. */
+  const roundOf = (round: Round, store: string): RingShow =>
+    new RingShow({
+      round,
+      models,
+      sparks,
+      play: (effect, options) => sound.play(effect, options),
+      say: (words, lasts) => say(words, lasts),
+      announce: (heading, title, lines) => banner.announce(heading, title, lines),
+      prepare: (thing) => pipeline.prepare(thing),
+      kept: { read: () => readStored(store), write: (track) => writeStored(store, track) },
+    });
+  const ring = world ? roundOf(CROWN, RING_RUN_STORE) : undefined;
+  const bells = world ? roundOf(BELLS, BELLS_RUN_STORE) : undefined;
+  if (ring && bells) scene.add(ring.group, bells.group);
   const ARCHES_AT = SEA.places.find(({ id }) => id === ARCHES.place) ?? { x: 0, z: 0 };
   document.body.append(bellCount.element);
   if (fen && bank) scene.add(fen.group, fen.lamplight, bank.group);
@@ -1282,6 +1289,7 @@ async function start(): Promise<void> {
           wave: !bossShow?.ray.awake && isDry(STORM, sky.hour, WORLD_RULES.dayLengthSeconds / 24),
           rods: ownRods(),
           songs: songWays(CHOIR, sky.hour),
+          fought: bossShow?.records.map(({ boss }) => boss) ?? [],
         }),
         word: { ask: () => market?.ask() === true, said: () => market?.said() },
         past: () => pastRooms?.isPast === true,
@@ -1454,10 +1462,21 @@ async function start(): Promise<void> {
         playAt: (effect, x, z, size) =>
           sound.playAt(effect, x, z, size === undefined ? {} : { size }),
         play: (effect) => sound.play(effect),
+        held: () => bossShow?.crab.held,
+        hush: () => (bossShow?.crab.awake ? 1 : (island?.crab.stir ?? 0)),
         hasDone: (quest, steps) => hasReached(questLog.records, quest, steps),
       })
     : undefined;
   if (city) isles?.group.add(city.group);
+  /** The Ink under the Godsdeep, and the line that is let down there. */
+  const ink = world
+    ? new DeepShow(GODSDEEP, models, sparks, {
+        say: (words, lasts) => say(words, lasts),
+        playAt: (effect, x, z) => sound.playAt(effect, x, z),
+      })
+    : undefined;
+  if (ink) isles?.group.add(ink.group);
+  const deepCast = world ? new DeepCast(GODSDEEP) : undefined;
   /** The copper forks round the ring, and the great jar in the harbour. */
   const jar = world
     ? new JarShow(JAR, STORM.points, models, sparks, {
@@ -1507,6 +1526,11 @@ async function start(): Promise<void> {
             ...bossHooks,
             ask: (request) => link.askBoss(request, 'ray'),
             boats,
+            ownId: () => link.id,
+          }),
+          new BellShow({
+            ...bossHooks,
+            ask: (request) => link.askBoss(request, 'crab'),
             ownId: () => link.id,
           }),
         )
@@ -2364,6 +2388,7 @@ async function start(): Promise<void> {
         child !== aim.mesh &&
         child !== arches?.group &&
         child !== ring?.group &&
+        child !== bells?.group &&
         child !== whirls.group &&
         child !== playtest?.group &&
         child !== placeTest?.group &&
@@ -3293,7 +3318,7 @@ async function start(): Promise<void> {
     },
     // On the round itself the lamps have an arrow of their own.
     lampAhead: () => (lampShow?.carries ? undefined : LAMP_ROUND.start),
-    ringStart: () => ring?.start(),
+    ringStart: (course) => (course === 'bells' ? bells : ring)?.start(),
     stormSpot: (what, from) => (what === 'fork' ? jar : storm)?.spotFor(from, what),
     rainsBack: () => temple?.back ?? [],
     sky: () => ({ time: timeOfDay(sky.hour), weather: weatherSeen() }),
@@ -3733,7 +3758,7 @@ async function start(): Promise<void> {
       puzzles: questLog.solved(),
       songs: songWays(CHOIR, sky.hour),
     });
-    return walk?.with(open);
+    return walk?.with(heldWays(CHOIR, open, songAt(CHOIR, sky.hour), bossShow?.crab.held));
   };
   /** Shows the old ways this player has for good, which hold them without the bell. */
   const mendWays = (): void => {
@@ -4594,9 +4619,19 @@ async function start(): Promise<void> {
     { label: 'Change clothes', places: wardrobes, use: openWardrobe },
     {
       label: 'Sell fish',
-      places: SHOPS.merchants.filter(({ x }) => x !== MARKET.buyer.x),
+      places: SHOPS.merchants.filter(({ x, person }) => x !== MARKET.buyer.x && !person),
       use: () => openBag('merchant'),
     },
+    ...SHOPS.merchants.flatMap(({ person, ...place }) =>
+      person
+        ? {
+            label: 'Sell fish',
+            places: [place],
+            use: () => openBag('merchant'),
+            also: talkToKeeper(person),
+          }
+        : [],
+    ),
     {
       label: 'Sell fish',
       places: [{ ...MARKET.buyer, area: 'lanternquay' as const }],
@@ -5304,6 +5339,7 @@ async function start(): Promise<void> {
     bell.forget();
     arches?.left();
     ring?.left();
+    bells?.left();
     bossShow?.clear();
     hunts?.clear();
     questThings?.clear();
@@ -5393,6 +5429,7 @@ async function start(): Promise<void> {
         character.action === 'free' &&
         !arches?.isRunning &&
         !ring?.isRunning &&
+        !bells?.isRunning &&
         !social.card.isOpen &&
         !fade.classList.contains('dark') &&
         !panelIsOpen(),
@@ -5507,6 +5544,7 @@ async function start(): Promise<void> {
     finds: (message) => foundAtSea(message),
     course: (message) => arches?.hear(message),
     ring: (message) => ring?.hear(message),
+    bells: (message) => bells?.hear(message),
     swap: (message) => swapPanel.hear(message),
     market: (message) => market?.hear(message),
     door: (message) => insides?.hear(message),
@@ -5688,6 +5726,7 @@ async function start(): Promise<void> {
     boss: (message) => bossShow?.hear('ithmere', message),
     hart: (message) => bossShow?.hear('hart', message),
     ray: (message) => bossShow?.hear('ray', message),
+    crab: (message) => bossShow?.hear('crab', message),
     hunt: (message) => hunts?.receive(message),
     bell: (message) => {
       if (message.type === 'rung') bell.rung(message.ago, seconds);
@@ -5826,12 +5865,19 @@ async function start(): Promise<void> {
   /** Whether the player's next line goes up on a kite. */
   const flies = (): boolean =>
     !crew.aboard && kite?.fliesFrom(player.position.x, player.position.z) === true;
+  /** The edge that the player's next line is let down over. */
+  const sinksAt = () =>
+    crew.aboard ? undefined : deepCast?.at(player.position.x, player.position.z);
+  let deepMark = 0;
+  let deepTips = 0;
   /** Where a cast of this charge would land. */
   const landingFor = (charge: number): { x: number; z: number } => {
     const { x, z } = player.position;
     if (kite && flies()) return kite.spot(x, z, facing);
     const hole = crew.aboard ? undefined : frost?.lands(x, z, facing);
     if (hole) return { x: hole.x, z: hole.z };
+    const edge = sinksAt();
+    if (edge) return { x: edge.x, z: edge.z };
     return castLanding(
       player.position.x,
       player.position.z,
@@ -6081,12 +6127,25 @@ async function start(): Promise<void> {
         const spot = landingFor(charge);
         return isOpenWater(spot.x, spot.z);
       },
-      chargeOf: (held) => (flies() ? kite?.out(held) : undefined),
+      chargeOf: (held) => {
+        if (flies()) return kite?.out(held);
+        const edge = sinksAt();
+        return edge && deepCast?.out(edge.lip, held);
+      },
       hookOf: () => RODS.find(({ id }) => id === loop.rodId)?.gives?.hook ?? 1,
       wouldBurn: (charge) => wouldBurn(charge) ?? refusedThere(charge) ?? covered(charge),
       windUp: () => {
         hideCard();
         character.startCast(true);
+        const edge = sinksAt();
+        if (edge) {
+          // Towards the edge, whichever way they stand.
+          facing = Math.atan2(edge.x - player.position.x, edge.z - player.position.z);
+          player.rotation.y = facing;
+          deepMark = 0;
+          sound.play('lineSinks');
+          if (deepTips++ < 3) say('Let go when the line is as deep as you want it.', 4);
+        }
         if (!kite || !flies()) return;
         // Out over the cloud, whichever way they stand.
         const { x, z } = player.position;
@@ -6840,7 +6899,13 @@ async function start(): Promise<void> {
     } else {
       hud.hideHookNow();
     }
-    if (loop.stage === 'charging' && kite && flies()) {
+    const edgeHere = loop.stage === 'charging' ? sinksAt() : undefined;
+    if (edgeHere && deepCast) {
+      const gauge = deepCast.gauge(edgeHere.lip, loop.charge);
+      if (gauge.mark !== deepMark) sound.play('markPasses', { size: 1 + gauge.mark * 0.35 });
+      deepMark = gauge.mark;
+      hud.showDeep(gauge);
+    } else if (loop.stage === 'charging' && kite && flies()) {
       const out = loop.charge;
       hud.showKite(out, kite.band(out), KITE_BANDS);
       character.rodTip(rodTip);
@@ -7318,6 +7383,7 @@ async function start(): Promise<void> {
       ? undefined
       : crownPlace(sky.hour, hereX, hereZ, bossShow?.ray.stills);
     const choirAt = inHall ? undefined : choirPlace(sky.hour, hereX, hereZ);
+    const soundPlace = inHall ? undefined : deepPlace(sky.hour, hereX, hereZ);
     const lashPlace = inHall
       ? undefined
       : lashingsPlace(sky.hour, player.position.x, player.position.z);
@@ -7329,6 +7395,7 @@ async function start(): Promise<void> {
         leafPlace ??
         stormPlace ??
         choirAt ??
+        soundPlace ??
         lashPlace ??
         nearPlace ??
         fenPlace);
@@ -7344,11 +7411,13 @@ async function start(): Promise<void> {
               ? stormPlace.water
               : choirAt && !below
                 ? CHOIR_WATER
-                : lashPlace && !below
-                  ? LASHINGS_WATER
-                  : nearPlace && !below
-                    ? nearPlace.water
-                    : FEN_WATER,
+                : soundPlace && !below
+                  ? DEEP_WATER
+                  : lashPlace && !below
+                    ? LASHINGS_WATER
+                    : nearPlace && !below
+                      ? nearPlace.water
+                      : FEN_WATER,
       sky.place?.share ?? 0,
     );
     const [green] = FEN_WATER.pools;
@@ -7426,6 +7495,20 @@ async function start(): Promise<void> {
       hour: sky.hour,
       player: player.position,
       room: inRoom && inRoom.inside.of === CHOIR.place ? inRoom.room.id : undefined,
+    });
+    ink?.update({
+      seconds,
+      delta,
+      hour: sky.hour,
+      room: inRoom && inRoom.inside.of === GODSDEEP.place ? inRoom.room.id : undefined,
+      player: { ...player.position, facing },
+      others: others.all.flatMap(({ at: { x, y, z }, facing: way }) =>
+        inRoom && insides?.at({ x, z }) === inRoom ? [{ x, y, z, facing: way }] : [],
+      ),
+      bobber:
+        line.state === 'floating'
+          ? { x: line.bobberPosition.x, z: line.bobberPosition.z }
+          : undefined,
     });
     whirls.update({ delta, player: player.position, aboard: crew.aboard?.ownerId });
     storm?.update({
@@ -7569,11 +7652,15 @@ async function start(): Promise<void> {
       delta: drawnDelta,
       player: player.position,
       facing,
-      isOut: island !== undefined && !inHall && !below && !holdHere && !bellowsHere,
+      // One of them walks in the Nave of the drowned city.
+      isOut:
+        island !== undefined &&
+        !inHall &&
+        (inRoom?.room.id === 'choir-nave' || (!below && !holdHere && !bellowsHere)),
       aboard: crew.aboard !== undefined,
       holding: actionHeld,
       covered: panelOpen,
-      top: topBar.bottom,
+      top: topBar.bottom + (touch.visible ? (bossShow?.stirs ?? 0) : 0),
       touch: touch.visible,
       hooked: loop.busy ? { water: loop.habitat, at: line.bobberPosition } : undefined,
     });
@@ -7616,7 +7703,9 @@ async function start(): Promise<void> {
     post.update(player.position);
     questThings?.update(drawnDelta, seconds, player.position, questLights);
     const sailed = crew.atHelm ? boats.of(link.id ?? '') : undefined;
-    ring?.update(seconds, player.position, sailed && { kind: sailed.boat.id, at: sailed.at });
+    const helmed = sailed && { kind: sailed.boat.id, at: sailed.at };
+    ring?.update(seconds, player.position, helmed);
+    bells?.update(seconds, player.position, helmed);
     arches?.update(
       seconds,
       player.position,
@@ -7731,13 +7820,18 @@ async function start(): Promise<void> {
         : (ember.use(player.position.x, player.position.z) ??
           frost?.use(player.position.x, player.position.z, facing) ??
           swelter?.use(player.position.x, player.position.z) ??
-          bossShow?.ray.use(player.position.x, player.position.z) ??
           storm?.use(player.position.x, player.position.z) ??
           jar?.use(player.position.x, player.position.z) ??
           temple?.use(player.position.x, player.position.z));
     }
     // At sea, what there is to do for a great fish comes before a boat or a net.
     const huntHere = hunts?.use();
+    // What there is to do in a fight: the forks on the wall, the ropes and stands of the Nave.
+    const fightHere =
+      panelOpen || bossShow?.isHeld
+        ? undefined
+        : (bossShow?.ray.use(player.position.x, player.position.z) ??
+          bossShow?.crab.use(player.position.x, player.position.z));
     const usable =
       island !== undefined &&
       !birds.isAiming &&
@@ -7771,7 +7865,7 @@ async function start(): Promise<void> {
     const elsewhere =
       usable && !inHall
         ? [trapDesk.netUse(), boatHere, trapsHere, midwayHere, emberHere, huntHere]
-        : [];
+        : [fightHere];
     const petHere = usable
       ? petShow.use(
           { at: player.position, facing, aboard: crew.aboard?.ownerId ?? '' },
@@ -8172,6 +8266,7 @@ async function start(): Promise<void> {
       (glass.on ? 'Turn the glass, or press to step back' : undefined) ??
       arches?.goal ??
       ring?.goal ??
+      bells?.goal ??
       lampShow?.goal ??
       bill?.goal ??
       cups?.goal ??
@@ -8227,6 +8322,7 @@ async function start(): Promise<void> {
     guideBar.update(
       arches?.next ??
         ring?.next ??
+        bells?.next ??
         playtest?.wayOut(guideTarget) ??
         whirls.out ??
         (inFight || panelOpen || card.visible || glass.on
@@ -8267,8 +8363,8 @@ async function start(): Promise<void> {
     seaMarks.update(
       playtest?.isOn
         ? playtest.ahead()
-        : inFight && !panelOpen && !card.visible && !bossShow?.ray.line.isOut
-          ? (bossShow?.ray.signs(atX, atZ) ?? [])
+        : inFight && !panelOpen && !card.visible && !bossShow?.isReeling
+          ? [...(bossShow?.ray.signs(atX, atZ) ?? []), ...(bossShow?.crab.signs(atX, atZ) ?? [])]
           : lookout
             ? [
                 ...(bossShow?.ray.signs(atX, atZ) ?? []),
@@ -8317,8 +8413,8 @@ async function start(): Promise<void> {
     if (hold?.group.visible) {
       lightNearest({ ...lamps, spots: hold.spots }, rig.focus.x, rig.focus.z);
     }
-    // So are those of the Cuttings.
-    const byHand = caves?.carriesLight ? caves.lamps : [];
+    // So are those of the Cuttings, and of the Ink.
+    const byHand = caves?.carriesLight ? caves.lamps : (ink?.lamps ?? []);
     const [ownLamp] = byHand;
     if (ownLamp) {
       lightNearest({ ...lamps, spots: [...byHand, ...lamps.spots] }, ownLamp.x, ownLamp.z);
@@ -8346,6 +8442,7 @@ async function start(): Promise<void> {
           ...(swelter?.lamps ?? []),
           ...(storm?.lamps ?? []),
           ...(city?.lamps ?? []),
+          ...(bossShow?.crab.lamps ?? []),
           ...(jar?.lamps ?? []),
           ...(small?.lamps ?? []),
         ];

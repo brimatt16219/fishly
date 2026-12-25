@@ -1,5 +1,6 @@
 import { emberjaw } from './caldera.ts';
 import { POST_SPOTS } from './maps/postThings.ts';
+import { onSpire } from './places/choir/at.ts';
 import { onReach } from './places/frostspireReach/at.ts';
 import { inSea, QUAY } from './places/lashings/at.ts';
 import { onCrown } from './places/stormcrown/at.ts';
@@ -36,6 +37,8 @@ const LIES: Readonly<Record<TownId, Lies>> = {
   lashings: { at: (x, z) => inSea(QUAY.at(x, z)), turn: QUAY.turn },
   swelter: { at: onSwelter },
   'stormcrown-isles': { at: onCrown },
+  // Up on the Spire, where a parcel is brought to without a suit.
+  'sunken-choir': { at: onSpire },
 };
 
 const REACH = { mailbox: 1.9, board: 2.2 } as const;
@@ -98,5 +101,11 @@ export const TOWNS: readonly Town[] = [
     area: 'stormcrown-isles',
     says: 'Nailed down. So is the nail.',
     hour: { coins: 12_000, xp: 18_000 },
+  }),
+  town({
+    id: 'sunken-choir',
+    area: 'sunken-choir',
+    says: 'Please hum while you wait. We are in the key of G.',
+    hour: { coins: 13_000, xp: 20_000 },
   }),
 ];

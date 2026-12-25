@@ -1,4 +1,4 @@
-import { BOATS, RING, SEA_MAP } from '@fishly/content';
+import { BOATS, CHOIR_ROUND, RING, SEA_MAP } from '@fishly/content';
 import { describe, expect, it } from 'vitest';
 import type { CourseRun } from './arches.ts';
 import { gateAt, ringAfter } from './ring.ts';
@@ -56,13 +56,15 @@ describe('the round of the crown', () => {
 
   it('can be sailed in every boat within its times, by who steers well and no better than that', () => {
     const sea = new SeaMap(SEA_MAP, new WalkMap(SEA_MAP));
-    for (const boat of BOATS) {
-      const { fair, swift } = RING.times[boat.id] ?? { fair: 0, swift: 0 };
-      const best = bestRing(RING, boat, sea) ?? Number.POSITIVE_INFINITY;
+    for (const [rules, boat] of [RING, CHOIR_ROUND].flatMap((rules) =>
+      BOATS.map((boat) => [rules, boat] as const),
+    )) {
+      const { fair, swift } = rules.times[boat.id] ?? { fair: 0, swift: 0 };
+      const best = bestRing(rules, boat, sea) ?? Number.POSITIVE_INFINITY;
       expect(best, boat.id).toBeLessThan(swift);
       expect(swift, boat.id).toBeLessThan(best * 1.15);
       // Far out by the outer buoys is still fair.
-      expect(sailRing(RING, boat, sea, RING.outer - 4), boat.id).toBeLessThan(fair);
+      expect(sailRing(rules, boat, sea, rules.outer - 4), boat.id).toBeLessThan(fair);
     }
   }, 60_000);
 });

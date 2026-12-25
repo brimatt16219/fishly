@@ -3,6 +3,8 @@ import { storesAt } from './camps.ts';
 import { KEEL, STOPP } from './insides/choirInsides.ts';
 import { inRoom } from './insides/index.ts';
 import { onBoot, onReach } from './places/frostspireReach/at.ts';
+import { onSoundings } from './places/godsdeep/at.ts';
+import { PLUMB, WEIGH } from './places/godsdeep/index.ts';
 import { inSea, onShip } from './places/lashings/at.ts';
 import { wreckAngle } from './places/lashings/ships.ts';
 import { onCrown } from './places/stormcrown/at.ts';
@@ -19,7 +21,14 @@ export const SHOPS: ShopRules = {
   merchants: [
     { area: 'lanternquay', x: 5.6, z: 2.9, reach: 2.5 },
     // Drusilla Keel's scales in the Dry Dock of the Sunken Choir.
-    { area: 'lanternquay', ...inRoom('choir-dock', KEEL.x, KEEL.z + 1.6), reach: 2 },
+    {
+      area: 'lanternquay',
+      ...inRoom('choir-dock', KEEL.x, KEEL.z + 1.6),
+      reach: 2,
+      person: 'keel',
+    },
+    // Griselda Weigh's scales in Soundings. She whispers.
+    { area: 'lanternquay', ...onSoundings(WEIGH.x + 1.7, WEIGH.z + 1), reach: 2 },
     // Under Magnus Squall's awning in Lee Harbour. One hears it from the quay.
     { area: 'lanternquay', ...onCrown(6.8, 140), reach: 2 },
     // Out at sea, at the counter of the hut on Pedlar's Stack.
@@ -130,6 +139,15 @@ export const SHOPS: ShopRules = {
       reach: 1.9,
       name: "Ludovic's rack",
       wares: 'sunken-choir',
+      bags: false,
+    },
+    // Before Selwyn Plumb's rack in Soundings, the only thing there that he calls straight.
+    {
+      area: 'lanternquay',
+      ...onSoundings(PLUMB.x + 1, PLUMB.z + 1.7),
+      reach: 1.9,
+      name: "Selwyn's rack",
+      wares: 'godsdeep',
       bags: false,
     },
     // Before Alaric Tine's rack in Lee Harbour.

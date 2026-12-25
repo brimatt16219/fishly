@@ -96,7 +96,7 @@ describe('the shipped data', () => {
     const main = RODS.filter((rod) => rod.path === 'main');
     expect(main.map((rod) => rod.price)).toEqual([
       0, 500, 2500, 10_000, 30_000, 75_000, 200_000, 400_000, 800_000, 1_600_000, 3_500_000,
-      7_000_000,
+      7_000_000, 14_000_000,
     ]);
     main.slice(1).forEach((rod, index) => {
       const before = main[index];
@@ -186,9 +186,9 @@ describe('boats', () => {
   };
 
   it('come in four fleets of three, the odd ones earned and the rest for coins', () => {
-    // On top of them the crews of Lashings give a ship each. The Wall Watch has none.
+    // On top of them the crews of Lashings give a ship each. The Wall Watch and the Second Row have none.
     const bought = CONTENT.boats.filter(({ earn }) => earn?.by !== 'crew');
-    expect(CONTENT.boats).toHaveLength(bought.length + CONTENT.crews.crews.length - 1);
+    expect(CONTENT.boats).toHaveLength(bought.length + CONTENT.crews.crews.length - 2);
     for (const fleet of ['working', 'fast', 'deck', 'odd']) {
       expect(bought.filter((entry) => entry.fleet === fleet)).toHaveLength(3);
     }
@@ -370,6 +370,7 @@ describe('bait, charms and bobbers', () => {
           'ninth-wave',
           'fairweather',
           'the-answer',
+          'the-little-sleeper',
         ])
           fish(content, mythic).rarity = 'legendary';
         at(content.charms, 'moth-jar').earn = { by: 'rarity', rarity: 'mythic' };
@@ -378,9 +379,10 @@ describe('bait, charms and bobbers', () => {
       'Charm "moth-jar": earn needs a fish of rarity mythic or rarer, and there is none.',
     );
     expect(
-      changed(
-        (content) => (at(content.charms, 'harbour-knot').earn = { by: 'page', area: 'godsdeep' }),
-      ),
+      changed((content) => {
+        content.fish = content.fish.filter(({ area }) => area !== 'godsdeep');
+        at(content.charms, 'harbour-knot').earn = { by: 'page', area: 'godsdeep' };
+      }),
     ).toContain('Charm "harbour-knot": earn names the page of godsdeep, which has no fish.');
   });
 
@@ -692,12 +694,12 @@ describe('bad data is refused in plain words', () => {
       rod.needs = { by: 'page', area: 'coral-steps', share: 1.5 };
       rod.effect = { kind: 'embers', colors: [], rate: 90 };
       const [shop] = content.shops.rodShops;
-      if (shop) shop.wares = 'godsdeep';
+      if (shop) shop.wares = 'scullery';
     }).join('\n');
     expect(problems).toContain('velvet');
     expect(problems).toMatch(/share/);
     expect(problems).toMatch(/sparks|rate/);
-    expect(problems).toContain('sells the rods of godsdeep, and there are none');
+    expect(problems).toContain('sells the rods of scullery, and there are none');
   });
 
   it('refuses two townsfolk of one name, a long greeting and someone with nothing to say', () => {
@@ -981,7 +983,8 @@ describe('bad data is refused in plain words', () => {
     const problems = changed((content) => {
       const coral = content.areas[1];
       if (coral?.levels) coral.levels.from = 20;
-      fish(content, 'tidewarden').area = 'godsdeep';
+      const last = content.areas.find(({ id }) => id === 'godsdeep');
+      if (last) Object.assign(last, { baseXp: 0, habitats: [] });
     });
     expect(problems).toContain(
       'Area "coral-steps": levels.from is 20 but the area before it ends at level 15.',

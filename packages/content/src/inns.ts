@@ -1,5 +1,6 @@
 import { emberjaw } from './caldera.ts';
 import { CAMPS } from './camps.ts';
+import { CABINS } from './insides/choirInsides.ts';
 import { inRoom } from './insides/index.ts';
 import { SPARE_BLANKET } from './insides/spareBlanket.ts';
 import { INN_SPOTS, type OutdoorInn } from './maps/innThings.ts';
@@ -113,6 +114,18 @@ export const INNS: readonly Inn[] = [
       'Then it is yours. Four screws, one at each corner. Of the bed. You I only do on request.',
     has: 'Yours is where you left it. It is where EVERYBODY left it. That is the beauty of it.',
   }),
+  {
+    id: 'sunken-choir',
+    town: 'sunken-choir',
+    name: "The Captains' Cabins",
+    person: 'honora',
+    bed: { area: 'lanternquay', ...inRoom('choir-cabins', ...CABINS.bed), reach: 2.2 },
+    // Out in the Dry Dock, before the door.
+    wakes: { ...inRoom('choir-dock', ...CABINS.wakes), facing: 90 },
+    gives:
+      'The Merry Widow, on the left. She went down very gently. I have folded the sheet back for you.',
+    has: 'Yours is turned down. I did the pillow twice. It was looking at me.',
+  },
 ];
 
 /** The inn of a town or a camp, by the id that is saved with a player. */

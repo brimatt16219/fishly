@@ -165,6 +165,8 @@ export const ROOM = {
   hart: 'hart',
   /** And for the Weatherback. */
   ray: 'ray',
+  /** And for Clamorne. */
+  crab: 'crab',
   /** Browser to room: a HuntRequest. Room to browser: a HuntMessage. */
   hunt: 'hunt',
   /** Browser to room: a BagRequest. Room to browser: a BagMessage. */
@@ -260,6 +262,7 @@ export const ROOM = {
   choir: 'choir',
   /** The round of the crown of Stormcrown, by boat. */
   ring: 'ring',
+  bells: 'bells',
   /** The copper forks round the Stormcrown Isles, and the great jar. */
   jar: 'jar',
   /** Browser to room: a TempleRequest, in one of the rooms of the temple of Swelter. Room to browser: a TempleMessage. */
@@ -311,6 +314,8 @@ export interface ClockChange extends TowChoice, PlaceChoice {
   hart?: number | 'call' | 'rise' | 'break' | 'sleep';
   /** And for the Weatherback off the Stormcrown Isles. */
   ray?: number | 'call' | 'rise' | 'break' | 'sleep';
+  /** And for Clamorne in the Nave of the Sunken Choir. */
+  crab?: number | 'call' | 'rise' | 'break' | 'sleep';
   /** Lends this player a boat out at sea, at its helm, or puts them aboard somebody else's by their name. */
   afloat?: { boat?: string; x: number; z: number; facing?: number } | { with: string };
   /** Stands this player at a spot, on their feet. */

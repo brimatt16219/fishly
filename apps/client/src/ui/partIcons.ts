@@ -23,6 +23,18 @@ const figure = (edge: string, body: string, eye: string, back = body): readonly 
   );
 
 export const PART_PICTURES: Readonly<Record<string, readonly string[]>> = {
+  // A piece of a bell's rim, broken on three sides, with a stroke of gold on it.
+  'bell-shard': [
+    '......i...',
+    '...ii.yi..',
+    '..iyyiybi.',
+    '..ybysyyi.',
+    '.iybysybi.',
+    '.iyybsyyi.',
+    'iyyybbybbi',
+    'issssssssi',
+    '.iiiiiiii.',
+  ],
   // A scale with a small bolt that has grown into it.
   'weather-scale': [
     '...iiii...',

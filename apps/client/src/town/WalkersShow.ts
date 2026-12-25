@@ -3,6 +3,7 @@ import {
   FOLLOWERS,
   SEA,
   type TownId,
+  WALKED_ROUND,
   WALKERS,
   type WalkerThing,
   WORLD_RULES,
@@ -138,7 +139,7 @@ const inTown = <T extends { town: TownId; spare?: true }>(
 ): T[] => list.filter((one) => one.town === town && !(isThin && one.spare));
 
 const middleOf = (town: string): { x: number; z: number; radius: number } | undefined =>
-  SEA.places.find(({ id }) => id === town);
+  WALKED_ROUND[town as TownId] ?? SEA.places.find(({ id }) => id === town);
 
 const towards = (from: number, to: number, share: number): number => {
   const by = Math.atan2(Math.sin(to - from), Math.cos(to - from));

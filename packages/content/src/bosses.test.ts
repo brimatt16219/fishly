@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { ITHMERE, ORROWEN, WEATHERBACK } from './bosses.ts';
+import { CLAMORNE, ITHMERE, ORROWEN, WEATHERBACK } from './bosses.ts';
 import { CONTENT, validate } from './secret.ts';
 
 const secret = CONTENT.bossSecrets.ithmere;
 if (!secret) throw new Error('Ithmere has no secret half');
 const withBoss = (change: Partial<typeof ITHMERE>) =>
-  validate({ ...CONTENT, bosses: [{ ...ITHMERE, ...change }, ORROWEN, WEATHERBACK] });
+  validate({ ...CONTENT, bosses: [{ ...ITHMERE, ...change }, ORROWEN, WEATHERBACK, CLAMORNE] });
 
 describe('the great bosses', () => {
   it('are refused with a strike nobody can walk out of in time', () => {
@@ -30,7 +30,10 @@ describe('the great bosses', () => {
 
   it('are refused at sea with lightning that the slowest boat cannot leave, or no bow true enough', () => {
     const withSea = (change: Partial<typeof WEATHERBACK>) =>
-      validate({ ...CONTENT, bosses: [ITHMERE, ORROWEN, { ...WEATHERBACK, ...change }] }).join();
+      validate({
+        ...CONTENT,
+        bosses: [ITHMERE, ORROWEN, { ...WEATHERBACK, ...change }, CLAMORNE],
+      }).join();
     const { marks, foam } = WEATHERBACK;
     const bolt = { ...marks.bolt, size: 6 };
     expect(withSea({})).toBe('');

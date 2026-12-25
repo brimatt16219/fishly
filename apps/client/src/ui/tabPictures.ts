@@ -849,6 +849,21 @@ export const TAB_PICTURES = {
     '..a.wwwww..aaa',
     'aaa..bbb.aaa..',
   ],
+  godsdeep: [
+    '......r.......',
+    '.....yryy.....',
+    '....y.r..y....',
+    '..kkkkkkkkkk..',
+    '.kkkkkkkkkkkk.',
+    'aaaaaayaaaaaaa',
+    'aaabbbybbbbaaa',
+    'bbbbbbybbbbbbb',
+    'bbbnnnynnnnbbb',
+    'nnnnnnynnnnnnn',
+    'nnnnnnwnnnnnnn',
+    '.nnnnwwwnnnnn.',
+    '..nnnnwnnnnn..',
+  ],
   'open-sea': [
     '......wwww....',
     '....wwaaaaww..',
@@ -1126,6 +1141,22 @@ export const TAB_PICTURES = {
     '.....yyyy.....',
   ],
 
+  // A bell on six legs, with its eyes out under the rim.
+  clamorne: [
+    '......yy......',
+    '.....yyyy.....',
+    '....yyyyyy....',
+    '....ygggyy....',
+    '....yyyyyy....',
+    '...yyggggyy...',
+    '...yyyyyyyy...',
+    '..yyyyyyyyyy..',
+    '.pp.wwppww.pp.',
+    'p.p.wkppkw.p.p',
+    'p..pppppppp..p',
+    'p.p..p..p..p.p',
+    '..p.p....p.p..',
+  ],
   // A ray from above under a cloud, with rain that goes up past it.
   weatherback: [
     'a....w..w....a',

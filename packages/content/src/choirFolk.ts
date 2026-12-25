@@ -136,7 +136,8 @@ export const CHOIR_FOLK: readonly Townsperson[] = [
     ...inRoom('choir-dock', KEEL.x, KEEL.z - 1.3),
     y: LOW,
     turn: 0,
-    reach: 3.2,
+    // As far as the other side of her scales, from where one sells.
+    reach: 5,
     greeting: 'Put it down. Gently! Oh, look.',
     lines: [
       'I do not WANT to weigh it. It has a face. But if you must, it is four pounds, and I am very sorry.',

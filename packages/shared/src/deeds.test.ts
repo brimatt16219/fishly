@@ -1,8 +1,9 @@
-import { type Quest, type QuestTask, SEA_MAP } from '@fishly/content';
+import { INSIDE_ROOMS, INSIDES, type Quest, type QuestTask, SEA_MAP } from '@fishly/content';
 import { CONTENT } from '@fishly/content/secret';
 import { describe, expect, it } from 'vitest';
 import { openWays } from './bell.ts';
 import { findingsDue, findingsOf, findingWord } from './findings.ts';
+import { insideAt, thresholdsOf } from './insides.ts';
 import type { CaughtFish } from './messages.ts';
 import {
   deedFor,
@@ -113,13 +114,17 @@ describe('the deeds for the main rods', () => {
   it('lead only to where one can walk from a landing, or lie in a boat', {
     timeout: 60_000,
   }, () => {
+    const doors = thresholdsOf(INSIDES, INSIDE_ROOMS);
     const present = new WalkMap(SEA_MAP);
     const past = present.with(openWays(SEA_MAP.ways, { bell: true, quests: [], puzzles: [] }));
     const sea = new SeaMap(SEA_MAP, present);
     const [boat] = CONTENT.boats;
     if (!boat) throw new Error('No boat');
     const comes = (map: WalkMap, x: number, z: number, reach: number): boolean => {
-      const [dock] = [...CONTENT.boatDocks].sort(
+      // Down in a room one comes by its door.
+      const room = insideAt(INSIDE_ROOMS, x, z)?.room.id;
+      const way = doors.find(({ to }) => room !== undefined && to.room === room)?.to;
+      const [dock] = (way ? [way] : [...CONTENT.boatDocks]).sort(
         (a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z),
       );
       const far = dock ? Math.max(120, 2.5 * Math.hypot(dock.x - x, dock.z - z)) : 0;

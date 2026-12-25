@@ -17,6 +17,7 @@ import {
   RARITIES,
   type RainId,
   type RequestRules,
+  type SailCourse,
   SLEEPER,
   type StormDeed,
   SWELTER,
@@ -155,8 +156,9 @@ export interface QuestLogOptions {
   bell?: { since: () => number | undefined; rope: QuestTarget };
   /** Where the lamplighter's round begins, unless it has. */
   lampAhead?: () => QuestTarget | undefined;
+  /** Where a round by boat begins. */
+  ringStart?: (course: SailCourse) => { x: number; z: number; reach: number } | undefined;
   /** Where something about the storm of the Stormcrown Isles is to be done just now. */
-  ringStart?: () => { x: number; z: number; reach: number } | undefined;
   stormSpot?: (
     what: StormDeed,
     from: { x: number; z: number },
@@ -643,7 +645,7 @@ export class QuestLog {
       case 'post':
         return { x: task.x, z: task.z, reach: task.reach };
       case 'sail': {
-        if (task.course === 'ring') return this.options.ringStart?.();
+        if (task.course) return this.options.ringStart?.(task.course);
         // To the mouth of the course, on the side it is entered from.
         const [first] = ARCHES.course;
         const arch = first && ARCHES.arches[first.arch];

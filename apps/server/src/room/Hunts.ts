@@ -497,7 +497,7 @@ export class Hunts {
     for (const visit of this.visits) {
       const { hunt, run } = visit;
       if (!run || hunt.form !== 'each' || this.isHad(seat, visit)) continue;
-      const one = run.thing.hold(x, z, now + FLIGHT);
+      const one = run.thing.hold(x, z, now + FLIGHT, this.keyOf(seat));
       if (one === undefined) continue;
       this.tempted.set(seat.id, { visit, x, z, one, isOn: false });
       return { ...this.waterOf(visit), lone: true };
@@ -533,7 +533,9 @@ export class Hunts {
     const thrown = this.thrown.get(id);
     if (!thrown || thrown.isOn) return;
     const { run } = thrown.visit;
-    thrown.one = run?.thing.hold(thrown.x, thrown.z, now) ?? thrown.one;
+    const seat = this.room.seat(id);
+    const key = seat && this.keyOf(seat);
+    thrown.one = run?.thing.hold(thrown.x, thrown.z, now, key) ?? thrown.one;
     run?.thing.take(thrown.one);
     thrown.isOn = true;
   }

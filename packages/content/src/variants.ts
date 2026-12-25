@@ -1037,6 +1037,26 @@ export const VARIANTS: VariantRules = {
       },
     },
     {
+      // Only Clamorne gives it: on one fish for each win, and now and then by the rod of its shards.
+      id: 'bellcast',
+      name: 'Bellcast',
+      price: 6,
+      look: {
+        colors: { back: 0x5a4024, side: 0xc89a3c, belly: 0xffe49c, fin: 0x4c8c74 },
+        blend: 0.94,
+        mark: 0x8ac4a4,
+        patches: { colors: [0x4c8c74, 0x8ac4a4], amount: 0.26, where: 'back' },
+        glow: { color: 0xffd890, strength: 0.14 },
+        eye: 0xff9aa8,
+        sparks: [0xffffff, 0xffe49c, 0xc89a3c],
+        aura: [
+          { kind: 'halo', colors: [0xffe49c, 0xc89a3c, 0x5a4024] },
+          { kind: 'haze', colors: [0xffe49c, 0xc89a3c, 0x4c8c74] },
+          { kind: 'glints', colors: [0xffffff, 0xffe49c], count: 4 },
+        ],
+      },
+    },
+    {
       // Light came through it once from the far side, and stayed.
       id: 'choirglass',
       name: 'Choirglass',
@@ -1051,6 +1071,26 @@ export const VARIANTS: VariantRules = {
           { kind: 'haze', colors: [0xffe8f0, 0xff9cb4, 0x4c5cd0] },
           { kind: 'orbit', colors: [0xffd05c, 0xff9cb4, 0x58c8b0], shape: 'shard', count: 5 },
           { kind: 'glints', colors: [0xffffff, 0xffe49c], count: 4 },
+        ],
+      },
+    },
+    {
+      // It was left on for them, down there, and they have kept a little of it.
+      id: 'nightlit',
+      name: 'Nightlit',
+      price: 9,
+      look: {
+        colors: { back: 0x2c3478, side: 0x5c64b8, belly: 0xffe8c0, fin: 0x7c84d8 },
+        blend: 0.9,
+        mark: 0xffd88c,
+        patches: { colors: [0xffd88c, 0xffa86c], amount: 0.24, where: 'all', glows: true },
+        glow: { color: 0xffd88c, strength: 0.2 },
+        eye: 0xfff4d0,
+        sparks: [0xffffff, 0xffe0a0, 0x7c84d8],
+        aura: [
+          { kind: 'haze', colors: [0xfff4d0, 0xffd88c, 0x5c64b8] },
+          { kind: 'orbit', colors: [0xffffff, 0xffe0a0, 0xffa86c], shape: 'shard', count: 4 },
+          { kind: 'glints', colors: [0xffffff, 0xffe0a0], count: 5 },
         ],
       },
     },

@@ -1,3 +1,4 @@
+import { NAVE_PIERS } from '../clamorne.ts';
 import type {
   DoorSide,
   Inside,
@@ -121,6 +122,7 @@ const row = (
 const BLOCKING = {
   'choir-singer': 0.9,
   'choir-column': 0.7,
+  'choir-pier': 0.9,
   'choir-stave': 0.8,
   'choir-cradle': 0.86,
   'choir-bell-cage': 0.8,
@@ -196,6 +198,8 @@ const DOCK: InsideRoom = {
     ['choir-banner', -8.4, LOW + 3.8, -21, 0, 0],
     ['choir-banner', 8.4, LOW + 3.8, -21, 0, 1],
     ['choir-door', 0, LOW, -21, 0],
+    // The way into the inn: a ship's stern, let into the wall.
+    ['choir-stern', -26, LOW, 4.4, 90],
   ],
   blocking: BLOCKING,
   hazards: deep('choir-dock', 1, 'the Dry Dock'),
@@ -226,8 +230,22 @@ const NAVE: InsideRoom = {
     water('choir-nave', 'tenor', 'tenor-pool', GILT),
     water('choir-nave', 'bass', 'bass-pool', GILT),
   ],
-  walkways: [flight(-13, -7, -1), flight(13, -7, 1), flight(-38, 4, 1), flight(38, 4, -1)],
-  walls: [...beside(-13, -7, -1), ...beside(13, -7, 1), ...beside(-38, 4, 1), ...beside(38, 4, -1)],
+  walkways: [
+    flight(-13, -7, -1),
+    flight(13, -7, 1),
+    flight(-13, 12.1, -1),
+    flight(13, 12.1, 1),
+    flight(-38, 4, 1),
+    flight(38, 4, -1),
+  ],
+  walls: [
+    ...beside(-13, -7, -1),
+    ...beside(13, -7, 1),
+    ...beside(-13, 12.1, -1),
+    ...beside(13, 12.1, 1),
+    ...beside(-38, 4, 1),
+    ...beside(38, 4, -1),
+  ],
   things: [
     // Twenty-four singers in two rows up the aisle, and one of them has its mouth shut.
     ...row('choir-singer', [-11.4, -13.4], [0, 4.64], 7, HIGH, 90, 2).filter(
@@ -244,6 +262,11 @@ const NAVE: InsideRoom = {
     ...row('choir-column', [17.8, -14.6], [7.6, 0], 3, LOW, 0),
     ...row('choir-column', [-33, 13.8], [7.6, 0], 3, LOW, 0),
     ...row('choir-column', [17.8, 13.8], [7.6, 0], 3, LOW, 0),
+    // Stout enough to stand behind, with a ring for a rope: Clamorne's hall is either of them.
+    ...NAVE_PIERS.flatMap(([out, z]): Row[] => [
+      ['choir-pier', -out, LOW, z, 0],
+      ['choir-pier', out, LOW, z, 180],
+    ]),
     // By each pool its own strokes, to be read from the aisle.
     ['choir-stave', 12.2, HIGH, -11.1, 0, 0],
     ['choir-stave', 12.2, HIGH, 7.5, 0, 1],
@@ -482,6 +505,40 @@ const ROSE: InsideRoom = {
   hazards: deep('choir-rose', 2, 'the Rose Room'),
 };
 
+/** The inn: where its first berth is, by the middle of the room, and where one wakes, by that of the Dry Dock. */
+export const CABINS = { bed: [-4.2, -2.4], wakes: [-22.2, 4.4] } as const;
+
+const CABIN: InsideRoom = {
+  id: 'choir-cabins',
+  name: "The Captains' Cabins",
+  shape: shapeOf('choir-cabins'),
+  look: {
+    ...LOOK,
+    rules: 0x7c5038,
+    wears: 'the last bit of daylight, folded at the corners',
+    light: { color: 0xffe0b8, strength: 1.1 },
+    soft: { above: 0xc8a488, below: 0x4c3c50, strength: 1.3 },
+    lamps: 0xffb860,
+    lampsLit: 0.35,
+    underfoot: 'boards',
+    motes: [{ colors: GOLD, rise: 0.05, every: 2, shape: 'dot' }],
+    sounds: [
+      { effect: 'hullGroan', every: [16, 34] },
+      { effect: 'clockTick', every: [9, 17] },
+    ],
+  },
+  things: [
+    // Four sterns, sawn off whole, each with its captain's own berth and window.
+    ...row('choir-berth', [CABINS.bed[0], -2.5], [2.8, 0], 4, LOW, 0, 4),
+    ['choir-lamp', 5.4, LOW, 1.8, 0],
+    ['bit-stool', -5.4, LOW, 1.6, 0, 0],
+    ['bit-crate', 3.6, LOW, 2.9, 14, 1],
+  ],
+  hung: [],
+  blocking: { ...BLOCKING, 'choir-berth': 0.9 },
+  hazards: deep('choir-cabins', 1, 'the Dry Dock'),
+};
+
 const CRYPT: InsideRoom = {
   id: 'choir-crypt',
   name: 'Under the Tenors',
@@ -546,6 +603,7 @@ export const CITY: Readonly<Record<string, { x: number; z: number }>> = {
   'choir-rose': below(112, 0),
   'choir-crypt': below(-96, 92),
   'choir-breath': below(96, 92),
+  'choir-cabins': below(-52, 147),
 };
 
 const DOORS: readonly InsideDoor[] = [
@@ -575,6 +633,12 @@ const DOORS: readonly InsideDoor[] = [
     kind: 'door',
     a: side('choir-dock', 0, -20.4, 0, 'Into the Nave'),
     b: side('choir-nave', 0, 17.4, 180, 'To the Dry Dock'),
+  },
+  {
+    id: 'choir-cabin-door',
+    kind: 'door',
+    a: side('choir-dock', -25.3, 4.4, 90, "To the Captains' Cabins"),
+    b: side('choir-cabins', 0.2, 3.7, 180, 'To the Dry Dock'),
   },
   {
     id: 'choir-street-gate',
@@ -658,7 +722,7 @@ export const CHOIR_INSIDES: readonly Inside[] = [
     name: 'The Sunken Choir',
     of: 'sunken-choir',
     pack: 'choir',
-    rooms: [DOCK, NAVE, STREETS, FOUNDRY, ROSE, CRYPT, BREATH],
+    rooms: [DOCK, NAVE, STREETS, FOUNDRY, ROSE, CRYPT, BREATH, CABIN],
     doors: DOORS,
   },
 ];

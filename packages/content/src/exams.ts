@@ -419,4 +419,29 @@ export const EXAMS: readonly Quest[] = [
     },
     pays: [18_000, 20_000],
   }),
+  exam({
+    rod: 'night-light-rod',
+    id: 'night-light',
+    name: 'Without Waking Anybody',
+    giver: 'plumb',
+    ask: [
+      'It is lit. Now, can you reel with it so that it does not swing? A light that swings wakes people.',
+      'I do not mean fast. I mean level. I have a paper fish, and a bell. I should like not to hear the bell.',
+    ],
+    first: { goal: 'Land 8 fish on it in the Godsdeep', count: 8, area: 'godsdeep' },
+    second: { goal: 'Land 6 fish cleanly on the Night Light', count: 6, clean: true },
+    waiting: 'Hold it upright when you set it down. No. A little more. No. Never mind, it knows.',
+    goal: 'Bring it in without one jerk',
+    trial: {
+      rule: { by: 'gentle', speed: 0.24 },
+      lands: 18,
+      path: DRIFTS,
+      says: ['Slowly up, and slowly down, as one closes a door behind which somebody is sleeping.'],
+      lost: 'Ting. That was the bell. Nobody woke, this time. Again.',
+      lines: [
+        '(You both listen. There is no bell. He lets go of his breath.) It hung straight all the way.',
+      ],
+    },
+    pays: [24_000, 26_000],
+  }),
 ];

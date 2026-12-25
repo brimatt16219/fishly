@@ -24,6 +24,7 @@ const PLACES = [
   { name: 'Reach', area: 'frostspire-reach', rod: 'slowfrost-rod', shown: true },
   { name: 'Storm', area: 'stormcrown-isles', rod: 'crown-prong-rod', shown: true },
   { name: 'Choir', area: 'sunken-choir', rod: 'rose-window-rod', shown: true },
+  { name: 'Deep', area: 'godsdeep', rod: 'night-light-rod', shown: true },
 ].filter(
   ({ area, rod }) =>
     FISH.some((fish) => fish.area === area) && RODS.some((entry) => entry.id === rod),

@@ -1,11 +1,19 @@
-import { FOLLOWERS, SEA, SEA_MAP, WALKERS, WORLD_RULES } from '@fishly/content';
+import {
+  FOLLOWERS,
+  SEA,
+  SEA_MAP,
+  type TownId,
+  WALKED_ROUND,
+  WALKERS,
+  WORLD_RULES,
+} from '@fishly/content';
 import { describe, expect, it } from 'vitest';
 import { WalkMap } from './walk.ts';
 import { followerAt, lagAt, layDay, walkerAt } from './walkers.ts';
 
 const HOUR = WORLD_RULES.dayLengthSeconds / 24;
 const middleOf = (town: string) => {
-  const place = SEA.places.find(({ id }) => id === town);
+  const place = WALKED_ROUND[town as TownId] ?? SEA.places.find(({ id }) => id === town);
   if (!place) throw new Error(`No ${town}`);
   return place;
 };
@@ -193,12 +201,14 @@ describe('the people of the towns who go about their day', () => {
       days.filter(({ day }) => !walkerAt(day, hour).away).map(({ walker }) => walker.id);
     expect(out(10).length).toBeGreaterThanOrEqual(5);
     // One of them because of the snoring, and one because the house is gone, and he has only the door.
+    // The last is out with a cat shark, which does not keep early hours.
     expect(out(23)).toEqual([
       'night-fisher',
       'table-left',
       'table-right',
       'plug-gentleman',
       'keeps-the-door',
+      'sees-it-home',
     ]);
     // Somebody is always there to be seen.
     for (let hour = 0; hour < 24; hour += 0.25) expect(out(hour).length).toBeGreaterThan(0);

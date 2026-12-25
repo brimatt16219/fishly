@@ -14,6 +14,7 @@ import { EMBERJAW_CALDERA_FISH } from './fish/emberjawCaldera.ts';
 import { EMBERJAW_WITHIN_FISH } from './fish/emberjawWithin.ts';
 import { FROSTSPIRE_REACH_FISH } from './fish/frostspireReach.ts';
 import { GLASSWRACK_FISH } from './fish/glasswrack.ts';
+import { GODSDEEP_FISH } from './fish/godsdeep.ts';
 import { GREAT_FISH } from './fish/greatFish.ts';
 import { KETTLE_ROCK_FISH } from './fish/kettleRock.ts';
 import { KITEHOOK_BLUFF_FISH } from './fish/kitehookBluff.ts';
@@ -75,6 +76,7 @@ export {
   type BossLineRules,
   type BossPhase,
   type BossPrize,
+  CLAMORNE,
   ICE_MARKS,
   type IceBoss,
   type IceMark,
@@ -83,6 +85,9 @@ export {
   type LineAttackKind,
   type MarkKind,
   type MarkSizes,
+  NAVE_MARKS,
+  type NaveBoss,
+  type NaveMark,
   ORROWEN,
   RING_MARKS,
   type RingBoss,
@@ -108,6 +113,7 @@ export type * from './caveTypes.ts';
 export { LENT_COLOURS } from './caveTypes.ts';
 export { CHARMS } from './charms.ts';
 export { CHOIR } from './choir.ts';
+export { CHOIR_ROUND } from './choirRound.ts';
 export type * from './choirTypes.ts';
 export { SONGS, VOICES } from './choirTypes.ts';
 export { BEDS } from './cinderbloom.ts';
@@ -170,6 +176,8 @@ export {
   type WeekRules,
 } from './gearTypes.ts';
 export { BLOWN_BOBBERS, blownId, KILN } from './glasswrackKiln.ts';
+export { GODSDEEP } from './godsdeep.ts';
+export type * from './godsdeepTypes.ts';
 export { GUIDE } from './guide.ts';
 export { GUILDS } from './guilds.ts';
 export type * from './guildTypes.ts';
@@ -328,7 +336,7 @@ export { RAIN_IDS } from './templeTypes.ts';
 export { lookId, THING_KINDS, TIER_IDS, TIERS, type TieredKind, type TierId } from './tiers.ts';
 export { tierOf, tierOfLook } from './tierTable.ts';
 export { CAPS, type CapRules, type SinkingCap } from './toadstools.ts';
-export { CAMPS, FOLLOWERS, INNS, innOf, KNOWERS, WALKERS } from './townLife.ts';
+export { CAMPS, FOLLOWERS, INNS, innOf, KNOWERS, WALKED_ROUND, WALKERS } from './townLife.ts';
 export { TOWNS } from './towns.ts';
 export { TOWNSFOLK } from './townsfolk.ts';
 export { LONG_BEAM_QUEST } from './townTales.ts';
@@ -508,6 +516,7 @@ export const FISH: readonly FishSpecies[] = [
   ...STORMCROWN_FISH,
   ...STORMCROWN_BASIN_FISH,
   ...SUNKEN_CHOIR_FISH,
+  ...GODSDEEP_FISH,
   ...SWELTER_BASIN_FISH,
   ...SWELTER_HUFF_FISH,
   ...SWELTER_CAVE_FISH,

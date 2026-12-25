@@ -9,6 +9,7 @@ import type {
   QuestTask,
   Rarity,
   RequestRules,
+  SailCourse,
   StormDeed,
   TimeOfDay,
   Townsperson,
@@ -278,7 +279,7 @@ export type QuestEvent =
   /** The diving bird brought up a fish. */
   | { type: 'dived' }
   /** Sailing the course through the Whistling Arches, and how good the time was for the boat. */
-  | { type: 'sailed'; mark?: CourseMark; course?: 'ring' }
+  | { type: 'sailed'; mark?: CourseMark; course?: SailCourse }
   /** There as the giant of Emberjaw was sung back to sleep. */
   | { type: 'lulled' }
   /** A whole round of the old lamps of Lanternquay. */

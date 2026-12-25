@@ -35,6 +35,7 @@ const MOST_BY_GROUP: Readonly<Record<string, number>> = {
   ithmere: MOST_TRIANGLES_OF_A_BOSS,
   orrowen: MOST_TRIANGLES_OF_A_BOSS,
   weatherback: MOST_TRIANGLES_OF_A_BOSS,
+  clamorne: MOST_TRIANGLES_OF_A_BOSS,
   // The great fish of the hunts, one at a time and as long as a street.
   hunts: MOST_TRIANGLES_OF_A_BOSS,
   // A third of a ship is 8 m long and walked on, and a street has a dozen of them.
@@ -219,6 +220,11 @@ describe('the model files', () => {
             for (const value of [...version.min, ...version.max]) {
               expect(Math.abs(value)).toBeLessThanOrEqual(7);
             }
+          } else if (model.group === 'clamorne') {
+            // A bell as wide as a room, and the legs under it.
+            for (const value of [...version.min, ...version.max]) {
+              expect(Math.abs(value)).toBeLessThanOrEqual(7);
+            }
           } else if (model.group === 'weatherback') {
             // A ray whose middle alone is as long as a ship.
             for (const value of [...version.min, ...version.max]) {
@@ -258,9 +264,25 @@ describe('the model files', () => {
             const ofLashings = model.group === 'islet-lashings';
             // Turnturtle is written round the line she rolls about.
             const ofBoat = model.group === 'islet-turnturtle';
-            const least = ofLashings ? -9.5 : ofLeaf ? -4.6 : ofBoat ? -2 : ofTitan ? -1.4 : -1;
+            // The lines of Soundings hang from its crown to the water and under it.
+            const ofSoundings = model.group === 'islet-godsdeep';
+            // What sits at the end of the Godsdeep is larger than any of these, asleep.
+            const ofGiant = model.group === 'inside-godsdeep';
+            const least = ofSoundings
+              ? -12.5
+              : ofGiant
+                ? -2.5
+                : ofLashings
+                  ? -9.5
+                  : ofLeaf
+                    ? -4.6
+                    : ofBoat
+                      ? -2
+                      : ofTitan
+                        ? -1.4
+                        : -1;
             expect(lowY).toBeGreaterThanOrEqual(least);
-            expect(highY).toBeLessThanOrEqual(ofLashings ? 18 : ofTitan ? 13 : 10);
+            expect(highY).toBeLessThanOrEqual(ofLashings ? 18 : ofTitan ? 13 : ofGiant ? 11 : 10);
           } else if (model.sits === 'air') {
             // Over every head, though the boughs of an orchard may brush a hat.
             expect(lowY).toBeGreaterThan(model.name.startsWith('orchard-crown') ? 1.9 : 2.5);

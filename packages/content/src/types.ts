@@ -35,6 +35,7 @@ import type {
   TrapRules,
   WeekRules,
 } from './gearTypes.ts';
+import type { DeepRules } from './godsdeepTypes.ts';
 import type { GuildRules } from './guildTypes.ts';
 import type { HazardRules } from './hazardTypes.ts';
 import type { HomeRules } from './homeTypes.ts';
@@ -50,7 +51,7 @@ import type { CaseRules, PersuadeRound, Persuasion } from './persuadeTypes.ts';
 import type { PetRules } from './petTypes.ts';
 import type { JobRules, PostRules, RoundRules, Town } from './postTypes.ts';
 import type { PourRules } from './pourTypes.ts';
-import type { RingRules } from './ring.ts';
+import type { RingRules, SailCourse } from './ring.ts';
 import type { CrustRules } from './slagwaterTypes.ts';
 import type { SocialRules } from './socialTypes.ts';
 import type { StormDeed, StormRules } from './stormTypes.ts';
@@ -1306,10 +1307,14 @@ export interface Content {
   storm: StormRules;
   /** The whirlpools of the Sunken Choir, and the song that moves its water. */
   choir: ChoirRules;
+  /** The line that is let down at the Godsdeep, and the light that answers. */
+  godsdeep: DeepRules;
   /** The great jar of Lee Harbour, and the copper forks. */
   jar: JarRules;
   /** The round of the crown by boat, and the times to beat. */
   ring: RingRules;
+  /** The round of the bells of the Sunken Choir, by the same rules. */
+  bells: RingRules;
   breath: BreathRules;
   /** Frostspire Reach: its ice, its lantern, its slide and its blizzards. */
   frost: FrostRules;
@@ -1655,7 +1660,7 @@ export interface Flight {
   /** What it passes on its way, and last what it rests at. */
   stops: readonly FlightStop[];
   /** Something heard as it sets off. */
-  sound?: 'spiritToll' | 'crownRings' | 'iceSings' | 'leavesRoll' | 'choirSings';
+  sound?: 'spiritToll' | 'crownRings' | 'iceSings' | 'leavesRoll' | 'choirSings' | 'ropesHum';
 }
 
 /** An island or an islet in the sea. */
@@ -1962,8 +1967,8 @@ export interface RodShop extends Place {
 
 /** Selling fish and buying rods and other gear. */
 export interface ShopRules {
-  /** Where fish are sold. Every merchant pays the same. */
-  merchants: readonly Place[];
+  /** Where fish are sold. Every merchant pays the same. `person` is talked to over the counter. */
+  merchants: readonly (Place & { person?: string })[];
   /** Where rods are bought, with bait, bobbers and, at some, bags. */
   rodShops: readonly RodShop[];
   /** Where bait is bought and nothing else. */
@@ -2261,10 +2266,11 @@ export type QuestTask =
   /** Have the diving bird bring up so many fish (`bird.ts`). It comes along for as long as the step lasts. */
   | { by: 'dive'; count: number }
   /**
-   * Sail the course through the Whistling Arches, or round the crown of Stormcrown (`ring.ts`),
+   * Sail the course through the Whistling Arches, round the crown of Stormcrown (`ring.ts`)
+   * or round the bells of the Sunken Choir (`choirRound.ts`),
    * within the fair or the swift time of the boat if one is named.
    */
-  | { by: 'sail'; within?: 'fair' | 'swift'; course?: 'ring' }
+  | { by: 'sail'; within?: 'fair' | 'swift'; course?: SailCourse }
   /** Be on Emberjaw Caldera when its giant is sung back to sleep, whoever strikes the anvils. */
   | { by: 'lull' }
   /** Light the nine old lamps of Lanternquay in one round. */

@@ -1,5 +1,6 @@
-import type { Boat, RingRules } from '@fishly/content';
+import type { Boat, RingRules, SailCourse } from '@fishly/content';
 import {
+  BELLS_RECORD,
   type CourseMark,
   type CourseMessage,
   type CourseRun,
@@ -18,6 +19,8 @@ import type { Seat } from './IslandRoom.ts';
 
 /** A boat that lay still before a report set off at most so many seconds before it. */
 const LAST_REPORT = 0.25;
+/** Under what a player's best times of each round are kept. */
+const RECORDS = { ring: RING_RECORD, bells: BELLS_RECORD } as const;
 
 interface Sailor {
   run?: CourseRun;
@@ -26,29 +29,32 @@ interface Sailor {
 }
 
 /**
- * The round of the crown of Stormcrown, as the room times it (`packages/shared/src/ring.ts`):
+ * The round of the crown of Stormcrown, or that of the bells of the Sunken Choir, as the room times it (`packages/shared/src/ring.ts`):
  * from where it has the boat, so that a page has no say in a time. A run pays nothing. The
  * quests that ask for one are told of it, and each of them pays once.
  */
 export class Ring {
   private readonly sailors = new Map<string, Sailor>();
   private readonly room: Around;
+  private readonly course: SailCourse;
   private readonly sailed: (seat: Seat, mark: CourseMark | undefined, quest?: string) => void;
 
   constructor(
     room: Around,
+    course: SailCourse,
     sailed: (seat: Seat, mark: CourseMark | undefined, quest?: string) => void,
   ) {
     this.room = room;
+    this.course = course;
     this.sailed = sailed;
   }
 
   private get rules(): RingRules {
-    return this.room.content.ring;
+    return this.room.content[this.course];
   }
 
   arrived(seat: Seat, quests: readonly QuestRecord[] = []): void {
-    const kept = quests.find(({ quest }) => quest === RING_RECORD);
+    const kept = quests.find(({ quest }) => quest === RECORDS[this.course]);
     this.sailors.set(seat.id, { bests: readBests(kept?.found ?? []) });
     this.greet(seat);
   }
@@ -106,7 +112,7 @@ export class Ring {
     const mark = courseMark(this.rules.times[boat.id], seconds);
     if (before === undefined || milliseconds < before) {
       sailor.bests.set(boat.id, milliseconds);
-      const record = { ...newQuest(RING_RECORD), found: writeBests(sailor.bests) };
+      const record = { ...newQuest(RECORDS[this.course]), found: writeBests(sailor.bests) };
       this.room.write(seat, (store, who) => store.setQuest(who, record));
     }
     this.tell(seat, {
@@ -120,6 +126,6 @@ export class Ring {
   }
 
   private tell(seat: Seat, message: CourseMessage): void {
-    this.room.send(seat, ROOM.ring, message);
+    this.room.send(seat, ROOM[this.course], message);
   }
 }

@@ -287,6 +287,7 @@ export interface IslandView {
   /** And Orrowen, under the lake of Frostspire Reach. */
   hart: BossView;
   ray: BossView;
+  crab: BossView;
   /** The great fish about now, or on their way. A new one has a new id. */
   hunts: Map<string, HuntView>;
 }
@@ -378,6 +379,7 @@ export interface RoomEvents {
   /** The same of Orrowen. */
   hart(message: BossMessage): void;
   ray(message: BossMessage): void;
+  crab(message: BossMessage): void;
   /** The hunts: what a great fish does on the player's bar, which one is near, and what a visit brought. */
   hunt(message: HuntMessage): void;
   bench(message: BenchMessage): void;
@@ -407,6 +409,8 @@ export interface RoomEvents {
   choir(message: ChoirMessage): void;
   /** The round of the crown of Stormcrown, as the room times it. */
   ring(message: CourseMessage): void;
+  /** And that of the bells of the Sunken Choir. */
+  bells(message: CourseMessage): void;
   /** The copper forks and the great jar of Lee Harbour. */
   jar(message: JarMessage): void;
   temple(message: TempleMessage): void;
@@ -549,7 +553,7 @@ export class Connection implements FishingLink {
   }
 
   /** Throws a line at a great boss, or says when the reel input changed. */
-  askBoss(request: BossRequest, which: 'boss' | 'hart' | 'ray' = 'boss'): void {
+  askBoss(request: BossRequest, which: 'boss' | 'hart' | 'ray' | 'crab' = 'boss'): void {
     if (this.available) this.room?.send(ROOM[which], request);
   }
 
@@ -906,6 +910,7 @@ export class Connection implements FishingLink {
     on(ROOM.boss, (message: BossMessage) => this.events.boss(message));
     on(ROOM.hart, (message: BossMessage) => this.events.hart(message));
     on(ROOM.ray, (message: BossMessage) => this.events.ray(message));
+    on(ROOM.crab, (message: BossMessage) => this.events.crab(message));
     on(ROOM.hunt, (message: HuntMessage) => this.events.hunt(message));
     on(ROOM.bell, (message: BellMessage) => this.events.bell(message));
     on(ROOM.isle, (message: IsleMessage) => this.events.isle(message));
@@ -918,6 +923,7 @@ export class Connection implements FishingLink {
     on(ROOM.storm, (message: StormMessage) => this.events.storm(message));
     on(ROOM.choir, (message: ChoirMessage) => this.events.choir(message));
     on(ROOM.ring, (message: CourseMessage) => this.events.ring(message));
+    on(ROOM.bells, (message: CourseMessage) => this.events.bells(message));
     on(ROOM.jar, (message: JarMessage) => this.events.jar(message));
     on(ROOM.pour, (message: PourMessage) => this.events.pour(message));
     on(ROOM.temple, (message: TempleMessage) => this.events.temple(message));

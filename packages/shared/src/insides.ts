@@ -51,6 +51,8 @@ export interface Done {
   wave?: boolean;
   /** What holds of the song of the Sunken Choir (`choir.ts`). */
   songs?: readonly SongWay[];
+  /** The great bosses they have stood through a fight with, won or lost, by id. */
+  fought?: readonly string[];
 }
 
 /** Whether a door that asks to see a rod would take this one. */
@@ -61,7 +63,7 @@ export const isShown = (
 
 /** Whether a player has done what something asks for. */
 export function hasDone(
-  { quest, found, time, dreams, word, shows, ranks = {}, rains, warm, wave, song }: Opens,
+  { quest, found, time, dreams, word, shows, ranks = {}, rains, warm, wave, song, fought }: Opens,
   done: Done,
 ): boolean {
   const { records, places } = done;
@@ -73,6 +75,7 @@ export function hasDone(
   if (dreams && !done.dreams) return false;
   if (wave && !done.wave) return false;
   if (song && !done.songs?.includes(song)) return false;
+  if (fought && !done.fought?.includes(fought)) return false;
   if (rains?.some((rain) => !done.rains?.includes(rain))) return false;
   if (word && !done.word) return false;
   if (time && !(done.time && time.includes(done.time))) return false;

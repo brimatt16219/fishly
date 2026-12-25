@@ -17,7 +17,7 @@ const REACH_SLACK = 0.5;
 
 /** What is asked of the room besides what everything in it may ask. */
 export interface InnsRoom {
-  /** Whether a player can stand at a spot as things are: on ground that holds, in no room and in no lair. */
+  /** Whether a player can stand at a spot as things are: on ground that holds, and in no lair. A bed may lie in a room. */
   holds(seat: Seat, spot: { x: number; z: number }): boolean;
   /** Whether cold, storm or depth would have somebody wake elsewhere who is not dressed for a spot. */
   isTooCold(seat: Seat, spot: { x: number; z: number }): boolean;
@@ -69,10 +69,11 @@ export class Inns {
     this.tell(seat, { type: 'bed', town: this.beds.get(seat.id) ?? null });
   }
 
-  private mayWake(seat: Seat, { wakes }: Inn): boolean {
+  private mayWake(seat: Seat, { wakes, town }: Inn): boolean {
     const { sea } = this.room.content;
-    const place = placeAt(sea, wakes.x, wakes.z)?.id;
-    if (place === undefined || !seat.visited.includes(place)) return false;
+    // A room lies off the chart: what counts is the town that it belongs to.
+    const place = placeAt(sea, wakes.x, wakes.z)?.id ?? town;
+    if (!seat.visited.includes(place)) return false;
     if (mistAt(mistsOf(sea), wakes) && !this.host.isLit(seat)) return false;
     return !this.host.isTooCold(seat, wakes) && this.host.holds(seat, wakes);
   }

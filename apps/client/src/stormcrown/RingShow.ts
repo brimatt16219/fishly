@@ -1,4 +1,4 @@
-import { type Boat, RING } from '@fishly/content';
+import { type Boat, CHOIR_ROUND, RING, type RingRules } from '@fishly/content';
 import { type CourseMessage, courseTime, gateAt } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import { GhostBoat, readTrack, type Track, Tracker, trackAt } from '../arches/GhostBoat';
@@ -8,12 +8,37 @@ import type { ModelLibrary } from '../models/ModelLibrary';
 import { PALETTE } from '../models/palette';
 import { waveHeight } from '../water/waves';
 
-/** From this near the middle of the isles on, the buoys are there. */
-const NEAR = RING.outer + 110;
+/** From this much farther out than the gates on, the buoys are there. */
+const NEAR = 110;
 /** Pictures of a buoy's bobbing a second. */
 const STEPS = 12;
 
+/** One of the two rounds: its rules, what its gates are made of and what is said of it. */
+export interface Round {
+  rules: RingRules;
+  /** The two buoys of a gate as two versions of one model, and what blinks on the next. */
+  buoy: string;
+  light: string;
+  title: string;
+  starts: string;
+}
+export const CROWN: Round = {
+  rules: RING,
+  buoy: 'ring-buoy',
+  light: 'ring-light',
+  title: 'Once Round the Crown',
+  starts: 'The letter is off!',
+};
+export const BELLS: Round = {
+  rules: CHOIR_ROUND,
+  buoy: 'bells-buoy',
+  light: 'bells-light',
+  title: 'Once Round the Bells',
+  starts: 'He breathes in!',
+};
+
 export interface RingWorld {
+  round: Round;
   models: ModelLibrary;
   sparks: Sparks;
   play(effect: Effect, options?: { note?: number }): void;
@@ -38,8 +63,9 @@ export function roundLines(
   milliseconds: number,
   mark: 'fair' | 'swift' | undefined,
   before: number | undefined,
+  rules: RingRules = RING,
 ): string[] {
-  const times = RING.times[boat];
+  const times = rules.times[boat];
   const best = (time: number): string => minutes(Number(courseTime(time)), true);
   const beats =
     before === undefined
@@ -58,7 +84,7 @@ export function roundLines(
 }
 
 /**
- * The round of the crown as this page shows it: eight pairs of buoys, the player's own run
+ * The round of the crown, or that of the bells, as this page shows it: eight pairs of buoys, the player's own run
  * and the pale boat of their last. The room times it (`Ring.ts` there).
  */
 export class RingShow {
@@ -85,6 +111,10 @@ export class RingShow {
     this.last = readTrack(world.kept.read());
   }
 
+  private get rules(): RingRules {
+    return this.world.round.rules;
+  }
+
   hear(message: CourseMessage): void {
     const { world, seconds } = this;
     switch (message.type) {
@@ -96,10 +126,10 @@ export class RingShow {
         this.run =
           gate === 0 || !this.run ? { next: gate + 1, from } : { ...this.run, next: gate + 1 };
         this.greet(gate);
-        const times = this.boat === undefined ? undefined : RING.times[this.boat];
+        const times = this.boat === undefined ? undefined : this.rules.times[this.boat];
         if (gate === 0 && times) {
           world.say(
-            `The letter is off! Fair is ${minutes(times.fair)} in this boat, and swift ${minutes(times.swift)}.`,
+            `${world.round.starts} Fair is ${minutes(times.fair)} in this boat, and swift ${minutes(times.swift)}.`,
             5,
           );
         }
@@ -119,7 +149,8 @@ export class RingShow {
           world.kept.write(JSON.stringify(track));
         }
         const time = minutes(Number(courseTime(milliseconds)), true);
-        world.announce('Once Round the Crown', time, roundLines(boat, milliseconds, mark, before));
+        const lines = roundLines(boat, milliseconds, mark, before, this.rules);
+        world.announce(world.round.title, time, lines);
       }
     }
   }
@@ -136,7 +167,7 @@ export class RingShow {
   get goal(): string | undefined {
     const { run } = this;
     if (!run) return undefined;
-    const { length } = RING.gates;
+    const { length } = this.rules.gates;
     const where =
       run.next === length ? 'home, through the first gate' : `gate ${run.next + 1} of ${length}`;
     return `${minutes(this.seconds - run.from, true)}  ${where}`;
@@ -145,13 +176,13 @@ export class RingShow {
   /** Where the marker stands while a run is on: in the next gate. */
   get next(): THREE.Vector3 | undefined {
     if (!this.run) return undefined;
-    const { x, z } = gateAt(RING, this.run.next);
+    const { x, z } = gateAt(this.rules, this.run.next);
     return this.target.set(x, 3, z);
   }
 
   /** Where a quest that asks for a round leads to: before the first gate. */
   start(): { x: number; z: number; reach: number } {
-    const { x, z, ux, uz } = gateAt(RING, 0);
+    const { x, z, ux, uz } = gateAt(this.rules, 0);
     return { x: x + uz * 8, z: z - ux * 8, reach: 14 };
   }
 
@@ -160,10 +191,11 @@ export class RingShow {
     player: { x: number; z: number },
     own: { kind: Boat['id']; at: { x: number; z: number; facing: number } } | undefined,
   ): void {
+    const { rules } = this;
     this.seconds = seconds;
     this.boat = own?.kind;
-    if (this.run && seconds - this.run.from > RING.most) this.run = undefined;
-    const near = Math.hypot(player.x - RING.x, player.z - RING.z) < NEAR;
+    if (this.run && seconds - this.run.from > this.rules.most) this.run = undefined;
+    const near = Math.hypot(player.x - rules.x, player.z - rules.z) < rules.outer + NEAR;
     this.group.visible = near && this.built === 'shown';
     if (!near) return;
     if (this.built === 'no') this.build();
@@ -171,7 +203,7 @@ export class RingShow {
     this.buoys.forEach(({ thing, x, z }, i) => {
       thing.position.y = waveHeight(x, z, now);
       thing.rotation.z = Math.sin(now * 1.3 + i) * 0.09;
-      const isNext = this.run !== undefined && this.run.next % RING.gates.length === i >> 1;
+      const isNext = this.run !== undefined && this.run.next % this.rules.gates.length === i >> 1;
       const light = thing.children[0];
       if (light) light.visible = isNext && Math.floor(seconds * 3) % 2 === 0;
     });
@@ -186,13 +218,14 @@ export class RingShow {
 
   private build(): void {
     const { models } = this.world;
-    if (!models.ready('ring-buoy') || !models.ready('ring-light')) return;
+    const { buoy, light } = this.world.round;
+    if (!models.ready(buoy) || !models.ready(light)) return;
     this.built = 'made';
-    RING.gates.forEach((_, gate) => {
-      const { inner, outer } = gateAt(RING, gate);
+    this.rules.gates.forEach((_, gate) => {
+      const { inner, outer } = gateAt(this.rules, gate);
       [inner, outer].forEach(({ x, z }, side) => {
         const thing = new THREE.Group();
-        thing.add(models.spawn('ring-light'), models.spawn('ring-buoy', side));
+        thing.add(models.spawn(light), models.spawn(buoy, side));
         thing.position.set(x, 0, z);
         this.buoys.push({ thing, x, z });
         this.group.add(thing);
@@ -206,7 +239,7 @@ export class RingShow {
   /** The two buoys of a gate are pleased. */
   private greet(gate: number): void {
     this.world.play('archSung', { note: gate % 3 });
-    const { inner, outer } = gateAt(RING, gate);
+    const { inner, outer } = gateAt(this.rules, gate);
     for (const { x, z } of [inner, outer]) {
       for (let i = 0; i < 6; i++) {
         this.world.sparks.add({

@@ -146,6 +146,11 @@ export const LOOKS: LookCatalogue = {
         showsHair: true,
         earn: { by: 'hunt', hunt: 'stray-point', landings: 7 },
       },
+      {
+        id: 'emptyhood',
+        name: 'Empty hood',
+        earn: { by: 'hunt', hunt: 'empty-robes', landings: 7 },
+      },
       { id: 'snuffer', name: 'Snuffer', earn: { by: 'hunt', hunt: 'old-douse', landings: 7 } },
       {
         id: 'staircrown',
@@ -158,6 +163,11 @@ export const LOOKS: LookCatalogue = {
         name: 'Small rain',
         showsHair: true,
         earn: { by: 'boss', boss: 'weatherback', wins: 2 },
+      },
+      {
+        id: 'smallbell',
+        name: 'Second bell',
+        earn: { by: 'boss', boss: 'clamorne', wins: 2 },
       },
       // From the crews of Lashings (`places/crews`).
       {
@@ -180,6 +190,11 @@ export const LOOKS: LookCatalogue = {
         id: 'watch',
         name: 'Watch hat',
         earn: { by: 'crew', crew: 'wall-watch', rank: 2 },
+      },
+      {
+        id: 'row',
+        name: 'Row cap',
+        earn: { by: 'crew', crew: 'second-row', rank: 2 },
       },
       ...UNDERSOLD_LOOKS.hat,
     ],

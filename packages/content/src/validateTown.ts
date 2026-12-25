@@ -1,4 +1,5 @@
 import { Entry, repeated, show } from './entry.ts';
+import { INSIDE_ROOMS } from './insides/index.ts';
 import { TOWN_IDS } from './postTypes.ts';
 import { WALKER_ACTS, type Walker, type WalkerStretch } from './townTypes.ts';
 import type { Content } from './types.ts';
@@ -27,7 +28,13 @@ export function checkTowns(content: Content, problems: string[]): void {
     if (!isPerson(person))
       entry.fail(`is kept by ${show(person)}, who is not one of the townsfolk.`);
     const place = sea.places.find(({ id }) => id === town);
-    if (!place || Math.hypot(wakes.x - place.x, wakes.z - place.z) > place.radius) {
+    // Out in the town, or in one of the rooms that belong to it.
+    const isInside = INSIDE_ROOMS.some(
+      ({ inside, sea: room }) =>
+        inside.of === town && Math.hypot(wakes.x - room.x, wakes.z - room.z) <= room.radius,
+    );
+    const isIn = place && Math.hypot(wakes.x - place.x, wakes.z - place.z) <= place.radius;
+    if (!isIn && !isInside) {
       entry.fail('whoever sleeps there would not wake in its town.');
     }
   }

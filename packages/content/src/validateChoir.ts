@@ -1,14 +1,32 @@
 import { VOICES } from './choirTypes.ts';
 import { Entry } from './entry.ts';
 import type { Content } from './types.ts';
+import { checkRing } from './validateStorm.ts';
 
 /** The song and the whirlpools: whatever they change is there to be changed, and nobody is left without firm ground. */
-export function checkChoir({ choir, areas, sea, quests }: Content, problems: string[]): void {
+export function checkChoir(content: Content, problems: string[]): void {
+  const { choir, areas, sea, quests, bells } = content;
+  checkRing(bells, 'The round of the bells', content, problems);
   const list = new Entry('Choir', problems);
-  const { whirl, song, cradles, chain } = choir;
+  const { whirl, song, cradles, chain, quarters } = choir;
   const place = sea.places.find(({ id }) => id === choir.place);
   if (!place) list.fail('there is no such place.');
   const waters = areas.find(({ id }) => id === choir.area)?.habitats.map(({ id }) => id) ?? [];
+  // A boat that a whirlpool has must not come round the bells by it: no gate is in reach of either.
+  for (const { x, z } of whirl.homes) {
+    const reach = Math.hypot(x - bells.x, z - bells.z) + whirl.rules.roams + whirl.pool.curl;
+    if (reach > bells.inner) list.fail('a whirlpool reaches the round of the bells.');
+  }
+  // Each dark lamp is lit by a step of its tale, after the one that says why.
+  const steps = quests.find(({ id }) => id === quarters.quest)?.steps ?? [];
+  quarters.lamps.forEach(({ id }, i) => {
+    const task = steps[2 * i + 1]?.task;
+    if (task?.by !== 'find' || task.spots[0]?.id !== id) {
+      list.fail(`no step of ${quarters.quest} lights the lamp ${id}.`);
+    }
+  });
+  if (!waters.includes(quarters.habitat)) list.fail(`its lamps are by no water.`);
+  list.range('quarters.wait', quarters.wait, 0.7, 1);
   // Two songs, by turns: only an even number of them brings every day round to the same one.
   const songs = 24 / song.every;
   if (!Number.isInteger(songs) || songs % 2 !== 0) list.fail('its songs do not fill a day.');
