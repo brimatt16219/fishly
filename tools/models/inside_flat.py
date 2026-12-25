@@ -91,7 +91,7 @@ def clocks(m, v):
     for i, colour in enumerate(colours):
         x = -1.3 + i * 0.371
         high = 0.3 + (i * 5 % 4) * 0.05
-        m.lathe([(0.17, 0), (0.175, high * 0.55), (0.08, high)], 6).at(x, 0.91, 0).paint(colour)
+        m.lathe([(0.17, 0), (0.175, high * 0.55), (0.08, high)], 5).at(x, 0.91, 0).paint(colour)
         m.box(0.31, 0.06, 0.31).at(x, 0.91, 0).paint("paintWhite")
         m.ball(0.05, 0).at(x, 0.93 + high, 0).paint("paintWhite")
     m.stands(3.1, 0.6)

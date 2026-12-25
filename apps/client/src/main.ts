@@ -5280,26 +5280,31 @@ async function start(): Promise<void> {
       },
     },
     ...TOWNSFOLK.people.map((person) => ({
-      get label() {
-        return rideShow.waiting(person.id) ? 'Help aboard' : talkLabel(person);
-      },
+      label: talkLabel(person),
       get places() {
         const isAway = person.comes && townsfolk?.gone.has(person.id);
         return isAway || rideShow.isLeaving(person.id) ? [] : [person];
       },
-      use: () => {
-        const quest = rideShow.waiting(person.id);
-        if (!quest) talkTo(person);
-        else if (!loop.busy) askQuest({ type: 'ride', quest });
-      },
+      use: () => talkTo(person),
       get also() {
-        if (rideShow.waiting(person.id)) {
-          return { label: talkLabel(person), use: () => talkTo(person) };
-        }
         return besideTalk(person.id);
       },
     })),
   ];
+  /** Whoever waits at a landing to be taken along, before anything else that is near them. */
+  const rideUses: readonly Use[] = TOWNSFOLK.people
+    .filter(({ travels, called }) => travels || called)
+    .map((person) => ({
+      label: 'Help aboard',
+      get places() {
+        return rideShow.waiting(person.id) && !rideShow.isLeaving(person.id) ? [person] : [];
+      },
+      use: () => {
+        const quest = rideShow.waiting(person.id);
+        if (quest && !loop.busy) askQuest({ type: 'ride', quest });
+      },
+      also: { label: talkLabel(person), use: () => talkTo(person) },
+    }));
   /**
    * What there is to see to for a quest, and the pieces of a puzzle while the
    * player is asked to solve it. One press is answered before the next counts,
@@ -8199,7 +8204,7 @@ async function start(): Promise<void> {
       usable && !crew.aboard && !inHall
         ? nearest(
             // Of two on the very same spot the errand comes first: a rug for whoever sits there.
-            [...questUses, ...placesToUse].filter((entry) =>
+            [...questUses, ...rideUses, ...placesToUse].filter((entry) =>
               withinReach(
                 nearer(entry.places),
                 'lanternquay',

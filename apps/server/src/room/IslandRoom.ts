@@ -6505,6 +6505,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.fleet.float(seat.id, boat, { x, z, facing }, performance.now());
       const own = this.fleet.of(seat.id);
       if (own) this.launch(seat, own);
+      this.rides.arrived(seat);
     }
     const helm = this.fleet.of(ownerId)?.boat.helm;
     if (!helm) return;

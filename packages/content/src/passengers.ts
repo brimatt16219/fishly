@@ -2,7 +2,7 @@ import { FERRY_WAIT } from './deeds.ts';
 import { onFen } from './fenTown.ts';
 import { inRoom } from './insides/index.ts';
 import { HAT_STAND } from './insides/tidyFlat.ts';
-import { LAWN } from './maps/rows.ts';
+import { DECK, LAWN } from './maps/rows.ts';
 import { LONG_BEAM_QUEST } from './townTales.ts';
 import type { Quest, Townsperson } from './types.ts';
 
@@ -13,13 +13,12 @@ import type { Quest, Townsperson } from './types.ts';
  * scholar of Brushwork Cove and Gethin Slack wait until their places are built.
  */
 
-/** Where whoever leaves Lanternquay waits: on the lawn before the boatyard's pier. */
-export const QUAY_WAIT = { x: 19.3, y: LAWN, z: 6.1, turn: 20 } as const;
+/** Where whoever leaves Lanternquay waits: at the end of the boatyard's pier, clear of its sign and the mailbox. */
+export const QUAY_WAIT = { x: 22.2, y: DECK, z: 12.1, turn: 200 } as const;
 /** The water where whoever comes to Lanternquay gets out, between the old quay and the boatyard. */
 export const QUAY_WATER = { x: 14, z: 21, reach: 16 } as const;
 /** The bar where the door stands without a house. */
 const BAR_WATER = { x: -281, z: 411, reach: 16 } as const;
-const ON_THE_BAR = { x: -278.2, y: 0.8, z: 400.6, turn: 20 } as const;
 
 /** How high over the deck the neck of each is as they sit (`rider-<id>`, `tools/models/passengers.py`). */
 export const RIDER_NECKS: Readonly<Record<string, number>> = {
@@ -58,7 +57,7 @@ const SOFTLY: Quest = {
   // Once he is found far below, he is not here any more.
   needs: { level: 12, before: 'kindly-disregard' },
   ask: [
-    'There is a gentleman on the lawn, with a small case. He asked me to have the harbour stop. I said yes.',
+    'There is a gentleman on the pier, with a small case. He asked me to have the harbour stop. I said yes.',
     'I cannot do it. It LAPS. Would you take him over to Long Legs, before he asks me how far I have got?',
   ],
   replies: [
@@ -77,7 +76,7 @@ const SOFTLY: Quest = {
   steps: [
     {
       goal: 'Take the tidy gentleman along by boat',
-      waiting: 'He stands before the boatyard pier. Bring your boat in. On tiptoe, if it can.',
+      waiting: 'He stands at the end of the boatyard pier. Bring your boat in. On tiptoe, if it can.',
       task: {
         by: 'ride',
         person: 'gentleman',
@@ -235,7 +234,7 @@ const KEEPS_STILL: Quest = {
       task: {
         by: 'ride',
         person: 'wren',
-        from: { x: -676.6, y: 0.8, z: 347.8, turn: 40 },
+        from: { x: -675.1, y: 0.8, z: 346.3, turn: 40 },
         to: QUAY_WATER,
         aboard: 'Take Wren Orlop to Lanternquay',
         fast: 'FASTER! I mean, I am holding on. But faster.',
@@ -342,7 +341,7 @@ const LATE_POST: Quest = {
       task: {
         by: 'ride',
         person: 'osbert',
-        from: { ...onFen(FERRY_WAIT.x - 8.4, FERRY_WAIT.z - 8.8), y: 0.6, turn: 60 },
+        from: { ...onFen(FERRY_WAIT.x - 13.4, FERRY_WAIT.z - 11.8), y: 0.6, turn: 60 },
         to: { ...onFen(104, 70), reach: 12 },
         aboard: 'To the old punt, while the bell rings',
         bell: 0,
@@ -371,7 +370,7 @@ const LATE_POST: Quest = {
       goal: 'Ask Osbert how it was',
       waiting: 'He has sat down beside the landing, and has taken his cap off.',
       stands: [
-        { person: 'osbert', ...onFen(FERRY_WAIT.x - 8.4, FERRY_WAIT.z - 8.8), y: 0.6, turn: 60 },
+        { person: 'osbert', ...onFen(FERRY_WAIT.x - 13.4, FERRY_WAIT.z - 11.8), y: 0.6, turn: 60 },
       ],
       task: {
         by: 'talk',
@@ -419,7 +418,7 @@ const DRY_MINUTE: Quest = {
       task: {
         by: 'ride',
         person: 'win',
-        from: { x: -151.4, y: 0.8, z: -20.6, turn: 30 },
+        from: { x: -155.4, y: 0.8, z: -20.6, turn: 30 },
         to: { ...UNDER_THE_LEAF, z: -812, reach: 16 },
         aboard: 'Take Win Puddock to Swelter',
         fast: 'Not so fast! We shall arrive before it has stopped!',
