@@ -56,6 +56,7 @@ export async function keepFilled(
     gifted,
     hart,
     ray,
+    crab,
     oil,
     lanternUntil: lantern > 0 ? new Date(until(lantern)) : null,
     lamps: Object.fromEntries(Object.entries(lamps).map(([lamp, left]) => [lamp, until(left)])),

@@ -158,6 +158,7 @@ MODULES = (
     "place_choir_city",
     "place_choir_folk",
     "place_choir_rods",
+    "clamorne",
     "place_seven_alone",
     "place_toadstools",
     "place_turnturtle",

@@ -322,5 +322,12 @@
   "paneTeal": "#38ccb4",
   "paneViolet": "#9c6ce4",
   "foundryBrick": "#8c5c5c",
-  "foundryBrickDark": "#64444c"
+  "foundryBrickDark": "#64444c",
+  "bellBronze": "#b07c3c",
+  "bellBronzeDark": "#74502c",
+  "bellGold": "#f0c05c",
+  "crabRose": "#f4a49c",
+  "crabPale": "#ffd0c4",
+  "crabShell": "#d8685c",
+  "crabShellDark": "#a04450"
 }
