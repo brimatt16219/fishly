@@ -158,6 +158,33 @@ export const CELL_PICTURES = {
     'www.........',
   ],
   // ------------------------------------------------------------- the bags, by their ids
+  /** A drawer for tackle that has nothing in it, and the almanac that lies on top. */
+  drawer: [
+    'nnnnnnnnnnnn',
+    'nttttttttttn',
+    'ntnnnnnnnntn',
+    'ntnkkkkkkntn',
+    'ntnnnnnnnntn',
+    'nttttyyttttn',
+    'ntttyyyytttn',
+    'nttttttttttn',
+    'nnnnnnnnnnnn',
+    'nn........nn',
+  ],
+  almanac: [
+    '.eeeeeeeee..',
+    'eerrrrrrree.',
+    'errryyrrrre.',
+    'erryyrrrrre.',
+    'erryrrrryre.',
+    'erryyrrrrre.',
+    'errryyrrrre.',
+    'errrrrrrrre.',
+    'ewwwwwwwwwe.',
+    'eeeeeeeeeee.',
+    '...yy.......',
+    '...y........',
+  ],
   'no-bait': [
     '...ssss...',
     '...s..s...',

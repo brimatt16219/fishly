@@ -2,6 +2,7 @@ import { type GearAura, RODS, SOCIAL } from '@fishly/content';
 import type { SeatSpot } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import { auraOfLook } from '../effects/auras/wearing';
+import { gild } from '../models/gilt';
 import { ToonMaterial } from '../render/toon';
 import { type Ailment, ail } from './ailing';
 import {
@@ -89,6 +90,7 @@ export class Character {
   private readonly pole = new THREE.Group();
   private sinceSwing = Number.POSITIVE_INFINITY;
   private rodId = '';
+  private isGilt = false;
   /** The rod's surfaces, whose corners move as it bends, and where each corner is unbent. */
   private readonly rodSurfaces: { geometry: THREE.BufferGeometry; rest: Float32Array }[] = [];
   /** The joints each limb's shape hangs from. */
@@ -302,16 +304,18 @@ export class Character {
     this.bendRod();
   }
 
-  /** Puts a rod in the hand, by its id. An id this page does not know gives the first. */
-  setRod(id: string): void {
+  /** Puts a rod in the hand, by its id, in gold leaf or as it is. An id this page does not know gives the first. */
+  setRod(id: string, isGilt = false): void {
     const known = RODS.find((rod) => rod.id === id) ?? RODS[0];
     if (!known) throw new Error('The game data has no rods');
-    if (known.id === this.rodId) return;
+    if (known.id === this.rodId && isGilt === this.isGilt) return;
     this.rodId = known.id;
+    this.isGilt = isGilt;
     this.rod.clear();
     for (const { geometry } of this.rodSurfaces) geometry.dispose();
     this.rodSurfaces.length = 0;
     const model = this.library.spawn(known.id);
+    if (isGilt) gild(model);
     model.traverse((child) => {
       if (!(child instanceof THREE.Mesh)) return;
       // Too thin for a shadow worth its cost.

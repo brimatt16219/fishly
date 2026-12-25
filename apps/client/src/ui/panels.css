@@ -284,6 +284,32 @@
   overflow: hidden;
   touch-action: none;
 }
+/* The pictures for a mark of one's own, over the chart while marks are being put. */
+#chart .own-marks {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  padding: 4px 6px 6px;
+  background-color: #1c2a3a;
+}
+#chart .own-marks p {
+  margin: 0 0 4px;
+}
+#chart .own-marks div {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 2px;
+}
+#chart .own-marks button {
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+}
+#chart .own-marks canvas {
+  display: block;
+  margin: 0 auto;
+}
 /* The name of what was pressed, at the thing itself. */
 #chart .at-place {
   position: absolute;

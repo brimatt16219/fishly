@@ -33,6 +33,7 @@ import {
   type RodShop,
   type SafeGear,
   SHOPS,
+  TACKLE,
   TOWNSFOLK,
   TRAPS,
   type TrapKind,
@@ -57,6 +58,7 @@ import {
   type FishVariant,
   type HookIndex,
   isHungry,
+  isLendable,
   isNews,
   isSpecial,
   MOST_BAIT,
@@ -77,6 +79,8 @@ import {
 } from '../character/ModelPortraits';
 import { PORTRAIT_HEIGHT, PORTRAIT_WIDTH, SMALL } from '../fish/FishPortraits';
 import { formatWeight } from '../fishing/format';
+import { jobLine } from '../tackle/jobWords';
+import type { TackleDesk } from '../tackle/TackleDesk';
 import type { TrapBook } from '../traps/TrapBook';
 import { wornLines } from './altarWords';
 import { BIRD_PICTURE } from './BirdPanel';
@@ -137,6 +141,7 @@ export type BagTab =
   | 'charms'
   | 'parts'
   | 'traps'
+  | 'drawers'
   | 'bags'
   | 'boats'
   | 'weather';
@@ -160,6 +165,7 @@ const TABS: Record<BagMode, readonly BagTab[]> = {
     'charms',
     'parts',
     'traps',
+    'drawers',
     // While nothing in the sea asks for it, nobody is shown a page of what cannot be had.
     ...(HAZARDS.zones.length > 0 ? (['weather'] as const) : []),
   ],
@@ -178,12 +184,15 @@ const TAB_LOOKS: Record<BagTab, { name: string; picture: TabPicture }> = {
   charms: { name: 'Charms', picture: 'charms' },
   parts: { name: 'Parts', picture: 'parts' },
   traps: { name: 'Traps', picture: 'traps' },
+  drawers: { name: 'Drawers', picture: 'drawers' },
   bags: { name: 'Bags', picture: 'bags' },
   boats: { name: 'Boats', picture: 'boats' },
   weather: { name: 'Weather gear', picture: 'weather' },
 };
 /** What the filter of the fish chooses from, in place of the cells. */
-type Choosing = 'rarity' | 'area' | 'order';
+type Filtering = 'rarity' | 'area' | 'order';
+/** And, among the rods, whose gift another borrows. */
+type Choosing = Filtering | 'lend';
 /** What stands open: a thing of a tab, for whoever pressed it where it lies in the world. */
 export interface BagThing {
   tab: BagTab;
@@ -210,7 +219,12 @@ export interface BagPanelOptions {
   /** What the rod in hand remembers, if it does, and giving it a fish to eat. */
   rodKept: () => RodKept | undefined;
   /** The rods whose exam is passed, by id. */
-  gilded?: () => readonly string[];
+  examined?: () => readonly string[];
+  /** The player's own order: drawers, the small jobs of the rods, and what opens the almanac. */
+  tackle: {
+    desk: Pick<TackleDesk, 'view' | 'jobsOf' | 'isGilded' | 'working' | 'ask'>;
+    almanac: () => void;
+  };
   feedRod: (itemId: string) => void;
   /** The player's level, which some baits and the charm slots wait for. */
   level: () => number;
@@ -331,6 +345,9 @@ function idsOf(tab: BagTab, bag: BagView): string[] {
 const soFarWords = ({ have, need }: { have: number; need: number }): string | undefined =>
   need > 1 ? shareWords(have, need) : undefined;
 export const levelWords = (level: number): string => `Lv ${level}`;
+
+const lentWords = (rodId: string | undefined): string =>
+  `Now it does what the ${RODS.find(({ id }) => id === rodId)?.name ?? 'other'} does`;
 
 function fishName(fish: BagFish): string {
   return nameOf(fish, { fish: FISH, variants: VARIANTS });
@@ -455,7 +472,7 @@ export class BagPanel extends ListPanel {
     const place = this.shop?.name ?? TITLES[this.mode];
     if (!bag) return { title: place, body: [this.text('Not connected to the game server.')] };
     const hasTabs = this.shownTabs.length > 1;
-    const isOfFish = this.tab !== 'boats' && this.mode !== 'weather';
+    const isOfFish = this.tab !== 'boats' && this.tab !== 'drawers' && this.mode !== 'weather';
     const worn = slotWords(bag.worn.length, this.options.level());
     const { choosing } = this;
     const isPart = this.tab === 'fish' && isFiltered(this.filter);
@@ -526,6 +543,7 @@ export class BagPanel extends ListPanel {
   private sidesOf(): NonNullable<ListPage['sides']> {
     if (this.tab === 'fish') return this.mode === 'merchant' ? 2 : 3;
     if (this.tab === 'bait' && this.isShop) return 4;
+    if (this.tab === 'drawers') return 3;
     return this.tab === 'traps' ? 2 : 1;
   }
 
@@ -640,6 +658,7 @@ export class BagPanel extends ListPanel {
         ),
       );
     }
+    if (choosing === 'lend') return this.lendChoices(bag, option);
     const now = this.filter[choosing];
     const kinds: readonly Kind[] = (choosing === 'rarity' ? raritiesIn : areasIn)(bag.fish);
     return this.choicesOf(
@@ -840,6 +859,8 @@ export class BagPanel extends ListPanel {
         return this.partRows(bag);
       case 'traps':
         return this.trapRows(bag);
+      case 'drawers':
+        return this.drawerRows();
       case 'bags':
         return this.bagRows(bag);
       case 'boats':
@@ -869,6 +890,8 @@ export class BagPanel extends ListPanel {
         return bag.traps.length > 0
           ? 'A trap keeps its fish for ever, also while you are away.'
           : 'Traps and nets are made at a workbench, the first at level 10.';
+      case 'drawers':
+        return 'A drawer remembers a whole set. All of it stays in your bag.';
       case 'weather':
         return 'It goes on by itself where it is needed. Wear keeps it on everywhere.';
       case 'bags':
@@ -883,12 +906,17 @@ export class BagPanel extends ListPanel {
   private rodRow(rod: Rod, bag: BagView): Row {
     const record = bag.landedWith[rod.id];
     const key = rod.id;
-    const art = { art: rod.id, draw: this.modelCell(() => this.options.rod(rod.id), ROD_PICTURE) };
+    const { desk } = this.options.tackle;
+    const isGilded = desk.isGilded(rod.id);
+    const art = this.rodArt(rod.id);
     // What it does before what is told of it: a row has room for little.
-    const gilded = this.options.gilded?.().includes(rod.id) === true;
+    const isExamined = this.options.examined?.().includes(rod.id) === true;
+    const borrows = rod.gives?.borrows === true;
+    const works = (borrows && desk.working(rod.id)) || rod;
     const does = [
       rodLine(rod),
-      ...rodCoatWords(rod),
+      ...(works.gives?.borrows || !borrows ? [] : [lentWords(desk.view.lent)]),
+      ...rodCoatWords(works),
       ...wornLines(bag.enchants[rod.id]),
       ...(record ? [landedWords(record)] : []),
       rod.description,
@@ -897,7 +925,14 @@ export class BagPanel extends ListPanel {
       const use = (): void => this.options.equip(rod.id);
       const inUse = this.options.rodInUse() === rod.id;
       const kept = inUse ? this.options.rodKept() : undefined;
-      if (gilded) does.unshift('Gilded: its exam is passed');
+      if (isExamined) does.unshift('Its exam is passed');
+      const small = desk.jobsOf(rod.id);
+      if (small?.done) does.push('All three of its jobs are done: it can be worn gilded');
+      else if (small) {
+        does.push(
+          `Three jobs gild it. ${small.jobs.map((job, i) => jobLine(job, small.counts[i] ?? 0)).join('. ')}`,
+        );
+      }
       const buttons = [this.useButton(rod.name, inUse, use)];
       const { gives = {} } = rod;
       const hungry = kept !== undefined && eats(gives) && isHungry(gives, kept.meals);
@@ -910,12 +945,20 @@ export class BagPanel extends ListPanel {
         feed.setAttribute('aria-label', `Feed the ${rod.name}`);
         buttons.push(feed);
       }
+      if (borrows) buttons.push(this.button('Borrow', () => this.choose('lend')));
+      if (small?.done) {
+        const gild = this.button(isGilded ? 'Plain' : 'Gild', () =>
+          desk.ask({ type: 'gild', rod: rod.id, on: !isGilded }),
+        );
+        gild.setAttribute('aria-label', `Wear the ${rod.name} ${isGilded ? 'plain' : 'gilded'}`);
+        buttons.push(gild);
+      }
       return {
         key,
         name: rod.name,
         details: [
           ...(hungry ? [mealWords(meal, gives.grows?.coat)] : []),
-          ...(kept ? keptWords(rod, kept) : []),
+          ...(kept ? keptWords(works, kept) : []),
           ...does,
         ],
         buttons,
@@ -986,6 +1029,107 @@ export class BagPanel extends ListPanel {
       lines.push(`Asks for a deed: "${deed.name}", with ${giver}`);
     }
     return lines;
+  }
+
+  private rodArt(id: string): Pick<Cell, 'art' | 'draw'> {
+    const isGilded = this.options.tackle.desk.isGilded(id);
+    return {
+      art: isGilded ? `${id} gilded` : id,
+      draw: this.modelCell(() => this.options.rod(id), ROD_PICTURE),
+    };
+  }
+
+  /** The rods whose gift another may borrow. */
+  private lendChoices(
+    bag: BagView,
+    option: (words: string, isOn: boolean, press: () => void) => HTMLElement,
+  ): HTMLElement {
+    const { desk } = this.options.tackle;
+    const lend = (rod: string | null) => (): void => {
+      desk.ask({ type: 'lend', rod });
+      this.choose(undefined);
+    };
+    return this.choicesOf(
+      option('Nothing', desk.view.lent === undefined, lend(null)),
+      ...RODS.filter((rod) => bag.rods.includes(rod.id) && isLendable(rod)).map(({ id, name }) =>
+        option(name, id === desk.view.lent, lend(id)),
+      ),
+    );
+  }
+
+  /** The almanac, and the drawers with what each of them holds. */
+  private drawerRows(): Row[] {
+    const { desk, almanac } = this.options.tackle;
+    const level = this.options.level();
+    const isOpen = level >= TACKLE.almanac;
+    const read = this.button('Open', almanac);
+    read.setAttribute('aria-label', 'Open the pocket almanac');
+    return [
+      {
+        key: 'almanac',
+        name: 'Pocket almanac',
+        details: [
+          ...(isOpen ? [] : [opensAt(TACKLE.almanac)]),
+          'The sky to come, wherever you are, and one bell for whatever you wait for',
+        ],
+        buttons: isOpen ? [read] : [],
+        locked: !isOpen,
+        cell: {
+          ...this.drawnIcon('almanac'),
+          foot: isOpen ? 'Sky' : levelWords(TACKLE.almanac),
+        },
+      },
+      ...TACKLE.drawers.map((from, at) => this.drawerRow(at, from, level)),
+    ];
+  }
+
+  private drawerRow(at: number, from: number, level: number): Row {
+    const { desk } = this.options.tackle;
+    const [key, name] = [`drawer-${at}`, `Drawer ${at + 1}`];
+    const icon = this.drawnIcon('drawer');
+    if (level < from) {
+      return {
+        key,
+        name,
+        details: [opensAt(from)],
+        locked: true,
+        cell: { ...icon, foot: levelWords(from) },
+      };
+    }
+    const held = desk.view.drawers[at];
+    const keep = this.button('Keep', () => {
+      const go = (): void => desk.ask({ type: 'keep', drawer: at });
+      if (held) this.ask(`Keep what you use now in ${name}, in place of what it holds?`, go);
+      else go();
+    });
+    keep.setAttribute('aria-label', `Keep what is in use in ${name}`);
+    if (!held) {
+      return {
+        key,
+        name,
+        details: ['Empty. Keep puts the rod, bait, bobber and charms in it that you use now'],
+        buttons: [keep],
+        cell: { ...icon, foot: 'Empty' },
+      };
+    }
+    const nameIn = (all: readonly { id: string; name: string }[], id: string): string =>
+      all.find((one) => one.id === id)?.name ?? 'something';
+    const take = (): void => desk.ask({ type: 'take', drawer: at });
+    const use = this.goButton('Use', take);
+    use.setAttribute('aria-label', `Use all that is in ${name}`);
+    const empty = this.button('Empty', () => desk.ask({ type: 'empty', drawer: at }));
+    empty.setAttribute('aria-label', `Empty ${name}`);
+    const charms = held.charms.map((id) => nameIn(CHARMS, id)).join(', ');
+    return {
+      key,
+      name: `${name}: ${nameIn(RODS, held.rod)}`,
+      details: [
+        `${held.bait ? nameIn(BAITS, held.bait) : 'No bait'}, ${nameIn(BOBBERS, held.bobber)}`,
+        charms || 'No charms',
+      ],
+      buttons: [use, keep, empty],
+      cell: { ...this.rodArt(held.rod), foot: `No. ${at + 1}` },
+    };
   }
 
   /** Fishing with nothing on the hook. */

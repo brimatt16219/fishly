@@ -1,6 +1,9 @@
 import {
   AQUARIUM,
+  BAITS,
   BIRD,
+  BOBBERS,
+  CHARMS,
   CREW_RULES,
   DREAMS,
   FISH,
@@ -12,6 +15,7 @@ import {
   QUESTS,
   RAFTMARKET,
   REQUESTS,
+  ROD_JOBS,
   RODS,
   SEA,
   SEA_MAP,
@@ -33,6 +37,8 @@ import { PasswordPanel } from '../market/PasswordPanel';
 import { StallPanel } from '../market/StallPanel';
 import { QuestLog } from '../quests/QuestLog';
 import { SwapPanel } from '../raft/SwapPanel';
+import { AlmanacPanel } from '../tackle/AlmanacPanel';
+import { TackleDesk } from '../tackle/TackleDesk';
 import { TrapBook } from '../traps/TrapBook';
 import { AltarPanel } from '../ui/AltarPanel';
 import { BagPanel } from '../ui/BagPanel';
@@ -159,6 +165,52 @@ export function makeWindows(player: MadeUp): Opening[] {
 
   // ------------------------------------------------------ the bag, the book, the quests
 
+  const tackle = new TackleDesk({
+    ask: nothing,
+    level: () => level,
+    say: nothing,
+    note: nothing,
+    sound: nothing,
+    changed: nothing,
+    read: () => 'rare',
+    write: nothing,
+  });
+  // All three jobs of one rod done, one drawer full, and two marks on the chart.
+  const [ownRod = ''] = bag.rods;
+  const longestOf = (all: readonly { id: string; name: string }[]): { id: string } =>
+    [...all].sort((a, b) => b.name.length - a.name.length)[0] ?? { id: '' };
+  const goals = ROD_JOBS[ownRod]?.map(({ goal }) => goal) ?? [];
+  const drawer = {
+    rod: longestOf(RODS).id,
+    bait: longestOf(BAITS).id,
+    bobber: longestOf(BOBBERS).id,
+    charms: CHARMS.slice(0, 4).map(({ id }) => id),
+  };
+  if (isFull) {
+    tackle.view = {
+      drawers: [drawer, null, drawer],
+      marks: [
+        { picture: 'fish', x: 0, z: 120 },
+        { picture: 'heart', x: 200, z: -90 },
+      ],
+      jobs: { [ownRod]: { counts: [goals[0] ?? 0, goals[1] ?? 0, goals[2] ?? 0], gilded: true } },
+      lent: 'whole-chord-rod',
+    };
+  }
+  const almanac = add(
+    new AlmanacPanel({
+      level: () => level,
+      sky: () => ({
+        hour: 7,
+        weather: 'stars',
+        forecast: ['fog', 'rainbow', 'storm'],
+        season: 'autumn',
+        seasonMinutes: 1_290,
+      }),
+      bell: () => tackle.bell,
+      setBell: nothing,
+    }),
+  );
   const bagPanel = add(
     new BagPanel({
       request: nothing,
@@ -166,6 +218,7 @@ export function makeWindows(player: MadeUp): Opening[] {
       equip: nothing,
       // The one that eats, for it has the most to say of itself and two buttons.
       rodInUse: () => bag.rods.find((id) => id === 'reefheart-rod') ?? bag.rods[0],
+      tackle: { desk: tackle, almanac: nothing },
       rodKept: () => ({ hearts: 2, falls: 1, meals: 4, turns: 2 }),
       feedRod: () => {},
       level: () => level,
@@ -610,7 +663,17 @@ export function makeWindows(player: MadeUp): Opening[] {
 
   const walk = new WalkMap(SEA_MAP);
   const chart = add(
-    new ChartPanel({ sea: SEA, landAt: (x, z) => walk.landAt(x, z), visitors: () => [] }),
+    new ChartPanel({
+      sea: SEA,
+      landAt: (x, z) => walk.landAt(x, z),
+      visitors: () => [],
+      own: {
+        all: () => tackle.view.marks,
+        open: () => tackle.marksOpen,
+        put: nothing,
+        take: nothing,
+      },
+    }),
   );
   const ratio = window.devicePixelRatio;
   chart.setPixel(Math.max(1, Math.round(2 * ratio)), ratio);
@@ -647,6 +710,12 @@ export function makeWindows(player: MadeUp): Opening[] {
 
   return [
     { name: 'bag', open: () => bagPanel.open('bag'), presses: ['Rarity', 'From', 'Order'] },
+    {
+      name: 'bag-borrow',
+      open: () => bagPanel.open('bag', undefined, { tab: 'rods', id: 'any-old-rod' }),
+      presses: ['Borrow'],
+    },
+    { name: 'almanac', open: () => almanac.open() },
     { name: 'merchant', open: () => bagPanel.open('merchant') },
     ...SHOPS.rodShops.map((shop, i) => ({
       name: `shop-${i}`,

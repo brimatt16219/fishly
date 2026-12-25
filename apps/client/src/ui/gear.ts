@@ -22,6 +22,7 @@ import {
   KEY_THINGS,
   LAMP_ROUND,
   NIGHT,
+  type OutlineId,
   pageOf,
   QUESTS,
   RARITIES,
@@ -58,6 +59,12 @@ const DAFT_WORDS: Readonly<Record<DaftId, string>> = {
   squeaks: 'No use at all. It squeaks',
 };
 
+const KIN_WORDS: Readonly<Partial<Record<OutlineId, string>>> = {
+  ribbon: 'All fish that are long and thin',
+  round: 'All fish that are round and flat',
+};
+
+/** What a bait does. */
 export function baitWords(bait: Bait): string {
   const words: string[] = [];
   if (bait.lends) words.push(...givesWords({ lends: bait.lends }));
@@ -65,7 +72,7 @@ export function baitWords(bait: Bait): string {
     words.push(
       bait.draw === 100
         ? 'Fish that like it bite twice as often'
-        : `Fish that like it bite ${bait.draw}% more`,
+        : `${bait.kin ? KIN_WORDS[bait.kin] : 'Fish that like it'} bite ${bait.draw}% more`,
     );
   }
   if (bait.stats) words.push(statWords(bait.stats));
@@ -81,7 +88,7 @@ export function baitWords(bait: Bait): string {
 }
 
 /** Such as "at Coral Steps". One is in a fen, and in the sea, which alone is no place name. */
-function placeWords(id: AreaId): string {
+export function placeWords(id: AreaId): string {
   const name = AREAS.find((area) => area.id === id)?.name ?? 'home';
   if (id === 'open-sea') return `in the ${name}`;
   if (id.endsWith('-isles') && name.startsWith('The ')) return `in the ${name.slice(4)}`;
@@ -171,6 +178,10 @@ export function earnWords(earn: Earn): string {
       return 'Sold below the harbour, by night, every second one';
     case 'level':
       return `Reach level ${earn.level}`;
+    case 'requests':
+      return `Bring people ${earn.count} fish that they ask for, and reach level ${earn.level}`;
+    case 'rods':
+      return `Have ${earn.rods} rods, and reach level ${earn.level}`;
     case 'post':
       return 'It comes with a letter';
     case 'whiteout':

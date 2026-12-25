@@ -1,5 +1,12 @@
-import { type AreaId, FISH, type FishSpecies, type OutlineId, PASSERS } from '@fishly/content';
-import type { BookEntry, DarkShapes } from '@fishly/shared';
+import {
+  type AreaId,
+  BAITS,
+  FISH,
+  type FishSpecies,
+  type OutlineId,
+  PASSERS,
+} from '@fishly/content';
+import { type BookEntry, type DarkShapes, outlineOf } from '@fishly/shared';
 import { drawnWith } from './gearIcons';
 import type { Sprite } from './pixelArt';
 
@@ -37,10 +44,14 @@ export function drawsOf(
   book: readonly BookEntry[],
   dark: DarkShapes,
 ): Draws {
-  const likes = new Set(
-    book.filter(({ prefers }) => prefers?.bait?.includes(baitId)).map(({ fishId }) => fishId),
-  );
-  const all = FISH.filter(({ id }) => likes.has(id));
+  // One for a whole family goes by the shape of a fish, which anybody can see who has caught it.
+  const kin = BAITS.find(({ id }) => id === baitId)?.kin;
+  const caught = new Map(book.map((record) => [record.fishId, record]));
+  const all = FISH.filter((species) => {
+    const record = caught.get(species.id);
+    if (!record) return false;
+    return kin ? outlineOf(species) === kin : record.prefers?.bait?.includes(baitId);
+  });
   const known = all.filter((species) => species.area === area);
   const shapes = Object.entries(dark[baitId] ?? {});
   const here = shapes.flatMap(([id, some]) => (id === area ? (some ?? []) : []));

@@ -117,6 +117,8 @@ import {
   type StormRequest,
   type SwapMessage,
   type SwapRequest,
+  type TackleMessage,
+  type TackleRequest,
   type TempleMessage,
   type TempleRequest,
   type TownMessage,
@@ -152,6 +154,8 @@ export interface PlayerView {
   title: string;
   /** The id of the rod in their hand. */
   rod: string;
+  /** Whether that rod is worn gilded. */
+  gilt: boolean;
   /** The enchant on it whose sparks show, by its id, or empty. */
   glow: string;
   /** The id of the bobber on their line. */
@@ -409,6 +413,7 @@ export interface RoomEvents {
   ember(message: EmberMessage): void;
   /** What rods do besides catching fish. */
   rods(message: RodMessage): void;
+  tackle(message: TackleMessage): void;
   frost(message: FrostMessage): void;
   /** The jugs of Swelter and its Basin, for whoever is there. */
   pour(message: PourMessage): void;
@@ -582,6 +587,11 @@ export class Connection implements FishingLink {
 
   askFrost(request: FrostRequest): void {
     if (this.available) this.room?.send(ROOM.frost, request);
+  }
+
+  /** Drawers, marks on the chart, the gilding of a rod, and which rod another borrows from. */
+  askTackle(request: TackleRequest): void {
+    if (this.available) this.room?.send(ROOM.tackle, request);
   }
 
   /** Gives the rod in hand a fish to eat. */
@@ -943,6 +953,7 @@ export class Connection implements FishingLink {
     on(ROOM.hazard, (message: HazardMessage) => this.events.hazard(message));
     on(ROOM.ember, (message: EmberMessage) => this.events.ember(message));
     on(ROOM.rods, (message: RodMessage) => this.events.rods(message));
+    on(ROOM.tackle, (message: TackleMessage) => this.events.tackle(message));
     on(ROOM.frost, (message: FrostMessage) => this.events.frost(message));
     on(ROOM.storm, (message: StormMessage) => this.events.storm(message));
     on(ROOM.choir, (message: ChoirMessage) => this.events.choir(message));

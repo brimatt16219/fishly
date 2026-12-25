@@ -329,7 +329,7 @@ class Other {
     this.character.setSuit(view.suit);
     this.character.ailment = readAiling(view.ails);
     this.bobberEffect = BOBBERS.find((bobber) => bobber.id === view.bobber)?.effect;
-    this.character.setRod(view.rod);
+    this.character.setRod(view.rod, view.gilt);
     this.character.setPole(view.flame);
     this.rodEffect = rodEffectOf(view.rod, [view.glow]);
     this.rodAura.aura = ROD_AURAS[view.rod];

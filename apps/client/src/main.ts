@@ -325,6 +325,7 @@ import { LASHINGS_WATER, lashingsPlace } from './lashings/look';
 import { lastWords, MarketDesk, wareModel } from './market/MarketDesk';
 import { lookPartOf } from './market/words';
 import { Midway } from './midway/Midway';
+import { gild } from './models/gilt';
 import { ModelLibrary } from './models/ModelLibrary';
 import { PALETTE } from './models/palette';
 import { NightSide } from './night/NightSide';
@@ -389,6 +390,9 @@ import { StormShow } from './stormcrown/StormShow';
 import { SWELTER_WATER, swelterPlace } from './swelter/look';
 import { SwelterShow } from './swelter/SwelterShow';
 import { TempleShow } from './swelter/TempleShow';
+import { AlmanacPanel } from './tackle/AlmanacPanel';
+import { BELL_STORE } from './tackle/bell';
+import { TackleDesk } from './tackle/TackleDesk';
 import { LongBeam } from './town/LongBeam';
 import { leftHere } from './town/leftHere';
 import { TownSide } from './town/TownSide';
@@ -411,7 +415,7 @@ import { ChatPanel } from './ui/ChatPanel';
 import { type AlsoLine, cameWith, pictureOf, smallIcon } from './ui/cameWith';
 import { cellMark } from './ui/cellPictures';
 import { FishingHud, type ReelPicture } from './ui/FishingHud';
-import { forecastElement, forecastLines } from './ui/forecast';
+import { forecastElement, forecastLines, type SkyNews } from './ui/forecast';
 import { setFrames } from './ui/frames';
 import { GuideBar } from './ui/GuideBar';
 import { GuildHallPanel } from './ui/GuildHallPanel';
@@ -1696,6 +1700,12 @@ async function start(): Promise<void> {
       rafts: { ...RAFTMARKET, at: () => (raft.isKnown ? raft.at : undefined) },
     }),
     boat: () => boats.of(link.id ?? '')?.at,
+    own: {
+      all: () => tackle.view.marks,
+      open: () => tackle.marksOpen,
+      put: (mark, spot) => tackle.ask({ type: 'mark', mark, ...spot }),
+      take: (mark) => tackle.ask({ type: 'unmark', mark }),
+    },
     // What is on a floor of its own, far off on the sea's map, is nowhere on the chart.
     quest: () =>
       questLead && Math.hypot(questLead.x, questLead.z) < SEA.reach
@@ -1704,6 +1714,29 @@ async function start(): Promise<void> {
   });
   const seaMarks = new SeaMarks();
   document.body.append(chartPanel.element, seaMarks.element);
+  /** Drawers, the player's marks, the small jobs of the rods and the bell of the almanac. */
+  const tackle: TackleDesk = new TackleDesk({
+    ask: (request) => link.askTackle(request),
+    level: () => shownLevel ?? 1,
+    say: (words) => bagPanel.say(words),
+    note: (words) => say(words, 6),
+    sound: (name) => sound.play(name),
+    changed: () => {
+      chartPanel.ownChanged();
+      bagPanel.refresh();
+      const { rodId } = loop;
+      if (rodId) character.setRod(rodId, tackle.isGilded(rodId));
+    },
+    read: () => readStored(BELL_STORE),
+    write: (bell) => writeStored(BELL_STORE, bell),
+  });
+  const almanacPanel = new AlmanacPanel({
+    level: () => shownLevel ?? 1,
+    sky: () => skyNews(),
+    bell: () => tackle.bell,
+    setBell: (bell) => tackle.setBell(bell),
+  });
+  document.body.append(almanacPanel.element);
   const topBar = new TopBar({
     bag: () => {
       if (bagPanel.isOpen) bagPanel.close();
@@ -2280,7 +2313,7 @@ async function start(): Promise<void> {
   const abilityMarks = (reel: Reel): Partial<ReelPicture> => {
     if (reel.setup.trial) return trialMarks(reel);
     const beat = beatMark(reel.state, reel.setup);
-    const pips = pipsOf(RODS.find(({ id }) => id === loop.rodId)?.gives, loop.kept, reel);
+    const pips = pipsOf(tackle.working(loop.rodId)?.gives, loop.kept, reel);
     return { ...(beat && { beat }), ...(pips && { pips }) };
   };
   /** What rods do besides: the one that eats, and what some leave in the water. */
@@ -2702,15 +2735,17 @@ async function start(): Promise<void> {
   const rodPortraits = new ModelPortraits(
     pipeline.renderer,
     (id) => {
-      const rod = models.spawn(id);
+      const [name = '', isGilt] = id.split('|');
+      const rod = models.spawn(name);
+      if (isGilt) gild(rod);
       rod.rotation.x = -Math.PI / 4;
       return new THREE.Group().add(rod);
     },
     ROD_PICTURE,
   );
   /** A rod with what goes about it. */
-  const rodPicture = async (id: string): Promise<ImageData> =>
-    withAura(await rodPortraits.get(id), ROD_AURAS[id], ROD_LINE);
+  const rodPicture = async (id: string, isGilt = false): Promise<ImageData> =>
+    withAura(await rodPortraits.get(isGilt ? `${id}|gilt` : id), ROD_AURAS[id], ROD_LINE);
   /** Somebody of the player's own build in each piece of gear. */
   const gearPortraits = new ModelPortraits(
     pipeline.renderer,
@@ -2875,7 +2910,14 @@ async function start(): Promise<void> {
     equip: (rodId) => loop.equip(rodId),
     rodInUse: () => loop.rodId,
     rodKept: () => loop.kept,
-    gilded: () =>
+    tackle: {
+      desk: tackle,
+      almanac: () => {
+        bagPanel.close();
+        almanacPanel.open();
+      },
+    },
+    examined: () =>
       gildedRods(
         QUESTS,
         questLog.done().map(({ id }) => id),
@@ -2889,7 +2931,7 @@ async function start(): Promise<void> {
       area: walk && areaNear((x, z) => walk?.waterAt(x, z), player.position),
     }),
     fish: (species, variant, isBig) => (isBig ? shelf : smallFish()).get(species, variant),
-    rod: rodPicture,
+    rod: (id) => rodPicture(id, tackle.isGilded(id)),
     bobber: (id) => bobberPortraits.get(id),
     boat: async (id) => withAura(await boatPortraits.get(id), BOAT_AURAS[id], BOAT_LINE),
     callBoat: (boatId) => link.askBoat({ type: 'call', boatId }),
@@ -3232,16 +3274,19 @@ async function start(): Promise<void> {
       `Raftmarket is tied up ${news.here}, for ${minutesWords(news.left)} more. After that, ${news.next}.`,
     ];
   };
-  /** The weather to come and the season, for the top of the notice board. */
-  const forecast = (): HTMLElement | undefined => {
-    if (!island) return undefined;
-    const news = {
+  /** What the room has said about the sky. */
+  const skyNews = (): SkyNews | undefined =>
+    island && {
       hour: sky.hour,
       weather: island.weather,
       forecast: [...island.forecast] as Weather[],
       season: island.season,
       seasonMinutes: island.seasonMinutes,
     };
+  /** The weather to come and the season, for the top of the notice board. */
+  const forecast = (): HTMLElement | undefined => {
+    const news = skyNews();
+    if (!news) return undefined;
     return forecastElement(
       forecastLines(news, WEATHER),
       chooseInterfacePixel(window.devicePixelRatio),
@@ -4228,6 +4273,7 @@ async function start(): Promise<void> {
   const shutPanels = (): void => {
     for (const panel of [
       bagPanel,
+      almanacPanel,
       bookPanel,
       questPanel,
       post.post,
@@ -4261,6 +4307,7 @@ async function start(): Promise<void> {
     lookMaker.isOpen ||
     [
       bagPanel,
+      almanacPanel,
       hallPanel,
       guildHallPanel,
       boardPanel,
@@ -5583,6 +5630,7 @@ async function start(): Promise<void> {
     },
     ember: (message) => ember.hear(message),
     rods: (message) => rodDesk.hear(message),
+    tackle: (message) => tackle.hear(message),
     frost: (message) => frost?.hear(message),
     pour: (message) => swelter?.jugs.hear(message),
     storm: (message) => storm?.hear(message),
@@ -6331,7 +6379,7 @@ async function start(): Promise<void> {
           const rod = RODS.find((entry) => entry.id === rodId);
           rodName = rod?.name ?? rodId;
           showRodSparks();
-          character.setRod(rodId);
+          character.setRod(rodId, tackle.isGilded(rodId));
           hud.dress.wear(rodId);
         }
         topBar.rod(rodName, loop.rodId);
@@ -7694,6 +7742,9 @@ async function start(): Promise<void> {
       );
       showInfo();
     }
+    tackle.listen(
+      island && { time: timeOfDay(sky.hour), weather: island.weather, season: island.season },
+    );
     // A rare weather is news: a banner as it begins, and a line in chat for whoever comes later.
     if (island && island.weather !== roomWeather) {
       const was = roomWeather;
