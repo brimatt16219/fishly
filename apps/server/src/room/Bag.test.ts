@@ -299,6 +299,8 @@ describe('gear', () => {
       { kind: 'bobber', id: 'raised-hand' },
       { kind: 'bobber', id: 'odd-mitten' },
       { kind: 'bobber', id: 'moth-lamp' },
+      // One of every fish there is comes to more than 500 catches.
+      { kind: 'boat', id: 'barrel-raft' },
       { kind: 'boat', id: 'paper-ship' },
     ]);
     expect(bag.earn(all)).toEqual([]);

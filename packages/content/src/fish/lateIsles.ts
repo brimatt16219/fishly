@@ -563,7 +563,7 @@ export const LATE_FISH: readonly FishSpecies[] = [
     hint: 'You know where it is, because there are no stars there.',
     fact: 'The moon draws a hill of water after it, all the way round the world.',
     weight: { min: 1200, max: 3400 },
-    pricePerKg: 4.38,
+    pricePerKg: 3.4,
     look: {
       length: 2.6,
       depth: 0.94,
