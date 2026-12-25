@@ -6,9 +6,11 @@
 //
 // `node tools/balance/hunt.mjs yawnshell 40` plays one hunt 40 times for each
 // small group, and `node tools/balance/hunt.mjs yawnshell 40 '{"seconds":60}'`
-// tries other numbers of its pull.
+// tries other numbers of its pull. `node tools/balance/hunt.mjs night 30` plays the
+// great fish of the Unquiet Night in the short forms they have there.
 
-import { CONTENT } from '../../packages/content/src/secret.ts';
+import { CONTENT, NIGHT_SECRETS } from '../../packages/content/src/secret.ts';
+import { NIGHT, NIGHT_DREAMS } from '../../packages/content/src/unquietNight.ts';
 import { BOT_SKILLS } from '../../packages/shared/src/boss/bot.ts';
 import { HuntBot } from '../../packages/shared/src/hunt/bot.ts';
 import { HuntRun } from '../../packages/shared/src/hunt/run.ts';
@@ -393,7 +395,41 @@ function worth(hunt) {
   };
 }
 
-if (import.meta.main) {
+/** The great fish of the Unquiet Night, for one to four, and what a watch of five of them takes and brings. */
+function playNight(visits) {
+  const groups = [
+    ['1 sharp', ['sharp']],
+    ['1 steady', ['steady']],
+    ['1 slow', ['slow']],
+    ['2 steady', ['steady', 'steady']],
+    ['4 mixed', ['sharp', 'steady', 'slow', 'careless']],
+  ];
+  const sums = Object.fromEntries(groups.map(([group]) => [group, 0]));
+  const rows = NIGHT_DREAMS[0].map((hunt) => {
+    const row = { dream: hunt.id, level: hunt.level };
+    for (const [group, who] of groups) {
+      const all = Array.from({ length: visits }, (_, seed) =>
+        playTogether(hunt, who, seed + 1, { secret: NIGHT_SECRETS[hunt.id] }),
+      );
+      const won = all.filter((one) => one.won);
+      const seconds = all.reduce((sum, one) => sum + one.seconds, 0) / visits;
+      sums[group] += seconds;
+      const none = all.reduce((sum, one) => sum + one.none, 0);
+      row[group] = `${Math.round(seconds)} s, ${Math.round((won.length / visits) * 100)}%${none ? `, ${none} did nothing` : ''}`;
+    }
+    return row;
+  });
+  console.table(rows);
+  const fish = NIGHT_DREAMS[0].length;
+  for (const [group] of groups) {
+    const watch = ((sums[group] / fish + NIGHT.between) * NIGHT.watch) / 60;
+    const [, , , early] = NIGHT.pays;
+    console.log(`A watch for ${group}: ${watch.toFixed(1)} min. ${early.coins} coins at level ${early.level}.`);
+  }
+}
+
+if (import.meta.main && process.argv[2] === 'night') playNight(Number(process.argv[3] ?? 20));
+else if (import.meta.main) {
   const [only, count = '30', change = '{}'] = process.argv.slice(2);
   const visits = Number(count);
   const prices = [];

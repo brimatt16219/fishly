@@ -15,6 +15,7 @@ import type {
 import { FAMOUS, pageOf, RARITY_IDS } from '@fishly/content';
 import { type BookRecord, masteryTier } from './book.ts';
 import type { CrewRanks } from './crews.ts';
+import { isWatch } from './night.ts';
 
 /**
  * What a player fishes with besides the rod: one bait and up to three
@@ -235,7 +236,10 @@ export function earnProgress(
     case 'hunt':
       return out(deeds.hunts?.find(({ hunt }) => hunt === earn.hunt)?.landings ?? 0, earn.landings);
     case 'hunts':
-      return out(deeds.hunts?.filter(({ landings }) => landings > 0).length ?? 0, earn.kinds);
+      return out(
+        deeds.hunts?.filter(({ hunt, landings }) => landings > 0 && !isWatch(hunt)).length ?? 0,
+        earn.kinds,
+      );
     case 'crew':
       return out(deeds.crews?.[earn.crew] ?? 0, earn.rank);
     case 'bargains':

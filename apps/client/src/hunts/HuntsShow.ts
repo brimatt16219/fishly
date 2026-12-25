@@ -1,4 +1,4 @@
-import { type Boat, FISH, HUNTS, type Hunt } from '@fishly/content';
+import { type Boat, FISH, HUNTS, type Hunt, huntOfKind } from '@fishly/content';
 import {
   fromBody,
   fromShore,
@@ -106,6 +106,8 @@ export interface HuntFrame {
   /** CSS pixels: where the panels at the top end, and whether it is a phone. */
   top: number;
   touch: boolean;
+  /** What stands over it already at the top, as in the Unquiet Night. */
+  under: number;
   /** What is on the player's own hook now, by the water it is in, and where. */
   hooked: { water: string | undefined; at: THREE.Vector3; isFought: boolean } | undefined;
 }
@@ -296,7 +298,8 @@ export class HuntsShow {
       this.saidWeak = `${hunt.id} ${visit.moodAt}`;
       return !said;
     }
-    const held = this.hooks.held();
+    // Nothing is kept of what one dreams.
+    const held = hunt.dreamt ? undefined : this.hooks.held();
     if (held) {
       this.hooks.say(held);
       return true;
@@ -317,6 +320,7 @@ export class HuntsShow {
 
   /** The rod in hand is too weak for one. */
   private isLight(hunt: Hunt): boolean {
+    if (hunt.dreamt) return false;
     const isBurnt = hunt.heat === true && !this.hooks.heatproof();
     return isBurnt || this.hooks.strength() < this.lightest(hunt);
   }
@@ -434,7 +438,9 @@ export class HuntsShow {
   /** Which of them the player is near enough to know, and those that were and have gone a while ago. */
   get heardOf(): { here: string[]; over: string[] } {
     const here = [...this.visits.values()].flatMap(({ hunt, mood }) =>
-      hunt && mood !== 'coming' && mood !== 'lands' && mood !== 'leaves' ? hunt.id : [],
+      hunt && !hunt.dreamt && mood !== 'coming' && mood !== 'lands' && mood !== 'leaves'
+        ? hunt.id
+        : [],
     );
     const over = [...this.lastSeen].filter(
       ([id, at]) => !here.includes(id) && this.now - at < TALKED_OF,
@@ -532,7 +538,7 @@ export class HuntsShow {
         this.worked(message.good, message.count);
         break;
       case 'near': {
-        const hunt = HUNTS.hunts[message.kind];
+        const hunt = huntOfKind(message.kind);
         if (hunt) this.kinds.set(message.visit, hunt);
         break;
       }
@@ -660,7 +666,7 @@ export class HuntsShow {
     if (this.line.isOut) own = this.nearest()?.visit;
     for (const visit of this.visits.values()) {
       this.meet(visit, frame);
-      if (visit.hunt && !visit.isLeft) this.lastSeen.set(visit.hunt.id, now);
+      if (visit.hunt && !visit.hunt.dreamt && !visit.isLeft) this.lastSeen.set(visit.hunt.id, now);
       const { hunt } = visit;
       if (!hunt || visit.mood === 'coming' || visit.mood === '') continue;
       const away = this.away(visit, player.x, player.z);
@@ -772,7 +778,7 @@ export class HuntsShow {
     const away = this.away(visit, player.x, player.z);
     const isNear = isOut && away < HUNTS.near;
     const isMeant = hears === 'all' || (hears === 'near' && isNear);
-    if (!visit.isTold && isMeant && (view.tells === 0 || away < view.tells)) {
+    if (!visit.isTold && isMeant && view.says !== '' && (view.tells === 0 || away < view.tells)) {
       visit.isTold = true;
       // A new player's first catch is not talked over.
       const isFor = isNear || view.level <= hooks.level() + HUNTS.ahead;
@@ -831,7 +837,7 @@ export class HuntsShow {
         open: visit.mood !== '' && (holdsLines(visit.mood) || this.isOnBeat(near)),
         words: this.words(near),
       },
-      frame.touch ? frame.top + 6 : 12,
+      (frame.touch ? frame.top + 6 : 12) + frame.under,
     );
   }
 
@@ -856,6 +862,7 @@ export class HuntsShow {
       return mood === 'yawns' && !isLight ? 'Throw your line in!' : '';
     }
     if (thing.kind !== 'meetings') return ruleWords(this.atHand(near), isLight, this.canWork);
+    if (hunt.dreamt && (mood === 'rings' || mood === 'under')) return 'It comes up again...';
     if (mood === 'rings') return 'One bell is off. Sail on ahead!';
     if (mood === 'under') return 'It has gone under. Sail ahead to where the water shines.';
     if (!isLight && this.line.rests(this.now) === 0) return 'Throw your line at it!';

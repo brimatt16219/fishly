@@ -324,6 +324,7 @@ import { lookPartOf } from './market/words';
 import { Midway } from './midway/Midway';
 import { ModelLibrary } from './models/ModelLibrary';
 import { PALETTE } from './models/palette';
+import { NightSide } from './night/NightSide';
 import { accountApi, explain } from './online/account';
 import { Connection, GAME_PATH, type IslandView, type RoomEvents } from './online/Connection';
 import { devKey } from './online/devKey';
@@ -3567,6 +3568,27 @@ async function start(): Promise<void> {
     },
     say: (words) => say(words, HELM_NOTE_SECONDS),
   });
+  /** The pillow at the top of Coral Steps, and the great fish one dreams of on it. */
+  const night = new NightSide({
+    ask: (request) => link.askNight(request),
+    mayRest: () => {
+      if (loop.busy) return false;
+      loop.walk();
+      return true;
+    },
+    dark: (long) => {
+      fade.classList.add('dark');
+      wakesAt = seconds + long;
+    },
+    say: (words, long) => say(words, long),
+    announce: (heading, title, lines) =>
+      banner.announce(heading, title, lines, () => sound.play('page')),
+    play: (effect) => sound.play(effect),
+    fetch: (pack) => models.fetch(pack),
+    me: () => link.id,
+    nameOf: (id) => island?.players.get(id)?.name,
+  });
+  document.body.append(night.top);
   noticePanel.closed = () => {
     questTalk.shut();
     for (const one of folkShown) one.talking = undefined;
@@ -4603,6 +4625,7 @@ async function start(): Promise<void> {
     ...works.uses,
     ...post.uses,
     ...town.uses,
+    ...night.uses,
     {
       // Only the anvil that the lullaby comes to next, and only while the giant stirs.
       label: 'Strike the anvil',
@@ -5342,6 +5365,7 @@ async function start(): Promise<void> {
     bells?.left();
     bossShow?.clear();
     hunts?.clear();
+    night.clear();
     questThings?.clear();
     questUses = [];
     questsDue = true;
@@ -5708,6 +5732,7 @@ async function start(): Promise<void> {
     post: (message) => post.hearPost(message),
     round: (message) => post.hearRound(message),
     town: (message) => town.hear(message),
+    night: (message) => night.hear(message),
     shrine: (message) => {
       shrinePanel.hear(message);
       if (message.type === 'granted') {
@@ -6359,6 +6384,7 @@ async function start(): Promise<void> {
       boss: bossShow,
       /** The great fish that come by: `fishly.connection.changeClock({ hunt: 'yawnshell' })` calls one. */
       hunts,
+      night,
       seaFinds,
       arches,
       playtest,
@@ -7656,12 +7682,20 @@ async function start(): Promise<void> {
       isOut:
         island !== undefined &&
         !inHall &&
-        (inRoom?.room.id === 'choir-nave' || (!below && !holdHere && !bellowsHere)),
+        (inRoom?.room.id === 'choir-nave' ||
+          NightSide.isIn(inRoom?.room.id) ||
+          (!below && !holdHere && !bellowsHere)),
       aboard: crew.aboard !== undefined,
       holding: actionHeld,
       covered: panelOpen,
       top: topBar.bottom + (touch.visible ? (bossShow?.stirs ?? 0) : 0),
       touch: touch.visible,
+      under: night.update(
+        frameNow,
+        player.position,
+        touch.visible ? topBar.bottom + 6 : 12,
+        panelOpen,
+      ),
       hooked: loop.busy
         ? {
             water: loop.habitat,

@@ -560,3 +560,14 @@ export const FISH: readonly FishSpecies[] = [
   ...WAYFARER_FISH,
   ...STRAY_FISH,
 ];
+export {
+  DREAMT,
+  dreamOf,
+  huntOfKind,
+  kindOf,
+  NIGHT,
+  NIGHT_DREAMS,
+  NIGHT_FISH,
+  type NightRules,
+  UNDREAMT,
+} from './unquietNight.ts';

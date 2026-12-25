@@ -226,10 +226,23 @@ export const HUNT_DECOR: readonly Decor[] = [
     price: 0,
     earn: { by: 'hunt', hunt: 'bergback', landings: 7 },
   },
+  {
+    id: 'own-pillow',
+    name: 'A Pillow of Your Own',
+    kind: 'ornament',
+    price: 0,
+    earn: { by: 'hunt', hunt: 'night-watch-2', landings: 1 },
+  },
 ];
 
 export const HUNT_TITLES: readonly Title[] = [
   // For so many different ones, and never for all of them: there will be more.
   { id: 'met-three', name: 'Was There', earn: { by: 'hunts', kinds: 3 } },
   { id: 'met-six', name: 'Always Around', earn: { by: 'hunts', kinds: 6 } },
+  // Both watches of the Unquiet Night (`unquietNight.ts`).
+  {
+    id: 'slept-through',
+    name: 'Slept Through It',
+    earn: { by: 'hunt', hunt: 'night-watch-2', landings: 1 },
+  },
 ];

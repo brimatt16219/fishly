@@ -58,6 +58,7 @@ import {
   type VariantLook,
   WEATHERS,
 } from './types.ts';
+import { NIGHT } from './unquietNight.ts';
 import { checkAltarAndWeek } from './validateAltar.ts';
 import { checkBellows } from './validateBellows.ts';
 import { checkBillAndCases } from './validateBill.ts';
@@ -599,7 +600,10 @@ function checkEarn(entry: Entry, earn: Earn, content: Content): void {
       entry.whole('earn.wins', earn.wins, 1, 100);
       break;
     case 'hunt':
-      if (!content.hunts.hunts.some((hunt) => hunt.id === earn.hunt)) {
+      if (
+        !NIGHT.watches.includes(earn.hunt) &&
+        !content.hunts.hunts.some(({ id }) => id === earn.hunt)
+      ) {
         entry.fail(`earn names the hunt ${show(earn.hunt)}, which does not exist.`);
       }
       entry.whole('earn.landings', earn.landings, 1, 100);

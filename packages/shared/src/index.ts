@@ -626,6 +626,20 @@ export * from './midway.ts';
 export { keepsToLane, type Mist, mistAt, mistKnows, mistsOf, steerOut } from './mist.ts';
 export * from './moths.ts';
 export {
+  differentGreat,
+  isWatch,
+  type NightMessage,
+  type NightPhase,
+  type NightProblem,
+  type NightRequest,
+  nightOrder,
+  nightProblem,
+  readNightRequest,
+  type Sleeper,
+  watchName,
+  watchPay,
+} from './night.ts';
+export {
   cleanNote,
   DEVICES,
   type Device,

@@ -80,6 +80,8 @@ import {
   type Move,
   type NetMessage,
   type NetRequest,
+  type NightMessage,
+  type NightRequest,
   type NoteMessage,
   type PassersMessage,
   type PeopleMessage,
@@ -389,6 +391,7 @@ export interface RoomEvents {
   post(message: PostMessage): void;
   round(message: RoundMessage): void;
   town(message: TownMessage): void;
+  night(message: NightMessage): void;
   /** The spirit bell was rung, or what the room made of the player's asking. */
   bell(message: BellMessage): void;
   /** Something on one of the small places: the shadows of the flats, or the way in and out of the hold. */
@@ -725,6 +728,11 @@ export class Connection implements FishingLink {
     if (this.available) this.room?.send(ROOM.town, request);
   }
 
+  /** Lies down on the pillow at the top of Coral Steps. */
+  askNight(request: NightRequest): void {
+    if (this.available) this.room?.send(ROOM.night, request);
+  }
+
   askWeek(request: WeekRequest): void {
     if (this.available) this.room?.send(ROOM.week, request);
   }
@@ -939,6 +947,7 @@ export class Connection implements FishingLink {
     on(ROOM.post, (message: PostMessage) => this.events.post(message));
     on(ROOM.round, (message: RoundMessage) => this.events.round(message));
     on(ROOM.town, (message: TownMessage) => this.events.town(message));
+    on(ROOM.night, (message: NightMessage) => this.events.night(message));
     on(ROOM.quest, (message: QuestMessage) => this.events.quest(message));
     on(ROOM.chart, (message: ChartMessage) => this.events.chart(message));
     on(ROOM.boat, (message: BoatMessage) => this.events.boat(message));

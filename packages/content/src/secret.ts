@@ -175,6 +175,7 @@ export { MOTH_ODDS } from './secret/moths.ts';
 export { GRAFTED } from './secret/orchard.ts';
 export { ODD_DAY_WAIT } from './secret/quarterholm.ts';
 export { type Plenty, SEA_MARK_ODDS } from './secret/seaMarks.ts';
+export { NIGHT_SECRETS } from './secret/unquietNight.ts';
 export type {
   Behaviour,
   ByTempo,

@@ -95,6 +95,17 @@ export const LOOKS: LookCatalogue = {
       { id: 'trapper', name: 'Trapper hat' },
       { id: 'nightcap', name: 'Nightcap' },
       { id: 'headband', name: 'Headband', showsHair: true },
+      // Longer with each watch of the Unquiet Night.
+      {
+        id: 'longcap',
+        name: 'Long cap',
+        earn: { by: 'hunt', hunt: 'night-watch-1', landings: 1 },
+      },
+      {
+        id: 'longercap',
+        name: 'Longer cap',
+        earn: { by: 'hunt', hunt: 'night-watch-2', landings: 1 },
+      },
       { id: 'flowers', name: 'Flowers', showsHair: true },
       { id: 'lantern', name: 'Lantern hat', earn: { by: 'catches', catches: 100 } },
       {

@@ -219,6 +219,7 @@ describe('a trade in the room', () => {
         { type: 'deliver', week: 0, slot: 0 },
       ],
       town: [{ type: 'sleep', town: 'coral-steps' }],
+      night: [{ type: 'lie' }],
       crews: [
         { type: 'take', crew: 'bailers', job: 'bailers-leaks-1' },
         { type: 'buy', ware: 'crusts', price: 60 },
