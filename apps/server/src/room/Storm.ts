@@ -28,7 +28,6 @@ export interface StormWorld {
   hour(): number;
   weather(): Weather;
   hourSeconds(): number;
-  /** Whether a player owns some gear. */
   /** Whether what they own holds in weather that asks for this gear: better gear does as well. */
   holds(seat: Seat, gear: string): boolean;
   putAshore(seat: Seat, spot: { x: number; z: number }): void;
