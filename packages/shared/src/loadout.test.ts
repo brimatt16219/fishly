@@ -12,6 +12,7 @@ import {
   isEarned,
   loadoutStats,
 } from './loadout.ts';
+import { outlineOf } from './passers.ts';
 import { rollVariant, type VariantConditions } from './variants.ts';
 
 const ROD: RodStats = { lure: 10, luck: 10, control: 5, calm: 5, strength: 15 };
@@ -90,7 +91,7 @@ describe('what a bait draws', () => {
     new Map(catchTable(CONTENT, conditions).map((row) => [row.fish.id, row.chance]));
 
   it('makes the fish that prefer it likelier, at most twice as likely, and the rest less', () => {
-    for (const { id, draw, plain: isPlain } of CONTENT.baits) {
+    for (const { id, draw, kin, plain: isPlain } of CONTENT.baits) {
       if (isPlain) continue;
       for (const habitat of ['harbour', 'shallows', 'rocks']) {
         const plain = chances({ ...cast, habitat });
@@ -98,7 +99,11 @@ describe('what a bait draws', () => {
         expect([...baited.values()].reduce((sum, chance) => sum + chance, 0)).toBeCloseTo(1, 10);
         for (const [fishId, chance] of baited) {
           const before = plain.get(fishId) ?? 0;
-          const likes = CONTENT.secrets[fishId]?.prefers.bait?.includes(id);
+          const species = CONTENT.fish.find((one) => one.id === fishId);
+          // One for a family goes by the shape of a fish.
+          const likes = kin
+            ? species && outlineOf(species) === kin
+            : CONTENT.secrets[fishId]?.prefers.bait?.includes(id);
           if (!draw) expect(chance).toBe(before);
           else if (likes) expect(chance / before).toBeLessThanOrEqual(2);
           else expect(chance).toBeLessThanOrEqual(before);

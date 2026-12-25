@@ -78,7 +78,9 @@ describe("Ysolt's rods", () => {
     ]);
     const most = (stat: 'lure' | 'luck') =>
       RODS.filter(
-        ({ soldIn, id }) =>
+        ({ soldIn, id, level }) =>
+          // The Hundredheat is the last rod of the place.
+          level <= rod('hundredheat-rod').level &&
           soldIn !== 'frostspire-reach' &&
           soldIn !== 'sunken-choir' &&
           soldIn !== 'godsdeep' &&
