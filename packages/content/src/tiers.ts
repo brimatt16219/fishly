@@ -274,6 +274,11 @@ export function tiersOf(content: TierContent): Tiers {
       // By the count alone: whoever asks lives where one begins, or does by the time one has come so far.
       case 'asked':
         return { level: byHours(earn.count * HOURS.asked) };
+      case 'requests':
+        return { level: byHours(earn.count * HOURS.asked) };
+      // Whoever has a dozen has been to every shop on the way.
+      case 'rods':
+        return { level: byHours(earn.rods * 10), steps: 1 };
       case 'boss': {
         const area = content.bosses.find((boss) => boss.id === earn.boss)?.area;
         const hard = earn.unhurt === true || earn.wins > 2;

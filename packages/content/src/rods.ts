@@ -4,6 +4,7 @@ import { CLAMORNE_RODS } from './clamorneGear.ts';
 import { FEN_OPEN, FEN_RODS } from './fenGear.ts';
 import { FROST_RODS } from './frostGear.ts';
 import { GODSDEEP_RODS } from './godsdeepGear.ts';
+import { LATE_RODS } from './lateGear.ts';
 import { ORROWEN_RODS } from './orrowenGear.ts';
 import { BELLOWS_RODS } from './places/bellowsFolk.ts';
 import { EMBER_RODS } from './places/emberQuests.ts';
@@ -346,6 +347,8 @@ export const RODS: readonly Rod[] = [
   },
   // Thawed out in the Ice Larder. For whoever stays out in the cold.
   LONG_THAW,
+  // Between the late places, one job each.
+  ...LATE_RODS,
   // For passing the trials at the reel of the old towns.
   ...TRIAL_RODS,
 ];

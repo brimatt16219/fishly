@@ -28,7 +28,8 @@ export const SUNKEN_CHOIR_SECRETS: Readonly<Record<string, FishSecret>> = {
   'keel-hugger': {
     habitats: ['launching-pool'],
     share: 1.2,
-    prefers: { bait: ['lugworm'] },
+    prefers: { time: ['dusk', 'night'], bait: ['lugworm'] },
+    even: ['time'],
     fight: { behaviours: ['sulker', 'drifter'], tempo: 0.36, stamina: 0.42 },
   },
   'no-hurry-lump': {
@@ -53,7 +54,8 @@ export const SUNKEN_CHOIR_SECRETS: Readonly<Record<string, FishSecret>> = {
   'treble-tetra': {
     habitats: ['treble-pool'],
     share: 1.1,
-    prefers: { bait: ['shore-shrimp'] },
+    prefers: { time: ['dawn', 'day'], bait: ['shore-shrimp'] },
+    even: ['time'],
     fight: { behaviours: ['darter', 'leaper'], tempo: 0.38, stamina: 0.28 },
   },
   'candle-shrimp': {
@@ -96,7 +98,8 @@ export const SUNKEN_CHOIR_SECRETS: Readonly<Record<string, FishSecret>> = {
   'plaster-parrot': {
     habitats: ['drowned-streets'],
     share: 1.2,
-    prefers: { bait: ['peeler-crab'] },
+    prefers: { time: ['day'], bait: ['peeler-crab'] },
+    even: ['time'],
     fight: { behaviours: ['darter', 'circler'], tempo: 0.38, stamina: 0.38 },
   },
   'doorstep-flounder': {

@@ -564,6 +564,12 @@ function checkEarn(entry: Entry, earn: Earn, content: Content): void {
         entry.fail(`earn names ${show(earn.person)}, who asks for no fish.`);
       }
       break;
+    case 'requests':
+      entry.whole('earn.count', earn.count, 1, 1000);
+      break;
+    case 'rods':
+      entry.whole('earn.rods', earn.rods, 2, content.rods.length - 1);
+      break;
     case 'homes':
       entry.whole('earn.count', earn.count, 1, content.homes.houses.length);
       break;
@@ -653,7 +659,12 @@ function checkLoadout(content: Content, problems: string[]): void {
     checkStats(entry, bait.stats, MOST_BAIT_LUCK);
     if (bait.draw !== undefined) {
       entry.range('draw', bait.draw, 1, 100);
-      if (!drawn.has(bait.id)) entry.fail('it has a draw, but no fish prefers it.');
+      if (!drawn.has(bait.id) && !bait.kin) {
+        entry.fail('it has a draw, but no fish prefers it.');
+      }
+    }
+    if (bait.kin && (drawn.has(bait.id) || !bait.draw)) {
+      entry.fail('it draws a family, so it needs a draw and no fish may prefer it by name.');
     }
     if (bait.coats !== undefined) entry.range('coats', bait.coats, 1.01, 2);
     if (bait.coat) {

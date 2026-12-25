@@ -46,7 +46,7 @@ import type { LampRules } from './lampTypes.ts';
 import type { Dye } from './maps/dyes.ts';
 import type { MarketRules } from './marketTypes.ts';
 import type { FruitId } from './orchard.ts';
-import type { HunterRules, PasserOdds, PasserRules } from './passerTypes.ts';
+import type { HunterRules, OutlineId, PasserOdds, PasserRules } from './passerTypes.ts';
 import type { CaseRules, PersuadeRound, Persuasion } from './persuadeTypes.ts';
 import type { PetRules } from './petTypes.ts';
 import type { JobRules, PostRules, RoundRules, Town } from './postTypes.ts';
@@ -560,7 +560,9 @@ export interface Bait {
   /** An hour that fish believe it is while it is on the hook (`GearGives.lends`). */
   lends?: { time?: TimeOfDay; weather?: Weather };
   /** What gear gives besides its stats, of which a bait has only these. */
-  gives?: Pick<GearGives, 'xp' | 'heavier' | 'giants'>;
+  gives?: Pick<GearGives, 'xp' | 'heavier' | 'giants' | 'outOfHours'>;
+  /** With `draw`: it draws every fish of this outline, in every water, and no fish has it for a favourite. */
+  kin?: Exclude<OutlineId, 'great' | 'skim'>;
   /** Percent likelier that a Common fish bites, beside all others. */
   plain?: number;
   /** It does nothing to a catch but make a scene of it (`oddBaits.ts`). */
@@ -596,6 +598,10 @@ export type Earn =
   | { by: 'quest'; quest: string }
   /** So many fish brought to somebody who asks for them (`REQUESTS`). */
   | { by: 'asked'; person: string; count: number }
+  /** So many fish brought to all of those people together. */
+  | { by: 'requests'; count: number }
+  /** So many rods owned, the first among them. */
+  | { by: 'rods'; rods: number }
   /** From a guild: bought from the clerk, a gift or a trophy. `thing` is its own id. Nothing gives it by itself. */
   | { by: 'guild'; thing: string }
   /** Comes only with a letter from the maker of the game (`pnpm post`). `thing` is its own id. */

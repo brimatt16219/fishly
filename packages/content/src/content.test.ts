@@ -116,14 +116,15 @@ describe('the shipped data', () => {
   ])(
     'has three rods at %s that each lead in one thing and lag in another',
     (area, dearest, before) => {
-      const special = RODS.filter((rod) => rod.path === 'sidegrade' && rod.soldIn === area);
-      expect(special).toHaveLength(3);
       // All that were sold before it, and its shop's own but the last on the main path,
       // which is dearer and asks for half the page.
       const known = RODS.slice(
         0,
         RODS.findIndex((rod) => rod.id === dearest),
       );
+      // What came to the shop later than the three is of `lateGear.ts`.
+      const special = known.filter((rod) => rod.path === 'sidegrade' && rod.soldIn === area);
+      expect(special).toHaveLength(3);
       for (const rod of special) {
         const stats = ['lure', 'luck', 'control', 'calm', 'strength'] as const;
         const leads = (stat: (typeof stats)[number]) =>
@@ -798,7 +799,8 @@ describe('bad data is refused in plain words', () => {
       content.levels.cap = 250;
     });
     // The last titles and whatever else is for the last levels complain too.
-    expect(problems.filter((problem) => !problem.startsWith('Title '))).toEqual([
+    const late = /^(Title|Rod|Bait|Levels: unlocks)/;
+    expect(problems.filter((problem) => !late.test(problem))).toEqual([
       'Area "godsdeep": levels.to is 300 but must be a whole number from 1 to 250.',
       'Catch rules: wait.least (30 s) must not be above wait.most (20 s).',
       'Levels: cap is 250 but the last area ends at level 300.',

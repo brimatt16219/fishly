@@ -734,6 +734,195 @@ export const ROD_AURAS: Readonly<Record<string, GearAura>> = {
     ],
     throws: { shapes: ['wisp', 'star'], inks: [[0xffc060, WHITE]] },
   },
+  // ------------------------------------------------ between the late places
+  'same-old-stick-rod': {
+    power: 1,
+    layers: [
+      {
+        motion: 'fall',
+        shapes: ['petal'],
+        inks: [[0xf7aebf, WHITE]],
+        count: 3,
+        from: 0.55,
+        to: 1,
+        reach: 16,
+        sway: 4,
+        seconds: 3.6,
+      },
+    ],
+    throws: { shapes: ['petal', 'bud'], inks: [[0xf7aebf, WHITE]] },
+  },
+  'pinhook-rod': {
+    power: 1,
+    layers: [
+      {
+        motion: 'flash',
+        shapes: ['dot', 'plus', 'dot'],
+        inks: [[0xcfdcf6, WHITE]],
+        count: 3,
+        from: 0.7,
+        to: 1,
+        reach: 5,
+        seconds: 0.9,
+      },
+    ],
+    throws: { shapes: ['dot', 'plus'], inks: [[0xcfdcf6, WHITE]] },
+  },
+  'magpie-shelf-rod': {
+    power: 1,
+    layers: [
+      {
+        motion: 'ring',
+        shapes: ['coin', 'star', 'pane'],
+        mixed: true,
+        inks: [
+          [0xffd84a, WHITE],
+          [0x8fc4de, WHITE],
+          [0xe0555c, WHITE],
+        ],
+        count: 3,
+        from: 0.62,
+        to: 0.62,
+        reach: 10,
+        tilt: 0.4,
+        seconds: 4,
+      },
+    ],
+    throws: { shapes: ['coin', 'star'], inks: [[0xffd84a, WHITE]] },
+  },
+  'errand-pole-rod': {
+    power: 1,
+    layers: [
+      {
+        motion: 'run',
+        shapes: ['letter'],
+        inks: [[0xf4ead0, 0xe0555c]],
+        count: 2,
+        from: 0.2,
+        to: 1,
+        reach: 6,
+        sway: 2,
+        seconds: 2.6,
+      },
+    ],
+    throws: { shapes: ['letter', 'plus'], inks: [[0xf4ead0, 0xe0555c]] },
+  },
+  'good-company-rod': {
+    power: 2,
+    layers: [
+      {
+        motion: 'ring',
+        shapes: ['ember', 'dot'],
+        mixed: true,
+        inks: [
+          [0x8fe3cf, WHITE],
+          [0xffb0c8, WHITE],
+          [0xffd84a, WHITE],
+          [0xb494f4, WHITE],
+        ],
+        count: 4,
+        from: 0.5,
+        to: 0.5,
+        reach: 11,
+        tilt: 0.5,
+        seconds: 5,
+      },
+    ],
+    throws: {
+      shapes: ['ember', 'dot'],
+      inks: [
+        [0x8fe3cf, WHITE],
+        [0xffb0c8, WHITE],
+        [0xffd84a, WHITE],
+        [0xb494f4, WHITE],
+      ],
+    },
+  },
+  'two-waters-rod': {
+    power: 2,
+    layers: [
+      {
+        motion: 'wind',
+        shapes: ['drop', 'smallBubble'],
+        mixed: true,
+        inks: [
+          [0x8fe3cf, WHITE],
+          [0xf08a3c, 0xffe9c4],
+        ],
+        count: 4,
+        from: 0.3,
+        to: 1,
+        reach: 8,
+        turns: 2,
+        seconds: 3,
+      },
+    ],
+    throws: {
+      shapes: ['drop', 'smallBubble'],
+      inks: [
+        [0x8fe3cf, WHITE],
+        [0xf08a3c, 0xffe9c4],
+      ],
+    },
+  },
+  'whole-chord-rod': {
+    power: 2,
+    layers: [
+      {
+        motion: 'rise',
+        shapes: ['note', 'notes', 'dot'],
+        inks: [
+          [0xffe49c, WHITE],
+          [0xb494f4, WHITE],
+        ],
+        count: 4,
+        from: 0.4,
+        to: 1,
+        reach: 18,
+        sway: 3,
+        seconds: 2.8,
+      },
+    ],
+    throws: { shapes: ['note', 'notes'], inks: [[0xffe49c, WHITE]] },
+  },
+  'any-old-rod': {
+    power: 2,
+    layers: [
+      {
+        motion: 'wind',
+        shapes: ['wisp', 'dot'],
+        inks: [
+          [0xf4ead0, WHITE],
+          [0x8fe3cf, WHITE],
+          [0xb494f4, WHITE],
+        ],
+        mixed: true,
+        count: 5,
+        from: 0.2,
+        to: 1,
+        reach: 9,
+        turns: 3,
+        seconds: 4,
+      },
+    ],
+    throws: { shapes: ['wisp', 'star'], inks: [[0xf4ead0, WHITE]] },
+  },
+  'bare-hook-rod': {
+    power: 3,
+    layers: [
+      {
+        motion: 'flash',
+        shapes: ['plus', 'bigStar', 'plus'],
+        inks: [[WHITE, 0xffd84a]],
+        count: 3,
+        from: 0.3,
+        to: 1,
+        reach: 4,
+        seconds: 1.4,
+      },
+    ],
+    throws: { shapes: ['bigStar', 'star', 'plus'], inks: [[WHITE, 0xffd84a]] },
+  },
   // Snow of the deep, and warm dust out of a box.
   'not-today-rod': {
     power: 2,

@@ -141,6 +141,22 @@ export interface GearGives {
   chill?: { seconds: number; most: number; each: StatChange };
   /** It eats fish that wear a coat, and grows with so many `meals` of them: all that it has come to counts. */
   grows?: { coat: string; steps: readonly { meals: number; name: string; gives: GearGives }[] };
+  /** Times as many Tiny ones. */
+  tinies?: number;
+  /** Fish that somebody has asked its player for are so many times as likely, beside the others of their rarity. */
+  asked?: number;
+  /** For each other angler within `radius` metres, up to `most`, bites come so much sooner for everybody there. */
+  company?: { each: number; most: number; radius: number };
+  /** The chance that what bites is of the nearest other water of the same place, within so many metres. */
+  waters?: { chance: number; metres: number };
+  /** Each clean catch adds a voice. With `every` of them the next fish wears the coat, if it has none. */
+  chord?: { every: number; coat: string };
+  /** A ring for each of these areas with so much of its page in the book: `each` once more, and so many times the Strength. */
+  rings?: { areas: readonly AreaId[]; share: number; each: StatChange; strength: number };
+  /** It does what any one other rod of its player's does, in place of a gift of its own (`borrows` in packages/shared). */
+  borrows?: true;
+  /** A clean catch counts so many times towards the mastery of its species. */
+  mastery?: number;
   /** Fed so many plain `fish` it is full, and the next catch comes `heavier`. Then it is empty again. */
   cup?: { fish: number; heavier: number };
   /**
@@ -170,7 +186,7 @@ export interface RodKept {
   falls: number;
   /** Fish it has eaten. For one that is a cup, since it was last empty. */
   meals: number;
-  /** Clean catches since the helper last came, or since it last left something in the water. */
+  /** Clean catches since the helper last came, or since it last left something in the water; or the voices of a chord. */
   turns: number;
   /** The last kinds of fish landed on it, none of them twice, by id. Only for one that sprouts. */
   kinds?: readonly string[];
