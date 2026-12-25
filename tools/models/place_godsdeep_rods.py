@@ -26,17 +26,17 @@ def dead_weight(m, v):
 
 @rod("wick-rod")
 def wick(m, v):
-    """A candle in a dish, near the end of a plain stick, with wax down one side and a flame that leans back."""
+    """Two long tapers on one plain stick, one burnt lower than the other, and the wax of many nights hanging from it."""
     shaft(m, 0.06, 0.045, ["boxWoodDark", "boxWood"], pieces=6, sides=5)
-    plate(m, [(0.98, 0.03), (1.5, 0.03), (1.58, 0.13), (0.9, 0.13)], "brass", 0.2)
-    plate(m, [(1.1, 0.12), (1.36, 0.12), (1.36, 0.36), (1.1, 0.4)], "paintWhite", 0.2)
-    plate(m, [(1.32, 0.12), (1.42, 0.12), (1.38, 0.28)], "canvas", 0.16)
-    plate(m, [(1.14, 0.38), (1.3, 0.38), (1.26, 0.46), (1.12, 0.5)], "emberGold", 0.14).use("flame")
-    plate(m, [(1.18, 0.37), (1.26, 0.37), (1.2, 0.44)], "lampPaper", 0.17).use("flame")
-    # The handle of the dish, which is where a finger goes.
-    crescent(m, 0.8, 0.12, 0.1, "brass", 0.1, 0.45, 150, 7, 180)
+    for z, high in ((0.84, 0.24), (1.4, 0.36)):
+        plate(m, [(z - 0.1, 0.03), (z + 0.1, 0.03), (z + 0.13, 0.08), (z - 0.13, 0.08)], "brass", 0.2)
+        plate(m, [(z - 0.055, 0.07), (z + 0.055, 0.07), (z + 0.045, high), (z - 0.045, high)], "paintWhite", 0.12)
+        plate(m, [(z - 0.045, high), (z + 0.04, high), (z - 0.05, high + 0.12)], "emberGold", 0.1).use("flame")
+    # Wax, in icicles, longest under the one that burns fastest.
+    for z, long in ((0.72, 0.16), (0.84, 0.34), (0.96, 0.22), (1.3, 0.14), (1.42, 0.26), (1.54, 0.12)):
+        plate(m, [(z - 0.045, -0.03), (z + 0.045, -0.03), (z, -0.04 - long)], ("paintWhite", "canvas")[long < 0.2], 0.08)
     # A moth, that has been told.
-    plate(m, [(1.56, 0.3), (1.7, 0.42), (1.68, 0.26)], "mothDusk", 0.08)
+    plate(m, [(1.08, 0.3), (1.22, 0.42), (1.2, 0.26)], "mothDusk", 0.08)
     ring_on(m, 0.44, "brass", 0.085, 0.05)
     grip(m, "inkIndigo", 0.055)
     reel(m, "brass", "boxWood")
@@ -68,7 +68,7 @@ def night_light(m, v):
     shaft(m, 0.08, 0.05, ["blanketBlueDark", "blanketBlue", "blanketBlueDark"], pieces=7, sides=6)
     mid = 1.16
     # The shade, pleated, and what shines from under it, upwards and downwards.
-    plate(m, [(mid - 0.38, 0.12), (mid + 0.38, 0.12), (mid + 0.2, 0.44), (mid - 0.2, 0.44)], "spongeGlow", 0.24).use("flame")
+    plate(m, [(mid - 0.38, 0.12), (mid + 0.38, 0.12), (mid + 0.24, 0.45), (mid - 0.24, 0.45)], "spongeGlow", 0.24).use("flame")
     for k in range(3):
         z = mid - 0.24 + k * 0.24
         plate(m, [(z - 0.025, 0.12), (z + 0.025, 0.12), (mid + (z - mid) * 0.55 + 0.02, 0.44), (mid + (z - mid) * 0.55 - 0.02, 0.44)], "emberGold", 0.27)
@@ -76,10 +76,10 @@ def night_light(m, v):
     plate(m, [(mid - 0.21, 0.42), (mid + 0.21, 0.42), (mid + 0.21, 0.48), (mid - 0.21, 0.48)], "pillowWhite", 0.26)
     m.ball(0.1, 1).at(0, 0.0, mid).paint("lampPaper").use("flame")
     # The moon hangs below, and a star on each side of it.
-    crescent(m, mid, -0.28, 0.17, "choirGoldPale", 0.12, 0.42, 120, 7, 200)
-    star(m, mid - 0.36, -0.2, 5, 0.1, 0.045, "paintWhite", 0.1)
-    star(m, mid + 0.36, -0.22, 5, 0.1, 0.045, "paintWhite", 0.1)
-    for z in (mid - 0.36, mid, mid + 0.36):
+    crescent(m, mid, -0.31, 0.16, "choirGoldPale", 0.12, 0.42, 120, 7, 200)
+    star(m, mid - 0.44, -0.2, 5, 0.1, 0.045, "paintWhite", 0.1)
+    star(m, mid + 0.44, -0.3, 5, 0.1, 0.045, "paintWhite", 0.1)
+    for z in (mid - 0.44, mid, mid + 0.44):
         stick(m, (z, -0.02), (z, -0.14), "brass", 0.04)
     # Along the way to it, buttons of brass, as on a quilt.
     for z in (0.42, 0.6):

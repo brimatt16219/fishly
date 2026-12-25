@@ -34,6 +34,7 @@ import {
   type GearEffect,
   GIVEN_UP,
   GLASS_POOL,
+  GODSDEEP,
   GOOD_NIGHTS,
   GUIDE,
   GUILDS,
@@ -286,6 +287,9 @@ import { catchLines, catchStamp, standingLine } from './fishing/format';
 import { RodDesk } from './fishing/RodDesk';
 import { FrostShow } from './frostspire/FrostShow';
 import { REACH_WATER, reachPlace } from './frostspire/look';
+import { DeepCast } from './godsdeep/DeepCast';
+import { DeepShow } from './godsdeep/DeepShow';
+import { DEEP_WATER, deepPlace } from './godsdeep/look';
 import { Statues } from './guild/Statues';
 import { decorModel } from './hall/decorModel';
 import { GrottoScene } from './hall/GrottoScene';
@@ -1282,6 +1286,7 @@ async function start(): Promise<void> {
           wave: !bossShow?.ray.awake && isDry(STORM, sky.hour, WORLD_RULES.dayLengthSeconds / 24),
           rods: ownRods(),
           songs: songWays(CHOIR, sky.hour),
+          fought: bossShow?.records.map(({ boss }) => boss) ?? [],
         }),
         word: { ask: () => market?.ask() === true, said: () => market?.said() },
         past: () => pastRooms?.isPast === true,
@@ -1458,6 +1463,15 @@ async function start(): Promise<void> {
       })
     : undefined;
   if (city) isles?.group.add(city.group);
+  /** The Ink under the Godsdeep, and the line that is let down there. */
+  const ink = world
+    ? new DeepShow(GODSDEEP, models, sparks, {
+        say: (words, lasts) => say(words, lasts),
+        playAt: (effect, x, z) => sound.playAt(effect, x, z),
+      })
+    : undefined;
+  if (ink) isles?.group.add(ink.group);
+  const deepCast = world ? new DeepCast(GODSDEEP) : undefined;
   /** The copper forks round the ring, and the great jar in the harbour. */
   const jar = world
     ? new JarShow(JAR, STORM.points, models, sparks, {
@@ -5826,12 +5840,19 @@ async function start(): Promise<void> {
   /** Whether the player's next line goes up on a kite. */
   const flies = (): boolean =>
     !crew.aboard && kite?.fliesFrom(player.position.x, player.position.z) === true;
+  /** The edge that the player's next line is let down over. */
+  const sinksAt = () =>
+    crew.aboard ? undefined : deepCast?.at(player.position.x, player.position.z);
+  let deepMark = 0;
+  let deepTips = 0;
   /** Where a cast of this charge would land. */
   const landingFor = (charge: number): { x: number; z: number } => {
     const { x, z } = player.position;
     if (kite && flies()) return kite.spot(x, z, facing);
     const hole = crew.aboard ? undefined : frost?.lands(x, z, facing);
     if (hole) return { x: hole.x, z: hole.z };
+    const edge = sinksAt();
+    if (edge) return { x: edge.x, z: edge.z };
     return castLanding(
       player.position.x,
       player.position.z,
@@ -6081,12 +6102,25 @@ async function start(): Promise<void> {
         const spot = landingFor(charge);
         return isOpenWater(spot.x, spot.z);
       },
-      chargeOf: (held) => (flies() ? kite?.out(held) : undefined),
+      chargeOf: (held) => {
+        if (flies()) return kite?.out(held);
+        const edge = sinksAt();
+        return edge && deepCast?.out(edge.lip, held);
+      },
       hookOf: () => RODS.find(({ id }) => id === loop.rodId)?.gives?.hook ?? 1,
       wouldBurn: (charge) => wouldBurn(charge) ?? refusedThere(charge) ?? covered(charge),
       windUp: () => {
         hideCard();
         character.startCast(true);
+        const edge = sinksAt();
+        if (edge) {
+          // Towards the edge, whichever way they stand.
+          facing = Math.atan2(edge.x - player.position.x, edge.z - player.position.z);
+          player.rotation.y = facing;
+          deepMark = 0;
+          sound.play('lineSinks');
+          if (deepTips++ < 3) say('Let go when the line is as deep as you want it.', 4);
+        }
         if (!kite || !flies()) return;
         // Out over the cloud, whichever way they stand.
         const { x, z } = player.position;
@@ -6840,7 +6874,13 @@ async function start(): Promise<void> {
     } else {
       hud.hideHookNow();
     }
-    if (loop.stage === 'charging' && kite && flies()) {
+    const edgeHere = loop.stage === 'charging' ? sinksAt() : undefined;
+    if (edgeHere && deepCast) {
+      const gauge = deepCast.gauge(edgeHere.lip, loop.charge);
+      if (gauge.mark !== deepMark) sound.play('markPasses', { size: 1 + gauge.mark * 0.35 });
+      deepMark = gauge.mark;
+      hud.showDeep(gauge);
+    } else if (loop.stage === 'charging' && kite && flies()) {
       const out = loop.charge;
       hud.showKite(out, kite.band(out), KITE_BANDS);
       character.rodTip(rodTip);
@@ -7318,6 +7358,7 @@ async function start(): Promise<void> {
       ? undefined
       : crownPlace(sky.hour, hereX, hereZ, bossShow?.ray.stills);
     const choirAt = inHall ? undefined : choirPlace(sky.hour, hereX, hereZ);
+    const soundPlace = inHall ? undefined : deepPlace(sky.hour, hereX, hereZ);
     const lashPlace = inHall
       ? undefined
       : lashingsPlace(sky.hour, player.position.x, player.position.z);
@@ -7329,6 +7370,7 @@ async function start(): Promise<void> {
         leafPlace ??
         stormPlace ??
         choirAt ??
+        soundPlace ??
         lashPlace ??
         nearPlace ??
         fenPlace);
@@ -7344,11 +7386,13 @@ async function start(): Promise<void> {
               ? stormPlace.water
               : choirAt && !below
                 ? CHOIR_WATER
-                : lashPlace && !below
-                  ? LASHINGS_WATER
-                  : nearPlace && !below
-                    ? nearPlace.water
-                    : FEN_WATER,
+                : soundPlace && !below
+                  ? DEEP_WATER
+                  : lashPlace && !below
+                    ? LASHINGS_WATER
+                    : nearPlace && !below
+                      ? nearPlace.water
+                      : FEN_WATER,
       sky.place?.share ?? 0,
     );
     const [green] = FEN_WATER.pools;
@@ -7426,6 +7470,20 @@ async function start(): Promise<void> {
       hour: sky.hour,
       player: player.position,
       room: inRoom && inRoom.inside.of === CHOIR.place ? inRoom.room.id : undefined,
+    });
+    ink?.update({
+      seconds,
+      delta,
+      hour: sky.hour,
+      room: inRoom && inRoom.inside.of === GODSDEEP.place ? inRoom.room.id : undefined,
+      player: { ...player.position, facing },
+      others: others.all.flatMap(({ at: { x, y, z }, facing: way }) =>
+        inRoom && insides?.at({ x, z }) === inRoom ? [{ x, y, z, facing: way }] : [],
+      ),
+      bobber:
+        line.state === 'floating'
+          ? { x: line.bobberPosition.x, z: line.bobberPosition.z }
+          : undefined,
     });
     whirls.update({ delta, player: player.position, aboard: crew.aboard?.ownerId });
     storm?.update({
@@ -8317,8 +8375,8 @@ async function start(): Promise<void> {
     if (hold?.group.visible) {
       lightNearest({ ...lamps, spots: hold.spots }, rig.focus.x, rig.focus.z);
     }
-    // So are those of the Cuttings.
-    const byHand = caves?.carriesLight ? caves.lamps : [];
+    // So are those of the Cuttings, and of the Ink.
+    const byHand = caves?.carriesLight ? caves.lamps : (ink?.lamps ?? []);
     const [ownLamp] = byHand;
     if (ownLamp) {
       lightNearest({ ...lamps, spots: [...byHand, ...lamps.spots] }, ownLamp.x, ownLamp.z);

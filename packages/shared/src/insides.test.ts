@@ -39,7 +39,7 @@ const LANDINGS: Readonly<Record<string, { x: number; z: number }>> = {
   lashings: { x: -676.6, z: 347.4 },
   'stormcrown-isles': { x: 1020, z: 335.6 },
   'sunken-choir': { x: -230, z: 805 },
-  godsdeep: { x: -985 + 22, z: 130 + 12 },
+  godsdeep: { x: -985 + 4, z: 130 + 23 },
 };
 const nothing: Done = { records: [], places: [] };
 const everything: Done = {

@@ -282,7 +282,7 @@ def hut(m, v):
     m.box(5.3, 0.12, 0.2).at(0, 2.26, 1.78).paint("paintWhite")
     m.box(0.36, 1.2, 0.36).tilt(z=-10).at(1.6, 2.7, -0.3).paint("iron")
     m.box(0.52, 0.12, 0.52).tilt(z=-10).at(1.8, 3.86, -0.3).paint("iron")
-    m.light(0.8, 1.3, 2.4)
+    m.light(0.8, 1.3, 1.8)
     m.stands(4.6, 3.0)
 
 

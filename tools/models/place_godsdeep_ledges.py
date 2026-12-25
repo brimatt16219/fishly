@@ -220,14 +220,14 @@ def sponge(m, v):
             m.lathe([(0.65, y), (0.65, y + 0.12)], 8).paint("deepEdge")
         m.lathe([(0.66, 2.24), (0.5, 2.44)], 8).paint("paintWhite")
         m.lathe([(0.42, 2.3), (0.42, 2.48)], 8).paint("spongeGlow").use("flame")
-        m.light(0, 2.7, 0)
+        m.light(0, 2.4, 0)
         m.stands(1.1)
     elif v == 1:
         for i, (x, z, tall) in enumerate(((-0.4, 0.1, 1.5), (0.1, -0.3, 2.2), (0.46, 0.2, 1.1), (0.0, 0.42, 0.8))):
             m.lathe([(0.16, 0.2), (0.3, tall)], 7).at(x, 0, z).paint(("spongeGlass", "lampSky")[i % 2])
             m.lathe([(0.22, 0), (0.22, 0.1)], 7).at(x, tall - 0.04, z).paint("spongeGlow").use("flame")
             m.lathe([(0.32, 0), (0.32, 0.1)], 7).at(x, tall * 0.6, z).paint("deepEdge")
-        m.light(0.1, 2.4, 0)
+        m.light(0.1, 2.2, 0)
         m.stands(1.3)
     else:
         for k in range(5):
@@ -275,7 +275,7 @@ def skull(m, v):
     m.box(5.0, 0.24, 0.6).tilt(z=-12).at(-0.2, 2.5, 0).paint("ivoryLight")
     for i in range(5):
         m.box(0.24, 0.5, 0.24).at(-3.0 + i * 1.1, 0, 2.6).paint(("coralRed", "coralPink")[i % 2])
-    m.light(-1.4, 1.6, 3.0)
+    m.light(-1.4, 1.6, 2.6)
     m.stands(8.6, 4.4, 1.0, 0)
 
 
@@ -295,7 +295,7 @@ def spine(m, v):
 def rib(m, v):
     """A rib that stands up out of the floor and leans over the water: two of them make an arch."""
     way = (1, -1)[v]
-    points = [(0, -0.2, 0.62), (-0.5, 2.0, 0.58), (-0.2, 4.2, 0.52), (1.4, 6.2, 0.44), (4.0, 7.6, 0.34), (6.6, 8.0, 0.2)]
+    points = [(0, 0.05, 0.62), (-0.5, 2.0, 0.58), (-0.2, 4.2, 0.52), (1.4, 6.2, 0.44), (4.0, 7.6, 0.34), (6.6, 8.0, 0.2)]
     for k, ((x0, y0, r0), (x1, y1, r1)) in enumerate(zip(points, points[1:])):
         long = math.hypot(x1 - x0, y1 - y0)
         nx, ny = -(y1 - y0) / long, (x1 - x0) / long
@@ -325,7 +325,7 @@ def guest(m, v):
     elif v == 1:
         for k in range(6):
             r = 0.5 + 0.16 * math.sin(k / 5 * math.pi)
-            m.lathe([(r, 0.16), (r * 1.06, 0.4), (r * 0.6, 0.86)], 8).at(0, 0, -0.9 + k * 0.32).paint(("wallPink", "porcelainShade")[k % 2])
+            m.lathe([(r * 0.8, 0.0), (r * 1.06, 0.4), (r * 0.6, 0.86)], 8).at(0, 0, -0.9 + k * 0.32).paint(("wallPink", "porcelainShade")[k % 2])
         for s in (-1, 1):
             for k in range(5):
                 m.box(0.4, 0.08, 0.1).tilt(z=s * 24).at(s * 0.62, 0.14, -0.8 + k * 0.34).paint("porcelainShade")
@@ -409,11 +409,11 @@ def face(m, v):
         lump(m, -2.6, 0.0, 2.6, 1.3, 0.8, 2.0, 0.4, "giantSkinLight")
         # Lit from below, by what he fishes for.
         m.box(9.4, 0.18, 0.3).at(0, 0.02, 1.0).paint("spongeGlow").use("flame")
-        m.light(0, 1.4, 3.4)
+        m.light(0, 1.4, 3.2)
         m.stands(10.8, 5.0, 0, -0.4)
         return
     s = (-1, 1)[v - 1]
-    lump(m, -5.4, 0.2, 5.4, 8.6, -3.4, 0.6, 1.4, "giantSkin")
+    lump(m, -5.4, 0, 5.4, 8.6, -3.4, 0.6, 1.4, "giantSkin")
     m.ball(2.5, 2).scale(1, 0.72, 0.5).at(-s * 1.4, 0.8, 0.6).paint("giantSkinLight")
     m.ball(1.4, 1).scale(1, 0.6, 0.3).at(-s * 1.0, 1.6, 1.8).paint("blush")
     # The lid, its lashes, and a brow like a hedge.
@@ -562,12 +562,19 @@ def bobber(m, v):
         m.lathe([(1.6, 1.6), (1.3, 2.5), (0.3, 3.2)], 10).paint(top)
         m.lathe([(1.66, 1.5), (1.66, 1.74)], 10).paint("clothNavy")
         m.cylinder(0.14, 1.6, 6).at(0, 3.1, 0).paint("woodPale")
-    one.tilt(x=62).at(0, 1.5, -1.4)
+    one.tilt(x=62).at(0, 0.82, -1.4)
     m.stands(3.2, 3.6, 0, 0.2)
 
 
 @thing("deep-lure", 2)
 def lure(m, v):
+    with m.group() as one:
+        _bait(m, v)
+    one.at(0, (-0.19, -0.125)[v], 0)
+    m.stands(3.2, 1.6)
+
+
+def _bait(m, v):
     """Something that would very much like to be bitten: a spoon with eyes, and a fly with too many feathers."""
     if v == 0:
         m.loft([[(-1.8, 0.3, 0)] * 4, [(-0.8, 0.2, -0.8), (-0.8, 0.2, 0.8), (-0.8, 0.7, 0.6), (-0.8, 0.7, -0.6)], [(0.9, 0.2, -0.9), (0.9, 0.2, 0.9), (0.9, 0.8, 0.7), (0.9, 0.8, -0.7)], [(2.0, 0.4, -0.2), (2.0, 0.4, 0.2), (2.0, 0.6, 0.2), (2.0, 0.6, -0.2)]]).paint("choirGoldPale")
@@ -585,7 +592,6 @@ def lure(m, v):
         for k in range(3):
             m.lathe([(0.54, 0), (0.54, 0.1)], 8).tilt(z=78).at(0.4 - k * 0.4, 0.62, 0).paint("brass")
         m.box(1.4, 0.14, 0.14).at(1.2, 0.3, 0).paint("fishSilver")
-    m.stands(3.2, 1.6)
 
 
 @thing("deep-spool")
@@ -680,7 +686,7 @@ def _single(kind):
         big.scale(1.5)
         # The little shine that they have down there.
         m.lathe([(0.66, 0), (0.66, 0.02)], 9).paint("spongeGlow").use("flame")
-        m.light(0, 0.6, 0.3)
+        m.light(0, 0.4, 0.3)
         m.stands()
 
     return one
