@@ -59,6 +59,23 @@ export const BOSS_EFFECTS = [
   'rayTurns',
   'rayFlies',
   'raySinks',
+  // Clamorne's own: a bell with a body in it, four voices, old rope and stone.
+  'crabCalled',
+  'crabRises',
+  'crabWater',
+  'crabLoose',
+  'crabGathers',
+  'crabTolls',
+  'crabRattles',
+  'crabStone',
+  'crabTied',
+  'crabSings1',
+  'crabSings2',
+  'crabSings3',
+  'crabSings4',
+  'crabJumps',
+  'crabHome',
+  'crabSighs',
 ] as const;
 export type BossEffect = (typeof BOSS_EFFECTS)[number];
 
@@ -178,6 +195,50 @@ export function bossRecipes(tone: Tone, hiss: Hiss): Record<BossEffect, Recipe> 
     return when + 0.58 + long;
   };
 
+  /** A great bell: its hum an octave under what one hears, the third that makes it sad, and a knock of iron. */
+  const toll = (
+    kit: Kit,
+    out: AudioNode,
+    when: number,
+    pitch: number,
+    peak: number,
+    long: number,
+  ): number => {
+    for (const [up, share, lasts] of [
+      [0.5, 0.5, 1],
+      [1, 0.6, 0.8],
+      [1.19, 0.4, 0.6],
+      [1.5, 0.26, 0.45],
+      [2, 0.34, 0.4],
+      [2.74, 0.16, 0.25],
+      [4.1, 0.08, 0.12],
+    ] as const) {
+      const decay = long * lasts;
+      tone(kit, out, when, { from: pitch * up, peak: peak * share, attack: 0.004, decay });
+    }
+    hiss(kit, out, when, { filter: 'bandpass', from: 1900, q: 1.5, peak: peak * 0.4, decay: 0.05 });
+    return when + long;
+  };
+  /** Six legs over stone. */
+  const steps = (kit: Kit, out: AudioNode, when: number, count: number): number => {
+    for (let i = 0; i < count; i++) {
+      const after = when + i * 0.21 + (i % 2) * 0.05;
+      tone(kit, out, after, { from: 118 - (i % 3) * 14, to: 52, peak: 0.24, decay: 0.12 });
+    }
+    return when + count * 0.21;
+  };
+  /** A voice under a bell: so many strokes of one note, each with a breath of a vowel. */
+  const sung = (kit: Kit, out: AudioNode, when: number, pitch: number, count: number): number => {
+    let end = when;
+    for (let i = 0; i < count; i++) {
+      const after = when + i * 0.3;
+      tone(kit, out, after, { from: pitch * 2, peak: 0.07, attack: 0.03, decay: 0.3 });
+      tone(kit, out, after, { from: pitch * 3, peak: 0.03, attack: 0.03, decay: 0.2 });
+      end = tone(kit, out, after, { from: pitch, peak: 0.24, attack: 0.02, decay: 0.42 });
+    }
+    return end;
+  };
+
   return {
     // The storm stops as if a door had been shut, and something sings under the sea.
     rayCalled: (kit, out, when) => {
@@ -247,6 +308,76 @@ export function bossRecipes(tone: Tone, hiss: Hiss): Record<BossEffect, Recipe> 
     raySinks: (kit, out, when) => {
       water(kit, out, when + 1, 0.6, 2.2);
       return song(kit, out, when, 74, 2.8);
+    },
+
+    // One stroke, far below, and then nobody sings any more.
+    crabCalled: (kit, out, when) => {
+      steps(kit, out, when + 1.6, 5);
+      return toll(kit, out, when, 98, 0.32, 3.4);
+    },
+    crabRises: (kit, out, when) => {
+      steps(kit, out, when, 7);
+      return toll(kit, out, when + 1.6, 82.4, 0.36, 3);
+    },
+    crabWater: (kit, out, when) => {
+      water(kit, out, when + 0.15, 0.6, 2.2);
+      return toll(kit, out, when, 73.4, 0.4, 3.2);
+    },
+    crabLoose: (kit, out, when) => {
+      const line = { wave: 'triangle', from: 560, to: 90, glide: 0.2 } as const;
+      tone(kit, out, when, { ...line, peak: 0.2, decay: 0.24 });
+      return water(kit, out, when + 0.1, 0.45, 1.6);
+    },
+    // It draws in its legs: the metal hums before it is struck.
+    crabGathers: (kit, out, when) => {
+      const hums = { from: 92, to: 98, glide: 2, attack: 1.9, decay: 0.3 };
+      tone(kit, out, when, { ...hums, peak: 0.2 });
+      tone(kit, out, when, { ...hums, from: 235, to: 262, peak: 0.08 });
+      return when + 2.3;
+    },
+    crabTolls: (kit, out, when) => toll(kit, out, when, 98, 0.44, 2.4),
+    crabRattles: (kit, out, when) => {
+      let end = when;
+      for (let i = 0; i < 6; i++) {
+        const knock = { filter: 'bandpass', from: 700 - i * 40, q: 3 } as const;
+        end = hiss(kit, out, when + i * 0.13, { ...knock, peak: 0.16 + i * 0.02, decay: 0.05 });
+      }
+      return end;
+    },
+    crabStone: (kit, out, when) => {
+      tone(kit, out, when, { from: 150, to: 46, peak: 0.42, decay: 0.24 });
+      const grit = { filter: 'lowpass', from: 1500, to: 300 } as const;
+      return hiss(kit, out, when, { ...grit, peak: 0.34, decay: 0.3 });
+    },
+    crabTied: (kit, out, when) => {
+      const pulls = { filter: 'bandpass', from: 420, to: 900, glide: 0.18, q: 2 } as const;
+      hiss(kit, out, when, { ...pulls, peak: 0.22, decay: 0.2 });
+      glass(kit, out, when + 0.2, 523, 0.16);
+      return glass(kit, out, when + 0.32, 784, 0.16);
+    },
+    // The trebles have one stroke, and the basses four.
+    crabSings1: (kit, out, when) => sung(kit, out, when, 523, 1),
+    crabSings2: (kit, out, when) => sung(kit, out, when, 392, 2),
+    crabSings3: (kit, out, when) => sung(kit, out, when, 262, 3),
+    crabSings4: (kit, out, when) => sung(kit, out, when, 165, 4),
+    crabJumps: (kit, out, when) => {
+      steps(kit, out, when + 0.5, 6);
+      return toll(kit, out, when, 110, 0.42, 2.8);
+    },
+    // A house that fits: the missing note, and the whole city takes it up.
+    crabHome: (kit, out, when) => {
+      toll(kit, out, when, 131, 0.36, 3.2);
+      let end = when;
+      [262, 330, 392, 523, 659, 784].forEach((pitch, i) => {
+        end = Math.max(end, sung(kit, out, when + 0.9 + i * 0.34, pitch, 1));
+      });
+      return end;
+    },
+    crabSighs: (kit, out, when) => {
+      const breath = { filter: 'bandpass', from: 620, to: 220, glide: 1.4, q: 1.2 } as const;
+      hiss(kit, out, when, { ...breath, peak: 0.3, attack: 0.4, decay: 1.4 });
+      steps(kit, out, when + 1.6, 6);
+      return toll(kit, out, when + 1.4, 73.4, 0.3, 3);
     },
     hartCalled: (kit, out, when) => {
       cracks(kit, out, when, 0.3, 4);

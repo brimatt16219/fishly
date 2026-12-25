@@ -21,6 +21,8 @@ export interface AtHand {
   start: { x: number; z: number };
   count: number;
   taken: readonly number[];
+  /** How often the player has done its work well. */
+  worked?: number;
   /** What the one that goes visiting is doing where it is now. */
   stop?: GuestManner | undefined;
 }
@@ -53,6 +55,13 @@ export function hasRuleWork(at: AtHand): boolean {
     }
     case 'strikes':
       return mood === 'hums' && away <= thing.near && sinceWork > since;
+    case 'robes':
+      return (
+        mood === 'marches' &&
+        away <= thing.near &&
+        (at.worked ?? 0) < thing.steps &&
+        sinceWork > 0.4
+      );
     case 'lamps': {
       const lamp = lampAt(thing, x, z);
       if (lamp === undefined || taken.includes(lamp) || sinceWork <= 0.6) return false;
@@ -109,6 +118,17 @@ export function ruleWords(at: AtHand, isLight: boolean, canWork: boolean): strin
     case 'strikes':
       if (mood === 'hums') return canWork ? 'It hums. Hum along!' : 'It hums. Let go!';
       return isLight ? '' : 'Throw your line, and let go when it hums.';
+    case 'robes': {
+      const { steps } = hunt.thing;
+      const worked = at.worked ?? 0;
+      if (worked >= steps) {
+        return isLight
+          ? 'A hood has turned to you, and nods.'
+          : 'A hood turns to you! Cast into the water beside them.';
+      }
+      if (at.away > hunt.thing.near) return 'Walk along beside them.';
+      return `Step as the ring closes: ${worked} of ${steps}.`;
+    }
     case 'lamps':
       if (canWork) return 'Light the lamp!';
       if (mood === 'dark') {
@@ -154,6 +174,9 @@ export function workedWords(
       return count === 1 ? 'A larger mouthful goes down slower.' : undefined;
     case 'strikes':
       return count === 1 ? 'It holds still for you, a little.' : undefined;
+    case 'robes':
+      if (!good) return 'Out of step. Wait for the next stroke.';
+      return count >= thing.steps ? 'In step! A hood turns to you.' : undefined;
     case 'lamps':
       return good ? undefined : 'The wick still smokes. A moment...';
     case 'climbs':
@@ -168,9 +191,10 @@ export function workedWords(
 /** The small signs under its strength: how many there are, and how many of them are full. */
 export function pipsOf(
   { thing, way }: Pick<Hunt, 'thing' | 'way'>,
-  { count, taken }: { count: number; taken: readonly number[] },
+  { count, taken, worked = 0 }: { count: number; taken: readonly number[]; worked?: number },
 ): { won: number; of: number } {
   if (thing.kind === 'meetings') return { won: count, of: thing.wins };
+  if (thing.kind === 'robes') return { won: Math.min(worked, thing.steps), of: thing.steps };
   if (thing.kind === 'crust') return { won: count, of: thing.strokes };
   if (thing.kind === 'ropes') return { won: taken.length, of: thing.ropes.length };
   if (thing.kind === 'lamps') return { won: taken.length, of: thing.lamps.length };

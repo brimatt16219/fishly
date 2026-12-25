@@ -86,6 +86,7 @@ export {
   type MarkSizes,
   NAVE_MARKS,
   type NaveBoss,
+  type NaveMark,
   ORROWEN,
   RING_MARKS,
   type RingBoss,

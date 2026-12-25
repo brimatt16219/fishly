@@ -134,6 +134,7 @@ import {
   hasOil,
   hasReached,
   heaviestForStone,
+  heldWays,
   huntDeeds,
   inside,
   insideOf,
@@ -173,6 +174,7 @@ import {
   type Shown,
   type Standing,
   sleeperAt,
+  songAt,
   songWays,
   statueFish,
   type Thing,
@@ -203,6 +205,7 @@ import { BirdShow } from './bird/BirdShow';
 import { Boats } from './boats/Boats';
 import { Crew } from './boats/Crew';
 import { Hop } from './boats/Hop';
+import { BellShow } from './boss/BellShow';
 import type { BossHooks } from './boss/BossShow';
 import { BossShows } from './boss/BossShows';
 import { FAWN_CARD_MS, HartShow } from './boss/HartShow';
@@ -1454,6 +1457,8 @@ async function start(): Promise<void> {
         playAt: (effect, x, z, size) =>
           sound.playAt(effect, x, z, size === undefined ? {} : { size }),
         play: (effect) => sound.play(effect),
+        held: () => bossShow?.crab.held,
+        hush: () => (bossShow?.crab.awake ? 1 : (island?.crab.stir ?? 0)),
         hasDone: (quest, steps) => hasReached(questLog.records, quest, steps),
       })
     : undefined;
@@ -1507,6 +1512,11 @@ async function start(): Promise<void> {
             ...bossHooks,
             ask: (request) => link.askBoss(request, 'ray'),
             boats,
+            ownId: () => link.id,
+          }),
+          new BellShow({
+            ...bossHooks,
+            ask: (request) => link.askBoss(request, 'crab'),
             ownId: () => link.id,
           }),
         )
@@ -3733,7 +3743,7 @@ async function start(): Promise<void> {
       puzzles: questLog.solved(),
       songs: songWays(CHOIR, sky.hour),
     });
-    return walk?.with(open);
+    return walk?.with(heldWays(CHOIR, open, songAt(CHOIR, sky.hour), bossShow?.crab.held));
   };
   /** Shows the old ways this player has for good, which hold them without the bell. */
   const mendWays = (): void => {
@@ -5688,6 +5698,7 @@ async function start(): Promise<void> {
     boss: (message) => bossShow?.hear('ithmere', message),
     hart: (message) => bossShow?.hear('hart', message),
     ray: (message) => bossShow?.hear('ray', message),
+    crab: (message) => bossShow?.hear('crab', message),
     hunt: (message) => hunts?.receive(message),
     bell: (message) => {
       if (message.type === 'rung') bell.rung(message.ago, seconds);
@@ -7569,7 +7580,11 @@ async function start(): Promise<void> {
       delta: drawnDelta,
       player: player.position,
       facing,
-      isOut: island !== undefined && !inHall && !below && !holdHere && !bellowsHere,
+      // One of them walks in the Nave of the drowned city.
+      isOut:
+        island !== undefined &&
+        !inHall &&
+        (inRoom?.room.id === 'choir-nave' || (!below && !holdHere && !bellowsHere)),
       aboard: crew.aboard !== undefined,
       holding: actionHeld,
       covered: panelOpen,
@@ -7732,6 +7747,7 @@ async function start(): Promise<void> {
           frost?.use(player.position.x, player.position.z, facing) ??
           swelter?.use(player.position.x, player.position.z) ??
           bossShow?.ray.use(player.position.x, player.position.z) ??
+          bossShow?.crab.use(player.position.x, player.position.z) ??
           storm?.use(player.position.x, player.position.z) ??
           jar?.use(player.position.x, player.position.z) ??
           temple?.use(player.position.x, player.position.z));
@@ -8267,8 +8283,8 @@ async function start(): Promise<void> {
     seaMarks.update(
       playtest?.isOn
         ? playtest.ahead()
-        : inFight && !panelOpen && !card.visible && !bossShow?.ray.line.isOut
-          ? (bossShow?.ray.signs(atX, atZ) ?? [])
+        : inFight && !panelOpen && !card.visible && !bossShow?.isReeling
+          ? [...(bossShow?.ray.signs(atX, atZ) ?? []), ...(bossShow?.crab.signs(atX, atZ) ?? [])]
           : lookout
             ? [
                 ...(bossShow?.ray.signs(atX, atZ) ?? []),
@@ -8346,6 +8362,7 @@ async function start(): Promise<void> {
           ...(swelter?.lamps ?? []),
           ...(storm?.lamps ?? []),
           ...(city?.lamps ?? []),
+          ...(bossShow?.crab.lamps ?? []),
           ...(jar?.lamps ?? []),
           ...(small?.lamps ?? []),
         ];

@@ -120,6 +120,7 @@ export function drawLine(
   }
   for (const attack of picture.attacks) {
     if (attack.kind === 'gust') drawGust(sprite, attack, picture.step, top + 2, room, tall);
+    if (attack.kind === 'echo') drawEcho(sprite, attack, picture, top + 2, room, tall);
   }
   const barColour = picture.held ? VIOLET : picture.inside ? GREEN : LIFT;
   // The bar leaves what is under it to be seen above and below it.
@@ -185,6 +186,32 @@ function drawStretch(
   }
   fill(sprite, from, top, 1, tall, GOLD);
   fill(sprite, to - 1, top, 1, tall, GOLD);
+}
+
+/**
+ * An echo: bows of sound along the edges of the track, far apart as it comes. While it
+ * lasts they run the way it pushes: right for a hand that was down, and left for one that was up.
+ */
+function drawEcho(
+  sprite: Sprite,
+  attack: LineAttack,
+  { step, echoes }: LinePicture,
+  top: number,
+  room: number,
+  tall: number,
+): void {
+  const blows = step >= attack.from;
+  const way = echoes ? 1 : -1;
+  const run = blows ? Math.floor(step / 3) * way : 0;
+  const middle = (tall - 1) / 2;
+  for (let x = 0; x < room; x++) {
+    for (let y = 0; y < tall; y++) {
+      const bow = Math.round((Math.abs(y - middle) / middle) ** 2 * 3) * way;
+      const on = (((x + bow - run) % 12) + 12) % 12;
+      if (on > (blows ? 1 : 0)) continue;
+      fill(sprite, 2 + x, top + y, 1, 1, blows ? (echoes ? GOLD : CREAM) : MUTED);
+    }
+  }
 }
 
 /** A gust: arrowheads along the whole track, the way it blows; far apart as it comes, and close while it does. */

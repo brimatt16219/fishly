@@ -152,6 +152,7 @@ export {
   startLine,
   stepLine,
   TRACK,
+  wasHeld,
 } from './boss/line.ts';
 export {
   angleTo,

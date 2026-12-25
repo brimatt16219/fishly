@@ -38,6 +38,7 @@ export const HUNT_EFFECTS = [
   'huntCheer',
   'huntPolite',
   'huntShipBell',
+  'huntDrum',
 ] as const;
 export type HuntSound = (typeof HUNT_EFFECTS)[number];
 
@@ -217,6 +218,12 @@ export function huntRecipes(tone: Tone, hiss: Hiss): Record<HuntSound, Recipe> {
     huntLatch: (kit, out, when) => {
       tone(kit, out, when, { from: 880, to: 700, peak: 0.05, decay: 0.05 });
       return bell(kit, out, when + 0.06, 587, 0.08, 0.6);
+    },
+    // A drum with a cloth over it, at a walk.
+    huntDrum: (kit, out, when) => {
+      const skin = { filter: 'lowpass', from: 520, to: 160 } as const;
+      hiss(kit, out, when, { ...skin, peak: 0.16, decay: 0.09 });
+      return tone(kit, out, when, { from: 124, to: 72, glide: 0.12, peak: 0.34, decay: 0.3 });
     },
     huntStep: (kit, out, when, { note = 0 }) => {
       const pitch = 70 * 2 ** (note / 12);

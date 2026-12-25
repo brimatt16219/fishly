@@ -1,6 +1,7 @@
 import type { BossMessage, BossRecord } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import type { PlaceLook } from '../fen/look';
+import type { BellShow } from './BellShow';
 import type { LinePicture } from './BossLine';
 import type { BossFrame, BossShow } from './BossShow';
 import type { HartShow } from './HartShow';
@@ -23,16 +24,17 @@ export class BossShows {
     readonly ithmere: IthmereShow,
     readonly hart: HartShow,
     readonly ray: RayShow,
+    readonly crab: BellShow,
   ) {
-    this.all = [ithmere, hart, ray];
+    this.all = [ithmere, hart, ray, crab];
     this.group.name = 'bosses';
-    this.group.add(ithmere.group, hart.group, ray.group);
+    this.group.add(ithmere.group, hart.group, ray.group, crab.group);
   }
 
   /** What the sea has no reflection of. */
   get unmirrored(): THREE.Object3D[] {
-    const { ithmere, hart, ray } = this;
-    const flat = [ray.marks.group, ray.ray.light];
+    const { ithmere, hart, ray, crab } = this;
+    const flat = [ray.marks.group, ray.ray.light, ...crab.flat];
     return [ithmere.marks.group, ithmere.lair.group, hart.group, ...flat];
   }
 
@@ -54,7 +56,7 @@ export class BossShows {
   }
   /** How far the picture is raised on a phone. */
   get raise(): number {
-    return this.ithmere.raise + this.hart.raise + this.ray.raise;
+    return this.ithmere.raise + this.hart.raise + this.ray.raise + this.crab.raise;
   }
 
   press(): void {
@@ -88,21 +90,23 @@ export class BossShows {
     return this.hart.tint(look);
   }
 
-  hear(which: 'ithmere' | 'hart' | 'ray', message: BossMessage): void {
+  hear(which: 'ithmere' | 'hart' | 'ray' | 'crab', message: BossMessage): void {
     if (message.type === 'records') this.records = message.records;
     this[which].receive(message);
   }
 
   update(
-    { boss, hart, ray }: { boss?: BossView; hart?: BossView; ray?: BossView },
+    views: { boss?: BossView; hart?: BossView; ray?: BossView; crab?: BossView },
     frame: BossFrame,
   ): void {
-    this.ithmere.update(boss, frame);
-    // Under the other's meter, if both of them are on their way at once.
-    const below = this.ithmere.hud.stir.hidden ? 0 : this.ithmere.hud.stir.offsetHeight + 4;
-    this.hart.update(hart, { ...frame, under: frame.under + below });
-    const beside = this.hart.hud.stir.hidden ? 0 : this.hart.hud.stir.offsetHeight + 4;
-    this.ray.update(ray, { ...frame, under: frame.under + below + beside });
+    const { boss, hart, ray, crab } = views;
+    // Each under the others' meters, if several of them are on their way at once.
+    let { under } = frame;
+    this.all.forEach((one, i) => {
+      one.update([boss, hart, ray, crab][i], { ...frame, under });
+      const { stir } = one.hud;
+      if (!stir.hidden) under += stir.offsetHeight + 4;
+    });
   }
 
   setScreen(width: number, pixel: number, ratio: number): void {
