@@ -2163,7 +2163,7 @@ Proposed (task 5.22, first version). Every name is a placeholder.
 
 **The Wall Watch** (Hepzibah, at the watch book on the harbour wall) is the fourth crew with five ranks, from Splashed to Dry, by the rules of those of Lashings: it asks for sevenths stood through, the bell, forks and fish of these waters, and gives a hat, a way of ringing a bell without a clapper and a flag. It has no boat.
 
-**The great jar** in Lee Harbour. At 4, 12 and 20 o'clock lightning runs round the crown. Whoever has set a copper fork at one of five posts by then leads it into the jar, and until the next run the lee of the harbour glows and fish bite there sooner, for everybody: by 5% with one fork, by 15% with all five. One fork for each player and each post. It pays no coins.
+**The great jar** in Lee Harbour. At 5, 13 and 21 o'clock lightning runs round the crown. Whoever has set a copper fork at one of five posts by then leads it into the jar, and until the next run the lee of the harbour glows and fish bite there sooner, for everybody: by 5% with one fork, by 15% with all five. One fork for each player and each post. It pays no coins.
 
 **Against the Letter**, the round of the crown by boat (`packages/content/src/ring.ts`): eight pairs of buoys on the outside, with the storm, gold ones towards the crown and red ones towards the sea. As at the Whistling Arches a time is the room's, and is set against the fair and the swift time of the boat it is sailed in (`pnpm ring`). A round takes two to six minutes and pays nothing by itself; two tales of Dilys Gust ask for a fair and a swift one, and each pays once.
 

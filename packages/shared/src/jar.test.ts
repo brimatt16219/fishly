@@ -4,10 +4,10 @@ import { jarWait, readJarRequest, runAt } from './jar.ts';
 
 describe('the great jar', () => {
   it('has its runs one after another, over midnight too', () => {
-    expect(runAt(JAR, 3.9)).toMatchObject({ last: 2 });
-    expect(runAt(JAR, 4)).toEqual({ last: 0, left: 8 });
-    expect(runAt(JAR, 23)).toEqual({ last: 2, left: 5 });
-    expect(runAt(JAR, 28)).toEqual(runAt(JAR, 4));
+    expect(runAt(JAR, 4.9)).toMatchObject({ last: 2 });
+    expect(runAt(JAR, 5)).toEqual({ last: 0, left: 8 });
+    expect(runAt(JAR, 23)).toEqual({ last: 2, left: 6 });
+    expect(runAt(JAR, 29)).toEqual(runAt(JAR, 5));
   });
 
   it('helps more with each fork, and never without one', () => {

@@ -172,7 +172,9 @@ export class InsideShow {
     const here = this.at(from)?.room.id;
     const there = this.at(to)?.room.id;
     if (here === there) return undefined;
-    return wayThrough(this.doors, { room: here, ...from }, there, this.options.done());
+    // A door that is dry for a few seconds is led to all the while: one waits before it.
+    const done = { ...this.options.done(), wave: true };
+    return wayThrough(this.doors, { room: here, ...from }, there, done);
   }
 
   /** The files and the rooms to have ready for a player at a spot: the one they are in, and those behind doors near them. */

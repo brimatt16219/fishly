@@ -54,7 +54,7 @@ export class JarShow {
         const { forks, lit, own } = message;
         const isNew = own !== undefined && this.state.own === undefined;
         this.state = { forks, lit, ...(own !== undefined && { own }) };
-        if (isNew) say('It hums already. At four, twelve and twenty the lightning runs round.', 5);
+        if (isNew) say('It hums already. At five, thirteen and twenty-one lightning runs round.', 5);
         const post = own === undefined ? undefined : this.rules.posts[own];
         if (isNew && post) this.events.playAt('glassSings', post.x, post.z, 1);
         return;

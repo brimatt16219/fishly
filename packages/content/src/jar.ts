@@ -23,7 +23,7 @@ export interface JarRules {
 
 export const JAR: JarRules = {
   area: 'stormcrown-isles',
-  runs: [4, 12, 20],
+  runs: [5, 13, 21],
   posts: FORK_POSTS.map(({ id, x, y, z }) => ({ id, y, ...onCrown(x, z) })),
   reach: 2.4,
   jar: { ...onCrown(GREAT_JAR.x, GREAT_JAR.z), y: GREAT_JAR.y },
