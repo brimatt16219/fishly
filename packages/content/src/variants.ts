@@ -1037,6 +1037,26 @@ export const VARIANTS: VariantRules = {
       },
     },
     {
+      // Only Clamorne gives it: on one fish for each win, and now and then by the rod of its shards.
+      id: 'bellcast',
+      name: 'Bellcast',
+      price: 6,
+      look: {
+        colors: { back: 0x5a4024, side: 0xc89a3c, belly: 0xffe49c, fin: 0x4c8c74 },
+        blend: 0.94,
+        mark: 0x8ac4a4,
+        patches: { colors: [0x4c8c74, 0x8ac4a4], amount: 0.26, where: 'back' },
+        glow: { color: 0xffd890, strength: 0.14 },
+        eye: 0xff9aa8,
+        sparks: [0xffffff, 0xffe49c, 0xc89a3c],
+        aura: [
+          { kind: 'halo', colors: [0xffe49c, 0xc89a3c, 0x5a4024] },
+          { kind: 'haze', colors: [0xffe49c, 0xc89a3c, 0x4c8c74] },
+          { kind: 'glints', colors: [0xffffff, 0xffe49c], count: 4 },
+        ],
+      },
+    },
+    {
       // Light came through it once from the far side, and stayed.
       id: 'choirglass',
       name: 'Choirglass',

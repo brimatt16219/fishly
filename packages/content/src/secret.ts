@@ -160,6 +160,7 @@ export type {
   BossPhaseSecret,
   BossSecret,
   IceWave,
+  NaveWave,
   RingWave,
   SeaWave,
   WaveKind,

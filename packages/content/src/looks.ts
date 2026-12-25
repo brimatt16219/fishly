@@ -159,6 +159,11 @@ export const LOOKS: LookCatalogue = {
         showsHair: true,
         earn: { by: 'boss', boss: 'weatherback', wins: 2 },
       },
+      {
+        id: 'smallbell',
+        name: 'Second bell',
+        earn: { by: 'boss', boss: 'clamorne', wins: 2 },
+      },
       // From the crews of Lashings (`places/crews`).
       {
         id: 'corks',

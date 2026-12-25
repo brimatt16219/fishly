@@ -4,6 +4,8 @@ import type { Random } from '../random.ts';
 import type { BossEvent, BossFighter, Place } from './fight.ts';
 import { onFloor } from './iceFloor.ts';
 import { inLair, type Laid, type Mark, type Spot } from './marks.ts';
+import type { BossWork } from './messages.ts';
+import { inNave, type NaveSide } from './naveWay.ts';
 import { onSeaGround, onSeaWall, onSeaWater } from './seaWay.ts';
 
 /**
@@ -49,8 +51,15 @@ export interface BossGround {
   tick?(now: number): void;
   /** What a player asks for that only this ground has. */
   saw?(one: BossFighter, facing: number, now: number): void;
-  /** Somebody on the wall holds up a fork, or rings the bell. */
-  work?(one: BossFighter, what: 'fork' | 'ring', now: number): void;
+  /** Somebody uses what stands by them: a fork, a bell, a rope. */
+  work?(one: BossFighter, what: BossWork, now: number): void;
+  /** Whether somebody there takes part at all. Without it, everybody who is there does. */
+  tookPart?(id: string): boolean;
+  /** Seconds it lies on the lines in this turn, if not as long as ever. */
+  lies?(): number;
+  /** Somebody was struck, or is there no longer: what they had in their hands falls. */
+  struck?(id: string, by: 'mark' | 'snap', now: number): void;
+  gone?(id: string): void;
   /** Everything about the ground that a page has to know, for somebody who comes to see it. */
   news?(): BossEvent[];
   /** The fight is over. */
@@ -63,7 +72,9 @@ export const isOnGround = (boss: Boss, spot: Spot): boolean =>
     ? inLair(boss, spot)
     : boss.ground === 'ice'
       ? onFloor(boss, spot)
-      : onSeaGround(boss, spot);
+      : boss.ground === 'nave'
+        ? inNave(boss, spot)
+        : onSeaGround(boss, spot);
 
 /** Whether somebody there can take part in a fight: on their own feet, or at sea aboard a boat or up on the wall. */
 export function takesPart(boss: Boss, spot: Spot, stands: 'foot' | 'boat'): boolean {
@@ -75,6 +86,8 @@ export function takesPart(boss: Boss, spot: Spot, stands: 'foot' | 'boat'): bool
 export interface GroundTools<B extends Boss = Boss> {
   boss: B;
   secret: BossSecret;
+  /** The side of the Nave that it has taken, for the one that is fought there. */
+  side: NaveSide;
   random: Random;
   phase(): BossPhaseSecret;
   /** Which phase it is, from 0. */
@@ -90,6 +103,8 @@ export interface GroundTools<B extends Boss = Boss> {
   facing: number;
   /** Takes a share of the strength that is left of this phase off it, and never the last of it. */
   weaken(share: number): void;
+  /** Gives a share of it back, and never more than this half of it had. */
+  mend(share: number): void;
   /** A flame goes out, as for a mark that struck. */
   hurt(one: BossFighter, now: number): void;
   /** Whether somebody has a line on it, and a line that comes off by itself, which costs nothing. */

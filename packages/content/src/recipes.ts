@@ -1,4 +1,5 @@
 import { ALTAR_LANTERN } from './altar.ts';
+import { CLAMORNE_RECIPES } from './clamorneGear.ts';
 import { FEN_OPEN, FEN_RECIPES } from './fenGear.ts';
 import { FROST_RECIPES } from './frostGear.ts';
 import type { BenchRules, KeyThing, Recipe } from './gearTypes.ts';
@@ -293,4 +294,5 @@ export const RECIPES: readonly Recipe[] = [
   ...FROST_RECIPES,
   ...ORROWEN_RECIPES,
   ...WEATHERBACK_RECIPES,
+  ...CLAMORNE_RECIPES,
 ];

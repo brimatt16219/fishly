@@ -1,9 +1,11 @@
-import type { Boat, Boss } from '@fishly/content';
+import type { Boat, Boss, SeaBoss } from '@fishly/content';
 import type { Random } from '../random.ts';
 import { type BotFeet, iceFeet, ringFeet } from './botFeet.ts';
+import { type NaveFeet, naveFeet } from './botNave.ts';
 import { BotHull, wallFeet } from './botSea.ts';
 import type { BossEvent, FightBoat } from './fight.ts';
 import {
+  copyLine,
   type LineAttack,
   type LineSetup,
   type LineState,
@@ -13,6 +15,7 @@ import {
   TRACK,
 } from './line.ts';
 import type { Mark, Spot } from './marks.ts';
+import type { BossWork } from './messages.ts';
 
 /**
  * A stand-in player for the balance tool, the load test and the tests: it
@@ -41,7 +44,7 @@ export type BotAct =
   | { type: 'cast' }
   | { type: 'press'; turn: number; step: number; held: boolean }
   | { type: 'saw'; facing: number }
-  | { type: 'work'; what: 'fork' | 'ring' };
+  | { type: 'work'; what: BossWork };
 
 /** Seconds between two looks round for a way out of a mark. */
 const THINKS = 0.1;
@@ -61,6 +64,9 @@ export class BossBot {
   private readonly feet: BotFeet;
   /** The boat it fights from at sea. Without one it stands on the wall. */
   private readonly hull: BotHull | undefined;
+  /** The same feet, if they are in the Nave, where there is work to do. */
+  private readonly nave: NaveFeet | undefined;
+  private worksAt = 0;
   /** The forks that hum, and until when. */
   private hot: { forks: number[]; until: number } = { forks: [], until: 0 };
 
@@ -86,17 +92,20 @@ export class BossBot {
     random: Random,
     walks: number,
     boat?: { id: string; boat: Boat },
+    id = '',
   ) {
     this.boss = boss;
     this.skill = skill;
     this.random = random;
     this.walks = walks;
+    this.nave = boss.ground === 'nave' ? naveFeet(boss, random, id, skill.heeds) : undefined;
     this.feet =
-      boss.ground === 'ring'
+      this.nave ??
+      (boss.ground === 'ring'
         ? ringFeet(boss, random)
         : boss.ground === 'ice'
           ? iceFeet(boss, random)
-          : wallFeet(boss, random);
+          : wallFeet(boss as SeaBoss, random));
     this.hull =
       boat && boss.ground === 'sea' ? new BotHull(boss, boat.boat, boat.id, random) : undefined;
     const { x, z } = this.hull?.sailing ?? this.feet.start;
@@ -133,7 +142,7 @@ export class BossBot {
         };
         break;
       case 'fix':
-        if (this.line) this.line.state = { ...event.line };
+        if (this.line) this.line.state = copyLine(event.line);
         break;
       case 'marks':
         // At sea they come up while it is on the line as well.
@@ -245,6 +254,13 @@ export class BossBot {
   /** On the wall: it goes to a fork that hums, if nothing is about to come down on it, and holds it up. */
   private works(now: number): BotAct[] {
     const { boss, hot } = this;
+    if (this.nave) {
+      const does = this.nave.works(this, now);
+      if (does && 'go' in does) this.goal ??= does.go;
+      if (!does || !('act' in does) || now < this.worksAt) return [];
+      this.worksAt = now + 0.5 + this.skill.sees;
+      return [{ type: 'work', what: does.act }];
+    }
     if (boss.ground !== 'sea' || this.hull || !this.skill.heeds || now > hot.until) return [];
     const away = ([x, z]: readonly [number, number]): number => Math.hypot(this.x - x, this.z - z);
     const spots = hot.forks.flatMap((fork) => boss.forks.at.slice(fork, fork + 1));
@@ -283,9 +299,19 @@ export class BossBot {
     this.z = at.z;
   }
 
+  /** Seconds that a ring of sound takes to it. */
+  private runs(mark: Mark): number {
+    if (this.boss.ground !== 'nave') return 0;
+    return Math.hypot(mark.x - this.x, mark.z - this.z) / this.boss.toll.speed;
+  }
+
   /** The nearest spot round it that nothing strikes, if it stands where something does. */
   private wayOut(now: number): Spot | undefined {
-    this.marks = this.marks.filter(({ mark, at }) => now < at + (mark.lasts ?? 0) + 0.5);
+    // A ring is still on its way over the floor when it has left the bell.
+    this.marks = this.marks.filter(
+      ({ mark, at }) =>
+        now < at + (mark.lasts ?? 0) + (mark.kind === 'toll' ? this.runs(mark) : 0) + 0.5,
+    );
     const seen = this.marks.filter(({ from }) => now >= from).map(({ mark }) => mark);
     return seen.length === 0 ? undefined : this.feet.wayOut(this, seen);
   }

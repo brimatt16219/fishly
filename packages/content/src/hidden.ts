@@ -3,6 +3,7 @@ import { CALDERA_HIDDEN, CALDERA_TITLES } from './calderaQuests.ts';
 import { CAVE_HIDDEN } from './caves.ts';
 import { CHOIR_HIDDEN } from './choirFolk.ts';
 import { CHOIR_TITLES } from './choirTale.ts';
+import { CLAMORNE_TITLES } from './clamorneGear.ts';
 import { FAR_TOWN_TITLES } from './farTownErrands.ts';
 import { FROST_TITLES } from './frostGear.ts';
 import { FROST_HIDDEN, FROST_PLACE_TITLES } from './frostQuests.ts';
@@ -196,6 +197,7 @@ export const TITLES: readonly Title[] = [
   ...FROST_TITLES,
   ...ORROWEN_TITLES,
   ...WEATHERBACK_TITLES,
+  ...CLAMORNE_TITLES,
   ...FROST_PLACE_TITLES,
   ...STORM_TITLES,
   ...CHOIR_TITLES,

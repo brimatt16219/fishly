@@ -175,6 +175,25 @@ export {
   readBossRequest,
 } from './boss/messages.ts';
 export {
+  bankOf,
+  depthOf,
+  fromAisle,
+  hasArrived,
+  inHall,
+  inItsHall,
+  type NaveEvent,
+  type NaveFloor,
+  type NaveRope,
+  type NaveSide,
+  type NaveWalk,
+  type NaveWater,
+  onNaveFloor,
+  quietAt,
+  ropeEnd,
+  staveAt,
+  walkedTo,
+} from './boss/naveWay.ts';
+export {
   foamReaches,
   lineOf,
   offTheFoam,

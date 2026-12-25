@@ -609,6 +609,28 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
       ),
     ],
   },
+  // A bell at either end, one hanging and one standing on its legs.
+  'clamorne-rod': {
+    rim: 'd',
+    track: 'E',
+    rest: 'c',
+    fill: 'y',
+    grain: 'g',
+    weave: WEAVE.dots,
+    mark: 'w',
+    fish: FISH.finned,
+    cap: art(
+      '..dd../.dggd./.dggd./.dgGd./dgggGd/dgggGd/dTTTTd/dgggGd/dddddd/..pp../..pp../dddddd/dgggGd/dTTTTd/dgggGd/dgggGd/.dgGd./.dggd./.dggd./..dd..',
+    ),
+    crest: [
+      art(
+        '......ddd....../.....dgggd...../....dggggGd..../....dggggGd..../...dgggggGGd.../..dTTTTTTTTTd../..dgggggggGGd../..ddddddddddd..',
+      ),
+      art(
+        '......ddd....../.....dgggd...../....dggggGd..../....dggggGd..../...dgggggGGd.../..dTTTTTTTTTd../..ddddddddddd../...pp.k.k.pp...',
+      ),
+    ],
+  },
   'manyhands-rod': {
     rim: 'B',
     track: 'Z',
