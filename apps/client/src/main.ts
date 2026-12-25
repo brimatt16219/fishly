@@ -2331,6 +2331,7 @@ async function start(): Promise<void> {
       fishly: {
         tackle,
         player,
+        comforts,
         late,
         character,
         line,

@@ -516,6 +516,9 @@ export class BagPanel extends ListPanel {
       foot: [
         ...(choosing ? [this.button('Back', () => this.choose(undefined))] : []),
         ...(this.mode === 'merchant' ? [this.sellAllButton(bag)] : []),
+        ...(this.mode === 'bag' && this.tab === 'fish' && !choosing && this.options.bucket
+          ? [this.button('Call a shoal', () => this.callShoal(bag))]
+          : []),
         this.closing(),
       ],
     };
@@ -711,27 +714,27 @@ export class BagPanel extends ListPanel {
           ...(fish.catcher === undefined ? [] : [`Caught by ${fish.catcher}`]),
         ],
         buttons: this.fishButtons(fish),
-        packs: this.bucketButton(fish),
       }),
     };
   }
 
-  /** Three small ones of a kind call a shoal: with too few of them the button says how many there are. */
-  private bucketButton(fish: BagFish): HTMLButtonElement[] {
+  /** Three small ones of the chosen kind call a shoal of it. The button says what is missing. */
+  private callShoal(bag: BagView): void {
     const { bucket } = this.options;
-    const them = this.mode === 'bag' && this.bag ? bucket?.of(fish, this.bag.fish) : undefined;
-    if (!bucket || !them) return [];
     const need = COMFORTS.bucket.fish;
-    const isEnough = them.length >= need;
-    const words = isEnough ? `Call a shoal with ${need}` : `Shoal: ${them.length} of ${need} small`;
-    const button = this.button(words, () => {
-      this.ask(`Throw in ${need} ${fishName(fish)}? They call a shoal of their kind.`, () => {
-        this.close();
-        bucket.throwIn(them);
-      });
+    const fish = bag.fish.find(({ id }) => id === this.chosenKey);
+    const them = fish && bucket?.of(fish, bag.fish);
+    if (!fish || !them || them.length < need) {
+      this.note = them
+        ? `That takes ${need} small ones of a kind. You have ${them.length} of these.`
+        : `Choose a small, plain fish. ${need} of a kind, thrown in, call a shoal.`;
+      this.render();
+      return;
+    }
+    this.ask(`Throw in ${need} ${fishName(fish)}? They call a shoal of their kind.`, () => {
+      this.close();
+      bucket?.throwIn(them);
     });
-    button.disabled = !isEnough;
-    return [button];
   }
 
   private fishButtons(fish: BagFish): HTMLButtonElement[] {

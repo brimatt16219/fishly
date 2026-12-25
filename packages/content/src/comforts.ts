@@ -248,6 +248,6 @@ export const COMFORTS: ComfortRules = {
     goodHours: 24,
     thanks: { bait: { id: 'shore-shrimp', count: 20 }, parts: { 'star-iron': 1, 'lamp-glass': 2 } },
   },
-  // On the green, beside the fish stall.
-  heaviest: { x: 8.9, z: 3.4, reach: 2.2 },
+  // Where the lane from the fish stall meets the market. Not on the green: the cat sits there at noon.
+  heaviest: { x: 7.7, z: -3.4, reach: 2.2 },
 };

@@ -100,7 +100,7 @@ export interface Row extends Named {
   /** How it looks as a picture among others, on a page that is a `grid`. */
   cell?: Cell;
   /** The rest of it, made only for the one that is chosen: a bag may hold 150 fish, each with its buttons. */
-  tell?: () => Pick<Row, 'count' | 'details' | 'buttons' | 'packs'>;
+  tell?: () => Pick<Row, 'count' | 'details' | 'buttons'>;
   /** Something to choose with it, such as the bait for a trap, over its words beside the cells. */
   extra?: readonly HTMLElement[];
 }
@@ -362,6 +362,11 @@ export abstract class ListPanel extends GameWindow {
     bar.className = 'filters';
     bar.append(...(filters ?? []));
     return [...(filters ? [bar] : []), grid.element, this.thing];
+  }
+
+  /** The key of the thing that is chosen on this page. */
+  protected get chosenKey(): string | undefined {
+    return this.picked.get(this.page)?.key;
   }
 
   /** The row chosen: the same as before, or whatever stands where it stood. */

@@ -260,7 +260,10 @@ export class ComfortDesk {
 
   private showStar(player: { x: number; z: number }): void {
     const { star } = this;
-    if (!star || Math.hypot(star.x - player.x, star.z - player.z) > NEAR) return this.clearStar();
+    if (!star || Math.hypot(star.x - player.x, star.z - player.z) > NEAR) {
+      this.clearStar();
+      return;
+    }
     if (this.starModel) return;
     const { models, ground } = this.options;
     const y = ground(star.x, star.z);
