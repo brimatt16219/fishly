@@ -251,6 +251,14 @@ export class InsideShow {
     return true;
   }
 
+  /** The doors that a tale opens, and has. */
+  openedByTales(): Threshold[] {
+    const done = this.options.done();
+    return this.doors.filter(
+      (one) => one.side === 'a' && one.door.opens?.quest && isOpen(one, done),
+    );
+  }
+
   /** Whether a door shows its button now. */
   hasButton(threshold: Threshold): boolean {
     return !isWalkedInto(threshold) || !isOpen(threshold, this.options.done());

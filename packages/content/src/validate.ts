@@ -65,6 +65,7 @@ import { checkBillAndCases } from './validateBill.ts';
 import { checkBird } from './validateBird.ts';
 import { checkBosses } from './validateBosses.ts';
 import { checkChoir } from './validateChoir.ts';
+import { checkComforts } from './validateComforts.ts';
 import { checkCrews } from './validateCrews.ts';
 import { checkDeeds } from './validateDeeds.ts';
 import { bloomWaters, checkEmber } from './validateEmber.ts';
@@ -142,6 +143,7 @@ export function validate(content: Content): string[] {
   checkQuickWaters(content, problems);
   checkFar(content, problems);
   checkPassers(content, problems);
+  checkComforts(content, problems);
   checkBird(content, problems);
   checkPets(content, problems);
   for (const { id, earn } of content.pets.hats) {
@@ -561,6 +563,9 @@ function checkEarn(entry: Entry, earn: Earn, content: Content): void {
           entry.fail(`earn names the hidden place ${show(id)}, which does not exist.`);
         }
       }
+      break;
+    case 'stars':
+      entry.whole('earn.pieces', earn.pieces, 1, 100);
       break;
     case 'cup':
       entry.whole('earn.waters', earn.waters, 1, content.cups.courses[0]?.legs.length ?? 0);

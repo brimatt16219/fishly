@@ -82,6 +82,7 @@ export const BLOCKING: Readonly<Record<string, number>> = {
   harbourmaster: 1,
   'market-stall': 1,
   'notice-board': 1,
+  'heaviest-board': 1,
   workbench: 1,
   'stone-wall': 1,
   shack: 1,

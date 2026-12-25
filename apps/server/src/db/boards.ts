@@ -9,14 +9,16 @@ import { countsOnBoards } from './watch.ts';
  * landed, never from anything a page says.
  */
 
-/** Which board: the heaviest of a species, or the fullest books. */
-export type PlayerBoard = { fishId: string } | 'books';
+/** Which board: the heaviest of a species, the heaviest of a day, or the fullest books. */
+export type PlayerBoard = { fishId: string } | { day: string } | 'books';
 
 /** Both boards in one shape: the higher `a` first, then the higher `b`, then the earlier `at`. */
 const standing = (board: PlayerBoard): SQL =>
   board === 'books'
     ? sql`(select player_id, species as a, tiers as b, reached_at as at from book_standings)`
-    : sql`(select player_id, line_grams as a, 0 as b, line_at as at
+    : 'day' in board
+      ? sql`(select player_id, grams as a, 0 as b, at from day_catches where day = ${board.day})`
+      : sql`(select player_id, line_grams as a, 0 as b, line_at as at
         from species_progress where fish_id = ${board.fishId} and line_grams > 0)`;
 
 /** Not limited for how they play. Left out here, when a board is read: nothing of theirs is deleted. */

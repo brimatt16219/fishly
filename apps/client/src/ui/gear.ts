@@ -174,6 +174,8 @@ export function earnWords(earn: Earn): string {
       return 'Make it at a workbench';
     case 'blown':
       return 'Blow it at the kiln on Glasswrack';
+    case 'stars':
+      return `Break a piece off ${earn.pieces} stars that come down`;
     case 'swap':
       return 'Given for fish at Raftmarket';
     case 'stall':

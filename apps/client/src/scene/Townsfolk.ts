@@ -64,6 +64,9 @@ interface Standing {
   tagAt: THREE.Vector3;
   tag: HTMLDivElement;
   bubble: HTMLDivElement;
+  /** The fish they wait for, over their name, and what those were when it was made. */
+  wants: HTMLElement | undefined;
+  wanted: string;
   /** What the sign over their head says, if they have one. */
   mark: GiverMark | undefined;
   sign: HTMLCanvasElement;
@@ -143,6 +146,8 @@ export class Townsfolk {
         tagAt: new THREE.Vector3(person.x, person.y + neck + TAG_ABOVE_NECK, person.z),
         tag,
         bubble,
+        wants: undefined,
+        wanted: '',
         mark: undefined,
         sign,
         measured: '',
@@ -222,6 +227,17 @@ export class Townsfolk {
     if (!time || !asleep.includes(time)) return false;
     if (isTalking) one.awakeUntil = this.now + STAYS_AWAKE;
     return this.now >= one.awakeUntil;
+  }
+
+  /** Shows what somebody waits for, over their name. `key` changes whenever the row would. */
+  setWants(id: string, key: string, make: () => HTMLElement): void {
+    const one = this.standing.find(({ person }) => person.id === id);
+    if (!one || one.wanted === key) return;
+    one.wanted = key;
+    one.wants?.remove();
+    one.wants = key ? make() : undefined;
+    if (one.wants) one.bubble.after(one.wants);
+    one.measured = '';
   }
 
   /** Puts a sign over somebody's head, or takes it off. */

@@ -3,6 +3,7 @@ import {
   type BoardRow,
   type BoardsMessage,
   type BoardsRequest,
+  calendarDay,
   type FishVariant,
   monthOf,
   ROOM,
@@ -20,6 +21,7 @@ import {
 } from '../db/boards.ts';
 import { boardRows, lastWinners, resultsOf } from '../db/guildMonth.ts';
 import type { PlayerStore } from '../db/PlayerStore.ts';
+import { fishOfDay } from '../db/seaGoals.ts';
 import { Often } from '../social/Often.ts';
 import type { Around } from './around.ts';
 import type { Guilds } from './Guilds.ts';
@@ -34,20 +36,46 @@ const asked = new Often(1, 1000);
 
 interface First {
   at: number;
-  rows: Promise<{ standings: Standing[]; tags: ReadonlyMap<string, string> }>;
+  rows: Promise<{
+    standings: Standing[];
+    tags: ReadonlyMap<string, string>;
+    /** On the day's board: what each of them landed. */
+    fish: ReadonlyMap<string, string>;
+  }>;
 }
 /** By the database they are of, so that two of them in one process, as in tests, do not mix. */
 const kept = new WeakMap<object, Map<string, First>>();
 
+const keyOf = (board: PlayerBoard): string => {
+  if (board === 'books') return board;
+  // Yesterday's board is never read again, so all days share one place.
+  return 'day' in board ? 'day' : `fish ${board.fishId}`;
+};
+
+/** What the players on the day's board landed. On the others it is known, or there is none. */
+const fishOn = async (
+  store: PlayerStore,
+  board: PlayerBoard,
+  who: readonly { playerId: string }[],
+): Promise<ReadonlyMap<string, string>> =>
+  board !== 'books' && 'day' in board
+    ? fishOfDay(
+        store.db,
+        board.day,
+        who.map(({ playerId }) => playerId),
+      )
+    : new Map();
+
 function firstOf(store: PlayerStore, board: PlayerBoard): First['rows'] {
   const boards = kept.get(store.db) ?? new Map<string, First>();
   kept.set(store.db, boards);
-  const key = board === 'books' ? 'books' : `fish ${board.fishId}`;
+  const key = keyOf(board);
   const known = boards.get(key);
   if (known && Date.now() - known.at < FRESH_MS) return known.rows;
   const rows = (async () => {
     const standings = await readFirst(store.db, board);
-    return { standings, tags: await tagsOf(store.db, standings) };
+    const fish = await fishOn(store, board, standings);
+    return { standings, tags: await tagsOf(store.db, standings), fish };
   })();
   boards.set(key, { at: Date.now(), rows });
   // One that failed is not kept.
@@ -103,6 +131,9 @@ export class Boards {
   ): Promise<BoardsMessage | undefined> {
     if (request.type === 'guilds') return this.ofGuilds(seat, store, request);
     if (request.type === 'books') return this.ofPlayers(seat, me, store, request, 'books');
+    if (request.type === 'day') {
+      return this.ofPlayers(seat, me, store, request, { day: calendarDay(Date.now()) });
+    }
     // The board of a fish still dark in the book would give its name away.
     if ((seat.book.get(request.fishId)?.catches ?? 0) === 0) return Promise.resolve(undefined);
     return this.ofPlayers(seat, me, store, request, { fishId: request.fishId });
@@ -115,7 +146,7 @@ export class Boards {
     request: BoardsRequest,
     board: PlayerBoard,
   ): Promise<BoardsMessage> {
-    const { standings, tags } = await firstOf(store, board);
+    const { standings, tags, fish } = await firstOf(store, board);
     // Somebody the owner put off the boards was told so: they have no place to be shown.
     const near = this.room.isOffBoards(seat) ? undefined : await readNear(store.db, board, me);
     const apart = await blockedEitherWay(store.db, me);
@@ -123,7 +154,11 @@ export class Boards {
       { playerId, name, privacy, a, b }: Standing,
       place: number,
       known: ReadonlyMap<string, string>,
+      landed: ReadonlyMap<string, string>,
     ): BoardRow => {
+      const fishId = landed.get(playerId);
+      // A fish still dark in the reader's book is not named to them.
+      const met = fishId !== undefined && (seat.book.get(fishId)?.catches ?? 0) > 0;
       const mine = playerId === me;
       const shows = mine || (readPrivacy(privacy).boards && !apart.has(playerId));
       const tag = shows ? known.get(playerId) : undefined;
@@ -133,20 +168,22 @@ export class Boards {
         value: a,
         ...(tag && { tag }),
         ...(board === 'books' && { tiers: b }),
+        ...(met && { fish: { fishId } }),
         ...(mine && { mine: true }),
       };
     };
-    const rows = standings.map((one, index) => row(one, index + 1, tags));
+    const rows = standings.map((one, index) => row(one, index + 1, tags, fish));
     const beyond = near !== undefined && near.above >= FARTHEST;
     if (near && !beyond && !rows.some(({ mine }) => mine)) {
       const own = near.above + 1;
       const { before, after } = near;
       const about = await tagsOf(store.db, [...before, ...after, { playerId: me }]);
+      const caught = await fishOn(store, board, [...before, ...after, { playerId: me }]);
       const mine = { playerId: me, name: this.nameOf(me), privacy: null, ...near.mine };
       const around = [
-        ...before.map((one, index) => row(one, own - before.length + index, about)),
-        row(mine, own, about),
-        ...after.map((one, index) => row(one, own + 1 + index, about)),
+        ...before.map((one, index) => row(one, own - before.length + index, about, caught)),
+        row(mine, own, about, caught),
+        ...after.map((one, index) => row(one, own + 1 + index, about, caught)),
       ];
       // Those already among the first fifty are not said twice.
       rows.push(...around.filter(({ place }) => place > standings.length));

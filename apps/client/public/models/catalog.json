@@ -25522,6 +25522,214 @@
    ]
   },
   {
+   "name": "fallen-star",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "fallen-star__0",
+     "triangles": 456,
+     "min": [
+      -1.197,
+      0.0,
+      -1.234
+     ],
+     "max": [
+      1.295,
+      1.857,
+      1.191
+     ],
+     "lights": [
+      [
+       0.0,
+       0.9,
+       0.2
+      ]
+     ],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "decor-star-under-glass",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "decor-star-under-glass__0",
+     "triangles": 306,
+     "min": [
+      -0.285,
+      0.0,
+      -0.3
+     ],
+     "max": [
+      0.285,
+      0.9,
+      0.3
+     ],
+     "lights": [
+      [
+       0.0,
+       0.46,
+       0.1
+      ]
+     ],
+     "feet": [
+      -0.285,
+      -0.3,
+      0.285,
+      0.3
+     ]
+    }
+   ]
+  },
+  {
+   "name": "washed-find",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "washed-find__0",
+     "triangles": 152,
+     "min": [
+      -0.441,
+      0.0,
+      -0.08
+     ],
+     "max": [
+      0.441,
+      0.54,
+      0.09
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "washed-find__1",
+     "triangles": 84,
+     "min": [
+      -0.416,
+      0.0,
+      -0.214
+     ],
+     "max": [
+      0.488,
+      0.36,
+      0.344
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "washed-find__2",
+     "triangles": 196,
+     "min": [
+      -0.21,
+      -0.008,
+      -0.29
+     ],
+     "max": [
+      0.591,
+      0.721,
+      0.391
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "washed-find__3",
+     "triangles": 80,
+     "min": [
+      -0.162,
+      0.0,
+      -0.222
+     ],
+     "max": [
+      0.162,
+      0.57,
+      0.41
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "washed-find__4",
+     "triangles": 116,
+     "min": [
+      -0.355,
+      0.0,
+      -0.35
+     ],
+     "max": [
+      0.334,
+      0.4,
+      0.35
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "heaviest-board",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "heaviest-board__0",
+     "triangles": 248,
+     "min": [
+      -0.95,
+      0.0,
+      -0.08
+     ],
+     "max": [
+      0.95,
+      2.7,
+      0.15
+     ],
+     "lights": [],
+     "feet": [
+      -0.95,
+      -0.2,
+      0.95,
+      0.2
+     ]
+    }
+   ]
+  },
+  {
    "name": "guild-statue-rating",
    "group": "guilds",
    "sits": "ground",
