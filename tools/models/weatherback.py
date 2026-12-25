@@ -173,14 +173,14 @@ def fair_wind(m, v):
     for z, tall in ((0.52, 0.12), (0.7, 0.14), (0.88, 0.13)):
         plate(m, [(z, 0.05), (z + 0.1, 0.05), (z - 0.03, 0.05 + tall)], "stormSlateTop", 0.05)
     # The sail, as a wing.
-    plate(m, [(1.02, 0.04), (1.6, 0.03), (1.42, 0.2), (1.2, 0.42), (1.06, 0.3)], "stormSlateLight", 0.05)
-    plate(m, [(1.12, 0.12), (1.4, 0.1), (1.24, 0.3)], "stormSlateTop", 0.07)
-    stick(m, (1.02, 0.02), (1.18, 0.45), "crownGoldLight", 0.045)
+    plate(m, [(1.22, 0.03), (1.74, 0.02), (1.62, 0.16), (1.3, 0.46), (1.34, 0.22)], "stormSlateLight", 0.05)
+    plate(m, [(1.38, 0.08), (1.6, 0.07), (1.44, 0.24)], "stormSlateTop", 0.07)
+    stick(m, (1.22, 0.02), (1.3, 0.49), "crownGoldLight", 0.045)
     # The cloud, and a thread of rain under it.
-    bent(m, [(1.5, -0.03), (1.4, -0.13), (1.28, -0.16)], "rope", 0.02)
-    for z, y, r, colour in ((1.12, -0.24, 0.09, "cloudShade"), (1.24, -0.2, 0.11, "cloudWhite"), (1.35, -0.25, 0.08, "cloudBlue")):
+    bent(m, [(1.24, -0.03), (1.14, -0.13), (1.0, -0.16)], "rope", 0.02)
+    for z, y, r, colour in ((0.82, -0.24, 0.09, "cloudShade"), (0.94, -0.2, 0.11, "cloudWhite"), (1.05, -0.25, 0.08, "cloudBlue")):
         plate(m, around(z, y, r, 8), colour, 0.13)
-    for z in (1.14, 1.24, 1.34):
+    for z in (0.84, 0.94, 1.04):
         stick(m, (z, -0.34), (z - 0.03, -0.44), "lampSky", 0.022)
     stick(m, (TIP - 0.16, 0.0), (TIP, 0.0), "glassPale", 0.06, 0.02)
     grip(m, "bootLeatherDark", 0.09)

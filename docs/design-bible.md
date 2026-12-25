@@ -2507,7 +2507,7 @@ One sharp takes 5.3 minutes, one careless 5.7, five steady and twenty mixed 5.4,
 | Slowburn            | 3,808                     | 11                 | 2,520          | 12            |
 | The Long Drink      | 5,818                     | 12                 | 3,360          | 11            |
 | The Walking Light   | 5,022                     | 10                 | 2,940 or 4,410 | 12            |
-| The Stray Point     | 10,213                    | 15                 | 4,800          | 12            |
+| The Stray Point     | 9,939                    | 14                 | 4,800          | 12            |
 
 The minutes of coins are against the target for the area; Lashings is measured by that of the far isles, and Swelter by that of Frostspire Reach. Stand-ins never look away, so the times are the least one needs. For the Hum Below they are against what the Lamplighter Rod really makes at sea (3,713 coins an hour in `pnpm pacing open-sea`), because the sea's target is lower than any rod brings there.
 

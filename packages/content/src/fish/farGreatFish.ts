@@ -21,7 +21,7 @@ export const FAR_GREAT_FISH: readonly FishSpecies[] = [
     rarity: 'legendary',
     hint: 'It found it, so it is wearing it.',
     fact: 'A sponge crab cuts a sponge to its size and carries it on its back like a hat.',
-    weight: { min: 1700, max: 5000 },
+    weight: { min: 1700, max: 4800 },
     pricePerKg: 2.7,
     look: {
       length: 1.5,
