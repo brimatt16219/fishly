@@ -59,7 +59,7 @@ export const GODSDEEP_RODS: readonly Rod[] = [
     stats: { lure: 90, luck: 340, control: 35, calm: 34, strength: 400_000 },
     coat: { id: 'nightlit', chance: 0.05 },
     gives: {
-      home: { area: 'godsdeep', coat: 'nightlit', chance: 0.38 },
+      home: { area: 'godsdeep', coat: 'nightlit', chance: 0.31 },
       reel: { start: 0.1 },
       second: 0.25,
       heavier: 1.4,

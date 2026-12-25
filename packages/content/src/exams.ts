@@ -433,9 +433,9 @@ export const EXAMS: readonly Quest[] = [
     waiting: 'Hold it upright when you set it down. No. A little more. No. Never mind, it knows.',
     goal: 'Bring it in without one jerk',
     trial: {
-      rule: { by: 'gentle', speed: 0.34 },
+      rule: { by: 'gentle', speed: 0.24 },
       lands: 18,
-      path: INSIDE,
+      path: DRIFTS,
       says: ['Slowly up, and slowly down, as one closes a door behind which somebody is sleeping.'],
       lost: 'Ting. That was the bell. Nobody woke, this time. Again.',
       lines: [

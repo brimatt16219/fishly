@@ -95,7 +95,7 @@ export const GODSDEEP_SECRETS: Readonly<Record<string, FishSecret>> = {
   'five-in-a-row': {
     habitats: ['table-water'],
     share: 1,
-    prefers: { time: ['night', 'dawn'], weather: ['clear', 'rain'], bait: ['lugworm'] },
+    prefers: { time: ['night', 'dawn'], weather: ['clear', 'fog'], bait: ['lugworm'] },
     fight: { behaviours: ['sulker', 'drifter', 'circler'], tempo: 0.42, stamina: 0.84 },
   },
   'six-gill-great-aunt': {

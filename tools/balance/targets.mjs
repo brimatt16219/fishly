@@ -84,6 +84,7 @@ const IN_HAND = {
     [130, 'slowfrost-rod'],
     [180, 'crown-prong-rod'],
     [230, 'rose-window-rod'],
+    [280, 'night-light-rod'],
   ],
   heatproof: [
     [20, 'pothook-rod'],

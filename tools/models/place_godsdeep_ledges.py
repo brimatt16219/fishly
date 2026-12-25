@@ -687,7 +687,7 @@ def _single(kind):
         # The little shine that they have down there.
         m.lathe([(0.66, 0), (0.66, 0.02)], 9).paint("spongeGlow").use("flame")
         m.light(0, 0.4, 0.3)
-        m.stands()
+        m.stands(0.6)
 
     return one
 

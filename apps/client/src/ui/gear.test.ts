@@ -142,7 +142,7 @@ describe('gear on the page', () => {
       'Every fight starts with the reel 10% fuller',
       'Fish come heavier',
       '25% of catches bring a second fish',
-      '38% of fish are Nightlit at The Godsdeep',
+      '31% of fish are Nightlit at The Godsdeep',
       'A bite waits 60% longer for your hand',
       'A leaf and Lure +7 for each new kind you land, up to 6',
       'A kind that it has just seen takes them all off again',

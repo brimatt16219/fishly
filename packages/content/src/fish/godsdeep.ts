@@ -827,7 +827,7 @@ export const GODSDEEP_FISH: readonly FishSpecies[] = [
     hint: 'It has a small, sleeping face. You know it from somewhere.',
     fact: 'Whales sleep with one half of the brain, so as not to forget to breathe.',
     weight: { min: 1200, max: 3400 },
-    pricePerKg: 3.6,
+    pricePerKg: 3.5,
     look: {
       length: 2.6,
       depth: 0.42,
