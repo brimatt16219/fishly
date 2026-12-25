@@ -2193,7 +2193,15 @@ Proposed (task 5.25, first version). Every name is a placeholder.
 
 **What an hour is worth** (`pnpm places`, nothing mastered / everything): with the Rose Window 49,110 / 89,070 coins in the Nave, 44,180 / 82,730 in the rest of the city and 38,440 / 63,760 round the whirlpool, against a target of 58,000, which is as far under it as Stormcrown is under its own. With the Crown Prong, which one has on coming here, 12,480 to 16,240: that rod brings 35,670 at home, where its coat is common, so coming here pays in XP (24,340 against 20,900) until the Rose Window is bought. The prices of these fish were raised by 18%, and by 40% round the whirlpool.
 
-**Left for the second round:** its boss and its hunts, a trial, a board of jobs, a crew, a race, most of the fifteen people who talk, and those who walk about.
+**A town lives there (second round).** Five more people: Lambert Flask, who throws the post into the whirlpool and gets it back; Honora Cushing, who tucks in beds and lamps; Avis Treble, Peregrine, and Number Nine, a snail with a number on his house who hears a hum day and night, which is himself. Five walk about, one with a cat shark on a lead, all of them only where no song brings water. On the Spire hang a mailbox and a board of odd jobs, and a tag that takes a suit says so before it is taken. **The Captains' Cabins** are an inn in the stern of a ship in the Dry Dock.
+
+**Its later tales.** _Who Put Out the Lamps_ is a chain through all five quarters of the Streets: five people have each put out one lamp, for a kind reason or a shy one. Each lamp lit is seen burning by whoever lit it, and with all five the fish of the Streets bite after 0.85 of the wait, for that player. It pays 24,000 coins, 32,000 XP and a title. Four errands: _Just Leaving_, _Number Eight_ (in which one talks him round), _Autumn, Two Jars_ and _Both Ends of a Note_, for 10,000 to 12,000 coins each. The trial is Cecily's long note, in _The Missing Note_, and there is no other.
+
+**On One Breath** is a race: once round a ring of eight gates of buoys with bells, by any boat, without a suit, by the rules of the round of Stormcrown and with times for each boat. Its gates lie outside the reach of both whirlpools, and a run is over as soon as a whirlpool draws the boat, or somebody tows it. Sailing it pays nothing; two quests do, each once, 9,000 coins for a fair time and 14,000 and a title for a swift one.
+
+**The Second Row** (Cyril, at the row book in the Nave) is the fifth crew with five ranks, from Hum to Solo: it asks one to be there as the song changes, to dust the mouths of the stone singers, to stand beside the Third Voice. It gives a hat with a candle, a flag and a tuning fork to hum by, and has no boat. An hour of its work is worth 104 to 105% of one of fishing, and the last rank takes 59 jobs, 5.4 hours (`pnpm crews`).
+
+**Not built from the design:** the islets of the Upbeat, the Plughole and the Rehearsal. Its boss and its hunts are tasks of their own.
 
 ### Lashings
 

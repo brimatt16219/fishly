@@ -1,4 +1,4 @@
-import { BOAT_DOCKS, type QuestTask, SEA, SEA_MAP } from '@fishly/content';
+import { BOAT_DOCKS, INSIDE_ROOMS, INSIDES, type QuestTask, SEA, SEA_MAP } from '@fishly/content';
 import { CONTENT } from '@fishly/content/secret';
 import { describe, expect, it } from 'vitest';
 import {
@@ -16,6 +16,7 @@ import {
   swapsLeft,
   writeCrewRecord,
 } from './crews.ts';
+import { thresholdsOf } from './insides.ts';
 import { mayTake, newQuest, questAfter } from './quests.ts';
 import { WalkMap } from './walk.ts';
 
@@ -159,11 +160,16 @@ describe('every job', () => {
         return [];
     }
   };
-  /** Whether somebody who comes ashore at the nearest dock gets to within reach of a spot. */
+  /** Where one comes ashore, and where one steps out of a door into a room: `insides.test.ts` walks to those. */
+  const starts = [
+    ...BOAT_DOCKS,
+    ...thresholdsOf(INSIDES, INSIDE_ROOMS).flatMap(({ to }) => (to.room ? [to] : [])),
+  ];
+  /** Whether somebody who comes ashore at the nearest dock, or in at a door, gets to within reach of a spot. */
   const isReached = (spot: { x: number; z: number; reach: number }): boolean => {
     const away = (dock: { x: number; z: number }): number =>
       Math.hypot(dock.x - spot.x, dock.z - spot.z);
-    const [dock] = [...BOAT_DOCKS].sort((a, b) => away(a) - away(b));
+    const [dock] = [...starts].sort((a, b) => away(a) - away(b));
     if (!dock || away(dock) > 130) return false;
     const near = spot.reach * 0.7;
     for (let turn = 0; turn < 8; turn++) {
