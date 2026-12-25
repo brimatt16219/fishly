@@ -39,6 +39,8 @@ export type HuntPart =
   | 'helped'
   /** They pulled or helped, and it got away. */
   | 'gone'
+  /** It was too late for the fish it was, and is theirs as another. */
+  | 'cooled'
   | 'none';
 
 export type HuntEvent =

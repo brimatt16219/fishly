@@ -3,6 +3,7 @@ import { type AreaId, type Boat, GREAT_PAGE, type Hunt } from '@fishly/content';
 import {
   type CaughtFish,
   type Due,
+  fromShore,
   HuntCalls,
   type HuntMessage,
   type HuntPart,
@@ -344,6 +345,7 @@ export class Hunts {
     if (run && hunt.body.length > 0) return run.away(x, z, now);
     const at = run?.at(now) ?? wayOf(hunt).at(starts);
     const { thing } = hunt;
+    if (thing.kind === 'flight') return fromShore(thing, x, z);
     if (thing.kind !== 'lanterns' || !run) return Math.hypot(at.x - x, at.z - z);
     // A chain is near if any of it is.
     let least = Number.POSITIVE_INFINITY;
@@ -516,6 +518,9 @@ export class Hunts {
         bites: secret?.bites ?? { least: 0, most: 0 },
         baseXp: secret?.baseXp ?? 1,
         weak: hunt.words.weak,
+        ...(hunt.thing.kind === 'flight' && {
+          late: { seconds: hunt.thing.cools, fishId: hunt.thing.stone },
+        }),
       },
     };
   }
@@ -554,22 +559,23 @@ export class Hunts {
    * A great fish is a player's: their record, and what the database writes of it with
    * the fish. `isFresh`: the first of its kind this week, which their guild counts.
    */
-  keep(seat: Seat, { id, visit }: Pick<GreatWater, 'id' | 'visit'>): HuntMet {
+  keep(seat: Seat, { id, visit, cooled }: Pick<GreatWater, 'id' | 'visit' | 'cooled'>): HuntMet {
     const thrown = this.thrown.get(seat.id);
     const here = this.visits.find((one) => one.visit === visit);
     const key = this.keyOf(seat);
     if (thrown?.visit === here) here?.run?.thing.take(thrown?.one ?? 0);
     this.thrown.delete(seat.id);
-    here?.run?.landed(key);
+    if (!cooled) here?.run?.landed(key);
     const company = Math.max(1, here?.run?.company ?? 1);
-    const met = this.note(seat, id, visit, true, company);
+    const met = this.note(seat, id, visit, !cooled, company);
     const record = seat.hunts.find(({ hunt }) => hunt === id);
     const landings = record?.landings ?? 1;
     this.toTell.set(seat.id, () => {
       this.tell(seat, {
         type: 'over',
         hunt: id,
-        part: 'lands',
+        // One that has cooled is theirs, and nothing they landed.
+        part: cooled ? 'cooled' : 'lands',
         coins: 0,
         xp: 0,
         company,
@@ -577,7 +583,7 @@ export class Hunts {
       });
       this.greet(seat);
       const hunt = this.room.content.hunts.hunts.find((one) => one.id === id);
-      if (hunt) this.host.met(seat, hunt, true);
+      if (hunt) this.host.met(seat, hunt, !cooled);
     });
     return met;
   }

@@ -13,6 +13,7 @@ import {
   type Recipe,
   SEASONS,
   type Season,
+  STRAYS,
   SWELTER_RAIN,
   type Swap,
   TRAVEL_PAGE,
@@ -167,6 +168,7 @@ import {
   songAt,
   startTrial,
   startWeather,
+  strayOver,
   streamSeed,
   type Thing,
   type TrapMessage,
@@ -1527,6 +1529,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           past: this.bell.rings(seconds()),
           borrowed: {
             ...placeSky(islandSettings.content.sea, x, z, this.state),
+            ...strayOver(STRAYS, x, z, Date.now() / 1000)?.lends,
             ...this.stopclock.lends(id, water),
             ...(this.reach.wait(water.area, seconds()) && { weather: 'aurora' as const }),
           },
@@ -3085,7 +3088,12 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   /** What else a cast is told of its water: the fish that travel and are here today, and the schools about it. */
   private aboutFor(water: Water, x: number, z: number): Pick<Water, 'visitors' | 'prey'> {
     if (water.hunt || water.lone) return {};
-    const visitors = visitorsTo(islandSettings.content.travels, water, Date.now());
+    const now = Date.now();
+    const visitors = [
+      ...visitorsTo(islandSettings.content.travels, water, now),
+      // Those of a stray weather go where it goes.
+      ...(strayOver(STRAYS, x, z, now / 1000)?.fish ?? []),
+    ];
     const prey = this.passers.schoolsNear(x, z, seconds() + this.flight);
     return { ...(visitors.length > 0 && { visitors }), ...(prey.length > 0 && { prey }) };
   }
@@ -3288,6 +3296,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (this.sleeper.next(this.state.hour) !== undefined) return;
     // Played to its end: it counts for everybody who is there, whoever struck.
     const { sea, sleeper } = islandSettings.content;
+    this.hunts.deed('lullaby');
     for (const one of this.seats.values()) {
       if (one.inside || placeAt(sea, one.placed.x, one.placed.z)?.id !== sleeper.place) continue;
       this.quest(one, { type: 'lulled' });
@@ -3461,6 +3470,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
 
   private tellCarriers(): void {
     this.state.dawdler = this.fleet.dawdler.seconds;
+    this.state.strays = Math.floor(Date.now() / 1000);
     const { number, left } = this.fleet.raftmarket.stay;
     this.state.raft = number;
     this.state.raftLeft = Math.ceil(left);
