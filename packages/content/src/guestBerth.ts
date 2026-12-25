@@ -21,7 +21,7 @@ export const BERTH_BLOCKING: Readonly<Record<string, number>> = {
   'guest-bell': 0.6,
 };
 /** What he came in: it lies before the bench. */
-export const BERTH_AFLOAT: readonly Row[] = [['guest-boat', BERTH.x - 1.4, 0, 11.5, 100]];
+export const BERTH_AFLOAT: readonly Row[] = [['guest-boat', BERTH.x - 1.7, 0, 11.1, 100]];
 
 const MEETING: Quest = {
   id: 'one-word',

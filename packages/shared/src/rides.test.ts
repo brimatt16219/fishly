@@ -39,10 +39,10 @@ describe('people taken along by boat', () => {
     const walk = new WalkMap(SEA_MAP);
     const sea = new SeaMap(SEA_MAP, walk);
     for (const { quest, task } of RIDES) {
-      const near = [0, 1, 2, 3, 4, 5, 6, 7].some((i) =>
-        walk.fits(task.from.x + Math.sin(i), task.from.z + Math.cos(i)),
-      );
-      expect(near, quest.id).toBe(true);
+      expect(walk.fits(task.from.x, task.from.z), quest.id).toBe(true);
+      for (const { person, x, z } of quest.steps.flatMap(({ stands }) => stands ?? [])) {
+        expect(walk.fits(x, z), `${quest.id}: ${person}`).toBe(true);
+      }
       const berths = CONTENT.boatDocks
         .flatMap(({ moorings }) => moorings)
         .filter((one) => Math.hypot(one.x - task.from.x, one.z - task.from.z) <= RIDE_BOAT - 2);

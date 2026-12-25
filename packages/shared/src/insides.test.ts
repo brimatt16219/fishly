@@ -33,6 +33,7 @@ const doors = thresholdsOf(INSIDES, INSIDE_ROOMS);
 const LANDINGS: Readonly<Record<string, { x: number; z: number }>> = {
   'coral-steps': { x: 103, z: 408 },
   lanternquay: { x: 2, z: 20 },
+  'gullwing-bar': { x: -282, z: 401.2 },
   'frostspire-reach': { x: 78.4, z: -873 },
   'mistmere-fen': { x: -316 + 38, z: -236 + 32.6 },
   'emberjaw-caldera': { x: 548.3, z: -433.2 },

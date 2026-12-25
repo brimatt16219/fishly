@@ -14,7 +14,7 @@ import type { Quest, Townsperson } from './types.ts';
  */
 
 /** Where whoever leaves Lanternquay waits: at the end of the boatyard's pier, clear of its sign and the mailbox. */
-export const QUAY_WAIT = { x: 22.2, y: DECK, z: 12.1, turn: 200 } as const;
+export const QUAY_WAIT = { x: 20.2, y: DECK, z: 12.1, turn: 160 } as const;
 /** The water where whoever comes to Lanternquay gets out, between the old quay and the boatyard. */
 export const QUAY_WATER = { x: 14, z: 21, reach: 16 } as const;
 /** The bar where the door stands without a house. */
@@ -45,6 +45,16 @@ export const PASSENGERS: readonly Townsperson[] = [
       'I am told that you have a boat. Does it creak? Everything that I have been in so far has creaked.',
       'I do not care where, so long as nobody hums there. Long Legs, I thought. It stands well out of the water.',
       'You breathe rather loudly. I do not mean it unkindly. I have made a note of it.',
+    ],
+    says: [
+      {
+        when: { weather: ['rain', 'storm'] },
+        line: 'Rain is the one thing that I do not mind. It says the same all night, and it does not want an answer.',
+      },
+      {
+        when: { time: ['night'] },
+        line: 'You are up, too? Then you will know. Everything is louder at night. It has less to do.',
+      },
     ],
   },
 ];
@@ -234,7 +244,7 @@ const KEEPS_STILL: Quest = {
       task: {
         by: 'ride',
         person: 'wren',
-        from: { x: -675.1, y: 0.8, z: 346.3, turn: 40 },
+        from: { x: -678.6, y: 0.8, z: 345.3, turn: 40 },
         to: QUAY_WATER,
         aboard: 'Take Wren Orlop to Lanternquay',
         fast: 'FASTER! I mean, I am holding on. But faster.',
