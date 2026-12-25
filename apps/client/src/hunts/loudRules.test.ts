@@ -33,6 +33,9 @@ describe('the Quarrel', () => {
     expect(ruleWords(quarrel({ taken: [90, 70] }), false, false)).toContain('brown');
     expect(ruleWords(quarrel({ taken: [60, 90] }), false, false)).toContain('grey');
     expect(ruleWords(quarrel({ taken: [80, 78] }), false, false)).toBe('Tire both alike.');
+    expect(ruleWords(quarrel({ count: 1, taken: [0, 5] }), false, false)).toBe(
+      'Nothing left in the brown one. Now the grey one!',
+    );
     expect(ruleWords(quarrel({ mood: 'feeds', taken: [50, 90] }), false, true)).toBe(
       'A bite for the brown one! Scold them, quick!',
     );

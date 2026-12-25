@@ -115,6 +115,8 @@ function quarrelWords(at: AtHand, isLight: boolean, canWork: boolean): string {
   if (mood === 'feeds') {
     return canWork ? `A bite for ${tired}! Scold them, quick!` : `A bite for ${tired}!`;
   }
+  // A line on one that has nothing left pulls at nothing, however little the other has.
+  if (Math.min(left, right) === 0) return `Nothing left in ${tired}. Now ${fresh}!`;
   if (count > 0) return 'Not a word out of either. Pull!';
   if (isLight) return canWork ? 'Scold them, and they stop to listen.' : 'They are at it again.';
   if (Math.abs(left - right) >= 8) return `Now ${fresh}: go round to it.`;
