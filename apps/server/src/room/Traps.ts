@@ -3,6 +3,7 @@ import type { Content } from '@fishly/content/secret';
 import {
   type HauledFish,
   insideAt,
+  isKeptWater,
   seasonAt,
   type TrapProblem,
   type TrapSet,
@@ -80,6 +81,8 @@ export class Traps {
   /** The water a trap would lie in at a spot. Lava is none, for it would burn, nor any indoors. */
   private waterFor({ x, z }: { x: number; z: number }): ReturnType<WalkMap['waterAt']> {
     const water = this.walk.waterAt(x, z);
+    // Nor one that is there for one player and not for the next.
+    if (isKeptWater(this.content.late, { x, z })) return undefined;
     return water?.liquid === 'lava' || insideAt(INSIDE_ROOMS, x, z) ? undefined : water;
   }
 

@@ -78,6 +78,7 @@ import { checkHunts, GREAT_AREA } from './validateHunts.ts';
 import { checkInsides } from './validateInsides.ts';
 import { checkLamps } from './validateLamps.ts';
 import { checkLargePlaces } from './validateLarge.ts';
+import { checkLate } from './validateLate.ts';
 import { checkMarket } from './validateMarket.ts';
 import { checkPassers } from './validatePassers.ts';
 import { checkPets } from './validatePets.ts';
@@ -147,6 +148,7 @@ export function validate(content: Content): string[] {
     if (earn) checkEarn(new Entry(`Animal's hat ${show(id)}`, problems), earn, content);
   }
   checkInsides(content, problems);
+  checkLate(content, problems);
   checkBillAndCases(content, problems);
   checkMarket(content, problems);
   checkFurniture(content, problems);

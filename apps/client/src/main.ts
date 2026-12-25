@@ -47,6 +47,7 @@ import {
   JAR,
   KITE,
   LAMP_ROUND,
+  LATE,
   LEDGE_RULES,
   LEVELS,
   LONG_BEAM_QUEST,
@@ -329,6 +330,7 @@ import { BillShow } from './lashings/BillShow';
 import { CrewSide } from './lashings/CrewSide';
 import { LashShow } from './lashings/LashShow';
 import { LASHINGS_WATER, lashingsPlace } from './lashings/look';
+import { LateDesk } from './late/LateDesk';
 import { lastWords, MarketDesk, wareModel } from './market/MarketDesk';
 import { lookPartOf } from './market/words';
 import { Midway } from './midway/Midway';
@@ -1247,6 +1249,31 @@ async function start(): Promise<void> {
     },
   });
   document.body.append(works.hands.element, works.scales.element);
+  /** Hush, the Moon Basin, the Toll Rock and the Toe. */
+  const late = new LateDesk({
+    rules: LATE,
+    models,
+    seconds: () => seconds,
+    ask: (request) => link.askLate(request),
+    say: (words, lasts) => say(words, lasts),
+    play: (effect) => sound.play(effect),
+    playAt: (effect, x, z) => sound.playAt(effect, x, z),
+    splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
+    ripple: (x, z) => ripple(x, z),
+    shake: (pixels, lasts) => {
+      if (!settings.lessFlashing) feel.shake(pixels, lasts);
+    },
+    hush: (share) => sound.hush(share),
+    picture: (fishId) => fishPicture(fishId),
+    beforePanel: () => {
+      if (loop.busy) return false;
+      loop.walk();
+      shutPanels();
+      return true;
+    },
+  });
+  document.body.append(late.moons.element, late.toll.element);
+  if (world) scene.add(late.group);
   /** The rooms of the Fen that the bell changes, and its lost folk. The gallery has none. */
   const pastRooms = world ? new PastRooms(models) : undefined;
   const homes = world
@@ -1311,6 +1338,7 @@ async function start(): Promise<void> {
           wave: !bossShow?.ray.awake && isDry(STORM, sky.hour, WORLD_RULES.dayLengthSeconds / 24),
           rods: ownRods(),
           songs: songWays(CHOIR, sky.hour),
+          moonless: late.isMoonless,
           fought: bossShow?.records.map(({ boss }) => boss) ?? [],
         }),
         word: { ask: () => market?.ask() === true, said: () => market?.said() },
@@ -2206,6 +2234,7 @@ async function start(): Promise<void> {
       fishly: {
         tackle,
         player,
+        late,
         character,
         line,
         rig,
@@ -2632,7 +2661,7 @@ async function start(): Promise<void> {
   const isOpenWater = (x: number, z: number): boolean => {
     // The net that a letter is for is as good as water.
     if (small?.takesLetter(x, z)) return true;
-    if (!works.isThere(walk?.waterAt(x, z))) return false;
+    if (!works.isThere(walk?.waterAt(x, z)) || !late.isThere(walk?.waterAt(x, z))) return false;
     const level = poolLevel(x, z);
     const ground = groundAt(x, z);
     if (level === undefined) return ground === undefined;
@@ -4385,6 +4414,8 @@ async function start(): Promise<void> {
       ...ember.panels,
       works.hands,
       works.scales,
+      late.moons,
+      late.toll,
       swapPanel,
       ...crewSide.panels,
       noticePanel,
@@ -4421,6 +4452,8 @@ async function start(): Promise<void> {
       ...ember.panels,
       works.hands,
       works.scales,
+      late.moons,
+      late.toll,
       swapPanel,
       ...crewSide.panels,
       bookPanel,
@@ -5570,6 +5603,7 @@ async function start(): Promise<void> {
     bells?.left();
     rope?.left();
     ledges?.left();
+    late.left();
     bossShow?.clear();
     hunts?.clear();
     night.clear();
@@ -5780,6 +5814,7 @@ async function start(): Promise<void> {
     bells: (message) => bells?.hear(message),
     rope: (message) => rope?.hear(message),
     ledges: (message) => ledges?.hear(message),
+    late: (message) => late.hear(message),
     swap: (message) => swapPanel.hear(message),
     market: (message) => market?.hear(message),
     door: (message) => insides?.hear(message),
@@ -6011,6 +6046,7 @@ async function start(): Promise<void> {
           altarDesk.panel.update(message.bag);
           ember.update(message.bag);
           works.setBag(message.bag);
+          late.setBag(message.bag);
           swapPanel.setBag(message.bag);
           crewSide.setBag(message.bag);
           market?.stall.setBag(message.bag);
@@ -6373,7 +6409,9 @@ async function start(): Promise<void> {
         const edge = sinksAt();
         return edge && deepCast?.out(edge.lip, held);
       },
-      hookOf: () => RODS.find(({ id }) => id === loop.rodId)?.gives?.hook ?? 1,
+      hookOf: () =>
+        (RODS.find(({ id }) => id === loop.rodId)?.gives?.hook ?? 1) *
+        late.hookAt(line.bobberPosition),
       wouldBurn: (charge) => wouldBurn(charge) ?? refusedThere(charge) ?? covered(charge),
       windUp: () => {
         hideCard();
@@ -7762,6 +7800,19 @@ async function start(): Promise<void> {
           ? { x: line.bobberPosition.x, z: line.bobberPosition.z }
           : undefined,
     });
+    if (world) {
+      late.update({
+        delta,
+        seconds,
+        hour: sky.hour,
+        player: player.position,
+        area:
+          walk?.waterAt(player.position.x, player.position.z)?.area ??
+          (inRoom?.inside.of === GODSDEEP.place ? GODSDEEP.place : ''),
+        bobber: line.state === 'floating' ? line.bobberPosition : undefined,
+        bites: loop.stage === 'bite',
+      });
+    }
     ledges?.update({
       delta,
       hour: sky.hour,
@@ -8099,6 +8150,7 @@ async function start(): Promise<void> {
           storm?.use(player.position.x, player.position.z) ??
           jar?.use(player.position.x, player.position.z) ??
           ledges?.use(player.position.x, player.position.z) ??
+          late.use(player.position.x, player.position.z) ??
           temple?.use(player.position.x, player.position.z));
     }
     // At sea, what there is to do for a great fish comes before a boat or a net.
@@ -8572,6 +8624,7 @@ async function start(): Promise<void> {
       bells?.goal ??
       rope?.goal ??
       ledges?.goal ??
+      late.goal ??
       lampShow?.goal ??
       bill?.goal ??
       cups?.goal ??

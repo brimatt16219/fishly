@@ -20,6 +20,7 @@ import { KETTLE_ROCK_FISH } from './fish/kettleRock.ts';
 import { KITEHOOK_BLUFF_FISH } from './fish/kitehookBluff.ts';
 import { LANTERNQUAY_FISH } from './fish/lanternquay.ts';
 import { LASHINGS_FISH } from './fish/lashings.ts';
+import { LATE_FISH } from './fish/lateIsles.ts';
 import { LONG_LEGS_FISH } from './fish/longLegs.ts';
 import { LOW_HARBOUR_FISH } from './fish/lowHarbour.ts';
 import { LOW_HOLD_FISH } from './fish/lowHold.ts';
@@ -30,6 +31,7 @@ import { OFF_THE_TOP_FISH } from './fish/offTheTop.ts';
 import { ONE_ROOT_FISH } from './fish/oneRoot.ts';
 import { OPEN_PALM_FISH } from './fish/openPalm.ts';
 import { OPEN_SEA_FISH } from './fish/openSea.ts';
+import { PAINTBOX_FISH } from './fish/paintbox.ts';
 import { POT_LUCK_FISH } from './fish/potLuck.ts';
 import { QUARTERHOLM_FISH } from './fish/quarterholm.ts';
 import { RAFTMARKET_FISH } from './fish/raftmarket.ts';
@@ -224,6 +226,8 @@ export { JOBS } from './jobs.ts';
 export { KITE } from './kitehook.ts';
 export { LAMP_ROUND } from './lamps.ts';
 export type { LampRules, OldLamp } from './lampTypes.ts';
+export { LATE } from './latePlaces.ts';
+export type * from './lateTypes.ts';
 export { POST } from './letters.ts';
 export { LEVELS } from './levels.ts';
 export { LOOKS } from './looks.ts';
@@ -530,6 +534,7 @@ export const FISH: readonly FishSpecies[] = [
   ...STORMCROWN_BASIN_FISH,
   ...SUNKEN_CHOIR_FISH,
   ...GODSDEEP_FISH,
+  ...PAINTBOX_FISH,
   ...SWELTER_BASIN_FISH,
   ...SWELTER_HUFF_FISH,
   ...SWELTER_CAVE_FISH,
@@ -548,6 +553,7 @@ export const FISH: readonly FishSpecies[] = [
   ...MOTHWICK_WOOD_FISH,
   ...SEVEN_ALONE_FISH,
   ...TOADSTOOLS_FISH,
+  ...LATE_FISH,
   ...QUARTERHOLM_FISH,
   ...LASHINGS_FISH,
   ...UNPAID_BILL_FISH,

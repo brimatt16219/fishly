@@ -2281,7 +2281,20 @@ Each mark further down takes a second to let out, has fish wait 12% longer and t
 
 **What the town pays** is by the time it takes, at 29,000 coins and 34,000 XP an hour (`pnpm places`, `pnpm jobs`).
 
-**Left:** its boss (the fish still on his line) and its hunt, the Paintbox (5.123.3), and Wakeling's flat and his passage on Long Legs (5.116.2). The Bedside's water and its great hand stand ready for the boss.
+**The Paintbox (task 5.123.3, proposed, built)** lies between the Ink and the Dormitory: after the dark, and before the quiet, a rest. The smallest of the eight washed the brushes here. Six colours lie round a basin like slices of a cake, with the water they were rinsed in at the middle, and the colour under the bobber decides who bites. It has seven fish.
+
+**Left:** Wakeling's flat and his passage on Long Legs (5.116.2).
+
+### The Late Isles: Hush, the Moon Basin, the Toll Rock and the Toe
+
+Proposed, and built as a first version (task 5.28). Four small places at sea for levels 200 to 300, one area in the book, each with one idea, its own fish and a reason to come back. They hold no rod and no bait. The room decides all of it.
+
+- **Hush.** A white islet with one bare tree. Within its ring nothing is heard, so a bite is a white mark that hops over the bobber, with rings that go on for as long as it bites, and it waits 1.3 times as long: it plays the same with the sound off. Whoever keeps still for 20 seconds fishes the Dead Quiet, with other fish. Perpetua Mumm talks in cards.
+- **The Moon Basin.** A silver bowl on a dark hill, dry by day. From 18:00 to 6:00 there is water in it, and tonight's moon lies in the water: eight nights, eight moons, a fish to each. Another day begins at noon, and rooms that open together have the same moon. The board says in how many nights each comes, which is the visible guarantee: never more than eight nights, or 3.2 hours. On the night without a moon the round door is bare, and under it seven moons hang on hooks. One of them may be hung in the basin until the next noon, for oneself alone, so any moon can be had on that night.
+- **The Toll Rock.** A rock with a troll's face and five round doors in the ground. For each door it names a common or uncommon fish of another sea, another one each noon. The fish is given up for good, never a favourite, and that door is down for ten minutes for whoever paid, also over a new connection. One door at a time. Behind them is a water of Emberjaw, Lashings, Coral Steps, the Fen or Frostspire, where bites take 0.65 of the wait and Giants are 4 times as likely, up to the cap that holds everywhere. Its fish count for their own area and pay what they pay there.
+- **The Toe.** At the other end of the sea from the sleeper of the Godsdeep, one toe sticks out of the blanket, and the Hampers picnic beside it. Whoever tickles it is set down on the jetty. The water round it is odd for two minutes, with fish that come for nothing else, and in the Godsdeep the wait is 0.85 for as long. Then it sleeps for two minutes more.
+
+What an hour brings (`pnpm places`, coins and XP, not mastered): at level 200 Hush 18,830 and 26,050 beside the Choir's 14,180 and 23,010; at 260 the Toe 25,250 and 31,310, the Moon Basin 24,470 and 31,540, Hush 22,260 and 30,770, beside the Godsdeep's 29,220 and 34,460; at 285, with the Night Light, the Paintbox 66,530 and 38,380 beside the Godsdeep's 82,810 and 37,500.
 
 ### Lashings
 

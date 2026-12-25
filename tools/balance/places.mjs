@@ -41,6 +41,11 @@ const all = (areaId, says) =>
 /** A bait at the end of a string takes a while to climb. */
 const climbs = (share) => ({ walk: Math.round(CONTENT.kite.climbs * share) });
 
+const paints = Object.fromEntries(
+  ['red', 'orange', 'yellow', 'green', 'blue', 'violet', 'rinse'].map((id) => [`paint-${id}`, {}]),
+);
+const moons = Object.fromEntries(CONTENT.late.moon.phases.map(({ habitat }) => [habitat, {}]));
+
 /**
  * Every place, with the levels it is meant for and its waters as a player fishes them who
  * has come for what is special there. Waters are fished alike unless `often` says otherwise.
@@ -404,6 +409,23 @@ export const PLACES = [
       'the-ink': { wait: sooner(CONTENT.godsdeep.answer.wait, 0.5), walk: 2 },
       'his-water': { wait: 1 + CONTENT.godsdeep.line.slower, walk: 2 },
     },
+  },
+  { name: 'The Paintbox', area: 'godsdeep', levels: [270, 300], waters: paints },
+  // Whoever comes to Hush keeps still there for most of a stay.
+  {
+    name: 'Hush',
+    area: 'late-isles',
+    levels: [200, 260],
+    waters: { 'hush-water': { often: 0.4 }, 'dead-quiet': { often: 0.6 } },
+  },
+  // One night of eight for each moon, and an evening's way there: they are fished alike here.
+  { name: 'The Moon Basin', area: 'late-isles', levels: [225, 290], waters: moons },
+  // It curls for two minutes out of four.
+  {
+    name: 'The Toe',
+    area: 'late-isles',
+    levels: [250, 300],
+    waters: { 'toe-water': { often: 0.5 }, 'toe-stirred': { often: 0.5, walk: 2 } },
   },
   // A dream lasts five minutes, the last of them the best, and then it is round to his ear again.
   {

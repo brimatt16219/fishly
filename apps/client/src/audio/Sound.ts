@@ -44,6 +44,7 @@ function isNight(hour: number): boolean {
 export class Sound {
   private context: AudioContext | undefined;
   private kit: Kit | undefined;
+  private heard = 1;
   private master: GainNode | undefined;
   private effects: GainNode | undefined;
   private ambience: GainNode | undefined;
@@ -182,10 +183,21 @@ export class Sound {
     this.applyVolumes();
   }
 
+  /** The share of all sound that is left: by Hush there is none (`late/LateDesk.ts`). */
+  hush(share: number): void {
+    if (share === this.heard) return;
+    this.heard = share;
+    this.applyVolumes();
+  }
+
   private applyVolumes(): void {
     if (!this.master || !this.effects || !this.ambience || !this.context) return;
     const now = this.context.currentTime;
-    this.master.gain.setTargetAtTime(stepGain(this.volumes.master) * HEADROOM, now, 0.05);
+    this.master.gain.setTargetAtTime(
+      stepGain(this.volumes.master) * HEADROOM * this.heard,
+      now,
+      0.05,
+    );
     this.effects.gain.setTargetAtTime(stepGain(this.volumes.effects), now, 0.05);
     this.ambience.gain.setTargetAtTime(stepGain(this.volumes.ambience), now, 0.05);
   }

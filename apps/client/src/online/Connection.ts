@@ -71,6 +71,8 @@ import {
   type JobRequest,
   type LampMessage,
   type LampRequest,
+  type LateMessage,
+  type LateRequest,
   type LedgeMessage,
   type LedgeRequest,
   type LineSight,
@@ -432,6 +434,7 @@ export interface RoomEvents {
   rope(message: CourseMessage): void;
   /** The Draught and the Dormitory below the Godsdeep. */
   ledges(message: LedgeMessage): void;
+  late(message: LateMessage): void;
   /** The copper forks and the great jar of Lee Harbour. */
   jar(message: JarMessage): void;
   temple(message: TempleMessage): void;
@@ -632,6 +635,10 @@ export class Connection implements FishingLink {
   }
 
   /** Lifts the loose corner in the Draught, or lays it down. */
+  askLate(request: LateRequest): void {
+    if (this.available) this.room?.send(ROOM.late, request);
+  }
+
   askLedges(request: LedgeRequest): void {
     if (this.available) this.room?.send(ROOM.ledges, request);
   }
@@ -970,6 +977,7 @@ export class Connection implements FishingLink {
     on(ROOM.bells, (message: CourseMessage) => this.events.bells(message));
     on(ROOM.rope, (message: CourseMessage) => this.events.rope(message));
     on(ROOM.ledges, (message: LedgeMessage) => this.events.ledges(message));
+    on(ROOM.late, (message: LateMessage) => this.events.late(message));
     on(ROOM.jar, (message: JarMessage) => this.events.jar(message));
     on(ROOM.pour, (message: PourMessage) => this.events.pour(message));
     on(ROOM.temple, (message: TempleMessage) => this.events.temple(message));

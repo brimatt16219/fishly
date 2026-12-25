@@ -13,6 +13,7 @@ import { FEN_TALE } from './insides/fenTale.ts';
 import { LASH_TALES } from './insides/lashTale.ts';
 import { QUAY_QUESTS } from './insides/quayTale.ts';
 import { UNDERSOLD_QUESTS } from './insides/undersoldTale.ts';
+import { LATE_QUESTS } from './lateFolk.ts';
 import { STEPS } from './maps/coralSteps.ts';
 import { CLIFF, LAWN, SAND, TERRACE } from './maps/rows.ts';
 import { NOTICING_QUESTS } from './noticingQuests.ts';
@@ -1115,6 +1116,7 @@ export const QUESTS: readonly Quest[] = [
   ...CHOIR_ERRANDS,
   ...GODSDEEP_QUESTS,
   ...GODSDEEP_ERRANDS,
+  ...LATE_QUESTS,
   ...SWELTER_QUESTS,
   ...SWELTER_MORE_QUESTS,
   ...SEVEN_QUESTS,

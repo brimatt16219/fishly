@@ -18,6 +18,7 @@ import { FEN_WITHIN_HIDDEN, FEN_WITHIN_TITLES } from './insides/fenTale.ts';
 import { LASH_HIDDEN, LASH_TITLES } from './insides/lashTale.ts';
 import { QUAY_HIDDEN, QUAY_TITLES } from './insides/quayTale.ts';
 import { UNDERSOLD_HIDDEN, UNDERSOLD_TITLES } from './insides/undersoldTale.ts';
+import { LATE_HIDDEN, LATE_TITLES } from './lateFolk.ts';
 import { LEVEL_TITLES } from './levelTitles.ts';
 import { JAW } from './maps/emberjawCaldera.ts';
 import { NOTICING_TITLES } from './noticingQuests.ts';
@@ -167,6 +168,7 @@ export const HIDDEN_PLACES: readonly HiddenPlace[] = [
   ...STORM_WITHIN_HIDDEN,
   ...CHOIR_HIDDEN,
   ...GODSDEEP_HIDDEN,
+  ...LATE_HIDDEN,
   ...SWELTER_HIDDEN,
   ...SWELTER_MORE_HIDDEN,
   ...SEVEN_HIDDEN,
@@ -211,6 +213,7 @@ export const TITLES: readonly Title[] = [
   ...CHOIR_ERRAND_TITLES,
   ...GODSDEEP_TITLES,
   ...GODSDEEP_ERRAND_TITLES,
+  ...LATE_TITLES,
   ...SWELTER_TITLES,
   ...LASHINGS_TITLES,
   ...LASH_TITLES,

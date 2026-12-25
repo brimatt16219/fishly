@@ -136,7 +136,138 @@ const TURTLE_DUSK: PlaceLook = {
 };
 const TURTLE_NIGHT: PlaceLook = { ...SEVEN_NIGHT, sky: hex(0x34406c), glow: hex(0x3a4c74) };
 
+/** Hush: all white, with the colour gone out of the sea round it as the sound has. */
+const HUSH_DAY: PlaceLook = {
+  ...SEVEN_DAY,
+  light: 1.02,
+  ambient: 1.14,
+  saturation: 0.62,
+  tint: [0.98, 1, 1.05],
+  sun: hex(0xf0f4ff),
+  sky: hex(0xd4dce8),
+  shafts: 0,
+  mist: 0.12,
+  mistTop: 0.8,
+  mistColor: hex(0xe8eef6),
+  glow: hex(0xdce6f0),
+  glowShare: 0.6,
+};
+const HUSH_DUSK: PlaceLook = { ...HUSH_DAY, light: 0.92, sky: hex(0xa8acc8), lanterns: 1 };
+const HUSH_NIGHT: PlaceLook = {
+  ...HUSH_DAY,
+  light: 0.9,
+  sun: hex(0xc4d0ec),
+  sky: hex(0x4c5878),
+  mistColor: hex(0x8a98b8),
+  glow: hex(0x5a688c),
+  lanterns: 1,
+};
+
+/** The Moon Basin: violet by day, and by night as clear as the moon that is down in it. */
+const MOON_DAY: PlaceLook = {
+  ...SEVEN_DAY,
+  light: 0.96,
+  tint: [0.99, 0.98, 1.05],
+  sun: hex(0xe8dcff),
+  sky: hex(0xa8a4d8),
+  mistColor: hex(0xc4c0e8),
+  glow: hex(0x9aa0e0),
+};
+const MOON_DUSK: PlaceLook = { ...MOON_DAY, light: 0.92, sky: hex(0x7c68b0), lanterns: 1 };
+const MOON_NIGHT: PlaceLook = {
+  ...SEVEN_NIGHT,
+  light: 1,
+  ambient: 1.16,
+  sun: hex(0xd4e4ff),
+  sky: hex(0x2c3478),
+  glow: hex(0x4858b0),
+  shafts: 0.4,
+};
+
+/** The Toll Rock: a grey day under a rock's brow, and embers at night. */
+const TOLL_DAY: PlaceLook = {
+  ...SEVEN_DAY,
+  light: 0.94,
+  saturation: 0.96,
+  tint: [0.99, 1, 1],
+  sun: hex(0xf0e4cc),
+  sky: hex(0x9cb0b4),
+  shafts: 0,
+  glow: hex(0x7ca0a8),
+};
+const TOLL_DUSK: PlaceLook = { ...SEVEN_DUSK, light: 0.94, sky: hex(0x8a7c94) };
+const TOLL_NIGHT: PlaceLook = { ...SEVEN_NIGHT, sky: hex(0x2c3a50), glow: hex(0x38505c) };
+
+/** The Toe: a picnic's noon. */
+const TOE_DAY: PlaceLook = { ...SEVEN_DAY, light: 1.08, saturation: 1.12, sky: hex(0xbce8ec) };
+const TOE_DUSK: PlaceLook = { ...SEVEN_DUSK, sky: hex(0xd094a8), glow: hex(0xf8a4a0) };
+
 const LOOKS: Readonly<Record<string, SmallLook>> = {
+  hush: {
+    day: HUSH_DAY,
+    dusk: HUSH_DUSK,
+    night: HUSH_NIGHT,
+    water: {
+      shallow: 0xf0f6fa,
+      mid: 0xc0d2e0,
+      deep: 0x86a0ba,
+      abyss: 0x4a6484,
+      foam: 0xffffff,
+      limits: [0.7, 1.9, 3.4],
+      // Nothing laps.
+      lively: 0.04,
+    },
+    from: 60,
+    whole: 24,
+  },
+  'moon-basin': {
+    day: MOON_DAY,
+    dusk: MOON_DUSK,
+    night: MOON_NIGHT,
+    water: {
+      shallow: 0xc4ccf4,
+      mid: 0x8490d8,
+      deep: 0x4c58a8,
+      abyss: 0x28306c,
+      foam: 0xf4f6ff,
+      limits: [0.7, 1.9, 3.4],
+      lively: 0.4,
+    },
+    from: 70,
+    whole: 34,
+  },
+  'toll-rock': {
+    day: TOLL_DAY,
+    dusk: TOLL_DUSK,
+    night: TOLL_NIGHT,
+    water: {
+      shallow: 0x9cc4bc,
+      mid: 0x5c949c,
+      deep: 0x34647c,
+      abyss: 0x223c58,
+      foam: 0xf0f4ec,
+      limits: [0.7, 1.9, 3.4],
+      lively: 0.8,
+    },
+    from: 70,
+    whole: 36,
+  },
+  'the-toe': {
+    day: TOE_DAY,
+    dusk: TOE_DUSK,
+    night: SEVEN_NIGHT,
+    water: {
+      shallow: 0xc8f4d8,
+      mid: 0x7cdcc8,
+      deep: 0x38acb8,
+      abyss: 0x246c98,
+      foam: 0xfffdf0,
+      limits: [0.7, 1.9, 3.4],
+      lively: 0.6,
+    },
+    from: 70,
+    whole: 36,
+  },
   turnturtle: {
     day: TURTLE_DAY,
     dusk: TURTLE_DUSK,

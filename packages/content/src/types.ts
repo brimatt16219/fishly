@@ -44,6 +44,7 @@ import type { HuntRules, HuntSecret } from './huntTypes.ts';
 import type { Inside } from './insideTypes.ts';
 import type { JarRules } from './jar.ts';
 import type { LampRules } from './lampTypes.ts';
+import type { LateRules } from './lateTypes.ts';
 import type { Dye } from './maps/dyes.ts';
 import type { MarketRules } from './marketTypes.ts';
 import type { FruitId } from './orchard.ts';
@@ -119,6 +120,7 @@ export const AREA_IDS = [
   'midway-isles',
   'far-isles',
   'ember-isles',
+  'late-isles',
   'swelter',
   'lashings',
   'unpaid-bill',
@@ -1321,6 +1323,8 @@ export interface Content {
   godsdeep: DeepRules;
   /** The Draught and the Dormitory below it. */
   ledges: LedgeRules;
+  /** Hush, the Moon Basin, the Toll Rock and the Toe. */
+  late: LateRules;
   /** The great jar of Lee Harbour, and the copper forks. */
   jar: JarRules;
   /** The round of the crown by boat, and the times to beat. */

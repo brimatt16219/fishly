@@ -136,6 +136,10 @@ export interface Water {
   hunt?: GreatWater;
   /** A coat that whoever fishes here may get, which somebody's rod left in it. */
   gift?: { id: string; chance: number };
+  /** How much likelier a Giant is here. */
+  giants?: number;
+  /** Times as long as usual that a bite waits here, where it can only be seen. */
+  hook?: number;
   /** What its depth costs a line that was let down (`packages/shared/src/deep.ts`). */
   depth?: Deepness;
 }
@@ -551,9 +555,11 @@ export class FishingHost {
     const gifted = water.gift
       ? { ...own, coats: [...own.coats, { from: 'rod' as const, ...water.gift }] }
       : own;
-    const knocked = this.knocked
-      ? { ...gifted, giants: Math.min(MOST_GEAR.giants, gifted.giants * gifted.knock) }
-      : gifted;
+    const likelier = (water.giants ?? 1) * (this.knocked ? gifted.knock : 1);
+    const knocked =
+      likelier === 1
+        ? gifted
+        : { ...gifted, giants: Math.min(MOST_GEAR.giants, gifted.giants * likelier) };
     // The more line is out, the less of the catch is there at the start.
     const longer = water.depth ? eased(water.depth, knocked.plumb).longer : 0;
     const gear = { ...knocked, reel: { ...knocked.reel, start: knocked.reel.start - longer } };
@@ -669,7 +675,7 @@ export class FishingHost {
     }
     // The player's window on their own screen, and time for the connection both ways.
     this.knocked = false;
-    const waits = content.cast.hookSeconds * hooked.gear.hook;
+    const waits = content.cast.hookSeconds * hooked.gear.hook * (hooked.water.hook ?? 1);
     this.after((waits + content.rules.bite.lateSeconds) * 1000, () => {
       this.letGo();
       this.reset();

@@ -199,6 +199,7 @@ describe('a trade in the room', () => {
         { type: 'dig' },
       ],
       scales: [{ fish: [mine] }],
+      late: [{ type: 'toll', door: 'red', fish: mine }],
       swap: [{ swap: 'minnows', stay: 0 }],
       hazard: [{ type: 'buy', gear: 'felted-coat' }],
       frost: [{ type: 'look' }, { type: 'hatch' }],

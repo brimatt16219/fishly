@@ -8,6 +8,7 @@ import type {
 } from '../insideTypes.ts';
 import type { Row } from '../maps/rows.ts';
 import { onSoundings } from '../places/godsdeep/at.ts';
+import { paintbox } from './paintbox.ts';
 
 /**
  * The rooms that came to the Godsdeep with its second round: the inn of Soundings, in the
@@ -141,6 +142,7 @@ export const laterRooms = ({ shapeOf, look, water }: Made): InsideRoom[] => [
     },
     hazards: deep('the Draught', shapeOf('deep-draught')),
   },
+  paintbox({ shapeOf, look, water }),
   {
     id: 'deep-dormitory',
     name: 'The Dormitory',
@@ -228,10 +230,16 @@ export const GODSDEEP_LATER_DOORS: readonly InsideDoor[] = [
     b: side('deep-draught', 0, 16.4, 180, 'To the Long Table'),
   },
   {
+    id: 'deep-paintbox-way',
+    kind: 'door',
+    a: side('deep-ink', 37.4, -1, -90, 'Towards the colours'),
+    b: side('deep-paintbox', -25.4, 1, 90, 'Back into the Ink'),
+  },
+  {
     id: 'deep-dormitory-way',
     kind: 'door',
-    a: side('deep-ink', 37.4, -1, -90, 'To the Dormitory. Softly'),
-    b: side('deep-dormitory', -31.4, 0, 90, 'Back into the Ink'),
+    a: side('deep-paintbox', 25.4, 1, -90, 'To the Dormitory. Softly'),
+    b: side('deep-dormitory', -31.4, 0, 90, 'Back to the Paintbox'),
   },
   {
     id: 'deep-eight-door',
