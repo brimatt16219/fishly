@@ -415,7 +415,8 @@ function playNight(visits) {
       const seconds = all.reduce((sum, one) => sum + one.seconds, 0) / visits;
       sums[group] += seconds;
       const none = all.reduce((sum, one) => sum + one.none, 0);
-      row[group] = `${Math.round(seconds)} s, ${Math.round((won.length / visits) * 100)}%${none ? `, ${none} did nothing` : ''}`;
+      row[group] =
+        `${Math.round(seconds)} s, ${Math.round((won.length / visits) * 100)}%${none ? `, ${none} did nothing` : ''}`;
     }
     return row;
   });
@@ -424,7 +425,9 @@ function playNight(visits) {
   for (const [group] of groups) {
     const watch = ((sums[group] / fish + NIGHT.between) * NIGHT.watch) / 60;
     const [, , , early] = NIGHT.pays;
-    console.log(`A watch for ${group}: ${watch.toFixed(1)} min. ${early.coins} coins at level ${early.level}.`);
+    console.log(
+      `A watch for ${group}: ${watch.toFixed(1)} min. ${early.coins} coins at level ${early.level}.`,
+    );
   }
 }
 
