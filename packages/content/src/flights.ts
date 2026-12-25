@@ -1,3 +1,4 @@
+import { LATE_FLIGHTS } from './lateFolk.ts';
 import { turned } from './maps/emberjawCaldera.ts';
 import { ROOM_BELOW } from './sea.ts';
 import type { Flight, FlightStop } from './types.ts';
@@ -296,6 +297,7 @@ export const FLIGHTS: readonly Flight[] = [
   { place: 'dawdler', line: 'It did not notice you', seconds: 3.4, stops: [[0, 3, 5.5]] },
   { place: 'raftmarket', line: 'Here today', seconds: 3.4, stops: [[0, 1, -1.5]] },
 
+  ...LATE_FLIGHTS,
   // Rooms: short, as one sees most of them at once.
   { place: 'room-below', line: 'It was here all along', seconds: 3.4, stops: [[0, 0, -1.5]] },
   { place: 'low-hold', line: 'Still afloat, in its way', seconds: 3.4, stops: [[-5.4, 1, -1.5]] },
