@@ -7,7 +7,6 @@ import { PALETTE, type Paint } from './palette';
  * a second model.
  */
 const LEAF: readonly Paint[] = [
-  'crownGoldDark',
   'crownGold',
   'crownGoldPale',
   'crownGoldLight',
@@ -15,7 +14,7 @@ const LEAF: readonly Paint[] = [
   'oddGold',
 ];
 /** From how light a colour each of them is used, but for the first, on a scale from 0 to 1. */
-const FROM = [0.12, 0.28, 0.45, 0.65, 0.85];
+const FROM = [0.12, 0.25, 0.42, 0.7];
 
 /** How light a colour looks, by its parts as a screen has them. */
 export function lightness(red: number, green: number, blue: number): number {

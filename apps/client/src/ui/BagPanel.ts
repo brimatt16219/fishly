@@ -543,7 +543,8 @@ export class BagPanel extends ListPanel {
   private sidesOf(): NonNullable<ListPage['sides']> {
     if (this.tab === 'fish') return this.mode === 'merchant' ? 2 : 3;
     if (this.tab === 'bait' && this.isShop) return 4;
-    if (this.tab === 'drawers') return 3;
+    // Use, a meal or a gift to borrow, and the gilding.
+    if (this.tab === 'drawers' || (this.tab === 'rods' && !this.isShop)) return 3;
     return this.tab === 'traps' ? 2 : 1;
   }
 

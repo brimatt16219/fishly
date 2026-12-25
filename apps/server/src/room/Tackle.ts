@@ -128,6 +128,17 @@ export class Tackle {
     this.tell(seat, { type: 'jobs', rod, done, finished, ...(gilds && { gilds }) });
   }
 
+  /** All three jobs of the rod in hand at once. Only in development. */
+  finish(seat: Seat): void {
+    const { id } = seat.host.rodInHand;
+    const [a, b, c] = ROD_JOBS[id] ?? [];
+    if (!a || !b || !c) return;
+    const done: JobsDone = { counts: [a.goal, b.goal, c.goal] };
+    this.of(seat.id).jobs.set(id, done);
+    this.saveJobs(seat);
+    this.tell(seat, { type: 'jobs', rod: id, done, finished: [0, 1, 2], gilds: true });
+  }
+
   // ------------------------------------------------------------------ what a page asks
 
   receive(seat: Seat, raw: unknown): void {

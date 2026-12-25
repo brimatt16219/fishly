@@ -1719,7 +1719,11 @@ async function start(): Promise<void> {
     ask: (request) => link.askTackle(request),
     level: () => shownLevel ?? 1,
     say: (words) => bagPanel.say(words),
-    note: (words) => say(words, 6),
+    // In the chat too, where it stays: other news may come over it at the same moment.
+    note: (words) => {
+      say(words, 6);
+      chatPanel.news(words);
+    },
     sound: (name) => sound.play(name),
     changed: () => {
       chartPanel.ownChanged();
@@ -2191,6 +2195,7 @@ async function start(): Promise<void> {
   if (import.meta.env.DEV) {
     Object.assign(window, {
       fishly: {
+        tackle,
         player,
         character,
         line,

@@ -341,6 +341,8 @@ export interface ClockChange extends TowChoice, PlaceChoice {
   rains?: number;
   /** Puts a sprig of sweet-nod behind the player's ear, at any hour. It wilts at the next dawn. */
   sweetNod?: true;
+  /** Does all three small jobs of the rod in this player's hand. */
+  rodJobs?: true;
   /** Finishes the jobs in this player's hand, and leaves them a letter with something of everything. */
   jobs?: true;
   letter?: true;
