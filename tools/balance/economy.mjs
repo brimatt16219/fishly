@@ -81,7 +81,7 @@ const ASSUMED = {
   requests: 1.5,
   requestPays: 200,
   /** Minutes the deed of a main rod takes, by its place on the path from the Lamplighter on, and those not written yet. */
-  deeds: [4, 7, 8, 9, 14, 13, 20, 8],
+  deeds: [4, 7, 8, 9, 14, 13, 20, 8, 6, 12],
   deedToCome: 20,
   /** What the rod wears from the altar's level on, and from the level Silver Relics are sold. */
   enchants: {

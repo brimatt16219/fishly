@@ -57,6 +57,16 @@ export const CHOIR_FOLK: readonly Townsperson[] = [
       'White arches, and gold coming down through them like honey. I could weep. I have never been, of course.',
       'I get sick on a footstool. But I read everything that comes up on a slate, and I write most of it down.',
     ],
+    says: [
+      {
+        when: { done: 'five-parts' },
+        line: 'You wear the one that I sewed! Turn round. No, the other way. I should like to see the seam from behind.',
+      },
+      {
+        when: { rod: 'driftwood-rod' },
+        line: 'A stick from a beach, in a sea like this? I sold a man a cork suit once. You are braver.',
+      },
+    ],
     after: {
       quest: 'five-parts',
       line: 'It fits you as if you had grown it. Tell me about the arches again. Slowly.',
@@ -99,6 +109,16 @@ export const CHOIR_FOLK: readonly Townsperson[] = [
       "I came for my son's boat. It went down, and he came up. He is a baker now. It has been eleven years.",
       'I have packed. I only want to hear how the verse ends, and then they begin the next one.',
     ],
+    says: [
+      {
+        when: { weather: ['fog'] },
+        line: 'In fog nobody finds the quay. I ring a spoon in a cup, and they come in after that. It works on geese too.',
+      },
+      {
+        when: { page: { area: 'sunken-choir', share: 0.5 } },
+        line: 'Half of all that swims down there, and in your own handwriting! I shall want to see that with my glasses on.',
+      },
+    ],
     after: {
       quest: 'the-missing-note',
       line: 'So that is how it ends. Well. I have written to him that I am coming. I may just hear it once more.',
@@ -118,6 +138,16 @@ export const CHOIR_FOLK: readonly Townsperson[] = [
       'I do not WANT to weigh it. It has a face. But if you must, it is four pounds, and I am very sorry.',
       'Boats come down here every day, and they stand and drip, and then somebody whistles and they are gone.',
     ],
+    says: [
+      {
+        when: { rod: 'upbeat-rod' },
+        line: 'You have the one that begins too early. A keel begins too early as well: it is there before the ship.',
+      },
+      {
+        when: { time: ['night'] },
+        line: 'At night I hear them settle on their cradles. A boat sighs, you know, when nobody is looking.',
+      },
+    ],
   },
   {
     id: 'stopp',
@@ -133,6 +163,16 @@ export const CHOIR_FOLK: readonly Townsperson[] = [
       'A rod is a string that somebody has made up its mind for. I only ask it which note it had in mind.',
       'Over each pool in the Nave are strokes. One is high, four is deep. The one that glows is singing loudest.',
       'Fish in the loud one bite sooner. Every hour it is somebody else, or they would sulk.',
+    ],
+    says: [
+      {
+        when: { rod: 'rose-window-rod' },
+        line: 'Do not stand still with it so near my rack. The others go quiet. They have never done that for me.',
+      },
+      {
+        when: { rod: 'spare-verse-rod' },
+        line: 'That one is in tune with something that has not been sung yet. I have a headache. A nice one.',
+      },
     ],
     after: {
       quest: 'pane-by-pane',
@@ -155,6 +195,16 @@ export const CHOIR_FOLK: readonly Townsperson[] = [
       'Why it went down? Somebody under us was trying to sleep, and it is a lullaby. So we came nearer. Mind.',
       'Low song, the west side fills. High song, the east. It comes slowly, and sets you on the step.',
     ],
+    says: [
+      {
+        when: { done: 'the-missing-note' },
+        line: 'Eight verses! That is one more between me and the end of the shift. I do not mind. I have a good mop.',
+      },
+      {
+        when: { time: ['dawn'] },
+        line: 'It goes to the left, I mop the left. It goes right, I mop the right. I have never seen this floor dry.',
+      },
+    ],
   },
   {
     id: 'cecily',
@@ -169,6 +219,16 @@ export const CHOIR_FOLK: readonly Townsperson[] = [
     lines: [
       'We hold one note between us, my brother and I. While he has it I can talk. Two sentences, as a rule.',
       'Aaaaaaaah. Excuse me. It was my turn.',
+    ],
+    says: [
+      {
+        when: { done: 'the-missing-note' },
+        line: 'I heard it! The new one, from the back! I came in a beat late, for joy, and nobody has said a word about it.',
+      },
+      {
+        when: { time: ['night'] },
+        line: 'At night we hum. It is not sleeping if one hums. Cyril snores, but he snores in thirds.',
+      },
     ],
   },
   {
@@ -185,6 +245,16 @@ export const CHOIR_FOLK: readonly Townsperson[] = [
       'We have not had supper at the same time since we were six. I am told that she likes soup.',
       'Between two songs everybody breathes in. It is the only quiet we get, and I always spend it listening.',
     ],
+    says: [
+      {
+        when: { done: 'the-missing-note' },
+        line: 'She came in late, on the eighth. I noticed, and I said nothing. That is what I call a friend.',
+      },
+      {
+        when: { weather: ['storm'] },
+        line: 'There is weather up there today, I hear. We only get what is left of it: a very long, very low hum.',
+      },
+    ],
   },
   {
     // The singer with its mouth shut. It is of stone, and has been told that it is loud.
@@ -200,6 +270,16 @@ export const CHOIR_FOLK: readonly Townsperson[] = [
     lines: [
       '(Twenty-three of them have their mouths open. This one looks at the floor.)',
       '(If you hold your ear to it, there is something. It is very small, and exactly in tune.)',
+    ],
+    says: [
+      {
+        when: { done: 'the-missing-note' },
+        line: '(It is singing. It does not stop for you. But it leans over a little, so that you may stand nearer.)',
+      },
+      {
+        when: { time: ['dawn', 'dusk'] },
+        line: '(A drop runs down its cheek. It is only the water that came up here an hour ago. Probably.)',
+      },
     ],
     after: {
       quest: 'the-missing-note',
@@ -220,6 +300,16 @@ export const CHOIR_FOLK: readonly Townsperson[] = [
       'There is a note missing. I hum up to it on this side, and I hum up to it on that side. In between is a hole.',
       'Bells want cooling slowly. The carp in that water have been cooled so slowly that they ring.',
       'From here to the Streets there is a back door. Not in canvas, please. It is a long way down from there.',
+    ],
+    says: [
+      {
+        when: { done: 'a-bell-that-walks' },
+        line: 'Walk up and down. Yes. A little flat at the left knee. That will go once it has seen something of the world.',
+      },
+      {
+        when: { weather: ['rain'] },
+        line: 'It rains up there? I can tell by the ring of the metal. Rain is an A. It has always been an A.',
+      },
     ],
     after: {
       quest: 'the-missing-note',

@@ -2191,7 +2191,7 @@ Proposed (task 5.25, first version). Every name is a placeholder.
 
 **Its rods.** The **Rose Window**, 7,000,000 from level 190 for half of the page and one deed (_Pane by Pane_: stand in the Nave as the song changes, twice), leaves more than a third of fish in Choirglass at home and one in twenty elsewhere, and brings up a second fish one time in four. The **Pitch Pipe**, 1,800,000 from level 183, leaves more time to hook. **The Upbeat**, 2,600,000 from level 188, starts the reel with a part of it done. The **Spare Verse** ends the tale.
 
-**What an hour is worth** (`pnpm places`, nothing mastered / everything): with the Rose Window 49,050 / 89,050 coins in the Nave, 43,250 / 82,000 in the rest of the city and 37,840 / 63,010 round the whirlpool, against a target of 58,000, which is as far under it as Stormcrown is under its own. With the Crown Prong, which one has on coming here, 12,380 to 16,220: that rod brings 35,670 at home, where its coat is common, so coming here pays in XP (24,310 against 20,900) until the Rose Window is bought. The prices of these fish were raised by 18%, and by 40% round the whirlpool.
+**What an hour is worth** (`pnpm places`, nothing mastered / everything): with the Rose Window 49,110 / 89,070 coins in the Nave, 44,180 / 82,730 in the rest of the city and 38,440 / 63,760 round the whirlpool, against a target of 58,000, which is as far under it as Stormcrown is under its own. With the Crown Prong, which one has on coming here, 12,480 to 16,240: that rod brings 35,670 at home, where its coat is common, so coming here pays in XP (24,340 against 20,900) until the Rose Window is bought. The prices of these fish were raised by 18%, and by 40% round the whirlpool.
 
 **Left for the second round:** its boss and its hunts, a trial, a board of jobs, a crew, a race, most of the fifteen people who talk, and those who walk about.
 
@@ -2828,7 +2828,7 @@ When each has the main rods, by level and hour:
 | Hundredheat | 800,000   | 112, in 54 h  | 157, in 122 h |
 | Slowfrost   | 1,600,000 | 143, in 77 h  | 203, in 170 h |
 | Crown Prong | 3,500,000 | 182, in 135 h | 244, in 226 h |
-| The Choir's | 7,000,000 | 240, in 210 h | 297, in 303 h |
+| Rose Window | 7,000,000 | 240, in 210 h | 295, in 298 h |
 
 **Whether the levels on rods hold anybody up (task 5.84).** The level each kind of player is at when they first have the coins for a main rod, and its half of a page where it asks for one:
 

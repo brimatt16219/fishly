@@ -55,7 +55,7 @@ export const CHOIR_RODS: readonly Rod[] = [
     price: 7_000_000,
     level: 190,
     needs: { by: 'page', area: 'sunken-choir', share: 0.5 },
-    stats: { lure: 86, luck: 318, control: 34, calm: 32, strength: 320_000 },
+    stats: { lure: 90, luck: 318, control: 34, calm: 32, strength: 320_000 },
     coat: { id: 'choirglass', chance: 0.05 },
     gives: {
       home: { area: 'sunken-choir', coat: 'choirglass', chance: 0.36 },
