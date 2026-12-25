@@ -9,7 +9,7 @@ import math
 
 from character import TOP
 from kit import model
-from place_choir_city import thing
+from place_choir_city import city_wall, flags, shell, thing
 from place_choir_folk import robe
 from place_lashings_crews import prop
 from townsfolk import FRONT, HEAD, HIP, arm, beard, body, eyes, hair_cap, head_of, legs, skull, townsperson
@@ -232,6 +232,13 @@ def walker_catshark(m, v):
 
 
 # --- The inn, below --------------------------------------------------------------------
+
+shell(
+    "choir-cabins",
+    flags(("wreckDeck", "wreckDeckDark", "wreckDeck"), 1.4),
+    city_wall(glass=False, main="wreckHull", foot="wreckTar", pier="wreckDeck", every=3.5),
+    stub="wreckHull",
+)
 
 
 @thing("choir-stern", sits="wall")

@@ -582,7 +582,7 @@ export const CITY: Readonly<Record<string, { x: number; z: number }>> = {
   'choir-rose': below(112, 0),
   'choir-crypt': below(-96, 92),
   'choir-breath': below(96, 92),
-  'choir-cabins': below(-52, 140),
+  'choir-cabins': below(-52, 147),
 };
 
 const DOORS: readonly InsideDoor[] = [

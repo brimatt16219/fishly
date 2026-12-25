@@ -51,7 +51,7 @@ export const CHOIR_WALKERS: readonly Walker[] = [
     speed: 0.7,
     look: look({ ...SUIT, build: 'round', hairStyle: 'bun', hair: 0xd8d4cc }),
     day: [
-      { from: 0, there: [street(3.4, 28.6)], away: true },
+      { from: 0, there: [street(3.4, 28)], away: true },
       {
         from: 7,
         there: [street(3.4, 26)],
@@ -64,7 +64,7 @@ export const CHOIR_WALKERS: readonly Walker[] = [
           ...runs('basket', [street(6.4, 2), street(5, 10), street(5, 19.6)]),
         ],
       },
-      { from: 20, there: [street(3.4, 28.6)], with: 'basket', away: true },
+      { from: 20, there: [street(3.4, 28)], with: 'basket', away: true },
     ],
   },
   {
