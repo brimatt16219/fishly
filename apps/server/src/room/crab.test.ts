@@ -31,7 +31,7 @@ const QUICK = {
     called: 20,
     ready: 0.3,
     entrance: 0.3,
-    alone: 3,
+    alone: 30,
     down: 0.4,
     shatter: 0.3,
     end: 0.5,
