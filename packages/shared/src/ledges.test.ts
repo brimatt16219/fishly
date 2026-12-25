@@ -30,8 +30,7 @@ describe('the seven of the Dormitory', () => {
 
 describe('the Draught', () => {
   it('makes a bite sooner and luckier, and costs some of the start, and never a longer wait', () => {
-    expect(draughtWater(RULES, { habitat: 'table-water' })).toEqual({
-      habitat: 'table-water',
+    expect(draughtWater(RULES, {})).toEqual({
       wait: draught.wait,
       temporaryLuck: draught.luck,
       depth: { wait: 1, longer: draught.longer },
