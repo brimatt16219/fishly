@@ -155,20 +155,8 @@ export class Bot {
       this.count(message);
       loop.receive(message);
     });
-    for (const type of [
-      ROOM.shown,
-      ...(this.options.boat ? [] : [ROOM.move, ROOM.boat]),
-      ROOM.chat,
-      ROOM.bag,
-      ROOM.guide,
-      ROOM.look,
-      ROOM.book,
-      ROOM.midway,
-      ROOM.passers,
-      ROOM.comforts,
-    ]) {
-      room.onMessage(type, () => {});
-    }
+    // And everything else the room says, now and in features to come.
+    room.onMessage('*', () => {});
     this.running = true;
     if (this.options.boat) {
       this.afloat = this.embark(room);
