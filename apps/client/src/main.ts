@@ -381,6 +381,7 @@ import { giveWayTo } from './render/giveWay';
 import { type GlowMode, PixelPipeline } from './render/PixelPipeline';
 import { chooseInterfacePixel, PAD } from './render/resolution';
 import { Sun } from './render/Sun';
+import { RideShow } from './rides/RideShow';
 import { castNearView } from './scene/cells';
 import { Footing } from './scene/Footing';
 import { buildGalleryScene } from './scene/galleryScene';
@@ -679,6 +680,8 @@ const QUEST_PROBLEMS: Record<QuestProblem, string> = {
   trading: 'Finish your trade first.',
   rod: 'That is done with the rod itself in your hand.',
   busy: 'Bring your line in first.',
+  boat: 'Call your boat to this landing first.',
+  taken: 'Somebody is sitting in your boat already.',
 };
 
 /** How near the player likes the view, in steps from the usual one. */
@@ -1636,11 +1639,19 @@ async function start(): Promise<void> {
         sound: (name, x, z, note) => sound.playAt(name, x, z, note === undefined ? {} : { note }),
         splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
         ripple: (x, z) => ripple(x, z),
-        stand: (person, turn) => townsfolk?.stand(person, turn),
         say: (words, lasts) => say(words, lasts),
       })
     : undefined;
   if (small) isles?.group.add(small.group);
+  /** Whoever goes elsewhere for this player, by themselves or in their boat. */
+  const rideShow = new RideShow({
+    stand: (person, turn) => townsfolk?.stand(person, turn),
+    about: (person, isAbout) => {
+      if (isAbout) townsfolk?.gone.delete(person);
+      else townsfolk?.gone.add(person);
+    },
+    say: (words, lasts) => say(words, lasts),
+  });
   /** The mirror of Skyglass Flats with the shadows on it, and the inside of the wreck. */
   const skyglass = world ? new Skyglass(pipeline.reflection) : undefined;
   const hold = world ? new HoldShow(models, sparks) : undefined;
@@ -4046,6 +4057,7 @@ async function start(): Promise<void> {
         puzzles: questLog.solved(),
       }),
     );
+    rideShow.set(questLog.records, player.position);
     small?.quests(
       questLog.records,
       openWays(SEA_MAP.ways, {
@@ -4758,6 +4770,8 @@ async function start(): Promise<void> {
     reach: LOOKS.wardrobeReach,
   }));
   /** What else there is to do beside somebody, with a button over the one for talking. */
+  const talkLabel = ({ name }: Townsperson): string =>
+    `Talk to ${name.replace(/^(The|A) /, (word) => word.toLowerCase())}`;
   const besideTalk = (person: string): Use['also'] => {
     if (person === GUILDS.clerk) return { label: 'Guild books', use: () => social.openClerk() };
     const isParrot = person === PARROT.person && questLog.isDone(PARROT.quest);
@@ -5307,9 +5321,10 @@ async function start(): Promise<void> {
       },
     },
     ...TOWNSFOLK.people.map((person) => ({
-      label: `Talk to ${person.name.replace(/^The /, 'the ')}`,
+      label: talkLabel(person),
       get places() {
-        return person.comes && townsfolk?.gone.has(person.id) ? [] : [person];
+        const isAway = person.comes && townsfolk?.gone.has(person.id);
+        return isAway || rideShow.isLeaving(person.id) ? [] : [person];
       },
       use: () => talkTo(person),
       get also() {
@@ -5317,6 +5332,20 @@ async function start(): Promise<void> {
       },
     })),
   ];
+  /** Whoever waits at a landing to be taken along, before anything else that is near them. */
+  const rideUses: readonly Use[] = TOWNSFOLK.people
+    .filter(({ travels, called }) => travels || called)
+    .map((person) => ({
+      label: 'Help aboard',
+      get places() {
+        return rideShow.waiting(person.id) && !rideShow.isLeaving(person.id) ? [person] : [];
+      },
+      use: () => {
+        const quest = rideShow.waiting(person.id);
+        if (quest && !loop.busy) askQuest({ type: 'ride', quest });
+      },
+      also: { label: talkLabel(person), use: () => talkTo(person) },
+    }));
   /**
    * What there is to see to for a quest, and the pieces of a puzzle while the
    * player is asked to solve it. One press is answered before the next counts,
@@ -7879,6 +7908,7 @@ async function start(): Promise<void> {
       calm: settings.lessFlashing,
     });
     jar?.update(seconds, player.position, island !== undefined && !inHall && !below);
+    rideShow.update(delta, seconds, player.position, boats.sailing(link.id));
     small?.update(
       seconds,
       player.position,
@@ -8222,7 +8252,7 @@ async function start(): Promise<void> {
       usable && !crew.aboard && !inHall
         ? nearest(
             // Of two on the very same spot the errand comes first: a rug for whoever sits there.
-            [...questUses, ...placesToUse].filter((entry) =>
+            [...questUses, ...rideUses, ...placesToUse].filter((entry) =>
               withinReach(
                 nearer(entry.places),
                 'lanternquay',

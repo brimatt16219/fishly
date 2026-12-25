@@ -96,6 +96,8 @@ export const BoatState = schema(
     letIn: t.boolean().default(false),
     /** Tied up beside the Dawdler or Raftmarket (`hitchCode`), or 0. It goes where that goes. */
     hitch: t.uint8().default(0),
+    /** Whom its owner takes along for a quest (`Rides.ts`): a townsperson's id, or nobody. */
+    rider: t.string().default(''),
   },
   'BoatState',
 );

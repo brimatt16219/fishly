@@ -121,6 +121,8 @@ const PROBLEMS: Record<QuestProblem, string> = {
   trading: 'Finish your trade first.',
   rod: 'That is done with the rod itself in your hand.',
   busy: 'Bring your line in first.',
+  boat: 'Your boat does not lie at this landing.',
+  taken: 'Somebody is sitting in your boat already.',
 };
 
 /** Everything that finishing a quest could earn. */

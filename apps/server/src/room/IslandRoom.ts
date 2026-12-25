@@ -201,7 +201,7 @@ import {
   weekAreas,
   weekAt,
   weekFish,
-  whereNow,
+  whereAbouts,
   whyNoSwap,
   whyNot,
   winchAt,
@@ -307,6 +307,7 @@ import { Quarterholm } from './Quarterholm.ts';
 import { type Moved, Quests } from './Quests.ts';
 import { Reach } from './Reach.ts';
 import { Returning } from './Returning.ts';
+import { Rides } from './Rides.ts';
 import { Ring } from './Ring.ts';
 import { RodWorks } from './RodWorks.ts';
 import { Round } from './Round.ts';
@@ -706,6 +707,15 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.waitOn(seat);
     },
     sendQuests: (seat) => this.sendQuests(seat),
+  });
+  /** People whom players take along by boat for a quest. */
+  private readonly rides = new Rides(this.around, {
+    quest: (seat, event) => this.quest(seat, event),
+    bell: () => this.bell.since(seconds()),
+    show: (ownerId, rider) => {
+      const boat = this.state.boats.get(ownerId);
+      if (boat && boat.rider !== rider) boat.rider = rider;
+    },
   });
   private readonly deep = new Deep(() => islandSettings.content.godsdeep);
   private readonly ember = new Ember({
@@ -1170,6 +1180,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         this.temple.moved(seat);
         this.ledges.moved(seat);
         this.waitOn(seat);
+        this.rides.tick(seat);
         this.crews.tick(seat);
       }
       this.people.tick(performance.now());
@@ -1814,6 +1825,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.post.arrived(seat);
     const isBack = !joiner?.near && this.returning.back(seat, saved?.whereabouts);
     if (joiner?.near) this.putNear(seat, joiner.near);
+    this.rides.arrived(seat);
     this.inns.arrived(seat, saved?.inn, !joiner?.near && !isBack);
     this.keepForFriends();
   }
@@ -2400,6 +2412,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.tidyHalls();
     if (seat) {
       this.takeStock(seat);
+      this.rides.left(seat);
       this.people.left(seat);
       this.trades.left(seat);
       this.guilds.left(seat);
@@ -5888,7 +5901,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   }
 
   private standsBy(seat: Seat, person: string): boolean {
-    const { townsfolk, pastFolk } = islandSettings.content;
+    const { content } = islandSettings;
+    const { townsfolk, pastFolk } = content;
     // Those on the Dawdler and the rafts are talked to there, and nowhere else.
     for (const { id, rules } of this.fleet.carriers) {
       const aboard = rules.people.find((one) => one.id === person);
@@ -5901,7 +5915,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (!there) return false;
     const { hour, weather } = this.state;
     if (!comesNow(there, { time: timeOfDay(hour), weather })) return false;
-    return this.stands(seat, whereNow(there, seat.quests.done), there.reach);
+    const now = whereAbouts(there, content.quests, [...seat.quests.taken]);
+    return now !== undefined && this.stands(seat, now, there.reach);
   }
 
   /** Does what a quest request asks, or gives the reason it cannot. */
@@ -5932,6 +5947,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         }
         return undefined;
       }
+      case 'ride':
+        return this.rides.ask(seat, request.quest);
       // From wherever they are: it is a matter of the quest book, and nobody need be asked.
       case 'giveUp': {
         const { quest } = request;
@@ -6529,6 +6546,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.fleet.float(seat.id, boat, { x, z, facing }, performance.now());
       const own = this.fleet.of(seat.id);
       if (own) this.launch(seat, own);
+      this.rides.arrived(seat);
     }
     const helm = this.fleet.of(ownerId)?.boat.helm;
     if (!helm) return;

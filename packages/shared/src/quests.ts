@@ -81,6 +81,7 @@ export function mayTake(
   const { needs } = quest;
   if (needs?.level !== undefined && level < needs.level) return false;
   if (needs?.visited !== undefined && !visited.includes(needs.visited)) return false;
+  if (needs?.before !== undefined && recordOf(records, needs.before)) return false;
   return (needs?.quests ?? []).every((id) => recordOf(records, id)?.done);
 }
 
@@ -236,6 +237,7 @@ export function stepCount(
 
 /** The goal line for a step, with how far it has come when it is counted. */
 export function questGoal(step: QuestStep, record: QuestRecord, held = 0): string {
+  if (step.task.by === 'ride' && record.found.includes(ABOARD)) return step.task.aboard;
   const { have, need } = stepCount(step.task, record, held);
   return need > 1 ? `${step.goal} ${have}/${need}` : step.goal;
 }
@@ -292,6 +294,10 @@ export type QuestEvent =
   | { type: 'storm'; what: StormDeed }
   /** Talking to somebody, or handing over what they asked for. */
   | { type: 'told'; person: string; bell?: number }
+  /** Somebody got into the player's boat, or is not aboard any more (`rides.ts`). */
+  | { type: 'rode'; person: string; on: boolean }
+  /** The player's boat lies still here with somebody aboard. */
+  | { type: 'setDown'; person: string; x: number; z: number; bell?: number }
   /** Showing somebody a fish of one's own. */
   | { type: 'shown'; person: string; fish: SeenFish }
   /** Waving, bowing and the like, on the spot. */
@@ -350,6 +356,9 @@ export function counts(
   return rank(species?.rarity) >= rank(task.rarity);
 }
 
+/** In `found` of a step `ride`: they are in the boat. */
+export const ABOARD = 'aboard';
+
 /** What is left of a task after something the player did: nothing, or how far it has come. */
 type After = 'done' | Pick<QuestRecord, 'count' | 'found'>;
 
@@ -360,7 +369,11 @@ function taskAfter(
   event: QuestEvent,
   rules: FishRules,
 ): After | undefined {
-  const hasBell = event.type === 'at' || event.type === 'used' || event.type === 'told';
+  const hasBell =
+    event.type === 'at' ||
+    event.type === 'used' ||
+    event.type === 'told' ||
+    event.type === 'setDown';
   if (hasBell && !bellHolds(task, event.bell)) return undefined;
   const isNear = (at: { x: number; z: number }, x: number, z: number, reach: number): boolean =>
     Math.hypot(at.x - x, at.z - z) <= reach;
@@ -420,6 +433,15 @@ function taskAfter(
       if (!(since > 0)) return { count, found: [String(event.now)] };
       return event.now - since >= task.days * event.day ? 'done' : undefined;
     }
+    case 'ride':
+      if (event.type === 'rode' && event.person === task.person) {
+        return found.includes(ABOARD) === event.on
+          ? undefined
+          : { count, found: event.on ? [ABOARD] : [] };
+      }
+      if (event.type !== 'setDown' || event.person !== task.person) return undefined;
+      if (!found.includes(ABOARD)) return undefined;
+      return isNear(event, task.to.x, task.to.z, task.to.reach) ? 'done' : undefined;
     case 'post':
       if (event.type !== 'posted' || !isNear(event, task.x, task.z, task.reach)) return undefined;
       return 'done';
@@ -756,6 +778,8 @@ export type QuestRequest =
   /** Says hello: the room notes the day, for what they say the next time. */
   | { type: 'greet'; person: string }
   | { type: 'use'; quest: string; spot: string }
+  /** Has somebody get into the player's boat, for the step `ride` in hand. */
+  | { type: 'ride'; quest: string }
   | { type: 'touch'; puzzle: string; piece: number }
   /** Has the pieces of a puzzle play their tune, where that can be asked. */
   | { type: 'listen'; puzzle: string }
@@ -799,7 +823,11 @@ export type QuestProblem =
   /** An exam is taken with its own rod in hand. */
   | 'rod'
   /** The line is out. */
-  | 'busy';
+  | 'busy'
+  /** Their boat does not lie at this landing. */
+  | 'boat'
+  /** Somebody else sits in their boat already. */
+  | 'taken';
 
 /** A puzzle as the page shows it. */
 export interface PuzzleView {
@@ -873,6 +901,7 @@ export function readQuestRequest(value: unknown): QuestRequest | undefined {
   switch (type) {
     case 'take':
     case 'try':
+    case 'ride':
     case 'giveUp':
       return isId(quest) ? { type, quest } : undefined;
     case 'tell':

@@ -1783,6 +1783,8 @@ One continuous sea that players sail. **Decided:** these eight areas, in this or
 
 The Sunken Choir is reached by diving, and fishing there is done with a rod from flooded halls and air pockets. Diving is a way to travel, not a way to catch.
 
+**People who are taken along by boat (task 5.117.6), built on 2026-12-25.** They wait at a landing, sit on the deck of whatever boat the player has, say a few lines on the way and get out by themselves. They cost no place in the boat, nothing can happen to them, and there is no hurry: going fast only gets a remark. If the boat is called away, they wait at the landing again. Others see them, too. **Mr Boat** learns by the days since his quest, not by releases. **The quiet story** (task 5.29) has a page of its own in the quest book, The Eight: it says what was found, in any order, and never where to look. Whoever finds all eight may wear the title The Last One Up.
+
 **One plan for all places, people and quests (task 5.114),** in `docs/research/m5-world.md`, **decided by the owner on 2026-12-24:** twelve large towns with about twenty people and one worry each, every town with a story of its own and no villain behind them all; background folk who walk, while whoever speaks stays in one place; five caves under the five old islands, whose pieces right the family's upturned boat, Turnturtle; the four festivals at home, as dresses of Lanternquay; the Half-Made Island as what everybody builds, each work staying for good; about 855 fish; casting into sand at the Upturned Glass alone; and the last of the eight giants, who stays awake. The open beta comes when all of it is done. The quiet story of the eight still gates nothing.
 
 ### Lanternquay

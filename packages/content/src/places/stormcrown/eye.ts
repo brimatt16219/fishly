@@ -1,3 +1,4 @@
+import { EIGHT_MARKS } from '../../quietThings.ts';
 import type { PlacePart } from '../types.ts';
 import { LAST_IN_EYE } from './kiln.ts';
 import { LEVEL, line, pointsIn, SHAPE, STORM_BLOCKING } from './shape.ts';
@@ -19,6 +20,7 @@ export const EYE_ISLE: PlacePart = {
   walkways: LAST_IN_EYE,
   things: [
     ['eye-bench', BENCH.x, Y, BENCH.z, 0],
+    EIGHT_MARKS,
     ['storm-cabbage', -6.4, Y, -19.4, 0],
     ['storm-cabbage', -8, Y, -20.6, 40],
     ['storm-cabbage', -7, Y, -22, 80],

@@ -11,6 +11,7 @@ import { sideWalls } from '../maps/edges.ts';
 import type { Row } from '../maps/rows.ts';
 import { LEDGES_AT, onSoundings } from '../places/godsdeep/at.ts';
 import { CAGE } from '../places/godsdeep/index.ts';
+import { LAST_NIGHTCAP } from '../quietThings.ts';
 import type { Corner } from '../types.ts';
 import shapes from './godsdeepInsides.json' with { type: 'json' };
 import { GODSDEEP_LATER_DOORS, laterRooms } from './godsdeepLater.ts';
@@ -87,6 +88,7 @@ const beside = (x: number, brink: number): Corner[][] =>
   sideWalls({ x, z: brink + 0.7, width: 2.8, depth: 1.3 }, 'z');
 
 const BLOCKING = {
+  'last-nightcap': 0.6,
   'deep-sponge': 0.7,
   'deep-cage-foot': 0.8,
   'deep-rib': 0.3,
@@ -306,6 +308,7 @@ const BED: InsideRoom = {
     ['deep-lantern', 20.4, HIGH, -12, 0],
     ['deep-lantern', -4.6, LOW, 21.6, 0],
     ['deep-sponge', -33, HIGH, -14, 0, 0],
+    LAST_NIGHTCAP,
     ['deep-sponge', 33, HIGH, -14, 30, 1],
   ],
   blocking: BLOCKING,

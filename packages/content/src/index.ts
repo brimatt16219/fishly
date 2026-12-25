@@ -458,6 +458,8 @@ export type {
   ReelRules,
   Requester,
   RequestRules,
+  RideTask,
+  RideWord,
   Rod,
   RodPath,
   RodShop,
@@ -592,6 +594,8 @@ export {
   handActOf,
 } from './handActs.ts';
 export { ONCE, type OnceRules } from './onceFish.ts';
+export { RIDER_NECKS } from './passengers.ts';
+export { QUIET_STORY, type Sleeper, THE_EIGHT } from './quietStory.ts';
 export {
   DREAMT,
   dreamOf,

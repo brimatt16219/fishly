@@ -14,6 +14,7 @@ import { QUAY_INSIDES } from './quayInsides.ts';
 import { INN_INSIDES } from './spareBlanket.ts';
 import { STORM_INSIDES } from './stormInsides.ts';
 import { SWELTER_INSIDES } from './swelterInsides.ts';
+import { FLAT_INSIDE } from './tidyFlat.ts';
 import { UNDERSOLD_INSIDES } from './undersoldInsides.ts';
 
 /**
@@ -39,6 +40,7 @@ export const INSIDES: readonly Inside[] = [
   ...GODSDEEP_INSIDES,
   ...NIGHT_INSIDES,
   MOON_INSIDE,
+  FLAT_INSIDE,
 ];
 
 /** The first row of rooms lies here, past the sea and everything else that is off the chart. */

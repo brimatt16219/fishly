@@ -102,6 +102,8 @@ MODULES = (
     "inside_quay",
     "quay_folk",
     "inside_inn",
+    "inside_flat",
+    "passengers",
     "inside_night",
     "place_slagwater_cut",
     "place_slagwater_folk",

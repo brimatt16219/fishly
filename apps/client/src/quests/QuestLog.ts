@@ -8,6 +8,7 @@ import {
   MOTHS,
   POUR,
   type Puzzle,
+  QUESTS,
   type Quest,
   type QuestSight,
   type QuestSpot,
@@ -28,6 +29,7 @@ import {
   WORLD_RULES,
 } from '@fishly/content';
 import {
+  ABOARD,
   type BagFish,
   bellHolds,
   type CaseView,
@@ -47,6 +49,8 @@ import {
   type QuestStanding,
   questGoal,
   type RequestView,
+  RIDE_REACH,
+  ridesNow,
   stepCount,
   stepOf,
   type ToDo,
@@ -497,6 +501,11 @@ export class QuestLog {
   /** The sign over somebody's head: the most pressing thing the player can do beside them. */
   mark(person: string): GiverMark | undefined {
     const matters = this.matters(person);
+    // Waiting at a landing to be taken along.
+    const waits = ridesNow(QUESTS, this.records).some(
+      ({ task, aboard }) => !aboard && task.person === person,
+    );
+    if (waits) return 'tell';
     if (matters.some((matter) => matter.about === 'tell' && this.canTell(matter))) return 'tell';
     if (matters.some(({ about }) => about === 'offer')) return 'offer';
     const wants = this.request(person)?.wants ?? [];
@@ -638,6 +647,11 @@ export class QuestLog {
           from,
           highest.map(({ x, z }) => ({ x, z, reach: POUR.reach })),
         );
+      }
+      case 'ride': {
+        const { from, to, person } = task;
+        if (todo.record.found.includes(ABOARD)) return to;
+        return { x: from.x, z: from.z, reach: RIDE_REACH, person };
       }
       case 'visit':
       case 'emote':
