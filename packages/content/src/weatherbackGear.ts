@@ -83,7 +83,6 @@ export const WEATHERBACK_RECIPES: readonly Recipe[] = [
 
 export const WEATHERBACK_DECOR: readonly Decor[] = [
   {
-    // The weather over it is the weather over the game, every day anew.
     id: 'small-weatherback',
     name: 'Small Weatherback',
     kind: 'ornament',

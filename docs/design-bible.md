@@ -2157,7 +2157,9 @@ Proposed (task 5.22, first version). Every name is a placeholder.
 
 **What an hour is worth** (`pnpm places`, nothing mastered / everything): with the Crown Prong 27,160 / 51,250 coins on the Terraces, 31,910 / 53,700 in Glass Clogs and 35,670 / 61,850 where the best of the harbour, the open sea and the Eye are taken in turn, round the target of 42,000. With the Slowfrost, which one has on coming here, 10,340 to 12,710, about what the late places before it pay. The other three rods bring 6,000 to 8,000 with nothing mastered: they are for what they do, not for coins. The Terraces ask for walking and a clock and pay a little less than casting from one spot; the fish of the wave were raised by a third for that (from 18,280), and the Eye was given harbour fish so that it does not pay twice as much as the storm.
 
-**Left for later:** the storm's great beast and the hunts, the insides, five more people who talk and those who only walk about, a trial, a board of jobs, a guild's group, and the race round the ring.
+**Its boss and its hunt** are the Weatherback and the Stray Point: see Bosses and Hunts. While the Weatherback is up there are no waves and no lightning on the Isles.
+
+**Left for later:** the insides, five more people who talk and those who only walk about, a trial, a board of jobs, a guild's group, and the race round the ring.
 
 ### Lashings
 
@@ -2342,7 +2344,7 @@ Prices must be set against real income data. Fisch cut some of its equivalent pr
 | Boss   | Area             | Role                                                                                    |
 | ------ | ---------------- | --------------------------------------------------------------------------------------- |
 | First  | Mistmere Fen     | Ithmere, the three-masked serpent. Teaches boss fights. Its mask shards make a boss rod |
-| Second | Stormcrown Isles | The giant ray, fought from boats                                                        |
+| Second | Stormcrown Isles | The Weatherback, a giant ray fought from boats                                          |
 | Third  | The Godsdeep     | The fish still on the sleeper's line, landed together and let go                        |
 
 **Decided (2026-12-23):** bosses are of two kinds, as in Fisch. **Hunts** turn up in the sea by a clock, a call or a condition, at every level, and everybody near may join and is paid. **Staged encounters** belong to an area: one for each of the four late areas, and one for each area that comes after launch. A gauntlet of bosses comes too. The game keeps growing, so none is called the last.
@@ -2418,22 +2420,48 @@ What else belongs to it:
 - **Of tines the bench in the Boot makes** its rod (12, six wins, with 8 Old Ice, 4 Warm Marrow and 30,000 coins), the decoration Winter Wood (3, with 6 Old Ice and 20,000 coins) and a Star Relic (4, with two silver ones, one Star Rime and 150,000 coins).
 - **Its rod, the Listening Bough,** changes what the hand does: let go, and the bar stands still for 0.6 seconds before it falls, so one steps along the track instead of holding oneself up on it. Lure 62, Luck 180, Control 24, Calm 24, 60,000 kg, from level 100. In coins and luck it stays behind the rods sold on the Reach.
 
+**The Weatherback (proposed; built as a first version in task 5.22; name proposed):** the boss of the Stormcrown Isles, a ray of rock and turf 33 m across that carries the storm on its back. **The fight is about the boat:** it tows whoever holds it.
+
+- **How it wakes:** catches in the Isles wind the storm down. When the meter is full the storm stops, over all of the Isles, for the first time; that is the call. It lasts four minutes, or a few seconds once everybody on the server is there.
+- **Where:** the sea off Lee Harbour, by boat, one's own or as a guest; or **from the harbour wall** without a boat, which counts the same.
+- **1. The Calm, 2. The Front, 3. The Rain Upwards.** In each it is first **on the line** and then, half worn out, **loose.** On the line it tows every boat from a place of its own, up to six side by side and the rest behind, and the wheel only leans: to one side or the other, past splinters of the crown that come up out of marked water. In the third it flies, and rain falls up to it.
+- **Loose:** lightning comes down in marked rounds, and a wall of foam goes through the whole fight. A boat with its bow to it, within about 50 degrees, rides over; the picture says when it lies right. On the wall there are two jobs: **hold up a fork** that sparks, and the bolt hurts it (5%), and **ring the bell** just before the wave, and a boat rides over it lying up to 80 degrees off.
+- **On the bar** a **gust** pushes one way (arrowheads along the track), and a **patch of charge** has to be left before it goes off.
+- **Flames:** three. A hit on a boat costs only the one at its wheel a flame; guests keep theirs. Whoever loses the last lies still for a moment and is up again.
+- **The end:** it is let go, hangs there a moment, and flies off with the rain.
+- **It lasts** about five to six minutes with stand-in players (`pnpm boss weatherback 24`), ten at most, and one player alone always has a chance:
+
+| Stand-ins            | Wins | Minutes | Hits each |
+| -------------------- | ---- | ------- | --------- |
+| One steady           | 100% | 5.5     | 5.1       |
+| One slow             | 100% | 6.3     | 11.1      |
+| One steady, the wall | 100% | 5.2     | 1.7       |
+| One slow, the wall   | 100% | 5.7     | 4.3       |
+
+One sharp takes 5.3 minutes, one careless 5.7, five steady and twenty mixed 5.4, four on the wall 4.6; all of them win.
+
+- **Won:** 1,800 coins and 9,000 XP; **two Weather Scales;** the next fish landed wears its coat, Overcast. The first win gives the statue Small Weatherback, its page in the book and the title Fair Weather Friend; the second a hat with its own rain; one with a single hit at most the title Not a Drop. Nothing is by chance.
+- **Got away:** 360 coins and 1,800 XP, and the meter starts a third full.
+- **Of scales the bench in the Boot makes** its rod (12, six wins, with 12 Torn Sailcloth, 3 Star Iron and 60,000 coins), the decoration Cloud on a String (3) and a Star Relic (4).
+- **Its rod, Fair Wind Following:** in wind, rain and storm every fight begins with two seconds in which the fish swims to you. Level 145, 150,000 kg. In coins and luck it stays behind the Crown Prong.
+
 ### Hunts
 
 **Decided (2026-12-23):** hunts are great fish that turn up by a clock, a full meter, a weather, a deed or a call, and never by a hidden chance. Everybody near may join, at every level. Everybody who lands their part has one of their own, which is kept, sold, traded, shown and mounted like any other fish; nobody can end it for others or take theirs. A rod too weak for one does not hook it, and says so before the throw; whoever has such a rod does the hunt's other work and is paid coins and XP for that. Hunts knock nobody out and give no luck. One fish is worth about 10 to 15 minutes of fishing.
 
 **As built (proposed, `packages/content/src/hunts.ts`):**
 
-| Hunt                | Where                        | For level            | What only it does                                                                                                                                                                          |
-| ------------------- | ---------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| The Long Lantern    | Round Lanternquay's shore    | 1                    | A chain of 26 to 44 paper-lantern fish passes every dock. Each player lifts one out on the usual reel, and the rest close up behind it                                                     |
-| Yawnshell           | The lagoon of Coral Steps    | 15                   | A clam as big as a boat sleeps and can be held only while it yawns. Yawning is catching: yawn at it and it wakes sooner. All pull at one body                                              |
-| The Hum Below       | The open sea, south of home  | 10                   | A whale with three bells on its back, met three times along its way. Rings of its song go out, and whoever rings back as one reaches them keeps it up more                                 |
-| The Bailiff         | Lashings, in the Empty Berth | 20                   | A strongbox with fins that leans on the town every 27 seconds. If too few of four ropes are hauled at that moment it slips every line. One rope for one player, and one more for each five |
-| The House That Left | Mistmere Fen, the lanes      | 35                   | A cottage on six legs walks up and down. Its windows light and go dark, one on each side at least, and only a lit one takes a hook, on the usual reel. A knock has another light up        |
-| Slowburn            | Emberjaw Caldera, his throat | 60, a heat-proof rod | An eel of lava with a crust no hook goes through. Six strokes on two anvils by turns shake it off, and it glows for 24 seconds. For somebody alone a smith is at the other anvil           |
-| The Long Drink      | Swelter, the Steeped River   | 95                   | A neck 40 m long out of the trees. Lines take hold only where its mouthful is, which goes from the mouth to the trees. Whoever pours for it makes that larger, and slower                  |
-| The Walking Light   | Frostspire Reach, the lake   | 95                   | Somebody with a candle goes round under the ice, and stops at every hole that players have sawn on its way. The usual reel, through a hole                                                 |
+| Hunt                | Where                        | For level            | What only it does                                                                                                                                                                                    |
+| ------------------- | ---------------------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The Long Lantern    | Round Lanternquay's shore    | 1                    | A chain of 26 to 44 paper-lantern fish passes every dock. Each player lifts one out on the usual reel, and the rest close up behind it                                                               |
+| Yawnshell           | The lagoon of Coral Steps    | 15                   | A clam as big as a boat sleeps and can be held only while it yawns. Yawning is catching: yawn at it and it wakes sooner. All pull at one body                                                        |
+| The Hum Below       | The open sea, south of home  | 10                   | A whale with three bells on its back, met three times along its way. Rings of its song go out, and whoever rings back as one reaches them keeps it up more                                           |
+| The Bailiff         | Lashings, in the Empty Berth | 20                   | A strongbox with fins that leans on the town every 27 seconds. If too few of four ropes are hauled at that moment it slips every line. One rope for one player, and one more for each five           |
+| The House That Left | Mistmere Fen, the lanes      | 35                   | A cottage on six legs walks up and down. Its windows light and go dark, one on each side at least, and only a lit one takes a hook, on the usual reel. A knock has another light up                  |
+| Slowburn            | Emberjaw Caldera, his throat | 60, a heat-proof rod | An eel of lava with a crust no hook goes through. Six strokes on two anvils by turns shake it off, and it glows for 24 seconds. For somebody alone a smith is at the other anvil                     |
+| The Long Drink      | Swelter, the Steeped River   | 95                   | A neck 40 m long out of the trees. Lines take hold only where its mouthful is, which goes from the mouth to the trees. Whoever pours for it makes that larger, and slower                            |
+| The Walking Light   | Frostspire Reach, the lake   | 95                   | Somebody with a candle goes round under the ice, and stops at every hole that players have sawn on its way. The usual reel, through a hole                                                           |
+| The Stray Point     | East of the Stormcrown Isles | 140                  | A crab that wears a point of the crown. Lightning takes it for the real one every 20 seconds and runs down every taut line: whoever lets go as it hums keeps theirs. A weak rod, or none, hums along |
 
 - **When:** two rotas, one for the three near home and one for the five of the large places, half a turn after the other (task 5.30). Each has one every 12 minutes, in an order that is shuffled for every round, so one near home comes about every 36 minutes and one far out about every 60. Nobody is told of one advised for more than 15 levels above theirs, unless they are near it. It is the same on every server. The news comes two minutes ahead, from level 3, and says where but never what. The notice board says when the next three come. A setting keeps the news to those near by, or switches it off.
 - **Finding it:** a mark on the chart, an arrow at the helm, its light and its sound from far off. What it is called stands there only for players who have landed one.
@@ -2457,16 +2485,17 @@ What else belongs to it:
 
 **With stand-in players (`pnpm hunt`, 12 visits each):**
 
-| Hunt                | Alone, sharp / steady / slow | Two slow            | Twenty  | Snapped lines |
-| ------------------- | ---------------------------- | ------------------- | ------- | ------------- |
-| The Long Lantern    | all landed, 1.8 min          | 2.1 min             | 1.7 min | none          |
-| Yawnshell           | all landed, 3.6 / 3.7 / 3.9  | 3.5 min             | 2.7 min | none          |
-| The Hum Below       | all landed, 3.6 / 3.8 / 4.2  | 5.2 min, 92% landed | 3.8 min | none          |
-| The Bailiff         | all landed, 2.3 / 2.4 / 2.5  | 2.7 min             | 2.2 min | none          |
-| The House That Left | all landed, 0.8 / 0.8 / 0.9  | 0.8 min             | 0.9 min | none          |
-| Slowburn            | all landed, 2.3 / 2.5 / 2.9  | 2.9 min             | 2.2 min | none          |
-| The Long Drink      | all landed, 2.6 / 2.6 / 3.0  | 3.6 min             | 2.8 min | none          |
-| The Walking Light   | all landed, 1.2              | 1.5 min             | 2.5 min | none          |
+| Hunt                | Alone, sharp / steady / slow | Two slow            | Twenty  | Snapped lines                         |
+| ------------------- | ---------------------------- | ------------------- | ------- | ------------------------------------- |
+| The Long Lantern    | all landed, 1.8 min          | 2.1 min             | 1.7 min | none                                  |
+| Yawnshell           | all landed, 3.6 / 3.7 / 3.9  | 3.5 min             | 2.7 min | none                                  |
+| The Hum Below       | all landed, 3.6 / 3.8 / 4.2  | 5.2 min, 92% landed | 3.8 min | none                                  |
+| The Bailiff         | all landed, 2.3 / 2.4 / 2.5  | 2.7 min             | 2.2 min | none                                  |
+| The House That Left | all landed, 0.8 / 0.8 / 0.9  | 0.8 min             | 0.9 min | none                                  |
+| Slowburn            | all landed, 2.3 / 2.5 / 2.9  | 2.9 min             | 2.2 min | none                                  |
+| The Long Drink      | all landed, 2.6 / 2.6 / 3.0  | 3.6 min             | 2.8 min | none                                  |
+| The Walking Light   | all landed, 1.2              | 1.5 min             | 2.5 min | none                                  |
+| The Stray Point     | all landed, 1.9 / 1.9 / 2.0  | 2.3 min             | 2.0 min | 0.0 / 0.2 / 0.7 alone, 0.5 for twenty |
 
 | Hunt                | One sells for, with looks | Minutes of fishing | XP             | Minutes of XP |
 | ------------------- | ------------------------- | ------------------ | -------------- | ------------- |
@@ -2478,6 +2507,7 @@ What else belongs to it:
 | Slowburn            | 3,808                     | 11                 | 2,520          | 12            |
 | The Long Drink      | 5,818                     | 12                 | 3,360          | 11            |
 | The Walking Light   | 5,022                     | 10                 | 2,940 or 4,410 | 12            |
+| The Stray Point     | 10,213                    | 15                 | 4,800          | 12            |
 
 The minutes of coins are against the target for the area; Lashings is measured by that of the far isles, and Swelter by that of Frostspire Reach. Stand-ins never look away, so the times are the least one needs. For the Hum Below they are against what the Lamplighter Rod really makes at sea (3,713 coins an hour in `pnpm pacing open-sea`), because the sea's target is lower than any rod brings there.
 

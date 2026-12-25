@@ -1,6 +1,5 @@
 import type { Pose } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
-import type { Spark } from '../effects/Sparks';
 import { levelOf, ON_WATER, poolOfLight, shade } from '../hunts/glow';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import { PALETTE } from '../models/palette';
@@ -33,10 +32,8 @@ const TEETH = { most: 6, stays: 5, up: 0.25, sinks: 1.4 };
 const BOLT_SECONDS = 0.34;
 const BOLTS = 5;
 
-const ramp = (...names: (keyof typeof PALETTE)[]): THREE.Color[] =>
-  names.map((name) => new THREE.Color(PALETTE[name]));
-const RAIN = ramp('sparkWhite', 'lampSky', 'cloudShade');
-const STORM = ramp('sparkWhite', 'lampYellow', 'cloudShade');
+/** Drops of its rain, as streaks. */
+const DROPS = 110;
 
 const ease = (t: number): number => {
   const x = Math.min(1, Math.max(0, t));
@@ -44,8 +41,6 @@ const ease = (t: number): number => {
 };
 
 export interface RayWorld {
-  splash: (x: number, z: number, droplets: number, power: number) => void;
-  spark: (spark: Spark) => void;
   /** Foam behind something that goes through the water. */
   foam: (x: number, z: number) => void;
 }
@@ -80,7 +75,8 @@ export class Ray {
   private readonly disc: THREE.Mesh;
   private isBuilt = false;
   private wake = 0;
-  private rain = 0;
+  private readonly drops: THREE.InstancedMesh;
+  private readonly dummy = new THREE.Object3D();
   private nextBolt = 0;
   private nextTooth = 0;
   private turnedBy = 0;
@@ -104,6 +100,11 @@ export class Ray {
       color: PALETTE.sparkWhite,
       side: THREE.DoubleSide,
     });
+    const wet = new THREE.MeshBasicNodeMaterial({ color: PALETTE.lampSky });
+    this.drops = new THREE.InstancedMesh(new THREE.BoxGeometry(0.07, 1, 0.07), wet, DROPS);
+    this.drops.frustumCulled = false;
+    this.drops.visible = false;
+    this.group.add(this.drops);
     const shape = boltShape();
     for (let i = 0; i < BOLTS; i++) {
       const mesh = new THREE.Mesh(shape, paint);
@@ -208,6 +209,7 @@ export class Ray {
     const isSeen = sees !== undefined && this.ready();
     this.whole.visible = isSeen;
     this.light.visible = isSeen;
+    if (!isSeen) this.drops.visible = false;
     if (isSeen) this.draw(sees, now, delta);
   }
 
@@ -281,18 +283,12 @@ export class Ray {
     this.dark.value = 0.62 * comes * above;
     this.disc.position.set(at.x, ON_WATER - 0.05, at.z);
     this.calm.value = mood === 'won' || mood === 'sunk' ? Math.max(0, 0.3 - since * 0.05) : 0.3;
-    this.leaves(at, y, phase, mood, delta, now);
+    this.leaves(at, y, delta);
+    this.pours(at, y, phase, mood, now);
   }
 
-  /** Foam from the tips of its wings, and what falls from it or up to it. */
-  private leaves(
-    at: Pose,
-    y: number,
-    phase: number,
-    mood: SerpentMood,
-    delta: number,
-    now: number,
-  ): void {
+  /** Foam from the tips of its wings. */
+  private leaves(at: Pose, y: number, delta: number): void {
     const [sin, cos] = [Math.sin(at.facing), Math.cos(at.facing)];
     const spot = (x: number, z: number): { x: number; z: number } => ({
       x: at.x + x * cos + z * sin,
@@ -311,22 +307,30 @@ export class Ray {
         this.world.foam(fx, fz);
       }
     }
-    this.rain -= delta;
-    if (this.rain > 0) return;
+  }
+
+  /** Its rain: under its clouds while it is dark, and from the whole sea round it upwards at the end. */
+  private pours(at: Pose, y: number, phase: number, mood: SerpentMood, now: number): void {
     const isRising = phase === 2 || mood === 'won';
-    this.rain = isRising ? 0.035 : 0.12;
-    if (phase === 0 && mood !== 'won') return;
-    const angle = now * 91.7;
-    const out = (isRising ? 24 : 9) * Math.sqrt((now * 13.7) % 1);
-    this.world.spark({
-      x: at.x + Math.sin(angle) * out,
-      y: isRising ? 0.2 : y + 4.5,
-      z: at.z + Math.cos(angle) * out,
-      vy: isRising ? 5 : -3,
-      gravity: isRising ? -6 : 9,
-      life: isRising ? 1.5 : 0.7,
-      ramp: isRising ? RAIN : STORM,
-      shapes: ['dot'],
-    });
+    this.drops.visible = isRising || phase === 1;
+    if (!this.drops.visible) return;
+    const wide = isRising ? 26 : 8;
+    const high = isRising ? 15 : 5;
+    const { dummy } = this;
+    for (let i = 0; i < DROPS; i++) {
+      const goes = (now * (isRising ? 0.62 : 1.5) + i * 0.618) % 1;
+      // Each time round it is another drop, somewhere else.
+      const turn = Math.floor(now * (isRising ? 0.62 : 1.5) + i * 0.618) * 2.4 + i * 1.9;
+      const out = wide * Math.sqrt((i + 0.5) / DROPS);
+      dummy.position.set(
+        at.x + Math.sin(turn) * out,
+        isRising ? goes * high : y + (1 - goes) * high,
+        at.z + Math.cos(turn) * out,
+      );
+      dummy.scale.set(1, isRising ? 1.3 : 0.7, 1);
+      dummy.updateMatrix();
+      this.drops.setMatrixAt(i, dummy.matrix);
+    }
+    this.drops.instanceMatrix.needsUpdate = true;
   }
 }

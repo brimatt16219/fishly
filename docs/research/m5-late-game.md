@@ -596,6 +596,8 @@ Both are told at the buoys. If the guest has none and stays: the owner goes belo
 
 ### 6.1 Second boss, design A (recommended): **the Weatherback**
 
+_Built as a first version; how it stands is in the design bible under Bosses. The bell is rung only by players, and there is no keeper who does it for somebody alone._
+
 A ray as wide as the Eye is round, so old that the storm lives on its back: small clouds, its own rain, a lightning tree growing between its eyes. Under it the sea is flat.
 
 - **Called:** every catch in the Isles winds the harbour's great barometer (visible to all; about 220 for one player and 120 more for each other). Copper forks lit in the ring give a tenth a day. Then the storm **stops**. Everywhere, for the first time. That is the call, and the most frightening thing it could do.

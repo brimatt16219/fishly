@@ -90,6 +90,8 @@ export class RayShow extends BossShow {
   private boat: BossFrame['boat'];
   private hot: { forks: readonly number[]; until: number } = { forks: [], until: 0 };
   private rungFor = -1;
+  /** Where it was when the last line on it was let go, and when. */
+  private leaves: { at: Pose; since: number } | undefined;
   private player = new THREE.Vector3();
   private foamed = new Set<number>();
   private readonly led = new THREE.Vector2();
@@ -118,8 +120,6 @@ export class RayShow extends BossShow {
       SOUNDS,
     );
     this.ray = new Ray(sea.models, {
-      splash: sea.splash,
-      spark: sea.spark,
       foam: (x, z) => sea.boats.wake.add(x, z, 0, 0, 0.8, 2.4, 1.8),
     });
     this.marks = new SeaMarks(this.landed);
@@ -129,7 +129,18 @@ export class RayShow extends BossShow {
   // -------------------------------------------------------------- where it is
 
   private pose(now = this.now): Pose | undefined {
+    const { leaves } = this;
+    if (leaves) {
+      // Let go, it hangs there for a moment and then goes slowly on, up and away.
+      const gone = Math.max(0, now - leaves.since) * 1.6;
+      const { x, z, facing } = leaves.at;
+      return { x: x + Math.sin(facing) * gone, z: z + Math.cos(facing) * gone, facing };
+    }
     return this.swim && seaAt(WEATHERBACK, this.swim, this.clock.at(now));
+  }
+
+  private awayFrom(at: Pose | undefined): number {
+    return at ? Math.hypot(at.x - this.player.x, at.z - this.player.z) : 0;
   }
 
   private slotOf(id: string | undefined): number | undefined {
@@ -162,16 +173,14 @@ export class RayShow extends BossShow {
 
   protected override get hint(): string {
     if (!this.boat) return 'Throw your line at it!';
-    const at = this.pose();
-    const far = at ? Math.hypot(at.x - this.player.x, at.z - this.player.z) : 0;
+    const far = this.awayFrom(this.pose());
     return far > tow.reach ? 'Sail up to it!' : 'Throw your line at it!';
   }
 
   /** From a boat it has to be near, and somebody has to be at the wheel. */
   protected override instead(): boolean {
     if (!this.boat) return false;
-    const at = this.pose();
-    const far = at ? Math.hypot(at.x - this.player.x, at.z - this.player.z) : 0;
+    const far = this.awayFrom(this.pose());
     if (far <= tow.reach) return false;
     this.hooks.say('It is too far off. Sail up to it.', 2);
     return true;
@@ -201,6 +210,8 @@ export class RayShow extends BossShow {
   }
 
   protected override turned(_was: SerpentMood, mood: SerpentMood): void {
+    const last = this.pose();
+    this.leaves = mood === 'won' && last ? { at: last, since: this.now } : undefined;
     if (mood === 'shatter' || mood === 'entrance' || mood === 'sunk') {
       const at = this.pose();
       if (!at) return;
@@ -334,11 +345,12 @@ export class RayShow extends BossShow {
 
   /** Moves the camera towards it, as far as both stay in the picture. */
   lead(focus: THREE.Vector3, rig: Pick<CameraRig, 'span' | 'yawAngle'>, delta: number): void {
-    const at = this.lean > 0.01 || this.isFighting ? this.pose() : undefined;
+    const at = this.pose();
+    const isMet = this.isFighting || (this.mood === 'won' && this.awayFrom(at) < NEAR / 3);
     const { span, yawAngle } = rig;
     const [sin, cos] = [Math.sin(yawAngle), Math.cos(yawAngle)];
     let [right, up] = [0, 0];
-    if (at && this.isFighting && this.mood !== 'called') {
+    if (at && isMet && this.mood !== 'called') {
       const [dx, dz] = [at.x - this.player.x, at.z - this.player.z];
       const within = (value: number, most: number): number =>
         Math.max(-most, Math.min(most, value * LEADS));
