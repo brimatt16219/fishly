@@ -52,6 +52,7 @@ MODULES = (
     "flotsam",
     "quests",
     "aquarium",
+    "comforts",
     "guilds",
     "grotto",
     "town",

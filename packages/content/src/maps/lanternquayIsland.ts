@@ -1,3 +1,4 @@
+import { COMFORTS } from '../comforts.ts';
 import { GUILDS } from '../guilds.ts';
 import { OLD_BOAT } from '../insides/undersoldInsides.ts';
 import type { Corner } from '../types.ts';
@@ -105,6 +106,8 @@ export const ISLAND_PROPS: readonly Row[] = [
   ['market-stall', 13.2, LAWN, -7.4, -90, 1],
   ['market-stall', 13.2, LAWN, -14.4, -90, 0],
   ['notice-board', 13.6, LAWN, -10.8, -90],
+  // Beside the fish stall: the heaviest that anybody landed today.
+  ['heaviest-board', COMFORTS.heaviest.x, LAWN, COMFORTS.heaviest.z],
   ['barrel', 6.0, LAWN, -9.9],
   ['crate', 5.9, LAWN, -10.9, 20, 1],
   ['fish-crate', 14.5, LAWN, -8.9, 80],
