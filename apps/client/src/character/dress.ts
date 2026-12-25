@@ -166,7 +166,7 @@ export function dress(
 
   // A mask goes over the whole head, and a costume over all but the face. A mask goes with any costume.
   const masked = styleOf(looks, 'hat', look.hat)?.whole === true;
-  const disguised = library.has(`costume-${look.costume}-torso`);
+  const disguised = look.costume !== 'none' && library.has(`costume-${look.costume}-torso`);
   put('head', { geometry: head(), colour: look.skin, scale: asBuilt, back: 0 });
   if (!masked) {
     wear('head', `face-${look.face}`, { tint: look.eyes });

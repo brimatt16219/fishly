@@ -148,9 +148,13 @@ export class Furnish extends GameWindow {
     const { piece, asked } = this;
     const placed = hall?.pieces.find((one) => one.id === piece?.id);
     const stored = hall?.stored?.some((one) => one.id === piece?.id);
-    if (!hall?.mine || (!placed && !stored)) return this.close();
-    if ((asked === 'set' && placed) || (asked === 'stow' && stored)) return this.close();
-    this.render();
+    const isGone = !hall?.mine || (!placed && !stored);
+    const { at, paint } = placed ?? {};
+    const isThere =
+      at?.x === this.at.x && at.z === this.at.z && at.turn === this.at.turn && paint === this.paint;
+    const isDone = (asked === 'set' && isThere) || (asked === 'stow' && stored);
+    if (isGone || isDone) this.close();
+    else this.render();
   }
 
   refused(problem: HallProblem): void {
