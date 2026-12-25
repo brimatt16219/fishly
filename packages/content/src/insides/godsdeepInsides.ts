@@ -422,7 +422,7 @@ const DOORS: readonly InsideDoor[] = [
     b: {
       room: 'deep-ledge',
       ...LANDS,
-      reach: 2.6,
+      reach: 3.4,
       label: 'Go up in the cage',
       stand: { x: LANDS.x + 2.6, z: LANDS.z + 1.4, facing: 90 },
     },

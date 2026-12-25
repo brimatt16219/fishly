@@ -2195,6 +2195,40 @@ Proposed (task 5.25, first version). Every name is a placeholder.
 
 **Left for the second round:** its boss and its hunts, a trial, a board of jobs, a crew, a race, most of the fifteen people who talk, and those who walk about.
 
+### The Godsdeep
+
+Proposed (task 5.27, first version). Every name is a placeholder.
+
+**What it is.** The hole at the bottom of the sea, in which a great fisherman sat down one evening and nodded off. Above it floats **Soundings**, a town of rafts round a square of water with forty lines hanging into it; the ledges lie under it, off the chart, as six rooms.
+
+**The way down is a cage** on a rope, for everybody. Without the Pressure Suit one has a breath of fifteen seconds to look about and wakes at the shrine of the town; nobody fishes on a held breath. With it one stays as long as one likes.
+
+**A line is let down as deep as one likes** (`packages/shared/src/deep.ts`, and the room's `Deep.ts`, which decides). Over a lip the time a cast is held is no width but a depth, and a gauge beside the bobber shows the marks as they pass:
+
+| From                   | Marks on its gauge                                        | Waters                                         |
+| ---------------------- | --------------------------------------------------------- | ---------------------------------------------- |
+| The hole in Soundings  | Day 40 m, Dusk 100 m                                      | The First Rope, the Last Daylight              |
+| The lip of the ledge   | Dusk 100 m, Table 300 m, Ink 900 m                        | The Last Daylight, the Table Water, the Ink    |
+| The brink in the Ink   | Ink 900 m, His 2,000 m                                    | The Ink, His Water                             |
+
+Each mark further down takes a second to let out, has fish wait 12% longer and takes 4% from the start of the reel, so deep is a choice and not simply better.
+
+**A light that answers.** In the Ink a light that is not one's own goes round six places by the clock of the world, and stays three quarters of an hour of the game at each. A line laid beside it waits 0.7 of the usual time.
+
+**Its rooms:** the Lamp Ledge, the Long Table, the Ink, the Tackle Box, the Bedside and a fold in his coat. The Bedside lets in whoever has stood through a fight with the Weatherback, won or lost: such a door is data (`opens: { fought }`), so a later boss can be asked for in the same way.
+
+**Its suit.** The Pressure Suit, 320,000 coins, or riveted at a workbench from three Star-Iron, twelve Old Ice, ten Tarred Twine and 30,000 coins. As in section 7.
+
+**Its tale, _How Deep Is It_:** the clerk of depths wants five numbers and is given a wrong one each time. Ten steps lead to an old man who has been at the bottom, to eight little islands that rolled out of a tackle box, and to whoever owns it. It pays 190,000 coins, 150,000 XP and the rod Not Today.
+
+**Its rods.** The **Night Light**, 14,000,000 from level 245 for half of the page and one deed (_A Light Left On_: stand still in the Ink for forty seconds, land one fish there by night), leaves 31 fish in a hundred in Nightlit at home and one in twenty elsewhere, brings up a second fish one time in four, and heavier ones. The **Dead Weight**, 3,400,000 from level 238. The **Wick**, 4,600,000 from level 244. **Not Today** ends the tale.
+
+**What an hour is worth** (`pnpm places`, nothing mastered / everything): with the Night Light 82,390 / 139,880 coins against a target of 80,000, and 37,150 XP. With the Rose Window, which one has on coming here, 28,980: that rod brings 44,000 to 49,000 at home, where its coat is common, so coming here pays in XP (34,090 against 28,460) until the Night Light is bought.
+
+**What the climb pays for it** (`pnpm economy`, with this area in it): the collector is at level 300 after 312 hours and the fisher after 362, and **neither has the Night Light by then**. The collector buys the Rose Window at level 298, and the fisher puts the coins into tanks before it. Whoever wants the rod has to save for it past the last level, or leave other things out, so its 14 million, proposed long before, is a question for the owner. The tables of section 11 are from before this area. The script used to pay out every quest by level 95, which with the late tales lifted a player of level 20 to 95 in an hour; it now pays a late quest at its own level.
+
+**Left for the second round:** its boss (the fish still on his line) and its hunt, a trial, a board of jobs, a crew, a race, most of those who talk and all who walk about, Wakeling's quest (5.116.5), and the Draught, the Paintbox and the Dormitory (5.123.3). The Bedside's water and its great hand stand ready for the boss.
+
 ### Lashings
 
 Proposed (tasks 5.67.1, 5.67.3 and 5.116.3): the first of the four large places that are no great area, and the only one that is open from the first boat on. Every name is a placeholder. Its whole design is section 2.2 of `docs/research/m5-more-places.md`. What stands so far is the ground, the people, the first water and the three crews; hauling (5.67.2), the tavern, the hold and the tale (5.67.4) and most of its fish (5.67.5) are to come.

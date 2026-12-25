@@ -1,4 +1,4 @@
-import { HIGH, LOW, NIP, TRAY } from './insides/godsdeepInsides.ts';
+import { LOW, NIP } from './insides/godsdeepInsides.ts';
 import { inRoom } from './insides/index.ts';
 import { onSoundings } from './places/godsdeep/at.ts';
 import { BOOK, CAGE, PLUMB, RIVETT, SOUNDINGS, WEIGH } from './places/godsdeep/index.ts';
@@ -17,7 +17,7 @@ export const GODSDEEP_FOLK: readonly Townsperson[] = [
     name: 'Clement Nought',
     role: 'Clerk of depths',
     area: 'lanternquay',
-    ...onSoundings(BOOK.x + 0.2, BOOK.z - 1.5),
+    ...onSoundings(BOOK.x + 2.1, BOOK.z - 0.5),
     y: STEP,
     turn: 0,
     reach: 3.2,
@@ -242,7 +242,7 @@ export const GODSDEEP_HIDDEN: readonly HiddenPlace[] = [
     name: 'The page kept free',
     hint: 'All its numbers are crossed out, but for one page.',
     label: 'Turn the page',
-    ...onSoundings(BOOK.x, BOOK.z + 1.5),
+    ...onSoundings(BOOK.x - 0.4, BOOK.z + 1.5),
     y: STEP,
     reach: 1.4,
     lines: [
@@ -312,6 +312,3 @@ export const GODSDEEP_HIDDEN: readonly HiddenPlace[] = [
     prize: { coins: 11_000, xp: 12_000 },
   },
 ];
-
-/** Heights that the tale needs too. */
-export const ON = { ledge: HIGH, floor: LOW, tray: TRAY } as const;
