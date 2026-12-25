@@ -370,7 +370,7 @@ Each area has a few kinds of water. Lanternquay has shallows, harbour and rocks.
 
 Preferences shift odds; they do not lock fish out. A fish at the wrong time of day is much less likely, not impossible: proposed, it keeps a quarter of its usual chance for each preference it misses, and what it gives up goes to the other fish in that water. Hard locks are saved for a few landmark fish. This keeps every session productive.
 
-**Built (tasks 5.96 and 5.120.1; the numbers are proposed): every fish from Uncommon up is a small riddle,** with two things at least that it likes: a bait, and an hour, a sky or a season. Of the Common fish 21 of 94 like an hour or a sky besides their bait, which is every one that can: each water keeps one Common fish that minds nothing, and most of the small waters have only one. A liking that a fish got after players knew it without is `even`: it is mild, about twice as likely in its hours as out of them, and takes nothing away over the days. What such a fish gives up outside its hours it has back within them, at the cost of the plain Common fish of that water alone, so every other fish bites exactly as often at every hour as before. A test holds each rarity in each water to that.
+**Built (tasks 5.96 and 5.120.1; the numbers are proposed): every fish from Uncommon up is a small riddle,** with two things at least that it likes: a bait, and an hour, a sky or a season. Of the 132 Common fish 33 like an hour or a sky besides their bait, which is every one that can: each water keeps one Common fish that minds nothing, and 110 of the 148 waters have only one Common fish. So half of them, as once planned, cannot be reached without taking the free one away (counted with task 5.96). A liking that a fish got after players knew it without is `even`: it is mild, about twice as likely in its hours as out of them, and takes nothing away over the days. What such a fish gives up outside its hours it has back within them, at the cost of the plain Common fish of that water alone, so every other fish bites exactly as often at every hour as before. A test holds each rarity in each water to that.
 
 **The book tells it bit by bit:** its bait and a riddle at the first catch ("It comes once the lamps are lit, when hats come off."), its hour at 4 catches, its weather at 10 and its season at 25. This is sooner than the mastery tiers told it.
 
@@ -1319,7 +1319,7 @@ A cast fishes with what was on the line when it was thrown. Changing gear while 
 
 ### Bait
 
-**Decided (task 2.5):** baits are sold by 1, 10 or 50 at the tackle shop: sixteen at first, and six more with task 5.96.
+**Decided (task 2.5):** baits are sold by 1, 10 or 50 at the tackle shop: sixteen at first, six more with task 5.96, and eight for the levels 45 to 270 with task 5.32.
 
 - **The bite takes the bait.** Landed, lost or missed, one piece is gone. Pulling in before a bite keeps it. When the last piece goes, the hook is bare and the player is told.
 - **Some baits draw certain fish.** The shop and the bag show whom: pictures of the fish of these waters that the player knows, and dark shapes of those they do not, by outline and number alone, so that nothing says which fish it is (task 5.96). The book names a species' favourite at its first catch. A drawn fish counts for up to twice its usual share. That can bring rare fish more often too, but no rarity can pass the same ceiling that holds for luck.
@@ -1352,6 +1352,21 @@ A cast fishes with what was on the line when it was thrown. Changing gear while 
 | Squeaky Duck    | 5     | 10    | Nothing. It squeaks                            |
 
 The prices and strengths are proposed. By `pnpm pacing`, every bait costs a little more than it brings in at Lanternquay, so bait is chosen for the fish, the coat or the XP, never as a way to make coins. The most any adds to XP is about 15%, with Dancing Midge.
+
+**Eight for the levels 45 to 270 (task 5.32, built, proposed; `packages/content/src/lateGear.ts`).** Every tackle shop has them.
+
+| Bait            | Level | Price | What it does                                                           |
+| --------------- | ----- | ----- | ---------------------------------------------------------------------- |
+| Hour Biscuit    | 48    | 14    | Fish out of their hour or season bite 60% more often                   |
+| Long Noodle     | 70    | 18    | Draws a whole family: every fish that is long and thin, in every water |
+| Fog Dumpling    | 158   | 32    | Fish that wait for fog bite without it                                 |
+| Second Helping  | 168   | 34    | Giants 2.2 times as often, Lure -14                                    |
+| Saucer Crumb    | 208   | 36    | Draws the other family: every fish that is round and flat              |
+| Ink Drop        | 228   | 38    | Luck +46, Lure -14                                                     |
+| Blink Shrimp    | 255   | 40    | Lure +30, Control -8                                                   |
+| Daylight Button | 265   | 42    | Fish of the day bite at any hour                                       |
+
+A bait for a family goes by the outline that anybody can see. The page shows of it, as of the others, only fish that the player has caught, and dark shapes for the rest.
 
 **Five more are caught and never sold (task 4.3):** the Paper, Candle, Fern, Dusk and Cinder Moth of Mothwick Wood. Each makes the fish that like it bite twice as often.
 
@@ -1437,6 +1452,26 @@ Five stats, each with one job and a stated limit. Four are percentages, where 0 
 **Decided:** Strength is a hard filter, the same rule as Fisch. A rod never hooks a species whose lightest fish is heavier than its Strength. That species' chance goes to the other fish of its rarity in the water, or to all the rest if there are none. The rule looks only at the lightest of the species, so a species the rod can hook may still come up heavier than its Strength, and is fought like any other fish. The data checker makes sure the weakest rod can always hook something in every water.
 
 **Decided:** about 25 rods at launch. **Proposed split:** 12 main-path rods, 6 sidegrades, 4 quest rods and 3 boss rods.
+
+**The rods of the levels 90 to 300 (task 5.31, built, proposed).** The plan was 28, each with one job. 22 stood already; nine fill the gaps, in `packages/content/src/lateGear.ts`. None of the nine helps at the reel, for more than the four that were planned do so already.
+
+| Rod            | Level | From                                | Its one job                                                                                         |
+| -------------- | ----- | ----------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Same Old Stick | 100   | Level 100                           | A ring for each of eight areas with half of its page in the book: more of every stat                |
+| Pinhook        | 108   | Frostspire Reach, 1,000,000         | Tiny ones 8 times as often                                                                          |
+| Magpie Shelf   | 115   | Swelter, 1,250,000                  | Parts twice as often                                                                                |
+| Errand Pole    | 120   | 60 fish brought to people who asked | Fish that somebody has asked for bite twice as often                                                |
+| Good Company   | 160   | Stormcrown Isles, 2,200,000         | Bites come 4% sooner for each angler within 8 m, up to four, and for them as well                   |
+| Two Waters     | 205   | Sunken Choir, 3,000,000             | Half the time a fish of the next water of the same place bites                                      |
+| Whole Chord    | 218   | Sunken Choir, 3,800,000             | Eight clean catches, and the next fish is Bellcast                                                  |
+| Any Old Rod    | 275   | 12 rods of one's own                | It does what any one of the player's other rods does, but for the one with rings                    |
+| Bare Hook      | 300   | Level 300                           | A clean catch counts twice towards mastery, with little Control and Calm: for whoever wants a fight |
+
+- **Three small jobs for every rod, all 76 (`rodJobs.ts`),** and then its owner may wear it gilded, for everybody to see: every colour gives way to the gold that is as light, and what glows keeps its glow. A job is an evening's worth with that rod in hand. None asks for one named fish, nor for one in a coat that luck alone brings. It pays nothing and changes no number.
+- **Tackle drawers** at levels 20, 55, 118, 198 and 284: each remembers a rod with its bait, bobber and charms, and one press puts all of it to use. What is in one stays in the bag, so nothing is stored twice.
+- **Marks of one's own on the sea chart** at levels 12, 65, 175 and 292, chosen from eight pictures. There is no text on them, so none to mind, and nobody else sees them.
+- **The pocket almanac** at level 28: the forecast of the notice board anywhere, and one bell for an hour, a weather, any rare weather or a new season. The bell is kept by the browser and not by the game.
+- **Something opens at least every 10 levels up to 300,** and a test holds it to that (`openings.test.ts`).
 
 **A deed for every main rod (decided 2026-12-23, built in task 5.83).** From the Lamplighter on, each main rod asks for its coins and for a small adventure of its own, five to twenty-five minutes long, that suits the rod and is another thing to do each time. None is a list of fish, asks for a coat or hangs on luck. The rod stands beside whoever gives its deed until the player has their own, the shop says in lines of gold what is still to do and leads there by "Show me", and the quest book has the rest. The first is short, so that nobody new is held up. The halves of a page that three rods asked for already stay. Whoever owns a rod keeps it and uses it, whatever their level, and is not asked for its deed. The tales are proposals:
 
@@ -1691,7 +1726,7 @@ A player who has mastered all of Lanternquay's fish earns about a quarter more X
 - **Built (task 5.117.1, first version): three town tales.** Each has a cause in its own town and none has a letter of Wakeling's in it (decided 2026-12-24). Proposed: One Notch (Morwen, level 9: 900 coins, 1,100 XP, Latelight), It Rolls to the Left (Corin, level 19: 1,500 and 1,700, Eighth Cup), The Tick (Barnaby, level 80: 12,000 and 12,000, Snooze). Each leaves something in the town that only its finisher sees: the long beam, the folded list under the stair, the great clock on the hill.
 - **Built (task 5.117.5, first version): the parcel nobody can deliver.** To Whoever Is Still Up, from Linus at level 20: eight stamps, one from each of the seven large towns and one from Nib on Seven Alone, for 6,000 coins and 6,500 XP. It ends with Linus until there is somebody at the bottom of the sea to send it down to.
 - **Built (task 5.117.5, first version): the parcel round.** From level 9, at the mailboxes of the seven large towns, since Lashings and Swelter have a mailbox and nobody who minds it: five parcels a week, the same for everybody, three to a player, each for a town they have been to. No clock runs on one, and each pays once, by how far it goes. Proposed, in `packages/content/src/round.ts`.
-- **Built (task 5.118.2, first version): an exam for each main rod.** Two small things on the water with that rod and a trial with it in hand, as the shop sells it. **Proposed: an exam is an extra honour.** It is offered only to whoever has the rod, locks nothing, pays a little and shows the rod as gilded in the bag. Whether an exam should ever stand before a rod is for the owner to say; nothing does now.
+- **Built (task 5.118.2, first version): an exam for each main rod.** Two small things on the water with that rod and a trial with it in hand, as the shop sells it. **Proposed: an exam is an extra honour.** It is offered only to whoever has the rod, locks nothing, pays a little and is written beside the rod in the bag (what gilds a rod since task 5.31 are its three small jobs, below). Whether an exam should ever stand before a rod is for the owner to say; nothing does now.
 - **Built (task 3.12): the Tide Table.** Numbers and jobs are proposals, in `packages/content/src/week.ts`.
   - **Nine jobs a week from level 13,** all there at once: three on the line, three about where and when, three of anything else, out of 29 kinds. Whatever the player does counts by itself, and a job pays the moment it is done. It hangs on the notice board and is a tab of the quest book.
   - **Three swaps** put another job of the same group in place of one that is not done.
