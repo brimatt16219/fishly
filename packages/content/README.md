@@ -258,6 +258,12 @@ A water is lava when its habitat in `src/areas.ts` has `liquid: 'lava'`. Everyth
 2. Add its chance, and the parts of the day, weathers or seasons it keeps to if any, to `variants.coats` in `src/secret/rules.ts`. `favours` makes it likelier in a weather without keeping it to one. The build stops if all the coats that one area's fish can wear together pass 33% at any time, in any weather and season, with the best bait and charm.
 3. Run `pnpm pacing`: it prints how much variants add to the average fish's price.
 
+A coat may put a thing on the fish or change its shape: `wears` and `shape`, of the kinds in `src/wornTypes.ts`. The coat of a small place goes into `src/smallCoats.ts` under the place's id, and its odds get `place`.
+
+## Adding something a fish does in the hand
+
+A row in `src/handActs.ts`: the words on the button, the fish, one of the moves of `apps/client/src/fish/handMoves.ts`, sparks, a sound and what is said. `help` is one of five and rests for half an hour.
+
 In the game, `F` shows a fish and `G` steps it through every look.
 
 ## Adding a rod

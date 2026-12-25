@@ -243,6 +243,7 @@ describe('variants', () => {
       mark: wrasse.pattern.color,
       paint: expect.any(Function),
       patches: [],
+      wears: [],
       seeThrough: 0,
     });
     expect(sparkColors({})).toBeUndefined();

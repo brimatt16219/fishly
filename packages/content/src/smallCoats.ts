@@ -155,7 +155,7 @@ export const SMALL_COATS: Readonly<Record<string, Coat>> = {
   'slagwater-cut': local({
     id: 'chained',
     name: 'Chained',
-    colors: { back: 0x2c3038, side: 0x565c68, belly: 0x9aa0a8, fin: 0x3c4048 },
+    colors: { back: 0x2c3038, side: 0x525862, belly: 0x9aa0a8, fin: 0x3c4048 },
     wears: [
       {
         thing: 'wound',

@@ -904,7 +904,7 @@ The four at a flower come one to a flower and no other way, for certain (section
 - **Decided:** variants arrive in milestone 2, and there will be many of them: a wide family in the manner of Fisch's mutations, from the water, rods, bait, weather and events, each with Fishly's own name and look. Whatever a fish carries, the multipliers together stop at 25 times.
 - **Decided: Shiny,** 1 in 100, sells for 5 times. Guaranteed by the 300th catch of that species without one. The odds and the counter are always visible in the book.
 - **Decided: Blessed,** about 1 in 200, sells for 8 times. **Decided (2026-12-22):** it has one look, one aura and one set of effects wherever the fish is caught, as in Fisch: darkened scales with warm amber light glowing between them, and embers drifting off. An earlier plan gave each area a look of its own. Some rods and enchants will raise the chance.
-- **Coats:** every other variant. A fish wears one coat at most, and can be Shiny and Blessed as well. The game has forty-five: the twenty-four below and the ten of the weather and seasons after them, whose odds and prices are proposed, six that only a bait can give (see "Bait" in section 7), Coral Steps' own, the Fen's, and two that only an enchant puts on. The owner chose the twelve from Electric to Crystalline from a list drawn up after Fisch's mutations.
+- **Coats:** every other variant. A fish wears one coat at most, and can be Shiny and Blessed as well. The game has eighty-eight, most of them told in the sections of their places: the twenty-four below and the ten of the weather and seasons after them, whose odds and prices are proposed, six that only a bait can give (see "Bait" in section 7), Coral Steps' own, the Fen's, and two that only an enchant puts on. The owner chose the twelve from Electric to Crystalline from a list drawn up after Fisch's mutations.
 - **Decided: general names may be shared.** A plain word such as Frozen or Galaxy may be used for a coat even though Fisch has a mutation of that name. Names Fisch made up, and its looks, are still never copied: every look and aura here is our own.
 - A clean catch makes every variant a quarter likelier. A quick-reeled fish counts as clean. Luck does not touch variants.
 - **Decided: the reveal.** For a Shiny, a Blessed, or a coat that sells for 7 times or more: a longer freeze, a jolt, a flash, a burst of sparks in the fish's colours and a sound of its own. Players nearby see the fish glow as it is held up, with its variants in its name, and everyone on the island gets a line in chat, except players blocked either way. Any other coat has a smaller burst and its own sound, and no line in chat. A special fish is held up in the world for a second and a half before its card comes, so its catcher sees the moment too, and stays up for seven seconds; a plain fish for four.
@@ -957,6 +957,8 @@ The four at a flower come one to a flower and no other way, for certain (section
 
 **Quenched (task 4.10, numbers proposed),** the coat of Emberjaw Caldera: hot steel that has been put in the sea, blue and plum with straw-gold patches, under white steam. It is cool where Ember and Blessed burn. It sells for 3 times, and comes on 8 in 1,000 of the Caldera's fish and on 12 in 100 with the Cradlerail Rod and 20 in 100 with the Hundredheat Rod. For it the most that a rod's own coat may add to the average price was raised from 25% to 40%: by then luck is at its ceilings, and what a rod does to a fish is what still makes it worth more.
 
+**Coats that wear a thing, a wrap or a shape (built, task 5.97; numbers proposed).** Eleven older coats now carry something on the fish, and twenty-four new ones belong each to one small place: Brollied carries an umbrella, Quarterholm's holds a pocket watch, one swims upside down. Such a coat comes on whatever is landed within 14 m of its place and nowhere else, sells for 7 or 8 times, and is told to the island. Nothing in the game asks for one.
+
 **Coats to come (proposed).** The owner wants many more. Each is built with the task that brings its source, and a new one is only data. Names were checked against the Fisch wiki's list as far as it could be read, and need checking again before each is built.
 
 | Source         | With                 | Coats                                                                                            |
@@ -966,6 +968,15 @@ The four at a flower come one to a flower and no other way, for certain (section
 | Bosses, events | Milestone 3          | Drownsong, Wyrmscaled, Lanternfest                                                               |
 
 Lessons kept from Fisch: natural variants stay modest and the strong ones belong to gear and events; a fish wears one coat, so prices cannot stack without end; and the limit of 25 times is there from the start.
+
+### What fish do in the hand
+
+- **Built, task 5.122; numbers proposed.** Seventeen acts (`packages/content/src/handActs.ts`): whoever holds up a fish that has one is offered it on the use button, once for each time it is held up, and everybody near sees it. A puffer blows itself up, a crab claps, a drum hums its one song.
+- Five of them help for a moment: a quicker bite, a little luck (within the ceiling of 2 times), a likelier Giant, warmth in the cold, or a word to a greater fish. Then that help rests for half an hour, so that no fish is carried as gear.
+- **A fish that brings a greater one (5.120.2):** five Common or Uncommon fish may each ask one rare fish of the same water to the next cast, 1 time in 4. It only ever takes the place of a Common fish.
+- **Once in a life:** each of the five late areas has one fish that bites once for each player, 1 in 300 casts there and certain by the 250th fish landed there. The book counts towards it. Progress never needs one. It may be let go or sold like any other; the book remembers it.
+- **Guests of the week (5.120.2):** two fish of other waters stay in a strange water from Monday to Sunday, the same two for everybody, told by people of the towns.
+- **One landmark with one fish** was built with the sea marks: each of the eight has its own.
 
 ### Sale value
 
@@ -2793,6 +2804,8 @@ The minutes of coins are against the target for the area; Lashings is measured b
 - **Growth:** the hall starts with one tank of 6 fish. Players buy more tanks, larger tanks, and habitats themed on each area. A habitat raises income for fish from its area. This is the largest coin sink in the game.
 - **Decoration:** ornaments, plants, lighting and backdrops. Mastery, book pages and bosses award some. Cosmetics sold for real money mostly live here.
 - **Furniture (built, task 5.98; the numbers are proposed):** 14 pieces for 400 to 60,000 coins, set down freely, turned in eighths and painted for nothing. 60 at most for each player and 24 in a room, and none is bought back. Visitors see them and may sit on them. The room refuses a piece that would shut a way or anybody in. Guild halls have none yet.
+- **Trophies on the wall (built, task 5.122; prices proposed):** a plaque, a board and a great shield for 6,000, 18,000 and 60,000 coins, bought as furniture and hung on any wall clear of the doors. Each shows a cast of the owner's heaviest of a species, chosen from their own book; the fish itself is not used up.
+- **The prize for the whole book (built, task 5.122; proposed):** whoever has every fish of every page, but for the great fish and the wayfarers, may take The Last Page (a gold frame with room for one more fish) for nothing, wear the gold laurel and be called Who Read It All. No rod, no luck and no coins. A new page asks for more before it can be earned; what was taken stays.
 - **Visiting:** any player on the server can walk in. Visitors can leave a sticker in a guest book. The hall shows the owner's title, rarest catch and book completion.
 - A fish in a tank cannot be traded or sold until it is taken out.
 - **Photo mode** works here and in the world: pause, frame, and save a picture.

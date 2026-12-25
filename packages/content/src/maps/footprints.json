@@ -2358,6 +2358,7 @@
   "piece-deck-hammock": [[-1.288, -0.48, 1.288, 0.48]],
   "piece-finds-cabinet": [[-0.75, -0.3, 0.75, 0.3]],
   "piece-keg-stool": [[-0.259, -0.259, 0.259, 0.259]],
+  "piece-last-page": [[-0.876, -0.25, 0.876, 0.092]],
   "piece-log-shelf": [[-0.79, -0.23, 0.79, 0.22]],
   "piece-long-runner": [[0, 0, 0, 0]],
   "piece-mess-table": [[-0.57, -0.598, 0.57, 0.598]],
@@ -2366,6 +2367,9 @@
   "piece-round-rug": [[0, 0, 0, 0]],
   "piece-settle": [[-1.14, -0.47, 1.14, 0.45]],
   "piece-tall-clock": [[-0.32, -0.24, 0.32, 0.24]],
+  "piece-trophy-board": [[-0.84, -0.25, 0.84, 0.055]],
+  "piece-trophy-plaque": [[-0.42, -0.21, 0.42, 0.055]],
+  "piece-trophy-shield": [[-1.34, -0.25, 1.34, 0.06]],
   "piece-tub-palm": [[-0.366, -0.481, 0.576, 0.448]],
   "piece-wing-chair": [[-0.483, -0.517, 0.483, 0.455]],
   "pillar-shrine": [

@@ -15,8 +15,8 @@ from kit import model
 GROUP = "aquarium"
 
 
-def piece(name):
-    return model("piece-" + name, GROUP)
+def piece(name, sits="ground"):
+    return model("piece-" + name, GROUP, sits=sits)
 
 
 def slab(m, x0, z0, x1, z1, y0, y1):
@@ -317,14 +317,14 @@ def brass_plate(m, y, wide=0.3):
     m.box(wide - 0.08, 0.02, 0.01).at(0, y + 0.035, 0.05).paint("plankDark")
 
 
-@piece("trophy-plaque")
+@piece("trophy-plaque", "wall")
 def trophy_plaque(m, v):
     slab(m, -0.46, WALL, 0.46, -0.03, 1.5, 2.14).paint("plankDark").bevel(0.04)
     dyed(slab(m, -0.41, WALL, 0.41, 0.02, 1.55, 2.09)).bevel(0.03)
     brass_plate(m, 1.43, 0.26)
 
 
-@piece("trophy-board")
+@piece("trophy-board", "wall")
 def trophy_board(m, v):
     slab(m, -0.84, WALL, 0.84, -0.03, 1.34, 2.34).paint("plankDark").bevel(0.05)
     dyed(slab(m, -0.77, WALL, 0.77, 0.02, 1.41, 2.27)).bevel(0.04)
@@ -334,7 +334,7 @@ def trophy_board(m, v):
     brass_plate(m, 1.27, 0.42)
 
 
-@piece("trophy-shield")
+@piece("trophy-shield", "wall")
 def trophy_shield(m, v):
     # Three boards and a point under the middle, with rope all round the top.
     slab(m, -1.32, WALL, 1.32, -0.04, 1.3, 2.46).paint("plankDark").bevel(0.06)
@@ -347,7 +347,7 @@ def trophy_shield(m, v):
     m.box(0.5, 0.16, 0.05).at(0, 1.13, 0).paint("crownGold")
 
 
-@piece("last-page")
+@piece("last-page", "wall")
 def last_page(m, v):
     """A page of the book in a gold frame: rows of small fish, and a space among them for one more."""
     slab(m, -0.86, WALL, 0.86, 0.04, 1.14, 2.5).paint("crownGold").bevel(0.05)
