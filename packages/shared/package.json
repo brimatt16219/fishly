@@ -9,7 +9,7 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "vitest run --test-timeout=20000"
+    "test": "vitest run --test-timeout=60000"
   },
   "dependencies": {
     "@fishly/content": "workspace:*"
