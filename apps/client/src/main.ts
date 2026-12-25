@@ -327,6 +327,7 @@ import { lookPartOf } from './market/words';
 import { Midway } from './midway/Midway';
 import { ModelLibrary } from './models/ModelLibrary';
 import { PALETTE } from './models/palette';
+import { NightSide } from './night/NightSide';
 import { accountApi, explain } from './online/account';
 import { Connection, GAME_PATH, type IslandView, type RoomEvents } from './online/Connection';
 import { devKey } from './online/devKey';
@@ -450,6 +451,7 @@ import { ripplePool, runPools } from './water/Pools';
 import { Water } from './water/Water';
 import { waveHeight } from './water/waves';
 import { SEASON_LOOKS, WEATHER_LOOKS } from './weather/looks';
+import { StrayShow } from './weather/StrayShow';
 import { WeatherShow } from './weather/WeatherShow';
 import { Wind } from './wind/Wind';
 import { WorksDesk } from './works/WorksDesk';
@@ -782,6 +784,9 @@ async function start(): Promise<void> {
     isWater: (x, z) => walk?.waterAt(x, z) !== undefined && poolLevel(x, z) === undefined,
   });
   scene.add(weatherShow.group);
+  /** The four small weathers that wander over the open sea. */
+  const strays = new StrayShow((words, long) => say(words, long));
+  scene.add(strays.group);
 
   const water = new Water();
   /** Starts a ring spreading over the sea, or the pool at that spot. */
@@ -1617,7 +1622,13 @@ async function start(): Promise<void> {
   const outside = scene.background;
   const dark = new THREE.Color(PALETTE.deepWater).multiplyScalar(0.12);
   if (hunts) pipeline.unreflected.push(hunts.light);
-  pipeline.unreflected.push(sparks.mesh, auras.group, weatherShow.group, boats.wake.mesh);
+  pipeline.unreflected.push(
+    sparks.mesh,
+    auras.group,
+    weatherShow.group,
+    strays.group,
+    boats.wake.mesh,
+  );
   await pipeline.init();
   pipeline.canvas.id = 'game';
   document.body.prepend(pipeline.canvas);
@@ -1680,6 +1691,7 @@ async function start(): Promise<void> {
       walker: { ...DAWDLER, at: () => (dawdler.isKnown ? dawdler.at : undefined) },
     }),
     visitors: () => hunts?.spots ?? [],
+    strays: () => strays.spots,
     ...(raft && {
       rafts: { ...RAFTMARKET, at: () => (raft.isKnown ? raft.at : undefined) },
     }),
@@ -2164,6 +2176,7 @@ async function start(): Promise<void> {
         auras,
         gearAuras,
         weather: weatherShow,
+        strays,
         /** Shows a weather or season on this page alone; nothing goes back to the room's. */
         look: (weather?: Weather, season?: Season) => {
           lookAs.weather = weather;
@@ -2394,6 +2407,7 @@ async function start(): Promise<void> {
         child !== driftingLight.group &&
         child !== hunts?.group &&
         child !== hunts?.light &&
+        child !== strays.group &&
         child !== sparks.mesh &&
         child !== blueLight?.group &&
         child !== fen?.group &&
@@ -3595,6 +3609,27 @@ async function start(): Promise<void> {
     },
     say: (words) => say(words, HELM_NOTE_SECONDS),
   });
+  /** The pillow at the top of Coral Steps, and the great fish one dreams of on it. */
+  const night = new NightSide({
+    ask: (request) => link.askNight(request),
+    mayRest: () => {
+      if (loop.busy) return false;
+      loop.walk();
+      return true;
+    },
+    dark: (long) => {
+      fade.classList.add('dark');
+      wakesAt = seconds + long;
+    },
+    say: (words, long) => say(words, long),
+    announce: (heading, title, lines) =>
+      banner.announce(heading, title, lines, () => sound.play('page')),
+    play: (effect) => sound.play(effect),
+    fetch: (pack) => models.fetch(pack),
+    me: () => link.id,
+    nameOf: (id) => island?.players.get(id)?.name,
+  });
+  document.body.append(night.top);
   noticePanel.closed = () => {
     questTalk.shut();
     for (const one of folkShown) one.talking = undefined;
@@ -4631,6 +4666,7 @@ async function start(): Promise<void> {
     ...works.uses,
     ...post.uses,
     ...town.uses,
+    ...night.uses,
     {
       // Only the anvil that the lullaby comes to next, and only while the giant stirs.
       label: 'Strike the anvil',
@@ -5372,6 +5408,7 @@ async function start(): Promise<void> {
     ledges?.left();
     bossShow?.clear();
     hunts?.clear();
+    night.clear();
     questThings?.clear();
     questUses = [];
     questsDue = true;
@@ -5741,6 +5778,7 @@ async function start(): Promise<void> {
     post: (message) => post.hearPost(message),
     round: (message) => post.hearRound(message),
     town: (message) => town.hear(message),
+    night: (message) => night.hear(message),
     shrine: (message) => {
       shrinePanel.hear(message);
       if (message.type === 'granted') {
@@ -6393,6 +6431,7 @@ async function start(): Promise<void> {
       boss: bossShow,
       /** The great fish that come by: `fishly.connection.changeClock({ hunt: 'yawnshell' })` calls one. */
       hunts,
+      night,
       seaFinds,
       arches,
       playtest,
@@ -7702,13 +7741,27 @@ async function start(): Promise<void> {
       isOut:
         island !== undefined &&
         !inHall &&
-        (inRoom?.room.id === 'choir-nave' || (!below && !holdHere && !bellowsHere)),
+        (inRoom?.room.id === 'choir-nave' ||
+          NightSide.isIn(inRoom?.room.id) ||
+          (!below && !holdHere && !bellowsHere)),
       aboard: crew.aboard !== undefined,
       holding: actionHeld,
       covered: panelOpen,
       top: topBar.bottom + (touch.visible ? (bossShow?.stirs ?? 0) : 0),
       touch: touch.visible,
-      hooked: loop.busy ? { water: loop.habitat, at: line.bobberPosition } : undefined,
+      under: night.update(
+        frameNow,
+        player.position,
+        touch.visible ? topBar.bottom + 6 : 12,
+        panelOpen,
+      ),
+      hooked: loop.busy
+        ? {
+            water: loop.habitat,
+            at: line.bobberPosition,
+            isFought: loop.stage === 'fighting',
+          }
+        : undefined,
     });
     seaFinds.update(seconds, player.position.x, player.position.z);
     buoys.update(seconds, player.position.x, player.position.z);
@@ -7915,7 +7968,8 @@ async function start(): Promise<void> {
     const elsewhere =
       usable && !inHall
         ? [trapDesk.netUse(), boatHere, trapsHere, midwayHere, emberHere, huntHere]
-        : [fightHere];
+        : // What wants only one hand of them is done with a line on it, too.
+          [fightHere ?? (hunts?.isReeling && !panelOpen ? huntHere : undefined)];
     const petHere = usable
       ? petShow.use(
           { at: player.position, facing, aboard: crew.aboard?.ownerId ?? '' },
@@ -7953,7 +8007,7 @@ async function start(): Promise<void> {
     // Taking the helm of the player's own boat, or leaving it to walk the deck.
     const helmHere = usable && (crew.atHelm || crew.canTakeHelm);
     // Ashore, the same button is for the second thing to do at a place.
-    const also = here?.also;
+    const also = here?.also ?? (panelOpen ? undefined : hunts?.letsGo);
     helmPrompt.hidden = !(helmHere || also) || card.visible || playtest?.isOn === true;
     const helmLabel = also?.label ?? (crew.atHelm ? 'Leave the helm' : 'Take the helm');
     if (!helmPrompt.hidden && helmPrompt.textContent !== helmLabel) {
@@ -8201,6 +8255,19 @@ async function start(): Promise<void> {
       light: sky.airLight,
       dark: sky.dark,
     });
+    if (island) strays.hear(island.strays, frameNow);
+    strays.update({
+      now: frameNow,
+      delta: drawnDelta,
+      seconds,
+      player: player.position,
+      isOut: island !== undefined && !inHall && !below && !holdHere && !bellowsHere,
+      share: weatherShow.share,
+      camera: rig.camera,
+      distance: rig.camera.position.distanceTo(rig.focus),
+      pixelsPerMetre: rig.pixelsPerMetre,
+      light: sky.airLight,
+    });
     labels?.update(rig.camera, pipeline.canvas);
     waysNow = walkNow();
     others.update(delta, seconds, frameNow, right, rig.camera, pipeline.canvas);
@@ -8308,7 +8375,7 @@ async function start(): Promise<void> {
     const guideSpeaks = seconds < guideSaysUntil;
     const inFight = bossShow?.isFighting === true;
     // A great fish tells of itself where the goal's line stands.
-    const atHunt = hunts?.hud.top.hidden === false;
+    const atHunt = hunts?.hud.top.hidden === false || !night.top.hidden;
     // Before all of them comes the friend the player has just asked to be led to.
     const toFriend = inHall || holdHere || bellowsHere ? undefined : social.lead(friendTarget);
     // And before that, a run through the arches: it is over in half a minute.

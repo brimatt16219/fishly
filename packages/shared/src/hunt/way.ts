@@ -29,7 +29,7 @@ export class HuntWay {
   readonly closed: boolean;
   private readonly spots: readonly Stretch[];
 
-  constructor(way: Hunt['way']) {
+  constructor(way: Pick<Hunt['way'], 'corners' | 'closed' | 'stops'>) {
     const { corners } = way;
     const closed = way.closed ?? false;
     let line = corners.map(([x, z]) => ({ x, z }));
@@ -132,6 +132,11 @@ const AFLOAT: ReadonlySet<HuntMood> = new Set([
   'slips',
   'poses',
   'gapes',
+  'bickers',
+  'feeds',
+  'lumbers',
+  'sways',
+  'rolls',
   'lands',
 ]);
 export const liesAfloat = (mood: HuntMood): boolean => AFLOAT.has(mood);

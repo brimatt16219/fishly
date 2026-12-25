@@ -96,6 +96,32 @@ export const GREAT_FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
     prefers: {},
     fight: { behaviours: ['sulker'], tempo: 0.5, stamina: 0.5 },
   },
+  // Some 18 to 24 seconds on the line of whom it is meant for, and after 25 it is stone.
+  'light-sigh': {
+    habitats: ['ash-flight'],
+    share: 1,
+    prefers: {},
+    fight: { behaviours: ['drifter', 'darter'], tempo: 0.62, stamina: 0.78 },
+  },
+  // It is never on a hook to begin with.
+  'heavy-sigh': {
+    habitats: ['ash-flight'],
+    share: 0.01,
+    prefers: {},
+    fight: { behaviours: ['sulker'], tempo: 0.4, stamina: 0.5 },
+  },
+  'have-it-your-way': {
+    habitats: ['the-quarrel'],
+    share: 1,
+    prefers: {},
+    fight: { behaviours: ['feinter'], tempo: 0.5, stamina: 0.5 },
+  },
+  'what-a-relief': {
+    habitats: ['bergback'],
+    share: 1,
+    prefers: {},
+    fight: { behaviours: ['drifter'], tempo: 0.5, stamina: 0.5 },
+  },
   // It comes up with a win over Orrowen, and never fights.
   'lake-fawn': {
     habitats: ['orrowen'],

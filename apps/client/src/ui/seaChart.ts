@@ -476,6 +476,49 @@ const SIGNS = {
   rafts: ['kkkkkkkkk', 'krrtbbtgk', 'krrtbbtgk', 'ktttttttk', 'ktttttttk', 'kkkkkkkkk'],
   /** The Dawdler, its head to the right. */
   walker: ['..k.k.kk.', '.kvvvkrk.', 'kvnnvvggk', 'kvnnvvggk', '.kvvvkrk.', '..k.k.kk.'],
+  /** The four stray weathers: a small cloud each, with what it brings under it. */
+  'stray-rain': [
+    '...kkk...',
+    '.kkwwwkk.',
+    'kwwwwwwwk',
+    'kvvvvvvvk',
+    '.kkkkkkk.',
+    '.k..k..k.',
+    '.k..k..k.',
+    'k..k..k..',
+  ],
+  'stray-snow': [
+    '...kkk...',
+    '.kkwwwkk.',
+    'kwwwwwwwk',
+    'kvvvvvvvk',
+    '.kkkkkkk.',
+    '.w..w..w.',
+    '...w..w..',
+    '.w..w..w.',
+  ],
+  'stray-fog': [
+    '...kkk...',
+    '.kkwwwkk.',
+    'kwwwwwwwk',
+    'kvvvvvvvk',
+    '.kkkkkkk.',
+    'wwwwww.ww',
+    '.........',
+    'ww.wwwwww',
+  ],
+  'stray-gust': [
+    '....kkk..',
+    '...kwwwk.',
+    '....kkwk.',
+    'kkkkkkwk.',
+    'kwwwwwwk.',
+    'kkkkkkkkk',
+    '.kwwwwwwk',
+    '.kkkkkkwk',
+    '....kwwk.',
+    '.....kk..',
+  ],
 } as const satisfies Record<string, readonly string[]>;
 
 export type Sign = keyof typeof SIGNS;

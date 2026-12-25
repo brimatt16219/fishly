@@ -50,6 +50,8 @@ export const PASSER_ODDS: PasserOdds = {
     'high-air': 'There is nothing there to swim in.',
     'breath-dew': 'It is dew, a hand deep, between one breath and the next.',
     'on-the-way': 'It is no water but a page: a traveller has no outline that would give it away.',
+    'under-a-stray':
+      'It is no water but a page: what comes with a stray weather is seen by the weather.',
     'bed-pool': 'One kind of fish lives in it.',
     'sootpoppy-pool': 'What comes to a flower comes once.',
     'wickbell-pool': 'What comes to a flower comes once.',

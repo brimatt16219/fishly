@@ -1,8 +1,9 @@
 import { randomUUID } from 'node:crypto';
-import { type AreaId, type Boat, GREAT_PAGE, type Hunt } from '@fishly/content';
+import { type AreaId, type Boat, GREAT_PAGE, type Hunt, kindOf } from '@fishly/content';
 import {
   type CaughtFish,
   type Due,
+  fromShore,
   HuntCalls,
   type HuntMessage,
   type HuntPart,
@@ -23,6 +24,7 @@ import { BAG_FULL, type GreatWater } from '../fishing/FishingHost.ts';
 import type { Around } from './around.ts';
 import { HuntState } from './HuntState.ts';
 import type { Seat } from './IslandRoom.ts';
+import type { Dream } from './Night.ts';
 
 /** What a great fish that everybody lands for themselves makes of the water it is in. */
 export interface HuntedWater {
@@ -59,6 +61,8 @@ export interface HuntHost {
 /** Seconds between two looks at what is due, and two writes of where one is. */
 const LOOKS_EVERY = 1;
 const WRITES_EVERY = 2;
+/** More turns at the line than any of them takes: none counts into the turns of the next one. */
+const PULLS_EACH = 1000;
 /** Pages this near its body are sent the bar's path, in metres. They need not have a line out. */
 const HEARS_WITHIN = 48;
 /** How long a bobber flies, in seconds, about. */
@@ -67,6 +71,9 @@ const FLIGHT = 0.6;
 const ON_BOARD = 4;
 /** Something no other visit is called. */
 const newName = (): string => randomUUID();
+
+/** Seconds until a dream that is over is gone: the next one is on its way. */
+const DREAM_FADES = 5;
 
 const FAR = 'Get nearer. Your line would not reach it from here.';
 const NOT_NOW = 'It holds no line just now.';
@@ -90,6 +97,8 @@ interface Visit {
   hears: Set<string>;
   wroteAt: number;
   isPaid: boolean;
+  /** It is one of the Unquiet Night: it counts for nothing out in the world, and that pays for it. */
+  dream: Dream | undefined;
 }
 
 /** A cast into the water of a great fish, from the throw until the line is in. */
@@ -198,9 +207,9 @@ export class Hunts {
 
   private look(now: number): void {
     this.lookedAt = now;
-    for (const { hunt, run } of this.visits) {
+    for (const { hunt, run, dream } of this.visits) {
       // A great boss has woken where it swims: it knows when to go.
-      if (run && !run.isOver && this.host.isTaken(hunt.area)) run.finish(false, now);
+      if (run && !dream && !run.isOver && this.host.isTaken(hunt.area)) run.finish(false, now);
     }
     if (this.room.isOff('hunts')) return;
     const { hunts: rules } = this.room.content;
@@ -209,7 +218,7 @@ export class Hunts {
       // One that only those near by hear of takes no place of the others.
       (hunt.tells !== undefined ||
         this.visits.filter((one) => one.hunt.tells === undefined).length < rules.most) &&
-      this.visits.every(({ hunt: other }) => other.area !== hunt.area) &&
+      this.visits.every(({ hunt: other, dream }) => dream || other.area !== hunt.area) &&
       !this.host.isTaken(hunt.area);
     for (const due of this.calls.due(Date.now(), free)) this.begin(due, now);
   }
@@ -219,8 +228,22 @@ export class Hunts {
     this.calls.sky(weather, Date.now());
   }
 
-  private begin({ hunt, visit, comes, turn }: Due, now: number): void {
-    const { hunts } = this.room.content.hunts;
+  /**
+   * One of the Unquiet Night comes up, for those in its room alone. It is no visit of the great
+   * fish itself, which may be out in the world meanwhile. Gives what ends it early.
+   */
+  dream(dream: Dream, now: number): () => void {
+    const due = { hunt: dream.hunt, visit: newName(), comes: 0, turn: 0 };
+    const one = this.begin(due, now, dream);
+    return () => {
+      if (!this.visits.includes(one)) return;
+      one.isPaid = true;
+      this.stow(one);
+      this.end(one);
+    };
+  }
+
+  private begin({ hunt, visit, comes, turn }: Due, now: number, dream?: Dream): Visit {
     const shown = new HuntState();
     const starts = startOf(hunt, turn);
     shown.says = placeWords(hunt, starts).news;
@@ -229,7 +252,7 @@ export class Hunts {
     shown.level = hunt.level;
     const one: Visit = {
       hunt,
-      kind: hunts.indexOf(hunt),
+      kind: kindOf(hunt),
       visit,
       comesAt: now + comes,
       run: undefined,
@@ -241,18 +264,20 @@ export class Hunts {
       hears: new Set(),
       wroteAt: Number.NEGATIVE_INFINITY,
       isPaid: false,
+      dream,
     };
     this.visits.push(one);
     this.write(one, now);
     this.host.state.set(String(++this.made), shown);
     this.names.set(one, String(this.made));
+    return one;
   }
   private readonly names = new Map<Visit, string>();
 
   private comeUp(one: Visit, now: number): void {
-    const { hunt } = one;
+    const { hunt, dream } = one;
     const { content } = this.room;
-    const secret = content.huntSecrets[hunt.id];
+    const secret = dream?.secret ?? content.huntSecrets[hunt.id];
     const species = content.fish.find(({ id }) => id === hunt.fish);
     if (!secret || !species) throw new Error(`The game data has not all of the hunt ${hunt.id}`);
     one.run = new HuntRun({
@@ -262,16 +287,17 @@ export class Hunts {
       moves: content.fight,
       seed: this.host.seed(),
       now,
-      players: [...this.room.seats()].length,
+      players: dream?.players ?? [...this.room.seats()].length,
       kg: species.weight.min,
       late: Math.max(0, now - one.comesAt),
       turn: one.turn,
+      firstPull: Number(this.names.get(one) ?? 0) * PULLS_EACH,
     });
   }
 
   private end(one: Visit): void {
     this.visits.splice(this.visits.indexOf(one), 1);
-    this.calls.gone(one.hunt, one.run?.won ?? false, Date.now());
+    if (!one.dream) this.calls.gone(one.hunt, one.run?.won ?? false, Date.now());
     const name = this.names.get(one);
     this.names.delete(one);
     if (name) this.host.state.delete(name);
@@ -288,8 +314,9 @@ export class Hunts {
       if (run) this.play(one, run, now);
       this.tellNear(one, now);
       this.write(one, now);
-      if (run?.isOver) this.settle(one, run);
-      if (run?.isDone(now)) this.end(one);
+      if (run?.isOver) this.settle(one, run, now);
+      const isGone = one.dream && run?.overAt !== undefined && now - run.overAt > DREAM_FADES;
+      if (isGone || run?.isDone(now)) this.end(one);
     }
   }
 
@@ -344,6 +371,7 @@ export class Hunts {
     if (run && hunt.body.length > 0) return run.away(x, z, now);
     const at = run?.at(now) ?? wayOf(hunt).at(starts);
     const { thing } = hunt;
+    if (thing.kind === 'flight') return fromShore(thing, x, z);
     if (thing.kind !== 'lanterns' || !run) return Math.hypot(at.x - x, at.z - z);
     // A chain is near if any of it is.
     let least = Number.POSITIVE_INFINITY;
@@ -482,7 +510,7 @@ export class Hunts {
   private whyNot(seat: Seat, one: Visit, run: HuntRun): string | undefined {
     if (!run.holds(this.host.rod(seat))) return one.hunt.words.weak;
     if (this.isHad(seat, one)) return 'You have had your part of this one.';
-    return seat.bag.full ? BAG_FULL : undefined;
+    return seat.bag.full && !one.dream ? BAG_FULL : undefined;
   }
 
   /** Whether they were paid for this very visit already, here or on another server. */
@@ -516,6 +544,9 @@ export class Hunts {
         bites: secret?.bites ?? { least: 0, most: 0 },
         baseXp: secret?.baseXp ?? 1,
         weak: hunt.words.weak,
+        ...(hunt.thing.kind === 'flight' && {
+          late: { seconds: hunt.thing.cools, fishId: hunt.thing.stone },
+        }),
       },
     };
   }
@@ -554,22 +585,23 @@ export class Hunts {
    * A great fish is a player's: their record, and what the database writes of it with
    * the fish. `isFresh`: the first of its kind this week, which their guild counts.
    */
-  keep(seat: Seat, { id, visit }: Pick<GreatWater, 'id' | 'visit'>): HuntMet {
+  keep(seat: Seat, { id, visit, cooled }: Pick<GreatWater, 'id' | 'visit' | 'cooled'>): HuntMet {
     const thrown = this.thrown.get(seat.id);
     const here = this.visits.find((one) => one.visit === visit);
     const key = this.keyOf(seat);
     if (thrown?.visit === here) here?.run?.thing.take(thrown?.one ?? 0);
     this.thrown.delete(seat.id);
-    here?.run?.landed(key);
+    if (!cooled) here?.run?.landed(key);
     const company = Math.max(1, here?.run?.company ?? 1);
-    const met = this.note(seat, id, visit, true, company);
+    const met = this.note(seat, id, visit, !cooled, company);
     const record = seat.hunts.find(({ hunt }) => hunt === id);
     const landings = record?.landings ?? 1;
     this.toTell.set(seat.id, () => {
       this.tell(seat, {
         type: 'over',
         hunt: id,
-        part: 'lands',
+        // One that has cooled is theirs, and nothing they landed.
+        part: cooled ? 'cooled' : 'lands',
         coins: 0,
         xp: 0,
         company,
@@ -577,7 +609,7 @@ export class Hunts {
       });
       this.greet(seat);
       const hunt = this.room.content.hunts.hunts.find((one) => one.id === id);
-      if (hunt) this.host.met(seat, hunt, true);
+      if (hunt) this.host.met(seat, hunt, !cooled);
     });
     return met;
   }
@@ -587,6 +619,12 @@ export class Hunts {
     const tell = this.toTell.get(seat.id);
     this.toTell.delete(seat.id);
     tell?.();
+  }
+
+  /** Something is kept among a player's hunts that was no visit of one: a watch of the Unquiet Night. */
+  record(seat: Seat, { hunt, visit, landed, company }: HuntMet): void {
+    this.note(seat, hunt, visit, landed, company);
+    this.greet(seat);
   }
 
   private note(seat: Seat, id: string, visit: string, landed: boolean, company: number): HuntMet {
@@ -616,10 +654,23 @@ export class Hunts {
     return { hunt: id, visit, landed, company, ...(scores && { scores: week }) };
   }
 
+  /** Every line on it is in. */
+  private stow({ hears }: Visit): void {
+    for (const id of hears) {
+      const seat = this.room.seat(id);
+      if (this.lined.delete(id) && seat) this.host.line(seat, undefined);
+    }
+  }
+
   /** One that everybody pulled at is over: each has their own part. */
-  private settle(one: Visit, run: HuntRun): void {
+  private settle(one: Visit, run: HuntRun, now: number): void {
     if (one.isPaid) return;
     one.isPaid = true;
+    if (one.dream) {
+      this.stow(one);
+      one.dream.over(run.won, (seat) => run.partOf(this.keyOf(seat)), now);
+      return;
+    }
     const { company } = run;
     for (const seat of [...this.room.seats()]) {
       if (this.lined.delete(seat.id)) this.host.line(seat, undefined);

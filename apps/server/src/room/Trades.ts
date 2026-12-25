@@ -91,6 +91,7 @@ export const WAITS_FOR_TRADE: Readonly<Record<keyof typeof ROOM, boolean>> = {
   round: true,
   // A bed costs nothing, but nobody lies down in the middle of a trade.
   town: true,
+  night: true,
   // Glass is blown out of a fish, a part, a bait and coins.
   ember: true,
   net: true,

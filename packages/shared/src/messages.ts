@@ -196,6 +196,8 @@ export const ROOM = {
   post: 'post',
   /** Browser to room: a TownRequest. Room to browser: a TownMessage. For the inns of the large towns. */
   town: 'town',
+  /** Browser to room: a NightRequest. Room to browser: a NightMessage. For the Unquiet Night. */
+  night: 'night',
   /** Browser to room: a BenchRequest. Room to browser: a BenchMessage. */
   bench: 'bench',
   /** Browser to room: a TrapRequest. Room to browser: a TrapMessage. */
@@ -383,6 +385,8 @@ export interface ClockChange extends TowChoice, PlaceChoice {
     fish?: string;
     coat?: string;
     shiny?: boolean;
+    /** Great fish they have landed once, by their hunts, without what those pay, or watches of the Unquiet Night this week. */
+    greats?: string[];
   };
 }
 

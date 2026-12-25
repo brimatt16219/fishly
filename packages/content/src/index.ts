@@ -42,6 +42,7 @@ import { SNUFFED_LIGHT_FISH } from './fish/snuffedLight.ts';
 import { STOPCLOCK_FISH } from './fish/stopclock.ts';
 import { STORMCROWN_FISH } from './fish/stormcrown.ts';
 import { STORMCROWN_BASIN_FISH } from './fish/stormcrownBasins.ts';
+import { STRAY_FISH } from './fish/strays.ts';
 import { SUNKEN_CHOIR_FISH } from './fish/sunkenChoir.ts';
 import { SWELTER_FISH } from './fish/swelter.ts';
 import { SWELTER_BASIN_FISH } from './fish/swelterBasin.ts';
@@ -332,6 +333,7 @@ export { STOPCLOCK } from './stopclock.ts';
 export { GLASS_POOL, STORM } from './storm.ts';
 export type * from './stormTypes.ts';
 export { STORM_DEEDS } from './stormTypes.ts';
+export { STRAYS, type StrayKind, type StrayRules, type StrayWeather } from './strays.ts';
 export { SWELTER } from './swelter.ts';
 export { SWELTER_RAIN } from './swelterRain.ts';
 export type * from './swelterTypes.ts';
@@ -563,4 +565,16 @@ export const FISH: readonly FishSpecies[] = [
   ...RAFTMARKET_FISH,
   ...GREAT_FISH,
   ...WAYFARER_FISH,
+  ...STRAY_FISH,
 ];
+export {
+  DREAMT,
+  dreamOf,
+  huntOfKind,
+  kindOf,
+  NIGHT,
+  NIGHT_DREAMS,
+  NIGHT_FISH,
+  type NightRules,
+  UNDREAMT,
+} from './unquietNight.ts';

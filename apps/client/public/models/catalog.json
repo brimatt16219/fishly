@@ -56,6 +56,7 @@
   "islet-frostspire-reach-shin": "islet-frostspire-reach-shin.glb",
   "inside-quay": "inside-quay.glb",
   "inside-low-harbour": "inside-low-harbour.glb",
+  "inside-night": "inside-night.glb",
   "islet-slagwater-cut": "islet-slagwater-cut.glb",
   "islet-bellows": "islet-bellows.glb",
   "islet-glasswrack": "islet-glasswrack.glb",
@@ -60182,6 +60183,1495 @@
    ]
   },
   {
+   "name": "inside-unquiet-night-1",
+   "group": "inside-night",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-unquiet-night-1__0",
+     "triangles": 1600,
+     "min": [
+      -18.038,
+      -0.69,
+      -18.038
+     ],
+     "max": [
+      18.038,
+      0.94,
+      18.038
+     ],
+     "lights": [],
+     "feet": [
+      -18.038,
+      -18.038,
+      18.038,
+      18.038
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-unquiet-night-1-wall-0",
+   "group": "inside-night",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-unquiet-night-1-wall-0__0",
+     "triangles": 144,
+     "min": [
+      -10.286,
+      0.7,
+      -18.075
+     ],
+     "max": [
+      10.286,
+      3.22,
+      -14.868
+     ],
+     "lights": [],
+     "feet": [
+      -10.271,
+      -18.038,
+      10.271,
+      -14.868
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-unquiet-night-1-wall-1",
+   "group": "inside-night",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-unquiet-night-1-wall-1__0",
+     "triangles": 48,
+     "min": [
+      -15.355,
+      0.7,
+      -15.355
+     ],
+     "max": [
+      -9.87,
+      3.22,
+      -9.87
+     ],
+     "lights": [],
+     "feet": [
+      -15.326,
+      -15.326,
+      -9.898,
+      -9.898
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-unquiet-night-1-wall-2",
+   "group": "inside-night",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-unquiet-night-1-wall-2__0",
+     "triangles": 144,
+     "min": [
+      -18.075,
+      0.7,
+      -10.286
+     ],
+     "max": [
+      -14.868,
+      3.22,
+      10.286
+     ],
+     "lights": [],
+     "feet": [
+      -18.038,
+      -10.271,
+      -14.868,
+      10.271
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-unquiet-night-1-wall-3",
+   "group": "inside-night",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-unquiet-night-1-wall-3__0",
+     "triangles": 48,
+     "min": [
+      -15.355,
+      0.7,
+      9.87
+     ],
+     "max": [
+      -9.87,
+      3.22,
+      15.355
+     ],
+     "lights": [],
+     "feet": [
+      -15.326,
+      9.898,
+      -9.898,
+      15.326
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-unquiet-night-1-wall-4",
+   "group": "inside-night",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-unquiet-night-1-wall-4__0",
+     "triangles": 144,
+     "min": [
+      -10.286,
+      0.7,
+      14.868
+     ],
+     "max": [
+      10.286,
+      3.22,
+      18.075
+     ],
+     "lights": [],
+     "feet": [
+      -10.271,
+      14.868,
+      10.271,
+      18.038
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-unquiet-night-1-wall-5",
+   "group": "inside-night",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-unquiet-night-1-wall-5__0",
+     "triangles": 48,
+     "min": [
+      9.87,
+      0.7,
+      9.87
+     ],
+     "max": [
+      15.355,
+      3.22,
+      15.355
+     ],
+     "lights": [],
+     "feet": [
+      9.898,
+      9.898,
+      15.326,
+      15.326
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-unquiet-night-1-wall-6",
+   "group": "inside-night",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-unquiet-night-1-wall-6__0",
+     "triangles": 144,
+     "min": [
+      14.868,
+      0.7,
+      -10.286
+     ],
+     "max": [
+      18.075,
+      3.22,
+      10.286
+     ],
+     "lights": [],
+     "feet": [
+      14.868,
+      -10.271,
+      18.038,
+      10.271
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-unquiet-night-1-wall-7",
+   "group": "inside-night",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-unquiet-night-1-wall-7__0",
+     "triangles": 48,
+     "min": [
+      9.87,
+      0.7,
+      -15.355
+     ],
+     "max": [
+      15.355,
+      3.22,
+      -9.87
+     ],
+     "lights": [],
+     "feet": [
+      9.898,
+      -15.326,
+      15.326,
+      -9.898
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-unquiet-night-2",
+   "group": "inside-night",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-unquiet-night-2__0",
+     "triangles": 1600,
+     "min": [
+      -18.038,
+      -0.69,
+      -18.038
+     ],
+     "max": [
+      18.038,
+      0.94,
+      18.038
+     ],
+     "lights": [],
+     "feet": [
+      -18.038,
+      -18.038,
+      18.038,
+      18.038
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-unquiet-night-2-wall-0",
+   "group": "inside-night",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-unquiet-night-2-wall-0__0",
+     "triangles": 144,
+     "min": [
+      -10.286,
+      0.7,
+      -18.075
+     ],
+     "max": [
+      10.286,
+      3.22,
+      -14.868
+     ],
+     "lights": [],
+     "feet": [
+      -10.271,
+      -18.038,
+      10.271,
+      -14.868
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-unquiet-night-2-wall-1",
+   "group": "inside-night",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-unquiet-night-2-wall-1__0",
+     "triangles": 48,
+     "min": [
+      -15.355,
+      0.7,
+      -15.355
+     ],
+     "max": [
+      -9.87,
+      3.22,
+      -9.87
+     ],
+     "lights": [],
+     "feet": [
+      -15.326,
+      -15.326,
+      -9.898,
+      -9.898
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-unquiet-night-2-wall-2",
+   "group": "inside-night",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-unquiet-night-2-wall-2__0",
+     "triangles": 144,
+     "min": [
+      -18.075,
+      0.7,
+      -10.286
+     ],
+     "max": [
+      -14.868,
+      3.22,
+      10.286
+     ],
+     "lights": [],
+     "feet": [
+      -18.038,
+      -10.271,
+      -14.868,
+      10.271
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-unquiet-night-2-wall-3",
+   "group": "inside-night",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-unquiet-night-2-wall-3__0",
+     "triangles": 48,
+     "min": [
+      -15.355,
+      0.7,
+      9.87
+     ],
+     "max": [
+      -9.87,
+      3.22,
+      15.355
+     ],
+     "lights": [],
+     "feet": [
+      -15.326,
+      9.898,
+      -9.898,
+      15.326
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-unquiet-night-2-wall-4",
+   "group": "inside-night",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-unquiet-night-2-wall-4__0",
+     "triangles": 144,
+     "min": [
+      -10.286,
+      0.7,
+      14.868
+     ],
+     "max": [
+      10.286,
+      3.22,
+      18.075
+     ],
+     "lights": [],
+     "feet": [
+      -10.271,
+      14.868,
+      10.271,
+      18.038
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-unquiet-night-2-wall-5",
+   "group": "inside-night",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-unquiet-night-2-wall-5__0",
+     "triangles": 48,
+     "min": [
+      9.87,
+      0.7,
+      9.87
+     ],
+     "max": [
+      15.355,
+      3.22,
+      15.355
+     ],
+     "lights": [],
+     "feet": [
+      9.898,
+      9.898,
+      15.326,
+      15.326
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-unquiet-night-2-wall-6",
+   "group": "inside-night",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-unquiet-night-2-wall-6__0",
+     "triangles": 144,
+     "min": [
+      14.868,
+      0.7,
+      -10.286
+     ],
+     "max": [
+      18.075,
+      3.22,
+      10.286
+     ],
+     "lights": [],
+     "feet": [
+      14.868,
+      -10.271,
+      18.038,
+      10.271
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-unquiet-night-2-wall-7",
+   "group": "inside-night",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-unquiet-night-2-wall-7__0",
+     "triangles": 48,
+     "min": [
+      9.87,
+      0.7,
+      -15.355
+     ],
+     "max": [
+      15.355,
+      3.22,
+      -9.87
+     ],
+     "lights": [],
+     "feet": [
+      9.898,
+      -15.326,
+      15.326,
+      -9.898
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-unquiet-night-3",
+   "group": "inside-night",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-unquiet-night-3__0",
+     "triangles": 1600,
+     "min": [
+      -18.038,
+      -0.69,
+      -18.038
+     ],
+     "max": [
+      18.038,
+      0.94,
+      18.038
+     ],
+     "lights": [],
+     "feet": [
+      -18.038,
+      -18.038,
+      18.038,
+      18.038
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-unquiet-night-3-wall-0",
+   "group": "inside-night",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-unquiet-night-3-wall-0__0",
+     "triangles": 144,
+     "min": [
+      -10.286,
+      0.7,
+      -18.075
+     ],
+     "max": [
+      10.286,
+      3.22,
+      -14.868
+     ],
+     "lights": [],
+     "feet": [
+      -10.271,
+      -18.038,
+      10.271,
+      -14.868
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-unquiet-night-3-wall-1",
+   "group": "inside-night",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-unquiet-night-3-wall-1__0",
+     "triangles": 48,
+     "min": [
+      -15.355,
+      0.7,
+      -15.355
+     ],
+     "max": [
+      -9.87,
+      3.22,
+      -9.87
+     ],
+     "lights": [],
+     "feet": [
+      -15.326,
+      -15.326,
+      -9.898,
+      -9.898
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-unquiet-night-3-wall-2",
+   "group": "inside-night",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-unquiet-night-3-wall-2__0",
+     "triangles": 144,
+     "min": [
+      -18.075,
+      0.7,
+      -10.286
+     ],
+     "max": [
+      -14.868,
+      3.22,
+      10.286
+     ],
+     "lights": [],
+     "feet": [
+      -18.038,
+      -10.271,
+      -14.868,
+      10.271
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-unquiet-night-3-wall-3",
+   "group": "inside-night",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-unquiet-night-3-wall-3__0",
+     "triangles": 48,
+     "min": [
+      -15.355,
+      0.7,
+      9.87
+     ],
+     "max": [
+      -9.87,
+      3.22,
+      15.355
+     ],
+     "lights": [],
+     "feet": [
+      -15.326,
+      9.898,
+      -9.898,
+      15.326
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-unquiet-night-3-wall-4",
+   "group": "inside-night",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-unquiet-night-3-wall-4__0",
+     "triangles": 144,
+     "min": [
+      -10.286,
+      0.7,
+      14.868
+     ],
+     "max": [
+      10.286,
+      3.22,
+      18.075
+     ],
+     "lights": [],
+     "feet": [
+      -10.271,
+      14.868,
+      10.271,
+      18.038
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-unquiet-night-3-wall-5",
+   "group": "inside-night",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-unquiet-night-3-wall-5__0",
+     "triangles": 48,
+     "min": [
+      9.87,
+      0.7,
+      9.87
+     ],
+     "max": [
+      15.355,
+      3.22,
+      15.355
+     ],
+     "lights": [],
+     "feet": [
+      9.898,
+      9.898,
+      15.326,
+      15.326
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-unquiet-night-3-wall-6",
+   "group": "inside-night",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-unquiet-night-3-wall-6__0",
+     "triangles": 144,
+     "min": [
+      14.868,
+      0.7,
+      -10.286
+     ],
+     "max": [
+      18.075,
+      3.22,
+      10.286
+     ],
+     "lights": [],
+     "feet": [
+      14.868,
+      -10.271,
+      18.038,
+      10.271
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-unquiet-night-3-wall-7",
+   "group": "inside-night",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-unquiet-night-3-wall-7__0",
+     "triangles": 48,
+     "min": [
+      9.87,
+      0.7,
+      -15.355
+     ],
+     "max": [
+      15.355,
+      3.22,
+      -9.87
+     ],
+     "lights": [],
+     "feet": [
+      9.898,
+      -15.326,
+      15.326,
+      -9.898
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-unquiet-night-4",
+   "group": "inside-night",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-unquiet-night-4__0",
+     "triangles": 1600,
+     "min": [
+      -18.038,
+      -0.69,
+      -18.038
+     ],
+     "max": [
+      18.038,
+      0.94,
+      18.038
+     ],
+     "lights": [],
+     "feet": [
+      -18.038,
+      -18.038,
+      18.038,
+      18.038
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-unquiet-night-4-wall-0",
+   "group": "inside-night",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-unquiet-night-4-wall-0__0",
+     "triangles": 144,
+     "min": [
+      -10.286,
+      0.7,
+      -18.075
+     ],
+     "max": [
+      10.286,
+      3.22,
+      -14.868
+     ],
+     "lights": [],
+     "feet": [
+      -10.271,
+      -18.038,
+      10.271,
+      -14.868
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-unquiet-night-4-wall-1",
+   "group": "inside-night",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-unquiet-night-4-wall-1__0",
+     "triangles": 48,
+     "min": [
+      -15.355,
+      0.7,
+      -15.355
+     ],
+     "max": [
+      -9.87,
+      3.22,
+      -9.87
+     ],
+     "lights": [],
+     "feet": [
+      -15.326,
+      -15.326,
+      -9.898,
+      -9.898
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-unquiet-night-4-wall-2",
+   "group": "inside-night",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-unquiet-night-4-wall-2__0",
+     "triangles": 144,
+     "min": [
+      -18.075,
+      0.7,
+      -10.286
+     ],
+     "max": [
+      -14.868,
+      3.22,
+      10.286
+     ],
+     "lights": [],
+     "feet": [
+      -18.038,
+      -10.271,
+      -14.868,
+      10.271
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-unquiet-night-4-wall-3",
+   "group": "inside-night",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-unquiet-night-4-wall-3__0",
+     "triangles": 48,
+     "min": [
+      -15.355,
+      0.7,
+      9.87
+     ],
+     "max": [
+      -9.87,
+      3.22,
+      15.355
+     ],
+     "lights": [],
+     "feet": [
+      -15.326,
+      9.898,
+      -9.898,
+      15.326
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-unquiet-night-4-wall-4",
+   "group": "inside-night",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-unquiet-night-4-wall-4__0",
+     "triangles": 144,
+     "min": [
+      -10.286,
+      0.7,
+      14.868
+     ],
+     "max": [
+      10.286,
+      3.22,
+      18.075
+     ],
+     "lights": [],
+     "feet": [
+      -10.271,
+      14.868,
+      10.271,
+      18.038
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-unquiet-night-4-wall-5",
+   "group": "inside-night",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-unquiet-night-4-wall-5__0",
+     "triangles": 48,
+     "min": [
+      9.87,
+      0.7,
+      9.87
+     ],
+     "max": [
+      15.355,
+      3.22,
+      15.355
+     ],
+     "lights": [],
+     "feet": [
+      9.898,
+      9.898,
+      15.326,
+      15.326
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-unquiet-night-4-wall-6",
+   "group": "inside-night",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-unquiet-night-4-wall-6__0",
+     "triangles": 144,
+     "min": [
+      14.868,
+      0.7,
+      -10.286
+     ],
+     "max": [
+      18.075,
+      3.22,
+      10.286
+     ],
+     "lights": [],
+     "feet": [
+      14.868,
+      -10.271,
+      18.038,
+      10.271
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-unquiet-night-4-wall-7",
+   "group": "inside-night",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-unquiet-night-4-wall-7__0",
+     "triangles": 48,
+     "min": [
+      9.87,
+      0.7,
+      -15.355
+     ],
+     "max": [
+      15.355,
+      3.22,
+      -9.87
+     ],
+     "lights": [],
+     "feet": [
+      9.898,
+      -15.326,
+      15.326,
+      -9.898
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-unquiet-night-5",
+   "group": "inside-night",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-unquiet-night-5__0",
+     "triangles": 1600,
+     "min": [
+      -18.038,
+      -0.69,
+      -18.038
+     ],
+     "max": [
+      18.038,
+      0.94,
+      18.038
+     ],
+     "lights": [],
+     "feet": [
+      -18.038,
+      -18.038,
+      18.038,
+      18.038
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-unquiet-night-5-wall-0",
+   "group": "inside-night",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-unquiet-night-5-wall-0__0",
+     "triangles": 144,
+     "min": [
+      -10.286,
+      0.7,
+      -18.075
+     ],
+     "max": [
+      10.286,
+      3.22,
+      -14.868
+     ],
+     "lights": [],
+     "feet": [
+      -10.271,
+      -18.038,
+      10.271,
+      -14.868
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-unquiet-night-5-wall-1",
+   "group": "inside-night",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-unquiet-night-5-wall-1__0",
+     "triangles": 48,
+     "min": [
+      -15.355,
+      0.7,
+      -15.355
+     ],
+     "max": [
+      -9.87,
+      3.22,
+      -9.87
+     ],
+     "lights": [],
+     "feet": [
+      -15.326,
+      -15.326,
+      -9.898,
+      -9.898
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-unquiet-night-5-wall-2",
+   "group": "inside-night",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-unquiet-night-5-wall-2__0",
+     "triangles": 144,
+     "min": [
+      -18.075,
+      0.7,
+      -10.286
+     ],
+     "max": [
+      -14.868,
+      3.22,
+      10.286
+     ],
+     "lights": [],
+     "feet": [
+      -18.038,
+      -10.271,
+      -14.868,
+      10.271
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-unquiet-night-5-wall-3",
+   "group": "inside-night",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-unquiet-night-5-wall-3__0",
+     "triangles": 48,
+     "min": [
+      -15.355,
+      0.7,
+      9.87
+     ],
+     "max": [
+      -9.87,
+      3.22,
+      15.355
+     ],
+     "lights": [],
+     "feet": [
+      -15.326,
+      9.898,
+      -9.898,
+      15.326
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-unquiet-night-5-wall-4",
+   "group": "inside-night",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-unquiet-night-5-wall-4__0",
+     "triangles": 144,
+     "min": [
+      -10.286,
+      0.7,
+      14.868
+     ],
+     "max": [
+      10.286,
+      3.22,
+      18.075
+     ],
+     "lights": [],
+     "feet": [
+      -10.271,
+      14.868,
+      10.271,
+      18.038
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-unquiet-night-5-wall-5",
+   "group": "inside-night",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-unquiet-night-5-wall-5__0",
+     "triangles": 48,
+     "min": [
+      9.87,
+      0.7,
+      9.87
+     ],
+     "max": [
+      15.355,
+      3.22,
+      15.355
+     ],
+     "lights": [],
+     "feet": [
+      9.898,
+      9.898,
+      15.326,
+      15.326
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-unquiet-night-5-wall-6",
+   "group": "inside-night",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-unquiet-night-5-wall-6__0",
+     "triangles": 144,
+     "min": [
+      14.868,
+      0.7,
+      -10.286
+     ],
+     "max": [
+      18.075,
+      3.22,
+      10.286
+     ],
+     "lights": [],
+     "feet": [
+      14.868,
+      -10.271,
+      18.038,
+      10.271
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-unquiet-night-5-wall-7",
+   "group": "inside-night",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-unquiet-night-5-wall-7__0",
+     "triangles": 48,
+     "min": [
+      9.87,
+      0.7,
+      -15.355
+     ],
+     "max": [
+      15.355,
+      3.22,
+      -9.87
+     ],
+     "lights": [],
+     "feet": [
+      9.898,
+      -15.326,
+      15.326,
+      -9.898
+     ]
+    }
+   ]
+  },
+  {
+   "name": "night-lamp",
+   "group": "inside-night",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "night-lamp__0",
+     "triangles": 370,
+     "min": [
+      -0.618,
+      0.0,
+      -0.618
+     ],
+     "max": [
+      0.618,
+      2.22,
+      0.618
+     ],
+     "lights": [
+      [
+       0.0,
+       1.5,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -0.45,
+      -0.45,
+      0.45,
+      0.45
+     ]
+    }
+   ]
+  },
+  {
+   "name": "night-anvil",
+   "group": "inside-night",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "night-anvil__0",
+     "triangles": 140,
+     "min": [
+      -0.81,
+      0.0,
+      -0.37
+     ],
+     "max": [
+      0.92,
+      1.16,
+      0.37
+     ],
+     "lights": [],
+     "feet": [
+      -0.8,
+      -0.4,
+      0.8,
+      0.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "night-window",
+   "group": "inside-night",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "night-window__0",
+     "triangles": 212,
+     "min": [
+      -1.45,
+      0.0,
+      -0.3
+     ],
+     "max": [
+      1.45,
+      2.943,
+      0.3
+     ],
+     "lights": [
+      [
+       0.0,
+       1.5,
+       0.28
+      ]
+     ],
+     "feet": [
+      -1.2,
+      -0.35,
+      1.2,
+      0.35
+     ]
+    }
+   ]
+  },
+  {
+   "name": "night-cushion",
+   "group": "inside-night",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "night-cushion__0",
+     "triangles": 128,
+     "min": [
+      -1.725,
+      0.0,
+      -0.81
+     ],
+     "max": [
+      1.725,
+      1.16,
+      0.81
+     ],
+     "lights": [],
+     "feet": [
+      -1.6,
+      -0.7,
+      1.6,
+      0.7
+     ]
+    },
+    {
+     "node": "night-cushion__1",
+     "triangles": 128,
+     "min": [
+      -1.375,
+      0.0,
+      -0.81
+     ],
+     "max": [
+      1.375,
+      1.16,
+      0.81
+     ],
+     "lights": [],
+     "feet": [
+      -1.25,
+      -0.7,
+      1.25,
+      0.7
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hat-longcap",
+   "group": "character",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "hat-longcap__0",
+     "triangles": 138,
+     "min": [
+      -0.265,
+      0.05,
+      -0.249
+     ],
+     "max": [
+      0.472,
+      0.79,
+      0.249
+     ],
+     "lights": [],
+     "feet": [
+      -0.265,
+      -0.249,
+      0.472,
+      0.249
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hat-longercap",
+   "group": "character",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "hat-longercap__0",
+     "triangles": 198,
+     "min": [
+      -0.265,
+      -0.5,
+      -0.249
+     ],
+     "max": [
+      0.529,
+      0.798,
+      0.249
+     ],
+     "lights": [],
+     "feet": [
+      -0.265,
+      -0.249,
+      0.529,
+      0.249
+     ]
+    }
+   ]
+  },
+  {
+   "name": "decor-own-pillow",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "decor-own-pillow__0",
+     "triangles": 136,
+     "min": [
+      -0.684,
+      0.0,
+      -0.351
+     ],
+     "max": [
+      0.684,
+      0.225,
+      0.351
+     ],
+     "lights": [],
+     "feet": [
+      -0.684,
+      -0.351,
+      0.684,
+      0.351
+     ]
+    }
+   ]
+  },
+  {
    "name": "isle-slagwater-cut",
    "group": "islet-slagwater-cut",
    "sits": "water",
@@ -66957,6 +68447,580 @@
       -0.325,
       0.325,
       0.325
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ash-ray",
+   "group": "hunts",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "ash-ray__0",
+     "triangles": 244,
+     "min": [
+      -1.15,
+      -0.092,
+      -1.55
+     ],
+     "max": [
+      1.15,
+      0.194,
+      0.806
+     ],
+     "lights": [],
+     "feet": [
+      -1.15,
+      -1.55,
+      1.15,
+      0.806
+     ]
+    },
+    {
+     "node": "ash-ray__1",
+     "triangles": 268,
+     "min": [
+      -1.15,
+      -0.092,
+      -1.55
+     ],
+     "max": [
+      1.15,
+      0.195,
+      0.806
+     ],
+     "lights": [],
+     "feet": [
+      -1.15,
+      -1.55,
+      1.15,
+      0.806
+     ]
+    }
+   ]
+  },
+  {
+   "name": "quarrel-head",
+   "group": "hunts",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "quarrel-head__0",
+     "triangles": 440,
+     "min": [
+      -0.974,
+      -0.732,
+      -0.767
+     ],
+     "max": [
+      0.974,
+      1.061,
+      1.6
+     ],
+     "lights": [],
+     "feet": [
+      -0.974,
+      -0.767,
+      0.974,
+      1.6
+     ]
+    },
+    {
+     "node": "quarrel-head__1",
+     "triangles": 422,
+     "min": [
+      -0.974,
+      -1.0,
+      -0.767
+     ],
+     "max": [
+      0.974,
+      0.724,
+      1.6
+     ],
+     "lights": [],
+     "feet": [
+      -0.974,
+      -0.767,
+      0.974,
+      1.6
+     ]
+    }
+   ]
+  },
+  {
+   "name": "quarrel-length",
+   "group": "hunts",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "quarrel-length__0",
+     "triangles": 144,
+     "min": [
+      -0.462,
+      -0.508,
+      -1.18
+     ],
+     "max": [
+      0.462,
+      0.86,
+      0.08
+     ],
+     "lights": [],
+     "feet": [
+      -0.462,
+      -1.18,
+      0.462,
+      0.08
+     ]
+    },
+    {
+     "node": "quarrel-length__1",
+     "triangles": 144,
+     "min": [
+      -0.462,
+      -0.508,
+      -1.18
+     ],
+     "max": [
+      0.462,
+      0.86,
+      0.08
+     ],
+     "lights": [],
+     "feet": [
+      -0.462,
+      -1.18,
+      0.462,
+      0.08
+     ]
+    }
+   ]
+  },
+  {
+   "name": "quarrel-knot",
+   "group": "hunts",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "quarrel-knot__0",
+     "triangles": 552,
+     "min": [
+      -2.417,
+      -0.396,
+      -1.758
+     ],
+     "max": [
+      2.525,
+      1.6,
+      1.725
+     ],
+     "lights": [],
+     "feet": [
+      -2.417,
+      -1.758,
+      2.525,
+      1.725
+     ]
+    }
+   ]
+  },
+  {
+   "name": "berg-body",
+   "group": "hunts",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "berg-body__0",
+     "triangles": 440,
+     "min": [
+      -4.751,
+      -1.5,
+      -5.537
+     ],
+     "max": [
+      4.751,
+      1.175,
+      4.943
+     ],
+     "lights": [],
+     "feet": [
+      -4.751,
+      -5.537,
+      4.751,
+      4.943
+     ]
+    }
+   ]
+  },
+  {
+   "name": "berg-flipper",
+   "group": "hunts",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "berg-flipper__0",
+     "triangles": 56,
+     "min": [
+      -0.3,
+      -0.3,
+      -1.1
+     ],
+     "max": [
+      2.358,
+      0.3,
+      0.75
+     ],
+     "lights": [],
+     "feet": [
+      -0.3,
+      -1.1,
+      2.358,
+      0.75
+     ]
+    }
+   ]
+  },
+  {
+   "name": "berg-ice",
+   "group": "hunts",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "berg-ice__0",
+     "triangles": 174,
+     "min": [
+      -3.0,
+      0.0,
+      -3.1
+     ],
+     "max": [
+      2.8,
+      4.7,
+      2.5
+     ],
+     "lights": [],
+     "feet": [
+      -3.0,
+      -3.1,
+      2.8,
+      2.5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "berg-anchor",
+   "group": "hunts",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "berg-anchor__0",
+     "triangles": 156,
+     "min": [
+      -0.586,
+      -0.065,
+      -0.346
+     ],
+     "max": [
+      0.586,
+      1.09,
+      0.674
+     ],
+     "lights": [],
+     "feet": [
+      -0.586,
+      -0.346,
+      0.586,
+      0.674
+     ]
+    }
+   ]
+  },
+  {
+   "name": "berg-rope",
+   "group": "hunts",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "berg-rope__0",
+     "triangles": 60,
+     "min": [
+      -0.047,
+      -1.228,
+      -0.058
+     ],
+     "max": [
+      6.446,
+      1.15,
+      0.803
+     ],
+     "lights": [],
+     "feet": [
+      -0.047,
+      -0.058,
+      6.446,
+      0.803
+     ]
+    }
+   ]
+  },
+  {
+   "name": "berg-pink",
+   "group": "hunts",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "berg-pink__0",
+     "triangles": 240,
+     "min": [
+      -0.874,
+      -0.37,
+      -1.222
+     ],
+     "max": [
+      0.874,
+      0.57,
+      0.885
+     ],
+     "lights": [],
+     "feet": [
+      -0.874,
+      -1.222,
+      0.874,
+      0.885
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bobber-let-it-out",
+   "group": "bobbers",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "bobber-let-it-out__0",
+     "triangles": 156,
+     "min": [
+      -0.3,
+      -0.1,
+      -0.177
+     ],
+     "max": [
+      0.3,
+      0.33,
+      0.177
+     ],
+     "lights": [],
+     "feet": [
+      -0.3,
+      -0.177,
+      0.3,
+      0.177
+     ]
+    },
+    {
+     "node": "bobber-let-it-out__1",
+     "triangles": 176,
+     "min": [
+      -0.3,
+      -0.1,
+      -0.177
+     ],
+     "max": [
+      0.3,
+      0.53,
+      0.177
+     ],
+     "lights": [],
+     "feet": [
+      -0.3,
+      -0.177,
+      0.3,
+      0.177
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bobber-both-sides",
+   "group": "bobbers",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "bobber-both-sides__0",
+     "triangles": 208,
+     "min": [
+      -0.31,
+      -0.1,
+      -0.19
+     ],
+     "max": [
+      0.31,
+      0.42,
+      0.19
+     ],
+     "lights": [],
+     "feet": [
+      -0.31,
+      -0.19,
+      0.31,
+      0.19
+     ]
+    },
+    {
+     "node": "bobber-both-sides__1",
+     "triangles": 232,
+     "min": [
+      -0.2,
+      -0.1,
+      -0.19
+     ],
+     "max": [
+      0.2,
+      0.52,
+      0.19
+     ],
+     "lights": [],
+     "feet": [
+      -0.2,
+      -0.19,
+      0.2,
+      0.19
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bobber-tip-of-it",
+   "group": "bobbers",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "bobber-tip-of-it__0",
+     "triangles": 88,
+     "min": [
+      -0.2,
+      -0.24,
+      -0.195
+     ],
+     "max": [
+      0.19,
+      0.39,
+      0.195
+     ],
+     "lights": [],
+     "feet": [
+      -0.2,
+      -0.195,
+      0.19,
+      0.195
+     ]
+    },
+    {
+     "node": "bobber-tip-of-it__1",
+     "triangles": 144,
+     "min": [
+      -0.2,
+      -0.24,
+      -0.195
+     ],
+     "max": [
+      0.19,
+      0.48,
+      0.195
+     ],
+     "lights": [],
+     "feet": [
+      -0.2,
+      -0.195,
+      0.19,
+      0.195
+     ]
+    }
+   ]
+  },
+  {
+   "name": "decor-on-the-rocks",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "decor-on-the-rocks__0",
+     "triangles": 394,
+     "min": [
+      -0.538,
+      0.0,
+      -0.538
+     ],
+     "max": [
+      0.549,
+      1.315,
+      0.538
+     ],
+     "lights": [],
+     "feet": [
+      -0.538,
+      -0.538,
+      0.549,
+      0.538
+     ]
+    }
+   ]
+  },
+  {
+   "name": "neck-oldknot",
+   "group": "character",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "neck-oldknot__0",
+     "triangles": 160,
+     "min": [
+      -0.3,
+      0.113,
+      -0.25
+     ],
+     "max": [
+      0.3,
+      0.63,
+      0.346
+     ],
+     "lights": [],
+     "feet": [
+      -0.3,
+      -0.25,
+      0.3,
+      0.346
+     ]
+    }
+   ]
+  },
+  {
+   "name": "back-ashwings",
+   "group": "character",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "back-ashwings__0",
+     "triangles": 156,
+     "min": [
+      -0.88,
+      -0.18,
+      -0.3
+     ],
+     "max": [
+      0.88,
+      0.683,
+      -0.015
+     ],
+     "lights": [],
+     "feet": [
+      -0.88,
+      -0.3,
+      0.88,
+      -0.015
      ]
     }
    ]
