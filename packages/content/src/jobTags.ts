@@ -1,4 +1,5 @@
 import { SUNKEN } from './choirJobs.ts';
+import { SOUNDING } from './godsdeepJobs.ts';
 import type { JobTag, TownId } from './postTypes.ts';
 import { STORMCROWN } from './stormJobs.ts';
 
@@ -743,4 +744,5 @@ export const JOB_TAGS: Readonly<Record<TownId, readonly JobTag[]>> = {
   swelter: SWELTER,
   'stormcrown-isles': STORMCROWN,
   'sunken-choir': SUNKEN,
+  godsdeep: SOUNDING,
 };

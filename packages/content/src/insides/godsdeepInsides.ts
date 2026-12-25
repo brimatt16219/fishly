@@ -13,6 +13,7 @@ import { LEDGES_AT, onSoundings } from '../places/godsdeep/at.ts';
 import { CAGE } from '../places/godsdeep/index.ts';
 import type { Corner } from '../types.ts';
 import shapes from './godsdeepInsides.json' with { type: 'json' };
+import { GODSDEEP_LATER_DOORS, laterRooms } from './godsdeepLater.ts';
 
 /**
  * The ledges of the Godsdeep (task 5.27), from the last daylight down to where he sits. A
@@ -409,6 +410,7 @@ export const LEDGES: Readonly<Record<string, { x: number; z: number }>> = {
 };
 
 const DOORS: readonly InsideDoor[] = [
+  ...GODSDEEP_LATER_DOORS,
   {
     // For everybody, suit or none: whoever has none sees what there is for as long as a breath lasts.
     id: 'deep-cage-way',
@@ -483,7 +485,7 @@ export const GODSDEEP_INSIDES: readonly Inside[] = [
     name: 'The Godsdeep',
     of: 'godsdeep',
     pack: 'godsdeep',
-    rooms: [LEDGE, TABLE, INK, BED, BOX, FOLD],
+    rooms: [LEDGE, TABLE, INK, BED, BOX, FOLD, ...laterRooms({ shapeOf, look: LOOK, water })],
     doors: DOORS,
   },
 ];

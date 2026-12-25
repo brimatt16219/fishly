@@ -5,6 +5,7 @@ import { DEEDS } from './deeds.ts';
 import { EXAMS } from './exams.ts';
 import { FAR_TOWN_ERRANDS } from './farTownErrands.ts';
 import { FROST_PASSAGES, FROST_PUZZLES, FROST_QUESTS, FROST_REQUESTS } from './frostQuests.ts';
+import { GODSDEEP_ERRANDS } from './godsdeepErrands.ts';
 import { GODSDEEP_QUESTS } from './godsdeepTale.ts';
 import { CUP_QUESTS } from './insides/coralTale.ts';
 import { EAR_QUESTS } from './insides/emberTale.ts';
@@ -1113,6 +1114,7 @@ export const QUESTS: readonly Quest[] = [
   ...CHOIR_QUESTS,
   ...CHOIR_ERRANDS,
   ...GODSDEEP_QUESTS,
+  ...GODSDEEP_ERRANDS,
   ...SWELTER_QUESTS,
   ...SWELTER_MORE_QUESTS,
   ...SEVEN_QUESTS,
@@ -1295,6 +1297,17 @@ export const REQUESTS: RequestRules = {
       ],
       thanks: [
         'Laaa. There it is. Do you hear how the other two sat down? Now I shall not sleep, for joy.',
+      ],
+    },
+    {
+      person: 'caspar',
+      area: 'godsdeep',
+      ask: [
+        'Would you have one of these for me that is still asleep? I hold it, for a while, and then I pay for it.',
+        'Only a new one. In a bag they lie awake and think. I pay three times what Griselda whispers.',
+      ],
+      thanks: [
+        '(He takes it in both hands, and does not breathe.) Yes. ... It smiled. Did you see? No. Sh.',
       ],
     },
   ],

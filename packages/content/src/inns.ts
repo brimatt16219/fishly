@@ -1,10 +1,12 @@
 import { emberjaw } from './caldera.ts';
 import { CAMPS } from './camps.ts';
 import { CABINS } from './insides/choirInsides.ts';
+import { BUNKS } from './insides/godsdeepLater.ts';
 import { inRoom } from './insides/index.ts';
 import { SPARE_BLANKET } from './insides/spareBlanket.ts';
 import { INN_SPOTS, type OutdoorInn } from './maps/innThings.ts';
 import { onBoot } from './places/frostspireReach/at.ts';
+import { onSoundings } from './places/godsdeep/at.ts';
 import { inSea, QUAY } from './places/lashings/at.ts';
 import { onCrown } from './places/stormcrown/at.ts';
 import { onSwelter } from './places/swelter/at.ts';
@@ -125,6 +127,17 @@ export const INNS: readonly Inn[] = [
     gives:
       'The Merry Widow, on the left. She went down very gently. I have folded the sheet back for you.',
     has: 'Yours is turned down. I did the pillow twice. It was looking at me.',
+  },
+  {
+    id: 'godsdeep',
+    town: 'godsdeep',
+    name: 'The Level Bunks',
+    person: 'thomasina',
+    bed: { area: 'lanternquay', ...inRoom('sound-bunks', ...BUNKS.bed), reach: 2.2 },
+    // Out on the quarterdeck, before the door of the cabin.
+    wakes: { ...onSoundings(...BUNKS.wakes), facing: 30 },
+    gives: 'That one, on the left. It hangs by one bolt. If you wake up level, it was me.',
+    has: 'Yours is as you left it, but smooth. I have been over it with my hand. And the iron.',
   },
 ];
 

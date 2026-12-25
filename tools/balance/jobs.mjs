@@ -36,7 +36,10 @@ const RANKS = CONTENT.rarities.map(({ id }) => id);
 
 /** The place of a town as the balance tool plays it, and what is in a player's hands in the first half of its levels. */
 function standing(town, areaId = town.area) {
-  const own = PLACES.find(({ area, name }) => area === town.area && name.includes(nameOf(town)));
+  // Soundings is the only town of its area, and its area is played as one place under another name.
+  const own =
+    PLACES.find(({ area, name }) => area === town.area && name.includes(nameOf(town))) ??
+    PLACES.find(({ area }) => area === town.area);
   const place = areaId === town.area ? own : PLACES.find(({ area }) => area === areaId);
   const [from, to] = own.levels;
   return { place, rods: rodsAt(Math.round(from + (to - from) / 3)) };

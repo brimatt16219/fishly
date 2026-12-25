@@ -1,4 +1,5 @@
 import { edgeWalls, type Opening, sideWalls } from '../../maps/edges.ts';
+import { POST_BLOCKING, postThings } from '../../maps/postThings.ts';
 import type { Row } from '../../maps/rows.ts';
 import type { Corner } from '../../types.ts';
 import shape from '../godsdeep.json' with { type: 'json' };
@@ -27,6 +28,8 @@ export const PLUMB = { x: -15.6, z: -7.4 } as const;
 export const WEIGH = { x: -13.4, z: 8.6 } as const;
 /** The clerk's book, on its stand on the quarterdeck. */
 export const BOOK = { x: 0.8, z: -15.4 } as const;
+/** The slate of the Soft Soles, over a rack of slippers. */
+export const SLATE = { x: -18, z: 3.4 } as const;
 
 const gap = ({ x, z }: { x: number; z: number }): Opening => ({ x, z, width: 2.8, depth: 1.4 });
 
@@ -136,6 +139,8 @@ const TOWN: PlacePart = {
     ['bit-bucket', 4.4, Y, -14.2, 0, 0],
     ['bit-books', -1.6, Y, -17.4, 20],
     ['anchor', -7.6, LOW, 17, 40],
+    ['sound-slate', SLATE.x, LOW, SLATE.z, 90],
+    ...postThings('godsdeep'),
   ],
   land: { deck: line(shape.deck), step: line(shape.step) },
   walls: [
@@ -164,6 +169,8 @@ const TOWN: PlacePart = {
     'sound-hut': 0.95,
     'sound-shrine': 0.9,
     'sound-lamp': 0.6,
+    'sound-slate': 0.9,
+    ...POST_BLOCKING,
   },
 };
 

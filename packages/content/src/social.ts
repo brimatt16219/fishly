@@ -58,6 +58,15 @@ const EMOTES: readonly Emote[] = [
     earn: { by: 'crew', crew: 'second-row', rank: 4 },
     holds: 'tuning-fork',
   },
+  // And that of the Soft Soles: an ear trumpet, its bell to the ground, and nobody breathes.
+  {
+    id: 'listen',
+    name: 'Listen',
+    seconds: 4.4,
+    handsFree: true,
+    earn: { by: 'crew', crew: 'soft-soles', rank: 4 },
+    holds: 'ear-trumpet',
+  },
 ];
 
 /** Benches seat two. The dock edges were checked against the walk map: water below, boards behind, nothing in the way. */

@@ -86,6 +86,7 @@ export const WALKER_THINGS = [
   'stones',
   'lighter',
   'pole',
+  'coil',
 ] as const;
 export type WalkerThing = (typeof WALKER_THINGS)[number];
 

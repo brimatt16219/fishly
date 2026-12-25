@@ -35,6 +35,8 @@ import { FLOTSAM } from './flotsam.ts';
 import { FROST } from './frost.ts';
 import { KILN } from './glasswrackKiln.ts';
 import { GODSDEEP } from './godsdeep.ts';
+import { LEDGE_RULES } from './godsdeepRooms.ts';
+import { ROPE_ROUND } from './godsdeepRound.ts';
 import { GUIDE } from './guide.ts';
 import { GUILDS } from './guilds.ts';
 import { HAZARDS } from './hazards.ts';
@@ -303,9 +305,11 @@ export const CONTENT: Content = {
   storm: STORM,
   choir: CHOIR,
   godsdeep: GODSDEEP,
+  ledges: LEDGE_RULES,
   jar: JAR,
   ring: RING,
   bells: CHOIR_ROUND,
+  rope: ROPE_ROUND,
   breath: BREATH,
   frost: FROST,
   frostOdds: FROST_ODDS,

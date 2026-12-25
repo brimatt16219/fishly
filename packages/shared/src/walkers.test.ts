@@ -201,7 +201,7 @@ describe('the people of the towns who go about their day', () => {
       days.filter(({ day }) => !walkerAt(day, hour).away).map(({ walker }) => walker.id);
     expect(out(10).length).toBeGreaterThanOrEqual(5);
     // One of them because of the snoring, and one because the house is gone, and he has only the door.
-    // The last is out with a cat shark, which does not keep early hours.
+    // One is out with a cat shark, which does not keep early hours, and the last two feel the lines of Soundings.
     expect(out(23)).toEqual([
       'night-fisher',
       'table-left',
@@ -209,6 +209,8 @@ describe('the people of the towns who go about their day', () => {
       'plug-gentleman',
       'keeps-the-door',
       'sees-it-home',
+      'felt-fifth',
+      'felt-sixth',
     ]);
     // Somebody is always there to be seen.
     for (let hour = 0; hour < 24; hour += 0.25) expect(out(hour).length).toBeGreaterThan(0);

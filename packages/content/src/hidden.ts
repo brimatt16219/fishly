@@ -8,6 +8,7 @@ import { CLAMORNE_TITLES } from './clamorneGear.ts';
 import { FAR_TOWN_TITLES } from './farTownErrands.ts';
 import { FROST_TITLES } from './frostGear.ts';
 import { FROST_HIDDEN, FROST_PLACE_TITLES } from './frostQuests.ts';
+import { GODSDEEP_ERRAND_TITLES } from './godsdeepErrands.ts';
 import { GODSDEEP_HIDDEN } from './godsdeepFolk.ts';
 import { GODSDEEP_TITLES } from './godsdeepTale.ts';
 import { HUNT_TITLES } from './huntGear.ts';
@@ -207,6 +208,7 @@ export const TITLES: readonly Title[] = [
   ...CHOIR_TITLES,
   ...CHOIR_ERRAND_TITLES,
   ...GODSDEEP_TITLES,
+  ...GODSDEEP_ERRAND_TITLES,
   ...SWELTER_TITLES,
   ...LASHINGS_TITLES,
   ...LASH_TITLES,

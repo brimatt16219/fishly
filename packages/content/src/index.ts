@@ -177,6 +177,8 @@ export {
 } from './gearTypes.ts';
 export { BLOWN_BOBBERS, blownId, KILN } from './glasswrackKiln.ts';
 export { GODSDEEP } from './godsdeep.ts';
+export { LEDGE_RULES } from './godsdeepRooms.ts';
+export { ROPE_ROUND } from './godsdeepRound.ts';
 export type * from './godsdeepTypes.ts';
 export { GUIDE } from './guide.ts';
 export { GUILDS } from './guilds.ts';
@@ -192,6 +194,7 @@ export type * from './homeTypes.ts';
 export { GREAT_PAGE, HUNTS } from './hunts.ts';
 export type * from './huntTypes.ts';
 export { FOXFIRE_WITHIN } from './insides/cuttings.ts';
+export { SLEEPERS } from './insides/godsdeepLater.ts';
 export { INSIDE_ROOMS, INSIDES, inRoom } from './insides/index.ts';
 export { SPYGLASS } from './insides/quayTale.ts';
 export { OLD_BOAT } from './insides/undersoldInsides.ts';

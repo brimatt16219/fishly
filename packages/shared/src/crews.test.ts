@@ -48,7 +48,14 @@ describe('the ranks of a crew', () => {
 
   it('open the third crew once both others have no higher to give, and the two from the start', () => {
     const { crews } = RULES;
-    expect(crews.map((crew) => hasWork(crew, {}, crews))).toEqual([true, true, false, true, true]);
+    expect(crews.map((crew) => hasWork(crew, {}, crews))).toEqual([
+      true,
+      true,
+      false,
+      true,
+      true,
+      true,
+    ]);
     expect(hasWork(overdue, { bailers: 5, searchers: 4 }, crews)).toBe(false);
     expect(hasWork(overdue, { bailers: 5, searchers: 5 }, crews)).toBe(true);
   });

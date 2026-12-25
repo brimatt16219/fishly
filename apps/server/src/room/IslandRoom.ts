@@ -271,6 +271,7 @@ import { Jar } from './Jar.ts';
 import { Jobs } from './Jobs.ts';
 import { Jugs } from './Jugs.ts';
 import { LampRound } from './LampRound.ts';
+import { Ledges } from './Ledges.ts';
 import { Lights } from './Lights.ts';
 import { LongCold } from './LongCold.ts';
 import { Moths } from './Moths.ts';
@@ -785,6 +786,18 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       stillSince === undefined ? 0 : (performance.now() - stillSince) / 1000,
     pay: (seat, record, prize) => this.payFor(seat, record, prize),
   });
+  /** The Draught and the Dormitory below the Godsdeep. */
+  private readonly ledges = new Ledges(this.around, {
+    roomOf: (seat) => this.insides.roomOf(seat),
+    hour: () => (this.state.paused || this.state.speed !== 1 ? undefined : this.state.hour),
+    put: (seat, spot) => {
+      seat.host.pullIn('Somebody breathed out.');
+      seat.placed = { ...spot, facing: (spot.facing * Math.PI) / 180, at: performance.now() };
+      seat.firm = { x: spot.x, z: spot.z };
+      this.showPlace(seat);
+      this.tellPlace(seat);
+    },
+  });
   /** The ice, the lantern and the slide of Frostspire Reach. */
   private reach = this.makeReach();
   private insides = this.makeInsides();
@@ -995,6 +1008,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private readonly bells = new Ring(this.around, 'bells', (seat, mark, quest) =>
     this.quest(seat, { type: 'sailed', course: 'bells', ...(mark && { mark }) }, quest),
   );
+  /** And that of Soundings, with a rope. */
+  private readonly rope = new Ring(this.around, 'rope', (seat, mark, quest) =>
+    this.quest(seat, { type: 'sailed', course: 'rope', ...(mark && { mark }) }, quest),
+  );
   private readonly arches = new Arches(this.around, (seat, mark) =>
     this.quest(seat, { type: 'sailed', ...(mark && { mark }) }),
   );
@@ -1083,6 +1100,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         // Night may fall round somebody standing still.
         this.questsAt(seat);
         this.temple.moved(seat);
+        this.ledges.moved(seat);
         this.waitOn(seat);
         this.crews.tick(seat);
       }
@@ -1231,6 +1249,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.onMessage(ROOM.temple, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
       if (seat) this.temple.receive(seat, message);
+    });
+    this.onMessage(ROOM.ledges, (client, message: unknown) => {
+      const seat = this.seats.get(client.sessionId);
+      if (seat) this.ledges.receive(seat, message);
     });
     this.onMessage(ROOM.door, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
@@ -1541,7 +1563,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           whole.wait = Math.min(whole.wait ?? 1, lying.wait);
           if (lying.coat) whole.gift = lying.coat;
         }
-        return { ...whole, ...this.passerFor(id, whole, x, z), ...this.aboutFor(whole, x, z) };
+        const blown = this.ledges.water(this.seats.get(id), whole);
+        return { ...blown, ...this.passerFor(id, blown, x, z), ...this.aboutFor(blown, x, z) };
       },
       posts: (x, z) => {
         const seat = this.seats.get(id);
@@ -1660,6 +1683,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.arches.arrived(seat, saved?.quests);
     this.ring.arrived(seat, saved?.quests);
     this.bells.arrived(seat, saved?.quests);
+    this.rope.arrived(seat, saved?.quests);
     this.stopclock.arrived(seat, saved?.quests);
     this.weighhouse.arrived(seat, saved?.quests);
     this.rodWorks.arrived(seat);
@@ -2203,6 +2227,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.arches.greet(seat);
     this.ring.greet(seat);
     this.bells.greet(seat);
+    this.rope.greet(seat);
     this.playtest?.returned(seat.id, seconds());
     this.stopclock.greet(seat);
     this.weighhouse.greet(seat);
@@ -2217,6 +2242,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.inns.greet(seat);
     this.dreams.greet(seat);
     this.temple.greet(seat);
+    this.ledges.greet(seat);
     this.market.greet(seat);
     this.lampRound.greet(seat);
     this.bill.greet(seat);
@@ -2265,6 +2291,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.arches.left(seat);
       this.ring.left(seat);
       this.bells.left(seat);
+      this.rope.left(seat);
       this.stopclock.left(seat);
       this.weighhouse.left(seat);
       this.rodWorks.gone(seat);
@@ -2278,6 +2305,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.inns.gone(seat);
       this.dreams.gone(seat);
       this.temple.gone(seat);
+      this.ledges.gone(seat);
       this.lampRound.left(seat);
       this.bill.left(seat);
       this.caves.leave(seat);
@@ -2805,6 +2833,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.landed(seat);
       this.questsAt(seat);
       this.temple.moved(seat);
+      this.ledges.moved(seat);
     }
     const shown = aboard ? aboard.on : seat.placed;
     player.aboard = aboard?.ownerId ?? '';
@@ -3497,6 +3526,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.arches.stop(seat);
     this.ring.stop(seat);
     this.bells.stop(seat);
+    this.rope.stop(seat);
     // The boat of whoever leaves its helm for this is tied up, and comes along.
     if (left === seat.id) {
       this.fleet.hitch(left, carrier);
@@ -3793,6 +3823,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           this.arches.stop(seat);
           this.ring.stop(seat);
           this.bells.stop(seat);
+          this.rope.stop(seat);
         }
         if (drawn === false) return undefined;
         const aboard = this.aboardOf(seat.id);
@@ -3820,6 +3851,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           this.arches.moved(seat, afloat.boat, was.at, at, was.heardAt / 1000, now / 1000);
           this.ring.moved(seat, afloat.boat, was.at, at, was.heardAt / 1000, now / 1000);
           this.bells.moved(seat, afloat.boat, was.at, at, was.heardAt / 1000, now / 1000);
+          this.rope.moved(seat, afloat.boat, was.at, at, was.heardAt / 1000, now / 1000);
         }
         const moving = this.fleet.underWay(seat.id, now);
         this.towOn(seat);
@@ -3909,6 +3941,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.arches.stop(seat);
     this.ring.stop(seat);
     this.bells.stop(seat);
+    this.rope.stop(seat);
     delete seat.aboard;
     if (left) this.showLantern(left);
     seat.placed = { x: spot.x, z: spot.z, facing, at: performance.now() };
@@ -5648,6 +5681,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         this.questsAt(seat);
         this.ring.taken(seat, request.quest);
         this.bells.taken(seat, request.quest);
+        this.rope.taken(seat, request.quest);
         // A time already on the slate is as good as a new one.
         if (this.arches.hasSailed(seat)) {
           const mark = this.arches.best(seat);
@@ -6282,6 +6316,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         this.arches.stop(seat);
         this.ring.stop(seat);
         this.bells.stop(seat);
+        this.rope.stop(seat);
         seat.aboard = { ownerId, on: { ...on, at: performance.now() } };
         this.showPlace(seat);
         this.tellPlace(seat);

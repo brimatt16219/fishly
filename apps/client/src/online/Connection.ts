@@ -71,6 +71,8 @@ import {
   type JobRequest,
   type LampMessage,
   type LampRequest,
+  type LedgeMessage,
+  type LedgeRequest,
   type LineSight,
   type LookAnswer,
   type MarketMessage,
@@ -411,6 +413,10 @@ export interface RoomEvents {
   ring(message: CourseMessage): void;
   /** And that of the bells of the Sunken Choir. */
   bells(message: CourseMessage): void;
+  /** And that of Soundings, with a rope. */
+  rope(message: CourseMessage): void;
+  /** The Draught and the Dormitory below the Godsdeep. */
+  ledges(message: LedgeMessage): void;
   /** The copper forks and the great jar of Lee Harbour. */
   jar(message: JarMessage): void;
   temple(message: TempleMessage): void;
@@ -598,6 +604,11 @@ export class Connection implements FishingLink {
   /** Puts a hand on something in the temple of Swelter. */
   askTemple(request: TempleRequest): void {
     if (this.available) this.room?.send(ROOM.temple, request);
+  }
+
+  /** Lifts the loose corner in the Draught, or lays it down. */
+  askLedges(request: LedgeRequest): void {
+    if (this.available) this.room?.send(ROOM.ledges, request);
   }
 
   askEmber(request: EmberRequest): void {
@@ -924,6 +935,8 @@ export class Connection implements FishingLink {
     on(ROOM.choir, (message: ChoirMessage) => this.events.choir(message));
     on(ROOM.ring, (message: CourseMessage) => this.events.ring(message));
     on(ROOM.bells, (message: CourseMessage) => this.events.bells(message));
+    on(ROOM.rope, (message: CourseMessage) => this.events.rope(message));
+    on(ROOM.ledges, (message: LedgeMessage) => this.events.ledges(message));
     on(ROOM.jar, (message: JarMessage) => this.events.jar(message));
     on(ROOM.pour, (message: PourMessage) => this.events.pour(message));
     on(ROOM.temple, (message: TempleMessage) => this.events.temple(message));

@@ -196,6 +196,11 @@ export const LOOKS: LookCatalogue = {
         name: 'Row cap',
         earn: { by: 'crew', crew: 'second-row', rank: 2 },
       },
+      {
+        id: 'felt',
+        name: 'Felt cap',
+        earn: { by: 'crew', crew: 'soft-soles', rank: 2 },
+      },
       ...UNDERSOLD_LOOKS.hat,
     ],
     glasses: [

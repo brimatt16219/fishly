@@ -19,6 +19,7 @@ export const TOWN_IDS = [
   'swelter',
   'stormcrown-isles',
   'sunken-choir',
+  'godsdeep',
 ] as const;
 /** A large town, by the id of its place in the sea. Saved with players' jobs: never change one. */
 export type TownId = (typeof TOWN_IDS)[number];
@@ -95,9 +96,10 @@ export type JobNeed =
   | 'warm'
   | 'heatproof'
   | 'oilskins'
-  /** To go below in: any suit, or one of brass. */
+  /** To go below in: any suit, one of brass, or the one for the Godsdeep. */
   | 'suit'
-  | 'brass';
+  | 'brass'
+  | 'pressure';
 
 export interface JobTag {
   /** Saved with players. Never change one. */

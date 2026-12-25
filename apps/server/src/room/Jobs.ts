@@ -184,6 +184,7 @@ export class Jobs {
       ),
       suit: hasSuit(1),
       brass: hasSuit(2),
+      pressure: hasSuit(3),
     };
     return {
       level: host.level,

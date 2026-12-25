@@ -14,7 +14,7 @@ import math
 
 from kit import model
 
-TOWNS = 9
+TOWNS = 10
 GROUP = "post"
 
 
@@ -168,13 +168,31 @@ def choir_box(m):
     m.box(0.12, 0.13, 0.12).at(0.16, 0.66, 0.46).paint("rope")
 
 
-BOXES = (quay_box, stair_box, fen_box, maw_box, boot_box, wreck_box, rain_box, gale_box, choir_box)
+def sound_box(m):
+    # A tin on a line, over a pulley. It is let down a little when nobody is looking.
+    m.lathe([(0.42, 0), (0.42, 0.16), (0.3, 0.22)], 8).paint("wreckTar")
+    m.box(0.12, 2.1, 0.12).at(0, 0.1, -0.24).paint("wreckDeck")
+    m.box(0.12, 0.12, 0.5).at(0, 2.1, -0.06).paint("wreckDeck")
+    m.cylinder(0.12, 0.08, 8).tilt(z=90).at(0.04, 2.02, 0.14).paint("brass")
+    m.box(0.03, 0.66, 0.03).at(0, 1.4, 0.14).paint("paintWhite")
+    m.lathe([(0.3, 0.7), (0.34, 0.78), (0.34, 1.34), (0.24, 1.44)], 8).at(0, 0, 0.06).paint("canvasBlue")
+    for y in (0.8, 1.26):
+        m.lathe([(0.36, y), (0.36, y + 0.07)], 8).at(0, 0, 0.06).paint("dustWhite")
+    m.box(0.36, 0.09, 0.05).at(0, 1.12, 0.39).paint("voidBlack")
+    m.box(0.26, 0.18, 0.03).at(0, 0.89, 0.39).paint("paintWhite")
+    m.box(0.15, 0.04, 0.02).at(0, 0.98, 0.41).paint("inkIndigo")
+    for k, r in enumerate((0.26, 0.22, 0.17)):
+        m.lathe([(r - 0.09, 0), (r, 0.01), (r, 0.08), (r - 0.09, 0.09)], 8).at(0.4, 0.02 + k * 0.08, 0.2).paint("rope")
+
+
+BOXES = (quay_box, stair_box, fen_box, maw_box, boot_box, wreck_box, rain_box, gale_box, choir_box, sound_box)
 # The staff of the flag of each: how far to its side, from which height and up to which.
 FLAGS = (
     (-0.44, 1.0, 2.3), (-0.44, 0.86, 2.1), (-0.42, 1.0, 2.35), (-0.42, 0.9, 2.15),
     (-0.38, 1.0, 2.3), (-0.46, 0.7, 2.2), (-0.8, 0.0, 2.35),
     (-0.46, 0.9, 2.3),
     (-0.42, 0.0, 2.2),
+    (-0.48, 0.0, 2.3),
 )
 
 
@@ -384,7 +402,26 @@ def choir_board(m):
     tags(m, 0.52, 0.07, 1.6, pin="sunGold", lean=0.5)
 
 
-BOARDS = (quay_board, stair_board, fen_board, maw_board, boot_board, wreck_board, rain_board, gale_board, choir_board)
+def sound_board(m):
+    # A hatch cover, stood up, with felt under everything that could knock against it.
+    for x in (-1.0, 1.0):
+        m.box(0.16, 2.1, 0.16).at(x, 0, 0).paint("wreckTar")
+        m.box(0.4, 0.14, 0.5).at(x, 0, 0).paint("dustWhite")
+        m.lathe([(0.1, 0), (0.17, 0.05), (0.17, 0.16), (0.1, 0.21)], 7).at(x, 2.08, 0).paint("rope")
+    for i in range(5):
+        m.box(0.36, 1.4, 0.09).at(-0.74 + i * 0.37, 0.42, 0).paint("wreckDeck" if i % 2 else "wreckHullTop")
+    for y in (0.38, 1.78):
+        m.box(1.92, 0.1, 0.15).at(0, y, 0).paint("dustWhite")
+    m.box(2.2, 0.08, 0.6).tilt(x=12).at(0, 2.06, 0.06).paint("canvasBlue")
+    m.box(2.24, 0.06, 0.1).at(0, 1.98, 0.35).paint("paintWhite")
+    # Somebody's finger, on a small sign.
+    m.box(0.4, 0.3, 0.04).at(1.28, 1.3, 0.04).paint("paintWhite")
+    m.box(0.06, 0.18, 0.03).at(1.28, 1.36, 0.07).paint("skinTan")
+    m.box(0.12, 0.08, 0.03).at(1.28, 1.32, 0.07).paint("skinTan")
+    tags(m, 0.5, 0.07, 1.6, pin="dustWhite", lean=0.4)
+
+
+BOARDS = (quay_board, stair_board, fen_board, maw_board, boot_board, wreck_board, rain_board, gale_board, choir_board, sound_board)
 
 
 @model("job-board", GROUP, variants=TOWNS)

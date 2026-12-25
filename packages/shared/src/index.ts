@@ -564,6 +564,7 @@ export {
 } from './kite.ts';
 export * from './lampRound.ts';
 export * from './leaving.ts';
+export * from './ledges.ts';
 export { nextLight } from './light.ts';
 export { type Liquid, liquidOf, mayCastInto, refusedHere, slagOf, WOULD_BURN } from './liquid.ts';
 export {

@@ -4,6 +4,7 @@ import { BAILER_JOBS } from './bailers.ts';
 import { OVERDUE_JOBS } from './overdue.ts';
 import { SEARCHER_JOBS } from './searchers.ts';
 import { SECOND_ROW, SECOND_ROW_JOBS } from './secondRow.ts';
+import { SOFT_SOLE_JOBS, SOFT_SOLES } from './softSoles.ts';
 import { aboard, at, jobsOf } from './steps.ts';
 import { WALL_WATCH, WALL_WATCH_JOBS } from './wallWatch.ts';
 
@@ -151,6 +152,7 @@ export const CREWS: readonly Crew[] = [
   },
   WALL_WATCH,
   SECOND_ROW,
+  SOFT_SOLES,
 ];
 
 export const CREW_RULES: CrewRules = {
@@ -161,6 +163,7 @@ export const CREW_RULES: CrewRules = {
     ...jobsOf('overdue', OVERDUE_JOBS),
     ...jobsOf('wall-watch', WALL_WATCH_JOBS),
     ...jobsOf('second-row', SECOND_ROW_JOBS),
+    ...jobsOf('soft-soles', SOFT_SOLE_JOBS),
   ],
   open: 3,
   swaps: 1,

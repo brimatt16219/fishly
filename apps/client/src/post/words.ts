@@ -121,6 +121,8 @@ export function lackWords(lack: JobLack): string {
       return 'Down below: for whoever has a diving suit';
     case 'brass':
       return 'Down in the Streets: for whoever has a Brass Suit';
+    case 'pressure':
+      return 'Down on the ledges: for whoever has a Pressure Suit';
   }
 }
 
