@@ -12,9 +12,40 @@ export const FAR_GREAT_WATERS: readonly Habitat[] = [
   { id: 'walking-light', name: 'Under the ice, going by' },
   { id: 'stray-point', name: 'Outside the ring' },
   { id: 'empty-robes', name: 'In a hood, in the Nave' },
+  { id: 'sinker-taker', name: 'Up and down the hole' },
 ];
 
 export const FAR_GREAT_FISH: readonly FishSpecies[] = [
+  {
+    id: 'whichsinker',
+    name: 'Whichsinker',
+    area: 'great-fish',
+    rarity: 'legendary',
+    hint: 'It has eaten something heavy, and will not say what.',
+    fact: 'A black swallower can eat a fish twice as long as itself, whole.',
+    weight: { min: 1700, max: 5000 },
+    pricePerKg: 3.9,
+    look: {
+      length: 1.5,
+      depth: 0.5,
+      girth: 0.9,
+      peak: 0.34,
+      snout: 0.9,
+      stalk: 0.08,
+      belly: 0.9,
+      tail: { shape: 'point', length: 0.3, spread: 0.1 },
+      dorsal: { shape: 'low', from: 0.3, to: 0.92, height: 0.12, edge: 0xa0b8f0 },
+      anal: { shape: 'low', from: 0.6, to: 0.9, height: 0.08 },
+      pectoral: 0.16,
+      pelvic: 0,
+      eye: 0.26,
+      colors: { back: 0x1c2c64, side: 0x3c5498, belly: 0xa9bcc8, fin: 0x5874b8, eye: 0xffe6a0 },
+      // The sinker shows through, and a lamp every so often after it.
+      pattern: { kind: 'none', color: 0x5874b8, amount: 0 },
+      marks: [{ color: 0xffe6a0, from: 0.62, to: 0.66, rows: [3, 4], glows: true }],
+      parts: [],
+    },
+  },
   {
     id: 'evensong',
     name: 'Evensong',

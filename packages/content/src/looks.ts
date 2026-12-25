@@ -151,6 +151,11 @@ export const LOOKS: LookCatalogue = {
         name: 'Empty hood',
         earn: { by: 'hunt', hunt: 'empty-robes', landings: 7 },
       },
+      {
+        id: 'leadcap',
+        name: 'Lead cap',
+        earn: { by: 'hunt', hunt: 'sinker-taker', landings: 7 },
+      },
       { id: 'snuffer', name: 'Snuffer', earn: { by: 'hunt', hunt: 'old-douse', landings: 7 } },
       {
         id: 'staircrown',

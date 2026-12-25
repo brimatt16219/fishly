@@ -127,6 +127,13 @@ function checkWay({ way, stays, begins, thing, form }: Hunt, entry: Entry, free:
     if (thing.drum.slack * 2 >= thing.drum.every) entry.fail('any moment is in step with it.');
     entry.whole('thing.steps', thing.steps, 1, 12);
   }
+  if (thing.kind === 'depths') {
+    entry.whole('thing.marks', thing.marks.length, 3, 6);
+    entry.range('thing.lies', thing.lies, thing.runs * thing.marks.length * 4, stays / 6);
+    if (thing.marks.some(({ metres }, i) => metres <= (thing.marks[i - 1]?.metres ?? 0))) {
+      entry.fail('its marks do not go down.');
+    }
+  }
   if (thing.kind === 'windows') {
     for (const side of [1, -1]) {
       const count = thing.windows.filter(([across]) => Math.sign(across) === side).length;

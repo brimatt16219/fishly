@@ -233,6 +233,21 @@ export type HuntThing =
       steps: number;
       /** How near one has to be to walk along, in metres. */
       near: number;
+    }
+  /**
+   * It lies at one of these marks, at another every so many seconds, and nobody sees at which.
+   * Only a line let down to that mark holds. One that finds nothing says whether it is deeper.
+   */
+  | {
+      kind: 'depths';
+      marks: readonly { name: string; metres: number }[];
+      /** Seconds of holding from one mark to the next. */
+      runs: number;
+      /** Seconds it lies at one, and until it lies at the next. */
+      lies: number;
+      sinks: number;
+      /** How near its side one has to be to listen for it, in metres. */
+      near: number;
     };
 /**
  * How the guest behaves at a stop. `lid`: it shuts and lifts, and takes a hook only lifted.

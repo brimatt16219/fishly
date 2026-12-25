@@ -98,6 +98,15 @@ export const HUNT_BOBBERS: readonly Bobber[] = [
     effect: { kind: 'embers', colors: [0xffffff, 0xffe49c, 0xd8788a], rate: 0.9, burst: 9 },
   },
   {
+    id: 'half-a-sandwich',
+    name: 'Half a Sandwich',
+    description: 'It is cheese. Somebody has the other half and is not using it.',
+    soldIn: null,
+    price: 0,
+    earn: { by: 'hunt', hunt: 'sinker-taker', landings: 3 },
+    effect: { kind: 'bubbles', colors: [0xfff4d4, 0xffd21f, 0x7c84c8], rate: 0.7, burst: 9 },
+  },
+  {
     id: 'last-lamp',
     name: 'Last Lamp',
     description: 'It has been blown out four times tonight. It does not mind.',

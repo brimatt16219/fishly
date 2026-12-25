@@ -105,6 +105,20 @@ export const HUNT_SECRETS: Readonly<Record<string, HuntSecret>> = {
     baseXp: 340,
     works: 8,
   },
+  'sinker-taker': {
+    baseXp: 420,
+    works: 3,
+    pull: {
+      tempo: 0.5,
+      behaviours: ['sulker', 'drifter'],
+      attacks: ['hands', 'gust'],
+      gap: { least: 3, most: 4.6 },
+      seconds: 165,
+      alone: 0.8,
+      eachMore: 0.8,
+      lands: 9,
+    },
+  },
   'old-douse': {
     baseXp: 160,
     works: 2,

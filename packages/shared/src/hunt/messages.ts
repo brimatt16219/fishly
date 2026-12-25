@@ -10,8 +10,8 @@ import type { HuntEvent, HuntPart } from './run.ts';
 
 /** From the browser. */
 export type HuntRequest =
-  /** Throws a line at it, from where the room has the player. */
-  | { type: 'cast' }
+  /** Throws a line at it, from where the room has the player, or lets it down: `out` is the share of the gauge, 0 to 1. */
+  | { type: 'cast'; out?: number }
   /** The reel input went down or came up on this step of this turn. */
   | { type: 'press'; turn: number; step: number; held: boolean }
   /** The player's line is in: they walk, or put the rod away. */
@@ -71,9 +71,11 @@ export const huntDeeds = (records: readonly HuntRecord[]): NonNullable<Deeds['hu
 
 export function readHuntRequest(value: unknown): HuntRequest | undefined {
   if (typeof value !== 'object' || value === null) return undefined;
-  const { type, turn, step, held } = value as Record<string, unknown>;
+  const { type, turn, step, held, out } = value as Record<string, unknown>;
   switch (type) {
     case 'cast':
+      if (out === undefined) return { type };
+      return typeof out === 'number' && out >= 0 && out <= 1 ? { type, out } : undefined;
     case 'letGo':
     case 'work':
     case 'board':

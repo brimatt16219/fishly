@@ -245,8 +245,8 @@ export class HuntRun {
 
   // -------------------------------------------------------------- what they do
 
-  /** Throws a player's line at it. Any that reaches it while it can be held takes hold at once. */
-  cast(id: string, now: number): boolean {
+  /** Throws a player's line at it, or lets it down by this share of what there is. Any that reaches it while it can be held takes hold at once. */
+  cast(id: string, now: number, out?: number): boolean {
     const part = this.parts.get(id);
     this.refusal = undefined;
     if (!part?.ready || this.isOver || !this.pull || !this.holds(part.rod)) return false;
@@ -257,7 +257,9 @@ export class HuntRun {
       this.refusal = this.thing.touched(now);
       return false;
     }
-    return this.pull.cast(id, part.rod, now);
+    if (this.pull.has(id)) return false;
+    this.refusal = this.thing.misses(out);
+    return this.refusal === undefined && this.pull.cast(id, part.rod, now);
   }
 
   press(id: string, turn: number, step: number, held: boolean): void {

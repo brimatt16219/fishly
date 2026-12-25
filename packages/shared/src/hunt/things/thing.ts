@@ -41,6 +41,9 @@ export type HuntMood =
   | 'gapes'
   /** A line of robes goes by, to a drum. */
   | 'marches'
+  /** It lies at one of its marks, and is on its way to another. */
+  | 'lies'
+  | 'sinks'
   /** It is over. */
   | 'lands'
   | 'leaves';
@@ -58,6 +61,7 @@ const HOLDING: ReadonlySet<HuntMood> = new Set([
   'dithers',
   'sits',
   'gapes',
+  'lies',
 ]);
 export const holdsLines = (mood: HuntMood): boolean => HOLDING.has(mood);
 
@@ -65,7 +69,7 @@ export const holdsLines = (mood: HuntMood): boolean => HOLDING.has(mood);
 export interface ThingSight {
   /** Lights or robes at first, meetings won, strokes on the anvils, mouthfuls poured, ropes needed, strikes so far, lamps lit, pools climbed, or bells rung. */
   count: number;
-  /** By their place in its list: lights off the chain, robes with nobody in them, lit windows, the anvil struck last, ropes that are held, or lamps that burn. */
+  /** By their place in its list: lights off the chain, robes with nobody in them, lit windows, the anvil struck last, ropes that are held, lamps that burn, or marks it is not at. */
   taken: readonly number[];
   /** Metres along its way of the next place where there will be something to do, or 0. */
   next: number;
@@ -104,6 +108,14 @@ export abstract class Thing<Rules extends HuntThing = HuntThing> {
    * more to say than that it does not hold.
    */
   touched(_now: number): string | undefined {
+    return undefined;
+  }
+
+  /**
+   * A line gets to it that was let down so far, as a share of what there is. What its thrower
+   * is told if it finds nothing there; without anything it holds.
+   */
+  misses(_out: number | undefined): string | undefined {
     return undefined;
   }
 
