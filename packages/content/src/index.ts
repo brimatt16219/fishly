@@ -193,6 +193,8 @@ export type {
   RoomSound,
 } from './insideTypes.ts';
 export { ISLES } from './isles.ts';
+export type * from './jar.ts';
+export { JAR } from './jar.ts';
 export { JOBS } from './jobs.ts';
 export { KITE } from './kitehook.ts';
 export { LAMP_ROUND } from './lamps.ts';

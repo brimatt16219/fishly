@@ -14,7 +14,7 @@ import math
 
 from kit import model
 
-TOWNS = 7
+TOWNS = 8
 GROUP = "post"
 
 
@@ -137,11 +137,27 @@ def rain_box(m):
     m.lathe([(0.12, 0), (0.17, 0.24)], 6).at(0.46, 0, 0.12).paint("jugLip")
 
 
-BOXES = (quay_box, stair_box, fen_box, maw_box, boot_box, wreck_box, rain_box)
+def gale_box(m):
+    # Chained down on four sides, with a flap that shuts by itself. Hard.
+    m.box(0.9, 0.18, 0.8).paint("stormSlateDark")
+    m.box(0.24, 0.5, 0.24).at(0, 0.18, 0).paint("wetCopperDark")
+    m.box(0.72, 0.62, 0.52).at(0, 0.62, 0).paint("canvasRed")
+    m.prism(0.78, 0.26, 0.6).at(0, 1.24, 0).paint("wetCopper")
+    m.box(0.46, 0.18, 0.05).at(0, 0.98, 0.26).paint("iron")
+    m.box(0.36, 0.07, 0.03).at(0, 1.02, 0.29).paint("voidBlack")
+    m.box(0.28, 0.2, 0.04).at(0, 0.7, 0.27).paint("paintWhite")
+    m.box(0.16, 0.05, 0.02).at(0, 0.8, 0.3).paint("inkIndigo")
+    for s in (-1, 1):
+        for z in (-0.3, 0.3):
+            m.box(0.06, 0.96, 0.06).tilt(z=s * 20).at(s * 0.5, 0.1, z).paint("iron")
+
+
+BOXES = (quay_box, stair_box, fen_box, maw_box, boot_box, wreck_box, rain_box, gale_box)
 # The staff of the flag of each: how far to its side, from which height and up to which.
 FLAGS = (
     (-0.44, 1.0, 2.3), (-0.44, 0.86, 2.1), (-0.42, 1.0, 2.35), (-0.42, 0.9, 2.15),
     (-0.38, 1.0, 2.3), (-0.46, 0.7, 2.2), (-0.8, 0.0, 2.35),
+    (-0.46, 0.9, 2.3),
 )
 
 
@@ -317,7 +333,24 @@ def rain_board(m):
     tags(m, 0.52, 0.08, 1.6, pin="parasolRed", lean=0.7)
 
 
-BOARDS = (quay_board, stair_board, fen_board, maw_board, boot_board, wreck_board, rain_board)
+def gale_board(m):
+    # The lid of a great chest, let into two stones, and a chain over the top of it all.
+    for x in (-1.04, 1.04):
+        m.box(0.44, 0.5, 0.6).at(x, 0, 0).paint("stormSlateDark")
+        m.box(0.24, 1.7, 0.3).at(x, 0.4, 0).paint("stormSlateLight")
+        m.box(0.32, 0.12, 0.38).at(x, 2.06, 0).paint("crownGold")
+    m.box(1.9, 1.5, 0.12).at(0, 0.44, -0.02).paint("stormPlankDark")
+    for y in (0.4, 1.86):
+        m.box(1.96, 0.12, 0.2).at(0, y, 0).paint("wetCopper")
+    for i in range(9):
+        x = -0.92 + i * 0.23
+        m.box(0.2 if i % 2 else 0.1, 0.1, 0.08 if i % 2 else 0.18).at(x, 2.12 + 0.16 * (1 - (x / 0.92) ** 2), 0).paint("iron")
+    # One tag has got away as far as this.
+    m.box(0.27, 0.34, 0.03).tilt(z=38).at(1.06, 1.36, 0.18).paint("paintWhite")
+    tags(m, 0.54, 0.07, 1.6, pin="canvasRed", lean=1.9)
+
+
+BOARDS = (quay_board, stair_board, fen_board, maw_board, boot_board, wreck_board, rain_board, gale_board)
 
 
 @model("job-board", GROUP, variants=TOWNS)

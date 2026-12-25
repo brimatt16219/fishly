@@ -310,6 +310,8 @@ function deedsIn(event: JobEvent, deed: string): number {
     case 'lulled':
     case 'lampsLit':
       return event.type === deed ? 1 : 0;
+    case 'storm':
+      return event.what === deed ? 1 : 0;
     default:
       return 0;
   }

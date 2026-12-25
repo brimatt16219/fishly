@@ -42,6 +42,7 @@ import { HUNTS } from './hunts.ts';
 import { FISH } from './index.ts';
 import { INSIDES } from './insides/index.ts';
 import { ISLES } from './isles.ts';
+import { JAR } from './jar.ts';
 import { JOBS } from './jobs.ts';
 import { KITE } from './kitehook.ts';
 import { LAMP_ROUND } from './lamps.ts';
@@ -290,6 +291,7 @@ export const CONTENT: Content = {
   pour: POUR,
   temple: TEMPLE,
   storm: STORM,
+  jar: JAR,
   breath: BREATH,
   frost: FROST,
   frostOdds: FROST_ODDS,

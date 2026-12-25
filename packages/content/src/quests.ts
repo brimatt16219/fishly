@@ -1269,6 +1269,17 @@ export const REQUESTS: RequestRules = {
         'Oh, how do you do! It is looking at me. It shall have the bucket by the window, and the good water.',
       ],
     },
+    {
+      person: 'ivo',
+      area: 'stormcrown-isles',
+      ask: [
+        'I have not begun yet, and I am expected home with a fish. Any one of these would keep them quiet.',
+        'It has to be new today. My aunt can tell. I pay three times what Magnus shouts.',
+      ],
+      thanks: [
+        'Oh. That went well. I do not like it when things go well. Something will be along to make up for it.',
+      ],
+    },
   ],
   shows: 3,
   pays: 3,

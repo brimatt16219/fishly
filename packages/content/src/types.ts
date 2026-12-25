@@ -39,6 +39,7 @@ import type { HazardRules } from './hazardTypes.ts';
 import type { HomeRules } from './homeTypes.ts';
 import type { HuntRules, HuntSecret } from './huntTypes.ts';
 import type { Inside } from './insideTypes.ts';
+import type { JarRules } from './jar.ts';
 import type { LampRules } from './lampTypes.ts';
 import type { Dye } from './maps/dyes.ts';
 import type { MarketRules } from './marketTypes.ts';
@@ -1301,6 +1302,8 @@ export interface Content {
   temple: TempleRules;
   /** The seventh wave and the lightning of the Stormcrown Isles. */
   storm: StormRules;
+  /** The great jar of Lee Harbour, and the copper forks. */
+  jar: JarRules;
   breath: BreathRules;
   /** Frostspire Reach: its ice, its lantern, its slide and its blizzards. */
   frost: FrostRules;

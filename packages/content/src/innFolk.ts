@@ -298,4 +298,33 @@ export const INN_FOLK: readonly Townsperson[] = [
       },
     ],
   },
+  {
+    id: 'hugh',
+    name: 'Hugh Battens',
+    role: 'Innkeeper',
+    area: 'lanternquay',
+    ...keeperAt('stormcrown-isles'),
+    reach: 2.2,
+    greeting: 'Hold still a moment.',
+    lines: [
+      'Every bed is screwed down, and so is every chair, and the soup. I have never lost a guest who sat still.',
+      'Lie down once, and the bed is yours, and you will wake here the next time you come. Both ends of you.',
+      'I do screw down guests as well, if they do not object in time. You would be surprised how few do.',
+    ],
+    says: [
+      {
+        when: { weather: ['storm'] },
+        greet: 'A quarter turn more, I think.',
+        line: 'In a real one I go round at midnight with the long screwdriver. They hear me, and sleep like children.',
+      },
+      {
+        when: { been: 'lashings' },
+        line: 'Hammocks! She told me herself. Beds that SWING. I had to sit down. I was screwed down already, luckily.',
+      },
+      {
+        when: { time: ['dawn'] },
+        line: 'Nobody rolled out. Nobody ever has. One gentleman could not be got out until eleven.',
+      },
+    ],
+  },
 ];

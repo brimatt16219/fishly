@@ -3,6 +3,7 @@ import { FEN_KNOWER } from './fenTown.ts';
 import { FROST_KNOWER } from './frostTown.ts';
 import { JAW_KNOWER } from './jawTown.ts';
 import { QUAY_KNOWER } from './quayTown.ts';
+import { STORM_KNOWER } from './stormTown.ts';
 import type { Knower } from './townTypes.ts';
 
 /** All that makes a large town a living one, besides its mailbox and its board (`towns.ts`). */
@@ -17,4 +18,5 @@ export const KNOWERS: readonly Knower[] = [
   FEN_KNOWER,
   JAW_KNOWER,
   FROST_KNOWER,
+  STORM_KNOWER,
 ];

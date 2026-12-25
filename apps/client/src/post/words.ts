@@ -111,6 +111,8 @@ export function lackWords(lack: JobLack): string {
       return 'For whoever has something warm on';
     case 'heatproof':
       return 'For whoever has a rod that lava does not burn';
+    case 'oilskins':
+      return 'For whoever has oilskins';
   }
 }
 

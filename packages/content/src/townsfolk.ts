@@ -30,6 +30,7 @@ import { TRADE_FOLK } from './places/tradeFolk.ts';
 import { WHISTLING_ARCHES } from './places/whistlingArches.ts';
 import { QUAY_TOWNSFOLK } from './quayTown.ts';
 import { STORM_FOLK } from './stormFolk.ts';
+import { STORM_TOWNSFOLK } from './stormTown.ts';
 import { SWELTER_FOLK } from './swelterFolk.ts';
 import { SWELTER_MORE_FOLK } from './swelterTale.ts';
 import { TURTLE_FOLK } from './turtle.ts';
@@ -1237,6 +1238,7 @@ export const TOWNSFOLK: TownsfolkRules = {
     ...FEN_TOWNSFOLK,
     ...JAW_TOWNSFOLK,
     ...FROST_TOWNSFOLK,
+    ...STORM_TOWNSFOLK,
     ...INN_FOLK,
     ...(globalThis.__FISHLY_PROVING__ ? provingFolk() : []),
   ],

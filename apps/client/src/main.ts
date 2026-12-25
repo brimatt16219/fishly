@@ -42,6 +42,7 @@ import {
   HOMES,
   ISLAND_PATHS,
   ISLES,
+  JAR,
   KITE,
   LAMP_ROUND,
   LEVELS,
@@ -135,6 +136,7 @@ import {
   huntDeeds,
   inside,
   insideOf,
+  isDry,
   isEarned,
   isIndoors,
   isNews,
@@ -363,6 +365,7 @@ import { smallPlace } from './smallPlaces/look';
 import { SmallPlaces } from './smallPlaces/SmallPlaces';
 import { Actor, seatIn } from './social/Actor';
 import { SocialSide } from './social/SocialSide';
+import { JarShow } from './stormcrown/JarShow';
 import { crownPlace } from './stormcrown/look';
 import { StormShow } from './stormcrown/StormShow';
 import { SWELTER_WATER, swelterPlace } from './swelter/look';
@@ -1252,6 +1255,7 @@ async function start(): Promise<void> {
           ),
           ranks: crewSide.ranks,
           word: market?.knows === true,
+          wave: isDry(STORM, sky.hour, WORLD_RULES.dayLengthSeconds / 24),
           rods: ownRods(),
         }),
         word: { ask: () => market?.ask() === true, said: () => market?.said() },
@@ -1418,6 +1422,17 @@ async function start(): Promise<void> {
       })
     : undefined;
   if (storm) isles?.group.add(storm.group);
+  /** The copper forks round the ring, and the great jar in the harbour. */
+  const jar = world
+    ? new JarShow(JAR, STORM.points, models, sparks, {
+        say: (words, lasts) => say(words, lasts),
+        playAt: (effect, x, z, size) =>
+          sound.playAt(effect, x, z, size === undefined ? {} : { size }),
+        ask: (request) => link.askJar(request),
+        prepare: (thing) => pipeline.prepare(thing),
+      })
+    : undefined;
+  if (jar) isles?.group.add(jar.group);
   if (frost) {
     isles?.group.add(frost.group);
     document.body.append(frost.meter);
@@ -3213,7 +3228,7 @@ async function start(): Promise<void> {
     },
     // On the round itself the lamps have an arrow of their own.
     lampAhead: () => (lampShow?.carries ? undefined : LAMP_ROUND.start),
-    stormSpot: (what, from) => storm?.spotFor(what, from),
+    stormSpot: (what, from) => (what === 'fork' ? jar : storm)?.spotFor(from, what),
     rainsBack: () => temple?.back ?? [],
     sky: () => ({ time: timeOfDay(sky.hour), weather: weatherSeen() }),
     still: () => stillness,
@@ -5397,6 +5412,7 @@ async function start(): Promise<void> {
     frost: (message) => frost?.hear(message),
     pour: (message) => swelter?.jugs.hear(message),
     storm: (message) => storm?.hear(message),
+    jar: (message) => jar?.hear(message),
     temple: (message) => temple?.hear(message),
     hazard: (message) => hazardDesk.receive(message),
     year: (message) => quarterholm.hear(message),
@@ -7314,6 +7330,7 @@ async function start(): Promise<void> {
       isOut: island !== undefined && !inHall && !below,
       calm: settings.lessFlashing,
     });
+    jar?.update(seconds, player.position, island !== undefined && !inHall && !below);
     small?.update(
       seconds,
       player.position,
@@ -7605,6 +7622,7 @@ async function start(): Promise<void> {
           frost?.use(player.position.x, player.position.z, facing) ??
           swelter?.use(player.position.x, player.position.z) ??
           storm?.use(player.position.x, player.position.z) ??
+          jar?.use(player.position.x, player.position.z) ??
           temple?.use(player.position.x, player.position.z));
     }
     // While there is something to do for a great fish, that comes before a boat or a net.
@@ -8196,6 +8214,7 @@ async function start(): Promise<void> {
           ...(hunts?.lamps ?? []),
           ...(swelter?.lamps ?? []),
           ...(storm?.lamps ?? []),
+          ...(jar?.lamps ?? []),
           ...(small?.lamps ?? []),
         ];
         lightNearest({ ...lamps, spots }, rig.focus.x, rig.focus.z);

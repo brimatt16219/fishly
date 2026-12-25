@@ -1,5 +1,6 @@
 import type { StormDeed, StormRules, Weather } from '@fishly/content';
 import {
+  isDry,
   isWashed,
   ROOM,
   readStormRequest,
@@ -23,6 +24,9 @@ const HEARD = 60;
 const JUST_NOW = 0.12;
 /** Two who are washed down together do not stand in one another, in metres. */
 const APART = 1;
+
+/** Seconds that a press on the door may take to arrive. */
+const LATE = 1.5;
 
 export interface StormWorld {
   hour(): number;
@@ -83,6 +87,11 @@ export class Storm {
   private happen({ now, wave, strike }: ReturnType<Storm['look']>): void {
     if (wave && now.since < JUST_NOW) this.wash();
     if (strike && now.struck < JUST_NOW) this.strike(now);
+  }
+
+  /** Whether the door under the breakwater can be pulled open, with a little time for a press to arrive. */
+  dry(): boolean {
+    return isDry(this.rules, this.world.hour(), this.world.hourSeconds(), LATE);
   }
 
   /** What water a spot of the isles is now. */

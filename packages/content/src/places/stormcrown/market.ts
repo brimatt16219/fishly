@@ -1,5 +1,6 @@
 import type { Corner } from '../../types.ts';
 import type { PlacePart } from '../types.ts';
+import { postsOn } from './jarSpots.ts';
 import { bridge, LEVEL, pointsIn, STORM_BLOCKING } from './shape.ts';
 import { THIRD_IN_MARKET } from './terraces.ts';
 
@@ -68,6 +69,7 @@ export const HANGING: PlacePart = {
     ['mouse-crown', -120.4, TOP, -101.6, 0],
     ['hull-ribs', -92, -2.4, -121.4, 80, 0],
     ...pointsIn(BOX),
+    ...postsOn('market-west', 'market-east'),
   ],
   land: {},
   waters: [{ habitat: 'wild-sea', outline: box(-132, -127, -53, -72) }],

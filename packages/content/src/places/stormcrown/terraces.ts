@@ -1,6 +1,7 @@
 import type { HazardGround } from '../../hazardTypes.ts';
 import type { PlacePart } from '../types.ts';
 import { FIRST_BRIDGE } from './harbour.ts';
+import { postsOn } from './jarSpots.ts';
 import {
   barrier,
   basinWalls,
@@ -104,6 +105,7 @@ export const TERRACES: PlacePart = {
     ['anchor', -146.8, ONE, 112.6, 120],
     ['hull-scrap', -99, ONE - 0.1, 115, 20, 0],
     ...pointsIn(LOW_BOX),
+    ...postsOn('low-step'),
   ],
   land: { one: line(a.one), two: line(a.two), three: line(a.three), four: line(a.four) },
   walls: [
@@ -193,6 +195,7 @@ export const HIGH: PlacePart = {
     ['bench', -124, FIVE, -53, 180],
     ['bit-spyglass', -120.6, FIVE, -53.4, 180],
     ...pointsIn(HIGH_BOX),
+    ...postsOn('high-isle'),
   ],
   land: { three: line(b.three), four: line(b.four), five: line(b.five) },
   walls: [

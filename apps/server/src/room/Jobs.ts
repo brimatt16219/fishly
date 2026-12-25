@@ -174,6 +174,9 @@ export class Jobs {
       'moth-net': [...quests.taken].some(({ quest }) => quest === MOTHS.quest),
       warm: cold.some(({ id }) => bag.ownsMade('key', id)),
       heatproof: bag.hasHeatproof,
+      oilskins: hazards.gear.some(
+        ({ id, against }) => against === 'storm' && bag.ownsMade('key', id),
+      ),
     };
     return {
       level: host.level,

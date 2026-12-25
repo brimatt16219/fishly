@@ -31,6 +31,8 @@ export const POST_SPOTS: Readonly<Record<TownId, Pair>> = {
   lashings: { mailbox: [6.8, 0.8, 44.7, 0], board: [7, 0.8, 39.6, -45] },
   // Where the way comes in under the leaf.
   swelter: { mailbox: [-5.6, 1.05, 108.4, 10], board: [-3.4, 1.05, 104.8, -8] },
+  // At the top of the stairs from the landing.
+  'stormcrown-isles': { mailbox: [17.4, 1.8, 143.2, 0], board: [18.8, 1.8, 137.4, -20] },
 };
 
 /** The two things of a town as rows of its list. Each is made for it: the version is its place among the towns. */

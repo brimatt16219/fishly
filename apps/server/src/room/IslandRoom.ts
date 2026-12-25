@@ -261,6 +261,7 @@ import {
   PlayerState,
   ShoalState,
 } from './IslandState.ts';
+import { Jar } from './Jar.ts';
 import { Jobs } from './Jobs.ts';
 import { Jugs } from './Jugs.ts';
 import { LampRound } from './LampRound.ts';
@@ -737,6 +738,11 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     putAshore: (seat, spot) => this.putAshore(seat, spot),
     did: (seat, what) => this.quest(seat, { type: 'storm', what }),
   });
+  /** The copper forks round the Isles, and the great jar that lights Lee Harbour. */
+  private readonly jar = new Jar(this.around, {
+    hour: () => this.state.hour,
+    did: (seat, what) => this.quest(seat, { type: 'storm', what }),
+  });
   /** The five rooms of the temple of Swelter, and the wheel in its hall. */
   private readonly temple = new Temple(this.around, {
     roomOf: (seat) => this.insides.roomOf(seat),
@@ -1018,6 +1024,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.longCold.tick(CLOCK_WRITE_MS / 1000);
       this.jugs.tick();
       this.storm.tick();
+      this.jar.tick();
       this.state.lamps = this.lampRound.burning;
       this.endPast();
       this.shutCracks();
@@ -1163,6 +1170,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.onMessage(ROOM.pour, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
       if (seat) this.jugs.receive(seat, message);
+    });
+    this.onMessage(ROOM.jar, (client, message: unknown) => {
+      const seat = this.seats.get(client.sessionId);
+      if (seat) this.jar.receive(seat, message);
     });
     this.onMessage(ROOM.storm, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
@@ -2133,6 +2144,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.market.greet(seat);
     this.lampRound.greet(seat);
     this.bill.greet(seat);
+    this.jar.greet(seat);
     this.caves.greet(seat);
     this.crews.greet(seat);
     this.round.greet(seat);
@@ -2639,6 +2651,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         rains: this.temple.back(seat),
         ranks: this.crews.ranks(seat),
         word: this.market.hasSaid(seat),
+        wave: this.storm.dry(),
       }),
     );
   }
@@ -2737,6 +2750,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const always = quickWaters[habitat];
     const lantern = this.reach.wait(area, now);
     const lamps = this.caves.wait(habitat);
+    const jar = this.jar.wait(area, habitat);
     const waits = [
       ...(always === undefined ? [] : [always]),
       ...(shoal ? [shoals.wait] : []),
@@ -2750,6 +2764,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       ...(town === undefined ? [] : [town]),
       ...(quiet === undefined ? [] : [quiet]),
       ...(lamps === undefined ? [] : [lamps]),
+      ...(jar === undefined ? [] : [jar]),
     ];
     return { ...(waits.length > 0 && { wait: Math.min(...waits) }), shoal, light };
   }

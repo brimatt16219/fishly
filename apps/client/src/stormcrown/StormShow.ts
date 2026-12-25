@@ -331,8 +331,8 @@ export class StormShow {
 
   /** Where what a quest asks for is to be done. */
   spotFor(
-    what: StormDeed,
     from: { x: number; z: number },
+    what: StormDeed,
   ): { x: number; z: number; reach: number } | undefined {
     const { bell, basins, reach, near, trees, splinters } = this.rules;
     if (what === 'toll') return bell;

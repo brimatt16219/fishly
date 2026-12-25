@@ -63,6 +63,8 @@ import {
   type HuntRequest,
   type IsleMessage,
   type IsleRequest,
+  type JarMessage,
+  type JarRequest,
   type JobMessage,
   type JobRequest,
   type LampMessage,
@@ -397,6 +399,8 @@ export interface RoomEvents {
   pour(message: PourMessage): void;
   /** The bell, the wave and the glass of the Stormcrown Isles, for whoever they concern. */
   storm(message: StormMessage): void;
+  /** The copper forks and the great jar of Lee Harbour. */
+  jar(message: JarMessage): void;
   temple(message: TempleMessage): void;
   /** Cold, storm or depth: a line crossed, a knock-out, or gear bought. */
   hazard(message: HazardMessage): void;
@@ -561,6 +565,10 @@ export class Connection implements FishingLink {
   }
 
   /** Rings the bell of the seventh wave, or takes a splinter of glass. */
+  askJar(request: JarRequest): void {
+    if (this.available) this.room?.send(ROOM.jar, request);
+  }
+
   askStorm(request: StormRequest): void {
     if (this.available) this.room?.send(ROOM.storm, request);
   }
@@ -894,6 +902,7 @@ export class Connection implements FishingLink {
     on(ROOM.rods, (message: RodMessage) => this.events.rods(message));
     on(ROOM.frost, (message: FrostMessage) => this.events.frost(message));
     on(ROOM.storm, (message: StormMessage) => this.events.storm(message));
+    on(ROOM.jar, (message: JarMessage) => this.events.jar(message));
     on(ROOM.pour, (message: PourMessage) => this.events.pour(message));
     on(ROOM.temple, (message: TempleMessage) => this.events.temple(message));
     on(ROOM.year, (message: YearMessage) => this.events.year(message));

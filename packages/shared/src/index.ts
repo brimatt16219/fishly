@@ -500,6 +500,7 @@ export {
   readIsleRequest,
   waterNow,
 } from './isles.ts';
+export * from './jar.ts';
 export * from './jobs.ts';
 export { blow, glassOf, heartOf, type KilnLoad, kilnPrice, shapeOf } from './kiln.ts';
 export {

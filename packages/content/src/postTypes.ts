@@ -17,6 +17,7 @@ export const TOWN_IDS = [
   'frostspire-reach',
   'lashings',
   'swelter',
+  'stormcrown-isles',
 ] as const;
 /** A large town, by the id of its place in the sea. Saved with players' jobs: never change one. */
 export type TownId = (typeof TOWN_IDS)[number];
@@ -52,6 +53,8 @@ export const JOB_DEEDS = [
   'lampsLit',
   'home',
   'cup',
+  'wave',
+  'fork',
 ] as const;
 export type JobDeed = (typeof JOB_DEEDS)[number];
 
@@ -82,7 +85,7 @@ export type JobAsk =
   | { by: 'still'; seconds: number; person: string };
 
 /** What a job wants of whoever takes it, besides what its fish and its places say by themselves. */
-export type JobNeed = 'boat' | 'trap' | 'net' | 'moth-net' | 'warm' | 'heatproof';
+export type JobNeed = 'boat' | 'trap' | 'net' | 'moth-net' | 'warm' | 'heatproof' | 'oilskins';
 
 export interface JobTag {
   /** Saved with players. Never change one. */
