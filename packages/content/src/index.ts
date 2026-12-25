@@ -42,6 +42,7 @@ import { SNUFFED_LIGHT_FISH } from './fish/snuffedLight.ts';
 import { STOPCLOCK_FISH } from './fish/stopclock.ts';
 import { STORMCROWN_FISH } from './fish/stormcrown.ts';
 import { STORMCROWN_BASIN_FISH } from './fish/stormcrownBasins.ts';
+import { STRAY_FISH } from './fish/strays.ts';
 import { SUNKEN_CHOIR_FISH } from './fish/sunkenChoir.ts';
 import { SWELTER_FISH } from './fish/swelter.ts';
 import { SWELTER_BASIN_FISH } from './fish/swelterBasin.ts';
@@ -71,6 +72,9 @@ export { BOAT_DOCKS, BOATS } from './boats.ts';
 export { BOBBERS } from './bobbers.ts';
 export { BOOK } from './book.ts';
 export {
+  BED_MARKS,
+  type BedBoss,
+  type BedMark,
   BOSSES,
   type Boss,
   type BossLineRules,
@@ -94,6 +98,7 @@ export {
   type RingMark,
   SEA_MARKS,
   type SeaBoss,
+  STILL_ON_LINE,
   WEATHERBACK,
 } from './bosses.ts';
 export { SLEEPER } from './caldera.ts';
@@ -177,6 +182,8 @@ export {
 } from './gearTypes.ts';
 export { BLOWN_BOBBERS, blownId, KILN } from './glasswrackKiln.ts';
 export { GODSDEEP } from './godsdeep.ts';
+export { LEDGE_RULES } from './godsdeepRooms.ts';
+export { ROPE_ROUND } from './godsdeepRound.ts';
 export type * from './godsdeepTypes.ts';
 export { GUIDE } from './guide.ts';
 export { GUILDS } from './guilds.ts';
@@ -192,6 +199,7 @@ export type * from './homeTypes.ts';
 export { GREAT_PAGE, HUNTS } from './hunts.ts';
 export type * from './huntTypes.ts';
 export { FOXFIRE_WITHIN } from './insides/cuttings.ts';
+export { SLEEPERS } from './insides/godsdeepLater.ts';
 export { INSIDE_ROOMS, INSIDES, inRoom } from './insides/index.ts';
 export { SPYGLASS } from './insides/quayTale.ts';
 export { OLD_BOAT } from './insides/undersoldInsides.ts';
@@ -325,6 +333,7 @@ export { STOPCLOCK } from './stopclock.ts';
 export { GLASS_POOL, STORM } from './storm.ts';
 export type * from './stormTypes.ts';
 export { STORM_DEEDS } from './stormTypes.ts';
+export { STRAYS, type StrayKind, type StrayRules, type StrayWeather } from './strays.ts';
 export { SWELTER } from './swelter.ts';
 export { SWELTER_RAIN } from './swelterRain.ts';
 export type * from './swelterTypes.ts';
@@ -556,4 +565,16 @@ export const FISH: readonly FishSpecies[] = [
   ...RAFTMARKET_FISH,
   ...GREAT_FISH,
   ...WAYFARER_FISH,
+  ...STRAY_FISH,
 ];
+export {
+  DREAMT,
+  dreamOf,
+  huntOfKind,
+  kindOf,
+  NIGHT,
+  NIGHT_DREAMS,
+  NIGHT_FISH,
+  type NightRules,
+  UNDREAMT,
+} from './unquietNight.ts';

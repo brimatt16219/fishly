@@ -1094,6 +1094,26 @@ export const VARIANTS: VariantRules = {
         ],
       },
     },
+    {
+      // Only the One Still on the Line gives it: dark as it is down there, and one old hook in it.
+      id: 'lampless',
+      name: 'Lampless',
+      price: 9,
+      look: {
+        colors: { back: 0x141a30, side: 0x2a3458, belly: 0x4a7c98, fin: 0x1c2440 },
+        blend: 0.94,
+        mark: 0x9cd8e0,
+        patches: { colors: [0x9cd8e0, 0x4a7c98], amount: 0.12, where: 'back', glows: true },
+        glow: { color: 0x9cd8e0, strength: 0.12 },
+        eye: 0xf4ffff,
+        sparks: [0xffffff, 0x9cd8e0, 0x4a7c98],
+        aura: [
+          { kind: 'haze', colors: [0x4a7c98, 0x2a3458, 0x141a30] },
+          { kind: 'glints', colors: [0xffffff, 0x9cd8e0], count: 3 },
+          { kind: 'motes', colors: [0x9cd8e0, 0x4a7c98], shape: 'bubble', count: 4 },
+        ],
+      },
+    },
     // The ten fish with a name of their own, which are no coats.
     ...FAMOUS,
   ],

@@ -1,0 +1,123 @@
+import type { Corner, Season, Weather } from './types.ts';
+
+/**
+ * The stray weathers (task 5.73.7): four small ones, forty metres across, that have
+ * lost their sky and wander over the open sea. Each goes round and round a way of its
+ * own by the clock, the same on every server, so one is always somewhere. Under one the
+ * fish like it as they do under the real weather, and two bite that do nowhere else.
+ * It brings no luck and does nothing else that the real one does. How often its own
+ * fish bite is secret (`secret/strays.ts`).
+ */
+export type StrayKind = 'snow' | 'rain' | 'fog' | 'gust';
+
+export interface StrayWeather {
+  id: string;
+  kind: StrayKind;
+  /** For the chart, and what is said to a boat that comes under it. */
+  name: string;
+  words: string;
+  /** What its fish take it for. */
+  lends: { weather?: Weather; season?: Season };
+  /** The corners of its way, which is closed, and metres it has gone at the start of the clock. */
+  way: readonly Corner[];
+  from: number;
+  /** Its own two, by their species. */
+  fish: readonly [string, string];
+}
+
+export interface StrayRules {
+  /** Metres from its middle to its edge. */
+  radius: number;
+  /** Metres a second it wanders. A Rowboat goes four. */
+  speed: number;
+  weathers: readonly StrayWeather[];
+}
+
+export const STRAYS: StrayRules = {
+  radius: 20,
+  speed: 0.7,
+  weathers: [
+    {
+      id: 'stray-rain',
+      kind: 'rain',
+      name: 'A stray rain',
+      words: 'It is raining, on you and on nobody else. The rain seems glad of the company.',
+      lends: { weather: 'rain' },
+      way: [
+        [189, 516],
+        [267, 337],
+        [317, 255],
+        [356, 28],
+        [145, -140],
+        [-90, -152],
+        [-216, -36],
+        [-186, 107],
+        [-121, 249],
+        [-118, 404],
+      ],
+      from: 0,
+      fish: ['fair-weather-friend', 'brolly-skate'],
+    },
+    {
+      id: 'stray-fog',
+      kind: 'fog',
+      name: 'A stray fog',
+      words:
+        'A small fog, and you are in it. It is looking for a harbour, and will not ask the way.',
+      lends: { weather: 'fog' },
+      way: [
+        [-338, 486],
+        [-243, 525],
+        [-118, 323],
+        [-262, 258],
+        [-447, 182],
+        [-640, 131],
+        [-581, 136],
+        [-553, 474],
+        [-508, 639],
+      ],
+      from: 400,
+      fish: ['who-goes-there', 'vague-idea'],
+    },
+    {
+      id: 'stray-snow',
+      kind: 'snow',
+      name: 'A stray snow',
+      words: 'Snow, and all the sky round it is somebody else’s. It is putting a brave face on it.',
+      lends: { season: 'winter' },
+      way: [
+        [-173, -365],
+        [-169, -579],
+        [213, -591],
+        [110, -775],
+        [-173, -649],
+        [-275, -773],
+        [-236, -588],
+        [-319, -596],
+        [-243, -389],
+      ],
+      from: 200,
+      fish: ['settling-smelt', 'shaken-globe'],
+    },
+    {
+      id: 'stray-gust',
+      kind: 'gust',
+      name: 'A lost gust',
+      words: 'One gust, by itself. It has had your hat in mind since you came round the corner.',
+      lends: { weather: 'wind' },
+      way: [
+        [439, 333],
+        [679, 180],
+        [774, -10],
+        [1017, -234],
+        [701, -275],
+        [323, -203],
+        [248, -102],
+        [440, 285],
+        [464, 174],
+      ],
+      from: 700,
+      fish: ['hat-thief', 'weathervane-pike'],
+    },
+  ],
+};

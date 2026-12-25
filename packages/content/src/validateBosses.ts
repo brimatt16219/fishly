@@ -1,4 +1,7 @@
 import {
+  BED_MARKS,
+  BED_WAVES,
+  type BedBoss,
   type Boss,
   ICE_MARKS,
   ICE_WAVES,
@@ -19,7 +22,7 @@ import type { Content } from './types.ts';
 /** Seconds to see a mark, choose a way and press, on a slow connection too. */
 const TO_REACT = 0.8;
 /** What a line does only if the boss says how much. */
-const SAID: readonly string[] = ['rime', 'tine', 'beat', 'gust', 'charge', 'echo'];
+const SAID: readonly string[] = ['rime', 'tine', 'beat', 'gust', 'charge', 'echo', 'hush'];
 /** Metres somebody in the middle of a mark has to go to be out of it. */
 const wayOut = (kind: string, size: number): number => {
   if (kind === 'circle' || kind === 'burst') return size + 0.25;
@@ -37,7 +40,9 @@ const marksOf = (boss: Boss): { kind: string; size: number; warning: number }[] 
       ? ICE_MARKS.map((kind) => ({ kind, ...boss.marks[kind] }))
       : boss.ground === 'sea'
         ? SEA_MARKS.map((kind) => ({ kind, ...boss.marks[kind] }))
-        : NAVE_MARKS.map((kind) => ({ kind, ...boss.marks[kind] }));
+        : boss.ground === 'nave'
+          ? NAVE_MARKS.map((kind) => ({ kind, ...boss.marks[kind] }))
+          : BED_MARKS.map((kind) => ({ kind, ...boss.marks[kind] }));
 
 function checkRing({ arena }: RingBoss, content: Content, fail: (words: string) => void): void {
   if (!content.maps.some(({ ways }) => ways?.some(({ id }) => id === arena.gate))) {
@@ -115,6 +120,30 @@ function checkNave(boss: NaveBoss, content: Content, fail: (words: string) => vo
   if (!(water.knee < water.lifts && water.lifts < 1)) fail('its low water lifts people too.');
 }
 
+function checkBed(boss: BedBoss, content: Content, fail: (words: string) => void): void {
+  const { arena, breath, depths, haul, hook, marks, quiet, phases } = boss;
+  const { walkSpeed } = content.world;
+  if (arena.wakes.length === 0) fail('nobody who is knocked out wakes anywhere.');
+  const isThere = ([x, z]: readonly [number, number]): boolean =>
+    Math.abs(x) <= arena.wide && z >= arena.from && z <= arena.to;
+  if (![...haul.grips, hook.at].every(isThere)) fail('a hold on its line lies out of the fight.');
+  if (haul.grips.length < 4) fail('its line has too few holds for a crowd.');
+  if (breath.in.length !== phases.length || depths.at.length !== phases.length) {
+    fail('a phase has no breath, or no depth.');
+  }
+  for (const at of depths.at.flat()) if (!depths.marks[at]) fail(`it has no mark ${at}.`);
+  // One breath in has to be long enough to see it and press.
+  const least = Math.min(...breath.in);
+  if (least < TO_REACT + 0.4) fail(`one of its breaths takes only ${least} s.`);
+  // The eye has closed again before the next breath, when all want to pull.
+  if (marks.hush.warning + breath.looks > breath.out) fail('its eye is open into the next breath.');
+  // Out of a round and back to the line, within one breath out.
+  const away = (marks.circle.size + 0.25) / walkSpeed + TO_REACT;
+  if (marks.circle.warning + away > breath.out) fail('nobody gets back to the line in a breath.');
+  if (!(quiet.gives > 0 && quiet.gives <= 0.25)) fail('waking him takes too much, or nothing.');
+  if (quiet.wrong >= 0.5) fail('two pulls out of time already wake him.');
+}
+
 /** Checks the great bosses, above all that every strike can be walked out of in time. */
 export function checkBosses(content: Content, problems: string[]): void {
   const { bosses, bossSecrets, areas, variants, rods, fight, world, parts, recipes, fish } =
@@ -162,12 +191,18 @@ export function checkBosses(content: Content, problems: string[]): void {
     if (boss.ground === 'ring') checkRing(boss, content, fail);
     else if (boss.ground === 'ice') checkIce(boss, fail);
     else if (boss.ground === 'sea') checkSea(boss, content, fail);
-    else checkNave(boss, content, fail);
+    else if (boss.ground === 'nave') checkNave(boss, content, fail);
+    else checkBed(boss, content, fail);
+    // A great boss comes again, so what players read of it must not call it an end.
+    const read = [...Object.values(boss.news), boss.book.unmet, ...boss.book.met].join(' ');
+    if (/\b(last|final) (boss|fight)\b|\bthe end (of|has)\b/i.test(read))
+      fail('its words call it an end.');
     for (const { kind, size, warning } of marksOf(boss)) {
       const far = wayOut(kind, size);
       const reach = world.walkSpeed * (warning - TO_REACT);
       if (warning < 1.2) fail(`a ${kind} shows for ${warning} s, under the least of 1.2 s.`);
-      const isWalked = kind === 'circle' || (boss.ground !== 'sea' && kind !== 'toll');
+      const isWalked =
+        kind === 'circle' || (boss.ground !== 'sea' && kind !== 'toll' && kind !== 'hush');
       if (isWalked && reach + 1e-9 < far) {
         fail(`a ${kind} takes ${far} m to leave, and in ${warning} s a player gets ${reach} m.`);
       }
@@ -201,6 +236,7 @@ export function checkBosses(content: Content, problems: string[]): void {
         ice: ICE_WAVES,
         sea: SEA_WAVES,
         nave: NAVE_WAVES,
+        bed: BED_WAVES,
       }[boss.ground];
       for (const wave of face.waves) {
         if (!waves.includes(wave)) fail(`${name} has ${wave}, which its ground does not know.`);

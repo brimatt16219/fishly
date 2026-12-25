@@ -21,6 +21,7 @@ import {
   HUNTS,
   KEY_THINGS,
   LAMP_ROUND,
+  NIGHT,
   pageOf,
   QUESTS,
   RARITIES,
@@ -217,6 +218,9 @@ export function earnWords(earn: Earn): string {
       return earn.wins === 1 ? `Beat ${name}` : `Beat ${name} ${earn.wins} times`;
     }
     case 'hunt': {
+      const watch = NIGHT.watches.indexOf(earn.hunt);
+      if (watch >= 0)
+        return `Sleep through watch ${watch + 1} of the Unquiet Night, on the pillow of Coral Steps`;
       // By where it comes to: its name is for whoever has landed it.
       const where = HUNTS.hunts.find(({ id }) => id === earn.hunt)?.words.where ?? 'at sea';
       return `Land the great fish that comes by ${earn.landings} times. ${where}`;

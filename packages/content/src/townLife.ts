@@ -2,6 +2,7 @@ import { CHOIR_KNOWER } from './choirTown.ts';
 import { CORAL_KNOWER } from './coralTown.ts';
 import { FEN_KNOWER } from './fenTown.ts';
 import { FROST_KNOWER } from './frostTown.ts';
+import { GODSDEEP_KNOWER } from './godsdeepTown.ts';
 import { JAW_KNOWER } from './jawTown.ts';
 import { QUAY_KNOWER } from './quayTown.ts';
 import { STORM_KNOWER } from './stormTown.ts';
@@ -21,4 +22,5 @@ export const KNOWERS: readonly Knower[] = [
   FROST_KNOWER,
   STORM_KNOWER,
   CHOIR_KNOWER,
+  GODSDEEP_KNOWER,
 ];

@@ -12,5 +12,10 @@ export const PERSUASIONS: Readonly<Record<string, Persuasion>> = {
   'one-in-five': { by: 'rounds', goes: [['cat']] },
   // To be asked where it is loudest, and then to be told that it is wanted.
   'number-eight': { by: 'rounds', goes: [['when-in'], ['tune']] },
+  // Each complaint has somebody whom it does good. The last has him, who is awake anyway.
+  'kindly-disregard': {
+    by: 'rounds',
+    goes: [['small-fish'], ['supper'], ['came-back'], ['listen'], ['watch-it']],
+  },
   'thirteen-plates': { by: 'case', case: 'thirteen-plates' },
 };

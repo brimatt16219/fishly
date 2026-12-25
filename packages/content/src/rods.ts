@@ -19,6 +19,7 @@ import {
   MOTHWING,
   REEFHEART,
 } from './rodAbilities.ts';
+import { STILL_RODS } from './stillOnLineGear.ts';
 import { STORM_RODS } from './stormGear.ts';
 import { SWELTER_RODS } from './swelterGear.ts';
 import { TRIAL_RODS } from './trials.ts';
@@ -313,6 +314,7 @@ export const RODS: readonly Rod[] = [
   ...ORROWEN_RODS,
   ...WEATHERBACK_RODS,
   ...CLAMORNE_RODS,
+  ...STILL_RODS,
   ...STORM_RODS,
   ...CHOIR_RODS,
   ...GODSDEEP_RODS,

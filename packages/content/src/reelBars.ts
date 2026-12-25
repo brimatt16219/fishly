@@ -610,6 +610,28 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
     ],
   },
   // A bell at either end, one hanging and one standing on its legs.
+  // His rod across the top, the line down from it, and somebody small on the end.
+  'still-on-line-rod': {
+    rim: 'j',
+    track: 'K',
+    rest: 'N',
+    fill: 'F',
+    grain: 't',
+    weave: WEAVE.ripple,
+    mark: 'i',
+    fish: FISH.round,
+    cap: art(
+      '..JJ../.JccJ./.JccJ./JcBBcJ/JcBBcJ/JcBBcJ/JccccJ/JJJJJJ/..ii../..ii../..ii../..ii../JJJJJJ/JccccJ/JcBBcJ/JcBBcJ/JcBBcJ/.JccJ./.JccJ./..JJ..',
+    ),
+    crest: [
+      art(
+        '.BBBBBBBBBBB.../...........BB../............i../............i../......jjj...i../....jjjjjjj.i../...jjijjjjjji../....jjjjjjj..../......jjj......',
+      ),
+      art(
+        '.BBBBBBBBB...../..........BB.../............B../............i../............i../......jjj...i../....jjjjjjj.i../...jjjjjjjjji../....jjjjjjj....',
+      ),
+    ],
+  },
   'clamorne-rod': {
     rim: 'd',
     track: 'E',

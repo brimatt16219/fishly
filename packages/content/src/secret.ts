@@ -35,6 +35,8 @@ import { FLOTSAM } from './flotsam.ts';
 import { FROST } from './frost.ts';
 import { KILN } from './glasswrackKiln.ts';
 import { GODSDEEP } from './godsdeep.ts';
+import { LEDGE_RULES } from './godsdeepRooms.ts';
+import { ROPE_ROUND } from './godsdeepRound.ts';
 import { GUIDE } from './guide.ts';
 import { GUILDS } from './guilds.ts';
 import { HAZARDS } from './hazards.ts';
@@ -124,6 +126,7 @@ import { SLAGWATER_CUT_SECRETS } from './secret/slagwaterCut.ts';
 import { SNUFFED_LIGHT_SECRETS } from './secret/snuffedLight.ts';
 import { STOPCLOCK_SECRETS } from './secret/stopclock.ts';
 import { STORMCROWN_SECRETS } from './secret/stormcrown.ts';
+import { STRAY_ODDS, STRAY_SECRETS } from './secret/strays.ts';
 import { SUNKEN_CHOIR_SECRETS } from './secret/sunkenChoir.ts';
 import { SWELTER_SECRETS } from './secret/swelter.ts';
 import { SWELTER_BASIN_SECRETS } from './secret/swelterBasin.ts';
@@ -160,6 +163,7 @@ import { WEIGHHOUSE } from './weighhouse.ts';
 import { WORLD_RULES } from './world.ts';
 
 export type {
+  BedWave,
   BossPhaseSecret,
   BossSecret,
   IceWave,
@@ -174,6 +178,7 @@ export { MOTH_ODDS } from './secret/moths.ts';
 export { GRAFTED } from './secret/orchard.ts';
 export { ODD_DAY_WAIT } from './secret/quarterholm.ts';
 export { type Plenty, SEA_MARK_ODDS } from './secret/seaMarks.ts';
+export { NIGHT_SECRETS } from './secret/unquietNight.ts';
 export type {
   Behaviour,
   ByTempo,
@@ -221,6 +226,7 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...ONE_ROOT_SECRETS,
   ...OPEN_SEA_SECRETS,
   ...WAYFARER_SECRETS,
+  ...STRAY_SECRETS,
   ...POT_LUCK_SECRETS,
   ...OFF_THE_TOP_SECRETS,
   ...WINDFALL_ORCHARD_SECRETS,
@@ -295,6 +301,7 @@ export const CONTENT: Content = {
   passerOdds: PASSER_ODDS,
   hunters: HUNTERS,
   travels: TRAVELS,
+  strayOdds: STRAY_ODDS,
   travellerOdds: TRAVELLER_ODDS,
   hold: HOLD_RULES,
   crust: CRUST,
@@ -303,9 +310,11 @@ export const CONTENT: Content = {
   storm: STORM,
   choir: CHOIR,
   godsdeep: GODSDEEP,
+  ledges: LEDGE_RULES,
   jar: JAR,
   ring: RING,
   bells: CHOIR_ROUND,
+  rope: ROPE_ROUND,
   breath: BREATH,
   frost: FROST,
   frostOdds: FROST_ODDS,

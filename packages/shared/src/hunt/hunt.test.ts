@@ -444,7 +444,11 @@ describe('what brings one', () => {
     // Three of the clock, and then the two meters and the one that waits for its weather.
     expect(
       list.map((one) => ('within' in one ? 'clock' : 'full' in one ? 'meter' : 'sky')),
-    ).toEqual(['clock', 'clock', 'clock', 'meter', 'meter', 'sky']);
+    ).toEqual([
+      ...['clock', 'clock', 'clock', 'meter', 'meter', 'sky'],
+      // The Ash Flight, by lullabies; the Quarrel; Bergback.
+      ...['meter', 'meter', 'sky'],
+    ]);
     for (const { name } of HUNTS.hunts) expect(JSON.stringify(list)).not.toContain(name);
   });
 });

@@ -91,6 +91,7 @@ export const WAITS_FOR_TRADE: Readonly<Record<keyof typeof ROOM, boolean>> = {
   round: true,
   // A bed costs nothing, but nobody lies down in the middle of a trade.
   town: true,
+  night: true,
   // Glass is blown out of a fish, a part, a bait and coins.
   ember: true,
   net: true,
@@ -128,6 +129,9 @@ export const WAITS_FOR_TRADE: Readonly<Record<keyof typeof ROOM, boolean>> = {
   jar: false,
   ring: false,
   bells: false,
+  rope: false,
+  // Nothing is given or taken there; `Ledges` asks `isTrading` all the same.
+  ledges: false,
   // What lies behind a trick of the temple is paid.
   temple: true,
   scales: true,
@@ -139,6 +143,7 @@ export const WAITS_FOR_TRADE: Readonly<Record<keyof typeof ROOM, boolean>> = {
   hart: false,
   ray: false,
   crab: false,
+  still: false,
   hunt: false,
   look: false,
   book: false,

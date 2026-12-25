@@ -2235,9 +2235,17 @@ Each mark further down takes a second to let out, has fish wait 12% longer and t
 
 **What an hour is worth** (`pnpm places`, nothing mastered / everything): with the Night Light 82,720 / 139,110 coins against a target of 80,000, and 37,470 XP. With the Rose Window, which one has on coming here, 28,980: that rod brings 44,000 to 49,000 at home, where its coat is common, so coming here pays in XP (34,090 against 28,460) until the Night Light is bought.
 
-**What the climb pays for it** (`pnpm economy`, with this area in it): the collector is at level 300 after 312 hours and the fisher after 362, and **neither has the Night Light by then**. The collector buys the Rose Window at level 298, and the fisher puts the coins into tanks before it. Whoever wants the rod has to save for it past the last level, or leave other things out, so its 14 million, proposed long before, is a question for the owner. The tables of section 11 are from before this area. The script used to pay out every quest by level 95, which with the late tales lifted a player of level 20 to 95 in an hour; it now pays a late quest at its own level.
+**What the climb pays for it** (`pnpm economy`, with this area in it): the collector is at level 300 after 309 hours and the fisher after 361, and **neither has the Night Light by then**. The collector buys the Rose Window at level 298, and the fisher puts the coins into tanks before it. Whoever wants the rod has to save for it past the last level, or leave other things out, so its 14 million, proposed long before, is a question for the owner. The tables of section 11 are from before this area. The script used to pay out every quest by level 95, which with the late tales lifted a player of level 20 to 95 in an hour; it now pays a late quest at its own level.
 
-**Left for the second round:** its boss (the fish still on his line) and its hunt, a trial, a board of jobs, a crew, a race, most of those who talk and all who walk about, Wakeling's quest (5.116.5), and the Draught, the Paintbox and the Dormitory (5.123.3). The Bedside's water and its great hand stand ready for the boss.
+**The town whispers,** because somebody sleeps below. Wilhelmina Drop lets the post down on a line, Jot (nine) listens for a coin she dropped at five, Thomasina Berth keeps the Level Bunks, whose beds hang by one bolt, and Caspar Lull has fished for fourteen years without waking anything. Six more walk about in felt slippers. The crew of the town, the **Soft Soles**, see to it that nothing bangs: five ranks, all on deck and with no suit, for a title, a felt cap, a flag and an ear trumpet to listen at the deck with. **The round of the rope** goes once round the town, the shortest of the three rounds.
+
+**Wakeling** is no villain: he is tired and polite. He has written forty letters about the breathing and means to cut the line. One looks into his four complaints and the line itself, and answers them in five rounds at the Bedside; then he holds the line himself, and falls asleep. _Kindly Disregard_ pays 38,000 coins, 46,000 XP and a title. The picture does not go dark in the talk, as first proposed: he says that hours go by.
+
+**The Draught** lies behind the Long Table. Under the hem of the blanket it blows: fish there wait 0.8 of the time and luck is 1.25 times (within the cap), but 8% of the reel is gone at the start. Five pins tuck it in for the errand, and afterwards everybody chooses for themselves, with the corner. **The Dormitory** lies beyond the Ink: seven anglerfish snore for 4.4 seconds and hush for 2.8. Whoever walks in the hush is put back at the door and loses nothing else. The room decides it from the hour of the world, and hears nobody while its clock stands or runs fast. Behind it is Number Eight, Wakeling's room.
+
+**What the town pays** is by the time it takes, at 29,000 coins and 34,000 XP an hour (`pnpm places`, `pnpm jobs`).
+
+**Left:** its boss (the fish still on his line) and its hunt, the Paintbox (5.123.3), and Wakeling's flat and his passage on Long Legs (5.116.2). The Bedside's water and its great hand stand ready for the boss.
 
 ### Lashings
 
@@ -2549,32 +2557,65 @@ One sharp takes 5.3 minutes, one careless 5.7, five steady and twenty mixed 5.4,
 - **Its rod, Said Twice:** 12% of catches come up twice. Level 188, 260,000 kg. In coins and luck it stays behind the Rose Window.
 - **The song in place of the reel** (task 5.78) is not part of this version.
 
+**The One Still on the Line (first version; that it is landed together, quietly, and let go is decided by the owner; name and numbers proposed):** the great boss of the Godsdeep, the fish that he had on when he dozed off. It is the greatest fight, but not an end: it is still down there afterwards, and nobody in it is a villain. **The fight is about quiet and depth.** Nothing in it shakes, flashes or roars, and whoever is loud makes it harder.
+
+- **How it wakes:** catches in the waters of the Godsdeep. His rod dips a little lower as the meter fills.
+- **Where:** the Bedside, round his pool. It asks for the Pressure Suit. By his chin everybody fishes on, and is neither struck nor paid.
+- **The line goes down by depth:** hold, and let go at the mark where the fish lies. A gauge shows it. It comes up from mark to mark as it tires: His, Ink, Table, Dusk, Day.
+- **Loose, it is held by the great line,** which runs through six loops round the pool. Pull at a loop **as he breathes in** (it is heard, six beads fill over one's head, and the loops light up). Pulled as he breathes out, it is heard. If all pull in one breath, it counts for more.
+- **The meter of his sleep** lies under its strength. Pulls out of time and presses in a hush fill it, and it empties by itself. If it is full he half wakes and gives the fish some line back.
+- **What he does in his sleep:** a finger feels for the edge of the blanket (step out of the ring); an eye opens a little, and then **everybody stands still.** On the bar that is a **hush:** the track is an eyelid that opens, the bar goes slowly, and each press is heard.
+- **Four parts:** A Nibble; Up Through the Seas; Heavy; The Hook. In the last it lies with its chin on the bank, and enough hands on the hook at the same time take it out.
+- **The end:** it looks at everybody, and goes down by itself. He smiles in his sleep.
+- **With stand-ins (`pnpm boss still-on-line 40`; Clamorne 24, the others 10):**
+
+| Stand-ins    | The One Still On | Clamorne | Ithmere | Orrowen | The Weatherback |
+| ------------ | ---------------- | -------- | ------- | ------- | --------------- |
+| One sharp    | 100%, 5.7 min    | 100%     | 100%    | 100%    | 100%            |
+| One steady   | 100%, 6.0 min    | 92%      | 100%    | 100%    | 100%            |
+| One slow     | 88%, 7.5 min     | 92%      | 100%    | 100%    | 100%            |
+| One careless | **45%**, 8.0 min | 29%      | 100%    | 100%    | 100%            |
+| Two slow     | 98%, 7.3 min     | 100%     | 100%    | 100%    | 100%            |
+| Five slow    | 85%, 7.6 min     | 100%     | 100%    | 100%    | 100%            |
+| Five mixed   | 100%, 6.8 min    | 100%     | 100%    | 100%    | 100%            |
+| Twenty mixed | 100%, 6.5 min    | 100%     | 100%    | 100%    | 100%            |
+
+- **Won:** 5,000 coins and 18,000 XP; two Splinters of his Rod; the next fish landed wears its coat, Lampless. **The fish is let go,** so it is not in the bag. The first win gives the hook that one took out, once, which is neither sold nor traded nor made; its page in the book; and the title Let It Go. The second gives a button of his as a hat; one with a single hit at most the title Woke Nobody. Nothing is by chance.
+- **Got away:** 1,000 coins and 3,600 XP.
+- **Of splinters the bench makes** its rod (12, six wins, with 30 Tarred Twine, 6 Star Iron and 120,000 coins), the decoration Somebody, Asleep (3) and a Star Relic (4).
+- **Its rod, Let Go:** 35% of a fish's moves come 1.5 seconds late. Level 240, 390,000 kg. In luck it stays behind the Night Light.
+
 ### Hunts
 
 **Decided (2026-12-23):** hunts are great fish that turn up by a clock, a full meter, a weather, a deed or a call, and never by a hidden chance. Everybody near may join, at every level. Everybody who lands their part has one of their own, which is kept, sold, traded, shown and mounted like any other fish; nobody can end it for others or take theirs. A rod too weak for one does not hook it, and says so before the throw; whoever has such a rod does the hunt's other work and is paid coins and XP for that. Hunts knock nobody out and give no luck. One fish is worth about 10 to 15 minutes of fishing.
 
 **As built (proposed, `packages/content/src/hunts.ts`):**
 
-| Hunt                | Where                           | For level            | What only it does                                                                                                                                                                                                                                                                                           |
-| ------------------- | ------------------------------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The Long Lantern    | Round Lanternquay's shore       | 1                    | A chain of 26 to 44 paper-lantern fish passes every dock. Each player lifts one out on the usual reel, and the rest close up behind it                                                                                                                                                                      |
-| Yawnshell           | The lagoon of Coral Steps       | 15                   | A clam as big as a boat sleeps and can be held only while it yawns. Yawning is catching: yawn at it and it wakes sooner. All pull at one body                                                                                                                                                               |
-| The Hum Below       | The open sea, south of home     | 10                   | A whale with three bells on its back, met three times along its way. Rings of its song go out, and whoever rings back as one reaches them keeps it up more                                                                                                                                                  |
-| The Bailiff         | Lashings, in the Empty Berth    | 20                   | A strongbox with fins that leans on the town every 27 seconds. If too few of four ropes are hauled at that moment it slips every line. One rope for one player, and one more for each five                                                                                                                  |
-| The House That Left | Mistmere Fen, the lanes         | 35                   | A cottage on six legs walks up and down. Its windows light and go dark, one on each side at least, and only a lit one takes a hook, on the usual reel. A knock has another light up                                                                                                                         |
-| Slowburn            | Emberjaw Caldera, his throat    | 60, a heat-proof rod | An eel of lava with a crust no hook goes through. Six strokes on two anvils by turns shake it off, and it glows for 24 seconds. For somebody alone a smith is at the other anvil                                                                                                                            |
-| The Long Drink      | Swelter, the Steeped River      | 95                   | A neck 40 m long out of the trees. Lines take hold only where its mouthful is, which goes from the mouth to the trees. Whoever pours for it makes that larger, and slower                                                                                                                                   |
-| The Walking Light   | Frostspire Reach, the lake      | 95                   | Somebody with a candle goes round under the ice, and stops at every hole that players have sawn on its way. The usual reel, through a hole                                                                                                                                                                  |
-| The Stray Point     | East of the Stormcrown Isles    | 140                  | A crab that wears a point of the crown. Lightning takes it for the real one every 20 seconds and runs down every taut line: whoever lets go as it hums keeps theirs. A weak rod, or none, hums along                                                                                                        |
-| The Empty Robes     | The Nave of the Sunken Choir    | 185                  | A row of robes with candles and nobody in them goes round the aisle to a drum. Walk beside them and step as it strikes (a ring closes round the feet, so it can be played without sound): after eight good steps a hood turns to the player, and the next cast hooks one, on the usual reel                 |
-| Old Douse           | Lanternquay, the old quay       | 5                    | A ray that cannot sleep by lamplight. In the dark it cannot be held at all. Light one of four old lamps and it comes, lies there for 17 seconds and blows it out; with two lit it cannot decide, and lies there for 10 more. The lamps are its own: no lamp of the town and none of the lamp round goes out |
-| The Odd Guest       | Four small isles, by turns      | 8                    | It does as is done where it is. At Kettle Rock it is a lid that lifts now and then, in the Windfall Orchard it naps until somebody says good day, on Skyglass Flats one sees only its picture and casts where the rings go out, at Drizzle End it goes from puddle to puddle. The usual reel                |
-| The Stairgoer       | Coral Steps, its pools          | 12                   | An octopus on its way up. Tired in one pool it hauls itself into the next, and is landed in the fourth: run up beside it. Left alone for 90 seconds it slides down one step, never more than one. Cheering keeps it sitting for longer                                                                      |
-| Nobody's Ship       | The open sea, southeast of home | 22                   | A galleon in the fog that is a fish. A hook thrown at the ship goes through the man at the rail, and it dives and comes up farther on. Three bells, and the hull opens: that is its mouth, for 42 seconds. Ringing on keeps it open for longer                                                              |
+| Hunt                 | Where                           | For level            | What only it does                                                                                                                                                                                                                                                                                                                                                     |
+| -------------------- | ------------------------------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The Long Lantern     | Round Lanternquay's shore       | 1                    | A chain of 26 to 44 paper-lantern fish passes every dock. Each player lifts one out on the usual reel, and the rest close up behind it                                                                                                                                                                                                                                |
+| Yawnshell            | The lagoon of Coral Steps       | 15                   | A clam as big as a boat sleeps and can be held only while it yawns. Yawning is catching: yawn at it and it wakes sooner. All pull at one body                                                                                                                                                                                                                         |
+| The Hum Below        | The open sea, south of home     | 10                   | A whale with three bells on its back, met three times along its way. Rings of its song go out, and whoever rings back as one reaches them keeps it up more                                                                                                                                                                                                            |
+| The Bailiff          | Lashings, in the Empty Berth    | 20                   | A strongbox with fins that leans on the town every 27 seconds. If too few of four ropes are hauled at that moment it slips every line. One rope for one player, and one more for each five                                                                                                                                                                            |
+| The House That Left  | Mistmere Fen, the lanes         | 35                   | A cottage on six legs walks up and down. Its windows light and go dark, one on each side at least, and only a lit one takes a hook, on the usual reel. A knock has another light up                                                                                                                                                                                   |
+| Slowburn             | Emberjaw Caldera, his throat    | 60, a heat-proof rod | An eel of lava with a crust no hook goes through. Six strokes on two anvils by turns shake it off, and it glows for 24 seconds. For somebody alone a smith is at the other anvil                                                                                                                                                                                      |
+| The Long Drink       | Swelter, the Steeped River      | 95                   | A neck 40 m long out of the trees. Lines take hold only where its mouthful is, which goes from the mouth to the trees. Whoever pours for it makes that larger, and slower                                                                                                                                                                                             |
+| The Walking Light    | Frostspire Reach, the lake      | 95                   | Somebody with a candle goes round under the ice, and stops at every hole that players have sawn on its way. The usual reel, through a hole                                                                                                                                                                                                                            |
+| The Stray Point      | East of the Stormcrown Isles    | 140                  | A crab that wears a point of the crown. Lightning takes it for the real one every 20 seconds and runs down every taut line: whoever lets go as it hums keeps theirs. A weak rod, or none, hums along                                                                                                                                                                  |
+| The Empty Robes      | The Nave of the Sunken Choir    | 185                  | A row of robes with candles and nobody in them goes round the aisle to a drum. Walk beside them and step as it strikes (a ring closes round the feet, so it can be played without sound): after eight good steps a hood turns to the player, and the next cast hooks one, on the usual reel                                                                           |
+| Old Douse            | Lanternquay, the old quay       | 5                    | A ray that cannot sleep by lamplight. In the dark it cannot be held at all. Light one of four old lamps and it comes, lies there for 17 seconds and blows it out; with two lit it cannot decide, and lies there for 10 more. The lamps are its own: no lamp of the town and none of the lamp round goes out                                                           |
+| The Odd Guest        | Four small isles, by turns      | 8                    | It does as is done where it is. At Kettle Rock it is a lid that lifts now and then, in the Windfall Orchard it naps until somebody says good day, on Skyglass Flats one sees only its picture and casts where the rings go out, at Drizzle End it goes from puddle to puddle. The usual reel                                                                          |
+| What Took the Sinker | The hole in Soundings           | 240                  | It lies at one of the five marks, and nobody sees which. Let the line down: one that finds nothing comes up trembling (deeper) or hanging dead (too deep), and that mark is crossed off for everybody. Whoever listens at the edge crosses one off too, and needs no rod. Every 32 seconds it sinks to another mark                                                   |
+| The Stairgoer        | Coral Steps, its pools          | 12                   | An octopus on its way up. Tired in one pool it hauls itself into the next, and is landed in the fourth: run up beside it. Left alone for 90 seconds it slides down one step, never more than one. Cheering keeps it sitting for longer                                                                                                                                |
+| Nobody's Ship        | The open sea, southeast of home | 22                   | A galleon in the fog that is a fish. A hook thrown at the ship goes through the man at the rail, and it dives and comes up farther on. Three bells, and the hull opens: that is its mouth, for 42 seconds. Ringing on keeps it open for longer                                                                                                                        |
+| The Ash Flight       | The shore of Emberjaw Caldera   | 25                   | Rays of ash fly out of the giant and fall hissing along the shore. Each lies there glowing and cools: whoever hooks one has 25 seconds to land it on the usual reel, for a cold one is only ash. One for each player, and the rest for the others                                                                                                                     |
+| The Quarrel          | The open sea, to the east       | 45                   | Two great eels tied into one knot, each sure that the other is in the way. Each has a strength of its own, and both must be tired alike: let one fall behind, and the other feeds it. Scold them and neither says a word for eight seconds, in which every pull counts                                                                                                |
+| Bergback             | West of Frostspire Reach        | 105                  | It lay down one winter and has carried the ice ever since. Pulled at from one side it only goes round; it tires while lines or an anchor hold it from the other as well. An anchor thrown over its back counts as one line there, and comes off each time it rolls, every 26 seconds. Of four lines one has to be on the far side, so a crowd has to share itself out |
 
-- **When:** two rotas, one for the four near home and one for the six of the large places, half a turn after the other (task 5.30). Each has one every 12 minutes, in an order that is shuffled for every round, so one near home comes about every 48 minutes and one far out about every 60. Nobody is told of one advised for more than 15 levels above theirs, unless they are near it. It is the same on every server. The news comes two minutes ahead, from level 3, and says where but never what. The notice board says when the next three come. A setting keeps the news to those near by, or switches it off.
+- **When:** two rotas, one for the four near home and one for the eight of the large places, half a turn after the other (task 5.30). Each has one every 12 minutes, in an order that is shuffled for every round, so one near home comes about every 48 minutes and one far out about every 96. Nobody is told of one advised for more than 15 levels above theirs, unless they are near it. It is the same on every server. The news comes two minutes ahead, from level 3, and says where but never what. The notice board says when the next three come. A setting keeps the news to those near by, or switches it off.
 - **Three come by themselves (proposed, built 2026-12-24).** Old Douse and the Stairgoer are stirred up by fishing: 60 catches at Lanternquay and 80 at Coral Steps, 35 and 45 more for each further player there, and nothing is counted for 25 minutes after a visit. Only those within 130 and 170 m hear of them. Nobody's Ship comes with fog, at most once in 45 minutes, and waits until neither rota has news within 100 seconds. So the whole sea hears of ten great fish an hour as before, and of one more in fog.
 - **The first quests stay undisturbed.** Below level 3 Old Douse and the Stairgoer say nothing, ask nothing and take no press of the button. From level 3 a throw is for them only if the player faces them: beside them everybody fishes as ever. Old Douse keeps to one side of the old quay and leaves its end and other side free. The button goes to the nearer of a lamp and a person, and cheering gives way to people within reach.
+- **Three more come by themselves (proposed, built 2026-12-25, `packages/content/src/loudHunts.ts`).** The Ash Flight comes after the giant of Emberjaw has been sung to three times; the Quarrel out of 70 catches in the open sea, 40 more for each further player there; Bergback when the weather turns to wind. The last two rest for 45 minutes after a visit. A room test has each come by nothing but that.
 - **Finding it:** a mark on the chart, an arrow at the helm, its light and its sound from far off. What it is called stands there only for players who have landed one.
 - **All but the Long Lantern, the House That Left, the Walking Light and the Odd Guest are pulled at together** on the bar of the boss fights, made gentler. Somebody who pulled long enough lands one, whatever they are doing when it ends, and even if their bag has filled up.
 - **Helpers** of those near home get 340 to 380 coins and 380 to 460 XP if it is landed (170 and 220 for Old Douse), and about a third of that if it gets away.
@@ -2596,41 +2637,70 @@ One sharp takes 5.3 minutes, one careless 5.7, five steady and twenty mixed 5.4,
 
 **With stand-in players (`pnpm hunt`, 12 visits each):**
 
-| Hunt                | Alone, sharp / steady / slow | Two slow            | Twenty              | Snapped lines                         |
-| ------------------- | ---------------------------- | ------------------- | ------------------- | ------------------------------------- |
-| The Long Lantern    | all landed, 1.8 min          | 2.1 min             | 1.7 min             | none                                  |
-| Yawnshell           | all landed, 3.6 / 3.7 / 3.9  | 3.5 min             | 2.7 min             | none                                  |
-| The Hum Below       | all landed, 3.6 / 3.8 / 4.2  | 5.2 min, 92% landed | 3.8 min             | none                                  |
-| The Bailiff         | all landed, 2.3 / 2.4 / 2.5  | 2.7 min             | 2.2 min             | none                                  |
-| The House That Left | all landed, 0.8 / 0.8 / 0.9  | 0.8 min             | 0.9 min             | none                                  |
-| Slowburn            | all landed, 2.3 / 2.5 / 2.9  | 2.9 min             | 2.2 min             | none                                  |
-| The Long Drink      | all landed, 2.6 / 2.6 / 3.0  | 3.6 min             | 2.8 min             | none                                  |
-| The Walking Light   | all landed, 1.2              | 1.5 min             | 2.5 min             | none                                  |
-| The Stray Point     | all landed, 1.9 / 1.9 / 2.0  | 2.3 min             | 2.0 min             | 0.0 / 0.2 / 0.7 alone, 0.5 for twenty |
-| The Empty Robes     | all landed, 0.5 / 0.5 / 0.7  | 0.7 min             | 0.6 min, 92% landed | none                                  |
-| Old Douse           | all landed, 1.2 / 1.2 / 1.3  | 1.4 min             | 1.2 min             | none                                  |
-| The Odd Guest       | all landed, 0.4              | 0.4 min             | 0.4 min             | none                                  |
-| The Stairgoer       | all landed, 1.9 / 2.0 / 2.2  | 2.4 min             | 2.0 min             | none                                  |
-| Nobody's Ship       | all landed, 2.1 / 2.2 / 2.3  | 2.3 min             | 1.8 min             | none                                  |
+| Hunt                 | Alone, sharp / steady / slow          | Two slow            | Twenty              | Snapped lines                         |
+| -------------------- | ------------------------------------- | ------------------- | ------------------- | ------------------------------------- |
+| The Long Lantern     | all landed, 1.8 min                   | 2.1 min             | 1.7 min             | none                                  |
+| Yawnshell            | all landed, 3.6 / 3.7 / 3.9           | 3.5 min             | 2.7 min             | none                                  |
+| The Hum Below        | all landed, 3.6 / 3.8 / 4.2           | 5.2 min, 92% landed | 3.8 min             | none                                  |
+| The Bailiff          | all landed, 2.3 / 2.4 / 2.5           | 2.7 min             | 2.2 min             | none                                  |
+| The House That Left  | all landed, 0.8 / 0.8 / 0.9           | 0.8 min             | 0.9 min             | none                                  |
+| Slowburn             | all landed, 2.3 / 2.5 / 2.9           | 2.9 min             | 2.2 min             | none                                  |
+| The Long Drink       | all landed, 2.6 / 2.6 / 3.0           | 3.6 min             | 2.8 min             | none                                  |
+| The Walking Light    | all landed, 1.2                       | 1.5 min             | 2.5 min             | none                                  |
+| The Stray Point      | all landed, 1.9 / 1.9 / 2.0           | 2.3 min             | 2.0 min             | 0.0 / 0.2 / 0.7 alone, 0.5 for twenty |
+| The Empty Robes      | all landed, 0.5 / 0.5 / 0.7           | 0.7 min             | 0.6 min, 92% landed | none                                  |
+| Old Douse            | all landed, 1.2 / 1.2 / 1.3           | 1.4 min             | 1.2 min             | none                                  |
+| The Odd Guest        | all landed, 0.4                       | 0.4 min             | 0.4 min             | none                                  |
+| What Took the Sinker | all landed, 3.3 / 3.4 / 3.5           | 3.6 min             | 2.9 min             | none                                  |
+| The Stairgoer        | all landed, 1.9 / 2.0 / 2.2           | 2.4 min             | 2.0 min             | none                                  |
+| Nobody's Ship        | all landed, 2.1 / 2.2 / 2.3           | 2.3 min             | 1.8 min             | none                                  |
+| The Ash Flight       | 0.5 / 0.6 / 0.6, a slow one lands 58% | 0.7 min, 63% landed | 0.7 min, 92% landed | none                                  |
+| The Quarrel          | all landed, 2.0 / 2.2 / 2.5           | 2.5 min             | 2.3 min             | none                                  |
+| Bergback             | all landed, 2.1                       | 2.1 min             | 2.1 min             | none                                  |
 
-| Hunt                | One sells for, with looks | Minutes of fishing | XP             | Minutes of XP |
-| ------------------- | ------------------------- | ------------------ | -------------- | ------------- |
-| The Long Lantern    | 499                       | 15                 | 432 or 648     | 10            |
-| Yawnshell           | 923                       | 12                 | 840            | 9             |
-| The Hum Below       | 877                       | 14                 | 1,020          | 16            |
-| The Bailiff         | 1,528                     | 12                 | 1,380          | 12            |
-| The House That Left | 2,402                     | 12                 | 1,410 or 2,115 | 13            |
-| Slowburn            | 3,808                     | 11                 | 2,520          | 12            |
-| The Long Drink      | 5,818                     | 12                 | 3,360          | 11            |
-| The Walking Light   | 5,022                     | 10                 | 2,940 or 4,410 | 12            |
-| The Stray Point     | 9,939                     | 14                 | 4,800          | 12            |
-| The Empty Robes     | 11,872                    | 12                 | 5,100 or 7,650 | 12            |
-| Old Douse           | 405                       | 12                 | 480            | 9             |
-| The Odd Guest       | 524                       | 11                 | 390 or 585     | 7             |
-| The Stairgoer       | 933                       | 12                 | 840            | 9             |
-| Nobody's Ship       | 873                       | 14                 | 1,050          | 16            |
+| Hunt                 | One sells for, with looks | Minutes of fishing | XP             | Minutes of XP |
+| -------------------- | ------------------------- | ------------------ | -------------- | ------------- |
+| The Long Lantern     | 499                       | 15                 | 432 or 648     | 10            |
+| Yawnshell            | 923                       | 12                 | 840            | 9             |
+| The Hum Below        | 877                       | 14                 | 1,020          | 16            |
+| The Bailiff          | 1,528                     | 12                 | 1,380          | 12            |
+| The House That Left  | 2,402                     | 12                 | 1,410 or 2,115 | 13            |
+| Slowburn             | 3,808                     | 11                 | 2,520          | 12            |
+| The Long Drink       | 5,818                     | 12                 | 3,360          | 11            |
+| The Walking Light    | 5,022                     | 10                 | 2,940 or 4,410 | 12            |
+| The Stray Point      | 9,939                     | 14                 | 4,800          | 12            |
+| The Empty Robes      | 11,872                    | 12                 | 5,100 or 7,650 | 12            |
+| Old Douse            | 405                       | 12                 | 480            | 9             |
+| The Odd Guest        | 524                       | 11                 | 390 or 585     | 7             |
+| What Took the Sinker | 14,752                    | 11                 | 6,300          | 10            |
+| The Stairgoer        | 933                       | 12                 | 840            | 9             |
+| Nobody's Ship        | 873                       | 14                 | 1,050          | 16            |
+| The Ash Flight       | 3,179                     | 10                 | 1,230 or 1,845 | 7             |
+| The Quarrel          | 2,757                     | 14                 | 1,980          | 14            |
+| Bergback             | 6,449                     | 13                 | 3,360          | 11            |
 
 The minutes of coins are against the target for the area; Lashings is measured by that of the far isles, and Swelter by that of Frostspire Reach. Stand-ins never look away, so the times are the least one needs. For the Hum Below and Nobody's Ship they are against what the Lamplighter Rod really makes at sea (3,713 coins an hour in `pnpm pacing open-sea`), because the sea's target is lower than any rod brings there.
+
+### The Unquiet Night
+
+**Proposed, built 2026-12-25** (`packages/content/src/unquietNight.ts`, the room's `Night.ts`): the gauntlet. On the highest of the Coral Steps lies a pillow of stone. Whoever lies down on it dreams of the great fish they have met, one after another, out of one round pool.
+
+- **For whom:** from level 40, with five different great fish or bosses landed. One to four in one dream: whoever lies down within 15 seconds comes along. Five dreams at once, so twenty players; the rest are asked to come back.
+- **What comes:** every great fish that all pull at together, in a short form with its own rule, 45 to 70 seconds each. Two watches of five, chosen for the week and the same for everybody, the easier ones first. Adding such a hunt means a line in `DREAMT`, or a reason in `UNDREAMT`: a test asks for one.
+- **Three flames each.** One that gets away takes a flame from everybody and comes again. One that is landed takes a flame from whoever did nothing for it. Without a flame one wakes up. The window is the way out at any time, and what one has slept through stays.
+- **What it pays:** each watch once a week, by level: 1,100 coins and 800 XP at the least, 3,000 and 1,900 at level 95, 8,000 and 4,200 from level 235. That is what the six minutes of a watch bring by fishing. The fish of a dream are not kept, bring no landing and count for no job.
+- **To be seen by:** the Long cap for the first watch and the Longer cap for the second, with the title Slept Through It and a pillow for one's rooms.
+- Any rod will do. Outside, everything goes on: a dream is no hunt of the sea's, and stops none.
+
+| A watch of five            | Alone, sharp / steady / slow | Two | Four |
+| -------------------------- | ---------------------------- | --- | ---- |
+| Minutes (`hunt.mjs night`) | 4.9 / 5.0 / 5.4              | 5.4 | 5.1  |
+
+**Other than in `docs/research/m5-hunts.md`:** it was to pay no coins and no XP. The four bosses, the hunts where everybody lands their own, the board of times, guild points and plaques are left out.
+
+### Stray weathers
+
+**Proposed, built 2026-12-25** (`packages/content/src/strays.ts`): a rain, a fog, a snow and one lost gust, forty metres across, wander over the open sea by the clock, 0.7 metres a second, the same on every server and always on the chart. Under one the fish bite as in its real weather or, in the snow, as in winter, and two bite that do so nowhere else: eight fish. They bring no luck, so the cap of 2 times is not touched.
 
 ## 9. The aquarium
 

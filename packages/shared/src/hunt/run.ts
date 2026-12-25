@@ -39,6 +39,8 @@ export type HuntPart =
   | 'helped'
   /** They pulled or helped, and it got away. */
   | 'gone'
+  /** It was too late for the fish it was, and is theirs as another. */
+  | 'cooled'
   | 'none';
 
 export type HuntEvent =
@@ -77,6 +79,11 @@ export interface HuntRunOptions {
   late?: number;
   /** Which of its visits this is, for one that comes to another place each time. */
   turn?: number;
+  /**
+   * The number its turns at the line are counted from. No two great fish of a room may share a
+   * turn: a page tells by it that a new one has begun, and would think itself minutes into it.
+   */
+  firstPull?: number;
 }
 
 /** Somebody who has pulled nothing for this long is not counted for its strength. */
@@ -124,6 +131,7 @@ export class HuntRun {
     kg,
     late = 0,
     turn = 0,
+    firstPull = 0,
   }: HuntRunOptions) {
     this.kg = kg;
     this.hunt = hunt;
@@ -137,7 +145,7 @@ export class HuntRun {
     this.endsAt = now + Math.max(0, hunt.stays - late);
     this.going = { along: hunt.way.speed * late, speed: hunt.way.speed, since: now };
     if (secret.pull) {
-      this.pull = new Pull({ rules: rules.line, how: secret.pull, moves, seed });
+      this.pull = new Pull({ rules: rules.line, how: secret.pull, moves, seed, first: firstPull });
     }
     this.thing = makeThing(this, Math.max(1, players));
     this.thing.begin(now);
@@ -235,6 +243,7 @@ export class HuntRun {
 
   /** Whether a player's rod can hold it at all. */
   holds({ strength, heatproof }: Pick<HuntRod, 'strength' | 'heatproof'>): boolean {
+    if (this.hunt.dreamt) return true;
     return strength >= this.kg && (!this.hunt.heat || heatproof === true);
   }
 
@@ -245,8 +254,8 @@ export class HuntRun {
 
   // -------------------------------------------------------------- what they do
 
-  /** Throws a player's line at it. Any that reaches it while it can be held takes hold at once. */
-  cast(id: string, now: number): boolean {
+  /** Throws a player's line at it, or lets it down by this share of what there is. Any that reaches it while it can be held takes hold at once. */
+  cast(id: string, now: number, out?: number): boolean {
     const part = this.parts.get(id);
     this.refusal = undefined;
     if (!part?.ready || this.isOver || !this.pull || !this.holds(part.rod)) return false;
@@ -257,7 +266,11 @@ export class HuntRun {
       this.refusal = this.thing.touched(now);
       return false;
     }
-    return this.pull.cast(id, part.rod, now);
+    if (this.pull.has(id)) return false;
+    this.refusal = this.thing.misses(out);
+    if (this.refusal !== undefined || !this.pull.cast(id, part.rod, now)) return false;
+    this.thing.hooked(part, now);
+    return true;
   }
 
   press(id: string, turn: number, step: number, held: boolean): void {
@@ -336,7 +349,7 @@ export class HuntRun {
         part.pulled += seconds;
         part.pulledAt = now;
       }
-      this.strength = Math.max(0, this.strength - each * seconds);
+      this.strength = this.thing.drain(id, each * seconds);
       return this.strength > 0;
     });
     for (const one of said) {

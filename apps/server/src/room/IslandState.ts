@@ -167,6 +167,8 @@ export const IslandState = schema(
     season: t.string<Season>().default('spring'),
     /** Seconds the Dawdler is into its round, written now and then; pages walk it on between. */
     dawdler: t.float32().default(0),
+    /** The real time in whole seconds, by which the stray weathers go, written now and then; pages count on between. */
+    strays: t.uint32().default(0),
     /** Which stay at a berth Raftmarket is on, and seconds until it casts off, written now and then. */
     raft: t.uint32().default(0),
     raftLeft: t.uint16().default(0),
@@ -182,6 +184,7 @@ export const IslandState = schema(
     ray: t.ref(BossState),
     /** And Clamorne, in the Nave of the Sunken Choir. */
     crab: t.ref(BossState),
+    still: t.ref(BossState),
     /** The great fish about now, or on their way. A new one always has a new id. */
     hunts: t.map(HuntState),
   },

@@ -10,7 +10,10 @@ import type { AreaId, Habitat } from './types.ts';
 /** The page of the book that travellers are on. */
 export const TRAVEL_PAGE: AreaId = 'wayfarers';
 /** Its one water, which is nowhere: a traveller bites in the waters of its round. */
-export const TRAVEL_WATERS: readonly Habitat[] = [{ id: 'on-the-way', name: 'On the Way' }];
+export const TRAVEL_WATERS: readonly Habitat[] = [
+  { id: 'on-the-way', name: 'On the Way' },
+  { id: 'under-a-stray', name: 'Under a stray weather' },
+];
 
 export interface Stop {
   area: AreaId;

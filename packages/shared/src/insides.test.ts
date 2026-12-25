@@ -3,6 +3,7 @@ import {
   HIDDEN_PLACES,
   INSIDE_ROOMS,
   INSIDES,
+  NIGHT,
   RAIN_IDS,
   SEA_MAP,
   TOWNSFOLK,
@@ -55,6 +56,7 @@ const everything: Done = {
 };
 /** The drowned city lies, and the ledges below Soundings, in a place of its own between the sea and all other rooms. */
 const isCity = (id: string) => id.startsWith('choir-') || id.startsWith('deep-');
+const isNight = (id: string) => NIGHT.rooms.includes(id);
 /** The nearest that two outlines come to each other. */
 const gapOf = (one: (typeof INSIDE_ROOMS)[number], other: (typeof INSIDE_ROOMS)[number]) => {
   const line = ({ room, sea: at }: typeof one) =>
@@ -98,7 +100,15 @@ describe('the rooms of every inside', () => {
   for (const { room, sea: place } of INSIDE_ROOMS) {
     describe(room.id, () => {
       const here = doors.filter((one) => one.room === room.id);
-      const stands = doors.filter((one) => one.to.room === room.id).map(({ to }) => to);
+      // Nobody walks into a night: they fall asleep, and lie on its bank.
+      const lain = NIGHT.lies.angles.map((angle) => ({
+        room: room.id,
+        x: place.x + Math.sin(angle) * NIGHT.lies.out,
+        z: place.z + Math.cos(angle) * NIGHT.lies.out,
+      }));
+      const stands = isNight(room.id)
+        ? lain
+        : doors.filter((one) => one.to.room === room.id).map(({ to }) => to);
 
       it('has somewhere to stand by each of its doors, and a way from any to any other', () => {
         expect(stands.length).toBeGreaterThan(0);

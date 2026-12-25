@@ -1,5 +1,7 @@
+import { GODSDEEP } from './godsdeep.ts';
 import type { Hunt } from './huntTypes.ts';
 import { BELOW_AT } from './places/choir/at.ts';
+import { SOUNDINGS_AT } from './places/godsdeep/at.ts';
 import { inSea, QUAY } from './places/lashings/at.ts';
 import { onCrown } from './places/stormcrown/at.ts';
 import type { Corner } from './types.ts';
@@ -379,6 +381,48 @@ export const EMPTY_ROBES: Hunt = {
   pays: { helped: { coins: 3900, xp: 1900 }, gone: { coins: 1300, xp: 640 } },
 };
 
+export const SINKER_TAKER: Hunt = {
+  id: 'sinker-taker',
+  name: 'What Took the Sinker',
+  area: 'godsdeep',
+  level: 240,
+  fish: 'whichsinker',
+  begins: { by: 'clock', far: true },
+  // Straight down, and no way anywhere else.
+  way: { corners: [[SOUNDINGS_AT.x, SOUNDINGS_AT.z + 1]], speed: 0 },
+  lies: 0.24,
+  stays: 420,
+  form: 'together',
+  thing: {
+    kind: 'depths',
+    marks: GODSDEEP.line.marks.map(({ name, metres }) => ({ name, metres })),
+    runs: 0.5,
+    lies: 32,
+    sinks: 5,
+    near: 4,
+  },
+  body: [[0, 0, 5]],
+  reach: 1,
+  within: 5.6,
+  faced: true,
+  words: {
+    where: 'The hole in Soundings',
+    news: 'Every bell on the ropes of Soundings is ringing by itself, from the bottom up.',
+    unknown: 'A weight, going down',
+    near: 'It lies at one of the five marks, and soon at another. Let your line down to it, and mind if it trembles!',
+    weak: 'Your rod would never hold that. Listen at the edge instead: it rules a mark out for everybody, and is paid.',
+    work: 'Listen',
+    gone: 'The last bell has stopped. Whatever it was has gone down, with what it took.',
+    landed: 'It came up very slowly and gave a cough. The clerk has written the sinker in again.',
+    book: [
+      'It swallowed the sinker from his line, so long ago that it has forgotten how to float.',
+      'It goes down because it is heavy, and comes up because it is sorry. Then it is heavy again.',
+      'The clerk asks for the sinker back every time, and every time it says: which sinker?',
+    ],
+  },
+  pays: { helped: { coins: 4700, xp: 2400 }, gone: { coins: 1570, xp: 800 } },
+};
+
 export const FAR_HUNTS: readonly Hunt[] = [
   BAILIFF,
   HOUSE_THAT_LEFT,
@@ -387,4 +431,5 @@ export const FAR_HUNTS: readonly Hunt[] = [
   WALKING_LIGHT,
   STRAY_POINT,
   EMPTY_ROBES,
+  SINKER_TAKER,
 ];

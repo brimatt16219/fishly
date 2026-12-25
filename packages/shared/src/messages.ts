@@ -167,6 +167,7 @@ export const ROOM = {
   ray: 'ray',
   /** And for Clamorne. */
   crab: 'crab',
+  still: 'still',
   /** Browser to room: a HuntRequest. Room to browser: a HuntMessage. */
   hunt: 'hunt',
   /** Browser to room: a BagRequest. Room to browser: a BagMessage. */
@@ -195,6 +196,8 @@ export const ROOM = {
   post: 'post',
   /** Browser to room: a TownRequest. Room to browser: a TownMessage. For the inns of the large towns. */
   town: 'town',
+  /** Browser to room: a NightRequest. Room to browser: a NightMessage. For the Unquiet Night. */
+  night: 'night',
   /** Browser to room: a BenchRequest. Room to browser: a BenchMessage. */
   bench: 'bench',
   /** Browser to room: a TrapRequest. Room to browser: a TrapMessage. */
@@ -263,6 +266,10 @@ export const ROOM = {
   /** The round of the crown of Stormcrown, by boat. */
   ring: 'ring',
   bells: 'bells',
+  /** The same of the round of Soundings. */
+  rope: 'rope',
+  /** Browser to room: a LedgeRequest, below the Godsdeep. Room to browser: a LedgeMessage (`ledges.ts`). */
+  ledges: 'ledges',
   /** The copper forks round the Stormcrown Isles, and the great jar. */
   jar: 'jar',
   /** Browser to room: a TempleRequest, in one of the rooms of the temple of Swelter. Room to browser: a TempleMessage. */
@@ -316,6 +323,8 @@ export interface ClockChange extends TowChoice, PlaceChoice {
   ray?: number | 'call' | 'rise' | 'break' | 'sleep';
   /** And for Clamorne in the Nave of the Sunken Choir. */
   crab?: number | 'call' | 'rise' | 'break' | 'sleep';
+  /** And the same for the One Still on the Line. */
+  still?: number | 'call' | 'rise' | 'break' | 'sleep';
   /** Lends this player a boat out at sea, at its helm, or puts them aboard somebody else's by their name. */
   afloat?: { boat?: string; x: number; z: number; facing?: number } | { with: string };
   /** Stands this player at a spot, on their feet. */
@@ -376,6 +385,8 @@ export interface ClockChange extends TowChoice, PlaceChoice {
     fish?: string;
     coat?: string;
     shiny?: boolean;
+    /** Great fish they have landed once, by their hunts, without what those pay, or watches of the Unquiet Night this week. */
+    greats?: string[];
   };
 }
 

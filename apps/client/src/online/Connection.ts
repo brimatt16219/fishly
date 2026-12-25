@@ -71,6 +71,8 @@ import {
   type JobRequest,
   type LampMessage,
   type LampRequest,
+  type LedgeMessage,
+  type LedgeRequest,
   type LineSight,
   type LookAnswer,
   type MarketMessage,
@@ -80,6 +82,8 @@ import {
   type Move,
   type NetMessage,
   type NetRequest,
+  type NightMessage,
+  type NightRequest,
   type NoteMessage,
   type PassersMessage,
   type PeopleMessage,
@@ -277,6 +281,8 @@ export interface IslandView {
   seasonMinutes: number;
   /** Seconds the Dawdler is into its round. Written every few seconds. */
   dawdler: number;
+  /** The real time in whole seconds, by which the stray weathers wander. */
+  strays: number;
   /** Which stay at a berth Raftmarket is on, and the seconds left of it. Written every few seconds. */
   raft: number;
   raftLeft: number;
@@ -288,6 +294,7 @@ export interface IslandView {
   hart: BossView;
   ray: BossView;
   crab: BossView;
+  still: BossView;
   /** The great fish about now, or on their way. A new one has a new id. */
   hunts: Map<string, HuntView>;
 }
@@ -380,6 +387,7 @@ export interface RoomEvents {
   hart(message: BossMessage): void;
   ray(message: BossMessage): void;
   crab(message: BossMessage): void;
+  still(message: BossMessage): void;
   /** The hunts: what a great fish does on the player's bar, which one is near, and what a visit brought. */
   hunt(message: HuntMessage): void;
   bench(message: BenchMessage): void;
@@ -389,6 +397,7 @@ export interface RoomEvents {
   post(message: PostMessage): void;
   round(message: RoundMessage): void;
   town(message: TownMessage): void;
+  night(message: NightMessage): void;
   /** The spirit bell was rung, or what the room made of the player's asking. */
   bell(message: BellMessage): void;
   /** Something on one of the small places: the shadows of the flats, or the way in and out of the hold. */
@@ -411,6 +420,10 @@ export interface RoomEvents {
   ring(message: CourseMessage): void;
   /** And that of the bells of the Sunken Choir. */
   bells(message: CourseMessage): void;
+  /** And that of Soundings, with a rope. */
+  rope(message: CourseMessage): void;
+  /** The Draught and the Dormitory below the Godsdeep. */
+  ledges(message: LedgeMessage): void;
   /** The copper forks and the great jar of Lee Harbour. */
   jar(message: JarMessage): void;
   temple(message: TempleMessage): void;
@@ -553,7 +566,7 @@ export class Connection implements FishingLink {
   }
 
   /** Throws a line at a great boss, or says when the reel input changed. */
-  askBoss(request: BossRequest, which: 'boss' | 'hart' | 'ray' | 'crab' = 'boss'): void {
+  askBoss(request: BossRequest, which: 'boss' | 'hart' | 'ray' | 'crab' | 'still' = 'boss'): void {
     if (this.available) this.room?.send(ROOM[which], request);
   }
 
@@ -598,6 +611,11 @@ export class Connection implements FishingLink {
   /** Puts a hand on something in the temple of Swelter. */
   askTemple(request: TempleRequest): void {
     if (this.available) this.room?.send(ROOM.temple, request);
+  }
+
+  /** Lifts the loose corner in the Draught, or lays it down. */
+  askLedges(request: LedgeRequest): void {
+    if (this.available) this.room?.send(ROOM.ledges, request);
   }
 
   askEmber(request: EmberRequest): void {
@@ -723,6 +741,11 @@ export class Connection implements FishingLink {
   /** About a bed in one of the inns. */
   askTown(request: TownRequest): void {
     if (this.available) this.room?.send(ROOM.town, request);
+  }
+
+  /** Lies down on the pillow at the top of Coral Steps. */
+  askNight(request: NightRequest): void {
+    if (this.available) this.room?.send(ROOM.night, request);
   }
 
   askWeek(request: WeekRequest): void {
@@ -911,6 +934,7 @@ export class Connection implements FishingLink {
     on(ROOM.hart, (message: BossMessage) => this.events.hart(message));
     on(ROOM.ray, (message: BossMessage) => this.events.ray(message));
     on(ROOM.crab, (message: BossMessage) => this.events.crab(message));
+    on(ROOM.still, (message: BossMessage) => this.events.still(message));
     on(ROOM.hunt, (message: HuntMessage) => this.events.hunt(message));
     on(ROOM.bell, (message: BellMessage) => this.events.bell(message));
     on(ROOM.isle, (message: IsleMessage) => this.events.isle(message));
@@ -924,6 +948,8 @@ export class Connection implements FishingLink {
     on(ROOM.choir, (message: ChoirMessage) => this.events.choir(message));
     on(ROOM.ring, (message: CourseMessage) => this.events.ring(message));
     on(ROOM.bells, (message: CourseMessage) => this.events.bells(message));
+    on(ROOM.rope, (message: CourseMessage) => this.events.rope(message));
+    on(ROOM.ledges, (message: LedgeMessage) => this.events.ledges(message));
     on(ROOM.jar, (message: JarMessage) => this.events.jar(message));
     on(ROOM.pour, (message: PourMessage) => this.events.pour(message));
     on(ROOM.temple, (message: TempleMessage) => this.events.temple(message));
@@ -939,6 +965,7 @@ export class Connection implements FishingLink {
     on(ROOM.post, (message: PostMessage) => this.events.post(message));
     on(ROOM.round, (message: RoundMessage) => this.events.round(message));
     on(ROOM.town, (message: TownMessage) => this.events.town(message));
+    on(ROOM.night, (message: NightMessage) => this.events.night(message));
     on(ROOM.quest, (message: QuestMessage) => this.events.quest(message));
     on(ROOM.chart, (message: ChartMessage) => this.events.chart(message));
     on(ROOM.boat, (message: BoatMessage) => this.events.boat(message));

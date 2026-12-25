@@ -53,3 +53,33 @@ export interface DeepRules {
     wait: number;
   };
 }
+
+/** What the later rooms below do: the Draught, and the Dormitory (`godsdeepRooms.ts`). */
+export interface LedgeRules {
+  draught: {
+    room: string;
+    habitat: string;
+    /** The quest that tucks it in, and the step from which it lies still. */
+    calm: { quest: string; step: number };
+    /** The loose corner on the sea's map, that lets the draught in again. */
+    corner: { x: number; z: number; reach: number };
+    /** While it blows: what is left of the wait, the luck, and how much of the catch is gone at the start. */
+    wait: number;
+    luck: number;
+    longer: number;
+  };
+  row: {
+    room: string;
+    /** The middle of the room on the sea's map. */
+    x: number;
+    /** How long they snore, and how long they do not, in seconds. */
+    snores: number;
+    hushes: number;
+    /** For so long into the hush nobody is heard, and after it only whoever goes farther than this, in metres. */
+    grace: number;
+    slack: number;
+    /** So far from the middle, toward either door, nobody listens any more. */
+    ends: number;
+    back: { x: number; z: number; facing: number };
+  };
+}

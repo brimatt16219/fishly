@@ -41,7 +41,11 @@ const MARKS: Readonly<Record<string, readonly string[]>> = {
   climbs: ['.....##', '.....##', '...####', '...####', '.######', '.######', '#######', '#######'],
   guest: ['..###..', '..###..', '..###..', '#######', '.#####.', '##.#.##', '#######', '.#####.'],
   lure: ['...#...', '..##...', '..####.', '..#####', '...#...', '#######', '.#####.', '..###..'],
+  depths: ['...#...', '..#.#..', '...#...', '..###..', '.#####.', '#######', '#######', '.#####.'],
   robes: ['..###..', '.#####.', '.#...#.', '.#...#.', '.#####.', '..###..', '.#####.', '#######'],
+  flight: ['...#...', '..###..', '.#####.', '#######', '#.###.#', '...#...', '...#...', '....#..'],
+  quarrel: ['##...##', '###.###', '##...##', '.#...#.', '.##.##.', '..###..', '.##.##.', '##...##'],
+  sides: ['...#...', '..###..', '..####.', '.#####.', '#######', '.......', '#######', '.#####.'],
   ropes: ['.#####.', '#######', '#.#.#.#', '#######', '##.#.##', '###.###', '#######', '.#...#.'],
 };
 const markOf = (kind: string): readonly string[] => MARKS[kind] ?? MARKS.yawn ?? [];
@@ -59,9 +63,10 @@ export function drawHuntStrength(
     won: number;
     of: number;
     open: boolean;
+    both?: readonly number[] | undefined;
   },
 ): Sprite {
-  const { kind, strength, tired, won, of, open } = picture;
+  const { kind, strength, tired, won, of, open, both } = picture;
   const tall = 12;
   const sprite = blank(width, tall + (of > 1 ? 7 : 0));
   const mark = markOf(kind);
@@ -74,9 +79,20 @@ export function drawHuntStrength(
   fill(sprite, left + 2, 2, bar - 4, tall - 4, NAVY);
   const room = bar - 4;
   const share = (value: number): number => Math.round(Math.min(1, Math.max(0, value)) * room);
-  fill(sprite, left + 2, 2, share(tired), tall - 4, ORANGE);
-  fill(sprite, left + 2, 2, share(strength), tall - 4, open ? BLUE : MUTED);
-  fill(sprite, left + 2, 2, share(strength), 1, CREAM);
+  if (both) {
+    // One over the other: which of them is behind is seen at a glance.
+    both.slice(0, 2).forEach((hundredths, i) => {
+      const long = share(hundredths / 100);
+      const colour = i === 0 ? ORANGE : BLUE;
+      fill(sprite, left + 2, 2 + i * 5, long, 3, open ? colour : MUTED);
+      fill(sprite, left + 2, 2 + i * 5, long, 1, CREAM);
+    });
+    fill(sprite, left + 1, 5, bar - 2, 2, CREAM);
+  } else {
+    fill(sprite, left + 2, 2, share(tired), tall - 4, ORANGE);
+    fill(sprite, left + 2, 2, share(strength), tall - 4, open ? BLUE : MUTED);
+    fill(sprite, left + 2, 2, share(strength), 1, CREAM);
+  }
   for (let i = 0; of > 1 && i < of; i++) {
     const colour = i < won ? GOLD : MUTED;
     overlay(sprite, stamp(blank(5, 5), BELL, colour), left + 2 + i * 8, tall + 2);
@@ -90,6 +106,8 @@ export interface HuntSight {
   /** What is left of it, if it is one that all pull at. */
   strength: number | undefined;
   tired: number;
+  /** What is left of each of two that have a strength of their own, in hundredths. */
+  both?: readonly number[] | undefined;
   won: number;
   of: number;
   /** Lines hold now. */
@@ -182,6 +200,7 @@ export class HuntHud {
       won,
       of,
       open,
+      ...(sight.both ?? []),
     ];
     this.strength.hidden = strength === undefined;
     if (strength !== undefined) {

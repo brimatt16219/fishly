@@ -8,6 +8,7 @@ import { FROST_INSIDES } from './frostInsides.ts';
 import { GODSDEEP_INSIDES, LEDGES } from './godsdeepInsides.ts';
 import { LARDER_INSIDE } from './larderInside.ts';
 import { LASH_INSIDES } from './lashInsides.ts';
+import { NIGHT_INSIDES } from './nightInsides.ts';
 import { QUAY_INSIDES } from './quayInsides.ts';
 import { INN_INSIDES } from './spareBlanket.ts';
 import { STORM_INSIDES } from './stormInsides.ts';
@@ -35,6 +36,7 @@ export const INSIDES: readonly Inside[] = [
   LARDER_INSIDE,
   ...CHOIR_INSIDES,
   ...GODSDEEP_INSIDES,
+  ...NIGHT_INSIDES,
 ];
 
 /** The first row of rooms lies here, past the sea and everything else that is off the chart. */

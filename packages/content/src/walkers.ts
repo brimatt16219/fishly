@@ -2,6 +2,7 @@ import { CHOIR_FOLLOWERS, CHOIR_WALKERS } from './choirWalkers.ts';
 import { CORAL_FOLLOWERS, CORAL_WALKERS } from './coralWalkers.ts';
 import { FEN_FOLLOWERS, FEN_WALKERS } from './fenWalkers.ts';
 import { FROST_WALKERS } from './frostWalkers.ts';
+import { GODSDEEP_WALKERS } from './godsdeepWalkers.ts';
 import { JAW_FOLLOWERS, JAW_WALKERS } from './jawWalkers.ts';
 import { LOOKS } from './looks.ts';
 import { DECK, LAWN } from './maps/rows.ts';
@@ -414,6 +415,7 @@ export const WALKERS: readonly Walker[] = [
   ...FROST_WALKERS,
   ...STORM_WALKERS,
   ...CHOIR_WALKERS,
+  ...GODSDEEP_WALKERS,
 ];
 
 export const FOLLOWERS: readonly Follower[] = [

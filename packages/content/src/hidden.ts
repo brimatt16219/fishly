@@ -8,6 +8,7 @@ import { CLAMORNE_TITLES } from './clamorneGear.ts';
 import { FAR_TOWN_TITLES } from './farTownErrands.ts';
 import { FROST_TITLES } from './frostGear.ts';
 import { FROST_HIDDEN, FROST_PLACE_TITLES } from './frostQuests.ts';
+import { GODSDEEP_ERRAND_TITLES } from './godsdeepErrands.ts';
 import { GODSDEEP_HIDDEN } from './godsdeepFolk.ts';
 import { GODSDEEP_TITLES } from './godsdeepTale.ts';
 import { HUNT_TITLES } from './huntGear.ts';
@@ -34,6 +35,7 @@ import { SEVEN_HIDDEN } from './places/sevenFolk.ts';
 import { SLAGWATER_HIDDEN } from './places/slagwaterFolk.ts';
 import { TOAD_HIDDEN } from './places/toadFolk.ts';
 import { SEA } from './sea.ts';
+import { STILL_TITLES } from './stillOnLineGear.ts';
 import { STORM_WITHIN_HIDDEN } from './stormErrands.ts';
 import { STORM_HIDDEN } from './stormFolk.ts';
 import { STORM_TITLES } from './stormTale.ts';
@@ -202,11 +204,13 @@ export const TITLES: readonly Title[] = [
   ...ORROWEN_TITLES,
   ...WEATHERBACK_TITLES,
   ...CLAMORNE_TITLES,
+  ...STILL_TITLES,
   ...FROST_PLACE_TITLES,
   ...STORM_TITLES,
   ...CHOIR_TITLES,
   ...CHOIR_ERRAND_TITLES,
   ...GODSDEEP_TITLES,
+  ...GODSDEEP_ERRAND_TITLES,
   ...SWELTER_TITLES,
   ...LASHINGS_TITLES,
   ...LASH_TITLES,

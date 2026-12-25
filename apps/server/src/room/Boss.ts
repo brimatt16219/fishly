@@ -213,11 +213,16 @@ export class Boss {
 
   /** Why a player may not fish as usual, if they may not. */
   holds(x: number, z: number): string | undefined {
-    // In the Nave the other half is left to whoever fishes there, and all of it until it has come.
-    if (this.boss.ground === 'nave') {
+    // Beside some of them others go on fishing, and everywhere there until it has come.
+    if (this.isBeside) {
       return this.fightsAt(x, z, 'foot') ? this.holdsWords : undefined;
     }
     return this.awake && isOnGround(this.boss, { x, z }) ? this.holdsWords : undefined;
+  }
+
+  /** Whether whoever takes no part in it goes on fishing beside it: in the Nave, and at the Bedside. */
+  private get isBeside(): boolean {
+    return this.boss.ground === 'nave' || this.boss.ground === 'bed';
   }
 
   /** What it does to the water of its hall, if it is one that does. */
@@ -235,7 +240,7 @@ export class Boss {
   fightsAt(x: number, z: number, stands: 'foot' | 'boat'): boolean {
     const { fight } = this;
     if (!fight || fight.isOver) return false;
-    if (this.boss.ground === 'nave') return stands === 'foot' && fight.claims({ x, z });
+    if (this.isBeside) return stands === 'foot' && fight.claims({ x, z });
     return takesPart(this.boss, { x, z }, stands);
   }
 
@@ -255,7 +260,7 @@ export class Boss {
     const request = readBossRequest(raw);
     if (!request) return;
     const { fight } = this;
-    if (request.type === 'cast') fight?.cast(id, now);
+    if (request.type === 'cast') fight?.cast(id, now, request.out);
     else if (request.type === 'press') {
       fight?.press(id, request.turn, request.step, request.held);
     } else if (request.type === 'saw') fight?.saw(id, request.facing, now);
@@ -288,7 +293,7 @@ export class Boss {
     this.emptySince = undefined;
     this.enter('called', now);
     this.write(now);
-    if (this.boss.ground === 'nave') return;
+    if (this.isBeside) return;
     for (const { id, x, z } of this.host.players()) {
       if (isOnGround(this.boss, { x, z })) this.host.bringIn(id);
     }
@@ -346,7 +351,7 @@ export class Boss {
     this.watching.clear();
     this.enter('entrance', now);
     this.host.rises?.();
-    if (this.boss.ground !== 'nave') return;
+    if (!this.isBeside) return;
     for (const { id, x, z } of players) if (this.fight.claims({ x, z })) this.host.bringIn(id);
   }
 

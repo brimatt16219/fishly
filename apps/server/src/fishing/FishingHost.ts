@@ -148,6 +148,10 @@ export interface GreatWater {
   baseXp: number;
   /** What somebody is told whose rod is too weak for it. */
   weak: string;
+  /** Whoever fights it for longer than so many seconds has this fish instead (`things/flight.ts`). */
+  late?: { seconds: number; fishId: string };
+  /** That has happened: it is theirs, and no landing. */
+  cooled?: true;
 }
 
 /**
@@ -815,7 +819,41 @@ export class FishingHost {
       this.lose(true);
       return;
     }
+    this.cool(result.steps / setup.stepsPerSecond);
     this.land(result.clean, false, result.frosted === true, result.hearts);
+  }
+
+  /** What was on the hook is another fish by now, if it took this long. */
+  private cool(seconds: number): void {
+    const { hooked } = this;
+    const { content } = this.options;
+    const great = hooked?.water.hunt;
+    if (!hooked || !great?.late || seconds <= great.late.seconds) return;
+    const species = content.fish.find(({ id }) => id === great.late?.fishId);
+    const rarity = content.rarities.find(({ id }) => id === species?.rarity);
+    if (!species || !rarity) throw new Error(`There is no fish ${great.late.fishId}`);
+    const { grams, size } = rollWeight(
+      species,
+      content.rules,
+      stream(hooked.seed, 'cooled size')(),
+      stream(hooked.seed, 'cooled weight')(),
+    );
+    const xp = (clean: boolean): number =>
+      catchXp(great.baseXp, rarity.xp, clean, content.rules, hooked.gear.xp);
+    this.hooked = {
+      ...hooked,
+      water: { ...hooked.water, hunt: { ...great, cooled: true } },
+      fish: {
+        ...hooked.fish,
+        fishId: species.id,
+        rarity: species.rarity,
+        grams,
+        size,
+        value: saleValue(species.pricePerKg, grams, content.rules),
+        xp: xp(false),
+        cleanXp: xp(true),
+      },
+    };
   }
 
   /** The hooked fish is the player's: counts it, saves it, and tells everyone. */
@@ -912,7 +950,9 @@ export class FishingHost {
       how: { shoal: water.shoal === true, baited: worn.bait !== undefined },
       drops,
       ...(owed && { owedBy: owed.boss }),
-      ...(hunt && { hunt: { id: hunt.id, visit: hunt.visit } }),
+      ...(hunt && {
+        hunt: { id: hunt.id, visit: hunt.visit, ...(hunt.cooled && { cooled: true as const }) },
+      }),
     });
     const standing = this.standing();
     send(

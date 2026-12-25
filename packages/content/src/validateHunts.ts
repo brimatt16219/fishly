@@ -10,7 +10,7 @@ const LONGEST_NEWS = 110;
 const LONGEST_NOTE = 130;
 const LONGEST_LABEL = 14;
 /** The rules for the form `each`: everybody hooks one of their own, on the usual reel. */
-const FOR_EACH = ['lanterns', 'windows', 'candle', 'guest', 'robes'];
+const FOR_EACH = ['lanterns', 'windows', 'candle', 'guest', 'robes', 'flight'];
 /** What no news, page or title calls anything: there is always more to come. */
 const NOT_SAID = /final|last boss|the end\b/i;
 
@@ -23,6 +23,8 @@ export function checkHunts(content: Content, problems: string[]): void {
   list.range('clock.notice', notice, 30, minutes * 30);
   list.whole('most', rules.most, 1, 4);
   const waters = areas.find(({ id }) => id === GREAT_AREA)?.habitats ?? [];
+  // What a fish turns into on the hook is a great fish as well, though none begins as one.
+  const turned = rules.hunts.flatMap(({ thing }) => (thing.kind === 'flight' ? thing.stone : []));
   for (const { id } of waters) {
     if (!rules.hunts.some((hunt) => hunt.id === id) && !bosses.some((boss) => boss.id === id)) {
       list.fail(`${show(id)} is a water of no hunt.`);
@@ -31,7 +33,7 @@ export function checkHunts(content: Content, problems: string[]): void {
   for (const species of fish) {
     if (species.area !== GREAT_AREA) continue;
     const isOf = (one: { fish?: string }): boolean => one.fish === species.id;
-    if (!rules.hunts.some(isOf) && !bosses.some(isOf)) {
+    if (!turned.includes(species.id) && !rules.hunts.some(isOf) && !bosses.some(isOf)) {
       list.fail(`${show(species.id)} is a great fish of no hunt.`);
     }
     // A Common or Uncommon one could one day be landed with no fight at all.
@@ -126,6 +128,30 @@ function checkWay({ way, stays, begins, thing, form }: Hunt, entry: Entry, free:
     if (thing.least + thing.each * 19 < 20) entry.fail('it has too few robes for twenty players.');
     if (thing.drum.slack * 2 >= thing.drum.every) entry.fail('any moment is in step with it.');
     entry.whole('thing.steps', thing.steps, 1, 12);
+  }
+  if (thing.kind === 'depths') {
+    entry.whole('thing.marks', thing.marks.length, 3, 6);
+    entry.range('thing.lies', thing.lies, thing.runs * thing.marks.length * 4, stays / 6);
+    if (thing.marks.some(({ metres }, i) => metres <= (thing.marks[i - 1]?.metres ?? 0))) {
+      entry.fail('its marks do not go down.');
+    }
+  }
+
+  if (thing.kind === 'flight') {
+    if (thing.least + thing.each * 19 < 20) entry.fail('it has too few rays for twenty players.');
+    if (thing.shore.length < 2) entry.fail('it has no shore to come down on.');
+    entry.range('thing.cools', thing.cools, 12, 60);
+    if (thing.glides + thing.follows > stays / 3) entry.fail('it falls for most of its stay.');
+  }
+  if (thing.kind === 'quarrel') {
+    entry.range('thing.apart', thing.apart, 0.1, 0.4);
+    entry.range('thing.alone', thing.alone, thing.apart, 0.5);
+    if (thing.gives >= thing.apart) entry.fail('a bite gives back more than one may fall behind.');
+    if (thing.deaf <= thing.hush) entry.fail('scolding would keep them good for ever.');
+  }
+  if (thing.kind === 'sides') {
+    if (thing.warns + thing.rolls > thing.every / 2) entry.fail('it does little but roll.');
+    entry.whole('thing.eachMore', thing.eachMore, 3, 10);
   }
   if (thing.kind === 'windows') {
     for (const side of [1, -1]) {

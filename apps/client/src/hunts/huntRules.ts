@@ -1,5 +1,5 @@
 import type { GuestManner, Hunt } from '@fishly/content';
-import { anvilAt, type HuntMood, lampAt, ropeAt } from '@fishly/shared';
+import { anvilAt, type HuntMood, lampAt, ropeAt, sideOf } from '@fishly/shared';
 
 /**
  * What a player is told and may do under the rule of each hunt but the first
@@ -25,6 +25,10 @@ export interface AtHand {
   worked?: number;
   /** The player has landed theirs, where everybody lands one. */
   isDone?: boolean;
+  /** Seconds that they have been pulling at theirs. */
+  fought?: number | undefined;
+  /** Where it is itself, and which way it goes. */
+  at?: { x: number; z: number; heading: number };
   /** What the one that goes visiting is doing where it is now. */
   stop?: GuestManner | undefined;
 }
@@ -34,7 +38,7 @@ const HAULED = 5;
 
 /** Whether there is work for the player where they stand. */
 export function hasRuleWork(at: AtHand): boolean {
-  const { hunt, mood, away, sinceWork, since, x, z, start, taken } = at;
+  const { hunt, mood, away, sinceWork, since, x, z, start, count, taken } = at;
   const { thing } = hunt;
   switch (thing.kind) {
     case 'windows':
@@ -73,6 +77,19 @@ export function hasRuleWork(at: AtHand): boolean {
       return mood === 'sits' && away <= thing.cheers.near && sinceWork > thing.cheers.again;
     case 'guest':
       return at.stop === 'dozes' && mood === 'sleeps' && away <= thing.near && sinceWork > 1;
+    case 'depths':
+      // Once at each place that it comes to.
+      return mood === 'lies' && away <= thing.near && sinceWork > since;
+    case 'quarrel': {
+      if ((mood !== 'bickers' && mood !== 'feeds') || away > thing.near) return false;
+      // While they are quiet a word more is as good. After that they are deaf to it for a while.
+      return sinceWork > (count > 0 ? thing.hush : thing.hush + thing.deaf);
+    }
+    case 'sides': {
+      if ((mood !== 'lumbers' && mood !== 'sways') || away > thing.near || !at.at) return false;
+      const far = sideOf(at.at, x, z) === 0 ? 1 : 0;
+      return (taken[2 + far] ?? 0) === 0 && sinceWork > 1;
+    }
     case 'lure': {
       if (away > thing.near) return false;
       if (mood === 'gapes') return sinceWork > thing.stays.again;
@@ -89,6 +106,56 @@ const VISITING: Readonly<Record<GuestManner, readonly [now: string, not: string]
   mirror: ['That is only its picture. Cast where the rings go out!', ''],
   hops: ['It stands about in the rain. Cast!', 'It goes one puddle farther...'],
 };
+
+/** What the two that quarrel are about, and which of them wants pulling at. */
+function quarrelWords(at: AtHand, isLight: boolean, canWork: boolean): string {
+  const { hunt, mood, count, taken } = at;
+  const { thing } = hunt;
+  if (thing.kind !== 'quarrel') return '';
+  const [left = 100, right = 100] = taken;
+  const [one, other] = thing.names;
+  const [fresh, tired] = left > right ? [one, other] : [other, one];
+  if (mood === 'feeds') {
+    return canWork ? `A bite for ${tired}! Scold them, quick!` : `A bite for ${tired}!`;
+  }
+  // A line on one that has nothing left pulls at nothing, however little the other has.
+  if (Math.min(left, right) === 0) return `Nothing left in ${tired}. Now ${fresh}!`;
+  if (count > 0) return 'Not a word out of either. Pull!';
+  if (isLight) return canWork ? 'Scold them, and they stop to listen.' : 'They are at it again.';
+  if (Math.abs(left - right) >= 8) return `Now ${fresh}: go round to it.`;
+  return 'Tire both alike.';
+}
+
+/** Whether what goes its way with ice on its back is held, and what is missing. */
+function sidesWords(at: AtHand, isLight: boolean, canWork: boolean): string {
+  const { mood, count, taken } = at;
+  const [left = 0, right = 0, heldLeft = 0, heldRight = 0] = taken;
+  if (mood === 'rolls') return 'It rolls over! Every anchor is off.';
+  if (mood === 'sways') return 'It sways. It is about to roll...';
+  if (left + right === 0) {
+    if (canWork) return 'Throw an anchor over its back, and then your line.';
+    return isLight ? 'The anchor holds. Now a line!' : 'The anchor holds. Throw your line!';
+  }
+  const short = Math.max(count - left - heldLeft, count - right - heldRight);
+  if (short <= 0) return 'Held from both sides. Pull!';
+  if (canWork) return 'It goes round you. Throw the anchor!';
+  const isFar = at.hunt.thing.kind === 'sides' && at.away > at.hunt.thing.near;
+  if (isFar) return 'Too far for an anchor. Let go, and get closer!';
+  return short === 1 ? 'One more on its other side!' : `${short} more on its other side!`;
+}
+
+/** Of a breath that cools: how long the player's own has yet. */
+function flightWords({ hunt, mood, isDone, fought }: AtHand): string {
+  const { thing } = hunt;
+  if (thing.kind !== 'flight') return '';
+  if (fought !== undefined) {
+    const left = Math.ceil(thing.cools - fought);
+    if (left <= 0) return 'It is stone.';
+    return `Warm for ${left} more ${left === 1 ? 'second' : 'seconds'}.`;
+  }
+  if (isDone) return 'One of them is yours. The rest are for the others.';
+  return mood === 'falls' ? 'Here they come! Cast where one lies.' : 'Cast where one glows.';
+}
 
 /** The words under its name, for somebody with no line on it. */
 export function ruleWords(at: AtHand, isLight: boolean, canWork: boolean): string {
@@ -151,6 +218,19 @@ export function ruleWords(at: AtHand, isLight: boolean, canWork: boolean): strin
       if (canWork) return 'It naps. Say good day!';
       return mood === 'up' ? now : not;
     }
+    case 'depths': {
+      if (mood === 'sinks') return 'It sinks away, to another mark...';
+      const left = hunt.thing.marks.filter((_, i) => !taken.includes(i));
+      if (left.length === 1 && !isLight) return `It must be at ${left[0]?.name}!`;
+      if (isLight) return canWork ? 'Listen: it rules a mark out for all.' : 'It lies at a mark.';
+      return 'Hold, and let go at a mark.';
+    }
+    case 'flight':
+      return flightWords(at);
+    case 'quarrel':
+      return quarrelWords(at, isLight, canWork);
+    case 'sides':
+      return sidesWords(at, isLight, canWork);
     case 'lure':
       if (mood === 'under') return 'It took fright. It will come up farther on.';
       if (mood === 'shuts') return 'Its mouth is shut.';
@@ -184,8 +264,14 @@ export function workedWords(
       return good ? undefined : 'The wick still smokes. A moment...';
     case 'climbs':
       return count === 1 ? 'It heard you, and holds on a little longer.' : undefined;
+    case 'depths':
+      return 'You hear where it is not.';
     case 'guest':
       return 'It wakes, and lifts its hat.';
+    case 'quarrel':
+      return good ? 'They stop, and look at you.' : 'They are not listening just now.';
+    case 'sides':
+      return good ? 'The anchor holds.' : 'It is rolling. The anchor slid off.';
     default:
       return undefined;
   }
@@ -203,5 +289,6 @@ export function pipsOf(
   if (thing.kind === 'lamps') return { won: taken.length, of: thing.lamps.length };
   if (thing.kind === 'climbs') return { won: count, of: way.corners.length };
   if (thing.kind === 'lure') return { won: count, of: thing.rings };
+  if (thing.kind === 'depths') return { won: taken.length, of: thing.marks.length - 1 };
   return { won: 0, of: 1 };
 }

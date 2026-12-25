@@ -207,6 +207,23 @@ const EMOTES: Readonly<Record<string, (t: number) => Partial<Pose>>> = {
       twist: Math.sin(t * TURN * 0.6) * 0.07 * held,
     };
   },
+  /** An ear trumpet, its bell let down to the floor, and nothing else moves. */
+  listen: (t) => {
+    const down = rise(t, 0, 0.7) * (1 - rise(t, 3.8, 4.3));
+    // Halfway through, whoever is down there breathes out.
+    const heard = rise(t, 2.2, 2.5) * (1 - rise(t, 3.4, 3.8));
+    return {
+      bob: -0.16 * down,
+      headPitch: 0.42 * down - heard * 0.14,
+      twist: 0.3 * down,
+      armRSwing: down * 0.95,
+      armROut: down * 0.12,
+      armRElbow: down * 1.5,
+      armLSwing: down * 0.55,
+      armLElbow: down * (0.7 + heard * 0.7),
+      armLOut: heard * 0.25,
+    };
+  },
   /** A step to each side with the hips, the arms up in turn, and a slow turn round. */
   dance: (t) => {
     const step = Math.sin(t * TURN * 0.9);

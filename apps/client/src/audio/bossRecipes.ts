@@ -76,6 +76,22 @@ export const BOSS_EFFECTS = [
   'crabJumps',
   'crabHome',
   'crabSighs',
+  'stillCalled',
+  'stillRises',
+  'stillLies',
+  'stillLoose',
+  'stillUp',
+  'stillHome',
+  'stillSinks',
+  'stillPulled',
+  'stillAll',
+  'stillLoud',
+  'bedIn',
+  'bedOut',
+  'bedFeels',
+  'bedPats',
+  'bedStirs',
+  'bedLooks',
 ] as const;
 export type BossEffect = (typeof BOSS_EFFECTS)[number];
 
@@ -379,6 +395,74 @@ export function bossRecipes(tone: Tone, hiss: Hiss): Record<BossEffect, Recipe> 
       steps(kit, out, when + 1.6, 6);
       return toll(kit, out, when + 1.4, 73.4, 0.3, 3);
     },
+    // The rod dips, twice, and a little bell at its tip says so. Nothing here is loud.
+    stillCalled: (kit, out, when) => {
+      glass(kit, out, when, 1175, 0.07);
+      glass(kit, out, when + 0.5, 1175, 0.06);
+      return song(kit, out, when + 0.9, 55, 3);
+    },
+    stillRises: (kit, out, when) => {
+      water(kit, out, when + 1.2, 0.2, 2.4);
+      return song(kit, out, when, 49, 3.2);
+    },
+    stillLies: (kit, out, when) => song(kit, out, when, 65.4, 2.4),
+    stillLoose: (kit, out, when) => {
+      const line = { wave: 'triangle', from: 330, to: 110, glide: 0.4 } as const;
+      return tone(kit, out, when, { ...line, peak: 0.12, decay: 0.5 });
+    },
+    stillUp: (kit, out, when) => {
+      water(kit, out, when + 0.3, 0.3, 2);
+      song(kit, out, when, 73.4, 2.4);
+      return song(kit, out, when + 1.2, 98, 2.4);
+    },
+    // Five notes of something to go to sleep by.
+    stillHome: (kit, out, when) => {
+      song(kit, out, when, 65.4, 3);
+      let end = when;
+      [523, 440, 392, 330, 262].forEach((pitch, i) => {
+        end = Math.max(end, glass(kit, out, when + 1.4 + i * 0.75, pitch, 0.08));
+      });
+      return end;
+    },
+    stillSinks: (kit, out, when) => {
+      water(kit, out, when + 0.4, 0.2, 2.4);
+      return song(kit, out, when, 41.2, 3);
+    },
+    stillPulled: (kit, out, when) => {
+      const pulls = { filter: 'bandpass', from: 260, to: 620, glide: 0.35, q: 1.6 } as const;
+      return hiss(kit, out, when, { ...pulls, peak: 0.2, attack: 0.08, decay: 0.4 });
+    },
+    stillAll: (kit, out, when) => {
+      glass(kit, out, when, 392, 0.1);
+      return glass(kit, out, when + 0.14, 587, 0.1);
+    },
+    // A line that is hauled against him creaks.
+    stillLoud: (kit, out, when) => {
+      const creak = { wave: 'sawtooth', from: 130, to: 210, glide: 0.24 } as const;
+      return tone(kit, out, when, { ...creak, peak: 0.12, decay: 0.3 });
+    },
+    bedIn: (kit, out, when) => {
+      const air = { filter: 'lowpass', from: 190, to: 560, glide: 1.7 } as const;
+      return hiss(kit, out, when, { ...air, peak: 0.24, attack: 1.3, decay: 0.6 });
+    },
+    bedOut: (kit, out, when) => {
+      const air = { filter: 'lowpass', from: 420, to: 120, glide: 2.8 } as const;
+      return hiss(kit, out, when, { ...air, peak: 0.17, attack: 0.6, decay: 3 });
+    },
+    // A hand goes over the sheet.
+    bedFeels: (kit, out, when) => {
+      const cloth = { filter: 'bandpass', from: 900, to: 500, q: 0.8 } as const;
+      hiss(kit, out, when, { ...cloth, peak: 0.12, attack: 0.3, decay: 0.4 });
+      return hiss(kit, out, when + 0.6, { ...cloth, peak: 0.12, attack: 0.3, decay: 0.4 });
+    },
+    bedPats: (kit, out, when) => tone(kit, out, when, { from: 96, to: 44, peak: 0.36, decay: 0.2 }),
+    // He is not quite asleep.
+    bedStirs: (kit, out, when) => {
+      const hum = { wave: 'triangle', from: 92, to: 116, glide: 0.8 } as const;
+      return tone(kit, out, when, { ...hum, peak: 0.2, attack: 0.3, decay: 1 });
+    },
+    bedLooks: (kit, out, when) =>
+      tone(kit, out, when, { from: 220, to: 233, glide: 1, peak: 0.1, attack: 0.05, decay: 1.6 }),
     hartCalled: (kit, out, when) => {
       cracks(kit, out, when, 0.3, 4);
       call(kit, out, when + 0.5, 87, 1.9);

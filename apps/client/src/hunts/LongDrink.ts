@@ -7,6 +7,8 @@ import { levelOf, ON_WATER, Rings } from './glow';
 /** From one length to the next, in metres, and how many of them go on up into the trees. */
 const LENGTH = 1.5;
 const CLIMBS = 7;
+/** A dream has no trees: there so many go down into the water instead. */
+const DIVES = 2;
 /** How far a mouthful swells the neck to both sides, and by how much. */
 const SWELLS = 1.7;
 const FAT = 0.95;
@@ -43,7 +45,7 @@ export class LongDrink extends Beast {
 
   private lay({ hunt }: Sighted): void {
     if (this.versions.length > 0) return;
-    this.count = Math.ceil(wayOf(hunt).length / LENGTH) + CLIMBS;
+    this.count = Math.ceil(wayOf(hunt).length / LENGTH) + (hunt.dreamt ? DIVES : CLIMBS);
     for (const version of Object.values(VERSIONS)) {
       this.versions.push(
         this.world.models.partsOf('drink-length', version).map(({ geometry }) => {
@@ -85,16 +87,22 @@ export class LongDrink extends Beast {
       const heading = past > 0 ? end.heading : Math.atan2(next.x - here.x, next.z - here.z);
       const sway = Math.sin(seconds * 0.8 - i * 0.5) * 0.12;
       // Past the bank it goes up, to where nobody has looked.
+      const rises = hunt.dreamt ? -0.7 : 0.82;
       dummy.position.set(
         here.x + Math.sin(heading) * past * 0.55 + Math.cos(heading) * sway,
-        river + 0.16 + past * 0.82 + lift,
+        river + 0.16 + past * rises + lift,
         here.z + Math.cos(heading) * past * 0.55 - Math.sin(heading) * sway,
       );
       const away = Math.abs(from + LENGTH / 2 - along);
       const swell = isFull ? ease(1 - away / SWELLS) : 0;
       const fat = 1 + swell * FAT * (1 + Math.min(4, count) * 0.12);
       // A length lies behind its joint, so its front looks back to the mouth.
-      dummy.rotation.set(past > 0 ? 0.95 : 0, heading + Math.PI, swell * pull * 0.5, 'YXZ');
+      dummy.rotation.set(
+        past > 0 ? (hunt.dreamt ? -0.8 : 0.95) : 0,
+        heading + Math.PI,
+        swell * pull * 0.5,
+        'YXZ',
+      );
       dummy.scale.set(fat, fat, 1.06);
       dummy.updateMatrix();
       const isWild = i > this.count - CLIMBS - 3;

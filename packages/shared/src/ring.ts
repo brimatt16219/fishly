@@ -65,3 +65,5 @@ export function ringAfter(
 export const RING_RECORD = 'stormcrown-ring-times';
 /** And those round the bells of the Sunken Choir. */
 export const BELLS_RECORD = 'sunken-choir-bell-times';
+/** And those round Soundings with a rope. */
+export const ROPE_RECORD = 'soundings-rope-times';

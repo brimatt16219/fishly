@@ -65,11 +65,17 @@ export const deep = userData('deep', 'float') as unknown as Float;
 /**
  * A mark's own paint: solid at the edge and in the pattern, one flat tint over
  * the rest of it, a stronger one where it has filled, and nearly whole as it lands.
+ * `tone`: its colour, where it is not one to run from.
  */
-export function paint(edge: Float, pattern: Float, fill: Float): THREE.Material {
+export function paint(
+  edge: Float,
+  pattern: Float,
+  fill: Float,
+  tone: THREE.ColorRepresentation = DANGER,
+): THREE.Material {
   const material = overlay({ side: THREE.DoubleSide });
   material.fog = false;
-  const danger = new THREE.Color(DANGER);
+  const danger = new THREE.Color(tone);
   const dark = new THREE.Color(DARK);
   const hot = vec3(1, 0.86, 0.72);
   const strong = max(edge, pattern);

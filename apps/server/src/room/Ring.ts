@@ -10,6 +10,7 @@ import {
   type QuestRecord,
   RING_RECORD,
   ROOM,
+  ROPE_RECORD,
   readBests,
   ringAfter,
   writeBests,
@@ -20,7 +21,7 @@ import type { Seat } from './IslandRoom.ts';
 /** A boat that lay still before a report set off at most so many seconds before it. */
 const LAST_REPORT = 0.25;
 /** Under what a player's best times of each round are kept. */
-const RECORDS = { ring: RING_RECORD, bells: BELLS_RECORD } as const;
+const RECORDS = { ring: RING_RECORD, bells: BELLS_RECORD, rope: ROPE_RECORD } as const;
 
 interface Sailor {
   run?: CourseRun;
@@ -29,7 +30,8 @@ interface Sailor {
 }
 
 /**
- * The round of the crown of Stormcrown, or that of the bells of the Sunken Choir, as the room times it (`packages/shared/src/ring.ts`):
+ * The round of the crown of Stormcrown, of the bells of the Sunken Choir or of Soundings, as the
+ * room times it (`packages/shared/src/ring.ts`):
  * from where it has the boat, so that a page has no say in a time. A run pays nothing. The
  * quests that ask for one are told of it, and each of them pays once.
  */

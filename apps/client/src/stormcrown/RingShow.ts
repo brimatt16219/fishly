@@ -1,4 +1,4 @@
-import { type Boat, CHOIR_ROUND, RING, type RingRules } from '@fishly/content';
+import { type Boat, CHOIR_ROUND, RING, type RingRules, ROPE_ROUND } from '@fishly/content';
 import { type CourseMessage, courseTime, gateAt } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import { GhostBoat, readTrack, type Track, Tracker, trackAt } from '../arches/GhostBoat';
@@ -13,7 +13,7 @@ const NEAR = 110;
 /** Pictures of a buoy's bobbing a second. */
 const STEPS = 12;
 
-/** One of the two rounds: its rules, what its gates are made of and what is said of it. */
+/** One of the three rounds: its rules, what its gates are made of and what is said of it. */
 export interface Round {
   rules: RingRules;
   /** The two buoys of a gate as two versions of one model, and what blinks on the next. */
@@ -35,6 +35,13 @@ export const BELLS: Round = {
   light: 'bells-light',
   title: 'Once Round the Bells',
   starts: 'He breathes in!',
+};
+export const ROPE: Round = {
+  rules: ROPE_ROUND,
+  buoy: 'rope-buoy',
+  light: 'rope-light',
+  title: 'Once Round, Please',
+  starts: 'He pays it out!',
 };
 
 export interface RingWorld {
@@ -84,7 +91,7 @@ export function roundLines(
 }
 
 /**
- * The round of the crown, or that of the bells, as this page shows it: eight pairs of buoys, the player's own run
+ * The round of the crown, of the bells or of the long rope, as this page shows it: eight pairs of buoys, the player's own run
  * and the pale boat of their last. The room times it (`Ring.ts` there).
  */
 export class RingShow {

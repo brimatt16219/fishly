@@ -291,7 +291,7 @@ it('tells the notice board where the next ones are, and never what', async () =>
   );
   // The clock stands still in tests: only what players and the weather bring is told of.
   const how = (one: object): string => ('full' in one ? 'full' : 'weather' in one ? 'weather' : '');
-  expect(board.list.map(how)).toEqual(['full', 'full', 'weather']);
+  expect(board.list.map(how)).toEqual(['full', 'full', 'weather', 'full', 'full', 'weather']);
   for (const { name } of HUNTS.hunts) expect(JSON.stringify(board)).not.toContain(name);
 });
 

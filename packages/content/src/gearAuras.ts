@@ -1181,6 +1181,35 @@ export const ROD_AURAS: Readonly<Record<string, GearAura>> = {
     throws: { shapes: ['dot', 'star', 'polyp'], inks: [[0xc8dcf0, WHITE]] },
   },
   // Struck twice: a ring runs out from it, and a second follows, for whoever did not hear the first.
+  'still-on-line-rod': {
+    power: 3,
+    layers: [
+      {
+        motion: 'ring',
+        shapes: ['dot', 'dot', 'dot'],
+        inks: [
+          [0x9cd8e0, WHITE],
+          [0x4a7c98, 0x9cd8e0],
+        ],
+        count: 3,
+        from: 0.6,
+        to: 1,
+        reach: 12,
+        seconds: 4.8,
+      },
+      {
+        motion: 'fall',
+        shapes: ['dot', 'dot'],
+        inks: [[0x4a7c98, 0x9cd8e0]],
+        count: 3,
+        from: 0.2,
+        to: 1,
+        reach: 9,
+        seconds: 3.4,
+      },
+    ],
+    throws: { shapes: ['dot', 'star'], inks: [[0x9cd8e0, WHITE]] },
+  },
   'clamorne-rod': {
     power: 3,
     layers: [

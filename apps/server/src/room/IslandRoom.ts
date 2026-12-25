@@ -6,13 +6,16 @@ import {
   CREW_IDS,
   GREAT_PAGE,
   type HiddenPlace,
+  type HuntPay,
   MOTHS,
+  NIGHT,
   OUTLINE_IDS,
   type Place,
   type RarityId,
   type Recipe,
   SEASONS,
   type Season,
+  STRAYS,
   SWELTER_RAIN,
   type Swap,
   TRAVEL_PAGE,
@@ -167,6 +170,7 @@ import {
   songAt,
   startTrial,
   startWeather,
+  strayOver,
   streamSeed,
   type Thing,
   type TrapMessage,
@@ -187,6 +191,7 @@ import {
   type WeekProblem,
   type WordMessage,
   wardrobeDistance,
+  watchName,
   waterNow,
   weekAreas,
   weekAt,
@@ -206,7 +211,9 @@ import { loadJobs, type SavedJobs } from '../db/jobs.ts';
 import { leaveLetter } from '../db/letters.ts';
 import { LostSeat, Refused, type SeatKey } from '../db/moving.ts';
 import type {
+  HuntMet,
   Landed,
+  Pay,
   PlayerStore,
   SavedBlock,
   SavedBossRecord,
@@ -271,12 +278,14 @@ import { Jar } from './Jar.ts';
 import { Jobs } from './Jobs.ts';
 import { Jugs } from './Jugs.ts';
 import { LampRound } from './LampRound.ts';
+import { Ledges } from './Ledges.ts';
 import { Lights } from './Lights.ts';
 import { LongCold } from './LongCold.ts';
 import { Moths } from './Moths.ts';
 import { markWater } from './marks.ts';
 import { acceptDeckMove, acceptMove, type Placed, readMove, SPAWN } from './movement.ts';
 import { Nets } from './Nets.ts';
+import { Night } from './Night.ts';
 import { Notes } from './Notes.ts';
 import { pickName } from './names.ts';
 import { Orchard } from './Orchard.ts';
@@ -633,9 +642,11 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private ray!: Boss;
   /** Clamorne, in the Nave of the Sunken Choir. */
   private crab!: Boss;
+  private still!: Boss;
   private bosses!: Bosses;
   /** The great fish that come by. */
   private hunts!: Hunts;
+  private night!: Night;
   private shrine!: Shrine;
   /** The clock runs on to a wished dawn or dusk. */
   private runsOn = false;
@@ -784,6 +795,18 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     still: ({ stillSince }) =>
       stillSince === undefined ? 0 : (performance.now() - stillSince) / 1000,
     pay: (seat, record, prize) => this.payFor(seat, record, prize),
+  });
+  /** The Draught and the Dormitory below the Godsdeep. */
+  private readonly ledges = new Ledges(this.around, {
+    roomOf: (seat) => this.insides.roomOf(seat),
+    hour: () => (this.state.paused || this.state.speed !== 1 ? undefined : this.state.hour),
+    put: (seat, spot) => {
+      seat.host.pullIn('Somebody breathed out.');
+      seat.placed = { ...spot, facing: (spot.facing * Math.PI) / 180, at: performance.now() };
+      seat.firm = { x: spot.x, z: spot.z };
+      this.showPlace(seat);
+      this.tellPlace(seat);
+    },
   });
   /** The ice, the lantern and the slide of Frostspire Reach. */
   private reach = this.makeReach();
@@ -961,6 +984,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       hart: this.hart.filled.stir,
       ray: this.ray.filled.stir,
       crab: this.crab.filled.stir,
+      still: this.still.filled.stir,
       ...this.reach.filled(seconds()),
       lamps: this.lampRound.remaining,
     }),
@@ -969,6 +993,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.hart.add({ stir: left.hart, gifted: 0 });
       this.ray.add({ stir: left.ray, gifted: 0 });
       this.crab.add({ stir: left.crab, gifted: 0 });
+      this.still.add({ stir: left.still, gifted: 0 });
       this.reach.add(left, seconds());
       this.lampRound.add(left.lamps);
     },
@@ -994,6 +1019,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   /** And that of the bells of the Sunken Choir. */
   private readonly bells = new Ring(this.around, 'bells', (seat, mark, quest) =>
     this.quest(seat, { type: 'sailed', course: 'bells', ...(mark && { mark }) }, quest),
+  );
+  /** And that of Soundings, with a rope. */
+  private readonly rope = new Ring(this.around, 'rope', (seat, mark, quest) =>
+    this.quest(seat, { type: 'sailed', course: 'rope', ...(mark && { mark }) }, quest),
   );
   private readonly arches = new Arches(this.around, (seat, mark) =>
     this.quest(seat, { type: 'sailed', ...(mark && { mark }) }),
@@ -1083,6 +1112,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         // Night may fall round somebody standing still.
         this.questsAt(seat);
         this.temple.moved(seat);
+        this.ledges.moved(seat);
         this.waitOn(seat);
         this.crews.tick(seat);
       }
@@ -1232,6 +1262,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       const seat = this.seats.get(client.sessionId);
       if (seat) this.temple.receive(seat, message);
     });
+    this.onMessage(ROOM.ledges, (client, message: unknown) => {
+      const seat = this.seats.get(client.sessionId);
+      if (seat) this.ledges.receive(seat, message);
+    });
     this.onMessage(ROOM.door, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
       if (seat) this.insides.receive(seat, message);
@@ -1282,7 +1316,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.hart = this.makeHart();
     this.ray = this.makeRay();
     this.crab = this.makeCrab();
-    this.bosses = new Bosses([this.boss, this.hart, this.ray, this.crab]);
+    this.still = this.makeStill();
+    this.bosses = new Bosses([this.boss, this.hart, this.ray, this.crab, this.still]);
     this.hazards.start();
     this.clock.setInterval(
       () => this.hazards.tick(HAZARD_TICK_MS / 1000, seconds()),
@@ -1308,9 +1343,20 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.onMessage(ROOM.crab, (client, message: unknown) =>
       this.crab.request(client.sessionId, message, seconds()),
     );
+    this.onMessage(ROOM.still, (client, message: unknown) =>
+      this.still.request(client.sessionId, message, seconds()),
+    );
     this.hunts = this.makeHunts();
     this.fleet.alsoOff = (boat, at) => this.hunts.keepOff(boat, at, seconds());
-    this.clock.setInterval(() => this.hunts.tick(seconds()), BOSS_TICK_MS);
+    this.night = this.makeNight();
+    this.clock.setInterval(() => {
+      this.hunts.tick(seconds());
+      this.night.tick(seconds());
+    }, BOSS_TICK_MS);
+    this.onMessage(ROOM.night, (client, message: unknown) => {
+      const seat = this.seats.get(client.sessionId);
+      if (seat) this.night.receive(seat, message, seconds());
+    });
     this.onMessage(ROOM.hunt, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
       if (seat) this.hunts.request(seat, message, seconds());
@@ -1463,6 +1509,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       waterAt: (x, z, from, power) => {
         const found = this.walk.waterAt(x, z);
         if (!found || !this.walk.castReaches(from.x, from.z, x, z)) return undefined;
+        // Nothing bites in the Unquiet Night but what is dreamt.
+        if (Night.isIn(x, z)) return undefined;
         // Behind his eyelid it is whatever its player whispered to him.
         const dream = this.walk.poolAt(x, z)?.dreamt && this.dreams.water(id);
         if (this.walk.poolAt(x, z)?.dreamt && !dream) return undefined;
@@ -1527,6 +1575,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           past: this.bell.rings(seconds()),
           borrowed: {
             ...placeSky(islandSettings.content.sea, x, z, this.state),
+            ...strayOver(STRAYS, x, z, Date.now() / 1000)?.lends,
             ...this.stopclock.lends(id, water),
             ...(this.reach.wait(water.area, seconds()) && { weather: 'aurora' as const }),
           },
@@ -1541,7 +1590,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           whole.wait = Math.min(whole.wait ?? 1, lying.wait);
           if (lying.coat) whole.gift = lying.coat;
         }
-        return { ...whole, ...this.passerFor(id, whole, x, z), ...this.aboutFor(whole, x, z) };
+        const blown = this.ledges.water(this.seats.get(id), whole);
+        return { ...blown, ...this.passerFor(id, blown, x, z), ...this.aboutFor(blown, x, z) };
       },
       posts: (x, z) => {
         const seat = this.seats.get(id);
@@ -1660,6 +1710,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.arches.arrived(seat, saved?.quests);
     this.ring.arrived(seat, saved?.quests);
     this.bells.arrived(seat, saved?.quests);
+    this.rope.arrived(seat, saved?.quests);
     this.stopclock.arrived(seat, saved?.quests);
     this.weighhouse.arrived(seat, saved?.quests);
     this.rodWorks.arrived(seat);
@@ -2203,10 +2254,12 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.arches.greet(seat);
     this.ring.greet(seat);
     this.bells.greet(seat);
+    this.rope.greet(seat);
     this.playtest?.returned(seat.id, seconds());
     this.stopclock.greet(seat);
     this.weighhouse.greet(seat);
     this.hunts.returned(seat);
+    this.night.returned(seat, seconds());
     this.hazards.returned(seat);
     this.cups.greet(seat);
     this.homes.greet(seat);
@@ -2217,6 +2270,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.inns.greet(seat);
     this.dreams.greet(seat);
     this.temple.greet(seat);
+    this.ledges.greet(seat);
     this.market.greet(seat);
     this.lampRound.greet(seat);
     this.bill.greet(seat);
@@ -2265,10 +2319,12 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.arches.left(seat);
       this.ring.left(seat);
       this.bells.left(seat);
+      this.rope.left(seat);
       this.stopclock.left(seat);
       this.weighhouse.left(seat);
       this.rodWorks.gone(seat);
       this.hunts.left(seat);
+      this.night.left(seat, seconds());
       this.cups.left(seat);
       this.homes.gone(seat);
       this.birds.gone(seat);
@@ -2278,6 +2334,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.inns.gone(seat);
       this.dreams.gone(seat);
       this.temple.gone(seat);
+      this.ledges.gone(seat);
       this.lampRound.left(seat);
       this.bill.left(seat);
       this.caves.leave(seat);
@@ -2494,6 +2551,26 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     });
   }
 
+  private makeStill(): Boss {
+    const { content } = islandSettings;
+    const words = 'The great line has gone tight, and somebody large is asleep. Quietly.';
+    return new Boss({
+      content,
+      id: 'still-on-line',
+      state: this.state.still,
+      seed: newSeed,
+      now: seconds,
+      host: {
+        ...this.bossHost(ROOM.still, 'godsdeep', words),
+        wake: (id) => {
+          const seat = this.seats.get(id);
+          const still = content.bosses.find((one) => one.id === 'still-on-line');
+          if (seat && still?.ground === 'bed') this.wakeAtOne(seat, still.arena.wakes);
+        },
+      },
+    });
+  }
+
   private makeCrab(): Boss {
     const { content } = islandSettings;
     const words = 'Something as high as a house comes down the hall, and it rings.';
@@ -2670,13 +2747,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           season: this.state.season,
           lone: true,
         }),
-      pay: (seat, met, due) => {
-        const pay = { ...seat.bag.paid(due), xp: due.xp };
-        this.write(seat, (store, who) => store.huntHelped(who, met, pay));
-        seat.host.gainXp(pay.xp);
-        this.sendBag(seat);
-        return pay;
-      },
+      pay: (seat, met, due) => this.payHunt(seat, met, due),
       met: (seat, hunt, landed) => {
         if (landed) this.weekly(seat, { on: 'great' });
         this.weekly(seat, { on: 'helped' });
@@ -2684,6 +2755,35 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       },
     };
     return new Hunts(this.around, host, islandSettings.huntClock);
+  }
+
+  private payHunt(seat: Seat, met: HuntMet, due: HuntPay): Pay {
+    const pay = { ...seat.bag.paid(due), xp: due.xp };
+    this.write(seat, (store, who) => store.huntHelped(who, met, pay));
+    seat.host.gainXp(pay.xp);
+    this.sendBag(seat);
+    return pay;
+  }
+
+  /** The great fish of the pillow at the top of Coral Steps, one after another. */
+  private makeNight(): Night {
+    return new Night(this.around, {
+      dream: (dream, now) => this.hunts.dream(dream, now),
+      put: (seat, to) => {
+        seat.host.pullIn('You lie down, and dream of something else.');
+        seat.placed = { ...to, at: performance.now() };
+        seat.firm = { x: to.x, z: to.z };
+        delete seat.onPast;
+        this.showPlace(seat);
+        this.tellPlace(seat);
+      },
+      pay: (seat, met, due) => {
+        this.hunts.record(seat, met);
+        return this.payHunt(seat, met, due);
+      },
+      level: (seat) => seat.host.level,
+      week: () => weekAt(Date.now()).week,
+    });
   }
 
   private sendBosses(seat: Seat): void {
@@ -2805,6 +2905,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.landed(seat);
       this.questsAt(seat);
       this.temple.moved(seat);
+      this.ledges.moved(seat);
     }
     const shown = aboard ? aboard.on : seat.placed;
     player.aboard = aboard?.ownerId ?? '';
@@ -3085,7 +3186,12 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   /** What else a cast is told of its water: the fish that travel and are here today, and the schools about it. */
   private aboutFor(water: Water, x: number, z: number): Pick<Water, 'visitors' | 'prey'> {
     if (water.hunt || water.lone) return {};
-    const visitors = visitorsTo(islandSettings.content.travels, water, Date.now());
+    const now = Date.now();
+    const visitors = [
+      ...visitorsTo(islandSettings.content.travels, water, now),
+      // Those of a stray weather go where it goes.
+      ...(strayOver(STRAYS, x, z, now / 1000)?.fish ?? []),
+    ];
     const prey = this.passers.schoolsNear(x, z, seconds() + this.flight);
     return { ...(visitors.length > 0 && { visitors }), ...(prey.length > 0 && { prey }) };
   }
@@ -3288,6 +3394,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (this.sleeper.next(this.state.hour) !== undefined) return;
     // Played to its end: it counts for everybody who is there, whoever struck.
     const { sea, sleeper } = islandSettings.content;
+    this.hunts.deed('lullaby');
     for (const one of this.seats.values()) {
       if (one.inside || placeAt(sea, one.placed.x, one.placed.z)?.id !== sleeper.place) continue;
       this.quest(one, { type: 'lulled' });
@@ -3461,6 +3568,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
 
   private tellCarriers(): void {
     this.state.dawdler = this.fleet.dawdler.seconds;
+    this.state.strays = Math.floor(Date.now() / 1000);
     const { number, left } = this.fleet.raftmarket.stay;
     this.state.raft = number;
     this.state.raftLeft = Math.ceil(left);
@@ -3497,6 +3605,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.arches.stop(seat);
     this.ring.stop(seat);
     this.bells.stop(seat);
+    this.rope.stop(seat);
     // The boat of whoever leaves its helm for this is tied up, and comes along.
     if (left === seat.id) {
       this.fleet.hitch(left, carrier);
@@ -3793,6 +3902,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           this.arches.stop(seat);
           this.ring.stop(seat);
           this.bells.stop(seat);
+          this.rope.stop(seat);
         }
         if (drawn === false) return undefined;
         const aboard = this.aboardOf(seat.id);
@@ -3820,6 +3930,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           this.arches.moved(seat, afloat.boat, was.at, at, was.heardAt / 1000, now / 1000);
           this.ring.moved(seat, afloat.boat, was.at, at, was.heardAt / 1000, now / 1000);
           this.bells.moved(seat, afloat.boat, was.at, at, was.heardAt / 1000, now / 1000);
+          this.rope.moved(seat, afloat.boat, was.at, at, was.heardAt / 1000, now / 1000);
         }
         const moving = this.fleet.underWay(seat.id, now);
         this.towOn(seat);
@@ -3909,6 +4020,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.arches.stop(seat);
     this.ring.stop(seat);
     this.bells.stop(seat);
+    this.rope.stop(seat);
     delete seat.aboard;
     if (left) this.showLantern(left);
     seat.placed = { x: spot.x, z: spot.z, facing, at: performance.now() };
@@ -5648,6 +5760,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         this.questsAt(seat);
         this.ring.taken(seat, request.quest);
         this.bells.taken(seat, request.quest);
+        this.rope.taken(seat, request.quest);
         // A time already on the slate is as good as a new one.
         if (this.arches.hasSailed(seat)) {
           const mark = this.arches.best(seat);
@@ -6282,6 +6395,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         this.arches.stop(seat);
         this.ring.stop(seat);
         this.bells.stop(seat);
+        this.rope.stop(seat);
         seat.aboard = { ownerId, on: { ...on, at: performance.now() } };
         this.showPlace(seat);
         this.tellPlace(seat);
@@ -6331,6 +6445,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       fish?: unknown;
       coat?: unknown;
       shiny?: unknown;
+      greats?: unknown;
     },
   ) {
     const { levels, parts, relics, stock, rods, fish, variants } = islandSettings.content;
@@ -6346,6 +6461,14 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           ...variantOf({ coat, shiny: give.shiny === true }),
         },
       });
+    }
+    const visit = watchName(weekAt(Date.now()).week);
+    const { hunts } = islandSettings.content.hunts;
+    for (const id of [...hunts.map((hunt) => hunt.id), ...NIGHT.watches]) {
+      if (!Array.isArray(give.greats) || !give.greats.includes(id)) continue;
+      const met = { hunt: id, visit, landed: true, company: 1 };
+      this.hunts.record(seat, met);
+      this.payHunt(seat, met, { coins: 0, xp: 0 });
     }
     const rod = rods.find(({ id }) => id === give.rod);
     if (rod) seat.bag.gotGear('rod', rod.id);
@@ -6390,6 +6513,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       hart,
       ray,
       crab,
+      still,
       afloat,
       give,
       hold,
@@ -6494,6 +6618,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (hart !== undefined) this.hart.force(hart, seconds());
     if (ray !== undefined) this.ray.force(ray, seconds());
     if (crab !== undefined) this.crab.force(crab, seconds());
+    if (still !== undefined) this.still.force(still, seconds());
     if (seat && afloat) this.lendBoat(seat, afloat as NonNullable<ClockChange['afloat']>);
     if (seat) this.playtest?.choose(seat, raw, seconds());
     if (seat) this.placeTests?.choose(seat.id, raw, seconds());

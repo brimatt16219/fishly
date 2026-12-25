@@ -41,6 +41,18 @@ export type HuntMood =
   | 'gapes'
   /** A line of robes goes by, to a drum. */
   | 'marches'
+  /** It lies at one of its marks, and is on its way to another. */
+  | 'lies'
+  | 'sinks'
+  /** Rays come down out of the air; then they lie there and cool. */
+  | 'falls'
+  /** Two of them at it, and one is about to give the other a bite. */
+  | 'bickers'
+  | 'feeds'
+  /** It goes its way, begins to sway, and rolls over. */
+  | 'lumbers'
+  | 'sways'
+  | 'rolls'
   /** It is over. */
   | 'lands'
   | 'leaves';
@@ -58,14 +70,20 @@ const HOLDING: ReadonlySet<HuntMood> = new Set([
   'dithers',
   'sits',
   'gapes',
+  'lies',
+  'bickers',
+  'feeds',
+  'lumbers',
+  'sways',
+  'rolls',
 ]);
 export const holdsLines = (mood: HuntMood): boolean => HOLDING.has(mood);
 
 /** What pages are told of the one thing a hunt has to itself, besides its mood. */
 export interface ThingSight {
-  /** Lights or robes at first, meetings won, strokes on the anvils, mouthfuls poured, ropes needed, strikes so far, lamps lit, pools climbed, or bells rung. */
+  /** Lights or robes at first, meetings won, strokes on the anvils, mouthfuls poured, ropes or lines needed, strikes so far, lamps lit, pools climbed, or bells rung. */
   count: number;
-  /** By their place in its list: lights off the chain, robes with nobody in them, lit windows, the anvil struck last, ropes that are held, or lamps that burn. */
+  /** By their place in its list: lights off the chain, robes with nobody in them, lit windows, the anvil struck last, ropes that are held, lamps that burn, or marks it is not at. Or numbers of its own (`quarrel.ts`, `sides.ts`). */
   taken: readonly number[];
   /** Metres along its way of the next place where there will be something to do, or 0. */
   next: number;
@@ -105,6 +123,22 @@ export abstract class Thing<Rules extends HuntThing = HuntThing> {
    */
   touched(_now: number): string | undefined {
     return undefined;
+  }
+
+  /**
+   * A line gets to it that was let down so far, as a share of what there is. What its thrower
+   * is told if it finds nothing there; without anything it holds.
+   */
+  misses(_out: number | undefined): string | undefined {
+    return undefined;
+  }
+
+  /** Somebody's line has just taken hold. */
+  hooked(_player: HuntPlayer, _now: number): void {}
+
+  /** Somebody has pulled off so much of its strength. What is left of it all. */
+  drain(_player: string, amount: number): number {
+    return Math.max(0, this.run.strength - amount);
   }
 
   /** It is over, and there is still something to see. */

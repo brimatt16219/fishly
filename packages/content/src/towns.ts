@@ -2,6 +2,7 @@ import { emberjaw } from './caldera.ts';
 import { POST_SPOTS } from './maps/postThings.ts';
 import { onSpire } from './places/choir/at.ts';
 import { onReach } from './places/frostspireReach/at.ts';
+import { onSoundings } from './places/godsdeep/at.ts';
 import { inSea, QUAY } from './places/lashings/at.ts';
 import { onCrown } from './places/stormcrown/at.ts';
 import { onSwelter } from './places/swelter/at.ts';
@@ -39,6 +40,8 @@ const LIES: Readonly<Record<TownId, Lies>> = {
   'stormcrown-isles': { at: onCrown },
   // Up on the Spire, where a parcel is brought to without a suit.
   'sunken-choir': { at: onSpire },
+  // On the deck of Soundings, on the way in from the boats.
+  godsdeep: { at: onSoundings },
 };
 
 const REACH = { mailbox: 1.9, board: 2.2 } as const;
@@ -107,5 +110,11 @@ export const TOWNS: readonly Town[] = [
     area: 'sunken-choir',
     says: 'Please hum while you wait. We are in the key of G.',
     hour: { coins: 13_000, xp: 20_000 },
+  }),
+  town({
+    id: 'godsdeep',
+    area: 'godsdeep',
+    says: 'Take one down softly. The pins are out already.',
+    hour: { coins: 29_000, xp: 34_000 },
   }),
 ];

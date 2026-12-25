@@ -35,7 +35,7 @@ import type {
   TrapRules,
   WeekRules,
 } from './gearTypes.ts';
-import type { DeepRules } from './godsdeepTypes.ts';
+import type { DeepRules, LedgeRules } from './godsdeepTypes.ts';
 import type { GuildRules } from './guildTypes.ts';
 import type { HazardRules } from './hazardTypes.ts';
 import type { HomeRules } from './homeTypes.ts';
@@ -1296,6 +1296,7 @@ export interface Content {
   hunters: HunterRules;
   travels: TravelRules;
   /** The chance of a traveller where it is that day, out of all casts, by its rarity. */
+  strayOdds: Readonly<Partial<Record<RarityId, number>>>;
   travellerOdds: Readonly<Partial<Record<RarityId, number>>>;
   hold: HoldRules;
   crust: CrustRules;
@@ -1309,12 +1310,16 @@ export interface Content {
   choir: ChoirRules;
   /** The line that is let down at the Godsdeep, and the light that answers. */
   godsdeep: DeepRules;
+  /** The Draught and the Dormitory below it. */
+  ledges: LedgeRules;
   /** The great jar of Lee Harbour, and the copper forks. */
   jar: JarRules;
   /** The round of the crown by boat, and the times to beat. */
   ring: RingRules;
   /** The round of the bells of the Sunken Choir, by the same rules. */
   bells: RingRules;
+  /** The round of Soundings with the end of a rope, by the same rules. */
+  rope: RingRules;
   breath: BreathRules;
   /** Frostspire Reach: its ice, its lantern, its slide and its blizzards. */
   frost: FrostRules;
@@ -2267,7 +2272,7 @@ export type QuestTask =
   | { by: 'dive'; count: number }
   /**
    * Sail the course through the Whistling Arches, round the crown of Stormcrown (`ring.ts`)
-   * or round the bells of the Sunken Choir (`choirRound.ts`),
+   * round the bells of the Sunken Choir (`choirRound.ts`) or round Soundings (`godsdeepRound.ts`),
    * within the fair or the swift time of the boat if one is named.
    */
   | { by: 'sail'; within?: 'fair' | 'swift'; course?: SailCourse }

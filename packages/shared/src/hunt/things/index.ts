@@ -2,14 +2,18 @@ import type { HuntRun } from '../run.ts';
 import { Candle } from './candle.ts';
 import { Climbs } from './climbs.ts';
 import { Crust } from './crust.ts';
+import { Depths } from './depths.ts';
+import { Flight } from './flight.ts';
 import { Guest } from './guest.ts';
 import { Gulps } from './gulps.ts';
 import { Lamps } from './lamps.ts';
 import { Lanterns } from './lanterns.ts';
 import { Lure } from './lure.ts';
 import { Meetings } from './meetings.ts';
+import { Quarrel } from './quarrel.ts';
 import { Robes } from './robes.ts';
 import { Ropes } from './ropes.ts';
+import { Sides } from './sides.ts';
 import { Strikes } from './strikes.ts';
 import type { Thing } from './thing.ts';
 import { Windows } from './windows.ts';
@@ -45,6 +49,14 @@ export function makeThing(run: HuntRun, players: number): Thing {
       return new Guest(run, thing);
     case 'robes':
       return new Robes(run, thing, players);
+    case 'depths':
+      return new Depths(run, thing);
+    case 'flight':
+      return new Flight(run, thing, players);
+    case 'quarrel':
+      return new Quarrel(run, thing);
+    case 'sides':
+      return new Sides(run, thing);
     case 'lure':
       return new Lure(run, thing);
   }

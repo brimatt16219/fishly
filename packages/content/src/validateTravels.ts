@@ -1,5 +1,6 @@
 import { Entry, repeated, show } from './entry.ts';
 import { isWonder } from './rarities.ts';
+import { STRAYS } from './strays.ts';
 import { TRAVEL_PAGE } from './travellers.ts';
 import type { Content } from './types.ts';
 
@@ -31,7 +32,14 @@ export function checkTravels(content: Content, problems: string[]): void {
     );
     if (repeated(there)) list.fail(`two of them are in one water on day ${day + 1}.`);
   }
+  const strays = STRAYS.weathers.flatMap(({ fish: own }) => own);
+  for (const id of strays) {
+    const species = fish.find((one) => one.id === id);
+    if (species?.area !== TRAVEL_PAGE) list.fail(`${show(id)} of a stray weather is not on it.`);
+    if (species && !content.strayOdds[species.rarity]) list.fail(`${show(id)} has no odds.`);
+  }
   for (const { id, area } of fish) {
+    if (strays.includes(id)) continue;
     if (area === TRAVEL_PAGE && !travels.travellers.some((one) => one.fish === id)) {
       list.fail(`${show(id)} is on their page and goes nowhere.`);
     }
