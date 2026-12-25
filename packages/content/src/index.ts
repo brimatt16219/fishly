@@ -196,6 +196,8 @@ export type {
   RoomSound,
 } from './insideTypes.ts';
 export { ISLES } from './isles.ts';
+export type * from './jar.ts';
+export { JAR } from './jar.ts';
 export { JOBS } from './jobs.ts';
 export { KITE } from './kitehook.ts';
 export { LAMP_ROUND } from './lamps.ts';
@@ -292,6 +294,8 @@ export {
   type ReelBar,
   type ReelPaint,
 } from './reelBars.ts';
+export type * from './ring.ts';
+export { RING } from './ring.ts';
 export { ROD_PAINTS, type RodPaint } from './rodPaints.ts';
 export { RODS } from './rods.ts';
 export { ROUND } from './round.ts';

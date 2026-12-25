@@ -46,6 +46,8 @@ export interface Done {
   rods?: readonly Pick<Rod, 'id' | 'soldIn'>[];
   /** What they own gear against, for a door that wants to feel a coat. */
   warm?: readonly HazardKind[];
+  /** Whether the seventh wave has just gone out from before the door under the breakwater. */
+  wave?: boolean;
 }
 
 /** Whether a door that asks to see a rod would take this one. */
@@ -56,7 +58,7 @@ export const isShown = (
 
 /** Whether a player has done what something asks for. */
 export function hasDone(
-  { quest, found, time, dreams, word, shows, ranks = {}, rains, warm }: Opens,
+  { quest, found, time, dreams, word, shows, ranks = {}, rains, warm, wave }: Opens,
   done: Done,
 ): boolean {
   const { records, places } = done;
@@ -66,6 +68,7 @@ export function hasDone(
     if ((done.ranks?.[crew as CrewId] ?? 0) < least) return false;
   }
   if (dreams && !done.dreams) return false;
+  if (wave && !done.wave) return false;
   if (rains?.some((rain) => !done.rains?.includes(rain))) return false;
   if (word && !done.word) return false;
   if (time && !(done.time && time.includes(done.time))) return false;

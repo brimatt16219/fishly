@@ -1,12 +1,12 @@
 import type { Quest, QuestStep } from './types.ts';
 
 /**
- * The shapes of the three crews of Lashings, of the seller one haggles with there
+ * The shapes of the three crews of Lashings and of the Wall Watch of Lee Harbour, of the seller one haggles with there
  * and of the parrot who comes along. The data is in `places/crews`, the rules are in
  * `packages/shared/src/crews.ts` and `haggle.ts`.
  */
 
-export const CREW_IDS = ['bailers', 'searchers', 'overdue'] as const;
+export const CREW_IDS = ['bailers', 'searchers', 'overdue', 'wall-watch'] as const;
 export type CrewId = (typeof CREW_IDS)[number];
 export type CrewRank = 1 | 2 | 3 | 4 | 5;
 

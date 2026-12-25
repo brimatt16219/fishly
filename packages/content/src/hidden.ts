@@ -28,6 +28,7 @@ import { SEVEN_HIDDEN } from './places/sevenFolk.ts';
 import { SLAGWATER_HIDDEN } from './places/slagwaterFolk.ts';
 import { TOAD_HIDDEN } from './places/toadFolk.ts';
 import { SEA } from './sea.ts';
+import { STORM_WITHIN_HIDDEN } from './stormErrands.ts';
 import { STORM_HIDDEN } from './stormFolk.ts';
 import { STORM_TITLES } from './stormTale.ts';
 import { SWELTER_HIDDEN } from './swelterFolk.ts';
@@ -155,6 +156,7 @@ export const HIDDEN_PLACES: readonly HiddenPlace[] = [
   ...CALDERA_HIDDEN,
   ...FROST_HIDDEN,
   ...STORM_HIDDEN,
+  ...STORM_WITHIN_HIDDEN,
   ...SWELTER_HIDDEN,
   ...SWELTER_MORE_HIDDEN,
   ...SEVEN_HIDDEN,

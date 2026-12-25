@@ -37,6 +37,7 @@ const LANDINGS: Readonly<Record<string, { x: number; z: number }>> = {
   'emberjaw-caldera': { x: 548.3, z: -433.2 },
   swelter: { x: 492, z: -822.8 },
   lashings: { x: -676.6, z: 347.4 },
+  'stormcrown-isles': { x: 1020, z: 335.6 },
 };
 const nothing: Done = { records: [], places: [] };
 const everything: Done = {

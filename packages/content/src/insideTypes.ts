@@ -52,6 +52,8 @@ export interface Opens {
   shows?: { soldIn?: AreaId; rods?: readonly string[] };
   /** Any gear against this that they own: it is felt between two fingers, and never taken. */
   warm?: HazardKind;
+  /** The few seconds after a seventh wave of the Stormcrown Isles (`storm.ts`), when the sea has sucked it dry. */
+  wave?: true;
 }
 
 export interface InsideDoor {

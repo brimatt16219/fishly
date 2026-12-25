@@ -123,7 +123,7 @@ export interface Walker {
   /** Times a grown person's size: 0.66 is a child. */
   size?: number;
   /** A model in place of a person, such as a gull, which slides along instead of walking. */
-  model?: 'gull' | 'walker-leaves' | 'walker-snail' | 'walker-raft';
+  model?: 'gull' | 'walker-leaves' | 'walker-snail' | 'walker-raft' | 'walker-hat';
   /** How fast they go, in metres a second. */
   speed: number;
   /** The parts of their day, by the hour each begins. The last goes on until the first of the next day. */

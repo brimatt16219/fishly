@@ -521,6 +521,7 @@ export {
   readIsleRequest,
   waterNow,
 } from './isles.ts';
+export * from './jar.ts';
 export * from './jobs.ts';
 export { blow, glassOf, heartOf, type KilnLoad, kilnPrice, shapeOf } from './kiln.ts';
 export {
@@ -761,6 +762,8 @@ export {
   xpToNext,
   xpToReach,
 } from './reward.ts';
+export * from './ring.ts';
+export * from './ringBot.ts';
 export {
   type Chill,
   chilled,

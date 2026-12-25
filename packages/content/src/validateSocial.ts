@@ -13,8 +13,8 @@ export function checkSocial(content: Content, entry: (where: string) => Entry): 
   const names = entry('emotes');
   const inTray = emotes.filter(({ apart }) => !apart);
   names.whole('how many the tray holds', inTray.filter(({ earn }) => !earn).length, 1, 9);
-  // A row under the nine, for whoever has earned them.
-  names.whole('how many are earned', inTray.filter(({ earn }) => earn).length, 0, 3);
+  // Two rows under the nine, for whoever has earned them.
+  names.whole('how many are earned', inTray.filter(({ earn }) => earn).length, 0, 6);
   const ids = emotes.map(({ id }) => id);
   if (new Set(ids).size < ids.length) names.fail('two have the same id.');
   for (const { id, name, seconds } of emotes) {

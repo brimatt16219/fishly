@@ -185,9 +185,9 @@ describe('boats', () => {
   };
 
   it('come in four fleets of three, the odd ones earned and the rest for coins', () => {
-    // On top of them the crews of Lashings give a ship each.
+    // On top of them the crews of Lashings give a ship each. The Wall Watch has none.
     const bought = CONTENT.boats.filter(({ earn }) => earn?.by !== 'crew');
-    expect(CONTENT.boats).toHaveLength(bought.length + CONTENT.crews.crews.length);
+    expect(CONTENT.boats).toHaveLength(bought.length + CONTENT.crews.crews.length - 1);
     for (const fleet of ['working', 'fast', 'deck', 'odd']) {
       expect(bought.filter((entry) => entry.fleet === fleet)).toHaveLength(3);
     }

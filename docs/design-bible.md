@@ -2159,7 +2159,19 @@ Proposed (task 5.22, first version). Every name is a placeholder.
 
 **Its boss and its hunt** are the Weatherback and the Stray Point: see Bosses and Hunts. While the Weatherback is up there are no waves and no lightning on the Isles.
 
-**Left for later:** the insides, five more people who talk and those who only walk about, a trial, a board of jobs, a guild's group, and the race round the ring.
+**Its town.** Fifteen people talk and four only walk about, one of them after his hat and one holding a door that has lost its house. _The Battened Hatch_ has beds that are screwed down; Dilys Gust throws the post upwind; Ivo Eddy cannot stand up straight without a wind to lean on. The town has a board of jobs of its own, but no part in the parcel round yet: every road of the round is walked, and this one would go over the Terraces.
+
+**The trial, _Lean On It_** (Ivo Eddy, in two parts). Every few seconds a gust blows the bar to the left for as long as it lasts, and only holding on stands against it. Letting go in a gust costs some of the catch.
+
+**The Wall Watch** (Hepzibah, at the watch book on the harbour wall) is the fourth crew with five ranks, from Splashed to Dry, by the rules of those of Lashings: it asks for sevenths stood through, the bell, forks and fish of these waters, and gives a hat, a way of ringing a bell without a clapper and a flag. It has no boat.
+
+**The great jar** in Lee Harbour. At 5, 13 and 21 o'clock lightning runs round the crown. Whoever has set a copper fork at one of five posts by then leads it into the jar, and until the next run the lee of the harbour glows and fish bite there sooner, for everybody: by 5% with one fork, by 15% with all five. One fork for each player and each post. It pays no coins.
+
+**Against the Letter**, the round of the crown by boat (`packages/content/src/ring.ts`): eight pairs of buoys on the outside, with the storm, gold ones towards the crown and red ones towards the sea. As at the Whistling Arches a time is the room's, and is set against the fair and the swift time of the boat it is sailed in (`pnpm ring`). A round takes two to six minutes and pays nothing by itself; two tales of Dilys Gust ask for a fair and a swift one, and each pays once.
+
+**Its insides:** the Candle Room, where Osanna has not gone out for eleven years; the parlour of the inn; and Under the Wall, behind a door that the sea stands in. The seventh sucks it dry for six seconds (three were planned, and proved too few on a phone), and from within it always opens.
+
+**The rest of its tale.** In _One in Five_ Rolf, the dishonest twin, says five sentences of which one is true, and which it is can be worked out. In _Frills_ Tabitha wants to sew something that is of no use, for somebody who has no weather. In _The Finger_ it turns out that the crown is not closing: somebody has taken it in by a finger, as one does for a child, and left room to let it out again.
 
 ### Lashings
 

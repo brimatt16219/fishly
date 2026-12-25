@@ -40,6 +40,15 @@ const EMOTES: readonly Emote[] = [
     earn: { by: 'crew', crew: 'overdue', rank: 4 },
     holds: 'mug',
   },
+  // And that of the Wall Watch of Lee Harbour: a bell without a clapper.
+  {
+    id: 'ring',
+    name: 'Ring',
+    seconds: 3.4,
+    handsFree: true,
+    earn: { by: 'crew', crew: 'wall-watch', rank: 4 },
+    holds: 'dumb-bell',
+  },
 ];
 
 /** Benches seat two. The dock edges were checked against the walk map: water below, boards behind, nothing in the way. */

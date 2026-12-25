@@ -1,7 +1,7 @@
 import type { AreaId, Corner } from './types.ts';
 
 /** What somebody can do about the storm of the Stormcrown Isles, as quests count it. */
-export const STORM_DEEDS = ['toll', 'wave', 'glass', 'struck'] as const;
+export const STORM_DEEDS = ['toll', 'wave', 'glass', 'struck', 'fork'] as const;
 export type StormDeed = (typeof STORM_DEEDS)[number];
 
 /** One of the basins that the seventh wave fills. */
@@ -49,6 +49,8 @@ export interface StormRules {
   to: readonly { x: number; z: number }[];
   /** The bell on the wall, and how many seconds before or after the seventh a ring still counts. */
   bell: { x: number; y: number; z: number; reach: number; within: number };
+  /** Seconds after each seventh for which the door under the breakwater stands dry. */
+  dry: number;
   /** The glass trees that lightning goes to, one after another, and how near is near. */
   trees: readonly { x: number; y: number; z: number }[];
   near: number;

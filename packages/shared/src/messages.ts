@@ -256,6 +256,10 @@ export const ROOM = {
   pour: 'pour',
   /** Browser to room: a StormRequest, on the Stormcrown Isles. Room to browser: a StormMessage. */
   storm: 'storm',
+  /** The round of the crown of Stormcrown, by boat. */
+  ring: 'ring',
+  /** The copper forks round the Stormcrown Isles, and the great jar. */
+  jar: 'jar',
   /** Browser to room: a TempleRequest, in one of the rooms of the temple of Swelter. Room to browser: a TempleMessage. */
   temple: 'temple',
   /** Room to browser: a PassersMessage, of the fish that swim by near the player. */

@@ -134,7 +134,7 @@ function checkHomes({ homes, areas, bell }: Content, problems: string[]): void {
 }
 
 export function checkOpens(entry: Entry, opens: Opens, content: Content): void {
-  const { quest, found, time, dreams, word, shows, ranks, rains, warm } = opens;
+  const { quest, found, time, dreams, word, shows, ranks, rains, warm, wave } = opens;
   if (
     shows &&
     !content.rods.some(
@@ -154,6 +154,7 @@ export function checkOpens(entry: Entry, opens: Opens, content: Content): void {
     !word &&
     !shows &&
     !warm &&
+    !wave &&
     !ranks &&
     !rains?.length
   )

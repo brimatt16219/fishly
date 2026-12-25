@@ -5,6 +5,7 @@ import { SPARE_BLANKET } from './insides/spareBlanket.ts';
 import { INN_SPOTS, type OutdoorInn } from './maps/innThings.ts';
 import { onBoot } from './places/frostspireReach/at.ts';
 import { inSea, QUAY } from './places/lashings/at.ts';
+import { onCrown } from './places/stormcrown/at.ts';
 import { onSwelter } from './places/swelter/at.ts';
 import { SEA } from './sea.ts';
 import type { Inn } from './townTypes.ts';
@@ -33,6 +34,7 @@ const LIES: Readonly<Record<OutdoorInn, { at: Spot; turn: number }>> = {
   'frostspire-reach': { at: onBoot, turn: 45 },
   lashings: { at: (x, z) => inSea(QUAY.at(x, z)), turn: QUAY.turn },
   swelter: { at: onSwelter, turn: 0 },
+  'stormcrown-isles': { at: onCrown, turn: 0 },
 };
 
 /** Where the keeper of an inn stands, for `innFolk.ts`. */
@@ -103,6 +105,13 @@ export const INNS: readonly Inn[] = [
     gives:
       'Yours. And the bucket goes with it. It is a good bucket. You will come to like the sound.',
     has: 'Yours, still. I have emptied your bucket. It is about where it was, now.',
+  }),
+  inn('stormcrown-isles', {
+    name: 'The Battened Hatch',
+    person: 'hugh',
+    gives:
+      'Then it is yours. Four screws, one at each corner. Of the bed. You I only do on request.',
+    has: 'Yours is where you left it. It is where EVERYBODY left it. That is the beauty of it.',
   }),
 ];
 

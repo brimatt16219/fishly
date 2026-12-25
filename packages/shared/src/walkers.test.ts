@@ -192,8 +192,14 @@ describe('the people of the towns who go about their day', () => {
     const out = (hour: number) =>
       days.filter(({ day }) => !walkerAt(day, hour).away).map(({ walker }) => walker.id);
     expect(out(10).length).toBeGreaterThanOrEqual(5);
-    // One of them because of the snoring.
-    expect(out(23)).toEqual(['night-fisher', 'table-left', 'table-right', 'plug-gentleman']);
+    // One of them because of the snoring, and one because the house is gone, and he has only the door.
+    expect(out(23)).toEqual([
+      'night-fisher',
+      'table-left',
+      'table-right',
+      'plug-gentleman',
+      'keeps-the-door',
+    ]);
     // Somebody is always there to be seen.
     for (let hour = 0; hour < 24; hour += 0.25) expect(out(hour).length).toBeGreaterThan(0);
   });

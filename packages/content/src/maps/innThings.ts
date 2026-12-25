@@ -57,6 +57,12 @@ export const INN_SPOTS: Readonly<Record<OutdoorInn, InnSpots>> = {
     keeper: [-4.9, 1.05, 84.4, 15],
     wakes: [-2.5, 85.4],
   },
+  // Between the shrine and the brink, held down at each corner.
+  'stormcrown-isles': {
+    bed: [-17.4, 1.8, 139.4, 0],
+    keeper: [-15, 1.8, 140.5, 15],
+    wakes: [-17.4, 141.7],
+  },
 };
 
 /** The bed of a town as a row of its list. The version is the town's place among the towns after Lanternquay. */

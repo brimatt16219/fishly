@@ -30,6 +30,11 @@ export const STORM_FOLK: readonly Townsperson[] = [
         line: 'A real one, on top of ours. Today the seventh climbs two steps higher, and fills the great basins.',
       },
       {
+        when: { rank: { crew: 'wall-watch', least: 5 } },
+        greet: 'Dry! Six. Seven.',
+        line: 'You are Dry. I say it to the wall sometimes, when it is late. It has always liked to hear of one.',
+      },
+      {
         when: { done: 'somebody-sat-here', days: 1 },
         greet: 'Four. Or was it five?',
         line: 'I lost count again this morning. On purpose. Do not tell anybody. It is like taking off a shoe.',

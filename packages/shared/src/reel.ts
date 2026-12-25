@@ -1,6 +1,6 @@
 import type { ReelRules, RodStats } from '@fishly/content';
 import { type FishPath, isInTheAir, isStruck, markOf } from './fishPath.ts';
-import { judgeTrial, startKept, type TrialKept, type TrialStep } from './trialRule.ts';
+import { blownSpeed, judgeTrial, startKept, type TrialKept, type TrialStep } from './trialRule.ts';
 
 /**
  * The reel fight: a bar the player steers along a track, a fish marker that
@@ -314,6 +314,7 @@ export function stepReel(
   let speed = waits ? 0 : state.barSpeed + (holding ? setup.push : -setup.drift);
   if (speed > setup.topSpeed) speed = setup.topSpeed;
   if (speed < -setup.topSpeed) speed = -setup.topSpeed;
+  speed = blownSpeed(setup.trial, state.step, holding) ?? speed;
   let bar = state.bar + speed;
   const half = setup.barWidth / 2;
   if (bar < half) {

@@ -37,6 +37,7 @@ export const STORM: StormRules = {
   gear: 'oilskins',
   to: [onCrown(-26, 152), onCrown(-24.6, 153), onCrown(-27.4, 153), onCrown(-26, 154.4)],
   bell: { ...onCrown(WAVE_BELL.x, WAVE_BELL.z), y: WAVE_BELL.y, reach: 2.6, within: 3 },
+  dry: 6,
   trees: GLASS_TREES.map(([x, z]) => ({ ...onCrown(x, z), y: LEVEL.kiln })),
   near: 6,
   splinters: SPLINTERS.map(([x, z]) => ({ ...onCrown(x, z), y: LEVEL.strand })),
