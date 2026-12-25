@@ -25561,12 +25561,12 @@
    ]
   },
   {
-   "name": "shore-find",
+   "name": "washed-find",
    "group": "props",
    "sits": "ground",
    "variants": [
     {
-     "node": "shore-find__0",
+     "node": "washed-find__0",
      "triangles": 152,
      "min": [
       -0.441,
@@ -25587,17 +25587,17 @@
      ]
     },
     {
-     "node": "shore-find__1",
+     "node": "washed-find__1",
      "triangles": 84,
      "min": [
-      -0.423,
+      -0.416,
       0.0,
-      -0.22
+      -0.214
      ],
      "max": [
-      0.484,
-      0.373,
-      0.329
+      0.488,
+      0.36,
+      0.344
      ],
      "lights": [],
      "feet": [
@@ -25608,7 +25608,7 @@
      ]
     },
     {
-     "node": "shore-find__2",
+     "node": "washed-find__2",
      "triangles": 196,
      "min": [
       -0.21,
@@ -25629,7 +25629,7 @@
      ]
     },
     {
-     "node": "shore-find__3",
+     "node": "washed-find__3",
      "triangles": 80,
      "min": [
       -0.162,
@@ -25650,7 +25650,7 @@
      ]
     },
     {
-     "node": "shore-find__4",
+     "node": "washed-find__4",
      "triangles": 116,
      "min": [
       -0.355,

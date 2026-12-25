@@ -58,7 +58,7 @@ def star_under_glass(m, v):
     m.light(0, 0.46, 0.1)
 
 
-@model("shore-find", "props", 5)
+@model("washed-find", "props", 5)
 def shore_find(m, v):
     """Washed up in the night, in the order of `shore.kinds`: a shell, sea glass, a float, a boot, a striped stone."""
     m.stands()

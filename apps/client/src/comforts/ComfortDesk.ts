@@ -287,10 +287,10 @@ export class ComfortDesk {
         this.finds.delete(spot);
         continue;
       }
-      if (shown || !models.ready('shore-find')) continue;
+      if (shown || !models.ready('washed-find')) continue;
       const y = ground(at.x, at.z);
       if (y === undefined) continue;
-      const model = models.spawn('shore-find', rules.shore.kinds[kind]?.variant ?? 0);
+      const model = models.spawn('washed-find', rules.shore.kinds[kind]?.variant ?? 0);
       model.position.set(at.x, y, at.z);
       model.rotation.y = (spot % 5) * 0.3 - 0.6;
       this.finds.set(spot, model);

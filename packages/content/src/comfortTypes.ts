@@ -29,7 +29,7 @@ export interface StarRules {
 /** Something washed up on a beach. Which one it is changes the picture and the words, never the worth. */
 export interface ShoreFindKind {
   id: string;
-  /** Which version of the model `shore-find`. */
+  /** Which version of the model `washed-find`. */
   variant: number;
   /** Said as it is picked up. */
   says: string;

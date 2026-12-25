@@ -503,7 +503,7 @@ export class Comforts {
 
   /**
    * `star`: a piece may be taken again at once. `shore`: the shores are filled as on a new
-   * day. `everySea`: only so many are still missing. `good`: a good day for a minute.
+   * day. `everySea`: only so many are still missing. `good`: a good day for an hour.
    */
   force(seat: Seat, asked: { [key: string]: unknown }): void {
     const kept = this.kept.get(seat.id);

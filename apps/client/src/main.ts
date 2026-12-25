@@ -1302,9 +1302,13 @@ async function start(): Promise<void> {
     ground: (x, z) => footing?.topAt(x, z),
     water: () => {
       const { x, z } = player.position;
-      for (let far = 5; far <= COMFORTS.bucket.far - 1; far += 1) {
-        const at = { x: x + Math.sin(facing) * far, z: z + Math.cos(facing) * far };
-        if (walk?.waterAt(at.x, at.z) && walk.castReaches(x, z, at.x, at.z)) return at;
+      // Ahead if there is water, and else to whichever side has some.
+      for (const turn of [0, 45, -45, 90, -90, 135, -135, 180]) {
+        const way = facing + (turn * Math.PI) / 180;
+        for (let far = 5; far < COMFORTS.bucket.far; far++) {
+          const at = { x: x + Math.sin(way) * far, z: z + Math.cos(way) * far };
+          if (walk?.waterAt(at.x, at.z) && walk.castReaches(x, z, at.x, at.z)) return at;
+        }
       }
       return undefined;
     },
@@ -5973,9 +5977,10 @@ async function start(): Promise<void> {
     comforts: (message) => {
       comforts.hear(message);
       // Quietly: on the card of the fish, and only once it is a row to speak of.
-      if (message.type === 'run' && message.run >= 3 && (landed || cardDue)) {
-        broughtDue.push(`Clean, ${message.run} in a row`);
-      }
+      if (message.type !== 'run' || message.run < 3) return;
+      const words = `Clean, ${message.run} in a row`;
+      if (landed || cardDue) broughtDue.push(words);
+      else if (card.visible) card.bring(words);
     },
     boat: (message) => {
       switch (message.type) {

@@ -101,10 +101,10 @@ export class NowPanel extends ListPanel {
     };
   }
 
-  private pageOf(facts: NowFacts): Pick<ListPage, 'body' | 'hint'> {
+  private pageOf(facts: NowFacts): Pick<ListPage, 'body' | 'hint' | 'lines'> {
     switch (this.tab) {
       case 'next':
-        return { body: this.next(facts) };
+        return { body: this.next(facts), lines: 4 };
       case 'biting':
         return this.biting(facts);
       case 'helps':
@@ -163,7 +163,7 @@ export class NowPanel extends ListPanel {
     ];
   }
 
-  private biting(facts: NowFacts): Pick<ListPage, 'body' | 'hint'> {
+  private biting(facts: NowFacts): Pick<ListPage, 'body' | 'hint' | 'lines'> {
     const { area, records } = facts;
     const name = AREAS.find(({ id }) => id === area)?.name;
     if (!area || !name) return { body: [this.text('Stand by some water, and ask again.')] };
@@ -251,7 +251,7 @@ export class NowPanel extends ListPanel {
     ];
   }
 
-  private sea({ everySea }: NowFacts): Pick<ListPage, 'body' | 'hint'> {
+  private sea({ everySea }: NowFacts): Pick<ListPage, 'body' | 'hint' | 'lines'> {
     if (!everySea) return { body: [this.text('Nobody has counted yet.')] };
     const { count, needs, helpers, left, helped, good } = everySea;
     const { everySea: rules } = COMFORTS;
@@ -260,11 +260,12 @@ export class NowPanel extends ListPanel {
     const isDone = count >= needs;
     const bait = BAITS.find(({ id }) => id === thanks.bait.id)?.name ?? 'bait';
     return {
+      lines: 5,
       body: [
         {
           key: 'goal',
           name: goal.name,
-          count: `${number(Math.min(count, needs))}/${number(needs)}`,
+          count: `${number(Math.max(0, Math.min(count, needs)))}/${number(needs)}`,
           details: [
             goal.goal,
             isDone ? 'Done, all together' : `${number(needs - count)} to go`,

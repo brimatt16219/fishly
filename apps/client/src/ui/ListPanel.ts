@@ -119,7 +119,7 @@ export interface ListPage extends Omit<Laid, 'body' | 'news' | 'foot'> {
   /** Buttons side by side for which the rows keep room, where that differs between moments of one tab. */
   sides?: 0 | 1 | 2 | 3 | 4;
   /** Lines of words to a row: three, or fewer where no row has that much to say. */
-  lines?: 1 | 2;
+  lines?: 1 | 2 | 4 | 5;
   /** The rows keep a line for `packs`, also while none has any. */
   packed?: boolean;
   /**
