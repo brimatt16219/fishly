@@ -49,6 +49,14 @@ export class HuntBot {
     return this.line !== undefined;
   }
 
+  /** Lets go to throw again from somewhere else, `now` in seconds. */
+  letsGo(now: number): HuntRequest[] {
+    if (!this.line) return [];
+    this.line = undefined;
+    this.castAt = now + 1.2;
+    return [{ type: 'letGo' }];
+  }
+
   /** Hears something the room said, `now` in seconds on its own clock. */
   hear(event: HuntEvent, now: number): void {
     switch (event.type) {
@@ -105,19 +113,39 @@ export class HuntBot {
     const open = holdsLines(at.mood);
     if (!open) this.line = undefined;
     // A rope that has to be hauled comes before a line of one's own.
-    if (this.line && at.turn && now >= this.workAt) {
+    const { kind } = this.hunt.thing;
+    const isCalled = kind === 'quarrel' || kind === 'sides';
+    if (this.line && at.turn && !isCalled && now >= this.workAt) {
       this.line = undefined;
       this.workAt = now + 1;
       this.castAt = now + 1.2;
       return [{ type: 'letGo' }, { type: 'work' }];
     }
-    if (this.line) return this.reel(now, this.isLoose(at));
+    if (this.line) return [...this.calls(now, at), ...this.reel(now, this.isLoose(at))];
     if (open && this.canHold && at.reaches) {
       if (now < this.castAt || this.path.length === 0) return [];
       this.castAt = now + 1.5;
       return [{ type: 'cast' }];
     }
     return this.work(now, at);
+  }
+
+  /** Work that takes no hand off the reel: a word to the two of them, or an anchor thrown over. */
+  private calls(
+    now: number,
+    { mood, away, turn }: { mood: HuntMood; away: number; turn?: boolean | undefined },
+  ): HuntRequest[] {
+    const { thing } = this.hunt;
+    if (thing.kind !== 'quarrel' && thing.kind !== 'sides') return [];
+    if (now < this.workAt || away > thing.near) return [];
+    if (!this.canHold) {
+      this.workAt = now + 5 + this.random() * 2;
+      return [{ type: 'work' }];
+    }
+    if (!turn) return [];
+    if (thing.kind === 'quarrel' ? mood !== 'feeds' : mood === 'rolls') return [];
+    this.workAt = now + 2;
+    return [{ type: 'work' }];
   }
 
   private work(
@@ -141,6 +169,9 @@ export class HuntBot {
       // Never quite on the beat, and now and then well off it.
       this.workAt = now + thing.hums.every * 0.6;
       return this.random() < this.skill.misses ? [] : [{ type: 'work' }];
+    }
+    if (thing.kind === 'quarrel' || thing.kind === 'sides') {
+      return this.calls(now, { mood, away, turn });
     }
     if (thing.kind === 'strikes') {
       if (mood !== 'hums' || away > thing.near) return [];

@@ -208,7 +208,9 @@ function visitorsNow(content: Content, conditions: CatchConditions): CatchChance
   return visitors.flatMap((id) => {
     const fish = content.fish.find((one) => one.id === id);
     if (!fish || !canHook(fish, rod.strength)) return [];
-    const plain = content.travellerOdds[fish.rarity] ?? 0;
+    // Those that go about with a stray weather have odds of their own.
+    const goes = content.travels.travellers.some((one) => one.fish === id);
+    const plain = (goes ? content.travellerOdds : content.strayOdds)[fish.rarity] ?? 0;
     const chance = plain * suits(content, fish, conditions) * drawnBy(content, conditions, fish);
     return [{ fish, chance }];
   });

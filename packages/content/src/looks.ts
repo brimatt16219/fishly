@@ -223,6 +223,11 @@ export const LOOKS: LookCatalogue = {
     ],
     neck: [
       { id: 'none', name: 'None' },
+      {
+        id: 'oldknot',
+        name: 'Old knot',
+        earn: { by: 'hunt', hunt: 'the-quarrel', landings: 7 },
+      },
       { id: 'scarf', name: 'Scarf' },
       { id: 'longscarf', name: 'Long scarf' },
       { id: 'bandana', name: 'Neckerchief' },
@@ -329,6 +334,11 @@ export const LOOKS: LookCatalogue = {
         id: 'longlights',
         name: 'Long lights',
         earn: { by: 'hunt', hunt: 'long-lantern', landings: 7 },
+      },
+      {
+        id: 'ashwings',
+        name: 'Ash wings',
+        earn: { by: 'hunt', hunt: 'ash-flight', landings: 7 },
       },
       { id: 'poker', name: 'Hot poker', earn: { by: 'hunt', hunt: 'slowburn', landings: 7 } },
       ...UNDERSOLD_LOOKS.back,

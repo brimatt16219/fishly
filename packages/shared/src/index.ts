@@ -505,11 +505,14 @@ export {
   type HuntSaid,
 } from './hunt/run.ts';
 export { anvilAt } from './hunt/things/crust.ts';
+export { fromShore, rayLands, raySpot } from './hunt/things/flight.ts';
 export { guestStop } from './hunt/things/guest.ts';
 export { lampAt } from './hunt/things/lamps.ts';
 export { untilRing } from './hunt/things/meetings.ts';
+export { headAt, nearerHead, type Side } from './hunt/things/quarrel.ts';
 export { strokeAt } from './hunt/things/robes.ts';
 export { ropeAt } from './hunt/things/ropes.ts';
+export { holdsBoth, linesNeeded, sideOf } from './hunt/things/sides.ts';
 export { marksLeft } from './hunt/things/strikes.ts';
 export { type HuntMood, holdsLines } from './hunt/things/thing.ts';
 export { windowAt } from './hunt/things/windows.ts';
@@ -929,6 +932,7 @@ export {
   writeHands,
 } from './stopclock.ts';
 export * from './storm.ts';
+export { strayAt, strayOver } from './strays.ts';
 export * from './temple.ts';
 export { DAY_PARTS, hoursIn, timeOfDay } from './time.ts';
 export { masterTitle, titleEarned, titleWords } from './titles.ts';

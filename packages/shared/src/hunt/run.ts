@@ -235,6 +235,7 @@ export class HuntRun {
 
   /** Whether a player's rod can hold it at all. */
   holds({ strength, heatproof }: Pick<HuntRod, 'strength' | 'heatproof'>): boolean {
+    if (this.hunt.dreamt) return true;
     return strength >= this.kg && (!this.hunt.heat || heatproof === true);
   }
 
@@ -257,7 +258,9 @@ export class HuntRun {
       this.refusal = this.thing.touched(now);
       return false;
     }
-    return this.pull.cast(id, part.rod, now);
+    if (!this.pull.cast(id, part.rod, now)) return false;
+    this.thing.hooked(part, now);
+    return true;
   }
 
   press(id: string, turn: number, step: number, held: boolean): void {
@@ -336,7 +339,7 @@ export class HuntRun {
         part.pulled += seconds;
         part.pulledAt = now;
       }
-      this.strength = Math.max(0, this.strength - each * seconds);
+      this.strength = this.thing.drain(id, each * seconds);
       return this.strength > 0;
     });
     for (const one of said) {

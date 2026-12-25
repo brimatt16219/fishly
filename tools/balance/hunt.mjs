@@ -12,7 +12,14 @@ import { CONTENT } from '../../packages/content/src/secret.ts';
 import { BOT_SKILLS } from '../../packages/shared/src/boss/bot.ts';
 import { HuntBot } from '../../packages/shared/src/hunt/bot.ts';
 import { HuntRun } from '../../packages/shared/src/hunt/run.ts';
-import { averageGrams, catchXp, startFight } from '../../packages/shared/src/index.ts';
+import {
+  averageGrams,
+  catchXp,
+  headAt,
+  raySpot,
+  sideOf,
+  startFight,
+} from '../../packages/shared/src/index.ts';
 import { stream } from '../../packages/shared/src/random.ts';
 import { playReel } from '../../packages/shared/src/reelBot.ts';
 import { averageWorth } from './play.mjs';
@@ -26,6 +33,9 @@ const TARGETS = {
   // Beside the way to them lies the open sea, which brings as much.
   'near-isles': OF_AREAS['open-sea'],
 };
+
+/** The open sea is for all levels, and what comes up there far out is not. */
+const BESIDE = { 'the-quarrel': 'mistmere-fen' };
 
 const TICK = 0.05;
 /** What a player of the hunt's level has in hand. */
@@ -71,7 +81,16 @@ function placed(hunt, run, i, who, now) {
     }
     return { x, z, ready: true };
   }
-  if (hunt.thing.kind === 'strikes') {
+  if (hunt.thing.kind === 'quarrel') {
+    // In boats before the one they are at, or on their way round to the other.
+    const head = headAt(hunt.thing, at, run.sides?.get(i)?.side ?? 0);
+    const out = 7 + (i % 3);
+    const turn = at.heading + ((i % 5) - 2) * 0.2;
+    const x = head.x + Math.sin(turn) * out;
+    const z = head.z + Math.cos(turn) * out;
+    return { x, z, ready: now >= (run.sides?.get(i)?.from ?? 0) };
+  }
+  if (hunt.thing.kind === 'strikes' || hunt.thing.kind === 'sides') {
     // In boats that lie still, and follow a little now and then.
     const out = 9 + (i % 3);
     return { x: at.x + Math.sin(angle) * out, z: at.z + Math.cos(angle) * out, ready: true };
@@ -99,6 +118,24 @@ function placed(hunt, run, i, who, now) {
   return undefined;
 }
 
+/** Seconds to sail from before one of the two of them to before the other. */
+const ROUND_TO_THE_OTHER = 5;
+
+/** Which of the two of them a stand-in is at: it goes over once the other is well behind. */
+function goesOver(hunt, run, who, i, now) {
+  if (hunt.thing.kind !== 'quarrel') return false;
+  run.sides ??= new Map(who.map((_, one) => [one, { side: one % 2, from: 0 }]));
+  const mine = run.sides.get(i);
+  const [own, other] = [mine.side, 1 - mine.side].map((side) => run.thing.sight.taken[side]);
+  // Alone it can lag further, so it is sailed round less often.
+  const lags = who.length === 1 ? 24 : 9;
+  const goes = who.length === 1 || i % 4 < 2;
+  if (!goes || now < mine.from + 4 || (own > 0 && other - own < lags)) return false;
+  if (other <= 0) return false;
+  run.sides.set(i, { side: 1 - mine.side, from: now + ROUND_TO_THE_OTHER });
+  return true;
+}
+
 /** Whether a rule has work for one of them where they stand, and it is them who sees to it. */
 function hasTurn(hunt, run, who, index) {
   // Whoever has no rod for it takes the work first.
@@ -108,6 +145,16 @@ function hasTurn(hunt, run, who, index) {
   const { taken, count } = run.thing.sight;
   if (thing.kind === 'crust') return i < 4 && run.mood === 'cools' && taken[0] !== index % 2;
   if (thing.kind === 'gulps') return run.mood === 'drinks';
+  if (thing.kind === 'quarrel') return i === 0;
+  if (thing.kind === 'sides') {
+    // Whoever is on the fuller side throws one over to the other, if it is wanted there.
+    const [left, right, onLeft, onRight] = taken;
+    const at = run.at();
+    const one = run.player(`bot ${index}`);
+    const side = one ? sideOf(at, one.x, one.z) : 0;
+    const [far, hasOne] = side === 0 ? [right, onRight] : [left, onLeft];
+    return far < Math.max(1, count) && !hasOne;
+  }
   // One of them lights a lamp in the dark, and nobody thinks of a second one.
   if (thing.kind === 'lamps') return i === 0 && run.mood === 'dark' && taken.length === 0;
   // The first few keep the ropes that are needed, each their own.
@@ -154,6 +201,9 @@ export function playTogether(hunt, who, seed, { secret = SECRETS[hunt.id], lag =
         else if (act.type === 'work') run.work(one.id, now);
         else if (act.type === 'letGo') run.drop(one.id);
         else run.press(one.id, act.turn, act.step, act.held);
+      }
+      if (goesOver(hunt, run, who, i, now)) {
+        one.back.push(...one.bot.letsGo(now).map((act) => ({ at: now, act })));
       }
       const stands = placed(hunt, run, i, who, now);
       let ready = true;
@@ -252,6 +302,11 @@ export function playEach(hunt, who, seed) {
       const [x, z] = stop.spots[stop.as === 'mirror' ? 1 : i % stop.spots.length];
       return { id: `bot ${i}`, skill, spot: { x, z }, until: 0, tries: 0, landed: 0, clean: false };
     }
+    if (thing.kind === 'flight') {
+      const ray = (i * 3) % run.thing.sight.count;
+      const spot = raySpot(thing, ray, run.thing.sight.count);
+      return { id: `bot ${i}`, skill, spot, until: 0, tries: 0, landed: 0, clean: false };
+    }
     const spot = {
       x: on.x + Math.cos(on.heading) * out,
       z: on.z - Math.sin(on.heading) * out,
@@ -278,6 +333,10 @@ export function playEach(hunt, who, seed) {
       const took = 0.6 + 1.1 + 0.5 + fight.steps / setup.stepsPerSecond;
       one.until = now + took + 2;
       if (fight.outcome !== 'landed') continue;
+      if (hunt.thing.kind === 'flight' && fight.steps / setup.stepsPerSecond > hunt.thing.cools) {
+        // It is stone by now, and out of the flight all the same.
+        one.stone = true;
+      }
       run.thing.take(light);
       one.landed = now + took;
       one.clean = fight.clean;
@@ -290,8 +349,9 @@ export function playEach(hunt, who, seed) {
     seconds: mean((one) => one.landed),
     turns: players.reduce((sum, one) => sum + one.tries, 0) / players.length,
     clean: mean((one) => (one.clean ? 1 : 0)),
-    lands: lands.length,
-    helped: 0,
+    lands: lands.filter((one) => !one.stone).length,
+    // Theirs had cooled.
+    helped: lands.filter((one) => one.stone).length,
     none: players.length - lands.length,
     snaps: 0,
     pulled: 0,
@@ -370,7 +430,7 @@ if (import.meta.main) {
     console.log(`\n${hunt.name}, ${hunt.stays / 60} min, for level ${hunt.level}`);
     console.table(rows);
     const { coins, plain, xp, clean } = worth(hunt);
-    const { catchesPerHour, xpPerCatch, coinsPerCatch } = TARGETS[hunt.area];
+    const { catchesPerHour, xpPerCatch, coinsPerCatch } = TARGETS[BESIDE[hunt.id] ?? hunt.area];
     const minutes = (value, each) => ((value / (each * catchesPerHour)) * 60).toFixed(1);
     prices.push({
       hunt: hunt.id,

@@ -1296,6 +1296,7 @@ export interface Content {
   hunters: HunterRules;
   travels: TravelRules;
   /** The chance of a traveller where it is that day, out of all casts, by its rarity. */
+  strayOdds: Readonly<Partial<Record<RarityId, number>>>;
   travellerOdds: Readonly<Partial<Record<RarityId, number>>>;
   hold: HoldRules;
   crust: CrustRules;

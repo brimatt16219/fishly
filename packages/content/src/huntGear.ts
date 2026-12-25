@@ -133,6 +133,33 @@ export const HUNT_BOBBERS: readonly Bobber[] = [
     earn: { by: 'hunt', hunt: 'nobodys-ship', landings: 3 },
     effect: { kind: 'glint', colors: [0xe6f6ff, 0xa8d8ff, 0x6f86b8], rate: 0.7, burst: 8 },
   },
+  {
+    id: 'let-it-out',
+    name: 'Let It Out',
+    description: 'A very small breath, still warm. Feel free.',
+    soldIn: null,
+    price: 0,
+    earn: { by: 'hunt', hunt: 'ash-flight', landings: 3 },
+    effect: { kind: 'embers', colors: [0xffe9c0, 0xff8a4c, 0x4a4857], rate: 0.9, burst: 8 },
+  },
+  {
+    id: 'both-sides',
+    name: 'Both Sides',
+    description: 'One end is brown and one is grey. Do not ask which is the top.',
+    soldIn: null,
+    price: 0,
+    earn: { by: 'hunt', hunt: 'the-quarrel', landings: 3 },
+    effect: { kind: 'bubbles', colors: [0xffffff, 0xd8b890, 0x9aa8b8], rate: 0.8, burst: 8 },
+  },
+  {
+    id: 'tip-of-it',
+    name: 'Tip of It',
+    description: 'Most of it is under the water. That is true of you as well.',
+    soldIn: null,
+    price: 0,
+    earn: { by: 'hunt', hunt: 'bergback', landings: 3 },
+    effect: { kind: 'glint', colors: [0xffffff, 0xc8ecff, 0x7fb8e0], rate: 0.9, burst: 9 },
+  },
 ];
 
 export const HUNT_DECOR: readonly Decor[] = [
@@ -191,6 +218,13 @@ export const HUNT_DECOR: readonly Decor[] = [
     kind: 'ornament',
     price: 0,
     earn: { by: 'hunt', hunt: 'nobodys-ship', landings: 7 },
+  },
+  {
+    id: 'on-the-rocks',
+    name: 'On the Rocks',
+    kind: 'ornament',
+    price: 0,
+    earn: { by: 'hunt', hunt: 'bergback', landings: 7 },
   },
 ];
 

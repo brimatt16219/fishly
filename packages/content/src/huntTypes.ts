@@ -233,6 +233,60 @@ export type HuntThing =
       steps: number;
       /** How near one has to be to walk along, in metres. */
       near: number;
+    }
+  /**
+   * A flight of rays that comes down on a shore, glowing. They cool: whoever takes longer to land
+   * theirs than it stays warm has one of stone.
+   */
+  | {
+      kind: 'flight';
+      /** Rays for one player, for each one more, and the most. */
+      least: number;
+      each: number;
+      most: number;
+      /** The line in the water along which they come down, and where in the air they come from, `[x, height, z]`. */
+      shore: readonly Corner[];
+      from: readonly [number, number, number];
+      /** Seconds one glides, and until the last of them has set out. */
+      glides: number;
+      follows: number;
+      /** Seconds from the start of the fight until one is stone, and the fish that is then on the hook. */
+      cools: number;
+      stone: string;
+    }
+  /**
+   * Two of them, each with a strength of its own, and a line is on whichever was nearer. If one falls
+   * too far behind the other, the strong one gives it a bite, and it recovers.
+   */
+  | {
+      kind: 'quarrel';
+      /** Where the two heads are, `[across, ahead]` from the middle, and what they are called. */
+      heads: readonly [readonly [number, number], readonly [number, number]];
+      names: readonly [string, string];
+      /** How far one may fall behind, as a share of its strength; and for somebody alone. */
+      apart: number;
+      alone: number;
+      /** Seconds the bite is on its way, and what it gives back. */
+      feeds: number;
+      gives: number;
+      /** Whoever scolds them keeps them from it for so many seconds. Then they do not listen for so many. */
+      hush: number;
+      deaf: number;
+      near: number;
+    }
+  /**
+   * It tires only while lines hold it on both of its sides. An anchor thrown over its back stands for
+   * one line on the far side, until it rolls.
+   */
+  | {
+      kind: 'sides';
+      /** Seconds from one roll to the next, how long it shows before, and how long it takes. */
+      every: number;
+      warns: number;
+      rolls: number;
+      /** Of so many lines one has to be on the weaker side, and one always. */
+      eachMore: number;
+      near: number;
     };
 /**
  * How the guest behaves at a stop. `lid`: it shuts and lifts, and takes a hook only lifted.
@@ -301,6 +355,8 @@ export interface Hunt {
   within?: number;
   /** Only those this near are told its news, in metres, and it takes no place of those that the whole sea hears of. */
   tells?: number;
+  /** It is dreamt, in the Unquiet Night: any rod holds it, and it leaves no fish. */
+  dreamt?: true;
   /** A throw is for it only if the player faces it, since others fish beside it. */
   faced?: true;
   words: {

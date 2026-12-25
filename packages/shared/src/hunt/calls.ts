@@ -244,6 +244,9 @@ export class HuntCalls {
         list.push({ where: where(hunt, 0), full });
       } else if (begins.by === 'weather' && !this.isResting(hunt, now)) {
         list.push({ where: where(hunt, 0), weather: begins.weather });
+      } else if (begins.by === 'deed') {
+        const done = this.done.get(hunt.id) ?? 0;
+        list.push({ where: where(hunt, 0), full: Math.round((done / begins.times) * 100) / 100 });
       }
     }
     return list;
