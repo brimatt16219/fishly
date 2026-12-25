@@ -58,8 +58,8 @@ const LOOK: RoomLook = {
   ],
 };
 
-const GLOW = { rim: 0xb4f0ff, deep: 0x1c5c9c, light: 0xf0fcff };
-const GILT = { rim: 0xffe49c, deep: 0x2c5c94, light: 0xfff8dc };
+const GLOW = { rim: 0x7cc4e0, deep: 0x1c5c9c, light: 0x5c9cd0 };
+const GILT = { rim: 0xd8b064, deep: 0x2c5c94, light: 0x6494c4 };
 /** Water of the city. What comes and goes is drawn by the page itself (`apps/client/src/choir`). */
 const water = (
   room: string,
@@ -252,8 +252,8 @@ const NAVE: InsideRoom = {
     ['choir-bell-mark', BELL_MARK.x, HIGH, BELL_MARK.z, 0],
     ['choir-hatch', HATCH.x, LOW, HATCH.z, 0],
     ['choir-broom-pile', 5.4, HIGH, 13, 20],
-    ['choir-lamp', -4.4, HIGH, -16.4, 0],
-    ['choir-lamp', 4.4, HIGH, -16.4, 0],
+    ['choir-lamp', -4.4, HIGH, -14.4, 0],
+    ['choir-lamp', 4.4, HIGH, -14.4, 0],
     ['choir-lamp', -4.4, HIGH, 16, 0],
     ['choir-lamp', 4.4, HIGH, 16, 0],
     ['choir-lamp', -41.6, HIGH, 8, 0],
@@ -557,7 +557,7 @@ const DOORS: readonly InsideDoor[] = [
       ...onSpire(WINCH.x, WINCH.z),
       reach: 2.4,
       label: 'Go down in the bell',
-      stand: { ...onSpire(WINCH.x + 2.6, WINCH.z + 0.6), facing: 90 },
+      stand: { ...onSpire(WINCH.x + 2.2, WINCH.z + 0.6), facing: 90 },
     },
     b: {
       room: 'choir-dock',
@@ -635,7 +635,7 @@ const DOORS: readonly InsideDoor[] = [
     a: {
       room: 'choir-nave',
       ...HELD_DOOR,
-      reach: 1.5,
+      reach: 2.4,
       label: 'Push at the wall',
       stand: { x: HELD_DOOR.x, z: HELD_DOOR.z + 1.8, facing: 0 },
     },

@@ -10,7 +10,7 @@ export const SUNKEN_CHOIR_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['whirling-sea'],
     share: 1.2,
     prefers: { bait: ['shore-shrimp'] },
-    fight: { behaviours: ['circler', 'darter'], tempo: 0.54, stamina: 0.42 },
+    fight: { behaviours: ['circler', 'darter'], tempo: 0.5, stamina: 0.4 },
   },
   'compass-ray': {
     habitats: ['whirling-sea'],
@@ -46,7 +46,7 @@ export const SUNKEN_CHOIR_SECRETS: Readonly<Record<string, FishSecret>> = {
   'riveters-crab': {
     habitats: ['launching-pool'],
     share: 1,
-    prefers: { time: ['day', 'dawn'], weather: ['clear', 'wind', 'rain'], bait: ['peeler-crab'] },
+    prefers: { time: ['day', 'dawn'], weather: ['clear', 'wind'], bait: ['peeler-crab'] },
     fight: { behaviours: ['sulker', 'thrasher'], tempo: 0.44, stamina: 0.8 },
   },
   // ---- The Nave
@@ -54,7 +54,7 @@ export const SUNKEN_CHOIR_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['treble-pool'],
     share: 1.1,
     prefers: { bait: ['shore-shrimp'] },
-    fight: { behaviours: ['darter', 'leaper'], tempo: 0.6, stamina: 0.3 },
+    fight: { behaviours: ['darter', 'leaper'], tempo: 0.5, stamina: 0.3 },
   },
   'candle-shrimp': {
     habitats: ['treble-pool', 'alto-pool', 'tenor-pool', 'bass-pool', 'under-the-rose'],
@@ -114,7 +114,7 @@ export const SUNKEN_CHOIR_SECRETS: Readonly<Record<string, FishSecret>> = {
   'home-by-dark-shark': {
     habitats: ['drowned-streets'],
     share: 1,
-    prefers: { time: ['night', 'dusk'], weather: ['fog', 'rain', 'clear'], bait: ['eel-strip'] },
+    prefers: { time: ['night', 'dusk'], weather: ['fog', 'rain'], bait: ['eel-strip'] },
     fight: { behaviours: ['feinter', 'circler', 'thrasher'], tempo: 0.62, stamina: 0.76 },
   },
   'number-eleven': {
@@ -154,7 +154,7 @@ export const SUNKEN_CHOIR_SECRETS: Readonly<Record<string, FishSecret>> = {
     share: 1,
     prefers: {
       time: ['night', 'dawn'],
-      weather: ['clear', 'stars', 'fog'],
+      weather: ['clear', 'stars'],
       bait: ['shore-shrimp'],
     },
     fight: { behaviours: ['drifter', 'leaper', 'diver'], tempo: 0.72, stamina: 1 },

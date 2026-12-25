@@ -387,7 +387,7 @@ def suit_part(m, v):
         m.box(0.04, 0.24, 0.04).at(0.1 * x, 0.44, 0.1 * z).paint("leaves")
         m.box(0.16, 0.05, 0.12).turn(math.degrees(a)).at(0.17 * x, 0.52, 0.17 * z).paint("leavesLight")
         m.ball(0.08, 1).at(0.1 * x, 0.66, 0.1 * z).paint(("paintRed", "coralPink")[i % 2])
-    m.stands()
+    m.stands(0.62)
 
 
 @thing("choir-chain", sits="free")

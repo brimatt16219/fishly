@@ -98,6 +98,8 @@ export class WhirlShow {
     switch (message.type) {
       case 'whirls':
         this.clear();
+        // Whoever comes near is at the wheel until they have let go of it for a while.
+        this.touchedAt = page;
         for (const { id, stretches, free } of message.whirls) {
           const course = new Course<PoolStretch['kind']>();
           course.add(...stretches);

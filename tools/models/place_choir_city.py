@@ -245,7 +245,7 @@ def page(m, v):
     for i in range(4):
         m.box(0.3, 0.05, 0.03).at(0, 0, -0.18 + i * 0.12).paint("choirGold")
     m.light(0, 0.04, 0)
-    m.stands()
+    m.stands(0.5)
 
 
 # --- The Dry Dock -------------------------------------------------------------------

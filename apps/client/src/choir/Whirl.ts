@@ -1,5 +1,20 @@
 import type { PoolRules } from '@fishly/content';
-import { atan, float, floor, fract, length, max, step, uniform, uv, vec3 } from 'three/tsl';
+import {
+  atan,
+  cos,
+  float,
+  floor,
+  fract,
+  length,
+  max,
+  mx_noise_float,
+  sin,
+  step,
+  uniform,
+  uv,
+  vec2,
+  vec3,
+} from 'three/tsl';
 import * as THREE from 'three/webgpu';
 
 type Float = THREE.Node<'float'>;
@@ -58,13 +73,20 @@ export class Whirl {
     const drawn = within(pull).mul(step(float(black), far));
     // Arms that wind tighter the nearer they are, and each is thicker towards the hole.
     const arm = fract(turn.mul(5).add(far.add(3).log().mul(1.5)).sub(beat.mul(0.22)));
-    const outer = step(arm, 0.1)
+    // Foam goes round with the water, in strands and patches, and is never a clean band.
+    const angle = turn.mul(Math.PI * 2).sub(beat.mul(0.28));
+    const strand = vec2(sin(angle), cos(angle)).mul(far);
+    const torn = mx_noise_float(vec3(strand.mul(0.42), arm.mul(9)));
+    const patchy = step(-0.12, torn);
+    const outer = step(arm, 0.07)
       .mul(within(curl))
       .mul(step(float(pull), far));
-    const inner = step(arm, float(0.14).add(inward.mul(0.16))).mul(drawn);
-    const thin = step(fract(arm.add(0.5)), 0.06).mul(drawn);
+    const inner = step(arm, float(0.08).add(inward.mul(0.14))).mul(drawn);
+    const thin = step(fract(arm.add(0.5)), 0.035)
+      .mul(patchy)
+      .mul(drawn);
     // Broken on their way, so that one sees which way it goes.
-    const broken = step(fract(turn.mul(3).sub(beat.mul(0.4)).add(far.mul(0.05))), 0.72);
+    const broken = patchy.mul(step(fract(turn.mul(3).sub(beat.mul(0.4)).add(far.mul(0.05))), 0.72));
     // The rims are never quite round.
     const wobble = floor(fract(turn.mul(9).sub(beat.mul(0.3))).mul(3)).mul(0.35);
     const edge = line(float(pull).sub(wobble), 0.35);

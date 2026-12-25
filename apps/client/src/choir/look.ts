@@ -17,8 +17,8 @@ const hex = (value: number): Rgb => [
 const DAY: PlaceLook = {
   houses: 0,
   bell: 0,
-  light: 1.12,
-  ambient: 1.12,
+  light: 0.94,
+  ambient: 0.92,
   saturation: 1.08,
   tint: [1.02, 1.02, 1],
   sun: hex(0xfff2d0),
@@ -35,8 +35,8 @@ const DAY: PlaceLook = {
 };
 const DUSK: PlaceLook = {
   ...DAY,
-  light: 1.15,
-  ambient: 1.25,
+  light: 1.05,
+  ambient: 1.1,
   tint: [1.05, 0.99, 1.02],
   sun: hex(0xffc488),
   sky: hex(0x8c94dc),

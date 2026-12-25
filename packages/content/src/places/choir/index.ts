@@ -143,8 +143,8 @@ export const SUNKEN_CHOIR: LargePlaceData = {
     sells: false,
     ferry: true,
     moorings: [
-      { x: -1.8, z: 23, turn: 0, length: 6.3, beam: 2.4 },
-      { x: 4, z: 29.4, turn: -90, length: 15, beam: 4.7 },
+      { x: -1, z: 23, turn: 0, length: 6.3, beam: 2.4 },
+      { x: 4, z: 29.2, turn: -90, length: 15, beam: 4.7 },
     ],
   },
   wakes: [
