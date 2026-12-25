@@ -6381,6 +6381,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       fish?: unknown;
       coat?: unknown;
       shiny?: unknown;
+      greats?: unknown;
     },
   ) {
     const { levels, parts, relics, stock, rods, fish, variants } = islandSettings.content;
@@ -6396,6 +6397,12 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           ...variantOf({ coat, shiny: give.shiny === true }),
         },
       });
+    }
+    for (const { id } of islandSettings.content.hunts.hunts) {
+      if (!Array.isArray(give.greats) || !give.greats.includes(id)) continue;
+      const met = { hunt: id, visit: 'development tools', landed: true, company: 1 };
+      this.hunts.record(seat, met);
+      this.payHunt(seat, met, { coins: 0, xp: 0 });
     }
     const rod = rods.find(({ id }) => id === give.rod);
     if (rod) seat.bag.gotGear('rod', rod.id);
