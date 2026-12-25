@@ -38,6 +38,19 @@ beforeAll(async () => {
     hunts: { ...HUNTS, hunts: HUNTS.hunts.map(quick) },
     huntSecrets: {
       ...secrets,
+      ...Object.fromEntries(
+        ['old-douse', 'stairgoer', 'nobodys-ship'].map((id) => {
+          const secret = secrets[id];
+          return [
+            id,
+            {
+              ...secret,
+              works: 1,
+              pull: secret?.pull && { ...secret.pull, seconds: 5, lands: 0.5 },
+            },
+          ];
+        }),
+      ),
       yawnshell: { ...shell, works: 1, pull: { ...shell.pull, seconds: 9, lands: 0.5 } } as never,
     },
   };
@@ -79,8 +92,13 @@ const strong = (page: Page): void => {
 const SHELL = wayOf(HUNTS.hunts.find(({ id }) => id === 'yawnshell') as Hunt).at(0);
 
 /** Lets a stand-in play a page's side of it until it is over for them. */
-async function play(page: Page, seed: number, canHold = true): Promise<void> {
-  const hunt = islandSettings.content.hunts.hunts.find(({ id }) => id === 'yawnshell') as Hunt;
+async function play(
+  page: Page,
+  seed: number,
+  canHold = true,
+  { id = 'yawnshell', each }: { id?: string; each?: (state: HuntState) => void } = {},
+): Promise<void> {
+  const hunt = islandSettings.content.hunts.hunts.find((one) => one.id === id) as Hunt;
   const skill = BOT_SKILLS.sharp;
   const bot = new HuntBot({ hunt, rules: HUNTS, skill, random: stream(seed, 'bot'), canHold });
   let read = 0;
@@ -98,6 +116,7 @@ async function play(page: Page, seed: number, canHold = true): Promise<void> {
     }
     const state = shown(page);
     if (!state) continue;
+    each?.(state);
     if (state.mood !== mood) [mood, since] = [state.mood, now];
     const sees = { mood: state.mood, since: now - since, away: 7, reaches: true };
     for (const act of bot.tick(now, sees)) page.room.send(ROOM.hunt, act);
@@ -270,8 +289,10 @@ it('tells the notice board where the next ones are, and never what', async () =>
     { type: 'board' },
     'sightings',
   );
-  // The clock stands still in tests.
-  expect(board.list).toEqual([]);
+  // The clock stands still in tests: only what players and the weather bring is told of.
+  const how = (one: object): string => ('full' in one ? 'full' : 'weather' in one ? 'weather' : '');
+  expect(board.list.map(how)).toEqual(['full', 'full', 'weather']);
+  for (const { name } of HUNTS.hunts) expect(JSON.stringify(board)).not.toContain(name);
 });
 
 describe('the hunts of the large places', () => {
@@ -316,4 +337,79 @@ describe('the hunts of the large places', () => {
     const no = await a.ask<{ reason: string }>(ROOM.hunt, { type: 'cast' }, 'refused');
     expect(no.reason).toBe(of('slowburn').words.weak);
   }, 30_000);
+});
+
+describe('the hunts of the first days', () => {
+  const of = (id: string): Hunt => HUNTS.hunts.find((one) => one.id === id) as Hunt;
+  const work = (page: Page) => page.room.send(ROOM.hunt, { type: 'work' });
+  const both = async (id: string, each: (page: Page, state: HuntState) => void): Promise<void> => {
+    const { coins } = b.seat.bag;
+    await Promise.all([
+      play(a, 1, true, { id, each: (state) => each(a, state) }),
+      play(b, 2, false, { id, each: (state) => each(b, state) }),
+    ]);
+    // One landed it, and the other had a hand in it: each is paid once, in their own way.
+    expect(over(a)).toMatchObject({ part: 'lands', hunt: id, landings: 1, company: 2 });
+    expect(over(b)).toMatchObject({ part: 'helped', landings: 0 });
+    expect(b.seat.bag.coins).toBe(coins + of(id).pays.helped.coins);
+    expect(a.seat.bag.view().fish.filter(({ fishId }) => fishId === of(id).fish)).toHaveLength(1);
+  };
+
+  it('land Old Douse by the light that others keep up, and tell only those near by', async () => {
+    const { thing } = of('old-douse');
+    if (thing.kind !== 'lamps') throw new Error('Another thing');
+    const [[x, z] = [0, 0], [otherX, otherZ] = [0, 0]] = thing.lamps;
+    a.stand(x - 0.5, z);
+    b.stand(otherX - 0.5, otherZ);
+    await call(a, 'old-douse');
+    expect(shown(a)?.tells).toBe(of('old-douse').tells);
+    // In the dark there is nothing to hold.
+    const no = await a.ask<{ reason: string }>(ROOM.hunt, { type: 'cast' }, 'refused');
+    expect(no.reason).not.toBe('');
+    let worked = 0;
+    await both('old-douse', (page, { taken }) => {
+      // Whoever has no rod for it lights the lamp beside them again and again.
+      if (page !== b || taken.includes(1) || performance.now() - worked < 400) return;
+      worked = performance.now();
+      work(page);
+    });
+  }, 90_000);
+
+  it('land the Stairgoer by running up beside it', async () => {
+    strong(a);
+    a.stand(140, 390);
+    b.stand(140, 390);
+    await call(a, 'stairgoer');
+    const pools = new Set<number>();
+    await both('stairgoer', (page, state) => {
+      if (state.mood !== 'sits') return;
+      pools.add(state.count);
+      page.stand(state.x + 5, state.z);
+    });
+    expect([...pools].sort()).toEqual([0, 1, 2, 3]);
+  }, 90_000);
+
+  it("let Nobody's Ship take fright at a hook, and land it once it has been rung for", async () => {
+    strong(a);
+    const { x, z } = wayOf(of('nobodys-ship')).at(0);
+    for (const page of [a, b]) page.stand(x + 9, z);
+    await call(a, 'nobodys-ship');
+    const fright = await a.ask<{ reason: string }>(ROOM.hunt, { type: 'cast' }, 'refused');
+    expect(fright.reason).toContain('took fright');
+    await until(() => shown(a)?.mood === 'under', 'it to dive');
+    await both('nobodys-ship', (page, state) => page.stand(state.x + 9, state.z));
+  }, 120_000);
+
+  it('give each their own Odd Guest where it stands, and nothing where it is only seen', async () => {
+    const { thing } = of('odd-guest');
+    if (thing.kind !== 'guest') throw new Error('Another thing');
+    const turn = thing.stops.findIndex(({ as }) => as === 'mirror');
+    const [[seenX, seenZ] = [0, 0], [x, z] = [0, 0]] = thing.stops[turn]?.spots ?? [];
+    await call(a, `odd-guest ${turn}`);
+    expect(shown(a)?.says).toBe(thing.stops[turn]?.news);
+    const water = (atX: number, atZ: number) =>
+      hunts(a).water(a.seat, atX, atZ, performance.now() / 1000);
+    expect(water(seenX, seenZ)).toBeUndefined();
+    expect(water(x, z)).toMatchObject({ area: 'great-fish', habitat: 'odd-guest' });
+  });
 });
