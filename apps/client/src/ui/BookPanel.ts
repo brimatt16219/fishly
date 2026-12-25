@@ -8,7 +8,9 @@ import {
   FISH,
   type FishSpecies,
   GREAT_PAGE,
+  handActOf,
   isWonder,
+  ONCE,
   ORCHARD,
   PASSERS,
   pageOf,
@@ -27,6 +29,7 @@ import {
   type FishVariant,
   type HuntRecord,
   masterTitle,
+  onceDue,
   titleWords,
   variantWords,
 } from '@fishly/shared';
@@ -160,6 +163,35 @@ export function roundLines(fishId: string, catches: number): string[] {
     return [`In another water every day of the week. People hear where it is.${more}`];
   }
   return traveller.round.map(({ where }, day) => `${WEEKDAYS[day] ?? ''}: ${where}`);
+}
+
+/** What it does in the hand, once it has been caught. */
+export const handLines = (fishId: string): string[] => {
+  const act = handActOf(fishId);
+  return act ? [`In the hand: ${act.book}`] : [];
+};
+
+/** Of one that comes once in a life: where that is, and by when it is certain, or that it has been. */
+export function onceLines(
+  fishId: string,
+  book: ReadonlyMap<string, Pick<BookEntry, 'catches' | 'heaviestGrams'>>,
+): string[] {
+  const one = ONCE.fish.find(({ fish }) => fish === fishId);
+  if (!one) return [];
+  const has = book.get(fishId);
+  if (has)
+    return [
+      'It came to you, once. It does not come twice.',
+      `It weighed ${formatWeight(has.heaviestGrams)}`,
+    ];
+  const left = onceDue({ once: ONCE, fish: FISH }, one.area, book)?.left ?? 0;
+  const where = AREAS.find(({ id }) => id === one.area)?.name ?? '';
+  return [
+    `Comes to everybody once in their life, in the waters of ${where}.`,
+    left > 0
+      ? `At the latest after ${left} more fish of that page.`
+      : 'It is the next fish that bites for you there.',
+  ];
 }
 
 /**
@@ -494,13 +526,22 @@ export class BookPanel extends ListPanel {
     if (entry) {
       const looks = looksCaught(entry);
       if (looks.length > 1) body.push(this.lookRow(looks));
-      const own = [...entryLines(entry), ...roundLines(species.id, entry.catches)];
+      const once = onceLines(species.id, this.book ?? new Map());
+      const own =
+        once.length > 0
+          ? once
+          : [
+              ...entryLines(entry),
+              ...handLines(species.id),
+              ...roundLines(species.id, entry.catches),
+            ];
       // A great fish has a page of its own to read, and nothing to say of hours, baits and odds.
       const rest = great.length > 0 ? own.filter((words) => !OF_WATERS.test(words)) : own;
       body.push(...[...great, ...rest].map((words) => this.text(words)));
       if (species.fact) body.push(this.text(species.fact, 'label'));
     } else {
-      const more = [...great, ...roundLines(species.id, 0)];
+      const once = onceLines(species.id, this.book ?? new Map());
+      const more = [...great, ...roundLines(species.id, 0), ...once];
       body.push(this.text(species.hint), ...more.map((words) => this.text(words, 'label')));
     }
     return {

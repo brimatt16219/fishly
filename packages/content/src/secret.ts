@@ -37,8 +37,10 @@ import { KILN } from './glasswrackKiln.ts';
 import { GODSDEEP } from './godsdeep.ts';
 import { LEDGE_RULES } from './godsdeepRooms.ts';
 import { ROPE_ROUND } from './godsdeepRound.ts';
+import { GUESTS } from './guests.ts';
 import { GUIDE } from './guide.ts';
 import { GUILDS } from './guilds.ts';
+import { HANDS } from './handActs.ts';
 import { HAZARDS } from './hazards.ts';
 import { HIDDEN_PLACES, TITLES } from './hidden.ts';
 import { HOLD_RULES } from './hold.ts';
@@ -56,6 +58,7 @@ import { POST } from './letters.ts';
 import { LEVELS } from './levels.ts';
 import { LOOKS } from './looks.ts';
 import { SEA_MAP } from './maps/lanternquay.ts';
+import { ONCE } from './onceFish.ts';
 import { PARTS, STOCK } from './parts.ts';
 import { PASSERS } from './passers.ts';
 import { PAST_FOLK } from './past.ts';
@@ -106,6 +109,7 @@ import { MISTMERE_WITHIN_SECRETS } from './secret/mistmereWithin.ts';
 import { MOTHWICK_WOOD_SECRETS } from './secret/mothwickWood.ts';
 import { CATCH_ODDS } from './secret/odds.ts';
 import { OFF_THE_TOP_SECRETS } from './secret/offTheTop.ts';
+import { ONCE_CHANCE, ONCE_SECRETS } from './secret/once.ts';
 import { ONE_ROOT_SECRETS } from './secret/oneRoot.ts';
 import { OPEN_PALM_SECRETS } from './secret/openPalm.ts';
 import { OPEN_SEA_SECRETS } from './secret/openSea.ts';
@@ -229,6 +233,7 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...OPEN_SEA_SECRETS,
   ...WAYFARER_SECRETS,
   ...STRAY_SECRETS,
+  ...ONCE_SECRETS,
   ...POT_LUCK_SECRETS,
   ...OFF_THE_TOP_SECRETS,
   ...WINDFALL_ORCHARD_SECRETS,
@@ -305,6 +310,10 @@ export const CONTENT: Content = {
   passerOdds: PASSER_ODDS,
   hunters: HUNTERS,
   travels: TRAVELS,
+  guests: GUESTS,
+  hands: HANDS,
+  once: ONCE,
+  onceChance: ONCE_CHANCE,
   strayOdds: STRAY_ODDS,
   travellerOdds: TRAVELLER_ODDS,
   hold: HOLD_RULES,

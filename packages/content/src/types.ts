@@ -37,7 +37,9 @@ import type {
   WeekRules,
 } from './gearTypes.ts';
 import type { DeepRules, LedgeRules } from './godsdeepTypes.ts';
+import type { GuestRules } from './guests.ts';
 import type { GuildRules } from './guildTypes.ts';
+import type { HandRules } from './handActs.ts';
 import type { HazardRules } from './hazardTypes.ts';
 import type { HomeRules } from './homeTypes.ts';
 import type { HuntRules, HuntSecret } from './huntTypes.ts';
@@ -47,6 +49,7 @@ import type { LampRules } from './lampTypes.ts';
 import type { LateRules } from './lateTypes.ts';
 import type { Dye } from './maps/dyes.ts';
 import type { MarketRules } from './marketTypes.ts';
+import type { OnceRules } from './onceFish.ts';
 import type { FruitId } from './orchard.ts';
 import type { HunterRules, OutlineId, PasserOdds, PasserRules } from './passerTypes.ts';
 import type { CaseRules, PersuadeRound, Persuasion } from './persuadeTypes.ts';
@@ -1315,6 +1318,12 @@ export interface Content {
   /** The chance of a traveller where it is that day, out of all casts, by its rarity. */
   strayOdds: Readonly<Partial<Record<RarityId, number>>>;
   travellerOdds: Readonly<Partial<Record<RarityId, number>>>;
+  /** Fish of one water that spend a week in another, what fish do in the hand, and those that come once. */
+  guests: GuestRules;
+  hands: HandRules;
+  once: OnceRules;
+  /** The chance of one that comes once with each cast in its area. */
+  onceChance: number;
   hold: HoldRules;
   crust: CrustRules;
   /** The jugs of Swelter, and the Basin they are poured into. */

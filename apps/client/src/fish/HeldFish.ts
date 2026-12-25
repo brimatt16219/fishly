@@ -1,7 +1,9 @@
+import type { HandMove } from '@fishly/content';
 import { type FishVariant, isSpecial } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import type { HeldAura, WorldAuras } from '../aura/WorldAuras';
 import type { FishModel } from './FishModel';
+import { type Moved, movedBy } from './handMoves';
 import { auraOf, shineAt } from './variant';
 import { wonderOf } from './wonder';
 
@@ -30,6 +32,7 @@ export function shownScale(model: FishModel, growth: number, smallest: number): 
 }
 
 const hung = new THREE.Vector3();
+const middle = new THREE.Vector3();
 
 /** Hangs a fish by its mouth from the line, nose up, twisting so that every side shows as it comes in. */
 export function hangFrom(model: FishModel, from: THREE.Vector3, seconds: number): void {
@@ -70,6 +73,9 @@ export class HeldFish {
   /** How far the middle of the whole fish, tail and all, is behind and over its body's. */
   private readonly behind: number;
   private readonly over: number;
+  /** Its size, and what it does in the hand and since when. */
+  private readonly scale: number;
+  private move: { does: HandMove; since?: number } | undefined;
 
   constructor(
     readonly model: FishModel,
@@ -79,11 +85,18 @@ export class HeldFish {
     // It is held facing right, so its right side is the one that is seen.
     model.leanToward(-1);
     root.scale.setScalar(shownScale(model, HELD_GROWTH, SMALLEST_HELD));
+    this.scale = root.scale.x;
+    root.rotation.order = 'YXZ';
     this.behind = -centre.z * root.scale.x;
     this.over = centre.y * root.scale.x;
     this.height = Math.max(SHOWN_HEIGHT, OVER_HEAD + (size.y / 2) * root.scale.x);
     const aura = auraOf(variant, wonderOf(model.design.id)?.wonder);
     this.aura = aura && auras.add(aura, model.sideView(), root.scale.x);
+  }
+
+  /** It does something in the hand, from the next frame on. */
+  does(move: HandMove): void {
+    this.move = { does: move };
   }
 
   /** `right` is the way to the right of the screen, along the ground. */
@@ -94,10 +107,25 @@ export class HeldFish {
     this.aura?.at.copy(root.position);
     root.position.addScaledVector(right, this.behind);
     root.position.y -= this.over;
-    root.rotation.set(0, Math.atan2(right.x, right.z) + Math.sin(seconds * 2) * 0.25, 0);
+    const facing = Math.atan2(right.x, right.z) + Math.sin(seconds * 2) * 0.25;
+    root.rotation.set(0, facing, 0);
+    if (this.move) {
+      this.move.since ??= seconds;
+      this.turnAbout(movedBy(this.move.does, seconds - this.move.since), facing);
+    }
     this.model.setSwim(seconds * 6, 0.05);
     this.model.setShine(shineAt(seconds));
     this.aura?.feet.copy(feet);
+  }
+
+  /** Turns and swells it round its own middle, which stays where it is. */
+  private turnAbout({ turn, roll, tilt, up, swell }: Moved, facing: number): void {
+    const { root, centre } = this.model;
+    middle.copy(centre).multiplyScalar(this.scale).applyEuler(root.rotation).add(root.position);
+    root.scale.set(this.scale * swell, this.scale * swell, this.scale);
+    root.rotation.set(tilt, facing + turn, roll);
+    root.position.copy(centre).multiply(root.scale).applyEuler(root.rotation).negate().add(middle);
+    root.position.y += up;
   }
 
   dispose(): void {

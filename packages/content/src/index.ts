@@ -28,6 +28,7 @@ import { MISTMERE_FEN_FISH } from './fish/mistmereFen.ts';
 import { MISTMERE_WITHIN_FISH } from './fish/mistmereWithin.ts';
 import { MOTHWICK_WOOD_FISH } from './fish/mothwickWood.ts';
 import { OFF_THE_TOP_FISH } from './fish/offTheTop.ts';
+import { ONCE_FISH } from './fish/once.ts';
 import { ONE_ROOT_FISH } from './fish/oneRoot.ts';
 import { OPEN_PALM_FISH } from './fish/openPalm.ts';
 import { OPEN_SEA_FISH } from './fish/openSea.ts';
@@ -576,7 +577,21 @@ export const FISH: readonly FishSpecies[] = [
   ...GREAT_FISH,
   ...WAYFARER_FISH,
   ...STRAY_FISH,
+  ...ONCE_FISH,
 ];
+export { GUEST_NAMES, GUESTS, type Guest, type GuestRules } from './guests.ts';
+export {
+  HAND_HELPS,
+  HANDS,
+  type HandAct,
+  type HandHelp,
+  type HandMove,
+  type HandRules,
+  type HandSound,
+  type HandSparks,
+  handActOf,
+} from './handActs.ts';
+export { ONCE, type OnceRules } from './onceFish.ts';
 export {
   DREAMT,
   dreamOf,

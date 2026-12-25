@@ -36,12 +36,15 @@ import {
   GLASS_POOL,
   GODSDEEP,
   GOOD_NIGHTS,
+  GUESTS,
   GUIDE,
   GUILDS,
+  HANDS,
   HAZARDS,
   HIDDEN_PLACES,
   HOLD_RULES,
   HOMES,
+  handActOf,
   ISLAND_PATHS,
   ISLES,
   JAR,
@@ -131,6 +134,7 @@ import {
   GUIDE_FINISHED,
   gildedRods,
   goalLine,
+  guestsAbroad,
   guideStep,
   HALL_AT,
   type HallMessage,
@@ -157,6 +161,7 @@ import {
   mistKnows,
   mistsOf,
   type Noticed,
+  type Nudged,
   openWays,
   outlineRule,
   type Pose,
@@ -287,6 +292,8 @@ import { designOf } from './fish/design';
 import { FishModel } from './fish/FishModel';
 import { FishPortraits, PORTRAIT_HEIGHT, PORTRAIT_WIDTH, SMALL } from './fish/FishPortraits';
 import { HeldFish, hangFrom, holdSeconds, shownScale } from './fish/HeldFish';
+import { actOut } from './fish/handMoves';
+import { HELP_RESTS, HELPED } from './fish/helpWords';
 import { PortraitShelf } from './fish/PortraitShelf';
 import { StandBy } from './fish/StandBy';
 import { type Rgb, silhouette } from './fish/sprite';
@@ -1047,6 +1054,13 @@ async function start(): Promise<void> {
           say: (words) => others.say(id, words, false),
           sparks,
           sound: (name) => sound.playAt(name, at.x, at.z),
+        }),
+      acted: (id, act, at) =>
+        actOut(act, at, {
+          say: (words) => others.say(id, words, false),
+          sparks,
+          sound: (name) => sound.playAt(name, at.x, at.z),
+          right,
         }),
       auras,
       gearAuras,
@@ -2424,6 +2438,7 @@ async function start(): Promise<void> {
   const putAway = (): void => {
     held?.dispose();
     held = undefined;
+    toNudge = undefined;
   };
   /** The player holds a fish over their head, as everyone else sees it. Takes the model over. */
   const holdUp = (
@@ -2434,6 +2449,32 @@ async function start(): Promise<void> {
     auras.group.add(model.root);
     held = new HeldFish(model, auras);
     heldFor = lasting;
+    const act = handActOf(model.design.id);
+    toNudge = act && { label: act.label, use: nudge };
+  };
+  /** What the fish in the player's hands does if it is given a nudge: once for each time it is held up. */
+  let toNudge: Pick<Use, 'label' | 'use' | 'also'> | undefined;
+  const nudge = (): void => {
+    toNudge = undefined;
+    // Its act takes a while, and it is not put away in the middle of it.
+    heldFor = Math.max(heldFor, HANDS.seconds);
+    link.act({ type: 'nudge' });
+  };
+  /** The room says that it did, and whether that helped. */
+  const nudged = ({ act: id, help }: Nudged): void => {
+    const act = HANDS.acts.find((one) => one.id === id);
+    if (!act) return;
+    if (held) {
+      held.does(act.move);
+      heldFor = Math.max(heldFor, HANDS.seconds);
+    }
+    actOut(act, player.position, {
+      say: (words) => others.say(link.id ?? '', words, true),
+      sparks,
+      sound: (name) => sound.play(name),
+      right,
+    });
+    if (act.help && help) say(help === 'given' ? HELPED[act.help] : HELP_RESTS);
   };
   /** A fish of the player's own out of the bag, which the room shows to everybody. */
   const holdOwn = (shown: Shown): void => {
@@ -3604,7 +3645,7 @@ async function start(): Promise<void> {
       sent: post.sent,
       crews: crewSide.ranks,
       friend: near.some(({ id }) => socialMade?.people.isFriend(id)),
-      abroad: abroad(TRAVELS, Date.now()),
+      abroad: { ...abroad(TRAVELS, Date.now()), ...guestsAbroad(GUESTS, Date.now()) },
     };
   };
   const noticing = new Noticing({
@@ -5921,6 +5962,13 @@ async function start(): Promise<void> {
       if (shown.playerId === link.id) holdOwn(shown);
       else others.show(shown);
     },
+    nudged: (message) => {
+      if (message.playerId === link.id) nudged(message);
+      else {
+        const act = HANDS.acts.find((one) => one.id === message.act);
+        if (act) others.nudged(message.playerId, act);
+      }
+    },
     people: (message) => social.heardPeople(message),
     trade: (message) => social.heardTrade(message),
     boards: (message) => {
@@ -8213,7 +8261,7 @@ async function start(): Promise<void> {
       .flatMap((use) => use ?? [])
       .sort((a, b) => a.away - b.away)
       .find(({ away }) => away < placeAway);
-    const here: Pick<Use, 'label' | 'use' | 'also'> | undefined = inHall
+    const about: Pick<Use, 'label' | 'use' | 'also'> | undefined = inHall
       ? usable
         ? indoors === grotto
           ? altarDesk.use(player.position)
@@ -8222,6 +8270,8 @@ async function start(): Promise<void> {
       : petHere && petHere.away < Math.min(first?.away ?? Number.POSITIVE_INFINITY, placeAway)
         ? petHere
         : (first ?? place);
+    // A fish in the hands comes before all that lies about.
+    const here = (usable ? toNudge : undefined) ?? about;
     // Where a trap would go, before it does.
     if (here !== undefined && here === trapsHere && trapsHere.ring) {
       const spot = trapDesk.spot();

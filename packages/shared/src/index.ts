@@ -233,6 +233,7 @@ export {
   type Catch,
   type CatchChance,
   type CatchConditions,
+  type Coming,
   catchTable,
   rollCatch,
   rollWait,
@@ -390,6 +391,7 @@ export {
   streakAfter,
   type Worn,
 } from './gear.ts';
+export { guestsAbroad, guestsIn, guestsOf, onceDue } from './guests.ts';
 export {
   GUIDE_FINISHED,
   type GuideEvent,
@@ -706,6 +708,7 @@ export {
   type FriendView,
   hallSeats,
   lets,
+  type Nudged,
   type PeopleMessage,
   type PeopleProblem,
   type PeopleRequest,

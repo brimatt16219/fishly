@@ -172,6 +172,7 @@ export const WAITS_FOR_TRADE: Readonly<Record<keyof typeof ROOM, boolean>> = {
   placeTest: false,
   // Only the room speaks on these.
   shown: false,
+  nudged: false,
   chart: false,
   course: false,
 };

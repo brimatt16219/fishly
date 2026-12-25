@@ -87,6 +87,7 @@ import {
   type NightMessage,
   type NightRequest,
   type NoteMessage,
+  type Nudged,
   type PassersMessage,
   type PeopleMessage,
   type PeopleRequest,
@@ -375,6 +376,8 @@ export interface RoomEvents {
   /** The room put this player somewhere other than where they walked. */
   corrected(move: Move): void;
   shown(shown: Shown): void;
+  /** The fish in somebody's hands, or in the player's own, did something. */
+  nudged(nudged: Nudged): void;
   /** This player's own look, as the room has it: on joining, and whenever it changes. JSON. */
   ownLook(look: string): void;
   /** The room's answer to a change of clothes. */
@@ -949,6 +952,7 @@ export class Connection implements FishingLink {
       this.events.corrected(move);
     });
     on(ROOM.shown, (shown: Shown) => this.events.shown(shown));
+    on(ROOM.nudged, (nudged: Nudged) => this.events.nudged(nudged));
     on(ROOM.look, (answer: LookAnswer) => this.events.lookAnswered(answer));
     on(ROOM.wardrobe, (answer: WardrobeAnswer) => this.events.wardrobe(answer));
     on(ROOM.bag, (message: BagMessage) => this.events.bag(message));

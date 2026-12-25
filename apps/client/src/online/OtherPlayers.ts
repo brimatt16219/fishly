@@ -3,6 +3,8 @@ import {
   BOBBERS,
   FISH,
   type GearEffect,
+  HANDS,
+  type HandAct,
   KITE,
   LOOKS,
   ROD_AURAS,
@@ -174,6 +176,8 @@ export interface OthersWorld {
   sparks: Sparks;
   /** Their fish is up: what they call out over it, and the scene a daft bait makes of it. */
   called?(playerId: string, shown: Shown, at: THREE.Vector3): void;
+  /** What the fish in their hands does, over where they stand. */
+  acted?(playerId: string, act: HandAct, at: THREE.Vector3): void;
   /** Where the light round special fish is drawn. */
   auras: WorldAuras;
   /** And what goes about their rods and clothes. */
@@ -408,6 +412,15 @@ class Other {
     if (shown.level !== undefined) this.held.level = shown.level;
     // The line may already be in, if the room's word on it came first.
     if (this.line.state === 'stowed') this.raiseHeld();
+  }
+
+  /** The fish in their hands does what it does. */
+  nudged(act: HandAct): void {
+    const held = this.held;
+    if (!held?.raised || !this.character.root.visible) return;
+    held.left = Math.max(held.left ?? 0, HANDS.seconds);
+    held.raised.does(act.move);
+    this.world.acted?.(held.shown.playerId, act, this.character.root.position);
   }
 
   /** The line is in: from now their fish is held up, for its time. */
@@ -799,6 +812,10 @@ export class OtherPlayers {
     }
     other?.dispose();
     this.others.delete(id);
+  }
+
+  nudged(playerId: string, act: HandAct): void {
+    this.others.get(playerId)?.nudged(act);
   }
 
   show(shown: Shown): void {

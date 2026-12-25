@@ -18,6 +18,7 @@ import {
   type CatchConditions,
   type CaughtFish,
   type ClientMessage,
+  type Coming,
   castLanding,
   castRulesWith,
   catchXp,
@@ -134,6 +135,8 @@ export interface Water {
   /** Fish on their way that are here today, by id, and the outlines of schools about the bobber. */
   visitors?: readonly string[];
   prey?: readonly OutlineId[];
+  /** Fish that may come to this cast, each with its chance (`packages/shared/src/catch.ts`). */
+  comes?: readonly Coming[];
   /** A great fish is what takes the hook here. */
   hunt?: GreatWater;
   /** A coat that whoever fishes here may get, which somebody's rod left in it. */
@@ -943,9 +946,16 @@ export class FishingHost {
     const clean = held || counted;
     const { helped, turn } = own ? this.remember(hooked, clean, spent) : NOT_REMEMBERED;
     // Read before the fish is counted. A second one comes only if both fit the bag.
-    const hasRoom = !water.lone && (bagRoom?.() ?? Number.POSITIVE_INFINITY) > 1;
+    // One that comes once in a life comes alone.
+    const single = content.once.fish.some((one) => one.fish === fish.fishId);
+    const hasRoom = !water.lone && !single && (bagRoom?.() ?? Number.POSITIVE_INFINITY) > 1;
     const second = hasRoom
-      ? (rollSecond(content, conditionsOf(hooked), helped ? 1 : gear.second, seed) ??
+      ? (rollSecond(
+          content,
+          { ...conditionsOf(hooked), comes: [] },
+          helped ? 1 : gear.second,
+          seed,
+        ) ??
         // Said again: the very same fish, but for what may be special about it.
         (stream(seed, 'again')() < gear.again ? fish : undefined))
       : undefined;

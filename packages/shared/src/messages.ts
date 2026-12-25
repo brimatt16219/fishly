@@ -181,6 +181,8 @@ export const ROOM = {
   clock: 'clock',
   /** Room to browser: a Shown, after another player's reveal. */
   shown: 'shown',
+  /** Room to browser: a Nudged, for a fish that did something in somebody's hands. */
+  nudged: 'nudged',
   /** Browser to room: a BossRequest. Room to browser: a BossMessage. */
   boss: 'boss',
   /** The same for Orrowen, so that a player who has been in two fights hears each by itself. */

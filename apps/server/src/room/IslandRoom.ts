@@ -64,10 +64,10 @@ import {
   type ClockChange,
   CUPS_RECORD,
   castRulesWith,
-  coatPlace,
   chartOf,
   chestStock,
   chestWithKey,
+  coatPlace,
   comesNow,
   DAWN_HOUR,
   type Deeds,
@@ -83,6 +83,7 @@ import {
   type GuideEvent,
   type GuideMessage,
   grottoWalkMap,
+  guestsIn,
   guideAfter,
   HALL_AT,
   type HallListing,
@@ -121,6 +122,7 @@ import {
   type NetRequest,
   nearestDeck,
   type OwnerView,
+  onceDue,
   onlyWornChanged,
   opensBellows,
   openWays,
@@ -1668,6 +1670,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           ...this.passerFor(id, blown, x, z),
           ...this.aboutFor(blown, x, z),
           ...coatPlace(islandSettings.content.sea, blown.habitat, x, z),
+          ...this.comingTo(id, blown),
         };
       },
       posts: (x, z) => {
@@ -1856,6 +1859,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.around,
       (seat, emote) => this.didEmote(seat, emote),
       (seat, earn) => isEarned(earn, islandSettings.content, seat.book.values(), this.deeds(seat)),
+      (seat) => this.hazards.warm(seat),
     );
   }
 
@@ -2386,6 +2390,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.moths.left(client.sessionId);
     this.quarterholm.left(client.sessionId);
     this.hazards.left(client.sessionId);
+    this.acts.hands.left(client.sessionId);
     this.state.players.delete(client.sessionId);
     this.showBuoys(client.sessionId, undefined);
     // Their boat goes with them, and whoever was aboard is put ashore.
@@ -3279,11 +3284,26 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const now = Date.now();
     const visitors = [
       ...visitorsTo(islandSettings.content.travels, water, now),
+      ...guestsIn(islandSettings.content.guests, water, now),
       // Those of a stray weather go where it goes.
       ...(strayOver(STRAYS, x, z, now / 1000)?.fish ?? []),
     ];
     const prey = this.passers.schoolsNear(x, z, seconds() + this.flight);
     return { ...(visitors.length > 0 && { visitors }), ...(prey.length > 0 && { prey }) };
+  }
+
+  /** What the fish in a player's hands did for this cast, and the one that comes to them once. */
+  private comingTo(id: string, water: Water): Partial<Water> {
+    const seat = this.seats.get(id);
+    if (!seat || water.hunt || water.lone) return {};
+    const helped = this.acts.hands.water(id, water);
+    const { content } = islandSettings;
+    const due = onceDue(content, water.area, seat.book);
+    const comes = [
+      ...(due ? [{ fishId: due.fishId, chance: due.left > 0 ? content.onceChance : 1 }] : []),
+      ...(helped.comes ?? []),
+    ];
+    return { ...helped, ...(comes.length > 0 && { comes }) };
   }
 
   /** Twice a second: fish come and go, and whoever is near hears of those. */
@@ -6312,6 +6332,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
             : sight.flown,
         );
         player.casts = (player.casts + 1) % 65536;
+        this.acts.hands.cast(id);
         this.slagwater.thrown(id, sight.x, sight.z);
         this.shadows.thrown(id, sight.x, sight.z, seconds(), this.flight, sight.bites / 1000);
         this.reach.thrown(id, sight.x, sight.z, seconds(), this.flight, sight.bites / 1000);
@@ -6371,6 +6392,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
             ...(daft && { daft }),
           });
         }
+        this.acts.hands.holds(id, sight.fish.fishId);
         // The fish is in the bag. Only now, after the reveal, may the bag show it.
         if (seat) {
           // The other bell of the Fen has been landed, and the one in the tower answers.
