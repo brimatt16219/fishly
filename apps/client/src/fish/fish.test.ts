@@ -109,6 +109,7 @@ describe('a curved body', () => {
       'fortune-fin',
       'funny-bone',
       'godsash',
+      'have-it-your-way',
       'hem-runner',
       'honeycomb-shrimp',
       'hot-icicle',

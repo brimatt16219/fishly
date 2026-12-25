@@ -70,7 +70,7 @@ def night_window(m, v):
         for i in range(3):
             m.box(0.2, 2.5 - i * 0.04, 0.1).at(side * (1.3 - i * 0.17), 0.34 + i * 0.04, 0.16 + (i % 2) * 0.05).paint(("clothMustard", "sunGold")[i % 2])
         m.box(0.56, 0.12, 0.2).at(side * 1.12, 1.2, 0.2).paint("canvasRed")
-    m.light(0, 1.5, 0.7)
+    m.light(0, 1.5, 0.28)
     m.stands(2.4, 0.7)
 
 

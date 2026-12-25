@@ -56,9 +56,6 @@ interface Party {
 }
 
 const REACH_SLACK = 0.6;
-/** Where they stand up in the dream, on the bank, one after another. */
-const ANGLES = [0.35, -0.35, 0.7, -0.7];
-const BANK = 14.6;
 
 /**
  * The Unquiet Night: who sleeps on the pillow, which great fish they dream of, their
@@ -96,8 +93,8 @@ export class Night {
     const { pillow } = NIGHT;
     let problem: NightProblem | undefined;
     if (this.room.isOff('hunts')) problem = 'off';
-    else if (!this.room.stands(seat, pillow, pillow.reach + REACH_SLACK)) problem = 'away';
     else if (this.room.isTrading(seat)) problem = 'trading';
+    else if (!this.room.stands(seat, pillow, pillow.reach + REACH_SLACK)) problem = 'away';
     else problem = nightProblem(NIGHT, this.host.level(seat), seat);
     if (problem) {
       this.tell(seat, { type: 'refused', problem });
@@ -138,11 +135,12 @@ export class Night {
 
   private join(party: Party, seat: Seat, now: number): void {
     const { x, z } = middleOf(party.room);
-    const angle = ANGLES[party.sleepers.size % ANGLES.length] ?? 0;
+    const { angles, out } = NIGHT.lies;
+    const angle = angles[party.sleepers.size % angles.length] ?? 0;
     party.sleepers.set(seat.id, NIGHT.flames);
     this.host.put(seat, {
-      x: x + Math.sin(angle) * BANK,
-      z: z + Math.cos(angle) * BANK,
+      x: x + Math.sin(angle) * out,
+      z: z + Math.cos(angle) * out,
       facing: Math.atan2(-Math.sin(angle), -Math.cos(angle)),
     });
     this.show(party, now);

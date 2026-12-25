@@ -21,6 +21,8 @@ export interface NightRules {
   /** How many lie on it at once, and the rooms to dream in, by their ids. */
   party: number;
   rooms: readonly string[];
+  /** Where in a room each of them lies, as an angle round its middle, and how far out. */
+  lies: { angles: readonly number[]; out: number };
   flames: number;
   /** Great fish to a watch. */
   watch: number;
@@ -43,6 +45,7 @@ export const NIGHT: NightRules = {
   rooms: INSIDE_ROOMS.filter(({ inside }) => inside.id === 'the-unquiet-night').map(
     ({ room }) => room.id,
   ),
+  lies: { angles: [0.35, -0.35, 0.7, -0.7], out: 14.6 },
   flames: 3,
   watch: 5,
   watches: ['night-watch-1', 'night-watch-2'],
