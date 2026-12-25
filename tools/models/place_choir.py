@@ -15,7 +15,7 @@ from place_storm_things import chain
 
 SHAPE = shapes("sunkenChoir")
 Y = SHAPE["levels"]
-GROUP = "choir"
+GROUP = "kit-choir"
 PANES = ("paneRose", "paneAmber", "paneBlue", "paneTeal", "paneViolet")
 
 

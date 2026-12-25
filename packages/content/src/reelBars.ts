@@ -1165,13 +1165,13 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
   },
   // A bar of music, begun before the line
   'upbeat-rod': {
-    rim: 'w',
+    rim: 'G',
     track: 'X',
     rest: 'U',
     fill: 't',
     grain: 'T',
     weave: WEAVE.ripple,
-    mark: 'y',
+    mark: 'i',
     fish: FISH.plain,
     cap: art(
       '..tt../.tTTt./.tTTt./..tt../..ww../..tt../.tTTt./.tTTt./..tt../..ww../..tt../.tTTt./..tt..',
@@ -1184,7 +1184,7 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
   },
   // A page, with three lines kept on it
   'spare-verse-rod': {
-    rim: 'g',
+    rim: 'G',
     track: 'N',
     rest: 'U',
     fill: 'w',
@@ -1209,8 +1209,8 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
     rim: 'G',
     track: 'N',
     rest: 'U',
-    fill: 'r',
-    grain: 'y',
+    fill: 'p',
+    grain: 'Y',
     weave: WEAVE.scales,
     mark: 'w',
     fish: FISH.round,

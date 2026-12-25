@@ -369,6 +369,7 @@ describe('bait, charms and bobbers', () => {
           'somebody-home',
           'ninth-wave',
           'fairweather',
+          'the-answer',
         ])
           fish(content, mythic).rarity = 'legendary';
         at(content.charms, 'moth-jar').earn = { by: 'rarity', rarity: 'mythic' };
@@ -696,7 +697,7 @@ describe('bad data is refused in plain words', () => {
     expect(problems).toContain('velvet');
     expect(problems).toMatch(/share/);
     expect(problems).toMatch(/sparks|rate/);
-    expect(problems).toContain('sells the rods of sunken-choir, and there are none');
+    expect(problems).toContain('sells the rods of godsdeep, and there are none');
   });
 
   it('refuses two townsfolk of one name, a long greeting and someone with nothing to say', () => {
