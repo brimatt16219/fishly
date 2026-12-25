@@ -3049,6 +3049,10 @@ async function start(): Promise<void> {
       case 'net':
         return pictureOf(trapPortraits.get(`${kind}-${id}`), TRAP_PICTURE, scale);
       default:
+        // A suit is drawn on whoever wears it, as at the shop that sells it.
+        if (HAZARDS.gear.some((one) => one.id === id)) {
+          return pictureOf(gearPicture(id), GEAR_PICTURE, scale);
+        }
         return smallIcon(id, { usual: 3, cell: 4, big: 8 }[size]);
     }
   };

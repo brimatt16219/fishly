@@ -39,7 +39,7 @@ function aboutWords(job: Pick<Job, 'about' | 'goal'>): string {
   if (habitat !== undefined) {
     const name = AREAS.find(({ id }) => id === area)?.habitats.find(({ id }) => id === habitat);
     const words = name?.name ?? habitat;
-    return /^(the|under|a) /i.test(words)
+    return /^(the|under|a|beside|between) /i.test(words)
       ? words.charAt(0).toLowerCase() + words.slice(1)
       : `the ${words}`;
   }
@@ -59,7 +59,7 @@ export function jobWords(job: Pick<Job, 'town' | 'tag' | 'about' | 'goal'>, at?:
     .replace('{n}', number(job.goal))
     .replace('{x}', aboutWords(job))
     // A water called "In the Lee" is fished in, not from.
-    .replace('from the In the', 'in the');
+    .replace(/from the (In|On|At|By) /, (_, word: string) => `${word.toLowerCase()} `);
   if (at === job.town || job.town === FAVOUR) return words;
   const town = townName(job.town);
   return words.replace(/ here\b/, ` at ${town}`).replace('of these waters', `of ${town}`);
