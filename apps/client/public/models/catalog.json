@@ -121,6 +121,7 @@
   "inside-storm": "inside-storm.glb",
   "islet-sunken-choir": "islet-sunken-choir.glb",
   "inside-choir": "inside-choir.glb",
+  "clamorne": "clamorne.glb",
   "islet-godsdeep": "islet-godsdeep.glb",
   "inside-godsdeep": "inside-godsdeep.glb",
   "islet-seven-alone": "islet-seven-alone.glb",
@@ -1223,6 +1224,27 @@
       0.528,
       0.4
      ]
+    },
+    {
+     "node": "post-box__8",
+     "triangles": 196,
+     "min": [
+      -0.4,
+      0.0,
+      -0.3
+     ],
+     "max": [
+      0.4,
+      1.46,
+      0.53
+     ],
+     "lights": [],
+     "feet": [
+      -0.4,
+      -0.3,
+      0.4,
+      0.53
+     ]
     }
    ]
   },
@@ -1397,6 +1419,27 @@
       -0.06,
       -0.35,
       0.06
+     ]
+    },
+    {
+     "node": "post-flag__8",
+     "triangles": 108,
+     "min": [
+      -1.36,
+      0.0,
+      -0.07
+     ],
+     "max": [
+      -0.36,
+      2.3,
+      0.07
+     ],
+     "lights": [],
+     "feet": [
+      -0.46,
+      -0.04,
+      -0.38,
+      0.04
      ]
     }
    ]
@@ -1578,6 +1621,27 @@
       -0.3,
       1.26,
       0.3
+     ]
+    },
+    {
+     "node": "job-board__8",
+     "triangles": 484,
+     "min": [
+      -1.17,
+      0.0,
+      -0.25
+     ],
+     "max": [
+      1.17,
+      2.9,
+      0.25
+     ],
+     "lights": [],
+     "feet": [
+      -1.17,
+      -0.25,
+      1.17,
+      0.25
      ]
     }
    ]
@@ -107050,6 +107114,913 @@
    ]
   },
   {
+   "name": "townsfolk-lambert",
+   "group": "townsfolk",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-lambert__0",
+     "triangles": 488,
+     "min": [
+      -0.52,
+      0.0,
+      -0.25
+     ],
+     "max": [
+      0.553,
+      1.822,
+      0.707
+     ],
+     "lights": [],
+     "feet": [
+      -0.52,
+      -0.25,
+      0.535,
+      0.552
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-lambert-head",
+   "group": "townsfolk",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-lambert-head__0",
+     "triangles": 180,
+     "min": [
+      -0.275,
+      0.02,
+      -0.255
+     ],
+     "max": [
+      0.275,
+      0.6,
+      0.39
+     ],
+     "lights": [],
+     "feet": [
+      -0.275,
+      -0.255,
+      0.275,
+      0.39
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-honora",
+   "group": "townsfolk",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-honora__0",
+     "triangles": 240,
+     "min": [
+      -0.659,
+      0.0,
+      -0.292
+     ],
+     "max": [
+      0.589,
+      1.401,
+      0.525
+     ],
+     "lights": [],
+     "feet": [
+      -0.659,
+      -0.292,
+      0.589,
+      0.525
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-honora-head",
+   "group": "townsfolk",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-honora-head__0",
+     "triangles": 152,
+     "min": [
+      -0.29,
+      0.02,
+      -0.28
+     ],
+     "max": [
+      0.29,
+      0.9,
+      0.28
+     ],
+     "lights": [],
+     "feet": [
+      -0.29,
+      -0.28,
+      0.29,
+      0.28
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-avis",
+   "group": "townsfolk",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-avis__0",
+     "triangles": 220,
+     "min": [
+      -0.419,
+      0.0,
+      -0.2
+     ],
+     "max": [
+      0.584,
+      2.769,
+      0.5
+     ],
+     "lights": [],
+     "feet": [
+      -0.419,
+      -0.2,
+      0.46,
+      0.48
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-avis-head",
+   "group": "townsfolk",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-avis-head__0",
+     "triangles": 220,
+     "min": [
+      -0.334,
+      0.02,
+      -0.268
+     ],
+     "max": [
+      0.334,
+      0.9,
+      0.26
+     ],
+     "lights": [],
+     "feet": [
+      -0.334,
+      -0.268,
+      0.334,
+      0.26
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-peregrine",
+   "group": "townsfolk",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-peregrine__0",
+     "triangles": 344,
+     "min": [
+      -0.52,
+      0.0,
+      -0.238
+     ],
+     "max": [
+      0.432,
+      1.483,
+      0.75
+     ],
+     "lights": [],
+     "feet": [
+      -0.52,
+      -0.238,
+      0.432,
+      0.75
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-peregrine-head",
+   "group": "townsfolk",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-peregrine-head__0",
+     "triangles": 192,
+     "min": [
+      -0.453,
+      0.02,
+      -0.453
+     ],
+     "max": [
+      0.453,
+      0.6,
+      0.453
+     ],
+     "lights": [],
+     "feet": [
+      -0.453,
+      -0.453,
+      0.453,
+      0.453
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-number-nine",
+   "group": "townsfolk",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-number-nine__0",
+     "triangles": 408,
+     "min": [
+      -0.45,
+      0.0,
+      -0.8
+     ],
+     "max": [
+      0.86,
+      1.379,
+      0.62
+     ],
+     "lights": [],
+     "feet": [
+      -0.45,
+      -0.8,
+      0.86,
+      0.62
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-number-nine-head",
+   "group": "townsfolk",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-number-nine-head__0",
+     "triangles": 136,
+     "min": [
+      -0.27,
+      -0.16,
+      0.49
+     ],
+     "max": [
+      0.27,
+      0.66,
+      0.8
+     ],
+     "lights": [],
+     "feet": [
+      -0.27,
+      0.49,
+      0.27,
+      0.8
+     ]
+    }
+   ]
+  },
+  {
+   "name": "walker-catshark",
+   "group": "townsfolk",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "walker-catshark__0",
+     "triangles": 252,
+     "min": [
+      -0.319,
+      0.028,
+      -1.04
+     ],
+     "max": [
+      0.319,
+      0.595,
+      0.64
+     ],
+     "lights": [],
+     "feet": [
+      -0.319,
+      -1.04,
+      0.319,
+      0.64
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-choir-cabins",
+   "group": "inside-choir",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-choir-cabins__0",
+     "triangles": 724,
+     "min": [
+      -6.96,
+      0.37,
+      -4.56
+     ],
+     "max": [
+      6.96,
+      1.24,
+      4.56
+     ],
+     "lights": [],
+     "feet": [
+      -6.96,
+      -4.56,
+      6.96,
+      4.56
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-choir-cabins-wall-0",
+   "group": "inside-choir",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-choir-cabins-wall-0__0",
+     "triangles": 216,
+     "min": [
+      -5.344,
+      1.0,
+      -4.62
+     ],
+     "max": [
+      5.344,
+      4.96,
+      -3.84
+     ],
+     "lights": [],
+     "feet": [
+      -5.344,
+      -4.56,
+      5.344,
+      -3.94
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-choir-cabins-wall-1",
+   "group": "inside-choir",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-choir-cabins-wall-1__0",
+     "triangles": 96,
+     "min": [
+      -6.999,
+      1.0,
+      -4.599
+     ],
+     "max": [
+      -4.875,
+      4.96,
+      -2.475
+     ],
+     "lights": [],
+     "feet": [
+      -6.956,
+      -4.556,
+      -5.016,
+      -2.616
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-choir-cabins-wall-2",
+   "group": "inside-choir",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-choir-cabins-wall-2__0",
+     "triangles": 120,
+     "min": [
+      -7.02,
+      1.0,
+      -2.944
+     ],
+     "max": [
+      -6.24,
+      4.96,
+      2.944
+     ],
+     "lights": [],
+     "feet": [
+      -6.96,
+      -2.944,
+      -6.34,
+      2.944
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-choir-cabins-wall-3",
+   "group": "inside-choir",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-choir-cabins-wall-3__0",
+     "triangles": 96,
+     "min": [
+      -6.999,
+      1.0,
+      2.475
+     ],
+     "max": [
+      -4.875,
+      4.96,
+      4.599
+     ],
+     "lights": [],
+     "feet": [
+      -6.956,
+      2.616,
+      -5.016,
+      4.556
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-choir-cabins-wall-4",
+   "group": "inside-choir",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-choir-cabins-wall-4__0",
+     "triangles": 216,
+     "min": [
+      -5.344,
+      1.0,
+      3.84
+     ],
+     "max": [
+      5.344,
+      4.96,
+      4.62
+     ],
+     "lights": [],
+     "feet": [
+      -5.344,
+      3.94,
+      5.344,
+      4.56
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-choir-cabins-wall-5",
+   "group": "inside-choir",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-choir-cabins-wall-5__0",
+     "triangles": 96,
+     "min": [
+      4.875,
+      1.0,
+      2.475
+     ],
+     "max": [
+      6.999,
+      4.96,
+      4.599
+     ],
+     "lights": [],
+     "feet": [
+      5.016,
+      2.616,
+      6.956,
+      4.556
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-choir-cabins-wall-6",
+   "group": "inside-choir",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-choir-cabins-wall-6__0",
+     "triangles": 120,
+     "min": [
+      6.24,
+      1.0,
+      -2.944
+     ],
+     "max": [
+      7.02,
+      4.96,
+      2.944
+     ],
+     "lights": [],
+     "feet": [
+      6.34,
+      -2.944,
+      6.96,
+      2.944
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-choir-cabins-wall-7",
+   "group": "inside-choir",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-choir-cabins-wall-7__0",
+     "triangles": 96,
+     "min": [
+      4.875,
+      1.0,
+      -4.599
+     ],
+     "max": [
+      6.999,
+      4.96,
+      -2.475
+     ],
+     "lights": [],
+     "feet": [
+      5.016,
+      -4.556,
+      6.956,
+      -2.616
+     ]
+    }
+   ]
+  },
+  {
+   "name": "choir-stern",
+   "group": "inside-choir",
+   "sits": "wall",
+   "variants": [
+    {
+     "node": "choir-stern__0",
+     "triangles": 512,
+     "min": [
+      -2.86,
+      0.0,
+      -0.05
+     ],
+     "max": [
+      2.86,
+      5.0,
+      1.05
+     ],
+     "lights": [
+      [
+       -2.7,
+       4.0,
+       0.9
+      ],
+      [
+       2.7,
+       4.0,
+       0.9
+      ]
+     ],
+     "feet": [
+      -2.85,
+      -0.05,
+      2.85,
+      1.05
+     ]
+    }
+   ]
+  },
+  {
+   "name": "choir-berth",
+   "group": "inside-choir",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "choir-berth__0",
+     "triangles": 300,
+     "min": [
+      -1.33,
+      0.0,
+      -1.25
+     ],
+     "max": [
+      1.33,
+      2.64,
+      1.25
+     ],
+     "lights": [],
+     "feet": [
+      -1.33,
+      -1.25,
+      1.33,
+      1.25
+     ]
+    },
+    {
+     "node": "choir-berth__1",
+     "triangles": 344,
+     "min": [
+      -1.33,
+      0.0,
+      -1.25
+     ],
+     "max": [
+      1.33,
+      2.64,
+      1.25
+     ],
+     "lights": [],
+     "feet": [
+      -1.33,
+      -1.25,
+      1.33,
+      1.25
+     ]
+    },
+    {
+     "node": "choir-berth__2",
+     "triangles": 336,
+     "min": [
+      -1.33,
+      0.0,
+      -1.25
+     ],
+     "max": [
+      1.33,
+      2.64,
+      1.25
+     ],
+     "lights": [],
+     "feet": [
+      -1.33,
+      -1.25,
+      1.33,
+      1.25
+     ]
+    },
+    {
+     "node": "choir-berth__3",
+     "triangles": 372,
+     "min": [
+      -1.33,
+      0.0,
+      -1.25
+     ],
+     "max": [
+      1.33,
+      2.64,
+      1.25
+     ],
+     "lights": [
+      [
+       0.82,
+       0.9,
+       -0.62
+      ]
+     ],
+     "feet": [
+      -1.33,
+      -1.25,
+      1.33,
+      1.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "choir-lamp-out",
+   "group": "inside-choir",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "choir-lamp-out__0",
+     "triangles": 210,
+     "min": [
+      -0.4,
+      0.0,
+      -0.333
+     ],
+     "max": [
+      0.4,
+      3.68,
+      0.333
+     ],
+     "lights": [],
+     "feet": [
+      -0.3,
+      -0.3,
+      0.3,
+      0.3
+     ]
+    }
+   ]
+  },
+  {
+   "name": "choir-lamp-lit",
+   "group": "inside-choir",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "choir-lamp-lit__0",
+     "triangles": 174,
+     "min": [
+      -0.4,
+      0.0,
+      -0.333
+     ],
+     "max": [
+      0.4,
+      3.68,
+      0.333
+     ],
+     "lights": [],
+     "feet": [
+      -0.3,
+      -0.3,
+      0.3,
+      0.3
+     ]
+    }
+   ]
+  },
+  {
+   "name": "choir-round-bell",
+   "group": "inside-choir",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "choir-round-bell__0",
+     "triangles": 148,
+     "min": [
+      -0.43,
+      0.0,
+      -0.25
+     ],
+     "max": [
+      0.43,
+      1.56,
+      0.25
+     ],
+     "lights": [],
+     "feet": [
+      -0.43,
+      -0.25,
+      0.43,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bells-buoy",
+   "group": "islet-sunken-choir",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "bells-buoy__0",
+     "triangles": 234,
+     "min": [
+      -0.998,
+      -0.4,
+      -0.998
+     ],
+     "max": [
+      0.998,
+      3.78,
+      0.998
+     ],
+     "lights": [],
+     "feet": [
+      -0.998,
+      -0.998,
+      0.998,
+      0.998
+     ]
+    },
+    {
+     "node": "bells-buoy__1",
+     "triangles": 260,
+     "min": [
+      -0.998,
+      -0.4,
+      -0.998
+     ],
+     "max": [
+      0.998,
+      4.08,
+      0.998
+     ],
+     "lights": [],
+     "feet": [
+      -0.998,
+      -0.998,
+      0.998,
+      0.998
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bells-light",
+   "group": "islet-sunken-choir",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "bells-light__0",
+     "triangles": 20,
+     "min": [
+      -0.286,
+      2.3,
+      -0.272
+     ],
+     "max": [
+      0.286,
+      2.94,
+      0.272
+     ],
+     "lights": []
+    }
+   ]
+  },
+  {
+   "name": "hat-row",
+   "group": "character",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "hat-row__0",
+     "triangles": 134,
+     "min": [
+      -0.286,
+      0.42,
+      -0.286
+     ],
+     "max": [
+      0.286,
+      0.87,
+      0.372
+     ],
+     "lights": [],
+     "feet": [
+      -0.286,
+      -0.286,
+      0.286,
+      0.372
+     ]
+    }
+   ]
+  },
+  {
+   "name": "prop-tuning-fork",
+   "group": "character",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "prop-tuning-fork__0",
+     "triangles": 68,
+     "min": [
+      -0.101,
+      -0.12,
+      -0.035
+     ],
+     "max": [
+      0.101,
+      0.6,
+      0.035
+     ],
+     "lights": [],
+     "feet": [
+      -0.101,
+      -0.035,
+      0.101,
+      0.035
+     ]
+    }
+   ]
+  },
+  {
    "name": "pitch-pipe-rod",
    "group": "rods",
    "sits": "joint",
@@ -107157,6 +108128,755 @@
       -0.374,
       0.085,
       1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "clamorne-bell",
+   "group": "clamorne",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "clamorne-bell__0",
+     "triangles": 962,
+     "min": [
+      -3.101,
+      0.0,
+      -3.101
+     ],
+     "max": [
+      3.101,
+      6.33,
+      3.101
+     ],
+     "lights": [],
+     "feet": [
+      -3.101,
+      -3.101,
+      3.101,
+      3.101
+     ]
+    },
+    {
+     "node": "clamorne-bell__1",
+     "triangles": 814,
+     "min": [
+      -3.101,
+      0.0,
+      -3.101
+     ],
+     "max": [
+      3.101,
+      6.33,
+      3.101
+     ],
+     "lights": [],
+     "feet": [
+      -3.101,
+      -3.101,
+      3.101,
+      3.101
+     ]
+    }
+   ]
+  },
+  {
+   "name": "clamorne-chain",
+   "group": "clamorne",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "clamorne-chain__0",
+     "triangles": 144,
+     "min": [
+      -0.22,
+      0.0,
+      -0.22
+     ],
+     "max": [
+      0.22,
+      2.06,
+      0.22
+     ],
+     "lights": [],
+     "feet": [
+      -0.22,
+      -0.22,
+      0.22,
+      0.22
+     ]
+    }
+   ]
+  },
+  {
+   "name": "clamorne-rope",
+   "group": "clamorne",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "clamorne-rope__0",
+     "triangles": 48,
+     "min": [
+      -0.105,
+      -0.035,
+      -0.0
+     ],
+     "max": [
+      0.105,
+      0.135,
+      1.04
+     ],
+     "lights": [],
+     "feet": [
+      -0.105,
+      -0.0,
+      0.105,
+      1.04
+     ]
+    }
+   ]
+  },
+  {
+   "name": "clamorne-knot",
+   "group": "clamorne",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "clamorne-knot__0",
+     "triangles": 84,
+     "min": [
+      -0.229,
+      -0.07,
+      -0.75
+     ],
+     "max": [
+      0.249,
+      0.33,
+      1.254
+     ],
+     "lights": [],
+     "feet": [
+      -0.229,
+      -0.75,
+      0.249,
+      1.254
+     ]
+    }
+   ]
+  },
+  {
+   "name": "clamorne-head",
+   "group": "clamorne",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "clamorne-head__0",
+     "triangles": 168,
+     "min": [
+      -1.712,
+      -0.721,
+      -1.4
+     ],
+     "max": [
+      1.712,
+      1.06,
+      2.714
+     ],
+     "lights": [],
+     "feet": [
+      -1.712,
+      -1.4,
+      1.712,
+      2.714
+     ]
+    }
+   ]
+  },
+  {
+   "name": "clamorne-eye",
+   "group": "clamorne",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "clamorne-eye__0",
+     "triangles": 56,
+     "min": [
+      -0.359,
+      -0.082,
+      -0.162
+     ],
+     "max": [
+      0.679,
+      2.38,
+      1.18
+     ],
+     "lights": [],
+     "feet": [
+      -0.178,
+      -0.162,
+      0.36,
+      1.14
+     ]
+    },
+    {
+     "node": "clamorne-eye__1",
+     "triangles": 44,
+     "min": [
+      -0.359,
+      -0.082,
+      -0.162
+     ],
+     "max": [
+      0.679,
+      2.38,
+      1.18
+     ],
+     "lights": [],
+     "feet": [
+      -0.178,
+      -0.162,
+      0.283,
+      0.629
+     ]
+    }
+   ]
+  },
+  {
+   "name": "clamorne-body",
+   "group": "clamorne",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "clamorne-body__0",
+     "triangles": 204,
+     "min": [
+      -1.08,
+      0.6,
+      -3.708
+     ],
+     "max": [
+      2.55,
+      3.03,
+      0.383
+     ],
+     "lights": [],
+     "feet": [
+      -1.08,
+      -3.708,
+      2.5,
+      0.383
+     ]
+    }
+   ]
+  },
+  {
+   "name": "clamorne-leg",
+   "group": "clamorne",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "clamorne-leg__0",
+     "triangles": 68,
+     "min": [
+      -0.137,
+      -1.512,
+      -0.289
+     ],
+     "max": [
+      3.338,
+      1.7,
+      0.289
+     ],
+     "lights": [],
+     "feet": [
+      -0.137,
+      -0.289,
+      3.338,
+      0.289
+     ]
+    },
+    {
+     "node": "clamorne-leg__1",
+     "triangles": 24,
+     "min": [
+      -0.112,
+      -0.729,
+      -0.25
+     ],
+     "max": [
+      1.194,
+      0.697,
+      0.25
+     ],
+     "lights": [],
+     "feet": [
+      -0.112,
+      -0.25,
+      1.194,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "clamorne-claw",
+   "group": "clamorne",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "clamorne-claw__0",
+     "triangles": 124,
+     "min": [
+      -0.249,
+      -0.55,
+      -0.249
+     ],
+     "max": [
+      2.1,
+      1.154,
+      3.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.249,
+      -0.249,
+      2.1,
+      3.9
+     ]
+    },
+    {
+     "node": "clamorne-claw__1",
+     "triangles": 124,
+     "min": [
+      -0.154,
+      -0.341,
+      -0.154
+     ],
+     "max": [
+      1.302,
+      0.715,
+      2.418
+     ],
+     "lights": [],
+     "feet": [
+      -0.154,
+      -0.154,
+      1.302,
+      2.418
+     ]
+    }
+   ]
+  },
+  {
+   "name": "choir-pier",
+   "group": "inside-choir",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "choir-pier__0",
+     "triangles": 264,
+     "min": [
+      -0.8,
+      0.0,
+      -0.8
+     ],
+     "max": [
+      0.979,
+      3.7,
+      0.8
+     ],
+     "lights": [],
+     "feet": [
+      -0.45,
+      -0.45,
+      0.45,
+      0.45
+     ]
+    }
+   ]
+  },
+  {
+   "name": "clamorne-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "clamorne-rod__0",
+     "triangles": 500,
+     "min": [
+      -0.085,
+      -0.43,
+      -0.28
+     ],
+     "max": [
+      0.085,
+      0.34,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.085,
+      -0.28,
+      0.085,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "decor-small-clamorne",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "decor-small-clamorne__0",
+     "triangles": 632,
+     "min": [
+      -0.65,
+      0.0,
+      -0.582
+     ],
+     "max": [
+      0.65,
+      1.028,
+      0.571
+     ],
+     "lights": [],
+     "feet": [
+      -0.65,
+      -0.582,
+      0.65,
+      0.571
+     ]
+    }
+   ]
+  },
+  {
+   "name": "decor-bell-with-legs",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "decor-bell-with-legs__0",
+     "triangles": 356,
+     "min": [
+      -0.506,
+      -0.005,
+      -0.506
+     ],
+     "max": [
+      0.506,
+      1.12,
+      0.506
+     ],
+     "lights": [],
+     "feet": [
+      -0.506,
+      -0.506,
+      0.506,
+      0.506
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hat-smallbell",
+   "group": "character",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "hat-smallbell__0",
+     "triangles": 264,
+     "min": [
+      -0.392,
+      0.333,
+      -0.412
+     ],
+     "max": [
+      0.384,
+      0.904,
+      0.405
+     ],
+     "lights": [],
+     "feet": [
+      -0.392,
+      -0.412,
+      0.384,
+      0.405
+     ]
+    }
+   ]
+  },
+  {
+   "name": "robe-body",
+   "group": "hunts",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "robe-body__0",
+     "triangles": 266,
+     "min": [
+      -0.49,
+      0.16,
+      -0.49
+     ],
+     "max": [
+      0.49,
+      1.62,
+      0.63
+     ],
+     "lights": [],
+     "feet": [
+      -0.49,
+      -0.49,
+      0.49,
+      0.63
+     ]
+    },
+    {
+     "node": "robe-body__1",
+     "triangles": 266,
+     "min": [
+      -0.49,
+      0.16,
+      -0.49
+     ],
+     "max": [
+      0.49,
+      1.62,
+      0.63
+     ],
+     "lights": [],
+     "feet": [
+      -0.49,
+      -0.49,
+      0.49,
+      0.63
+     ]
+    },
+    {
+     "node": "robe-body__2",
+     "triangles": 266,
+     "min": [
+      -0.49,
+      0.16,
+      -0.49
+     ],
+     "max": [
+      0.49,
+      1.62,
+      0.63
+     ],
+     "lights": [],
+     "feet": [
+      -0.49,
+      -0.49,
+      0.49,
+      0.63
+     ]
+    }
+   ]
+  },
+  {
+   "name": "robe-hood",
+   "group": "hunts",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "robe-hood__0",
+     "triangles": 48,
+     "min": [
+      -0.32,
+      -0.09,
+      -0.4
+     ],
+     "max": [
+      0.32,
+      0.68,
+      0.23
+     ],
+     "lights": [],
+     "feet": [
+      -0.32,
+      -0.4,
+      0.32,
+      0.23
+     ]
+    },
+    {
+     "node": "robe-hood__1",
+     "triangles": 48,
+     "min": [
+      -0.32,
+      -0.09,
+      -0.4
+     ],
+     "max": [
+      0.32,
+      0.68,
+      0.23
+     ],
+     "lights": [],
+     "feet": [
+      -0.32,
+      -0.4,
+      0.32,
+      0.23
+     ]
+    },
+    {
+     "node": "robe-hood__2",
+     "triangles": 48,
+     "min": [
+      -0.32,
+      -0.09,
+      -0.4
+     ],
+     "max": [
+      0.32,
+      0.68,
+      0.23
+     ],
+     "lights": [],
+     "feet": [
+      -0.32,
+      -0.4,
+      0.32,
+      0.23
+     ]
+    }
+   ]
+  },
+  {
+   "name": "robe-eyes",
+   "group": "hunts",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "robe-eyes__0",
+     "triangles": 24,
+     "min": [
+      -0.135,
+      0.16,
+      0.225
+     ],
+     "max": [
+      0.135,
+      0.26,
+      0.255
+     ],
+     "lights": [],
+     "feet": [
+      -0.135,
+      0.225,
+      0.135,
+      0.255
+     ]
+    }
+   ]
+  },
+  {
+   "name": "robe-candle",
+   "group": "hunts",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "robe-candle__0",
+     "triangles": 92,
+     "min": [
+      -0.129,
+      -0.12,
+      -0.129
+     ],
+     "max": [
+      0.129,
+      0.41,
+      0.129
+     ],
+     "lights": [],
+     "feet": [
+      -0.129,
+      -0.129,
+      0.129,
+      0.129
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bobber-candle-end",
+   "group": "bobbers",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "bobber-candle-end__0",
+     "triangles": 124,
+     "min": [
+      -0.228,
+      -0.07,
+      -0.24
+     ],
+     "max": [
+      0.228,
+      0.42,
+      0.24
+     ],
+     "lights": [],
+     "feet": [
+      -0.228,
+      -0.24,
+      0.228,
+      0.24
+     ]
+    },
+    {
+     "node": "bobber-candle-end__1",
+     "triangles": 124,
+     "min": [
+      -0.228,
+      -0.07,
+      -0.24
+     ],
+     "max": [
+      0.228,
+      0.59,
+      0.24
+     ],
+     "lights": [],
+     "feet": [
+      -0.228,
+      -0.24,
+      0.228,
+      0.24
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hat-emptyhood",
+   "group": "character",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "hat-emptyhood__0",
+     "triangles": 108,
+     "min": [
+      -0.423,
+      0.0,
+      -0.395
+     ],
+     "max": [
+      0.423,
+      0.837,
+      0.275
+     ],
+     "lights": [],
+     "feet": [
+      -0.423,
+      -0.395,
+      0.423,
+      0.275
      ]
     }
    ]
