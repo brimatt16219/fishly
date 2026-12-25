@@ -153,7 +153,7 @@ const STOPS: readonly GuestStop[] = [
   },
   {
     as: 'dozes',
-    spots: [[orchard.x - 13.5, orchard.z - 14.5]],
+    spots: [[orchard.x - 6.8, orchard.z - 13.8]],
     y: STREAM_WATER,
     where: 'The Windfall Orchard',
     news: 'Somebody large has lain down under the trees of the Windfall Orchard, hat over the eyes.',
@@ -163,8 +163,8 @@ const STOPS: readonly GuestStop[] = [
     as: 'mirror',
     // On either side of the boardwalk, which is where the mirror stands.
     spots: [
-      [flats.x - 4.8, flats.z + 14.5],
-      [flats.x + 2.8, flats.z + 14.5],
+      [flats.x - 4.8, flats.z + 20],
+      [flats.x + 3.6, flats.z + 20],
     ],
     y: FLATS.water,
     where: 'Skyglass Flats',
