@@ -286,16 +286,18 @@ describe('where quests send people', () => {
 
   it('puts nothing down in the middle of what stands there already', () => {
     const finds = CONTENT.quests.flatMap(({ steps }) =>
-      steps.flatMap(({ task }) => (task.by === 'find' && task.model ? [task] : [])),
+      steps.flatMap(({ task }) => (task.by === 'find' ? [task] : [])),
     );
     expect(finds.length).toBeGreaterThan(0);
-    for (const { model = '', spots, bell } of finds) {
-      const [x0, z0, x1, z1] = map.footprints[model]?.[0] ?? [0, 0, 0, 0];
-      const half = Math.min(x1 - x0, z1 - z0) / 2;
-      expect(half, model).toBeGreaterThan(0);
-      // Somebody 0.3 m to each side could stand anywhere on the ground it covers.
-      const out = Math.max(0, half - 0.3);
-      for (const { id, x, z } of spots) {
+    for (const { model: same, spots, bell } of finds) {
+      for (const { id, x, z, stands } of spots) {
+        const model = stands ?? same;
+        if (model === undefined) continue;
+        const [x0, z0, x1, z1] = map.footprints[model]?.[0] ?? [0, 0, 0, 0];
+        const half = Math.min(x1 - x0, z1 - z0) / 2;
+        expect(half, model).toBeGreaterThan(0);
+        // Somebody 0.3 m to each side could stand anywhere on the ground it covers.
+        const out = Math.max(0, half - 0.3);
         for (let i = 0; i < 12; i++) {
           const [dx, dz] = [Math.cos((i / 6) * Math.PI) * out, Math.sin((i / 6) * Math.PI) * out];
           const on = bell === undefined ? walk : past;

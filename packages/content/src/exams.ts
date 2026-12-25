@@ -355,4 +355,32 @@ export const EXAMS: readonly Quest[] = [
     },
     pays: [12_000, 12_000],
   }),
+  exam({
+    rod: 'crown-prong-rod',
+    id: 'crown-prong',
+    name: 'Not Holding On',
+    giver: 'alaric',
+    ask: [
+      'Eleven times I have been struck, and I learned one thing, and it is not eyebrows. One must not hold on.',
+      'It comes, and you let go, and it is through. You hold on, and it stays for supper. Show me that you know when.',
+    ],
+    first: { goal: 'Land 6 fish on it in the storm', count: 6, area: 'stormcrown-isles' },
+    second: { goal: 'Land 5 fish cleanly on the Prong', count: 5, clean: true },
+    waiting:
+      'Out there, with the Prong. It hums when you do it right. It hums when you do not, too, but lower.',
+    goal: 'Let go each time it strikes',
+    trial: {
+      rule: { by: 'hammer', every: 2.3, window: 0.09, costs: 0.2 },
+      lands: 20,
+      path: SWINGS,
+      says: [
+        'I say FLASH, and you open your hand, and I say nothing, and you close it. FLASH. Like that.',
+      ],
+      lost: 'You held on. I saw your hair. Shake it out, and once more.',
+      lines: [
+        'There! Straight through, and not one hair. I have let some gold run into the grip, where it went by.',
+      ],
+    },
+    pays: [14_000, 15_000],
+  }),
 ];

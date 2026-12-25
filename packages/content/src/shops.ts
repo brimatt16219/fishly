@@ -3,6 +3,7 @@ import { storesAt } from './camps.ts';
 import { onBoot, onReach } from './places/frostspireReach/at.ts';
 import { inSea, onShip } from './places/lashings/at.ts';
 import { wreckAngle } from './places/lashings/ships.ts';
+import { onCrown } from './places/stormcrown/at.ts';
 import { onSwelter } from './places/swelter/at.ts';
 import type { ShopRules } from './types.ts';
 import { MARKET } from './undersold.ts';
@@ -15,6 +16,8 @@ export const SHOPS: ShopRules = {
   // The fish stall on the green behind the quay.
   merchants: [
     { area: 'lanternquay', x: 5.6, z: 2.9, reach: 2.5 },
+    // Under Magnus Squall's awning in Lee Harbour. One hears it from the quay.
+    { area: 'lanternquay', ...onCrown(6.8, 140), reach: 2 },
     // Out at sea, at the counter of the hut on Pedlar's Stack.
     { area: 'lanternquay', x: 94.4, z: 188, reach: 1.9 },
     // The blue stall in the village on Coral Steps.
@@ -114,6 +117,15 @@ export const SHOPS: ShopRules = {
       reach: 1.9,
       name: "Calliope's shelves",
       wares: 'swelter',
+      bags: false,
+    },
+    // Before Alaric Tine's rack in Lee Harbour.
+    {
+      area: 'lanternquay',
+      ...onCrown(25.2, 116.2),
+      reach: 1.9,
+      name: "Alaric's rack",
+      wares: 'stormcrown-isles',
       bags: false,
     },
   ],

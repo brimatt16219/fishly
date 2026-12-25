@@ -9,6 +9,7 @@ import type {
   QuestTask,
   Rarity,
   RequestRules,
+  StormDeed,
   TimeOfDay,
   Townsperson,
   Weather,
@@ -215,6 +216,7 @@ export function stepCount(
         need: task.parts.length,
       };
     case 'net':
+    case 'storm':
     case 'dive':
     case 'catch':
       return { have: Math.min(record.count, task.count), need: task.count };
@@ -282,6 +284,8 @@ export type QuestEvent =
   | { type: 'lampsLit' }
   /** A pour carried from the highest shelf of Swelter into its Basin by one hand alone, and how many jugs it was. */
   | { type: 'poured'; water: number }
+  /** Something done about the storm of the Stormcrown Isles, once. */
+  | { type: 'storm'; what: StormDeed }
   /** Talking to somebody, or handing over what they asked for. */
   | { type: 'told'; person: string; bell?: number }
   /** Showing somebody a fish of one's own. */
@@ -432,6 +436,10 @@ function taskAfter(
       return event.type === 'lampsLit' ? 'done' : undefined;
     case 'rains':
       return event.type === 'at' && (event.rains ?? 0) >= task.count ? 'done' : undefined;
+    case 'storm':
+      return event.type === 'storm' && event.what === task.what
+        ? counted(1, task.count)
+        : undefined;
     case 'pour':
       return event.type === 'poured' && event.water >= task.water ? 'done' : undefined;
     case 'gather': {
@@ -560,10 +568,26 @@ export function mattersWith(
   }
   const order = ['tell', 'offer', 'waiting'];
   // Of what they offer, the deed for a rod comes first: whoever comes from its shop has come for that.
+  // Then what goes on from a quest that is done. Somebody brings up only so much at a time.
+  const sooner = ({ opens, needs }: Quest): number =>
+    opens !== undefined ? 0.5 : needs?.quests ? 0.25 : 0;
   const rank = ({ about, quest }: QuestMatter): number =>
-    order.indexOf(about) - (about === 'offer' && quest.opens !== undefined ? 0.5 : 0);
+    order.indexOf(about) - (about === 'offer' ? sooner(quest) : 0);
   return matters.sort((a, b) => rank(a) - rank(b));
 }
+
+/**
+ * The rods that finished quests give and a player has not got: a quest may have come to give
+ * one after they had finished it. No rod is ever sold or given away, so none is owed twice.
+ */
+export const owedRods = (
+  quests: readonly Pick<Quest, 'id' | 'prize'>[],
+  done: readonly string[],
+  owns: (rod: string) => boolean,
+): string[] =>
+  quests.flatMap(({ id, prize: { rod } }) =>
+    rod !== undefined && done.includes(id) && !owns(rod) ? [rod] : [],
+  );
 
 /** The deed that a rod asks for beside its coins, if it asks for one. */
 export const deedFor = (rodId: string, quests: readonly Quest[]): Quest | undefined =>

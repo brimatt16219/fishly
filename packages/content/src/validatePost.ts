@@ -48,8 +48,25 @@ export function checkPost(content: Content, problems: string[]): void {
       one.fail(`is asked by ${favour.person}, who is not one of the townsfolk.`);
     }
   }
+  checkRound(content, new Entry('The parcel round', problems));
   const letter = new Entry('The first letter', problems);
   for (const wrong of letterProblems(content.post.welcome, content)) letter.fail(wrong);
+}
+
+function checkRound({ round, towns, levels }: Content, entry: Entry): void {
+  entry.whole('level', round.level, 1, levels.cap);
+  // One lies in a mailbox at most, and the first goes to one of the nearest.
+  entry.whole('lie', round.lie, 1, towns.length);
+  entry.whole('hands', round.hands, 1, round.lie);
+  entry.range('pays', round.pays, 1, 4);
+  if (round.things.length < round.lie * 2) entry.fail('its weeks would hardly differ.');
+  const twice = repeated(round.things.map(({ id }) => id));
+  if (twice) entry.fail(`two of its things are called "${twice}".`);
+  for (const { id, what, note } of round.things) {
+    entry.id('the id of a thing', id);
+    entry.text(`what "${id}" is`, what, LONGEST_WORDS);
+    entry.text(`the note on "${id}"`, note, LONGEST_NOTE);
+  }
 }
 
 function checkTag(tag: JobTag, content: Content, entry: Entry): void {

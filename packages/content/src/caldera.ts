@@ -184,6 +184,10 @@ export const EMBERJAW_FOLK: readonly Townsperson[] = [
         line: 'Thunder has never woken him. It is somebody putting down a spoon that does it.',
       },
       {
+        when: { done: 'the-tick', days: 1 },
+        line: 'One verse, last night. ONE. I did not know what to do with the other two, so I ate the biscuit.',
+      },
+      {
         when: { done: 'something-to-hold', days: 2 },
         line: 'I played it slower last night, and he patted the whale in time. I had to stop. Something in my eye. Ash.',
       },

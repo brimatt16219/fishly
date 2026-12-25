@@ -299,7 +299,7 @@ const FEN_ERRANDS: readonly Quest[] = [
     name: "The One Who Isn't There",
     kind: 'chain',
     giver: 'lally',
-    needs: { level: 40, visited: 'mistmere-fen' },
+    needs: { level: 42, visited: 'mistmere-fen', quests: ['every-other-second'] },
     ask: [
       'You can hear me? Then I had better be the one to say it. You are not there, you know. I am so sorry.',
       'I can prove it. Stand still for a moment. Whoever is there will always fidget.',
@@ -395,12 +395,18 @@ const FEN_ERRANDS: readonly Quest[] = [
           lines: [
             'I have thought about it. One of us is not there, and it does not matter in the least which.',
             'Somebody has lit my lamp. Nobody at home did. So I have left it on, and you can find the way by it.',
+            'Take my reed. It is only lent. It has nothing of its own, and borrows from the bait. I thought of you.',
             'Come by in the fog. I shall say good evening. You need not answer. I know how hard that is for you.',
           ],
         },
       },
     ],
-    prize: { coins: 3_200, xp: 3_600, bait: { id: 'goldleaf-minnow', count: 5 } },
+    prize: {
+      coins: 3_200,
+      xp: 3_600,
+      bait: { id: 'goldleaf-minnow', count: 5 },
+      rod: 'borrowed-reed-rod',
+    },
   },
 ];
 

@@ -9,6 +9,7 @@ import type {
   TimeOfDay,
   Weather,
 } from '@fishly/content';
+import { NOTHING_KEPT } from '@fishly/content';
 import type { Content, Plenty } from '@fishly/content/secret';
 import {
   biteRarity,
@@ -25,6 +26,7 @@ import {
   type Gear,
   gearOf,
   type HauledFish,
+  isSeventh,
   keptAfterCatch,
   keptAfterLoss,
   type LandedIn,
@@ -833,7 +835,7 @@ export class FishingHost {
   /** A fish is the player's. `own`: off their own line, which is in with it. */
   private bring(
     hooked: Hooked,
-    clean: boolean,
+    held: boolean,
     quick: boolean,
     own: boolean,
     frosted = false,
@@ -842,6 +844,10 @@ export class FishingHost {
     const { content, send, bagRoom, since } = this.options;
     const { fish, seed, water, worn, gear } = hooked;
     const levelBefore = this.level;
+    const { rod } = this;
+    // Asked before the rod has counted this one.
+    const counted = own && isSeventh(rod.gives ?? {}, this.options.kept?.(rod.id) ?? NOTHING_KEPT);
+    const clean = held || counted;
     const { helped, turn } = own ? this.remember(hooked, clean, spent) : NOT_REMEMBERED;
     // Read before the fish is counted. A second one comes only if both fit the bag.
     const hasRoom = !water.lone && (bagRoom?.() ?? Number.POSITIVE_INFINITY) > 1;

@@ -81,6 +81,19 @@ export const FLIGHTS: readonly Flight[] = [
       [2, 19, -96],
     ],
   },
+  // Over the Terraces, by the high isle under its points, along the Market, and into the Eye.
+  {
+    place: 'stormcrown-isles',
+    line: 'It has not stopped spinning',
+    seconds: 6,
+    sound: 'crownRings',
+    stops: [
+      [-100, 6, 96],
+      [-150, 10, 2],
+      [-112, 12, -100],
+      [0, 4, -24],
+    ],
+  },
   // In over the quay, up to her keel, and past her windows to what holds her.
   {
     place: 'lashings',

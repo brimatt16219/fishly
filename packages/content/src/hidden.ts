@@ -28,9 +28,12 @@ import { SEVEN_HIDDEN } from './places/sevenFolk.ts';
 import { SLAGWATER_HIDDEN } from './places/slagwaterFolk.ts';
 import { TOAD_HIDDEN } from './places/toadFolk.ts';
 import { SEA } from './sea.ts';
+import { STORM_HIDDEN } from './stormFolk.ts';
+import { STORM_TITLES } from './stormTale.ts';
 import { SWELTER_HIDDEN } from './swelterFolk.ts';
 import { SWELTER_MORE_HIDDEN, SWELTER_TITLES } from './swelterTale.ts';
 import { TOWN_TITLES } from './townErrands.ts';
+import { TALE_TITLES } from './townTales.ts';
 import { TURTLE_TITLES } from './turtle.ts';
 import type { HiddenPlace, Title } from './types.ts';
 
@@ -150,6 +153,7 @@ export const HIDDEN_PLACES: readonly HiddenPlace[] = [
   ...EMBER_HIDDEN,
   ...CALDERA_HIDDEN,
   ...FROST_HIDDEN,
+  ...STORM_HIDDEN,
   ...SWELTER_HIDDEN,
   ...SWELTER_MORE_HIDDEN,
   ...SEVEN_HIDDEN,
@@ -186,6 +190,7 @@ export const TITLES: readonly Title[] = [
   ...FROST_TITLES,
   ...ORROWEN_TITLES,
   ...FROST_PLACE_TITLES,
+  ...STORM_TITLES,
   ...SWELTER_TITLES,
   ...LASHINGS_TITLES,
   ...LASH_TITLES,
@@ -201,6 +206,7 @@ export const TITLES: readonly Title[] = [
   ...NOTICING_TITLES,
   ...TOWN_TITLES,
   ...FAR_TOWN_TITLES,
+  ...TALE_TITLES,
   ...LOOKOUT_TITLES,
   ...LEVEL_TITLES,
   ...CREW_TITLES,

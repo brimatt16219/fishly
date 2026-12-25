@@ -712,6 +712,36 @@ Proposed (tasks 5.66.1, 5.66.2 and 5.123.1). Twenty-three on one page so far, ba
 
 Each also likes a bait. The island's own coat is **Pitcherlit**, lime with a crimson rim and lamps of mint in it: 3 times the price, on 8 in 1,000 of the island's fish. The Rainstick brings it more often.
 
+### The fish of Stormcrown Isles
+
+Proposed (task 5.22). Twenty-three on one page, base XP 40. The Terraces are three waters by the clock: what is left over between waves, what the seventh fills, and the few basins of those that jump about, where the better fish are. The great basins fill only on a day of storm, and the pool on glass wakes for a minute after each strike.
+
+| Fish                | Rarity    | Water                                                                             | Bites best                      |
+| ------------------- | --------- | --------------------------------------------------------------------------------- | ------------------------------- |
+| Chain Bream         | Common    | In the Lee                                                                        | At any time                     |
+| Tin Herring         | Common    | In the Lee; The Wild Sea                                                          | At any time                     |
+| Bollard Blenny      | Uncommon  | In the Lee                                                                        | Day and dusk                    |
+| Oilskin Mullet      | Uncommon  | In the Lee; The Eye                                                               | Rain or storm                   |
+| Anchor Crab         | Rare      | In the Lee; The Eye                                                               | Night and dawn, wind or storm   |
+| Gale Gurnard        | Common    | The Wild Sea                                                                      | At any time                     |
+| Ten-Umbrella Squid  | Uncommon  | The Wild Sea                                                                      | Night and dusk                  |
+| Flag Shark          | Rare      | The Wild Sea                                                                      | Dusk and night, storm or wind   |
+| Porthole Grouper    | Epic      | The Wild Sea; The Eye                                                             | Dawn and day, storm or fog      |
+| Hotfoot Sole        | Common    | The Pool on Glass; The Pool on Glass, Awake                                       | At any time                     |
+| Windowpane Eel      | Uncommon  | The Pool on Glass; The Pool on Glass, Awake                                       | Day and dawn                    |
+| Crackle Ray         | Rare      | The Pool on Glass, Awake                                                          | Dusk and night, storm or rain   |
+| Filament            | Epic      | The Pool on Glass, Awake                                                          | Night, storm or wind            |
+| Pocket Sunfish      | Common    | The Eye                                                                           | At any time                     |
+| The Spare Heir      | Legendary | The Eye                                                                           | Day and dawn, summer and spring |
+| Fairweather         | Mythic    | The Eye                                                                           | Day, clear or rainbow           |
+| Flood Goby          | Common    | A Slate Basin; After the Seventh; A Basin That Jumps About; A Great Basin, Filled | At any time                     |
+| Landing Loach       | Common    | A Slate Basin; After the Seventh                                                  | At any time                     |
+| Loose Slate         | Uncommon  | After the Seventh; A Basin That Jumps About                                       | Day and dawn                    |
+| Overflow Eel        | Uncommon  | A Slate Basin; After the Seventh                                                  | Dusk and night                  |
+| Foam-Maned Jack     | Rare      | After the Seventh; A Basin That Jumps About; A Great Basin, Filled                | Wind or storm                   |
+| Seventh-Bell Wrasse | Epic      | After the Seventh; A Basin That Jumps About; A Great Basin, Filled                | Day and dusk, storm or rain     |
+| Drowned Duchess     | Legendary | A Great Basin, Filled; A Basin That Jumps About                                   | Night and dusk, storm           |
+
 ### Within Lashings (tasks 5.67.4 and 5.117.7, proposed)
 
 - **The Unpaid Bill** is reached only by the third gangway, for the last rank with both living crews, and nobody needs anything from it. A round of drinks there is served from memory, in three servings of three, four and five, and pays 260 coins and 210 XP once in 20 minutes, less than fishing for the two or three minutes it takes. What it is for is the quiet after it: for seven minutes everybody at the window waits a fifth less for a bite.
@@ -1473,7 +1503,7 @@ The Reefheart also turns a fifth of plain fish Reefgrown: see Variants. Of those
 | Cradlerail Rod  | 400,000 | 64   | 185  | 30      | 31   | 20,000 kg | Yes        | All-round. Turns 12% of plain fish Quenched, and a fish lies still for the first second and a half         |
 | Hundredheat Rod | 800,000 | 70   | 215  | 32      | 32   | 60,000 kg | Yes        | The best all round. Needs 9 of the page's 17 fish, turns 20% of plain fish Quenched, and fish come heavier |
 
-The two dear ones were planned at 600,000 and 1,500,000 coins. By `pnpm economy` a player who goes where it pays and buys the main path has the Cradlerail at about level 87 and the Hundredheat at about 108, in the 40th and 57th hour. A quarter off both prices would bring it only some four levels sooner, so the price is not what holds it up: levels come about twice as fast as this section planned.
+The two dear ones were planned at 600,000 and 1,500,000 coins. By `pnpm economy` a player who goes where it pays and buys the main path has the Cradlerail at about level 90 and the Hundredheat at about 113, in the 24th and 43rd hour (measured again on 2026-12-24). A quarter off both prices would bring it only some four levels sooner, so the price is not what holds it up: levels come about twice as fast as this section planned.
 
 **Built (task 5.19), proposed: Frostspire Reach sells four,** by Halvard Brim, and a fifth is sawn out of its lake at the end of the main tale.
 
@@ -1658,6 +1688,9 @@ A player who has mastered all of Lanternquay's fish earns about a quarter more X
   - The notice board on Lanternquay stays for reading, with the Tide Table of the week; the odd jobs hang apart from it, by the boat dock. From level 3. The quest book has them on a page of their own.
 - **Built (task 5.118.1): favours.** **Decided:** three small things a day from people one has met, and up to nine that wait, so that nobody loses anything by three days away. No streaks. Proposed: 39 of them in `favours.ts`, each a minute or two: wave to somebody, tell somebody something, stand by somebody and say nothing, two or three fish. They come once one knows three people, pay the moment they are done, and one may say no.
 - **Built (task 5.118.2, first version): trials at the reel.** Somebody in each large town pulls a paper fish along the reel, always the same way, and it is brought in under one rule. All hold the same lent rod, so gear and level decide nothing. It is tried again as often as one likes, costs nothing, pays once, and may be played again afterwards for nothing. The room judges it from its own replay of the presses. Proposed, in `packages/content/src/trials.ts`: Bascombe (no press for five seconds), Corin (stay in the left half), Wick (the bar shows every other second), Ysolt (let go as the hammer falls), Dagny (a slow bar), Nettie (touch neither end, or the plates go), Calliope (hold still while it drums, as the first step of Let It Drum).
+- **Built (task 5.117.1, first version): three town tales.** Each has a cause in its own town and none has a letter of Wakeling's in it (decided 2026-12-24). Proposed: One Notch (Morwen, level 9: 900 coins, 1,100 XP, Latelight), It Rolls to the Left (Corin, level 19: 1,500 and 1,700, Eighth Cup), The Tick (Barnaby, level 80: 12,000 and 12,000, Snooze). Each leaves something in the town that only its finisher sees: the long beam, the folded list under the stair, the great clock on the hill.
+- **Built (task 5.117.5, first version): the parcel nobody can deliver.** To Whoever Is Still Up, from Linus at level 20: eight stamps, one from each of the seven large towns and one from Nib on Seven Alone, for 6,000 coins and 6,500 XP. It ends with Linus until there is somebody at the bottom of the sea to send it down to.
+- **Built (task 5.117.5, first version): the parcel round.** From level 9, at the mailboxes of the seven large towns, since Lashings and Swelter have a mailbox and nobody who minds it: five parcels a week, the same for everybody, three to a player, each for a town they have been to. No clock runs on one, and each pays once, by how far it goes. Proposed, in `packages/content/src/round.ts`.
 - **Built (task 5.118.2, first version): an exam for each main rod.** Two small things on the water with that rod and a trial with it in hand, as the shop sells it. **Proposed: an exam is an extra honour.** It is offered only to whoever has the rod, locks nothing, pays a little and shows the rod as gilded in the bag. Whether an exam should ever stand before a rod is for the owner to say; nothing does now.
 - **Built (task 3.12): the Tide Table.** Numbers and jobs are proposals, in `packages/content/src/week.ts`.
   - **Nine jobs a week from level 13,** all there at once: three on the line, three about where and when, three of anything else, out of 29 kinds. Whatever the player does counts by itself, and a job pays the moment it is done. It hangs on the notice board and is a tab of the quest book.
@@ -1757,7 +1790,7 @@ Rules:
 
 **The Long Thaw (proposed, built).** A quest rod of level 96, worth 420,000. For each minute out in the cold, up to five, it gains 8 lure, 16 luck and 1 calm; out of the cold that goes as slowly as it came, and indoors at once. The larder counts as the cold. Five flakes under the reel bar say how far it is, and so does the bag. Fresh from indoors it brings about half of what a Hundredheat Rod does at the Reach; after five minutes as much XP, and seven tenths of the coins.
 
-**The rods of the four old towns (proposed, built, task 5.119.1).** Each was meant for its town's tale (5.117.1). Until those are built, whoever passes the town's trial has it. All are sidegrades: with `pnpm gear`'s stand-in none beats the main rod next above it.
+**The rods of the four old towns (proposed, built, task 5.119.1).** Each is given by a tale of its town, once its trial is passed (changed with task 5.117.1): One Notch, It Rolls to the Left, Lally's The One Who Is Not There, and The Tick. Whoever passed a trial before keeps the rod it gave. An offer that goes on from a finished quest is brought up before other offers. All are sidegrades: with `pnpm gear`'s stand-in none beats the main rod next above it.
 
 - **Latelight** (level 9, Lanternquay): each clean catch leaves its light in the water for a minute, and in it fish bite sooner for everybody.
 - **Eighth Cup** (level 19, Coral Steps): fed eight plain fish, it brings the next one up 2.6 times as heavy, and is empty again.
@@ -2107,6 +2140,24 @@ None hurts, none has a clock, and the way out is always open. **Each rain that i
 **What an hour is worth with them** (`pnpm places`): the Rainstick brings 20,450 coins on the river, 28,320 in the Basin, 34,750 in the Huff while it can be fished, 20,010 behind the fall and 9,610 on the Reach; the Slowfrost 27,520 on the Reach and 9,600 to 14,900 here. In Mistmere Fen the two are level. So each is best at home.
 
 **What stands before a player gives way** (proposed for every place). A leaf, a roof or a wall that the camera sees before the player, higher than their knees, is left out round them, whole pixels at a time: a clear round of 1.75 m, then dots that thicken in four steps to 3.1 m. The same lies about the bobber. Its foot and its shadow stay. Plants within a step are brushed aside. A roof wider than the picture, such as the town's leaf, opens all at once in six steps, and its rim and veins stay.
+
+### Stormcrown Isles
+
+Proposed (task 5.22, first version). Every name is a placeholder.
+
+**What it is.** A golden crown as wide as a town, fallen into the sea a long time ago, with a storm that has gone round in it ever since like water in a bowl. No one page tells whose it is: it is a child's size, it is not on the list of lost things, and in the middle, where the weather is fine, stands a bench for two of which one half is worn.
+
+**Its parts.** Lee Harbour, dry behind its wall, where one lands without any gear; the Terraces, steps of slate with seventeen basins; the Market, on three decks up among the points; the Kiln Isle, with a wood of glass trees; and the Eye, a round of calm sea with a green island, which is reached by boat from the east.
+
+**The seventh wave** (`packages/shared/src/storm.ts`, decided by the room). Fourteen times a day, every 103 seconds, the seventh of a set goes over the Terraces. It fills the basins for 50 seconds, in which fish bite sooner, and four of them turn bright. Whoever stands there without oilskins is put down at the harbour stairs with everything they had. In storm it reaches the upper steps too, and fills the great basins. Half way between two sevenths lightning finds one of five glass trees, which spark first; that wakes the pool for a minute and leaves one splinter for each player. The page shows it in flat steps: no flash fills the picture, and with less motion there is none.
+
+**Its gear.** Oilskins, 80,000 coins, or the bell of the harbour wall rung with twenty sevenths. Glass Clogs, 150,000 coins, or twelve splinters. Both as in section 7.
+
+**Its rods.** The **Crown Prong**, 3,500,000 from level 150 for half of the page and one deed (_Hold It Up_: stand by the tree that is struck), leaves more than a third of fish Thunderlit at home and one in twenty elsewhere. The **Mooring Line**, 900,000 from level 138, holds 200 tons and brings heavier fish. **Weatherwise** comes of asking a cat, and has a gift for each weather. **Count of Seven** ends the tale: every seventh fish landed on it counts as a clean catch.
+
+**What an hour is worth** (`pnpm places`, nothing mastered / everything): with the Crown Prong 27,160 / 51,250 coins on the Terraces, 31,910 / 53,700 in Glass Clogs and 35,670 / 61,850 where the best of the harbour, the open sea and the Eye are taken in turn, round the target of 42,000. With the Slowfrost, which one has on coming here, 10,340 to 12,710, about what the late places before it pay. The other three rods bring 6,000 to 8,000 with nothing mastered: they are for what they do, not for coins. The Terraces ask for walking and a clock and pay a little less than casting from one spot; the fish of the wave were raised by a third for that (from 18,280), and the Eye was given harbour fish so that it does not pay twice as much as the storm.
+
+**Left for later:** the storm's great beast and the hunts, the insides, five more people who talk and those who only walk about, a trial, a board of jobs, a guild's group, and the race round the ring.
 
 ### Lashings
 
@@ -2701,19 +2752,19 @@ One who plays 2 hours a day. Coins are for each hour in the game:
 
 When each has the main rods, by level and hour:
 
-| Rod          | Coins     | Fisher        | Collector     |
-| ------------ | --------- | ------------- | ------------- |
-| Quayside     | 500       | 4, in 0.3 h   | 4, in 0.3 h   |
-| Lamplighter  | 2,500     | 8, in 1.1 h   | 11, in 1.6 h  |
-| Stairwright  | 10,000    | 17, in 3.2 h  | 23, in 4.8 h  |
-| Reefheart    | 30,000    | 30, in 7.2 h  | 38, in 9.4 h  |
-| Ferrypole    | 75,000    | 44, in 12 h   | 65, in 22 h   |
-| Moonrake     | 200,000   | 69, in 23 h   | 98, in 48 h   |
-| Cradlerail   | 400,000   | 88, in 34 h   | 133, in 91 h  |
-| Hundredheat  | 800,000   | 112, in 54 h  | 157, in 122 h |
-| Slowfrost    | 1,600,000 | 144, in 92 h  | 193, in 177 h |
-| Stormcrown's | 3,500,000 | 181, in 138 h | 240, in 233 h |
-| The Choir's  | 7,000,000 | 243, in 208 h | 287, in 292 h |
+| Rod         | Coins     | Fisher        | Collector     |
+| ----------- | --------- | ------------- | ------------- |
+| Quayside    | 500       | 4, in 0.3 h   | 4, in 0.3 h   |
+| Lamplighter | 2,500     | 8, in 1.1 h   | 11, in 1.6 h  |
+| Stairwright | 10,000    | 17, in 3.2 h  | 23, in 4.8 h  |
+| Reefheart   | 30,000    | 30, in 7.2 h  | 38, in 9.4 h  |
+| Ferrypole   | 75,000    | 44, in 12 h   | 65, in 22 h   |
+| Moonrake    | 200,000   | 69, in 23 h   | 98, in 48 h   |
+| Cradlerail  | 400,000   | 88, in 34 h   | 133, in 91 h  |
+| Hundredheat | 800,000   | 112, in 54 h  | 157, in 122 h |
+| Slowfrost   | 1,600,000 | 143, in 77 h  | 203, in 170 h |
+| Crown Prong | 3,500,000 | 182, in 135 h | 244, in 226 h |
+| The Choir's | 7,000,000 | 240, in 210 h | 297, in 303 h |
 
 **Whether the levels on rods hold anybody up (task 5.84).** The level each kind of player is at when they first have the coins for a main rod, and its half of a page where it asks for one:
 
@@ -2727,7 +2778,8 @@ When each has the main rods, by level and hour:
 | Moonrake    | 60             | 74               | 69         | 72                    | 60                                    |
 | Cradlerail  | 78             | 93               | 88         | 86                    | 80                                    |
 | Hundredheat | 98             | 118              | 112        | 107                   | 100                                   |
-| Slowfrost   | 126            | 151              | 144        | 138                   | 127                                   |
+| Slowfrost   | 126            | 152              | 143        | 142                   | 131                                   |
+| Crown Prong | 150            |                  |            | 174                   | 163                                   |
 
 So whoever fishes has the level before the coins, and a level only ever stands in the way of coins that came out of tanks. The last player is one nobody can be, with every tank their level opens given to them. The script now takes the time of each deed as well, 4 to 20 minutes in which nothing is caught.
 

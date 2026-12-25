@@ -45,6 +45,7 @@ export const CATCH_RULES: CatchRules = {
       quenched: { chance: 0.008, area: 'emberjaw-caldera' },
       rimeclad: { chance: 0.008, area: 'frostspire-reach' },
       pitcherlit: { chance: 0.008, area: 'swelter' },
+      thundermarked: { chance: 0.003, area: 'stormcrown-isles' },
       petalfall: { chance: 0.004, season: ['spring'] },
       highsummer: { chance: 0.004, season: ['summer'] },
       harvestgilt: { chance: 0.004, season: ['autumn'] },

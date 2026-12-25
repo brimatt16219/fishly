@@ -167,6 +167,10 @@ export const QUAY_TOWNSFOLK: readonly Townsperson[] = [
         line: 'Is it about something? If it is about something, then the answer is yes, and I am very sorry.',
       },
       {
+        when: { done: 'one-notch' },
+        line: 'I have said no four times since. One was to a gull. I am still a little out of breath.',
+      },
+      {
         when: { weather: ['rain'] },
         line: 'It is dry round at the front. I would sooner be wet, and not be asked.',
       },

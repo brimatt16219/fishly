@@ -116,6 +116,7 @@ describe('a curved body', () => {
       'ladlejaw',
       'lampshade-jelly',
       'lampwick-prawn',
+      'landing-loach',
       'larkfin',
       'left-ski',
       'lifeline',
@@ -130,6 +131,7 @@ describe('a curved body', () => {
       'nightcap-octopus',
       'ninth-wave',
       'noodlewhip',
+      'overflow-eel',
       'overslept-eel',
       'pilgrim-snail',
       'plumbline',
@@ -166,6 +168,7 @@ describe('a curved body', () => {
       'wellyfish',
       'wheezebox',
       'whistlespout',
+      'windowpane-eel',
       'zizz',
     ]);
     const straight = DEMO_FISH.find(({ spine }) => !spine);

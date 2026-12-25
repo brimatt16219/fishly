@@ -3,6 +3,7 @@ import { INSIDE_ROOMS } from './insides/index.ts';
 import { MOTHS } from './moths.ts';
 import { LARGE_PLACES } from './places/large.ts';
 import { isWonder } from './rarities.ts';
+import { STORM_DEEDS } from './stormTypes.ts';
 import { CAPS } from './toadstools.ts';
 import { TRAVEL_PAGE } from './travellers.ts';
 import {
@@ -81,6 +82,7 @@ import { checkPour } from './validatePour.ts';
 import { checkReplies, checkSays, checkSomeFish } from './validateSays.ts';
 import { checkSlagwater } from './validateSlagwater.ts';
 import { checkSocial } from './validateSocial.ts';
+import { checkStorm } from './validateStorm.ts';
 import { checkTemple } from './validateTemple.ts';
 import { checkTiers, checkWonders } from './validateTiers.ts';
 import { checkTowns } from './validateTown.ts';
@@ -146,6 +148,7 @@ export function validate(content: Content): string[] {
   checkLamps(content, problems);
   checkSlagwater(content, problems);
   checkPour(content, problems);
+  checkStorm(content, problems);
   checkTemple(content, problems);
   checkBellows(content, problems);
   checkEmber(content, problems);
@@ -2277,6 +2280,10 @@ function checkQuests(content: Content, problems: string[]): void {
       case 'pour':
         entry.whole('the jugs of a pour', task.water, 2, content.pour.whole);
         break;
+      case 'storm':
+        entry.oneOf('what the storm is asked for', task.what, STORM_DEEDS);
+        entry.whole('how often', task.count, 1, 30);
+        break;
       case 'trial':
         checkTrial(entry, task, content);
         break;
@@ -2308,7 +2315,7 @@ function checkQuests(content: Content, problems: string[]): void {
       case 'still':
         entry.range('reach', task.reach, 0.5, 20);
         // Longer is no longer a moment.
-        entry.whole('seconds', task.seconds, 5, 60);
+        entry.whole('seconds', task.seconds, 5, 110);
         if (task.reads) checkLines(entry, `what is read in ${where}`, task.reads);
         break;
       case 'gather': {

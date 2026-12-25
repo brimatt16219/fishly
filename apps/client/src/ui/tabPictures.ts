@@ -315,6 +315,20 @@ export const TAB_PICTURES = {
     'wwwwwwwwwwwwww',
   ],
 
+  parcel: [
+    'nnnnnnbnnnnnnn',
+    'nttttbbbtttttn',
+    'nttttbbbtttttn',
+    'ntttttbttttwwn',
+    'ntttttbttttwwn',
+    'nbbbbbbbbbbbbn',
+    'ntttttbttttttn',
+    'ntttttbttttttn',
+    'ntttttbttttttn',
+    'ntttttbttttttn',
+    'nnnnnnbnnnnnnn',
+  ],
+
   // --------------------------------------------------------------------- the halls
   decorate: [
     '...........nn.',
@@ -804,6 +818,21 @@ export const TAB_PICTURES = {
     '......nn......',
     '..n...nn......',
     '..nnnnn.......',
+  ],
+  'stormcrown-isles': [
+    '......kk......',
+    '.....kkk......',
+    '....kkkkkk....',
+    '......kkk.....',
+    '......kk......',
+    'g.....g......g',
+    'gg...ggg....gg',
+    'ggg.ggggg..ggg',
+    '.gggggggggggg.',
+    '.gggrgggrgggg.',
+    '..gggggggggg..',
+    'w..wwww..www.w',
+    '.ww....ww...w.',
   ],
   'open-sea': [
     '......wwww....',

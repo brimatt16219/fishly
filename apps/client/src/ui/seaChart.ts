@@ -12,9 +12,9 @@ import { blank, disc, overlay, type Sprite } from './pixelArt';
  */
 
 /** Water shown round the outermost places, in metres. */
-const MARGIN = 62;
+const MARGIN = 48;
 /** Pixels that a place is at least drawn across, however small it is. Drawn larger than it is, it keeps its own outline. */
-export const LEAST_ACROSS = 11;
+export const LEAST_ACROSS = 9;
 /** The sides of the squares the chart is drawn in, in pixels. */
 const SQUARE = 48;
 /** Rings of shallow water round a shore, in pixels. */

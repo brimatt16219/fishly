@@ -48,14 +48,17 @@ const GEAR: readonly SafeGear[] = [
     against: 'storm',
     grade: 1,
     price: 80_000,
+    way: { by: 'quest', quest: 'ringing-in' },
   },
   {
     id: 'glass-clogs',
     name: 'Glass Clogs',
-    description: 'Go with oilskins. Lightning looks for a way down, and it is not you.',
+    description:
+      'They come with a coat to match. Lightning looks for a way down, and it is not you.',
     against: 'storm',
     grade: 2,
     price: 150_000,
+    way: { by: 'quest', quest: 'glass-for-clogs' },
   },
   {
     id: 'canvas-suit',

@@ -658,6 +658,7 @@ export {
   mayTake,
   newQuest,
   newRequest,
+  owedRods,
   PEOPLE_RECORD,
   PLACES_RECORD,
   type PuzzleState,
@@ -744,6 +745,7 @@ export {
   chilled,
   eats,
   isHungry,
+  isSeventh,
   keptAfterCatch,
   keptAfterLoss,
   type LeftView,
@@ -760,6 +762,7 @@ export {
   turnsNeeded,
   writeKept,
 } from './rodKept.ts';
+export * from './round.ts';
 export {
   ASHORE_REACH,
   ashoreFrom,
@@ -871,6 +874,7 @@ export {
   readHandsRequest,
   writeHands,
 } from './stopclock.ts';
+export * from './storm.ts';
 export * from './temple.ts';
 export { DAY_PARTS, hoursIn, timeOfDay } from './time.ts';
 export { masterTitle, titleEarned, titleWords } from './titles.ts';

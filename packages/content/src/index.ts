@@ -39,6 +39,8 @@ import { SKYGLASS_FLATS_FISH } from './fish/skyglassFlats.ts';
 import { SLAGWATER_CUT_FISH } from './fish/slagwaterCut.ts';
 import { SNUFFED_LIGHT_FISH } from './fish/snuffedLight.ts';
 import { STOPCLOCK_FISH } from './fish/stopclock.ts';
+import { STORMCROWN_FISH } from './fish/stormcrown.ts';
+import { STORMCROWN_BASIN_FISH } from './fish/stormcrownBasins.ts';
 import { SWELTER_FISH } from './fish/swelter.ts';
 import { SWELTER_BASIN_FISH } from './fish/swelterBasin.ts';
 import { SWELTER_CAVE_FISH } from './fish/swelterCave.ts';
@@ -266,6 +268,8 @@ export type {
   PostRules,
   PostSpot,
   Present,
+  RoundRules,
+  RoundThing,
   Town,
   TownId,
 } from './postTypes.ts';
@@ -287,6 +291,7 @@ export {
 } from './reelBars.ts';
 export { ROD_PAINTS, type RodPaint } from './rodPaints.ts';
 export { RODS } from './rods.ts';
+export { ROUND } from './round.ts';
 export { RULES } from './rules.ts';
 export { OFF_CHART, ROOM_BELOW, SEA } from './sea.ts';
 export { SEA_MARKS_RULES, type SeaMark, type SeaMarkRules } from './seaMarks.ts';
@@ -298,6 +303,9 @@ export type * from './slagwaterTypes.ts';
 export { SOCIAL } from './social.ts';
 export type * from './socialTypes.ts';
 export { STOPCLOCK } from './stopclock.ts';
+export { GLASS_POOL, STORM } from './storm.ts';
+export type * from './stormTypes.ts';
+export { STORM_DEEDS } from './stormTypes.ts';
 export { SWELTER } from './swelter.ts';
 export { SWELTER_RAIN } from './swelterRain.ts';
 export type * from './swelterTypes.ts';
@@ -312,6 +320,7 @@ export { CAPS, type CapRules, type SinkingCap } from './toadstools.ts';
 export { CAMPS, FOLLOWERS, INNS, innOf, KNOWERS, WALKERS } from './townLife.ts';
 export { TOWNS } from './towns.ts';
 export { TOWNSFOLK } from './townsfolk.ts';
+export { LONG_BEAM_QUEST } from './townTales.ts';
 export type * from './townTypes.ts';
 export { WALKER_ACTS, WALKER_THINGS } from './townTypes.ts';
 export type * from './tradeTypes.ts';
@@ -484,6 +493,8 @@ export const FISH: readonly FishSpecies[] = [
   ...EMBERJAW_CALDERA_FISH,
   ...FROSTSPIRE_REACH_FISH,
   ...SWELTER_FISH,
+  ...STORMCROWN_FISH,
+  ...STORMCROWN_BASIN_FISH,
   ...SWELTER_BASIN_FISH,
   ...SWELTER_HUFF_FISH,
   ...SWELTER_CAVE_FISH,

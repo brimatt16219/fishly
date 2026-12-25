@@ -94,6 +94,7 @@ function page(kept: string | null = null, changes: Partial<QuestLogOptions> = {}
     standing: () => player,
     kept: { read: () => kept, write: (quest) => written.push(quest) },
     now: () => clock.here,
+    stormSpot: () => ({ x: 1000, z: 350, reach: 2 }),
     ...changes,
   });
   const tell = (quests: QuestRecord[], requests: RequestView[] = []) =>
@@ -181,7 +182,9 @@ describe('what the room has said of quests', () => {
   });
 
   it('offers a quest that waits for a landing once the place is on the chart', () => {
-    const later = QUESTS.filter(({ needs }) => needs?.visited === 'coral-steps');
+    const later = QUESTS.filter(
+      ({ needs }) => needs?.visited === 'coral-steps' && needs.quests === undefined,
+    );
     const { log, player, tell } = page();
     player.level = Math.max(...later.map(({ needs }) => needs?.level ?? 1));
     tell([]);

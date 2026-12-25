@@ -88,6 +88,7 @@ export const WAITS_FOR_TRADE: Readonly<Record<keyof typeof ROOM, boolean>> = {
   // A job may want fish and pays coins, and a letter brings things.
   jobs: true,
   post: true,
+  round: true,
   // A bed costs nothing, but nobody lies down in the middle of a trade.
   town: true,
   // Glass is blown out of a fish, a part, a bait and coins.
@@ -121,6 +122,8 @@ export const WAITS_FOR_TRADE: Readonly<Record<keyof typeof ROOM, boolean>> = {
   hands: false,
   // A jug that is tipped gives nothing and takes nothing; `Jugs` asks `isTrading` all the same.
   pour: false,
+  // A ring of the bell and a splinter of glass are nothing that is carried.
+  storm: false,
   // What lies behind a trick of the temple is paid.
   temple: true,
   scales: true,

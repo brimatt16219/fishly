@@ -17,6 +17,7 @@ import {
   type RainId,
   type RequestRules,
   SLEEPER,
+  type StormDeed,
   SWELTER,
   type TimeOfDay,
   type Townsperson,
@@ -153,6 +154,11 @@ export interface QuestLogOptions {
   bell?: { since: () => number | undefined; rope: QuestTarget };
   /** Where the lamplighter's round begins, unless it has. */
   lampAhead?: () => QuestTarget | undefined;
+  /** Where something about the storm of the Stormcrown Isles is to be done just now. */
+  stormSpot?: (
+    what: StormDeed,
+    from: { x: number; z: number },
+  ) => { x: number; z: number; reach: number } | undefined;
   /** The rains they have let back in at the temple of Swelter. */
   rainsBack?: () => readonly RainId[];
   /** The part of the day and the weather, for what is there only then. */
@@ -616,6 +622,8 @@ export class QuestLog {
           left.map((door) => ({ ...door, reach: 1.5 })),
         );
       }
+      case 'storm':
+        return this.options.stormSpot?.(task.what, from);
       case 'pour': {
         const highest = POUR.jugs.filter(({ shelf }) => shelf === 0);
         return nearest(
@@ -689,7 +697,7 @@ export class QuestLog {
             spot,
             reach: task.reach,
             label: task.label,
-            model: open ? (clue ?? task.model) : leaves,
+            model: open ? (clue ?? spot.stands ?? task.model) : leaves,
             open,
           });
         }

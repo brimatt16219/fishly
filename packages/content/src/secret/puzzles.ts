@@ -10,6 +10,8 @@ export const PUZZLE_ANSWERS: Readonly<Record<string, PuzzleAnswer>> = {
   'five-sunk-lamps': { pieces: [7, 6, 4, 3, 4] },
   // As the stone hand pats: the little finger, the middle, the thumb, the ring finger, the pointing one.
   'iron-hand': { pieces: [4, 2, 0, 3, 1] },
+  // By what the clocks of the forge, the smokehouse and the inn are fast.
+  'wrong-time': { pieces: [2, 5, 3] },
   // Another order for each player: this one is only shuffled.
   'marrow-cells': { pieces: [0, 1, 2, 3, 4, 5], drawn: true },
   // As the old houses put out their windows: the eels, the tiles, the boat, the oar, the flowers.

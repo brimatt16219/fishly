@@ -1,5 +1,6 @@
 import { FROST_BAITS } from './frostGear.ts';
 import { ODD_BAITS } from './oddBaits.ts';
+import { STORM_BAITS } from './stormGear.ts';
 import { SWELTER_BAITS } from './swelterGear.ts';
 import type { Bait } from './types.ts';
 import { UNDERSOLD_BAITS } from './undersoldGear.ts';
@@ -204,5 +205,6 @@ export const BAITS: readonly Bait[] = [
   ...ODD_BAITS,
   ...FROST_BAITS,
   ...SWELTER_BAITS,
+  ...STORM_BAITS,
   ...UNDERSOLD_BAITS,
 ];

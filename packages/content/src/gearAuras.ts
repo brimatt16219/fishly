@@ -575,6 +575,129 @@ export const ROD_AURAS: Readonly<Record<string, GearAura>> = {
     ],
     throws: { shapes: ['drop', 'ripple'], inks: [[0xc9f2e0, WHITE]] },
   },
+  // -------------------------------------------------------------- Stormcrown: weather, held on to
+  // Salt that has dried on the rope, and falls off it.
+  'mooring-rod': {
+    power: 1,
+    layers: [
+      {
+        motion: 'fall',
+        shapes: ['star', 'drop'],
+        inks: [[0xdfeef0, WHITE]],
+        count: 3,
+        from: 0.3,
+        to: 0.7,
+        reach: 14,
+        seconds: 2.4,
+      },
+    ],
+    throws: { shapes: ['drop', 'star'], inks: [[0xdfeef0, WHITE]] },
+  },
+  // Its own small cloud rains, and its own small sun shines through it.
+  'weatherwise-rod': {
+    power: 2,
+    layers: [
+      {
+        motion: 'fall',
+        shapes: ['drop', 'drop', 'ripple'],
+        inks: [[0x7cc8f6, WHITE]],
+        count: 4,
+        from: 0.5,
+        to: 0.75,
+        reach: 16,
+        seconds: 1.8,
+      },
+      {
+        motion: 'wind',
+        shapes: ['star'],
+        inks: [[0xffd84a, WHITE]],
+        count: 3,
+        from: 0.5,
+        to: 0.8,
+        reach: 14,
+        sway: 4,
+        seconds: 2.6,
+      },
+    ],
+    throws: {
+      shapes: ['drop', 'star'],
+      inks: [
+        [0x7cc8f6, WHITE],
+        [0xffd84a, WHITE],
+      ],
+    },
+  },
+  // Rings, as from a bell that was struck under water.
+  'count-of-seven-rod': {
+    power: 2,
+    layers: [
+      {
+        motion: 'fall',
+        shapes: ['ripple'],
+        inks: [[0x9fd8e8, WHITE]],
+        count: 3,
+        from: 0.6,
+        to: 0.95,
+        reach: 18,
+        seconds: 2.8,
+      },
+      {
+        motion: 'wind',
+        shapes: ['star'],
+        inks: [[0xffd84a, WHITE]],
+        count: 4,
+        from: 0.7,
+        to: 1,
+        reach: 12,
+        sway: 3,
+        seconds: 2.2,
+      },
+    ],
+    throws: {
+      shapes: ['ripple', 'star'],
+      inks: [
+        [0x9fd8e8, WHITE],
+        [0xffd84a, WHITE],
+      ],
+    },
+  },
+  // It has not stopped being struck.
+  'crown-prong-rod': {
+    power: 3,
+    layers: [
+      {
+        motion: 'wind',
+        shapes: ['star', 'wisp'],
+        inks: [
+          [0xffc83d, WHITE],
+          [0xfff0a0, WHITE],
+        ],
+        count: 12,
+        from: 0.4,
+        to: 1,
+        reach: 18,
+        sway: 6,
+        seconds: 1.4,
+      },
+      {
+        motion: 'fall',
+        shapes: ['star'],
+        inks: [[0x9fb4e8, WHITE]],
+        count: 8,
+        from: 0.6,
+        to: 1,
+        reach: 20,
+        seconds: 1.6,
+      },
+    ],
+    throws: {
+      shapes: ['star', 'wisp'],
+      inks: [
+        [0xffc83d, WHITE],
+        [0x9fb4e8, WHITE],
+      ],
+    },
+  },
   'strayfire-rod': {
     power: 1,
     layers: [

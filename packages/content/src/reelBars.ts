@@ -1035,6 +1035,92 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
       ),
     ],
   },
+  // -------------------------------------------------------------- Stormcrown: weather, held on to
+  // An anchor, and rope for the rest of it
+  'mooring-rod': {
+    rim: 'G',
+    track: 'N',
+    rest: 'c',
+    fill: 's',
+    grain: 'b',
+    weave: WEAVE.slant,
+    mark: 'w',
+    fish: FISH.plain,
+    cap: art(
+      '.sbs../s..bs./b...bs/s..sb./.sbs../..bs../..sb../..bs../..sb../..bs../..sb../..bs../..sb..',
+    ),
+    crest: [
+      art(
+        '......aaa....../.....a...a...../......aaa....../.......a......./..a....a....a../..aa...a...aa../...aaaaaaaaa.../.....aaaaa.....',
+      ),
+    ],
+  },
+  // Sun and rain at once
+  'weatherwise-rod': {
+    rim: 'a',
+    track: 'N',
+    rest: 'U',
+    fill: 'i',
+    grain: 'i',
+    weave: WEAVE.slant,
+    mark: 'g',
+    fish: FISH.plain,
+    cap: art(
+      '..rr../.rrrr./rrrrrr/..aa../..AA../..aa../..aa../..AA../..aa../..aa../.raar./.rAAr./.r..r.',
+    ),
+    crest: [
+      art(
+        '.....y..y....../..y..gggg..y.../....gyyyyg...../..iiigyyyg...../.iWWWiiigg..r../iWWWWWWWi.rrr../.iiiiiiii...r../.I..I..I.......',
+      ),
+      art(
+        '.....y..y....../..y..gggg..y.../....gyyyyg...../..iiigyyyg...../.iWWWiiigg..r../iWWWWWWWi.rrr../.iiiiiiii...r../..I..I..I......',
+      ),
+    ],
+  },
+  // The bell, which swings
+  'count-of-seven-rod': {
+    rim: 'u',
+    track: 'X',
+    rest: 'U',
+    fill: 't',
+    grain: 'T',
+    weave: WEAVE.slant,
+    mark: 'y',
+    fish: FISH.plain,
+    cap: art(
+      '..bb../..bb../.wbbw./..bb../.wbbw./..bb../.wbbw./..bb../.wbbw./..bb../.wbbw./..gg../.gyyg.',
+    ),
+    crest: [
+      art(
+        '......ggg....../.....gyyyg...../.....gyyyg...../....gyyyyyg..../....gyyyyyg..../...ggggggggg.../.......G.......',
+      ),
+      art(
+        '.......ggg...../......gyyyg..../.....gyyyg...../....gyyyyyg..../...gyyyyyg...../...ggggggggg.../.....G.........',
+      ),
+    ],
+  },
+  // The crown itself, with a flash in it now and then
+  'crown-prong-rod': {
+    rim: 'G',
+    track: 'q',
+    rest: 'd',
+    fill: 'g',
+    grain: 'y',
+    weave: WEAVE.slant,
+    mark: 'i',
+    fish: FISH.plain,
+    cap: art(
+      '....g./...gg./..ggg./..gGg./.ggGg./.gGGg./.gGGg./.gGdg./.gGdg./.gdrg./.gdrg./.gGdg./gggggg',
+    ),
+    crest: [
+      art(
+        'g......g......g/gg....ggg....gg/ggg..ggggg..ggg/.gggggggggggggg/.ggGrrGGGrrGgg./.ggggggggggggg./..GGGGGGGGGGG..',
+      ),
+      art(
+        'g...W..g......g/gg.WW.ggg....gg/gggW.ggggg..ggg/.gggggggggggggg/.ggGrrGGGrrGgg./.ggggggggggggg./..GGGGGGGGGGG..',
+      ),
+    ],
+  },
   'sprig-rod': {
     rim: 'l',
     track: 'C',

@@ -183,7 +183,11 @@ describe('the way a flight takes', () => {
 });
 
 /** What a flight may rest at that stands higher than 12 m over the sea. */
-const HIGHEST: Readonly<Record<string, number>> = { 'frostspire-reach': 20, swelter: 22 };
+const HIGHEST: Readonly<Record<string, number>> = {
+  'frostspire-reach': 20,
+  swelter: 22,
+  'stormcrown-isles': 21,
+};
 
 describe('the flights of the game', () => {
   // A room of an inside may have one as well, and none has to.

@@ -6,6 +6,7 @@ import { byRibs, LEVEL as REACH } from './places/frostspireReach/at.ts';
 import { KETTLE, KETTLE_ROCK } from './places/kettleRock.ts';
 import { QUARTERHOLM_AT } from './places/quarterholm.ts';
 import { SEA } from './sea.ts';
+import { PRONG_DEED } from './stormTale.ts';
 import { RAINSTICK_DEED } from './swelterTale.ts';
 import type { Quest } from './types.ts';
 
@@ -728,5 +729,6 @@ export const DEEDS: readonly Quest[] = [
     ],
     prize: { coins: 8_000, xp: 14_000 },
   },
+  PRONG_DEED,
   RAINSTICK_DEED,
 ];

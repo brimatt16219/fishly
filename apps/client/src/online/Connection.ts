@@ -96,6 +96,8 @@ import {
   ROOM_NAME,
   type RodMessage,
   type RodRequest,
+  type RoundMessage,
+  type RoundRequest,
   readHeld,
   type ScalesMessage,
   type ScalesRequest,
@@ -103,6 +105,8 @@ import {
   type Shown,
   type ShrineMessage,
   type ShrineRequest,
+  type StormMessage,
+  type StormRequest,
   type SwapMessage,
   type SwapRequest,
   type TempleMessage,
@@ -375,6 +379,7 @@ export interface RoomEvents {
   week(message: WeekMessage): void;
   jobs(message: JobMessage): void;
   post(message: PostMessage): void;
+  round(message: RoundMessage): void;
   town(message: TownMessage): void;
   /** The spirit bell was rung, or what the room made of the player's asking. */
   bell(message: BellMessage): void;
@@ -390,6 +395,8 @@ export interface RoomEvents {
   frost(message: FrostMessage): void;
   /** The jugs of Swelter and its Basin, for whoever is there. */
   pour(message: PourMessage): void;
+  /** The bell, the wave and the glass of the Stormcrown Isles, for whoever they concern. */
+  storm(message: StormMessage): void;
   temple(message: TempleMessage): void;
   /** Cold, storm or depth: a line crossed, a knock-out, or gear bought. */
   hazard(message: HazardMessage): void;
@@ -553,6 +560,11 @@ export class Connection implements FishingLink {
     if (this.available) this.room?.send(ROOM.rods, request);
   }
 
+  /** Rings the bell of the seventh wave, or takes a splinter of glass. */
+  askStorm(request: StormRequest): void {
+    if (this.available) this.room?.send(ROOM.storm, request);
+  }
+
   /** Tips a jug of Swelter. */
   askPour(request: PourRequest): void {
     if (this.available) this.room?.send(ROOM.pour, request);
@@ -671,6 +683,11 @@ export class Connection implements FishingLink {
   /** About a board of jobs, or one in hand. */
   askJobs(request: JobRequest): void {
     if (this.available) this.room?.send(ROOM.jobs, request);
+  }
+
+  /** About the parcels in a mailbox. */
+  askRound(request: RoundRequest): void {
+    if (this.available) this.room?.send(ROOM.round, request);
   }
 
   /** About the letters in a mailbox. */
@@ -876,6 +893,7 @@ export class Connection implements FishingLink {
     on(ROOM.ember, (message: EmberMessage) => this.events.ember(message));
     on(ROOM.rods, (message: RodMessage) => this.events.rods(message));
     on(ROOM.frost, (message: FrostMessage) => this.events.frost(message));
+    on(ROOM.storm, (message: StormMessage) => this.events.storm(message));
     on(ROOM.pour, (message: PourMessage) => this.events.pour(message));
     on(ROOM.temple, (message: TempleMessage) => this.events.temple(message));
     on(ROOM.year, (message: YearMessage) => this.events.year(message));
@@ -888,6 +906,7 @@ export class Connection implements FishingLink {
     on(ROOM.week, (message: WeekMessage) => this.events.week(message));
     on(ROOM.jobs, (message: JobMessage) => this.events.jobs(message));
     on(ROOM.post, (message: PostMessage) => this.events.post(message));
+    on(ROOM.round, (message: RoundMessage) => this.events.round(message));
     on(ROOM.town, (message: TownMessage) => this.events.town(message));
     on(ROOM.quest, (message: QuestMessage) => this.events.quest(message));
     on(ROOM.chart, (message: ChartMessage) => this.events.chart(message));

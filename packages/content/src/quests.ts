@@ -27,9 +27,11 @@ import { SLAGWATER_QUESTS } from './places/slagwaterFolk.ts';
 import { TOAD_QUESTS } from './places/toadFolk.ts';
 import { TRADE_QUESTS } from './places/tradeQuests.ts';
 import { ROOM_BELOW, SEA } from './sea.ts';
+import { STORM_QUESTS } from './stormTale.ts';
 import { SWELTER_QUESTS } from './swelterFolk.ts';
 import { SWELTER_MORE_QUESTS, SWELTER_PUZZLES } from './swelterTale.ts';
 import { TOWN_ERRANDS } from './townErrands.ts';
+import { TALE_PUZZLES, TOWN_TALES } from './townTales.ts';
 import { TRIALS } from './trials.ts';
 import type { Passage, Puzzle, Quest, RequestRules } from './types.ts';
 
@@ -1104,6 +1106,7 @@ export const QUESTS: readonly Quest[] = [
   ...EMBER_QUESTS,
   ...CALDERA_QUESTS,
   ...FROST_QUESTS,
+  ...STORM_QUESTS,
   ...SWELTER_QUESTS,
   ...SWELTER_MORE_QUESTS,
   ...SEVEN_QUESTS,
@@ -1111,11 +1114,13 @@ export const QUESTS: readonly Quest[] = [
   ...EAR_QUESTS,
   ...TRADE_QUESTS,
   ...NOTICING_QUESTS,
+  // Before the tales that are told only to whoever has passed one.
+  ...TRIALS,
+  ...TOWN_TALES,
   ...TOWN_ERRANDS,
   ...FAR_TOWN_ERRANDS,
   ...LOOKOUT_QUESTS,
   ...DEEDS,
-  ...TRIALS,
   ...EXAMS,
 ];
 
@@ -1126,6 +1131,7 @@ export const QUESTS: readonly Quest[] = [
  */
 export const PUZZLES: readonly Puzzle[] = [
   ...CALDERA_PUZZLES,
+  ...TALE_PUZZLES,
   ...FROST_PUZZLES,
   ...SWELTER_PUZZLES,
   {
