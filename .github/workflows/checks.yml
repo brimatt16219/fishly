@@ -22,10 +22,27 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - run: pnpm typecheck
-      - run: pnpm --filter "!@fishly/server" -r test
+      - run: pnpm --filter "!@fishly/server" --filter "!@fishly/shared" -r test
       - run: pnpm build
 
-  # The server's tests take the longest by far, so they run in two halves, each with a database of its own.
+  # Every rod against every fish, and every boss against its stand-ins: longer with each that is added.
+  rules:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        half: [1, 2]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @fishly/shared exec vitest run --test-timeout=60000 --shard=${{ matrix.half }}/2
+
+  # The server's tests take long too, so they run in two halves, each with a database of its own.
   server:
     runs-on: ubuntu-latest
     strategy:
