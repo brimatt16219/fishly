@@ -14,7 +14,7 @@
 // `pnpm places bird` says what the diving bird brings beside a rod. What it leaves out: sailing there, walking about but for
 // what `walk` says, traps, moths and quests (`docs/design-bible.md`).
 
-import { AREAS, ISLES, ITHMERE, RODS } from '../../packages/content/src/index.ts';
+import { AREAS, CHOIR, ISLES, ITHMERE, RODS } from '../../packages/content/src/index.ts';
 import { CONTENT, ODD_DAY_WAIT } from '../../packages/content/src/secret.ts';
 import { averageGrams, birdTable, outlineShares } from '../../packages/shared/src/index.ts';
 import { leastSure, playAll } from './play.mjs';
@@ -359,6 +359,37 @@ export const PLACES = [
       'woken-pool': { often: 0.15, walk: 1 },
     },
   },
+  // One side of the Nave is always full. Whoever counts strokes stands by the loud voice for about
+  // half of their casts, and walks over as it changes.
+  {
+    name: 'The Sunken Choir, the Nave',
+    area: 'sunken-choir',
+    levels: [180, 235],
+    waters: Object.fromEntries(
+      ['treble-pool', 'alto-pool', 'tenor-pool', 'bass-pool'].map((id) => [
+        id,
+        { wait: sooner(CHOIR.song.loud.wait, 0.5), walk: 1 },
+      ]),
+    ),
+  },
+  {
+    name: 'The Sunken Choir, the city',
+    area: 'sunken-choir',
+    levels: [180, 235],
+    waters: {
+      'launching-pool': {},
+      'drowned-streets': { walk: 1 },
+      'quench-pool': {},
+      'under-the-rose': {},
+    },
+  },
+  // Round and round with it, and now and then out of it to begin again.
+  {
+    name: 'The Sunken Choir, the whirl',
+    area: 'sunken-choir',
+    levels: [180, 235],
+    waters: { 'whirling-sea': { walk: 3 } },
+  },
   // A dream lasts five minutes, the last of them the best, and then it is round to his ear again.
   {
     name: 'Emberjaw Within',
@@ -415,7 +446,7 @@ export function watersOf({ area: areaId, waters }) {
   return { area, habitats };
 }
 
-const LEVELS = [3, 10, 20, 30, 45, 60, 75, 90, 110, 140, 165];
+const LEVELS = [3, 10, 20, 30, 45, 60, 75, 90, 110, 140, 165, 200, 230];
 /** Past this, over or under the middle of its neighbours, a place is marked. */
 const APART = 0.4;
 

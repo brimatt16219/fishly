@@ -613,7 +613,7 @@ const DOORS: readonly InsideDoor[] = [
     a: {
       room: 'choir-nave',
       ...HATCH,
-      reach: 1.6,
+      reach: 2.2,
       label: 'Lift the lid',
       stand: { x: HATCH.x, z: HATCH.z + 2.2, facing: 0 },
     },
@@ -621,7 +621,7 @@ const DOORS: readonly InsideDoor[] = [
       room: 'choir-crypt',
       x: 0,
       z: 3.2,
-      reach: 1.3,
+      reach: 2.2,
       label: 'Climb out',
       stand: { x: 0, z: 1.4, facing: 180 },
     },

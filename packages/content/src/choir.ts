@@ -85,7 +85,8 @@ export const CHOIR: ChoirRules = {
     lands: ARRIVALS.map(([x, z]) => inRoom('choir-dock', x, z)),
     facing: 0.6,
     words: {
-      first: 'The water here goes round and down. Steer out while the foam is thin, or let it have you.',
+      first:
+        'The water here goes round and down. Steer out while the foam is thin, or let it have you.',
       down: 'Down, and round, and down. Your boat stands on a cradle and drips. It can be called at any dock.',
       without:
         'You had no suit to breathe in. You wake at the Spire, a little damp, with everything you had.',

@@ -15,7 +15,7 @@ export const SUNKEN_CHOIR_FISH: readonly FishSpecies[] = [
     hint: 'It has been going to turn off for years.',
     fact: 'Mackerel must keep swimming, or they sink.',
     weight: { min: 0.3, max: 2 },
-    pricePerKg: 9.13,
+    pricePerKg: 12.8,
     look: {
       length: 0.5,
       depth: 0.2,
@@ -51,7 +51,7 @@ export const SUNKEN_CHOIR_FISH: readonly FishSpecies[] = [
     hint: 'Its tail points north. North has begun to doubt it.',
     fact: 'Rays can feel the pull of the earth, and find their way by it.',
     weight: { min: 0.8, max: 5 },
-    pricePerKg: 8.1,
+    pricePerKg: 11.3,
     look: {
       length: 0.6,
       depth: 0.2,
@@ -85,7 +85,7 @@ export const SUNKEN_CHOIR_FISH: readonly FishSpecies[] = [
     hint: 'There is a letter in it. It has read it.',
     fact: 'A squid moves backwards by squirting water out in front of it.',
     weight: { min: 3, max: 18 },
-    pricePerKg: 11.19,
+    pricePerKg: 15.7,
     look: {
       length: 0.7,
       depth: 0.34,
@@ -133,7 +133,7 @@ export const SUNKEN_CHOIR_FISH: readonly FishSpecies[] = [
     hint: 'It has come down with every boat, and never let go of one.',
     fact: 'A suckerfish holds on by a flat disc on top of its head.',
     weight: { min: 0.2, max: 1.2 },
-    pricePerKg: 15.0,
+    pricePerKg: 17.7,
     look: {
       length: 0.42,
       depth: 0.24,
@@ -167,7 +167,7 @@ export const SUNKEN_CHOIR_FISH: readonly FishSpecies[] = [
     hint: 'It is on its way.',
     fact: 'A lumpfish swims so badly that it holds on to a stone instead.',
     weight: { min: 0.4, max: 2.6 },
-    pricePerKg: 7.0,
+    pricePerKg: 8.26,
     look: {
       length: 0.36,
       depth: 0.86,
@@ -196,7 +196,7 @@ export const SUNKEN_CHOIR_FISH: readonly FishSpecies[] = [
     hint: 'It lies down along a crack until it is one with it.',
     fact: 'Eels like to be touched on every side, and squeeze into gaps.',
     weight: { min: 1, max: 6 },
-    pricePerKg: 6.71,
+    pricePerKg: 7.92,
     look: {
       length: 0.95,
       depth: 0.09,
@@ -228,7 +228,7 @@ export const SUNKEN_CHOIR_FISH: readonly FishSpecies[] = [
     hint: 'Tap, tap. It is done when it is done.',
     fact: 'A pistol shrimp snaps its claw so hard that the water cracks.',
     weight: { min: 3, max: 18 },
-    pricePerKg: 11.19,
+    pricePerKg: 13.2,
     look: {
       length: 0.44,
       depth: 0.5,
@@ -263,7 +263,7 @@ export const SUNKEN_CHOIR_FISH: readonly FishSpecies[] = [
     hint: 'In threes, and always a little sharp.',
     fact: 'Tetras in a shoal flash the stripe on their sides to stay together.',
     weight: { min: 0.1, max: 0.8 },
-    pricePerKg: 23.33,
+    pricePerKg: 27.5,
     look: {
       length: 0.3,
       depth: 0.36,
@@ -294,7 +294,7 @@ export const SUNKEN_CHOIR_FISH: readonly FishSpecies[] = [
     hint: 'Somebody lit it for a service, and it has been going since.',
     fact: 'Some deep shrimps spit light at whoever comes too near.',
     weight: { min: 0.1, max: 0.8 },
-    pricePerKg: 23.33,
+    pricePerKg: 27.5,
     look: {
       length: 0.34,
       depth: 0.26,
@@ -338,7 +338,7 @@ export const SUNKEN_CHOIR_FISH: readonly FishSpecies[] = [
     hint: 'Nobody ever hums its part. It has noticed.',
     fact: 'Some bream are all born male, and some of them turn female later.',
     weight: { min: 0.8, max: 5 },
-    pricePerKg: 8.1,
+    pricePerKg: 9.56,
     look: {
       length: 0.5,
       depth: 0.54,
@@ -369,7 +369,7 @@ export const SUNKEN_CHOIR_FISH: readonly FishSpecies[] = [
     hint: 'It comes in early. It says that you were late.',
     fact: 'Drumfish beat on their swim bladder with a muscle, and it carries for miles.',
     weight: { min: 1.5, max: 9 },
-    pricePerKg: 4.48,
+    pricePerKg: 5.29,
     look: {
       length: 0.66,
       depth: 0.36,
@@ -414,7 +414,7 @@ export const SUNKEN_CHOIR_FISH: readonly FishSpecies[] = [
     hint: 'You do not hear it. Your knees do.',
     fact: 'A large grouper booms so low that divers feel it in the chest.',
     weight: { min: 14, max: 80 },
-    pricePerKg: 2.5,
+    pricePerKg: 2.95,
     look: {
       length: 1.3,
       depth: 0.46,
@@ -446,7 +446,7 @@ export const SUNKEN_CHOIR_FISH: readonly FishSpecies[] = [
     hint: 'Nine pipes, one breath, and no manners at all.',
     fact: 'Tube worms build their own pipes and whisk inside when a shadow passes.',
     weight: { min: 14, max: 70 },
-    pricePerKg: 8.57,
+    pricePerKg: 10.1,
     look: {
       length: 0.8,
       depth: 0.5,
@@ -530,7 +530,7 @@ export const SUNKEN_CHOIR_FISH: readonly FishSpecies[] = [
     hint: 'It opens its mouth, and four hundred people breathe in.',
     fact: 'An oarfish hangs upright in deep water, and is the longest bony fish there is.',
     weight: { min: 180, max: 620 },
-    pricePerKg: 3.11,
+    pricePerKg: 3.67,
     look: {
       length: 3.6,
       depth: 0.13,
@@ -576,7 +576,7 @@ export const SUNKEN_CHOIR_FISH: readonly FishSpecies[] = [
     hint: 'It has eaten two ceilings and a very good cornice.',
     fact: 'Parrotfish bite off rock with a beak, and what comes out again is sand.',
     weight: { min: 0.4, max: 2.6 },
-    pricePerKg: 7.0,
+    pricePerKg: 8.26,
     look: {
       length: 0.46,
       depth: 0.46,
@@ -607,7 +607,7 @@ export const SUNKEN_CHOIR_FISH: readonly FishSpecies[] = [
     hint: 'Wipe your feet. It will tell you when they are done.',
     fact: 'A young flounder has an eye on each side. One of them moves over later.',
     weight: { min: 0.3, max: 2 },
-    pricePerKg: 9.13,
+    pricePerKg: 10.8,
     look: {
       length: 0.46,
       depth: 0.6,
@@ -637,7 +637,7 @@ export const SUNKEN_CHOIR_FISH: readonly FishSpecies[] = [
     hint: 'Three socks and a tablecloth. None of them its own.',
     fact: 'A jellyfish is nearly all water, and has neither heart nor brain.',
     weight: { min: 0.8, max: 5 },
-    pricePerKg: 8.1,
+    pricePerKg: 9.56,
     look: {
       length: 0.4,
       depth: 0.7,
@@ -670,7 +670,7 @@ export const SUNKEN_CHOIR_FISH: readonly FishSpecies[] = [
     hint: 'It has a key somewhere. It will find it in a minute.',
     fact: 'Catsharks sleep the day away in one hole, and come back to it each morning.',
     weight: { min: 4, max: 22 },
-    pricePerKg: 9.04,
+    pricePerKg: 10.7,
     look: {
       length: 1,
       depth: 0.2,
@@ -711,7 +711,7 @@ export const SUNKEN_CHOIR_FISH: readonly FishSpecies[] = [
     hint: 'Nine is gone, and thirteen as well. It is still in.',
     fact: 'A snail keeps the shell it was born with, and builds on at the front.',
     weight: { min: 14, max: 70 },
-    pricePerKg: 8.57,
+    pricePerKg: 10.1,
     look: {
       length: 0.7,
       depth: 0.26,
@@ -762,7 +762,7 @@ export const SUNKEN_CHOIR_FISH: readonly FishSpecies[] = [
     hint: 'Knock on it, and it rings for as long as a yawn.',
     fact: 'Carp hear very well: small bones carry sound from the bladder to the ear.',
     weight: { min: 0.4, max: 2.6 },
-    pricePerKg: 7.0,
+    pricePerKg: 8.26,
     look: {
       length: 0.5,
       depth: 0.4,
@@ -793,7 +793,7 @@ export const SUNKEN_CHOIR_FISH: readonly FishSpecies[] = [
     hint: 'It lives where it is hot, and complains of the draught.',
     fact: 'Crabs at hot springs of the deep farm germs on their hairy arms, and eat them.',
     weight: { min: 1, max: 6 },
-    pricePerKg: 6.71,
+    pricePerKg: 7.92,
     look: {
       length: 0.4,
       depth: 0.56,
@@ -839,7 +839,7 @@ export const SUNKEN_CHOIR_FISH: readonly FishSpecies[] = [
     hint: 'Hold it to the light: there is a saint in it, with a bucket.',
     fact: 'Angelfish are as flat as a plate, and turn edge-on to vanish.',
     weight: { min: 0.8, max: 5 },
-    pricePerKg: 8.1,
+    pricePerKg: 9.56,
     look: {
       length: 0.4,
       depth: 0.96,
@@ -875,7 +875,7 @@ export const SUNKEN_CHOIR_FISH: readonly FishSpecies[] = [
     hint: 'Every night it goes to the window, and bumps on it, gently.',
     fact: 'Mantas gather where lamps shine on the sea at night, for what gathers there.',
     weight: { min: 14, max: 80 },
-    pricePerKg: 2.5,
+    pricePerKg: 2.95,
     look: {
       length: 1,
       depth: 0.18,
@@ -918,7 +918,7 @@ export const SUNKEN_CHOIR_FISH: readonly FishSpecies[] = [
     hint: 'All that way down, and somebody small sings it back.',
     fact: 'A whale calf whispers to its mother, so that nobody else will hear.',
     weight: { min: 1200, max: 3400 },
-    pricePerKg: 2.14,
+    pricePerKg: 2.53,
     look: {
       length: 3.6,
       depth: 0.32,

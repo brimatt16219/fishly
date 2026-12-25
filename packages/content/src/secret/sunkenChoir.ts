@@ -10,7 +10,7 @@ export const SUNKEN_CHOIR_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['whirling-sea'],
     share: 1.2,
     prefers: { bait: ['shore-shrimp'] },
-    fight: { behaviours: ['circler', 'darter'], tempo: 0.5, stamina: 0.4 },
+    fight: { behaviours: ['circler', 'darter'], tempo: 0.38, stamina: 0.34 },
   },
   'compass-ray': {
     habitats: ['whirling-sea'],
@@ -29,13 +29,13 @@ export const SUNKEN_CHOIR_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['launching-pool'],
     share: 1.2,
     prefers: { bait: ['lugworm'] },
-    fight: { behaviours: ['sulker', 'drifter'], tempo: 0.4, stamina: 0.45 },
+    fight: { behaviours: ['sulker', 'drifter'], tempo: 0.36, stamina: 0.42 },
   },
   'no-hurry-lump': {
     habitats: ['launching-pool'],
     share: 1,
     prefers: { bait: ['shore-shrimp'] },
-    fight: { behaviours: ['sulker', 'drifter'], tempo: 0.34, stamina: 0.55 },
+    fight: { behaviours: ['sulker', 'drifter'], tempo: 0.32, stamina: 0.48 },
   },
   'caulking-eel': {
     habitats: ['launching-pool'],
@@ -54,13 +54,13 @@ export const SUNKEN_CHOIR_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['treble-pool'],
     share: 1.1,
     prefers: { bait: ['shore-shrimp'] },
-    fight: { behaviours: ['darter', 'leaper'], tempo: 0.5, stamina: 0.3 },
+    fight: { behaviours: ['darter', 'leaper'], tempo: 0.38, stamina: 0.28 },
   },
   'candle-shrimp': {
     habitats: ['treble-pool', 'alto-pool', 'tenor-pool', 'bass-pool', 'under-the-rose'],
     share: 1.1,
     prefers: { bait: ['lugworm'] },
-    fight: { behaviours: ['darter', 'drifter'], tempo: 0.44, stamina: 0.35 },
+    fight: { behaviours: ['darter', 'drifter'], tempo: 0.4, stamina: 0.35 },
   },
   'alto-bream': {
     habitats: ['alto-pool', 'treble-pool'],
@@ -97,13 +97,13 @@ export const SUNKEN_CHOIR_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['drowned-streets'],
     share: 1.2,
     prefers: { bait: ['peeler-crab'] },
-    fight: { behaviours: ['darter', 'circler'], tempo: 0.48, stamina: 0.45 },
+    fight: { behaviours: ['darter', 'circler'], tempo: 0.38, stamina: 0.38 },
   },
   'doorstep-flounder': {
     habitats: ['drowned-streets'],
     share: 1,
     prefers: { bait: ['lugworm'] },
-    fight: { behaviours: ['sulker', 'darter'], tempo: 0.38, stamina: 0.4 },
+    fight: { behaviours: ['sulker', 'darter'], tempo: 0.34, stamina: 0.38 },
   },
   'washday-jelly': {
     habitats: ['drowned-streets'],
@@ -128,7 +128,7 @@ export const SUNKEN_CHOIR_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['quench-pool'],
     share: 1.2,
     prefers: { bait: ['lugworm'] },
-    fight: { behaviours: ['sulker', 'circler'], tempo: 0.42, stamina: 0.5 },
+    fight: { behaviours: ['sulker', 'circler'], tempo: 0.36, stamina: 0.44 },
   },
   'kettle-crab': {
     habitats: ['quench-pool'],

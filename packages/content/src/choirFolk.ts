@@ -124,10 +124,10 @@ export const CHOIR_FOLK: readonly Townsperson[] = [
     name: 'Ludovic Stopp',
     role: 'Tunes rods',
     area: 'lanternquay',
-    ...inRoom('choir-dock', STOPP.x, STOPP.z - 1.3),
+    ...inRoom('choir-dock', STOPP.x - 3.6, STOPP.z + 0.4),
     y: LOW,
     turn: 0,
-    reach: 3.2,
+    reach: 2.4,
     greeting: 'Flat. Not you. Well. A little.',
     lines: [
       'A rod is a string that somebody has made up its mind for. I only ask it which note it had in mind.',
