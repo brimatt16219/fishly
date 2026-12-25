@@ -7874,7 +7874,8 @@ async function start(): Promise<void> {
     const place =
       usable && !crew.aboard && !inHall
         ? nearest(
-            [...placesToUse, ...questUses].filter((entry) =>
+            // Of two on the very same spot the errand comes first: a rug for whoever sits there.
+            [...questUses, ...placesToUse].filter((entry) =>
               withinReach(
                 nearer(entry.places),
                 'lanternquay',
