@@ -7,7 +7,7 @@ import {
   type SignId,
   unseenAt,
 } from '@fishly/shared';
-import { BLUE, CREAM, DARK, GOLD, LIFT, MUTED, ORANGE } from './palette';
+import { BLUE, CREAM, DARK, GOLD, ORANGE } from './palette';
 import { blank, fill, overlay, type Sprite, stamp } from './pixelArt';
 
 /*
@@ -75,6 +75,8 @@ export function fightPicture(
   place: number,
   { step, ways }: ReelState,
   { ways: rules }: ReelSetup,
+  /** Nothing blinks, for whoever asked for less flashing. */
+  isCalm = false,
 ): FightPicture | undefined {
   if (!ways || !rules) return undefined;
   const picture: FightPicture = {};
@@ -94,7 +96,7 @@ export function fightPicture(
       picture.digs = true;
       break;
     case 'blinks':
-      picture.blinks = { at: share, lit: Math.floor(step / BLINK) % 2 === 0 };
+      picture.blinks = { at: share, lit: isCalm || Math.floor(step / BLINK) % 2 === 0 };
       break;
     case 'gustComes':
     case 'gusts': {
@@ -202,10 +204,16 @@ export function drawUnder(
     ] as const) {
       for (let x = -12; x < room + 12; x += 12) {
         const from = x + shift + wind.side * wind.at;
-        for (let i = 0; i < (wind.strong ? 6 : 3); i++) {
-          const spot = from + i;
-          if (spot >= 0 && spot < room) fill(sprite, left + spot, top + row, 1, 1, CREAM);
-        }
+        const long = wind.strong ? 6 : 3;
+        const dot = (spot: number, down: number): void => {
+          if (spot >= 0 && spot < room) fill(sprite, left + spot, top + down, 1, 1, CREAM);
+        };
+        for (let i = 0; i < long; i++) dot(from + i, row);
+        if (shift !== 6) continue;
+        // The middle ones are arrows.
+        const barb = wind.side > 0 ? from + long - 2 : from + 1;
+        dot(barb, row - 1);
+        dot(barb, row + 1);
       }
     }
   }
@@ -238,12 +246,12 @@ export function drawFish(
     fill(sprite, x, track.top + Math.floor(tall / 2), 1, 1, GOLD);
   }
   if (blinks) {
-    const ink = blinks.lit ? ORANGE : LIFT;
+    const ink = blinks.lit ? ORANGE : BLUE;
     const heads = ['#####', '.###.', '..#..'];
     lay(sprite, track, spriteOf(heads, ink), blinks.at, 0);
     lay(sprite, track, spriteOf([...heads].reverse(), ink), blinks.at, tall - 3);
   }
-  if (note !== undefined) lay(sprite, track, spriteOf(NOTE, GOLD), note, 0);
+  if (note !== undefined) lay(sprite, track, spriteOf(NOTE, ORANGE), note, 0);
   if (unseen !== undefined) {
     const bump = spriteOf(BUMP, fish.ink);
     lay(sprite, track, bump, unseen, tall - bump.height);
@@ -300,8 +308,10 @@ export function drawAbout(
     put(right + 1, top - 1, 2, height + 2, ink);
   }
   if (picture.ears) {
+    // Two stubs while it does not listen, and up at their full height while it does.
     const isUp = picture.ears === 'up';
-    for (const x of [left + 3, right - 4]) put(x, top - 2, 2, 2, isUp ? GOLD : MUTED);
+    const tall = isUp ? 3 : 1;
+    for (const x of [left + 1, right - 3]) put(x, top - tall, 2, tall, isUp ? ORANGE : ink);
   }
   if (picture.digs) {
     const crumbs = spriteOf(CRUMBS, ORANGE);

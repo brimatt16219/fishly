@@ -7474,7 +7474,9 @@ async function start(): Promise<void> {
             frostIsLight: RODS.find(({ id }) => id === loop.rodId)?.gives?.frost?.of === 'light',
           }),
           ...abilityMarks(reel),
-          fight: reel.sign && fightPicture(reel.sign, reel.fish, reel.state, reel.setup),
+          fight:
+            reel.sign &&
+            fightPicture(reel.sign, reel.fish, reel.state, reel.setup, settings.lessFlashing),
           struck:
             reel.struckAt !== undefined &&
             reel.state.step - reel.struckAt <
@@ -8992,9 +8994,15 @@ async function start(): Promise<void> {
       !hunts?.isReeling &&
       loop.stage === 'idle';
     const { x: atX, z: atZ } = player.position;
-    /** On foot there are arrows only to a great fish that is near. */
+    /** On foot there are arrows only to a great fish that is near, and none over the bar of a fight. */
     const ashoreLooks =
-      !crew.aboard && !inHall && !below && !inFight && !panelOpen && !card.visible;
+      !crew.aboard &&
+      !inHall &&
+      !below &&
+      !inFight &&
+      !panelOpen &&
+      !card.visible &&
+      loop.stage !== 'fighting';
     const gulls = lookout ? seaShoals.nearest(atX, atZ, GULLS_SEEN) : undefined;
     seaMarks.update(
       playtest?.isOn

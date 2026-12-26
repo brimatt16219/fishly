@@ -275,7 +275,7 @@ A full bag takes about 16 minutes to fill at first and about 53 with the largest
 | Leaper    | Leaves the water for about half a second and lands at a mark |
 | Thrasher  | Rapid small shakes that make the edges of the bar unreliable |
 
-All eight are built (the last four in task 2.11). **Decided (2026-12-22):**
+All eight of these are built (the last four in task 2.11). **Decided (2026-12-22):**
 
 - **Who has the new four:** fish of Rare and up in every place, each given the way that suits it. Common and Uncommon fish keep the first four, so the early game plays as it did.
 - **A leap neither wins nor loses.** Progress stands still while the fish is in the air. Arrowheads on the track show where it will land, and the test is to have the bar there in time.
