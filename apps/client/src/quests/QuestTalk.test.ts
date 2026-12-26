@@ -801,7 +801,7 @@ describe('hints, questions and what is given once', () => {
     expect(panel.lines).toEqual(hints.slice(0, 2));
     panel.press('Plainer, please');
     expect(panel.lines).toEqual([...hints]);
-    expect(panel.buttons).not.toContain('Plainer, please*');
+    expect(panel.buttons).toEqual(['Goodbye']);
     expect(asked).toEqual([]);
     // The step is over, and so are its hints.
     lists([at('a-good-axe', 2)]);

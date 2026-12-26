@@ -172,7 +172,7 @@ const TELLING: Readonly<Record<keyof When, number>> = {
   number: 9,
   title: 12,
   boat: 10,
-  name: 5,
+  name: 8,
   page: 9,
   rod: 9,
   bobber: 9,

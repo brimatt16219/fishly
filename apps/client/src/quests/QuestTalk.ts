@@ -730,10 +730,12 @@ class Talk {
     this.hinted.set(key, heard);
     this.show({
       lines: hints.slice(0, heard),
-      ...(heard < hints.length && {
-        choices: [{ label: 'Plainer, please', main: true, use: () => this.hint(hinted, 1) }],
-        closeLabel: 'Goodbye',
-      }),
+      // Whoever has heard the last of them has no more to press for.
+      choices:
+        heard < hints.length
+          ? [{ label: 'Plainer, please', main: true, use: () => this.hint(hinted, 1) }]
+          : [],
+      closeLabel: 'Goodbye',
     });
   }
 
