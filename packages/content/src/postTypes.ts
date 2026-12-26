@@ -20,6 +20,7 @@ export const TOWN_IDS = [
   'stormcrown-isles',
   'sunken-choir',
   'godsdeep',
+  'old-daylight',
 ] as const;
 /** A large town, by the id of its place in the sea. Saved with players' jobs: never change one. */
 export type TownId = (typeof TOWN_IDS)[number];

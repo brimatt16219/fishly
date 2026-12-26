@@ -2,6 +2,7 @@ import { VARIANTS } from '@fishly/content';
 import { type FishVariant, variantWords } from '@fishly/shared';
 import { AuraPicture } from '../aura/AuraPicture';
 import type { Aura } from '../aura/painter';
+import type { TarLump } from '../daylight/TarLump';
 import { PORTRAIT_HEIGHT, PORTRAIT_WIDTH } from '../fish/FishPortraits';
 import { rarityNamed, rate } from './rarity';
 
@@ -25,6 +26,8 @@ export class CatchCard {
   private readonly also = document.createElement('div');
   /** Draws the fish with its aura, if it has one. */
   private picture: AuraPicture | undefined;
+  /** The tar it is still in, if it came out of that. */
+  private lump: TarLump | undefined;
   /** Slower lightning and flashes, for players who ask for less flashing. */
   calm = false;
 
@@ -52,6 +55,18 @@ export class CatchCard {
       this.brought,
       this.also,
     );
+    const rub = (event: PointerEvent): void => {
+      if (!this.lump || this.lump.isClean) return;
+      const { left, top, width, height } = this.canvas.getBoundingClientRect();
+      this.lump.rub(
+        ((event.clientX - left) / width) * this.canvas.width,
+        ((event.clientY - top) / height) * this.canvas.height,
+      );
+      event.stopPropagation();
+      event.preventDefault();
+    };
+    this.canvas.addEventListener('pointerdown', rub);
+    this.canvas.addEventListener('pointermove', rub);
     window.addEventListener('resize', () => this.fit());
     // The short notice stands over the card, however tall it is (`#note` in the page's style).
     new ResizeObserver(() => {
@@ -97,6 +112,8 @@ export class CatchCard {
         return rate(line, tier);
       }),
     );
+    this.lump = undefined;
+    this.uncover();
     this.stamp.hidden = !stamp;
     this.stamp.textContent = stamp ?? '';
     this.picture = aura && new AuraPicture(aura);
@@ -121,6 +138,17 @@ export class CatchCard {
     this.element.classList.add('arriving');
   }
 
+  /** What is on the card is still a black lump, until it has been rubbed clean. */
+  cover(lump: TarLump): void {
+    this.lump = lump;
+    this.element.classList.add('in-tar');
+  }
+
+  /** It is clean: its name and all the rest may be read. */
+  uncover(): void {
+    this.element.classList.remove('in-tar');
+  }
+
   /** One line more under the rest: what the fish brought the player's guild. */
   bring(words: string): void {
     const { textContent } = this.brought;
@@ -133,7 +161,8 @@ export class CatchCard {
 
   /** Puts a new portrait on the card, with its aura as it is at a moment. */
   paint(image: ImageData, seconds: number): void {
-    this.context.putImageData(this.picture?.draw(image, seconds, this.calm) ?? image, 0, 0);
+    const whole = this.picture?.draw(image, seconds, this.calm) ?? image;
+    this.context.putImageData(this.lump?.over(whole, seconds) ?? whole, 0, 0);
   }
 
   /** Scales the portrait by a whole number so its pixels stay square. */

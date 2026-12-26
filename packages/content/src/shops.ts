@@ -7,6 +7,7 @@ import { onSoundings } from './places/godsdeep/at.ts';
 import { PLUMB, WEIGH } from './places/godsdeep/index.ts';
 import { inSea, onShip } from './places/lashings/at.ts';
 import { wreckAngle } from './places/lashings/ships.ts';
+import { onDaylight } from './places/oldDaylight/at.ts';
 import { onCrown } from './places/stormcrown/at.ts';
 import { onSwelter } from './places/swelter/at.ts';
 import type { ShopRules } from './types.ts';
@@ -51,6 +52,8 @@ export const SHOPS: ShopRules = {
     { area: 'lanternquay', ...onBoot(0, 25), reach: 1.9 },
     // Leopold Sodden's boards on the square under the leaf of Swelter.
     { area: 'lanternquay', ...onSwelter(3.8, 89), reach: 2 },
+    // Faith Quillon's boards in the camp of Old Daylight.
+    { area: 'lanternquay', ...onDaylight(9.8, 76.2), reach: 2 },
     // Before the stall of Sexton Moult in Undersold.
     { area: 'lanternquay', x: MARKET.buyer.x, z: MARKET.buyer.z, reach: MARKET.buyer.reach },
   ],

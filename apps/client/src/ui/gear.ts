@@ -213,6 +213,8 @@ export function earnWords(earn: Earn): string {
       return `See somebody home to each of the ${earn.count} old houses of Mistmere Fen`;
     case 'lamps':
       return `Light the nine old lamps of Lanternquay within ${LAMP_ROUND.swift} seconds`;
+    case 'evenings':
+      return `Stand in the ring of Old Daylight on ${earn.count} evenings`;
     case 'rounds':
       return `Serve ${earn.count} whole rounds in the Unpaid Bill`;
     case 'places': {

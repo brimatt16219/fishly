@@ -94,6 +94,8 @@ export class Fleet {
   readonly swallow: SwallowCarrier;
   /** All of them, in the order that pages know them by. They carry players as a boat does. */
   readonly carriers: readonly Carrier[];
+  /** What carries players and no boats, and moves none aside: the beasts of Old Daylight. The room sets it. */
+  backs: readonly Carrier[] = [];
 
   constructor(
     content: Content,
@@ -128,7 +130,7 @@ export class Fleet {
 
   /** The Dawdler or Raftmarket, by its own id. */
   carrier(id: string | undefined): Carrier | undefined {
-    return this.carriers.find((one) => one.id === id);
+    return [...this.carriers, ...this.backs].find((one) => one.id === id);
   }
 
   /** What carries whoever is aboard along: they are on it, or on a boat tied up to it. */
@@ -341,7 +343,7 @@ export class Fleet {
   }
 
   underWay(ownerId: string, now: number): boolean {
-    const afloat = this.boats.get(ownerId);
+    const afloat = this.of(ownerId);
     return afloat !== undefined && now - afloat.movedAt < UNDER_WAY_MS;
   }
 
@@ -432,6 +434,8 @@ export class Fleet {
 
   /** Where a player on a deck steps ashore, if there is anywhere near. */
   ashore(ownerId: string, deck: { x: number; z: number }): { x: number; z: number } | undefined {
+    // Off a back one is put down, and does not jump.
+    if (this.backs.some(({ id }) => id === ownerId)) return undefined;
     const afloat = this.of(ownerId);
     return afloat && ashoreFrom(afloat.at, deck, this.walk);
   }

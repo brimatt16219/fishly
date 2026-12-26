@@ -305,7 +305,7 @@ Proposed details: about two in three of a Feinter's moves begin with a false sta
 | Shier      | Starts away from a bar that comes at it fast                | A mark beside it as it starts            |
 | Slipper    | Slips toward the end of the bar it is nearer to             | Drops about it                           |
 
-**A move of its own for each of the 14 Mythics,** first after four seconds and then every eight to eleven, with nearly a second's warning. Good for whoever is on it: Harbourlight's lamplight, Godsash's sunbeam, Fairweather's fair spell, Isleback's swell, The Little Sleeper's doze. Something to do for a gift: Bourdon's three tolls, Threadbare's loose thread, The Answer's question, Longvigil's candle. To be got through: a cloud, wing dust, a new moon, a downpour, and Quittance's ledger, in which gain and loss both count double. A player at Control and Calm 15 lands every one, mostly sooner than without its move (Harbourlight in 24 seconds, not 34).
+**A move of its own for each of the 15 Mythics,** first after four seconds and then every eight to eleven, with nearly a second's warning. Good for whoever is on it: Harbourlight's lamplight, Godsash's sunbeam, Fairweather's fair spell, Isleback's swell, The Little Sleeper's doze. Something to do for a gift: Bourdon's three tolls, Threadbare's loose thread, The Answer's question, Longvigil's candle, First of All's light to be kept with from end to end. To be got through: a cloud, wing dust, a new moon, a downpour, and Quittance's ledger, in which gain and loss both count double. A player at Control and Calm 15 lands every one, mostly sooner than without its move (Harbourlight in 24 seconds, not 34).
 
 A fish with several behaviours keeps to one for 2.5 to 5 seconds, then changes. A wandering fish turns back toward the middle of the track, because a bar left alone rests against an end and a fish that lingered there would be landed by a player who is not playing.
 
@@ -740,6 +740,35 @@ Proposed (tasks 5.66.1, 5.66.2 and 5.123.1). Twenty-three on one page so far, ba
 | Nothing Much        | Epic      | The cistern dry                           | Day and night, summer and winter                   |
 
 Each also likes a bait. The island's own coat is **Pitcherlit**, lime with a crimson rim and lamps of mint in it: 3 times the price, on 8 in 1,000 of the island's fish. The Rainstick brings it more often.
+
+### The fish of Old Daylight
+
+Proposed (task 5.69.3). Twenty-two on one page. An hour there from level 140 pays about 10% more coins and 12 to 20% more XP than its neighbours (`pnpm places`). The deep of the lake is out of reach of the bank: one casts into it from the head of a beast or from the High Shelf. Everything in the tar is slow and heavy, and comes up as a black lump that one rubs clean with a thumb on its card (it cleans itself after a while, and the room has given the fish long before). The hollows hold water only on a night after the ring was full.
+
+| Fish           | Rarity    | Water                             | Bites best               |
+| -------------- | --------- | --------------------------------- | ------------------------ |
+| Pumice Dab     | Common    | The bay and the rim's pools       | At any time              |
+| Stone Sprat    | Common    | The bay and the rim's pools       | Day, dusk                |
+| Not Home Yet   | Uncommon  | The bay and the rim's pools       | Dusk, night              |
+| Hailjaw        | Rare      | The bay and the rim's pools       | Wind, storm              |
+| Buckler Fry    | Common    | The pools of Fern Deep            | At any time              |
+| Quilltetch     | Uncommon  | The pools of Fern Deep            | Dawn, day                |
+| Regatta        | Rare      | The pools of Fern Deep            | Clear, wind              |
+| Caller-By      | Epic      | The pools of Fern Deep            | Dawn, dusk; rain, fog    |
+| Wicklight      | Common    | The lake and The deep of the lake | At any time              |
+| Noonday        | Uncommon  | The lake and The deep of the lake | Day                      |
+| Lychgate Gar   | Rare      | The lake and The deep of the lake | Dawn, dusk               |
+| Slow Candle    | Epic      | The deep of the lake              | Night; clear, fog        |
+| Swanless       | Legendary | The deep of the lake              | Dawn, night; fog, rain   |
+| First of All   | Mythic    | The deep of the lake              | Dawn; clear              |
+| Cobblet        | Common    | The tar                           | At any time              |
+| Inkwell Curl   | Uncommon  | The tar                           | Night, dawn              |
+| Never Hurried  | Rare      | The tar                           | Clear, fog               |
+| Latch Scorpion | Epic      | The tar                           | Dusk, night; wind, storm |
+| Tabletop       | Epic      | The tar                           | Day; clear               |
+| Greenwake      | Common    | The hollows, after a full ring    | At any time              |
+| Uncurl         | Rare      | The hollows, after a full ring    | Spring, summer           |
+| Held Breath    | Epic      | The hollows, after a full ring    | Autumn, winter           |
 
 ### The fish of Stormcrown Isles
 
@@ -2219,6 +2248,27 @@ None hurts, none has a clock, and the way out is always open. **Each rain that i
 **What an hour is worth with them** (`pnpm places`): the Rainstick brings 20,450 coins on the river, 28,320 in the Basin, 34,750 in the Huff while it can be fished, 20,010 behind the fall and 9,610 on the Reach; the Slowfrost 27,520 on the Reach and 9,600 to 14,900 here. In Mistmere Fen the two are level. So each is best at home.
 
 **What stands before a player gives way** (proposed for every place). A leaf, a roof or a wall that the camera sees before the player, higher than their knees, is left out round them, whole pixels at a time: a clear round of 1.75 m, then dots that thicken in four steps to 3.1 m. The same lies about the bobber. Its foot and its shadow stay. Plants within a step are brushed aside. A roof wider than the picture, such as the town's leaf, opens all at once in six steps, and its rim and veins stay.
+
+### Old Daylight
+
+Proposed (tasks 5.69.1 to 5.69.3): the prehistoric island at 600, 820. Every name is a placeholder.
+
+**What it is.** When the old world went out, its last daylight lay down in a lake, and the great beasts round it to keep it warm. Everything of that world lasts exactly as far as the light reaches: within a line on the ground it is green, and past it all is ash and stone. The line lies about 50 m from the lake by day, comes in to its bank as the light sinks in the evening, and lies nearly 20 m further out until dawn after a night on which the ring was full. All of this is by the clock.
+
+| Part           | What it is                                                                                                         |
+| -------------- | ------------------------------------------------------------------------------------------------------------------ |
+| The Cold Rim   | Shore and a wood of ferns turned to stone, with those who came too late lying in it, their heads towards the light |
+| Survey Camp    | Tents of people who came to draw a map and stayed. The only fire on the grey side, and it has colours of its own   |
+| Fern Deep      | Tree ferns, two pools, nests, roads trodden by feet as broad as a table                                            |
+| The Pans       | Three sheets of tar with a skin that shines, and what sank in them                                                 |
+| The High Shelf | A ledge over the lake with one way up, the back of a flyer, and one way down, the roots of a tree                  |
+| The lake       | Forty-four metres of light, the brightest thing in the game                                                        |
+
+**The twelve** are Old Gable, Chimney and Banister (long necks), Dormer (crested), Cellar and Flagstone (armoured), Picket (plated), Weathervane (sailed), Lintel and Porch (horned), Awning and Shutter (flyers). Each goes its own round between places by the clock, never faster than it walks, and no more than five are near one another by day. They mind nobody and hurt nobody.
+
+**Being lifted.** Whoever stands still beside one that stands: it bows, waits ten seconds, and one climbs up (E). It takes four. Those with long necks hold one over the water by it, and one may fish from there while it stands; the horned and armoured carry one on their back; a flyer takes one up to the High Shelf. After five minutes, or before the evening, it puts everybody down on firm ground. Whoever asks is put down sooner. While it walks nobody casts. **This takes the calmer of the variants of the test 5.65.3:** a neck that stands still while one fishes from it. Its numbers are `lift` and `kinds` in `packages/content/src/daylight.ts`, until the owner has judged the test.
+
+**The evening,** from six to nine by the game's clock: the light sinks until only the edge of the lake shows, the ground shakes, and they come from all sides to a ring of twelve places. Then they breathe on it together, and it comes up again. **The thirteenth place** is a hollow in the south bank. Whoever stands in it for 14 seconds while they breathe has filled the ring: the light reaches further that night for everybody, and three dry hollows in the stone wood hold water. Each player's evenings are counted, without a streak: after three, a fern past the line stays green for them, and one more with each further evening up to twelve; after thirteen, the title Thirteenth.
 
 ### Stormcrown Isles
 

@@ -45,6 +45,8 @@ export const PASSER_ODDS: PasserOdds = {
     'broad-pane': 'What is under a rubbed window shows by a rule of its own (`frost.ts`).',
     'dark-pane': 'What is under a rubbed window shows by a rule of its own (`frost.ts`).',
     ...every(POUR_WATERS, 'It has just come down four shelves, and is gone again in minutes.'),
+    'tar-pans': 'It is black, and nothing shows in it before it comes up.',
+    'ring-hollows': 'It is dry, but on a night after a full ring.',
     'low-cloud': 'The bait hangs from a kite, and what comes to it comes out of the cloud.',
     'open-air': 'There is nothing there to swim in.',
     'high-air': 'There is nothing there to swim in.',

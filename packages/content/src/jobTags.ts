@@ -1,4 +1,5 @@
 import { SUNKEN } from './choirJobs.ts';
+import { DAYLIGHT_JOBS } from './daylightFolk.ts';
 import { SOUNDING } from './godsdeepJobs.ts';
 import type { JobTag, TownId } from './postTypes.ts';
 import { STORMCROWN } from './stormJobs.ts';
@@ -745,4 +746,5 @@ export const JOB_TAGS: Readonly<Record<TownId, readonly JobTag[]>> = {
   'stormcrown-isles': STORMCROWN,
   'sunken-choir': SUNKEN,
   godsdeep: SOUNDING,
+  'old-daylight': DAYLIGHT_JOBS,
 };

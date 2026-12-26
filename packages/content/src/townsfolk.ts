@@ -2,6 +2,7 @@ import { EMBERJAW_FOLK } from './caldera.ts';
 import { CHOIR_FOLK } from './choirFolk.ts';
 import { CHOIR_TOWNSFOLK } from './choirTown.ts';
 import { CORAL_TOWNSFOLK } from './coralTown.ts';
+import { DAYLIGHT_FOLK } from './daylightFolk.ts';
 import { FEN_TOWNSFOLK } from './fenTown.ts';
 import { FROST_FOLK } from './frostFolk.ts';
 import { FROST_TOWNSFOLK } from './frostTown.ts';
@@ -1176,6 +1177,7 @@ const PEOPLE: readonly Townsperson[] = [
   ...GODSDEEP_FOLK,
   ...SWELTER_FOLK,
   ...SWELTER_MORE_FOLK,
+  ...DAYLIGHT_FOLK,
   ...EAR_FOLK,
   {
     id: 'bryony',

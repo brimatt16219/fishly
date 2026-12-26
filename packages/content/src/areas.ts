@@ -359,6 +359,22 @@ export const AREAS: readonly Area[] = [
       { id: 'cistern-dry', name: 'The Cistern, Dry' },
     ],
   },
+  // The island where the last light of the old world lies. For any level from a hundred and forty up.
+  {
+    id: 'old-daylight',
+    name: 'Old Daylight',
+    levels: null,
+    baseXp: 34,
+    habitats: [
+      { id: 'rim-bay', name: 'The Grey Bay' },
+      { id: 'rim-pools', name: 'The Grey Pools' },
+      { id: 'fern-pools', name: 'Fern Deep' },
+      { id: 'daylight-lake', name: 'Daylight, by the Bank' },
+      { id: 'daylight-deep', name: 'Daylight, the Deep' },
+      { id: 'tar-pans', name: 'The Pans' },
+      { id: 'ring-hollows', name: 'The Hollows, Filled' },
+    ],
+  },
   // The town of wrecks. It goes with one's rod: the Dregs are for the first one, and the Drop,
   // the bilges and the tavern's window come with tasks 5.67.2 to 5.67.5.
   {

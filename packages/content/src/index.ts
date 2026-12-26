@@ -29,6 +29,7 @@ import { MISTMERE_FEN_FISH } from './fish/mistmereFen.ts';
 import { MISTMERE_WITHIN_FISH } from './fish/mistmereWithin.ts';
 import { MOTHWICK_WOOD_FISH } from './fish/mothwickWood.ts';
 import { OFF_THE_TOP_FISH } from './fish/offTheTop.ts';
+import { OLD_DAYLIGHT_FISH } from './fish/oldDaylight.ts';
 import { ONCE_FISH } from './fish/once.ts';
 import { ONE_ROOT_FISH } from './fish/oneRoot.ts';
 import { OPEN_PALM_FISH } from './fish/openPalm.ts';
@@ -136,6 +137,8 @@ export type * from './cupTypes.ts';
 export { DAILY } from './daily.ts';
 export type { DailyGift, DailyRules, TreatSpot } from './dailyTypes.ts';
 export { DAWDLER, DAWDLER_JOINTS } from './dawdler.ts';
+export { DAYLIGHT } from './daylight.ts';
+export type * from './daylightTypes.ts';
 export { DREAMS } from './dreams.ts';
 export type * from './dreamTypes.ts';
 export { DRINKS, type Drink, drinkPrice, POURERS } from './drinks.ts';
@@ -275,6 +278,7 @@ export { CREW_RULES } from './places/crews/crews.ts';
 export { HAGGLE } from './places/crews/haggle.ts';
 export { PARROT } from './places/crews/people.ts';
 export { LASHINGS_SHOW } from './places/lashings/show.ts';
+export { SHAPE as OLD_DAYLIGHT_SHAPE } from './places/oldDaylight/shape.ts';
 export {
   type IsleDisc,
   type NeckRules,
@@ -549,6 +553,7 @@ export const FISH: readonly FishSpecies[] = [
   ...EMBERJAW_CALDERA_FISH,
   ...FROSTSPIRE_REACH_FISH,
   ...SWELTER_FISH,
+  ...OLD_DAYLIGHT_FISH,
   ...STORMCROWN_FISH,
   ...STORMCROWN_BASIN_FISH,
   ...SUNKEN_CHOIR_FISH,

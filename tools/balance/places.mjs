@@ -337,6 +337,18 @@ export const PLACES = [
     levels: [95, 145],
     waters: Object.fromEntries(CONTENT.temple.rains.map(({ habitat }) => [habitat, { walk: 1 }])),
   },
+  // The deep of the lake is for whoever has been lifted over it, or flown up to the ledge. The hollows
+  // hold water from the evening until six, after a ring that somebody made full: every third, say.
+  {
+    name: 'Old Daylight',
+    area: 'old-daylight',
+    levels: [140, 195],
+    waters: {
+      ...all('old-daylight'),
+      'daylight-deep': { often: 0.6 },
+      'ring-hollows': { often: 1 / 3, open: { dawn: 0, day: 0, dusk: 0.2 } },
+    },
+  },
   // Seven waves take 103 seconds. The basins hold for 50 of them, in which fish bite sooner, and four are
   // bright: whoever has come for them goes from one to the next, and casts into what is left between waves.
   {

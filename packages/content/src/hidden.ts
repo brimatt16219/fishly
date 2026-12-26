@@ -5,6 +5,7 @@ import { CHOIR_ERRAND_TITLES } from './choirErrands.ts';
 import { CHOIR_HIDDEN } from './choirFolk.ts';
 import { CHOIR_TITLES } from './choirTale.ts';
 import { CLAMORNE_TITLES } from './clamorneGear.ts';
+import { DAYLIGHT } from './daylight.ts';
 import { FAR_TOWN_TITLES } from './farTownErrands.ts';
 import { FROST_TITLES } from './frostGear.ts';
 import { FROST_HIDDEN, FROST_PLACE_TITLES } from './frostQuests.ts';
@@ -225,6 +226,11 @@ export const TITLES: readonly Title[] = [
   ...LATE_TITLES,
   ...QUIET_TITLES,
   ...SWELTER_TITLES,
+  {
+    id: DAYLIGHT.evenings.titleId,
+    name: 'Thirteenth',
+    earn: { by: 'evenings', count: DAYLIGHT.evenings.title },
+  },
   ...LASHINGS_TITLES,
   ...LASH_TITLES,
   ...EAR_TITLES,

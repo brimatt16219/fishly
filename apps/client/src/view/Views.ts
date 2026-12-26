@@ -142,8 +142,13 @@ export class Views {
 
   /** Something near has just opened: the camera goes there and back, once the player is free. */
   opened(line: string, { x, y, z }: { x: number; y: number; z: number }): void {
+    this.goes(line, 3.4, [[x, y, z]]);
+  }
+
+  /** The camera goes once by several spots in the world and back, once the player is free. */
+  goes(line: string, seconds: number, stops: Flight['stops']): void {
     if (this.landing.going || this.landing.waits) return;
-    const flight: Flight = { place: '', line, seconds: 3.4, stops: [[x, y, z]] };
+    const flight: Flight = { place: '', line, seconds, stops };
     this.opening = flight;
     this.landing.landed(flight, { toWorld: (spot) => spot, toPlace: (spot) => spot });
   }

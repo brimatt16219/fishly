@@ -43,6 +43,8 @@ const MOST_BY_GROUP: Readonly<Record<string, number>> = {
   'kit-wrecks': 900,
   // The lookout and the shears of Lashings, each as large as a house and there once or twice.
   'islet-lashings': 720,
+  // The twelve of Old Daylight, each as large as a house, and one looks at them for minutes.
+  'islet-old-daylight-beasts': 900,
   // The three pieces of the one Spire, seven metres each.
   'islet-sunken-choir': 1050,
 };
@@ -236,6 +238,11 @@ describe('the model files', () => {
             // Pieces of a clam as big as a cottage and of a whale.
             for (const value of [...version.min, ...version.max]) {
               expect(Math.abs(value)).toBeLessThanOrEqual(8);
+            }
+          } else if (model.group === 'islet-old-daylight-beasts') {
+            // The bodies, heads and wings of animals none of which is smaller than a house.
+            for (const value of [...version.min, ...version.max]) {
+              expect(Math.abs(value)).toBeLessThanOrEqual(6);
             }
           } else if (model.group === 'islet-dawdler' && model.sits === 'joint') {
             // The limbs of a crab as big as a house.

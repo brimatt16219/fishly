@@ -1,4 +1,5 @@
 import { CHOIR_FAVOURS } from './choirJobs.ts';
+import { DAYLIGHT_FAVOURS } from './daylightFolk.ts';
 import { GODSDEEP_FAVOURS } from './godsdeepJobs.ts';
 import type { Favour } from './postTypes.ts';
 import { STORM_FAVOURS } from './stormJobs.ts';
@@ -421,6 +422,7 @@ const LIST: readonly Asked[] = [
   ...STORM_FAVOURS,
   ...CHOIR_FAVOURS,
   ...GODSDEEP_FAVOURS,
+  ...DAYLIGHT_FAVOURS,
 ];
 
 /** `who` is filled in from the townsfolk by whoever shows it. */
