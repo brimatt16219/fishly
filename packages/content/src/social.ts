@@ -67,6 +67,14 @@ const EMOTES: readonly Emote[] = [
     earn: { by: 'crew', crew: 'soft-soles', rank: 4 },
     holds: 'ear-trumpet',
   },
+  // The greeting of the Unlanded: two hands held apart. Their card gives it (`unlanded.ts`).
+  {
+    id: 'thisbig',
+    name: 'This big',
+    seconds: 3,
+    handsFree: true,
+    earn: { by: 'unlanded', did: 'card', count: 1 },
+  },
 ];
 
 /** Benches seat two. The dock edges were checked against the walk map: water below, boards behind, nothing in the way. */

@@ -17,6 +17,7 @@ import { MOSS_FOLK } from './insides/fenTale.ts';
 import { LASH_WITHIN_FOLK } from './insides/lashTale.ts';
 import { QUAY_FOLK } from './insides/quayTale.ts';
 import { UNDERSOLD_FOLK } from './insides/undersoldTale.ts';
+import { UNLANDED_FOLK } from './insides/unlandedTale.ts';
 import { JAW_TOWNSFOLK } from './jawTown.ts';
 import { LATE_FOLK } from './lateFolk.ts';
 import { STEPS } from './maps/coralSteps.ts';
@@ -900,6 +901,7 @@ const PEOPLE: readonly Townsperson[] = [
   ...MOSS_FOLK,
   ...QUAY_FOLK,
   ...UNDERSOLD_FOLK,
+  ...UNLANDED_FOLK,
   ...SWALLOW_FOLK,
   ...ISLES_FOLK,
   ...LOOKOUT_FOLK,

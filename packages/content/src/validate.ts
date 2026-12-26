@@ -101,6 +101,7 @@ import { checkTowns } from './validateTown.ts';
 import { checkTrade } from './validateTrade.ts';
 import { checkTravels } from './validateTravels.ts';
 import { checkExams, checkTrial } from './validateTrials.ts';
+import { checkUnlanded } from './validateUnlanded.ts';
 import { checkWander } from './validateWander.ts';
 import { checkWares } from './validateWares.ts';
 import { checkWays } from './validateWays.ts';
@@ -164,6 +165,7 @@ export function validate(content: Content): string[] {
   checkLate(content, problems);
   checkBillAndCases(content, problems);
   checkMarket(content, problems);
+  checkUnlanded(content, problems);
   checkFurniture(content, problems);
   checkLamps(content, problems);
   checkSlagwater(content, problems);
@@ -610,6 +612,7 @@ function checkEarn(entry: Entry, earn: Earn, content: Content): void {
       break;
     case 'rounds':
     case 'evenings':
+    case 'unlanded':
       entry.whole('earn.count', earn.count, 1, 200);
       break;
     case 'quest':

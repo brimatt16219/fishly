@@ -214,6 +214,14 @@ export const AREAS: readonly Area[] = [
       { id: 'berth-water', name: 'Behind the Baleen' },
     ],
   },
+  // Under the Weighhouse, in the halls of the Unlanded (`unlanded.ts`): six that nobody believes, and what one has lost.
+  {
+    id: 'hearsay',
+    name: 'Hearsay',
+    levels: null,
+    baseXp: 26,
+    habitats: [{ id: 'other-shore', name: 'The Other Shore' }],
+  },
   // No place at all, but a page of the book for what comes up only in a trap (`fish/potLuck.ts`).
   {
     id: 'pot-luck',

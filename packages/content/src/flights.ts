@@ -318,6 +318,7 @@ export const FLIGHTS: readonly Flight[] = [
   { place: 'ice-larder', line: 'Something was left over', seconds: 3.4, stops: [[-4.4, 1, -0.6]] },
   { place: 'swallow-porch', line: 'She has shut her mouth', seconds: 3.4, stops: [[0, 1, 2]] },
   { place: 'undersold-upper', line: 'It was never here', seconds: 3.4, stops: [[2.4, 1, -2]] },
+  { place: 'unlanded-gate', line: 'How big?', seconds: 3.4, stops: [[0, 1, -2]] },
 ];
 
 /** Rooms on no chart, which the page itself remembers having shown. */
@@ -327,6 +328,7 @@ export const FLIGHT_ROOMS = [
   'bellows',
   'ice-larder',
   'undersold-upper',
+  'unlanded-gate',
   'swallow-porch',
 ] as const;
 

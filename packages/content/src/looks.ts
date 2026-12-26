@@ -2,6 +2,7 @@ import { FESTIVAL_LOOKS } from './festivalGear.ts';
 import { ROD_GLOW_STYLES, TRAIL_STYLES, WAKE_STYLES } from './lookTrails.ts';
 import type { LookCatalogue } from './types.ts';
 import { UNDERSOLD_LOOKS } from './undersoldGear.ts';
+import { UNLANDED_LOOKS } from './unlanded.ts';
 
 /** Colours for clothes, hats and back items: blues, greens, reds, yellows, browns, then plain ones. */
 const CLOTH = [
@@ -230,6 +231,7 @@ export const LOOKS: LookCatalogue = {
         earn: { by: 'crew', crew: 'soft-soles', rank: 2 },
       },
       ...UNDERSOLD_LOOKS.hat,
+      ...UNLANDED_LOOKS.hat,
       // Masks over the whole head. Whoever is in one is known by the name over it, as ever.
       { id: 'paperbag', name: 'Paper bag', whole: true, earn: buy('paperbag', 3_000) },
       { id: 'kettle', name: 'Kettle', whole: true, earn: buy('kettle', 12_000) },
@@ -383,6 +385,7 @@ export const LOOKS: LookCatalogue = {
       },
       { id: 'poker', name: 'Hot poker', earn: { by: 'hunt', hunt: 'slowburn', landings: 7 } },
       ...UNDERSOLD_LOOKS.back,
+      ...UNLANDED_LOOKS.back,
       ...FESTIVAL_LOOKS.back,
     ],
     // From head to foot, in place of everything but the face and what is on it.
