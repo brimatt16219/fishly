@@ -149,6 +149,8 @@ export interface OthersWorld {
   ): number | undefined;
   /** Where the bobber lies of somebody aboard a boat: over the sea, whatever ground the room gave it on. */
   bobberAt?: (aboard: string, spot: { x: number; z: number }) => { x: number; z: number };
+  /** Whether whoever is aboard this sits inside it, out of sight. */
+  hides?: (aboard: string) => boolean;
   /** Where characters' faces, hair, hats and back items come from. */
   parts: PartLibrary;
   /** A sound of their fishing at a spot; the bite's and catch's `size` is 1 to 3. */
@@ -471,7 +473,9 @@ class Other {
       this.landing = false;
       this.hop.apply(root.position, delta);
     }
-    root.visible = this.world.sees(this.inside, root.position.x, root.position.z);
+    const isHidden = this.world.hides?.(this.aboard) === true;
+    root.visible = !isHidden && this.world.sees(this.inside, root.position.x, root.position.z);
+    if (isHidden) this.line.object.visible = false;
     this.character.update(delta, seconds, moved);
     this.rodAura.shown = root.visible && this.character.hasRod;
     this.clothesAura.shown = root.visible;
