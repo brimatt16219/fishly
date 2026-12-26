@@ -11,6 +11,14 @@ export type TextSize = (typeof TEXT_SIZES)[number];
 export const REELINGS = ['hold', 'toggle'] as const;
 export type Reeling = (typeof REELINGS)[number];
 
+/** What the arrow keys do: turn the view and bring it nearer, or walk as W, A, S and D do. */
+export const ARROW_KEYS = ['view', 'walk'] as const;
+export type ArrowKeys = (typeof ARROW_KEYS)[number];
+
+/** Which thumb has the walking stick on a phone. The other has the buttons. */
+export const STICK_SIDES = ['left', 'right'] as const;
+export type StickSide = (typeof STICK_SIDES)[number];
+
 /** What the camera does at the first landing on a place: fly over it, show it once, or neither. */
 export const FIRST_LANDINGS = ['glide', 'still', 'name'] as const;
 export type FirstLandingChoice = (typeof FIRST_LANDINGS)[number];
@@ -27,6 +35,10 @@ export const VOLUME_TOP = 10;
 export interface Settings {
   textSize: TextSize;
   reeling: Reeling;
+  arrows: ArrowKeys;
+  stick: StickSide;
+  /** What sounds tell stands on the picture in words (`access/Captions.ts`). */
+  captions: boolean;
   /**
    * Nothing flashes or shakes: no flash, no jolt and no lightning over the picture, auras
    * that go slowly, and a bite mark that stays lit. It began with that mark, hence its name.
@@ -47,6 +59,9 @@ export interface Settings {
 export const DEFAULT_SETTINGS: Readonly<Settings> = {
   textSize: 1,
   reeling: 'hold',
+  arrows: 'view',
+  stick: 'left',
+  captions: false,
   lessFlashing: false,
   wideHelm: true,
   firstLanding: 'glide',
@@ -89,6 +104,9 @@ export function readSettings(stored: string | null, wantsLessMotion = false): Se
   return {
     textSize: textSize ?? DEFAULT_SETTINGS.textSize,
     reeling: reeling ?? DEFAULT_SETTINGS.reeling,
+    arrows: ARROW_KEYS.find((way) => way === found.arrows) ?? DEFAULT_SETTINGS.arrows,
+    stick: STICK_SIDES.find((side) => side === found.stick) ?? DEFAULT_SETTINGS.stick,
+    captions: typeof found.captions === 'boolean' ? found.captions : DEFAULT_SETTINGS.captions,
     lessFlashing:
       typeof found.lessFlashing === 'boolean'
         ? found.lessFlashing

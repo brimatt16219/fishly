@@ -1,6 +1,7 @@
 import { CALDERA_DECOR } from './calderaGear.ts';
 import { CLAMORNE_DECOR } from './clamorneGear.ts';
 import { FEN_DECOR, FEN_OPEN } from './fenGear.ts';
+import { FESTIVAL_DECOR } from './festivalGear.ts';
 import { FROST_DECOR } from './frostGear.ts';
 import { FURNITURE } from './furniture.ts';
 import { GUILDS } from './guilds.ts';
@@ -458,6 +459,7 @@ export const AQUARIUM: AquariumRules = {
     { id: 'festoon', name: 'Festoon', kind: 'ornament', price: 0, earn: { by: 'swap' } },
     // Bought at Undersold (`undersold.ts`), each once.
     ...UNDERSOLD_DECOR,
+    ...FESTIVAL_DECOR,
     // For the first full Tide Table (`week.ts`).
     {
       id: 'sand-glass',

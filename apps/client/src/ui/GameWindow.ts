@@ -4,6 +4,7 @@ import { PALETTE } from './palette';
 import { paint, type Sprite } from './pixelArt';
 import { TAB_PICTURES, type TabPicture } from './tabPictures';
 import { tabsAcross } from './tabsAcross';
+import { Held, windowKey } from './windowKeys';
 import './windows.css';
 import './panels.css';
 
@@ -141,6 +142,7 @@ export abstract class GameWindow {
     this.size = size;
     const { panel, parts } = this;
     panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-modal', 'true');
     // A click on its words leaves the keys here, so that Escape still shuts it.
     panel.tabIndex = -1;
     parts.tabs.setAttribute('role', 'tablist');
@@ -163,9 +165,16 @@ export abstract class GameWindow {
     for (const type of ['keydown', 'keyup'] as const) {
       this.element.addEventListener(type, (event) => {
         event.stopPropagation();
-        if (type === 'keydown') this.key(event);
+        if (type !== 'keydown') return;
+        if (!windowKey(event, panel, this.rolls)) this.key(event);
       });
     }
+    // Once it has opened, unless it gave them to something in it, the keys are the window's own.
+    new MutationObserver(() => {
+      if (this.isOpen && !panel.contains(document.activeElement)) {
+        panel.focus({ preventScroll: true });
+      }
+    }).observe(this.element, { attributes: true, attributeFilter: ['hidden'] });
   }
 
   /** A window that opens for different things may take another size for each, before it is shown. */
@@ -184,6 +193,11 @@ export abstract class GameWindow {
 
   abstract close(): void;
 
+  /** What the arrow keys roll. */
+  protected get rolls(): HTMLElement {
+    return this.scroller;
+  }
+
   protected key(event: KeyboardEvent): void {
     if (event.key === 'Escape') this.close();
   }
@@ -191,6 +205,7 @@ export abstract class GameWindow {
   /** Lays a page out. What a place shows is changed, and never where it is. */
   protected put(page: Page): void {
     const { kept } = this;
+    const held = new Held(this.panel);
     const { face, title, of, beside, tabs, line, pinned, choices, news, foot } = this.parts;
     this.panel.setAttribute('aria-label', page.of ? `${page.title}, ${page.of}` : page.title);
     face.hidden = !kept.face;
@@ -226,6 +241,7 @@ export abstract class GameWindow {
     news.textContent = page.news || page.hint || '';
     news.classList.toggle('hint', !page.news);
     foot.replaceChildren(...page.foot);
+    held.giveBack();
   }
 
   /** Writes the line under the tabs afresh, and leaves the rest as it is: for while something is typed. */

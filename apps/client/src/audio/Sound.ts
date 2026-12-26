@@ -42,6 +42,8 @@ function isNight(hour: number): boolean {
  * go through two channels, effects and ambience, and then the master.
  */
 export class Sound {
+  /** Told of every sound there is to hear, with its side from -1 to 1, also with the volume at nothing. */
+  told: ((effect: Effect | 'thunder', pan: number) => void) | undefined;
   private context: AudioContext | undefined;
   private kit: Kit | undefined;
   private heard = 1;
@@ -90,21 +92,25 @@ export class Sound {
 
   /** One of the player's own sounds, heard as if close by. */
   play(effect: Effect, options: EffectOptions = {}): void {
+    if (this.heard > 0) this.told?.(effect, 0);
     if (!this.kit || !this.effects || !this.running) return;
     playEffect(this.kit, this.effects, effect, this.kit.context.currentTime, options);
   }
 
   /** A sound at a spot on the island, quieter with distance and to the side it is on. */
   playAt(effect: Effect, x: number, z: number, options: EffectOptions = {}): void {
-    if (!this.kit || !this.effects || !this.running) return;
-    const { context } = this.kit;
     const near = falloff(Math.hypot(x - this.listener.x, z - this.listener.z));
     if (near <= 0) return;
+    const { x: lx, z: lz, rightX, rightZ } = this.listener;
+    const side = panFor(lx, lz, x, z, rightX, rightZ);
+    // The faintest are heard by nobody who does not listen for them.
+    if (this.heard > 0 && near > 0.1) this.told?.(effect, side);
+    if (!this.kit || !this.effects || !this.running) return;
+    const { context } = this.kit;
     const gain = context.createGain();
     gain.gain.value = near;
     const pan = context.createStereoPanner();
-    const { x: lx, z: lz, rightX, rightZ } = this.listener;
-    pan.pan.value = panFor(lx, lz, x, z, rightX, rightZ);
+    pan.pan.value = side;
     gain.connect(pan).connect(this.effects);
     const end = playEffect(this.kit, gain, effect, context.currentTime, options);
     // Let the nodes go once the sound is over.
@@ -167,6 +173,7 @@ export class Sound {
 
   /** Thunder from somewhere about, from far off at 0 to close by at 1. */
   thunder(near: number): void {
+    if (this.heard > 0) this.told?.('thunder', 0);
     if (!this.kit || !this.ambience || !this.running) return;
     thunder(this.kit, this.panned(6000), this.kit.context.currentTime, near);
   }

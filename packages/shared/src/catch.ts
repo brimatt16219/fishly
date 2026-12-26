@@ -1,6 +1,7 @@
 import {
   type AreaId,
   type Bait,
+  FESTIVAL_PAGE,
   type FishSpecies,
   type FruitId,
   isWonder,
@@ -232,7 +233,13 @@ function visitorsNow(content: Content, conditions: CatchConditions): CatchChance
     // Those that go about with a stray weather have odds of their own.
     const isStray =
       fish.area === TRAVEL_PAGE && !content.travels.travellers.some((one) => one.fish === id);
-    const plain = (isStray ? content.strayOdds : content.travellerOdds)[fish.rarity] ?? 0;
+    const odds =
+      fish.area === FESTIVAL_PAGE
+        ? content.festivalOdds
+        : isStray
+          ? content.strayOdds
+          : content.travellerOdds;
+    const plain = odds[fish.rarity] ?? 0;
     const chance = plain * suits(content, fish, conditions) * drawnBy(content, conditions, fish);
     return [{ fish, chance }];
   });

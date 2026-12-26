@@ -847,6 +847,32 @@
       #names .worn-title {
         color: #ffd84a;
       }
+      /* The hardest titles: a pale band goes through the gold, a pixel of the font at a time. */
+      .shimmers,
+      #names .worn-title.shimmers {
+        color: transparent;
+        background-image: linear-gradient(
+          90deg,
+          #ffd84a 0 40px,
+          #fff3b8 40px 44px,
+          #ffffff 44px 50px,
+          #fff3b8 50px 54px,
+          #ffd84a 54px 96px
+        );
+        background-size: 96px 100%;
+        background-clip: text;
+        text-shadow: none;
+        animation: shimmer 3.2s steps(48, end) infinite;
+      }
+      @keyframes shimmer {
+        to {
+          background-position-x: 96px;
+        }
+      }
+      body.steady .shimmers,
+      body.steady #names .worn-title.shimmers {
+        animation: none;
+      }
       #names .name-tag[hidden] {
         display: none;
       }
@@ -1017,6 +1043,28 @@
         image-rendering: pixelated;
         pointer-events: none;
       }
+      /* What the fish is up to, under the bar. */
+      #fight-words {
+        position: fixed;
+        z-index: 16;
+        left: 50%;
+        bottom: 22px;
+        transform: translateX(-50%);
+        width: max-content;
+        max-width: calc(100vw - 16px);
+        padding: 2px 6px;
+        font: var(--text) / 1.2 Fishly, monospace;
+        text-align: center;
+        color: #f4ead0;
+        background: #101a26;
+        pointer-events: none;
+      }
+      #fight-words[hidden] {
+        display: none;
+      }
+      body.touch #fight-words {
+        bottom: calc(172px + env(safe-area-inset-bottom));
+      }
       /* The gauge of a kite, at the player's side. */
       #fishing.kite,
       body.touch #fishing.kite {
@@ -1072,6 +1120,13 @@
       }
       body.touch:has(#helm:not([hidden])) #note {
         bottom: calc(368px + env(safe-area-inset-bottom));
+      }
+      /* Over the card of a catch, whatever else is there, and never on it. */
+      body:has(#catch:not([hidden])) #note {
+        bottom: calc(28px + var(--card-tall, 300px));
+      }
+      body.touch:has(#catch:not([hidden])) #note {
+        bottom: calc(78% + 12px);
       }
       /* The mark at the bite. Code moves it over the bobber. */
       #hook-now {

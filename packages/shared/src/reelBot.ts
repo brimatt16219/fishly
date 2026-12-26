@@ -1,6 +1,7 @@
-import { type FishPath, markOf } from './fishPath.ts';
+import type { FishPath } from './fishPath.ts';
 import {
   fishNext,
+  placeOf,
   type ReelResult,
   type ReelSetup,
   reelResult,
@@ -38,8 +39,9 @@ export function playReel(setup: ReelSetup, path: FishPath, reactionSteps: number
   let fish = 0.5;
   while (state.outcome === 'fighting') {
     fish = fishNext(state, path, fish);
-    seen.push(markOf(fish));
-    const late = seen[Math.max(0, seen.length - 1 - reactionSteps)] ?? markOf(fish);
+    const place = placeOf(state, fish);
+    seen.push(place);
+    const late = seen[Math.max(0, seen.length - 1 - reactionSteps)] ?? place;
 
     // Where the bar would come to rest if the input changed now.
     const braking = state.barSpeed >= 0 ? setup.drift : setup.push;

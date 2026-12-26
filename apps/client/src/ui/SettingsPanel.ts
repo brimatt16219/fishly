@@ -1,10 +1,12 @@
 import type { Privacy } from '@fishly/shared';
 import { GameWindow, type Kept } from './GameWindow';
 import {
+  type ArrowKeys,
   type FirstLandingChoice,
   type Reeling,
   type Settings,
   type SightingChoice,
+  type StickSide,
   type TextSize,
   VOLUME_TOP,
   type VolumeName,
@@ -24,6 +26,8 @@ export interface SettingsActions {
   /** Writes a note to whoever makes the game. */
   note: () => void;
   rules: () => void;
+  /** The list of what each key does. */
+  keys: () => void;
 }
 
 interface Choice<T> {
@@ -63,6 +67,19 @@ const FLASH_CHOICES: Choice<boolean>[] = [
 /** What Calm does, under its row. Every use of `lessFlashing` has to be in it. */
 const CALM_WORDS =
   'Calm: nothing flashes or shakes, not even lightning. Auras move slowly, the bite mark stays lit instead of blinking, and ornaments on the reel bar hold still.';
+
+const CAPTION_WORDS =
+  'Sounds in words: what a sound tells you stands at the edge of the picture as well, with an arrow to where it came from.';
+
+const ARROW_CHOICES: Choice<ArrowKeys>[] = [
+  { value: 'view', label: 'Turn the view' },
+  { value: 'walk', label: 'Walk' },
+];
+
+const STICK_CHOICES: Choice<StickSide>[] = [
+  { value: 'left', label: 'On the left' },
+  { value: 'right', label: 'On the right' },
+];
 
 const HELM_CHOICES: Choice<boolean>[] = [
   { value: true, label: 'Wide' },
@@ -207,6 +224,7 @@ export class SettingsPanel extends GameWindow {
     tell.append(
       plain('Send a note', () => this.actions.note()),
       plain('The rules', () => this.actions.rules()),
+      plain('The keys', () => this.actions.keys()),
     );
     const motion = document.createElement('h2');
     motion.textContent = 'Motion and light';
@@ -222,6 +240,8 @@ export class SettingsPanel extends GameWindow {
         this.render();
       }),
       row('Reeling', REEL_CHOICES, this.settings.reeling, (reeling) => change({ reeling })),
+      row('Arrow keys', ARROW_CHOICES, this.settings.arrows, (arrows) => change({ arrows })),
+      row('Walking stick', STICK_CHOICES, this.settings.stick, (stick) => change({ stick })),
       row('Reel bar', BAR_CHOICES, this.settings.rodBar, (rodBar) => change({ rodBar })),
       row('News of great fish', SIGHTING_CHOICES, this.settings.sightings, (sightings) =>
         change({ sightings }),
@@ -250,26 +270,19 @@ export class SettingsPanel extends GameWindow {
         volumeRow(VOLUME_LABELS[name], this.settings[name], (value) => change({ [name]: value })),
       );
     }
+    const captions = document.createElement('p');
+    captions.className = 'hint';
+    captions.textContent = CAPTION_WORDS;
+    rows.push(
+      row('Sounds in words', YES_NO, this.settings.captions, (on) => change({ captions: on })),
+      captions,
+    );
     if (this.account) {
       rows.push(group('Account'), this.account);
     }
-    // Keep the keyboard on the control it was on, as the rows are drawn afresh.
-    const focused = document.activeElement;
-    const label =
-      focused instanceof HTMLElement && this.scroller.contains(focused)
-        ? focused.getAttribute('aria-label')
-        : null;
     const { scrollTop } = this.scroller;
     this.put({ title: 'Settings', body: rows, foot: [this.closing()] });
     this.scroller.scrollTop = scrollTop;
-    if (label) {
-      for (const element of this.scroller.querySelectorAll<HTMLElement>('[aria-label]')) {
-        if (element.getAttribute('aria-label') === label && element.tabIndex >= 0) {
-          element.focus();
-          break;
-        }
-      }
-    }
   }
 }
 

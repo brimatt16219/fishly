@@ -233,6 +233,23 @@ describe('the wait', () => {
     expect(game.last().type).toBe('bite');
   });
 
+  it('is a tenth shorter for a perfect cast, which is said, and no longer for any other', () => {
+    const [perfect, short, full] = [0.9, 0.5, 1].map((power) => {
+      const { host, sent, advance, types } = world();
+      host.receive({ type: 'cast', x: 2, z: 12, facing: 0, power });
+      const said = sent.at(-1);
+      let waited = 0;
+      for (; waited < 60_000 && !types().includes('bite'); waited += 10) advance(10);
+      return { said, waited: waited - FLIGHT };
+    });
+    expect(perfect?.said).toMatchObject({ type: 'fishing', perfect: true });
+    expect(short?.said).not.toHaveProperty('perfect');
+    expect(full?.said).not.toHaveProperty('perfect');
+    expect(full?.waited).toBe(short?.waited);
+    const share = (perfect?.waited ?? 0) / (short?.waited ?? 1);
+    expect(share).toBeCloseTo(CONTENT.cast.perfect.wait, 1);
+  });
+
   it('sends each nibble before the bite, and the same ones for the same seed', () => {
     const counts = new Set<number>();
     for (let seed = 1; seed <= 40; seed++) {

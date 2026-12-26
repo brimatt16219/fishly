@@ -1,5 +1,16 @@
 import type { ReelRules, RodStats } from '@fishly/content';
-import { type FishPath, isInTheAir, isStruck, markOf } from './fishPath.ts';
+import {
+  afterWays,
+  holdOf,
+  shifted,
+  startWays,
+  type WayKept,
+  type WaySteps,
+  wayOfBar,
+  wayOfCatch,
+} from './fightCounts.ts';
+import { signOf } from './fightSigns.ts';
+import { type FishPath, isInTheAir, isStruck, markOf, restOf } from './fishPath.ts';
 import { blownSpeed, judgeTrial, startKept, type TrialKept, type TrialStep } from './trialRule.ts';
 
 /**
@@ -62,6 +73,8 @@ export interface ReelSetup {
   stands?: number;
   /** At a trial: the one rule of it. */
   trial?: TrialStep;
+  /** With a fish of the later ways to fight: what they make of the bar. */
+  ways?: WaySteps;
 }
 
 /**
@@ -115,6 +128,8 @@ export interface ReelState {
   /** Steps the fish still sleeps, and all that it has slept so far: its path waits for it meanwhile. */
   asleep: number;
   slept: number;
+  /** It does not sleep, it listens: a press or a release ends it. */
+  listening: boolean;
   /** Steps in a row with the bar on the fish. */
   hot: number;
   /** Hearts left, and the step up to which progress cannot fall. */
@@ -122,6 +137,8 @@ export interface ReelState {
   safeUntil: number;
   /** At a trial, what its rule remembers. */
   trial?: TrialKept;
+  /** What the later ways to fight remember. */
+  ways?: WayKept;
   outcome: ReelOutcome;
 }
 
@@ -231,10 +248,12 @@ export function startReel(setup: ReelSetup): ReelState {
     pulledAt: Number.NEGATIVE_INFINITY,
     asleep: 0,
     slept: 0,
+    listening: false,
     hot: 0,
     hearts: setup.hearts?.left ?? 0,
     safeUntil: setup.graceSteps,
     ...(setup.trial && { trial: startKept() }),
+    ...(setup.ways && { ways: startWays() }),
     outcome: 'fighting',
   };
 }
@@ -273,6 +292,7 @@ function pressBeat(state: ReelState, setup: ReelSetup, fish: number): void {
   state.progress += beat.pulls;
   state.pulledAt = state.step;
   state.asleep = beat.sleeps ?? 0;
+  state.listening = false;
 }
 
 /**
@@ -280,8 +300,12 @@ function pressBeat(state: ReelState, setup: ReelSetup, fish: number): void {
  * where it is, and its path waits. Everything that plays a fight asks this for the fish.
  */
 export function fishNext(state: Readonly<ReelState>, path: FishPath, last: number): number {
-  return state.asleep > 0 ? markOf(last) : path.next();
+  return state.asleep > 0 ? restOf(last) : path.next();
 }
+
+/** Where the marker is to be seen on a step, and where to have the bar. */
+export const placeOf = ({ ways }: Readonly<ReelState>, fish: number): number =>
+  shifted(ways, markOf(fish));
 
 /** Which step of its path the fish is on now, for a page that has the path as a list. */
 export const pathStep = ({ step, slept, asleep }: Readonly<ReelState>): number =>
@@ -302,9 +326,25 @@ export function stepReel(
   beaten = false,
 ): void {
   if (state.outcome !== 'fighting') return;
-  if (state.asleep > 0) {
+  const wasAsleep = state.asleep > 0;
+  if (wasAsleep) {
     state.asleep--;
     state.slept++;
+  }
+  const { ways } = setup;
+  const kept = state.ways;
+  const sign = signOf(fish);
+  const place = placeOf(state, fish);
+  // Not in a fight against one of the first eight ways, where nothing of this is worked out.
+  const swayed =
+    ways && kept ? wayOfBar(ways, kept, sign, { bar: state.bar, place, step: state.step }) : null;
+  if (setup.ways?.listen && sign.id === 'listens' && sign.share === 1) {
+    if (holding !== state.holding) {
+      if (state.listening || !wasAsleep) state.asleep = 0;
+    } else if (!wasAsleep) {
+      state.asleep = setup.ways.listen;
+      state.listening = true;
+    }
   }
 
   // Holding pushes the bar right; letting go lets it fall back left, and with a rod that
@@ -312,10 +352,11 @@ export function stepReel(
   const since = holding === state.holding ? state.still : 0;
   const waits = !holding && since < (setup.stands ?? 0) && (state.holding || state.step > since);
   let speed = waits ? 0 : state.barSpeed + (holding ? setup.push : -setup.drift);
-  if (speed > setup.topSpeed) speed = setup.topSpeed;
-  if (speed < -setup.topSpeed) speed = -setup.topSpeed;
+  const fastest = swayed ? setup.topSpeed * swayed.fastest : setup.topSpeed;
+  if (speed > fastest) speed = fastest;
+  if (speed < -fastest) speed = -fastest;
   speed = blownSpeed(setup.trial, state.step, holding) ?? speed;
-  let bar = state.bar + speed;
+  let bar = state.bar + speed + (swayed?.carried ?? 0);
   const half = setup.barWidth / 2;
   if (bar < half) {
     bar = half;
@@ -347,12 +388,14 @@ export function stepReel(
           graceSteps: setup.graceSteps,
         })
       : undefined;
-  const inside = Math.abs(markOf(fish) - bar) <= half && judged?.says !== 'slips';
+  const holds = ways ? holdOf(ways, sign, half) : half;
+  const inside = Math.abs(place - bar) <= holds && judged?.says !== 'slips';
+  const times = ways ? wayOfCatch(ways, sign, speed, helped) : null;
   state.inside = inside;
   if (isInTheAir(fish)) {
     // Nothing is won or lost (design bible, section 5).
   } else if (inside) {
-    state.progress += fill;
+    state.progress += times ? fill * times.fill : fill;
     if (setup.heat && helped) state.progress += setup.heat.fill * heatOf(state, setup);
     state.hot++;
     if (helped && isStruck(fish)) state.progress += setup.helped.strike;
@@ -363,13 +406,26 @@ export function stepReel(
   } else {
     state.hot = 0;
     if (state.step >= state.safeUntil) {
-      state.progress -= drain;
+      state.progress -= times ? drain * times.drain : drain;
       state.outsideSteps++;
     }
   }
   if (beaten) pressBeat(state, setup, fish);
   if (setup.frost && !inside && !isInTheAir(fish) && state.frost < 1) {
     state.frost = Math.max(0, state.frost - setup.frost.melts);
+  }
+  if (ways && kept) {
+    const { speed: pushed, gives } = afterWays(ways, kept, sign, {
+      step,
+      bar,
+      barSpeed: speed,
+      half,
+      place,
+      inside,
+      isHelped: helped,
+    });
+    if (pushed !== undefined) state.barSpeed = pushed;
+    if (gives !== undefined) state.progress += gives;
   }
   if (judged?.costs) state.progress -= judged.costs;
   state.step++;

@@ -193,7 +193,7 @@ export abstract class ListPanel extends GameWindow {
   }
 
   /** What scrolls now: the cells, where a page has them. */
-  private get rolls(): HTMLElement {
+  protected override get rolls(): HTMLElement {
     return this.scroller.querySelector<HTMLElement>(':scope > .grid') ?? this.scroller;
   }
 

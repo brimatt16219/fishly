@@ -45,6 +45,8 @@ const PROBLEMS = {
 } as const;
 
 export interface TownSideOptions {
+  /** What somebody pours, to be brought up with them. */
+  drinks?: (person: string) => TalkExtra[];
   ask: (request: TownRequest) => void;
   /** What the page knows of the player and the hour, as people notice it. */
   noticed: () => Noticed;
@@ -123,10 +125,11 @@ export class TownSide {
 
   /** What else there is to bring up with somebody of a town, besides quests and fish. */
   extras({ id }: Townsperson): TalkExtra[] {
+    const drinks = this.options.drinks?.(id) ?? [];
     const inn = BEDS.find(({ person }) => person === id);
-    if (inn) return [this.askForBed(inn)];
+    if (inn) return [this.askForBed(inn), ...drinks];
     const knower = KNOWERS.find(({ person }) => person === id);
-    if (!knower) return [];
+    if (!knower) return drinks;
     return [
       { label: 'What is dangerous here?', say: () => ({ lines: this.dangersOf(knower) }) },
       { label: 'What is left for me here?', say: () => ({ lines: this.leftIn(knower) }) },

@@ -41,13 +41,19 @@ import {
   type CrewRequest,
   type CupMessage,
   type CupRequest,
+  type DailyMessage,
+  type DailyRequest,
   type Device,
   type DoorMessage,
   type DoorRequest,
   type DreamMessage,
   type DreamRequest,
+  type DrinkMessage,
+  type DrinkRequest,
   type EmberMessage,
   type EmberRequest,
+  type FestivalMessage,
+  type FestivalRequest,
   type FindsMessage,
   type FrostMessage,
   type FrostRequest,
@@ -376,6 +382,9 @@ export interface RoomEvents {
   /** How long the player's basin at the Weighhouse holds water. */
   scales(message: ScalesMessage): void;
   comforts(message: ComfortMessage): void;
+  festival(message: FestivalMessage): void;
+  daily(message: DailyMessage): void;
+  drinks(message: DrinkMessage): void;
   /** The room's answers about boats. */
   boat(message: BoatMessage): void;
   /** The room put this player somewhere other than where they walked. */
@@ -772,8 +781,22 @@ export class Connection implements FishingLink {
   }
 
   /** Asks for a star's piece, a find on the shore, a shoal, or how the goal of every sea stands. */
+  askDrink(request: DrinkRequest): void {
+    if (this.available) this.room?.send(ROOM.drinks, request);
+  }
+
   askComforts(request: ComfortRequest): void {
     if (this.available) this.room?.send(ROOM.comforts, request);
+  }
+
+  /** Builds with what one carries, or buys at the stall of the festival. */
+  askFestival(request: FestivalRequest): void {
+    if (this.available) this.room?.send(ROOM.festival, request);
+  }
+
+  /** The gift of the day, something for two, or something for a friend. */
+  askDaily(request: DailyRequest): void {
+    if (this.available) this.room?.send(ROOM.daily, request);
   }
 
   /** About a bed in one of the inns. */
@@ -1023,7 +1046,10 @@ export class Connection implements FishingLink {
     on(ROOM.caves, (message: CaveMessage) => this.events.caves(message));
     on(ROOM.crews, (message: CrewMessage) => this.events.crews(message));
     on(ROOM.hands, (message: HandsMessage) => this.events.hands(message));
+    on(ROOM.drinks, (message: DrinkMessage) => this.events.drinks(message));
     on(ROOM.comforts, (message: ComfortMessage) => this.events.comforts(message));
+    on(ROOM.festival, (message: FestivalMessage) => this.events.festival(message));
+    on(ROOM.daily, (message: DailyMessage) => this.events.daily(message));
     on(ROOM.scales, (message: ScalesMessage) => this.events.scales(message));
     on(ROOM.hall, (message: HallMessage) => this.events.hall(message));
     on(ROOM.people, (message: PeopleMessage) => this.events.people(message));

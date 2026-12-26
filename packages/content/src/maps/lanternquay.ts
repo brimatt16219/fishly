@@ -5,6 +5,7 @@
  * (`footprints.json`, written by `pnpm models`).
  */
 
+import { FESTIVALS } from '../festivals.ts';
 import { GUILDS } from '../guilds.ts';
 import { PUZZLES } from '../quests.ts';
 import { SEA } from '../sea.ts';
@@ -178,7 +179,15 @@ export const SEA_MAP: IslandMap = {
   walls: [...LANTERNQUAY_MAP.walls, ...ISLETS.flatMap(({ walls }) => walls)],
   waters: [...LANTERNQUAY_MAP.waters, ...ISLETS.flatMap(({ waters }) => waters)],
   stillWaters: [...LANTERNQUAY_MAP.stillWaters, ...ISLETS.flatMap(({ dry = [] }) => dry)],
-  ways: ISLETS.flatMap(({ ways = [] }) => ways),
+  ways: [
+    ...ISLETS.flatMap(({ ways = [] }) => ways),
+    ...FESTIVALS.map(({ id, walls }) => ({
+      id: `dress ${id}`,
+      walkways: [],
+      walls,
+      open: [{ by: 'plain', festival: id }] as const,
+    })),
+  ],
   pools: ISLETS.flatMap(({ pools = [] }) =>
     pools.map(
       ({ y, outline, habitat = 'pools', area = 'coral-steps', liquid, drains, dreamt }) => ({

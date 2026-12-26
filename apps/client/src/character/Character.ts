@@ -17,7 +17,7 @@ import {
   walkPose,
 } from './animations';
 import { buildOf, dress, type Limb, SUIT_PIECE, type WornLibrary } from './dress';
-import { emotePose, GROUND_HIPS, hasEmote, sitDown } from './emotes';
+import { emotePose, GROUND_HIPS, hasEmote, STONE, sitDown } from './emotes';
 import type { CharacterLook } from './look';
 import { NET_SECONDS, swingOver } from './net';
 import { blendPose, copyPose, type Pose, restPose } from './pose';
@@ -60,6 +60,8 @@ const LAMP_AT = new THREE.Vector3(0.2, -0.1, 0.45);
 
 /** Every surface of a character: its colours are painted into its shapes. */
 const painted = new ToonMaterial({ vertexColors: true });
+/** And of one who has turned to stone. */
+const stone = new ToonMaterial({ color: 0x8f959c });
 
 function joint(parent: THREE.Object3D): THREE.Group {
   const group = new THREE.Group();
@@ -198,7 +200,7 @@ export class Character {
     for (const [limb, shape] of dress(look, this.library, undefined, crest, this.suit)) {
       this.shapes.push(shape);
       for (const joint of this.limbs[limb]) {
-        const mesh = new THREE.Mesh(shape, painted);
+        const mesh = new THREE.Mesh(shape, this.doing?.id === STONE ? stone : painted);
         mesh.castShadow = true;
         mesh.receiveShadow = true;
         joint.add(mesh);
@@ -268,9 +270,20 @@ export class Character {
     const emote = SOCIAL.emotes.find((one) => one.id === id);
     this.doing = id === undefined ? undefined : { id, seat, seconds: emote?.seconds ?? 0 };
     this.sinceDoing = 0;
-    this.hidesRod = emote?.handsFree ?? false;
+    this.hidesRod = id === STONE || (emote?.handsFree ?? false);
     this.take(emote?.holds);
     this.rod.visible = !this.hidesRod && !this.pole.visible;
+    this.harden(id === STONE);
+  }
+
+  /** All of them turns grey, or has its colours again. What shines at their belt goes on shining. */
+  private harden(isStone: boolean): void {
+    for (const thing of this.worn) {
+      if (!(thing instanceof THREE.Mesh)) continue;
+      if (thing.material === painted || thing.material === stone) {
+        thing.material = isStone ? stone : painted;
+      }
+    }
   }
 
   /** Puts one of the crews' tools in their hands, or away. */

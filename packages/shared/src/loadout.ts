@@ -12,7 +12,14 @@ import type {
   TimeOfDay,
   WeatherKind,
 } from '@fishly/content';
-import { FAMOUS, GREAT_PAGE, pageOf, RARITY_IDS, TRAVEL_PAGE } from '@fishly/content';
+import {
+  FAMOUS,
+  FESTIVAL_PAGE,
+  GREAT_PAGE,
+  pageOf,
+  RARITY_IDS,
+  TRAVEL_PAGE,
+} from '@fishly/content';
 import { type BookRecord, masteryTier } from './book.ts';
 import type { CrewRanks } from './crews.ts';
 import { isWatch } from './night.ts';
@@ -205,6 +212,7 @@ export function earnProgress(
       return out(0, 1);
     // Clothes bought at Undersold or at the wardrobe are kept with a guild's gifts, and are told by them.
     case 'stall':
+    case 'festival':
     case 'wardrobe':
       return out(deeds.guild?.includes(earn.thing) ? 1 : 0, 1);
     case 'level':
@@ -279,10 +287,10 @@ export function isEarned(
 const atLeast = (rarity: RarityId, than: RarityId): boolean =>
   RARITY_IDS.indexOf(rarity) >= RARITY_IDS.indexOf(than);
 
-/** The areas whose pages make the whole book: what travels comes when it comes, and of the great fish there are always more. */
+/** The areas whose pages make the whole book: what travels comes when it comes, a festival's fish once a year, and of the great fish there are always more. */
 const bookAreas = (fish: readonly FishSpecies[]): AreaId[] =>
   [...new Set(fish.map(({ area }) => area))].filter(
-    (area) => area !== GREAT_PAGE && area !== TRAVEL_PAGE,
+    (area) => area !== GREAT_PAGE && area !== TRAVEL_PAGE && area !== FESTIVAL_PAGE,
   );
 
 /** Whether the page just finished, whether or not the records have its last fish yet, was the last of the whole book. */

@@ -1,3 +1,4 @@
+import { FESTIVAL_LOOKS } from './festivalGear.ts';
 import type { LookCatalogue } from './types.ts';
 import { UNDERSOLD_LOOKS } from './undersoldGear.ts';
 
@@ -127,6 +128,7 @@ export const LOOKS: LookCatalogue = {
       { id: 'laurel', name: 'Gold laurel', earn: { by: 'book' } },
       { id: 'crown', name: 'Gold crown', earn: { by: 'shiny', species: 10 } },
       { id: 'moonhood', name: 'Moon hood', earn: { by: 'cards', cards: 10 } },
+      ...FESTIVAL_LOOKS.hat,
       { id: 'boater', name: 'Boater', earn: { by: 'asked', person: 'petra', count: 50 } },
       {
         id: 'stewpot',
@@ -380,6 +382,7 @@ export const LOOKS: LookCatalogue = {
       },
       { id: 'poker', name: 'Hot poker', earn: { by: 'hunt', hunt: 'slowburn', landings: 7 } },
       ...UNDERSOLD_LOOKS.back,
+      ...FESTIVAL_LOOKS.back,
     ],
     // From head to foot, in place of everything but the face and what is on it.
     costume: [

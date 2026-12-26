@@ -12,6 +12,7 @@ import { DAWDLER_FISH } from './fish/dawdler.ts';
 import { DRIZZLE_END_FISH } from './fish/drizzleEnd.ts';
 import { EMBERJAW_CALDERA_FISH } from './fish/emberjawCaldera.ts';
 import { EMBERJAW_WITHIN_FISH } from './fish/emberjawWithin.ts';
+import { FESTIVAL_FISH } from './fish/festivals.ts';
 import { FROSTSPIRE_REACH_FISH } from './fish/frostspireReach.ts';
 import { GLASSWRACK_FISH } from './fish/glasswrack.ts';
 import { GODSDEEP_FISH } from './fish/godsdeep.ts';
@@ -131,14 +132,19 @@ export type * from './crewTypes.ts';
 export { CREW_IDS, PARROT_SUBJECTS } from './crewTypes.ts';
 export { CUPS } from './cups.ts';
 export type * from './cupTypes.ts';
+export { DAILY } from './daily.ts';
+export type { DailyGift, DailyRules, TreatSpot } from './dailyTypes.ts';
 export { DAWDLER, DAWDLER_JOINTS } from './dawdler.ts';
 export { DREAMS } from './dreams.ts';
 export type * from './dreamTypes.ts';
+export { DRINKS, type Drink, drinkPrice, POURERS } from './drinks.ts';
 export type * from './emberTypes.ts';
 export { ENCHANTS } from './enchants.ts';
 export { FAMOUS } from './famous.ts';
 export type * from './farTypes.ts';
 export { SHADOW_KINDS } from './farTypes.ts';
+export { FESTIVAL_PAGE, FESTIVALS } from './festivals.ts';
+export type { Festival, FestivalStep, TogetherRules, YearDay } from './festivalTypes.ts';
 export { FLIGHT_ROOMS, FLIGHTS, flightOver } from './flights.ts';
 export { FLOTSAM } from './flotsam.ts';
 export { FROST } from './frost.ts';
@@ -509,6 +515,9 @@ export {
   LOOK_COLOUR_PARTS,
   LOOK_STYLE_PARTS,
   ORDINARY_WEATHERS,
+  OWN_MOVES,
+  type OwnMoveId,
+  PLAIN_BEHAVIOURS,
   RARE_WEATHERS,
   RARITY_IDS,
   SEASONS,
@@ -583,6 +592,7 @@ export const FISH: readonly FishSpecies[] = [
   ...WAYFARER_FISH,
   ...STRAY_FISH,
   ...ONCE_FISH,
+  ...FESTIVAL_FISH,
 ];
 export { GUEST_NAMES, GUESTS, type Guest, type GuestRules } from './guests.ts';
 export {

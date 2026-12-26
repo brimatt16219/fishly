@@ -1,6 +1,7 @@
 import {
   type AreaId,
   type BookRules,
+  FESTIVAL_PAGE,
   type FishSpecies,
   type FruitId,
   GREAT_PAGE,
@@ -203,7 +204,7 @@ export function bookEntry(content: Content, record: BookRecord, now: BookConditi
     if (all.length > 0) entry.outlines = [...new Set(all)];
   }
   // One that travels has no water to have odds in. Its page tells its round instead.
-  if (tier >= reveal.odds && species.area !== TRAVEL_PAGE) {
+  if (tier >= reveal.odds && species.area !== TRAVEL_PAGE && species.area !== FESTIVAL_PAGE) {
     entry.odds = secret.habitats.map((habitat) => {
       // One that bites only while the bell rings is shown as if it rang.
       const past = secret.only !== undefined;

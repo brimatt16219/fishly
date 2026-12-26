@@ -10,6 +10,7 @@ import { BOSSES } from './bosses.ts';
 import { CHARMS } from './charms.ts';
 import { CUPS } from './cups.ts';
 import { DREAMS } from './dreams.ts';
+import { FESTIVALS } from './festivals.ts';
 import { GUILDS } from './guilds.ts';
 import { HIDDEN_PLACES } from './hidden.ts';
 import { HOMES } from './homes.ts';
@@ -50,6 +51,7 @@ export function tierOf(kind: TieredKind | OtherKind, id: string): TierId | undef
     crews: CREW_RULES,
     cups: CUPS,
     dreams: DREAMS,
+    festivals: FESTIVALS,
     fish: FISH,
     guilds: GUILDS,
     hidden: HIDDEN_PLACES,

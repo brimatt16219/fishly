@@ -49,6 +49,8 @@ export interface WaysOpenBy {
   songs?: readonly SongWay[];
   /** The boss that is awake, if one is. */
   awake?: string | undefined;
+  /** The festival that is on, if one is: its dress stands in the way. */
+  festival?: string | undefined;
   /** Whether a quest has come as far as a step, for ways that open on the way through one. */
   reached?: (quest: string, step: number) => boolean;
   /** Quests finished and puzzles solved. */
@@ -64,6 +66,7 @@ export function openWays(ways: readonly Way[] | undefined, standing: WaysOpenBy)
     turtle = 'lies',
     songs = [],
     awake,
+    festival,
     quests,
     puzzles,
     reached,
@@ -74,6 +77,7 @@ export function openWays(ways: readonly Way[] | undefined, standing: WaysOpenBy)
     if (key.by === 'turtle') return turtle === 'either' || key.up === (turtle === 'up');
     if (key.by === 'song') return isLaidDry(songs, key.fills);
     if (key.by === 'awake') return key.boss === awake;
+    if (key.by === 'plain') return key.festival !== festival;
     if (key.by === 'puzzle') return puzzles.includes(key.puzzle);
     const isDone = quests.includes(key.quest);
     return isDone || (key.step !== undefined && reached?.(key.quest, key.step) === true);

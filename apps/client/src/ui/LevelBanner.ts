@@ -29,7 +29,6 @@ export class LevelBanner {
     this.level.className = 'banner-level';
     this.opened.className = 'banner-opened';
     element.append(this.heading, this.level, this.opened);
-    element.setAttribute('role', 'status');
     element.hidden = true;
   }
 
