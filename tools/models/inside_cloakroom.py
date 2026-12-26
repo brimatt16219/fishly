@@ -149,8 +149,8 @@ def cloak_mat(m, v):
 @townsperson("leonie")
 def leonie(m, v):
     """Leonie Peg: a long dark red dress with brass buttons, a tape of tickets round her neck, a glove on one hand."""
-    m.cylinder(0.34, 0.66, 9, top=0.23).at(0, 0.02, 0).paint("dyeShade")
-    m.cylinder(0.35, 0.07, 9).at(0, 0.02, 0).paint("trunk")
+    m.cylinder(0.34, 0.68, 9, top=0.23).at(0, 0, 0).paint("dyeShade")
+    m.cylinder(0.35, 0.09, 9).at(0, 0, 0).paint("trunk")
     body(m, "dyeShade", width=0.46, depth=0.28, belt="brass")
     for i in range(3):
         m.box(0.05, 0.05, 0.03).at(0, 0.8 + i * 0.13, 0.15).paint("sunGold")

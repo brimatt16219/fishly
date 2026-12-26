@@ -23,7 +23,7 @@ export const CLOAKROOM_SECRETS: Readonly<Record<string, FishSecret>> = {
     share: 1,
     prefers: { time: ['dusk', 'night'], bait: ['glow-grub'] },
     even: ['time'],
-    fight: { behaviours: ['feinter'], tempo: 0.4, stamina: 0.4 },
+    fight: { behaviours: ['feinter', 'circler'], tempo: 0.44, stamina: 0.4 },
   },
   'old-flame': {
     habitats: ['old-whispers'],
