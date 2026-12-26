@@ -100,6 +100,13 @@ export const PLACES = [
     levels: [10, 28],
     waters: { 'windfall-stream': { walk: 3 } },
   },
+  // The same stream from nine in the evening until four.
+  {
+    name: 'Windfall Orchard, gone wild',
+    area: 'midway-isles',
+    levels: [10, 28],
+    waters: { 'wild-stream': { walk: 3, open: { dawn: 0, day: 0, dusk: 0 } } },
+  },
   { name: 'Long Legs', area: 'midway-isles', levels: [12, 35], waters: { 'under-the-legs': {} } },
   {
     name: 'The Dawdler',
@@ -149,6 +156,12 @@ export const PLACES = [
     area: 'far-isles',
     levels: [92, 115],
     waters: { 'first-thaw': {}, 'black-pool': { often: 2 }, 'under-lights': { often: 4 } },
+  },
+  {
+    name: 'The Upturned Glass',
+    area: 'far-isles',
+    levels: [70, 100],
+    waters: { 'running-sand': { often: 3 }, 'neck-pool': {}, 'last-minute': { often: 2 } },
   },
   {
     name: 'Dullstone',

@@ -35,6 +35,7 @@ import { BELLOWS_QUESTS } from './places/bellowsFolk.ts';
 import { CREW_QUESTS } from './places/crews/people.ts';
 import { EMBER_QUESTS } from './places/emberQuests.ts';
 import { FAR_QUESTS } from './places/farQuests.ts';
+import { GLASS_QUESTS } from './places/glassFolk.ts';
 import { LASHINGS_QUESTS } from './places/lashingsQuests.ts';
 import { LOOKOUT_QUESTS } from './places/lookout.ts';
 import { LOWERING_QUESTS } from './places/loweringFolk.ts';
@@ -1143,6 +1144,7 @@ export const QUESTS: readonly Quest[] = [
   ...CRUST_QUESTS,
   ...WINTER_QUESTS,
   ...GEODE_QUESTS,
+  ...GLASS_QUESTS,
   ...CLOAKROOM_QUESTS,
   ...HALF_PINT_QUESTS,
   ...HALF_PINT_LOWER_QUESTS,

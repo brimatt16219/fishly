@@ -476,6 +476,8 @@ export interface ClockChange extends TowChoice, PlaceChoice {
   hearth?: number;
   /** Lays a light of this colour on the pool of Dullstone. */
   geode?: 'violet' | 'amber' | 'green';
+  /** So many points of 40 are in the player's pool on the Kiln Isle. */
+  charge?: number;
   /** So many whispers hang in the Cloakroom for the player, though no rod of theirs wore them. Nothing is saved until one is met. */
   cloaks?: number;
   /** Every seam of gems has one for the player again. */

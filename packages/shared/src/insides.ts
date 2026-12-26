@@ -51,6 +51,8 @@ export interface Done {
   wave?: boolean;
   /** Whether it is night and no moon lies in the Moon Basin (`late.ts`). */
   moonless?: boolean;
+  /** Whether the slab of the Upturned Glass is up (`placeTricks.ts`). */
+  slab?: boolean;
   /** What holds of the song of the Sunken Choir (`choir.ts`). */
   songs?: readonly SongWay[];
   /** The great bosses they have stood through a fight with, won or lost, by id. */
@@ -79,6 +81,7 @@ export function hasDone(
     song,
     fought,
     moonless,
+    slab,
   }: Opens,
   done: Done,
 ): boolean {
@@ -91,6 +94,7 @@ export function hasDone(
   if (dreams && !done.dreams) return false;
   if (wave && !done.wave) return false;
   if (moonless && !done.moonless) return false;
+  if (slab && !done.slab) return false;
   if (song && !done.songs?.includes(song)) return false;
   if (fought && !done.fought?.includes(fought)) return false;
   if (rains?.some((rain) => !done.rains?.includes(rain))) return false;

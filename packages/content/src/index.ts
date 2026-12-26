@@ -66,6 +66,7 @@ import { TOADSTOOLS_FISH } from './fish/toadstools.ts';
 import { UNDERSOLD_FISH } from './fish/undersold.ts';
 import { UNLANDED_FISH } from './fish/unlanded.ts';
 import { UNPAID_BILL_FISH } from './fish/unpaidBill.ts';
+import { UPTURNED_GLASS_FISH, WILD_STREAM_FISH } from './fish/upturnedGlass.ts';
 import { WAYFARER_FISH } from './fish/wayfarers.ts';
 import { WEIGHHOUSE_FISH } from './fish/weighhouse.ts';
 import { WHISTLING_ARCHES_FISH } from './fish/whistlingArches.ts';
@@ -336,6 +337,14 @@ export {
   type TrayThing,
   type TrayWay,
 } from './placeTests.ts';
+export {
+  type ChargeRules,
+  PLACE_TRICKS,
+  type PlaceTrickRules,
+  type SandRules,
+  type SlabRules,
+  type WildRules,
+} from './placeTricks.ts';
 export { CASES } from './plates.ts';
 export {
   type BeastMood,
@@ -635,6 +644,8 @@ export const FISH: readonly FishSpecies[] = [
   ...TOADSTOOLS_FISH,
   ...RESTS_FISH,
   ...DULLSTONE_FISH,
+  ...UPTURNED_GLASS_FISH,
+  ...WILD_STREAM_FISH,
   ...CLOAKROOM_FISH,
   ...TIDY_FLAT_FISH,
   ...LATE_FISH,
