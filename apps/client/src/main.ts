@@ -853,6 +853,8 @@ async function start(): Promise<void> {
   const rodSparks = new GearSparks(sparks);
   const bobberSparks = new GearSparks(sparks);
   let rodEffect: GearEffect | undefined;
+  /** The bobber on the line, as the room last said. */
+  let tiedOn: string | undefined;
   let bobberEffect: GearEffect | undefined;
   /** The light round special fish held up, and the player's own fish while they hold it. */
   const auras = new WorldAuras();
@@ -2188,7 +2190,8 @@ async function start(): Promise<void> {
       chartPanel.ownChanged();
       bagPanel.refresh();
       const { rodId } = loop;
-      if (rodId) character.setRod(rodId, tackle.isGilded(rodId));
+      if (rodId) character.setRod(rodId, tackle.isGilded(rodId), tackle.view.head);
+      if (rodId) hud.dress.wear(tackle.barFor(rodId));
     },
     read: () => readStored(BELL_STORE),
     write: (bell) => writeStored(BELL_STORE, bell),
@@ -5295,6 +5298,9 @@ async function start(): Promise<void> {
     const left = bag.baits.find((entry) => entry.id === bag.bait)?.count ?? 0;
     topBar.bait(BAITS.find((entry) => entry.id === bag.bait)?.name ?? '', left);
     line.setBobber(bag.bobber, ownCrest);
+    // Another one says its word as it is tied on.
+    if (tiedOn && tiedOn !== bag.bobber) sound.play('bobberLands', { of: bag.bobber });
+    tiedOn = bag.bobber;
     bobberEffect = BOBBERS.find((bobber) => bobber.id === bag.bobber)?.effect;
   };
   /** The catch card's last line: how full the bag is now the fish is in it. */
@@ -7283,6 +7289,7 @@ async function start(): Promise<void> {
         biteAt = seconds;
         sound.play('bite', { size: tell.splash });
         if (hasDuck()) sound.play('squeak');
+        sound.play('bobberBites', { of: bagPanel.view?.bobber ?? '' });
         const note = toldNote(rarity);
         if (rarity && note !== undefined) {
           sound.play('biteTold', { note });
@@ -7376,8 +7383,8 @@ async function start(): Promise<void> {
           const rod = RODS.find((entry) => entry.id === rodId);
           rodName = rod?.name ?? rodId;
           showRodSparks();
-          character.setRod(rodId, tackle.isGilded(rodId));
-          hud.dress.wear(rodId);
+          character.setRod(rodId, tackle.isGilded(rodId), tackle.view.head);
+          hud.dress.wear(tackle.barFor(rodId));
         }
         topBar.rod(rodName, loop.rodId);
         bagPanel.refresh();
@@ -7586,6 +7593,7 @@ async function start(): Promise<void> {
     if (!line.isFlown) {
       sound.play(isLava(x, z) ? 'sizzle' : 'plunk');
       if (hasDuck()) sound.play('squeak');
+      sound.play('bobberLands', { of: bagPanel.view?.bobber ?? '' });
       if (!pint?.lands) {
         ripple(x, z);
         splashes.burst(x, z, 7);

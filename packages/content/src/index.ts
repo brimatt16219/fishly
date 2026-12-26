@@ -197,6 +197,7 @@ export {
   type Part,
   type Recipe,
   type Relic,
+  type RodHead,
   type RodKept,
   type StockRules,
   type TrapKind,
@@ -261,6 +262,7 @@ export { LEVEL_LINES, levelLine } from './levelLines.ts';
 export { LEVELS } from './levels.ts';
 export { LOOKS } from './looks.ts';
 export { ROD_GLOWS, TRAILS, type Trail, WAKES } from './lookTrails.ts';
+export { CUTTING_ROD, LOVED_BAITS, LOVED_QUESTS } from './lovedFish.ts';
 export { QUARRY, type QuarryLedge, type QuarryRules } from './lowering.ts';
 export { DYES, type Dye } from './maps/dyes.ts';
 export { BLOCKING, ISLAND_PATHS, LANTERNQUAY_MAP, SEA_MAP } from './maps/lanternquay.ts';

@@ -164,927 +164,6 @@
  },
  "models": [
   {
-   "name": "barrel",
-   "group": "props",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "barrel__0",
-     "triangles": 144,
-     "min": [
-      -0.416,
-      0.0,
-      -0.416
-     ],
-     "max": [
-      0.416,
-      1.02,
-      0.416
-     ],
-     "lights": [],
-     "feet": [
-      -0.416,
-      -0.416,
-      0.416,
-      0.416
-     ]
-    }
-   ]
-  },
-  {
-   "name": "crate",
-   "group": "props",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "crate__0",
-     "triangles": 84,
-     "min": [
-      -0.45,
-      0.0,
-      -0.45
-     ],
-     "max": [
-      0.45,
-      0.92,
-      0.45
-     ],
-     "lights": [],
-     "feet": [
-      -0.45,
-      -0.45,
-      0.45,
-      0.45
-     ]
-    },
-    {
-     "node": "crate__1",
-     "triangles": 84,
-     "min": [
-      -0.35,
-      0.0,
-      -0.35
-     ],
-     "max": [
-      0.35,
-      0.72,
-      0.35
-     ],
-     "lights": [],
-     "feet": [
-      -0.35,
-      -0.35,
-      0.35,
-      0.35
-     ]
-    }
-   ]
-  },
-  {
-   "name": "fish-crate",
-   "group": "props",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "fish-crate__0",
-     "triangles": 152,
-     "min": [
-      -0.475,
-      0.0,
-      -0.325
-     ],
-     "max": [
-      0.475,
-      0.41,
-      0.325
-     ],
-     "lights": [],
-     "feet": [
-      -0.475,
-      -0.325,
-      0.475,
-      0.325
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bucket",
-   "group": "props",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bucket__0",
-     "triangles": 120,
-     "min": [
-      -0.205,
-      0.0,
-      -0.185
-     ],
-     "max": [
-      0.205,
-      0.47,
-      0.185
-     ],
-     "lights": [],
-     "feet": [
-      -0.205,
-      -0.185,
-      0.205,
-      0.185
-     ]
-    }
-   ]
-  },
-  {
-   "name": "lantern-post",
-   "group": "props",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "lantern-post__0",
-     "triangles": 70,
-     "min": [
-      -0.24,
-      0.0,
-      -0.24
-     ],
-     "max": [
-      0.24,
-      3.13,
-      0.24
-     ],
-     "lights": [
-      [
-       0.0,
-       2.7,
-       -0.0
-      ]
-     ],
-     "feet": [
-      -0.139,
-      -0.16,
-      0.139,
-      0.16
-     ]
-    }
-   ]
-  },
-  {
-   "name": "lantern-line",
-   "group": "props",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "lantern-line__0",
-     "triangles": 252,
-     "min": [
-      -2.121,
-      0.0,
-      -0.14
-     ],
-     "max": [
-      2.121,
-      2.9,
-      0.14
-     ],
-     "lights": [
-      [
-       0.0,
-       2.1,
-       -0.0
-      ]
-     ],
-     "feet": [
-      -2.121,
-      -0.14,
-      2.121,
-      0.14
-     ]
-    }
-   ]
-  },
-  {
-   "name": "crab-trap",
-   "group": "props",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "crab-trap__0",
-     "triangles": 84,
-     "min": [
-      -0.43,
-      0.0,
-      -0.305
-     ],
-     "max": [
-      0.43,
-      0.47,
-      0.305
-     ],
-     "lights": [],
-     "feet": [
-      -0.43,
-      -0.305,
-      0.43,
-      0.305
-     ]
-    },
-    {
-     "node": "crab-trap__1",
-     "triangles": 188,
-     "min": [
-      -0.517,
-      0.0,
-      -0.454
-     ],
-     "max": [
-      0.517,
-      1.01,
-      0.454
-     ],
-     "lights": [],
-     "feet": [
-      -0.517,
-      -0.454,
-      0.517,
-      0.454
-     ]
-    }
-   ]
-  },
-  {
-   "name": "stone-steps",
-   "group": "props",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "stone-steps__0",
-     "triangles": 72,
-     "min": [
-      -1.05,
-      0.0,
-      -1.44
-     ],
-     "max": [
-      1.05,
-      0.82,
-      -0.0
-     ],
-     "lights": [],
-     "feet": [
-      -1.05,
-      -1.44,
-      1.05,
-      -0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "flagstone",
-   "group": "props",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "flagstone__0",
-     "triangles": 20,
-     "min": [
-      -0.479,
-      0.0,
-      -0.536
-     ],
-     "max": [
-      0.479,
-      0.05,
-      0.536
-     ],
-     "lights": [],
-     "feet": [
-      -0.479,
-      -0.536,
-      0.479,
-      0.536
-     ]
-    },
-    {
-     "node": "flagstone__1",
-     "triangles": 40,
-     "min": [
-      -0.816,
-      0.0,
-      -0.87
-     ],
-     "max": [
-      0.504,
-      0.05,
-      0.876
-     ],
-     "lights": [],
-     "feet": [
-      -0.816,
-      -0.87,
-      0.504,
-      0.876
-     ]
-    },
-    {
-     "node": "flagstone__2",
-     "triangles": 56,
-     "min": [
-      -0.462,
-      0.0,
-      -0.668
-     ],
-     "max": [
-      0.684,
-      0.05,
-      0.518
-     ],
-     "lights": [],
-     "feet": [
-      -0.462,
-      -0.668,
-      0.684,
-      0.518
-     ]
-    }
-   ]
-  },
-  {
-   "name": "gull",
-   "group": "props",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "gull__0",
-     "triangles": 88,
-     "min": [
-      -0.14,
-      0.0,
-      -0.34
-     ],
-     "max": [
-      0.14,
-      0.33,
-      0.31
-     ],
-     "lights": [],
-     "feet": [
-      -0.14,
-      -0.34,
-      0.14,
-      0.31
-     ]
-    }
-   ]
-  },
-  {
-   "name": "signpost",
-   "group": "props",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "signpost__0",
-     "triangles": 56,
-     "min": [
-      -0.5,
-      0.0,
-      -0.07
-     ],
-     "max": [
-      0.5,
-      1.55,
-      0.12
-     ],
-     "lights": [],
-     "feet": [
-      -0.5,
-      -0.07,
-      0.5,
-      0.12
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bench",
-   "group": "props",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bench__0",
-     "triangles": 72,
-     "min": [
-      -0.75,
-      0.0,
-      -0.235
-     ],
-     "max": [
-      0.75,
-      0.98,
-      0.225
-     ],
-     "lights": [],
-     "feet": [
-      -0.75,
-      -0.235,
-      0.75,
-      0.225
-     ]
-    }
-   ]
-  },
-  {
-   "name": "fence",
-   "group": "props",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "fence__0",
-     "triangles": 64,
-     "min": [
-      -1.069,
-      0.0,
-      -0.08
-     ],
-     "max": [
-      1.069,
-      1.05,
-      0.08
-     ],
-     "lights": [],
-     "feet": [
-      -1.069,
-      -0.08,
-      1.069,
-      0.08
-     ]
-    }
-   ]
-  },
-  {
-   "name": "net-rack",
-   "group": "props",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "net-rack__0",
-     "triangles": 192,
-     "min": [
-      -1.1,
-      -0.012,
-      -0.466
-     ],
-     "max": [
-      1.1,
-      1.71,
-      0.466
-     ],
-     "lights": [],
-     "feet": [
-      -1.0,
-      -0.466,
-      0.99,
-      0.466
-     ]
-    }
-   ]
-  },
-  {
-   "name": "anchor",
-   "group": "props",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "anchor__0",
-     "triangles": 88,
-     "min": [
-      -0.564,
-      -0.003,
-      -0.242
-     ],
-     "max": [
-      0.564,
-      1.405,
-      0.232
-     ],
-     "lights": [],
-     "feet": [
-      -0.564,
-      -0.242,
-      0.564,
-      0.232
-     ]
-    }
-   ]
-  },
-  {
-   "name": "rope-coil",
-   "group": "props",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "rope-coil__0",
-     "triangles": 124,
-     "min": [
-      -0.314,
-      0.0,
-      -0.314
-     ],
-     "max": [
-      0.425,
-      0.29,
-      0.351
-     ],
-     "lights": [],
-     "feet": [
-      -0.314,
-      -0.314,
-      0.425,
-      0.351
-     ]
-    }
-   ]
-  },
-  {
-   "name": "fish-stall",
-   "group": "props",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "fish-stall__0",
-     "triangles": 248,
-     "min": [
-      -1.25,
-      0.0,
-      -0.749
-     ],
-     "max": [
-      1.25,
-      2.44,
-      0.961
-     ],
-     "lights": [],
-     "feet": [
-      -1.25,
-      -0.62,
-      1.25,
-      0.82
-     ]
-    }
-   ]
-  },
-  {
-   "name": "buoy",
-   "group": "props",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "buoy__0",
-     "triangles": 110,
-     "min": [
-      -0.352,
-      -0.496,
-      -0.337
-     ],
-     "max": [
-      0.338,
-      1.25,
-      0.358
-     ],
-     "lights": [],
-     "feet": [
-      -0.352,
-      -0.337,
-      0.338,
-      0.358
-     ]
-    }
-   ]
-  },
-  {
-   "name": "wardrobe",
-   "group": "props",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "wardrobe__0",
-     "triangles": 212,
-     "min": [
-      -0.61,
-      0.0,
-      -0.35
-     ],
-     "max": [
-      0.692,
-      2.14,
-      0.35
-     ],
-     "lights": [],
-     "feet": [
-      -0.55,
-      -0.3,
-      0.692,
-      0.35
-     ]
-    }
-   ]
-  },
-  {
-   "name": "market-stall",
-   "group": "props",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "market-stall__0",
-     "triangles": 236,
-     "min": [
-      -1.12,
-      0.0,
-      -0.733
-     ],
-     "max": [
-      1.12,
-      2.265,
-      0.843
-     ],
-     "lights": [],
-     "feet": [
-      -1.1,
-      -0.66,
-      1.1,
-      0.7
-     ]
-    },
-    {
-     "node": "market-stall__1",
-     "triangles": 236,
-     "min": [
-      -1.12,
-      0.0,
-      -0.733
-     ],
-     "max": [
-      1.12,
-      2.265,
-      0.843
-     ],
-     "lights": [],
-     "feet": [
-      -1.1,
-      -0.66,
-      1.1,
-      0.7
-     ]
-    }
-   ]
-  },
-  {
-   "name": "cobbles",
-   "group": "props",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "cobbles__0",
-     "triangles": 156,
-     "min": [
-      -1.5,
-      0.0,
-      -1.5
-     ],
-     "max": [
-      1.5,
-      0.08,
-      1.5
-     ],
-     "lights": [],
-     "feet": [
-      -1.5,
-      -1.5,
-      1.5,
-      1.5
-     ]
-    },
-    {
-     "node": "cobbles__1",
-     "triangles": 192,
-     "min": [
-      -1.5,
-      0.0,
-      -1.5
-     ],
-     "max": [
-      1.5,
-      0.08,
-      1.5
-     ],
-     "lights": [],
-     "feet": [
-      -1.5,
-      -1.5,
-      1.5,
-      1.5
-     ]
-    },
-    {
-     "node": "cobbles__2",
-     "triangles": 156,
-     "min": [
-      -1.5,
-      0.0,
-      -1.5
-     ],
-     "max": [
-      1.5,
-      0.08,
-      1.5
-     ],
-     "lights": [],
-     "feet": [
-      -1.5,
-      -1.5,
-      1.5,
-      1.5
-     ]
-    }
-   ]
-  },
-  {
-   "name": "cliff-stairs",
-   "group": "props",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "cliff-stairs__0",
-     "triangles": 120,
-     "min": [
-      -1.19,
-      0.0,
-      -2.88
-     ],
-     "max": [
-      1.19,
-      1.54,
-      -0.0
-     ],
-     "lights": [],
-     "feet": [
-      -1.19,
-      -2.88,
-      1.19,
-      -0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "footbridge",
-   "group": "props",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "footbridge__0",
-     "triangles": 240,
-     "min": [
-      -0.92,
-      -1.0,
-      -4.5
-     ],
-     "max": [
-      0.92,
-      1.57,
-      4.5
-     ],
-     "lights": [],
-     "feet": [
-      -0.92,
-      -4.5,
-      0.92,
-      4.5
-     ]
-    }
-   ]
-  },
-  {
-   "name": "washing-line",
-   "group": "props",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "washing-line__0",
-     "triangles": 92,
-     "min": [
-      -1.55,
-      0.0,
-      -0.048
-     ],
-     "max": [
-      1.54,
-      1.9,
-      0.048
-     ],
-     "lights": [],
-     "feet": [
-      -1.55,
-      -0.048,
-      1.54,
-      0.048
-     ]
-    }
-   ]
-  },
-  {
-   "name": "stone-wall",
-   "group": "props",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "stone-wall__0",
-     "triangles": 72,
-     "min": [
-      -1.51,
-      0.0,
-      -0.25
-     ],
-     "max": [
-      1.51,
-      0.69,
-      0.25
-     ],
-     "lights": [],
-     "feet": [
-      -1.51,
-      -0.25,
-      1.51,
-      0.25
-     ]
-    }
-   ]
-  },
-  {
-   "name": "notice-board",
-   "group": "props",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "notice-board__0",
-     "triangles": 168,
-     "min": [
-      -1.125,
-      0.0,
-      -1.25
-     ],
-     "max": [
-      1.125,
-      2.8,
-      1.25
-     ],
-     "lights": [],
-     "feet": [
-      -1.125,
-      -0.08,
-      1.125,
-      0.105
-     ]
-    }
-   ]
-  },
-  {
-   "name": "workbench",
-   "group": "props",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "workbench__0",
-     "triangles": 358,
-     "min": [
-      -1.053,
-      -0.007,
-      -0.46
-     ],
-     "max": [
-      0.93,
-      1.62,
-      0.581
-     ],
-     "lights": [
-      [
-       0.58,
-       1.35,
-       -0.34
-      ]
-     ],
-     "feet": [
-      -1.053,
-      -0.46,
-      0.93,
-      0.581
-     ]
-    }
-   ]
-  },
-  {
    "name": "post-box",
    "group": "post",
    "sits": "ground",
@@ -4192,160 +3271,6 @@
       -21.911,
       49.312,
       31.909
-     ]
-    }
-   ]
-  },
-  {
-   "name": "landing-bell",
-   "group": "props",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "landing-bell__0",
-     "triangles": 216,
-     "min": [
-      -0.85,
-      0.0,
-      -0.693
-     ],
-     "max": [
-      0.85,
-      2.51,
-      0.693
-     ],
-     "lights": [],
-     "feet": [
-      -0.693,
-      -0.693,
-      0.693,
-      0.693
-     ]
-    }
-   ]
-  },
-  {
-   "name": "driftwood",
-   "group": "props",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "driftwood__0",
-     "triangles": 112,
-     "min": [
-      -1.503,
-      -0.008,
-      -0.649
-     ],
-     "max": [
-      1.94,
-      0.835,
-      0.728
-     ],
-     "lights": [],
-     "feet": [
-      -1.503,
-      -0.649,
-      1.94,
-      0.728
-     ]
-    },
-    {
-     "node": "driftwood__1",
-     "triangles": 52,
-     "min": [
-      -1.003,
-      -0.008,
-      -0.649
-     ],
-     "max": [
-      1.007,
-      0.835,
-      0.728
-     ],
-     "lights": [],
-     "feet": [
-      -1.003,
-      -0.649,
-      1.007,
-      0.728
-     ]
-    }
-   ]
-  },
-  {
-   "name": "shells",
-   "group": "props",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "shells__0",
-     "triangles": 90,
-     "min": [
-      -0.663,
-      -0.03,
-      -0.489
-     ],
-     "max": [
-      0.673,
-      0.162,
-      0.737
-     ],
-     "lights": [],
-     "feet": [
-      -0.663,
-      -0.489,
-      0.673,
-      0.737
-     ]
-    },
-    {
-     "node": "shells__1",
-     "triangles": 90,
-     "min": [
-      -0.537,
-      -0.03,
-      -0.709
-     ],
-     "max": [
-      0.546,
-      0.174,
-      0.618
-     ],
-     "lights": [],
-     "feet": [
-      -0.537,
-      -0.709,
-      0.546,
-      0.618
-     ]
-    }
-   ]
-  },
-  {
-   "name": "wreck-mast",
-   "group": "props",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "wreck-mast__0",
-     "triangles": 116,
-     "min": [
-      -3.3,
-      -0.03,
-      -1.507
-     ],
-     "max": [
-      3.306,
-      0.894,
-      1.755
-     ],
-     "lights": [],
-     "feet": [
-      -3.3,
-      -1.507,
-      3.306,
-      1.755
      ]
     }
    ]
@@ -20722,566 +19647,6 @@
    ]
   },
   {
-   "name": "driftwood-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "driftwood-rod__0",
-     "triangles": 168,
-     "min": [
-      -0.078,
-      -0.162,
-      -0.262
-     ],
-     "max": [
-      0.078,
-      0.298,
-      1.903
-     ],
-     "lights": [],
-     "feet": [
-      -0.078,
-      -0.262,
-      0.078,
-      1.903
-     ]
-    }
-   ]
-  },
-  {
-   "name": "quayside-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "quayside-rod__0",
-     "triangles": 280,
-     "min": [
-      -0.085,
-      -0.227,
-      -0.305
-     ],
-     "max": [
-      0.085,
-      0.065,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.085,
-      -0.305,
-      0.085,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "lamplighter-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "lamplighter-rod__0",
-     "triangles": 246,
-     "min": [
-      -0.13,
-      -0.44,
-      -0.315
-     ],
-     "max": [
-      0.13,
-      0.241,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.13,
-      -0.315,
-      0.13,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "buttress-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "buttress-rod__0",
-     "triangles": 296,
-     "min": [
-      -0.09,
-      -0.46,
-      -0.33
-     ],
-     "max": [
-      0.09,
-      0.075,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.09,
-      -0.33,
-      0.09,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "stairwright-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "stairwright-rod__0",
-     "triangles": 292,
-     "min": [
-      -0.085,
-      -0.236,
-      -0.315
-     ],
-     "max": [
-      0.085,
-      0.47,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.085,
-      -0.315,
-      0.085,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "wishribbon-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "wishribbon-rod__0",
-     "triangles": 426,
-     "min": [
-      -0.085,
-      -0.44,
-      -0.28
-     ],
-     "max": [
-      0.085,
-      0.34,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.085,
-      -0.28,
-      0.085,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "spillway-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "spillway-rod__0",
-     "triangles": 312,
-     "min": [
-      -0.085,
-      -0.258,
-      -0.28
-     ],
-     "max": [
-      0.085,
-      0.432,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.085,
-      -0.28,
-      0.085,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "reefheart-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "reefheart-rod__0",
-     "triangles": 468,
-     "min": [
-      -0.115,
-      -0.43,
-      -0.28
-     ],
-     "max": [
-      0.113,
-      0.45,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.115,
-      -0.28,
-      0.113,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bogoak-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "bogoak-rod__0",
-     "triangles": 356,
-     "min": [
-      -0.161,
-      -0.404,
-      -0.423
-     ],
-     "max": [
-      0.205,
-      0.378,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.161,
-      -0.423,
-      0.205,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "ferrypole-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "ferrypole-rod__0",
-     "triangles": 334,
-     "min": [
-      -0.13,
-      -0.411,
-      -0.32
-     ],
-     "max": [
-      0.13,
-      0.46,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.13,
-      -0.32,
-      0.13,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "strayfire-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "strayfire-rod__0",
-     "triangles": 334,
-     "min": [
-      -0.227,
-      -0.304,
-      -0.31
-     ],
-     "max": [
-      0.227,
-      0.304,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.227,
-      -0.31,
-      0.227,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "reedwhistle-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "reedwhistle-rod__0",
-     "triangles": 420,
-     "min": [
-      -0.108,
-      -0.392,
-      -0.34
-     ],
-     "max": [
-      0.108,
-      0.438,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.108,
-      -0.34,
-      0.108,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "moonrake-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "moonrake-rod__0",
-     "triangles": 380,
-     "min": [
-      -0.085,
-      -0.468,
-      -0.402
-     ],
-     "max": [
-      0.085,
-      0.468,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.085,
-      -0.402,
-      0.085,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "tenth-lamp-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "tenth-lamp-rod__0",
-     "triangles": 342,
-     "min": [
-      -0.121,
-      -0.35,
-      -0.28
-     ],
-     "max": [
-      0.121,
-      0.49,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.121,
-      -0.28,
-      0.121,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bollard-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "bollard-rod__0",
-     "triangles": 432,
-     "min": [
-      -0.22,
-      -0.464,
-      -0.325
-     ],
-     "max": [
-      0.198,
-      0.214,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.22,
-      -0.325,
-      0.198,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "mosaic-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "mosaic-rod__0",
-     "triangles": 552,
-     "min": [
-      -0.09,
-      -0.24,
-      -0.32
-     ],
-     "max": [
-      0.085,
-      0.24,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.09,
-      -0.32,
-      0.085,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "gullwake-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "gullwake-rod__0",
-     "triangles": 388,
-     "min": [
-      -0.307,
-      -0.227,
-      -0.31
-     ],
-     "max": [
-      0.307,
-      0.45,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.307,
-      -0.31,
-      0.307,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "fourwater-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "fourwater-rod__0",
-     "triangles": 352,
-     "min": [
-      -0.122,
-      -0.34,
-      -0.315
-     ],
-     "max": [
-      0.144,
-      0.46,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.122,
-      -0.315,
-      0.144,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "ithmere-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "ithmere-rod__0",
-     "triangles": 380,
-     "min": [
-      -0.098,
-      -0.46,
-      -0.42
-     ],
-     "max": [
-      0.098,
-      0.44,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.098,
-      -0.42,
-      0.098,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "all-thumbs-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "all-thumbs-rod__0",
-     "triangles": 440,
-     "min": [
-      -0.115,
-      -0.426,
-      -0.315
-     ],
-     "max": [
-      0.115,
-      0.461,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.115,
-      -0.315,
-      0.115,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
    "name": "trap-wicker-pot",
    "group": "traps",
    "sits": "ground",
@@ -25672,40 +24037,6 @@
    ]
   },
   {
-   "name": "fallen-star",
-   "group": "props",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "fallen-star__0",
-     "triangles": 456,
-     "min": [
-      -1.197,
-      0.0,
-      -1.234
-     ],
-     "max": [
-      1.295,
-      1.857,
-      1.191
-     ],
-     "lights": [
-      [
-       0.0,
-       0.9,
-       0.2
-      ]
-     ],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
    "name": "decor-star-under-glass",
    "group": "aquarium",
    "sits": "ground",
@@ -25735,146 +24066,6 @@
       -0.3,
       0.285,
       0.3
-     ]
-    }
-   ]
-  },
-  {
-   "name": "washed-find",
-   "group": "props",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "washed-find__0",
-     "triangles": 152,
-     "min": [
-      -0.441,
-      0.0,
-      -0.08
-     ],
-     "max": [
-      0.441,
-      0.54,
-      0.09
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    },
-    {
-     "node": "washed-find__1",
-     "triangles": 84,
-     "min": [
-      -0.416,
-      0.0,
-      -0.214
-     ],
-     "max": [
-      0.488,
-      0.36,
-      0.344
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    },
-    {
-     "node": "washed-find__2",
-     "triangles": 196,
-     "min": [
-      -0.21,
-      -0.008,
-      -0.29
-     ],
-     "max": [
-      0.591,
-      0.721,
-      0.391
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    },
-    {
-     "node": "washed-find__3",
-     "triangles": 80,
-     "min": [
-      -0.162,
-      0.0,
-      -0.222
-     ],
-     "max": [
-      0.162,
-      0.57,
-      0.41
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    },
-    {
-     "node": "washed-find__4",
-     "triangles": 116,
-     "min": [
-      -0.355,
-      0.0,
-      -0.35
-     ],
-     "max": [
-      0.334,
-      0.4,
-      0.35
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "heaviest-board",
-   "group": "props",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "heaviest-board__0",
-     "triangles": 248,
-     "min": [
-      -0.95,
-      0.0,
-      -0.08
-     ],
-     "max": [
-      0.95,
-      2.7,
-      0.15
-     ],
-     "lights": [],
-     "feet": [
-      -0.95,
-      -0.2,
-      0.95,
-      0.2
      ]
     }
    ]
@@ -27369,34 +25560,6 @@
       -0.01,
       0.4,
       0.05
-     ]
-    }
-   ]
-  },
-  {
-   "name": "manyhands-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "manyhands-rod__0",
-     "triangles": 460,
-     "min": [
-      -0.186,
-      -0.36,
-      -0.28
-     ],
-     "max": [
-      0.186,
-      0.476,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.186,
-      -0.28,
-      0.186,
-      1.9
      ]
     }
    ]
@@ -34061,34 +32224,6 @@
    ]
   },
   {
-   "name": "derrick-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "derrick-rod__0",
-     "triangles": 352,
-     "min": [
-      -0.24,
-      -0.465,
-      -0.3
-     ],
-     "max": [
-      0.12,
-      0.46,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.24,
-      -0.3,
-      0.12,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
    "name": "townsfolk-eudora",
    "group": "townsfolk",
    "sits": "ground",
@@ -34174,34 +32309,6 @@
       -0.177,
       0.169,
       0.225
-     ]
-    }
-   ]
-  },
-  {
-   "name": "mothwing-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "mothwing-rod__0",
-     "triangles": 440,
-     "min": [
-      -0.145,
-      -0.473,
-      -0.31
-     ],
-     "max": [
-      0.145,
-      0.473,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.145,
-      -0.31,
-      0.145,
-      1.9
      ]
     }
    ]
@@ -37090,34 +35197,6 @@
    ]
   },
   {
-   "name": "dawdler-tracks",
-   "group": "props",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "dawdler-tracks__0",
-     "triangles": 496,
-     "min": [
-      -2.18,
-      0.0,
-      -3.28
-     ],
-     "max": [
-      2.33,
-      0.085,
-      3.28
-     ],
-     "lights": [],
-     "feet": [
-      -2.18,
-      -3.28,
-      2.33,
-      3.28
-     ]
-    }
-   ]
-  },
-  {
    "name": "bobber-little-dawdler",
    "group": "bobbers",
    "sits": "water",
@@ -37141,34 +35220,6 @@
       -0.236,
       0.242,
       0.308
-     ]
-    }
-   ]
-  },
-  {
-   "name": "slowcoach-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "slowcoach-rod__0",
-     "triangles": 432,
-     "min": [
-      -0.12,
-      -0.26,
-      -0.325
-     ],
-     "max": [
-      0.125,
-      0.484,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.12,
-      -0.325,
-      0.125,
-      1.9
      ]
     }
    ]
@@ -37530,34 +35581,6 @@
       -0.296,
       0.18,
       0.2
-     ]
-    }
-   ]
-  },
-  {
-   "name": "windpipe-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "windpipe-rod__0",
-     "triangles": 396,
-     "min": [
-      -0.085,
-      -0.46,
-      -0.31
-     ],
-     "max": [
-      0.085,
-      0.38,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.085,
-      -0.31,
-      0.085,
-      1.9
      ]
     }
    ]
@@ -39288,34 +37311,6 @@
    ]
   },
   {
-   "name": "pothook-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "pothook-rod__0",
-     "triangles": 396,
-     "min": [
-      -0.166,
-      -0.44,
-      -0.462
-     ],
-     "max": [
-      0.166,
-      0.351,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.166,
-      -0.462,
-      0.166,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
    "name": "isle-stopclock",
    "group": "islet-stopclock",
    "sits": "water",
@@ -39737,34 +37732,6 @@
       -0.236,
       0.23,
       0.405
-     ]
-    }
-   ]
-  },
-  {
-   "name": "pendulum-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "pendulum-rod__0",
-     "triangles": 408,
-     "min": [
-      -0.085,
-      -0.3,
-      -0.31
-     ],
-     "max": [
-      0.085,
-      0.3,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.085,
-      -0.31,
-      0.085,
-      1.9
      ]
     }
    ]
@@ -42799,34 +40766,6 @@
    ]
   },
   {
-   "name": "contrary-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "contrary-rod__0",
-     "triangles": 468,
-     "min": [
-      -0.2,
-      -0.311,
-      -0.32
-     ],
-     "max": [
-      0.186,
-      0.45,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.2,
-      -0.32,
-      0.186,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
    "name": "bobber-shaken-globe",
    "group": "bobbers",
    "sits": "water",
@@ -44896,146 +42835,6 @@
       -0.25,
       0.272,
       0.268
-     ]
-    }
-   ]
-  },
-  {
-   "name": "toothpick-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "toothpick-rod__0",
-     "triangles": 336,
-     "min": [
-      -0.242,
-      -0.27,
-      -0.5
-     ],
-     "max": [
-      0.242,
-      0.456,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.242,
-      -0.5,
-      0.242,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "quickmatch-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "quickmatch-rod__0",
-     "triangles": 472,
-     "min": [
-      -0.14,
-      -0.44,
-      -0.33
-     ],
-     "max": [
-      0.14,
-      0.478,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.14,
-      -0.33,
-      0.14,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "longstraw-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "longstraw-rod__0",
-     "triangles": 444,
-     "min": [
-      -0.117,
-      -0.42,
-      -0.28
-     ],
-     "max": [
-      0.117,
-      0.42,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.117,
-      -0.28,
-      0.117,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "cradlerail-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "cradlerail-rod__0",
-     "triangles": 476,
-     "min": [
-      -0.113,
-      -0.465,
-      -0.32
-     ],
-     "max": [
-      0.113,
-      0.407,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.113,
-      -0.32,
-      0.113,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "hundredheat-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "hundredheat-rod__0",
-     "triangles": 384,
-     "min": [
-      -0.085,
-      -0.47,
-      -0.417
-     ],
-     "max": [
-      0.085,
-      0.47,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.085,
-      -0.417,
-      0.085,
-      1.9
      ]
     }
    ]
@@ -53707,40 +51506,6 @@
    ]
   },
   {
-   "name": "rods-door",
-   "group": "props",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "rods-door__0",
-     "triangles": 520,
-     "min": [
-      -1.684,
-      0.0,
-      -1.12
-     ],
-     "max": [
-      1.684,
-      2.16,
-      1.482
-     ],
-     "lights": [
-      [
-       -0.95,
-       0.6,
-       1.15
-      ]
-     ],
-     "feet": [
-      -1.684,
-      -1.12,
-      1.684,
-      1.482
-     ]
-    }
-   ]
-  },
-  {
    "name": "cave-mat",
    "group": "inside-first-rods",
    "sits": "ground",
@@ -56826,146 +54591,6 @@
       0.0,
       0.0,
       0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "long-thaw-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "long-thaw-rod__0",
-     "triangles": 450,
-     "min": [
-      -0.134,
-      -0.48,
-      -0.36
-     ],
-     "max": [
-      0.134,
-      0.36,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.134,
-      -0.36,
-      0.134,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "latelight-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "latelight-rod__0",
-     "triangles": 362,
-     "min": [
-      -0.15,
-      -0.227,
-      -0.31
-     ],
-     "max": [
-      0.15,
-      0.495,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.15,
-      -0.31,
-      0.15,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "eighth-cup-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "eighth-cup-rod__0",
-     "triangles": 452,
-     "min": [
-      -0.243,
-      -0.274,
-      -0.31
-     ],
-     "max": [
-      0.243,
-      0.34,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.243,
-      -0.31,
-      0.243,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "borrowed-reed-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "borrowed-reed-rod__0",
-     "triangles": 340,
-     "min": [
-      -0.12,
-      -0.37,
-      -0.467
-     ],
-     "max": [
-      0.108,
-      0.44,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.12,
-      -0.467,
-      0.108,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "snooze-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "snooze-rod__0",
-     "triangles": 424,
-     "min": [
-      -0.12,
-      -0.343,
-      -0.315
-     ],
-     "max": [
-      0.12,
-      0.47,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.12,
-      -0.315,
-      0.12,
-      1.9
      ]
     }
    ]
@@ -60744,291 +58369,6 @@
    ]
   },
   {
-   "name": "old-lamp",
-   "group": "props",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "old-lamp__0",
-     "triangles": 232,
-     "min": [
-      -0.28,
-      0.0,
-      -0.3
-     ],
-     "max": [
-      0.28,
-      3.16,
-      0.3
-     ],
-     "lights": [],
-     "feet": [
-      -0.222,
-      -0.222,
-      0.222,
-      0.222
-     ]
-    }
-   ]
-  },
-  {
-   "name": "old-lamp-flame",
-   "group": "props",
-   "sits": "free",
-   "variants": [
-    {
-     "node": "old-lamp-flame__0",
-     "triangles": 62,
-     "min": [
-      -0.234,
-      2.34,
-      -0.27
-     ],
-     "max": [
-      0.234,
-      2.84,
-      0.27
-     ],
-     "lights": []
-    }
-   ]
-  },
-  {
-   "name": "ivy-lamp",
-   "group": "props",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "ivy-lamp__0",
-     "triangles": 512,
-     "min": [
-      -0.376,
-      -0.1,
-      -0.357
-     ],
-     "max": [
-      0.376,
-      3.16,
-      0.357
-     ],
-     "lights": [],
-     "feet": [
-      -0.376,
-      -0.357,
-      0.376,
-      0.357
-     ]
-    }
-   ]
-  },
-  {
-   "name": "lamp-barrow",
-   "group": "props",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "lamp-barrow__0",
-     "triangles": 442,
-     "min": [
-      -1.0,
-      0.0,
-      -0.46
-     ],
-     "max": [
-      1.45,
-      2.82,
-      0.48
-     ],
-     "lights": [
-      [
-       -0.92,
-       2.6,
-       -0.0
-      ]
-     ],
-     "feet": [
-      -0.99,
-      -0.46,
-      1.45,
-      0.48
-     ]
-    }
-   ]
-  },
-  {
-   "name": "lighting-pole",
-   "group": "props",
-   "sits": "free",
-   "variants": [
-    {
-     "node": "lighting-pole__0",
-     "triangles": 72,
-     "min": [
-      -0.09,
-      -0.5,
-      -0.086
-     ],
-     "max": [
-      0.125,
-      1.96,
-      0.086
-     ],
-     "lights": [],
-     "feet": [
-      -0.023,
-      -0.023,
-      0.023,
-      0.023
-     ]
-    }
-   ]
-  },
-  {
-   "name": "low-door",
-   "group": "props",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "low-door__0",
-     "triangles": 550,
-     "min": [
-      -1.55,
-      0.0,
-      -1.3
-     ],
-     "max": [
-      1.55,
-      2.57,
-      1.87
-     ],
-     "lights": [],
-     "feet": [
-      -1.5,
-      -1.25,
-      1.5,
-      1.87
-     ]
-    }
-   ]
-  },
-  {
-   "name": "lane-grate",
-   "group": "props",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "lane-grate__0",
-     "triangles": 108,
-     "min": [
-      -0.75,
-      0.0,
-      -0.5
-     ],
-     "max": [
-      0.75,
-      0.06,
-      0.5
-     ],
-     "lights": [],
-     "feet": [
-      -0.75,
-      -0.5,
-      0.75,
-      0.5
-     ]
-    }
-   ]
-  },
-  {
-   "name": "harbour-mark",
-   "group": "props",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "harbour-mark__0",
-     "triangles": 152,
-     "min": [
-      -1.833,
-      -0.1,
-      -1.294
-     ],
-     "max": [
-      1.427,
-      3.26,
-      1.41
-     ],
-     "lights": [
-      [
-       0.0,
-       2.7,
-       -0.0
-      ]
-     ],
-     "feet": [
-      -1.833,
-      -1.294,
-      1.427,
-      1.41
-     ]
-    },
-    {
-     "node": "harbour-mark__1",
-     "triangles": 138,
-     "min": [
-      -1.86,
-      -0.1,
-      -1.365
-     ],
-     "max": [
-      1.559,
-      3.38,
-      1.461
-     ],
-     "lights": [
-      [
-       0.0,
-       2.7,
-       -0.0
-      ]
-     ],
-     "feet": [
-      -1.86,
-      -1.365,
-      1.559,
-      1.461
-     ]
-    }
-   ]
-  },
-  {
-   "name": "harbour-hand",
-   "group": "props",
-   "sits": "free",
-   "variants": [
-    {
-     "node": "harbour-hand__0",
-     "triangles": 164,
-     "min": [
-      -0.98,
-      1.15,
-      1.695
-     ],
-     "max": [
-      0.98,
-      2.04,
-      2.26
-     ],
-     "lights": [],
-     "feet": [
-      -0.98,
-      1.695,
-      0.98,
-      2.26
-     ]
-    }
-   ]
-  },
-  {
    "name": "door-light",
    "group": "quests",
    "sits": "free",
@@ -61788,34 +59128,6 @@
    ]
   },
   {
-   "name": "bar-door",
-   "group": "props",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bar-door__0",
-     "triangles": 328,
-     "min": [
-      -0.95,
-      0.0,
-      -0.3
-     ],
-     "max": [
-      0.95,
-      3.02,
-      0.7
-     ],
-     "lights": [],
-     "feet": [
-      -0.85,
-      -0.35,
-      0.85,
-      0.35
-     ]
-    }
-   ]
-  },
-  {
    "name": "flat-hat-stand",
    "group": "inside-flat",
    "sits": "ground",
@@ -62475,90 +59787,6 @@
       -0.305,
       0.291,
       0.305
-     ]
-    }
-   ]
-  },
-  {
-   "name": "guest-bench",
-   "group": "props",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "guest-bench__0",
-     "triangles": 120,
-     "min": [
-      -0.78,
-      0.0,
-      -0.347
-     ],
-     "max": [
-      0.78,
-      0.982,
-      0.25
-     ],
-     "lights": [],
-     "feet": [
-      -0.78,
-      -0.347,
-      0.78,
-      0.25
-     ]
-    }
-   ]
-  },
-  {
-   "name": "guest-bell",
-   "group": "props",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "guest-bell__0",
-     "triangles": 192,
-     "min": [
-      -0.39,
-      0.0,
-      -0.292
-     ],
-     "max": [
-      0.577,
-      2.08,
-      0.292
-     ],
-     "lights": [],
-     "feet": [
-      -0.31,
-      -0.292,
-      0.435,
-      0.292
-     ]
-    }
-   ]
-  },
-  {
-   "name": "guest-boat",
-   "group": "props",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "guest-boat__0",
-     "triangles": 434,
-     "min": [
-      -1.26,
-      -0.3,
-      -1.26
-     ],
-     "max": [
-      1.26,
-      2.6,
-      1.26
-     ],
-     "lights": [],
-     "feet": [
-      -1.26,
-      -1.26,
-      1.26,
-      1.26
      ]
     }
    ]
@@ -65392,34 +62620,6 @@
       -0.29,
       0.27,
       0.28
-     ]
-    }
-   ]
-  },
-  {
-   "name": "held-breath-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "held-breath-rod__0",
-     "triangles": 348,
-     "min": [
-      -0.12,
-      -0.446,
-      -0.31
-     ],
-     "max": [
-      0.12,
-      0.446,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.12,
-      -0.31,
-      0.12,
-      1.9
      ]
     }
    ]
@@ -68273,34 +65473,6 @@
       -0.286,
       0.628,
       0.501
-     ]
-    }
-   ]
-  },
-  {
-   "name": "highflier-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "highflier-rod__0",
-     "triangles": 344,
-     "min": [
-      -0.085,
-      -0.42,
-      -0.28
-     ],
-     "max": [
-      0.085,
-      0.42,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.085,
-      -0.28,
-      0.085,
-      1.9
      ]
     }
    ]
@@ -89996,146 +87168,6 @@
    ]
   },
   {
-   "name": "sledge-runner-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "sledge-runner-rod__0",
-     "triangles": 416,
-     "min": [
-      -0.12,
-      -0.4,
-      -0.28
-     ],
-     "max": [
-      0.12,
-      0.359,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.12,
-      -0.28,
-      0.12,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "shinbone-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "shinbone-rod__0",
-     "triangles": 364,
-     "min": [
-      -0.17,
-      -0.41,
-      -0.422
-     ],
-     "max": [
-      0.17,
-      0.41,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.17,
-      -0.422,
-      0.17,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "clearpane-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "clearpane-rod__0",
-     "triangles": 316,
-     "min": [
-      -0.1,
-      -0.47,
-      -0.28
-     ],
-     "max": [
-      0.1,
-      0.424,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.1,
-      -0.28,
-      0.1,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "slowfrost-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "slowfrost-rod__0",
-     "triangles": 418,
-     "min": [
-      -0.157,
-      -0.46,
-      -0.48
-     ],
-     "max": [
-      0.157,
-      0.46,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.157,
-      -0.48,
-      0.157,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "fortieth-step-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "fortieth-step-rod__0",
-     "triangles": 464,
-     "min": [
-      -0.095,
-      -0.488,
-      -0.32
-     ],
-     "max": [
-      0.095,
-      0.42,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.095,
-      -0.32,
-      0.095,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
    "name": "bobber-good-dog",
    "group": "bobbers",
    "sits": "water",
@@ -91778,34 +88810,6 @@
       -0.18,
       0.18,
       0.18
-     ]
-    }
-   ]
-  },
-  {
-   "name": "orrowen-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "orrowen-rod__0",
-     "triangles": 498,
-     "min": [
-      -0.224,
-      -0.3,
-      -0.3
-     ],
-     "max": [
-      0.267,
-      0.34,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.224,
-      -0.3,
-      0.267,
-      1.9
      ]
     }
    ]
@@ -103804,90 +100808,6 @@
    ]
   },
   {
-   "name": "brolly-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "brolly-rod__0",
-     "triangles": 336,
-     "min": [
-      -0.34,
-      -0.476,
-      -0.453
-     ],
-     "max": [
-      0.34,
-      0.495,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.34,
-      -0.453,
-      0.34,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "sprig-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "sprig-rod__0",
-     "triangles": 312,
-     "min": [
-      -0.085,
-      -0.427,
-      -0.28
-     ],
-     "max": [
-      0.085,
-      0.49,
-      1.902
-     ],
-     "lights": [],
-     "feet": [
-      -0.085,
-      -0.28,
-      0.085,
-      1.902
-     ]
-    }
-   ]
-  },
-  {
-   "name": "rainstick-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "rainstick-rod__0",
-     "triangles": 488,
-     "min": [
-      -0.237,
-      -0.469,
-      -0.364
-     ],
-     "max": [
-      0.237,
-      0.487,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.237,
-      -0.364,
-      0.237,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
    "name": "isle-old-daylight-camp",
    "group": "islet-old-daylight-camp",
    "sits": "water",
@@ -108072,90 +104992,6 @@
    ]
   },
   {
-   "name": "stand-still-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "stand-still-rod__0",
-     "triangles": 296,
-     "min": [
-      -0.184,
-      -0.48,
-      -0.28
-     ],
-     "max": [
-      0.184,
-      0.36,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.184,
-      -0.28,
-      0.184,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "elder-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "elder-rod__0",
-     "triangles": 512,
-     "min": [
-      -0.095,
-      -0.227,
-      -0.284
-     ],
-     "max": [
-      0.095,
-      0.467,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.095,
-      -0.284,
-      0.095,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "amberline-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "amberline-rod__0",
-     "triangles": 444,
-     "min": [
-      -0.125,
-      -0.38,
-      -0.28
-     ],
-     "max": [
-      0.125,
-      0.251,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.125,
-      -0.28,
-      0.125,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
    "name": "outside-body",
    "group": "hunts",
    "sits": "joint",
@@ -111609,90 +108445,6 @@
    ]
   },
   {
-   "name": "counterweight-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "counterweight-rod__0",
-     "triangles": 336,
-     "min": [
-      -0.12,
-      -0.458,
-      -0.28
-     ],
-     "max": [
-      0.12,
-      0.487,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.12,
-      -0.28,
-      0.12,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "second-bite-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "second-bite-rod__0",
-     "triangles": 424,
-     "min": [
-      -0.085,
-      -0.378,
-      -0.28
-     ],
-     "max": [
-      0.085,
-      0.303,
-      1.902
-     ],
-     "lights": [],
-     "feet": [
-      -0.085,
-      -0.28,
-      0.085,
-      1.902
-     ]
-    }
-   ]
-  },
-  {
-   "name": "skyhook-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "skyhook-rod__0",
-     "triangles": 388,
-     "min": [
-      -0.13,
-      -0.227,
-      -0.28
-     ],
-     "max": [
-      0.13,
-      0.485,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.13,
-      -0.28,
-      0.13,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
    "name": "tug-line",
    "group": "hunts",
    "sits": "joint",
@@ -113435,118 +110187,6 @@
    ]
   },
   {
-   "name": "mooring-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "mooring-rod__0",
-     "triangles": 436,
-     "min": [
-      -0.087,
-      -0.371,
-      -0.28
-     ],
-     "max": [
-      0.087,
-      0.169,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.087,
-      -0.28,
-      0.087,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "weatherwise-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "weatherwise-rod__0",
-     "triangles": 420,
-     "min": [
-      -0.085,
-      -0.351,
-      -0.28
-     ],
-     "max": [
-      0.085,
-      0.48,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.085,
-      -0.28,
-      0.085,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "count-of-seven-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "count-of-seven-rod__0",
-     "triangles": 548,
-     "min": [
-      -0.11,
-      -0.466,
-      -0.28
-     ],
-     "max": [
-      0.11,
-      0.204,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.11,
-      -0.28,
-      0.11,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "crown-prong-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "crown-prong-rod__0",
-     "triangles": 544,
-     "min": [
-      -0.3,
-      -0.369,
-      -0.378
-     ],
-     "max": [
-      0.3,
-      0.44,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.3,
-      -0.378,
-      0.3,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
    "name": "weatherback-body",
    "group": "weatherback",
    "sits": "joint",
@@ -113850,34 +110490,6 @@
       -0.35,
       0.35,
       0.35
-     ]
-    }
-   ]
-  },
-  {
-   "name": "weatherback-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "weatherback-rod__0",
-     "triangles": 456,
-     "min": [
-      -0.085,
-      -0.444,
-      -0.28
-     ],
-     "max": [
-      0.085,
-      0.495,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.085,
-      -0.28,
-      0.085,
-      1.9
      ]
     }
    ]
@@ -120489,118 +117101,6 @@
    ]
   },
   {
-   "name": "pitch-pipe-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "pitch-pipe-rod__0",
-     "triangles": 460,
-     "min": [
-      -0.085,
-      -0.3,
-      -0.28
-     ],
-     "max": [
-      0.085,
-      0.15,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.085,
-      -0.28,
-      0.085,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "upbeat-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "upbeat-rod__0",
-     "triangles": 438,
-     "min": [
-      -0.09,
-      -0.227,
-      -0.42
-     ],
-     "max": [
-      0.085,
-      0.476,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.09,
-      -0.42,
-      0.085,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "spare-verse-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "spare-verse-rod__0",
-     "triangles": 496,
-     "min": [
-      -0.087,
-      -0.382,
-      -0.28
-     ],
-     "max": [
-      0.087,
-      0.438,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.087,
-      -0.28,
-      0.087,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "rose-window-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "rose-window-rod__0",
-     "triangles": 580,
-     "min": [
-      -0.1,
-      -0.26,
-      -0.374
-     ],
-     "max": [
-      0.085,
-      0.49,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.1,
-      -0.374,
-      0.085,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
    "name": "clamorne-bell",
    "group": "clamorne",
    "sits": "joint",
@@ -120960,34 +117460,6 @@
       -0.45,
       0.45,
       0.45
-     ]
-    }
-   ]
-  },
-  {
-   "name": "clamorne-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "clamorne-rod__0",
-     "triangles": 500,
-     "min": [
-      -0.085,
-      -0.43,
-      -0.28
-     ],
-     "max": [
-      0.085,
-      0.34,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.085,
-      -0.28,
-      0.085,
-      1.9
      ]
     }
    ]
@@ -125115,118 +121587,6 @@
    ]
   },
   {
-   "name": "dead-weight-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "dead-weight-rod__0",
-     "triangles": 352,
-     "min": [
-      -0.13,
-      -0.5,
-      -0.385
-     ],
-     "max": [
-      0.13,
-      0.1,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.13,
-      -0.385,
-      0.13,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "wick-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "wick-rod__0",
-     "triangles": 316,
-     "min": [
-      -0.1,
-      -0.38,
-      -0.28
-     ],
-     "max": [
-      0.1,
-      0.48,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.1,
-      -0.28,
-      0.1,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "not-today-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "not-today-rod__0",
-     "triangles": 420,
-     "min": [
-      -0.11,
-      -0.34,
-      -0.28
-     ],
-     "max": [
-      0.11,
-      0.46,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.11,
-      -0.28,
-      0.11,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "night-light-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "night-light-rod__0",
-     "triangles": 588,
-     "min": [
-      -0.14,
-      -0.468,
-      -0.387
-     ],
-     "max": [
-      0.14,
-      0.48,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.14,
-      -0.387,
-      0.14,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
    "name": "townsfolk-wilhelmina",
    "group": "townsfolk",
    "sits": "ground",
@@ -127567,34 +123927,6 @@
       -2.205,
       0.4,
       0.12
-     ]
-    }
-   ]
-  },
-  {
-   "name": "still-on-line-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "still-on-line-rod__0",
-     "triangles": 580,
-     "min": [
-      -0.11,
-      -0.31,
-      -0.28
-     ],
-     "max": [
-      0.11,
-      0.33,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.11,
-      -0.28,
-      0.11,
-      1.9
      ]
     }
    ]
@@ -133753,40 +130085,6 @@
    ]
   },
   {
-   "name": "home-lamp",
-   "group": "props",
-   "sits": "free",
-   "variants": [
-    {
-     "node": "home-lamp__0",
-     "triangles": 138,
-     "min": [
-      -0.17,
-      0.0,
-      -0.526
-     ],
-     "max": [
-      0.153,
-      1.084,
-      0.043
-     ],
-     "lights": [
-      [
-       0.0,
-       0.75,
-       -0.36
-      ]
-     ],
-     "feet": [
-      -0.17,
-      -0.526,
-      0.153,
-      0.043
-     ]
-    }
-   ]
-  },
-  {
    "name": "townsfolk-blythe",
    "group": "townsfolk",
    "sits": "ground",
@@ -137838,96 +134136,6 @@
    ]
   },
   {
-   "name": "old-boat",
-   "group": "props",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "old-boat__0",
-     "triangles": 180,
-     "min": [
-      -0.76,
-      0.0,
-      -1.945
-     ],
-     "max": [
-      0.793,
-      0.76,
-      1.781
-     ],
-     "lights": [],
-     "feet": [
-      -0.65,
-      -1.6,
-      0.65,
-      1.6
-     ]
-    }
-   ]
-  },
-  {
-   "name": "boat-light",
-   "group": "props",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "boat-light__0",
-     "triangles": 84,
-     "min": [
-      -1.034,
-      0.0,
-      -1.982
-     ],
-     "max": [
-      1.034,
-      0.05,
-      2.101
-     ],
-     "lights": [
-      [
-       0.9,
-       0.04,
-       -0.0
-      ]
-     ],
-     "feet": [
-      -1.034,
-      -1.982,
-      1.034,
-      2.101
-     ]
-    }
-   ]
-  },
-  {
-   "name": "chalk-word",
-   "group": "props",
-   "sits": "wall",
-   "variants": [
-    {
-     "node": "chalk-word__0",
-     "triangles": 72,
-     "min": [
-      -0.725,
-      0.0,
-      -0.015
-     ],
-     "max": [
-      0.725,
-      1.1,
-      0.05
-     ],
-     "lights": [],
-     "feet": [
-      -0.725,
-      -0.015,
-      0.725,
-      0.05
-     ]
-    }
-   ]
-  },
-  {
    "name": "townsfolk-ephraim",
    "group": "townsfolk",
    "sits": "ground",
@@ -138784,90 +134992,6 @@
       -0.3,
       0.285,
       0.3
-     ]
-    }
-   ]
-  },
-  {
-   "name": "nightjar-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "nightjar-rod__0",
-     "triangles": 332,
-     "min": [
-      -0.11,
-      -0.217,
-      -0.28
-     ],
-     "max": [
-      0.11,
-      0.47,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.11,
-      -0.28,
-      0.11,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "second-knock-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "second-knock-rod__0",
-     "triangles": 476,
-     "min": [
-      -0.105,
-      -0.49,
-      -0.28
-     ],
-     "max": [
-      0.105,
-      0.42,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.105,
-      -0.28,
-      0.105,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "say-again-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "say-again-rod__0",
-     "triangles": 484,
-     "min": [
-      -0.125,
-      -0.317,
-      -0.384
-     ],
-     "max": [
-      0.125,
-      0.5,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.125,
-      -0.384,
-      0.125,
-      1.9
      ]
     }
    ]
@@ -140823,68 +136947,6 @@
       -0.676,
       1.005,
       0.849
-     ]
-    }
-   ]
-  },
-  {
-   "name": "crooked-stone",
-   "group": "props",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "crooked-stone__0",
-     "triangles": 212,
-     "min": [
-      -0.76,
-      -0.131,
-      -0.504
-     ],
-     "max": [
-      0.9,
-      2.002,
-      1.2
-     ],
-     "lights": [],
-     "feet": [
-      -0.76,
-      -0.479,
-      0.9,
-      1.2
-     ]
-    }
-   ]
-  },
-  {
-   "name": "unlanded-card",
-   "group": "props",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "unlanded-card__0",
-     "triangles": 96,
-     "min": [
-      -0.358,
-      -0.001,
-      -0.29
-     ],
-     "max": [
-      0.36,
-      0.132,
-      0.296
-     ],
-     "lights": [
-      [
-       0.0,
-       0.1,
-       -0.0
-      ]
-     ],
-     "feet": [
-      -0.358,
-      -0.29,
-      0.36,
-      0.296
      ]
     }
    ]
@@ -148871,258 +144933,6 @@
    ]
   },
   {
-   "name": "same-old-stick-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "same-old-stick-rod__0",
-     "triangles": 336,
-     "min": [
-      -0.082,
-      -0.192,
-      -0.262
-     ],
-     "max": [
-      0.082,
-      0.48,
-      1.903
-     ],
-     "lights": [],
-     "feet": [
-      -0.082,
-      -0.262,
-      0.082,
-      1.903
-     ]
-    }
-   ]
-  },
-  {
-   "name": "pinhook-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "pinhook-rod__0",
-     "triangles": 512,
-     "min": [
-      -0.134,
-      -0.3,
-      -0.365
-     ],
-     "max": [
-      0.134,
-      0.257,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.134,
-      -0.365,
-      0.134,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "magpie-shelf-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "magpie-shelf-rod__0",
-     "triangles": 464,
-     "min": [
-      -0.11,
-      -0.227,
-      -0.28
-     ],
-     "max": [
-      0.11,
-      0.478,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.11,
-      -0.28,
-      0.11,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "errand-pole-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "errand-pole-rod__0",
-     "triangles": 398,
-     "min": [
-      -0.125,
-      -0.365,
-      -0.28
-     ],
-     "max": [
-      0.125,
-      0.33,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.125,
-      -0.28,
-      0.125,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "good-company-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "good-company-rod__0",
-     "triangles": 484,
-     "min": [
-      -0.085,
-      -0.283,
-      -0.28
-     ],
-     "max": [
-      0.085,
-      0.5,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.085,
-      -0.28,
-      0.085,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "two-waters-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "two-waters-rod__0",
-     "triangles": 368,
-     "min": [
-      -0.085,
-      -0.39,
-      -0.28
-     ],
-     "max": [
-      0.085,
-      0.37,
-      1.899
-     ],
-     "lights": [],
-     "feet": [
-      -0.085,
-      -0.28,
-      0.085,
-      1.899
-     ]
-    }
-   ]
-  },
-  {
-   "name": "whole-chord-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "whole-chord-rod__0",
-     "triangles": 428,
-     "min": [
-      -0.085,
-      -0.47,
-      -0.351
-     ],
-     "max": [
-      0.085,
-      0.09,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.085,
-      -0.351,
-      0.085,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "any-old-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "any-old-rod__0",
-     "triangles": 568,
-     "min": [
-      -0.085,
-      -0.227,
-      -0.28
-     ],
-     "max": [
-      0.085,
-      0.49,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.085,
-      -0.28,
-      0.085,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bare-hook-rod",
-   "group": "rods",
-   "sits": "joint",
-   "variants": [
-    {
-     "node": "bare-hook-rod__0",
-     "triangles": 392,
-     "min": [
-      -0.05,
-      -0.468,
-      -0.13
-     ],
-     "max": [
-      0.045,
-      0.13,
-      1.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.05,
-      -0.13,
-      0.045,
-      1.9
-     ]
-    }
-   ]
-  },
-  {
    "name": "piece-keg-stool",
    "group": "aquarium",
    "sits": "ground",
@@ -150810,6 +146620,4378 @@
       -0.075,
       0.222,
       0.075
+     ]
+    }
+   ]
+  },
+  {
+   "name": "barrel",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "barrel__0",
+     "triangles": 144,
+     "min": [
+      -0.416,
+      0.0,
+      -0.416
+     ],
+     "max": [
+      0.416,
+      1.02,
+      0.416
+     ],
+     "lights": [],
+     "feet": [
+      -0.416,
+      -0.416,
+      0.416,
+      0.416
+     ]
+    }
+   ]
+  },
+  {
+   "name": "crate",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "crate__0",
+     "triangles": 84,
+     "min": [
+      -0.45,
+      0.0,
+      -0.45
+     ],
+     "max": [
+      0.45,
+      0.92,
+      0.45
+     ],
+     "lights": [],
+     "feet": [
+      -0.45,
+      -0.45,
+      0.45,
+      0.45
+     ]
+    },
+    {
+     "node": "crate__1",
+     "triangles": 84,
+     "min": [
+      -0.35,
+      0.0,
+      -0.35
+     ],
+     "max": [
+      0.35,
+      0.72,
+      0.35
+     ],
+     "lights": [],
+     "feet": [
+      -0.35,
+      -0.35,
+      0.35,
+      0.35
+     ]
+    }
+   ]
+  },
+  {
+   "name": "fish-crate",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "fish-crate__0",
+     "triangles": 152,
+     "min": [
+      -0.475,
+      0.0,
+      -0.325
+     ],
+     "max": [
+      0.475,
+      0.41,
+      0.325
+     ],
+     "lights": [],
+     "feet": [
+      -0.475,
+      -0.325,
+      0.475,
+      0.325
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bucket",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bucket__0",
+     "triangles": 120,
+     "min": [
+      -0.205,
+      0.0,
+      -0.185
+     ],
+     "max": [
+      0.205,
+      0.47,
+      0.185
+     ],
+     "lights": [],
+     "feet": [
+      -0.205,
+      -0.185,
+      0.205,
+      0.185
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lantern-post",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "lantern-post__0",
+     "triangles": 70,
+     "min": [
+      -0.24,
+      0.0,
+      -0.24
+     ],
+     "max": [
+      0.24,
+      3.13,
+      0.24
+     ],
+     "lights": [
+      [
+       0.0,
+       2.7,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -0.139,
+      -0.16,
+      0.139,
+      0.16
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lantern-line",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "lantern-line__0",
+     "triangles": 252,
+     "min": [
+      -2.121,
+      0.0,
+      -0.14
+     ],
+     "max": [
+      2.121,
+      2.9,
+      0.14
+     ],
+     "lights": [
+      [
+       0.0,
+       2.1,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -2.121,
+      -0.14,
+      2.121,
+      0.14
+     ]
+    }
+   ]
+  },
+  {
+   "name": "crab-trap",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "crab-trap__0",
+     "triangles": 84,
+     "min": [
+      -0.43,
+      0.0,
+      -0.305
+     ],
+     "max": [
+      0.43,
+      0.47,
+      0.305
+     ],
+     "lights": [],
+     "feet": [
+      -0.43,
+      -0.305,
+      0.43,
+      0.305
+     ]
+    },
+    {
+     "node": "crab-trap__1",
+     "triangles": 188,
+     "min": [
+      -0.517,
+      0.0,
+      -0.454
+     ],
+     "max": [
+      0.517,
+      1.01,
+      0.454
+     ],
+     "lights": [],
+     "feet": [
+      -0.517,
+      -0.454,
+      0.517,
+      0.454
+     ]
+    }
+   ]
+  },
+  {
+   "name": "stone-steps",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "stone-steps__0",
+     "triangles": 72,
+     "min": [
+      -1.05,
+      0.0,
+      -1.44
+     ],
+     "max": [
+      1.05,
+      0.82,
+      -0.0
+     ],
+     "lights": [],
+     "feet": [
+      -1.05,
+      -1.44,
+      1.05,
+      -0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "flagstone",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "flagstone__0",
+     "triangles": 20,
+     "min": [
+      -0.479,
+      0.0,
+      -0.536
+     ],
+     "max": [
+      0.479,
+      0.05,
+      0.536
+     ],
+     "lights": [],
+     "feet": [
+      -0.479,
+      -0.536,
+      0.479,
+      0.536
+     ]
+    },
+    {
+     "node": "flagstone__1",
+     "triangles": 40,
+     "min": [
+      -0.816,
+      0.0,
+      -0.87
+     ],
+     "max": [
+      0.504,
+      0.05,
+      0.876
+     ],
+     "lights": [],
+     "feet": [
+      -0.816,
+      -0.87,
+      0.504,
+      0.876
+     ]
+    },
+    {
+     "node": "flagstone__2",
+     "triangles": 56,
+     "min": [
+      -0.462,
+      0.0,
+      -0.668
+     ],
+     "max": [
+      0.684,
+      0.05,
+      0.518
+     ],
+     "lights": [],
+     "feet": [
+      -0.462,
+      -0.668,
+      0.684,
+      0.518
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gull",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "gull__0",
+     "triangles": 88,
+     "min": [
+      -0.14,
+      0.0,
+      -0.34
+     ],
+     "max": [
+      0.14,
+      0.33,
+      0.31
+     ],
+     "lights": [],
+     "feet": [
+      -0.14,
+      -0.34,
+      0.14,
+      0.31
+     ]
+    }
+   ]
+  },
+  {
+   "name": "signpost",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "signpost__0",
+     "triangles": 56,
+     "min": [
+      -0.5,
+      0.0,
+      -0.07
+     ],
+     "max": [
+      0.5,
+      1.55,
+      0.12
+     ],
+     "lights": [],
+     "feet": [
+      -0.5,
+      -0.07,
+      0.5,
+      0.12
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bench",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bench__0",
+     "triangles": 72,
+     "min": [
+      -0.75,
+      0.0,
+      -0.235
+     ],
+     "max": [
+      0.75,
+      0.98,
+      0.225
+     ],
+     "lights": [],
+     "feet": [
+      -0.75,
+      -0.235,
+      0.75,
+      0.225
+     ]
+    }
+   ]
+  },
+  {
+   "name": "fence",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "fence__0",
+     "triangles": 64,
+     "min": [
+      -1.069,
+      0.0,
+      -0.08
+     ],
+     "max": [
+      1.069,
+      1.05,
+      0.08
+     ],
+     "lights": [],
+     "feet": [
+      -1.069,
+      -0.08,
+      1.069,
+      0.08
+     ]
+    }
+   ]
+  },
+  {
+   "name": "net-rack",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "net-rack__0",
+     "triangles": 192,
+     "min": [
+      -1.1,
+      -0.012,
+      -0.466
+     ],
+     "max": [
+      1.1,
+      1.71,
+      0.466
+     ],
+     "lights": [],
+     "feet": [
+      -1.0,
+      -0.466,
+      0.99,
+      0.466
+     ]
+    }
+   ]
+  },
+  {
+   "name": "anchor",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "anchor__0",
+     "triangles": 88,
+     "min": [
+      -0.564,
+      -0.003,
+      -0.242
+     ],
+     "max": [
+      0.564,
+      1.405,
+      0.232
+     ],
+     "lights": [],
+     "feet": [
+      -0.564,
+      -0.242,
+      0.564,
+      0.232
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rope-coil",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "rope-coil__0",
+     "triangles": 124,
+     "min": [
+      -0.314,
+      0.0,
+      -0.314
+     ],
+     "max": [
+      0.425,
+      0.29,
+      0.351
+     ],
+     "lights": [],
+     "feet": [
+      -0.314,
+      -0.314,
+      0.425,
+      0.351
+     ]
+    }
+   ]
+  },
+  {
+   "name": "fish-stall",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "fish-stall__0",
+     "triangles": 248,
+     "min": [
+      -1.25,
+      0.0,
+      -0.749
+     ],
+     "max": [
+      1.25,
+      2.44,
+      0.961
+     ],
+     "lights": [],
+     "feet": [
+      -1.25,
+      -0.62,
+      1.25,
+      0.82
+     ]
+    }
+   ]
+  },
+  {
+   "name": "buoy",
+   "group": "props",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "buoy__0",
+     "triangles": 110,
+     "min": [
+      -0.352,
+      -0.496,
+      -0.337
+     ],
+     "max": [
+      0.338,
+      1.25,
+      0.358
+     ],
+     "lights": [],
+     "feet": [
+      -0.352,
+      -0.337,
+      0.338,
+      0.358
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wardrobe",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "wardrobe__0",
+     "triangles": 212,
+     "min": [
+      -0.61,
+      0.0,
+      -0.35
+     ],
+     "max": [
+      0.692,
+      2.14,
+      0.35
+     ],
+     "lights": [],
+     "feet": [
+      -0.55,
+      -0.3,
+      0.692,
+      0.35
+     ]
+    }
+   ]
+  },
+  {
+   "name": "market-stall",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "market-stall__0",
+     "triangles": 236,
+     "min": [
+      -1.12,
+      0.0,
+      -0.733
+     ],
+     "max": [
+      1.12,
+      2.265,
+      0.843
+     ],
+     "lights": [],
+     "feet": [
+      -1.1,
+      -0.66,
+      1.1,
+      0.7
+     ]
+    },
+    {
+     "node": "market-stall__1",
+     "triangles": 236,
+     "min": [
+      -1.12,
+      0.0,
+      -0.733
+     ],
+     "max": [
+      1.12,
+      2.265,
+      0.843
+     ],
+     "lights": [],
+     "feet": [
+      -1.1,
+      -0.66,
+      1.1,
+      0.7
+     ]
+    }
+   ]
+  },
+  {
+   "name": "cobbles",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "cobbles__0",
+     "triangles": 156,
+     "min": [
+      -1.5,
+      0.0,
+      -1.5
+     ],
+     "max": [
+      1.5,
+      0.08,
+      1.5
+     ],
+     "lights": [],
+     "feet": [
+      -1.5,
+      -1.5,
+      1.5,
+      1.5
+     ]
+    },
+    {
+     "node": "cobbles__1",
+     "triangles": 192,
+     "min": [
+      -1.5,
+      0.0,
+      -1.5
+     ],
+     "max": [
+      1.5,
+      0.08,
+      1.5
+     ],
+     "lights": [],
+     "feet": [
+      -1.5,
+      -1.5,
+      1.5,
+      1.5
+     ]
+    },
+    {
+     "node": "cobbles__2",
+     "triangles": 156,
+     "min": [
+      -1.5,
+      0.0,
+      -1.5
+     ],
+     "max": [
+      1.5,
+      0.08,
+      1.5
+     ],
+     "lights": [],
+     "feet": [
+      -1.5,
+      -1.5,
+      1.5,
+      1.5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "cliff-stairs",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "cliff-stairs__0",
+     "triangles": 120,
+     "min": [
+      -1.19,
+      0.0,
+      -2.88
+     ],
+     "max": [
+      1.19,
+      1.54,
+      -0.0
+     ],
+     "lights": [],
+     "feet": [
+      -1.19,
+      -2.88,
+      1.19,
+      -0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "footbridge",
+   "group": "props",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "footbridge__0",
+     "triangles": 240,
+     "min": [
+      -0.92,
+      -1.0,
+      -4.5
+     ],
+     "max": [
+      0.92,
+      1.57,
+      4.5
+     ],
+     "lights": [],
+     "feet": [
+      -0.92,
+      -4.5,
+      0.92,
+      4.5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "washing-line",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "washing-line__0",
+     "triangles": 92,
+     "min": [
+      -1.55,
+      0.0,
+      -0.048
+     ],
+     "max": [
+      1.54,
+      1.9,
+      0.048
+     ],
+     "lights": [],
+     "feet": [
+      -1.55,
+      -0.048,
+      1.54,
+      0.048
+     ]
+    }
+   ]
+  },
+  {
+   "name": "stone-wall",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "stone-wall__0",
+     "triangles": 72,
+     "min": [
+      -1.51,
+      0.0,
+      -0.25
+     ],
+     "max": [
+      1.51,
+      0.69,
+      0.25
+     ],
+     "lights": [],
+     "feet": [
+      -1.51,
+      -0.25,
+      1.51,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "notice-board",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "notice-board__0",
+     "triangles": 168,
+     "min": [
+      -1.125,
+      0.0,
+      -1.25
+     ],
+     "max": [
+      1.125,
+      2.8,
+      1.25
+     ],
+     "lights": [],
+     "feet": [
+      -1.125,
+      -0.08,
+      1.125,
+      0.105
+     ]
+    }
+   ]
+  },
+  {
+   "name": "workbench",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "workbench__0",
+     "triangles": 358,
+     "min": [
+      -1.053,
+      -0.007,
+      -0.46
+     ],
+     "max": [
+      0.93,
+      1.62,
+      0.581
+     ],
+     "lights": [
+      [
+       0.58,
+       1.35,
+       -0.34
+      ]
+     ],
+     "feet": [
+      -1.053,
+      -0.46,
+      0.93,
+      0.581
+     ]
+    }
+   ]
+  },
+  {
+   "name": "landing-bell",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "landing-bell__0",
+     "triangles": 216,
+     "min": [
+      -0.85,
+      0.0,
+      -0.693
+     ],
+     "max": [
+      0.85,
+      2.51,
+      0.693
+     ],
+     "lights": [],
+     "feet": [
+      -0.693,
+      -0.693,
+      0.693,
+      0.693
+     ]
+    }
+   ]
+  },
+  {
+   "name": "driftwood",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "driftwood__0",
+     "triangles": 112,
+     "min": [
+      -1.503,
+      -0.008,
+      -0.649
+     ],
+     "max": [
+      1.94,
+      0.835,
+      0.728
+     ],
+     "lights": [],
+     "feet": [
+      -1.503,
+      -0.649,
+      1.94,
+      0.728
+     ]
+    },
+    {
+     "node": "driftwood__1",
+     "triangles": 52,
+     "min": [
+      -1.003,
+      -0.008,
+      -0.649
+     ],
+     "max": [
+      1.007,
+      0.835,
+      0.728
+     ],
+     "lights": [],
+     "feet": [
+      -1.003,
+      -0.649,
+      1.007,
+      0.728
+     ]
+    }
+   ]
+  },
+  {
+   "name": "shells",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "shells__0",
+     "triangles": 90,
+     "min": [
+      -0.663,
+      -0.03,
+      -0.489
+     ],
+     "max": [
+      0.673,
+      0.162,
+      0.737
+     ],
+     "lights": [],
+     "feet": [
+      -0.663,
+      -0.489,
+      0.673,
+      0.737
+     ]
+    },
+    {
+     "node": "shells__1",
+     "triangles": 90,
+     "min": [
+      -0.537,
+      -0.03,
+      -0.709
+     ],
+     "max": [
+      0.546,
+      0.174,
+      0.618
+     ],
+     "lights": [],
+     "feet": [
+      -0.537,
+      -0.709,
+      0.546,
+      0.618
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wreck-mast",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "wreck-mast__0",
+     "triangles": 116,
+     "min": [
+      -3.3,
+      -0.03,
+      -1.507
+     ],
+     "max": [
+      3.306,
+      0.894,
+      1.755
+     ],
+     "lights": [],
+     "feet": [
+      -3.3,
+      -1.507,
+      3.306,
+      1.755
+     ]
+    }
+   ]
+  },
+  {
+   "name": "driftwood-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "driftwood-rod__0",
+     "triangles": 168,
+     "min": [
+      -0.078,
+      -0.162,
+      -0.262
+     ],
+     "max": [
+      0.078,
+      0.298,
+      1.903
+     ],
+     "lights": [],
+     "feet": [
+      -0.078,
+      -0.262,
+      0.078,
+      1.903
+     ]
+    }
+   ]
+  },
+  {
+   "name": "quayside-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "quayside-rod__0",
+     "triangles": 280,
+     "min": [
+      -0.085,
+      -0.227,
+      -0.305
+     ],
+     "max": [
+      0.085,
+      0.065,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.085,
+      -0.305,
+      0.085,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lamplighter-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "lamplighter-rod__0",
+     "triangles": 246,
+     "min": [
+      -0.13,
+      -0.44,
+      -0.315
+     ],
+     "max": [
+      0.13,
+      0.241,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.13,
+      -0.315,
+      0.13,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "buttress-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "buttress-rod__0",
+     "triangles": 296,
+     "min": [
+      -0.09,
+      -0.46,
+      -0.33
+     ],
+     "max": [
+      0.09,
+      0.075,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.09,
+      -0.33,
+      0.09,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "stairwright-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "stairwright-rod__0",
+     "triangles": 292,
+     "min": [
+      -0.085,
+      -0.236,
+      -0.315
+     ],
+     "max": [
+      0.085,
+      0.47,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.085,
+      -0.315,
+      0.085,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wishribbon-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "wishribbon-rod__0",
+     "triangles": 426,
+     "min": [
+      -0.085,
+      -0.44,
+      -0.28
+     ],
+     "max": [
+      0.085,
+      0.34,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.085,
+      -0.28,
+      0.085,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "spillway-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "spillway-rod__0",
+     "triangles": 312,
+     "min": [
+      -0.085,
+      -0.258,
+      -0.28
+     ],
+     "max": [
+      0.085,
+      0.432,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.085,
+      -0.28,
+      0.085,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "reefheart-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "reefheart-rod__0",
+     "triangles": 468,
+     "min": [
+      -0.115,
+      -0.43,
+      -0.28
+     ],
+     "max": [
+      0.113,
+      0.45,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.115,
+      -0.28,
+      0.113,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bogoak-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "bogoak-rod__0",
+     "triangles": 356,
+     "min": [
+      -0.161,
+      -0.404,
+      -0.423
+     ],
+     "max": [
+      0.205,
+      0.378,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.161,
+      -0.423,
+      0.205,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ferrypole-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "ferrypole-rod__0",
+     "triangles": 334,
+     "min": [
+      -0.13,
+      -0.411,
+      -0.32
+     ],
+     "max": [
+      0.13,
+      0.46,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.13,
+      -0.32,
+      0.13,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "strayfire-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "strayfire-rod__0",
+     "triangles": 334,
+     "min": [
+      -0.227,
+      -0.304,
+      -0.31
+     ],
+     "max": [
+      0.227,
+      0.304,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.227,
+      -0.31,
+      0.227,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "reedwhistle-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "reedwhistle-rod__0",
+     "triangles": 420,
+     "min": [
+      -0.108,
+      -0.392,
+      -0.34
+     ],
+     "max": [
+      0.108,
+      0.438,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.108,
+      -0.34,
+      0.108,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "moonrake-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "moonrake-rod__0",
+     "triangles": 380,
+     "min": [
+      -0.085,
+      -0.468,
+      -0.402
+     ],
+     "max": [
+      0.085,
+      0.468,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.085,
+      -0.402,
+      0.085,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "tenth-lamp-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "tenth-lamp-rod__0",
+     "triangles": 342,
+     "min": [
+      -0.121,
+      -0.35,
+      -0.28
+     ],
+     "max": [
+      0.121,
+      0.49,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.121,
+      -0.28,
+      0.121,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bollard-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "bollard-rod__0",
+     "triangles": 432,
+     "min": [
+      -0.22,
+      -0.464,
+      -0.325
+     ],
+     "max": [
+      0.198,
+      0.214,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.22,
+      -0.325,
+      0.198,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "mosaic-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "mosaic-rod__0",
+     "triangles": 552,
+     "min": [
+      -0.09,
+      -0.24,
+      -0.32
+     ],
+     "max": [
+      0.085,
+      0.24,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.09,
+      -0.32,
+      0.085,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gullwake-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "gullwake-rod__0",
+     "triangles": 388,
+     "min": [
+      -0.307,
+      -0.227,
+      -0.31
+     ],
+     "max": [
+      0.307,
+      0.45,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.307,
+      -0.31,
+      0.307,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "fourwater-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "fourwater-rod__0",
+     "triangles": 352,
+     "min": [
+      -0.122,
+      -0.34,
+      -0.315
+     ],
+     "max": [
+      0.144,
+      0.46,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.122,
+      -0.315,
+      0.144,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ithmere-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "ithmere-rod__0",
+     "triangles": 380,
+     "min": [
+      -0.098,
+      -0.46,
+      -0.42
+     ],
+     "max": [
+      0.098,
+      0.44,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.098,
+      -0.42,
+      0.098,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "all-thumbs-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "all-thumbs-rod__0",
+     "triangles": 440,
+     "min": [
+      -0.115,
+      -0.426,
+      -0.315
+     ],
+     "max": [
+      0.115,
+      0.461,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.115,
+      -0.315,
+      0.115,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "fallen-star",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "fallen-star__0",
+     "triangles": 456,
+     "min": [
+      -1.197,
+      0.0,
+      -1.234
+     ],
+     "max": [
+      1.295,
+      1.857,
+      1.191
+     ],
+     "lights": [
+      [
+       0.0,
+       0.9,
+       0.2
+      ]
+     ],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "washed-find",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "washed-find__0",
+     "triangles": 152,
+     "min": [
+      -0.441,
+      0.0,
+      -0.08
+     ],
+     "max": [
+      0.441,
+      0.54,
+      0.09
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "washed-find__1",
+     "triangles": 84,
+     "min": [
+      -0.416,
+      0.0,
+      -0.214
+     ],
+     "max": [
+      0.488,
+      0.36,
+      0.344
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "washed-find__2",
+     "triangles": 196,
+     "min": [
+      -0.21,
+      -0.008,
+      -0.29
+     ],
+     "max": [
+      0.591,
+      0.721,
+      0.391
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "washed-find__3",
+     "triangles": 80,
+     "min": [
+      -0.162,
+      0.0,
+      -0.222
+     ],
+     "max": [
+      0.162,
+      0.57,
+      0.41
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "washed-find__4",
+     "triangles": 116,
+     "min": [
+      -0.355,
+      0.0,
+      -0.35
+     ],
+     "max": [
+      0.334,
+      0.4,
+      0.35
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "heaviest-board",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "heaviest-board__0",
+     "triangles": 248,
+     "min": [
+      -0.95,
+      0.0,
+      -0.08
+     ],
+     "max": [
+      0.95,
+      2.7,
+      0.15
+     ],
+     "lights": [],
+     "feet": [
+      -0.95,
+      -0.2,
+      0.95,
+      0.2
+     ]
+    }
+   ]
+  },
+  {
+   "name": "manyhands-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "manyhands-rod__0",
+     "triangles": 460,
+     "min": [
+      -0.186,
+      -0.36,
+      -0.28
+     ],
+     "max": [
+      0.186,
+      0.476,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.186,
+      -0.28,
+      0.186,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "derrick-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "derrick-rod__0",
+     "triangles": 352,
+     "min": [
+      -0.24,
+      -0.465,
+      -0.3
+     ],
+     "max": [
+      0.12,
+      0.46,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.24,
+      -0.3,
+      0.12,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "mothwing-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "mothwing-rod__0",
+     "triangles": 440,
+     "min": [
+      -0.145,
+      -0.473,
+      -0.31
+     ],
+     "max": [
+      0.145,
+      0.473,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.145,
+      -0.31,
+      0.145,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dawdler-tracks",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "dawdler-tracks__0",
+     "triangles": 496,
+     "min": [
+      -2.18,
+      0.0,
+      -3.28
+     ],
+     "max": [
+      2.33,
+      0.085,
+      3.28
+     ],
+     "lights": [],
+     "feet": [
+      -2.18,
+      -3.28,
+      2.33,
+      3.28
+     ]
+    }
+   ]
+  },
+  {
+   "name": "slowcoach-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "slowcoach-rod__0",
+     "triangles": 432,
+     "min": [
+      -0.12,
+      -0.26,
+      -0.325
+     ],
+     "max": [
+      0.125,
+      0.484,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.12,
+      -0.325,
+      0.125,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "windpipe-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "windpipe-rod__0",
+     "triangles": 396,
+     "min": [
+      -0.085,
+      -0.46,
+      -0.31
+     ],
+     "max": [
+      0.085,
+      0.38,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.085,
+      -0.31,
+      0.085,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pothook-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "pothook-rod__0",
+     "triangles": 396,
+     "min": [
+      -0.166,
+      -0.44,
+      -0.462
+     ],
+     "max": [
+      0.166,
+      0.351,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.166,
+      -0.462,
+      0.166,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pendulum-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "pendulum-rod__0",
+     "triangles": 408,
+     "min": [
+      -0.085,
+      -0.3,
+      -0.31
+     ],
+     "max": [
+      0.085,
+      0.3,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.085,
+      -0.31,
+      0.085,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "contrary-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "contrary-rod__0",
+     "triangles": 468,
+     "min": [
+      -0.2,
+      -0.311,
+      -0.32
+     ],
+     "max": [
+      0.186,
+      0.45,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.2,
+      -0.32,
+      0.186,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "toothpick-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "toothpick-rod__0",
+     "triangles": 336,
+     "min": [
+      -0.242,
+      -0.27,
+      -0.5
+     ],
+     "max": [
+      0.242,
+      0.456,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.242,
+      -0.5,
+      0.242,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "quickmatch-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "quickmatch-rod__0",
+     "triangles": 472,
+     "min": [
+      -0.14,
+      -0.44,
+      -0.33
+     ],
+     "max": [
+      0.14,
+      0.478,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.14,
+      -0.33,
+      0.14,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "longstraw-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "longstraw-rod__0",
+     "triangles": 444,
+     "min": [
+      -0.117,
+      -0.42,
+      -0.28
+     ],
+     "max": [
+      0.117,
+      0.42,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.117,
+      -0.28,
+      0.117,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "cradlerail-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "cradlerail-rod__0",
+     "triangles": 476,
+     "min": [
+      -0.113,
+      -0.465,
+      -0.32
+     ],
+     "max": [
+      0.113,
+      0.407,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.113,
+      -0.32,
+      0.113,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hundredheat-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "hundredheat-rod__0",
+     "triangles": 384,
+     "min": [
+      -0.085,
+      -0.47,
+      -0.417
+     ],
+     "max": [
+      0.085,
+      0.47,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.085,
+      -0.417,
+      0.085,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rods-door",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "rods-door__0",
+     "triangles": 520,
+     "min": [
+      -1.684,
+      0.0,
+      -1.12
+     ],
+     "max": [
+      1.684,
+      2.16,
+      1.482
+     ],
+     "lights": [
+      [
+       -0.95,
+       0.6,
+       1.15
+      ]
+     ],
+     "feet": [
+      -1.684,
+      -1.12,
+      1.684,
+      1.482
+     ]
+    }
+   ]
+  },
+  {
+   "name": "long-thaw-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "long-thaw-rod__0",
+     "triangles": 450,
+     "min": [
+      -0.134,
+      -0.48,
+      -0.36
+     ],
+     "max": [
+      0.134,
+      0.36,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.134,
+      -0.36,
+      0.134,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "latelight-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "latelight-rod__0",
+     "triangles": 362,
+     "min": [
+      -0.15,
+      -0.227,
+      -0.31
+     ],
+     "max": [
+      0.15,
+      0.495,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.15,
+      -0.31,
+      0.15,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "eighth-cup-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "eighth-cup-rod__0",
+     "triangles": 452,
+     "min": [
+      -0.243,
+      -0.274,
+      -0.31
+     ],
+     "max": [
+      0.243,
+      0.34,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.243,
+      -0.31,
+      0.243,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "borrowed-reed-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "borrowed-reed-rod__0",
+     "triangles": 340,
+     "min": [
+      -0.12,
+      -0.37,
+      -0.467
+     ],
+     "max": [
+      0.108,
+      0.44,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.12,
+      -0.467,
+      0.108,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "snooze-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "snooze-rod__0",
+     "triangles": 424,
+     "min": [
+      -0.12,
+      -0.343,
+      -0.315
+     ],
+     "max": [
+      0.12,
+      0.47,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.12,
+      -0.315,
+      0.12,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "old-lamp",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "old-lamp__0",
+     "triangles": 232,
+     "min": [
+      -0.28,
+      0.0,
+      -0.3
+     ],
+     "max": [
+      0.28,
+      3.16,
+      0.3
+     ],
+     "lights": [],
+     "feet": [
+      -0.222,
+      -0.222,
+      0.222,
+      0.222
+     ]
+    }
+   ]
+  },
+  {
+   "name": "old-lamp-flame",
+   "group": "props",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "old-lamp-flame__0",
+     "triangles": 62,
+     "min": [
+      -0.234,
+      2.34,
+      -0.27
+     ],
+     "max": [
+      0.234,
+      2.84,
+      0.27
+     ],
+     "lights": []
+    }
+   ]
+  },
+  {
+   "name": "ivy-lamp",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "ivy-lamp__0",
+     "triangles": 512,
+     "min": [
+      -0.376,
+      -0.1,
+      -0.357
+     ],
+     "max": [
+      0.376,
+      3.16,
+      0.357
+     ],
+     "lights": [],
+     "feet": [
+      -0.376,
+      -0.357,
+      0.376,
+      0.357
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lamp-barrow",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "lamp-barrow__0",
+     "triangles": 442,
+     "min": [
+      -1.0,
+      0.0,
+      -0.46
+     ],
+     "max": [
+      1.45,
+      2.82,
+      0.48
+     ],
+     "lights": [
+      [
+       -0.92,
+       2.6,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -0.99,
+      -0.46,
+      1.45,
+      0.48
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lighting-pole",
+   "group": "props",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "lighting-pole__0",
+     "triangles": 72,
+     "min": [
+      -0.09,
+      -0.5,
+      -0.086
+     ],
+     "max": [
+      0.125,
+      1.96,
+      0.086
+     ],
+     "lights": [],
+     "feet": [
+      -0.023,
+      -0.023,
+      0.023,
+      0.023
+     ]
+    }
+   ]
+  },
+  {
+   "name": "low-door",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "low-door__0",
+     "triangles": 550,
+     "min": [
+      -1.55,
+      0.0,
+      -1.3
+     ],
+     "max": [
+      1.55,
+      2.57,
+      1.87
+     ],
+     "lights": [],
+     "feet": [
+      -1.5,
+      -1.25,
+      1.5,
+      1.87
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lane-grate",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "lane-grate__0",
+     "triangles": 108,
+     "min": [
+      -0.75,
+      0.0,
+      -0.5
+     ],
+     "max": [
+      0.75,
+      0.06,
+      0.5
+     ],
+     "lights": [],
+     "feet": [
+      -0.75,
+      -0.5,
+      0.75,
+      0.5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "harbour-mark",
+   "group": "props",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "harbour-mark__0",
+     "triangles": 152,
+     "min": [
+      -1.833,
+      -0.1,
+      -1.294
+     ],
+     "max": [
+      1.427,
+      3.26,
+      1.41
+     ],
+     "lights": [
+      [
+       0.0,
+       2.7,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -1.833,
+      -1.294,
+      1.427,
+      1.41
+     ]
+    },
+    {
+     "node": "harbour-mark__1",
+     "triangles": 138,
+     "min": [
+      -1.86,
+      -0.1,
+      -1.365
+     ],
+     "max": [
+      1.559,
+      3.38,
+      1.461
+     ],
+     "lights": [
+      [
+       0.0,
+       2.7,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -1.86,
+      -1.365,
+      1.559,
+      1.461
+     ]
+    }
+   ]
+  },
+  {
+   "name": "harbour-hand",
+   "group": "props",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "harbour-hand__0",
+     "triangles": 164,
+     "min": [
+      -0.98,
+      1.15,
+      1.695
+     ],
+     "max": [
+      0.98,
+      2.04,
+      2.26
+     ],
+     "lights": [],
+     "feet": [
+      -0.98,
+      1.695,
+      0.98,
+      2.26
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bar-door",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bar-door__0",
+     "triangles": 328,
+     "min": [
+      -0.95,
+      0.0,
+      -0.3
+     ],
+     "max": [
+      0.95,
+      3.02,
+      0.7
+     ],
+     "lights": [],
+     "feet": [
+      -0.85,
+      -0.35,
+      0.85,
+      0.35
+     ]
+    }
+   ]
+  },
+  {
+   "name": "guest-bench",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "guest-bench__0",
+     "triangles": 120,
+     "min": [
+      -0.78,
+      0.0,
+      -0.347
+     ],
+     "max": [
+      0.78,
+      0.982,
+      0.25
+     ],
+     "lights": [],
+     "feet": [
+      -0.78,
+      -0.347,
+      0.78,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "guest-bell",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "guest-bell__0",
+     "triangles": 192,
+     "min": [
+      -0.39,
+      0.0,
+      -0.292
+     ],
+     "max": [
+      0.577,
+      2.08,
+      0.292
+     ],
+     "lights": [],
+     "feet": [
+      -0.31,
+      -0.292,
+      0.435,
+      0.292
+     ]
+    }
+   ]
+  },
+  {
+   "name": "guest-boat",
+   "group": "props",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "guest-boat__0",
+     "triangles": 434,
+     "min": [
+      -1.26,
+      -0.3,
+      -1.26
+     ],
+     "max": [
+      1.26,
+      2.6,
+      1.26
+     ],
+     "lights": [],
+     "feet": [
+      -1.26,
+      -1.26,
+      1.26,
+      1.26
+     ]
+    }
+   ]
+  },
+  {
+   "name": "held-breath-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "held-breath-rod__0",
+     "triangles": 348,
+     "min": [
+      -0.12,
+      -0.446,
+      -0.31
+     ],
+     "max": [
+      0.12,
+      0.446,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.12,
+      -0.31,
+      0.12,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "highflier-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "highflier-rod__0",
+     "triangles": 344,
+     "min": [
+      -0.085,
+      -0.42,
+      -0.28
+     ],
+     "max": [
+      0.085,
+      0.42,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.085,
+      -0.28,
+      0.085,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "sledge-runner-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "sledge-runner-rod__0",
+     "triangles": 416,
+     "min": [
+      -0.12,
+      -0.4,
+      -0.28
+     ],
+     "max": [
+      0.12,
+      0.359,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.12,
+      -0.28,
+      0.12,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "shinbone-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "shinbone-rod__0",
+     "triangles": 364,
+     "min": [
+      -0.17,
+      -0.41,
+      -0.422
+     ],
+     "max": [
+      0.17,
+      0.41,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.17,
+      -0.422,
+      0.17,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "clearpane-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "clearpane-rod__0",
+     "triangles": 316,
+     "min": [
+      -0.1,
+      -0.47,
+      -0.28
+     ],
+     "max": [
+      0.1,
+      0.424,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.1,
+      -0.28,
+      0.1,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "slowfrost-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "slowfrost-rod__0",
+     "triangles": 418,
+     "min": [
+      -0.157,
+      -0.46,
+      -0.48
+     ],
+     "max": [
+      0.157,
+      0.46,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.157,
+      -0.48,
+      0.157,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "fortieth-step-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "fortieth-step-rod__0",
+     "triangles": 464,
+     "min": [
+      -0.095,
+      -0.488,
+      -0.32
+     ],
+     "max": [
+      0.095,
+      0.42,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.095,
+      -0.32,
+      0.095,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "orrowen-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "orrowen-rod__0",
+     "triangles": 498,
+     "min": [
+      -0.224,
+      -0.3,
+      -0.3
+     ],
+     "max": [
+      0.267,
+      0.34,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.224,
+      -0.3,
+      0.267,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "brolly-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "brolly-rod__0",
+     "triangles": 336,
+     "min": [
+      -0.34,
+      -0.476,
+      -0.453
+     ],
+     "max": [
+      0.34,
+      0.495,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.34,
+      -0.453,
+      0.34,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "sprig-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "sprig-rod__0",
+     "triangles": 312,
+     "min": [
+      -0.085,
+      -0.427,
+      -0.28
+     ],
+     "max": [
+      0.085,
+      0.49,
+      1.902
+     ],
+     "lights": [],
+     "feet": [
+      -0.085,
+      -0.28,
+      0.085,
+      1.902
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rainstick-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "rainstick-rod__0",
+     "triangles": 488,
+     "min": [
+      -0.237,
+      -0.469,
+      -0.364
+     ],
+     "max": [
+      0.237,
+      0.487,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.237,
+      -0.364,
+      0.237,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "stand-still-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "stand-still-rod__0",
+     "triangles": 296,
+     "min": [
+      -0.184,
+      -0.48,
+      -0.28
+     ],
+     "max": [
+      0.184,
+      0.36,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.184,
+      -0.28,
+      0.184,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "elder-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "elder-rod__0",
+     "triangles": 512,
+     "min": [
+      -0.095,
+      -0.227,
+      -0.284
+     ],
+     "max": [
+      0.095,
+      0.467,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.095,
+      -0.284,
+      0.095,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "amberline-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "amberline-rod__0",
+     "triangles": 444,
+     "min": [
+      -0.125,
+      -0.38,
+      -0.28
+     ],
+     "max": [
+      0.125,
+      0.251,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.125,
+      -0.28,
+      0.125,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "counterweight-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "counterweight-rod__0",
+     "triangles": 336,
+     "min": [
+      -0.12,
+      -0.458,
+      -0.28
+     ],
+     "max": [
+      0.12,
+      0.487,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.12,
+      -0.28,
+      0.12,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "second-bite-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "second-bite-rod__0",
+     "triangles": 424,
+     "min": [
+      -0.085,
+      -0.378,
+      -0.28
+     ],
+     "max": [
+      0.085,
+      0.303,
+      1.902
+     ],
+     "lights": [],
+     "feet": [
+      -0.085,
+      -0.28,
+      0.085,
+      1.902
+     ]
+    }
+   ]
+  },
+  {
+   "name": "skyhook-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "skyhook-rod__0",
+     "triangles": 388,
+     "min": [
+      -0.13,
+      -0.227,
+      -0.28
+     ],
+     "max": [
+      0.13,
+      0.485,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.13,
+      -0.28,
+      0.13,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "mooring-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "mooring-rod__0",
+     "triangles": 436,
+     "min": [
+      -0.087,
+      -0.371,
+      -0.28
+     ],
+     "max": [
+      0.087,
+      0.169,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.087,
+      -0.28,
+      0.087,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "weatherwise-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "weatherwise-rod__0",
+     "triangles": 420,
+     "min": [
+      -0.085,
+      -0.351,
+      -0.28
+     ],
+     "max": [
+      0.085,
+      0.48,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.085,
+      -0.28,
+      0.085,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "count-of-seven-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "count-of-seven-rod__0",
+     "triangles": 548,
+     "min": [
+      -0.11,
+      -0.466,
+      -0.28
+     ],
+     "max": [
+      0.11,
+      0.204,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.11,
+      -0.28,
+      0.11,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "crown-prong-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "crown-prong-rod__0",
+     "triangles": 544,
+     "min": [
+      -0.3,
+      -0.369,
+      -0.378
+     ],
+     "max": [
+      0.3,
+      0.44,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.3,
+      -0.378,
+      0.3,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "weatherback-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "weatherback-rod__0",
+     "triangles": 456,
+     "min": [
+      -0.085,
+      -0.444,
+      -0.28
+     ],
+     "max": [
+      0.085,
+      0.495,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.085,
+      -0.28,
+      0.085,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pitch-pipe-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "pitch-pipe-rod__0",
+     "triangles": 460,
+     "min": [
+      -0.085,
+      -0.3,
+      -0.28
+     ],
+     "max": [
+      0.085,
+      0.15,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.085,
+      -0.28,
+      0.085,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "upbeat-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "upbeat-rod__0",
+     "triangles": 438,
+     "min": [
+      -0.09,
+      -0.227,
+      -0.42
+     ],
+     "max": [
+      0.085,
+      0.476,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.09,
+      -0.42,
+      0.085,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "spare-verse-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "spare-verse-rod__0",
+     "triangles": 496,
+     "min": [
+      -0.087,
+      -0.382,
+      -0.28
+     ],
+     "max": [
+      0.087,
+      0.438,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.087,
+      -0.28,
+      0.087,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rose-window-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "rose-window-rod__0",
+     "triangles": 580,
+     "min": [
+      -0.1,
+      -0.26,
+      -0.374
+     ],
+     "max": [
+      0.085,
+      0.49,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.1,
+      -0.374,
+      0.085,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "clamorne-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "clamorne-rod__0",
+     "triangles": 500,
+     "min": [
+      -0.085,
+      -0.43,
+      -0.28
+     ],
+     "max": [
+      0.085,
+      0.34,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.085,
+      -0.28,
+      0.085,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dead-weight-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "dead-weight-rod__0",
+     "triangles": 352,
+     "min": [
+      -0.13,
+      -0.5,
+      -0.385
+     ],
+     "max": [
+      0.13,
+      0.1,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.13,
+      -0.385,
+      0.13,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wick-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "wick-rod__0",
+     "triangles": 316,
+     "min": [
+      -0.1,
+      -0.38,
+      -0.28
+     ],
+     "max": [
+      0.1,
+      0.48,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.1,
+      -0.28,
+      0.1,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "not-today-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "not-today-rod__0",
+     "triangles": 420,
+     "min": [
+      -0.11,
+      -0.34,
+      -0.28
+     ],
+     "max": [
+      0.11,
+      0.46,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.11,
+      -0.28,
+      0.11,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "night-light-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "night-light-rod__0",
+     "triangles": 588,
+     "min": [
+      -0.14,
+      -0.468,
+      -0.387
+     ],
+     "max": [
+      0.14,
+      0.48,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.14,
+      -0.387,
+      0.14,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "still-on-line-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "still-on-line-rod__0",
+     "triangles": 580,
+     "min": [
+      -0.11,
+      -0.31,
+      -0.28
+     ],
+     "max": [
+      0.11,
+      0.33,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.11,
+      -0.28,
+      0.11,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "home-lamp",
+   "group": "props",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "home-lamp__0",
+     "triangles": 138,
+     "min": [
+      -0.17,
+      0.0,
+      -0.526
+     ],
+     "max": [
+      0.153,
+      1.084,
+      0.043
+     ],
+     "lights": [
+      [
+       0.0,
+       0.75,
+       -0.36
+      ]
+     ],
+     "feet": [
+      -0.17,
+      -0.526,
+      0.153,
+      0.043
+     ]
+    }
+   ]
+  },
+  {
+   "name": "old-boat",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "old-boat__0",
+     "triangles": 180,
+     "min": [
+      -0.76,
+      0.0,
+      -1.945
+     ],
+     "max": [
+      0.793,
+      0.76,
+      1.781
+     ],
+     "lights": [],
+     "feet": [
+      -0.65,
+      -1.6,
+      0.65,
+      1.6
+     ]
+    }
+   ]
+  },
+  {
+   "name": "boat-light",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "boat-light__0",
+     "triangles": 84,
+     "min": [
+      -1.034,
+      0.0,
+      -1.982
+     ],
+     "max": [
+      1.034,
+      0.05,
+      2.101
+     ],
+     "lights": [
+      [
+       0.9,
+       0.04,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -1.034,
+      -1.982,
+      1.034,
+      2.101
+     ]
+    }
+   ]
+  },
+  {
+   "name": "chalk-word",
+   "group": "props",
+   "sits": "wall",
+   "variants": [
+    {
+     "node": "chalk-word__0",
+     "triangles": 72,
+     "min": [
+      -0.725,
+      0.0,
+      -0.015
+     ],
+     "max": [
+      0.725,
+      1.1,
+      0.05
+     ],
+     "lights": [],
+     "feet": [
+      -0.725,
+      -0.015,
+      0.725,
+      0.05
+     ]
+    }
+   ]
+  },
+  {
+   "name": "nightjar-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "nightjar-rod__0",
+     "triangles": 332,
+     "min": [
+      -0.11,
+      -0.217,
+      -0.28
+     ],
+     "max": [
+      0.11,
+      0.47,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.11,
+      -0.28,
+      0.11,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "second-knock-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "second-knock-rod__0",
+     "triangles": 476,
+     "min": [
+      -0.105,
+      -0.49,
+      -0.28
+     ],
+     "max": [
+      0.105,
+      0.42,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.105,
+      -0.28,
+      0.105,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "say-again-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "say-again-rod__0",
+     "triangles": 484,
+     "min": [
+      -0.125,
+      -0.317,
+      -0.384
+     ],
+     "max": [
+      0.125,
+      0.5,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.125,
+      -0.384,
+      0.125,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "crooked-stone",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "crooked-stone__0",
+     "triangles": 212,
+     "min": [
+      -0.76,
+      -0.131,
+      -0.504
+     ],
+     "max": [
+      0.9,
+      2.002,
+      1.2
+     ],
+     "lights": [],
+     "feet": [
+      -0.76,
+      -0.479,
+      0.9,
+      1.2
+     ]
+    }
+   ]
+  },
+  {
+   "name": "unlanded-card",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "unlanded-card__0",
+     "triangles": 96,
+     "min": [
+      -0.358,
+      -0.001,
+      -0.29
+     ],
+     "max": [
+      0.36,
+      0.132,
+      0.296
+     ],
+     "lights": [
+      [
+       0.0,
+       0.1,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -0.358,
+      -0.29,
+      0.36,
+      0.296
+     ]
+    }
+   ]
+  },
+  {
+   "name": "same-old-stick-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "same-old-stick-rod__0",
+     "triangles": 336,
+     "min": [
+      -0.082,
+      -0.192,
+      -0.262
+     ],
+     "max": [
+      0.082,
+      0.48,
+      1.903
+     ],
+     "lights": [],
+     "feet": [
+      -0.082,
+      -0.262,
+      0.082,
+      1.903
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pinhook-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "pinhook-rod__0",
+     "triangles": 512,
+     "min": [
+      -0.134,
+      -0.3,
+      -0.365
+     ],
+     "max": [
+      0.134,
+      0.257,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.134,
+      -0.365,
+      0.134,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "magpie-shelf-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "magpie-shelf-rod__0",
+     "triangles": 464,
+     "min": [
+      -0.11,
+      -0.227,
+      -0.28
+     ],
+     "max": [
+      0.11,
+      0.478,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.11,
+      -0.28,
+      0.11,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "errand-pole-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "errand-pole-rod__0",
+     "triangles": 398,
+     "min": [
+      -0.125,
+      -0.365,
+      -0.28
+     ],
+     "max": [
+      0.125,
+      0.33,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.125,
+      -0.28,
+      0.125,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "good-company-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "good-company-rod__0",
+     "triangles": 484,
+     "min": [
+      -0.085,
+      -0.283,
+      -0.28
+     ],
+     "max": [
+      0.085,
+      0.5,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.085,
+      -0.28,
+      0.085,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "two-waters-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "two-waters-rod__0",
+     "triangles": 368,
+     "min": [
+      -0.085,
+      -0.39,
+      -0.28
+     ],
+     "max": [
+      0.085,
+      0.37,
+      1.899
+     ],
+     "lights": [],
+     "feet": [
+      -0.085,
+      -0.28,
+      0.085,
+      1.899
+     ]
+    }
+   ]
+  },
+  {
+   "name": "whole-chord-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "whole-chord-rod__0",
+     "triangles": 428,
+     "min": [
+      -0.085,
+      -0.47,
+      -0.351
+     ],
+     "max": [
+      0.085,
+      0.09,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.085,
+      -0.351,
+      0.085,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "any-old-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "any-old-rod__0",
+     "triangles": 568,
+     "min": [
+      -0.085,
+      -0.227,
+      -0.28
+     ],
+     "max": [
+      0.085,
+      0.49,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.085,
+      -0.28,
+      0.085,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bare-hook-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "bare-hook-rod__0",
+     "triangles": 392,
+     "min": [
+      -0.05,
+      -0.468,
+      -0.13
+     ],
+     "max": [
+      0.045,
+      0.13,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.05,
+      -0.13,
+      0.045,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pennant",
+   "group": "props",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "pennant__0",
+     "triangles": 212,
+     "min": [
+      -0.309,
+      -0.24,
+      -0.309
+     ],
+     "max": [
+      1.18,
+      2.14,
+      0.309
+     ],
+     "lights": [],
+     "feet": [
+      -0.309,
+      -0.309,
+      1.18,
+      0.309
+     ]
+    },
+    {
+     "node": "pennant__1",
+     "triangles": 212,
+     "min": [
+      -0.309,
+      -0.24,
+      -0.309
+     ],
+     "max": [
+      1.18,
+      2.14,
+      0.309
+     ],
+     "lights": [],
+     "feet": [
+      -0.309,
+      -0.309,
+      1.18,
+      0.309
+     ]
+    },
+    {
+     "node": "pennant__2",
+     "triangles": 212,
+     "min": [
+      -0.309,
+      -0.24,
+      -0.309
+     ],
+     "max": [
+      1.18,
+      2.14,
+      0.309
+     ],
+     "lights": [],
+     "feet": [
+      -0.309,
+      -0.309,
+      1.18,
+      0.309
+     ]
+    }
+   ]
+  },
+  {
+   "name": "cutting-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "cutting-rod__0",
+     "triangles": 328,
+     "min": [
+      -0.089,
+      -0.27,
+      -0.345
+     ],
+     "max": [
+      0.089,
+      0.28,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.089,
+      -0.345,
+      0.089,
+      1.9
+     ]
+    },
+    {
+     "node": "cutting-rod__1",
+     "triangles": 368,
+     "min": [
+      -0.13,
+      -0.27,
+      -0.345
+     ],
+     "max": [
+      0.13,
+      0.42,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.13,
+      -0.345,
+      0.13,
+      1.9
+     ]
+    },
+    {
+     "node": "cutting-rod__2",
+     "triangles": 368,
+     "min": [
+      -0.12,
+      -0.56,
+      -0.345
+     ],
+     "max": [
+      0.12,
+      0.28,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.12,
+      -0.345,
+      0.12,
+      1.9
+     ]
+    },
+    {
+     "node": "cutting-rod__3",
+     "triangles": 424,
+     "min": [
+      -0.12,
+      -0.27,
+      -0.345
+     ],
+     "max": [
+      0.12,
+      0.32,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.12,
+      -0.345,
+      0.12,
+      1.9
+     ]
+    },
+    {
+     "node": "cutting-rod__4",
+     "triangles": 424,
+     "min": [
+      -0.12,
+      -0.27,
+      -0.345
+     ],
+     "max": [
+      0.12,
+      0.451,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.12,
+      -0.345,
+      0.12,
+      1.9
      ]
     }
    ]

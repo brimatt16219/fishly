@@ -181,6 +181,8 @@ export interface PlayerView {
   rod: string;
   /** Whether that rod is worn gilded. */
   gilt: boolean;
+  /** The flower on it, by id, if it takes one. */
+  head: string;
   /** The enchant on it whose sparks show, by its id, or empty. */
   glow: string;
   /** The id of the bobber on their line. */

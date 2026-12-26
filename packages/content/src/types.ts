@@ -632,6 +632,11 @@ export interface Bait {
   gives?: Pick<GearGives, 'xp' | 'heavier' | 'giants' | 'outOfHours'>;
   /** With `draw`: it draws every fish of this outline, in every water, and no fish has it for a favourite. */
   kin?: Exclude<OutlineId, 'great' | 'skim'>;
+  /**
+   * The one fish that wants it, by id. In its own water it bites whatever the hour, and as often
+   * as its rarity ever may with all the luck there is. To every other fish it is no bait at all.
+   */
+  only?: string;
   /** Percent likelier that a Common fish bites, beside all others. */
   plain?: number;
   /** It does nothing to a catch but make a scene of it (`oddBaits.ts`). */

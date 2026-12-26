@@ -1041,6 +1041,8 @@ export {
   borrowing,
   type ChartMark,
   type Drawer,
+  headed,
+  headsFor,
   isLendable,
   JOBS_RECORD,
   type JobsDone,

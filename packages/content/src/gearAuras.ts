@@ -558,6 +558,37 @@ export const ROD_AURAS: Readonly<Record<string, GearAura>> = {
     ],
     throws: { shapes: ['petal', 'bud'], inks: [[0x9fd03c, 0xf4ffd0]] },
   },
+  // The buds glow, and let go of a warm fleck now and then.
+  'cutting-rod': {
+    power: 2,
+    layers: [
+      {
+        motion: 'flash',
+        shapes: ['dot', 'bud', 'petal', 'bud', 'dot'],
+        inks: [
+          [0xf08a3c, 0xfff0c0],
+          [0xe0555c, 0xffb0c8],
+        ],
+        count: 4,
+        from: 0.35,
+        to: 0.95,
+        reach: 4,
+        seconds: 3.6,
+      },
+      {
+        motion: 'fall',
+        shapes: ['petal', 'dot'],
+        inks: [[0xffd08a, 0x8a3a30]],
+        count: 3,
+        from: 0.4,
+        to: 0.95,
+        reach: 18,
+        sway: 6,
+        seconds: 4.8,
+      },
+    ],
+    throws: { shapes: ['petal', 'bud'], inks: [[0xf08a3c, 0xfff0c0]] },
+  },
   // It drips from the rim, as one does that has only just been put down.
   'brolly-rod': {
     power: 1,

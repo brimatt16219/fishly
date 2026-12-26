@@ -26,6 +26,8 @@ export const PlayerState = schema(
     glow: t.string().default(''),
     /** Whether that rod is worn gilded, for its three jobs. */
     gilt: t.boolean().default(false),
+    /** The flower on that rod, by id, if it is the one that takes them. Else empty. */
+    head: t.string().default(''),
     /** The id of the bobber on their line. */
     bobber: t.string().default(''),
     /** The boat they are aboard, by its owner's id, or empty. Aboard, the place below is the boat's own. */

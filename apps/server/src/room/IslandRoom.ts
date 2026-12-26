@@ -1792,6 +1792,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.rodWorks.bring(id, saved?.quests);
     this.tackle.bring(id, saved?.quests);
     player.gilt = this.tackle.isGilded(id, player.rod);
+    if (content.rods.find((rod) => rod.id === player.rod)?.gives?.heads) {
+      player.head = this.tackle.head(id) ?? '';
+    }
     const host = new FishingHost({
       content: islandSettings.content,
       send: (message: ServerMessage) => {
@@ -1968,6 +1971,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       kept: (rodId) => this.rodWorks.of(id, rodId),
       keep: (rodId, kept) => this.rodWorks.keep(id, rodId, kept),
       lent: () => this.tackle.lent(id),
+      head: () => this.tackle.head(id),
       asked: () => this.seats.get(id)?.quests.wanted ?? [],
       others: ({ x, z }, water, metres) => watersNear(this.walk, { x, z }, water, metres),
       leave: (rodId, leaves, spot) => {
@@ -2384,7 +2388,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       if (player) {
         player.rod = change.rodId;
         player.glow = seat.altar.shownOn(change.rodId);
-        player.gilt = this.tackle.isGilded(id, change.rodId);
+        this.tackle.show(seat);
       }
       this.write(seat, (store, who) => store.setRod(who, change.rodId));
       // The odds the book shows are for the rod in hand.

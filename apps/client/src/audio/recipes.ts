@@ -1,6 +1,7 @@
 import { type ArrivalEffect, arrivalRecipes } from './arrivalRecipes';
 import { type BellowsEffect, bellowsRecipes } from './bellowsRecipes';
 import { type BirdEffect, birdRecipes } from './birdRecipes';
+import { type BobberEffect, bobberRecipes } from './bobberRecipes';
 import { type BossEffect, bossRecipes } from './bossRecipes';
 import { type CalderaEffect, calderaRecipes } from './calderaRecipes';
 import { type CallEffect, callRecipes } from './callRecipes';
@@ -231,7 +232,8 @@ export type Effect =
   | SwallowEffect
   | HalfPintEffect
   | RarityEffect
-  | CallEffect;
+  | CallEffect
+  | BobberEffect;
 
 export interface EffectOptions {
   /** Bigger is a bigger fish or a harder throw: 1 to 3. */
@@ -239,6 +241,8 @@ export interface EffectOptions {
   surface?: Surface;
   /** Which of the five bowls is struck: 0 to 4, from the lowest note to the highest. For a rarity, `toldNote`. */
   note?: number;
+  /** Whose voice it is: the id of a bobber. */
+  of?: string;
 }
 
 /** Six claps, no two quite alike. */
@@ -787,6 +791,7 @@ const RECIPES: Record<Effect, Recipe> = {
   ...halfPintRecipes(tone, hiss),
   ...rarityRecipes(tone, hiss),
   ...callRecipes(tone, hiss),
+  ...bobberRecipes(tone, hiss),
   ...worksRecipes(tone, hiss),
 };
 

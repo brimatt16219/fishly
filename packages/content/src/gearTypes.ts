@@ -166,6 +166,11 @@ export interface GearGives {
   rings?: { areas: readonly AreaId[]; share: number; each: StatChange; strength: number };
   /** It does what any one other rod of its player's does, in place of a gift of its own (`borrows` in packages/shared). */
   borrows?: true;
+  /**
+   * It takes a flower of Cinderbloom, one at a time, and with each it gives something else in
+   * place of a gift of its own (`headed` in packages/shared).
+   */
+  heads?: readonly RodHead[];
   /** A clean catch counts so many times towards the mastery of its species. */
   mastery?: number;
   /** Fed so many plain `fish` it is full, and the next catch comes `heavier`. Then it is empty again. */
@@ -181,6 +186,15 @@ export interface GearGives {
     wait: number;
     coat?: { id: string; chance: number };
   };
+}
+
+/** A flower that sits on a rod. It is its player's once they have landed the fish that comes to it. */
+export interface RodHead {
+  /** The id of a flower of the beds (`cinderbloom.ts`), in the order of the model's versions. */
+  flower: string;
+  name: string;
+  fish: string;
+  gives: Pick<GearGives, 'stats' | 'nap' | 'lends' | 'second' | 'heavier'>;
 }
 
 /** What a bait is for: the first of these that it has. */

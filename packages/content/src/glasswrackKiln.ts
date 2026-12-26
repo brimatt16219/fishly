@@ -108,6 +108,7 @@ export const KILN: KilnRules = {
         'fizzing-lozenge',
         'cold-porridge',
         'fog-dumpling',
+        'road-crumb',
       ],
     },
     {
@@ -122,6 +123,7 @@ export const KILN: KilnRules = {
         'cinder-moth',
         'suet-pudding',
         'second-helping',
+        'end-of-wool',
       ],
     },
     {
@@ -159,7 +161,7 @@ export const KILN: KilnRules = {
       id: 'pearl',
       name: 'Pearl',
       says: 'Something round and white rolls about in it.',
-      baits: ['salted-roe', 'peeler-crab', 'loud-cheese', 'saucer-crumb'],
+      baits: ['salted-roe', 'peeler-crab', 'loud-cheese', 'saucer-crumb', 'round-pebble'],
     },
     {
       id: 'minnow',

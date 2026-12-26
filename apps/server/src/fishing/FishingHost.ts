@@ -30,6 +30,7 @@ import {
   type Gear,
   gearOf,
   type HauledFish,
+  headed,
   isLendable,
   isPerfectCast,
   isSeventh,
@@ -287,6 +288,8 @@ export interface HostOptions {
   keep?: (rodId: string, kept: RodKept) => void;
   /** The rod whose gift another borrows, by id. Without this, none does. */
   lent?: () => string | undefined;
+  /** The flower on the rod that takes one, by id. */
+  head?: () => string | undefined;
   /** Fish that somebody has asked the player for, by id. */
   asked?: () => readonly string[];
   /** The other ordinary waters of the same place within so many metres of a spot, the nearest first. */
@@ -1252,7 +1255,7 @@ export class FishingHost {
     return {
       ...(pet && { pet }),
       ...(rings && { rings: ringsOn(rings, this.options.content.fish, caught) }),
-      rod: borrowing(this.rod, working),
+      rod: borrowing(headed(this.rod, this.options.head?.()), working),
       enchants: enchants?.(this.rod.id) ?? [],
       ...(loadout?.() ?? { charms: [] }),
       ...(this.options.kept && { kept: this.options.kept(working.id) }),
@@ -1285,7 +1288,9 @@ export class FishingHost {
   get working(): Rod {
     const id = this.rod.gives?.borrows && this.options.lent?.();
     const from = id && this.options.content.rods.find((rod) => rod.id === id);
-    return from && isLendable(from) && this.options.owns?.(from.id) !== false ? from : this.rod;
+    return from && isLendable(from) && this.options.owns?.(from.id) !== false
+      ? from
+      : headed(this.rod, this.options.head?.());
   }
 
   /** Seconds between when a step of the fight was due and now. */

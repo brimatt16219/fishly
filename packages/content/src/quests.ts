@@ -22,6 +22,7 @@ import { UNDERSOLD_QUESTS } from './insides/undersoldTale.ts';
 import { UNLANDED_QUESTS } from './insides/unlandedTale.ts';
 import { CRUST_QUESTS } from './insides/upperCrustFolk.ts';
 import { LATE_QUESTS } from './lateFolk.ts';
+import { LOVED_QUESTS } from './lovedFish.ts';
 import { STEPS } from './maps/coralSteps.ts';
 import { CLIFF, LAWN, SAND, TERRACE } from './maps/rows.ts';
 import { NOTICING_QUESTS } from './noticingQuests.ts';
@@ -1147,6 +1148,7 @@ export const QUESTS: readonly Quest[] = [
   ...TOWN_TALES,
   ...TOWN_ERRANDS,
   ...FAR_TOWN_ERRANDS,
+  ...LOVED_QUESTS,
   ...LOOKOUT_QUESTS,
   ...DEEDS,
   ...EXAMS,
