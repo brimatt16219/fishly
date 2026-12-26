@@ -1,6 +1,7 @@
 import '../../../../packages/shared/src/proving.ts';
 
 import { HALF_PINT, inRoom } from '@fishly/content';
+import { CONTENT } from '@fishly/content/secret';
 import {
   HALF_PINT_RECORD,
   newQuest,
@@ -9,6 +10,7 @@ import {
   pintFoundOf,
   pintWhalesAt,
   ROOM,
+  xpToNext,
 } from '@fishly/shared';
 import { eq } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
@@ -273,7 +275,10 @@ describe('what is found', () => {
     const page = await under([], 'green', [lamp?.x ?? 0, lamp?.z ?? 0]);
     expect(await refusal(page, { type: 'take', id: 'stove' })).toBe('away');
     ask(page, { type: 'take', id: 'lamp' });
-    expect(await heard(page, 'got')).toMatchObject({ id: 'lamp', xp: lamp?.xp });
+    // Worth more than a beginner's whole level, so it brings them the one level and no more.
+    const level = xpToNext(1, CONTENT.levels);
+    expect(lamp?.xp).toBeGreaterThan(level);
+    expect(await heard(page, 'got')).toMatchObject({ id: 'lamp', xp: level });
     expect(await refusal(page, { type: 'take', id: 'lamp' })).toBe('had');
     const id = page.playerId;
     await page.leave();

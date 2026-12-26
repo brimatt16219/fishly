@@ -77,6 +77,8 @@ export interface PintWorld {
   carried(seat: Seat): void;
   /** What a player has found, to be kept with the XP that it brings. */
   kept(seat: Seat, record: QuestRecord, xp: number): void;
+  /** The XP from their level to the next: a find brings nobody more than that. */
+  nextLevel(seat: Seat): number;
 }
 
 /** What somebody who went away in her has to be given back: `Returning.ts`. */
@@ -567,10 +569,15 @@ export class HalfPint {
     return undefined;
   }
 
-  /** Something is found, once for each player: kept, and screwed onto her if she is theirs. */
-  private give(seat: Seat, { id, xp }: { id: string; xp: number }, hull: Hull | undefined): void {
+  /**
+   * Something is found, once for each player: kept, and screwed onto her if she is theirs.
+   * It brings one level at most, so that a guest far below the layer is not carried up ten.
+   */
+  private give(seat: Seat, find: { id: string; xp: number }, hull: Hull | undefined): void {
+    const { id } = find;
     const had = this.foundBy(seat);
     if (had.includes(id)) return;
+    const xp = Math.min(find.xp, this.world.nextLevel(seat));
     const found = [...had, id];
     this.found.set(seat.id, found);
     this.world.kept(seat, { ...newQuest(HALF_PINT_RECORD), found, count: found.length }, xp);
