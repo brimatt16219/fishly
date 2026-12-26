@@ -163,7 +163,7 @@ describe('gear on the page', () => {
       'Turns 5% of plain fish Ambered, wherever you fish',
       "25% of a fish's moves come 0.6 s late",
       'Fish come heavier',
-      '36% of fish are Ambered at Old Daylight',
+      '50% of fish are Ambered at Old Daylight',
       'Fish out of their hour or season bite 100% more often',
       'Fish out of their hour or season bite 50% more often',
       'Lure +11 at dusk, night and dawn',
