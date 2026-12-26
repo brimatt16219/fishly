@@ -53,6 +53,7 @@ MODULES = (
     "quests",
     "aquarium",
     "comforts",
+    "festival",
     "guilds",
     "grotto",
     "town",
