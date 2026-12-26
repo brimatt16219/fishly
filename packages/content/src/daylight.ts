@@ -278,7 +278,7 @@ export const DAYLIGHT: DaylightRules = {
     spare: 0.7,
     evening: [17.4, 21.2],
   },
-  roots: { ...onDaylight(-14.2, -40), reach: 2.4, to: onDaylight(-21.4, -36.6) },
+  roots: { ...onDaylight(-16.9, -40.6), reach: 2.4, to: onDaylight(-21.4, -36.6) },
   evenings: { ferns: 3, title: 13, titleId: 'thirteenth' },
   ferns: shape.ferns.map(spot),
   tar: 'tar-pans',

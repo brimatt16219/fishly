@@ -27,6 +27,7 @@ import {
   CRUST,
   CUPS,
   DAWDLER,
+  DAYLIGHT,
   DREAMS,
   FISH,
   FLIGHT_ROOMS,
@@ -259,6 +260,9 @@ import { windTo } from './comforts/now';
 import { TradeMarks } from './comforts/TradeMarks';
 import { wantsKey, wantsOf, wantsRow } from './comforts/wants';
 import { DawdlerShow } from './dawdler/DawdlerShow';
+import { DaylightShow } from './daylight/DaylightShow';
+import { DAYLIGHT_WATER, daylightPlace } from './daylight/look';
+import { TarLump } from './daylight/TarLump';
 import { Benchmark, type BenchReport, formatBrief, formatReport } from './debug/benchmark';
 import { DemoMenu } from './debug/DemoMenu';
 import { GalleryLabels } from './debug/GalleryLabels';
@@ -611,6 +615,8 @@ const UNLOCKS = {
 const NO_SEA = { ...SEA, places: [] };
 /** Whether the mist has turned this player's boat round before. */
 const TURNED_STORE = 'fishly.turned';
+/** That the camera has gone round the ring of Old Daylight. */
+const RING_STORE = 'fishly.ring';
 /** The trap let down last, and its bait, for the next. */
 const TRAP_STORE = 'fishly.trap';
 /** The number keys that pick a quality level. 0 goes back to choosing automatically. */
@@ -879,6 +885,24 @@ async function start(): Promise<void> {
   /** The one the player is on, by the id of what they are aboard. */
   const carrierUnder = (ownerId: string | undefined) => carriers.find(({ id }) => id === ownerId);
 
+  /** Old Daylight: its light, its twelve beasts, and the ring in the evening. */
+  const daylight = world
+    ? new DaylightShow(DAYLIGHT, models, {
+        say: (words, lasts) => say(words, lasts),
+        playAt: (effect, x, z, size) =>
+          sound.playAt(effect, x, z, size === undefined ? {} : { size }),
+        play: (effect) => sound.play(effect),
+        ask: (request) => link.askDaylight(request),
+        tremble: () => {
+          if (!settings.lessFlashing) feel.shake(1, 0.16);
+        },
+        circle: (words, stops) => views.goes(words, 11, stops),
+        read: () => readStored(RING_STORE) !== null,
+        keep: () => writeStored(RING_STORE, 'yes'),
+      })
+    : undefined;
+  if (daylight) scene.add(daylight.group);
+
   /** Every boat on the water. */
   const boats = new Boats(
     {
@@ -887,7 +911,8 @@ async function start(): Promise<void> {
       splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
       gearAuras,
     },
-    carriers,
+    // Those that carry players and no boats come after those that boats are tied to.
+    [...carriers, ...(daylight?.beasts ?? [])],
   );
   scene.add(boats.group);
 
@@ -2504,6 +2529,8 @@ async function start(): Promise<void> {
   /** The name of a bait whose last piece a bite has just taken. Said once the line is in. */
   let baitGone: string | undefined;
   let habitatShown: string | undefined;
+  /** The kind of water that the line was last in. */
+  let lastWater: string | undefined;
   let moveSentAt = 0;
   const moveSent = { x: Number.NaN, z: Number.NaN, facing: Number.NaN };
   let fastHeld = false;
@@ -2545,6 +2572,14 @@ async function start(): Promise<void> {
     portraits.setFish(shown);
     const aura = auraOf(variant, wonderOf(design.id)?.wonder);
     card.show(design.name, rarityName(design.id), variant, details, stamp, aura, also);
+    // Out of the tar comes a black lump, which one rubs clean with a thumb.
+    if (lastWater === DAYLIGHT.tar)
+      card.cover(
+        new TarLump(
+          (effect) => sound.play(effect),
+          () => card.uncover(),
+        ),
+      );
     for (const words of broughtDue.splice(0)) card.bring(words);
   };
   /** The ribbon that winds once round a rare fish as it is held up. */
@@ -2630,6 +2665,7 @@ async function start(): Promise<void> {
         child !== others.group &&
         child !== boats.group &&
         child !== dawdler?.group &&
+        child !== daylight?.group &&
         child !== raft?.group &&
         child !== seaShoals.group &&
         child !== passers.group &&
@@ -3793,6 +3829,7 @@ async function start(): Promise<void> {
     cup: cups?.best ?? 0,
     homes: homes?.houses.length ?? 0,
     dreams: dreams?.dreamt.length ?? 0,
+    evenings: daylight?.evenings ?? 0,
     quickLamps: isQuick(
       LAMP_ROUND,
       lampShow?.best === undefined ? undefined : lampShow.best * 1000,
@@ -5685,6 +5722,10 @@ async function start(): Promise<void> {
     const { aboard } = crew;
     const under = carrierUnder(aboard?.ownerId);
     if (under && aboard) return carrierUse(under.rules, aboard);
+    if (aboard && daylight?.under(aboard.ownerId)) {
+      const ride = daylight.ride(aboard.ownerId);
+      return ride && { ...ride, places: [] };
+    }
     if (aboard) {
       const found = boats.of(aboard.ownerId);
       const near = found && carriers.find((one) => one.canClimb(found.boat, found.at));
@@ -5992,6 +6033,7 @@ async function start(): Promise<void> {
     tackle: (message) => tackle.hear(message),
     frost: (message) => frost?.hear(message),
     pour: (message) => swelter?.jugs.hear(message),
+    daylight: (message) => daylight?.hear(message),
     storm: (message) => storm?.hear(message),
     choir: (message) => {
       if (message.type === 'cradles') city?.cradles(message.boats);
@@ -7281,6 +7323,7 @@ async function start(): Promise<void> {
     }
     if (loop.habitat !== habitatShown) {
       habitatShown = loop.habitat;
+      lastWater = loop.habitat ?? lastWater;
       showInfo();
     }
     if (!noteElement.hidden && seconds > noteUntil) noteElement.hidden = true;
@@ -7468,7 +7511,13 @@ async function start(): Promise<void> {
       if (island) raft.hear(island.raft, island.raftLeft, frameNow);
       raft.walk(frameNow, seconds, player.position, carriedBy?.id === raft.id);
     }
-    for (const one of carriers) {
+    daylight?.walk(
+      delta,
+      seconds,
+      sky.hour,
+      (id) => id === crew.aboard?.ownerId || others.aboard(id) > 0,
+    );
+    for (const one of [...carriers, ...(daylight?.beasts ?? [])]) {
       const takeAlong = (x: number, z: number) => carriedOn(one.was, one.at, { x, z });
       if (carriedBy?.id === one.id) line.carry(takeAlong);
       others.carryLines((ownerId) => boats.carrierOf(ownerId)?.id === one.id, takeAlong);
@@ -7518,6 +7567,17 @@ async function start(): Promise<void> {
       player.rotation.y = facing;
       // An open door is gone through by walking into it.
       if (inRoom && moved > 0 && !loop.busy && !panelOpen) insides?.walk(player.position, seconds);
+    }
+    // One of the great beasts goes on, whoever stands before it: they are shoved gently aside.
+    const aside =
+      crew.aboard || hop.going || inHall
+        ? undefined
+        : daylight?.keepOut(player.position.x, player.position.z);
+    if (aside) {
+      const { x, z } = player.position;
+      const to = walkNow()?.step(x, z, aside.x, aside.z) ?? aside;
+      player.position.x = to.x;
+      player.position.z = to.z;
     }
     // Feet follow the ground, quickly but not in one jump. Over open water
     // there is no ground, and the character keeps the height it had.
@@ -7893,6 +7953,10 @@ async function start(): Promise<void> {
       inHall || !swelter
         ? undefined
         : swelterPlace(sky.hour, hereX, hereZ, swelter.wetAt(hereX, hereZ));
+    const dawnPlace =
+      inHall || !daylight
+        ? undefined
+        : daylightPlace(sky.hour, hereX, hereZ, daylight.past(hereX, hereZ));
     const stormPlace = inHall
       ? undefined
       : crownPlace(sky.hour, hereX, hereZ, bossShow?.ray.stills);
@@ -7907,6 +7971,7 @@ async function start(): Promise<void> {
       : (emberPlace ??
         frostPlace ??
         leafPlace ??
+        dawnPlace ??
         stormPlace ??
         choirAt ??
         soundPlace ??
@@ -7921,17 +7986,19 @@ async function start(): Promise<void> {
           ? REACH_WATER
           : leafPlace && !below
             ? SWELTER_WATER
-            : stormPlace && !below
-              ? stormPlace.water
-              : choirAt && !below
-                ? CHOIR_WATER
-                : soundPlace && !below
-                  ? DEEP_WATER
-                  : lashPlace && !below
-                    ? LASHINGS_WATER
-                    : nearPlace && !below
-                      ? nearPlace.water
-                      : FEN_WATER,
+            : dawnPlace && !below
+              ? DAYLIGHT_WATER
+              : stormPlace && !below
+                ? stormPlace.water
+                : choirAt && !below
+                  ? CHOIR_WATER
+                  : soundPlace && !below
+                    ? DEEP_WATER
+                    : lashPlace && !below
+                      ? LASHINGS_WATER
+                      : nearPlace && !below
+                        ? nearPlace.water
+                        : FEN_WATER,
       sky.place?.share ?? 0,
     );
     const [green] = FEN_WATER.pools;
@@ -7993,6 +8060,15 @@ async function start(): Promise<void> {
       covered: panelOpen,
       touch: touch.visible,
       taken: bossShow?.hart.warms === true,
+    });
+    daylight?.update({
+      delta,
+      seconds,
+      hour: sky.hour,
+      dark: sky.dark,
+      player: player.position,
+      aboard: crew.aboard?.ownerId,
+      isOut: island !== undefined && !inHall && !below,
     });
     swelter?.update({
       delta,
@@ -8380,6 +8456,7 @@ async function start(): Promise<void> {
         : (ember.use(player.position.x, player.position.z) ??
           frost?.use(player.position.x, player.position.z, facing) ??
           swelter?.use(player.position.x, player.position.z) ??
+          daylight?.use(player.position.x, player.position.z) ??
           storm?.use(player.position.x, player.position.z) ??
           jar?.use(player.position.x, player.position.z) ??
           ledges?.use(player.position.x, player.position.z) ??
@@ -9041,6 +9118,7 @@ async function start(): Promise<void> {
           ...(raft?.lamps ?? []),
           ...(hunts?.lamps ?? []),
           ...(swelter?.lamps ?? []),
+          ...(daylight?.lamps ?? []),
           ...(storm?.lamps ?? []),
           ...(city?.lamps ?? []),
           ...(bossShow?.crab.lamps ?? []),

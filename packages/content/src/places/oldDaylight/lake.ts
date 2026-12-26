@@ -94,7 +94,7 @@ const HIGH = LEVEL.shelf;
 export const MINE_DOOR: Corner = [27.4, -42.4];
 
 const ON_THE_LEDGE: readonly Row[] = [
-  ['day-roots', -14.2, Y, -40, -48],
+  ['day-roots', -18.6, Y, -40.1, -39],
   ['day-nest', 15.4, HIGH, -55.6, 40, 1],
   ['day-nest', -17.6, HIGH, -57.2, 160, 1],
   ['bench', 0, HIGH, -39.6, 0],
@@ -125,7 +125,7 @@ const ABOVE = grown(
     y: HIGH,
     count: 46,
     seed: 6931,
-    avoid: [clear(0, -33, 13, 6), clear(-14.2, -40, 3), clear(0, -45, 4, 8)],
+    avoid: [clear(0, -33, 13, 6), clear(-16.9, -40.6, 3), clear(0, -45, 4, 8)],
     seeds: [
       { model: 'dawn-cushion', variant: 2, room: 1.1, often: 3 },
       { model: 'dawn-cushion', variant: 0, room: 0.5, often: 4 },

@@ -19,6 +19,7 @@ import {
   vec4,
 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
+import { LIGHT_LINE } from '../daylight/line';
 import { bayerAt, bayerThreshold } from '../effects/dither';
 import { unsheltered } from '../swelter/shelter';
 import { blended, unlit } from './glow';
@@ -648,7 +649,26 @@ export class PixelPipeline {
         .clamp(0, 1);
       const lying = step(0.05, lowness).mul(lowness.mul(0.5).add(0.5)).mul(thickness);
       const mist = mix(layers.mul(patches), lying, this.mistLying).mul(this.mistAmount);
-      const misted = mix(color.rgb, this.mistColor, mist);
+      // --- The line of the light of Old Daylight ---
+      const { middle, reach, share, kept } = LIGHT_LINE;
+      const fromLight = vec2(world.x.sub(middle.x).mul(middle.z), world.z.sub(middle.y)).length();
+      const past = fromLight.sub(reach);
+      let isKept: THREE.Node<'float'> = float(0);
+      for (const spot of kept)
+        isKept = isKept.max(step(world.xz.sub(spot.xy).length(), spot.z.sub(0.01)));
+      // The sea has a colour of its own out there, and is no part of it.
+      const isPast = step(0.18, world.y).mul(step(0.5, share)).mul(float(1).sub(isKept));
+      // In two flat steps, and on its edge one bright line.
+      const greys = step(0, past).mul(0.52).add(step(1.5, past).mul(0.4)).mul(isPast);
+      const isLine = step(-0.32, past).mul(step(past, 0)).mul(isPast);
+      const plain = color.rgb.dot(vec3(0.3, 0.59, 0.11));
+      const greyed = mix(color.rgb, vec3(0.8, 0.83, 0.9).mul(plain), greys);
+      const inLight = mix(
+        greyed,
+        vec3(1, 0.8, 0.34).mul(plain.mul(0.5).add(0.62)),
+        isLine.mul(0.8),
+      );
+      const misted = mix(inLight, this.mistColor, mist);
 
       // --- Rain ---
       // Single pixels flash where drops land, on ground, roofs and sea alike.

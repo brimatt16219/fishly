@@ -67,8 +67,8 @@ export const FERN_DEEP: PlacePart = {
   walls: [...banksOf(POOLS.fernGreat), ...banksOf(POOLS.fernSmall)],
   waters: [],
   pools: [
-    { habitat: 'fern-pools', y: WATER.pools, outline: line(POOLS.fernGreat), still: true },
-    { habitat: 'fern-pools', y: WATER.pools, outline: line(POOLS.fernSmall), still: true },
+    { habitat: 'fern-pools', y: WATER.pools, outline: line(POOLS.fernGreat) },
+    { habitat: 'fern-pools', y: WATER.pools, outline: line(POOLS.fernSmall) },
   ],
   terraces: [groundOf('ferns')],
   sounds: [
@@ -108,7 +108,7 @@ export const STONES: PlacePart = {
   walls: [...banksOf(POOLS.rimSmall), ...SHAPE.hollows.flatMap(banksOf)],
   waters: [],
   pools: [
-    { habitat: 'rim-pools', y: WATER.pools, outline: line(POOLS.rimSmall), still: true },
+    { habitat: 'rim-pools', y: WATER.pools, outline: line(POOLS.rimSmall) },
     // Dry, but on the night after a full ring.
     ...SHAPE.hollows.map((hollow) => ({
       habitat: 'ring-hollows',
@@ -214,7 +214,7 @@ export const BAY: PlacePart = {
   land: landOf('bay'),
   walls: banksOf(POOLS.rimPool),
   waters: [],
-  pools: [{ habitat: 'rim-pools', y: WATER.pools, outline: line(POOLS.rimPool), still: true }],
+  pools: [{ habitat: 'rim-pools', y: WATER.pools, outline: line(POOLS.rimPool) }],
   terraces: [groundOf('bay')],
   sounds: [{ effect: 'stoneTicks', x: 84, z: 24, every: { least: 7, most: 19 }, size: 1 }],
 };

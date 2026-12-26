@@ -4,7 +4,6 @@ import {
   type BeastRun,
   beastRound,
   bowSpot,
-  breathAt,
   byItsHead,
   fernsFor,
   inHollow,
@@ -21,6 +20,7 @@ import {
   perchAt,
   poseAt,
   readDaylightRequest,
+  ringBreath,
   wayBetween,
   wouldBow,
 } from './daylight.ts';
@@ -169,10 +169,10 @@ describe('the light', () => {
   });
 
   it('is breathed on in the evening alone', () => {
-    expect(breathAt(DAYLIGHT, 19)).toBeUndefined();
-    expect(breathAt(DAYLIGHT, 20.5)).toBeUndefined();
-    expect(breathAt(DAYLIGHT, hours.breathes)).toBeCloseTo(0);
-    expect(breathAt(DAYLIGHT, hours.breathes + DAYLIGHT.breath / 120)).toBeCloseTo(1);
+    expect(ringBreath(DAYLIGHT, 19)).toBeUndefined();
+    expect(ringBreath(DAYLIGHT, 20.5)).toBeUndefined();
+    expect(ringBreath(DAYLIGHT, hours.breathes)).toBeCloseTo(0);
+    expect(ringBreath(DAYLIGHT, hours.breathes + DAYLIGHT.breath / 120)).toBeCloseTo(1);
   });
 
   it('keeps ferns green for whoever comes often', () => {

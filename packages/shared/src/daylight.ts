@@ -1,4 +1,4 @@
-import type { Beast, BeastKind, BeastReach, Corner, DaylightRules } from '@fishly/content';
+import type { Beast, BeastKind, BeastReach, Boat, Corner, DaylightRules } from '@fishly/content';
 import type { QuestRecord } from './quests.ts';
 
 /**
@@ -51,7 +51,7 @@ export const outOfLight = ({ light }: DaylightRules, x: number, z: number): numb
   Math.hypot((x - light.x) * light.across, z - light.z);
 
 /** How full their chests are, from 0 to 1, or nothing while they do not breathe on it. */
-export function breathAt({ hours, breath, hour }: DaylightRules, at: number): number | undefined {
+export function ringBreath({ hours, breath, hour }: DaylightRules, at: number): number | undefined {
   if (at < hours.breathes || at >= hours.rises) return undefined;
   return (1 - Math.cos((((at - hours.breathes) * hour) / breath) * Math.PI * 2)) / 2;
 }
@@ -325,6 +325,30 @@ const reachOf = (a: BeastReach, b: BeastReach, share: number): BeastReach => ({
 
 /** Whether one is carried on its head, which comes down to them, and not on its back. */
 export const byItsHead = ({ bows, walks }: BeastKind): boolean => bows.ahead > walks.ahead + 0.1;
+
+/** What players stand on, on a head or a back, as a boat has it. Nobody steers it, buys it or calls it. */
+export function deckOf(rules: DaylightRules, beast: Beast): Boat {
+  const { top } = kindOf(rules, beast);
+  return {
+    id: beast.id,
+    name: beast.name,
+    description: 'None smaller than a house.',
+    fleet: 'odd',
+    level: 1,
+    places: rules.lift.places,
+    speed: 0,
+    turn: 0,
+    gather: 1,
+    length: top.z * 2,
+    beam: top.x * 2,
+    helm: { x: 0, z: 0 },
+    deck: [[-top.x, -top.z, top.x, top.z, 0]],
+    posts: [],
+    soldIn: null,
+    price: 0,
+    earn: { by: 'made' },
+  };
+}
 
 /** Where those that a beast carries stand: the middle of its head or of its back, and which way it looks. */
 export interface Perch {

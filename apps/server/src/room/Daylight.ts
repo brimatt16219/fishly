@@ -1,4 +1,4 @@
-import type { AreaId, Beast, Boat, CarrierRules, DaylightRules } from '@fishly/content';
+import type { AreaId, Beast, CarrierRules, DaylightRules } from '@fishly/content';
 import {
   type BeastNow,
   type BeastRun,
@@ -7,6 +7,7 @@ import {
   byItsHead,
   type DaylightMessage,
   type DaylightProblem,
+  deckOf,
   EVENINGS_RECORD,
   eveningsOf,
   inHollow,
@@ -37,30 +38,6 @@ const REACH_SLACK = 0.8;
 const APART = 0.9;
 /** Seconds after it has put somebody down in which a beast bows to nobody. */
 const RESTS = 12;
-
-/** What players stand on, on a head or a back, as a boat has it. Nobody steers it, buys it or calls it. */
-function bodyOf(rules: DaylightRules, beast: Beast): Boat {
-  const { top } = kindOf(rules, beast);
-  return {
-    id: beast.id,
-    name: beast.name,
-    description: 'None smaller than a house.',
-    fleet: 'odd',
-    level: 1,
-    places: rules.lift.places,
-    speed: 0,
-    turn: 0,
-    gather: 1,
-    length: top.z * 2,
-    beam: top.x * 2,
-    helm: { x: 0, z: 0 },
-    deck: [[-top.x, -top.z, top.x, top.z, 0]],
-    posts: [],
-    soldIn: null,
-    price: 0,
-    earn: { by: 'made' },
-  };
-}
 
 /** One beast as whoever is on it has it: something that carries them, as the Dawdler does. */
 export class BeastBack extends Carrier {
@@ -143,7 +120,7 @@ export class Daylight {
     this.rules = rules;
     this.events = events;
     this.backs = rules.beasts.map((beast, i) => {
-      const body = bodyOf(rules, beast);
+      const body = deckOf(rules, beast);
       const area: AreaId = rules.area;
       return new BeastBack(this, i, {
         id: beast.id,
