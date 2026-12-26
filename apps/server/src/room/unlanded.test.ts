@@ -2,7 +2,7 @@ import { FISH, UNLANDED } from '@fishly/content';
 import { ROOM, type UnlandedMessage } from '@fishly/shared';
 import { and, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { items, lostFish } from '../db/schema.ts';
+import { items, lostFish, players } from '../db/schema.ts';
 import type { Water } from '../fishing/FishingHost.ts';
 import { type Page, TestPages, until } from './testPages.ts';
 
@@ -165,6 +165,13 @@ describe('the Unlanded', () => {
     const { playerId } = page;
     land(page, told);
     await page.leave();
+    /** All they own, of every kind, and what they are worth: a fish may bring a part with it. */
+    const holds = async () => ({
+      items: await pages.database.db.select().from(items).where(eq(items.playerId, playerId)),
+      player: await pages.database.db.select().from(players).where(eq(players.id, playerId)),
+      lost: await pages.database.db.select().from(lostFish).where(eq(lostFish.playerId, playerId)),
+    });
+    const before = await holds();
     const record = { quest: 'unlanded-card', step: 0, count: 1, found: ['9'], done: false };
     const again = pages.store.recordCatch(
       playerId,
@@ -173,6 +180,7 @@ describe('the Unlanded', () => {
       { told: { id: told.id, at: Date.now(), drops: [], record } },
     );
     await expect(again).rejects.toThrow('in the pool');
+    expect(await holds()).toEqual(before);
     const back = await pages.join('unl-twice');
     expect(await kept(back)).toHaveLength(1);
   });

@@ -84,6 +84,10 @@ export const UNLANDED_FOLK: readonly Townsperson[] = [
         when: { done: 'a-very-thin-line', days: 2 },
         line: 'Somebody told a perfectly true one last night. I had to lie down. It is spreading.',
       },
+      {
+        when: { number: { of: 'lost', least: 3 } },
+        line: '{n} lost! And each of them larger than the last. You have the makings of a Grand Exaggerator.',
+      },
     ],
   },
   {
@@ -105,6 +109,10 @@ export const UNLANDED_FOLK: readonly Townsperson[] = [
         when: { done: 'a-very-thin-line', days: 2 },
         greet: 'It was so big.',
         line: 'There. That is it. You can see both my thumbs. They nod, you know, when I tell it now. They all nod.',
+      },
+      {
+        when: { number: { of: 'lost', least: 10 } },
+        line: '{n} of them? You poor soul. Which was the first? One never forgets the first. I have tried to.',
       },
     ],
   },
@@ -133,6 +141,10 @@ export const UNLANDED_FOLK: readonly Townsperson[] = [
       'What you told upstairs is in there, for you alone. If it slips again, give it one cast. It sulks.',
     ],
     says: [
+      {
+        when: { number: { of: 'lost', least: 8 } },
+        line: '{n} have got away from you, they say. Well done, all of them. I knew two personally.',
+      },
       {
         when: { page: { area: 'hearsay', share: 1 } },
         line: 'You have had up all six? They were only rumours. You might have left us one of them.',

@@ -280,7 +280,7 @@ export const UNLANDED_INSIDES: readonly Inside[] = [
           ...STONE_AT,
           reach: 1.9,
           label: 'Down past the stone',
-          stand: { x: STONE_AT.x + 0.9, z: STONE_AT.z + 0.5, facing: 45 },
+          stand: { x: STONE_AT.x + 0.95, z: STONE_AT.z + 1, facing: 45 },
         },
         b: side('unlanded-gate', [-5.8, 1.2, 0.8], 'Up to the Weighhouse', [-4.5, 1.2, 90]),
       },
