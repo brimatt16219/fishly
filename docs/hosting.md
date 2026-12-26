@@ -85,8 +85,8 @@ Set them per environment. Never put their values in the repository or in chat.
 | `FISHLY_OWNERS`                              | Who may open the owner's page: the email address the owner signs in to the game with. Several are parted by commas. Without it there is no such page                                                                                                        |
 | `FISHLY_APPEALS_EMAIL`                       | Optional: where a player who was warned, muted, suspended or banned is told to write. Without it they are told to ask whoever invited them to the game                                                                                                      |
 | `FISHLY_PUBLIC_ADDRESS`                      | Only on a host other than Railway: the server's own address, such as `game.example.com`                                                                                                                                                                     |
-| `FISHLY_SERVERS` | Optional: `many` when there is more than one game server. See "Several game servers" below |
-| `FISHLY_PRIVATE_ADDRESS` | Optional, with the one before: where the other game servers reach this one, without a port (an IPv6 address in square brackets), if it finds the wrong address by itself |
+| `FISHLY_SERVERS`                             | Optional: `many` when there is more than one game server. See "Several game servers" below                                                                                                                                                                  |
+| `FISHLY_PRIVATE_ADDRESS`                     | Optional, with the one before: where the other game servers reach this one, without a port (an IPv6 address in square brackets), if it finds the wrong address by itself                                                                                    |
 
 The server will not start without the first five. It says which are missing, never their values.
 
