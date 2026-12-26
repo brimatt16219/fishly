@@ -277,7 +277,7 @@ export const BOATS: readonly Boat[] = [
     level: 1,
     earn: { by: 'together', did: 'raft' },
     places: 4,
-    speed: 3.2,
+    speed: 3.4,
     turn: 80,
     gather: 1.8,
     length: 3.6,
