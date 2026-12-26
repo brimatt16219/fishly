@@ -29,6 +29,7 @@ export const ISLES_FOLK: readonly Townsperson[] = [
       'They are fussy eaters. Apples bring up one lot, pears another, and plums bring up what lives at the bottom.',
       'You have about a minute. Then the fruit is gone, and the tree wants a rest.',
       'The old one in the middle bears a bit of everything. By the seventh shake at the latest it drops gold.',
+      'Nothing happens here at night. Do not come after nine. If you do, hold your rod with both hands.',
     ],
     after: {
       quest: 'what-fell-today',
@@ -67,6 +68,7 @@ export const ISLES_FOLK: readonly Townsperson[] = [
     lines: [
       'I am only allowed what falls. So I stand where it falls.',
       "Whatever anybody shakes down is everybody's. That is the rule. I made it up, but it is the rule.",
+      'After nine the trees have EYES, and the fish bite back. Till four. Damaris says it is nothing.',
       'There is a brass cup up at the spring. It is older than Damaris, and nobody is allowed to say how old that is.',
     ],
     says: [
