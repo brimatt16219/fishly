@@ -216,6 +216,7 @@ export function earnProgress(
     case 'stall':
     case 'festival':
     case 'wardrobe':
+    case 'crate':
       return out(deeds.guild?.includes(earn.thing) ? 1 : 0, 1);
     case 'level':
       return out(deeds.level ?? 1, earn.level);

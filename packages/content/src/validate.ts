@@ -1,3 +1,4 @@
+import { checkCrates } from './crates.ts';
 import { DRAWABLE, Entry, ID, MOST_COLOR, repeated, show } from './entry.ts';
 import { FESTIVAL_PAGE } from './festivals.ts';
 import { INSIDE_ROOMS } from './insides/index.ts';
@@ -131,6 +132,7 @@ export function validate(content: Content): string[] {
   checkWorld(content, problems);
   checkWeather(content, problems);
   checkLooks(content, problems);
+  checkCrates(content, problems);
   checkBags(content, problems);
   checkBoats(content, problems);
   checkShops(content, problems);
@@ -538,6 +540,7 @@ function checkEarn(entry: Entry, earn: Earn, content: Content): void {
     case 'level':
       entry.whole('earn.level', earn.level, 2, content.levels.cap);
       break;
+    case 'crate':
     case 'wardrobe':
       entry.id('earn.thing', earn.thing);
       entry.whole('earn.price', earn.price, 1, 1_000_000_000);

@@ -129,6 +129,7 @@ export { SONGS, VOICES } from './choirTypes.ts';
 export { BEDS } from './cinderbloom.ts';
 export { COMFORTS } from './comforts.ts';
 export type * from './comfortTypes.ts';
+export { CRATES } from './crates.ts';
 export type * from './crewTypes.ts';
 export { CREW_IDS, PARROT_SUBJECTS } from './crewTypes.ts';
 export { CUPS } from './cups.ts';
@@ -244,6 +245,7 @@ export { POST } from './letters.ts';
 export { LEVEL_LINES, levelLine } from './levelLines.ts';
 export { LEVELS } from './levels.ts';
 export { LOOKS } from './looks.ts';
+export { ROD_GLOWS, TRAILS, type Trail, WAKES } from './lookTrails.ts';
 export { DYES, type Dye } from './maps/dyes.ts';
 export { BLOCKING, ISLAND_PATHS, LANTERNQUAY_MAP, SEA_MAP } from './maps/lanternquay.ts';
 export type * from './marketTypes.ts';
@@ -350,6 +352,7 @@ export { CRUST } from './slagwaterCut.ts';
 export type * from './slagwaterTypes.ts';
 export { SOCIAL } from './social.ts';
 export type * from './socialTypes.ts';
+export { STALLS } from './stalls.ts';
 export { STOPCLOCK } from './stopclock.ts';
 export { GLASS_POOL, STORM } from './storm.ts';
 export type * from './stormTypes.ts';
@@ -408,6 +411,7 @@ export type {
   Clue,
   Coat,
   Corner,
+  Crate,
   DaftId,
   DeckPiece,
   DeckPost,
@@ -517,6 +521,7 @@ export {
   BOAT_FLEETS,
   DECOR_KINDS,
   LOOK_COLOUR_PARTS,
+  LOOK_EFFECT_PARTS,
   LOOK_STYLE_PARTS,
   ORDINARY_WEATHERS,
   OWN_MOVES,

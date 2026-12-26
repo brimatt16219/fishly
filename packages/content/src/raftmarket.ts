@@ -44,7 +44,7 @@ const each = (count: number, ...fish: string[]): Swap['wants'] =>
  * every server and every page has it at the same one, and the notice board can
  * say where it goes next.
  *
- * No stall takes coins, or gives any. What one gives costs fish that a fish
+ * No stall of the three takes coins, or gives any. What one gives costs fish that a fish
  * stall would pay about as much for as the thing would cost (a test measures
  * it), so nothing is made by going round in circles.
  */
@@ -52,7 +52,7 @@ export const RAFTMARKET: RaftmarketRules = {
   id: 'raftmarket',
   name: 'Raftmarket',
   note: 'Three stalls that take fish and no coins. It is here now, and somewhere else tomorrow.',
-  radius: 11,
+  radius: 13.3,
   area: 'far-isles',
   water: 'raft-shade',
   shade: 17,
@@ -228,7 +228,11 @@ export const RAFTMARKET: RaftmarketRules = {
     price: 0,
     earn: { by: 'made' },
   },
-  girths: [[0.2, -0.7, 9.8]],
+  girths: [
+    [0.2, -0.7, 9.8],
+    [-5, 7.7, 4.2],
+    [6.4, 7.7, 4.2],
+  ],
   climb: 3,
   ledge: shapes.ledge,
   hitches: [
