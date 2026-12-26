@@ -12,6 +12,7 @@ import {
 import { eq } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { Connection, type RoomEvents } from '../../../client/src/online/Connection.ts';
+import { audit } from '../db/audit.ts';
 import { type OpenDatabase, openPostgres } from '../db/database.ts';
 import { foundGuild, joinGuild } from '../db/guilds.ts';
 import type { SeatKey } from '../db/moving.ts';
@@ -31,6 +32,9 @@ import { SharedPresence } from './SharedPresence.ts';
  * PGlite is shared (`load/sharedDatabase.ts`).
  */
 const REAL = process.env.FISHLY_TEST_DATABASE_URL;
+
+/** What the audit calls a copy of a thing, or a stolen one. */
+const WRONG_OWNER = 'a traded thing with the wrong owner';
 
 let shared: SharedDatabase | undefined;
 let database: OpenDatabase;
@@ -292,7 +296,8 @@ describe('two servers', () => {
         trade: {
           id: randomUUID(),
           sides: [
-            { ...nothing, ...who, fish: [fish] },
+            // The log names what was given: the daily look for things that cannot be reads it there.
+            { ...nothing, ...who, fish: [fish], told: { fish: [{ id: fish }] } },
             { ...nothing, ...friend },
           ],
           ...{ keepHours: 0, mostBait: 999, mostParts: 999 },
@@ -316,6 +321,7 @@ describe('two servers', () => {
     expect((await store.load(one)).coins).toBe(began + sold * 7);
     const has = (id: string) => database.db.$count(items, eq(items.playerId, id));
     expect(await has(other)).toBe(traded);
+    expect((await audit(database.db)).map(({ what }) => what)).not.toContain(WRONG_OWNER);
 
     // Once another page has them, nothing the old one sends counts.
     const last = randomUUID();
