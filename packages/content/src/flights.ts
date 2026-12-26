@@ -330,6 +330,7 @@ export const FLIGHT_ROOMS = [
   'ice-larder',
   'undersold-upper',
   'swallow-porch',
+  'small-change-hall',
 ] as const;
 
 /** The flight over a place, by its id. */

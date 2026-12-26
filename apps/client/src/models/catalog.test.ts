@@ -197,7 +197,8 @@ describe('the model files', () => {
             );
           if (isShell(model.name)) {
             // Built at the height it lies at, round the middle of its room.
-            expect(lowY).toBeGreaterThanOrEqual(-1);
+            // The pool the Half-Pint lies in is the deepest of them.
+            expect(lowY).toBeGreaterThanOrEqual(-1.1);
             expect(highY).toBeLessThanOrEqual(12);
           } else if (model.sits === 'ground') {
             // On the ground, or sunk into it a little as bushes are. The decks of Long Legs,
@@ -254,6 +255,11 @@ describe('the model files', () => {
             for (const value of [...version.min, ...version.max]) {
               expect(Math.abs(value)).toBeLessThanOrEqual(10);
             }
+          } else if (model.name === 'deep-whale-tail') {
+            // The flukes of a whale ten metres long.
+            for (const value of [...version.min, ...version.max]) {
+              expect(Math.abs(value)).toBeLessThanOrEqual(2.2);
+            }
           } else if (model.sits === 'joint') {
             // A part of the character, hung on the head or the back: within
             // 1.2 metres of the joint it hangs from (a net handle rises highest).
@@ -282,19 +288,23 @@ describe('the model files', () => {
             const ofSoundings = model.group === 'islet-godsdeep';
             // What sits at the end of the Godsdeep is larger than any of these, asleep.
             const ofGiant = model.group === 'inside-godsdeep';
+            // A buoy hangs under itself, and a whale of the deep is written round her own middle.
+            const ofPint = model.group === 'half-pint';
             const least = ofSoundings
               ? -12.5
-              : ofGiant
-                ? -2.5
-                : ofLashings
-                  ? -9.5
-                  : ofLeaf
-                    ? -4.6
-                    : ofBoat
-                      ? -2
-                      : ofTitan
-                        ? -1.4
-                        : -1;
+              : ofPint
+                ? -1.2
+                : ofGiant
+                  ? -2.5
+                  : ofLashings
+                    ? -9.5
+                    : ofLeaf
+                      ? -4.6
+                      : ofBoat
+                        ? -2
+                        : ofTitan
+                          ? -1.4
+                          : -1;
             expect(lowY).toBeGreaterThanOrEqual(least);
             expect(highY).toBeLessThanOrEqual(ofLashings ? 18 : ofTitan ? 13 : ofGiant ? 11 : 10);
           } else if (model.sits === 'air') {

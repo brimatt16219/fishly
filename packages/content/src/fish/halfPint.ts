@@ -180,7 +180,7 @@ export const HALF_PINT_FISH: readonly FishSpecies[] = [
       pelvic: 0.1,
       eye: 0.13,
       eyesAt: { along: 0.14, up: 0.25 },
-      colors: { back: 0x6a4a24, side: 0xc89a3c, belly: 0xf4dc94, fin: 0xa87830, eye: DARK_EYE },
+      colors: { back: 0x6a4a24, side: 0xc4943a, belly: 0xf4dc94, fin: 0xa87830, eye: DARK_EYE },
       pattern: { kind: 'bars', color: 0x8a6428, amount: 5 },
       marks: [
         { color: 0xfff4c8, from: 0.26, to: 0.3, rows: [0, 1], glows: true },
