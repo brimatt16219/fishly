@@ -219,9 +219,9 @@ const ISLES_ROOM: InsideRoom = {
     // The one that everybody comes up in, held against the stage, and the slide that goes back.
     [
       'dangles-bobber',
-      slide(0, 7.9).x,
+      slide(8.4, 1.6).x,
       levelOf('first') - 0.4,
-      slide(0, 7.9).z,
+      slide(8.4, 1.6).z,
       SHAPE.landings.first.turn + 180,
     ],
     [

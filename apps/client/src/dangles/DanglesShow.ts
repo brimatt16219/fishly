@@ -8,7 +8,6 @@ import {
   type Hangs,
   hungAt,
   isleAt,
-  isleLift,
   isTimely,
   pondAt,
   postAt,
@@ -36,7 +35,7 @@ const LINE = 34;
 /** Pieces of a fall, and steps a second in which its water runs. */
 const DROPS = 14;
 const RUNS = 9;
-const WATER: readonly Paint[] = ['poolFilm', 'poolMint', 'poolTurquoise'];
+const WATER: readonly Paint[] = ['choirFoam', 'spongeGlass', 'poolFilm'];
 /** How far the weight at a post swings away from its plate, in metres, and how high it hangs. */
 const SWINGS_OUT = 2.6;
 const HANGS_AT = 2.6;
@@ -348,6 +347,8 @@ export class DanglesShow {
     const { player, room } = frame;
     this.at = { x: player.x, z: player.z };
     this.rides(room === rules.bobber);
+    // Put together on the way up, so that nobody waits for it once they are there.
+    if (room === rules.bobber) this.build();
     this.group.visible = room === rules.room;
     if (!this.group.visible) {
       this.wasRoom = room;
@@ -597,20 +598,7 @@ export class DanglesShow {
       WATER.map((paint) => block(paint, [0.8, 1, 0.16])),
     ).flat();
     const fish = block('coralOrange', [0.3, 0.3, 0.62]);
-    // The end of the spout, a little out from the edge.
-    const [dx, dz] = [into.x - x, into.z - z];
-    const far = Math.hypot(dx, dz) || 1;
-    const foot = dangleIsle(this.rules, from);
     const start = new THREE.Vector2(x, z);
-    if (foot) {
-      // From the edge of its own isle, along the way it falls.
-      for (let out = 0; out < 8 && isleAt(this.rules, start.x, start.y)?.id !== from; out += 0.25) {
-        start.x -= (dx / far) * 0.25;
-        start.y -= (dz / far) * 0.25;
-      }
-      start.x += (dx / far) * 1.7;
-      start.y += (dz / far) * 1.7;
-    }
     this.falls.push({ from, to, start, into: new THREE.Vector2(into.x, into.z), drops, fish });
     this.group.add(...drops, fish);
   }

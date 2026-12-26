@@ -1978,6 +1978,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.dreams.arrived(seat, saved?.quests);
     this.temple.arrived(seat, saved?.quests);
     this.market.greet(seat);
+    this.dangles.greet(seat);
     this.lampRound.arrived(seat, saved?.quests);
     this.bill.arrived(seat, saved?.quests);
     this.daylight.arrived(seat, saved?.quests);

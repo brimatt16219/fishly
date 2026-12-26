@@ -11,7 +11,7 @@ const WITHIN = 210;
 const TALL = 48;
 const PIECE = 1.6;
 const RUNS = 8;
-const WATER: readonly Paint[] = ['poolFilm', 'poolMint', 'poolTurquoise'];
+const WATER: readonly Paint[] = ['choirFoam', 'spongeGlass', 'poolFilm'];
 const PIXEL = 1 / 16;
 /** The five isles by their shadows: from the middle of the place, how large, and how far each swings. */
 const SHADES = [
@@ -23,10 +23,10 @@ const SHADES = [
 ] as const;
 /** Where water comes down though it does not rain. */
 const FALLS = [
-  { x: 24, z: 30, wide: 1 },
-  { x: -30, z: 24, wide: 1.3 },
-  { x: -28, z: -24, wide: 0.8 },
-  { x: 20, z: -34, wide: 1 },
+  { x: 38, z: 8, wide: 0.7 },
+  { x: -30, z: 24, wide: 0.9 },
+  { x: -28, z: -24, wide: 0.6 },
+  { x: 20, z: -34, wide: 0.7 },
 ] as const;
 
 /** The outline of an isle from below, with trees along its far side. */
@@ -155,7 +155,7 @@ export class DanglesSea {
       root.position.set(this.at.x + x, 0, this.at.z + z);
       const pieces = Array.from({ length: Math.ceil(TALL / PIECE) }, (_, row) =>
         WATER.map((paint) => {
-          const piece = this.block(paint, [wide, PIECE, wide * 0.7]);
+          const piece = this.block(paint, [wide * (1 - (row % 3) * 0.16), PIECE, wide * 0.7]);
           // A fall is never quite straight.
           piece.position.set((row % 2) * 0.0625, (row + 0.5) * PIECE, 0);
           return piece;

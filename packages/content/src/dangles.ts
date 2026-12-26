@@ -73,8 +73,10 @@ export const DANGLES: DanglesRules = {
     ...{ id, a: a as Isle, b: b as Isle, ...above({ x, z }), turn },
     ...('stair' in one && one.stair && { stair: true as const }),
   })),
-  falls: SHAPE.falls.map(({ from, to, x, z, into }) => ({
-    ...{ from: from as Isle, to: to as Isle, ...above({ x, z }), into: spot(into) },
+  falls: SHAPE.falls.map(({ from, to, x, z, foot: [fx = 0, fz = 0], into }) => ({
+    ...{ from: from as Isle, to: to as Isle, into: spot(into) },
+    // From the lip of its spout, which is 1.7 m long of the 2.8 m that were kept for it.
+    ...above({ x: fx + (x - fx) * 0.61, z: fz + (z - fz) * 0.61 }),
   })),
   met: { habitat: 'met-waters', share: 0.4 },
   reach: 2.4,
