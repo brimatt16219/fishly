@@ -57,6 +57,10 @@ export const DANGLES_FOLK: readonly Townsperson[] = [
         when: { met: 'long' },
         line: 'Left behind up there? Each of the three has a rope. It goes down to the Loose End.',
       },
+      {
+        when: { weather: ['wind', 'storm'] },
+        line: 'The lines hum today. Tug by the weight, not by the hum. The hum is always late.',
+      },
     ],
   },
 ];
