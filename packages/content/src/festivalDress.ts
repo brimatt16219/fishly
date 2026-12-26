@@ -66,7 +66,7 @@ export const JUNE_DRESS = placements([
 ]);
 
 /** Rows of a wall are no farther apart than this, so that nobody finds room to stand between them. */
-const ROW = 0.24;
+const ROW = 0.18;
 
 /** One line to and fro over a whole block, since a wall is only a line: whoever stands in it as it is laid out touches it. */
 function block(x: number, z: number, wide: number, deep: number): Corner[] {
