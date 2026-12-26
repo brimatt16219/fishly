@@ -1017,6 +1017,28 @@
         image-rendering: pixelated;
         pointer-events: none;
       }
+      /* What the fish is up to, under the bar. */
+      #fight-words {
+        position: fixed;
+        z-index: 16;
+        left: 50%;
+        bottom: 22px;
+        transform: translateX(-50%);
+        width: max-content;
+        max-width: calc(100vw - 16px);
+        padding: 2px 6px;
+        font: var(--text) / 1.2 Fishly, monospace;
+        text-align: center;
+        color: #f4ead0;
+        background: #101a26;
+        pointer-events: none;
+      }
+      #fight-words[hidden] {
+        display: none;
+      }
+      body.touch #fight-words {
+        bottom: calc(172px + env(safe-area-inset-bottom));
+      }
       /* The gauge of a kite, at the player's side. */
       #fishing.kite,
       body.touch #fishing.kite {

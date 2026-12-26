@@ -6,8 +6,11 @@ import {
   isHeld,
   isInTheAir,
   isStruck,
-  markOf,
   pathStep,
+  placeOf,
+  restOf,
+  signOf,
+  type FightSign,
   type ReelSetup,
   type ReelState,
   type ServerMessage,
@@ -84,6 +87,12 @@ export interface FishingEvents {
   note: (text: string) => void;
   /** The bobber comes down beside a fish that swims by, and one turns to it. */
   beside?: (kind: OutlineId) => void;
+  /** A step of one of the later ways to fight, and what the step before said. */
+  sign?: (sign: FightSign, before: FightSign | undefined) => void;
+  /** A Mythic's own move gave something to the catch. */
+  given?: () => void;
+  /** The cast was let go at just the right moment. */
+  perfect?: () => void;
   /** The rod in hand remembers something else now. */
   kept?: (kept: RodKept) => void;
   /** A heart was spent, and the fish is still on. */
@@ -97,6 +106,8 @@ export interface Reel {
   state: ReelState;
   /** Where the fish marker is, from 0 to 1 along the track. In the air, where it will land. */
   fish: number;
+  /** What the step says of the later ways to fight. */
+  sign?: FightSign;
   /** Whether the fish is out of the water. */
   inTheAir: boolean;
   /** Something holds the fish still. */
@@ -298,6 +309,7 @@ export class FishingLoop {
         this.events.standing(undefined, message.standing);
         break;
       case 'fishing':
+        if (message.perfect) this.events.perfect?.();
         this.habitat = message.habitat;
         if (message.shoal) this.events.note('You cast into the shoal. Fish bite sooner here.');
         if (message.light) this.events.note('You cast into the light. Fish bite sooner here.');
@@ -428,7 +440,7 @@ export class FishingLoop {
       // Asleep, it stays where it was.
       const lies = this.path[pathStep(reel.state)];
       const isAsleep = reel.state.asleep > 0;
-      const fish = isAsleep && lies !== undefined ? markOf(lies) : lies;
+      const fish = isAsleep && lies !== undefined ? restOf(lies) : lies;
       // The next piece of the path has not arrived: the fight waits for it.
       if (fish === undefined) break;
       if (this.holding !== this.toldHeld) {
@@ -439,15 +451,20 @@ export class FishingLoop {
       reel.beaten = false;
       if (beaten) this.send({ type: 'beat', step: reel.state.step });
       const { hearts, step } = reel.state;
+      const before = reel.sign;
+      const given = reel.state.ways?.givenAt;
+      reel.fish = placeOf(reel.state, fish);
+      reel.sign = signOf(fish);
       stepReel(reel.state, reel.setup, fish, this.holding, beaten);
       if (reel.state.pulledAt === step) {
         reel.struckAt = reel.state.step;
         this.events.struck?.(true);
       }
       if (reel.state.hearts < hearts) this.events.saved?.(reel.state.hearts);
-      reel.fish = markOf(fish);
+      if (reel.sign.id !== 'none') this.events.sign?.(reel.sign, before);
+      if (reel.state.ways && reel.state.ways.givenAt !== given) this.events.given?.();
       reel.inTheAir = isInTheAir(fish);
-      reel.held = isAsleep || isHeld(fish);
+      reel.held = (isAsleep && !reel.state.listening) || isHeld(fish);
       if (isStruck(fish)) {
         reel.struckAt = reel.state.step;
         this.events.struck?.(reel.state.inside);

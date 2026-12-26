@@ -967,6 +967,11 @@ export interface CatchRules {
  * the bobber's flight by these, and the server works out where it landed.
  */
 export interface CastRules {
+  /**
+   * A cast let go with the meter between these shares is a perfect one: its bite comes this
+   * many times as late. Missing it costs nothing. Not for a kite or a line that is let down.
+   */
+  perfect: { from: number; to: number; wait: number };
   /** Metres from the player to where the bobber lands, with no charge and with a full one. */
   distance: { least: number; most: number };
   /** Seconds of holding that give a full charge. */

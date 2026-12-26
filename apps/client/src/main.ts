@@ -210,6 +210,8 @@ import * as THREE from 'three/webgpu';
 import { AltarDesk } from './altar/AltarDesk';
 import { ArchesShow } from './arches/ArchesShow';
 import { slateLines } from './arches/slate';
+import { Arrivals } from './audio/arrivalRecipes';
+import { fightSound } from './audio/fightRecipes';
 import { toldNote } from './audio/rarityRecipes';
 import { EFFECTS } from './audio/recipes';
 import { measureEffect, type ReelSound, Sound } from './audio/Sound';
@@ -439,6 +441,7 @@ import { ChartPanel } from './ui/ChartPanel';
 import { ChatPanel } from './ui/ChatPanel';
 import { type AlsoLine, cameWith, pictureOf, smallIcon } from './ui/cameWith';
 import { cellMark } from './ui/cellPictures';
+import { fightPicture, fightWords } from './ui/fightMarks';
 import { FishingHud, type ReelPicture } from './ui/FishingHud';
 import { forecastElement, forecastLines, type SkyNews } from './ui/forecast';
 import { setFrames } from './ui/frames';
@@ -1849,7 +1852,7 @@ async function start(): Promise<void> {
   if (!bannerElement) throw new Error('Missing #level-banner element');
   const flashElement = document.getElementById('flash') ?? undefined;
   const feel = new Feel(flashElement);
-  document.body.append(hud.element, hud.mark, others.names);
+  document.body.append(hud.element, hud.mark, hud.words, others.names);
   // Along the top: the player panel, and buttons for the bag, the book, chat and settings.
   const chartPanel = new ChartPanel({
     sea: SEA,
@@ -6722,6 +6725,16 @@ async function start(): Promise<void> {
       struck: (won) => {
         if (won) sound.play('tug');
       },
+      sign: (sign, before) => {
+        const heard = fightSound(sign, before);
+        if (heard) sound.play(heard.effect, heard.options);
+      },
+      given: () => sound.play('fightGives'),
+      perfect: () => {
+        sound.play('castPerfect');
+        splashes.burst(line.bobberPosition.x, line.bobberPosition.z, 10, 1.2);
+        say('A perfect cast!', 1.6);
+      },
       kept: () => bagPanel.refresh(),
       saved: (left) => {
         sound.play('bite', { size: 2 });
@@ -7426,7 +7439,7 @@ async function start(): Promise<void> {
       const { x, z } = player.position;
       const spot = kite.spot(x, z, facing);
       if (kite.isOver(x, z, facing)) line.raise(rodTip, spot.x, spot.z, flownBy(out));
-    } else if (loop.stage === 'charging') hud.showCharge(loop.charge);
+    } else if (loop.stage === 'charging') hud.showCharge(loop.charge, CAST_RULES.perfect);
     else if (reel) {
       hud.showReel(
         {
@@ -7442,6 +7455,7 @@ async function start(): Promise<void> {
             frostIsLight: RODS.find(({ id }) => id === loop.rodId)?.gives?.frost?.of === 'light',
           }),
           ...abilityMarks(reel),
+          fight: reel.sign && fightPicture(reel.sign, reel.fish, reel.state, reel.setup),
           struck:
             reel.struckAt !== undefined &&
             reel.state.step - reel.struckAt <
@@ -7450,6 +7464,7 @@ async function start(): Promise<void> {
         },
         seconds,
       );
+      hud.say(reel.sign && fightWords(reel.sign, reel.state, reel.setup), seconds);
     } else hud.hide();
 
     if (notice && seconds > noticeUntil) {

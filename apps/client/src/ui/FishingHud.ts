@@ -1,5 +1,14 @@
 import { TIER_IDS, type TierId } from '@fishly/content';
 import type { DeepGauge } from '../godsdeep/DeepCast';
+import {
+  drawAbout,
+  drawFish,
+  drawUnder,
+  type FightPicture,
+  pictureKey,
+  rimOf,
+  type Track,
+} from './fightMarks';
 import { FONTS } from './fonts';
 import {
   BLUE,
@@ -27,6 +36,9 @@ const SCREEN_MARGIN = 4;
 const METER_HEIGHT = 5;
 const TRACK_HEIGHT = 13;
 const GAP = 2;
+/** Seconds that a line under the bar stays after its cause, and that it has at the least before the next. */
+const WORDS_STAY = 1.4;
+const WORDS_LEAST = 0.5;
 const CHARGE_WIDTH = 44;
 const CHARGE_HEIGHT = 7;
 
@@ -97,6 +109,8 @@ export interface ReelPicture {
   limit?: number;
   /** What the rod counts, in a row under the bar. */
   pips?: Pips;
+  /** What one of the later ways to fight shows. */
+  fight?: FightPicture | undefined;
 }
 
 /** The reel bar, in its own pixels: a progress meter over the track. `inks`: as the rod in hand colours it. */
@@ -113,7 +127,9 @@ export function drawReel(width: number, picture: ReelPicture, inks = PLAIN_INKS)
 
   // The track, the player's bar on it, and the fish.
   const top = METER_HEIGHT + GAP;
-  overlay(sprite, frame(width, TRACK_HEIGHT, track, rim), 0, top);
+  const { fight } = picture;
+  overlay(sprite, frame(width, TRACK_HEIGHT, track, (fight && rimOf(fight)) ?? rim), 0, top);
+  const lies: Track = { left: 2, top: top + 2, room, tall: TRACK_HEIGHT - 4 };
   const barWide = Math.max(3, Math.round(picture.barWidth * room));
   const barLeft = 2 + Math.round((picture.bar - picture.barWidth / 2) * room);
   const left = Math.min(Math.max(barLeft, 2), 2 + room - barWide);
@@ -132,7 +148,10 @@ export function drawReel(width: number, picture: ReelPicture, inks = PLAIN_INKS)
     fill(sprite, post + 1, top + 1, 1, TRACK_HEIGHT - 2, GOLD);
   }
 
+  if (fight) drawUnder(sprite, fight, lies, { middle: picture.bar, width: picture.barWidth });
   const plain = isOn ? DARK : mark;
+  const isDrawn =
+    fight && drawFish(sprite, fight, lies, { share: picture.fish, ink: plain, rows: inks.fish });
   const fish = shape(picture.inTheAir ? LANDING : inks.fish, picture.held ? CREAM : plain);
   const fishWide = fish.width;
   const centre = 2 + Math.round(Math.min(1, Math.max(0, picture.fish)) * (room - 1));
@@ -146,7 +165,12 @@ export function drawReel(width: number, picture: ReelPicture, inks = PLAIN_INKS)
     fill(sprite, fishLeft - 1, fishTop - 1, fishWide + 2, fish.height + 2, CREAM);
     fill(sprite, fishLeft, fishTop, fishWide, fish.height, picture.inside ? lit : track);
   }
+  if (isDrawn) return sprite;
   overlay(sprite, fish, fishLeft, fishTop);
+  if (fight) {
+    const box = { left: fishLeft, top: fishTop, width: fishWide, height: fish.height };
+    drawAbout(sprite, fight, lies, { ...box, ink: plain });
+  }
   const { frost = 0 } = picture;
   if (frost > 0) {
     // It climbs from below, a row at a time, and stands about the fish once it is whole.
@@ -179,12 +203,19 @@ export function drawReel(width: number, picture: ReelPicture, inks = PLAIN_INKS)
   return sprite;
 }
 
-/** The cast meter: fills as the button is held. */
-export function drawCharge(charge: number): Sprite {
+/** The cast meter: fills as the button is held. Two ticks mark where to let go for a perfect one. */
+export function drawCharge(charge: number, perfect?: { from: number; to: number }): Sprite {
   const sprite = frame(CHARGE_WIDTH, CHARGE_HEIGHT, NAVY);
   const room = CHARGE_WIDTH - 4;
   const filled = Math.round(Math.min(1, Math.max(0, charge)) * room);
   fill(sprite, 2, 2, filled, CHARGE_HEIGHT - 4, charge >= 1 ? GOLD : SHADE);
+  if (perfect) {
+    const isIn = charge >= perfect.from && charge <= perfect.to;
+    const from = 2 + Math.round(perfect.from * room);
+    const to = 2 + Math.round(perfect.to * room);
+    fill(sprite, from, 2, to - from, CHARGE_HEIGHT - 4, isIn ? CREAM : filled > to - 2 ? SHADE : LIFT);
+    for (const x of [from - 1, to]) fill(sprite, x, 0, 1, CHARGE_HEIGHT, GOLD);
+  }
   return sprite;
 }
 
@@ -364,6 +395,8 @@ export class FishingHud {
   readonly dress = new BarDress();
   /** The mark at the bite. */
   readonly mark = document.createElement('canvas');
+  /** The words under the reel bar. */
+  readonly words = document.createElement('div');
   private pixel = 3;
   private devicePixelRatio = 1;
   private screenWidth = 0;
@@ -386,6 +419,8 @@ export class FishingHud {
     this.element.hidden = true;
     this.mark.id = 'hook-now';
     this.mark.hidden = true;
+    this.words.id = 'fight-words';
+    this.words.hidden = true;
   }
 
   setScreen(width: number, pixel: number, devicePixelRatio: number): void {
@@ -402,10 +437,11 @@ export class FishingHud {
     return Math.max(40, Math.min(REEL_WIDEST, screenWide - SCREEN_MARGIN * 2));
   }
 
-  showCharge(charge: number): void {
+  showCharge(charge: number, perfect?: { from: number; to: number }): void {
     const filled = Math.round(charge * (CHARGE_WIDTH - 4));
     this.element.classList.remove('kite', 'deep');
-    this.show(`charge ${filled} ${charge >= 1}`, () => drawCharge(charge));
+    const isIn = perfect && charge >= perfect.from && charge <= perfect.to;
+    this.show(`charge ${filled} ${charge >= 1} ${isIn}`, () => drawCharge(charge, perfect));
   }
 
   /** The gauge of a kite, in place of the cast meter. */
@@ -478,6 +514,7 @@ export class FishingHud {
       Math.ceil((picture.frost ?? 0) * TRACK_HEIGHT),
       picture.beat ? `${picture.beat.apart}${picture.beat.isNow}` : '',
       picture.pips ? `${picture.pips.lit}/${picture.pips.of}` : '',
+      pictureKey(picture.fight, room),
     ].join(' ');
     this.show(key, () => {
       const core = drawReel(width, picture, inksOf(bar));
@@ -489,7 +526,28 @@ export class FishingHud {
     this.dress.hang(this.element, this.pixel, this.devicePixelRatio, under);
   }
 
+  /** A line under the bar: what the fish is up to, and what slows the bar. It stays a moment, to be read. */
+  say(words: string | undefined, seconds: number): void {
+    if (words !== undefined) {
+      // Never faster than it can be read, unless it is of something else than a moment ago.
+      if (words !== this.said && seconds < this.saidUntil - WORDS_STAY + WORDS_LEAST) return;
+      this.saidUntil = seconds + WORDS_STAY;
+    } else if (seconds < this.saidUntil) return;
+    if (words === this.said) return;
+    this.said = words;
+    this.words.textContent = words ?? '';
+    this.words.hidden = words === undefined;
+  }
+
+  private said: string | undefined;
+  private saidUntil = 0;
+
   hide(): void {
+    if (this.said !== undefined) {
+      this.said = undefined;
+      this.saidUntil = 0;
+      this.words.hidden = true;
+    }
     if (this.element.hidden) return;
     this.element.hidden = true;
     this.drawn = '';

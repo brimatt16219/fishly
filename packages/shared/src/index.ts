@@ -228,7 +228,7 @@ export {
 export { Stir } from './boss/stir.ts';
 export { type CallMoment, callKindOf, pickCall } from './calls.ts';
 export * from './caps.ts';
-export { castDistance, castLanding, castRulesWith, chargeAfter } from './cast.ts';
+export { castDistance, castLanding, castRulesWith, chargeAfter, isPerfectCast } from './cast.ts';
 export {
   type Catch,
   type CatchChance,

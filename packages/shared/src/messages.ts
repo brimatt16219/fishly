@@ -84,6 +84,8 @@ export type ServerMessage =
    */
   | {
       type: 'fishing';
+      /** It was let go at just the right moment, and the bite comes a little sooner for it. */
+      perfect?: true;
       habitat: string;
       shoal?: true;
       light?: true;
