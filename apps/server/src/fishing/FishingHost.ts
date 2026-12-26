@@ -38,7 +38,7 @@ import {
   type Loadout,
   levelAt,
   MOST_GEAR,
-  markOf,
+  placeOf,
   masterySale,
   masteryTier,
   mayCastInto,
@@ -837,7 +837,7 @@ export class FishingHost {
     let result: ReelResult;
     try {
       const each = (state: Readonly<ReelState>, fish: number, held: boolean): void => {
-        trace.fish.push(markOf(fish));
+        trace.fish.push(placeOf(state, fish));
         trace.bar.push(state.bar);
         trace.speed.push(state.barSpeed);
         trace.held.push(held);

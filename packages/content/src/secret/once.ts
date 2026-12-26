@@ -13,10 +13,10 @@ const once = (
 });
 
 export const ONCE_SECRETS: Readonly<Record<string, FishSecret>> = {
-  'last-years-snow': once(['drifter'], { season: ['winter'], bait: ['shore-shrimp'] }),
+  'last-years-snow': once(['skater'], { season: ['winter'], bait: ['shore-shrimp'] }),
   'the-dry-day': once(['drifter', 'circler'], { weather: ['clear'], bait: ['lugworm'] }),
   'the-calm-before': once(['sulker', 'drifter'], { weather: ['storm'], bait: ['eel-strip'] }),
-  'the-missing-note': once(['darter', 'drifter'], { time: ['dusk'], bait: ['glow-grub'] }),
+  'the-missing-note': once(['singer', 'drifter'], { time: ['dusk'], bait: ['glow-grub'] }),
   'the-way-back-up': once(['circler', 'drifter'], { time: ['dawn'], bait: ['glow-grub'] }),
 };
 

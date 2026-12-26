@@ -22,12 +22,12 @@ export const SWELTER_HUFF_SECRETS: Readonly<Record<string, FishSecret>> = {
       season: ['autumn', 'winter'],
       bait: ['eel-strip'],
     },
-    fight: { behaviours: ['diver', 'sulker'], tempo: 0.5, stamina: 0.7 },
+    fight: { behaviours: ['shoulderer', 'diver'], tempo: 0.5, stamina: 0.7 },
   },
   'the-last-word': {
     habitats: ['sulk-pool'],
     share: 1,
     prefers: { time: ['night'], weather: ['storm', 'wind', 'rain'], bait: ['glow-grub'] },
-    fight: { behaviours: ['feinter', 'thrasher', 'darter'], tempo: 0.66, stamina: 0.8 },
+    fight: { behaviours: ['doubler', 'thrasher', 'darter'], tempo: 0.66, stamina: 0.8 },
   },
 };

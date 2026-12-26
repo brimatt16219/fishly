@@ -117,7 +117,12 @@ export const MISTMERE_FEN_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['sunken-green'],
     share: 1,
     prefers: { time: ['night'], weather: ['wind', 'storm'], bait: ['eel-strip'] },
-    fight: { behaviours: ['circler', 'sulker', 'thrasher'], tempo: 0.65, stamina: 1 },
+    fight: {
+      behaviours: ['circler', 'sulker', 'thrasher'],
+      tempo: 0.65,
+      stamina: 1,
+      own: 'tolling',
+    },
   },
   'somebody-home': {
     habitats: ['drowned-lanes'],

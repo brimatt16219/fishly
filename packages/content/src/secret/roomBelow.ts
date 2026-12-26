@@ -20,13 +20,18 @@ export const ROOM_BELOW_SECRETS: Readonly<Record<string, FishSecret>> = {
     share: 1,
     prefers: { time: ['day', 'dusk'], bait: ['shore-shrimp'] },
     even: ['time'],
-    fight: { behaviours: ['sulker', 'thrasher', 'diver'], tempo: 0.6, stamina: 0.85 },
+    fight: { behaviours: ['shoulderer', 'sulker', 'thrasher'], tempo: 0.6, stamina: 0.85 },
   },
   longvigil: {
     habitats: ['still-water'],
     share: 1,
     prefers: { time: ['night', 'dawn'], bait: ['glow-grub'] },
     even: ['time'],
-    fight: { behaviours: ['circler', 'drifter', 'feinter'], tempo: 0.65, stamina: 1 },
+    fight: {
+      behaviours: ['circler', 'drifter', 'feinter'],
+      tempo: 0.65,
+      stamina: 1,
+      own: 'candle-down',
+    },
   },
 };

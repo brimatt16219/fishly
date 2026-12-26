@@ -44,7 +44,7 @@ export const SWELTER_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['risen-river'],
     share: 1,
     prefers: { weather: ['rain', 'storm'], time: ['dawn', 'dusk'], bait: ['peeler-crab'] },
-    fight: { behaviours: ['circler', 'leaper', 'drifter'], tempo: 0.6, stamina: 0.76 },
+    fight: { behaviours: ['rider', 'circler', 'leaper'], tempo: 0.6, stamina: 0.76 },
   },
   padling: {
     habitats: ['pad-shade'],

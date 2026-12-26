@@ -42,19 +42,19 @@ export const LATE_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['dead-quiet', 'hush-water'],
     share: 1,
     prefers: { time: ['day', 'dusk'], weather: ['rain', 'fog'], bait: ['eel-strip'] },
-    fight: { behaviours: ['sulker', 'circler', 'diver'], tempo: 0.5, stamina: 0.86 },
+    fight: { behaviours: ['listener', 'sulker', 'circler'], tempo: 0.5, stamina: 0.86 },
   },
   shushark: {
     habitats: ['dead-quiet'],
     share: 1,
     prefers: { time: ['dusk', 'night'], weather: ['clear', 'fog'], bait: ['eel-strip'] },
-    fight: { behaviours: ['circler', 'darter', 'feinter'], tempo: 0.62, stamina: 0.92 },
+    fight: { behaviours: ['listener', 'circler', 'darter'], tempo: 0.62, stamina: 0.92 },
   },
   'the-unsaid': {
     habitats: ['dead-quiet'],
     share: 1,
     prefers: { time: ['night', 'dawn'], weather: ['fog'], bait: ['glow-grub'] },
-    fight: { behaviours: ['drifter', 'feinter', 'diver'], tempo: 0.64, stamina: 0.98 },
+    fight: { behaviours: ['listener', 'drifter', 'diver'], tempo: 0.64, stamina: 0.98 },
   },
   // ---- The Moon Basin: there is water in it from dusk to dawn
   moonpenny: {
@@ -79,7 +79,7 @@ export const LATE_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['moon-sliver'],
     share: 1,
     prefers: { time: ['dusk', 'night'], weather: ['clear', 'wind'], bait: ['eel-strip'] },
-    fight: { behaviours: ['darter', 'feinter'], tempo: 0.62, stamina: 0.76 },
+    fight: { behaviours: ['slipper', 'darter'], tempo: 0.62, stamina: 0.76 },
   },
   'half-a-crown': {
     habitats: ['moon-half'],
@@ -91,7 +91,7 @@ export const LATE_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['moon-swelling'],
     share: 1,
     prefers: { time: ['dusk', 'night'], weather: ['rain', 'fog'], bait: ['peeler-crab'] },
-    fight: { behaviours: ['diver', 'thrasher'], tempo: 0.48, stamina: 0.9 },
+    fight: { behaviours: ['swaller', 'thrasher'], tempo: 0.48, stamina: 0.9 },
   },
   'the-moon-howler': {
     habitats: ['moon-full'],
@@ -109,7 +109,7 @@ export const LATE_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['moon-late-half'],
     share: 1,
     prefers: { time: ['dusk', 'dawn'], weather: ['clear', 'wind'], bait: ['glow-grub'] },
-    fight: { behaviours: ['feinter', 'leaper', 'circler'], tempo: 0.62, stamina: 0.92 },
+    fight: { behaviours: ['pair', 'circler', 'leaper'], tempo: 0.62, stamina: 0.92 },
   },
   'old-rind': {
     habitats: ['moon-rind'],
@@ -121,7 +121,12 @@ export const LATE_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['moon-none'],
     share: 1,
     prefers: { time: ['night'], weather: ['clear', 'stars'], bait: ['glow-grub'] },
-    fight: { behaviours: ['diver', 'drifter', 'thrasher'], tempo: 0.72, stamina: 1 },
+    fight: {
+      behaviours: ['diver', 'drifter', 'thrasher'],
+      tempo: 0.72,
+      stamina: 1,
+      own: 'new-moon',
+    },
   },
   // ---- The Toe
   'odd-sock': {
@@ -146,13 +151,13 @@ export const LATE_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['toe-water', 'toe-stirred'],
     share: 1,
     prefers: { time: ['day', 'dusk'], weather: ['rain', 'storm'], bait: ['peeler-crab'] },
-    fight: { behaviours: ['sulker', 'thrasher'], tempo: 0.46, stamina: 0.88 },
+    fight: { behaviours: ['burrower', 'thrasher'], tempo: 0.46, stamina: 0.88 },
   },
   'chilblain-ray': {
     habitats: ['toe-stirred'],
     share: 1,
     prefers: { time: ['dawn', 'night'], weather: ['clear', 'wind'], bait: ['lugworm'] },
-    fight: { behaviours: ['circler', 'thrasher', 'darter'], tempo: 0.62, stamina: 0.92 },
+    fight: { behaviours: ['froster', 'circler', 'darter'], tempo: 0.62, stamina: 0.92 },
   },
   'the-littlest-toe': {
     habitats: ['toe-stirred'],
@@ -189,13 +194,13 @@ export const PAINTBOX_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['paint-red', 'paint-yellow', 'paint-blue'],
     share: 1,
     prefers: { time: ['day', 'dusk'], weather: ['clear', 'wind'], bait: ['lugworm'] },
-    fight: { behaviours: ['circler', 'drifter', 'thrasher'], tempo: 0.48, stamina: 0.88 },
+    fight: { behaviours: ['bower', 'circler', 'drifter'], tempo: 0.48, stamina: 0.88 },
   },
   'mixed-feelings': {
     habitats: ['paint-orange', 'paint-green', 'paint-violet'],
     share: 1,
     prefers: { time: ['dawn', 'dusk'], weather: ['rain', 'rainbow'], bait: ['peeler-crab'] },
-    fight: { behaviours: ['feinter', 'darter', 'sulker'], tempo: 0.6, stamina: 0.78 },
+    fight: { behaviours: ['pair', 'feinter', 'darter'], tempo: 0.6, stamina: 0.78 },
   },
   'palette-sole': {
     habitats: ['paint-rinse', 'paint-violet', 'paint-yellow'],
@@ -207,6 +212,6 @@ export const PAINTBOX_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['paint-rinse'],
     share: 1,
     prefers: { time: ['dawn', 'dusk'], weather: ['clear', 'rainbow'], bait: ['eel-strip'] },
-    fight: { behaviours: ['leaper', 'circler', 'drifter'], tempo: 0.66, stamina: 0.98 },
+    fight: { behaviours: ['doubler', 'circler', 'leaper'], tempo: 0.66, stamina: 0.98 },
   },
 };

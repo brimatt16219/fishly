@@ -1,4 +1,6 @@
 import type { Behaviour, FightRules, FishSecret, MoveRules } from '@fishly/content/secret';
+import { unsigned } from './fightSigns.ts';
+import { type Move, Ways } from './fightWays.ts';
 import { type Random, stream } from './random.ts';
 
 /**
@@ -47,14 +49,16 @@ export interface PathHelp {
 }
 
 export function isHeld(position: number): boolean {
-  return position >= HELD;
+  return unsigned(position) >= HELD;
 }
 export function isStruck(position: number): boolean {
-  return (position >= HELD ? position - HELD : position) >= STRUCK;
+  const plain = unsigned(position);
+  return (plain >= HELD ? plain - HELD : plain) >= STRUCK;
 }
 /** The place alone, with the leap still in it. */
 function bare(position: number): number {
-  const left = position >= HELD ? position - HELD : position;
+  const plain = unsigned(position);
+  const left = plain >= HELD ? plain - HELD : plain;
   return left >= STRUCK ? left - STRUCK : left;
 }
 
@@ -68,6 +72,10 @@ export function markOf(position: number): number {
   const at = bare(position);
   return at > 1 ? at - IN_THE_AIR : at;
 }
+
+/** The same step for a fish that lies where it is: its place and its sign, with no leap, strike or hold. */
+export const restOf = (position: number): number =>
+  markOf(position) + (position - unsigned(position));
 
 /** The marker's middle never comes nearer an end of the track than this. */
 const EDGE = 0.04;
@@ -83,21 +91,6 @@ const START = 0.5;
 export function movementLeft(calm: number, rules: FightRules): number {
   const left = 1 - calm * rules.calm.perPoint;
   return Math.min(rules.calm.most, Math.max(rules.calm.least, left));
-}
-
-interface Move {
-  /** Steps still to hold where it is before setting off. */
-  wait: number;
-  from: number;
-  to: number;
-  /** Steps the journey takes, and how many are done. */
-  steps: number;
-  done: number;
-  /**
-   * A dart sets off at full speed and settles; a glide eases in and out; a
-   * leap is out of the water until it lands; a shake is a glide that trembles.
-   */
-  way: 'dart' | 'glide' | 'leap' | 'shake';
 }
 
 export function createFishPath(
@@ -132,18 +125,35 @@ export function createFishPath(
   let circle: { middle: number; side: number; swings: number } | undefined;
   /** Whether a leaper's next move is the leap itself. */
   let leapNext = false;
+  /** Steps since the fight began. */
+  let clock = 0;
   /** Steps in one shake, there and back on both sides. */
   const shakeSteps = Math.max(4, Math.round(stepsPerSecond / rules.shake.perSecond));
   const holds = help.hold && stream(seed, 'hold');
   const strikes = help.strike && stream(seed, 'strike');
   let struck = false;
   let held = 0;
+  const ways = new Ways(
+    {
+      rules,
+      movement,
+      position: () => position,
+      clock: () => clock,
+      random,
+      between,
+      at,
+      stepsFor,
+      journey,
+      away,
+    },
+    fight.own,
+  );
   let move = nextMove();
   move.wait += stepsFor(help.nap ?? 0);
 
   /** The next move, with what the rod's enchants do to it. */
   function setOff(): Move {
-    const next = nextMove();
+    const next = ways.due(feinting === undefined && !leapNext) ?? nextMove();
     if (holds && holds() < (help.hold?.chance ?? 0)) {
       held = stepsFor(help.hold?.seconds ?? 0);
       next.wait += held;
@@ -181,6 +191,9 @@ export function createFishPath(
     const speed = at(own.speed) * movement;
     const reach = at(own.reach) * movement;
     const pause = at(own.pause);
+
+    const later = ways.move(behaviour, { speed, reach, pause });
+    if (later) return later;
 
     switch (behaviour) {
       case 'diver': {
@@ -264,7 +277,11 @@ export function createFishPath(
     const mark = (struck ? STRUCK : 0) + (held > 0 ? HELD : 0);
     struck = false;
     if (held > 0) held--;
-    return step() + mark;
+    clock++;
+    // The move that this step is part of: the last step of one already picks the next.
+    const now = move;
+    const place = step();
+    return place + mark + (now.sign?.(now, place) ?? 0);
   }
 
   function step(): number {
@@ -289,11 +306,12 @@ export function createFishPath(
     }
     position = move.to;
     // A false start is never left without the move it hides, nor a run without its leap.
-    const midway = feinting !== undefined || leapNext;
+    const midway = feinting !== undefined || leapNext || ways.midway;
     if (spellLeft === 0 && !midway && fight.behaviours.length > 1) {
       behaviour = chooseBehaviour(fight.behaviours, behaviour, random);
       spellLeft = stepsFor(between(rules.spell.least, rules.spell.most));
       circle = undefined;
+      ways.changed();
     }
     move = setOff();
     return position;

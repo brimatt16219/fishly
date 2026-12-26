@@ -81,7 +81,7 @@ export const OPEN_SEA_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['deep'],
     share: 1,
     prefers: { time: ['dawn', 'day'], bait: ['eel-strip'] },
-    fight: { behaviours: ['sulker', 'diver', 'thrasher'], tempo: 0.7, stamina: 1 },
+    fight: { behaviours: ['sulker', 'diver', 'thrasher'], tempo: 0.7, stamina: 1, own: 'heaving' },
   },
   'ninth-wave': {
     habitats: ['channels', 'reef', 'deep'],

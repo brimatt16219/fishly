@@ -1,5 +1,6 @@
 import type { Server as HttpServer } from 'node:http';
 import { matchMaker, Server } from '@colyseus/core';
+import { Encoder } from '@colyseus/schema';
 import { WebSocketTransport } from '@colyseus/ws-transport';
 import { ROOM_NAME } from '@fishly/shared';
 import express from 'express';
@@ -17,6 +18,13 @@ import { IslandRoom, islandSettings } from './room/IslandRoom.ts';
 
 /** The port the game server listens on in development. The page reaches it through Vite. */
 export const GAME_PORT = 2567;
+
+/**
+ * Room for the whole state of an island as a browser is given it on joining. Colyseus keeps
+ * 16 KB for it and says so in the log each time that is too little; a full island of 20
+ * players needs some 20 KB. A room takes its buffer as it opens, so this stands before any does.
+ */
+Encoder.BUFFER_SIZE = 96 * 1024;
 
 /** What the game server's own version is, for its error reports. */
 export const serverVersion = (): string =>

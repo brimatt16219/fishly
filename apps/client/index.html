@@ -1073,6 +1073,13 @@
       body.touch:has(#helm:not([hidden])) #note {
         bottom: calc(368px + env(safe-area-inset-bottom));
       }
+      /* Over the card of a catch, whatever else is there, and never on it. */
+      body:has(#catch:not([hidden])) #note {
+        bottom: calc(28px + var(--card-tall, 300px));
+      }
+      body.touch:has(#catch:not([hidden])) #note {
+        bottom: calc(78% + 12px);
+      }
       /* The mark at the bite. Code moves it over the bobber. */
       #hook-now {
         position: fixed;

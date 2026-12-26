@@ -24,7 +24,7 @@ export const SWELTER_BASIN_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['basin'],
     share: 1,
     prefers: { time: ['dusk', 'night'], weather: ['rain', 'fog'], bait: ['lugworm'] },
-    fight: { behaviours: ['sulker', 'drifter'], tempo: 0.3, stamina: 0.8 },
+    fight: { behaviours: ['slipper', 'drifter'], tempo: 0.3, stamina: 0.8 },
   },
   brimlet: {
     habitats: ROADS,
@@ -42,7 +42,7 @@ export const SWELTER_BASIN_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['basin-mint'],
     share: 1,
     prefers: { time: ['dusk', 'night'], season: ['spring', 'summer'], bait: ['eel-strip'] },
-    fight: { behaviours: ['circler', 'feinter'], tempo: 0.6, stamina: 0.6 },
+    fight: { behaviours: ['slipper', 'circler'], tempo: 0.6, stamina: 0.6 },
   },
   'carafe-squid': {
     habitats: ['basin-milk'],
@@ -54,13 +54,13 @@ export const SWELTER_BASIN_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['basin-rose'],
     share: 1,
     prefers: { time: ['dawn', 'dusk'], weather: ['rain', 'storm'], bait: ['dusk-moth'] },
-    fight: { behaviours: ['leaper', 'sulker', 'thrasher'], tempo: 0.58, stamina: 0.74 },
+    fight: { behaviours: ['swaller', 'sulker', 'leaper'], tempo: 0.58, stamina: 0.74 },
   },
   'gentleman-gar': {
     habitats: ['basin-plum'],
     share: 1,
     prefers: { time: ['dusk', 'night'], season: ['autumn', 'winter'], bait: ['eel-strip'] },
-    fight: { behaviours: ['feinter', 'darter', 'drifter'], tempo: 0.66, stamina: 0.68 },
+    fight: { behaviours: ['bower', 'darter', 'feinter'], tempo: 0.66, stamina: 0.68 },
   },
   'elder-shingle': {
     habitats: ['basin-ink'],
@@ -80,6 +80,11 @@ export const SWELTER_BASIN_SECRETS: Readonly<Record<string, FishSecret>> = {
     poured: 5,
     share: 1,
     prefers: { time: ['dawn', 'night'], weather: ['rain', 'storm'], bait: ['glow-grub'] },
-    fight: { behaviours: ['drifter', 'diver', 'thrasher'], tempo: 0.74, stamina: 0.96 },
+    fight: {
+      behaviours: ['drifter', 'diver', 'thrasher'],
+      tempo: 0.74,
+      stamina: 0.96,
+      own: 'downpour',
+    },
   },
 };

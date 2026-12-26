@@ -163,8 +163,48 @@ export const BEHAVIOURS = [
   'circler',
   'leaper',
   'thrasher',
+  // The twelve of late waters, and two more. What each shows on the bar: `fightSigns.ts` in shared.
+  'skater',
+  'froster',
+  'burrower',
+  'bolter',
+  'rider',
+  'pair',
+  'swaller',
+  'shoulderer',
+  'doubler',
+  'listener',
+  'singer',
+  'bower',
+  'shier',
+  'slipper',
 ] as const;
 export type Behaviour = (typeof BEHAVIOURS)[number];
+
+/** The eight that need no more than the place of the marker: what a boss or a hunt may use, but for the leap. */
+export const PLAIN_BEHAVIOURS: readonly Behaviour[] = BEHAVIOURS.slice(0, 8);
+
+/**
+ * The moves that one Mythic each makes, every now and then in its fight. The browser hears
+ * the name of the move, never whose it is.
+ */
+export const OWN_MOVES = [
+  'lamp-round',
+  'sunbeam',
+  'tolling',
+  'loose-thread',
+  'cloud-over',
+  'sun-out',
+  'answering',
+  'nodding-off',
+  'downpour',
+  'candle-down',
+  'heaving',
+  'wing-dust',
+  'new-moon',
+  'settling-up',
+] as const;
+export type OwnMoveId = (typeof OWN_MOVES)[number];
 
 export const TAIL_SHAPES = [
   'fork',
@@ -793,6 +833,8 @@ export interface FishSecret {
     tempo: number;
     /** How long it keeps fighting, from 0 to 1. */
     stamina: number;
+    /** A Mythic's own move, which no other fish has. */
+    own?: OwnMoveId;
   };
 }
 
@@ -1076,6 +1118,63 @@ export interface FightRules {
   leapSeconds: ByTempo;
   /** A thrasher's shakes: how far to each side, and how many a second. */
   shake: { reach: ByTempo; perSecond: number };
+  ways: WayRules;
+  /** When a Mythic makes its own move: seconds to the first, and from one to the next. */
+  ownEvery: { first: number; least: number; most: number };
+  own: Readonly<Record<OwnMoveId, OwnMoveRules>>;
+}
+
+/** The numbers of the later ways to fight. Seconds, track lengths, and shares of the track. */
+export interface WayRules {
+  /** How far a skater slides on, as a share of its way, and how much longer the whole takes. */
+  skate: { over: number; longer: number };
+  /** Frost lies where the marker lingers for `after`, and for `melts`. The bar goes at `slow` of its fastest on it. */
+  frost: { after: number; melts: number; slow: number };
+  /** The bump shows for `digs` before the marker is gone, and it is gone for `most` at the longest. */
+  burrow: { digs: number; most: number };
+  /** One blink at the mark. There are three. */
+  bolt: { blink: ByTempo };
+  /** Streaks for `warns` before a gust, and how fast it carries the bar. */
+  gust: { warns: number; speed: number };
+  /** Half of what is between the two markers. */
+  pair: { least: number; most: number };
+  /** Big, small, and the time from one to the other. While small it counts in `least` of the bar's half. */
+  swell: { big: number; small: number; turns: number; least: number };
+  /** It pushes a bar that has it beyond `edge` of its half, this fast, and not again for `rests`. */
+  shoulder: { edge: number; speed: number; rests: number };
+  /** The share of its moves on which a doubler shows the false one too. */
+  double: { share: number };
+  /** It is deaf for `deaf` after a move, and listens for `most` at the longest. */
+  listen: { deaf: ByTempo; most: number };
+  sing: { beat: ByTempo; notes: number };
+  /** Seconds to the first bow and between bows, of warning, of the bow; how many, and how many times faster it fills. */
+  bow: { every: number; warns: number; lasts: number; times: number; fill: number };
+  /** A bar that meets it faster than `quick` sends it `jump` away in `seconds`. It comes back at `back`, and is not startled again for `rests`. */
+  shy: { quick: number; jump: number; seconds: number; rests: number; back: number };
+  /** How fast it slides to the nearer edge of the bar that holds it. */
+  slip: { speed: number };
+}
+
+/** What a Mythic does in its own move: how the marker goes, and what counts for as long as it lasts. */
+export interface OwnMoveRules {
+  /** Rests, swims from end to end, wanders, wanders unseen, or answers from the other side. */
+  way: 'still' | 'sweep' | 'wander' | 'unseen' | 'answer';
+  warns: number;
+  lasts: number;
+  /** Times, on what the bar gains and loses. A gain asks for a hand on the line, as all help does. */
+  fill?: number;
+  drain?: number;
+  /** The share of the bar's half that holds it: below 1 it must be nearer the middle. */
+  holds?: number;
+  /** Times, on the bar's fastest. */
+  bar?: number;
+  /** What carries the bar, in track lengths a second: a current, below 0 to the left, or toward the fish. */
+  current?: number;
+  toFish?: number;
+  /** The gain holds only while the bar goes no faster than this. */
+  gentle?: number;
+  /** Seconds of filling it gives at the end of each of `parts` that the bar was on it from first to last. */
+  gift?: { seconds: number; parts: number };
 }
 
 /** XP from level L to L+1 is `scale * (L + L * L / 100)`, rounded. */

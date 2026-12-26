@@ -801,7 +801,15 @@ describe('the reel code', () => {
     // Powers, roots of roots, sines and logarithms may differ in the last digit between engines.
     const inexact =
       /\*\*|Math\.(pow|exp|expm1|log\w*|sin\w*|cos\w*|tan\w*|atan\w*|asin|acos|cbrt|hypot)/;
-    for (const name of ['reel.ts', 'fishPath.ts', 'fight.ts', 'random.ts']) {
+    for (const name of [
+      'reel.ts',
+      'fishPath.ts',
+      'fightSigns.ts',
+      'fightWays.ts',
+      'fightCounts.ts',
+      'fight.ts',
+      'random.ts',
+    ]) {
       expect(inexact.test(source(name)), name).toBe(false);
     }
   });

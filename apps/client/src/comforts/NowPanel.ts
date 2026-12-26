@@ -196,6 +196,8 @@ export class NowPanel extends ListPanel {
         ...(later.length > 0 ? [this.group('Another time'), ...later.map(row)] : []),
         ...(left ? [this.text(left)] : []),
       ],
+      // Its hours, and three baits by their whole names.
+      lines: 5,
       hint: 'As your own book tells it. A fish tells its hours at 4 caught.',
     };
   }

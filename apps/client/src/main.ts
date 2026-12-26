@@ -459,7 +459,7 @@ import { goalWords, QuestPanel } from './ui/QuestPanel';
 import { caughtA, RAINBOW, RARITY_COLORS, rarityNamed, rarityOfFish } from './ui/rarity';
 import { beatMark, pipsOf } from './ui/rodAbility';
 import { SampleMenu } from './ui/SampleMenu';
-import { placesAhead, raftsAhead, SeaMarks, walkerAhead } from './ui/SeaMarks';
+import { placesAhead, raftsAhead, SeaMarks, SMALL_SCREEN_MARKS, walkerAhead } from './ui/SeaMarks';
 import { type QualityChoice, SettingsPanel } from './ui/SettingsPanel';
 import { minutesWords, ShrinePanel } from './ui/ShrinePanel';
 import { type Entry, SignIn } from './ui/SignIn';
@@ -8965,7 +8965,7 @@ async function start(): Promise<void> {
           : lookout
             ? [
                 ...(bossShow?.ray.signs(atX, atZ) ?? []),
-                ...(hunts?.marks(atX, atZ, true) ?? []),
+                ...(hunts?.marks(atX, atZ, true) ?? []).map((one) => ({ ...one, first: true })),
                 ...whirls.marks(atX, atZ),
                 ...placesAhead(
                   inUnheardMist(atX, atZ) ? NO_SEA : seaHeardOf,
@@ -9005,6 +9005,7 @@ async function start(): Promise<void> {
         // On a phone, above the button for the helm.
         bottom: window.innerHeight - (touch.visible ? HELM_CLEARANCE : 8),
       },
+      touch.visible ? SMALL_SCREEN_MARKS : undefined,
     );
     sun.update(rig.focus);
     // In the hold they are carried about, and go with whoever carries them.

@@ -312,6 +312,8 @@ export {
   readEmberRequest,
 } from './ember.ts';
 export { type Fight, startFight } from './fight.ts';
+export { isOnRime, RIME_CELLS, unseenAt, type WaySteps } from './fightCounts.ts';
+export { type FightSign, SIGNS, type SignId, signed, signOf } from './fightSigns.ts';
 export * from './findings.ts';
 export {
   createFishPath,
@@ -325,6 +327,7 @@ export {
   markOf,
   movementLeft,
   type PathHelp,
+  restOf,
   STRUCK,
 } from './fishPath.ts';
 export {
@@ -832,6 +835,7 @@ export {
   heatOf,
   NO_HELP,
   pathStep,
+  placeOf,
   type ReelHelp,
   type ReelOutcome,
   type ReelResult,

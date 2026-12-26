@@ -198,6 +198,7 @@ export type {
   FlotsamOdds,
   LightRules,
   MoveRules,
+  OwnMoveId,
   PuzzleAnswer,
   Season,
   ShoalRules,
