@@ -3,7 +3,7 @@ import type { Database, Listen } from '../db/database.ts';
 import { sayFault } from '../edge/faults.ts';
 import { countTogether } from '../social/everywhere.ts';
 import { RoomList } from './RoomList.ts';
-import { BEAT_MS, type Load, Roster, type ServerRow } from './Roster.ts';
+import { BEAT_MS, type Load, Roster, type ServerRow, SILENT_SECONDS } from './Roster.ts';
 import { SharedPresence } from './SharedPresence.ts';
 
 /** What is over is cleared away once in so many beats, and the others are tried. */
@@ -137,7 +137,8 @@ export class Together {
       // Beside the beat, which must not wait for one that is silent.
       void this.answers(address).then(async (is) => {
         if (this.reached.get(id) === is) return;
-        // It may have fallen over a moment ago: only of one that still says it is there is this news.
+        // It may have fallen over a moment ago: this is news only of one that goes on saying it is there.
+        if (!is) await new Promise((later) => setTimeout(later, SILENT_SECONDS * 1500).unref());
         if (!is && !(await this.roster.addressOf(id).catch(() => undefined))) return;
         this.reached.set(id, is);
         const words = is ? 'can be reached' : 'CANNOT be reached: pages that land here for it fail';

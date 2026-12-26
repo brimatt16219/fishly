@@ -511,6 +511,21 @@ Two things the slow runs showed, neither from the game's own code:
 
 Taken again for the full five minutes on 2026-12-25 with everything up to pull request 129 in it: busy 2.6% typical and 7.5% at most, processor 2.5% typical and 12.2% at most, 499 MB at most, event loop delay 80 ms at worst, 0.5 kB a second to each player; 218 casts, 203 bites and none missed, 198 landed, none lost as late. The stand-ins only fish from the pier: a hall full of furniture is not in this.
 
+### Two game servers over one database (task 5.37)
+
+`pnpm load many 30` on 2026-12-25, on the development desktop: 40 bots, two game servers in two processes behind an address that hands each connection to the next one, and a database (PGlite) that both share.
+
+| What | Measured |
+| --- | --- |
+| Where the bots went | 20 on each server |
+| Each server | busy 4.0 and 4.4%, processor 4.7 and 4.6%, 222 and 184 MB |
+| The database, for both | 28 statements a second, and next to no words between the servers |
+| One server killed | its 20 were back after 10.1 s typical, 12 s at most |
+| Both of the old version drained | gone after 0.6 s with every player let go; the 40 back after 6.6 s typical, 9 s at most |
+| Fish the bots were told they landed | 103, and 103 in the database |
+
+A real page alone (`many.test.ts`) is back 1.6 s after its server is drained and 8 to 9 s after one is killed: 5 s of that is the wait for a server that does not answer. When all come at once it takes longer, with one server as well: 40 joins in the same moment took 2.8 s typical on one server without the setting and 2.9 to 3.3 s with it. PGlite does one thing at a time, so a real PostgreSQL should be quicker at this; it was not measured.
+
 ## 7. The page
 
 ### What a page loads before anybody can play (task 4.17)

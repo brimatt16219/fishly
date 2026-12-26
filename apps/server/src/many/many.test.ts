@@ -298,9 +298,12 @@ describe('two servers', () => {
           ...{ keepHours: 0, mostBait: 999, mostParts: 999 },
         } as unknown as Deal,
       };
-      // Sold in both, and given away in both, all at once.
-      const said = await Promise.all([a.make(sell), b.make(trade), b.make(sell), a.make(trade)]);
-      const [sellA, tradeB, sellB, tradeA] = said.map(({ refused }) => refused === undefined);
+      // Sold in both, and given away in both, all at once; which is asked first goes by turns.
+      const deeds = [sell, trade];
+      if (i % 2) deeds.reverse();
+      const said = await Promise.all(deeds.flatMap((deed) => [a.make(deed), b.make(deed)]));
+      const is = said.map(({ refused }) => refused === undefined);
+      const [sellA, sellB, tradeA, tradeB] = i % 2 ? [is[2], is[3], is[0], is[1]] : is;
       const sales = Number(sellA) + Number(sellB);
       expect(sales).toBeLessThanOrEqual(1);
       // The same trade sent twice says that it was made, and is made once.
@@ -308,6 +311,7 @@ describe('two servers', () => {
       sold += sales;
       traded += 1 - sales;
     }
+    expect(Math.min(sold, traded)).toBeGreaterThan(0);
     process.stdout.write(`Sold ${sold}, traded ${traded}\n`);
     expect((await store.load(one)).coins).toBe(began + sold * 7);
     const has = (id: string) => database.db.$count(items, eq(items.playerId, id));
@@ -343,14 +347,16 @@ describe('two servers', () => {
         await new Promise((resolve) => setTimeout(resolve, 500));
         text = await (await fetch(`http://127.0.0.1:${a.port}/health/servers`)).text();
         said = JSON.parse(text);
-        return said.servers.some(({ players }) => players === 1);
+        return (
+          said.servers.some(({ players }) => players === 1) &&
+          said.servers.some(({ reached }) => reached === true)
+        );
       },
-      'the count',
-      10_000,
+      'the count, and the other to be tried',
+      30_000,
     );
     expect(said.servers).toHaveLength(2);
     expect(said.servers.filter(({ answers }) => answers)).toHaveLength(1);
-    expect(said.servers.find(({ answers }) => !answers)?.reached).toBe(true);
     const home = await processOf(page);
     for (const secret of [id, key, 'Secret', page.room.roomId, home ?? '-', '127.0.0.1'])
       expect(text).not.toContain(secret);
