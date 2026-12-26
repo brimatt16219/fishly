@@ -24,6 +24,8 @@ Everything that is built, one sentence a line, with where its code and data are.
 - Players chat: the room filters each line, and players can mute, block and report; chat itself is never saved, only reports.
 - Every screen uses the game's own pixel font, turned into a font file as the page loads.
 - Along the top a player panel shows name, level, XP, coins, the bag, the rod and the time, beside pixel buttons for the bag, chat and a Settings screen (text size, quality, hold or tap reeling, a switch that calms flashing and shaking, three volumes, and the account).
+- For everybody: sounds in words with an arrow to their side (`apps/client/src/access`), windows worked by the keyboard alone (`ui/windowKeys.ts`), arrow keys that turn the view or walk, a walking stick on either side, and notes, banners and cards read out to a screen reader. Settings holds the choices and the list of keys.
+- Photo mode (`apps/client/src/photo`; `P`, or Photo in the emote tray): the frame is moved, turned and zoomed with the interface gone, the picture can hold still, and a PNG is saved or shared by the player's own browser. Whatever comes up for the player ends it (`calledBack` in `frame.ts`).
 - Every sound is made in code in `apps/client/src/audio`, with no sound files: fishing, footsteps, the interface, other players nearby, and gulls and crickets.
 - There is no constant sea or wind: the owner had them taken out.
 - Rain is heard only while it rains, and thunder in storms.

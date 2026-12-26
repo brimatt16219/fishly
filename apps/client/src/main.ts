@@ -210,6 +210,9 @@ import {
   withinReach,
 } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
+import { Announcer } from './access/Announcer';
+import { Captions } from './access/Captions';
+import { ARROWS_WALK, keyWords } from './access/keyWords';
 import { AltarDesk } from './altar/AltarDesk';
 import { ArchesShow } from './arches/ArchesShow';
 import { slateLines } from './arches/slate';
@@ -371,6 +374,7 @@ import { Passers } from './passers/Passers';
 import { petPicture } from './pets/PetFigure';
 import { type PetKeeper, PetShow } from './pets/PetShow';
 import { calledPet } from './pets/petWords';
+import { PhotoMode } from './photo/PhotoMode';
 import { PostSide } from './post/PostSide';
 import { waitingWords } from './post/words';
 import {
@@ -753,6 +757,9 @@ async function start(): Promise<void> {
   document.addEventListener('click', (event) => {
     const target = event.target;
     if (target instanceof Element && target.closest('button, .steps')) sound.play('button');
+    // A press of the mouse leaves no button outside the windows with the keyboard: Space is for the line.
+    const pressed = event.detail > 0 && target instanceof Element && target.closest('button');
+    if (pressed && !pressed.closest('.screen, #chat, #photo')) (pressed as HTMLElement).blur();
   });
   // Our own pixel font, built from its glyphs, for every HTML screen.
   setTextSizes(document.documentElement, window.devicePixelRatio, settings.textSize);
@@ -1888,6 +1895,8 @@ async function start(): Promise<void> {
   );
   await pipeline.init();
   pipeline.canvas.id = 'game';
+  pipeline.canvas.setAttribute('role', 'img');
+  pipeline.canvas.setAttribute('aria-label', 'The world of Fishly');
   document.body.prepend(pipeline.canvas);
   pipeline.canvas.after(hazardDesk.edges.element);
 
@@ -2122,7 +2131,7 @@ async function start(): Promise<void> {
         'WASD move  E use  Right-drag turns the view  Wheel zooms  Q straightens it',
         'Hold Space or the mouse to cast, press at the bite, hold to reel\nHold B to send the bird out, if one is with you',
         'R next rod  C new look  Shift+F next fish  Shift+G next variant',
-        '[ ] change hour  P pause time  hold T fast  (for everyone in the room)',
+        '[ ] change hour  Shift+P pause time  hold T fast  (for everyone in the room)',
         'Y weather  U season  V wind  (this page only)',
         'Shift+B glow  L light shafts  X reflections',
         '1 2 3 quality  0 auto',
@@ -2246,6 +2255,20 @@ async function start(): Promise<void> {
     applyQuality(level ?? suggested);
     settingsPanel.setQuality(level ?? 'auto');
   };
+  // --- For everybody ---
+  /** Sounds in words, the keys and the thumbs, as Settings has them. */
+  const captions = new Captions();
+  sound.told = (effect, pan) => captions.hear(effect, pan);
+  const applyAccess = (): void => {
+    captions.on = settings.captions;
+    keys.alias = settings.arrows === 'walk' ? ARROWS_WALK : {};
+    document.body.classList.toggle('stick-right', settings.stick === 'right');
+  };
+  applyAccess();
+  document.body.append(
+    captions.element,
+    new Announcer([noteElement, bannerElement, cardElement]).element,
+  );
   // --- Settings ---
   // Kept in this browser. Quality keeps its own place, as the keys use it too.
   const settingsPanel = new SettingsPanel(settings, {
@@ -2261,6 +2284,7 @@ async function start(): Promise<void> {
       gearAuras.calm = settings.lessFlashing;
       card.calm = settings.lessFlashing;
       weatherShow.calm = settings.lessFlashing;
+      applyAccess();
       if (resized) resize();
     },
     quality: (choice: QualityChoice) => chooseLevel(choice === 'auto' ? undefined : choice),
@@ -2268,6 +2292,10 @@ async function start(): Promise<void> {
     privacy: (privacy) => link.askPeople({ type: 'privacy', privacy }),
     note: () => desk.writeNote(),
     rules: () => desk.showRules(),
+    keys: () => {
+      shutPanels();
+      noticePanel.open('The keys', keyWords(settings.arrows));
+    },
   });
   settingsPanel.setQuality(chosen ?? 'auto');
   document.body.append(settingsPanel.element);
@@ -2355,7 +2383,7 @@ async function start(): Promise<void> {
   const demoMenu = new DemoMenu(
     [
       ['Hour +1', () => keys.press('BracketRight')],
-      ['Pause', () => keys.press('KeyP')],
+      ['Pause', () => link.changeClock({ paused: !island?.paused })],
       [
         'Quality',
         () => {
@@ -4621,6 +4649,8 @@ async function start(): Promise<void> {
   };
   // Friends, emotes and finding one another. The room decides all of it.
   const ownActor = new Actor(character);
+  const hasEarned = (earn: Parameters<typeof isEarned>[0]): boolean =>
+    isEarned(earn, { fish: FISH, book: BOOK }, bookPanel.records, deeds());
   const social = new SocialSide({
     wayTo: (at) => insides?.wayTo(player.position, at),
     askPeople: (request) => link.askPeople(request),
@@ -4652,7 +4682,7 @@ async function start(): Promise<void> {
     sound: (name) => sound.play(name),
     others: () => others.all,
     player: player.position,
-    hasEarned: (earn) => isEarned(earn, { fish: FISH, book: BOOK }, bookPanel.records, deeds()),
+    hasEarned,
     isFree: () => island !== undefined && !loop.busy && !panelIsOpen(),
     makeWay: () => {
       if (loop.busy) return false;
@@ -4711,6 +4741,7 @@ async function start(): Promise<void> {
       settingsPanel,
       desk,
       social,
+      photo,
       ...(market ? [market.stall, market.password] : []),
     ]) {
       panel.close();
@@ -4752,8 +4783,75 @@ async function start(): Promise<void> {
       settingsPanel,
       desk,
       social,
+      photo,
       ...(market ? [market.stall, market.password] : []),
     ].some((panel) => panel.isOpen);
+  // --- Pictures ---
+  const photo: PhotoMode = new PhotoMode({
+    rig,
+    canvas: pipeline.canvas,
+    size: () => pipeline.internal,
+    moment: () => ({
+      isConnected: island !== undefined,
+      stage: loop.stage,
+      ails: island?.players.get(link.id ?? '')?.ails ?? 0,
+      isFighting:
+        bossShow?.isFighting === true || bossShow?.isReeling === true || hunts?.isReeling === true,
+      isGoing: hop.going || views.landing.going || whirls.closing > 0 || adriftUntil !== undefined,
+      isTaken:
+        glass.on ||
+        birds.isAiming ||
+        birds.isOut ||
+        lookMaker.isOpen ||
+        playtest?.isOn === true ||
+        placeTest?.isOn === true,
+      awake: [island?.boss, island?.hart, island?.ray, island?.crab, island?.still].filter(
+        (one) => one !== undefined && one.mood !== 'asleep',
+      ).length,
+      // A deck may carry them on.
+      x: crew.aboard ? 0 : player.position.x,
+      z: crew.aboard ? 0 : player.position.z,
+    }),
+    zoom: (step) => {
+      if (wideView.zoom(step) && photo.holds) wideView.refit();
+    },
+    keepZoom: () => wideView.keep(),
+    redraw: (offset) => {
+      giveWayTo(
+        player.position,
+        rig.camera,
+        line.state === 'floating' ? line.bobberPosition : undefined,
+        true,
+      );
+      sparks.update(0, rig.camera, rig.pixelsPerMetre);
+      ribbons.update(0, rig.camera, rig.pixelsPerMetre);
+      auras.update(0, rig.camera, rig.pixelsPerMetre);
+      gearAuras.update(0, rig.camera, rig.pixelsPerMetre, rig.focus);
+      weatherShow.update(weatherFrame(0));
+      world?.thicket.update(rig.focus.x, rig.focus.z, rig.reach);
+      if (world) castNearView(world.cells, rig.camera);
+      sun.update(rig.focus);
+      water.update(rig.focus, seconds);
+      world?.faceCamera(rig.yawAngle);
+      pipeline.render(offset);
+    },
+    poses: () => SOCIAL.emotes.filter(({ apart, earn }) => !apart && (!earn || hasEarned(earn))),
+    pose: (id) => link.act({ type: 'emote', id }),
+    face: () => {
+      if (character.isSitting) return;
+      if (crew.aboard) crew.aboard.facing += rig.yawAngle - facing;
+      facing = rig.yawAngle;
+      player.rotation.y = facing;
+    },
+    makeWay: () => {
+      shutPanels();
+      if (card.visible) closeCard();
+    },
+    say: (words) => say(words),
+    shutter: () => sound.play('page'),
+  });
+  social.emotes.photo = () => photo.open();
+  document.body.append(photo.element, photo.panel.element);
   /** Opens the panel. A cast or wait is called off; a fish on the line keeps it shut. */
   const openBag = (mode: BagMode, shop?: RodShop, thing?: BagThing): void => {
     if (loop.busy) return;
@@ -7041,12 +7139,13 @@ async function start(): Promise<void> {
 
   // The camera is in the player's hand: how it is turned and how near it is.
   wideView.chosen = Number(readStored(ZOOM_STORE) ?? 0);
+  const zoomBy = (step: number): void => {
+    if (wideView.zoom(step)) writeStored(ZOOM_STORE, String(wideView.chosen));
+  };
   new CameraInput({
     canvas: pipeline.canvas,
     rig,
-    zoom: (step) => {
-      if (wideView.zoom(step)) writeStored(ZOOM_STORE, String(wideView.chosen));
-    },
+    zoom: zoomBy,
     // With furniture in hand a mouse still turns the view, and a finger moves the furniture.
     isFree: () => (furnish.isOpen || !panelIsOpen()) && !views.landing.going,
     isReeling: () =>
@@ -7199,6 +7298,16 @@ async function start(): Promise<void> {
   const lightGap =
     import.meta.env.DEV && params.has('light') ? 1000 / (Number(params.get('light')) || 12) : 0;
   let drawnAt = 0;
+  const weatherFrame = (moved: number) => ({
+    delta: moved,
+    seconds,
+    camera: rig.camera,
+    focus: rig.focus,
+    pixelsPerMetre: rig.pixelsPerMetre,
+    wind: wind.direction.value,
+    light: sky.airLight,
+    dark: sky.dark,
+  });
   pipeline.renderer.setAnimationLoop((frameTime: number) => {
     if (frameTime - drawnAt < lightGap) return;
     drawnAt = frameTime;
@@ -7210,6 +7319,11 @@ async function start(): Promise<void> {
     frameAt = frameNow;
     const frameSeconds = Math.max(0, timer.getDelta());
     const delta = Math.min(frameSeconds, 0.1);
+    // A picture that holds still is drawn again as it stood, and nothing else is done.
+    if (photo.frame(delta)) {
+      keys.endFrame();
+      return;
+    }
     seconds = timer.getElapsed();
     /** Seconds what is drawn moves this frame: none while a moment holds still. */
     const drawnDelta = feel.update(seconds, delta);
@@ -7234,7 +7348,7 @@ async function start(): Promise<void> {
     // While the camera is away over a new place the player stands and waits.
     const panelOpen = panelIsOpen() || views.landing.going;
     // A screen opened over the island puts the last catch's card away.
-    if (panelOpen && (shown || held || cardDue)) hideCard();
+    if (panelOpen && !photo.isOpen && (shown || held || cardDue)) hideCard();
     topBar.setLook('bag', { open: bagPanel.isOpen });
     topBar.setLook('book', { open: bookPanel.isOpen });
     topBar.setLook('quests', { open: questPanel.isOpen });
@@ -7397,6 +7511,14 @@ async function start(): Promise<void> {
     if (pickedEmote) {
       for (let i = 0; i < 9; i++) if (keys.wasPressed(`Digit${i + 1}`)) social.emotes.pick(i);
     }
+    // The arrow keys turn the view and bring it nearer, unless they walk.
+    if (!panelOpen && !menu.visible) {
+      const turns = (keys.isHeld('ArrowRight') ? 1 : 0) - (keys.isHeld('ArrowLeft') ? 1 : 0);
+      if (turns !== 0 && !rig.isTurning) rig.turn(turns);
+      const nearer = (keys.wasPressed('ArrowUp') ? 1 : 0) - (keys.wasPressed('ArrowDown') ? 1 : 0);
+      if (nearer !== 0) zoomBy(nearer);
+    }
+    if (keys.wasPressed('KeyP') && !shifted && !panelOpen) photo.open();
     if (keys.wasPressed('KeyJ') && !dressing && island) toggleBook();
     if (keys.wasPressed('KeyZ') && !dressing && island) toggleQuests();
     if (keys.wasPressed('KeyM') && !dressing) toggleChart();
@@ -7825,7 +7947,8 @@ async function start(): Promise<void> {
         reveal();
       }
     }
-    heldFor -= delta;
+    // A fish held up for a picture stays up until it is taken.
+    if (!photo.isOpen) heldFor -= delta;
     if (held && heldFor <= 0) putAway();
     held?.update(character.bodyAt(bodyPoint), right, seconds);
     winding.update(drawnDelta, held?.model.root.position);
@@ -7847,7 +7970,7 @@ async function start(): Promise<void> {
         sky.setHour(sky.hour + hourStep);
         link.changeClock({ hour: sky.hour });
       }
-      if (keys.wasPressed('KeyP')) link.changeClock({ paused: !island.paused });
+      if (shifted && keys.wasPressed('KeyP')) link.changeClock({ paused: !island.paused });
       const fast = keys.isHeld('KeyT');
       if (fast !== fastHeld) {
         fastHeld = fast;
@@ -7869,7 +7992,7 @@ async function start(): Promise<void> {
       if (hourStep === 0 && (drift / (Math.PI * 2)) * 24 > CLOCK_DRIFT) sky.setHour(expected);
     } else if (!bench.running) {
       if (hourStep !== 0) sky.setHour(sky.hour + hourStep);
-      if (keys.wasPressed('KeyP')) sky.paused = !sky.paused;
+      if (shifted && keys.wasPressed('KeyP')) sky.paused = !sky.paused;
       sky.speed = keys.isHeld('KeyT') ? FAST_FORWARD : 1;
     }
     // On joining, the weather is simply there; after that it turns slowly.
@@ -8682,7 +8805,7 @@ async function start(): Promise<void> {
     world?.update(builtAt.x, builtAt.z, {
       ...(beyond && { rooms: beyond.rooms }),
       // A flight over a place looks at what is far from the player.
-      ...(views.landing.going && { seen: rig.focus }),
+      ...((views.landing.going || photo.isOpen) && { seen: rig.focus }),
     });
     world?.thicket.update(rig.focus.x, rig.focus.z, rig.reach);
     if (world) placeSounds.update(world.sounds, seconds, builtAt.x, builtAt.z);
@@ -8785,6 +8908,7 @@ async function start(): Promise<void> {
       if (framed?.middle) rig.focus.copy(framed.middle);
     }
     player.visible = !tankSeen && placeTest?.hides !== true;
+    photo.lead(rig.focus);
     rig.nudge.set(feel.nudge.x, feel.nudge.y);
     rig.update(delta);
     giveWayTo(
@@ -8856,16 +8980,7 @@ async function start(): Promise<void> {
     boats.cutRound(player.position, rig.camera.getWorldDirection(toCamera).negate());
     sparks.update(drawnDelta, rig.camera, rig.pixelsPerMetre);
     ribbons.update(drawnDelta, rig.camera, rig.pixelsPerMetre);
-    weatherShow.update({
-      delta: drawnDelta,
-      seconds,
-      camera: rig.camera,
-      focus: rig.focus,
-      pixelsPerMetre: rig.pixelsPerMetre,
-      wind: wind.direction.value,
-      light: sky.airLight,
-      dark: sky.dark,
-    });
+    weatherShow.update(weatherFrame(drawnDelta));
     if (island) strays.hear(island.strays, frameNow);
     strays.update({
       now: frameNow,
@@ -9221,7 +9336,8 @@ async function start(): Promise<void> {
     );
     // Drawing the frame several times over is only for measuring what it costs.
     world?.faceCamera(rig.yawAngle);
-    pipeline.render(rig.offset);
+    pipeline.render(photo.offset);
+    photo.drawn();
     for (let i = 1; i < rendersPerFrame; i++) {
       if (!pipeline.renderAgain(rig.offset)) repeatsWork = false;
     }
