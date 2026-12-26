@@ -1,6 +1,7 @@
 import { CINDERBLOOM_BEDS } from './cinderbloomBeds.ts';
 import { DRIZZLE_END } from './drizzleEnd.ts';
 import { GLASSWRACK } from './glasswrack.ts';
+import { HALF_PINT_YARD } from './halfPintYard.ts';
 import { HUSH } from './hush.ts';
 import { KETTLE_ROCK } from './kettleRock.ts';
 import { KITEHOOK_BLUFF } from './kitehookBluff.ts';
@@ -55,4 +56,5 @@ export const SMALL_PLACES: readonly PlaceData[] = [
   MOON_BASIN,
   TOLL_ROCK,
   THE_TOE,
+  HALF_PINT_YARD,
 ];

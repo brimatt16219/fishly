@@ -214,6 +214,17 @@ export const AREAS: readonly Area[] = [
       { id: 'berth-water', name: 'Behind the Baleen' },
     ],
   },
+  // Under the sea, from the Half-Pint (`halfPint.ts`): six fish and a water to every layer.
+  {
+    id: 'half-pint',
+    name: 'Under the Half-Pint',
+    levels: null,
+    baseXp: 34,
+    habitats: [
+      { id: 'the-green', name: 'The Green' },
+      { id: 'the-snow', name: 'The Snow', baseXp: 40 },
+    ],
+  },
   // No place at all, but a page of the book for what comes up only in a trap (`fish/potLuck.ts`).
   {
     id: 'pot-luck',

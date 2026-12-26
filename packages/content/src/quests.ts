@@ -8,6 +8,7 @@ import { FROST_PASSAGES, FROST_PUZZLES, FROST_QUESTS, FROST_REQUESTS } from './f
 import { GODSDEEP_ERRANDS } from './godsdeepErrands.ts';
 import { GODSDEEP_QUESTS } from './godsdeepTale.ts';
 import { GUEST_QUESTS } from './guestBerth.ts';
+import { HALF_PINT_QUESTS } from './halfPintFolk.ts';
 import { CUP_QUESTS } from './insides/coralTale.ts';
 import { EAR_QUESTS } from './insides/emberTale.ts';
 import { FEN_TALE } from './insides/fenTale.ts';
@@ -1123,6 +1124,7 @@ export const QUESTS: readonly Quest[] = [
   ...SWELTER_MORE_QUESTS,
   ...SEVEN_QUESTS,
   ...TOAD_QUESTS,
+  ...HALF_PINT_QUESTS,
   ...EAR_QUESTS,
   ...TRADE_QUESTS,
   ...NOTICING_QUESTS,
