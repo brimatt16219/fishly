@@ -19,6 +19,8 @@ import { AFLOAT, BUILDINGS, LAMPS, NATURE, PROPS, WALKWAYS } from './lanternquay
 import { QUAY_BLOCKING } from './quayThings.ts';
 import { placements } from './rows.ts';
 
+export { PEGS } from '../insides/cloakroom.ts';
+export { CRYSTALS, POINTS } from '../insides/geode.ts';
 export { STOVE } from '../insides/restOfWinter.ts';
 export { BELLOWS, CHEST, inChest } from '../places/bellows.ts';
 export { CINDERBLOOM_AT, OWN_BED_AT } from '../places/cinderbloomBeds.ts';

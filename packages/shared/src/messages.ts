@@ -458,6 +458,12 @@ export interface ClockChange extends TowChoice, PlaceChoice {
   quarry?: number;
   /** How far the pool in the Rest of Winter has thawed, from 0 to 1, with a full stove if any. */
   hearth?: number;
+  /** Lays a light of this colour on the pool of Dullstone. */
+  geode?: 'violet' | 'amber' | 'green';
+  /** So many whispers hang in the Cloakroom for the player, though no rod of theirs wore them. Nothing is saved until one is met. */
+  cloaks?: number;
+  /** Every seam of gems has one for the player again. */
+  seams?: true;
   /** Fills the player's basin at the Weighhouse for so many seconds. */
   basin?: number;
   /**

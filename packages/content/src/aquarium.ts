@@ -4,6 +4,7 @@ import { FEN_DECOR, FEN_OPEN } from './fenGear.ts';
 import { FESTIVAL_DECOR } from './festivalGear.ts';
 import { FROST_DECOR } from './frostGear.ts';
 import { FURNITURE } from './furniture.ts';
+import { GEM_DECOR } from './gemGear.ts';
 import { GUILDS } from './guilds.ts';
 import { HUNT_DECOR } from './huntGear.ts';
 import shapeData from './maps/aquariumHall.json' with { type: 'json' };
@@ -425,6 +426,7 @@ export const AQUARIUM: AquariumRules = {
     ...WEATHERBACK_DECOR,
     ...CLAMORNE_DECOR,
     ...STILL_DECOR,
+    ...GEM_DECOR,
     // --- Trophies: one for each statue in each finish. Won by the best guilds of a month ---
     ...TROPHIES,
     {
@@ -455,6 +457,13 @@ export const AQUARIUM: AquariumRules = {
       kind: 'ornament',
       price: 0,
       earn: { by: 'stars', pieces: 3 },
+    },
+    {
+      id: 'wardrobe-ajar',
+      name: 'Wardrobe, Ajar',
+      kind: 'ornament',
+      price: 0,
+      earn: { by: 'whispers', count: 8 },
     },
     { id: 'festoon', name: 'Festoon', kind: 'ornament', price: 0, earn: { by: 'swap' } },
     // Bought at Undersold (`undersold.ts`), each once.

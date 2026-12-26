@@ -2,6 +2,7 @@ import { CLAMORNE_PARTS } from './clamorneGear.ts';
 import { FEN_OPEN, FEN_PARTS } from './fenGear.ts';
 import { FROST_PARTS } from './frostGear.ts';
 import type { Part, StockRules } from './gearTypes.ts';
+import { GEM_PARTS } from './gemGear.ts';
 import { ORROWEN_PARTS } from './orrowenGear.ts';
 import { STILL_PARTS } from './stillOnLineGear.ts';
 import { WEATHERBACK_PARTS } from './weatherbackGear.ts';
@@ -176,4 +177,5 @@ export const PARTS: readonly Part[] = [
   ...WEATHERBACK_PARTS,
   ...CLAMORNE_PARTS,
   ...STILL_PARTS,
+  ...GEM_PARTS,
 ];

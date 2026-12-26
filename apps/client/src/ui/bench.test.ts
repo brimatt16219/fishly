@@ -92,6 +92,7 @@ describe('the workbench on the page', () => {
       'open-sea',
       'coral-steps',
       'mistmere-fen',
+      'far-isles',
       'frostspire-reach',
       'stormcrown-isles',
       'sunken-choir',

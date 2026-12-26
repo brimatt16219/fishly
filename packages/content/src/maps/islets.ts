@@ -131,6 +131,8 @@ const ISLET_ROWS: Readonly<Record<IsletId, IsletRows>> = {
       ['tide-shrine', 0, TERRACE, -3.2],
       // The way down to the altar (`altar.ts`), in the side of the shrine's foot.
       ['shrine-way', 2.05, TERRACE, -3.2, 90],
+      // Across from it, the way into the Cloakroom (`insides/cloakroom.ts`).
+      ['cloak-door', -2.05, TERRACE, -3.2, -90],
       ['lantern-post', -2.6, LAWN, 4.6],
       ['lantern-post', 2.6, LAWN, 4.6],
     ],

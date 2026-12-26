@@ -53,7 +53,7 @@ export function rollDrops(
 ): DropRoll[] {
   const eligible = [
     ...parts.flatMap(({ id, area, from }) => {
-      if (at.level < stock.level || from.by === 'boss') return [];
+      if (at.level < stock.level || from.by === 'boss' || from.by === 'seam') return [];
       const here = from.by === 'area' ? area === at.area : from.fish.includes(at.fishId);
       return here ? [{ id, every: from.every, times: at.partTimes ?? 1 }] : [];
     }),

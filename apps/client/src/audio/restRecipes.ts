@@ -13,6 +13,9 @@ export const REST_EFFECTS = [
   'fireFed',
   'drains',
   'fills',
+  'crystalHum',
+  'crystalRing',
+  'chip',
 ] as const;
 export type RestEffect = (typeof REST_EFFECTS)[number];
 
@@ -163,6 +166,29 @@ export function restRecipes(tone: Tone, hiss: Hiss): Record<RestEffect, Recipe> 
     fills: (kit, out, when) => {
       blob(kit, out, when + 0.1, 104, 0.06);
       return runs(kit, out, when, 240, 820, 0.5);
+    },
+    // All of the stone at once, so softly that one is not sure.
+    crystalHum: (kit, out, when) => {
+      let end = when;
+      [523.25, 784.9, 1049].forEach((from, i) => {
+        end = tone(kit, out, when + i * 0.3, { from, peak: 0.016, attack: 0.7, decay: 1.8 });
+      });
+      return end;
+    },
+    // A wet finger on a glass, and then the glass by itself: the true note and two over it.
+    crystalRing: (kit, out, when, { note = 0 }) => {
+      const from = 523.25 * 2 ** (note / 12);
+      tone(kit, out, when, { from: from * 2.76, peak: 0.035, decay: 0.35 });
+      tone(kit, out, when, { from: from * 2, peak: 0.05, decay: 0.8 });
+      return tone(kit, out, when, { from, peak: 0.12, decay: 1.5 });
+    },
+    // A small hammer, three times, and something comes loose.
+    chip: (kit, out, when) => {
+      snaps(kit, out, when, 2900, 0.24, [0, 0.19, 0.38]);
+      for (const [i, from] of [1568, 2093].entries()) {
+        tone(kit, out, when + 0.46 + i * 0.09, { from, peak: 0.07, decay: 0.5 });
+      }
+      return tone(kit, out, when + 0.62, { from: 2637, peak: 0.05, decay: 0.7 });
     },
   };
 }

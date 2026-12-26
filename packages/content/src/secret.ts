@@ -89,10 +89,12 @@ import { BELLOWS_SECRETS } from './secret/bellows.ts';
 import { BIRD_ODDS } from './secret/bird.ts';
 import { BOSS_SECRETS } from './secret/bosses.ts';
 import { CINDERBLOOM_BEDS_SECRETS } from './secret/cinderbloomBeds.ts';
+import { CLOAKROOM_SECRETS } from './secret/cloakroom.ts';
 import { CORAL_STEPS_SECRETS } from './secret/coralSteps.ts';
 import { DANGLES_SECRETS } from './secret/dangles.ts';
 import { DAWDLER_SECRETS } from './secret/dawdler.ts';
 import { DRIZZLE_END_SECRETS } from './secret/drizzleEnd.ts';
+import { DULLSTONE_SECRETS } from './secret/dullstone.ts';
 import { EMBERJAW_CALDERA_SECRETS } from './secret/emberjawCaldera.ts';
 import { EMBERJAW_WITHIN_SECRETS } from './secret/emberjawWithin.ts';
 import { FESTIVAL_ODDS, FESTIVAL_SECRETS } from './secret/festivals.ts';
@@ -269,6 +271,8 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...SEVEN_ALONE_SECRETS,
   ...TOADSTOOLS_SECRETS,
   ...RESTS_SECRETS,
+  ...DULLSTONE_SECRETS,
+  ...CLOAKROOM_SECRETS,
   ...LATE_SECRETS,
   ...PAINTBOX_SECRETS,
   ...QUARTERHOLM_SECRETS,

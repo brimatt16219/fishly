@@ -1,4 +1,4 @@
-import { FESTIVAL_PAGE, FESTIVALS, type Festival, SEA_MAP } from '@fishly/content';
+import { BERTH_VISITORS, FESTIVAL_PAGE, FESTIVALS, type Festival, SEA_MAP } from '@fishly/content';
 import { CONTENT } from '@fishly/content/secret';
 import { describe, expect, it } from 'vitest';
 import { openWays } from './bell.ts';
@@ -11,6 +11,7 @@ import {
   loadsNeeded,
   readFestivalRequest,
   stageBuilt,
+  staysNow,
 } from './festivals.ts';
 import { finishesBook } from './loadout.ts';
 import { WalkMap } from './walk.ts';
@@ -48,6 +49,17 @@ describe('the calendar of festivals', () => {
       festival: { id: 'shut-till-june' },
     });
     expect(festivalNext(both, at('2027-06-20T00:00:00'))?.festival.id).toBe('winter');
+  });
+
+  it('has at most one visitor at the guest berth, on their days alone, and the steward with his festival', () => {
+    for (let day = at('2027-01-01T12:00:00'); day < at('2029-01-01T00:00:00'); day += 86_400_000) {
+      const there = BERTH_VISITORS.filter(({ stays }) => staysNow(stays, day)).map(({ id }) => id);
+      expect(there.length).toBeLessThanOrEqual(1);
+      expect(there.includes('lionel')).toBe(festivalAt(FESTIVALS, day) !== undefined);
+    }
+    const [bath] = BERTH_VISITORS;
+    expect(bath && staysNow(bath.stays, at('2027-01-25T23:59:59'))).toBe(true);
+    expect(bath && staysNow(bath.stays, at('2027-01-26T00:00:00'))).toBe(false);
   });
 
   it('counts the days to the next one, and says 1 on the day before', () => {

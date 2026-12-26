@@ -181,6 +181,8 @@ export function earnWords(earn: Earn): string {
       return 'Blow it at the kiln on Glasswrack';
     case 'stars':
       return `Break a piece off ${earn.pieces} stars that come down`;
+    case 'whispers':
+      return `Meet ${earn.count} of your rods’ old whispers in the Cloakroom`;
     case 'swap':
       return 'Given for fish at Raftmarket';
     case 'festival': {

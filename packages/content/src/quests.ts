@@ -12,9 +12,11 @@ import { GODSDEEP_QUESTS } from './godsdeepTale.ts';
 import { GUEST_QUESTS } from './guestBerth.ts';
 import { HALF_PINT_QUESTS } from './halfPintFolk.ts';
 import { HALF_PINT_LOWER_QUESTS } from './halfPintLowerFolk.ts';
+import { CLOAKROOM_QUESTS } from './insides/cloakroomFolk.ts';
 import { CUP_QUESTS } from './insides/coralTale.ts';
 import { EAR_QUESTS } from './insides/emberTale.ts';
 import { FEN_TALE } from './insides/fenTale.ts';
+import { GEODE_QUESTS } from './insides/geodeFolk.ts';
 import { LASH_TALES } from './insides/lashTale.ts';
 import { QUAY_QUESTS } from './insides/quayTale.ts';
 import { WINTER_QUESTS } from './insides/restOfWinterFolk.ts';
@@ -1138,6 +1140,8 @@ export const QUESTS: readonly Quest[] = [
   ...LOWERING_QUESTS,
   ...CRUST_QUESTS,
   ...WINTER_QUESTS,
+  ...GEODE_QUESTS,
+  ...CLOAKROOM_QUESTS,
   ...HALF_PINT_QUESTS,
   ...HALF_PINT_LOWER_QUESTS,
   ...EAR_QUESTS,
