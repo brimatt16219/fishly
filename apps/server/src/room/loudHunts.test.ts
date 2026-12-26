@@ -8,6 +8,7 @@ import {
   ROOM,
   raySpot,
   strayAt,
+  strayOver,
   stream,
   wayOf,
 } from '@fishly/shared';
@@ -287,6 +288,8 @@ describe('a stray weather', () => {
     const seconds = Date.now() / 1000;
     for (const stray of STRAYS.weathers) {
       const at = strayAt(STRAYS, stray, seconds);
+      // Now and then two of them cross, and only the first of them lends its sky there.
+      if (strayOver(STRAYS, at.x, at.z, seconds) !== stray) continue;
       const under = hostOf(a).options.waterAt(at.x, at.z, { x: at.x, z: at.z }, 0.5);
       expect(under?.borrowed).toMatchObject(stray.lends);
       expect(under?.visitors).toEqual(expect.arrayContaining([...stray.fish]));

@@ -42,6 +42,8 @@ export interface FirstsWorld {
   /** Milliseconds since 1970. */
   now(): number;
   deeds(seat: Seat): Deeds;
+  /** They have one more: that may earn them something. */
+  got(seat: Seat): void;
   /** Whether a player is under the sky, and not in a room of any kind. */
   isOut(seat: Seat): boolean;
   /** The kinds of the animals that go along with them, and how many they have won. */
@@ -224,6 +226,7 @@ export class Firsts {
     this.room.write(seat, (store, who) => store.setQuest(who, record));
     this.tell(seat, { type: 'firsts', has: [...has] });
     this.tell(seat, { type: 'got', ids: fresh, ...(before && { before: true as const }) });
+    this.world.got(seat);
   }
 
   private boatOf({ aboard }: Seat): string | undefined {

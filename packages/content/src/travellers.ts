@@ -13,6 +13,7 @@ export const TRAVEL_PAGE: AreaId = 'wayfarers';
 export const TRAVEL_WATERS: readonly Habitat[] = [
   { id: 'on-the-way', name: 'On the Way' },
   { id: 'under-a-stray', name: 'Under a stray weather' },
+  { id: 'in-the-wake', name: 'Behind the whales' },
   { id: 'once-in-a-life', name: 'Once in a life' },
 ];
 

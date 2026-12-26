@@ -40,6 +40,7 @@ import { ONE_ROOT_FISH } from './fish/oneRoot.ts';
 import { OPEN_PALM_FISH } from './fish/openPalm.ts';
 import { OPEN_SEA_FISH } from './fish/openSea.ts';
 import { PAINTBOX_FISH } from './fish/paintbox.ts';
+import { POD_FISH } from './fish/pod.ts';
 import { POT_LUCK_FISH } from './fish/potLuck.ts';
 import { QUARTERHOLM_FISH } from './fish/quarterholm.ts';
 import { RAFTMARKET_FISH } from './fish/raftmarket.ts';
@@ -273,6 +274,7 @@ export { QUARRY, type QuarryLedge, type QuarryRules } from './lowering.ts';
 export { DYES, type Dye } from './maps/dyes.ts';
 export { BLOCKING, ISLAND_PATHS, LANTERNQUAY_MAP, SEA_MAP } from './maps/lanternquay.ts';
 export type * from './marketTypes.ts';
+export { MORE_BOATS } from './moreBoats.ts';
 export { MOTH_IDS, MOTHS, type MothId, type MothKind, type MothRules } from './moths.ts';
 export { NOTICES } from './notices.ts';
 export {
@@ -328,6 +330,7 @@ export {
   type TowWay,
   type WhirlRules,
 } from './playtest.ts';
+export { POD, type PodRules } from './pod.ts';
 export type {
   Favour,
   JobAsk,
@@ -637,6 +640,7 @@ export const FISH: readonly FishSpecies[] = [
   ...GREAT_FISH,
   ...WAYFARER_FISH,
   ...STRAY_FISH,
+  ...POD_FISH,
   ...ONCE_FISH,
   ...FESTIVAL_FISH,
 ];

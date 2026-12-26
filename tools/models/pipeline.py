@@ -211,6 +211,8 @@ MODULES = (
     "firsts",
     "furniture",
     "joke_boats",
+    "pod",
+    "more_boats",
     "wear_more",
 )
 COLLECTION = "Fishly models"

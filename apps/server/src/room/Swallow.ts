@@ -373,8 +373,9 @@ export class Swallow {
    * She comes up, warns, shuts and goes. Called between two moves of the room, so that it is
    * all of one piece: everybody on her back is in before she is no longer there.
    *
-   * A pod of travelling whales that passes her (task 5.77) belongs here, told to everybody
-   * for whom `isIn` holds: her nieces look in at the porch, and the Hum Below starts the clocks.
+   * That her nieces lie beside her (`Pod.ts`) nobody within can tell yet. If they are to look in
+   * at the porch it belongs here, told to everybody for whom `isIn` holds, and so do the clocks
+   * that the Hum Below starts.
    */
   tick(): void {
     const { phase, left, breath } = this.carrier.swims;

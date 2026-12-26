@@ -761,6 +761,7 @@ export * from './persuade.ts';
 export * from './pets.ts';
 export * from './placetest/index.ts';
 export * from './playtest/index.ts';
+export * from './pod.ts';
 export * from './post.ts';
 export {
   isSpent,

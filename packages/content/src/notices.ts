@@ -42,6 +42,7 @@ export const NOTICES: NoticeRules = {
     'Was it THIS big? You know where to find us. You do not? Then it was not.',
     'On Quarterholm, far to the north-west, all four seasons stand side by side. Fish wait there for the one they like, whatever the date is here.',
     'Every twelve minutes something great comes by somewhere, and anybody may join in. This board says where next.',
+    'On every full hour four whales come to see their aunt, and then swim on with her. Go by boat, and fish behind them.',
     'At the Whistling Arches, far out to the east, fish lie under whichever arch is humming. Any boat may sail the course.',
   ],
 };
