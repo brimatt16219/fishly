@@ -197,7 +197,9 @@ describe('the model files', () => {
             );
           if (isShell(model.name)) {
             // Built at the height it lies at, round the middle of its room.
-            expect(lowY).toBeGreaterThanOrEqual(-1);
+            // The isles of the Dangles hang in the air, with all their rock under them.
+            const hangs = model.name.startsWith('inside-dangles-isles-');
+            expect(lowY).toBeGreaterThanOrEqual(hangs ? -6 : -1);
             expect(highY).toBeLessThanOrEqual(12);
           } else if (model.sits === 'ground') {
             // On the ground, or sunk into it a little as bushes are. The decks of Long Legs,

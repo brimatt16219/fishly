@@ -136612,6 +136612,185 @@
    ]
   },
   {
+   "name": "isle-the-dangles",
+   "group": "islet-the-dangles",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-the-dangles__0",
+     "triangles": 1384,
+     "min": [
+      -10.294,
+      -1.0,
+      -10.251
+     ],
+     "max": [
+      10.294,
+      1.0,
+      10.251
+     ],
+     "lights": [],
+     "feet": [
+      -10.294,
+      -10.251,
+      10.294,
+      10.251
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dangles-bobber",
+   "group": "islet-the-dangles",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "dangles-bobber__0",
+     "triangles": 528,
+     "min": [
+      -3.958,
+      -1.5,
+      -4.06
+     ],
+     "max": [
+      3.958,
+      9.08,
+      4.12
+     ],
+     "lights": [
+      [
+       0.0,
+       8.8,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -3.9,
+      -4.0,
+      3.9,
+      4.12
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dangles-mast",
+   "group": "islet-the-dangles",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "dangles-mast__0",
+     "triangles": 216,
+     "min": [
+      -0.624,
+      -2.038,
+      -0.331
+     ],
+     "max": [
+      22.69,
+      94.032,
+      9.548
+     ],
+     "lights": [],
+     "feet": [
+      -0.4,
+      -0.4,
+      0.4,
+      0.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dangles-lamp",
+   "group": "islet-the-dangles",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "dangles-lamp__0",
+     "triangles": 136,
+     "min": [
+      -0.296,
+      0.0,
+      -0.296
+     ],
+     "max": [
+      0.296,
+      2.84,
+      0.296
+     ],
+     "lights": [
+      [
+       0.0,
+       2.34,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -0.2,
+      -0.2,
+      0.2,
+      0.2
+     ]
+    },
+    {
+     "node": "dangles-lamp__1",
+     "triangles": 136,
+     "min": [
+      -0.296,
+      0.0,
+      -0.296
+     ],
+     "max": [
+      0.296,
+      2.84,
+      0.296
+     ],
+     "lights": [
+      [
+       0.0,
+       2.34,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -0.2,
+      -0.2,
+      0.2,
+      0.2
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dangles-notice",
+   "group": "islet-the-dangles",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "dangles-notice__0",
+     "triangles": 108,
+     "min": [
+      -0.85,
+      0.0,
+      -0.06
+     ],
+     "max": [
+      0.85,
+      1.86,
+      0.15
+     ],
+     "lights": [],
+     "feet": [
+      -0.75,
+      -0.15,
+      0.75,
+      0.15
+     ]
+    }
+   ]
+  },
+  {
    "name": "inside-dangles-bobber",
    "group": "inside-dangles",
    "sits": "water",
@@ -136866,7 +137045,7 @@
   {
    "name": "dangles-bell",
    "group": "inside-dangles",
-   "sits": "water",
+   "sits": "free",
    "variants": [
     {
      "node": "dangles-bell__0",
@@ -136926,10 +137105,10 @@
    "variants": [
     {
      "node": "dangles-stove__0",
-     "triangles": 128,
+     "triangles": 152,
      "min": [
       -0.5,
-      0.12,
+      0.0,
       -0.38
      ],
      "max": [
@@ -136941,7 +137120,7 @@
       [
        0.0,
        0.5,
-       0.7
+       0.36
       ]
      ],
      "feet": [
@@ -137180,7 +137359,7 @@
   {
    "name": "dangles-barrier",
    "group": "inside-dangles",
-   "sits": "water",
+   "sits": "free",
    "variants": [
     {
      "node": "dangles-barrier__0",
@@ -137837,7 +138016,7 @@
   {
    "name": "dangles-slide",
    "group": "inside-dangles",
-   "sits": "ground",
+   "sits": "water",
    "variants": [
     {
      "node": "dangles-slide__0",
@@ -137893,7 +138072,7 @@
   {
    "name": "dangles-weight",
    "group": "inside-dangles",
-   "sits": "water",
+   "sits": "free",
    "variants": [
     {
      "node": "dangles-weight__0",
@@ -137970,185 +138149,6 @@
       0.0,
       0.0,
       0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "isle-the-dangles",
-   "group": "islet-the-dangles",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "isle-the-dangles__0",
-     "triangles": 1384,
-     "min": [
-      -10.294,
-      -1.0,
-      -10.251
-     ],
-     "max": [
-      10.294,
-      1.0,
-      10.251
-     ],
-     "lights": [],
-     "feet": [
-      -10.294,
-      -10.251,
-      10.294,
-      10.251
-     ]
-    }
-   ]
-  },
-  {
-   "name": "dangles-bobber",
-   "group": "islet-the-dangles",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "dangles-bobber__0",
-     "triangles": 528,
-     "min": [
-      -3.958,
-      -1.5,
-      -4.06
-     ],
-     "max": [
-      3.958,
-      9.08,
-      4.12
-     ],
-     "lights": [
-      [
-       0.0,
-       8.8,
-       -0.0
-      ]
-     ],
-     "feet": [
-      -3.9,
-      -4.0,
-      3.9,
-      4.12
-     ]
-    }
-   ]
-  },
-  {
-   "name": "dangles-mast",
-   "group": "islet-the-dangles",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "dangles-mast__0",
-     "triangles": 216,
-     "min": [
-      -0.624,
-      -2.038,
-      -0.331
-     ],
-     "max": [
-      22.69,
-      94.032,
-      9.548
-     ],
-     "lights": [],
-     "feet": [
-      -0.4,
-      -0.4,
-      0.4,
-      0.4
-     ]
-    }
-   ]
-  },
-  {
-   "name": "dangles-lamp",
-   "group": "islet-the-dangles",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "dangles-lamp__0",
-     "triangles": 136,
-     "min": [
-      -0.296,
-      0.0,
-      -0.296
-     ],
-     "max": [
-      0.296,
-      2.84,
-      0.296
-     ],
-     "lights": [
-      [
-       0.0,
-       2.34,
-       -0.0
-      ]
-     ],
-     "feet": [
-      -0.2,
-      -0.2,
-      0.2,
-      0.2
-     ]
-    },
-    {
-     "node": "dangles-lamp__1",
-     "triangles": 136,
-     "min": [
-      -0.296,
-      0.0,
-      -0.296
-     ],
-     "max": [
-      0.296,
-      2.84,
-      0.296
-     ],
-     "lights": [
-      [
-       0.0,
-       2.34,
-       -0.0
-      ]
-     ],
-     "feet": [
-      -0.2,
-      -0.2,
-      0.2,
-      0.2
-     ]
-    }
-   ]
-  },
-  {
-   "name": "dangles-notice",
-   "group": "islet-the-dangles",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "dangles-notice__0",
-     "triangles": 108,
-     "min": [
-      -0.85,
-      0.0,
-      -0.06
-     ],
-     "max": [
-      0.85,
-      1.86,
-      0.15
-     ],
-     "lights": [],
-     "feet": [
-      -0.75,
-      -0.15,
-      0.75,
-      0.15
      ]
     }
    ]

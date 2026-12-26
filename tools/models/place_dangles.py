@@ -151,7 +151,7 @@ cabin.floor(boards(("plank", "crate", "plank"), wide=0.5), stub="parasolDark", u
 cabin.walls(_hull)
 
 
-@thing("dangles-bell", sits="water")
+@thing("dangles-bell", sits="free")
 def dangles_bell(m, v):
     """The rope one pulls, out of the roof, with a tassel; and the round plate it hangs over."""
     m.cylinder(0.62, 0.05, 10).paint("clothNavy")
@@ -179,13 +179,15 @@ def dangles_bunk(m, v):
 @thing("dangles-stove")
 def dangles_stove(m, v):
     """A small stove with a kettle that has been about to boil for some years."""
+    for x in (-0.34, 0.34):
+        m.box(0.12, 0.14, 0.5).at(x, 0, 0).paint("iron")
     m.box(0.9, 0.7, 0.66).at(0, 0.12, 0).paint("clothNavy")
     m.box(1.0, 0.08, 0.76).at(0, 0.82, 0).paint("iron")
     m.box(0.42, 0.26, 0.06).at(0, 0.3, 0.33).paint("windowLit").use("flame")
     m.cylinder(0.08, 2.0, 6).at(0.3, 0.86, -0.2).paint("iron")
     m.lathe([(0.2, 0.9), (0.24, 1.0), (0.18, 1.16), (0.05, 1.22)], 8).at(-0.16, 0, 0.04).paint("wetCopper")
     m.box(0.16, 0.05, 0.06).tilt(z=30).at(-0.4, 1.06, 0.04).paint("wetCopper")
-    m.light(0, 0.5, 0.7)
+    m.light(0, 0.5, 0.36)
 
 
 @thing("dangles-chalk")
@@ -334,7 +336,7 @@ def dangles_bridge_half(m, v):
     m.stands()
 
 
-@thing("dangles-barrier", sits="water")
+@thing("dangles-barrier", sits="free")
 def dangles_barrier(m, v):
     """What stands across a gate while its bridge is folded: one rope and a round red sign."""
     wide = _SHAPE["bridge"]
@@ -627,7 +629,7 @@ def dangles_loose_line(m, v):
     m.stands(1.6)
 
 
-@thing("dangles-slide")
+@thing("dangles-slide", sits="water")
 def dangles_slide(m, v):
     """The way back: a chute of sailcloth over the side of the stage, on towards +z, with rings to hold."""
     for i in range(4):
@@ -652,7 +654,7 @@ def dangles_post(m, v):
     m.stands(0.5)
 
 
-@thing("dangles-weight", sits="water")
+@thing("dangles-weight", sits="free")
 def dangles_weight(m, v):
     """The lead weight on the line, that swings over the post. Its top is where the line is tied."""
     m.lathe([(0.0, -0.9), (0.26, -0.72), (0.34, -0.4), (0.16, -0.05), (0.0, 0.0)], 8).paint("deepInk")
