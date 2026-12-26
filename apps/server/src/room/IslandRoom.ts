@@ -17,6 +17,8 @@ import {
   QUARRY,
   type RarityId,
   type Recipe,
+  SCHOOL_NET,
+  SEA_ANIMALS,
   SEASONS,
   type Season,
   STRAYS,
@@ -34,6 +36,7 @@ import {
   type AltarProblem,
   type AltarRequest,
   addToBook,
+  animalsComing,
   asksMore,
   type BagMessage,
   type BagProblem,
@@ -175,6 +178,7 @@ import {
   readTrapRequest,
   readWeekRequest,
   type ServerMessage,
+  type ShoreMessage,
   type Shown,
   type ShrineMessage,
   type ShrineProblem,
@@ -348,6 +352,7 @@ import { Round } from './Round.ts';
 import { SEA_WRITES_MS, SeaKeeping } from './SeaKeeping.ts';
 import { Shadows } from './Shadows.ts';
 import { Shoals } from './Shoals.ts';
+import { Shore } from './Shore.ts';
 import { RUNS_ON, Shrine, type ShrineSky } from './Shrine.ts';
 import { Slagwater } from './Slagwater.ts';
 import { Sleeper } from './Sleeper.ts';
@@ -1123,6 +1128,21 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     (seat) => this.jobs.happened(seat, { type: 'town', deed: 'home' }),
   );
 
+  /** Pearls out of clams, and a whole school in the net. */
+  private readonly shore = new Shore(this.around, {
+    content: () => islandSettings.content,
+    passers: () => this.passers,
+    now: seconds,
+    clock: () => Date.now(),
+    seed: newSeed,
+    skyAt: (x, z) => this.skyOver(x, z),
+    isLava: (x, z) => this.walk.inLava(x, z),
+    isBusy: ({ id, aboard }) =>
+      (this.state.players.get(id)?.line ?? 'stowed') !== 'stowed' ||
+      (aboard !== undefined && this.fleet.underWay(aboard.ownerId, performance.now())),
+    keep: (seat, fish, record, at) => this.keepSchool(seat, fish, record, at),
+  });
+
   /** The diving birds, and the skimmers that only they bring up. */
   private readonly birds = new Birds(this.around, {
     passers: () => this.passers,
@@ -1389,6 +1409,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.clearDocks();
       this.comforts.tick();
       this.dullstone.tick();
+      this.shore.tick();
       this.lostButton.tick();
       this.digs.tick();
       this.festivals.tick();
@@ -1567,6 +1588,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.onMessage(ROOM.stuck, (client) => {
       const seat = this.seats.get(client.sessionId);
       if (seat) this.unstuck.receive(seat);
+    });
+    this.onMessage(ROOM.shore, (client, message: unknown) => {
+      const seat = this.seats.get(client.sessionId);
+      if (seat) this.shore.receive(seat, message);
     });
     this.onMessage(ROOM.comforts, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
@@ -2157,6 +2182,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.weighhouse.arrived(seat, saved?.quests);
     this.comforts.arrived(seat, saved?.quests);
     this.dullstone.arrived(seat, saved?.quests);
+    this.shore.arrived(seat, saved?.quests);
     this.lostButton.arrived(seat, saved?.quests);
     this.digs.arrived(seat, saved?.quests);
     this.cloakroom.arrived(seat, saved?.quests);
@@ -2497,7 +2523,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   /** Puts a caught fish into the bag and the book. The browser is sent both after the reveal. */
   private keepFish(seat: Seat, fish: CaughtFish, onLine = true): Landed {
     const itemId = randomUUID();
-    seat.bag.add(itemId, fish, onLine);
+    // An animal of the sea is let go again: what it left is theirs, and it never is.
+    if (fish.letGo === undefined) seat.bag.add(itemId, fish, onLine);
+    else seat.bag.paid({ coins: fish.letGo });
     const known = seat.book.get(fish.fishId);
     const entry = addToBook(known, fish, onLine);
     seat.book.set(fish.fishId, known ? entry : { ...entry, firstAt: Date.now() });
@@ -2757,6 +2785,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.weighhouse.greet(seat);
     this.comforts.greet(seat);
     this.dullstone.greet(seat);
+    this.shore.greet(seat);
     this.lostButton.greet(seat);
     this.digs.greet(seat);
     this.cloakroom.greet(seat);
@@ -2843,6 +2872,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.weighhouse.left(seat);
       this.comforts.left(seat);
       this.dullstone.left(seat);
+      this.shore.left(seat);
       this.lostButton.left(seat);
       this.digs.left(seat);
       this.cloakroom.left(seat);
@@ -3811,6 +3841,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const comes = [
       ...(due ? [{ fishId: due.fishId, chance: due.left > 0 ? content.onceChance : 1 }] : []),
       ...(helped.comes ?? []),
+      ...animalsComing(SEA_ANIMALS, water, content.seaAnimalChance),
     ];
     return { ...helped, ...(comes.length > 0 && { comes }) };
   }
@@ -5983,6 +6014,35 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.weekly(seat, { on: 'hauled' });
   }
 
+  /** A whole school out of the net that was thrown over it: into the bag and the book, and held up for all to see. */
+  private keepSchool(
+    seat: Seat,
+    fish: readonly HauledFish[],
+    record: QuestRecord,
+    { x, z }: { x: number; z: number },
+  ): void {
+    const caught = seat.host.landOthers(fish);
+    const landed = caught.map((one) => this.keepFish(seat, one, false));
+    this.write(seat, (store, who) => store.haul(who, landed, record));
+    this.around.send(seat, ROOM.shore, {
+      type: 'netted',
+      x,
+      z,
+      fish: caught,
+    } satisfies ShoreMessage);
+    const [one] = caught;
+    if (one) {
+      const { fishId, grams, size } = one;
+      const net = { playerId: seat.id, fishId, grams, size, seconds: SCHOOL_NET.held };
+      const shown: Shown = { ...net, net: caught.length };
+      for (const other of this.seats.values()) {
+        if (other !== seat) this.around.send(other, ROOM.shown, shown);
+      }
+    }
+    this.afterHaul(seat);
+    this.weekly(seat, { on: 'hauled' });
+  }
+
   // ------------------------------------------------------------ the altar
 
   private altarRequest(client: Client, raw: unknown): void {
@@ -7085,7 +7145,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
             this.sleeper.sigh(seconds());
             this.showSleeper();
           }
-          this.comforts.landed(seat, sight.fish);
+          if (sight.fish.letGo === undefined) this.comforts.landed(seat, sight.fish);
           this.festivals.landed(seat, seat.water?.area);
           this.give(seat, this.earned(seat));
           if (sight.level !== undefined) this.showBench(seat, sight.level);
@@ -7428,6 +7488,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       hearth,
       geode,
       seams,
+      shore,
       button,
       bones,
       cloaks,
@@ -7543,6 +7604,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     }
     if (typeof geode === 'string') this.dullstone.force(geode);
     if (seams === true && seat) this.dullstone.refill(seat);
+    if (typeof shore === 'string' && seat) this.shore.force(seat, shore);
     if (typeof button === 'string') this.lostButton.force(button);
     if (typeof bones === 'number' && seat) this.digs.force(seat, bones);
     if (typeof cloaks === 'number' && seat) this.cloakroom.force(seat, cloaks);

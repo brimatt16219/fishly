@@ -995,6 +995,24 @@ describe('what the gear and the water bring with a fish', () => {
     expect(seconds).toBeGreaterThan(5);
   });
 
+  it('lets an animal of the sea go again, alone and with nothing on it', () => {
+    const enchants = () => [{ gives: { second: 1 } }];
+    for (let seed = 0; seed < 40; seed++) {
+      const changes: Change[] = [];
+      const save = (change: Change) => changes.push(change);
+      const { host } = world(seed, () => HARBOUR, { save, enchants, bagRoom: () => 9 });
+      host.landGreat({ ...HARBOUR, comes: [{ fishId: 'drift-seal', chance: 1 }] });
+      const [change] = changes;
+      if (change?.type !== 'catch') throw new Error('Nothing was landed');
+      const { fish } = change;
+      expect(fish).toMatchObject({ fishId: 'drift-seal', value: 0 });
+      expect(fish.letGo).toBeGreaterThan(0);
+      expect(fish.coat).toBeUndefined();
+      expect(fish.second).toBeUndefined();
+      expect(change.drops).toEqual([]);
+    }
+  });
+
   it('has the second line in another water half of the time, of those its player knows', () => {
     const at = (area: string, habitat: string) => (id: string) =>
       CONTENT.fish.find((fish) => fish.id === id)?.area === area &&

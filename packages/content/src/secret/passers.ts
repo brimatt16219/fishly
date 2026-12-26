@@ -67,6 +67,8 @@ export const PASSER_ODDS: PasserOdds = {
     'high-air': 'There is nothing there to swim in.',
     'breath-dew': 'It is dew, a hand deep, between one breath and the next.',
     'on-the-way': 'It is no water but a page: a traveller has no outline that would give it away.',
+    'only-looking-in':
+      'It is no water but a page: an animal comes to the float, and is not hunted.',
     'under-a-stray':
       'It is no water but a page: what comes with a stray weather is seen by the weather.',
     'in-the-wake': 'It is no water but a page: what comes along behind the whales is seen by them.',

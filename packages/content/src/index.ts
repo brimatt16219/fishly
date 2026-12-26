@@ -26,6 +26,7 @@ import { KETTLE_ROCK_FISH } from './fish/kettleRock.ts';
 import { KITEHOOK_BLUFF_FISH } from './fish/kitehookBluff.ts';
 import { LANTERNQUAY_FISH } from './fish/lanternquay.ts';
 import { LASHINGS_FISH } from './fish/lashings.ts';
+import { LATE_GIANTS } from './fish/lateGiants.ts';
 import { LATE_FISH } from './fish/lateIsles.ts';
 import { LONG_LEGS_FISH } from './fish/longLegs.ts';
 import { LOW_HARBOUR_FISH } from './fish/lowHarbour.ts';
@@ -46,6 +47,7 @@ import { QUARTERHOLM_FISH } from './fish/quarterholm.ts';
 import { RAFTMARKET_FISH } from './fish/raftmarket.ts';
 import { ROOM_BELOW_FISH } from './fish/roomBelow.ts';
 import { SCULLERY_FISH } from './fish/scullery.ts';
+import { SEA_ANIMAL_FISH } from './fish/seaAnimals.ts';
 import { SEVEN_ALONE_FISH } from './fish/sevenAlone.ts';
 import { SKYGLASS_FLATS_FISH } from './fish/skyglassFlats.ts';
 import { SLAGWATER_CUT_FISH } from './fish/slagwaterCut.ts';
@@ -662,8 +664,11 @@ export const FISH: readonly FishSpecies[] = [
   ...STRAY_FISH,
   ...POD_FISH,
   ...ONCE_FISH,
+  ...SEA_ANIMAL_FISH,
+  ...LATE_GIANTS,
   ...FESTIVAL_FISH,
 ];
+export { CLAMS, type Clam, type ClamRules } from './clams.ts';
 export { GUEST_NAMES, GUESTS, type Guest, type GuestRules } from './guests.ts';
 export {
   HAND_HELPS,
@@ -679,6 +684,13 @@ export {
 export { ONCE, type OnceRules } from './onceFish.ts';
 export { RIDER_NECKS } from './passengers.ts';
 export { QUIET_STORY, type Sleeper, THE_EIGHT } from './quietStory.ts';
+export { SCHOOL_NET, type SchoolNetRules } from './schoolNet.ts';
+export {
+  SEA_ANIMALS,
+  type SeaAnimal,
+  type SeaAnimalRules,
+  seaAnimalOf,
+} from './seaAnimals.ts';
 export {
   DREAMT,
   dreamOf,

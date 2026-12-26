@@ -1,3 +1,4 @@
+import { CLAMS } from './clams.ts';
 import { SMALL_PLACES } from './places/index.ts';
 import { LARGE_PLACES } from './places/large.ts';
 import { RARITIES } from './rarities.ts';
@@ -390,9 +391,11 @@ export function tiersOf(content: TierContent): Tiers {
   for (const { id } of content.nets.kinds) put('net', id, tierAt(madeAt('net', id)));
   for (const { id, area, from, junk } of content.parts) {
     const steps =
-      from.by === 'boss' || from.by === 'seam' || from.by === 'pit'
-        ? 1
-        : scarce(from.by === 'area' ? from.every : 1);
+      from.by === 'clam'
+        ? scarce(1 / (CLAMS.pearls.find(({ pearl }) => pearl === id)?.chance ?? 1))
+        : from.by === 'boss' || from.by === 'seam' || from.by === 'pit'
+          ? 1
+          : scarce(from.by === 'area' ? from.every : 1);
     put('part', id, junk ? 'trash' : tierAt({ level: levelsOf(area).from, steps }));
   }
   for (const { id, drop } of content.relics) {

@@ -1,3 +1,4 @@
+import { SEA_ANIMALS, seaAnimalOf } from '@fishly/content';
 import type { CaughtFish, Standing } from '@fishly/shared';
 
 /** A weight as the catch card words it: grams under a kilogram, kilograms above. */
@@ -10,6 +11,14 @@ export function formatWeight(grams: number): string {
 /** The lines under a caught fish's name and rarity. */
 export function catchLines(fish: CaughtFish): string[] {
   const size = fish.size === 'tiny' ? 'Tiny  ' : fish.size === 'giant' ? 'Giant  ' : '';
+  const animal = seaAnimalOf(fish.fishId);
+  if (animal && fish.letGo !== undefined) {
+    return [
+      `About ${formatWeight(fish.grams)}`,
+      animal.goes,
+      `${SEA_ANIMALS.letGo}. ${fish.letGo} coins lay by the float   +${fish.xp} XP`,
+    ];
+  }
   const lines = [
     `${size}${formatWeight(fish.grams)}`,
     `Worth ${fish.value} ${fish.value === 1 ? 'coin' : 'coins'}   +${fish.xp} XP`,

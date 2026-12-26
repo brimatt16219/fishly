@@ -993,6 +993,7 @@ export {
   temptedBy,
 } from './shadows.ts';
 export { rollShoal, type Shoal, shoalAt } from './shoals.ts';
+export * from './shore.ts';
 export {
   lightAt,
   MOST_OFFERED,
