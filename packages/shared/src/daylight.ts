@@ -434,6 +434,22 @@ export function perchAt(
   };
 }
 
+/** How far a spot is from a beast by the clock, from its middle to its head. */
+export function farFrom(
+  rules: DaylightRules,
+  beast: Beast,
+  hour: number,
+  spot: { x: number; z: number },
+): number {
+  const { x, z } = poseAt(rules, beast, hour);
+  const head = perchAt(rules, beast, undefined, hour, 0);
+  const [dx, dz] = [head.x - x, head.z - z];
+  const long = dx * dx + dz * dz;
+  const share = long > 0 ? ((spot.x - x) * dx + (spot.z - z) * dz) / long : 0;
+  const by = Math.min(1, Math.max(0, share));
+  return Math.hypot(spot.x - x - dx * by, spot.z - z - dz * by);
+}
+
 /** Where one gets on it at its own hour: beside the place it stands at, or before it on its way. */
 export function bowSpot(rules: DaylightRules, beast: Beast, own: number): Corner {
   const at = beastRound(rules, beast, own);

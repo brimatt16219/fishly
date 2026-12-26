@@ -10,6 +10,7 @@ import {
   deckOf,
   EVENINGS_RECORD,
   eveningsOf,
+  farFrom,
   inHollow,
   isGreenNight,
   isNear,
@@ -23,7 +24,6 @@ import {
   ownHour,
   type Pose,
   perchAt,
-  poseAt,
   type QuestRecord,
   ROOM,
   readDaylightRequest,
@@ -486,8 +486,7 @@ export class Daylight {
 
   private goesWith(seat: Seat, beast: Beast, hour: number): boolean {
     if (seat.aboard || seat.inside || !this.events.wantsWalk(seat)) return false;
-    const { x, z } = poseAt(this.rules, beast, hour);
-    return Math.hypot(seat.placed.x - x, seat.placed.z - z) <= this.rules.walk.near;
+    return farFrom(this.rules, beast, hour, seat.placed) <= this.rules.walk.near;
   }
 
   // ------------------------------------------------------------ the ring

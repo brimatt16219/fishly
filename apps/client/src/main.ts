@@ -209,6 +209,7 @@ import {
   weatherKind,
   winchOf,
   withinReach,
+  nextWay,
 } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import { Announcer } from './access/Announcer';
@@ -913,11 +914,15 @@ async function start(): Promise<void> {
           if (!settings.lessFlashing) feel.shake(1, 0.16);
         },
         circle: (words, stops) => views.goes(words, 11, stops),
+        tale: () => {
+          const kept = questLog.records.find(({ quest }) => quest === 'the-thirteenth-place');
+          return kept ? (kept.done ? 99 : kept.step) : -1;
+        },
         read: () => readStored(RING_STORE) !== null,
         keep: () => writeStored(RING_STORE, 'yes'),
       })
     : undefined;
-  if (daylight) scene.add(daylight.group);
+  if (daylight) scene.add(daylight.group, daylight.onTheSea);
 
   /** Every boat on the water. */
   const boats = new Boats(
@@ -2633,7 +2638,8 @@ async function start(): Promise<void> {
     if (reel.setup.trial) return trialMarks(reel);
     const beat = beatMark(reel.state, reel.setup);
     const pips = pipsOf(tackle.working(loop.rodId)?.gives, loop.kept, reel);
-    return { ...(beat && { beat }), ...(pips && { pips }) };
+    const next = nextWay(reel.state, reel.setup);
+    return { ...(beat && { beat }), ...(pips && { pips }), ...(next && { next }) };
   };
   /** What rods do besides: the one that eats, and what some leave in the water. */
   const rodDesk = new RodDesk({
@@ -3853,6 +3859,7 @@ async function start(): Promise<void> {
     ringStart: (course) => ({ ring, bells, rope })[course]?.start(),
     stormSpot: (what, from) => (what === 'fork' ? jar : storm)?.spotFor(from, what),
     rainsBack: () => temple?.back ?? [],
+    oldest: () => daylight?.besideOldest(),
     sky: () => ({ time: timeOfDay(sky.hour), weather: weatherSeen() }),
     still: () => stillness,
   });

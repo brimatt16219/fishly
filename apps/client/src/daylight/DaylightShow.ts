@@ -1,6 +1,7 @@
 import type { DaylightRules } from '@fishly/content';
 import { ISLETS, type Pool } from '@fishly/content/lanternquay';
 import {
+  beastRound,
   type DaylightMessage,
   type DaylightProblem,
   type DaylightRequest,
@@ -12,6 +13,7 @@ import {
   outOfLight,
   ownHour,
   ringBreath,
+  walkTrail,
   wouldBow,
 } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
@@ -21,8 +23,10 @@ import type { ModelLibrary } from '../models/ModelLibrary';
 import type { TrapUse } from '../traps/TrapDesk';
 import { buildPools } from '../water/Pools';
 import { BeastShow } from './BeastShow';
+import { GoldRoad } from './GoldRoad';
 import { LIGHT_LINE as line } from './line';
 import { daylightShare } from './look';
+import { TaleShow } from './TaleShow';
 import { breathLine, seconds as clock, strength, surface } from './waters';
 
 export interface DaylightEvents {
@@ -33,6 +37,8 @@ export interface DaylightEvents {
   tremble(): void;
   /** Takes the camera once round. Said once to each player, on their first evening. */
   circle(line: string, stops: readonly (readonly [number, number, number])[]): void;
+  /** The step the player is on in the tale of the place, or past its last once it is told; below 0 before it. */
+  tale(): number;
   /** Whether that has been, and that it has now. */
   read(): boolean;
   keep(): void;
@@ -88,6 +94,14 @@ export class DaylightShow {
   private filling: Generator<void, THREE.Group> | undefined;
   private hintAt = 0;
   private bowing = new Set<number>();
+  private readonly shying = new Set<number>();
+  private readonly oldest: BeastShow | undefined;
+  private readonly companion: TaleShow;
+  private readonly road = new GoldRoad();
+  /** Whether the oldest stood in the surf a moment ago. */
+  private isOut = false;
+  /** Where it has trodden on its way there, the last first. */
+  private trail: readonly (readonly [number, number])[] = [];
   private breath: number | undefined;
   private draws = false;
   private hour: number | undefined;
@@ -118,6 +132,9 @@ export class DaylightShow {
     this.tar = surface(poolsOf(rules, rules.tar), 'tar');
     this.group.add(this.light, this.tar, this.steam.mesh);
     for (const { group } of this.beasts) this.group.add(group);
+    this.oldest = this.beasts.find(({ id }) => id === rules.oldest);
+    this.companion = new TaleShow(rules, models);
+    this.group.add(this.companion.group);
     const { x, z } = rules.light;
     this.lamps = [
       [0, 17],
@@ -128,6 +145,11 @@ export class DaylightShow {
       [0, -2],
     ].map(([dx = 0, dz = 0]) => new THREE.Vector3(x + dx, 1.4, z + dz));
     line.middle.value.set(x, z, rules.light.across);
+  }
+
+  /** The gold on the sea at night, which is seen from much farther off than the place itself. */
+  get onTheSea(): THREE.Object3D {
+    return this.road.mesh;
   }
 
   private readonly at = new THREE.Vector3(0, 0, -4000);
@@ -155,18 +177,31 @@ export class DaylightShow {
       this.events.say(PROBLEMS[message.problem]);
       return;
     }
+    if (message.type === 'lagged') {
+      this.events.say('Old Gable is out in the sea. You were too far behind. It waits another evening.', 7);
+      return;
+    }
     if (message.type === 'evenings') {
       this.evenings = message.count;
       if (message.stood) this.welcome(message.count);
       return;
     }
     this.full = message.full;
+    const walks = message.walk === true;
+    if (walks && this.oldest?.walksOut === false && this.companion.isCarrying(this.events.tale()))
+      this.events.say('Old Gable has seen the lamp. When it goes, stay beside it.', 7);
+    if (this.oldest) this.oldest.walksOut = walks;
     const told = new Map(message.beasts.map((one) => [one.beast, one]));
     this.beasts.forEach((beast, i) => {
       const one = told.get(i);
       beast.run = one && { ...one, since: this.now - one.ago };
+      const near = beast.away(this.at.x, this.at.z) < 26;
+      if (one?.mood === 'shies' && !this.shying.has(i) && near)
+        this.events.say(`${beast.beast.name} has turned away. One does not run at them.`, 5);
+      if (one?.mood === 'shies') this.shying.add(i);
+      else this.shying.delete(i);
       const bows = one?.mood === 'bows';
-      if (bows && !this.bowing.has(i) && beast.away(this.at.x, this.at.z) < 26)
+      if (bows && !this.bowing.has(i) && near)
         this.events.playAt('beastBows', beast.at.x, beast.at.z, 1);
       if (bows) this.bowing.add(i);
       else this.bowing.delete(i);
@@ -202,6 +237,17 @@ export class DaylightShow {
       player: this.at,
     };
     for (const beast of this.beasts) beast.walk(this.moment, riders(beast.id));
+    this.tellOfWalk(hour);
+  }
+
+  /** Everybody hears of it, wherever they are, as it stands in the sea. */
+  private tellOfWalk(hour: number): void {
+    const { rules, oldest } = this;
+    const at = oldest?.walksOut ? beastRound(rules, oldest.beast, hour) : undefined;
+    const isOut = at?.stand === rules.walk.stand && at.walked === undefined;
+    if (isOut && !this.isOut)
+      this.events.say('Off Old Daylight something very large stands in the surf, looking out.', 7);
+    this.isOut = isOut;
   }
 
   /** The beast that a player is on, by whose boat they are aboard. */
@@ -214,13 +260,14 @@ export class DaylightShow {
     const { rules } = this;
     return Math.min(
       outOfLight(rules, x, z) - lightReach(rules, this.frame.hour, this.full),
-      ...rules.kept.map((spot) => Math.hypot(x - spot.x, z - spot.z) - spot.keeps),
+      ...[...rules.kept, ...this.trodden].map((spot) => Math.hypot(x - spot.x, z - spot.z) - spot.keeps),
     );
   }
 
   update({ delta, seconds, hour, dark, player, aboard, isOut }: DaylightFrame): void {
     const { rules } = this;
     this.at.copy(player);
+    this.road.update(isOut ? dark : 0, player, seconds);
     const share = isOut ? daylightShare(player.x, player.z) : 0;
     this.group.visible = share > 0;
     line.share.value = share;
@@ -233,7 +280,9 @@ export class DaylightShow {
     line.reach.value = reach;
     const { dusk, usual } = rules.light;
     strength.value = Math.min(1, Math.max(0, (reach - dusk) / (usual - dusk)));
+    this.trail = this.oldest?.walksOut ? walkTrail(rules, this.oldest.beast, hour) : [];
     this.keepFerns(player);
+    this.companion.update(this.events.tale(), hour, player, seconds);
     for (const beast of this.beasts) beast.update(this.moment);
     this.evening(hour, player, aboard === undefined);
     this.fill(isGreenNight(rules, hour, this.full));
@@ -244,13 +293,22 @@ export class DaylightShow {
     if (aboard === undefined) this.hint(hour, player, seconds);
   }
 
+  /** Round the oldest, and wherever it has set a foot, the light goes along to the sea. */
+  private get trodden(): { x: number; z: number; keeps: number }[] {
+    return this.trail.map(([x, z], i) => ({ x, z, keeps: i === 0 ? 7 : 3.4 }));
+  }
+
   /** The nearest of what has kept its colours past the line. */
   private keepFerns(player: THREE.Vector3): void {
     const { rules } = this;
     const own = rules.ferns.slice(0, fernsFor(rules, this.evenings));
     const away = ({ x, z }: { x: number; z: number }): number =>
       Math.hypot(x - player.x, z - player.z);
-    const spots = [...rules.kept, ...own.map(([x, z]) => ({ x, z, keeps: FERN_KEEPS }))].sort(
+    const spots = [
+      ...rules.kept,
+      ...own.map(([x, z]) => ({ x, z, keeps: FERN_KEEPS })),
+      ...this.trodden,
+    ].sort(
       (a, b) => away(a) - away(b),
     );
     line.kept.forEach(({ value }, i) => {
@@ -390,6 +448,12 @@ export class DaylightShow {
       away: 0,
       use: () => this.events.ask({ type: 'down' }),
     };
+  }
+
+  /** Where to be for the walk of the oldest: beside it, as it stands now. */
+  besideOldest(): { x: number; z: number; reach: number } | undefined {
+    const { pose } = this.oldest ?? {};
+    return pose && { x: pose.x, z: pose.z, reach: this.rules.walk.near };
   }
 
   /** Where the player goes who has walked into one of them, or nothing. */

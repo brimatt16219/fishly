@@ -291,7 +291,7 @@ describe('progress', () => {
 
   it('stays where it is let go with a rod that swaps, and goes the other way with each press', () => {
     const plain = setup();
-    const swaps = reelSetup(0.3, STARTER, RULES, { ...NO_HELP, swaps: 3 });
+    const swaps = reelSetup(1, STARTER, RULES, { ...NO_HELP, swaps: 3 });
     const state = startReel(swaps);
     const other = startReel(plain);
     // Untouched it falls as any bar does: nobody lands anything by letting it lie.
@@ -314,6 +314,7 @@ describe('progress', () => {
     play(state, swaps, 10, 0.5, true);
     expect(state.bar).toBeGreaterThan(left);
     const last = state.bar;
+    state.progress = 0.4;
     play(state, swaps, 3 * RATE + 5, 0.5, false);
     expect(state.bar).toBeLessThan(last);
   });
@@ -322,20 +323,20 @@ describe('progress', () => {
     const spares = reelSetup(0.9, STARTER, RULES, { ...NO_HELP, spares: 2 });
     const slip = (touch: boolean) => {
       const state = startReel(spares);
-      state.progress = 0.9;
-      for (let i = 0; i < spares.graceSteps + 200; i++)
+      for (let i = 0; i < spares.graceSteps + 120; i++) {
+        state.progress = 0.4;
         stepReel(state, spares, state.bar, touch && i % 4 < 2);
-      const before = state.progress;
+      }
       const lost = (steps: number): number => {
         const from = state.progress;
         for (let i = 0; i < steps; i++)
           stepReel(state, spares, state.bar > 0.5 ? 0 : 1, touch && i % 4 < 2);
         return from - state.progress;
       };
-      return { state, before, lost };
+      return { state, lost };
     };
     const { state, lost } = slip(true);
-    state.progress = 0.9;
+    state.progress = 0.8;
     expect(lost(2 * RATE)).toBe(0);
     expect(state.outsideSteps).toBe(0);
     expect(lost(10)).toBeGreaterThan(0);

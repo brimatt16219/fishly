@@ -281,6 +281,7 @@ export const DAYLIGHT: DaylightRules = {
     spare: 0.7,
     evening: [17.4, 21.2],
   },
+  egg: onDaylight(-5.2, 25.4),
   walk: {
     round: [
       { stand: 'ring', until: 21.6 },
@@ -289,7 +290,7 @@ export const DAYLIGHT: DaylightRules = {
       { stand: 'bay', until: 18.35 },
     ],
     stand: 'surf',
-    near: 15,
+    near: 11,
     share: 0.6,
     over: 9.5,
     treads: 6,

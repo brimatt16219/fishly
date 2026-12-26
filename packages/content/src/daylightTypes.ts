@@ -128,6 +128,8 @@ export interface DaylightRules {
     /** Nor between these hours, when they all have somewhere to be. */
     evening: readonly [from: number, until: number];
   };
+  /** Where the egg of the tale lies in the grass, beside the thirteenth place. */
+  egg: { x: number; z: number };
   /**
    * The walk: with somebody beside it who carries some of the light, the oldest goes on past
    * where it has always stopped, into the surf, and looks out until the morning.
@@ -136,7 +138,7 @@ export interface DaylightRules {
     /** Its round on such a night. It parts from its usual one as it leaves the ring, and comes back to it in the day. */
     round: Beast['round'];
     stand: string;
-    /** How near one has to be, in metres, as it sets out, and for what share of the way. */
+    /** How near one has to be to it, from its tail to its head, in metres, as it sets out, and for what share of the way. */
     near: number;
     share: number;
     /** The hour by which it is back on its usual round. */

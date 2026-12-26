@@ -15,7 +15,7 @@ const { ground: Y, sand: SAND, shelf: HIGH } = LEVEL;
 
 /** The hollow in the bank, the grass beside it where the egg lies, and the edge of the lake before it. */
 const HOLLOW = DAYLIGHT.hollow;
-export const EGG_LIES = onDaylight(-5.2, 25.4);
+const EGG_LIES = DAYLIGHT.egg;
 const LAKE_EDGE = onDaylight(4.6, 18.2);
 /** On the last grey sand, beside where the oldest stands in the surf. */
 const BY_THE_SURF = onDaylight(57.2, 58);
@@ -121,8 +121,8 @@ export const DAYLIGHT_MORE_FOLK: readonly Townsperson[] = [
     ],
   },
   {
-    id: 'thomasina',
-    name: 'Thomasina Down',
+    id: 'gwendolen',
+    name: 'Gwendolen Down',
     role: 'Nurse of eggs',
     area: 'lanternquay',
     ...onDaylight(-5.6, 38.6),
@@ -296,12 +296,12 @@ export const DAYLIGHT_QUESTS: readonly Quest[] = [
         },
       },
       {
-        goal: 'Show Thomasina Down the egg',
+        goal: 'Show Gwendolen Down the egg',
         waiting:
-          'An EGG? Do not give it to me! I shall drop it! I shall MEASURE it! Take it to Thomasina!',
+          'An EGG? Do not give it to me! I shall drop it! I shall MEASURE it! Take it to Gwendolen!',
         task: {
           by: 'talk',
-          person: 'thomasina',
+          person: 'gwendolen',
           lines: [
             'Give it here. No, do not. You are warmer. Oh, you poor cold thing. You have been waiting for a lift.',
             'I can turn it, and I can sing. It wants more than that. It wants what all the others had.',
@@ -316,11 +316,10 @@ export const DAYLIGHT_QUESTS: readonly Quest[] = [
         task: {
           by: 'find',
           label: 'Lay it in the grass',
-          leaves: 'day-egg-warm',
           reach: 2.2,
           spots: [{ id: 'egg-in-grass', ...EGG_LIES, y: Y, turn: 20 }],
           reads: [
-            'You lay it down. Thomasina puts her shawl round it. From the camp somebody brings you a mug of tea.',
+            'You lay it down. Gwendolen puts her shawl round it. From the camp somebody brings you a mug of tea.',
             '"I shall take that," says Osgood, and holds out his hand for your hat, whether you have one on or not.',
           ],
         },
@@ -334,7 +333,7 @@ export const DAYLIGHT_QUESTS: readonly Quest[] = [
       {
         goal: 'Ask Honor about the one that looks away',
         waiting:
-          'Three. Thomasina says that it kicks. And have you seen Old Gable? It never looks at the egg. It looks out.',
+          'Three. Gwendolen says that it kicks. And have you seen Old Gable? It never looks at the egg. It looks out.',
         task: {
           by: 'talk',
           person: 'honor',
@@ -388,11 +387,10 @@ export const DAYLIGHT_QUESTS: readonly Quest[] = [
       {
         goal: 'Go back to the egg',
         waiting:
-          'Green, all the way down to the sand! And Thomasina wants you. At once. She did not whisper.',
+          'Green, all the way down to the sand! And Gwendolen wants you. At once. She did not whisper.',
         task: {
           by: 'find',
           label: 'Look under the shawl',
-          leaves: 'day-shell',
           reach: 2.2,
           spots: [{ id: 'egg-opens', ...EGG_LIES, y: Y, turn: 20 }],
           reads: [

@@ -839,6 +839,7 @@ export {
   heatOf,
   NO_HELP,
   pathStep,
+  nextWay,
   placeOf,
   type ReelHelp,
   type ReelOutcome,
