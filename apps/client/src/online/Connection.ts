@@ -126,6 +126,8 @@ import {
   type ShrineRequest,
   type StormMessage,
   type StormRequest,
+  type SwallowMessage,
+  type SwallowRequest,
   type SwapMessage,
   type SwapRequest,
   type TackleMessage,
@@ -304,6 +306,8 @@ export interface IslandView {
   /** Which stay at a berth Raftmarket is on, and the seconds left of it. Written every few seconds. */
   raft: number;
   raftLeft: number;
+  /** Seconds the Swallow is into her round. Written every few seconds. */
+  swallow: number;
   /** Who stands on each guild statue, for `readStatue`. */
   statues: Iterable<string>;
   /** The great boss of Mistmere Fen. */
@@ -452,6 +456,7 @@ export interface RoomEvents {
   /** The Draught and the Dormitory below the Godsdeep. */
   ledges(message: LedgeMessage): void;
   late(message: LateMessage): void;
+  swallow(message: SwallowMessage): void;
   /** The copper forks and the great jar of Lee Harbour. */
   jar(message: JarMessage): void;
   temple(message: TempleMessage): void;
@@ -652,6 +657,10 @@ export class Connection implements FishingLink {
   }
 
   /** Lifts the loose corner in the Draught, or lays it down. */
+  askSwallow(request: SwallowRequest): void {
+    if (this.available) this.room?.send(ROOM.swallow, request);
+  }
+
   askLate(request: LateRequest): void {
     if (this.available) this.room?.send(ROOM.late, request);
   }
@@ -1015,6 +1024,7 @@ export class Connection implements FishingLink {
     on(ROOM.rope, (message: CourseMessage) => this.events.rope(message));
     on(ROOM.ledges, (message: LedgeMessage) => this.events.ledges(message));
     on(ROOM.late, (message: LateMessage) => this.events.late(message));
+    on(ROOM.swallow, (message: SwallowMessage) => this.events.swallow(message));
     on(ROOM.jar, (message: JarMessage) => this.events.jar(message));
     on(ROOM.pour, (message: PourMessage) => this.events.pour(message));
     on(ROOM.temple, (message: TempleMessage) => this.events.temple(message));

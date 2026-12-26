@@ -1050,6 +1050,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.showLantern(ownerId);
       this.showPlace(seat);
       this.tellPlace(seat);
+      if (ownerId === seat.id) this.tellSail(seat);
     },
     show: (ownerId, afloat, isSeen) => {
       const seat = this.seats.get(ownerId);

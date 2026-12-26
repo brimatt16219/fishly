@@ -21,6 +21,7 @@ import { type SlagwaterEffect, slagwaterRecipes } from './slagwaterRecipes';
 import { type SmallEffect, smallRecipes } from './smallRecipes';
 import { type StormEffect, stormRecipes } from './stormRecipes';
 import type { Surface } from './surface';
+import { type SwallowEffect, swallowRecipes } from './swallowRecipes';
 import { type SwelterEffect, swelterRecipes } from './swelterRecipes';
 import { type WanderEffect, wanderRecipes } from './wanderRecipes';
 import { type WorksEffect, worksRecipes } from './worksRecipes';
@@ -220,6 +221,7 @@ export type Effect =
   | SwelterEffect
   | QuarterEffect
   | WanderEffect
+  | SwallowEffect
   | RarityEffect
   | CallEffect;
 
@@ -770,6 +772,7 @@ const RECIPES: Record<Effect, Recipe> = {
   ...emberRecipes(tone, hiss),
   ...quarterRecipes(tone, hiss),
   ...wanderRecipes(tone, hiss),
+  ...swallowRecipes(tone, hiss),
   ...rarityRecipes(tone, hiss),
   ...callRecipes(tone, hiss),
   ...worksRecipes(tone, hiss),

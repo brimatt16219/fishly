@@ -1,4 +1,4 @@
-import { DAWDLER, RAFTMARKET, type SeaRules } from '@fishly/content';
+import { DAWDLER, RAFTMARKET, type SeaRules, SWALLOW } from '@fishly/content';
 import { bearings } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import { Arrow, smallArrow, wayOf } from './arrows';
@@ -92,6 +92,21 @@ export function raftsAhead(
   const away = middle - RAFTMARKET.radius;
   if (away <= IN_VIEW || (!isWanted && away > RAFTS_AWAY)) return [];
   return [{ name: RAFTMARKET.name, x, z, away }];
+}
+
+/** From how far the Swallow is pointed to while she is up: by whoever has been in her, and by the breath of her alone. */
+const WHALE_AWAY = 300;
+const BLOWS_AWAY = 130;
+
+/** The whale with the inn in her, for a boat's crew, while she shows. */
+export function whaleAhead(
+  middle: number,
+  { x, z }: { x: number; z: number },
+  isKnown: boolean,
+): SeaMark[] {
+  const away = middle - SWALLOW.radius;
+  if (away <= IN_VIEW || away > (isKnown ? WHALE_AWAY : BLOWS_AWAY)) return [];
+  return [{ name: isKnown ? SWALLOW.name : 'A whale blows', x, z, away }];
 }
 
 /** A distance as a mark says it, in tens of metres so that it does not flicker. */

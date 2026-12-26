@@ -8,6 +8,7 @@ import {
   OFF_CHART,
   RAFTMARKET,
   SEA,
+  SWALLOW,
 } from '@fishly/content';
 import { type Pose, toBoat, toSea } from '@fishly/shared';
 import type * as THREE from 'three/webgpu';
@@ -26,7 +27,9 @@ const ROUND = 12;
 const PLACES = [...SEA.places, ...OFF_CHART, ...INSIDE_ROOMS.map(({ sea }) => sea)];
 const placeOf = (id: string) => PLACES.find((place) => place.id === id);
 const nameOf = (id: string): string =>
-  [...PLACES, DAWDLER, RAFTMARKET].find((place) => place.id === id)?.name ?? '';
+  [...PLACES, DAWDLER, RAFTMARKET, SWALLOW].find((place) => place.id === id)?.name ?? '';
+
+const MOVING = [DAWDLER, RAFTMARKET, SWALLOW];
 
 /** A place that moves, with where it is now. */
 interface Mover {
@@ -73,9 +76,7 @@ export function toLanding(x: number, z: number, movers: readonly Mover[]): numbe
   const near = (spot: { x: number; z: number }): number => Math.hypot(spot.x - x, spot.z - z);
   return Math.min(
     ...BOAT_DOCKS.flatMap((dock) => [near(dock), ...dock.moorings.map(near)]),
-    ...movers.map(
-      ({ id, at }) => near(at) - (id === DAWDLER.id ? DAWDLER.radius : RAFTMARKET.radius),
-    ),
+    ...movers.map(({ id, at }) => near(at) - (MOVING.find((one) => one.id === id)?.radius ?? 0)),
   );
 }
 

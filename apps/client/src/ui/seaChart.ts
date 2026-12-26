@@ -474,6 +474,16 @@ const SIGNS = {
   ],
   /** Raftmarket from above: three awnings on a square of boards. */
   rafts: ['kkkkkkkkk', 'krrtbbtgk', 'krrtbbtgk', 'ktttttttk', 'ktttttttk', 'kkkkkkkkk'],
+  /** The Swallow, blowing. */
+  whale: [
+    '.w.w.....',
+    '..w......',
+    '.kkkk..kk',
+    'kvvvvkkvk',
+    'kvkvvvvk.',
+    'kwwwvvk..',
+    '.kkkkk...',
+  ],
   /** The Dawdler, its head to the right. */
   walker: ['..k.k.kk.', '.kvvvkrk.', 'kvnnvvggk', 'kvnnvvggk', '.kvvvkrk.', '..k.k.kk.'],
   /** The four stray weathers: a small cloud each, with what it brings under it. */

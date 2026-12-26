@@ -275,7 +275,7 @@ def stove(m, v):
         m.cylinder(0.15, 0.95, 7).tilt(x=-20 if i == 2 else 0).at(x * 0.4, y, z).paint("iron" if i % 2 else "clothGrey")
     m.lathe([(0.2, 1.36), (0.24, 1.5), (0.16, 1.62)], 8).at(0.18, 0, 0.12).paint("canvasBlue")
     m.box(0.16, 0.05, 0.05).at(0.42, 1.5, 0.12).paint("canvasBlue")
-    m.light(0, 0.8, 0.9)
+    m.light(0, 0.8, 0.64)
     m.stands(1.2)
 
 
@@ -573,7 +573,7 @@ def tile(m, v):
             m.box(0.06, 0.46, 0.04).tilt(z=k * 60).at(math.sin(math.radians(k * 60)) * 0.23, -math.cos(math.radians(k * 60)) * 0.23, 0.05).paint(mark)
 
 
-@thing("swallow-clock", 3)
+@thing("swallow-clock", 3, sits="joint")
 def clock(m, v):
     """A wall clock about its middle, against a wall behind it: round, square, or like a small house. All at ten past four."""
     if v == 0:
@@ -596,7 +596,7 @@ def hand(m, v):
     m.box(0.045, 0.23 if v == 0 else 0.15, 0.02).at(0, -0.02, 0).paint("bogWood")
 
 
-@thing("swallow-heart", 3)
+@thing("swallow-heart", 3, sits="joint")
 def heart_model(m, v):
     """Her heart, as large as a rowing boat stood on end, lit from within: at rest, filling, and full. No veins: it is a lamp."""
     k = (1.0, 1.06, 1.12)[v]
