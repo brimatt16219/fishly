@@ -163,6 +163,13 @@ export const PLACES = [
   },
   { name: 'Lashings', area: 'lashings', levels: [5, 30], waters: { dregs: {} } },
   { name: 'Coral Steps', area: 'coral-steps', levels: [15, 35] },
+  // For whoever has whispers of their own there, and rings for them.
+  {
+    name: 'The Cloakroom',
+    area: 'near-isles',
+    levels: [30, 60],
+    waters: { 'cloak-pool': {}, 'old-whispers': { often: 5 } },
+  },
   // Whoever runs after a cup is beside it for about two casts of three.
   {
     name: 'The Scullery',

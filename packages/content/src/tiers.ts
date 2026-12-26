@@ -312,6 +312,7 @@ export function tiersOf(content: TierContent): Tiers {
       // By then nearly everybody has lost a great fish (`pnpm unlanded`).
       case 'unlanded':
       case 'stars':
+      case 'whispers':
         return { level: 40 };
       case 'swap':
         return { level: levelsOf(content.raftmarket.area).from };

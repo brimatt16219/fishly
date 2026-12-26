@@ -7,6 +7,7 @@
  */
 import { BELLOWS_FISH } from './fish/bellows.ts';
 import { CINDERBLOOM_BEDS_FISH } from './fish/cinderbloomBeds.ts';
+import { CLOAKROOM_FISH } from './fish/cloakroom.ts';
 import { CORAL_STEPS_FISH } from './fish/coralSteps.ts';
 import { DANGLES_FISH } from './fish/dangles.ts';
 import { DAWDLER_FISH } from './fish/dawdler.ts';
@@ -78,6 +79,7 @@ export { BAITS } from './baits.ts';
 export { BELL } from './bell.ts';
 export { BELLOWS_HATCH, BREATH } from './bellows.ts';
 export type * from './bellowsTypes.ts';
+export { BERTH_VISITORS, VISITOR_BOAT } from './berthVisitors.ts';
 export { BIRD } from './bird.ts';
 export type * from './birdTypes.ts';
 export { BOAT_DOCKS, BOATS } from './boats.ts';
@@ -134,6 +136,7 @@ export { CHOIR_ROUND } from './choirRound.ts';
 export type * from './choirTypes.ts';
 export { SONGS, VOICES } from './choirTypes.ts';
 export { BEDS } from './cinderbloom.ts';
+export { CLOAKROOM, type CloakroomRules } from './cloakroom.ts';
 export { COMFORTS } from './comforts.ts';
 export type * from './comfortTypes.ts';
 export { CRATES } from './crates.ts';
@@ -607,6 +610,7 @@ export const FISH: readonly FishSpecies[] = [
   ...TOADSTOOLS_FISH,
   ...RESTS_FISH,
   ...DULLSTONE_FISH,
+  ...CLOAKROOM_FISH,
   ...LATE_FISH,
   ...QUARTERHOLM_FISH,
   ...LASHINGS_FISH,

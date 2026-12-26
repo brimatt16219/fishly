@@ -1,3 +1,4 @@
+import { VISITOR_FOLK, VISITOR_QUESTS } from './berthVisitors.ts';
 import { LAWN, type Row } from './maps/rows.ts';
 import type { Quest, Townsperson } from './types.ts';
 
@@ -5,7 +6,7 @@ import type { Quest, Townsperson } from './types.ts';
  * The guest berth of Lanternquay (task 5.116.1): a mooring in the harbour with a bench
  * and a bell, for whoever comes from far away. Its first guest is Mr Boat, who came with
  * one word and learns more of them from the player, and then by himself as days go by.
- * A new guest is a new entry here; a word more for Mr Boat is one more line in `says`,
+ * Those who come and go by the calendar are in `berthVisitors.ts`; a word more for Mr Boat is one more line in `says`,
  * with the days it takes him.
  */
 
@@ -158,6 +159,7 @@ export const GUEST_FOLK: readonly Townsperson[] = [
       },
     ],
   },
+  ...VISITOR_FOLK,
 ];
 
-export const GUEST_QUESTS: readonly Quest[] = [MEETING];
+export const GUEST_QUESTS: readonly Quest[] = [MEETING, ...VISITOR_QUESTS];

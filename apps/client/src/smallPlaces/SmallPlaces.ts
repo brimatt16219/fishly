@@ -5,6 +5,8 @@ import type { RestEffect } from '../audio/restRecipes';
 import type { SmallEffect } from '../audio/smallRecipes';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import type { TrapUse } from '../traps/TrapDesk';
+import { BerthShow } from './BerthShow';
+import { CloakShow } from './CloakShow';
 import { GemShow } from './GemShow';
 import { GeodeShow } from './GeodeShow';
 import { HearthShow } from './HearthShow';
@@ -25,6 +27,8 @@ export interface SmallPlacesOptions {
   rest: (name: RestEffect, x: number, z: number, note?: number) => void;
   ask: (request: MidwayRequest) => void;
   stopFishing: () => void;
+  /** Talking to somebody who stands behind what is used, for the second button. */
+  talkTo: (person: string) => TrapUse['also'];
 }
 
 /**
@@ -40,6 +44,8 @@ export class SmallPlaces {
   readonly hearth: HearthShow;
   readonly geode: GeodeShow;
   readonly gems: GemShow;
+  readonly cloaks: CloakShow;
+  readonly berth: BerthShow;
 
   constructor(options: SmallPlacesOptions) {
     this.group.name = 'small-places';
@@ -50,8 +56,11 @@ export class SmallPlaces {
     this.hearth = new HearthShow(options);
     this.geode = new GeodeShow(options);
     this.gems = new GemShow(options);
+    this.cloaks = new CloakShow(options);
     this.group.add(this.seven.group, this.toads.group, this.marks.group);
     this.group.add(this.quarry.group, this.hearth.group, this.geode.group, this.gems.group);
+    this.berth = new BerthShow(options.models);
+    this.group.add(this.cloaks.group, this.berth.group);
   }
 
   /** What the room says of these places. False if it is about something else. */
@@ -62,6 +71,7 @@ export class SmallPlaces {
     else if (message.type === 'wood') this.hearth.loaded(message.carries);
     else if (message.type === 'geode') this.geode.hear(message);
     else if (message.type === 'seams' || message.type === 'gem') this.gems.hear(message);
+    else if (message.type === 'cloaks' || message.type === 'whisper') this.cloaks.hear(message);
     else return false;
     return true;
   }
@@ -72,6 +82,7 @@ export class SmallPlaces {
     this.quarry.clear();
     this.hearth.clear();
     this.geode.clear();
+    this.cloaks.clear();
   }
 
   /** Whether a water of the map is there at a spot now, by the rules the room keeps. */
@@ -107,12 +118,14 @@ export class SmallPlaces {
 
   /** What there is to do where the player stands. */
   use(x: number, z: number): TrapUse | undefined {
-    return this.hearth.use(x, z) ?? this.geode.use(x, z) ?? this.gems.use(x, z);
+    return (
+      this.hearth.use(x, z) ?? this.geode.use(x, z) ?? this.gems.use(x, z) ?? this.cloaks.use(x, z)
+    );
   }
 
   /** Where lamps burn that are not there for everybody. */
   get lamps(): readonly THREE.Vector3[] {
-    return [...this.seven.lamps, ...this.hearth.lamps, ...this.geode.lamps];
+    return [...this.seven.lamps, ...this.hearth.lamps, ...this.geode.lamps, ...this.cloaks.lamps];
   }
 
   /** How things stand with the player's quests, and which ways are open to them for good. */
@@ -125,13 +138,14 @@ export class SmallPlaces {
     });
   }
 
-  /** `foggy`: it is night, and there is fog. */
+  /** `foggy`: it is night, and there is fog. `today`: milliseconds since 1970, by the room. */
   update(
     seconds: number,
     delta: number,
     hour: number,
     player: THREE.Vector3,
     foggy: boolean,
+    today: number,
   ): void {
     this.seven.update(seconds, player.x, player.z);
     this.toads.update(seconds, player);
@@ -140,5 +154,7 @@ export class SmallPlaces {
     this.hearth.update(seconds, delta, player);
     this.geode.update(seconds, player);
     this.gems.update(player);
+    this.cloaks.update(seconds, player);
+    this.berth.update(seconds, player, today);
   }
 }

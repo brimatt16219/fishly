@@ -78,7 +78,7 @@ def dull_rock(m, v):
         ]).paint(colour)
         if colour == "nightViolet":
             piece.use("glow")
-    m.light(cx, 0.9, cz + 0.7)
+    m.light(cx, 0.9, cz + 0.4)
     m.stands(r["wide"] * 1.4, r["deep"] * 1.4, r["x"], r["z"])
 
 

@@ -25,7 +25,7 @@ import type { DreamRules } from './dreamTypes.ts';
 import type { Drink } from './drinks.ts';
 import type { BedRules, Blown, KilnRules, KiteRules } from './emberTypes.ts';
 import type { HoldRules, ShadowOdds, ShadowRules } from './farTypes.ts';
-import type { Festival } from './festivalTypes.ts';
+import type { Festival, YearDay } from './festivalTypes.ts';
 import type { FrostOdds, FrostRules } from './frostTypes.ts';
 import type { FurnitureRules } from './furnitureTypes.ts';
 import type {
@@ -709,6 +709,8 @@ export type Earn =
   | { by: 'places'; ids: readonly string[] }
   /** So many pieces broken off stars that came down (`comforts.ts`). */
   | { by: 'stars'; pieces: number }
+  /** So many of one's own old whispers met again in the Cloakroom (`cloakroom.ts`). */
+  | { by: 'whispers'; count: number }
   /** A fish landed beside one cup on so many of the waters of its way (`cups.ts`). */
   | { by: 'cup'; waters: number }
   /** People of the past seen home in Mistmere Fen, to so many different houses (`homes.ts`). */
@@ -2299,6 +2301,11 @@ export interface Townsperson extends Place {
    * many metres: that part is the page's, as each page draws its own.
    */
   comes?: { time: readonly TimeOfDay[]; weather: readonly Weather[]; alone?: number };
+  /**
+   * They are there on these days of the calendar only, every year, the last one counted,
+   * and in nobody's way (`berthVisitors.ts`).
+   */
+  stays?: readonly { from: YearDay; to: YearDay }[];
 }
 
 /** Every island's townsfolk, and how near a player comes before they speak. */

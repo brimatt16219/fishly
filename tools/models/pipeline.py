@@ -190,6 +190,8 @@ MODULES = (
     "inside_rest_of_winter",
     "place_dullstone",
     "inside_geode",
+    "inside_cloakroom",
+    "berth_guests",
     "place_turnturtle",
     "place_late_isles",
     "place_late_insides",

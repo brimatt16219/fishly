@@ -89,6 +89,7 @@ import { BELLOWS_SECRETS } from './secret/bellows.ts';
 import { BIRD_ODDS } from './secret/bird.ts';
 import { BOSS_SECRETS } from './secret/bosses.ts';
 import { CINDERBLOOM_BEDS_SECRETS } from './secret/cinderbloomBeds.ts';
+import { CLOAKROOM_SECRETS } from './secret/cloakroom.ts';
 import { CORAL_STEPS_SECRETS } from './secret/coralSteps.ts';
 import { DANGLES_SECRETS } from './secret/dangles.ts';
 import { DAWDLER_SECRETS } from './secret/dawdler.ts';
@@ -271,6 +272,7 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...TOADSTOOLS_SECRETS,
   ...RESTS_SECRETS,
   ...DULLSTONE_SECRETS,
+  ...CLOAKROOM_SECRETS,
   ...LATE_SECRETS,
   ...PAINTBOX_SECRETS,
   ...QUARTERHOLM_SECRETS,

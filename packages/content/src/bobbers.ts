@@ -336,6 +336,14 @@ export const BOBBERS: readonly Bobber[] = [
     earn: { by: 'quest', quest: 'a-finger-at-a-time' },
   },
   {
+    id: 'cloakroom-ticket',
+    name: 'Cloakroom Ticket',
+    description: 'It has no number on it. It is good for whatever you leave there next.',
+    soldIn: null,
+    price: 0,
+    earn: { by: 'quest', quest: 'nothing-to-collect' },
+  },
+  {
     id: 'plain-pebble',
     name: 'Plain Pebble',
     description: 'Grey. It floats, which is remarkable, and which nobody is to remark on.',

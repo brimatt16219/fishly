@@ -1,4 +1,4 @@
-import { GEMS, GEODE, HEARTH, MOTHS, ORCHARD, WINCHES } from '@fishly/content';
+import { CLOAKROOM, GEMS, GEODE, HEARTH, MOTHS, ORCHARD, WINCHES } from '@fishly/content';
 import type { MidwayMessage, MidwayProblem, MidwayRequest, TrapView } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import type { MidwayEffect } from '../audio/midwayRecipes';
@@ -19,6 +19,8 @@ const PROBLEMS: Record<MidwayProblem, string> = {
   lies: GEODE.words.others,
   hammer: GEMS.words.hammer,
   chipped: GEMS.words.bare,
+  pegs: CLOAKROOM.words.none,
+  swims: CLOAKROOM.words.out,
   trading: 'Finish the trade first.',
 };
 

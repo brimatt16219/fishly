@@ -72,6 +72,10 @@ export function festivalAt(festivals: readonly Festival[], now: number): Festiva
   return undefined;
 }
 
+/** Whether now is within one of these stays, which come round every year. */
+export const staysNow = (stays: readonly Pick<Festival, 'from' | 'to'>[], now: number): boolean =>
+  stays.some((stay) => now >= nextComing(stay, now).begins);
+
 /** The next one that is not on yet, and in how many days: 1 for tomorrow. */
 export function festivalNext(
   festivals: readonly Festival[],

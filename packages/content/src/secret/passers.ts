@@ -38,6 +38,8 @@ export const PASSER_ODDS: PasserOdds = {
     'first-thaw': 'What it is goes by the fire in the cabin (`hearth.ts`).',
     'black-pool': 'What it is goes by the fire in the cabin (`hearth.ts`).',
     'under-lights': 'What it is goes by the fire in the cabin (`hearth.ts`).',
+    'cloak-pool': 'What it is goes by the bell on the counter (`cloakroom.ts`).',
+    'old-whispers': 'What it is goes by the bell on the counter (`cloakroom.ts`).',
     'dull-pool': 'What it is goes by the light that lies on it (`geode.ts`).',
     'pool-by-violet': 'What it is goes by the light that lies on it (`geode.ts`).',
     'pool-by-amber': 'What it is goes by the light that lies on it (`geode.ts`).',

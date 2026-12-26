@@ -458,6 +458,13 @@ export const AQUARIUM: AquariumRules = {
       price: 0,
       earn: { by: 'stars', pieces: 3 },
     },
+    {
+      id: 'wardrobe-ajar',
+      name: 'Wardrobe, Ajar',
+      kind: 'ornament',
+      price: 0,
+      earn: { by: 'whispers', count: 8 },
+    },
     { id: 'festoon', name: 'Festoon', kind: 'ornament', price: 0, earn: { by: 'swap' } },
     // Bought at Undersold (`undersold.ts`), each once.
     ...UNDERSOLD_DECOR,

@@ -1,6 +1,7 @@
 import type { Inside, InsideRoom, PlacedRoom } from '../insideTypes.ts';
 import { CAVE_INSIDES } from './caveInsides.ts';
 import { CHOIR_INSIDES, CITY } from './choirInsides.ts';
+import { CLOAKROOM_INSIDE } from './cloakroom.ts';
 import { CORAL_INSIDES } from './coralInsides.ts';
 import { DANGLES_INSIDES, SKY } from './danglesInsides.ts';
 import { DAYLIGHT_INSIDES } from './daylightInsides.ts';
@@ -61,6 +62,7 @@ export const INSIDES: readonly Inside[] = [
   REST_OF_WINTER,
   SNAP_HOUSE,
   GEODE_INSIDE,
+  CLOAKROOM_INSIDE,
 ];
 
 /** The first row of rooms lies here, past the sea and everything else that is off the chart. */

@@ -180,6 +180,7 @@ import {
   songAt,
   startTrial,
   startWeather,
+  staysNow,
   strayOver,
   streamSeed,
   type Thing,
@@ -263,6 +264,7 @@ import { Caps } from './Caps.ts';
 import type { Carrier } from './Carrier.ts';
 import { Caves } from './Caves.ts';
 import { CHOIR_TICK_MS, Choir } from './Choir.ts';
+import { Cloakroom } from './Cloakroom.ts';
 import { Comforts } from './Comforts.ts';
 import { COUNT_MS, Counts } from './Counts.ts';
 import { Crews, crewDeeds } from './Crews.ts';
@@ -817,6 +819,11 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private readonly dullstone = new Dullstone(this.around, {
     now: seconds,
     clock: () => Date.now() + this.dateShift,
+  });
+  private readonly cloakroom = new Cloakroom(this.around, {
+    now: seconds,
+    roll: Math.random,
+    addDecor: (seat, id) => seat.hall.addDecor(id),
   });
   private readonly drinks = new Drinks(this.around);
   private readonly rodWorks = new RodWorks(this.around, seconds);
@@ -1829,7 +1836,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         const breathed = this.bellows.water(own, { x, z }, this.state.hour);
         if (!breathed) return undefined;
         const capped = this.caps.water(breathed, from, seconds());
-        const lowered = this.restWater(capped, x, z);
+        const lowered = this.restWater(this.cloakroom.water(id, capped), x, z);
         if (!lowered) return undefined;
         const crusted = this.slagwater.water(lowered, { x, z }, this.state.hour);
         const iced = this.reach.water(
@@ -2052,6 +2059,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.weighhouse.arrived(seat, saved?.quests);
     this.comforts.arrived(seat, saved?.quests);
     this.dullstone.arrived(seat, saved?.quests);
+    this.cloakroom.arrived(seat, saved?.quests);
     this.festivals.arrived(seat, saved?.quests);
     this.daily.arrived(seat, saved?.quests);
     this.drinks.arrived(seat, saved?.quests);
@@ -2642,6 +2650,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.weighhouse.greet(seat);
     this.comforts.greet(seat);
     this.dullstone.greet(seat);
+    this.cloakroom.greet(seat);
     this.festivals.greet(seat);
     this.daily.greet(seat);
     this.drinks.greet(seat);
@@ -2721,6 +2730,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.weighhouse.left(seat);
       this.comforts.left(seat);
       this.dullstone.left(seat);
+      this.cloakroom.left(seat);
       this.festivals.left(seat);
       this.daily.left(seat);
       this.drinks.left(seat);
@@ -3804,6 +3814,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     }
     if (request.type === 'tap') {
       this.dullstone.tap(seat);
+      return;
+    }
+    if (request.type === 'ring') {
+      this.cloakroom.ring(seat);
       return;
     }
     if (request.type === 'chip') {
@@ -5879,6 +5893,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       done: () => {
         if (!drawn) return;
         seat.altar.wear(drawn);
+        this.cloakroom.hang(seat, instead);
         const { enchantId } = drawn.draw;
         const player = this.state.players.get(seat.id);
         if (player) player.glow = seat.altar.shownOn(player.rod);
@@ -6345,6 +6360,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (!there) return false;
     const { hour, weather } = this.state;
     if (!comesNow(there, { time: timeOfDay(hour), weather })) return false;
+    if (there.stays && !staysNow(there.stays, Date.now() + this.dateShift)) return false;
     const now = whereAbouts(there, content.quests, [...seat.quests.taken]);
     return now !== undefined && this.stands(seat, now, there.reach);
   }
@@ -6877,6 +6893,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           this.guide(seat, { type: 'landed' });
           const { water } = seat;
           delete seat.water;
+          this.cloakroom.landed(seat, water);
           this.ember.tell(seat);
           const { fish } = sight;
           for (const one of water ? [fish, ...(fish.second ? [fish.second] : [])] : []) {
@@ -7201,6 +7218,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       hearth,
       geode,
       seams,
+      cloaks,
       daily,
       oldFriends,
       late,
@@ -7309,6 +7327,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     }
     if (typeof geode === 'string') this.dullstone.force(geode);
     if (seams === true && seat) this.dullstone.refill(seat);
+    if (typeof cloaks === 'number' && seat) this.cloakroom.force(seat, cloaks);
     if (seat) this.daily.force(seat, { daily: daily === true, oldFriends: oldFriends === true });
     if (typeof basin === 'number' && basin >= 0 && basin <= 600 && seat) {
       this.weighhouse.fill(seat, basin);
