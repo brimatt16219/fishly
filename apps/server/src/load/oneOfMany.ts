@@ -1,5 +1,7 @@
 import { openPostgres } from '../db/database.ts';
+import type { SeatKey } from '../db/moving.ts';
 import { PlayerStore } from '../db/PlayerStore.ts';
+import { type Deal, makeTrade } from '../db/trade.ts';
 import { startGameServer } from '../gameServer.ts';
 import { islandSettings } from '../room/IslandRoom.ts';
 
@@ -15,10 +17,11 @@ const SAMPLE_MS = 1000;
 
 if (strangers) islandSettings.strangers = Number(strangers);
 const database = await openPostgres(url);
+const store = new PlayerStore(database.db);
 const server = await startGameServer({
   port: 0,
   devTools: true,
-  store: new PlayerStore(database.db),
+  store,
   fishSwim: false,
   publicAddress,
   many: { listen: database.listen, version, address: '127.0.0.1' },
@@ -38,8 +41,26 @@ setInterval(() => {
   utilisation = performance.eventLoopUtilization();
 }, SAMPLE_MS).unref();
 
+/** For the races: a write of a room, made in this process at the word of a test. */
+export type Deed =
+  { sell: { who: SeatKey; fish: string[]; coins: number } } | { trade: Deal } | { claim: string };
+
+const done = async (deed: Deed): Promise<unknown> => {
+  if ('sell' in deed) return store.sellFish(deed.sell.who, deed.sell.fish, deed.sell.coins);
+  if ('trade' in deed) return makeTrade(database.db, deed.trade);
+  return store.claim(deed.claim, { patience: 0 });
+};
+
 let stopping = false;
-process.on('message', (message) => {
+process.on('message', (message: 'stop' | { nr: number; deed: Deed }) => {
+  if (typeof message === 'object') {
+    const { nr, deed } = message;
+    void done(deed).then(
+      (gave) => process.send?.({ nr, gave }),
+      (error: Error) => process.send?.({ nr, refused: error.message }),
+    );
+    return;
+  }
   if (message !== 'stop' || stopping) return;
   stopping = true;
   void (async () => {

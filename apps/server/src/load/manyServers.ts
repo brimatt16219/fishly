@@ -1,6 +1,7 @@
 import { type ChildProcess, fork } from 'node:child_process';
 import { connect, createServer, type Server, type Socket } from 'node:net';
 import { fileURLToPath } from 'node:url';
+import type { Deed } from './oneOfMany.ts';
 
 const ONE = fileURLToPath(new URL('./oneOfMany.ts', import.meta.url));
 
@@ -15,6 +16,8 @@ export interface OneServer {
   port: number;
   process: ChildProcess;
   costs: Cost[];
+  /** Has a write made in that process. */
+  make(deed: Deed): Promise<{ gave?: unknown; refused?: string }>;
   /** As the host does when a new version is up. Settles once it has gone. */
   drain(): Promise<void>;
   /** Without a word, as when it falls over. */
@@ -34,6 +37,7 @@ export class ManyServers {
   private edge: Server | undefined;
   private address = '';
   private turn = 0;
+  private deeds = 0;
   private readonly sockets = new Set<Socket>();
 
   constructor(databaseUrl: string) {
@@ -78,7 +82,7 @@ export class ManyServers {
     const port = await new Promise<number>((up, failed) => {
       child.on('message', (said: { port?: number } & Cost) => {
         if (said.port !== undefined) up(said.port);
-        else costs.push(said);
+        else if (said.busyPercent !== undefined) costs.push(said);
       });
       child.once('exit', (code) => failed(new Error(`A game server stopped with ${code}`)));
     });
@@ -90,6 +94,18 @@ export class ManyServers {
     };
     const server: OneServer = {
       ...{ port, process: child, costs },
+      make: (deed) => {
+        const nr = this.deeds++;
+        return new Promise((done) => {
+          const hear = (said: { nr?: number; gave?: unknown; refused?: string }): void => {
+            if (said.nr !== nr) return;
+            child.off('message', hear);
+            done(said);
+          };
+          child.on('message', hear);
+          child.send({ nr, deed });
+        });
+      },
       drain: () => {
         // The host sends nobody to one that it has told to stop.
         leave();

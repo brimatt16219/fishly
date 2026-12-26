@@ -1,14 +1,23 @@
 import { randomUUID } from 'node:crypto';
 import { Client } from '@colyseus/sdk';
 import { PGlite } from '@electric-sql/pglite';
-import { LOOKS } from '@fishly/content';
-import { type PeopleMessage, ROOM, ROOM_NAME, type ServerMessage } from '@fishly/shared';
+import { GUILDS, LOOKS } from '@fishly/content';
+import {
+  guildNameKey,
+  type PeopleMessage,
+  ROOM,
+  ROOM_NAME,
+  type ServerMessage,
+} from '@fishly/shared';
 import { eq } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { Connection, type RoomEvents } from '../../../client/src/online/Connection.ts';
 import { type OpenDatabase, openPostgres } from '../db/database.ts';
+import { foundGuild, joinGuild } from '../db/guilds.ts';
+import type { SeatKey } from '../db/moving.ts';
 import { PlayerStore } from '../db/PlayerStore.ts';
-import { players, serverRooms, servers } from '../db/schema.ts';
+import { guilds, items, players, serverRooms, servers } from '../db/schema.ts';
+import type { Deal } from '../db/trade.ts';
 import { ManyServers, type OneServer } from '../load/manyServers.ts';
 import { type SharedDatabase, shareDatabase } from '../load/sharedDatabase.ts';
 import { Page, SPRAT, until } from '../room/testPages.ts';
@@ -231,6 +240,121 @@ describe('two servers', () => {
     expect(friend.closed).toBeUndefined();
     const social = new Social(new SharedPresence(database.db, database.listen));
     expect(await social.where(friendId)).toBe(friend.room.roomId);
+  }, 60_000);
+
+  it('carry the talk of a guild between them', async () => {
+    await two(1);
+    const word = randomUUID().slice(0, 4);
+    const [mine, theirs] = [newKey(), newKey()];
+    const founder = await player(mine, `Reeve_${word}`);
+    const other = await player(theirs, `Reed_${word}`);
+    const rich = { xp: 5_000_000, coins: 1_000_000 };
+    await database.db.update(players).set(rich).where(eq(players.id, founder));
+    await database.db.update(players).set(rich).where(eq(players.id, other));
+    const name = `Guild ${word}`;
+    const guildId = await foundGuild(
+      database.db,
+      founder,
+      {
+        ...{ name, nameKey: guildNameKey(name), tag: word.toUpperCase() },
+        ...{ crest: 'round/fish/3/8', words: [], joining: 'open' as const },
+      },
+      GUILDS,
+    );
+    await joinGuild(database.db, other, guildId, GUILDS);
+    const [me, them] = [await join(mine, a), await join(theirs, b)];
+    expect(await processOf(me)).not.toBe(await processOf(them));
+    me.room.send(ROOM.guild, { type: 'say', text: 'Anybody at the well?' });
+    const heard = () => JSON.stringify(them.heard[ROOM.guild] ?? []);
+    await until(() => heard().includes('Anybody at the well?'), 'the line');
+    expect(heard()).not.toContain(founder);
+    await database.db.delete(guilds).where(eq(guilds.id, guildId));
+  }, 60_000);
+
+  it('sell and trade a thing once when both do it at the same moment', async () => {
+    await two(20);
+    const [one, other] = [await player(newKey()), await player(newKey())];
+    const seat = async (id: string): Promise<SeatKey> => ({
+      ...{ playerId: id, key: (await store.claim(id, { patience: 0 })).key },
+    });
+    const [who, friend] = [await seat(one), await seat(other)];
+    const began = (await store.load(one)).coins;
+    let [sold, traded] = [0, 0];
+    for (let i = 0; i < 25; i++) {
+      const fish = randomUUID();
+      await store.recordCatch(who, SPRAT, fish);
+      const sell = { sell: { who, fish: [fish], coins: 7 } };
+      const nothing = {
+        ...{ told: {}, worth: 0, most: 1000, capacity: 1000 },
+        ...{ fish: [], bobbers: [], bait: {}, parts: {} },
+      };
+      const trade = {
+        trade: {
+          id: randomUUID(),
+          sides: [
+            { ...nothing, ...who, fish: [fish] },
+            { ...nothing, ...friend },
+          ],
+          ...{ keepHours: 0, mostBait: 999, mostParts: 999 },
+        } as unknown as Deal,
+      };
+      // Sold in both, and given away in both, all at once.
+      const said = await Promise.all([a.make(sell), b.make(trade), b.make(sell), a.make(trade)]);
+      const [sellA, tradeB, sellB, tradeA] = said.map(({ refused }) => refused === undefined);
+      const sales = Number(sellA) + Number(sellB);
+      expect(sales).toBeLessThanOrEqual(1);
+      // The same trade sent twice says that it was made, and is made once.
+      expect(sales === 1 ? !tradeA && !tradeB : tradeA && tradeB, JSON.stringify(said)).toBe(true);
+      sold += sales;
+      traded += 1 - sales;
+    }
+    process.stdout.write(`Sold ${sold}, traded ${traded}\n`);
+    expect((await store.load(one)).coins).toBe(began + sold * 7);
+    const has = (id: string) => database.db.$count(items, eq(items.playerId, id));
+    expect(await has(other)).toBe(traded);
+
+    // Once another page has them, nothing the old one sends counts.
+    const last = randomUUID();
+    await store.recordCatch(who, SPRAT, last);
+    const late = { sell: { who, fish: [last], coins: 7 } };
+    const [, ...sells] = await Promise.all([
+      b.make({ claim: one }),
+      ...Array.from({ length: 5 }, () => a.make(late)),
+    ]);
+    const counted = sells.filter(({ refused }) => refused === undefined).length;
+    expect(counted).toBeLessThanOrEqual(1);
+    expect((await a.make(late)).refused).toContain('Another page');
+    expect((await store.load(one)).coins).toBe(began + (sold + counted) * 7);
+  }, 60_000);
+
+  it('say how full each is, and nothing about anybody', async () => {
+    await two(20);
+    const key = newKey();
+    const id = await player(key, `Secret_${key.slice(5, 10)}`);
+    const page = await join(key, a);
+    interface Answer {
+      servers: { players: number; rooms: number; answers: boolean; reached?: boolean }[];
+    }
+    let text = '';
+    let said: Answer = { servers: [] };
+    await until(
+      async () => {
+        // Slowly: one address may only ask so often.
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        text = await (await fetch(`http://127.0.0.1:${a.port}/health/servers`)).text();
+        said = JSON.parse(text);
+        return said.servers.some(({ players }) => players === 1);
+      },
+      'the count',
+      10_000,
+    );
+    expect(said.servers).toHaveLength(2);
+    expect(said.servers.filter(({ answers }) => answers)).toHaveLength(1);
+    expect(said.servers.find(({ answers }) => !answers)?.reached).toBe(true);
+    const home = await processOf(page);
+    for (const secret of [id, key, 'Secret', page.room.roomId, home ?? '-', '127.0.0.1'])
+      expect(text).not.toContain(secret);
+    expect(await (await fetch(`http://127.0.0.1:${b.port}/health`)).text()).toBe('ok');
   }, 60_000);
 
   it('take in everybody of a server that is told to stop, with all they have', async () => {
