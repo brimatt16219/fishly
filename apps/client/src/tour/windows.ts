@@ -820,7 +820,7 @@ export function makeWindows(player: MadeUp): Opening[] {
       rules: HALF_PINT,
       state: () => ({
         found: ['lamp', 'second-pane', 'stove', 'hand'],
-        has: ['lamp', 'second-pane', 'stove', 'ear'],
+        has: ['lamp', 'second-pane', 'stove', 'ear', 'bell', 'nose'],
         ...{ layer: undefined, mayDive: true },
       }),
       dive: nothing,

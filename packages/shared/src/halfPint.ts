@@ -391,7 +391,12 @@ export type PintMessage =
   /** To everybody in a layer, on the room's own clock in seconds. */
   | { type: 'moves'; now: number; at: readonly PintMove[] }
   | { type: 'charms'; layer: string; now: number; charms: readonly (PintCharm | null)[] }
-  | { type: 'went'; to: 'in' | 'out' | 'down' | 'up' | 'hall' | 'pipe' | 'back'; layer?: string }
+  | {
+      type: 'went';
+      to: 'in' | 'out' | 'down' | 'up' | 'hall' | 'pipe' | 'back';
+      layer?: string;
+      room?: string;
+    }
   /** Something new: what it is by its id, and how much XP came with it. */
   | { type: 'got'; id: string; xp: number }
   | ({ type: 'put' } & Spot)

@@ -131,6 +131,8 @@ export interface PintSpot {
 
 /** One of the light-buoys that burn again once a flame has been brought to them. */
 export interface PintBuoy extends PintSpot {
+  /** Which version of its model it is once it burns. */
+  burns: number;
   /** Kept among what a player has found. Never change one. */
   id: string;
   name: string;

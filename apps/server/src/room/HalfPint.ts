@@ -519,7 +519,7 @@ export class HalfPint {
       const at = inRoom(to.room, to.x + (i - (crew.length - 1) / 2) * 0.8, to.z);
       const facing = (to.facing * Math.PI) / 180;
       this.world.stand(one, { ...at, facing }, 'In you go.');
-      this.tell(one, { type: 'went', to: to.leaves ? 'pipe' : 'hall' });
+      this.tell(one, { type: 'went', to: to.leaves ? 'pipe' : 'hall', room: to.room });
     });
     this.lieStill(hull);
     if (to.leaves) hull.crew = [];

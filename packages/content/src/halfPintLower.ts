@@ -109,7 +109,10 @@ export const LAMPS: PintLayer = {
     round: 11,
     wait: 0.62,
     xp: 3500,
-    buoys: BUOYS.map(([id, name, x, z, says]) => ({ id, name, x, z, says })),
+    buoys: BUOYS.map(([id, name, x, z, says]) => ({
+      ...{ id, name, x, z, says },
+      burns: id === 'wrong-light' ? 2 : 1,
+    })),
   },
   finds: [
     {

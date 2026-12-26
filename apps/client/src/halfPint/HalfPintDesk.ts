@@ -1,5 +1,6 @@
-import type { Boat, HalfPintRules, PintLayer } from '@fishly/content';
+import type { Boat, HalfPintRules, PintHall, PintLayer } from '@fishly/content';
 import {
+  isPintOpen,
   type PintCharm,
   type PintDrift,
   type PintHull,
@@ -7,6 +8,8 @@ import {
   type PintRequest,
   type Pose,
   pintEntryAt,
+  pintFinds,
+  pintHall,
   pintLayer,
   pintLies,
   pintPieces,
@@ -24,10 +27,19 @@ import type { RoomLight } from '../sky/Sky';
 import type { SeaMark } from '../ui/SeaMarks';
 import { dressHull, PintDeep } from './PintDeep';
 import { PintPanel } from './PintPanel';
-import { PintWindow } from './PintWindow';
+import { type PintGlow, PintWindow } from './PintWindow';
 import { atHand, boardable, heard, hullId, hullIndex, PINT_REFUSED, type Spot } from './state';
 
-type PintSound = 'pintDive' | 'pintRise' | 'pintHatch' | 'pintFound' | 'pintKnock' | 'whaleSong';
+type PintSound =
+  | 'pintDive'
+  | 'pintRise'
+  | 'pintHatch'
+  | 'pintFound'
+  | 'pintKnock'
+  | 'pintFlame'
+  | 'pintMile'
+  | 'jellyHum'
+  | 'whaleSong';
 
 /** Seconds that it is dark on the way in, down and up. */
 const DARK = 0.7;
@@ -48,6 +60,11 @@ const JUMPS = 6;
 /** Metres that her own place may differ from what comes back of it. */
 const ECHO = 1.5;
 
+/** Seconds that a card waits for a light that has just come on, or a stop, to be seen. */
+const LOOKS = 3;
+/** How far the pilot lights the sea, and the great jelly for each metre of her width. */
+const PILOT_LIGHT = 4.5;
+const JELLY_LIGHT = 0.36;
 /** Metres that see across the hall. */
 const HALL = 40;
 
@@ -152,13 +169,17 @@ export class HalfPintDesk {
   private readonly buoys: THREE.Group[] = [];
   private readonly idle = new THREE.Group();
   private idleKey: string | undefined;
-  /** What stands in the hall for whoever has not had it. */
-  private readonly pane = new THREE.Group();
+  /** What stands in the halls for whoever has not had it, by its id. */
+  private readonly lying = new Map<string, THREE.Group>();
   private found: readonly string[] = [];
   private wasLent = false;
   private views: readonly PintHull[] = [];
-  /** The card for the whales, which waits until the last of them has gone by. */
-  private afterWhales?: (() => void) | undefined;
+  /** Cards that wait until what they are for has been seen: the last whale gone by, or some seconds. */
+  private held: { show: () => void; until?: number }[] = [];
+  /** Which light-buoys burn where she is, when the flame in her lamp goes out, and the milestones behind her. */
+  private burning: ReadonlySet<string> = new Set();
+  private flameUntil = 0;
+  private passed: number | undefined;
   private charms: readonly (PintCharm | null)[] = [];
   /** The room's clock less the page's. */
   private ahead = 0;
@@ -199,7 +220,7 @@ export class HalfPintDesk {
       this.stage.before();
       this.panel.open();
     });
-    this.group.add(this.deep.group, this.idle, this.pane, ...this.hulls.map(({ root }) => root));
+    this.group.add(this.deep.group, this.idle, ...this.hulls.map(({ root }) => root));
   }
 
   // ------------------------------------------------------------ what is so
@@ -277,16 +298,35 @@ export class HalfPintDesk {
     const { view, layer } = this;
     if (!view) return undefined;
     if (!layer) return this.isHelm ? undefined : 'Another hand is on the helm';
+    const task = this.isLamp ? undefined : this.task(layer);
+    if (task) return task;
     if (this.isHelm)
       return this.own?.goes ? layer.name : `${layer.name}. Lie still over a fish, and cast`;
     return this.isLamp ? 'You turn the light. A fish stops for it' : 'Cast when she lies still';
   }
 
+  /** What a layer with lights or milestones wants of her, for whoever has not done it. */
+  private task({ name, lights, miles }: PintLayer): string | undefined {
+    if (lights) {
+      const left = Math.ceil(this.flameUntil - this.seconds);
+      const own = lights.buoys.filter(({ id }) => this.found.includes(id)).length;
+      const all = lights.buoys.length;
+      if (own === all) return undefined;
+      if (left > 0) return `A flame in the lamp: ${left} s. Lights lit: ${own}/${all}`;
+      return `Lights lit: ${own}/${all}. Fetch a flame at a fire that burns`;
+    }
+    if (!miles || this.found.includes(miles.find)) return undefined;
+    const next = miles.stones.length - (this.passed ?? 0);
+    return next > 0 ? `${name}. Next milestone: ${next}` : `${name}. The last stop is ahead`;
+  }
+
   /** Files to have ready near one of her entries, down there, and in the hall. */
   get packs(): readonly string[] {
+    const { player } = this;
     const isNear =
-      this.isNear(this.player, NEAR) || fromSpot(this.stage.rules.hall, this.player) < HALL;
-    return this.isIn || isNear ? ['half-pint', 'inside-half-pint'] : [];
+      this.isNear(player, NEAR) ||
+      this.stage.rules.halls.some((hall) => fromSpot(hall, player) < HALL);
+    return this.isIn || isNear ? ['half-pint', 'inside-half-pint', 'inside-half-pint-lower'] : [];
   }
 
   /** The rooms that a way out of this layer goes to. */
@@ -359,43 +399,113 @@ export class HalfPintDesk {
         );
         if (message.to === 'down') {
           this.charms = [];
+          this.forget();
           this.putAt({ x: 0, z: 0, vx: 0, vz: 0 });
           if (layer) say(layer.says, 6);
         } else if (message.to === 'in' && !layer) say('In you go. Mind the duck.', 4);
         else if (message.to === 'pipe') say('Up a pipe, round a bend, and out at a sink.', 6);
-        else if (message.to === 'hall') say('She waits in the pool. Somebody is counting.', 6);
+        else if (message.to === 'hall')
+          say(pintHall(rules, message.room)?.says ?? 'She waits here.', 6);
         return;
       }
       case 'got': {
         const piece = rules.pieces.find(({ id }) => id === message.id);
-        const finds = [...rules.layers.flatMap(({ finds }) => finds), rules.hall.find];
-        const find = finds.find(({ id }) => id === message.id);
-        play(find?.needs ? 'pintKnock' : 'pintFound');
+        const find = pintFinds(rules).find(({ id }) => id === message.id);
+        const isLight = rules.layers.some(({ lights }) =>
+          lights?.buoys.some(({ id }) => id === message.id),
+        );
+        if (!isLight) play(find?.needs ? 'pintKnock' : 'pintFound');
         if (!find) return;
         const card = () =>
-          announce(piece ? 'A part for the Half-Pint' : 'Found below', find.name, [
-            piece?.does ?? find.says,
-            `+${message.xp.toLocaleString('en')} XP`,
-          ]);
-        if (rules.layers.some(({ whales }) => whales?.find === find.id)) this.afterWhales = card;
+          announce(
+            piece ? 'A part for the Half-Pint' : isLight ? 'It burns again' : 'Found below',
+            find.name,
+            [piece?.does ?? find.says, `+${message.xp.toLocaleString('en')} XP`],
+          );
+        const isStop = rules.layers.some(({ miles }) => miles?.find === find.id);
+        if (rules.layers.some(({ whales }) => whales?.find === find.id))
+          this.held.push({ show: card });
+        else if (isLight || isStop) this.held.push({ show: card, until: this.seconds + LOOKS });
         else card();
         if (piece) say(find.says, 7);
         return;
       }
+      case 'lights': {
+        this.burning = new Set(message.burning);
+        const buoy = pintLayer(rules, message.layer)?.lights?.buoys.find(
+          ({ id }) => id === message.lit,
+        );
+        if (!buoy) return;
+        play('pintFlame');
+        // Whoever is there sees it, and the others hear of it.
+        const { shown } = this.own ?? {};
+        if (shown && fromSpot(shown, buoy) > pintWide(rules, this.has) / 2)
+          say(`${buoy.name} burns again.`, 5);
+        return;
+      }
+      case 'flame':
+        this.flameUntil = this.seconds + message.left;
+        return;
+      case 'mile':
+        this.mile(message);
+        return;
+      case 'peek':
+        say(
+          message.people === 0
+            ? 'You look in at the rose. Nobody is about.'
+            : `You look in at the rose. Within: ${message.people}. They have seen your light.`,
+          6,
+        );
+        return;
+      case 'seen':
+        say(message.words, 7);
+        return;
       case 'refused':
         say(PINT_REFUSED[message.problem], 5);
     }
   }
 
-  private showWhaleCard(): void {
-    this.afterWhales?.();
-    this.afterWhales = undefined;
+  private mile({ passed, wrong }: Extract<PintMessage, { type: 'mile' }>): void {
+    const { say, play } = this.stage;
+    const miles = this.layer?.miles;
+    const was = this.passed;
+    this.passed = passed;
+    if (!miles) return;
+    const next = miles.stones.length - passed;
+    if (wrong === 'end') say(miles.nothing, 7);
+    else if (wrong) say(`Not that one yet. Milestone ${next} comes next.`, 5);
+    else if (was !== undefined && passed === was + 1) {
+      play('pintMile');
+      say(
+        next > 0
+          ? `Milestone ${next + 1}. The next is ${next}.`
+          : 'Milestone 1. Only nought is left.',
+      );
+    }
+  }
+
+  /** What was so in the layer that she has left. */
+  private forget(): void {
+    this.burning = new Set();
+    this.flameUntil = 0;
+    this.passed = undefined;
+  }
+
+  /** Shows the cards whose sight has passed; with `isOver` those that wait for a whale too, and all of them once she is out. */
+  private showCards(isOver: boolean, isOut = false): void {
+    if (this.held.length === 0) return;
+    const isDue = ({ until }: { until?: number }): boolean =>
+      isOut || (until === undefined ? isOver : this.seconds >= until);
+    const due = this.held.filter(isDue);
+    this.held = this.held.filter((one) => !isDue(one));
+    for (const { show } of due) show();
   }
 
   /** The connection is gone: whoever is under water waits in the dark for the room to have them back. */
   left(): void {
     this.views = [];
     this.index = undefined;
+    this.forget();
     this.button.hidden = true;
     this.panel.close();
     for (const hull of this.hulls) {
@@ -440,7 +550,7 @@ export class HalfPintDesk {
         };
       }
       const hand = atHand(rules, layer, own.shown, {
-        ...{ has: this.has, found: this.found, isHelm: this.isHelm },
+        ...{ has: this.has, found: this.found, isHelm: this.isHelm, passed: this.passed ?? 0 },
       });
       const up = this.isHelm && {
         label: 'Come up',
@@ -455,18 +565,25 @@ export class HalfPintDesk {
       };
     }
     const { x, z } = this.player;
-    const { hall } = rules;
-    const fromPool = Math.hypot(hall.x - x, hall.z - z);
-    if (fromPool <= hall.reach)
-      return { label: 'Back into her', away: fromPool, use: () => this.ask({ type: 'back' }) };
-    const { find } = hall;
-    const fromFind = Math.hypot(find.x - x, find.z - z);
-    if (fromFind <= rules.takes - 0.6 && !this.found.includes(find.id))
-      return {
-        label: 'Take the round window',
-        ...{ away: fromFind, use: () => this.ask({ type: 'take', id: find.id }) },
-      };
+    for (const hall of rules.halls) {
+      const use = this.inHall(hall, { x, z });
+      if (use) return use;
+    }
     return this.entering(x, z, nameOf);
+  }
+
+  private inHall({ x, z, reach, label, find }: PintHall, at: Spot): PintUse | undefined {
+    const { rules, say } = this.stage;
+    const fromPool = fromSpot({ x, z }, at);
+    if (fromPool <= reach)
+      return { label: 'Back into her', away: fromPool, use: () => this.ask({ type: 'back' }) };
+    const fromFind = fromSpot(find, at);
+    if (fromFind > rules.takes - 0.6 || this.found.includes(find.id)) return undefined;
+    const isOpen = isPintOpen(find, pintPieces(this.found), this.found);
+    return {
+      ...{ label, away: fromFind },
+      use: () => (isOpen ? this.ask({ type: 'take', id: find.id }) : say(find.without ?? '', 6)),
+    };
   }
 
   private entering(x: number, z: number, nameOf: PintStage['nameOf']): PintUse | undefined {
@@ -541,13 +658,17 @@ export class HalfPintDesk {
   /** The buoys, and one of her at the slip for whoever comes to the yard. */
   private float(isShown: boolean, seconds: number, player: Spot): void {
     const { rules, models } = this.stage;
-    const { find } = rules.hall;
-    const isByFind = isShown && !this.found.includes(find.id) && fromSpot(find, player) < HALL;
-    if (isByFind && find.model && this.pane.children.length === 0) {
-      this.pane.add(models.spawn(find.model));
-      this.pane.position.set(find.x, 0, find.z);
+    for (const { find } of rules.halls) {
+      const isBy = isShown && !this.found.includes(find.id) && fromSpot(find, player) < HALL;
+      let thing = this.lying.get(find.id);
+      if (isBy && find.model && !thing) {
+        thing = models.spawn(find.model);
+        thing.position.set(find.x, 0, find.z);
+        this.lying.set(find.id, thing);
+        this.group.add(thing);
+      }
+      if (thing) thing.visible = isBy;
     }
-    this.pane.visible = isByFind;
     const [yard, ...rest] = rules.entries;
     if (isShown && this.buoys.length === 0 && yard) {
       for (const { x, z } of rest) {
@@ -641,7 +762,7 @@ export class HalfPintDesk {
       this.window.hide();
       this.deep.update(undefined);
       this.slid = undefined;
-      this.showWhaleCard();
+      this.showCards(true, true);
       const [first] = rules.layers;
       if (view && first) this.deep.prepare(first);
       return;
@@ -650,18 +771,20 @@ export class HalfPintDesk {
     const sees = pintWide(rules, this.has) / 2;
     const whales = pintWhalesAt(layer, now);
     const isSinging = whales.length > 0;
-    if (isSinging && !this.wasSinging) play('whaleSong');
+    if (isSinging && !this.wasSinging)
+      play(layer.whales?.form === 'jelly' ? 'jellyHum' : 'whaleSong');
     this.wasSinging = isSinging;
     // Half of the longest of them reaches further than her middle does.
     const { x: atX, z: atZ } = own.shown;
     const isNear = whales.some(
       ({ x, z, long }) => Math.hypot(x - atX, z - atZ) < sees + long / 2 + 1,
     );
-    if (!isNear) this.showWhaleCard();
+    this.showCards(!isNear);
     const hasLamp = this.has.includes('lamp');
     this.deep.update({
       ...{ layer, seconds, now, hasLamp, sees, whales },
       ...{ at: own.shown, light: own.light, charms: this.charms, found: this.found },
+      ...{ burning: this.burning, passed: this.passed ?? 0 },
       others: this.hulls.flatMap((one, index) =>
         one !== own && one.view?.layer === layer.id
           ? [
@@ -685,13 +808,36 @@ export class HalfPintDesk {
       y: (x * sin + z * cos) * SQUEEZED * perMetre,
     });
     const lamp = onPicture(own.light);
+    const { night = 1, glows = [] } = layer.look;
+    const { lights } = layer;
+    // Whatever gives a light of its own, by where it is in the layer and how far it reaches.
+    const shining: (readonly [number, number, number])[] = [
+      ...glows,
+      ...whales.flatMap(({ x, z, long, isJelly }) =>
+        isJelly ? [[x, z, long * JELLY_LIGHT] as const] : [],
+      ),
+      ...(lights ? [[lights.pilot.x, lights.pilot.z, PILOT_LIGHT] as const] : []),
+      ...(lights?.buoys ?? []).flatMap(({ id, x, z }) =>
+        this.burning.has(id) ? [[x, z, lights?.round ?? 0] as const] : [],
+      ),
+    ];
+    const glow = ([x, z, radius]: readonly [number, number, number]): PintGlow => {
+      const spot = onPicture({ x: x - atX, z: z - atZ });
+      return {
+        ...{ x: Math.round(spot.x), y: Math.round(spot.y) },
+        radius: Math.round(radius * perMetre * 0.8),
+      };
+    };
     this.window.draw({
-      ...{ width: pixelsWide, height: pixelsHigh, dark: layer.look.dark },
+      ...{ width: pixelsWide, height: pixelsHigh, dark: layer.look.dark, night },
       radius: Math.min(most, Math.round(sees * perMetre)),
-      lamp: {
-        ...{ x: Math.round(lamp.x), y: Math.round(lamp.y) },
-        radius: Math.round(rules.lamp.radius * perMetre * (hasLamp ? 0.85 : DIM * 0.6)),
-      },
+      lights: [
+        {
+          ...{ x: Math.round(lamp.x), y: Math.round(lamp.y) },
+          radius: Math.round(rules.lamp.radius * perMetre * (hasLamp ? 0.85 : DIM * 0.6)),
+        },
+        ...shining.map(glow),
+      ],
     });
     this.window.lay(
       Math.max(1, Math.round((canvas.clientWidth * devicePixelRatio) / (pixelsWide - 2))),
@@ -710,6 +856,7 @@ export class HalfPintDesk {
       { x: slid.x - was.x, y: slid.y - was.z },
       { passed: Math.min(0.1, delta), seconds, perMetre },
       rings,
+      lights ? Math.max(0, Math.min(1, (this.flameUntil - seconds) / lights.burns)) : 0,
     );
   }
 }

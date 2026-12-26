@@ -415,8 +415,10 @@ describe('the Lamps', () => {
     await foundIn(page, first.id);
     await foundIn(other, first.id);
     expect(found(away)).not.toContain(first.id);
-    const told = page.last(ROOM.halfPint, 'lights') as unknown as Said<'lights'>;
-    expect(told).toMatchObject({ burning: [first.id], lit: first.id });
+    const told = () => page.last(ROOM.halfPint, 'lights') as unknown as Said<'lights'>;
+    await until(() => told().lit === first.id, 'the light to come on');
+    expect(told().burning).toEqual([first.id]);
+    await until(() => page.count(ROOM.halfPint, 'got') > 0, 'the reward');
     // Paid once, however often one comes by.
     expect(page.count(ROOM.halfPint, 'got')).toBe(1);
     drift(page, { x: 0, z: 0 });
