@@ -5318,7 +5318,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       numbers: {
         lost: deeds.lost ?? 0,
         cleanRun: this.comforts.cleanRun(seat),
-        places: deeds.places?.length ?? 0,
+        places: seat.visited.length,
         quests: deeds.quests?.length ?? 0,
         chests: deeds.chests ?? 0,
         bossWins: seat.bosses.reduce((sum, { wins }) => sum + wins, 0),

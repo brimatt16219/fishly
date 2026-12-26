@@ -414,7 +414,7 @@ export class BagPanel extends ListPanel {
     this.options = options;
     this.sort = options.sort;
     this.shelf = options.shelf ?? readRodShelf(null);
-    this.search.type = 'search';
+    this.search.type = 'text';
     this.search.placeholder = 'Find a rod';
     this.search.setAttribute('aria-label', 'Find a rod by its name or what it does');
     this.search.autocomplete = 'off';

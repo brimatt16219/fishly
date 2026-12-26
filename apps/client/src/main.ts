@@ -6691,7 +6691,7 @@ async function start(): Promise<void> {
     stuck: (message) => {
       if (message.type === 'moved') {
         settingsPanel.close();
-        say('You are back at a landing.');
+        say('You are back where it is safe.');
       } else settingsPanel.say(stuckWords(message));
     },
     comforts: (message) => {

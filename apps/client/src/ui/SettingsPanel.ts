@@ -135,6 +135,9 @@ const JOIN_CHOICES: Choice<Privacy['joins']>[] = [
   { value: 'nobody', label: 'No' },
 ];
 
+/** Whether there is a mouse, and so a keyboard: a phone has no keys to change. */
+const hasKeys = (): boolean => window.matchMedia?.('(any-pointer: fine)').matches ?? true;
+
 /**
  * The Settings screen: text size, quality, how the reel is worked, how much
  * flashes, shakes and moves, and the account. Settings are kept in this browser;
@@ -243,7 +246,7 @@ export class SettingsPanel extends GameWindow {
     tell.append(
       plain('Send a note', () => this.actions.note()),
       plain('The rules', () => this.actions.rules()),
-      plain('The keys', () => this.actions.keys()),
+      ...(hasKeys() ? [plain('The keys', () => this.actions.keys())] : []),
       plain('I am stuck', () => this.actions.stuck()),
     );
     const motion = document.createElement('h2');
