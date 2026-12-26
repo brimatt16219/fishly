@@ -96,6 +96,21 @@ const EMOTES: Readonly<Record<string, (t: number) => Partial<Pose>>> = {
       armLOut: -0.25,
     };
   },
+  /** Two hands held before the chest, which come a good deal farther apart as it goes on. */
+  thisbig: (t) => {
+    const up = rise(t, 0, 0.3) - rise(t, 2.65, 3);
+    const apart = 0.05 + 0.45 * rise(t, 0.5, 0.9) + 0.45 * rise(t, 1.3, 1.7);
+    return {
+      armLSwing: 1.25 * up,
+      armRSwing: 1.25 * up,
+      armLOut: apart * up,
+      armROut: apart * up,
+      armLElbow: 0.35 * up,
+      armRElbow: 0.35 * up,
+      headPitch: -0.12 * up,
+      lean: -0.06 * up * apart,
+    };
+  },
   /** Both hands out, the shoulders up, the head to one side. */
   shrug: (t) => {
     const up = rise(t, 0, 0.25) - rise(t, 1.15, 1.5);

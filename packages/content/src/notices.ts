@@ -39,6 +39,7 @@ export const NOTICES: NoticeRules = {
     'Far out to the north-east lies Emberjaw, a town in the mouth of a giant. Its shore takes any rod, its lava one that does not burn.',
     'Far out to the east a clock lies on its back in the sea. It is waiting for its hands.',
     'At the Weighhouse, far out to the west, any fish can be weighed against the best ever landed.',
+    'Was it THIS big? You know where to find us. You do not? Then it was not.',
     'On Quarterholm, far to the north-west, all four seasons stand side by side. Fish wait there for the one they like, whatever the date is here.',
     'Every twelve minutes something great comes by somewhere, and anybody may join in. This board says where next.',
     'At the Whistling Arches, far out to the east, fish lie under whichever arch is humming. Any boat may sail the course.',

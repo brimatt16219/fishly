@@ -201,6 +201,17 @@ export const KEEPING: Readonly<Record<string, Keeping>> = {
   },
   pets: goes('Your animals', t.pets, t.pets.playerId),
   beds: goes('Your flower bed', t.beds, t.beds.playerId),
+  lost_fish: {
+    ...goes(
+      'Fish that got away from you',
+      t.lostFish,
+      t.lostFish.playerId,
+      'fishId',
+      'grams',
+      'habitat',
+    ),
+    note: 'But for which fish each was, what it weighed and its water, which the game tells nobody before it is landed.',
+  },
   quests: {
     ...goes('Your quests', t.quests, t.quests.playerId),
     note: 'The one called people-met has whom in the game you talked to and on which day, and how many fish got away from you. The people there go by it when they speak to you. The one called rods-kept has what some rods remember: hearts, meals and the like. The one called findings has the places, rods and pages you have had XP for.',

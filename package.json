@@ -25,6 +25,7 @@
     "boss": "node tools/balance/boss.mjs",
     "jobs": "node tools/balance/jobs.mjs",
     "anglers": "node tools/balance/anglers.mjs",
+    "unlanded": "node tools/balance/unlanded.mjs",
     "hunt": "node tools/balance/hunt.mjs",
     "crews": "node tools/balance/crews.mjs",
     "windows": "node tools/windows.mjs",

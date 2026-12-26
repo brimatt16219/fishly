@@ -201,7 +201,7 @@ describe('earning a charm or a bobber', () => {
     expect(at({ by: 'mastery', tier: 3, species: 2 })).toEqual({ have: 1, need: 2 });
     // The whole book is every page but those that nobody can set out to finish.
     const pages = [...new Set(CONTENT.fish.map(({ area }) => area))].filter(
-      (area) => !['great-fish', 'wayfarers', 'high-days'].includes(area),
+      (area) => !['great-fish', 'wayfarers', 'high-days', 'hearsay'].includes(area),
     );
     const need = pages.reduce((sum, area) => sum + at({ by: 'page', area }).need, 0);
     expect(at({ by: 'book' }).need).toBe(need);

@@ -57,6 +57,8 @@ export interface CaughtFish extends FishVariant {
   second?: CaughtFish;
   /** Who brought the second one, if it was the rod's helper. */
   helper?: string;
+  /** Out of the pool of the Unlanded: the grams its player had said that it weighed. */
+  said?: number;
   /** What its catcher calls out, by its number in `CALLS`, and the daft bait it came for, if one. */
   call?: number;
   daft?: DaftId;
@@ -322,6 +324,8 @@ export const ROOM = {
   ledges: 'ledges',
   /** Browser to room: a LateRequest, on the four late small places. Room to browser: a LateMessage (`late.ts`). */
   late: 'late',
+  /** Browser to room: an UnlandedRequest, the card or a telling. Room to browser: an UnlandedMessage (`unlanded.ts`). */
+  unlanded: 'unlanded',
   /** Browser to room: a SwallowRequest, in or beside the Swallow. Room to browser: a SwallowMessage (`swallow.ts`). */
   swallow: 'swallow',
   /** Browser to room: a PintRequest, in or beside the Half-Pint. Room to browser: a PintMessage (`halfPint.ts`). */
@@ -449,6 +453,8 @@ export interface ClockChange extends TowChoice, PlaceChoice {
    * moon, `door` lets one of the Toll Rock down, and `stir` tickles the Toe, rested or not.
    */
   late?: { day?: number; door?: string; stir?: true };
+  /** The Unlanded: this player loses this fish as if off the line, by its id, or has the card lie before them. */
+  unlanded?: { lose?: string; card?: true };
   /**
    * Raftmarket goes on by so many berths, or is about to cast off, for the whole room;
    * or this player is put on it, or before the first of the players' stalls there.

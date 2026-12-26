@@ -98,6 +98,7 @@ describe('a curved body', () => {
       'downspout-eel',
       'dropstitch',
       'earworm',
+      'elbow-eel',
       'ensign-fry',
       'fairy-light-siphon',
       'fairy-ring-eel',

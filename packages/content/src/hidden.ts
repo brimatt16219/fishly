@@ -24,6 +24,7 @@ import { LASH_HIDDEN, LASH_TITLES } from './insides/lashTale.ts';
 import { QUAY_HIDDEN, QUAY_TITLES } from './insides/quayTale.ts';
 import { flatHidden } from './insides/tidyFlat.ts';
 import { UNDERSOLD_HIDDEN, UNDERSOLD_TITLES } from './insides/undersoldTale.ts';
+import { UNLANDED_HIDDEN, UNLANDED_TITLES } from './insides/unlandedTale.ts';
 import { LATE_HIDDEN, LATE_TITLES } from './lateFolk.ts';
 import { LEVEL_TITLES } from './levelTitles.ts';
 import { JAW } from './maps/emberjawCaldera.ts';
@@ -73,6 +74,7 @@ const at = (x: number, y: number, z: number, reach: number) => ({
 export const HIDDEN_PLACES: readonly HiddenPlace[] = [
   ...QUAY_HIDDEN,
   ...UNDERSOLD_HIDDEN,
+  ...UNLANDED_HIDDEN,
   ...SWALLOW_HIDDEN,
   ...HALF_PINT_HIDDEN,
   ...HALF_PINT_LOWER_HIDDEN,
@@ -214,6 +216,7 @@ export const TITLES: readonly Title[] = [
   { id: 'tenth-lamp', name: 'Lamp of Ten', earn: { by: 'quest', quest: 'a-step-down' } },
   ...QUAY_TITLES,
   ...UNDERSOLD_TITLES,
+  ...UNLANDED_TITLES,
   ...SWALLOW_TITLES,
   ...HALF_PINT_TITLES,
   ...HALF_PINT_LOWER_TITLES,

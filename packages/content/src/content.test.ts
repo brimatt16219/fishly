@@ -287,6 +287,7 @@ describe('bait, charms and bobbers', () => {
             'hunt',
             'fish',
             'whiteout',
+            'unlanded',
             'stall',
             'festival',
             'homes',

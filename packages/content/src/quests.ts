@@ -17,6 +17,7 @@ import { FEN_TALE } from './insides/fenTale.ts';
 import { LASH_TALES } from './insides/lashTale.ts';
 import { QUAY_QUESTS } from './insides/quayTale.ts';
 import { UNDERSOLD_QUESTS } from './insides/undersoldTale.ts';
+import { UNLANDED_QUESTS } from './insides/unlandedTale.ts';
 import { LATE_QUESTS } from './lateFolk.ts';
 import { STEPS } from './maps/coralSteps.ts';
 import { CLIFF, LAWN, SAND, TERRACE } from './maps/rows.ts';
@@ -547,6 +548,7 @@ export const QUESTS: readonly Quest[] = [
   ...CUP_QUESTS,
   ...QUAY_QUESTS,
   ...UNDERSOLD_QUESTS,
+  ...UNLANDED_QUESTS,
   // ------------------------------------------------------------ Mistmere Fen
   {
     id: 'the-second-bell',
