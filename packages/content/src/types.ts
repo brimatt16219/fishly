@@ -42,6 +42,7 @@ import type {
   TrapRules,
   WeekRules,
 } from './gearTypes.ts';
+import type { GlideRules } from './gliders.ts';
 import type { DeepRules, LedgeRules } from './godsdeepTypes.ts';
 import type { GuestRules } from './guests.ts';
 import type { GuildRules } from './guildTypes.ts';
@@ -72,6 +73,7 @@ import type { SwallowRules } from './swallowTypes.ts';
 import type { RainClock } from './swelterTypes.ts';
 import type { Hints, OnceGift, Pose, Reply, Say, SomeFish, Topics } from './talkTypes.ts';
 import type { TempleRules } from './templeTypes.ts';
+import type { CompanyRules } from './together.ts';
 import type { Follower, Inn, Knower, Walker } from './townTypes.ts';
 import type { RaftmarketRules, StallRules, StopclockRules, WeighhouseRules } from './tradeTypes.ts';
 import type { TravelRules } from './travellers.ts';
@@ -690,6 +692,10 @@ export type Earn =
   | { by: 'unlanded'; did: 'card' | 'told' | 'landed'; count: number }
   /** So many minutes in all on a boat beside the travelling whales (`pod.ts`). */
   | { by: 'pod'; minutes: number }
+  /** So many of the ways down by glider flown (`gliders.ts`). */
+  | { by: 'glides'; courses: number }
+  /** Something done with somebody else (`together.ts`): the late bench, sitting in company, or both errands. */
+  | { by: 'together'; did: 'bench' | 'raft' | 'errands' }
   /** So many on the page of Firsts (`firsts.ts`). */
   | { by: 'firsts'; count: number }
   /** A level reached. */
@@ -1536,6 +1542,8 @@ export interface Content {
   insides: readonly Inside[];
   cups: CupRules;
   comforts: ComfortRules;
+  glides: GlideRules;
+  together: CompanyRules;
   daily: DailyRules;
   festivals: readonly Festival[];
   /** The chance of a fish of a festival in its waters, out of all casts, by its rarity. */
@@ -1623,6 +1631,7 @@ export const LOOK_STYLE_PARTS = [
   'trail',
   'rodGlow',
   'wake',
+  'glider',
 ] as const;
 export type LookStylePart = (typeof LOOK_STYLE_PARTS)[number];
 /** Those that are no clothes and have no model: what `lookTrails.ts` holds. */
@@ -1630,6 +1639,7 @@ export const LOOK_EFFECT_PARTS = [
   'trail',
   'rodGlow',
   'wake',
+  'glider',
 ] as const satisfies readonly LookStylePart[];
 /** Parts of a look that are a colour, picked from a row of swatches. */
 export const LOOK_COLOUR_PARTS = [

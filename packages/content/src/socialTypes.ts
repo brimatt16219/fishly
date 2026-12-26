@@ -18,8 +18,18 @@ export interface Emote {
   /** What has to be earned before it is in the tray, and what is then in their right hand: a model, `prop-<id>`. */
   earn?: Earn;
   holds?: string;
+  /** Sitting or lying: it lasts until they move, and stands on a page of its own in the tray. */
+  rests?: true;
   /** Not in the tray: they do it only where there is something it is for. */
   apart?: true;
+}
+
+/** A way to hold a fish up for others to see. */
+export interface FishPose {
+  id: string;
+  name: string;
+  /** Only for a fish of at least so many grams. */
+  least?: number;
 }
 
 /** Where players may sit. */
@@ -83,6 +93,8 @@ export interface TradeRules {
 export interface SocialRules {
   /** The emote tray, in its order. */
   emotes: readonly Emote[];
+  /** The first is the usual one. */
+  fishPoses: readonly FishPose[];
   seats: SeatRules;
   friends: FriendRules;
   trading: TradeRules;

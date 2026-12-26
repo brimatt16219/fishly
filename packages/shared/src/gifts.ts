@@ -3,7 +3,7 @@ import type { QuestStanding } from './quests.ts';
 
 /**
  * Small things that somebody gives a player once and never again
- * (`packages/content/src/onceGifts.ts`). The room decides by this, and the page
+ * (`packages/content/src/topics.ts`). The room decides by this, and the page
  * asks the same to know whether to put it on a button.
  */
 

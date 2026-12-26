@@ -79,6 +79,7 @@ import { checkFar } from './validateFar.ts';
 import { checkDaily, checkFestivals } from './validateFestivals.ts';
 import { checkFurniture } from './validateFurniture.ts';
 import { checkGear, checkGives } from './validateGear.ts';
+import { checkGliders } from './validateGliders.ts';
 import { checkGodsdeep } from './validateGodsdeep.ts';
 import { checkGuilds, guildThings } from './validateGuilds.ts';
 import { checkHalfPint } from './validateHalfPint.ts';
@@ -156,6 +157,7 @@ export function validate(content: Content): string[] {
   checkFar(content, problems);
   checkPassers(content, problems);
   checkComforts(content, problems);
+  checkGliders(content, problems);
   checkFestivals(content, problems);
   checkDaily(content, problems);
   checkDrinks(content, problems);
@@ -619,6 +621,11 @@ function checkEarn(entry: Entry, earn: Earn, content: Content): void {
       entry.whole('earn.count', earn.count, 1, content.homes.houses.length);
       break;
     case 'lamps':
+      break;
+    case 'glides':
+      entry.whole('earn.courses', earn.courses, 1, content.glides.courses.length);
+      break;
+    case 'together':
       break;
     case 'pod':
       entry.whole('earn.minutes', earn.minutes, 1, 200);
@@ -1521,7 +1528,7 @@ function checkWeather({ weather, weatherOdds, rules }: Content, problems: string
 export const LONGEST_STYLE_NAME = 12;
 
 /** Parts of a look that every character has. */
-const NEVER_NONE = ['build', 'face', 'topStyle', 'bottomStyle', 'shoeStyle'];
+const NEVER_NONE = ['build', 'face', 'topStyle', 'bottomStyle', 'shoeStyle', 'glider'];
 
 function checkLooks(content: Content, problems: string[]): void {
   const { looks, areas } = content;

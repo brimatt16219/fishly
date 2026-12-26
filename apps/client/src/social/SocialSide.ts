@@ -119,12 +119,26 @@ export class SocialSide {
         world.changed();
       },
     });
-    this.emotes = new EmoteTray(
-      SOCIAL.emotes.filter(({ apart }) => !apart),
-      (id) => world.act({ type: 'emote', id }),
-      world.isFree,
-      world.hasEarned,
-    );
+    /** The heaviest fish in the bag is the one to hold up. */
+    const heaviest = () =>
+      world
+        .bag()
+        ?.fish.reduce<BagView['fish'][number] | undefined>(
+          (best, one) => (best && best.grams >= one.grams ? best : one),
+          undefined,
+        );
+    this.emotes = new EmoteTray({
+      emotes: SOCIAL.emotes.filter(({ apart }) => !apart),
+      fishPoses: SOCIAL.fishPoses,
+      play: (id) => world.act({ type: 'emote', id }),
+      holdUp: (pose) => {
+        const fish = heaviest();
+        if (fish) world.act({ type: 'show', itemId: fish.id, pose });
+      },
+      mayOpen: world.isFree,
+      has: world.hasEarned,
+      heaviest: () => heaviest()?.grams,
+    });
   }
 
   /** Whether a panel of these is open, which holds the player still. */

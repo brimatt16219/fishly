@@ -652,6 +652,30 @@ def barrel_raft(m, v):
     m.cylinder(0.14, 0.08, 7).at(-0.85, deck, 0.95).paint("rope")
 
 
+@model("boat-bench-raft", "fleet", sits="water")
+def bench_raft(m, v):
+    """Two benches that face each other over a deck on four corks (task 5.59)."""
+    deck = 0.42
+    for x in (-0.95, 0.95):
+        for z in (-1.15, 1.15):
+            m.cylinder(0.42, 0.42, 10).at(x, -0.12, z).paint("canvas")
+            m.cylinder(0.43, 0.1, 10).at(x, 0.02, z).paint("paintRed")
+    for i, paint in enumerate(("plank", "woodPale", "plankDark", "plank", "woodPale", "plankDark")):
+        m.box(0.44, 0.1, 3.4 + m.between(-0.12, 0.12)).at(-1.15 + i * 0.46, deck - 0.1, 0).paint(paint)
+    for side in (-1, 1):
+        x = side * 1.22
+        m.box(0.34, 0.08, 1.9).at(x, deck + 0.42, 0.45).paint("paintBlue" if side < 0 else "paintRed")
+        m.box(0.07, 0.42, 1.9).at(x + side * 0.17, deck + 0.52, 0.45).paint("paintWhite")
+        for z in (-0.35, 1.25):
+            m.box(0.3, 0.42, 0.1).at(x, deck, z).paint("post")
+    # A steering oar, and a string of small lamps from a pole at the bow.
+    m.cylinder(0.05, 2.5, 6).at(0, deck, 1.6).paint("post")
+    m.box(0.07, 0.07, 1.5).tilt(x=20).at(0.35, deck + 0.42, -1.9).paint("post")
+    for z, y in ((1.35, 2.2), (0.9, 1.95), (0.45, 1.8)):
+        m.ball(0.1, 1).at(0, deck + y, z).paint("lantern").use("flame")
+    m.light(0, deck + 2.0, 0.9)
+
+
 TUB = (
     (-1.35, 0.42, -0.08, 0.34),
     (-0.95, 0.7, -0.2, 0.3),

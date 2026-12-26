@@ -23,6 +23,7 @@ import {
 import { type BookRecord, masteryTier } from './book.ts';
 import type { CrewRanks } from './crews.ts';
 import { isWatch } from './night.ts';
+import { didTogether } from './together.ts';
 import { HEARSAY_PAGE, type UnlandedDeeds } from './unlanded.ts';
 
 /**
@@ -120,6 +121,10 @@ export interface Deeds {
   unlanded?: UnlandedDeeds;
   /** Whole minutes on a boat beside the travelling whales. */
   pod?: number;
+  /** How many of the ways down by glider they have been. */
+  glides?: number;
+  /** What they have done with somebody else (`together.ts`). */
+  together?: readonly string[];
   /** How many Firsts they have (`firsts.ts`). */
   firsts?: number;
   /** To how many of the old houses of Mistmere Fen they have seen somebody home. */
@@ -244,6 +249,10 @@ export function earnProgress(
       return out(deeds.homes ?? 0, earn.count);
     case 'evenings':
       return out(deeds.evenings ?? 0, earn.count);
+    case 'glides':
+      return out(deeds.glides ?? 0, earn.courses);
+    case 'together':
+      return didTogether(deeds.together ?? [], earn.did);
     case 'pod':
       return out(deeds.pod ?? 0, earn.minutes);
     case 'firsts':

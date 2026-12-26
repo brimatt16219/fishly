@@ -1,5 +1,5 @@
 import { AQUARIUM, SEA_MAP, SOCIAL } from '@fishly/content';
-import { hallSeats, type SeatSpot, seatsOf } from '@fishly/shared';
+import { glideIn, hallSeats, type SeatSpot, seatsOf } from '@fishly/shared';
 import type { Character } from '../character/Character';
 
 /** Every seat there is, by its id: benches and dock edges out of doors, and those of a hall. */
@@ -45,8 +45,11 @@ export class Actor {
   take(pose: string, poses: number): string | undefined {
     const first = this.poses === undefined;
     if (!first && pose === this.pose && poses === this.poses) return undefined;
+    // Whoever hangs from a glider does so until they are down, and `Ride` sees to it.
+    const wasGliding = glideIn(this.pose) !== undefined;
     this.pose = pose;
     this.poses = poses;
+    if (glideIn(pose) !== undefined || (wasGliding && pose === '')) return undefined;
     const seat = seatIn(pose);
     if (!seat && pose.startsWith(`${SIT}:`)) waiting.add(this);
     else waiting.delete(this);

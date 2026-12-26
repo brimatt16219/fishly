@@ -88,6 +88,8 @@ import {
   GROTTO_AT,
   type GuideEvent,
   type GuideMessage,
+  glideFrom,
+  glidesOf,
   grottoWalkMap,
   guestsIn,
   guideAfter,
@@ -195,6 +197,7 @@ import {
   timeOfDay,
   titleEarned,
   toBoat,
+  togetherOf,
   turnWeather,
   unearnedParts,
   variantOf,
@@ -289,6 +292,7 @@ import { Findings } from './Findings.ts';
 import { Finds, hourNow, type Taken } from './Finds.ts';
 import { FIRSTS_MS, Firsts } from './Firsts.ts';
 import { type Afloat, Fleet } from './Fleet.ts';
+import { Glides } from './Glides.ts';
 import { Guilds, type Scoring } from './Guilds.ts';
 import { HalfPint } from './HalfPint.ts';
 import { Hall } from './Hall.ts';
@@ -354,6 +358,7 @@ import { Storm } from './Storm.ts';
 import { Swallow } from './Swallow.ts';
 import { Tackle } from './Tackle.ts';
 import { Temple } from './Temple.ts';
+import { Together } from './Together.ts';
 import { Trades } from './Trades.ts';
 import { type SavedTrap, Traps } from './Traps.ts';
 import { Undersold } from './Undersold.ts';
@@ -379,6 +384,17 @@ const PUT_BACK_SLACK = 4;
 const CLOCK_WRITE_MS = 1000;
 /** How often the Dawdler and Raftmarket go on, and how often the pages are told where they have got to. */
 const CARRIERS_TICK_MS = 200;
+/** Those in the air are shown on their way so often, and what is done together is looked at once a second. */
+const GLIDES_TICK_MS = 100;
+const TOGETHER_MS = 1000;
+/** All that somebody in the air may still say to the room. */
+const FROM_THE_AIR: ReadonlySet<string | number> = new Set([
+  ROOM.chat,
+  ROOM.people,
+  ROOM.word,
+  ROOM.note,
+  ROOM.clock,
+]);
 const CARRIERS_TOLD_MS = 4000;
 /** How often the shadows of Skyglass Flats look about them, in milliseconds. */
 const SHADOW_TICK_MS = 200;
@@ -1192,6 +1208,23 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     changed: () => this.tellCarriers(),
   });
 
+  /** Who hangs from a glider, and what two or more do together on the beach. */
+  private readonly glides = new Glides(this.around, islandSettings.content.glides, {
+    now: () => performance.now(),
+    isUp: (area) => this.bosses.isUp(area),
+    landed: (seat) => {
+      this.showPlace(seat);
+      this.tellPlace(seat);
+    },
+    kept: (seat, record) => this.roundDone(seat, undefined, record),
+  });
+  private readonly together = new Together(this.around, islandSettings.content.together, {
+    now: seconds,
+    hour: () => this.state.hour,
+    draw: Math.random,
+    kept: (seat, record) => this.roundDone(seat, undefined, record),
+  });
+
   /** The Half-Pint: who sits in one, which layer she is in, and what they found there. */
   private readonly halfPint = new HalfPint(this.around, islandSettings.content.halfPint, {
     now: seconds,
@@ -1307,6 +1340,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         this.budgets.set(client, budget);
         if (!budget.take(now)) return undefined;
       }
+      // In the air there is nothing to do but hold on, and talk.
+      if (!FROM_THE_AIR.has(channel) && this.glides.isGliding(client.sessionId)) return undefined;
       return run(client, ...(said as never[]));
     };
     return super.onMessage(channel, ...([...rest.slice(0, -1), hear] as [never, never]));
@@ -1414,9 +1449,22 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     };
     this.clock.setInterval(statues, STATUES_MS);
     statues();
-    this.onMessage(ROOM.fishing, (client, message: unknown) =>
-      this.seats.get(client.sessionId)?.host.receive(message),
-    );
+    this.onMessage(ROOM.fishing, (client, message: unknown) => {
+      const seat = this.seats.get(client.sessionId);
+      seat?.host.receive(message);
+      if (seat?.host.busy) this.acts.casts(seat);
+    });
+    this.onMessage(ROOM.glide, (client, message: unknown) => {
+      const seat = this.seats.get(client.sessionId);
+      if (seat) this.glides.receive(seat, message);
+    });
+    this.onMessage(ROOM.together, (client, message: unknown) => {
+      const seat = this.seats.get(client.sessionId);
+      if (seat) this.together.receive(seat, message);
+    });
+    this.clock.setInterval(() => this.glides.tick(), GLIDES_TICK_MS);
+    this.clock.setInterval(() => this.together.watchBall(), GLIDES_TICK_MS);
+    this.clock.setInterval(() => this.together.tick(TOGETHER_MS / 1000), TOGETHER_MS);
     this.onMessage(ROOM.move, (client, message: unknown) => this.move(client, message));
     this.onMessage(ROOM.boat, (client, message: unknown) => this.boatRequest(client, message));
     this.onMessage(ROOM.look, (client, message: unknown) => this.setLook(client, message));
@@ -1786,6 +1834,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       homes: saved?.quests.find(({ quest }) => quest === HOMES_RECORD)?.found.length ?? 0,
       evenings: eveningsOf(saved?.quests),
       pod: podMinutes(saved?.quests),
+      glides: glidesOf(content.glides, saved?.quests).length,
+      together: togetherOf(saved?.quests).done,
       lost: quests.gotAwayCount,
       firsts: readFirsts(saved?.quests.find(({ quest }) => quest === FIRSTS_RECORD)).size,
       dreams: saved?.quests.find(({ quest }) => quest === DREAMS_RECORD)?.found.length ?? 0,
@@ -2129,6 +2179,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.bill.arrived(seat, saved?.quests);
     this.daylight.arrived(seat, saved?.quests);
     this.pod.arrived(seat, saved?.quests);
+    this.glides.arrived(seat, saved?.quests);
+    this.together.arrived(seat, saved?.quests);
     this.halfPint.arrived(seat, saved?.quests);
     this.caves.arrived(seat, saved?.quests);
     this.pets.arrived(seat, saved?.pets);
@@ -2650,6 +2702,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
    */
   override async onDrop(client: Client): Promise<void> {
     const seat = this.seats.get(client.sessionId);
+    if (seat) this.glides.dropped(seat);
     if (seat) this.returning.dropped(seat);
     seat?.host.drop();
     this.bosses.dropped(client.sessionId);
@@ -2732,6 +2785,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.bill.greet(seat);
     this.daylight.greet(seat);
     this.pod.greet(seat);
+    this.glides.greet(seat);
+    this.together.greet(seat);
     this.halfPint.greet(seat);
     this.jar.greet(seat);
     this.caves.greet(seat);
@@ -2823,6 +2878,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.jugs.left(seat);
       this.daylight.left(seat);
       this.pod.left(seat);
+      this.glides.left(seat);
+      this.together.left(seat);
       this.halfPint.left(seat);
     }
     const page = this.pages.get(client.sessionId);
@@ -3430,6 +3487,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private showPlace(seat: Seat): void {
     const player = this.state.players.get(seat.id);
     if (!player) return;
+    // Put down anywhere, nobody is in the air.
+    this.glides.stop(seat);
     const { aboard } = seat;
     if (aboard) {
       const there = this.fleet.toIsland(aboard.ownerId, aboard.on);
@@ -5190,9 +5249,13 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         answer({ ok: false, problem: 'body' });
         return;
       }
-      if (
-        wardrobeDistance(looks, 'lanternquay', seat.placed.x, seat.placed.z) > looks.wardrobeReach
-      ) {
+      const { x, z } = seat.placed;
+      // Another glider is taken where one sets off.
+      const isGlider =
+        JSON.stringify({ ...current, glider: look.glider }) === JSON.stringify(look) &&
+        !seat.inside &&
+        glideFrom(islandSettings.content.glides, x, z, 1) !== undefined;
+      if (!isGlider && wardrobeDistance(looks, 'lanternquay', x, z) > looks.wardrobeReach) {
         answer({ ok: false, problem: 'away' });
         return;
       }
@@ -5234,6 +5297,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       dreams: this.dreams.count(seat),
       evenings: this.daylight.count(seat),
       pod: this.pod.minutes(seat),
+      glides: this.glides.count(seat),
+      together: this.together.done(seat),
       unlanded: this.unlanded.deeds(seat),
       firsts: this.firsts.count(seat),
       quickLamps: this.lampRound.isQuick(seat),
@@ -6478,6 +6543,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private stands(seat: Seat, spot: { x: number; z: number }, reach: number): boolean {
     // In the Bellows there are people and things to stand by, as out of doors.
     if (seat.aboard || (seat.inside && seat.inside !== 'bellows')) return false;
+    if (this.glides.isGliding(seat.id)) return false;
     return Math.hypot(spot.x - seat.placed.x, spot.z - seat.placed.z) <= reach;
   }
 
@@ -6738,7 +6804,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private questsAt(seat: Seat): void {
     seat.stillSince ??= performance.now();
     // What a visit pays waits until a trade is over: it is asked again a second later.
-    if (seat.inside || this.trades.isTrading(seat)) return;
+    if (seat.inside || this.trades.isTrading(seat) || this.glides.isGliding(seat.id)) return;
     const { x, z } = seat.placed;
     const { hour, weather } = this.state;
     // From a boat only what is out on the water counts.
@@ -6775,6 +6841,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const { x, z } = seat.placed;
     const now = { time: timeOfDay(this.state.hour), weather: this.state.weather };
     this.quest(seat, { type: 'did', emote, x, z, ...now });
+    if (emote === 'wave') this.together.waved(seat);
   }
 
   /** A fish got off the line. People have heard about it by the time one asks them. */
@@ -7387,6 +7454,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       unlanded,
       swallow,
       pod,
+      glides,
+      together,
       halfPint,
       pour,
       daylight,
@@ -7501,6 +7570,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (typeof unlanded === 'object' && unlanded !== null) this.unlanded.choose(seat, unlanded);
     this.firsts.choose(seat, firsts);
     if (typeof swallow === 'object' && swallow !== null) this.swallow.choose(seat, swallow);
+    if (seat && typeof glides === 'number') this.glides.choose(seat, glides);
+    if (seat && Array.isArray(together)) this.together.choose(seat, together);
     if (typeof pod === 'object' && pod !== null) {
       this.pod.choose(seat, pod);
       // Their aunt goes by the same time.

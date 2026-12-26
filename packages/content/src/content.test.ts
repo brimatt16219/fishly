@@ -195,7 +195,7 @@ describe('boats', () => {
     const sizes = ['working', 'fast', 'deck', 'odd', 'joke'].map(
       (fleet) => rest.filter((entry) => entry.fleet === fleet).length,
     );
-    expect(sizes).toEqual([5, 3, 7, 17, 4]);
+    expect(sizes).toEqual([5, 3, 7, 18, 4]);
     for (const entry of CONTENT.boats) expect(entry.soldIn === null).toBe(entry.fleet === 'odd');
   });
 

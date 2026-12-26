@@ -57,7 +57,7 @@ export class Acts {
     const player = this.room.player(seat.id);
     if (!request || !player) return;
     if (request.type === 'stop') player.pose = '';
-    else if (request.type === 'show') this.show(seat, request.itemId);
+    else if (request.type === 'show') this.show(seat, request.itemId, request.pose);
     else if (request.type === 'nudge') this.hands.nudge(seat);
     else if (request.id === 'sit') this.sit(seat);
     else this.emote(seat, request.id);
@@ -68,6 +68,14 @@ export class Acts {
     if (metres > STIRS) seat.stillSince = performance.now();
     const player = this.room.player(seat.id);
     if (player?.pose && metres > STIRS) player.pose = '';
+  }
+
+  /** They cast: nobody fishes lying down. On a seat one may. */
+  casts(seat: Seat): void {
+    const player = this.room.player(seat.id);
+    if (!player?.pose) return;
+    const { emotes } = this.room.content.social;
+    if (emotes.some(({ id, rests }) => rests && id === player.pose)) player.pose = '';
   }
 
   private emote(seat: Seat, id: string): void {
@@ -114,13 +122,15 @@ export class Acts {
     );
   }
 
-  private show(seat: Seat, itemId: string): void {
+  private show(seat: Seat, itemId: string, how?: string): void {
     const fish = seat.bag.fishOf(itemId);
     if (!fish || !seat.host.idle || !this.shows.did(seat.id)) return;
     const player = this.room.player(seat.id);
     // Nobody holds up a fish with the hands that clap. Whoever sits may go on sitting.
     if (player && !player.pose.startsWith('sit')) player.pose = '';
-    const { seconds } = this.room.content.social.friends.show;
+    const { friends, fishPoses } = this.room.content.social;
+    const { seconds } = friends.show;
+    const pose = fishPoses.find(({ id, least = 0 }) => id === how && fish.grams >= least)?.id;
     this.hands.holds(seat.id, fish.fishId, seconds);
     const shown: Shown = {
       playerId: seat.id,
@@ -128,6 +138,7 @@ export class Acts {
       grams: fish.grams,
       size: fish.size,
       ...variantOf(fish),
+      ...(pose && { pose }),
       seconds,
     };
     for (const other of this.room.seats()) {

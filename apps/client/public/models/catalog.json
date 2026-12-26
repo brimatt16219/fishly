@@ -168,7 +168,8 @@
   "inside-half-pint-lower": "inside-half-pint-lower.glb",
   "finds": "finds.glb",
   "bones": "bones.glb",
-  "islet-pod": "islet-pod.glb"
+  "islet-pod": "islet-pod.glb",
+  "gliders": "gliders.glb"
  },
  "models": [
   {
@@ -3700,6 +3701,40 @@
       -1.27,
       1.15,
       1.27
+     ]
+    }
+   ]
+  },
+  {
+   "name": "boat-bench-raft",
+   "group": "fleet",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "boat-bench-raft__0",
+     "triangles": 548,
+     "min": [
+      -1.425,
+      -0.12,
+      -2.605
+     ],
+     "max": [
+      1.425,
+      2.92,
+      1.745
+     ],
+     "lights": [
+      [
+       0.0,
+       2.42,
+       0.9
+      ]
+     ],
+     "feet": [
+      -1.425,
+      -2.605,
+      1.425,
+      1.745
      ]
     }
    ]
@@ -154689,6 +154724,489 @@
       -0.075,
       0.222,
       0.075
+     ]
+    }
+   ]
+  },
+  {
+   "name": "glider-sheet",
+   "group": "gliders",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "glider-sheet__0",
+     "triangles": 204,
+     "min": [
+      -1.75,
+      -0.03,
+      -0.755
+     ],
+     "max": [
+      1.75,
+      0.895,
+      0.79
+     ],
+     "lights": [],
+     "feet": [
+      -1.75,
+      -0.755,
+      1.75,
+      0.79
+     ]
+    }
+   ]
+  },
+  {
+   "name": "glider-washing",
+   "group": "gliders",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "glider-washing__0",
+     "triangles": 252,
+     "min": [
+      -1.85,
+      -0.03,
+      -1.306
+     ],
+     "max": [
+      1.85,
+      0.74,
+      0.65
+     ],
+     "lights": [],
+     "feet": [
+      -1.85,
+      -1.306,
+      1.85,
+      0.65
+     ]
+    }
+   ]
+  },
+  {
+   "name": "glider-kipper",
+   "group": "gliders",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "glider-kipper__0",
+     "triangles": 404,
+     "min": [
+      -1.813,
+      -0.03,
+      -2.077
+     ],
+     "max": [
+      1.813,
+      1.04,
+      1.55
+     ],
+     "lights": [],
+     "feet": [
+      -1.813,
+      -2.077,
+      1.813,
+      1.55
+     ]
+    }
+   ]
+  },
+  {
+   "name": "glider-moth",
+   "group": "gliders",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "glider-moth__0",
+     "triangles": 324,
+     "min": [
+      -1.85,
+      -0.03,
+      -1.15
+     ],
+     "max": [
+      1.85,
+      1.26,
+      1.212
+     ],
+     "lights": [],
+     "feet": [
+      -1.85,
+      -1.15,
+      1.85,
+      1.212
+     ]
+    }
+   ]
+  },
+  {
+   "name": "glider-leaf",
+   "group": "gliders",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "glider-leaf__0",
+     "triangles": 276,
+     "min": [
+      -1.6,
+      -0.03,
+      -2.06
+     ],
+     "max": [
+      1.6,
+      1.002,
+      1.7
+     ],
+     "lights": [],
+     "feet": [
+      -1.6,
+      -2.06,
+      1.6,
+      1.7
+     ]
+    }
+   ]
+  },
+  {
+   "name": "glider-dinghy",
+   "group": "gliders",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "glider-dinghy__0",
+     "triangles": 192,
+     "min": [
+      -2.359,
+      -0.03,
+      -1.2
+     ],
+     "max": [
+      2.359,
+      1.12,
+      1.6
+     ],
+     "lights": [],
+     "feet": [
+      -2.359,
+      -1.2,
+      2.359,
+      1.6
+     ]
+    }
+   ]
+  },
+  {
+   "name": "glider-patchwork",
+   "group": "gliders",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "glider-patchwork__0",
+     "triangles": 312,
+     "min": [
+      -1.7,
+      -0.03,
+      -1.792
+     ],
+     "max": [
+      1.7,
+      0.84,
+      0.83
+     ],
+     "lights": [],
+     "feet": [
+      -1.7,
+      -1.792,
+      1.7,
+      0.83
+     ]
+    }
+   ]
+  },
+  {
+   "name": "glider-pair",
+   "group": "gliders",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "glider-pair__0",
+     "triangles": 308,
+     "min": [
+      -2.038,
+      -0.03,
+      -1.88
+     ],
+     "max": [
+      2.038,
+      1.16,
+      1.018
+     ],
+     "lights": [],
+     "feet": [
+      -2.038,
+      -1.88,
+      2.038,
+      1.018
+     ]
+    }
+   ]
+  },
+  {
+   "name": "glide-board",
+   "group": "gliders",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "glide-board__0",
+     "triangles": 196,
+     "min": [
+      -1.002,
+      0.0,
+      -1.0
+     ],
+     "max": [
+      1.002,
+      1.9,
+      2.0
+     ],
+     "lights": [],
+     "feet": [
+      -1.002,
+      -1.0,
+      1.002,
+      2.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "glide-mat",
+   "group": "gliders",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "glide-mat__0",
+     "triangles": 224,
+     "min": [
+      -1.593,
+      0.0,
+      -1.5
+     ],
+     "max": [
+      1.779,
+      1.6,
+      1.5
+     ],
+     "lights": [],
+     "feet": [
+      -1.593,
+      -1.5,
+      1.779,
+      1.5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "together-board",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "together-board__0",
+     "triangles": 220,
+     "min": [
+      -1.05,
+      0.0,
+      -0.15
+     ],
+     "max": [
+      1.05,
+      1.96,
+      0.15
+     ],
+     "lights": [],
+     "feet": [
+      -0.95,
+      -0.08,
+      0.95,
+      0.115
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rope-end",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "rope-end__0",
+     "triangles": 236,
+     "min": [
+      -0.212,
+      0.0,
+      -0.212
+     ],
+     "max": [
+      0.945,
+      1.22,
+      0.714
+     ],
+     "lights": [],
+     "feet": [
+      -0.212,
+      -0.212,
+      0.945,
+      0.714
+     ]
+    }
+   ]
+  },
+  {
+   "name": "long-rope",
+   "group": "props",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "long-rope__0",
+     "triangles": 168,
+     "min": [
+      -4.004,
+      0.296,
+      -0.035
+     ],
+     "max": [
+      4.004,
+      0.915,
+      0.035
+     ],
+     "lights": [],
+     "feet": [
+      -4.004,
+      -0.035,
+      4.004,
+      0.035
+     ]
+    }
+   ]
+  },
+  {
+   "name": "beach-ball",
+   "group": "props",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "beach-ball__0",
+     "triangles": 180,
+     "min": [
+      -0.418,
+      -0.44,
+      -0.44
+     ],
+     "max": [
+      0.418,
+      0.44,
+      0.44
+     ],
+     "lights": [],
+     "feet": [
+      -0.418,
+      -0.44,
+      0.418,
+      0.44
+     ]
+    }
+   ]
+  },
+  {
+   "name": "sand-tower",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "sand-tower__0",
+     "triangles": 76,
+     "min": [
+      -0.314,
+      0.0,
+      -0.314
+     ],
+     "max": [
+      0.314,
+      0.46,
+      0.314
+     ],
+     "lights": [],
+     "feet": [
+      -0.314,
+      -0.314,
+      0.314,
+      0.314
+     ]
+    },
+    {
+     "node": "sand-tower__1",
+     "triangles": 104,
+     "min": [
+      -0.314,
+      0.0,
+      -0.314
+     ],
+     "max": [
+      0.314,
+      0.82,
+      0.314
+     ],
+     "lights": [],
+     "feet": [
+      -0.314,
+      -0.314,
+      0.314,
+      0.314
+     ]
+    },
+    {
+     "node": "sand-tower__2",
+     "triangles": 132,
+     "min": [
+      -0.314,
+      0.0,
+      -0.314
+     ],
+     "max": [
+      0.314,
+      1.18,
+      0.314
+     ],
+     "lights": [],
+     "feet": [
+      -0.314,
+      -0.314,
+      0.314,
+      0.314
+     ]
+    },
+    {
+     "node": "sand-tower__3",
+     "triangles": 184,
+     "min": [
+      -0.314,
+      0.0,
+      -0.314
+     ],
+     "max": [
+      0.314,
+      1.94,
+      0.314
+     ],
+     "lights": [],
+     "feet": [
+      -0.314,
+      -0.314,
+      0.314,
+      0.314
      ]
     }
    ]

@@ -2,19 +2,25 @@ import type { Entry } from './entry.ts';
 import type { Content } from './types.ts';
 
 /** The longest name of an emote that fits under its picture in the tray. */
-const LONGEST_EMOTE = 8;
+const LONGEST_EMOTE = 10;
 /** Nearer than this, two people on two seats would sit in each other. */
 const SEATS_APART = 0.5;
 
 /** Emotes, seats, friends and trading. */
 export function checkSocial(content: Content, entry: (where: string) => Entry): void {
-  const { emotes, seats, friends, trading } = content.social;
+  const { emotes, fishPoses, seats, friends, trading } = content.social;
 
   const names = entry('emotes');
   const inTray = emotes.filter(({ apart }) => !apart);
-  names.whole('how many the tray holds', inTray.filter(({ earn }) => !earn).length, 1, 9);
-  // Three rows under the nine, for whoever has earned them.
-  names.whole('how many are earned', inTray.filter(({ earn }) => earn).length, 0, 9);
+  names.whole(
+    'how many the tray holds',
+    inTray.filter(({ earn, rests }) => !earn && !rests).length,
+    1,
+    9,
+  );
+  // Two pages of nine, for whoever has earned them.
+  names.whole('how many are earned', inTray.filter(({ earn }) => earn).length, 0, 18);
+  names.whole('how many are rests', inTray.filter(({ rests }) => rests).length, 0, 8);
   const ids = emotes.map(({ id }) => id);
   if (new Set(ids).size < ids.length) names.fail('two have the same id.');
   for (const { id, name, seconds } of emotes) {
@@ -23,6 +29,14 @@ export function checkSocial(content: Content, entry: (where: string) => Entry): 
     one.text('name', name, LONGEST_EMOTE);
     one.range('seconds', seconds, 0, 60);
   }
+
+  for (const { id, name, least = 0 } of fishPoses) {
+    const one = entry(`fish pose ${id}`);
+    one.id('id', id);
+    one.text('name', name, LONGEST_EMOTE);
+    one.range('least', least, 0, 1_000_000);
+  }
+  if (fishPoses[0]?.least !== undefined) names.fail('the first fish pose is for any fish.');
 
   const places = entry('seats');
   places.range('reach', seats.reach, 0.5, 3);

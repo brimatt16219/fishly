@@ -27,6 +27,7 @@ export const CHOIR_ROUND: RingRules = {
     'paddle-steamer': { fair: 275, swift: 238 },
     'old-galleon': { fair: 325, swift: 281 },
     'barrel-raft': { fair: 525, swift: 453 },
+    'bench-raft': { fair: 557, swift: 482 },
     bathtub: { fair: 425, swift: 367 },
     'paper-ship': { fair: 357, swift: 308 },
     'melon-slice': { fair: 255, swift: 221 },

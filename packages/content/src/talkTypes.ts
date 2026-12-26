@@ -123,7 +123,7 @@ export interface Topics {
 }
 
 /**
- * A small thing that somebody gives a player once and never again (`onceGifts.ts`).
+ * A small thing that somebody gives a player once and never again (`topics.ts`).
  * The room decides whether, and keeps that it was given.
  */
 export interface OnceGift {

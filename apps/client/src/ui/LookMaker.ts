@@ -38,6 +38,8 @@ interface Tab {
   parts: readonly LookPart[];
 }
 
+/** A glider is taken at a board, where it is wanted. */
+const TRAILS = LOOK_EFFECT_PARTS.filter((part) => part !== 'glider');
 const TABS: readonly Tab[] = [
   { id: 'body', title: 'Body', parts: ['build', 'skin'] },
   { id: 'face', title: 'Face', parts: ['face', 'eyes'] },
@@ -52,10 +54,10 @@ const TABS: readonly Tab[] = [
   { id: 'costume', title: 'Costume', parts: ['costume', 'costumeColor'] },
   { id: 'lamp', title: 'Lamp', parts: ['lamp', 'lampColor'] },
   { id: 'over', title: 'Overhead', parts: ['over', 'overColor'] },
-  { id: 'trails', title: 'Trails', parts: LOOK_EFFECT_PARTS },
+  { id: 'trails', title: 'Trails', parts: TRAILS },
 ];
 /** What is in crates is tried on here too: every part that may come out of one. */
-const CRATE_TAB: Tab = { id: 'crates', title: 'Crates', parts: LOOK_EFFECT_PARTS };
+const CRATE_TAB: Tab = { id: 'crates', title: 'Crates', parts: TRAILS };
 
 const LABELS: Record<LookPart, string> = {
   build: 'Build',
@@ -95,6 +97,7 @@ const LABELS: Record<LookPart, string> = {
   trail: 'Behind you',
   rodGlow: 'About your rod',
   wake: 'Water behind your boat',
+  glider: 'What you glide with',
 };
 
 /** Someone with nothing earned and nothing owed. */

@@ -47,6 +47,7 @@ export const RING: RingRules = {
     'paddle-steamer': { fair: 263, swift: 227 },
     'old-galleon': { fair: 310, swift: 268 },
     'barrel-raft': { fair: 501, swift: 433 },
+    'bench-raft': { fair: 533, swift: 460 },
     bathtub: { fair: 406, swift: 351 },
     'paper-ship': { fair: 341, swift: 295 },
     'melon-slice': { fair: 244, swift: 211 },
