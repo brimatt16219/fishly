@@ -324,6 +324,8 @@ export const ROOM = {
   late: 'late',
   /** Browser to room: a SwallowRequest, in or beside the Swallow. Room to browser: a SwallowMessage (`swallow.ts`). */
   swallow: 'swallow',
+  /** Browser to room: a PintRequest, in or beside the Half-Pint. Room to browser: a PintMessage (`halfPint.ts`). */
+  halfPint: 'half-pint',
   /** The copper forks round the Stormcrown Isles, and the great jar. */
   jar: 'jar',
   /** Browser to room: a TempleRequest, in one of the rooms of the temple of Swelter. Room to browser: a TempleMessage. */
@@ -399,6 +401,12 @@ export interface ClockChange extends TowChoice, PlaceChoice {
     rested?: true;
     sneeze?: true;
   };
+  /**
+   * The Half-Pint, for this player: has them have `found` just these, and `go` lends her and stands
+   * them at an entry (`yard`, `south-buoy`) or puts them into a layer (`green`, `snow`), `at` a spot
+   * round its middle. `whales`: they come in so many seconds.
+   */
+  halfPint?: { found?: string[]; go?: string; at?: [number, number]; whales?: number };
   /** Has the water of so many jugs come down by every road into the Basin of Swelter, or with 0 fills the jugs again. */
   pour?: number;
   /** Old Daylight: has the ring have been full this evening, gives this player so many evenings in it, or stands them where a beast bows, by its name (`chimney`). */

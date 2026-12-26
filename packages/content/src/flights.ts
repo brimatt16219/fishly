@@ -1,3 +1,4 @@
+import { HALF_PINT_FLIGHTS } from './halfPintFolk.ts';
 import { LATE_FLIGHTS } from './lateFolk.ts';
 import { turned } from './maps/emberjawCaldera.ts';
 import { ROOM_BELOW } from './sea.ts';
@@ -311,6 +312,7 @@ export const FLIGHTS: readonly Flight[] = [
   { place: 'raftmarket', line: 'Here today', seconds: 3.4, stops: [[0, 1, -1.5]] },
 
   ...LATE_FLIGHTS,
+  ...HALF_PINT_FLIGHTS,
   // Rooms: short, as one sees most of them at once.
   { place: 'room-below', line: 'It was here all along', seconds: 3.4, stops: [[0, 0, -1.5]] },
   { place: 'low-hold', line: 'Still afloat, in its way', seconds: 3.4, stops: [[-5.4, 1, -1.5]] },
@@ -328,6 +330,7 @@ export const FLIGHT_ROOMS = [
   'ice-larder',
   'undersold-upper',
   'swallow-porch',
+  'small-change-hall',
 ] as const;
 
 /** The flight over a place, by its id. */

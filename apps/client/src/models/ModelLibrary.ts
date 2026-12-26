@@ -128,6 +128,7 @@ const LATER_PACKS = [
   'kit-',
   'islet-',
   'inside-',
+  'half-pint',
   'aquarium',
   'grotto',
   'ithmere',

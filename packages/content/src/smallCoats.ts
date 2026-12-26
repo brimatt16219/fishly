@@ -299,6 +299,14 @@ export const SMALL_COATS: Readonly<Record<string, Coat>> = {
     sparks: [0xfff8d0, 0xffd850, 0xc83a3a],
     about: { kind: 'orbit', colors: [0xfff8d0, 0xffd850, 0xc89020], shape: 'dot', count: 7 },
   }),
+  'half-pint-yard': local({
+    id: 'riveted',
+    name: 'Riveted',
+    colors: { back: 0x8a5a28, side: 0xc8903c, belly: 0xf0d088, fin: 0xa87030 },
+    wears: [{ thing: 'hung', shape: 'weight', color: 0xf0d088, second: 0x5a3c10 }],
+    sparks: [0xfff4c8, 0xf0d088, 0xa87030],
+    about: { kind: 'motes', colors: [0xffffff, 0xb0e0f0], shape: 'bubble', drift: 'up', count: 8 },
+  }),
   'the-toe': local({
     id: 'socked',
     name: 'Socked',

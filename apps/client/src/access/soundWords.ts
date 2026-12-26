@@ -73,6 +73,8 @@ export const SOUND_WORDS: Readonly<Partial<Record<Effect | 'thunder', string>>> 
   whaleSong: 'She sings, low',
   whaleGulp: 'She swallows',
   whaleSneeze: 'She sneezes',
+  pintKnock: 'A knock on brass',
+  pintCoin: 'A coin is put on another',
   billCall: 'A number is called',
   // Great fish that come by
   huntNews: 'Something great is about',

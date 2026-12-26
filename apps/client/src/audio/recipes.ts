@@ -10,6 +10,7 @@ import { type DaylightEffect, daylightRecipes } from './daylightRecipes';
 import { type EmberEffect, emberRecipes } from './emberRecipes';
 import { type FightEffect, fightRecipes } from './fightRecipes';
 import { type GodsdeepEffect, godsdeepRecipes } from './godsdeepRecipes';
+import { type HalfPintEffect, halfPintRecipes } from './halfPintRecipes';
 import { type HuntSound, huntRecipes } from './huntRecipes';
 import { type InsideEffect, insideRecipes } from './insideRecipes';
 import { type LashEffect, lashRecipes } from './lashRecipes';
@@ -224,6 +225,7 @@ export type Effect =
   | QuarterEffect
   | WanderEffect
   | SwallowEffect
+  | HalfPintEffect
   | RarityEffect
   | CallEffect;
 
@@ -776,6 +778,7 @@ const RECIPES: Record<Effect, Recipe> = {
   ...quarterRecipes(tone, hiss),
   ...wanderRecipes(tone, hiss),
   ...swallowRecipes(tone, hiss),
+  ...halfPintRecipes(tone, hiss),
   ...rarityRecipes(tone, hiss),
   ...callRecipes(tone, hiss),
   ...worksRecipes(tone, hiss),

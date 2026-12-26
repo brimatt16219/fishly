@@ -44,6 +44,7 @@ import type {
 import type { DeepRules, LedgeRules } from './godsdeepTypes.ts';
 import type { GuestRules } from './guests.ts';
 import type { GuildRules } from './guildTypes.ts';
+import type { HalfPintRules } from './halfPintTypes.ts';
 import type { HandRules } from './handActs.ts';
 import type { HazardRules } from './hazardTypes.ts';
 import type { HomeRules } from './homeTypes.ts';
@@ -129,6 +130,7 @@ export const AREA_IDS = [
   'low-harbour',
   'undersold',
   'the-swallow',
+  'half-pint',
   'pot-luck',
   'off-the-top',
   'near-isles',
@@ -1472,6 +1474,8 @@ export interface Content {
   late: LateRules;
   /** The inn in a whale, her road and what is done in her. */
   swallow: SwallowRules;
+  /** The boat that dives, her parts, and the layers of the deep. */
+  halfPint: HalfPintRules;
   /** The great jar of Lee Harbour, and the copper forks. */
   jar: JarRules;
   /** The round of the crown by boat, and the times to beat. */
