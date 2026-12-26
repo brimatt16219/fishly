@@ -61,8 +61,6 @@ const HEARD = 34;
 /** Seconds between two words about how to get on one. */
 const HINTS = 45;
 const FERN_KEEPS = 2.7;
-/** The fire in the camp, which gives colour of its own. */
-const FIRE = { x: 6.8, z: 59.4, keeps: 9.5 };
 
 /** The pools of Old Daylight that this page draws by itself. */
 const poolsOf = (rules: DaylightRules, ...habitats: string[]): Pool[] =>
@@ -213,7 +211,11 @@ export class DaylightShow {
 
   /** How far past the line a spot lies now, in metres, or below 0 within it. */
   past(x: number, z: number): number {
-    return outOfLight(this.rules, x, z) - lightReach(this.rules, this.frame.hour, this.full);
+    const { rules } = this;
+    return Math.min(
+      outOfLight(rules, x, z) - lightReach(rules, this.frame.hour, this.full),
+      ...rules.kept.map((spot) => Math.hypot(x - spot.x, z - spot.z) - spot.keeps),
+    );
   }
 
   update({ delta, seconds, hour, dark, player, aboard, isOut }: DaylightFrame): void {
@@ -248,10 +250,9 @@ export class DaylightShow {
     const own = rules.ferns.slice(0, fernsFor(rules, this.evenings));
     const away = ({ x, z }: { x: number; z: number }): number =>
       Math.hypot(x - player.x, z - player.z);
-    const spots = [
-      { x: rules.light.x + FIRE.x, z: rules.light.z + 4 + FIRE.z, keeps: FIRE.keeps },
-      ...own.map(([x, z]) => ({ x, z, keeps: FERN_KEEPS })),
-    ].sort((a, b) => away(a) - away(b));
+    const spots = [...rules.kept, ...own.map(([x, z]) => ({ x, z, keeps: FERN_KEEPS }))].sort(
+      (a, b) => away(a) - away(b),
+    );
     line.kept.forEach(({ value }, i) => {
       const spot = spots[i];
       if (spot) value.set(spot.x, spot.z, spot.keeps);

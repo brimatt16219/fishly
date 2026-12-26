@@ -252,7 +252,7 @@ export class BeastShow {
     const end = new THREE.Vector3(this.head.x, this.head.y - 0.85, this.head.z - 1.1);
     const bow = new THREE.Vector3(
       this.head.x * 0.3,
-      y0 - sinks + (end.y - y0) * 0.3 + (end.y < y0 ? 1.1 : 0),
+      y0 - sinks + (end.y - y0) * 0.3 + (end.y < y0 ? plan.neck.thick[0] * 0.4 : 0),
       z0 + (end.z - z0) * 0.7,
     );
     const { links, thick } = plan.neck;

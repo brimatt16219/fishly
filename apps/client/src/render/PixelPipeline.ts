@@ -659,7 +659,7 @@ export class PixelPipeline {
       // The sea has a colour of its own out there, and is no part of it.
       const isPast = step(0.18, world.y).mul(step(0.5, share)).mul(float(1).sub(isKept));
       // In two flat steps, and on its edge one bright line.
-      const greys = step(0, past).mul(0.52).add(step(1.5, past).mul(0.4)).mul(isPast);
+      const greys = step(0, past).mul(0.52).add(step(1.5, past).mul(0.32)).mul(isPast);
       const isLine = step(-0.32, past).mul(step(past, 0)).mul(isPast);
       const plain = color.rgb.dot(vec3(0.3, 0.59, 0.11));
       const greyed = mix(color.rgb, vec3(0.8, 0.83, 0.9).mul(plain), greys);

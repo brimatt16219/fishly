@@ -130,6 +130,8 @@ export interface DaylightRules {
   evenings: { ferns: number; title: number; titleId: string };
   /** Ferns at the line that stay green for good for whoever has been there often: the first for `evenings.ferns`, and one more each evening. */
   ferns: readonly Corner[];
+  /** Spots past the line that never lost their colours, and how far round: a fire, and pools that the lake feeds. */
+  kept: readonly { x: number; z: number; keeps: number }[];
   /** Whose fish come up as a black lump: the water of the Pans. */
   tar: string;
 }

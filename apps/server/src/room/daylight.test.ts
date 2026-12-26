@@ -65,7 +65,7 @@ function world(startsAt: number, names: readonly string[] = ['one']) {
   };
   const at = (name: string): number => DAYLIGHT.beasts.findIndex(({ id }) => id === name);
   const moodOf = (index: number) => {
-    const last = players[0]?.told.findLast((one) => one.type === 'now');
+    const last = [...(players[0]?.told ?? [])].reverse().find((one) => one.type === 'now');
     return last?.beasts.find(({ beast }) => beast === index)?.mood;
   };
   const standBy = (player: Player, index: number): void => {
@@ -128,7 +128,7 @@ describe('a great beast in the room', () => {
     one.placed = { x: 0, z: 0 };
     until(() => moodOf(chimney) === 'lifts', 12);
     go(8);
-    const last = one.told.findLast((message) => message.type === 'now');
+    const last = [...one.told].reverse().find((message) => message.type === 'now');
     expect(last?.beasts).toEqual([]);
   });
 
@@ -189,7 +189,9 @@ describe('the ring in the evening', () => {
     until(() => hour() >= hours.rises + 0.05);
     expect(kept).toHaveLength(1);
     expect(kept[0]?.count).toBe(1);
-    expect(one.told.findLast(({ type }) => type === 'evenings')).toMatchObject({ stood: true });
+    expect([...one.told].reverse().find(({ type }) => type === 'evenings')).toMatchObject({
+      stood: true,
+    });
     expect(other.told.some(({ type }) => type === 'evenings')).toBe(false);
     until(() => hour() >= hours.up && hour() < 23);
     expect(daylight.holds(hollows)).toBe(true);

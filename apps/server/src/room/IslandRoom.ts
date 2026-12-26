@@ -6781,12 +6781,6 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       caves,
       coat,
     } = raw as Record<string, unknown>;
-    // Old Daylight: the ring was full, so many evenings, or by the head of a beast by its name.
-    if (daylight !== undefined) {
-      const one = this.seats.get(client.sessionId);
-      const spot = this.daylight.force(one, daylight);
-      if (one && spot) this.putAshore(one, spot);
-    }
     // Turnturtle goes over ('up'), goes back in a few seconds ('back'), or lies as she always did ('lies').
     if (turtle !== undefined) this.caves.turtle.force(turtle);
     // The lantern of Frostspire Reach: full at 1, and lit above that.
@@ -6908,6 +6902,12 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.bringToSea(this.seats.get(client.sessionId), shoal === true, find);
     if (seat && fish !== undefined) this.callFish(seat, fish);
     if (typeof hour === 'number' && Number.isFinite(hour)) this.state.hour = wrapHour(hour);
+    // Old Daylight: the ring was full, so many evenings, or by the head of a beast by its name.
+    if (daylight !== undefined) {
+      const one = this.seats.get(client.sessionId);
+      const spot = this.daylight.force(one, daylight);
+      if (one && spot) this.putAshore(one, spot);
+    }
     if (typeof paused === 'boolean') this.state.paused = paused;
     if (typeof fast === 'boolean') this.state.speed = fast ? FAST_CLOCK : 1;
     const sky = WEATHERS.find((id) => id === weather);

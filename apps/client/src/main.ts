@@ -6898,6 +6898,7 @@ async function start(): Promise<void> {
       skyglass,
       frost,
       swelter,
+      daylight,
       storm,
       city,
       whirls,
@@ -7590,7 +7591,8 @@ async function start(): Promise<void> {
       player.rotation.y = facing;
       const { boat } = boats.of(ownerId) ?? {};
       if (boat) {
-        const deck = boats.deckOver(boat, x, z);
+        // High up on one of the great beasts, the picture goes up with them.
+        const deck = daylight?.under(ownerId) ? player.position.y : boats.deckOver(boat, x, z);
         deckFocus += (deck - deckFocus) * Math.min(1, delta * FOOTING_RATE);
       }
     } else if (hop.going) {

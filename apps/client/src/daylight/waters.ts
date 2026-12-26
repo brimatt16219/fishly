@@ -49,7 +49,13 @@ function lightMaterial(): THREE.MeshBasicNodeMaterial {
   const time = seconds as unknown as FloatNode;
   const from = inward().add(mx_noise_float(vec3(xz.mul(0.34), time.mul(0.09))).mul(0.9));
   // Palest at its bank, and gold in its deep.
-  const ramp: readonly Paint[] = ['sparkWhite', 'lampPaper', 'oddGold', 'choirGoldPale', 'sunGold'];
+  const ramp: readonly Paint[] = [
+    'sparkWhite',
+    'sparkWhite',
+    'lampPaper',
+    'oddGold',
+    'choirGoldPale',
+  ];
   let water: Vec3Node = colour(ramp[0] ?? 'sparkWhite');
   BANDS.forEach((band, i) => {
     water = mix(water, colour(ramp[i + 1] ?? 'sunGold'), step(band, from));
@@ -59,7 +65,7 @@ function lightMaterial(): THREE.MeshBasicNodeMaterial {
     0.3,
     mx_noise_float(vec3(xz.mul(vec2(0.16, 0.24)).add(time.mul(0.05)), time.mul(0.05))),
   );
-  water = mix(water, colour('emberGold'), shapes.mul(0.42).mul(step(BANDS[1], from)));
+  water = mix(water, colour('emberGold'), shapes.mul(0.3).mul(step(BANDS[1], from)));
   const net = step(abs(mx_noise_float(vec3(xz.mul(0.7), time.mul(0.14)))), 0.03);
   const bars = step(fract(xz.y.mul(4).add(xz.x.mul(1.5).floor().mul(0.37))), 0.3).mul(
     step(0.26, mx_noise_float(vec3(xz.mul(vec2(0.5, 1.2)).add(time.mul(0.1)), time.mul(0.08)))),
@@ -74,7 +80,7 @@ function lightMaterial(): THREE.MeshBasicNodeMaterial {
     .add(step(0.42, low).mul(step(float(6).sub(low.mul(3.4)), from)))
     .add(step(0.72, low).mul(step(float(3).sub(low.mul(1.6)), from)))
     .div(3);
-  const sunk = mix(lit, colour('dawnRustDark').mul(0.42), dark.mul(0.92));
+  const sunk = mix(lit, colour('stormSlate').mul(0.5), dark.mul(0.92));
   material.colorNode = sunk;
   glows(material, sunk.mul(float(0.2).add(strength.mul(0.12))));
   return material;
