@@ -32,6 +32,7 @@ const LIMITS = {
   blessed: [1.1, 3],
   xp: [0.5, 2],
   second: [0.01, 0.25],
+  follows: [0.05, 0.25],
   again: [0.01, 0.25],
   knock: [1.1, 4],
   nap: [0.5, 3],
@@ -82,6 +83,10 @@ export function checkGives(
   if (gives.hold) {
     entry.range('gives.hold.chance', gives.hold.chance, 0.05, 0.6);
     entry.range('gives.hold.seconds', gives.hold.seconds, 0.5, 3);
+  }
+  if (gives.ends) {
+    entry.range('gives.ends.within', gives.ends.within, 0.1, 0.3);
+    entry.range('gives.ends.drain', gives.ends.drain, 0.3, 0.9);
   }
   if (gives.coat) {
     const coats = variants.coats.map(({ id }) => id);

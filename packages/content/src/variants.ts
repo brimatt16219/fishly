@@ -1116,6 +1116,24 @@ export const VARIANTS: VariantRules = {
       },
     },
     {
+      // It has been through a cloud and has not come out of all of it: white over a pale sky, with a warm edge.
+      id: 'cloudlit',
+      name: 'Cloudlit',
+      price: 8,
+      look: {
+        colors: { back: 0x9cc8f4, side: 0xffffff, belly: 0xffd4dc, fin: 0xffe49c },
+        blend: 0.88,
+        mark: 0x6c94d0,
+        patches: { colors: [0xffffff, 0xffe8c4], amount: 0.34, where: 'all', glows: true },
+        sparks: [0xffffff, 0xd4ecff, 0xffc8d4],
+        aura: [
+          { kind: 'haze', colors: [0xffffff, 0xd4ecff, 0x8cb4e8] },
+          { kind: 'lights', colors: [0xffffff, 0xffe49c], count: 5 },
+          { kind: 'motes', colors: [0xffffff, 0xd4ecff, 0xffc8d4], shape: 'dot', count: 8 },
+        ],
+      },
+    },
+    {
       // It was left on for them, down there, and they have kept a little of it.
       id: 'nightlit',
       name: 'Nightlit',

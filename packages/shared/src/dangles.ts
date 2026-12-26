@@ -133,6 +133,15 @@ export function fallsInto(
     .map(({ from }) => from);
 }
 
+/** Whether what falls into the pond of an isle has come down through another isle on its way. */
+export const fallsThrough = (
+  rules: DanglesRules,
+  hangs: Hangs,
+  id: DangleId,
+  now: number,
+): boolean =>
+  fallsInto(rules, hangs, id, now).some((over) => fallsInto(rules, hangs, over, now).length > 0);
+
 /**
  * What water a line that is thrown into a pond lies in. What bites there is what lives there
  * and what is falling into it: of every so many fish some come only where two waters meet, and
@@ -149,6 +158,9 @@ export function mixedWater(
   const own = dangleIsle(rules, id)?.pond?.habitat;
   const falling = fallsInto(rules, hangs, id, now);
   if (!own || falling.length === 0) return own;
+  if (chance >= 1 - rules.through.share && fallsThrough(rules, hangs, id, now)) {
+    return rules.through.habitat;
+  }
   if (chance < rules.met.share) return rules.met.habitat;
   const from = [own, ...falling.flatMap((one) => dangleIsle(rules, one)?.pond?.habitat ?? [])];
   return from[Math.min(from.length - 1, Math.floor(which * from.length))];

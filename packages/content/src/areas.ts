@@ -407,6 +407,7 @@ export const AREAS: readonly Area[] = [
       { id: 'askew-pond', name: 'The Leaning Pond' },
       { id: 'sunny-pond', name: 'The Sunny Pond' },
       { id: 'met-waters', name: 'Where Two Waters Meet' },
+      { id: 'long-fall', name: 'Down Through Three' },
       { id: 'loose-cloud', name: 'Straight into the Cloud' },
     ],
   },

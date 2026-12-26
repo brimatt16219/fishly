@@ -220,6 +220,7 @@ export const OWN_MOVES = [
   'wing-dust',
   'new-moon',
   'settling-up',
+  'going-up',
 ] as const;
 export type OwnMoveId = (typeof OWN_MOVES)[number];
 

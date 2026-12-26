@@ -1020,7 +1020,7 @@ export class FishingHost {
       ? (rollSecond(
           content,
           { ...conditionsOf(hooked), comes: [] },
-          helped ? 1 : gear.second,
+          helped ? 1 : gear.second + (clean ? gear.follows : 0),
           seed,
         ) ??
         // Said again: the very same fish, but for what may be special about it.

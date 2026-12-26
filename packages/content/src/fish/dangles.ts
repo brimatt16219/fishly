@@ -1,8 +1,9 @@
 import type { FishLook, FishSpecies } from '../types.ts';
+import { DANGLES_MORE_FISH } from './danglesMore.ts';
 
 /**
- * The first fish of the Dangles (task 5.68.2): the few that its waters need. About a dozen
- * more, the Legendary and the Mythic among them, are task 5.68.3. They look as if wind had
+ * The first fish of the Dangles (task 5.68.2): the few that its waters need. The other twelve,
+ * the Legendary and the Mythic among them, are in `danglesMore.ts`. They look as if wind had
  * made them. What bites in a pond is what lives there and what is falling into it, so a fish
  * is given to the ponds it lives in and the room mixes them (`dangles.ts`).
  *
@@ -204,4 +205,5 @@ export const DANGLES_FISH: readonly FishSpecies[] = [
       pattern: { kind: 'spots', color: 0xa4b0cc, amount: 0.3 },
     },
   },
+  ...DANGLES_MORE_FISH,
 ];

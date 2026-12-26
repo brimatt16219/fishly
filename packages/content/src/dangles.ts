@@ -79,6 +79,7 @@ export const DANGLES: DanglesRules = {
     ...above({ x: fx + (x - fx) * 0.41, z: fz + (z - fz) * 0.41 }),
   })),
   met: { habitat: 'met-waters', share: 0.4 },
+  through: { habitat: 'long-fall', share: 0.5 },
   reach: 2.4,
   swings: 2.4,
   window: 0.34,

@@ -59,6 +59,8 @@ export interface DanglesRules {
   falls: readonly DangleFall[];
   /** The water of a pond with a fall in it: how often a fish is one that comes only where two meet. */
   met: { habitat: string; share: number };
+  /** The same, where that fall is itself fed by one from higher still: one water through three isles. */
+  through: { habitat: string; share: number };
   /** How near the post a hand must be. */
   reach: number;
   /** Seconds of one swing of a line, and how near the end of it a tug has to come. */
