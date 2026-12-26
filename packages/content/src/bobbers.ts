@@ -3,6 +3,7 @@ import { FEN_BOBBERS, FEN_OPEN } from './fenGear.ts';
 import { FESTIVAL_BOBBERS } from './festivalGear.ts';
 import { FROST_BOBBERS } from './frostGear.ts';
 import { BLOWN_BOBBERS } from './glasswrackKiln.ts';
+import { HALF_PINT_LOWER_BOBBERS } from './halfPintLowerFolk.ts';
 import { HUNT_BOBBERS } from './huntGear.ts';
 import { QUAY_BOBBERS } from './insides/quayTale.ts';
 import { ORROWEN_BOBBERS } from './orrowenGear.ts';
@@ -403,4 +404,5 @@ export const BOBBERS: readonly Bobber[] = [
   ...CREW_BOBBERS,
   ...UNDERSOLD_BOBBERS,
   ...FESTIVAL_BOBBERS,
+  ...HALF_PINT_LOWER_BOBBERS,
 ];

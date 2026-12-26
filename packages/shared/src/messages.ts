@@ -406,7 +406,13 @@ export interface ClockChange extends TowChoice, PlaceChoice {
    * them at an entry (`yard`, `south-buoy`) or puts them into a layer (`green`, `snow`), `at` a spot
    * round its middle. `whales`: they come in so many seconds.
    */
-  halfPint?: { found?: string[]; go?: string; at?: [number, number]; whales?: number };
+  halfPint?: {
+    found?: string[];
+    go?: string;
+    at?: [number, number];
+    whales?: number;
+    miles?: number;
+  };
   /** Has the water of so many jugs come down by every road into the Basin of Swelter, or with 0 fills the jugs again. */
   pour?: number;
   /** Old Daylight: has the ring have been full this evening, gives this player so many evenings in it, or stands them where a beast bows, by its name (`chimney`). */

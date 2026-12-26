@@ -2,14 +2,19 @@ import { CONTENT } from '@fishly/content/secret';
 import { describe, expect, it } from 'vitest';
 import {
   fromPintWhale,
+  isPintFlame,
+  isPintLit,
   isPintOpen,
   nearestPintSwim,
   type PintDrift,
+  pintBuoyAt,
   pintFindAt,
+  pintFinds,
   pintFishAt,
   pintFoundOf,
   pintLayer,
   pintLies,
+  pintMileAt,
   pintStep,
   pintWayAt,
   pintWhalesAt,
@@ -21,8 +26,8 @@ import { kindsOf } from './passers.ts';
 import { newQuest } from './quests.ts';
 
 const RULES = CONTENT.halfPint;
-const [GREEN, SNOW] = RULES.layers;
-if (!GREEN || !SNOW) throw new Error('no layers');
+const [GREEN, SNOW, LAMPS, ROAD] = RULES.layers;
+if (!GREEN || !SNOW || !LAMPS || !ROAD) throw new Error('no layers');
 
 describe('the Half-Pint', () => {
   it('gathers way, stops by herself and stays within the layer', () => {
@@ -43,6 +48,9 @@ describe('the Half-Pint', () => {
     expect(isPintOpen(GREEN, [])).toBe(true);
     expect(isPintOpen(SNOW, ['lamp'])).toBe(false);
     expect(isPintOpen(SNOW, ['stove'])).toBe(true);
+    expect(isPintOpen(LAMPS, ['stove'])).toBe(false);
+    expect(isPintOpen(ROAD, ['bell'])).toBe(true);
+    expect(pintWide(RULES, ['third-pane', 'nose'])).toBe(20);
     expect(pintLayer(RULES, 'nowhere')).toBeUndefined();
   });
 
@@ -71,6 +79,11 @@ describe('the Half-Pint', () => {
     for (const layer of RULES.layers) {
       expect(isPintOpen(layer, has), layer.id).toBe(true);
       for (const { id, needs } of layer.finds) if (!needs || has.includes(needs)) has.push(id);
+      for (const { id } of layer.lights?.buoys ?? []) has.push(id);
+      for (const { to } of layer.ways) {
+        const hall = 'room' in to && RULES.halls.find(({ room }) => room === to.room);
+        if (hall && isPintOpen(hall.find, has, has)) has.push(hall.find.id);
+      }
       for (const way of layer.ways) expect(isPintOpen(way, has), way.id).toBe(true);
     }
   });
@@ -121,6 +134,60 @@ describe('what swims under her', () => {
     expect(nearest).toBeLessThan(5);
     const [whale] = pintWhalesAt(SNOW, 30);
     expect(whale && fromPintWhale(whale, whale)).toBe(0);
+  });
+});
+
+describe('five lights and nine milestones', () => {
+  it('has a flame where one comes down, and at whatever burns', () => {
+    const [first] = LAMPS.lights?.buoys ?? [];
+    if (!first) throw new Error('no lights');
+    expect(isPintFlame(LAMPS, new Set(), { x: 0, z: 0 })).toBe(true);
+    expect(isPintFlame(LAMPS, new Set(), first)).toBe(false);
+    expect(isPintFlame(LAMPS, new Set([first.id]), first)).toBe(true);
+    expect(pintBuoyAt(LAMPS, first)?.id).toBe(first.id);
+    expect(isPintLit(LAMPS, new Set(), first)).toBe(false);
+    expect(isPintLit(LAMPS, new Set([first.id]), { x: first.x + 8, z: first.z })).toBe(true);
+    expect(isPintFlame(GREEN, new Set(), { x: 0, z: 0 })).toBe(false);
+  });
+
+  it('is five lights that the bell waits for', () => {
+    const bell = RULES.halls.find(({ find }) => find.id === 'bell')?.find;
+    const five = (LAMPS.lights?.buoys ?? []).map(({ id }) => id);
+    expect(five).toHaveLength(5);
+    expect(bell && isPintOpen(bell, [], five.slice(1))).toBe(false);
+    expect(bell && isPintOpen(bell, [], five)).toBe(true);
+  });
+
+  it('has every milestone within reach of the road, in the order in which one comes to them', () => {
+    const passed: number[] = [];
+    ROAD.chain.forEach(([bx, bz], i) => {
+      const [ax, az] = ROAD.chain[i - 1] ?? [bx, bz];
+      for (let t = 0; t <= 1; t += 0.02) {
+        const at = pintMileAt(ROAD, { x: ax + (bx - ax) * t, z: az + (bz - az) * t });
+        if (at !== undefined && passed.at(-1) !== at) passed.push(at);
+      }
+    });
+    expect(passed).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8]);
+  });
+
+  it('has a jelly go over the chain, and whoever is under it is in it', () => {
+    const { whales } = LAMPS;
+    if (!whales) throw new Error('no jelly');
+    let nearest = 99;
+    for (let now = 0; now < whales.takes; now += 0.5)
+      for (const jelly of pintWhalesAt(LAMPS, now))
+        for (const [x, z] of LAMPS.chain)
+          nearest = Math.min(nearest, fromPintWhale(jelly, { x, z }));
+    expect(nearest).toBe(0);
+    const [jelly] = pintWhalesAt(LAMPS, 45);
+    expect(jelly && fromPintWhale(jelly, { x: jelly.x + 14, z: jelly.z })).toBeCloseTo(2);
+  });
+
+  it('names whatever may be found', () => {
+    const ids = pintFinds(RULES).map(({ id }) => id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const { id } of RULES.pieces) expect(ids).toContain(id);
+    for (const { xp } of pintFinds(RULES)) expect(xp).toBeGreaterThan(0);
   });
 });
 

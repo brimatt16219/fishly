@@ -69,7 +69,8 @@ export function checkInsides(content: Content, problems: string[]): void {
     // Out of the Swallow one sneezes from the parlour at any time, and sails from the porch while she is up.
     if (inside.noWayOut === 'swallow') out.add(content.swallow.rooms.parlour);
     // Out of the hall under the Snow one goes by the boat in its pool, or by one of the yard's.
-    if (inside.noWayOut === 'half-pint') out.add(content.halfPint.hall.room);
+    if (inside.noWayOut === 'half-pint')
+      for (const { room } of content.halfPint.halls) out.add(room);
     for (let grew = true; grew; ) {
       grew = false;
       for (const { a, b, oneWay, opens } of inside.doors) {

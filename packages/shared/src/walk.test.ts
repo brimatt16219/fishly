@@ -32,7 +32,8 @@ function startFor({ x, z }: { x: number; z: number }): { x: number; z: number } 
   const door = doors.find(({ to }) => room !== undefined && to.room === room.room.id);
   if (door) return door.to;
   // Nor is there one to the banker's hall: one climbs out of a pool.
-  if (room?.inside.noWayOut === 'half-pint') return HALF_PINT.hall;
+  const pool = HALF_PINT.halls.find((hall) => hall.room === room?.room.id);
+  if (pool) return pool;
   const place = placeAt(SEA, x, z);
   if (!place) throw new Error(`Nothing is at ${x}, ${z}`);
   if (place === SEA.places[0]) return SPAWN;

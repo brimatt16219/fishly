@@ -153,6 +153,18 @@ export const PLACES = [
     waters: { 'the-snow': { wait: sooner(CONTENT.halfPint.wait, 0.7), walk: 3 } },
   },
   {
+    name: 'The Lamps',
+    area: 'half-pint',
+    levels: [140, 210],
+    waters: { 'the-lamps': { wait: sooner(CONTENT.halfPint.wait, 0.7), walk: 3 } },
+  },
+  {
+    name: 'The Road',
+    area: 'half-pint',
+    levels: [210, 300],
+    waters: { 'the-road': { wait: sooner(CONTENT.halfPint.wait, 0.7), walk: 3 } },
+  },
+  {
     name: 'The Swallow',
     area: 'the-swallow',
     levels: [10, 45],

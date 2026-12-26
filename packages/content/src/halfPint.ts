@@ -1,4 +1,6 @@
+import { FIVE_LIGHTS, LAMPS, ROAD } from './halfPintLower.ts';
 import type { HalfPintRules, PintEntry, PintLayer } from './halfPintTypes.ts';
+import { GREEN_LAKE, LAKE_SHORE, LAST_STOP, STOP_PORCH } from './insides/halfPintLowerInsides.ts';
 import { inRoom } from './insides/index.ts';
 import { SLIP_AT, yardSpot } from './places/halfPintAt.ts';
 
@@ -10,8 +12,8 @@ import { SLIP_AT, yardSpot } from './places/halfPintAt.ts';
  *
  * A layer is an entry of `layers` and nothing else: its look, what grows and
  * stands there, its fish, what is found and the ways out of it. The Lamps and the
- * Road (5.71.3 and 5.71.4) are two more, with a habitat each in `areas.ts`, their
- * fish, and their models in `tools/models/place_half_pint_deep.py`.
+ * Road are in `halfPintLower.ts`. A further one wants a habitat in `areas.ts`, fish,
+ * and models as in `tools/models/place_half_pint_deep.py`.
  *
  * The whales of the Snow are its own. Those of the open sea (5.77) are not built.
  */
@@ -183,8 +185,11 @@ const SNOW: PintLayer = {
     [-54, -14],
     [-60, 22],
     [-36, 46],
+    [-10, 62],
+    [18, 68],
   ],
   things: [
+    ['deep-edge', 20, 72, 10],
     ['deep-bones', 40, 2, 30],
     ['deep-ear-stone', 8, -44, 0],
     ['deep-grate', -36, 41.5, 0],
@@ -252,6 +257,16 @@ const SNOW: PintLayer = {
       to: { room: 'small-change-hall', x: 0, z: 2.4, facing: 180 },
       needs: 'hand',
       without: 'A grate, with gold behind it. She has nothing to lift it with.',
+    },
+    {
+      id: 'into-the-dark',
+      x: 18,
+      z: 68,
+      reach: 5,
+      label: 'On down, into the dark',
+      to: { layer: 'lamps' },
+      needs: 'third-pane',
+      without: 'It is pitch dark past the edge. By so small a pane one would see nothing at all.',
     },
   ],
   whales: {
@@ -338,6 +353,8 @@ export const HALF_PINT: HalfPintRules = {
     { id: 'hand', name: 'The hand', does: 'It lifts, it turns and it knocks.' },
     { id: 'ear', name: 'The ear', does: 'Rings show where something large is.' },
     { id: 'third-pane', name: 'The bigger pane', does: 'You see sixteen metres.', wide: 16 },
+    { id: 'bell', name: 'The bell', does: 'What is shut down there hears it, and opens.' },
+    { id: 'nose', name: 'The glass nose', does: 'You see twenty metres.', wide: 20 },
   ],
   lamp: { radius: 2.2, turns: 0.62, speed: 9 },
   charms: 0.5,
@@ -349,20 +366,59 @@ export const HALF_PINT: HalfPintRules = {
   back: 14,
   hears: 60,
   takes: 3,
-  layers: [GREEN, SNOW],
-  hall: {
-    room: 'small-change-hall',
-    ...inRoom('small-change-hall', 0, 4.6),
-    reach: 2.2,
-    find: {
-      id: 'third-pane',
-      name: 'A bigger pane',
-      ...inRoom('small-change-hall', 5.2, -1.4),
-      model: 'deep-find-pane',
-      says: 'It kept the draught off the gold. He writes it down, twice. You see sixteen metres.',
-      xp: 6000,
+  layers: [GREEN, SNOW, LAMPS, ROAD],
+  halls: [
+    {
+      room: 'small-change-hall',
+      ...inRoom('small-change-hall', 0, 4.6),
+      reach: 2.2,
+      says: 'She waits in the pool. Somebody is counting.',
+      sends: 'Mr Small Change has you sent up. He makes a note of it.',
+      label: 'Take the round window',
+      find: {
+        id: 'third-pane',
+        name: 'A bigger pane',
+        ...inRoom('small-change-hall', 5.2, -1.4),
+        model: 'deep-find-pane',
+        says: 'It kept the draught off the gold. He writes it down, twice. You see sixteen metres.',
+        xp: 6000,
+      },
     },
-  },
+    {
+      room: GREEN_LAKE,
+      ...inRoom(GREEN_LAKE, LAKE_SHORE.x, LAKE_SHORE.z),
+      reach: 2.2,
+      says: 'There is air under the ledge. She waits where the water is.',
+      sends: 'Millicent Snuff has you sent up. She has it all written down.',
+      label: 'Take the bell',
+      find: {
+        id: 'bell',
+        name: 'A bell',
+        ...inRoom(GREEN_LAKE, 8.8, 2.6),
+        model: 'deep-find-bell',
+        says: 'She has rung it every evening, for nobody. Now somebody may answer.',
+        xp: 9000,
+        after: FIVE_LIGHTS,
+        without: 'The keeper shakes her head. Not while one of her five lights is out.',
+      },
+    },
+    {
+      room: LAST_STOP,
+      ...inRoom(LAST_STOP, STOP_PORCH.x, STOP_PORCH.z),
+      reach: 2.2,
+      says: 'It is dry in here, and somebody moves up. She waits by the kerb.',
+      sends: 'Percival Tarry waves you up. He would come along, but it may be today.',
+      label: 'Take the glass nose',
+      find: {
+        id: 'nose',
+        name: 'A glass nose',
+        ...inRoom(LAST_STOP, 6.4, 3.4),
+        model: 'deep-find-nose',
+        says: 'It stood among the lost property, under "N". It fits. You see twenty metres.',
+        xp: 16_000,
+      },
+    },
+  ],
   keeps: 120,
   helm: 20,
 };

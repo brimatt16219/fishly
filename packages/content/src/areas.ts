@@ -223,6 +223,8 @@ export const AREAS: readonly Area[] = [
     habitats: [
       { id: 'the-green', name: 'The Green' },
       { id: 'the-snow', name: 'The Snow', baseXp: 40 },
+      { id: 'the-lamps', name: 'The Lamps', baseXp: 52 },
+      { id: 'the-road', name: 'The Road', baseXp: 62 },
     ],
   },
   // No place at all, but a page of the book for what comes up only in a trap (`fish/potLuck.ts`).

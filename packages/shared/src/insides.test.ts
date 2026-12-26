@@ -111,11 +111,12 @@ describe('the rooms of every inside', () => {
         x: place.x + Math.sin(angle) * NIGHT.lies.out,
         z: place.z + Math.cos(angle) * NIGHT.lies.out,
       }));
+      const hall = HALF_PINT.halls.find((one) => one.room === room.id);
       const stands = isNight(room.id)
         ? lain
         : // One comes to the banker's hall in the Half-Pint, and climbs out of its pool.
-          room.id === HALF_PINT.hall.room
-          ? [{ room: room.id, x: HALF_PINT.hall.x, z: HALF_PINT.hall.z }]
+          hall
+          ? [{ room: room.id, x: hall.x, z: hall.z }]
           : doors.filter((one) => one.to.room === room.id).map(({ to }) => to);
 
       it('has somewhere to stand by each of its doors, and a way from any to any other', () => {
@@ -266,7 +267,7 @@ describe('doors', () => {
     expect(wayThrough(doors, studio, 'scullery', nothing)?.door.id).toBe('studio-door');
     for (const { room, inside } of INSIDE_ROOMS) {
       const out = outOf(doors, room.id);
-      if (room.id === HALF_PINT.hall.room) {
+      if (HALF_PINT.halls.some((hall) => hall.room === room.id)) {
         // The way out is the boat one came in.
         expect(out, room.id).toBeUndefined();
         continue;
