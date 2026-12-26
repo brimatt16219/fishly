@@ -160,5 +160,4 @@ export function offersOf(bag: BagView, rates: Readonly<Record<string, number>>):
 }
 
 /** Whose stall it is. Somebody who has no name to show is called "another angler" by the room. */
-export const stallOf = (name: string): string =>
-  `${capital(name)}'s stall`;
+export const stallOf = (name: string): string => `${capital(name)}'s stall`;
