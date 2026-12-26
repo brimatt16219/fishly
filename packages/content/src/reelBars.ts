@@ -1498,6 +1498,28 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
       ),
     ],
   },
+  // A dark stem, all buds, and the four flowers that would do
+  'cutting-rod': {
+    rim: 'L',
+    track: 'K',
+    rest: 'S',
+    fill: 'o',
+    grain: 'b',
+    weave: WEAVE.scales,
+    mark: 'y',
+    fish: FISH.round,
+    cap: art(
+      '..rr../.rppr./.rppr./..rL../...L../..LL../.vL.../.vvL../..LL../...Lo./..Loo./..LL../.pL.../.ppL../..LL../...L../..LL..',
+    ),
+    crest: [
+      art(
+        '..r...v..p...o./.ryr.vyvpyp.oyo/..r...v..p...o./..L...L..L...L./..LL..L..L..LL./...LL.L.LL.LL../....LLLLLLLL.../......LLLL.....',
+      ),
+      art(
+        '..r...v..p...o./.rhr.vhvphp.oho/..r...v..p...o./..L...L..L...L./..LL..L..L..LL./...LL.L.LL.LL../....LLLLLLLL.../......LLLL.....',
+      ),
+    ],
+  },
   'rainstick-rod': {
     rim: 'T',
     track: 'X',

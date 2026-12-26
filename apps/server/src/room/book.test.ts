@@ -82,6 +82,7 @@ describe('the book in the room', () => {
       {
         fishId: 'lantern-bream',
         catches: 1,
+        firstAt: expect.any(Number),
         heaviestGrams: 900,
         giant: true,
         shiny: false,

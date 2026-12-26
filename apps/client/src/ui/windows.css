@@ -684,6 +684,20 @@
 .screen .label {
   color: #b9c8d4;
 }
+/* One of the Firsts: its name, what there was to it, and its day. */
+.screen .first {
+  padding: 5px 8px 5px 0;
+}
+.screen .first p {
+  margin: 0;
+  overflow-wrap: break-word;
+}
+.screen .first p + p {
+  color: #b9c8d4;
+}
+.screen .first.hint p {
+  color: #8fa3b3;
+}
 /* For whoever has the page read out to them. */
 .unseen {
   position: absolute;

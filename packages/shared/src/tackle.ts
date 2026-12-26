@@ -6,6 +6,7 @@ import {
   RARITY_IDS,
   type RarityId,
   type Rod,
+  type RodHead,
   type RodJob,
   type RodJobs,
   type TimeOfDay,
@@ -46,6 +47,10 @@ export interface Tackle {
   marks: (ChartMark | null)[];
   /** The rod whose gift another borrows. */
   lent?: string;
+  /** The flower on the rod that takes one. */
+  head?: string;
+  /** The rod whose reel bar its player has on the reel, whichever they hold. */
+  bar?: string;
 }
 
 /** How far a rod's three jobs have come, and whether it is worn gilded. */
@@ -69,13 +74,15 @@ const isSpot = (value: unknown): value is number =>
 const isPicture = (value: unknown): value is MarkPicture =>
   (MARK_PICTURES as readonly unknown[]).includes(value);
 
-export function writeTackle({ drawers, marks, lent }: Tackle): string[] {
+export function writeTackle({ drawers, marks, lent, head, bar }: Tackle): string[] {
   return [
     ...drawers.flatMap((one, i) =>
       one ? [['drawer', i, one.rod, one.bait ?? '', one.bobber, one.charms.join()].join(':')] : [],
     ),
     ...marks.flatMap((one, i) => (one ? [['mark', i, one.picture, one.x, one.z].join(':')] : [])),
     ...(lent ? [`lent:${lent}`] : []),
+    ...(head ? [`head:${head}`] : []),
+    ...(bar ? [`bar:${bar}`] : []),
   ];
 }
 
@@ -89,7 +96,7 @@ export function readTackle(found: readonly string[]): Tackle {
   };
   for (const line of found) {
     const [kind, first = '', ...rest] = line.split(':');
-    if (kind === 'lent' && first) tackle.lent = first;
+    if ((kind === 'lent' || kind === 'head' || kind === 'bar') && first) tackle[kind] = first;
     if (kind === 'drawer') {
       const [rod, bait, bobber, charms = ''] = rest;
       if (!rod || !bobber) continue;
@@ -183,7 +190,7 @@ export const allDone = (jobs: RodJobs, { counts }: JobsDone = NONE): boolean =>
 
 /** Whether a rod has a gift that another can do in its place. */
 export const isLendable = ({ gives, coat }: Pick<Rod, 'gives' | 'coat'>): boolean =>
-  Boolean(coat || gives) && !gives?.borrows && !gives?.rings;
+  Boolean(coat || gives) && !gives?.borrows && !gives?.rings && !gives?.heads;
 
 /** A rod with the gift of the one it is shown. Its strength and its stats stay its own. */
 export function borrowing(rod: Rod, from: Rod | undefined): Rod {
@@ -194,6 +201,20 @@ export function borrowing(rod: Rod, from: Rod | undefined): Rod {
     ...(from.gives && { gives: from.gives }),
     ...(from.coat && { coat: from.coat }),
   };
+}
+
+// ------------------------------------------------------------------ the rod that takes a flower
+
+/** The flowers that sit on a rod for whoever has landed the fish that comes to each. */
+export const headsFor = (
+  { gives }: Pick<Rod, 'gives'>,
+  caught: (fishId: string) => boolean,
+): readonly RodHead[] => gives?.heads?.filter(({ fish }) => caught(fish)) ?? [];
+
+/** A rod with this flower on it. With none it gives nothing, and any other rod stays as it is. */
+export function headed(rod: Rod, flower: string | undefined): Rod {
+  const head = rod.gives?.heads?.find((one) => one.flower === flower);
+  return head ? { ...rod, gives: head.gives } : rod;
 }
 
 // ------------------------------------------------------------------ the rod with rings
@@ -219,10 +240,14 @@ export type TackleRequest =
   | { type: 'unmark'; mark: number }
   | { type: 'gild'; rod: string; on: boolean }
   /** With no rod it is plain again. */
-  | { type: 'lend'; rod: string | null };
+  | { type: 'lend'; rod: string | null }
+  /** Without a flower it is all buds again. */
+  | { type: 'head'; flower: string | null }
+  /** Without a rod each has its own. */
+  | { type: 'bar'; rod: string | null };
 
-/** Why not. `level`: it is not open yet. `gone`: the rod in the drawer is theirs no more. `jobs`: not all three are done. */
-export type TackleProblem = 'level' | 'busy' | 'trading' | 'gone' | 'jobs' | 'rod';
+/** Why not. `level`: it is not open yet. `gone`: the rod in the drawer is theirs no more. `jobs`: not all three are done. `flower`: its caller has not been landed. */
+export type TackleProblem = 'level' | 'busy' | 'trading' | 'gone' | 'jobs' | 'rod' | 'flower';
 
 export interface TackleView extends Tackle {
   jobs: Readonly<Record<string, JobsDone>>;
@@ -237,7 +262,7 @@ export type TackleMessage =
 
 export function readTackleRequest(value: unknown): TackleRequest | undefined {
   if (typeof value !== 'object' || value === null) return undefined;
-  const { type, drawer, mark, picture, x, z, rod, on } = value as Record<string, unknown>;
+  const { type, drawer, mark, picture, x, z, rod, on, flower } = value as Record<string, unknown>;
   const isPlace = (at: unknown): at is number =>
     typeof at === 'number' && Number.isInteger(at) && at >= 0 && at < 20;
   const isId = (id: unknown): id is string =>
@@ -255,6 +280,9 @@ export function readTackleRequest(value: unknown): TackleRequest | undefined {
       return isPlace(mark) ? { type, mark } : undefined;
     case 'gild':
       return isId(rod) && typeof on === 'boolean' ? { type, rod, on } : undefined;
+    case 'head':
+      return flower === null || isId(flower) ? { type, flower } : undefined;
+    case 'bar':
     case 'lend':
       return rod === null || isId(rod) ? { type, rod } : undefined;
     default:

@@ -7,6 +7,13 @@ export interface Phrase {
   words: string;
 }
 
+/** Which fish that got away bite again by themselves where they were lost, and after how many casts there. */
+export interface ReturningRules {
+  least: RarityId;
+  /** The fewest and the most. */
+  casts: readonly [number, number];
+}
+
 /**
  * The Unlanded (`unlanded.ts`): an order of all who ever lost a great fish, and the pool
  * in which such a fish waits for whoever lost it.
@@ -24,6 +31,8 @@ export interface UnlandedRules {
   /** What each phrase makes the outline larger by, and the most of them. */
   grows: number;
   most: number;
+  /** In open water, without a word said in the chair (task 5.61). */
+  back: ReturningRules;
   phrases: readonly Phrase[];
   /** The chair, and the frames on the long wall for a player's own outlines. */
   chair: { x: number; z: number; reach: number };

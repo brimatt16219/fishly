@@ -229,6 +229,7 @@ describe.each([
         {
           fishId: 'dock-sprat',
           catches: 2,
+          firstAt: expect.any(Number),
           heaviestGrams: 70,
           giant: true,
           tiny: false,
@@ -240,6 +241,7 @@ describe.each([
         {
           fishId: 'pier-darter',
           catches: 1,
+          firstAt: expect.any(Number),
           heaviestGrams: 90,
           giant: false,
           tiny: true,

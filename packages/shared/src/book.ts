@@ -48,6 +48,8 @@ export interface BookRecord {
   coats: string[];
   /** Catches since the last Shiny one, toward the guarantee. */
   sinceShiny: number;
+  /** When the first of them came, in milliseconds since 1970. */
+  firstAt?: number;
 }
 
 /** One species in the book as the browser is sent it. */
@@ -152,6 +154,7 @@ export function addToBook(
         ? 0
         : (record?.sinceShiny ?? 0) + 1
       : (record?.sinceShiny ?? 0),
+    ...(record?.firstAt !== undefined && { firstAt: record.firstAt }),
   };
 }
 

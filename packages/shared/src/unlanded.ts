@@ -183,6 +183,8 @@ export type UnlandedMessage =
   /** All that is kept for the player, and what they have ever done here. Nobody else is ever sent it. */
   | { type: 'lost'; fish: LostView[]; told: number; landed: number }
   | { type: 'told'; fish: string }
+  /** What got away just now may come back by itself to the water it was lost in. */
+  | { type: 'about' }
   | { type: 'refused'; problem: UnlandedProblem };
 
 const ID = /^[0-9a-f-]{36}$/;

@@ -93,6 +93,7 @@ export const ROD_JOBS: Readonly<Record<string, RodJobs>> = {
   'clearpane-rod': [rare(20), coats(22), rare(5, 'epic')],
   'fortieth-step-rod': [giants(4), kilos(2_500), at('frostspire-reach', 35)],
   'sprig-rod': [by(['day'], 45), at('swelter', 35), any(110)],
+  'cutting-rod': [at('ember-isles', 40), by(['dusk'], 20), rare(12)],
   'long-thaw-rod': [at('frostspire-reach', 60), by(['dawn'], 20), clean(45)],
   'hundredheat-rod': [lava(50), row(10), at('emberjaw-caldera', 60)],
   'orrowen-rod': [clean(50), at('frostspire-reach', 45), coats(20)],

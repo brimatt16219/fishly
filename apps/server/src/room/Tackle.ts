@@ -2,6 +2,7 @@ import { ROD_JOBS, TACKLE } from '@fishly/content';
 import {
   allDone,
   type CaughtFish,
+  headsFor,
   isLendable,
   JOBS_RECORD,
   type JobsDone,
@@ -75,6 +76,16 @@ export class Tackle {
   /** The rod whose gift another borrows, by id. */
   lent(id: string): string | undefined {
     return this.of(id).set.lent;
+  }
+
+  /** The flower on the rod that takes one, by id. */
+  head(id: string): string | undefined {
+    return this.of(id).set.head;
+  }
+
+  /** The same as everybody sees it: only while that rod is in hand. */
+  private headShown(seat: Seat): string {
+    return seat.host.rodInHand.gives?.heads ? (this.head(seat.id) ?? '') : '';
   }
 
   isGilded(id: string, rodId: string): boolean {
@@ -195,13 +206,25 @@ export class Tackle {
       }
       case 'lend':
         return this.lend(seat, request.rod);
+      case 'head':
+        return this.plant(seat, request.flower);
+      case 'bar': {
+        const { rod } = request;
+        if (rod !== null && !seat.bag.owns(rod)) return 'rod';
+        if (rod) set.bar = rod;
+        else delete set.bar;
+        this.saveSet(seat);
+        return undefined;
+      }
     }
   }
 
   /** Everybody sees whether the rod in hand is gilded. */
   show(seat: Seat): void {
     const player = this.room.player(seat.id);
-    if (player) player.gilt = this.isGilded(seat.id, seat.host.rodInHand.id);
+    if (!player) return;
+    player.gilt = this.isGilded(seat.id, seat.host.rodInHand.id);
+    player.head = this.headShown(seat);
   }
 
   /** Puts all that a drawer holds to use. What its player has no more of is left out, and they hear of it. */
@@ -240,6 +263,22 @@ export class Tackle {
     else delete set.lent;
     this.saveSet(seat);
     seat.host.showKept();
+    this.needs.sendBook(seat);
+    return undefined;
+  }
+
+  /** Which flower sits on the rod that takes one. */
+  private plant(seat: Seat, flower: string | null): TackleProblem | undefined {
+    if (!seat.host.idle) return 'busy';
+    const rod = this.room.content.rods.find(({ gives }) => gives?.heads);
+    if (!rod || !seat.bag.owns(rod.id)) return 'rod';
+    const open = headsFor(rod, (fishId) => seat.book.has(fishId));
+    if (flower !== null && !open.some((head) => head.flower === flower)) return 'flower';
+    const { set } = this.of(seat.id);
+    if (flower) set.head = flower;
+    else delete set.head;
+    this.saveSet(seat);
+    this.show(seat);
     this.needs.sendBook(seat);
     return undefined;
   }

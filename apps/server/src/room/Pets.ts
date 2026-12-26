@@ -113,6 +113,13 @@ export class Pets {
     this.owned.delete(seat.id);
   }
 
+  /** The kinds that go along, and how many are won in all. */
+  of(seat: Seat): { along: string[]; won: number } {
+    const all = [...(this.owned.get(seat.id)?.pets.values() ?? [])];
+    const won = all.filter((pet) => isWon(this.rules, pet));
+    return { along: won.filter(({ along }) => along).map(({ kind }) => kind), won: won.length };
+  }
+
   /** What the one that goes along gives, for a cast. */
   gives(seatId: string): GearGives | undefined {
     const own = this.owned.get(seatId);

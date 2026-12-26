@@ -197,6 +197,7 @@ export const WAITS_FOR_TRADE: Readonly<Record<keyof typeof ROOM, boolean>> = {
   nudged: false,
   chart: false,
   course: false,
+  firsts: false,
 };
 
 /** Until when one player may not ask another to trade again, by both ids, in whichever room of the game. */

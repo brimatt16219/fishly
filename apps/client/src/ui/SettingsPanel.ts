@@ -210,6 +210,7 @@ export class SettingsPanel extends GameWindow {
       row('Friends may join or find me', JOIN_CHOICES, privacy.joins, (joins) => change({ joins })),
       row('Friends see me online', YES_NO, privacy.online, (online) => change({ online })),
       row('My name on boards', YES_NO, privacy.boards, (boards) => change({ boards })),
+      row('Others see my pennant', YES_NO, privacy.pennants, (pennants) => change({ pennants })),
     ];
   }
 

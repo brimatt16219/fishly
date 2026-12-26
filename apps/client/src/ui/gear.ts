@@ -82,6 +82,10 @@ export function baitWords(bait: Bait): string {
     const coat = VARIANTS.coats.find((entry) => entry.id === bait.coat?.id);
     words.push(`${percent(bait.coat.chance)} chance of ${coat?.name ?? 'a coat'}`);
   }
+  if (bait.only) {
+    const loves = FISH.find(({ id }) => id === bait.only)?.name ?? 'one fish';
+    words.push(`Only the ${loves} wants it: in its own water, at any hour, as often as can be`);
+  }
   if (bait.plain) words.push('Common fish are twice as likely, beside the others');
   words.push(...givesWords(bait.gives));
   if (bait.daft) words.push(DAFT_WORDS[bait.daft]);
@@ -217,6 +221,8 @@ export function earnWords(earn: Earn): string {
       return `Light the nine old lamps of Lanternquay within ${LAMP_ROUND.swift} seconds`;
     case 'evenings':
       return `Stand in the ring of Old Daylight on ${earn.count} evenings`;
+    case 'firsts':
+      return `Have ${earn.count} Firsts at the back of the book`;
     case 'unlanded':
       return earn.did === 'card'
         ? 'Lose a great fish, and pick up the card'

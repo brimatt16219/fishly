@@ -115,6 +115,7 @@ describe('what gear gives, in words', () => {
     chord: { every: 8, coat: 'bellcast' },
     rings: { areas: ['coral-steps'], share: 0.5, each: { lure: 7 }, strength: 1.9 },
     borrows: true,
+    heads: [{ flower: 'wickbell', name: 'Wickbell', fish: 'pip', gives: { nap: 2 } }],
     mastery: 2,
     shoal: 0.4,
     stir: 2,

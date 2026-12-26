@@ -9,6 +9,7 @@ import { DANGLES_HIDDEN, DANGLES_TITLES } from './danglesTale.ts';
 import { DAYLIGHT } from './daylight.ts';
 import { DAYLIGHT_HIDDEN, DAYLIGHT_TITLES } from './daylightTale.ts';
 import { FAR_TOWN_TITLES } from './farTownErrands.ts';
+import { FIRST_TITLES } from './firsts.ts';
 import { FROST_TITLES } from './frostGear.ts';
 import { FROST_HIDDEN, FROST_PLACE_TITLES } from './frostQuests.ts';
 import { GODSDEEP_ERRAND_TITLES } from './godsdeepErrands.ts';
@@ -225,6 +226,7 @@ export const TITLES: readonly Title[] = [
   ...QUAY_TITLES,
   ...UNDERSOLD_TITLES,
   ...UNLANDED_TITLES,
+  ...FIRST_TITLES,
   ...SWALLOW_TITLES,
   ...HALF_PINT_TITLES,
   ...HALF_PINT_LOWER_TITLES,
