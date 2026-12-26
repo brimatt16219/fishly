@@ -152,7 +152,9 @@ export const UNLANDED_QUESTS: readonly Quest[] = [
           emote: 'thisbig',
           ...STONE_AT,
           reach: 2.2,
-          reads: ['The stone looks at your hands. It leans a little farther over, and there are steps.'],
+          reads: [
+            'The stone looks at your hands. It leans a little farther over, and there are steps.',
+          ],
         },
       },
       {
@@ -182,7 +184,8 @@ export const UNLANDED_QUESTS: readonly Quest[] = [
     steps: [
       {
         goal: 'Find the spool of Wilfred Inch in the library',
-        waiting: 'Through the curtain on the right, by the back wall. It will be a rope. It must be a rope.',
+        waiting:
+          'Through the curtain on the right, by the back wall. It will be a rope. It must be a rope.',
         task: {
           by: 'find',
           label: 'Look at the spool',
@@ -213,7 +216,8 @@ export const UNLANDED_QUESTS: readonly Quest[] = [
       },
       {
         goal: 'Bring Wilfred Inch the Small One',
-        waiting: 'In the pale water, at the bottom. It is the one that nobody has mentioned to you.',
+        waiting:
+          'In the pale water, at the bottom. It is the one that nobody has mentioned to you.',
         task: {
           by: 'bring',
           person: 'inch',
@@ -245,7 +249,7 @@ export const UNLANDED_HIDDEN: readonly HiddenPlace[] = [
     id: 'other-order',
     island: 'weighhouse',
     name: 'A letter about cheese',
-    hint: 'In the library of the Unlanded lies a letter, not about fish.',
+    hint: 'In the library of the Unlanded is a letter, not about fish.',
     label: 'Read what lies open',
     ...inRoom('snapped-lines', 0.4, 2.4),
     y: UNLANDED_FLOOR,
@@ -261,7 +265,11 @@ export const UNLANDED_HIDDEN: readonly HiddenPlace[] = [
 
 export const UNLANDED_TITLES: readonly Title[] = [
   { id: 'unlanded', name: 'Unlanded', earn: { by: 'quest', quest: UNLANDED_QUEST } },
-  { id: 'it-was-this-big', name: 'It Was This Big', earn: { by: 'unlanded', did: 'told', count: 5 } },
+  {
+    id: 'it-was-this-big',
+    name: 'It Was This Big',
+    earn: { by: 'unlanded', did: 'told', count: 5 },
+  },
   {
     id: 'got-it-back',
     name: 'Got It Back',

@@ -127,6 +127,20 @@ const SEEDS: Record<string, (me: Person, other: Person, guildId: string) => Prom
     }),
   pets: ({ playerId }) =>
     db.insert(t.pets).values({ playerId, kindId: 'cat', visits: 3, name: 'Biscuit', along: true }),
+  lostFish: ({ playerId }) =>
+    db.insert(t.lostFish).values({
+      id: randomUUID(),
+      playerId,
+      fishId: 'dock-sprat',
+      grams: 90,
+      size: 'normal',
+      rarity: 'rare',
+      splash: 1,
+      how: 'slipped',
+      area: 'lanternquay',
+      habitat: 'harbour',
+      lostAt: NOW,
+    }),
   beds: ({ playerId }) =>
     db.insert(t.beds).values({ playerId, fishId: 'dock-sprat', plantedAt: NOW }),
   rod_enchants: ({ playerId }) =>

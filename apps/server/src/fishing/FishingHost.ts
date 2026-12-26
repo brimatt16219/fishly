@@ -100,6 +100,18 @@ const OVERDUE_SECONDS = 10;
  */
 export const LATE_SECONDS = 2;
 
+/** A fish that this player has lost and told, waiting in the pool of the Unlanded (`room/Unlanded.ts`). */
+export interface ToldFish {
+  id: string;
+  fishId: string;
+  grams: number;
+  size: Catch['size'];
+  /** Where it was lost: its XP is what a fish pays there. */
+  area: AreaId;
+  /** What its player said that it weighed. */
+  said: number;
+}
+
 /** The water where a bobber landed, and the conditions over it. */
 export interface Water {
   area: AreaId;
@@ -124,6 +136,8 @@ export interface Water {
   past?: boolean;
   /** Only one fish is in it: none comes up beside it. */
   lone?: true;
+  /** What bites here for this player, whatever else is in it. It wears nothing and brings nothing. */
+  told?: ToldFish;
   /** A fish that is in plenty there. */
   plenty?: Plenty;
   /** The fallen fruit it lies among, and the luck that golden fruit brings. */
@@ -203,6 +217,8 @@ export type Change =
       owedBy?: string;
       /** It is a great fish, out of this visit. */
       hunt?: Pick<GreatWater, 'id' | 'visit'>;
+      /** It had got away before, and this is the end of it, by its id there. */
+      told?: string;
     }
   | { type: 'rod'; rodId: string };
 
@@ -248,6 +264,8 @@ export interface HostOptions {
   enchants?: (rodId: string) => readonly { gives: GearGives }[];
   /** Fish landed since the last of each part and relic. Without this, none come up. */
   since?: () => ReadonlyMap<string, number>;
+  /** Told of a fish that got away by the player's own doing: in the fight, or nobody struck in time. */
+  lost?: (loss: { fish: Catch; water: Water; how: 'slipped' | 'missed' }) => void;
   /** Told that a bite has taken a piece of this bait. */
   baitTaken?: (baitId: string) => void;
   /** Whether the player holds a line that is not this one: on a great fish that everybody pulls at. */
@@ -554,8 +572,8 @@ export class FishingHost {
     }
     const seed = this.options.seed();
     // A great fish takes any hook, and leaves the bait on it.
-    const { hunt } = water;
-    const worn = hunt ? this.bare() : this.worn();
+    const { hunt, told } = water;
+    const worn = hunt || told ? this.bare() : this.worn();
     const own = this.gearIn(water, worn);
     // What lies in the water comes after all that the gear has of its own.
     const gifted = water.gift
@@ -572,9 +590,15 @@ export class FishingHost {
     const asked = this.options.asked?.() ?? [];
     const conditions = { ...conditionsOf({ water, worn, gear }), asked };
     const other = this.otherWater(gear, water, spot, seed);
-    const rolled =
+    const back = told && this.toldAgain(told);
+    if (back === 'heavy') {
+      send({ type: 'refused', reason: 'What you told is in here, and too heavy for this rod.' });
+      return;
+    }
+    const usually =
       (other && rollCatch(content, { ...conditions, habitat: other }, seed)) ??
       rollCatch(content, conditions, seed);
+    const rolled = usually && back ? { ...usually, ...back } : usually;
     if (!rolled) {
       const reason = hunt?.weak ?? 'Every fish in this water is too heavy for this rod.';
       send({ type: 'refused', reason });
@@ -637,6 +661,38 @@ export class FishingHost {
     return others(spot, water, waters.metres).find(knows);
   }
 
+  /**
+   * A fish that was lost and told, as it was on the first line: its own weight, whatever was
+   * said of it, and the plain XP of where it was lost. So it is never worth more for having
+   * been lost (`packages/content/src/unlanded.ts`).
+   */
+  private toldAgain({ fishId, grams, size, area }: ToldFish): Partial<Catch> | 'heavy' {
+    const { fish, rarities, areas, rules } = this.options.content;
+    const species = fish.find(({ id }) => id === fishId);
+    const xp = rarities.find(({ id }) => id === species?.rarity)?.xp;
+    const baseXp = areas.find(({ id }) => id === area)?.baseXp;
+    // A fish or an area since taken out of the game: whatever else is in there bites.
+    if (!species || xp === undefined || baseXp === undefined) return {};
+    if (species.weight.min > this.rod.stats.strength) return 'heavy';
+    return {
+      fishId,
+      rarity: species.rarity,
+      grams,
+      size,
+      value: saleValue(species.pricePerKg, grams, rules),
+      xp: catchXp(baseXp, xp, false, rules),
+      cleanXp: catchXp(baseXp, xp, true, rules),
+    };
+  }
+
+  /** The fish on the hook got away by the player's own doing. Before the line is in. */
+  private gotAway(how: 'slipped' | 'missed'): void {
+    const { hooked } = this;
+    if (hooked && !this.trying) {
+      this.options.lost?.({ fish: hooked.fish, water: hooked.water, how });
+    }
+  }
+
   /** A tool of development: the next bite is this fish and comes at once. */
   bringNext(fishId: string): void {
     this.next = fishId;
@@ -687,6 +743,7 @@ export class FishingHost {
     this.knocked = false;
     const waits = content.cast.hookSeconds * hooked.gear.hook * (hooked.water.hook ?? 1);
     this.after((waits + content.rules.bite.lateSeconds) * 1000, () => {
+      this.gotAway('missed');
       this.letGo();
       this.reset();
       this.knocked = true;
@@ -966,9 +1023,10 @@ export class FishingHost {
       : undefined;
     if (helped && second) turn();
     // One fish is owed for a win, so a second on the line wears its own.
-    const owed = this.options.owedCoat?.();
+    const owed = water.told ? undefined : this.options.owedCoat?.();
     // Without a fight there is nothing to hold it by: frost takes it now and then by itself.
     const freezes =
+      !water.told &&
       gear.frost !== undefined &&
       (frosted || (quick && stream(seed, 'quick frost')() < gear.frost.quick));
     const iced = freezes ? gear.frost?.coat : undefined;
@@ -978,7 +1036,7 @@ export class FishingHost {
     if (own) this.run = streakAfter(this.run, clean, worn);
     const { area, habitat, time, weather } = water;
     const at = { fishId: fish.fishId, area, level: levelBefore, partTimes: gear.parts };
-    const drops = since ? rollDrops(content, at, since(), seed) : [];
+    const drops = since && !water.told ? rollDrops(content, at, since(), seed) : [];
     const found = drops.flatMap((drop) => (drop.found ? drop.id : []));
     const gold =
       slagOf(content.rules, water.liquid ?? 'water', seed) ||
@@ -999,6 +1057,7 @@ export class FishingHost {
       ...(found.length > 0 && { found }),
       ...(other && { second: other }),
       ...(other && helped && { helper: helped }),
+      ...(water.told && { said: water.told.said }),
     };
     if (own) this.reset();
     const { hunt } = water;
@@ -1008,6 +1067,7 @@ export class FishingHost {
       water: { area, habitat, time, weather, rod: this.rod.id },
       how: { shoal: water.shoal === true, baited: worn.bait !== undefined },
       drops,
+      ...(water.told && { told: water.told.id }),
       ...(owed && { owedBy: owed.boss }),
       ...(hunt && {
         hunt: { id: hunt.id, visit: hunt.visit, ...(hunt.cooled && { cooled: true as const }) },
@@ -1081,24 +1141,28 @@ export class FishingHost {
   ): CaughtFish {
     const { content } = this.options;
     const sinceShiny = this.sinceShiny.get(fish.fishId) ?? 0;
-    const rolled = rollVariant(
-      content,
-      {
-        fishId: fish.fishId,
-        area: water.area,
-        ...(water.place && { place: water.place }),
-        time: water.time,
-        weather: water.weather,
-        season: water.season,
-        clean,
-        sinceShiny,
-        coatBoost: gear.coatBoost,
-        own: gear.coats,
-        shiny: gear.shiny,
-        blessed: gear.blessed,
-      },
-      seed,
-    );
+    // What had got away comes back as plain as it was: a coat would pay for having lost it.
+    const plain = water.told !== undefined;
+    const rolled = plain
+      ? {}
+      : rollVariant(
+          content,
+          {
+            fishId: fish.fishId,
+            area: water.area,
+            ...(water.place && { place: water.place }),
+            time: water.time,
+            weather: water.weather,
+            season: water.season,
+            clean,
+            sinceShiny,
+            coatBoost: gear.coatBoost,
+            own: gear.coats,
+            shiny: gear.shiny,
+            blessed: gear.blessed,
+          },
+          seed,
+        );
     const variant = owedCoat
       ? { ...rolled, coat: owedCoat }
       : iced
@@ -1245,6 +1309,8 @@ export class FishingHost {
   private lose(late = false, spent = 0): void {
     if (this.endTrial(late ? 'late' : 'lost')) return;
     this.forget(spent);
+    // The connection's fault is nobody's loss.
+    if (!late) this.gotAway('slipped');
     this.letGo();
     this.reset();
     this.options.send(

@@ -68,7 +68,5 @@ export const UNLANDED_LOOKS: Readonly<Record<'hat' | 'back', readonly LookStyle[
       earn: { by: 'unlanded', did: 'told', count: 3 },
     },
   ],
-  back: [
-    { id: 'orderrobe', name: 'Order robe', earn: { by: 'quest', quest: UNLANDED_QUEST } },
-  ],
+  back: [{ id: 'orderrobe', name: 'Order robe', earn: { by: 'quest', quest: UNLANDED_QUEST } }],
 };

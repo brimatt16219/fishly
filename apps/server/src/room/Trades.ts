@@ -152,6 +152,7 @@ export const WAITS_FOR_TRADE: Readonly<Record<keyof typeof ROOM, boolean>> = {
   swallow: false,
   // The toll is a fish.
   late: true,
+  unlanded: true,
   // What lies behind a trick of the temple is paid.
   temple: true,
   scales: true,

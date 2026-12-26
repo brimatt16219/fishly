@@ -10,6 +10,7 @@ import {
   type FishVariant,
   type HallStore,
   type HuntRecord,
+  type LostFish,
   type PetKept,
   type PieceView,
   type Planted,
@@ -70,6 +71,7 @@ import {
   huntRecords,
   items,
   ledger,
+  lostFish,
   players,
   quests,
   reports,
@@ -159,6 +161,8 @@ export interface SavedPlayer {
   trapsOut: SavedTrap[];
   /** What grows in their bed at Cinderbloom Beds, if anything. */
   bed: Planted | null;
+  /** What got away from them and is kept (`room/Unlanded.ts`). */
+  lost: LostFish[];
   /** The animals they have met, and won. */
   pets: PetKept[];
 }
@@ -474,6 +478,11 @@ export class PlayerStore {
       .from(bait)
       .where(eq(bait.playerId, playerId));
     const [bed] = await this.db.select().from(beds).where(eq(beds.playerId, playerId));
+    const gone = await this.db
+      .select()
+      .from(lostFish)
+      .where(eq(lostFish.playerId, playerId))
+      .orderBy(asc(lostFish.lostAt), asc(lostFish.id));
     const ownedOf = (kind: string): string[] =>
       owned.filter((item) => item.kind === kind).map((item) => item.contentId);
     const blocked = await this.db
@@ -627,6 +636,17 @@ export class PlayerStore {
       })),
       pets: await loadPets(this.db, playerId),
       bed: bed ? { fishId: bed.fishId, at: bed.plantedAt.getTime() } : null,
+      lost: gone.map(({ playerId: _, lostAt, toldAt, landedAt, ...one }) => ({
+        ...one,
+        size: one.size as LostFish['size'],
+        rarity: one.rarity as LostFish['rarity'],
+        splash: one.splash as LostFish['splash'],
+        how: one.how as LostFish['how'],
+        area: one.area as LostFish['area'],
+        at: lostAt.getTime(),
+        ...(toldAt && { toldAt: toldAt.getTime() }),
+        ...(landedAt && { landedAt: landedAt.getTime() }),
+      })),
       bait: player.baitId,
       bobber: player.bobberId,
       worn: player.charms,
@@ -930,6 +950,38 @@ export class PlayerStore {
   async plant(who: Who, { fishId, at }: Planted): Promise<void> {
     await this.change(who, async (tx, playerId) => {
       await tx.insert(beds).values({ playerId, fishId, plantedAt: new Date(at) });
+    });
+  }
+
+  /** Keeps a fish that got away, in place of others that had to give way to it. */
+  async loseFish(who: Who, fish: LostFish, drops: readonly string[] = []): Promise<void> {
+    await this.change(who, async (tx, playerId) => {
+      if (drops.length > 0) {
+        await tx
+          .delete(lostFish)
+          .where(and(eq(lostFish.playerId, playerId), inArray(lostFish.id, [...drops])));
+      }
+      const { at, toldAt: _told, landedAt: _landed, said, ...rest } = fish;
+      await tx
+        .insert(lostFish)
+        .values({ ...rest, playerId, said: [...said], lostAt: new Date(at) });
+    });
+  }
+
+  /** A lost fish is told, once and never again, which puts it in the pool. The record counts it. */
+  async tellFish(
+    who: Who,
+    { id, said, at }: { id: string; said: readonly string[]; at: number },
+    record: QuestRecord,
+  ): Promise<void> {
+    await this.change(who, async (tx, playerId) => {
+      const told = await tx
+        .update(lostFish)
+        .set({ said: [...said], toldAt: new Date(at) })
+        .where(and(eq(lostFish.id, id), eq(lostFish.playerId, playerId), isNull(lostFish.toldAt)))
+        .returning({ id: lostFish.id });
+      if (told.length !== 1) throw new Error(`Player ${playerId} has no lost fish ${id} to tell`);
+      await keepRecord(tx, playerId, record);
     });
   }
 
@@ -1314,6 +1366,7 @@ export class PlayerStore {
       gold = 0,
       hunt,
       rodId,
+      told,
     }: {
       drops?: readonly DropRoll[];
       second?: Landed | undefined;
@@ -1328,6 +1381,8 @@ export class PlayerStore {
       hunt?: HuntMet | undefined;
       /** The rod they came in on, for its count. */
       rodId?: string | undefined;
+      /** It had got away before and was told, and this is the end of it. */
+      told?: ToldLanded | undefined;
     } = {},
   ): Promise<T | undefined> {
     return this.change(who, async (tx, playerId) => {
@@ -1346,6 +1401,7 @@ export class PlayerStore {
         if (over.length !== 1) throw new Error(`Player ${playerId} has no such flower`);
       }
       if (hunt) await metHunt(tx, playerId, hunt);
+      if (told) await landTold(tx, playerId, told);
       const all = [{ fish, itemId }, ...(second ? [second] : [])];
       for (const one of all) await landFish(tx, playerId, one, 'rod');
       if (rodId) {
@@ -1847,6 +1903,50 @@ export interface Landed {
 }
 
 /** Puts a caught fish into the items and the book, and adds its XP. Only one off the line counts for `line_grams` and the way to a Shiny. */
+/** A fish out of the pool of the Unlanded: which, when, those that the wall has no room for, and the count. */
+export interface ToldLanded {
+  id: string;
+  at: number;
+  drops: readonly string[];
+  record: QuestRecord;
+}
+
+/** Each lost fish is landed once: a second time is an error, and so nothing of that catch is kept. */
+async function landTold(tx: Transaction, playerId: string, told: ToldLanded): Promise<void> {
+  const landed = await tx
+    .update(lostFish)
+    .set({ landedAt: new Date(told.at) })
+    .where(
+      and(
+        eq(lostFish.id, told.id),
+        eq(lostFish.playerId, playerId),
+        isNotNull(lostFish.toldAt),
+        isNull(lostFish.landedAt),
+      ),
+    )
+    .returning({ id: lostFish.id });
+  if (landed.length !== 1) throw new Error(`Player ${playerId} has no fish ${told.id} in the pool`);
+  if (told.drops.length > 0) {
+    await tx
+      .delete(lostFish)
+      .where(and(eq(lostFish.playerId, playerId), inArray(lostFish.id, [...told.drops])));
+  }
+  await keepRecord(tx, playerId, told.record);
+}
+
+/** Writes a record that is no quest beside the quests, whatever was there. */
+async function keepRecord(
+  tx: Transaction,
+  playerId: string,
+  { quest: questId, step, count, found }: QuestRecord,
+): Promise<void> {
+  const set = { step, count, found };
+  await tx
+    .insert(quests)
+    .values({ playerId, questId, ...set })
+    .onConflictDoUpdate({ target: [quests.playerId, quests.questId], set });
+}
+
 async function landFish(
   tx: Transaction,
   playerId: string,

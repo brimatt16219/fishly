@@ -72,9 +72,9 @@ import type { Pose, Reply, Say, SomeFish } from './talkTypes.ts';
 import type { TempleRules } from './templeTypes.ts';
 import type { Follower, Inn, Knower, Walker } from './townTypes.ts';
 import type { RaftmarketRules, StallRules, StopclockRules, WeighhouseRules } from './tradeTypes.ts';
-import type { UnlandedRules } from './unlandedTypes.ts';
 import type { TravelRules } from './travellers.ts';
 import type { TrialTask } from './trialTypes.ts';
+import type { UnlandedRules } from './unlandedTypes.ts';
 import type { ArchesRules, DawdlerRules } from './wanderTypes.ts';
 import type { WornShape, WornThing } from './wornTypes.ts';
 

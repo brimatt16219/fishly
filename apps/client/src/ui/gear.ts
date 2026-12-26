@@ -217,6 +217,12 @@ export function earnWords(earn: Earn): string {
       return `Light the nine old lamps of Lanternquay within ${LAMP_ROUND.swift} seconds`;
     case 'evenings':
       return `Stand in the ring of Old Daylight on ${earn.count} evenings`;
+    case 'unlanded':
+      return earn.did === 'card'
+        ? 'Lose a great fish, and pick up the card'
+        : earn.did === 'told'
+          ? `Tell the Unlanded of ${earn.count} fish that got away`
+          : `Land ${earn.count === 1 ? 'a fish' : `${earn.count} fish`} there that got away before`;
     case 'rounds':
       return `Serve ${earn.count} whole rounds in the Unpaid Bill`;
     case 'places': {
