@@ -84,7 +84,7 @@ _marmalade.floor(soft_floor((CRUMB_DARK, "emberFilm", CRUMB_DARK, "wheat"), 40),
 _marmalade.walls(crumb("emberFilm", "crate", CRUST_DARK))
 
 
-@model("crust-hole", "islet-windfall-orchard")
+@model("crust-hole", "islet-windfall-orchard", sits="free")
 def crust_hole(m, v):
     """The way down, to +z: two roots, the crust of something very large between them, a hole in it, crumbs before it."""
     m.lathe([(2.1, -0.1), (1.95, 0.5), (1.3, 1.15), (0, 1.4)], 12).scale(1, 1, 0.8).at(0, 0, -0.5).paint(CRUST)
@@ -105,7 +105,7 @@ def crust_hole(m, v):
 # --- On the walls ------------------------------------------------------------------
 
 
-@thing("crust-window", variants=3)
+@thing("crust-window", variants=3, sits="wall")
 def crust_window(m, v):
     """A window of boiled sugar, poured into a round hole: six panes, no two of a thickness."""
     colours = (("paneRose", "blossomLight", "paneAmber"), ("paneAmber", "oddGold", "paneTeal"), ("paneTeal", "poolFilm", "paneRose"))[v]
@@ -119,7 +119,7 @@ def crust_window(m, v):
     # What has run down, and set.
     for x, h in ((-0.3, 0.3), (0.2, 0.5)):
         m.box(0.07, h, 0.05).at(x, 1.02 - h, 0.05).paint(colours[0])
-    m.light(0, 1.75, 0.7)
+    m.light(0, 1.75, 0.22)
 
 
 @thing("crust-door")
@@ -135,7 +135,7 @@ def crust_door(m, v):
     m.ball(0.09).at(0.38, 0.78, 0.22).paint("fishSilver")
 
 
-@thing("crust-soft-spot")
+@thing("crust-soft-spot", sits="wall")
 def crust_soft_spot(m, v):
     """A place in the wall as wide as a thumb is for somebody much larger: pressed in, and a crack of light in it."""
     m.cylinder(0.62, 0.06, 11).tilt(x=90).at(0, 1.1, -0.02).paint(CRUMB_DARK)
@@ -216,7 +216,7 @@ def crust_oven(m, v):
         m.box(0.07, 1.8, 0.05).paint("woodPale")
         m.box(0.46, 0.5, 0.04).at(0, 1.8, 0).paint("woodPale")
     paddle.tilt(x=-14, z=8).at(1.55, 0, 1.3)
-    m.light(0, 1.1, 2.0)
+    m.light(0, 1.1, 1.6)
 
 
 @thing("crust-table")

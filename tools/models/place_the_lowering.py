@@ -52,7 +52,7 @@ def _courses(m, box, top, low, colours, stair):
         for row in range(rows):
             u = a
             while b - u > 0.05:
-                wide = min(b - u, m.between(1.5, 2.9))
+                wide = min(b - u, m.between(1.9, 3.3))
                 if b - u - wide < 0.9:
                     wide = b - u
                 deep = m.pick((0.05, 0.08, 0.13))
@@ -153,8 +153,8 @@ def isle_the_lowering(m, v):
         top = SHAPE["ledges"][y - 1]["y"]
         w, d = (2.6, 1.1) if along == "x" else (1.1, 2.6)
         m.box(w, 0.04, d).at(x, top, z).paint(STONE[y - 1][1])
-        for k in range(4):
-            off = -0.9 + k * 0.6
+        for k in range(3):
+            off = -0.8 + k * 0.8
             m.box(0.12, 0.06, 0.12).at(x + (off if along == "x" else w * 0.38), top, z + (d * 0.38 if along == "x" else off)).paint("ruinDark")
 
 
@@ -215,7 +215,7 @@ def quarry_office(m, v):
     m.box(1.2, 0.08, 0.26).at(0.6, 0.66, 1.16).paint("plank")
     for i in range(4):
         m.lathe([(0.15, 0), (0.13, 0.07), (0, 0.12)], 7).at(0.16 + i * 0.3, 0.74, 1.16).paint(("clothMustard", "paintWhite", "clothMustard", "paintRed")[i])
-    m.light(0.6, 1.1, 1.4)
+    m.light(0.6, 1.1, 1.28)
 
 
 @model("quarry-derrick", GROUP)
@@ -296,7 +296,7 @@ def quarry_rail(m, v):
     m.stands()
 
 
-@model("quarry-truck", GROUP)
+@model("quarry-truck", GROUP, sits="free")
 def quarry_truck(m, v):
     """An iron truck, full to the top with water and one block."""
     m.loft([[(-0.4, 0.34, -0.62), (0.4, 0.34, -0.62), (0.4, 0.34, 0.62), (-0.4, 0.34, 0.62)], [(-0.56, 1.0, -0.82), (0.56, 1.0, -0.82), (0.56, 1.0, 0.82), (-0.56, 1.0, 0.82)]]).paint("rustStone")
@@ -465,7 +465,7 @@ def snap_ladder(m, v):
     m.box(1.1, 0.12, 0.5).at(0, 2.95, 0).paint("iron")
 
 
-@model("snap-pegs", INSIDE)
+@model("snap-pegs", INSIDE, sits="wall")
 def snap_pegs(m, v):
     """Pegs for eleven coats, and one coat."""
     m.box(3.0, 0.16, 0.08).at(0, 1.6, 0.04).paint("plankDark")

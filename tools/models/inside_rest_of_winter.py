@@ -95,7 +95,7 @@ def _clipped(x0, x1, z0, z1):
     return ring
 
 
-@model("rest-ice", GROUP, variants=6, sits="water")
+@model("rest-ice", GROUP, variants=6, sits="free")
 def rest_ice(m, v):
     """A plate of ice, where it lies: 0 to 2 over the black pool, 3 to 5 under the lights, each to its band and third."""
     z0, z1 = ((-7, -2.2), (-13, -7))[v // 3]
@@ -296,7 +296,7 @@ def rest_stove(m, v):
     m.cylinder(0.16, 2.2, 8).at(0.2, 1.2, -0.2).paint("iron")
     m.lathe([(0.19, 0), (0.22, 0.1), (0.12, 0.24), (0, 0.27)], 9).at(-0.26, 1.22, 0.1).paint("clothTeal")
     m.box(0.2, 0.05, 0.05).tilt(z=30).at(-0.5, 1.34, 0.1).paint("clothTeal")
-    m.light(0, 0.8, 1.2)
+    m.light(0, 0.8, 0.88)
 
 
 @rest("rest-fire", sits="water")
@@ -309,7 +309,7 @@ def rest_fire(m, v):
         m.cone(0.11, h, 5).at(x, 0.06, 0.06).paint("emberGold").use("flame")
 
 
-@rest("rest-armchair")
+@rest("rest-armchair", sits="free")
 def rest_armchair(m, v):
     """An armchair with somebody's shape in it."""
     m.box(1.1, 0.42, 1.0).at(0, 0.08, 0).paint("clothGreen")
@@ -320,7 +320,7 @@ def rest_armchair(m, v):
     m.box(0.7, 0.4, 0.08).at(0.05, 0.7, -0.26).paint("canvasRed")
 
 
-@rest("rest-window")
+@rest("rest-window", sits="wall")
 def rest_window(m, v):
     """A window with the evening in it, a star, and frost in the corners."""
     m.box(1.5, 1.2, 0.08).at(0, 1.1, 0.02).paint("woodPale")
@@ -333,7 +333,7 @@ def rest_window(m, v):
     m.box(1.6, 0.08, 0.24).at(0, 1.06, 0.12).paint("woodPale")
 
 
-@rest("rest-poster")
+@rest("rest-poster", sits="wall")
 def rest_poster(m, v):
     """A poster of a town in the snow, with a tree in its middle: Come for the Evening."""
     m.box(1.2, 1.5, 0.04).at(0, 0.9, 0.05).paint("canvas")
@@ -348,7 +348,7 @@ def rest_poster(m, v):
         m.box(w, 0.07, 0.03).at(0, 1.12 - i * 0.12, 0.08).paint("inkIndigo")
 
 
-@rest("rest-clock")
+@rest("rest-clock", sits="wall")
 def rest_clock(m, v):
     """A clock on the wall, at ten to nine, with a pendulum that does not bother."""
     m.box(0.56, 0.9, 0.16).at(0, 1.2, 0.08).paint("bootLeather")
@@ -405,7 +405,7 @@ def rest_lemonade(m, v):
     m.cylinder(0.07, 0.14, 7).at(0.16, 0.5, 0.06).paint("coralYellow")
 
 
-@rest("rest-sky")
+@rest("rest-sky", sits="wall")
 def rest_sky(m, v):
     """On the end wall, a square of sky with a sun in it, and a nail that it hangs from."""
     m.box(3.0, 1.7, 0.08).at(0, 0.95, 0.06).paint("woodPale")
@@ -414,7 +414,7 @@ def rest_sky(m, v):
     m.cylinder(0.3, 0.04, 10).tilt(x=90).at(0.7, 2.0, 0.11).paint("sunGold").use("glow")
     for x, y, w in ((-0.7, 1.9, 0.9), (-0.4, 2.04, 0.5), (0.2, 1.5, 0.7)):
         m.box(w, 0.14, 0.05).at(x, y, 0.12).paint("paintWhite")
-    m.light(0.4, 1.9, 1.0)
+    m.light(0.4, 1.9, 0.14)
 
 
 # --- Its people -----------------------------------------------------------------------------------
