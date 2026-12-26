@@ -332,17 +332,17 @@ export class Unlanded {
     if (!seat) return;
     const { content } = this.room;
     if (change.card === true) this.oweCard(seat);
-    if (change.due === true) {
-      const member = this.memberOf(seat);
-      member.returning = new Map([...member.returning.keys()].map((id) => [id, 0]));
-      this.saveReturning(seat);
-    }
     const species = content.fish.find(({ id }) => id === change.lose);
     const habitat = species && content.secrets[species.id]?.habitats[0];
-    if (!species || !habitat) return;
-    const { id: fishId, rarity, area } = species;
-    const weight = rollWeight(species, content.rules, 0.5, 0.5);
-    this.keep(seat, { fishId, rarity, ...weight }, { area, habitat }, 'slipped');
+    if (species && habitat) {
+      const { id: fishId, rarity, area } = species;
+      const weight = rollWeight(species, content.rules, 0.5, 0.5);
+      this.keep(seat, { fishId, rarity, ...weight }, { area, habitat }, 'slipped');
+    }
+    if (change.due !== true) return;
+    const member = this.memberOf(seat);
+    member.returning = new Map([...member.returning.keys()].map((id) => [id, 0]));
+    this.saveReturning(seat);
   }
 
   private memberOf({ id }: Seat): Member {

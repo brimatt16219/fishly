@@ -9,15 +9,18 @@ export const KIND_NAMES: Readonly<Record<FirstKind, string>> = {
   daft: 'Daft',
 };
 
+const LONG = { day: 'numeric', month: 'long', year: 'numeric' } as const;
 const DAY = 24 * 60 * 60 * 1000;
 
 /** A day in words, as the book has them: "3 March 2026". */
-export const dateWords = (at: number): string =>
-  new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+export const dateWords = (at: number): string => new Date(at).toLocaleDateString('en-GB', LONG);
 
 /** When one came: its day, or that nobody wrote it down. */
 export const dayWords = (day: number): string =>
-  day > 0 ? dateWords(day * DAY) : 'Before anybody wrote it down';
+  day > 0
+    ? // Days are counted by the clock of the room, wherever the player is.
+      new Date(day * DAY).toLocaleDateString('en-GB', { ...LONG, timeZone: 'UTC' })
+    : 'Before anybody wrote it down';
 
 /** What is said as some of them come. */
 export function gotWords(got: readonly First[], before: boolean): string | undefined {

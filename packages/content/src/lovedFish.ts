@@ -223,7 +223,8 @@ export const LOVED_QUESTS: readonly Quest[] = [
       },
       {
         goal: 'Land five fish in the Ember Isles',
-        waiting: 'Any five, from any of the Ember Isles. It is watching. Do not look round.',
+        waiting:
+          'Five from the pool here, or any pool or fire of the Ember Isles. It is watching. Do not look round.',
         task: { by: 'catch', count: 5, area: 'ember-isles' },
       },
       {
