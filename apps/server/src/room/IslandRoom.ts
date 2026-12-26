@@ -80,6 +80,7 @@ import {
   darkShapes,
   drySide,
   eveningsOf,
+  FIRSTS_RECORD,
   type FightBoat,
   type FindsMessage,
   fishFor,
@@ -156,6 +157,7 @@ import {
   readBookRequest,
   readChatRequest,
   readFindsRequest,
+  readFirsts,
   readGuideRequest,
   readHallRequest,
   readIsleRequest,
@@ -939,6 +941,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private readonly firsts = new Firsts(this.around, {
     now: () => Date.now(),
     deeds: (seat) => this.deeds(seat),
+    got: (seat) => this.mayHaveEarned(seat),
     isOut: (seat) => this.outOfDoors(seat) === undefined,
     pets: (seat) => this.pets.of(seat),
     friends: (seat) => this.people.friendsOf(seat),
@@ -957,11 +960,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.write(seat, (store, who) => store.setQuest(who, record));
       this.questsAt(seat);
     },
-    did: (seat) => {
-      const things = this.earned(seat);
-      this.give(seat, things);
-      if (things.length > 0) this.sendBag(seat);
-    },
+    did: (seat) => this.mayHaveEarned(seat),
   });
   /** The ice, the lantern and the slide of Frostspire Reach. */
   private reach = this.makeReach();
@@ -1758,6 +1757,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       homes: saved?.quests.find(({ quest }) => quest === HOMES_RECORD)?.found.length ?? 0,
       evenings: eveningsOf(saved?.quests),
       pod: podMinutes(saved?.quests),
+      lost: quests.gotAwayCount,
+      firsts: readFirsts(saved?.quests.find(({ quest }) => quest === FIRSTS_RECORD)).size,
       dreams: saved?.quests.find(({ quest }) => quest === DREAMS_RECORD)?.found.length ?? 0,
       quickLamps: isQuick(
         content.lamps,
@@ -3205,6 +3206,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const pay = { ...seat.bag.paid(due), xp: due.xp };
     this.write(seat, (store, who) => store.huntHelped(who, met, pay));
     seat.host.gainXp(pay.xp);
+    this.give(seat, this.earned(seat));
     this.sendBag(seat);
     return pay;
   }
@@ -5153,6 +5155,13 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   }
 
   /** Saves charms, bobbers and boats just earned, and tells the player of them. */
+  /** Gives what they have come to have earned, if it is anything, and shows their bag with it in. */
+  private mayHaveEarned(seat: Seat): void {
+    const things = this.earned(seat);
+    this.give(seat, things);
+    if (things.length > 0) this.sendBag(seat);
+  }
+
   private give(seat: Seat, things: readonly Thing[]): void {
     if (things.length === 0) return;
     this.write(seat, (store, who) => store.give(who, things));
@@ -6645,9 +6654,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const record = seat.quests.gotAway();
     this.write(seat, (store, who) => store.setQuest(who, record));
     // Somebody has been watching, and means well.
-    const things = this.earned(seat);
-    this.give(seat, things);
-    if (things.length > 0) this.sendBag(seat);
+    this.mayHaveEarned(seat);
   }
 
   /** A player comes to a hidden place: the first time it is noted, and pays what lies in it. */
@@ -7106,6 +7113,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       coat?: unknown;
       shiny?: unknown;
       greats?: unknown;
+      lost?: unknown;
+      chests?: unknown;
     },
   ) {
     const { levels, parts, relics, stock, rods, fish, variants } = islandSettings.content;
@@ -7134,6 +7143,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (rod) seat.bag.gotGear('rod', rod.id);
     const whole = (value: unknown, most: number): number =>
       Number.isInteger(value) ? Math.max(0, Math.min(value as number, most)) : 0;
+    if (give.lost !== undefined) seat.quests.putLost(whole(give.lost, 1e6));
+    if (give.chests !== undefined) seat.finds.putChests(whole(give.chests, 1e6));
     const xp = Math.max(0, xpToReach(whole(give.level, levels.cap), levels) - seat.host.xp);
     const coins = whole(give.coins, 1_000_000_000);
     const count = whole(give.parts, stock.most);

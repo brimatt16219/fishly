@@ -388,7 +388,6 @@ import { OtherPlayers, SHOWN_NAME_HEIGHT } from './online/OtherPlayers';
 import { Passers } from './passers/Passers';
 import { petPicture } from './pets/PetFigure';
 import { type PetKeeper, PetShow } from './pets/PetShow';
-import { calledPet } from './pets/petWords';
 import { PhotoMode } from './photo/PhotoMode';
 import { PodShow } from './pod/PodShow';
 import { PostSide } from './post/PostSide';
@@ -4227,6 +4226,7 @@ async function start(): Promise<void> {
     unlanded: unlanded.deeds,
     firsts: firsts.has.size,
     pod: pod?.minutes ?? 0,
+    lost: questLog.lost,
   });
   /** A fish somebody asks for: its portrait, or its shape alone until one is in the book. */
   const fishPicture = (fishId: string, variant?: FishVariant): HTMLElement | undefined => {
@@ -7350,6 +7350,8 @@ async function start(): Promise<void> {
       escaped: () => {
         sound.play('escape');
         crewSide.remark('lost');
+        // What losing it earned came while it was still on the line.
+        setTimeout(markEarned);
       },
       struck: (won) => {
         if (won) sound.play('tug');

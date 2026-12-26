@@ -197,7 +197,7 @@ def dragon_prow(m, v):
     wheel(m, 0, 0.45, -3.75, 0.32)
 
 
-@boat("dragon-prow-set")
+@model("boat-dragon-prow-set", "fleet", sits="free")
 def dragon_prow_set(m, v):
     spar(m, 0, 4.7, 0.92, 3.9)
     # Red and pale by turns, in five widths.
@@ -211,7 +211,7 @@ def dragon_prow_set(m, v):
     m.box(0.05, 0.3, 0.9).at(0, 5.3, 0.36).paint("sunGold")
 
 
-@boat("dragon-prow-furled")
+@model("boat-dragon-prow-furled", "fleet", sits="free")
 def dragon_prow_furled(m, v):
     spar(m, 0, 4.7, 0.92, 3.9)
     for i in range(5):

@@ -151281,7 +151281,7 @@
   {
    "name": "boat-dragon-prow-set",
    "group": "fleet",
-   "sits": "water",
+   "sits": "free",
    "variants": [
     {
      "node": "boat-dragon-prow-set__0",
@@ -151303,7 +151303,7 @@
   {
    "name": "boat-dragon-prow-furled",
    "group": "fleet",
-   "sits": "water",
+   "sits": "free",
    "variants": [
     {
      "node": "boat-dragon-prow-furled__0",

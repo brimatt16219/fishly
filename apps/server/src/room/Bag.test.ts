@@ -302,6 +302,15 @@ describe('gear', () => {
       // One of every fish there is comes to more than 500 catches.
       { kind: 'boat', id: 'barrel-raft' },
       { kind: 'boat', id: 'paper-ship' },
+      { kind: 'boat', id: 'scallop' },
+      { kind: 'boat', id: 'lily-pad' },
+      { kind: 'boat', id: 'fire-basket' },
+      { kind: 'boat', id: 'ice-floe' },
+      { kind: 'boat', id: 'blown-umbrella' },
+      { kind: 'boat', id: 'pipe-organ' },
+      { kind: 'boat', id: 'night-barge' },
+      { kind: 'boat', id: 'rib-boat' },
+      { kind: 'boat', id: 'lost-cloud' },
     ]);
     expect(bag.earn(all)).toEqual([]);
     expect(bag.useBobber('quay-lantern')).toEqual({ ok: true });

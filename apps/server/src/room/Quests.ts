@@ -181,6 +181,11 @@ export class Quests {
     return this.lost;
   }
 
+  /** For the development tools: so many got away before. */
+  putLost(count: number): void {
+    this.lost = count;
+  }
+
   /** A fish got away. Gives the record to save. */
   gotAway(): QuestRecord {
     this.lost += 1;
