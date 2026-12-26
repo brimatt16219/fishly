@@ -374,7 +374,8 @@ def long_castle(m, v):
     # The wall, with a gate to the front.
     for x, z, w, d in ((0, -0.82, 2.2, 0.26), (-1.1, 0, 0.26, 1.6), (1.1, 0, 0.26, 1.6), (-0.72, 0.82, 0.8, 0.26), (0.72, 0.82, 0.8, 0.26)):
         m.box(w, 0.46, d).at(x, mound - 0.02, z).paint("lagoonSand")
-    m.box(0.62, 0.1, 0.24).at(0, 0.6, 0.82).paint("sand")
+    if v < 5:
+        m.box(0.62, 0.1, 0.24).at(0, 0.6, 0.82).paint("sand")
     if v >= 3:
         for x in (-1.1, 1.1):
             for z in (-0.82, 0.82):
@@ -384,12 +385,12 @@ def long_castle(m, v):
         m.box(0.24, 0.34, 0.06).at(0, 0.62, 0.32).paint("seabedDeep")
     if v == 5:
         tower(m, 0, -0.2, 0.28, 2.15, battlements=False)
-        m.cone(0.36, 0.42, 7).at(0, 2.14, -0.2).paint("coralPink")
+        m.cone(0.36, 0.42, 5).at(0, 2.14, -0.2).paint("coralPink")
         flag(m, 0, 2.55, -0.2, "paintRed", 0.6)
         for i, (x, z) in enumerate(((-1.1, -0.82), (1.1, 0.82))):
             flag(m, x, 1.1, z, ("sunGold", "fishBlue")[i % 2])
         # Lamps in the gate and the keep, for the night.
-        for x, y, z in ((-0.24, 0.5, 0.97), (0.24, 0.5, 0.97), (0, 1.12, 0.3)):
+        for x, y, z in ((0.42, 0.66, 0.82), (0, 1.12, 0.3)):
             m.box(0.12, 0.16, 0.1).at(x, y, z).paint("lantern").use("lamp")
         m.light(0, 0.9, 1.1)
     m.stands(3.2, 2.4)

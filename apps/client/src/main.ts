@@ -26,8 +26,10 @@ import {
   CREW_RULES,
   CRUST,
   CUPS,
+  DAILY,
   DAWDLER,
   DREAMS,
+  FESTIVALS,
   FISH,
   FLIGHT_ROOMS,
   FLOTSAM,
@@ -57,6 +59,7 @@ import {
   LONG_BEAM_QUEST,
   LOOKS,
   MARKET,
+  type MarketWare,
   type MistRules,
   NOTICES,
   ORROWEN,
@@ -294,6 +297,8 @@ import { PastRooms, runSides } from './fen/PastRooms';
 import { Planks } from './fen/Planks';
 import { HOUR_BELOW, isBelow, LOOK_BELOW } from './fen/roomBelow';
 import { Voices } from './fen/Voices';
+import { FestivalDesk, type TodayTab } from './festival/FestivalDesk';
+import { TodayPanel } from './festival/TodayPanel';
 import { DEMO_FISH, rarityName } from './fish/demoFish';
 import { designOf } from './fish/design';
 import { FishModel } from './fish/FishModel';
@@ -1335,6 +1340,66 @@ async function start(): Promise<void> {
     },
   });
   if (world) scene.add(comforts.group);
+  /** The festival that is on, the gifts of the day, and what two do together. */
+  const festival = new FestivalDesk({
+    festivals: FESTIVALS,
+    daily: DAILY,
+    models,
+    sparks,
+    askFestival: (request) => link.askFestival(request),
+    askDaily: (request) => link.askDaily(request),
+    say: (words, lasts) => say(words, lasts),
+    play: (effect) => sound.play(effect),
+    announce: (heading, title, lines) => banner.announce(heading, title, lines),
+    ground: (x, z) => footing?.topAt(x, z),
+    isBeside: (at, reach) =>
+      others.all.some((other) => Math.hypot(other.at.x - at.x, other.at.z - at.z) <= reach),
+    isFree: () => island !== undefined && !loop.busy && !panelIsOpen() && !card.visible,
+    level: () => shownLevel ?? 1,
+    open: (tab) => openToday(tab),
+    changed: () => {
+      if (nowPanel.isOpen) nowPanel.refresh();
+      todayPanel.refresh();
+    },
+    answer: (words) => {
+      if (todayPanel.isOpen) todayPanel.say(words);
+      return todayPanel.isOpen;
+    },
+  });
+  if (world) scene.add(festival.group);
+  const todayPanel = new TodayPanel({
+    rules: DAILY,
+    askDaily: (request) => link.askDaily(request),
+    askFestival: (request) => link.askFestival(request),
+    askPeople: (request) => link.askPeople(request),
+    stuff: (id) => smallIcon(id, 3),
+    fish: (fish, isBig) => {
+      const species = FISH.find(({ id }) => id === fish.fishId);
+      const scale = pictureScale() * (isBig ? 2 : 1);
+      return species && modelPicture(smallFish().get(species, fish), SMALL, scale);
+    },
+    ware: (ware, isBig) => warePicture(ware, isBig),
+    facts: () => ({
+      gifts: festival.gifts,
+      untilTomorrow: festival.untilTomorrow,
+      level: shownLevel ?? 1,
+      now: festival.now,
+      next: festival.next,
+      together: festival.together,
+      stands: festival.stands,
+      isAtStall: festival.isAtStall(player.position.x, player.position.z),
+      looks: market?.looks ?? [],
+      caught: bookPanel.records.map(({ fishId }) => fishId),
+    }),
+  });
+  document.body.append(todayPanel.element);
+  const openToday = (tab?: TodayTab, friend?: string): void => {
+    if (loop.busy) return;
+    loop.walk();
+    shutPanels();
+    link.askBook();
+    todayPanel.open(tab, friend);
+  };
   const tradeMarks = world
     ? new TradeMarks(others.names, (x, z) => footing?.topAt(x, z))
     : undefined;
@@ -1355,6 +1420,7 @@ async function start(): Promise<void> {
       link.askBook();
       link.askComforts({ type: 'everySea' });
     },
+    openToday: (tab) => openToday(tab),
     picture: (fishId) => smallFishPicture(fishId),
     facts: () => {
       const bag = bagPanel.view;
@@ -1381,6 +1447,13 @@ async function start(): Promise<void> {
         washed: comforts.washedOn,
         run: comforts.run,
         everySea: comforts.everySea,
+        today: {
+          waits: festival.gifts !== undefined && !festival.gifts.today,
+          name: festival.now?.festival.name ?? 'The next festival',
+          words: festival.now
+            ? `Day ${festival.now.day} of ${festival.now.days}, on the south beach`
+            : `${festival.next?.festival.name}, in ${festival.next?.days} days`,
+        },
       };
     },
   });
@@ -2362,6 +2435,7 @@ async function start(): Promise<void> {
         tackle,
         player,
         comforts,
+        festival,
         late,
         character,
         line,
@@ -4156,6 +4230,7 @@ async function start(): Promise<void> {
       quests: questLog.done().map(({ id }) => id),
       puzzles: questLog.solved(),
       songs: songWays(CHOIR, sky.hour),
+      festival: festival.id,
     });
     return walk?.with(heldWays(CHOIR, open, songAt(CHOIR, sky.hour), bossShow?.crab.held));
   };
@@ -4522,6 +4597,7 @@ async function start(): Promise<void> {
     askPeople: (request) => link.askPeople(request),
     act: (request) => link.act(request),
     askTrade: (request) => link.askTrade(request),
+    gift: (friend) => openToday('friend', friend),
     askGuild: (request) => link.askGuild(request),
     coins: () => bagPanel.view?.coins ?? 0,
     isKnown: (fishId) => bookPanel.records.some((record) => record.fishId === fishId),
@@ -4599,6 +4675,7 @@ async function start(): Promise<void> {
       late.moons,
       late.toll,
       nowPanel,
+      todayPanel,
       swapPanel,
       ...crewSide.panels,
       noticePanel,
@@ -4638,6 +4715,7 @@ async function start(): Promise<void> {
       late.moons,
       late.toll,
       nowPanel,
+      todayPanel,
       swapPanel,
       ...crewSide.panels,
       bookPanel,
@@ -4661,6 +4739,22 @@ async function start(): Promise<void> {
     link.askBook();
     bagPanel.open(mode, shop, thing);
   };
+  /** A picture of something on a stall. Clothes are drawn on the player. */
+  const warePicture = (
+    { kind, id }: Pick<MarketWare, 'kind' | 'id'>,
+    isBig: boolean,
+  ): HTMLElement | undefined => {
+    const part = kind === 'look' ? lookPartOf(id) : undefined;
+    if (kind !== 'look') return madePicture({ makes: { kind, id } }, isBig ? 'big' : 'cell');
+    return (
+      part &&
+      pictureOf(
+        lookPortraits.get(part, { ...look, [part]: id }),
+        LOOK_PICTURE,
+        pictureScale() * (isBig ? 2 : 1),
+      )
+    );
+  };
   /** Undersold: the word of the night and what is on its stalls. The gallery has none. */
   const market = world
     ? new MarketDesk({
@@ -4669,18 +4763,7 @@ async function start(): Promise<void> {
         night: () => island?.night ?? 0,
         hour: () => sky.hour,
         level: () => shownLevel ?? 1,
-        picture: ({ kind, id }, isBig) => {
-          const part = kind === 'look' ? lookPartOf(id) : undefined;
-          if (kind !== 'look') return madePicture({ makes: { kind, id } }, isBig ? 'big' : 'cell');
-          return (
-            part &&
-            pictureOf(
-              lookPortraits.get(part, { ...look, [part]: id }),
-              LOOK_PICTURE,
-              pictureScale() * (isBig ? 2 : 1),
-            )
-          );
-        },
+        picture: (ware, isBig) => warePicture(ware, isBig),
         say: (words) => say(words, HELM_NOTE_SECONDS),
         read: (title, lines) => {
           shutPanels();
@@ -5811,6 +5894,7 @@ async function start(): Promise<void> {
     ledges?.left();
     late.left();
     comforts.left();
+    festival.left();
     doorsOpen = undefined;
     bossShow?.clear();
     hunts?.clear();
@@ -6045,6 +6129,8 @@ async function start(): Promise<void> {
     crews: (message) => crewSide.hear(message),
     hands: (message) => works.hearHands(message),
     scales: (message) => works.hearScales(message),
+    festival: (message) => festival.hearFestival(message),
+    daily: (message) => festival.hearDaily(message),
     comforts: (message) => {
       comforts.hear(message);
       // Quietly: on the card of the fish, and only once it is a row to speak of.
@@ -6144,7 +6230,10 @@ async function start(): Promise<void> {
         if (act) others.nudged(message.playerId, act);
       }
     },
-    people: (message) => social.heardPeople(message),
+    people: (message) => {
+      social.heardPeople(message);
+      if (message.type === 'people') todayPanel.setFriends(message.friends);
+    },
     trade: (message) => social.heardTrade(message),
     boards: (message) => {
       boardPanel.heard(message);
@@ -6273,6 +6362,7 @@ async function start(): Promise<void> {
           swapPanel.setBag(message.bag);
           crewSide.setBag(message.bag);
           market?.stall.setBag(message.bag);
+          todayPanel.setBag(message.bag);
           showRodSparks();
           showBag();
           hallPanel.refresh();
@@ -8026,6 +8116,7 @@ async function start(): Promise<void> {
     });
     if (world) {
       comforts.update(seconds, player.position);
+      festival.update(seconds);
       late.update({
         delta,
         seconds,
@@ -8385,6 +8476,7 @@ async function start(): Promise<void> {
           ledges?.use(player.position.x, player.position.z) ??
           late.use(player.position.x, player.position.z) ??
           comforts.use(player.position.x, player.position.z) ??
+          festival.use(player.position.x, player.position.z) ??
           temple?.use(player.position.x, player.position.z));
     }
     // At sea, what there is to do for a great fish comes before a boat or a net.
@@ -9047,6 +9139,7 @@ async function start(): Promise<void> {
           ...(bossShow?.still.lamps ?? []),
           ...(jar?.lamps ?? []),
           ...(small?.lamps ?? []),
+          ...festival.lamps,
         ];
         lightNearest({ ...lamps, spots }, rig.focus.x, rig.focus.z);
       }

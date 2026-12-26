@@ -41,12 +41,16 @@ export interface NowFacts extends Moment {
   washed: readonly string[];
   run: { run: number; best: number };
   everySea: EverySeaView | undefined;
+  /** Whether the gift of the day waits, and the festival that is on or comes next. */
+  today: { waits: boolean; name: string; words: string };
 }
 
 export interface NowPanelOptions {
   facts: () => NowFacts;
   picture: (fishId: string) => HTMLElement | undefined;
   ask: () => void;
+  /** Opens the window of the day. */
+  openToday: (tab: 'gifts' | 'festival') => void;
 }
 
 const number = (value: number): string => value.toLocaleString('en-GB');
@@ -101,10 +105,10 @@ export class NowPanel extends ListPanel {
     };
   }
 
-  private pageOf(facts: NowFacts): Pick<ListPage, 'body' | 'hint' | 'lines'> {
+  private pageOf(facts: NowFacts): Pick<ListPage, 'body' | 'hint' | 'lines' | 'sides'> {
     switch (this.tab) {
       case 'next':
-        return { body: this.next(facts), lines: 4 };
+        return { body: this.next(facts), lines: 4, sides: 1 };
       case 'biting':
         return this.biting(facts);
       case 'helps':
@@ -112,6 +116,31 @@ export class NowPanel extends ListPanel {
       case 'everySea':
         return this.sea(facts);
     }
+  }
+
+  /** The gift of the day, and the festival that is on or comes next. */
+  private today({ today }: NowFacts): Row[] {
+    const { openToday } = this.options;
+    const see = (tab: 'gifts' | 'festival', what: string, isNew = false): HTMLButtonElement => {
+      const open = (): void => openToday(tab);
+      const button = isNew ? this.goButton('See', open) : this.button('See', open);
+      button.setAttribute('aria-label', what);
+      return button;
+    };
+    return [
+      {
+        key: 'today',
+        name: 'For coming by',
+        details: [today.waits ? 'Something waits for you' : 'You have had what there was today'],
+        buttons: [see('gifts', 'See what there is today', today.waits)],
+      },
+      {
+        key: 'festival',
+        name: today.name,
+        details: [today.words],
+        buttons: [see('festival', 'See about the festival')],
+      },
+    ];
   }
 
   private next(facts: NowFacts): Row[] {
@@ -126,6 +155,7 @@ export class NowPanel extends ListPanel {
     const missing = page ? page.of - page.caught : 0;
     return [
       ...(goal ? [{ key: 'goal', name: 'Your quest', details: [goal] }] : []),
+      ...this.today(facts),
       ...(washed.length > 0
         ? [
             {

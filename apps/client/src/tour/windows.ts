@@ -5,7 +5,9 @@ import {
   BOBBERS,
   CHARMS,
   CREW_RULES,
+  DAILY,
   DREAMS,
+  FESTIVALS,
   FISH,
   HAGGLE,
   LATE,
@@ -31,6 +33,7 @@ import { BedPanel } from '../cinderbloom/BedPanel';
 import { NowPanel, thisWeek } from '../comforts/NowPanel';
 import { NotePanel } from '../desk/NotePanel';
 import { WordPanel } from '../desk/WordPanel';
+import { TodayPanel } from '../festival/TodayPanel';
 import { SMALL } from '../fish/FishPortraits';
 import { KilnPanel } from '../glasswrack/KilnPanel';
 import { Furnish } from '../hall/Furnish';
@@ -374,6 +377,7 @@ export function makeWindows(player: MadeUp): Opening[] {
   const people: PeoplePanel = add(
     new PeoplePanel({
       request: nothing,
+      gift: nothing,
       here: () => [...crowd],
       acts: () => [
         { label: 'Ask to be friends', press: nothing },
@@ -474,6 +478,7 @@ export function makeWindows(player: MadeUp): Opening[] {
   const now = add(
     new NowPanel({
       ask: nothing,
+      openToday: nothing,
       picture: fishPicture,
       facts: () => ({
         ...{ time: 'dusk', weather: 'storm', season: 'autumn', level, at: { x: 0, z: 0 } },
@@ -495,6 +500,9 @@ export function makeWindows(player: MadeUp): Opening[] {
           helped: isFull,
           ...(isFull && { good: 60_000 }),
         },
+        today: isFull
+          ? { waits: true, name: 'Shut Till June', words: 'Day 12 of 16, on the south beach' }
+          : { waits: false, name: 'The next festival', words: 'Shut Till June, in 169 days' },
       }),
     }),
   );
@@ -597,6 +605,47 @@ export function makeWindows(player: MadeUp): Opening[] {
       ask: nothing,
       isTouch: () => false,
     }),
+  );
+  const [festival] = FESTIVALS;
+  const stallPicture = ({ kind, id }: { kind: string; id: string }, isBig: boolean) =>
+    kind === 'bait' ? stuffPicture(id) : canvasOf(isBig ? 40 : 28, isBig ? 40 : 28, isBig ? 4 : 2);
+  const today = add(
+    new TodayPanel({
+      rules: DAILY,
+      askDaily: nothing,
+      askFestival: nothing,
+      askPeople: nothing,
+      stuff: (id) => stuffPicture(id),
+      fish: () => canvasOf(28, 28, 2),
+      ware: stallPicture,
+      facts: () => ({
+        gifts: {
+          type: 'gifts',
+          count: isFull ? 1_238 : 0,
+          today: !isFull,
+          given: false,
+          treated: isFull,
+        },
+        untilTomorrow: 40_000,
+        level,
+        now:
+          isFull && festival
+            ? { festival, year: 2027, day: 12, days: 16, secondsLeft: 400_000 }
+            : undefined,
+        next: festival && { festival, days: isFull ? 350 : 5 },
+        together: { loads: 48, needs: 60, mine: 6, helped: true, days: 5, today: true },
+        stands: 0,
+        isAtStall: isFull,
+        looks: isFull ? ['hanky'] : [],
+        caught: isFull ? ['sunburnt-sole'] : [],
+      }),
+    }),
+  );
+  today.setBag(bag);
+  today.setFriends(
+    [...Array(isFull ? 9 : 0).keys()].map((i) => ({
+      ...{ id: `friend-${i}`, name: LONG_NAME, where: 'here' as const, joins: false },
+    })),
   );
   const stall = add(
     new StallPanel({
@@ -784,6 +833,9 @@ export function makeWindows(player: MadeUp): Opening[] {
       presses: ['Borrow'],
     },
     { name: 'now', open: () => now.open() },
+    { name: 'today', open: () => today.open() },
+    { name: 'today-friend', open: () => today.open('friend', isFull ? 'friend-0' : undefined) },
+    { name: 'today-festival', open: () => today.open('festival') },
     { name: 'board-day', open: board({ type: 'day' }) },
     { name: 'almanac', open: () => almanac.open() },
     { name: 'merchant', open: () => bagPanel.open('merchant') },
