@@ -349,6 +349,14 @@ export const PLACES = [
       'ring-hollows': { often: 1 / 3, open: { dawn: 0, day: 0, dusk: 0.2 } },
     },
   },
+  // An isle hangs high for three minutes, and its water then falls where it does not at rest: who
+  // tugs has met waters half of the time, and the ponds of the isles for the rest.
+  {
+    name: 'The Dangles',
+    area: 'the-dangles',
+    levels: [185, 260],
+    waters: { ...all('the-dangles'), 'met-waters': { often: 0.5 } },
+  },
   // Seven waves take 103 seconds. The basins hold for 50 of them, in which fish bite sooner, and four are
   // bright: whoever has come for them goes from one to the next, and casts into what is left between waves.
   {

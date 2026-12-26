@@ -51,6 +51,8 @@ export interface DanglesEvents {
   shake: (pixels: number, lasts: number) => void;
   darken: (seconds: number) => void;
   ownId: () => string | undefined;
+  /** Makes what draws a thing, before it is shown (`PixelPipeline.prepare`). */
+  prepare: (thing: THREE.Object3D) => Promise<void>;
 }
 
 export interface DanglesFrame {
@@ -141,6 +143,7 @@ export class DanglesShow {
   private rungAt: number | undefined;
   private twitched = 0;
   private isBuilt = false;
+  private isReady = false;
   private wasRoom: string | undefined;
   private held = new Set<string>();
   private told = new Map<DangleId, number>();
@@ -348,15 +351,14 @@ export class DanglesShow {
     this.at = { x: player.x, z: player.z };
     this.rides(room === rules.bobber);
     // Put together on the way up, so that nobody waits for it once they are there.
-    if (room === rules.bobber) this.build();
-    this.group.visible = room === rules.room;
+    if (room === rules.bobber || room === rules.room) this.build();
+    this.group.visible = room === rules.room && this.isReady;
     if (!this.group.visible) {
       this.wasRoom = room;
       for (const { lamps } of this.lifts) for (const { spot } of lamps) spot.y = -50;
       return;
     }
     this.below.update(frame.seconds, frame.dark);
-    this.build();
     const isNew = this.wasRoom !== room;
     this.wasRoom = room;
     this.lift(player, isNew);
@@ -550,6 +552,9 @@ export class DanglesShow {
     for (const fall of this.rules.falls) this.fall(fall);
     this.held = new Set(this.level);
     this.group.updateMatrixWorld(true);
+    void this.events.prepare(this.group).then(() => {
+      this.isReady = true;
+    });
   }
 
   /** What moves at a post: the weight on its line, the glow of the plate, and the lights for good tugs. */

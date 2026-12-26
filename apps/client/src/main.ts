@@ -1850,6 +1850,7 @@ async function start(): Promise<void> {
           wakesAt = seconds + lasts;
         },
         ownId: () => link.id,
+        prepare: (thing) => pipeline.prepare(thing),
       })
     : undefined;
   const danglesSea = world ? new DanglesSea(DANGLES, models, (x, z) => ripple(x, z)) : undefined;

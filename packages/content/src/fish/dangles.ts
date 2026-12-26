@@ -40,7 +40,7 @@ export const DANGLES_FISH: readonly FishSpecies[] = [
     hint: 'As round as rain, and it comes down like it.',
     fact: 'A small falling drop is round as a ball. Only in drawings has it a point.',
     weight: { min: 0.3, max: 1.4 },
-    pricePerKg: 8.3,
+    pricePerKg: 14.5,
     look: {
       ...plain,
       length: 0.36,
@@ -64,7 +64,7 @@ export const DANGLES_FISH: readonly FishSpecies[] = [
     hint: 'It waits under whatever drips, with its mouth open.',
     fact: 'Archerfish shoot drops of water at insects, and allow for the bend of light.',
     weight: { min: 0.2, max: 1.2 },
-    pricePerKg: 10.2,
+    pricePerKg: 17.8,
     look: {
       ...plain,
       depth: 0.24,
@@ -81,7 +81,7 @@ export const DANGLES_FISH: readonly FishSpecies[] = [
     hint: 'Hollow from end to end. When it stands out, reef your sails.',
     fact: 'A windsock that hangs straight out means a wind of about 28 km an hour.',
     weight: { min: 0.8, max: 4.2 },
-    pricePerKg: 6.6,
+    pricePerKg: 11.5,
     look: {
       ...plain,
       length: 0.86,
@@ -108,7 +108,7 @@ export const DANGLES_FISH: readonly FishSpecies[] = [
     hint: 'It keeps the sun off with itself.',
     fact: 'Jellyfish swim by opening and closing the same umbrella, all their lives.',
     weight: { min: 0.4, max: 2.2 },
-    pricePerKg: 12.9,
+    pricePerKg: 22.6,
     look: {
       ...plain,
       length: 0.44,
@@ -127,7 +127,7 @@ export const DANGLES_FISH: readonly FishSpecies[] = [
     hint: 'Flat as a letter, and always on its way to the next isle.',
     fact: 'Flying fish can glide for more than two hundred metres over the waves.',
     weight: { min: 3, max: 15 },
-    pricePerKg: 6.8,
+    pricePerKg: 11.9,
     look: {
       ...plain,
       length: 0.66,
@@ -148,7 +148,7 @@ export const DANGLES_FISH: readonly FishSpecies[] = [
     hint: 'Half of it is of one water, and half of another falling in.',
     fact: 'Where two rivers join, their waters may run side by side for miles.',
     weight: { min: 2, max: 11 },
-    pricePerKg: 9.4,
+    pricePerKg: 16.4,
     look: {
       ...plain,
       length: 0.62,
@@ -168,7 +168,7 @@ export const DANGLES_FISH: readonly FishSpecies[] = [
     hint: 'Mostly cloud. The rest is surprise.',
     fact: 'Fog is a cloud that touches the ground, and nothing else.',
     weight: { min: 0.1, max: 0.7 },
-    pricePerKg: 17.6,
+    pricePerKg: 30.8,
     look: {
       ...plain,
       length: 0.4,
@@ -187,7 +187,7 @@ export const DANGLES_FISH: readonly FishSpecies[] = [
     hint: 'Large, grey and slow. When it goes by, one puts on a coat.',
     fact: 'A small fair weather cloud holds some hundreds of tons of water, and floats.',
     weight: { min: 14, max: 60 },
-    pricePerKg: 5.2,
+    pricePerKg: 9.1,
     look: {
       ...plain,
       length: 1.1,
