@@ -126,7 +126,7 @@ export const OLD_DAYLIGHT_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['tar-pans'],
     share: 0.8,
     prefers: { time: ['day'], weather: ['clear'], bait: ['lugworm'] },
-    fight: { behaviours: ['sulker', 'diver'], tempo: 0.2, stamina: 0.6 },
+    fight: { behaviours: ['circler', 'diver'], tempo: 0.2, stamina: 0.6 },
   },
   greenwake: {
     habitats: ['ring-hollows'],
