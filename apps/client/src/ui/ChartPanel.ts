@@ -27,6 +27,8 @@ export interface ChartPanelOptions {
   walker?: Walker;
   /** The rafts that tie up somewhere else every day, and where they are now, which everybody may know. */
   rafts?: Walker;
+  /** The Swallow, and where she breathes next: for whoever has been in her. */
+  whale?: Walker;
   /** Great fish that are about, where they are now. */
   visitors?: () => readonly Spot[];
   /** The four small weathers that wander over the sea. */
@@ -285,7 +287,7 @@ export class ChartPanel extends GameWindow {
 
   /** Everything that can be pressed, in pixels of the view. */
   private marksNow(at: Standing): Mark[] {
-    const { sea, walker, rafts, visitors, strays, boat, quest, own } = this.options;
+    const { sea, walker, rafts, whale, visitors, strays, boat, quest, own } = this.options;
     const { left, top, metres } = this.view;
     const mark = (spot: Spot, name: string, rank: number, more: Partial<Mark> = {}): Mark => {
       const on = onChart(sea, metres, spot);
@@ -306,6 +308,8 @@ export class ChartPanel extends GameWindow {
     });
     const lies = rafts?.at();
     if (rafts && lies) marks.push(mark(lies, rafts.name, 2, { sign: 'rafts' }));
+    const blows = whale && this.visited.includes(whale.id) ? whale.at() : undefined;
+    if (whale && blows) marks.push(mark(blows, whale.name, 2, { sign: 'whale' }));
     const walks = walker && this.visited.includes(walker.id) ? walker.at() : undefined;
     if (walker && walks) {
       const isLeft = Math.sin(walks.facing) < 0;

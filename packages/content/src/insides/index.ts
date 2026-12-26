@@ -14,6 +14,7 @@ import { NIGHT_INSIDES } from './nightInsides.ts';
 import { QUAY_INSIDES } from './quayInsides.ts';
 import { INN_INSIDES } from './spareBlanket.ts';
 import { STORM_INSIDES } from './stormInsides.ts';
+import { SWALLOW_INSIDES } from './swallowInsides.ts';
 import { SWELTER_INSIDES } from './swelterInsides.ts';
 import { FLAT_INSIDE } from './tidyFlat.ts';
 import { UNDERSOLD_INSIDES } from './undersoldInsides.ts';
@@ -34,6 +35,7 @@ export const INSIDES: readonly Inside[] = [
   ...LASH_INSIDES,
   ...INN_INSIDES,
   ...UNDERSOLD_INSIDES,
+  ...SWALLOW_INSIDES,
   ...CAVE_INSIDES,
   ...STORM_INSIDES,
   LARDER_INSIDE,

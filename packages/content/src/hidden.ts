@@ -45,6 +45,7 @@ import { STILL_TITLES } from './stillOnLineGear.ts';
 import { STORM_WITHIN_HIDDEN } from './stormErrands.ts';
 import { STORM_HIDDEN } from './stormFolk.ts';
 import { STORM_TITLES } from './stormTale.ts';
+import { SWALLOW_HIDDEN, SWALLOW_TITLES } from './swallow.ts';
 import { SWELTER_HIDDEN } from './swelterFolk.ts';
 import { SWELTER_MORE_HIDDEN, SWELTER_TITLES } from './swelterTale.ts';
 import { TOWN_TITLES } from './townErrands.ts';
@@ -70,6 +71,7 @@ const at = (x: number, y: number, z: number, reach: number) => ({
 export const HIDDEN_PLACES: readonly HiddenPlace[] = [
   ...QUAY_HIDDEN,
   ...UNDERSOLD_HIDDEN,
+  ...SWALLOW_HIDDEN,
   ...CORAL_HIDDEN,
   ...ISLES_HIDDEN,
   {
@@ -208,6 +210,7 @@ export const TITLES: readonly Title[] = [
   { id: 'tenth-lamp', name: 'Lamp of Ten', earn: { by: 'quest', quest: 'a-step-down' } },
   ...QUAY_TITLES,
   ...UNDERSOLD_TITLES,
+  ...SWALLOW_TITLES,
   ...CORAL_TITLES,
   ...FEN_WITHIN_TITLES,
   ...CALDERA_TITLES,

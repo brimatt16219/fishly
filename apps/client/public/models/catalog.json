@@ -147,7 +147,9 @@
   "islet-the-toe": "islet-the-toe.glb",
   "inside-moon": "inside-moon.glb",
   "islet-sea-marks": "islet-sea-marks.glb",
-  "inside-undersold": "inside-undersold.glb"
+  "inside-undersold": "inside-undersold.glb",
+  "islet-swallow": "islet-swallow.glb",
+  "inside-swallow": "inside-swallow.glb"
  },
  "models": [
   {
@@ -131256,6 +131258,3157 @@
       -0.384,
       0.125,
       1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-swallow",
+   "group": "islet-swallow",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-swallow__0",
+     "triangles": 4044,
+     "min": [
+      -8.601,
+      -2.038,
+      -16.2
+     ],
+     "max": [
+      8.601,
+      5.3,
+      17.896
+     ],
+     "lights": [
+      [
+       0.0,
+       2.1,
+       13.2
+      ],
+      [
+       1.75,
+       4.8,
+       6.75
+      ]
+     ],
+     "feet": [
+      -8.601,
+      -16.2,
+      8.601,
+      13.63
+     ]
+    }
+   ]
+  },
+  {
+   "name": "swallow-jaw",
+   "group": "islet-swallow",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "swallow-jaw__0",
+     "triangles": 524,
+     "min": [
+      -5.91,
+      -3.1,
+      -1.404
+     ],
+     "max": [
+      5.91,
+      -0.28,
+      9.31
+     ],
+     "lights": [],
+     "feet": [
+      -5.91,
+      -1.404,
+      5.91,
+      9.31
+     ]
+    }
+   ]
+  },
+  {
+   "name": "swallow-fluke",
+   "group": "islet-swallow",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "swallow-fluke__0",
+     "triangles": 180,
+     "min": [
+      -4.4,
+      -0.55,
+      -4.77
+     ],
+     "max": [
+      4.4,
+      2.9,
+      0.6
+     ],
+     "lights": [],
+     "feet": [
+      -0.9,
+      -3.4,
+      0.9,
+      0.6
+     ]
+    }
+   ]
+  },
+  {
+   "name": "swallow-eye",
+   "group": "islet-swallow",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "swallow-eye__0",
+     "triangles": 288,
+     "min": [
+      -0.416,
+      -1.053,
+      -1.211
+     ],
+     "max": [
+      1.026,
+      1.35,
+      1.211
+     ],
+     "lights": [],
+     "feet": [
+      -0.416,
+      -1.211,
+      1.026,
+      1.211
+     ]
+    },
+    {
+     "node": "swallow-eye__1",
+     "triangles": 356,
+     "min": [
+      -0.416,
+      -1.053,
+      -1.211
+     ],
+     "max": [
+      1.026,
+      1.08,
+      1.211
+     ],
+     "lights": [],
+     "feet": [
+      -0.416,
+      -1.211,
+      1.026,
+      1.211
+     ]
+    },
+    {
+     "node": "swallow-eye__2",
+     "triangles": 244,
+     "min": [
+      -0.416,
+      -1.053,
+      -1.211
+     ],
+     "max": [
+      1.067,
+      1.08,
+      1.211
+     ],
+     "lights": [],
+     "feet": [
+      -0.416,
+      -1.211,
+      1.067,
+      1.211
+     ]
+    }
+   ]
+  },
+  {
+   "name": "swallow-breath",
+   "group": "islet-swallow",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "swallow-breath__0",
+     "triangles": 60,
+     "min": [
+      -0.447,
+      -0.15,
+      -0.383
+     ],
+     "max": [
+      0.475,
+      2.42,
+      0.625
+     ],
+     "lights": [],
+     "feet": [
+      -0.447,
+      -0.383,
+      0.447,
+      0.625
+     ]
+    },
+    {
+     "node": "swallow-breath__1",
+     "triangles": 100,
+     "min": [
+      -1.102,
+      0.4,
+      -0.626
+     ],
+     "max": [
+      1.256,
+      4.7,
+      0.867
+     ],
+     "lights": [],
+     "feet": [
+      -0.358,
+      -0.34,
+      0.358,
+      0.34
+     ]
+    },
+    {
+     "node": "swallow-breath__2",
+     "triangles": 120,
+     "min": [
+      -1.867,
+      1.64,
+      -0.681
+     ],
+     "max": [
+      1.954,
+      5.3,
+      0.733
+     ],
+     "lights": []
+    },
+    {
+     "node": "swallow-breath__3",
+     "triangles": 100,
+     "min": [
+      -1.797,
+      3.66,
+      -0.32
+     ],
+     "max": [
+      2.31,
+      5.8,
+      0.599
+     ],
+     "lights": []
+    }
+   ]
+  },
+  {
+   "name": "inside-swallow-porch",
+   "group": "inside-swallow",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-swallow-porch__0",
+     "triangles": 1160,
+     "min": [
+      -10.777,
+      -1.0,
+      -10.388
+     ],
+     "max": [
+      10.777,
+      0.94,
+      5.96
+     ],
+     "lights": [],
+     "feet": [
+      -10.777,
+      -10.388,
+      10.777,
+      5.96
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-swallow-porch-wall-0",
+   "group": "inside-swallow",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-swallow-porch-wall-0__0",
+     "triangles": 288,
+     "min": [
+      -9.865,
+      0.7,
+      -10.388
+     ],
+     "max": [
+      9.865,
+      6.22,
+      -7.545
+     ],
+     "lights": [],
+     "feet": [
+      -9.865,
+      -10.388,
+      9.865,
+      -8.466
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-swallow-porch-wall-2",
+   "group": "inside-swallow",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-swallow-porch-wall-2__0",
+     "triangles": 192,
+     "min": [
+      -10.777,
+      0.7,
+      -8.793
+     ],
+     "max": [
+      -8.514,
+      6.22,
+      2.769
+     ],
+     "lights": [],
+     "feet": [
+      -10.777,
+      -8.793,
+      -9.457,
+      2.769
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-swallow-porch-wall-3",
+   "group": "inside-swallow",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-swallow-porch-wall-3__0",
+     "triangles": 96,
+     "min": [
+      -10.356,
+      0.7,
+      1.737
+     ],
+     "max": [
+      -6.137,
+      6.22,
+      5.956
+     ],
+     "lights": [],
+     "feet": [
+      -10.356,
+      2.498,
+      -6.898,
+      5.956
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-swallow-porch-wall-4",
+   "group": "inside-swallow",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-swallow-porch-wall-4__0",
+     "triangles": 96,
+     "min": [
+      -7.144,
+      0.7,
+      4.524
+     ],
+     "max": [
+      7.144,
+      6.22,
+      5.96
+     ],
+     "lights": [],
+     "feet": [
+      -7.144,
+      5.456,
+      7.144,
+      5.96
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-swallow-porch-wall-5",
+   "group": "inside-swallow",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-swallow-porch-wall-5__0",
+     "triangles": 96,
+     "min": [
+      6.137,
+      0.7,
+      1.737
+     ],
+     "max": [
+      10.356,
+      6.22,
+      5.956
+     ],
+     "lights": [],
+     "feet": [
+      6.898,
+      2.498,
+      10.356,
+      5.956
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-swallow-porch-wall-6",
+   "group": "inside-swallow",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-swallow-porch-wall-6__0",
+     "triangles": 192,
+     "min": [
+      8.514,
+      0.7,
+      -8.793
+     ],
+     "max": [
+      10.777,
+      6.22,
+      2.769
+     ],
+     "lights": [],
+     "feet": [
+      9.457,
+      -8.793,
+      10.777,
+      2.769
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-swallow-parlour",
+   "group": "inside-swallow",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-swallow-parlour__0",
+     "triangles": 828,
+     "min": [
+      -8.373,
+      0.37,
+      -6.363
+     ],
+     "max": [
+      8.373,
+      1.24,
+      6.17
+     ],
+     "lights": [],
+     "feet": [
+      -8.373,
+      -6.363,
+      8.373,
+      6.17
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-swallow-parlour-wall-0",
+   "group": "inside-swallow",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-swallow-parlour-wall-0__0",
+     "triangles": 1348,
+     "min": [
+      -5.544,
+      1.0,
+      -6.36
+     ],
+     "max": [
+      5.544,
+      5.72,
+      -5.076
+     ],
+     "lights": [],
+     "feet": [
+      -5.544,
+      -6.36,
+      5.544,
+      -5.86
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-swallow-parlour-wall-1",
+   "group": "inside-swallow",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-swallow-parlour-wall-1__0",
+     "triangles": 460,
+     "min": [
+      -7.949,
+      1.0,
+      -6.363
+     ],
+     "max": [
+      -4.672,
+      5.72,
+      -3.219
+     ],
+     "lights": [],
+     "feet": [
+      -7.949,
+      -6.363,
+      -5.293,
+      -3.903
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-swallow-parlour-wall-2",
+   "group": "inside-swallow",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-swallow-parlour-wall-2__0",
+     "triangles": 1136,
+     "min": [
+      -8.373,
+      1.0,
+      -4.179
+     ],
+     "max": [
+      -6.666,
+      5.72,
+      4.179
+     ],
+     "lights": [],
+     "feet": [
+      -8.373,
+      -4.179,
+      -7.471,
+      4.179
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-swallow-parlour-wall-3",
+   "group": "inside-swallow",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-swallow-parlour-wall-3__0",
+     "triangles": 460,
+     "min": [
+      -7.939,
+      1.0,
+      3.194
+     ],
+     "max": [
+      -4.703,
+      5.72,
+      6.17
+     ],
+     "lights": [],
+     "feet": [
+      -7.939,
+      3.909,
+      -5.289,
+      6.17
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-swallow-parlour-wall-4",
+   "group": "inside-swallow",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-swallow-parlour-wall-4__0",
+     "triangles": 1348,
+     "min": [
+      -5.544,
+      1.0,
+      4.876
+     ],
+     "max": [
+      5.544,
+      5.72,
+      6.16
+     ],
+     "lights": [],
+     "feet": [
+      -5.544,
+      5.66,
+      5.544,
+      6.16
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-swallow-parlour-wall-5",
+   "group": "inside-swallow",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-swallow-parlour-wall-5__0",
+     "triangles": 460,
+     "min": [
+      4.703,
+      1.0,
+      3.194
+     ],
+     "max": [
+      7.939,
+      5.72,
+      6.17
+     ],
+     "lights": [],
+     "feet": [
+      5.289,
+      3.909,
+      7.939,
+      6.17
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-swallow-parlour-wall-6",
+   "group": "inside-swallow",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-swallow-parlour-wall-6__0",
+     "triangles": 1136,
+     "min": [
+      6.666,
+      1.0,
+      -4.179
+     ],
+     "max": [
+      8.373,
+      5.72,
+      4.179
+     ],
+     "lights": [],
+     "feet": [
+      7.471,
+      -4.179,
+      8.373,
+      4.179
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-swallow-parlour-wall-7",
+   "group": "inside-swallow",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-swallow-parlour-wall-7__0",
+     "triangles": 460,
+     "min": [
+      4.672,
+      1.0,
+      -6.363
+     ],
+     "max": [
+      7.949,
+      5.72,
+      -3.219
+     ],
+     "lights": [],
+     "feet": [
+      5.293,
+      -6.363,
+      7.949,
+      -3.903
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-swallow-belly",
+   "group": "inside-swallow",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-swallow-belly__0",
+     "triangles": 1820,
+     "min": [
+      -9.388,
+      -0.7,
+      -9.178
+     ],
+     "max": [
+      9.388,
+      2.21,
+      8.187
+     ],
+     "lights": [],
+     "feet": [
+      -9.388,
+      -9.178,
+      9.388,
+      8.187
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-swallow-belly-wall-0",
+   "group": "inside-swallow",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-swallow-belly-wall-0__0",
+     "triangles": 104,
+     "min": [
+      -3.544,
+      1.0,
+      -9.16
+     ],
+     "max": [
+      3.544,
+      6.72,
+      -7.686
+     ],
+     "lights": [],
+     "feet": [
+      -3.544,
+      -9.16,
+      3.544,
+      -8.8
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-swallow-belly-wall-1",
+   "group": "inside-swallow",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-swallow-belly-wall-1__0",
+     "triangles": 104,
+     "min": [
+      -7.724,
+      1.0,
+      -9.178
+     ],
+     "max": [
+      -2.643,
+      6.72,
+      -5.005
+     ],
+     "lights": [],
+     "feet": [
+      -7.724,
+      -9.178,
+      -3.282,
+      -5.917
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-swallow-belly-wall-2",
+   "group": "inside-swallow",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-swallow-belly-wall-2__0",
+     "triangles": 208,
+     "min": [
+      -9.388,
+      1.0,
+      -6.267
+     ],
+     "max": [
+      -6.312,
+      6.72,
+      2.544
+     ],
+     "lights": [],
+     "feet": [
+      -9.388,
+      -6.267,
+      -7.347,
+      2.544
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-swallow-belly-wall-3",
+   "group": "inside-swallow",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-swallow-belly-wall-3__0",
+     "triangles": 208,
+     "min": [
+      -9.382,
+      1.0,
+      1.696
+     ],
+     "max": [
+      -2.393,
+      6.72,
+      8.187
+     ],
+     "lights": [],
+     "feet": [
+      -9.382,
+      2.277,
+      -2.87,
+      8.187
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-swallow-belly-wall-4",
+   "group": "inside-swallow",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-swallow-belly-wall-4__0",
+     "triangles": 104,
+     "min": [
+      -3.144,
+      1.0,
+      6.686
+     ],
+     "max": [
+      3.144,
+      6.72,
+      8.16
+     ],
+     "lights": [],
+     "feet": [
+      -3.144,
+      7.8,
+      3.144,
+      8.16
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-swallow-belly-wall-5",
+   "group": "inside-swallow",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-swallow-belly-wall-5__0",
+     "triangles": 208,
+     "min": [
+      2.393,
+      1.0,
+      1.696
+     ],
+     "max": [
+      9.382,
+      6.72,
+      8.187
+     ],
+     "lights": [],
+     "feet": [
+      2.87,
+      2.277,
+      9.382,
+      8.187
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-swallow-belly-wall-6",
+   "group": "inside-swallow",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-swallow-belly-wall-6__0",
+     "triangles": 208,
+     "min": [
+      6.312,
+      1.0,
+      -6.267
+     ],
+     "max": [
+      9.388,
+      6.72,
+      2.544
+     ],
+     "lights": [],
+     "feet": [
+      7.347,
+      -6.267,
+      9.388,
+      2.544
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-swallow-belly-wall-7",
+   "group": "inside-swallow",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-swallow-belly-wall-7__0",
+     "triangles": 104,
+     "min": [
+      2.643,
+      1.0,
+      -9.178
+     ],
+     "max": [
+      7.724,
+      6.72,
+      -5.005
+     ],
+     "lights": [],
+     "feet": [
+      3.282,
+      -9.178,
+      7.724,
+      -5.917
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-swallow-heart",
+   "group": "inside-swallow",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-swallow-heart__0",
+     "triangles": 816,
+     "min": [
+      -6.183,
+      0.37,
+      -5.968
+     ],
+     "max": [
+      6.183,
+      1.24,
+      5.578
+     ],
+     "lights": [],
+     "feet": [
+      -6.183,
+      -5.968,
+      6.183,
+      5.578
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-swallow-heart-wall-0",
+   "group": "inside-swallow",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-swallow-heart-wall-0__0",
+     "triangles": 104,
+     "min": [
+      -2.544,
+      1.0,
+      -5.96
+     ],
+     "max": [
+      2.544,
+      6.12,
+      -4.6
+     ],
+     "lights": [],
+     "feet": [
+      -2.544,
+      -5.96,
+      2.544,
+      -5.462
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-swallow-heart-wall-1",
+   "group": "inside-swallow",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-swallow-heart-wall-1__0",
+     "triangles": 104,
+     "min": [
+      -5.342,
+      1.0,
+      -5.968
+     ],
+     "max": [
+      -1.644,
+      6.12,
+      -2.544
+     ],
+     "lights": [],
+     "feet": [
+      -5.342,
+      -5.968,
+      -2.29,
+      -3.294
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-swallow-heart-wall-2",
+   "group": "inside-swallow",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-swallow-heart-wall-2__0",
+     "triangles": 208,
+     "min": [
+      -6.183,
+      1.0,
+      -3.623
+     ],
+     "max": [
+      -3.994,
+      6.12,
+      3.623
+     ],
+     "lights": [],
+     "feet": [
+      -6.183,
+      -3.623,
+      -4.865,
+      3.623
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-swallow-heart-wall-3",
+   "group": "inside-swallow",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-swallow-heart-wall-3__0",
+     "triangles": 104,
+     "min": [
+      -5.323,
+      1.0,
+      2.496
+     ],
+     "max": [
+      -1.712,
+      6.12,
+      5.578
+     ],
+     "lights": [],
+     "feet": [
+      -5.323,
+      3.286,
+      -2.282,
+      5.578
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-swallow-heart-wall-4",
+   "group": "inside-swallow",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-swallow-heart-wall-4__0",
+     "triangles": 104,
+     "min": [
+      -2.544,
+      1.0,
+      4.2
+     ],
+     "max": [
+      2.544,
+      6.12,
+      5.56
+     ],
+     "lights": [],
+     "feet": [
+      -2.544,
+      5.062,
+      2.544,
+      5.56
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-swallow-heart-wall-5",
+   "group": "inside-swallow",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-swallow-heart-wall-5__0",
+     "triangles": 104,
+     "min": [
+      1.712,
+      1.0,
+      2.496
+     ],
+     "max": [
+      5.323,
+      6.12,
+      5.578
+     ],
+     "lights": [],
+     "feet": [
+      2.282,
+      3.286,
+      5.323,
+      5.578
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-swallow-heart-wall-6",
+   "group": "inside-swallow",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-swallow-heart-wall-6__0",
+     "triangles": 208,
+     "min": [
+      3.994,
+      1.0,
+      -3.623
+     ],
+     "max": [
+      6.183,
+      6.12,
+      3.623
+     ],
+     "lights": [],
+     "feet": [
+      4.865,
+      -3.623,
+      6.183,
+      3.623
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-swallow-heart-wall-7",
+   "group": "inside-swallow",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-swallow-heart-wall-7__0",
+     "triangles": 104,
+     "min": [
+      1.644,
+      1.0,
+      -5.968
+     ],
+     "max": [
+      5.342,
+      6.12,
+      -2.544
+     ],
+     "lights": [],
+     "feet": [
+      2.29,
+      -5.968,
+      5.342,
+      -3.294
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-swallow-hatch",
+   "group": "inside-swallow",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-swallow-hatch__0",
+     "triangles": 784,
+     "min": [
+      -4.26,
+      0.37,
+      -4.36
+     ],
+     "max": [
+      4.26,
+      1.24,
+      4.164
+     ],
+     "lights": [],
+     "feet": [
+      -4.26,
+      -4.36,
+      4.26,
+      4.164
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-swallow-hatch-wall-0",
+   "group": "inside-swallow",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-swallow-hatch-wall-0__0",
+     "triangles": 112,
+     "min": [
+      -1.944,
+      1.0,
+      -4.36
+     ],
+     "max": [
+      1.944,
+      7.52,
+      -2.734
+     ],
+     "lights": [],
+     "feet": [
+      -1.944,
+      -4.36,
+      1.944,
+      -4.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-swallow-hatch-wall-1",
+   "group": "inside-swallow",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-swallow-hatch-wall-1__0",
+     "triangles": 112,
+     "min": [
+      -4.256,
+      1.0,
+      -4.356
+     ],
+     "max": [
+      -0.803,
+      7.52,
+      -0.903
+     ],
+     "lights": [],
+     "feet": [
+      -4.256,
+      -4.356,
+      -1.698,
+      -1.798
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-swallow-hatch-wall-2",
+   "group": "inside-swallow",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-swallow-hatch-wall-2__0",
+     "triangles": 112,
+     "min": [
+      -4.26,
+      1.0,
+      -2.044
+     ],
+     "max": [
+      -2.634,
+      7.52,
+      2.044
+     ],
+     "lights": [],
+     "feet": [
+      -4.26,
+      -2.044,
+      -3.9,
+      2.044
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-swallow-hatch-wall-3",
+   "group": "inside-swallow",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-swallow-hatch-wall-3__0",
+     "triangles": 112,
+     "min": [
+      -4.248,
+      1.0,
+      0.865
+     ],
+     "max": [
+      -0.844,
+      7.52,
+      4.164
+     ],
+     "lights": [],
+     "feet": [
+      -4.248,
+      1.803,
+      -1.693,
+      4.164
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-swallow-hatch-wall-4",
+   "group": "inside-swallow",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-swallow-hatch-wall-4__0",
+     "triangles": 112,
+     "min": [
+      -1.944,
+      1.0,
+      2.534
+     ],
+     "max": [
+      1.944,
+      7.52,
+      4.16
+     ],
+     "lights": [],
+     "feet": [
+      -1.944,
+      3.8,
+      1.944,
+      4.16
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-swallow-hatch-wall-5",
+   "group": "inside-swallow",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-swallow-hatch-wall-5__0",
+     "triangles": 112,
+     "min": [
+      0.844,
+      1.0,
+      0.865
+     ],
+     "max": [
+      4.248,
+      7.52,
+      4.164
+     ],
+     "lights": [],
+     "feet": [
+      1.693,
+      1.803,
+      4.248,
+      4.164
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-swallow-hatch-wall-6",
+   "group": "inside-swallow",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-swallow-hatch-wall-6__0",
+     "triangles": 112,
+     "min": [
+      2.634,
+      1.0,
+      -2.044
+     ],
+     "max": [
+      4.26,
+      7.52,
+      2.044
+     ],
+     "lights": [],
+     "feet": [
+      3.9,
+      -2.044,
+      4.26,
+      2.044
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-swallow-hatch-wall-7",
+   "group": "inside-swallow",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-swallow-hatch-wall-7__0",
+     "triangles": 112,
+     "min": [
+      0.803,
+      1.0,
+      -4.356
+     ],
+     "max": [
+      4.256,
+      7.52,
+      -0.903
+     ],
+     "lights": [],
+     "feet": [
+      1.698,
+      -4.356,
+      4.256,
+      -1.798
+     ]
+    }
+   ]
+  },
+  {
+   "name": "swallow-rib",
+   "group": "inside-swallow",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "swallow-rib__0",
+     "triangles": 60,
+     "min": [
+      -0.31,
+      0.0,
+      -0.13
+     ],
+     "max": [
+      0.31,
+      4.4,
+      1.42
+     ],
+     "lights": [],
+     "feet": [
+      -0.25,
+      -0.1,
+      0.25,
+      0.3
+     ]
+    },
+    {
+     "node": "swallow-rib__1",
+     "triangles": 108,
+     "min": [
+      -0.31,
+      0.0,
+      -0.13
+     ],
+     "max": [
+      0.31,
+      4.4,
+      1.42
+     ],
+     "lights": [],
+     "feet": [
+      -0.25,
+      -0.1,
+      0.25,
+      0.3
+     ]
+    }
+   ]
+  },
+  {
+   "name": "swallow-arch",
+   "group": "inside-swallow",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "swallow-arch__0",
+     "triangles": 240,
+     "min": [
+      -1.19,
+      0.0,
+      -0.1
+     ],
+     "max": [
+      1.19,
+      1.957,
+      0.34
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "swallow-kerb",
+   "group": "inside-swallow",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "swallow-kerb__0",
+     "triangles": 440,
+     "min": [
+      -5.149,
+      0.0,
+      -5.083
+     ],
+     "max": [
+      5.149,
+      0.17,
+      5.197
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "swallow-post",
+   "group": "inside-swallow",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "swallow-post__0",
+     "triangles": 100,
+     "min": [
+      -0.194,
+      -0.1,
+      -0.194
+     ],
+     "max": [
+      0.194,
+      1.14,
+      0.194
+     ],
+     "lights": [],
+     "feet": [
+      -0.15,
+      -0.15,
+      0.15,
+      0.15
+     ]
+    }
+   ]
+  },
+  {
+   "name": "swallow-board",
+   "group": "inside-swallow",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "swallow-board__0",
+     "triangles": 192,
+     "min": [
+      -0.81,
+      0.0,
+      -0.075
+     ],
+     "max": [
+      0.81,
+      1.82,
+      0.075
+     ],
+     "lights": [],
+     "feet": [
+      -0.75,
+      -0.15,
+      0.75,
+      0.15
+     ]
+    }
+   ]
+  },
+  {
+   "name": "swallow-crates",
+   "group": "inside-swallow",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "swallow-crates__0",
+     "triangles": 190,
+     "min": [
+      -0.924,
+      0.0,
+      -0.481
+     ],
+     "max": [
+      1.096,
+      2.382,
+      0.523
+     ],
+     "lights": [],
+     "feet": [
+      -0.924,
+      -0.481,
+      0.954,
+      0.523
+     ]
+    }
+   ]
+  },
+  {
+   "name": "swallow-mat",
+   "group": "inside-swallow",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "swallow-mat__0",
+     "triangles": 48,
+     "min": [
+      -0.65,
+      0.0,
+      -0.4
+     ],
+     "max": [
+      0.65,
+      0.06,
+      0.4
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "swallow-bar",
+   "group": "inside-swallow",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "swallow-bar__0",
+     "triangles": 544,
+     "min": [
+      -1.9,
+      0.0,
+      -1.55
+     ],
+     "max": [
+      1.9,
+      2.53,
+      0.495
+     ],
+     "lights": [],
+     "feet": [
+      -1.85,
+      -0.35,
+      1.85,
+      0.35
+     ]
+    }
+   ]
+  },
+  {
+   "name": "swallow-pepper",
+   "group": "inside-swallow",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "swallow-pepper__0",
+     "triangles": 182,
+     "min": [
+      -0.368,
+      0.0,
+      -0.368
+     ],
+     "max": [
+      0.368,
+      0.81,
+      0.368
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "swallow-stove",
+   "group": "inside-swallow",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "swallow-stove__0",
+     "triangles": 360,
+     "min": [
+      -0.609,
+      0.0,
+      -0.64
+     ],
+     "max": [
+      0.609,
+      4.1,
+      0.66
+     ],
+     "lights": [
+      [
+       0.0,
+       0.8,
+       0.64
+      ]
+     ],
+     "feet": [
+      -0.6,
+      -0.6,
+      0.6,
+      0.6
+     ]
+    }
+   ]
+  },
+  {
+   "name": "swallow-armchair",
+   "group": "inside-swallow",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "swallow-armchair__0",
+     "triangles": 268,
+     "min": [
+      -0.57,
+      0.0,
+      -0.641
+     ],
+     "max": [
+      0.57,
+      1.308,
+      0.47
+     ],
+     "lights": [],
+     "feet": [
+      -0.55,
+      -0.475,
+      0.55,
+      0.475
+     ]
+    },
+    {
+     "node": "swallow-armchair__1",
+     "triangles": 300,
+     "min": [
+      -0.57,
+      0.0,
+      -0.641
+     ],
+     "max": [
+      0.57,
+      1.308,
+      0.47
+     ],
+     "lights": [],
+     "feet": [
+      -0.55,
+      -0.475,
+      0.55,
+      0.475
+     ]
+    }
+   ]
+  },
+  {
+   "name": "swallow-table",
+   "group": "inside-swallow",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "swallow-table__0",
+     "triangles": 264,
+     "min": [
+      -0.821,
+      0.0,
+      -0.821
+     ],
+     "max": [
+      0.821,
+      1.148,
+      0.821
+     ],
+     "lights": [],
+     "feet": [
+      -0.7,
+      -0.7,
+      0.7,
+      0.7
+     ]
+    }
+   ]
+  },
+  {
+   "name": "swallow-suitcases",
+   "group": "inside-swallow",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "swallow-suitcases__0",
+     "triangles": 280,
+     "min": [
+      -0.6,
+      -0.005,
+      -0.369
+     ],
+     "max": [
+      0.6,
+      1.72,
+      0.39
+     ],
+     "lights": [],
+     "feet": [
+      -0.6,
+      -0.375,
+      0.6,
+      0.375
+     ]
+    }
+   ]
+  },
+  {
+   "name": "swallow-rug",
+   "group": "inside-swallow",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "swallow-rug__0",
+     "triangles": 360,
+     "min": [
+      -2.452,
+      0.0,
+      -1.765
+     ],
+     "max": [
+      2.452,
+      0.053,
+      1.765
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "swallow-tall-clock",
+   "group": "inside-swallow",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "swallow-tall-clock__0",
+     "triangles": 228,
+     "min": [
+      -0.48,
+      0.0,
+      -0.28
+     ],
+     "max": [
+      1.003,
+      2.9,
+      0.566
+     ],
+     "lights": [],
+     "feet": [
+      -0.43,
+      -0.3,
+      0.43,
+      0.3
+     ]
+    }
+   ]
+  },
+  {
+   "name": "swallow-green-door",
+   "group": "inside-swallow",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "swallow-green-door__0",
+     "triangles": 200,
+     "min": [
+      -0.95,
+      0.0,
+      -0.0
+     ],
+     "max": [
+      0.95,
+      3.05,
+      0.77
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "swallow-ladder",
+   "group": "inside-swallow",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "swallow-ladder__0",
+     "triangles": 346,
+     "min": [
+      -0.988,
+      0.0,
+      0.065
+     ],
+     "max": [
+      0.988,
+      3.9,
+      1.375
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "swallow-long-ladder",
+   "group": "inside-swallow",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "swallow-long-ladder__0",
+     "triangles": 260,
+     "min": [
+      -0.753,
+      0.0,
+      0.3
+     ],
+     "max": [
+      0.753,
+      6.173,
+      2.257
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "swallow-daylight",
+   "group": "inside-swallow",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "swallow-daylight__0",
+     "triangles": 104,
+     "min": [
+      -1.219,
+      0.0,
+      -1.25
+     ],
+     "max": [
+      1.219,
+      0.045,
+      1.25
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "swallow-coats",
+   "group": "inside-swallow",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "swallow-coats__0",
+     "triangles": 120,
+     "min": [
+      -0.75,
+      0.0,
+      -0.16
+     ],
+     "max": [
+      1.135,
+      1.84,
+      0.285
+     ],
+     "lights": [],
+     "feet": [
+      -0.8,
+      -0.25,
+      0.8,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "swallow-flight",
+   "group": "inside-swallow",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "swallow-flight__0",
+     "triangles": 168,
+     "min": [
+      -0.8,
+      0.0,
+      -0.0
+     ],
+     "max": [
+      0.8,
+      1.21,
+      2.24
+     ],
+     "lights": [],
+     "feet": [
+      -0.8,
+      -0.0,
+      0.8,
+      2.24
+     ]
+    }
+   ]
+  },
+  {
+   "name": "swallow-rail",
+   "group": "inside-swallow",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "swallow-rail__0",
+     "triangles": 156,
+     "min": [
+      -3.8,
+      0.0,
+      -0.07
+     ],
+     "max": [
+      3.8,
+      0.88,
+      0.115
+     ],
+     "lights": [],
+     "feet": [
+      -3.8,
+      -0.08,
+      3.8,
+      0.08
+     ]
+    }
+   ]
+  },
+  {
+   "name": "swallow-tub",
+   "group": "inside-swallow",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "swallow-tub__0",
+     "triangles": 204,
+     "min": [
+      -0.59,
+      0.0,
+      -0.62
+     ],
+     "max": [
+      0.59,
+      1.057,
+      0.62
+     ],
+     "lights": [],
+     "feet": [
+      -0.575,
+      -0.575,
+      0.575,
+      0.575
+     ]
+    }
+   ]
+  },
+  {
+   "name": "swallow-stool",
+   "group": "inside-swallow",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "swallow-stool__0",
+     "triangles": 96,
+     "min": [
+      -0.32,
+      0.0,
+      -0.315
+     ],
+     "max": [
+      0.301,
+      0.67,
+      0.315
+     ],
+     "lights": [],
+     "feet": [
+      -0.3,
+      -0.3,
+      0.3,
+      0.3
+     ]
+    }
+   ]
+  },
+  {
+   "name": "swallow-chair",
+   "group": "inside-swallow",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "swallow-chair__0",
+     "triangles": 156,
+     "min": [
+      -0.374,
+      -0.004,
+      -0.414
+     ],
+     "max": [
+      0.374,
+      1.249,
+      0.32
+     ],
+     "lights": [],
+     "feet": [
+      -0.3,
+      -0.3,
+      0.3,
+      0.3
+     ]
+    }
+   ]
+  },
+  {
+   "name": "swallow-lamp",
+   "group": "inside-swallow",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "swallow-lamp__0",
+     "triangles": 116,
+     "min": [
+      -0.314,
+      -1.2,
+      -0.314
+     ],
+     "max": [
+      0.314,
+      0.0,
+      0.314
+     ],
+     "lights": [
+      [
+       0.0,
+       -1.2,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -0.314,
+      -0.314,
+      0.314,
+      0.314
+     ]
+    }
+   ]
+  },
+  {
+   "name": "swallow-washing",
+   "group": "inside-swallow",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "swallow-washing__0",
+     "triangles": 576,
+     "min": [
+      -6.0,
+      -1.888,
+      -0.045
+     ],
+     "max": [
+      6.0,
+      0.02,
+      0.19
+     ],
+     "lights": [],
+     "feet": [
+      -6.0,
+      -0.045,
+      6.0,
+      0.19
+     ]
+    },
+    {
+     "node": "swallow-washing__1",
+     "triangles": 576,
+     "min": [
+      -6.0,
+      -1.888,
+      -0.18
+     ],
+     "max": [
+      6.0,
+      0.02,
+      0.045
+     ],
+     "lights": [],
+     "feet": [
+      -6.0,
+      -0.18,
+      6.0,
+      0.045
+     ]
+    }
+   ]
+  },
+  {
+   "name": "swallow-rope",
+   "group": "inside-swallow",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "swallow-rope__0",
+     "triangles": 196,
+     "min": [
+      -0.36,
+      0.0,
+      -0.25
+     ],
+     "max": [
+      0.338,
+      3.22,
+      1.255
+     ],
+     "lights": [],
+     "feet": [
+      -0.2,
+      -0.2,
+      0.2,
+      0.2
+     ]
+    },
+    {
+     "node": "swallow-rope__1",
+     "triangles": 196,
+     "min": [
+      -0.352,
+      0.0,
+      -0.25
+     ],
+     "max": [
+      0.331,
+      3.22,
+      1.255
+     ],
+     "lights": [],
+     "feet": [
+      -0.2,
+      -0.2,
+      0.2,
+      0.2
+     ]
+    }
+   ]
+  },
+  {
+   "name": "swallow-gauge",
+   "group": "inside-swallow",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "swallow-gauge__0",
+     "triangles": 72,
+     "min": [
+      -1.56,
+      0.0,
+      -0.1
+     ],
+     "max": [
+      1.56,
+      2.82,
+      0.1
+     ],
+     "lights": [],
+     "feet": [
+      -1.55,
+      -0.175,
+      1.55,
+      0.175
+     ]
+    }
+   ]
+  },
+  {
+   "name": "swallow-tile",
+   "group": "inside-swallow",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "swallow-tile__0",
+     "triangles": 120,
+     "min": [
+      -0.31,
+      -0.31,
+      -0.03
+     ],
+     "max": [
+      0.31,
+      0.31,
+      0.055
+     ],
+     "lights": [],
+     "feet": [
+      -0.31,
+      -0.03,
+      0.31,
+      0.055
+     ]
+    },
+    {
+     "node": "swallow-tile__1",
+     "triangles": 30,
+     "min": [
+      -0.31,
+      -0.31,
+      -0.03
+     ],
+     "max": [
+      0.31,
+      0.31,
+      0.075
+     ],
+     "lights": [],
+     "feet": [
+      -0.31,
+      -0.03,
+      0.31,
+      0.075
+     ]
+    },
+    {
+     "node": "swallow-tile__2",
+     "triangles": 48,
+     "min": [
+      -0.31,
+      -0.31,
+      -0.03
+     ],
+     "max": [
+      0.31,
+      0.31,
+      0.07
+     ],
+     "lights": [],
+     "feet": [
+      -0.31,
+      -0.03,
+      0.31,
+      0.07
+     ]
+    },
+    {
+     "node": "swallow-tile__3",
+     "triangles": 48,
+     "min": [
+      -0.31,
+      -0.31,
+      -0.03
+     ],
+     "max": [
+      0.31,
+      0.31,
+      0.07
+     ],
+     "lights": [],
+     "feet": [
+      -0.31,
+      -0.03,
+      0.31,
+      0.07
+     ]
+    },
+    {
+     "node": "swallow-tile__4",
+     "triangles": 132,
+     "min": [
+      -0.35,
+      -0.35,
+      -0.04
+     ],
+     "max": [
+      0.35,
+      0.35,
+      0.055
+     ],
+     "lights": [],
+     "feet": [
+      -0.35,
+      -0.04,
+      0.35,
+      0.055
+     ]
+    },
+    {
+     "node": "swallow-tile__5",
+     "triangles": 42,
+     "min": [
+      -0.35,
+      -0.35,
+      -0.04
+     ],
+     "max": [
+      0.35,
+      0.35,
+      0.075
+     ],
+     "lights": [],
+     "feet": [
+      -0.35,
+      -0.04,
+      0.35,
+      0.075
+     ]
+    },
+    {
+     "node": "swallow-tile__6",
+     "triangles": 60,
+     "min": [
+      -0.35,
+      -0.35,
+      -0.04
+     ],
+     "max": [
+      0.35,
+      0.35,
+      0.07
+     ],
+     "lights": [],
+     "feet": [
+      -0.35,
+      -0.04,
+      0.35,
+      0.07
+     ]
+    },
+    {
+     "node": "swallow-tile__7",
+     "triangles": 60,
+     "min": [
+      -0.35,
+      -0.35,
+      -0.04
+     ],
+     "max": [
+      0.35,
+      0.35,
+      0.07
+     ],
+     "lights": [],
+     "feet": [
+      -0.35,
+      -0.04,
+      0.35,
+      0.07
+     ]
+    }
+   ]
+  },
+  {
+   "name": "swallow-clock",
+   "group": "inside-swallow",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "swallow-clock__0",
+     "triangles": 88,
+     "min": [
+      -0.348,
+      -0.348,
+      -0.0
+     ],
+     "max": [
+      0.348,
+      0.348,
+      0.21
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "swallow-clock__1",
+     "triangles": 56,
+     "min": [
+      -0.35,
+      -0.35,
+      -0.01
+     ],
+     "max": [
+      0.35,
+      0.35,
+      0.21
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "swallow-clock__2",
+     "triangles": 128,
+     "min": [
+      -0.45,
+      -0.95,
+      -0.07
+     ],
+     "max": [
+      0.45,
+      0.64,
+      0.23
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "swallow-hand",
+   "group": "inside-swallow",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "swallow-hand__0",
+     "triangles": 12,
+     "min": [
+      -0.023,
+      -0.02,
+      -0.01
+     ],
+     "max": [
+      0.023,
+      0.21,
+      0.01
+     ],
+     "lights": [],
+     "feet": [
+      -0.023,
+      -0.01,
+      0.023,
+      0.01
+     ]
+    },
+    {
+     "node": "swallow-hand__1",
+     "triangles": 12,
+     "min": [
+      -0.023,
+      -0.02,
+      -0.01
+     ],
+     "max": [
+      0.023,
+      0.13,
+      0.01
+     ],
+     "lights": [],
+     "feet": [
+      -0.023,
+      -0.01,
+      0.023,
+      0.01
+     ]
+    }
+   ]
+  },
+  {
+   "name": "swallow-heart",
+   "group": "inside-swallow",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "swallow-heart__0",
+     "triangles": 388,
+     "min": [
+      -3.061,
+      0.25,
+      -1.265
+     ],
+     "max": [
+      3.034,
+      4.554,
+      1.198
+     ],
+     "lights": [
+      [
+       0.0,
+       2.1,
+       1.15
+      ]
+     ],
+     "feet": [
+      -1.4,
+      -0.9,
+      1.4,
+      0.9
+     ]
+    },
+    {
+     "node": "swallow-heart__1",
+     "triangles": 388,
+     "min": [
+      -3.061,
+      0.259,
+      -1.27
+     ],
+     "max": [
+      3.034,
+      4.554,
+      1.27
+     ],
+     "lights": [
+      [
+       0.0,
+       2.1,
+       1.15
+      ]
+     ],
+     "feet": [
+      -1.4,
+      -0.9,
+      1.4,
+      0.9
+     ]
+    },
+    {
+     "node": "swallow-heart__2",
+     "triangles": 388,
+     "min": [
+      -3.061,
+      0.268,
+      -1.342
+     ],
+     "max": [
+      3.034,
+      4.554,
+      1.342
+     ],
+     "lights": [
+      [
+       0.0,
+       2.1,
+       1.15
+      ]
+     ],
+     "feet": [
+      -1.4,
+      -0.9,
+      1.4,
+      0.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "swallow-curtain",
+   "group": "inside-swallow",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "swallow-curtain__0",
+     "triangles": 72,
+     "min": [
+      -0.36,
+      -5.0,
+      -0.0
+     ],
+     "max": [
+      0.36,
+      0.0,
+      0.125
+     ],
+     "lights": [],
+     "feet": [
+      -0.36,
+      -0.0,
+      0.36,
+      0.125
+     ]
+    }
+   ]
+  },
+  {
+   "name": "swallow-opening",
+   "group": "inside-swallow",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "swallow-opening__0",
+     "triangles": 876,
+     "min": [
+      -5.205,
+      0.0,
+      -0.04
+     ],
+     "max": [
+      5.205,
+      4.42,
+      0.12
+     ],
+     "lights": [],
+     "feet": [
+      -5.205,
+      -0.04,
+      5.205,
+      0.12
+     ]
+    },
+    {
+     "node": "swallow-opening__1",
+     "triangles": 708,
+     "min": [
+      -5.205,
+      0.0,
+      -0.04
+     ],
+     "max": [
+      5.205,
+      4.42,
+      0.12
+     ],
+     "lights": [],
+     "feet": [
+      -5.205,
+      -0.04,
+      5.205,
+      0.12
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-marjorie",
+   "group": "townsfolk",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-marjorie__0",
+     "triangles": 224,
+     "min": [
+      -0.45,
+      0.0,
+      -0.42
+     ],
+     "max": [
+      0.44,
+      1.26,
+      0.47
+     ],
+     "lights": [],
+     "feet": [
+      -0.45,
+      -0.42,
+      0.44,
+      0.47
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-marjorie-head",
+   "group": "townsfolk",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-marjorie-head__0",
+     "triangles": 164,
+     "min": [
+      -0.27,
+      0.02,
+      -0.285
+     ],
+     "max": [
+      0.27,
+      0.78,
+      0.245
+     ],
+     "lights": [],
+     "feet": [
+      -0.27,
+      -0.285,
+      0.27,
+      0.245
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-norbert",
+   "group": "townsfolk",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-norbert__0",
+     "triangles": 328,
+     "min": [
+      -0.383,
+      0.0,
+      -0.165
+     ],
+     "max": [
+      0.36,
+      2.14,
+      0.479
+     ],
+     "lights": [],
+     "feet": [
+      -0.37,
+      -0.165,
+      0.36,
+      0.479
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-norbert-head",
+   "group": "townsfolk",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-norbert-head__0",
+     "triangles": 168,
+     "min": [
+      -0.28,
+      0.02,
+      -0.26
+     ],
+     "max": [
+      0.28,
+      0.66,
+      0.29
+     ],
+     "lights": [],
+     "feet": [
+      -0.28,
+      -0.26,
+      0.28,
+      0.29
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-tarrow",
+   "group": "townsfolk",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-tarrow__0",
+     "triangles": 264,
+     "min": [
+      -0.547,
+      0.0,
+      -0.25
+     ],
+     "max": [
+      0.53,
+      1.29,
+      0.499
+     ],
+     "lights": [],
+     "feet": [
+      -0.547,
+      -0.25,
+      0.53,
+      0.499
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-tarrow-head",
+   "group": "townsfolk",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-tarrow-head__0",
+     "triangles": 212,
+     "min": [
+      -0.348,
+      0.02,
+      -0.348
+     ],
+     "max": [
+      0.348,
+      0.7,
+      0.348
+     ],
+     "lights": [],
+     "feet": [
+      -0.348,
+      -0.348,
+      0.348,
+      0.348
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-odile",
+   "group": "townsfolk",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-odile__0",
+     "triangles": 292,
+     "min": [
+      -0.37,
+      0.0,
+      -0.16
+     ],
+     "max": [
+      0.37,
+      1.28,
+      0.515
+     ],
+     "lights": [],
+     "feet": [
+      -0.37,
+      -0.16,
+      0.37,
+      0.515
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-odile-head",
+   "group": "townsfolk",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-odile-head__0",
+     "triangles": 168,
+     "min": [
+      -0.384,
+      0.02,
+      -0.235
+     ],
+     "max": [
+      0.384,
+      0.62,
+      0.38
+     ],
+     "lights": [],
+     "feet": [
+      -0.384,
+      -0.235,
+      0.384,
+      0.38
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-thermidor",
+   "group": "townsfolk",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-thermidor__0",
+     "triangles": 488,
+     "min": [
+      -0.592,
+      -0.129,
+      -1.052
+     ],
+     "max": [
+      0.61,
+      1.16,
+      0.431
+     ],
+     "lights": [],
+     "feet": [
+      -0.592,
+      -1.052,
+      0.61,
+      0.431
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-thermidor-head",
+   "group": "townsfolk",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-thermidor-head__0",
+     "triangles": 244,
+     "min": [
+      -0.602,
+      -0.047,
+      -0.2
+     ],
+     "max": [
+      0.602,
+      0.682,
+      0.5
+     ],
+     "lights": [],
+     "feet": [
+      -0.602,
+      -0.2,
+      0.602,
+      0.5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-mossop",
+   "group": "townsfolk",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-mossop__0",
+     "triangles": 352,
+     "min": [
+      -0.54,
+      0.0,
+      -0.535
+     ],
+     "max": [
+      0.81,
+      0.5,
+      0.535
+     ],
+     "lights": [],
+     "feet": [
+      -0.475,
+      -0.475,
+      0.475,
+      0.475
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-mossop-head",
+   "group": "townsfolk",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-mossop-head__0",
+     "triangles": 188,
+     "min": [
+      -0.28,
+      0.0,
+      -0.135
+     ],
+     "max": [
+      0.28,
+      0.4,
+      0.17
+     ],
+     "lights": [],
+     "feet": [
+      -0.28,
+      -0.135,
+      0.28,
+      0.17
      ]
     }
    ]

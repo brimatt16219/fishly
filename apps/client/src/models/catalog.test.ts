@@ -249,6 +249,11 @@ describe('the model files', () => {
             for (const value of [...version.min, ...version.max]) {
               expect(Math.abs(value)).toBeLessThanOrEqual(7);
             }
+          } else if (/^(islet|inside)-swallow$/.test(model.group) && model.sits === 'joint') {
+            // The jaw and the tail of a whale, her breath, and what hangs in her across a whole room.
+            for (const value of [...version.min, ...version.max]) {
+              expect(Math.abs(value)).toBeLessThanOrEqual(10);
+            }
           } else if (model.sits === 'joint') {
             // A part of the character, hung on the head or the back: within
             // 1.2 metres of the joint it hangs from (a net handle rises highest).
