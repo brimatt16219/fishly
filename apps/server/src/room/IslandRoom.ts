@@ -2163,6 +2163,13 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     // Another server may still have a page of theirs, when there are several or while a new version goes up.
     page.key = await store.claim(playerId, {
       ask: () => this.social.tell(playerId, { kind: 'taken', turn }),
+      gone: () => page.replaced,
+      // Whoever still has them did not make way, since it sat down later than this page
+      // asked. Now this one is the later.
+      forced: () => {
+        turn.at = Date.now();
+        this.social.tell(playerId, { kind: 'taken', turn });
+      },
     });
     // Read only now, when nothing they did elsewhere is still to be written.
     return {

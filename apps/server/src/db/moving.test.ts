@@ -87,6 +87,27 @@ describe.each([
     expect((await store.load(id)).coins).toBe(1000);
   });
 
+  it('does not take the seat for a page that was told to go while it waited', async () => {
+    const id = await newPlayer();
+    const newer = await store.claim(id);
+    let gone = false;
+    const older = store.claim(id, { patience: 400, gone: () => gone });
+    gone = true;
+    await expect(older).rejects.toThrow(LostSeat);
+    await store.collect(newer, { coins: 7, xp: 0, bait: {} }, EMPTY);
+    expect((await store.load(id)).coins).toBe(7);
+  });
+
+  it('says when it took the player from a page that never let go, and only then', async () => {
+    const id = await newPlayer();
+    let forced = 0;
+    const how = { patience: 100, forced: () => forced++ };
+    await store.claim(id, how);
+    expect(forced).toBe(0);
+    await store.claim(id, how);
+    expect(forced).toBe(1);
+  });
+
   it('does not wait where nobody is left', async () => {
     const id = await newPlayer();
     await store.giveUp(await store.claim(id));
