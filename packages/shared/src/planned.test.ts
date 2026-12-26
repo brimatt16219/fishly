@@ -217,7 +217,9 @@ describe('what is on no chart', () => {
         expect(between(one, other), `${one.id} ${other.id}`).toBeGreaterThan(90);
       }
     });
-    const kept = PLANNED_BELOW.filter(({ id }) => id === 'choir-below' || id === 'godsdeep-below');
+    const kept = PLANNED_BELOW.filter(({ id }) =>
+      ['choir-below', 'godsdeep-below', 'dangles-above'].includes(id),
+    );
     for (const { sea } of INSIDE_ROOMS) {
       // The drowned city and the ledges lie in the ground kept for them, and leave none of it.
       if (kept.some(({ x, z, radius }) => Math.hypot(sea.x - x, sea.z - z) < radius)) continue;

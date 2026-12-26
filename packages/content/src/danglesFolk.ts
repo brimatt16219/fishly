@@ -12,14 +12,14 @@ export const DANGLES_FOLK: readonly Townsperson[] = [
   {
     // Whoever comes up meets the harbour master of a harbour without water.
     id: 'aloysius',
-    name: 'Commander Aloysius Tether',
+    name: 'Aloysius Tether',
     role: 'Harbour master',
     area: 'lanternquay',
     ...above(seen('first', 3.4, -11.4)),
     y: Y,
     turn: 0,
     reach: 2.6,
-    greeting: 'Welcome aboard. You have been caught.',
+    greeting: 'Welcome. You have been caught.',
     lines: [
       'You rang, and it bit. The clouds fish too. On their lines hang islands, and now and then a visitor.',
       'The slide goes down to the sea, beside your boat. Nobody ever fell off. They stop at the edge and say oh.',

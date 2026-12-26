@@ -11,7 +11,7 @@ export const DANGLES_SECRETS: Readonly<Record<string, FishSecret>> = {
   plumpdrop: {
     habitats: ['dripping-sea', ...PONDS, 'met-waters'],
     share: 1.2,
-    prefers: {},
+    prefers: { bait: ['lugworm'] },
     fight: { behaviours: ['sulker'], tempo: 0.3, stamina: 0.3 },
   },
   'eaves-dace': {
@@ -47,7 +47,7 @@ export const DANGLES_SECRETS: Readonly<Record<string, FishSecret>> = {
   fogling: {
     habitats: ['loose-cloud'],
     share: 1,
-    prefers: {},
+    prefers: { bait: ['glow-grub'] },
     fight: { behaviours: ['drifter'], tempo: 0.34, stamina: 0.26 },
   },
   'long-overcast': {

@@ -6,6 +6,7 @@ import { type CalderaEffect, calderaRecipes } from './calderaRecipes';
 import { type CallEffect, callRecipes } from './callRecipes';
 import { type CaveEffect, caveRecipes } from './caveRecipes';
 import { type ChoirEffect, choirRecipes } from './choirRecipes';
+import { type DanglesEffect, danglesRecipes } from './danglesRecipes';
 import { type DaylightEffect, daylightRecipes } from './daylightRecipes';
 import { type EmberEffect, emberRecipes } from './emberRecipes';
 import { type FightEffect, fightRecipes } from './fightRecipes';
@@ -221,6 +222,7 @@ export type Effect =
   | GodsdeepEffect
   | SwelterEffect
   | DaylightEffect
+  | DanglesEffect
   | QuarterEffect
   | WanderEffect
   | SwallowEffect
@@ -762,6 +764,7 @@ const RECIPES: Record<Effect, Recipe> = {
   ...godsdeepRecipes(tone, hiss),
   ...swelterRecipes(tone, hiss),
   ...daylightRecipes(tone, hiss),
+  ...danglesRecipes(tone, hiss),
   ...lashRecipes(tone, hiss),
   ...slagwaterRecipes(tone, hiss),
   ...bellowsRecipes(tone, hiss),

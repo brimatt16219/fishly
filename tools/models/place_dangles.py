@@ -68,9 +68,9 @@ def isle_the_dangles(m, v):
 
 def bobber(m, base=0.0):
     """Two shells and a stem. Its water line is 1.4 m up from its lowest point that shows."""
-    m.lathe([(2.6, base - 1.5), (3.6, base - 0.4), (4.0, base + 1.0), (4.0, base + 1.7)], 16).paint("paintWhite")
-    m.lathe([(4.06, base + 1.7), (4.06, base + 2.0)], 16).paint("clothNavy")
-    m.lathe([(4.0, base + 2.0), (3.8, base + 3.4), (3.0, base + 4.8), (1.7, base + 5.8), (0.5, base + 6.2)], 16).paint("parasolRed")
+    m.lathe([(2.6, base - 1.5), (3.6, base - 0.4), (4.0, base + 1.0), (4.0, base + 1.7)], 14).paint("paintWhite")
+    m.lathe([(4.06, base + 1.7), (4.06, base + 2.0)], 14).paint("clothNavy")
+    m.lathe([(4.0, base + 2.0), (3.8, base + 3.4), (3.0, base + 4.8), (1.7, base + 5.8), (0.5, base + 6.2)], 14).paint("parasolRed")
     m.lathe([(0.55, base + 6.0), (0.45, base + 6.6), (0.3, base + 7.0)], 8).paint("paintWhite")
     m.cylinder(0.14, 1.8, 6, 0.1).at(0, base + 6.9, 0).paint("parasolRed")
     m.ball(0.24, 1).at(0, base + 8.6, 0).paint("lantern").use("lamp")
@@ -80,10 +80,10 @@ def bobber(m, base=0.0):
     m.box(1.14, 2.0, 0.5).at(0, base + 0.02, 3.8).paint("crate")
     m.box(0.16, 0.16, 0.1).at(0.36, base + 1.0, 4.07).paint("brass")
     for s in (-1, 1):
-        for turn in (52, 118):
+        for turn in (52,):
             with m.group() as g:
-                m.cylinder(0.56, 0.3, 10).tilt(x=90).at(0, 0, 0).paint("brass")
-                m.cylinder(0.4, 0.34, 10).tilt(x=90).at(0, 0, 0).paint("windowLit").use("window")
+                m.cylinder(0.56, 0.3, 8).tilt(x=90).at(0, 0, 0).paint("brass")
+                m.cylinder(0.4, 0.34, 8).tilt(x=90).at(0, 0, 0).paint("windowLit").use("window")
             a = math.radians(s * turn)
             g.turn(s * turn).at(math.sin(a) * 3.62, base + 3.0, math.cos(a) * 3.62)
 
@@ -317,7 +317,7 @@ def dangles_bridge(m, v):
             m.box(0.1, 0.92, 0.1).at(x, -0.05, z).paint("clothNavy")
         for a, b in ((-long / 2 + 0.15, 0), (0, long / 2 - 0.15)):
             rod_of(m, (x, 0.84, a), (x, 0.84, b), 0.04, "rope")
-    m.stands()
+    m.stands(wide, long)
 
 
 @thing("dangles-bridge-half", sits="water")
@@ -364,7 +364,7 @@ def dangles_stair(m, v):
             m.box(0.1, 1.0, 0.1).at(x, y - 0.1, z).paint("clothNavy")
             if k:
                 rod_of(m, (x, y + 0.86, z), (x, y + rise / 3 + 0.86, z - (long - 0.3) / 3), 0.04, "rope")
-    m.stands()
+    m.stands(wide, long)
 
 
 @thing("dangles-stage", sits="water")
@@ -384,7 +384,7 @@ def dangles_stage(m, v):
         rod_of(m, (x, 0.7, -long / 2 + 1.0), (x, 0.7, long / 2 - 0.3), 0.045, "rope")
     for x in (-2.2, 2.2):
         m.lathe([(0.0, -0.9), (0.3, -0.7), (0.3, -0.2), (0.0, 0.0)], 8).at(x, 0, long / 2 + 0.2).paint("canvasRed")
-    m.stands()
+    m.stands(wide, long)
 
 
 @thing("dangles-jetty", sits="water")
@@ -398,7 +398,7 @@ def dangles_jetty(m, v):
     for s in (-1, 1):
         for z in (-long / 2 + 0.6, 0.4, long / 2 - 0.2):
             m.box(0.18, 2.6, 0.18).at(s * (wide / 2 - 0.02), -2.2, z).paint("stormSlateDark")
-    m.stands()
+    m.stands(wide, long)
 
 
 # --- What stands on them -------------------------------------------------------------

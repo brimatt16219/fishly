@@ -42,6 +42,7 @@ const LANDINGS: Readonly<Record<string, { x: number; z: number }>> = {
   lashings: { x: -676.6, z: 347.4 },
   'stormcrown-isles': { x: 1020, z: 335.6 },
   'sunken-choir': { x: -230, z: 805 },
+  'the-dangles': { x: -840, z: -680 + 14 },
   godsdeep: { x: -985 + 4, z: 130 + 23 },
   'moon-basin': { x: 240, z: 930 + 18 },
 };
@@ -59,7 +60,8 @@ const everything: Done = {
   fought: CONTENT.bosses.map(({ id }) => id),
 };
 /** The drowned city lies, and the ledges below Soundings, in a place of its own between the sea and all other rooms. */
-const isCity = (id: string) => id.startsWith('choir-') || id.startsWith('deep-');
+const isCity = (id: string) =>
+  id.startsWith('choir-') || id.startsWith('deep-') || id === 'dangles-isles';
 const isNight = (id: string) => NIGHT.rooms.includes(id);
 /** The nearest that two outlines come to each other. */
 const gapOf = (one: (typeof INSIDE_ROOMS)[number], other: (typeof INSIDE_ROOMS)[number]) => {

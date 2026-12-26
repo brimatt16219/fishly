@@ -3073,7 +3073,6 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         delete seat.onPast;
         this.showPlace(seat);
         this.tellPlace(seat);
-        this.dangles.entered(seat);
       },
       pay: (seat, met, due) => {
         this.hunts.record(seat, met);

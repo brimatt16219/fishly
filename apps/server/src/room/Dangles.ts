@@ -5,8 +5,8 @@ import {
   DangleLines,
   type DanglesMessage,
   type DanglesRequest,
-  hungAt,
   holds,
+  hungAt,
   isleAt,
   mixedWater,
   pondAt,
@@ -68,9 +68,10 @@ export class Dangles {
   /** Somebody pulled the rope in the bobber. */
   ring(seat: Seat): void {
     const now = this.world.now();
-    this.rungAt ??= now;
-    for (const one of this.room.seats()) if (one !== seat && this.isInside(one)) this.tellRide(one);
-    this.tellRide(seat);
+    if (this.rungAt === undefined) {
+      this.rungAt = now;
+      this.sayAll({ type: 'ride', now, at: now });
+    } else this.tellRide(seat);
   }
 
   /** Whether the bobber's door is under water, for whoever would go through it. */
@@ -199,9 +200,7 @@ export class Dangles {
     const now = this.world.now();
     this.rise(now);
     const { rules, lines } = this;
-    const still = rules.isles.filter(
-      ({ id }) => hungAt(rules, lines.hangs, id, now - 0.3).isStill,
-    );
+    const still = rules.isles.filter(({ id }) => hungAt(rules, lines.hangs, id, now - 0.3).isStill);
     lines.tick(now, {
       isFighting: (isle) => [...this.fishersOf(isle)].some(({ host }) => host.busy),
       isCrossed: (isle) =>
@@ -235,12 +234,7 @@ export class Dangles {
 
   greet(seat: Seat): void {
     this.say(seat, this.view);
-    if (this.isInside(seat)) this.tellRide(seat);
-  }
-
-  /** Somebody came into the bobber while it is on its way. */
-  entered(seat: Seat): void {
-    if (this.isInside(seat)) this.tellRide(seat);
+    this.tellRide(seat);
   }
 
   left(id: string): void {
