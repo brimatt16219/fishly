@@ -475,7 +475,7 @@ export class QuestPanel extends ListPanel {
       ...CRAB_HIDDEN.map(({ id, island, name, hint }): Row => {
         const isFound = log.places.includes(id);
         const town = SEA.places.find((place) => place.id === island)?.name ?? '';
-        const details = landed().includes(island) ? [hint] : ['You have not landed there yet'];
+        const details = landed().includes(island) ? [hint] : ['Not landed there yet'];
         return {
           key: id,
           name: isFound ? name : `Not found: ${town}`,
