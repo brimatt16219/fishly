@@ -19,7 +19,7 @@ export const HALL_POOL = { x: 0, z: 6.9 } as const;
 export const HALF_PINT_INSIDE: Inside = {
   id: 'small-change',
   name: 'The Hall of Small Change',
-  of: 'half-pint',
+  of: 'half-pint-yard',
   pack: 'half-pint',
   noWayOut: 'half-pint',
   rooms: [

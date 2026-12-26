@@ -3619,13 +3619,14 @@ async function start(): Promise<void> {
   /** Down there is no sky and no sea to look at: only the layer, in its own light. */
   const showDeep = (): void => {
     const layer = pint?.layer;
-    sky.indoors = layer !== undefined;
-    sky.room = pint?.light;
-    scene.background = layer ? deepDark.setHex(layer.look.dark) : outside;
-    water.mesh.visible = !layer;
     splashes.mesh.visible = !layer;
-    weatherShow.group.visible = !layer;
-    setReflections(QUALITY[quality].reflections && !layer);
+    if (!layer) return;
+    sky.indoors = true;
+    sky.room = pint?.light;
+    scene.background = deepDark.setHex(layer.look.dark);
+    water.mesh.visible = false;
+    weatherShow.group.visible = false;
+    setReflections(false);
     lampClock = 1;
   };
   /** Shows the inside of the hall or the world outside, whichever the player is in. */
@@ -3641,6 +3642,8 @@ async function start(): Promise<void> {
     setReflections(QUALITY[quality].reflections && !inside);
     lampClock = 1;
     fade.classList.add('dark');
+    // Out of the pool of the hall one is under water again.
+    showDeep();
   };
   // --- The workbench ---
   // The room takes the parts and makes the thing; the panel asks and shows.
@@ -7993,6 +7996,7 @@ async function start(): Promise<void> {
     });
     if (pint && deepShown !== pint.layer?.id) {
       deepShown = pint.layer?.id;
+      if (!deepShown) showIndoors(within);
       showDeep();
     }
     boats.update(delta, seconds, frameNow, crew.own);
@@ -9055,7 +9059,10 @@ async function start(): Promise<void> {
       models.fetch(pack);
     world?.update(builtAt.x, builtAt.z, {
       ...(beyond && {
-        rooms: { ...beyond.rooms, near: [...beyond.rooms.near, ...(innWants?.near ?? [])] },
+        rooms: {
+          ...beyond.rooms,
+          near: [...beyond.rooms.near, ...(innWants?.near ?? []), ...(pint?.near ?? [])],
+        },
       }),
       // A flight over a place looks at what is far from the player.
       ...((views.landing.going || photo.isOpen) && { seen: rig.focus }),

@@ -48,6 +48,11 @@ const JUMPS = 6;
 /** Metres that her own place may differ from what comes back of it. */
 const ECHO = 1.5;
 
+/** Metres that see across the hall. */
+const HALL = 40;
+
+const fromSpot = (a: Spot, b: Spot): number => Math.hypot(a.x - b.x, a.z - b.z);
+
 export interface PintStage {
   rules: HalfPintRules;
   models: ModelLibrary;
@@ -144,6 +149,9 @@ export class HalfPintDesk {
   private readonly deep: PintDeep;
   private readonly buoys: THREE.Group[] = [];
   private readonly idle = new THREE.Group();
+  private idleKey: string | undefined;
+  /** What stands in the hall for whoever has not had it. */
+  private readonly pane = new THREE.Group();
   private found: readonly string[] = [];
   private isLent = false;
   private views: readonly PintHull[] = [];
@@ -187,7 +195,7 @@ export class HalfPintDesk {
       this.stage.before();
       this.panel.open();
     });
-    this.group.add(this.deep.group, this.idle, ...this.hulls.map(({ root }) => root));
+    this.group.add(this.deep.group, this.idle, this.pane, ...this.hulls.map(({ root }) => root));
   }
 
   // ------------------------------------------------------------ what is so
@@ -268,7 +276,14 @@ export class HalfPintDesk {
 
   /** Files to have ready near one of her entries, down there, and in the hall. */
   get packs(): readonly string[] {
-    return this.isIn || this.isNear(this.player, NEAR) ? ['half-pint', 'inside-half-pint'] : [];
+    const isNear =
+      this.isNear(this.player, NEAR) || fromSpot(this.stage.rules.hall, this.player) < HALL;
+    return this.isIn || isNear ? ['half-pint', 'inside-half-pint'] : [];
+  }
+
+  /** The rooms that a way out of this layer goes to. */
+  get near(): readonly string[] {
+    return (this.layer?.ways ?? []).flatMap(({ to }) => ('room' in to ? [to.room] : []));
   }
 
   private isNear({ x, z }: Spot, most: number): boolean {
@@ -510,6 +525,13 @@ export class HalfPintDesk {
   /** The buoys, and one of her at the slip for whoever comes to the yard. */
   private float(isShown: boolean, seconds: number, player: Spot): void {
     const { rules, models } = this.stage;
+    const { find } = rules.hall;
+    const isByFind = isShown && !this.found.includes(find.id) && fromSpot(find, player) < HALL;
+    if (isByFind && find.model && this.pane.children.length === 0) {
+      this.pane.add(models.spawn(find.model));
+      this.pane.position.set(find.x, 0, find.z);
+    }
+    this.pane.visible = isByFind;
     const [yard, ...rest] = rules.entries;
     if (isShown && this.buoys.length === 0 && yard) {
       for (const { x, z } of rest) {
@@ -520,7 +542,6 @@ export class HalfPintDesk {
         this.lamps.push(new THREE.Vector3(x, 2.55, z));
       }
       const { x, z, facing } = pintLies(yard, 0);
-      this.idle.add(models.spawn('pint-hull'));
       this.idle.position.set(x, 0, z);
       this.idle.rotation.y = facing;
     }
@@ -535,6 +556,12 @@ export class HalfPintDesk {
       ({ entry, layer, place }) => entry === yard?.id && !layer && !place,
     );
     this.idle.visible = !isTaken && sees(this.idle.position);
+    const has = this.isLent ? pintPieces(this.found) : [];
+    if (this.idle.visible && this.idleKey !== has.join()) {
+      this.idleKey = has.join();
+      this.idle.clear();
+      this.idle.add(dressHull(models, has));
+    }
     this.idle.position.y = Math.sin(seconds * 1.5) * 0.07;
   }
 
