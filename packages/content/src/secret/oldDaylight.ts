@@ -114,7 +114,7 @@ export const OLD_DAYLIGHT_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['tar-pans'],
     share: 1,
     prefers: { weather: ['clear', 'fog'], bait: ['eel-strip'] },
-    fight: { behaviours: ['sulker', 'drifter'], tempo: 0.2, stamina: 0.44 },
+    fight: { behaviours: ['sulker', 'circler'], tempo: 0.24, stamina: 0.44 },
   },
   'latch-scorpion': {
     habitats: ['tar-pans'],
