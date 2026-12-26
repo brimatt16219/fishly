@@ -428,8 +428,10 @@ export function stepReel(
     }
   } else {
     state.hot = 0;
-    // Like all help it asks for a hand on the reel.
-    if (setup.spares && !state.spared && helped && state.step >= state.safeUntil) {
+    // It asks for a hand on the reel, and for one that has done something since the grace ended:
+    // whoever only waits, or only holds, would otherwise be given it at the very start.
+    const works = helped && state.step - state.still > setup.graceSteps;
+    if (setup.spares && !state.spared && works && state.step >= state.safeUntil) {
       state.spared = true;
       state.safeUntil = state.step + setup.spares;
     }

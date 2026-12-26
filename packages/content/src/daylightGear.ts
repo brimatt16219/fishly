@@ -49,7 +49,7 @@ export const DAYLIGHT_RODS: readonly Rod[] = [
     coat: { id: 'ambered', chance: 0.05 },
     // Where its twin strikes, it holds: a fish in amber keeps still for a moment.
     gives: {
-      home: { area: 'old-daylight', coat: 'ambered', chance: 0.9 },
+      home: { area: 'old-daylight', coat: 'ambered', chance: 0.5 },
       hold: { chance: 0.25, seconds: 0.6 },
       heavier: 1.35,
     },
