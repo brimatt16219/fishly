@@ -19,6 +19,7 @@ import { SWALLOW_INSIDES } from './swallowInsides.ts';
 import { SWELTER_INSIDES } from './swelterInsides.ts';
 import { FLAT_INSIDE } from './tidyFlat.ts';
 import { UNDERSOLD_INSIDES } from './undersoldInsides.ts';
+import { UNLANDED_INSIDES } from './unlandedInsides.ts';
 
 /**
  * Every inside of the game, and where its rooms lie. No chart shows them and
@@ -47,6 +48,7 @@ export const INSIDES: readonly Inside[] = [
   FLAT_INSIDE,
   ...DAYLIGHT_INSIDES,
   HALF_PINT_INSIDE,
+  ...UNLANDED_INSIDES,
 ];
 
 /** The first row of rooms lies here, past the sea and everything else that is off the chart. */

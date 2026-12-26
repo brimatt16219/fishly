@@ -92,6 +92,7 @@ const UNTOLD: readonly string[] = [
   'one-root',
   'the-swallow',
   'half-pint',
+  'hearsay',
 ];
 /** The areas that have fish: each is a page of the book. */
 const PAGES = AREAS.filter((area) => FISH.some((fish) => fish.area === area.id));

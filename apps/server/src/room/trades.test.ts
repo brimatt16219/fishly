@@ -206,6 +206,7 @@ describe('a trade in the room', () => {
       ],
       drinks: [{ drink: 'clover-fizz' }, { drink: 'jig-juice' }],
       late: [{ type: 'toll', door: 'red', fish: mine }],
+      unlanded: [{ type: 'tell', fish: mine, said: ['looked'] }],
       swap: [{ swap: 'minnows', stay: 0 }],
       hazard: [{ type: 'buy', gear: 'felted-coat' }],
       frost: [{ type: 'look' }, { type: 'hatch' }],

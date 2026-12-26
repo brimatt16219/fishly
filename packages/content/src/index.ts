@@ -57,6 +57,7 @@ import { SWELTER_CAVE_FISH } from './fish/swelterCave.ts';
 import { SWELTER_HUFF_FISH } from './fish/swelterHuff.ts';
 import { TOADSTOOLS_FISH } from './fish/toadstools.ts';
 import { UNDERSOLD_FISH } from './fish/undersold.ts';
+import { UNLANDED_FISH } from './fish/unlanded.ts';
 import { UNPAID_BILL_FISH } from './fish/unpaidBill.ts';
 import { WAYFARER_FISH } from './fish/wayfarers.ts';
 import { WEIGHHOUSE_FISH } from './fish/weighhouse.ts';
@@ -544,6 +545,8 @@ export {
   WEATHERS,
 } from './types.ts';
 export { MARKET } from './undersold.ts';
+export { UNLANDED } from './unlanded.ts';
+export type * from './unlandedTypes.ts';
 export { UNPAID_BILL } from './unpaidBill.ts';
 export { VARIANTS } from './variants.ts';
 export type * from './wanderTypes.ts';
@@ -580,6 +583,7 @@ export const FISH: readonly FishSpecies[] = [
   ...UNDERSOLD_FISH,
   ...SWALLOW_FISH,
   ...HALF_PINT_FISH,
+  ...UNLANDED_FISH,
   ...ONE_ROOT_FISH,
   ...OPEN_SEA_FISH,
   ...POT_LUCK_FISH,

@@ -141,6 +141,10 @@ export const UNDERSOLD_FOLK: readonly Townsperson[] = [
         line: 'Now it says the whale is for sale! How much is it? Did they SAY how much?',
       },
       {
+        when: { number: { of: 'lost', least: 5 } },
+        line: 'You LOSE a fish, and then there is a card! It is under the one place where all is weighed! Is that not FUNNY?',
+      },
+      {
         when: { been: 'smaller-market' },
         line: 'You found the little door! They have a boy who sells rumours, too! He says there are BIG people!',
       },

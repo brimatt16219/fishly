@@ -138,6 +138,8 @@ export const PLACES = [
   },
   // Down there by night alone, and whoever is in may stay.
   { name: 'Undersold', area: 'undersold', levels: [20, 60], waters: { 'coin-pool': {} } },
+  // Under the Weighhouse, for whoever has lost a fish. Without the fish that they lost, which come first.
+  { name: 'The Unlanded', area: 'hearsay', levels: [20, 100], waters: { 'other-shore': {} } },
   // Inside a whale: her pool, and the water of the porch among the boats, which has the small ones only.
   // Whoever has the lamp lets the line down beside a fish for most of their casts.
   {

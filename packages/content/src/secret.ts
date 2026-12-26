@@ -151,6 +151,7 @@ import { SWELTER_CAVE_SECRETS } from './secret/swelterCave.ts';
 import { SWELTER_HUFF_SECRETS } from './secret/swelterHuff.ts';
 import { TOADSTOOLS_SECRETS } from './secret/toadstools.ts';
 import { UNDERSOLD_SECRETS } from './secret/undersold.ts';
+import { UNLANDED_SECRETS } from './secret/unlanded.ts';
 import { UNPAID_BILL_SECRETS } from './secret/unpaidBill.ts';
 import { TRAVELLER_ODDS, WAYFARER_SECRETS } from './secret/wayfarers.ts';
 import { WEATHER_ODDS } from './secret/weather.ts';
@@ -174,6 +175,7 @@ import { NETS, TRAPS } from './traps.ts';
 import { TRAVELS } from './travellers.ts';
 import type { Content, FishSecret } from './types.ts';
 import { MARKET } from './undersold.ts';
+import { UNLANDED } from './unlanded.ts';
 import { UNPAID_BILL } from './unpaidBill.ts';
 import { VARIANTS } from './variants.ts';
 import { WEATHER } from './weather.ts';
@@ -246,6 +248,7 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...UNDERSOLD_SECRETS,
   ...SWALLOW_SECRETS,
   ...HALF_PINT_SECRETS,
+  ...UNLANDED_SECRETS,
   ...ONE_ROOT_SECRETS,
   ...OPEN_SEA_SECRETS,
   ...WAYFARER_SECRETS,
@@ -346,6 +349,7 @@ export const CONTENT: Content = {
   late: LATE,
   swallow: SWALLOW,
   halfPint: HALF_PINT,
+  unlanded: UNLANDED,
   jar: JAR,
   ring: RING,
   bells: CHOIR_ROUND,

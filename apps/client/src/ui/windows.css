@@ -470,6 +470,12 @@
 .screen .packs > * {
   height: max(40px, calc(var(--text) * 1.4 + 10px));
 }
+/* What is said of a lost fish, whole, at any size of text. */
+#telling .packs > button {
+  height: auto;
+  min-height: max(40px, calc(var(--text) * 1.4 + 10px));
+  white-space: normal;
+}
 .screen .packs > .why {
   grid-column: 1 / -1;
   height: auto;

@@ -440,6 +440,43 @@ export const beds = pgTable('beds', {
   plantedAt: timestamp('planted_at', { withTimezone: true }).notNull(),
 });
 
+/**
+ * The fish that got away from a player and are kept for them by the Unlanded
+ * (`packages/content/src/unlanded.ts`): at most twelve that wait and twelve that were landed
+ * after all. Which fish it was is never sent to a browser before it is landed.
+ */
+export const lostFish = pgTable(
+  'lost_fish',
+  {
+    id: uuid('id').primaryKey(),
+    playerId: owner(),
+    fishId: text('fish_id').notNull(),
+    grams: integer('grams').notNull(),
+    size: text('size').notNull(),
+    rarity: text('rarity').notNull(),
+    /** How it splashed at the bite, and how it went: off the hook, or nobody struck. */
+    splash: smallint('splash').notNull(),
+    how: text('how').notNull(),
+    /** Where it was hooked. */
+    area: text('area').notNull(),
+    habitat: text('habitat').notNull(),
+    lostAt: timestamp('lost_at', { withTimezone: true }).notNull(),
+    /** What was said of it in the chair, and when: from then on it is in the pool. */
+    said: text('said').array().notNull().default(sql`'{}'::text[]`),
+    toldAt: when('told_at'),
+    landedAt: when('landed_at'),
+  },
+  (table) => [
+    index('lost_fish_player').on(table.playerId),
+    check('lost_fish_grams', sql`${table.grams} > 0`),
+    check('lost_fish_splash', sql`${table.splash} between 1 and 3`),
+    check('lost_fish_how', sql`${table.how} in ('slipped', 'missed')`),
+    check('lost_fish_said', sql`cardinality(${table.said}) <= 3`),
+    // Nothing comes out of the pool that nobody told.
+    check('lost_fish_landed', sql`${table.landedAt} is null or ${table.toldAt} is not null`),
+  ],
+);
+
 /** The animals a player has met, and won by coming back with something to eat (`packages/content/src/pets.ts`). No row: they have not met. */
 export const pets = pgTable(
   'pets',

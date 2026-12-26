@@ -1083,6 +1083,7 @@ export { abroad, stopOf, visitorsTo } from './travellers.ts';
 export * from './trial.ts';
 export * from './trialRule.ts';
 export * from './turtle.ts';
+export * from './unlanded.ts';
 export {
   type CoatConditions,
   coatChances,

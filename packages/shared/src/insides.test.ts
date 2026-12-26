@@ -45,6 +45,7 @@ const LANDINGS: Readonly<Record<string, { x: number; z: number }>> = {
   'sunken-choir': { x: -230, z: 805 },
   godsdeep: { x: -985 + 4, z: 130 + 23 },
   'moon-basin': { x: 240, z: 930 + 18 },
+  weighhouse: { x: -470 + 0.9, z: 238 + 13 },
 };
 const nothing: Done = { records: [], places: [] };
 const everything: Done = {

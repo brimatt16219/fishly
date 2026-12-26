@@ -26,6 +26,9 @@ export const LEVEL_BASIN = {
   dry: 0.58,
 } as const;
 
+/** The stone that leans, behind the figure: the way down to the Unlanded (`insides/unlandedInsides.ts`). */
+export const CROOKED_STONE = { x: -6.6, z: -2.2, turn: 45 } as const;
+
 /** The foot of the figure, which is turned to the first picture. */
 const foot: Corner[] = [
   [-2.5, -2.3],
@@ -73,6 +76,7 @@ export const WEIGHHOUSE_PLACE: PlaceData = {
   things: [
     ['landing-bell', 4.3, ROCK, 7.2, -15],
     ['weigh-slate', -1.7, ROCK, 8, 20],
+    ['crooked-stone', CROOKED_STONE.x, ROCK, CROOKED_STONE.z, CROOKED_STONE.turn],
     ['weight-pile', 8, ROCK, 0.6],
     ['weight-pile', 6.9, ROCK, 4.4, 40, 1],
     ['crate', -6.9, ROCK, 4.6, 30, 1],
@@ -96,6 +100,7 @@ export const WEIGHHOUSE_PLACE: PlaceData = {
     'weigh-booth': 0.95,
     'weigh-slate': 0.95,
     'weight-pile': 0.85,
+    'crooked-stone': 0.7,
   },
   dock: {
     x: 2.6,

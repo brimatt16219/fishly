@@ -80,6 +80,7 @@ import { DEFAULT_SETTINGS } from '../ui/settings';
 import { TradePanel } from '../ui/TradePanel';
 import { VisitPanel } from '../ui/VisitPanel';
 import { WhisperPanel } from '../ui/WhisperPanel';
+import { CardPanel, TellingPanel } from '../unlanded/panels';
 import { HandsPanel } from '../works/HandsPanel';
 import { ScalesPanel } from '../works/ScalesPanel';
 import { newWorks } from '../works/state';
@@ -814,6 +815,22 @@ export function makeWindows(player: MadeUp): Opening[] {
     }),
   );
   toll.setBag(bag);
+  const unlandedCard = add(new CardPanel());
+  const telling = add(new TellingPanel({ tell: nothing, now: () => 10 * 86_400_000 }));
+  const lostOne = { rarity: 'rare', splash: 2, area: 'frostspire-reach', how: 'slipped' } as const;
+  telling.setFish(
+    !isFull
+      ? []
+      : [
+          { ...lostOne, id: 'a', at: 0, said: [] },
+          { ...lostOne, id: 'b', at: 86_400_000, rarity: 'legendary', splash: 3, said: [] },
+          { ...lostOne, id: 'c', at: 3, said: ['arms', 'polite', 'gulls'] },
+          {
+            ...{ ...lostOne, id: 'd', at: 4, said: ['looked'] },
+            landed: { fishId: FISH[0]?.id ?? '', grams: 12_400 },
+          },
+        ],
+  );
 
   const pint = add(
     new PintPanel({
@@ -1003,6 +1020,15 @@ export function makeWindows(player: MadeUp): Opening[] {
     { name: 'moons', open: () => moons.open() },
     { name: 'toll', open: () => toll.open() },
     { name: 'half-pint', open: () => pint.open() },
+    { name: 'unlanded-card', open: () => unlandedCard.open() },
+    { name: 'telling', open: () => telling.open() },
+    {
+      name: 'telling-one',
+      open: () => {
+        telling.open();
+        telling.choose('b', ['arms', 'polite', 'gulls']);
+      },
+    },
     { name: 'counter', open: () => scales.openCounter(), presses: ['Weigh'] },
     { name: 'chart', open: () => chart.open({ x: 0, z: 40, facing: 1 }) },
     { name: 'looks-create', open: () => looks.open('create', LOOKS.starting) },

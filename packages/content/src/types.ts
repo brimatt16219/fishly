@@ -75,6 +75,7 @@ import type { Follower, Inn, Knower, Walker } from './townTypes.ts';
 import type { RaftmarketRules, StallRules, StopclockRules, WeighhouseRules } from './tradeTypes.ts';
 import type { TravelRules } from './travellers.ts';
 import type { TrialTask } from './trialTypes.ts';
+import type { UnlandedRules } from './unlandedTypes.ts';
 import type { ArchesRules, DawdlerRules } from './wanderTypes.ts';
 import type { WornShape, WornThing } from './wornTypes.ts';
 
@@ -131,6 +132,7 @@ export const AREA_IDS = [
   'undersold',
   'the-swallow',
   'half-pint',
+  'hearsay',
   'pot-luck',
   'off-the-top',
   'near-isles',
@@ -675,6 +677,8 @@ export type Earn =
   | { by: 'guildPoints'; points: number }
   /** So many evenings stood in the ring of Old Daylight while it breathed (`daylight.ts`). */
   | { by: 'evenings'; count: number }
+  /** The card of the Unlanded picked up, or so many lost fish told there, or landed out of its pool (`unlanded.ts`). */
+  | { by: 'unlanded'; did: 'card' | 'told' | 'landed'; count: number }
   /** A level reached. */
   | { by: 'level'; level: number }
   /** So many weekly cards filled. Never in a row, only in all. */
@@ -1476,6 +1480,8 @@ export interface Content {
   swallow: SwallowRules;
   /** The boat that dives, her parts, and the layers of the deep. */
   halfPint: HalfPintRules;
+  /** The Unlanded, and what its members lost. */
+  unlanded: UnlandedRules;
   /** The great jar of Lee Harbour, and the copper forks. */
   jar: JarRules;
   /** The round of the crown by boat, and the times to beat. */

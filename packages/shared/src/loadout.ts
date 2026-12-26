@@ -23,6 +23,7 @@ import {
 import { type BookRecord, masteryTier } from './book.ts';
 import type { CrewRanks } from './crews.ts';
 import { isWatch } from './night.ts';
+import { HEARSAY_PAGE, type UnlandedDeeds } from './unlanded.ts';
 
 /**
  * What a player fishes with besides the rod: one bait and up to three
@@ -115,6 +116,8 @@ export interface Deeds {
   dreams?: number;
   /** Evenings in the ring of Old Daylight. */
   evenings?: number;
+  /** What they have done with the Unlanded: the card picked up, and how many fish were told and landed there. */
+  unlanded?: UnlandedDeeds;
   /** To how many of the old houses of Mistmere Fen they have seen somebody home. */
   homes?: number;
   /** Whether they have ever walked the lamplighter's round in a quick time. */
@@ -235,6 +238,13 @@ export function earnProgress(
       return out(deeds.homes ?? 0, earn.count);
     case 'evenings':
       return out(deeds.evenings ?? 0, earn.count);
+    case 'unlanded': {
+      const { card = false, told = 0, landed = 0 } = deeds.unlanded ?? {};
+      return out(
+        earn.did === 'card' ? (card ? 1 : 0) : earn.did === 'told' ? told : landed,
+        earn.count,
+      );
+    }
     case 'lamps':
       return out(deeds.quickLamps ? 1 : 0, 1);
     case 'rounds':
@@ -292,10 +302,17 @@ export function isEarned(
 const atLeast = (rarity: RarityId, than: RarityId): boolean =>
   RARITY_IDS.indexOf(rarity) >= RARITY_IDS.indexOf(than);
 
-/** The areas whose pages make the whole book: what travels comes when it comes, a festival's fish once a year, and of the great fish there are always more. */
+/**
+ * The areas whose pages make the whole book: what travels comes when it comes, a festival's fish
+ * once a year, of the great fish there are always more, and nobody is made to lose one for Hearsay.
+ */
 const bookAreas = (fish: readonly FishSpecies[]): AreaId[] =>
   [...new Set(fish.map(({ area }) => area))].filter(
-    (area) => area !== GREAT_PAGE && area !== TRAVEL_PAGE && area !== FESTIVAL_PAGE,
+    (area) =>
+      area !== GREAT_PAGE &&
+      area !== TRAVEL_PAGE &&
+      area !== FESTIVAL_PAGE &&
+      area !== HEARSAY_PAGE,
   );
 
 /** Whether the page just finished, whether or not the records have its last fish yet, was the last of the whole book. */
