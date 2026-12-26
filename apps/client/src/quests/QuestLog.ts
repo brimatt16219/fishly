@@ -8,6 +8,8 @@ import {
   INSIDE_ROOMS,
   LAMP_ROUND,
   MOTHS,
+  ONCE_GIFTS,
+  type OnceGift,
   POUR,
   type Puzzle,
   QUESTS,
@@ -42,6 +44,7 @@ import {
   isTicked,
   mattersWith,
   mayGiveUp,
+  mayHaveGift,
   mayTake,
   type PuzzleView,
   peopleMet,
@@ -223,6 +226,8 @@ export class QuestLog {
   /** Whom the player has talked to, and on which day by the room's clock. */
   private met = new Map<string, number>();
   private lostFish = 0;
+  /** What people have given the player that is given once, by id. */
+  private given: readonly string[] = [];
   /** What there is to see and what has been found out in each case under way (`plates.ts`). */
   private cases: readonly CaseView[] = [];
   /** Always a quest with a step in hand, once the room has been heard. */
@@ -261,6 +266,7 @@ export class QuestLog {
     this.heard = true;
     if (message.met) this.met = peopleMet(message.met);
     this.lostFish = message.lost ?? this.lostFish;
+    this.given = message.gifts ?? this.given;
 
     const underWay = this.inHand().map(({ quest }) => quest.id);
     // Everything on the first list is new to this page, but was taken on an earlier visit.
@@ -446,6 +452,20 @@ export class QuestLog {
   /** They talk now. The room keeps it, and this page need not wait to hear so. */
   greeted(person: string): void {
     this.met.set(person, dayOf(this.options.now() + this.clockOffset));
+  }
+
+  /** Somebody has given the player their one thing: it is on nobody's button from here on. */
+  gave(gift: string): void {
+    this.given = [...this.given, gift];
+  }
+
+  /** What somebody would give the player now, once and never again. */
+  giftFrom(person: string): OnceGift | undefined {
+    if (!this.heard) return undefined;
+    const standing = this.standing();
+    return ONCE_GIFTS.find(
+      (gift) => gift.person === person && mayHaveGift(gift, standing, this.given),
+    );
   }
 
   /** What there is to say to somebody about quests, the most pressing first. */

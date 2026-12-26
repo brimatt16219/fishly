@@ -18,6 +18,7 @@ import {
   LATE,
   LOOKS,
   MARKET,
+  ONCE_GIFTS,
   PETS,
   PUZZLES,
   QUESTS,
@@ -30,6 +31,7 @@ import {
   SHOPS,
   SHRINE,
   TOGETHER,
+  TOPICS,
   TOWNSFOLK,
   WEATHER,
   WEIGHHOUSE,
@@ -1144,6 +1146,48 @@ export function makeWindows(player: MadeUp): Opening[] {
           { label: 'I have something for you: six Dock Sprats', use: nothing },
           { label: 'Tell me about the weather', use: nothing },
         ]),
+    },
+    // What a talk of 5.104 adds: the longest questions there are, three hints, and a gift with its answers.
+    {
+      name: 'talk-asking',
+      open: () => {
+        const [first] = TOPICS;
+        const longest = [...TOPICS.flatMap(({ topics }) => topics)].sort(
+          (a, b) => b.ask.length - a.ask.length,
+        );
+        const who = TOWNSFOLK.people.find(({ id }) => id === first?.person);
+        const choices = longest.slice(0, 4).map(({ ask }) => ({ label: ask, use: nothing }));
+        const lines = first ? [first.line] : [];
+        notice.open(who?.name ?? '', lines, who?.role, undefined, choices, 'Goodbye');
+      },
+    },
+    {
+      name: 'talk-hints',
+      open: () => {
+        const all = QUESTS.flatMap(({ giver, steps }) =>
+          steps.flatMap(({ hints }) => (hints ? [{ giver, hints }] : [])),
+        ).sort((a, b) => b.hints.join('').length - a.hints.join('').length);
+        const [most] = all;
+        const who = TOWNSFOLK.people.find(({ id }) => id === most?.giver);
+        const choices = ['Plainer, please', 'Ask something', 'Tell me again'];
+        notice.open(
+          who?.name ?? '',
+          most?.hints ?? [],
+          who?.role,
+          undefined,
+          choices.map((label) => ({ label, use: nothing })),
+        );
+      },
+    },
+    {
+      name: 'talk-gift',
+      open: () => {
+        const gift = ONCE_GIFTS.find(({ replies }) => replies);
+        const who = TOWNSFOLK.people.find(({ id }) => id === gift?.person);
+        const choices = (gift?.replies ?? []).map(({ say }) => ({ label: say, use: nothing }));
+        const lines = [...(gift?.lines ?? []), 'You got 25 coins, 15 Bread Crusts.'];
+        notice.open(who?.name ?? '', lines, who?.role, undefined, choices);
+      },
     },
     { name: 'notices', open: () => notice.open('Notice board', wordy?.lines ?? []) },
     { name: 'note', open: () => note.open() },

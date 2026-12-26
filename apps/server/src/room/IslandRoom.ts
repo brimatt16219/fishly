@@ -6614,6 +6614,22 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         if (record) this.write(seat, (store, who) => store.setQuest(who, record));
         return undefined;
       }
+      case 'gift': {
+        const person = content.onceGifts.find(({ id }) => id === request.gift)?.person;
+        if (!person) return 'unknown';
+        if (!this.standsBy(seat, person)) return 'away';
+        const { level } = seat.host;
+        const given = quests.give(request.gift, { level, visited: seat.visited });
+        if (!given) return 'unknown';
+        const { gift, record } = given;
+        const paid = bag.paid(gift.gives);
+        this.write(seat, (store, who) =>
+          store.setQuest(who, record, { counted: true, pay: { ...paid, xp: 0 } }),
+        );
+        this.tellQuest(seat, { type: 'gift', gift: gift.id, ...paid });
+        this.sendBag(seat);
+        return undefined;
+      }
       case 'show': {
         const task = quests.between(request.quest, request.part);
         if (task?.by !== 'show') return 'unknown';

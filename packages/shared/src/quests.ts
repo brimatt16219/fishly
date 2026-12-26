@@ -797,6 +797,8 @@ export type QuestRequest =
   | { type: 'try'; quest: string }
   /** Says hello: the room notes the day, for what they say the next time. */
   | { type: 'greet'; person: string }
+  /** Takes what somebody gives once, by the gift's id. */
+  | { type: 'gift'; gift: string }
   | { type: 'use'; quest: string; spot: string }
   /** Has somebody get into the player's boat, for the step `ride` in hand. */
   | { type: 'ride'; quest: string }
@@ -869,7 +871,11 @@ export type QuestMessage =
       /** Whom they have talked to and on which day, and how many fish have got away: for what people say. */
       met?: string[];
       lost?: number;
+      /** What people have given them that is given once, by id. */
+      gifts?: string[];
     }
+  /** Somebody gave the player something, for the only time. */
+  | { type: 'gift'; gift: string; coins: number; bait?: { id: string; count: number } }
   /** The tune of a puzzle, piece by piece: this player's own. */
   | { type: 'tune'; puzzle: string; order: number[] }
   /** At a hidden place: found just now with what lay in it, or come back to by its button. */
@@ -915,8 +921,21 @@ const ID = /^[a-z0-9-]{1,40}$/;
 /** A request from a browser, or nothing if it is not one. */
 export function readQuestRequest(value: unknown): QuestRequest | undefined {
   if (typeof value !== 'object' || value === null) return undefined;
-  const { type, quest, spot, puzzle, piece, person, place, passage, part, item, answer, fish } =
-    value as Record<string, unknown>;
+  const {
+    type,
+    quest,
+    spot,
+    puzzle,
+    piece,
+    person,
+    place,
+    passage,
+    part,
+    item,
+    answer,
+    fish,
+    gift,
+  } = value as Record<string, unknown>;
   const isId = (id: unknown): id is string => typeof id === 'string' && ID.test(id);
   switch (type) {
     case 'take':
@@ -947,6 +966,8 @@ export function readQuestRequest(value: unknown): QuestRequest | undefined {
     case 'greet':
     case 'request':
       return isId(person) ? { type, person } : undefined;
+    case 'gift':
+      return isId(gift) ? { type, gift } : undefined;
     case 'deliver':
       return isId(person) && isId(fish) ? { type, person, fish } : undefined;
     default:

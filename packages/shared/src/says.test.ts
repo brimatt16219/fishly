@@ -1,6 +1,7 @@
 import type { Say, When } from '@fishly/content';
 import { CONTENT } from '@fishly/content/secret';
 import { describe, expect, it } from 'vitest';
+import { mayHaveGift } from './gifts.ts';
 import {
   inWords,
   isSuchFish,
@@ -21,7 +22,7 @@ const plain: Noticed = {
   done: new Map(),
   doing: [],
   been: [],
-  numbers: { landed: 0, lost: 0, kinds: 0, places: 0, quests: 0, level: 1, rods: 1 },
+  numbers: { landed: 0, lost: 0, kinds: 0, places: 0, quests: 0, level: 1, rods: 1, coins: 60 },
   huntsHere: [],
   huntsOver: [],
   letterWaits: false,
@@ -124,5 +125,59 @@ describe('which line is said', () => {
     expect(inWords('{n} got away', { number: { of: 'lost', least: 1 } }, { numbers })).toBe(
       '1,234 got away',
     );
+  });
+
+  it('has the name they go by, whatever is in it', () => {
+    const when = { name: { least: 1 } } as const;
+    const { numbers } = plain;
+    expect(inWords('{name}. {name}!', when, { numbers, name: '$& {n}' })).toBe('$& {n}. $& {n}!');
+  });
+});
+
+describe('a name, a title, a purse and a boat', () => {
+  const holds = (when: When, now: Partial<Noticed>) =>
+    isTime(when, { ...plain, ...now }, met, CONTENT);
+
+  it('are noticed when they are there', () => {
+    expect(holds({ name: { least: 1 } }, {})).toBe(false);
+    expect(holds({ name: { least: 1 } }, { name: '' })).toBe(false);
+    expect(holds({ name: { least: 1, most: 3 } }, { name: 'Ann' })).toBe(true);
+    expect(holds({ name: { least: 1, most: 3 } }, { name: 'Anna' })).toBe(false);
+    expect(holds({ title: 'any' }, {})).toBe(false);
+    expect(holds({ title: 'any' }, { title: 'level-3' })).toBe(true);
+    expect(holds({ title: 'level-6' }, { title: 'level-3' })).toBe(false);
+    expect(holds({ boat: 'rowboat' }, { owns: ['rowboat'] })).toBe(false);
+    expect(holds({ boat: 'rowboat' }, { boat: 'rowboat' })).toBe(true);
+    const purse = (coins: number) => ({ numbers: { ...plain.numbers, coins } });
+    expect(holds({ number: { of: 'coins', least: 0, most: 40 } }, purse(41))).toBe(false);
+    expect(holds({ number: { of: 'coins', least: 200_000 } }, purse(200_000))).toBe(true);
+  });
+
+  it('come after what is held up, and one title by its name before any title', () => {
+    const held = particular({ holding: { rarity: 'common' } });
+    expect(held).toBeGreaterThan(particular({ title: 'old-stick' }));
+    expect(particular({ title: 'old-stick' })).toBeGreaterThan(particular({ title: 'any' }));
+  });
+});
+
+describe('what is given once', () => {
+  const gift = { id: 'a', person: 'pip', ask: 'Please?', lines: ['Here.'], gives: { coins: 1 } };
+  const nobody = { level: 1, visited: [], records: [] };
+  const done = (quest: string, isDone: boolean) => [
+    { quest, step: 1, count: 0, found: [], done: isDone },
+  ];
+
+  it('is for whoever has what it needs, and for nobody who has had it', () => {
+    expect(mayHaveGift({ ...gift, needs: { level: 3 } }, nobody, [])).toBe(false);
+    expect(mayHaveGift({ ...gift, needs: { level: 3 } }, { ...nobody, level: 3 }, [])).toBe(true);
+    expect(mayHaveGift({ ...gift, needs: { level: 3 } }, { ...nobody, level: 3 }, ['a'])).toBe(
+      false,
+    );
+    const far = { ...gift, needs: { visited: 'swelter' } };
+    expect(mayHaveGift(far, nobody, [])).toBe(false);
+    expect(mayHaveGift(far, { ...nobody, visited: ['swelter'] }, ['b'])).toBe(true);
+    const after = { ...gift, needs: { quest: 'q' } };
+    expect(mayHaveGift(after, { ...nobody, records: done('q', false) }, [])).toBe(false);
+    expect(mayHaveGift(after, { ...nobody, records: done('q', true) }, [])).toBe(true);
   });
 });

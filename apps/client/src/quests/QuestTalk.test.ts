@@ -74,7 +74,7 @@ const noticed: Noticed = {
   done: new Map(),
   doing: [],
   been: [],
-  numbers: { landed: 0, lost: 0, kinds: 0, places: 0, quests: 0, level: 1, rods: 1 },
+  numbers: { landed: 0, lost: 0, kinds: 0, places: 0, quests: 0, level: 1, rods: 1, coins: 60 },
   huntsHere: [],
   huntsOver: [],
   letterWaits: false,
@@ -254,7 +254,10 @@ describe('talking to somebody', () => {
       ...questOf('what-the-tide-took').ask,
       'Pays 120 coins, 150 XP, 15 Shore Shrimp.',
     ]);
-    expect(panel.buttons).toEqual(['I will help*', 'Not now']);
+    const answers = questOf('what-the-tide-took').replies?.map(({ say }) => say) ?? [];
+    const buttons = ['I will help*', ...answers, 'Not now', 'Walk off'];
+    expect(answers).toHaveLength(2);
+    expect(panel.buttons).toEqual(buttons);
     expect(asked).toEqual([]);
 
     panel.press('I will help');
@@ -262,7 +265,7 @@ describe('talking to somebody', () => {
     expect(asked).toEqual([{ type: 'take', quest: 'what-the-tide-took' }]);
     // Some other word from the room is not the answer.
     lists([]);
-    expect(panel.buttons).toEqual(['I will help*', 'Not now']);
+    expect(panel.buttons).toEqual(buttons);
     lists([at('what-the-tide-took')]);
     expect(panel.lines.at(-1)).toBe('To do: Pick up glass floats on the long beach 0/5');
     expect(panel.buttons).toEqual(['Close']);
@@ -779,5 +782,73 @@ describe('somebody who has to be talked round', () => {
     expect(panel.lines[0]).toContain('Mercy.');
     says({ type: 'done', quest, coins: 800, xp: 850 });
     expect(panel.lines.at(-1)).toContain('800 coins');
+  });
+});
+
+describe('hints, questions and what is given once', () => {
+  it('gives three hints, each plainer, and asks the room for nothing', () => {
+    const { panel, asked, meet, lists } = island();
+    lists([at('a-good-axe')]);
+    const hints = stepAt('a-good-axe', 0).hints ?? never('hints');
+    meet('gideon');
+    panel.press('A hint, please');
+    expect(panel.lines).toEqual([hints[0]]);
+    panel.press('Plainer, please');
+    expect(panel.lines).toEqual(hints.slice(0, 2));
+    // Whoever comes back for another has it from where it was.
+    meet('gideon');
+    panel.press('A hint, please');
+    expect(panel.lines).toEqual(hints.slice(0, 2));
+    panel.press('Plainer, please');
+    expect(panel.lines).toEqual([...hints]);
+    expect(panel.buttons).toEqual(['Goodbye']);
+    expect(asked).toEqual([]);
+    // The step is over, and so are its hints.
+    lists([at('a-good-axe', 2)]);
+    meet('gideon');
+    expect(panel.buttons).not.toContain('A hint, please');
+  });
+
+  it('has people asked about things, one after another, and only what makes sense', () => {
+    const { panel, sees, asked, meet, lists } = island();
+    lists([]);
+    meet('hattie');
+    panel.press('Ask something');
+    expect(panel.buttons).toEqual([
+      'Which boat should I buy first?*',
+      'How do I get my boat back?',
+      'Can friends come along?',
+      'Goodbye',
+    ]);
+    panel.press('Can friends come along?');
+    expect(panel.lines[0]).toContain('As many as she has room for');
+    expect(panel.buttons).not.toContain('Can friends come along?');
+    sees.owns = ['old-galleon'];
+    meet('hattie');
+    panel.press('Ask something');
+    panel.press('What do you think of my galleon?');
+    expect(asked).toEqual([]);
+  });
+
+  it('asks the room for what is given once, and never again after it', () => {
+    const { panel, player, asked, says, meet, lists } = island();
+    const ask = 'Could you spare me anything?';
+    lists([]);
+    meet('cuthbert');
+    expect(panel.buttons).not.toContain(ask);
+    player.level = 3;
+    meet('cuthbert');
+    panel.press(ask);
+    panel.press(ask);
+    expect(asked).toEqual([{ type: 'gift', gift: 'cuthberts-lunch' }]);
+    says({
+      type: 'gift',
+      gift: 'cuthberts-lunch',
+      coins: 25,
+      bait: { id: 'bread-crust', count: 15 },
+    });
+    expect(panel.lines.at(-1)).toContain('25 coins');
+    panel.press('Thank you, Cuthbert.');
+    expect(panel.buttons).not.toContain(ask);
   });
 });
