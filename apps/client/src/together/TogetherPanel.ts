@@ -108,7 +108,7 @@ export class TogetherPanel extends ListPanel {
     });
     return {
       title: 'For two or more',
-      line: 'Bring somebody. Each line says how many.',
+      line: 'Most of this takes somebody else.',
       lines: 5,
       sides: 0,
       body: [

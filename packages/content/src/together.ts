@@ -78,7 +78,7 @@ export const TOGETHER: CompanyRules = {
     },
     wave: {
       name: 'Wave Back',
-      words: 'One at the end of the old quay, one at the end of the boat dock. Wave.',
+      words: 'Wave from the end of the old quay to the end of the boat dock.',
       ends: [
         { x: 2, z: 25.7 },
         { x: 21, z: 17.7 },
