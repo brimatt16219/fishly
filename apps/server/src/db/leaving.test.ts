@@ -127,7 +127,7 @@ const SEEDS: Record<string, (me: Person, other: Person, guildId: string) => Prom
     }),
   pets: ({ playerId }) =>
     db.insert(t.pets).values({ playerId, kindId: 'cat', visits: 3, name: 'Biscuit', along: true }),
-  lostFish: ({ playerId }) =>
+  lost_fish: ({ playerId }) =>
     db.insert(t.lostFish).values({
       id: randomUUID(),
       playerId,

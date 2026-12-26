@@ -505,6 +505,7 @@ import { VisitPanel } from './ui/VisitPanel';
 import { WhisperPanel } from './ui/WhisperPanel';
 import { isShopWare, WARE_TABS, wareWords } from './ui/wareWords';
 import { doneWords } from './ui/weekWords';
+import { UnlandedDesk } from './unlanded/UnlandedDesk';
 import { createRandom } from './util/random';
 import { Lookout } from './view/Lookout';
 import { Views } from './view/Views';
@@ -1396,6 +1397,23 @@ async function start(): Promise<void> {
   });
   document.body.append(late.moons.element, late.toll.element);
   if (world) scene.add(late.group);
+  /** The card at one's feet, the chair of the Telling, and one's own outlines in the long hall. */
+  const unlanded = new UnlandedDesk({
+    models,
+    now: () => Date.now(),
+    ask: (request) => link.askUnlanded(request),
+    say: (words, lasts) => say(words, lasts),
+    play: (effect) => sound.play(effect),
+    isGround: (x, y, z) => Math.abs((footing?.topAt(x, z) ?? Number.POSITIVE_INFINITY) - y) < 0.2,
+    beforePanel: () => {
+      if (loop.busy) return false;
+      loop.walk();
+      shutPanels();
+      return true;
+    },
+  });
+  document.body.append(unlanded.card.element, unlanded.telling.element);
+  if (world) scene.add(unlanded.group);
   /** And from inside: her rooms, the pepper, the rope. */
   const inn =
     swallow &&
@@ -2587,6 +2605,7 @@ async function start(): Promise<void> {
         comforts,
         festival,
         late,
+        unlanded,
         swallow,
         inn,
         character,
@@ -4886,6 +4905,8 @@ async function start(): Promise<void> {
       works.scales,
       late.moons,
       late.toll,
+      unlanded.card,
+      unlanded.telling,
       nowPanel,
       todayPanel,
       swapPanel,
@@ -4928,6 +4949,8 @@ async function start(): Promise<void> {
       works.scales,
       late.moons,
       late.toll,
+      unlanded.card,
+      unlanded.telling,
       nowPanel,
       todayPanel,
       swapPanel,
@@ -6231,6 +6254,7 @@ async function start(): Promise<void> {
     rope?.left();
     ledges?.left();
     late.left();
+    unlanded.left();
     inn?.left();
     comforts.left();
     festival.left();
@@ -6447,6 +6471,7 @@ async function start(): Promise<void> {
     rope: (message) => rope?.hear(message),
     ledges: (message) => ledges?.hear(message),
     late: (message) => late.hear(message),
+    unlanded: (message) => unlanded.hear(message),
     swallow: (message) => inn?.hear(message),
     swap: (message) => swapPanel.hear(message),
     stalls: (message) => {
@@ -8567,6 +8592,18 @@ async function start(): Promise<void> {
     if (world) {
       comforts.update(seconds, player.position);
       festival.update(seconds);
+      unlanded.update({
+        seconds,
+        player: player.position,
+        room: inRoom?.room.id,
+        isIdle:
+          !inHall &&
+          !crew.aboard &&
+          !loop.busy &&
+          line.state === 'stowed' &&
+          !card.visible &&
+          !panelIsOpen(),
+      });
       late.update({
         delta,
         seconds,
@@ -8934,6 +8971,7 @@ async function start(): Promise<void> {
           jar?.use(player.position.x, player.position.z) ??
           ledges?.use(player.position.x, player.position.z) ??
           late.use(player.position.x, player.position.z) ??
+          unlanded.use(player.position.x, player.position.z) ??
           inn?.use(player.position.x, player.position.z) ??
           comforts.use(player.position.x, player.position.z) ??
           festival.use(player.position.x, player.position.z) ??
@@ -9419,6 +9457,7 @@ async function start(): Promise<void> {
       rope?.goal ??
       ledges?.goal ??
       late.goal ??
+      unlanded.goal ??
       inn?.goal ??
       lampShow?.goal ??
       bill?.goal ??

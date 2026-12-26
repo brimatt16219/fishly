@@ -107,6 +107,7 @@ function world(water: Water, more: Partial<HostOptions> = {}) {
       }
       stepReel(state, setup, at, holding);
     }
+    host.receive({ type: 'done' });
     advance(5000);
   };
   return { host, sent, saved, lost, heard, until, cast, hook, play, advance };
@@ -156,7 +157,8 @@ describe('a fish that was told', () => {
     game.hook();
     expect(JSON.stringify(game.sent)).not.toContain(rare.id);
     game.play(true);
-    const landed = game.heard('caught');
+    const landed = game.heard('result');
+    if (landed?.outcome !== 'landed') throw new Error('It got away again');
     const { areas, rarities, rules } = CONTENT;
     const baseXp = areas.find(({ id }) => id === 'lanternquay')?.baseXp ?? 0;
     const xp = rarities.find(({ id }) => id === 'rare')?.xp ?? 0;

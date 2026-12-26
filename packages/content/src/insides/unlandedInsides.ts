@@ -47,7 +47,7 @@ export const FRAMES = Array.from({ length: 12 }, (_, i) => ({
   z: -3.4,
 }));
 /** Over the gate, where a very small one hangs in the end. */
-export const OVER_THE_GATE = { x: 0, y: F + 2.1, z: -4.36 } as const;
+export const OVER_THE_GATE = { x: 0, y: F + 1.76, z: -4.48 } as const;
 /** The spool of the oldest member. */
 export const THIN_SPOOL = { x: 2.2, z: -2.7 } as const;
 
@@ -90,15 +90,15 @@ const GATE: InsideRoom = {
     candles(-5.3, -2.7, 30, 0),
     candles(5, 3.1, -40, 1),
     ['order-carpet', 0.8, F, 0.4, 0],
-    ['rod-stand', 4.9, F, -3.3, -20],
+    ['broken-rods', 4.9, F, -3.3, -20],
   ],
   hung: [
-    ['order-hands', 0, F + 2.6, -4.5, 0],
+    ['order-hands', 0, F + 2.55, -4.5, 0],
     curtain(2.6, -4.5, 0, 0),
     curtain(6.5, 0.4, -90, 1),
     ['order-ladder', -6.5, F, 1.2, 90],
   ],
-  blocking: { 'porter-desk': 0.95, 'order-candles': 0.6, 'rod-stand': 0.8 },
+  blocking: { 'porter-desk': 0.95, 'order-candles': 0.6, 'broken-rods': 0.8 },
 };
 
 const MEASURES: InsideRoom = {
@@ -132,9 +132,9 @@ const MEASURES: InsideRoom = {
     candles(4.4, 2.8, -20, 0),
   ],
   hung: [
-    ['told-outlines', -7.4, F + 2.9, -3.4, 0, 0],
-    ['told-outlines', 6.6, F + 2.9, -3.4, 0, 1],
-    ...FRAMES.map(({ x, y, z }): Row => ['empty-frame', x, y, z, 0]),
+    ['told-outlines', -7.4, F + 2.35, -3.4, 0, 0],
+    ['told-outlines', 6.6, F + 2.35, -3.4, 0, 1],
+    ...FRAMES.map(({ x, y, z }): Row => ['empty-frame', x, y - 0.53, z, 0]),
     curtain(-15, 0.6, 90, 0),
     curtain(15, 0.6, -90, 2),
   ],

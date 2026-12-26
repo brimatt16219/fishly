@@ -56,6 +56,10 @@ export const UNLANDED_FOLK: readonly Townsperson[] = [
         when: { number: { of: 'landed', least: 1000 } },
         line: 'You have landed {n}? And you admit it? Well. We take all sorts. Do not mention it in the Telling.',
       },
+      {
+        when: { done: 'a-very-thin-line', days: 1 },
+        line: 'Mr Inch has asked what his minnow is worth. I said that it is beyond price. I also said seventeen coins.',
+      },
     ],
   },
   {

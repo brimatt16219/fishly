@@ -148,7 +148,10 @@ export class Unlanded {
     const drops = forgotten(this.rules, member.fish);
     member.fish = member.fish.filter((one) => !drops.includes(one.id));
     member.deeds.landed++;
-    this.tellLost(seat);
+    // Which fish it was is the catch's own to show, and that is sent when this is written down.
+    queueMicrotask(() => {
+      if (this.members.has(seat.id)) this.tellLost(seat);
+    });
     return { id, at, drops, record: writeUnlanded(member.deeds) };
   }
 

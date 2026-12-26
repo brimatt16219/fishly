@@ -188,6 +188,7 @@ MODULES = (
     "place_sea_marks",
     "undersold",
     "undersold_folk",
+    "unlanded",
     "place_swallow",
     "place_swallow_insides",
     "place_swallow_folk",

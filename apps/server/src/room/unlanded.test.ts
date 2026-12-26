@@ -1,6 +1,6 @@
 import { FISH, UNLANDED } from '@fishly/content';
 import { ROOM, type UnlandedMessage } from '@fishly/shared';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { items, lostFish } from '../db/schema.ts';
 import type { Water } from '../fishing/FishingHost.ts';
@@ -47,7 +47,10 @@ const pool = (page: Page): Pool =>
 const rows = (page: Page) =>
   pages.database.db.select().from(lostFish).where(eq(lostFish.playerId, page.playerId));
 const kept = (page: Page) =>
-  pages.database.db.select().from(items).where(eq(items.playerId, page.playerId));
+  pages.database.db
+    .select()
+    .from(items)
+    .where(and(eq(items.playerId, page.playerId), eq(items.kind, 'fish')));
 
 const landed = ({ fishId, grams, size, said }: NonNullable<Pool['told']>) => ({
   ...{ fishId, grams, size, said, value: 10, xp: 5, clean: true, isNew: false },

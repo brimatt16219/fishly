@@ -190,6 +190,10 @@ const PEOPLE: readonly Townsperson[] = [
     ],
     says: [
       {
+        when: { number: { of: 'lost', least: 1 } },
+        line: 'Got away, did it? A card came for me once. I burnt it. Two hands were left in the grate, held apart.',
+      },
+      {
         when: { time: ['dawn'] },
         greet: 'Early. Good.',
         line: 'The best of the day is the part before anybody has an opinion about it.',
