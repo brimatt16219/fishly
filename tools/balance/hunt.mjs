@@ -37,7 +37,7 @@ const TARGETS = {
 };
 
 /** The open sea is for all levels, and what comes up there far out is not. */
-const BESIDE = { 'the-quarrel': 'mistmere-fen' };
+const BESIDE = { 'the-quarrel': 'mistmere-fen', 'one-outside': 'stormcrown-isles' };
 
 const TICK = 0.05;
 /** What a player of the hunt's level has in hand. */

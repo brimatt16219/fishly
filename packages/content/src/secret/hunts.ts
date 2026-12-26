@@ -201,7 +201,7 @@ export const HUNT_SECRETS: Readonly<Record<string, HuntSecret>> = {
     },
   },
   'one-outside': {
-    baseXp: 760,
+    baseXp: 330,
     works: 3,
     pull: {
       tempo: 0.6,

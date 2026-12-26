@@ -2277,6 +2277,8 @@ Proposed (tasks 5.69.1 to 5.69.5): the prehistoric island at 600, 820. Every nam
 
 **Its rods** (section 7): **Stand Still** (850,000, level 130), whose bar stays where it is let go for 3 seconds, each press taking it the other way than the last; **Elder**, from the tale, which forgives the first slip of each fight: for two seconds nothing is lost; and **Amberline** (3,500,000, level 150, for half of the page and the deed _The Last Piece_), the twin of the Crown Prong: the same price and level, and nobody needs both. A quarter of what it hooks holds still for a moment, all of it comes heavier, and the island's own coat, Ambered, comes more often. The bait **Amber Fly** (38 coins) brings Ambered to 3 bites in a hundred.
 
+**What an hour is worth with them** (the stand-ins of `tools/balance/play.mjs`, nothing mastered): on Old Daylight Amberline brings 21,740 coins, the Crown Prong 11,130, the Slowfrost 10,290, Elder 6,180 and Stand Still 5,970. At Stormcrown the Crown Prong brings 33,720 and Amberline 10,600: each is best at home, and no older rod has lost anything. Nine in ten of what Amberline lands at home is Ambered, which sells for 3 times as much where the Crown Prong's Thunderlit sells for 8. Stand Still and Elder are rods for the hand and not for the purse.
+
 **By night** a road of gold lies on the sea towards the island, seen from up to 300 m off. A beast turns away from somebody who runs at it, and bows only once they stand still.
 
 ### Stormcrown Isles
@@ -2772,6 +2774,7 @@ One sharp takes 5.3 minutes, one careless 5.7, five steady and twenty mixed 5.4,
 | The Ash Flight       | The shore of Emberjaw Caldera   | 25                   | Rays of ash fly out of the giant and fall hissing along the shore. Each lies there glowing and cools: whoever hooks one has 25 seconds to land it on the usual reel, for a cold one is only ash. One for each player, and the rest for the others                                                                                                                     |
 | The Quarrel          | The open sea, to the east       | 45                   | Two great eels tied into one knot, each sure that the other is in the way. Each has a strength of its own, and both must be tired alike: let one fall behind, and the other feeds it. Scold them and neither says a word for eight seconds, in which every pull counts                                                                                                |
 | Bergback             | West of Frostspire Reach        | 105                  | It lay down one winter and has carried the ice ever since. Pulled at from one side it only goes round; it tires while lines or an anchor hold it from the other as well. An anchor thrown over its back counts as one line there, and comes off each time it rolls, every 26 seconds. Of four lines one has to be on the far side, so a crowd has to share itself out |
+| The One Outside      | Southeast of Old Daylight       | 150                  | It came too late for the lake and was too large for the bay. Nobody lands it: it is led in, and at each of four points it wants a line on the other side, or the boat with the lamp                                                                                                                                                                                   |
 
 - **When:** two rotas, one for the four near home and one for the eight of the large places, half a turn after the other (task 5.30). Each has one every 12 minutes, in an order that is shuffled for every round, so one near home comes about every 48 minutes and one far out about every 96. Nobody is told of one advised for more than 15 levels above theirs, unless they are near it. It is the same on every server. The news comes two minutes ahead, from level 3, and says where but never what. The notice board says when the next three come. A setting keeps the news to those near by, or switches it off.
 - **Three come by themselves (proposed, built 2026-12-24).** Old Douse and the Stairgoer are stirred up by fishing: 60 catches at Lanternquay and 80 at Coral Steps, 35 and 45 more for each further player there, and nothing is counted for 25 minutes after a visit. Only those within 130 and 170 m hear of them. Nobody's Ship comes with fog, at most once in 45 minutes, and waits until neither rota has news within 100 seconds. So the whole sea hears of ten great fish an hour as before, and of one more in fog.
@@ -2819,6 +2822,7 @@ One sharp takes 5.3 minutes, one careless 5.7, five steady and twenty mixed 5.4,
 | The Ash Flight       | 0.5 / 0.6 / 0.6, a slow one lands 58% | 0.7 min, 63% landed | 0.7 min, 92% landed | none                                  |
 | The Quarrel          | all landed, 2.0 / 2.2 / 2.5           | 2.5 min             | 2.3 min             | none                                  |
 | Bergback             | all landed, 2.1                       | 2.1 min             | 2.1 min             | none                                  |
+| The One Outside      | all led in, 2.1 / 2.1 / 2.2           | 2.3 min             | 2.0 min             | none                                  |
 
 | Hunt                 | One sells for, with looks | Minutes of fishing | XP             | Minutes of XP |
 | -------------------- | ------------------------- | ------------------ | -------------- | ------------- |
@@ -2840,6 +2844,7 @@ One sharp takes 5.3 minutes, one careless 5.7, five steady and twenty mixed 5.4,
 | The Ash Flight       | 3,179                     | 10                 | 1,230 or 1,845 | 7             |
 | The Quarrel          | 2,757                     | 14                 | 1,980          | 14            |
 | Bergback             | 6,449                     | 13                 | 3,360          | 11            |
+| The One Outside      | 10,147                    | 15                 | 4,950          | 12            |
 
 The minutes of coins are against the target for the area; Lashings is measured by that of the far isles, and Swelter by that of Frostspire Reach. Stand-ins never look away, so the times are the least one needs. For the Hum Below and Nobody's Ship they are against what the Lamplighter Rod really makes at sea (3,713 coins an hour in `pnpm pacing open-sea`), because the sea's target is lower than any rod brings there.
 
