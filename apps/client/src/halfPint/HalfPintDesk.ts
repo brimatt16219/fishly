@@ -68,6 +68,8 @@ export interface PintStage {
   before: () => void;
   nameOf: (id: string) => string | undefined;
   ownId: () => string | undefined;
+  /** Whether they have done the errand of her yard. */
+  isEarned: () => boolean;
 }
 
 export interface PintUse {
@@ -153,7 +155,7 @@ export class HalfPintDesk {
   /** What stands in the hall for whoever has not had it. */
   private readonly pane = new THREE.Group();
   private found: readonly string[] = [];
-  private isLent = false;
+  private wasLent = false;
   private views: readonly PintHull[] = [];
   private charms: readonly (PintCharm | null)[] = [];
   /** The room's clock less the page's. */
@@ -199,6 +201,10 @@ export class HalfPintDesk {
   }
 
   // ------------------------------------------------------------ what is so
+
+  private get isLent(): boolean {
+    return this.wasLent || this.stage.isEarned();
+  }
 
   private get own(): Hull | undefined {
     return this.index === undefined ? undefined : this.hulls[this.index];
@@ -306,7 +312,7 @@ export class HalfPintDesk {
     switch (message.type) {
       case 'found':
         this.found = message.found;
-        this.isLent = message.lent;
+        this.wasLent = message.lent;
         this.panel.turned();
         return;
       case 'hulls': {

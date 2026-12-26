@@ -963,6 +963,7 @@ async function start(): Promise<void> {
         before: () => loop.walk(),
         nameOf: (id) => others.nameOf(id),
         ownId: () => link.id,
+        isEarned: () => questLog.done().some(({ id }) => id === HALF_PINT.errand),
       })
     : undefined;
   if (pint) {
@@ -8763,7 +8764,7 @@ async function start(): Promise<void> {
       { weather: weatherSeen(), hour: sky.hour },
       sailed && { kind: sailed.boat.id, at: sailed.at },
     );
-    if (crew.aboard && walk && seconds - waterChecked >= WATER_CHECK_EVERY) {
+    if (crew.aboard && !pint?.isIn && walk && seconds - waterChecked >= WATER_CHECK_EVERY) {
       waterChecked = seconds;
       const over = walk.waterAt(player.position.x, player.position.z)?.habitat;
       if (over === 'deep' && waterOver !== undefined && waterOver !== 'deep') {
