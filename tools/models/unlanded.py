@@ -489,7 +489,7 @@ def reading_table(m, v):
 # --- The Other Shore ----------------------------------------------------------------------
 
 
-@here("shore-stones", variants=2)
+@here("other-stones", variants=2)
 def shore_stones(m, v):
     """Pale stones worn round, one on another, with a cast line still caught between them."""
     heaps = (((0.7, -0.4, 0.0, 0.0), (0.5, 0.5, 0.0, 0.3), (0.42, -0.1, 0.62, 0.05), (0.26, 0.05, 1.15, 0.05)),

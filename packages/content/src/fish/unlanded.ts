@@ -44,7 +44,7 @@ export const UNLANDED_FISH: readonly FishSpecies[] = [
     rarity: 'common',
     hint: 'It was half that when he first told it.',
     weight: { min: 0.8, max: 4.5 },
-    pricePerKg: 7,
+    pricePerKg: 4.5,
     look: {
       length: 0.62,
       depth: 0.5,
@@ -88,7 +88,7 @@ export const UNLANDED_FISH: readonly FishSpecies[] = [
     rarity: 'uncommon',
     hint: 'It is always a little longer than your arms.',
     weight: { min: 1.2, max: 7 },
-    pricePerKg: 9,
+    pricePerKg: 6,
     look: {
       length: 1.3,
       depth: 0.09,
@@ -129,7 +129,7 @@ export const UNLANDED_FISH: readonly FishSpecies[] = [
     rarity: 'rare',
     hint: "Somebody's cousin had it on the line. He has moved.",
     weight: { min: 3, max: 18 },
-    pricePerKg: 9.5,
+    pricePerKg: 6.2,
     look: {
       length: 0.8,
       depth: 0.6,
@@ -158,7 +158,7 @@ export const UNLANDED_FISH: readonly FishSpecies[] = [
     rarity: 'epic',
     hint: 'They had to row home standing up, and one of them backwards.',
     weight: { min: 14, max: 80 },
-    pricePerKg: 6.5,
+    pricePerKg: 4.2,
     look: {
       length: 1.5,
       depth: 0.42,
@@ -202,7 +202,7 @@ export const UNLANDED_FISH: readonly FishSpecies[] = [
     rarity: 'legendary',
     hint: 'Every member lost a different one. It was this one.',
     weight: { min: 40, max: 190 },
-    pricePerKg: 6,
+    pricePerKg: 3.9,
     look: {
       length: 1.9,
       depth: 0.52,

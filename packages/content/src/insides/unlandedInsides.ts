@@ -246,14 +246,14 @@ const SHORE: InsideRoom = {
     },
   ],
   things: [
-    ['shore-stones', -8.6, F, -4.6, 20, 0],
-    ['shore-stones', 8.8, F, -4.4, -30, 1],
-    ['shore-stones', -8.2, F, 5, 100, 1],
+    ['other-stones', -8.6, F, -4.6, 20, 0],
+    ['other-stones', 8.8, F, -4.4, -30, 1],
+    ['other-stones', -8.2, F, 5, 100, 1],
     candles(-3.2, 6.3, 20, 0),
     candles(8.4, 4.8, -30, 1),
   ],
   hung: [curtain(-11, 0.4, 90, 3), curtain(11, 0.4, -90, 0)],
-  blocking: { 'shore-stones': 0.85, 'order-candles': 0.6 },
+  blocking: { 'other-stones': 0.85, 'order-candles': 0.6 },
 };
 
 const side = (
