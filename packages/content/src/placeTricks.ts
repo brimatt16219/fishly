@@ -1,4 +1,11 @@
-import { GLASS_AT, GLASS_PANS, GLASS_SAND, GLASS_WHEELS } from './places/upturnedGlass.ts';
+import { LAWN } from './maps/rows.ts';
+import {
+  GLASS_AT,
+  GLASS_PANS,
+  GLASS_SAND,
+  GLASS_SLAB,
+  GLASS_WHEELS,
+} from './places/upturnedGlass.ts';
 import { ORCHARD_AT } from './places/windfallOrchard.ts';
 import { GLASS_POOL } from './storm.ts';
 import type { AreaId, Corner } from './types.ts';
@@ -58,7 +65,10 @@ export interface WildRules {
 export interface SandRules {
   area: AreaId;
   habitat: string;
+  /** The middle of the place, and how high the sand lies. */
+  x: number;
   y: number;
+  z: number;
   /** In the sea's metres. The hours from one to the other, which may go over midnight. */
   pans: readonly { id: string; outline: readonly Corner[]; from: number; until: number }[];
   words: { still: string; turns: string };
@@ -71,6 +81,10 @@ export interface SandRules {
  */
 export interface SlabRules {
   door: string;
+  /** The slab itself, and the ground it stands on. */
+  x: number;
+  y: number;
+  z: number;
   wheels: readonly { x: number; z: number }[];
   reach: number;
   /** Seconds for one alone, how many times quicker hands on both wheels are, and how fast it sinks with none. */
@@ -131,6 +145,7 @@ export const PLACE_TRICKS: PlaceTrickRules = {
   sand: {
     area: 'far-isles',
     habitat: 'running-sand',
+    ...GLASS_AT,
     y: GLASS_SAND,
     pans: [
       { id: 'west', outline: onGlass(GLASS_PANS.west), from: 6, until: 18 },
@@ -144,6 +159,9 @@ export const PLACE_TRICKS: PlaceTrickRules = {
   },
   slab: {
     door: 'hour-slab',
+    x: GLASS_AT.x + GLASS_SLAB.x,
+    y: LAWN,
+    z: GLASS_AT.z + GLASS_SLAB.z,
     wheels: GLASS_WHEELS.map(({ x, z }) => ({ x: GLASS_AT.x + x, z: GLASS_AT.z + z })),
     reach: 1.7,
     alone: 24,

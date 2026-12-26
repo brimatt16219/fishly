@@ -119,7 +119,7 @@ export const UPTURNED_GLASS_FISH: readonly FishSpecies[] = [
     name: 'Old Sinker',
     area: 'far-isles',
     rarity: 'epic',
-    hint: 'Whatever was dropped in here, it has pulled at it from below.',
+    hint: 'Whatever was dropped in here, it has pulled it under.',
     weight: { min: 5, max: 26 },
     pricePerKg: 15,
     look: {
