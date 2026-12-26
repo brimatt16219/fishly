@@ -11,6 +11,7 @@ import {
   FESTIVALS,
   FISH,
   HAGGLE,
+  HALF_PINT,
   LATE,
   LOOKS,
   MARKET,
@@ -38,6 +39,7 @@ import { WordPanel } from '../desk/WordPanel';
 import { TodayPanel } from '../festival/TodayPanel';
 import { SMALL } from '../fish/FishPortraits';
 import { KilnPanel } from '../glasswrack/KilnPanel';
+import { PintPanel } from '../halfPint/PintPanel';
 import { Furnish } from '../hall/Furnish';
 import { CrewPanel } from '../lashings/CrewPanel';
 import { HagglePanel } from '../lashings/HagglePanel';
@@ -782,6 +784,18 @@ export function makeWindows(player: MadeUp): Opening[] {
   );
   toll.setBag(bag);
 
+  const pint = add(
+    new PintPanel({
+      rules: HALF_PINT,
+      state: () => ({
+        found: ['lamp', 'second-pane', 'stove', 'hand'],
+        has: ['lamp', 'second-pane', 'stove', 'ear'],
+        ...{ layer: undefined, mayDive: true },
+      }),
+      dive: nothing,
+    }),
+  );
+
   // ------------------------------------------------------- the chart, looks, settings, words
 
   const walk = new WalkMap(SEA_MAP);
@@ -950,6 +964,7 @@ export function makeWindows(player: MadeUp): Opening[] {
     { name: 'scales', open: () => scales.openBowl() },
     { name: 'moons', open: () => moons.open() },
     { name: 'toll', open: () => toll.open() },
+    { name: 'half-pint', open: () => pint.open() },
     { name: 'counter', open: () => scales.openCounter(), presses: ['Weigh'] },
     { name: 'chart', open: () => chart.open({ x: 0, z: 40, facing: 1 }) },
     { name: 'looks-create', open: () => looks.open('create', LOOKS.starting) },

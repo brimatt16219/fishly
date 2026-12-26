@@ -253,7 +253,7 @@ export const HALF_PINT_FISH: readonly FishSpecies[] = [
     rarity: 'common',
     hint: 'No two are alike. Nobody has had the patience to check.',
     weight: { min: 0.1, max: 0.9 },
-    pricePerKg: 22,
+    pricePerKg: 19.5,
     look: {
       length: 0.32,
       depth: 0.5,
@@ -279,7 +279,7 @@ export const HALF_PINT_FISH: readonly FishSpecies[] = [
     rarity: 'uncommon',
     hint: 'It was put away with the winter things, and rather likes it.',
     weight: { min: 0.6, max: 4.4 },
-    pricePerKg: 9.8,
+    pricePerKg: 8.6,
     look: {
       length: 0.44,
       depth: 0.86,
@@ -306,7 +306,7 @@ export const HALF_PINT_FISH: readonly FishSpecies[] = [
     rarity: 'uncommon',
     hint: 'Wound round something one winter, and never taken down.',
     weight: { min: 0.15, max: 0.95 },
-    pricePerKg: 44,
+    pricePerKg: 39,
     look: {
       length: 1,
       depth: 0.12,
@@ -337,7 +337,7 @@ export const HALF_PINT_FISH: readonly FishSpecies[] = [
     rarity: 'rare',
     hint: 'It lies over whatever is cold, and tucks in the corners.',
     weight: { min: 3, max: 19 },
-    pricePerKg: 8,
+    pricePerKg: 7,
     look: {
       length: 0.9,
       depth: 0.16,
@@ -366,7 +366,7 @@ export const HALF_PINT_FISH: readonly FishSpecies[] = [
     rarity: 'epic',
     hint: 'Shake it, and it snows on a very small town.',
     weight: { min: 6, max: 38 },
-    pricePerKg: 12,
+    pricePerKg: 10.5,
     look: {
       length: 0.84,
       depth: 0.92,
@@ -402,7 +402,7 @@ export const HALF_PINT_FISH: readonly FishSpecies[] = [
     rarity: 'legendary',
     hint: 'It came down here to wait until the snow stops.',
     weight: { min: 90, max: 520 },
-    pricePerKg: 3.2,
+    pricePerKg: 2.8,
     look: {
       length: 2.2,
       depth: 0.4,
