@@ -27,6 +27,7 @@ import {
   WEIGHHOUSE,
 } from '@fishly/content';
 import { type Mood, type PetView, WalkMap } from '@fishly/shared';
+import { keyWords } from '../access/keyWords';
 import { BedPanel } from '../cinderbloom/BedPanel';
 import { NowPanel, thisWeek } from '../comforts/NowPanel';
 import { NotePanel } from '../desk/NotePanel';
@@ -40,6 +41,7 @@ import { MoonPanel, TollPanel } from '../late/panels';
 import { newLate } from '../late/state';
 import { PasswordPanel } from '../market/PasswordPanel';
 import { StallPanel } from '../market/StallPanel';
+import { PicturePanel, type Taken } from '../photo/PicturePanel';
 import { QuestLog } from '../quests/QuestLog';
 import { SwapPanel } from '../raft/SwapPanel';
 import { AlmanacPanel } from '../tackle/AlmanacPanel';
@@ -754,6 +756,7 @@ export function makeWindows(player: MadeUp): Opening[] {
       coins: () => bag.coins,
     }),
   );
+  const picture = add(new PicturePanel(nothing));
   const settings = add(
     new SettingsPanel(DEFAULT_SETTINGS, {
       changed: nothing,
@@ -762,6 +765,7 @@ export function makeWindows(player: MadeUp): Opening[] {
       privacy: nothing,
       note: nothing,
       rules: nothing,
+      keys: nothing,
     }),
   );
   settings.setDoors(true);
@@ -912,6 +916,8 @@ export function makeWindows(player: MadeUp): Opening[] {
         ),
     },
     { name: 'settings', open: () => settings.open() },
+    { name: 'picture', open: () => picture.open(samplePicture()), presses: ['Mark'] },
+    { name: 'keys', open: () => notice.open('The keys', keyWords('view')) },
     {
       name: 'talk-long',
       open: () => notice.open(wordy?.name ?? '', wordy?.lines ?? [], wordy?.role),
@@ -946,4 +952,19 @@ export function makeWindows(player: MadeUp): Opening[] {
         ),
     },
   ];
+}
+
+/** A picture as large as this screen's, in plain bands: sky, sea and sand. */
+function samplePicture(): Taken {
+  const scale = Math.max(1, Math.round(2 * window.devicePixelRatio));
+  const picture = document.createElement('canvas');
+  picture.width = Math.floor(window.innerWidth / 2) * scale;
+  picture.height = Math.floor(window.innerHeight / 2) * scale;
+  const context = picture.getContext('2d');
+  for (const [i, colour] of ['#8fc7d8', '#2f6f8f', '#d9c08a'].entries()) {
+    if (!context) break;
+    context.fillStyle = colour;
+    context.fillRect(0, (picture.height / 3) * i, picture.width, picture.height);
+  }
+  return { picture, scale, at: new Date(2026, 0, 5, 9, 7, 3) };
 }

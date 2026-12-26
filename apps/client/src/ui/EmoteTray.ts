@@ -20,6 +20,23 @@ function roundButton(lit: boolean): Sprite {
   return stamp(sprite, SMILE, lit ? DARK : CREAM);
 }
 
+/** A camera, for the button that frames a picture. */
+const CAMERA = [
+  '....#####......',
+  '...#######.....',
+  '###############',
+  '#.............#',
+  '#....#####..#.#',
+  '#...##...##...#',
+  '#..##.....##..#',
+  '#..#.......#..#',
+  '#..##.....##..#',
+  '#...##...##...#',
+  '#....#####....#',
+  '#.............#',
+  '###############',
+] as const;
+
 /**
  * The emote tray: nine pictures in three rows of three, and under them the tools of the
  * crews of Lashings that the player has been given, over the thumb that
@@ -35,6 +52,9 @@ export class EmoteTray {
     canvas: HTMLCanvasElement;
     button: HTMLButtonElement;
   }[] = [];
+  private readonly camera = document.createElement('canvas');
+  /** Frames a picture: it stands last in the tray, as a pose is half of one. */
+  photo: (() => void) | undefined;
   private pixel = 3;
   private ratio = 1;
 
@@ -63,6 +83,18 @@ export class EmoteTray {
       this.element.append(button);
       this.pictures.push({ id, canvas, button });
     });
+    const camera = document.createElement('button');
+    camera.type = 'button';
+    camera.setAttribute('role', 'menuitem');
+    camera.title = 'Take a picture (P)';
+    const words = document.createElement('span');
+    words.textContent = 'Picture';
+    camera.append(this.camera, words);
+    camera.addEventListener('click', () => {
+      this.close();
+      this.photo?.();
+    });
+    this.element.append(camera);
     this.button.className = 'button';
     this.button.setAttribute('role', 'button');
     this.button.setAttribute('aria-label', 'Emotes');
@@ -111,6 +143,9 @@ export class EmoteTray {
   }
 
   private redraw(): void {
+    const camera = blank(PICTURE_SIZE, PICTURE_SIZE);
+    fill(camera, 0, 0, PICTURE_SIZE, PICTURE_SIZE, NAVY);
+    paint(this.camera, stamp(camera, CAMERA, GOLD), PALETTE, this.pixel, this.ratio);
     for (const { id, canvas } of this.pictures) {
       paint(canvas, pictureButton(id, false), PALETTE, this.pixel, this.ratio);
     }

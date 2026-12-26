@@ -1,0 +1,89 @@
+/* Framing a picture: nothing over the world but one bar at the foot. */
+body.in-photo > :not(#game, #photo, #picture, #fade, .only-heard) {
+  visibility: hidden !important;
+}
+#photo {
+  position: fixed;
+  z-index: 30;
+  inset: 0;
+  touch-action: none;
+}
+#photo[hidden],
+#photo [hidden] {
+  display: none;
+}
+#photo .panel {
+  position: absolute;
+  bottom: calc(10px + env(safe-area-inset-bottom));
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-sizing: border-box;
+  width: min(420px, calc(100vw - 16px));
+  padding: 8px 10px;
+  transform: translateX(-50%);
+  font:
+    var(--text) / 1.2 Fishly,
+    monospace;
+  color: #f4ead0;
+}
+#photo p {
+  margin: 0;
+  text-align: center;
+}
+#photo .tools,
+#photo .doing {
+  display: flex;
+  gap: 4px;
+}
+#photo .doing {
+  gap: 6px;
+}
+#photo .poses {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+}
+#photo button {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 2px;
+  font: inherit;
+  line-height: 1;
+}
+#photo .doing button {
+  flex: 1 1 auto;
+}
+#photo canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+#photo .go,
+#photo [aria-pressed="true"] {
+  --light: #ffe69a;
+  --shade: #b88a34;
+  color: #1c2a3a;
+  background-color: #e8c25a;
+}
+/* The pictures are drawn in cream, so a chosen button of them keeps a dark ground. */
+#photo .tools [aria-pressed="true"] {
+  --light: #6b8fb0;
+  --shade: #2f4a63;
+  background-color: #46698a;
+}
+
+/* The picture that was taken, in the middle of its window. */
+#picture .list {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#picture .list canvas {
+  flex: none;
+  image-rendering: pixelated;
+}
