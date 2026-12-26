@@ -611,7 +611,7 @@ def heart_model(m, v):
             piece.use("lamp")
     for s, r in ((-1, 0.85), (1, 0.72)):
         m.ball(r * k, 2).at(s * 0.72 * k, 2.55, 0).paint("coralRed")
-    m.light(0, 2.1, 1.6)
+    m.light(0, 2.1, 1.15)
     # Soft bands that hold it to the wall.
     for x, y, tilt in ((-1.5, 2.9, 40), (1.5, 2.9, -40)):
         m.cylinder(0.24, 2.0, 7, top=0.36).tilt(z=tilt, x=-24).at(x, y, -0.3).paint("giantLip")
