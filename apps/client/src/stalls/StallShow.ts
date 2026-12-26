@@ -4,20 +4,21 @@ import * as THREE from 'three/webgpu';
 import { designOf } from '../fish/design';
 import { FishModel } from '../fish/FishModel';
 import type { ModelLibrary } from '../models/ModelLibrary';
+import { stallOf } from './stallWords';
 
 type Stalls = Extract<StallMessage, { type: 'stalls' }>;
 
 /** How many things lie on one counter, and how far apart, in metres. */
 const SHOWN = 4;
-const APART = 0.52;
+const APART = 0.54;
 /** The counter of the model `isle-own-stall`: how high, and how far before its middle. */
-const COUNTER = { y: 0.88, z: 0.42 } as const;
+const COUNTER = { y: 0.87, z: 0.55 } as const;
 /** A fish on the counter is as large as fits there. */
-const FISH_FITS = { long: 0.6, high: 0.34 } as const;
-const BOBBER_SCALE = 1.1;
+const FISH_FITS = { long: 0.78, high: 0.42 } as const;
+const BOBBER_SCALE = 1.4;
 /** How near the name over a stall shows, and how high it stands. */
 const NAMED_WITHIN = 4.5;
-const NAME_AT = 2.75;
+const NAME_AT = 2.9;
 /** Whoever is on the rafts asks this often what is on the stalls, in seconds. */
 const LOOK_EVERY = 30;
 /** A little inside the room's reach. */
@@ -89,12 +90,14 @@ export class StallShow {
     }
     if (!on) this.askAt = 0;
     const box = canvas.getBoundingClientRect();
+    // One name at a time: two stalls stand side by side, and theirs would lie over each other.
+    const nearest = on && this.nearest(on);
     this.tables.forEach((table, i) => {
       const spot = STALLS.tables[i];
       if (!spot) return;
       if (isShown) this.lay(table, i);
       const away = on ? Math.hypot(on.x - spot.x, on.z - spot.z) : Number.POSITIVE_INFINITY;
-      const isNamed = isShown && table.name !== '' && away < NAMED_WITHIN;
+      const isNamed = isShown && table.name !== '' && i === nearest && away < NAMED_WITHIN;
       if (table.tag.hidden === isNamed) table.tag.hidden = !isNamed;
       if (!isNamed) return;
       this.point.set(0, NAME_AT, 0).applyMatrix4(table.group.matrixWorld).project(camera);
@@ -118,6 +121,11 @@ export class StallShow {
     return best;
   }
 
+  private nearest(on: { x: number; z: number }): number {
+    const away = STALLS.tables.map(({ x, z }) => Math.hypot(on.x - x, on.z - z));
+    return away.indexOf(Math.min(...away));
+  }
+
   private lay(table: Table, at: number): void {
     const { seen } = this;
     if (!seen) return;
@@ -138,7 +146,7 @@ export class StallShow {
     table.laid = laid;
     table.name = stall ? stall.name : isOwn ? 'You' : '';
     table.isOwn = isOwn;
-    table.tag.textContent = isOwn ? 'Your stall' : `${name}'s stall`;
+    table.tag.textContent = isOwn ? 'Your stall' : stallOf(name);
     things.forEach((thing, i) => {
       if (!thing) return;
       const { object, fish } = thing;

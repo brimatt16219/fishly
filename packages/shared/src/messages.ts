@@ -423,9 +423,9 @@ export interface ClockChange extends TowChoice, PlaceChoice {
   late?: { day?: number; door?: string; stir?: true };
   /**
    * Raftmarket goes on by so many berths, or is about to cast off, for the whole room;
-   * or this player is put on it.
+   * or this player is put on it, or before the first of the players' stalls there.
    */
-  raft?: number | 'leaves' | 'on';
+  raft?: number | 'leaves' | 'on' | 'stalls';
   /** Undersold: goes on to the next night, or has this player know the word of this one. */
   market?: 'next' | 'word';
   /** Lets the bell ring again at once. */

@@ -22,13 +22,15 @@ import {
   STALL_PROBLEMS,
   sinceWords,
   soldLine,
+  stallOf,
 } from './stallWords';
 
 type Stalls = Extract<StallMessage, { type: 'stalls' }>;
 type Tab = 'buy' | 'mine' | 'put';
 type Kind = 'all' | StallGood['kind'];
+const ALL: { id: Kind; name: string } = { id: 'all', name: 'All' };
 const KINDS: readonly { id: Kind; name: string }[] = [
-  { id: 'all', name: 'All' },
+  ALL,
   { id: 'fish', name: 'Fish' },
   { id: 'bait', name: 'Bait' },
   { id: 'part', name: 'Parts' },
@@ -128,7 +130,7 @@ export class OwnStallPanel extends ListPanel {
   }
 
   protected override get kept(): Kept {
-    return { line: true };
+    return { tabs: true, line: true, news: 2 };
   }
 
   private ask1(request: StallRequest): void {
@@ -139,17 +141,17 @@ export class OwnStallPanel extends ListPanel {
 
   protected override draw(): ListPage {
     const { seen, bag, pricing } = this;
-    const mine = seen?.mine.length ?? 0;
     const looks: TabLook<Tab>[] = [
       { id: 'buy', name: 'To buy', picture: 'stalls' },
-      { id: 'mine', name: 'Your stall', picture: 'earnings', waiting: mine || undefined },
+      { id: 'mine', name: 'Your stall', picture: 'earnings' },
       { id: 'put', name: 'Sell', picture: 'bags' },
     ];
     const tabs = this.turns(looks, this.tab, (id) => {
       this.tab = id;
       this.pricing = undefined;
     });
-    const shared = { title: "Players' stalls", purse: this.purse, tabs };
+    const title = looks.find(({ id }) => id === this.tab)?.name ?? '';
+    const shared = { title, of: "Players' stalls", purse: this.purse, tabs };
     if (!seen || !bag) return { ...shared, body: [this.text('Looking...')] };
     if (pricing) return { ...shared, ...this.pricePage(pricing) };
     const why = seen.why && STALL_PROBLEMS[seen.why];
@@ -168,6 +170,8 @@ export class OwnStallPanel extends ListPanel {
     );
     const goods = stalls.flatMap((stall) => stall.goods.map((good) => ({ stall, good })));
     const shown = goods.filter(({ good }) => this.kind === 'all' || good.kind === this.kind);
+    const at = KINDS.findIndex(({ id }) => id === this.kind);
+    const [kind, next] = [KINDS[at] ?? ALL, KINDS[(at + 1) % KINDS.length] ?? ALL];
     const line = `${goods.length} ${goods.length === 1 ? 'thing' : 'things'} from ${stalls.length} ${stalls.length === 1 ? 'player' : 'players'}`;
     if (goods.length === 0) {
       return {
@@ -178,14 +182,13 @@ export class OwnStallPanel extends ListPanel {
     return {
       line,
       grid: {
-        filters: KINDS.map(({ id, name }) => {
-          const button = this.button(name, () => {
-            this.kind = id;
+        // One button that steps through the kinds: five of them side by side fit on no phone.
+        filters: [
+          this.button(`Show: ${kind.name.toLowerCase()}`, () => {
+            this.kind = next.id;
             this.render();
-          });
-          button.setAttribute('aria-pressed', String(this.kind === id));
-          return button;
-        }),
+          }),
+        ],
       },
       sides: 1,
       body: shown.map(({ stall, good }) => this.goodRow(stall, good, why)),
@@ -237,7 +240,7 @@ export class OwnStallPanel extends ListPanel {
           details: [
             `Usually about ${coins(usual)}`,
             against,
-            `${stall.name}'s stall`,
+            stallOf(stall.name),
             ...(fish ? fishLines(fish) : []),
             ...(kind !== 'fish' && count > 1 ? [`${inCoins(Math.round(price / count))} each`] : []),
           ],
@@ -267,14 +270,14 @@ export class OwnStallPanel extends ListPanel {
         details: [
           old
             ? { words: 'Nobody sees it any more. Put it up anew', as: 'warning' }
-            : `Up since ${sinceWords(good.at, now)}`,
-          `Usually ${inCoins(usual)}. You get ${inCoins(gotOf(price))}`,
+            : `You get ${inCoins(gotOf(price))}. Usually ${inCoins(usual)}`,
+          `Put up ${sinceWords(good.at, now)}`,
         ],
         buttons: [back],
       };
     });
     const lately = seen.lately.map((sale) =>
-      this.text(`${soldLine(sale)} ${sinceWords(sale.at, now)}`),
+      this.text(`${soldLine(sale)} That was ${sinceWords(sale.at, now)}.`),
     );
     return {
       line: `${seen.mine.length} of ${STALLS.slots} places taken`,
@@ -326,7 +329,7 @@ export class OwnStallPanel extends ListPanel {
           },
           tell: () => {
             const price = this.goButton('Set a price', () => {
-              this.pricing = { offer, count: 1, price: offer.usual(1) };
+              this.pricing = { offer, count: 1, price: Math.max(STALLS.least, offer.usual(1)) };
               this.note = '';
               this.render();
             });
@@ -421,6 +424,9 @@ export class OwnStallPanel extends ListPanel {
         button.setAttribute('aria-pressed', String(pricing.count === count));
         return button;
       });
+    const pick = document.createElement('div');
+    pick.className = 'pick';
+    pick.append(...amounts);
     tell();
     const picture = this.options.picture(good, true);
     return {
@@ -428,7 +434,7 @@ export class OwnStallPanel extends ListPanel {
       body: [
         ...(picture ? [picture] : []),
         name,
-        ...(offer.most > 1 ? [this.packs(...amounts)] : []),
+        ...(offer.most > 1 ? [pick] : []),
         usual,
         bar,
         against,

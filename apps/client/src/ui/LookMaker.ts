@@ -430,6 +430,7 @@ export class LookMaker extends GameWindow {
         () => undefined,
         this.scroller,
       );
+      grid.element.classList.add('odds');
       this.crateGrids.set(crate.id, grid);
     }
     const { picture } = this.options;
@@ -457,11 +458,15 @@ export class LookMaker extends GameWindow {
       })?.thing,
       crate.name,
     );
-    const said = [
-      ...(left > 0 ? ['Under each is how likely it is. What you have never comes again.'] : []),
-      ...(sure ? [sure] : []),
-    ];
-    row.append(label, grid.element, ...said.map((words) => this.text(words)), open);
+    row.append(
+      label,
+      ...(left > 0
+        ? [this.text('Under each is how likely it is. What is yours never comes again.')]
+        : []),
+      grid.element,
+      ...(sure ? [this.text(sure)] : []),
+      open,
+    );
     return [row];
   }
 

@@ -66,9 +66,11 @@ export function sinceWords(at: number, now: number): string {
   return days === 1 ? 'a day ago' : `${days} days ago`;
 }
 
+const capital = (words: string): string => `${words.charAt(0).toUpperCase()}${words.slice(1)}`;
+
 /** One sale, as its seller is told of it. */
 export const soldLine = (sale: StallSold): string =>
-  `${sale.name ?? 'Somebody'} bought ${goodName(sale)} for ${inCoins(sale.price)}. You got ${inCoins(sale.got)}.`;
+  `${capital(sale.name ?? 'somebody')} bought ${goodName(sale)} for ${inCoins(sale.price)}. You got ${inCoins(sale.got)}.`;
 
 /** What came of all that was sold since they were last told, in one line. */
 export function soldWords(sales: readonly StallSold[], coins: number): string {
@@ -156,3 +158,7 @@ export function offersOf(bag: BagView, rates: Readonly<Record<string, number>>):
     ),
   ];
 }
+
+/** Whose stall it is. Somebody who has no name to show is called "another angler" by the room. */
+export const stallOf = (name: string): string =>
+  `${capital(name)}'s stall`;

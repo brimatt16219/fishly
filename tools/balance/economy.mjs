@@ -58,6 +58,7 @@ import {
   unlocksReached,
   variantPrices,
 } from '../../packages/shared/src/index.ts';
+import { tellLooks } from './looks.mjs';
 import { hourOf, PLACES, watersOf } from './places.mjs';
 import { NOTHING, playAll } from './play.mjs';
 import { AREAS, isWritten, LEVEL_CAP, ROD_PRICES, TARGETS, xpToNext } from './targets.mjs';
@@ -915,4 +916,14 @@ console.table(
 );
 console.log(
   `${today.log.filter((hour) => hour.idle).length} of these hours end with nothing to save for, and in ${quiet} nothing opened and nothing was bought.`,
+);
+
+const [collector] = climbs;
+tellLooks(
+  Object.fromEntries(
+    collector.stages.map((part) => [
+      part.name,
+      (part.fish + part.hall + part.finds + part.traps + part.week) / part.hours,
+    ]),
+  ),
 );

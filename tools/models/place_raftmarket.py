@@ -225,8 +225,8 @@ def own_stall(m, v):
     """A small stall that any player may have: a counter 2.2 m wide under a low awning, with nothing on it."""
     colours = (("poolTurquoise", "canvas"), ("coralPink", "canvas"), ("canvasBlue", "clothMustard"), ("clothGreen", "canvas"))[v]
     for x in (-1.08, 1.08):
-        m.box(0.1, 2.3, 0.1).at(x, 0, -0.45).paint("post")
-        m.box(0.1, 1.98, 0.1).at(x, 0, 0.72).paint("post")
+        m.box(0.1, 2.46, 0.1).at(x, 0, -0.45).paint("post")
+        m.box(0.1, 2.2, 0.1).at(x, 0, 0.72).paint("post")
     m.box(2.1, 0.78, 0.5).at(0, 0, 0.4).paint("crate")
     for x in (-0.7, 0, 0.7):
         m.box(0.08, 0.7, 0.04).at(x, 0.04, 0.66).paint("crateDark")
@@ -235,8 +235,8 @@ def own_stall(m, v):
     for i in range(4):
         x = -1.24 + (i + 0.5) * 0.62
         a, b = x - 0.31, x + 0.31
-        m.loft([[(a, 2.36, -0.66), (b, 2.36, -0.66), (b, 1.96, 0.96), (a, 1.96, 0.96)], [(a, 2.43, -0.66), (b, 2.43, -0.66), (b, 2.03, 0.96), (a, 2.03, 0.96)]]).paint(colours[i % 2])
-        m.box(0.54, 0.16, 0.05).at(x, 1.83, 0.96).paint(colours[i % 2])
+        m.loft([[(a, 2.5, -0.66), (b, 2.5, -0.66), (b, 2.18, 0.78), (a, 2.18, 0.78)], [(a, 2.57, -0.66), (b, 2.57, -0.66), (b, 2.25, 0.78), (a, 2.25, 0.78)]]).paint(colours[i % 2])
+        m.box(0.54, 0.13, 0.05).at(x, 2.08, 0.78).paint(colours[i % 2])
     # A slate for the name, and a bowl for the coins of whoever finds the owner away.
     m.box(0.62, 0.3, 0.05).at(0, 0.3, 0.69).paint("clothNavy")
     m.box(0.4, 0.03, 0.02).at(0, 0.46, 0.72).paint("porcelain")
