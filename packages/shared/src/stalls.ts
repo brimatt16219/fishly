@@ -16,7 +16,9 @@ export type StallRequest =
   /** Takes it back. From anywhere, also with every stall shut. */
   | { type: 'take'; id: string }
   /** `price` is what the page showed: if it is another by now, nothing is bought. */
-  | { type: 'buy'; id: string; price: number };
+  | { type: 'buy'; id: string; price: number }
+  /** The page has said what was sold. Until then the room says it again to the player's next page. */
+  | { type: 'heard' };
 
 /**
  * Why not:
@@ -127,6 +129,7 @@ export function readStallRequest(value: unknown): StallRequest | undefined {
   const isNumber = Number.isSafeInteger(price) && (price as number) > 0;
   switch (type) {
     case 'look':
+    case 'heard':
       return { type };
     case 'take':
       return isId ? { type, id } : undefined;

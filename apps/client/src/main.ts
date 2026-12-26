@@ -429,7 +429,7 @@ import { Actor, seatIn } from './social/Actor';
 import { SocialSide } from './social/SocialSide';
 import { OwnStallPanel } from './stalls/OwnStallPanel';
 import { StallShow } from './stalls/StallShow';
-import { soldWords } from './stalls/stallWords';
+import { soldWords, stallOf } from './stalls/stallWords';
 import { JarShow } from './stormcrown/JarShow';
 import { crownPlace } from './stormcrown/look';
 import { BELLS, CROWN, RingShow, ROPE, type Round } from './stormcrown/RingShow';
@@ -2619,6 +2619,9 @@ async function start(): Promise<void> {
   let seconds = 0;
   let nextSplash = SPLASH_EVERY;
   let noteUntil = 0;
+  /** What was sold off the player's stall and has not been said yet, and when it may be. */
+  const soldDue: string[] = [];
+  let soldFrom = 0;
   let nibbleAt = Number.NEGATIVE_INFINITY;
   let biteAt = 0;
   /** Times at which a ring is still to spread from the bobber. */
@@ -5962,7 +5965,7 @@ async function start(): Promise<void> {
     if (stall) {
       const isTheirs = stall.name !== '' && !stall.isOwn;
       uses.push({
-        label: isTheirs ? `${stall.name}'s stall` : stall.isOwn ? 'Your stall' : "Players' stalls",
+        label: isTheirs ? stallOf(stall.name) : stall.isOwn ? 'Your stall' : "Players' stalls",
         places: [],
         away: stall.away,
         use: () => {
@@ -6363,8 +6366,11 @@ async function start(): Promise<void> {
       ownStallPanel.hear(message);
       stallShow?.hear(message);
       if (message.type !== 'sold') return;
+      link.askStall({ type: 'heard' });
       const words = soldWords(message.sales, message.coins);
-      say(words, HELM_NOTE_SECONDS);
+      // After whatever else is said on arriving, which would take its place.
+      soldDue.push(words);
+      soldFrom = seconds + NOTE_SECONDS;
       chatPanel.news(words);
       sound.play('coin');
     },
@@ -7685,6 +7691,9 @@ async function start(): Promise<void> {
       showInfo();
     }
     if (!noteElement.hidden && seconds > noteUntil) noteElement.hidden = true;
+    if (soldDue.length > 0 && noteElement.hidden && seconds > soldFrom) {
+      say(soldDue.shift() ?? '', HELM_NOTE_SECONDS);
+    }
 
     // The mark on the water where the cast will land.
     if (loop.stage === 'charging' && flies()) {

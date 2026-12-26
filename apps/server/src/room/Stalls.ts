@@ -57,6 +57,15 @@ export interface StallsRoom {
   deed(seat: Seat, deed: Deed<{ coins?: number }>): void;
 }
 
+interface Told {
+  at: number;
+  sales: StallSold[];
+  coins: number;
+}
+
+/** What nobody came to hear in a day is only in the list of what was sold. */
+const UNTOLD_MS = 24 * 60 * 60 * 1000;
+
 const NOTHING: Handed = { fish: [], bobbers: [], bait: {}, parts: {} };
 
 /**
@@ -71,6 +80,11 @@ export class Stalls {
   private open: { at: number; goods: Promise<OpenGood[]> } | undefined;
   private rates: { at: number; of: Promise<Record<string, number>> } | undefined;
   private readonly deaf = new Map<Seat, () => void>();
+  /**
+   * What sellers were paid and told, by player, until their page says that it heard. A line can
+   * be dead for a while before the room knows it, and what is said into it is lost.
+   */
+  private readonly untold = new Map<string, Told>();
 
   constructor(room: Around, trades: Stalls['trades'], own: StallsRoom) {
     this.room = room;
@@ -90,6 +104,14 @@ export class Stalls {
       if (kind === 'sold') this.pay(seat);
     });
     this.deaf.set(seat, deaf);
+    this.tellAgain(seat);
+    this.pay(seat);
+  }
+
+  /** Back after its line was lost. */
+  returned(seat: Seat): void {
+    if (!this.deaf.has(seat)) return;
+    this.tellAgain(seat);
     this.pay(seat);
   }
 
@@ -106,6 +128,9 @@ export class Stalls {
       return;
     }
     switch (request.type) {
+      case 'heard':
+        this.untold.delete(seat.playerId);
+        return;
       case 'look':
         this.room.run('looking at the stalls', () => this.look(seat));
         return;
@@ -336,6 +361,8 @@ export class Stalls {
 
   /** Pays a seller who is here for what was sold meanwhile, and tells them of it. */
   private pay(seat: Seat): void {
+    // A page that has lost its line would never be told: it is paid when it is back, or the next one is.
+    if (seat.held) return;
     this.room.run('paying a seller', async () => {
       let paid: Collected | undefined;
       try {
@@ -350,9 +377,28 @@ export class Stalls {
       }
       if (paid.sales.length === 0) return;
       seat.bag.paid({ coins: paid.coins });
-      this.tell(seat, { type: 'sold', sales: paid.sales.map(soldOf), coins: paid.coins });
+      const sales = paid.sales.map(soldOf);
+      this.keepUntold(seat, sales, paid.coins);
+      this.tell(seat, { type: 'sold', sales, coins: paid.coins });
       this.room.bagChanged(seat);
     });
+  }
+
+  private keepUntold({ playerId }: Seat, sales: StallSold[], coins: number): void {
+    if (!playerId) return;
+    const now = Date.now();
+    for (const [id, { at }] of this.untold) if (now - at > UNTOLD_MS) this.untold.delete(id);
+    const before = this.untold.get(playerId);
+    this.untold.set(playerId, {
+      at: now,
+      sales: [...(before?.sales ?? []), ...sales],
+      coins: (before?.coins ?? 0) + coins,
+    });
+  }
+
+  private tellAgain(seat: Seat): void {
+    const untold = seat.playerId ? this.untold.get(seat.playerId) : undefined;
+    if (untold) this.tell(seat, { type: 'sold', sales: untold.sales, coins: untold.coins });
   }
 
   private tell(seat: Seat, message: StallMessage): void {

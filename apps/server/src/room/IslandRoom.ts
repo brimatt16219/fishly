@@ -2452,6 +2452,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.watching.delete(seat.id);
     this.passers.forget(seat.id);
     this.people.returned(seat);
+    this.stalls.returned(seat);
     this.guilds.returned(seat);
     this.words.returned(seat);
     this.arches.greet(seat);
@@ -6965,6 +6966,17 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (raft === 'leaves' || (Number.isInteger(raft) && Math.abs(raft as number) < 100)) {
       this.fleet.raftmarket.goOn(raft as number | 'leaves');
       this.tellCarriers();
+    }
+    if (raft === 'stalls' && seat) {
+      if (seat.aboard?.ownerId !== this.fleet.raftmarket.id) {
+        this.climbOn(seat, this.fleet.raftmarket);
+      }
+      const [table] = islandSettings.content.stalls.tables;
+      if (seat.aboard && table) {
+        Object.assign(seat.aboard.on, { x: table.x, z: table.z + 1.6 });
+        this.showPlace(seat);
+        this.tellPlace(seat);
+      }
     }
     if (raft === 'on' && seat && seat.aboard?.ownerId !== this.fleet.raftmarket.id) {
       this.climbOn(seat, this.fleet.raftmarket);

@@ -95,6 +95,19 @@ describe('a stall in the room', () => {
     expect(back.seat.bag.coins).toBe(5090);
     expect((await game.store.load(playerId)).coins).toBe(5090);
     expect((await look(back)).lately).toHaveLength(1);
+
+    // A page that never said it heard is told again, without a second coin; one that did is not.
+    await back.leave();
+    const again = await game.join(key);
+    await until(() => again.count(ROOM.stalls, 'sold') === 1, 'the sale once more');
+    expect(again.seat.bag.coins).toBe(5090);
+    again.send(ROOM.stalls, { type: 'heard' });
+    await look(again);
+    await again.leave();
+    const last = await game.join(key);
+    open.push(last);
+    await look(last);
+    expect(last.count(ROOM.stalls, 'sold')).toBe(0);
   });
 
   it('pays a seller who is there at once, and takes a thing back from anywhere', async () => {
