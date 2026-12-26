@@ -9,7 +9,7 @@ import {
 } from './unlandedInsides.ts';
 
 const within = (room: string, x: number, z: number, turn: number) =>
-  ({ area: 'far-isles', ...inRoom(room, x, z), y: UNLANDED_FLOOR, turn, reach: 2.5 }) as const;
+  ({ area: 'lanternquay', ...inRoom(room, x, z), y: UNLANDED_FLOOR, turn, reach: 2.5 }) as const;
 
 /** The members who are always in: five people in hoods, and a pike in one. */
 export const UNLANDED_FOLK: readonly Townsperson[] = [
@@ -18,6 +18,8 @@ export const UNLANDED_FOLK: readonly Townsperson[] = [
     name: 'Hodge Wicket',
     role: 'Porter',
     ...within('unlanded-gate', -2.9, -3.5, 0),
+    // Over his desk.
+    reach: 3.2,
     greeting: 'How big?',
     lines: [
       'We do not ask what it was. We do not ask where. We ask how big, and then we say, "Goodness."',
@@ -149,8 +151,9 @@ export const UNLANDED_QUESTS: readonly Quest[] = [
     ask: ['Did you lose one? Then you have a card. Everybody has a card.'],
     steps: [
       {
-        goal: 'Do This big at the stone behind the Weighhouse',
-        waiting: 'Behind the Weighhouse. The stone that leans. Hold your hands apart, and mean it.',
+        goal: 'Do This big at the stone of the Weighhouse',
+        waiting:
+          'Beside the figure, out at the Weighhouse. The stone that leans. Hold your hands apart, and mean it.',
         task: {
           by: 'emote',
           emote: 'thisbig',

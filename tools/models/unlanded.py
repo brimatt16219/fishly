@@ -308,30 +308,30 @@ def told_outlines(m, v):
     if v == 0:
         x = -5.6
         for i, long in enumerate((0.7, 1.5, 2.7, 4.2)):
-            outline(m, long, 1.4, x + long / 2, ("ivoryLight", "lampPaper")[i % 2])
+            outline(m, long, 1.4, x + long / 2, ("ivoryLight", "lampPaper")[i % 2], z=0.14, line=0.1)
             x += long + 0.6
     else:
-        outline(m, 4.6, 1.4, -3.6, "lampPaper", line=0.07)
-        outline(m, 6.6, 1.4, 3.1, "ivoryLight", line=0.08)
-        m.box(1.0, 0.06, 0.04).tilt(z=-14).at(-0.75, 2.4, 0.06).paint("sunGold")
+        outline(m, 4.6, 1.4, -3.6, "lampPaper", z=0.14, line=0.12)
+        outline(m, 6.6, 1.4, 3.1, "ivoryLight", z=0.14, line=0.13)
+        m.box(1.0, 0.06, 0.04).tilt(z=-14).at(-0.75, 2.4, 0.15).paint("sunGold")
 
 
 @here("empty-frame", sits="wall")
 def empty_frame(m, v):
     with m.group() as whole:
-        m.box(1.84, 0.98, 0.03).at(0, -0.49, 0.015).paint("coralDark")
+        m.box(1.84, 0.98, 0.13).at(0, -0.49, 0.065).paint("coralDark")
         for y in (-0.52, 0.45):
-            m.box(1.96, 0.08, 0.08).at(0, y, 0.05).paint("brass")
+            m.box(1.96, 0.1, 0.2).at(0, y, 0.1).paint("brass")
         for x in (-0.94, 0.94):
-            m.box(0.08, 1.0, 0.08).at(x, -0.5, 0.05).paint("brass")
+            m.box(0.1, 1.0, 0.2).at(x, -0.5, 0.1).paint("brass")
     whole.at(0, 0.53, 0)
 
 
 @here("own-outline", variants=3, sits="wall")
 def own_outline(m, v):
     """One's own, in one of those frames: in thin chalk; in gold once it was told; and filled in, when it was landed after all."""
-    paint = ("ivoryShade", "sunGold", "ivoryLight")[v]
-    outline(m, 1.26, 0.3, 0, paint, z=0.06, line=0.045, filled=(None, None, "clothTeal")[v])
+    paint = ("ivoryLight", "sunGold", "ivoryLight")[v]
+    outline(m, 1.26, 0.3, 0, paint, z=0.16, line=0.08, filled=(None, None, "clothTeal")[v])
 
 
 # --- The Telling ----------------------------------------------------------------------

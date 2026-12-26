@@ -27,7 +27,7 @@ export const LEVEL_BASIN = {
 } as const;
 
 /** The stone that leans, behind the figure: the way down to the Unlanded (`insides/unlandedInsides.ts`). */
-export const CROOKED_STONE = { x: -6.7, z: -5.6, turn: 45 } as const;
+export const CROOKED_STONE = { x: -6.6, z: -2.2, turn: 45 } as const;
 
 /** The foot of the figure, which is turned to the first picture. */
 const foot: Corner[] = [

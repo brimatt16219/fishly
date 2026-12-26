@@ -1,7 +1,7 @@
 /**
  * The halls of the Unlanded (task 5.72.2), under the Weighhouse, because nobody would look
  * for them under the one place where weight is true: the Gate, the Hall of Measures, the
- * Telling, the Snapped Lines and the Other Shore. The way in is a crooked stone behind the
+ * Telling, the Snapped Lines and the Other Shore. The way in is a crooked stone beside the
  * figure, before which one holds up one's hands (`unlandedTale.ts`).
  *
  * The outlines are in `unlandedInsides.json`, which Blender builds the shells from
@@ -43,7 +43,7 @@ export const LISTENERS = [
 /** The frames for one's own outlines, on the long wall below those of the members. */
 export const FRAMES = Array.from({ length: 12 }, (_, i) => ({
   x: Math.round((-12.1 + i * 2.2) * 100) / 100,
-  y: F + 1.25,
+  y: F + 1.48,
   z: -3.4,
 }));
 /** Over the gate, where a very small one hangs in the end. */

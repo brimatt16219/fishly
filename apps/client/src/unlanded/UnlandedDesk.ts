@@ -1,5 +1,5 @@
 import { UNLANDED } from '@fishly/content';
-import type { LostView, UnlandedMessage, UnlandedRequest } from '@fishly/shared';
+import type { LostView, UnlandedDeeds, UnlandedMessage, UnlandedRequest } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import { CardPanel, TellingPanel } from './panels';
@@ -60,6 +60,7 @@ export class UnlandedDesk {
   private is: 'none' | 'lying' | 'taken' = 'none';
   private fish: readonly LostView[] = [];
   private hasList = false;
+  private done = { told: 0, landed: 0 };
   private lies: THREE.Vector3 | undefined;
   private stoodAt = Number.POSITIVE_INFINITY;
   private cardModel: THREE.Object3D | undefined;
@@ -86,6 +87,11 @@ export class UnlandedDesk {
       : undefined;
   }
 
+  /** What the player has ever done here, for the things it earns. */
+  get deeds(): UnlandedDeeds {
+    return { card: this.is === 'taken', ...this.done };
+  }
+
   hear(message: UnlandedMessage): void {
     const { say, play } = this.options;
     switch (message.type) {
@@ -100,6 +106,7 @@ export class UnlandedDesk {
           say('It got away. The Unlanded will want to hear of it.', 5);
         }
         this.fish = message.fish;
+        this.done = { told: message.told, landed: message.landed };
         this.hasList = true;
         this.areDrawn = false;
         this.telling.setFish(message.fish);
@@ -122,6 +129,7 @@ export class UnlandedDesk {
     this.is = 'none';
     this.fish = [];
     this.hasList = false;
+    this.done = { told: 0, landed: 0 };
     this.areDrawn = false;
     this.pickUp();
   }

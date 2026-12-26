@@ -32,9 +32,13 @@ export function nameOf({ rarity, landed }: LostView): string {
   return species?.name ?? `${rarityName(rarity)} fish`;
 }
 
+/** Where and when. */
+export const whereLost = ({ area, at }: LostView, now: number): string =>
+  `${areaName(area)}, ${sinceThen(at, now)}`;
+
 /** Where, when, and how it splashed. */
-export const whenLost = ({ area, at, splash }: LostView, now: number): string =>
-  `${areaName(area)}, ${sinceThen(at, now)}, with ${SPLASHES[splash - 1]}`;
+export const whenLost = (fish: LostView, now: number): string =>
+  `${whereLost(fish, now)}, with ${SPLASHES[fish.splash - 1]}`;
 
 export const howLost = ({ how }: LostView): string =>
   how === 'slipped' ? 'It slipped the hook.' : 'Nobody struck in time.';
@@ -58,15 +62,17 @@ export function outlineSize({ splash, said }: Pick<LostView, 'splash' | 'said'>)
   return ([0.66, 0.82, 1][splash - 1] ?? 1) * (grownBy(UNLANDED, said.length) / most);
 }
 
+/** How wide the largest one is, in pixels: with the page to itself, and in a list on a phone. */
 export const OUTLINE_WIDE = 47;
-const TALL = 23;
+export const OUTLINE_SMALL = 27;
 
 /** The chalk line round a fish that nobody can prove. It says how large, and nothing else. */
-export function outlinePicture(size: number, isTold: boolean): Sprite {
-  const out = blank(OUTLINE_WIDE, TALL);
-  const long = Math.max(12, Math.round((OUTLINE_WIDE - 2) * size));
-  const left = Math.floor((OUTLINE_WIDE - long) / 2);
-  const middle = (TALL - 1) / 2;
+export function outlinePicture(size: number, isTold: boolean, wide = OUTLINE_WIDE): Sprite {
+  const tall = Math.floor(wide / 4) * 2 + 1;
+  const out = blank(wide, tall);
+  const long = Math.max(12, Math.round((wide - 2) * size));
+  const left = Math.floor((wide - long) / 2);
+  const middle = (tall - 1) / 2;
   const half = long * 0.21;
   /** Half its height, this far along it from the nose. */
   const tallAt = (along: number): number => {
@@ -76,8 +82,8 @@ export function outlinePicture(size: number, isTold: boolean): Sprite {
   };
   const isIn = (x: number, y: number): boolean =>
     Math.abs(y - middle) <= tallAt((x - left) / (long - 1));
-  for (let y = 0; y < TALL; y++) {
-    for (let x = 0; x < OUTLINE_WIDE; x++) {
+  for (let y = 0; y < tall; y++) {
+    for (let x = 0; x < wide; x++) {
       if (!isIn(x, y)) continue;
       const isEdge = !isIn(x - 1, y) || !isIn(x + 1, y) || !isIn(x, y - 1) || !isIn(x, y + 1);
       if (isEdge) fill(out, x, y, 1, 1, isTold ? GOLD : CREAM);

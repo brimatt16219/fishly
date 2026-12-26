@@ -4102,6 +4102,7 @@ async function start(): Promise<void> {
     crews: crewSide.ranks,
     rounds: bill?.rounds ?? 0,
     bargains: crewSide.bargains,
+    unlanded: unlanded.deeds,
   });
   /** A fish somebody asks for: its portrait, or its shape alone until one is in the book. */
   const fishPicture = (fishId: string, variant?: FishVariant): HTMLElement | undefined => {
@@ -6471,7 +6472,10 @@ async function start(): Promise<void> {
     rope: (message) => rope?.hear(message),
     ledges: (message) => ledges?.hear(message),
     late: (message) => late.hear(message),
-    unlanded: (message) => unlanded.hear(message),
+    unlanded: (message) => {
+      unlanded.hear(message);
+      bagPanel.refresh();
+    },
     swallow: (message) => inn?.hear(message),
     swap: (message) => swapPanel.hear(message),
     stalls: (message) => {

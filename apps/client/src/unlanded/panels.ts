@@ -8,12 +8,17 @@ import { blank, fill, type Sprite, stamp } from '../ui/pixelArt';
 import {
   howLost,
   nameOf,
+  OUTLINE_SMALL,
+  OUTLINE_WIDE,
   outlinePicture,
   outlineSize,
-  phrasesOf,
   UNLANDED_PROBLEMS,
   whenLost,
+  whereLost,
 } from './words';
+
+/** Pixels of the screen for one of the picture, where it has the page to itself. A phone holds it. */
+const LARGE = 5;
 
 const HAND = [
   '..#.#.#....',
@@ -72,12 +77,10 @@ export class CardPanel extends ListPanel {
   protected override draw(): ListPage {
     const words = (text: string): HTMLElement => {
       const line = document.createElement('p');
-      line.className = 'card-words';
       line.textContent = text;
       return line;
     };
-    const picture = this.iconPicture(cardPicture(), PALETTE);
-    picture?.classList.add('card-hands');
+    const picture = this.iconPicture(cardPicture(), PALETTE, LARGE);
     return {
       title: 'Was it THIS big?',
       sides: 0,
@@ -85,7 +88,7 @@ export class CardPanel extends ListPanel {
         ...(picture ? [picture] : []),
         words('So was ours. Come and tell it.'),
         words(
-          'Behind the figure of the Weighhouse a stone leans. Hold your hands apart before it.',
+          'Beside the figure of the Weighhouse a stone leans. Hold your hands apart before it.',
         ),
         words('You have learned a greeting: This big. It is among the others.'),
       ],
@@ -154,8 +157,13 @@ export class TellingPanel extends ListPanel {
     return telling ? this.tale(telling) : this.list();
   }
 
-  private pictureOf(fish: Pick<LostView, 'splash' | 'said'>): HTMLElement | undefined {
-    return this.iconPicture(outlinePicture(outlineSize(fish), fish.said.length > 0), PALETTE);
+  private pictureOf(
+    fish: Pick<LostView, 'splash' | 'said'>,
+    scale?: number,
+  ): HTMLElement | undefined {
+    const wide = scale === undefined ? OUTLINE_SMALL : OUTLINE_WIDE;
+    const picture = outlinePicture(outlineSize(fish), fish.said.length > 0, wide);
+    return this.iconPicture(picture, PALETTE, scale);
   }
 
   private list(): ListPage {
@@ -181,12 +189,11 @@ export class TellingPanel extends ListPanel {
           : said.length > 0
             ? { words: 'In the water below', as: 'taken' as const }
             : howLost(fish);
-        const story = said.length > 0 ? [`"${phrasesOf(fish).join('. ')}."`] : [];
         return {
           key: id,
           name: nameOf(fish),
           picture: this.pictureOf(fish),
-          details: [whenLost(fish, now), state, ...story],
+          details: [state, whereLost(fish, now)],
           ...(landed && { count: formatWeight(landed.grams) }),
           ...(rank(fish) === 0 && { buttons: [tell] }),
         };
@@ -216,11 +223,15 @@ export class TellingPanel extends ListPanel {
     });
     const tell = this.goButton('Tell it', () => this.options.tell(fish.id, [...said]));
     tell.disabled = said.length === 0;
-    const picture = this.pictureOf({ splash: fish.splash, said });
-    picture?.classList.add('card-hands');
+    const picture = this.pictureOf({ splash: fish.splash, said }, LARGE);
     return {
       title: nameOf(fish),
-      line: said.length === 0 ? 'And what did it do?' : `"${phrasesOf({ said }).join('. ')}."`,
+      line:
+        said.length === 0
+          ? 'And what did it do?'
+          : said.length < most
+            ? 'And what else did it do?'
+            : 'They believe every word.',
       sides: 0,
       body: [
         ...(picture ? [picture] : []),
