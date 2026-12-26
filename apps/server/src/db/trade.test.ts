@@ -229,7 +229,7 @@ describe.each([
   it('is refused whole when another server has one of the two', async () => {
     const [a, b] = [await trader(1), await trader(1)];
     const before = await owned(a, b);
-    const elsewhere = await new PlayerStore(there.db).claim(b.playerId, 0);
+    const elsewhere = await new PlayerStore(there.db).claim(b.playerId, { patience: 0 });
     const failed = await makeTrade(
       database.db,
       deal(gives(a, { fish: a.fish }), gives(b, { fish: b.fish })),

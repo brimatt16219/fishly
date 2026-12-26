@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { isOwnName, LEAVE_DAYS } from '@fishly/shared';
 import { and, eq, isNotNull, like, lte, or, sql } from 'drizzle-orm';
+import { whereKey } from '../social/Social.ts';
 import { keepBars } from './bars.ts';
 import type { Database } from './database.ts';
 import { leaveIn } from './guilds.ts';
@@ -17,6 +18,7 @@ import {
   ownerLog,
   players,
   reports,
+  serverNotes,
   trades,
 } from './schema.ts';
 
@@ -155,6 +157,7 @@ export async function deletePlayer(
       await tx.update(ownerLog).set({ byId: nobody }).where(eq(ownerLog.byId, userId));
       await tx.delete(authUser).where(eq(authUser.id, userId));
     }
+    await tx.delete(serverNotes).where(eq(serverNotes.key, whereKey(playerId)));
     // With it goes the player, and everything that is theirs.
     await tx.delete(accounts).where(eq(accounts.id, accountId));
     return true;

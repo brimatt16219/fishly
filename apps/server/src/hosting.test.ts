@@ -13,7 +13,8 @@ import { type OpenDatabase, openPostgres } from './db/database.ts';
 import { ErrorLog } from './db/ErrorLog.ts';
 import { PlayerStore } from './db/PlayerStore.ts';
 import { ERRORS_PATH } from './errorRoutes.ts';
-import { type GameServer, HEALTH_PATH, startGameServer } from './gameServer.ts';
+import { type GameServer, startGameServer } from './gameServer.ts';
+import { HEALTH_PATH } from './many/health.ts';
 
 /**
  * The game as it is hosted: the page's host (Vercel) passes ordinary

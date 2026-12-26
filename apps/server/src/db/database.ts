@@ -17,8 +17,15 @@ export type Database = PgDatabase<PgQueryResultHKT, typeof schema>;
 /** A transaction on the database, as `db.transaction` hands it to its callback. */
 export type Transaction = Parameters<Parameters<Database['transaction']>[0]>[0];
 
+/** Hears a channel of the database (LISTEN) until what it gives back is called. */
+export type Listen = (
+  channel: string,
+  hear: (text: string) => void,
+) => Promise<() => Promise<void>>;
+
 export interface OpenDatabase {
   db: Database;
+  listen: Listen;
   close(): Promise<void>;
 }
 
@@ -34,11 +41,17 @@ export async function openDatabase(dataDir?: string): Promise<OpenDatabase> {
   await client.waitReady;
   const db = drizzlePglite({ client, schema });
   await migratePglite(db, { migrationsFolder: MIGRATIONS });
-  return { db, close: () => client.close() };
+  return {
+    db,
+    listen: (channel, hear) => client.listen(channel, hear),
+    close: () => client.close(),
+  };
 }
 
 /** Connections the game server keeps open to a database server. One room needs few. */
 const POOL = 5;
+/** Whoever holds this lock brings the tables up to date. Any number that nothing else uses. */
+const MIGRATING = 5_370_040;
 
 /**
  * Opens a PostgreSQL server at `url`, such as Supabase's, and brings its
@@ -47,13 +60,25 @@ const POOL = 5;
  * A test that stands PGlite behind the address says one connection: it has no more.
  */
 export async function openPostgres(url: string, max = POOL): Promise<OpenDatabase> {
-  const client = postgres(url, {
-    max,
-    prepare: false,
-    // Migrations announce what they skip; the server's log does not need it.
-    onnotice: () => {},
-  });
-  const db = drizzlePostgres({ client, schema });
-  await migratePostgres(db, { migrationsFolder: MIGRATIONS });
-  return { db, close: () => client.end({ timeout: 5 }) };
+  // Migrations announce what they skip; the server's log does not need it.
+  const settings = { prepare: false, onnotice: () => {} } as const;
+  // Of several servers that start at once, one does it and the others wait. The lock goes
+  // with its connection, so it is one of its own, and gone before the others open.
+  const first = postgres(url, { ...settings, max: 1 });
+  try {
+    await first`select pg_advisory_lock(${MIGRATING})`;
+    await migratePostgres(drizzlePostgres({ client: first, schema }), {
+      migrationsFolder: MIGRATIONS,
+    });
+    await first`select pg_advisory_unlock(${MIGRATING})`;
+  } finally {
+    await first.end({ timeout: 5 });
+  }
+  const client = postgres(url, { ...settings, max });
+  return {
+    db: drizzlePostgres({ client, schema }),
+    // On a connection of its own, which the driver opens again and listens on again if it breaks.
+    listen: async (channel, hear) => (await client.listen(channel, hear)).unlisten,
+    close: () => client.end({ timeout: 5 }),
+  };
 }

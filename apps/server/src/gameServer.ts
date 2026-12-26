@@ -1,4 +1,5 @@
 import type { Server as HttpServer } from 'node:http';
+import { performance } from 'node:perf_hooks';
 import { matchMaker, Server } from '@colyseus/core';
 import { Encoder } from '@colyseus/schema';
 import { WebSocketTransport } from '@colyseus/ws-transport';
@@ -7,12 +8,17 @@ import express from 'express';
 import { ACCOUNT_PATH, addAccountRoutes } from './auth/accountRoutes.ts';
 import type { makeAuth } from './auth/auth.ts';
 import { addAuthRoutes } from './auth/authRoutes.ts';
+import type { Listen } from './db/database.ts';
 import type { ErrorLog, ErrorReport } from './db/ErrorLog.ts';
 import type { PlayerStore } from './db/PlayerStore.ts';
 import { Tallies } from './db/tallies.ts';
 import { messageOf, quietLog, sayFault } from './edge/faults.ts';
 import { closeToOtherSites, guard } from './edge/guard.ts';
 import { addErrorRoutes } from './errorRoutes.ts';
+import { ownAddress, passOn } from './many/doorway.ts';
+import { HEALTH_PATH, healthRoutes } from './many/health.ts';
+import type { Load } from './many/Roster.ts';
+import { Together } from './many/together.ts';
 import { addOwnerRoutes } from './owner/ownerRoutes.ts';
 import { IslandRoom, islandSettings } from './room/IslandRoom.ts';
 
@@ -50,9 +56,6 @@ export function serverReport(error: unknown, place: string): ErrorReport {
  */
 const ASKED_OF_ROOMS = ['joinOrCreate', 'reconnect'];
 
-/** Answers while the server is up, for the host's health check. */
-export const HEALTH_PATH = '/health';
-
 export interface GameServer {
   port: number;
   close: () => Promise<void>;
@@ -75,6 +78,10 @@ export interface GameServer {
  * `publicAddress` is the server's own address, such as
  * `game.example.com`, when the page reaches the rest of it through another
  * address: browsers then open the live game connection straight to it.
+ *
+ * With `many` this is one of several servers over the same database: `listen`
+ * hears the database, `version` is the deploy it belongs to, and `address`
+ * is where the others reach it, found by itself if it is left out.
  */
 export async function startGameServer(options: {
   port: number;
@@ -90,6 +97,7 @@ export async function startGameServer(options: {
   /** Fish that one can see come by themselves, as on every server of the game. */
   fishSwim?: boolean;
   publicAddress?: string;
+  many?: { listen: Listen; version: string; address?: string };
 }): Promise<GameServer> {
   islandSettings.devTools = options.devTools === true;
   islandSettings.store = options.store;
@@ -111,20 +119,23 @@ export async function startGameServer(options: {
   };
   tallies?.start(countingFailed);
   const transport = new WebSocketTransport();
-  const { signIn, store, errors } = options;
+  const { signIn, store, errors, many } = options;
+  if (many && !store) throw new Error('Several servers need the database they share');
+  const load = loadSince();
+  const together =
+    many && store && new Together({ ...many, db: store.db, load, healthPath: HEALTH_PATH });
   const server = new Server({
     transport,
     greet: false,
     logger: quietLog,
     gracefullyShutdown: false,
+    ...together?.settings,
     ...(options.publicAddress && { publicAddress: options.publicAddress }),
     ...(signIn &&
       store && {
         express: (app: express.Application) => {
           app.disable('x-powered-by');
-          app.get(HEALTH_PATH, (_request, response) => {
-            response.type('text').send('ok');
-          });
+          healthRoutes(app, load, together);
           if (errors) addErrorRoutes(app, { log: errors, trusts: signIn.trusts });
           // Better Auth reads the request itself, so it comes before any body parser.
           addAuthRoutes(app, { auth: signIn.auth, report: islandSettings.reportError });
@@ -173,14 +184,35 @@ export async function startGameServer(options: {
   server.define(ROOM_NAME, IslandRoom);
   matchMaker.controller.exposedMethods = ASKED_OF_ROOMS;
   closeToOtherSites();
+  await together?.open();
   await server.listen(options.port, options.host ?? '127.0.0.1');
   if (transport.server) guard(transport.server as HttpServer);
   const address = transport.server?.address();
   const port = typeof address === 'object' && address ? address.port : options.port;
+  if (together) {
+    const { roster } = together;
+    if (transport.server) {
+      passOn(transport.server as HttpServer, matchMaker.processId, (id) => roster.addressOf(id));
+    }
+    await together.join(many?.address ?? ownAddress(port));
+  }
   const close = async (): Promise<void> => {
+    await together?.leave();
     await server.gracefullyShutdown(false);
+    await together?.close();
     // The last players have left by now, and their visits are counted.
     await tallies?.stop().catch(countingFailed);
   };
   return { port, close };
+}
+
+/** How full this server is, and how busy it was since it was last asked. */
+function loadSince(): () => Load {
+  let before = performance.eventLoopUtilization();
+  return () => {
+    const { roomCount, ccu } = matchMaker.stats.local;
+    const busy = Math.round(performance.eventLoopUtilization(before).utilization * 100);
+    before = performance.eventLoopUtilization();
+    return { players: Math.max(0, ccu), rooms: Math.max(0, roomCount), busy };
+  };
 }
