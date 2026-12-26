@@ -92,6 +92,7 @@ import { checkReplies, checkSays, checkSomeFish } from './validateSays.ts';
 import { checkSlagwater } from './validateSlagwater.ts';
 import { checkSocial } from './validateSocial.ts';
 import { checkStorm } from './validateStorm.ts';
+import { checkSwallow } from './validateSwallow.ts';
 import { checkTemple } from './validateTemple.ts';
 import { checkTiers, checkWonders } from './validateTiers.ts';
 import { checkTowns } from './validateTown.ts';
@@ -182,6 +183,7 @@ export function validate(content: Content): string[] {
   checkSocial(content, (where) => new Entry(where, problems));
   checkGuilds(content, (where) => new Entry(where, problems));
   checkWander(content, problems);
+  checkSwallow(content, problems);
   checkTrade(content, problems);
   checkLargePlaces(LARGE_PLACES, problems);
   checkHazards(content, problems);
@@ -2612,7 +2614,8 @@ function checkQuests(content: Content, problems: string[]): void {
     if (place.shows && !place.hours) entry.fail('it shows something, but at no hour.');
     if (place.leads && place.label === undefined) entry.fail('it leads on, but has no button.');
     checkLines(entry, 'what is read there', place.lines);
-    if (!content.sea.places.some(({ id }) => id === place.island)) {
+    const { places, wanderers } = content.sea;
+    if (!places.some(({ id }) => id === place.island) && !wanderers.includes(place.island)) {
       entry.fail(`${show(place.island)} is no place in the sea.`);
     }
     if (place.prize) {

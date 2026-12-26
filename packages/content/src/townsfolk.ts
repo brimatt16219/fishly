@@ -39,6 +39,7 @@ import { QUAY_TOWNSFOLK } from './quayTown.ts';
 import { withQuietWord } from './quietStory.ts';
 import { STORM_FOLK } from './stormFolk.ts';
 import { STORM_TOWNSFOLK } from './stormTown.ts';
+import { SWALLOW_FOLK } from './swallow.ts';
 import { SWELTER_FOLK } from './swelterFolk.ts';
 import { SWELTER_MORE_FOLK } from './swelterTale.ts';
 import { TURTLE_FOLK } from './turtle.ts';
@@ -897,6 +898,7 @@ const PEOPLE: readonly Townsperson[] = [
   ...MOSS_FOLK,
   ...QUAY_FOLK,
   ...UNDERSOLD_FOLK,
+  ...SWALLOW_FOLK,
   ...ISLES_FOLK,
   ...LOOKOUT_FOLK,
   {

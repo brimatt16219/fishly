@@ -65,6 +65,7 @@ import type { RingRules, SailCourse } from './ring.ts';
 import type { CrustRules } from './slagwaterTypes.ts';
 import type { SocialRules } from './socialTypes.ts';
 import type { StormDeed, StormRules } from './stormTypes.ts';
+import type { SwallowRules } from './swallowTypes.ts';
 import type { RainClock } from './swelterTypes.ts';
 import type { Pose, Reply, Say, SomeFish } from './talkTypes.ts';
 import type { TempleRules } from './templeTypes.ts';
@@ -125,6 +126,7 @@ export const AREA_IDS = [
   'emberjaw-within',
   'low-harbour',
   'undersold',
+  'the-swallow',
   'pot-luck',
   'off-the-top',
   'near-isles',
@@ -1458,6 +1460,8 @@ export interface Content {
   ledges: LedgeRules;
   /** Hush, the Moon Basin, the Toll Rock and the Toe. */
   late: LateRules;
+  /** The inn in a whale, her road and what is done in her. */
+  swallow: SwallowRules;
   /** The great jar of Lee Harbour, and the copper forks. */
   jar: JarRules;
   /** The round of the crown by boat, and the times to beat. */

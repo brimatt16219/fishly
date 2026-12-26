@@ -303,6 +303,7 @@ export const FLIGHTS: readonly Flight[] = [
   { place: 'low-hold', line: 'Still afloat, in its way', seconds: 3.4, stops: [[-5.4, 1, -1.5]] },
   { place: 'bellows', line: 'In, and out', seconds: 3.8, stops: [[10.8, 1, -7.1]] },
   { place: 'ice-larder', line: 'Something was left over', seconds: 3.4, stops: [[-4.4, 1, -0.6]] },
+  { place: 'swallow-porch', line: 'She has shut her mouth', seconds: 3.4, stops: [[0, 1, 2]] },
   { place: 'undersold-upper', line: 'It was never here', seconds: 3.4, stops: [[2.4, 1, -2]] },
 ];
 
@@ -313,6 +314,7 @@ export const FLIGHT_ROOMS = [
   'bellows',
   'ice-larder',
   'undersold-upper',
+  'swallow-porch',
 ] as const;
 
 /** The flight over a place, by its id. */
