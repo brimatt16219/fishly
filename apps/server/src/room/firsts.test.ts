@@ -55,9 +55,7 @@ describe('the page of Firsts', () => {
     const { playerId } = page;
     await page.leave();
     const { db } = pages.database;
-    await db
-      .delete(quests)
-      .where(and(eq(quests.playerId, playerId), eq(quests.questId, 'firsts')));
+    await db.delete(quests).where(and(eq(quests.playerId, playerId), eq(quests.questId, 'firsts')));
     await db.insert(speciesProgress).values({
       ...{ playerId, fishId: LEGEND, catches: 120, heaviestGrams: 5000 },
       firstCaughtAt: new Date('2026-03-03T12:00:00Z'),

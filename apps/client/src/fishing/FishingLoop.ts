@@ -22,6 +22,8 @@ import {
 } from '@fishly/shared';
 
 const TOO_SLOW = 'Too slow. It took the bait and left.';
+/** What got away here once is on the hook again. */
+const KNOWN_PULL = 'You know this pull.';
 
 /**
  * Where one cast has got to.
@@ -333,6 +335,7 @@ export class FishingLoop {
           this.told = message.rarity;
           this.enter('bite');
           this.events.bite(message.tell, message.rarity);
+          if (message.back) this.events.note(KNOWN_PULL);
         }
         break;
       case 'missed':

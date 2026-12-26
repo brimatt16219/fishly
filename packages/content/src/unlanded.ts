@@ -28,6 +28,7 @@ export const UNLANDED: UnlandedRules = {
   landed: 12,
   grows: 0.1,
   most: 3,
+  back: { least: 'epic', casts: [5, 30] },
   phrases: [
     { id: 'looked', words: 'It looked at me' },
     { id: 'boat', words: 'The boat leaned' },

@@ -1916,14 +1916,14 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         const kept = this.ledges.water(this.seats.get(id), whole);
         const blown = hunted ? kept : this.late.water(this.seats.get(id), kept, { x, z });
         if (!blown) return undefined;
-        return {
+        const all: Water = {
           ...blown,
           ...this.passerFor(id, blown, x, z),
           ...this.aboutFor(blown, x, z),
           ...coatPlace(islandSettings.content.sea, blown.habitat, x, z),
           ...this.comingTo(id, blown),
-          ...this.unlanded.water(this.seats.get(id), blown),
         };
+        return { ...all, ...this.unlanded.water(this.seats.get(id), all) };
       },
       posts: (x, z) => {
         const seat = this.seats.get(id);
@@ -6888,7 +6888,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           const isLava =
             water !== undefined && liquidOf(islandSettings.content.areas, water) === 'lava';
           this.firsts.landed(seat, fish, water, isLava);
-          if (fish.said !== undefined) this.firsts.did(seat, 'back');
+          if (fish.said !== undefined || fish.back) this.firsts.did(seat, 'back');
           for (const one of water ? [fish, ...(fish.second ? [fish.second] : [])] : []) {
             if (!water) continue;
             this.quest(seat, { type: 'landed', fish: one, water });

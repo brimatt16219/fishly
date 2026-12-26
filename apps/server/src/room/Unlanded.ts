@@ -3,15 +3,22 @@ import type { UnlandedRules } from '@fishly/content';
 import {
   type Catch,
   type ClockChange,
+  castAfter,
+  castsUntil,
+  comesBack,
   forgotten,
   hasReached,
   isGreatLoss,
   keepLost,
   type LostFish,
   type LostHow,
+  newQuest,
   nextInPool,
   type QuestRecord,
+  RETURNING_RECORD,
+  type Returning,
   ROOM,
+  readReturning,
   readUnlanded,
   readUnlandedRequest,
   rollWeight,
@@ -23,6 +30,7 @@ import {
   type UnlandedProblem,
   viewLost,
   whyNotTold,
+  writeReturning,
   writeUnlanded,
 } from '@fishly/shared';
 import type { ToldLanded } from '../db/PlayerStore.ts';
@@ -42,12 +50,16 @@ export interface UnlandedWorld {
   did(seat: Seat): void;
 }
 
+type PoolWater = Pick<Water, 'area' | 'habitat' | 'hunt' | 'seen' | 'comes'>;
+
 interface Member {
   fish: LostFish[];
   /** Whether a card was ever owed to them, and what they have told and landed. */
   deeds: UnlandedDeeds;
   /** What they told last has just slipped again: the next cast is not for it. */
   sulks: boolean;
+  /** What comes back by itself to where it was lost, and after how many casts there. */
+  returning: Returning;
 }
 
 /**
@@ -73,8 +85,19 @@ export class Unlanded {
 
   arrived(seat: Seat, quests: readonly QuestRecord[] = [], lost: readonly LostFish[] = []): void {
     const deeds = readUnlanded(quests.find(({ quest }) => quest === UNLANDED_RECORD));
-    this.members.set(seat.id, { fish: [...lost], deeds, sulks: false });
+    const known = quests.find(({ quest }) => quest === RETURNING_RECORD);
+    const returning = known ? readReturning(known) : this.fromBefore(lost);
+    this.members.set(seat.id, { fish: [...lost], deeds, sulks: false, returning });
     this.greet(seat);
+  }
+
+  /** What got away before anything came back by itself does so too. */
+  private fromBefore(lost: readonly LostFish[]): Returning {
+    const waits = lost.filter(
+      ({ toldAt, landedAt, rarity }) =>
+        toldAt === undefined && landedAt === undefined && comesBack(this.rules.back, rarity),
+    );
+    return new Map(waits.map(({ id }) => [id, castsUntil(this.rules.back, Math.random())]));
   }
 
   gone({ id }: Seat): void {
@@ -105,6 +128,11 @@ export class Unlanded {
   ): void {
     const { rules } = this;
     const member = this.memberOf(seat);
+    if (water.told && water.told.said === undefined) {
+      // It had its second chance. From here on only the Unlanded have it.
+      this.returns(seat, water.told.id, undefined);
+      return;
+    }
     if (water.told) {
       // It is in the pool still, and is no new loss.
       member.sulks = true;
@@ -127,8 +155,9 @@ export class Unlanded {
   }
 
   /** What waits for a player in the pool, for their cast into it. */
-  water(seat: Seat | undefined, { habitat }: Pick<Water, 'habitat'>): Pick<Water, 'told' | 'lone'> {
-    if (!seat || habitat !== this.rules.pool) return {};
+  water(seat: Seat | undefined, water: PoolWater): Pick<Water, 'told' | 'lone'> {
+    if (!seat) return {};
+    if (water.habitat !== this.rules.pool) return this.back(seat, water);
     const member = this.memberOf(seat);
     // A fish since taken out of the game cannot bite; the one told before it does.
     const known = member.fish.filter(({ fishId }) => this.room.content.secrets[fishId]);
@@ -140,10 +169,62 @@ export class Unlanded {
     return { told, lone: true };
   }
 
+  /** One cast in open water: whether a fish that got away there comes back to it. */
+  private back(seat: Seat, water: PoolWater): Pick<Water, 'told' | 'lone'> {
+    const member = this.memberOf(seat);
+    // What comes for certain, or was seen to turn, is what bites.
+    const { hunt, seen, comes = [] } = water;
+    if (member.returning.size === 0 || hunt || seen) return {};
+    if (comes.some(({ chance }) => chance >= 1)) return {};
+    const { content } = this.room;
+    const { returning, bites } = castAfter(
+      member.returning,
+      member.fish,
+      water,
+      seat.host.rodInHand.stats.strength,
+      (fishId) => content.fish.find(({ id }) => id === fishId)?.weight.min,
+    );
+    if (returning === member.returning) return {};
+    member.returning = returning;
+    this.saveReturning(seat);
+    if (!bites) return {};
+    const { id, fishId, grams, size, area } = bites;
+    return { told: { id, fishId, grams, size, area }, lone: true };
+  }
+
+  /** So many casts until one comes back, or that it does no more. */
+  private returns(seat: Seat, id: string, casts: number | undefined): void {
+    const member = this.memberOf(seat);
+    if (casts === undefined && !member.returning.has(id)) return;
+    const returning = new Map(member.returning);
+    if (casts === undefined) returning.delete(id);
+    else returning.set(id, casts);
+    member.returning = returning;
+    this.saveReturning(seat);
+  }
+
+  private returningOf(seat: Seat): QuestRecord {
+    const { returning } = this.memberOf(seat);
+    return { ...newQuest(RETURNING_RECORD), found: writeReturning(returning) };
+  }
+
+  private saveReturning(seat: Seat): void {
+    const record = this.returningOf(seat);
+    this.room.write(seat, (store, who) => store.setQuest(who, record));
+  }
+
   /** What they told is landed: how it is written down with the catch, which can happen once. */
   landed(seat: Seat, id: string): ToldLanded {
     const member = this.memberOf(seat);
     const at = this.world.now();
+    if (member.fish.some((one) => one.id === id && one.toldAt === undefined)) {
+      member.fish = member.fish.filter((one) => one.id !== id);
+      member.returning = new Map([...member.returning].filter(([one]) => one !== id));
+      queueMicrotask(() => {
+        if (this.members.has(seat.id)) this.tellLost(seat);
+      });
+      return { id, at, drops: [], record: this.returningOf(seat), back: true };
+    }
     member.fish = member.fish.map((one) => (one.id === id ? { ...one, landedAt: at } : one));
     const drops = forgotten(this.rules, member.fish);
     member.fish = member.fish.filter((one) => !drops.includes(one.id));
@@ -190,6 +271,7 @@ export class Unlanded {
     member.sulks = false;
     const record = writeUnlanded(member.deeds);
     room.write(seat, (store, who) => store.tellFish(who, { id, said, at }, record));
+    this.returns(seat, id, undefined);
     this.tellLost(seat);
     this.tell(seat, { type: 'told', fish: id });
     this.world.did(seat);
@@ -224,7 +306,11 @@ export class Unlanded {
     if (!keeps) return;
     member.fish = [...member.fish.filter(({ id }) => id !== drops), fresh];
     this.room.write(seat, (store, who) => store.loseFish(who, fresh, drops ? [drops] : []));
+    if (drops) this.returns(seat, drops, undefined);
     this.tellLost(seat);
+    if (!comesBack(this.rules.back, rarity)) return;
+    this.returns(seat, fresh.id, castsUntil(this.rules.back, Math.random()));
+    this.tell(seat, { type: 'about' });
   }
 
   /** The first time only. It lies there until it is picked up, however often they come back. */
@@ -246,6 +332,11 @@ export class Unlanded {
     if (!seat) return;
     const { content } = this.room;
     if (change.card === true) this.oweCard(seat);
+    if (change.due === true) {
+      const member = this.memberOf(seat);
+      member.returning = new Map([...member.returning.keys()].map((id) => [id, 0]));
+      this.saveReturning(seat);
+    }
     const species = content.fish.find(({ id }) => id === change.lose);
     const habitat = species && content.secrets[species.id]?.habitats[0];
     if (!species || !habitat) return;
@@ -257,7 +348,8 @@ export class Unlanded {
   private memberOf({ id }: Seat): Member {
     const known = this.members.get(id);
     if (known) return known;
-    const fresh = { fish: [], deeds: readUnlanded(undefined), sulks: false };
+    const deeds = readUnlanded(undefined);
+    const fresh: Member = { fish: [], deeds, sulks: false, returning: new Map() };
     this.members.set(id, fresh);
     return fresh;
   }

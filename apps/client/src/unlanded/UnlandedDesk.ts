@@ -118,6 +118,9 @@ export class UnlandedDesk {
         play('special');
         say('"THAT big!" All the hands go up. It is in the pale water below, waiting for you.', 7);
         break;
+      case 'about':
+        say('Something great is still about. It may come back to where you lost it.', 6);
+        break;
       case 'refused':
         if (this.telling.isOpen) this.telling.refused(message.problem);
         else say(UNLANDED_PROBLEMS[message.problem], 4);

@@ -108,8 +108,8 @@ export interface ToldFish {
   size: Catch['size'];
   /** Where it was lost: its XP is what a fish pays there. */
   area: AreaId;
-  /** What its player said that it weighed. */
-  said: number;
+  /** What its player said that it weighed. None for one that came back by itself to where it was lost. */
+  said?: number;
 }
 
 /** The water where a bobber landed, and the conditions over it. */
@@ -734,7 +734,8 @@ export class FishingHost {
     const tell = tellOf(hooked.fish.grams, secret.fight.behaviours, content.rules);
     // How rare it is goes to its player alone, and which fish it is to nobody yet.
     const rarity = biteRarity(hooked.fish.rarity);
-    send({ type: 'bite', tell, ...(rarity && { rarity }) });
+    const back = hooked.water.told && hooked.water.told.said === undefined;
+    send({ type: 'bite', tell, ...(rarity && { rarity }), ...(back && { back }) });
     this.bittenAt = this.options.now();
     this.wary = 0;
     this.options.show?.({ type: 'bite', tell });
@@ -1062,7 +1063,8 @@ export class FishingHost {
       ...(found.length > 0 && { found }),
       ...(other && { second: other }),
       ...(other && helped && { helper: helped }),
-      ...(water.told && { said: water.told.said }),
+      ...(water.told &&
+        (water.told.said === undefined ? { back: true as const } : { said: water.told.said })),
     };
     if (own) this.reset();
     const { hunt } = water;
