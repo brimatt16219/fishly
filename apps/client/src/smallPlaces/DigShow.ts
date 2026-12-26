@@ -77,7 +77,10 @@ export class DigShow {
     rest('boneUp', slab.x, slab.z);
     if (paid) {
       this.upFrom = 'now';
-      say(`${words.whole} You got ${paid.coins.toLocaleString('en')} coins and ${paid.xp.toLocaleString('en')} XP.`, 14);
+      say(
+        `${words.whole} You got ${paid.coins.toLocaleString('en')} coins and ${paid.xp.toLocaleString('en')} XP.`,
+        14,
+      );
       return;
     }
     const name = beast.find(({ id }) => id === piece)?.name ?? '';

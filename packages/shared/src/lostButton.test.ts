@@ -9,7 +9,10 @@ describe('the button of a giant', () => {
   it('rolls to every spot, and never twice to the same', () => {
     const { spots } = LOST_BUTTON;
     const last = spots[0]?.id;
-    const rolled = Array.from({ length: 200 }, (_, i) => nextButton(LOST_BUTTON, i / 200, last)?.id);
+    const rolled = Array.from(
+      { length: 200 },
+      (_, i) => nextButton(LOST_BUTTON, i / 200, last)?.id,
+    );
     expect(new Set(rolled).size).toBe(spots.length - 1);
     expect(rolled).not.toContain(last);
     expect(nextButton(LOST_BUTTON, 1)).toBe(spots.at(-1));

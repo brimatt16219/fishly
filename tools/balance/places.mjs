@@ -170,7 +170,6 @@ export const PLACES = [
     levels: [30, 60],
     waters: { 'cloak-pool': {}, 'old-whispers': { often: 5 } },
   },
-  { name: 'The Drip Tray', area: 'near-isles', levels: [20, 60], waters: { 'drip-tray': {} } },
   // Whoever runs after a cup is beside it for about two casts of three.
   {
     name: 'The Scullery',
