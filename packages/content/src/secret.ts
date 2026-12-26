@@ -29,9 +29,11 @@ import { CHOIR_ROUND } from './choirRound.ts';
 import { BEDS } from './cinderbloom.ts';
 import { COMFORTS } from './comforts.ts';
 import { CUPS } from './cups.ts';
+import { DAILY } from './daily.ts';
 import { DAWDLER } from './dawdler.ts';
 import { DREAMS } from './dreams.ts';
 import { ENCHANTS } from './enchants.ts';
+import { FESTIVALS } from './festivals.ts';
 import { FLOTSAM } from './flotsam.ts';
 import { FROST } from './frost.ts';
 import { KILN } from './glasswrackKiln.ts';
@@ -87,6 +89,7 @@ import { DAWDLER_SECRETS } from './secret/dawdler.ts';
 import { DRIZZLE_END_SECRETS } from './secret/drizzleEnd.ts';
 import { EMBERJAW_CALDERA_SECRETS } from './secret/emberjawCaldera.ts';
 import { EMBERJAW_WITHIN_SECRETS } from './secret/emberjawWithin.ts';
+import { FESTIVAL_ODDS, FESTIVAL_SECRETS } from './secret/festivals.ts';
 import { FIGHT_RULES } from './secret/fight.ts';
 import { FLOTSAM_ODDS } from './secret/flotsam.ts';
 import { FROST_ODDS } from './secret/frost.ts';
@@ -235,6 +238,7 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...WAYFARER_SECRETS,
   ...STRAY_SECRETS,
   ...ONCE_SECRETS,
+  ...FESTIVAL_SECRETS,
   ...POT_LUCK_SECRETS,
   ...OFF_THE_TOP_SECRETS,
   ...WINDFALL_ORCHARD_SECRETS,
@@ -354,6 +358,9 @@ export const CONTENT: Content = {
   insides: INSIDES,
   cups: CUPS,
   comforts: COMFORTS,
+  daily: DAILY,
+  festivals: FESTIVALS,
+  festivalOdds: FESTIVAL_ODDS,
   homes: HOMES,
   dreams: DREAMS,
   market: MARKET,

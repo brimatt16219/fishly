@@ -271,6 +271,9 @@ export const ROOM = {
   crews: 'crews',
   /** Browser to room: a ComfortRequest. Room to browser: a ComfortMessage (`comforts.ts`). */
   comforts: 'comforts',
+  /** A FestivalRequest and a FestivalMessage (`festivals.ts`), and a DailyRequest and a DailyMessage (`daily.ts`). */
+  festival: 'festival',
+  daily: 'daily',
   /** Browser to room: a RoundRequest, about the parcel round. Room to browser: a RoundMessage. */
   round: 'round',
   /** Browser to room: an AltarRequest. Room to browser: an AltarMessage. */
@@ -377,6 +380,17 @@ export interface ClockChange extends TowChoice, PlaceChoice {
    * `everySea` are still missing, and `good` begins a good day of an hour.
    */
   comforts?: { star?: true; shore?: true; bucket?: true; everySea?: number; good?: true };
+  /**
+   * The day it is for festivals and daily gifts, in this whole sea, such as "2027-06-15", or
+   * "today" for the real one again. The hour of that day is the real one.
+   */
+  date?: string;
+  /** The seven gifts, the treat for two and a friend's gift may be had again today. */
+  daily?: true;
+  /** For this visit every friend here counts as one of old, whatever the day it began. */
+  oldFriends?: true;
+  /** So many loads are still missing to what is built together at the festival. */
+  castle?: number;
   /** Fills the player's basin at the Weighhouse for so many seconds. */
   basin?: number;
   /**

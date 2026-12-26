@@ -18,9 +18,11 @@ import type { ChoirRules, Song } from './choirTypes.ts';
 import type { ComfortRules } from './comfortTypes.ts';
 import type { CrewId, CrewRules, HaggleRules, ParrotRules } from './crewTypes.ts';
 import type { CupRules } from './cupTypes.ts';
+import type { DailyRules } from './dailyTypes.ts';
 import type { DreamRules } from './dreamTypes.ts';
 import type { BedRules, Blown, KilnRules, KiteRules } from './emberTypes.ts';
 import type { HoldRules, ShadowOdds, ShadowRules } from './farTypes.ts';
+import type { Festival } from './festivalTypes.ts';
 import type { FrostOdds, FrostRules } from './frostTypes.ts';
 import type { FurnitureRules } from './furnitureTypes.ts';
 import type {
@@ -135,6 +137,7 @@ export const AREA_IDS = [
   'great-fish',
   'one-root',
   'wayfarers',
+  'high-days',
 ] as const;
 export type AreaId = (typeof AREA_IDS)[number];
 
@@ -633,6 +636,8 @@ export type Earn =
   | { by: 'swap' }
   /** Bought at a stall of Undersold (`undersold.ts`). `thing` is its own id. Nothing gives it by itself. */
   | { by: 'stall'; thing: string }
+  /** Sold at a festival, or given there for a day's work (`festivals.ts`). `thing` is its own id. */
+  | { by: 'festival'; festival: string; thing: string }
   /** Bought at a wardrobe, for good. `thing` is its own id. Nothing gives it by itself. */
   | { by: 'wardrobe'; thing: string; price: number }
   /** Bought out of the hatch of Frostspire Reach that opens only in a blizzard (`frost.ts`). Nothing gives it by itself. */
@@ -1383,6 +1388,10 @@ export interface Content {
   insides: readonly Inside[];
   cups: CupRules;
   comforts: ComfortRules;
+  daily: DailyRules;
+  festivals: readonly Festival[];
+  /** The chance of a fish of a festival in its waters, out of all casts, by its rarity. */
+  festivalOdds: Readonly<Partial<Record<RarityId, number>>>;
   /** The caves under the old islands, and the pieces of a boat in them. */
   caves: CaveRules;
   homes: HomeRules;
@@ -1611,6 +1620,8 @@ export type WayKey =
   /** How the boat of Turnturtle lies: right way up, or as she always does. */
   | { by: 'turtle'; up: boolean }
   | { by: 'awake'; boss: string }
+  /** That a festival is not on: its dress is in the way only while it is. */
+  | { by: 'plain'; festival: string }
   /** A quest finished, or with `step`, come as far as that step of it, counted from 0. */
   | { by: 'quest'; quest: string; step?: number }
   | { by: 'puzzle'; puzzle: string };

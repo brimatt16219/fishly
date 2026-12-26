@@ -303,6 +303,8 @@ export type TradeMessage =
 export interface Told {
   fish: ({ id: string; fishId: string; grams: number; size: FishSize } & FishVariant)[];
   things: { kind: 'bobber' | 'bait' | 'part'; id: string; count: number }[];
+  /** It was a gift of the day to a friend, for nothing back (`daily.ts`). */
+  gift?: true;
 }
 
 export interface PastTrade {

@@ -288,6 +288,7 @@ export {
   writeCrewRecord,
 } from './crews.ts';
 export * from './cups.ts';
+export * from './daily.ts';
 export {
   byTheWater,
   carriedOn,
@@ -311,6 +312,7 @@ export {
   type EmberRequest,
   readEmberRequest,
 } from './ember.ts';
+export * from './festivals.ts';
 export { type Fight, startFight } from './fight.ts';
 export * from './findings.ts';
 export {
