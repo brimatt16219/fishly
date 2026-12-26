@@ -589,10 +589,10 @@ export const DANGLES_WALKERS: readonly Walker[] = [
       bottom: 0x3c8cac,
     }),
     day: [
-      { from: 0, there: [on(9, -5.6)], away: true },
+      { from: 0, there: [on(9, -5.8)], away: true },
       {
         from: 8,
-        there: [on(6, -1.8)],
+        there: [on(6, -5.6), on(6, -1.8)],
         round: [
           ...runs([on(5.6, 0.8), on(12, 3.6)]),
           { act: 'look', seconds: 7, turn: 100 },
@@ -600,7 +600,7 @@ export const DANGLES_WALKERS: readonly Walker[] = [
           { act: 'hop', seconds: 3, turn: 45 },
         ],
       },
-      { from: 18.6, there: [on(6, -1.8), on(9, -5.6)], away: true },
+      { from: 18.6, there: [on(6, -1.8), on(6, -5.6), on(9, -5.8)], away: true },
     ],
   },
   {
@@ -651,10 +651,10 @@ export const DANGLES_WALKERS: readonly Walker[] = [
     }),
     day: [
       { from: 0, there: [on(10.6, 2.8)], rests: { act: 'look', turn: 225 } },
-      { from: 5.5, there: [on(6, -1.8), on(9, -5.6)], away: true },
+      { from: 5.5, there: [on(6, -1.8), on(6, -5.6), on(9, -5.8)], away: true },
       {
         from: 18.5,
-        there: [on(6, -1.8), on(10.6, 2.8)],
+        there: [on(6, -5.6), on(6, -1.8), on(10.6, 2.8)],
         rests: { act: 'look', turn: 225 },
       },
     ],
