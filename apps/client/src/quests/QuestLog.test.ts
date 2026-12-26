@@ -987,6 +987,12 @@ describe('a quest from first to last', () => {
     expect(log.target(player)?.person).toBe('odalys');
     expect(log.mark('odalys')).toBe('tell');
     happens({ type: 'told', person: 'odalys' });
+    // They are given a day to take, and she says how it went.
+    happens({ type: 'clock', now: 1_000, day: 10 });
+    expect(log.mark('odalys')).toBeUndefined();
+    happens({ type: 'clock', now: 1_010, day: 10 });
+    expect(log.mark('odalys')).toBe('tell');
+    happens({ type: 'told', person: 'odalys' });
     expect(log.done()).toEqual([quest]);
     expect(log.underWay()).toEqual([]);
     expect(log.followed).toBeUndefined();

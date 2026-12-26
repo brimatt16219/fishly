@@ -4808,10 +4808,11 @@ async function start(): Promise<void> {
       case 'found':
         say(findingWords(message.found));
         break;
-      // The talk says these two itself, unless it was shut meanwhile.
+      // The talk says these itself, unless it was shut meanwhile.
+      case 'gift':
       case 'paid':
         sound.play('coin');
-        if (!noticePanel.isOpen) say(`You got ${prizeWords(message).join(', ')}.`);
+        if (!noticePanel.isOpen) say(`You got ${prizeWords({ xp: 0, ...message }).join(', ')}.`);
         break;
       case 'refused':
         pressAgainAt = 0;
