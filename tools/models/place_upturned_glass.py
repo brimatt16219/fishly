@@ -286,8 +286,8 @@ def lowri_head(m, v):
     skull(m, "skinTan")
     eyes(m)
     hair_cap(m, "hairDark", height=0.1, back=0.42)
-    m.lathe([(0.56, 0), (0.56, 0.04), (0.28, 0.08), (0.24, 0.24), (0, 0.28)], 11).at(0, HEAD - 0.02, 0).paint("woodPale")
-    m.lathe([(0.285, 0), (0.27, 0.08)], 11).at(0, HEAD + 0.06, 0).paint("clothTeal")
+    m.lathe([(0.56, 0), (0.56, 0.04), (0.4, 0.1), (0.32, 0.3), (0, 0.34)], 11).at(0, HEAD - 0.02, 0).paint("woodPale")
+    m.lathe([(0.41, 0), (0.38, 0.08)], 11).at(0, HEAD + 0.06, 0).paint("clothTeal")
     m.box(0.2, 0.04, 0.03).at(0, 0.1, FRONT).paint("blush")
 
 
