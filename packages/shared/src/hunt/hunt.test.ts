@@ -446,8 +446,8 @@ describe('what brings one', () => {
       list.map((one) => ('within' in one ? 'clock' : 'full' in one ? 'meter' : 'sky')),
     ).toEqual([
       ...['clock', 'clock', 'clock', 'meter', 'meter', 'sky'],
-      // The Ash Flight, by lullabies; the Quarrel; Bergback.
-      ...['meter', 'meter', 'sky'],
+      // The Ash Flight, by lullabies; the Quarrel; Bergback; the One Outside, by full rings.
+      ...['meter', 'meter', 'sky', 'meter'],
     ]);
     for (const { name } of HUNTS.hunts) expect(JSON.stringify(list)).not.toContain(name);
   });

@@ -12,6 +12,7 @@ import { ErrorLog } from './db/ErrorLog.ts';
 import { tendGuilds } from './db/guildMonth.ts';
 import { deleteDue } from './db/leaving.ts';
 import { PlayerStore } from './db/PlayerStore.ts';
+import { readCountries } from './edge/country.ts';
 import { faultSettings, sayFault } from './edge/faults.ts';
 import { GAME_PORT, startGameServer } from './gameServer.ts';
 import { readOwners } from './owner/ownerRoutes.ts';
@@ -63,6 +64,7 @@ const server = await startGameServer({
   errors: new ErrorLog(database.db),
   owners: readOwners(process.env.FISHLY_OWNERS),
   appeals: process.env.FISHLY_APPEALS_EMAIL,
+  noCratesIn: readCountries(process.env.FISHLY_NO_CRATES_IN),
   huntClock: true,
   fishSwim: true,
 });

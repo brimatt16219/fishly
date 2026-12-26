@@ -1,5 +1,6 @@
 import { emberjaw } from './caldera.ts';
 import { ROSE_DEED } from './choirTale.ts';
+import { AMBERLINE_DEED } from './daylightTale.ts';
 import { NIGHT_DEED } from './godsdeepTale.ts';
 import { STEPS } from './maps/coralSteps.ts';
 import { JAW } from './maps/emberjawCaldera.ts';
@@ -735,4 +736,5 @@ export const DEEDS: readonly Quest[] = [
   ROSE_DEED,
   NIGHT_DEED,
   RAINSTICK_DEED,
+  AMBERLINE_DEED,
 ];

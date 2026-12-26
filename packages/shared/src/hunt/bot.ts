@@ -14,6 +14,11 @@ import { type HuntMood, holdsLines } from './things/thing.ts';
  * as a page would, and does the other work while there is any. It is not part
  * of the game, and nothing in the game may depend on how well it plays.
  */
+/** Work that takes no hand off the reel. */
+type Call = Extract<Hunt['thing'], { kind: 'quarrel' | 'sides' | 'leads' }>;
+const isCall = (thing: Hunt['thing']): thing is Call =>
+  thing.kind === 'quarrel' || thing.kind === 'sides' || thing.kind === 'leads';
+
 export class HuntBot {
   private readonly hunt: Hunt;
   private readonly rules: HuntRules;
@@ -116,8 +121,7 @@ export class HuntBot {
     const open = holdsLines(at.mood);
     if (!open) this.line = undefined;
     // A rope that has to be hauled comes before a line of one's own.
-    const { kind } = this.hunt.thing;
-    const isCalled = kind === 'quarrel' || kind === 'sides';
+    const isCalled = isCall(this.hunt.thing);
     if (this.line && at.turn && !isCalled && now >= this.workAt) {
       this.line = undefined;
       this.workAt = now + 1;
@@ -145,7 +149,7 @@ export class HuntBot {
     { mood, away, turn }: { mood: HuntMood; away: number; turn?: boolean | undefined },
   ): HuntRequest[] {
     const { thing } = this.hunt;
-    if (thing.kind !== 'quarrel' && thing.kind !== 'sides') return [];
+    if (!isCall(thing)) return [];
     if (now < this.workAt || away > thing.near) return [];
     if (!this.canHold) {
       this.workAt = now + 5 + this.random() * 2;
@@ -179,7 +183,7 @@ export class HuntBot {
       this.workAt = now + thing.hums.every * 0.6;
       return this.random() < this.skill.misses ? [] : [{ type: 'work' }];
     }
-    if (thing.kind === 'quarrel' || thing.kind === 'sides') {
+    if (isCall(thing)) {
       return this.calls(now, { mood, away, turn });
     }
     if (thing.kind === 'strikes') {

@@ -71,6 +71,10 @@ export interface ReelSetup {
   hearts?: { left: number; back: number };
   /** With a rod that waits for the hand: steps the bar stands still after a release, before it falls. */
   stands?: number;
+  /** With a rod whose bar stays where it is let go: for how many steps. Each press then takes it the other way than the last. */
+  swaps?: number;
+  /** With a rod that forgives the first slip: steps in which it costs nothing. */
+  spares?: number;
   /** At a trial: the one rule of it. */
   trial?: TrialStep;
   /** With a fish of the later ways to fight: what they make of the bar. */
@@ -98,6 +102,10 @@ export interface ReelHelp {
   hearts?: { left: number; back: number };
   /** Seconds the bar stands still after a release. */
   stands?: number;
+  /** Seconds it stays where it is let go, with each press taking it the other way. */
+  swaps?: number;
+  /** Seconds in which the first slip of a fight costs nothing. */
+  spares?: number;
 }
 export const NO_HELP: ReelHelp = { fill: 1, start: 0, drain: 1, slack: 1, strike: 0 };
 
@@ -135,6 +143,10 @@ export interface ReelState {
   /** Hearts left, and the step up to which progress cannot fall. */
   hearts: number;
   safeUntil: number;
+  /** Which way the last press took the bar, with a rod that swaps: 1 to the right, -1 to the left. */
+  way: number;
+  /** Whether the first slip has been forgiven, with a rod that does so. */
+  spared: boolean;
   /** At a trial, what its rule remembers. */
   trial?: TrialKept;
   /** What the later ways to fight remember. */
@@ -229,6 +241,8 @@ export function reelSetup(
     }),
     ...(help.hearts && { hearts: { ...help.hearts } }),
     ...(help.stands && { stands: Math.round(help.stands * rate) }),
+    ...(help.swaps && { swaps: Math.round(help.swaps * rate) }),
+    ...(help.spares && { spares: Math.round(help.spares * rate) }),
   };
 }
 
@@ -252,6 +266,8 @@ export function startReel(setup: ReelSetup): ReelState {
     hot: 0,
     hearts: setup.hearts?.left ?? 0,
     safeUntil: setup.graceSteps,
+    way: -1,
+    spared: false,
     ...(setup.trial && { trial: startKept() }),
     ...(setup.ways && { ways: startWays() }),
     outcome: 'fighting',
@@ -264,6 +280,10 @@ export function startReel(setup: ReelSetup): ReelState {
 export function heatOf({ hot }: ReelState, { heat }: ReelSetup): number {
   return heat ? Math.min(heat.most, Math.floor(hot / heat.steps)) : 0;
 }
+
+/** Which way the next press takes the bar, with a rod that swaps: 1 to the right, -1 to the left. */
+export const nextWay = ({ way, holding }: ReelState, { swaps }: ReelSetup): number | undefined =>
+  swaps ? (holding ? way : -way) : undefined;
 
 /** Steps until the next beat that still counts, or below 0 just after it. Nothing on a rod with none. */
 export function untilBeat(
@@ -350,8 +370,11 @@ export function stepReel(
   // Holding pushes the bar right; letting go lets it fall back left, and with a rod that
   // waits it stands still first. Never at the start, where nothing has been let go of yet.
   const since = holding === state.holding ? state.still : 0;
-  const waits = !holding && since < (setup.stands ?? 0) && (state.holding || state.step > since);
-  let speed = waits ? 0 : state.barSpeed + (holding ? setup.push : -setup.drift);
+  const stays = setup.swaps ?? setup.stands ?? 0;
+  const waits = !holding && since < stays && (state.holding || state.step > since);
+  if (setup.swaps && holding && !state.holding) state.way = -state.way;
+  const push = setup.swaps ? setup.push * state.way : setup.push;
+  let speed = waits ? 0 : state.barSpeed + (holding ? push : -setup.drift);
   const fastest = swayed ? setup.topSpeed * swayed.fastest : setup.topSpeed;
   if (speed > fastest) speed = fastest;
   if (speed < -fastest) speed = -fastest;
@@ -405,6 +428,13 @@ export function stepReel(
     }
   } else {
     state.hot = 0;
+    // It asks for a hand on the reel, and for one that has done something since the grace ended:
+    // whoever only waits, or only holds, would otherwise be given it at the very start.
+    const works = helped && state.step - state.still > setup.graceSteps;
+    if (setup.spares && !state.spared && works && state.step >= state.safeUntil) {
+      state.spared = true;
+      state.safeUntil = state.step + setup.spares;
+    }
     if (state.step >= state.safeUntil) {
       state.progress -= times ? drain * times.drain : drain;
       state.outsideSteps++;

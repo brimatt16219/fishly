@@ -407,6 +407,8 @@ export async function readRecord(
 
 /** What a line of the ledger was for, in the owner's words. */
 export function reasonGroup(reason: string): string {
+  if (/^(sold|bought) off a stall /.test(reason)) return 'Players’ stalls';
+  if (reason.startsWith('crate ')) return 'Crates of looks';
   if (reason.startsWith('sold ')) return 'Fish sold';
   if (reason.startsWith('request of ')) return 'Fish for townsfolk';
   if (reason.startsWith('quest ')) return 'Quests';

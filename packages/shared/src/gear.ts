@@ -230,6 +230,8 @@ export function gearOf(worn: Worn, at: Moment): Gear {
   const heat = all.find((gives) => gives.heat)?.heat;
   // Two of them do not add up: the longest counts.
   const stands = Math.max(0, ...all.map((gives) => gives.stands ?? 0));
+  const swaps = Math.max(0, ...all.map((gives) => gives.swaps ?? 0));
+  const spares = Math.max(0, ...all.map((gives) => gives.spares ?? 0));
   const frost = all.find((gives) => gives.frost?.area === at.area)?.frost;
   const shoals = all.flatMap(({ shoal }) => shoal ?? []);
   const own = (from: OwnCoat['from'], coat: { id: string; chance: number } | undefined) =>
@@ -325,6 +327,8 @@ export function gearOf(worn: Worn, at: Moment): Gear {
       slack: times(all, ({ reel }) => reel?.slack),
       strike: strike?.amount ?? 0,
       ...(stands > 0 && { stands }),
+      ...(swaps > 0 && { swaps }),
+      ...(spares > 0 && { spares }),
     },
     path: {
       ...(strike && { strike: { chance: strike.chance } }),

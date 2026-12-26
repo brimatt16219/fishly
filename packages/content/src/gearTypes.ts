@@ -65,6 +65,13 @@ export interface GearGives {
   /** Seconds the bar stands still on the reel after the hand lets go, before it begins to fall. */
   stands?: number;
   /**
+   * The bar stays where the hand lets go of it for so many seconds, and each press takes it
+   * the other way than the last: the first to the right, the second to the left.
+   */
+  swaps?: number;
+  /** Once in a fight, the first time the bar slips off costs nothing for so many seconds. */
+  spares?: number;
+  /**
    * In one of these weathers a fish swims towards its player as the fight begins: for so
    * many seconds it keeps still on the bar, and so much of the catch is there already.
    */

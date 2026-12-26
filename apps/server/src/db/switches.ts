@@ -4,7 +4,8 @@ import { switches } from './schema.ts';
 
 /** What the owner can turn off at once, without a new version. All are on while no row says otherwise. */
 export const SWITCHES = {
-  trading: 'Trading. Off, new trades are refused and every open one ends.',
+  trading: 'Trading. Off, new trades are refused, every open one ends, and all stalls are shut.',
+  crates: 'Crates of looks. Off, none can be opened. What is in them is still sold by itself.',
   hunts: 'Hunts. Off, no more great fish come by. Those that are here stay their time.',
   limits: 'What a second flag of the watch does: no trades, and off the boards.',
 } as const;

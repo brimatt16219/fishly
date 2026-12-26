@@ -78,6 +78,7 @@ export function pipsOf(
   if (setup.hearts && gives?.hearts) {
     return { kind: 'heart', lit: state.hearts, of: gives.hearts.most };
   }
+  if (setup.spares) return { kind: 'leaf', lit: state.spared ? 0 : 1, of: 1 };
   if (setup.heat) return { kind: 'flame', lit: heatOf(state, setup), of: setup.heat.most };
   if (!gives || !kept) return undefined;
   if (gives.falls) return { kind: 'thumb', lit: kept.falls, of: gives.falls.most };

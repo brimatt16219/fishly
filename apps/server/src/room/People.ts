@@ -40,6 +40,7 @@ export interface Ticket {
   /** The friend to be put down near. */
   near: string;
   standIn: boolean;
+  noCrates: boolean;
 }
 
 /** What the room keeps of one player's friends. */
@@ -295,7 +296,12 @@ export class People {
     if (!moves.allows(me)) return 'wait';
     const room = await matchMaker.driver.findOne({ roomId: where });
     if (!room) return 'left';
-    const ticket: Ticket = { playerId: me, near: playerId, standIn: seat.standIn };
+    const ticket: Ticket = {
+      playerId: me,
+      near: playerId,
+      standIn: seat.standIn,
+      noCrates: seat.noCrates,
+    };
     let reservation: unknown;
     try {
       reservation = await matchMaker.reserveSeatFor(room, {}, ticket);

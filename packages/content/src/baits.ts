@@ -1,3 +1,4 @@
+import { DAYLIGHT_BAITS } from './daylightGear.ts';
 import { FROST_BAITS } from './frostGear.ts';
 import { LATE_BAITS } from './lateGear.ts';
 import { ODD_BAITS } from './oddBaits.ts';
@@ -206,6 +207,7 @@ export const BAITS: readonly Bait[] = [
   ...ODD_BAITS,
   ...FROST_BAITS,
   ...SWELTER_BAITS,
+  ...DAYLIGHT_BAITS,
   ...STORM_BAITS,
   ...UNDERSOLD_BAITS,
   ...LATE_BAITS,

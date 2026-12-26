@@ -4,6 +4,7 @@ import type { Stock } from '../room/Pouch.ts';
 import type { Database, Transaction } from './database.ts';
 import { moving, Refused as NotThere, type SeatKey } from './moving.ts';
 import { bait, items, players, stock, trades } from './schema.ts';
+import { givenAtStalls } from './stalls.ts';
 import { addStock, takeStock } from './stock.ts';
 
 /** A trade would break a rule, or the database does not have what the room thought. Nothing was changed. */
@@ -101,7 +102,10 @@ export async function makeTrade(db: Database, deal: Deal): Promise<'made' | 'aga
           ),
         );
       if (!day || day.trades > most) throw new Refused('day');
-      if (mostWorth !== undefined && day.given > mostWorth) throw new Refused('worth');
+      if (mostWorth !== undefined) {
+        const given = day.given + (await givenAtStalls(tx, playerId));
+        if (given > mostWorth) throw new Refused('worth');
+      }
     }
     const { mostGifts } = deal;
     if (mostGifts !== undefined && (await giftsToday(tx, a.playerId)) > mostGifts) {
@@ -255,7 +259,11 @@ export async function tradeHistory(
     .from(trades)
     .where(or(eq(trades.aId, playerId), eq(trades.bId, playerId)));
   const { first = null, today = 0, givenToday = 0 } = found ?? {};
-  return { ...(first !== null && { first: new Date(first).getTime() }), today, givenToday };
+  return {
+    ...(first !== null && { first: new Date(first).getTime() }),
+    today,
+    givenToday: givenToday + (await givenAtStalls(db, playerId)),
+  };
 }
 
 /** Days of trades a player can look back on. */

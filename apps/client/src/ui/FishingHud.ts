@@ -107,10 +107,26 @@ export interface ReelPicture {
   /** At a trial: the bar is not to be seen now, and where its right end may not go past. */
   hidden?: boolean;
   limit?: number;
+  /** With a rod whose bar stays where it is let go: which way the next press takes it, 1 to the right. */
+  next?: number;
   /** What the rod counts, in a row under the bar. */
   pips?: Pips;
   /** What one of the later ways to fight shows. */
   fight?: FightPicture | undefined;
+}
+
+const TO_THE_RIGHT = ['#...', '##..', '###.', '####', '###.', '##..', '#...'];
+const TO_THE_LEFT = ['...#', '..##', '.###', '####', '.###', '..##', '...#'];
+/** An arrow at the end of the bar towards which the next press takes it. */
+function drawNext(
+  sprite: Sprite,
+  way: number,
+  ink: number,
+  { left, wide, top }: { left: number; wide: number; top: number },
+): void {
+  const arrow = shape(way > 0 ? TO_THE_RIGHT : TO_THE_LEFT, ink);
+  const x = way > 0 ? left + wide - 3 - arrow.width : left + 3;
+  overlay(sprite, arrow, x, top + Math.floor((TRACK_HEIGHT - arrow.height) / 2));
 }
 
 /** The reel bar, in its own pixels: a progress meter over the track. `inks`: as the rod in hand colours it. */
@@ -140,6 +156,8 @@ export function drawReel(width: number, picture: ReelPicture, inks = PLAIN_INKS)
     // Bright ends, so the bar's reach reads without colour.
     fill(sprite, left, top + 2, 1, TRACK_HEIGHT - 4, CREAM);
     fill(sprite, left + barWide - 1, top + 2, 1, TRACK_HEIGHT - 4, CREAM);
+    if (picture.next)
+      drawNext(sprite, picture.next, isOn ? DARK : CREAM, { left, wide: barWide, top });
   }
   if (picture.limit !== undefined) {
     // A post that the bar's right end keeps to the left of.
@@ -520,6 +538,7 @@ export class FishingHud {
       picture.limit,
       Math.ceil((picture.frost ?? 0) * TRACK_HEIGHT),
       picture.beat ? `${picture.beat.apart}${picture.beat.isNow}` : '',
+      picture.next ?? '',
       picture.pips ? `${picture.pips.lit}/${picture.pips.of}` : '',
       pictureKey(picture.fight, room),
     ].join(' ');

@@ -181,6 +181,7 @@ export const DREAMT: Readonly<Record<string, (hunt: Hunt) => Dream>> = {
   // These two lie still: one goes from side to side of them, and they must not turn meanwhile.
   'the-quarrel': from('quarrel', STILL, (thing) => ({ ...thing })),
   bergback: from('sides', STILL, (thing) => ({ ...thing, every: 20 })),
+  'one-outside': from('leads', STILL, (thing) => ({ ...thing, turns: [0.35, 0.7] })),
 };
 
 /** Of those that all pull at together, the ones that are never dreamt, and why. */

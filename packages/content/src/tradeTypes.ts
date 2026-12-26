@@ -63,6 +63,31 @@ export interface Swap {
   wants: readonly { fish: string; count: number }[];
 }
 
+/** Players' own stalls on Raftmarket (`stalls.ts`). */
+export interface StallRules {
+  /** Things one player may have on theirs. */
+  slots: number;
+  /** The lowest and the highest price of a thing, in coins: only so that a slip of the finger is caught. */
+  least: number;
+  most: number;
+  /** The share of each price that goes to nobody. */
+  fee: number;
+  /** Things a player may buy in a day, and sell. For their first days the trade rules allow fewer. */
+  aDay: number;
+  /** Days a thing hangs there. Then nobody sees it but its owner, until they put it up again. */
+  hangsDays: number;
+  /** What a thing usually goes for is worked out over so many days, once so many different players bought one. */
+  usual: { days: number; buyers: number };
+  /** From so many times what it usually goes for a buyer is asked twice. */
+  dear: number;
+  /** A sale the owner of the game is shown: so many times over or under what it is worth, by at least these coins, or so many between the same two in a week. */
+  odd: { times: number; coins: number; pair: number };
+  /** Where the stalls stand on the rafts, and which way they face, in degrees. */
+  tables: readonly { x: number; y: number; z: number; turn: number }[];
+  /** Metres from one, within which it can be used. */
+  reach: number;
+}
+
 /**
  * Raftmarket (`raftmarket.ts`): rafts that tie up at one berth after another.
  * Where they lie follows from the time alone.

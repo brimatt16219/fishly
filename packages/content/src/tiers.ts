@@ -325,6 +325,7 @@ export function tiersOf(content: TierContent): Tiers {
         return { level: byPrice(wares.find((ware) => ware.id === earn.thing)?.price ?? dearest) };
       }
       case 'wardrobe':
+      case 'crate':
         return { level: byPrice(earn.price) };
       case 'blown':
         return { level: levelsOf('ember-isles').from };

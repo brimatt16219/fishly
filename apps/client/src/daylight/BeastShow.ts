@@ -6,6 +6,7 @@ import {
   byItsHead,
   deckOf,
   kindOf,
+  onTheWalk,
   ownHour,
   type Perch,
   type Pose,
@@ -74,12 +75,16 @@ export class BeastShow {
   private readonly head = new THREE.Vector3();
   private headKnown = false;
 
+  /** Tonight the oldest goes out into the surf (`DaylightRules.walk`). */
+  walksOut = false;
+
   constructor(
     private readonly rules: DaylightRules,
-    readonly beast: Beast,
+    private readonly usual: Beast,
     private readonly models: ModelLibrary,
     private readonly foot: (x: number, z: number, size: number) => void,
   ) {
+    const beast = usual;
     this.id = beast.id;
     this.boat = deckOf(rules, beast);
     this.plan = BODIES[beast.kind];
@@ -87,6 +92,10 @@ export class BeastShow {
     this.group.visible = false;
     this.group.scale.setScalar(beast.scale);
     this.root.rotation.order = 'YXZ';
+  }
+
+  get beast(): Beast {
+    return this.walksOut ? onTheWalk(this.rules, this.usual) : this.usual;
   }
 
   get parts(): number {

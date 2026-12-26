@@ -185,6 +185,8 @@ export function earnWords(earn: Earn): string {
     }
     case 'stall':
       return 'Sold below the harbour, by night, every second one';
+    case 'crate':
+      return `In a crate at the wardrobe, or by itself for ${earn.price.toLocaleString('en-GB')} coins`;
     case 'wardrobe':
       return `Sold at the wardrobe for ${earn.price.toLocaleString('en-GB')} coins`;
     case 'level':
@@ -322,10 +324,11 @@ export function thingWords(thing: Thing): string {
     ...AQUARIUM.decor,
     ...TRAPS.kinds,
     ...KEY_THINGS,
+    ...RODS,
   ];
   const name = list.find((entry) => entry.id === thing.id)?.name ?? thing.id;
-  // A boat's name says that it is one.
+  // A boat's or a rod's name says that it is one.
   if (thing.kind === 'decor') return `${name} for a tank`;
-  const isNamed = ['boat', 'trap', 'key'].includes(thing.kind);
+  const isNamed = ['boat', 'trap', 'key', 'rod'].includes(thing.kind);
   return isNamed ? name : `${name} ${thing.kind}`;
 }

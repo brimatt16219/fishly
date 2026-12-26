@@ -55,6 +55,8 @@ export function readAsk(value: unknown, now = Date.now()): OwnerAsk | undefined 
       return Number.isSafeInteger(asked.before) && (asked.before as number) > 0
         ? { ask: 'record', before: asked.before as number }
         : { ask: 'record' };
+    case 'sales':
+      return { ask: 'sales' };
     default:
       return undefined;
   }

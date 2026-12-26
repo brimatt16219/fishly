@@ -23,6 +23,7 @@ import {
   players,
   reports,
   sanctions,
+  stallSales,
   tallies,
   trades,
 } from '../db/schema.ts';
@@ -573,6 +574,34 @@ describe('reports', () => {
     expect(
       (await owner.ask({ ask: 'inbox' })).flagged.some((one) => one.playerId === playerId),
     ).toBe(false);
+  });
+
+  it('shows sales far from what a thing counts as, and two who deal often', async () => {
+    const [a, b] = [await angler(), await angler()];
+    const sale = (price: number, worth: number) => ({
+      id: randomUUID(),
+      sellerId: a.playerId,
+      buyerId: b.playerId,
+      kind: 'bait',
+      contentId: 'lugworm',
+      count: 1,
+      price,
+      fee: 1,
+      worth,
+      paidAt: new Date(),
+    });
+    await db()
+      .insert(stallSales)
+      .values([sale(90_000, 3), sale(10, 9000), sale(40, 3), sale(300, 300), sale(4000, 3)]);
+    const { odd, pairs, sales } = await owner.ask({ ask: 'sales' });
+    expect(sales).toBe(5);
+    expect(odd.map(({ why, price }) => [why, price]).sort()).toEqual([
+      ['cheap', 10],
+      ['dear', 90_000],
+    ]);
+    expect(odd[0]).toMatchObject({ seller: { name: a.name }, buyer: { playerId: b.playerId } });
+    expect(odd[0]?.what).toBe('1 x Lugworm');
+    expect(pairs).toMatchObject([{ sales: 5, coins: 94_350, seller: { name: a.name } }]);
   });
 
   it('everything done is in the record, with no names or chat in it', async () => {

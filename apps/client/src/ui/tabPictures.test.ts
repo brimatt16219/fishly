@@ -48,7 +48,21 @@ describe('the pictures on tabs', () => {
     people: ['here', 'friends', 'guild', 'members', 'news', 'run'],
     boards: ['rating', 'catches', 'rarest', 'heaviest'],
     crew: ['tallies', 'ranks'],
-    looks: ['body', 'face', 'hair', 'hat', 'top', 'bottom', 'shoes', 'extras', 'neck', 'back'],
+    looks: [
+      'body',
+      'face',
+      'hair',
+      'hat',
+      'top',
+      'bottom',
+      'shoes',
+      'extras',
+      'neck',
+      'back',
+      'trails',
+      'crates',
+    ],
+    ownStalls: ['stalls', 'earnings', 'bags'],
   };
   it.each(Object.entries(windows))('of the window %s are unlike in outline', (_name, ids) => {
     ids.forEach((id, i) => {

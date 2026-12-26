@@ -72,7 +72,11 @@
   margin-right: 8px;
   overflow: visible;
 }
-#looks .thing-cell > .foot {
+#looks .grid.odds {
+  --cell-high: calc(var(--px) * 52);
+}
+/* But for crates, where it says how likely each is. */
+#looks .grid:not(.odds) .thing-cell > .foot {
   display: none;
 }
 /* Names of groups, and words where there is nothing to show, go across. */

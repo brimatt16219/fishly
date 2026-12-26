@@ -194,11 +194,13 @@ describe('two servers', () => {
     const id = await player(key);
     const all = await Promise.allSettled(
       Array.from({ length: 4 }, () =>
-        new Client(game.endpoint).joinOrCreate(ROOM_NAME, { look: LOOKS.starting, devKey: key }),
+        new Client(game.endpoint)
+          .joinOrCreate(ROOM_NAME, { look: LOOKS.starting, devKey: key })
+          // Heard from at once: it may be told to go before the others have settled.
+          .then((room) => pages.push(new Page(key, room))),
       ),
     );
-    const got = all.flatMap((one) => (one.status === 'fulfilled' ? [one.value] : []));
-    for (const room of got) pages.push(new Page(key, room));
+    expect(all.some(({ status }) => status === 'fulfilled')).toBe(true);
     const seated = async () => {
       const [row] = await database.db.select().from(players).where(eq(players.id, id));
       return row?.seatKey;
@@ -210,7 +212,8 @@ describe('two servers', () => {
     );
     // And that one stays, and can write.
     const [last] = pages.filter(({ closed }) => closed === undefined);
-    await new Promise((resolve) => setTimeout(resolve, 1500));
+    // Longer than a page waits before it takes the seat all the same.
+    await new Promise((resolve) => setTimeout(resolve, 6000));
     expect(last?.closed).toBeUndefined();
     expect(await seated()).toBeTruthy();
   }, 60_000);

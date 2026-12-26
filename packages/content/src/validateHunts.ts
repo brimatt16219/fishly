@@ -156,6 +156,15 @@ function checkWay({ way, stays, begins, thing, form }: Hunt, entry: Entry, free:
     if (thing.warns + thing.rolls > thing.every / 2) entry.fail('it does little but roll.');
     entry.whole('thing.eachMore', thing.eachMore, 3, 10);
   }
+  if (thing.kind === 'leads') {
+    entry.whole('thing.eachMore', thing.eachMore, 3, 10);
+    entry.range('thing.minds', thing.minds, 2, 10);
+    entry.range('thing.swings', thing.swings, 0.002, 0.03);
+    const marks = [0, ...thing.turns, 1];
+    if (marks.some((mark, i) => i > 0 && mark - (marks[i - 1] ?? 0) < 0.1)) {
+      entry.fail('it is to be turned again before anybody could be on its other side.');
+    }
+  }
   if (thing.kind === 'windows') {
     for (const side of [1, -1]) {
       const count = thing.windows.filter(([across]) => Math.sign(across) === side).length;

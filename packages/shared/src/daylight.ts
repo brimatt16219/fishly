@@ -84,6 +84,8 @@ interface Leg {
   marks: readonly number[];
   long: number;
   seconds: number;
+  /** Metres a second. */
+  speed: number;
 }
 
 /** Seconds a beast takes to turn round before it goes, and again where it comes to stand. */
@@ -164,7 +166,8 @@ function legOf(rules: DaylightRules, beast: Beast, from: string, to: string): Le
     marks.push((marks[i] ?? 0) + Math.hypot(x - px, z - pz));
   });
   const long = marks.at(-1) ?? 0;
-  const leg = { points, marks, long, seconds: long / kind.speed + 2 * TURNS };
+  const speed = rules.stands[to]?.pace ?? kind.speed;
+  const leg = { points, marks, long, speed, seconds: long / speed + 2 * TURNS };
   known.set(key, leg);
   return leg;
 }
@@ -212,6 +215,28 @@ export function beastRound(rules: DaylightRules, beast: Beast, hour: number): Be
   return { stand: RING, from: RING, of: 0, leaves: 0 };
 }
 
+const walkers = new WeakMap<DaylightRules, Beast>();
+/** The oldest as it goes on the night of the walk (`DaylightRules.walk`); every other beast as it is. */
+export function onTheWalk(rules: DaylightRules, beast: Beast): Beast {
+  if (beast.id !== rules.oldest) return beast;
+  const known = walkers.get(rules) ?? { ...beast, round: rules.walk.round };
+  walkers.set(rules, known);
+  return known;
+}
+
+/** Where the oldest has trodden on its walk by an hour, a spot for each few metres of it, the last first. */
+export function walkTrail(rules: DaylightRules, beast: Beast, hour: number): Corner[] {
+  const walker = onTheWalk(rules, beast);
+  const at = beastRound(rules, walker, hour);
+  if (at.stand !== rules.walk.stand) return [];
+  const leg = legOf(rules, walker, at.from, at.stand);
+  const gone = at.walked === undefined ? leg.long : (at.walked - TURNS) * leg.speed;
+  const spots: Corner[] = [];
+  for (let back = Math.min(leg.long, gone); back >= 0; back -= rules.walk.treads)
+    spots.push(along(leg, back));
+  return spots;
+}
+
 /** The place a beast stands at after the one it is at, or is going to. */
 export function nextStand({ round }: Beast, stand: string, hour: number): string {
   const at = round.findIndex(
@@ -238,6 +263,8 @@ export interface BeastPose extends Place {
   stands: number;
 }
 
+/** Metres before a place in the sea in which a beast wades out to it. */
+const SHORE = 11;
 export function poseAt(rules: DaylightRules, beast: Beast, hour: number): BeastPose {
   const at = beastRound(rules, beast, hour);
   const to = standOf(rules, beast, at.stand);
@@ -245,7 +272,7 @@ export function poseAt(rules: DaylightRules, beast: Beast, hour: number): BeastP
   const kind = kindOf(rules, beast);
   const leg = legOf(rules, beast, at.from, at.stand);
   const from = standOf(rules, beast, at.from);
-  const metres = Math.max(0, Math.min(leg.long, (at.walked - TURNS) * kind.speed));
+  const metres = Math.max(0, Math.min(leg.long, (at.walked - TURNS) * leg.speed));
   const [x, z] = along(leg, metres);
   const [bx, bz] = along(leg, metres - STRIDE);
   const [ax, az] = along(leg, metres + STRIDE);
@@ -258,7 +285,15 @@ export function poseAt(rules: DaylightRules, beast: Beast, hour: number): BeastP
         ? turnBetween(to.facing, ahead, smooth(last))
         : ahead;
   const aloft = kind.flies ? smooth(Math.min(metres, leg.long - metres) / CLIMBS) : 0;
-  const share = leg.long > 0 ? metres / leg.long : 1;
+  // Down into the sea and up out of it only at the shore.
+  const [down, up] = [to.y < rules.ground, from.y < rules.ground];
+  const share = down
+    ? 1 - Math.min(1, (leg.long - metres) / SHORE)
+    : up
+      ? Math.min(1, metres / SHORE)
+      : leg.long > 0
+        ? metres / leg.long
+        : 1;
   return {
     x,
     z,
@@ -273,8 +308,11 @@ export function poseAt(rules: DaylightRules, beast: Beast, hour: number): BeastP
 
 // ---------------------------------------------------------------- being lifted
 
-export const BEAST_MOODS = ['bows', 'waits', 'lifts', 'lowers', 'keeps'] as const;
-/** What a beast does that somebody has made stop. `keeps`: it came here early, and waits for its hour. */
+export const BEAST_MOODS = ['bows', 'waits', 'lifts', 'lowers', 'keeps', 'shies'] as const;
+/**
+ * What a beast does that somebody has made stop. `keeps`: it came here early, and waits
+ * for its hour. `shies`: somebody ran at it, and it has turned its head away.
+ */
 export type BeastMood = (typeof BEAST_MOODS)[number];
 
 /** A beast that is not by the clock. While it has a mood its own hour stands still. */
@@ -311,6 +349,13 @@ export function bowed({ lift }: DaylightRules, mood: BeastMood | undefined, past
     default:
       return 0;
   }
+}
+
+/** How far its head is turned away from somebody who ran at it, from 0 to 1. */
+export function shied({ lift }: DaylightRules, run: BeastRun | undefined, now: number): number {
+  if (run?.mood !== 'shies') return 0;
+  const past = now - run.since;
+  return Math.min(smooth(past / 0.8), smooth((lift.shies.seconds - past) / 1.4));
 }
 
 /** A spot of a beast out in the sea: metres ahead of the middle of its body. */
@@ -373,6 +418,12 @@ export function perchAt(
   const [x, z] = before(pose, rest.ahead * scale);
   const up = pose.y + rest.up * scale;
   const low = bowed(rules, run?.mood, now - (run?.since ?? now));
+  const away = byItsHead(kind) ? shied(rules, run, now) * scale : 0;
+  if (away > 0) {
+    const [ax, az] = before(pose, rest.ahead * scale - away * 1.5);
+    const [cos, sin] = [Math.cos(pose.facing), Math.sin(pose.facing)];
+    return { x: ax + cos * away * 3, z: az - sin * away * 3, y: up + away, facing: pose.facing };
+  }
   if (low === 0) return { x, z, y: up, facing: pose.facing };
   const [bx, bz] = bowSpot(rules, beast, own);
   return {
@@ -381,6 +432,22 @@ export function perchAt(
     y: mix(up, pose.y + kind.bows.up * (byItsHead(kind) ? 1 : scale), low),
     facing: pose.facing,
   };
+}
+
+/** How far a spot is from a beast by the clock, from its middle to its head. */
+export function farFrom(
+  rules: DaylightRules,
+  beast: Beast,
+  hour: number,
+  spot: { x: number; z: number },
+): number {
+  const { x, z } = poseAt(rules, beast, hour);
+  const head = perchAt(rules, beast, undefined, hour, 0);
+  const [dx, dz] = [head.x - x, head.z - z];
+  const long = dx * dx + dz * dz;
+  const share = long > 0 ? ((spot.x - x) * dx + (spot.z - z) * dz) / long : 0;
+  const by = Math.min(1, Math.max(0, share));
+  return Math.hypot(spot.x - x - dx * by, spot.z - z - dz * by);
 }
 
 /** Where one gets on it at its own hour: beside the place it stands at, or before it on its way. */
@@ -458,9 +525,11 @@ export type DaylightProblem = 'away' | 'busy' | 'full' | 'moving' | 'trading' | 
 
 export type DaylightMessage =
   /** All that is not as the clock has it. */
-  | { type: 'now'; full: boolean; beasts: readonly BeastNow[] }
+  | { type: 'now'; full: boolean; beasts: readonly BeastNow[]; walk?: true }
   /** How many evenings a player has stood in the ring, and whether that was one of them. */
   | { type: 'evenings'; count: number; stood?: true }
+  /** The oldest stands in the surf, and this player was too far behind to have gone with it. */
+  | { type: 'lagged' }
   | { type: 'refused'; problem: DaylightProblem };
 
 export type DaylightRequest =

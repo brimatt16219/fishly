@@ -71,7 +71,7 @@ function keepsTo(
 
 describe('the trials at the reel', () => {
   it('are there for every large town, and an exam for every main rod', () => {
-    expect(TRIALS).toHaveLength(10 + 14);
+    expect(TRIALS).toHaveLength(10 + 15);
   });
 
   it.each(TRIALS)('%s can be passed by whoever keeps to the rule', (_, task) => {

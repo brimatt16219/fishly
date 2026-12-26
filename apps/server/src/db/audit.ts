@@ -20,10 +20,12 @@ export const IMPOSSIBLE: Readonly<Record<string, SQL>> = {
   // Whoever was given a thing last has it, or it is gone. Anybody else has a copy, or a stolen one.
   'a traded thing with the wrong owner': sql`
     select i.id from (
-      select distinct on (item) item, case when item::text in (
+      select distinct on (item) item, owner from (
+        select item, t.made_at as at, case when item::text in (
           select jsonb_array_elements(t.gave_a -> 'fish') ->> 'id') then t.b_id else t.a_id end as owner
-      from trades t, unnest(t.item_ids) as item
-      order by item, t.made_at desc) last
+        from trades t, unnest(t.item_ids) as item
+        union all select item_id, sold_at, buyer_id from stall_sales where item_id is not null) moves
+      order by item, at desc) last
     join items i on i.id = last.item
     where i.player_id <> last.owner`,
   'parts that no fish and no line of the log explain': sql`
@@ -44,6 +46,9 @@ export const IMPOSSIBLE: Readonly<Record<string, SQL>> = {
   'a fish in the hall of a guild its owner is not in': sql`
     select i.id from items i where i.guild_id is not null and not exists (
       select 1 from guild_members m where m.guild_id = i.guild_id and m.player_id = i.player_id)`,
+  // On a stall it is in nobody's bag. In both, it was copied.
+  'a fish on a stall that somebody has as well': sql`
+    select g.item_id as id from stall_goods g join items i on i.id = g.item_id`,
 };
 
 /** Looks for all of them. Gives how many of each there are, and the first few ids. */

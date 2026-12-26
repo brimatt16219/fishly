@@ -10,6 +10,7 @@ import {
   deckOf,
   EVENINGS_RECORD,
   eveningsOf,
+  farFrom,
   inHollow,
   isGreenNight,
   isNear,
@@ -19,6 +20,7 @@ import {
   ledgeAfter,
   newQuest,
   nextStand,
+  onTheWalk,
   ownHour,
   type Pose,
   perchAt,
@@ -89,6 +91,12 @@ export interface DaylightEvents {
   still(seat: Seat): number;
   /** Somebody has stood in the ring this evening: kept, and what it earns given. */
   stood(seat: Seat, record: QuestRecord): void;
+  /** The ring was full this evening, whoever stood in it. */
+  filled(): void;
+  /** Whether somebody carries some of the light for the oldest, and wants to go with it. */
+  wantsWalk(seat: Seat): boolean;
+  /** Somebody went beside it all the way. */
+  walkedOut(seat: Seat): void;
 }
 
 /**
@@ -111,6 +119,12 @@ export class Daylight {
   private readonly rests = new Map<number, number>();
   private readonly evenings = new Map<string, number>();
   private readonly standing = new Map<string, number>();
+  /** Tonight the oldest goes out into the surf, and seconds that each player has gone beside it. */
+  private walking = false;
+  private readonly beside = new Map<string, number>();
+  private gone = 0;
+  /** Where each player stood a moment ago, for who runs. */
+  private readonly before = new Map<string, { x: number; z: number; at: number; fast: number }>();
   private breathing = false;
   private full = false;
   private last: number | undefined;
@@ -187,6 +201,8 @@ export class Daylight {
   left(seat: Seat): void {
     this.evenings.delete(seat.id);
     this.standing.delete(seat.id);
+    this.beside.delete(seat.id);
+    this.before.delete(seat.id);
   }
 
   receive(seat: Seat, raw: unknown): void {
@@ -202,7 +218,7 @@ export class Daylight {
   }
 
   private up(seat: Seat, index: number): DaylightProblem | undefined {
-    const beast = this.rules.beasts[index];
+    const beast = this.rules.beasts[index] && this.beast(index);
     const back = this.backs[index];
     const run = this.runs.get(index);
     if (!beast || !back) return 'unknown';
@@ -219,8 +235,8 @@ export class Daylight {
 
   private down(seat: Seat): DaylightProblem | undefined {
     const index = this.rules.beasts.findIndex(({ id }) => id === seat.aboard?.ownerId);
-    const beast = this.rules.beasts[index];
-    if (!beast) return 'away';
+    if (index < 0) return 'away';
+    const beast = this.beast(index);
     const run = this.runs.get(index);
     // It still has its head on the ground: one only steps off.
     if (run?.mood === 'waits') {
@@ -245,7 +261,8 @@ export class Daylight {
   // ------------------------------------------------------------ as time passes
 
   tick(): void {
-    let changed = false;
+    this.pace();
+    let changed = this.walk();
     for (const index of this.backs.keys()) changed = this.step(index) || changed;
     changed = this.breathe() || changed;
     if (changed) this.tellAll();
@@ -277,6 +294,10 @@ export class Daylight {
         this.setDown(beast, run.hour, riders);
         this.rests.set(index, now + RESTS);
         return this.turnTo(index, run, 'lifts');
+      case 'shies':
+        if (past < lift.shies.seconds) return false;
+        this.goOn(index, run, false);
+        return true;
       default:
         return (
           this.caughtUp(index, hour) ||
@@ -316,14 +337,39 @@ export class Daylight {
     const run = this.runs.get(index);
     if (this.events.now() < (this.rests.get(index) ?? 0)) return false;
     if (!wouldBow(this.rules, beast, run, hour)) return false;
+    // It has other things to think of tonight.
+    if (this.walking && beast.id === this.rules.oldest) return false;
     const own = ownHour(run, hour);
     for (const seat of this.room.seats()) {
       if (seat.aboard || seat.inside || seat.host.busy) continue;
       if (!isNear(this.rules, beast, own, seat.placed)) continue;
+      if (this.runsAt(seat, bowSpot(this.rules, beast, own)))
+        return this.turnTo(index, { lag: run?.lag ?? 0, hour: own, since: 0 }, 'shies');
       if (this.events.still(seat) < this.rules.lift.still) continue;
       return this.turnTo(index, { lag: run?.lag ?? 0, hour: own, since: 0 }, 'bows');
     }
     return false;
+  }
+
+  /** How fast everybody goes, from where they stood a moment ago. */
+  private pace(): void {
+    const now = this.events.now();
+    for (const { id, placed } of this.room.seats()) {
+      const was = this.before.get(id);
+      if (was && now - was.at < 0.25) continue;
+      const far = was ? Math.hypot(placed.x - was.x, placed.z - was.z) : 0;
+      const fast = was ? far / (now - was.at) : 0;
+      // Somebody who was put somewhere has not run there.
+      this.before.set(id, { x: placed.x, z: placed.z, at: now, fast: far > 6 ? 0 : fast });
+    }
+  }
+
+  /** Whether somebody comes at the head of a beast at a run. */
+  private runsAt({ id, placed }: Seat, [x, z]: readonly [number, number]): boolean {
+    const { near, runs } = this.rules.lift.shies;
+    return (
+      (this.before.get(id)?.fast ?? 0) > runs && Math.hypot(placed.x - x, placed.z - z) <= near
+    );
   }
 
   /** It has done what it stopped for: on by its own hour, and one that flies up to its ledge at once. */
@@ -386,6 +432,63 @@ export class Daylight {
     });
   }
 
+  // ------------------------------------------------------------ the walk
+
+  /**
+   * The oldest looks out to sea in the ring. If somebody stands by it with some of the light
+   * once the breathing is over, it goes out farther that night than it ever has. Says
+   * whether the pages have to hear.
+   */
+  private walk(): boolean {
+    const { rules, walking } = this;
+    const { walk, hours, oldest } = rules;
+    const hour = this.events.hour();
+    const index = rules.beasts.findIndex(({ id }) => id === oldest);
+    const beast = this.beast(index);
+    if (!walking) {
+      const [first] = walk.round;
+      if (hour < hours.rises || hour >= (first?.until ?? 0) || this.runs.has(index)) return false;
+      if (![...this.room.seats()].some((seat) => this.goesWith(seat, beast, hour))) return false;
+      this.walking = true;
+      this.gone = 0;
+      this.beside.clear();
+      return true;
+    }
+    const at = beastRound(rules, beast, hour);
+    if (at.stand !== walk.stand) {
+      // Back on its usual round, or a clock that was put on.
+      if (at.stand === 'ring' && hour >= hours.rises) return false;
+      if (at.walked !== undefined || (hour < walk.over && hour >= hours.dawn)) return false;
+      this.walking = false;
+      return true;
+    }
+    const now = this.events.now();
+    const passed = Math.min(1, Math.max(0, now - (this.last ?? now)));
+    if (at.walked !== undefined) {
+      this.gone += passed;
+      for (const seat of this.room.seats())
+        if (this.goesWith(seat, beast, hour))
+          this.beside.set(seat.id, (this.beside.get(seat.id) ?? 0) + passed);
+      return false;
+    }
+    if (this.gone === 0) return false;
+    const enough = this.gone * walk.share;
+    this.gone = 0;
+    for (const [id, went] of this.beside) {
+      const seat = this.room.seat(id);
+      if (!seat || !this.events.wantsWalk(seat)) continue;
+      if (went >= enough) this.events.walkedOut(seat);
+      else this.send(seat, { type: 'lagged' });
+    }
+    this.beside.clear();
+    return false;
+  }
+
+  private goesWith(seat: Seat, beast: Beast, hour: number): boolean {
+    if (seat.aboard || seat.inside || !this.events.wantsWalk(seat)) return false;
+    return farFrom(this.rules, beast, hour, seat.placed) <= this.rules.walk.near;
+  }
+
   // ------------------------------------------------------------ the ring
 
   /** The breathing of the evening, and what comes of it. Says whether the pages have to hear. */
@@ -409,6 +512,7 @@ export class Daylight {
       const there = [...this.standing].filter(([, stood]) => stood >= hollow.stands);
       this.standing.clear();
       this.full = there.length > 0;
+      if (this.full) this.events.filled();
       for (const [id] of there) this.stoodThere(id);
       return this.full;
     }
@@ -433,7 +537,7 @@ export class Daylight {
     const beasts = [...this.runs].map(([beast, { since, ...run }]): BeastNow => {
       return { beast, ...run, ago: Math.round((now - since) * 100) / 100 };
     });
-    return { type: 'now', full: this.full, beasts };
+    return { type: 'now', full: this.full, beasts, ...(this.walking && { walk: true }) };
   }
 
   private tellAll(): void {
@@ -448,7 +552,7 @@ export class Daylight {
   private beast(index: number): Beast {
     const beast = this.rules.beasts[index];
     if (!beast) throw new Error(`there is no beast ${index}`);
-    return beast;
+    return this.walking ? onTheWalk(this.rules, beast) : beast;
   }
 
   private riders({ id }: Beast): Seat[] {
