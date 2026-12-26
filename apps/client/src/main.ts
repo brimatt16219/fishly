@@ -1898,6 +1898,7 @@ async function start(): Promise<void> {
         },
         ownId: () => link.id,
         prepare: (thing) => pipeline.prepare(thing),
+        wantsBait: () => questLog.isAt('cloud'),
       })
     : undefined;
   const danglesSea = world ? new DanglesSea(DANGLES, models, (x, z) => ripple(x, z)) : undefined;

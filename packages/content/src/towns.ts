@@ -1,6 +1,7 @@
 import { emberjaw } from './caldera.ts';
 import { POST_SPOTS } from './maps/postThings.ts';
 import { onSpire } from './places/choir/at.ts';
+import { onDangles } from './places/dangles/at.ts';
 import { onReach } from './places/frostspireReach/at.ts';
 import { onSoundings } from './places/godsdeep/at.ts';
 import { inSea, QUAY } from './places/lashings/at.ts';
@@ -44,6 +45,8 @@ const LIES: Readonly<Record<TownId, Lies>> = {
   // On the deck of Soundings, on the way in from the boats.
   godsdeep: { at: onSoundings },
   'old-daylight': { at: onDaylight },
+  // On the float round the bobber, where the post comes.
+  'the-dangles': { at: onDangles },
 };
 
 const REACH = { mailbox: 1.9, board: 2.2 } as const;
@@ -124,5 +127,11 @@ export const TOWNS: readonly Town[] = [
     area: 'old-daylight',
     says: 'For the survey. Nearly done.',
     hour: { coins: 12_500, xp: 18_000 },
+  }),
+  town({
+    id: 'the-dangles',
+    area: 'the-dangles',
+    says: 'What we need from below. Ring first.',
+    hour: { coins: 17_000, xp: 22_000 },
   }),
 ];

@@ -214,6 +214,20 @@ export const HUNT_SECRETS: Readonly<Record<string, HuntSecret>> = {
       lands: 9,
     },
   },
+  'small-tug': {
+    baseXp: 390,
+    works: 3,
+    pull: {
+      tempo: 0.62,
+      behaviours: ['drifter', 'sulker'],
+      attacks: ['gust', 'hands'],
+      gap: { least: 2.8, most: 4.2 },
+      seconds: 130,
+      alone: 0.8,
+      eachMore: 0.8,
+      lands: 9,
+    },
+  },
   'walking-light': {
     bites: { least: 500, most: 1100 },
     baseXp: 490,

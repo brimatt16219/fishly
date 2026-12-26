@@ -2416,6 +2416,7 @@ function checkQuests(content: Content, problems: string[]): void {
         entry.whole('the count of evenings', task.count, 1, content.daylight.evenings.title);
         break;
       case 'walk':
+      case 'cloud':
         break;
       case 'pour':
         entry.whole('the jugs of a pour', task.water, 2, content.pour.whole);

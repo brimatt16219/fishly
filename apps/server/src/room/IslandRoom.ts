@@ -883,6 +883,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     draw: () => Math.random(),
     roomOf: (seat) => this.insides.roomOf(seat),
     putAshore: (seat, spot, why, facing) => this.putAshore(seat, spot, why, facing),
+    seed: newSeed,
+    wants: (seat) => seat.quests.isAt('cloud'),
+    letDown: (seat) => this.quest(seat, { type: 'letDown' }),
   });
   /** The copper forks round the Isles, and the great jar that lights Lee Harbour. */
   private readonly jar = new Jar(this.around, {

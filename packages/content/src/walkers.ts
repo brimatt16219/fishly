@@ -1,5 +1,6 @@
 import { CHOIR_FOLLOWERS, CHOIR_WALKERS } from './choirWalkers.ts';
 import { CORAL_FOLLOWERS, CORAL_WALKERS } from './coralWalkers.ts';
+import { DANGLES_WALKERS } from './danglesTown.ts';
 import { FEN_FOLLOWERS, FEN_WALKERS } from './fenWalkers.ts';
 import { FROST_WALKERS } from './frostWalkers.ts';
 import { GODSDEEP_WALKERS } from './godsdeepWalkers.ts';
@@ -7,6 +8,7 @@ import { JAW_FOLLOWERS, JAW_WALKERS } from './jawWalkers.ts';
 import { LOOKS } from './looks.ts';
 import { DECK, LAWN } from './maps/rows.ts';
 import { BELOW_AT } from './places/choir/at.ts';
+import { ABOVE_AT } from './places/dangles/at.ts';
 import type { TownId } from './postTypes.ts';
 import { STORM_FOLLOWERS, STORM_WALKERS } from './stormWalkers.ts';
 import type { Follower, Walker, WalkerLeg, WalkerSpot } from './townTypes.ts';
@@ -416,6 +418,7 @@ export const WALKERS: readonly Walker[] = [
   ...STORM_WALKERS,
   ...CHOIR_WALKERS,
   ...GODSDEEP_WALKERS,
+  ...DANGLES_WALKERS,
 ];
 
 export const FOLLOWERS: readonly Follower[] = [
@@ -455,4 +458,5 @@ export const WALKED_ROUND: Readonly<
   Partial<Record<TownId, { x: number; z: number; radius: number }>>
 > = {
   'sunken-choir': { ...BELOW_AT, radius: 170 },
+  'the-dangles': { ...ABOVE_AT, radius: 40 },
 };

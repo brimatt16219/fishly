@@ -1,4 +1,5 @@
 import { ITHMERE } from './bosses.ts';
+import { SMALL_TUG } from './danglesHunt.ts';
 import { ONE_OUTSIDE } from './daylightHunt.ts';
 import { FAR_HUNTS } from './farHunts.ts';
 import type { Hunt, HuntRules } from './huntTypes.ts';
@@ -210,5 +211,6 @@ export const HUNTS: HuntRules = {
     ...NEAR_HUNTS,
     ...LOUD_HUNTS,
     ONE_OUTSIDE,
+    SMALL_TUG,
   ],
 };

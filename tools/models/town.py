@@ -250,7 +250,34 @@ def pegged_bed(m):
     lamp(m, -0.46, 2.0, -0.6, "iron", "lampPaper")
 
 
-BEDS = (riser_bed, dry_bed, molar_bed, lace_bed, hammock_bed, bucket_bed, screwed_bed, pegged_bed)
+def knotted_bed(m):
+    # A hammock like any other, with two straps over it, three knots in each, and a net under it.
+    for z, high, lean in ((-1.16, 2.1, 6), (1.16, 1.5, -6)):
+        m.cylinder(0.1, high, 6, top=0.08).tilt(x=lean).at(0, 0, z).paint("paintWhite")
+        m.box(0.16, 0.2, 0.16).at(0, high * 0.6, z * (1 - lean * 0.006)).paint("parasolRed")
+        m.box(0.6, 0.1, 0.3).at(0, 0, z).paint("clothNavy")
+    rings = []
+    for i in range(7):
+        t = i / 6
+        z = -1.0 + 2.0 * t
+        half = 0.1 + 0.42 * math.sin(math.pi * t)
+        y = 1.32 - 0.56 * (1 - (2 * t - 1) ** 2)
+        rings.append([(-half, y + half * 0.5, z), (0, y, z), (half, y + half * 0.5, z), (0, y - 0.07, z)])
+    m.loft(rings).paint("wallBlue")
+    m.box(0.5, 0.13, 0.34).tilt(x=-20).at(0, 1.02, -0.52).paint("paintWhite")
+    m.box(0.72, 0.1, 0.86).at(0, 0.9, 0.22).paint("cloudWhite")
+    for z in (-0.02, 0.44):
+        m.box(0.96, 0.05, 0.09).at(0, 1.01, z).paint("rope")
+        for x in (-0.3, 0.0, 0.3):
+            m.ball(0.07).at(x, 1.07, z).paint("rope")
+    for x in (-0.5, 0.0, 0.5):
+        m.box(0.03, 0.03, 1.9).at(x, 0.2, 0).paint("rope")
+    for z in (-0.7, 0.0, 0.7):
+        m.box(1.1, 0.03, 0.03).at(0, 0.2, z).paint("rope")
+    lamp(m, -0.3, 1.98, -0.96, "brass")
+
+
+BEDS = (riser_bed, dry_bed, molar_bed, lace_bed, hammock_bed, bucket_bed, screwed_bed, pegged_bed, knotted_bed)
 
 
 @model("inn-bed", GROUP, variants=len(BEDS))

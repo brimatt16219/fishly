@@ -4,11 +4,11 @@ import type { Content } from './types.ts';
 /** The Dangles: every isle can be walked to while nobody has tugged, and every pond has its water. */
 export function checkDangles({ dangles, areas, sea, insides }: Content, problems: string[]): void {
   const list = new Entry('The Dangles', problems);
-  const { isles, bridges, falls, ride, warns, met } = dangles;
+  const { isles, bridges, falls, ride, warns, met, through } = dangles;
   if (!sea.places.some(({ id }) => id === dangles.place)) list.fail('there is no such place.');
   const waters = areas.find(({ id }) => id === dangles.area)?.habitats.map(({ id }) => id) ?? [];
   const ponds = isles.flatMap(({ pond }) => (pond ? [pond.habitat] : []));
-  list.choices('waters', [met.habitat, ...ponds], waters);
+  list.choices('waters', [met.habitat, through.habitat, ...ponds], waters);
   const home = insides.find(({ rooms }) => rooms.some(({ id }) => id === dangles.room));
   if (!home?.doors.some(({ id }) => id === ride.door)) list.fail('nothing goes up to it.');
   const ways = home?.rooms.find(({ id }) => id === dangles.room)?.ways?.map(({ id }) => id) ?? [];
@@ -35,6 +35,7 @@ export function checkDangles({ dangles, areas, sea, insides }: Content, problems
     if (!isle(from)?.post || !isle(to)?.pond) list.fail(`no water falls from ${from} to ${to}.`);
   }
   list.range('met.share', met.share, 0.1, 0.9);
+  list.range('through.share', through.share, 0.1, 0.6);
   list.range('window', dangles.window, 0.15, dangles.swings / 4);
   list.whole('tugs', dangles.tugs, 2, 10);
   list.range('forgets', dangles.forgets, dangles.swings * 2, 60);

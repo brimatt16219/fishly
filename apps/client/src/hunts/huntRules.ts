@@ -100,6 +100,11 @@ export function hasRuleWork(at: AtHand): boolean {
         (taken[0] ?? 0) < Math.max(1, count) &&
         sinceWork > 1
       );
+    case 'nibbles':
+      // Once at each line for a twitch, and once more as it bites.
+      if (away > thing.near) return false;
+      if (mood === 'hauls') return since < thing.bite && sinceWork > since + thing.bite;
+      return (mood === 'nibbles' || mood === 'bites') && sinceWork > since;
     case 'lure': {
       if (away > thing.near) return false;
       if (mood === 'gapes') return sinceWork > thing.stays.again;
@@ -189,6 +194,9 @@ function leadsWords(at: AtHand, isLight: boolean, canWork: boolean): string {
     : `Now the other way. ${who} to the ${side} side!`;
 }
 
+const away = ({ hunt: { thing }, away: metres }: AtHand): boolean =>
+  thing.kind === 'nibbles' && metres > thing.near;
+
 /** The words under its name, for somebody with no line on it. */
 export function ruleWords(at: AtHand, isLight: boolean, canWork: boolean): string {
   const { hunt, mood, count, taken } = at;
@@ -265,6 +273,15 @@ export function ruleWords(at: AtHand, isLight: boolean, canWork: boolean): strin
       return sidesWords(at, isLight, canWork);
     case 'leads':
       return leadsWords(at, isLight, canWork);
+    case 'nibbles':
+      if (mood === 'slips') return 'Off again, to another line...';
+      if (mood === 'bites') return 'It goes down! PULL!';
+      if (mood === 'hauls')
+        return isLight
+          ? 'It is on the line. The others have it now.'
+          : 'It is on! Throw your line!';
+      if (away(at)) return 'Go to the line that twitches.';
+      return count > 0 ? 'Only a twitch. Wait...' : 'Something is at the line. Wait...';
     case 'lure':
       if (mood === 'under') return 'It took fright. It will come up farther on.';
       if (mood === 'shuts') return 'Its mouth is shut.';
@@ -306,6 +323,8 @@ export function workedWords(
       return good ? 'They stop, and look at you.' : 'They are not listening just now.';
     case 'sides':
       return good ? 'The anchor holds.' : 'It is rolling. The anchor slid off.';
+    case 'nibbles':
+      return good ? undefined : 'Too soon! This line is for the others now.';
     case 'leads':
       return 'The boat puts out with its lamp.';
     default:

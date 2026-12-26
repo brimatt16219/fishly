@@ -53,6 +53,7 @@ export const SIGNS = [
   'wing-dust',
   'new-moon',
   'settling-up',
+  'going-up',
 ] as const satisfies readonly (string | OwnMoveId)[];
 export type SignId = (typeof SIGNS)[number];
 

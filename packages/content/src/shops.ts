@@ -1,7 +1,9 @@
 import { emberjaw } from './caldera.ts';
 import { storesAt } from './camps.ts';
 import { KEEL, STOPP } from './insides/choirInsides.ts';
+import { STANDS } from './insides/danglesInsides.ts';
 import { inRoom } from './insides/index.ts';
+import { above, seen } from './places/dangles/at.ts';
 import { onBoot, onReach } from './places/frostspireReach/at.ts';
 import { onSoundings } from './places/godsdeep/at.ts';
 import { PLUMB, WEIGH } from './places/godsdeep/index.ts';
@@ -54,6 +56,12 @@ export const SHOPS: ShopRules = {
     { area: 'lanternquay', ...onSwelter(3.8, 89), reach: 2 },
     // Faith Quillon's boards in the camp of Old Daylight.
     { area: 'lanternquay', ...onDaylight(9.8, 76.2), reach: 2 },
+    // Before Ophelia Gramm's scale on First Bite, in the Dangles.
+    {
+      area: 'lanternquay',
+      ...above(seen('first', STANDS.scale[0], STANDS.scale[1] - 1.6)),
+      reach: 1.9,
+    },
     // Before the stall of Sexton Moult in Undersold.
     { area: 'lanternquay', x: MARKET.buyer.x, z: MARKET.buyer.z, reach: MARKET.buyer.reach },
   ],
@@ -142,6 +150,15 @@ export const SHOPS: ShopRules = {
       reach: 1.9,
       name: "Cornelius's jars",
       wares: 'old-daylight',
+      bags: false,
+    },
+    // Before Florian Tugg's rack on First Bite, in the Dangles.
+    {
+      area: 'lanternquay',
+      ...above(seen('first', STANDS.rack[0], STANDS.rack[1] - 1.7)),
+      reach: 1.9,
+      name: "Florian's rack",
+      wares: 'the-dangles',
       bags: false,
     },
     // Before Ludovic Stopp's rack in the Dry Dock of the Sunken Choir.

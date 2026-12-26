@@ -41,6 +41,19 @@ export interface DangleFall {
   into: { x: number; z: number };
 }
 
+/**
+ * How something small and shy takes a bait: it twitches a few times, which is nothing, and then
+ * it goes down, which is the bite. All in seconds. The same for a cloud and for the Small Tug.
+ */
+export interface NibbleRules {
+  /** How many twitches come before the bite, and how long it is from one to the next. */
+  twitches: readonly [least: number, most: number];
+  gap: readonly [least: number, most: number];
+  /** How long a twitch is seen, and how long one may pull once it has bitten. */
+  twitch: number;
+  bite: number;
+}
+
 /** The Dangles (`dangles.ts`). All spots are the sea's own. */
 export interface DanglesRules {
   /** The place in the sea, the room in the sky and the one inside the bobber. */
@@ -59,6 +72,8 @@ export interface DanglesRules {
   falls: readonly DangleFall[];
   /** The water of a pond with a fall in it: how often a fish is one that comes only where two meet. */
   met: { habitat: string; share: number };
+  /** The same, where that fall is itself fed by one from higher still: one water through three isles. */
+  through: { habitat: string; share: number };
   /** How near the post a hand must be. */
   reach: number;
   /** Seconds of one swing of a line, and how near the end of it a tug has to come. */
@@ -82,6 +97,9 @@ export interface DanglesRules {
     /** Where those who come up stand, each a little beside the last. */
     lands: readonly { x: number; z: number }[];
   };
+  /** The line of the Loose End with nothing on it: what one hangs there a cloud may take. */
+  loose: { x: number; z: number; reach: number };
+  nibbles: NibbleRules;
   /** The bobber on the sea: its middle, and how wide it is. */
   float: { x: number; z: number; radius: number };
 }

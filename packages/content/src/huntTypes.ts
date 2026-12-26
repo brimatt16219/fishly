@@ -1,4 +1,5 @@
 import type { BossLineRules, LineAttackKind } from './bossTypes.ts';
+import type { NibbleRules } from './danglesTypes.ts';
 import type { AreaId, Behaviour, Corner, Weather } from './types.ts';
 
 /**
@@ -319,7 +320,22 @@ export type HuntThing =
       /** A boat with a lamp can be sent to that side, where it stands for one line, for so many seconds. */
       boat: number;
       near: number;
-    };
+    }
+  /**
+   * It goes from one of the corners of its way to another and plays with a line there. Twitches
+   * are nothing; whoever pulls at the bite has it on that line for a while, and longer for each
+   * who pulled as well.
+   */
+  | ({
+      kind: 'nibbles';
+      /** Seconds that it can be held: for one who pulled, for each more, and at the most. */
+      holds: number;
+      eachMore: number;
+      most: number;
+      /** Seconds until it is at another line. */
+      moves: number;
+      near: number;
+    } & NibbleRules);
 /**
  * How the guest behaves at a stop. `lid`: it shuts and lifts, and takes a hook only lifted.
  * `dozes`: asleep until somebody greets it. `mirror`: it is seen at the first spot and is at

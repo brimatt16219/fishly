@@ -220,6 +220,7 @@ export const OWN_MOVES = [
   'wing-dust',
   'new-moon',
   'settling-up',
+  'going-up',
 ] as const;
 export type OwnMoveId = (typeof OWN_MOVES)[number];
 
@@ -2528,6 +2529,8 @@ export type QuestTask =
   | { by: 'ring'; count: number; ever?: true }
   /** Go beside the oldest beast of Old Daylight all the way into the surf, in one night. */
   | { by: 'walk' }
+  /** Hang something on the loose line of the Dangles, leave the nibbles be and pull at the bite (`dangles.ts`). */
+  | { by: 'cloud' }
   /**
    * On the Stormcrown Isles (`storm.ts`), so many times: ring the bell with the seventh
    * wave, stand through one where it comes over, pick up the splinter of a strike, or

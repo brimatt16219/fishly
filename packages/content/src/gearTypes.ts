@@ -71,6 +71,8 @@ export interface GearGives {
   swaps?: number;
   /** Once in a fight, the first time the bar slips off costs nothing for so many seconds. */
   spares?: number;
+  /** With the fish so near to either end of the track, what a slip costs is multiplied by `drain`. */
+  ends?: { within: number; drain: number };
   /**
    * In one of these weathers a fish swims towards its player as the fight begins: for so
    * many seconds it keeps still on the bar, and so much of the catch is there already.
@@ -93,6 +95,8 @@ export interface GearGives {
   xp?: number;
   /** The chance that a second fish of the same water comes up with the first. */
   second?: number;
+  /** The same, after a clean catch alone. It counts with `second` towards the most of both. */
+  follows?: number;
   /** The chance that another of the very same kind comes up with it. It counts with `second` towards the most of both. */
   again?: number;
   /** After a bite that was let go by, the next fish is so many times as likely to be a Giant. */

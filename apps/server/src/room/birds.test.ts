@@ -53,6 +53,13 @@ function swim(page: Page, kind: 'fry' | 'skim' | 'great', count = 1) {
   for (let i = 0; i < 60 && id === undefined; i++) {
     const at = { x: QUAY.x + ((i * 5) % 9) - 4, z: 31 + (i % 7) };
     id = passers.call(at.x, at.z, seconds(), { kind, count, lasts: 500 });
+    // One that swims in under the quay is no good: a bird does not dive at the planks.
+    const one = passers.seen(seconds()).find((other) => other.id === id);
+    const soon = one && memberAt(CONTENT.passers, one, 0, one.age + BIRD.fall + 0.5);
+    if (soon && soon.z < 28) {
+      passers.scare(QUAY.x, QUAY.z, 60, seconds());
+      id = undefined;
+    }
   }
   const seen = passers.seen(seconds()).find((one) => one.id === id);
   if (!seen) throw new Error('There was no room for it');

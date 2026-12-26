@@ -679,6 +679,7 @@ export {
 export * from './midway.ts';
 export { keepsToLane, type Mist, mistAt, mistKnows, mistsOf, steerOut } from './mist.ts';
 export * from './moths.ts';
+export * from './nibbles.ts';
 export {
   differentGreat,
   isWatch,

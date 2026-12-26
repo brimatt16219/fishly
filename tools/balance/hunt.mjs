@@ -37,7 +37,11 @@ const TARGETS = {
 };
 
 /** The open sea is for all levels, and what comes up there far out is not. */
-const BESIDE = { 'the-quarrel': 'mistmere-fen', 'one-outside': 'stormcrown-isles' };
+const BESIDE = {
+  'the-quarrel': 'mistmere-fen',
+  'one-outside': 'stormcrown-isles',
+  'small-tug': 'sunken-choir',
+};
 
 const TICK = 0.05;
 /** What a player of the hunt's level has in hand. */
@@ -91,6 +95,11 @@ function placed(hunt, run, i, who, now) {
     const x = head.x + Math.sin(turn) * out;
     const z = head.z + Math.cos(turn) * out;
     return { x, z, ready: now >= (run.sides?.get(i)?.from ?? 0) };
+  }
+  if (hunt.thing.kind === 'nibbles') {
+    // At the end of the jetty, from where all the lines are as far. It takes a moment to turn round.
+    const [a, , c] = hunt.way.corners;
+    return { x: (a[0] + c[0]) / 2, z: (a[1] + c[1]) / 2, ready: now - run.moodAt > 0.5 };
   }
   if (['strikes', 'sides', 'leads'].includes(hunt.thing.kind)) {
     // In boats that lie still, and follow a little now and then.
