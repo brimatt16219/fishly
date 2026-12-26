@@ -13,6 +13,7 @@ import { deleteDue } from './db/leaving.ts';
 import { pruneModeration } from './db/moderation.ts';
 import { PlayerStore } from './db/PlayerStore.ts';
 import { pruneWatch } from './db/watch.ts';
+import { CAREFUL, readCountries } from './edge/country.ts';
 import { sayFault } from './edge/faults.ts';
 import { GAME_PORT, serverReport, serverVersion, startGameServer } from './gameServer.ts';
 import { readOwners } from './owner/ownerRoutes.ts';
@@ -96,6 +97,7 @@ const server = await startGameServer({
   errors,
   owners: readOwners(process.env.FISHLY_OWNERS),
   appeals: process.env.FISHLY_APPEALS_EMAIL,
+  noCratesIn: readCountries(process.env.FISHLY_NO_CRATES_IN ?? CAREFUL),
   publicAddress,
   huntClock: true,
   fishSwim: true,

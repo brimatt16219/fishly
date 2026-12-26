@@ -19,6 +19,7 @@ import {
   players,
   reports,
   serverNotes,
+  stallSales,
   trades,
 } from './schema.ts';
 
@@ -126,6 +127,8 @@ export async function deletePlayer(
     const nobody = randomUUID();
     await tx.update(trades).set({ aId: nobody }).where(eq(trades.aId, playerId));
     await tx.update(trades).set({ bId: nobody }).where(eq(trades.bId, playerId));
+    await tx.update(stallSales).set({ sellerId: nobody }).where(eq(stallSales.sellerId, playerId));
+    await tx.update(stallSales).set({ buyerId: nobody }).where(eq(stallSales.buyerId, playerId));
     await tx.update(ownerLog).set({ playerId: nobody }).where(eq(ownerLog.playerId, playerId));
 
     // A report of somebody else stays, for whoever judges it: without who sent it, and without their lines.

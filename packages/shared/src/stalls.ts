@@ -89,6 +89,8 @@ export interface StallSold {
   price: number;
   /** Of that, what is theirs. */
   got: number;
+  /** Milliseconds since 1970. */
+  at: number;
 }
 
 export type StallMessage =
@@ -98,6 +100,8 @@ export type StallMessage =
       /** Which stall stands at each table on the rafts now, by its place in `stalls`, and -1 for an empty one. */
       tables: number[];
       mine: StallGood[];
+      /** What they sold last, the newest first. */
+      lately: StallSold[];
       /** What the kinds of things have gone for lately, times what they are worth, by `kind:id`. */
       rates: Record<string, number>;
       /** Why this player can neither buy nor put anything up now. */

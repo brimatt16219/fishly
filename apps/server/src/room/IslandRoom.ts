@@ -214,6 +214,7 @@ import {
 } from '@fishly/shared';
 import type { Auth, SignInMethods } from '../auth/auth.ts';
 import { ChatLog } from '../chat/ChatLog.ts';
+import { openCrate } from '../db/crates.ts';
 import { lastWinners, statueText } from '../db/guildMonth.ts';
 import { loadJobs, type SavedJobs } from '../db/jobs.ts';
 import { leaveLetter } from '../db/letters.ts';
@@ -236,6 +237,7 @@ import type { Tallies } from '../db/tallies.ts';
 import { saveWatch, standings } from '../db/watch.ts';
 import type { Whereabouts } from '../db/whereabouts.ts';
 import { Allowance, Budget } from '../edge/Allowance.ts';
+import { shutsCrates } from '../edge/country.ts';
 import { sayFault } from '../edge/faults.ts';
 import { type Change, FishingHost, type Sight, type Water } from '../fishing/FishingHost.ts';
 import { coatOdds, rarenessOf } from '../fishing/rareness.ts';
@@ -326,6 +328,7 @@ import { RUNS_ON, Shrine, type ShrineSky } from './Shrine.ts';
 import { Slagwater } from './Slagwater.ts';
 import { Sleeper } from './Sleeper.ts';
 import { SnuffedLight } from './SnuffedLight.ts';
+import { Stalls } from './Stalls.ts';
 import { Stopclock } from './Stopclock.ts';
 import { Storm } from './Storm.ts';
 import { Tackle } from './Tackle.ts';
@@ -426,6 +429,8 @@ export const islandSettings = {
   reportError: undefined as ((error: unknown, place: string) => void) | undefined,
   /** Where players write if they think the owner was wrong. Without it they are told to ask whoever invited them. */
   appeals: undefined as string | undefined,
+  /** The countries where no crate of looks may be opened (`edge/country.ts`). */
+  noCratesIn: [] as readonly string[],
   /** Where what happens in the game is counted, if anywhere. */
   tallies: undefined as Tallies | undefined,
   /** Whether the great fish of the clock come by. The servers of the game say so; tests and tools call one when they want one. */
@@ -461,6 +466,8 @@ const sleeperOf = ({ sleeper, world }: Content): Sleeper =>
  */
 interface Joiner extends Partial<Ticket> {
   playerId?: string;
+  /** No crates of looks for them, by the law where they are. The country itself is not kept. */
+  noCrates?: boolean;
 }
 
 /**
@@ -491,7 +498,7 @@ const openPages = new Map<string, OpenPage>();
  * Something the database decides before anybody is told, such as making a rod: what
  * was believed here may have changed by the time its turn comes.
  */
-interface Deed<P extends Price> {
+export interface Deed<P extends Price> {
   /** What it costs, or why it cannot be done. Asked when its turn comes. */
   check: () => { ok: true; price: P } | { ok: false; why: string };
   run: (store: PlayerStore, who: SeatKey, price: P) => Promise<void>;
@@ -607,6 +614,8 @@ export interface Seat {
   watch: Watch;
   /** Looks and the flag they have from guilds, and the points they have earned for them over all months. */
   guildThings: Set<string>;
+  /** Crates of looks are shut to this page, by where it is. */
+  noCrates: boolean;
   guildPoints: number;
   /** What there is to tell of the fish just landed, once it is saved. Told after the reveal. */
   landing?: Promise<(() => void) | undefined>;
@@ -956,6 +965,24 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   );
   /** What the wardrobe sells: clothes kept with those of Undersold, and told of as they are. */
   private readonly wardrobe = new Wardrobe(this.around, {
+    open: (seat, crate, opened, check, done, refused) => {
+      let thing = '';
+      this.deed(seat, {
+        check: () => {
+          const why = check();
+          return why ? { ok: false, why } : { ok: true, price: { coins: crate.price } };
+        },
+        run: async (store, who) => {
+          thing = await openCrate(store.db, who, crate, opened, randomInt(0, 2 ** 32) / 2 ** 32);
+        },
+        done: () => {
+          done(thing);
+          this.market.tellWorn(seat);
+          this.sendBag(seat);
+        },
+        refused: (why) => refused(why as WardrobeProblem),
+      });
+    },
     sell: (seat, { thing, price }, check, done, refused) =>
       this.deed(seat, {
         check: () => {
@@ -981,6 +1008,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         },
         refused: (why) => refused(why as WardrobeProblem),
       }),
+  });
+  /** Players' own stalls, on Raftmarket. */
+  private readonly stalls = new Stalls(this.around, this.trades, {
+    deed: (seat, deed) => this.deed(seat, deed),
   });
   /** The boards of jobs, the favours people ask, and the mailboxes of the large towns. */
   private readonly jobs = new Jobs(this.around, newSeed);
@@ -1431,6 +1462,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       const seat = this.seats.get(client.sessionId);
       if (seat) this.wardrobe.receive(seat, message);
     });
+    this.onMessage(ROOM.stalls, (client, message: unknown) => {
+      const seat = this.seats.get(client.sessionId);
+      if (seat) this.stalls.receive(seat, message);
+    });
     this.onMessage(ROOM.market, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
       if (seat) this.market.receive(seat, message);
@@ -1523,11 +1558,14 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         // A seat that is booked and not taken still fills a room, and a full one opens another.
         if (!bookings.take(standing.player.id)) throw new ServerError(429, 'Wait a moment');
         await refuseHeld(store, standing.player.id);
-        return { playerId: standing.player.id };
+        const noCrates = shutsCrates(islandSettings.noCratesIn, context.headers);
+        return { playerId: standing.player.id, noCrates };
       }
       throw new ServerError(403, 'Finish setting up your player first');
     }
-    if (islandSettings.devTools) return {};
+    if (islandSettings.devTools) {
+      return { noCrates: shutsCrates(islandSettings.noCratesIn, context.headers) };
+    }
     throw new ServerError(401, 'Sign in first');
   }
 
@@ -1815,6 +1853,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       quests,
       findings,
       guildThings,
+      noCrates: joiner?.noCrates === true,
       guildPoints,
       bosses,
       hunts,
@@ -1850,6 +1889,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (saved && seat.guideStep !== saved.guideStep) this.saveGuide(seat);
     this.people.arrived(seat, saved?.social.privacy ?? PRIVACY);
     this.trades.arrived(seat, saved?.social.madeAt ?? Date.now());
+    this.stalls.arrived(seat);
     this.guilds.arrived(seat, saved?.social.guildId);
     this.words.arrived(seat);
     this.counts.arrived(seat);
@@ -2485,6 +2525,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.rides.left(seat);
       this.people.left(seat);
       this.trades.left(seat);
+      this.stalls.left(seat);
       this.guilds.left(seat);
       this.words.left(seat);
       this.counts.left(seat);

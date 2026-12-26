@@ -235,6 +235,11 @@ describe('a trade in the room', () => {
       ],
       rods: [{ type: 'feed', fish: mine }],
       tackle: [{ type: 'take', drawer: 0 }],
+      stalls: [
+        { type: 'put', thing: thing(mine), price: 40 },
+        { type: 'take', id: randomUUID() },
+        { type: 'buy', id: randomUUID(), price: 40 },
+      ],
       caves: [
         { type: 'pull', piece: 'bung' },
         { type: 'hang', hook: 0 },

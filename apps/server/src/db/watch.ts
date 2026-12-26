@@ -19,11 +19,14 @@ const numbersOf = (value: unknown): WatchNumbers | undefined =>
  * flag has no effect at all. Nor may they count somebody the owner has put off
  * them, whatever the switch says. `player` is the column with the player's id.
  */
-export const countsOnBoards = (player: SQL): SQL => sql`(
+export const countsOnBoards = (player: SQL): SQL =>
+  sql`(${notLimited(player)} and ${keepsBoards(player)})`;
+
+/** Only the first half of that: whether the watch lets them trade. */
+export const notLimited = (player: SQL): SQL => sql`
   (exists (select 1 from switches where name = 'limits' and off)
   or not exists (select 1 from watch w where w.player_id = ${player}
-    and w.state = 'limited' and (w.until is null or w.until > now())))
-  and ${keepsBoards(player)})`;
+    and w.state = 'limited' and (w.until is null or w.until > now())))`;
 
 const standingOf = ({ state, since, until }: Pick<Row, 'state' | 'since' | 'until'>): Standing => ({
   state: state as Standing['state'],
