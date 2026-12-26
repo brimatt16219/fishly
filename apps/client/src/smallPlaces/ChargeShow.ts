@@ -6,8 +6,6 @@ import { PALETTE } from '../models/palette';
 
 const { charge } = PLACE_TRICKS;
 const DRAWN_WITHIN = 60;
-/** From here the beads are explained, once in a visit. */
-const TOLD_WITHIN = 7;
 /** How far outside the rim they lie. */
 const OUT = 0.55;
 const NOTES = [0.7, 0.8, 0.9, 1, 1.12, 1.26, 1.41, 1.6] as const;
@@ -121,7 +119,8 @@ export class ChargeShow {
       mesh.material = !isLit ? this.dark : isFull && i === turn ? this.bright : this.lit;
       halo.visible = isLit;
     });
-    if (away > TOLD_WITHIN || this.isTold) return;
+    // Explained once in a visit, from where lightning would reach the pool through them.
+    if (away > charge.reach || this.isTold) return;
     this.isTold = true;
     this.options.say(isFull ? charge.words.full : charge.words.near, 8);
   }

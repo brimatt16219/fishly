@@ -277,7 +277,7 @@ export const AREAS: readonly Area[] = [
     baseXp: 24,
     habitats: [
       { id: 'windfall-stream', name: 'Windfall Stream' },
-      { id: 'wild-stream', name: 'The Stream Gone Wild', baseXp: 36 },
+      { id: 'wild-stream', name: 'The Stream Gone Wild', baseXp: 32 },
       { id: 'under-the-legs', name: 'Under the Legs' },
       { id: 'lamplit-pools', name: 'Lamplit Pools' },
       { id: 'arch-water', name: 'Under the Arches' },

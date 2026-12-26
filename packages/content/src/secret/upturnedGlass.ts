@@ -35,7 +35,7 @@ export const UPTURNED_GLASS_SECRETS: Readonly<Record<string, FishSecret>> = {
   'old-sinker': {
     habitats: SAND,
     share: 1,
-    prefers: { weather: ['wind', 'clear'], bait: ['glow-grub'] },
+    prefers: { weather: ['clear', 'wind'], bait: ['glow-grub'] },
     fight: { behaviours: ['diver', 'circler'], tempo: 0.55, stamina: 0.75 },
   },
   'narrow-blue': {
@@ -47,7 +47,7 @@ export const UPTURNED_GLASS_SECRETS: Readonly<Record<string, FishSecret>> = {
   'hour-tetra': {
     habitats: BLUE,
     share: 1,
-    prefers: { season: ['spring', 'autumn'], bait: ['shore-shrimp'] },
+    prefers: { season: ['spring', 'winter'], bait: ['shore-shrimp'] },
     fight: { behaviours: ['feinter'], tempo: 0.45, stamina: 0.4 },
   },
   bottleneck: {
@@ -71,13 +71,13 @@ export const WILD_STREAM_SECRETS: Readonly<Record<string, FishSecret>> = {
   hatsnatcher: {
     habitats: WILD,
     share: 2,
-    prefers: { weather: ['wind', 'clear'], bait: ['shore-shrimp'] },
+    prefers: { weather: ['clear', 'wind'], bait: ['shore-shrimp'] },
     fight: { behaviours: ['darter', 'feinter'], tempo: 0.55, stamina: 0.45 },
   },
   biteback: {
     habitats: WILD,
     share: 2,
-    prefers: { weather: ['fog', 'clear'], bait: ['peeler-crab'] },
+    prefers: { weather: ['clear', 'fog'], bait: ['peeler-crab'] },
     fight: { behaviours: ['darter', 'circler'], tempo: 0.7, stamina: 0.55 },
   },
   'the-overripe': {

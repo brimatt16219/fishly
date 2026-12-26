@@ -95,3 +95,15 @@ def works_desk(m, v):
     m.cylinder(0.26, 0.08, 8).at(0.1, 0.46, 0.92).paint("clothTeal")
     m.light(-0.72, 1.36, -0.2)
     m.stands(1.9, 0.9)
+
+
+@works("works-mat")
+def works_mat(m, v):
+    """The way up into the sun: the lowest of its steps, and the light that falls down it onto the floor."""
+    m.land([(-1.0, -1.5), (1.0, -1.5), (0.72, 0.5), (-0.72, 0.5)], 0.03, -0.04).paint("oddGold").use("glow")
+    m.box(1.7, 0.16, 0.42).at(0, 0, 0.42).paint("rockLight")
+    m.box(1.7, 0.34, 0.4).at(0, 0, 0.8).paint("rock")
+    for side in (-1, 1):
+        m.box(0.12, 0.9, 0.12).at(side * 0.94, 0, 0.5).paint("brass")
+    m.light(0, 0.8, 0)
+    m.stands(1.9, 1.0, 0, 0.3)

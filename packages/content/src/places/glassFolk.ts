@@ -51,8 +51,9 @@ export const GLASS_FOLK: readonly Townsperson[] = [
     id: 'emrys',
     name: 'Emrys Verge',
     role: 'Waits at a wheel',
-    ...at(-7.4, -10.4),
+    ...at(-6.6, -5.4),
     y: LAWN,
+    // Out of reach of the wheel, so that a hand on it never meets a word with him.
     turn: 50,
     reach: 2.3,
     greeting: 'Are you two people, by chance?',
@@ -71,6 +72,10 @@ export const GLASS_FOLK: readonly Townsperson[] = [
         when: { friend: true },
         greet: 'You ARE two people!',
         line: 'One of you left, one of you right. Do not talk. Turn. Oh, this is going to be so quick.',
+      },
+      {
+        when: { time: ['night'] },
+        line: 'I can hear it turn over in the evening. West stops, east starts. It has never once been late.',
       },
     ],
   },

@@ -70,10 +70,12 @@ describe('a night gone wild', () => {
     expect(wildWater(wild, other, 23)).toBe(other);
   });
 
-  it('brings half as much XP again, and everything that bites by day', () => {
+  it('brings more XP, but less than half as much again, and everything that bites by day', () => {
     const area = CONTENT.areas.find(({ id }) => id === wild.area);
     const there = area?.habitats.find(({ id }) => id === wild.wild);
-    expect(there?.baseXp).toBe((area?.baseXp ?? 0) * 1.5);
+    const more = (there?.baseXp ?? 0) / (area?.baseXp ?? 1);
+    expect(more).toBeGreaterThan(1.2);
+    expect(more).toBeLessThan(1.5);
     for (const secret of Object.values(CONTENT.secrets)) {
       if (!secret.habitats.includes(wild.habitat)) continue;
       expect(secret.habitats).toContain(wild.wild);

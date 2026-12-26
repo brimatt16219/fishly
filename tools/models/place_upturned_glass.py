@@ -56,15 +56,15 @@ def isle(m, v):
             j = (i + 1) % count
             m.loft([
                 [
-                    (outline[k][0], LAWN - 0.7, outline[k][1]),
+                    (outline[k][0], LAWN - 1.55, outline[k][1]),
                     (outline[k][0], LAWN + 0.09, outline[k][1]),
                     (out[k][0], LAWN + 0.05, out[k][1]),
-                    (out[k][0], LAWN - 0.7, out[k][1]),
+                    (out[k][0], LAWN - 1.55, out[k][1]),
                 ]
                 for k in (i, j)
             ]).paint(colour)
-    # The bottom of the water in the neck.
-    slab(m, grow(neck, 0.1), LAWN - 0.62, 0.1).paint("lagoonSand")
+    # The bottom of the water in the neck, a hand above the sand that the whole isle stands on.
+    slab(m, grow(neck, 0.1), LAWN - 1.05, 0.1).paint("poolTurquoise")
     # Ripples that the wind has laid, paler than what they lie on.
     for x, z, r in ((-22.6, 5.2, 1.9), (-6.6, 9.6, 1.6), (7.4, 9.2, 2), (22.4, 4.4, 1.8), (-22.2, -8.6, 1.6), (21.8, -8.8, 1.7), (3.6, -11.6, 1.3)):
         for step in range(3):

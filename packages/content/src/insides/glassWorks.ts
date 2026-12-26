@@ -44,6 +44,7 @@ const works: InsideRoom = {
     ['works-heap', -6.6, WORKS_FLOOR, 1.4, 0],
     ['works-heap', 6.7, WORKS_FLOOR, 0.6, 140],
     ['works-desk', 4.6, WORKS_FLOOR, 5, 215],
+    ['works-mat', 0, WORKS_FLOOR, 6.4, 0],
   ],
   blocking: {
     'works-wheel': 0.8,
