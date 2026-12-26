@@ -45,6 +45,12 @@ export class Hearth {
     return undefined;
   }
 
+  /** For looking at it: thawed so far, with all the wood there is room for, or none. */
+  force(thaw: number, at: number): void {
+    const open = Math.max(0, Math.min(1, thaw));
+    this.was = { fuel: open > 0 ? this.rules.most : 0, thaw: open, at };
+  }
+
   water<W extends { area: AreaId; habitat: string }>(
     water: W,
     { z }: { z: number },

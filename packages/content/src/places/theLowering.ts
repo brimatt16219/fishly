@@ -92,7 +92,7 @@ const way: Opening = {
 
 const LAMPS: readonly Row[] = [
   ['lantern-post', 1.2, DECK, 28.2],
-  ['bit-lamp-post', 3, RIM, 15.6],
+  ['bit-lamp-post', 8.6, RIM, 15.6],
   ['bit-lamp-post', -17.2, RIM, 3.6, 90],
   ['quarry-office', -10.4, RIM, 16.1, 160],
   ['bit-lamp-stern', 17.6, RIM, -17.4],

@@ -20,7 +20,7 @@ export const CRUST_FOLK: readonly Townsperson[] = [
     role: 'Baker, and landlady',
     ...at('crust-kitchen', -1.4, -1.5),
     turn: 0,
-    reach: 2.6,
+    reach: 3.8,
     greeting: 'Wipe your feet. On the way OUT.',
     lines: [
       'One loaf. I had made too much dough, and then it seemed a pity to cut it. So we moved in.',
@@ -100,7 +100,7 @@ export const CRUST_QUESTS: readonly Quest[] = [
           label: 'Knock on the crust',
           reach: 1.6,
           spots: [
-            { id: 'heel-1', ...at('crust-heel', -5, -3.2), tells: ['Tock.'] },
+            { id: 'heel-1', ...at('crust-heel', -5.1, -0.8), tells: ['Tock.'] },
             {
               id: 'heel-2',
               ...at('crust-heel', 5, 0.2),

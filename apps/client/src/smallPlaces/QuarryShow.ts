@@ -16,6 +16,7 @@ const PACK = 'islet-the-lowering';
 const DRAWN_WITHIN = SEEN_FAR + 34;
 const HEARD_WITHIN = 30;
 const PIXEL = 1 / 16;
+const CARRIED = 1.6;
 /** How fast the water that is seen follows the water there is, in metres a second. */
 const SINKS = 0.09;
 /**
@@ -61,7 +62,7 @@ export class QuarryShow {
   private readonly foam: THREE.Object3D[] = [];
   private filling: ReturnType<typeof buildPools> | undefined;
   /** How many ledges were out when it was last looked at from near by, and whether it was coming back. */
-  private seen: { out: number; fills: boolean } | undefined;
+  private seen: { out: number; fills: boolean; x: number; z: number } | undefined;
 
   constructor(private readonly options: QuarryOptions) {
     this.group.name = 'the-lowering';
@@ -178,6 +179,8 @@ export class QuarryShow {
     const now = {
       out: this.dry(hour).length,
       fills: isFilling(QUARRY, hour) && this.landed > 0,
+      x: player.x,
+      z: player.z,
     };
     const before = this.seen;
     this.seen = now;
@@ -192,5 +195,8 @@ export class QuarryShow {
       say(QUARRY.words.fills, 6);
       rest('fills', player.x, player.z);
     }
+    // Nobody walks so far in one frame: the room has set them down higher up.
+    const isMoved = Math.hypot(now.x - before.x, now.z - before.z) > CARRIED;
+    if (now.fills && before.fills && isMoved) say(QUARRY.words.carried, 5);
   }
 }

@@ -3752,6 +3752,13 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     }
   }
 
+  private tellHearth(by?: string): void {
+    const hearth = this.hearth.now(seconds());
+    for (const seat of this.seats.values()) {
+      this.tellMidway(seat, { type: 'hearth', ...hearth, ...(by !== undefined && { by }) });
+    }
+  }
+
   /** Wood from the pile, or into the stove, by whoever stands there. */
   private tendHearth(seat: Seat, type: 'wood' | 'feed'): void {
     const at = type === 'wood' ? HEARTH.pile : HEARTH.stove;
@@ -3766,11 +3773,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         this.tellMidway(seat, { type: 'refused', problem });
         return;
       }
-      const by = this.state.players.get(seat.id)?.name ?? '';
-      const hearth = this.hearth.now(seconds());
-      for (const one of this.seats.values()) {
-        this.tellMidway(one, { type: 'hearth', ...hearth, by });
-      }
+      this.tellHearth(this.state.players.get(seat.id)?.name ?? '');
     }
     this.tellMidway(seat, { type: 'wood', carries: this.hearth.carries(seat.id) });
   }
@@ -7174,6 +7177,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       comforts,
       date,
       castle,
+      quarry,
+      hearth,
       daily,
       oldFriends,
       late,
@@ -7272,6 +7277,14 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (comforts && seat) this.comforts.force(seat, { ...comforts });
     if (typeof date === 'string') this.setDate(date);
     if (typeof castle === 'number' && seat) this.festivals.force(seat, castle);
+    if (typeof quarry === 'number') {
+      this.quarry.force(quarry);
+      this.tellQuarry();
+    }
+    if (typeof hearth === 'number') {
+      this.hearth.force(hearth, seconds());
+      this.tellHearth();
+    }
     if (seat) this.daily.force(seat, { daily: daily === true, oldFriends: oldFriends === true });
     if (typeof basin === 'number' && basin >= 0 && basin <= 600 && seat) {
       this.weighhouse.fill(seat, basin);

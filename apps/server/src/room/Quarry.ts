@@ -34,6 +34,11 @@ export class Quarry {
     return true;
   }
 
+  /** For looking at it: so many since dawn. */
+  force(landed: number): void {
+    this.landed = Math.max(0, Math.min(this.rules.fingers, Math.floor(landed)));
+  }
+
   /** The ledges that can be walked on. */
   dry(hour: number): string[] {
     return dryLedges(this.rules, this.landed, hour);

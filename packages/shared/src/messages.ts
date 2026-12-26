@@ -450,6 +450,10 @@ export interface ClockChange extends TowChoice, PlaceChoice {
   oldFriends?: true;
   /** So many loads are still missing to what is built together at the festival. */
   castle?: number;
+  /** So many fish landed at the Lowering since dawn. */
+  quarry?: number;
+  /** How far the pool in the Rest of Winter has thawed, from 0 to 1, with a full stove if any. */
+  hearth?: number;
   /** Fills the player's basin at the Weighhouse for so many seconds. */
   basin?: number;
   /**
