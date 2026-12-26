@@ -651,13 +651,14 @@ def dangles_fallen_lamp(m, v):
 def counterweight_rod(m, v):
     """Navy and white, with a lead weight at either end on a brass arm: neither end minds the other."""
     shaft(m, 0.08, 0.05, ["clothNavy", "paintWhite", "clothNavy", "paintWhite", "clothNavy"], pieces=5, sides=6)
-    for z, r in ((0.02, 0.17), (1.5, 0.13)):
-        stick(m, (z, 0.0), (z, -0.26), "brass", 0.045)
-        plate(m, around(z, -0.33, r, 9), "deepInk", 0.2)
-        plate(m, around(z, -0.33, r * 0.5, 7), "bellGold", 0.24)
-    # The arm between them, that always hangs level.
-    stick(m, (0.02, -0.18), (1.5, -0.18), "brass", 0.03)
-    plate(m, [(0.7, -0.18), (0.82, -0.18), (0.76, 0.0)], "parasolRed", 0.12)
+    # The great one rides over the hand, the small one hangs far out under the line: so it evens out.
+    for z, y, r in ((0.34, 0.31, 0.18), (1.5, -0.33, 0.13)):
+        stick(m, (z, 0.0), (z, y * 0.7), "brass", 0.045)
+        plate(m, around(z, y, r, 9), "deepInk", 0.2)
+        plate(m, around(z, y, r * 0.5, 7), "bellGold", 0.24)
+    # The arm between them, and what it turns on.
+    stick(m, (0.42, 0.2), (1.44, -0.24), "brass", 0.03)
+    plate(m, [(0.78, -0.2), (1.02, -0.2), (0.9, 0.04)], "parasolRed", 0.14)
     grip(m, "clothNavy", 0.08)
     reel(m, "deepInk", "bellGold")
 
