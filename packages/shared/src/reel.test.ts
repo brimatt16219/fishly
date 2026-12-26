@@ -189,6 +189,27 @@ describe('progress', () => {
     expect(Math.abs(state.step - needed)).toBeLessThanOrEqual(1);
   });
 
+  it('falls slower near the ends with a rod that minds them less, for a hand on the reel', () => {
+    const plain = setup();
+    const minds = { ...plain, ends: { within: 0.25, drain: 0.4 } };
+    const lost = (rules: typeof minds | typeof plain, at: number, presses: boolean): number => {
+      const state = startReel(rules);
+      state.progress = 0.9;
+      state.step = rules.graceSteps;
+      state.still = presses ? 0 : 10_000;
+      for (let i = 0; i < 40; i++) {
+        // Held away from the fish, whatever the hand does.
+        state.bar = at < 0.5 ? 1 - rules.barWidth / 2 : rules.barWidth / 2;
+        stepReel(state, rules, at, presses && i % 8 < 4);
+      }
+      return 0.9 - state.progress;
+    };
+    expect(lost(minds, 0.1, true)).toBeLessThan(lost(plain, 0.1, true) * 0.8);
+    expect(lost(minds, 0.95, true)).toBeLessThan(lost(plain, 0.95, true) * 0.8);
+    expect(lost(minds, 0.6, true)).toBeCloseTo(lost(plain, 0.6, true), 12);
+    expect(lost(minds, 0.1, false)).toBeCloseTo(lost(plain, 0.1, false), 12);
+  });
+
   it('counts the fish as inside right up to the edge of the bar', () => {
     const rules = setup();
     const half = rules.barWidth / 2;

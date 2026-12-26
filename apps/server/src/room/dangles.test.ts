@@ -19,6 +19,9 @@ function world() {
   const seats = new Map<string, Seat>();
   const said: { id: string; message: DanglesMessage }[] = [];
   const pulled: string[] = [];
+  /** Whose quest asks for a bait on the loose line, and who had one taken. */
+  const wants = new Set<string>();
+  const letDown: string[] = [];
   const around = {
     seats: () => seats.values(),
     seat: (id: string) => seats.get(id),
@@ -28,6 +31,9 @@ function world() {
   const dangles = new Dangles(around, DANGLES, {
     now: () => clock.now,
     draw: () => 0.99,
+    seed: () => 7,
+    wants: (seat) => wants.has(seat.id),
+    letDown: (seat) => void letDown.push(seat.id),
     roomOf: ({ placed }) => insideAt(INSIDE_ROOMS, placed.x, placed.z)?.room.id,
     putAshore: (seat, { x, z }) => {
       seat.placed = { ...seat.placed, x, z };
@@ -54,7 +60,7 @@ function world() {
     }
     clock.now -= swings;
   };
-  return { clock, seats, said, pulled, dangles, sit, pass, bite };
+  return { clock, seats, said, pulled, wants, letDown, dangles, sit, pass, bite };
 }
 
 describe('the ride', () => {
@@ -164,5 +170,69 @@ describe('a pond', () => {
     const { dangles } = world();
     const plain = { habitat: 'harbour' };
     expect(dangles.water(plain, 0, 30)).toBe(plain);
+  });
+});
+
+describe('the loose line', () => {
+  const { loose } = DANGLES;
+  const news = ({ said }: ReturnType<typeof world>): string[] =>
+    said.flatMap(({ message }) => (message.type === 'bait' ? [message.news] : []));
+  /** Lets time pass until something was said of a bait that is not a twitch. */
+  const until = (room: ReturnType<typeof world>, what: string): void => {
+    for (let i = 0; i < 200 && !news(room).includes(what); i++) room.pass(0.25);
+  };
+
+  it('is only for somebody whose quest asks for it, and who is there', () => {
+    const room = world();
+    const { seat } = room.sit('a', loose);
+    room.dangles.receive(seat, { type: 'bait' });
+    expect(news(room)).toEqual([]);
+    room.wants.add('a');
+    const { seat: far } = room.sit('b', { x: loose.x + 5, z: loose.z });
+    room.wants.add('b');
+    room.dangles.receive(far, { type: 'bait' });
+    expect(news(room)).toEqual([]);
+    room.dangles.receive(seat, { type: 'bait' });
+    expect(news(room)).toEqual(['hung']);
+  });
+
+  it('is pulled at the bite, after at least two twitches, by one player alone', () => {
+    const room = world();
+    const { seat } = room.sit('a', loose);
+    room.wants.add('a');
+    room.dangles.receive(seat, { type: 'bait' });
+    until(room, 'bite');
+    expect(news(room).filter((one) => one === 'twitch').length).toBeGreaterThanOrEqual(2);
+    room.dangles.receive(seat, { type: 'pull' });
+    expect(news(room).at(-1)).toBe('down');
+    expect(room.letDown).toEqual(['a']);
+    // It is over: another pull brings nothing.
+    room.dangles.receive(seat, { type: 'pull' });
+    expect(room.letDown).toEqual(['a']);
+  });
+
+  it('gives nothing to whoever pulls too soon or too late, and can be tried again', () => {
+    const room = world();
+    const { seat } = room.sit('a', loose);
+    room.wants.add('a');
+    room.dangles.receive(seat, { type: 'bait' });
+    until(room, 'twitch');
+    room.dangles.receive(seat, { type: 'pull' });
+    expect(news(room).at(-1)).toBe('early');
+    room.dangles.receive(seat, { type: 'bait' });
+    until(room, 'missed');
+    expect(room.letDown).toEqual([]);
+    room.dangles.receive(seat, { type: 'bait' });
+    expect(news(room).at(-1)).toBe('hung');
+  });
+
+  it('comes in again when its player walks off', () => {
+    const room = world();
+    const { seat } = room.sit('a', loose);
+    room.wants.add('a');
+    room.dangles.receive(seat, { type: 'bait' });
+    seat.placed.x += 6;
+    room.pass(0.25);
+    expect(news(room).at(-1)).toBe('missed');
   });
 });

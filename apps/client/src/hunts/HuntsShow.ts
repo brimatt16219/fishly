@@ -44,6 +44,7 @@ import { OneOutside } from './OneOutside';
 import { Quarrel } from './Quarrel';
 import { SinkerTaker } from './SinkerTaker';
 import { Slowburn } from './Slowburn';
+import { SmallTug } from './SmallTug';
 import { Stairgoer } from './Stairgoer';
 import { StrayPoint } from './StrayPoint';
 import type { HuntView } from './view';
@@ -71,6 +72,7 @@ const BEASTS: Readonly<Record<string, new (world: BeastWorld) => Beast>> = {
   'the-quarrel': Quarrel,
   bergback: Bergback,
   'one-outside': OneOutside,
+  'small-tug': SmallTug,
 };
 /** Whether a hunt can be drawn, for the tests: every one must be. */
 export const hasBeast = (id: string): boolean => Object.hasOwn(BEASTS, id);
@@ -401,6 +403,7 @@ export class HuntsShow {
         if (hunt.thing.kind === 'quarrel') this.hooks.play('huntScold');
         if (hunt.thing.kind === 'sides') this.hooks.play('huntAnchor');
         if (hunt.thing.kind === 'leads') this.hooks.play('huntPolite');
+        if (hunt.thing.kind === 'nibbles') this.hooks.play('huntHaul');
         // The ship's own answer is heard from where it is.
         if (hunt.thing.kind === 'lure') this.hooks.play('huntBell');
       },

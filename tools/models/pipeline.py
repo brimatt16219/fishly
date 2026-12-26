@@ -161,6 +161,7 @@ MODULES = (
     "place_old_daylight_gear",
     "place_dangles",
     "place_dangles_folk",
+    "place_dangles_town",
     "place_storm",
     "place_storm_things",
     "place_storm_folk",

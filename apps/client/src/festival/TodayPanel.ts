@@ -16,6 +16,7 @@ import {
 } from '@fishly/shared';
 import { lookPartOf, MARKET_PROBLEMS } from '../market/words';
 import { levelWords } from '../ui/BagPanel';
+import { shortWeight } from '../ui/cellWords';
 import { coinCount, type Kept, type TabLook } from '../ui/GameWindow';
 import { coin } from '../ui/icons';
 import { coins, type ListPage, ListPanel, type Row } from '../ui/ListPanel';
@@ -254,7 +255,7 @@ export class TodayPanel extends ListPanel {
           tell: () => ({ buttons: [give(`your ${species}`, { kind: 'fish', id: one.id })] }),
           cell: {
             art: `fish ${one.id}`,
-            foot: kilos,
+            foot: shortWeight(one.grams),
             draw: (isBig) => this.options.fish(one, isBig),
           },
         };

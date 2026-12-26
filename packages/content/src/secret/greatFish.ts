@@ -122,6 +122,12 @@ export const GREAT_FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
     prefers: {},
     fight: { behaviours: ['drifter'], tempo: 0.5, stamina: 0.5 },
   },
+  smidgen: {
+    habitats: ['small-tug'],
+    share: 1,
+    prefers: {},
+    fight: { behaviours: ['drifter', 'sulker'], tempo: 0.62, stamina: 0.9 },
+  },
   leeling: {
     habitats: ['one-outside'],
     share: 1,

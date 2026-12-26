@@ -293,7 +293,7 @@ function layOut({
       // A second fish, or the same one again, is worth what the first is, and takes no time of its own.
       const more = 1 + gear.second + gear.again;
       // A helper comes after so many clean catches, so what it brings is counted by them.
-      const helped = gear.helper ? 1 / gear.helper.every : 0;
+      const helped = (gear.helper ? 1 / gear.helper.every : 0) + gear.follows;
       const giants = (sky.effects.giants ?? 1) * gear.giants;
       for (const season of SEASONS) {
         const now = { area: area.id, time, weather, season };

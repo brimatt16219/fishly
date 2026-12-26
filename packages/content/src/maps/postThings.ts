@@ -39,6 +39,8 @@ export const POST_SPOTS: Readonly<Record<TownId, Pair>> = {
   godsdeep: { mailbox: [-1.4, 0.75, 16, 10], board: [9.4, 0.75, 15, -15] },
   // On both sides of the way up from the landing, before the first tent.
   'old-daylight': { mailbox: [-3, 1, 76.2, 10], board: [4.2, 1, 77.4, -15] },
+  // Down on the float, on both sides of the way up from the boats.
+  'the-dangles': { mailbox: [-5.4, 1, 6.6, 20], board: [6.4, 1, 3.4, -40] },
 };
 
 /** The two things of a town as rows of its list. Each is made for it: the version is its place among the towns. */

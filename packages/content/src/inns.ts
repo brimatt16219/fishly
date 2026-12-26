@@ -1,10 +1,12 @@
 import { emberjaw } from './caldera.ts';
 import { CAMPS } from './camps.ts';
 import { CABINS } from './insides/choirInsides.ts';
+import { STANDS } from './insides/danglesInsides.ts';
 import { BUNKS } from './insides/godsdeepLater.ts';
 import { inRoom } from './insides/index.ts';
 import { SPARE_BLANKET } from './insides/spareBlanket.ts';
 import { INN_SPOTS, type OutdoorInn } from './maps/innThings.ts';
+import { above, seen } from './places/dangles/at.ts';
 import { onBoot } from './places/frostspireReach/at.ts';
 import { onSoundings } from './places/godsdeep/at.ts';
 import { inSea, QUAY } from './places/lashings/at.ts';
@@ -148,6 +150,16 @@ export const INNS: readonly Inn[] = [
       'Yours. It is by the wall that glows a little in the mornings. All of them do, but that one more.',
     has: 'Yours is made up. I shook the grey out of it. It comes in on people.',
   }),
+  {
+    id: 'the-dangles',
+    town: 'the-dangles',
+    name: 'The Knotted Nap',
+    person: 'cassius',
+    bed: { area: 'lanternquay', ...above(seen('first', ...STANDS.bed)), reach: 2.6 },
+    wakes: { ...above(seen('first', ...STANDS.wakes)), facing: 45 },
+    gives: 'That one is yours. Feet first. I shall only just ... tuck you in. That is not a knot.',
+    has: 'Yours hangs as you left it. I have looked at the ropes. Both of them. All night.',
+  },
 ];
 
 /** The inn of a town or a camp, by the id that is saved with a player. */

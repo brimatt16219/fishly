@@ -448,6 +448,33 @@ export const EXAMS: readonly Quest[] = [
     pays: [18_000, 20_000],
   }),
   exam({
+    rod: 'skyhook-rod',
+    id: 'skyhook',
+    name: 'Up to the Point',
+    giver: 'florian',
+    ask: [
+      'You feel it? It is drawn upwards, all day. Most people lean on it. One should lean with it.',
+      'I knock as they do it, up there: a tug, and a rest. You press on the tug. Not before.',
+    ],
+    first: { goal: 'Land 8 fish on it at the Dangles', count: 8, area: 'the-dangles' },
+    second: { goal: 'Land 6 fish cleanly on Skyhook', count: 6, clean: true },
+    waiting: 'Hang it up when you rest it. It does not like to lie down. It never learned.',
+    goal: 'Press as each tug comes',
+    trial: {
+      rule: { by: 'hammer', every: 2.5, window: 0.09, costs: 0.2 },
+      lands: 20,
+      path: BETWEEN_DRUMS,
+      says: [
+        'I knock, you press. If the cups jump, that was me. If the isle jumps, that was not me.',
+      ],
+      lost: 'Too soon. That is what they all say about us, up there, I expect. Once more.',
+      lines: [
+        'On the tug, every one. I have let a bit of evening into the bend, where it catches on things.',
+      ],
+    },
+    pays: [18_000, 20_000],
+  }),
+  exam({
     rod: 'night-light-rod',
     id: 'night-light',
     name: 'Without Waking Anybody',

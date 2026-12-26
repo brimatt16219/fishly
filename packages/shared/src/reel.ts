@@ -75,6 +75,8 @@ export interface ReelSetup {
   swaps?: number;
   /** With a rod that forgives the first slip: steps in which it costs nothing. */
   spares?: number;
+  /** With a rod that minds the ends less: how near to one the fish must be, and what a slip there costs, in times. */
+  ends?: { within: number; drain: number };
   /** At a trial: the one rule of it. */
   trial?: TrialStep;
   /** With a fish of the later ways to fight: what they make of the bar. */
@@ -106,6 +108,8 @@ export interface ReelHelp {
   swaps?: number;
   /** Seconds in which the first slip of a fight costs nothing. */
   spares?: number;
+  /** Near either end of the track a slip costs so many times as much. */
+  ends?: { within: number; drain: number };
 }
 export const NO_HELP: ReelHelp = { fill: 1, start: 0, drain: 1, slack: 1, strike: 0 };
 
@@ -243,6 +247,7 @@ export function reelSetup(
     ...(help.stands && { stands: Math.round(help.stands * rate) }),
     ...(help.swaps && { swaps: Math.round(help.swaps * rate) }),
     ...(help.spares && { spares: Math.round(help.spares * rate) }),
+    ...(help.ends && { ends: { ...help.ends } }),
   };
 }
 
@@ -436,7 +441,11 @@ export function stepReel(
       state.safeUntil = state.step + setup.spares;
     }
     if (state.step >= state.safeUntil) {
-      state.progress -= times ? drain * times.drain : drain;
+      const lost = times ? drain * times.drain : drain;
+      // Like all help it asks for a hand on the reel.
+      const { ends } = setup;
+      const isFarOut = ends && (place < ends.within || place > 1 - ends.within);
+      state.progress -= isFarOut && helped ? lost * ends.drain : lost;
       state.outsideSteps++;
     }
   }

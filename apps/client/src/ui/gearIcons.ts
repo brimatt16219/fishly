@@ -207,6 +207,18 @@ const PICTURES: Readonly<Record<string, readonly string[]>> = {
     '.n......n.',
     '..........',
   ],
+  cloudberry: [
+    '....g.....',
+    '..g.g.g...',
+    '...ggg....',
+    '..wowow...',
+    '.wowowow..',
+    '.owowowo..',
+    '.wowowow..',
+    '..wowow...',
+    '...ww.....',
+    '..........',
+  ],
   'amber-fly': [
     '...oooo...',
     '..oyyyyo..',

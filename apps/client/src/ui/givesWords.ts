@@ -114,6 +114,7 @@ const WORDS: Words = {
     'Each press takes it the other way than the last',
   ],
   spares: (seconds) => [`The first slip of a fight costs nothing for ${seconds} s`],
+  ends: ({ drain }) => [`Near either end of the track, a slip costs ${percent(1 - drain)} less`],
   tow: ({ weather, seconds }) => [
     `In ${listed(weather)} fish swim to you for ${seconds} s at first`,
   ],
@@ -139,6 +140,7 @@ const WORDS: Words = {
   blessed: (times) => [`Blessed ${often(times)}`],
   xp: (times) => [`XP ${times > 1 ? '+' : '-'}${percent(Math.abs(times - 1))}`],
   second: (chance) => [`${percent(chance)} of catches bring a second fish`],
+  follows: (chance) => [`${percent(chance)} of clean catches bring a second fish`],
   again: (chance) => [`${percent(chance)} of catches come up twice, the same fish again`],
   knock: (times) => [`Let a bite go by, and the next fish is a Giant ${times} times as often`],
   bait: ({ kept, stronger }) => [

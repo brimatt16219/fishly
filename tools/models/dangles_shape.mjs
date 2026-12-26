@@ -159,8 +159,11 @@ const pools = Object.fromEntries(
 // Round the end of the jetty there is nothing but cloud.
 const CLOUD = [
   [-9, -7.2],
-  [-3.4, -6.6],
-  [3.4, -6.6],
+  [-1.36, -6.6],
+  // The shore of it goes round the jetty: across it, it would be a wall that nobody sees.
+  [-1.36, -12.04],
+  [1.36, -12.04],
+  [1.36, -6.6],
   [9, -7.2],
   [11, -13],
   [7, -20],
@@ -222,6 +225,24 @@ const shape = {
       pools,
     },
     'dangles-bobber': { floor: 1, wall: 3.6, shell: ring(12, 4.4, -1) },
+    // Within the hook of First Bite, and a house of Askew that lies on its side, with a window for a floor.
+    'dangles-hook': { floor: 1, wall: 5.2, shell: ring(10, 5.2, -1) },
+    'dangles-aslant': {
+      floor: 1,
+      wall: 3.4,
+      shell: [
+        [-4.6, -3.6],
+        [4.6, -3.6],
+        [4.6, 3.6],
+        [-4.6, 3.6],
+      ],
+      pools: {
+        window: {
+          y: 0.82,
+          outline: ring(10, 1.5, 1).map(([x, z]) => [round(x + 1.9), round(z - 0.4)]),
+        },
+      },
+    },
   },
   isles: pick(({ rest, middle: [x, z], radius }) => ({ rest, x, z, radius })),
   bridges,

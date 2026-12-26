@@ -14,7 +14,7 @@ import math
 
 from kit import model
 
-TOWNS = 11
+TOWNS = 12
 GROUP = "post"
 
 
@@ -199,7 +199,21 @@ def camp_box(m):
     slot(m, 1.2, 0.27)
 
 
-BOXES = (quay_box, stair_box, fen_box, maw_box, boot_box, wreck_box, rain_box, gale_box, choir_box, sound_box, camp_box)
+def sky_box(m):
+    # A float with a slot in it. The way in is from above, and is seldom hit.
+    m.lathe([(0.5, 0), (0.5, 0.12), (0.3, 0.2)], 10).paint("clothNavy")
+    m.lathe([(0.3, 0.2), (0.42, 0.5), (0.42, 0.86)], 10).paint("paintWhite")
+    m.lathe([(0.43, 0.86), (0.43, 0.96)], 10).paint("clothNavy")
+    m.lathe([(0.42, 0.96), (0.38, 1.36), (0.2, 1.6), (0.0, 1.64)], 10).paint("parasolRed")
+    m.box(0.5, 0.9, 0.1).at(0, 0.42, 0.36).paint("parasolRed")
+    slot(m, 1.12, 0.41)
+    # A tin funnel on top, for what is let go of over it, dented all round.
+    m.lathe([(0.1, 1.56), (0.34, 1.86), (0.38, 1.86)], 8).paint("fishSilver")
+    m.rock(0.07, 0.2).at(0.46, 0.06, 0.3).paint("rockLight")
+    m.box(0.2, 0.02, 0.14).turn(24).at(0.44, 0.02, 0.42).paint("lampPaper")
+
+
+BOXES = (quay_box, stair_box, fen_box, maw_box, boot_box, wreck_box, rain_box, gale_box, choir_box, sound_box, camp_box, sky_box)
 # The staff of the flag of each: how far to its side, from which height and up to which.
 FLAGS = (
     (-0.44, 1.0, 2.3), (-0.44, 0.86, 2.1), (-0.42, 1.0, 2.35), (-0.42, 0.9, 2.15),
@@ -208,6 +222,7 @@ FLAGS = (
     (-0.42, 0.0, 2.2),
     (-0.48, 0.0, 2.3),
     (-0.42, 0.9, 2.2),
+    (-0.56, 0.0, 2.3),
 )
 
 
@@ -452,7 +467,26 @@ def camp_board(m):
     tags(m, 0.52, 0.05, 1.6, pin="canvasRed", lean=0.6)
 
 
-BOARDS = (quay_board, stair_board, fen_board, maw_board, boot_board, wreck_board, rain_board, gale_board, choir_board, sound_board, camp_board)
+def sky_board(m):
+    # It was let down on two ropes from a boom, so that nobody up there has to come and look at it.
+    for x in (-1.06, 1.06):
+        m.box(0.14, 2.5, 0.14).at(x, 0, -0.1).paint("paintWhite")
+        for y in (0.5, 1.5):
+            m.box(0.17, 0.24, 0.17).at(x, y, -0.1).paint("parasolRed")
+        m.box(0.4, 0.1, 0.4).at(x, 0, -0.1).paint("clothNavy")
+    m.box(2.5, 0.14, 0.16).at(0, 2.5, -0.1).paint("clothNavy")
+    for x in (-0.7, 0.7):
+        m.box(0.05, 0.42, 0.05).at(x, 2.12, -0.06).paint("rope")
+    m.box(1.86, 1.72, 0.08).at(0, 0.42, -0.02).paint("wallBlue")
+    for y in (0.36, 2.08):
+        m.box(1.96, 0.1, 0.12).at(0, y, -0.02).paint("paintWhite")
+    # A hook at the foot of it, in case they are looking.
+    m.box(0.07, 0.3, 0.07).at(0, 0.1, -0.02).paint("fishSilver")
+    m.box(0.2, 0.07, 0.07).at(0.08, 0.06, -0.02).paint("fishSilver")
+    tags(m, 0.52, 0.07, 1.6, pin="parasolRed", lean=1.2)
+
+
+BOARDS = (quay_board, stair_board, fen_board, maw_board, boot_board, wreck_board, rain_board, gale_board, choir_board, sound_board, camp_board, sky_board)
 
 
 @model("job-board", GROUP, variants=TOWNS)

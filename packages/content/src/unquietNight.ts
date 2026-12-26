@@ -187,6 +187,8 @@ export const DREAMT: Readonly<Record<string, (hunt: Hunt) => Dream>> = {
 /** Of those that all pull at together, the ones that are never dreamt, and why. */
 export const UNDREAMT: Readonly<Record<string, string>> = {
   'sinker-taker': 'It lies two thousand metres down, and there is no such depth under a pillow.',
+  'small-tug':
+    'It needs four lines that hang out of a cloud, and over a pillow there is only a ceiling.',
 };
 
 /** The usual share of its strength that a great fish has in a dream. */

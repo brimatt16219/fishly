@@ -19,7 +19,10 @@ export interface InnSpots {
 }
 
 /** A town whose bed is out of doors. */
-export type OutdoorInn = Exclude<TownId, 'lanternquay' | 'sunken-choir' | 'godsdeep'>;
+export type OutdoorInn = Exclude<
+  TownId,
+  'lanternquay' | 'sunken-choir' | 'godsdeep' | 'the-dangles'
+>;
 
 export const INN_SPOTS: Readonly<Record<OutdoorInn, InnSpots>> = {
   // On the lowest step, at the top of the stairs from the beach.

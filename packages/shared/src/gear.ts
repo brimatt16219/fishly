@@ -78,6 +78,8 @@ export interface Gear {
   heavier: number;
   giants: number;
   second: number;
+  /** The chance of it after a clean catch, over and above that. */
+  follows: number;
   /** The chance that a second one of the very same kind comes up instead. */
   again: number;
   /** Times as many Giants for the fish after a bite that was let go by. */
@@ -220,6 +222,10 @@ export function gearOf(worn: Worn, at: Moment): Gear {
     MOST_GEAR.second,
     sum(all, (gives) => gives.second),
   );
+  const follows = Math.min(
+    MOST_GEAR.second - second,
+    sum(all, (gives) => gives.follows),
+  );
   const tows = all.flatMap(({ tow }) => (tow?.weather.includes(at.sky.id) ? [tow] : []));
   const nap = Math.min(
     MOST_GEAR.nap,
@@ -232,6 +238,7 @@ export function gearOf(worn: Worn, at: Moment): Gear {
   const stands = Math.max(0, ...all.map((gives) => gives.stands ?? 0));
   const swaps = Math.max(0, ...all.map((gives) => gives.swaps ?? 0));
   const spares = Math.max(0, ...all.map((gives) => gives.spares ?? 0));
+  const ends = all.find((gives) => gives.ends)?.ends;
   const frost = all.find((gives) => gives.frost?.area === at.area)?.frost;
   const shoals = all.flatMap(({ shoal }) => shoal ?? []);
   const own = (from: OwnCoat['from'], coat: { id: string; chance: number } | undefined) =>
@@ -279,8 +286,9 @@ export function gearOf(worn: Worn, at: Moment): Gear {
       times(all, (gives) => gives.giants),
     ),
     second,
+    follows,
     again: Math.min(
-      MOST_GEAR.second - second,
+      MOST_GEAR.second - second - follows,
       sum(all, (gives) => gives.again),
     ),
     knock: times(all, (gives) => gives.knock),
@@ -329,6 +337,7 @@ export function gearOf(worn: Worn, at: Moment): Gear {
       ...(stands > 0 && { stands }),
       ...(swaps > 0 && { swaps }),
       ...(spares > 0 && { spares }),
+      ...(ends && { ends }),
     },
     path: {
       ...(strike && { strike: { chance: strike.chance } }),

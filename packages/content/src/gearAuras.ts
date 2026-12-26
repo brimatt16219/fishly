@@ -723,6 +723,111 @@ export const ROD_AURAS: Readonly<Record<string, GearAura>> = {
     ],
     throws: { shapes: ['petal', 'dot'], inks: [[0xb8d060, WHITE]] },
   },
+  // Two small weights that go round one another, and never meet.
+  'counterweight-rod': {
+    power: 2,
+    layers: [
+      {
+        motion: 'ring',
+        shapes: ['dot', 'plus'],
+        inks: [[0xf4c848, WHITE]],
+        count: 2,
+        from: 0.66,
+        to: 0.66,
+        reach: 14,
+        seconds: 3.2,
+      },
+      {
+        motion: 'flash',
+        shapes: ['dot', 'plus', 'star', 'plus'],
+        inks: [[0xa9bcc8, WHITE]],
+        count: 4,
+        from: 0.3,
+        to: 1,
+        reach: 4,
+        seconds: 3,
+      },
+    ],
+    throws: { shapes: ['dot', 'plus'], inks: [[0xf4c848, WHITE]] },
+  },
+  // Rings, as round a float: a small one, and after it the real one.
+  'second-bite-rod': {
+    power: 2,
+    layers: [
+      {
+        motion: 'stay',
+        shapes: ['ripple', 'wideRipple'],
+        inks: [[0xd4f0ff, WHITE]],
+        count: 2,
+        from: 0.96,
+        to: 0.96,
+        reach: 2,
+        seconds: 1.8,
+      },
+      {
+        motion: 'fall',
+        shapes: ['drop', 'drop', 'dot'],
+        inks: [
+          [0xf85c50, WHITE],
+          [0xd4f0ff, WHITE],
+        ],
+        count: 5,
+        from: 0.4,
+        to: 1,
+        reach: 18,
+        seconds: 2.8,
+      },
+    ],
+    throws: { shapes: ['ripple', 'drop'], inks: [[0xd4f0ff, 0xf85c50]] },
+  },
+  // Wisps of cloud wind up it, and out over the tip something goes on upwards. The twin of the Window.
+  'skyhook-rod': {
+    power: 3,
+    layers: [
+      {
+        motion: 'wind',
+        shapes: ['wisp', 'dot', 'star'],
+        inks: [
+          [0xd4ecff, WHITE],
+          [0xffc8d4, WHITE],
+          [0xffe49c, WHITE],
+        ],
+        count: 12,
+        from: 0.3,
+        to: 1,
+        reach: 16,
+        sway: 4,
+        seconds: 3.4,
+      },
+      {
+        motion: 'rise',
+        shapes: ['plus', 'dot', 'dot'],
+        inks: [[0xd4ecff, WHITE]],
+        count: 8,
+        from: 0.8,
+        to: 1,
+        reach: 30,
+        seconds: 2.4,
+      },
+      {
+        motion: 'ring',
+        shapes: ['wisp', 'wisp'],
+        inks: [[WHITE, 0xd4ecff]],
+        count: 5,
+        from: 0.62,
+        to: 0.62,
+        reach: 13,
+        seconds: 5.4,
+      },
+    ],
+    throws: {
+      shapes: ['wisp', 'star', 'dot'],
+      inks: [
+        [0xd4ecff, WHITE],
+        [0xffc8d4, WHITE],
+      ],
+    },
+  },
   // Warm drops that run down it and never leave it, and a slow light round the last piece. The twin of the Prong.
   'amberline-rod': {
     power: 3,

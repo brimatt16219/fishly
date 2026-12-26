@@ -9,6 +9,7 @@ export const LOUD_GREAT_WATERS: readonly Habitat[] = [
   { id: 'the-quarrel', name: 'Between the two of them' },
   { id: 'bergback', name: 'Under all that ice' },
   { id: 'one-outside', name: 'In the lee of that one' },
+  { id: 'small-tug', name: 'At the end of the line' },
 ];
 
 /** The same ray twice over: as it was breathed out, and as it is once it has cooled. */
@@ -165,6 +166,36 @@ export const LOUD_GREAT_FISH: readonly FishSpecies[] = [
       pattern: { kind: 'none', color: 0xffffff, amount: 0 },
       // The last of the snow, which it has not noticed.
       marks: [{ color: 0xffffff, from: 0.3, to: 0.46, rows: [0, 0] }],
+      parts: [],
+    },
+  },
+  {
+    id: 'smidgen',
+    name: 'Smidgen',
+    area: 'great-fish',
+    rarity: 'legendary',
+    hint: 'As long as a hand, and nobody has carried one alone.',
+    fact: 'A mantis shrimp no longer than a hand can crack the glass of its tank.',
+    weight: { min: 1800, max: 5000 },
+    pricePerKg: 3.2,
+    look: {
+      length: 0.5,
+      depth: 0.62,
+      girth: 0.9,
+      peak: 0.36,
+      snout: 0.9,
+      stalk: 0.16,
+      belly: 0.62,
+      tail: { shape: 'fan', length: 0.3, spread: 0.4, edge: 0xffffff },
+      dorsal: { shape: 'spikes', from: 0.3, to: 0.72, height: 0.2, edge: 0xffffff },
+      anal: { shape: 'low', from: 0.6, to: 0.82, height: 0.1 },
+      pectoral: 0.3,
+      pelvic: 0.08,
+      eye: 0.24,
+      colors: { back: 0xb83a2c, side: 0xe8604a, belly: 0xfff0dc, fin: 0xf4b43c, eye: DARK_EYE },
+      pattern: { kind: 'none', color: 0xffffff, amount: 0 },
+      // A white sash round the middle, as strong men wear one.
+      marks: [{ color: 0xffffff, from: 0.46, to: 0.54, rows: [1, 3] }],
       parts: [],
     },
   },

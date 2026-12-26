@@ -1245,6 +1245,69 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
       ),
     ],
   },
+  // -------------------------------------------------------------- the Dangles
+  // A beam with a pan at each end, and the pointer in the middle
+  'counterweight-rod': {
+    rim: 'A',
+    track: 'E',
+    rest: 'J',
+    fill: 'y',
+    grain: 'h',
+    weave: WEAVE.rungs,
+    mark: 'g',
+    fish: FISH.plain,
+    cap: art(
+      '..gg../..GG../..AA../.A..A./.A..A./A....A/A....A/gggggg/.GggG./..GG../..AA../..AA../.AAAA.',
+    ),
+    crest: [
+      art(
+        '.......g......./......ggg....../AAAAAAAgAAAAAAA/A......G......A/A......G......A/GGG...GGG...GGG',
+      ),
+      art(
+        '.......g......./AAA...ggg....../A..AAAAgAAAA.../GGG....G...AAAA/.......G......A/......GGG...GGG',
+      ),
+    ],
+  },
+  // A float, red over white, that has gone under once already
+  'second-bite-rod': {
+    rim: 'r',
+    track: 'N',
+    rest: 'S',
+    fill: 'i',
+    grain: 'F',
+    weave: WEAVE.ripple,
+    mark: 'g',
+    fish: FISH.round,
+    cap: art('..kk../..rr../.rrrr./rrWrrr/rrrrrr/kkkkkk/wwwwww/wwwwww/.wwww./..ww../..kk../..kk..'),
+    crest: [
+      art(
+        '.......k......./......rrr....../.....rrWrr...../.....rrrrr...../.....wwwww...../.II...www...II./I..III...III..I',
+      ),
+      art(
+        '.............../.......k......./......rrr....../.....rrWrr...../.....rrrrr...../.II..wwwww..II./I..III...III..I',
+      ),
+    ],
+  },
+  // The great hook, small, with a cloud caught on it
+  'skyhook-rod': {
+    rim: 'a',
+    track: 'N',
+    rest: 'S',
+    fill: 'W',
+    grain: 'i',
+    weave: WEAVE.scales,
+    mark: 'g',
+    fish: FISH.finned,
+    cap: art('..aa../..aa../..MM../..aa../..aa../..MM../..aa../a.aa../aa.aa./.a..aa/.aaaa./..MM..'),
+    crest: [
+      art(
+        '......a......../.....aMa......./......a......../..WWW.a.a..WW../.WWWWWa.a.WWWW./WWpWWWaaaWWpWWW/.iiiiiiiiiiiii.',
+      ),
+      art(
+        '......a......../.....aMa......./......a......../.WWW..a.a.WW.../WWWWW.a.aWWWW../WpWWWWaaaWpWWWW/.iiiiiiiiiiiii.',
+      ),
+    ],
+  },
   // -------------------------------------------------------------- the Godsdeep: small lights, a long way down
   // A lead on a line, and its knots
   'dead-weight-rod': {

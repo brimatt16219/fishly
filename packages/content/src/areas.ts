@@ -223,7 +223,7 @@ export const AREAS: readonly Area[] = [
     habitats: [
       { id: 'the-green', name: 'The Green' },
       { id: 'the-snow', name: 'The Snow', baseXp: 40 },
-      { id: 'the-lamps', name: 'The Lamps', baseXp: 49 },
+      { id: 'the-lamps', name: 'The Lamps', baseXp: 43 },
       { id: 'the-road', name: 'The Road', baseXp: 60 },
     ],
   },
@@ -409,6 +409,7 @@ export const AREAS: readonly Area[] = [
       { id: 'askew-pond', name: 'The Leaning Pond' },
       { id: 'sunny-pond', name: 'The Sunny Pond' },
       { id: 'met-waters', name: 'Where Two Waters Meet' },
+      { id: 'long-fall', name: 'Down Through Three' },
       { id: 'loose-cloud', name: 'Straight into the Cloud' },
     ],
   },

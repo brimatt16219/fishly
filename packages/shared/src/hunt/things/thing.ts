@@ -56,6 +56,10 @@ export type HuntMood =
   /** It goes along with whoever leads it, and swings out again. */
   | 'follows'
   | 'strays'
+  /** It plays with a line, takes it down, and is on it. */
+  | 'nibbles'
+  | 'bites'
+  | 'hauls'
   /** It is over. */
   | 'lands'
   | 'leaves';
@@ -81,6 +85,7 @@ const HOLDING: ReadonlySet<HuntMood> = new Set([
   'rolls',
   'follows',
   'strays',
+  'hauls',
 ]);
 export const holdsLines = (mood: HuntMood): boolean => HOLDING.has(mood);
 
