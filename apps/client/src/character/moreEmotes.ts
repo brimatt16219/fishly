@@ -165,8 +165,8 @@ export const MORE_EMOTES: Moves = {
   },
   /** As a house walks: wide, slow, from one side to the other, with the roof held on. */
   lumber: (t) => {
-    const up = during(t, 3.4);
-    const side = Math.sin((t / 3.4) * TURN * 2);
+    const up = during(t, 3.2);
+    const side = Math.sin((t / 3.2) * TURN * 2);
     return {
       sway: side * 0.12 * up,
       roll: -side * 0.13 * up,
