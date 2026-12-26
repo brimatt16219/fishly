@@ -174,6 +174,29 @@ describe('into her and under', () => {
     expect(friend.seat.aboard).toBeUndefined();
   });
 
+  it('has a guest who loses the connection back beside the friend who steers', async () => {
+    const page = await owner(['lamp']);
+    const key = `half-pint-${count++}`;
+    const guest = await join(key);
+    guest.stand(YARD.x, YARD.z);
+    ask(page, { type: 'in' });
+    ask(guest, { type: 'in', owner: page.id });
+    ask(page, { type: 'dive', layer: 'green' });
+    await until(() => page.seat.placed.z > GREEN.z - GREEN.radius, 'both to be under');
+    await guest.leave();
+    const back = await join(key);
+    expect(hullOf(back)).toBe(hullOf(page));
+    expect(aboard(back)).toBe(true);
+    await back.leave();
+    // She is gone from under the water before they are back again: they stand on firm ground.
+    ask(page, { type: 'up' });
+    ask(page, { type: 'out' });
+    await page.leave();
+    const late = await join(key);
+    expect(aboard(late)).toBe(false);
+    expect(late.seat.placed.z).toBeLessThan(1000);
+  });
+
   it('tells two who are down there where the other is', async () => {
     const a = await under();
     const b = await under([], 'green', [5, 5]);

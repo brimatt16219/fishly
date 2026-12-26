@@ -157,6 +157,8 @@ export class HalfPintDesk {
   private found: readonly string[] = [];
   private wasLent = false;
   private views: readonly PintHull[] = [];
+  /** The card for the whales, which waits until the last of them has gone by. */
+  private afterWhales?: (() => void) | undefined;
   private charms: readonly (PintCharm | null)[] = [];
   /** The room's clock less the page's. */
   private ahead = 0;
@@ -370,16 +372,24 @@ export class HalfPintDesk {
         const find = finds.find(({ id }) => id === message.id);
         play(find?.needs ? 'pintKnock' : 'pintFound');
         if (!find) return;
-        announce(piece ? 'A part for the Half-Pint' : 'Found below', find.name, [
-          piece?.does ?? find.says,
-          `+${message.xp.toLocaleString('en')} XP`,
-        ]);
+        const card = () =>
+          announce(piece ? 'A part for the Half-Pint' : 'Found below', find.name, [
+            piece?.does ?? find.says,
+            `+${message.xp.toLocaleString('en')} XP`,
+          ]);
+        if (rules.layers.some(({ whales }) => whales?.find === find.id)) this.afterWhales = card;
+        else card();
         if (piece) say(find.says, 7);
         return;
       }
       case 'refused':
         say(PINT_REFUSED[message.problem], 5);
     }
+  }
+
+  private showWhaleCard(): void {
+    this.afterWhales?.();
+    this.afterWhales = undefined;
   }
 
   /** The connection is gone: whoever is under water waits in the dark for the room to have them back. */
@@ -631,6 +641,7 @@ export class HalfPintDesk {
       this.window.hide();
       this.deep.update(undefined);
       this.slid = undefined;
+      this.showWhaleCard();
       const [first] = rules.layers;
       if (view && first) this.deep.prepare(first);
       return;
@@ -641,6 +652,12 @@ export class HalfPintDesk {
     const isSinging = whales.length > 0;
     if (isSinging && !this.wasSinging) play('whaleSong');
     this.wasSinging = isSinging;
+    // Half of the longest of them reaches further than her middle does.
+    const { x: atX, z: atZ } = own.shown;
+    const isNear = whales.some(
+      ({ x, z, long }) => Math.hypot(x - atX, z - atZ) < sees + long / 2 + 1,
+    );
+    if (!isNear) this.showWhaleCard();
     const hasLamp = this.has.includes('lamp');
     this.deep.update({
       ...{ layer, seconds, now, hasLamp, sees, whales },

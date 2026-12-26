@@ -67,7 +67,7 @@ export const HALF_PINT_SECRETS: Readonly<Record<string, FishSecret>> = {
     share: 1,
     prefers: { time: ['dusk', 'night'], bait: ['lugworm'] },
     even: ['time'],
-    fight: { behaviours: ['circler', 'darter'], tempo: 0.6, stamina: 0.54 },
+    fight: { behaviours: ['circler', 'diver'], tempo: 0.56, stamina: 0.54 },
   },
   'counterpane-ray': {
     habitats: [SNOW],
