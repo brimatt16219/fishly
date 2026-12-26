@@ -288,22 +288,22 @@ Proposed details: about two in three of a Feinter's moves begin with a false sta
 
 **Fourteen more for late waters** (tasks 5.33 and 5.95, built 2026-12-25; proposed numbers in `packages/content/src/secret/fight.ts`). Fish of Rare and up beyond the first areas have them, about 55 in all; none of Lanternquay was changed. Each says on the bar what is coming before it bites, and a line of words under the bar says it too, with whatever slows the bar just then.
 
-| Behaviour  | What it does                                                    | What tells it                              |
-| ---------- | --------------------------------------------------------------- | ------------------------------------------ |
-| Skater     | Slides on past where it aims                                    | A gold mark where the slide ends           |
-| Froster    | Leaves frost where it lingers; the bar is slow on it            | White stretches of the track               |
-| Burrower   | Digs in and is out of sight for a moment                        | Crumbs under it, then a bump about there   |
-| Bolter     | Is elsewhere at once                                            | Arrowheads that blink there first          |
-| Rider      | Brings gusts that carry the bar                                 | Streaks one way, thin before thick         |
-| Pair       | Two markers, both to be held                                    | Two small fish on one line                 |
-| Swaller    | Swells and shrinks; small, it is held only by the middle        | Its size, and two ticks on the bar         |
-| Shoulderer | Shoves a bar that has it only at the end                        | Shoulders, and ticks where it is safe      |
-| Doubler    | Has a double                                                    | Only the real one makes ripples            |
-| Listener   | Moves on when the bar is worked; lies still for quiet hands     | Its ears, up while it listens              |
-| Singer     | Goes from note to note of a tune that comes round again         | A note at the next place, and the sound    |
-| Bower      | Bows now and then, and the line fills twice as fast             | Gold under it before and in the bow        |
-| Shier      | Starts away from a bar that comes at it fast                    | A mark beside it as it starts              |
-| Slipper    | Slips toward the end of the bar it is nearer to                 | Drops about it                             |
+| Behaviour  | What it does                                                | What tells it                            |
+| ---------- | ----------------------------------------------------------- | ---------------------------------------- |
+| Skater     | Slides on past where it aims                                | A gold mark where the slide ends         |
+| Froster    | Leaves frost where it lingers; the bar is slow on it        | White stretches of the track             |
+| Burrower   | Digs in and is out of sight for a moment                    | Crumbs under it, then a bump about there |
+| Bolter     | Is elsewhere at once                                        | Arrowheads that blink there first        |
+| Rider      | Brings gusts that carry the bar                             | Streaks one way, thin before thick       |
+| Pair       | Two markers, both to be held                                | Two small fish on one line               |
+| Swaller    | Swells and shrinks; small, it is held only by the middle    | Its size, and two ticks on the bar       |
+| Shoulderer | Shoves a bar that has it only at the end                    | Shoulders, and ticks where it is safe    |
+| Doubler    | Has a double                                                | Only the real one makes ripples          |
+| Listener   | Moves on when the bar is worked; lies still for quiet hands | Its ears, up while it listens            |
+| Singer     | Goes from note to note of a tune that comes round again     | A note at the next place, and the sound  |
+| Bower      | Bows now and then, and the line fills twice as fast         | Gold under it before and in the bow      |
+| Shier      | Starts away from a bar that comes at it fast                | A mark beside it as it starts            |
+| Slipper    | Slips toward the end of the bar it is nearer to             | Drops about it                           |
 
 **A move of its own for each of the 14 Mythics,** first after four seconds and then every eight to eleven, with nearly a second's warning. Good for whoever is on it: Harbourlight's lamplight, Godsash's sunbeam, Fairweather's fair spell, Isleback's swell, The Little Sleeper's doze. Something to do for a gift: Bourdon's three tolls, Threadbare's loose thread, The Answer's question, Longvigil's candle. To be got through: a cloud, wing dust, a new moon, a downpour, and Quittance's ledger, in which gain and loss both count double. A player at Control and Calm 15 lands every one, mostly sooner than without its move (Harbourlight in 24 seconds, not 34).
 
