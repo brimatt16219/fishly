@@ -9124,6 +9124,7 @@ async function start(): Promise<void> {
       !panelOpen &&
       !loop.busy &&
       !hunts?.isReeling &&
+      !dangles?.isRiding &&
       !(bossShow?.isFighting ?? false);
     const place =
       usable && !crew.aboard && !inHall

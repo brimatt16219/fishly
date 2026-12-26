@@ -141,6 +141,7 @@ export class DanglesShow {
   /** What to add to the page's clock for the room's. */
   private ahead: number | undefined;
   private rungAt: number | undefined;
+  private isWithin = false;
   private twitched = 0;
   private isBuilt = false;
   private isReady = false;
@@ -273,6 +274,11 @@ export class DanglesShow {
     };
   }
 
+  /** On the way up: there is nothing to press until one is there. */
+  get isRiding(): boolean {
+    return this.isWithin && this.rungAt !== undefined;
+  }
+
   /** How the bobber looks from within while something pulls at it: the windows go under. */
   look(room: string): Partial<RoomLook> | undefined {
     if (room !== this.rules.bobber || this.rungAt === undefined) return undefined;
@@ -349,7 +355,8 @@ export class DanglesShow {
     const { rules } = this;
     const { player, room } = frame;
     this.at = { x: player.x, z: player.z };
-    this.rides(room === rules.bobber);
+    this.isWithin = room === rules.bobber;
+    this.rides(this.isWithin);
     // Put together on the way up, so that nobody waits for it once they are there.
     if (room === rules.bobber || room === rules.room) this.build();
     this.group.visible = room === rules.room && this.isReady;
