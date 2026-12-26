@@ -2229,14 +2229,14 @@ Proposed (tasks 5.69.1 to 5.69.3): the prehistoric island at 600, 820. Every nam
 
 **What it is.** When the old world went out, its last daylight lay down in a lake, and the great beasts round it to keep it warm. Everything of that world lasts exactly as far as the light reaches: within a line on the ground it is green, and past it all is ash and stone. The line lies about 50 m from the lake by day, comes in to its bank as the light sinks in the evening, and lies nearly 20 m further out until dawn after a night on which the ring was full. All of this is by the clock.
 
-| Part          | What it is                                                                                                            |
-| ------------- | --------------------------------------------------------------------------------------------------------------------- |
-| The Cold Rim  | Shore and a wood of ferns turned to stone, with those who came too late lying in it, their heads towards the light     |
-| Survey Camp   | Tents of people who came to draw a map and stayed. The only fire on the grey side, and it has colours of its own       |
-| Fern Deep     | Tree ferns, two pools, nests, roads trodden by feet as broad as a table                                               |
-| The Pans      | Three sheets of tar with a skin that shines, and what sank in them                                                    |
-| The High Shelf | A ledge over the lake with one way up, the back of a flyer, and one way down, the roots of a tree                    |
-| The lake      | Forty-four metres of light, the brightest thing in the game                                                           |
+| Part           | What it is                                                                                                         |
+| -------------- | ------------------------------------------------------------------------------------------------------------------ |
+| The Cold Rim   | Shore and a wood of ferns turned to stone, with those who came too late lying in it, their heads towards the light |
+| Survey Camp    | Tents of people who came to draw a map and stayed. The only fire on the grey side, and it has colours of its own   |
+| Fern Deep      | Tree ferns, two pools, nests, roads trodden by feet as broad as a table                                            |
+| The Pans       | Three sheets of tar with a skin that shines, and what sank in them                                                 |
+| The High Shelf | A ledge over the lake with one way up, the back of a flyer, and one way down, the roots of a tree                  |
+| The lake       | Forty-four metres of light, the brightest thing in the game                                                        |
 
 **The twelve** are Old Gable, Chimney and Banister (long necks), Dormer (crested), Cellar and Flagstone (armoured), Picket (plated), Weathervane (sailed), Lintel and Porch (horned), Awning and Shutter (flyers). Each goes its own round between places by the clock, never faster than it walks, and no more than five are near one another by day. They mind nobody and hurt nobody.
 
