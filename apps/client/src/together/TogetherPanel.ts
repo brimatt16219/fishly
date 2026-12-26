@@ -108,22 +108,12 @@ export class TogetherPanel extends ListPanel {
     });
     return {
       title: 'For two or more',
-      line: 'Nothing on this board can be done alone.',
+      line: 'Bring somebody. Each line says how many.',
       lines: 5,
       sides: 0,
       body: [
-        row(
-          'rope',
-          rope.name,
-          `Two friends, both errands. ${rope.words}`,
-          `${names.glider}, a glider`,
-        ),
-        row(
-          'wave',
-          wave.name,
-          `Two friends, both errands. ${wave.words}`,
-          `${names.glider}, a glider`,
-        ),
+        row('rope', rope.name, `Two friends. ${rope.words}`, `Both: glider ${names.glider}`),
+        row('wave', wave.name, `Two friends. ${wave.words}`, `Both: glider ${names.glider}`),
         row(
           'bench',
           'The late bench',
