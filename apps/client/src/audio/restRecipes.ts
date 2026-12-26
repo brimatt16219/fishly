@@ -1,0 +1,168 @@
+import type { EffectOptions, HissShape, Kit, ToneShape } from './recipes';
+
+/** The sounds of Upper Crust, the Lowering and the Rest of Winter. */
+export const REST_EFFECTS = [
+  'crustCreak',
+  'dough',
+  'glop',
+  'iceGroan',
+  'iceBreaks',
+  'snowDrop',
+  'beeLazy',
+  'woodUp',
+  'fireFed',
+  'drains',
+  'fills',
+] as const;
+export type RestEffect = (typeof REST_EFFECTS)[number];
+
+type Tone = (kit: Kit, out: AudioNode, when: number, t: ToneShape) => number;
+type Hiss = (kit: Kit, out: AudioNode, when: number, h: HissShape) => number;
+type Recipe = (kit: Kit, out: AudioNode, when: number, options: EffectOptions) => number;
+
+export function restRecipes(tone: Tone, hiss: Hiss): Record<RestEffect, Recipe> {
+  /** Small dry snaps, one after another. */
+  const snaps = (
+    kit: Kit,
+    out: AudioNode,
+    when: number,
+    from: number,
+    peak: number,
+    at: readonly number[],
+  ): number => {
+    let end = when;
+    at.forEach((after, i) => {
+      end = hiss(kit, out, when + after, {
+        filter: 'bandpass',
+        from: from * (1 - i * 0.09),
+        q: 3,
+        peak: peak * (1 - i * 0.12),
+        decay: 0.03,
+      });
+    });
+    return end;
+  };
+  /** Something thick that lets a bubble go. */
+  const blob = (kit: Kit, out: AudioNode, when: number, from: number, peak: number): number =>
+    tone(kit, out, when, { from, to: from * 1.9, glide: 0.09, peak, attack: 0.02, decay: 0.1 });
+  /** Water on its way through stones, up or down. */
+  const runs = (
+    kit: Kit,
+    out: AudioNode,
+    when: number,
+    from: number,
+    to: number,
+    attack: number,
+  ): number =>
+    hiss(kit, out, when, {
+      filter: 'bandpass',
+      from,
+      to,
+      glide: 1.1,
+      q: 1.2,
+      peak: 0.12,
+      attack,
+      decay: 1.1,
+    });
+  return {
+    // A crust, cooling: it cracks here and there, very small.
+    crustCreak: (kit, out, when) =>
+      snaps(kit, out, when, 3100, 0.09, [0, 0.05, 0.16, 0.2, 0.34, 0.52]),
+    // Dough that turns over in its trough, and sighs.
+    dough: (kit, out, when) => {
+      hiss(kit, out, when, {
+        filter: 'lowpass',
+        from: 300,
+        to: 130,
+        glide: 0.5,
+        peak: 0.07,
+        attack: 0.16,
+        decay: 0.5,
+      });
+      return blob(kit, out, when + 0.42, 96, 0.06);
+    },
+    glop: (kit, out, when) => {
+      blob(kit, out, when, 120, 0.09);
+      return blob(kit, out, when + 0.17, 170, 0.045);
+    },
+    // Ice on a wide water sings when it moves: a note that falls a long way.
+    iceGroan: (kit, out, when) => {
+      tone(kit, out, when, { from: 640, to: 96, glide: 0.55, peak: 0.05, decay: 0.8 });
+      return tone(kit, out, when + 0.12, {
+        wave: 'triangle',
+        from: 72,
+        to: 54,
+        glide: 1,
+        peak: 0.07,
+        attack: 0.2,
+        decay: 1.1,
+      });
+    },
+    iceBreaks: (kit, out, when) => {
+      snaps(kit, out, when, 2300, 0.26, [0, 0.03, 0.09]);
+      return tone(kit, out, when + 0.02, {
+        from: 880,
+        to: 120,
+        glide: 0.3,
+        peak: 0.07,
+        decay: 0.45,
+      });
+    },
+    // A bough lets go of what lay on it.
+    snowDrop: (kit, out, when) => {
+      hiss(kit, out, when, { filter: 'highpass', from: 3600, peak: 0.03, attack: 0.1, decay: 0.2 });
+      return hiss(kit, out, when + 0.34, {
+        filter: 'lowpass',
+        from: 420,
+        to: 160,
+        glide: 0.1,
+        peak: 0.12,
+        decay: 0.16,
+      });
+    },
+    // One bee, that has nowhere to be.
+    beeLazy: (kit, out, when) => {
+      const hum = { wave: 'sawtooth', glide: 0.8, peak: 0.016, attack: 0.25, decay: 0.8 } as const;
+      tone(kit, out, when, { ...hum, from: 196, to: 226 });
+      return tone(kit, out, when + 0.8, { ...hum, from: 226, to: 182 });
+    },
+    // Split logs, picked up one after another.
+    woodUp: (kit, out, when) => {
+      let end = when;
+      [310, 262, 348].forEach((from, i) => {
+        end = tone(kit, out, when + i * 0.11, {
+          wave: 'triangle',
+          from,
+          to: from * 0.8,
+          glide: 0.04,
+          peak: 0.12,
+          decay: 0.08,
+        });
+      });
+      return end;
+    },
+    // And thrown on: a door of iron, and then it catches.
+    fireFed: (kit, out, when) => {
+      tone(kit, out, when, { wave: 'triangle', from: 420, to: 380, peak: 0.1, decay: 0.2 });
+      snaps(kit, out, when + 0.3, 1900, 0.16, [0, 0.08, 0.12, 0.27, 0.4]);
+      return hiss(kit, out, when + 0.3, {
+        filter: 'lowpass',
+        from: 240,
+        to: 760,
+        glide: 0.5,
+        peak: 0.13,
+        attack: 0.25,
+        decay: 0.7,
+      });
+    },
+    drains: (kit, out, when) => {
+      runs(kit, out, when, 900, 260, 0.1);
+      blob(kit, out, when + 0.7, 150, 0.06);
+      return blob(kit, out, when + 0.94, 118, 0.07);
+    },
+    fills: (kit, out, when) => {
+      blob(kit, out, when + 0.1, 104, 0.06);
+      return runs(kit, out, when, 240, 820, 0.5);
+    },
+  };
+}

@@ -311,9 +311,9 @@ export const AREAS: readonly Area[] = [
       { id: 'kite-shadow', name: 'A Wide Shadow' },
       { id: 'lamplit-hold', name: 'The Lamplit Hold' },
       { id: 'dark-hold', name: 'The Dark Hold' },
-      { id: 'first-thaw', name: 'The First Thaw', baseXp: 36 },
-      { id: 'black-pool', name: 'The Black Pool', baseXp: 36 },
-      { id: 'under-lights', name: 'Under the Lights', baseXp: 36 },
+      { id: 'first-thaw', name: 'The First Thaw', baseXp: 32 },
+      { id: 'black-pool', name: 'The Black Pool', baseXp: 32 },
+      { id: 'under-lights', name: 'Under the Lights', baseXp: 32 },
     ],
   },
   {

@@ -20,6 +20,7 @@ import { type PetEffect, petRecipes } from './petRecipes';
 import { type QuarterEffect, quarterRecipes } from './quarterholmRecipes';
 import { type RarityEffect, rarityRecipes } from './rarityRecipes';
 import { type ReachEffect, reachRecipes } from './reachRecipes';
+import { type RestEffect, restRecipes } from './restRecipes';
 import { type SlagwaterEffect, slagwaterRecipes } from './slagwaterRecipes';
 import { type SmallEffect, smallRecipes } from './smallRecipes';
 import { type StormEffect, stormRecipes } from './stormRecipes';
@@ -213,6 +214,7 @@ export type Effect =
   | SlagwaterEffect
   | MidwayEffect
   | SmallEffect
+  | RestEffect
   | BirdEffect
   | PetEffect
   | FightEffect
@@ -773,6 +775,7 @@ const RECIPES: Record<Effect, Recipe> = {
   ...caveRecipes(tone, hiss),
   ...midwayRecipes(tone, hiss),
   ...smallRecipes(tone, hiss),
+  ...restRecipes(tone, hiss),
   ...birdRecipes(tone, hiss),
   ...petRecipes(tone, hiss),
   ...fightRecipes(tone, hiss),

@@ -2008,6 +2008,9 @@ async function start(): Promise<void> {
         splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
         ripple: (x, z) => ripple(x, z),
         say: (words, lasts) => say(words, lasts),
+        rest: (name, x, z) => sound.playAt(name, x, z),
+        ask: (request) => link.askMidway(request),
+        stopFishing: () => loop.walk(),
       })
     : undefined;
   if (small) isles?.group.add(small.group);
@@ -3138,7 +3141,9 @@ async function start(): Promise<void> {
     if (small?.takesLetter(x, z)) return true;
     // Straight down out of the Half-Pint there is always some.
     if (pint?.lands) return true;
-    if (!works.isThere(walk?.waterAt(x, z)) || !late.isThere(walk?.waterAt(x, z))) return false;
+    const water = walk?.waterAt(x, z);
+    if (!works.isThere(water) || !late.isThere(water)) return false;
+    if (small?.isThere(water, x, z) === false) return false;
     const level = poolLevel(x, z);
     const ground = groundAt(x, z);
     if (level === undefined) return ground === undefined;
@@ -4538,6 +4543,7 @@ async function start(): Promise<void> {
       puzzles: questLog.solved(),
       songs: songWays(CHOIR, sky.hour),
       level: dangles?.level ?? [],
+      drained: small?.quarry.dry(sky.hour) ?? [],
       festival: festival.id,
     });
     return walk?.with(heldWays(CHOIR, open, songAt(CHOIR, sky.hour), bossShow?.crab.held));
@@ -6330,7 +6336,7 @@ async function start(): Promise<void> {
     birdChanged();
     crewSide.forget();
     midway.left();
-    small?.toads.clear();
+    small?.clear();
     ember.left();
     frost?.left();
     quarterholm.left();
@@ -6520,8 +6526,7 @@ async function start(): Promise<void> {
     trap: (message) => trapDesk.hearTrap(message),
     passers: (message) => passers.hear(message),
     midway: (message) => {
-      if (message.type === 'caps') small?.toads.hear(message.caps);
-      else midway.hear(message, player.position);
+      if (!small?.hear(message)) midway.hear(message, player.position);
     },
     ember: (message) => ember.hear(message),
     rods: (message) => rodDesk.hear(message),
@@ -8767,6 +8772,8 @@ async function start(): Promise<void> {
     rideShow.update(delta, seconds, player.position, boats.sailing(link.id));
     small?.update(
       seconds,
+      delta,
+      sky.hour,
       player.position,
       weatherSeen() === 'fog' && timeOfDay(sky.hour) === 'night',
     );
@@ -9090,7 +9097,10 @@ async function start(): Promise<void> {
       boatLookedAt = seconds;
       boatHere = boatUse();
       trapsHere = trapDesk.use();
-      midwayHere = crew.aboard ? undefined : midway.use(player.position.x, player.position.z);
+      midwayHere = crew.aboard
+        ? undefined
+        : (midway.use(player.position.x, player.position.z) ??
+          small?.hearth.use(player.position.x, player.position.z));
       emberHere = crew.aboard
         ? undefined
         : (ember.use(player.position.x, player.position.z) ??

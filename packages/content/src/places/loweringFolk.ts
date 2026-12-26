@@ -17,8 +17,8 @@ const TALE = 'a-finger-at-a-time';
 
 export const LOWERING_FOLK: readonly Townsperson[] = [
   {
-    id: 'bettany',
-    name: 'Bettany Grist',
+    id: 'grist',
+    name: 'Gudrun Grist',
     role: 'Forewoman',
     ...at(1.9, 14.4),
     y: RIM,
@@ -55,8 +55,8 @@ export const LOWERING_FOLK: readonly Townsperson[] = [
     ],
   },
   {
-    id: 'pell',
-    name: 'Old Pell',
+    id: 'wilkin',
+    name: 'Old Wilkin',
     role: 'At the pump',
     ...at(-3.2, 14.6),
     y: RIM,
@@ -94,7 +94,7 @@ export const LOWERING_QUESTS: readonly Quest[] = [
     id: TALE,
     name: 'A Finger at a Time',
     kind: 'errand',
-    giver: 'bettany',
+    giver: 'grist',
     ask: [
       'I have a day book to close, and three things of it are down there. My tin is on the first ledge.',
       'The time cards are on the second. And on the floor is whatever made them all put down their tools.',
@@ -110,7 +110,7 @@ export const LOWERING_QUESTS: readonly Quest[] = [
           label: 'Pick up the tin',
           model: 'quarry-tin',
           reach: 1.7,
-          spots: [{ id: 'first-ledge', ...at(-13.6, -5.2), y: 2.45, turn: 30 }],
+          spots: [{ id: 'first-ledge', ...at(-12.9, -5.2), y: 2.45, turn: 30 }],
           reads: ['The sandwich in it is thirty years old, and dry. Nothing else down here is.'],
         },
       },
@@ -135,8 +135,8 @@ export const LOWERING_QUESTS: readonly Quest[] = [
           'All the way down. Thirty-one fish, if you do it alone. It has waited a good deal longer.',
         task: {
           by: 'visit',
-          ...at(KEEPSTONE.x + 1.6, KEEPSTONE.z - 3.4),
-          reach: 2.6,
+          ...at(KEEPSTONE.x + 3.5, KEEPSTONE.z - 3),
+          reach: 1.8,
           reads: [
             'They were cutting good square stone, and at the bottom the stone began to have scales.',
             'It is a fish, curled up, as large as a barn, and nobody made it. All round it they put down their chisels.',
@@ -145,10 +145,10 @@ export const LOWERING_QUESTS: readonly Quest[] = [
         },
       },
       {
-        goal: 'Tell Bettany what they were cutting round',
+        goal: 'Tell Gudrun what they were cutting round',
         task: {
           by: 'talk',
-          person: 'bettany',
+          person: 'grist',
           lines: [
             'A fish. Then every one that is landed up here... it breathes in. I see. It misses them.',
             'And at dawn it lets go. Well, that is no fault in the stone. I can close the book on that.',
@@ -188,7 +188,7 @@ export const LOWERING_HIDDEN: readonly HiddenPlace[] = [
     lines: [
       'It is warm. Down here, under all that water, it has been warm the whole time.',
       'Somebody else has had a hand there: there is a wedge, set very carefully, so that it need not hold up its head.',
-      'On the wedge is a name. Pell. He has never said a word about it.',
+      'On the wedge is a name. Wilkin. He has never said a word about it.',
     ],
     prize: { coins: 800, xp: 800, bait: { id: 'silver-minnow', count: 10 } },
   },

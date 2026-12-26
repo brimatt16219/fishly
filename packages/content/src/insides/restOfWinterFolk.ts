@@ -16,8 +16,8 @@ const TALE = 'keep-it-in';
 
 export const WINTER_FOLK: readonly Townsperson[] = [
   {
-    id: 'halvard',
-    name: 'Halvard Sleet',
+    id: 'sleet',
+    name: 'Anders Sleet',
     role: 'Came for the evening',
     ...at('winter-cabin', 1.2, -1.4),
     turn: 20,
@@ -83,7 +83,7 @@ export const WINTER_QUESTS: readonly Quest[] = [
     id: TALE,
     name: 'Keep It In',
     kind: 'errand',
-    giver: 'halvard',
+    giver: 'sleet',
     ask: [
       'The clock has stopped trying. It wants to strike nine, and it cannot, with all that ice on the pool.',
       'Take an armful from the pile, feed the stove, and fish where it opens. The strike went in there, I think.',
@@ -128,10 +128,10 @@ export const WINTER_QUESTS: readonly Quest[] = [
         },
       },
       {
-        goal: 'Say good evening to Halvard',
+        goal: 'Say good evening to Anders',
         task: {
           by: 'talk',
-          person: 'halvard',
+          person: 'sleet',
           lines: [
             "Well. Nine o'clock. I had begun to think that I should never see it.",
             'I would go home now, only there is half a log on. You take this. It has an evening in it as well.',

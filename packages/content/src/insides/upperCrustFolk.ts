@@ -15,8 +15,8 @@ const TALE = 'the-s-word';
 
 export const CRUST_FOLK: readonly Townsperson[] = [
   {
-    id: 'odile',
-    name: 'Odile Cobb',
+    id: 'cobb',
+    name: 'Clementine Cobb',
     role: 'Baker, and landlady',
     ...at('crust-kitchen', -1.4, -1.5),
     turn: 0,
@@ -49,13 +49,13 @@ export const CRUST_FOLK: readonly Townsperson[] = [
     ],
   },
   {
-    id: 'nib',
-    name: 'Nib',
+    id: 'morsel',
+    name: 'Morsel',
     role: 'Is not eating anything',
     ...at('crust-kitchen', 4.6, 2.8),
     turn: -30,
     reach: 2.2,
-    neck: 0.66,
+    neck: 0.76,
     greeting: 'Mmf?',
     lines: [
       'That hole was there before. It was smaller, before.',
@@ -64,7 +64,7 @@ export const CRUST_FOLK: readonly Townsperson[] = [
     ],
     after: {
       quest: TALE,
-      line: 'I am on butter now. It is a job. You go round with it, and nobody says "Nib, stop that".',
+      line: 'I am on butter now. It is a job. You go round with it, and nobody says "Morsel, stop that".',
     },
     says: [
       {
@@ -85,7 +85,7 @@ export const CRUST_QUESTS: readonly Quest[] = [
     id: TALE,
     name: 'The S-Word',
     kind: 'errand',
-    giver: 'odile',
+    giver: 'cobb',
     ask: [
       'Something is the matter with the heel. It has gone... firm. Do not say it.',
       'Go and give it a knock, in three places. If it sounds hollow, that is only its way.',
@@ -116,11 +116,11 @@ export const CRUST_QUESTS: readonly Quest[] = [
         },
       },
       {
-        goal: 'Ask Nib what one does with bread like that',
+        goal: 'Ask Morsel what one does with bread like that',
         waiting: 'Ask the boy. He has made a study of it.',
         task: {
           by: 'talk',
-          person: 'nib',
+          person: 'morsel',
           lines: [
             'You cut it thin and hold it to the fire. Everybody knows that. I have only never been let near the fire.',
             'And then you want something ON it. The dab for the butter, and out of the marmalade whatever there is.',
@@ -128,12 +128,12 @@ export const CRUST_QUESTS: readonly Quest[] = [
         },
       },
       {
-        goal: 'Bring Odile 2 Butter Dabs',
+        goal: 'Bring Clementine 2 Butter Dabs',
         waiting:
           'Two dabs, out of the marmalade, and wipe them off a little. What is it that you are up to?',
         task: {
           by: 'bring',
-          person: 'odile',
+          person: 'cobb',
           fish: 'butter-dab',
           count: 2,
           lines: [

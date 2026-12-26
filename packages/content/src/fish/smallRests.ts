@@ -353,7 +353,7 @@ export const RESTS_FISH: readonly FishSpecies[] = [
     rarity: 'common',
     hint: 'Neither one thing nor the other, and cold.',
     weight: { min: 0.1, max: 0.8 },
-    pricePerKg: 25,
+    pricePerKg: 18,
     look: {
       length: 0.24,
       depth: 0.44,
@@ -380,7 +380,7 @@ export const RESTS_FISH: readonly FishSpecies[] = [
     rarity: 'common',
     hint: 'Always just on its way home.',
     weight: { min: 0.06, max: 0.5 },
-    pricePerKg: 38,
+    pricePerKg: 27,
     look: {
       length: 0.28,
       depth: 0.22,
@@ -406,7 +406,7 @@ export const RESTS_FISH: readonly FishSpecies[] = [
     rarity: 'uncommon',
     hint: 'Dig it out, and it says thank you, and goes back to bed.',
     weight: { min: 0.6, max: 3.6 },
-    pricePerKg: 13,
+    pricePerKg: 9.4,
     look: {
       length: 0.44,
       depth: 0.6,
@@ -434,7 +434,7 @@ export const RESTS_FISH: readonly FishSpecies[] = [
     rarity: 'rare',
     hint: 'Writes its name on the underside of the ice.',
     weight: { min: 1, max: 6 },
-    pricePerKg: 29,
+    pricePerKg: 20,
     look: {
       length: 0.8,
       depth: 0.2,
@@ -461,7 +461,7 @@ export const RESTS_FISH: readonly FishSpecies[] = [
     rarity: 'epic',
     hint: 'Drawn across at the end of the evening.',
     weight: { min: 6, max: 28 },
-    pricePerKg: 20,
+    pricePerKg: 14,
     look: {
       length: 0.9,
       depth: 0.2,
@@ -490,7 +490,7 @@ export const RESTS_FISH: readonly FishSpecies[] = [
     rarity: 'legendary',
     hint: 'It is ten to. It has been ten to for months. Something is late.',
     weight: { min: 70, max: 260 },
-    pricePerKg: 6.4,
+    pricePerKg: 4.6,
     look: {
       length: 1.9,
       depth: 0.42,

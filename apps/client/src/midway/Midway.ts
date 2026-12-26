@@ -1,4 +1,4 @@
-import { MOTHS, ORCHARD, WINCHES } from '@fishly/content';
+import { HEARTH, MOTHS, ORCHARD, WINCHES } from '@fishly/content';
 import type { MidwayMessage, MidwayProblem, MidwayRequest, TrapView } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import type { MidwayEffect } from '../audio/midwayRecipes';
@@ -13,6 +13,8 @@ const PROBLEMS: Record<MidwayProblem, string> = {
   away: 'Stand closer.',
   net: 'You need a net for that. Eudora Wane lends them.',
   bare: 'It has nothing left. Give it a couple of minutes.',
+  empty: 'You have no wood in your arms. There is a pile of it outside.',
+  full: HEARTH.words.full,
 };
 
 export interface MidwayOptions {
