@@ -1,8 +1,9 @@
 import { FISH, UNLANDED } from '@fishly/content';
+import { CONTENT } from '@fishly/content/secret';
 import { ROOM, type UnlandedMessage } from '@fishly/shared';
 import { and, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { items, lostFish, players } from '../db/schema.ts';
+import { items, lostFish, players, quests } from '../db/schema.ts';
 import type { Water } from '../fishing/FishingHost.ts';
 import { type Page, TestPages, until } from './testPages.ts';
 
@@ -194,5 +195,83 @@ describe('the Unlanded', () => {
     expect(pool(page)).toEqual({});
     expect(pool(page).told?.id).toBe(id);
     expect(page.last<Lost>(ROOM.unlanded, 'lost')?.fish).toHaveLength(1);
+  });
+});
+
+describe('a great one in open water', () => {
+  const waters = (page: Page, more: object = {}): Pool => {
+    const [habitat] = CONTENT.secrets[EPIC]?.habitats ?? [];
+    return inside(page).unlanded.water(page.seat, { area: 'lanternquay', habitat, ...more });
+  };
+  /** Casts until it bites, and how many it took. */
+  const until30 = (page: Page): { casts: number; told: Pool['told'] } => {
+    for (let casts = 1; casts <= 30; casts++) {
+      const { told } = waters(page);
+      if (told) return { casts, told };
+    }
+    return { casts: 31, told: undefined };
+  };
+
+  it('comes back to where it was lost within thirty casts, and is landed once', async () => {
+    const page = await pages.join('back-land');
+    await lose(page, EPIC);
+    await until(() => page.count(ROOM.unlanded, 'about') === 1, 'word of it');
+    expect(waters(page, { area: 'coral-steps' })).toEqual({});
+    const { casts, told } = until30(page);
+    expect(casts).toBeGreaterThanOrEqual(UNLANDED.back.casts[0]);
+    expect(casts).toBeLessThanOrEqual(UNLANDED.back.casts[1]);
+    const [row] = await rows(page);
+    expect(told).toMatchObject({ id: row?.id, fishId: EPIC, grams: row?.grams });
+    expect(told?.said).toBeUndefined();
+    // Not beside a great fish of a hunt, nor in place of one that was seen to turn.
+    expect(waters(page, { hunt: {} })).toEqual({});
+    expect(waters(page, { seen: 'long' })).toEqual({});
+    // It is still due for whoever pulled in too soon, also after coming back.
+    await page.leave();
+    const again = await pages.join('back-land');
+    const due = waters(again).told;
+    if (!due) throw new Error('It did not come back');
+    land(again, due);
+    expect(waters(again)).toEqual({});
+    await until(() => again.last<Lost>(ROOM.unlanded, 'lost')?.fish.length === 0, 'an empty list');
+    await again.leave();
+    const last = await pages.join('back-land');
+    expect(await rows(last)).toHaveLength(0);
+    expect(await kept(last)).toHaveLength(1);
+    expect(until30(last).told).toBeUndefined();
+  });
+
+  it('has one second chance, and then only the Unlanded have it', async () => {
+    const page = await pages.join('back-slips');
+    await lose(page, EPIC);
+    const { told } = until30(page);
+    const fish = { fishId: EPIC, grams: told?.grams, size: told?.size, rarity: 'epic' };
+    const [habitat] = CONTENT.secrets[EPIC]?.habitats ?? [];
+    const water = { area: 'lanternquay', habitat, told };
+    inside(page).unlanded.lost(page.seat, { fish, water, how: 'slipped' });
+    expect(until30(page).told).toBeUndefined();
+    expect(await rows(page)).toHaveLength(1);
+    sit(page);
+    expect(await tell(page, told?.id ?? '')).toMatchObject({ type: 'told' });
+    expect(pool(page).told).toMatchObject({ fishId: EPIC });
+  });
+
+  it('does not come back once it was told, nor if it was only a Rare one', async () => {
+    const { page } = await teller('back-told', EPIC);
+    expect(until30(page).told).toBeUndefined();
+    const rare = await pages.join('back-rare');
+    await lose(rare, RARE);
+    expect(rare.count(ROOM.unlanded, 'about')).toBe(0);
+  });
+
+  it('also comes back if it got away before any did', async () => {
+    const page = await pages.join('back-old');
+    await lose(page, EPIC);
+    const { playerId } = page;
+    await page.leave();
+    await pages.database.db
+      .delete(quests)
+      .where(and(eq(quests.playerId, playerId), eq(quests.questId, 'returning')));
+    expect(until30(await pages.join('back-old')).told).toMatchObject({ fishId: EPIC });
   });
 });

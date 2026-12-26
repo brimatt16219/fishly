@@ -24,6 +24,8 @@ export interface Privacy {
   online: boolean;
   /** Whether their name may stand on boards. */
   boards: boolean;
+  /** Whether others see the pennant where they landed a great one (`firsts.ts`). */
+  pennants: boolean;
 }
 
 export const PRIVACY: Privacy = {
@@ -33,6 +35,7 @@ export const PRIVACY: Privacy = {
   joins: 'friends',
   online: true,
   boards: true,
+  pennants: true,
 };
 
 const CHOICES = {
@@ -59,6 +62,7 @@ export function readPrivacy(value: unknown): Privacy {
     joins: choice('joins'),
     online: typeof given.online === 'boolean' ? given.online : PRIVACY.online,
     boards: typeof given.boards === 'boolean' ? given.boards : PRIVACY.boards,
+    pennants: typeof given.pennants === 'boolean' ? given.pennants : PRIVACY.pennants,
   };
 }
 

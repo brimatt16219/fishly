@@ -2,6 +2,7 @@ import { ROD_JOBS, RODS, type Rod, type RodJobs, TACKLE } from '@fishly/content'
 import {
   allDone,
   borrowing,
+  headed,
   openAt,
   type TackleMessage,
   type TackleProblem,
@@ -17,7 +18,8 @@ const PROBLEMS: Record<TackleProblem, string> = {
   trading: 'Finish your trade first.',
   gone: 'The rod in this drawer is yours no more.',
   jobs: 'All three of its jobs come first.',
-  rod: 'It cannot borrow from that one.',
+  rod: 'That one will not do.',
+  flower: 'Land the fish that comes to this flower first.',
 };
 
 export interface TackleDeskOptions {
@@ -101,7 +103,12 @@ export class TackleDesk {
   working(rodId: string | undefined): Rod | undefined {
     const find = (id: string | undefined): Rod | undefined => RODS.find((rod) => rod.id === id);
     const rod = find(rodId);
-    return rod && borrowing(rod, find(this.view.lent));
+    return rod && borrowing(headed(rod, this.view.head), find(this.view.lent));
+  }
+
+  /** Whose reel bar is on the reel while this rod is in hand. */
+  barFor(rodId: string): string {
+    return this.view.bar ?? rodId;
   }
 
   // ------------------------------------------------------------------ marks on the chart

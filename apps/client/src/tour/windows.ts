@@ -9,6 +9,7 @@ import {
   DREAMS,
   DRINKS,
   FESTIVALS,
+  FIRSTS,
   FISH,
   HAGGLE,
   HALF_PINT,
@@ -169,6 +170,7 @@ export function makeWindows(player: MadeUp): Opening[] {
     joins: 'friends',
     online: true,
     boards: true,
+    pennants: true,
   } as const;
   const crowd = isFull
     ? Array.from({ length: 14 }, (_, i) => ({
@@ -280,6 +282,7 @@ export function makeWindows(player: MadeUp): Opening[] {
       biting: nothing,
       fullest: nothing,
       bosses: () => player.bosses,
+      firsts: () => new Map(FIRSTS.map(({ id }, i) => [id, i % 3 === 0 ? 0 : 20_800 - i])),
       partsHeld: () => 12,
     }),
   );
@@ -922,6 +925,7 @@ export function makeWindows(player: MadeUp): Opening[] {
     { name: 'dock', open: () => bagPanel.open('dock') },
     { name: 'weather-stall', open: () => bagPanel.open('weather') },
     { name: 'book', open: () => bookPanel.open() },
+    { name: 'book-firsts', open: () => bookPanel.openFirsts() },
     { name: 'book-fish', open: () => bookPanel.open(longestFish?.id) },
     { name: 'quests', open: () => questPanel.open() },
     { name: 'mailbox', open: () => post.post.open('frostspire-reach'), presses: ['Read'] },

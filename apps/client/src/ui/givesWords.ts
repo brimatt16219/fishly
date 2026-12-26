@@ -209,6 +209,10 @@ const WORDS: Words = {
     `A ring for each of ${areas.length} areas with ${percent(share)} of its page in your book`,
     `Each ring: ${statWords(each)}, Strength x${strength}`,
   ],
+  heads: (heads) => [
+    'It takes a flower of Cinderbloom, and is another rod with each',
+    ...heads.map(({ name, gives }) => `${name}: ${givesWords(gives).join(', ')}`),
+  ],
   borrows: () => ['It does what any one of your other rods does. You choose which'],
   mastery: (times) => [
     `A clean catch counts ${times === 2 ? 'twice' : `${times} times`} towards mastery`,

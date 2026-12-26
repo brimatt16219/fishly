@@ -59,6 +59,8 @@ export interface CaughtFish extends FishVariant {
   helper?: string;
   /** Out of the pool of the Unlanded: the grams its player had said that it weighed. */
   said?: number;
+  /** It had got away from this player before, and came back by itself (`returning.ts`). */
+  back?: true;
   /** What its catcher calls out, by its number in `CALLS`, and the daft bait it came for, if one. */
   call?: number;
   daft?: DaftId;
@@ -101,7 +103,7 @@ export type ServerMessage =
    * A fish has taken the bait. The player must hook it before `missed` comes. `rarity` is
    * there from Rare up (`biteRarity`). Which fish it is they learn when it is landed.
    */
-  | { type: 'bite'; tell: Tell; rarity?: RarityId }
+  | { type: 'bite'; tell: Tell; rarity?: RarityId; back?: true }
   | { type: 'missed' }
   /** The fight begins. `path` is the fish marker's first steps. `trial`: it is that of this quest, with no line out. */
   | { type: 'fight'; setup: ReelSetup; path: number[]; trial?: string }
@@ -328,6 +330,8 @@ export const ROOM = {
   late: 'late',
   /** Browser to room: an UnlandedRequest, the card or a telling. Room to browser: an UnlandedMessage (`unlanded.ts`). */
   unlanded: 'unlanded',
+  /** Room to browser only: a FirstsMessage, the page of Firsts and the pennants (`firsts.ts`). */
+  firsts: 'firsts',
   /** Browser to room: a SwallowRequest, in or beside the Swallow. Room to browser: a SwallowMessage (`swallow.ts`). */
   swallow: 'swallow',
   /** Browser to room: a PintRequest, in or beside the Half-Pint. Room to browser: a PintMessage (`halfPint.ts`). */
@@ -468,7 +472,9 @@ export interface ClockChange extends TowChoice, PlaceChoice {
    */
   late?: { day?: number; door?: string; stir?: true };
   /** The Unlanded: this player loses this fish as if off the line, by its id, or has the card lie before them. */
-  unlanded?: { lose?: string; card?: true };
+  unlanded?: { lose?: string; card?: true; due?: true };
+  /** These Firsts at once, by id. */
+  firsts?: string[];
   /**
    * Raftmarket goes on by so many berths, or is about to cast off, for the whole room;
    * or this player is put on it, or before the first of the players' stalls there.

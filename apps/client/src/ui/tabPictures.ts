@@ -7,6 +7,22 @@
  * adding one look at it beside the others of its window (`pnpm windows`).
  */
 export const TAB_PICTURES = {
+  // ------------------------------------------------------ the last page of the book
+  firsts: [
+    '..n...........',
+    '..nrr.........',
+    '..nrrrr.......',
+    '..nrrwrrr.....',
+    '..nrwwrrrrr...',
+    '..nrrwrrrrrrr.',
+    '..nrrwrrrrr...',
+    '..nrwwwrr.....',
+    '..nrrrr.......',
+    '..nrr.........',
+    '..n...........',
+    '..n...........',
+    '.www..........',
+  ],
   // ------------------------------------------------------ the bag, shops, trade, kiln
   fish: [
     '.....bbb......',

@@ -134,6 +134,9 @@ export interface Catch {
  *
  * Beside a school of small ones what lives on them is a little likelier, whatever its rarity.
  *
+ * A bait that one fish alone wants has it bite out of its hours too, and as often as its rarity
+ * may with all the luck there is. The other fish of that rarity are as likely as without it.
+ *
  * A wonder is put into the finished table, and so is a traveller on its day there: its chance is out of all casts there, and comes
  * from the Common fish beside it alone. No other fish is a hair rarer for it.
  *
@@ -186,6 +189,7 @@ export function catchTable(content: Content, conditions: CatchConditions): Catch
   drawAsSeen(content, conditions, local, parts);
   drawPlenty(content, conditions.plenty, local, parts);
   drawHunters(content, conditions, local, parts);
+  drawOnly(content, conditions.bait, local, parts);
   const all = parts.reduce((sum, part) => sum + part, 0);
   const table = local.map((fish, index) => ({ fish, chance: (parts[index] ?? 0) / all }));
   const wonders = hooked.filter(({ rarity }) => isWonder(rarity));
@@ -198,9 +202,11 @@ export function catchTable(content: Content, conditions: CatchConditions): Catch
 
 /** Whether a bait draws a fish: by name, as one that likes it, or by the shape of its whole family. */
 export const isDrawn = (content: Content, bait: Bait, fish: FishSpecies): boolean =>
-  bait.kin
-    ? outlineOf(fish) === bait.kin
-    : (secretOf(content, fish).prefers.bait?.includes(bait.id) ?? false);
+  bait.only
+    ? fish.id === bait.only
+    : bait.kin
+      ? outlineOf(fish) === bait.kin
+      : (secretOf(content, fish).prefers.bait?.includes(bait.id) ?? false);
 
 /** How much likelier the bait on the hook makes a fish: 1 for one that does not care for it. */
 function drawnBy(content: Content, conditions: CatchConditions, fish: FishSpecies): number {
@@ -374,6 +380,29 @@ function drawWithBait(
   if (!bait?.draw) return;
   const times = 1 + (bait.draw * stronger) / 100;
   raise(content, local, parts, (species) => (isDrawn(content, bait, species) ? times : 1));
+}
+
+/** Fills up the rarity of the one fish that wants this bait with it, in place, to the ceiling luck has. */
+function drawOnly(
+  content: Content,
+  baitId: string | undefined,
+  local: readonly FishSpecies[],
+  parts: number[],
+): void {
+  const only = content.baits.find(({ id }) => id === baitId)?.only;
+  const at = local.findIndex(({ id }) => id === only);
+  const wants = local[at];
+  if (!wants) return;
+  const { most } = content.odds.tiers[wants.rarity];
+  let rest = 0;
+  let others = 0;
+  local.forEach(({ rarity }, i) => {
+    if (i === at) return;
+    rest += parts[i] ?? 0;
+    if (rarity === wants.rarity) others += parts[i] ?? 0;
+  });
+  // With so much of it, all of that rarity together is `most` of the whole.
+  parts[at] = Math.max(parts[at] ?? 0, (most * rest - others) / (1 - most));
 }
 
 /** Raises the parts of what somebody asked for, in place, for a rod that knows. */

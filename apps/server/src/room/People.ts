@@ -83,6 +83,10 @@ export class People {
     return other.playerId !== undefined && this.isFriend(seat, other.playerId);
   }
 
+  friendsOf(seat: Seat): number {
+    return (this.known.get(seat)?.rows ?? []).filter(({ state }) => state === 'friends').length;
+  }
+
   isFriend(seat: Seat, id: string): boolean {
     return (this.known.get(seat)?.rows ?? []).some(
       ({ state, playerId }) => state === 'friends' && playerId === id,

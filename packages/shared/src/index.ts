@@ -323,6 +323,24 @@ export { isOnRime, RIME_CELLS, unseenAt, type WaySteps } from './fightCounts.ts'
 export { type FightSign, SIGNS, type SignId, signed, signOf } from './fightSigns.ts';
 export * from './findings.ts';
 export {
+  FIRST_HINTS,
+  FIRSTS_RECORD,
+  type FirstsKept,
+  type FirstsLanded,
+  type FirstsMessage,
+  type FirstsNow,
+  isDid,
+  isKept,
+  isLanded,
+  isPennantWorthy,
+  isStood,
+  type Pennant,
+  readFirsts,
+  takesIn,
+  within,
+  writeFirsts,
+} from './firsts.ts';
+export {
   createFishPath,
   type FishFight,
   type FishPath,
@@ -861,6 +879,7 @@ export {
   stepReel,
   untilBeat,
 } from './reel.ts';
+export * from './returning.ts';
 export {
   catchXp,
   type LevelProgress,
@@ -1024,6 +1043,8 @@ export {
   borrowing,
   type ChartMark,
   type Drawer,
+  headed,
+  headsFor,
   isLendable,
   JOBS_RECORD,
   type JobsDone,

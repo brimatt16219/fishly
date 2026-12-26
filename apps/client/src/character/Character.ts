@@ -44,7 +44,7 @@ export type CharacterAction = 'free' | 'casting' | 'fishing' | 'reeling';
 /** Where a character's worn and body parts come from: the Blender-built models. */
 export interface PartLibrary extends WornLibrary {
   /** A new copy of a model, in the materials the world uses. */
-  spawn(name: string): THREE.Group;
+  spawn(name: string, variant?: number): THREE.Group;
 }
 
 /** How high the neck is over the ground, standing. */
@@ -104,6 +104,7 @@ export class Character {
   private readonly pole = new THREE.Group();
   private sinceSwing = Number.POSITIVE_INFINITY;
   private rodId = '';
+  private rodVersion = 0;
   private isGilt = false;
   /** The rod's surfaces, whose corners move as it bends, and where each corner is unbent. */
   private readonly rodSurfaces: { geometry: THREE.BufferGeometry; rest: Float32Array }[] = [];
@@ -367,16 +368,20 @@ export class Character {
   }
 
   /** Puts a rod in the hand, by its id, in gold leaf or as it is. An id this page does not know gives the first. */
-  setRod(id: string, isGilt = false): void {
+  /** `head`: the flower on the rod that takes one, by id. */
+  setRod(id: string, isGilt = false, head = ''): void {
     const known = RODS.find((rod) => rod.id === id) ?? RODS[0];
     if (!known) throw new Error('The game data has no rods');
-    if (known.id === this.rodId && isGilt === this.isGilt) return;
+    // The model's first version is all buds, and one for each flower follows.
+    const version = 1 + (known.gives?.heads?.findIndex(({ flower }) => flower === head) ?? -1);
+    if (known.id === this.rodId && isGilt === this.isGilt && version === this.rodVersion) return;
+    this.rodVersion = version;
     this.rodId = known.id;
     this.isGilt = isGilt;
     this.rod.clear();
     for (const { geometry } of this.rodSurfaces) geometry.dispose();
     this.rodSurfaces.length = 0;
-    const model = this.library.spawn(known.id);
+    const model = this.library.spawn(known.id, version);
     if (isGilt) gild(model);
     model.traverse((child) => {
       if (!(child instanceof THREE.Mesh)) return;

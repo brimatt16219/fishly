@@ -59,6 +59,7 @@ import {
   type FestivalMessage,
   type FestivalRequest,
   type FindsMessage,
+  type FirstsMessage,
   type FrostMessage,
   type FrostRequest,
   type GuideMessage,
@@ -180,6 +181,8 @@ export interface PlayerView {
   rod: string;
   /** Whether that rod is worn gilded. */
   gilt: boolean;
+  /** The flower on it, by id, if it takes one. */
+  head: string;
   /** The enchant on it whose sparks show, by its id, or empty. */
   glow: string;
   /** The id of the bobber on their line. */
@@ -472,6 +475,8 @@ export interface RoomEvents {
   late(message: LateMessage): void;
   /** The card, and what got away from this player: nobody else hears of it. */
   unlanded(message: UnlandedMessage): void;
+  /** The page of Firsts, and the pennants on the water. */
+  firsts(message: FirstsMessage): void;
   swallow(message: SwallowMessage): void;
   halfPint(message: PintMessage): void;
   /** The copper forks and the great jar of Lee Harbour. */
@@ -1075,6 +1080,7 @@ export class Connection implements FishingLink {
     on(ROOM.ledges, (message: LedgeMessage) => this.events.ledges(message));
     on(ROOM.late, (message: LateMessage) => this.events.late(message));
     on(ROOM.unlanded, (message: UnlandedMessage) => this.events.unlanded(message));
+    on(ROOM.firsts, (message: FirstsMessage) => this.events.firsts(message));
     on(ROOM.swallow, (message: SwallowMessage) => this.events.swallow(message));
     on(ROOM.halfPint, (message: PintMessage) => this.events.halfPint(message));
     on(ROOM.jar, (message: JarMessage) => this.events.jar(message));

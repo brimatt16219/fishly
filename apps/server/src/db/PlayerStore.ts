@@ -463,6 +463,7 @@ export class PlayerStore {
         blessed: speciesProgress.blessed,
         coats: speciesProgress.coats,
         sinceShiny: speciesProgress.sinceShiny,
+        firstCaughtAt: speciesProgress.firstCaughtAt,
       })
       .from(speciesProgress)
       .where(eq(speciesProgress.playerId, playerId))
@@ -602,7 +603,10 @@ export class PlayerStore {
       xp: player.xp,
       coins: player.coins,
       rodId: player.rodId,
-      book: caught,
+      book: caught.map(({ firstCaughtAt, ...record }) => ({
+        ...record,
+        firstAt: firstCaughtAt.getTime(),
+      })),
       look: player.look ?? null,
       canRemake: player.canRemake,
       fish: fish.filter(({ tankId }) => tankId === null).map((held) => held.fish),
@@ -1909,10 +1913,28 @@ export interface ToldLanded {
   at: number;
   drops: readonly string[];
   record: QuestRecord;
+  /** It was never told, and came back by itself. Nothing is kept of it but the catch. */
+  back?: true;
 }
 
 /** Each lost fish is landed once: a second time is an error, and so nothing of that catch is kept. */
 async function landTold(tx: Transaction, playerId: string, told: ToldLanded): Promise<void> {
+  if (told.back) {
+    const gone = await tx
+      .delete(lostFish)
+      .where(
+        and(
+          eq(lostFish.id, told.id),
+          eq(lostFish.playerId, playerId),
+          isNull(lostFish.toldAt),
+          isNull(lostFish.landedAt),
+        ),
+      )
+      .returning({ id: lostFish.id });
+    if (gone.length !== 1) throw new Error(`Player ${playerId} has not lost fish ${told.id}`);
+    await keepRecord(tx, playerId, told.record);
+    return;
+  }
   const landed = await tx
     .update(lostFish)
     .set({ landedAt: new Date(told.at) })

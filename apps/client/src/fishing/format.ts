@@ -16,6 +16,7 @@ export function catchLines(fish: CaughtFish): string[] {
   ];
   // Out of the pool of the Unlanded, which weighs it after all.
   if (fish.said) lines.push(`You said ${formatWeight(fish.said)}`);
+  if (fish.back) lines.push('The one that got away');
   if (fish.quick) lines.push('Quick-reel, clean catch');
   else if (fish.clean) lines.push('Clean catch');
   return lines;

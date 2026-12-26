@@ -37,6 +37,7 @@ import {
 import { AuraPicture } from '../aura/AuraPicture';
 import type { Aura } from '../aura/painter';
 import { bossLines, bossPicture } from '../boss/bookPage';
+import { dateWords, dayWords, firstsPage, KIND_NAMES } from '../firsts/words';
 import { PORTRAIT_HEIGHT, PORTRAIT_WIDTH } from '../fish/FishPortraits';
 import { type Rgb, silhouette } from '../fish/sprite';
 import { auraOf } from '../fish/variant';
@@ -67,6 +68,8 @@ export interface BookPanelOptions {
   bosses?: () => readonly BossRecord[];
   /** What they have done in the hunts. */
   hunts?: () => readonly HuntRecord[];
+  /** The Firsts they have, by id, each with its day. */
+  firsts?: () => ReadonlyMap<string, number>;
   /** How many of a part the player has. */
   partsHeld?: (id: string) => number;
 }
@@ -94,6 +97,8 @@ const UNTOLD: readonly string[] = [
   'half-pint',
   'hearsay',
 ];
+/** The last page, which has no fish on it. */
+const FIRSTS_PAGE = 'firsts';
 /** The areas that have fish: each is a page of the book. */
 const PAGES = AREAS.filter((area) => FISH.some((fish) => fish.area === area.id));
 
@@ -238,6 +243,7 @@ export function entryLines(entry: BookEntry): string[] {
   const at = (tier: number) => (mastery[tier - 1] ?? 0).toLocaleString('en-GB');
   const lines = [
     `Caught ${entry.catches.toLocaleString('en-GB')}`,
+    ...(entry.firstAt === undefined ? [] : [`The first came on ${dateWords(entry.firstAt)}`]),
     `Heaviest ${formatWeight(entry.heaviestGrams)}`,
     ...carriedWords(entry.fishId),
     `Giant: ${entry.giant ? 'caught' : 'not yet'}   Tiny: ${entry.tiny ? 'caught' : 'not yet'}`,
@@ -363,6 +369,12 @@ export class BookPanel extends ListPanel {
     return area !== GREAT_PAGE && page.length > 0 && page.every((fish) => this.book?.has(fish.id));
   }
 
+  /** Opens the page of Firsts. */
+  openFirsts(): void {
+    this.area = FIRSTS_PAGE;
+    this.open();
+  }
+
   open(fishId?: string): void {
     this.chosen = fishId;
     this.look = {};
@@ -422,7 +434,10 @@ export class BookPanel extends ListPanel {
       ...BOSSES,
     ];
     const tabs = this.turns(
-      pages.map(({ id, name }) => ({ id: id as string, name, picture: areaPicture(id) })),
+      [
+        ...pages.map(({ id, name }) => ({ id: id as string, name, picture: areaPicture(id) })),
+        { id: FIRSTS_PAGE, name: 'Firsts', picture: 'firsts' as const },
+      ],
       this.area,
       (id) => {
         this.area = id;
@@ -433,9 +448,40 @@ export class BookPanel extends ListPanel {
     const species = FISH.find((fish) => fish.id === this.chosen);
     const boss = BOSSES.find((entry) => entry.id === this.area);
     return {
-      ...(species ? this.fishPage(species) : boss ? this.bossPage(boss) : this.areaPage()),
+      ...(species
+        ? this.fishPage(species)
+        : boss
+          ? this.bossPage(boss)
+          : this.area === FIRSTS_PAGE
+            ? this.firstsPage()
+            : this.areaPage()),
       tabs,
     };
+  }
+
+  /** Small things done one time, each with its day. Nothing here says how many there are in all. */
+  private firstsPage(): ListPage {
+    const has = this.options.firsts?.() ?? new Map<string, number>();
+    const body = firstsPage(has).flatMap(({ kind, had, hints }) => [
+      this.group(had.length > 0 ? `${KIND_NAMES[kind]}: ${had.length}` : KIND_NAMES[kind]),
+      ...had.map(({ first, day }) => this.first(first.name, first.words, dayWords(day))),
+      ...hints.map(({ hint }) => this.first('Not yet', hint)),
+    ]);
+    return {
+      title: 'Firsts',
+      of: 'Book',
+      line: has.size === 0 ? 'None so far' : `You have ${has.size}`,
+      body,
+      foot: [this.closing()],
+    };
+  }
+
+  private first(name: string, words: string, day?: string): HTMLElement {
+    const one = document.createElement('div');
+    one.className = `first${day === undefined ? ' hint' : ''}`;
+    one.append(this.text(name, 'name'), this.text(words));
+    if (day !== undefined) one.append(this.text(day, 'label'));
+    return one;
   }
 
   private areaPage(): ListPage {

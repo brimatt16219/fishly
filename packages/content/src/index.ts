@@ -161,6 +161,7 @@ export type * from './farTypes.ts';
 export { SHADOW_KINDS } from './farTypes.ts';
 export { FESTIVAL_PAGE, FESTIVALS } from './festivals.ts';
 export type { Festival, FestivalStep, TogetherRules, YearDay } from './festivalTypes.ts';
+export * from './firsts.ts';
 export { FLIGHT_ROOMS, FLIGHTS, flightOver } from './flights.ts';
 export { FLOTSAM } from './flotsam.ts';
 export { FROST } from './frost.ts';
@@ -200,6 +201,7 @@ export {
   type Part,
   type Recipe,
   type Relic,
+  type RodHead,
   type RodKept,
   type StockRules,
   type TrapKind,
@@ -266,6 +268,7 @@ export { LEVEL_LINES, levelLine } from './levelLines.ts';
 export { LEVELS } from './levels.ts';
 export { LOOKS } from './looks.ts';
 export { ROD_GLOWS, TRAILS, type Trail, WAKES } from './lookTrails.ts';
+export { CUTTING_ROD, LOVED_BAITS, LOVED_QUESTS } from './lovedFish.ts';
 export { QUARRY, type QuarryLedge, type QuarryRules } from './lowering.ts';
 export { DYES, type Dye } from './maps/dyes.ts';
 export { BLOCKING, ISLAND_PATHS, LANTERNQUAY_MAP, SEA_MAP } from './maps/lanternquay.ts';

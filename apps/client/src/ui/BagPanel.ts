@@ -30,6 +30,7 @@ import {
   type Relic,
   RODS,
   type Rod,
+  type RodHead,
   type RodKept,
   type RodShop,
   type SafeGear,
@@ -193,7 +194,7 @@ const TAB_LOOKS: Record<BagTab, { name: string; picture: TabPicture }> = {
 /** What the filter of the fish chooses from, in place of the cells. */
 type Filtering = 'rarity' | 'area' | 'order';
 /** And, among the rods, whose gift another borrows. */
-type Choosing = Filtering | 'lend';
+type Choosing = Filtering | 'lend' | 'head';
 /** What stands open: a thing of a tab, for whoever pressed it where it lies in the world. */
 export interface BagThing {
   tab: BagTab;
@@ -354,6 +355,11 @@ export const levelWords = (level: number): string => `Lv ${level}`;
 
 const lentWords = (rodId: string | undefined): string =>
   `Now it does what the ${RODS.find(({ id }) => id === rodId)?.name ?? 'other'} does`;
+
+const headWords = (heads: readonly RodHead[], flower: string | undefined): string => {
+  const head = heads.find((one) => one.flower === flower);
+  return head ? `Now it wears a ${head.name}` : 'Now it is all buds, and does nothing besides';
+};
 
 function fishName(fish: BagFish): string {
   return nameOf(fish, { fish: FISH, variants: VARIANTS });
@@ -669,6 +675,7 @@ export class BagPanel extends ListPanel {
       );
     }
     if (choosing === 'lend') return this.lendChoices(bag, option);
+    if (choosing === 'head') return this.headChoices(option);
     const now = this.filter[choosing];
     const kinds: readonly Kind[] = (choosing === 'rarity' ? raritiesIn : areasIn)(bag.fish);
     return this.choicesOf(
@@ -941,10 +948,12 @@ export class BagPanel extends ListPanel {
     // What it does before what is told of it: a row has room for little.
     const isExamined = this.options.examined?.().includes(rod.id) === true;
     const borrows = rod.gives?.borrows === true;
+    const heads = rod.gives?.heads;
     const works = (borrows && desk.working(rod.id)) || rod;
     const does = [
       rodLine(rod),
       ...(works.gives?.borrows || !borrows ? [] : [lentWords(desk.view.lent)]),
+      ...(heads ? [headWords(heads, desk.view.head)] : []),
       ...rodCoatWords(works),
       ...wornLines(bag.enchants[rod.id]),
       ...(record ? [landedWords(record)] : []),
@@ -975,6 +984,19 @@ export class BagPanel extends ListPanel {
         buttons.push(feed);
       }
       if (borrows) buttons.push(this.button('Borrow', () => this.choose('lend')));
+      if (heads) buttons.push(this.button('Flower', () => this.choose('head')));
+      const isBar = desk.view.bar === rod.id;
+      const bar = this.button(isBar ? 'Own bars' : 'Bar', () =>
+        desk.ask({ type: 'bar', rod: isBar ? null : rod.id }),
+      );
+      bar.setAttribute(
+        'aria-label',
+        isBar
+          ? 'Give each rod its own reel bar again'
+          : `Keep the reel bar of the ${rod.name}, whichever rod you hold`,
+      );
+      buttons.push(bar);
+      if (isBar) does.unshift('Its reel bar is on your reel, whichever rod you hold');
       if (small?.done) {
         const gild = this.button(isGilded ? 'Plain' : 'Gild', () =>
           desk.ask({ type: 'gild', rod: rod.id, on: !isGilded }),
@@ -1083,6 +1105,29 @@ export class BagPanel extends ListPanel {
       ...RODS.filter((rod) => bag.rods.includes(rod.id) && isLendable(rod)).map(({ id, name }) =>
         option(name, id === desk.view.lent, lend(id)),
       ),
+    );
+  }
+
+  /** The flowers whose callers the player has landed, for the rod that takes one. */
+  private headChoices(
+    option: (words: string, isOn: boolean, press: () => void) => HTMLElement,
+  ): HTMLElement {
+    const { desk } = this.options.tackle;
+    const caught = new Set([...this.options.book()].map(({ fishId }) => fishId));
+    const all = RODS.flatMap(({ gives }) => gives?.heads ?? []);
+    const put = (flower: string | null) => (): void => {
+      desk.ask({ type: 'head', flower });
+      this.choose(undefined);
+    };
+    return this.choicesOf(
+      option('Only buds', desk.view.head === undefined, put(null)),
+      ...all.map(({ flower, name, fish }) => {
+        const isOpen = caught.has(fish);
+        const words = isOpen ? name : `${name}: land its caller first`;
+        const one = option(words, flower === desk.view.head, put(flower)) as HTMLButtonElement;
+        one.disabled = !isOpen;
+        return one;
+      }),
     );
   }
 

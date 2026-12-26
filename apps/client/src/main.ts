@@ -319,6 +319,7 @@ import { HOUR_BELOW, isBelow, LOOK_BELOW } from './fen/roomBelow';
 import { Voices } from './fen/Voices';
 import { FestivalDesk, type TodayTab } from './festival/FestivalDesk';
 import { TodayPanel } from './festival/TodayPanel';
+import { FirstsDesk } from './firsts/FirstsDesk';
 import { DEMO_FISH, rarityName } from './fish/demoFish';
 import { designOf } from './fish/design';
 import { FishModel } from './fish/FishModel';
@@ -853,6 +854,8 @@ async function start(): Promise<void> {
   const rodSparks = new GearSparks(sparks);
   const bobberSparks = new GearSparks(sparks);
   let rodEffect: GearEffect | undefined;
+  /** The bobber on the line, as the room last said. */
+  let tiedOn: string | undefined;
   let bobberEffect: GearEffect | undefined;
   /** The light round special fish held up, and the player's own fish while they hold it. */
   const auras = new WorldAuras();
@@ -1433,6 +1436,16 @@ async function start(): Promise<void> {
   });
   document.body.append(late.moons.element, late.toll.element);
   if (world) scene.add(late.group);
+  /** The page of Firsts, and the pennants on the water. */
+  const firsts = new FirstsDesk({
+    models,
+    say: (words, lasts) => say(words, lasts),
+    changed: () => {
+      bookPanel.refresh();
+      bagPanel.refresh();
+    },
+  });
+  if (world) scene.add(firsts.group);
   /** The card at one's feet, the chair of the Telling, and one's own outlines in the long hall. */
   const unlanded = new UnlandedDesk({
     models,
@@ -2101,6 +2114,7 @@ async function start(): Promise<void> {
     biting: () => openNow('biting'),
     bosses: () => bossShow?.records ?? [],
     hunts: () => hunts?.records ?? [],
+    firsts: () => firsts.has,
     partsHeld: (id) => bagPanel.view?.pouch[id] ?? 0,
   });
   document.body.append(bookPanel.element);
@@ -2178,7 +2192,8 @@ async function start(): Promise<void> {
       chartPanel.ownChanged();
       bagPanel.refresh();
       const { rodId } = loop;
-      if (rodId) character.setRod(rodId, tackle.isGilded(rodId));
+      if (rodId) character.setRod(rodId, tackle.isGilded(rodId), tackle.view.head);
+      if (rodId) hud.dress.wear(tackle.barFor(rodId));
     },
     read: () => readStored(BELL_STORE),
     write: (bell) => writeStored(BELL_STORE, bell),
@@ -2671,6 +2686,7 @@ async function start(): Promise<void> {
         festival,
         late,
         unlanded,
+        firsts,
         swallow,
         inn,
         character,
@@ -4192,6 +4208,7 @@ async function start(): Promise<void> {
     rounds: bill?.rounds ?? 0,
     bargains: crewSide.bargains,
     unlanded: unlanded.deeds,
+    firsts: firsts.has.size,
   });
   /** A fish somebody asks for: its portrait, or its shape alone until one is in the book. */
   const fishPicture = (fishId: string, variant?: FishVariant): HTMLElement | undefined => {
@@ -5283,6 +5300,9 @@ async function start(): Promise<void> {
     const left = bag.baits.find((entry) => entry.id === bag.bait)?.count ?? 0;
     topBar.bait(BAITS.find((entry) => entry.id === bag.bait)?.name ?? '', left);
     line.setBobber(bag.bobber, ownCrest);
+    // Another one says its word as it is tied on.
+    if (tiedOn && tiedOn !== bag.bobber) sound.play('bobberLands', { of: bag.bobber });
+    tiedOn = bag.bobber;
     bobberEffect = BOBBERS.find((bobber) => bobber.id === bag.bobber)?.effect;
   };
   /** The catch card's last line: how full the bag is now the fish is in it. */
@@ -6354,6 +6374,7 @@ async function start(): Promise<void> {
     ledges?.left();
     late.left();
     unlanded.left();
+    firsts.left();
     inn?.left();
     pint?.left();
     comforts.left();
@@ -6572,6 +6593,7 @@ async function start(): Promise<void> {
     rope: (message) => rope?.hear(message),
     ledges: (message) => ledges?.hear(message),
     late: (message) => late.hear(message),
+    firsts: (message) => firsts.hear(message),
     unlanded: (message) => {
       unlanded.hear(message);
       bagPanel.refresh();
@@ -7269,6 +7291,7 @@ async function start(): Promise<void> {
         biteAt = seconds;
         sound.play('bite', { size: tell.splash });
         if (hasDuck()) sound.play('squeak');
+        sound.play('bobberBites', { of: bagPanel.view?.bobber ?? '' });
         const note = toldNote(rarity);
         if (rarity && note !== undefined) {
           sound.play('biteTold', { note });
@@ -7362,8 +7385,8 @@ async function start(): Promise<void> {
           const rod = RODS.find((entry) => entry.id === rodId);
           rodName = rod?.name ?? rodId;
           showRodSparks();
-          character.setRod(rodId, tackle.isGilded(rodId));
-          hud.dress.wear(rodId);
+          character.setRod(rodId, tackle.isGilded(rodId), tackle.view.head);
+          hud.dress.wear(tackle.barFor(rodId));
         }
         topBar.rod(rodName, loop.rodId);
         bagPanel.refresh();
@@ -7572,6 +7595,7 @@ async function start(): Promise<void> {
     if (!line.isFlown) {
       sound.play(isLava(x, z) ? 'sizzle' : 'plunk');
       if (hasDuck()) sound.play('squeak');
+      sound.play('bobberLands', { of: bagPanel.view?.bobber ?? '' });
       if (!pint?.lands) {
         ripple(x, z);
         splashes.burst(x, z, 7);
@@ -8735,6 +8759,7 @@ async function start(): Promise<void> {
     if (world) {
       comforts.update(seconds, player.position);
       festival.update(seconds);
+      firsts.update(seconds);
       unlanded.update({
         seconds,
         player: player.position,
@@ -9125,7 +9150,8 @@ async function start(): Promise<void> {
           inn?.use(player.position.x, player.position.z) ??
           comforts.use(player.position.x, player.position.z) ??
           festival.use(player.position.x, player.position.z) ??
-          temple?.use(player.position.x, player.position.z));
+          temple?.use(player.position.x, player.position.z) ??
+          firsts.use(player.position.x, player.position.z));
     }
     // At sea, what there is to do for a great fish comes before a boat or a net.
     const huntHere = hunts?.use();

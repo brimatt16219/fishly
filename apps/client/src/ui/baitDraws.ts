@@ -45,11 +45,12 @@ export function drawsOf(
   dark: DarkShapes,
 ): Draws {
   // One for a whole family goes by the shape of a fish, which anybody can see who has caught it.
-  const kin = BAITS.find(({ id }) => id === baitId)?.kin;
+  const { kin, only } = BAITS.find(({ id }) => id === baitId) ?? {};
   const caught = new Map(book.map((record) => [record.fishId, record]));
   const all = FISH.filter((species) => {
     const record = caught.get(species.id);
     if (!record) return false;
+    if (only) return species.id === only;
     return kin ? outlineOf(species) === kin : record.prefers?.bait?.includes(baitId);
   });
   const known = all.filter((species) => species.area === area);

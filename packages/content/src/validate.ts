@@ -620,6 +620,7 @@ function checkEarn(entry: Entry, earn: Earn, content: Content): void {
     case 'rounds':
     case 'evenings':
     case 'unlanded':
+    case 'firsts':
       entry.whole('earn.count', earn.count, 1, 200);
       break;
     case 'quest':
@@ -694,6 +695,7 @@ function checkLoadout(content: Content, problems: string[]): void {
     if (bait.soldIn !== null) entry.oneOf('soldIn', bait.soldIn, AREA_IDS);
     else if (
       !MOTHS.kinds.some((moth) => moth.bait === bait.id) &&
+      !bait.only &&
       !marketSells(content, 'bait', bait.id)
     ) {
       entry.fail('it is not sold, and no moth is this bait.');
@@ -710,6 +712,15 @@ function checkLoadout(content: Content, problems: string[]): void {
     if (bait.kin && (drawn.has(bait.id) || !bait.draw)) {
       entry.fail('it draws a family, so it needs a draw and no fish may prefer it by name.');
     }
+    if (bait.only !== undefined) {
+      const loves = content.fish.find(({ id }) => id === bait.only);
+      if (!loves) entry.fail(`the fish ${show(bait.only)} that wants it does not exist.`);
+      else if (isWonder(loves.rarity)) entry.fail('no bait may call a wonder.');
+      if (bait.soldIn !== null || bait.draw) entry.fail('for one fish alone: never sold, no draw.');
+      if (!content.quests.some(({ prize }) => prize.bait?.id === bait.id)) {
+        entry.fail('nobody gives it away.');
+      }
+    }
     if (bait.coats !== undefined) entry.range('coats', bait.coats, 1.01, 2);
     if (bait.coat) {
       const { id, chance } = bait.coat;
@@ -724,8 +735,8 @@ function checkLoadout(content: Content, problems: string[]): void {
     }
     if (bait.plain !== undefined) entry.range('plain', bait.plain, 1, 200);
     if (bait.gives) checkGives(entry, bait.gives, content);
-    const { stats, draw, coats, coat, gives, plain, lends } = bait;
-    const helps = Boolean(stats || draw || coats || coat || gives || plain || lends);
+    const { stats, draw, coats, coat, gives, plain, lends, only } = bait;
+    const helps = Boolean(stats || draw || coats || coat || gives || plain || lends || only);
     if (!helps && !bait.daft) entry.fail('it does nothing.');
     if (helps && bait.daft) entry.fail('it is daft, so it must do nothing else.');
   }

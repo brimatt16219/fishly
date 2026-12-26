@@ -2,6 +2,7 @@ import { DANGLES_BAITS } from './danglesGear.ts';
 import { DAYLIGHT_BAITS } from './daylightGear.ts';
 import { FROST_BAITS } from './frostGear.ts';
 import { LATE_BAITS } from './lateGear.ts';
+import { LOVED_BAITS } from './lovedFish.ts';
 import { ODD_BAITS } from './oddBaits.ts';
 import { STORM_BAITS } from './stormGear.ts';
 import { SWELTER_BAITS } from './swelterGear.ts';
@@ -206,6 +207,7 @@ export const BAITS: readonly Bait[] = [
     coat: { id: 'bloodmoon', chance: 0.02 },
   },
   ...ODD_BAITS,
+  ...LOVED_BAITS,
   ...FROST_BAITS,
   ...SWELTER_BAITS,
   ...DAYLIGHT_BAITS,

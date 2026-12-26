@@ -311,6 +311,7 @@ export function tiersOf(content: TierContent): Tiers {
         return { level: 140 };
       // By then nearly everybody has lost a great fish (`pnpm unlanded`).
       case 'unlanded':
+      case 'firsts':
       case 'stars':
       case 'whispers':
         return { level: 40 };

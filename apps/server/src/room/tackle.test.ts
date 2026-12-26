@@ -173,6 +173,51 @@ describe('the bare hook', () => {
   }, 60_000);
 });
 
+describe("the rod that takes a flower, and a reel bar of one's own", () => {
+  it('wears only what its player has landed the caller of, and everybody sees it', async () => {
+    const early = await pages.join('cutting-none');
+    expect(await ask(early, { type: 'head', flower: 'wickbell' })).toMatchObject({
+      problem: 'rod',
+    });
+    const playerId = await pages.player('tackle-cutting');
+    await pages.store.give(playerId, [{ kind: 'rod', id: 'cutting-rod' }]);
+    // What was landed long before the rod counts at once.
+    const caller = { ...SPRAT, fishId: 'cinder-petticoat' };
+    await pages.store.recordCatch(playerId, caller, crypto.randomUUID());
+    const page = await pages.join('tackle-cutting');
+    await until(() => page.count(ROOM.tackle, 'all') > 0, 'the drawers');
+    const { host } = page.seat;
+    const shown = () => page.server.state.players.get(page.id)?.head;
+    host.receive({ type: 'equip', rodId: 'cutting-rod' });
+    expect(await ask(page, { type: 'head', flower: 'sootpoppy' })).toMatchObject({
+      problem: 'flower',
+    });
+    expect(await ask(page, { type: 'head', flower: 'wickbell' })).toMatchObject({ type: 'all' });
+    expect(host.working.gives?.lends).toEqual({ time: 'night' });
+    expect(shown()).toBe('wickbell');
+    // Another rod in hand wears no flower.
+    host.receive({ type: 'equip', rodId: 'driftwood-rod' });
+    await until(() => shown() === '', 'the other rod');
+    expect(host.working.gives?.lends).toBeUndefined();
+    host.receive({ type: 'equip', rodId: 'cutting-rod' });
+    await until(() => shown() === 'wickbell', 'the vine again');
+    expect(await ask(page, { type: 'head', flower: null })).toMatchObject({ type: 'all' });
+    expect(host.working.gives?.lends).toBeUndefined();
+  });
+
+  it('keeps the bar of a rod that is theirs, and of no other', async () => {
+    const playerId = await pages.player('tackle-own-bar');
+    const page = await pages.join('tackle-own-bar');
+    await until(() => page.count(ROOM.tackle, 'all') > 0, 'the drawers');
+    expect(await ask(page, { type: 'bar', rod: 'sprig-rod' })).toMatchObject({ problem: 'rod' });
+    expect(await ask(page, { type: 'bar', rod: 'driftwood-rod' })).toMatchObject({
+      tackle: { bar: 'driftwood-rod' },
+    });
+    await page.leave();
+    expect(readTackle(await recordOf(playerId, TACKLE_RECORD)).bar).toBe('driftwood-rod');
+  });
+});
+
 describe('good company', () => {
   const company = RODS.find(({ id }) => id === 'good-company-rod');
   const plain = RODS[0];
