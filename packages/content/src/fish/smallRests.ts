@@ -15,7 +15,7 @@ export const RESTS_FISH: readonly FishSpecies[] = [
     rarity: 'common',
     hint: 'Left at the side of the plate. Swam off.',
     weight: { min: 0.06, max: 0.5 },
-    pricePerKg: 34,
+    pricePerKg: 32,
     look: {
       length: 0.2,
       depth: 0.5,
@@ -41,7 +41,7 @@ export const RESTS_FISH: readonly FishSpecies[] = [
     rarity: 'common',
     hint: 'Flat, yellow, and never where you put it down.',
     weight: { min: 0.05, max: 0.4 },
-    pricePerKg: 40,
+    pricePerKg: 38,
     look: {
       length: 0.2,
       depth: 0.72,

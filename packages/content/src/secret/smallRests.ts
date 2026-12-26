@@ -10,13 +10,13 @@ export const RESTS_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['marmalade'],
     share: 1,
     prefers: { bait: ['lugworm'] },
-    fight: { behaviours: ['darter'], tempo: 0.4, stamina: 0.25 },
+    fight: { behaviours: ['darter'], tempo: 0.28, stamina: 0.25 },
   },
   'butter-dab': {
     habitats: ['marmalade'],
     share: 1,
     prefers: { bait: ['lugworm'] },
-    fight: { behaviours: ['drifter'], tempo: 0.4, stamina: 0.3 },
+    fight: { behaviours: ['drifter'], tempo: 0.28, stamina: 0.3 },
   },
   'egg-soldier': {
     habitats: ['marmalade'],
@@ -46,13 +46,13 @@ export const RESTS_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['brim-water', 'ledge-water'],
     share: 1,
     prefers: { bait: ['lugworm'] },
-    fight: { behaviours: ['darter'], tempo: 0.45, stamina: 0.25 },
+    fight: { behaviours: ['darter'], tempo: 0.32, stamina: 0.25 },
   },
   'plumb-bob': {
     habitats: ['brim-water', 'ledge-water', 'old-water', 'snap-hole'],
     share: 1,
     prefers: { bait: ['peeler-crab'] },
-    fight: { behaviours: ['sulker'], tempo: 0.4, stamina: 0.35 },
+    fight: { behaviours: ['sulker'], tempo: 0.28, stamina: 0.35 },
   },
   ashlar: {
     habitats: ['brim-water', 'ledge-water', 'old-water', 'snap-hole'],
@@ -82,13 +82,13 @@ export const RESTS_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['first-thaw', 'black-pool'],
     share: 1,
     prefers: { bait: ['shore-shrimp'] },
-    fight: { behaviours: ['drifter'], tempo: 0.45, stamina: 0.3 },
+    fight: { behaviours: ['drifter'], tempo: 0.32, stamina: 0.3 },
   },
   'evening-smelt': {
     habitats: ['first-thaw', 'black-pool', 'under-lights'],
     share: 1,
     prefers: { bait: ['glow-grub'] },
-    fight: { behaviours: ['darter'], tempo: 0.5, stamina: 0.3 },
+    fight: { behaviours: ['darter'], tempo: 0.35, stamina: 0.3 },
   },
   'snowed-in': {
     habitats: ['first-thaw', 'black-pool', 'under-lights'],

@@ -1234,7 +1234,7 @@ Fisch's level 1,000 is estimated at hundreds of hours, so this is the same order
 | 3     | Lanternquay          | Driftwood   | 2,580  | 3,870  | 3,240               | 4,890            |
 | 3     | The Open Palm        | Driftwood   | 2,490  | 3,410  | 3,280               | 5,140            |
 | 10    | Drizzle End          | Lamplighter | 4,400  | 5,340  | 5,670               | 6,770            |
-| 10    | Upper Crust          | Lamplighter | 4,370  | 6,090  | 5,670               | 7,730            |
+| 10    | Upper Crust          | Lamplighter | 4,380  | 6,320  | 5,620               | 7,740            |
 | 10    | The Snuffed Light    | Lamplighter | 4,290  | 5,470  | 5,660               | 7,140            |
 | 10    | The open sea         | Lamplighter | 4,170  | 5,650  | 5,890               | 8,290            |
 | 10    | Lanternquay          | Lamplighter | 3,590  | 4,930  | 4,610               | 6,180            |
@@ -1245,7 +1245,7 @@ Fisch's level 1,000 is estimated at hundreds of hours, so this is the same order
 | 20    | Mothwick Wood        | Stairwright | 5,340  | 7,000  | 7,330               | 9,690            |
 | 20    | Seven Alone          | Stairwright | 5,260  | 7,350  | 7,010               | 9,650            |
 | 20    | Long Legs            | Stairwright | 5,050  | 6,400  | 6,930               | 8,940            |
-| 20    | Upper Crust          | Stairwright | 5,050  | 6,910  | 6,610               | 8,720            |
+| 20    | Upper Crust          | Stairwright | 5,040  | 7,030  | 6,560               | 8,720            |
 | 20    | Drizzle End          | Stairwright | 5,040  | 6,050  | 6,570               | 7,670            |
 | 20    | The Snuffed Light    | Stairwright | 4,910  | 6,200  | 6,580               | 8,130            |
 | 20    | The open sea         | Stairwright | 4,760  | 6,440  | 6,820               | 9,320            |
@@ -1260,8 +1260,8 @@ Fisch's level 1,000 is estimated at hundreds of hours, so this is the same order
 | 30    | Mothwick Wood        | Reefheart   | 7,930  | 8,520  | 11,020              | 11,530           |
 | 30    | The open sea         | Reefheart   | 7,780  | 7,860  | 11,340              | 11,160           |
 | 30    | Seven Alone          | Reefheart   | 7,790  | 8,840  | 10,550              | 11,520           |
-| 30    | The Lowering         | Reefheart   | 7,720  | 8,870  | 11,140              | 12,780           |
-| 30    | Upper Crust          | Reefheart   | 7,610  | 8,270  | 10,110              | 10,460           |
+| 30    | The Lowering         | Reefheart   | 7,820  | 9,290  | 11,130              | 12,780           |
+| 30    | Upper Crust          | Reefheart   | 7,580  | 8,290  | 10,040              | 10,460           |
 | 30    | Long Legs            | Reefheart   | 7,560  | 8,000  | 10,420              | 10,740           |
 | 30    | Quarterholm          | Reefheart   | 7,530  | 8,970  | 9,910               | 11,610           |
 | 30    | Raftmarket           | Reefheart   | 6,780  | 9,810  | 9,170               | 12,700           |
@@ -1276,7 +1276,7 @@ Fisch's level 1,000 is estimated at hundreds of hours, so this is the same order
 | 45    | Mistmere Fen         | Ferrypole   | 9,290  | 12,170 | 13,060              | 16,550           |
 | 45    | Stopclock            | Ferrypole   | 8,740  | 12,160 | 11,970              | 16,210           |
 | 45    | Quarterholm          | Ferrypole   | 8,410  | 11,090 | 10,860              | 13,860           |
-| 45    | The Lowering         | Ferrypole   | 8,270  | 10,680 | 12,000              | 15,120           |
+| 45    | The Lowering         | Ferrypole   | 8,330  | 10,940 | 11,970              | 15,030           |
 | 45    | The open sea         | Ferrypole   | 8,250  | 9,100  | 12,130              | 12,850           |
 | 45    | The Weighhouse       | Ferrypole   | 7,470  | 11,130 | 10,130              | 15,160           |
 | 45    | Raftmarket           | Ferrypole   | 6,990  | 11,370 | 9,530               | 14,780           |
@@ -1288,7 +1288,7 @@ Fisch's level 1,000 is estimated at hundreds of hours, so this is the same order
 | 60    | The Low Harbour      | Ferrypole   | 8,930  | 11,940 | 12,680              | 16,320           |
 | 60    | Stopclock            | Ferrypole   | 8,740  | 12,160 | 11,970              | 16,210           |
 | 60    | Quarterholm          | Ferrypole   | 8,410  | 11,090 | 10,860              | 13,860           |
-| 60    | The Lowering         | Ferrypole   | 8,270  | 10,680 | 12,000              | 15,120           |
+| 60    | The Lowering         | Ferrypole   | 8,330  | 10,940 | 11,970              | 15,030           |
 | 60    | The open sea         | Ferrypole   | 8,250  | 9,100  | 12,130              | 12,850           |
 | 60    | The Weighhouse       | Ferrypole   | 7,470  | 11,130 | 10,130              | 15,160           |
 | 60    | Raftmarket           | Ferrypole   | 6,990  | 11,370 | 9,530               | 14,780           |

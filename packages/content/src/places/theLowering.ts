@@ -137,8 +137,8 @@ const THINGS: readonly Row[] = [
   // On the second: a trestle, and a pair of boots that somebody meant to come back for.
   ['quarry-trestle', -10.6, LEDGE_2, -10.6, 45],
   ['bit-boot', -10.8, LEDGE_2, 5.2, 20, 0],
-  ['bit-boot', -10.7, LEDGE_2, 6, 40, 1],
-  ['bit-coil', 8.6, LEDGE_2, -10.6, 0, 1],
+  ['bit-boot', -10.7, LEDGE_2, 6, 40, 0],
+  ['bit-coil', 8.6, LEDGE_2, -10.6, 0, 0],
   ['quarry-block', -1, LEDGE_2, -10.7, 90, 1],
   // On the third, the hut with its chimney.
   ['quarry-snap-hut', SNAP_HUT.x, LEDGE_3, SNAP_HUT.z, 0],
