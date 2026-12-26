@@ -130,6 +130,7 @@ import {
   opensBellows,
   openWays,
   owedRods,
+  type Pose,
   PRIVACY,
   placeAt,
   placeIsOpen,
@@ -275,6 +276,7 @@ import { Findings } from './Findings.ts';
 import { Finds, hourNow, type Taken } from './Finds.ts';
 import { type Afloat, Fleet } from './Fleet.ts';
 import { Guilds, type Scoring } from './Guilds.ts';
+import { HalfPint } from './HalfPint.ts';
 import { Hall } from './Hall.ts';
 import { floorOf, Halls, hallIn, type Indoors, type Inside, onSeaMap } from './Halls.ts';
 import { Hazards } from './Hazards.ts';
@@ -406,6 +408,7 @@ const STEADY: ReadonlySet<string | number> = new Set([
   ROOM.boss,
   ROOM.playtest,
   ROOM.placeTest,
+  ROOM.halfPint,
 ]);
 const isSteady = (channel: string | number, message: unknown): boolean => {
   const { type } = (message ?? {}) as { type?: unknown };
@@ -1128,6 +1131,25 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     changed: () => this.tellCarriers(),
   });
 
+  /** The Half-Pint: who sits in one, which layer she is in, and what they found there. */
+  private readonly halfPint = new HalfPint(this.around, islandSettings.content.halfPint, {
+    now: seconds,
+    roomOf: (seat) => this.insides.roomOf(seat),
+    isTowed: (seat) => this.ray.tows(seat.id),
+    stand: (seat, at, why) => {
+      this.putAshore(seat, at, why, at.facing);
+      seat.firm = { x: at.x, z: at.z };
+      delete seat.onPast;
+    },
+    board: (seat, ownerId, on) => this.boardAt(seat, ownerId, on),
+    carried: (seat) => {
+      this.placeAboard(seat);
+      this.showPlace(seat);
+      this.tellPlace(seat);
+    },
+    kept: (seat, record, xp) => this.roundDone(seat, { coins: 0, xp }, record),
+  });
+
   /** Where players were who have just come back, and what the sea before this one had filled. */
   private readonly returning = new Returning(this.around, {
     outside: (seat) => this.outOfDoors(seat),
@@ -1135,6 +1157,12 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     swallow: (seat, boat) => {
       this.swallow.back(seat, boat);
       seat.putBack = true;
+    },
+    dived: (seat) => this.halfPint.dived(seat),
+    dive: (seat, was) => {
+      const isBack = this.halfPint.back(seat, was);
+      if (isBack) seat.putBack = true;
+      return isBack;
     },
     holds: this.canBeAt,
     wakesFrom: (seat, spot, afloat) => this.hazards.wakesFrom(seat, spot, afloat),
@@ -1227,7 +1255,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     coatsOf();
     this.walk = walkMapOf(islandSettings.content);
     this.fleet = new Fleet(islandSettings.content, this.walk);
-    this.fleet.backs = this.daylight.backs;
+    this.fleet.backs = [...this.daylight.backs, ...this.halfPint.backs];
     this.bell = new Bell(islandSettings.content.bell);
     this.shrine = new Shrine(islandSettings.content.shrine);
     this.shoals = new Shoals(islandSettings.content, this.walk, newSeed);
@@ -1481,6 +1509,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.onMessage(ROOM.swallow, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
       if (seat) this.swallow.receive(seat, message);
+    });
+    this.onMessage(ROOM.halfPint, (client, message: unknown) => {
+      const seat = this.seats.get(client.sessionId);
+      if (seat) this.halfPint.receive(seat, message);
     });
     this.onMessage(ROOM.door, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
@@ -1736,11 +1768,17 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       seed: newSeed,
       lands: (x, z, facing) =>
         this.seats.get(id)?.aboard
-          ? undefined
+          ? this.halfPint.lands(this.seats.get(id))
           : (this.reach.lands(this.seats.get(id), x, z, facing) ??
             this.deep.lands(this.seats.get(id), x, z) ??
             this.ember.lands(x, z, facing)),
       waterAt: (x, z, from, power) => {
+        // Out of the Half-Pint a line goes down in the layer that she is in, and nowhere else.
+        const under = this.halfPint.water(this.seats.get(id));
+        if (under) {
+          const { weather, season } = this.state;
+          return { ...under, time: timeOfDay(this.state.hour), weather, season };
+        }
         const mapped = this.walk.waterAt(x, z);
         if (!mapped || !this.walk.castReaches(from.x, from.z, x, z)) return undefined;
         // The pool in the Swallow may hold a sea that she passed.
@@ -1865,6 +1903,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         const seat = this.seats.get(id);
         const dives = seat && this.swallow.holdsLine(seat);
         if (dives) return dives;
+        const under = seat && this.halfPint.holdsLine(seat);
+        if (under) return under;
         const out = seat && this.hazards.noCast(seat);
         if (out) return out;
         const aboard = this.seats.get(id)?.aboard;
@@ -1991,6 +2031,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.lampRound.arrived(seat, saved?.quests);
     this.bill.arrived(seat, saved?.quests);
     this.daylight.arrived(seat, saved?.quests);
+    this.halfPint.arrived(seat, saved?.quests);
     this.caves.arrived(seat, saved?.quests);
     this.pets.arrived(seat, saved?.pets);
     this.jobs.arrived(seat, saved?.jobs);
@@ -2021,7 +2062,12 @@ export class IslandRoom extends Room<{ state: IslandState }> {
 
   /** Where on the sea somebody is who is in a room of any kind. Nothing for somebody who is out. */
   private outOfDoors(seat: Seat): { x: number; z: number } | undefined {
-    return this.wayOut(seat) ?? this.swallow.outside(seat) ?? this.insides.outside(seat);
+    return (
+      this.wayOut(seat) ??
+      this.swallow.outside(seat) ??
+      this.halfPint.outside(seat) ??
+      this.insides.outside(seat)
+    );
   }
 
   /** Before the way in to the hall, the grotto, the hold or the Bellows that a player is in. */
@@ -2190,6 +2236,13 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     // Another server may still have a page of theirs, when there are several or while a new version goes up.
     page.key = await store.claim(playerId, {
       ask: () => this.social.tell(playerId, { kind: 'taken', turn }),
+      gone: () => page.replaced,
+      // Whoever still has them did not make way, since it sat down later than this page
+      // asked. Now this one is the later.
+      forced: () => {
+        turn.at = Date.now();
+        this.social.tell(playerId, { kind: 'taken', turn });
+      },
     });
     // Read only now, when nothing they did elsewhere is still to be written.
     return {
@@ -2571,6 +2624,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.lampRound.greet(seat);
     this.bill.greet(seat);
     this.daylight.greet(seat);
+    this.halfPint.greet(seat);
     this.jar.greet(seat);
     this.caves.greet(seat);
     this.choir.greet(seat);
@@ -2652,6 +2706,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.round.left(seat);
       this.jugs.left(seat);
       this.daylight.left(seat);
+      this.halfPint.left(seat);
     }
     const page = this.pages.get(client.sessionId);
     this.pages.delete(client.sessionId);
@@ -3894,6 +3949,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     // The rafts have cast off: the pages hear of it at once, as everybody on them does.
     if (this.state.raft !== this.fleet.raftmarket.stay.number) this.tellCarriers();
     this.daylight.tick();
+    this.halfPint.tick();
     for (const seat of this.seats.values()) this.carryOn(seat);
     for (const ownerId of this.fleet.makeWay()) {
       this.showBoat(ownerId);
@@ -4350,6 +4406,22 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private tellSail(seat: Seat): void {
     const at = this.fleet.of(seat.id)?.at;
     if (at) this.tellBoat(seat, { type: 'sail', ...at });
+  }
+
+  /** Sits a player down on a boat or in something else that carries them, wherever they were. */
+  private boardAt(seat: Seat, ownerId: string, on: Pose): void {
+    const left = seat.aboard?.ownerId;
+    seat.host.pullIn('You climbed aboard.');
+    this.arches.stop(seat);
+    this.ring.stop(seat);
+    this.bells.stop(seat);
+    this.rope.stop(seat);
+    seat.aboard = { ownerId, on: { ...on, at: performance.now() } };
+    this.placeAboard(seat);
+    for (const id of new Set([left, ownerId])) if (id !== undefined) this.showLantern(id);
+    this.showPlace(seat);
+    this.tellPlace(seat);
+    if (ownerId === seat.id) this.tellSail(seat);
   }
 
   /** Takes a player off a boat and stands them at a spot on the island. */
@@ -6997,6 +7069,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       late,
       unlanded,
       swallow,
+      halfPint,
       pour,
       daylight,
       rains,
@@ -7095,6 +7168,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (typeof late === 'object' && late !== null) this.late.choose(seat, late);
     if (typeof unlanded === 'object' && unlanded !== null) this.unlanded.choose(seat, unlanded);
     if (typeof swallow === 'object' && swallow !== null) this.swallow.choose(seat, swallow);
+    if (seat && typeof halfPint === 'object' && halfPint !== null) {
+      const spot = this.halfPint.choose(seat, halfPint);
+      if (spot) this.putAshore(seat, spot);
+    }
     if (seat && Number.isInteger(pour) && (pour as number) >= 0 && (pour as number) <= 30) {
       this.jugs.force(seat, pour as number);
     }

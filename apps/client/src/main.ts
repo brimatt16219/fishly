@@ -43,6 +43,7 @@ import {
   GUESTS,
   GUIDE,
   GUILDS,
+  HALF_PINT,
   HANDS,
   HAZARDS,
   HIDDEN_PLACES,
@@ -338,6 +339,7 @@ import { DeepShow } from './godsdeep/DeepShow';
 import { LedgeShow } from './godsdeep/LedgeShow';
 import { DEEP_WATER, deepPlace } from './godsdeep/look';
 import { Statues } from './guild/Statues';
+import { HalfPintDesk } from './halfPint/HalfPintDesk';
 import { decorModel } from './hall/decorModel';
 import { Furnish } from './hall/Furnish';
 import { GrottoScene } from './hall/GrottoScene';
@@ -966,6 +968,32 @@ async function start(): Promise<void> {
     : undefined;
   if (daylight) scene.add(daylight.group, daylight.onTheSea);
 
+  /** The Half-Pint: her hulls, the deep, and the window over the picture. */
+  const pint = world
+    ? new HalfPintDesk({
+        rules: HALF_PINT,
+        models,
+        rig: () => rig,
+        canvas: () => pipeline.canvas,
+        ask: (request) => link.askHalfPint(request),
+        say: (words, lasts) => say(words, lasts),
+        play: (effect) => sound.play(effect),
+        announce: (heading, title, lines) => banner.announce(heading, title, lines),
+        darken: (lasts) => {
+          fade.classList.add('dark');
+          wakesAt = seconds + lasts;
+        },
+        before: () => loop.walk(),
+        nameOf: (id) => others.nameOf(id),
+        ownId: () => link.id,
+        isEarned: () => questLog.done().some(({ id }) => id === HALF_PINT.errand),
+      })
+    : undefined;
+  if (pint) {
+    scene.add(pint.group);
+    document.body.append(pint.window.element, pint.window.over, pint.panel.element, pint.button);
+  }
+
   /** Every boat on the water. */
   const boats = new Boats(
     {
@@ -976,7 +1004,7 @@ async function start(): Promise<void> {
       wakeOf: (ownerId) => (ownerId === link.id ? look.wake : others.wakeOf(ownerId)),
     },
     // Those that carry players and no boats come after those that boats are tied to.
-    [...carriers, ...(daylight?.beasts ?? [])],
+    [...carriers, ...(daylight?.beasts ?? []), ...(pint?.hulls ?? [])],
   );
   scene.add(boats.group);
 
@@ -1191,6 +1219,7 @@ async function start(): Promise<void> {
         const under = boats.carrierOf(aboard);
         return under ? toSea(under.at, spot.x, spot.z) : spot;
       },
+      hides: (aboard) => pint?.hides(aboard) === true,
       sees: (inside, x, z) => {
         const { position } = player;
         if (isIndoors(position.z)) return floorAt(position)?.sees(inside, x, z) === true;
@@ -2887,6 +2916,7 @@ async function start(): Promise<void> {
         child !== player &&
         child !== others.group &&
         child !== boats.group &&
+        child !== pint?.group &&
         child !== dawdler?.group &&
         child !== daylight?.group &&
         child !== raft?.group &&
@@ -3078,6 +3108,8 @@ async function start(): Promise<void> {
   const isOpenWater = (x: number, z: number): boolean => {
     // The net that a letter is for is as good as water.
     if (small?.takesLetter(x, z)) return true;
+    // Straight down out of the Half-Pint there is always some.
+    if (pint?.lands) return true;
     if (!works.isThere(walk?.waterAt(x, z)) || !late.isThere(walk?.waterAt(x, z))) return false;
     const level = poolLevel(x, z);
     const ground = groundAt(x, z);
@@ -3660,6 +3692,23 @@ async function start(): Promise<void> {
     visitPanel.update(undefined);
     welcomeDue = false;
   };
+  /** The layer of the deep that is drawn in place of the sea, by its id. */
+  let deepShown: string | undefined;
+  let deepWide = false;
+  const deepDark = new THREE.Color();
+  /** Down there is no sky and no sea to look at: only the layer, in its own light. */
+  const showDeep = (): void => {
+    const layer = pint?.layer;
+    splashes.mesh.visible = !layer;
+    if (!layer) return;
+    sky.indoors = true;
+    sky.room = pint?.light;
+    scene.background = deepDark.setHex(layer.look.dark);
+    water.mesh.visible = false;
+    weatherShow.group.visible = false;
+    setReflections(false);
+    lampClock = 1;
+  };
   /** Shows the inside of the hall or the world outside, whichever the player is in. */
   const showIndoors = (inside: boolean): void => {
     const room = insides?.at(player.position);
@@ -3673,6 +3722,8 @@ async function start(): Promise<void> {
     setReflections(QUALITY[quality].reflections && !inside);
     lampClock = 1;
     fade.classList.add('dark');
+    // Out of the pool of the hall one is under water again.
+    showDeep();
   };
   // --- The workbench ---
   // The room takes the parts and makes the thing; the panel asks and shows.
@@ -4906,6 +4957,7 @@ async function start(): Promise<void> {
       works.scales,
       late.moons,
       late.toll,
+      ...(pint ? [pint.panel] : []),
       unlanded.card,
       unlanded.telling,
       nowPanel,
@@ -4950,6 +5002,7 @@ async function start(): Promise<void> {
       works.scales,
       late.moons,
       late.toll,
+      ...(pint ? [pint.panel] : []),
       unlanded.card,
       unlanded.telling,
       nowPanel,
@@ -5164,7 +5217,8 @@ async function start(): Promise<void> {
   const outOfDoors = (): { x: number; z: number } => {
     const { x, z } = player.position;
     const floor = insideOf(x, z);
-    if (!floor) return inn?.outside({ x, z }) ?? insides?.outside({ x, z }) ?? { x, z };
+    if (!floor)
+      return pint?.outside ?? inn?.outside({ x, z }) ?? insides?.outside({ x, z }) ?? { x, z };
     const ways = {
       grotto: ALTAR.way,
       hold: HOLD_RULES.out,
@@ -6119,6 +6173,9 @@ async function start(): Promise<void> {
   /** What the button offers about boats: stepping aboard one, or back ashore. */
   const boatUse = (): (Use & { away: number }) | undefined => {
     const { aboard } = crew;
+    const inPint = pint?.use();
+    if (inPint) return { ...inPint, places: [] };
+    if (pint?.isIn) return undefined;
     const under = carrierUnder(aboard?.ownerId);
     if (under && aboard) return carrierUse(under.rules, aboard);
     if (aboard && daylight?.under(aboard.ownerId)) {
@@ -6257,6 +6314,7 @@ async function start(): Promise<void> {
     late.left();
     unlanded.left();
     inn?.left();
+    pint?.left();
     comforts.left();
     festival.left();
     doorsOpen = undefined;
@@ -6342,6 +6400,7 @@ async function start(): Promise<void> {
         (!aboard || carrierUnder(aboard.ownerId) !== undefined) &&
         !hop.going &&
         !isIndoor &&
+        !pint?.isIn &&
         !isFighting &&
         !isCalled &&
         !hasFish &&
@@ -6477,6 +6536,7 @@ async function start(): Promise<void> {
       bagPanel.refresh();
     },
     swallow: (message) => inn?.hear(message),
+    halfPint: (message) => pint?.hear(message),
     swap: (message) => swapPanel.hear(message),
     stalls: (message) => {
       ownStallPanel.hear(message);
@@ -6552,7 +6612,8 @@ async function start(): Promise<void> {
         wakesAt = seconds + STEP_SECONDS;
       }
       if (was !== move.aboard) {
-        hop.start(player.position);
+        // Into her and out of her it is dark: nobody jumps down a mile of water.
+        if (!pint?.hides(was) && !pint?.hides(move.aboard)) hop.start(player.position);
         boats.cutAway(move.aboard);
         strideLeft = 0;
         moveSent.x = Number.NaN;
@@ -6859,6 +6920,7 @@ async function start(): Promise<void> {
   let deepTips = 0;
   /** Where a cast of this charge would land. */
   const landingFor = (charge: number): { x: number; z: number } => {
+    if (pint?.lands) return pint.lands;
     const { x, z } = player.position;
     if (kite && flies()) return kite.spot(x, z, facing);
     const hole = crew.aboard ? undefined : frost?.lands(x, z, facing);
@@ -7354,6 +7416,7 @@ async function start(): Promise<void> {
       frost,
       swelter,
       daylight,
+      pint,
       storm,
       city,
       whirls,
@@ -7467,8 +7530,10 @@ async function start(): Promise<void> {
     if (!line.isFlown) {
       sound.play(isLava(x, z) ? 'sizzle' : 'plunk');
       if (hasDuck()) sound.play('squeak');
-      ripple(x, z);
-      splashes.burst(x, z, 7);
+      if (!pint?.lands) {
+        ripple(x, z);
+        splashes.burst(x, z, 7);
+      }
     }
     loop.lineLanded();
   };
@@ -7750,7 +7815,7 @@ async function start(): Promise<void> {
       ((actionHeld || tapped) && !actionWasHeld) || (!panelOpen && keys.wasPressed('KeyB'));
     actionWasHeld = actionHeld;
     // Walking away calls a cast off and brings the line in, but not with a fish on.
-    if (wantsToMove) {
+    if (wantsToMove && (!pint?.isIn || pint.steers)) {
       loop.walk();
       // On their feet at once; the room says so to the others.
       if (!loop.busy) character.act(undefined);
@@ -8025,6 +8090,8 @@ async function start(): Promise<void> {
       moved = tested.moved;
       facing = tested.facing;
       player.rotation.y = facing;
+    } else if (pint?.isIn) {
+      // Nobody walks about in a bath: what would move them moves her, or her light.
     } else if (crew.aboard) {
       // Behind the Weatherback the wheel answers with a line out.
       const hands = bossShow?.ray.steers || (character.action === 'free' && !isTied);
@@ -8073,6 +8140,21 @@ async function start(): Promise<void> {
     // Feet follow the ground, quickly but not in one jump. Over open water
     // there is no ground, and the character keeps the height it had.
     // The room hears where the player is a few times a second while it changes.
+    const steered = wantsToMove ? push / Math.max(move.length(), 0.001) : 0;
+    pint?.walk({
+      seconds,
+      delta,
+      aboard: crew.aboard?.ownerId,
+      player: player.position,
+      push: { x: move.x * steered, z: move.z * steered },
+      isFishing: loop.stage !== 'idle' && loop.stage !== 'returning',
+      isBusy: loop.busy,
+    });
+    if (pint && deepShown !== pint.layer?.id) {
+      deepShown = pint.layer?.id;
+      if (!deepShown) showIndoors(within);
+      showDeep();
+    }
     boats.update(delta, seconds, frameNow, crew.own);
     if (crew.aboard) {
       const { ownerId, x, z } = crew.aboard;
@@ -8339,7 +8421,7 @@ async function start(): Promise<void> {
         ? 12
         : (bossShow?.hart.skyHour(sky.hour) ??
           works.skyHour(sky.hour, player.position.x, player.position.z, delta));
-    if (!inHall) weatherShow.group.visible = !below && !placeTest?.isOn;
+    if (!inHall) weatherShow.group.visible = !below && !placeTest?.isOn && !pint?.layer;
     insides?.update(delta, seconds, player.position);
     cups?.update(seconds, player.position);
     runSides(seconds);
@@ -8853,7 +8935,7 @@ async function start(): Promise<void> {
       { weather: weatherSeen(), hour: sky.hour },
       sailed && { kind: sailed.boat.id, at: sailed.at },
     );
-    if (crew.aboard && walk && seconds - waterChecked >= WATER_CHECK_EVERY) {
+    if (crew.aboard && !pint?.isIn && walk && seconds - waterChecked >= WATER_CHECK_EVERY) {
       waterChecked = seconds;
       const over = walk.waterAt(player.position.x, player.position.z)?.habitat;
       if (over === 'deep' && waterOver !== undefined && waterOver !== 'deep') {
@@ -9125,7 +9207,7 @@ async function start(): Promise<void> {
     } else if (inRoom && !inRoom.room.openAir) {
       const rain = weatherShow.look.rain * (inRoom.room.look.rain ?? 0);
       sound.update(sky.hour, rain, false, false);
-    } else if (below) sound.update(sky.hour, 0, false, false);
+    } else if (below || pint?.layer) sound.update(sky.hour, 0, false, false);
     else {
       sound.update(
         sky.heldHour ?? sky.hour,
@@ -9142,10 +9224,18 @@ async function start(): Promise<void> {
     const builtAt = deepFloor(player.position.x, player.position.z) ? player.position : airAt;
     const beyond = insides?.wanted(player.position);
     const innWants = inn?.wanted;
-    for (const pack of [...(beyond?.packs ?? []), ...(innWants?.packs ?? [])]) models.fetch(pack);
+    for (const pack of [
+      ...(beyond?.packs ?? []),
+      ...(innWants?.packs ?? []),
+      ...(pint?.packs ?? []),
+    ])
+      models.fetch(pack);
     world?.update(builtAt.x, builtAt.z, {
       ...(beyond && {
-        rooms: { ...beyond.rooms, near: [...beyond.rooms.near, ...(innWants?.near ?? [])] },
+        rooms: {
+          ...beyond.rooms,
+          near: [...beyond.rooms.near, ...(innWants?.near ?? []), ...(pint?.near ?? [])],
+        },
       }),
       // A flight over a place looks at what is far from the player.
       ...((views.landing.going || photo.isOpen) && { seen: rig.focus }),
@@ -9200,6 +9290,12 @@ async function start(): Promise<void> {
       placeTest.focus(rig.focus);
     }
     if (glass.focus) rig.focus.copy(glass.focus);
+    const deepAt = pint?.lands;
+    if (pint && deepAt) rig.focus.set(deepAt.x, 0, deepAt.z);
+    if (pint && (deepAt !== undefined) !== deepWide) {
+      deepWide = deepAt !== undefined;
+      views.held = deepWide ? true : undefined;
+    }
     const tankSeen = inHall ? (hallPanel.tank ?? guildHallPanel.tank) : undefined;
     if (dressing) {
       // Close in on the character, facing the camera, above the panel on a phone.
@@ -9241,16 +9337,20 @@ async function start(): Promise<void> {
       }
       rig.raise = upright ? (bossShow?.raise ?? 0) : 0;
       // A small room is seen whole, and from nearer.
-      const framed = placeTest?.isOn
-        ? { zoom: placeTest.zoom, middle: undefined }
-        : inRoom && insides?.frame(inRoom, rig.span);
+      const framed = deepAt
+        ? { zoom: pint?.zoom ?? 1, middle: undefined }
+        : placeTest?.isOn
+          ? { zoom: placeTest.zoom, middle: undefined }
+          : inRoom && insides?.frame(inRoom, rig.span);
       if ((framed?.zoom ?? 1) !== roomZoom) {
         roomZoom = framed?.zoom ?? 1;
         rig.setZoom(roomZoom);
       }
       if (framed?.middle) rig.focus.copy(framed.middle);
     }
-    player.visible = !tankSeen && placeTest?.hides !== true;
+    player.visible = !tankSeen && placeTest?.hides !== true && !pint?.isIn;
+    if (deepAt) line.object.visible = false;
+    pint?.draw(delta, { sink: line.sink, aside: line.drag.length() });
     photo.lead(rig.focus);
     rig.nudge.set(feel.nudge.x, feel.nudge.y);
     rig.update(delta);
@@ -9463,6 +9563,7 @@ async function start(): Promise<void> {
       late.goal ??
       unlanded.goal ??
       inn?.goal ??
+      pint?.goal ??
       lampShow?.goal ??
       bill?.goal ??
       cups?.goal ??
@@ -9514,7 +9615,7 @@ async function start(): Promise<void> {
       }
     }
     const friendInSight = toFriend !== undefined && !panelOpen && !card.visible;
-    if (glass.on || homes?.seeks) pointed = false;
+    if (glass.on || homes?.seeks || pint?.isIn) pointed = false;
     guideBar.update(
       arches?.next ??
         ring?.next ??
@@ -9545,6 +9646,7 @@ async function start(): Promise<void> {
     const beside = carriers.some((one) => one.away(seaX, seaZ) < one.rules.radius + 15);
     const lookout =
       crew.aboard &&
+      !pint?.isIn &&
       !beside &&
       !inFight &&
       !(touch.visible && helmTip) &&
@@ -9575,6 +9677,7 @@ async function start(): Promise<void> {
                 ...(bossShow?.ray.signs(atX, atZ) ?? []),
                 ...(hunts?.marks(atX, atZ, true) ?? []).map((one) => ({ ...one, first: true })),
                 ...whirls.marks(atX, atZ),
+                ...(pint?.marks(atX, atZ) ?? []),
                 ...placesAhead(
                   inUnheardMist(atX, atZ) ? NO_SEA : seaHeardOf,
                   atX,
@@ -9662,6 +9765,7 @@ async function start(): Promise<void> {
           ...(bossShow?.still.lamps ?? []),
           ...(jar?.lamps ?? []),
           ...(small?.lamps ?? []),
+          ...(pint?.lamps ?? []),
           ...festival.lamps,
         ];
         lightNearest({ ...lamps, spots }, rig.focus.x, rig.focus.z);

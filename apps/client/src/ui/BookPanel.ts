@@ -91,6 +91,7 @@ const UNTOLD: readonly string[] = [
   'undersold',
   'one-root',
   'the-swallow',
+  'half-pint',
   'hearsay',
 ];
 /** The areas that have fish: each is a page of the book. */

@@ -141,6 +141,19 @@ export const PLACES = [
   // Under the Weighhouse, for whoever has lost a fish. Without the fish that they lost, which come first.
   { name: 'The Unlanded', area: 'hearsay', levels: [20, 100], waters: { 'other-shore': {} } },
   // Inside a whale: her pool, and the water of the porch among the boats, which has the small ones only.
+  // Whoever has the lamp lets the line down beside a fish for most of their casts.
+  {
+    name: 'The Green',
+    area: 'half-pint',
+    levels: [50, 90],
+    waters: { 'the-green': { wait: sooner(CONTENT.halfPint.wait, 0.7), walk: 3 } },
+  },
+  {
+    name: 'The Snow',
+    area: 'half-pint',
+    levels: [90, 140],
+    waters: { 'the-snow': { wait: sooner(CONTENT.halfPint.wait, 0.7), walk: 3 } },
+  },
   {
     name: 'The Swallow',
     area: 'the-swallow',

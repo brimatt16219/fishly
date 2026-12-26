@@ -330,10 +330,11 @@ export function thingWords(thing: Thing): string {
     ...AQUARIUM.decor,
     ...TRAPS.kinds,
     ...KEY_THINGS,
+    ...RODS,
   ];
   const name = list.find((entry) => entry.id === thing.id)?.name ?? thing.id;
-  // A boat's name says that it is one.
+  // A boat's or a rod's name says that it is one.
   if (thing.kind === 'decor') return `${name} for a tank`;
-  const isNamed = ['boat', 'trap', 'key'].includes(thing.kind);
+  const isNamed = ['boat', 'trap', 'key', 'rod'].includes(thing.kind);
   return isNamed ? name : `${name} ${thing.kind}`;
 }

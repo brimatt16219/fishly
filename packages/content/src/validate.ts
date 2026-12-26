@@ -79,6 +79,7 @@ import { checkFurniture } from './validateFurniture.ts';
 import { checkGear, checkGives } from './validateGear.ts';
 import { checkGodsdeep } from './validateGodsdeep.ts';
 import { checkGuilds, guildThings } from './validateGuilds.ts';
+import { checkHalfPint } from './validateHalfPint.ts';
 import { checkHazards } from './validateHazards.ts';
 import { checkHunts, GREAT_AREA } from './validateHunts.ts';
 import { checkInsides } from './validateInsides.ts';
@@ -190,6 +191,7 @@ export function validate(content: Content): string[] {
   checkGuilds(content, (where) => new Entry(where, problems));
   checkWander(content, problems);
   checkSwallow(content, problems);
+  checkHalfPint(content, problems);
   checkTrade(content, problems);
   checkLargePlaces(LARGE_PLACES, problems);
   checkHazards(content, problems);

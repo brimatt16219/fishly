@@ -46,6 +46,7 @@ import { ROPE_ROUND } from './godsdeepRound.ts';
 import { GUESTS } from './guests.ts';
 import { GUIDE } from './guide.ts';
 import { GUILDS } from './guilds.ts';
+import { HALF_PINT } from './halfPint.ts';
 import { HANDS } from './handActs.ts';
 import { HAZARDS } from './hazards.ts';
 import { HIDDEN_PLACES, TITLES } from './hidden.ts';
@@ -100,6 +101,7 @@ import { FROSTSPIRE_REACH_SECRETS } from './secret/frostspireReach.ts';
 import { GLASSWRACK_SECRETS } from './secret/glasswrack.ts';
 import { GODSDEEP_SECRETS } from './secret/godsdeep.ts';
 import { GREAT_FISH_SECRETS } from './secret/greatFish.ts';
+import { HALF_PINT_SECRETS } from './secret/halfPint.ts';
 import { HUNTERS } from './secret/hunters.ts';
 import { HUNT_SECRETS } from './secret/hunts.ts';
 import { KETTLE_ROCK_SECRETS } from './secret/kettleRock.ts';
@@ -245,6 +247,7 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...LOW_HARBOUR_SECRETS,
   ...UNDERSOLD_SECRETS,
   ...SWALLOW_SECRETS,
+  ...HALF_PINT_SECRETS,
   ...UNLANDED_SECRETS,
   ...ONE_ROOT_SECRETS,
   ...OPEN_SEA_SECRETS,
@@ -345,6 +348,7 @@ export const CONTENT: Content = {
   ledges: LEDGE_RULES,
   late: LATE,
   swallow: SWALLOW,
+  halfPint: HALF_PINT,
   unlanded: UNLANDED,
   jar: JAR,
   ring: RING,

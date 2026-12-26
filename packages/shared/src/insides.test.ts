@@ -1,5 +1,6 @@
 import {
   CUPS,
+  HALF_PINT,
   HIDDEN_PLACES,
   INSIDE_ROOMS,
   INSIDES,
@@ -113,7 +114,10 @@ describe('the rooms of every inside', () => {
       }));
       const stands = isNight(room.id)
         ? lain
-        : doors.filter((one) => one.to.room === room.id).map(({ to }) => to);
+        : // One comes to the banker's hall in the Half-Pint, and climbs out of its pool.
+          room.id === HALF_PINT.hall.room
+          ? [{ room: room.id, x: HALF_PINT.hall.x, z: HALF_PINT.hall.z }]
+          : doors.filter((one) => one.to.room === room.id).map(({ to }) => to);
 
       it('has somewhere to stand by each of its doors, and a way from any to any other', () => {
         expect(stands.length).toBeGreaterThan(0);
@@ -263,6 +267,11 @@ describe('doors', () => {
     expect(wayThrough(doors, studio, 'scullery', nothing)?.door.id).toBe('studio-door');
     for (const { room, inside } of INSIDE_ROOMS) {
       const out = outOf(doors, room.id);
+      if (room.id === HALF_PINT.hall.room) {
+        // The way out is the boat one came in.
+        expect(out, room.id).toBeUndefined();
+        continue;
+      }
       if (inside.of === 'swallow') {
         // She swims about, so no door of hers leads to a fixed place: the room lets one out, from her porch.
         expect(out, room.id).toBeUndefined();
