@@ -203,6 +203,17 @@ export const AREAS: readonly Area[] = [
     baseXp: 26,
     habitats: [{ id: 'coin-pool', name: 'The Coin Pool' }],
   },
+  // In a whale (`swallow.ts`). Her pool has eight of its own, and for a while whatever swims where she is.
+  {
+    id: 'the-swallow',
+    name: 'The Swallow',
+    levels: null,
+    baseXp: 26,
+    habitats: [
+      { id: 'belly-pool', name: 'Her Belly' },
+      { id: 'berth-water', name: 'Behind the Baleen' },
+    ],
+  },
   // No place at all, but a page of the book for what comes up only in a trap (`fish/potLuck.ts`).
   {
     id: 'pot-luck',

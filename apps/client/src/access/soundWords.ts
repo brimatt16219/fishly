@@ -69,6 +69,10 @@ export const SOUND_WORDS: Readonly<Partial<Record<Effect | 'thunder', string>>> 
   rowHeard: 'They heard that',
   dawdlerStep: 'A great foot comes down',
   dawdlerGroan: 'A long, slow groan',
+  whaleBlow: 'A whale blows',
+  whaleSong: 'She sings, low',
+  whaleGulp: 'She swallows',
+  whaleSneeze: 'She sneezes',
   billCall: 'A number is called',
   // Great fish that come by
   huntNews: 'Something great is about',

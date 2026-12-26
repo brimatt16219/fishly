@@ -49,6 +49,7 @@ import { STORMCROWN_FISH } from './fish/stormcrown.ts';
 import { STORMCROWN_BASIN_FISH } from './fish/stormcrownBasins.ts';
 import { STRAY_FISH } from './fish/strays.ts';
 import { SUNKEN_CHOIR_FISH } from './fish/sunkenChoir.ts';
+import { SWALLOW_FISH } from './fish/swallow.ts';
 import { SWELTER_FISH } from './fish/swelter.ts';
 import { SWELTER_BASIN_FISH } from './fish/swelterBasin.ts';
 import { SWELTER_CAVE_FISH } from './fish/swelterCave.ts';
@@ -218,6 +219,7 @@ export { FOXFIRE_WITHIN } from './insides/cuttings.ts';
 export { SLEEPERS } from './insides/godsdeepLater.ts';
 export { INSIDE_ROOMS, INSIDES, inRoom } from './insides/index.ts';
 export { SPYGLASS } from './insides/quayTale.ts';
+export { SWALLOW_THINGS } from './insides/swallowInsides.ts';
 export { OLD_BOAT } from './insides/undersoldInsides.ts';
 export type {
   DoorKind,
@@ -355,6 +357,8 @@ export { GLASS_POOL, STORM } from './storm.ts';
 export type * from './stormTypes.ts';
 export { STORM_DEEDS } from './stormTypes.ts';
 export { STRAYS, type StrayKind, type StrayRules, type StrayWeather } from './strays.ts';
+export { SWALLOW, SWALLOW_JOINTS } from './swallow.ts';
+export type * from './swallowTypes.ts';
 export { SWELTER } from './swelter.ts';
 export { SWELTER_RAIN } from './swelterRain.ts';
 export type * from './swelterTypes.ts';
@@ -564,6 +568,7 @@ export const FISH: readonly FishSpecies[] = [
   ...EMBERJAW_WITHIN_FISH,
   ...LOW_HARBOUR_FISH,
   ...UNDERSOLD_FISH,
+  ...SWALLOW_FISH,
   ...ONE_ROOT_FISH,
   ...OPEN_SEA_FISH,
   ...POT_LUCK_FISH,

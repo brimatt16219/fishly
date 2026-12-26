@@ -49,7 +49,7 @@ export function checkInsides(content: Content, problems: string[]): void {
   for (const inside of insides) {
     const entry = new Entry(`Inside ${show(inside.id)}`, problems);
     entry.id('id', inside.id);
-    if (!sea.places.some(({ id }) => id === inside.of)) {
+    if (!sea.places.some(({ id }) => id === inside.of) && inside.noWayOut !== inside.of) {
       entry.fail(`${show(inside.of)} is no place in the sea.`);
     }
     for (const room of inside.rooms) checkRoom(content, room, problems);
@@ -66,6 +66,8 @@ export function checkInsides(content: Content, problems: string[]): void {
     }
     // Outward from the world, back through doors that are never shut.
     const out = new Set<string | undefined>([undefined]);
+    // Out of the Swallow one sneezes from the parlour at any time, and sails from the porch while she is up.
+    if (inside.noWayOut === 'swallow') out.add(content.swallow.rooms.parlour);
     for (let grew = true; grew; ) {
       grew = false;
       for (const { a, b, oneWay, opens } of inside.doors) {

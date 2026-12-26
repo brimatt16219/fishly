@@ -24,6 +24,8 @@ export interface Whereabouts {
   ashore?: true;
   /** Their own boat, if it lay on the water by itself. */
   boat?: { id: string; x: number; z: number; facing: number };
+  /** In the Swallow, with their boat in there by its kind, if it was (`room/Swallow.ts`). */
+  swallowed?: { boat?: string };
 }
 
 const isNumber = (value: unknown): value is number =>
@@ -32,17 +34,20 @@ const isNumber = (value: unknown): value is number =>
 /** What the database has of it, if it still makes sense. */
 export function readWhereabouts(value: unknown): Whereabouts | undefined {
   if (typeof value !== 'object' || value === null) return undefined;
-  const { at, x, z, facing, on, ashore, boat } = value as Record<string, unknown>;
+  const { at, x, z, facing, on, ashore, boat, swallowed } = value as Record<string, unknown>;
   if (!isNumber(at) || !isNumber(x) || !isNumber(z) || !isNumber(facing)) return undefined;
   if (on !== 'foot' && on !== 'boat' && on !== 'none') return undefined;
   const lay = (boat ?? {}) as Record<string, unknown>;
   const isBoat =
     typeof lay.id === 'string' && isNumber(lay.x) && isNumber(lay.z) && isNumber(lay.facing);
   if (on === 'boat' && !isBoat) return undefined;
+  const isSwallowed = typeof swallowed === 'object' && swallowed !== null;
+  const { boat: inHer } = (isSwallowed ? swallowed : {}) as Record<string, unknown>;
   return {
     ...{ at, x, z, facing, on },
     ...(ashore === true && { ashore }),
     ...(isBoat && { boat: lay as NonNullable<Whereabouts['boat']> }),
+    ...(isSwallowed && { swallowed: typeof inHer === 'string' ? { boat: inHer } : {} }),
   };
 }
 

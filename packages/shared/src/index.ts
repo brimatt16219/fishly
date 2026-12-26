@@ -1008,6 +1008,7 @@ export {
 } from './stopclock.ts';
 export * from './storm.ts';
 export { strayAt, strayOver } from './strays.ts';
+export * from './swallow.ts';
 export {
   allDone,
   borrowing,

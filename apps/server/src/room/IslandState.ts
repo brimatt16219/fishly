@@ -176,6 +176,9 @@ export const IslandState = schema(
     /** Which stay at a berth Raftmarket is on, and seconds until it casts off, written now and then. */
     raft: t.uint32().default(0),
     raftLeft: t.uint16().default(0),
+    /** Seconds the Swallow is into her round, written now and then, and what is in her pool: a place among `seas` and one more, or 0. */
+    swallow: t.float32().default(0),
+    mouthful: t.uint8().default(0),
     /** Whole minutes of real time until the season turns. */
     seasonMinutes: t.uint16().default(0),
     /** Who stands on each guild statue since the last month was closed, as `StatueView`, or empty. */

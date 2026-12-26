@@ -141,6 +141,7 @@ import { STOPCLOCK_SECRETS } from './secret/stopclock.ts';
 import { STORMCROWN_SECRETS } from './secret/stormcrown.ts';
 import { STRAY_ODDS, STRAY_SECRETS } from './secret/strays.ts';
 import { SUNKEN_CHOIR_SECRETS } from './secret/sunkenChoir.ts';
+import { SWALLOW_SECRETS } from './secret/swallow.ts';
 import { SWELTER_SECRETS } from './secret/swelter.ts';
 import { SWELTER_BASIN_SECRETS } from './secret/swelterBasin.ts';
 import { SWELTER_CAVE_SECRETS } from './secret/swelterCave.ts';
@@ -160,6 +161,7 @@ import { CRUST } from './slagwaterCut.ts';
 import { SOCIAL } from './social.ts';
 import { STOPCLOCK } from './stopclock.ts';
 import { STORM } from './storm.ts';
+import { SWALLOW } from './swallow.ts';
 import { TEMPLE } from './temple.ts';
 import { CAMPS, FOLLOWERS, INNS, KNOWERS, WALKERS } from './townLife.ts';
 import { TOWNS } from './towns.ts';
@@ -238,6 +240,7 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...EMBERJAW_WITHIN_SECRETS,
   ...LOW_HARBOUR_SECRETS,
   ...UNDERSOLD_SECRETS,
+  ...SWALLOW_SECRETS,
   ...ONE_ROOT_SECRETS,
   ...OPEN_SEA_SECRETS,
   ...WAYFARER_SECRETS,
@@ -336,6 +339,7 @@ export const CONTENT: Content = {
   godsdeep: GODSDEEP,
   ledges: LEDGE_RULES,
   late: LATE,
+  swallow: SWALLOW,
   jar: JAR,
   ring: RING,
   bells: CHOIR_ROUND,

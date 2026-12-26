@@ -309,6 +309,8 @@ export const ROOM = {
   ledges: 'ledges',
   /** Browser to room: a LateRequest, on the four late small places. Room to browser: a LateMessage (`late.ts`). */
   late: 'late',
+  /** Browser to room: a SwallowRequest, in or beside the Swallow. Room to browser: a SwallowMessage (`swallow.ts`). */
+  swallow: 'swallow',
   /** The copper forks round the Stormcrown Isles, and the great jar. */
   jar: 'jar',
   /** Browser to room: a TempleRequest, in one of the rooms of the temple of Swelter. Room to browser: a TempleMessage. */
@@ -370,6 +372,18 @@ export interface ClockChange extends TowChoice, PlaceChoice {
   at?: { x: number; z: number };
   /** Walks the Dawdler on to where its round comes nearest this player, or puts them on it. */
   dawdler?: true | 'on';
+  /**
+   * The Swallow, for the whole room: she has just opened at the place `breath`, or shuts in
+   * `left` seconds. For this player: `go` puts them into one of her rooms, and `sneeze` out
+   * of her. `rested`: the rope may be pulled again.
+   */
+  swallow?: {
+    breath?: number;
+    left?: number;
+    go?: 'porch' | 'parlour' | 'hatch';
+    rested?: true;
+    sneeze?: true;
+  };
   /** Has the water of so many jugs come down by every road into the Basin of Swelter, or with 0 fills the jugs again. */
   pour?: number;
   /** Old Daylight: has the ring have been full this evening, gives this player so many evenings in it, or stands them where a beast bows, by its name (`chimney`). */

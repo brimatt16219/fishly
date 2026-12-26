@@ -4,6 +4,7 @@ import { readWhereabouts, type Whereabouts } from '../db/whereabouts.ts';
 import type { Around } from './around.ts';
 import type { Afloat } from './Fleet.ts';
 import type { Seat } from './IslandRoom.ts';
+import type { Swallowed } from './Swallow.ts';
 
 /** How long after they were last seen a player is put back where they were, in milliseconds. */
 export const BACK_WITHIN_MS = 15 * 60_000;
@@ -22,6 +23,10 @@ interface Spot {
 export interface ReturningRoom {
   /** Where the way in is to whatever a player is inside of, if they are. */
   outside(seat: Seat): Spot | undefined;
+  /** In the Swallow, and with which boat. */
+  swallowed(seat: Seat): Swallowed | undefined;
+  /** Puts them back into her, with that boat if there is one. */
+  swallow(seat: Seat, boat: Boat | undefined): void;
   /** Whether a player can stand at a spot as things are: on ground that holds, in no room and in no lair. */
   holds(seat: Seat, spot: Spot): boolean;
   /** Where cold, storm or depth would have somebody wake who is not dressed for a spot. */
@@ -42,7 +47,7 @@ export interface ReturningRoom {
  * of their boat as it lay. Whatever they could not simply walk back to, they
  * are put beside: before the door of the room they were in, or at the nearest
  * landing they know if they were on something that moves, in a fight or in a
- * trade.
+ * trade. Only who was in the Swallow is back in her, for a few minutes.
  *
  * Going and coming back must win nobody anything. So the mist is as shut to
  * them as to a boat that comes to it now, whoever stood in the cold without a
@@ -106,21 +111,23 @@ export class Returning {
     const { aboard, placed } = seat;
     const own = this.room.fleet.of(seat.id);
     const boat =
-      own && !own.hitch
+      own && !own.hitch && own.berth === undefined
         ? { id: own.boat.id, x: own.at.x, z: own.at.z, facing: own.at.facing }
         : undefined;
     // The streets of the past will be gone: the last firm ground is where they came from.
     const spot = this.host.outside(seat) ?? (seat.onPast ? seat.firm : placed) ?? placed;
     const isBusy = this.torn.has(seat.id) || this.isBusy(seat);
+    const swallowed = this.host.swallowed(seat);
     const isSailor = boat !== undefined && aboard?.ownerId === seat.id;
     return {
       at,
       x: spot.x,
       z: spot.z,
       facing: placed.facing,
-      on: isBusy ? 'none' : !aboard ? 'foot' : isSailor ? 'boat' : 'none',
-      ...(!aboard && { ashore: true }),
+      on: isBusy || swallowed ? 'none' : !aboard ? 'foot' : isSailor ? 'boat' : 'none',
+      ...(!aboard && !swallowed && { ashore: true }),
       ...(boat && { boat }),
+      ...(swallowed && { swallowed }),
     };
   }
 
@@ -131,6 +138,13 @@ export class Returning {
   back(seat: Seat, saved: unknown, now = Date.now()): boolean {
     const was = readWhereabouts(saved);
     if (!was || now - was.at > BACK_WITHIN_MS || was.at > now + WRITE_EVERY_MS) return false;
+    if (was.swallowed) {
+      // Later than that they wake in their own bed: she is long somewhere else.
+      if (now - was.at > this.room.content.swallow.keeps * 1000) return false;
+      const { boat } = was.swallowed;
+      this.host.swallow(seat, boat === undefined ? undefined : seat.bag.boat(boat));
+      return true;
+    }
     const afloat = was.boat && this.floatAgain(seat, was.boat);
     if (was.on === 'boat' && afloat) {
       const { helm } = afloat.boat;
@@ -166,9 +180,14 @@ export class Returning {
    * mist lets by, or was on their own feet on that very island.
    */
   private landing(seat: Seat, was: Whereabouts): Spot | undefined {
+    const stoodOn = was.ashore ? placeAt(this.room.content.sea, was.x, was.z)?.id : undefined;
+    return this.landingFor(seat, was, stoodOn);
+  }
+
+  /** The nearest landing to a spot that a player knows and that will have them, wherever they come from. */
+  landingFor(seat: Seat, was: Spot, stoodOn?: string): Spot | undefined {
     const { sea } = this.room.content;
     const mists = mistsOf(sea);
-    const stoodOn = was.ashore ? placeAt(sea, was.x, was.z)?.id : undefined;
     return this.room.fleet.landingNear(was.x, was.z, (dock) => {
       const place = placeAt(sea, dock.x, dock.z)?.id;
       if (place === undefined || !seat.visited.includes(place)) return false;
