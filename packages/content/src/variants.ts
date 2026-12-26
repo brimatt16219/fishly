@@ -1121,7 +1121,7 @@ export const VARIANTS: VariantRules = {
       name: 'Cloudlit',
       price: 8,
       look: {
-        colors: { back: 0x9cc8f4, side: 0xffffff, belly: 0xffd4dc, fin: 0xffe49c },
+        colors: { back: 0x9cc8f4, side: 0xf0f8ff, belly: 0xffd4dc, fin: 0xffe49c },
         blend: 0.88,
         mark: 0x6c94d0,
         patches: { colors: [0xffffff, 0xffe8c4], amount: 0.34, where: 'all', glows: true },
