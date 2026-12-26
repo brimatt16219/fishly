@@ -101,7 +101,7 @@ describe('a stall in the room', () => {
     const again = await game.join(key);
     await until(() => again.count(ROOM.stalls, 'sold') === 1, 'the sale once more');
     expect(again.seat.bag.coins).toBe(5090);
-    again.send(ROOM.stalls, { type: 'heard' });
+    again.room.send(ROOM.stalls, { type: 'heard' });
     await look(again);
     await again.leave();
     const last = await game.join(key);
