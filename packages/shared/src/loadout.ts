@@ -118,6 +118,8 @@ export interface Deeds {
   evenings?: number;
   /** What they have done with the Unlanded: the card picked up, and how many fish were told and landed there. */
   unlanded?: UnlandedDeeds;
+  /** How many Firsts they have (`firsts.ts`). */
+  firsts?: number;
   /** To how many of the old houses of Mistmere Fen they have seen somebody home. */
   homes?: number;
   /** Whether they have ever walked the lamplighter's round in a quick time. */
@@ -238,6 +240,8 @@ export function earnProgress(
       return out(deeds.homes ?? 0, earn.count);
     case 'evenings':
       return out(deeds.evenings ?? 0, earn.count);
+    case 'firsts':
+      return out(deeds.firsts ?? 0, earn.count);
     case 'unlanded': {
       const { card = false, told = 0, landed = 0 } = deeds.unlanded ?? {};
       return out(

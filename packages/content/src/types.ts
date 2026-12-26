@@ -683,6 +683,8 @@ export type Earn =
   | { by: 'evenings'; count: number }
   /** The card of the Unlanded picked up, or so many lost fish told there, or landed out of its pool (`unlanded.ts`). */
   | { by: 'unlanded'; did: 'card' | 'told' | 'landed'; count: number }
+  /** So many on the page of Firsts (`firsts.ts`). */
+  | { by: 'firsts'; count: number }
   /** A level reached. */
   | { by: 'level'; level: number }
   /** So many weekly cards filled. Never in a row, only in all. */

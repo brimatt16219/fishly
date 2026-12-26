@@ -278,6 +278,7 @@ import { Bed, Ember } from './Ember.ts';
 import { Festivals } from './Festivals.ts';
 import { Findings } from './Findings.ts';
 import { Finds, hourNow, type Taken } from './Finds.ts';
+import { FIRSTS_MS, Firsts } from './Firsts.ts';
 import { type Afloat, Fleet } from './Fleet.ts';
 import { Guilds, type Scoring } from './Guilds.ts';
 import { HalfPint } from './HalfPint.ts';
@@ -932,6 +933,18 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.tellPlace(seat);
     },
   });
+  /** The page of Firsts, and the pennants on the water. */
+  private readonly firsts = new Firsts(this.around, {
+    now: () => Date.now(),
+    deeds: (seat) => this.deeds(seat),
+    isOut: (seat) => this.outOfDoors(seat) === undefined,
+    pets: (seat) => this.pets.of(seat),
+    friends: (seat) => this.people.friendsOf(seat),
+    sky: () => {
+      const { weather, season, hour } = this.state;
+      return { weather, season, hour };
+    },
+  });
   /** What got away from each player, and the pool in which it waits. */
   private readonly unlanded = new Unlanded(this.around, {
     now: () => Date.now(),
@@ -1362,6 +1375,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     lookUp();
     this.clock.setInterval(() => this.words.look(), WORDS_MS);
     this.clock.setInterval(() => this.counts.minute(), COUNT_MS);
+    this.clock.setInterval(() => this.firsts.tick(), FIRSTS_MS);
     const statues = (): void => {
       this.around.run('reading the statues', () => this.showStatues());
     };
@@ -1972,7 +1986,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       baitTaken: (baitId) => this.baitTaken(id, baitId),
       lost: (loss) => {
         const seat = this.seats.get(id);
-        if (seat) this.unlanded.lost(seat, loss);
+        if (!seat) return;
+        this.unlanded.lost(seat, loss);
+        if (loss.how === 'missed') this.firsts.did(seat, 'missed');
       },
       save: (change: Change) => this.save(id, change),
       watch: this.counts.beside(watch),
@@ -2068,6 +2084,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.pets.arrived(seat, saved?.pets);
     this.jobs.arrived(seat, saved?.jobs);
     this.post.arrived(seat);
+    this.firsts.arrived(seat, saved?.quests);
     const isBack = !joiner?.near && this.returning.back(seat, saved?.whereabouts);
     if (joiner?.near) this.putNear(seat, joiner.near);
     this.rides.arrived(seat);
@@ -2379,7 +2396,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private keepFish(seat: Seat, fish: CaughtFish, onLine = true): Landed {
     const itemId = randomUUID();
     seat.bag.add(itemId, fish, onLine);
-    seat.book.set(fish.fishId, addToBook(seat.book.get(fish.fishId), fish, onLine));
+    const known = seat.book.get(fish.fishId);
+    const entry = addToBook(known, fish, onLine);
+    seat.book.set(fish.fishId, known ? entry : { ...entry, firstAt: Date.now() });
     return { fish, itemId };
   }
 
@@ -2639,6 +2658,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.drinks.greet(seat);
     this.late.greet(seat);
     this.unlanded.greet(seat);
+    this.firsts.greet(seat);
     this.swallow.greet(seat);
     this.hunts.returned(seat);
     this.night.returned(seat, seconds());
@@ -2717,6 +2737,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.drinks.left(seat);
       this.late.left(seat);
       this.unlanded.gone(seat);
+      this.firsts.gone(seat);
       this.swallow.left(seat);
       this.rodWorks.gone(seat);
       this.tackle.gone(seat);
@@ -5067,6 +5088,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (!seat) return;
     const { spent, bare } = seat.bag.spendBait(baitId);
     if (!spent) return;
+    this.firsts.baited(seat, baitId);
     this.write(seat, (store, who) => store.useBait(who, baitId));
     if (bare) this.saveGear(seat);
     this.sendBag(seat);
@@ -5086,6 +5108,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       dreams: this.dreams.count(seat),
       evenings: this.daylight.count(seat),
       unlanded: this.unlanded.deeds(seat),
+      firsts: this.firsts.count(seat),
       quickLamps: this.lampRound.isQuick(seat),
       rounds: this.bill.rounds(seat),
       crews: this.crews.ranks(seat),
@@ -6862,6 +6885,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           delete seat.water;
           this.ember.tell(seat);
           const { fish } = sight;
+          const isLava =
+            water !== undefined && liquidOf(islandSettings.content.areas, water) === 'lava';
+          this.firsts.landed(seat, fish, water, isLava);
+          if (fish.said !== undefined) this.firsts.did(seat, 'back');
           for (const one of water ? [fish, ...(fish.second ? [fish.second] : [])] : []) {
             if (!water) continue;
             this.quest(seat, { type: 'landed', fish: one, water });
@@ -6920,6 +6947,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const before = halfDay(from);
     this.state.hour = wrapHour(from + hours);
     this.late.turned(from, this.state.hour);
+    this.firsts.turned(from, this.state.hour);
     // The weather changes at dawn and at dusk. A cast keeps the weather it was made in.
     const half = halfDay(this.state.hour);
     if (half === before) return;
@@ -7185,6 +7213,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       daily,
       oldFriends,
       late,
+      firsts,
       unlanded,
       swallow,
       halfPint,
@@ -7294,6 +7323,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     }
     if (typeof late === 'object' && late !== null) this.late.choose(seat, late);
     if (typeof unlanded === 'object' && unlanded !== null) this.unlanded.choose(seat, unlanded);
+    this.firsts.choose(seat, firsts);
     if (typeof swallow === 'object' && swallow !== null) this.swallow.choose(seat, swallow);
     if (seat && typeof halfPint === 'object' && halfPint !== null) {
       const spot = this.halfPint.choose(seat, halfPint);

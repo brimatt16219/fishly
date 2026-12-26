@@ -157,6 +157,7 @@ export type * from './farTypes.ts';
 export { SHADOW_KINDS } from './farTypes.ts';
 export { FESTIVAL_PAGE, FESTIVALS } from './festivals.ts';
 export type { Festival, FestivalStep, TogetherRules, YearDay } from './festivalTypes.ts';
+export * from './firsts.ts';
 export { FLIGHT_ROOMS, FLIGHTS, flightOver } from './flights.ts';
 export { FLOTSAM } from './flotsam.ts';
 export { FROST } from './frost.ts';

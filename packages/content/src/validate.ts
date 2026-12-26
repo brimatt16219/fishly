@@ -617,6 +617,7 @@ function checkEarn(entry: Entry, earn: Earn, content: Content): void {
     case 'rounds':
     case 'evenings':
     case 'unlanded':
+    case 'firsts':
       entry.whole('earn.count', earn.count, 1, 200);
       break;
     case 'quest':

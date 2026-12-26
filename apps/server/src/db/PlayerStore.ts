@@ -463,6 +463,7 @@ export class PlayerStore {
         blessed: speciesProgress.blessed,
         coats: speciesProgress.coats,
         sinceShiny: speciesProgress.sinceShiny,
+        firstCaughtAt: speciesProgress.firstCaughtAt,
       })
       .from(speciesProgress)
       .where(eq(speciesProgress.playerId, playerId))
@@ -602,7 +603,10 @@ export class PlayerStore {
       xp: player.xp,
       coins: player.coins,
       rodId: player.rodId,
-      book: caught,
+      book: caught.map(({ firstCaughtAt, ...record }) => ({
+        ...record,
+        firstAt: firstCaughtAt.getTime(),
+      })),
       look: player.look ?? null,
       canRemake: player.canRemake,
       fish: fish.filter(({ tankId }) => tankId === null).map((held) => held.fish),

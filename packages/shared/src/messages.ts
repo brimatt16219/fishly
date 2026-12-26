@@ -328,6 +328,8 @@ export const ROOM = {
   late: 'late',
   /** Browser to room: an UnlandedRequest, the card or a telling. Room to browser: an UnlandedMessage (`unlanded.ts`). */
   unlanded: 'unlanded',
+  /** Room to browser only: a FirstsMessage, the page of Firsts and the pennants (`firsts.ts`). */
+  firsts: 'firsts',
   /** Browser to room: a SwallowRequest, in or beside the Swallow. Room to browser: a SwallowMessage (`swallow.ts`). */
   swallow: 'swallow',
   /** Browser to room: a PintRequest, in or beside the Half-Pint. Room to browser: a PintMessage (`halfPint.ts`). */
@@ -463,6 +465,8 @@ export interface ClockChange extends TowChoice, PlaceChoice {
   late?: { day?: number; door?: string; stir?: true };
   /** The Unlanded: this player loses this fish as if off the line, by its id, or has the card lie before them. */
   unlanded?: { lose?: string; card?: true };
+  /** These Firsts at once, by id. */
+  firsts?: string[];
   /**
    * Raftmarket goes on by so many berths, or is about to cast off, for the whole room;
    * or this player is put on it, or before the first of the players' stalls there.

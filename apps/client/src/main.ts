@@ -318,6 +318,7 @@ import { HOUR_BELOW, isBelow, LOOK_BELOW } from './fen/roomBelow';
 import { Voices } from './fen/Voices';
 import { FestivalDesk, type TodayTab } from './festival/FestivalDesk';
 import { TodayPanel } from './festival/TodayPanel';
+import { FirstsDesk } from './firsts/FirstsDesk';
 import { DEMO_FISH, rarityName } from './fish/demoFish';
 import { designOf } from './fish/design';
 import { FishModel } from './fish/FishModel';
@@ -1432,6 +1433,16 @@ async function start(): Promise<void> {
   });
   document.body.append(late.moons.element, late.toll.element);
   if (world) scene.add(late.group);
+  /** The page of Firsts, and the pennants on the water. */
+  const firsts = new FirstsDesk({
+    models,
+    say: (words, lasts) => say(words, lasts),
+    changed: () => {
+      bookPanel.refresh();
+      bagPanel.refresh();
+    },
+  });
+  if (world) scene.add(firsts.group);
   /** The card at one's feet, the chair of the Telling, and one's own outlines in the long hall. */
   const unlanded = new UnlandedDesk({
     models,
@@ -2099,6 +2110,7 @@ async function start(): Promise<void> {
     biting: () => openNow('biting'),
     bosses: () => bossShow?.records ?? [],
     hunts: () => hunts?.records ?? [],
+    firsts: () => firsts.has,
     partsHeld: (id) => bagPanel.view?.pouch[id] ?? 0,
   });
   document.body.append(bookPanel.element);
@@ -2669,6 +2681,7 @@ async function start(): Promise<void> {
         festival,
         late,
         unlanded,
+        firsts,
         swallow,
         inn,
         character,
@@ -4190,6 +4203,7 @@ async function start(): Promise<void> {
     rounds: bill?.rounds ?? 0,
     bargains: crewSide.bargains,
     unlanded: unlanded.deeds,
+    firsts: firsts.has.size,
   });
   /** A fish somebody asks for: its portrait, or its shape alone until one is in the book. */
   const fishPicture = (fishId: string, variant?: FishVariant): HTMLElement | undefined => {
@@ -6352,6 +6366,7 @@ async function start(): Promise<void> {
     ledges?.left();
     late.left();
     unlanded.left();
+    firsts.left();
     inn?.left();
     pint?.left();
     comforts.left();
@@ -6570,6 +6585,7 @@ async function start(): Promise<void> {
     rope: (message) => rope?.hear(message),
     ledges: (message) => ledges?.hear(message),
     late: (message) => late.hear(message),
+    firsts: (message) => firsts.hear(message),
     unlanded: (message) => {
       unlanded.hear(message);
       bagPanel.refresh();
@@ -8733,6 +8749,7 @@ async function start(): Promise<void> {
     if (world) {
       comforts.update(seconds, player.position);
       festival.update(seconds);
+      firsts.update(seconds);
       unlanded.update({
         seconds,
         player: player.position,
@@ -9122,7 +9139,8 @@ async function start(): Promise<void> {
           inn?.use(player.position.x, player.position.z) ??
           comforts.use(player.position.x, player.position.z) ??
           festival.use(player.position.x, player.position.z) ??
-          temple?.use(player.position.x, player.position.z));
+          temple?.use(player.position.x, player.position.z) ??
+          firsts.use(player.position.x, player.position.z));
     }
     // At sea, what there is to do for a great fish comes before a boat or a net.
     const huntHere = hunts?.use();
