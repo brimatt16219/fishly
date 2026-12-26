@@ -25,7 +25,7 @@ export const WINTER_FOLK: readonly Townsperson[] = [
     greeting: 'Shut the door! There. Evening.',
     lines: [
       'I said that I would stay until the fire was out. That was in November. People keep looking in.',
-      'It is all one, the fire and the pool. Keep it in, and the ice goes back. Let it go out, and it comes home again.',
+      'It is all one, the fire and the pool. Keep it in, and the ice goes back. Let it out, and it is home by nine.',
       'An armful of wood does four minutes, and there is room for two and a half. The pile is by the porch.',
       'The clock is quite right. It is ten to nine. It was ten to nine when I hung it.',
     ],
@@ -148,7 +148,7 @@ export const WINTER_HIDDEN: readonly HiddenPlace[] = [
     id: 'rest-of-summer',
     island: 'quarterholm',
     name: 'The Rest of Summer',
-    hint: 'It is a cold evening, and there is one door with a warm draught under it.',
+    hint: 'A cold evening, and one door with a warm draught under it.',
     label: 'Try the deckchair',
     ...at('rest-of-summer', -0.8, -0.1),
     reach: 1.7,

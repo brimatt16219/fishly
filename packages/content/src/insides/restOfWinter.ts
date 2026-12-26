@@ -57,7 +57,7 @@ const hollow: InsideRoom = {
     dark: 0x080c1e,
     underfoot: 'sand',
     motes: [
-      { colors: [0xffffff, 0xd0dcff, 0x8898d0], rise: -0.4, every: 5, shape: 'dot' },
+      { colors: [0xffffff, 0xd0dcff, 0x8898d0], rise: -0.4, every: 4.2, shape: 'dot' },
       {
         colors: [0xd8ffe8, 0x6cf0a0, 0x9068e0],
         rise: 0.3,

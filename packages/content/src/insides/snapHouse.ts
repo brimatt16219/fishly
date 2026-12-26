@@ -83,7 +83,7 @@ export const SNAP_HOUSE: Inside = {
         z: 3,
         reach: 1,
         label: 'The wet door',
-        stand: { x: -2.8, z: 2.2, facing: 180 },
+        stand: { x: -2.8, z: 1.6, facing: 180 },
       },
     },
     {

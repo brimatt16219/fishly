@@ -1,15 +1,15 @@
 import type { FishSecret } from '../types.ts';
 
 /**
- * How the fish of Upper Crust, the Lowering and the Rest of Winter are caught. None
- * of them keeps hours: a loaf has no weather, a quarry goes by how many have been
- * landed, and in the Rest of Winter it is always the same evening.
+ * How the fish of Upper Crust, the Lowering and the Rest of Winter are caught. The
+ * weather is nothing to any of them, down there and in there, but they do know what
+ * time it is, even where it looks like the same evening always.
  */
 export const RESTS_SECRETS: Readonly<Record<string, FishSecret>> = {
   crustling: {
     habitats: ['marmalade'],
     share: 1,
-    prefers: { bait: ['bread-crust'] },
+    prefers: { bait: ['lugworm'] },
     fight: { behaviours: ['darter'], tempo: 0.4, stamina: 0.25 },
   },
   'butter-dab': {
@@ -21,25 +21,25 @@ export const RESTS_SECRETS: Readonly<Record<string, FishSecret>> = {
   'egg-soldier': {
     habitats: ['marmalade'],
     share: 1,
-    prefers: { bait: ['shore-shrimp'] },
+    prefers: { time: ['dawn', 'day'], bait: ['shore-shrimp'] },
     fight: { behaviours: ['diver'], tempo: 0.45, stamina: 0.4 },
   },
   'seeded-eel': {
     habitats: ['marmalade'],
     share: 1,
-    prefers: { bait: ['eel-strip'] },
+    prefers: { time: ['dusk', 'night'], bait: ['eel-strip'] },
     fight: { behaviours: ['circler', 'drifter'], tempo: 0.5, stamina: 0.55 },
   },
   'thick-cut': {
     habitats: ['marmalade'],
     share: 1,
-    prefers: { bait: ['bread-crust'] },
+    prefers: { time: ['dawn', 'day'], bait: ['shore-shrimp'] },
     fight: { behaviours: ['feinter', 'sulker'], tempo: 0.5, stamina: 0.7 },
   },
   'old-leaven': {
     habitats: ['marmalade'],
     share: 1,
-    prefers: { bait: ['bread-crust'] },
+    prefers: { time: ['dawn'], bait: ['lugworm'] },
     fight: { behaviours: ['sulker', 'circler'], tempo: 0.4, stamina: 0.9 },
   },
   gritling: {
@@ -57,25 +57,25 @@ export const RESTS_SECRETS: Readonly<Record<string, FishSecret>> = {
   ashlar: {
     habitats: ['brim-water', 'ledge-water', 'old-water', 'snap-hole'],
     share: 1,
-    prefers: { bait: ['shore-shrimp'] },
+    prefers: { time: ['day'], bait: ['shore-shrimp'] },
     fight: { behaviours: ['diver'], tempo: 0.45, stamina: 0.5 },
   },
   'fuse-eel': {
     habitats: ['ledge-water', 'old-water', 'snap-hole'],
     share: 1,
-    prefers: { bait: ['eel-strip'] },
+    prefers: { time: ['dusk', 'night'], bait: ['eel-strip'] },
     fight: { behaviours: ['circler', 'darter'], tempo: 0.55, stamina: 0.55 },
   },
   overseer: {
     habitats: ['old-water', 'snap-hole'],
     share: 1,
-    prefers: { bait: ['glow-grub'] },
+    prefers: { time: ['day', 'dusk'], bait: ['glow-grub'] },
     fight: { behaviours: ['feinter', 'circler'], tempo: 0.55, stamina: 0.7 },
   },
   hundredweight: {
     habitats: ['old-water', 'snap-hole'],
     share: 1,
-    prefers: { bait: ['peeler-crab'] },
+    prefers: { time: ['dusk', 'night'], bait: ['peeler-crab'] },
     fight: { behaviours: ['sulker', 'circler'], tempo: 0.45, stamina: 0.95 },
   },
   slushling: {
@@ -93,25 +93,25 @@ export const RESTS_SECRETS: Readonly<Record<string, FishSecret>> = {
   'snowed-in': {
     habitats: ['first-thaw', 'black-pool', 'under-lights'],
     share: 1,
-    prefers: { bait: ['peeler-crab'] },
+    prefers: { time: ['dusk', 'night'], bait: ['peeler-crab'] },
     fight: { behaviours: ['sulker', 'circler'], tempo: 0.45, stamina: 0.5 },
   },
-  skateblade: {
+  'outside-edge': {
     habitats: ['black-pool', 'under-lights'],
     share: 1,
-    prefers: { bait: ['silver-minnow'] },
+    prefers: { time: ['night'], bait: ['eel-strip'] },
     fight: { behaviours: ['darter', 'circler'], tempo: 0.6, stamina: 0.6 },
   },
   'curtain-ray': {
     habitats: ['black-pool', 'under-lights'],
     share: 1,
-    prefers: { bait: ['glow-grub'] },
+    prefers: { time: ['dusk', 'night'], bait: ['glow-grub'] },
     fight: { behaviours: ['circler', 'feinter'], tempo: 0.55, stamina: 0.75 },
   },
   'nine-oclock': {
     habitats: ['under-lights'],
     share: 1,
-    prefers: { bait: ['silver-minnow'] },
+    prefers: { time: ['night'], bait: ['eel-strip'] },
     fight: { behaviours: ['circler', 'thrasher'], tempo: 0.5, stamina: 0.95 },
   },
 };

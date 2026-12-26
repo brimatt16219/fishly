@@ -25,7 +25,7 @@ export const CRUST_FOLK: readonly Townsperson[] = [
     lines: [
       'One loaf. I had made too much dough, and then it seemed a pity to cut it. So we moved in.',
       'It is resting. It is settled. It has character. If you were about to use another word, do not.',
-      'The marmalade came with the place. We dug for a cellar, and there it was. One does not ask a loaf about its past.',
+      'The marmalade came with the place. We dug for a cellar, and there it was. One does not ask a loaf.',
       'Everything that swims in there has something on it. I should be ashamed to serve a fish with nothing on.',
     ],
     after: {
@@ -34,8 +34,8 @@ export const CRUST_FOLK: readonly Townsperson[] = [
     },
     says: [
       {
-        when: { been: 'supper-under-the-trees' },
-        line: 'You have eaten up there, under the trees? Then you have had my bread. Say something nice about it.',
+        when: { been: 'spring-cup' },
+        line: 'You drank from the cup, at the spring up there? That is what I bake with. Say something nice about it.',
       },
       {
         when: { weather: ['rain'] },
@@ -153,7 +153,7 @@ export const CRUST_HIDDEN: readonly HiddenPlace[] = [
     id: 'soft-spot',
     island: 'windfall-orchard',
     name: 'The soft spot',
-    hint: 'Press a loaf, and it comes back. There is one place where it does not.',
+    hint: 'Press a loaf, and it comes back. In one place it does not.',
     label: 'Press the wall',
     ...at('crust-marmalade', 0.6, -6.7),
     reach: 1.5,

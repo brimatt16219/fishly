@@ -28,7 +28,7 @@ export const LOWERING_FOLK: readonly Townsperson[] = [
     lines: [
       'Full at dawn, every dawn. We tried buckets. Then somebody caught a fish, and it went down by a finger.',
       'I have stopped asking why. One fish, one finger. I put it on the board, and the board has never argued.',
-      'Three ledges and a floor. If you are alone, come early and bring your lunch. If there are four of you, bring theirs.',
+      'Three ledges and a floor. If you are alone, come at dawn, with a lunch. If you are four, bring four.',
       'It takes its time coming back, and it sets you down like an egg. Nobody has ever been more than embarrassed.',
     ],
     after: {
@@ -171,7 +171,7 @@ export const LOWERING_HIDDEN: readonly HiddenPlace[] = [
     y: SNAP_FLOOR,
     reach: 2.2,
     lines: [
-      'Eleven pegs, eleven mugs, and one lamp that nobody has put out. It is perfectly dry but for the hole in the floor.',
+      'Eleven pegs, eleven mugs, and one lamp that nobody put out. It is quite dry, but for the hole in the floor.',
       'You draw the bolt of the hatch over the ladder. From now on there is a way in from the top.',
     ],
     prize: { coins: 700, xp: 700, bait: { id: 'glow-grub', count: 10 } },
@@ -181,13 +181,13 @@ export const LOWERING_HIDDEN: readonly HiddenPlace[] = [
     island: 'the-lowering',
     name: 'Under its chin',
     hint: 'What is under a chin is warm, even if the chin is stone.',
-    label: 'Put a hand under its chin',
+    label: 'Feel under its chin',
     ...at(KEEPSTONE.x + 2.9, KEEPSTONE.z - 1.2),
     y: KEEPSTONE.y,
     reach: 1.5,
     lines: [
       'It is warm. Down here, under all that water, it has been warm the whole time.',
-      'Somebody else has had a hand there: there is a wedge, set very carefully, so that it need not hold up its head.',
+      'Somebody has set a wedge there, very carefully, so that it need not hold up its head.',
       'On the wedge is a name. Wilkin. He has never said a word about it.',
     ],
     prize: { coins: 800, xp: 800, bait: { id: 'silver-minnow', count: 10 } },
