@@ -1,5 +1,6 @@
 import { emberjaw } from './caldera.ts';
 import { JOKE_BOATS } from './jokeBoats.ts';
+import { MORE_BOATS } from './moreBoats.ts';
 import { CREW_BOATS } from './places/crews/ships.ts';
 import { SMALL_PLACES } from './places/index.ts';
 import { LARGE_PLACES } from './places/large.ts';
@@ -309,6 +310,7 @@ export const BOATS: readonly Boat[] = [
     posts: [],
   },
   ...JOKE_BOATS,
+  ...MORE_BOATS,
   ...CREW_BOATS,
 ];
 

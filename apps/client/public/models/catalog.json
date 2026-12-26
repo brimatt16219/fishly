@@ -160,7 +160,8 @@
   "islet-half-pint-yard": "islet-half-pint-yard.glb",
   "half-pint": "half-pint.glb",
   "inside-half-pint": "inside-half-pint.glb",
-  "inside-half-pint-lower": "inside-half-pint-lower.glb"
+  "inside-half-pint-lower": "inside-half-pint-lower.glb",
+  "islet-pod": "islet-pod.glb"
  },
  "models": [
   {
@@ -3086,668 +3087,6 @@
       -3.0,
       0.88,
       3.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "boat-rowboat",
-   "group": "fleet",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "boat-rowboat__0",
-     "triangles": 304,
-     "min": [
-      -2.312,
-      -0.2,
-      -1.95
-     ],
-     "max": [
-      2.312,
-      0.872,
-      2.1
-     ],
-     "lights": [],
-     "feet": [
-      -2.312,
-      -1.95,
-      2.312,
-      2.1
-     ]
-    }
-   ]
-  },
-  {
-   "name": "boat-sailing-skiff",
-   "group": "fleet",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "boat-sailing-skiff__0",
-     "triangles": 340,
-     "min": [
-      -0.94,
-      -0.3,
-      -2.72
-     ],
-     "max": [
-      0.94,
-      5.5,
-      2.7
-     ],
-     "lights": [],
-     "feet": [
-      -0.94,
-      -2.72,
-      0.94,
-      2.7
-     ]
-    }
-   ]
-  },
-  {
-   "name": "boat-sailing-skiff-set",
-   "group": "fleet",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "boat-sailing-skiff-set__0",
-     "triangles": 108,
-     "min": [
-      -0.045,
-      -0.05,
-      -1.8
-     ],
-     "max": [
-      0.285,
-      5.2,
-      2.6
-     ],
-     "lights": [],
-     "feet": [
-      -0.02,
-      -0.02,
-      0.25,
-      2.6
-     ]
-    }
-   ]
-  },
-  {
-   "name": "boat-sailing-skiff-furled",
-   "group": "fleet",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "boat-sailing-skiff-furled__0",
-     "triangles": 76,
-     "min": [
-      -0.12,
-      -0.05,
-      -1.8
-     ],
-     "max": [
-      0.12,
-      2.47,
-      0.9
-     ],
-     "lights": [],
-     "feet": [
-      -0.02,
-      -0.02,
-      0.02,
-      0.02
-     ]
-    }
-   ]
-  },
-  {
-   "name": "boat-fishing-boat",
-   "group": "fleet",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "boat-fishing-boat__0",
-     "triangles": 508,
-     "min": [
-      -1.36,
-      -0.5,
-      -3.7
-     ],
-     "max": [
-      1.36,
-      4.85,
-      4.0
-     ],
-     "lights": [
-      [
-       0.0,
-       3.77,
-       1.85
-      ]
-     ],
-     "feet": [
-      -1.36,
-      -3.7,
-      1.36,
-      4.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "boat-outrigger-canoe",
-   "group": "fleet",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "boat-outrigger-canoe__0",
-     "triangles": 372,
-     "min": [
-      -0.48,
-      -0.18,
-      -3.1
-     ],
-     "max": [
-      1.9,
-      0.98,
-      3.2
-     ],
-     "lights": [],
-     "feet": [
-      -0.48,
-      -3.1,
-      1.9,
-      3.2
-     ]
-    }
-   ]
-  },
-  {
-   "name": "boat-catamaran",
-   "group": "fleet",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "boat-catamaran__0",
-     "triangles": 324,
-     "min": [
-      -1.916,
-      -0.35,
-      -3.88
-     ],
-     "max": [
-      1.916,
-      8.02,
-      3.9
-     ],
-     "lights": [
-      [
-       0.0,
-       3.328,
-       0.92
-      ]
-     ],
-     "feet": [
-      -1.916,
-      -3.88,
-      1.916,
-      3.9
-     ]
-    }
-   ]
-  },
-  {
-   "name": "boat-catamaran-set",
-   "group": "fleet",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "boat-catamaran-set__0",
-     "triangles": 128,
-     "min": [
-      -0.05,
-      -0.05,
-      -2.45
-     ],
-     "max": [
-      0.461,
-      7.8,
-      2.35
-     ],
-     "lights": [],
-     "feet": [
-      -0.02,
-      -0.02,
-      0.4,
-      2.35
-     ]
-    }
-   ]
-  },
-  {
-   "name": "boat-catamaran-furled",
-   "group": "fleet",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "boat-catamaran-furled__0",
-     "triangles": 76,
-     "min": [
-      -0.14,
-      -0.05,
-      -2.45
-     ],
-     "max": [
-      0.14,
-      3.06,
-      0.75
-     ],
-     "lights": [],
-     "feet": [
-      -0.02,
-      -0.02,
-      0.02,
-      0.02
-     ]
-    }
-   ]
-  },
-  {
-   "name": "boat-racing-cutter",
-   "group": "fleet",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "boat-racing-cutter__0",
-     "triangles": 452,
-     "min": [
-      -1.22,
-      -0.6,
-      -4.317
-     ],
-     "max": [
-      1.22,
-      9.22,
-      6.68
-     ],
-     "lights": [
-      [
-       0.0,
-       1.028,
-       -4.2
-      ]
-     ],
-     "feet": [
-      -1.22,
-      -4.317,
-      1.22,
-      6.68
-     ]
-    }
-   ]
-  },
-  {
-   "name": "boat-racing-cutter-set",
-   "group": "fleet",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "boat-racing-cutter-set__0",
-     "triangles": 188,
-     "min": [
-      -0.06,
-      -0.05,
-      -3.8
-     ],
-     "max": [
-      0.502,
-      8.714,
-      6.5
-     ],
-     "lights": [],
-     "feet": [
-      -0.02,
-      -0.02,
-      0.05,
-      6.5
-     ]
-    }
-   ]
-  },
-  {
-   "name": "boat-racing-cutter-furled",
-   "group": "fleet",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "boat-racing-cutter-furled__0",
-     "triangles": 100,
-     "min": [
-      -0.16,
-      -0.05,
-      -3.8
-     ],
-     "max": [
-      0.16,
-      3.2,
-      6.141
-     ],
-     "lights": [],
-     "feet": [
-      -0.1,
-      -0.02,
-      0.1,
-      6.141
-     ]
-    }
-   ]
-  },
-  {
-   "name": "boat-ketch",
-   "group": "fleet",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "boat-ketch__0",
-     "triangles": 584,
-     "min": [
-      -1.72,
-      -0.7,
-      -5.443
-     ],
-     "max": [
-      1.72,
-      8.51,
-      6.867
-     ],
-     "lights": [
-      [
-       0.0,
-       1.732,
-       -5.3
-      ]
-     ],
-     "feet": [
-      -1.72,
-      -5.4,
-      1.72,
-      5.7
-     ]
-    }
-   ]
-  },
-  {
-   "name": "boat-ketch-set",
-   "group": "fleet",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "boat-ketch-set__0",
-     "triangles": 188,
-     "min": [
-      -0.07,
-      -0.05,
-      -6.15
-     ],
-     "max": [
-      0.5,
-      7.944,
-      6.7
-     ],
-     "lights": [],
-     "feet": [
-      -0.02,
-      -0.02,
-      0.02,
-      0.02
-     ]
-    }
-   ]
-  },
-  {
-   "name": "boat-ketch-furled",
-   "group": "fleet",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "boat-ketch-furled__0",
-     "triangles": 104,
-     "min": [
-      -0.17,
-      -0.05,
-      -6.15
-     ],
-     "max": [
-      0.17,
-      3.37,
-      1.65
-     ],
-     "lights": [],
-     "feet": [
-      -0.02,
-      -0.02,
-      0.02,
-      0.02
-     ]
-    }
-   ]
-  },
-  {
-   "name": "boat-paddle-steamer",
-   "group": "fleet",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "boat-paddle-steamer__0",
-     "triangles": 896,
-     "min": [
-      -2.88,
-      -0.707,
-      -7.0
-     ],
-     "max": [
-      2.88,
-      5.42,
-      6.6
-     ],
-     "lights": [
-      [
-       0.0,
-       1.644,
-       6.1
-      ],
-      [
-       0.0,
-       1.594,
-       -6.25
-      ]
-     ],
-     "feet": [
-      -2.88,
-      -6.4,
-      2.88,
-      6.6
-     ]
-    }
-   ]
-  },
-  {
-   "name": "boat-old-galleon",
-   "group": "fleet",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "boat-old-galleon__0",
-     "triangles": 836,
-     "min": [
-      -2.32,
-      -0.9,
-      -7.38
-     ],
-     "max": [
-      2.32,
-      10.85,
-      9.775
-     ],
-     "lights": [
-      [
-       -1.3,
-       3.126,
-       -7.2
-      ],
-      [
-       1.3,
-       3.126,
-       -7.2
-      ]
-     ],
-     "feet": [
-      -2.32,
-      -7.3,
-      2.32,
-      7.4
-     ]
-    }
-   ]
-  },
-  {
-   "name": "boat-old-galleon-set",
-   "group": "fleet",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "boat-old-galleon-set__0",
-     "triangles": 352,
-     "min": [
-      -2.7,
-      -0.05,
-      -8.0
-     ],
-     "max": [
-      2.7,
-      9.865,
-      9.5
-     ],
-     "lights": [],
-     "feet": [
-      -0.02,
-      -0.02,
-      0.02,
-      0.02
-     ]
-    }
-   ]
-  },
-  {
-   "name": "boat-old-galleon-furled",
-   "group": "fleet",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "boat-old-galleon-furled__0",
-     "triangles": 268,
-     "min": [
-      -2.7,
-      -0.05,
-      -0.02
-     ],
-     "max": [
-      2.7,
-      9.865,
-      5.05
-     ],
-     "lights": [],
-     "feet": [
-      -0.02,
-      -0.02,
-      0.02,
-      0.02
-     ]
-    }
-   ]
-  },
-  {
-   "name": "boat-barrel-raft",
-   "group": "fleet",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "boat-barrel-raft__0",
-     "triangles": 548,
-     "min": [
-      -1.15,
-      -0.303,
-      -1.27
-     ],
-     "max": [
-      1.15,
-      3.02,
-      1.27
-     ],
-     "lights": [],
-     "feet": [
-      -1.15,
-      -1.27,
-      1.15,
-      1.27
-     ]
-    }
-   ]
-  },
-  {
-   "name": "boat-bathtub",
-   "group": "fleet",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "boat-bathtub__0",
-     "triangles": 436,
-     "min": [
-      -0.776,
-      -0.2,
-      -1.35
-     ],
-     "max": [
-      0.776,
-      3.04,
-      1.26
-     ],
-     "lights": [],
-     "feet": [
-      -0.776,
-      -1.35,
-      0.776,
-      1.26
-     ]
-    }
-   ]
-  },
-  {
-   "name": "boat-paper-ship",
-   "group": "fleet",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "boat-paper-ship__0",
-     "triangles": 248,
-     "min": [
-      -0.88,
-      -0.16,
-      -2.5
-     ],
-     "max": [
-      0.88,
-      2.16,
-      2.5
-     ],
-     "lights": [],
-     "feet": [
-      -0.88,
-      -2.5,
-      0.88,
-      2.5
      ]
     }
    ]
@@ -94285,220 +93624,6 @@
    ]
   },
   {
-   "name": "boat-bailers-tub",
-   "group": "fleet",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "boat-bailers-tub__0",
-     "triangles": 956,
-     "min": [
-      -1.22,
-      -0.5,
-      -3.824
-     ],
-     "max": [
-      1.23,
-      3.2,
-      3.05
-     ],
-     "lights": [
-      [
-       -0.8,
-       0.92,
-       -2.7
-      ]
-     ],
-     "feet": [
-      -1.22,
-      -3.824,
-      1.23,
-      3.05
-     ]
-    }
-   ]
-  },
-  {
-   "name": "boat-searchers-cutter",
-   "group": "fleet",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "boat-searchers-cutter__0",
-     "triangles": 712,
-     "min": [
-      -1.44,
-      -0.65,
-      -4.143
-     ],
-     "max": [
-      1.44,
-      7.1,
-      5.778
-     ],
-     "lights": [
-      [
-       0.0,
-       1.212,
-       -4.0
-      ]
-     ],
-     "feet": [
-      -1.44,
-      -4.143,
-      1.44,
-      5.778
-     ]
-    }
-   ]
-  },
-  {
-   "name": "boat-searchers-cutter-set",
-   "group": "fleet",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "boat-searchers-cutter-set__0",
-     "triangles": 128,
-     "min": [
-      -0.065,
-      -0.05,
-      -3.05
-     ],
-     "max": [
-      0.45,
-      6.48,
-      5.4
-     ],
-     "lights": [],
-     "feet": [
-      -0.02,
-      -0.02,
-      0.05,
-      5.4
-     ]
-    }
-   ]
-  },
-  {
-   "name": "boat-searchers-cutter-furled",
-   "group": "fleet",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "boat-searchers-cutter-furled__0",
-     "triangles": 76,
-     "min": [
-      -0.155,
-      -0.05,
-      -3.05
-     ],
-     "max": [
-      0.155,
-      3.04,
-      0.35
-     ],
-     "lights": [],
-     "feet": [
-      -0.02,
-      -0.02,
-      0.02,
-      0.02
-     ]
-    }
-   ]
-  },
-  {
-   "name": "boat-overdue-ship",
-   "group": "fleet",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "boat-overdue-ship__0",
-     "triangles": 774,
-     "min": [
-      -1.68,
-      -0.6,
-      -6.075
-     ],
-     "max": [
-      1.68,
-      8.4,
-      7.526
-     ],
-     "lights": [
-      [
-       0.0,
-       1.776,
-       -5.8
-      ]
-     ],
-     "feet": [
-      -1.68,
-      -6.075,
-      1.68,
-      6.354
-     ]
-    }
-   ]
-  },
-  {
-   "name": "boat-overdue-ship-set",
-   "group": "fleet",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "boat-overdue-ship-set__0",
-     "triangles": 280,
-     "min": [
-      -1.8,
-      -0.05,
-      -1.657
-     ],
-     "max": [
-      1.8,
-      7.665,
-      7.2
-     ],
-     "lights": [],
-     "feet": [
-      -0.02,
-      -0.02,
-      0.02,
-      0.02
-     ]
-    }
-   ]
-  },
-  {
-   "name": "boat-overdue-ship-furled",
-   "group": "fleet",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "boat-overdue-ship-furled__0",
-     "triangles": 140,
-     "min": [
-      -1.8,
-      -0.05,
-      -1.7
-     ],
-     "max": [
-      1.8,
-      7.349,
-      2.28
-     ],
-     "lights": [],
-     "feet": [
-      -0.02,
-      -0.02,
-      0.02,
-      0.02
-     ]
-    }
-   ]
-  },
-  {
    "name": "inside-unpaid-bill",
    "group": "inside-lash",
    "sits": "water",
@@ -149849,118 +148974,6 @@
    ]
   },
   {
-   "name": "boat-melon-slice",
-   "group": "fleet",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "boat-melon-slice__0",
-     "triangles": 746,
-     "min": [
-      -0.861,
-      -0.3,
-      -2.4
-     ],
-     "max": [
-      0.861,
-      1.655,
-      2.4
-     ],
-     "lights": [],
-     "feet": [
-      -0.861,
-      -2.4,
-      0.861,
-      2.4
-     ]
-    }
-   ]
-  },
-  {
-   "name": "boat-sailing-teapot",
-   "group": "fleet",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "boat-sailing-teapot__0",
-     "triangles": 836,
-     "min": [
-      -1.285,
-      -0.3,
-      -2.727
-     ],
-     "max": [
-      1.269,
-      2.175,
-      2.566
-     ],
-     "lights": [],
-     "feet": [
-      -1.285,
-      -2.727,
-      1.269,
-      2.566
-     ]
-    }
-   ]
-  },
-  {
-   "name": "boat-four-poster",
-   "group": "fleet",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "boat-four-poster__0",
-     "triangles": 1000,
-     "min": [
-      -1.3,
-      -0.227,
-      -2.1
-     ],
-     "max": [
-      1.3,
-      3.02,
-      2.221
-     ],
-     "lights": [],
-     "feet": [
-      -1.3,
-      -2.1,
-      1.3,
-      2.221
-     ]
-    }
-   ]
-  },
-  {
-   "name": "boat-grand-piano",
-   "group": "fleet",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "boat-grand-piano__0",
-     "triangles": 972,
-     "min": [
-      -1.528,
-      -0.5,
-      -2.52
-     ],
-     "max": [
-      1.526,
-      2.846,
-      2.681
-     ],
-     "lights": [],
-     "feet": [
-      -1.528,
-      -2.52,
-      1.526,
-      2.681
-     ]
-    }
-   ]
-  },
-  {
    "name": "hat-paperbag",
    "group": "character",
    "sits": "joint",
@@ -150992,6 +150005,1774 @@
       -0.075,
       0.222,
       0.075
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pod-whale",
+   "group": "islet-pod",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "pod-whale__0",
+     "triangles": 546,
+     "min": [
+      -2.9,
+      -1.2,
+      -3.7
+     ],
+     "max": [
+      2.9,
+      1.16,
+      4.5
+     ],
+     "lights": [],
+     "feet": [
+      -2.9,
+      -3.7,
+      2.9,
+      4.5
+     ]
+    },
+    {
+     "node": "pod-whale__1",
+     "triangles": 498,
+     "min": [
+      -2.9,
+      -1.2,
+      -3.7
+     ],
+     "max": [
+      2.9,
+      1.16,
+      4.5
+     ],
+     "lights": [],
+     "feet": [
+      -2.9,
+      -3.7,
+      2.9,
+      4.5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pod-flukes",
+   "group": "islet-pod",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "pod-flukes__0",
+     "triangles": 108,
+     "min": [
+      -1.77,
+      -0.12,
+      -1.62
+     ],
+     "max": [
+      1.77,
+      0.32,
+      0.15
+     ],
+     "lights": [],
+     "feet": [
+      -1.77,
+      -1.62,
+      1.77,
+      0.15
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pod-breath",
+   "group": "islet-pod",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "pod-breath__0",
+     "triangles": 60,
+     "min": [
+      -0.268,
+      -0.06,
+      -0.221
+     ],
+     "max": [
+      0.268,
+      1.66,
+      0.375
+     ],
+     "lights": [],
+     "feet": [
+      -0.268,
+      -0.221,
+      0.268,
+      0.375
+     ]
+    },
+    {
+     "node": "pod-breath__1",
+     "triangles": 80,
+     "min": [
+      -0.761,
+      0.58,
+      -0.375
+     ],
+     "max": [
+      0.833,
+      2.84,
+      0.512
+     ],
+     "lights": [],
+     "feet": [
+      -0.322,
+      -0.187,
+      0.26,
+      0.426
+     ]
+    },
+    {
+     "node": "pod-breath__2",
+     "triangles": 80,
+     "min": [
+      -1.032,
+      2.04,
+      -0.245
+     ],
+     "max": [
+      1.099,
+      3.48,
+      0.392
+     ],
+     "lights": []
+    }
+   ]
+  },
+  {
+   "name": "boat-rowboat",
+   "group": "fleet",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "boat-rowboat__0",
+     "triangles": 304,
+     "min": [
+      -2.312,
+      -0.2,
+      -1.95
+     ],
+     "max": [
+      2.312,
+      0.872,
+      2.1
+     ],
+     "lights": [],
+     "feet": [
+      -2.312,
+      -1.95,
+      2.312,
+      2.1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "boat-sailing-skiff",
+   "group": "fleet",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "boat-sailing-skiff__0",
+     "triangles": 340,
+     "min": [
+      -0.94,
+      -0.3,
+      -2.72
+     ],
+     "max": [
+      0.94,
+      5.5,
+      2.7
+     ],
+     "lights": [],
+     "feet": [
+      -0.94,
+      -2.72,
+      0.94,
+      2.7
+     ]
+    }
+   ]
+  },
+  {
+   "name": "boat-sailing-skiff-set",
+   "group": "fleet",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "boat-sailing-skiff-set__0",
+     "triangles": 108,
+     "min": [
+      -0.045,
+      -0.05,
+      -1.8
+     ],
+     "max": [
+      0.285,
+      5.2,
+      2.6
+     ],
+     "lights": [],
+     "feet": [
+      -0.02,
+      -0.02,
+      0.25,
+      2.6
+     ]
+    }
+   ]
+  },
+  {
+   "name": "boat-sailing-skiff-furled",
+   "group": "fleet",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "boat-sailing-skiff-furled__0",
+     "triangles": 76,
+     "min": [
+      -0.12,
+      -0.05,
+      -1.8
+     ],
+     "max": [
+      0.12,
+      2.47,
+      0.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.02,
+      -0.02,
+      0.02,
+      0.02
+     ]
+    }
+   ]
+  },
+  {
+   "name": "boat-fishing-boat",
+   "group": "fleet",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "boat-fishing-boat__0",
+     "triangles": 508,
+     "min": [
+      -1.36,
+      -0.5,
+      -3.7
+     ],
+     "max": [
+      1.36,
+      4.85,
+      4.0
+     ],
+     "lights": [
+      [
+       0.0,
+       3.77,
+       1.85
+      ]
+     ],
+     "feet": [
+      -1.36,
+      -3.7,
+      1.36,
+      4.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "boat-outrigger-canoe",
+   "group": "fleet",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "boat-outrigger-canoe__0",
+     "triangles": 372,
+     "min": [
+      -0.48,
+      -0.18,
+      -3.1
+     ],
+     "max": [
+      1.9,
+      0.98,
+      3.2
+     ],
+     "lights": [],
+     "feet": [
+      -0.48,
+      -3.1,
+      1.9,
+      3.2
+     ]
+    }
+   ]
+  },
+  {
+   "name": "boat-catamaran",
+   "group": "fleet",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "boat-catamaran__0",
+     "triangles": 324,
+     "min": [
+      -1.916,
+      -0.35,
+      -3.88
+     ],
+     "max": [
+      1.916,
+      8.02,
+      3.9
+     ],
+     "lights": [
+      [
+       0.0,
+       3.328,
+       0.92
+      ]
+     ],
+     "feet": [
+      -1.916,
+      -3.88,
+      1.916,
+      3.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "boat-catamaran-set",
+   "group": "fleet",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "boat-catamaran-set__0",
+     "triangles": 128,
+     "min": [
+      -0.05,
+      -0.05,
+      -2.45
+     ],
+     "max": [
+      0.461,
+      7.8,
+      2.35
+     ],
+     "lights": [],
+     "feet": [
+      -0.02,
+      -0.02,
+      0.4,
+      2.35
+     ]
+    }
+   ]
+  },
+  {
+   "name": "boat-catamaran-furled",
+   "group": "fleet",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "boat-catamaran-furled__0",
+     "triangles": 76,
+     "min": [
+      -0.14,
+      -0.05,
+      -2.45
+     ],
+     "max": [
+      0.14,
+      3.06,
+      0.75
+     ],
+     "lights": [],
+     "feet": [
+      -0.02,
+      -0.02,
+      0.02,
+      0.02
+     ]
+    }
+   ]
+  },
+  {
+   "name": "boat-racing-cutter",
+   "group": "fleet",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "boat-racing-cutter__0",
+     "triangles": 452,
+     "min": [
+      -1.22,
+      -0.6,
+      -4.317
+     ],
+     "max": [
+      1.22,
+      9.22,
+      6.68
+     ],
+     "lights": [
+      [
+       0.0,
+       1.028,
+       -4.2
+      ]
+     ],
+     "feet": [
+      -1.22,
+      -4.317,
+      1.22,
+      6.68
+     ]
+    }
+   ]
+  },
+  {
+   "name": "boat-racing-cutter-set",
+   "group": "fleet",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "boat-racing-cutter-set__0",
+     "triangles": 188,
+     "min": [
+      -0.06,
+      -0.05,
+      -3.8
+     ],
+     "max": [
+      0.502,
+      8.714,
+      6.5
+     ],
+     "lights": [],
+     "feet": [
+      -0.02,
+      -0.02,
+      0.05,
+      6.5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "boat-racing-cutter-furled",
+   "group": "fleet",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "boat-racing-cutter-furled__0",
+     "triangles": 100,
+     "min": [
+      -0.16,
+      -0.05,
+      -3.8
+     ],
+     "max": [
+      0.16,
+      3.2,
+      6.141
+     ],
+     "lights": [],
+     "feet": [
+      -0.1,
+      -0.02,
+      0.1,
+      6.141
+     ]
+    }
+   ]
+  },
+  {
+   "name": "boat-ketch",
+   "group": "fleet",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "boat-ketch__0",
+     "triangles": 584,
+     "min": [
+      -1.72,
+      -0.7,
+      -5.443
+     ],
+     "max": [
+      1.72,
+      8.51,
+      6.867
+     ],
+     "lights": [
+      [
+       0.0,
+       1.732,
+       -5.3
+      ]
+     ],
+     "feet": [
+      -1.72,
+      -5.4,
+      1.72,
+      5.7
+     ]
+    }
+   ]
+  },
+  {
+   "name": "boat-ketch-set",
+   "group": "fleet",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "boat-ketch-set__0",
+     "triangles": 188,
+     "min": [
+      -0.07,
+      -0.05,
+      -6.15
+     ],
+     "max": [
+      0.5,
+      7.944,
+      6.7
+     ],
+     "lights": [],
+     "feet": [
+      -0.02,
+      -0.02,
+      0.02,
+      0.02
+     ]
+    }
+   ]
+  },
+  {
+   "name": "boat-ketch-furled",
+   "group": "fleet",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "boat-ketch-furled__0",
+     "triangles": 104,
+     "min": [
+      -0.17,
+      -0.05,
+      -6.15
+     ],
+     "max": [
+      0.17,
+      3.37,
+      1.65
+     ],
+     "lights": [],
+     "feet": [
+      -0.02,
+      -0.02,
+      0.02,
+      0.02
+     ]
+    }
+   ]
+  },
+  {
+   "name": "boat-paddle-steamer",
+   "group": "fleet",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "boat-paddle-steamer__0",
+     "triangles": 896,
+     "min": [
+      -2.88,
+      -0.707,
+      -7.0
+     ],
+     "max": [
+      2.88,
+      5.42,
+      6.6
+     ],
+     "lights": [
+      [
+       0.0,
+       1.644,
+       6.1
+      ],
+      [
+       0.0,
+       1.594,
+       -6.25
+      ]
+     ],
+     "feet": [
+      -2.88,
+      -6.4,
+      2.88,
+      6.6
+     ]
+    }
+   ]
+  },
+  {
+   "name": "boat-old-galleon",
+   "group": "fleet",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "boat-old-galleon__0",
+     "triangles": 836,
+     "min": [
+      -2.32,
+      -0.9,
+      -7.38
+     ],
+     "max": [
+      2.32,
+      10.85,
+      9.775
+     ],
+     "lights": [
+      [
+       -1.3,
+       3.126,
+       -7.2
+      ],
+      [
+       1.3,
+       3.126,
+       -7.2
+      ]
+     ],
+     "feet": [
+      -2.32,
+      -7.3,
+      2.32,
+      7.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "boat-old-galleon-set",
+   "group": "fleet",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "boat-old-galleon-set__0",
+     "triangles": 352,
+     "min": [
+      -2.7,
+      -0.05,
+      -8.0
+     ],
+     "max": [
+      2.7,
+      9.865,
+      9.5
+     ],
+     "lights": [],
+     "feet": [
+      -0.02,
+      -0.02,
+      0.02,
+      0.02
+     ]
+    }
+   ]
+  },
+  {
+   "name": "boat-old-galleon-furled",
+   "group": "fleet",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "boat-old-galleon-furled__0",
+     "triangles": 268,
+     "min": [
+      -2.7,
+      -0.05,
+      -0.02
+     ],
+     "max": [
+      2.7,
+      9.865,
+      5.05
+     ],
+     "lights": [],
+     "feet": [
+      -0.02,
+      -0.02,
+      0.02,
+      0.02
+     ]
+    }
+   ]
+  },
+  {
+   "name": "boat-barrel-raft",
+   "group": "fleet",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "boat-barrel-raft__0",
+     "triangles": 548,
+     "min": [
+      -1.15,
+      -0.303,
+      -1.27
+     ],
+     "max": [
+      1.15,
+      3.02,
+      1.27
+     ],
+     "lights": [],
+     "feet": [
+      -1.15,
+      -1.27,
+      1.15,
+      1.27
+     ]
+    }
+   ]
+  },
+  {
+   "name": "boat-bathtub",
+   "group": "fleet",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "boat-bathtub__0",
+     "triangles": 436,
+     "min": [
+      -0.776,
+      -0.2,
+      -1.35
+     ],
+     "max": [
+      0.776,
+      3.04,
+      1.26
+     ],
+     "lights": [],
+     "feet": [
+      -0.776,
+      -1.35,
+      0.776,
+      1.26
+     ]
+    }
+   ]
+  },
+  {
+   "name": "boat-paper-ship",
+   "group": "fleet",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "boat-paper-ship__0",
+     "triangles": 248,
+     "min": [
+      -0.88,
+      -0.16,
+      -2.5
+     ],
+     "max": [
+      0.88,
+      2.16,
+      2.5
+     ],
+     "lights": [],
+     "feet": [
+      -0.88,
+      -2.5,
+      0.88,
+      2.5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "boat-bailers-tub",
+   "group": "fleet",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "boat-bailers-tub__0",
+     "triangles": 956,
+     "min": [
+      -1.22,
+      -0.5,
+      -3.824
+     ],
+     "max": [
+      1.23,
+      3.2,
+      3.05
+     ],
+     "lights": [
+      [
+       -0.8,
+       0.92,
+       -2.7
+      ]
+     ],
+     "feet": [
+      -1.22,
+      -3.824,
+      1.23,
+      3.05
+     ]
+    }
+   ]
+  },
+  {
+   "name": "boat-searchers-cutter",
+   "group": "fleet",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "boat-searchers-cutter__0",
+     "triangles": 712,
+     "min": [
+      -1.44,
+      -0.65,
+      -4.143
+     ],
+     "max": [
+      1.44,
+      7.1,
+      5.778
+     ],
+     "lights": [
+      [
+       0.0,
+       1.212,
+       -4.0
+      ]
+     ],
+     "feet": [
+      -1.44,
+      -4.143,
+      1.44,
+      5.778
+     ]
+    }
+   ]
+  },
+  {
+   "name": "boat-searchers-cutter-set",
+   "group": "fleet",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "boat-searchers-cutter-set__0",
+     "triangles": 128,
+     "min": [
+      -0.065,
+      -0.05,
+      -3.05
+     ],
+     "max": [
+      0.45,
+      6.48,
+      5.4
+     ],
+     "lights": [],
+     "feet": [
+      -0.02,
+      -0.02,
+      0.05,
+      5.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "boat-searchers-cutter-furled",
+   "group": "fleet",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "boat-searchers-cutter-furled__0",
+     "triangles": 76,
+     "min": [
+      -0.155,
+      -0.05,
+      -3.05
+     ],
+     "max": [
+      0.155,
+      3.04,
+      0.35
+     ],
+     "lights": [],
+     "feet": [
+      -0.02,
+      -0.02,
+      0.02,
+      0.02
+     ]
+    }
+   ]
+  },
+  {
+   "name": "boat-overdue-ship",
+   "group": "fleet",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "boat-overdue-ship__0",
+     "triangles": 774,
+     "min": [
+      -1.68,
+      -0.6,
+      -6.075
+     ],
+     "max": [
+      1.68,
+      8.4,
+      7.526
+     ],
+     "lights": [
+      [
+       0.0,
+       1.776,
+       -5.8
+      ]
+     ],
+     "feet": [
+      -1.68,
+      -6.075,
+      1.68,
+      6.354
+     ]
+    }
+   ]
+  },
+  {
+   "name": "boat-overdue-ship-set",
+   "group": "fleet",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "boat-overdue-ship-set__0",
+     "triangles": 280,
+     "min": [
+      -1.8,
+      -0.05,
+      -1.657
+     ],
+     "max": [
+      1.8,
+      7.665,
+      7.2
+     ],
+     "lights": [],
+     "feet": [
+      -0.02,
+      -0.02,
+      0.02,
+      0.02
+     ]
+    }
+   ]
+  },
+  {
+   "name": "boat-overdue-ship-furled",
+   "group": "fleet",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "boat-overdue-ship-furled__0",
+     "triangles": 140,
+     "min": [
+      -1.8,
+      -0.05,
+      -1.7
+     ],
+     "max": [
+      1.8,
+      7.349,
+      2.28
+     ],
+     "lights": [],
+     "feet": [
+      -0.02,
+      -0.02,
+      0.02,
+      0.02
+     ]
+    }
+   ]
+  },
+  {
+   "name": "boat-melon-slice",
+   "group": "fleet",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "boat-melon-slice__0",
+     "triangles": 746,
+     "min": [
+      -0.861,
+      -0.3,
+      -2.4
+     ],
+     "max": [
+      0.861,
+      1.655,
+      2.4
+     ],
+     "lights": [],
+     "feet": [
+      -0.861,
+      -2.4,
+      0.861,
+      2.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "boat-sailing-teapot",
+   "group": "fleet",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "boat-sailing-teapot__0",
+     "triangles": 836,
+     "min": [
+      -1.285,
+      -0.3,
+      -2.727
+     ],
+     "max": [
+      1.269,
+      2.175,
+      2.566
+     ],
+     "lights": [],
+     "feet": [
+      -1.285,
+      -2.727,
+      1.269,
+      2.566
+     ]
+    }
+   ]
+  },
+  {
+   "name": "boat-four-poster",
+   "group": "fleet",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "boat-four-poster__0",
+     "triangles": 1000,
+     "min": [
+      -1.3,
+      -0.227,
+      -2.1
+     ],
+     "max": [
+      1.3,
+      3.02,
+      2.221
+     ],
+     "lights": [],
+     "feet": [
+      -1.3,
+      -2.1,
+      1.3,
+      2.221
+     ]
+    }
+   ]
+  },
+  {
+   "name": "boat-grand-piano",
+   "group": "fleet",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "boat-grand-piano__0",
+     "triangles": 972,
+     "min": [
+      -1.528,
+      -0.5,
+      -2.52
+     ],
+     "max": [
+      1.526,
+      2.846,
+      2.681
+     ],
+     "lights": [],
+     "feet": [
+      -1.528,
+      -2.52,
+      1.526,
+      2.681
+     ]
+    }
+   ]
+  },
+  {
+   "name": "boat-swan-pedalo",
+   "group": "fleet",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "boat-swan-pedalo__0",
+     "triangles": 498,
+     "min": [
+      -0.94,
+      -0.25,
+      -1.68
+     ],
+     "max": [
+      0.94,
+      2.16,
+      1.855
+     ],
+     "lights": [],
+     "feet": [
+      -0.94,
+      -1.68,
+      0.94,
+      1.696
+     ]
+    }
+   ]
+  },
+  {
+   "name": "boat-rubber-duck",
+   "group": "fleet",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "boat-rubber-duck__0",
+     "triangles": 630,
+     "min": [
+      -1.5,
+      -0.4,
+      -2.08
+     ],
+     "max": [
+      1.5,
+      2.282,
+      2.1
+     ],
+     "lights": [],
+     "feet": [
+      -1.5,
+      -2.08,
+      1.5,
+      2.1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "boat-narrow-boat",
+   "group": "fleet",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "boat-narrow-boat__0",
+     "triangles": 972,
+     "min": [
+      -1.04,
+      -0.3,
+      -5.1
+     ],
+     "max": [
+      1.04,
+      1.7,
+      5.2
+     ],
+     "lights": [],
+     "feet": [
+      -1.04,
+      -5.1,
+      1.04,
+      5.2
+     ]
+    }
+   ]
+  },
+  {
+   "name": "boat-garden-shed",
+   "group": "fleet",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "boat-garden-shed__0",
+     "triangles": 920,
+     "min": [
+      -1.7,
+      -0.351,
+      -2.75
+     ],
+     "max": [
+      1.7,
+      2.61,
+      2.75
+     ],
+     "lights": [],
+     "feet": [
+      -1.7,
+      -2.75,
+      1.7,
+      2.75
+     ]
+    }
+   ]
+  },
+  {
+   "name": "boat-dragon-prow",
+   "group": "fleet",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "boat-dragon-prow__0",
+     "triangles": 962,
+     "min": [
+      -1.54,
+      -0.436,
+      -6.566
+     ],
+     "max": [
+      1.54,
+      5.3,
+      6.7
+     ],
+     "lights": [],
+     "feet": [
+      -1.54,
+      -6.566,
+      1.54,
+      6.45
+     ]
+    }
+   ]
+  },
+  {
+   "name": "boat-dragon-prow-set",
+   "group": "fleet",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "boat-dragon-prow-set__0",
+     "triangles": 168,
+     "min": [
+      -1.95,
+      1.75,
+      -0.09
+     ],
+     "max": [
+      1.95,
+      5.6,
+      2.04
+     ],
+     "lights": []
+    }
+   ]
+  },
+  {
+   "name": "boat-dragon-prow-furled",
+   "group": "fleet",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "boat-dragon-prow-furled__0",
+     "triangles": 116,
+     "min": [
+      -1.95,
+      4.373,
+      0.78
+     ],
+     "max": [
+      1.95,
+      4.749,
+      1.12
+     ],
+     "lights": []
+    }
+   ]
+  },
+  {
+   "name": "boat-carousel",
+   "group": "fleet",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "boat-carousel__0",
+     "triangles": 996,
+     "min": [
+      -2.222,
+      -0.2,
+      -2.222
+     ],
+     "max": [
+      2.222,
+      3.44,
+      2.222
+     ],
+     "lights": [],
+     "feet": [
+      -2.222,
+      -2.222,
+      2.222,
+      2.222
+     ]
+    }
+   ]
+  },
+  {
+   "name": "boat-old-boot",
+   "group": "fleet",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "boat-old-boot__0",
+     "triangles": 496,
+     "min": [
+      -0.895,
+      -0.35,
+      -2.1
+     ],
+     "max": [
+      0.895,
+      2.3,
+      2.15
+     ],
+     "lights": [],
+     "feet": [
+      -0.895,
+      -2.1,
+      0.895,
+      2.15
+     ]
+    }
+   ]
+  },
+  {
+   "name": "boat-scallop",
+   "group": "fleet",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "boat-scallop__0",
+     "triangles": 780,
+     "min": [
+      -1.257,
+      -0.293,
+      -1.712
+     ],
+     "max": [
+      1.257,
+      2.65,
+      1.75
+     ],
+     "lights": [
+      [
+       0.0,
+       0.7,
+       1.24
+      ]
+     ],
+     "feet": [
+      -1.257,
+      -1.712,
+      1.257,
+      1.75
+     ]
+    }
+   ]
+  },
+  {
+   "name": "boat-lily-pad",
+   "group": "fleet",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "boat-lily-pad__0",
+     "triangles": 600,
+     "min": [
+      -1.871,
+      -0.55,
+      -1.845
+     ],
+     "max": [
+      1.871,
+      1.259,
+      1.88
+     ],
+     "lights": [],
+     "feet": [
+      -1.871,
+      -1.845,
+      1.871,
+      1.88
+     ]
+    }
+   ]
+  },
+  {
+   "name": "boat-fire-basket",
+   "group": "fleet",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "boat-fire-basket__0",
+     "triangles": 908,
+     "min": [
+      -1.3,
+      -0.35,
+      -3.142
+     ],
+     "max": [
+      1.3,
+      2.41,
+      3.124
+     ],
+     "lights": [
+      [
+       0.0,
+       1.9,
+       2.45
+      ]
+     ],
+     "feet": [
+      -1.3,
+      -3.142,
+      1.3,
+      2.979
+     ]
+    }
+   ]
+  },
+  {
+   "name": "boat-ice-floe",
+   "group": "fleet",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "boat-ice-floe__0",
+     "triangles": 556,
+     "min": [
+      -2.04,
+      -0.55,
+      -3.009
+     ],
+     "max": [
+      1.989,
+      2.35,
+      2.958
+     ],
+     "lights": [],
+     "feet": [
+      -2.04,
+      -3.009,
+      1.989,
+      2.958
+     ]
+    }
+   ]
+  },
+  {
+   "name": "boat-blown-umbrella",
+   "group": "fleet",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "boat-blown-umbrella__0",
+     "triangles": 720,
+     "min": [
+      -2.2,
+      -0.6,
+      -2.2
+     ],
+     "max": [
+      2.2,
+      3.377,
+      2.2
+     ],
+     "lights": [],
+     "feet": [
+      -2.2,
+      -2.2,
+      2.2,
+      2.2
+     ]
+    }
+   ]
+  },
+  {
+   "name": "boat-pipe-organ",
+   "group": "fleet",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "boat-pipe-organ__0",
+     "triangles": 992,
+     "min": [
+      -1.82,
+      -0.42,
+      -4.7
+     ],
+     "max": [
+      1.82,
+      4.16,
+      4.9
+     ],
+     "lights": [
+      [
+       0.0,
+       1.5,
+       4.3
+      ]
+     ],
+     "feet": [
+      -1.82,
+      -4.7,
+      1.82,
+      4.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "boat-night-barge",
+   "group": "fleet",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "boat-night-barge__0",
+     "triangles": 984,
+     "min": [
+      -2.135,
+      -0.5,
+      -5.812
+     ],
+     "max": [
+      2.135,
+      3.756,
+      6.693
+     ],
+     "lights": [
+      [
+       0.0,
+       2.0,
+       5.5
+      ]
+     ],
+     "feet": [
+      -2.135,
+      -5.6,
+      2.135,
+      6.136
+     ]
+    }
+   ]
+  },
+  {
+   "name": "boat-rib-boat",
+   "group": "fleet",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "boat-rib-boat__0",
+     "triangles": 992,
+     "min": [
+      -1.358,
+      -0.36,
+      -5.2
+     ],
+     "max": [
+      1.358,
+      1.77,
+      5.18
+     ],
+     "lights": [],
+     "feet": [
+      -1.358,
+      -5.2,
+      1.358,
+      5.18
+     ]
+    }
+   ]
+  },
+  {
+   "name": "boat-lost-cloud",
+   "group": "fleet",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "boat-lost-cloud__0",
+     "triangles": 560,
+     "min": [
+      -1.742,
+      -0.63,
+      -2.74
+     ],
+     "max": [
+      1.755,
+      2.2,
+      2.581
+     ],
+     "lights": [],
+     "feet": [
+      -1.742,
+      -2.74,
+      1.755,
+      2.581
+     ]
+    }
+   ]
+  },
+  {
+   "name": "boat-big-mouth",
+   "group": "fleet",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "boat-big-mouth__0",
+     "triangles": 676,
+     "min": [
+      -1.78,
+      -0.44,
+      -3.65
+     ],
+     "max": [
+      1.78,
+      1.8,
+      3.368
+     ],
+     "lights": [],
+     "feet": [
+      -1.78,
+      -3.65,
+      1.78,
+      3.368
+     ]
+    }
+   ]
+  },
+  {
+   "name": "boat-sea-chest",
+   "group": "fleet",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "boat-sea-chest__0",
+     "triangles": 696,
+     "min": [
+      -1.51,
+      -0.35,
+      -2.102
+     ],
+     "max": [
+      1.51,
+      2.514,
+      1.74
+     ],
+     "lights": [],
+     "feet": [
+      -1.51,
+      -2.072,
+      1.51,
+      1.74
+     ]
+    }
+   ]
+  },
+  {
+   "name": "boat-little-niece",
+   "group": "fleet",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "boat-little-niece__0",
+     "triangles": 828,
+     "min": [
+      -1.18,
+      -0.54,
+      -3.0
+     ],
+     "max": [
+      1.18,
+      1.938,
+      3.1
+     ],
+     "lights": [],
+     "feet": [
+      -1.18,
+      -3.0,
+      1.18,
+      3.1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "boat-layer-cake",
+   "group": "fleet",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "boat-layer-cake__0",
+     "triangles": 992,
+     "min": [
+      -2.236,
+      -0.12,
+      -2.236
+     ],
+     "max": [
+      2.236,
+      1.725,
+      2.236
+     ],
+     "lights": [
+      [
+       0.0,
+       1.6,
+       1.86
+      ],
+      [
+       0.0,
+       1.6,
+       -1.86
+      ]
+     ],
+     "feet": [
+      -2.236,
+      -2.236,
+      2.236,
+      2.236
      ]
     }
    ]
