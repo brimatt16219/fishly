@@ -300,6 +300,10 @@ Every main rod but the first two asks for a deed beside its coins: a quest in `s
 
 Put the ware on a stall in `src/undersold.ts`, with its price and, unless it lies there always, the `night` it is out: 0 or 1. Each stall has room for as many a night as its `shelf` has places. The thing itself goes in `src/undersoldGear.ts`: clothes and decorations with `earn: { by: 'stall', thing: '<id>' }`, rods and bobbers with `soldIn: 'undersold'` and the same price, bait with `soldIn: null`. The window, the tag over it, the notice board and the room follow, and the checker stops at a ware that is sold elsewhere or costs two prices. The stall that stands shut in the lower row (`STALL_SPOTS.empty`) is kept for somebody who haggles.
 
+## Adding a festival
+
+An entry in `festivals.ts` with its dates, fish, stall, what is built together and what comes of helping; its dress and walls in `festivalDress.ts`; its fish in `fish/festivals.ts` (area `high-days`) and `secret/festivals.ts`; what it sells or gives in `festivalGear.ts`, earned by `{ by: 'festival' }`; and its models in `tools/models/festival.py`. Two may not be on at once. The room and the page work out from the dates that it is on, so there is nothing to switch. A wall is a line: use `block()`, or somebody who stands there as it is laid out is left inside. Its days of help are kept as the quest `festival-<id>`, over all years.
+
 ## Adding a part or a recipe
 
 1. A part goes in `src/parts.ts`: beside any fish of its area, or beside at least two named ones. It needs a picture of 10 by 10 letters in `apps/client/src/ui/partIcons.ts`, and at least three recipes that use it. `worth` is only for trades.

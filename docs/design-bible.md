@@ -2444,6 +2444,15 @@ Together about a million: a toll, and rods stay the goal, at 1.6 to 14 million e
 
 **Decided:** yearly events that return every year. **Proposed:** four festivals a year, each about two weeks, with their own fish and cosmetics. Anything missed can be earned the next year. The first festival comes after launch.
 
+**Built (task 5.53), Proposed in all its particulars: Shut Till June,** 12 to 27 June, two weekends and the days about them. The south beach of Lanternquay was shut till June; it is June, and nobody knows what one does on a beach. Its rules, which hold for every festival after it:
+
+- **Dates alone begin and end it,** the same everywhere in the world (UTC), worked out alike by room and page. A week before, whoever comes is told that somebody is dusting the beach.
+- **No money of its own and no random box.** Its stall sells a bobber (1,200 coins), a decoration (2,400) and a hat (3,000) for ordinary coins.
+- **One thing built together:** each fish landed at home brings up a load of sand, at most six in one's hands. The Long Castle takes 10 loads for one player and 6 more for each other, at most 60, stands four minutes and is begun again. Whoever helped with one has 12 shrimp, once a day; the second, fourth and sixth day of help, counted over all years, bring a small castle for a tank, a bobber and a rubber ring to wear. Six of sixteen days are enough, so nobody has to come daily.
+- **Five fish** that bite only then, in the waters of the town. They have a page of their own that no other page, rod or level asks for, and they add no luck.
+- **What is had is kept.** The game says nothing of a next year, as nobody is promised one (section 2); its dates do return each year.
+- **The dress covers nothing** that a new player needs. A test walks to everybody and everything with it laid out.
+
 **Decided:** there will be events that follow the real year, Christmas among them, and they are where the island is dressed up. The game's own season turns every 9 hours 40 minutes and would often disagree with one, so each such event may need to hold the season while it lasts; that is to be chosen when the first is built.
 
 ### Offerings
@@ -2885,6 +2894,8 @@ Why this fits: every fish has a reason to be kept, variants have somewhere to be
 ### Social actions
 
 **Decided:** emotes and sitting, showing off a catch, and titles with name badges. **Changed 2026-12-23:** one fish or bait a day may be given to a friend of at least a week; no coins, no relics, on record as trades are (task 5.81). Before that there was no gifting at all.
+
+**Built (task 5.81), Proposed in its numbers.** _Seven gifts,_ one for each day a player comes: 10 lugworm; 20 coins and 4 a level; 12 shrimp; twine and glass; 30 and 6; 12 glow grubs; 60 and 12 with a star iron; then from the first again. A level counts to 150. A day away is not counted and nothing is lost by it. _For a friend:_ one fish or up to 10 pieces of one bait a day, to a friend of a week who is in the same sea, wherever in it they stand. It passes every rule of trades but the one that something goes each way (level, age of the account, blocks, what a new trader may give away in a day), counts among the trades of the day, and lies in the same log. _For two:_ three benches, on the cliff, in Mothwick Wood and in Windfall Orchard, give each of two who stand there five shrimp once a day.
 
 - **Built (task 3.13):** nine emotes: wave, cheer, clap, bow, point, laugh, shrug, dance and sit. A player sits on a bench, on a dock's edge with their legs over the water, or on the ground or a deck, and can fish from there; walking ends it.
 - A player can hold up any fish in their bag for 8 seconds, once in 10, so others nearby see its size and variant.

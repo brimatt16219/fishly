@@ -35,6 +35,8 @@ export interface FestivalDeskOptions {
   askFestival: (request: FestivalRequest) => void;
   askDaily: (request: DailyRequest) => void;
   say: (words: string, lasts?: number) => void;
+  /** Says what came up with a fish, on its card. */
+  brought: (words: string) => void;
   play: (effect: FestivalSound) => void;
   announce: (heading: string, title: string, lines: readonly string[]) => void;
   ground: (x: number, z: number) => number | undefined;
@@ -80,6 +82,7 @@ export class FestivalDesk {
   /** How far the room's clock is ahead of this page's, in milliseconds. Nothing until it has told. */
   private ahead: number | undefined;
   private nextLook = 0;
+  private quietUntil = 0;
   private dress: Placed | undefined;
   private castle: { stage: number; model: THREE.Object3D } | undefined;
   /** What has been told already, so that it is told once. */
@@ -124,7 +127,7 @@ export class FestivalDesk {
   // ------------------------------------------------------------ what the room says
 
   hearFestival(message: FestivalMessage): void {
-    const { say, play, announce, changed, sparks } = this.options;
+    const { say, brought, play, announce, changed, sparks } = this.options;
     const { festival } = this.now ?? {};
     switch (message.type) {
       case 'time':
@@ -138,9 +141,11 @@ export class FestivalDesk {
       case 'sand': {
         if (this.together) this.together = { ...this.together, mine: message.mine };
         const most = festival?.together.carries ?? 0;
-        const more =
-          message.mine >= most ? 'as much as you can carry' : `${message.mine} of ${most}`;
-        say(`Some sand came up with it: ${more}.`);
+        brought(
+          message.mine >= most
+            ? `Sand to build with: all you can carry`
+            : `Sand to build with: ${message.mine} of ${most}`,
+        );
         break;
       }
       case 'stood': {
@@ -193,7 +198,7 @@ export class FestivalDesk {
       case 'treated': {
         const spot = daily.treats.spots.find(({ id }) => id === message.spot);
         play('pickUp');
-        say(`${spot?.says ?? ''} ${giftWords(0, message.bait).join('')} for each of you.`, LONG);
+        say(`${spot?.says ?? ''} ${giftWords(0, message.bait).join('')} for you.`, LONG);
         break;
       }
       case 'gave':
@@ -205,7 +210,7 @@ export class FestivalDesk {
       case 'given': {
         play('special');
         const what = givenWords(message.kind, message.what, message.count);
-        say(`${message.name} gives you ${what}. It is in your bag.`, LONG);
+        say(`${message.name} has a present for you: ${what}. It is in your bag.`, LONG);
         break;
       }
       case 'refused':
@@ -286,6 +291,8 @@ export class FestivalDesk {
     if (before && !this.now) {
       this.told.clear();
       this.options.say('The beach is shut again. Somebody is counting the sand.', LONG);
+      // Let it be read before anything else is told.
+      this.quietUntil = performance.now() + LONG * 1000;
     }
     this.options.changed();
   }
@@ -293,7 +300,7 @@ export class FestivalDesk {
   /** Tells the player what is new, once and when they are free to read it. */
   private news(): void {
     const { announce, say, play, isFree } = this.options;
-    if (!isFree()) return;
+    if (!isFree() || performance.now() < this.quietUntil) return;
     const once = (what: string): boolean => {
       if (this.told.has(what)) return false;
       this.told.add(what);

@@ -69,7 +69,7 @@ export const FESTIVALS: readonly Festival[] = [
     },
     together: {
       name: 'The Long Castle',
-      goal: 'Land fish at home for sand, and build with it',
+      goal: 'Land fish here for sand',
       ...JUNE_SPOTS.castle,
       reach: 3.6,
       model: 'long-castle',

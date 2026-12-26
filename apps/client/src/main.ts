@@ -1349,6 +1349,7 @@ async function start(): Promise<void> {
     askFestival: (request) => link.askFestival(request),
     askDaily: (request) => link.askDaily(request),
     say: (words, lasts) => say(words, lasts),
+    brought: (words) => cameUp(words),
     play: (effect) => sound.play(effect),
     announce: (heading, title, lines) => banner.announce(heading, title, lines),
     ground: (x, z) => footing?.topAt(x, z),
@@ -4590,6 +4591,13 @@ async function start(): Promise<void> {
   });
   document.body.append(chatPanel.element);
   // --- Other people ---
+  /** Says what came with a fish. */
+  const cameUp = (words: string): void => {
+    // The room says it as the fish comes in, before its card is up.
+    if (landed || cardDue) broughtDue.push(words);
+    else if (card.visible) card.bring(words);
+    else say(words);
+  };
   // Friends, emotes and finding one another. The room decides all of it.
   const ownActor = new Actor(character);
   const social = new SocialSide({
@@ -4606,12 +4614,7 @@ async function start(): Promise<void> {
       bagPanel.view?.rods.includes(id) ||
       bagPanel.view?.bobbers.includes(id) ||
       social.guild.panel.things.includes(id),
-    brought: (words) => {
-      // The room says it as the fish comes in, before its card is up.
-      if (landed || cardDue) broughtDue.push(words);
-      else if (card.visible) card.bring(words);
-      else say(words);
-    },
+    brought: (words) => cameUp(words),
     changed: () => {
       bagPanel.refresh();
     },

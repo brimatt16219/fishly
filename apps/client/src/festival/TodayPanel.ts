@@ -293,16 +293,18 @@ export class TodayPanel extends ListPanel {
     return {
       title: festival.name,
       sides: 1,
+      lines: 4,
       purse: this.purse,
-      line: facts.isAtStall ? `"${says}"` : festival.line,
       body: [
+        this.text(festival.line),
         {
           key: 'days',
           name: `Day ${day} of ${days}`,
-          details: [`${stillWords(secondsLeft)} left`, 'On the south beach of Lanternquay'],
+          details: [`${stillWords(secondsLeft)} left`, 'On the south beach'],
         },
         ...this.built(facts, now),
         this.group(stall.name),
+        this.text(facts.isAtStall ? `"${says}"` : 'The cart on the south beach of Lanternquay'),
         ...stall.wares.map((ware) => this.ware(ware, facts)),
         this.group('In the water'),
         {
@@ -327,8 +329,8 @@ export class TodayPanel extends ListPanel {
         name: together.name,
         count: stands > 0 ? 'It stands' : `${view.loads}/${view.needs}`,
         details: [
-          stands > 0 ? `The sea has it in ${stillWords(stands)}` : together.goal,
-          `You carry ${view.mine} of ${together.carries} loads`,
+          `You carry ${view.mine} of ${together.carries}`,
+          stands > 0 ? `Gone in ${stillWords(stands)}` : together.goal,
           ...(view.helped && stands === 0 ? ['You have had a hand in this one'] : []),
         ],
       },
@@ -337,8 +339,8 @@ export class TodayPanel extends ListPanel {
         name: 'Your days of help',
         count: `${view.days}`,
         details: [
-          view.today ? 'Today is counted' : 'A hand in one that is finished counts for a day',
-          ...(step ? [`After ${step.day}: ${stepName(step)}`] : ['You have all there is for it']),
+          view.today ? 'Today is counted' : 'Help finish one today',
+          ...(step ? [`After ${step.day}: ${stepName(step)}`] : ['You have it all']),
         ],
       },
     ];
@@ -368,7 +370,6 @@ export class TodayPanel extends ListPanel {
       picture: this.options.ware(ware, false),
       count: isOwn ? 'Yours' : coinCount(price),
       details: [
-        ...(isOwn ? [] : isAtStall ? [] : ['Sold at the cart on the south beach']),
         ...(problem === 'level' ? [levelWords(ware.level ?? 0)] : []),
         ...(isAtStall && problem === 'coins'
           ? [`${MARKET_PROBLEMS.coins} ${coins(price - this.purse)} to go`]
