@@ -1,6 +1,7 @@
 import '../../../../packages/shared/src/proving.ts';
 
-import { HALF_PINT } from '@fishly/content';
+import { HALF_PINT, inRoom } from '@fishly/content';
+import { CONTENT } from '@fishly/content/secret';
 import {
   HALF_PINT_RECORD,
   newQuest,
@@ -9,6 +10,7 @@ import {
   pintFoundOf,
   pintWhalesAt,
   ROOM,
+  xpToNext,
 } from '@fishly/shared';
 import { eq } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
@@ -25,8 +27,10 @@ const pages = new TestPages();
 afterAll(() => pages.close());
 
 const [YARD, BUOY] = HALF_PINT.entries;
-const [GREEN, SNOW] = HALF_PINT.layers;
-if (!YARD || !BUOY || !GREEN || !SNOW) throw new Error('no layers');
+const [GREEN, SNOW, LAMPS, ROAD] = HALF_PINT.layers;
+const [HALL, SHORE, STOP] = HALF_PINT.halls;
+if (!YARD || !BUOY || !GREEN || !SNOW || !LAMPS || !ROAD) throw new Error('no layers');
+if (!HALL || !SHORE || !STOP) throw new Error('no halls');
 type Said<K extends PintMessage['type']> = Extract<PintMessage, { type: K }>;
 
 const inner = (page: Page) =>
@@ -271,7 +275,10 @@ describe('what is found', () => {
     const page = await under([], 'green', [lamp?.x ?? 0, lamp?.z ?? 0]);
     expect(await refusal(page, { type: 'take', id: 'stove' })).toBe('away');
     ask(page, { type: 'take', id: 'lamp' });
-    expect(await heard(page, 'got')).toMatchObject({ id: 'lamp', xp: lamp?.xp });
+    // Worth more than a beginner's whole level, so it brings them the one level and no more.
+    const level = xpToNext(1, CONTENT.levels);
+    expect(lamp?.xp).toBeGreaterThan(level);
+    expect(await heard(page, 'got')).toMatchObject({ id: 'lamp', xp: level });
     expect(await refusal(page, { type: 'take', id: 'lamp' })).toBe('had');
     const id = page.playerId;
     await page.leave();
@@ -323,15 +330,15 @@ describe('the hall and the pipe', () => {
     const page = await under(['stove', 'hand'], 'snow', by('the-grate'));
     const hull = hullOf(page);
     ask(page, { type: 'way', id: 'the-grate' });
-    expect(roomOf(page)).toBe(HALF_PINT.hall.room);
+    expect(roomOf(page)).toBe(HALL.room);
     await heard(page, 'went');
-    const { find } = HALF_PINT.hall;
+    const { find } = HALL;
     expect(await refusal(page, { type: 'take', id: find.id })).toBe('away');
     page.stand(find.x, find.z);
     ask(page, { type: 'take', id: find.id });
     expect((await heard(page, 'got')).id).toBe('third-pane');
     expect(await refusal(page, { type: 'back' })).toBe('away');
-    page.stand(HALF_PINT.hall.x, HALF_PINT.hall.z);
+    page.stand(HALL.x, HALL.z);
     ask(page, { type: 'back' });
     expect(hullOf(page)).toBe(hull);
     expect(spot(page)[0]).toBe(SNOW.x + by('the-grate')[0]);
@@ -380,5 +387,193 @@ describe('a lost connection under water', () => {
       .set({ whereabouts: { ...was, at: Date.now() - (HALF_PINT.keeps + 5) * 1000 } })
       .where(eq(players.id, id));
     expect(aboard(await join(key))).toBe(false);
+  });
+});
+
+/** Puts her somewhere else in her layer, as if she had gone there. */
+function drift(page: Page, at: { x: number; z: number }): void {
+  const index = Number(hullOf(page)?.split('-').at(-1));
+  const { hulls } = pint(page) as unknown as {
+    hulls: ({ at: { x: number; z: number; vx: number; vz: number } } | undefined)[];
+  };
+  const hull = hulls[index];
+  if (!hull) throw new Error('She is in none of them');
+  hull.at = { x: at.x, z: at.z, vx: 0, vz: 0 };
+}
+const foundIn = async (page: Page, id: string) => {
+  await until(() => found(page).includes(id), `${page.key} to find ${id}`);
+};
+const found = (page: Page): readonly string[] =>
+  (pint(page) as unknown as { foundBy(seat: Seat): readonly string[] }).foundBy(page.seat);
+
+describe('the Lamps', () => {
+  const [first, second] = LAMPS.lights?.buoys ?? [];
+  if (!first || !second) throw new Error('no lights');
+
+  it('have one flame, which lasts so long, and lights a buoy for everybody in the water', async () => {
+    const page = await under(['lamp', 'third-pane'], 'lamps');
+    const other = await under(['third-pane'], 'lamps', [60, 60]);
+    const away = await under(['lamp'], 'green');
+    await until(() => page.count(ROOM.halfPint, 'flame') > 1, 'a flame');
+    expect(page.last(ROOM.halfPint, 'flame')).toMatchObject({ left: LAMPS.lights?.burns });
+    drift(page, first);
+    await foundIn(page, first.id);
+    await foundIn(other, first.id);
+    expect(found(away)).not.toContain(first.id);
+    const told = () => page.last(ROOM.halfPint, 'lights') as unknown as Said<'lights'>;
+    await until(() => told().lit === first.id, 'the light to come on');
+    expect(told().burning).toEqual([first.id]);
+    await until(() => page.count(ROOM.halfPint, 'got') > 0, 'the reward');
+    // Paid once, however often one comes by.
+    expect(page.count(ROOM.halfPint, 'got')).toBe(1);
+    drift(page, { x: 0, z: 0 });
+    drift(page, first);
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(page.count(ROOM.halfPint, 'got')).toBe(1);
+  });
+
+  it('stay dark for whoever has no lamp, or no flame left', async () => {
+    const page = await under(['third-pane'], 'lamps');
+    drift(page, first);
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(found(page)).not.toContain(first.id);
+    const late = await under(['lamp', 'third-pane'], 'lamps', [40, 60]);
+    drift(late, second);
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(found(late)).not.toContain(second.id);
+  });
+
+  it('burn where a friend has lit them, and are theirs who bring a flame', async () => {
+    const page = await under(['lamp', 'third-pane', first.id], 'lamps', [60, 60]);
+    const fresh = await under(['lamp', 'third-pane'], 'lamps');
+    const { burning } = await heard(fresh, 'lights');
+    expect(burning).toContain(first.id);
+    expect(found(fresh)).not.toContain(first.id);
+    drift(fresh, first);
+    await foundIn(fresh, first.id);
+    expect(aboard(page)).toBe(true);
+  });
+
+  it('give up the bell on the shore only when all five burn, and it opens the Road', async () => {
+    const five = (LAMPS.lights?.buoys ?? []).map(({ id }) => id);
+    const way = LAMPS.ways.find(({ id }) => id === 'the-shore');
+    const page = await under(['lamp', 'third-pane', ...five.slice(1)], 'lamps', [
+      way?.x ?? 0,
+      way?.z ?? 0,
+    ]);
+    ask(page, { type: 'way', id: 'the-shore' });
+    expect(roomOf(page)).toBe(SHORE.room);
+    page.stand(SHORE.find.x, SHORE.find.z);
+    expect(await refusal(page, { type: 'take', id: 'bell' })).toBe('shut');
+    pint(page).choose(page.seat, { found: ['lamp', 'third-pane', ...five] });
+    ask(page, { type: 'take', id: 'bell' });
+    expect(found(page)).toContain('bell');
+    expect(await refusal(page, { type: 'take', id: 'bell' })).toBe('had');
+    page.stand(SHORE.x, SHORE.z);
+    ask(page, { type: 'back' });
+    expect(aboard(page)).toBe(true);
+    const barrier = LAMPS.ways.find(({ id }) => id === 'the-barrier');
+    drift(page, { x: barrier?.x ?? 0, z: barrier?.z ?? 0 });
+    ask(page, { type: 'way', id: 'the-barrier' });
+    expect(spot(page)).toEqual([ROAD.x, ROAD.z]);
+  });
+
+  it('have a jelly that is gone through, not only seen', async () => {
+    const page = await under(['lamp', 'third-pane'], 'lamps', [0, 26]);
+    pint(page).choose(page.seat, { whales: 0 });
+    const clock = pint(page) as unknown as { skew: number };
+    clock.skew += 5;
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(found(page)).not.toContain('through-the-jelly');
+    // By now it is over the lake.
+    clock.skew += 40;
+    await foundIn(page, 'through-the-jelly');
+  });
+
+  it('show the light of a boat to whoever is in the city', async () => {
+    const peek = LAMPS.peeks?.[0];
+    if (!peek) throw new Error('no window');
+    const inside = await join();
+    const at = inRoom(peek.room, 0, 8);
+    inside.stand(at.x, at.z);
+    const page = await under(['lamp', 'third-pane'], 'lamps', [peek.x, peek.z]);
+    const { people } = await heard(page, 'peek');
+    expect(people).toBe(roomOf(inside) === peek.room ? 1 : 0);
+    expect(people).toBe(1);
+    expect((await heard(inside, 'seen')).words).toBe(peek.within);
+  });
+});
+
+describe('the Road', () => {
+  const { miles } = ROAD;
+  if (!miles) throw new Error('no milestones');
+  const way = ROAD.ways.find(({ id }) => id === miles.way);
+  if (!way) throw new Error('no stop');
+  const passed = async (page: Page, many: number) => {
+    await until(
+      () =>
+        (page.last(ROOM.halfPint, 'mile') as unknown as Said<'mile'> | undefined)?.passed === many,
+      `${many} milestones`,
+    );
+  };
+
+  it('counts milestones in their order, and has nothing at the end for a short cut', async () => {
+    const page = await under(['third-pane', 'bell'], 'road');
+    const [nine, eight, seven] = miles.stones;
+    if (!nine || !eight || !seven) throw new Error('no stones');
+    drift(page, nine);
+    await passed(page, 1);
+    drift(page, seven);
+    await until(
+      () => (page.last(ROOM.halfPint, 'mile') as { wrong?: string }).wrong === 'order',
+      'a stone out of its turn',
+    );
+    drift(page, way);
+    await until(
+      () => (page.last(ROOM.halfPint, 'mile') as { wrong?: string }).wrong === 'end',
+      'nothing at the end',
+    );
+    expect(await refusal(page, { type: 'way', id: way.id })).toBe('shut');
+    expect(found(page)).not.toContain(miles.find);
+  });
+
+  it('leads whoever passes them all to the stop, and lets them out there', async () => {
+    const page = await under(['third-pane', 'bell'], 'road');
+    for (const [i, stone] of miles.stones.entries()) {
+      drift(page, stone);
+      await passed(page, i + 1);
+    }
+    drift(page, way);
+    await foundIn(page, miles.find);
+    ask(page, { type: 'way', id: way.id });
+    expect(roomOf(page)).toBe(STOP.room);
+    page.stand(STOP.find.x, STOP.find.z);
+    ask(page, { type: 'take', id: 'nose' });
+    expect(found(page)).toContain('nose');
+    page.stand(STOP.x, STOP.z);
+    ask(page, { type: 'back' });
+    expect(aboard(page)).toBe(true);
+    // From now on it is there at once.
+    ask(page, { type: 'up' });
+    ask(page, { type: 'dive', layer: 'road' });
+    await passed(page, miles.stones.length);
+    drift(page, way);
+    ask(page, { type: 'way', id: way.id });
+    expect(roomOf(page)).toBe(STOP.room);
+  }, 20_000);
+
+  it('knows how far somebody had come who loses the connection', async () => {
+    const page = await under(['third-pane', 'bell'], 'road');
+    pint(page).choose(page.seat, { miles: 4 });
+    expect(pint(page).dived(page.seat)).toMatchObject({ layer: 'road', miles: 4 });
+    const was = readWhereabouts({
+      ...{ at: 1, x: 0, z: 0, facing: 0, on: 'none' },
+      dived: { layer: 'road', x: 3, z: 4, entry: 'yard', miles: 4 },
+    });
+    expect(was?.dived).toEqual({ layer: 'road', x: 3, z: 4, entry: 'yard', miles: 4 });
+    const again = await join();
+    pint(again).choose(again.seat, { found: ['third-pane', 'bell'], go: 'yard' });
+    if (was?.dived) expect(pint(again).back(again.seat, was.dived)).toBe(true);
+    await passed(again, 4);
   });
 });

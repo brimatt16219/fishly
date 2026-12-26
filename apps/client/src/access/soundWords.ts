@@ -75,6 +75,11 @@ export const SOUND_WORDS: Readonly<Partial<Record<Effect | 'thunder', string>>> 
   whaleSneeze: 'She sneezes',
   pintKnock: 'A knock on brass',
   pintCoin: 'A coin is put on another',
+  pintLap: 'Heavy water laps',
+  pintTick: 'A clock ticks',
+  pintFlame: 'A light comes on',
+  pintMile: 'A milestone goes by',
+  jellyHum: 'Something vast hums',
   billCall: 'A number is called',
   // Great fish that come by
   huntNews: 'Something great is about',

@@ -4,8 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { darkAt } from './PintWindow';
 import { atHand, boardable, fromLine, heard, hullId, hullIndex, standing } from './state';
 
-const [green, snow] = HALF_PINT.layers;
-if (!green || !snow) throw new Error('There are two layers');
+const [green, snow, lamps, road] = HALF_PINT.layers;
+if (!green || !snow || !lamps || !road) throw new Error('There are four layers');
 
 describe('the Half-Pint on the page', () => {
   it('is known by the id of what somebody is aboard', () => {
@@ -48,6 +48,28 @@ describe('the Half-Pint on the page', () => {
     expect(atHand(HALF_PINT, green, edge, { ...mine, isHelm: false })).toBeUndefined();
   });
 
+  it('has a stop at the end of the road only for whoever has passed the milestones', () => {
+    const [stop] = road.ways;
+    if (!stop) throw new Error('The Road has a stop');
+    const mine = { has: ['bell'], found: [] as string[], isHelm: true };
+    expect(atHand(HALF_PINT, road, stop, { ...mine, passed: 8 })).toBeUndefined();
+    expect(atHand(HALF_PINT, road, stop, { ...mine, passed: 9 })).toMatchObject({ type: 'way' });
+  });
+
+  it('leaves the lights, the lake and the road clear of what grows', () => {
+    const grown = (layer: typeof lamps) => {
+      const kinds = new Set(layer.grows.models.map(([model]) => model));
+      return standing(layer).filter(({ model }) => kinds.has(model));
+    };
+    for (const plant of grown(lamps)) {
+      for (const { x, z } of lamps.lights?.buoys ?? [])
+        expect(Math.hypot(x - plant.x, z - plant.z)).toBeGreaterThan(3);
+      for (const [x, z, far] of lamps.bare ?? [])
+        expect(Math.hypot(x - plant.x, z - plant.z)).toBeGreaterThan(far);
+    }
+    for (const plant of grown(road)) expect(fromLine(road.chain, plant)).toBeGreaterThan(3.9);
+  });
+
   it('hears whales and great fish past the window, and none in it', () => {
     const whales = pintWhalesAt(snow, 30);
     const at = { x: 0, z: -26 };
@@ -74,5 +96,8 @@ describe('the Half-Pint on the page', () => {
     expect(steps[0]).toBe(0);
     expect(new Set(steps).size).toBeLessThanOrEqual(5);
     expect([...steps].sort((a, b) => a - b)).toEqual(steps);
+    // Darker where it is night, and never quite black.
+    expect(darkAt(20, 1.6)).toBeGreaterThan(darkAt(20));
+    expect(darkAt(500, 9)).toBeLessThan(0.9);
   });
 });

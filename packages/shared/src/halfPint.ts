@@ -2,9 +2,12 @@ import {
   type Corner,
   type HalfPintRules,
   PINT_PIECES,
+  type PintBuoy,
   type PintEntry,
   type PintFind,
+  type PintHall,
   type PintLayer,
+  type PintPeek,
   type PintPieceId,
   type PintWay,
 } from '@fishly/content';
@@ -46,9 +49,31 @@ export const pintLayer = (
   id: string | undefined,
 ): PintLayer | undefined => layers.find((layer) => layer.id === id);
 
-/** Whether she can go down into a layer, or by a way, with the parts she has. */
-export const isPintOpen = ({ needs }: { needs?: PintPieceId }, has: readonly string[]): boolean =>
-  needs === undefined || has.includes(needs);
+/** Whether she can go down into a layer, or by a way, with the parts she has; and take a find, for whoever has found so much. */
+export const isPintOpen = (
+  { needs, after = [] }: { needs?: PintPieceId; after?: readonly string[] },
+  has: readonly string[],
+  found: readonly string[] = [],
+): boolean =>
+  (needs === undefined || has.includes(needs)) && after.every((id) => found.includes(id));
+
+/** Everything there is to be found under water, the lights and what lies in the rooms among it. */
+export const pintFinds = ({
+  layers,
+  halls,
+}: HalfPintRules): Pick<PintFind, 'id' | 'name' | 'says' | 'xp' | 'needs'>[] => [
+  ...layers.flatMap(({ finds, lights }) => [
+    ...finds,
+    ...(lights?.buoys ?? []).map((buoy) => ({ ...buoy, xp: lights?.xp ?? 0 })),
+  ]),
+  ...halls.map(({ find }) => find),
+];
+
+/** The room with a pool that she waits in, by the room's id. */
+export const pintHall = (
+  { halls }: HalfPintRules,
+  room: string | undefined,
+): PintHall | undefined => halls.find((hall) => hall.room === room);
 
 export const pintEntryAt = (
   { entries }: HalfPintRules,
@@ -187,12 +212,13 @@ export interface PintWhaleNow extends Spot {
   long: number;
   /** Its place among the pod. */
   index: number;
+  isJelly?: true;
 }
 
 /** The whales of a layer at a moment, while they are on their road. */
 export function pintWhalesAt({ whales }: Pick<PintLayer, 'whales'>, now: number): PintWhaleNow[] {
   if (!whales) return [];
-  const { every, takes, road, pod } = whales;
+  const { every, takes, road, pod, form } = whales;
   const into = ((now % every) + every) % every;
   if (into > takes) return [];
   let long = 0;
@@ -214,6 +240,7 @@ export function pintWhalesAt({ whales }: Pick<PintLayer, 'whales'>, now: number)
     return [
       {
         ...{ index, facing, long: one.long },
+        ...(form === 'jelly' && { isJelly: true as const }),
         x: at.x + Math.cos(facing) * aside,
         z: at.z - Math.sin(facing) * aside,
       },
@@ -231,9 +258,10 @@ export function pintWhalesIn(
   return into <= whales.takes ? 0 : whales.every - into;
 }
 
-/** How far a spot is from the side of a whale, in metres. */
-export function fromPintWhale({ x, z, facing, long }: PintWhaleNow, spot: Spot): number {
+/** How far a spot is from the side of a whale, or the rim of a jelly, in metres. */
+export function fromPintWhale({ x, z, facing, long, isJelly }: PintWhaleNow, spot: Spot): number {
   const [dx, dz] = [spot.x - x, spot.z - z];
+  if (isJelly) return Math.max(0, Math.hypot(dx, dz) - long / 2);
   const along = dx * Math.sin(facing) + dz * Math.cos(facing);
   const aside = dx * Math.cos(facing) - dz * Math.sin(facing);
   const over = Math.max(0, Math.abs(along) - long / 2);
@@ -264,6 +292,41 @@ export const pintWayAt = (
   { x, z }: Spot,
   slack = 0,
 ): PintWay | undefined => ways.find((way) => Math.hypot(way.x - x, way.z - z) <= way.reach + slack);
+
+// ---------------------------------------------------------------- lights, milestones, windows
+
+const isWithin = (a: Spot, b: Spot, reach: number): boolean =>
+  Math.hypot(a.x - b.x, a.z - b.z) <= reach;
+
+/** Whether her lamp takes a flame here: at the pilot, or at a buoy that burns. */
+export const isPintFlame = (
+  { lights }: Pick<PintLayer, 'lights'>,
+  burning: ReadonlySet<string>,
+  at: Spot,
+): boolean =>
+  lights !== undefined &&
+  (isWithin(lights.pilot, at, lights.pilot.reach) ||
+    lights.buoys.some((buoy) => burning.has(buoy.id) && isWithin(buoy, at, lights.reach)));
+
+export const pintBuoyAt = ({ lights }: Pick<PintLayer, 'lights'>, at: Spot): PintBuoy | undefined =>
+  lights?.buoys.find((buoy) => isWithin(buoy, at, lights.reach));
+
+/** Whether a spot lies in the light of a buoy that burns. */
+export const isPintLit = (
+  { lights }: Pick<PintLayer, 'lights'>,
+  burning: ReadonlySet<string>,
+  at: Spot,
+): boolean =>
+  lights?.buoys.some((buoy) => burning.has(buoy.id) && isWithin(buoy, at, lights.round)) ?? false;
+
+/** Which milestone she is passing, by its place in the list. */
+export function pintMileAt({ miles }: Pick<PintLayer, 'miles'>, at: Spot): number | undefined {
+  const index = miles?.stones.findIndex((stone) => isWithin(stone, at, miles.reach)) ?? -1;
+  return index < 0 ? undefined : index;
+}
+
+export const pintPeekAt = ({ peeks }: Pick<PintLayer, 'peeks'>, at: Spot): PintPeek | undefined =>
+  peeks?.find((peek) => isWithin(peek, at, peek.reach));
 
 // ---------------------------------------------------------------- what is said
 
@@ -328,10 +391,24 @@ export type PintMessage =
   /** To everybody in a layer, on the room's own clock in seconds. */
   | { type: 'moves'; now: number; at: readonly PintMove[] }
   | { type: 'charms'; layer: string; now: number; charms: readonly (PintCharm | null)[] }
-  | { type: 'went'; to: 'in' | 'out' | 'down' | 'up' | 'hall' | 'pipe' | 'back'; layer?: string }
+  | {
+      type: 'went';
+      to: 'in' | 'out' | 'down' | 'up' | 'hall' | 'pipe' | 'back';
+      layer?: string;
+      room?: string;
+    }
   /** Something new: what it is by its id, and how much XP came with it. */
   | { type: 'got'; id: string; xp: number }
   | ({ type: 'put' } & Spot)
+  /** Which buoys burn in a layer, and which of them has just come on. */
+  | { type: 'lights'; layer: string; burning: readonly string[]; lit?: string }
+  /** Seconds that the flame in her lamp has left from now: nothing once it is out. */
+  | { type: 'flame'; left: number }
+  /** How many milestones she has passed in their order, and what is wrong: one out of its turn, or no end without them. */
+  | { type: 'mile'; passed: number; wrong?: 'order' | 'end' }
+  /** She has looked in at a window: how many are in there. And to those in there, what they saw. */
+  | { type: 'peek'; people: number }
+  | { type: 'seen'; words: string }
   | { type: 'refused'; problem: PintProblem };
 
 const isNumber = (value: unknown): value is number =>

@@ -240,3 +240,14 @@ Browser: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, li
 | medium | 56 | 18.0 | 18.1 | 4.5 |
 | high | 56 | 18.0 | 18.1 | 4.4 |
 
+Run at 2026-12-23 17:00 UTC
+Renderer: WebGPU. Picture: 640x322 at x4. Screen: 1862x937 at 1.38x. Game time: 03:00.
+Graphics: ANGLE (NVIDIA, NVIDIA GeForce GTX 1080 (0x00001B80) Direct3D11 vs_5_0 ps_5_0, D3D11)
+Browser: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36
+
+| Level | Frames a second | Typical frame (ms) | Slowest 1 in 100 (ms) | Cost of one frame (ms) |
+| --- | --- | --- | --- | --- |
+| low | 57 | 16.7 | 33.5 | 3.1 |
+| medium | 57 | 16.7 | 33.5 | 3.1 |
+| high | 54 | 16.7 | 33.5 | 6.3 |
+

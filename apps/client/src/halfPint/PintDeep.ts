@@ -19,6 +19,9 @@ const WHALE_Y = 1.5;
 const HULL_Y = 2.3;
 /** Long enough to be drawn at once with what is seen at the rim of the window. */
 const PAST_WINDOW = 4;
+/** How high over the bed a jelly goes, and how clear each of her skins is, from the outer one in. */
+const JELLY_Y = 2.6;
+const VEILS = [0.2, 0.2, 0.26] as const;
 /** A tail goes by whole steps, so many in a second. */
 const STEPS = 10;
 /** Where the tail of a whale hangs on it, for one ten metres long. */
@@ -46,6 +49,9 @@ export interface DeepFrame {
   charms: readonly (PintCharm | null | undefined)[];
   whales: readonly PintWhaleNow[];
   found: readonly string[];
+  /** The light-buoys that burn, by their ids, and how many milestones are behind her. */
+  burning: ReadonlySet<string>;
+  passed: number;
   others: readonly DeepHull[];
   /** The lines that hang down out of her: how far down each is, and how far a fish pulls it. */
   lines: readonly { down: number; sink: number; aside: number }[];
@@ -62,7 +68,7 @@ export function dressHull(models: ModelLibrary, has: readonly string[]): THREE.G
   group.add(models.spawn('pint-hull'));
   const pane = has.includes('third-pane') ? 1 : has.includes('second-pane') ? 0 : undefined;
   if (pane !== undefined) group.add(models.spawn('pint-part-pane', pane));
-  for (const part of ['lamp', 'stove', 'hand', 'ear'])
+  for (const part of ['lamp', 'stove', 'hand', 'ear', 'bell', 'nose'])
     if (has.includes(part)) group.add(models.spawn(`pint-part-${part}`));
   return group;
 }
@@ -96,6 +102,37 @@ function buildBed({ look, radius, grows }: PintLayer): THREE.Mesh {
   return bed;
 }
 
+interface Whale {
+  root: THREE.Group;
+  /** What goes to and fro: a tail, or the arms of a jelly. */
+  tail: THREE.Group;
+  /** What opens and shuts as a jelly swims. */
+  bell?: THREE.Group;
+}
+
+/** The great jelly: clear as glass in three skins, one inside the other. */
+function spawnJelly(models: ModelLibrary): Whale {
+  const root = new THREE.Group();
+  const bell = new THREE.Group();
+  bell.add(models.spawn('deep-jelly'));
+  VEILS.forEach((opacity, i) => {
+    const veil = models.spawn('deep-jelly-veil', i);
+    const material = new THREE.MeshBasicNodeMaterial({
+      ...{ vertexColors: true, transparent: true, opacity, depthWrite: false },
+    });
+    veil.traverse((one) => {
+      if (!(one instanceof THREE.Mesh)) return;
+      one.material = material;
+      one.castShadow = false;
+      one.renderOrder = 2 + i;
+    });
+    bell.add(veil);
+  });
+  const tail = models.spawn('deep-jelly-arms');
+  root.add(bell, tail);
+  return { root, tail, bell };
+}
+
 /** One layer, built a little at a time, with what swims in it. */
 class Layer {
   readonly group = new THREE.Group();
@@ -103,7 +140,10 @@ class Layer {
   private isBuilt = false;
   private readonly swimmers = new Map<string, Swimmer>();
   private readonly finds = new Map<string, THREE.Group>();
-  private readonly whales: { root: THREE.Group; tail: THREE.Group }[] = [];
+  private readonly whales: Whale[] = [];
+  private readonly lights = new Map<string, { out: THREE.Group; burns: THREE.Group }>();
+  /** What stands at the end of a road for whoever has passed its milestones. */
+  private readonly end: THREE.Group | undefined;
 
   constructor(
     readonly layer: PintLayer,
@@ -117,6 +157,23 @@ class Layer {
       thing.position.set(x, 0, z);
       this.finds.set(id, thing);
       this.group.add(thing);
+    }
+    for (const { id, x, z, burns } of layer.lights?.buoys ?? []) {
+      const [out, lit] = [models.spawn('deep-lightbuoy'), models.spawn('deep-lightbuoy', burns)];
+      for (const one of [out, lit]) one.position.set(x, 0, z);
+      this.lights.set(id, { out, burns: lit });
+      this.group.add(out, lit);
+    }
+    const { miles } = layer;
+    miles?.stones.forEach(({ x, z }, i) => {
+      const stone = models.spawn(miles.model, miles.stones.length - 1 - i);
+      stone.position.set(x, 0, z);
+      this.group.add(stone);
+    });
+    if (miles) {
+      this.end = models.spawn(miles.ends.model);
+      this.end.position.set(miles.ends.x, 0, miles.ends.z);
+      this.group.add(this.end);
     }
     this.building = this.build();
   }
@@ -147,6 +204,11 @@ class Layer {
   update(frame: DeepFrame): void {
     this.drawFish(frame);
     for (const [id, thing] of this.finds) thing.visible = !frame.found.includes(id);
+    for (const [id, { out, burns }] of this.lights) {
+      burns.visible = frame.burning.has(id);
+      out.visible = !burns.visible;
+    }
+    if (this.end) this.end.visible = frame.passed >= (this.layer.miles?.stones.length ?? 0);
     this.drawWhales(frame);
   }
 
@@ -189,21 +251,29 @@ class Layer {
   private drawWhales({ whales, seconds }: DeepFrame): void {
     for (const { root } of this.whales) root.visible = false;
     const beat = Math.floor(seconds * STEPS) / STEPS;
-    for (const { index, x, z, facing, long } of whales) {
+    for (const { index, x, z, facing, long, isJelly } of whales) {
       let whale = this.whales[index];
       if (!whale) {
-        whale = { root: new THREE.Group(), tail: this.models.spawn('deep-whale-tail') };
-        whale.tail.position.z = TAIL_AT;
-        whale.root.add(this.models.spawn('deep-whale'), whale.tail);
+        if (isJelly) whale = spawnJelly(this.models);
+        else {
+          whale = { root: new THREE.Group(), tail: this.models.spawn('deep-whale-tail') };
+          whale.tail.position.z = TAIL_AT;
+          whale.root.add(this.models.spawn('deep-whale'), whale.tail);
+        }
         this.whales[index] = whale;
         this.group.add(whale.root);
       }
-      const { root, tail } = whale;
+      const { root, tail, bell } = whale;
       root.visible = true;
       root.scale.setScalar(long / 10);
-      root.position.set(x, WHALE_Y + Math.sin(beat * 0.5 + index) * 0.2, z);
+      const high = isJelly ? JELLY_Y : WHALE_Y;
+      root.position.set(x, high + Math.sin(beat * 0.5 + index) * 0.2, z);
       root.rotation.y = facing;
-      tail.rotation.x = Math.sin(beat * 1.2 + index * 1.7) * 0.28;
+      if (bell) {
+        const open = Math.sin(beat * 1.1) * 0.06;
+        bell.scale.set(1 + open, 1 - open, 1 + open);
+        tail.rotation.y = Math.sin(beat * 0.7) * 0.08;
+      } else tail.rotation.x = Math.sin(beat * 1.2 + index * 1.7) * 0.28;
     }
   }
 }
