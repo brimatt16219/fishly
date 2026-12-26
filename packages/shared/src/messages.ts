@@ -311,6 +311,8 @@ export const ROOM = {
   pour: 'pour',
   /** Browser to room: a DaylightRequest, to a beast of Old Daylight. Room to browser: a DaylightMessage (`daylight.ts`). */
   daylight: 'daylight',
+  /** Browser to room: a DanglesRequest, a tug at a line of the Dangles. Room to browser: a DanglesMessage (`dangles.ts`). */
+  dangles: 'dangles',
   /** Browser to room: a StormRequest, on the Stormcrown Isles. Room to browser: a StormMessage. */
   storm: 'storm',
   /** Browser to room: a ChoirRequest. Room to browser: a ChoirMessage, of the whirlpools and the song. */
@@ -419,6 +421,8 @@ export interface ClockChange extends TowChoice, PlaceChoice {
   };
   /** Has the water of so many jugs come down by every road into the Basin of Swelter, or with 0 fills the jugs again. */
   pour?: number;
+  /** The Dangles: hangs one of its isles that rise at a height, 0 to 2, at once, or takes this player there. */
+  dangles?: { isle?: string; height?: number; go?: 'bobber' | 'above' };
   /** Old Daylight: has the ring have been full this evening, gives this player so many evenings in it, or stands them where a beast bows, by its name (`chimney`). */
   daylight?: { full?: boolean; evenings?: number; beast?: string };
   /** Lets so many rains back in at the temple of Swelter, from the left, or with 0 shuts them all up again. */

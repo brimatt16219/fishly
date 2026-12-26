@@ -49,6 +49,7 @@ const MOOD_OF: Record<string, keyof typeof MOODS> = {
   'sunken-choir': 'dark',
   godsdeep: 'dark',
   'old-daylight': 'calm',
+  'the-dangles': 'odd',
   'toll-rock': 'dark',
   'frostspire-reach': 'cold',
   hush: 'cold',

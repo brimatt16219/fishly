@@ -30,15 +30,19 @@ export class Insides {
   private readonly put: (seat: Seat, to: Threshold['to'], door: Threshold) => void;
   /** The hour, and whether the giant dreams of what somebody whispered. */
   private readonly now: (seat: Seat) => Pick<Done, 'time' | 'dreams' | 'rods'>;
+  /** Whether a door cannot be gone through just now, by anybody. */
+  private readonly bars: (door: string) => boolean;
 
   constructor(
     room: Around,
     put: (seat: Seat, to: Threshold['to'], door: Threshold) => void,
     now: (seat: Seat) => Pick<Done, 'time' | 'dreams' | 'rods'>,
+    bars: (door: string) => boolean = () => false,
   ) {
     this.room = room;
     this.now = now;
     this.put = put;
+    this.bars = bars;
     this.doors = thresholdsOf(room.content.insides, INSIDE_ROOMS);
   }
 
@@ -63,6 +67,7 @@ export class Insides {
     // With a fish on, or knocked out by a boss, nobody goes anywhere.
     if (seat.host.busy || this.room.isHeld(seat)) return 'away';
     if (!this.room.stands(seat, threshold, threshold.reach + REACH_SLACK)) return 'away';
+    if (this.bars(threshold.door.id)) return 'shut';
     const { taken: records, places } = seat.quests;
     return isOpen(threshold, { records, places, ...this.now(seat) }) ? undefined : 'shut';
   }

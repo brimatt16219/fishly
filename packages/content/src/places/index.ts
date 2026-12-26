@@ -1,4 +1,5 @@
 import { CINDERBLOOM_BEDS } from './cinderbloomBeds.ts';
+import { THE_DANGLES } from './dangles/index.ts';
 import { DRIZZLE_END } from './drizzleEnd.ts';
 import { GLASSWRACK } from './glasswrack.ts';
 import { HALF_PINT_YARD } from './halfPintYard.ts';
@@ -57,4 +58,5 @@ export const SMALL_PLACES: readonly PlaceData[] = [
   TOLL_ROCK,
   THE_TOE,
   HALF_PINT_YARD,
+  THE_DANGLES,
 ];

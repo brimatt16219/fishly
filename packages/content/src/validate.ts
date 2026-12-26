@@ -69,6 +69,7 @@ import { checkBosses } from './validateBosses.ts';
 import { checkChoir } from './validateChoir.ts';
 import { checkComforts } from './validateComforts.ts';
 import { checkCrews } from './validateCrews.ts';
+import { checkDangles } from './validateDangles.ts';
 import { checkDaylight } from './validateDaylight.ts';
 import { checkDeeds } from './validateDeeds.ts';
 import { checkDrinks } from './validateDrinks.ts';
@@ -172,6 +173,7 @@ export function validate(content: Content): string[] {
   checkSlagwater(content, problems);
   checkPour(content, problems);
   checkDaylight(content, problems);
+  checkDangles(content, problems);
   checkStorm(content, problems);
   checkChoir(content, problems);
   checkGodsdeep(content, problems);

@@ -296,6 +296,18 @@ export const FLIGHTS: readonly Flight[] = [
     ],
   },
 
+  // Between two of the lines, low over the shadows, and up along the bobber.
+  {
+    place: 'the-dangles',
+    line: 'Something up there is fishing',
+    seconds: 5,
+    stops: [
+      [26, 2, 44],
+      [-10, 2, 26],
+      [0, 4, 0],
+    ],
+  },
+
   // Along her whole length, from the root over her bow to the letters on their heads.
   {
     place: 'turnturtle',

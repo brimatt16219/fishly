@@ -49,6 +49,8 @@ export interface WaysOpenBy {
   songs?: readonly SongWay[];
   /** The boss that is awake, if one is. */
   awake?: string | undefined;
+  /** The bridges of the Dangles that hold now, by their ids (`dangles.ts`). */
+  level?: readonly string[];
   /** The festival that is on, if one is: its dress stands in the way. */
   festival?: string | undefined;
   /** Whether a quest has come as far as a step, for ways that open on the way through one. */
@@ -65,6 +67,7 @@ export function openWays(ways: readonly Way[] | undefined, standing: WaysOpenBy)
     breath = false,
     turtle = 'lies',
     songs = [],
+    level = [],
     awake,
     festival,
     quests,
@@ -76,6 +79,7 @@ export function openWays(ways: readonly Way[] | undefined, standing: WaysOpenBy)
     if (key.by === 'breath') return breath;
     if (key.by === 'turtle') return turtle === 'either' || key.up === (turtle === 'up');
     if (key.by === 'song') return isLaidDry(songs, key.fills);
+    if (key.by === 'level') return level.includes(key.bridge);
     if (key.by === 'awake') return key.boss === awake;
     if (key.by === 'plain') return key.festival !== festival;
     if (key.by === 'puzzle') return puzzles.includes(key.puzzle);
