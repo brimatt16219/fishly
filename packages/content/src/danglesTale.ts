@@ -363,7 +363,7 @@ export const DANGLES_QUESTS: readonly Quest[] = [
           spots: [
             {
               id: 'the-case',
-              ...onIsle('first', -7, 10),
+              ...onIsle('first', -11.2, 7),
               y: FIRST,
               turn: 30,
               tells: ['A case. A bean has grown through the handle and flowered twice.'],

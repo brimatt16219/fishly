@@ -2326,7 +2326,7 @@ Proposed (task 5.22, first version). Every name is a placeholder.
 
 ### The Dangles
 
-Proposed (tasks 5.68.1 and 5.68.2, for levels 185 to 260; the rest of its 20 fish, its tale, rods, insides and hunt come with 5.68.3 and 5.68.4). Somebody above the clouds is fishing, and nobody has ever seen who. All that the sea has of the place is a float with a red and white bobber as large as a house, lines that come down out of nowhere, dark shadows of isles with nothing over them, and water that falls though it does not rain.
+Proposed (task 5.68, for levels 185 to 260). Somebody above the clouds is fishing, and nobody has ever seen who. All that the sea has of the place is a float with a red and white bobber as large as a house, lines that come down out of nowhere, dark shadows of isles with nothing over them, and water that falls though it does not rain.
 
 **The ride.** Inside the bobber hangs a rope: Ring for a Bite. It twitches, twitches again and goes under, and after twelve seconds everybody who is in it stands on a stage among the clouds. Nobody pays, nobody needs a level, and a second pull starts nothing anew. The door is shut while the bobber is under water. Whoever is out on the sea sees it twitch and go.
 
@@ -2348,7 +2348,27 @@ Proposed (tasks 5.68.1 and 5.68.2, for levels 185 to 260; the rest of its 20 fis
 
 **Whoever loses the connection** up there finds the isles as they left them if they are back in time, and otherwise begins on the float, with all they had.
 
-**First fish:** Plumpdrop and Eaves Dace (common), Windsock Eel and Parasole (uncommon), Gadabout and Betwixt (rare), and in the cloud the Fogling (common) and the Long Overcast (epic). **People:** Aloysius Tether and Hubert Barb, both on First Bite.
+**First fish:** Plumpdrop and Eaves Dace (common), Windsock Eel and Parasole (uncommon), Gadabout and Betwixt (rare), and in the cloud the Fogling (common) and the Long Overcast (epic).
+
+**The other twelve:** Glassfall Bream, Guttersnipe, Slantwise, Both Ways and Mare's Tail (uncommon), Anchor Snail and Deckchair Ray (rare), Wrong Way Up, Old Downpour and Anvilhead (epic), Three Falls (legendary) and Titbit (mythic). Their coat is Cloudlit, which comes only by Skyhook or its bait.
+
+**The long fall.** With the Sunny Side over Askew and Askew over the Drippings, one fall runs through all three, and a part of what bites in the wet pond then is of a water of its own, where the Three Falls lives. One player alone can hang them so and still has over a minute to fish.
+
+**People:** Aloysius Tether, Hubert Barb and thirteen more: Gethin Slack at the Loose End, Florian Tugg who sells rods, Prudence with the weights, Cassius Hammock of the inn, the Knotted Nap, the post by Evander Drop, a goose that is only passing through, a bride who weighs too little, and two rooms with somebody in them: the great hook from within, and the house of Horace and Harriet Level, which lies on its side.
+
+**The tale: Let Go** (from level 190). The line of Gethin's isle came up slack one evening, and all he would like to know is whether he left the gate open. One learns how things fall, finds his garden as a ring of reef that is on no chart, and hangs a sign that says FULL on the slack line for a cloud to bite on: it twitches, that is only a nibble, and when it goes down one pulls. The garden comes back, with the gate open, and so the hens got out. It pays 145,000 coins, 115,000 XP and the rod Second Bite. One player alone can do every step.
+
+| Rod           | Level | Price     | What it does                                                                                             |
+| ------------- | ----- | --------- | -------------------------------------------------------------------------------------------------------- |
+| Counterweight | 186   | 2,200,000 | Within a quarter of either end of the track the bar loses only 40% of what it would                      |
+| Second Bite   | 190   | The tale  | A clean catch brings a second fish one time in five                                                      |
+| Skyhook       | 190   | 7,000,000 | The twin of the Rose Window: at home in the Dangles, where 27% of its fish are Cloudlit. Asks for a deed |
+
+**The deed for Skyhook, One Fall Through Three:** land one fish that fell through three isles. The first idea was three of them; one is enough, since a deed takes no more, and to hang the isles is the work.
+
+**What it pays** (`pnpm places`, with the best rod of the level): in coins 15% over the middle place at 200, 30% under it at 230 and 11% under at 260. With Skyhook an hour there brings 48,600 coins, as much as its twin brings in the Choir (49,200).
+
+**Its hunt** is the Small Tug: see Hunts. **Left out:** a sea of clouds to sail on, which would need boats, waters and a chart of its own.
 
 ### The Sunken Choir
 
@@ -2812,11 +2832,13 @@ One sharp takes 5.3 minutes, one careless 5.7, five steady and twenty mixed 5.4,
 | The Quarrel          | The open sea, to the east       | 45                   | Two great eels tied into one knot, each sure that the other is in the way. Each has a strength of its own, and both must be tired alike: let one fall behind, and the other feeds it. Scold them and neither says a word for eight seconds, in which every pull counts                                                                                                |
 | Bergback             | West of Frostspire Reach        | 105                  | It lay down one winter and has carried the ice ever since. Pulled at from one side it only goes round; it tires while lines or an anchor hold it from the other as well. An anchor thrown over its back counts as one line there, and comes off each time it rolls, every 26 seconds. Of four lines one has to be on the far side, so a crowd has to share itself out |
 | The One Outside      | Southeast of Old Daylight       | 150                  | It came too late for the lake and was too large for the bay. Nobody lands it: it is led in, and at each of four points it wants a line on the other side, or the boat with the lamp                                                                                                                                                                                   |
+| The Small Tug        | The Loose End, in the Dangles   | 210                  | The clouds let four lines down round the jetty. It twitches at one of them; whoever pulls when it goes down, and not before, holds it for everybody                                                                                                                                                                                                                   |
 
 - **When:** two rotas, one for the four near home and one for the eight of the large places, half a turn after the other (task 5.30). Each has one every 12 minutes, in an order that is shuffled for every round, so one near home comes about every 48 minutes and one far out about every 96. Nobody is told of one advised for more than 15 levels above theirs, unless they are near it. It is the same on every server. The news comes two minutes ahead, from level 3, and says where but never what. The notice board says when the next three come. A setting keeps the news to those near by, or switches it off.
 - **Three come by themselves (proposed, built 2026-12-24).** Old Douse and the Stairgoer are stirred up by fishing: 60 catches at Lanternquay and 80 at Coral Steps, 35 and 45 more for each further player there, and nothing is counted for 25 minutes after a visit. Only those within 130 and 170 m hear of them. Nobody's Ship comes with fog, at most once in 45 minutes, and waits until neither rota has news within 100 seconds. So the whole sea hears of ten great fish an hour as before, and of one more in fog.
 - **The first quests stay undisturbed.** Below level 3 Old Douse and the Stairgoer say nothing, ask nothing and take no press of the button. From level 3 a throw is for them only if the player faces them: beside them everybody fishes as ever. Old Douse keeps to one side of the old quay and leaves its end and other side free. The button goes to the nearer of a lamp and a person, and cheering gives way to people within reach.
 - **Three more come by themselves (proposed, built 2026-12-25, `packages/content/src/loudHunts.ts`).** The Ash Flight comes after the giant of Emberjaw has been sung to three times; the Quarrel out of 70 catches in the open sea, 40 more for each further player there; Bergback when the weather turns to wind. The last two rest for 45 minutes after a visit. A room test has each come by nothing but that.
+- **The Small Tug (proposed, task 5.68.4, `packages/content/src/danglesHunt.ts`)** comes by the clock to the jetty of the Loose End, in the Dangles, where the clouds let down four lines. It plays with one of them: two to four twitches, never said beforehand how many, and then the line goes down for 1.4 seconds. Whoever pulls then holds it for 17 seconds, and longer the more of them pulled, up to 29; that is when lines can be thrown. Whoever pulls at a twitch has to wait until it is at another line. Then it slips off to the next. A pull counts for whoever has no rod for it. Its fish is the Smidgen, as long as a hand and over 1,800 kg. After three visits it gives the bobber Somebody's Hook and after seven the ornament Hardly Any Effort, so neither is left to luck. It is not dreamt of in the Unquiet Night.
 - **The One Outside (proposed, task 5.69.5, `packages/content/src/daylightHunt.ts`)** calls off the southeast of Old Daylight after every third full ring there. Nobody lands it: it is led in. It goes where a line pulls it, and at each of four turns it shakes every line off and wants one on the other side, or the boat with the lamp, which anybody can send; without one it strays, but never back past the last turn. Once it lies in the bay each helper lands a Leeling, one of the fish that swam in its lee. If nobody leads it, it goes out again and pays a third.
 - **Finding it:** a mark on the chart, an arrow at the helm, its light and its sound from far off. What it is called stands there only for players who have landed one.
 - **All but the Long Lantern, the House That Left, the Walking Light and the Odd Guest are pulled at together** on the bar of the boss fights, made gentler. Somebody who pulled long enough lands one, whatever they are doing when it ends, and even if their bag has filled up.
@@ -2860,6 +2882,7 @@ One sharp takes 5.3 minutes, one careless 5.7, five steady and twenty mixed 5.4,
 | The Quarrel          | all landed, 2.0 / 2.2 / 2.5           | 2.5 min             | 2.3 min             | none                                  |
 | Bergback             | all landed, 2.1                       | 2.1 min             | 2.1 min             | none                                  |
 | The One Outside      | all led in, 2.1 / 2.1 / 2.2           | 2.3 min             | 2.0 min             | none                                  |
+| The Small Tug        | all landed, 3.5 / 3.7 / 4.2           | 4.3 min             | 3.6 min             | none                                  |
 
 | Hunt                 | One sells for, with looks | Minutes of fishing | XP             | Minutes of XP |
 | -------------------- | ------------------------- | ------------------ | -------------- | ------------- |
@@ -2882,6 +2905,7 @@ One sharp takes 5.3 minutes, one careless 5.7, five steady and twenty mixed 5.4,
 | The Quarrel          | 2,757                     | 14                 | 1,980          | 14            |
 | Bergback             | 6,449                     | 13                 | 3,360          | 11            |
 | The One Outside      | 10,147                    | 15                 | 4,950          | 12            |
+| The Small Tug        | 12,338                    | 13                 | 5,850          | 11            |
 
 The minutes of coins are against the target for the area; Lashings is measured by that of the far isles, and Swelter by that of Frostspire Reach. Stand-ins never look away, so the times are the least one needs. For the Hum Below and Nobody's Ship they are against what the Lamplighter Rod really makes at sea (3,713 coins an hour in `pnpm pacing open-sea`), because the sea's target is lower than any rod brings there.
 

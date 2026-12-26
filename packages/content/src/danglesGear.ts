@@ -50,7 +50,7 @@ export const DANGLES_RODS: readonly Rod[] = [
     coat: { id: 'cloudlit', chance: 0.05 },
     // Where light falls through its twin, this one has two ends, and now and then a fish at each.
     gives: {
-      home: { area: 'the-dangles', coat: 'cloudlit', chance: 0.36 },
+      home: { area: 'the-dangles', coat: 'cloudlit', chance: 0.27 },
       again: 0.25,
       heavier: 1.35,
     },

@@ -6,6 +6,7 @@ import {
   bridgesHeld,
   DangleLines,
   fallsInto,
+  fallsThrough,
   hungAt,
   isleAt,
   isTimely,
@@ -34,6 +35,13 @@ function bite(lines: DangleLines, isle: 'askew' | 'drippings' | 'sunny', from: n
 }
 
 describe('a tug at a line', () => {
+  it('is one of the few things that a page can ask for', () => {
+    expect(readDanglesRequest({ type: 'pull', more: 1 })).toEqual({ type: 'pull' });
+    expect(readDanglesRequest({ type: 'bait' })).toEqual({ type: 'bait' });
+    expect(readDanglesRequest({ type: 'letDown' })).toBeUndefined();
+    expect(readDanglesRequest({ type: 'tug', at: 'now' })).toBeUndefined();
+  });
+
   it('counts only at the end of a swing', () => {
     expect(isTimely(DANGLES, swings * 3)).toBe(true);
     expect(isTimely(DANGLES, swings * 3 - DANGLES.window * 0.9)).toBe(true);
@@ -181,6 +189,26 @@ describe('the ponds', () => {
     expect(mixedWater(DANGLES, {}, 'askew', 0, 0.9, 0.1)).toBe('askew-pond');
     expect(mixedWater(DANGLES, {}, 'askew', 0, 0.9, 0.9)).toBe('sunny-pond');
     expect(mixedWater(DANGLES, {}, 'first', 0, 0.1, 0)).toBe('first-pond');
+  });
+
+  it('let one fall run through three isles, for somebody alone as well', () => {
+    const { through } = DANGLES;
+    expect(fallsThrough(DANGLES, {}, 'drippings', 0)).toBe(false);
+    // The Sunny Side up once and then Askew, with the way between them and down to the wet pond.
+    const lines = new DangleLines(DANGLES);
+    const sunny = bite(lines, 'sunny', 10);
+    const askew = bite(lines, 'askew', sunny + 40);
+    const there = askew + warns.up + rises + 1;
+    lines.tick(there, NOBODY);
+    expect(fallsThrough(DANGLES, lines.hangs, 'drippings', there)).toBe(true);
+    // A minute and more to get there and to fish in.
+    const later = there + 80;
+    expect(later).toBeLessThan(sunny + hangs);
+    expect(fallsThrough(DANGLES, lines.hangs, 'drippings', later)).toBe(true);
+    const water = (chance: number) =>
+      mixedWater(DANGLES, lines.hangs, 'drippings', there, chance, 0);
+    expect(water(1 - through.share + 0.01)).toBe(through.habitat);
+    expect(water(0.01)).toBe(DANGLES.met.habitat);
   });
 });
 

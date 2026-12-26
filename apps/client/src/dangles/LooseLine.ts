@@ -15,6 +15,8 @@ const BITE = 1.5;
 /** Seconds in which it goes up once it was taken, and how far. */
 const GOES = 1.6;
 const FAR = 14;
+/** Seconds that the news of the quest is given to be read. */
+const AFTER = 2.6;
 
 const WORDS: Readonly<Record<BaitNews, readonly [words: string, lasts: number]>> = {
   hung: ['The sign hangs. Somewhere above, somebody has stopped humming.', 4],
@@ -42,6 +44,8 @@ export class LooseLine {
   /** What it last did, and when. */
   private last: BaitNews | undefined;
   private at = 0;
+  /** Once it was taken, the news of the quest comes in the same moment: this is said after it. */
+  private owes = false;
 
   constructor(
     private readonly rules: DanglesRules,
@@ -73,7 +77,8 @@ export class LooseLine {
     this.isHung = news === 'hung' || news === 'twitch' || news === 'bite';
     this.last = news;
     this.at = now;
-    events.say(...WORDS[news]);
+    this.owes = news === 'down';
+    if (!this.owes) events.say(...WORDS[news]);
     if (news === 'twitch') events.play('bobberTwitches');
     else if (news === 'bite') {
       events.play('bobberUnder');
@@ -99,6 +104,10 @@ export class LooseLine {
 
   update(now: number): void {
     const since = now - this.at;
+    if (this.owes && since > AFTER) {
+      this.owes = false;
+      this.events.say(...WORDS.down);
+    }
     const goes = this.last === 'down' && since < GOES;
     this.group.visible = this.isHung || goes;
     if (!this.group.visible) return;

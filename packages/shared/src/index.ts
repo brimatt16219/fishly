@@ -291,7 +291,6 @@ export {
 export * from './cups.ts';
 export * from './daily.ts';
 export * from './dangles.ts';
-export * from './nibbles.ts';
 export {
   byTheWater,
   carriedOn,
@@ -678,6 +677,7 @@ export {
 export * from './midway.ts';
 export { keepsToLane, type Mist, mistAt, mistKnows, mistsOf, steerOut } from './mist.ts';
 export * from './moths.ts';
+export * from './nibbles.ts';
 export {
   differentGreat,
   isWatch,

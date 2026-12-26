@@ -38,7 +38,7 @@ export const DANGLES_MORE_FISH: readonly FishSpecies[] = [
     hint: 'Its needle always says Change. It is always right.',
     fact: 'A falling glass means that the weight of the air over you is growing less.',
     weight: { min: 0.8, max: 4 },
-    pricePerKg: 12.4,
+    pricePerKg: 13.4,
     look: {
       ...plain,
       length: 0.46,
@@ -61,7 +61,7 @@ export const DANGLES_MORE_FISH: readonly FishSpecies[] = [
     hint: 'It lives in the gutter, and looks up at everybody.',
     fact: 'Some gobies climb waterfalls with a sucker under the belly, a hand at a time.',
     weight: { min: 0.3, max: 1.9 },
-    pricePerKg: 27,
+    pricePerKg: 29.2,
     look: {
       ...plain,
       length: 0.42,
@@ -86,7 +86,7 @@ export const DANGLES_MORE_FISH: readonly FishSpecies[] = [
     hint: 'Much too heavy to be up here. Nobody has told it.',
     fact: 'A small cloud weighs more than a hundred elephants, and stays up all the same.',
     weight: { min: 22, max: 95 },
-    pricePerKg: 1.92,
+    pricePerKg: 2.07,
     look: {
       ...plain,
       length: 0.62,
@@ -125,7 +125,7 @@ export const DANGLES_MORE_FISH: readonly FishSpecies[] = [
     hint: 'It swims quite straight. It is the pond.',
     fact: 'The shrimpfish spends its whole life standing on its head.',
     weight: { min: 0.5, max: 2.6 },
-    pricePerKg: 19.4,
+    pricePerKg: 21,
     look: {
       ...plain,
       length: 0.52,
@@ -149,7 +149,7 @@ export const DANGLES_MORE_FISH: readonly FishSpecies[] = [
     hint: 'White above, dark below. It says the rest are upside down.',
     fact: 'The upside-down catfish is darker below than above, for the same good reason.',
     weight: { min: 12, max: 54 },
-    pricePerKg: 10.4,
+    pricePerKg: 11.2,
     look: {
       ...plain,
       length: 0.94,
@@ -176,7 +176,7 @@ export const DANGLES_MORE_FISH: readonly FishSpecies[] = [
     hint: 'Striped, folded in three, and it pinches.',
     fact: 'Rays bask in warm shallows, some of them for the better part of the day.',
     weight: { min: 4, max: 20 },
-    pricePerKg: 9.1,
+    pricePerKg: 9.8,
     look: {
       ...plain,
       length: 0.7,
@@ -205,7 +205,7 @@ export const DANGLES_MORE_FISH: readonly FishSpecies[] = [
     hint: 'One half has just arrived. The other is already leaving.',
     fact: 'Salmon leap falls as high as two men, and mostly at the second try.',
     weight: { min: 0.6, max: 3.4 },
-    pricePerKg: 15.2,
+    pricePerKg: 16.4,
     look: {
       ...plain,
       length: 0.56,
@@ -230,7 +230,7 @@ export const DANGLES_MORE_FISH: readonly FishSpecies[] = [
     hint: 'One hears it before one sees it, and then one is wet.',
     fact: 'The wettest place on earth has more than eleven metres of rain in a year.',
     weight: { min: 16, max: 72 },
-    pricePerKg: 7.8,
+    pricePerKg: 8.4,
     look: {
       ...plain,
       length: 1.02,
@@ -256,7 +256,7 @@ export const DANGLES_MORE_FISH: readonly FishSpecies[] = [
     hint: 'Three waters, one over the other. It did it for a bet.',
     fact: 'A swordfish warms its eyes and its brain, to see better in cold water.',
     weight: { min: 70, max: 290 },
-    pricePerKg: 6,
+    pricePerKg: 6.5,
     look: {
       ...plain,
       length: 1.5,
@@ -313,7 +313,7 @@ export const DANGLES_MORE_FISH: readonly FishSpecies[] = [
     hint: 'Thin, high and white. Tomorrow it rains.',
     fact: 'Thin high clouds like combed hair often come a day ahead of the rain.',
     weight: { min: 0.3, max: 1.8 },
-    pricePerKg: 28,
+    pricePerKg: 30.2,
     look: {
       ...plain,
       length: 0.74,
@@ -339,7 +339,7 @@ export const DANGLES_MORE_FISH: readonly FishSpecies[] = [
     hint: 'Flat on top. When it frowns, one takes the washing in.',
     fact: 'The top of a thundercloud spreads out flat where the air above is warmer.',
     weight: { min: 18, max: 80 },
-    pricePerKg: 7,
+    pricePerKg: 7.6,
     look: {
       ...plain,
       length: 1.04,

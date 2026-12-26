@@ -366,7 +366,7 @@ const HOOK_ROOM: InsideRoom = {
     ['dangles-ledge', 0, 1, -4.1, 0],
     ['dangles-ledge', -4, 1, 1, 105],
     ['dangles-stuck-letter', -1.9, 1, -3.7, 10],
-    ['bit-candles', 3.4, 1, -1.6, 0],
+    ['dangles-lamp', 3.4, 1, -1.6, 0],
     ['bit-stool', 3.2, 1, 1.9, 20],
     ['bit-bucket', -2.6, 1, 2.9, 0, 0],
   ],

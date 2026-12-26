@@ -41,7 +41,6 @@ export const SMALL_TUG: Hunt = {
   body: [[0, 0, 0.9]],
   reach: 1.4,
   within: 8,
-  faced: true,
   words: {
     where: 'Loose End, the Dangles',
     news: 'At the Loose End, in the Dangles, all the lines of the clouds are twitching at once.',

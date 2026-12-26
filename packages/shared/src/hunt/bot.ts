@@ -19,6 +19,10 @@ type Call = Extract<Hunt['thing'], { kind: 'quarrel' | 'sides' | 'leads' }>;
 const isCall = (thing: Hunt['thing']): thing is Call =>
   thing.kind === 'quarrel' || thing.kind === 'sides' || thing.kind === 'leads';
 
+/** Whether one who can see a line go down pulls now. In `hauls` only those who throw no line of their own get here. */
+const isPull = (mood: HuntMood, isFooled: boolean): boolean =>
+  mood === 'bites' || mood === 'hauls' || (mood === 'nibbles' && isFooled);
+
 export class HuntBot {
   private readonly hunt: Hunt;
   private readonly rules: HuntRules;
@@ -119,6 +123,8 @@ export class HuntBot {
       this.workAt = now + this.skill.sees + this.random() * 2;
       // A bite lasts no longer than a moment, and is waited for. Now and then a twitch looks like one.
       if (at.mood === 'bites') this.workAt = now + this.skill.sees + this.random() * 0.8;
+      // Whoever only pulls does so with the others, a moment after the first.
+      if (at.mood === 'hauls') this.workAt = now + this.random() * 1.2;
       if (at.mood === 'nibbles') this.minds = this.random() < this.skill.misses;
     }
     const open = holdsLines(at.mood);
@@ -190,7 +196,7 @@ export class HuntBot {
       return this.calls(now, { mood, away, turn });
     }
     if (thing.kind === 'nibbles') {
-      if (away > thing.near || (mood !== 'bites' && !(mood === 'nibbles' && this.minds))) return [];
+      if (away > thing.near || !isPull(mood, this.minds)) return [];
       this.workAt = Number.POSITIVE_INFINITY;
       return [{ type: 'work' }];
     }
