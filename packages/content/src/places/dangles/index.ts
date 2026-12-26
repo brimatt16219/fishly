@@ -1,4 +1,5 @@
 import { edgeWalls } from '../../maps/edges.ts';
+import { POST_BLOCKING, postThings } from '../../maps/postThings.ts';
 import type { Corner } from '../../types.ts';
 import shape from '../theDangles.json' with { type: 'json' };
 import type { PlaceData } from '../types.ts';
@@ -50,6 +51,7 @@ export const THE_DANGLES: PlaceData = {
     ['bit-crate', 7.6, DECK, 0.4, 20, 0],
     ['bit-keg', 7.2, DECK, -1.4, 0, 1],
     ['bit-bucket', -3.2, DECK, 4.2, 0, 0],
+    ...postThings('the-dangles'),
   ],
   // Lines out of the sky, taut and slanting, far enough apart for any boat.
   afloat: [
@@ -57,6 +59,8 @@ export const THE_DANGLES: PlaceData = {
     ['dangles-mast', 38, 0, -22, 200],
     ['dangles-mast', -22, 0, -52, 130],
     ['dangles-mast', 52, 0, 40, 290],
+    // What was let go, and what has grown on it since: on nobody's chart.
+    ['dangles-reef', 70, 0, -58, 30],
   ],
   land: { deck },
   walls: [
@@ -68,6 +72,8 @@ export const THE_DANGLES: PlaceData = {
     'dangles-notice': 0.7,
     'dangles-lamp': 0.6,
     'dangles-mast': 0.2,
+    'dangles-reef': 0.9,
+    ...POST_BLOCKING,
   },
   dock: {
     x: 0,

@@ -24,11 +24,17 @@ export type Hangs = Readonly<Partial<Record<DangleId, DangleHang>>>;
 /** What has been tugged at a line: how many good ones, and how many hands were at it. */
 export type Tugged = Readonly<Partial<Record<DangleId, { count: number; hands: number }>>>;
 
-/** From the browser: a tug at the line whose post the player stands at, by the room's clock. */
-export interface DanglesRequest {
-  type: 'tug';
-  at: number;
-}
+/** From the browser. */
+export type DanglesRequest =
+  /** A tug at the line whose post the player stands at, by the room's clock. */
+  | { type: 'tug'; at: number }
+  /** Something to be hung on the loose line, for whoever has a quest that asks for it, and a pull at it. */
+  | { type: 'bait' }
+  | { type: 'pull' };
+
+/** What becomes of a bait on the loose line. */
+export const BAIT_NEWS = ['hung', 'twitch', 'bite', 'early', 'missed', 'down'] as const;
+export type BaitNews = (typeof BAIT_NEWS)[number];
 
 /** From the room. `now` is its clock as it was sent. */
 export type DanglesMessage =
@@ -37,12 +43,15 @@ export type DanglesMessage =
   | { type: 'tugged'; isle: DangleId; id: string; good: boolean }
   /** The bobber has a bite: whoever is in it is taken up this many seconds after `at`. */
   | { type: 'ride'; now: number; at: number }
+  /** To the one whose bait it is, as it happens: nobody is told of a bite before it comes. */
+  | { type: 'bait'; news: BaitNews }
   /** The player has come up. */
   | { type: 'caught' };
 
 export function readDanglesRequest(value: unknown): DanglesRequest | undefined {
   if (typeof value !== 'object' || value === null) return undefined;
   const { type, at } = value as Record<string, unknown>;
+  if (type === 'bait' || type === 'pull') return { type };
   if (type !== 'tug' || typeof at !== 'number' || !Number.isFinite(at)) return undefined;
   return { type, at };
 }

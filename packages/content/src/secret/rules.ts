@@ -48,7 +48,6 @@ export const CATCH_RULES: CatchRules = {
       pitcherlit: { chance: 0.008, area: 'swelter' },
       thundermarked: { chance: 0.003, area: 'stormcrown-isles' },
       choirglass: { chance: 0.003, area: 'sunken-choir' },
-      cloudlit: { chance: 0.003, area: 'the-dangles' },
       nightlit: { chance: 0.003, area: 'godsdeep' },
       // What is landed at a small place wears its coat now and then, whatever page the fish is on.
       ...Object.fromEntries(

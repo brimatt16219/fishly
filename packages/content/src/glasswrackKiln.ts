@@ -165,7 +165,7 @@ export const KILN: KilnRules = {
       id: 'minnow',
       name: 'Minnow',
       says: 'A minnow is in it. Do not ask how.',
-      baits: ['silver-minnow', 'shore-shrimp', 'squeaky-duck', 'long-noodle'],
+      baits: ['silver-minnow', 'shore-shrimp', 'squeaky-duck', 'long-noodle', 'cloudberry'],
     },
     {
       id: 'moon',

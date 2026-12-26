@@ -4,7 +4,6 @@ import {
   bridgesHeld,
   DangleLines,
   type DanglesMessage,
-  type DanglesRequest,
   holds,
   hungAt,
   isleAt,
@@ -17,6 +16,7 @@ import {
 import type { Water } from '../fishing/FishingHost.ts';
 import type { Around } from './around.ts';
 import type { Seat } from './IslandRoom.ts';
+import { LooseLine, type LooseWorld } from './LooseLine.ts';
 
 /** How much farther than its page thinks a player may be from a post, in metres. */
 const REACH_SLACK = 0.8;
@@ -30,9 +30,8 @@ const OFF = 5.4;
 /** Milliseconds between two ticks. */
 export const DANGLES_TICK_MS = 250;
 
-export interface DanglesWorld {
-  /** The room's clock in seconds, and a draw from 0 to 1. */
-  now(): number;
+export interface DanglesWorld extends LooseWorld {
+  /** A draw from 0 to 1. */
   draw(): number;
   /** The inside somebody is in, by its id. */
   roomOf(seat: Seat): string | undefined;
@@ -50,6 +49,7 @@ export class Dangles {
   private readonly rules: DanglesRules;
   private readonly world: DanglesWorld;
   private readonly lines: DangleLines;
+  private readonly loose: LooseLine;
   /** The isle whose pond a player's line lies in, or has a fish on it from. */
   private readonly thrownIn = new Map<string, DangleId>();
   /** When the bobber was rung for, while it is on its way. */
@@ -61,6 +61,7 @@ export class Dangles {
     this.rules = rules;
     this.world = world;
     this.lines = new DangleLines(rules);
+    this.loose = new LooseLine(room, rules, world);
   }
 
   // ------------------------------------------------------------ the ride
@@ -112,11 +113,13 @@ export class Dangles {
 
   receive(seat: Seat, raw: unknown): void {
     const request = readDanglesRequest(raw);
-    if (request) this.tug(seat, request);
+    if (!request || this.world.roomOf(seat) !== this.rules.room) return;
+    if (request.type === 'tug') this.tug(seat, request.at);
+    else if (request.type === 'bait') this.loose.hang(seat);
+    else this.loose.pull(seat);
   }
 
-  private tug(seat: Seat, { at }: DanglesRequest): void {
-    if (this.world.roomOf(seat) !== this.rules.room) return;
+  private tug(seat: Seat, at: number): void {
     if (seat.host.busy || this.room.isHeld(seat)) return;
     const isle = postAt(this.rules, seat.placed.x, seat.placed.z, REACH_SLACK);
     if (!isle) return;
@@ -199,6 +202,7 @@ export class Dangles {
   tick(): void {
     const now = this.world.now();
     this.rise(now);
+    this.loose.tick();
     const { rules, lines } = this;
     const still = rules.isles.filter(({ id }) => hungAt(rules, lines.hangs, id, now - 0.3).isStill);
     lines.tick(now, {
@@ -239,6 +243,7 @@ export class Dangles {
 
   left(id: string): void {
     this.thrownIn.delete(id);
+    this.loose.left(id);
   }
 
   /** For looking at things: an isle at a height at once, or where to put the player. */

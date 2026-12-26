@@ -16,10 +16,26 @@ import type { Corner, SeaPlace } from '../types.ts';
  * pieces of ground over nothing, three of which go up and down with whoever stands on them.
  * The outlines are in `danglesInsides.json`, which `tools/models/dangles_shape.mjs` writes.
  */
-const rooms = SHAPE.rooms as unknown as Record<'dangles-isles' | 'dangles-bobber', RoomShape>;
+const rooms = SHAPE.rooms as unknown as Record<
+  'dangles-isles' | 'dangles-bobber' | 'dangles-hook' | 'dangles-aslant',
+  RoomShape
+>;
 const line = (corners: readonly (readonly number[])[]) => corners as unknown as readonly Corner[];
 const ISLES = Object.keys(SHAPE.isles) as Isle[];
 const LIFTS: readonly Isle[] = ['drippings', 'askew', 'sunny'];
+
+/**
+ * What the people of First Bite have there, as the first camera sees it: the scale of the fish
+ * buyer, the rack of the rod maker, and the bed of the inn with where one wakes.
+ */
+export const STANDS = {
+  scale: [-9.8, 4.6],
+  rack: [7.4, 9.4],
+  bed: [-8.8, 8.2],
+  wakes: [-7, 6.4],
+} as const;
+/** The version of `inn-bed` that hangs here (`tools/models/town.py`). */
+const HAMMOCK = 8;
 
 /** The isles lie together over the edge of the sea, where the plan of the world has them. */
 export const SKY: Readonly<Record<string, Pick<SeaPlace, 'x' | 'z'>>> = {
@@ -176,6 +192,11 @@ const ISLES_ROOM: InsideRoom = {
       ['bit-keg', -7.6, -7, 0, 0],
       ['bit-basket', 11.6, -2.6, 0, 1],
       ['bit-pot-plant', -6.2, -6.2, 0, 1],
+      ['dangles-scale', ...STANDS.scale, 45],
+      ['dangles-rack', ...STANDS.rack, 45],
+      ['inn-bed', ...STANDS.bed, 45, HAMMOCK],
+      ['dangles-hook-door', 0, -1.7, 45],
+      ['dangles-kite', -8.4, 0.6, 20],
     ]),
     // The Drippings: always in the cloud, always wet, and nets to walk by.
     ...on('drippings', [
@@ -270,6 +291,9 @@ const ISLES_ROOM: InsideRoom = {
     'dangles-post': 0.6,
     'dangles-rope': 0.6,
     'dangles-bobber': 0.9,
+    'dangles-scale': 0.9,
+    'dangles-rack': 0.9,
+    'inn-bed': 1,
   },
 };
 
@@ -308,6 +332,95 @@ const BOBBER_ROOM: InsideRoom = {
   },
 };
 
+/** Within the shank of the hook: rust, a white light from above, and the line. */
+const HOOK_ROOM: InsideRoom = {
+  id: 'dangles-hook',
+  name: 'In the Hook',
+  shape: rooms['dangles-hook'],
+  look: {
+    rules: 0xa8604c,
+    breaks: 0xffffff,
+    wears: 'the line, and the light that comes down along it',
+    light: { color: 0xf4f8ff, strength: 1.5 },
+    soft: { above: 0xe8f0ff, below: 0x8c4c3c, strength: 1.2 },
+    lampsLit: 0.4,
+    dark: 0x281418,
+    underfoot: 'boards',
+    rain: 0.2,
+    motes: [
+      {
+        shape: 'dot',
+        colors: [0xffffff, 0xd4ecff, 0x8cb4e8],
+        every: 5,
+        rise: 0.7,
+        from: { x: 0, y: 2, z: 0, within: 2.4 },
+      },
+    ],
+    sounds: [
+      { effect: 'lineSings', every: [6, 13] },
+      { effect: 'hullGroan', every: [18, 36] },
+    ],
+  },
+  things: [
+    ['dangles-line-in', 0, 1, 0, 0],
+    ['dangles-ledge', 0, 1, -4.1, 0],
+    ['dangles-ledge', -4, 1, 1, 105],
+    ['dangles-stuck-letter', -1.9, 1, -3.7, 10],
+    ['bit-candles', 3.4, 1, -1.6, 0],
+    ['bit-stool', 3.2, 1, 1.9, 20],
+    ['bit-bucket', -2.6, 1, 2.9, 0, 0],
+  ],
+  blocking: { 'dangles-line-in': 0.9, 'dangles-ledge': 0.9 },
+};
+
+/** At the Levels': a house on its side, with a window in the floor and the pond of Askew under it. */
+const ASLANT_ROOM: InsideRoom = {
+  id: 'dangles-aslant',
+  name: "The Levels' House",
+  shape: rooms['dangles-aslant'],
+  look: {
+    rules: 0xd890a4,
+    breaks: 0x5cc4d8,
+    wears: 'the window in the floor, and what comes up through it',
+    light: { color: 0xfff0e4, strength: 1.25 },
+    soft: { above: 0xffdce0, below: 0x7c4c64, strength: 1.3 },
+    lampsLit: 0.6,
+    dark: 0x24141c,
+    underfoot: 'boards',
+    rain: 0.5,
+    sounds: [
+      { effect: 'ropeCreak', every: [8, 18] },
+      { effect: 'hullGroan', every: [20, 40] },
+    ],
+  },
+  pools: [
+    {
+      area: 'the-dangles',
+      habitat: PONDS.askew,
+      pool: 'window',
+      glow: { rim: 0xa4ecf4, deep: 0x3c8cac, light: 0xf0fcff },
+    },
+  ],
+  things: [
+    ['dangles-picture', -3.6, 1, -3.4, 0, 0],
+    ['dangles-picture', 0.6, 1, -3.4, 0, 1],
+    ['dangles-picture', 3.7, 1, -3.4, 0, 2],
+    ['dangles-bolted-table', -3.2, 1, 2.2, 0],
+    ['dangles-wall-stove', 4, 1, 1.9, -90],
+    ['dangles-fallen-lamp', 1.2, 1, 2, 0],
+    ['bit-pot-plant', -4, 1, -2.2, 0, 1],
+  ],
+  blocking: {
+    'dangles-bolted-table': 0.95,
+    'dangles-wall-stove': 0.95,
+    'dangles-fallen-lamp': 0.8,
+  },
+};
+
+const at = (isle: Isle, right: number, away: number): { x: number; z: number } => {
+  const [x, z] = corner([right, away], isle);
+  return { x, z };
+};
 const down = (isle: Isle, [right, away]: readonly [number, number]): InsideDoor => {
   const [x = 0, z = 0] = SHAPE.spots.rope[isle as 'askew'];
   const [sx, sz] = corner([right, away], 'loose');
@@ -334,7 +447,8 @@ export const DANGLES_INSIDES: readonly Inside[] = [
     name: 'The Dangles',
     of: 'the-dangles',
     pack: 'dangles',
-    rooms: [BOBBER_ROOM, ISLES_ROOM],
+    // Rooms lie side by side in the order of their list: a new one goes last.
+    rooms: [BOBBER_ROOM, ISLES_ROOM, HOOK_ROOM, ASLANT_ROOM],
     doors: [
       {
         id: 'dangles-door',
@@ -383,6 +497,39 @@ export const DANGLES_INSIDES: readonly Inside[] = [
       down('drippings', [1.4, -1.6]),
       down('askew', [0.2, -1.2]),
       down('sunny', [-1, -1.8]),
+      {
+        id: 'dangles-hook-door',
+        kind: 'door',
+        a: {
+          ...{ room: 'dangles-isles', ...at('first', 0, -2.4), reach: 1.3 },
+          label: 'Into the hook',
+          stand: { ...at('first', 0, -4.2), facing: 225 },
+        },
+        b: {
+          ...{ room: 'dangles-hook', x: 0, z: 4.4, reach: 0.8, label: 'Out onto First Bite' },
+          stand: { x: 0, z: 3.2, facing: 180 },
+        },
+      },
+      {
+        // The isle it is on may hang at any height: the page puts whoever comes out on its ground.
+        id: 'dangles-aslant-door',
+        kind: 'door',
+        a: {
+          ...{ room: 'dangles-isles', ...at('askew', 0.6, 4.4), reach: 1.4 },
+          label: 'Into the house, sideways',
+          stand: { ...at('askew', 0.6, 2.6), facing: 225 },
+        },
+        b: {
+          ...{
+            room: 'dangles-aslant',
+            x: -0.6,
+            z: 3.3,
+            reach: 0.8,
+            label: 'Out, and mind your feet',
+          },
+          stand: { x: -0.6, z: 2.1, facing: 180 },
+        },
+      },
     ],
   },
 ];

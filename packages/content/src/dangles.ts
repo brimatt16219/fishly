@@ -104,6 +104,8 @@ export const DANGLES: DanglesRules = {
       ] as const
     ).map(([side, outwards]) => above(onStage(side, outwards))),
   },
+  loose: { ...above(seen('loose', 2.2, 1.8)), reach: 2.4 },
+  nibbles: { twitches: [2, 4], gap: [1.7, 3.6], twitch: 0.5, bite: 1.5 },
   float: { ...onDangles(BOBBER.x, BOBBER.z), radius: BOBBER.radius },
 };
 

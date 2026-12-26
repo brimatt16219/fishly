@@ -24,6 +24,7 @@ import type { TrapUse } from '../traps/TrapDesk';
 import { createRandom } from '../util/random';
 import { moveLava } from '../water/level';
 import { buildPools } from '../water/Pools';
+import { LooseLine } from './LooseLine';
 import { SeaBelow } from './SeaBelow';
 
 /** The rim of an isle by the height it hangs at, the lowest first. */
@@ -50,6 +51,8 @@ export interface DanglesEvents {
   ask: (request: DanglesRequest) => void;
   shake: (pixels: number, lasts: number) => void;
   darken: (seconds: number) => void;
+  /** Whether a quest of the player's asks for a bait on the loose line. */
+  wantsBait: () => boolean;
   ownId: () => string | undefined;
   /** Makes what draws a thing, before it is shown (`PixelPipeline.prepare`). */
   prepare: (thing: THREE.Object3D) => Promise<void>;
@@ -136,6 +139,7 @@ export class DanglesShow {
   private readonly falls: Fall[] = [];
   private readonly shades: { isle: DangleIsle; line: THREE.Mesh }[] = [];
   private readonly below = new SeaBelow();
+  private readonly loose: LooseLine;
   private hangs: Hangs = {};
   private tugged: Tugged = {};
   /** What to add to the page's clock for the room's. */
@@ -160,6 +164,8 @@ export class DanglesShow {
     this.group.visible = false;
     this.below.group.position.set(rules.at.x, 0, rules.at.z);
     this.group.add(this.below.group);
+    this.loose = new LooseLine(rules, rules.lowest, events);
+    this.group.add(this.loose.group);
     // A bobber in a pond goes up and down with its isle.
     moveLava((_, x, z) => {
       const isle = this.group.visible ? pondAt(rules, x, z) : undefined;
@@ -214,6 +220,8 @@ export class DanglesShow {
     } else if (message.type === 'ride') {
       if (this.rungAt !== message.at) this.twitched = 0;
       this.rungAt = message.at;
+    } else if (message.type === 'bait') {
+      this.loose.hear(message.news, this.now);
     } else if (message.type === 'caught') {
       this.rungAt = undefined;
       events.say('Something lifted you out of the sea. Two people are clapping.', 7);
@@ -264,7 +272,7 @@ export class DanglesShow {
   use(x: number, z: number): TrapUse | undefined {
     if (!this.group.visible) return undefined;
     const isle = postAt(this.rules, x, z);
-    if (!isle?.post) return undefined;
+    if (!isle?.post) return this.loose.use(x, z);
     const { height, isStill } = hungAt(this.rules, this.hangs, isle.id, this.now);
     if (!isStill || height >= this.rules.heights) return undefined;
     return {
@@ -366,6 +374,7 @@ export class DanglesShow {
       return;
     }
     this.below.update(frame.seconds, frame.dark);
+    this.loose.update(this.now);
     const isNew = this.wasRoom !== room;
     this.wasRoom = room;
     this.lift(player, isNew);

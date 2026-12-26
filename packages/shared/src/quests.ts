@@ -295,6 +295,8 @@ export type QuestEvent =
   | { type: 'breathed'; evenings: number }
   /** Went beside the oldest beast of Old Daylight until it stood in the surf. */
   | { type: 'walkedOut' }
+  /** They had a cloud on the loose line of the Dangles, and it let down what it had. */
+  | { type: 'letDown' }
   /** The song of the Sunken Choir changed while the player stood in this room. */
   | { type: 'songChanged'; room: string }
   /** Something done about the storm of the Stormcrown Isles, once. */
@@ -488,6 +490,8 @@ function taskAfter(
     }
     case 'walk':
       return event.type === 'walkedOut' ? 'done' : undefined;
+    case 'cloud':
+      return event.type === 'letDown' ? 'done' : undefined;
     case 'gather': {
       let left = found;
       for (const part of task.parts) {

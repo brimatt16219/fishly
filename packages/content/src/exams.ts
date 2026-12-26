@@ -453,8 +453,8 @@ export const EXAMS: readonly Quest[] = [
     name: 'Up to the Point',
     giver: 'florian',
     ask: [
-      'You feel it? It is drawn upwards. Very gently, all day. Most people lean on it. One should lean with it.',
-      'I knock on the beam as they do it, up there: a tug, and a rest. You press on the tug. Not before. Nobody likes before.',
+      'You feel it? It is drawn upwards, all day. Most people lean on it. One should lean with it.',
+      'I knock as they do it, up there: a tug, and a rest. You press on the tug. Not before.',
     ],
     first: { goal: 'Land 8 fish on it at the Dangles', count: 8, area: 'the-dangles' },
     second: { goal: 'Land 6 fish cleanly on Skyhook', count: 6, clean: true },

@@ -1,6 +1,7 @@
 import {
   ARCHES,
   CASES,
+  DANGLES,
   DAYLIGHT,
   FISH,
   type HiddenPlace,
@@ -648,6 +649,8 @@ export class QuestLog {
       }
       case 'walk':
         return this.options.oldest?.();
+      case 'cloud':
+        return DANGLES.loose;
       case 'storm':
         return this.options.stormSpot?.(task.what, from);
       case 'pour': {
@@ -884,6 +887,13 @@ export class QuestLog {
       return seconds > 0 ? `${step.goal} ${seconds}/${task.seconds}` : step.goal;
     }
     return questGoal(step, record, this.held(task));
+  }
+
+  /** Whether any quest under way is at a step of this kind. */
+  isAt(by: QuestTask['by']): boolean {
+    return this.taken.some(
+      ({ quest, record }) => !record.done && quest.steps[record.step]?.task.by === by,
+    );
   }
 
   /** Whether the followed quest counts the seconds the player keeps still. */

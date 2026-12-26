@@ -222,6 +222,19 @@ const shape = {
       pools,
     },
     'dangles-bobber': { floor: 1, wall: 3.6, shell: ring(12, 4.4, -1) },
+    // Within the hook of First Bite, and a house of Askew that lies on its side, with a window for a floor.
+    'dangles-hook': { floor: 1, wall: 5.2, shell: ring(10, 5.2, -1) },
+    'dangles-aslant': {
+      floor: 1,
+      wall: 3.4,
+      shell: [
+        [-4.6, -3.6],
+        [4.6, -3.6],
+        [4.6, 3.6],
+        [-4.6, 3.6],
+      ],
+      pools: { window: { y: 0.82, outline: ring(10, 1.5, 1).map(([x, z]) => [round(x + 1.9), round(z - 0.4)]) } },
+    },
   },
   isles: pick(({ rest, middle: [x, z], radius }) => ({ rest, x, z, radius })),
   bridges,

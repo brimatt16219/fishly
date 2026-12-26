@@ -291,6 +291,7 @@ export {
 export * from './cups.ts';
 export * from './daily.ts';
 export * from './dangles.ts';
+export * from './nibbles.ts';
 export {
   byTheWater,
   carriedOn,
