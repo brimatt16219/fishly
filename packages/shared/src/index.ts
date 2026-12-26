@@ -107,6 +107,7 @@ export {
   type BookConditions,
   type BookEntry,
   type BookMessage,
+  type BookNumbers,
   type BookRecord,
   type BookRequest,
   bookEntry,

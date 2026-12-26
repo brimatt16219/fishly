@@ -496,6 +496,7 @@ import { isRelic, stockList } from './ui/pouchWords';
 import { goalWords, QuestPanel } from './ui/QuestPanel';
 import { caughtA, RAINBOW, RARITY_COLORS, rarityNamed, rarityOfFish } from './ui/rarity';
 import { beatMark, pipsOf } from './ui/rodAbility';
+import { ROD_SHELF_STORE, readRodShelf, rodShelfText } from './ui/rodShelf';
 import { SampleMenu } from './ui/SampleMenu';
 import {
   placesAhead,
@@ -2144,6 +2145,11 @@ async function start(): Promise<void> {
     hunts: () => hunts?.records ?? [],
     firsts: () => firsts.has,
     partsHeld: (id) => bagPanel.view?.pouch[id] ?? 0,
+    rods: () => ({
+      owned: bagPanel.view?.rods ?? [],
+      landedWith: bagPanel.view?.landedWith ?? {},
+    }),
+    rodPicture: (id) => pictureOf(rodPicture(id), ROD_PICTURE),
   });
   document.body.append(bookPanel.element);
   const boardPanel = new BoardPanel((request) => link.askBoard(request));
@@ -3587,6 +3593,8 @@ async function start(): Promise<void> {
         questsDue = true;
       },
     },
+    shelf: readRodShelf(readStored(ROD_SHELF_STORE)),
+    shelved: (shelf) => writeStored(ROD_SHELF_STORE, rodShelfText(shelf)),
     sort: readSort(readStored(SORT_STORE)),
     sorted: (sort) => writeStored(SORT_STORE, sort),
     weather: {

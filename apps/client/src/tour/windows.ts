@@ -284,9 +284,30 @@ export function makeWindows(player: MadeUp): Opening[] {
       bosses: () => player.bosses,
       firsts: () => new Map(FIRSTS.map(({ id }, i) => [id, i % 3 === 0 ? 0 : 20_800 - i])),
       partsHeld: () => 12,
+      rods: () => ({
+        owned: RODS.filter((_, i) => i % 2 === 0).map(({ id }) => id),
+        landedWith: Object.fromEntries(
+          RODS.filter((_, i) => i % 4 === 0).map(({ id }) => [
+            id,
+            { landed: 21_800, special: 312, grams: 184_500, fishId: FISH[0]?.id ?? '' },
+          ]),
+        ),
+      }),
+      rodPicture: () => canvasOf(40, 40, 2),
     }),
   );
-  bookPanel.update({ entries: book } as Parameters<BookPanel['update']>[0]);
+  bookPanel.update({
+    entries: book,
+    numbers: {
+      lost: 12_345,
+      cleanRun: 207,
+      places: 61,
+      quests: 214,
+      chests: 88,
+      bossWins: 45,
+      firsts: 99,
+    },
+  } as unknown as Parameters<BookPanel['update']>[0]);
 
   const post = makePost(isFull, { level, coins: bag.coins, name: LONG_NAME, picture: fishPicture });
   const questPanel = add(

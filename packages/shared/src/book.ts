@@ -84,7 +84,21 @@ export interface BookEntry extends BookRecord {
 }
 
 /** Room to browser: the player's whole book. */
+/** What the room adds up of a player for the page of their own numbers (task 5.62). */
+export interface BookNumbers {
+  lost: number;
+  /** The most clean catches in a row. */
+  cleanRun: number;
+  places: number;
+  quests: number;
+  chests: number;
+  bossWins: number;
+  firsts: number;
+}
+
 export interface BookMessage {
+  /** Sent with the book; left out by whatever only needs the entries. */
+  numbers?: BookNumbers;
   entries: BookEntry[];
   /** The title they wear; left out when they wear none. */
   title?: string;

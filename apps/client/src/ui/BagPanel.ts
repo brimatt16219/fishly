@@ -123,6 +123,7 @@ import { PET_PICTURE } from './PetPanel';
 import { comesFrom } from './pouchWords';
 import { rate } from './rarity';
 import { keptWords, mealWords, nextMeal } from './rodAbility';
+import { ROD_SORT_NAMES, ROD_SORTS, type RodShelf, readRodShelf, shelved } from './rodShelf';
 import type { Cell, Quick } from './ThingGrid';
 import type { TabPicture } from './tabPictures';
 import { trapLines, trapName } from './trapWords';
@@ -294,6 +295,9 @@ export interface BagPanelOptions {
   /** The order the fish are shown in, as the player left it, and keeping a new one. */
   sort: Sort;
   sorted: (sort: Sort) => void;
+  /** The starred rods and the order of the rods, and where a change is kept. */
+  shelf?: RodShelf;
+  shelved?: (shelf: RodShelf) => void;
   closed?: () => void;
   /** Gear against cold, storm and depth. */
   weather: {
@@ -395,6 +399,9 @@ export class BagPanel extends ListPanel {
   private hook: HookIndex = 0;
   private bag: BagView | undefined;
   private sort: Sort;
+  private shelf: RodShelf;
+  /** Where a rod is looked for. One field for good, so that typing keeps its place in it. */
+  private readonly search = document.createElement('input');
   /** How far Sell all reaches: a rarity and those below it, or everything. */
   private upTo: string | undefined;
   /** Which fish are shown: kept for the visit. */
@@ -406,6 +413,16 @@ export class BagPanel extends ListPanel {
     super('bag', 'wide');
     this.options = options;
     this.sort = options.sort;
+    this.shelf = options.shelf ?? readRodShelf(null);
+    this.search.type = 'search';
+    this.search.placeholder = 'Find a rod';
+    this.search.setAttribute('aria-label', 'Find a rod by its name or what it does');
+    this.search.autocomplete = 'off';
+    this.search.addEventListener('input', () => {
+      this.chooseNoCell('rods');
+      this.fromTop();
+      this.render();
+    });
   }
 
   protected override get page(): string {
@@ -522,7 +539,12 @@ export class BagPanel extends ListPanel {
       sides: this.sidesOf(),
       ...(!choosing && {
         grid: {
-          filters: this.tab === 'fish' ? this.filterBar() : undefined,
+          filters:
+            this.tab === 'fish'
+              ? this.filterBar()
+              : this.tab === 'rods' && !this.isShop && bag.rods.length > 1
+                ? this.rodBar()
+                : undefined,
           start: this.start(bag),
         },
       }),
@@ -566,7 +588,9 @@ export class BagPanel extends ListPanel {
     if (this.tab === 'fish') return this.mode === 'merchant' ? 2 : 3;
     if (this.tab === 'bait' && this.isShop) return 4;
     // Use, a meal or a gift to borrow, and the gilding.
-    if (this.tab === 'drawers' || (this.tab === 'rods' && !this.isShop)) return 3;
+    // Use, a meal or a gift to borrow, the reel bar, the gilding and the star.
+    if (this.tab === 'rods' && !this.isShop) return 4;
+    if (this.tab === 'drawers') return 3;
     return this.tab === 'traps' ? 2 : 1;
   }
 
@@ -627,6 +651,34 @@ export class BagPanel extends ListPanel {
       pages('area', 'isle', `From: ${nameIn(AREAS, filter.area)}`, filter.area !== undefined),
       pages('order', 'order', `Order: ${SORT_NAMES[sort]}`, sort !== 'newest'),
     ];
+  }
+
+  /** A field to look for a rod in, and the order, which a press moves on. */
+  private rodBar(): HTMLElement[] {
+    const { sort } = this.shelf;
+    const order = this.button(ROD_SORT_NAMES[sort], () => {
+      const next = ROD_SORTS[(ROD_SORTS.indexOf(sort) + 1) % ROD_SORTS.length] ?? 'usual';
+      this.keepShelf({ ...this.shelf, sort: next });
+    });
+    order.setAttribute('aria-label', `Order: ${ROD_SORT_NAMES[sort]}. Next order`);
+    return [this.search, order];
+  }
+
+  private keepShelf(shelf: RodShelf): void {
+    this.shelf = shelf;
+    this.options.shelved?.(shelf);
+    this.render();
+  }
+
+  /** The rods of the bag as the search, the order and the stars have them. */
+  private myRods(bag: BagView): Rod[] {
+    return shelved(
+      RODS.filter((rod) => bag.rods.includes(rod.id)),
+      this.shelf,
+      this.search.value,
+      (rod) => `${rod.name} ${rod.description} ${rodLine(rod)} ${rodCoatWords(rod).join(' ')}`,
+      (rod) => bag.landedWith[rod.id]?.landed ?? 0,
+    );
   }
 
   private filterButton(
@@ -871,10 +923,14 @@ export class BagPanel extends ListPanel {
     switch (this.tab) {
       case 'fish':
         return bag.fish.length === 0 ? [this.text('No fish yet.')] : this.fishRows(bag);
-      case 'rods':
-        return RODS.filter((rod) =>
-          this.isShop ? rod.soldIn === this.shop?.wares : bag.rods.includes(rod.id),
-        ).map((rod) => ofThing('rod', rod.id, this.rodRow(rod, bag)));
+      case 'rods': {
+        const rods = this.isShop
+          ? RODS.filter((rod) => rod.soldIn === this.shop?.wares)
+          : this.myRods(bag);
+        return rods.length === 0 && !this.isShop
+          ? [this.text('No rod by that.')]
+          : rods.map((rod) => ofThing('rod', rod.id, this.rodRow(rod, bag)));
+      }
       case 'bait': {
         if (this.isShop) {
           return BAITS.filter((bait) => bait.soldIn !== null).map((bait) =>
@@ -1011,6 +1067,15 @@ export class BagPanel extends ListPanel {
         gild.setAttribute('aria-label', `Wear the ${rod.name} ${isGilded ? 'plain' : 'gilded'}`);
         buttons.push(gild);
       }
+      const isStarred = this.shelf.stars.has(rod.id);
+      const star = this.button(isStarred ? 'Unstar' : 'Star', () => {
+        const stars = new Set(this.shelf.stars);
+        if (!stars.delete(rod.id)) stars.add(rod.id);
+        this.keepShelf({ ...this.shelf, stars });
+      });
+      star.setAttribute('aria-label', `${isStarred ? 'Unstar' : 'Star'} the ${rod.name}`);
+      buttons.push(star);
+      if (isStarred) does.unshift('Starred: it stands among the first');
       return {
         key,
         name: rod.name,

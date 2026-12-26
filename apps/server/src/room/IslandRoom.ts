@@ -5313,7 +5313,17 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       return now;
     };
     const areaOf = new Map(content.fish.map(({ id, area }) => [id, area]));
+    const deeds = this.deeds(seat);
     const message: BookMessage = {
+      numbers: {
+        lost: deeds.lost ?? 0,
+        cleanRun: this.comforts.cleanRun(seat),
+        places: deeds.places?.length ?? 0,
+        quests: deeds.quests?.length ?? 0,
+        chests: deeds.chests ?? 0,
+        bossWins: seat.bosses.reduce((sum, { wins }) => sum + wins, 0),
+        firsts: deeds.firsts ?? 0,
+      },
       entries: [...seat.book.values()].map((record) =>
         bookEntry(content, record, nowIn(areaOf.get(record.fishId) ?? 'lanternquay')),
       ),
