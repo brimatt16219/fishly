@@ -52,6 +52,7 @@ export class Drinks {
       drunk: record?.count ?? 0,
       untils: readUntils(record?.found ?? [], this.now()),
     });
+    this.greet(seat);
   }
 
   left(seat: Seat): void {
@@ -77,9 +78,10 @@ export class Drinks {
 
   private pour(seat: Seat, kept: Kept, drink: Drink, isBrewed: boolean): DrinkProblem | undefined {
     const { room } = this;
+    if (room.isTrading(seat)) return 'trading';
     if (!room.content.pourers.some((person) => room.standsBy(seat, person))) return 'away';
     const { gives } = drink;
-    if (room.isTrading(seat) || !seat.host.idle || room.isAtHelm(seat)) return 'busy';
+    if (!seat.host.idle || room.isAtHelm(seat)) return 'busy';
     const brew = isBrewed ? drink.brew : undefined;
     if (isBrewed && !brew) return 'parts';
     const price = brew ? 0 : drinkPrice(drink, seat.host.level);

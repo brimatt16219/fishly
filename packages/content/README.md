@@ -491,7 +491,7 @@ Everything about guilds is in `src/guilds.ts`. A new area adds two or three boun
 - Names must fit a menu row (24 characters) and use only characters the pixel font draws.
 - Main-path rods are listed in order: the first is free, each later one costs 2 to 5 times the last and is no worse at anything.
 - Numbers are first-pass targets. The formulas that use them are in `packages/shared`.
-- A fish may use a behaviour only once it has an entry in `src/secret/fight.ts`. All eight are built. The last four, feinter, circler, leaper and thrasher, are for Rare fish and up.
+- A fish may use a behaviour only once it has an entry in `src/secret/fight.ts`. All are built. Feinter, circler, leaper and thrasher are for Rare fish and up, and so are the fourteen later ways (skater to slipper), which no fish of the first areas has and no boss or hunt can. A Mythic also needs `fight.own`, a move that no other fish has; add one to `OWN_MOVES` in `src/types.ts`, its numbers to `src/secret/fight.ts`, its sign to `packages/shared/src/fightSigns.ts` and its words to `apps/client/src/ui/fightMarks.ts`. `validateWays.ts` checks them.
 - Tempo sets how fast a fish moves in a fight and stamina how long the fight is, both from 0 to 1. Run `pnpm reel` to see how a fish plays.
 - The splash at a bite has three sizes, split at the two weights in `splashGrams`. It tells the player roughly how heavy the fish is and nothing about how rare.
 - A map's `pools` are water above the sea, each with its height and habitat, and its `terraces` are its raised steps, highest first. A cast never reaches water on a higher step than the player's.

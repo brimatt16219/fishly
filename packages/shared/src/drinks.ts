@@ -7,7 +7,7 @@ export interface DrinkRequest {
   brew?: boolean;
 }
 
-export type DrinkProblem = 'away' | 'coins' | 'parts' | 'busy';
+export type DrinkProblem = 'trading' | 'away' | 'coins' | 'parts' | 'busy';
 
 export type DrinkMessage =
   /** What helps now, and for how many seconds more. */

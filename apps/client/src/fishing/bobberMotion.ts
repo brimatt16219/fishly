@@ -86,20 +86,20 @@ type Later = Exclude<
 
 /** For the ways of late waters: how deep it goes under, and how far and how often to the side. */
 const LATER: Record<Later, { sink: number; side: number; turns: number; stops?: true }> = {
-  skater: { sink: 0.09, side: 0.3, turns: 0.45 },
-  froster: { sink: 0.1, side: 0.04, turns: 0.5 },
+  skater: { sink: 0.12, side: 0.3, turns: 0.45 },
+  froster: { sink: 0.12, side: 0.04, turns: 0.5 },
   burrower: { sink: 0.3, side: 0.05, turns: 4 },
-  bolter: { sink: 0.1, side: 0.28, turns: 1, stops: true },
-  rider: { sink: 0.1, side: 0.26, turns: 0.8 },
+  bolter: { sink: 0.12, side: 0.28, turns: 1, stops: true },
+  rider: { sink: 0.12, side: 0.26, turns: 0.8 },
   pair: { sink: 0.14, side: 0.1, turns: 2.6 },
   swaller: { sink: 0.24, side: 0.06, turns: 0.6 },
   shoulderer: { sink: 0.2, side: 0.14, turns: 1.4, stops: true },
   doubler: { sink: 0.12, side: 0.18, turns: 1.8, stops: true },
-  listener: { sink: 0.07, side: 0.02, turns: 0.4 },
+  listener: { sink: 0.13, side: 0.02, turns: 0.4 },
   singer: { sink: 0.12, side: 0.16, turns: 1.6, stops: true },
   bower: { sink: 0.22, side: 0, turns: 0.7 },
-  shier: { sink: 0.06, side: 0.1, turns: 1.2 },
-  slipper: { sink: 0.09, side: 0.2, turns: 1.1 },
+  shier: { sink: 0.12, side: 0.1, turns: 1.2 },
+  slipper: { sink: 0.12, side: 0.2, turns: 1.1 },
 };
 
 function laterPull(motion: Later, plunge: number, t: number): BobberPull {

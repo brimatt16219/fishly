@@ -3,6 +3,7 @@ import type { DrinkMessage, DrinkProblem, DrinkRequest } from '@fishly/shared';
 import type { TalkExtra } from '../quests/QuestTalk';
 
 const PROBLEMS: Readonly<Record<DrinkProblem, string>> = {
+  trading: 'Finish your trade first.',
   away: 'Nobody pours anything here.',
   coins: 'You have not the coins for that.',
   parts: 'You have not all that goes into it.',
