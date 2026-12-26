@@ -126,14 +126,19 @@ export class Together {
 
   /** Whether the others answer at the address they gave: live connections are passed on there. */
   private async reach(): Promise<void> {
-    const all = (await this.roster.all()).filter(({ id }) => id !== matchMaker.processId);
+    const all = (await this.roster.all()).filter(
+      // One that is stopping may well not answer any more, and gets nobody.
+      ({ id, leaving }) => id !== matchMaker.processId && !leaving,
+    );
     for (const id of this.reached.keys()) {
       if (!all.some((one) => one.id === id)) this.reached.delete(id);
     }
     for (const { id, address } of all) {
       // Beside the beat, which must not wait for one that is silent.
-      void this.answers(address).then((is) => {
+      void this.answers(address).then(async (is) => {
         if (this.reached.get(id) === is) return;
+        // It may have fallen over a moment ago: only of one that still says it is there is this news.
+        if (!is && !(await this.roster.addressOf(id).catch(() => undefined))) return;
         this.reached.set(id, is);
         const words = is ? 'can be reached' : 'CANNOT be reached: pages that land here for it fail';
         console.log(`Game server ${id.slice(0, 4)} at ${address} ${words}`);
@@ -147,7 +152,7 @@ export class Together {
     }).then(
       async (answer) => {
         await answer.arrayBuffer().catch(() => undefined);
-        return true;
+        return answer.ok;
       },
       () => false,
     );

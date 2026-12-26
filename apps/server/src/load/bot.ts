@@ -129,6 +129,9 @@ export class Bot {
     const { endpoint, index, run } = this.options;
     const room = await this.join(endpoint, `load-${run}-${index}`);
     this.room = room;
+    // As the page has it (`online/Connection.ts`).
+    room.reconnection.maxDelay = 2000;
+    room.reconnection.maxRetries = 12;
     room.onLeave(() => {
       this.running = false;
       this.isOver();

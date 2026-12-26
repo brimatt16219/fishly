@@ -131,11 +131,13 @@ export async function startGameServer(options: {
     gracefullyShutdown: false,
     ...together?.settings,
     ...(options.publicAddress && { publicAddress: options.publicAddress }),
-    ...(signIn &&
+    // Without sign-in there are no routes, but for the health of one among several.
+    ...((signIn || many) &&
       store && {
         express: (app: express.Application) => {
           app.disable('x-powered-by');
           healthRoutes(app, load, together);
+          if (!signIn) return;
           if (errors) addErrorRoutes(app, { log: errors, trusts: signIn.trusts });
           // Better Auth reads the request itself, so it comes before any body parser.
           addAuthRoutes(app, { auth: signIn.auth, report: islandSettings.reportError });

@@ -1,7 +1,7 @@
 import { PGlite } from '@electric-sql/pglite';
-import { sql } from 'drizzle-orm';
+import { isNotNull, sql } from 'drizzle-orm';
 import { openPostgres } from '../db/database.ts';
-import { items, serverRooms } from '../db/schema.ts';
+import { items, players, serverRooms } from '../db/schema.ts';
 import { Bot, type Tally } from './bot.ts';
 import { ManyServers, type OneServer } from './manyServers.ts';
 import { shareDatabase } from './sharedDatabase.ts';
@@ -22,13 +22,15 @@ const AGAIN_MS = 1_000;
 /** A player who joins again whenever their server goes. */
 class Regular {
   readonly tallies: Tally[] = [];
-  readonly away: number[] = [];
   bot: Bot | undefined;
   private isDone = false;
   private readonly make: () => Bot;
+  /** How long anybody was away, in seconds, as they come back. */
+  private readonly away: number[];
 
-  constructor(make: () => Bot) {
+  constructor(make: () => Bot, away: number[]) {
     this.make = make;
+    this.away = away;
   }
 
   async start(): Promise<void> {
@@ -62,6 +64,13 @@ const middle = (all: readonly number[]): number =>
 const round = (value: number): number => Math.round(value * 10) / 10;
 
 export async function many(seconds: number): Promise<void> {
+  // Colyseus's client tells of every try of every bot to come back.
+  for (const kind of ['log', 'info', 'warn'] as const) {
+    const print = console[kind].bind(console);
+    console[kind] = (...words: unknown[]) => {
+      if (!String(words[0]).startsWith('[Colyseus')) print(...words);
+    };
+  }
   const pg = new PGlite();
   await pg.waitReady;
   const shared = await shareDatabase(pg);
@@ -70,11 +79,13 @@ export async function many(seconds: number): Promise<void> {
   await game.open();
   const [a, b] = await Promise.all([game.start(), game.start()]);
   const run = Date.now().toString(36);
+  const away: number[] = [];
   const regulars = Array.from(
     { length: COUNT },
     (_, index) =>
       new Regular(
         () => new Bot({ endpoint: game.endpoint, index: index % 20, run: `${run}-${index}` }),
+        away,
       ),
   );
   const seas = async (): Promise<string> => {
@@ -91,15 +102,14 @@ export async function many(seconds: number): Promise<void> {
   };
   /** Everybody back, and how long each was away. */
   const back = async (before: number): Promise<number[]> => {
-    const all = () => regulars.flatMap(({ away }) => away);
     let last = -1;
     // Until nobody else has come back for a while.
     for (let still = 0; still < 6; ) {
       await pause(1000);
-      still = all().length === last && last > before ? still + 1 : 0;
-      last = all().length;
+      still = away.length === last && last > before ? still + 1 : 0;
+      last = away.length;
     }
-    return all().slice(before);
+    return away.slice(before);
   };
   try {
     for (const one of regulars) {
@@ -117,7 +127,7 @@ export async function many(seconds: number): Promise<void> {
       `The database: ${rate('statements')} statements and ${rate('notices')} notices a second, for both`,
     );
 
-    const crowd = regulars.flatMap(({ away }) => away).length;
+    const crowd = away.length;
     say('One server falls over');
     await a.kill();
     const c = await game.start();
@@ -132,7 +142,13 @@ export async function many(seconds: number): Promise<void> {
     // Both of the old version go, as they do.
     const began = performance.now();
     await Promise.all([b.drain(), c.drain()]);
-    say(`They were gone after ${round((performance.now() - began) / 1000)} s`);
+    const [held] = await db
+      .select({ count: sql<number>`count(*)::integer` })
+      .from(players)
+      .where(isNotNull(players.seatKey));
+    say(
+      `They were gone after ${round((performance.now() - began) / 1000)} s, with ${held?.count} players not let go`,
+    );
     const moved = await back(from);
     say(
       `${moved.length} came back, after ${round(middle(moved))} s typical and ${round(Math.max(...moved))} s at most: ${await seas()}`,

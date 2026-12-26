@@ -365,11 +365,13 @@ describe('two servers', () => {
     // A new version comes up beside them, and the old one goes, one server after the other.
     await game.start('two', 1);
     const newer = game.servers.at(-1);
+    const began = performance.now();
     const gone = a.drain();
     for (const page of [one, two_]) expect(page.count('replaced')).toBe(0);
     await gone;
     await b.drain();
     await until(() => one.welcomes.length === 2 && two_.welcomes.length === 2, 'both', 20_000);
+    process.stdout.write(`Moved after ${Math.round((performance.now() - began) / 100) / 10} s\n`);
     expect(one.welcomes[1]?.standing.species).toBe(1);
     expect(two_.welcomes[1]?.standing.species).toBe(1);
     // Straight to the new version: nobody was moved twice.
