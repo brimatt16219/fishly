@@ -580,7 +580,7 @@ describe('bad data is refused in plain words', () => {
       delete (content.fight.moves as Partial<Record<string, unknown>>).leaper;
     });
     expect(problems).toContain(
-      'Fish "pier-darter": behaviour "leaper" is not built yet. The built ones are: drifter, darter, diver, sulker, feinter, circler, thrasher.',
+      'Fish "pier-darter": behaviour "leaper" is not built yet. The built ones are: drifter, darter, diver, sulker, feinter, circler, thrasher, skater, froster, burrower, bolter, rider, pair, swaller, shoulderer, doubler, listener, singer, bower, shier, slipper.',
     );
   });
 
@@ -950,7 +950,7 @@ describe('bad data is refused in plain words', () => {
     expect(problems).toEqual([
       'Fish "pier-darter": fight.behaviours has 0 entries but must have 1 to 3.',
       'Fish "dock-sprat": fight.behaviours has 4 entries but must have 1 to 3.',
-      'Fish "tide-gudgeon": fight.behaviours entry is "spinner" but must be one of: drifter, darter, diver, sulker, feinter, circler, leaper, thrasher.',
+      'Fish "tide-gudgeon": fight.behaviours entry is "spinner" but must be one of: drifter, darter, diver, sulker, feinter, circler, leaper, thrasher, skater, froster, burrower, bolter, rider, pair, swaller, shoulderer, doubler, listener, singer, bower, shier, slipper.',
       'Fish "pebble-perch": fight.tempo is 1.5 but must be from 0 to 1.',
     ]);
   });

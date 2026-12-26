@@ -275,12 +275,37 @@ A full bag takes about 16 minutes to fill at first and about 53 with the largest
 | Leaper    | Leaves the water for about half a second and lands at a mark |
 | Thrasher  | Rapid small shakes that make the edges of the bar unreliable |
 
-All eight are built (the last four in task 2.11). **Decided (2026-12-22):**
+All eight of these are built (the last four in task 2.11). **Decided (2026-12-22):**
 
 - **Who has the new four:** fish of Rare and up in every place, each given the way that suits it. Common and Uncommon fish keep the first four, so the early game plays as it did.
 - **A leap neither wins nor loses.** Progress stands still while the fish is in the air. Arrowheads on the track show where it will land, and the test is to have the bar there in time.
 
+**A perfect cast** (task 5.79, built 2026-12-25): let go between the two gold ticks, 86% to 96% of the meter, and the bite comes a tenth sooner, with a sparkle and a sound. Missing it, or holding on to the end, costs nothing. The room judges it. Not for kites, lines let down or great fish.
+
+**Potions and daft drinks** (task 5.79, built 2026-12-25): Nell on the first beach and the keeper of every inn pour them. Clover Fizz gives a quarter more luck, under the cap of twice in all; Ginger Hurry shortens waits by 15%; Tall Order makes Giants half as likely again; each for ten minutes by the clock, awake or away. They cost 40 to 60 coins and 4 to 5 more a level, or two common parts, and never money. Two of a kind do not add up. Jig Juice sets one dancing and Statue Squash turns one to stone until they walk, 15 coins each. **The hardest titles shimmer** (the whole book, an unhurt boss, the last rank of a crew, level 200 and up, 200,000 points for a guild, mastery of a Mythic or rarer), and hold still for whoever asked for less flashing. **Each place has a phrase of music** (task 5.34), six quiet notes made from its mood and name, heard on arriving and not again within five minutes of being there.
+
 Proposed details: about two in three of a Feinter's moves begin with a false start; a Circler makes six swings, each quicker, then gathers itself; the bobber is pulled out of the water when a fish leaps. The bite shows each in its own way, as it does the first four.
+
+**Fourteen more for late waters** (tasks 5.33 and 5.95, built 2026-12-25; proposed numbers in `packages/content/src/secret/fight.ts`). Fish of Rare and up beyond the first areas have them, about 55 in all; none of Lanternquay was changed. Each says on the bar what is coming before it bites, and a line of words under the bar says it too, with whatever slows the bar just then. **What they do to the climb** (2026-12-25): no Common or Uncommon fish has one, so the first rod still lands Commons clean half the time (50.3% for a steady player), a player who never touches the reel lands at most 6 in 100 of them with the best rod, every enchant pool stays in its band, and by `pnpm economy` before and after, the collector is at level 300 after 295 hours instead of 297 and the fisher after 359 as before.
+
+| Behaviour  | What it does                                                | What tells it                            |
+| ---------- | ----------------------------------------------------------- | ---------------------------------------- |
+| Skater     | Slides on past where it aims                                | A gold mark where the slide ends         |
+| Froster    | Leaves frost where it lingers; the bar is slow on it        | White stretches of the track             |
+| Burrower   | Digs in and is out of sight for a moment                    | Crumbs under it, then a bump about there |
+| Bolter     | Is elsewhere at once                                        | Arrowheads that blink there first        |
+| Rider      | Brings gusts that carry the bar                             | Streaks one way, thin before thick       |
+| Pair       | Two markers, both to be held                                | Two small fish on one line               |
+| Swaller    | Swells and shrinks; small, it is held only by the middle    | Its size, and two ticks on the bar       |
+| Shoulderer | Shoves a bar that has it only at the end                    | Shoulders, and ticks where it is safe    |
+| Doubler    | Has a double                                                | Only the real one makes ripples          |
+| Listener   | Moves on when the bar is worked; lies still for quiet hands | Its ears, up while it listens            |
+| Singer     | Goes from note to note of a tune that comes round again     | A note at the next place, and the sound  |
+| Bower      | Bows now and then, and the line fills twice as fast         | Gold under it before and in the bow      |
+| Shier      | Starts away from a bar that comes at it fast                | A mark beside it as it starts            |
+| Slipper    | Slips toward the end of the bar it is nearer to             | Drops about it                           |
+
+**A move of its own for each of the 14 Mythics,** first after four seconds and then every eight to eleven, with nearly a second's warning. Good for whoever is on it: Harbourlight's lamplight, Godsash's sunbeam, Fairweather's fair spell, Isleback's swell, The Little Sleeper's doze. Something to do for a gift: Bourdon's three tolls, Threadbare's loose thread, The Answer's question, Longvigil's candle. To be got through: a cloud, wing dust, a new moon, a downpour, and Quittance's ledger, in which gain and loss both count double. A player at Control and Calm 15 lands every one, mostly sooner than without its move (Harbourlight in 24 seconds, not 34).
 
 A fish with several behaviours keeps to one for 2.5 to 5 seconds, then changes. A wandering fish turns back toward the middle of the track, because a bar left alone rests against an end and a fish that lingered there would be landed by a player who is not playing.
 
@@ -884,7 +909,7 @@ The Ember Isles' base XP is 32, as the Caldera's. In the cracks of Slagwater Cut
 | Pane Flounder      | Uncommon  | 0.4 to 2.4   | 17           | The Glass Roots, The Strike Bowl    | Dawn, day               | Drifter, diver           |
 | Bottleneck Squid   | Rare      | 0.8 to 4     | 36           | The Glass Roots                     | Dusk, night             | Darter, feinter          |
 | Stormglass Puffer  | Epic      | 2 to 9       | 48           | The Strike Bowl                     | Fog, rain, storm, wind  | Sulker, circler          |
-| Forkstroke         | Legendary | 6 to 30      | 52           | The Strike Bowl                     | Storm, rain             | Thrasher, darter, leaper |
+| Forkstroke         | Legendary | 6 to 30      | 52           | The Strike Bowl                     | Storm, rain             | Bolter, thrasher, leaper |
 | Ashpan Loach       | Common    | 0.1 to 0.6   | 26           | The Bed Pool                        |                         | Sulker                   |
 | Pollen Dory        | Uncommon  | 0.3 to 1.8   | 22           | At a Sootpoppy                      |                         | Drifter, darter          |
 | Cinder Petticoat   | Rare      | 0.6 to 3     | 48           | At a Wickbell                       |                         | Circler, drifter         |

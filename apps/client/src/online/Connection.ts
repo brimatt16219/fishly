@@ -48,6 +48,8 @@ import {
   type DoorRequest,
   type DreamMessage,
   type DreamRequest,
+  type DrinkMessage,
+  type DrinkRequest,
   type EmberMessage,
   type EmberRequest,
   type FestivalMessage,
@@ -382,6 +384,7 @@ export interface RoomEvents {
   comforts(message: ComfortMessage): void;
   festival(message: FestivalMessage): void;
   daily(message: DailyMessage): void;
+  drinks(message: DrinkMessage): void;
   /** The room's answers about boats. */
   boat(message: BoatMessage): void;
   /** The room put this player somewhere other than where they walked. */
@@ -778,6 +781,10 @@ export class Connection implements FishingLink {
   }
 
   /** Asks for a star's piece, a find on the shore, a shoal, or how the goal of every sea stands. */
+  askDrink(request: DrinkRequest): void {
+    if (this.available) this.room?.send(ROOM.drinks, request);
+  }
+
   askComforts(request: ComfortRequest): void {
     if (this.available) this.room?.send(ROOM.comforts, request);
   }
@@ -1039,6 +1046,7 @@ export class Connection implements FishingLink {
     on(ROOM.caves, (message: CaveMessage) => this.events.caves(message));
     on(ROOM.crews, (message: CrewMessage) => this.events.crews(message));
     on(ROOM.hands, (message: HandsMessage) => this.events.hands(message));
+    on(ROOM.drinks, (message: DrinkMessage) => this.events.drinks(message));
     on(ROOM.comforts, (message: ComfortMessage) => this.events.comforts(message));
     on(ROOM.festival, (message: FestivalMessage) => this.events.festival(message));
     on(ROOM.daily, (message: DailyMessage) => this.events.daily(message));

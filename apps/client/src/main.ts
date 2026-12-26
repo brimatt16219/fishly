@@ -213,6 +213,8 @@ import * as THREE from 'three/webgpu';
 import { AltarDesk } from './altar/AltarDesk';
 import { ArchesShow } from './arches/ArchesShow';
 import { slateLines } from './arches/slate';
+import { Arrivals } from './audio/arrivalRecipes';
+import { fightSound } from './audio/fightRecipes';
 import { toldNote } from './audio/rarityRecipes';
 import { EFFECTS } from './audio/recipes';
 import { measureEffect, type ReelSound, Sound } from './audio/Sound';
@@ -257,6 +259,7 @@ import { CityShow } from './choir/CityShow';
 import { CHOIR_WATER, choirPlace } from './choir/look';
 import { WhirlShow } from './choir/WhirlShow';
 import { ComfortDesk } from './comforts/ComfortDesk';
+import { DrinkSide } from './comforts/DrinkSide';
 import { NowPanel } from './comforts/NowPanel';
 import { windTo } from './comforts/now';
 import { TradeMarks } from './comforts/TradeMarks';
@@ -445,6 +448,7 @@ import { ChatPanel } from './ui/ChatPanel';
 import { type AlsoLine, cameWith, pictureOf, smallIcon } from './ui/cameWith';
 import { cellMark } from './ui/cellPictures';
 import { FishingHud, type ReelPicture } from './ui/FishingHud';
+import { fightPicture, fightWords } from './ui/fightMarks';
 import { forecastElement, forecastLines, type SkyNews } from './ui/forecast';
 import { setFrames } from './ui/frames';
 import { GuideBar } from './ui/GuideBar';
@@ -464,7 +468,7 @@ import { goalWords, QuestPanel } from './ui/QuestPanel';
 import { caughtA, RAINBOW, RARITY_COLORS, rarityNamed, rarityOfFish } from './ui/rarity';
 import { beatMark, pipsOf } from './ui/rodAbility';
 import { SampleMenu } from './ui/SampleMenu';
-import { placesAhead, raftsAhead, SeaMarks, walkerAhead } from './ui/SeaMarks';
+import { placesAhead, raftsAhead, SeaMarks, SMALL_SCREEN_MARKS, walkerAhead } from './ui/SeaMarks';
 import { type QualityChoice, SettingsPanel } from './ui/SettingsPanel';
 import { minutesWords, ShrinePanel } from './ui/ShrinePanel';
 import { type Entry, SignIn } from './ui/SignIn';
@@ -1416,6 +1420,18 @@ async function start(): Promise<void> {
     }
     return undefined;
   };
+  /** The potions and daft drinks that Nell and the inns pour. */
+  const drinks = new DrinkSide({
+    ask: (request) => link.askDrink(request),
+    say: (words, lasts) => say(words, lasts),
+    play: (effect) => sound.play(effect),
+    level: () => shownLevel ?? 1,
+    coins: () => bagPanel.view?.coins ?? 0,
+    parts: () => bagPanel.view?.pouch ?? {},
+    changed: () => {
+      if (nowPanel.isOpen) nowPanel.refresh();
+    },
+  });
   const nowPanel = new NowPanel({
     ask: () => {
       link.askBook();
@@ -1444,6 +1460,7 @@ async function start(): Promise<void> {
         places: seaHeardOf.places,
         visited: landedOn,
         shoal: shoal && { away: shoal.away, wind: windTo({ x, z }, shoal) },
+        drinks: drinks.on,
         star: comforts.starOn,
         washed: comforts.washedOn,
         run: comforts.run,
@@ -1916,6 +1933,8 @@ async function start(): Promise<void> {
   weatherShow.calm = settings.lessFlashing;
   const hud = new FishingHud();
   hud.steady = settings.lessFlashing;
+  const arrivals = new Arrivals();
+  document.body.classList.toggle('steady', settings.lessFlashing);
   hud.dress.plain = !settings.rodBar;
   const fightHuds = [...(bossShow?.all ?? []).map((one) => one.hud), ...(hunts ? [hunts.hud] : [])];
   for (const one of fightHuds) one.dress = hud.dress;
@@ -1923,7 +1942,7 @@ async function start(): Promise<void> {
   if (!bannerElement) throw new Error('Missing #level-banner element');
   const flashElement = document.getElementById('flash') ?? undefined;
   const feel = new Feel(flashElement);
-  document.body.append(hud.element, hud.mark, others.names);
+  document.body.append(hud.element, hud.mark, hud.words, others.names);
   // Along the top: the player panel, and buttons for the bag, the book, chat and settings.
   const chartPanel = new ChartPanel({
     sea: SEA,
@@ -2236,6 +2255,7 @@ async function start(): Promise<void> {
       writeStored(SETTINGS_STORE, settingsText(settings));
       sound.setVolumes(settings);
       hud.steady = settings.lessFlashing;
+      document.body.classList.toggle('steady', settings.lessFlashing);
       hud.dress.plain = !settings.rodBar;
       auras.calm = settings.lessFlashing;
       gearAuras.calm = settings.lessFlashing;
@@ -3978,6 +3998,7 @@ async function start(): Promise<void> {
   });
   /** The inns of the large towns, and those who know it all there. */
   const town = new TownSide({
+    drinks: (person) => drinks.extras(person),
     ask: (request) => link.askTown(request),
     noticed,
     carried: () => bagPanel.view?.fish ?? [],
@@ -6134,6 +6155,7 @@ async function start(): Promise<void> {
     scales: (message) => works.hearScales(message),
     festival: (message) => festival.hearFestival(message),
     daily: (message) => festival.hearDaily(message),
+    drinks: (message) => drinks.hear(message),
     comforts: (message) => {
       comforts.hear(message);
       // Quietly: on the card of the fish, and only once it is a row to speak of.
@@ -6814,6 +6836,16 @@ async function start(): Promise<void> {
       },
       struck: (won) => {
         if (won) sound.play('tug');
+      },
+      sign: (sign, before) => {
+        const heard = fightSound(sign, before);
+        if (heard) sound.play(heard.effect, heard.options);
+      },
+      given: () => sound.play('fightGives'),
+      perfect: () => {
+        sound.play('castPerfect');
+        splashes.burst(line.bobberPosition.x, line.bobberPosition.z, 10, 1.2);
+        say('A perfect cast!', 1.6);
       },
       kept: () => bagPanel.refresh(),
       saved: (left) => {
@@ -7519,7 +7551,7 @@ async function start(): Promise<void> {
       const { x, z } = player.position;
       const spot = kite.spot(x, z, facing);
       if (kite.isOver(x, z, facing)) line.raise(rodTip, spot.x, spot.z, flownBy(out));
-    } else if (loop.stage === 'charging') hud.showCharge(loop.charge);
+    } else if (loop.stage === 'charging') hud.showCharge(loop.charge, CAST_RULES.perfect);
     else if (reel) {
       hud.showReel(
         {
@@ -7535,6 +7567,9 @@ async function start(): Promise<void> {
             frostIsLight: RODS.find(({ id }) => id === loop.rodId)?.gives?.frost?.of === 'light',
           }),
           ...abilityMarks(reel),
+          fight:
+            reel.sign &&
+            fightPicture(reel.sign, reel.fish, reel.state, reel.setup, settings.lessFlashing),
           struck:
             reel.struckAt !== undefined &&
             reel.state.step - reel.struckAt <
@@ -7543,6 +7578,7 @@ async function start(): Promise<void> {
         },
         seconds,
       );
+      hud.say(reel.sign && fightWords(reel.sign, reel.state, reel.setup), seconds);
     } else hud.hide();
 
     if (notice && seconds > noticeUntil) {
@@ -8611,6 +8647,13 @@ async function start(): Promise<void> {
       strideLeft = STRIDE / 2;
     }
     sound.setListener(player.position.x, player.position.z, right.x, right.z);
+    const arrivedAt = arrivals.update(
+      placeAt(SEA, player.position.x, player.position.z)?.id,
+      seconds,
+    );
+    if (arrivedAt) {
+      sound.play('arrive', { note: SEA.places.findIndex(({ id }) => id === arrivedAt) });
+    }
     // In the hall the rain is on the roof, and no gulls or crickets are heard.
     // Down at the altar nothing of the sky is.
     if (inHall) {
@@ -9046,9 +9089,15 @@ async function start(): Promise<void> {
       !hunts?.isReeling &&
       loop.stage === 'idle';
     const { x: atX, z: atZ } = player.position;
-    /** On foot there are arrows only to a great fish that is near. */
+    /** On foot there are arrows only to a great fish that is near, and none over the bar of a fight. */
     const ashoreLooks =
-      !crew.aboard && !inHall && !below && !inFight && !panelOpen && !card.visible;
+      !crew.aboard &&
+      !inHall &&
+      !below &&
+      !inFight &&
+      !panelOpen &&
+      !card.visible &&
+      loop.stage !== 'fighting';
     const gulls = lookout ? seaShoals.nearest(atX, atZ, GULLS_SEEN) : undefined;
     seaMarks.update(
       playtest?.isOn
@@ -9060,7 +9109,7 @@ async function start(): Promise<void> {
           : lookout
             ? [
                 ...(bossShow?.ray.signs(atX, atZ) ?? []),
-                ...(hunts?.marks(atX, atZ, true) ?? []),
+                ...(hunts?.marks(atX, atZ, true) ?? []).map((one) => ({ ...one, first: true })),
                 ...whirls.marks(atX, atZ),
                 ...placesAhead(
                   inUnheardMist(atX, atZ) ? NO_SEA : seaHeardOf,
@@ -9100,6 +9149,7 @@ async function start(): Promise<void> {
         // On a phone, above the button for the helm.
         bottom: window.innerHeight - (touch.visible ? HELM_CLEARANCE : 8),
       },
+      touch.visible ? SMALL_SCREEN_MARKS : undefined,
     );
     sun.update(rig.focus);
     // In the hold they are carried about, and go with whoever carries them.

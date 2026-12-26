@@ -31,6 +31,7 @@ import {
   gearOf,
   type HauledFish,
   isLendable,
+  isPerfectCast,
   isSeventh,
   keptAfterCatch,
   keptAfterLoss,
@@ -38,12 +39,12 @@ import {
   type Loadout,
   levelAt,
   MOST_GEAR,
-  markOf,
   masterySale,
   masteryTier,
   mayCastInto,
   pageFinished,
   pickCall,
+  placeOf,
   quickReels,
   type ReelResult,
   type ReelSetup,
@@ -581,7 +582,10 @@ export class FishingHost {
     }
     const { least, most } = hunt?.bites ?? { least: 0, most: 0 };
     const soon = Math.round(least + (most - least) * stream(seed, 'wait')());
-    const usual = { ...rolled, waitMs: hunt ? soon : rolled.waitMs + this.wary };
+    // A kite and a line let down are not thrown, and what is great comes in its own time.
+    const isPerfect = !flown && !hunt && !water.depth && isPerfectCast(power, content.cast);
+    const waits = Math.round(rolled.waitMs * (isPerfect ? content.cast.perfect.wait : 1));
+    const usual = { ...rolled, waitMs: hunt ? soon : waits + this.wary };
     const fish = this.called(usual, water) ?? usual;
     this.hooked = { seed, fish, water, worn, gear, spot: { x: spot.x, z: spot.z } };
     this.stage = 'waiting';
@@ -596,6 +600,7 @@ export class FishingHost {
       ...(light && { light }),
       ...(seen && { seen }),
       ...(water.gift && { left: true }),
+      ...(isPerfect && { perfect: true }),
     });
     // The wait starts when the bobber lands.
     const flight = content.cast.flightSeconds * 1000;
@@ -837,7 +842,7 @@ export class FishingHost {
     let result: ReelResult;
     try {
       const each = (state: Readonly<ReelState>, fish: number, held: boolean): void => {
-        trace.fish.push(markOf(fish));
+        trace.fish.push(placeOf(state, fish));
         trace.bar.push(state.bar);
         trace.speed.push(state.barSpeed);
         trace.held.push(held);

@@ -22,7 +22,7 @@ export const SUNKEN_CHOIR_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['whirling-sea'],
     share: 1,
     prefers: { time: ['night', 'dusk'], weather: ['wind', 'storm'], bait: ['glow-grub'] },
-    fight: { behaviours: ['darter', 'feinter', 'diver'], tempo: 0.62, stamina: 0.68 },
+    fight: { behaviours: ['slipper', 'darter', 'feinter'], tempo: 0.62, stamina: 0.68 },
   },
   // ---- The Dry Dock
   'keel-hugger': {
@@ -48,7 +48,7 @@ export const SUNKEN_CHOIR_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['launching-pool'],
     share: 1,
     prefers: { time: ['day', 'dawn'], weather: ['clear', 'wind'], bait: ['peeler-crab'] },
-    fight: { behaviours: ['sulker', 'thrasher'], tempo: 0.44, stamina: 0.8 },
+    fight: { behaviours: ['burrower', 'sulker'], tempo: 0.44, stamina: 0.8 },
   },
   // ---- The Nave
   'treble-tetra': {
@@ -80,19 +80,19 @@ export const SUNKEN_CHOIR_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['bass-pool'],
     share: 1,
     prefers: { time: ['night', 'dusk'], weather: ['rain', 'fog', 'storm'], bait: ['eel-strip'] },
-    fight: { behaviours: ['sulker', 'diver', 'thrasher'], tempo: 0.46, stamina: 0.86 },
+    fight: { behaviours: ['singer', 'sulker', 'diver'], tempo: 0.46, stamina: 0.86 },
   },
   'stopped-diapason': {
     habitats: ['tenor-pool', 'bass-pool', 'alto-pool'],
     share: 1,
     prefers: { time: ['day', 'dusk'], weather: ['wind', 'storm', 'rain'], bait: ['shore-shrimp'] },
-    fight: { behaviours: ['sulker', 'feinter', 'thrasher'], tempo: 0.52, stamina: 0.9 },
+    fight: { behaviours: ['singer', 'sulker', 'thrasher'], tempo: 0.52, stamina: 0.9 },
   },
   'the-cantor': {
     habitats: ['treble-pool', 'alto-pool', 'tenor-pool', 'bass-pool'],
     share: 1,
     prefers: { time: ['dusk', 'dawn'], weather: ['fog', 'rain'], bait: ['glow-grub'] },
-    fight: { behaviours: ['circler', 'feinter', 'drifter'], tempo: 0.62, stamina: 0.96 },
+    fight: { behaviours: ['singer', 'circler', 'feinter'], tempo: 0.62, stamina: 0.96 },
   },
   // ---- The Streets
   'plaster-parrot': {
@@ -150,7 +150,7 @@ export const SUNKEN_CHOIR_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['under-the-rose'],
     share: 1,
     prefers: { time: ['night', 'dusk'], weather: ['clear', 'fog', 'wind'], bait: ['glow-grub'] },
-    fight: { behaviours: ['drifter', 'circler', 'leaper'], tempo: 0.6, stamina: 0.74 },
+    fight: { behaviours: ['shier', 'drifter', 'circler'], tempo: 0.6, stamina: 0.74 },
   },
   'the-answer': {
     habitats: ['under-the-rose', 'launching-pool'],
@@ -160,6 +160,11 @@ export const SUNKEN_CHOIR_SECRETS: Readonly<Record<string, FishSecret>> = {
       weather: ['clear', 'stars'],
       bait: ['shore-shrimp'],
     },
-    fight: { behaviours: ['drifter', 'leaper', 'diver'], tempo: 0.72, stamina: 1 },
+    fight: {
+      behaviours: ['drifter', 'leaper', 'diver'],
+      tempo: 0.72,
+      stamina: 1,
+      own: 'answering',
+    },
   },
 };

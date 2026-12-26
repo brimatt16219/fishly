@@ -1,7 +1,7 @@
 import { Entry, show } from './entry.ts';
 import { GREAT_PAGE } from './hunts.ts';
 import type { GuestStop, Hunt } from './huntTypes.ts';
-import type { Content } from './types.ts';
+import { type Content, PLAIN_BEHAVIOURS } from './types.ts';
 
 /** The page of the great fish, whose waters are the hunts. */
 export const GREAT_AREA = GREAT_PAGE;
@@ -73,6 +73,9 @@ export function checkHunts(content: Content, problems: string[]): void {
         entry.fail(`it has a tempo of ${secret.pull.tempo}: over 0.8 every line snaps.`);
       }
       if (secret.pull?.behaviours.includes('leaper')) entry.fail('nothing leaps on this line.');
+      if (secret.pull?.behaviours.some((behaviour) => !PLAIN_BEHAVIOURS.includes(behaviour))) {
+        entry.fail('it moves in a way that is only for a line of one.');
+      }
     }
     // Whoever owns no rod for it must have something else to do there, and be paid for it.
     const weakest = Math.min(...rods.map(({ stats }) => stats.strength));

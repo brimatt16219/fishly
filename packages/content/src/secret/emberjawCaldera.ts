@@ -112,7 +112,12 @@ export const EMBERJAW_CALDERA_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['throat'],
     share: 1,
     prefers: { time: ['night'], weather: ['clear', 'fog'], bait: ['eel-strip'] },
-    fight: { behaviours: ['circler', 'diver', 'sulker'], tempo: 0.65, stamina: 1 },
+    fight: {
+      behaviours: ['circler', 'diver', 'sulker'],
+      tempo: 0.65,
+      stamina: 1,
+      own: 'loose-thread',
+    },
   },
   blackdamp: {
     habitats: ['warm-shore', 'slowfire'],

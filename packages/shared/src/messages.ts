@@ -84,6 +84,8 @@ export type ServerMessage =
    */
   | {
       type: 'fishing';
+      /** It was let go at just the right moment, and the bite comes a little sooner for it. */
+      perfect?: true;
       habitat: string;
       shoal?: true;
       light?: true;
@@ -274,6 +276,8 @@ export const ROOM = {
   /** A FestivalRequest and a FestivalMessage (`festivals.ts`), and a DailyRequest and a DailyMessage (`daily.ts`). */
   festival: 'festival',
   daily: 'daily',
+  /** Browser to room: a DrinkRequest. Room to browser: a DrinkMessage (`drinks.ts`). */
+  drinks: 'drinks',
   /** Browser to room: a RoundRequest, about the parcel round. Room to browser: a RoundMessage. */
   round: 'round',
   /** Browser to room: an AltarRequest. Room to browser: an AltarMessage. */

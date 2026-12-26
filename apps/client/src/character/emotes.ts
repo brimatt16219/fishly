@@ -248,11 +248,28 @@ const EMOTES: Readonly<Record<string, (t: number) => Partial<Pose>>> = {
   },
 };
 
+/** What a daft drink makes of somebody: no emote, as nobody can choose it from the tray. */
+export const STONE = 'stone';
+
+/** Caught in the middle of a grand gesture, and quite still. */
+const STATUE: Partial<Pose> = {
+  armRSwing: 2.5,
+  armROut: 0.35,
+  armRElbow: 0.1,
+  armLSwing: -0.2,
+  armLOut: 0.7,
+  armLElbow: 1.5,
+  legLSwing: 0.35,
+  legLKnee: 0.1,
+  headYaw: -0.35,
+};
+
 /** Whether there is a pose for an emote. */
-export const hasEmote = (id: string): boolean => Object.hasOwn(EMOTES, id);
+export const hasEmote = (id: string): boolean => id === STONE || Object.hasOwn(EMOTES, id);
 
 /** An emote `t` seconds after it began. The rod stays in the right hand unless the pose moves it. */
 export function emotePose(id: string, t: number): Pose {
+  if (id === STONE) return poseOf(STATUE);
   const { armRSwing, armRElbow, armROut, rodTilt } = idlePose(t);
   return poseOf({ armRSwing, armRElbow, armROut, rodTilt, ...EMOTES[id]?.(t) });
 }

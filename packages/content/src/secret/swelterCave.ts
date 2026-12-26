@@ -23,13 +23,13 @@ export const SWELTER_CAVE_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['cistern-steam'],
     share: 1,
     prefers: { time: ['dawn', 'dusk'], bait: ['peeler-crab'] },
-    fight: { behaviours: ['drifter', 'feinter'], tempo: 0.5, stamina: 0.58 },
+    fight: { behaviours: ['shier', 'drifter'], tempo: 0.5, stamina: 0.58 },
   },
   'string-of-pearls': {
     habitats: ['cistern-dew'],
     share: 1,
     prefers: { time: ['night', 'dawn'], bait: ['shore-shrimp'] },
-    fight: { behaviours: ['circler', 'darter'], tempo: 0.62, stamina: 0.56 },
+    fight: { behaviours: ['pair', 'darter'], tempo: 0.62, stamina: 0.56 },
   },
   'nothing-much': {
     habitats: ['cistern-dry'],

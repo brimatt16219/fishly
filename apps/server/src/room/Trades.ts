@@ -93,6 +93,7 @@ export const WAITS_FOR_TRADE: Readonly<Record<keyof typeof ROOM, boolean>> = {
   // Wares, thanks and gifts all come into the bag or go out of it.
   festival: true,
   daily: true,
+  drinks: true,
   tackle: true,
   // Making takes parts, a trap gives fish and takes bait, and a net comes in full.
   bench: true,

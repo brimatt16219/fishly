@@ -18,6 +18,7 @@ import {
   readAiling,
   readLook,
   type Shown,
+  titleShimmers,
   titleWords,
   variantOf,
 } from '@fishly/shared';
@@ -330,6 +331,8 @@ class Other {
     this.rider = view.rider;
     this.guild = view.tag;
     this.title = titleWords(view.title, { fish: FISH, titles: TITLES }) ?? '';
+    const shimmers = titleShimmers(view.title, { fish: FISH, titles: TITLES });
+    this.titleTag.classList.toggle('shimmers', shimmers);
     this.line.setBobber(view.bobber, view.crest);
     this.character.setCrest(view.crest);
     this.character.setSuit(view.suit);

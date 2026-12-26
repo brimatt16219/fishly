@@ -137,6 +137,7 @@ export type { DailyGift, DailyRules, TreatSpot } from './dailyTypes.ts';
 export { DAWDLER, DAWDLER_JOINTS } from './dawdler.ts';
 export { DREAMS } from './dreams.ts';
 export type * from './dreamTypes.ts';
+export { DRINKS, type Drink, drinkPrice, POURERS } from './drinks.ts';
 export type * from './emberTypes.ts';
 export { ENCHANTS } from './enchants.ts';
 export { FAMOUS } from './famous.ts';
@@ -514,6 +515,9 @@ export {
   LOOK_COLOUR_PARTS,
   LOOK_STYLE_PARTS,
   ORDINARY_WEATHERS,
+  OWN_MOVES,
+  type OwnMoveId,
+  PLAIN_BEHAVIOURS,
   RARE_WEATHERS,
   RARITY_IDS,
   SEASONS,

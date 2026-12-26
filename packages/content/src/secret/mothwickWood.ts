@@ -65,6 +65,11 @@ export const MOTHWICK_WOOD_SECRETS: Readonly<Record<string, FishSecret>> = {
       season: ['summer', 'autumn'],
       bait: ['paper-moth', 'fern-moth', 'cinder-moth'],
     },
-    fight: { behaviours: ['circler', 'leaper', 'drifter'], tempo: 0.6, stamina: 0.95 },
+    fight: {
+      behaviours: ['circler', 'leaper', 'drifter'],
+      tempo: 0.6,
+      stamina: 0.95,
+      own: 'wing-dust',
+    },
   },
 };

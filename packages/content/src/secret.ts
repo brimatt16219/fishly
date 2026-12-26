@@ -32,6 +32,7 @@ import { CUPS } from './cups.ts';
 import { DAILY } from './daily.ts';
 import { DAWDLER } from './dawdler.ts';
 import { DREAMS } from './dreams.ts';
+import { DRINKS, POURERS } from './drinks.ts';
 import { ENCHANTS } from './enchants.ts';
 import { FESTIVALS } from './festivals.ts';
 import { FLOTSAM } from './flotsam.ts';
@@ -201,6 +202,7 @@ export type {
   FlotsamOdds,
   LightRules,
   MoveRules,
+  OwnMoveId,
   PuzzleAnswer,
   Season,
   ShoalRules,
@@ -361,6 +363,8 @@ export const CONTENT: Content = {
   daily: DAILY,
   festivals: FESTIVALS,
   festivalOdds: FESTIVAL_ODDS,
+  drinks: DRINKS,
+  pourers: POURERS,
   homes: HOMES,
   dreams: DREAMS,
   market: MARKET,

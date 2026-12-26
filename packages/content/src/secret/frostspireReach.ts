@@ -35,13 +35,13 @@ export const FROSTSPIRE_REACH_SECRETS: Readonly<Record<string, FishSecret>> = {
     share: 1,
     // Whoever lost it was out in weather.
     prefers: { weather: ['wind', 'storm'], season: ['winter'], bait: ['marrow-dab'] },
-    fight: { behaviours: ['leaper', 'darter'], tempo: 0.7, stamina: 0.5 },
+    fight: { behaviours: ['skater', 'darter'], tempo: 0.7, stamina: 0.5 },
   },
   'muffler-shark': {
     habitats: ['floe-water'],
     share: 1,
     prefers: { time: ['dusk', 'night'], season: ['autumn', 'winter'], bait: ['eel-strip'] },
-    fight: { behaviours: ['circler', 'thrasher', 'diver'], tempo: 0.62, stamina: 0.75 },
+    fight: { behaviours: ['burrower', 'circler', 'diver'], tempo: 0.62, stamina: 0.75 },
   },
   'splint-eel': {
     habitats: ['green-deep'],
@@ -108,19 +108,19 @@ export const FROSTSPIRE_REACH_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['broad-pane', 'dark-pane'],
     share: 1,
     prefers: { time: ['night', 'dawn'], season: ['winter', 'spring'], bait: ['marrow-dab'] },
-    fight: { behaviours: ['sulker', 'thrasher'], tempo: 0.35, stamina: 0.7 },
+    fight: { behaviours: ['froster', 'thrasher'], tempo: 0.35, stamina: 0.7 },
   },
   'grandfather-rime': {
     habitats: ['dark-pane'],
     share: 1,
     prefers: { time: ['day', 'dusk'], weather: ['clear', 'wind'], bait: ['marrow-dab'] },
-    fight: { behaviours: ['circler', 'thrasher', 'sulker'], tempo: 0.5, stamina: 0.85 },
+    fight: { behaviours: ['froster', 'circler', 'sulker'], tempo: 0.5, stamina: 0.85 },
   },
   'old-midwinter': {
     habitats: ['dark-pane', 'rime-lake'],
     share: 1,
     prefers: { time: ['night'], season: ['winter'], bait: ['marrow-dab'] },
-    fight: { behaviours: ['diver', 'circler', 'sulker'], tempo: 0.6, stamina: 0.95 },
+    fight: { behaviours: ['froster', 'circler', 'diver'], tempo: 0.6, stamina: 0.95 },
   },
   'marrowbone-goby': {
     habitats: ['warm-spring', 'black-well'],
@@ -138,7 +138,7 @@ export const FROSTSPIRE_REACH_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['warm-spring'],
     share: 1,
     prefers: { time: ['dusk', 'night'], bait: ['glow-grub'] },
-    fight: { behaviours: ['drifter', 'feinter'], tempo: 0.5, stamina: 0.55 },
+    fight: { behaviours: ['skater', 'feinter'], tempo: 0.5, stamina: 0.55 },
   },
   tallowblind: {
     habitats: ['black-well'],
@@ -173,7 +173,12 @@ export const FROSTSPIRE_REACH_SECRETS: Readonly<Record<string, FishSecret>> = {
       weather: ['aurora', 'stars', 'clear'],
       bait: ['eel-strip'],
     },
-    fight: { behaviours: ['circler', 'leaper', 'drifter'], tempo: 0.7, stamina: 1 },
+    fight: {
+      behaviours: ['circler', 'leaper', 'drifter'],
+      tempo: 0.7,
+      stamina: 1,
+      own: 'cloud-over',
+    },
   },
   sundog: {
     habitats: ['floe-water'],

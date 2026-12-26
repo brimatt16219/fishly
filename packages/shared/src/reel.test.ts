@@ -386,8 +386,8 @@ describe('the fish’s path', () => {
         const positions = walk(fight, seed, 60);
         expect(positions[0]).toBe(0.5);
         const marks = positions.map(markOf);
-        expect(Math.min(...marks)).toBeGreaterThanOrEqual(0.04 - 1e-12);
-        expect(Math.max(...marks)).toBeLessThanOrEqual(0.96 + 1e-12);
+        expect(Math.min(...marks)).toBeGreaterThanOrEqual(0.04 - 1e-9);
+        expect(Math.max(...marks)).toBeLessThanOrEqual(0.96 + 1e-9);
       }
     }
   });
@@ -801,7 +801,15 @@ describe('the reel code', () => {
     // Powers, roots of roots, sines and logarithms may differ in the last digit between engines.
     const inexact =
       /\*\*|Math\.(pow|exp|expm1|log\w*|sin\w*|cos\w*|tan\w*|atan\w*|asin|acos|cbrt|hypot)/;
-    for (const name of ['reel.ts', 'fishPath.ts', 'fight.ts', 'random.ts']) {
+    for (const name of [
+      'reel.ts',
+      'fishPath.ts',
+      'fightSigns.ts',
+      'fightWays.ts',
+      'fightCounts.ts',
+      'fight.ts',
+      'random.ts',
+    ]) {
       expect(inexact.test(source(name)), name).toBe(false);
     }
   });

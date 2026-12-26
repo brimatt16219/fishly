@@ -22,6 +22,8 @@ const TITLES: Readonly<Record<NowTab, string>> = {
 
 /** What the page knows of the player and the moment. */
 export interface NowFacts extends Moment {
+  /** The potions that help now, and for how many seconds more. */
+  drinks: readonly { name: string; words: string; left: number }[];
   level: number;
   coins: number;
   rods: readonly string[];
@@ -112,7 +114,7 @@ export class NowPanel extends ListPanel {
       case 'biting':
         return this.biting(facts);
       case 'helps':
-        return { body: this.helps(facts) };
+        return { body: this.helps(facts), lines: 5 };
       case 'everySea':
         return this.sea(facts);
     }
@@ -226,16 +228,23 @@ export class NowPanel extends ListPanel {
         ...(later.length > 0 ? [this.group('Another time'), ...later.map(row)] : []),
         ...(left ? [this.text(left)] : []),
       ],
+      // Its hours, and three baits by their whole names.
+      lines: 5,
       hint: 'As your own book tells it. A fish tells its hours at 4 caught.',
     };
   }
 
   private helps(facts: NowFacts): Row[] {
-    const { weather, season, bait, shoal, star, run, everySea } = facts;
+    const { weather, season, bait, shoal, star, run, everySea, drinks } = facts;
     const sky = WEATHER.kinds.find(({ id }) => id === weather);
     const year = WEATHER.seasons.find(({ id }) => id === season);
     const on = BAITS.find(({ id }) => id === bait?.id);
     return [
+      ...drinks.map(({ name, words, left }) => ({
+        key: name,
+        name,
+        details: [`For another ${Math.max(1, Math.ceil(left / 60))} min`, words],
+      })),
       ...(everySea?.good
         ? [
             {

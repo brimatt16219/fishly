@@ -69,6 +69,7 @@ import { checkChoir } from './validateChoir.ts';
 import { checkComforts } from './validateComforts.ts';
 import { checkCrews } from './validateCrews.ts';
 import { checkDeeds } from './validateDeeds.ts';
+import { checkDrinks } from './validateDrinks.ts';
 import { bloomWaters, checkEmber } from './validateEmber.ts';
 import { checkFar } from './validateFar.ts';
 import { checkDaily, checkFestivals } from './validateFestivals.ts';
@@ -99,6 +100,7 @@ import { checkTravels } from './validateTravels.ts';
 import { checkExams, checkTrial } from './validateTrials.ts';
 import { checkWander } from './validateWander.ts';
 import { checkWares } from './validateWares.ts';
+import { checkWays } from './validateWays.ts';
 
 /**
  * Checks the game data and returns every problem found, in plain words, each
@@ -148,6 +150,7 @@ export function validate(content: Content): string[] {
   checkComforts(content, problems);
   checkFestivals(content, problems);
   checkDaily(content, problems);
+  checkDrinks(content, problems);
   checkBird(content, problems);
   checkPets(content, problems);
   for (const { id, earn } of content.pets.hats) {
@@ -1393,6 +1396,7 @@ function checkFight({ fight, fish, secrets }: Content, problems: string[]): void
   // Long enough to bring the bar to the mark, and never a rest from the fight.
   pair('leapSeconds', fight.leapSeconds, 0.3, 1.5);
   pair('shake.reach', fight.shake.reach, 0.01, 0.2);
+  checkWays({ fight, fish, secrets }, problems);
   entry.range('shake.perSecond', fight.shake.perSecond, 1, 10);
 
   for (const species of fish) {
@@ -1410,6 +1414,10 @@ function checkFight({ fight, fish, secrets }: Content, problems: string[]): void
 
 function checkCast({ cast }: Content, problems: string[]): void {
   const entry = new Entry('Cast rules', problems);
+  const { perfect } = cast;
+  entry.range('perfect.from', perfect.from, 0.5, 0.95);
+  entry.range('perfect.to', perfect.to, perfect.from + 0.06, 0.99);
+  entry.range('perfect.wait', perfect.wait, 0.8, 1);
   const { least, most } = cast.distance;
   const distances =
     entry.range('distance.least', least, 0.5, 30) && entry.range('distance.most', most, 0.5, 30);
