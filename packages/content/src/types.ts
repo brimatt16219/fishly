@@ -19,6 +19,7 @@ import type { ComfortRules } from './comfortTypes.ts';
 import type { CrewId, CrewRules, HaggleRules, ParrotRules } from './crewTypes.ts';
 import type { CupRules } from './cupTypes.ts';
 import type { DreamRules } from './dreamTypes.ts';
+import type { Drink } from './drinks.ts';
 import type { BedRules, Blown, KilnRules, KiteRules } from './emberTypes.ts';
 import type { HoldRules, ShadowOdds, ShadowRules } from './farTypes.ts';
 import type { FrostOdds, FrostRules } from './frostTypes.ts';
@@ -1487,6 +1488,9 @@ export interface Content {
   insides: readonly Inside[];
   cups: CupRules;
   comforts: ComfortRules;
+  /** Potions and daft drinks, and who pours them. */
+  drinks: readonly Drink[];
+  pourers: readonly string[];
   /** The caves under the old islands, and the pieces of a boat in them. */
   caves: CaveRules;
   homes: HomeRules;

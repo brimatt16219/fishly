@@ -22,6 +22,8 @@ const TITLES: Readonly<Record<NowTab, string>> = {
 
 /** What the page knows of the player and the moment. */
 export interface NowFacts extends Moment {
+  /** The potions that help now, and for how many seconds more. */
+  drinks: readonly { name: string; words: string; left: number }[];
   level: number;
   coins: number;
   rods: readonly string[];
@@ -203,11 +205,16 @@ export class NowPanel extends ListPanel {
   }
 
   private helps(facts: NowFacts): Row[] {
-    const { weather, season, bait, shoal, star, run, everySea } = facts;
+    const { weather, season, bait, shoal, star, run, everySea, drinks } = facts;
     const sky = WEATHER.kinds.find(({ id }) => id === weather);
     const year = WEATHER.seasons.find(({ id }) => id === season);
     const on = BAITS.find(({ id }) => id === bait?.id);
     return [
+      ...drinks.map(({ name, words, left }) => ({
+        key: name,
+        name,
+        details: [words, `For another ${longWords(left)}`],
+      })),
       ...(everySea?.good
         ? [
             {

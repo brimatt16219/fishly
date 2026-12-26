@@ -31,6 +31,7 @@ import { COMFORTS } from './comforts.ts';
 import { CUPS } from './cups.ts';
 import { DAWDLER } from './dawdler.ts';
 import { DREAMS } from './dreams.ts';
+import { DRINKS, POURERS } from './drinks.ts';
 import { ENCHANTS } from './enchants.ts';
 import { FLOTSAM } from './flotsam.ts';
 import { FROST } from './frost.ts';
@@ -355,6 +356,8 @@ export const CONTENT: Content = {
   insides: INSIDES,
   cups: CUPS,
   comforts: COMFORTS,
+  drinks: DRINKS,
+  pourers: POURERS,
   homes: HOMES,
   dreams: DREAMS,
   market: MARKET,

@@ -1563,6 +1563,7 @@ export class PlayerStore {
       things = [],
       counted = false,
       price = 0,
+      stock = {},
     }: {
       given?: readonly string[];
       pay?: Pay;
@@ -1570,6 +1571,8 @@ export class PlayerStore {
       counted?: boolean;
       /** Coins that go for it. */
       price?: number;
+      /** Parts that go for it. */
+      stock?: Stock;
     } = {},
   ): Promise<void> {
     await this.change(who, async (tx, playerId) => {
@@ -1589,6 +1592,7 @@ export class PlayerStore {
       if (kept.length === 0) throw new Error(`Player ${playerId} has finished ${questId} already`);
       await handOver(tx, playerId, given);
       if (price > 0) await coinsChange(tx, playerId, -price, `quest ${questId}`);
+      await takeStock(tx, playerId, stock, questId);
       if (pay) await payOut(tx, playerId, pay, `quest ${questId}`);
       await giveThings(tx, playerId, things);
     });

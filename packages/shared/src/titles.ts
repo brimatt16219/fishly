@@ -1,4 +1,4 @@
-import type { BookRules, FishSpecies, Title } from '@fishly/content';
+import { type BookRules, type FishSpecies, isWonder, type Title } from '@fishly/content';
 import { masteryTier } from './book.ts';
 import { type Deeds, type EarnRules, isEarned } from './loadout.ts';
 
@@ -42,4 +42,31 @@ export function titleEarned(
   const species = mastered(title, content.fish);
   if (!species) return false;
   return masteryTier(catchesOf(species.id), content.book) >= content.book.title;
+}
+
+/** The rank of a crew, the level and the guild's points from which a title is among the hardest. */
+const HARD = { rank: 5, level: 200, points: 200_000 };
+
+/** Whether a title shimmers: those for what hardly anybody does. */
+export function titleShimmers(
+  title: string,
+  { fish, titles }: { fish: readonly FishSpecies[]; titles: readonly Title[] },
+): boolean {
+  const species = mastered(title, fish);
+  if (species) return species.rarity === 'mythic' || isWonder(species.rarity);
+  const earn = titles.find(({ id }) => id === title)?.earn;
+  switch (earn?.by) {
+    case 'book':
+      return true;
+    case 'boss':
+      return earn.unhurt === true;
+    case 'crew':
+      return earn.rank >= HARD.rank;
+    case 'level':
+      return earn.level >= HARD.level;
+    case 'guildPoints':
+      return earn.points >= HARD.points;
+    default:
+      return false;
+  }
 }

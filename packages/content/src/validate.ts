@@ -68,6 +68,7 @@ import { checkChoir } from './validateChoir.ts';
 import { checkComforts } from './validateComforts.ts';
 import { checkCrews } from './validateCrews.ts';
 import { checkDeeds } from './validateDeeds.ts';
+import { checkDrinks } from './validateDrinks.ts';
 import { bloomWaters, checkEmber } from './validateEmber.ts';
 import { checkFar } from './validateFar.ts';
 import { checkFurniture } from './validateFurniture.ts';
@@ -95,9 +96,9 @@ import { checkTowns } from './validateTown.ts';
 import { checkTrade } from './validateTrade.ts';
 import { checkTravels } from './validateTravels.ts';
 import { checkExams, checkTrial } from './validateTrials.ts';
-import { checkWays } from './validateWays.ts';
 import { checkWander } from './validateWander.ts';
 import { checkWares } from './validateWares.ts';
+import { checkWays } from './validateWays.ts';
 
 /**
  * Checks the game data and returns every problem found, in plain words, each
@@ -145,6 +146,7 @@ export function validate(content: Content): string[] {
   checkFar(content, problems);
   checkPassers(content, problems);
   checkComforts(content, problems);
+  checkDrinks(content, problems);
   checkBird(content, problems);
   checkPets(content, problems);
   for (const { id, earn } of content.pets.hats) {

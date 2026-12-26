@@ -213,7 +213,14 @@ export function drawCharge(charge: number, perfect?: { from: number; to: number 
     const isIn = charge >= perfect.from && charge <= perfect.to;
     const from = 2 + Math.round(perfect.from * room);
     const to = 2 + Math.round(perfect.to * room);
-    fill(sprite, from, 2, to - from, CHARGE_HEIGHT - 4, isIn ? CREAM : filled > to - 2 ? SHADE : LIFT);
+    fill(
+      sprite,
+      from,
+      2,
+      to - from,
+      CHARGE_HEIGHT - 4,
+      isIn ? CREAM : filled > to - 2 ? SHADE : LIFT,
+    );
     for (const x of [from - 1, to]) fill(sprite, x, 0, 1, CHARGE_HEIGHT, GOLD);
   }
   return sprite;

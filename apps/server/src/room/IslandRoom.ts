@@ -261,6 +261,7 @@ import { Cups } from './Cups.ts';
 import { companyAt, watersNear } from './company.ts';
 import { Deep } from './Deep.ts';
 import { Dreams } from './Dreams.ts';
+import { Drinks } from './Drinks.ts';
 import { Bed, Ember } from './Ember.ts';
 import { Findings } from './Findings.ts';
 import { Finds, hourNow, type Taken } from './Finds.ts';
@@ -763,6 +764,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     addDecor: (seat, id) => seat.hall.addDecor(id),
     shoalsChanged: () => this.showShoals(),
   });
+  private readonly drinks = new Drinks(this.around);
   private readonly rodWorks = new RodWorks(this.around, seconds);
   private readonly tackle = new Tackle(this.around, {
     saveGear: (seat) => this.saveGear(seat),
@@ -1159,6 +1161,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.showSleeper();
       this.clearDocks();
       this.comforts.tick();
+      this.drinks.tick();
       this.cups.tick();
       this.homes.tick();
       this.birds.tick();
@@ -1317,6 +1320,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.onMessage(ROOM.comforts, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
       if (seat) this.comforts.receive(seat, message);
+    });
+    this.onMessage(ROOM.drinks, (client, message: unknown) => {
+      const seat = this.seats.get(client.sessionId);
+      if (seat) this.drinks.receive(seat, message);
     });
     this.onMessage(ROOM.rods, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
@@ -1823,6 +1830,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.stopclock.arrived(seat, saved?.quests);
     this.weighhouse.arrived(seat, saved?.quests);
     this.comforts.arrived(seat, saved?.quests);
+    this.drinks.arrived(seat, saved?.quests);
     this.late.arrived(seat, saved?.quests);
     this.rodWorks.arrived(seat);
     this.tackle.arrived(seat);
@@ -2374,6 +2382,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.stopclock.greet(seat);
     this.weighhouse.greet(seat);
     this.comforts.greet(seat);
+    this.drinks.greet(seat);
     this.late.greet(seat);
     this.hunts.returned(seat);
     this.night.returned(seat, seconds());
@@ -2442,6 +2451,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.stopclock.left(seat);
       this.weighhouse.left(seat);
       this.comforts.left(seat);
+      this.drinks.left(seat);
       this.late.left(seat);
       this.rodWorks.gone(seat);
       this.tackle.gone(seat);
@@ -3327,7 +3337,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private comingTo(id: string, water: Water): Partial<Water> {
     const seat = this.seats.get(id);
     if (!seat || water.hunt || water.lone) return {};
-    const helped = this.acts.hands.water(id, water);
+    const drunk = this.drinks.water(id, water);
+    const helped = { ...drunk, ...this.acts.hands.water(id, { ...water, ...drunk }) };
     const { content } = islandSettings;
     const due = onceDue(content, water.area, seat.book);
     const comes = [

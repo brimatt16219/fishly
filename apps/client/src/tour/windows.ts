@@ -6,6 +6,7 @@ import {
   CHARMS,
   CREW_RULES,
   DREAMS,
+  DRINKS,
   FISH,
   HAGGLE,
   LATE,
@@ -477,6 +478,11 @@ export function makeWindows(player: MadeUp): Opening[] {
       picture: fishPicture,
       facts: () => ({
         ...{ time: 'dusk', weather: 'storm', season: 'autumn', level, at: { x: 0, z: 0 } },
+        drinks: DRINKS.slice(0, isFull ? 3 : 0).map(({ name, words }) => ({
+          name,
+          words,
+          left: 540,
+        })),
         coins: bag.coins,
         rods: bag.rods,
         bait: bag.baits[0],

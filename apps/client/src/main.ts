@@ -256,6 +256,7 @@ import { CityShow } from './choir/CityShow';
 import { CHOIR_WATER, choirPlace } from './choir/look';
 import { WhirlShow } from './choir/WhirlShow';
 import { ComfortDesk } from './comforts/ComfortDesk';
+import { DrinkSide } from './comforts/DrinkSide';
 import { NowPanel } from './comforts/NowPanel';
 import { windTo } from './comforts/now';
 import { TradeMarks } from './comforts/TradeMarks';
@@ -441,8 +442,8 @@ import { ChartPanel } from './ui/ChartPanel';
 import { ChatPanel } from './ui/ChatPanel';
 import { type AlsoLine, cameWith, pictureOf, smallIcon } from './ui/cameWith';
 import { cellMark } from './ui/cellPictures';
-import { fightPicture, fightWords } from './ui/fightMarks';
 import { FishingHud, type ReelPicture } from './ui/FishingHud';
+import { fightPicture, fightWords } from './ui/fightMarks';
 import { forecastElement, forecastLines, type SkyNews } from './ui/forecast';
 import { setFrames } from './ui/frames';
 import { GuideBar } from './ui/GuideBar';
@@ -1353,6 +1354,18 @@ async function start(): Promise<void> {
     }
     return undefined;
   };
+  /** The potions and daft drinks that Nell and the inns pour. */
+  const drinks = new DrinkSide({
+    ask: (request) => link.askDrink(request),
+    say: (words, lasts) => say(words, lasts),
+    play: (effect) => sound.play(effect),
+    level: () => shownLevel ?? 1,
+    coins: () => bagPanel.view?.coins ?? 0,
+    parts: () => bagPanel.view?.pouch ?? {},
+    changed: () => {
+      if (nowPanel.isOpen) nowPanel.refresh();
+    },
+  });
   const nowPanel = new NowPanel({
     ask: () => {
       link.askBook();
@@ -1380,6 +1393,7 @@ async function start(): Promise<void> {
         places: seaHeardOf.places,
         visited: landedOn,
         shoal: shoal && { away: shoal.away, wind: windTo({ x, z }, shoal) },
+        drinks: drinks.on,
         star: comforts.starOn,
         washed: comforts.washedOn,
         run: comforts.run,
@@ -1845,6 +1859,8 @@ async function start(): Promise<void> {
   weatherShow.calm = settings.lessFlashing;
   const hud = new FishingHud();
   hud.steady = settings.lessFlashing;
+  const arrivals = new Arrivals();
+  document.body.classList.toggle('steady', settings.lessFlashing);
   hud.dress.plain = !settings.rodBar;
   const fightHuds = [...(bossShow?.all ?? []).map((one) => one.hud), ...(hunts ? [hunts.hud] : [])];
   for (const one of fightHuds) one.dress = hud.dress;
@@ -2165,6 +2181,7 @@ async function start(): Promise<void> {
       writeStored(SETTINGS_STORE, settingsText(settings));
       sound.setVolumes(settings);
       hud.steady = settings.lessFlashing;
+      document.body.classList.toggle('steady', settings.lessFlashing);
       hud.dress.plain = !settings.rodBar;
       auras.calm = settings.lessFlashing;
       gearAuras.calm = settings.lessFlashing;
@@ -3906,6 +3923,7 @@ async function start(): Promise<void> {
   });
   /** The inns of the large towns, and those who know it all there. */
   const town = new TownSide({
+    drinks: (person) => drinks.extras(person),
     ask: (request) => link.askTown(request),
     noticed,
     carried: () => bagPanel.view?.fish ?? [],
@@ -6048,6 +6066,7 @@ async function start(): Promise<void> {
     crews: (message) => crewSide.hear(message),
     hands: (message) => works.hearHands(message),
     scales: (message) => works.hearScales(message),
+    drinks: (message) => drinks.hear(message),
     comforts: (message) => {
       comforts.hear(message);
       // Quietly: on the card of the fish, and only once it is a row to speak of.
@@ -8531,6 +8550,13 @@ async function start(): Promise<void> {
       strideLeft = STRIDE / 2;
     }
     sound.setListener(player.position.x, player.position.z, right.x, right.z);
+    const arrivedAt = arrivals.update(
+      placeAt(SEA, player.position.x, player.position.z)?.id,
+      seconds,
+    );
+    if (arrivedAt) {
+      sound.play('arrive', { note: SEA.places.findIndex(({ id }) => id === arrivedAt) });
+    }
     // In the hall the rain is on the roof, and no gulls or crickets are heard.
     // Down at the altar nothing of the sky is.
     if (inHall) {

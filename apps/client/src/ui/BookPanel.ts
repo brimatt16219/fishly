@@ -30,6 +30,7 @@ import {
   type HuntRecord,
   masterTitle,
   onceDue,
+  titleShimmers,
   titleWords,
   variantWords,
 } from '@fishly/shared';
@@ -597,7 +598,12 @@ export class BookPanel extends ListPanel {
     const row = document.createElement('div');
     row.className = 'title-row';
     row.append(
-      this.text(titleWords(title, { fish: FISH, titles: TITLES }) ?? '', 'title-words'),
+      this.text(
+        titleWords(title, { fish: FISH, titles: TITLES }) ?? '',
+        titleShimmers(title, { fish: FISH, titles: TITLES })
+          ? 'title-words shimmers'
+          : 'title-words',
+      ),
       this.button(worn ? 'Take off' : 'Wear title', () => this.options.wear(worn ? null : title)),
     );
     return row;

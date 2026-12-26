@@ -369,12 +369,14 @@ export function fightWords(
 ): string | undefined {
   if (!ways || !rules) return undefined;
   if (rules.frost && isOnRime(ways, bar, step)) return 'Frost! The bar is slow on it';
-  if (rules.shoulder && step - ways.shovedAt < rules.shoulder.rests / 2) return 'It shoved you off!';
+  if (rules.shoulder && step - ways.shovedAt < rules.shoulder.rests / 2)
+    return 'It shoved you off!';
   const { id, share, isOwn } = sign;
   if (isOwn) return OWN_WORDS[id]?.[share > 0 ? 1 : 0];
   if (id === 'frosts') return 'It leaves frost where it lingers';
   if (id === 'swells') return share < 0.5 ? 'Small now: dead centre' : 'It swells and shrinks';
-  if (id === 'listens') return share === 1 ? 'It listens. Quiet hands' : 'It moves when it hears you';
+  if (id === 'listens')
+    return share === 1 ? 'It listens. Quiet hands' : 'It moves when it hears you';
   if (id === 'bows') return share > 0 ? 'It bows: twice as fast' : 'It is about to bow';
   return WORDS[id];
 }

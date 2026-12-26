@@ -304,6 +304,7 @@ export {
 export * from './deep.ts';
 export { type DarkShapes, darkShapes } from './draws.ts';
 export * from './dreams.ts';
+export * from './drinks.ts';
 export {
   type BedView,
   type EmberMessage,
@@ -1032,7 +1033,7 @@ export {
 } from './tackle.ts';
 export * from './temple.ts';
 export { DAY_PARTS, hoursIn, timeOfDay } from './time.ts';
-export { masterTitle, titleEarned, titleWords } from './titles.ts';
+export { masterTitle, titleEarned, titleShimmers, titleWords } from './titles.ts';
 export * from './town.ts';
 export {
   mayTradeFish,

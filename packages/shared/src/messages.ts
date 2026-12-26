@@ -273,6 +273,8 @@ export const ROOM = {
   crews: 'crews',
   /** Browser to room: a ComfortRequest. Room to browser: a ComfortMessage (`comforts.ts`). */
   comforts: 'comforts',
+  /** Browser to room: a DrinkRequest. Room to browser: a DrinkMessage (`drinks.ts`). */
+  drinks: 'drinks',
   /** Browser to room: a RoundRequest, about the parcel round. Room to browser: a RoundMessage. */
   round: 'round',
   /** Browser to room: an AltarRequest. Room to browser: an AltarMessage. */
