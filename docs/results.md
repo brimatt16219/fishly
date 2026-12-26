@@ -262,6 +262,10 @@ Taken 2026-12-24 on the development desktop at 1280 by 800, ten seconds at each 
 
 No phone has been measured there.
 
+### The Dangles, with the whole sea below (task 5.68.1)
+
+2026-12-26, on the development desktop, on First Bite at noon, picture 260x563 as on a phone held upright, with nothing else running the game. Two rounds: a frame costs 2.8 and 3.3 ms at low, 3.4 and 4.5 at medium, 4.4 and 6.7 at high, and all hold the screen's 56 a second. At low that is within what the other places cost (1.2 to 4.8 ms, on the table above). The sea from above is a drawn chart, not water. **No real phone was used.**
+
 ## 3. Mid-range laptop
 
 Not measured yet. **Owner:** open the demo on the laptop, press `K`, then use the button to measure WebGL 2 as well. If the laptop is not the computer running `pnpm dev`, run `pnpm dev:phone` on that computer and open its Network address on the laptop, as for a phone.

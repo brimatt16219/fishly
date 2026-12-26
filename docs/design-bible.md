@@ -2324,6 +2324,32 @@ Proposed (task 5.22, first version). Every name is a placeholder.
 
 **The rest of its tale.** In _One in Five_ Rolf, the dishonest twin, says five sentences of which one is true, and which it is can be worked out. In _Frills_ Tabitha wants to sew something that is of no use, for somebody who has no weather. In _The Finger_ it turns out that the crown is not closing: somebody has taken it in by a finger, as one does for a child, and left room to let it out again.
 
+### The Dangles
+
+Proposed (tasks 5.68.1 and 5.68.2, for levels 185 to 260; the rest of its 20 fish, its tale, rods, insides and hunt come with 5.68.3 and 5.68.4). Somebody above the clouds is fishing, and nobody has ever seen who. All that the sea has of the place is a float with a red and white bobber as large as a house, lines that come down out of nowhere, dark shadows of isles with nothing over them, and water that falls though it does not rain.
+
+**The ride.** Inside the bobber hangs a rope: Ring for a Bite. It twitches, twitches again and goes under, and after twelve seconds everybody who is in it stands on a stage among the clouds. Nobody pays, nobody needs a level, and a second pull starts nothing anew. The door is shut while the bobber is under water. Whoever is out on the sea sees it twitch and go.
+
+**Five isles** hang on lines from the clouds, with the whole sea small below them:
+
+| Isle           | What it is                                                                           | Hangs |
+| -------------- | ------------------------------------------------------------------------------------ | ----- |
+| First Bite     | A little town round the mast, with the stage, the pond and the slide back to the sea | Fast  |
+| The Drippings  | Moss and boats, where everything is wet                                              | Rises |
+| Askew          | Houses, doors and lamps that lean                                                    | Rises |
+| The Sunny Side | Sand, a parasol and a pie that nobody has cut                                        | Rises |
+| The Loose End  | A bare rock with a jetty out into a cloud, which one fishes in                       | Fast  |
+
+**An isle that rises.** At its post a weight swings on the line and meets a gold plate once every 2.4 seconds. A tug counts if it comes then, 0.34 seconds early or late, by the room's clock. Four good ones lift the isle by one height (4 m), and two people who tug need half as many swings. A tug out of time takes one away, and nine seconds without any take them all. There are three heights, told by the colour of every rim: violet, yellow, white. The isle says so 3 seconds before it goes up, hangs there for 3 minutes, and says so 10 seconds before it comes down. It never sets out while somebody on it has a fish on the line, and lines that only lie in its pond are brought in.
+
+**A bridge holds only between two rims of one colour.** Otherwise its two halves hang down and a barrier stands across. An isle waits a while for whoever is on its bridge, and whoever stays there is set down on firm ground. Nobody can fall. Nobody is stranded either: from each isle that rises a rope goes down to the Loose End, and from there a stair that always holds leads to First Bite.
+
+**One isle's fall in another's pond.** Water runs from the gutters of an isle in an arc into the pond of the next if that hangs lower, and off into the cloud if it does not. Four in ten bites there are of the Met Waters, whose fish come nowhere else; the rest are shared evenly between the fish of the ponds that meet. Nothing bites in a pond that is on its way.
+
+**Whoever loses the connection** up there finds the isles as they left them if they are back in time, and otherwise begins on the float, with all they had.
+
+**First fish:** Plumpdrop and Eaves Dace (common), Windsock Eel and Parasole (uncommon), Gadabout and Betwixt (rare), and in the cloud the Fogling (common) and the Long Overcast (epic). **People:** Aloysius Tether and Hubert Barb, both on First Bite.
+
 ### The Sunken Choir
 
 Proposed (task 5.25, first version). Every name is a placeholder.

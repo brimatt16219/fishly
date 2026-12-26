@@ -43,6 +43,8 @@ import {
   type CupRequest,
   type DailyMessage,
   type DailyRequest,
+  type DanglesMessage,
+  type DanglesRequest,
   type DaylightMessage,
   type DaylightRequest,
   type Device,
@@ -457,6 +459,8 @@ export interface RoomEvents {
   storm(message: StormMessage): void;
   /** The whirlpools by the Spire of the Sunken Choir, and what its water does with the player. */
   choir(message: ChoirMessage): void;
+  /** How the isles of the Dangles hang, and the ride up to them. */
+  dangles(message: DanglesMessage): void;
   /** The round of the crown of Stormcrown, as the room times it. */
   ring(message: CourseMessage): void;
   /** And that of the bells of the Sunken Choir. */
@@ -667,6 +671,11 @@ export class Connection implements FishingLink {
   /** Says that somebody is at the helm by a whirlpool, and how long they have touched nothing. */
   askChoir(request: ChoirRequest): void {
     if (this.available) this.room?.send(ROOM.choir, request);
+  }
+
+  /** Tugs at a line of the Dangles. */
+  askDangles(request: DanglesRequest): void {
+    if (this.available) this.room?.send(ROOM.dangles, request);
   }
 
   /** Tips a jug of Swelter. */
@@ -1059,6 +1068,7 @@ export class Connection implements FishingLink {
     on(ROOM.frost, (message: FrostMessage) => this.events.frost(message));
     on(ROOM.storm, (message: StormMessage) => this.events.storm(message));
     on(ROOM.choir, (message: ChoirMessage) => this.events.choir(message));
+    on(ROOM.dangles, (message: DanglesMessage) => this.events.dangles(message));
     on(ROOM.ring, (message: CourseMessage) => this.events.ring(message));
     on(ROOM.bells, (message: CourseMessage) => this.events.bells(message));
     on(ROOM.rope, (message: CourseMessage) => this.events.rope(message));

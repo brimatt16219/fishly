@@ -19,7 +19,7 @@ import {
   SHORE,
   WALKWAYS,
 } from '@fishly/content/lanternquay';
-import { placeAt } from '@fishly/shared';
+import { inside, placeAt } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import { footprints } from '../models/footprint';
 import type { ModelLibrary, Placement } from '../models/ModelLibrary';
@@ -116,8 +116,23 @@ const packAround = (roomId: string): { alsoPack?: string } => {
   return { alsoPack: island === 'stormcrown-isles' ? 'place-stormcrown' : `islet-${island}` };
 };
 
+/** What stands on ground that goes up and down is drawn by what moves it (`dangles/DanglesShow.ts`). */
+function withoutLifts(islet: Islet): Islet {
+  const { lifts } = islet;
+  if (!lifts) return islet;
+  const stays = ({ model, x, z }: Placement): boolean =>
+    !lifts.some(({ ground, outline }) => model === ground || inside(outline, x, z));
+  return {
+    ...islet,
+    ground: islet.ground.filter(({ model }) => !lifts.some(({ ground }) => ground === model)),
+    lamps: islet.lamps.filter(stays),
+    things: islet.things.filter(stays),
+  };
+}
+
 /** An islet's ground is one low model, with grass on it only if it has a lawn. */
-export const isletParts = (islet: Islet): PlaceParts => ({
+export const isletParts = (islet: Islet): PlaceParts => partsOf(withoutLifts(islet));
+const partsOf = (islet: Islet): PlaceParts => ({
   id: islet.id,
   // A part may be made of the models of any file: which ones follows from what stands on it.
   ...(islet.part ? { part: islet.part } : { pack: islet.pack }),

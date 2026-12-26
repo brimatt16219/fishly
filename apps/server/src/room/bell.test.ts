@@ -127,9 +127,10 @@ describe('the streets of the past', () => {
     expect(present.fits(street.x, street.z)).toBe(false);
     expect(present.waterAt(street.x, street.z)?.area).toBe('mistmere-fen');
     // Every way is one the map knows, and only the gate, the ledges of the Bellows, Turnturtle, the planks of
-    // Seven Alone, the pools of the Sunken Choir and the streets there are.
+    // Seven Alone, the pools of the Sunken Choir, the bridges of the Dangles and the streets there are.
     const isOther = (id: string) =>
-      ['fen-gate', CONTENT.breath.way, 'turtle-up'].includes(id) || /^(seven|song)-/.test(id);
+      ['fen-gate', CONTENT.breath.way, 'turtle-up'].includes(id) ||
+      /^(seven|song|bridge)-/.test(id);
     expect(BY_BELL).toEqual(SEA_MAP.ways?.map(({ id }) => id).filter((id) => !isOther(id)));
   });
 

@@ -27,6 +27,7 @@ import {
   CRUST,
   CUPS,
   DAILY,
+  DANGLES,
   DAWDLER,
   DAYLIGHT,
   DREAMS,
@@ -272,6 +273,8 @@ import { NowPanel } from './comforts/NowPanel';
 import { windTo } from './comforts/now';
 import { TradeMarks } from './comforts/TradeMarks';
 import { wantsKey, wantsOf, wantsRow } from './comforts/wants';
+import { DanglesSea } from './dangles/DanglesSea';
+import { DanglesShow } from './dangles/DanglesShow';
 import { DawdlerShow } from './dawdler/DawdlerShow';
 import { DaylightShow } from './daylight/DaylightShow';
 import { DAYLIGHT_WATER, daylightPlace } from './daylight/look';
@@ -811,6 +814,7 @@ async function start(): Promise<void> {
         ...(fen?.deck ?? []),
         ...(small?.deck ?? []),
         ...(caves?.turtle.deck ?? []),
+        ...(dangles?.deck ?? []),
       ])
     : undefined;
   // Walls, deep water and the edges of the dock stop the player, by the same
@@ -1700,8 +1704,11 @@ async function start(): Promise<void> {
         dreamt: (room) =>
           room === DREAMS.room
             ? dreams?.look
-            : (inn?.rooms.look(room, !swallow?.isOpen) ?? temple?.look(room)),
+            : (inn?.rooms.look(room, !swallow?.isOpen) ??
+              temple?.look(room) ??
+              dangles?.look(room)),
         ask: (request) => link.askDoor(request),
+        waits: (door) => door === DANGLES.ride.door,
         say: (words) => say(words, HELM_NOTE_SECONDS),
         darken: (lasts) => {
           fade.classList.add('dark');
@@ -1875,6 +1882,27 @@ async function start(): Promise<void> {
       })
     : undefined;
   if (city) isles?.group.add(city.group);
+  /** The isles that hang from the clouds, and what the sea under them has of them. */
+  const dangles = world
+    ? new DanglesShow(DANGLES, models, {
+        say: (words, lasts) => say(words, lasts),
+        play: (effect) => sound.play(effect),
+        playAt: (effect, x, z) => sound.playAt(effect, x, z),
+        ask: (request) => link.askDangles(request),
+        shake: (pixels, lasts) => {
+          if (!settings.lessFlashing) feel.shake(pixels, lasts);
+        },
+        darken: (lasts) => {
+          fade.classList.add('dark');
+          wakesAt = seconds + lasts;
+        },
+        ownId: () => link.id,
+        prepare: (thing) => pipeline.prepare(thing),
+      })
+    : undefined;
+  const danglesSea = world ? new DanglesSea(DANGLES, models, (x, z) => ripple(x, z)) : undefined;
+  if (dangles) isles?.group.add(dangles.group);
+  if (danglesSea) isles?.group.add(danglesSea.group);
   /** The Ink under the Godsdeep, and the line that is let down there. */
   const ink = world
     ? new DeepShow(GODSDEEP, models, sparks, {
@@ -4509,6 +4537,7 @@ async function start(): Promise<void> {
       quests: questLog.done().map(({ id }) => id),
       puzzles: questLog.solved(),
       songs: songWays(CHOIR, sky.hour),
+      level: dangles?.level ?? [],
       festival: festival.id,
     });
     return walk?.with(heldWays(CHOIR, open, songAt(CHOIR, sky.hour), bossShow?.crab.held));
@@ -6501,6 +6530,7 @@ async function start(): Promise<void> {
     pour: (message) => swelter?.jugs.hear(message),
     daylight: (message) => daylight?.hear(message),
     storm: (message) => storm?.hear(message),
+    dangles: (message) => dangles?.hear(message),
     choir: (message) => {
       if (message.type === 'cradles') city?.cradles(message.boats);
       else if (message.type === 'lifted') say(CHOIR.song.words.lifted, 6);
@@ -7419,6 +7449,7 @@ async function start(): Promise<void> {
       pint,
       storm,
       city,
+      dangles,
       whirls,
       temple,
       hold,
@@ -8661,6 +8692,19 @@ async function start(): Promise<void> {
       player: player.position,
       room: inRoom && inRoom.inside.of === CHOIR.place ? inRoom.room.id : undefined,
     });
+    dangles?.update({
+      seconds,
+      dark: sky.dark,
+      player: player.position,
+      room: inRoom && inRoom.inside.of === DANGLES.place ? inRoom.room.id : undefined,
+    });
+    danglesSea?.update(
+      seconds,
+      sky.dark,
+      player.position,
+      dangles?.dip ?? 0,
+      island !== undefined && !inHall && inRoom === undefined,
+    );
     ink?.update({
       seconds,
       delta,
@@ -9053,6 +9097,7 @@ async function start(): Promise<void> {
           frost?.use(player.position.x, player.position.z, facing) ??
           swelter?.use(player.position.x, player.position.z) ??
           daylight?.use(player.position.x, player.position.z) ??
+          dangles?.use(player.position.x, player.position.z) ??
           storm?.use(player.position.x, player.position.z) ??
           jar?.use(player.position.x, player.position.z) ??
           ledges?.use(player.position.x, player.position.z) ??
@@ -9079,6 +9124,7 @@ async function start(): Promise<void> {
       !panelOpen &&
       !loop.busy &&
       !hunts?.isReeling &&
+      !dangles?.isRiding &&
       !(bossShow?.isFighting ?? false);
     const place =
       usable && !crew.aboard && !inHall
@@ -9761,6 +9807,7 @@ async function start(): Promise<void> {
           ...(daylight?.lamps ?? []),
           ...(storm?.lamps ?? []),
           ...(city?.lamps ?? []),
+          ...(dangles?.lamps ?? []),
           ...(bossShow?.crab.lamps ?? []),
           ...(bossShow?.still.lamps ?? []),
           ...(jar?.lamps ?? []),

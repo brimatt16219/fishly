@@ -394,6 +394,22 @@ export const AREAS: readonly Area[] = [
       { id: 'ring-hollows', name: 'The Hollows, Filled' },
     ],
   },
+  // The isles that hang on lines from the clouds, and the sea they drip on.
+  {
+    id: 'the-dangles',
+    name: 'The Dangles',
+    levels: null,
+    baseXp: 42,
+    habitats: [
+      { id: 'dripping-sea', name: 'The Dripping Sea' },
+      { id: 'first-pond', name: "First Bite's Pond" },
+      { id: 'wet-pond', name: 'The Wet Pond' },
+      { id: 'askew-pond', name: 'The Leaning Pond' },
+      { id: 'sunny-pond', name: 'The Sunny Pond' },
+      { id: 'met-waters', name: 'Where Two Waters Meet' },
+      { id: 'loose-cloud', name: 'Straight into the Cloud' },
+    ],
+  },
   // The town of wrecks. It goes with one's rod: the Dregs are for the first one, and the Drop,
   // the bilges and the tavern's window come with tasks 5.67.2 to 5.67.5.
   {

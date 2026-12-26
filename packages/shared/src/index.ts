@@ -290,6 +290,7 @@ export {
 } from './crews.ts';
 export * from './cups.ts';
 export * from './daily.ts';
+export * from './dangles.ts';
 export {
   byTheWater,
   carriedOn,

@@ -318,7 +318,7 @@ const rowOf = ({ model, x, y, z, turn = 0, variant = 0, scale = 1 }: Placement):
  * The proving ground (task 5.2): 400 by 200 m of plain ground in five bands,
  * each a step higher than the one before, in ten parts of 80 by 100 m, with
  * as many things on them as Coral Steps has on its. It lies in the open
- * sea where nothing is built yet (the Dangles, task 5.68, will want a part of it), for whoever starts the game with `FISHLY_PROVING=1`.
+ * sea, in the last spot that is wide enough for it (2026-12-26), for whoever starts the game with `FISHLY_PROVING=1`.
  */
 export function makeProvingGround(): LargePlaceData {
   return {
@@ -326,8 +326,8 @@ export function makeProvingGround(): LargePlaceData {
       id: 'proving-ground',
       name: 'The Proving Ground',
       note: 'Where large places are tried. No player ever sees it.',
-      x: -620,
-      z: -810,
+      x: 970,
+      z: -350,
       radius: 226,
       half: [200, 100],
     },
