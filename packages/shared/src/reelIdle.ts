@@ -1,5 +1,4 @@
-import type { Rod } from '@fishly/content';
-import { CONTENT } from '@fishly/content/secret';
+import type { Content, Rod } from '@fishly/content';
 import { startFight } from './fight.ts';
 import { playWithoutSteering } from './reelBot.ts';
 import { canHook } from './weight.ts';
@@ -9,8 +8,8 @@ const FIGHTS = 120;
 const PARTS = 4;
 
 /** Every fourth rod, beginning at one of the first four. */
-export const idleRods = (part: number): readonly Rod[] =>
-  CONTENT.rods.filter((_, index) => index % PARTS === part);
+export const idleRods = (content: Content, part: number): readonly Rod[] =>
+  content.rods.filter((_, index) => index % PARTS === part);
 
 export interface IdleCatch {
   fish: string;
@@ -21,21 +20,21 @@ export interface IdleCatch {
 }
 
 /** What a player who does not steer lands too often on a rod: nothing, if all is well. Only for tests. */
-export function landedIdle({ stats }: Rod): IdleCatch[] {
+export function landedIdle(content: Content, { stats }: Rod): IdleCatch[] {
   // A steadier rod's wider bar catches an easy fish by luck a little more often. The
   // steadiest, for the heaviest fish, do so with one Common fish in five or so, and with
   // what is worth steering for hardly ever.
   const easy = stats.control > 20 ? 0.25 : stats.control > 10 ? 0.14 : 0.06;
   const tooOften: IdleCatch[] = [];
-  for (const species of CONTENT.fish) {
+  for (const species of content.fish) {
     // What only the bird brings up is never on a line.
-    if (!canHook(species, stats.strength) || species.area === CONTENT.bird.only.area) continue;
+    if (!canHook(species, stats.strength) || species.area === content.bird.only.area) continue;
     const isEasy = species.rarity === 'common' || species.rarity === 'uncommon';
     const most = isEasy ? easy : Math.min(easy, 0.12);
     for (const holding of [false, true]) {
       let count = 0;
       for (let seed = 0; seed < FIGHTS; seed++) {
-        const { setup, path } = startFight(CONTENT, species.id, stats, seed);
+        const { setup, path } = startFight(content, species.id, stats, seed);
         if (playWithoutSteering(setup, path, holding).outcome === 'landed') count++;
       }
       const landed = count / FIGHTS;
