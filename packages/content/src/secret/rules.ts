@@ -1,3 +1,4 @@
+import { SMALL_COATS } from '../smallCoats.ts';
 import type { CatchRules } from '../types.ts';
 
 /** The numbers behind a catch. First-pass targets. Server only. */
@@ -48,6 +49,10 @@ export const CATCH_RULES: CatchRules = {
       thundermarked: { chance: 0.003, area: 'stormcrown-isles' },
       choirglass: { chance: 0.003, area: 'sunken-choir' },
       nightlit: { chance: 0.003, area: 'godsdeep' },
+      // What is landed at a small place wears its coat now and then, whatever page the fish is on.
+      ...Object.fromEntries(
+        Object.entries(SMALL_COATS).map(([place, { id }]) => [id, { chance: 0.0025, place }]),
+      ),
       petalfall: { chance: 0.004, season: ['spring'] },
       highsummer: { chance: 0.004, season: ['summer'] },
       harvestgilt: { chance: 0.004, season: ['autumn'] },

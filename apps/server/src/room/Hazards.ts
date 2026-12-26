@@ -127,6 +127,11 @@ export class Hazards {
     return [...rules.wakes].sort((a, b) => away(a) - away(b))[0];
   }
 
+  /** Something warm in their hands: their seconds begin again. */
+  warm(seat: Seat): void {
+    this.out.delete(seat.id);
+  }
+
   left(id: string): void {
     this.out.delete(id);
     this.told.delete(id);

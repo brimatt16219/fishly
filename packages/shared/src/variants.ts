@@ -3,12 +3,14 @@ import {
   type FishSpecies,
   isWonder,
   type RarityId,
+  type SeaRules,
   type Season,
   type TimeOfDay,
   type VariantRules,
   type Weather,
 } from '@fishly/content';
 import type { Content } from '@fishly/content/secret';
+import { toPlace } from './chart.ts';
 import { stream } from './random.ts';
 import { weatherKind } from './weather.ts';
 
@@ -52,6 +54,8 @@ export interface VariantConditions {
   fishId?: string;
   /** Where the fish lives, for coats that belong to one area. */
   area?: AreaId;
+  /** The place in the sea whose water it came out of, for coats that belong to one. */
+  place?: string;
   time: TimeOfDay;
   weather: Weather;
   season: Season;
@@ -109,7 +113,7 @@ function rollFamous(
 /** What changes how likely the ordinary coats are. */
 export type CoatConditions = Pick<
   VariantConditions,
-  'area' | 'time' | 'weather' | 'season' | 'clean' | 'coatBoost'
+  'area' | 'place' | 'time' | 'weather' | 'season' | 'clean' | 'coatBoost'
 >;
 
 /** The chance of each ordinary coat that can come now. Those a bait or rod gives are not among them. */
@@ -124,6 +128,7 @@ export function coatChances(
     const coat = odds.coats[id];
     if (!coat) return [];
     if (coat.area && coat.area !== at.area) return [];
+    if (coat.place && coat.place !== at.place) return [];
     if (coat.time && !coat.time.includes(at.time)) return [];
     if (coat.weather && !coat.weather.includes(at.weather)) return [];
     if (coat.season && !coat.season.includes(at.season)) return [];
@@ -183,4 +188,28 @@ export function fishName(
 export function isNews(fish: FishVariant, variants: VariantRules, rarity?: RarityId): boolean {
   if (fish.shiny || fish.blessed || (rarity && isWonder(rarity))) return true;
   return variants.coats.some((coat) => coat.id === fish.coat && coat.announce === true);
+}
+
+/** Under this market's rafts, which swim about, is the one small place whose spot is no fixed one. */
+const RAFTS = { habitat: 'raft-shade', place: 'raftmarket' } as const;
+
+/** How far off its shore a place's water still is its own, in metres: a throw. */
+const OFF_ITS_SHORE = 14;
+
+/** The place whose coat may come out of a spot's water: a small place, or the market under way. */
+export function coatPlace(
+  sea: SeaRules,
+  habitat: string,
+  x: number,
+  z: number,
+): { place?: string } {
+  if (habitat === RAFTS.habitat) return { place: RAFTS.place };
+  let nearest: { place: string; far: number } | undefined;
+  for (const one of sea.places) {
+    const far = toPlace(one, x, z);
+    if (far <= OFF_ITS_SHORE && far < (nearest?.far ?? Number.POSITIVE_INFINITY)) {
+      nearest = { place: one.id, far };
+    }
+  }
+  return nearest ? { place: nearest.place } : {};
 }

@@ -72,6 +72,53 @@ describe('where furniture stands', () => {
     expect(why('round-rug', { x: 3, z: 1, turn: 0 }, [], [{ x: 3, z: 1 }])).toBeUndefined();
   });
 
+  it('hangs on the nearest wall, facing away from it, over what stands and not over a doorway', () => {
+    const room = ROOMS[0];
+    if (!room) throw new Error('no room');
+    const [x0, z0, x1, z1] = room.floor;
+    for (const board of AQUARIUM.pieces.kinds.filter(({ wall }) => wall)) {
+      for (const [to, wall] of [
+        [
+          { x: 3.25, z: z0 + 1 },
+          { z: z0 + 0.25, turn: 0 },
+        ],
+        [
+          { x: x0 + 1, z: 3.5 },
+          { x: x0 + 0.25, turn: 2 },
+        ],
+        [
+          { x: -4, z: z1 - 1 },
+          { z: z1 - 0.25, turn: 4 },
+        ],
+        [
+          { x: x1 - 1, z: 3.5 },
+          { x: x1 - 0.25, turn: 6 },
+        ],
+      ] as const) {
+        const at = snapPiece(AQUARIUM, room, board, { ...to, turn: 1 });
+        expect(at, board.id).toMatchObject(wall);
+        expect(why(board.id, at), `${board.id} ${at.turn}`).toBeUndefined();
+        expect(why(board.id, { ...at, turn: (at.turn + 2) % 8 }), board.id).toBeDefined();
+      }
+    }
+    const at = { x: 4.5, z: z0 + 0.25, turn: 0 };
+    // Over a tank, or over a shelf, or over whoever stands there, but not over another board.
+    expect(why('trophy-board', at, [], [{ x: at.x, z: at.z }])).toBeUndefined();
+    const board = piece('trophy-board', at.x, at.z);
+    expect(why('trophy-plaque', at, [board])).toBe('taken');
+    // Not in the middle of the room, nor over the ways in and out.
+    expect(why('trophy-board', { x: 3, z: 1, turn: 0 })).toBe('outside');
+    expect(why('trophy-board', { x: 0, z: z0 + 0.25, turn: 0 })).toBe('way');
+    expect(why('trophy-board', { x: x0 + 0.25, z: 0, turn: 2 })).toBe('way');
+    expect(why('trophy-board', { x: AQUARIUM.entrance.x, z: z1 - 0.25, turn: 4 })).toBe('way');
+    // It takes no floor.
+    const tanks = AQUARIUM.tanks.map(({ id }) => id);
+    const hung = piece('trophy-shield', 7.75, 3.5, 6);
+    const near = { x: HALL_AT.x + 7.25, z: HALL_AT.z + 3.5 };
+    expect(hallWalkMap(AQUARIUM, tanks, []).fits(near.x, near.z)).toBe(true);
+    expect(hallWalkMap(AQUARIUM, tanks, [hung]).fits(near.x, near.z)).toBe(true);
+  });
+
   it('never stands on anybody, or shuts them in', () => {
     expect(why('keg-stool', { x: 3, z: 1, turn: 0 }, [], [{ x: 3.4, z: 1 }])).toBe('stood');
     // Three shelves round a corner of the Harbour Wing, and the fourth that would close it.

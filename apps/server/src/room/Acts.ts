@@ -15,6 +15,7 @@ import {
 import { Often } from '../social/Often.ts';
 import type { Around } from './around.ts';
 import { sameIndoors } from './Halls.ts';
+import { Hands } from './Hands.ts';
 import type { Seat } from './IslandRoom.ts';
 
 /** Metres somebody may be moved, as by a report that turns them round, and still be sitting. */
@@ -22,6 +23,8 @@ export const STIRS = 0.05;
 
 /** Emotes, sitting down, and holding up a fish from the bag. The room passes on what it allows. */
 export class Acts {
+  /** What the fish does that somebody holds up. */
+  readonly hands: Hands;
   private readonly room: Around;
   private readonly seats: readonly SeatSpot[];
   private readonly inHalls: readonly SeatSpot[];
@@ -36,7 +39,9 @@ export class Acts {
     room: Around,
     did: (seat: Seat, emote: string) => void = () => undefined,
     has: (seat: Seat, earn: Earn) => boolean = () => false,
+    warm: (seat: Seat) => void = () => undefined,
   ) {
+    this.hands = new Hands(room, warm);
     this.room = room;
     this.did = did;
     this.has = has;
@@ -53,6 +58,7 @@ export class Acts {
     if (!request || !player) return;
     if (request.type === 'stop') player.pose = '';
     else if (request.type === 'show') this.show(seat, request.itemId);
+    else if (request.type === 'nudge') this.hands.nudge(seat);
     else if (request.id === 'sit') this.sit(seat);
     else this.emote(seat, request.id);
   }
@@ -114,13 +120,15 @@ export class Acts {
     const player = this.room.player(seat.id);
     // Nobody holds up a fish with the hands that clap. Whoever sits may go on sitting.
     if (player && !player.pose.startsWith('sit')) player.pose = '';
+    const { seconds } = this.room.content.social.friends.show;
+    this.hands.holds(seat.id, fish.fishId, seconds);
     const shown: Shown = {
       playerId: seat.id,
       fishId: fish.fishId,
       grams: fish.grams,
       size: fish.size,
       ...variantOf(fish),
-      seconds: this.room.content.social.friends.show.seconds,
+      seconds,
     };
     for (const other of this.room.seats()) {
       // Their own page holds it up when it hears so, too: then all see the same.

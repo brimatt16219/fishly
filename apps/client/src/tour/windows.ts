@@ -28,6 +28,7 @@ import {
 } from '@fishly/content';
 import { type Mood, type PetView, WalkMap } from '@fishly/shared';
 import { BedPanel } from '../cinderbloom/BedPanel';
+import { NowPanel, thisWeek } from '../comforts/NowPanel';
 import { NotePanel } from '../desk/NotePanel';
 import { WordPanel } from '../desk/WordPanel';
 import { SMALL } from '../fish/FishPortraits';
@@ -219,6 +220,7 @@ export function makeWindows(player: MadeUp): Opening[] {
     new BagPanel({
       request: nothing,
       show: nothing,
+      bucket: { of: (_, carried) => carried.slice(0, level % 2 ? 3 : 2), throwIn: nothing },
       equip: nothing,
       // The one that eats, for it has the most to say of itself and two buttons.
       rodInUse: () => bag.rods.find((id) => id === 'reefheart-rod') ?? bag.rods[0],
@@ -265,6 +267,7 @@ export function makeWindows(player: MadeUp): Opening[] {
       wear: nothing,
       portrait: () => oval(128, 80),
       records: nothing,
+      biting: nothing,
       fullest: nothing,
       bosses: () => player.bosses,
       partsHeld: () => 12,
@@ -275,6 +278,7 @@ export function makeWindows(player: MadeUp): Opening[] {
   const post = makePost(isFull, { level, coins: bag.coins, name: LONG_NAME, picture: fishPicture });
   const questPanel = add(
     new QuestPanel({
+      whatNow: nothing,
       jobs: (dropping) => post.rows(dropping),
       dropJob: nothing,
       log,
@@ -466,6 +470,34 @@ export function makeWindows(player: MadeUp): Opening[] {
       taken: false,
     });
   };
+
+  const now = add(
+    new NowPanel({
+      ask: nothing,
+      picture: fishPicture,
+      facts: () => ({
+        ...{ time: 'dusk', weather: 'storm', season: 'autumn', level, at: { x: 0, z: 0 } },
+        coins: bag.coins,
+        rods: bag.rods,
+        bait: bag.baits[0],
+        goal: isFull ? 'Bring somebody with a rather long name 6 Dock Sprats 2/6' : undefined,
+        opens: isFull ? RODS.slice(0, 4).map(({ name }) => `${name} at the shop`) : [],
+        records: book,
+        area: isFull ? 'mistmere-fen' : 'lanternquay',
+        places: SEA.places,
+        visited: player.landed,
+        shoal: isFull ? { away: 84, wind: 'south-west' } : undefined,
+        star: isFull ? SEA.places[4]?.name : undefined,
+        washed: SEA.places.slice(0, isFull ? 3 : 1).map(({ name }) => name),
+        run: { run: isFull ? 128 : 0, best: isFull ? 1_204 : 0 },
+        everySea: {
+          ...{ week: thisWeek(), count: 12_345, needs: 67_890, helpers: 1_234, left: 400_000 },
+          helped: isFull,
+          ...(isFull && { good: 60_000 }),
+        },
+      }),
+    }),
+  );
 
   const boards = add(new BoardPanel(nothing));
   const board = (asked: Parameters<BoardPanel['open']>[0]) => (): void => {
@@ -751,6 +783,8 @@ export function makeWindows(player: MadeUp): Opening[] {
       open: () => bagPanel.open('bag', undefined, { tab: 'rods', id: 'any-old-rod' }),
       presses: ['Borrow'],
     },
+    { name: 'now', open: () => now.open() },
+    { name: 'board-day', open: board({ type: 'day' }) },
     { name: 'almanac', open: () => almanac.open() },
     { name: 'merchant', open: () => bagPanel.open('merchant') },
     ...SHOPS.rodShops.map((shop, i) => ({

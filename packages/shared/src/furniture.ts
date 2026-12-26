@@ -22,6 +22,8 @@ export interface PieceView {
   kind: string;
   /** Its place in the list of paints. */
   paint: number;
+  /** The fish on it, for one that holds one: its owner's heaviest of the species when it was hung up. */
+  fish?: { id: string; grams: number };
   at?: PieceSpot;
 }
 
@@ -173,13 +175,31 @@ export const pieceRoom = (
 ): HallRoom | undefined =>
   rules.rooms.find(({ floor: [x0, z0, x1, z1] }) => x > x0 && x < x1 && z > z0 && z < z1);
 
-/** The nearest spot of the net, held within a room. */
+/** What shares no floor with each other: rugs, whatever stands, and what hangs on the walls. */
+const layerOf = ({ flat, wall }: FurnitureKind): number => (wall ? 2 : flat ? 1 : 0);
+
+/** Against each wall of a room, a spot as near as can be to another: the wall behind it first. */
+function onWalls({ floor: [x0, z0, x1, z1] }: HallRoom, { size }: FurnitureKind, at: PieceSpot) {
+  const off = size[1] / 2;
+  return [
+    { ...at, z: z0 + off, turn: 0 },
+    { ...at, x: x0 + off, turn: 2 },
+    { ...at, z: z1 - off, turn: 4 },
+    { ...at, x: x1 - off, turn: 6 },
+  ];
+}
+
+/** The nearest spot of the net, held within a room. What hangs goes to the nearest wall, and faces away from it. */
 export function snapPiece(
   rules: AquariumRules,
   room: HallRoom,
   kind: FurnitureKind,
-  at: PieceSpot,
+  to: PieceSpot,
 ): PieceSpot {
+  const away = (one: PieceSpot): number => Math.abs(one.x - to.x) + Math.abs(one.z - to.z);
+  const at = kind.wall
+    ? onWalls(room, kind, to).reduce((best, one) => (away(one) < away(best) ? one : best))
+    : to;
   const { step } = rules.pieces;
   const [x0, z0, x1, z1] = room.floor;
   const [halfX, halfZ] = reachOf(footOf(kind, { ...at, x: 0, z: 0 }));
@@ -237,15 +257,42 @@ export function whyNotThere(
   });
   if (here.length >= rules.pieces.perRoom) return 'many';
   // What lies flat shares the floor with everything but what else lies flat.
-  if (here.some((one) => !one.kind.flat === !kind.flat && overlap(one.foot, foot))) return 'taken';
+  const isSame = (one: FurnitureKind): boolean => layerOf(one) === layerOf(kind);
+  if (here.some((one) => isSame(one.kind) && overlap(one.foot, foot))) return 'taken';
+  if (kind.wall) return whyNotHung(rules, room, kind, at, foot);
   const fixed = fixedIn(rules, room);
   if (kind.flat) return undefined;
   if (waysIn(rules, room).some((way) => overlap(footOfRect(way), foot))) return 'way';
   if (fixed.some((one) => overlap(one, foot))) return 'taken';
   const inRoom = people.filter(({ x, z }) => x > x0 && x < x1 && z > z0 && z < z1);
   if (inRoom.some(({ x, z }) => within(foot, x, z, BODY))) return 'stood';
-  const stands = here.filter((one) => !one.kind.flat).map((one) => one.foot);
+  const stands = here.filter((one) => layerOf(one.kind) === 0).map((one) => one.foot);
   return leavesWays(rules, room, [...fixed, ...stands, foot], inRoom) ? undefined : 'shuts';
+}
+
+/** The way out is a pair of doors about the mat's middle, so wide to each side. */
+const WAY_OUT = 1.5;
+/** What hangs keeps this far from the frame of a doorway. */
+const FRAME = 0.4;
+
+/** Why something cannot hang where it would: its back has to be to a wall, and not to a door. */
+function whyNotHung(
+  rules: AquariumRules,
+  room: HallRoom,
+  kind: FurnitureKind,
+  at: PieceSpot,
+  foot: Foot,
+): SpotProblem | undefined {
+  const isOn = onWalls(room, kind, at).some(
+    ({ x, z, turn }) => x === at.x && z === at.z && turn === at.turn,
+  );
+  if (!isOn) return 'outside';
+  const [, , , z1] = room.floor;
+  const { x } = rules.entrance;
+  const out: FloorRect[] =
+    room.id === rules.rooms[0]?.id ? [[x - WAY_OUT, z1 - 1, x + WAY_OUT, z1 + 1]] : [];
+  const doors = [...doorways(rules, room).map((door) => grown(door, FRAME)), ...out];
+  return doors.some((door) => overlap(footOfRect(door), foot)) ? 'way' : undefined;
 }
 
 /** Whether everything in a room can still be walked to from its door, and everybody can walk out. */

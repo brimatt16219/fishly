@@ -50,6 +50,7 @@ describe('what makes a fish special', () => {
         (!entry?.time || entry.time.includes(AT.time)) &&
         (!entry?.weather || entry.weather.includes(AT.weather)) &&
         (!entry?.season || entry.season.includes(AT.season)) &&
+        !entry?.place &&
         (!entry?.area || entry.area === AT.area);
       const expected = comes ? (entry?.chance ?? 0) : 0;
       expect(Math.abs((byDay.get(coat.id) ?? 0) - expected), coat.id).toBeLessThan(0.0012);
@@ -68,6 +69,13 @@ describe('what makes a fish special', () => {
     expect(byDay.has('reefgrown')).toBe(false);
     const here = tally({ ...AT, area: 'coral-steps' }).get('reefgrown') ?? 0;
     expect(here).toBeCloseTo(odds.coats.reefgrown?.chance ?? 0, 2.5);
+  });
+
+  it('keeps a coat of a small place to its water', () => {
+    expect(byDay.has('brollied')).toBe(false);
+    const { place, chance = 0 } = odds.coats.brollied ?? {};
+    const here = tally({ ...AT, place }).get('brollied') ?? 0;
+    expect(here).toBeCloseTo(chance, 2.5);
   });
 
   it('can come from the rod anywhere, but never in place of another coat', () => {

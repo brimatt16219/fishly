@@ -1,4 +1,4 @@
-import { AQUARIUM, LOOKS } from '@fishly/content';
+import { AQUARIUM, FISH, LOOKS } from '@fishly/content';
 import {
   type HallMessage,
   type HallProblem,
@@ -165,6 +165,52 @@ describe('furniture', () => {
     expect(await problem(host, { type: 'stowPiece', id })).toBeUndefined();
     expect(pose(host)).toBe('');
     await until(() => viewOf(guest).pieces.length === 0, 'the guest to see it go');
+  });
+
+  it('shows a cast of a fish out of the book on the wall, and gives a prize to nobody yet', async () => {
+    const page = await home('hanger-of-halls');
+    const id = await buy(page, 'trophy-board');
+    const chair = await buy(page, 'wing-chair');
+    const at = { x: 4.5, z: -5.75, turn: 0 };
+    expect(await set(page, id, at)).toBeUndefined();
+    expect(await problem(page, { type: 'mount', id, fishId: 'last-years-snow' })).toBe('unknown');
+    page.land();
+    const caught = page.seat.bag.view().fish[0];
+    if (!caught) throw new Error('No fish');
+    await until(() => page.seat.book.has(caught.fishId), 'the book');
+    const fish = {
+      id: caught.fishId,
+      grams: page.seat.book.get(caught.fishId)?.heaviestGrams ?? 0,
+    };
+    expect(await problem(page, { type: 'mount', id, fishId: fish.id })).toBeUndefined();
+    expect(await problem(page, { type: 'mount', id: chair, fishId: fish.id })).toBe('unknown');
+    expect(viewOf(page).pieces[0]).toMatchObject({ id, at, fish });
+    // The fish itself stays in the bag, and painting the board leaves the cast on it.
+    expect(page.seat.bag.view().fish).toHaveLength(1);
+    expect(await set(page, id, at, 3)).toBeUndefined();
+    expect(await problem(page, { type: 'buyPiece', kind: 'last-page' })).toBe('unearned');
+    await page.seat.saving;
+    await page.leave();
+
+    const again = await pages.join('hanger-of-halls');
+    again.stand(AQUARIUM.doors.x, AQUARIUM.doors.z);
+    await again.ask(ROOM.hall, { type: 'enter' }, 'hall');
+    expect(viewOf(again).pieces[0]).toMatchObject({ id, paint: 3, fish });
+    expect(await problem(again, { type: 'mount', id, fishId: null })).toBeUndefined();
+    expect(viewOf(again).pieces[0]?.fish).toBeUndefined();
+  });
+
+  it('gives the last page to whoever has caught every fish, for nothing', async () => {
+    const page = await home('reader-of-it-all');
+    page.land();
+    await until(() => page.seat.book.size > 0, 'the book');
+    const [record] = page.seat.book.values();
+    if (!record) throw new Error('No record');
+    for (const { id } of FISH) page.seat.book.set(id, { ...record, fishId: id });
+    const { coins } = page.seat.bag.view();
+    expect(await problem(page, { type: 'buyPiece', kind: 'last-page' })).toBeUndefined();
+    expect(page.seat.bag.view().coins).toBe(coins);
+    expect(viewOf(page).stored?.map(({ kind }) => kind)).toContain('last-page');
   });
 
   it('is had only so often', async () => {

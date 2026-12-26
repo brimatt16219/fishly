@@ -46,6 +46,7 @@ export const HALL_PROBLEMS: Record<HallProblem, string> = {
   shuts: 'That would shut the way to something, or somebody in.',
   many: 'There is enough in this room already.',
   sat: 'Somebody is sitting on it.',
+  unearned: 'That is a prize, and not yours yet.',
 };
 
 export const metres = (length: number): string =>

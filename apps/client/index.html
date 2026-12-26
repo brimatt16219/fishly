@@ -249,6 +249,23 @@
         border: var(--px) solid transparent;
         border-image: var(--frame-chip) var(--cut-chip) / calc(var(--px) * 2) stretch;
       }
+      /* What somebody waits for: fish side by side, each with its tick or its count. */
+      #names .wants {
+        display: flex;
+        justify-content: center;
+        gap: 4px;
+        margin: 0 auto 2px;
+      }
+      #names .wants > div {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        padding: 2px 4px;
+        background-color: #4a6f8c;
+      }
+      #names .wants canvas {
+        image-rendering: pixelated;
+      }
       #names .name-tag > .bubble[hidden] {
         display: none;
       }

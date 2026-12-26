@@ -164,6 +164,7 @@ describe('a curved body', () => {
       'the-hundredth',
       'the-masterstroke',
       'the-sky-he-meant',
+      'the-way-back-up',
       'thistledown-jelly',
       'threadbare',
       'toothbrush-goby',
@@ -242,6 +243,7 @@ describe('variants', () => {
       mark: wrasse.pattern.color,
       paint: expect.any(Function),
       patches: [],
+      wears: [],
       seeThrough: 0,
     });
     expect(sparkColors({})).toBeUndefined();

@@ -15,6 +15,7 @@ import type { BirdOdds, BirdRules } from './birdTypes.ts';
 import type { Boss, BossSecret } from './bossTypes.ts';
 import type { CaveRules } from './caveTypes.ts';
 import type { ChoirRules, Song } from './choirTypes.ts';
+import type { ComfortRules } from './comfortTypes.ts';
 import type { CrewId, CrewRules, HaggleRules, ParrotRules } from './crewTypes.ts';
 import type { CupRules } from './cupTypes.ts';
 import type { DreamRules } from './dreamTypes.ts';
@@ -37,7 +38,9 @@ import type {
   WeekRules,
 } from './gearTypes.ts';
 import type { DeepRules, LedgeRules } from './godsdeepTypes.ts';
+import type { GuestRules } from './guests.ts';
 import type { GuildRules } from './guildTypes.ts';
+import type { HandRules } from './handActs.ts';
 import type { HazardRules } from './hazardTypes.ts';
 import type { HomeRules } from './homeTypes.ts';
 import type { HuntRules, HuntSecret } from './huntTypes.ts';
@@ -47,12 +50,14 @@ import type { LampRules } from './lampTypes.ts';
 import type { LateRules } from './lateTypes.ts';
 import type { Dye } from './maps/dyes.ts';
 import type { MarketRules } from './marketTypes.ts';
+import type { OnceRules } from './onceFish.ts';
 import type { FruitId } from './orchard.ts';
 import type { HunterRules, OutlineId, PasserOdds, PasserRules } from './passerTypes.ts';
 import type { CaseRules, PersuadeRound, Persuasion } from './persuadeTypes.ts';
 import type { PetRules } from './petTypes.ts';
 import type { JobRules, PostRules, RoundRules, Town } from './postTypes.ts';
 import type { PourRules } from './pourTypes.ts';
+import type { RideTask, Standing } from './rideTypes.ts';
 import type { RingRules, SailCourse } from './ring.ts';
 import type { CrustRules } from './slagwaterTypes.ts';
 import type { SocialRules } from './socialTypes.ts';
@@ -65,9 +70,11 @@ import type { RaftmarketRules, StopclockRules, WeighhouseRules } from './tradeTy
 import type { TravelRules } from './travellers.ts';
 import type { TrialTask } from './trialTypes.ts';
 import type { ArchesRules, DawdlerRules } from './wanderTypes.ts';
+import type { WornShape, WornThing } from './wornTypes.ts';
 
 export type * from './billTypes.ts';
 export type * from './birdTypes.ts';
+export type * from './comfortTypes.ts';
 export type * from './crewTypes.ts';
 export type * from './cupTypes.ts';
 export type * from './dreamTypes.ts';
@@ -78,6 +85,7 @@ export type * from './lampTypes.ts';
 export type * from './persuadeTypes.ts';
 export type * from './petTypes.ts';
 export type * from './postTypes.ts';
+export type * from './rideTypes.ts';
 export type * from './swelterTypes.ts';
 export type * from './templeTypes.ts';
 export type * from './tradeTypes.ts';
@@ -582,6 +590,8 @@ export type DaftId = (typeof DAFT_IDS)[number];
 export type Earn =
   /** Every species of an area caught, or this share of them. */
   | { by: 'page'; area: AreaId; share?: number }
+  /** Every fish of every page that can be finished: the whole book. */
+  | { by: 'book' }
   /** So many species at a mastery tier. */
   | { by: 'mastery'; tier: number; species: number }
   /** A species of this rarity, or a rarer one, caught. */
@@ -631,6 +641,8 @@ export type Earn =
   | { by: 'fish'; name: string; fish: readonly string[] }
   /** Hidden places found, all of these. */
   | { by: 'places'; ids: readonly string[] }
+  /** So many pieces broken off stars that came down (`comforts.ts`). */
+  | { by: 'stars'; pieces: number }
   /** A fish landed beside one cup on so many of the waters of its way (`cups.ts`). */
   | { by: 'cup'; waters: number }
   /** People of the past seen home in Mistmere Fen, to so many different houses (`homes.ts`). */
@@ -806,6 +818,8 @@ export interface CoatOdds {
   chance: number;
   /** The one area whose fish it comes on. */
   area?: AreaId;
+  /** The one place in the sea whose water it comes in, whatever fish that is. */
+  place?: string;
   time?: readonly TimeOfDay[];
   weather?: readonly Weather[];
   season?: readonly Season[];
@@ -1224,6 +1238,9 @@ export interface VariantLook {
   seeThrough?: number;
   /** The colour its eyes are lit in, if they are. */
   eye?: number;
+  /** Things that it puts on the fish, and what it does to the fish's own shape (`wornTypes.ts`). */
+  wears?: readonly WornThing[];
+  shape?: WornShape;
   /** Colours of its sparks, from first to last. */
   sparks: readonly [number, number, number];
   /** What surrounds it, drawn first to last. How far it reaches comes from the price. */
@@ -1309,6 +1326,12 @@ export interface Content {
   /** The chance of a traveller where it is that day, out of all casts, by its rarity. */
   strayOdds: Readonly<Partial<Record<RarityId, number>>>;
   travellerOdds: Readonly<Partial<Record<RarityId, number>>>;
+  /** Fish of one water that spend a week in another, what fish do in the hand, and those that come once. */
+  guests: GuestRules;
+  hands: HandRules;
+  once: OnceRules;
+  /** The chance of one that comes once with each cast in its area. */
+  onceChance: number;
   hold: HoldRules;
   crust: CrustRules;
   /** The jugs of Swelter, and the Basin they are poured into. */
@@ -1359,6 +1382,7 @@ export interface Content {
   /** Every inside: its rooms and the doors between them. */
   insides: readonly Inside[];
   cups: CupRules;
+  comforts: ComfortRules;
   /** The caves under the old islands, and the pieces of a boat in them. */
   caves: CaveRules;
   homes: HomeRules;
@@ -2079,6 +2103,13 @@ export interface Townsperson extends Place {
    */
   later?: { quest: string; x: number; y: number; z: number; turn: number };
   /**
+   * A quest takes them along or puts them elsewhere for as long as a step of it lasts
+   * (`rideTypes.ts`). Such a one stands in nobody's way.
+   */
+  travels?: true;
+  /** The same, but they live nowhere: they are about only while a step says where. */
+  called?: true;
+  /**
    * They are there at these hours or in this weather and at no other time, and
    * in nobody's way. With `alone`, only for a player with nobody else within so
    * many metres: that part is the page's, as each page draws its own.
@@ -2284,6 +2315,8 @@ export type QuestTask =
     }
   /** Bring in a fish of paper under one rule, as often as one likes (`trialTypes.ts`). */
   | TrialTask
+  /** Take somebody along by boat (`rideTypes.ts`). */
+  | RideTask
   | { by: 'solve'; puzzle: string }
   /** Cast something somewhere: a letter, into the net beside another rock. The spot is in water. */
   | { by: 'post'; x: number; z: number; reach: number }
@@ -2361,6 +2394,8 @@ export interface QuestStep {
   waiting?: string;
   /** Set for a step whose place is for the player to work out: no marker leads there. */
   hidden?: true;
+  /** Who is somewhere else than at home while the step lasts (`rideTypes.ts`). */
+  stands?: readonly Standing[];
 }
 
 /** What a quest pays at its end, besides the things whose `earn` names it. */
@@ -2397,7 +2432,13 @@ export interface Quest {
   /** The townsperson who asks, by id. */
   giver: string;
   /** What must come first: a level, quests finished, places landed on. */
-  needs?: { level?: number; quests?: readonly string[]; visited?: string };
+  needs?: {
+    level?: number;
+    quests?: readonly string[];
+    visited?: string;
+    /** A quest that must not have been begun: after it, this one would make no sense. */
+    before?: string;
+  };
   /** What the giver says, after their own lines, to a player who has not yet what it needs. */
   soon?: string;
   /**

@@ -144,6 +144,7 @@ export const QUAY_TOWNSFOLK: readonly Townsperson[] = [
   },
   {
     id: 'cuthbert',
+    travels: true,
     name: 'Cuthbert Pell',
     role: 'Harbourmaster',
     area: 'lanternquay',

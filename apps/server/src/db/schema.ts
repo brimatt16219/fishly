@@ -234,6 +234,9 @@ export const furniture = pgTable(
     x: doublePrecision('x'),
     z: doublePrecision('z'),
     turn: integer('turn'),
+    /** The species of the fish mounted on it, and how heavy the owner's heaviest was then. */
+    fish: text('fish'),
+    grams: integer('grams'),
     createdAt: created(),
   },
   (table) => [
@@ -1367,6 +1370,41 @@ export const ownerLog = pgTable(
     about: jsonb('about').notNull().default({}),
   },
   (table) => [index('owner_log_player').on(table.playerId)],
+);
+
+/**
+ * The goal that all seas share, a week each (task 5.60). Counts over everybody
+ * together, with nobody in them.
+ */
+export const seaGoals = pgTable('sea_goals', {
+  /** The week by its number (`weekAt` in packages/shared). */
+  week: integer('week').primaryKey(),
+  count: integer('count').notNull().default(0),
+  /** How many players have helped. */
+  helpers: integer('helpers').notNull().default(0),
+  needs: integer('needs').notNull(),
+  reachedAt: when('reached_at'),
+});
+
+/** The heaviest fish a player landed on a day, for the board by the fish stall. Gone after two days. */
+export const dayCatches = pgTable(
+  'day_catches',
+  {
+    /** Such as '2026-12-25', the same day everywhere. */
+    day: text('day').notNull(),
+    playerId: uuid('player_id')
+      .notNull()
+      .references(() => players.id, { onDelete: 'cascade' }),
+    fishId: text('fish_id').notNull(),
+    grams: integer('grams').notNull(),
+    at: when('at').notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.day, table.playerId] }),
+    index('day_catches_heaviest').on(table.day, table.grams.desc()),
+    index('day_catches_player').on(table.playerId),
+    check('day_catches_grams', sql`${table.grams} > 0`),
+  ],
 );
 
 /**

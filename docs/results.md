@@ -509,6 +509,8 @@ Two things the slow runs showed, neither from the game's own code:
 - A join can fail when a request goes out on a connection the server has already closed, before word of that arrives. The page already joins again after a failure, and so do the bots now; one in about 36 joins needed it.
 - Twice in the slow runs, at the moment one group of bots left and the next joined, a bot's Colyseus client printed `"refId" not found` while reading the room's state, and carried on. It did not happen with 20 players at full speed. If it shows in a real page's console, it is worth reporting to Colyseus.
 
+Taken again for the full five minutes on 2026-12-25 with everything up to pull request 129 in it: busy 2.6% typical and 7.5% at most, processor 2.5% typical and 12.2% at most, 499 MB at most, event loop delay 80 ms at worst, 0.5 kB a second to each player; 218 casts, 203 bites and none missed, 198 landed, none lost as late. The stand-ins only fish from the pier: a hall full of furniture is not in this.
+
 ## 7. The page
 
 ### What a page loads before anybody can play (task 4.17)

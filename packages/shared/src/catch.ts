@@ -9,6 +9,7 @@ import {
   type RodStats,
   type Season,
   type TimeOfDay,
+  TRAVEL_PAGE,
   type Weather,
 } from '@fishly/content';
 import type { CatchRules, Content, FishSecret, Plenty } from '@fishly/content/secret';
@@ -71,6 +72,8 @@ export interface CatchConditions {
   unheld?: true;
   /** Fish on their way that are in this water today, by id (`travellers.ts`). */
   visitors?: readonly string[];
+  /** Fish that may come to this one cast, whatever else bites: each with its chance, 1 for certain. */
+  comes?: readonly Coming[];
   /** Fish that somebody has asked this player for, by id. */
   asked?: readonly string[];
   /** Schools that swim about where the bobber is, which draw what lives on them. */
@@ -79,6 +82,12 @@ export interface CatchConditions {
   skyless?: true;
   /** The great fish of a hunt have a base XP each, in place of their area's. */
   hunt?: { baseXp: number };
+}
+
+/** A fish that may come to one cast. Short of certain it only ever takes the place of a Common one. */
+export interface Coming {
+  fishId: string;
+  chance: number;
 }
 
 export interface CatchChance {
@@ -221,8 +230,9 @@ function visitorsNow(content: Content, conditions: CatchConditions): CatchChance
     const fish = content.fish.find((one) => one.id === id);
     if (!fish || !canHook(fish, rod.strength)) return [];
     // Those that go about with a stray weather have odds of their own.
-    const goes = content.travels.travellers.some((one) => one.fish === id);
-    const plain = (goes ? content.travellerOdds : content.strayOdds)[fish.rarity] ?? 0;
+    const isStray =
+      fish.area === TRAVEL_PAGE && !content.travels.travellers.some((one) => one.fish === id);
+    const plain = (isStray ? content.strayOdds : content.travellerOdds)[fish.rarity] ?? 0;
     const chance = plain * suits(content, fish, conditions) * drawnBy(content, conditions, fish);
     return [{ fish, chance }];
   });
@@ -243,6 +253,23 @@ function withSeldom(table: readonly CatchChance[], seldom: readonly CatchChance[
   ];
 }
 
+/** The fish that came to this cast in place of the usual one, if any did. */
+function cameTo(
+  content: Content,
+  { comes = [], rod, unheld }: CatchConditions,
+  usual: FishSpecies,
+  seed: number,
+): FishSpecies | undefined {
+  if (unheld) return undefined;
+  for (const { fishId, chance } of comes) {
+    if (chance < 1 && usual.rarity !== 'common') continue;
+    if (stream(seed, `comes ${fishId}`)() >= chance) continue;
+    const fish = content.fish.find(({ id }) => id === fishId);
+    if (fish && canHook(fish, rod.strength)) return fish;
+  }
+  return undefined;
+}
+
 /**
  * One catch, decided entirely by the seed: the same seed and conditions
  * always give the same fish, weight and wait. The server makes the seed
@@ -257,7 +284,9 @@ export function rollCatch(
 ): Catch | undefined {
   const table = catchTable(content, conditions);
   if (table.length === 0) return undefined;
-  const fish = chooseFish(table, stream(seed, 'fish')());
+  const usual = chooseFish(table, stream(seed, 'fish')());
+  const come = cameTo(content, conditions, usual, seed);
+  const fish = come ?? usual;
   const { grams, size } = rollWeight(
     fish,
     content.rules,
@@ -272,7 +301,7 @@ export function rollCatch(
 
   const rarity = content.rarities.find((entry) => entry.id === fish.rarity);
   // A traveller is worth what the waters it is in are.
-  const where = conditions.visitors?.includes(fish.id) ? conditions.area : fish.area;
+  const where = come || conditions.visitors?.includes(fish.id) ? conditions.area : fish.area;
   const area = content.areas.find((entry) => entry.id === where);
   if (!rarity || !area) throw new Error(`Fish ${fish.id} names a rarity or area that is missing`);
 

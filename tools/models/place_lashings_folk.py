@@ -19,7 +19,8 @@ def head(name):
     return model("townsfolk-" + name + "-head", GROUP, sits="joint")
 
 
-@person("wren")
+# She travels (passengers.py), so she is in the file that every place has.
+@model("townsfolk-wren", "townsfolk")
 def wren(m, v):
     """Wren Orlop, ten, who was born here: feet wide apart, a jacket of corks, and a rope for a belt."""
     hip = 0.44
@@ -36,7 +37,7 @@ def wren(m, v):
     arm(m, -1, "canvas", "skinTan", width=0.42, neck=hip + 0.48, out=38, upper=0.16, lower=0.24, thick=0.13)
 
 
-@head("wren")
+@model("townsfolk-wren-head", "townsfolk", sits="joint")
 def wren_head(m, v):
     skull(m, "skinTan")
     eyes(m, height=0.13, width=0.1)

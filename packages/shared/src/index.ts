@@ -233,6 +233,7 @@ export {
   type Catch,
   type CatchChance,
   type CatchConditions,
+  type Coming,
   catchTable,
   rollCatch,
   rollWait,
@@ -261,6 +262,7 @@ export {
   readChatRequest,
 } from './chat.ts';
 export * from './choir.ts';
+export * from './comforts.ts';
 export { type BotHand, bestCourse, sailCourse } from './courseBot.ts';
 export {
   anHour,
@@ -390,6 +392,7 @@ export {
   streakAfter,
   type Worn,
 } from './gear.ts';
+export { guestsAbroad, guestsIn, guestsOf, onceDue } from './guests.ts';
 export {
   GUIDE_FINISHED,
   type GuideEvent,
@@ -610,6 +613,7 @@ export {
   type Deeds,
   type EarnRules,
   earnProgress,
+  finishesBook,
   isEarned,
   type Loadout,
   loadoutStats,
@@ -706,6 +710,7 @@ export {
   type FriendView,
   hallSeats,
   lets,
+  type Nudged,
   type PeopleMessage,
   type PeopleProblem,
   type PeopleRequest,
@@ -744,6 +749,7 @@ export {
 } from './pour.ts';
 export * from './quarterholm.ts';
 export {
+  ABOARD,
   bellHolds,
   comesNow,
   deedFor,
@@ -847,6 +853,15 @@ export {
   xpToNext,
   xpToReach,
 } from './reward.ts';
+export {
+  RIDE_BOAT,
+  RIDE_REACH,
+  type RideNow,
+  riderSeat,
+  ridesNow,
+  shareOfWay,
+  whereAbouts,
+} from './rides.ts';
 export * from './ring.ts';
 export * from './ringBot.ts';
 export {
@@ -1058,6 +1073,7 @@ export * from './turtle.ts';
 export {
   type CoatConditions,
   coatChances,
+  coatPlace,
   dearerCoat,
   type FishVariant,
   fishName,

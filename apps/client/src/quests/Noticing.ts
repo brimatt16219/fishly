@@ -1,9 +1,9 @@
-import { FISH, RARITIES, type Say, type Townsperson, TRAVELS } from '@fishly/content';
+import { FISH, GUESTS, RARITIES, type Say, type Townsperson, TRAVELS } from '@fishly/content';
 import { inWords, type Known, type Noticed, type Spoken, whatToSay } from '@fishly/shared';
 
-/** What somebody may say when the time is right, with the one line for after a quest and what they have heard of travellers among them. */
+/** What somebody may say when the time is right, with the one line for after a quest and what they have heard of travellers and guests among them. */
 export function saysOf({ id, after, says = [] }: Townsperson): readonly Say[] {
-  const heard = TRAVELS.heard.flatMap(({ person, fish, line }): Say[] =>
+  const heard = [...TRAVELS.heard, ...GUESTS.heard].flatMap(({ person, fish, line }): Say[] =>
     person === id ? [{ when: { traveller: fish }, line }] : [],
   );
   const own = heard.length > 0 ? [...says, ...heard] : says;

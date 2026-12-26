@@ -5,10 +5,12 @@ import {
   INSIDE_ROOMS,
   JOBS,
   QUESTS,
+  QUIET_STORY,
   type Quest,
   REQUESTS,
   RODS,
   SEA,
+  THE_EIGHT,
   TITLES,
   type Townsperson,
   WEEK,
@@ -41,7 +43,7 @@ import {
   WEEK_PROBLEMS,
 } from './weekWords';
 
-type Tab = 'underWay' | 'jobs' | 'wanted' | 'places' | 'done' | 'week';
+type Tab = 'underWay' | 'jobs' | 'wanted' | 'places' | 'done' | 'week' | 'eight';
 
 const TABS = [
   { id: 'underWay', name: 'Under way', picture: 'underWay' },
@@ -50,12 +52,15 @@ const TABS = [
   { id: 'places', name: 'Places', picture: 'places' },
   { id: 'done', name: 'Done', picture: 'done' },
   { id: 'week', name: 'Tide Table', picture: 'week' },
+  { id: 'eight', name: QUIET_STORY.title, picture: 'eight' },
 ] as const satisfies readonly TabLook<Tab>[];
 
 /** What to do or what is wanted: the line that stands out from the ones after it. */
 const lead = (words: string): Detail => ({ words, as: 'todo' });
 
 export interface QuestPanelOptions {
+  /** Opens the window that says what is nearest to being done. */
+  whatNow: () => void;
   log: QuestLog;
   people: readonly Townsperson[];
   /** What a finished quest gives besides coins, such as "Folded Fish bobber", or undefined. */
@@ -223,6 +228,9 @@ export class QuestPanel extends ListPanel {
     return {
       title: name,
       of: 'Quests',
+      ...(this.tab === 'underWay' && {
+        beside: this.button('What now?', () => this.options.whatNow()),
+      }),
       tabs: this.turns(TABS, this.tab, (id) => {
         this.tab = id;
       }),
@@ -266,6 +274,8 @@ export class QuestPanel extends ListPanel {
         return this.done();
       case 'week':
         return this.weekRows();
+      case 'eight':
+        return this.eight();
     }
   }
 
@@ -276,7 +286,7 @@ export class QuestPanel extends ListPanel {
     if (this.tab === 'wanted') return 'Favourites and special fish are never taken.';
     if (this.tab === 'week') return this.weekPay();
     if (this.tab === 'places') return 'Nothing on the chart or the goal line leads to these.';
-    if (this.tab === 'done') return undefined;
+    if (this.tab === 'done' || this.tab === 'eight') return undefined;
     const underWay = log.underWay();
     if (underWay.length > 0 && !log.followed) return 'Follow one to keep its goal in sight.';
     const met = [...underWay.map(({ quest }) => quest), ...log.offers(), ...log.done()];
@@ -476,6 +486,26 @@ export class QuestPanel extends ListPanel {
       return { key: id, name, details: ['A title to wear under your name'], buttons: [button] };
     });
     return [...rows, this.group('Titles'), ...titles];
+  }
+
+  /** The quiet story, as far as the player has come upon it, in any order. */
+  private eight(): (Row | HTMLElement)[] {
+    const { log } = this.options;
+    const found = THE_EIGHT.filter(({ place }) => log.places.includes(place));
+    const rows = THE_EIGHT.map((sleeper): Row => {
+      const isFound = found.includes(sleeper);
+      return {
+        key: sleeper.place,
+        name: isFound ? sleeper.name : '. . .',
+        details: [isFound ? sleeper.line : QUIET_STORY.blank],
+        locked: !isFound,
+      };
+    });
+    return [
+      this.text(found.length > 0 ? QUIET_STORY.some : QUIET_STORY.none),
+      ...rows,
+      ...(found.length === THE_EIGHT.length ? [this.text(QUIET_STORY.all)] : []),
+    ];
   }
 
   // ----------------------------------------------------------- the Tide Table

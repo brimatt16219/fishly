@@ -7,6 +7,7 @@ import { FAR_TOWN_ERRANDS } from './farTownErrands.ts';
 import { FROST_PASSAGES, FROST_PUZZLES, FROST_QUESTS, FROST_REQUESTS } from './frostQuests.ts';
 import { GODSDEEP_ERRANDS } from './godsdeepErrands.ts';
 import { GODSDEEP_QUESTS } from './godsdeepTale.ts';
+import { GUEST_QUESTS } from './guestBerth.ts';
 import { CUP_QUESTS } from './insides/coralTale.ts';
 import { EAR_QUESTS } from './insides/emberTale.ts';
 import { FEN_TALE } from './insides/fenTale.ts';
@@ -17,6 +18,7 @@ import { LATE_QUESTS } from './lateFolk.ts';
 import { STEPS } from './maps/coralSteps.ts';
 import { CLIFF, LAWN, SAND, TERRACE } from './maps/rows.ts';
 import { NOTICING_QUESTS } from './noticingQuests.ts';
+import { RIDE_QUESTS } from './passengers.ts';
 import { SUNK_LAMPS } from './past.ts';
 import { BELLOWS_QUESTS } from './places/bellowsFolk.ts';
 import { CREW_QUESTS } from './places/crews/people.ts';
@@ -1132,6 +1134,8 @@ export const QUESTS: readonly Quest[] = [
   ...LOOKOUT_QUESTS,
   ...DEEDS,
   ...EXAMS,
+  ...RIDE_QUESTS,
+  ...GUEST_QUESTS,
 ];
 
 /**

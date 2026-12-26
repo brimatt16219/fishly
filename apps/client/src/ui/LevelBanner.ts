@@ -1,3 +1,4 @@
+import { levelLine } from '@fishly/content';
 import { rate } from './rarity';
 
 /** Seconds the banner stays, from dropping in to leaving. Its styles step through the same time. */
@@ -46,7 +47,7 @@ export class LevelBanner {
     this.announce(
       'New level',
       `Level ${level}`,
-      opened.map((words) => `Opened: ${words}`),
+      opened.length > 0 ? opened.map((words) => `Opened: ${words}`) : [levelLine(level)],
       shown,
     );
   }

@@ -9,6 +9,10 @@ const DAY = 86_400_000;
 /** Monday 5 January 1970, 00:00 UTC. */
 const FIRST_MONDAY = 4 * DAY;
 
+/** The number of a week, which begins on Monday. */
+export const weekOf = (milliseconds: number): number =>
+  Math.floor((milliseconds - FIRST_MONDAY) / (7 * DAY));
+
 /** Where a traveller is at a moment, or, with `ahead`, so many days after it. */
 export function stopOf({ round }: Traveller, milliseconds: number, ahead = 0): Stop {
   const day = Math.floor((milliseconds - FIRST_MONDAY) / DAY) + ahead;

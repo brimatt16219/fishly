@@ -13,6 +13,7 @@ import {
   type Bobber,
   CHARMS,
   type Charm,
+  COMFORTS,
   type Earn,
   FISH,
   type FishSpecies,
@@ -212,6 +213,11 @@ export interface BagPanelOptions {
   request: (request: BagRequest) => void;
   /** Holds up a fish for others to see. */
   show: (itemId: string) => void;
+  /** The fish that go in the bucket with one, to call a shoal, or nothing if it is not for that; and doing so. */
+  bucket?: {
+    of: (fish: BagFish, carried: readonly BagFish[]) => BagFish[] | undefined;
+    throwIn: (fish: readonly BagFish[]) => void;
+  };
   /** Takes up an owned rod. */
   equip: (rodId: string) => void;
   /** The rod in hand. */
@@ -510,6 +516,9 @@ export class BagPanel extends ListPanel {
       foot: [
         ...(choosing ? [this.button('Back', () => this.choose(undefined))] : []),
         ...(this.mode === 'merchant' ? [this.sellAllButton(bag)] : []),
+        ...(this.mode === 'bag' && this.tab === 'fish' && !choosing && this.options.bucket
+          ? [this.button('Call a shoal', () => this.callShoal(bag))]
+          : []),
         this.closing(),
       ],
     };
@@ -707,6 +716,25 @@ export class BagPanel extends ListPanel {
         buttons: this.fishButtons(fish),
       }),
     };
+  }
+
+  /** Three small ones of the chosen kind call a shoal of it. The button says what is missing. */
+  private callShoal(bag: BagView): void {
+    const { bucket } = this.options;
+    const need = COMFORTS.bucket.fish;
+    const fish = bag.fish.find(({ id }) => id === this.chosenKey);
+    const them = fish && bucket?.of(fish, bag.fish);
+    if (!fish || !them || them.length < need) {
+      this.note = them
+        ? `That takes ${need} small ones of a kind. You have ${them.length} of these.`
+        : `Choose a small, plain fish. ${need} of a kind, thrown in, call a shoal.`;
+      this.render();
+      return;
+    }
+    this.ask(`Throw in ${need} ${fishName(fish)}? They call a shoal of their kind.`, () => {
+      this.close();
+      bucket?.throwIn(them);
+    });
   }
 
   private fishButtons(fish: BagFish): HTMLButtonElement[] {

@@ -60,6 +60,14 @@ const PRESS = 8;
 /** A new piece looks this far round the player for room to stand, in steps of the net. */
 const LOOKS_ROUND = 14;
 
+/** A spot by the wall that something with this turn hangs on, off its middle, where the doors are. */
+function onNextWall({ floor: [x0, z0, x1, z1] }: HallRoom, turn: number): PieceSpot {
+  const [x, z] = [x0 + (x1 - x0) * 0.75, z0 + (z1 - z0) * 0.75];
+  if (turn === 2) return { x: x0, z, turn };
+  if (turn === 6) return { x: x1, z, turn };
+  return { x, z: turn === 0 ? z0 : z1, turn };
+}
+
 /**
  * Standing a piece of furniture somewhere. The hall is seen beside or above
  * this window: a drag anywhere over it moves the piece along, so that a thumb
@@ -190,6 +198,10 @@ export class Furnish extends GameWindow {
   }
 
   private turn(by: 1 | -1): void {
+    if (this.kind?.wall && this.room) {
+      this.go(onNextWall(this.room, (this.at.turn + 2 * by + TURNS) % TURNS));
+      return;
+    }
     this.go({ ...this.at, turn: (this.at.turn + by + TURNS) % TURNS });
   }
 
@@ -223,7 +235,10 @@ export class Furnish extends GameWindow {
     const { x, z, facing } = player();
     const { step } = rules.pieces;
     const ahead = 0.8 + kind.size[1] / 2;
-    const start = { x: x + Math.sin(facing) * ahead, z: z + Math.cos(facing) * ahead, turn: 0 };
+    // What hangs begins on the back wall, which is seen the way the view stands at first.
+    const start = kind.wall
+      ? onNextWall(room, 0)
+      : { x: x + Math.sin(facing) * ahead, z: z + Math.cos(facing) * ahead, turn: 0 };
     const first = snapPiece(rules, room, kind, start);
     for (let ring = 0; ring <= LOOKS_ROUND; ring++) {
       const count = Math.max(1, ring * 6);
@@ -287,8 +302,10 @@ export class Furnish extends GameWindow {
     const focused = document.activeElement?.getAttribute('aria-label');
 
     const turn = this.stepper(
-      `Turned ${at.turn} of ${TURNS}`,
-      { before: 'Turn it to the left', after: 'Turn it to the right' },
+      kind.wall ? `Wall ${at.turn / 2 + 1} of ${TURNS / 2}` : `Turned ${at.turn} of ${TURNS}`,
+      kind.wall
+        ? { before: 'The wall before', after: 'The next wall' }
+        : { before: 'Turn it to the left', after: 'Turn it to the right' },
       (by) => this.turn(by),
     );
     const colours = document.createElement('div');
@@ -325,7 +342,9 @@ export class Furnish extends GameWindow {
       line: `Colour: ${paints[paint]?.name ?? ''}`,
       body: [turn, colours],
       news: this.news || (problem && HALL_PROBLEMS[problem]),
-      hint: 'Drag over the floor to move it, or press a spot. Keys: arrows, R and Enter.',
+      hint: kind.wall
+        ? 'Drag along the walls to move it, or press by one. Keys: arrows, R and Enter.'
+        : 'Drag over the floor to move it, or press a spot. Keys: arrows, R and Enter.',
       foot: [...foot, set],
     });
     if (focused) {

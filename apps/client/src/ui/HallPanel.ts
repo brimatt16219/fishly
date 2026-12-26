@@ -4,7 +4,11 @@ import {
   DECOR_KINDS,
   type Decor,
   type DecorKind,
+  type Earn,
   FISH,
+  type FishSpecies,
+  type FurnitureKind,
+  RARITIES,
   type Tank,
   type TankHabitat,
 } from '@fishly/content';
@@ -17,6 +21,7 @@ import {
   type HallProblem,
   type HallRequest,
   type HallView,
+  type PieceView,
   pieceRoom,
   placesIn,
   type TankView,
@@ -95,13 +100,15 @@ export class HallPanel extends ListPanel {
   /** The tank stood at, or nothing at the keeper's. */
   private tankId: string | undefined;
   private tab: Tab = 'fish';
+  /** The piece on the wall that a fish is being chosen for. */
+  private mounting: string | undefined;
 
   constructor(private readonly options: HallPanelOptions) {
     super('hall');
   }
 
   protected override get page(): string {
-    return `${this.tankId ?? ''}/${this.tab}`;
+    return `${this.tankId ?? ''}/${this.tab}${this.mounting ? '/mount' : ''}`;
   }
 
   protected override get purse(): number {
@@ -126,6 +133,7 @@ export class HallPanel extends ListPanel {
   openKeeper(tab: (typeof KEEPER_TABS)[number]['id'] = 'earnings'): void {
     for (const { id } of KEEPER_TABS) this.chooseNoCell(`/${id}`);
     this.tankId = undefined;
+    this.mounting = undefined;
     this.size = 'wide';
     this.element.dataset.mode = 'keeper';
     this.tab = tab;
@@ -167,6 +175,7 @@ export class HallPanel extends ListPanel {
       tabs: hall.mine
         ? this.turns(tabs, this.tab, (id) => {
             this.tab = id;
+            this.mounting = undefined;
           })
         : undefined,
       line: held,
@@ -174,6 +183,7 @@ export class HallPanel extends ListPanel {
       body: tank && view ? this.tankRows(hall, tank, view) : this.wares(hall),
       sides: !hall.mine ? 0 : this.tab === 'decorate' ? 2 : 1,
       ...(!tank &&
+        !this.mounting &&
         (this.tab === 'habitats' || this.tab === 'decor' || this.tab === 'furniture') && {
           grid: {},
         }),
@@ -446,6 +456,8 @@ export class HallPanel extends ListPanel {
 
   /** What they own, by where it stands, and then what is for sale. */
   private furnitureRows(hall: HallView): (Row | HTMLElement)[] {
+    const chosen = [...hall.pieces, ...(hall.stored ?? [])].find(({ id }) => id === this.mounting);
+    if (chosen) return this.mountRows(chosen);
     const { rules, request, furnish, room } = this.options;
     const { kinds, paints } = rules.pieces;
     const here = room();
@@ -456,6 +468,12 @@ export class HallPanel extends ListPanel {
       const isNear = !stands || stands.id === here;
       const move = this.goButton(stands ? 'Move' : 'Set out', () => furnish(piece.id));
       move.disabled = !isNear;
+      const fish = piece.fish && FISH.find(({ id }) => id === piece.fish?.id);
+      const hang = this.button(fish ? 'Another fish' : 'Hang a fish', () => {
+        this.mounting = piece.id;
+        this.refresh();
+      });
+      const mounts = kind.mounts ? [hang] : [];
       const away = this.button('Put away', () => request({ type: 'stowPiece', id: piece.id }));
       return [
         {
@@ -465,8 +483,9 @@ export class HallPanel extends ListPanel {
             stands ? `In ${stands.name}` : 'Put away',
             ...(isNear ? [] : ['Go to it to move it']),
             paints[piece.paint]?.name ?? '',
+            ...(fish && piece.fish ? [`${fish.name}, ${formatWeight(piece.fish.grams)}`] : []),
           ],
-          buttons: stands ? [away, move] : [move],
+          buttons: stands ? [away, ...mounts, move] : [...mounts, move],
           cell: {
             ...this.pieceArt(kind.id, piece.paint),
             foot: stands ? 'Set out' : 'Put away',
@@ -475,7 +494,11 @@ export class HallPanel extends ListPanel {
         },
       ];
     });
-    const wares = kinds.map(({ id, name, description, price, paint, seats }): Row => {
+    const owns = (id: string): boolean =>
+      own.some(({ cell }) => cell?.art?.startsWith(`piece ${id} `));
+    const wares = kinds.map((ware): Row => {
+      const { id, name, description, price, paint, seats, earn } = ware;
+      if (earn) return this.prizeRow(ware, earn, owns(id));
       const sits = seats?.length ?? 0;
       const buy = this.buy(name, price, { type: 'buyPiece', kind: id });
       return {
@@ -494,6 +517,69 @@ export class HallPanel extends ListPanel {
       ...(own.length > 0 ? [this.group('Yours'), ...own] : []),
       this.group('For sale'),
       ...wares,
+    ];
+  }
+
+  /** A piece that is a prize: what it takes, and once that is done the button that takes it. */
+  private prizeRow(
+    { id, name, description, paint }: FurnitureKind,
+    earn: Earn,
+    owned: boolean,
+  ): Row {
+    const { book, deeds, request } = this.options;
+    const { have, need } = earnProgress(earn, { fish: FISH, book: BOOK }, book(), deeds());
+    const take = this.goButton('Take it', () => request({ type: 'buyPiece', kind: id }));
+    const isDone = have >= need;
+    const foot = owned ? 'Yours' : isDone ? 'A prize' : shareWords(have, need);
+    return {
+      key: id,
+      name,
+      details: [
+        isDone ? earnWords(earn) : { words: `${earnWords(earn)}. ${have} of ${need}`, as: 'todo' },
+        description,
+      ],
+      buttons: isDone && !owned ? [take] : [],
+      cell: { ...this.pieceArt(id, paint), foot, own: owned },
+    };
+  }
+
+  /** The fish of the player's book, for the board on the wall: a cast of the heaviest, and nothing is taken for it. */
+  private mountRows({ id, fish: now }: PieceView): (Row | HTMLElement)[] {
+    const hang = (fishId: string | null): void => {
+      this.options.request({ type: 'mount', id, fishId });
+      this.mounting = undefined;
+      this.refresh();
+    };
+    const back = this.button('Back', () => {
+      this.mounting = undefined;
+      this.refresh();
+    });
+    const off = this.button('Take it down', () => hang(null));
+    const caught = [...this.options.book()].flatMap((record) => {
+      const species = FISH.find((one) => one.id === record.fishId);
+      return species && record.catches > 0 ? [{ species, grams: record.heaviestGrams }] : [];
+    });
+    const rare = (species: FishSpecies): number =>
+      RARITIES.findIndex(({ id: rarity }) => rarity === species.rarity);
+    caught.sort((a, b) => rare(b.species) - rare(a.species) || b.grams - a.grams);
+    const top = document.createElement('div');
+    top.className = 'title-row';
+    top.append(back, ...(now ? [off] : []));
+    return [
+      top,
+      this.text('A cast of your heaviest. The fish itself stays where it is.', 'hint'),
+      ...caught.map(({ species, grams }): Row => {
+        const put = this.button('Hang', () => hang(species.id));
+        put.setAttribute('aria-label', `Hang ${species.name}`);
+        return {
+          key: species.id,
+          name: species.name,
+          fishId: species.id,
+          details: [`Your heaviest: ${formatWeight(grams)}`],
+          buttons: [put],
+        };
+      }),
+      ...(caught.length === 0 ? [this.text('Your book is empty yet.')] : []),
     ];
   }
 

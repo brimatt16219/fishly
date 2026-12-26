@@ -211,7 +211,18 @@ export type ActRequest =
   | { type: 'emote'; id: string }
   | { type: 'stop' }
   /** Holds up a fish from the bag. */
-  | { type: 'show'; itemId: string };
+  | { type: 'show'; itemId: string }
+  /** Gives the fish they hold up a nudge, for whatever it does in the hand. */
+  | { type: 'nudge' };
+
+/** Room to whoever is near: somebody nudged the fish they hold up, and it did what it does. */
+export interface Nudged {
+  playerId: string;
+  /** The act, by id (`HANDS`). */
+  act: string;
+  /** For the player alone: it helped, or it did a while ago and rests. */
+  help?: 'given' | 'rests';
+}
 
 const ROOM_ID = /^[A-Za-z0-9_-]{1,40}$/;
 const ROW_ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
@@ -263,6 +274,7 @@ export function readActRequest(value: unknown): ActRequest | undefined {
     case 'emote':
       return typeof id === 'string' && CONTENT_ID.test(id) ? { type, id } : undefined;
     case 'stop':
+    case 'nudge':
       return { type };
     case 'show':
       return typeof itemId === 'string' && ROW_ID.test(itemId) ? { type, itemId } : undefined;

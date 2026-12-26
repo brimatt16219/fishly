@@ -11,6 +11,7 @@
 
 import { AREAS } from '../areas.ts';
 import { INSIDE_ROOMS } from '../insides/index.ts';
+import { BAR_DOOR } from '../insides/tidyFlat.ts';
 import { BELLOWS } from '../places/bellows.ts';
 import { SMALL_PLACES } from '../places/index.ts';
 import { LARGE_PLACES } from '../places/large.ts';
@@ -170,6 +171,8 @@ const ISLET_ROWS: Readonly<Record<IsletId, IsletRows>> = {
       ['driftwood', 12.6, SAND, 1.0, -35, 1],
       ['driftwood', -21.4, SAND, 5.0, 60, 1],
       ['wreck-mast', 5.6, SAND, -3.0, 100, 0, 0.8],
+      // A door without a house. What is behind it is in `insides/tidyFlat.ts`.
+      ['bar-door', BAR_DOOR.x, SAND, BAR_DOOR.z, 0],
       ['shells', -5.4, SAND, -2.6, 0],
       ['shells', 8.2, SAND, 2.6, 80, 1],
       ['shells', 21.4, SAND, 5.0, 30],
@@ -444,6 +447,7 @@ export const ISLET_BLOCKING: Readonly<Record<string, number>> = {
   'wreck-bow': 0.9,
   'wreck-hatch': 0.8,
   driftwood: 0.6,
+  'bar-door': 1,
   ...KIT_BLOCKING,
   ...CORAL_STEPS_BLOCKING,
   ...MISTMERE_FEN_BLOCKING,

@@ -3,6 +3,8 @@ import type { Content } from './types.ts';
 
 const LONGEST_NAME = 20;
 const LONGEST_DESCRIPTION = 80;
+/** What hangs on a wall is so deep: twice a step of the net, so that its middle is on it. */
+const WALL_DEEP = 0.5;
 
 /** The checks of the furniture for aquarium halls, and that what the wardrobe sells goes by one name. */
 export function checkFurniture({ aquarium, looks }: Content, problems: string[]): void {
@@ -23,7 +25,9 @@ export function checkFurniture({ aquarium, looks }: Content, problems: string[])
     entry.id('id', kind.id);
     entry.text('name', kind.name, LONGEST_NAME);
     entry.text('description', kind.description, LONGEST_DESCRIPTION);
-    entry.whole('price', kind.price, 1, 1_000_000_000);
+    if (kind.earn ? kind.price !== 0 : kind.price === 0)
+      entry.fail('it is earned or it costs something.');
+    entry.whole('price', kind.price, 0, 1_000_000_000);
     entry.whole('paint', kind.paint, 0, paints.length - 1);
     for (const size of kind.size) entry.range('size', size, 0.3, 4);
     for (const seat of kind.seats ?? []) {
@@ -32,6 +36,12 @@ export function checkFurniture({ aquarium, looks }: Content, problems: string[])
       if (Math.abs(seat.x) > across / 2 || Math.abs(seat.z) > deep / 2) {
         entry.fail('a seat is beside it.');
       }
+    }
+    if (kind.wall && (kind.flat || kind.seats || kind.size[1] !== WALL_DEEP)) {
+      entry.fail(`it hangs on a wall: ${WALL_DEEP} deep, with no seats.`);
+    }
+    if (kind.mounts && (!kind.wall || kind.mounts.long > kind.size[0])) {
+      entry.fail('what it holds is wider than it is, or it hangs on no wall.');
     }
     if (kind.flat && (kind.seats || kind.clock))
       entry.fail('it lies flat, and is more than a rug.');

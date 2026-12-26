@@ -34,6 +34,8 @@ import {
   CLOSE_REPLACED,
   type ClientMessage,
   type ClockChange,
+  type ComfortMessage,
+  type ComfortRequest,
   type CourseMessage,
   type CrewMessage,
   type CrewRequest,
@@ -87,6 +89,7 @@ import {
   type NightMessage,
   type NightRequest,
   type NoteMessage,
+  type Nudged,
   type PassersMessage,
   type PeopleMessage,
   type PeopleRequest,
@@ -226,6 +229,8 @@ export interface BoatView {
   letIn: boolean;
   /** Its owner's lamp from Turnturtle hangs over the stern. */
   homeLamp?: boolean;
+  /** Whom its owner takes along for a quest, by a townsperson's id, or nobody. */
+  rider?: string;
   /** Tied up beside the Dawdler or Raftmarket (`hitchCode`), or 0. */
   hitch: number;
 }
@@ -370,11 +375,14 @@ export interface RoomEvents {
   hands(message: HandsMessage): void;
   /** How long the player's basin at the Weighhouse holds water. */
   scales(message: ScalesMessage): void;
+  comforts(message: ComfortMessage): void;
   /** The room's answers about boats. */
   boat(message: BoatMessage): void;
   /** The room put this player somewhere other than where they walked. */
   corrected(move: Move): void;
   shown(shown: Shown): void;
+  /** The fish in somebody's hands, or in the player's own, did something. */
+  nudged(nudged: Nudged): void;
   /** This player's own look, as the room has it: on joining, and whenever it changes. JSON. */
   ownLook(look: string): void;
   /** The room's answer to a change of clothes. */
@@ -763,6 +771,11 @@ export class Connection implements FishingLink {
     if (this.available) this.room?.send(ROOM.post, request);
   }
 
+  /** Asks for a star's piece, a find on the shore, a shoal, or how the goal of every sea stands. */
+  askComforts(request: ComfortRequest): void {
+    if (this.available) this.room?.send(ROOM.comforts, request);
+  }
+
   /** About a bed in one of the inns. */
   askTown(request: TownRequest): void {
     if (this.available) this.room?.send(ROOM.town, request);
@@ -949,6 +962,7 @@ export class Connection implements FishingLink {
       this.events.corrected(move);
     });
     on(ROOM.shown, (shown: Shown) => this.events.shown(shown));
+    on(ROOM.nudged, (nudged: Nudged) => this.events.nudged(nudged));
     on(ROOM.look, (answer: LookAnswer) => this.events.lookAnswered(answer));
     on(ROOM.wardrobe, (answer: WardrobeAnswer) => this.events.wardrobe(answer));
     on(ROOM.bag, (message: BagMessage) => this.events.bag(message));
@@ -1009,6 +1023,7 @@ export class Connection implements FishingLink {
     on(ROOM.caves, (message: CaveMessage) => this.events.caves(message));
     on(ROOM.crews, (message: CrewMessage) => this.events.crews(message));
     on(ROOM.hands, (message: HandsMessage) => this.events.hands(message));
+    on(ROOM.comforts, (message: ComfortMessage) => this.events.comforts(message));
     on(ROOM.scales, (message: ScalesMessage) => this.events.scales(message));
     on(ROOM.hall, (message: HallMessage) => this.events.hall(message));
     on(ROOM.people, (message: PeopleMessage) => this.events.people(message));

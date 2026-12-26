@@ -24,6 +24,7 @@ export const LALLY_AT = onFen(30, -13);
 export const FEN_TOWNSFOLK: readonly Townsperson[] = [
   {
     id: 'osbert',
+    travels: true,
     name: 'Osbert Quagg',
     role: 'Postman',
     area: 'lanternquay',

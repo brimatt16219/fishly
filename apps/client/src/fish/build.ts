@@ -16,6 +16,7 @@ import {
 } from './shape';
 import { Surface } from './surface';
 import type { Dressed } from './variant';
+import { addWorn } from './wears';
 
 /** Slices along the body. More slices give finer bars and spots. */
 export const STATIONS = 25;
@@ -112,6 +113,7 @@ export function buildFish(design: FishDesign, dressed: Dressed, spine: Spine): S
     eyeSpots(design).map(({ at }) => at),
     colors.side,
   );
+  addWorn(making, dressed.wears, -spine.tilt(0));
   return surface;
 }
 

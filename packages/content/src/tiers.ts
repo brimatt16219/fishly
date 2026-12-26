@@ -234,6 +234,9 @@ export function tiersOf(content: TierContent): Tiers {
     switch (earn.by) {
       case 'page':
         return share(earn.area, earn.share ?? 1);
+      // The last page of all is of the last waters.
+      case 'book':
+        return share('godsdeep', 1);
       case 'fish': {
         const area = content.fish.find((fish) => earn.fish.includes(fish.id))?.area;
         const page = content.fish.filter((fish) => fish.area === area).length;
@@ -302,6 +305,8 @@ export function tiersOf(content: TierContent): Tiers {
         return { level: levelsOf('unpaid-bill').from };
       case 'whiteout':
         return { level: levelsOf('frostspire-reach').from };
+      case 'stars':
+        return { level: 40 };
       case 'swap':
         return { level: levelsOf(content.raftmarket.area).from };
       // As anything else for coins and looks: by what it costs.

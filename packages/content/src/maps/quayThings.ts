@@ -1,3 +1,4 @@
+import { BERTH_AFLOAT, BERTH_BLOCKING, BERTH_THINGS } from '../guestBerth.ts';
 import { CAVE_DOORS } from '../insides/caveInsides.ts';
 import { LOW_DOOR } from '../insides/quayInsides.ts';
 import { LAMP_ROUND } from '../lamps.ts';
@@ -25,6 +26,7 @@ export const QUAY_THINGS: readonly Row[] = [
   ...postThings('lanternquay'),
   // The sign of the Spare Blanket, beside the door of the tall house on the path to the beach.
   ['inn-sign', -1.78, LAWN, -27.5, 90],
+  ...BERTH_THINGS,
 ];
 
 /** How much of its box each of them blocks. */
@@ -36,6 +38,7 @@ export const QUAY_BLOCKING: Readonly<Record<string, number>> = {
   'rods-door': 1,
   ...POST_BLOCKING,
   ...INN_BLOCKING,
+  ...BERTH_BLOCKING,
   ...CAMP_BLOCKING,
 };
 
@@ -43,4 +46,5 @@ export const QUAY_BLOCKING: Readonly<Record<string, number>> = {
 export const QUAY_AFLOAT: readonly Row[] = [
   ['harbour-mark', -19, -0.5, 37, 20, 0],
   ['harbour-mark', 27, -0.5, 41, -30, 1],
+  ...BERTH_AFLOAT,
 ];

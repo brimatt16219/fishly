@@ -28,6 +28,7 @@ import { MISTMERE_FEN_FISH } from './fish/mistmereFen.ts';
 import { MISTMERE_WITHIN_FISH } from './fish/mistmereWithin.ts';
 import { MOTHWICK_WOOD_FISH } from './fish/mothwickWood.ts';
 import { OFF_THE_TOP_FISH } from './fish/offTheTop.ts';
+import { ONCE_FISH } from './fish/once.ts';
 import { ONE_ROOT_FISH } from './fish/oneRoot.ts';
 import { OPEN_PALM_FISH } from './fish/openPalm.ts';
 import { OPEN_SEA_FISH } from './fish/openSea.ts';
@@ -124,6 +125,8 @@ export { CHOIR_ROUND } from './choirRound.ts';
 export type * from './choirTypes.ts';
 export { SONGS, VOICES } from './choirTypes.ts';
 export { BEDS } from './cinderbloom.ts';
+export { COMFORTS } from './comforts.ts';
+export type * from './comfortTypes.ts';
 export type * from './crewTypes.ts';
 export { CREW_IDS, PARROT_SUBJECTS } from './crewTypes.ts';
 export { CUPS } from './cups.ts';
@@ -229,6 +232,7 @@ export type { LampRules, OldLamp } from './lampTypes.ts';
 export { LATE } from './latePlaces.ts';
 export type * from './lateTypes.ts';
 export { POST } from './letters.ts';
+export { LEVEL_LINES, levelLine } from './levelLines.ts';
 export { LEVELS } from './levels.ts';
 export { LOOKS } from './looks.ts';
 export { DYES, type Dye } from './maps/dyes.ts';
@@ -457,6 +461,8 @@ export type {
   ReelRules,
   Requester,
   RequestRules,
+  RideTask,
+  RideWord,
   Rod,
   RodPath,
   RodShop,
@@ -576,7 +582,23 @@ export const FISH: readonly FishSpecies[] = [
   ...GREAT_FISH,
   ...WAYFARER_FISH,
   ...STRAY_FISH,
+  ...ONCE_FISH,
 ];
+export { GUEST_NAMES, GUESTS, type Guest, type GuestRules } from './guests.ts';
+export {
+  HAND_HELPS,
+  HANDS,
+  type HandAct,
+  type HandHelp,
+  type HandMove,
+  type HandRules,
+  type HandSound,
+  type HandSparks,
+  handActOf,
+} from './handActs.ts';
+export { ONCE, type OnceRules } from './onceFish.ts';
+export { RIDER_NECKS } from './passengers.ts';
+export { QUIET_STORY, type Sleeper, THE_EIGHT } from './quietStory.ts';
 export {
   DREAMT,
   dreamOf,
@@ -588,3 +610,4 @@ export {
   type NightRules,
   UNDREAMT,
 } from './unquietNight.ts';
+export type { WornShape, WornThing } from './wornTypes.ts';

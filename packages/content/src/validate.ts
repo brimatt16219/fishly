@@ -65,6 +65,7 @@ import { checkBillAndCases } from './validateBill.ts';
 import { checkBird } from './validateBird.ts';
 import { checkBosses } from './validateBosses.ts';
 import { checkChoir } from './validateChoir.ts';
+import { checkComforts } from './validateComforts.ts';
 import { checkCrews } from './validateCrews.ts';
 import { checkDeeds } from './validateDeeds.ts';
 import { bloomWaters, checkEmber } from './validateEmber.ts';
@@ -142,6 +143,7 @@ export function validate(content: Content): string[] {
   checkQuickWaters(content, problems);
   checkFar(content, problems);
   checkPassers(content, problems);
+  checkComforts(content, problems);
   checkBird(content, problems);
   checkPets(content, problems);
   for (const { id, earn } of content.pets.hats) {
@@ -486,6 +488,8 @@ function checkStats(entry: Entry, stats: StatChange | undefined, most: number): 
 
 function checkEarn(entry: Entry, earn: Earn, content: Content): void {
   switch (earn.by) {
+    case 'book':
+      break;
     case 'page':
       if (!content.fish.some((fish) => fish.area === earn.area)) {
         entry.fail(`earn names the page of ${earn.area}, which has no fish.`);
@@ -559,6 +563,9 @@ function checkEarn(entry: Entry, earn: Earn, content: Content): void {
           entry.fail(`earn names the hidden place ${show(id)}, which does not exist.`);
         }
       }
+      break;
+    case 'stars':
+      entry.whole('earn.pieces', earn.pieces, 1, 100);
       break;
     case 'cup':
       entry.whole('earn.waters', earn.waters, 1, content.cups.courses[0]?.legs.length ?? 0);
@@ -1095,10 +1102,8 @@ function checkBook({ book, rarities, rules }: Content, problems: string[]): void
 /** The longest name of a coat: with two more words, it must fit a phone's catch card. */
 const LONGEST_COAT = 12;
 
-function checkVariants(
-  { fish, variants, rules, baits, charms, weather, areas, rods, enchants }: Content,
-  problems: string[],
-): void {
+function checkVariants(content: Content, problems: string[]): void {
+  const { fish, variants, rules, baits, charms, weather, areas, rods, enchants } = content;
   const most = rules.mostSaleMultiplier;
   const { shiny, blessed, coats } = variants;
   const odds = rules.variants;
@@ -1159,6 +1164,12 @@ function checkVariants(
           areas.map((area) => area.id),
         );
       }
+      if (chance.place) {
+        entry.oneOf('place', chance.place, [
+          ...content.sea.places.map((one) => one.id),
+          ...content.sea.wanderers,
+        ]);
+      }
       for (const [label, chosen, known] of [
         ['time', chance.time, TIMES_OF_DAY],
         ['weather', chance.weather, WEATHERS],
@@ -1187,12 +1198,17 @@ function checkVariants(
       .reduce((product, one) => product * one, 1);
   // In the best season for it, with the bait and charms that help most. A fish
   // is in one area, so of the coats that belong to one it can wear only its own.
+  // The same goes for a place: here the one whose coat is likeliest.
+  const place = Object.values(odds.coats)
+    .filter((one) => one.place)
+    .sort((a, b) => b.chance - a.chance)[0]?.place;
   for (const time of TIMES_OF_DAY) {
     for (const sky of WEATHERS) {
       const inSeason = areas.flatMap(({ id }) =>
         SEASONS.map((season) =>
           Object.values(odds.coats)
             .filter((entry) => !entry.area || entry.area === id)
+            .filter((entry) => !entry.place || entry.place === place)
             .filter((entry) => !entry.time || entry.time.includes(time))
             .filter((entry) => !entry.weather || entry.weather.includes(sky))
             .filter((entry) => !entry.season || entry.season.includes(season))
@@ -1223,6 +1239,7 @@ function checkVariantLook(entry: Entry, look: VariantLook): void {
     ...(look.glow ? [look.glow.color] : []),
     ...(look.eye === undefined ? [] : [look.eye]),
   ];
+  checkWorn(entry, look);
   checkAura(entry, look.aura);
   for (const color of colors) {
     if (!Number.isInteger(color) || color < 0 || color > MOST_COLOR) {
@@ -1243,6 +1260,25 @@ function checkVariantLook(entry: Entry, look: VariantLook): void {
   if (look.seeThrough !== undefined && !(look.seeThrough > 0 && look.seeThrough <= 0.6)) {
     entry.fail(`seeThrough is ${look.seeThrough} but must be above 0 and at most 0.6.`);
   }
+}
+
+/** What it wears, and that whatever it does to the fish's shape leaves a fish. */
+function checkWorn(entry: Entry, { wears = [], shape }: VariantLook): void {
+  if (wears.length > 2) entry.fail('it wears more than two things: too many to be made out.');
+  for (const thing of wears) {
+    for (const [name, value] of Object.entries(thing)) {
+      if (/^(colors?|second|cork|wall|roof|light|wood|leaf|fruit)$/.test(name)) {
+        const colors: unknown[] = Array.isArray(value) ? value : [value];
+        const isColor = (one: unknown): boolean =>
+          Number.isInteger(one) && Number(one) >= 0 && Number(one) <= MOST_COLOR;
+        if (!colors.every(isColor)) entry.fail(`the ${name} of its ${thing.thing} is no colour.`);
+      } else if (/^(from|to|at|wide)$/.test(name)) {
+        entry.range(`${name} of its ${thing.thing}`, Number(value), 0, 1);
+      } else if (/^(count|turns)$/.test(name)) entry.whole(name, Number(value), 1, 12);
+    }
+  }
+  if (shape?.deep !== undefined) entry.range('shape.deep', shape.deep, 0.4, 2);
+  if (shape?.wide !== undefined) entry.range('shape.wide', shape.wide, 0.4, 2);
 }
 
 /** The most of one thing an aura may hold, so that drawing it stays cheap. */
@@ -2303,6 +2339,27 @@ function checkQuests(content: Content, problems: string[]): void {
         entry.range('the distance to its sight', away, 0, SEEN_ON_A_PHONE);
         break;
       }
+      case 'ride': {
+        const who = townsfolk.people.find(({ id }) => id === task.person);
+        if (!who) entry.fail(`${task.person} is not one of the townsfolk.`);
+        else if (!who.travels && !who.called) entry.fail(`${task.person} does not travel.`);
+        entry.range('the reach of its end', task.to.reach, 6, 24);
+        const way = Math.hypot(task.to.x - task.from.x, task.to.z - task.from.z);
+        entry.range('the length of its way', way, 30, 3_000);
+        entry.text('the goal line aboard', task.aboard, LONGEST_QUEST_GOAL);
+        checkLines(
+          entry,
+          'what is said on the way',
+          task.says.map(({ line }) => line),
+        );
+        if (task.says.some(({ at }, i, all) => at < (all[i - 1]?.at ?? 0) || at >= 1)) {
+          entry.fail('what is said on the way must be in its order, before the end.');
+        }
+        if (task.fast)
+          entry.text('what is said when it goes too fast', task.fast, LONGEST_TALK_LINE);
+        if (task.reads) checkLines(entry, `what is read in ${where}`, task.reads);
+        break;
+      }
       case 'post':
         entry.range('reach', task.reach, 0.8, 4);
         break;
@@ -2465,6 +2522,11 @@ function checkQuests(content: Content, problems: string[]): void {
       }
       if ('bell' in task && task.bell !== undefined) {
         entry.range('the second of the bell', task.bell, 0, content.bell.rings - 20);
+      }
+      for (const { person } of step.stands ?? []) {
+        const who = townsfolk.people.find(({ id }) => id === person);
+        if (!who?.travels && !who?.called)
+          entry.fail(`${person} is put elsewhere, but does not travel.`);
       }
       checkTask(entry, `step ${at + 1}`, task);
     });

@@ -9,6 +9,7 @@ import {
   charmSlots,
   coatBoost,
   earnProgress,
+  finishesBook,
   isEarned,
   loadoutStats,
 } from './loadout.ts';
@@ -198,12 +199,33 @@ describe('earning a charm or a bobber', () => {
     // The charm and the boat ask for as many as when the page held only 12.
     expect(at({ by: 'page', area: 'lanternquay', share: 0.7 })).toEqual({ have: 2, need: 12 });
     expect(at({ by: 'mastery', tier: 3, species: 2 })).toEqual({ have: 1, need: 2 });
+    // The whole book is every page but those that nobody can set out to finish.
+    const pages = [...new Set(CONTENT.fish.map(({ area }) => area))].filter(
+      (area) => area !== 'great-fish' && area !== 'wayfarers',
+    );
+    const need = pages.reduce((sum, area) => sum + at({ by: 'page', area }).need, 0);
+    expect(at({ by: 'book' }).need).toBe(need);
+    expect(isEarned({ by: 'book' }, CONTENT, book)).toBe(false);
     expect(at({ by: 'rarity', rarity: 'epic' })).toEqual({ have: 1, need: 1 });
     expect(at({ by: 'rarity', rarity: 'legendary' })).toEqual({ have: 0, need: 1 });
     expect(at({ by: 'catches', catches: 100 })).toEqual({ have: 100, need: 100 });
     expect(at({ by: 'giant', species: 4 })).toEqual({ have: 1, need: 4 });
     expect(at({ by: 'shiny', species: 1 })).toEqual({ have: 1, need: 1 });
     expect(at({ by: 'coats', coats: 10 })).toEqual({ have: 2, need: 10 });
+  });
+
+  it('knows the page that was the last of the whole book', () => {
+    const { fish } = CONTENT;
+    const but = (...without: string[]) =>
+      fish.filter(({ id }) => !without.includes(id)).map(({ id }) => record(id));
+    expect(finishesBook('lanternquay', fish, but())).toBe(true);
+    // The records may not have the very last fish yet.
+    expect(finishesBook('lanternquay', fish, but('pier-darter'))).toBe(true);
+    expect(finishesBook('coral-steps', fish, but('pier-darter'))).toBe(false);
+    // Great fish and travellers neither finish the book nor hold it up.
+    const always = fish.filter(({ area }) => area === 'great-fish' || area === 'wayfarers');
+    expect(finishesBook('lanternquay', fish, but(...always.map(({ id }) => id)))).toBe(true);
+    expect(finishesBook('great-fish', fish, but())).toBe(false);
   });
 
   it('is earned only when all of it is done', () => {

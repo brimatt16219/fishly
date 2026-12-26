@@ -258,6 +258,12 @@ A water is lava when its habitat in `src/areas.ts` has `liquid: 'lava'`. Everyth
 2. Add its chance, and the parts of the day, weathers or seasons it keeps to if any, to `variants.coats` in `src/secret/rules.ts`. `favours` makes it likelier in a weather without keeping it to one. The build stops if all the coats that one area's fish can wear together pass 33% at any time, in any weather and season, with the best bait and charm.
 3. Run `pnpm pacing`: it prints how much variants add to the average fish's price.
 
+A coat may put a thing on the fish or change its shape: `wears` and `shape`, of the kinds in `src/wornTypes.ts`. The coat of a small place goes into `src/smallCoats.ts` under the place's id, and its odds get `place`.
+
+## Adding something a fish does in the hand
+
+A row in `src/handActs.ts`: the words on the button, the fish, one of the moves of `apps/client/src/fish/handMoves.ts`, sparks, a sound and what is said. `help` is one of five and rests for half an hour.
+
 In the game, `F` shows a fish and `G` steps it through every look.
 
 ## Adding a rod
@@ -322,6 +328,16 @@ Add it to `src/traps.ts` after the one it is better than, a recipe for it, and m
 6. Run `pnpm check`. The checker and the tests make sure that everything named exists, that every spot can be walked to, that no line is too long for a phone, and that no quest waits for itself.
 
 Every line a person says must be true of the game as it is, and no step may ask for something that luck alone decides without an end.
+
+### Somebody to take along
+
+A step of a quest may be `by: 'ride'` (`rideTypes.ts`): somebody waits at `from`, gets into the player's own boat, and gets out by themselves once it lies still within `to.reach` of `to`. Look at `passengers.ts` for five of them.
+
+- `from` lies within 32 metres of a mooring, and clear of whatever else has a button (a dock's sign, a mailbox): the nearest thing gets the button. `to` is water in which every boat can lie. `packages/shared/src/rides.test.ts` looks at both.
+- `says` are lines for shares of the way, from 0 to 1. `fast` is said once at full speed and costs nothing. With `bell` they get out only while the spirit bell has rung for that long.
+- The passenger takes no place in the boat, so that a boat for one will do. If the boat is called, changed, put away or sunk, they wait at the landing again.
+- Whoever travels has `travels: true`, or `called: true` if they are about only during their quest. `stands` of a later step says where they are then.
+- They need a sitting model `rider-<id>` without a head (`tools/models/passengers.py`), and the height of their neck in `RIDER_NECKS`.
 
 ## Writing for people
 

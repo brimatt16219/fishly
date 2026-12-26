@@ -267,6 +267,20 @@
       "when": 1798220787881,
       "tag": "0037_narrow_obadiah_stane",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1798233439307,
+      "tag": "0038_zippy_strong_guy",
+      "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1798240113050,
+      "tag": "0039_parallel_deadpool",
+      "breakpoints": true
     }
   ]
 }
