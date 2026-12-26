@@ -138,7 +138,11 @@ export const PLACES = [
     name: 'The Lowering',
     area: 'midway-isles',
     levels: [30, 70],
-    waters: { 'brim-water': { often: 8 }, 'ledge-water': { often: 15 }, 'old-water': { often: 25 } },
+    waters: {
+      'brim-water': { often: 8 },
+      'ledge-water': { often: 15 },
+      'old-water': { often: 25 },
+    },
   },
   {
     name: 'The Rest of Winter',

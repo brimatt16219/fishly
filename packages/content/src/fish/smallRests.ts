@@ -185,7 +185,7 @@ export const RESTS_FISH: readonly FishSpecies[] = [
     rarity: 'common',
     hint: 'The size of a grain. A large grain.',
     weight: { min: 0.05, max: 0.4 },
-    pricePerKg: 46,
+    pricePerKg: 43,
     look: {
       length: 0.18,
       depth: 0.46,
@@ -211,7 +211,7 @@ export const RESTS_FISH: readonly FishSpecies[] = [
     rarity: 'common',
     hint: 'Hangs quite straight. Everybody else is crooked.',
     weight: { min: 0.2, max: 1.3 },
-    pricePerKg: 15,
+    pricePerKg: 14,
     look: {
       length: 0.28,
       depth: 0.42,
@@ -241,7 +241,7 @@ export const RESTS_FISH: readonly FishSpecies[] = [
     rarity: 'uncommon',
     hint: 'Cut square on all six sides, by nobody.',
     weight: { min: 0.5, max: 3 },
-    pricePerKg: 19,
+    pricePerKg: 18,
     look: {
       length: 0.42,
       depth: 0.52,
@@ -268,7 +268,7 @@ export const RESTS_FISH: readonly FishSpecies[] = [
     rarity: 'rare',
     hint: 'Stand back. No, further back.',
     weight: { min: 0.5, max: 3 },
-    pricePerKg: 64,
+    pricePerKg: 60,
     look: {
       length: 0.9,
       depth: 0.09,
@@ -295,7 +295,7 @@ export const RESTS_FISH: readonly FishSpecies[] = [
     rarity: 'epic',
     hint: 'Has been down there with the day book since they left.',
     weight: { min: 3, max: 16 },
-    pricePerKg: 36,
+    pricePerKg: 34,
     look: {
       length: 0.9,
       depth: 0.4,
@@ -323,7 +323,7 @@ export const RESTS_FISH: readonly FishSpecies[] = [
     rarity: 'legendary',
     hint: 'Everybody has been in the way of it once.',
     weight: { min: 50, max: 190 },
-    pricePerKg: 10.4,
+    pricePerKg: 9.8,
     look: {
       length: 1.8,
       depth: 0.6,

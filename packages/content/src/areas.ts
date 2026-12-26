@@ -284,7 +284,7 @@ export const AREAS: readonly Area[] = [
       { id: 'cap-shade', name: 'Cap Shade' },
       { id: 'half-light', name: 'The Half-Light' },
       { id: 'toad-light', name: 'Down by the Light' },
-      { id: 'marmalade', name: 'The Marmalade' },
+      { id: 'marmalade', name: 'The Marmalade', baseXp: 22 },
       { id: 'brim-water', name: 'Up to the Brim', baseXp: 28 },
       { id: 'ledge-water', name: 'Between the Ledges', baseXp: 28 },
       { id: 'old-water', name: 'The Old Water', baseXp: 28 },
