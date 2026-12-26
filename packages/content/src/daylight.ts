@@ -268,7 +268,6 @@ export const DAYLIGHT: DaylightRules = {
   lift: {
     still: 0.8,
     near: 3.6,
-    runs: { speed: 2.6, within: 5.5, seconds: 20 },
     bows: 2.4,
     waits: 10,
     others: 3,

@@ -110,8 +110,6 @@ export interface DaylightRules {
     /** Seconds one stands still, and how near the spot where it bows. */
     still: number;
     near: number;
-    /** Metres a second, nearer than so many metres, that make it turn away, and seconds until it bows again. */
-    runs: { speed: number; within: number; seconds: number };
     /** Seconds of each thing it does. */
     bows: number;
     waits: number;

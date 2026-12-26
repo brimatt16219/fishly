@@ -365,6 +365,8 @@ export interface ClockChange extends TowChoice, PlaceChoice {
   dawdler?: true | 'on';
   /** Has the water of so many jugs come down by every road into the Basin of Swelter, or with 0 fills the jugs again. */
   pour?: number;
+  /** Old Daylight: has the ring have been full this evening, gives this player so many evenings in it, or stands them where a beast bows, by its name (`chimney`). */
+  daylight?: { full?: boolean; evenings?: number; beast?: string };
   /** Lets so many rains back in at the temple of Swelter, from the left, or with 0 shuts them all up again. */
   rains?: number;
   /** Puts a sprig of sweet-nod behind the player's ear, at any hour. It wilts at the next dawn. */
