@@ -117,7 +117,9 @@ describe('into her and under', () => {
     // Where on the sea they are is the yard, and so are they on a chart.
     expect(pint(page).outside(page.seat)).toEqual({ x: YARD.x, z: YARD.z });
     ask(page, { type: 'up' });
-    expect(Math.hypot(page.seat.placed.x - YARD.lies.x, page.seat.placed.z - YARD.lies.z)).toBeLessThan(1);
+    expect(
+      Math.hypot(page.seat.placed.x - YARD.lies.x, page.seat.placed.z - YARD.lies.z),
+    ).toBeLessThan(1);
     ask(page, { type: 'out' });
     expect(page.seat.aboard).toBeUndefined();
   });
