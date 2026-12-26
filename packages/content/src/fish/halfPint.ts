@@ -305,8 +305,8 @@ export const HALF_PINT_FISH: readonly FishSpecies[] = [
     area: 'half-pint',
     rarity: 'uncommon',
     hint: 'Wound round something one winter, and never taken down.',
-    weight: { min: 0.7, max: 4.9 },
-    pricePerKg: 8.6,
+    weight: { min: 0.15, max: 0.95 },
+    pricePerKg: 44,
     look: {
       length: 1,
       depth: 0.12,

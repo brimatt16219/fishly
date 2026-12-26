@@ -3,6 +3,7 @@ import {
   AQUARIUM,
   BOAT_DOCKS,
   CAST_RULES,
+  HALF_PINT,
   INSIDE_ROOMS,
   INSIDES,
   LOOKS,
@@ -30,6 +31,8 @@ function startFor({ x, z }: { x: number; z: number }): { x: number; z: number } 
   const room = insideAt(INSIDE_ROOMS, x, z);
   const door = doors.find(({ to }) => room !== undefined && to.room === room.room.id);
   if (door) return door.to;
+  // Nor is there one to the banker's hall: one climbs out of a pool.
+  if (room?.inside.noWayOut === 'half-pint') return HALF_PINT.hall;
   const place = placeAt(SEA, x, z);
   if (!place) throw new Error(`Nothing is at ${x}, ${z}`);
   if (place === SEA.places[0]) return SPAWN;

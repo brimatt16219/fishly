@@ -31,8 +31,6 @@ export const PASSER_ODDS: PasserOdds = {
     'cap-shade': 'What it is goes by how far down one is oneself (`toadstools.ts`).',
     'half-light': 'What it is goes by how far down one is oneself (`toadstools.ts`).',
     'toad-light': 'What it is goes by how far down one is oneself (`toadstools.ts`).',
-    'the-green': 'Its fish are there for good, on rounds of their own (`halfPint.ts`).',
-    'the-snow': 'Its fish are there for good, on rounds of their own (`halfPint.ts`).',
     'cup-wake': 'It is the wake of a cup, and goes where the cup goes.',
     'odd-day': 'One fish at a time is in it, while a lid is open.',
     'level-water': 'It is there for ten minutes, for whoever has paid the scales.',
