@@ -68,9 +68,9 @@ const GREEN: PintLayer = {
   grows: {
     seed: 71,
     models: [
-      ['deep-kelp', 3, 420],
-      ['deep-coral', 2, 80],
-      ['deep-stone', 2, 80],
+      ['deep-kelp', 3, 1800],
+      ['deep-coral', 2, 420],
+      ['deep-stone', 2, 260],
     ],
   },
   finds: [
@@ -197,9 +197,9 @@ const SNOW: PintLayer = {
   grows: {
     seed: 72,
     models: [
-      ['deep-drift', 2, 150],
-      ['deep-stone', 2, 80],
-      ['deep-feather', 2, 160],
+      ['deep-drift', 2, 600],
+      ['deep-stone', 2, 260],
+      ['deep-feather', 2, 900],
     ],
   },
   finds: [

@@ -2870,6 +2870,7 @@ async function start(): Promise<void> {
         child !== player &&
         child !== others.group &&
         child !== boats.group &&
+        child !== pint?.group &&
         child !== dawdler?.group &&
         child !== daylight?.group &&
         child !== raft?.group &&
@@ -3061,6 +3062,8 @@ async function start(): Promise<void> {
   const isOpenWater = (x: number, z: number): boolean => {
     // The net that a letter is for is as good as water.
     if (small?.takesLetter(x, z)) return true;
+    // Straight down out of the Half-Pint there is always some.
+    if (pint?.lands) return true;
     if (!works.isThere(walk?.waterAt(x, z)) || !late.isThere(walk?.waterAt(x, z))) return false;
     const level = poolLevel(x, z);
     const ground = groundAt(x, z);
@@ -3620,6 +3623,7 @@ async function start(): Promise<void> {
     sky.room = pint?.light;
     scene.background = layer ? deepDark.setHex(layer.look.dark) : outside;
     water.mesh.visible = !layer;
+    splashes.mesh.visible = !layer;
     weatherShow.group.visible = !layer;
     setReflections(QUALITY[quality].reflections && !layer);
     lampClock = 1;
@@ -6760,6 +6764,7 @@ async function start(): Promise<void> {
   let deepTips = 0;
   /** Where a cast of this charge would land. */
   const landingFor = (charge: number): { x: number; z: number } => {
+    if (pint?.lands) return pint.lands;
     const { x, z } = player.position;
     if (kite && flies()) return kite.spot(x, z, facing);
     const hole = crew.aboard ? undefined : frost?.lands(x, z, facing);
@@ -7369,8 +7374,10 @@ async function start(): Promise<void> {
     if (!line.isFlown) {
       sound.play(isLava(x, z) ? 'sizzle' : 'plunk');
       if (hasDuck()) sound.play('squeak');
-      ripple(x, z);
-      splashes.burst(x, z, 7);
+      if (!pint?.lands) {
+        ripple(x, z);
+        splashes.burst(x, z, 7);
+      }
     }
     loop.lineLanded();
   };
@@ -9423,7 +9430,7 @@ async function start(): Promise<void> {
       }
     }
     const friendInSight = toFriend !== undefined && !panelOpen && !card.visible;
-    if (glass.on || homes?.seeks) pointed = false;
+    if (glass.on || homes?.seeks || pint?.isIn) pointed = false;
     guideBar.update(
       arches?.next ??
         ring?.next ??

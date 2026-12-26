@@ -45,6 +45,8 @@ const LEAST = 4;
 const DIM = 0.75;
 /** Metres at which others are put where the room has them at once, not slid there. */
 const JUMPS = 6;
+/** Metres that her own place may differ from what comes back of it. */
+const ECHO = 1.5;
 
 export interface PintStage {
   rules: HalfPintRules;
@@ -309,7 +311,9 @@ export class HalfPintDesk {
           if (index !== this.index || !this.isLamp) hull.light = { x: lightX, z: lightZ };
           if (Math.hypot(hull.shown.x - x, hull.shown.z - z) > JUMPS)
             Object.assign(hull.shown, { x, z });
-          if (index === this.index && this.wasStill) this.putAt(hull.heard);
+          // What this page said a moment ago comes back a little late: only a real step is followed.
+          const off = Math.hypot(this.drift.x - x, this.drift.z - z);
+          if (index === this.index && this.wasStill && off > ECHO) this.putAt(hull.heard);
         }
         return;
       case 'charms':
@@ -460,7 +464,12 @@ export class HalfPintDesk {
     const { rules, models } = this.stage;
     this.seconds = seconds;
     this.player = { x: player.x, z: player.z };
-    this.index = hullIndex(aboard);
+    const index = hullIndex(aboard);
+    if (index !== this.index) {
+      this.index = index;
+      this.wasStill = true;
+      if (this.own) this.putAt(this.own.heard);
+    }
     const { own, layer } = this;
     if (this.button.hidden !== !own || own?.view !== this.counted) {
       this.button.hidden = !own;

@@ -11,7 +11,7 @@ const RIM = 9;
 const PLATE = 46;
 /** Past the light each step of the dark is so many pixels wide, and this much of it lies over the picture. */
 const STEP_WIDE = 13;
-const STEPS = [0, 0.26, 0.42, 0.56, 0.66] as const;
+const STEPS = [0, 0.15, 0.27, 0.38, 0.48] as const;
 
 export interface Drawn {
   /** The picture's size and the window's radius, in its own pixels. */
@@ -188,7 +188,7 @@ export class PintWindow {
           const isRivet = (px === 4 || px === PLATE - 4) && (py === 4 || py === PLATE - 4);
           // Lighter over the window than under it, a whole plate at a time.
           const isLower = dy >= PLATE;
-          put(x, y, isSeam ? 'eye' : isRivet ? 'barrel' : isLower ? 'post' : 'plankDark');
+          put(x, y, isSeam ? 'eye' : isRivet ? 'plankDark' : isLower ? 'wreckTar' : 'post');
         }
       }
     }

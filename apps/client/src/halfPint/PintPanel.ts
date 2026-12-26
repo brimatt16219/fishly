@@ -147,8 +147,8 @@ export class PintPanel extends ListPanel {
       return {
         key: layer.id,
         name: layer.name,
-        count: `Level ${layer.level}`,
         details: [
+          `Meant for level ${layer.level}`,
           under === layer.id
             ? 'You are here'
             : isOpen
@@ -177,7 +177,6 @@ export class PintPanel extends ListPanel {
     return {
       title: rules.name,
       sides: 1,
-      lines: 2,
       body: [this.group('Down'), ...down, this.group('Her parts'), ...parts],
       hint: 'What you find is yours for good, in whose boat you ever sit.',
     };
