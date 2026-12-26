@@ -238,9 +238,10 @@ describe('the model files', () => {
               expect(Math.abs(value)).toBeLessThanOrEqual(13);
             }
           } else if (model.group === 'hunts' && model.sits === 'joint') {
-            // Pieces of a clam as big as a cottage and of a whale.
+            // Pieces of a clam as big as a cottage and of a whale, and lines that come down out of the picture.
+            const most = model.name === 'tug-line' ? 14 : 8;
             for (const value of [...version.min, ...version.max]) {
-              expect(Math.abs(value)).toBeLessThanOrEqual(8);
+              expect(Math.abs(value)).toBeLessThanOrEqual(most);
             }
           } else if (model.group === 'islet-old-daylight-beasts') {
             // The bodies, heads and wings of animals none of which is smaller than a house.

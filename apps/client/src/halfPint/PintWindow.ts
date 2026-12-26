@@ -19,17 +19,35 @@ export interface Drawn {
   height: number;
   radius: number;
   dark: number;
-  /** From the middle of the window, in pixels. */
-  lamp: { x: number; y: number; radius: number };
+  /** How much darker than elsewhere it is there: 1 for as dark as usual. */
+  night: number;
+  /** Her own lamp first, and whatever else gives light, from the middle of the window, in pixels. */
+  lights: readonly PintGlow[];
+}
+
+export interface PintGlow {
+  x: number;
+  y: number;
+  radius: number;
 }
 
 type Rgb = readonly [number, number, number];
 const split = (hex: number): Rgb => [hex >> 16, (hex >> 8) & 255, hex & 255];
 const css = (hex: number): string => `#${hex.toString(16).padStart(6, '0')}`;
 
+/** It is never quite black out there, or one could not find the way. */
+const DARKEST = 0.82;
+/** Ticks of the flame round the rim of the window. */
+const TICKS = 40;
+
 /** How dark a pixel is that lies so far past the edge of the light. */
-export const darkAt = (past: number): number =>
-  past <= 0 ? 0 : (STEPS[Math.min(STEPS.length - 1, 1 + Math.floor(past / STEP_WIDE))] ?? 0);
+export const darkAt = (past: number, night = 1): number =>
+  past <= 0
+    ? 0
+    : Math.min(
+        DARKEST,
+        (STEPS[Math.min(STEPS.length - 1, 1 + Math.floor(past / STEP_WIDE))] ?? 0) * night,
+      );
 
 export class PintWindow {
   readonly element = document.createElement('canvas');
@@ -56,7 +74,7 @@ export class PintWindow {
     this.over.hidden = true;
   }
 
-  draw({ width, height, radius, dark, lamp }: Drawn): void {
+  draw({ width, height, radius, dark, night, lights: all }: Drawn): void {
     const { element, over, context } = this;
     if (!context) return;
     element.hidden = false;
@@ -74,7 +92,10 @@ export class PintWindow {
       this.plates(this.image, radius);
       context.putImageData(this.image, 0, 0);
     }
-    const lit = `${lamp.x} ${lamp.y} ${lamp.radius} ${dark}`;
+    // Those too far off to brighten any of it are left out.
+    const past = STEP_WIDE * STEPS.length;
+    const lights = all.filter((one) => Math.hypot(one.x, one.y) < radius + one.radius + past);
+    const lit = `${lights.map((one) => `${one.x} ${one.y} ${one.radius}`).join()} ${dark} ${night}`;
     if (lit === this.lit || !this.image) return;
     this.lit = lit;
     const [midX, midY] = [Math.floor(width / 2), Math.floor(height / 2)];
@@ -86,11 +107,13 @@ export class PintWindow {
         const [x, y] = [midX + dx, midY + dy];
         if (x < 0 || y < 0 || x >= width || y >= height) continue;
         const i = (y * width + x) * 4;
-        const past = Math.hypot(dx - lamp.x, dy - lamp.y) - lamp.radius;
+        let from = Number.POSITIVE_INFINITY;
+        for (const one of lights)
+          from = Math.min(from, Math.hypot(dx - one.x, dy - one.y) - one.radius);
         data[i] = r;
         data[i + 1] = g;
         data[i + 2] = b;
-        data[i + 3] = Math.round(darkAt(past) * 255);
+        data[i + 3] = Math.round(darkAt(from, night) * 255);
       }
     }
     const [left, top] = [Math.max(0, midX - radius), Math.max(0, midY - radius)];
@@ -117,6 +140,8 @@ export class PintWindow {
     gone: { x: number; y: number },
     { passed, seconds, perMetre }: { passed: number; seconds: number; perMetre: number },
     rings: readonly { turn: number; rings: number; isWhale: boolean }[],
+    /** How much is left of the flame in her lamp, up to 1. */
+    flame = 0,
   ): void {
     const { pen, over, radius } = this;
     if (!pen) return;
@@ -139,6 +164,15 @@ export class PintWindow {
       pen.fillStyle = css(colors[flake.k % colors.length] ?? 0xffffff);
       const size = flake.far > 1 ? 2 : 1;
       pen.fillRect(midX + x, midY + y, size, size);
+    }
+    // The flame burns down round the rim, and blinks when it is nearly out.
+    const isLow = flame < 0.25 && Math.floor(seconds * 5) % 2 === 0;
+    for (let k = 0; k < Math.ceil(flame * TICKS); k++) {
+      const angle = (k / TICKS) * Math.PI * 2 - Math.PI / 2;
+      pen.fillStyle = css(PALETTE[isLow ? 'sparkWhite' : 'lampYellow']);
+      const far = radius - 5;
+      const [x, y] = [Math.round(Math.cos(angle) * far), Math.round(Math.sin(angle) * far)];
+      pen.fillRect(midX + x - 1, midY + y - 1, 3, 3);
     }
     const lit = Math.floor(seconds * 3) % 4;
     for (const { turn, rings: many, isWhale } of rings) {

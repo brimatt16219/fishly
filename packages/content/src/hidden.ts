@@ -15,6 +15,7 @@ import { GODSDEEP_ERRAND_TITLES } from './godsdeepErrands.ts';
 import { GODSDEEP_HIDDEN } from './godsdeepFolk.ts';
 import { GODSDEEP_TITLES } from './godsdeepTale.ts';
 import { HALF_PINT_HIDDEN, HALF_PINT_TITLES } from './halfPintFolk.ts';
+import { HALF_PINT_LOWER_HIDDEN, HALF_PINT_LOWER_TITLES } from './halfPintLowerFolk.ts';
 import { HUNT_TITLES } from './huntGear.ts';
 import { CORAL_HIDDEN, CORAL_TITLES } from './insides/coralTale.ts';
 import { EAR_HIDDEN, EAR_TITLES } from './insides/emberTale.ts';
@@ -77,6 +78,7 @@ export const HIDDEN_PLACES: readonly HiddenPlace[] = [
   ...UNLANDED_HIDDEN,
   ...SWALLOW_HIDDEN,
   ...HALF_PINT_HIDDEN,
+  ...HALF_PINT_LOWER_HIDDEN,
   ...CORAL_HIDDEN,
   ...ISLES_HIDDEN,
   {
@@ -219,6 +221,7 @@ export const TITLES: readonly Title[] = [
   ...UNLANDED_TITLES,
   ...SWALLOW_TITLES,
   ...HALF_PINT_TITLES,
+  ...HALF_PINT_LOWER_TITLES,
   ...CORAL_TITLES,
   ...FEN_WITHIN_TITLES,
   ...CALDERA_TITLES,

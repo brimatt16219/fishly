@@ -3,6 +3,15 @@ import { rate } from './rarity';
 
 /** Seconds the banner stays, from dropping in to leaving. Its styles step through the same time. */
 export const BANNER_SECONDS = 3.2;
+/** So many things are named; of more, how many there are. On a phone each takes two rows. */
+const NAMED = 5;
+
+/** The lines of a level: what it opened, without filling the screen after many levels at once. */
+export function openedLines(opened: readonly string[]): string[] {
+  const named = opened.length > NAMED + 1 ? opened.slice(0, NAMED) : opened;
+  const more = opened.length - named.length;
+  return [...named.map((words) => `Opened: ${words}`), ...(more > 0 ? [`And ${more} more`] : [])];
+}
 
 /**
  * The banner for a moment worth naming: a new level and what it opened, or a
@@ -46,7 +55,7 @@ export class LevelBanner {
     this.announce(
       'New level',
       `Level ${level}`,
-      opened.length > 0 ? opened.map((words) => `Opened: ${words}`) : [levelLine(level)],
+      opened.length > 0 ? openedLines(opened) : [levelLine(level)],
       shown,
     );
   }

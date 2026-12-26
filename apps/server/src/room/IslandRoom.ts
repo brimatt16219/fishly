@@ -211,6 +211,7 @@ import {
   winchAt,
   winchOf,
   withinReach,
+  xpToNext,
   xpToReach,
 } from '@fishly/shared';
 import type { Auth, SignInMethods } from '../auth/auth.ts';
@@ -1159,6 +1160,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.tellPlace(seat);
     },
     kept: (seat, record, xp) => this.roundDone(seat, { coins: 0, xp }, record),
+    nextLevel: (seat) => xpToNext(seat.host.level, islandSettings.content.levels),
   });
 
   /** Where players were who have just come back, and what the sea before this one had filled. */

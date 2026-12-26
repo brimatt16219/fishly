@@ -75,7 +75,8 @@ const LINK = 0.9;
 
 /** Everything that stands in a layer and never moves, round its middle. */
 export function standing(layer: PintLayer): Placement[] {
-  const { chain, things, grows, finds, ways, radius } = layer;
+  const { chain, things, grows, finds, ways, radius, link, bare = [], lights, miles } = layer;
+  const [model, every] = link ? [link.model, link.every] : ['deep-chain', LINK];
   const out: Placement[] = things.map(([model, x, z, turn = 0, variant = 0, scale = 1]) => ({
     ...{ model, x, y: 0, z, turn: (turn * Math.PI) / 180, variant, scale },
   }));
@@ -84,17 +85,23 @@ export function standing(layer: PintLayer): Placement[] {
     const [bx, bz] = chain[i] as Corner;
     const long = Math.hypot(bx - ax, bz - az);
     const turn = Math.atan2(bx - ax, bz - az);
-    for (let far = 0; far < long; far += LINK) {
+    for (let far = 0; far < long; far += every) {
       const t = far / long;
       out.push({
-        ...{ model: 'deep-chain', x: ax + (bx - ax) * t, y: 0, z: az + (bz - az) * t },
-        turn: turn + Math.sin((far + i) * 1.7) * 0.12,
+        ...{ model, x: ax + (bx - ax) * t, y: 0, z: az + (bz - az) * t },
+        // A chain lies as it fell, and paving as it was laid.
+        turn: turn + (link ? 0 : Math.sin((far + i) * 1.7) * 0.12),
       });
     }
   }
   const next = seeded(grows.seed);
+  // What the page puts there by what the room says of it: lights, milestones, the end of a road.
+  const put = [...(lights ? [lights.pilot, ...lights.buoys] : []), ...(miles?.stones ?? [])];
   const isClear = (at: Spot): boolean =>
-    fromLine(chain, at) > CLEAR_OF_CHAIN &&
+    fromLine(chain, at) > (link?.clear ?? CLEAR_OF_CHAIN) &&
+    bare.every(([x, z, far]) => Math.hypot(x - at.x, z - at.z) > far) &&
+    put.every(({ x, z }) => Math.hypot(x - at.x, z - at.z) > CLEAR_OF_THINGS) &&
+    (!miles || Math.hypot(miles.ends.x - at.x, miles.ends.z - at.z) > CLEAR_OF_THINGS * 2) &&
     things.every(([, x, z]) => Math.hypot(x - at.x, z - at.z) > CLEAR_OF_THINGS) &&
     [...finds, ...ways].every(
       ({ x, z }) =>
@@ -157,9 +164,14 @@ export interface AtHand {
 /** What the button is for where she is now. */
 export function atHand(
   rules: Pick<HalfPintRules, 'takes'>,
-  layer: Pick<PintLayer, 'finds' | 'ways'>,
+  layer: Pick<PintLayer, 'finds' | 'ways' | 'miles'>,
   at: Spot,
-  { has, found, isHelm }: { has: readonly string[]; found: readonly string[]; isHelm: boolean },
+  {
+    has,
+    found,
+    isHelm,
+    passed = 0,
+  }: { has: readonly string[]; found: readonly string[]; isHelm: boolean; passed?: number },
 ): AtHand | undefined {
   const find = pintFindAt(layer, rules, at, found);
   if (find) {
@@ -169,7 +181,10 @@ export function atHand(
       ...(!isPintOpen(find, has) && { without: find.without ?? '' }),
     };
   }
-  const way = isHelm ? pintWayAt(layer, at) : undefined;
+  const { miles } = layer;
+  const near = isHelm ? pintWayAt(layer, at) : undefined;
+  // At the end of a road there is nothing until its milestones have been passed.
+  const way = near && near.id === miles?.way && passed < miles.stones.length ? undefined : near;
   return (
     way && {
       ...{ type: 'way', id: way.id, label: way.label },

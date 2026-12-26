@@ -439,10 +439,10 @@ def dangles_ballast(m, v):
 @thing("dangles-case")
 def dangles_case(m, v):
     """A piece of luggage for a goose, with labels of places it has not been to."""
-    m.box(0.72, 0.46, 0.3).at(0, 0.04, 0).paint("bootLeather")
+    m.box(0.72, 0.46, 0.3).at(0, 0.01, 0).paint("bootLeather")
     for x in (-0.22, 0.22):
-        m.box(0.08, 0.48, 0.32).at(x, 0.03, 0).paint("bootLeatherDark")
-    m.box(0.26, 0.07, 0.07).at(0, 0.52, 0).paint("bootLeatherDark")
+        m.box(0.08, 0.48, 0.32).at(x, 0, 0).paint("bootLeatherDark")
+    m.box(0.26, 0.07, 0.07).at(0, 0.49, 0).paint("bootLeatherDark")
     m.box(0.18, 0.14, 0.02).tilt(z=9).at(0, 0.2, 0.16).paint("lampPaper")
     m.box(0.14, 0.1, 0.02).tilt(z=-14).at(0.0, 0.1, 0.17).paint("canvasRed")
     m.stands(0.7, 0.4)
@@ -653,8 +653,8 @@ def counterweight_rod(m, v):
     shaft(m, 0.08, 0.05, ["clothNavy", "paintWhite", "clothNavy", "paintWhite", "clothNavy"], pieces=5, sides=6)
     for z, r in ((0.02, 0.17), (1.5, 0.13)):
         stick(m, (z, 0.0), (z, -0.26), "brass", 0.045)
-        plate(m, around(z, -0.36, r, 9), "deepInk", 0.2)
-        plate(m, around(z, -0.36, r * 0.5, 7), "bellGold", 0.24)
+        plate(m, around(z, -0.33, r, 9), "deepInk", 0.2)
+        plate(m, around(z, -0.33, r * 0.5, 7), "bellGold", 0.24)
     # The arm between them, that always hangs level.
     stick(m, (0.02, -0.18), (1.5, -0.18), "brass", 0.03)
     plate(m, [(0.7, -0.18), (0.82, -0.18), (0.76, 0.0)], "parasolRed", 0.12)
@@ -686,7 +686,7 @@ def skyhook_rod(m, v):
     plate(m, [(0.56, 0.0), (0.64, 0.17), (0.78, 0.17), (0.78, -0.17), (0.64, -0.17)], "paintWhite", 0.26)
     plate(m, [(0.78, 0.17), (0.92, 0.17), (1.02, 0.0), (0.92, -0.17), (0.78, -0.17)], "parasolRed", 0.26)
     # The hook, the way they see it from above.
-    bent(m, [(1.36, 0.0), (1.36, 0.3), (1.46, 0.46), (1.62, 0.44), (1.68, 0.28)], ["fishSilver", "sparkWhite"], 0.055, 0.04, 5)
+    bent(m, [(1.36, 0.0), (1.36, 0.3), (1.46, 0.44), (1.62, 0.42), (1.68, 0.28)], ["fishSilver", "sparkWhite"], 0.055, 0.04, 5)
     plate(m, [(1.68, 0.24), (1.6, 0.36), (1.75, 0.4)], "sparkWhite", 0.08)
     for z, y, r in ((1.24, -0.03, 0.12), (1.36, -0.08, 0.14), (1.5, -0.04, 0.12)):
         plate(m, around(z, y, r, 8), "cloudWhite", 0.24).use("flame")

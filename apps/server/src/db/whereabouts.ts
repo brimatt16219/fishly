@@ -27,7 +27,7 @@ export interface Whereabouts {
   /** In the Swallow, with their boat in there by its kind, if it was (`room/Swallow.ts`). */
   swallowed?: { boat?: string };
   /** Under water in the Half-Pint: the layer, round its middle, where she went down, and whose she is if not theirs. */
-  dived?: { layer: string; x: number; z: number; entry: string; host?: string };
+  dived?: { layer: string; x: number; z: number; entry: string; host?: string; miles?: number };
 }
 
 const isNumber = (value: unknown): value is number =>
@@ -55,11 +55,17 @@ export function readWhereabouts(value: unknown): Whereabouts | undefined {
 }
 
 function readDived(value: unknown): Pick<Whereabouts, 'dived'> {
-  const { layer, x, z, entry, host } = (value ?? {}) as Record<string, unknown>;
+  const { layer, x, z, entry, host, miles } = (value ?? {}) as Record<string, unknown>;
   if (typeof layer !== 'string' || typeof entry !== 'string' || !isNumber(x) || !isNumber(z)) {
     return {};
   }
-  return { dived: { layer, x, z, entry, ...(typeof host === 'string' && { host }) } };
+  return {
+    dived: {
+      ...{ layer, x, z, entry },
+      ...(typeof host === 'string' && { host }),
+      ...(isNumber(miles) && { miles }),
+    },
+  };
 }
 
 /** Keeps it, for the page that has the player: one small statement. */

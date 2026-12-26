@@ -3,6 +3,7 @@ import {
   inRoom,
   type OutlineId,
   type PintEntry,
+  type PintHall,
   type PintLayer,
   type PintWay,
 } from '@fishly/content';
@@ -24,6 +25,7 @@ import {
   pintFindAt,
   pintFishAt,
   pintFoundOf,
+  pintHall,
   pintLayer,
   pintLies,
   pintPieces,
@@ -39,6 +41,7 @@ import {
 import type { Around } from './around.ts';
 import { Carrier } from './Carrier.ts';
 import type { Afloat } from './Fleet.ts';
+import { PintBelow } from './HalfPintBelow.ts';
 import type { Seat } from './IslandRoom.ts';
 
 /** How much farther than its page thinks a player may be from what they reach for, in metres. */
@@ -74,6 +77,8 @@ export interface PintWorld {
   carried(seat: Seat): void;
   /** What a player has found, to be kept with the XP that it brings. */
   kept(seat: Seat, record: QuestRecord, xp: number): void;
+  /** The XP from their level to the next: a find brings nobody more than that. */
+  nextLevel(seat: Seat): number;
 }
 
 /** What somebody who went away in her has to be given back: `Returning.ts`. */
@@ -84,10 +89,12 @@ export interface Dived {
   entry: string;
   /** The player whose she is, by their own id, if she is another's. */
   host?: string;
+  /** How many milestones she had passed. */
+  miles?: number;
 }
 
 /** One of them, out on the water or under it. */
-interface Hull {
+export interface Hull {
   owner: string;
   /** Everybody aboard, and whoever is in the hall and comes back to her, as they sit. */
   crew: string[];
@@ -179,6 +186,8 @@ export class HalfPint {
   private said = '[]';
   private last: number | undefined;
   private toldAt = 0;
+  /** The five lights, the milestones and the window of the city. */
+  private readonly below: PintBelow;
   /** Development: how far the whales' clock is put on, in seconds. */
   private skew = 0;
 
@@ -188,6 +197,15 @@ export class HalfPint {
     this.world = world;
     this.hulls = Array.from({ length: rules.most }, () => undefined);
     this.backs = this.hulls.map((_, index) => new PintCarrier(this, index, rules));
+    this.below = new PintBelow({
+      now: () => this.now,
+      aboard: (hull) => this.aboard(hull),
+      hullsIn: (layer) => this.hulls.flatMap((hull) => (hull?.layer === layer ? [hull] : [])),
+      within: (id) => [...room.seats()].filter((seat) => world.roomOf(seat) === id),
+      foundBy: (seat) => this.foundBy(seat),
+      give: (seat, find, hull) => this.give(seat, find, hull),
+      tell: (seat, message) => this.tell(seat, message),
+    });
   }
 
   private get now(): number {
@@ -248,6 +266,7 @@ export class HalfPint {
       (whale) => fromPintWhale(whale, hull.at) <= (whales?.wake ?? 0),
     );
     if (near && whales) wait = whales.wait;
+    wait = Math.min(wait, this.below.wait(layer, hull.at));
     const charms = this.charmsOf(layer);
     const beside = nearestPintSwim(layer, charms, now, hull.at);
     const swim = beside && beside.away <= this.rules.beside ? layer.swims[beside.index] : undefined;
@@ -275,6 +294,13 @@ export class HalfPint {
     if (!layer) return;
     this.tellCharms(layer, seat);
     this.tell(seat, this.movesIn(layer));
+    this.greetBelow(seat);
+  }
+
+  /** What of the lights and the milestones is so, for somebody who sits down in her. */
+  private greetBelow(seat: Seat): void {
+    const hull = this.of(seat);
+    if (hull?.layer) this.below.greet(seat, hull, hull.layer);
   }
 
   left({ id }: Seat): void {
@@ -294,11 +320,12 @@ export class HalfPint {
     return {
       ...{ layer: hull.layer.id, x, z, entry: hull.entry.id },
       ...(host !== undefined && { host }),
+      ...this.below.kept(hull),
     };
   }
 
   /** Somebody who lost the connection under water is back soon enough: where they sat. */
-  back(seat: Seat, { layer: id, x, z, entry: at, host }: Dived): boolean {
+  back(seat: Seat, { layer: id, x, z, entry: at, host, miles }: Dived): boolean {
     const theirs = this.hulls.find(
       (hull) => hull && host !== undefined && this.room.seat(hull.owner)?.playerId === host,
     );
@@ -313,6 +340,7 @@ export class HalfPint {
     const hull = this.launch(seat, entry);
     if (!hull) return false;
     this.lower(hull, layer, { x, z });
+    this.below.lowered(hull, layer, miles);
     this.sit(seat, hull, 'back');
     return true;
   }
@@ -470,7 +498,8 @@ export class HalfPint {
     if (this.helmOf(hull) !== seat.id) return 'helm';
     const way = pintWayAt(hull.layer, hull.at, REACH_SLACK);
     if (way?.id !== id) return 'away';
-    if (!isPintOpen(way, [...hull.has])) return 'shut';
+    if (!isPintOpen(way, [...hull.has]) || !this.below.isOpen(hull, hull.layer, way.id))
+      return 'shut';
     if (this.crewBusy(hull)) return 'crew';
     const { to } = way;
     if (!('layer' in to)) {
@@ -492,37 +521,42 @@ export class HalfPint {
       const at = inRoom(to.room, to.x + (i - (crew.length - 1) / 2) * 0.8, to.z);
       const facing = (to.facing * Math.PI) / 180;
       this.world.stand(one, { ...at, facing }, 'In you go.');
-      this.tell(one, { type: 'went', to: to.leaves ? 'pipe' : 'hall' });
+      this.tell(one, { type: 'went', to: to.leaves ? 'pipe' : 'hall', room: to.room });
     });
     this.lieStill(hull);
     if (to.leaves) hull.crew = [];
     this.settle();
   }
 
+  private hallOf(seat: Seat): PintHall | undefined {
+    return pintHall(this.rules, this.world.roomOf(seat));
+  }
+
   private isInHall(seat: Seat): boolean {
-    return this.world.roomOf(seat) === this.rules.hall.room;
+    return this.hallOf(seat) !== undefined;
   }
 
   private outOfHall(seat: Seat): PintProblem | undefined {
-    const { hall } = this.rules;
-    if (!this.isInHall(seat)) return 'away';
+    const hall = this.hallOf(seat);
+    if (!hall) return 'away';
     const { x, z } = seat.placed;
     if (Math.hypot(x - hall.x, z - hall.z) > hall.reach + REACH_SLACK) return 'away';
     const hull = this.inHall.get(seat.id);
     this.inHall.delete(seat.id);
     if (hull?.crew.includes(seat.id) && this.hulls.includes(hull)) this.sit(seat, hull, 'back');
-    // Whose boat is gone from under them is sent up by the banker.
-    else this.toYard(seat, 'Mr Small Change has you sent up. He makes a note of it.');
+    // Whose boat is gone from under them is sent up by whoever lives there.
+    else this.toYard(seat, hall.sends);
     return undefined;
   }
 
   private take(seat: Seat, id: string): PintProblem | undefined {
     const hull = this.of(seat);
-    const { find } = this.rules.hall;
-    if (!hull && this.isInHall(seat) && id === find.id) {
+    const find = hull ? undefined : this.hallOf(seat)?.find;
+    if (find && id === find.id) {
       if (this.foundBy(seat).includes(id)) return 'had';
       const { x, z } = seat.placed;
       if (Math.hypot(x - find.x, z - find.z) > this.rules.takes + REACH_SLACK) return 'away';
+      if (!isPintOpen(find, pintPieces(this.foundBy(seat)), this.foundBy(seat))) return 'shut';
       this.give(seat, find, this.inHall.get(seat.id));
       return undefined;
     }
@@ -535,10 +569,15 @@ export class HalfPint {
     return undefined;
   }
 
-  /** Something is found, once for each player: kept, and screwed onto her if she is theirs. */
-  private give(seat: Seat, { id, xp }: { id: string; xp: number }, hull: Hull | undefined): void {
+  /**
+   * Something is found, once for each player: kept, and screwed onto her if she is theirs.
+   * It brings one level at most, so that a guest far below the layer is not carried up ten.
+   */
+  private give(seat: Seat, find: { id: string; xp: number }, hull: Hull | undefined): void {
+    const { id } = find;
     const had = this.foundBy(seat);
     if (had.includes(id)) return;
+    const xp = Math.min(find.xp, this.world.nextLevel(seat));
     const found = [...had, id];
     this.found.set(seat.id, found);
     this.world.kept(seat, { ...newQuest(HALF_PINT_RECORD), found, count: found.length }, xp);
@@ -619,6 +658,7 @@ export class HalfPint {
       if (this.lampOf(hull) === undefined) hull.light = { x: 0, z: 0 };
       this.shine(hull, hull.layer, now, passed);
       this.watch(hull, hull.layer, now);
+      this.below.tick(hull, hull.layer);
     }
     if (now - this.toldAt >= TELLS_EVERY || now < this.toldAt) {
       this.toldAt = now;
@@ -647,6 +687,7 @@ export class HalfPint {
     for (const id of this.charms.keys()) {
       if (!this.hulls.some((hull) => hull?.layer?.id === id)) this.charms.delete(id);
     }
+    this.below.settle();
   }
 
   /** What the light falls on for long enough stops for it, once, and then has seen enough. */
@@ -687,7 +728,8 @@ export class HalfPint {
     if (!find) return;
     const crew = this.aboard(hull).filter((seat) => !this.foundBy(seat).includes(find.id));
     if (crew.length === 0) return;
-    const sees = pintWide(this.rules, [...hull.has]) / 2 - 1;
+    // Whales are seen; a jelly is gone through.
+    const sees = whales?.form === 'jelly' ? 0.01 : pintWide(this.rules, [...hull.has]) / 2 - 1;
     if (!pintWhalesAt(layer, now).some((whale) => fromPintWhale(whale, hull.at) < sees)) return;
     for (const seat of crew) this.give(seat, find, hull);
   }
@@ -791,15 +833,20 @@ export class HalfPint {
     if (!layer) return;
     this.tellCharms(layer, seat);
     this.tell(seat, this.movesIn(layer));
+    this.greetBelow(seat);
   }
 
   private goDown(hull: Hull, layer: PintLayer): void {
     this.pullIn(hull, 'Down she goes.');
     this.lower(hull, layer, { x: 0, z: 0 });
+    this.below.lowered(hull, layer);
     for (const seat of this.aboard(hull)) this.world.carried(seat);
     this.tellHulls();
     this.tellCrew(hull, { type: 'went', to: 'down', layer: layer.id });
-    for (const seat of this.aboard(hull)) this.tellCharms(layer, seat);
+    for (const seat of this.aboard(hull)) {
+      this.tellCharms(layer, seat);
+      this.greetBelow(seat);
+    }
     this.tellMoves();
   }
 
@@ -905,7 +952,7 @@ export class HalfPint {
   /** Lends her, gives parts, puts a player into a layer or the hall, or has the whales come. Gives where to stand. */
   choose(
     seat: Seat,
-    { found, go, at, whales }: NonNullable<ClockChange['halfPint']>,
+    { found, go, at, whales, miles }: NonNullable<ClockChange['halfPint']>,
   ): Pose | undefined {
     if (found) {
       this.found.set(seat.id, found);
@@ -914,11 +961,17 @@ export class HalfPint {
       this.tellFound(seat);
     }
     if (whales !== undefined) {
-      const layer = this.rules.layers.find((one) => one.whales);
+      const here = this.of(seat)?.layer;
+      const layer = here?.whales ? here : this.rules.layers.find((one) => one.whales);
       const every = layer?.whales?.every ?? 1;
       // The clock only ever goes forward: what has stopped for a light stays so.
       this.skew += (((every - whales - this.now) % every) + every) % every;
       for (const one of this.rules.layers) if (this.charms.has(one.id)) this.tellCharms(one);
+    }
+    const under = this.of(seat);
+    if (miles !== undefined && under?.layer) {
+      this.below.lowered(under, under.layer, miles);
+      this.greetBelow(seat);
     }
     if (go === undefined) return undefined;
     this.lentTo.add(seat.id);
@@ -932,6 +985,7 @@ export class HalfPint {
     if (!hull) return undefined;
     const [x = 0, z = 0] = at ?? [];
     this.lower(hull, layer, { x, z });
+    this.below.lowered(hull, layer, miles);
     this.sit(seat, hull, 'in');
     return undefined;
   }

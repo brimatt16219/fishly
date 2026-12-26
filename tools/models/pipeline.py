@@ -198,6 +198,8 @@ MODULES = (
     "place_half_pint",
     "place_half_pint_deep",
     "place_half_pint_inside",
+    "place_half_pint_lower",
+    "place_half_pint_lower_inside",
     "late_rods",
     "furniture",
     "joke_boats",

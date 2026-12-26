@@ -9,6 +9,11 @@ export const HALF_PINT_EFFECTS = [
   'pintFound',
   'pintKnock',
   'pintCoin',
+  'pintLap',
+  'pintTick',
+  'pintFlame',
+  'pintMile',
+  'jellyHum',
 ] as const;
 export type HalfPintEffect = (typeof HALF_PINT_EFFECTS)[number];
 
@@ -62,6 +67,52 @@ export function halfPintRecipes(tone: Tone, hiss: Hiss): Record<HalfPintEffect, 
     pintKnock: (kit, out, when) => {
       clank(kit, out, when, 160, 0.2);
       return clank(kit, out, when + 0.28, 160, 0.16);
+    },
+    // Heavy water comes up a beach, and thinks better of it.
+    pintLap: (kit, out, when) => {
+      hiss(kit, out, when, {
+        ...{ filter: 'lowpass', from: 260, to: 620, peak: 0.07, attack: 0.5, decay: 0.7 },
+      });
+      return hiss(kit, out, when + 0.9, {
+        ...{ filter: 'lowpass', from: 560, to: 200, peak: 0.05, attack: 0.3, decay: 0.9 },
+      });
+    },
+    // A clock with one hand.
+    pintTick: (kit, out, when) => {
+      tone(kit, out, when, { from: 1900, peak: 0.03, attack: 0.001, decay: 0.04 });
+      return tone(kit, out, when + 1, { from: 1500, peak: 0.03, attack: 0.001, decay: 0.05 });
+    },
+    // A wick catches, and glass sings with it.
+    pintFlame: (kit, out, when) => {
+      hiss(kit, out, when, {
+        ...{
+          filter: 'bandpass',
+          from: 700,
+          to: 2600,
+          q: 0.8,
+          peak: 0.12,
+          attack: 0.03,
+          decay: 0.4,
+        },
+      });
+      tone(kit, out, when + 0.12, { from: 523, peak: 0.09, attack: 0.02, decay: 0.7 });
+      tone(kit, out, when + 0.24, { from: 784, peak: 0.08, attack: 0.02, decay: 0.8 });
+      return tone(kit, out, when + 0.36, { from: 1047, peak: 0.07, attack: 0.02, decay: 1.1 });
+    },
+    // A stone goes by, and it is one fewer.
+    pintMile: (kit, out, when) => {
+      tone(kit, out, when, { from: 440, peak: 0.08, attack: 0.004, decay: 0.3 });
+      return tone(kit, out, when + 0.14, { from: 392, peak: 0.08, attack: 0.004, decay: 0.5 });
+    },
+    // Something as large as a church hums, and does not know that it does.
+    jellyHum: (kit, out, when) => {
+      let end = when;
+      [131, 196, 165, 247].forEach((from, i) => {
+        end = tone(kit, out, when + i * 0.9, {
+          ...{ from, to: from * 1.02, glide: 1.2, peak: 0.08, attack: 0.6, decay: 1.8 },
+        });
+      });
+      return end;
     },
     // One coin is put on another, with great care.
     pintCoin: (kit, out, when) => {

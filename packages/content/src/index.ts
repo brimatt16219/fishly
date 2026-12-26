@@ -19,6 +19,7 @@ import { GLASSWRACK_FISH } from './fish/glasswrack.ts';
 import { GODSDEEP_FISH } from './fish/godsdeep.ts';
 import { GREAT_FISH } from './fish/greatFish.ts';
 import { HALF_PINT_FISH } from './fish/halfPint.ts';
+import { HALF_PINT_LOWER_FISH } from './fish/halfPintLower.ts';
 import { KETTLE_ROCK_FISH } from './fish/kettleRock.ts';
 import { KITEHOOK_BLUFF_FISH } from './fish/kitehookBluff.ts';
 import { LANTERNQUAY_FISH } from './fish/lanternquay.ts';
@@ -588,6 +589,7 @@ export const FISH: readonly FishSpecies[] = [
   ...SWALLOW_FISH,
   ...HALF_PINT_FISH,
   ...UNLANDED_FISH,
+  ...HALF_PINT_LOWER_FISH,
   ...ONE_ROOT_FISH,
   ...OPEN_SEA_FISH,
   ...POT_LUCK_FISH,

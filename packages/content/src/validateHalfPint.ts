@@ -27,11 +27,18 @@ export function checkHalfPint(content: Content, problems: string[]): void {
     entry.text('where she goes down', words, 40);
     if (Math.hypot(x, z) > sea.reach) entry.fail(`${show(id)} is past the edge of the sea.`);
   }
-  const { hall } = pint;
+  const { halls } = pint;
   const isRoom = (id: string): boolean =>
     insides.some(({ rooms }) => rooms.some((room) => room.id === id));
-  if (!isRoom(hall.room)) entry.fail(`${show(hall.room)} is no room.`);
-  const finds = [...pint.layers.flatMap((layer) => layer.finds), hall.find];
+  for (const { room, find } of halls) {
+    if (!isRoom(room)) entry.fail(`${show(room)} is no room.`);
+    if ((find.needs || find.after) && !find.without)
+      entry.fail(`${find.id} does not say what it wants.`);
+  }
+  const finds = [
+    ...pint.layers.flatMap(({ finds: all, lights }) => [...all, ...(lights?.buoys ?? [])]),
+    ...halls.map(({ find }) => find),
+  ];
   const twice = repeated([...finds.map(({ id }) => id), ...pint.layers.map(({ id }) => id)]);
   if (twice !== undefined) entry.fail(`two of its things are called ${show(twice)}.`);
 
@@ -57,11 +64,23 @@ export function checkHalfPint(content: Content, problems: string[]): void {
       if (!isIn(at)) one.fail(`a ${kind} swims out of it.`);
       one.range(`how fast a ${kind} is`, ((across + deep) * Math.PI) / seconds, 0.3, 2.6);
     }
-    const ordered = [...layer.finds];
+    // A light is for whoever has the lamp, and a room beyond it for whoever gets that far.
+    const { lights, miles } = layer;
+    const beyond = layer.ways.flatMap(({ to, needs }) =>
+      'room' in to
+        ? halls.filter(({ room }) => room === to.room).map(({ find }) => ({ ...find, by: needs }))
+        : [],
+    );
+    const ordered: { id: string; needs?: string; after?: readonly string[]; by?: string }[] = [
+      ...layer.finds,
+      ...(lights?.buoys ?? []).map(({ id }) => ({ id, needs: 'lamp' })),
+      ...beyond,
+    ];
     for (let grew = true; grew; ) {
       grew = false;
       for (const find of ordered) {
-        if (has.has(find.id) || (find.needs && !has.has(find.needs))) continue;
+        const asks = [find.needs, find.by, ...(find.after ?? [])];
+        if (has.has(find.id) || asks.some((id) => id !== undefined && !has.has(id))) continue;
         has.add(find.id);
         grew = true;
       }
@@ -72,7 +91,8 @@ export function checkHalfPint(content: Content, problems: string[]): void {
       if (find.needs && !find.without) one.fail(`${find.id} does not say what it wants.`);
       const { x, z } = find;
       if (x === undefined || z === undefined) {
-        if (layer.whales?.find !== find.id) one.fail(`nothing gives ${find.id}.`);
+        if (layer.whales?.find !== find.id && miles?.find !== find.id)
+          one.fail(`nothing gives ${find.id}.`);
       } else if (!isIn({ x, z })) one.fail(`${find.id} lies out of it.`);
     }
     for (const way of layer.ways) {
@@ -84,6 +104,35 @@ export function checkHalfPint(content: Content, problems: string[]): void {
       if ('layer' in to && !pint.layers.some(({ id }) => id === to.layer)) {
         one.fail(`${show(to.layer)} is no layer.`);
       }
+    }
+    if (lights) {
+      one.range('how long a flame burns', lights.burns, 8, 60);
+      one.range('the wait by a light', lights.wait, 0.3, 1);
+      one.range('the XP of a light', lights.xp, 1, 20_000);
+      // From one that burns to the nearest that does not, with a third of the time to spare.
+      const lit = [{ x: lights.pilot.x, z: lights.pilot.z }];
+      const dark = [...lights.buoys];
+      while (dark.length > 0) {
+        const far = (at: { x: number; z: number }): number =>
+          Math.min(...lit.map((from) => Math.hypot(from.x - at.x, from.z - at.z)));
+        dark.sort((a, b) => far(a) - far(b));
+        const next = dark.shift();
+        if (!next) break;
+        if (!isIn(next)) one.fail(`${next.id} lies out of it.`);
+        if (far(next) > (lights.burns * pint.speed * 2) / 3)
+          one.fail(`no flame gets to ${next.id}.`);
+        lit.push(next);
+      }
+    }
+    if (miles) {
+      if (!layer.finds.some(({ id }) => id === miles.find)) one.fail('its road leads to no find.');
+      if (!layer.ways.some(({ id }) => id === miles.way)) one.fail('its road opens no way.');
+      if (!miles.stones.every(isIn) || !isIn(miles.ends)) one.fail('a milestone lies out of it.');
+      one.text('what is said for a short cut', miles.nothing, 120);
+    }
+    for (const { room, within } of layer.peeks ?? []) {
+      if (!isRoom(room)) one.fail(`${show(room)} is no room.`);
+      one.text('what is said in there', within, 120);
     }
     if (layer.whales) {
       one.range('how long whales take', layer.whales.takes, 10, layer.whales.every);
