@@ -223,7 +223,7 @@ export const AREAS: readonly Area[] = [
     habitats: [
       { id: 'the-green', name: 'The Green' },
       { id: 'the-snow', name: 'The Snow', baseXp: 40 },
-      { id: 'the-lamps', name: 'The Lamps', baseXp: 49 },
+      { id: 'the-lamps', name: 'The Lamps', baseXp: 43 },
       { id: 'the-road', name: 'The Road', baseXp: 60 },
     ],
   },
