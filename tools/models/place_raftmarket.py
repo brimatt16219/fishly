@@ -1,5 +1,5 @@
 """
-Raftmarket (task 4.6): nine rafts lashed into one, with three stalls, a cat
+Raftmarket (tasks 4.6 and 5.58): eleven rafts lashed into one, with three stalls, a cat
 and more lanterns than it needs. It ties up somewhere else every day, so the
 page puts it where the time says it is (apps/client/src/raft). Its middle is
 the origin, on the sea's surface, and its stalls face the first camera, which
@@ -78,7 +78,7 @@ def _string(m, a, b, colours, sag=0.5, lamps=5):
 def isle_raftmarket(m, v):
     deck = SHAPE["deck"]
     # The five great rafts, each made of what was to hand.
-    for i, (index, barrels, along) in enumerate(((0, False, "x"), (1, True, "z"), (2, False, "z"), (3, True, "x"), (8, False, "x"))):
+    for i, (index, barrels, along) in enumerate(((0, False, "x"), (1, True, "z"), (2, False, "z"), (3, True, "x"), (8, False, "x"), (19, True, "x"), (20, False, "x"))):
         x0, z0, x1, z1, y = deck[index]
         _float(m, x0, z0, x1, z1, y, barrels)
         _deck(m, x0, z0, x1, z1, y, PLANKS[i % 4], along)
@@ -91,7 +91,7 @@ def isle_raftmarket(m, v):
     for x in (-2.0, 2.8):
         m.cylinder(0.34, 6.4, 6).tilt(x=90).at(x, 0.08, -1.8).paint("post")
     # Gangplanks from one to the next.
-    for index in range(9, 16):
+    for index in (*range(9, 16), 21, 22):
         x0, z0, x1, z1, y = deck[index]
         across = x1 - x0 > z1 - z0
         for k in range(3):
@@ -112,7 +112,8 @@ def isle_raftmarket(m, v):
                 x + (0 if index == 18 else (-0.02 if index == 16 else 0.2)), y - 0.24, z + (0.02 if index == 18 else 0.3)
             ).paint("rope")
     for x, z, y, turn in ((-3.2, -5.6, 0.6, 0), (-3.2, -2.6, 0.6, 0), (2.2, -5.4, 0.6, 0), (2.2, -2.4, 0.6, 0), (-7.0, -1.4, 0.55, 90), (-3.6, -1.4, 0.55, 90),
-                          (-1.6, -2.0, 0.6, 90), (3.2, -1.0, 0.55, 0), (7.0, -1.0, 0.55, 90), (-2.4, 3.0, 0.5, 0), (3.2, 2.9, 0.55, 0)):
+                          (-1.6, -2.0, 0.6, 90), (3.2, -1.0, 0.55, 0), (7.0, -1.0, 0.55, 90), (-2.4, 3.0, 0.5, 0), (3.2, 2.9, 0.55, 0),
+                          (-6.6, 4.2, 0.5, 0), (-3.8, 4.2, 0.5, 0), (4.6, 4.3, 0.55, 0), (7.4, 4.3, 0.55, 0)):
         _lashing(m, x, z, y, turn)
     # Four poles, and the strings of lanterns between them and the stalls.
     tops = []
@@ -217,6 +218,45 @@ def raft_stall(m, v):
             m.ball(0.13, 1).at(x, 1.34, -0.6).paint(("rope", "canvasRed", "canvasBlue", "rope", "coralYellow")[i])
             for side in (-1, 1):
                 m.box(0.05, 0.22, 0.05).tilt(z=side * 24).at(x + side * 0.05, 1.18, -0.6).paint("rope")
+
+
+@raft("isle-own-stall", variants=4)
+def own_stall(m, v):
+    """A small stall that any player may have: a counter 2.2 m wide under a low awning, with nothing on it."""
+    colours = (("poolTurquoise", "canvas"), ("coralPink", "canvas"), ("canvasBlue", "clothMustard"), ("clothGreen", "canvas"))[v]
+    for x in (-1.08, 1.08):
+        m.box(0.1, 2.3, 0.1).at(x, 0, -0.45).paint("post")
+        m.box(0.1, 1.98, 0.1).at(x, 0, 0.72).paint("post")
+    m.box(2.1, 0.78, 0.5).at(0, 0, 0.4).paint("crate")
+    for x in (-0.7, 0, 0.7):
+        m.box(0.08, 0.7, 0.04).at(x, 0.04, 0.66).paint("crateDark")
+    m.box(2.36, 0.08, 0.74).at(0, 0.78, 0.42).paint("woodPale")
+    m.box(2.1, 0.5, 0.06).at(0, 0.5, -0.5).paint("plankDark")
+    for i in range(4):
+        x = -1.24 + (i + 0.5) * 0.62
+        a, b = x - 0.31, x + 0.31
+        m.loft([[(a, 2.36, -0.66), (b, 2.36, -0.66), (b, 1.96, 0.96), (a, 1.96, 0.96)], [(a, 2.43, -0.66), (b, 2.43, -0.66), (b, 2.03, 0.96), (a, 2.03, 0.96)]]).paint(colours[i % 2])
+        m.box(0.54, 0.16, 0.05).at(x, 1.83, 0.96).paint(colours[i % 2])
+    # A slate for the name, and a bowl for the coins of whoever finds the owner away.
+    m.box(0.62, 0.3, 0.05).at(0, 0.3, 0.69).paint("clothNavy")
+    m.box(0.4, 0.03, 0.02).at(0, 0.46, 0.72).paint("porcelain")
+    m.box(0.28, 0.03, 0.02).at(0, 0.38, 0.72).paint("porcelain")
+    m.lathe([(0.07, 0), (0.13, 0.07), (0.11, 0.09)], 8).at(1.0, 0.86, 0.6).paint("brass")
+    m.ball(0.07).at(1.0, 0.88, 0.6).paint("sunGold")
+
+
+@raft("raft-lot", variants=2)
+def raft_lot(m, v):
+    """What a pile looks like on a player's stall: a tin of bait, or a sack of parts."""
+    if v == 0:
+        m.cylinder(0.17, 0.2, 8).paint("canvasBlue")
+        m.cylinder(0.18, 0.04, 8).at(0, 0.18, 0).paint("iron")
+        for i, colour in enumerate(("coralPink", "coralOrange", "coralPink")):
+            m.box(0.05, 0.06, 0.16).turn(i * 55).at(-0.05 + i * 0.05, 0.21, 0).paint(colour)
+    else:
+        m.lathe([(0.14, 0), (0.2, 0.08), (0.16, 0.22), (0.07, 0.29), (0.12, 0.37)], 8).paint("thatch")
+        m.cylinder(0.08, 0.04, 8).at(0, 0.27, 0).paint("canvasRed")
+        m.box(0.09, 0.09, 0.09).turn(30).at(0.22, 0, 0.1).paint("iron")
 
 
 @raft("raft-cat", variants=3, sits="water")
