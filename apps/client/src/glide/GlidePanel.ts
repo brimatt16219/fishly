@@ -72,6 +72,7 @@ export class GlidePanel extends ListPanel {
     const isNew = course !== undefined && !courses.includes(course.id);
     return {
       title: course?.name ?? 'Gliders',
+      lines: 5,
       line: course?.words ?? '',
       sides: 1,
       body: options.gliders.map((one) => this.row(one)),

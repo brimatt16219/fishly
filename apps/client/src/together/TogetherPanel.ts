@@ -109,40 +109,40 @@ export class TogetherPanel extends ListPanel {
     return {
       title: 'For two or more',
       line: 'Nothing on this board can be done alone.',
-      lines: 4,
+      lines: 5,
       sides: 0,
       body: [
         row(
           'rope',
           rope.name,
-          `Two friends. ${rope.words}`,
-          `With the next one: ${names.glider}, a glider`,
+          `Two friends, both errands. ${rope.words}`,
+          `${names.glider}, a glider`,
         ),
         row(
           'wave',
           wave.name,
-          `Two friends. ${wave.words}`,
-          `With the one above: ${names.glider}, a glider`,
+          `Two friends, both errands. ${wave.words}`,
+          `${names.glider}, a glider`,
         ),
         row(
           'bench',
           'The late bench',
-          'Two people. On the headland, both seats taken, between dusk and dawn, for a while.',
+          'Two people. Fill both seats on the headland by night.',
           `The title ${names.title}`,
         ),
         row(
           'raft',
           'Good company',
-          `Four people. Sit or lie down near each other, anywhere, for a minute in all${
+          `Four people. Sit or lie down together, a minute in all${
             done.includes('raft') ? '' : `: ${seconds} of ${rules.raft.seconds} seconds`
           }.`,
-          `${names.boat}, a very slow boat`,
+          `The ${names.boat}`,
         ),
         {
           key: 'ball',
           name: 'Keep it up',
           count: best > 0 ? `Best ${best}` : '',
-          details: ['Two or more. The ball is behind you. Nobody hits it twice running.'],
+          details: ['Two or more. The ball lies near here. Nobody hits it twice running.'],
         },
         {
           key: 'castle',
@@ -172,7 +172,7 @@ export class TogetherPanel extends ListPanel {
     if (isOver && plan) {
       return {
         title,
-        line: 'Above, what you built. Below, what it was.',
+        line: 'Yours above. Below, what it was.',
         body: [strip(towers, plan), strip(plan)],
         foot: [this.closing(), look],
       };
@@ -180,7 +180,7 @@ export class TogetherPanel extends ListPanel {
     if (plan) {
       return {
         title,
-        line: `Look well. The next wave takes it in ${castle.seconds} seconds.`,
+        line: `Look well. The sea has it in ${castle.seconds} seconds.`,
         body: [strip(plan)],
         foot: [this.closing()],
       };
@@ -188,7 +188,7 @@ export class TogetherPanel extends ListPanel {
     if (towers.length === 0) {
       return {
         title,
-        line: `Somebody built ${castle.towers} towers here. You see them for ${castle.seconds} seconds.`,
+        line: `${castle.towers} towers. You see them for ${castle.seconds} seconds.`,
         body: [],
         hint: 'Tell a friend what you see, or remember it yourself.',
         foot: [this.closing(), look],

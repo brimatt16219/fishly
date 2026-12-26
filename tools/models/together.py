@@ -3,6 +3,7 @@ What the south beach has for two or more (task 5.59): the board that tells of it
 of the rope that wants stretching, the ball, and the towers of a castle of sand.
 """
 
+from far_hunts import bar
 from kit import model
 
 
@@ -34,6 +35,21 @@ def rope_end(m, v):
         m.cylinder(0.23, 0.08, 8).at(0, y, 0).paint("rope")
     for i, r in enumerate((0.42, 0.34, 0.26)):
         m.cylinder(r, 0.1, 9).at(0.55, i * 0.09, 0.3).paint("rope" if i % 2 == 0 else "net")
+
+
+@model("long-rope", "props", sits="free")
+def long_rope(m, v):
+    """Eight metres of it from post to post, with a wash of small flags on it. It hangs where it hangs."""
+
+    def hangs(x):
+        return 0.62 + 0.26 * (x / 4) ** 2
+
+    steps = [-4 + i for i in range(9)]
+    for a, b in zip(steps, steps[1:]):
+        bar(m, (a, hangs(a), 0), (b, hangs(b), 0), 0.07, "rope")
+    for i, x in enumerate((-2.9, -1.7, -0.6, 0.6, 1.7, 2.9)):
+        color = ("paintRed", "paintWhite", "paintBlue")[i % 3]
+        m.box(0.42, 0.3, 0.05).at(x, hangs(x) - 0.33, 0).paint(color)
 
 
 @model("beach-ball", "props", sits="free")

@@ -70,8 +70,8 @@ export const TOGETHER: CompanyRules = {
       name: 'Both Ends',
       words: 'A rope wants stretching. One friend to a post, and stand still.',
       ends: [
-        { x: -29, z: -30 },
-        { x: -21, z: -30 },
+        { x: -6, z: -43 },
+        { x: 2, z: -43 },
       ],
       reach: 1.8,
       seconds: 10,

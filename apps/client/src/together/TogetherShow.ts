@@ -65,15 +65,18 @@ export class TogetherShow {
   /** Where it will come down. */
   private readonly mark = buildBlobShadow(0.8);
   private readonly castle = new THREE.Group();
+  /** Between its two posts, for whoever has helped to stretch it. */
+  private readonly rope: THREE.Object3D;
   private floor: number | undefined;
   private castleFloor: number | undefined;
 
   constructor(private readonly world: TogetherWorld) {
     this.group.name = 'together';
     this.balloon = world.models.spawn('beach-ball');
+    this.rope = world.models.spawn('long-rope');
     this.shadow.visible = true;
     (this.mark.material as THREE.MeshBasicNodeMaterial).opacity = 0.25;
-    this.group.add(this.balloon, this.shadow, this.mark, this.castle);
+    this.group.add(this.balloon, this.shadow, this.mark, this.castle, this.rope);
     this.panel = new TogetherPanel({
       rules: world.rules,
       names: world.names,
@@ -196,6 +199,9 @@ export class TogetherShow {
     // A little back from where one stands to build it.
     this.castle.position.set(rules.castle.x, this.castleFloor ?? 0, rules.castle.z - 1.9);
     const floor = this.floor ?? 0;
+    const [a, b] = rules.errands.rope.ends;
+    this.rope.visible = this.done.includes('rope');
+    this.rope.position.set((a.x + b.x) / 2, floor, a.z - 0.7);
     const { state, from } = this.ball ?? {};
     if (!state || from === undefined) {
       this.balloon.position.set(rules.ball.x, floor + LIES_AT, rules.ball.z);

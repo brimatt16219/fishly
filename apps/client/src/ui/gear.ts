@@ -149,7 +149,8 @@ export function earnWords(earn: Earn): string {
     case 'book':
       return 'Catch every fish on every page of the book';
     case 'page': {
-      const page = `the ${AREAS.find((area) => area.id === earn.area)?.name ?? 'last'} page of the book`;
+      const area = AREAS.find(({ id }) => id === earn.area)?.name ?? 'last';
+      const page = `the ${area.replace(/^The /, '')} page of the book`;
       if (earn.share === undefined) return `Catch every fish on ${page}`;
       const species = pageOf(FISH, earn.area).length;
       return `Catch ${Math.ceil(species * earn.share)} of the ${species} fish on ${page}`;
