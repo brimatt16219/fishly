@@ -685,6 +685,8 @@ const aloneFor = (fishId: string, variant: FishVariant): number =>
 const CLOCK_DRIFT = 0.05;
 /** How quickly the character's feet settle onto a step, per second. */
 const FOOTING_RATE = 14;
+/** How often the ground is looked for from the sky down, where a player was set down and none was there. */
+const TOP_EVERY = 0.25;
 /** The looks `G` steps the shown fish through in the demo: plain, each variant, and two together. */
 const DEMO_VARIANTS: readonly FishVariant[] = [
   {},
@@ -6302,6 +6304,7 @@ async function start(): Promise<void> {
   };
   /** The room has put the player somewhere else, and their feet have yet to find the ground there. */
   let isSetDown = false;
+  let topDueAt = 0;
   /** How high the ground is, looked for from a dock's height and not from up on a deck. */
   const landHeight = (x: number, z: number): number =>
     footing?.heightAt(x, SHORE_HEIGHT, z) ??
@@ -8308,9 +8311,11 @@ async function start(): Promise<void> {
         : undefined;
     // Set down somewhere else, perhaps before that place is built: onto whatever is there.
     const top =
-      isSetDown && ashore && !inHall
+      isSetDown && ashore && !inHall && seconds >= topDueAt
         ? footing?.topAt(player.position.x, player.position.z)
         : undefined;
+    // Where there is none yet, it is looked for again in a while: the whole height of the world is dear.
+    if (isSetDown && seconds >= topDueAt) topDueAt = seconds + TOP_EVERY;
     if (top !== undefined) {
       player.position.y = top;
       isSetDown = false;
