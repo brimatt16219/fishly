@@ -8,8 +8,8 @@ import { boxPaint, painted } from '../placetest/boxes';
 /** From this near it is there. */
 const WITHIN = 210;
 /** How high the falling water is drawn, out of the picture. */
-const TALL = 48;
-const PIECE = 1.6;
+const TALL = 84;
+const PIECE = 2;
 const RUNS = 8;
 const WATER: readonly Paint[] = ['choirFoam', 'spongeGlass', 'poolFilm'];
 const PIXEL = 1 / 16;

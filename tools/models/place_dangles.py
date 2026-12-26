@@ -97,7 +97,7 @@ def dangles_bobber(m, v):
 def dangles_mast(m, v):
     """A line as thick as a mast that comes down from nowhere, with a splash of a knot where it goes in."""
     lean = lambda y: (y * 0.24, y, y * 0.1)
-    for i in range(6):
+    for i in range(12):
         rod_of(m, lean(-2 + i * 8), lean(6 + i * 8), 0.15, ("paintWhite", "moonWhite")[i % 2], sides=5)
     m.lathe([(0.0, 0.7), (0.38, 1.0), (0.38, 1.5), (0.0, 1.8)], 6).at(0.3, 0, 0.12).paint("parasolRed")
     m.stands(0.8)

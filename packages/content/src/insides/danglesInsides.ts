@@ -88,6 +88,9 @@ const pool = (isle: Isle): RoomPool => ({
 });
 const slide = (side: number, outwards: number) => onStage(side, outwards);
 
+/** How far in from the edge a gutter is let into its isle, as a share of what it reaches out. */
+const GUTTER_IN = 0.2;
+
 const ISLES_ROOM: InsideRoom = {
   id: 'dangles-isles',
   name: 'The Dangles, Above',
@@ -238,11 +241,12 @@ const ISLES_ROOM: InsideRoom = {
       ([id, [x = 0, z = 0]]): Row => ['dangles-rope', x, levelOf(id), z, 45],
     ),
     ...SHAPE.falls.map(
-      ({ from, foot: [x = 0, z = 0], turn }): Row => [
+      ({ from, x, z, foot: [fx = 0, fz = 0], turn }): Row => [
         'dangles-gutter',
-        x,
+        // A little in from the edge, so that it counts as standing on its isle and goes up with it.
+        fx - (x - fx) * GUTTER_IN,
         levelOf(from as Isle),
-        z,
+        fz - (z - fz) * GUTTER_IN,
         turn,
       ],
     ),

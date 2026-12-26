@@ -31,7 +31,7 @@ const RIMS: readonly Paint[] = ['coralLavender', 'sunGold', 'paintWhite'];
 const RIM_WORDS = ['violet', 'yellow', 'white'];
 const PACKS = ['inside-dangles', 'islet-the-dangles'] as const;
 /** How far up a line is drawn, in metres over its isle. */
-const LINE = 34;
+const LINE = 72;
 /** Pieces of a fall, and steps a second in which its water runs. */
 const DROPS = 14;
 const RUNS = 9;

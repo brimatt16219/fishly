@@ -1,5 +1,5 @@
 import { DANGLES, INSIDES } from '@fishly/content';
-import { SEA_MAP } from '@fishly/content/lanternquay';
+import { ISLETS, SEA_MAP } from '@fishly/content/lanternquay';
 import { describe, expect, it } from 'vitest';
 import { openWays } from './bell.ts';
 import {
@@ -7,6 +7,7 @@ import {
   DangleLines,
   fallsInto,
   hungAt,
+  isleAt,
   isTimely,
   mixedWater,
   postAt,
@@ -201,6 +202,13 @@ describe('the ground of it', () => {
     for (const isle of ['drippings', 'askew', 'sunny']) {
       expect(home?.doors.some(({ id }) => id === `dangles-rope-${isle}`)).toBe(true);
     }
+  });
+
+  it('takes every gutter up with its isle', () => {
+    const islet = ISLETS.find(({ id }) => id === DANGLES.room);
+    const gutters = islet?.things.filter(({ model }) => model === 'dangles-gutter') ?? [];
+    expect(gutters.length).toBe(DANGLES.falls.length);
+    for (const { x, z } of gutters) expect(isleAt(DANGLES, x, z)).toBeDefined();
   });
 
   it('lets nobody walk off an edge', () => {
