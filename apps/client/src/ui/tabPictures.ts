@@ -816,7 +816,7 @@ export const TAB_PICTURES = {
     'okkkkkkkkkkkko',
     'oooooooooooooo',
     '.oooooooooooo.',
-    '.okoooooooko.',
+    '.okooooooooko.',
     '.oooooooooooo.',
     '.okkkkkkkkkko.',
     '.oooooooooooo.',
