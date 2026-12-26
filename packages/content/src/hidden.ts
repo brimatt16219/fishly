@@ -50,6 +50,7 @@ import { SEVEN_HIDDEN } from './places/sevenFolk.ts';
 import { SLAGWATER_HIDDEN } from './places/slagwaterFolk.ts';
 import { TOAD_HIDDEN } from './places/toadFolk.ts';
 import { QUIET_HIDDEN, QUIET_TITLES } from './quietStory.ts';
+import { CRAB_HIDDEN, CRAB_TITLES } from './roofCrabs.ts';
 import { SEA } from './sea.ts';
 import { STILL_TITLES } from './stillOnLineGear.ts';
 import { STORM_WITHIN_HIDDEN } from './stormErrands.ts';
@@ -202,6 +203,7 @@ export const HIDDEN_PLACES: readonly HiddenPlace[] = [
   ...WINTER_HIDDEN,
   ...GEODE_HIDDEN,
   ...CLOAKROOM_HIDDEN,
+  ...CRAB_HIDDEN,
   ...EAR_HIDDEN,
   ...CAVE_HIDDEN,
 ];

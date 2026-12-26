@@ -1,4 +1,5 @@
 import type { PlacePart } from '../types.ts';
+import { PIT_SPOTS } from './digs.ts';
 import {
   banksOf,
   boxOf,
@@ -20,6 +21,12 @@ import {
  * with its three dry hollows, the Pans, and the rim by the bay.
  */
 const Y = LEVEL.ground;
+
+/** A pit where the survey digs for bones (`bones.ts`). */
+const pit = (which: keyof typeof PIT_SPOTS, turn: number): Row => {
+  const [x, z] = PIT_SPOTS[which];
+  return ['bone-pit', x, Y, z, turn];
+};
 
 /** What a fern forest of the old world is of, from its roof down. */
 const FOREST: readonly Seed[] = [
@@ -103,7 +110,7 @@ export const STONES: PlacePart = {
   box: boxOf('stones'),
   givesWay: true,
   shore: [['isle-old-daylight-stones', 0, 0, 0]],
-  things: [...LAID_DOWN, ...STONE_WOOD],
+  things: [...LAID_DOWN, pit('camp', 0), pit('wood', -60), ...STONE_WOOD],
   land: landOf('stones'),
   walls: [...banksOf(POOLS.rimSmall), ...SHAPE.hollows.flatMap(banksOf)],
   waters: [],
@@ -210,7 +217,7 @@ export const BAY: PlacePart = {
   box: boxOf('bay'),
   givesWay: true,
   shore: [['isle-old-daylight-bay', 0, 0, 0]],
-  things: [...ON_THE_SPIT, ...COLD],
+  things: [...ON_THE_SPIT, pit('spit', 0), ...COLD],
   land: landOf('bay'),
   walls: banksOf(POOLS.rimPool),
   waters: [],

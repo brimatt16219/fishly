@@ -2231,6 +2231,16 @@ Proposed (task 5.73.6, and the first half of 5.80). Every name is a placeholder.
 - **Dullstone** (levels 105 to 150, an isle of its own at -360, -615). The least interesting rock in the sea, on the list of a Society for Plain Stones, with a crack in it. Inside it is violet from floor to roof, and rings. **Six crystals pass a light on:** whoever taps one sends a light to the crystal that it looks at, and so on to one of three points over the pool, and every crystal that it went by looks the other way afterwards. Marks on the floor show which way each looks now, so the way can be worked out beforehand. Violet, amber and green light are each a water of their own, for everybody. A light lasts 45 seconds for each crystal it came by, so the long way pays. Only whoever sent it may send another while it lies; anybody may once it is out, or once they have left. The database keeps nothing of it.
 - **Gems.** Plum Quartz, Honey Agate and Pond Beryl, chipped from seams in cave walls: three in Dullstone and one in each of four caves under the old islands. Each seam gives each player one a day, always of the same kind, without dice. It needs the hammer that the errand of Dullstone ends with. They make three ornaments and a bobber, sell for nothing better than other parts, and nothing that anybody needs is made of them.
 
+### Things to find on known land, and bones
+
+Proposed (tasks 5.102 and 5.80). Every name is a placeholder.
+
+- **Crabs in hats.** Twelve, one up on something in each large town, each in a hat of its own. Whoever nods to one gets 100 coins and 150 XP, once, and it lifts its hat to them from then on. The quest book has a list of the twelve with the towns still missing and a hint for each town one has landed in. All twelve bring the title On Nodding Terms and an ornament, Crab in a Hat.
+- **The giant's button.** One in the whole sea, on one of sixteen spots on the four oldest islands; everybody is told which island it fell on. Whoever picks it up gets 120 coins and 160 XP, and for five minutes fish bite 10% sooner for everybody. It is no luck, and it never adds up with anything else that brings a bite sooner: the best one counts. The next comes off 20 minutes later.
+- **The first bottle.** On the sand behind the first pier, for everybody once. The letter in it is from Corin Vask and leads to a cup on the beach of Coral Steps, and past the boat dock on the way. 250 coins, 200 XP and 15 Shore Shrimp.
+- **Bones.** Three pits on Old Daylight, each with a bone of its own kind for each player once a day. Where it lies nobody is told, but every hole says how near it came. The seventh hole always finds it; in three holes or fewer there are two. They make three ornaments and a bobber at the workbench, and nothing that anybody needs. On a slab by the camp one old beast is laid out in six pieces, for twelve bones: once, for 6,000 coins, 5,000 XP and an ornament, Doorstep.
+- **The Furled Ray** lives in the tray of the umbrella stand behind the door on Gullwing Bar, and nowhere else.
+
 ### The Cloakroom, and visitors at the guest berth
 
 Proposed (tasks 5.73.8 and 5.73.9). Every name is a placeholder.

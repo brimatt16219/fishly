@@ -2029,6 +2029,8 @@ async function start(): Promise<void> {
         ask: (request) => link.askMidway(request),
         stopFishing: () => loop.walk(),
         talkTo: (person) => talkToKeeper(person),
+        groundAt: (x, z): number | undefined => footing?.landAt(x, z),
+        partsHeld: (id) => bagPanel.view?.pouch[id] ?? 0,
       })
     : undefined;
   if (small) isles?.group.add(small.group);
@@ -4589,6 +4591,7 @@ async function start(): Promise<void> {
         quests: questLog.done().map(({ id }) => id),
         puzzles: [],
       }),
+      questLog.places,
     );
   };
   /** The old houses saying good night back: since when, whose turn is next, and whether it is told in words. */

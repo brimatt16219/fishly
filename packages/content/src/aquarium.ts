@@ -1,3 +1,4 @@
+import { BONE_DECOR } from './boneGear.ts';
 import { CALDERA_DECOR } from './calderaGear.ts';
 import { CLAMORNE_DECOR } from './clamorneGear.ts';
 import { FEN_DECOR, FEN_OPEN } from './fenGear.ts';
@@ -9,6 +10,7 @@ import { GUILDS } from './guilds.ts';
 import { HUNT_DECOR } from './huntGear.ts';
 import shapeData from './maps/aquariumHall.json' with { type: 'json' };
 import { ORROWEN_DECOR } from './orrowenGear.ts';
+import { CRAB_EARN } from './roofCrabs.ts';
 import { STILL_DECOR } from './stillOnLineGear.ts';
 import type { AquariumRules, Decor, HallRoom, Tank } from './types.ts';
 import { UNDERSOLD_DECOR, UNDERSOLD_LIGHTS } from './undersoldGear.ts';
@@ -427,6 +429,8 @@ export const AQUARIUM: AquariumRules = {
     ...CLAMORNE_DECOR,
     ...STILL_DECOR,
     ...GEM_DECOR,
+    ...BONE_DECOR,
+    { id: 'crab-in-a-hat', name: 'Crab in a Hat', kind: 'ornament', price: 0, earn: CRAB_EARN },
     // --- Trophies: one for each statue in each finish. Won by the best guilds of a month ---
     ...TROPHIES,
     {

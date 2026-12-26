@@ -1,3 +1,4 @@
+import { BONES } from './bones.ts';
 import { Entry, repeated } from './entry.ts';
 import { FEN_OPEN } from './fenGear.ts';
 import type { GearGives } from './gearTypes.ts';
@@ -288,6 +289,11 @@ function checkStock({ parts, relics, stock, fish, areas }: Content, problems: st
       if (!GEMS.seams.some(({ gem }) => gem === part.id)) entry.fail('has no seam in any cave.');
       continue;
     }
+    if (from.by === 'pit') {
+      entry.whole('worth', part.worth, 1, 100_000);
+      if (!BONES.pits.some(({ bone }) => bone === part.id)) entry.fail('lies in no pit.');
+      continue;
+    }
     entry.whole('from.every', from.every, 2, 200);
     // Without a number, 999 of them would count as nothing in a trade.
     entry.whole('worth', part.worth, 1, 100_000);
@@ -322,7 +328,7 @@ function checkStock({ parts, relics, stock, fish, areas }: Content, problems: st
         at === area && from.by === 'area' && from.every <= stock.rare && !junk,
     );
   // What only a boss leaves, or a wall, makes no area one where parts are found.
-  const found = parts.filter(({ from }) => from.by !== 'boss' && from.by !== 'seam');
+  const found = parts.filter(({ from }) => !['boss', 'seam', 'pit'].includes(from.by));
   for (const area of new Set(found.map((part) => part.area))) {
     const { length } = plainOf(area);
     if (length < 2) list.fail(`${area} has ${length} plain parts and needs two, for prizes.`);

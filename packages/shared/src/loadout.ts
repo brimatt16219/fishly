@@ -216,6 +216,7 @@ export function earnProgress(
     case 'swap':
     case 'stars':
     case 'whispers':
+    case 'laid':
     case 'whiteout':
       return out(0, 1);
     // Clothes bought at Undersold or at the wardrobe are kept with a guild's gifts, and are told by them.

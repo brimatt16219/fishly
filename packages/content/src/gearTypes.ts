@@ -246,7 +246,9 @@ export interface Part {
     /** So many for each win. */
     | { by: 'boss'; boss: string; count: number }
     /** Chipped out of a cave's wall, once a day at each seam of it (`gems.ts`). */
-    | { by: 'seam' };
+    | { by: 'seam' }
+    /** Dug out of a pit on Old Daylight, one a day (`bones.ts`). */
+    | { by: 'pit' };
 }
 
 export const ENCHANT_POOLS = ['plain', 'strong', 'bargain', 'second'] as const;

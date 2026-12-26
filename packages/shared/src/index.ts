@@ -101,6 +101,7 @@ export {
   type BoatRequest,
   readBoatRequest,
 } from './boat.ts';
+export * from './bones.ts';
 export {
   addToBook,
   type BookConditions,
@@ -658,6 +659,7 @@ export {
   unearnedParts,
   wardrobeDistance,
 } from './look.ts';
+export * from './lostButton.ts';
 export * from './lowering.ts';
 export { luckMultiplier, tierChances } from './luck.ts';
 export {

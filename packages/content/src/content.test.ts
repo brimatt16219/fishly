@@ -1071,7 +1071,7 @@ describe('quests that cannot be followed are refused', () => {
       pond.sight.z = pond.z;
     });
     expect(problems).toEqual([
-      'Quest "the-shy-pond": the kind of its sight is "ghosts" but must be one of: lights, flare, answer.',
+      'Quest "the-shy-pond": the kind of its sight is "ghosts" but must be one of: lights, flare, answer, bottle.',
       'Quest "the-shy-pond": the distance to its sight is 9 but must be from 0 to 6.',
     ]);
   });

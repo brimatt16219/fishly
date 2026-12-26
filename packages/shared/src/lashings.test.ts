@@ -113,7 +113,7 @@ describe('the ring of Lashings', () => {
     for (const shop of SHOPS.merchants.filter(near)) expect(gets(shop, 0.6)).toBe(true);
     // What lies within it is on floors of its own (`insides.test.ts`).
     const hidden = HIDDEN_PLACES.filter((spot) => spot.island === place.id && near(spot));
-    expect(hidden).toHaveLength(4);
+    expect(hidden).toHaveLength(5);
     for (const spot of hidden) expect(gets(spot, spot.reach * 0.7), spot.id).toBe(true);
     const corks = QUESTS.find(({ id }) => id === 'three-corks')?.steps[0]?.task;
     if (corks?.by !== 'find') throw new Error('No corks');

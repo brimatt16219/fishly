@@ -46,6 +46,7 @@ export function comesFrom(
   }
   const { from, area } = thing;
   if (from.by === 'boss') return [`${from.count} for every win over a great spirit`];
+  if (from.by === 'pit') return ['Dug up on Old Daylight, one a day, or two with few holes'];
   if (from.by === 'seam') {
     const { length } = GEMS.seams.filter(({ gem }) => gem === thing.id);
     return [`Chipped from cave walls, one a day at each of ${length} seams`];

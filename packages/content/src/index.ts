@@ -60,6 +60,7 @@ import { SWELTER_FISH } from './fish/swelter.ts';
 import { SWELTER_BASIN_FISH } from './fish/swelterBasin.ts';
 import { SWELTER_CAVE_FISH } from './fish/swelterCave.ts';
 import { SWELTER_HUFF_FISH } from './fish/swelterHuff.ts';
+import { TIDY_FLAT_FISH } from './fish/tidyFlat.ts';
 import { TOADSTOOLS_FISH } from './fish/toadstools.ts';
 import { UNDERSOLD_FISH } from './fish/undersold.ts';
 import { UNLANDED_FISH } from './fish/unlanded.ts';
@@ -84,6 +85,12 @@ export { BIRD } from './bird.ts';
 export type * from './birdTypes.ts';
 export { BOAT_DOCKS, BOATS } from './boats.ts';
 export { BOBBERS } from './bobbers.ts';
+export {
+  type BeastPiece,
+  BONES,
+  type BonePit,
+  type BoneRules,
+} from './bones.ts';
 export { BOOK } from './book.ts';
 export {
   BED_MARKS,
@@ -161,6 +168,7 @@ export type * from './farTypes.ts';
 export { SHADOW_KINDS } from './farTypes.ts';
 export { FESTIVAL_PAGE, FESTIVALS } from './festivals.ts';
 export type { Festival, FestivalStep, TogetherRules, YearDay } from './festivalTypes.ts';
+export { FIRST_BOTTLE } from './firstBottle.ts';
 export * from './firsts.ts';
 export { FLIGHT_ROOMS, FLIGHTS, flightOver } from './flights.ts';
 export { FLOTSAM } from './flotsam.ts';
@@ -268,6 +276,7 @@ export { LEVEL_LINES, levelLine } from './levelLines.ts';
 export { LEVELS } from './levels.ts';
 export { LOOKS } from './looks.ts';
 export { ROD_GLOWS, TRAILS, type Trail, WAKES } from './lookTrails.ts';
+export { type ButtonSpot, LOST_BUTTON, type LostButtonRules } from './lostButton.ts';
 export { CUTTING_ROD, LOVED_BAITS, LOVED_QUESTS } from './lovedFish.ts';
 export { QUARRY, type QuarryLedge, type QuarryRules } from './lowering.ts';
 export { DYES, type Dye } from './maps/dyes.ts';
@@ -365,6 +374,7 @@ export { RING } from './ring.ts';
 export { ROD_JOBS, type RodJob, type RodJobs } from './rodJobs.ts';
 export { ROD_PAINTS, type RodPaint } from './rodPaints.ts';
 export { RODS } from './rods.ts';
+export { CRAB_HIDDEN, ROOF_CRABS, type RoofCrab } from './roofCrabs.ts';
 export { ROUND } from './round.ts';
 export { RULES } from './rules.ts';
 export { OFF_CHART, ROOM_BELOW, SEA } from './sea.ts';
@@ -614,6 +624,7 @@ export const FISH: readonly FishSpecies[] = [
   ...RESTS_FISH,
   ...DULLSTONE_FISH,
   ...CLOAKROOM_FISH,
+  ...TIDY_FLAT_FISH,
   ...LATE_FISH,
   ...QUARTERHOLM_FISH,
   ...LASHINGS_FISH,

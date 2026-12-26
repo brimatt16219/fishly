@@ -7,6 +7,8 @@ import type { ModelLibrary } from '../models/ModelLibrary';
 import type { TrapUse } from '../traps/TrapDesk';
 import { BerthShow } from './BerthShow';
 import { CloakShow } from './CloakShow';
+import { DigShow } from './DigShow';
+import { FindShow } from './FindShow';
 import { GemShow } from './GemShow';
 import { GeodeShow } from './GeodeShow';
 import { HearthShow } from './HearthShow';
@@ -27,6 +29,9 @@ export interface SmallPlacesOptions {
   rest: (name: RestEffect, x: number, z: number, note?: number) => void;
   ask: (request: MidwayRequest) => void;
   stopFishing: () => void;
+  groundAt: (x: number, z: number) => number | undefined;
+  /** So many of a part are in the player's pouch. */
+  partsHeld: (id: string) => number;
   /** Talking to somebody who stands behind what is used, for the second button. */
   talkTo: (person: string) => TrapUse['also'];
 }
@@ -46,6 +51,8 @@ export class SmallPlaces {
   readonly gems: GemShow;
   readonly cloaks: CloakShow;
   readonly berth: BerthShow;
+  readonly finds: FindShow;
+  readonly digs: DigShow;
 
   constructor(options: SmallPlacesOptions) {
     this.group.name = 'small-places';
@@ -61,6 +68,9 @@ export class SmallPlaces {
     this.group.add(this.quarry.group, this.hearth.group, this.geode.group, this.gems.group);
     this.berth = new BerthShow(options.models);
     this.group.add(this.cloaks.group, this.berth.group);
+    this.finds = new FindShow(options);
+    this.digs = new DigShow(options);
+    this.group.add(this.finds.group, this.digs.group);
   }
 
   /** What the room says of these places. False if it is about something else. */
@@ -72,6 +82,9 @@ export class SmallPlaces {
     else if (message.type === 'geode') this.geode.hear(message);
     else if (message.type === 'seams' || message.type === 'gem') this.gems.hear(message);
     else if (message.type === 'cloaks' || message.type === 'whisper') this.cloaks.hear(message);
+    else if (message.type === 'button') this.finds.hear(message);
+    else if (message.type === 'holes' || message.type === 'dug' || message.type === 'beast')
+      this.digs.hear(message);
     else return false;
     return true;
   }
@@ -83,6 +96,8 @@ export class SmallPlaces {
     this.hearth.clear();
     this.geode.clear();
     this.cloaks.clear();
+    this.finds.clear();
+    this.digs.clear();
   }
 
   /** Whether a water of the map is there at a spot now, by the rules the room keeps. */
@@ -119,7 +134,12 @@ export class SmallPlaces {
   /** What there is to do where the player stands. */
   use(x: number, z: number): TrapUse | undefined {
     return (
-      this.hearth.use(x, z) ?? this.geode.use(x, z) ?? this.gems.use(x, z) ?? this.cloaks.use(x, z)
+      this.hearth.use(x, z) ??
+      this.geode.use(x, z) ??
+      this.gems.use(x, z) ??
+      this.cloaks.use(x, z) ??
+      this.finds.use(x, z) ??
+      this.digs.use(x, z)
     );
   }
 
@@ -128,8 +148,13 @@ export class SmallPlaces {
     return [...this.seven.lamps, ...this.hearth.lamps, ...this.geode.lamps, ...this.cloaks.lamps];
   }
 
-  /** How things stand with the player's quests, and which ways are open to them for good. */
-  quests(records: readonly QuestRecord[], open: readonly string[]): void {
+  /** How things stand with the player's quests, which ways are open to them for good, and what they found. */
+  quests(
+    records: readonly QuestRecord[],
+    open: readonly string[],
+    places: readonly string[],
+  ): void {
+    this.finds.set(records, places);
     this.seven.set(open, records);
     this.nets = records.flatMap((record) => {
       const quest = QUESTS.find(({ id }) => id === record.quest);
@@ -156,5 +181,7 @@ export class SmallPlaces {
     this.gems.update(player);
     this.cloaks.update(seconds, player);
     this.berth.update(seconds, player, today);
+    this.finds.update(seconds, player);
+    this.digs.update(seconds, player);
   }
 }

@@ -464,6 +464,10 @@ export interface ClockChange extends TowChoice, PlaceChoice {
   cloaks?: number;
   /** Every seam of gems has one for the player again. */
   seams?: true;
+  /** The giant's button lies at this spot now, by its id (`lostButton.ts`), and helps nobody yet. */
+  button?: string;
+  /** The pits of Old Daylight are full again for the player, and so many of every bone are in their pouch. */
+  bones?: number;
   /** Fills the player's basin at the Weighhouse for so many seconds. */
   basin?: number;
   /**

@@ -1,4 +1,5 @@
 import type { FruitId, MothId } from '@fishly/content';
+import type { Hole, Near } from './bones.ts';
 import type { CapMove } from './caps.ts';
 import type { GeodeRun } from './geode.ts';
 import type { HearthState } from './hearth.ts';
@@ -20,7 +21,13 @@ export type MidwayRequest =
   /** Chips at the seam in a cave's wall that the player stands by. */
   | { type: 'chip' }
   /** Rings the bell on the counter of the Cloakroom. */
-  | { type: 'ring' };
+  | { type: 'ring' }
+  /** Picks up the giant's button that the player stands by. */
+  | { type: 'button' }
+  /** Digs where the player stands, in a pit of Old Daylight. */
+  | { type: 'dig' }
+  /** Lays the next piece of the old beast on the slab there. */
+  | { type: 'lay' };
 
 /**
  * Why nothing came of it. `away`: too far off. `bare`: the tree has been
@@ -28,6 +35,8 @@ export type MidwayRequest =
  * `empty`: they carry no wood. `full`: there is no room for it in the stove.
  * `runs`: a light is still on its way through Dullstone. `lies`: somebody else fishes by one.
  * `pegs`: nothing of theirs hangs in the Cloakroom. `swims`: it is in the pool already.
+ * `emptied`: the pit has given its bone today. `hole`: there is a hole here already. `few`: they
+ * have not the bones for the next piece. `whole`: the beast is all there.
  * `hammer`: they have none for gems. `chipped`: the seam has given its gem today.
  */
 export type MidwayProblem =
@@ -40,6 +49,10 @@ export type MidwayProblem =
   | 'lies'
   | 'hammer'
   | 'chipped'
+  | 'emptied'
+  | 'hole'
+  | 'few'
+  | 'whole'
   | 'trading'
   | 'pegs'
   | 'swims';
@@ -65,6 +78,27 @@ export type MidwayMessage =
   | { type: 'seams'; bare: string[] }
   /** A gem is in the player's pouch, out of this seam. `first`: they never had one. */
   | { type: 'gem'; seam: string; gem: string; first?: true }
+  /**
+   * The giant's button lies at this spot, or nowhere: whenever that changes, and on joining.
+   * `fell`: just now. `lasts`: for so many seconds more fish bite sooner in the whole sea, since
+   * `by` found it. `over`: that has just ended.
+   */
+  | {
+      type: 'button';
+      spot?: string;
+      fell?: true;
+      lasts?: number;
+      by?: string;
+      over?: true;
+      /** For whoever found it. */
+      paid?: { coins: number; xp: number };
+    }
+  /** The holes that the player has dug today: on joining, on a new day, and after each. */
+  | { type: 'holes'; holes: Hole[] }
+  /** How near the last hole came, and how many bones of which kind came up. `first`: they never had any. */
+  | { type: 'dug'; near: Near; bone?: string; bones?: number; first?: true }
+  /** So many pieces of the old beast lie on the slab for the player. `piece`: laid just now. */
+  | { type: 'beast'; laid: number; piece?: string; paid?: { coins: number; xp: number } }
   /**
    * The player's own old whispers in the Cloakroom, those of them that they met again, and
    * for how many seconds yet they swim, if they do.
@@ -96,5 +130,6 @@ export function readMidwayRequest(value: unknown): MidwayRequest | undefined {
   }
   if (type === 'wood' || type === 'feed' || type === 'tap' || type === 'chip' || type === 'ring')
     return { type };
+  if (type === 'button' || type === 'dig' || type === 'lay') return { type };
   return undefined;
 }

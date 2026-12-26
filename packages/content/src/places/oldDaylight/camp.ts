@@ -1,6 +1,7 @@
 import { innThings } from '../../maps/innThings.ts';
 import { postThings } from '../../maps/postThings.ts';
 import type { PlacePart } from '../types.ts';
+import { SLAB } from './digs.ts';
 import { boxOf, clear, groundOf, grown, LEVEL, landOf, type Row, SHAPE } from './shape.ts';
 
 /**
@@ -107,7 +108,8 @@ export const CAMP: PlacePart = {
     ['dock-end', 0, 0, 91.7],
   ],
   lamps: LAMPS,
-  things: [...THINGS, ...GROWN],
+  // The slab that the bones are laid on (`bones.ts`).
+  things: [...THINGS, ['bone-slab', SLAB.x, Y, SLAB.z, SLAB.turn], ...GROWN],
   land: landOf('camp'),
   waters: [
     {
@@ -139,6 +141,7 @@ export const CAMP: PlacePart = {
   terraces: [groundOf('camp')],
   blocking: {
     'day-tent': 1,
+    'bone-slab': 1,
     'day-kettle': 1,
     'day-log-seat': 1,
     'day-level': 0.6,
