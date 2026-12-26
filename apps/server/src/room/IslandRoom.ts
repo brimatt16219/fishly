@@ -977,7 +977,6 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         },
         done: () => {
           done(thing);
-          this.market.tellWorn(seat);
           this.sendBag(seat);
         },
         refused: (why) => refused(why as WardrobeProblem),
@@ -1003,11 +1002,11 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           ),
         done: () => {
           done();
-          this.market.tellWorn(seat);
           this.sendBag(seat);
         },
         refused: (why) => refused(why as WardrobeProblem),
       }),
+    tellWorn: (seat) => this.market.tellWorn(seat),
   });
   /** Players' own stalls, on Raftmarket. */
   private readonly stalls = new Stalls(this.around, this.trades, {

@@ -1,4 +1,4 @@
-import { type Boat, RAFTMARKET, RAFTMARKET_SPOTS, type Townsperson } from '@fishly/content';
+import { type Boat, RAFTMARKET, RAFTMARKET_SPOTS, STALLS, type Townsperson } from '@fishly/content';
 import {
   berthOf,
   gapBeside,
@@ -78,6 +78,11 @@ export class RaftShow {
     this.folk = new Townsfolk(world.models, this.people, 4.5, world.names);
     this.group.add(this.root, this.folk.group);
     this.group.visible = false;
+  }
+
+  /** Whether its rafts and stalls are drawn now. */
+  get isDrawn(): boolean {
+    return this.group.visible;
   }
 
   get parts(): number {
@@ -225,6 +230,10 @@ export class RaftShow {
     };
     RAFTMARKET_SPOTS.stalls.forEach((spot, i) => {
       stand('isle-raft-stall', i, spot);
+    });
+    // Those of players, whose things `stalls/StallShow.ts` lays on them.
+    STALLS.tables.forEach((spot, i) => {
+      stand('isle-own-stall', i, spot);
     });
     stand('raft-bell', 0, RAFTMARKET_SPOTS.bell);
     const [x, y, z] = RAFTMARKET_SPOTS.cat;

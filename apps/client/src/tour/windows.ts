@@ -48,6 +48,7 @@ import { StallPanel } from '../market/StallPanel';
 import { PicturePanel, type Taken } from '../photo/PicturePanel';
 import { QuestLog } from '../quests/QuestLog';
 import { SwapPanel } from '../raft/SwapPanel';
+import { OwnStallPanel } from '../stalls/OwnStallPanel';
 import { AlmanacPanel } from '../tackle/AlmanacPanel';
 import { TackleDesk } from '../tackle/TackleDesk';
 import { TrapBook } from '../traps/TrapBook';
@@ -705,6 +706,36 @@ export function makeWindows(player: MadeUp): Opening[] {
     }),
   );
   swaps.setBag(bag);
+  const ownStalls = add(
+    new OwnStallPanel({
+      request: nothing,
+      picture: ({ kind, contentId }) =>
+        kind === 'fish' ? fishPicture() : (stuffPicture(contentId) ?? canvasOf(28, 28, 2)),
+      sound: nothing,
+    }),
+  );
+  ownStalls.setBag(bag);
+  const stallGoods = (isFull ? bag.fish.slice(0, 6) : []).flatMap((fish, i) => [
+    {
+      ...{ id: `fish-${i}`, kind: 'fish' as const, contentId: fish.fishId, count: 1, fish },
+      ...{ price: i === 0 ? 9_999_999 : 1_250, usual: 1_100, at: Date.now() - i * 40_000_000 },
+    },
+    {
+      ...{ id: `bait-${i}`, kind: 'bait' as const, contentId: BAITS[i]?.id ?? '', count: 50 },
+      ...{ price: 600, usual: 500, at: Date.now() - 100_000 },
+    },
+  ]);
+  ownStalls.hear({
+    type: 'stalls',
+    stalls: isFull ? [{ name: LONG_NAME, goods: stallGoods }] : [],
+    tables: [isFull ? 0 : -1, -1, -1, -1],
+    mine: stallGoods.slice(0, 6),
+    lately: stallGoods.slice(0, 5).map(({ kind, contentId, count, price, at }) => ({
+      ...{ name: LONG_NAME, kind, contentId, count, price, got: price * 0.9, at },
+    })),
+    rates: {},
+    ...(!isFull && { why: 'level' as const }),
+  });
   const crewWork = add(
     new CrewPanel({
       request: nothing,
@@ -809,6 +840,8 @@ export function makeWindows(player: MadeUp): Opening[] {
       submit: () => Promise.resolve(undefined),
       buy: () => Promise.resolve(undefined),
       coins: () => bag.coins,
+      crates: () => ({}),
+      open: () => Promise.resolve({ problem: 'You do not have the coins for that.' }),
     }),
   );
   const picture = add(new PicturePanel(nothing));
@@ -946,6 +979,11 @@ export function makeWindows(player: MadeUp): Opening[] {
     { name: 'barrow-worn', open: barrow('worn'), presses: ['Haggle'] },
     { name: 'barrow-covered', open: barrow('covered') },
     { name: 'swaps', open: () => swaps.open(RAFTMARKET.swaps[0]?.person ?? '') },
+    {
+      name: 'own-stalls',
+      open: () => ownStalls.open(LONG_NAME),
+      presses: isFull ? ['Buy', 'Set a price'] : [],
+    },
     { name: 'hands', open: () => hands.open() },
     { name: 'scales', open: () => scales.openBowl() },
     { name: 'moons', open: () => moons.open() },

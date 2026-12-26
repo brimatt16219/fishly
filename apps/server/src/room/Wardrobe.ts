@@ -26,6 +26,8 @@ export interface WardrobeRoom {
     done: () => void,
     refused: (why: WardrobeProblem) => void,
   ): void;
+  /** Tells the page which looks are theirs. */
+  tellWorn(seat: Seat): void;
   /** Opens a crate the same way. `done` hears what was in it. */
   open(
     seat: Seat,
@@ -94,6 +96,8 @@ export class Wardrobe {
       },
       () => {
         seat.guildThings.add(ware.thing);
+        // Before the answer, so that the page knows it is theirs when it draws that.
+        this.own.tellWorn(seat);
         this.tell(seat, { type: 'bought', thing: ware.thing });
       },
       (problem) => this.tell(seat, { type: 'refused', problem }),
@@ -132,6 +136,7 @@ export class Wardrobe {
       },
       (thing) => {
         seat.guildThings.add(thing);
+        this.own.tellWorn(seat);
         this.tell(seat, { type: 'opened', crate: crate.id, thing, opened: opened + 1 });
       },
       (problem) => {

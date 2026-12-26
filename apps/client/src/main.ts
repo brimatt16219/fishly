@@ -80,6 +80,7 @@ import {
   REQUESTS,
   type Recipe,
   ROD_AURAS,
+  ROD_GLOWS,
   RODS,
   ROOM_BELOW,
   type RodShop,
@@ -279,7 +280,9 @@ import { Overlay } from './debug/Overlay';
 import { ResultsPanel } from './debug/ResultsPanel';
 import { Desk } from './desk/Desk';
 import { GearAuras } from './effects/auras/GearAuras';
+import { effectPicture, isEffect } from './effects/auras/lookPictures';
 import { BOAT_LINE, movePictures, ROD_LINE, withAura } from './effects/auras/picture';
+import { Following } from './effects/auras/trails';
 import { clothesAura, rodAura } from './effects/auras/wearing';
 import {
   levelUpBurst,
@@ -424,6 +427,9 @@ import { smallPlace } from './smallPlaces/look';
 import { SmallPlaces } from './smallPlaces/SmallPlaces';
 import { Actor, seatIn } from './social/Actor';
 import { SocialSide } from './social/SocialSide';
+import { OwnStallPanel } from './stalls/OwnStallPanel';
+import { StallShow } from './stalls/StallShow';
+import { soldWords } from './stalls/stallWords';
 import { JarShow } from './stormcrown/JarShow';
 import { crownPlace } from './stormcrown/look';
 import { BELLS, CROWN, RingShow, ROPE, type Round } from './stormcrown/RingShow';
@@ -833,6 +839,7 @@ async function start(): Promise<void> {
   const gearAuras = new GearAuras();
   scene.add(gearAuras.mesh);
   const ownRodAura = rodAura(gearAuras, character, true);
+  const ownFollowing = new Following(gearAuras, true);
   const ownClothesAura = clothesAura(gearAuras, character, true);
   /** Rain, fog, lightning, drifting petals and the rest of what is seen of the sky's moods. */
   const weatherShow = new WeatherShow({
@@ -896,6 +903,16 @@ async function start(): Promise<void> {
       })
     : undefined;
   if (raft) scene.add(raft.group);
+  /** What players sell there. */
+  const stallShow =
+    raft &&
+    new StallShow({
+      models,
+      bobber: (id) => bobbers.make(id).object,
+      request: (request) => link.askStall(request),
+      names: nameLayer,
+    });
+  if (raft && stallShow) raft.root.add(stallShow.group);
   /** Both, in the order the room counts them by (`hitchCode`). */
   const carriers = dawdler && raft ? ([dawdler, raft] as const) : [];
   /** The one the player is on, by the id of what they are aboard. */
@@ -926,6 +943,7 @@ async function start(): Promise<void> {
       ripple: (x, z) => ripple(x, z),
       splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
       gearAuras,
+      wakeOf: (ownerId) => (ownerId === link.id ? look.wake : others.wakeOf(ownerId)),
     },
     // Those that carry players and no boats come after those that boats are tied to.
     [...carriers, ...(daylight?.beasts ?? [])],
@@ -2625,7 +2643,6 @@ async function start(): Promise<void> {
   const showRodSparks = (): void => {
     const { first, second } = bagPanel.view?.enchants[loop.rodId ?? ''] ?? {};
     rodEffect = rodEffectOf(loop.rodId ?? '', [first, second]);
-    ownRodAura.aura = ROD_AURAS[loop.rodId ?? ''];
   };
   let standingText = '';
   /** What the rod in hand does in a fight, as the reel bar shows it. */
@@ -3010,22 +3027,35 @@ async function start(): Promise<void> {
   let canRemake = false;
   let submitLook: (chosen: CharacterLook) => Promise<string | undefined> = async () => undefined;
   let answerLook: ((answer: LookAnswer) => void) | undefined;
+  /** What is tried on at the wardrobe now. */
+  let tried: CharacterLook | undefined;
+  /** The crates of looks opened so far, by kind, or nothing where they are not to be had. */
+  let cratesOpened: Record<string, number> | undefined;
   const lookPortraits = new LookPortraits(pipeline.renderer, models);
   const lookMaker = new LookMaker({
     picture: {
-      key: LookPortraits.key,
-      draw: (part, shown) => lookPortraits.get(part, shown),
+      key: (part, shown) => (isEffect(part) ? shown[part] : LookPortraits.key(part, shown)),
+      draw: (part, shown) =>
+        isEffect(part)
+          ? Promise.resolve(effectPicture(part, shown[part]))
+          : lookPortraits.get(part, shown),
     },
-    preview: (shown) => character.setLook(shown),
+    preview: (shown) => {
+      tried = shown;
+      character.setLook(shown);
+    },
     turn: () => {
       dressTurn += Math.PI / 4;
     },
     submit: (chosen) => submitLook(chosen),
     matters: (part, shown) => matters(part, shown, models),
     buy: (thing) => buyClothes(thing),
+    crates: () => cratesOpened,
+    open: (crate, opened) => openCrate(crate, opened),
     coins: () => bagPanel.view?.coins ?? 0,
     cancel: () => character.setLook(look),
     closed: () => {
+      tried = undefined;
       rig.turn(-dressSteps);
       dressSteps = 0;
     },
@@ -3043,6 +3073,9 @@ async function start(): Promise<void> {
     owned: 'That is yours already.',
     unknown: 'The wardrobe does not sell that.',
     trading: 'Finish your trade first.',
+    shut: 'Crates of looks are not sold here.',
+    empty: 'You have all that was in it.',
+    changed: 'You opened one elsewhere, and the odds are others now. Look at them again.',
   };
   let answerWare: ((problem: string | undefined) => void) | undefined;
   const buyClothes = (thing: string): Promise<string | undefined> =>
@@ -3059,7 +3092,25 @@ async function start(): Promise<void> {
       answerWare = done;
       link.buyClothes(thing);
     });
+  let answerCrate: ((answer: { thing: string } | { problem: string }) => void) | undefined;
+  const openCrate = (
+    crate: string,
+    opened: number,
+  ): Promise<{ thing: string } | { problem: string }> =>
+    new Promise((resolve) => {
+      const timeout = window.setTimeout(
+        () => answerCrate?.({ problem: 'The game server did not answer. Try again.' }),
+        5000,
+      );
+      answerCrate = (answer) => {
+        window.clearTimeout(timeout);
+        answerCrate = undefined;
+        resolve(answer);
+      };
+      link.openCrate(crate, opened);
+    });
   const openWardrobe = (): void => {
+    link.askCrates();
     dressTurn = 0;
     const [wardrobe] = LOOKS.wardrobes;
     if (wardrobe) {
@@ -4768,6 +4819,7 @@ async function start(): Promise<void> {
       nowPanel,
       todayPanel,
       swapPanel,
+      ownStallPanel,
       ...crewSide.panels,
       noticePanel,
       hallPanel,
@@ -4809,6 +4861,7 @@ async function start(): Promise<void> {
       nowPanel,
       todayPanel,
       swapPanel,
+      ownStallPanel,
       ...crewSide.panels,
       bookPanel,
       questPanel,
@@ -4908,7 +4961,9 @@ async function start(): Promise<void> {
     return (
       part &&
       pictureOf(
-        lookPortraits.get(part, { ...look, [part]: id }),
+        isEffect(part)
+          ? Promise.resolve(effectPicture(part, id))
+          : lookPortraits.get(part, { ...look, [part]: id }),
         LOOK_PICTURE,
         pictureScale() * (isBig ? 2 : 1),
       )
@@ -5137,6 +5192,23 @@ async function start(): Promise<void> {
     swapped: () => sound.play('pickUp'),
   });
   document.body.append(swapPanel.element);
+  /** Players' own stalls there. */
+  const ownStallPanel = new OwnStallPanel({
+    request: (request) => link.askStall(request),
+    picture: ({ kind, contentId, fish }, isBig) => {
+      if (kind === 'part') return smallIcon(contentId, isBig ? 8 : 4);
+      if (kind !== 'fish') {
+        return madePicture({ makes: { kind, id: contentId } }, isBig ? 'big' : 'cell');
+      }
+      const species = FISH.find(({ id }) => id === contentId);
+      return (
+        species &&
+        modelPicture(smallFish().get(species, fish), SMALL.shown, pictureScale() * (isBig ? 2 : 1))
+      );
+    },
+    sound: (name) => sound.play(name),
+  });
+  document.body.append(ownStallPanel.element);
   /** Places a player can use by standing at them, and the button that says so. */
   const wardrobes: Place[] = LOOKS.wardrobes.map((wardrobe) => ({
     ...wardrobe,
@@ -5886,6 +5958,21 @@ async function start(): Promise<void> {
         },
       });
     }
+    const stall = rules === raft?.rules ? stallShow?.near(on) : undefined;
+    if (stall) {
+      const isTheirs = stall.name !== '' && !stall.isOwn;
+      uses.push({
+        label: isTheirs ? `${stall.name}'s stall` : stall.isOwn ? 'Your stall' : "Players' stalls",
+        places: [],
+        away: stall.away,
+        use: () => {
+          if (loop.busy) return;
+          loop.walk();
+          shutPanels();
+          ownStallPanel.open(isTheirs ? stall.name : '', stall.isOwn ? 'mine' : 'buy');
+        },
+      });
+    }
     for (const person of rules.people) {
       if (away(person) > person.reach - 0.2) continue;
       const talk = { label: `Talk to ${person.name}`, use: () => talkTo(person) };
@@ -6272,6 +6359,15 @@ async function start(): Promise<void> {
     ledges: (message) => ledges?.hear(message),
     late: (message) => late.hear(message),
     swap: (message) => swapPanel.hear(message),
+    stalls: (message) => {
+      ownStallPanel.hear(message);
+      stallShow?.hear(message);
+      if (message.type !== 'sold') return;
+      const words = soldWords(message.sales, message.coins);
+      say(words, HELM_NOTE_SECONDS);
+      chatPanel.news(words);
+      sound.play('coin');
+    },
     market: (message) => market?.hear(message),
     door: (message) => insides?.hear(message),
     cups: (message) => cups?.hear(message),
@@ -6441,8 +6537,21 @@ async function start(): Promise<void> {
     },
     lookAnswered: (answer) => answerLook?.(answer),
     wardrobe: (answer) => {
-      if (answer.type === 'bought') sound.play('coin');
-      answerWare?.(answer.type === 'bought' ? undefined : WARE_PROBLEMS[answer.problem]);
+      if (answer.type === 'crates') {
+        cratesOpened = answer.sold ? answer.opened : undefined;
+        lookMaker.refresh();
+      } else if (answer.type === 'opened') {
+        cratesOpened = { ...cratesOpened, [answer.crate]: answer.opened };
+        sound.play('stamp');
+        answerCrate?.({ thing: answer.thing });
+      } else if (answer.type === 'bought') {
+        sound.play('coin');
+        answerWare?.(undefined);
+      } else {
+        const problem = WARE_PROBLEMS[answer.problem];
+        if (answerCrate) answerCrate({ problem });
+        else answerWare?.(problem);
+      }
     },
     chat: (message) => chatPanel.receive(message),
     guide: (message) => guideStepped(message.step),
@@ -6525,6 +6634,7 @@ async function start(): Promise<void> {
           works.setBag(message.bag);
           late.setBag(message.bag);
           swapPanel.setBag(message.bag);
+          ownStallPanel.setBag(message.bag);
           crewSide.setBag(message.bag);
           market?.stall.setBag(message.bag);
           todayPanel.setBag(message.bag);
@@ -8583,6 +8693,10 @@ async function start(): Promise<void> {
       rig.camera,
       pipeline.canvas,
     );
+    if (raft) {
+      const on = carriedBy?.id === raft.id ? crew.aboard : undefined;
+      stallShow?.update(seconds, on, raft.isDrawn, rig.camera, pipeline.canvas);
+    }
     post.update(player.position);
     questThings?.update(drawnDelta, seconds, player.position, questLights);
     const sailed = crew.atHelm ? boats.of(link.id ?? '') : undefined;
@@ -9079,7 +9193,11 @@ async function start(): Promise<void> {
     planks?.update(others.ashore(), waysNow);
     standBy.update(player.position);
     auras.update(drawnDelta, rig.camera, rig.pixelsPerMetre);
+    const shownLook = tried ?? look;
     ownRodAura.shown = player.visible && character.hasRod;
+    ownRodAura.aura = ROD_GLOWS[shownLook.rodGlow] ?? ROD_AURAS[loop.rodId ?? ''];
+    if (tried) ownFollowing.tryOn(tried.trail, player.position, drawnDelta);
+    else ownFollowing.update(look.trail, player.position, player.visible && !crew.aboard);
     ownClothesAura.shown = player.visible;
     ownClothesAura.aura = character.aura;
     // Nothing round one may be taken for a mark on the ground or cover the bobber.

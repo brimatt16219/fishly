@@ -1,6 +1,9 @@
 import {
   type CharacterLook,
+  CRATES,
+  type Crate,
   type Earn,
+  LOOK_EFFECT_PARTS,
   LOOKS,
   type LookCatalogue,
   type LookColourPart,
@@ -11,6 +14,7 @@ import {
 } from '@fishly/content';
 import { LOOK_PICTURE } from '../character/LookPortraits';
 import { randomLook } from '../character/look';
+import { crateState, EFFECT_WORDS, lookOfThing, oddsWords } from './crateWords';
 import { GameWindow, type Kept } from './GameWindow';
 import { earnWords } from './gear';
 import { modelPicture, pictureScale } from './ListPanel';
@@ -48,7 +52,10 @@ const TABS: readonly Tab[] = [
   { id: 'costume', title: 'Costume', parts: ['costume', 'costumeColor'] },
   { id: 'lamp', title: 'Lamp', parts: ['lamp', 'lampColor'] },
   { id: 'over', title: 'Overhead', parts: ['over', 'overColor'] },
+  { id: 'trails', title: 'Trails', parts: LOOK_EFFECT_PARTS },
 ];
+/** What is in crates is tried on here too: every part that may come out of one. */
+const CRATE_TAB: Tab = { id: 'crates', title: 'Crates', parts: LOOK_EFFECT_PARTS };
 
 const LABELS: Record<LookPart, string> = {
   build: 'Build',
@@ -85,6 +92,9 @@ const LABELS: Record<LookPart, string> = {
   lampColor: 'Colour',
   over: 'Over your head',
   overColor: 'Colour',
+  trail: 'Behind you',
+  rodGlow: 'About your rod',
+  wake: 'Water behind your boat',
 };
 
 /** Someone with nothing earned and nothing owed. */
@@ -122,6 +132,10 @@ export interface LookMakerOptions {
   submit: (look: CharacterLook) => Promise<string | undefined>;
   /** Buys something the wardrobe sells. Gives a problem to show if it was not sold. */
   buy?: (thing: string) => Promise<string | undefined>;
+  /** The crates opened so far, by kind, or nothing where they are not to be had. */
+  crates?: () => Readonly<Record<string, number>> | undefined;
+  /** Opens one. Gives what was in it, or a problem to show. `opened`: how many the page showed the odds by. */
+  open?: (crate: string, opened: number) => Promise<{ thing: string } | { problem: string }>;
   /** What the player has to spend. */
   coins?: () => number;
   /** The panel has closed, whichever way. */
@@ -151,6 +165,7 @@ export class LookMaker extends GameWindow {
   private readonly grids = new Map<LookStylePart, ThingGrid>();
   /** The style last pressed, which the line over the foot tells of. */
   private told: LookStylePart | undefined;
+  private readonly crateGrids = new Map<string, ThingGrid>();
 
   constructor(private readonly options: LookMakerOptions) {
     super('looks', 'half');
@@ -184,6 +199,11 @@ export class LookMaker extends GameWindow {
     this.render();
     this.options.preview(this.look);
     this.panel.querySelector('button')?.focus();
+  }
+
+  /** Draws it again, as when the room has said what crates there are. */
+  refresh(): void {
+    if (this.isOpen && !this.busy) this.render();
   }
 
   close(): void {
@@ -222,10 +242,14 @@ export class LookMaker extends GameWindow {
   }
 
   private get offers(): Tab[] {
-    return TABS.map((tab) => ({
-      ...tab,
-      parts: tab.parts.filter((part) => this.choosable.includes(part)),
-    })).filter((tab) => tab.parts.length > 0);
+    const isChoice = (part: LookPart): boolean =>
+      this.choosable.includes(part) &&
+      !(isStyle(part, this.looks) && this.offered(part).length < 2);
+    const tabs = TABS.map((tab) => ({ ...tab, parts: tab.parts.filter(isChoice) })).filter(
+      (tab) => tab.parts.length > 0,
+    );
+    const hasCrates = this.mode === 'wardrobe' && this.options.crates?.() !== undefined;
+    return hasCrates ? [...tabs, CRATE_TAB] : tabs;
   }
 
   private set(part: LookPart, value: string | number): void {
@@ -274,7 +298,9 @@ export class LookMaker extends GameWindow {
         ),
       );
     }
-    for (const part of here?.parts ?? []) {
+    const isCrates = here?.id === CRATE_TAB.id;
+    if (isCrates) body.push(...CRATES.flatMap((crate) => this.crate(crate)));
+    for (const part of isCrates ? [] : (here?.parts ?? [])) {
       if (this.options.matters?.(part, this.look) ?? true) body.push(this.row(part));
     }
 
@@ -331,7 +357,7 @@ export class LookMaker extends GameWindow {
   /** What is on and not theirs, and is sold right here: the part last pressed, or any on the page. */
   private forSale(parts: readonly LookPart[]): { thing: string; price: number } | undefined {
     const earn = this.wantedOn(parts);
-    return earn?.by === 'wardrobe' && this.options.buy ? earn : undefined;
+    return (earn?.by === 'wardrobe' || earn?.by === 'crate') && this.options.buy ? earn : undefined;
   }
 
   private buyButton({ thing, price }: { thing: string; price: number }): HTMLButtonElement {
@@ -353,7 +379,7 @@ export class LookMaker extends GameWindow {
   private toEarn(parts: readonly LookPart[]): string | undefined {
     const earn = this.wantedOn(parts);
     if (!earn) return undefined;
-    if (earn.by === 'wardrobe') {
+    if (earn.by === 'wardrobe' || earn.by === 'crate') {
       const short = earn.price - (this.options.coins?.() ?? earn.price);
       const price = `It is sold here for ${earn.price.toLocaleString('en-GB')} coins`;
       return short > 0
@@ -369,6 +395,94 @@ export class LookMaker extends GameWindow {
     const on = this.borrowed.filter((part) => parts.includes(part));
     const part = on.find((one) => one === this.told) ?? on[0];
     return this.wanting(part && this.looks.styles[part].find(({ id }) => id === this.look[part]));
+  }
+
+  // ------------------------------------------------------------ crates
+
+  private has(thing: string): boolean {
+    const look = lookOfThing(thing);
+    const style = look && this.looks.styles[look.part].find(({ id }) => id === look.id);
+    return style !== undefined && this.wanting(style) === undefined;
+  }
+
+  /** One kind of crate: all that is in it with how likely each is now, and the button that opens one. */
+  private crate(crate: Crate): HTMLElement[] {
+    const opened = this.options.crates?.()?.[crate.id] ?? 0;
+    const { holds, left, sure } = crateState(crate, (thing) => this.has(thing), opened);
+    const row = document.createElement('div');
+    row.className = 'row';
+    const label = document.createElement('div');
+    label.className = 'label';
+    label.textContent = `${crate.name}: ${crate.tells}`;
+    const price = crate.price.toLocaleString('en-GB');
+    const open = this.goButton(
+      left === 0 ? 'You have all that was in it' : `Open one for ${price} coins`,
+      () => void this.openOne(crate, opened),
+    );
+    open.disabled = this.busy || left === 0 || (this.options.coins?.() ?? 0) < crate.price;
+    let grid = this.crateGrids.get(crate.id);
+    if (!grid) {
+      grid = new ThingGrid(
+        (thing) => {
+          const look = lookOfThing(thing);
+          if (look) this.set(look.part, look.id);
+        },
+        () => undefined,
+        this.scroller,
+      );
+      this.crateGrids.set(crate.id, grid);
+    }
+    const { picture } = this.options;
+    grid.show(
+      holds.flatMap(({ thing, share }) => {
+        const look = lookOfThing(thing);
+        if (!look) return [];
+        const worn = { ...this.look, [look.part]: look.id };
+        return {
+          key: thing,
+          name: `${look.name}, ${EFFECT_WORDS[look.part] ?? ''}`,
+          thing: { kind: 'look' as const, id: lookId(look.part, look.id) },
+          cell: {
+            art: picture?.key(look.part, worn) ?? thing,
+            foot: share === undefined ? 'Yours' : oddsWords(share),
+            own: share === undefined,
+            draw: () =>
+              picture && modelPicture(picture.draw(look.part, worn), LOOK_PICTURE, pictureScale()),
+          },
+        };
+      }),
+      holds.find(({ thing }) => {
+        const look = lookOfThing(thing);
+        return look && this.told === look.part && this.look[look.part] === look.id;
+      })?.thing,
+      crate.name,
+    );
+    const said = [
+      ...(left > 0 ? ['Under each is how likely it is. What you have never comes again.'] : []),
+      ...(sure ? [sure] : []),
+    ];
+    row.append(label, grid.element, ...said.map((words) => this.text(words)), open);
+    return [row];
+  }
+
+  private async openOne(crate: Crate, opened: number): Promise<void> {
+    if (this.busy || !this.options.open) return;
+    this.busy = true;
+    this.render();
+    const answer = await this.options.open(crate.id, opened);
+    this.busy = false;
+    if (!this.isOpen) return;
+    if ('problem' in answer) {
+      this.problem = answer.problem;
+      this.render();
+      return;
+    }
+    const look = lookOfThing(answer.thing);
+    if (!look) return;
+    // It is on them at once, to be looked at. Only Save keeps it on.
+    this.set(look.part, look.id);
+    this.problem = `In it: ${look.name}, ${EFFECT_WORDS[look.part] ?? ''}. It is yours. Save to keep it on.`;
+    this.render();
   }
 
   private drawConfirm(tabs: HTMLElement[]): void {
