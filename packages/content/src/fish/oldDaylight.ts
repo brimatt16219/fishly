@@ -44,7 +44,7 @@ export const OLD_DAYLIGHT_FISH: readonly FishSpecies[] = [
     hint: 'Pick up the lightest stone in the bay. It minds.',
     fact: 'A young flatfish swims upright, and one eye moves over as it grows.',
     weight: { min: 0.3, max: 1.4 },
-    pricePerKg: 11.8,
+    pricePerKg: 8.3,
     look: {
       ...plain,
       length: 0.42,
@@ -72,7 +72,7 @@ export const OLD_DAYLIGHT_FISH: readonly FishSpecies[] = [
     hint: 'A thousand of them turn at once, with a sound like gravel.',
     fact: 'A fish in a school feels its neighbours turn through a line along its side.',
     weight: { min: 0.05, max: 0.4 },
-    pricePerKg: 44,
+    pricePerKg: 30.8,
     look: {
       ...plain,
       length: 0.26,
@@ -90,7 +90,7 @@ export const OLD_DAYLIGHT_FISH: readonly FishSpecies[] = [
     hint: 'Turn it round, and it turns back. It is nearly there.',
     fact: 'Some fish make light of their own, cold, in small lamps along the belly.',
     weight: { min: 0.4, max: 2.2 },
-    pricePerKg: 18.4,
+    pricePerKg: 12.9,
     look: {
       ...plain,
       length: 0.38,
@@ -116,7 +116,7 @@ export const OLD_DAYLIGHT_FISH: readonly FishSpecies[] = [
     hint: 'It has no teeth. It never needed to know.',
     fact: 'The plated fish of the old seas had blades of bone in place of teeth.',
     weight: { min: 6, max: 30 },
-    pricePerKg: 4.9,
+    pricePerKg: 3.4,
     look: {
       ...plain,
       length: 1.3,
@@ -149,7 +149,7 @@ export const OLD_DAYLIGHT_FISH: readonly FishSpecies[] = [
     hint: 'It is all lid.',
     fact: 'The first fish had no jaws, and some wore one broad shield of bone.',
     weight: { min: 0.2, max: 1.2 },
-    pricePerKg: 14.8,
+    pricePerKg: 10.4,
     look: {
       ...plain,
       ...finless,
@@ -179,7 +179,7 @@ export const OLD_DAYLIGHT_FISH: readonly FishSpecies[] = [
     hint: 'Every fin has a spine in front of it, and an opinion.',
     fact: 'The spiny sharks were no sharks, but had a spine before nearly every fin.',
     weight: { min: 0.8, max: 4.4 },
-    pricePerKg: 9.2,
+    pricePerKg: 6.4,
     look: {
       ...plain,
       length: 0.62,
@@ -202,7 +202,7 @@ export const OLD_DAYLIGHT_FISH: readonly FishSpecies[] = [
     hint: 'No wind gets in here. It has put everything up in case.',
     fact: 'A sailfish spreads the fin on its back to turn, and folds it for speed.',
     weight: { min: 3, max: 15 },
-    pricePerKg: 9.7,
+    pricePerKg: 6.8,
     look: {
       ...plain,
       length: 0.92,
@@ -223,7 +223,7 @@ export const OLD_DAYLIGHT_FISH: readonly FishSpecies[] = [
     hint: 'It came up the bank on its elbows to see who it was.',
     fact: 'Lobe-finned fish had elbows before anything had walked on land.',
     weight: { min: 10, max: 50 },
-    pricePerKg: 9.2,
+    pricePerKg: 6.4,
     look: {
       ...plain,
       ...finless,
@@ -261,7 +261,7 @@ export const OLD_DAYLIGHT_FISH: readonly FishSpecies[] = [
     hint: 'One is a spark. Ten thousand are an afternoon.',
     fact: 'Silver fish shine because tiny plates in their skin throw light back.',
     weight: { min: 0.1, max: 0.8 },
-    pricePerKg: 23.3,
+    pricePerKg: 16.3,
     look: {
       ...plain,
       length: 0.3,
@@ -280,7 +280,7 @@ export const OLD_DAYLIGHT_FISH: readonly FishSpecies[] = [
     hint: 'The school turns, and for a moment there are no shadows.',
     fact: 'Deep, flat fish can turn within their own length.',
     weight: { min: 0.8, max: 3.6 },
-    pricePerKg: 10.9,
+    pricePerKg: 7.6,
     look: {
       ...plain,
       length: 0.5,
@@ -307,7 +307,7 @@ export const OLD_DAYLIGHT_FISH: readonly FishSpecies[] = [
     hint: 'Two of them meet nose to nose, and nothing gets through.',
     fact: 'The scales of a gar are hard as teeth, and fit together like tiles.',
     weight: { min: 8, max: 40 },
-    pricePerKg: 3.6,
+    pricePerKg: 2.52,
     look: {
       ...plain,
       length: 1.7,
@@ -334,7 +334,7 @@ export const OLD_DAYLIGHT_FISH: readonly FishSpecies[] = [
     hint: 'A lamp goes by under you, rowing.',
     fact: 'Some reptiles of the old seas flew through the water on four paddles.',
     weight: { min: 14, max: 70 },
-    pricePerKg: 6.6,
+    pricePerKg: 4.6,
     look: {
       ...plain,
       ...finless,
@@ -376,7 +376,7 @@ export const OLD_DAYLIGHT_FISH: readonly FishSpecies[] = [
     hint: 'A white neck comes up, and looks for the rest of the swan.',
     fact: 'The longest-necked of the old swimmers had over seventy bones in the neck.',
     weight: { min: 60, max: 260 },
-    pricePerKg: 6,
+    pricePerKg: 4.2,
     look: {
       ...plain,
       ...finless,
@@ -410,7 +410,7 @@ export const OLD_DAYLIGHT_FISH: readonly FishSpecies[] = [
         [0.7, 0],
         [1, 0.02],
       ],
-      colors: { back: 0xe8e4e0, side: 0xffffff, belly: 0xffffff, fin: 0xdcd6d0, eye: 0x20242c },
+      colors: { back: 0xe8e4e0, side: 0xf8f4ee, belly: 0xffffff, fin: 0xdcd6d0, eye: 0x20242c },
       marks: [
         { color: 0xfff2c0, from: 0.54, to: 0.86, rows: [3, 4], glows: true },
         { color: 0xf0b048, from: 0, to: 0.03 },
@@ -430,7 +430,7 @@ export const OLD_DAYLIGHT_FISH: readonly FishSpecies[] = [
     hint: 'Every fish there is has been an attempt to do this again.',
     fact: 'The oldest fish known were about as long as a thumb, and had no jaws.',
     weight: { min: 0.4, max: 1.2 },
-    pricePerKg: 6900,
+    pricePerKg: 4830,
     look: {
       ...plain,
       ...finless,
@@ -460,7 +460,7 @@ export const OLD_DAYLIGHT_FISH: readonly FishSpecies[] = [
     hint: 'It rolls up when it is worried. It has been worried a while.',
     fact: 'Trilobites could roll up like woodlice, and many were turned to stone just so.',
     weight: { min: 0.6, max: 3 },
-    pricePerKg: 5.8,
+    pricePerKg: 4.1,
     look: {
       ...plain,
       ...finless,
@@ -501,7 +501,7 @@ export const OLD_DAYLIGHT_FISH: readonly FishSpecies[] = [
     hint: 'It looks at you, once round, and has seen it before.',
     fact: 'Ammonites built their shells room by room, and lived only in the last one.',
     weight: { min: 1.4, max: 7 },
-    pricePerKg: 5.7,
+    pricePerKg: 4,
     look: {
       ...plain,
       ...finless,
@@ -548,7 +548,7 @@ export const OLD_DAYLIGHT_FISH: readonly FishSpecies[] = [
     hint: 'It was told to be somewhere, once. It is on its way.',
     fact: 'One lobe-finned fish was known only from stone until 1938.',
     weight: { min: 16, max: 80 },
-    pricePerKg: 1.85,
+    pricePerKg: 1.29,
     look: {
       ...plain,
       length: 1.5,
@@ -576,7 +576,7 @@ export const OLD_DAYLIGHT_FISH: readonly FishSpecies[] = [
     hint: 'It has been holding on to something. Nobody has asked what.',
     fact: 'Some sea scorpions of the old world grew longer than a grown man.',
     weight: { min: 22, max: 100 },
-    pricePerKg: 4.5,
+    pricePerKg: 3.1,
     look: {
       ...plain,
       ...finless,
@@ -608,7 +608,7 @@ export const OLD_DAYLIGHT_FISH: readonly FishSpecies[] = [
     hint: 'Four could dine at it, if it were asked first.',
     fact: 'The eyes of a trilobite were made of crystal, the same stuff as chalk.',
     weight: { min: 30, max: 140 },
-    pricePerKg: 3.2,
+    pricePerKg: 2.24,
     look: {
       ...plain,
       ...finless,
@@ -643,7 +643,7 @@ export const OLD_DAYLIGHT_FISH: readonly FishSpecies[] = [
     hint: 'Where it has swum, the stones are green till morning.',
     fact: 'The eggs of some small fish lie in dry mud for months, waiting for rain.',
     weight: { min: 0.2, max: 1 },
-    pricePerKg: 17.6,
+    pricePerKg: 12.3,
     look: {
       ...plain,
       length: 0.34,
@@ -662,7 +662,7 @@ export const OLD_DAYLIGHT_FISH: readonly FishSpecies[] = [
     hint: 'Rolled up since before there was anybody to roll it.',
     fact: 'A young fern comes up rolled, so that its tip is the last thing out.',
     weight: { min: 3, max: 14 },
-    pricePerKg: 10.2,
+    pricePerKg: 7.1,
     look: {
       ...plain,
       length: 1.1,
@@ -700,7 +700,7 @@ export const OLD_DAYLIGHT_FISH: readonly FishSpecies[] = [
     hint: 'It took one in when the light went out. Listen.',
     fact: 'Lungfish sleep through dry years in mud, breathing by one small hole.',
     weight: { min: 12, max: 56 },
-    pricePerKg: 8,
+    pricePerKg: 5.6,
     look: {
       ...plain,
       length: 1.2,

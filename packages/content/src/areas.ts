@@ -352,7 +352,7 @@ export const AREAS: readonly Area[] = [
     id: 'old-daylight',
     name: 'Old Daylight',
     levels: null,
-    baseXp: 45,
+    baseXp: 34,
     habitats: [
       { id: 'rim-bay', name: 'The Grey Bay' },
       { id: 'rim-pools', name: 'The Grey Pools' },

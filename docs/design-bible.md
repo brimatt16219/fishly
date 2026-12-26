@@ -718,7 +718,7 @@ Each also likes a bait. The island's own coat is **Pitcherlit**, lime with a cri
 
 ### The fish of Old Daylight
 
-Proposed (task 5.69.3). Twenty-two on one page. The deep of the lake is out of reach of the bank: one casts into it from the head of a beast or from the High Shelf. Everything in the tar is slow and heavy, and comes up as a black lump that one rubs clean with a thumb on its card (it cleans itself after a while, and the room has given the fish long before). The hollows hold water only on a night after the ring was full.
+Proposed (task 5.69.3). Twenty-two on one page. An hour there from level 140 pays about 10% more coins and 12 to 20% more XP than its neighbours (`pnpm places`). The deep of the lake is out of reach of the bank: one casts into it from the head of a beast or from the High Shelf. Everything in the tar is slow and heavy, and comes up as a black lump that one rubs clean with a thumb on its card (it cleans itself after a while, and the room has given the fish long before). The hollows hold water only on a night after the ring was full.
 
 | Fish           | Rarity    | Water                             | Bites best               |
 | -------------- | --------- | --------------------------------- | ------------------------ |
