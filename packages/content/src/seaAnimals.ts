@@ -28,7 +28,7 @@ export interface SeaAnimalRules {
 }
 
 export const SEA_ANIMALS: SeaAnimalRules = {
-  looks: 5.5,
+  looks: 7,
   alone: 2.6,
   letGo: 'Let go again, as always',
   animals: [

@@ -7694,6 +7694,8 @@ async function start(): Promise<void> {
       questThings,
       benchPanel,
       traps: trapDesk,
+      shore,
+      letGo,
       birds,
       pets: petShow,
       petPanel,

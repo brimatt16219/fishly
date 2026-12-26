@@ -19,7 +19,7 @@ describe('parts and relics', () => {
     );
     for (const area of new Set(found.map((part) => part.area))) {
       const here = CONTENT.parts.filter(
-        (part) => part.area === area && part.from.by !== 'boss' && !part.junk,
+        (part) => part.area === area && !['boss', 'clam'].includes(part.from.by) && !part.junk,
       );
       expect(here, area).toHaveLength(5);
       expect(

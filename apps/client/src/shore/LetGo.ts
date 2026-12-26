@@ -8,10 +8,12 @@ const DIVES = 1.3;
 /** How far under it is before it is out of sight, in its own lengths. */
 const DEEP = 0.9;
 /** How much of its height is over the water while it looks about, and a bird that floats. */
-const OUT = 0.2;
-const FLOATS = 0.12;
+const OUT = 0.62;
+const FLOATS = 0.74;
 /** Nose up by so much while it looks at whoever fishes, in radians. */
-const LOOKS_UP = 0.42;
+const LOOKS_UP = 0.5;
+/** Drawn so much larger than life, for a camera as high up as a mast. */
+const GROWN = 1.35;
 
 export interface LetGoWorld {
   splash: (x: number, z: number, droplets: number, power: number) => void;
@@ -49,6 +51,7 @@ export class LetGo {
   show(model: FishModel, at: THREE.Vector3, person: THREE.Vector3): void {
     const { root } = model;
     root.rotation.order = 'YXZ';
+    root.scale.multiplyScalar(GROWN);
     this.group.add(root);
     const toward = Math.atan2(person.x - at.x, person.z - at.z);
     const upright = model.design.spine !== undefined;
@@ -79,7 +82,7 @@ export class LetGo {
   }
 
   private place({ model, at, toward, age, upright }: Up, seconds: number): void {
-    const { root, size } = model;
+    const { root, size, centre } = model;
     const scale = root.scale.y;
     const tall = size.y * scale;
     const long = Math.max(size.z, size.y) * scale;
@@ -89,7 +92,7 @@ export class LetGo {
     const turned = toward + away * 2.4 + Math.sin(seconds * 1.1) * 0.12;
     const bob = Math.sin(seconds * 2.3) * 0.05;
     const over = upright ? FLOATS : OUT;
-    const rest = at.y - tall * (0.5 - over) + bob;
+    const rest = at.y + 0.1 - centre.y * scale - tall * (0.5 - over) + bob;
     root.position.set(
       at.x + Math.sin(turned) * away * long * 0.6,
       rest - (1 - up) * long * DEEP - away * long * DEEP,

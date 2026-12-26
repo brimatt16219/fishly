@@ -13,7 +13,7 @@ from kit import model
 PEARLS = ("ivoryLight", "sand", "coralLavender", "poolMint", "fishSilver", "clothNavy", "paintWhite")
 
 
-def fluted(m, wide, tall, deep, folds, dark, light, lip=None):
+def fluted(m, wide, tall, deep, folds, dark, light, lip=None, plain=False):
     """
     Half of a clam, lying, its hinge along x at z = 0 and its lip out at +z: folds side by
     side, the middle ones the longest, each domed. The hollow is below, so a lower half is
@@ -25,12 +25,15 @@ def fluted(m, wide, tall, deep, folds, dark, light, lip=None):
         w = wide / folds
         x = u * wide / 2
         ridge = tall * (1 - 0.45 * u * u)
-        m.loft([
+        rings = [
             [(x - w * 0.36, 0, 0), (x + w * 0.36, 0, 0), (x + w * 0.3, ridge * 0.45, 0.02), (x - w * 0.3, ridge * 0.45, 0.02)],
             [(x - w * 0.5, 0, long * 0.4), (x + w * 0.5, 0, long * 0.4), (x + w * 0.4, ridge, long * 0.42), (x - w * 0.4, ridge, long * 0.42)],
             [(x - w * 0.54, 0, long * 0.8), (x + w * 0.54, 0, long * 0.8), (x + w * 0.42, ridge * 0.7, long * 0.8), (x - w * 0.42, ridge * 0.7, long * 0.8)],
             [(x - w * 0.5, 0, long), (x + w * 0.5, 0, long), (x + w * 0.3, ridge * 0.18, long), (x - w * 0.3, ridge * 0.18, long)],
-        ]).paint(light if i % 2 else dark)
+        ]
+        if plain:
+            del rings[2]
+        m.loft(rings).paint(light if i % 2 else dark)
         if lip:
             m.box(w * 0.96, 0.05, 0.1).at(x, -0.03, long - 0.07).paint(lip)
 
@@ -73,7 +76,7 @@ def net_thrown(m, v):
     A round net as it comes down on the water, spread, 2 m to its edge: threads out from the
     middle and round about, and a leaden bead at the end of each. The page draws it in.
     """
-    spokes = 12
+    spokes = 8
     for i in range(spokes):
         a = i / spokes * math.tau
         for r0, r1, y0, y1 in ((0.0, 0.7, 0.36, 0.3), (0.7, 1.4, 0.3, 0.17), (1.4, 2.0, 0.17, 0.02)):
@@ -84,7 +87,7 @@ def net_thrown(m, v):
             thread.turn(math.degrees(a)).at(mid * math.sin(a), (y0 + y1) / 2, mid * math.cos(a))
         m.box(0.13, 0.12, 0.13).turn(math.degrees(a)).at(2.02 * math.sin(a), -0.04, 2.02 * math.cos(a)).paint("paintRed" if i % 3 == 0 else "woodPale")
         half = (i + 0.5) / spokes * math.tau
-        for r, y in ((0.7, 0.29), (1.4, 0.16), (2.0, 0.01)):
+        for r, y in ((1.2, 0.2), (2.0, 0.01)):
             m.box(2 * r * math.sin(math.pi / spokes), 0.04, 0.05).turn(math.degrees(half)).at(
                 r * math.cos(math.pi / spokes) * math.sin(half), y, r * math.cos(math.pi / spokes) * math.cos(half)
             ).paint("rope")
@@ -115,15 +118,15 @@ def tide_lantern(m, v):
 def yawning_row(m, v):
     """Three small clams in a row, each a little wider awake than the last."""
     m.rock(0.34, 0.16).scale(1.9, 0.32, 0.9).at(0, -0.06, 0).paint("rockDark")
-    for x, size, open_, color in ((-0.4, 0.3, 14, "sand"), (-0.02, 0.38, 36, "ivoryLight"), (0.42, 0.46, 60, "coralLavender")):
+    for x, size, open_, color in ((-0.5, 0.4, 14, "sand"), (-0.05, 0.5, 40, "ivoryLight"), (0.5, 0.62, 66, "coralLavender")):
         with m.group() as one:
             with m.group() as low:
-                fluted(m, 1.0, 0.26, 0.8, 5, "ivoryDark", "ivory")
+                fluted(m, 1.0, 0.26, 0.8, 3, "ivoryDark", "ivory", plain=True)
             low.scale(1, -1, 1).at(0, 0.24, -0.4)
-            m.cylinder(0.36, 0.05, 8).at(0, 0.22, -0.02).paint("coralPink")
-            pearl(m, 0.16, 0, 0.28, 0.04, color)
+            m.cylinder(0.36, 0.05, 6).at(0, 0.22, -0.02).paint("coralPink")
+            m.ball(0.16).at(0, 0.28, 0.04).paint(color).use("flame")
             with m.group() as top:
-                fluted(m, 1.0, 0.28, 0.8, 5, "ivory", "ivoryLight")
+                fluted(m, 1.0, 0.28, 0.8, 3, "ivory", "ivoryLight", plain=True)
             top.tilt(x=-open_).at(0, 0.26, -0.4)
         one.scale(size).at(x, 0.05, 0.04)
 
