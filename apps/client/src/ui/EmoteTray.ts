@@ -1,4 +1,4 @@
-import type { Earn, Emote } from '@fishly/content';
+import type { Earn, Emote, FishPose } from '@fishly/content';
 import { EMOTE_PICTURES, SMILE } from './emotePictures';
 import { CREAM, DARK, GOLD, NAVY, PALETTE } from './palette';
 import { blank, disc, fill, overlay, paint, type Sprite, stamp } from './pixelArt';
@@ -37,64 +37,66 @@ const CAMERA = [
   '###############',
 ] as const;
 
+const PAGES = [
+  { id: 'usual', name: 'Usual' },
+  { id: 'learnt', name: 'Learnt' },
+  { id: 'rest', name: 'Rest' },
+  { id: 'fish', name: 'Fish' },
+] as const;
+type PageId = (typeof PAGES)[number]['id'];
+
+/** Said where a page has nothing yet. */
+const NOTHING: Partial<Record<PageId, string>> = {
+  learnt: 'Big places, hunts and crews teach these.',
+  fish: 'There is no fish in your bag to hold up.',
+};
+
+export interface TrayWorld {
+  emotes: readonly Emote[];
+  /** Ways to hold up the heaviest fish in the bag. */
+  fishPoses: readonly FishPose[];
+  play: (id: string) => void;
+  holdUp: (pose: string) => void;
+  /** Whether it may open now, as with nothing on the line. */
+  mayOpen: () => boolean;
+  /** Whether the player has earned one that asks for it. */
+  has: (earn: Earn) => boolean;
+  /** Grams of that fish, or nothing without one. */
+  heaviest: () => number | undefined;
+}
+
+interface Item {
+  id: string;
+  name: string;
+  play: () => void;
+}
+
 /**
- * The emote tray: nine pictures in three rows of three, and under them the tools of the
- * crews of Lashings that the player has been given, over the thumb that
- * opens it on a phone and at the side on a computer. A press plays one and
- * shuts the tray; the number keys pick one too.
+ * The emote tray, over the thumb that opens it on a phone and at the side on a computer:
+ * what everybody can do, what was learnt far away, ways to rest, and ways to hold up a
+ * fish. A press plays one and shuts the tray; the number keys pick one too.
  */
 export class EmoteTray {
   readonly element = document.createElement('div');
   /** The round button for a thumb, beside those that turn the camera. */
   readonly button = document.createElement('canvas');
-  private readonly pictures: {
-    id: string;
-    canvas: HTMLCanvasElement;
-    button: HTMLButtonElement;
-  }[] = [];
-  private readonly camera = document.createElement('canvas');
-  /** Frames a picture: it stands last in the tray, as a pose is half of one. */
+  private readonly tabs = document.createElement('div');
+  private readonly things = document.createElement('div');
+  private page: PageId = 'usual';
+  /** Frames a picture: it stands last on the first page, as a pose is half of one. */
   photo: (() => void) | undefined;
   private pixel = 3;
   private ratio = 1;
 
-  constructor(
-    private readonly emotes: readonly Emote[],
-    private readonly play: (id: string) => void,
-    /** Whether it may open now, as with nothing on the line. */
-    private readonly mayOpen: () => boolean,
-    /** Whether the player has earned one that asks for it. */
-    private readonly has: (earn: Earn) => boolean,
-  ) {
+  constructor(private readonly world: TrayWorld) {
     this.element.id = 'emotes';
     this.element.hidden = true;
-    this.element.setAttribute('role', 'menu');
+    this.element.setAttribute('role', 'dialog');
     this.element.setAttribute('aria-label', 'Emotes');
-    emotes.forEach(({ id, name }, index) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.setAttribute('role', 'menuitem');
-      button.title = `${name} (${index + 1})`;
-      const canvas = document.createElement('canvas');
-      const words = document.createElement('span');
-      words.textContent = name;
-      button.append(canvas, words);
-      button.addEventListener('click', () => this.pick(index));
-      this.element.append(button);
-      this.pictures.push({ id, canvas, button });
-    });
-    const camera = document.createElement('button');
-    camera.type = 'button';
-    camera.setAttribute('role', 'menuitem');
-    camera.title = 'Take a picture (P)';
-    const words = document.createElement('span');
-    words.textContent = 'Photo';
-    camera.append(this.camera, words);
-    camera.addEventListener('click', () => {
-      this.close();
-      this.photo?.();
-    });
-    this.element.append(camera);
+    this.tabs.className = 'pages';
+    this.tabs.setAttribute('role', 'tablist');
+    this.things.className = 'things';
+    this.element.append(this.tabs, this.things);
     this.button.className = 'button';
     this.button.setAttribute('role', 'button');
     this.button.setAttribute('aria-label', 'Emotes');
@@ -111,13 +113,9 @@ export class EmoteTray {
 
   toggle(): void {
     if (this.isOpen) this.close();
-    else if (this.mayOpen()) {
-      this.emotes.forEach(({ earn }, i) => {
-        const { button } = this.pictures[i] ?? {};
-        if (button) button.hidden = earn !== undefined && !this.has(earn);
-      });
+    else if (this.world.mayOpen()) {
       this.element.hidden = false;
-      this.paintButton();
+      this.redraw();
     }
   }
 
@@ -127,12 +125,33 @@ export class EmoteTray {
     this.paintButton();
   }
 
-  /** Plays the emote at a place in the tray, and shuts it. */
+  /** What stands on the page that is open, in order. */
+  private itemsNow(): Item[] {
+    const { emotes, fishPoses, play, holdUp, has, heaviest } = this.world;
+    const emote = ({ id, name }: Emote): Item => ({ id, name, play: () => play(id) });
+    switch (this.page) {
+      case 'usual':
+        return emotes.filter(({ earn, rests }) => !earn && !rests).map(emote);
+      case 'learnt':
+        return emotes.filter(({ earn }) => earn && has(earn)).map(emote);
+      case 'rest':
+        return emotes.filter(({ id, rests }) => rests || id === 'sit').map(emote);
+      case 'fish': {
+        const grams = heaviest();
+        if (grams === undefined) return [];
+        return fishPoses
+          .filter(({ least = 0 }) => grams >= least)
+          .map(({ id, name }) => ({ id: `fish-${id}`, name, play: () => holdUp(id) }));
+      }
+    }
+  }
+
+  /** Plays the one at a place on the page, and shuts the tray. */
   pick(index: number): void {
-    const emote = this.emotes[index];
-    if (!emote || (emote.earn && !this.has(emote.earn))) return;
+    const item = this.itemsNow()[index];
+    if (!item) return;
     this.close();
-    this.play(emote.id);
+    item.play();
   }
 
   setPixel(pixel: number, ratio: number): void {
@@ -142,14 +161,56 @@ export class EmoteTray {
     this.redraw();
   }
 
+  private thing(name: string, title: string, picture: Sprite, press: () => void): HTMLElement {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.title = title;
+    const canvas = document.createElement('canvas');
+    canvas.setAttribute('aria-hidden', 'true');
+    paint(canvas, picture, PALETTE, this.pixel, this.ratio);
+    const words = document.createElement('span');
+    words.textContent = name;
+    button.append(canvas, words);
+    button.addEventListener('click', press);
+    return button;
+  }
+
   private redraw(): void {
-    const camera = blank(PICTURE_SIZE, PICTURE_SIZE);
-    fill(camera, 0, 0, PICTURE_SIZE, PICTURE_SIZE, NAVY);
-    paint(this.camera, stamp(camera, CAMERA, GOLD), PALETTE, this.pixel, this.ratio);
-    for (const { id, canvas } of this.pictures) {
-      paint(canvas, pictureButton(id, false), PALETTE, this.pixel, this.ratio);
-    }
     this.paintButton();
+    if (!this.isOpen) return;
+    this.tabs.replaceChildren(
+      ...PAGES.map(({ id, name }) => {
+        const tab = document.createElement('button');
+        tab.type = 'button';
+        tab.textContent = name;
+        tab.setAttribute('role', 'tab');
+        tab.setAttribute('aria-selected', `${id === this.page}`);
+        tab.addEventListener('click', () => {
+          this.page = id;
+          this.redraw();
+        });
+        return tab;
+      }),
+    );
+    const things = this.itemsNow().map(({ id, name }, i) =>
+      this.thing(name, `${name} (${i + 1})`, pictureButton(id, false), () => this.pick(i)),
+    );
+    if (things.length === 0) {
+      const words = document.createElement('p');
+      words.textContent = NOTHING[this.page] ?? '';
+      things.push(words);
+    }
+    if (this.page === 'usual') {
+      const camera = blank(PICTURE_SIZE, PICTURE_SIZE);
+      fill(camera, 0, 0, PICTURE_SIZE, PICTURE_SIZE, NAVY);
+      things.push(
+        this.thing('Photo', 'Take a picture (P)', stamp(camera, CAMERA, GOLD), () => {
+          this.close();
+          this.photo?.();
+        }),
+      );
+    }
+    this.things.replaceChildren(...things);
   }
 
   private paintButton(): void {

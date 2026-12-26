@@ -29,8 +29,8 @@ describe('emotes', () => {
   });
 
   it('end facing the way they began', () => {
-    for (const { id, seconds } of SOCIAL.emotes) {
-      if (id !== 'sit') expect(emotePose(id, seconds).turn).toBeCloseTo(0);
+    for (const { id, seconds, rests } of SOCIAL.emotes) {
+      if (id !== 'sit' && !rests) expect(emotePose(id, seconds).turn).toBeCloseTo(0);
     }
   });
 });

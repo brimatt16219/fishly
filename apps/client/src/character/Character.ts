@@ -18,7 +18,9 @@ import {
 } from './animations';
 import { buildOf, dress, type Limb, SUIT_PIECE, type WornLibrary } from './dress';
 import { emotePose, GROUND_HIPS, hasEmote, STONE, sitDown } from './emotes';
+import { armsHold } from './holding';
 import type { CharacterLook } from './look';
+import { HANG, REST_AT } from './moreEmotes';
 import { NET_SECONDS, swingOver } from './net';
 import { blendPose, copyPose, type Pose, restPose } from './pose';
 
@@ -49,6 +51,8 @@ export interface PartLibrary extends WornLibrary {
 
 /** How high the neck is over the ground, standing. */
 const STANDING_NECK = THIGH + SHIN + TORSO;
+/** From the neck to the bar in both hands, with the arms straight up. */
+const ARMS_UP = 0.5;
 /** What is over a head is this far over the top of it, or of a low one, and this tall over its middle. */
 const OVER_GAP = 0.36;
 const LOWEST_OVER = 0.55;
@@ -155,6 +159,11 @@ export class Character {
   private hidesRod = false;
   /** What an emote puts in their hand. */
   private readonly tool = new THREE.Group();
+  /** What they hang from, over their hands, and how hard it turns. */
+  private readonly wing = new THREE.Group();
+  bank = 0;
+  /** The way they hold up a fish (`SOCIAL.fishPoses`), if they do. */
+  private holding: string | undefined;
   private readonly placeFrom = new THREE.Vector3();
   private readonly placeTo = new THREE.Vector3();
 
@@ -178,6 +187,11 @@ export class Character {
     this.pole.scale.set(1.3, 1.24, 1.3);
     this.pole.rotation.z = POLE_OUT;
     this.pole.visible = false;
+
+    this.wing.position.y = STANDING_NECK + ARMS_UP;
+    this.place.add(this.wing);
+    // Out to the side first, then ahead: crossed legs need both.
+    for (const hip of [this.hipL, this.hipR]) hip.rotation.order = 'XZY';
 
     this.setLook(look);
     copyPose(idlePose(0), this.shown);
@@ -271,7 +285,7 @@ export class Character {
     const emote = SOCIAL.emotes.find((one) => one.id === id);
     this.doing = id === undefined ? undefined : { id, seat, seconds: emote?.seconds ?? 0 };
     this.sinceDoing = 0;
-    this.hidesRod = id === STONE || (emote?.handsFree ?? false);
+    this.hidesRod = id === STONE || id === HANG || (emote?.handsFree ?? false);
     this.take(emote?.holds);
     this.rod.visible = !this.hidesRod && !this.pole.visible;
     this.harden(id === STONE);
@@ -299,6 +313,32 @@ export class Character {
 
   get isSitting(): boolean {
     return this.doing?.id === 'sit';
+  }
+
+  /** Sitting, or lying down: what is over their head comes down with it. */
+  get isLow(): boolean {
+    return this.isSitting || (this.doing !== undefined && this.doing.id in REST_AT);
+  }
+
+  /** Hangs by both hands, from a glider once there is one to be seen. */
+  hangOn(wing?: THREE.Object3D): void {
+    if (wing) this.wing.add(wing);
+    if (this.doing?.id !== HANG) this.act(HANG);
+  }
+
+  /** Lets go of it, and stands. */
+  letGo(): void {
+    this.wing.clear();
+    this.bank = 0;
+    if (this.doing?.id === HANG) this.act(undefined);
+  }
+
+  /** The arms go to a fish that is held up in one of the ways there are, or come down. */
+  holdUp(pose: string | undefined): void {
+    if (pose === this.holding) return;
+    this.ease();
+    this.holding = pose;
+    this.rod.visible = !pose && !this.hidesRod && !this.pole.visible;
   }
 
   /** Where the body is in the world, at its feet's height: on a seat, that is not where they stood. */
@@ -514,8 +554,10 @@ export class Character {
       else this.placeTo.y = GROUND_HIPS;
       this.placeTo.y -= THIGH + SHIN;
     } else if (doing && this.action === 'free') {
-      copyPose(emotePose(doing.id, this.sinceDoing), this.target);
+      copyPose(emotePose(doing.id, this.sinceDoing, this.bank), this.target);
+      this.placeTo.y = REST_AT[doing.id] ?? 0;
     }
+    if (this.holding && this.action === 'free') armsHold(this.holding, this.target, seconds);
 
     const eased = smooth(this.sinceChange / CHANGE_SECONDS);
     this.place.position.lerpVectors(this.placeFrom, this.placeTo, eased);
@@ -527,7 +569,7 @@ export class Character {
     if (isSwinging) swingOver(this.shown, this.sinceSwing / NET_SECONDS);
     this.net.visible = isSwinging;
     if (this.net.children.length > 0) {
-      this.rod.visible = !isSwinging && !this.hidesRod && !this.pole.visible;
+      this.rod.visible = !isSwinging && !this.holding && !this.hidesRod && !this.pole.visible;
     }
     if (this.suitWanted !== this.suit) this.setSuit(this.suitWanted);
     if (this.ailment) {
@@ -560,15 +602,16 @@ export class Character {
   private applyPose(pose: Pose): void {
     this.hips.position.set(pose.sway, THIGH + SHIN + pose.bob, 0);
     this.hips.rotation.y = pose.turn;
+    this.place.rotation.set(pose.tip, 0, pose.roll);
     this.torso.rotation.set(pose.lean, pose.twist, 0);
     this.head.rotation.set(pose.headPitch, pose.headYaw, 0);
     this.shoulderL.rotation.set(-pose.armLSwing, 0, pose.armLOut);
     this.elbowL.rotation.x = -pose.armLElbow;
     this.shoulderR.rotation.set(-pose.armRSwing, 0, -pose.armROut);
     this.elbowR.rotation.x = -pose.armRElbow;
-    this.hipL.rotation.x = -pose.legLSwing;
+    this.hipL.rotation.set(-pose.legLSwing, -pose.legsIn, pose.legsOut);
     this.kneeL.rotation.x = pose.legLKnee;
-    this.hipR.rotation.x = -pose.legRSwing;
+    this.hipR.rotation.set(-pose.legRSwing, pose.legsIn, -pose.legsOut);
     this.kneeR.rotation.x = pose.legRKnee;
     this.rod.rotation.x = -pose.rodTilt;
     this.net.rotation.x = -pose.rodTilt;

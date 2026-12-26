@@ -39,6 +39,7 @@ import {
   type GearEffect,
   GIVEN_UP,
   GLASS_POOL,
+  GLIDER_STYLES,
   GODSDEEP,
   GOOD_NIGHTS,
   GUESTS,
@@ -99,6 +100,7 @@ import {
   SWALLOW,
   THAW,
   TITLES,
+  TOGETHER,
   TOWNS,
   TOWNSFOLK,
   type Townsperson,
@@ -339,6 +341,8 @@ import { catchLines, catchStamp, standingLine } from './fishing/format';
 import { RodDesk } from './fishing/RodDesk';
 import { FrostShow } from './frostspire/FrostShow';
 import { REACH_WATER, reachPlace } from './frostspire/look';
+import { GLIDER_PICTURE } from './glide/GlidePanel';
+import { GlideShow } from './glide/GlideShow';
 import { DeepCast } from './godsdeep/DeepCast';
 import { DeepShow } from './godsdeep/DeepShow';
 import { LedgeShow } from './godsdeep/LedgeShow';
@@ -452,6 +456,7 @@ import { TempleShow } from './swelter/TempleShow';
 import { AlmanacPanel } from './tackle/AlmanacPanel';
 import { BELL_STORE } from './tackle/bell';
 import { TackleDesk } from './tackle/TackleDesk';
+import { TogetherShow } from './together/TogetherShow';
 import { LongBeam } from './town/LongBeam';
 import { leftHere } from './town/leftHere';
 import { TownSide } from './town/TownSide';
@@ -1205,6 +1210,7 @@ async function start(): Promise<void> {
   const others = new OtherPlayers(
     {
       parts: models,
+      rides: () => glides.rides,
       bobbers,
       makeKite,
       sparks,
@@ -1525,6 +1531,62 @@ async function start(): Promise<void> {
     },
   });
   if (world) scene.add(comforts.group);
+  /** Rides down by glider, and what two or more do together on the south beach. */
+  const gliderPortraits = new ModelPortraits(
+    pipeline.renderer,
+    (id) => models.spawn(`glider-${id}`),
+    { ...GLIDER_PICTURE, scale: 'fit', from: [4, 6, 7] },
+  );
+  const glides = new GlideShow({
+    models,
+    character,
+    ground: (x, z) => footing?.topAt(x, z),
+    worn: () => look.glider,
+    wear: (id) => {
+      look = { ...look, glider: id };
+      character.setLook(look);
+      link.setLook(look);
+      glides.panel.refresh();
+    },
+    progress: (earn) => earnProgress(earn, { fish: FISH, book: BOOK }, bookPanel.records, deeds()),
+    picture: async (id) => {
+      while (!models.ready(`glider-${id}`)) await new Promise((then) => setTimeout(then, 100));
+      return gliderPortraits.get(id);
+    },
+    ask: (request) => link.askGlide(request),
+    say: (words) => say(words),
+    play: (effect) => sound.play(effect),
+    announce: (heading, title, lines) => banner.announce(heading, title, lines),
+    makeWay: () => {
+      if (loop.busy) return false;
+      loop.walk();
+      shutPanels();
+      link.askBook();
+      return true;
+    },
+  });
+  const together = new TogetherShow({
+    rules: TOGETHER,
+    models,
+    names: {
+      title: TITLES.find(({ id }) => id === TOGETHER.bench.title)?.name ?? '',
+      boat: BOATS.find(({ id }) => id === TOGETHER.raft.boat)?.name ?? '',
+      glider: GLIDER_STYLES.find(({ earn }) => earn?.by === 'together')?.name ?? '',
+    },
+    me: () => link.id ?? '',
+    ask: (request) => link.askTogether(request),
+    say: (words) => say(words),
+    play: (effect) => sound.play(effect),
+    announce: (heading, title, lines) => banner.announce(heading, title, lines),
+    ground: (x, z) => footing?.topAt(x, z),
+    makeWay: () => {
+      if (loop.busy) return false;
+      loop.walk();
+      shutPanels();
+      return true;
+    },
+  });
+  if (world) scene.add(glides.group, together.group);
   /** The festival that is on, the gifts of the day, and what two do together. */
   const festival = new FestivalDesk({
     festivals: FESTIVALS,
@@ -2701,6 +2763,8 @@ async function start(): Promise<void> {
         tackle,
         player,
         comforts,
+        glides,
+        together,
         festival,
         late,
         unlanded,
@@ -2910,16 +2974,19 @@ async function start(): Promise<void> {
   const putAway = (): void => {
     held?.dispose();
     held = undefined;
+    character.holdUp(undefined);
     toNudge = undefined;
   };
   /** The player holds a fish over their head, as everyone else sees it. Takes the model over. */
   const holdUp = (
     model: FishModel,
     lasting = holdSeconds(model.design.id, model.variant),
+    pose?: string,
   ): void => {
     putAway();
     auras.group.add(model.root);
-    held = new HeldFish(model, auras);
+    held = new HeldFish(model, auras, pose);
+    character.holdUp(pose);
     heldFor = lasting;
     const act = handActOf(model.design.id);
     toNudge = act && { label: act.label, use: nudge };
@@ -2953,7 +3020,7 @@ async function start(): Promise<void> {
     const species = FISH.find((entry) => entry.id === shown.fishId);
     if (!species) return;
     hideCard();
-    holdUp(new FishModel(designOf(species), variantOf(shown), true), shown.seconds);
+    holdUp(new FishModel(designOf(species), variantOf(shown), true), shown.seconds, shown.pose);
   };
   void standBy.readyPortraits(portraits, () => shown === undefined);
   const hideCard = (): void => {
@@ -2993,6 +3060,8 @@ async function start(): Promise<void> {
         child !== raft?.group &&
         child !== swallow?.group &&
         child !== pod?.group &&
+        child !== glides.group &&
+        child !== together.group &&
         child !== inn?.rooms.group &&
         child !== seaShoals.group &&
         child !== passers.group &&
@@ -4230,6 +4299,8 @@ async function start(): Promise<void> {
     unlanded: unlanded.deeds,
     firsts: firsts.has.size,
     pod: pod?.minutes ?? 0,
+    glides: glides.been.length,
+    together: together.done,
     lost: questLog.lost,
   });
   /** A fish somebody asks for: its portrait, or its shape alone until one is in the book. */
@@ -5041,6 +5112,8 @@ async function start(): Promise<void> {
       unlanded.card,
       unlanded.telling,
       nowPanel,
+      glides.panel,
+      together.panel,
       todayPanel,
       swapPanel,
       ownStallPanel,
@@ -5086,6 +5159,8 @@ async function start(): Promise<void> {
       unlanded.card,
       unlanded.telling,
       nowPanel,
+      glides.panel,
+      together.panel,
       todayPanel,
       swapPanel,
       ownStallPanel,
@@ -5114,7 +5189,12 @@ async function start(): Promise<void> {
       ails: island?.players.get(link.id ?? '')?.ails ?? 0,
       isFighting:
         bossShow?.isFighting === true || bossShow?.isReeling === true || hunts?.isReeling === true,
-      isGoing: hop.going || views.landing.going || whirls.closing > 0 || adriftUntil !== undefined,
+      isGoing:
+        glides.isRiding ||
+        hop.going ||
+        views.landing.going ||
+        whirls.closing > 0 ||
+        adriftUntil !== undefined,
       isTaken:
         glass.on ||
         birds.isAiming ||
@@ -6401,6 +6481,8 @@ async function start(): Promise<void> {
     inn?.left();
     pint?.left();
     comforts.left();
+    glides.forget();
+    together.left();
     festival.left();
     doorsOpen = undefined;
     bossShow?.clear();
@@ -6661,6 +6743,8 @@ async function start(): Promise<void> {
     festival: (message) => festival.hearFestival(message),
     daily: (message) => festival.hearDaily(message),
     drinks: (message) => drinks.hear(message),
+    glide: (message) => glides.hear(message),
+    together: (message) => together.hear(message),
     comforts: (message) => {
       comforts.hear(message);
       // Quietly: on the card of the fish, and only once it is a row to speak of.
@@ -6693,6 +6777,7 @@ async function start(): Promise<void> {
     },
     corrected: (move) => {
       const was = crew.aboard?.ownerId;
+      glides.placed(move);
       crew.placed(move);
       if (adriftUntil !== undefined) {
         adriftUntil = undefined;
@@ -6786,6 +6871,7 @@ async function start(): Promise<void> {
       showBag();
     },
     ownPose: (pose, poses) => {
+      glides.posed(pose);
       const begun = ownActor.take(pose, poses);
       if (begun === 'clap' || begun === 'cheer' || begun === 'laugh') sound.play(begun);
       const seat = seatIn(pose);
@@ -7869,7 +7955,7 @@ async function start(): Promise<void> {
       if ((actionHeld || tapped) && !actionWasHeld && character.action === 'free') bossShow.press();
     } else if (birds.isAiming || birds.isOut) {
       // The next press of anything calls the bird up, and none is a cast.
-    } else if (playtest?.isOn || placeTest?.isOn) {
+    } else if (playtest?.isOn || placeTest?.isOn || glides.isRiding) {
       // Every press is for the line, or for holding on: the test sees to it.
     } else if (glass.on) {
       if (!actionWasHeld && (actionHeld || tapped)) glass.close();
@@ -8177,7 +8263,11 @@ async function start(): Promise<void> {
     let moved = 0;
     if (playtest) Object.assign(playtest.push, { x: move.x, z: move.z });
     if (bossShow) Object.assign(bossShow.ray.push, { x: move.x, z: move.z });
-    const tested = placeTest?.walk(delta, move, actionHeld || tapped);
+    const glided = glides.walk(delta);
+    const tested =
+      glided === undefined
+        ? placeTest?.walk(delta, move, actionHeld || tapped)
+        : { moved: 0, facing: glided };
     if (tested) {
       moved = tested.moved;
       facing = tested.facing;
@@ -8288,6 +8378,7 @@ async function start(): Promise<void> {
         !bossShow?.isFighting &&
         !hunts?.isReeling &&
         !playtest?.isOn &&
+        !glides.isRiding &&
         !placeTest?.isOn,
       isStorm: island?.weather === 'storm',
       others: others.keepers.map((one) => ({
@@ -8427,7 +8518,7 @@ async function start(): Promise<void> {
     // A fish held up for a picture stays up until it is taken.
     if (!photo.isOpen) heldFor -= delta;
     if (held && heldFor <= 0) putAway();
-    held?.update(character.bodyAt(bodyPoint), right, seconds);
+    held?.update(character.bodyAt(bodyPoint), right, seconds, facing);
     winding.update(drawnDelta, held?.model.root.position);
     if (bookPanel.isOpen) bookPanel.animate(seconds, settings.lessFlashing);
     if (shown) {
@@ -8784,6 +8875,8 @@ async function start(): Promise<void> {
     });
     if (world) {
       comforts.update(seconds, player.position);
+      glides.update(player.position.x, player.position.z);
+      together.update(seconds, player.position.x, player.position.z);
       festival.update(seconds);
       firsts.update(seconds);
       unlanded.update({
@@ -9177,6 +9270,8 @@ async function start(): Promise<void> {
           unlanded.use(player.position.x, player.position.z) ??
           inn?.use(player.position.x, player.position.z) ??
           comforts.use(player.position.x, player.position.z) ??
+          glides.use(player.position.x, player.position.z) ??
+          together.use(player.position.x, player.position.z) ??
           festival.use(player.position.x, player.position.z) ??
           temple?.use(player.position.x, player.position.z) ??
           firsts.use(player.position.x, player.position.z));
@@ -9194,6 +9289,7 @@ async function start(): Promise<void> {
       island !== undefined &&
       !birds.isAiming &&
       !birds.isOut &&
+      !glides.isRiding &&
       !panelOpen &&
       !loop.busy &&
       !hunts?.isReeling &&

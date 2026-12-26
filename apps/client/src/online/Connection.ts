@@ -62,6 +62,8 @@ import {
   type FirstsMessage,
   type FrostMessage,
   type FrostRequest,
+  type GlideMessage,
+  type GlideRequest,
   type GuideMessage,
   type GuideRequest,
   type GuildMessage,
@@ -144,6 +146,8 @@ import {
   type TackleRequest,
   type TempleMessage,
   type TempleRequest,
+  type TogetherMessage,
+  type TogetherRequest,
   type TownMessage,
   type TownRequest,
   type TradeMessage,
@@ -403,6 +407,8 @@ export interface RoomEvents {
   /** How long the player's basin at the Weighhouse holds water. */
   scales(message: ScalesMessage): void;
   comforts(message: ComfortMessage): void;
+  glide(message: GlideMessage): void;
+  together(message: TogetherMessage): void;
   festival(message: FestivalMessage): void;
   daily(message: DailyMessage): void;
   drinks(message: DrinkMessage): void;
@@ -852,6 +858,14 @@ export class Connection implements FishingLink {
     if (this.available) this.room?.send(ROOM.drinks, request);
   }
 
+  askGlide(request: GlideRequest): void {
+    if (this.available) this.room?.send(ROOM.glide, request);
+  }
+
+  askTogether(request: TogetherRequest): void {
+    if (this.available) this.room?.send(ROOM.together, request);
+  }
+
   askComforts(request: ComfortRequest): void {
     if (this.available) this.room?.send(ROOM.comforts, request);
   }
@@ -1123,6 +1137,8 @@ export class Connection implements FishingLink {
     on(ROOM.hands, (message: HandsMessage) => this.events.hands(message));
     on(ROOM.drinks, (message: DrinkMessage) => this.events.drinks(message));
     on(ROOM.comforts, (message: ComfortMessage) => this.events.comforts(message));
+    on(ROOM.glide, (message: GlideMessage) => this.events.glide(message));
+    on(ROOM.together, (message: TogetherMessage) => this.events.together(message));
     on(ROOM.festival, (message: FestivalMessage) => this.events.festival(message));
     on(ROOM.daily, (message: DailyMessage) => this.events.daily(message));
     on(ROOM.scales, (message: ScalesMessage) => this.events.scales(message));
