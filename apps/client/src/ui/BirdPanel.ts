@@ -1,6 +1,7 @@
 import { BIRD, type BirdLook } from '@fishly/content';
 import type { BirdRequest, BirdView } from '@fishly/shared';
 import { restWords } from '../bird/birdWords';
+import { keyName } from '../input/bindings';
 import { type ListPage, ListPanel, type Row } from './ListPanel';
 
 /** The size of its small picture, in pixels. */
@@ -44,7 +45,7 @@ export class BirdPanel extends ListPanel {
   protected override draw(): ListPage {
     const bird = this.options.bird();
     if (!bird) return { title: 'The plummet', body: [] };
-    const how = this.options.isTouch() ? 'Hold its button' : 'Hold B';
+    const how = this.options.isTouch() ? 'Hold its button' : `Hold ${keyName('KeyB')}`;
     const body: (Row | HTMLElement)[] = [
       this.text(restWords(bird, BIRD.dives, this.options.minutes())),
       this.text(`Fish brought up: ${bird.brought.toLocaleString('en-GB')}`, 'label'),

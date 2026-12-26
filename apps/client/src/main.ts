@@ -302,6 +302,7 @@ import { GearSparks, ROD_SPARKS_FROM, rodEffectOf } from './effects/GearEffects'
 import { LEAP, Ribbons, WHIP } from './effects/Ribbons';
 import { Sparks } from './effects/Sparks';
 import { Splashes } from './effects/Splashes';
+import { thinned } from './effects/thinned';
 import { Winding } from './effects/Winding';
 import { EmberIsles } from './emberIsles/EmberIsles';
 import { Feel } from './feel/Feel';
@@ -354,6 +355,7 @@ import { shutDoorways, tankZoom } from './hall/layout';
 import { HazardDesk } from './hazard/HazardDesk';
 import { HuntsShow } from './hunts/HuntsShow';
 import { sightingLines } from './hunts/huntWords';
+import { bindings, KEYS_STORE, keyName } from './input/bindings';
 import { CameraInput } from './input/CameraInput';
 import { Keys } from './input/Keys';
 import { ReelInput } from './input/reelInput';
@@ -484,6 +486,7 @@ import { givesWords } from './ui/givesWords';
 import { HallPanel } from './ui/HallPanel';
 import { baitList, decorName, HALL_PROBLEMS } from './ui/hallWords';
 import { loadInterfaceFont, setTextSizes, TEXT_POINTS } from './ui/interfaceFont';
+import { KeysPanel } from './ui/KeysPanel';
 import { LevelBanner } from './ui/LevelBanner';
 import { modelPicture, pictureScale } from './ui/ListPanel';
 import { LookMaker, lowerFirst } from './ui/LookMaker';
@@ -506,6 +509,7 @@ import { type QualityChoice, SettingsPanel } from './ui/SettingsPanel';
 import { minutesWords, ShrinePanel } from './ui/ShrinePanel';
 import { type Entry, SignIn } from './ui/SignIn';
 import { readSettings, SETTINGS_STORE, type Settings, settingsText } from './ui/settings';
+import { stuckWords } from './ui/stuckWords';
 import { TopBar } from './ui/TopBar';
 import { trialMarks } from './ui/trialMarks';
 import { VisitPanel } from './ui/VisitPanel';
@@ -784,6 +788,9 @@ async function start(): Promise<void> {
     readStored(SETTINGS_STORE),
     window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   );
+  // The keys they chose, on this device.
+  bindings.read(readStored(KEYS_STORE));
+  bindings.onChange(() => writeStored(KEYS_STORE, bindings.text()));
   // Sound starts on the first key or press, as browsers require.
   const sound = new Sound(settings);
   for (const type of ['keydown', 'pointerdown'] as const) {
@@ -1202,27 +1209,29 @@ async function start(): Promise<void> {
   const planks = world ? new Planks(walk) : undefined;
   let waysNow: WalkMap | undefined;
   if (planks) scene.add(planks.mesh);
+  /** What flies about other players, as much of it as Settings allows. */
+  const theirSparks = thinned(sparks, () => settings.sparks);
   const others = new OtherPlayers(
     {
       parts: models,
       bobbers,
       makeKite,
-      sparks,
+      sparks: theirSparks,
       ripple: (x, z) => ripple(x, z),
       splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
-      levelUp: (x, y, z) => levelUpBurst(sparks, x, y, z),
-      special: (x, y, z, colors, big) => specialBurst(sparks, x, y, z, colors, big),
+      levelUp: (x, y, z) => levelUpBurst(theirSparks, x, y, z),
+      special: (x, y, z, colors, big) => specialBurst(theirSparks, x, y, z, colors, big),
       called: (id, called, at) =>
         callOut(chatPanel.isMuted(id) ? { daft: called.daft } : called, at, {
           say: (words) => others.say(id, words, false),
-          sparks,
-          sound: (name) => sound.playAt(name, at.x, at.z),
+          sparks: theirSparks,
+          sound: (name) => sound.playOthers(name, at.x, at.z),
         }),
       acted: (id, act, at) =>
         actOut(act, at, {
           say: (words) => others.say(id, words, false),
-          sparks,
-          sound: (name) => sound.playAt(name, at.x, at.z),
+          sparks: theirSparks,
+          sound: (name) => sound.playOthers(name, at.x, at.z),
           right,
         }),
       auras,
@@ -1236,10 +1245,11 @@ async function start(): Promise<void> {
       highestAt: (x, _feet, z) =>
         isIndoors(z) ? 0 : (planks?.heightAt(x, z, waysNow) ?? footing?.topAt(x, z)),
       sound: (name, x, z, size, note) =>
-        sound.playAt(name === 'plunk' && isLava(x, z) ? 'sizzle' : name, x, z, {
+        sound.playOthers(name === 'plunk' && isLava(x, z) ? 'sizzle' : name, x, z, {
           size,
           ...(note !== undefined && { note }),
         }),
+      lights: () => settings.sparks !== 'none',
       deckAt: (ownerId, x, z, way, out) => boats.deckAt(ownerId, x, z, way, out),
       bobberAt: (aboard, spot) => {
         const under = boats.carrierOf(aboard);
@@ -2346,7 +2356,7 @@ async function start(): Promise<void> {
     if (!touch.visible) {
       lines.push(
         'WASD move  E use  Right-drag turns the view  Wheel zooms  Q straightens it',
-        'Hold Space or the mouse to cast, press at the bite, hold to reel\nHold B to send the bird out, if one is with you',
+        `Hold ${keyName('Space')} or the mouse to cast, press at the bite, hold to reel\nHold ${keyName('KeyB')} to send the bird out, if one is with you`,
         'R next rod  C new look  Shift+F next fish  Shift+G next variant',
         '[ ] change hour  Shift+P pause time  hold T fast  (for everyone in the room)',
         'Y weather  U season  V wind  (this page only)',
@@ -2511,9 +2521,12 @@ async function start(): Promise<void> {
     rules: () => desk.showRules(),
     keys: () => {
       shutPanels();
-      noticePanel.open('The keys', keyWords(settings.arrows));
+      keysPanel.open();
     },
+    stuck: () => link.askStuck(),
   });
+  const keysPanel = new KeysPanel(bindings, () => keyWords(settings.arrows));
+  document.body.append(keysPanel.element);
   settingsPanel.setQuality(chosen ?? 'auto');
   document.body.append(settingsPanel.element);
   applyQuality(quality);
@@ -5052,6 +5065,7 @@ async function start(): Promise<void> {
       boardPanel,
       visitPanel,
       settingsPanel,
+      keysPanel,
       desk,
       social,
       photo,
@@ -5098,6 +5112,7 @@ async function start(): Promise<void> {
       chatPanel,
       noticePanel,
       settingsPanel,
+      keysPanel,
       desk,
       social,
       photo,
@@ -6313,7 +6328,9 @@ async function start(): Promise<void> {
   helmPrompt.id = 'helm';
   helmPrompt.type = 'button';
   helmPrompt.hidden = true;
-  helmPrompt.dataset.key = 'H';
+  bindings.onChange(() => {
+    helmPrompt.dataset.key = keyName('KeyH');
+  });
   const changeHelm = (): void => {
     if (loop.busy) return;
     loop.walk();
@@ -6333,7 +6350,9 @@ async function start(): Promise<void> {
   placePrompt.id = 'place';
   placePrompt.type = 'button';
   placePrompt.hidden = true;
-  placePrompt.dataset.key = 'E';
+  bindings.onChange(() => {
+    placePrompt.dataset.key = keyName('KeyE');
+  });
   placePrompt.addEventListener('click', () => {
     // Some of its uses leave it there, and the next space is for casting, not for pressing it.
     placePrompt.blur();
@@ -6661,6 +6680,12 @@ async function start(): Promise<void> {
     festival: (message) => festival.hearFestival(message),
     daily: (message) => festival.hearDaily(message),
     drinks: (message) => drinks.hear(message),
+    stuck: (message) => {
+      if (message.type === 'moved') {
+        settingsPanel.close();
+        say('You are back at a landing.');
+      } else settingsPanel.say(stuckWords(message));
+    },
     comforts: (message) => {
       comforts.hear(message);
       // Quietly: on the card of the fish, and only once it is a row to speak of.
@@ -7586,7 +7611,9 @@ async function start(): Promise<void> {
   straightPrompt.type = 'button';
   straightPrompt.hidden = true;
   straightPrompt.textContent = 'Straighten';
-  straightPrompt.dataset.key = 'Q';
+  bindings.onChange(() => {
+    straightPrompt.dataset.key = keyName('KeyQ');
+  });
   straightPrompt.addEventListener('click', () => {
     straightPrompt.blur();
     rig.straighten();

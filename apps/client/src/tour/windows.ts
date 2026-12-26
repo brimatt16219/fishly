@@ -888,6 +888,7 @@ export function makeWindows(player: MadeUp): Opening[] {
       note: nothing,
       rules: nothing,
       keys: nothing,
+      stuck: nothing,
     }),
   );
   settings.setDoors(true);

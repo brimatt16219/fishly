@@ -452,6 +452,11 @@ export class Fleet {
   }
 
   /** The landing nearest to a place among those a player has been to. */
+  /** Every dock of the sea. */
+  get landings(): readonly BoatDock[] {
+    return this.docks;
+  }
+
   landingNear(
     x: number,
     z: number,

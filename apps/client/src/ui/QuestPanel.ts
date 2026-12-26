@@ -23,6 +23,7 @@ import {
   type WeekRequest,
   type WeekView,
 } from '@fishly/shared';
+import { bindings } from '../input/bindings';
 import type { DropJob } from '../post/JobsPanel';
 import { nextGift } from '../quests/gifts';
 import type { QuestLog, UnderWay } from '../quests/QuestLog';
@@ -186,7 +187,7 @@ export class QuestPanel extends ListPanel {
     this.options = options;
     // The key that opens the book shuts it too, but not while it is still held from opening it.
     this.element.addEventListener('keydown', (event) => {
-      if (event.code !== 'KeyZ' || event.repeat) return;
+      if (bindings.meant(event.code) !== 'KeyZ' || event.repeat) return;
       event.preventDefault();
       this.close();
     });

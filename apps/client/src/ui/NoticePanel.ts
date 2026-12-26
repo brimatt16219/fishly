@@ -1,3 +1,4 @@
+import { bindings } from '../input/bindings';
 import { GameWindow, type Kept } from './GameWindow';
 
 /**
@@ -121,7 +122,7 @@ export class NoticePanel extends GameWindow {
 
   /** Escape shuts the panel. So do E and Enter, but with choices they are for the button in hand. */
   protected override key(event: KeyboardEvent): void {
-    const isUse = event.code === 'KeyE';
+    const isUse = bindings.meant(event.code) === 'KeyE';
     if (event.key === 'Enter' || isUse) {
       // With choices the browser presses that button for Enter, as it does anywhere.
       if (this.hasChoices && !event.repeat) {

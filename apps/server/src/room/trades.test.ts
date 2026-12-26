@@ -180,6 +180,7 @@ describe('a trade in the room', () => {
         { type: 'deliver', person: 'tamsin', fish: 'dock-sprat' },
       ],
       bench: [{ type: 'make', recipeId: 'wicker-pot', times: 1 }],
+      stuck: [{}],
       altar: [
         { type: 'enter' },
         { type: 'draw', relicId: 'clay-relic', rodId: 'driftwood-rod', instead: null },

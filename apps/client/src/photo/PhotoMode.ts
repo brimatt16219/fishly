@@ -1,4 +1,5 @@
 import * as THREE from 'three/webgpu';
+import { bindings } from '../input/bindings';
 import { pinchSteps, WheelSteps } from '../input/CameraInput';
 import type { CameraRig } from '../render/CameraRig';
 import { chooseInterfacePixel, type InternalSize } from '../render/resolution';
@@ -179,18 +180,23 @@ export class PhotoMode {
     element.addEventListener('keydown', (event) => {
       event.stopPropagation();
       if (windowKey(event, bar, bar)) return;
+      const code = bindings.meant(event.code) ?? '';
       if (event.key === 'Escape') {
         if (poses.hidden) this.close();
         else this.showPoses(false);
-      } else if (event.code in PAN_KEYS) {
+      } else if (code in PAN_KEYS) {
         event.preventDefault();
-        this.keys.add(event.code);
+        this.keys.add(code);
       } else if (event.repeat) return;
-      else if (event.code === 'KeyQ') rig.straighten();
+      else if (code === 'KeyQ') rig.straighten();
       else if (event.key === '+' || event.key === '=') this.zoom(1);
       else if (event.key === '-') this.zoom(-1);
     });
-    window.addEventListener('keyup', ({ code }) => this.keys.delete(code), true);
+    window.addEventListener(
+      'keyup',
+      ({ code }) => this.keys.delete(bindings.meant(code) ?? code),
+      true,
+    );
     window.addEventListener('blur', () => this.keys.clear());
   }
 
