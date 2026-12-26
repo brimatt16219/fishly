@@ -30,7 +30,10 @@ const shownRods = (held: RodsHeld, untold: readonly string[]): Rod[] =>
 
 /** Runs `draw` once the element is near enough to be seen: there are many rods. */
 function whenSeen(element: HTMLElement, draw: () => void): void {
-  if (typeof IntersectionObserver === 'undefined') return draw();
+  if (typeof IntersectionObserver === 'undefined') {
+    draw();
+    return;
+  }
   const watch = new IntersectionObserver((entries) => {
     if (!entries.some((entry) => entry.isIntersecting)) return;
     watch.disconnect();
