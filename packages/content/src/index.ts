@@ -410,6 +410,7 @@ export { RAIN_IDS } from './templeTypes.ts';
 export { lookId, THING_KINDS, TIER_IDS, TIERS, type TieredKind, type TierId } from './tiers.ts';
 export { tierOf, tierOfLook } from './tierTable.ts';
 export { CAPS, type CapRules, type SinkingCap } from './toadstools.ts';
+export { ONCE_GIFTS, TOPICS } from './topics.ts';
 export { CAMPS, FOLLOWERS, INNS, innOf, KNOWERS, WALKED_ROUND, WALKERS } from './townLife.ts';
 export { TOWNS } from './towns.ts';
 export { TOWNSFOLK } from './townsfolk.ts';

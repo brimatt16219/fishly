@@ -31,6 +31,7 @@ import { LATE_FOLK } from './lateFolk.ts';
 import { STEPS } from './maps/coralSteps.ts';
 import { BANK } from './maps/mistmereFen.ts';
 import { CLIFF, DECK, LAWN, ROCK, SAND, TERRACE } from './maps/rows.ts';
+import { withNoticed } from './noticed.ts';
 import { PASSENGERS } from './passengers.ts';
 import { BELLOWS_FOLK } from './places/bellowsFolk.ts';
 import { EMBER_FOLK } from './places/emberFolk.ts';
@@ -851,7 +852,7 @@ const PEOPLE: readonly Townsperson[] = [
       },
       {
         when: { done: 'out-of-blue', days: 1 },
-        line: 'I did put it back in the pool. It has looked at me differently ever since.',
+        line: 'I got that blue in the end. Every fish on this island has looked at me differently ever since.',
       },
       {
         when: { done: 'nearly', days: 1 },
@@ -1286,5 +1287,5 @@ const PEOPLE: readonly Townsperson[] = [
  */
 export const TOWNSFOLK: TownsfolkRules = {
   greetReach: 6,
-  people: PEOPLE.map(withQuietWord),
+  people: PEOPLE.map(withQuietWord).map(withNoticed),
 };

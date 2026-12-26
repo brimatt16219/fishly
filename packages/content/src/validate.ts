@@ -62,6 +62,7 @@ import {
 } from './types.ts';
 import { NIGHT } from './unquietNight.ts';
 import { checkAltarAndWeek } from './validateAltar.ts';
+import { checkAsking } from './validateAsking.ts';
 import { checkBellows } from './validateBellows.ts';
 import { checkBillAndCases } from './validateBill.ts';
 import { checkBird } from './validateBird.ts';
@@ -158,6 +159,7 @@ export function validate(content: Content): string[] {
   checkFestivals(content, problems);
   checkDaily(content, problems);
   checkDrinks(content, problems);
+  checkAsking(content, problems);
   checkBird(content, problems);
   checkPets(content, problems);
   for (const { id, earn } of content.pets.hats) {

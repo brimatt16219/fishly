@@ -7,17 +7,21 @@ import {
   type Earn,
   FISH,
   HAZARDS,
+  type Hints,
   LOOKS,
+  type OnceGift,
   type PersuadeAnswer,
   QUESTS,
   type Quest,
   type QuestPrize,
+  type QuestStep,
   type QuestTask,
   REQUESTS,
   type Reply,
   type RequestRules,
   RODS,
   TITLES,
+  type Topics,
   type Townsperson,
   type TrialTask,
   VARIANTS,
@@ -351,6 +355,13 @@ interface ShowTo {
   part: Tell['part'];
 }
 
+/** A step in hand that its giver has hints for. */
+interface Hinted {
+  quest: Quest;
+  step: QuestStep;
+  hints: Hints;
+}
+
 /** The page that the room's word leads to, or undefined if it is not the answer waited for. */
 type Answer = (message: QuestMessage) => Page | undefined;
 
@@ -374,6 +385,8 @@ class Talk {
   constructor(
     private readonly person: Townsperson,
     private readonly options: QuestTalkOptions,
+    /** How many hints of a step the player has heard on this visit, by quest and step. */
+    private readonly hinted: Map<string, number>,
   ) {}
 
   begin(): void {
@@ -698,6 +711,59 @@ class Talk {
     });
   }
 
+  // ------------------------------------------- hints, questions and gifts
+
+  /** The steps in hand that they gave the player and have hints for. */
+  private get hintable(): Hinted[] {
+    return this.matters.flatMap((matter) => {
+      if (matter.about !== 'waiting') return [];
+      const { quest, step } = matter;
+      return step.hints ? [{ quest, step, hints: step.hints }] : [];
+    });
+  }
+
+  /** What they have said to help so far, and a way to have it said more plainly. It costs nothing. */
+  private hint(hinted: Hinted, more = 0): void {
+    const { quest, step, hints } = hinted;
+    const key = `${quest.id}/${quest.steps.indexOf(step)}`;
+    const heard = Math.min(hints.length, Math.max(1, (this.hinted.get(key) ?? 0) + more));
+    this.hinted.set(key, heard);
+    this.show({
+      lines: hints.slice(0, heard),
+      ...(heard < hints.length && {
+        choices: [{ label: 'Plainer, please', main: true, use: () => this.hint(hinted, 1) }],
+        closeLabel: 'Goodbye',
+      }),
+    });
+  }
+
+  /** What they may be asked about. What was asked last is not on the list again at once. */
+  private questions({ line, topics }: Topics, asked?: Topics['topics'][number]): Page {
+    return {
+      lines: asked ? asked.answer : [line],
+      choices: topics
+        .filter((topic) => topic !== asked)
+        .map((topic, index) => ({
+          label: topic.ask,
+          main: index === 0,
+          use: () => this.show(this.questions({ person: this.person.id, line, topics }, topic)),
+        })),
+      closeLabel: 'Goodbye',
+    };
+  }
+
+  /** They have something for the player, for the only time. The room says whether. */
+  private takeGift({ id, lines, replies }: OnceGift): void {
+    this.ask({ type: 'gift', gift: id }, (message) => {
+      if (message.type !== 'gift' || message.gift !== id) return undefined;
+      this.options.log.gave(id);
+      const { coins, bait } = message;
+      const got = prizeWords({ coins, xp: 0, bait });
+      const page = { lines: [...lines, ...listLine('You got', got)] };
+      return replies ? { ...page, choices: this.answers(replies) } : page;
+    });
+  }
+
   // -------------------------------------------------- the fish they ask for
 
   private askForFish(): void {
@@ -800,8 +866,21 @@ class Talk {
       main: index === 0 && topic.pressing,
       use: () => this.bringUp(topic),
     }));
+    const gift = this.options.log.giftFrom(this.person.id);
+    if (gift) topics.push({ label: gift.ask, use: () => this.takeGift(gift) });
+    const { hintable } = this;
+    topics.push(
+      ...hintable.map((hinted) => ({
+        label: hintable.length > 1 ? `Hint: ${hinted.quest.name}` : 'A hint, please',
+        use: () => this.hint(hinted),
+      })),
+    );
     topics.push(...(this.options.extras?.(this.person) ?? []).map((extra) => this.choiceOf(extra)));
     topics.push(...this.again);
+    const questions = this.options.noticing.topics(this.person);
+    if (questions) {
+      topics.push({ label: 'Ask something', use: () => this.show(this.questions(questions)) });
+    }
     if (hasMore) {
       const { lines } = this.person;
       topics.push({ label: 'Tell me again', use: () => this.show({ lines }) });
@@ -875,6 +954,7 @@ class Talk {
  */
 export class QuestTalk {
   private talk: Talk | undefined;
+  private readonly hinted = new Map<string, number>();
 
   constructor(private readonly options: QuestTalkOptions) {}
 
@@ -889,13 +969,13 @@ export class QuestTalk {
     const task = quest.steps.find((step) => step.task.by === 'trial')?.task;
     if (task?.by !== 'trial') return;
     const isDone = this.options.log.passedWith(person.id).some((one) => one.quest.id === quest.id);
-    this.talk = new Talk(person, this.options);
+    this.talk = new Talk(person, this.options, this.hinted);
     this.talk.afterTrial(quest, task, as, isDone);
   }
 
   /** Opens the panel with what somebody has to say. */
   open(person: Townsperson): void {
-    this.talk = new Talk(person, this.options);
+    this.talk = new Talk(person, this.options, this.hinted);
     this.talk.begin();
   }
 

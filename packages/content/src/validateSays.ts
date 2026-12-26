@@ -10,6 +10,10 @@ const LONGEST_REPLY = 34;
 const REPLIES = [2, 3] as const;
 /** The most a thing may be counted to for a line: past that nobody hears it. */
 const MOST_COUNTED = 50_000;
+/** The same for a purse. */
+const MOST_COINS = 5_000_000;
+/** The longest name there is, in letters. */
+const LONGEST_OWN = 16;
 
 /** Only pages this near a hunt are told which it is, in metres. */
 const HUNT_HEARD = 110;
@@ -54,13 +58,13 @@ export function checkSomeFish(entry: Entry, what: string, some: SomeFish, conten
 }
 
 /** Whether a condition can ever hold, so that somebody hears the line one day. */
-function checkWhen(
+export function checkWhen(
   entry: Entry,
   { id: person, x, z }: Townsperson,
   when: When,
   content: Content,
 ): void {
-  const { quests, sea, hidden, hunts, rods, bobbers, boats, charms } = content;
+  const { quests, sea, hidden, hunts, rods, bobbers, boats, charms, titles } = content;
   const has = (list: readonly { id: string }[], id: string): boolean =>
     list.some((one) => one.id === id);
   if (Object.keys(when).length === 0) entry.fail('a line has no condition: it goes in `lines`.');
@@ -104,7 +108,7 @@ function checkWhen(
   if (when.number) {
     const { of, least, most } = when.number;
     entry.oneOf('number.of', of, NUMBERS);
-    entry.whole('number.least', least, 0, MOST_COUNTED);
+    entry.whole('number.least', least, 0, of === 'coins' ? MOST_COINS : MOST_COUNTED);
     if (most !== undefined && most < least) entry.fail('number.most is less than number.least.');
     const can: Partial<Record<typeof of, number>> = {
       kinds: content.fish.length,
@@ -115,6 +119,18 @@ function checkWhen(
     };
     const top = can[of];
     if (top !== undefined && least > top) entry.fail(`nobody can ever have ${least} ${of}.`);
+  }
+  if (when.title !== undefined && when.title !== 'any' && !has(titles, when.title)) {
+    entry.fail(`${show(when.title)} is no title.`);
+  }
+  if (when.boat !== undefined && !has(boats, when.boat)) {
+    entry.fail(`${show(when.boat)} is no boat.`);
+  }
+  if (when.name) {
+    entry.whole('name.least', when.name.least, 1, LONGEST_OWN);
+    if (when.name.most !== undefined && when.name.most < when.name.least) {
+      entry.fail('name.most is less than name.least.');
+    }
   }
   if (when.which !== undefined) {
     if (!when.hunt) entry.fail('`which` names a hunt, but `hunt` does not say when.');
@@ -193,6 +209,8 @@ export function checkSays(content: Content, problems: string[]): void {
         lines.add(words);
         if (words.includes('{n}') && !when.number)
           entry.fail(`{n} stands for no number: "${words}".`);
+        if (words.includes('{name}') && !when.name)
+          entry.fail(`{name} is for a line that asks for a name: "${words}".`);
       }
     }
   }

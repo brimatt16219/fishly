@@ -70,7 +70,7 @@ import type { SocialRules } from './socialTypes.ts';
 import type { StormDeed, StormRules } from './stormTypes.ts';
 import type { SwallowRules } from './swallowTypes.ts';
 import type { RainClock } from './swelterTypes.ts';
-import type { Pose, Reply, Say, SomeFish } from './talkTypes.ts';
+import type { Hints, OnceGift, Pose, Reply, Say, SomeFish, Topics } from './talkTypes.ts';
 import type { TempleRules } from './templeTypes.ts';
 import type { Follower, Inn, Knower, Walker } from './townTypes.ts';
 import type { RaftmarketRules, StallRules, StopclockRules, WeighhouseRules } from './tradeTypes.ts';
@@ -1540,6 +1540,9 @@ export interface Content {
   festivals: readonly Festival[];
   /** The chance of a fish of a festival in its waters, out of all casts, by its rarity. */
   festivalOdds: Readonly<Partial<Record<RarityId, number>>>;
+  /** What people may be asked about, and what each of them gives once. */
+  topics: readonly Topics[];
+  onceGifts: readonly OnceGift[];
   /** Potions and daft drinks, and who pours them. */
   drinks: readonly Drink[];
   pourers: readonly string[];
@@ -2603,6 +2606,8 @@ export interface QuestStep {
   task: QuestTask;
   /** What the giver says if asked meanwhile. */
   waiting?: string;
+  /** What the giver says to whoever asks for a hint, and asks again (`questHints.ts`). */
+  hints?: Hints;
   /** Set for a step whose place is for the player to work out: no marker leads there. */
   hidden?: true;
   /** Who is somewhere else than at home while the step lasts (`rideTypes.ts`). */

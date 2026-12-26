@@ -22,7 +22,16 @@ export interface SomeFish {
 }
 
 /** What of a player's own is counted, for a line with a number in it. */
-export const NUMBERS = ['landed', 'lost', 'kinds', 'places', 'quests', 'level', 'rods'] as const;
+export const NUMBERS = [
+  'landed',
+  'lost',
+  'kinds',
+  'places',
+  'quests',
+  'level',
+  'rods',
+  'coins',
+] as const;
 export type NumberOf = (typeof NUMBERS)[number];
 
 /** What comes with a letter, as a postman could tell from outside. */
@@ -56,6 +65,12 @@ export interface When {
   /** A hunt near here, under way or only just over; a certain one, or any. */
   hunt?: 'here' | 'over';
   which?: string;
+  /** The title they wear, by its id, or `any` at all. */
+  title?: string;
+  /** The boat of theirs that lies in the water now, by its id. */
+  boat?: string;
+  /** They go by a name of so many letters: the line may have `{name}` for it. */
+  name?: { least: number; most?: number };
   /** Whether something waits for them in the mailbox. */
   post?: 'waits' | 'none';
   /** What came with the last letter they opened: `words` if nothing did. */
@@ -89,6 +104,45 @@ export interface Say {
   /** Called after whoever walks off without one. */
   off?: string;
 }
+
+/** Something to ask a person about, and what they say to it. Words only: it costs nothing. */
+export interface Topic {
+  /** On the button, as the player puts it. */
+  ask: string;
+  answer: readonly string[];
+  /** When there is any sense in asking. Left out, always. */
+  when?: When;
+}
+
+/** What somebody may be asked about (`topics.ts`). */
+export interface Topics {
+  person: string;
+  /** What they say to somebody who would like to ask something. */
+  line: string;
+  topics: readonly Topic[];
+}
+
+/**
+ * A small thing that somebody gives a player once and never again (`onceGifts.ts`).
+ * The room decides whether, and keeps that it was given.
+ */
+export interface OnceGift {
+  /** Saved with the player. Never change one. */
+  id: string;
+  person: string;
+  /** On the button that asks for it. */
+  ask: string;
+  /** Who it is for: everything named must hold. */
+  needs: { level?: number; quest?: string; visited?: string };
+  /** What they say as they hand it over. */
+  lines: readonly string[];
+  gives: { coins: number; bait?: { id: string; count: number } };
+  /** What a player may answer to that. Each is as good as the other. */
+  replies?: readonly Reply[];
+}
+
+/** The hints of a step for whoever asks its giver: each plainer than the one before. */
+export type Hints = readonly [string, string, string];
 
 /**
  * How somebody holds themselves. Without one they stand and look at whoever comes.

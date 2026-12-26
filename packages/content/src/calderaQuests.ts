@@ -216,18 +216,18 @@ export const CALDERA_QUESTS: readonly Quest[] = [
         },
       },
       {
-        goal: 'Bring Posy a Toothbrush Goby',
+        goal: 'Show Posy a Toothbrush Goby',
         waiting:
           'It works the shore at dawn and at dusk, twice a day. I have such respect for that.',
         task: {
-          by: 'bring',
+          by: 'show',
           person: 'posy',
-          fish: 'toothbrush-goby',
-          count: 1,
+          wants: { fish: 'toothbrush-goby' },
           lines: [
             'All thirty. Look at them. Go up on his nose and look at them. I could cry.',
-            'And you have brought my colleague! We have been in talks. It will do Tuesdays, if it can have the pail.',
+            'And this is my colleague! Let me shake it by the fin. No, you keep it. Its cousin does Tuesdays.',
           ],
+          wrong: 'Nobody ever cleaned a tooth with THAT. I mean the one with the bristles.',
         },
       },
     ],

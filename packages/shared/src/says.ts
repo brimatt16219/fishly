@@ -43,6 +43,10 @@ export interface Noticed {
   /** Islands landed on and hidden places found. */
   been: readonly string[];
   numbers: Readonly<Record<NumberOf, number>>;
+  /** The title they wear, the boat of theirs in the water, and what they go by. */
+  title?: string | null | undefined;
+  boat?: string | undefined;
+  name?: string | undefined;
   /** The hunts near here, and those only just over, by id. */
   huntsHere: readonly string[];
   huntsOver: readonly string[];
@@ -128,6 +132,15 @@ export function isTime(when: When, now: Noticed, known: Known, facts: FishFacts)
     const count = now.numbers[of];
     if (count < least || count > most) return false;
   }
+  if (when.title !== undefined) {
+    if (!now.title || (when.title !== 'any' && when.title !== now.title)) return false;
+  }
+  if (when.boat !== undefined && when.boat !== now.boat) return false;
+  if (when.name) {
+    const letters = [...(now.name ?? '')].length;
+    const { least, most = Number.POSITIVE_INFINITY } = when.name;
+    if (letters === 0 || letters < least || letters > most) return false;
+  }
   if (when.hunt) {
     const near = when.hunt === 'here' ? now.huntsHere : now.huntsOver;
     if (when.which === undefined ? near.length === 0 : !near.includes(when.which)) return false;
@@ -157,6 +170,9 @@ const TELLING: Readonly<Record<keyof When, number>> = {
   doing: 12,
   done: 10,
   number: 9,
+  title: 12,
+  boat: 10,
+  name: 5,
   page: 9,
   rod: 9,
   bobber: 9,
@@ -176,6 +192,8 @@ const RARE: readonly Weather[] = ['rainbow', 'eclipse', 'stars', 'aurora'];
 export function particular(when: When): number {
   // Of two ranks with one crew the higher is the news.
   let sum = when.rank?.least ?? 0;
+  // One title by its name beats any title at all.
+  if (when.title !== undefined && when.title !== 'any') sum += 4;
   for (const key of Object.keys(when) as (keyof When)[]) {
     if (when[key] !== undefined) sum += TELLING[key];
   }
@@ -209,8 +227,10 @@ export function whatToSay(
 export function inWords(
   words: string,
   when: When,
-  { numbers, abroad }: Pick<Noticed, 'numbers' | 'abroad'>,
+  { numbers, abroad, name }: Pick<Noticed, 'numbers' | 'abroad' | 'name'>,
 ): string {
+  // Such a line has the name alone, so that nothing in a name is taken for a place to fill.
+  if (when.name) return words.replaceAll('{name}', () => name ?? '');
   const on = when.traveller === undefined ? undefined : abroad?.[when.traveller];
   if (on) return words.replaceAll('{where}', on.where).replaceAll('{next}', on.next);
   if (!when.number) return words;

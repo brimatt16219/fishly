@@ -74,7 +74,7 @@ const noticed: Noticed = {
   done: new Map(),
   doing: [],
   been: [],
-  numbers: { landed: 0, lost: 0, kinds: 0, places: 0, quests: 0, level: 1, rods: 1 },
+  numbers: { landed: 0, lost: 0, kinds: 0, places: 0, quests: 0, level: 1, rods: 1, coins: 60 },
   huntsHere: [],
   huntsOver: [],
   letterWaits: false,
