@@ -4,9 +4,11 @@ import {
   type AreaId,
   type Corner,
   CREW_IDS,
+  FESTIVAL_PAGE,
   GREAT_PAGE,
   type HiddenPlace,
   type HuntPay,
+  type MarketWare,
   MOTHS,
   NIGHT,
   OUTLINE_IDS,
@@ -259,9 +261,11 @@ import { COUNT_MS, Counts } from './Counts.ts';
 import { Crews, crewDeeds } from './Crews.ts';
 import { Cups } from './Cups.ts';
 import { companyAt, watersNear } from './company.ts';
+import { Daily } from './Daily.ts';
 import { Deep } from './Deep.ts';
 import { Dreams } from './Dreams.ts';
 import { Bed, Ember } from './Ember.ts';
+import { Festivals } from './Festivals.ts';
 import { Findings } from './Findings.ts';
 import { Finds, hourNow, type Taken } from './Finds.ts';
 import { type Afloat, Fleet } from './Fleet.ts';
@@ -755,6 +759,27 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   });
   private readonly stopclock = new Stopclock(this.around);
   private readonly weighhouse = new Weighhouse(this.around);
+  /** Milliseconds between the day it is and the day it is taken for, in development alone. */
+  private dateShift = 0;
+  private readonly festivals = new Festivals(this.around, {
+    clock: () => Date.now() + this.dateShift,
+    now: seconds,
+    sell: (seat, ware, check, done, refused) =>
+      this.sellFor(seat, 'festival', ware, 1, check, done, refused),
+    tellWorn: (seat) => this.market.tellWorn(seat),
+    changed: () => {
+      const outside = [...this.seats.values()].filter(({ aboard, inside }) => !aboard && !inside);
+      // Whoever has a fish on is moved once that is over. All are looked at, not only the first of those.
+      const waiting = outside.filter(
+        (seat) => this.sinking(seat, this.walkOf(seat)) && seat.host.busy,
+      );
+      return waiting.length === 0;
+    },
+  });
+  private readonly daily = new Daily(this.around, {
+    clock: () => Date.now() + this.dateShift,
+    give: (seat, other, gift, most) => this.trades.give(seat, other, gift, most),
+  });
   private readonly comforts = new Comforts(this.around, {
     hour: () => this.state.hour,
     weather: () => this.state.weather,
@@ -910,33 +935,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       hour: () => this.state.hour,
       now: () => performance.now(),
       salt: newSeed(),
-      sell: (seat, ware, count, check, done, refused) => {
-        const { kind, id, price } = ware;
-        const cost = price * count;
-        this.deed(seat, {
-          check: () => {
-            const why = check();
-            return why ? { ok: false, why } : { ok: true, price: { coins: cost } };
-          },
-          run: (store, who) =>
-            store.make(
-              who,
-              { id: `undersold ${id}`, makes: { kind, id, count }, parts: [], coins: cost },
-              1,
-              [],
-            ),
-          done: () => {
-            if (kind !== 'look') seat.bag.made(kind, id, count);
-            if (kind === 'decor') seat.hall.addDecor(id);
-            done();
-            this.sendBag(seat);
-          },
-          refused: (why) => {
-            refused(why as MarketProblem);
-            this.sendBag(seat);
-          },
-        });
-      },
+      sell: (seat, ware, count, check, done, refused) =>
+        this.sellFor(seat, 'undersold', ware, count, check, done, refused),
     },
     islandSettings.content.world.dayLengthSeconds,
   );
@@ -1148,6 +1148,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.showShoals();
     this.showLight();
     this.setWeather(startWeather(islandSettings.content, newSeed()));
+    this.festivals.open();
     this.turnSeason();
     this.clock.setInterval(() => {
       this.turnClock(CLOCK_WRITE_MS / 1000);
@@ -1159,6 +1160,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.showSleeper();
       this.clearDocks();
       this.comforts.tick();
+      this.festivals.tick();
+      this.daily.tick();
       this.cups.tick();
       this.homes.tick();
       this.birds.tick();
@@ -1317,6 +1320,14 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.onMessage(ROOM.comforts, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
       if (seat) this.comforts.receive(seat, message);
+    });
+    this.onMessage(ROOM.festival, (client, message: unknown) => {
+      const seat = this.seats.get(client.sessionId);
+      if (seat) this.festivals.receive(seat, message);
+    });
+    this.onMessage(ROOM.daily, (client, message: unknown) => {
+      const seat = this.seats.get(client.sessionId);
+      if (seat) this.daily.receive(seat, message);
     });
     this.onMessage(ROOM.rods, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
@@ -1823,6 +1834,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.stopclock.arrived(seat, saved?.quests);
     this.weighhouse.arrived(seat, saved?.quests);
     this.comforts.arrived(seat, saved?.quests);
+    this.festivals.arrived(seat, saved?.quests);
+    this.daily.arrived(seat, saved?.quests);
     this.late.arrived(seat, saved?.quests);
     this.rodWorks.arrived(seat);
     this.tackle.arrived(seat);
@@ -2374,6 +2387,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.stopclock.greet(seat);
     this.weighhouse.greet(seat);
     this.comforts.greet(seat);
+    this.festivals.greet(seat);
+    this.daily.greet(seat);
     this.late.greet(seat);
     this.hunts.returned(seat);
     this.night.returned(seat, seconds());
@@ -2442,6 +2457,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.stopclock.left(seat);
       this.weighhouse.left(seat);
       this.comforts.left(seat);
+      this.festivals.left(seat);
+      this.daily.left(seat);
       this.late.left(seat);
       this.rodWorks.gone(seat);
       this.tackle.gone(seat);
@@ -2602,6 +2619,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       songs: this.choir.ways,
       ...(this.boss.opens(seat.id) && { awake: this.boss.boss.id }),
       reached: (quest, step) => hasReached(seat.quests.taken, quest, step),
+      festival: this.festivals.id,
       quests: seat.quests.done,
       puzzles: seat.quests.solved,
     });
@@ -3318,6 +3336,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       ...guestsIn(islandSettings.content.guests, water, now),
       // Those of a stray weather go where it goes.
       ...(strayOver(STRAYS, x, z, now / 1000)?.fish ?? []),
+      ...this.festivals.visitors(water),
     ];
     const prey = this.passers.schoolsNear(x, z, seconds() + this.flight);
     return { ...(visitors.length > 0 && { visitors }), ...(prey.length > 0 && { prey }) };
@@ -5602,6 +5621,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     fished.delete(traps.only.area);
     fished.delete(bird.only.area);
     fished.delete(TRAVEL_PAGE);
+    fished.delete(FESTIVAL_PAGE);
     const boat = bag.ownsBoat;
     const open = weekAreas(areas, { fished, level: host.level, boat });
     const heatproof = bag.hasHeatproof;
@@ -6456,6 +6476,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
             this.showSleeper();
           }
           this.comforts.landed(seat, sight.fish);
+          this.festivals.landed(seat, seat.water?.area);
           this.give(seat, this.earned(seat));
           if (sight.level !== undefined) this.showBench(seat, sight.level);
           this.sendBag(seat);
@@ -6701,6 +6722,53 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.sendBag(seat);
   }
 
+  /** Sells what a stall of Undersold or of a festival has, in turn with the player's other deeds. */
+  private sellFor(
+    seat: Seat,
+    from: 'undersold' | 'festival',
+    { kind, id, price }: MarketWare,
+    count: number,
+    check: () => MarketProblem | undefined,
+    done: () => void,
+    refused: (why: MarketProblem) => void,
+  ): void {
+    const cost = price * count;
+    this.deed(seat, {
+      check: () => {
+        const why = check();
+        return why ? { ok: false, why } : { ok: true, price: { coins: cost } };
+      },
+      run: (store, who) =>
+        store.make(
+          who,
+          { id: `${from} ${id}`, makes: { kind, id, count }, parts: [], coins: cost },
+          1,
+          [],
+        ),
+      done: () => {
+        if (kind !== 'look') seat.bag.made(kind, id, count);
+        if (kind === 'decor') seat.hall.addDecor(id);
+        done();
+        this.sendBag(seat);
+      },
+      refused: (why) => {
+        refused(why as MarketProblem);
+        this.sendBag(seat);
+      },
+    });
+  }
+
+  /** Makes it another day for festivals and daily gifts, "2027-06-15", at the hour it is; or "today" again. */
+  private setDate(date: string): void {
+    const aDay = 24 * 60 * 60_000;
+    const today = Math.floor(Date.now() / aDay) * aDay;
+    const day = date === 'today' ? today : Date.parse(`${date}T00:00Z`);
+    if (Number.isNaN(day)) return;
+    this.dateShift = day - today;
+    this.daily.tick();
+    this.festivals.moved();
+  }
+
   private changeClock(client: Client, raw: unknown): void {
     if (!islandSettings.devTools) return;
     if (typeof raw !== 'object' || raw === null) return;
@@ -6734,6 +6802,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       dawdler,
       basin,
       comforts,
+      date,
+      castle,
+      daily,
+      oldFriends,
       late,
       pour,
       rains,
@@ -6812,6 +6884,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.climbOn(seat, this.fleet.raftmarket);
     }
     if (comforts && seat) this.comforts.force(seat, { ...comforts });
+    if (typeof date === 'string') this.setDate(date);
+    if (typeof castle === 'number' && seat) this.festivals.force(seat, castle);
+    if (seat) this.daily.force(seat, { daily: daily === true, oldFriends: oldFriends === true });
     if (typeof basin === 'number' && basin >= 0 && basin <= 600 && seat) {
       this.weighhouse.fill(seat, basin);
     }

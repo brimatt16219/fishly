@@ -58,7 +58,7 @@ export interface Festival {
   soon: { days: number; line: string };
   /** What stands in the town only while it lasts. */
   dress: readonly Placement[];
-  /** What of it is in the way of somebody walking, as outlines. */
+  /** What of it is in the way of somebody walking, as lines from corner to corner. */
   walls: readonly (readonly Corner[])[];
   area: AreaId;
   fish: readonly FestivalFish[];

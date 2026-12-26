@@ -109,7 +109,7 @@ export const loadsNeeded = ({ needs }: Pick<TogetherRules, 'needs'>, players: nu
   Math.min(needs.most, needs.least + needs.each * Math.max(0, players - 1));
 
 /** Which version of its model stands there: the last only when it is done. */
-export const stageOf = (
+export const stageBuilt = (
   { stages }: Pick<TogetherRules, 'stages'>,
   loads: number,
   needs: number,

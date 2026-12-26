@@ -240,6 +240,8 @@ describe('a trade in the room', () => {
         { type: 'haul', on: true },
       ],
       bill: [{ type: 'tray' }],
+      festival: [{ type: 'build' }, { type: 'buy', ware: 'beach-ball' }],
+      daily: [{ type: 'take' }, { type: 'treat', spot: 'cliff-bench' }],
       temple: [{ type: 'stone', at: 0 }],
       market: [{ type: 'buy', stall: 'hooks', ware: 'nightjar-rod', count: 1, night: 0 }],
     };

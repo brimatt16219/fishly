@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import {
   type BagFish,
+  type FriendGift,
   isIndoors,
   lets,
   MOST_BAIT,
@@ -59,7 +60,12 @@ interface Trade {
   readonly shown: [Map<string, string>, Map<string, string>];
   /** Ends an ask that nobody answers. */
   lapse?: NodeJS.Timeout;
+  /** It is a gift from the first to the second (`give`): so many a day, and what is told how it ended. */
+  gift?: { most: number; ended: (how: GiftEnd) => void };
 }
+
+/** How a gift ended: made, or why not. */
+export type GiftEnd = 'made' | 'given' | TradeProblem;
 
 /** What trading knows of a player besides what they carry. */
 interface Trader {
@@ -84,6 +90,9 @@ export const WAITS_FOR_TRADE: Readonly<Record<keyof typeof ROOM, boolean>> = {
   shrine: true,
   rods: true,
   comforts: true,
+  // Wares, thanks and gifts all come into the bag or go out of it.
+  festival: true,
+  daily: true,
   tackle: true,
   // Making takes parts, a trap gives fish and takes bait, and a net comes in full.
   bench: true,
@@ -326,9 +335,9 @@ export class Trades {
     return tradesLeft(trader.past, Date.now(), this.rules).trades > 0 ? undefined : 'day';
   }
 
-  /** Why these two cannot trade with each other now. */
-  private apartNow(seat: Seat, other: Seat): TradeProblem | undefined {
-    if (!this.areNear(seat, other, this.rules.reach)) return 'far';
+  /** Why these two cannot trade with each other now. `anywhere`: they need not stand together. */
+  private apartNow(seat: Seat, other: Seat, anywhere = false): TradeProblem | undefined {
+    if (!anywhere && !this.areNear(seat, other, this.rules.reach)) return 'far';
     const isBusy = (one: Seat): boolean => {
       const open = this.trades.get(one);
       const between = open?.sides.includes(seat) === true && open.sides.includes(other);
@@ -396,6 +405,48 @@ export class Trades {
     }
     clearTimeout(trade.lapse);
     return this.step(seat, { type: 'answer', yes });
+  }
+
+  // ------------------------------------------------------------ giving
+
+  /**
+   * Gives one thing to somebody in the same sea for nothing. It is a trade in all but the
+   * talk: who may, what may, how much in a day, blocks and the log are the same, and it is
+   * closed the same way, so a gift is no way round any of them. That the two are friends
+   * of old is asked by whoever calls (`Daily.ts`).
+   */
+  async give(seat: Seat, other: Seat, thing: FriendGift, most: number): Promise<GiftEnd> {
+    const mine = await this.barred(seat);
+    if (mine) return mine;
+    if (other === seat || (await this.barred(other))) return 'theirs';
+    if (this.room.seat(seat.id) !== seat || this.room.seat(other.id) !== other) return 'theirs';
+    if (this.trades.has(seat) || this.trades.has(other)) return 'busy';
+    const problem = this.apartNow(seat, other, true) ?? this.checkThing(seat, other, thing);
+    if (problem) return problem;
+    const now = Date.now();
+    const state: TradeState = {
+      ...newTrade(now, this.rules),
+      stage: 'closing',
+      offers: [[thing], []],
+      agreed: [true, true],
+    };
+    return new Promise((ended) => {
+      const trade: Trade = {
+        id: randomUUID(),
+        sides: [seat, other],
+        state,
+        shown: [new Map(), new Map()],
+        gift: { most, ended },
+      };
+      const full = this.fits(trade);
+      if (full) {
+        ended(full);
+        return;
+      }
+      this.trades.set(seat, trade);
+      this.trades.set(other, trade);
+      this.close(trade);
+    });
   }
 
   // ------------------------------------------------------------ offering
@@ -625,7 +676,7 @@ export class Trades {
         bobbers,
         bait,
         parts,
-        told: toldOf(handed[side]),
+        told: { ...toldOf(handed[side]), ...(trade.gift && side === 0 && { gift: true as const }) },
         worth: this.worthOf(trade, side),
         capacity: seat.bag.capacity,
         most: isFresh ? this.rules.fresh.trades : this.rules.aDay,
@@ -639,6 +690,7 @@ export class Trades {
       keepHours,
       mostBait: MOST_BAIT,
       mostParts: this.room.content.stock.most,
+      ...(trade.gift && { mostGifts: trade.gift.most }),
     };
   }
 
@@ -680,6 +732,10 @@ export class Trades {
       return true;
     }
     if (error instanceof Refused) {
+      if (error.why === 'given') {
+        if (this.forget(trade)) trade.gift?.ended('given');
+        return true;
+      }
       if (error.why === 'day' || error.why === 'worth') {
         this.over(trade, error.why);
         return true;
@@ -731,9 +787,10 @@ export class Trades {
     }
     this.forget(trade);
     sides.forEach((seat, side) => {
-      this.tell(seat, { type: 'made', tradeId: trade.id });
+      if (!trade.gift) this.tell(seat, { type: 'made', tradeId: trade.id });
       this.room.traded(seat, bare[side] === true);
     });
+    trade.gift?.ended('made');
   }
 
   // ------------------------------------------------------------ ending
@@ -746,6 +803,11 @@ export class Trades {
 
   private over(trade: Trade, why: Why): void {
     if (!this.forget(trade)) return;
+    if (trade.gift) {
+      const isKnown = why === 'day' || why === 'worth' || why === 'owned';
+      trade.gift.ended(isKnown ? why : why === 'left' ? 'theirs' : 'unknown');
+      return;
+    }
     for (const seat of trade.sides) this.tell(seat, { type: 'over', why });
   }
 

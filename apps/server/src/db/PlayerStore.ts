@@ -236,6 +236,12 @@ export interface HuntMet {
   scores?: number;
 }
 
+/** Something to wear, which is kept among the things a player owns. */
+export interface Clothing {
+  kind: 'look';
+  id: string;
+}
+
 /** What a quest or a delivery pays. */
 export interface Pay {
   coins: number;
@@ -1566,7 +1572,7 @@ export class PlayerStore {
     }: {
       given?: readonly string[];
       pay?: Pay;
-      things?: readonly Thing[];
+      things?: readonly (Thing | Clothing)[];
       counted?: boolean;
       /** Coins that go for it. */
       price?: number;
@@ -1933,7 +1939,7 @@ export async function handOver(
 async function giveThings(
   tx: Transaction,
   playerId: string,
-  things: readonly Thing[],
+  things: readonly (Thing | Clothing)[],
 ): Promise<void> {
   if (things.length === 0) return;
   await tx

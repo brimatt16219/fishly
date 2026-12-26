@@ -131,6 +131,20 @@ export async function endFriend(
   return ended?.other;
 }
 
+/** The other of two friends, and since when they are, by the row of it that a page knows. */
+export async function friendSince(
+  db: Database,
+  id: string,
+  by: string,
+): Promise<{ playerId: string; since: number } | undefined> {
+  const [row] = await db
+    .select({ lowId: friends.lowId, highId: friends.highId, since: friends.since })
+    .from(friends)
+    .where(and(eq(friends.id, id), has(by), eq(friends.state, 'friends')));
+  if (!row) return undefined;
+  return { playerId: row.lowId === by ? row.highId : row.lowId, since: row.since.getTime() };
+}
+
 /** A player's friends, the asks waiting for them, and those they sent. */
 export async function listFriends(
   db: Database,

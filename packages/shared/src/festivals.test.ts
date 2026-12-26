@@ -10,9 +10,10 @@ import {
   festivalNext,
   loadsNeeded,
   readFestivalRequest,
-  stageOf,
+  stageBuilt,
 } from './festivals.ts';
 import { finishesBook } from './loadout.ts';
+import { WalkMap } from './walk.ts';
 
 const [june] = FESTIVALS as readonly [Festival];
 const at = (text: string): number => Date.parse(`${text}Z`);
@@ -114,6 +115,44 @@ describe('the fish of a festival', () => {
 });
 
 describe('the dress', () => {
+  const dressed = new WalkMap(SEA_MAP).with([]);
+
+  it('stands on land, all of it', () => {
+    for (const { model, x, z } of june.dress) {
+      const isOut = !dressed.onLand(x, z) && dressed.walkwayAt(x, z) === undefined;
+      expect(isOut, `${model} at ${x}, ${z}`).toBe(false);
+    }
+  });
+
+  it('is in nobody’s way: people, boards, docks and what quests ask for are reached as ever', () => {
+    const start = { x: 2, z: 12 };
+    const plain = new WalkMap(SEA_MAP);
+    const near = ({ x, z }: { x: number; z: number }) => Math.hypot(x, z) < 60;
+    const people = CONTENT.townsfolk.people.filter(near).map((one) => ({ ...one, reach: 1.8 }));
+    const spots = CONTENT.quests.flatMap(({ steps }) =>
+      steps.flatMap(({ task }) => ('spots' in task ? task.spots : [])),
+    );
+    const finds = CONTENT.comforts.shore.spots.filter(({ place }) => place === 'lanternquay');
+    const asked = [
+      ...people,
+      ...[...spots, ...finds].filter(near).map(({ x, z }) => ({ x, z, reach: 1 })),
+    ];
+    expect(asked.length).toBeGreaterThan(20);
+    /** Whether one can stand within reach of it, on any side, coming from the dock. */
+    const reaches = (map: WalkMap, { x, z, reach }: (typeof asked)[number]): boolean =>
+      Array.from({ length: 16 }, (_, i) => (i * Math.PI) / 8).some((turn) => {
+        const at = { x: x + Math.sin(turn) * reach, z: z + Math.cos(turn) * reach };
+        return map.fits(at.x, at.z) && map.route(start, at) !== undefined;
+      });
+    for (const one of asked) {
+      if (!reaches(plain, one)) continue;
+      expect(reaches(dressed, one), `${one.x}, ${one.z}`).toBe(true);
+    }
+    for (const spot of [june.stall, june.together]) {
+      expect(reaches(dressed, { ...spot, reach: spot.reach - 0.3 })).toBe(true);
+    }
+  });
+
   it('is in the way only while its festival is on', () => {
     const plain = { bell: false, quests: [], puzzles: [] };
     const id = `dress ${june.id}`;
@@ -132,7 +171,7 @@ describe('what is built together', () => {
   });
 
   it('shows the first load, and its last stage only when it is done', () => {
-    const stages = Array.from({ length: 11 }, (_, i) => stageOf(june.together, i, 10));
+    const stages = Array.from({ length: 11 }, (_, i) => stageBuilt(june.together, i, 10));
     expect(stages[0]).toBe(0);
     expect(stages[1]).toBe(1);
     expect(stages[9]).toBe(4);

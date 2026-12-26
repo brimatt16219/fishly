@@ -1,19 +1,14 @@
 import { DAILY } from '@fishly/content';
 import { describe, expect, it } from 'vitest';
-import {
-  type DailyTaken,
-  giftAt,
-  giftCoins,
-  mayTake,
-  readDailyRequest,
-  readTaken,
-} from './daily.ts';
+import { type DailyTaken, giftAt, giftCoins, isDue, readDailyRequest, readTaken } from './daily.ts';
+
+const FRIEND = '0b1f2a3c-0000-4000-8000-00000000000a';
 
 /** Takes what there is on each of these days, and says which of the seven it was. */
 function play(days: readonly string[]): (number | undefined)[] {
   let taken: DailyTaken = readTaken(0, []);
   return days.map((day) => {
-    if (!mayTake(taken, day)) return undefined;
+    if (!isDue(taken, day)) return undefined;
     const gift = giftAt(DAILY, taken);
     taken = readTaken(taken.count + 1, [day]);
     return gift;
@@ -53,10 +48,12 @@ describe('the seven gifts', () => {
   });
 
   it('reads only what is a request, and never coins or parts for a friend', () => {
-    const give = (gift: unknown) => readDailyRequest({ type: 'give', playerId: 'abc', gift });
+    const give = (gift: unknown) => readDailyRequest({ type: 'give', friend: FRIEND, gift });
     expect(readDailyRequest({ type: 'take', gift: 6 })).toEqual({ type: 'take' });
     expect(readDailyRequest({ type: 'treat', spot: 'cliff-bench' })).toBeDefined();
     expect(give({ kind: 'fish', id: 'a-b' })).toBeDefined();
+    const toAnybody = { type: 'give', friend: 'abc', gift: { kind: 'fish', id: 'a-b' } };
+    expect(readDailyRequest(toAnybody)).toBeUndefined();
     expect(give({ kind: 'bait', id: 'lugworm', count: 3 })).toBeDefined();
     for (const bad of [
       { kind: 'bait', id: 'lugworm', count: 0 },

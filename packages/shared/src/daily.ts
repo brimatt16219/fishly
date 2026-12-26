@@ -23,7 +23,7 @@ export const readTaken = (count: number, found: readonly string[]): DailyTaken =
 });
 
 /** Whether today's is still to be had. A clock that went back gives nothing twice. */
-export const mayTake = ({ day }: DailyTaken, today: string): boolean => day < today;
+export const isDue = ({ day }: DailyTaken, today: string): boolean => day < today;
 
 /** Which of the seven comes next, from 0, whenever that is. */
 export const giftAt = ({ gifts }: Pick<DailyRules, 'gifts'>, { count }: DailyTaken): number =>
@@ -46,8 +46,8 @@ export type DailyRequest =
   | { type: 'take' }
   /** Something from a bench, with somebody beside one. */
   | { type: 'treat'; spot: string }
-  /** Something for a friend who is in this sea, by their id in the room. */
-  | { type: 'give'; playerId: string; gift: FriendGift };
+  /** Something for a friend who is in this sea, by the friendship's id (`FriendView`). */
+  | { type: 'give'; friend: string; gift: FriendGift };
 
 /**
  * What stands against a gift is mostly what stands against a trade (`TradeProblem`).
@@ -75,7 +75,7 @@ export type DailyMessage =
   | { type: 'refused'; problem: DailyProblem };
 
 const ITEM = /^[a-z0-9-]{1,40}$/i;
-const ROOM_ID = /^[\w-]{1,64}$/;
+const ROW_ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 
 function readGift(value: unknown): FriendGift | undefined {
   if (typeof value !== 'object' || value === null) return undefined;
@@ -88,12 +88,12 @@ function readGift(value: unknown): FriendGift | undefined {
 
 export function readDailyRequest(value: unknown): DailyRequest | undefined {
   if (typeof value !== 'object' || value === null) return undefined;
-  const { type, spot, playerId, gift } = value as Record<string, unknown>;
+  const { type, spot, friend, gift } = value as Record<string, unknown>;
   if (type === 'take') return { type };
   if (type === 'treat') {
     return typeof spot === 'string' && ITEM.test(spot) ? { type, spot } : undefined;
   }
-  if (type !== 'give' || typeof playerId !== 'string' || !ROOM_ID.test(playerId)) return undefined;
+  if (type !== 'give' || typeof friend !== 'string' || !ROW_ID.test(friend)) return undefined;
   const thing = readGift(gift);
-  return thing && { type, playerId, gift: thing };
+  return thing && { type, friend, gift: thing };
 }
