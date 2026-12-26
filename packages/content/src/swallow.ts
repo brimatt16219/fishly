@@ -47,7 +47,8 @@ const VIA: readonly (readonly Corner[])[] = [
   // Under the edge of the ice of Frostspire Reach.
   [
     [-760, -400],
-    [-470, -580],
+    // Between Quarterholm and Dullstone.
+    [-470, -690],
     [-180, -745],
   ],
 ];
