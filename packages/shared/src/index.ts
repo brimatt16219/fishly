@@ -613,6 +613,7 @@ export {
   type Deeds,
   type EarnRules,
   earnProgress,
+  finishesBook,
   isEarned,
   type Loadout,
   loadoutStats,

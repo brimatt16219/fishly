@@ -1,4 +1,4 @@
-import { AQUARIUM, LOOKS } from '@fishly/content';
+import { AQUARIUM, FISH, LOOKS } from '@fishly/content';
 import {
   type HallMessage,
   type HallProblem,
@@ -198,6 +198,19 @@ describe('furniture', () => {
     expect(viewOf(again).pieces[0]).toMatchObject({ id, paint: 3, fish });
     expect(await problem(again, { type: 'mount', id, fishId: null })).toBeUndefined();
     expect(viewOf(again).pieces[0]?.fish).toBeUndefined();
+  });
+
+  it('gives the last page to whoever has caught every fish, for nothing', async () => {
+    const page = await home('reader-of-it-all');
+    page.land();
+    await until(() => page.seat.book.size > 0, 'the book');
+    const [record] = page.seat.book.values();
+    if (!record) throw new Error('No record');
+    for (const { id } of FISH) page.seat.book.set(id, { ...record, fishId: id });
+    const { coins } = page.seat.bag.view();
+    expect(await problem(page, { type: 'buyPiece', kind: 'last-page' })).toBeUndefined();
+    expect(page.seat.bag.view().coins).toBe(coins);
+    expect(viewOf(page).stored?.map(({ kind }) => kind)).toContain('last-page');
   });
 
   it('is had only so often', async () => {

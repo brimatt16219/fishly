@@ -9,6 +9,7 @@ import {
   charmSlots,
   coatBoost,
   earnProgress,
+  finishesBook,
   isEarned,
   loadoutStats,
 } from './loadout.ts';
@@ -211,6 +212,20 @@ describe('earning a charm or a bobber', () => {
     expect(at({ by: 'giant', species: 4 })).toEqual({ have: 1, need: 4 });
     expect(at({ by: 'shiny', species: 1 })).toEqual({ have: 1, need: 1 });
     expect(at({ by: 'coats', coats: 10 })).toEqual({ have: 2, need: 10 });
+  });
+
+  it('knows the page that was the last of the whole book', () => {
+    const { fish } = CONTENT;
+    const but = (...without: string[]) =>
+      fish.filter(({ id }) => !without.includes(id)).map(({ id }) => record(id));
+    expect(finishesBook('lanternquay', fish, but())).toBe(true);
+    // The records may not have the very last fish yet.
+    expect(finishesBook('lanternquay', fish, but('pier-darter'))).toBe(true);
+    expect(finishesBook('coral-steps', fish, but('pier-darter'))).toBe(false);
+    // Great fish and travellers neither finish the book nor hold it up.
+    const always = fish.filter(({ area }) => area === 'great-fish' || area === 'wayfarers');
+    expect(finishesBook('lanternquay', fish, but(...always.map(({ id }) => id)))).toBe(true);
+    expect(finishesBook('great-fish', fish, but())).toBe(false);
   });
 
   it('is earned only when all of it is done', () => {

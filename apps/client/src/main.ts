@@ -130,6 +130,7 @@ import {
   type Findings,
   type FindsMessage,
   type FishVariant,
+  finishesBook,
   fishName,
   freeHooks,
   GUIDE_FINISHED,
@@ -6481,7 +6482,19 @@ async function start(): Promise<void> {
         if (!settings.lessFlashing) feel.flash('gold');
       },
     );
+    if (finishesBook(area, FISH, bookPanel.records)) markBook();
   };
+  /** The last page of all: what the whole book brings is not handed over, so it is said where it waits. */
+  const markBook = (): void =>
+    banner.announce(
+      'The whole book',
+      'Every fish of every page',
+      ['A gold frame waits in your hall', 'A laurel at the wardrobe', 'And a title'],
+      () => {
+        sound.play('page');
+        if (!settings.lessFlashing) feel.flash('gold');
+      },
+    );
   /**
    * The stamp lands on the card, for a fish new to the book or a new mastery
    * tier: sparks, a jolt and a thump, and a gold flash for the highest tier.
