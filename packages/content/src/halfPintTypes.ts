@@ -233,6 +233,8 @@ export interface PintHall {
   /** Said as one comes in, and why somebody is sent up whose boat is gone. */
   says: string;
   sends: string;
+  /** How high the floor is, if it is not at the height of the sea. */
+  floor?: number;
   /** What the button by the find says. */
   label: string;
   find: PintFind & { x: number; z: number };

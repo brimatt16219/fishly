@@ -66,7 +66,7 @@ export const LAMPS: PintLayer = {
     night: 1.6,
     glows: [
       [-18, 10, 10],
-      [81, -37, 5],
+      [77, -38, 8],
       [-30, -76, 4],
     ],
   },
@@ -82,7 +82,7 @@ export const LAMPS: PintLayer = {
   things: [
     ['deep-pilot', 0, -4, 0],
     ['deep-lake', -18, 10, 0],
-    ['deep-rose', 84, -38, -64],
+    ['deep-rose', 76.6, -38, 44],
     ['deep-barrier', -30, -76, 0],
     ['deep-vent', 22, 8, 0, 0],
     ['deep-vent', 46, -2, 80, 1],

@@ -23,7 +23,7 @@ export const HALF_PINT_LOWER_SECRETS: Readonly<Record<string, FishSecret>> = {
     share: 1,
     prefers: { time: ['dawn', 'day'], bait: ['peeler-crab'] },
     even: ['time'],
-    fight: { behaviours: ['darter', 'circler'], tempo: 0.56, stamina: 0.54 },
+    fight: { behaviours: ['darter', 'circler'], tempo: 0.5, stamina: 0.52 },
   },
   'bump-in-the-night': {
     habitats: [LAMPS],
@@ -64,7 +64,7 @@ export const HALF_PINT_LOWER_SECRETS: Readonly<Record<string, FishSecret>> = {
     share: 1,
     prefers: { time: ['dusk', 'night'], bait: ['lugworm'] },
     even: ['time'],
-    fight: { behaviours: ['circler', 'drifter'], tempo: 0.58, stamina: 0.56 },
+    fight: { behaviours: ['circler', 'drifter'], tempo: 0.55, stamina: 0.56 },
   },
   turnpike: {
     habitats: [ROAD],

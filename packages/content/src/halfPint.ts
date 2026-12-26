@@ -1,6 +1,13 @@
 import { FIVE_LIGHTS, LAMPS, ROAD } from './halfPintLower.ts';
 import type { HalfPintRules, PintEntry, PintLayer } from './halfPintTypes.ts';
-import { GREEN_LAKE, LAKE_SHORE, LAST_STOP, STOP_PORCH } from './insides/halfPintLowerInsides.ts';
+import {
+  GREEN_LAKE,
+  LAKE_FLOOR,
+  LAKE_SHORE,
+  LAST_STOP,
+  STOP_FLOOR,
+  STOP_PORCH,
+} from './insides/halfPintLowerInsides.ts';
 import { inRoom } from './insides/index.ts';
 import { SLIP_AT, yardSpot } from './places/halfPintAt.ts';
 
@@ -391,6 +398,7 @@ export const HALF_PINT: HalfPintRules = {
       says: 'There is air under the ledge. She waits where the water is.',
       sends: 'Millicent Snuff has you sent up. She has it all written down.',
       label: 'Take the bell',
+      floor: LAKE_FLOOR,
       find: {
         id: 'bell',
         name: 'A bell',
@@ -409,6 +417,7 @@ export const HALF_PINT: HalfPintRules = {
       says: 'It is dry in here, and somebody moves up. She waits by the kerb.',
       sends: 'Percival Tarry waves you up. He would come along, but it may be today.',
       label: 'Take the glass nose',
+      floor: STOP_FLOOR,
       find: {
         id: 'nose',
         name: 'A glass nose',

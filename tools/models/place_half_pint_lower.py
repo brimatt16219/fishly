@@ -43,16 +43,15 @@ def lightbuoy(m, v):
 
 @deep("deep-pilot")
 def pilot(m, v):
-    """The last flame, in a cage on a stone, with a box of matches that is long empty."""
-    m.rock(1.3, 0.2).paint("inkLight")
-    m.cylinder(0.7, 0.24, 8).at(0, 0.8, 0).paint("brass")
-    m.pyramid(0.56, 1.1, 0.56).at(0, 1.02, 0).paint("sunGold").use("flame")
-    m.pyramid(0.3, 0.6, 0.3).at(0, 1.02, 0.2).paint("lantern").use("flame")
-    for x, z in ring_of(6, 0.6):
-        m.box(0.07, 1.5, 0.07).at(x, 1.0, z).paint("bronzeDark")
-    m.cylinder(0.72, 0.12, 8, top=0.3).at(0, 2.5, 0).paint("brass")
-    m.box(0.5, 0.18, 0.34).turn(24).at(1.5, 0.05, 0.7).paint("canvasBlue")
-    m.light(0, 1.7, 0)
+    """The last flame, in a brass bowl on a post, and a box of matches that is long empty."""
+    for x, z, r in ((0, 0, 0.7), (0.7, 0.3, 0.45), (-0.6, 0.4, 0.4), (0.1, -0.7, 0.5)):
+        m.rock(r, 0.2).at(x, 0, z).paint("stormSlateLight")
+    m.cylinder(0.2, 1.0, 8).paint("bronzeDark")
+    m.lathe([(0.3, 0.9), (0.8, 1.1), (1.0, 1.42), (0.9, 1.42)], 10).paint("brass")
+    m.pyramid(1.1, 1.8, 1.1).at(0, 1.42, 0).paint("lampYellow").use("flame")
+    m.pyramid(0.6, 1.0, 0.6).turn(30).at(0.24, 1.42, 0.3).paint("lantern").use("flame")
+    m.box(0.5, 0.18, 0.34).turn(24).at(1.6, 0.05, 0.7).paint("canvasBlue")
+    m.light(0, 1.9, 0)
 
 
 @deep("deep-lake")

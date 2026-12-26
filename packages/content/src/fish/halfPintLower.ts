@@ -23,7 +23,7 @@ export const HALF_PINT_LOWER_FISH: readonly FishSpecies[] = [
     rarity: 'common',
     hint: 'Good for one light each. They come in boxes of forty.',
     weight: { min: 0.1, max: 0.9 },
-    pricePerKg: 24,
+    pricePerKg: 22.1,
     look: {
       length: 0.46,
       depth: 0.16,
@@ -53,7 +53,7 @@ export const HALF_PINT_LOWER_FISH: readonly FishSpecies[] = [
     rarity: 'uncommon',
     hint: 'Somebody finds it every night, on the way to the kitchen.',
     weight: { min: 0.7, max: 4.7 },
-    pricePerKg: 10.4,
+    pricePerKg: 9.6,
     look: {
       length: 0.5,
       depth: 0.8,
@@ -82,7 +82,7 @@ export const HALF_PINT_LOWER_FISH: readonly FishSpecies[] = [
     rarity: 'uncommon',
     hint: 'It goes round every evening to see that the blinds are down.',
     weight: { min: 0.15, max: 0.95 },
-    pricePerKg: 48,
+    pricePerKg: 44.2,
     look: {
       length: 0.6,
       depth: 0.3,
@@ -109,7 +109,7 @@ export const HALF_PINT_LOWER_FISH: readonly FishSpecies[] = [
     rarity: 'rare',
     hint: 'What was that? Nothing. Go back to sleep.',
     weight: { min: 3.4, max: 21 },
-    pricePerKg: 8.6,
+    pricePerKg: 7.9,
     look: {
       length: 0.96,
       depth: 0.7,
@@ -138,7 +138,7 @@ export const HALF_PINT_LOWER_FISH: readonly FishSpecies[] = [
     rarity: 'epic',
     hint: 'One of its six is gone, and nobody can tell you which.',
     weight: { min: 7, max: 44 },
-    pricePerKg: 14.4,
+    pricePerKg: 13.2,
     look: {
       length: 1.06,
       depth: 0.62,
@@ -175,7 +175,7 @@ export const HALF_PINT_LOWER_FISH: readonly FishSpecies[] = [
     rarity: 'legendary',
     hint: 'Wherever it has been, somebody asks who turned that off.',
     weight: { min: 80, max: 480 },
-    pricePerKg: 5.2,
+    pricePerKg: 4.8,
     look: {
       length: 2.1,
       depth: 0.46,
@@ -221,7 +221,7 @@ export const HALF_PINT_LOWER_FISH: readonly FishSpecies[] = [
     rarity: 'common',
     hint: 'One every few metres, and each of them looks back at you.',
     weight: { min: 0.1, max: 0.9 },
-    pricePerKg: 31,
+    pricePerKg: 28.5,
     look: {
       length: 0.34,
       depth: 0.42,
@@ -248,7 +248,7 @@ export const HALF_PINT_LOWER_FISH: readonly FishSpecies[] = [
     rarity: 'uncommon',
     hint: 'Reported eleven times. It has moved a little each time.',
     weight: { min: 0.8, max: 5.2 },
-    pricePerKg: 12.6,
+    pricePerKg: 11.6,
     look: {
       length: 0.48,
       depth: 0.8,
@@ -277,7 +277,7 @@ export const HALF_PINT_LOWER_FISH: readonly FishSpecies[] = [
     rarity: 'uncommon',
     hint: 'Lay a hundred of them end to end, and you have a kerb.',
     weight: { min: 0.15, max: 0.95 },
-    pricePerKg: 61,
+    pricePerKg: 56.1,
     look: {
       length: 0.78,
       depth: 0.2,
@@ -303,7 +303,7 @@ export const HALF_PINT_LOWER_FISH: readonly FishSpecies[] = [
     rarity: 'rare',
     hint: 'It lies across the way until you pay. It never says what.',
     weight: { min: 4, max: 24 },
-    pricePerKg: 9.8,
+    pricePerKg: 9,
     look: {
       length: 1.5,
       depth: 0.5,
@@ -331,7 +331,7 @@ export const HALF_PINT_LOWER_FISH: readonly FishSpecies[] = [
     rarity: 'epic',
     hint: 'Room for one more on top. It does not say what is on top.',
     weight: { min: 9, max: 56 },
-    pricePerKg: 14.8,
+    pricePerKg: 13.6,
     look: {
       length: 1.2,
       depth: 0.74,
@@ -375,7 +375,7 @@ export const HALF_PINT_LOWER_FISH: readonly FishSpecies[] = [
     rarity: 'legendary',
     hint: 'You have just missed it. Everybody always has.',
     weight: { min: 150, max: 860 },
-    pricePerKg: 4.1,
+    pricePerKg: 3.8,
     look: {
       length: 2.5,
       depth: 0.36,

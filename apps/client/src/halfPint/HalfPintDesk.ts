@@ -312,8 +312,8 @@ export class HalfPintDesk {
       const own = lights.buoys.filter(({ id }) => this.found.includes(id)).length;
       const all = lights.buoys.length;
       if (own === all) return undefined;
-      if (left > 0) return `A flame in the lamp: ${left} s. Lights lit: ${own}/${all}`;
-      return `Lights lit: ${own}/${all}. Fetch a flame at a fire that burns`;
+      if (left > 0) return `Flame: ${left} s. Lights lit: ${own}/${all}`;
+      return `Lights lit: ${own}/${all}. Fetch a flame`;
     }
     if (!miles || this.found.includes(miles.find)) return undefined;
     const next = miles.stones.length - (this.passed ?? 0);
@@ -658,12 +658,12 @@ export class HalfPintDesk {
   /** The buoys, and one of her at the slip for whoever comes to the yard. */
   private float(isShown: boolean, seconds: number, player: Spot): void {
     const { rules, models } = this.stage;
-    for (const { find } of rules.halls) {
+    for (const { find, floor = 0 } of rules.halls) {
       const isBy = isShown && !this.found.includes(find.id) && fromSpot(find, player) < HALL;
       let thing = this.lying.get(find.id);
       if (isBy && find.model && !thing) {
         thing = models.spawn(find.model);
-        thing.position.set(find.x, 0, find.z);
+        thing.position.set(find.x, floor, find.z);
         this.lying.set(find.id, thing);
         this.group.add(thing);
       }
