@@ -26,6 +26,7 @@ import {
 import type { Carrier } from './Carrier.ts';
 import { Dawdler } from './Dawdler.ts';
 import { Raftmarket } from './Raftmarket.ts';
+import { SwallowCarrier } from './SwallowCarrier.ts';
 
 /**
  * The boats out on the water, at most one for each player, under the
@@ -50,6 +51,11 @@ const STILL_WATER: Drawn = { x: 0, z: 0, more: 0 };
 /** A boat this near a dock's spot lies at it, in metres. */
 const AT_DOCK = 18;
 
+/** Where a boat that comes up out of the sea is put: so far apart are the spots tried, so far out, in so many ways. */
+const OUT_STEP = 6;
+const OUT_MOST = 120;
+const OUT_WAYS = 12;
+
 export interface Afloat {
   boat: Boat;
   at: Pose;
@@ -64,6 +70,8 @@ export interface Afloat {
   emptySince: number;
   /** Tied up beside the Dawdler or Raftmarket, by which of its spots. It goes where that goes. */
   hitch?: { to: Carrier; spot: number };
+  /** In the Swallow, by which of her berths, or -1 in her cheek: nobody boards or sails it there. */
+  berth?: number;
 }
 
 /** Water that goes along, or something that draws a boat: metres a second, and how much faster than itself it may go. */
@@ -82,7 +90,9 @@ export class Fleet {
   /** The place that walks, and the rafts that lie somewhere else every day. */
   readonly dawdler: Dawdler;
   readonly raftmarket: Raftmarket;
-  /** Both, in the order that pages know them by. They carry players as a boat does. */
+  /** The whale with the inn in her, while she is up. */
+  readonly swallow: SwallowCarrier;
+  /** All of them, in the order that pages know them by. They carry players as a boat does. */
   readonly carriers: readonly Carrier[];
 
   constructor(
@@ -90,11 +100,13 @@ export class Fleet {
     walk: WalkMap,
     dawdler = new Dawdler(content.dawdler),
     raftmarket = new Raftmarket(content.raftmarket),
+    swallow = new SwallowCarrier(content.swallow),
   ) {
     this.walk = walk;
     this.dawdler = dawdler;
     this.raftmarket = raftmarket;
-    this.carriers = [dawdler, raftmarket];
+    this.swallow = swallow;
+    this.carriers = [dawdler, raftmarket, swallow];
     this.sea = new SeaMap(walk.map, walk);
     this.mists = mistsOf(content.sea);
     this.docks = content.boatDocks.filter((dock) => dock.area === walk.map.area);
@@ -163,7 +175,7 @@ export class Fleet {
   makeWay(): string[] {
     const moved: string[] = [];
     for (const [ownerId, afloat] of this.boats) {
-      if (afloat.hitch !== undefined) continue;
+      if (afloat.hitch !== undefined || afloat.berth !== undefined) continue;
       const there = this.keptOff(afloat.boat, afloat.at);
       if (!there) continue;
       afloat.at = there;
@@ -182,6 +194,44 @@ export class Fleet {
       there = nudgedOff(one.rules, one.at, boat, there ?? at) ?? there;
     }
     return this.alsoOff?.(boat, there ?? at) ?? there;
+  }
+
+  /** Whose boats are tied up to a carrier. */
+  hitchedTo(to: Carrier): string[] {
+    return [...this.boats].flatMap(([ownerId, { hitch }]) => (hitch?.to === to ? [ownerId] : []));
+  }
+
+  /** The berths of the Swallow that others than one player's boat lie in. */
+  berths(but: string): number[] {
+    return [...this.boats].flatMap(([ownerId, { berth }]) =>
+      ownerId !== but && berth !== undefined ? [berth] : [],
+    );
+  }
+
+  /** Whether a player's boat could lie at a spot on the open sea, clear of everything, other boats too. */
+  isClear(ownerId: string, boat: Boat, at: Pose): boolean {
+    if (Math.hypot(at.x, at.z) > this.sea.reach || mistAt(this.mists, at)) return false;
+    if (this.keptOff(boat, at) || this.sea.clearance(boat, at) < 0) return false;
+    return ![...this.boats].some(
+      ([id, other]) =>
+        id !== ownerId &&
+        other.berth === undefined &&
+        Math.hypot(other.at.x - at.x, other.at.z - at.z) < (other.boat.length + boat.length) / 2,
+    );
+  }
+
+  /** The first clear spot for a player's boat about a place, going outward from it. */
+  clearNear(ownerId: string, boat: Boat, at: Pose): Pose | undefined {
+    for (let away = 0; away <= OUT_MOST; away += OUT_STEP) {
+      for (let way = 0; way < (away > 0 ? OUT_WAYS : 1); way++) {
+        const turn = at.facing + (way / OUT_WAYS) * Math.PI * 2;
+        const x = at.x + Math.sin(turn) * away;
+        const z = at.z + Math.cos(turn) * away;
+        const spot = { x, z, facing: at.facing };
+        if (this.isClear(ownerId, boat, spot)) return spot;
+      }
+    }
+    return undefined;
   }
 
   private hitches(to: Carrier): number[] {
@@ -232,6 +282,15 @@ export class Fleet {
     };
     this.boats.set(ownerId, afloat);
     return afloat;
+  }
+
+  /** Puts a boat that lay in the Swallow, or beside her, out on open water: the same boat, with whoever waits in it. */
+  putOut(ownerId: string, at: Pose, now: number): void {
+    const afloat = this.boats.get(ownerId);
+    if (!afloat) return;
+    delete afloat.hitch;
+    delete afloat.berth;
+    Object.assign(afloat, { at, saved: 0, heardAt: now, emptySince: now });
   }
 
   /** Has a boat somewhere else, which nobody's page sails: for the rough tests. */
@@ -310,7 +369,7 @@ export class Fleet {
     drawn: Drawn = STILL_WATER,
   ): { corrected: boolean } {
     const afloat = this.of(ownerId);
-    if (!afloat || this.carrier(ownerId)) return { corrected: false };
+    if (!afloat || this.carrier(ownerId) || afloat.berth !== undefined) return { corrected: false };
     const { boat, at } = afloat;
     const speed = boat.speed * SPEED_SLACK + drawn.more;
     const passed = Math.max(0, now - afloat.heardAt) / 1000;
@@ -366,6 +425,7 @@ export class Fleet {
   canReach(ownerId: string, x: number, z: number): BoatProblem | undefined {
     const afloat = this.of(ownerId);
     if (!afloat) return 'gone';
+    if (afloat.berth !== undefined) return 'away';
     const away = deckDistance(afloat.boat, afloat.at, x, z);
     return away <= BOARD_REACH + BOARD_SLACK ? undefined : 'away';
   }
