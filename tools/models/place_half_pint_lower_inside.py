@@ -7,6 +7,7 @@ in packages/content/src/insides/halfPintLowerInsides.ts.
 
 import math
 
+from bobbers import bobber
 from insides import THICK, Room, model, tiles
 from townsfolk import (FRONT, HIP, TORSO, arm, body, eyes, hair_cap, head_of, legs, sitting,
                        skull, townsperson)
@@ -91,15 +92,15 @@ def lamps(m, v):
 @thing("lake-stove")
 def stove(m, v):
     """A round stove with a pot on it, and a plate with a cover, which has stood there for some time."""
-    m.cylinder(0.42, 0.8, 9).at(0, 0.12, 0).paint("wreckTar")
-    m.box(0.36, 0.3, 0.08).at(0, 0.34, 0.4).paint("emberMid").use("lamp")
-    m.cylinder(0.48, 0.08, 9).at(0, 0.92, 0).paint("iron")
-    m.cylinder(0.1, 1.7, 7).at(-0.2, 1.0, -0.2).paint("iron")
-    m.lathe([(0.16, 1.0), (0.2, 1.14), (0.16, 1.24)], 8).at(0.16, 0, 0.1).paint("canvasBlue")
-    m.box(0.6, 0.5, 0.5).at(0.86, 0, 0.1).paint("crate")
-    m.cylinder(0.26, 0.04, 9).at(0.86, 0.5, 0.1).paint("paintWhite")
-    m.lathe([(0.2, 0.54), (0.14, 0.68), (0.03, 0.74)], 9).at(0.86, 0, 0.1).paint("fishSilver")
-    m.light(0, 0.6, 0.6)
+    m.cylinder(0.42, 0.8, 9).at(-0.36, 0.12, 0).paint("wreckTar")
+    m.box(0.36, 0.3, 0.08).at(-0.36, 0.34, 0.4).paint("emberMid").use("lamp")
+    m.cylinder(0.48, 0.08, 9).at(-0.36, 0.92, 0).paint("iron")
+    m.cylinder(0.1, 1.7, 7).at(-0.56, 1.0, -0.2).paint("iron")
+    m.lathe([(0.16, 1.0), (0.2, 1.14), (0.16, 1.24)], 8).at(-0.2, 0, 0.1).paint("canvasBlue")
+    m.box(0.6, 0.5, 0.5).at(0.5, 0, 0.1).paint("crate")
+    m.cylinder(0.26, 0.04, 9).at(0.5, 0.5, 0.1).paint("paintWhite")
+    m.lathe([(0.2, 0.54), (0.14, 0.68), (0.03, 0.74)], 9).at(0.5, 0, 0.1).paint("fishSilver")
+    m.light(-0.36, 0.6, 0.44)
     m.stands(1.7, 0.9)
 
 
@@ -323,3 +324,14 @@ def percival_head(m, v):
     m.cylinder(0.3, 0.05, 10).at(0, 0.43, 0).paint("sunGold")
     m.box(0.4, 0.04, 0.2).at(0, 0.42, 0.26).paint("wreckTar")
     m.lathe([(0.03, 0.5), (0.08, 0.55), (0.03, 0.61)], 7).at(0, 0, 0.3).paint("lantern").use("lamp")
+
+
+@bobber("sixth-light")
+def sixth_light(m, v):
+    """A light-buoy as small as an egg cup, red and white, and it burns."""
+    m.lathe([(0.08, -0.16), (0.2, -0.04), (0.2, 0.05), (0.1, 0.12)], 9).paint("paintRed")
+    m.lathe([(0.205, -0.02), (0.205, 0.03)], 9).paint("paintWhite")
+    for x, z in ((0.07, 0.07), (-0.07, 0.07), (0.07, -0.07), (-0.07, -0.07)):
+        m.box(0.03, 0.14, 0.03).at(x, 0.11, z).paint("iron")
+    m.lathe([(0.05, 0.22), (0.09, 0.27), (0.09, 0.34), (0.05, 0.38)], 8).paint("lantern").use("flame")
+    m.cylinder(0.1, 0.04, 8, top=0.03).at(0, 0.38, 0).paint("iron")
