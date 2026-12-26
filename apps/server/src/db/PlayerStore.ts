@@ -386,8 +386,8 @@ export class PlayerStore {
   }
 
   /** Takes a player for one page, which waits for any other to finish (`moving.ts`). */
-  claim(playerId: string, patience?: number): Promise<SeatKey> {
-    return claim(this.db, playerId, patience);
+  claim(playerId: string, how?: Parameters<typeof claim>[2]): Promise<SeatKey> {
+    return claim(this.db, playerId, how);
   }
 
   /** Lets go of them, as the page's last write, with where they were. */

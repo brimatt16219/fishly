@@ -55,9 +55,9 @@ interface Known {
   turns: Turns;
 }
 
-/** How often a player asked and moved, in whichever room of this server. */
-const asks = new Often(SOCIAL.friends.aDay, DAY_MS);
-const moves = new Often(1, SOCIAL.friends.moveSeconds * 1000);
+/** How often a player asked and moved, in whichever room of the game. */
+const asks = new Often(SOCIAL.friends.aDay, DAY_MS).shared('friends asked');
+const moves = new Often(1, SOCIAL.friends.moveSeconds * 1000).shared('moves');
 
 /** Friends: asking, the list, and joining one who is in another sea. */
 export class People {

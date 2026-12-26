@@ -1,3 +1,5 @@
+import { everywhere, marked } from '../social/everywhere.ts';
+
 /** The most keys counted apart. Past it, those that are new share one count: a flood of made-up keys costs little. */
 const MOST_KEYS = 20_000;
 
@@ -12,6 +14,7 @@ export class Allowance {
   private readonly now: () => number;
   private counts = new Map<string, number>();
   private from = Number.NEGATIVE_INFINITY;
+  private tell: ((key: string) => void) | undefined;
 
   constructor(most: number, withinMs: number, now: () => number = Date.now) {
     this.most = most;
@@ -19,8 +22,21 @@ export class Allowance {
     this.now = now;
   }
 
+  /** Counted by all servers of the game together, under a name that nothing else has. The keys stay here. */
+  shared(name: string): this {
+    this.tell = everywhere(name, (key) => void this.count(key));
+    return this;
+  }
+
   /** Counts one more for a key, if it has any left. Says whether it had. */
   take(key = ''): boolean {
+    const own = this.tell ? marked(key) : key;
+    if (!this.count(own)) return false;
+    this.tell?.(own);
+    return true;
+  }
+
+  private count(key: string): boolean {
     const at = this.now();
     if (at - this.from >= this.within) {
       this.counts = new Map();

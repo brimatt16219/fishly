@@ -97,7 +97,7 @@ const BEST_EVERY_MS = 60_000;
 
 /** Two searches a second, and so many asks a day, whichever room it is. */
 const searches = new Often(2, 1000);
-const asks = new Often(CONTENT.guilds.requests.aDay, 24 * 60 * 60_000);
+const asks = new Often(CONTENT.guilds.requests.aDay, 24 * 60 * 60_000).shared('guilds asked');
 
 /** A guild with a member in this room, as it was last read. */
 interface House {

@@ -239,7 +239,7 @@ import { Allowance, Budget } from '../edge/Allowance.ts';
 import { sayFault } from '../edge/faults.ts';
 import { type Change, FishingHost, type Sight, type Water } from '../fishing/FishingHost.ts';
 import { coatOdds, rarenessOf } from '../fishing/rareness.ts';
-import { Social } from '../social/Social.ts';
+import { isNewer, Social, type Turn } from '../social/Social.ts';
 import { Watch } from '../watching/Watch.ts';
 import { Acts, STIRS } from './Acts.ts';
 import { Altar, type Drawn } from './Altar.ts';
@@ -386,7 +386,7 @@ export const FAST_CLOCK = 60;
 export const RECONNECT_SECONDS = 20;
 
 /** Seats one player may book in twenty seconds: as long as one that nobody takes is held, and more. */
-const bookings = new Allowance(8, 20_000);
+const bookings = new Allowance(8, 20_000).shared('bookings');
 
 /**
  * What one page may ask of the room besides walking, sailing and reeling: so
@@ -2065,9 +2065,12 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       other.stop();
       await other.over;
     }
-    const page = this.openPage(client.sessionId, playerId);
-    // Another server may still have a page of theirs, as while a new version goes up.
-    page.key = await store.claim(playerId);
+    const turn = { at: Date.now(), by: client.sessionId };
+    const page = this.openPage(client.sessionId, playerId, turn);
+    // Another server may still have a page of theirs, when there are several or while a new version goes up.
+    page.key = await store.claim(playerId, {
+      ask: () => this.social.tell(playerId, { kind: 'taken', turn }),
+    });
     // Read only now, when nothing they did elsewhere is still to be written.
     return {
       ...(await store.load(playerId)),
@@ -2086,12 +2089,17 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   }
 
   /** Counts a joining page as the one its player has open, until `onLeave`. */
-  private openPage(id: string, playerId: string): OpenPage {
+  private openPage(id: string, playerId: string, turn: Turn): OpenPage {
     let left: OpenPage['left'] = () => {};
     const over = new Promise<void>((resolve) => {
       left = resolve;
     }).then(() => {
+      deaf();
       openPages.delete(playerId);
+    });
+    // A newer page of theirs on another server asks this one to go, also while it still joins.
+    const deaf = this.social.hear(playerId, (nudge) => {
+      if (nudge.kind === 'taken' && isNewer(nudge.turn, turn)) page.stop();
     });
     const page: OpenPage = {
       replaced: false,

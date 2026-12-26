@@ -13,7 +13,8 @@ import { type OpenDatabase, openPostgres } from './db/database.ts';
 import { ErrorLog } from './db/ErrorLog.ts';
 import { PlayerStore } from './db/PlayerStore.ts';
 import { ERRORS_PATH } from './errorRoutes.ts';
-import { type GameServer, HEALTH_PATH, startGameServer } from './gameServer.ts';
+import { type GameServer, startGameServer } from './gameServer.ts';
+import { FULLNESS_PATH, HEALTH_PATH } from './many/health.ts';
 
 /**
  * The game as it is hosted: the page's host (Vercel) passes ordinary
@@ -180,6 +181,8 @@ describe('the hosted game', () => {
     const health = await fetch(`http://${socketlessAddress()}${HEALTH_PATH}`);
     expect(health.status).toBe(200);
     expect(await health.text()).toBe('ok');
+    const full = await fetch(`http://${socketlessAddress()}${FULLNESS_PATH}`);
+    expect(await full.json()).toMatchObject({ servers: [{ server: 'only', leaving: false }] });
   });
 
   it('signs in through the page host and joins with the live connection straight to the game server', async () => {

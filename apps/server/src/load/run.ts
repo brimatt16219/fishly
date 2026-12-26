@@ -5,6 +5,7 @@ import { BossFightBot, type LoadBoss } from './bossBot.ts';
 import { Bot, type Tally } from './bot.ts';
 import { startDelayProxy } from './delayProxy.ts';
 import { HuntLoadBot } from './huntBot.ts';
+import { many } from './many.ts';
 import { WalkBot } from './walkBot.ts';
 
 /**
@@ -20,6 +21,7 @@ import { WalkBot } from './walkBot.ts';
  *   pnpm load boss          20 bots fight Ithmere in one room, from its call to its end
  *   pnpm load boss orrowen  the same against Orrowen, on the ice
  *   pnpm load hunt          20 bots at Yawnshell in one room, from its coming to its end
+ *   pnpm load many          40 bots on two servers over one database; one falls over, one is drained
  *   pnpm load slow          the reel on slow connections: a few bots at each delay
  *   pnpm load slow 1600     the same at one round trip, in milliseconds
  *
@@ -382,6 +384,7 @@ else if (mode === 'walk') {
   await walk(Number(process.argv[3] ?? 60) || 60, false);
   await walk(Number(process.argv[3] ?? 60) || 60, true);
 } else if (mode === 'parts') await clockwork(Number(process.argv[3] ?? 60) || 60);
+else if (mode === 'many') await many(Number(process.argv[3] ?? 30) || 30);
 else if (mode === 'boats') await crowd(Number(process.argv[3] ?? 60) || 60, true);
 else await crowd(Number(mode ?? 300) || 300);
 process.exit(0);
