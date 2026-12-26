@@ -1,10 +1,12 @@
 import { SEA_ANIMALS, seaAnimalOf } from '@fishly/content';
 import type { CaughtFish, Standing } from '@fishly/shared';
 
-/** A weight as the catch card words it: grams under a kilogram, kilograms above. */
+/** A weight as the catch card words it: grams under a kilogram, kilograms above, tonnes from ten. */
 export function formatWeight(grams: number): string {
   if (grams < 1000) return `${Math.round(grams)} g`;
   const kilograms = grams / 1000;
+  // Only the giants of the late areas.
+  if (kilograms >= 10_000) return `${(kilograms / 1000).toFixed(1)} tonnes`;
   return `${kilograms < 10 ? kilograms.toFixed(2) : kilograms.toFixed(1)} kg`;
 }
 
@@ -16,7 +18,8 @@ export function catchLines(fish: CaughtFish): string[] {
     return [
       `About ${formatWeight(fish.grams)}`,
       animal.goes,
-      `${SEA_ANIMALS.letGo}. ${fish.letGo} coins lay by the float   +${fish.xp} XP`,
+      `${SEA_ANIMALS.letGo}.`,
+      `It left ${fish.letGo} coins   +${fish.xp} XP`,
     ];
   }
   const lines = [

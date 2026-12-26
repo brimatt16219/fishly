@@ -151,7 +151,8 @@ export class ShoreShow {
     if (!nearest) return undefined;
     return {
       label: `Throw the net (${many(nearest.id)})`,
-      away: nearest.away,
+      // A school is gone in a moment and a boat can be called later: only what one stands at goes before it.
+      away: Math.min(0.5, nearest.away),
       use: () => {
         stopFishing();
         ask({ type: 'school' });
@@ -160,6 +161,8 @@ export class ShoreShow {
   }
 
   update(delta: number, player: THREE.Vector3): void {
+    // Here by the time a net is thrown.
+    if (this.options.hasNet()) this.options.models.fetch(PACK);
     for (const clam of CLAMS.clams) {
       const isNear = Math.hypot(player.x - clam.x, player.z - clam.z) < DRAWN_WITHIN;
       const shell = this.shells.get(clam.id) ?? (isNear ? this.build(clam) : undefined);

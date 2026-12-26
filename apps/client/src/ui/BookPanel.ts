@@ -260,12 +260,15 @@ export function entryLines(entry: BookEntry): string[] {
     `Heaviest ${formatWeight(entry.heaviestGrams)}`,
     ...carriedWords(entry.fishId),
     `Giant: ${entry.giant ? 'caught' : 'not yet'}   Tiny: ${entry.tiny ? 'caught' : 'not yet'}`,
-    ...variantLines(entry),
+    // An animal is never Shiny, and wears no coat.
+    ...(seaAnimalOf(entry.fishId) ? [] : variantLines(entry)),
     ...famousLines(entry),
     entry.nextTier === undefined
       ? `Mastery ${entry.tier} of ${mastery.length}, the highest`
       : `Mastery ${entry.tier} of ${mastery.length}. Next at ${entry.nextTier.toLocaleString('en-GB')} caught`,
   ];
+  // It bites at nothing in particular and is never sold.
+  if (seaAnimalOf(entry.fishId)) return lines;
   const prefers = entry.prefers ?? {};
   if (prefers.only) lines.push('Bites only while the Spirit Bell rings');
   if (prefers.under)

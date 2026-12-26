@@ -125,7 +125,7 @@ export class Shore {
     if (problem) this.tell(seat, { type: 'refused', problem });
   }
 
-  /** For looking at it: the clams full, the net dry, or the best pearl next. */
+  /** For looking at it: the clams full, the net dry, the best pearl next, or a school, with a net for it. */
   force(seat: Seat, what: string): void {
     const kept = this.kept.get(seat.id);
     if (!kept) return;
@@ -134,7 +134,13 @@ export class Shore {
     if (what === 'dry') kept.thrown = 0;
     if (what === 'school') {
       const { x, z } = seat.placed;
-      const { passers, now } = this.world;
+      const { passers, now, content } = this.world;
+      const { kinds } = content().nets;
+      const [net] = kinds;
+      if (net && !kinds.some(({ id }) => seat.bag.ownsMade('net', id))) {
+        seat.bag.made('net', net.id, 1);
+        this.room.bagChanged(seat);
+      }
       for (let i = 0; i < 48; i++) {
         const [turn, far] = [i * 0.8, 3 + (i % 4)];
         const at = { x: x + Math.sin(turn) * far, z: z + Math.cos(turn) * far };
