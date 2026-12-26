@@ -91,6 +91,7 @@ export const WAITS_FOR_TRADE: Readonly<Record<keyof typeof ROOM, boolean>> = {
   shrine: true,
   rods: true,
   comforts: true,
+  stuck: true,
   // Wares, thanks and gifts all come into the bag or go out of it.
   festival: true,
   daily: true,

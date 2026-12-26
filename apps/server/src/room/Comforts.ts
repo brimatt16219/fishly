@@ -128,6 +128,11 @@ export class Comforts {
     return this.goals;
   }
 
+  /** The most clean catches a player has had in a row. */
+  cleanRun(seat: Seat): number {
+    return this.kept.get(seat.id)?.best ?? 0;
+  }
+
   // ------------------------------------------------------------ coming and going
 
   arrived(seat: Seat, quests: readonly QuestRecord[] = []): void {

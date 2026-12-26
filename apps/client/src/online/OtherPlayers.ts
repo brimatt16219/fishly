@@ -186,6 +186,8 @@ export interface OthersWorld {
   makeKite?: () => KiteRig;
   /** What their rods and bobbers give off is thrown in here. */
   sparks: Sparks;
+  /** Whether the lights about other players are drawn at all. */
+  lights?: () => boolean;
   /** Their fish is up: what they call out over it, and the scene a daft bait makes of it. */
   called?(playerId: string, shown: Shown, at: THREE.Vector3): void;
   /** What the fish in their hands does, over where they stand. */
@@ -513,10 +515,11 @@ class Other {
     root.visible = !isHidden && this.world.sees(this.inside, root.position.x, root.position.z);
     if (isHidden) this.line.object.visible = false;
     this.character.update(delta, seconds, moved);
-    this.rodAura.shown = root.visible && this.character.hasRod;
+    const lit = this.world.lights?.() ?? true;
+    this.rodAura.shown = lit && root.visible && this.character.hasRod;
     this.rodAura.aura = ROD_GLOWS[this.look?.rodGlow ?? ''] ?? ROD_AURAS[this.rod];
     this.following.update(this.look?.trail ?? '', root.position, root.visible && !this.aboard);
-    this.clothesAura.shown = root.visible;
+    this.clothesAura.shown = (this.world.lights?.() ?? true) && root.visible;
     this.clothesAura.aura = this.character.aura;
     if (root.visible) {
       this.breath.update(this.character.ailment, seconds, root.position, root.rotation.y);

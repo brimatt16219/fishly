@@ -706,3 +706,44 @@
   overflow: hidden;
   clip-path: inset(50%);
 }
+/* The book of rods, a rod to a row: its shape alone until it is owned. */
+.screen .book-rod {
+  display: grid;
+  grid-template-columns: 82px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  padding: 4px 8px 4px 0;
+}
+.screen .book-rod .art {
+  min-height: 80px;
+}
+.screen .book-rod.unowned .art {
+  filter: brightness(0);
+  opacity: 0.55;
+}
+.screen .book-rod p {
+  margin: 0;
+  overflow-wrap: break-word;
+}
+.screen .book-rod.unowned .name {
+  color: #8fa3b3;
+}
+/* One of the player's own numbers. */
+.screen .number {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 12px;
+  padding: 3px 8px 3px 0;
+}
+.screen .number p {
+  margin: 0;
+}
+/* A thing that a key does, with its key beside it. */
+#keys .key-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) calc(var(--text) * 6);
+  gap: 8px;
+  align-items: center;
+  margin: 0 8px 4px 0;
+}

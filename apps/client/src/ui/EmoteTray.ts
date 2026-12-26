@@ -1,4 +1,5 @@
 import type { Earn, Emote, FishPose } from '@fishly/content';
+import { keyName } from '../input/bindings';
 import { EMOTE_PICTURES, SMILE } from './emotePictures';
 import { CREAM, DARK, GOLD, NAVY, PALETTE } from './palette';
 import { blank, disc, fill, overlay, paint, type Sprite, stamp } from './pixelArt';
@@ -204,10 +205,15 @@ export class EmoteTray {
       const camera = blank(PICTURE_SIZE, PICTURE_SIZE);
       fill(camera, 0, 0, PICTURE_SIZE, PICTURE_SIZE, NAVY);
       things.push(
-        this.thing('Photo', 'Take a picture (P)', stamp(camera, CAMERA, GOLD), () => {
-          this.close();
-          this.photo?.();
-        }),
+        this.thing(
+          'Photo',
+          `Take a picture (${keyName('KeyP')})`,
+          stamp(camera, CAMERA, GOLD),
+          () => {
+            this.close();
+            this.photo?.();
+          },
+        ),
       );
     }
     this.things.replaceChildren(...things);

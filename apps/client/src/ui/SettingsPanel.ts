@@ -3,12 +3,14 @@ import { GameWindow, type Kept } from './GameWindow';
 import {
   type ArrowKeys,
   type FirstLandingChoice,
+  type OthersSparks,
   type Reeling,
   type Settings,
   type SightingChoice,
   type StickSide,
   type TextSize,
   VOLUME_TOP,
+  VOLUMES,
   type VolumeName,
 } from './settings';
 
@@ -26,8 +28,10 @@ export interface SettingsActions {
   /** Writes a note to whoever makes the game. */
   note: () => void;
   rules: () => void;
-  /** The list of what each key does. */
+  /** The list of what each key does, where each may be changed. */
   keys: () => void;
+  /** "I am stuck": the room puts the player back at a landing. */
+  stuck: () => void;
 }
 
 interface Choice<T> {
@@ -50,6 +54,11 @@ const REEL_CHOICES: Choice<Reeling>[] = [
   { value: 'hold', label: 'Hold' },
   { value: 'toggle', label: 'Tap on, tap off' },
 ];
+const SPARK_CHOICES: Choice<OthersSparks>[] = [
+  { value: 'all', label: 'All' },
+  { value: 'few', label: 'Few' },
+  { value: 'none', label: 'None' },
+];
 const BAR_CHOICES: Choice<boolean>[] = [
   { value: true, label: 'As the rod' },
   { value: false, label: 'Plain' },
@@ -58,6 +67,7 @@ const VOLUME_LABELS: Record<VolumeName, string> = {
   master: 'Volume',
   effects: 'Effects',
   ambience: 'Island',
+  others: 'Others',
 };
 
 const FLASH_CHOICES: Choice<boolean>[] = [
@@ -125,12 +135,16 @@ const JOIN_CHOICES: Choice<Privacy['joins']>[] = [
   { value: 'nobody', label: 'No' },
 ];
 
+/** Whether there is a mouse, and so a keyboard: a phone has no keys to change. */
+const hasKeys = (): boolean => window.matchMedia?.('(any-pointer: fine)').matches ?? true;
+
 /**
  * The Settings screen: text size, quality, how the reel is worked, how much
  * flashes, shakes and moves, and the account. Settings are kept in this browser;
  * the account part is the room's.
  */
 export class SettingsPanel extends GameWindow {
+  private said = '';
   private settings: Settings;
   private quality: QualityChoice = 'auto';
   private account: HTMLElement | undefined;
@@ -150,7 +164,7 @@ export class SettingsPanel extends GameWindow {
   }
 
   protected override get kept(): Kept {
-    return { news: 0 };
+    return { news: this.said ? 2 : 0 };
   }
 
   /** The account part, shown under the settings once the player is in. */
@@ -178,7 +192,14 @@ export class SettingsPanel extends GameWindow {
     if (this.isOpen) this.render();
   }
 
+  /** What the room answered to "I am stuck", at the foot of the window. */
+  say(words: string): void {
+    this.said = words;
+    if (this.isOpen) this.render();
+  }
+
   open(): void {
+    this.said = '';
     this.render();
     this.element.hidden = false;
     this.scroller.scrollTop = 0;
@@ -225,7 +246,8 @@ export class SettingsPanel extends GameWindow {
     tell.append(
       plain('Send a note', () => this.actions.note()),
       plain('The rules', () => this.actions.rules()),
-      plain('The keys', () => this.actions.keys()),
+      ...(hasKeys() ? [plain('The keys', () => this.actions.keys())] : []),
+      plain('I am stuck', () => this.actions.stuck()),
     );
     const motion = document.createElement('h2');
     motion.textContent = 'Motion and light';
@@ -252,6 +274,9 @@ export class SettingsPanel extends GameWindow {
         change({ lessFlashing }),
       ),
       calm,
+      row("Other players' sparks", SPARK_CHOICES, this.settings.sparks, (sparks) =>
+        change({ sparks }),
+      ),
       row('View at the helm', HELM_CHOICES, this.settings.wideHelm, (wideHelm) =>
         change({ wideHelm }),
       ),
@@ -266,7 +291,7 @@ export class SettingsPanel extends GameWindow {
     }
     if (this.privacy) rows.push(...this.privacyRows(this.privacy));
     rows.push(group('Sound'));
-    for (const name of ['master', 'effects', 'ambience'] as const) {
+    for (const name of VOLUMES) {
       rows.push(
         volumeRow(VOLUME_LABELS[name], this.settings[name], (value) => change({ [name]: value })),
       );
@@ -282,7 +307,7 @@ export class SettingsPanel extends GameWindow {
       rows.push(group('Account'), this.account);
     }
     const { scrollTop } = this.scroller;
-    this.put({ title: 'Settings', body: rows, foot: [this.closing()] });
+    this.put({ title: 'Settings', body: rows, news: this.said, foot: [this.closing()] });
     this.scroller.scrollTop = scrollTop;
   }
 }

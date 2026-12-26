@@ -16,6 +16,7 @@ export interface Volumes {
   master: number;
   effects: number;
   ambience: number;
+  others: number;
 }
 
 /** What the reel is doing: still, the fish pulling line out, or the player winding in. */
@@ -98,8 +99,8 @@ export class Sound {
   }
 
   /** A sound at a spot on the island, quieter with distance and to the side it is on. */
-  playAt(effect: Effect, x: number, z: number, options: EffectOptions = {}): void {
-    const near = falloff(Math.hypot(x - this.listener.x, z - this.listener.z));
+  playAt(effect: Effect, x: number, z: number, options: EffectOptions = {}, loud = 1): void {
+    const near = loud * falloff(Math.hypot(x - this.listener.x, z - this.listener.z));
     if (near <= 0) return;
     const { x: lx, z: lz, rightX, rightZ } = this.listener;
     const side = panFor(lx, lz, x, z, rightX, rightZ);
@@ -115,6 +116,11 @@ export class Sound {
     const end = playEffect(this.kit, gain, effect, context.currentTime, options);
     // Let the nodes go once the sound is over.
     window.setTimeout(() => pan.disconnect(), (end - context.currentTime + 0.5) * 1000);
+  }
+
+  /** A sound that another player made, as loud as "Others" in Settings has them. */
+  playOthers(effect: Effect, x: number, z: number, options: EffectOptions = {}): void {
+    this.playAt(effect, x, z, options, stepGain(this.volumes.others));
   }
 
   reel(mode: ReelSound): void {

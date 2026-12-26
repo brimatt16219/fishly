@@ -267,6 +267,11 @@ export abstract class ListPanel extends GameWindow {
     this.drawn = page;
     this.rolls.scrollTop = scrolled;
     if (!focused || this.asking) return;
+    // A field that is still there is still being typed in.
+    if (active instanceof HTMLInputElement && active.isConnected) {
+      active.focus({ preventScroll: true });
+      return;
+    }
     if (wasOnCell && this.scroller.classList.contains('split')) {
       this.grids.get(page)?.focus();
       return;

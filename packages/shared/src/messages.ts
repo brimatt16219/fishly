@@ -290,6 +290,8 @@ export const ROOM = {
   crews: 'crews',
   /** Browser to room: a ComfortRequest. Room to browser: a ComfortMessage (`comforts.ts`). */
   comforts: 'comforts',
+  /** Browser to room: nothing but the ask. Room to browser: a StuckMessage (`unstuck.ts`). */
+  stuck: 'stuck',
   /** A FestivalRequest and a FestivalMessage (`festivals.ts`), and a DailyRequest and a DailyMessage (`daily.ts`). */
   festival: 'festival',
   daily: 'daily',

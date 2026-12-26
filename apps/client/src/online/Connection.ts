@@ -138,6 +138,7 @@ import {
   type StallRequest,
   type StormMessage,
   type StormRequest,
+  type StuckMessage,
   type SwallowMessage,
   type SwallowRequest,
   type SwapMessage,
@@ -409,6 +410,7 @@ export interface RoomEvents {
   comforts(message: ComfortMessage): void;
   glide(message: GlideMessage): void;
   together(message: TogetherMessage): void;
+  stuck(message: StuckMessage): void;
   festival(message: FestivalMessage): void;
   daily(message: DailyMessage): void;
   drinks(message: DrinkMessage): void;
@@ -866,6 +868,11 @@ export class Connection implements FishingLink {
     if (this.available) this.room?.send(ROOM.together, request);
   }
 
+  /** "I am stuck": the room says where to, or why not. */
+  askStuck(): void {
+    if (this.available) this.room?.send(ROOM.stuck);
+  }
+
   askComforts(request: ComfortRequest): void {
     if (this.available) this.room?.send(ROOM.comforts, request);
   }
@@ -1139,6 +1146,7 @@ export class Connection implements FishingLink {
     on(ROOM.comforts, (message: ComfortMessage) => this.events.comforts(message));
     on(ROOM.glide, (message: GlideMessage) => this.events.glide(message));
     on(ROOM.together, (message: TogetherMessage) => this.events.together(message));
+    on(ROOM.stuck, (message: StuckMessage) => this.events.stuck(message));
     on(ROOM.festival, (message: FestivalMessage) => this.events.festival(message));
     on(ROOM.daily, (message: DailyMessage) => this.events.daily(message));
     on(ROOM.scales, (message: ScalesMessage) => this.events.scales(message));

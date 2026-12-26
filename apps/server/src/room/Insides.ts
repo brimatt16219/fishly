@@ -96,6 +96,16 @@ export class Insides {
     if (way) this.put(seat, way.to, way);
   }
 
+  /** Out of doors from the room they are in, going only by doors that are open to them now. */
+  openWayOut(seat: Seat): { x: number; z: number } | undefined {
+    const room = this.roomOf(seat);
+    if (room === undefined) return undefined;
+    const { taken: records, places } = seat.quests;
+    const standing = { records, places, ...this.now(seat) };
+    const open = this.doors.filter((one) => !this.bars(one.door.id) && isOpen(one, standing));
+    return outOf(open, room);
+  }
+
   /** Where they are out of doors: before the way in to where they are. Nothing for somebody who is out. */
   outside(seat: Seat): { x: number; z: number } | undefined {
     const room = this.roomOf(seat);

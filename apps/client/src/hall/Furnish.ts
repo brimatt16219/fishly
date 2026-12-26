@@ -12,6 +12,7 @@ import {
   TURNS,
   whyNotThere,
 } from '@fishly/shared';
+import { bindings, keyName } from '../input/bindings';
 import { GameWindow, type Kept } from '../ui/GameWindow';
 import { HALL_PROBLEMS } from '../ui/hallWords';
 
@@ -175,7 +176,8 @@ export class Furnish extends GameWindow {
 
   /** What a key does here. Those of the buttons are left to them. */
   private press(event: KeyboardEvent): boolean {
-    const { code, target } = event;
+    const { target } = event;
+    const code = bindings.meant(event.code) ?? '';
     if (event.ctrlKey || event.altKey || event.metaKey) return false;
     const arrow = ARROWS[code];
     if (arrow) {
@@ -343,8 +345,8 @@ export class Furnish extends GameWindow {
       body: [turn, colours],
       news: this.news || (problem && HALL_PROBLEMS[problem]),
       hint: kind.wall
-        ? 'Drag along the walls to move it, or press by one. Keys: arrows, R and Enter.'
-        : 'Drag over the floor to move it, or press a spot. Keys: arrows, R and Enter.',
+        ? `Drag along the walls to move it, or press by one. Keys: arrows, ${keyName('KeyR')} and Enter.`
+        : `Drag over the floor to move it, or press a spot. Keys: arrows, ${keyName('KeyR')} and Enter.`,
       foot: [...foot, set],
     });
     if (focused) {
