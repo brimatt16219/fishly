@@ -380,7 +380,19 @@ export class BeastShow {
       x: pose.x + a * cos + b * sin,
       z: pose.z + b * cos - a * sin,
     });
-    const { long, wide, high } = kindOf(this.rules, beast).body;
+    const kind = kindOf(this.rules, beast);
+    // A head on the ground takes up room too: whoever it bows to stands before it, not in it.
+    const mood = this.run?.mood;
+    if (byItsHead(kind) && (mood === 'bows' || mood === 'waits')) {
+      const { x: hx, z: hz } = this.root.position;
+      const round = Math.max(kind.top.x, kind.top.z) * s + 0.35;
+      const out = Math.hypot(x - hx, z - hz);
+      if (this.root.position.y - pose.y < 3 * s && out < round) {
+        const way = out > 0.05 ? Math.atan2(x - hx, z - hz) : this.at.facing + Math.PI / 2;
+        return { x: hx + Math.sin(way) * round, z: hz + Math.cos(way) * round };
+      }
+    }
+    const { long, wide, high } = kind.body;
     if (high < 3.9) {
       const [halfX, halfZ] = [(wide / 2) * s + 0.3, (long / 2) * s + 0.3];
       if (Math.abs(u) >= halfX || Math.abs(w) >= halfZ) return undefined;
