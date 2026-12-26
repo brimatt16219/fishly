@@ -1,5 +1,5 @@
 import type { Told } from '@fishly/shared';
-import { and, desc, eq, gt, inArray, isNull, lt, or, sql } from 'drizzle-orm';
+import { and, desc, eq, gt, inArray, isNull, lt, or, type SQL, sql } from 'drizzle-orm';
 import type { Stock } from '../room/Pouch.ts';
 import type { Database, Transaction } from './database.ts';
 import { moving, Refused as NotThere, type SeatKey } from './moving.ts';
@@ -10,6 +10,7 @@ import { addStock, takeStock } from './stock.ts';
 export class Refused extends Error {
   readonly why:
     | 'day'
+    | 'given'
     | 'worth'
     | 'fish'
     | 'bobber'
@@ -47,7 +48,17 @@ export interface Deal {
   keepHours: number;
   mostBait: number;
   mostParts: number;
+  /** It is a gift from the first to the second, who gives nothing: so many of those a day. */
+  mostGifts?: number;
 }
+
+/** Gifts a player has given on this day of the calendar, out of the log of trades. */
+const givenBy = (playerId: string): SQL =>
+  sql`${trades.aId} = ${playerId} and ${trades.gaveA} @> '{"gift":true}'::jsonb
+    and ${trades.madeAt} >= date_trunc('day', now() at time zone 'utc') at time zone 'utc'`;
+
+export const giftsToday = (db: Database | Transaction, playerId: string): Promise<number> =>
+  db.$count(trades, givenBy(playerId));
 
 /**
  * Makes a trade, whole or not at all: everything in it changes hands in one
@@ -91,6 +102,10 @@ export async function makeTrade(db: Database, deal: Deal): Promise<'made' | 'aga
         );
       if (!day || day.trades > most) throw new Refused('day');
       if (mostWorth !== undefined && day.given > mostWorth) throw new Refused('worth');
+    }
+    const { mostGifts } = deal;
+    if (mostGifts !== undefined && (await giftsToday(tx, a.playerId)) > mostGifts) {
+      throw new Refused('given');
     }
     // 4. The things, one way and then the other.
     await moveFish(tx, a, b.playerId, deal.keepHours);

@@ -228,7 +228,7 @@ export {
 export { Stir } from './boss/stir.ts';
 export { type CallMoment, callKindOf, pickCall } from './calls.ts';
 export * from './caps.ts';
-export { castDistance, castLanding, castRulesWith, chargeAfter } from './cast.ts';
+export { castDistance, castLanding, castRulesWith, chargeAfter, isPerfectCast } from './cast.ts';
 export {
   type Catch,
   type CatchChance,
@@ -288,6 +288,7 @@ export {
   writeCrewRecord,
 } from './crews.ts';
 export * from './cups.ts';
+export * from './daily.ts';
 export {
   byTheWater,
   carriedOn,
@@ -305,6 +306,7 @@ export * from './daylight.ts';
 export * from './deep.ts';
 export { type DarkShapes, darkShapes } from './draws.ts';
 export * from './dreams.ts';
+export * from './drinks.ts';
 export {
   type BedView,
   type EmberMessage,
@@ -312,7 +314,10 @@ export {
   type EmberRequest,
   readEmberRequest,
 } from './ember.ts';
+export * from './festivals.ts';
 export { type Fight, startFight } from './fight.ts';
+export { isOnRime, RIME_CELLS, unseenAt, type WaySteps } from './fightCounts.ts';
+export { type FightSign, SIGNS, type SignId, signed, signOf } from './fightSigns.ts';
 export * from './findings.ts';
 export {
   createFishPath,
@@ -326,6 +331,7 @@ export {
   markOf,
   movementLeft,
   type PathHelp,
+  restOf,
   STRUCK,
 } from './fishPath.ts';
 export {
@@ -833,6 +839,7 @@ export {
   heatOf,
   NO_HELP,
   pathStep,
+  placeOf,
   type ReelHelp,
   type ReelOutcome,
   type ReelResult,
@@ -1029,7 +1036,7 @@ export {
 } from './tackle.ts';
 export * from './temple.ts';
 export { DAY_PARTS, hoursIn, timeOfDay } from './time.ts';
-export { masterTitle, titleEarned, titleWords } from './titles.ts';
+export { masterTitle, titleEarned, titleShimmers, titleWords } from './titles.ts';
 export * from './town.ts';
 export {
   mayTradeFish,

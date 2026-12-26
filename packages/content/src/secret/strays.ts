@@ -19,12 +19,12 @@ const stray = (
 
 export const STRAY_SECRETS: Readonly<Record<string, FishSecret>> = {
   'fair-weather-friend': stray(['darter'], 0.52, 0.55, { weather: ['rain'], bait: ['lugworm'] }),
-  'brolly-skate': stray(['drifter', 'circler'], 0.6, 0.8, {
+  'brolly-skate': stray(['skater', 'circler'], 0.6, 0.8, {
     weather: ['rain'],
     bait: ['shore-shrimp'],
   }),
   'who-goes-there': stray(['sulker'], 0.5, 0.6, { weather: ['fog'], bait: ['glow-grub'] }),
-  'vague-idea': stray(['drifter', 'feinter'], 0.64, 0.85, {
+  'vague-idea': stray(['doubler', 'drifter'], 0.64, 0.85, {
     weather: ['fog'],
     bait: ['glow-grub'],
   }),
@@ -34,7 +34,7 @@ export const STRAY_SECRETS: Readonly<Record<string, FishSecret>> = {
     bait: ['peeler-crab'],
   }),
   'hat-thief': stray(['darter', 'feinter'], 0.62, 0.7, { weather: ['wind'], bait: ['eel-strip'] }),
-  'weathervane-pike': stray(['circler', 'diver'], 0.68, 0.95, {
+  'weathervane-pike': stray(['rider', 'diver'], 0.68, 0.95, {
     weather: ['wind'],
     bait: ['eel-strip'],
   }),

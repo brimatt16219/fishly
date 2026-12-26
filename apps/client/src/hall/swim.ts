@@ -50,6 +50,20 @@ const HABITS: Record<Behaviour, Habit> = {
   circler: { speed: 0.55, rest: [0, 0], keeps: [0.3, 0.7] },
   leaper: { speed: 0.7, rest: [0, 0.8], keeps: [0.65, 1] },
   thrasher: { speed: 0.8, rest: [0, 0.4], keeps: [0.15, 0.75] },
+  skater: { speed: 1.1, rest: [0.1, 0.8], keeps: [0.3, 0.8] },
+  froster: { speed: 0.3, rest: [2, 5], keeps: [0.2, 0.6] },
+  burrower: { speed: 0.4, rest: [2, 7], keeps: [0, 0.12] },
+  bolter: { speed: 2.2, rest: [2, 5], keeps: [0.2, 0.9] },
+  rider: { speed: 0.9, rest: [0, 0.6], keeps: [0.5, 1] },
+  pair: { speed: 0.45, rest: [0, 1.2], keeps: [0.3, 0.8] },
+  swaller: { speed: 0.28, rest: [1, 4], keeps: [0.1, 0.6] },
+  shoulderer: { speed: 0.5, rest: [1, 3], keeps: [0.05, 0.5] },
+  doubler: { speed: 0.8, rest: [0.6, 3], keeps: [0.2, 0.8] },
+  listener: { speed: 1.2, rest: [3, 8], keeps: [0.2, 0.7] },
+  singer: { speed: 1, rest: [0.6, 1], keeps: [0.4, 0.9] },
+  bower: { speed: 0.5, rest: [1, 3], keeps: [0.2, 0.9] },
+  shier: { speed: 0.6, rest: [2, 6], keeps: [0.1, 0.5] },
+  slipper: { speed: 0.6, rest: [0, 1], keeps: [0.1, 0.9] },
 };
 /** How fast those that do not swim go, in metres a second. */
 const GAIT_SPEED: Partial<Record<Gait, number>> = {

@@ -14,7 +14,14 @@ export interface SeaMark {
   x: number;
   z: number;
   away: number;
+  /** Said before all that is only near: something great, or where the player is being led. */
+  first?: boolean;
 }
+
+/** What a small screen has room for: what matters first, then what is nearest. */
+export const SMALL_SCREEN_MARKS = 3;
+export const inOrder = (marks: readonly SeaMark[]): SeaMark[] =>
+  [...marks].sort((a, b) => Number(b.first ?? false) - Number(a.first ?? false) || a.away - b.away);
 
 /** A place needs no arrow once this much of it past its edge is in the picture, in metres. */
 const SHOWS = 6;
@@ -44,7 +51,13 @@ export function placesAhead(
   const shown = [...musts, ...others.slice(0, Math.max(0, count - musts.length))];
   return shown
     .sort((a, b) => a.away - b.away)
-    .map(({ place, away }) => ({ name: place.name, x: place.x, z: place.z, away }));
+    .map(({ place, away }) => ({
+      name: place.name,
+      x: place.x,
+      z: place.z,
+      away,
+      ...(place.id === wanted && { first: true }),
+    }));
 }
 
 /** The Dawdler is pointed to this far off by whoever has been on it; from farther only if a quest leads there. */
@@ -111,6 +124,7 @@ export class SeaMarks {
   /**
    * Shows the places given, kept inside `frame`, or none. One whose shore is
    * in view, seen `from` the player, has no arrow: it would only lie over it.
+   * No more than `most` of them, and none over the player.
    */
   update(
     places: readonly SeaMark[],
@@ -118,6 +132,7 @@ export class SeaMarks {
     camera: THREE.Camera,
     canvas: DOMRect,
     frame: Frame,
+    most = Number.POSITIVE_INFINITY,
   ): void {
     const picture = {
       left: canvas.left,
@@ -126,9 +141,16 @@ export class SeaMarks {
       bottom: canvas.bottom,
     };
     this.element.hidden = places.length === 0;
-    const placed: Frame[] = [];
+    const middle = (canvas.left + canvas.right) / 2;
+    const centre = (canvas.top + canvas.bottom) / 2;
+    // The player's own boat counts as a mark that is there already.
+    const player = roundPlayer(middle, centre);
+    const placed: Frame[] = [player];
     let used = 0;
-    for (const { name, x: seaX, z: seaZ, away } of places) {
+    for (const { name, x: seaX, z: seaZ, away } of most < places.length
+      ? inOrder(places)
+      : places) {
+      if (used >= most) break;
       const onScreen = (spotX: number, spotZ: number): { x: number; y: number } => {
         this.point.set(spotX, 0, spotZ).project(camera);
         return {
@@ -144,10 +166,14 @@ export class SeaMarks {
       used += 1;
       this.write(mark, name, metresAway(away));
       const edge = toEdge(frame, x, y);
-      const middle = (canvas.left + canvas.right) / 2;
       const box = boxAt(frame, edge.x, edge.y, mark.width, mark.height);
-      const clear = besidePlayer(box, frame, middle, (canvas.top + canvas.bottom) / 2);
+      const clear = besidePlayer(box, frame, middle, centre);
       const spot = clearOf(placed, clear, frame);
+      if (used > 1 && overlaps(spot, player)) {
+        // No room is left for it, and it matters less than those that have theirs.
+        used -= 1;
+        continue;
+      }
       placed.push(spot);
       // The arrow stands on the side nearer the screen's edge.
       mark.element.classList.toggle('from-right', edge.x > middle);
@@ -213,17 +239,24 @@ function boxAt(frame: Frame, x: number, y: number, width: number, height: number
 /** Room kept round the player, who is in the middle of the screen, for them and a small boat. */
 const PLAYER = { aside: 56, above: 60, below: 48 };
 
+const roundPlayer = (x: number, y: number): Frame => ({
+  left: x - PLAYER.aside,
+  right: x + PLAYER.aside,
+  top: y - PLAYER.above,
+  bottom: y + PLAYER.below,
+});
+const overlaps = (box: Frame, other: Frame): boolean =>
+  box.left < other.right &&
+  box.right > other.left &&
+  box.top < other.bottom &&
+  box.bottom > other.top;
+
 /**
  * The box moved to the side of the frame it leans to if it would lie over the
  * player, as one below them can on a phone. The middle of the screen is `x, y`.
  */
 export function besidePlayer(box: Frame, frame: Frame, x: number, y: number): Frame {
-  const over =
-    box.left < x + PLAYER.aside &&
-    box.right > x - PLAYER.aside &&
-    box.top < y + PLAYER.below &&
-    box.bottom > y - PLAYER.above;
-  if (!over) return box;
+  if (!overlaps(box, roundPlayer(x, y))) return box;
   const width = box.right - box.left;
   const left = box.left + width / 2 < x ? frame.left : frame.right - width;
   return { ...box, left, right: left + width };

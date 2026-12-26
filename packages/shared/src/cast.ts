@@ -39,3 +39,7 @@ export function castLanding(
   const distance = castDistance(charge, rules);
   return { x: x + Math.sin(facing) * distance, z: z + Math.cos(facing) * distance };
 }
+
+/** Whether a cast was let go at just the right moment. */
+export const isPerfectCast = (power: number, { perfect }: CastRules): boolean =>
+  power >= perfect.from && power <= perfect.to;

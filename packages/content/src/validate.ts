@@ -1,4 +1,5 @@
 import { DRAWABLE, Entry, ID, MOST_COLOR, repeated, show } from './entry.ts';
+import { FESTIVAL_PAGE } from './festivals.ts';
 import { INSIDE_ROOMS } from './insides/index.ts';
 import { MOTHS } from './moths.ts';
 import { LARGE_PLACES } from './places/large.ts';
@@ -69,8 +70,10 @@ import { checkComforts } from './validateComforts.ts';
 import { checkCrews } from './validateCrews.ts';
 import { checkDaylight } from './validateDaylight.ts';
 import { checkDeeds } from './validateDeeds.ts';
+import { checkDrinks } from './validateDrinks.ts';
 import { bloomWaters, checkEmber } from './validateEmber.ts';
 import { checkFar } from './validateFar.ts';
+import { checkDaily, checkFestivals } from './validateFestivals.ts';
 import { checkFurniture } from './validateFurniture.ts';
 import { checkGear, checkGives } from './validateGear.ts';
 import { checkGodsdeep } from './validateGodsdeep.ts';
@@ -98,6 +101,7 @@ import { checkTravels } from './validateTravels.ts';
 import { checkExams, checkTrial } from './validateTrials.ts';
 import { checkWander } from './validateWander.ts';
 import { checkWares } from './validateWares.ts';
+import { checkWays } from './validateWays.ts';
 
 /**
  * Checks the game data and returns every problem found, in plain words, each
@@ -145,6 +149,9 @@ export function validate(content: Content): string[] {
   checkFar(content, problems);
   checkPassers(content, problems);
   checkComforts(content, problems);
+  checkFestivals(content, problems);
+  checkDaily(content, problems);
+  checkDrinks(content, problems);
   checkBird(content, problems);
   checkPets(content, problems);
   for (const { id, earn } of content.pets.hats) {
@@ -543,6 +550,8 @@ function checkEarn(entry: Entry, earn: Earn, content: Content): void {
     case 'whiteout':
     // That a stall sells it is checked with Undersold (`validateMarket.ts`).
     case 'stall':
+    // And that a festival gives it, with those (`validateFestivals.ts`).
+    case 'festival':
       break;
     case 'post':
       entry.id('earn.thing', earn.thing);
@@ -891,7 +900,7 @@ function checkSecrets({ fish, areas, secrets, rods, beds }: Content, problems: s
     for (const habitat of area.habitats) {
       if (area.id === beds.area && bloomWaters(beds).includes(habitat.id)) continue;
       // In a hunt there is nothing to catch but what came by.
-      if (area.id === GREAT_AREA || area.id === TRAVEL_PAGE) continue;
+      if ([GREAT_AREA, TRAVEL_PAGE, FESTIVAL_PAGE].includes(area.id)) continue;
       const always = local.some((species) => {
         const secret = secrets[species.id];
         return (
@@ -1390,6 +1399,7 @@ function checkFight({ fight, fish, secrets }: Content, problems: string[]): void
   // Long enough to bring the bar to the mark, and never a rest from the fight.
   pair('leapSeconds', fight.leapSeconds, 0.3, 1.5);
   pair('shake.reach', fight.shake.reach, 0.01, 0.2);
+  checkWays({ fight, fish, secrets }, problems);
   entry.range('shake.perSecond', fight.shake.perSecond, 1, 10);
 
   for (const species of fish) {
@@ -1407,6 +1417,10 @@ function checkFight({ fight, fish, secrets }: Content, problems: string[]): void
 
 function checkCast({ cast }: Content, problems: string[]): void {
   const entry = new Entry('Cast rules', problems);
+  const { perfect } = cast;
+  entry.range('perfect.from', perfect.from, 0.5, 0.95);
+  entry.range('perfect.to', perfect.to, perfect.from + 0.06, 0.99);
+  entry.range('perfect.wait', perfect.wait, 0.8, 1);
   const { least, most } = cast.distance;
   const distances =
     entry.range('distance.least', least, 0.5, 30) && entry.range('distance.most', most, 0.5, 30);
@@ -1565,7 +1579,13 @@ function cornersFinite(corners: readonly Corner[]): boolean {
  */
 function checkMaps({ maps, areas, traps, bird }: Content, problems: string[]): void {
   // Pages of the book that are no place: for what comes up in traps, or with the bird, and for the great fish.
-  const NO_PLACE: readonly string[] = [traps.only.area, bird.only.area, GREAT_AREA, TRAVEL_PAGE];
+  const NO_PLACE: readonly string[] = [
+    traps.only.area,
+    bird.only.area,
+    GREAT_AREA,
+    TRAVEL_PAGE,
+    FESTIVAL_PAGE,
+  ];
   // An area is fished once it has waters, and from then on it needs a map.
   for (const area of areas) {
     const mapped = maps.some(

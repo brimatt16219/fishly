@@ -17,7 +17,7 @@ import {
   WAVES,
 } from './bossTypes.ts';
 import { GREAT_PAGE } from './hunts.ts';
-import type { Content } from './types.ts';
+import { type Content, PLAIN_BEHAVIOURS } from './types.ts';
 
 /** Seconds to see a mark, choose a way and press, on a slow connection too. */
 const TO_REACT = 0.8;
@@ -227,7 +227,11 @@ export function checkBosses(content: Content, problems: string[]): void {
       if (!(face.tempo > 0 && face.tempo <= 0.8)) {
         fail(`${name} has a tempo of ${face.tempo}: over 0.8 every line snaps.`);
       }
-      if (face.behaviours.some((behaviour) => !fight.moves[behaviour] || behaviour === 'leaper')) {
+      if (
+        face.behaviours.some(
+          (behaviour) => !PLAIN_BEHAVIOURS.includes(behaviour) || behaviour === 'leaper',
+        )
+      ) {
         fail(`${name} moves in a way that is not built for a boss.`);
       }
       if (face.waves.length === 0 || face.attacks.length === 0) fail(`${name} never attacks.`);

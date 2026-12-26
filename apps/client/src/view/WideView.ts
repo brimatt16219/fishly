@@ -122,6 +122,15 @@ export class WideView {
     return true;
   }
 
+  /** Remembers what the player has chosen, ashore and at the helm, and gives what puts it back. */
+  keep(): () => void {
+    const { steps, helmSteps } = this;
+    return () => {
+      this.steps = steps;
+      this.helmSteps = helmSteps;
+    };
+  }
+
   /** The window or the level has changed. */
   refit(): void {
     this.apply(this.goal);

@@ -1,0 +1,79 @@
+/* Sounds in words, the side of the walking stick, and what only a screen reader is told. */
+#sounds {
+  position: fixed;
+  z-index: 18;
+  right: calc(12px + env(safe-area-inset-right));
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  max-width: min(320px, calc(50vw - 24px));
+  font:
+    var(--text) / 1.2 Fishly,
+    monospace;
+  color: #f4ead0;
+  pointer-events: none;
+}
+#sounds[hidden] {
+  display: none;
+}
+#sounds p {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 3px 8px;
+  background-color: #1d2a3a;
+}
+#sounds canvas {
+  flex: none;
+  image-rendering: pixelated;
+}
+/* On a phone they stand right above the reel, two at the most, and never over it or the thumbs. */
+body.touch #sounds {
+  right: 8px;
+  bottom: calc(282px + env(safe-area-inset-bottom));
+  left: 8px;
+  align-items: center;
+  max-width: none;
+}
+body.touch #sounds p:nth-last-child(n + 3) {
+  display: none;
+}
+
+.only-heard {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* The walking stick under the right thumb, and everything else under the left. */
+body.stick-right #touch .zone {
+  right: 0;
+  left: auto;
+}
+body.stick-right #touch .stick {
+  right: calc(20px + env(safe-area-inset-right));
+  left: auto;
+}
+body.stick-right #touch .right {
+  right: auto;
+  left: calc(16px + env(safe-area-inset-left));
+  align-items: flex-start;
+}
+body.stick-right #touch :is(.turns, .hands) {
+  flex-direction: row-reverse;
+}
+body.stick-right #touch .beat {
+  right: calc(28px + env(safe-area-inset-right));
+  left: auto;
+}
+body.stick-right.touch #emotes {
+  right: auto;
+  left: 12px;
+}

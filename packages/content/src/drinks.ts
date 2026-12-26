@@ -1,0 +1,82 @@
+import { INNS } from './inns.ts';
+
+/**
+ * Potions that help for a time and drinks that are only daft (task 5.79).
+ * They are drunk where they are poured. They cost coins, or parts to brew
+ * them from, and never money. Two of one kind do not add up: the second only
+ * begins the time anew.
+ */
+export interface Drink {
+  id: string;
+  name: string;
+  /** What it does, as whoever pours it says. */
+  words: string;
+  /** Coins at level 0, and so many more for each level, so that it is never next to nothing. */
+  price: { base: number; level: number };
+  /** Parts it can be brewed from in place of coins, by id. */
+  brew?: Readonly<Record<string, number>>;
+  seconds: number;
+  gives:
+    | {
+        /** Counts with all other luck of the moment, under its cap of twice. */
+        luck?: number;
+        /** So many times as long until a bite. */
+        wait?: number;
+        /** How much likelier Giants are. */
+        giants?: number;
+      }
+    /** Nothing but a sight: they dance, or stand as a statue, until they walk. */
+    | { daft: 'dance' | 'stone' };
+}
+
+export const DRINKS: readonly Drink[] = [
+  {
+    id: 'clover-fizz',
+    name: 'Clover Fizz',
+    words: 'A quarter more luck for ten minutes, though never past twice in all.',
+    price: { base: 60, level: 5 },
+    brew: { 'sea-oak': 1, 'harbour-amber': 1 },
+    seconds: 600,
+    gives: { luck: 1.25 },
+  },
+  {
+    id: 'ginger-hurry',
+    name: 'Ginger Hurry',
+    words: 'Bites come sooner for ten minutes. They can smell it on you.',
+    price: { base: 40, level: 4 },
+    brew: { 'tarred-twine': 1, 'coral-twig': 1 },
+    seconds: 600,
+    gives: { wait: 0.85 },
+  },
+  {
+    id: 'tall-order',
+    name: 'Tall Order',
+    words: 'Giants come half as often again for ten minutes.',
+    price: { base: 60, level: 5 },
+    brew: { 'brass-scale': 1, 'singing-reed': 1 },
+    seconds: 600,
+    gives: { giants: 1.5 },
+  },
+  {
+    id: 'jig-juice',
+    name: 'Jig Juice',
+    words: 'Good for nothing. Your feet will not agree.',
+    price: { base: 15, level: 0 },
+    seconds: 20,
+    gives: { daft: 'dance' },
+  },
+  {
+    id: 'statue-squash',
+    name: 'Statue Squash',
+    words: 'It sets rather quickly. Walk it off when you are bored.',
+    price: { base: 15, level: 0 },
+    seconds: 30,
+    gives: { daft: 'stone' },
+  },
+];
+
+/** Who pours them: Nell on the first beach, and the keeper of every inn. */
+export const POURERS: readonly string[] = ['nell', ...INNS.map(({ person }) => person)];
+
+export const drinkPrice = ({ price }: Drink, level: number): number =>
+  price.base + price.level * level;

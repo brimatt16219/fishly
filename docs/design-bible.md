@@ -275,12 +275,37 @@ A full bag takes about 16 minutes to fill at first and about 53 with the largest
 | Leaper    | Leaves the water for about half a second and lands at a mark |
 | Thrasher  | Rapid small shakes that make the edges of the bar unreliable |
 
-All eight are built (the last four in task 2.11). **Decided (2026-12-22):**
+All eight of these are built (the last four in task 2.11). **Decided (2026-12-22):**
 
 - **Who has the new four:** fish of Rare and up in every place, each given the way that suits it. Common and Uncommon fish keep the first four, so the early game plays as it did.
 - **A leap neither wins nor loses.** Progress stands still while the fish is in the air. Arrowheads on the track show where it will land, and the test is to have the bar there in time.
 
+**A perfect cast** (task 5.79, built 2026-12-25): let go between the two gold ticks, 86% to 96% of the meter, and the bite comes a tenth sooner, with a sparkle and a sound. Missing it, or holding on to the end, costs nothing. The room judges it. Not for kites, lines let down or great fish.
+
+**Potions and daft drinks** (task 5.79, built 2026-12-25): Nell on the first beach and the keeper of every inn pour them. Clover Fizz gives a quarter more luck, under the cap of twice in all; Ginger Hurry shortens waits by 15%; Tall Order makes Giants half as likely again; each for ten minutes by the clock, awake or away. They cost 40 to 60 coins and 4 to 5 more a level, or two common parts, and never money. Two of a kind do not add up. Jig Juice sets one dancing and Statue Squash turns one to stone until they walk, 15 coins each. **The hardest titles shimmer** (the whole book, an unhurt boss, the last rank of a crew, level 200 and up, 200,000 points for a guild, mastery of a Mythic or rarer), and hold still for whoever asked for less flashing. **Each place has a phrase of music** (task 5.34), six quiet notes made from its mood and name, heard on arriving and not again within five minutes of being there.
+
 Proposed details: about two in three of a Feinter's moves begin with a false start; a Circler makes six swings, each quicker, then gathers itself; the bobber is pulled out of the water when a fish leaps. The bite shows each in its own way, as it does the first four.
+
+**Fourteen more for late waters** (tasks 5.33 and 5.95, built 2026-12-25; proposed numbers in `packages/content/src/secret/fight.ts`). Fish of Rare and up beyond the first areas have them, about 55 in all; none of Lanternquay was changed. Each says on the bar what is coming before it bites, and a line of words under the bar says it too, with whatever slows the bar just then. **What they do to the climb** (2026-12-25): no Common or Uncommon fish has one, so the first rod still lands Commons clean half the time (50.3% for a steady player), a player who never touches the reel lands at most 6 in 100 of them with the best rod, every enchant pool stays in its band, and by `pnpm economy` before and after, the collector is at level 300 after 295 hours instead of 297 and the fisher after 359 as before.
+
+| Behaviour  | What it does                                                | What tells it                            |
+| ---------- | ----------------------------------------------------------- | ---------------------------------------- |
+| Skater     | Slides on past where it aims                                | A gold mark where the slide ends         |
+| Froster    | Leaves frost where it lingers; the bar is slow on it        | White stretches of the track             |
+| Burrower   | Digs in and is out of sight for a moment                    | Crumbs under it, then a bump about there |
+| Bolter     | Is elsewhere at once                                        | Arrowheads that blink there first        |
+| Rider      | Brings gusts that carry the bar                             | Streaks one way, thin before thick       |
+| Pair       | Two markers, both to be held                                | Two small fish on one line               |
+| Swaller    | Swells and shrinks; small, it is held only by the middle    | Its size, and two ticks on the bar       |
+| Shoulderer | Shoves a bar that has it only at the end                    | Shoulders, and ticks where it is safe    |
+| Doubler    | Has a double                                                | Only the real one makes ripples          |
+| Listener   | Moves on when the bar is worked; lies still for quiet hands | Its ears, up while it listens            |
+| Singer     | Goes from note to note of a tune that comes round again     | A note at the next place, and the sound  |
+| Bower      | Bows now and then, and the line fills twice as fast         | Gold under it before and in the bow      |
+| Shier      | Starts away from a bar that comes at it fast                | A mark beside it as it starts            |
+| Slipper    | Slips toward the end of the bar it is nearer to             | Drops about it                           |
+
+**A move of its own for each of the 15 Mythics,** first after four seconds and then every eight to eleven, with nearly a second's warning. Good for whoever is on it: Harbourlight's lamplight, Godsash's sunbeam, Fairweather's fair spell, Isleback's swell, The Little Sleeper's doze. Something to do for a gift: Bourdon's three tolls, Threadbare's loose thread, The Answer's question, Longvigil's candle, First of All's light to be kept with from end to end. To be got through: a cloud, wing dust, a new moon, a downpour, and Quittance's ledger, in which gain and loss both count double. A player at Control and Calm 15 lands every one, mostly sooner than without its move (Harbourlight in 24 seconds, not 34).
 
 A fish with several behaviours keeps to one for 2.5 to 5 seconds, then changes. A wandering fish turns back toward the middle of the track, because a bar left alone rests against an end and a fish that lingered there would be landed by a player who is not playing.
 
@@ -913,7 +938,7 @@ The Ember Isles' base XP is 32, as the Caldera's. In the cracks of Slagwater Cut
 | Pane Flounder      | Uncommon  | 0.4 to 2.4   | 17           | The Glass Roots, The Strike Bowl    | Dawn, day               | Drifter, diver           |
 | Bottleneck Squid   | Rare      | 0.8 to 4     | 36           | The Glass Roots                     | Dusk, night             | Darter, feinter          |
 | Stormglass Puffer  | Epic      | 2 to 9       | 48           | The Strike Bowl                     | Fog, rain, storm, wind  | Sulker, circler          |
-| Forkstroke         | Legendary | 6 to 30      | 52           | The Strike Bowl                     | Storm, rain             | Thrasher, darter, leaper |
+| Forkstroke         | Legendary | 6 to 30      | 52           | The Strike Bowl                     | Storm, rain             | Bolter, thrasher, leaper |
 | Ashpan Loach       | Common    | 0.1 to 0.6   | 26           | The Bed Pool                        |                         | Sulker                   |
 | Pollen Dory        | Uncommon  | 0.3 to 1.8   | 22           | At a Sootpoppy                      |                         | Drifter, darter          |
 | Cinder Petticoat   | Rare      | 0.6 to 3     | 48           | At a Wickbell                       |                         | Circler, drifter         |
@@ -2494,6 +2519,15 @@ Together about a million: a toll, and rods stay the goal, at 1.6 to 14 million e
 
 **Decided:** yearly events that return every year. **Proposed:** four festivals a year, each about two weeks, with their own fish and cosmetics. Anything missed can be earned the next year. The first festival comes after launch.
 
+**Built (task 5.53), Proposed in all its particulars: Shut Till June,** 12 to 27 June, two weekends and the days about them. The south beach of Lanternquay was shut till June; it is June, and nobody knows what one does on a beach. Its rules, which hold for every festival after it:
+
+- **Dates alone begin and end it,** the same everywhere in the world (UTC), worked out alike by room and page. A week before, whoever comes is told that somebody is dusting the beach.
+- **No money of its own and no random box.** Its stall sells a bobber (1,200 coins), a decoration (2,400) and a hat (3,000) for ordinary coins.
+- **One thing built together:** each fish landed at home brings up a load of sand, at most six in one's hands. The Long Castle takes 10 loads for one player and 6 more for each other, at most 60, stands four minutes and is begun again. Whoever helped with one has 12 shrimp, once a day; the second, fourth and sixth day of help, counted over all years, bring a small castle for a tank, a bobber and a rubber ring to wear. Six of sixteen days are enough, so nobody has to come daily.
+- **Five fish** that bite only then, in the waters of the town. They have a page of their own that no other page, rod or level asks for, and they add no luck.
+- **What is had is kept.** The game says nothing of a next year, as nobody is promised one (section 2); its dates do return each year.
+- **The dress covers nothing** that a new player needs. A test walks to everybody and everything with it laid out.
+
 **Decided:** there will be events that follow the real year, Christmas among them, and they are where the island is dressed up. The game's own season turns every 9 hours 40 minutes and would often disagree with one, so each such event may need to hold the season while it lasts; that is to be chosen when the first is built.
 
 ### Offerings
@@ -2864,7 +2898,7 @@ The minutes of coins are against the target for the area; Lashings is measured b
 - **The prize for the whole book (built, task 5.122; proposed):** whoever has every fish of every page, but for the great fish and the wayfarers, may take The Last Page (a gold frame with room for one more fish) for nothing, wear the gold laurel and be called Who Read It All. No rod, no luck and no coins. A new page asks for more before it can be earned; what was taken stays.
 - **Visiting:** any player on the server can walk in. Visitors can leave a sticker in a guest book. The hall shows the owner's title, rarest catch and book completion.
 - A fish in a tank cannot be traded or sold until it is taken out.
-- **Photo mode** works here and in the world: pause, frame, and save a picture.
+- **Photo mode** works here and in the world: pause, frame, and save a picture (section on photo mode under Interface; built with task 5.36).
 
 Why this fits: every fish has a reason to be kept, variants have somewhere to be seen, coins have somewhere to go, and the player's hundreds of hours become a place others can walk through.
 
@@ -2935,6 +2969,8 @@ Why this fits: every fish has a reason to be kept, variants have somewhere to be
 ### Social actions
 
 **Decided:** emotes and sitting, showing off a catch, and titles with name badges. **Changed 2026-12-23:** one fish or bait a day may be given to a friend of at least a week; no coins, no relics, on record as trades are (task 5.81). Before that there was no gifting at all.
+
+**Built (task 5.81), Proposed in its numbers.** _Seven gifts,_ one for each day a player comes: 10 lugworm; 20 coins and 4 a level; 12 shrimp; twine and glass; 30 and 6; 12 glow grubs; 60 and 12 with a star iron; then from the first again. A level counts to 150. A day away is not counted and nothing is lost by it. All seven bring 3,410 coins at level 150 and above, a few minutes of fishing there; `pnpm economy` leaves them out. _For a friend:_ one fish or up to 10 pieces of one bait a day, to a friend of a week who is in the same sea, wherever in it they stand. It passes every rule of trades but the one that something goes each way (level, age of the account, blocks, what a new trader may give away in a day), counts among the trades of the day, and lies in the same log. _For two:_ three benches, on the cliff, in Mothwick Wood and in Windfall Orchard, give each of two who stand there five shrimp once a day.
 
 - **Built (task 3.13):** nine emotes: wave, cheer, clap, bow, point, laugh, shrug, dance and sit. A player sits on a bench, on a dock's edge with their legs over the water, or on the ground or a deck, and can fish from there; walking ends it.
 - A player can hold up any fish in their bag for 8 seconds, once in 10, so others nearby see its size and variant.
@@ -3199,6 +3235,24 @@ Full detail is in `docs/rendering.md`.
 
 **Proposed (task 5.85), and built:** one switch, "Flashing and shaking", at the head of a group of its own in Settings, says what it calms: no flash, no shaking and no lightning, slow auras, and a bite mark that stays lit. Whoever has told their browser that they want less motion has it on from the start, until they choose otherwise.
 
+**Proposed (task 5.35): the game gone through as six people,** and what came of it. Tried in a browser, not yet with a real screen reader or a real phone.
+
+- _Cannot tell red from green._ Nothing had to change. Looked at through Chrome's filter for it: the reel bar is known by its bright ends and by the dark fish on it, a bite by the shape of its mark, tiers and marks on the chart by their shapes.
+- _Cannot hear._ Some of what the sea tells was told by sound alone: the stones and bowls of riddles, a hunt that snores, which side a thing comes from. **Built:** "Sounds in words", off at first: two or three short lines at the edge of the picture, with an arrow to the side a sound is on, also with the volume at nothing. The riddles that are heard have words too, but none has been played through by them.
+- _Keyboard only._ Windows left the keys on the page behind them, so that Escape did nothing in Settings; the camera could not be turned; Enter on a button also opened the chat. **Built:** a window takes the keys as it opens, Tab goes round inside it, arrows go from tab to tab and roll its page, and a page drawn again keeps the keys where they were. The arrow keys turn the view and bring it nearer, or walk, as Settings says. Settings has "The keys", a list of them all.
+- _A screen reader in the windows._ Buttons had their names. **Built:** windows say that they are dialogs, and notes, banners and the card of a catch are read out quietly as they come. Walking the world by ear is not promised.
+- _One hand._ Fishing takes one thumb, or the mouse alone. **Built:** the walking stick can stand on the right and the buttons on the left. Walking and steering while casting still take two thumbs.
+- _The largest text on a phone of 390 by 844._ Every window holds. The player's board takes more than half the height at the left; it stays, as the owner chose what is on it.
+
+**Left out, for the owner:** a slower fish or a wider bar for whoever cannot press fast enough. It would decide what is caught, so it would be a rule of the game and not a setting.
+
+### Photo mode
+
+**Proposed (task 5.36), and built:** `P`, or Photo beside the emotes. The interface and every name are gone; the frame is dragged, turned by 45 degrees or freely, and brought nearer within the usual limits, and never so far that the player leaves it, so it shows nobody what they could not see. Poses are the emotes one owns, and a button turns the player to the camera.
+
+- **"Hold still" stops the picture and not the sea.** To the room it is as if the page were in the background for a while. It is no way out of anything: a bite, a great fish or boss, cold, a storm, or being carried off shuts it at once, it cannot be opened in the middle of any of them, and after two minutes the picture moves again.
+- **The picture** is saved by the player's own browser, larger by a whole number, with a small "Fishly" in the corner that can be turned off, or goes to the phone's own share sheet. Nothing is uploaded, kept or counted. Names are never in it; other players' figures are.
+
 ### Controls
 
 |                                            | Desktop                                                                   | Phone (portrait)                                                                                                  |
@@ -3207,7 +3261,7 @@ Full detail is in `docs/rendering.md`.
 | Cast and reel                              | Mouse button or Space                                                     | One large button, lower right. With a fish on the line, a thumb anywhere on the screen works the reel             |
 | Hook                                       | The same, pressed once at the bite                                        | The same                                                                                                          |
 | Turn the view                              | Hold the right mouse button and drag                                      | One finger dragged over the picture, while no fish is on the line                                                 |
-| Zoom                                       | Mouse wheel                                                               | Two fingers, apart or together                                                                                    |
+| Zoom                                       | Mouse wheel, or the up and down arrows (left and right turn the view)     | Two fingers, apart or together                                                                                    |
 | Set it straight, at the nearest 45 degrees | Q, a press of the wheel, or the button that shows while it stands crooked | A small round button above the cast button                                                                        |
 | Use: talk, buy, open, board                | E, which also turns the page of a talk. Enter opens chat                  | The button that shows                                                                                             |
 | Reel bar                                   | Lower centre                                                              | Across the bottom, above the thumbs                                                                               |

@@ -236,6 +236,12 @@ export interface HuntMet {
   scores?: number;
 }
 
+/** Something to wear, which is kept among the things a player owns. */
+export interface Clothing {
+  kind: 'look';
+  id: string;
+}
+
 /** What a quest or a delivery pays. */
 export interface Pay {
   coins: number;
@@ -1563,13 +1569,16 @@ export class PlayerStore {
       things = [],
       counted = false,
       price = 0,
+      stock = {},
     }: {
       given?: readonly string[];
       pay?: Pay;
-      things?: readonly Thing[];
+      things?: readonly (Thing | Clothing)[];
       counted?: boolean;
       /** Coins that go for it. */
       price?: number;
+      /** Parts that go for it. */
+      stock?: Stock;
     } = {},
   ): Promise<void> {
     await this.change(who, async (tx, playerId) => {
@@ -1589,6 +1598,7 @@ export class PlayerStore {
       if (kept.length === 0) throw new Error(`Player ${playerId} has finished ${questId} already`);
       await handOver(tx, playerId, given);
       if (price > 0) await coinsChange(tx, playerId, -price, `quest ${questId}`);
+      await takeStock(tx, playerId, stock, questId);
       if (pay) await payOut(tx, playerId, pay, `quest ${questId}`);
       await giveThings(tx, playerId, things);
     });
@@ -1933,7 +1943,7 @@ export async function handOver(
 async function giveThings(
   tx: Transaction,
   playerId: string,
-  things: readonly Thing[],
+  things: readonly (Thing | Clothing)[],
 ): Promise<void> {
   if (things.length === 0) return;
   await tx

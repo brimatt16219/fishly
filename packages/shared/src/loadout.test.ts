@@ -201,7 +201,7 @@ describe('earning a charm or a bobber', () => {
     expect(at({ by: 'mastery', tier: 3, species: 2 })).toEqual({ have: 1, need: 2 });
     // The whole book is every page but those that nobody can set out to finish.
     const pages = [...new Set(CONTENT.fish.map(({ area }) => area))].filter(
-      (area) => area !== 'great-fish' && area !== 'wayfarers',
+      (area) => !['great-fish', 'wayfarers', 'high-days'].includes(area),
     );
     const need = pages.reduce((sum, area) => sum + at({ by: 'page', area }).need, 0);
     expect(at({ by: 'book' }).need).toBe(need);
@@ -222,8 +222,10 @@ describe('earning a charm or a bobber', () => {
     // The records may not have the very last fish yet.
     expect(finishesBook('lanternquay', fish, but('pier-darter'))).toBe(true);
     expect(finishesBook('coral-steps', fish, but('pier-darter'))).toBe(false);
-    // Great fish and travellers neither finish the book nor hold it up.
-    const always = fish.filter(({ area }) => area === 'great-fish' || area === 'wayfarers');
+    // Great fish, travellers and the fish of festivals neither finish the book nor hold it up.
+    const always = fish.filter(({ area }) =>
+      ['great-fish', 'wayfarers', 'high-days'].includes(area),
+    );
     expect(finishesBook('lanternquay', fish, but(...always.map(({ id }) => id)))).toBe(true);
     expect(finishesBook('great-fish', fish, but())).toBe(false);
   });

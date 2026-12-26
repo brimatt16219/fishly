@@ -5,7 +5,10 @@ import {
   BOBBERS,
   CHARMS,
   CREW_RULES,
+  DAILY,
   DREAMS,
+  DRINKS,
+  FESTIVALS,
   FISH,
   HAGGLE,
   LATE,
@@ -27,10 +30,12 @@ import {
   WEIGHHOUSE,
 } from '@fishly/content';
 import { type Mood, type PetView, WalkMap } from '@fishly/shared';
+import { keyWords } from '../access/keyWords';
 import { BedPanel } from '../cinderbloom/BedPanel';
 import { NowPanel, thisWeek } from '../comforts/NowPanel';
 import { NotePanel } from '../desk/NotePanel';
 import { WordPanel } from '../desk/WordPanel';
+import { TodayPanel } from '../festival/TodayPanel';
 import { SMALL } from '../fish/FishPortraits';
 import { KilnPanel } from '../glasswrack/KilnPanel';
 import { Furnish } from '../hall/Furnish';
@@ -40,6 +45,7 @@ import { MoonPanel, TollPanel } from '../late/panels';
 import { newLate } from '../late/state';
 import { PasswordPanel } from '../market/PasswordPanel';
 import { StallPanel } from '../market/StallPanel';
+import { PicturePanel, type Taken } from '../photo/PicturePanel';
 import { QuestLog } from '../quests/QuestLog';
 import { SwapPanel } from '../raft/SwapPanel';
 import { AlmanacPanel } from '../tackle/AlmanacPanel';
@@ -374,6 +380,7 @@ export function makeWindows(player: MadeUp): Opening[] {
   const people: PeoplePanel = add(
     new PeoplePanel({
       request: nothing,
+      gift: nothing,
       here: () => [...crowd],
       acts: () => [
         { label: 'Ask to be friends', press: nothing },
@@ -474,9 +481,15 @@ export function makeWindows(player: MadeUp): Opening[] {
   const now = add(
     new NowPanel({
       ask: nothing,
+      openToday: nothing,
       picture: fishPicture,
       facts: () => ({
         ...{ time: 'dusk', weather: 'storm', season: 'autumn', level, at: { x: 0, z: 0 } },
+        drinks: DRINKS.slice(0, isFull ? 3 : 0).map(({ name, words }) => ({
+          name,
+          words,
+          left: 540,
+        })),
         coins: bag.coins,
         rods: bag.rods,
         bait: bag.baits[0],
@@ -495,6 +508,9 @@ export function makeWindows(player: MadeUp): Opening[] {
           helped: isFull,
           ...(isFull && { good: 60_000 }),
         },
+        today: isFull
+          ? { waits: true, name: 'Shut Till June', words: 'Day 12 of 16, on the south beach' }
+          : { waits: false, name: 'The next festival', words: 'Shut Till June, in 169 days' },
       }),
     }),
   );
@@ -597,6 +613,47 @@ export function makeWindows(player: MadeUp): Opening[] {
       ask: nothing,
       isTouch: () => false,
     }),
+  );
+  const [festival] = FESTIVALS;
+  const stallPicture = ({ kind, id }: { kind: string; id: string }, isBig: boolean) =>
+    kind === 'bait' ? stuffPicture(id) : canvasOf(isBig ? 40 : 28, isBig ? 40 : 28, isBig ? 4 : 2);
+  const today = add(
+    new TodayPanel({
+      rules: DAILY,
+      askDaily: nothing,
+      askFestival: nothing,
+      askPeople: nothing,
+      stuff: (id) => stuffPicture(id),
+      fish: () => canvasOf(28, 28, 2),
+      ware: stallPicture,
+      facts: () => ({
+        gifts: {
+          type: 'gifts',
+          count: isFull ? 1_238 : 0,
+          today: !isFull,
+          given: false,
+          treated: isFull,
+        },
+        untilTomorrow: 40_000,
+        level,
+        now:
+          isFull && festival
+            ? { festival, year: 2027, day: 12, days: 16, secondsLeft: 400_000 }
+            : undefined,
+        next: festival && { festival, days: isFull ? 350 : 5 },
+        together: { loads: 48, needs: 60, mine: 6, helped: true, days: 5, today: true },
+        stands: 0,
+        isAtStall: isFull,
+        looks: isFull ? ['hanky'] : [],
+        caught: isFull ? ['sunburnt-sole'] : [],
+      }),
+    }),
+  );
+  today.setBag(bag);
+  today.setFriends(
+    [...Array(isFull ? 9 : 0).keys()].map((i) => ({
+      ...{ id: `friend-${i}`, name: LONG_NAME, where: 'here' as const, joins: false },
+    })),
   );
   const stall = add(
     new StallPanel({
@@ -754,6 +811,7 @@ export function makeWindows(player: MadeUp): Opening[] {
       coins: () => bag.coins,
     }),
   );
+  const picture = add(new PicturePanel(nothing));
   const settings = add(
     new SettingsPanel(DEFAULT_SETTINGS, {
       changed: nothing,
@@ -762,6 +820,7 @@ export function makeWindows(player: MadeUp): Opening[] {
       privacy: nothing,
       note: nothing,
       rules: nothing,
+      keys: nothing,
     }),
   );
   settings.setDoors(true);
@@ -784,6 +843,9 @@ export function makeWindows(player: MadeUp): Opening[] {
       presses: ['Borrow'],
     },
     { name: 'now', open: () => now.open() },
+    { name: 'today', open: () => today.open() },
+    { name: 'today-friend', open: () => today.open('friend', isFull ? 'friend-0' : undefined) },
+    { name: 'today-festival', open: () => today.open('festival') },
     { name: 'board-day', open: board({ type: 'day' }) },
     { name: 'almanac', open: () => almanac.open() },
     { name: 'merchant', open: () => bagPanel.open('merchant') },
@@ -912,6 +974,8 @@ export function makeWindows(player: MadeUp): Opening[] {
         ),
     },
     { name: 'settings', open: () => settings.open() },
+    { name: 'picture', open: () => picture.open(samplePicture()), presses: ['Mark'] },
+    { name: 'keys', open: () => notice.open('The keys', keyWords('view')) },
     {
       name: 'talk-long',
       open: () => notice.open(wordy?.name ?? '', wordy?.lines ?? [], wordy?.role),
@@ -946,4 +1010,19 @@ export function makeWindows(player: MadeUp): Opening[] {
         ),
     },
   ];
+}
+
+/** A picture as large as this screen's, in plain bands: sky, sea and sand. */
+function samplePicture(): Taken {
+  const scale = Math.max(1, Math.round(2 * window.devicePixelRatio));
+  const picture = document.createElement('canvas');
+  picture.width = Math.floor(window.innerWidth / 2) * scale;
+  picture.height = Math.floor(window.innerHeight / 2) * scale;
+  const context = picture.getContext('2d');
+  for (const [i, colour] of ['#8fc7d8', '#2f6f8f', '#d9c08a'].entries()) {
+    if (!context) break;
+    context.fillStyle = colour;
+    context.fillRect(0, (picture.height / 3) * i, picture.width, picture.height);
+  }
+  return { picture, scale, at: new Date(2026, 0, 5, 9, 7, 3) };
 }

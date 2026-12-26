@@ -38,7 +38,8 @@ const MOMENTS: Moment[] = DAY_PARTS.flatMap(({ id: time }) => {
 const WATERS = CONTENT.areas
   .filter(
     ({ id }) =>
-      !['great-fish', 'wayfarers'].includes(id) && CONTENT.fish.some(({ area }) => area === id),
+      !['great-fish', 'wayfarers', 'high-days'].includes(id) &&
+      CONTENT.fish.some(({ area }) => area === id),
   )
   .flatMap(({ id: area, habitats }) => habitats.map(({ id }) => ({ area, habitat: id })));
 

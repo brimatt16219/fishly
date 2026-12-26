@@ -68,6 +68,10 @@ export class CatchCard {
     this.canvas.addEventListener('pointerdown', rub);
     this.canvas.addEventListener('pointermove', rub);
     window.addEventListener('resize', () => this.fit());
+    // The short notice stands over the card, however tall it is (`#note` in the page's style).
+    new ResizeObserver(() => {
+      document.body.style.setProperty('--card-tall', `${element.offsetHeight}px`);
+    }).observe(element);
     this.fit();
     this.hide();
   }

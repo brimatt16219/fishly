@@ -29,6 +29,11 @@ export const UNPAID_BILL_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats,
     share: 1,
     prefers: { time: ['night'], weather: ['fog'], bait: ['eel-strip'] },
-    fight: { behaviours: ['circler', 'sulker', 'thrasher'], tempo: 0.62, stamina: 1 },
+    fight: {
+      behaviours: ['circler', 'sulker', 'thrasher'],
+      tempo: 0.62,
+      stamina: 1,
+      own: 'settling-up',
+    },
   },
 };

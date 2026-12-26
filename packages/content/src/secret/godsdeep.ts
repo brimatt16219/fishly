@@ -105,7 +105,7 @@ export const GODSDEEP_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['table-water'],
     share: 1,
     prefers: { time: ['night', 'dusk'], weather: ['fog', 'rain', 'storm'], bait: ['eel-strip'] },
-    fight: { behaviours: ['diver', 'circler', 'thrasher'], tempo: 0.54, stamina: 0.94 },
+    fight: { behaviours: ['shoulderer', 'circler', 'diver'], tempo: 0.54, stamina: 0.94 },
   },
   // ---- The Ink
   'sorry-fangtooth': {
@@ -125,19 +125,19 @@ export const GODSDEEP_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['the-ink'],
     share: 1,
     prefers: { time: ['night', 'day'], weather: ['fog', 'clear'], bait: ['glow-grub'] },
-    fight: { behaviours: ['sulker', 'diver', 'thrasher'], tempo: 0.44, stamina: 0.9 },
+    fight: { behaviours: ['listener', 'sulker', 'diver'], tempo: 0.44, stamina: 0.9 },
   },
   'look-alike-angler': {
     habitats: ['the-ink'],
     share: 1,
     prefers: { time: ['dusk', 'dawn'], weather: ['rain', 'wind', 'storm'], bait: ['glow-grub'] },
-    fight: { behaviours: ['feinter', 'darter', 'circler'], tempo: 0.64, stamina: 0.76 },
+    fight: { behaviours: ['doubler', 'darter', 'circler'], tempo: 0.64, stamina: 0.76 },
   },
   'fairy-light-siphon': {
     habitats: ['the-ink'],
     share: 1,
     prefers: { time: ['night', 'dusk'], weather: ['clear', 'wind'], bait: ['shore-shrimp'] },
-    fight: { behaviours: ['drifter', 'circler', 'feinter'], tempo: 0.56, stamina: 0.94 },
+    fight: { behaviours: ['shier', 'drifter', 'circler'], tempo: 0.56, stamina: 0.94 },
   },
   // ---- By the bed
   'forty-winks': {
@@ -150,12 +150,17 @@ export const GODSDEEP_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['his-water', 'the-ink'],
     share: 1,
     prefers: { time: ['night', 'dawn'], weather: ['fog', 'clear'], bait: ['lugworm'] },
-    fight: { behaviours: ['drifter', 'circler', 'diver'], tempo: 0.62, stamina: 0.98 },
+    fight: { behaviours: ['swaller', 'circler', 'diver'], tempo: 0.62, stamina: 0.98 },
   },
   'the-little-sleeper': {
     habitats: ['his-water'],
     share: 1,
     prefers: { time: ['night', 'dusk'], weather: ['clear', 'stars'], bait: ['glow-grub'] },
-    fight: { behaviours: ['diver', 'leaper', 'thrasher'], tempo: 0.74, stamina: 1 },
+    fight: {
+      behaviours: ['diver', 'leaper', 'thrasher'],
+      tempo: 0.74,
+      stamina: 1,
+      own: 'nodding-off',
+    },
   },
 };

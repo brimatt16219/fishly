@@ -300,6 +300,10 @@ Every main rod but the first two asks for a deed beside its coins: a quest in `s
 
 Put the ware on a stall in `src/undersold.ts`, with its price and, unless it lies there always, the `night` it is out: 0 or 1. Each stall has room for as many a night as its `shelf` has places. The thing itself goes in `src/undersoldGear.ts`: clothes and decorations with `earn: { by: 'stall', thing: '<id>' }`, rods and bobbers with `soldIn: 'undersold'` and the same price, bait with `soldIn: null`. The window, the tag over it, the notice board and the room follow, and the checker stops at a ware that is sold elsewhere or costs two prices. The stall that stands shut in the lower row (`STALL_SPOTS.empty`) is kept for somebody who haggles.
 
+## Adding a festival
+
+An entry in `festivals.ts` with its dates, fish, stall, what is built together and what comes of helping; its dress and walls in `festivalDress.ts`; its fish in `fish/festivals.ts` (area `high-days`) and `secret/festivals.ts`; what it sells or gives in `festivalGear.ts`, earned by `{ by: 'festival' }`; and its models in `tools/models/festival.py`. Two may not be on at once. The room and the page work out from the dates that it is on, so there is nothing to switch. A wall is a line: use `block()`, or somebody who stands there as it is laid out is left inside. Its days of help are kept as the quest `festival-<id>`, over all years.
+
 ## Adding a part or a recipe
 
 1. A part goes in `src/parts.ts`: beside any fish of its area, or beside at least two named ones. It needs a picture of 10 by 10 letters in `apps/client/src/ui/partIcons.ts`, and at least three recipes that use it. `worth` is only for trades.
@@ -491,7 +495,7 @@ Everything about guilds is in `src/guilds.ts`. A new area adds two or three boun
 - Names must fit a menu row (24 characters) and use only characters the pixel font draws.
 - Main-path rods are listed in order: the first is free, each later one costs 2 to 5 times the last and is no worse at anything.
 - Numbers are first-pass targets. The formulas that use them are in `packages/shared`.
-- A fish may use a behaviour only once it has an entry in `src/secret/fight.ts`. All eight are built. The last four, feinter, circler, leaper and thrasher, are for Rare fish and up.
+- A fish may use a behaviour only once it has an entry in `src/secret/fight.ts`. All are built. Feinter, circler, leaper and thrasher are for Rare fish and up, and so are the fourteen later ways (skater to slipper), which no fish of the first areas has and no boss or hunt can. A Mythic also needs `fight.own`, a move that no other fish has; add one to `OWN_MOVES` in `src/types.ts`, its numbers to `src/secret/fight.ts`, its sign to `packages/shared/src/fightSigns.ts` and its words to `apps/client/src/ui/fightMarks.ts`. `validateWays.ts` checks them.
 - Tempo sets how fast a fish moves in a fight and stamina how long the fight is, both from 0 to 1. Run `pnpm reel` to see how a fish plays.
 - The splash at a bite has three sizes, split at the two weights in `splashGrams`. It tells the player roughly how heavy the fish is and nothing about how rare.
 - A map's `pools` are water above the sea, each with its height and habitat, and its `terraces` are its raised steps, highest first. A cast never reaches water on a higher step than the player's.

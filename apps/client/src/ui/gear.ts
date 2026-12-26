@@ -14,6 +14,7 @@ import {
   CREW_RULES,
   type DaftId,
   type Earn,
+  FESTIVALS,
   FISH,
   GUILDS,
   HAZARDS,
@@ -178,6 +179,10 @@ export function earnWords(earn: Earn): string {
       return `Break a piece off ${earn.pieces} stars that come down`;
     case 'swap':
       return 'Given for fish at Raftmarket';
+    case 'festival': {
+      const festival = FESTIVALS.find(({ id }) => id === earn.festival);
+      return `From the festival ${festival?.name ?? ''}, while it is on`;
+    }
     case 'stall':
       return 'Sold below the harbour, by night, every second one';
     case 'wardrobe':

@@ -235,6 +235,10 @@ export const isNothing = ([minX = 0, minZ = 0, maxX = 0, maxZ = 0]: readonly num
 
 type MapPool = NonNullable<IslandMap['pools']>[number];
 
+/** What only the dress of a festival bars: open on a map unless it is said to be otherwise. */
+const everyDay = ({ ways = [] }: IslandMap): string[] =>
+  ways.filter(({ open }) => open.some(({ by }) => by === 'plain')).map(({ id }) => id);
+
 /** Everything about a map that is the same whichever of its ways are open. */
 interface Ground {
   land: Piece[];
@@ -335,10 +339,10 @@ export class WalkMap {
   private readonly made: Map<string, WalkMap>;
 
   /** `from` is another map of the same place, to take over but for the ways that are open. */
-  constructor(map: IslandMap, open: readonly string[] = [], from?: WalkMap) {
+  constructor(map: IslandMap, open: readonly string[] = everyDay(map), from?: WalkMap) {
     this.map = map;
     this.opened = new Set(open);
-    this.made = from?.made ?? new Map([['', this]]);
+    this.made = from?.made ?? new Map([[[...this.opened].sort().join(' '), this]]);
     const ways = map.ways ?? [];
     this.barred = ways
       .filter(({ id }) => !this.opened.has(id))

@@ -55,6 +55,8 @@ export interface PeoplePanelOptions {
   /** The friend the marker leads to, by their id in the room, and a way to choose one or none. */
   finding: () => string | undefined;
   find: (friend: { playerId: string; name: string } | undefined) => void;
+  /** Chooses something to give a friend who is here, by the friendship's id. */
+  gift: (friend: string) => void;
   /** The tabs, which the guild's panel shares, and going to one of those there. */
   tabs: () => TabLook<AnyTab>[];
   guild: (tab: Exclude<AnyTab, PeopleTab>) => void;
@@ -394,12 +396,18 @@ export class PeoplePanel extends ListPanel {
       join.setAttribute('aria-label', `Join ${name}`);
       buttons.push(join);
     }
+    const more: HTMLElement[] = [];
+    if (where === 'here') {
+      const gift = this.button('A gift', () => this.options.gift(id));
+      gift.setAttribute('aria-label', `Give ${name} something`);
+      more.push(gift);
+    }
     const end = this.button('End', () =>
       this.ask(`End your friendship with ${name}? They are not told.`, () =>
         this.options.request({ type: 'end', id }),
       ),
     );
     end.setAttribute('aria-label', `End your friendship with ${name}`);
-    return { key: id, name, details: [words], buttons: [...buttons, end] };
+    return { key: id, name, details: [words], buttons: [...buttons, end], more };
   }
 }

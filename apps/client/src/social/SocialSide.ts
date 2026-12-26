@@ -36,6 +36,8 @@ export interface SocialWorld
   askPeople: (request: PeopleRequest) => void;
   act: (request: ActRequest) => void;
   askTrade: (request: TradeRequest) => void;
+  /** Opens the window in which something is chosen for a friend. */
+  gift: (friend: string) => void;
   /** Goes to a friend's sea with the room's ticket. */
   moveTo: (ticket: unknown) => void;
   say: (words: string) => void;
@@ -90,6 +92,7 @@ export class SocialSide {
       acts: (player) => this.acts(player),
       finding: () => this.finding?.playerId,
       find: (friend) => this.find(friend),
+      gift: world.gift,
       tabs: () => this.tabs(),
       guild: (tab) => {
         this.people.close();

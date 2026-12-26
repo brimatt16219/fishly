@@ -1,5 +1,6 @@
 import type { RodStats } from '@fishly/content';
 import type { Content } from '@fishly/content/secret';
+import { waySteps } from './fightCounts.ts';
 import { createFishPath, type FishPath, type PathHelp } from './fishPath.ts';
 import { NO_HELP, type ReelHelp, type ReelSetup, reelSetup } from './reel.ts';
 
@@ -24,8 +25,10 @@ export function startFight(
 ): Fight {
   const secret = content.secrets[fishId];
   if (!secret) throw new Error(`Fish ${fishId} has no fight written`);
+  const setup = reelSetup(secret.fight.stamina, rod, content.reel, help.reel);
+  const ways = waySteps(secret.fight, content.fight, content.reel.stepsPerSecond, setup.fill);
   return {
-    setup: reelSetup(secret.fight.stamina, rod, content.reel, help.reel),
+    setup: ways ? { ...setup, ways } : setup,
     path: createFishPath(
       seed,
       secret.fight,

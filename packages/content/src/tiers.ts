@@ -103,6 +103,7 @@ export type TierContent = Pick<
   | 'cups'
   | 'crews'
   | 'dreams'
+  | 'festivals'
   | 'fish'
   | 'guilds'
   | 'hidden'
@@ -316,6 +317,12 @@ export function tiersOf(content: TierContent): Tiers {
       case 'stall': {
         const wares = content.market.stalls.flatMap((stall) => stall.wares);
         return { level: byPrice(wares.find((ware) => ware.id === earn.thing)?.price ?? 1) };
+      }
+      case 'festival': {
+        // What is given there for days of help counts as the dearest of what is sold there.
+        const wares = content.festivals.flatMap(({ stall }) => stall.wares);
+        const dearest = Math.max(...wares.map(({ price }) => price));
+        return { level: byPrice(wares.find((ware) => ware.id === earn.thing)?.price ?? dearest) };
       }
       case 'wardrobe':
         return { level: byPrice(earn.price) };

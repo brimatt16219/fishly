@@ -1,3 +1,4 @@
+import { type ArrivalEffect, arrivalRecipes } from './arrivalRecipes';
 import { type BellowsEffect, bellowsRecipes } from './bellowsRecipes';
 import { type BirdEffect, birdRecipes } from './birdRecipes';
 import { type BossEffect, bossRecipes } from './bossRecipes';
@@ -7,6 +8,7 @@ import { type CaveEffect, caveRecipes } from './caveRecipes';
 import { type ChoirEffect, choirRecipes } from './choirRecipes';
 import { type DaylightEffect, daylightRecipes } from './daylightRecipes';
 import { type EmberEffect, emberRecipes } from './emberRecipes';
+import { type FightEffect, fightRecipes } from './fightRecipes';
 import { type GodsdeepEffect, godsdeepRecipes } from './godsdeepRecipes';
 import { type HuntSound, huntRecipes } from './huntRecipes';
 import { type InsideEffect, insideRecipes } from './insideRecipes';
@@ -210,6 +212,8 @@ export type Effect =
   | SmallEffect
   | BirdEffect
   | PetEffect
+  | FightEffect
+  | ArrivalEffect
   | EmberEffect
   | StormEffect
   | ChoirEffect
@@ -764,6 +768,8 @@ const RECIPES: Record<Effect, Recipe> = {
   ...smallRecipes(tone, hiss),
   ...birdRecipes(tone, hiss),
   ...petRecipes(tone, hiss),
+  ...fightRecipes(tone, hiss),
+  ...arrivalRecipes(tone),
   ...emberRecipes(tone, hiss),
   ...quarterRecipes(tone, hiss),
   ...wanderRecipes(tone, hiss),

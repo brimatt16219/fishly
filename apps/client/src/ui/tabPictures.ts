@@ -1113,6 +1113,21 @@ export const TAB_PICTURES = {
     '......nn......',
     '....ggnngg....',
   ],
+  // A parasol in the sand, and the sun.
+  'high-days': [
+    '.....r.....yy.',
+    '...rrwrr...yy.',
+    '..rrwwwrr.....',
+    '.rrrwwwrrr....',
+    'rrrwwwwwrrr...',
+    'r..w.n.w..r...',
+    '.....n........',
+    '.....n........',
+    '.....n........',
+    '.....n........',
+    '.yyyynyyyyyyy.',
+    'yyyyyyyyyyyyyy',
+  ],
   'off-the-top': [
     'ww............',
     'wwww..........',

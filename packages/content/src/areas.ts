@@ -1,3 +1,4 @@
+import { FESTIVAL_WATERS } from './festivals.ts';
 import { GREAT_WATERS } from './fish/greatFish.ts';
 import { OFF_THE_TOP_WATERS } from './fish/offTheTop.ts';
 import { POT_LUCK_WATERS } from './fish/potLuck.ts';
@@ -419,5 +420,13 @@ export const AREAS: readonly Area[] = [
     levels: null,
     baseXp: 24,
     habitats: TRAVEL_WATERS,
+  },
+  // The page of the fish of all festivals, which bite at home while theirs lasts (`festivals.ts`).
+  {
+    id: 'high-days',
+    name: 'High Days',
+    levels: null,
+    baseXp: 19,
+    habitats: FESTIVAL_WATERS,
   },
 ];

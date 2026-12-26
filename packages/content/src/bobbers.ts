@@ -1,5 +1,6 @@
 import { CALDERA_BOBBERS } from './calderaGear.ts';
 import { FEN_BOBBERS, FEN_OPEN } from './fenGear.ts';
+import { FESTIVAL_BOBBERS } from './festivalGear.ts';
 import { FROST_BOBBERS } from './frostGear.ts';
 import { BLOWN_BOBBERS } from './glasswrackKiln.ts';
 import { HUNT_BOBBERS } from './huntGear.ts';
@@ -401,4 +402,5 @@ export const BOBBERS: readonly Bobber[] = [
   ...HUNT_BOBBERS,
   ...CREW_BOBBERS,
   ...UNDERSOLD_BOBBERS,
+  ...FESTIVAL_BOBBERS,
 ];

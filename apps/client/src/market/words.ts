@@ -28,10 +28,13 @@ export const MARKET_PROBLEMS: Readonly<Record<MarketProblem, string>> = {
   unknown: 'There is no such thing on the stall.',
 };
 
+/** How clothes are come by that lie on a stall, below the harbour or at a festival. */
+const SOLD: readonly string[] = ['stall', 'festival'];
+
 /** The part of a look that something from the clothes stall goes on. */
 export const lookPartOf = (id: string): LookStylePart | undefined =>
   LOOK_STYLE_PARTS.find((part) =>
-    LOOKS.styles[part].some((style) => style.id === id && style.earn?.by === 'stall'),
+    LOOKS.styles[part].some((style) => style.id === id && SOLD.includes(style.earn?.by ?? '')),
   );
 
 /** The name of a ware, whatever kind of thing it is. */
