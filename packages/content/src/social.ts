@@ -1,6 +1,13 @@
 import { inRoom } from './insides/index.ts';
 import { BILL } from './insides/lashInsides.ts';
-import type { Emote, FriendRules, SeatRules, SocialRules, TradeRules } from './socialTypes.ts';
+import type {
+  Emote,
+  FishPose,
+  FriendRules,
+  SeatRules,
+  SocialRules,
+  TradeRules,
+} from './socialTypes.ts';
 
 /** The emote tray, in its order: three rows of three on a phone. */
 const EMOTES: readonly Emote[] = [
@@ -75,6 +82,89 @@ const EMOTES: readonly Emote[] = [
     handsFree: true,
     earn: { by: 'unlanded', did: 'card', count: 1 },
   },
+  // One from each of the big places, for half of its page, and one from each of three hunts (task 5.59).
+  {
+    id: 'peer',
+    name: 'Peer',
+    seconds: 3,
+    handsFree: true,
+    earn: { by: 'page', area: 'mistmere-fen', share: 0.5 },
+  },
+  {
+    id: 'fan',
+    name: 'Fan',
+    seconds: 3,
+    handsFree: true,
+    earn: { by: 'page', area: 'emberjaw-caldera', share: 0.5 },
+  },
+  {
+    id: 'shiver',
+    name: 'Shiver',
+    seconds: 2.6,
+    handsFree: true,
+    earn: { by: 'page', area: 'frostspire-reach', share: 0.5 },
+  },
+  {
+    id: 'duck',
+    name: 'Duck',
+    seconds: 2.4,
+    handsFree: true,
+    earn: { by: 'page', area: 'stormcrown-isles', share: 0.5 },
+  },
+  {
+    id: 'conduct',
+    name: 'Conduct',
+    seconds: 4,
+    handsFree: true,
+    earn: { by: 'page', area: 'sunken-choir', share: 0.5 },
+  },
+  {
+    id: 'haul',
+    name: 'Haul',
+    seconds: 3.6,
+    handsFree: true,
+    earn: { by: 'page', area: 'godsdeep', share: 0.5 },
+  },
+  {
+    id: 'breathe',
+    name: 'Breathe',
+    seconds: 5,
+    handsFree: true,
+    earn: { by: 'page', area: 'old-daylight', share: 0.5 },
+  },
+  {
+    id: 'climb',
+    name: 'Climb',
+    seconds: 3,
+    handsFree: true,
+    earn: { by: 'hunt', hunt: 'stairgoer', landings: 1 },
+  },
+  {
+    id: 'lumber',
+    name: 'Lumber',
+    seconds: 3.2,
+    handsFree: true,
+    earn: { by: 'hunt', hunt: 'house-that-left', landings: 1 },
+  },
+  {
+    id: 'flap',
+    name: 'Flap',
+    seconds: 2.8,
+    handsFree: true,
+    earn: { by: 'hunt', hunt: 'ash-flight', landings: 1 },
+  },
+  // Three more ways to be still, until one moves.
+  { id: 'cross', name: 'Cross legs', seconds: 0, handsFree: true, rests: true },
+  { id: 'lieback', name: 'Lie back', seconds: 0, handsFree: true, rests: true },
+  { id: 'doze', name: 'Doze', seconds: 0, handsFree: true, rests: true },
+];
+
+/** How a fish is held up: over the head as ever, and three ways more. */
+const FISH_POSES: readonly FishPose[] = [
+  { id: 'up', name: 'Hold up' },
+  { id: 'reach', name: 'Reach' },
+  { id: 'cradle', name: 'Cradle' },
+  { id: 'heave', name: 'Heave', least: 25_000 },
 ];
 
 /** Benches seat two. The dock edges were checked against the walk map: water below, boards behind, nothing in the way. */
@@ -153,6 +243,7 @@ const TRADING: TradeRules = {
 
 export const SOCIAL: SocialRules = {
   emotes: EMOTES,
+  fishPoses: FISH_POSES,
   seats: SEATS,
   friends: FRIENDS,
   trading: TRADING,

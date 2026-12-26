@@ -1,4 +1,5 @@
 import { FESTIVAL_LOOKS } from './festivalGear.ts';
+import { GLIDER_STYLES } from './gliders.ts';
 import { ROD_GLOW_STYLES, TRAIL_STYLES, WAKE_STYLES } from './lookTrails.ts';
 import type { LookCatalogue } from './types.ts';
 import { UNDERSOLD_LOOKS } from './undersoldGear.ts';
@@ -416,6 +417,7 @@ export const LOOKS: LookCatalogue = {
     trail: TRAIL_STYLES,
     rodGlow: ROD_GLOW_STYLES,
     wake: WAKE_STYLES,
+    glider: GLIDER_STYLES,
   },
   swatches: {
     skin: [
@@ -478,6 +480,7 @@ export const LOOKS: LookCatalogue = {
     'trail',
     'rodGlow',
     'wake',
+    'glider',
   ],
   // Also what a character made before a part existed is given for it.
   starting: {
@@ -518,6 +521,7 @@ export const LOOKS: LookCatalogue = {
     trail: 'none',
     rodGlow: 'none',
     wake: 'none',
+    glider: 'sheet',
   },
   // Among the market stalls on the lane south of the old quay's green.
   wardrobes: [{ area: 'lanternquay', x: 7, z: -15.6 }],

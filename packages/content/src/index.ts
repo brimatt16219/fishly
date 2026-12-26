@@ -223,6 +223,13 @@ export {
 export { GEMS, type GemRules, type GemSeam } from './gems.ts';
 export { GEODE, type GeodeColour, type GeodeRules } from './geode.ts';
 export { BLOWN_BOBBERS, blownId, KILN } from './glasswrackKiln.ts';
+export {
+  GLIDER_STYLES,
+  GLIDES,
+  type GlideCourse,
+  type GlidePoint,
+  type GlideRules,
+} from './gliders.ts';
 export { GODSDEEP } from './godsdeep.ts';
 export { LEDGE_RULES } from './godsdeepRooms.ts';
 export { ROPE_ROUND } from './godsdeepRound.ts';
@@ -409,6 +416,7 @@ export { RAIN_IDS } from './templeTypes.ts';
 export { lookId, THING_KINDS, TIER_IDS, TIERS, type TieredKind, type TierId } from './tiers.ts';
 export { tierOf, tierOfLook } from './tierTable.ts';
 export { CAPS, type CapRules, type SinkingCap } from './toadstools.ts';
+export { type CompanyRules, TOGETHER } from './together.ts';
 export { CAMPS, FOLLOWERS, INNS, innOf, KNOWERS, WALKED_ROUND, WALKERS } from './townLife.ts';
 export { TOWNS } from './towns.ts';
 export { TOWNSFOLK } from './townsfolk.ts';

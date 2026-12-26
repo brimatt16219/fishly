@@ -2,6 +2,7 @@ import { BERTH_AFLOAT, BERTH_BLOCKING, BERTH_THINGS } from '../guestBerth.ts';
 import { CAVE_DOORS } from '../insides/caveInsides.ts';
 import { LOW_DOOR } from '../insides/quayInsides.ts';
 import { LAMP_ROUND } from '../lamps.ts';
+import { TOGETHER } from '../together.ts';
 import { CAMP_BLOCKING } from './campThings.ts';
 import { INN_BLOCKING } from './innThings.ts';
 import { POST_BLOCKING, postThings } from './postThings.ts';
@@ -27,6 +28,9 @@ export const QUAY_THINGS: readonly Row[] = [
   // The sign of the Spare Blanket, beside the door of the tall house on the path to the beach.
   ['inn-sign', -1.78, LAWN, -27.5, 90],
   ...BERTH_THINGS,
+  // On the south beach (task 5.59): what tells of the things for two, and the posts of the rope.
+  ['together-board', TOGETHER.board.x, LAWN, TOGETHER.board.z, 0],
+  ...TOGETHER.errands.rope.ends.map(({ x, z }, i): Row => ['rope-end', x, LAWN, z - 0.7, i * 180]),
 ];
 
 /** How much of its box each of them blocks. */
@@ -36,6 +40,8 @@ export const QUAY_BLOCKING: Readonly<Record<string, number>> = {
   'lamp-barrow': 0.9,
   'low-door': 1,
   'rods-door': 1,
+  'together-board': 1,
+  'rope-end': 0.7,
   ...POST_BLOCKING,
   ...INN_BLOCKING,
   ...BERTH_BLOCKING,

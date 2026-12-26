@@ -313,10 +313,14 @@ export function tiersOf(content: TierContent): Tiers {
       case 'unlanded':
       // They cross once an hour, far out, where the first boats seldom go.
       case 'pod':
+      case 'glides':
       case 'firsts':
       case 'stars':
       case 'whispers':
         return { level: 40 };
+      // Nothing but company, on Lanternquay.
+      case 'together':
+        return { level: 1 };
       case 'laid':
         return { level: levelsOf('old-daylight').from };
       case 'swap':

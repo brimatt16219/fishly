@@ -334,6 +334,10 @@ export const ROOM = {
   firsts: 'firsts',
   /** Room to browser only: a PodMessage, how long the player has kept the travelling whales company (`pod.ts`). */
   pod: 'pod',
+  /** Browser to room: a GlideRequest, at a board. Room to browser: a GlideMessage (`glide.ts`). */
+  glide: 'glide',
+  /** Browser to room: a TogetherRequest, on the south beach. Room to browser: a TogetherMessage (`together.ts`). */
+  together: 'together',
   /** Browser to room: a SwallowRequest, in or beside the Swallow. Room to browser: a SwallowMessage (`swallow.ts`). */
   swallow: 'swallow',
   /** Browser to room: a PintRequest, in or beside the Half-Pint. Room to browser: a PintMessage (`halfPint.ts`). */
@@ -406,6 +410,9 @@ export interface ClockChange extends TowChoice, PlaceChoice {
    * the Swallow is `into` seconds old. For this player: `minutes` beside them, the last of them at once.
    */
   pod?: { crossing?: number; into?: number; minutes?: number };
+  /** Has this player have been down so many of the ways by glider, or done these things with somebody (`together.ts`). */
+  glides?: number;
+  together?: string[];
   /**
    * The Swallow, for the whole room: she has just opened at the place `breath`, or shuts in
    * `left` seconds. For this player: `go` puts them into one of her rooms, and `sneeze` out
@@ -555,6 +562,8 @@ export interface Shown extends FishVariant {
   news?: true;
   /** Held up out of the bag, for this many seconds, rather than just landed. */
   seconds?: number;
+  /** The way they hold it up then (`SOCIAL.fishPoses`), if not as fish are held. */
+  pose?: string;
   /** Who caught it, if it was somebody else. */
   catcher?: string;
   /** What they call out over it, and the daft bait it came for. Never to somebody who has blocked them. */

@@ -422,6 +422,7 @@ export {
   type Worn,
 } from './gear.ts';
 export * from './geode.ts';
+export * from './glide.ts';
 export { guestsAbroad, guestsIn, guestsOf, onceDue } from './guests.ts';
 export {
   GUIDE_FINISHED,
@@ -1072,6 +1073,7 @@ export {
 export * from './temple.ts';
 export { DAY_PARTS, hoursIn, timeOfDay } from './time.ts';
 export { masterTitle, titleEarned, titleShimmers, titleWords } from './titles.ts';
+export * from './together.ts';
 export * from './town.ts';
 export {
   mayTradeFish,

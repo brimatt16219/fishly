@@ -16,6 +16,7 @@ import {
   type Earn,
   FESTIVALS,
   FISH,
+  GLIDES,
   GUILDS,
   HAZARDS,
   HIDDEN_PLACES,
@@ -225,6 +226,16 @@ export function earnWords(earn: Earn): string {
       return `Light the nine old lamps of Lanternquay within ${LAMP_ROUND.swift} seconds`;
     case 'evenings':
       return `Stand in the ring of Old Daylight on ${earn.count} evenings`;
+    case 'glides':
+      return earn.courses === GLIDES.courses.length
+        ? `Glide down all ${earn.courses} ways there are`
+        : `Glide down ${earn.courses} different ways`;
+    case 'together':
+      return earn.did === 'bench'
+        ? 'It takes two: sit on the late bench at night'
+        : earn.did === 'raft'
+          ? 'It takes four: sit together for a minute'
+          : 'It takes two friends: do both errands of the beach';
     case 'pod':
       return `Keep the travelling whales company by boat for ${earn.minutes} minutes in all`;
     case 'firsts':

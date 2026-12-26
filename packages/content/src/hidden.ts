@@ -264,6 +264,7 @@ export const TITLES: readonly Title[] = [
   ...LASH_TITLES,
   ...EAR_TITLES,
   ...TURTLE_TITLES,
+  { id: 'room-for-two', name: 'Room for Two', earn: { by: 'together', did: 'bench' } },
   { id: 'sooty', name: 'Sooty', earn: { by: 'places', ids: ['humming-well'] } },
   { id: 'good-company', name: 'In Good Company', earn: { by: 'guildPoints', points: 1_000 } },
   { id: 'steady-oar', name: 'Steady Oar', earn: { by: 'guildPoints', points: 10_000 } },

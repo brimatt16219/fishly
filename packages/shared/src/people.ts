@@ -214,8 +214,8 @@ export type ActRequest =
   /** 'sit' takes the nearest free seat in reach, or the ground. */
   | { type: 'emote'; id: string }
   | { type: 'stop' }
-  /** Holds up a fish from the bag. */
-  | { type: 'show'; itemId: string }
+  /** Holds up a fish from the bag, in one of the ways of `SOCIAL.fishPoses`, or as fish are held. */
+  | { type: 'show'; itemId: string; pose?: string }
   /** Gives the fish they hold up a nudge, for whatever it does in the hand. */
   | { type: 'nudge' };
 
@@ -273,7 +273,7 @@ export function readPeopleRequest(value: unknown): PeopleRequest | undefined {
 
 export function readActRequest(value: unknown): ActRequest | undefined {
   if (typeof value !== 'object' || value === null) return undefined;
-  const { type, id, itemId } = value as Record<string, unknown>;
+  const { type, id, itemId, pose } = value as Record<string, unknown>;
   switch (type) {
     case 'emote':
       return typeof id === 'string' && CONTENT_ID.test(id) ? { type, id } : undefined;
@@ -281,7 +281,12 @@ export function readActRequest(value: unknown): ActRequest | undefined {
     case 'nudge':
       return { type };
     case 'show':
-      return typeof itemId === 'string' && ROW_ID.test(itemId) ? { type, itemId } : undefined;
+      if (typeof itemId !== 'string' || !ROW_ID.test(itemId)) return undefined;
+      return {
+        type,
+        itemId,
+        ...(typeof pose === 'string' && CONTENT_ID.test(pose) && { pose }),
+      };
     default:
       return undefined;
   }
