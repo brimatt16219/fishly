@@ -64,8 +64,8 @@ const MINUTE = 60_000;
 export const LOOK_MINUTES = 12 * 60;
 export const HEAVY_MINUTES = 15;
 /** What can be done in an hour: far more than anybody needs, and an end to what a thief could. */
-const deeds = new Often(120, 60 * MINUTE);
-const heavyDeeds = new Often(20, 60 * MINUTE);
+const deeds = new Often(120, 60 * MINUTE).shared('deeds of the owner');
+const heavyDeeds = new Often(20, 60 * MINUTE).shared('heavy deeds of the owner');
 
 export interface OwnerRouteOptions {
   auth: Auth;

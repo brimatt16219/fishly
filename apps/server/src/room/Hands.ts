@@ -1,6 +1,7 @@
 import { type HandHelp, handActOf } from '@fishly/content';
 import { type Nudged, ROOM } from '@fishly/shared';
 import type { Water } from '../fishing/FishingHost.ts';
+import { everywhere } from '../social/everywhere.ts';
 import type { Around } from './around.ts';
 import type { Seat } from './IslandRoom.ts';
 
@@ -17,10 +18,11 @@ interface Waiting {
 }
 
 /**
- * When each player's help comes again, by player and kind, for every room of this server: going
+ * When each player's help comes again, by player and kind, for every room of the game: going
  * to another sea and back brings none sooner.
  */
 const rested = new Map<string, number>();
+const restsElsewhere = everywhere('hands', (key, until) => rested.set(key, until));
 
 /** What fish do in the hand (`packages/content/src/handActs.ts`): who holds one up, and what it helped them to. */
 export class Hands {
@@ -71,7 +73,9 @@ export class Hands {
     if (rested.size > MANY) {
       for (const [one, until] of rested) if (until <= now) rested.delete(one);
     }
-    rested.set(key, now + hands.rests[help] * 60_000);
+    const again = now + hands.rests[help] * 60_000;
+    rested.set(key, again);
+    restsElsewhere(key, again);
     if (help === 'warm') this.warm(seat);
     else if (help === 'luck') this.lucky.set(seat.id, now + hands.luck.seconds * 1000);
     else {

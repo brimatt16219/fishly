@@ -194,7 +194,7 @@ export function addAccountRoutes(app: Application, options: AccountRouteOptions)
 }
 
 /** Files one person may ask for in a day: each reads every table. */
-const files = new Allowance(6, 24 * 60 * 60_000);
+const files = new Allowance(6, 24 * 60 * 60_000).shared('files');
 
 /** A Node request's headers as the Fetch `Headers` Better Auth reads. */
 export function headersOf(request: { headers: Record<string, string | string[] | undefined> }) {

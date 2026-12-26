@@ -222,7 +222,7 @@ describe('a write that does not go through', () => {
     const page = await join(key);
     const { id } = await store.devPlayer(key, 'driftwood-rod');
     // As another server does once it has waited long enough.
-    const there = await store.claim(id, 0);
+    const there = await store.claim(id, { patience: 0 });
     change(page.server, page.room.sessionId, { type: 'catch', fish: sprat });
     await until(() => page.closed() !== undefined);
     expect(page.closed()).toBe(CLOSE_REPLACED);

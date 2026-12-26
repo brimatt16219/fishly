@@ -81,6 +81,13 @@ const signIn = makeAuth({
   google: keys('GOOGLE'),
   discord: keys('DISCORD'),
 });
+// One setting for all of it: without it this is the only server, and asks nothing of any other.
+const many = process.env.FISHLY_SERVERS === 'many' && {
+  listen: database.listen,
+  // All servers of one deploy go together. The deploy's own id, for a changed setting makes one too.
+  version: process.env.RAILWAY_DEPLOYMENT_ID ?? serverVersion(),
+  ...(process.env.FISHLY_PRIVATE_ADDRESS && { address: process.env.FISHLY_PRIVATE_ADDRESS }),
+};
 const server = await startGameServer({
   port: Number(process.env.PORT ?? GAME_PORT),
   host: '::',
@@ -92,6 +99,7 @@ const server = await startGameServer({
   publicAddress,
   huntClock: true,
   fishSwim: true,
+  ...(many && { many }),
 });
 
 // What is kept only for a while is deleted, now and then every six hours.
@@ -170,7 +178,7 @@ const on = Object.entries(signIn.methods)
   .filter(([, enabled]) => enabled)
   .map(([method]) => method);
 console.log(
-  `Game server ${serverVersion()} on port ${server.port}, reached at ${publicAddress}, sign-in by ${on.join(', ')}`,
+  `Game server ${serverVersion()} on port ${server.port}, reached at ${publicAddress}, ${many ? 'one of many' : 'the only one'}, sign-in by ${on.join(', ')}`,
 );
 
 /** An OAuth app's keys from the environment, if both are there. */

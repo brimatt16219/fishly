@@ -9,6 +9,8 @@ import { type Page, TestPages, until } from './testPages.ts';
 
 /** Cold, storm and depth through a real room, on the proving ground, with seconds that go by faster. */
 const HOLDS_OUT = 1.5;
+const ground = SEA.places.find(({ id }) => id === 'proving-ground');
+if (!ground) throw new Error('No proving ground');
 /** A cold room far off the chart, that belongs to the proving ground. */
 const ROOM_AT = { x: 40, z: 9000 };
 const pages = new TestPages();
@@ -25,7 +27,7 @@ beforeAll(async () => {
           place: 'proving-ground',
           kind: 'cold',
           grade: 1,
-          under: { x: 590, z: 840 },
+          under: { x: ground.x, z: ground.z },
           outline: [
             [ROOM_AT.x - 5, ROOM_AT.z - 5],
             [ROOM_AT.x + 5, ROOM_AT.z - 5],
@@ -43,8 +45,6 @@ afterAll(async () => {
   islandSettings.content = CONTENT;
 });
 
-const ground = SEA.places.find(({ id }) => id === 'proving-ground');
-if (!ground) throw new Error('No proving ground');
 const at = (x: number, z: number) => ({ x: ground.x + x, z: ground.z + z });
 const WARM = at(-30, 40);
 const COLD = at(-60, 40);

@@ -29,7 +29,7 @@ export const OLD_DAYLIGHT_PLACE: LargePlaceData = {
     ferry: true,
     moorings: [
       { x: -4.8, z: 90, turn: 0, length: 6.3, beam: 2.4 },
-      { x: 0, z: 97.6, turn: -90, length: 15, beam: 4.7 },
+      { x: 0, z: 96.8, turn: -90, length: 15, beam: 4.7 },
     ],
   },
   wakes: [

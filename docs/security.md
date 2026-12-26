@@ -69,7 +69,8 @@ Each has a test that failed before: `apps/server/src/security.test.ts`, `room/fl
 
 Known, and told to the owner apart from this file:
 
-- Limits are counted in the memory of one server. When there are several (task 5.37), each counts for itself; those that matter most are counted in the database as well, as asks between players and trades are.
+- With several game servers (task 5.37) each counts the limits that matter and tells the others, so two asks in the same instant on two of them may both pass. Those about value are counted in the database.
+- Between game servers: whoever can write to the database can speak as one of them, as they could already change anything. A connection is passed on only to an address out of the servers' own list, never to one that a page names, and only once. `/health/servers` is open to anybody and gives numbers only.
 - How the hosts say where a request comes from has to be looked at once on the test copy.
 - Supabase's own door to the tables has to be shut by the owner (`hosting.md`, step 1).
 - One address can be kept from getting codes for a day by somebody who asks for them in its place. Whoever is signed in stays so for thirty days, and Google and Discord still work.
