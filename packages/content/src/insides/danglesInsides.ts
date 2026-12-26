@@ -238,7 +238,7 @@ const ISLES_ROOM: InsideRoom = {
     ...on('loose', [
       ['dangles-lamp', -1.9, -4.2, 45, 0],
       ['dangles-loose-line', 2.2, 1.8, 45],
-      ['bit-stool', -2.8, 0.4, 20],
+      ['bit-stool', 1.3, 4.3, 20],
     ]),
     // The one that everybody comes up in, held against the stage, and the slide that goes back.
     [

@@ -1270,7 +1270,7 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
   },
   // A float, red over white, that has gone under once already
   'second-bite-rod': {
-    rim: 'R',
+    rim: 'r',
     track: 'N',
     rest: 'S',
     fill: 'i',
@@ -1290,9 +1290,9 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
   },
   // The great hook, small, with a cloud caught on it
   'skyhook-rod': {
-    rim: 'M',
-    track: 'J',
-    rest: 'j',
+    rim: 'a',
+    track: 'N',
+    rest: 'S',
     fill: 'W',
     grain: 'i',
     weave: WEAVE.scales,

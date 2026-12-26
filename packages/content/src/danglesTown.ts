@@ -32,7 +32,7 @@ export const DANGLES_TOWNSFOLK: readonly Townsperson[] = [
     name: 'Gethin Slack',
     role: 'At the Loose End',
     area: 'lanternquay',
-    ...onIsle('loose', -1.2, 2.4),
+    ...onIsle('loose', 0.2, 3.4),
     y: levelOf('loose'),
     turn: 45,
     reach: 2.4,
@@ -115,6 +115,10 @@ export const DANGLES_TOWNSFOLK: readonly Townsperson[] = [
         greet: 'Take this. TAKE it.',
         line: 'Hold it in both hands and stand by the hook. It is only a stone, but it is on your side.',
       },
+      {
+        when: { done: 'ballast-for-a-bride', days: 1 },
+        line: 'She came down again after every dance. I counted. I may have wept a little. Tears are heavy, too.',
+      },
     ],
   },
   {
@@ -129,6 +133,11 @@ export const DANGLES_TOWNSFOLK: readonly Townsperson[] = [
       '(She looks round.) It is eggs. It has always been eggs. The goose is in on it. Say nothing.',
     ],
     says: [
+      {
+        when: { time: ['dawn'] },
+        greet: 'Off I go! With the bowl!',
+        line: '(Louder.) To fetch the CLOUD! (Quietly.) The hens are behind the yellow house. Mind the step.',
+      },
       {
         when: { weather: ['fog'] },
         line: 'They stand here in the middle of it, with their mouths open, and tell me that mine is better.',
@@ -239,6 +248,10 @@ export const DANGLES_TOWNSFOLK: readonly Townsperson[] = [
     ],
     says: [
       {
+        when: { done: 'let-go' },
+        line: 'A round green spot in the sea, for eleven years. I had it down as a hat. I have crossed it out.',
+      },
+      {
         when: { time: ['night'] },
         line: 'At night they put themselves out, one after another. The last one is always in the harbour, and waves.',
       },
@@ -288,6 +301,10 @@ export const DANGLES_TOWNSFOLK: readonly Townsperson[] = [
     ],
     says: [
       {
+        when: { time: ['night'] },
+        line: 'We sleep on the wardrobe. It was a very good wardrobe. It is an excellent bed.',
+      },
+      {
         when: { done: 'quite-crooked' },
         line: 'Nobody has touched them since. They come in, look, and hold on to the doorpost. It is wonderful.',
       },
@@ -309,6 +326,10 @@ export const DANGLES_TOWNSFOLK: readonly Townsperson[] = [
       'He was hung straight by his mother, I always say. It is the rest of the world that lets go.',
     ],
     says: [
+      {
+        when: { done: 'quite-crooked', days: 1 },
+        line: 'His aunt looks at me now. She never did before. I think that we might have got on.',
+      },
       {
         when: { weather: ['rain', 'storm'] },
         line: 'It rains in at the door and out at the window. I have never had such a clean floor.',

@@ -14,7 +14,7 @@ const LOOSE = levelOf('loose');
 /** The ring of reef that nobody has on a chart: straight under the Loose End, more or less. */
 export const LOST_GARDEN = { x: 70, z: -58 } as const;
 /** Where the garden stands, once it is back. */
-export const GARDEN = { right: -3, away: 1.6 } as const;
+export const GARDEN = { right: -3.2, away: 2.4 } as const;
 const garden = { ...onIsle('loose', GARDEN.right, GARDEN.away), y: LOOSE, turn: 45 };
 const BOBBER_FLOOR = 1;
 
@@ -181,7 +181,7 @@ export const DANGLES_QUESTS: readonly Quest[] = [
         task: {
           by: 'find',
           label: 'Take the weight',
-          model: 'dangles-weight',
+          model: 'dangles-ballast',
           reach: 1.9,
           spots: [
             {

@@ -156,6 +156,17 @@ function checkWay({ way, stays, begins, thing, form }: Hunt, entry: Entry, free:
     if (thing.warns + thing.rolls > thing.every / 2) entry.fail('it does little but roll.');
     entry.whole('thing.eachMore', thing.eachMore, 3, 10);
   }
+  if (thing.kind === 'nibbles') {
+    if (!way.stops || way.corners.length < 2) entry.fail('it has no lines to go between.');
+    const [least, most] = thing.twitches;
+    entry.whole('the twitches', least, 1, 6);
+    entry.whole('the twitches', most, least, 6);
+    // Whoever sees a twitch and presses must not find that it was a bite by then.
+    entry.range('thing.gap', thing.gap[0], thing.twitch + 1, thing.gap[1]);
+    entry.range('thing.bite', thing.bite, 1, 3);
+    entry.range('thing.holds', thing.holds, 8, thing.most);
+    entry.range('thing.most', thing.most, thing.holds, 40);
+  }
   if (thing.kind === 'leads') {
     entry.whole('thing.eachMore', thing.eachMore, 3, 10);
     entry.range('thing.minds', thing.minds, 2, 10);

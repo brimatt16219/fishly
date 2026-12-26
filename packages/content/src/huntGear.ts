@@ -178,6 +178,15 @@ export const HUNT_BOBBERS: readonly Bobber[] = [
     earn: { by: 'hunt', hunt: 'one-outside', landings: 3 },
     effect: { kind: 'glint', colors: [0xfff4c8, 0xffcf70, 0x7fd0b8], rate: 0.9, burst: 9 },
   },
+  {
+    id: 'somebodys-hook',
+    name: "Somebody's Hook",
+    description: 'The very smallest that they have up there. It holds your whole hand.',
+    soldIn: null,
+    price: 0,
+    earn: { by: 'hunt', hunt: 'small-tug', landings: 3 },
+    effect: { kind: 'glint', colors: [0xffffff, 0xd4ecff, 0x8cb4e8], rate: 0.9, burst: 9 },
+  },
 ];
 
 export const HUNT_DECOR: readonly Decor[] = [
@@ -250,6 +259,13 @@ export const HUNT_DECOR: readonly Decor[] = [
     kind: 'ornament',
     price: 0,
     earn: { by: 'hunt', hunt: 'one-outside', landings: 7 },
+  },
+  {
+    id: 'weight-lifted',
+    name: 'Hardly Any Effort',
+    kind: 'ornament',
+    price: 0,
+    earn: { by: 'hunt', hunt: 'small-tug', landings: 7 },
   },
   {
     id: 'own-pillow',

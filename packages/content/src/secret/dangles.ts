@@ -60,7 +60,7 @@ export const DANGLES_SECRETS: Readonly<Record<string, FishSecret>> = {
   'glassfall-bream': {
     habitats: ['first-pond'],
     share: 1,
-    prefers: { weather: ['rain', 'wind'], bait: ['lugworm'] },
+    prefers: { weather: ['rain', 'storm'], bait: ['lugworm'] },
     fight: { behaviours: ['sulker', 'darter'], tempo: 0.52, stamina: 0.46 },
   },
   guttersnipe: {

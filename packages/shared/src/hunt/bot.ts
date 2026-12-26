@@ -117,6 +117,9 @@ export class HuntBot {
     if (at.mood !== this.mood) {
       this.mood = at.mood;
       this.workAt = now + this.skill.sees + this.random() * 2;
+      // A bite lasts no longer than a moment, and is waited for. Now and then a twitch looks like one.
+      if (at.mood === 'bites') this.workAt = now + this.skill.sees + this.random() * 0.8;
+      if (at.mood === 'nibbles') this.minds = this.random() < this.skill.misses;
     }
     const open = holdsLines(at.mood);
     if (!open) this.line = undefined;
@@ -185,6 +188,11 @@ export class HuntBot {
     }
     if (isCall(thing)) {
       return this.calls(now, { mood, away, turn });
+    }
+    if (thing.kind === 'nibbles') {
+      if (away > thing.near || (mood !== 'bites' && !(mood === 'nibbles' && this.minds))) return [];
+      this.workAt = Number.POSITIVE_INFINITY;
+      return [{ type: 'work' }];
     }
     if (thing.kind === 'strikes') {
       if (mood !== 'hums' || away > thing.near) return [];

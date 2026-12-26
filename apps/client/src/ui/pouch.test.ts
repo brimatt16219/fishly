@@ -77,6 +77,8 @@ describe('the pouch on the page', () => {
 describe('what gear gives, in words', () => {
   const everything: Required<GearGives> = {
     stats: { lure: 6, control: -14 },
+    ends: { within: 0.25, drain: 0.4 },
+    follows: 0.2,
     when: { time: ['dusk', 'night'], stats: { lure: 12 } },
     streak: { lure: 1.5, most: 10, back: 2 },
     strength: 4,

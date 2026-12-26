@@ -92,6 +92,11 @@ function placed(hunt, run, i, who, now) {
     const z = head.z + Math.cos(turn) * out;
     return { x, z, ready: now >= (run.sides?.get(i)?.from ?? 0) };
   }
+  if (hunt.thing.kind === 'nibbles') {
+    // At the end of the jetty, from where all the lines are as far. It takes a moment to turn round.
+    const [a, , c] = hunt.way.corners;
+    return { x: (a[0] + c[0]) / 2, z: (a[1] + c[1]) / 2, ready: now - run.moodAt > 0.5 };
+  }
   if (['strikes', 'sides', 'leads'].includes(hunt.thing.kind)) {
     // In boats that lie still, and follow a little now and then.
     const out = 9 + (i % 3);
