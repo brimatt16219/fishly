@@ -590,6 +590,9 @@ function checkEarn(entry: Entry, earn: Earn, content: Content): void {
     case 'stars':
       entry.whole('earn.pieces', earn.pieces, 1, 100);
       break;
+    case 'whispers':
+      entry.whole('earn.count', earn.count, 1, content.enchants.length);
+      break;
     case 'cup':
       entry.whole('earn.waters', earn.waters, 1, content.cups.courses[0]?.legs.length ?? 0);
       break;

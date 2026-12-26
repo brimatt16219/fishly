@@ -1,3 +1,4 @@
+import { BERTH_VISITORS } from './berthVisitors.ts';
 import { Entry, repeated, show } from './entry.ts';
 import { FESTIVAL_PAGE } from './festivals.ts';
 import type { YearDay } from './festivalTypes.ts';
@@ -22,6 +23,20 @@ export function checkFestivals(content: Content, problems: string[]): void {
     (kind === 'decor' ? aquarium.decor : kind === 'bobber' ? bobbers : styles).find(
       (one) => one.id === id,
     )?.earn;
+  // The guest berth holds one visitor at a time.
+  const berth = new Set<number>();
+  for (const { id, stays } of BERTH_VISITORS) {
+    const entry = new Entry(`Visitor ${show(id)}`, problems);
+    for (const { from, to } of stays) {
+      const lasts = ((inYear(to) - inYear(from) + 365) % 365) + 1;
+      entry.whole('its days', lasts, 7, 31);
+      for (let i = 0; i < lasts; i++) {
+        const day = (inYear(from) + i) % 365;
+        if (berth.has(day)) entry.fail('somebody else has the berth on one of its days.');
+        berth.add(day);
+      }
+    }
+  }
   /** Every day of the year on which one is on, to see that no two are at once. */
   const taken = new Map<number, string>();
   for (const festival of festivals) {

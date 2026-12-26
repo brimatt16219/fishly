@@ -1,6 +1,7 @@
 import { Entry, repeated } from './entry.ts';
 import { FEN_OPEN } from './fenGear.ts';
 import type { GearGives } from './gearTypes.ts';
+import { GEMS } from './gems.ts';
 import type { Content, Earn } from './types.ts';
 
 /** The checks of what gear gives and what a player gathers. `validate.ts` runs them with the rest. */
@@ -282,6 +283,11 @@ function checkStock({ parts, relics, stock, fish, areas }: Content, problems: st
       if (part.worth !== 0) entry.fail('stands for a win and is never traded, so its worth is 0.');
       continue;
     }
+    if (from.by === 'seam') {
+      entry.whole('worth', part.worth, 1, 100_000);
+      if (!GEMS.seams.some(({ gem }) => gem === part.id)) entry.fail('has no seam in any cave.');
+      continue;
+    }
     entry.whole('from.every', from.every, 2, 200);
     // Without a number, 999 of them would count as nothing in a trade.
     entry.whole('worth', part.worth, 1, 100_000);
@@ -315,8 +321,8 @@ function checkStock({ parts, relics, stock, fish, areas }: Content, problems: st
       ({ area: at, from, junk }) =>
         at === area && from.by === 'area' && from.every <= stock.rare && !junk,
     );
-  // What only a boss leaves makes no area one where parts are found.
-  const found = parts.filter(({ from }) => from.by !== 'boss');
+  // What only a boss leaves, or a wall, makes no area one where parts are found.
+  const found = parts.filter(({ from }) => from.by !== 'boss' && from.by !== 'seam');
   for (const area of new Set(found.map((part) => part.area))) {
     const { length } = plainOf(area);
     if (length < 2) list.fail(`${area} has ${length} plain parts and needs two, for prizes.`);

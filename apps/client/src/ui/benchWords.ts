@@ -133,8 +133,7 @@ export function takenBy(recipe: Recipe, times: number, bag: BagView): Taken[] {
     const have = bag.pouch[id] ?? 0;
     const need = count * times;
     const thing = thingInPouch(id);
-    const every =
-      thing && 'from' in thing && thing.from.by !== 'boss' ? thing.from.every : undefined;
+    const every = thing && 'from' in thing && 'every' in thing.from ? thing.from.every : undefined;
     const isShort = have < need && every !== undefined && !isRelic(id);
     return {
       id,

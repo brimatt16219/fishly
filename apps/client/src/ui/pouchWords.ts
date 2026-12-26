@@ -2,6 +2,7 @@ import {
   AREAS,
   type AreaId,
   FISH,
+  GEMS,
   PARTS,
   type Part,
   RELICS,
@@ -45,6 +46,10 @@ export function comesFrom(
   }
   const { from, area } = thing;
   if (from.by === 'boss') return [`${from.count} for every win over a great spirit`];
+  if (from.by === 'seam') {
+    const { length } = GEMS.seams.filter(({ gem }) => gem === thing.id);
+    return [`Chipped from cave walls, one a day at each of ${length} seams`];
+  }
   const start = from.level ?? STOCK.level;
   if (level < start) return [`Comes up beside fish from level ${start}`];
   const sure = sureWithin(from.every, since[thing.id] ?? 0, STOCK);

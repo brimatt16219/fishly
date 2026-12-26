@@ -244,7 +244,9 @@ export interface Part {
     /** Only beside these fish, and `every` counts only them. */
     | ({ by: 'species'; fish: readonly string[] } & Drop)
     /** So many for each win. */
-    | { by: 'boss'; boss: string; count: number };
+    | { by: 'boss'; boss: string; count: number }
+    /** Chipped out of a cave's wall, once a day at each seam of it (`gems.ts`). */
+    | { by: 'seam' };
 }
 
 export const ENCHANT_POOLS = ['plain', 'strong', 'bargain', 'second'] as const;

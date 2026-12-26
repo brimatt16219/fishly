@@ -201,6 +201,7 @@ import {
   songAt,
   songWays,
   statueFish,
+  staysNow,
   type Thing,
   type TrapView,
   tankDistance,
@@ -1263,7 +1264,7 @@ async function start(): Promise<void> {
   if (townsfolk) scene.add(townsfolk.group);
   /** Whoever goes about their day in a town, by the hour alone. */
   /** Those who are about at some hours only, or in some weathers. */
-  const COMERS = TOWNSFOLK.people.filter(({ comes }) => comes);
+  const COMERS = TOWNSFOLK.people.filter(({ comes, stays }) => comes ?? stays);
   const walkers = world ? new WalkersShow(models) : undefined;
   if (walkers) scene.add(walkers.group);
   // The guild statues' plates, on the clerk's square.
@@ -2040,9 +2041,10 @@ async function start(): Promise<void> {
         splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
         ripple: (x, z) => ripple(x, z),
         say: (words, lasts) => say(words, lasts),
-        rest: (name, x, z) => sound.playAt(name, x, z),
+        rest: (name, x, z, note) => sound.playAt(name, x, z, note === undefined ? {} : { note }),
         ask: (request) => link.askMidway(request),
         stopFishing: () => loop.walk(),
+        talkTo: (person) => talkToKeeper(person),
       })
     : undefined;
   if (small) isles?.group.add(small.group);
@@ -6005,7 +6007,7 @@ async function start(): Promise<void> {
     ...TOWNSFOLK.people.map((person) => ({
       label: talkLabel(person),
       get places() {
-        const isAway = person.comes && townsfolk?.gone.has(person.id);
+        const isAway = (person.comes ?? person.stays) && townsfolk?.gone.has(person.id);
         return isAway || rideShow.isLeaving(person.id) ? [] : [person];
       },
       use: () => talkTo(person),
@@ -8830,6 +8832,7 @@ async function start(): Promise<void> {
       sky.hour,
       player.position,
       weatherSeen() === 'fog' && timeOfDay(sky.hour) === 'night',
+      festival.clock,
     );
     lashShow?.update({
       delta,
@@ -9156,7 +9159,7 @@ async function start(): Promise<void> {
       midwayHere = crew.aboard
         ? undefined
         : (midway.use(player.position.x, player.position.z) ??
-          small?.hearth.use(player.position.x, player.position.z));
+          small?.use(player.position.x, player.position.z));
       emberHere = crew.aboard
         ? undefined
         : (ember.use(player.position.x, player.position.z) ??
@@ -9584,6 +9587,7 @@ async function start(): Promise<void> {
       const { alone = 0 } = person.comes ?? {};
       const isAbout =
         comesNow(person, { time: timeOfDay(sky.hour), weather: weatherSeen() }) &&
+        (!person.stays || staysNow(person.stays, festival.clock)) &&
         !others?.all.some(({ at }) => Math.hypot(at.x - person.x, at.z - person.z) < alone);
       if (isAbout) townsfolk?.gone.delete(person.id);
       else townsfolk?.gone.add(person.id);

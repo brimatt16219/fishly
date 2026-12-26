@@ -550,6 +550,11 @@ describe('where the followed quest leads', () => {
   it('is somewhere for every other step there is', () => {
     const fromTheCaldera =
       FISH.find((one) => one.area === 'emberjaw-caldera' && one.rarity === 'rare')?.id ?? '';
+    /** The very kind that is asked for, or one from the page that is. */
+    const asked = ({ fish: kind, area }: { fish?: string; area?: string }) =>
+      FISH.filter((one) => one.id === kind || one.area === area)
+        .slice(0, 1)
+        .map((one) => fish(one.id));
     for (const { id, steps } of QUESTS) {
       steps.forEach(({ hidden, task }, step) => {
         const bag =
@@ -557,7 +562,11 @@ describe('where the followed quest leads', () => {
             ? fishes(task.fish, task.count)
             : task.by === 'show' ||
                 (task.by === 'gather' && task.parts.some((part) => part.task.by === 'show'))
-              ? [fish('dock-sprat', { coat: 'mossback' }), fish(fromTheCaldera)]
+              ? [
+                  fish('dock-sprat', { coat: 'mossback' }),
+                  fish(fromTheCaldera),
+                  ...(task.by === 'show' ? asked(task.wants) : []),
+                ]
               : [];
         // Where the round of the crown begins, the page that shows it says.
         if (task.by === 'sail' && task.course) return;

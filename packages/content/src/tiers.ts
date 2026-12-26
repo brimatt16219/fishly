@@ -315,6 +315,7 @@ export function tiersOf(content: TierContent): Tiers {
       case 'pod':
       case 'firsts':
       case 'stars':
+      case 'whispers':
         return { level: 40 };
       case 'swap':
         return { level: levelsOf(content.raftmarket.area).from };
@@ -382,7 +383,8 @@ export function tiersOf(content: TierContent): Tiers {
   for (const { id } of content.traps.kinds) put('trap', id, tierAt(madeAt('trap', id)));
   for (const { id } of content.nets.kinds) put('net', id, tierAt(madeAt('net', id)));
   for (const { id, area, from, junk } of content.parts) {
-    const steps = from.by === 'boss' ? 1 : scarce(from.by === 'area' ? from.every : 1);
+    const steps =
+      from.by === 'boss' || from.by === 'seam' ? 1 : scarce(from.by === 'area' ? from.every : 1);
     put('part', id, junk ? 'trash' : tierAt({ level: levelsOf(area).from, steps }));
   }
   for (const { id, drop } of content.relics) {
