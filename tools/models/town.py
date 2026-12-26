@@ -229,7 +229,28 @@ def screwed_bed(m):
     lamp(m, -0.44, 1.98, -0.5, "wetCopperDark", "lampYellow")
 
 
-BEDS = (riser_bed, dry_bed, molar_bed, lace_bed, hammock_bed, bucket_bed, screwed_bed)
+def pegged_bed(m):
+    # A camp bed with felt under its feet, and a fly of canvas that is turned down at night.
+    for x in (-0.5, 0.5):
+        for z in (-0.86, 0, 0.86):
+            m.box(0.08, 0.5, 0.08).tilt(z=(1 if x > 0 else -1) * 12).at(x, 0.02, z).paint("woodPale")
+            m.box(0.2, 0.05, 0.2).at(x * 1.02, 0, z).paint("feltRed")
+        m.box(0.09, 0.09, 2.0).at(x, 0.48, 0).paint("woodPale")
+    m.box(1.0, 0.06, 1.94).at(0, 0.5, 0).paint("gardenWallTop")
+    bedding(m, 0.56, cover="dawnRust", band="canvas")
+    for x in (-0.72, 0.72):
+        m.box(0.09, 2.2, 0.09).at(x, 0, -1.0).paint("woodPale")
+        m.box(0.07, 1.7, 0.07).at(x, 0, 0.24).paint("woodPale")
+        m.box(0.03, 0.8, 0.03).tilt(x=-40).at(x, 0.02, 0.86).paint("rope")
+        m.box(0.08, 0.16, 0.08).at(x, 0, 0.9).paint("woodPale")
+    for i, z in enumerate((-0.9, -0.5, -0.1, 0.3)):
+        m.box(1.66, 0.06, 0.46).tilt(x=20).at(0, 2.14 - i * 0.15, z).paint(("canvas", "furShade")[i % 2])
+    for i in range(6):
+        m.box(0.2, 0.16, 0.04).at(-0.69 + i * 0.276, 1.46, 0.5).paint(("canvas", "dawnRust")[i % 2])
+    lamp(m, -0.46, 2.0, -0.6, "iron", "lampPaper")
+
+
+BEDS = (riser_bed, dry_bed, molar_bed, lace_bed, hammock_bed, bucket_bed, screwed_bed, pegged_bed)
 
 
 @model("inn-bed", GROUP, variants=len(BEDS))

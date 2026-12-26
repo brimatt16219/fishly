@@ -52,7 +52,7 @@ const THINGS: readonly Row[] = [
   // The survey: forty years of flags, a table under papers, and a level on three legs.
   ['day-level', 8.4, Y, 48.6, 30],
   ['bit-table', 14.8, Y, 55.4, -20, 0],
-  ['bit-papers', 14.8, Y + 0.72, 55.4, 10],
+  ['bit-map', 14.8, Y + 0.72, 55.4, 10],
   ['bit-chair', 13.4, Y, 56.4, 160, 0],
   ['day-flag', 4.4, Y, 43.2, 20],
   ['day-flag', -7.4, Y, 46.8, 200],

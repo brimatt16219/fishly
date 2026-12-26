@@ -115,6 +115,15 @@
   "islet-swelter": "islet-swelter.glb",
   "islet-swelter-huff": "islet-swelter-huff.glb",
   "inside-swelter": "inside-swelter.glb",
+  "islet-old-daylight-camp": "islet-old-daylight-camp.glb",
+  "islet-old-daylight-lake": "islet-old-daylight-lake.glb",
+  "islet-old-daylight-shelf": "islet-old-daylight-shelf.glb",
+  "islet-old-daylight-ferns": "islet-old-daylight-ferns.glb",
+  "islet-old-daylight-stones": "islet-old-daylight-stones.glb",
+  "islet-old-daylight-pans": "islet-old-daylight-pans.glb",
+  "islet-old-daylight-bay": "islet-old-daylight-bay.glb",
+  "islet-old-daylight": "islet-old-daylight.glb",
+  "islet-old-daylight-beasts": "islet-old-daylight-beasts.glb",
   "islet-stormcrown-isles-harbour": "islet-stormcrown-isles-harbour.glb",
   "islet-stormcrown-isles-terraces": "islet-stormcrown-isles-terraces.glb",
   "islet-stormcrown-isles-high": "islet-stormcrown-isles-high.glb",
@@ -1274,6 +1283,27 @@
       0.64,
       0.44
      ]
+    },
+    {
+     "node": "post-box__10",
+     "triangles": 276,
+     "min": [
+      -0.34,
+      0.0,
+      -0.37
+     ],
+     "max": [
+      0.34,
+      1.6,
+      0.315
+     ],
+     "lights": [],
+     "feet": [
+      -0.34,
+      -0.37,
+      0.34,
+      0.315
+     ]
     }
    ]
   },
@@ -1490,6 +1520,27 @@
       -0.04,
       -0.44,
       0.04
+     ]
+    },
+    {
+     "node": "post-flag__10",
+     "triangles": 120,
+     "min": [
+      -1.36,
+      0.9,
+      -0.07
+     ],
+     "max": [
+      -0.31,
+      2.3,
+      0.07
+     ],
+     "lights": [],
+     "feet": [
+      -0.46,
+      -0.06,
+      -0.31,
+      0.06
      ]
     }
    ]
@@ -1713,6 +1764,27 @@
       -0.25,
       1.48,
       0.25
+     ]
+    },
+    {
+     "node": "job-board__10",
+     "triangles": 552,
+     "min": [
+      -1.22,
+      0.0,
+      -0.18
+     ],
+     "max": [
+      1.22,
+      2.45,
+      0.18
+     ],
+     "lights": [],
+     "feet": [
+      -1.22,
+      -0.18,
+      1.22,
+      0.18
      ]
     }
    ]
@@ -27065,6 +27137,33 @@
       -1.15,
       0.742,
       1.15
+     ]
+    },
+    {
+     "node": "inn-bed__7",
+     "triangles": 510,
+     "min": [
+      -0.83,
+      0.0,
+      -1.116
+     ],
+     "max": [
+      0.83,
+      2.275,
+      1.0
+     ],
+     "lights": [
+      [
+       -0.46,
+       1.68,
+       -0.6
+      ]
+     ],
+     "feet": [
+      -0.79,
+      -1.045,
+      0.79,
+      1.0
      ]
     }
    ]
@@ -102728,6 +102827,174 @@
    ]
   },
   {
+   "name": "townsfolk-hannibal",
+   "group": "townsfolk",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-hannibal__0",
+     "triangles": 396,
+     "min": [
+      -0.705,
+      0.0,
+      -0.19
+     ],
+     "max": [
+      0.42,
+      2.096,
+      0.454
+     ],
+     "lights": [],
+     "feet": [
+      -0.705,
+      -0.19,
+      0.42,
+      0.454
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-hannibal-head",
+   "group": "townsfolk",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-hannibal-head__0",
+     "triangles": 216,
+     "min": [
+      -0.41,
+      -0.12,
+      -0.39
+     ],
+     "max": [
+      0.41,
+      0.73,
+      0.39
+     ],
+     "lights": [],
+     "feet": [
+      -0.41,
+      -0.39,
+      0.41,
+      0.39
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-faith",
+   "group": "townsfolk",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-faith__0",
+     "triangles": 264,
+     "min": [
+      -0.48,
+      0.0,
+      -0.2
+     ],
+     "max": [
+      0.725,
+      1.45,
+      0.723
+     ],
+     "lights": [],
+     "feet": [
+      -0.48,
+      -0.2,
+      0.725,
+      0.723
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-faith-head",
+   "group": "townsfolk",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-faith-head__0",
+     "triangles": 168,
+     "min": [
+      -0.352,
+      0.02,
+      -0.25
+     ],
+     "max": [
+      0.352,
+      0.92,
+      0.24
+     ],
+     "lights": [],
+     "feet": [
+      -0.352,
+      -0.25,
+      0.352,
+      0.24
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-mabel",
+   "group": "townsfolk",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-mabel__0",
+     "triangles": 228,
+     "min": [
+      -0.475,
+      0.0,
+      -0.25
+     ],
+     "max": [
+      0.43,
+      1.411,
+      0.693
+     ],
+     "lights": [],
+     "feet": [
+      -0.475,
+      -0.25,
+      0.43,
+      0.693
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-mabel-head",
+   "group": "townsfolk",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-mabel-head__0",
+     "triangles": 140,
+     "min": [
+      -0.27,
+      0.02,
+      -0.29
+     ],
+     "max": [
+      0.27,
+      1.0,
+      0.23
+     ],
+     "lights": [],
+     "feet": [
+      -0.27,
+      -0.29,
+      0.27,
+      0.23
+     ]
+    }
+   ]
+  },
+  {
    "name": "isle-stormcrown-harbour",
    "group": "islet-stormcrown-isles-harbour",
    "sits": "water",
@@ -127798,6 +128065,2357 @@
       -0.075,
       0.222,
       0.075
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-old-daylight-camp",
+   "group": "islet-old-daylight-camp",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-old-daylight-camp__0",
+     "triangles": 2949,
+     "min": [
+      -60.0,
+      -6.5,
+      28.0
+     ],
+     "max": [
+      60.0,
+      1.77,
+      100.463
+     ],
+     "lights": [],
+     "feet": [
+      -60.0,
+      28.0,
+      60.0,
+      100.463
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-old-daylight-lake",
+   "group": "islet-old-daylight-lake",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-old-daylight-lake__0",
+     "triangles": 4608,
+     "min": [
+      -45.074,
+      -0.3,
+      -30.949
+     ],
+     "max": [
+      45.16,
+      1.427,
+      44.5
+     ],
+     "lights": [],
+     "feet": [
+      -45.074,
+      -30.949,
+      45.16,
+      44.5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-old-daylight-shelf",
+   "group": "islet-old-daylight-shelf",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-old-daylight-shelf__0",
+     "triangles": 2552,
+     "min": [
+      -60.0,
+      -6.5,
+      -102.496
+     ],
+     "max": [
+      60.0,
+      1.671,
+      -11.0
+     ],
+     "lights": [],
+     "feet": [
+      -60.0,
+      -102.496,
+      60.0,
+      -11.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-old-daylight-shelf-high",
+   "group": "islet-old-daylight-shelf",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-old-daylight-shelf-high__0",
+     "triangles": 2427,
+     "min": [
+      -31.2,
+      -0.3,
+      -84.281
+     ],
+     "max": [
+      32.262,
+      20.89,
+      -26.343
+     ],
+     "lights": [],
+     "feet": [
+      -31.2,
+      -84.281,
+      32.262,
+      -26.343
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-old-daylight-ferns",
+   "group": "islet-old-daylight-ferns",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-old-daylight-ferns__0",
+     "triangles": 4848,
+     "min": [
+      -131.605,
+      -6.5,
+      -101.781
+     ],
+     "max": [
+      -28.0,
+      1.491,
+      16.0
+     ],
+     "lights": [],
+     "feet": [
+      -131.605,
+      -101.781,
+      -28.0,
+      16.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-old-daylight-stones",
+   "group": "islet-old-daylight-stones",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-old-daylight-stones__0",
+     "triangles": 4923,
+     "min": [
+      -131.33,
+      -6.5,
+      -16.0
+     ],
+     "max": [
+      -28.0,
+      1.575,
+      99.839
+     ],
+     "lights": [],
+     "feet": [
+      -131.33,
+      -16.0,
+      -28.0,
+      99.839
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-old-daylight-pans",
+   "group": "islet-old-daylight-pans",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-old-daylight-pans__0",
+     "triangles": 5000,
+     "min": [
+      28.0,
+      -6.5,
+      -98.339
+     ],
+     "max": [
+      136.233,
+      1.484,
+      16.0
+     ],
+     "lights": [],
+     "feet": [
+      28.0,
+      -98.339,
+      136.233,
+      16.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-old-daylight-bay",
+   "group": "islet-old-daylight-bay",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-old-daylight-bay__0",
+     "triangles": 4010,
+     "min": [
+      28.0,
+      -6.5,
+      -16.0
+     ],
+     "max": [
+      136.0,
+      2.154,
+      98.531
+     ],
+     "lights": [],
+     "feet": [
+      28.0,
+      -16.0,
+      136.0,
+      98.531
+     ]
+    }
+   ]
+  },
+  {
+   "name": "day-tent",
+   "group": "islet-old-daylight",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "day-tent__0",
+     "triangles": 316,
+     "min": [
+      -1.875,
+      0.0,
+      -1.65
+     ],
+     "max": [
+      1.875,
+      2.54,
+      1.65
+     ],
+     "lights": [
+      [
+       0.39,
+       1.4,
+       1.5
+      ]
+     ],
+     "feet": [
+      -1.17,
+      -1.38,
+      1.17,
+      1.38
+     ]
+    },
+    {
+     "node": "day-tent__1",
+     "triangles": 340,
+     "min": [
+      -2.1,
+      0.0,
+      -1.95
+     ],
+     "max": [
+      2.075,
+      2.74,
+      2.6
+     ],
+     "lights": [
+      [
+       0.45,
+       1.4,
+       1.8
+      ]
+     ],
+     "feet": [
+      -1.35,
+      -1.656,
+      1.35,
+      1.656
+     ]
+    },
+    {
+     "node": "day-tent__2",
+     "triangles": 424,
+     "min": [
+      -2.675,
+      0.0,
+      -3.35
+     ],
+     "max": [
+      2.675,
+      3.24,
+      3.89
+     ],
+     "lights": [
+      [
+       0.63,
+       1.4,
+       3.2
+      ]
+     ],
+     "feet": [
+      -1.89,
+      -2.944,
+      1.89,
+      2.944
+     ]
+    }
+   ]
+  },
+  {
+   "name": "day-kettle",
+   "group": "islet-old-daylight",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "day-kettle__0",
+     "triangles": 514,
+     "min": [
+      -1.033,
+      -0.02,
+      -1.062
+     ],
+     "max": [
+      1.097,
+      1.926,
+      1.098
+     ],
+     "lights": [
+      [
+       0.0,
+       0.6,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -0.85,
+      -0.85,
+      0.85,
+      0.85
+     ]
+    }
+   ]
+  },
+  {
+   "name": "day-log-seat",
+   "group": "islet-old-daylight",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "day-log-seat__0",
+     "triangles": 120,
+     "min": [
+      -1.18,
+      0.0,
+      -0.31
+     ],
+     "max": [
+      1.18,
+      0.68,
+      0.31
+     ],
+     "lights": [],
+     "feet": [
+      -1.15,
+      -0.35,
+      1.15,
+      0.35
+     ]
+    }
+   ]
+  },
+  {
+   "name": "day-level",
+   "group": "islet-old-daylight",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "day-level__0",
+     "triangles": 166,
+     "min": [
+      -0.476,
+      -0.021,
+      -0.36
+     ],
+     "max": [
+      0.476,
+      1.74,
+      0.542
+     ],
+     "lights": [],
+     "feet": [
+      -0.4,
+      -0.4,
+      0.4,
+      0.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "day-easel",
+   "group": "islet-old-daylight",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "day-easel__0",
+     "triangles": 168,
+     "min": [
+      -0.95,
+      -0.011,
+      -0.658
+     ],
+     "max": [
+      1.509,
+      1.885,
+      0.529
+     ],
+     "lights": [],
+     "feet": [
+      -0.6,
+      -0.4,
+      0.6,
+      0.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "day-flag",
+   "group": "islet-old-daylight",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "day-flag__0",
+     "triangles": 42,
+     "min": [
+      -0.045,
+      0.0,
+      -0.045
+     ],
+     "max": [
+      0.52,
+      1.3,
+      0.06
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "day-hollow",
+   "group": "islet-old-daylight",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "day-hollow__0",
+     "triangles": 484,
+     "min": [
+      -4.651,
+      -0.08,
+      -2.187
+     ],
+     "max": [
+      4.636,
+      0.373,
+      3.833
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "day-stone-ring",
+   "group": "islet-old-daylight",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "day-stone-ring__0",
+     "triangles": 368,
+     "min": [
+      -1.073,
+      -0.0,
+      -1.082
+     ],
+     "max": [
+      1.087,
+      0.242,
+      0.996
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "day-roots",
+   "group": "islet-old-daylight",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "day-roots__0",
+     "triangles": 460,
+     "min": [
+      -1.131,
+      -0.1,
+      -1.886
+     ],
+     "max": [
+      1.154,
+      7.74,
+      2.248
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "day-nest",
+   "group": "islet-old-daylight",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "day-nest__0",
+     "triangles": 596,
+     "min": [
+      -2.154,
+      -0.048,
+      -2.163
+     ],
+     "max": [
+      2.107,
+      0.975,
+      2.176
+     ],
+     "lights": [],
+     "feet": [
+      -1.7,
+      -1.7,
+      1.7,
+      1.7
+     ]
+    },
+    {
+     "node": "day-nest__1",
+     "triangles": 398,
+     "min": [
+      -2.051,
+      -0.182,
+      -2.187
+     ],
+     "max": [
+      2.073,
+      0.582,
+      2.196
+     ],
+     "lights": [],
+     "feet": [
+      -1.7,
+      -1.7,
+      1.7,
+      1.7
+     ]
+    }
+   ]
+  },
+  {
+   "name": "day-ribs",
+   "group": "islet-old-daylight",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "day-ribs__0",
+     "triangles": 600,
+     "min": [
+      -1.943,
+      -0.025,
+      -3.57
+     ],
+     "max": [
+      1.943,
+      3.264,
+      3.57
+     ],
+     "lights": [],
+     "feet": [
+      -1.615,
+      -3.675,
+      1.615,
+      3.675
+     ]
+    },
+    {
+     "node": "day-ribs__1",
+     "triangles": 576,
+     "min": [
+      -1.209,
+      -0.017,
+      -2.088
+     ],
+     "max": [
+      1.209,
+      2.14,
+      2.088
+     ],
+     "lights": [],
+     "feet": [
+      -0.977,
+      -2.16,
+      0.977,
+      2.16
+     ]
+    }
+   ]
+  },
+  {
+   "name": "day-skull",
+   "group": "islet-old-daylight",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "day-skull__0",
+     "triangles": 152,
+     "min": [
+      -1.007,
+      0.0,
+      -1.2
+     ],
+     "max": [
+      1.007,
+      1.923,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.9,
+      -1.5,
+      0.9,
+      1.5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "day-stone-beast",
+   "group": "islet-old-daylight",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "day-stone-beast__0",
+     "triangles": 562,
+     "min": [
+      -2.317,
+      0.0,
+      -7.4
+     ],
+     "max": [
+      3.52,
+      2.34,
+      9.9
+     ],
+     "lights": [],
+     "feet": [
+      -1.9,
+      -4.2,
+      1.9,
+      4.2
+     ]
+    },
+    {
+     "node": "day-stone-beast__1",
+     "triangles": 460,
+     "min": [
+      -2.267,
+      0.0,
+      -6.4
+     ],
+     "max": [
+      3.52,
+      2.476,
+      5.7
+     ],
+     "lights": [],
+     "feet": [
+      -1.7,
+      -3.2,
+      1.7,
+      3.2
+     ]
+    }
+   ]
+  },
+  {
+   "name": "beast-longneck-body",
+   "group": "islet-old-daylight-beasts",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "beast-longneck-body__0",
+     "triangles": 868,
+     "min": [
+      -1.99,
+      1.874,
+      -4.739
+     ],
+     "max": [
+      1.986,
+      5.921,
+      4.759
+     ],
+     "lights": []
+    },
+    {
+     "node": "beast-longneck-body__1",
+     "triangles": 688,
+     "min": [
+      -1.992,
+      1.874,
+      -4.5
+     ],
+     "max": [
+      1.975,
+      5.922,
+      5.055
+     ],
+     "lights": []
+    },
+    {
+     "node": "beast-longneck-body__2",
+     "triangles": 634,
+     "min": [
+      -1.932,
+      1.874,
+      -4.542
+     ],
+     "max": [
+      1.932,
+      5.923,
+      5.21
+     ],
+     "lights": []
+    }
+   ]
+  },
+  {
+   "name": "beast-longneck-head",
+   "group": "islet-old-daylight-beasts",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "beast-longneck-head__0",
+     "triangles": 280,
+     "min": [
+      -1.568,
+      -1.7,
+      -1.9
+     ],
+     "max": [
+      1.568,
+      0.24,
+      2.0
+     ],
+     "lights": [],
+     "feet": [
+      -1.568,
+      -1.9,
+      1.568,
+      2.0
+     ]
+    },
+    {
+     "node": "beast-longneck-head__1",
+     "triangles": 240,
+     "min": [
+      -1.568,
+      -1.7,
+      -1.9
+     ],
+     "max": [
+      1.568,
+      0.1,
+      2.0
+     ],
+     "lights": [],
+     "feet": [
+      -1.568,
+      -1.9,
+      1.568,
+      2.0
+     ]
+    },
+    {
+     "node": "beast-longneck-head__2",
+     "triangles": 240,
+     "min": [
+      -1.568,
+      -1.7,
+      -1.9
+     ],
+     "max": [
+      1.568,
+      0.1,
+      2.0
+     ],
+     "lights": [],
+     "feet": [
+      -1.568,
+      -1.9,
+      1.568,
+      2.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "beast-longneck-link",
+   "group": "islet-old-daylight-beasts",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "beast-longneck-link__0",
+     "triangles": 148,
+     "min": [
+      -0.5,
+      -0.517,
+      -0.12
+     ],
+     "max": [
+      0.47,
+      0.5,
+      1.12
+     ],
+     "lights": [],
+     "feet": [
+      -0.5,
+      -0.12,
+      0.47,
+      1.12
+     ]
+    },
+    {
+     "node": "beast-longneck-link__1",
+     "triangles": 148,
+     "min": [
+      -0.5,
+      -0.517,
+      -0.12
+     ],
+     "max": [
+      0.47,
+      0.5,
+      1.12
+     ],
+     "lights": [],
+     "feet": [
+      -0.5,
+      -0.12,
+      0.47,
+      1.12
+     ]
+    },
+    {
+     "node": "beast-longneck-link__2",
+     "triangles": 148,
+     "min": [
+      -0.5,
+      -0.517,
+      -0.12
+     ],
+     "max": [
+      0.47,
+      0.5,
+      1.12
+     ],
+     "lights": [],
+     "feet": [
+      -0.5,
+      -0.12,
+      0.47,
+      1.12
+     ]
+    }
+   ]
+  },
+  {
+   "name": "beast-longneck-thigh",
+   "group": "islet-old-daylight-beasts",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "beast-longneck-thigh__0",
+     "triangles": 100,
+     "min": [
+      -0.806,
+      -1.923,
+      -0.927
+     ],
+     "max": [
+      0.806,
+      0.514,
+      0.927
+     ],
+     "lights": [],
+     "feet": [
+      -0.806,
+      -0.927,
+      0.806,
+      0.927
+     ]
+    },
+    {
+     "node": "beast-longneck-thigh__1",
+     "triangles": 100,
+     "min": [
+      -0.806,
+      -1.923,
+      -0.927
+     ],
+     "max": [
+      0.806,
+      0.514,
+      0.927
+     ],
+     "lights": [],
+     "feet": [
+      -0.806,
+      -0.927,
+      0.806,
+      0.927
+     ]
+    },
+    {
+     "node": "beast-longneck-thigh__2",
+     "triangles": 100,
+     "min": [
+      -0.806,
+      -1.923,
+      -0.927
+     ],
+     "max": [
+      0.806,
+      0.514,
+      0.927
+     ],
+     "lights": [],
+     "feet": [
+      -0.806,
+      -0.927,
+      0.806,
+      0.927
+     ]
+    }
+   ]
+  },
+  {
+   "name": "beast-longneck-shin",
+   "group": "islet-old-daylight-beasts",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "beast-longneck-shin__0",
+     "triangles": 124,
+     "min": [
+      -0.703,
+      -1.7,
+      -0.703
+     ],
+     "max": [
+      0.703,
+      0.213,
+      0.703
+     ],
+     "lights": [],
+     "feet": [
+      -0.703,
+      -0.703,
+      0.703,
+      0.703
+     ]
+    },
+    {
+     "node": "beast-longneck-shin__1",
+     "triangles": 124,
+     "min": [
+      -0.703,
+      -1.7,
+      -0.703
+     ],
+     "max": [
+      0.703,
+      0.213,
+      0.703
+     ],
+     "lights": [],
+     "feet": [
+      -0.703,
+      -0.703,
+      0.703,
+      0.703
+     ]
+    },
+    {
+     "node": "beast-longneck-shin__2",
+     "triangles": 124,
+     "min": [
+      -0.703,
+      -1.7,
+      -0.703
+     ],
+     "max": [
+      0.703,
+      0.213,
+      0.703
+     ],
+     "lights": [],
+     "feet": [
+      -0.703,
+      -0.703,
+      0.703,
+      0.703
+     ]
+    }
+   ]
+  },
+  {
+   "name": "beast-crested-body",
+   "group": "islet-old-daylight-beasts",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "beast-crested-body__0",
+     "triangles": 472,
+     "min": [
+      -1.32,
+      1.299,
+      -3.0
+     ],
+     "max": [
+      1.267,
+      4.06,
+      3.0
+     ],
+     "lights": [],
+     "feet": [
+      -0.548,
+      -0.4,
+      0.188,
+      -0.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "beast-crested-head",
+   "group": "islet-old-daylight-beasts",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "beast-crested-head__0",
+     "triangles": 176,
+     "min": [
+      -1.146,
+      -1.2,
+      -3.2
+     ],
+     "max": [
+      1.146,
+      1.5,
+      2.2
+     ],
+     "lights": [],
+     "feet": [
+      -1.146,
+      -3.2,
+      1.146,
+      2.2
+     ]
+    }
+   ]
+  },
+  {
+   "name": "beast-crested-link",
+   "group": "islet-old-daylight-beasts",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "beast-crested-link__0",
+     "triangles": 160,
+     "min": [
+      -0.5,
+      -0.517,
+      -0.12
+     ],
+     "max": [
+      0.47,
+      0.66,
+      1.12
+     ],
+     "lights": [],
+     "feet": [
+      -0.5,
+      -0.12,
+      0.47,
+      1.12
+     ]
+    }
+   ]
+  },
+  {
+   "name": "beast-crested-thigh",
+   "group": "islet-old-daylight-beasts",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "beast-crested-thigh__0",
+     "triangles": 100,
+     "min": [
+      -0.538,
+      -1.415,
+      -0.618
+     ],
+     "max": [
+      0.538,
+      0.336,
+      0.618
+     ],
+     "lights": [],
+     "feet": [
+      -0.538,
+      -0.618,
+      0.538,
+      0.618
+     ]
+    }
+   ]
+  },
+  {
+   "name": "beast-crested-shin",
+   "group": "islet-old-daylight-beasts",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "beast-crested-shin__0",
+     "triangles": 124,
+     "min": [
+      -0.469,
+      -1.3,
+      -0.469
+     ],
+     "max": [
+      0.469,
+      0.142,
+      0.469
+     ],
+     "lights": [],
+     "feet": [
+      -0.469,
+      -0.469,
+      0.469,
+      0.469
+     ]
+    }
+   ]
+  },
+  {
+   "name": "beast-plated-body",
+   "group": "islet-old-daylight-beasts",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "beast-plated-body__0",
+     "triangles": 732,
+     "min": [
+      -1.5,
+      0.743,
+      -3.5
+     ],
+     "max": [
+      1.439,
+      5.0,
+      3.4
+     ],
+     "lights": [],
+     "feet": [
+      -1.262,
+      -3.5,
+      0.982,
+      3.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "beast-plated-head",
+   "group": "islet-old-daylight-beasts",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "beast-plated-head__0",
+     "triangles": 228,
+     "min": [
+      -1.26,
+      -1.1,
+      -1.5
+     ],
+     "max": [
+      1.26,
+      0.155,
+      2.1
+     ],
+     "lights": [],
+     "feet": [
+      -1.26,
+      -1.5,
+      1.26,
+      2.1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "beast-plated-link",
+   "group": "islet-old-daylight-beasts",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "beast-plated-link__0",
+     "triangles": 160,
+     "min": [
+      -0.5,
+      -0.517,
+      -0.12
+     ],
+     "max": [
+      0.47,
+      0.725,
+      1.12
+     ],
+     "lights": [],
+     "feet": [
+      -0.5,
+      -0.12,
+      0.47,
+      1.12
+     ]
+    }
+   ]
+  },
+  {
+   "name": "beast-plated-thigh",
+   "group": "islet-old-daylight-beasts",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "beast-plated-thigh__0",
+     "triangles": 100,
+     "min": [
+      -0.56,
+      -0.97,
+      -0.644
+     ],
+     "max": [
+      0.56,
+      0.43,
+      0.644
+     ],
+     "lights": [],
+     "feet": [
+      -0.56,
+      -0.644,
+      0.56,
+      0.644
+     ]
+    }
+   ]
+  },
+  {
+   "name": "beast-plated-shin",
+   "group": "islet-old-daylight-beasts",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "beast-plated-shin__0",
+     "triangles": 124,
+     "min": [
+      -0.488,
+      -0.85,
+      -0.488
+     ],
+     "max": [
+      0.488,
+      0.148,
+      0.488
+     ],
+     "lights": [],
+     "feet": [
+      -0.488,
+      -0.488,
+      0.488,
+      0.488
+     ]
+    }
+   ]
+  },
+  {
+   "name": "beast-sailed-body",
+   "group": "islet-old-daylight-beasts",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "beast-sailed-body__0",
+     "triangles": 740,
+     "min": [
+      -1.236,
+      0.592,
+      -3.5
+     ],
+     "max": [
+      1.236,
+      5.984,
+      3.4
+     ],
+     "lights": [],
+     "feet": [
+      -1.236,
+      -3.5,
+      1.236,
+      3.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "beast-sailed-head",
+   "group": "islet-old-daylight-beasts",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "beast-sailed-head__0",
+     "triangles": 192,
+     "min": [
+      -1.139,
+      -1.3,
+      -1.5
+     ],
+     "max": [
+      1.139,
+      0.12,
+      2.2
+     ],
+     "lights": [],
+     "feet": [
+      -1.139,
+      -1.5,
+      1.139,
+      2.2
+     ]
+    }
+   ]
+  },
+  {
+   "name": "beast-sailed-link",
+   "group": "islet-old-daylight-beasts",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "beast-sailed-link__0",
+     "triangles": 160,
+     "min": [
+      -0.5,
+      -0.517,
+      -0.2
+     ],
+     "max": [
+      0.47,
+      0.76,
+      1.12
+     ],
+     "lights": [],
+     "feet": [
+      -0.5,
+      -0.2,
+      0.47,
+      1.12
+     ]
+    }
+   ]
+  },
+  {
+   "name": "beast-sailed-thigh",
+   "group": "islet-old-daylight-beasts",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "beast-sailed-thigh__0",
+     "triangles": 100,
+     "min": [
+      -0.493,
+      -0.826,
+      -0.567
+     ],
+     "max": [
+      0.493,
+      0.384,
+      0.567
+     ],
+     "lights": [],
+     "feet": [
+      -0.493,
+      -0.567,
+      0.493,
+      0.567
+     ]
+    }
+   ]
+  },
+  {
+   "name": "beast-sailed-shin",
+   "group": "islet-old-daylight-beasts",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "beast-sailed-shin__0",
+     "triangles": 124,
+     "min": [
+      -0.43,
+      -0.72,
+      -0.43
+     ],
+     "max": [
+      0.43,
+      0.13,
+      0.43
+     ],
+     "lights": [],
+     "feet": [
+      -0.43,
+      -0.43,
+      0.43,
+      0.43
+     ]
+    }
+   ]
+  },
+  {
+   "name": "beast-horned-body",
+   "group": "islet-old-daylight-beasts",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "beast-horned-body__0",
+     "triangles": 668,
+     "min": [
+      -1.68,
+      0.793,
+      -3.4
+     ],
+     "max": [
+      1.636,
+      3.599,
+      3.3
+     ],
+     "lights": [],
+     "feet": [
+      -1.329,
+      -2.5,
+      1.1,
+      3.3
+     ]
+    },
+    {
+     "node": "beast-horned-body__1",
+     "triangles": 668,
+     "min": [
+      -1.68,
+      0.793,
+      -3.4
+     ],
+     "max": [
+      1.651,
+      3.54,
+      3.367
+     ],
+     "lights": [],
+     "feet": [
+      -1.329,
+      -2.5,
+      1.1,
+      3.3
+     ]
+    }
+   ]
+  },
+  {
+   "name": "beast-horned-head",
+   "group": "islet-old-daylight-beasts",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "beast-horned-head__0",
+     "triangles": 366,
+     "min": [
+      -2.445,
+      -0.9,
+      -0.458
+     ],
+     "max": [
+      2.445,
+      2.672,
+      2.42
+     ],
+     "lights": [],
+     "feet": [
+      -2.445,
+      -0.338,
+      2.445,
+      2.42
+     ]
+    },
+    {
+     "node": "beast-horned-head__1",
+     "triangles": 366,
+     "min": [
+      -2.202,
+      -0.9,
+      -0.458
+     ],
+     "max": [
+      2.202,
+      2.966,
+      2.42
+     ],
+     "lights": [],
+     "feet": [
+      -2.202,
+      -0.227,
+      2.202,
+      2.42
+     ]
+    }
+   ]
+  },
+  {
+   "name": "beast-horned-link",
+   "group": "islet-old-daylight-beasts",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "beast-horned-link__0",
+     "triangles": 148,
+     "min": [
+      -0.5,
+      -0.517,
+      -0.12
+     ],
+     "max": [
+      0.47,
+      0.5,
+      1.12
+     ],
+     "lights": [],
+     "feet": [
+      -0.5,
+      -0.12,
+      0.47,
+      1.12
+     ]
+    },
+    {
+     "node": "beast-horned-link__1",
+     "triangles": 148,
+     "min": [
+      -0.5,
+      -0.517,
+      -0.12
+     ],
+     "max": [
+      0.47,
+      0.5,
+      1.12
+     ],
+     "lights": [],
+     "feet": [
+      -0.5,
+      -0.12,
+      0.47,
+      1.12
+     ]
+    }
+   ]
+  },
+  {
+   "name": "beast-horned-thigh",
+   "group": "islet-old-daylight-beasts",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "beast-horned-thigh__0",
+     "triangles": 100,
+     "min": [
+      -0.627,
+      -1.234,
+      -0.721
+     ],
+     "max": [
+      0.627,
+      0.452,
+      0.721
+     ],
+     "lights": [],
+     "feet": [
+      -0.627,
+      -0.721,
+      0.627,
+      0.721
+     ]
+    },
+    {
+     "node": "beast-horned-thigh__1",
+     "triangles": 100,
+     "min": [
+      -0.627,
+      -1.234,
+      -0.721
+     ],
+     "max": [
+      0.627,
+      0.452,
+      0.721
+     ],
+     "lights": [],
+     "feet": [
+      -0.627,
+      -0.721,
+      0.627,
+      0.721
+     ]
+    }
+   ]
+  },
+  {
+   "name": "beast-horned-shin",
+   "group": "islet-old-daylight-beasts",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "beast-horned-shin__0",
+     "triangles": 124,
+     "min": [
+      -0.547,
+      -1.1,
+      -0.547
+     ],
+     "max": [
+      0.547,
+      0.166,
+      0.547
+     ],
+     "lights": [],
+     "feet": [
+      -0.547,
+      -0.547,
+      0.547,
+      0.547
+     ]
+    },
+    {
+     "node": "beast-horned-shin__1",
+     "triangles": 124,
+     "min": [
+      -0.547,
+      -1.1,
+      -0.547
+     ],
+     "max": [
+      0.547,
+      0.166,
+      0.547
+     ],
+     "lights": [],
+     "feet": [
+      -0.547,
+      -0.547,
+      0.547,
+      0.547
+     ]
+    }
+   ]
+  },
+  {
+   "name": "beast-armoured-body",
+   "group": "islet-old-daylight-beasts",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "beast-armoured-body__0",
+     "triangles": 664,
+     "min": [
+      -2.69,
+      0.332,
+      -3.7
+     ],
+     "max": [
+      2.69,
+      3.04,
+      3.5
+     ],
+     "lights": [],
+     "feet": [
+      -2.077,
+      -3.7,
+      2.077,
+      3.5
+     ]
+    },
+    {
+     "node": "beast-armoured-body__1",
+     "triangles": 664,
+     "min": [
+      -2.69,
+      0.332,
+      -3.7
+     ],
+     "max": [
+      2.69,
+      3.04,
+      3.5
+     ],
+     "lights": [],
+     "feet": [
+      -2.077,
+      -3.7,
+      2.077,
+      3.5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "beast-armoured-head",
+   "group": "islet-old-daylight-beasts",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "beast-armoured-head__0",
+     "triangles": 168,
+     "min": [
+      -1.408,
+      -0.6,
+      -0.2
+     ],
+     "max": [
+      1.408,
+      0.749,
+      1.87
+     ],
+     "lights": [],
+     "feet": [
+      -1.408,
+      -0.2,
+      1.408,
+      1.87
+     ]
+    },
+    {
+     "node": "beast-armoured-head__1",
+     "triangles": 168,
+     "min": [
+      -1.408,
+      -0.6,
+      -0.2
+     ],
+     "max": [
+      1.408,
+      0.749,
+      1.87
+     ],
+     "lights": [],
+     "feet": [
+      -1.408,
+      -0.2,
+      1.408,
+      1.87
+     ]
+    }
+   ]
+  },
+  {
+   "name": "beast-armoured-club",
+   "group": "islet-old-daylight-beasts",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "beast-armoured-club__0",
+     "triangles": 84,
+     "min": [
+      -0.873,
+      -0.0,
+      -0.244
+     ],
+     "max": [
+      0.912,
+      0.624,
+      0.842
+     ],
+     "lights": [],
+     "feet": [
+      -0.873,
+      -0.244,
+      0.912,
+      0.842
+     ]
+    },
+    {
+     "node": "beast-armoured-club__1",
+     "triangles": 84,
+     "min": [
+      -0.875,
+      -0.0,
+      -0.234
+     ],
+     "max": [
+      0.901,
+      0.589,
+      0.841
+     ],
+     "lights": [],
+     "feet": [
+      -0.875,
+      -0.234,
+      0.901,
+      0.841
+     ]
+    }
+   ]
+  },
+  {
+   "name": "beast-armoured-link",
+   "group": "islet-old-daylight-beasts",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "beast-armoured-link__0",
+     "triangles": 160,
+     "min": [
+      -0.5,
+      -0.517,
+      -0.12
+     ],
+     "max": [
+      0.47,
+      0.54,
+      1.12
+     ],
+     "lights": [],
+     "feet": [
+      -0.5,
+      -0.12,
+      0.47,
+      1.12
+     ]
+    },
+    {
+     "node": "beast-armoured-link__1",
+     "triangles": 160,
+     "min": [
+      -0.5,
+      -0.517,
+      -0.12
+     ],
+     "max": [
+      0.47,
+      0.54,
+      1.12
+     ],
+     "lights": [],
+     "feet": [
+      -0.5,
+      -0.12,
+      0.47,
+      1.12
+     ]
+    }
+   ]
+  },
+  {
+   "name": "beast-armoured-thigh",
+   "group": "islet-old-daylight-beasts",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "beast-armoured-thigh__0",
+     "triangles": 100,
+     "min": [
+      -0.582,
+      -0.875,
+      -0.67
+     ],
+     "max": [
+      0.582,
+      0.474,
+      0.67
+     ],
+     "lights": [],
+     "feet": [
+      -0.582,
+      -0.67,
+      0.582,
+      0.67
+     ]
+    },
+    {
+     "node": "beast-armoured-thigh__1",
+     "triangles": 100,
+     "min": [
+      -0.582,
+      -0.875,
+      -0.67
+     ],
+     "max": [
+      0.582,
+      0.474,
+      0.67
+     ],
+     "lights": [],
+     "feet": [
+      -0.582,
+      -0.67,
+      0.582,
+      0.67
+     ]
+    }
+   ]
+  },
+  {
+   "name": "beast-armoured-shin",
+   "group": "islet-old-daylight-beasts",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "beast-armoured-shin__0",
+     "triangles": 124,
+     "min": [
+      -0.508,
+      -0.75,
+      -0.508
+     ],
+     "max": [
+      0.508,
+      0.154,
+      0.508
+     ],
+     "lights": [],
+     "feet": [
+      -0.508,
+      -0.508,
+      0.508,
+      0.508
+     ]
+    },
+    {
+     "node": "beast-armoured-shin__1",
+     "triangles": 124,
+     "min": [
+      -0.508,
+      -0.75,
+      -0.508
+     ],
+     "max": [
+      0.508,
+      0.154,
+      0.508
+     ],
+     "lights": [],
+     "feet": [
+      -0.508,
+      -0.508,
+      0.508,
+      0.508
+     ]
+    }
+   ]
+  },
+  {
+   "name": "beast-flyer-body",
+   "group": "islet-old-daylight-beasts",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "beast-flyer-body__0",
+     "triangles": 232,
+     "min": [
+      -0.999,
+      1.036,
+      -3.17
+     ],
+     "max": [
+      0.999,
+      2.35,
+      1.6
+     ],
+     "lights": [],
+     "feet": [
+      -0.939,
+      -1.7,
+      0.939,
+      1.6
+     ]
+    },
+    {
+     "node": "beast-flyer-body__1",
+     "triangles": 232,
+     "min": [
+      -0.999,
+      1.036,
+      -3.17
+     ],
+     "max": [
+      0.999,
+      2.35,
+      1.6
+     ],
+     "lights": [],
+     "feet": [
+      -0.939,
+      -1.7,
+      0.939,
+      1.6
+     ]
+    }
+   ]
+  },
+  {
+   "name": "beast-flyer-head",
+   "group": "islet-old-daylight-beasts",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "beast-flyer-head__0",
+     "triangles": 172,
+     "min": [
+      -0.47,
+      -0.36,
+      -1.4
+     ],
+     "max": [
+      0.47,
+      1.2,
+      3.0
+     ],
+     "lights": [],
+     "feet": [
+      -0.47,
+      -1.4,
+      0.47,
+      3.0
+     ]
+    },
+    {
+     "node": "beast-flyer-head__1",
+     "triangles": 172,
+     "min": [
+      -0.47,
+      -0.36,
+      -1.9
+     ],
+     "max": [
+      0.47,
+      0.8,
+      3.0
+     ],
+     "lights": [],
+     "feet": [
+      -0.47,
+      -1.9,
+      0.47,
+      3.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "beast-flyer-arm",
+   "group": "islet-old-daylight-beasts",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "beast-flyer-arm__0",
+     "triangles": 68,
+     "min": [
+      0.0,
+      -0.22,
+      -1.75
+     ],
+     "max": [
+      2.75,
+      0.22,
+      0.225
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      -1.75,
+      2.75,
+      0.225
+     ]
+    },
+    {
+     "node": "beast-flyer-arm__1",
+     "triangles": 68,
+     "min": [
+      0.0,
+      -0.22,
+      -1.75
+     ],
+     "max": [
+      2.75,
+      0.22,
+      0.225
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      -1.75,
+      2.75,
+      0.225
+     ]
+    }
+   ]
+  },
+  {
+   "name": "beast-flyer-hand",
+   "group": "islet-old-daylight-beasts",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "beast-flyer-hand__0",
+     "triangles": 82,
+     "min": [
+      0.0,
+      -0.17,
+      -1.5
+     ],
+     "max": [
+      3.2,
+      0.17,
+      0.46
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      -1.5,
+      3.2,
+      0.46
+     ]
+    },
+    {
+     "node": "beast-flyer-hand__1",
+     "triangles": 82,
+     "min": [
+      0.0,
+      -0.17,
+      -1.5
+     ],
+     "max": [
+      3.2,
+      0.17,
+      0.46
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      -1.5,
+      3.2,
+      0.46
+     ]
+    }
+   ]
+  },
+  {
+   "name": "beast-flyer-link",
+   "group": "islet-old-daylight-beasts",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "beast-flyer-link__0",
+     "triangles": 148,
+     "min": [
+      -0.5,
+      -0.517,
+      -0.12
+     ],
+     "max": [
+      0.47,
+      0.5,
+      1.12
+     ],
+     "lights": [],
+     "feet": [
+      -0.5,
+      -0.12,
+      0.47,
+      1.12
+     ]
+    },
+    {
+     "node": "beast-flyer-link__1",
+     "triangles": 148,
+     "min": [
+      -0.5,
+      -0.517,
+      -0.12
+     ],
+     "max": [
+      0.47,
+      0.5,
+      1.12
+     ],
+     "lights": [],
+     "feet": [
+      -0.5,
+      -0.12,
+      0.47,
+      1.12
+     ]
+    }
+   ]
+  },
+  {
+   "name": "beast-flyer-thigh",
+   "group": "islet-old-daylight-beasts",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "beast-flyer-thigh__0",
+     "triangles": 100,
+     "min": [
+      -0.224,
+      -0.668,
+      -0.258
+     ],
+     "max": [
+      0.224,
+      0.14,
+      0.258
+     ],
+     "lights": [],
+     "feet": [
+      -0.224,
+      -0.258,
+      0.224,
+      0.258
+     ]
+    },
+    {
+     "node": "beast-flyer-thigh__1",
+     "triangles": 100,
+     "min": [
+      -0.224,
+      -0.668,
+      -0.258
+     ],
+     "max": [
+      0.224,
+      0.14,
+      0.258
+     ],
+     "lights": [],
+     "feet": [
+      -0.224,
+      -0.258,
+      0.224,
+      0.258
+     ]
+    }
+   ]
+  },
+  {
+   "name": "beast-flyer-shin",
+   "group": "islet-old-daylight-beasts",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "beast-flyer-shin__0",
+     "triangles": 124,
+     "min": [
+      -0.195,
+      -0.62,
+      -0.195
+     ],
+     "max": [
+      0.195,
+      0.059,
+      0.195
+     ],
+     "lights": [],
+     "feet": [
+      -0.195,
+      -0.195,
+      0.195,
+      0.195
+     ]
+    },
+    {
+     "node": "beast-flyer-shin__1",
+     "triangles": 124,
+     "min": [
+      -0.195,
+      -0.62,
+      -0.195
+     ],
+     "max": [
+      0.195,
+      0.059,
+      0.195
+     ],
+     "lights": [],
+     "feet": [
+      -0.195,
+      -0.195,
+      0.195,
+      0.195
      ]
     }
    ]

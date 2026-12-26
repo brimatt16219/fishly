@@ -73,10 +73,10 @@ export const INN_SPOTS: Readonly<Record<OutdoorInn, InnSpots>> = {
   },
 };
 
-/** The bed of a town as a row of its list. The version is the town's place among the towns after Lanternquay. */
+/** The bed of a town as a row of its list. The version is the town's place among those above. */
 export function innThings(town: OutdoorInn): Row[] {
   const [x, y, z, turn] = INN_SPOTS[town].bed;
-  return [['inn-bed', x, y, z, turn, TOWN_IDS.indexOf(town) - 1]];
+  return [['inn-bed', x, y, z, turn, Object.keys(INN_SPOTS).indexOf(town)]];
 }
 
 /** It stands in the way, all of it. */

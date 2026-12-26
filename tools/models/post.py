@@ -14,7 +14,7 @@ import math
 
 from kit import model
 
-TOWNS = 10
+TOWNS = 11
 GROUP = "post"
 
 
@@ -185,7 +185,21 @@ def sound_box(m):
         m.lathe([(r - 0.09, 0), (r, 0.01), (r, 0.08), (r - 0.09, 0.09)], 8).at(0.4, 0.02 + k * 0.08, 0.2).paint("rope")
 
 
-BOXES = (quay_box, stair_box, fen_box, maw_box, boot_box, wreck_box, rain_box, gale_box, choir_box, sound_box)
+def camp_box(m):
+    # A tin trunk on three survey staves, wrapped in felt so that the lid cannot be heard.
+    for a, b in ((-0.2, 0.16), (0.2, 0.16), (0, -0.22)):
+        for i in range(4):
+            m.box(0.08, 0.2, 0.08).at(a * (1.5 - i * 0.2), i * 0.19, b * (1.5 - i * 0.2)).paint(("canvasRed", "paintWhite")[i % 2])
+    m.box(0.62, 0.7, 0.5).at(0, 0.74, 0).paint("parasolDark")
+    m.box(0.68, 0.14, 0.56).at(0, 1.36, 0).paint("furShade")
+    m.box(0.6, 0.1, 0.48).at(0, 1.5, 0).paint("parasolDark")
+    for x in (-0.22, 0.22):
+        m.box(0.07, 0.86, 0.54).at(x, 0.74, 0).paint("bootLeather")
+        m.box(0.1, 0.1, 0.04).at(x, 1.3, 0.29).paint("brass")
+    slot(m, 1.2, 0.27)
+
+
+BOXES = (quay_box, stair_box, fen_box, maw_box, boot_box, wreck_box, rain_box, gale_box, choir_box, sound_box, camp_box)
 # The staff of the flag of each: how far to its side, from which height and up to which.
 FLAGS = (
     (-0.44, 1.0, 2.3), (-0.44, 0.86, 2.1), (-0.42, 1.0, 2.35), (-0.42, 0.9, 2.15),
@@ -193,6 +207,7 @@ FLAGS = (
     (-0.46, 0.9, 2.3),
     (-0.42, 0.0, 2.2),
     (-0.48, 0.0, 2.3),
+    (-0.42, 0.9, 2.2),
 )
 
 
@@ -421,7 +436,23 @@ def sound_board(m):
     tags(m, 0.5, 0.07, 1.6, pin="dustWhite", lean=0.4)
 
 
-BOARDS = (quay_board, stair_board, fen_board, maw_board, boot_board, wreck_board, rain_board, gale_board, choir_board, sound_board)
+def camp_board(m):
+    # The first page, on canvas, laced between two staves. The jobs hang where the island should be.
+    for x in (-1.04, 1.04):
+        for i in range(5):
+            m.box(0.12, 0.49, 0.12).at(x, i * 0.49, 0).paint(("paintWhite", "canvasRed")[i % 2])
+        m.box(0.36, 0.1, 0.36).at(x, 0, 0).paint("dawnTrunk")
+    m.box(1.8, 1.7, 0.06).at(0, 0.42, -0.03).paint("canvas")
+    m.box(1.8, 0.12, 0.09).at(0, 2.06, -0.03).paint("woodPale")
+    m.box(1.8, 0.1, 0.09).at(0, 0.36, -0.03).paint("woodPale")
+    for i in range(3):
+        for x in (-0.96, 0.96):
+            m.box(0.16, 0.05, 0.05).tilt(z=20 if i % 2 else -20).at(x, 0.7 + i * 0.5, 0).paint("rope")
+    m.box(0.2, 0.05, 0.02).at(0.74, 1.88, 0.02).paint("canvasRed")
+    tags(m, 0.52, 0.05, 1.6, pin="canvasRed", lean=0.6)
+
+
+BOARDS = (quay_board, stair_board, fen_board, maw_board, boot_board, wreck_board, rain_board, gale_board, choir_board, sound_board, camp_board)
 
 
 @model("job-board", GROUP, variants=TOWNS)
