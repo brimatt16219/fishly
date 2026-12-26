@@ -8,6 +8,7 @@ import { INN_SPOTS, type OutdoorInn } from './maps/innThings.ts';
 import { onBoot } from './places/frostspireReach/at.ts';
 import { onSoundings } from './places/godsdeep/at.ts';
 import { inSea, QUAY } from './places/lashings/at.ts';
+import { onDaylight } from './places/oldDaylight/at.ts';
 import { onCrown } from './places/stormcrown/at.ts';
 import { onSwelter } from './places/swelter/at.ts';
 import { SEA } from './sea.ts';
@@ -38,6 +39,7 @@ const LIES: Readonly<Record<OutdoorInn, { at: Spot; turn: number }>> = {
   lashings: { at: (x, z) => inSea(QUAY.at(x, z)), turn: QUAY.turn },
   swelter: { at: onSwelter, turn: 0 },
   'stormcrown-isles': { at: onCrown, turn: 0 },
+  'old-daylight': { at: onDaylight, turn: 0 },
 };
 
 /** Where the keeper of an inn stands, for `innFolk.ts`. */
@@ -139,6 +141,13 @@ export const INNS: readonly Inn[] = [
     gives: 'That one, on the left. It hangs by one bolt. If you wake up level, it was me.',
     has: 'Yours is as you left it, but smooth. I have been over it with my hand. And the iron.',
   },
+  inn('old-daylight', {
+    name: 'The Long Canvas',
+    person: 'mabel',
+    gives:
+      'Yours. It is by the wall that glows a little in the mornings. All of them do, but that one more.',
+    has: 'Yours is made up. I shook the grey out of it. It comes in on people.',
+  }),
 ];
 
 /** The inn of a town or a camp, by the id that is saved with a player. */

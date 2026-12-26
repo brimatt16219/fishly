@@ -67,6 +67,7 @@ import { checkBosses } from './validateBosses.ts';
 import { checkChoir } from './validateChoir.ts';
 import { checkComforts } from './validateComforts.ts';
 import { checkCrews } from './validateCrews.ts';
+import { checkDaylight } from './validateDaylight.ts';
 import { checkDeeds } from './validateDeeds.ts';
 import { bloomWaters, checkEmber } from './validateEmber.ts';
 import { checkFar } from './validateFar.ts';
@@ -157,6 +158,7 @@ export function validate(content: Content): string[] {
   checkLamps(content, problems);
   checkSlagwater(content, problems);
   checkPour(content, problems);
+  checkDaylight(content, problems);
   checkStorm(content, problems);
   checkChoir(content, problems);
   checkGodsdeep(content, problems);
@@ -593,6 +595,7 @@ function checkEarn(entry: Entry, earn: Earn, content: Content): void {
     case 'lamps':
       break;
     case 'rounds':
+    case 'evenings':
       entry.whole('earn.count', earn.count, 1, 200);
       break;
     case 'quest':
@@ -1810,7 +1813,8 @@ function checkQuickWaters({ quickWaters, areas }: Content, problems: string[]): 
   const waters = new Set(areas.flatMap(({ habitats }) => habitats.map(({ id }) => id)));
   for (const [id, wait] of Object.entries(quickWaters)) {
     if (!waters.has(id)) entry.fail(`${show(id)} is no water.`);
-    entry.range(id, wait, 0.3, 0.95);
+    // Over 1 is a water that keeps one waiting, such as tar.
+    entry.range(id, wait, 0.3, 1.6);
   }
 }
 

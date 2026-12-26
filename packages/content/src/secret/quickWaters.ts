@@ -25,6 +25,10 @@ export const QUICK_WATERS: QuickWaters = {
   'bright-basin': 0.5,
   'great-basin': 0.5,
   'woken-pool': 0.6,
+  // Everything in the tar takes its time: the one wait that is longer. What bites there is heavy.
+  'tar-pans': 1.5,
+  // Filled at dusk after a full ring, and dry again at six.
+  'ring-hollows': 0.7,
   // What has just come down four shelves is hungry, and it is gone again in minutes.
   ...Object.fromEntries(POUR.roads.map(({ habitat }) => [habitat, 0.75])),
 };

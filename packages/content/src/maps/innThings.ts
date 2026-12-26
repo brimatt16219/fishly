@@ -65,6 +65,12 @@ export const INN_SPOTS: Readonly<Record<OutdoorInn, InnSpots>> = {
     keeper: [-15, 1.8, 140.5, 15],
     wakes: [-17.4, 141.7],
   },
+  // Before the long tent of the survey.
+  'old-daylight': {
+    bed: [-6.6, 1, 57.4, 0],
+    keeper: [-9.2, 1, 59.6, 25],
+    wakes: [-6.6, 59.4],
+  },
 };
 
 /** The bed of a town as a row of its list. The version is the town's place among the towns after Lanternquay. */
