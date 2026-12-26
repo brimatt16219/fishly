@@ -2,6 +2,7 @@ import type { Inside, InsideRoom, PlacedRoom } from '../insideTypes.ts';
 import { CAVE_INSIDES } from './caveInsides.ts';
 import { CHOIR_INSIDES, CITY } from './choirInsides.ts';
 import { CORAL_INSIDES } from './coralInsides.ts';
+import { DANGLES_INSIDES, SKY } from './danglesInsides.ts';
 import { DAYLIGHT_INSIDES } from './daylightInsides.ts';
 import { EMBER_INSIDES } from './emberInsides.ts';
 import { FEN_INSIDES } from './fenInsides.ts';
@@ -45,6 +46,7 @@ export const INSIDES: readonly Inside[] = [
   MOON_INSIDE,
   FLAT_INSIDE,
   ...DAYLIGHT_INSIDES,
+  ...DANGLES_INSIDES,
 ];
 
 /** The first row of rooms lies here, past the sea and everything else that is off the chart. */
@@ -72,6 +74,7 @@ export const INSIDE_ROOMS: readonly PlacedRoom[] = INSIDES.flatMap((inside) =>
     // The drowned city lies together, where the plan of the world has it (`planned.ts`).
     ...CITY[room.id],
     ...LEDGES[room.id],
+    ...SKY[room.id],
   },
 }));
 

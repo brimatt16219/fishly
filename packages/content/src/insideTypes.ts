@@ -5,7 +5,7 @@ import type { Fall } from './maps/coralSteps.ts';
 import type { Pool } from './maps/islets.ts';
 import type { Row } from './maps/rows.ts';
 import type { RainId } from './templeTypes.ts';
-import type { AreaId, Corner, HiddenPlace, SeaPlace, TimeOfDay } from './types.ts';
+import type { AreaId, Corner, HiddenPlace, SeaPlace, TimeOfDay, Way } from './types.ts';
 
 /**
  * What lies indoors, as data: caves, cellars, halls and homes. An inside is a
@@ -143,6 +143,8 @@ export interface RoomPool {
   dreamt?: true;
   /** It rises and sinks, so the page draws it by itself. Its height on the map is its highest. */
   moves?: true;
+  /** No water at all, but cloud, which the page draws. */
+  cloud?: true;
 }
 
 /** The outlines of a room, which Blender builds its shell from. */
@@ -182,6 +184,11 @@ export interface RoomShape {
       }
     >
   >;
+  /**
+   * It is no room but isles over nothing: only on these does one stand. Each has a model of its own,
+   * `inside-<room>-<isle>`, and with `lifts` the page moves all of it up and down (`dangles.ts`).
+   */
+  isles?: Readonly<Record<string, { y: number; outline: readonly Corner[]; lifts?: true }>>;
   /** Parts of the shell with no wall at all: an edge one looks over. */
   open?: readonly { x: number; z: number; width: number; depth: number }[];
 }
@@ -229,6 +236,8 @@ export interface InsideRoom {
   hung?: readonly Row[];
   walkways?: readonly Row[];
   walls?: readonly (readonly Corner[])[];
+  /** What is there to be walked on only at times, round the room's middle too. */
+  ways?: readonly (Omit<Way, 'walkways'> & { walkways: readonly Row[] })[];
   /** How much of its box each of its own models blocks. */
   blocking?: Readonly<Record<string, number>>;
   /** Where it asks for gear against cold, storm or depth, round the room's own middle. */

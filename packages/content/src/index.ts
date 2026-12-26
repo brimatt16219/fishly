@@ -8,6 +8,7 @@
 import { BELLOWS_FISH } from './fish/bellows.ts';
 import { CINDERBLOOM_BEDS_FISH } from './fish/cinderbloomBeds.ts';
 import { CORAL_STEPS_FISH } from './fish/coralSteps.ts';
+import { DANGLES_FISH } from './fish/dangles.ts';
 import { DAWDLER_FISH } from './fish/dawdler.ts';
 import { DRIZZLE_END_FISH } from './fish/drizzleEnd.ts';
 import { EMBERJAW_CALDERA_FISH } from './fish/emberjawCaldera.ts';
@@ -137,6 +138,8 @@ export { CUPS } from './cups.ts';
 export type * from './cupTypes.ts';
 export { DAILY } from './daily.ts';
 export type { DailyGift, DailyRules, TreatSpot } from './dailyTypes.ts';
+export { DANGLES } from './dangles.ts';
+export type * from './danglesTypes.ts';
 export { DAWDLER, DAWDLER_JOINTS } from './dawdler.ts';
 export { DAYLIGHT } from './daylight.ts';
 export type * from './daylightTypes.ts';
@@ -559,6 +562,7 @@ export const FISH: readonly FishSpecies[] = [
   ...FROSTSPIRE_REACH_FISH,
   ...SWELTER_FISH,
   ...OLD_DAYLIGHT_FISH,
+  ...DANGLES_FISH,
   ...STORMCROWN_FISH,
   ...STORMCROWN_BASIN_FISH,
   ...SUNKEN_CHOIR_FISH,

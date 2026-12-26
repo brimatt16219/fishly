@@ -159,6 +159,8 @@ MODULES = (
     "place_old_daylight_tale",
     "place_old_daylight_insides",
     "place_old_daylight_gear",
+    "place_dangles",
+    "place_dangles_folk",
     "place_storm",
     "place_storm_things",
     "place_storm_folk",

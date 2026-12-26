@@ -221,7 +221,7 @@ function checkRoom({ areas, ...content }: Content, room: InsideRoom, problems: s
   entry.text('name', room.name, LONGEST_NAME + 4);
   const { shape, look, pools = [], turns = [] } = room;
   entry.range('floor', shape.floor, 0.3, 4);
-  entry.range('wall', shape.wall, 2, 9);
+  if (!shape.isles) entry.range('wall', shape.wall, 2, 9);
   for (const [name, { y }] of Object.entries(shape.raised ?? {})) {
     entry.range(`the height of ${name}`, y, shape.floor + 0.05, shape.floor + 8);
   }
@@ -236,7 +236,7 @@ function checkRoom({ areas, ...content }: Content, room: InsideRoom, problems: s
     if (!waters.includes(habitat)) entry.fail(`${show(habitat)} is not a water of ${area}.`);
     const water = shape.pools?.[pool];
     if (!water) entry.fail(`it has no outline of its pool ${show(pool)}.`);
-    else if (!water.drains && !water.song && water.y >= shape.floor)
+    else if (!water.drains && !water.song && !shape.isles && water.y >= shape.floor)
       entry.fail('its water stands over its floor.');
     for (const [name, color] of Object.entries(glow)) entry.color(`glow.${name}`, color);
     // The water is the lamp: brighter at its rim than anything round it.

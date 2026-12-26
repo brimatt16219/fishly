@@ -183,6 +183,7 @@ export const WAITS_FOR_TRADE: Readonly<Record<keyof typeof ROOM, boolean>> = {
   word: false,
   // Only that a hand is at the wheel.
   choir: false,
+  dangles: false,
   // What is put up leaves the bag, what is taken or bought comes into it, and coins change hands.
   stalls: true,
   // The rough tests of a development server carry nothing.

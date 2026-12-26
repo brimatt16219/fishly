@@ -231,6 +231,8 @@ export interface Islet {
   ways?: readonly Way[];
   /** For a room of an inside: its walls by the way they face, with what hangs on them. */
   sides?: readonly RoomSide[];
+  /** For a room of isles: those that go up and down with all that stands on them, and the model of the ground of each. */
+  lifts?: readonly { id: string; ground: string; outline: readonly Corner[] }[];
   /** Outlines round it where there is no water, whatever else lies about. */
   dry?: IslandMap['stillWaters'];
   /** What stands on it gives way to a player behind it or under it (`apps/client/src/render/giveWay.ts`). */

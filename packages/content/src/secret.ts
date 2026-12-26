@@ -31,6 +31,7 @@ import { COMFORTS } from './comforts.ts';
 import { CRATES } from './crates.ts';
 import { CUPS } from './cups.ts';
 import { DAILY } from './daily.ts';
+import { DANGLES } from './dangles.ts';
 import { DAWDLER } from './dawdler.ts';
 import { DAYLIGHT } from './daylight.ts';
 import { DREAMS } from './dreams.ts';
@@ -88,6 +89,7 @@ import { BIRD_ODDS } from './secret/bird.ts';
 import { BOSS_SECRETS } from './secret/bosses.ts';
 import { CINDERBLOOM_BEDS_SECRETS } from './secret/cinderbloomBeds.ts';
 import { CORAL_STEPS_SECRETS } from './secret/coralSteps.ts';
+import { DANGLES_SECRETS } from './secret/dangles.ts';
 import { DAWDLER_SECRETS } from './secret/dawdler.ts';
 import { DRIZZLE_END_SECRETS } from './secret/drizzleEnd.ts';
 import { EMBERJAW_CALDERA_SECRETS } from './secret/emberjawCaldera.ts';
@@ -230,6 +232,7 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...FROSTSPIRE_REACH_SECRETS,
   ...SWELTER_SECRETS,
   ...OLD_DAYLIGHT_SECRETS,
+  ...DANGLES_SECRETS,
   ...STORMCROWN_SECRETS,
   ...SUNKEN_CHOIR_SECRETS,
   ...GODSDEEP_SECRETS,
@@ -336,6 +339,7 @@ export const CONTENT: Content = {
   pour: POUR,
   temple: TEMPLE,
   daylight: DAYLIGHT,
+  dangles: DANGLES,
   storm: STORM,
   choir: CHOIR,
   godsdeep: GODSDEEP,

@@ -19,6 +19,7 @@ import type { ComfortRules } from './comfortTypes.ts';
 import type { CrewId, CrewRules, HaggleRules, ParrotRules } from './crewTypes.ts';
 import type { CupRules } from './cupTypes.ts';
 import type { DailyRules } from './dailyTypes.ts';
+import type { DanglesRules } from './danglesTypes.ts';
 import type { DaylightRules } from './daylightTypes.ts';
 import type { DreamRules } from './dreamTypes.ts';
 import type { Drink } from './drinks.ts';
@@ -82,6 +83,7 @@ export type * from './birdTypes.ts';
 export type * from './comfortTypes.ts';
 export type * from './crewTypes.ts';
 export type * from './cupTypes.ts';
+export type * from './danglesTypes.ts';
 export type * from './daylightTypes.ts';
 export type * from './dreamTypes.ts';
 export type * from './frostTypes.ts';
@@ -138,6 +140,7 @@ export const AREA_IDS = [
   'late-isles',
   'swelter',
   'old-daylight',
+  'the-dangles',
   'lashings',
   'unpaid-bill',
   'great-fish',
@@ -1460,6 +1463,8 @@ export interface Content {
   temple: TempleRules;
   /** The light of Old Daylight, its twelve beasts and their ring in the evening. */
   daylight: DaylightRules;
+  /** The isles that hang on lines from the clouds, and the ride up to them. */
+  dangles: DanglesRules;
   /** The seventh wave and the lightning of the Stormcrown Isles. */
   storm: StormRules;
   /** The whirlpools of the Sunken Choir, and the song that moves its water. */
@@ -1766,6 +1771,8 @@ export type WayKey =
   /** How the boat of Turnturtle lies: right way up, or as she always does. */
   | { by: 'turtle'; up: boolean }
   | { by: 'awake'; boss: string }
+  /** The two isles of the Dangles that this bridge joins hang level, and still (`dangles.ts`). */
+  | { by: 'level'; bridge: string }
   /** That a festival is not on: its dress is in the way only while it is. */
   | { by: 'plain'; festival: string }
   /** A quest finished, or with `step`, come as far as that step of it, counted from 0. */
