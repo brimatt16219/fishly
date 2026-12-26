@@ -77,6 +77,7 @@ import {
   DUSK_HOUR,
   darkShapes,
   drySide,
+  eveningsOf,
   type FightBoat,
   type FindsMessage,
   fishFor,
@@ -262,6 +263,7 @@ import { Crews, crewDeeds } from './Crews.ts';
 import { Cups } from './Cups.ts';
 import { companyAt, watersNear } from './company.ts';
 import { Daily } from './Daily.ts';
+import { Daylight } from './Daylight.ts';
 import { Deep } from './Deep.ts';
 import { Dreams } from './Dreams.ts';
 import { Drinks } from './Drinks.ts';
@@ -807,6 +809,16 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     },
     carried: (seat, water) => this.quest(seat, { type: 'poured', water }),
   });
+  /** The beasts of Old Daylight, whom they carry, and the ring in the evening. */
+  private readonly daylight = new Daylight(this.around, islandSettings.content.daylight, {
+    hour: () => this.state.hour,
+    now: seconds,
+    climbOn: (seat, back) => this.climbOn(seat, back),
+    putAshore: (seat, spot) => this.putAshore(seat, spot),
+    still: ({ stillSince }) =>
+      stillSince === undefined ? 0 : (performance.now() - stillSince) / 1000,
+    stood: (seat, record) => this.roundDone(seat, undefined, record),
+  });
   /** The seventh wave of the Stormcrown Isles, and whom it finds. */
   private readonly storm = new Storm(this.around, {
     hour: () => this.state.hour,
@@ -1127,6 +1139,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     coatsOf();
     this.walk = walkMapOf(islandSettings.content);
     this.fleet = new Fleet(islandSettings.content, this.walk);
+    this.fleet.backs = this.daylight.backs;
     this.bell = new Bell(islandSettings.content.bell);
     this.shrine = new Shrine(islandSettings.content.shrine);
     this.shoals = new Shoals(islandSettings.content, this.walk, newSeed);
@@ -1398,6 +1411,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.lampRound.receive(seat, message);
       this.state.lamps = this.lampRound.burning;
     });
+    this.onMessage(ROOM.daylight, (client, message: unknown) => {
+      const seat = this.seats.get(client.sessionId);
+      if (seat) this.daylight.receive(seat, message);
+    });
     this.onMessage(ROOM.bill, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
       if (seat) this.bill.receive(seat, message);
@@ -1556,6 +1573,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       brought: quests.broughtTo,
       cup: Number(saved?.quests.find(({ quest }) => quest === CUPS_RECORD)?.found[0] ?? 0),
       homes: saved?.quests.find(({ quest }) => quest === HOMES_RECORD)?.found.length ?? 0,
+      evenings: eveningsOf(saved?.quests),
       dreams: saved?.quests.find(({ quest }) => quest === DREAMS_RECORD)?.found.length ?? 0,
       quickLamps: isQuick(
         content.lamps,
@@ -1659,6 +1677,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         if (aboard && this.fleet.covers(aboard.ownerId, x, z)) return undefined;
         const moving = this.watersOf(x, z, aboard?.ownerId);
         if (moving === null || !this.weighhouse.holds(id, water)) return undefined;
+        if (!this.daylight.holds(water.habitat)) return undefined;
         // The floor of a room that the bell has emptied is no water.
         if (this.walk.poolAt(x, z)?.drains && this.bell.holds(seconds())) return undefined;
         const wake =
@@ -1856,6 +1875,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.market.greet(seat);
     this.lampRound.arrived(seat, saved?.quests);
     this.bill.arrived(seat, saved?.quests);
+    this.daylight.arrived(seat, saved?.quests);
     this.caves.arrived(seat, saved?.quests);
     this.pets.arrived(seat, saved?.pets);
     this.jobs.arrived(seat, saved?.jobs);
@@ -2415,6 +2435,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.market.greet(seat);
     this.lampRound.greet(seat);
     this.bill.greet(seat);
+    this.daylight.greet(seat);
     this.jar.greet(seat);
     this.caves.greet(seat);
     this.choir.greet(seat);
@@ -2492,6 +2513,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.crews.left(seat);
       this.round.left(seat);
       this.jugs.left(seat);
+      this.daylight.left(seat);
     }
     const page = this.pages.get(client.sessionId);
     this.pages.delete(client.sessionId);
@@ -3729,6 +3751,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private carryAll(): void {
     // The rafts have cast off: the pages hear of it at once, as everybody on them does.
     if (this.state.raft !== this.fleet.raftmarket.stay.number) this.tellCarriers();
+    this.daylight.tick();
     for (const seat of this.seats.values()) this.carryOn(seat);
     for (const ownerId of this.fleet.makeWay()) {
       this.showBoat(ownerId);
@@ -4726,6 +4749,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       brought: seat.quests.broughtTo,
       homes: this.homes.count(seat),
       dreams: this.dreams.count(seat),
+      evenings: this.daylight.count(seat),
       quickLamps: this.lampRound.isQuick(seat),
       rounds: this.bill.rounds(seat),
       crews: this.crews.ranks(seat),
@@ -5639,7 +5663,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const { area: his } = islandSettings.content.sleeper;
     /** The basin of the Weighhouse is there only for fish. */
     const costs = (habitat: string): boolean =>
-      habitat === weighhouse.water || this.late.isFleeting(habitat);
+      habitat === weighhouse.water ||
+      this.late.isFleeting(habitat) ||
+      this.daylight.isFleeting(habitat);
     const has: [WeekNeed, boolean][] = [
       ['boat', boat],
       ['trap', traps.kinds.some(({ id }) => bag.ownsMade('trap', id))],
@@ -6819,6 +6845,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       oldFriends,
       late,
       pour,
+      daylight,
       rains,
       sweetNod,
       rodJobs,
@@ -6961,6 +6988,12 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.bringToSea(this.seats.get(client.sessionId), shoal === true, find);
     if (seat && fish !== undefined) this.callFish(seat, fish);
     if (typeof hour === 'number' && Number.isFinite(hour)) this.state.hour = wrapHour(hour);
+    // Old Daylight: the ring was full, so many evenings, or by the head of a beast by its name.
+    if (daylight !== undefined) {
+      const one = this.seats.get(client.sessionId);
+      const spot = this.daylight.force(one, daylight);
+      if (one && spot) this.putAshore(one, spot);
+    }
     if (typeof paused === 'boolean') this.state.paused = paused;
     if (typeof fast === 'boolean') this.state.speed = fast ? FAST_CLOCK : 1;
     const sky = WEATHERS.find((id) => id === weather);

@@ -19,6 +19,7 @@ import type { ComfortRules } from './comfortTypes.ts';
 import type { CrewId, CrewRules, HaggleRules, ParrotRules } from './crewTypes.ts';
 import type { CupRules } from './cupTypes.ts';
 import type { DailyRules } from './dailyTypes.ts';
+import type { DaylightRules } from './daylightTypes.ts';
 import type { DreamRules } from './dreamTypes.ts';
 import type { Drink } from './drinks.ts';
 import type { BedRules, Blown, KilnRules, KiteRules } from './emberTypes.ts';
@@ -80,6 +81,7 @@ export type * from './birdTypes.ts';
 export type * from './comfortTypes.ts';
 export type * from './crewTypes.ts';
 export type * from './cupTypes.ts';
+export type * from './daylightTypes.ts';
 export type * from './dreamTypes.ts';
 export type * from './frostTypes.ts';
 export type * from './homeTypes.ts';
@@ -133,6 +135,7 @@ export const AREA_IDS = [
   'ember-isles',
   'late-isles',
   'swelter',
+  'old-daylight',
   'lashings',
   'unpaid-bill',
   'great-fish',
@@ -203,6 +206,7 @@ export const OWN_MOVES = [
   'nodding-off',
   'downpour',
   'candle-down',
+  'first-light',
   'heaving',
   'wing-dust',
   'new-moon',
@@ -665,6 +669,8 @@ export type Earn =
   | { by: 'post'; thing: string }
   /** So many points earned for guilds, over all months. */
   | { by: 'guildPoints'; points: number }
+  /** So many evenings stood in the ring of Old Daylight while it breathed (`daylight.ts`). */
+  | { by: 'evenings'; count: number }
   /** A level reached. */
   | { by: 'level'; level: number }
   /** So many weekly cards filled. Never in a row, only in all. */
@@ -1448,6 +1454,8 @@ export interface Content {
   pour: PourRules;
   /** The five rooms of the temple of Swelter, and the wheel they turn. */
   temple: TempleRules;
+  /** The light of Old Daylight, its twelve beasts and their ring in the evening. */
+  daylight: DaylightRules;
   /** The seventh wave and the lightning of the Stormcrown Isles. */
   storm: StormRules;
   /** The whirlpools of the Sunken Choir, and the song that moves its water. */
@@ -1829,7 +1837,14 @@ export interface Flight {
   /** What it passes on its way, and last what it rests at. */
   stops: readonly FlightStop[];
   /** Something heard as it sets off. */
-  sound?: 'spiritToll' | 'crownRings' | 'iceSings' | 'leavesRoll' | 'choirSings' | 'ropesHum';
+  sound?:
+    | 'spiritToll'
+    | 'crownRings'
+    | 'iceSings'
+    | 'leavesRoll'
+    | 'choirSings'
+    | 'lightHums'
+    | 'ropesHum';
 }
 
 /** An island or an islet in the sea. */

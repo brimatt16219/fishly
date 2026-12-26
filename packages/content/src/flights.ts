@@ -82,6 +82,19 @@ export const FLIGHTS: readonly Flight[] = [
       [2, 19, -96],
     ],
   },
+  // Up through the grey, over the line where it turns green, and down the lake into the light.
+  {
+    place: 'old-daylight',
+    line: 'It is still that afternoon',
+    seconds: 6,
+    sound: 'lightHums',
+    stops: [
+      [2, 8, 62],
+      [-24, 7, 24],
+      [-6, 10, -6],
+      [0, 3, -4],
+    ],
+  },
   // Over the Terraces, by the high isle under its points, along the Market, and into the Eye.
   {
     place: 'stormcrown-isles',

@@ -113,6 +113,8 @@ export interface Deeds {
   cup?: number;
   /** In how many of the giant's dreams they have landed a fish. */
   dreams?: number;
+  /** Evenings in the ring of Old Daylight. */
+  evenings?: number;
   /** To how many of the old houses of Mistmere Fen they have seen somebody home. */
   homes?: number;
   /** Whether they have ever walked the lamplighter's round in a quick time. */
@@ -230,6 +232,8 @@ export function earnProgress(
       return out(deeds.dreams ?? 0, earn.count);
     case 'homes':
       return out(deeds.homes ?? 0, earn.count);
+    case 'evenings':
+      return out(deeds.evenings ?? 0, earn.count);
     case 'lamps':
       return out(deeds.quickLamps ? 1 : 0, 1);
     case 'rounds':

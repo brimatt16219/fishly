@@ -327,4 +327,37 @@ export const INN_FOLK: readonly Townsperson[] = [
       },
     ],
   },
+  {
+    id: 'mabel',
+    name: 'Mabel Canvas',
+    role: 'Innkeeper',
+    area: 'lanternquay',
+    ...keeperAt('old-daylight'),
+    reach: 2.2,
+    greeting: 'Wipe the grey off, please.',
+    lines: [
+      'Forty years in a tent, and I have never once shut the door. There is no door. That is how I began.',
+      'Lie down once, and the bed is yours, and you will wake here the next time you come.',
+      'They go by in the night. You will not hear them. You will only notice that your tea has rings in it.',
+    ],
+    says: [
+      {
+        when: { time: ['dusk'] },
+        greet: 'Not now. Go and look.',
+        line: 'The beds will still be here. The light goes down at six, and by half past seven they are all round it.',
+      },
+      {
+        when: { time: ['dawn'] },
+        line: 'You slept with your face to the lake. Everybody does. I have stopped putting pillows at the other end.',
+      },
+      {
+        when: { been: 'swelter' },
+        line: 'A bucket under every bed, she has. I had one letter from her. It arrived damp.',
+      },
+      {
+        when: { weather: ['wind', 'storm'] },
+        line: 'If the tent goes, hold on to your bed. The bed is pegged. I learned it the other way round.',
+      },
+    ],
+  },
 ];

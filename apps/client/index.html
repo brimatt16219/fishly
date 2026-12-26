@@ -895,6 +895,22 @@
       #catch[hidden] {
         display: none;
       }
+      /* Out of the tar: nobody knows what it is until it has been rubbed clean with a thumb. */
+      #catch.in-tar canvas {
+        pointer-events: auto;
+        touch-action: none;
+      }
+      #catch.in-tar > :not(canvas) {
+        visibility: hidden;
+      }
+      #catch.in-tar::after {
+        content: 'Rub it clean';
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 14px;
+        color: #f4ead0;
+      }
       /* On a phone the bottom belongs to the thumbs, so the card moves up. */
       body.touch #catch {
         bottom: auto;

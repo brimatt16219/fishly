@@ -3,6 +3,7 @@ import { FROSTSPIRE_REACH } from './frostspireReach/index.ts';
 import { GODSDEEP_TOWN } from './godsdeep/index.ts';
 import { makeKitGround } from './kitGround.ts';
 import { LASHINGS } from './lashings/index.ts';
+import { OLD_DAYLIGHT_PLACE } from './oldDaylight/index.ts';
 import { makeProvingGround } from './provingGround.ts';
 import { STORMCROWN } from './stormcrown/index.ts';
 import { SWELTER_PLACE } from './swelter/index.ts';
@@ -30,5 +31,6 @@ export const LARGE_PLACES: readonly LargePlaceData[] = [
   STORMCROWN,
   SUNKEN_CHOIR,
   GODSDEEP_TOWN,
+  OLD_DAYLIGHT_PLACE,
   ...(globalThis.__FISHLY_PROVING__ ? [makeProvingGround(), makeKitGround()] : []),
 ];

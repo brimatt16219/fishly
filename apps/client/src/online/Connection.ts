@@ -43,6 +43,8 @@ import {
   type CupRequest,
   type DailyMessage,
   type DailyRequest,
+  type DaylightMessage,
+  type DaylightRequest,
   type Device,
   type DoorMessage,
   type DoorRequest,
@@ -439,6 +441,7 @@ export interface RoomEvents {
   frost(message: FrostMessage): void;
   /** The jugs of Swelter and its Basin, for whoever is there. */
   pour(message: PourMessage): void;
+  daylight(message: DaylightMessage): void;
   /** The bell, the wave and the glass of the Stormcrown Isles, for whoever they concern. */
   storm(message: StormMessage): void;
   /** The whirlpools by the Spire of the Sunken Choir, and what its water does with the player. */
@@ -642,6 +645,10 @@ export class Connection implements FishingLink {
   }
 
   /** Tips a jug of Swelter. */
+  askDaylight(request: DaylightRequest): void {
+    if (this.available) this.room?.send(ROOM.daylight, request);
+  }
+
   askPour(request: PourRequest): void {
     if (this.available) this.room?.send(ROOM.pour, request);
   }
@@ -1016,6 +1023,7 @@ export class Connection implements FishingLink {
     on(ROOM.ledges, (message: LedgeMessage) => this.events.ledges(message));
     on(ROOM.late, (message: LateMessage) => this.events.late(message));
     on(ROOM.jar, (message: JarMessage) => this.events.jar(message));
+    on(ROOM.daylight, (message: DaylightMessage) => this.events.daylight(message));
     on(ROOM.pour, (message: PourMessage) => this.events.pour(message));
     on(ROOM.temple, (message: TempleMessage) => this.events.temple(message));
     on(ROOM.year, (message: YearMessage) => this.events.year(message));

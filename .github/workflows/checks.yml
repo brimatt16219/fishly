@@ -31,7 +31,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        half: [1, 2]
+        # The two slowest pairs of files by name, and in the third whatever else there is, new files too.
+        include:
+          - part: 1
+            files: reelIdle1 reelIdle2
+          - part: 2
+            files: reelIdle3 reelIdle4
+          - part: 3
+            files: --exclude "src/reelIdle*.test.ts"
+    name: rules (${{ matrix.part }})
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -40,7 +48,7 @@ jobs:
           node-version: 26
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @fishly/shared exec vitest run --test-timeout=60000 --shard=${{ matrix.half }}/2
+      - run: pnpm --filter @fishly/shared exec vitest run --test-timeout=120000 ${{ matrix.files }}
 
   # The server's tests take long too, so they run in two halves, each with a database of its own.
   server:

@@ -306,6 +306,9 @@ export function tiersOf(content: TierContent): Tiers {
         return { level: levelsOf('unpaid-bill').from };
       case 'whiteout':
         return { level: levelsOf('frostspire-reach').from };
+      // Evenings in the ring of Old Daylight, one to a day of the game.
+      case 'evenings':
+        return { level: 140 };
       case 'stars':
         return { level: 40 };
       case 'swap':

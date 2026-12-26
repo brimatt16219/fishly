@@ -121,14 +121,6 @@ export const PLANNED: readonly PlannedPlace[] = [
     levels: [95, 145],
   },
   {
-    id: 'old-daylight',
-    name: 'Old Daylight',
-    x: 600,
-    z: 820,
-    radius: 130,
-    levels: [140, 195],
-  },
-  {
     id: 'the-dangles',
     name: 'The Dangles',
     x: -840,

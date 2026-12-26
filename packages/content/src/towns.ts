@@ -4,6 +4,7 @@ import { onSpire } from './places/choir/at.ts';
 import { onReach } from './places/frostspireReach/at.ts';
 import { onSoundings } from './places/godsdeep/at.ts';
 import { inSea, QUAY } from './places/lashings/at.ts';
+import { onDaylight } from './places/oldDaylight/at.ts';
 import { onCrown } from './places/stormcrown/at.ts';
 import { onSwelter } from './places/swelter/at.ts';
 import type { PostSpot, Town, TownId } from './postTypes.ts';
@@ -42,6 +43,7 @@ const LIES: Readonly<Record<TownId, Lies>> = {
   'sunken-choir': { at: onSpire },
   // On the deck of Soundings, on the way in from the boats.
   godsdeep: { at: onSoundings },
+  'old-daylight': { at: onDaylight },
 };
 
 const REACH = { mailbox: 1.9, board: 2.2 } as const;
@@ -116,5 +118,11 @@ export const TOWNS: readonly Town[] = [
     area: 'godsdeep',
     says: 'Take one down softly. The pins are out already.',
     hour: { coins: 29_000, xp: 34_000 },
+  }),
+  town({
+    id: 'old-daylight',
+    area: 'old-daylight',
+    says: 'For the survey. Nearly done.',
+    hour: { coins: 12_500, xp: 18_000 },
   }),
 ];

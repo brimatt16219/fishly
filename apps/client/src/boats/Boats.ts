@@ -63,6 +63,8 @@ export interface Carrier {
   isKnown: boolean;
   /** How many times something has been built onto it. */
   parts: number;
+  /** Whether it walks, so that nobody casts from it: the beasts of Old Daylight. */
+  goes?: boolean;
   covers(x: number, z: number): boolean;
   hitched(boat: Boat, spot: number): Pose;
 }
@@ -378,6 +380,8 @@ export class Boats {
   }
 
   underWay(ownerId: string): boolean {
+    const carrier = this.carrying(ownerId);
+    if (carrier?.goes) return true;
     // Beside a carrier, or on it, it is the sea that goes by.
     return !this.isCarried(ownerId) && (this.boats.get(ownerId)?.speed ?? 0) > UNDER_WAY;
   }

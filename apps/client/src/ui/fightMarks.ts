@@ -365,6 +365,7 @@ const OWN_WORDS: Partial<Record<SignId, readonly [string, string]>> = {
   'nodding-off': ['Its eyes are closing', 'It dozes. Move the bar gently'],
   downpour: ['It smells of rain', 'It pours. Lean against the flood'],
   'candle-down': ['It lights a candle', 'Stay on it till the candle is out'],
+  'first-light': ['It begins to shine', 'Keep to the light, there and on'],
   heaving: ['The deep heaves', 'The swell carries you to it'],
   'wing-dust': ['It spreads its wings', 'Dust on the line: the bar is slow'],
   'new-moon': ['It wanes', 'Dark. It is not far'],

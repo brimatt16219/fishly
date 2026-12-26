@@ -20,6 +20,8 @@ export const SOUND_WORDS: Readonly<Partial<Record<Effect | 'thunder', string>>> 
   doorBell: 'A bell over a door',
   spiritBell: 'The old bell rings',
   spiritToll: 'A low bell tolls',
+  lightSinks: 'A great low hum, going down',
+  lightRises: 'A great low hum, going up',
   whistle: 'A whistle',
   thunder: 'Thunder',
   questStep: 'A chime: a step done',

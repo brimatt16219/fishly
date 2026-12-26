@@ -48,6 +48,7 @@ export const SIGNS = [
   'nodding-off',
   'downpour',
   'candle-down',
+  'first-light',
   'heaving',
   'wing-dust',
   'new-moon',
