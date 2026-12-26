@@ -1,9 +1,9 @@
 import type { AreaId, GlideRules } from '@fishly/content';
 import {
+  GLIDES_RECORD,
   type GlideMessage,
   type GlidePath,
   type GlideProblem,
-  GLIDES_RECORD,
   glideFrom,
   glidePaths,
   glidePose,
@@ -168,11 +168,13 @@ export class Glides {
     this.host.kept(seat, record);
   }
 
-  /** Development tools: has them have been down the first so many ways. */
+  /** Development tools: has them have been down the first so many ways. Fewer than before are not saved. */
   choose(seat: Seat, count: number): void {
     const been = this.rules.courses.slice(0, count).map(({ id }) => id);
+    const isMore = been.length > this.count(seat);
     this.been.set(seat.id, been);
-    this.keep(seat, been);
+    if (isMore) this.keep(seat, been);
+    else this.greet(seat);
   }
 
   private tell(seat: Seat, message: GlideMessage): void {

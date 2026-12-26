@@ -88,6 +88,8 @@ import {
   GROTTO_AT,
   type GuideEvent,
   type GuideMessage,
+  glideFrom,
+  glidesOf,
   grottoWalkMap,
   guestsIn,
   guideAfter,
@@ -95,9 +97,6 @@ import {
   type HallListing,
   type HallMessage,
   type HallProblem,
-  glideFrom,
-  glidesOf,
-  togetherOf,
   type HallRequest,
   type HauledFish,
   HELM_REACH,
@@ -196,6 +195,7 @@ import {
   timeOfDay,
   titleEarned,
   toBoat,
+  togetherOf,
   turnWeather,
   unearnedParts,
   variantOf,
@@ -290,6 +290,7 @@ import { Findings } from './Findings.ts';
 import { Finds, hourNow, type Taken } from './Finds.ts';
 import { FIRSTS_MS, Firsts } from './Firsts.ts';
 import { type Afloat, Fleet } from './Fleet.ts';
+import { Glides } from './Glides.ts';
 import { Guilds, type Scoring } from './Guilds.ts';
 import { HalfPint } from './HalfPint.ts';
 import { Hall } from './Hall.ts';
@@ -331,9 +332,7 @@ import { casesOf, persuade } from './Persuading.ts';
 import { Pets } from './Pets.ts';
 import { PLACE_TICK_MS, PlaceTests } from './PlaceTests.ts';
 import { PLAYTEST_TICK_MS, Playtest, TOWED_FASTER } from './Playtest.ts';
-import { Glides } from './Glides.ts';
 import { Pod } from './Pod.ts';
-import { Together } from './Together.ts';
 import { Post } from './Post.ts';
 import { Quarry } from './Quarry.ts';
 import { Quarterholm } from './Quarterholm.ts';
@@ -357,6 +356,7 @@ import { Storm } from './Storm.ts';
 import { Swallow } from './Swallow.ts';
 import { Tackle } from './Tackle.ts';
 import { Temple } from './Temple.ts';
+import { Together } from './Together.ts';
 import { Trades } from './Trades.ts';
 import { type SavedTrap, Traps } from './Traps.ts';
 import { Undersold } from './Undersold.ts';

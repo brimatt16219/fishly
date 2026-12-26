@@ -1,13 +1,6 @@
 import { GLIDES, SEA_MAP } from '@fishly/content';
 import { describe, expect, it } from 'vitest';
-import {
-  glideFrom,
-  glideIn,
-  glidePaths,
-  glidePose,
-  glidesOf,
-  readGlideRequest,
-} from './glide.ts';
+import { glideFrom, glideIn, glidePaths, glidePose, glidesOf, readGlideRequest } from './glide.ts';
 import { WalkMap } from './walk.ts';
 
 const paths = [...glidePaths(GLIDES).values()];
@@ -92,7 +85,13 @@ describe('the ways down by glider', () => {
       type: 'fly',
       course: 'coral',
     });
-    for (const bad of [null, 'fly', { type: 'fly' }, { type: 'fly', course: '../x' }, { course: 1 }])
+    for (const bad of [
+      null,
+      'fly',
+      { type: 'fly' },
+      { type: 'fly', course: '../x' },
+      { course: 1 },
+    ])
       expect(readGlideRequest(bad)).toBeUndefined();
     expect(glideIn(glidePose('fen'))).toBe('fen');
     expect(glideIn('sit:bench-1-0')).toBeUndefined();

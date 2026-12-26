@@ -19,6 +19,7 @@ import {
   TOGETHER_RECORD,
   type TogetherDeed,
   type TogetherMessage,
+  togetherCount,
   togetherOf,
 } from '@fishly/shared';
 import type { Around } from './around.ts';
@@ -205,7 +206,7 @@ export class Together {
   private save(seat: Seat, { seconds, done }: Kept): void {
     this.host.kept(seat, {
       ...newQuest(TOGETHER_RECORD),
-      count: Math.floor(seconds),
+      count: togetherCount(seconds, done.length),
       found: [...done],
     });
   }
@@ -293,13 +294,14 @@ export class Together {
 
   // ------------------------------------------------------------ development
 
-  /** Development tools: has them have done these things, and no others. */
+  /** Development tools: has them have done these things, and no others. Fewer than before are not saved. */
   choose(seat: Seat, deeds: readonly unknown[]): void {
     const own = this.people.get(seat.id);
     if (!own) return;
+    const before = own.done.length;
     own.done = TOGETHER_DEEDS.filter((deed) => deeds.includes(deed));
     this.sayDone(seat);
-    this.save(seat, own);
+    if (own.done.length > before) this.save(seat, own);
   }
 
   private send(seat: Seat, message: TogetherMessage): void {

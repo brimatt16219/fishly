@@ -7,8 +7,15 @@ import type { QuestRecord } from './quests.ts';
  * and the page draws by it.
  */
 
-/** Kept as one more quest without an end. `count` is the seconds sat in company, `found` what is done. */
+/**
+ * Kept as one more quest without an end. `found` is what is done. `count` is the seconds
+ * sat in company and a thousand for each thing done: it is saved only when it has grown.
+ */
 export const TOGETHER_RECORD = 'together';
+const FOR_EACH = 1000;
+
+export const togetherCount = (seconds: number, done: number): number =>
+  Math.floor(seconds) + FOR_EACH * done;
 
 export const TOGETHER_DEEDS = ['bench', 'raft', 'rope', 'wave'] as const;
 export type TogetherDeed = (typeof TOGETHER_DEEDS)[number];
@@ -21,7 +28,7 @@ export interface TogetherDone {
 export function togetherOf(quests: readonly QuestRecord[] | undefined): TogetherDone {
   const record = quests?.find(({ quest }) => quest === TOGETHER_RECORD);
   return {
-    seconds: Math.max(0, record?.count ?? 0),
+    seconds: Math.max(0, record?.count ?? 0) % FOR_EACH,
     done: TOGETHER_DEEDS.filter((deed) => record?.found.includes(deed)),
   };
 }
