@@ -161,7 +161,7 @@ export class SettingsPanel extends GameWindow {
   }
 
   protected override get kept(): Kept {
-    return { news: 0 };
+    return { news: this.said ? 2 : 0 };
   }
 
   /** The account part, shown under the settings once the player is in. */

@@ -739,3 +739,11 @@
 .screen .number p {
   margin: 0;
 }
+/* A thing that a key does, with its key beside it. */
+#keys .key-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) calc(var(--text) * 6);
+  gap: 8px;
+  align-items: center;
+  margin: 0 8px 4px 0;
+}
