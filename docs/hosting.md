@@ -85,12 +85,15 @@ Set them per environment. Never put their values in the repository or in chat.
 | `FISHLY_OWNERS`                              | Who may open the owner's page: the email address the owner signs in to the game with. Several are parted by commas. Without it there is no such page                                                                                                        |
 | `FISHLY_APPEALS_EMAIL`                       | Optional: where a player who was warned, muted, suspended or banned is told to write. Without it they are told to ask whoever invited them to the game                                                                                                      |
 | `FISHLY_PUBLIC_ADDRESS`                      | Only on a host other than Railway: the server's own address, such as `game.example.com`                                                                                                                                                                     |
+| `FISHLY_SERVERS`                             | Optional: `many` when there is more than one game server. See "Several game servers" below                                                                                                                                                                  |
+| `FISHLY_PRIVATE_ADDRESS`                     | Optional, with the one before: where the other game servers reach this one, without a port (an IPv6 address in square brackets), if it finds the wrong address by itself                                                                                    |
 
 The server will not start without the first five. It says which are missing, never their values.
 
 ## Running it
 
 - **Health:** Railway calls `/health` after each start and keeps the old version running until the new one answers.
+- **How full it is:** `/health/servers` on the game server's own domain gives players, rooms and how busy each game server is. Numbers only; anybody may look.
 - **Error reports:** `pnpm errors` prints the latest. It reads `DATABASE_URL` from the environment or from `apps/server/.env.production`, which git ignores. `pnpm errors 100` prints more. A report keeps the message, where in the code it happened and the version, cleaned of email addresses, query strings and long numbers; no player, IP address or browser. Reports are deleted 30 days after they were last seen.
 - **Deleted accounts:** once an hour the server deletes every account whose player asked for it seven days before. Nothing has to be done for it. The log says how many went, and an error report tells of one that failed; it is tried again an hour later.
 - **By itself** the server deletes, every 6 hours, what has been kept long enough (error reports, lapsed friend asks, the fights of flagged players, sign-ins that are over or came to nothing), and once a day looks for trades and items that cannot be. A fault found is an error report.
@@ -101,6 +104,30 @@ The server will not start without the first five. It says which are missing, nev
 - **A word to the players:** `pnpm post`, see "Writing a letter" below.
 - **One player's loss:** `pnpm mend <name>`, see "Giving back what somebody lost" below.
 - **A new version** of the server drops everyone from the room for a few seconds; pages join again by themselves. Players are then back where they stood, or at the helm of their boat as it lay, and a sea has Ithmere's meter, the lantern of Frostspire Reach and the lamps of Lanternquay as they were. Both are kept for a quarter of an hour.
+
+## Several game servers
+
+One game server holds every room until this is switched on (task 5.37). How it works: `docs/architecture.md`, section 5. Nothing about it can be tried without the hosts, so **do it on the test copy first**, and on the players' copy only once the last step there says yes.
+
+What the owner does by hand:
+
+1. **Supabase**, only for the players' copy: under Database, Settings, raise the connection pool size to at least 12 for each game server and 6 to spare: 30 for two. A game server holds 6 connections, and while a new version goes up there are twice as many servers. It comes set to 15. It must stay under what the database takes, 60 on the smallest sizes. The connection string must be the **Session pooler** one, as it is now: the servers hear one another through it, which the transaction pooler (port 6543) cannot do.
+2. **Railway**, the game server's Variables: `FISHLY_SERVERS` = `many`. Deploy, still with one server. Open `https://<the game server's domain>/health/servers`: it lists one server with an id of four letters instead of `only`.
+3. **Railway**, the game server's Settings, Scale: 2 replicas, in the same region.
+4. Open `/health/servers` again, several times. It should list two servers, and the one that does not answer should say `"reached": true`. **If it says false,** the replicas cannot reach each other: go back to 1 replica and tell Claude. Pages would fail to join about every other time.
+5. Play on two devices at once, and make a release on the test copy while both play.
+
+To switch it off: 1 replica first, then remove the variable.
+
+**What only the hosts can show,** since it was tried on one computer with two processes behind an address that hands each connection to the next one:
+
+- that one replica reaches another over the private network. Railway's documents promise that between services and say nothing of replicas of one. Each server finds its own address there and gives it to the others; if it finds the wrong one, set `FISHLY_PRIVATE_ADDRESS` to the right one;
+- how the replicas are stopped at a release: at once or one after the other. Both are provided for;
+- `LISTEN` through Supabase's session pooler. Its documents allow it.
+
+**If the replicas cannot reach each other:** instead of replicas, make a second Railway service from the same repository and branch, with the same variables and a public domain of its own. Every seat says at which address its room is, so pages go straight to the right server and nothing has to be passed on. The page's requests go to the first service, and that one alone would then answer for joining: if it is down, nobody new gets in.
+
+**What it costs a month,** by Railway's price list of December 2026 (10 dollars for a gigabyte of memory, 20 for a processor, 5 cents for a gigabyte sent out): a second game server is 5 to 8 dollars: about half a gigabyte of memory with its sea full (499 MB at most in `docs/results.md`) is 5, and a few percent of a processor up to 2 more. What players receive costs the same however many servers there are; what servers pass on to each other is free. The Hobby plan allows 6 replicas, Pro 42. No new service is needed.
 
 ## If the players' database is lost or damaged
 
@@ -179,6 +206,7 @@ The owner already pays for Railway and Supabase. The game adds:
 
 - the game server on each copy;
 - the test copy's small database;
-- on Supabase, the players' database, which may fit in the plan's included compute.
+- on Supabase, the players' database, which may fit in the plan's included compute;
+- a second game server, once it is switched on: 5 to 8 dollars a month ("Several game servers" above).
 
 Check each dashboard's usage after the first week.

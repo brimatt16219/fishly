@@ -36,9 +36,12 @@ export interface AuthRouteOptions {
  */
 function codeLimits() {
   return {
-    address: [new Allowance(5, 15 * MINUTE), new Allowance(20, 24 * 60 * MINUTE)],
-    client: new Allowance(40, 60 * MINUTE),
-    all: new Allowance(400, 60 * MINUTE),
+    address: [
+      new Allowance(5, 15 * MINUTE).shared('codes to an address'),
+      new Allowance(20, 24 * 60 * MINUTE).shared('codes to an address in a day'),
+    ],
+    client: new Allowance(40, 60 * MINUTE).shared('codes for one place'),
+    all: new Allowance(400, 60 * MINUTE).shared('codes altogether'),
     /** Whatever else is asked of sign-in from one place. */
     asks: new Allowance(600, 10 * MINUTE),
     told: new Allowance(1, 60 * MINUTE),

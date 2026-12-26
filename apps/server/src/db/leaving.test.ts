@@ -289,6 +289,15 @@ const SEEDS: Record<string, (me: Person, other: Person, guildId: string) => Prom
   error_reports: async () => {},
   switches: async () => {},
   seas: () => db.insert(t.seas).values({ id: randomUUID(), stir: 0.5 }),
+  servers: () =>
+    db.insert(t.servers).values({ id: 'process', address: '127.0.0.1:1', version: 'local' }),
+  server_rooms: () =>
+    db.insert(t.serverRooms).values({
+      ...{ roomId: 'a-room', processId: 'process', name: 'island', clients: 1, maxClients: 20 },
+      ...{ locked: false, private: false, unlisted: false },
+    }),
+  server_notes: ({ playerId }) =>
+    db.insert(t.serverNotes).values({ key: `where:${playerId}`, value: 'a-room' }),
 };
 
 /** Every row of a table, as text. */

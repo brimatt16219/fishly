@@ -20,7 +20,7 @@ pnpm gear       Play every enchant and print what it adds to coins and XP an hou
 pnpm pets       What each animal that goes along adds to coins and XP an hour; stops if one adds more than 6%
 pnpm windows    Open every window on every tab in Chrome and fail when one changes its size or a row stands out of line (`pnpm windows bag --large --shots <folder>`)
 pnpm models     Build every scenery model in Blender and write the files the game loads
-pnpm load       20 stand-in players fish in one room for 5 minutes; `pnpm load slow` tries the reel at six connection delays `pnpm load boats` sails 20 boats at once `pnpm load boss` has them fight Ithmere, `pnpm load boss orrowen` Orrowen, and `pnpm load hunt` puts them at Yawnshell
+pnpm load       20 stand-in players fish in one room for 5 minutes; `pnpm load slow` tries the reel at six connection delays `pnpm load boats` sails 20 boats at once `pnpm load boss` has them fight Ithmere, `pnpm load boss orrowen` Orrowen, `pnpm load hunt` puts them at Yawnshell, and `pnpm load many` puts 40 on two game servers over one database, of which one falls over and one is drained
 pnpm choosy     Whether leaving the plain bites alone pays, now that the bite tells how rare a fish is
 pnpm places     What an hour is worth at every place (`pnpm places seen`: casting beside fish that are seen; `pnpm places bird`: the diving bird)
 pnpm arches     Sail the course of the Whistling Arches in every boat and print the times to beat

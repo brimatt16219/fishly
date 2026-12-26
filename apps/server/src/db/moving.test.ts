@@ -55,7 +55,7 @@ describe.each([
     const old = await store.claim(id);
     const fishId = randomUUID();
     await store.recordCatch(old, FISH, fishId);
-    const seat = await store.claim(id, 100);
+    const seat = await store.claim(id, { patience: 100 });
     const taken = { coins: 1000, xp: 5, bait: {} };
     for (const write of [
       () => store.collect(old, taken, EMPTY),

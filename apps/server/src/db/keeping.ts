@@ -2,6 +2,7 @@ import { CONTENT } from '@fishly/content/secret';
 import { and, eq, or, type SQL, sql } from 'drizzle-orm';
 import type { PgColumn, PgTable } from 'drizzle-orm/pg-core';
 import { givenInWords } from '../owner/words.ts';
+import { whereKey } from '../social/Social.ts';
 import type { Database } from './database.ts';
 import * as t from './schema.ts';
 
@@ -429,4 +430,17 @@ export const KEEPING: Readonly<Record<string, Keeping>> = {
   error_reports: nobody('Error reports'),
   switches: nobody('Things the owner can turn off'),
   seas: nobody('What a sea has filled together, for some minutes'),
+  servers: nobody('The game servers that run at this moment'),
+  server_rooms: nobody('The seas open on them, and how full each is'),
+  server_notes: {
+    fate: 'goes',
+    title: 'Which sea you are in at this moment',
+    note: 'So that friends can join you. It is gone two minutes after you stop playing.',
+    rows: ofPlayer((db, playerId) =>
+      db
+        .select({ sea: t.serverNotes.value })
+        .from(t.serverNotes)
+        .where(eq(t.serverNotes.key, whereKey(playerId))),
+    ),
+  },
 };

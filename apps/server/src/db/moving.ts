@@ -48,21 +48,24 @@ export const idOf = (who: Who): string => (typeof who === 'string' ? who : who.p
 
 /** How long a page waits for one on another server to finish, and how often it looks. */
 const PATIENCE_MS = 5_000;
-const LOOK_AGAIN_MS = 250;
+const LOOK_AGAIN_MS = 100;
+/** How often the other page is asked again: the word for it may be lost. */
+const ASK_AGAIN_MS = 1_000;
 
 /**
  * Makes a page that sits down the only one that may write for its player.
  * While a page on another server still has them, this waits for that one to
- * finish and `giveUp`; past `patience` it takes them all the same. Load the
+ * finish and `giveUp`, and `ask`s it to; past `patience` it takes them all the same. Load the
  * player only after it, so that the last fish landed over there is not missing.
  */
 export async function claim(
   db: Database,
   playerId: string,
-  patience = PATIENCE_MS,
+  { patience = PATIENCE_MS, ask }: { patience?: number; ask?: () => void } = {},
 ): Promise<SeatKey> {
   const key = randomUUID();
   const until = performance.now() + patience;
+  let asked = Number.NEGATIVE_INFINITY;
   for (;;) {
     const late = performance.now() >= until;
     const [taken] = await db
@@ -72,6 +75,10 @@ export async function claim(
       .returning({ id: players.id });
     if (taken) return { playerId, key };
     if (late) throw new Error(`There is no player ${playerId}`);
+    if (ask && performance.now() - asked >= ASK_AGAIN_MS) {
+      asked = performance.now();
+      ask();
+    }
     await new Promise((resolve) => setTimeout(resolve, LOOK_AGAIN_MS));
   }
 }

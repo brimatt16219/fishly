@@ -1,3 +1,5 @@
+import { everywhere } from './everywhere.ts';
+
 /**
  * How often somebody did something lately, for limits that must hold though a
  * player moves from one sea to another. Kept in this process's memory: after a
@@ -9,11 +11,18 @@ export class Often {
   private readonly most: number;
   private readonly within: number;
   private readonly now: () => number;
+  private tell: (who: string) => void = () => {};
 
   constructor(most: number, withinMs: number, now: () => number = Date.now) {
     this.most = most;
     this.within = withinMs;
     this.now = now;
+  }
+
+  /** Counted by all servers of the game together, under a name that nothing else has. */
+  shared(name: string): this {
+    this.tell = everywhere(name, (who) => this.count(who));
+    return this;
   }
 
   /** Whether they may do it once more. */
@@ -23,12 +32,17 @@ export class Often {
 
   /** Counts it, if they may. Says whether they might. */
   did(who: string): boolean {
+    if (!this.allows(who)) return false;
+    this.count(who);
+    this.tell(who);
+    return true;
+  }
+
+  private count(who: string): void {
     const times = this.lately(who);
-    if (times.length >= this.most) return false;
     // Now and then, those who have been quiet are forgotten.
     if (this.times.size > 5000) for (const one of [...this.times.keys()]) this.lately(one);
     this.times.set(who, [...times, this.now()]);
-    return true;
   }
 
   private lately(who: string): number[] {

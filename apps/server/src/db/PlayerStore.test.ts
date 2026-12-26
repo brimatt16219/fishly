@@ -20,7 +20,7 @@ async function openServed(): Promise<OpenDatabase> {
   await socket.start();
   const opened = await openPostgres(`postgres://postgres@${socket.getServerConn()}/postgres`);
   return {
-    db: opened.db,
+    ...opened,
     close: async () => {
       await opened.close();
       await socket.stop();

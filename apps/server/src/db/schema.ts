@@ -1453,3 +1453,55 @@ export const tallies = pgTable(
     check('tallies_count', sql`${table.count} > 0`),
   ],
 );
+
+/**
+ * The game servers that run at this moment, when there are several (task 5.37). Each says
+ * every other second that it is there; one that has not is passed over, and soon forgotten.
+ */
+export const servers = pgTable('servers', {
+  /** The id Colyseus gives a process as it starts. */
+  id: text('id').primaryKey(),
+  /** Where the other servers reach it, by the host's own network: an address and a port. */
+  address: text('address').notNull(),
+  /** Which deploy it belongs to, so that nobody is sent to one that is about to be replaced. */
+  version: text('version').notNull(),
+  players: integer('players').notNull().default(0),
+  rooms: integer('rooms').notNull().default(0),
+  /** How much of its time it worked lately, in percent: at 100 everybody on it waits. */
+  busy: integer('busy').notNull().default(0),
+  /** It has been told to stop: nobody is sent to it any more. */
+  leaving: boolean('leaving').notNull().default(false),
+  startedAt: when('started_at').notNull().defaultNow(),
+  seenAt: when('seen_at').notNull().defaultNow(),
+});
+
+/** The rooms open on all of them, as Colyseus lists them (`IRoomCache`). Only a room's own server writes its row. */
+export const serverRooms = pgTable(
+  'server_rooms',
+  {
+    roomId: text('room_id').primaryKey(),
+    processId: text('process_id').notNull(),
+    name: text('name').notNull(),
+    clients: integer('clients').notNull(),
+    maxClients: integer('max_clients').notNull(),
+    locked: boolean('locked').notNull(),
+    private: boolean('private').notNull(),
+    unlisted: boolean('unlisted').notNull(),
+    publicAddress: text('public_address'),
+    metadata: jsonb('metadata'),
+    createdAt: when('created_at').notNull().defaultNow(),
+  },
+  (table) => [index('server_rooms_process').on(table.processId)],
+);
+
+/** What the servers note for each other for a minute or so, such as which room a player is in (`whereKey`). */
+export const serverNotes = pgTable(
+  'server_notes',
+  {
+    key: text('key').notNull(),
+    field: text('field').notNull().default(''),
+    value: text('value').notNull(),
+    until: when('until'),
+  },
+  (table) => [primaryKey({ columns: [table.key, table.field] })],
+);
