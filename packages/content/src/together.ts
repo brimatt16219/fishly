@@ -62,16 +62,16 @@ export interface CompanyRules {
 
 export const TOGETHER: CompanyRules = {
   board: { x: -9.6, z: -40.6, reach: 2 },
-  // On the headland, with its back to the town.
-  bench: { x: 40, z: -3.4, from: 20, to: 5, seconds: 40, title: 'room-for-two' },
+  // On the headland, under the lamp, looking out to sea.
+  bench: { x: 33.6, z: 7.6, from: 20, to: 5, seconds: 40, title: 'room-for-two' },
   raft: { people: 4, near: 4, seconds: 60, boat: 'bench-raft' },
   errands: {
     rope: {
       name: 'Both Ends',
       words: 'A rope wants stretching. One friend to a post, and stand still.',
       ends: [
-        { x: -6, z: -43 },
-        { x: 2, z: -43 },
+        { x: 6, z: -41 },
+        { x: 14, z: -41 },
       ],
       reach: 1.8,
       seconds: 10,
