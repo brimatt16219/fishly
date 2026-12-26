@@ -2400,6 +2400,11 @@ function checkQuests(content: Content, problems: string[]): void {
       case 'rains':
         entry.whole('the count of rains', task.count, 1, content.temple.rains.length);
         break;
+      case 'ring':
+        entry.whole('the count of evenings', task.count, 1, content.daylight.evenings.title);
+        break;
+      case 'walk':
+        break;
       case 'pour':
         entry.whole('the jugs of a pour', task.water, 2, content.pour.whole);
         break;

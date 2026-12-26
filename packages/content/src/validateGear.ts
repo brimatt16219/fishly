@@ -36,6 +36,8 @@ const LIMITS = {
   knock: [1.1, 4],
   nap: [0.5, 3],
   stands: [0.2, 1],
+  swaps: [1.5, 5],
+  spares: [1, 3],
   parts: [1.1, 2],
   // Longer, and nobody would look at the bobber any more.
   hook: [1.1, 2],

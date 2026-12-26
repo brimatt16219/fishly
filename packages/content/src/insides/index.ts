@@ -2,6 +2,7 @@ import type { Inside, InsideRoom, PlacedRoom } from '../insideTypes.ts';
 import { CAVE_INSIDES } from './caveInsides.ts';
 import { CHOIR_INSIDES, CITY } from './choirInsides.ts';
 import { CORAL_INSIDES } from './coralInsides.ts';
+import { DAYLIGHT_INSIDES } from './daylightInsides.ts';
 import { EMBER_INSIDES } from './emberInsides.ts';
 import { FEN_INSIDES } from './fenInsides.ts';
 import { FROST_INSIDES } from './frostInsides.ts';
@@ -41,6 +42,7 @@ export const INSIDES: readonly Inside[] = [
   ...NIGHT_INSIDES,
   MOON_INSIDE,
   FLAT_INSIDE,
+  ...DAYLIGHT_INSIDES,
 ];
 
 /** The first row of rooms lies here, past the sea and everything else that is off the chart. */

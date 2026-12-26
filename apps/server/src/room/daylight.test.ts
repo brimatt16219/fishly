@@ -14,6 +14,8 @@ interface Player {
   /** Seconds they have stood still. */
   stood: number;
   pulled: string[];
+  /** Whether they carry some of the light for the oldest. */
+  lamp: boolean;
   host: { busy: boolean; pullIn(line: string): void };
   told: DaylightMessage[];
 }
@@ -24,11 +26,14 @@ function world(startsAt: number, names: readonly string[] = ['one']) {
     const pulled: string[] = [];
     const host = { busy: false, pullIn: (line: string) => void pulled.push(line) };
     const placed = { x: 0, z: 0 };
-    return { id, placed, aboard: undefined, inside: undefined, stood: 0, pulled, host, told: [] };
+    const told: DaylightMessage[] = [];
+    const free = { aboard: undefined, inside: undefined, stood: 0, lamp: false };
+    return { id, placed, ...free, pulled, host, told };
   });
   const seats = players as unknown as Seat[];
   const mine = (seat: Seat): Player => seat as unknown as Player;
   const kept: QuestRecord[] = [];
+  const done: string[] = [];
   const room = {
     seats: () => seats,
     seat: (id: string) => seats.find((one) => one.id === id),
@@ -50,6 +55,9 @@ function world(startsAt: number, names: readonly string[] = ['one']) {
     },
     still: (seat) => mine(seat).stood,
     stood: (_, record) => void kept.push(record),
+    filled: () => void done.push('full'),
+    wantsWalk: (seat) => mine(seat).lamp,
+    walkedOut: (seat) => void done.push(seat.id),
   });
   const go = (seconds: number): void => {
     for (let i = 0; i < seconds * 10; i++) {
@@ -81,7 +89,7 @@ function world(startsAt: number, names: readonly string[] = ['one']) {
     const refused = player.told.slice(before).find((one) => one.type === 'refused');
     return refused?.problem;
   };
-  return { daylight, players, kept, go, until, at, moodOf, standBy, ask, hour };
+  return { daylight, players, kept, done, go, until, at, moodOf, standBy, ask, hour };
 }
 const first = (players: readonly Player[]): Player => {
   const [one] = players;
@@ -173,6 +181,103 @@ describe('a great beast in the room', () => {
     one.placed = { x: DAYLIGHT.roots.x, z: DAYLIGHT.roots.z };
     expect(ask(one, { type: 'roots' })).toBeUndefined();
     expect(one.placed).toEqual(DAYLIGHT.roots.to);
+  });
+});
+
+describe('somebody who runs at a beast', () => {
+  it('has it turn its head away for a while, and bow only afterwards', () => {
+    const { players, go, until, at, moodOf, standBy } = world(1);
+    const one = first(players);
+    const chimney = at('beast-chimney');
+    standBy(one, chimney);
+    const { x, z } = one.placed;
+    one.placed = { x: x + 4, z };
+    go(1);
+    for (let left = 4; left > 0; left -= 0.4) {
+      one.placed = { x: x + left, z };
+      one.stood = 0;
+      go(0.1);
+    }
+    expect(moodOf(chimney)).toBe('shies');
+    go(DAYLIGHT.lift.shies.seconds - 1);
+    expect(moodOf(chimney)).toBe('shies');
+    until(() => moodOf(chimney) === 'waits', 14);
+  });
+
+  it('leaves it alone if they come at a walk', () => {
+    const { players, go, at, moodOf, standBy } = world(1);
+    const one = first(players);
+    const chimney = at('beast-chimney');
+    standBy(one, chimney);
+    const { x, z } = one.placed;
+    for (let left = 4; left > 0; left -= 0.15) {
+      one.placed = { x: x + left, z };
+      one.stood = 0;
+      go(0.1);
+    }
+    expect(moodOf(chimney)).toBeUndefined();
+  });
+});
+
+describe('the walk to the sea', () => {
+  const oldest = DAYLIGHT.beasts.findIndex(({ id }) => id === DAYLIGHT.oldest);
+  const walks = ({ told }: Player): boolean =>
+    [...told].reverse().find((one) => one.type === 'now')?.walk === true;
+  /** Keeps a player beside the oldest for so many seconds. */
+  const keepBeside = (
+    { daylight, go }: ReturnType<typeof world>,
+    player: Player,
+    seconds: number,
+  ): void => {
+    for (let i = 0; i < seconds; i++) {
+      const { x, z } = daylight.perch(oldest);
+      player.placed = { x, z: z + 3 };
+      go(1);
+    }
+  };
+
+  it('begins with somebody who has a lamp, and pays whoever kept up', () => {
+    const all = world(20.8, ['one', 'two', 'three']);
+    const [one, two, three] = all.players;
+    if (!one || !two || !three) throw new Error('nobody');
+    one.lamp = true;
+    two.lamp = true;
+    // Two sets out with them and stays behind; three has no lamp to carry.
+    const { x, z } = all.daylight.perch(oldest);
+    two.placed = { x, z };
+    three.placed = { x, z };
+    keepBeside(all, one, 10);
+    expect(walks(one)).toBe(true);
+    keepBeside(all, one, 300);
+    expect(all.done).toEqual(['one']);
+    expect(two.told.some(({ type }) => type === 'lagged')).toBe(true);
+    expect(three.told.some(({ type }) => type === 'lagged')).toBe(false);
+    // And in the morning it is on its round again, once.
+    all.go(60 * 12);
+    expect(walks(one)).toBe(false);
+    expect(all.done).toEqual(['one']);
+  });
+
+  it('does not begin with nobody there, or with nobody who has a lamp', () => {
+    const all = world(20.8);
+    const one = first(all.players);
+    keepBeside(all, one, 60);
+    expect(walks(one)).toBe(false);
+    one.lamp = true;
+    one.placed = { x: 0, z: 0 };
+    all.go(60);
+    expect(walks(one)).toBe(false);
+  });
+
+  it('is over early for nobody when the clock is put on', () => {
+    const all = world(20.8);
+    const one = first(all.players);
+    one.lamp = true;
+    keepBeside(all, one, 60);
+    expect(walks(one)).toBe(true);
+    one.lamp = false;
+    keepBeside(all, one, 300);
+    expect(all.done).toEqual([]);
   });
 });
 

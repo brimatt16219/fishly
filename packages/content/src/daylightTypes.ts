@@ -36,6 +36,8 @@ export interface BeastStand {
   down: Corner;
   /** What one fishes from there, for the words on the page. */
   over?: string;
+  /** Metres a second on the way there, if it takes its time. */
+  pace?: number;
 }
 
 export interface Beast {
@@ -118,11 +120,29 @@ export interface DaylightRules {
     lifts: number;
     carries: number;
     lowers: number;
+    /** Somebody who comes on this near its head at more than `runs` metres a second has it turn away, for so long. */
+    shies: { near: number; runs: number; seconds: number };
     places: number;
     /** It bows to nobody with less than so many hours left where it stands, or where it is going. */
     spare: number;
     /** Nor between these hours, when they all have somewhere to be. */
     evening: readonly [from: number, until: number];
+  };
+  /**
+   * The walk: with somebody beside it who carries some of the light, the oldest goes on past
+   * where it has always stopped, into the surf, and looks out until the morning.
+   */
+  walk: {
+    /** Its round on such a night. It parts from its usual one as it leaves the ring, and comes back to it in the day. */
+    round: Beast['round'];
+    stand: string;
+    /** How near one has to be, in metres, as it sets out, and for what share of the way. */
+    near: number;
+    share: number;
+    /** The hour by which it is back on its usual round. */
+    over: number;
+    /** Metres from one of the green spots where it has trodden to the next. */
+    treads: number;
   };
   /** The roots that lead down off the High Shelf: where one takes hold, and where one lands. */
   roots: { x: number; z: number; reach: number; to: { x: number; z: number } };

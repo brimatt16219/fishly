@@ -207,6 +207,18 @@ const PICTURES: Readonly<Record<string, readonly string[]>> = {
     '.n......n.',
     '..........',
   ],
+  'amber-fly': [
+    '...oooo...',
+    '..oyyyyo..',
+    '.oywyyyyo.',
+    '.oyn..nyo.',
+    '.oy.nn.yo.',
+    '.oyynnyyo.',
+    '.oyynnyyo.',
+    '..oyyyyo..',
+    '...oooo...',
+    '..........',
+  ],
   'nectar-drop': [
     '....p.....',
     '..p.v.p...',

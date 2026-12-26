@@ -6,6 +6,7 @@ import { CHOIR_HIDDEN } from './choirFolk.ts';
 import { CHOIR_TITLES } from './choirTale.ts';
 import { CLAMORNE_TITLES } from './clamorneGear.ts';
 import { DAYLIGHT } from './daylight.ts';
+import { DAYLIGHT_HIDDEN, DAYLIGHT_TITLES } from './daylightTale.ts';
 import { FAR_TOWN_TITLES } from './farTownErrands.ts';
 import { FROST_TITLES } from './frostGear.ts';
 import { FROST_HIDDEN, FROST_PLACE_TITLES } from './frostQuests.ts';
@@ -177,6 +178,7 @@ export const HIDDEN_PLACES: readonly HiddenPlace[] = [
   ...flatHidden(inRoom),
   ...SWELTER_HIDDEN,
   ...SWELTER_MORE_HIDDEN,
+  ...DAYLIGHT_HIDDEN,
   ...SEVEN_HIDDEN,
   ...TOAD_HIDDEN,
   ...EAR_HIDDEN,
@@ -223,6 +225,7 @@ export const TITLES: readonly Title[] = [
   ...LATE_TITLES,
   ...QUIET_TITLES,
   ...SWELTER_TITLES,
+  ...DAYLIGHT_TITLES,
   {
     id: DAYLIGHT.evenings.titleId,
     name: 'Thirteenth',

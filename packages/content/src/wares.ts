@@ -208,6 +208,10 @@ export const WARES: readonly WareStand[] = [
     rod('magpie-shelf-rod', -2, -1.4, 8, 20),
     bait('nectar-drop', 0.9, -1.5, 'bit-jar'),
   ]),
+  ...rodShop('old-daylight', [
+    rod('stand-still-rod', 1.6, -1.6, 8, -20),
+    bait('amber-fly', -1.4, -1.5, 'bit-jar'),
+  ]),
   ...SHOPS.baitShops.map(
     ({ x, z, reach }, i): WareStand => ({
       shop: 'bait',

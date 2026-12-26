@@ -135,6 +135,15 @@ export const SHOPS: ShopRules = {
       wares: 'swelter',
       bags: false,
     },
+    // Before Cornelius Setting's jars, at the edge of the camp of Old Daylight.
+    {
+      area: 'lanternquay',
+      ...onDaylight(20.6, 72.6),
+      reach: 1.9,
+      name: "Cornelius's jars",
+      wares: 'old-daylight',
+      bags: false,
+    },
     // Before Ludovic Stopp's rack in the Dry Dock of the Sunken Choir.
     {
       area: 'lanternquay',

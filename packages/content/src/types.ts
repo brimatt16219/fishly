@@ -2473,6 +2473,13 @@ export type QuestTask =
   /** Bring a pour of so many jugs from the highest shelf of Swelter to its Basin, every tip by their own hand. */
   | { by: 'pour'; water: number }
   /**
+   * Stand in the thirteenth place of the ring of Old Daylight on so many evenings
+   * (`daylight.ts`). With `ever` those before the quest count as well.
+   */
+  | { by: 'ring'; count: number; ever?: true }
+  /** Go beside the oldest beast of Old Daylight all the way into the surf, in one night. */
+  | { by: 'walk' }
+  /**
    * On the Stormcrown Isles (`storm.ts`), so many times: ring the bell with the seventh
    * wave, stand through one where it comes over, pick up the splinter of a strike, or
    * stand by the glass tree that is struck.

@@ -17,6 +17,7 @@ import {
   barWidth,
   fillSeconds,
   NO_HELP,
+  nextWay,
   type ReelSetup,
   type ReelState,
   reelResult,
@@ -286,6 +287,64 @@ describe('progress', () => {
     const higher = state.bar;
     play(state, waiting, steps, 0.5, false);
     expect(state.bar).toBe(higher);
+  });
+
+  it('stays where it is let go with a rod that swaps, and goes the other way with each press', () => {
+    const plain = setup();
+    const swaps = reelSetup(0.3, STARTER, RULES, { ...NO_HELP, swaps: 3 });
+    const state = startReel(swaps);
+    const other = startReel(plain);
+    // Untouched it falls as any bar does: nobody lands anything by letting it lie.
+    play(state, swaps, 6, 0.5, false);
+    play(other, plain, 6, 0.5, false);
+    expect(state.bar).toBe(other.bar);
+    expect(nextWay(state, swaps)).toBe(1);
+    play(state, swaps, 20, 0.5, true);
+    const right = state.bar;
+    expect(right).toBeGreaterThan(other.bar);
+    play(state, swaps, 3 * RATE, 0.5, false);
+    expect(state.bar).toBe(right);
+    expect(nextWay(state, swaps)).toBe(-1);
+    play(state, swaps, 1, 0.5, true);
+    play(state, swaps, 10, 0.5, true);
+    const left = state.bar;
+    expect(left).toBeLessThan(right);
+    // Once more to the right, and left alone it falls in the end.
+    play(state, swaps, 1, 0.5, false);
+    play(state, swaps, 10, 0.5, true);
+    expect(state.bar).toBeGreaterThan(left);
+    const last = state.bar;
+    play(state, swaps, 3 * RATE + 5, 0.5, false);
+    expect(state.bar).toBeLessThan(last);
+  });
+
+  it('forgives the first slip with a rod that does, once, and only a hand that works', () => {
+    const spares = reelSetup(0.9, STARTER, RULES, { ...NO_HELP, spares: 2 });
+    const slip = (touch: boolean) => {
+      const state = startReel(spares);
+      state.progress = 0.9;
+      for (let i = 0; i < spares.graceSteps + 200; i++)
+        stepReel(state, spares, state.bar, touch && i % 4 < 2);
+      const before = state.progress;
+      const lost = (steps: number): number => {
+        const from = state.progress;
+        for (let i = 0; i < steps; i++)
+          stepReel(state, spares, state.bar > 0.5 ? 0 : 1, touch && i % 4 < 2);
+        return from - state.progress;
+      };
+      return { state, before, lost };
+    };
+    const { state, lost } = slip(true);
+    state.progress = 0.9;
+    expect(lost(2 * RATE)).toBe(0);
+    expect(state.outsideSteps).toBe(0);
+    expect(lost(10)).toBeGreaterThan(0);
+    // It is spent: the next slip costs from its first step.
+    for (let i = 0; i < 30; i++) stepReel(state, spares, state.bar, i % 4 < 2);
+    expect(lost(10)).toBeGreaterThan(0);
+    const idle = slip(false);
+    idle.state.progress = 0.9;
+    expect(idle.lost(10)).toBeGreaterThan(0);
   });
 
   it('stops for good once the fight is over', () => {

@@ -4,6 +4,7 @@ import {
   placeOf,
   type ReelResult,
   type ReelSetup,
+  type ReelState,
   reelResult,
   startReel,
   stepReel,
@@ -30,6 +31,17 @@ function beatMissedBy(beat: number, reactionSteps: number): number {
   return Math.round((((beat * 37) % 21) - 10) * (reactionSteps / 15));
 }
 
+/**
+ * With a bar that stays where it is let go, the stand-in holds until it is where the fish
+ * is, and presses again once the fish has left the middle of it. If that press would take
+ * it the wrong way it lets go at once and presses once more.
+ */
+function wantsSwap({ bar, way, holding }: ReelState, setup: ReelSetup, fish: number): boolean {
+  const off = fish - bar;
+  if (holding) return off * way > 0;
+  return Math.abs(off) > setup.barWidth / 6;
+}
+
 export function playReel(setup: ReelSetup, path: FishPath, reactionSteps: number): BotRun {
   const state = startReel(setup);
   const seen: number[] = [];
@@ -46,7 +58,7 @@ export function playReel(setup: ReelSetup, path: FishPath, reactionSteps: number
     // Where the bar would come to rest if the input changed now.
     const braking = state.barSpeed >= 0 ? setup.drift : setup.push;
     const coast = (state.barSpeed * Math.abs(state.barSpeed)) / (2 * braking);
-    const want = late > state.bar + coast;
+    const want = setup.swaps ? wantsSwap(state, setup, late) : late > state.bar + coast;
     if (want !== holding) {
       holding = want;
       toggles.push(state.step);

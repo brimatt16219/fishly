@@ -817,7 +817,13 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     putAshore: (seat, spot) => this.putAshore(seat, spot),
     still: ({ stillSince }) =>
       stillSince === undefined ? 0 : (performance.now() - stillSince) / 1000,
-    stood: (seat, record) => this.roundDone(seat, undefined, record),
+    stood: (seat, record) => {
+      this.roundDone(seat, undefined, record);
+      this.quest(seat, { type: 'breathed', evenings: record.count });
+    },
+    filled: () => this.hunts.deed('full-ring'),
+    wantsWalk: (seat) => seat.quests.isAt('walk'),
+    walkedOut: (seat) => this.quest(seat, { type: 'walkedOut' }),
   });
   /** The seventh wave of the Stormcrown Isles, and whom it finds. */
   private readonly storm = new Storm(this.around, {
@@ -6237,7 +6243,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const still = (performance.now() - seat.stillSince) / 1000;
     const wet = rainAt(SWELTER_RAIN, hour, weather).state === 'falls';
     const rains = this.temple.back(seat).length;
-    this.quest(seat, { type: 'at', ...at, ...this.struck, still, wet, rains });
+    const evenings = this.daylight.count(seat);
+    this.quest(seat, { type: 'at', ...at, ...this.struck, still, wet, rains, evenings });
   }
 
   /** The hours go by for whoever waits for them, and have gone by while they were away. */
