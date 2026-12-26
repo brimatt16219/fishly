@@ -92,6 +92,8 @@ export const SOUND_WORDS: Readonly<Partial<Record<Effect | 'thunder', string>>> 
   huntKnock: 'Knocking',
   huntStep: 'A heavy step',
   huntCreak: 'Old wood creaks',
+  huntCallsOut: 'Somebody calls, far out',
+  huntTwelve: 'Twelve voices answer',
   huntHiccup: 'A hiccup',
   huntShipBell: "A ship's bell",
   huntDrum: 'A drum',

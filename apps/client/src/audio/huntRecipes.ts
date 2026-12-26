@@ -42,6 +42,8 @@ export const HUNT_EFFECTS = [
   'huntScold',
   'huntAnchor',
   'huntRoll',
+  'huntCallsOut',
+  'huntTwelve',
   'huntPolite',
   'huntShipBell',
   'huntDrum',
@@ -372,6 +374,20 @@ export function huntRecipes(tone: Tone, hiss: Hiss): Record<HuntSound, Recipe> {
     huntRoll: (kit, out, when) => {
       tone(kit, out, when, { from: 82, to: 41, glide: 1.2, peak: 0.3, attack: 0.1, decay: 1.6 });
       return water(kit, out, when + 0.3, 0.32, 2);
+    },
+    // From very far out: a long note that goes up at its end, as a question does.
+    huntCallsOut: (kit, out, when) => {
+      tone(kit, out, when, { from: 98, to: 92, glide: 1.2, peak: 0.26, attack: 0.3, decay: 1.8 });
+      const up = { wave: 'triangle', from: 147, to: 220, glide: 0.9, attack: 0.2 } as const;
+      return tone(kit, out, when + 1.1, { ...up, peak: 0.16, decay: 1.6 });
+    },
+    // Those in there answer it, one after the other and all in tune.
+    huntTwelve: (kit, out, when) => {
+      const low = { attack: 0.15, decay: 1.7 } as const;
+      tone(kit, out, when, { ...low, from: 110, peak: 0.2 });
+      tone(kit, out, when + 0.35, { ...low, from: 165, peak: 0.16 });
+      tone(kit, out, when + 0.7, { ...low, wave: 'triangle', from: 220, peak: 0.12 });
+      return tone(kit, out, when + 1.05, { ...low, wave: 'triangle', from: 277, peak: 0.1 });
     },
     // Two notes, as a hat is raised.
     huntPolite: (kit, out, when) => {

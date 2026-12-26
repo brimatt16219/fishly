@@ -662,6 +662,117 @@ export const ROD_AURAS: Readonly<Record<string, GearAura>> = {
     },
   },
   // It has not stopped being struck.
+  // Two small lights that go to where the last one was, and stop.
+  'stand-still-rod': {
+    power: 2,
+    layers: [
+      {
+        motion: 'flash',
+        shapes: ['dot', 'plus', 'dot'],
+        inks: [
+          [0xe8dcc0, WHITE],
+          [0xcab98c, WHITE],
+        ],
+        count: 4,
+        from: 0.3,
+        to: 1,
+        reach: 4,
+        seconds: 3.4,
+      },
+      {
+        motion: 'ring',
+        shapes: ['dot'],
+        inks: [[0xffe49c, WHITE]],
+        count: 2,
+        from: 0.8,
+        to: 0.8,
+        reach: 9,
+        seconds: 4,
+      },
+    ],
+    throws: { shapes: ['dot', 'plus'], inks: [[0xe8dcc0, WHITE]] },
+  },
+  // It has been in the green for so long that some of it goes along.
+  'elder-rod': {
+    power: 2,
+    layers: [
+      {
+        motion: 'fall',
+        shapes: ['petal', 'dot', 'petal'],
+        inks: [
+          [0xb8d060, 0xf4ffd0],
+          [0x5f8a3a, 0xb8d060],
+        ],
+        count: 4,
+        from: 0.4,
+        to: 1,
+        reach: 20,
+        sway: 5,
+        seconds: 4.2,
+      },
+      {
+        motion: 'flash',
+        shapes: ['dot', 'plus', 'star', 'plus'],
+        inks: [[0xffe49c, WHITE]],
+        count: 3,
+        from: 0.3,
+        to: 1,
+        reach: 4,
+        seconds: 3,
+      },
+    ],
+    throws: { shapes: ['petal', 'dot'], inks: [[0xb8d060, WHITE]] },
+  },
+  // Warm drops that run down it and never leave it, and a slow light round the last piece. The twin of the Prong.
+  'amberline-rod': {
+    power: 3,
+    layers: [
+      {
+        motion: 'wind',
+        shapes: ['dot', 'plus', 'star'],
+        inks: [
+          [0xf0a030, 0xfff0b8],
+          [0xffc858, WHITE],
+        ],
+        count: 12,
+        from: 0.3,
+        to: 1,
+        reach: 16,
+        sway: 4,
+        seconds: 3.2,
+      },
+      {
+        motion: 'fall',
+        shapes: ['drop', 'drop', 'dot'],
+        inks: [
+          [0xe08c28, 0xffe49c],
+          [0xffc858, WHITE],
+        ],
+        count: 8,
+        from: 0.4,
+        to: 1,
+        reach: 22,
+        seconds: 2.6,
+      },
+      {
+        motion: 'ring',
+        shapes: ['dot', 'plus'],
+        inks: [[0xffe49c, WHITE]],
+        count: 5,
+        from: 0.72,
+        to: 0.72,
+        reach: 12,
+        seconds: 5,
+      },
+    ],
+    throws: {
+      shapes: ['drop', 'star', 'dot'],
+      inks: [
+        [0xf0a030, 0xfff0b8],
+        [0xffc858, WHITE],
+      ],
+    },
+  },
   'crown-prong-rod': {
     power: 3,
     layers: [

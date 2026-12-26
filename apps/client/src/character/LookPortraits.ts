@@ -1,4 +1,4 @@
-import type { LookPart, LookStylePart } from '@fishly/content';
+import type { LOOK_EFFECT_PARTS, LookPart, LookStylePart } from '@fishly/content';
 import type * as THREE from 'three/webgpu';
 import { Character, type PartLibrary } from './Character';
 import type { CharacterLook } from './look';
@@ -49,7 +49,9 @@ const LEGS = [
 ] as const satisfies readonly LookPart[];
 
 const head: View = { y: 1.58, metres: 0.86, shows: HEAD };
-const VIEWS: Record<LookStylePart, View> = {
+/** What is no clothes, such as a trail, has pictures of its own (`effects/auras/lookPictures.ts`). */
+export type WornPart = Exclude<LookStylePart, (typeof LOOK_EFFECT_PARTS)[number]>;
+const VIEWS: Record<WornPart, View> = {
   build: { y: 0.92, metres: 2, shows: [...HEAD, ...TRUNK, ...LEGS] },
   face: { ...head, metres: 0.62, y: 1.5 },
   hairStyle: head,
@@ -73,7 +75,7 @@ export const LOOK_PICTURE = { width: 32, height: 32 } as const;
 
 /** The player with something else on: how the wardrobe shows each thing in it. */
 export class LookPortraits {
-  private readonly makers = new Map<LookStylePart, ModelPortraits>();
+  private readonly makers = new Map<WornPart, ModelPortraits>();
 
   constructor(
     private readonly renderer: THREE.WebGPURenderer,
@@ -81,11 +83,11 @@ export class LookPortraits {
   ) {}
 
   /** What a picture is known by: the same for two looks that look the same in it. */
-  static key(part: LookStylePart, look: CharacterLook): string {
+  static key(part: WornPart, look: CharacterLook): string {
     return VIEWS[part].shows.map((one) => look[one]).join(' ');
   }
 
-  get(part: LookStylePart, look: CharacterLook): Promise<ImageData> {
+  get(part: WornPart, look: CharacterLook): Promise<ImageData> {
     let maker = this.makers.get(part);
     if (!maker) {
       const { y, metres, isBehind } = VIEWS[part];

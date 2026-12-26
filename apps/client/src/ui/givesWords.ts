@@ -109,6 +109,11 @@ const WORDS: Words = {
   },
   keepsHole: () => ['No hole in the ice skins over under it'],
   stands: (seconds) => [`Let go, and the bar stands still for ${seconds} s before it falls`],
+  swaps: (seconds) => [
+    `Let go, and the bar stays there for ${seconds} s`,
+    'Each press takes it the other way than the last',
+  ],
+  spares: (seconds) => [`The first slip of a fight costs nothing for ${seconds} s`],
   tow: ({ weather, seconds }) => [
     `In ${listed(weather)} fish swim to you for ${seconds} s at first`,
   ],

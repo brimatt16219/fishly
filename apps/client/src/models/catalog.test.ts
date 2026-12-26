@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { LOOK_STYLE_PARTS, LOOKS } from '@fishly/content';
+import { LOOK_EFFECT_PARTS, LOOK_STYLE_PARTS, LOOKS } from '@fishly/content';
 import { describe, expect, it } from 'vitest';
 import { type Catalog, SLOTS } from './ModelLibrary';
 import colours from './palette.json';
@@ -115,7 +115,7 @@ describe('the model files', () => {
     const names = new Set(catalog.models.map((model) => model.name));
     for (const part of LOOK_STYLE_PARTS) {
       // A build stretches what is worn; "none" is nothing to wear.
-      if (part === 'build') continue;
+      if (part === 'build' || LOOK_EFFECT_PARTS.some((one) => one === part)) continue;
       for (const style of LOOKS.styles[part]) {
         if (style.id === 'none') continue;
         const joints = WORN_ON[part] ?? [''];

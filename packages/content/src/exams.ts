@@ -393,6 +393,34 @@ export const EXAMS: readonly Quest[] = [
     pays: [14_000, 15_000],
   }),
   exam({
+    rod: 'amberline-rod',
+    id: 'amberline',
+    name: 'Nearly Landed',
+    giver: 'cornelius',
+    ask: [
+      'There is a fly in the handle. It has been about to land since before the hills. Have you thought about how?',
+      'It does not try. That is all. Whoever tries shakes. I should like to see you not try, for half a minute.',
+    ],
+    first: { goal: 'Land 6 fish on it at Old Daylight', count: 6, area: 'old-daylight' },
+    second: { goal: 'Land 5 fish cleanly on Amberline', count: 5, clean: true },
+    waiting:
+      'By the lake, with the amber one. It gets warmer when you leave it be. You will feel it.',
+    goal: 'Hold it still each time it sets',
+    trial: {
+      rule: { by: 'still', seconds: 2, within: 0.08 },
+      lands: 20,
+      path: BETWEEN_DRUMS,
+      says: [
+        'I say SET, and you stay where you are. As a fly does. Then I say nothing, and you go on.',
+      ],
+      lost: 'You thought about it. I saw you think. Think about soup, and once more.',
+      lines: [
+        'There. For a moment one could have put a lid on you. I have let a little gold run in, behind the fly.',
+      ],
+    },
+    pays: [14_000, 15_000],
+  }),
+  exam({
     rod: 'rose-window-rod',
     id: 'rose-window',
     name: 'Not a Fingerprint',

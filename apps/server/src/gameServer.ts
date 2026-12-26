@@ -92,6 +92,8 @@ export async function startGameServer(options: {
   errors?: ErrorLog;
   owners?: ReadonlySet<string>;
   appeals?: string | undefined;
+  /** Countries, by their two letters, where no crate of looks may be opened. */
+  noCratesIn?: readonly string[];
   /** The great fish of the clock come by, as on every server of the game. */
   huntClock?: boolean;
   /** Fish that one can see come by themselves, as on every server of the game. */
@@ -111,6 +113,7 @@ export async function startGameServer(options: {
       }
     : undefined;
   islandSettings.appeals = options.appeals || undefined;
+  islandSettings.noCratesIn = options.noCratesIn ?? [];
   const tallies = options.store && new Tallies(options.store.db);
   islandSettings.tallies = tallies;
   const countingFailed = (error: unknown): void => {

@@ -199,7 +199,8 @@ export type OwnerAsk =
   | { ask: 'gains'; id: string; since: number }
   | { ask: 'notes'; read: boolean }
   | { ask: 'numbers'; days: number }
-  | { ask: 'record'; before?: number };
+  | { ask: 'record'; before?: number }
+  | { ask: 'sales' };
 
 export interface OwnerAnswers {
   inbox: Inbox;
@@ -209,6 +210,33 @@ export interface OwnerAnswers {
   notes: { notes: NoteView[]; more: boolean };
   numbers: NumbersView;
   record: { lines: LogView[]; more: boolean };
+  sales: SalesView;
+}
+
+/** A sale at a player's stall, as the owner sees it. Without an id: that account is gone. */
+export interface SaleView {
+  id: string;
+  at: number;
+  seller: { playerId?: string; name: string };
+  buyer: SaleView['seller'];
+  what: string;
+  price: number;
+  /** What it counts as. */
+  worth: number;
+  /** Paid far beyond that, or far below it. */
+  why: 'dear' | 'cheap';
+}
+
+export interface SalesView {
+  /** How far back all of this looks, and the sums over it. */
+  days: number;
+  sales: number;
+  coins: number;
+  /** Coins gone from the game by them. */
+  fee: number;
+  odd: SaleView[];
+  /** Two who dealt with each other often. `beyond`: coins paid beyond what the things count as. */
+  pairs: (Pick<SaleView, 'seller' | 'buyer'> & { sales: number; coins: number; beyond: number })[];
 }
 
 /** Something the owner does. Each `id` is made up by the page, so that the same press twice counts once. */

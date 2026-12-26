@@ -3,6 +3,7 @@ import type {
   HiddenPlace,
   Puzzle,
   Quest,
+  QuestTask,
   Requester,
   TimeOfDay,
   TrialTask,
@@ -308,8 +309,13 @@ export class Quests {
 
   /** Whether any quest under way waits for time to go by. */
   get isWaiting(): boolean {
+    return this.isAt('wait');
+  }
+
+  /** Whether any quest under way is at a step of this kind. */
+  isAt(by: QuestTask['by']): boolean {
     return [...this.records.values()].some(
-      ({ quest, done }) => !done && this.stepOf(quest)?.step.task.by === 'wait',
+      ({ quest, done }) => !done && this.stepOf(quest)?.step.task.by === by,
     );
   }
 

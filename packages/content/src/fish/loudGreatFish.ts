@@ -8,6 +8,7 @@ export const LOUD_GREAT_WATERS: readonly Habitat[] = [
   { id: 'ash-flight', name: 'Under his breath' },
   { id: 'the-quarrel', name: 'Between the two of them' },
   { id: 'bergback', name: 'Under all that ice' },
+  { id: 'one-outside', name: 'In the lee of that one' },
 ];
 
 /** The same ray twice over: as it was breathed out, and as it is once it has cooled. */
@@ -103,6 +104,35 @@ export const LOUD_GREAT_FISH: readonly FishSpecies[] = [
       colors: { back: 0x7a4f34, side: 0xa8744c, belly: 0xe8d0b0, fin: 0x5a3a2a, eye: 0xfff0c0 },
       // Where it lay against the other one for a hundred years the colour has come off on it.
       pattern: { kind: 'bars', color: 0x8a98a8, amount: 7 },
+      parts: [],
+    },
+  },
+  {
+    id: 'leeling',
+    name: 'Leeling',
+    area: 'great-fish',
+    rarity: 'legendary',
+    hint: 'There was always somebody in front who took the waves.',
+    fact: 'Pilot fish swim close beside a shark, where hardly anything troubles them.',
+    weight: { min: 900, max: 2700 },
+    pricePerKg: 5,
+    look: {
+      length: 1.35,
+      depth: 0.42,
+      girth: 0.7,
+      peak: 0.36,
+      snout: 0.6,
+      stalk: 0.12,
+      belly: 0.5,
+      tail: { shape: 'fork', length: 0.26, spread: 0.36, edge: 0xffe0a0 },
+      dorsal: { shape: 'low', from: 0.34, to: 0.84, height: 0.14, edge: 0xffe0a0 },
+      anal: { shape: 'low', from: 0.6, to: 0.84, height: 0.1 },
+      pectoral: 0.2,
+      pelvic: 0.08,
+      eye: 0.11,
+      colors: { back: 0x2f5f68, side: 0x6fb0a8, belly: 0xf2ecc8, fin: 0x3a6f74, eye: DARK_EYE },
+      // Broad stripes, as whoever swims beside something large has them.
+      pattern: { kind: 'bars', color: 0x24454f, amount: 6 },
       parts: [],
     },
   },

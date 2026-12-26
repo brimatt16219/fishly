@@ -1,6 +1,7 @@
 import {
   type Behaviour,
   BOBBERS,
+  type CharacterLook,
   FISH,
   type GearEffect,
   HANDS,
@@ -8,6 +9,7 @@ import {
   KITE,
   LOOKS,
   ROD_AURAS,
+  ROD_GLOWS,
   TITLES,
   VARIANTS,
 } from '@fishly/content';
@@ -31,6 +33,7 @@ import type { Bobbers } from '../character/Bobbers';
 import { Character, type PartLibrary } from '../character/Character';
 import { FishingLine, type Flown } from '../character/FishingLine';
 import type { AuraHolder, GearAuras } from '../effects/auras/GearAuras';
+import { Following } from '../effects/auras/trails';
 import { clothesAura, rodAura } from '../effects/auras/wearing';
 import { GearSparks, ROD_SPARKS_FROM, rodEffectOf } from '../effects/GearEffects';
 import type { Sparks } from '../effects/Sparks';
@@ -249,12 +252,16 @@ class Other {
   /** The title they wear, in words, or empty. */
   title = '';
   private lookText = '';
+  private rod = '';
   private rodEffect: GearEffect | undefined;
   private bobberEffect: GearEffect | undefined;
   private readonly rodSparks: GearSparks;
   private readonly bobberSparks: GearSparks;
   private readonly rodAura: AuraHolder;
   private readonly clothesAura: AuraHolder;
+  private readonly following: Following;
+  /** What they wear, as last heard. */
+  look: CharacterLook | undefined;
   private sight: PlayerView['line'] = 'stowed';
   private casts = 0;
   private bobber = { x: 0, z: 0 };
@@ -291,6 +298,7 @@ class Other {
     this.bobberSparks = new GearSparks(world.sparks);
     this.rodAura = rodAura(world.gearAuras, this.character, false);
     this.clothesAura = clothesAura(world.gearAuras, this.character, false);
+    this.following = new Following(world.gearAuras, false);
     this.character.root.add(this.shadow);
     group.add(this.character.root, this.line.object);
     const built = buildTag();
@@ -342,8 +350,8 @@ class Other {
     this.bobberEffect = BOBBERS.find((bobber) => bobber.id === view.bobber)?.effect;
     this.character.setRod(view.rod, view.gilt);
     this.character.setPole(view.flame);
+    this.rod = view.rod;
     this.rodEffect = rodEffectOf(view.rod, [view.glow]);
-    this.rodAura.aura = ROD_AURAS[view.rod];
     if (view.aboard !== this.aboard) {
       this.aboard = view.aboard;
       // Places on a boat and places on the island are not to be mixed.
@@ -368,7 +376,10 @@ class Other {
         parsed = undefined;
       }
       const look = readLook(parsed, LOOKS);
-      if (look) this.character.setLook(look);
+      if (look) {
+        this.look = look;
+        this.character.setLook(look);
+      }
     }
     const begun = this.actor.take(view.pose, view.poses);
     if (begun === 'clap' || begun === 'cheer' || begun === 'laugh') {
@@ -478,6 +489,8 @@ class Other {
     if (isHidden) this.line.object.visible = false;
     this.character.update(delta, seconds, moved);
     this.rodAura.shown = root.visible && this.character.hasRod;
+    this.rodAura.aura = ROD_GLOWS[this.look?.rodGlow ?? ''] ?? ROD_AURAS[this.rod];
+    this.following.update(this.look?.trail ?? '', root.position, root.visible && !this.aboard);
     this.clothesAura.shown = root.visible;
     this.clothesAura.aura = this.character.aura;
     if (root.visible) {
@@ -718,6 +731,11 @@ export class OtherPlayers {
   }
 
   /** Another player's name, or nothing if they are not here. */
+  /** The look of the water behind their boat, if they chose one. */
+  wakeOf(id: string): string | undefined {
+    return this.others.get(id)?.look?.wake;
+  }
+
   nameOf(id: string): string | undefined {
     return this.others.get(id)?.name;
   }

@@ -40,6 +40,7 @@ import { LongLantern } from './LongLantern';
 import { NobodysShip } from './NobodysShip';
 import { OddGuest } from './OddGuest';
 import { OldDouse } from './OldDouse';
+import { OneOutside } from './OneOutside';
 import { Quarrel } from './Quarrel';
 import { SinkerTaker } from './SinkerTaker';
 import { Slowburn } from './Slowburn';
@@ -69,6 +70,7 @@ const BEASTS: Readonly<Record<string, new (world: BeastWorld) => Beast>> = {
   'ash-flight': AshFlight,
   'the-quarrel': Quarrel,
   bergback: Bergback,
+  'one-outside': OneOutside,
 };
 /** Whether a hunt can be drawn, for the tests: every one must be. */
 export const hasBeast = (id: string): boolean => Object.hasOwn(BEASTS, id);
@@ -121,7 +123,7 @@ export interface HuntFrame {
 
 /** What can be done with a line out: a word, or an anchor thrown with the other hand. */
 const isOneHanded = ({ thing }: Hunt): boolean =>
-  thing.kind === 'quarrel' || thing.kind === 'sides';
+  thing.kind === 'quarrel' || thing.kind === 'sides' || thing.kind === 'leads';
 
 /** Farther than this from the player's own spot nothing of one is drawn, in metres. */
 const DRAWN_WITHIN = 90;
@@ -398,6 +400,7 @@ export class HuntsShow {
         if (hunt.thing.kind === 'robes') this.hooks.play('huntStep');
         if (hunt.thing.kind === 'quarrel') this.hooks.play('huntScold');
         if (hunt.thing.kind === 'sides') this.hooks.play('huntAnchor');
+        if (hunt.thing.kind === 'leads') this.hooks.play('huntPolite');
         // The ship's own answer is heard from where it is.
         if (hunt.thing.kind === 'lure') this.hooks.play('huntBell');
       },
@@ -426,6 +429,7 @@ export class HuntsShow {
       hunt,
       mood,
       away,
+      isFar: away > this.hooks.casts() + hunt.reach + REACH,
       sinceWork: this.now - this.workedAt,
       since: this.now - moodAt,
       x: this.at.x,
@@ -570,11 +574,14 @@ export class HuntsShow {
     switch (message.type) {
       case 'path':
       case 'line':
-      case 'fix':
+      case 'fix': {
+        const wasOn = this.line.isOn;
         // By the clock and not by the last frame: after a long one, as when its model has just come,
         // the page would think itself far ahead in the turn, and snap every line it is given.
         this.line.receive(message, performance.now() / 1000);
+        if (wasOn && !this.line.isOn) this.shakenOff();
         break;
+      }
       case 'snapped':
         this.tellStruck();
         this.line.receive({ type: 'struck', to: message.to, by: 'snap', flames: 1 }, this.now);
@@ -609,6 +616,14 @@ export class HuntsShow {
         this.sightingsAt = this.now;
         break;
     }
+  }
+
+  /** A new turn began with their line still on it: that comes in, and they hear why. */
+  private shakenOff(): void {
+    this.hooks.bringIn();
+    if (this.nearest()?.hunt.thing.kind !== 'leads') return;
+    this.hooks.play('bossSnap');
+    this.hooks.say('It has gone round a point, and every line is off. Go along with it!', 5);
   }
 
   /** A bolt has just come down: why the line is off. */

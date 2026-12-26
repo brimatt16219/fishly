@@ -9,6 +9,7 @@ import {
   playerPage,
   recordPage,
   type Shell,
+  salesPage,
 } from './views';
 
 /**
@@ -22,6 +23,7 @@ const TABS: readonly [string, string][] = [
   ['inbox', 'Reports'],
   ['players', 'Players'],
   ['notes', 'Notes'],
+  ['sales', 'Stalls'],
   ['numbers', 'Numbers'],
   ['record', 'Record'],
 ];
@@ -61,6 +63,7 @@ async function show(words = ''): Promise<void> {
     if (page === 'player') parts = await playerPage(shell, id);
     else if (open === 'players') parts = await findPage(shell);
     else if (open === 'notes') parts = await notesPage(shell);
+    else if (open === 'sales') parts = await salesPage(shell);
     else if (open === 'numbers') parts = await numbersPage(shell);
     else if (open === 'record') parts = await recordPage(shell);
     else parts = await inboxPage(shell);

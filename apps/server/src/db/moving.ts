@@ -57,23 +57,36 @@ const ASK_AGAIN_MS = 1_000;
  * While a page on another server still has them, this waits for that one to
  * finish and `giveUp`, and `ask`s it to; past `patience` it takes them all the same. Load the
  * player only after it, so that the last fish landed over there is not missing.
+ *
+ * A page told to go while it waits (`gone`) must not take the seat from the newer one that
+ * told it: this throws `LostSeat`. `forced` hears that the player was taken from a page that
+ * never let go, which may not know it yet.
  */
 export async function claim(
   db: Database,
   playerId: string,
-  { patience = PATIENCE_MS, ask }: { patience?: number; ask?: () => void } = {},
+  {
+    patience = PATIENCE_MS,
+    ask,
+    gone,
+    forced,
+  }: { patience?: number; ask?: () => void; gone?: () => boolean; forced?: () => void } = {},
 ): Promise<SeatKey> {
   const key = randomUUID();
   const until = performance.now() + patience;
   let asked = Number.NEGATIVE_INFINITY;
   for (;;) {
+    if (gone?.()) throw new LostSeat(playerId);
     const late = performance.now() >= until;
     const [taken] = await db
       .update(players)
       .set({ seatKey: key })
       .where(and(eq(players.id, playerId), late ? undefined : isNull(players.seatKey)))
       .returning({ id: players.id });
-    if (taken) return { playerId, key };
+    if (taken) {
+      if (late) forced?.();
+      return { playerId, key };
+    }
     if (late) throw new Error(`There is no player ${playerId}`);
     if (ask && performance.now() - asked >= ASK_AGAIN_MS) {
       asked = performance.now();

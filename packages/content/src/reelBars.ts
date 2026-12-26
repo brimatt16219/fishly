@@ -1187,6 +1187,64 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
       ),
     ],
   },
+  // -------------------------------------------------------------- Old Daylight
+  // A level, with its bubble, that somebody has put down and left
+  'stand-still-rod': {
+    rim: 'H',
+    track: 'Z',
+    rest: 'c',
+    fill: 'y',
+    grain: 'h',
+    weave: WEAVE.rungs,
+    mark: 'g',
+    fish: FISH.plain,
+    cap: art('HHHHHH/HwwwwH/Hw..wH/Hw..wH/HwwwwH/HHHHHH/..BB../..BB../..BB../..BB../.cBBc./cc..cc'),
+    crest: [art('.HHHHHHHHHHHHH./HsLLLLlllLLLLsH/HsLLLllWllLLLsH/HsLLLLlllLLLLsH/.HHHHHHHHHHHHH.')],
+  },
+  // Old bone, and a fern that has come up through it
+  'elder-rod': {
+    rim: 's',
+    track: 'D',
+    rest: 'd',
+    fill: 'w',
+    grain: 'h',
+    weave: WEAVE.slant,
+    mark: 'y',
+    fish: FISH.long,
+    cap: art(
+      '.ww.../wwww../wssw../.ss.../.ssw../..sw../..sw../..ssw./...sw./...sw./..ssw./..sw../.ssww./.wwww./..ww..',
+    ),
+    crest: [
+      art(
+        '......l......../....l.l.l....../...lLlllLl...../..l.LLLLL.l..../....lLLLl....../......L......../.....sssss.....',
+      ),
+      art(
+        '........l....../......l.l.l..../.....lLlllLl.../....l.LLLLL.l../......lLLLl..../.......L......./.....sssss.....',
+      ),
+    ],
+  },
+  // One drop beside another, and in the last of them somebody very small
+  'amberline-rod': {
+    rim: 'O',
+    track: 'Z',
+    rest: 'c',
+    fill: 'g',
+    grain: 'y',
+    weave: WEAVE.scales,
+    mark: 'h',
+    fish: FISH.finned,
+    cap: art(
+      '..gg../.gyyg./.gyWg./.oggo./..OO../..gg../.gyyg./.gyWg./.oggo./..OO../..gg../.gyyg./.gyyg./.oggo./..oo..',
+    ),
+    crest: [
+      art(
+        '......ggg....../....ggyyygg..../...ggyyWyygg.../...gyyykyyyg.../...ogyykyygo.../....ooggkoo..../......ooo......',
+      ),
+      art(
+        '......ggg....../....ggyyygg..../...ggWyyyygg.../...gyyykyyyg.../...ogyykyygo.../....ooggkoo..../......ooo......',
+      ),
+    ],
+  },
   // -------------------------------------------------------------- the Godsdeep: small lights, a long way down
   // A lead on a line, and its knots
   'dead-weight-rod': {

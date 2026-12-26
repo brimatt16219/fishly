@@ -29,7 +29,7 @@ export const SWALLOW_SECRETS: Readonly<Record<string, FishSecret>> = {
     fight: { behaviours: ['diver', 'circler'], tempo: 0.55, stamina: 0.44 },
   },
   'doily-skate': {
-    habitats: [POOL],
+    habitats: [POOL, BERTHS],
     share: 1,
     prefers: { time: ['day', 'dusk'], bait: ['peeler-crab'] },
     even: ['time'],

@@ -185,6 +185,8 @@ export const WAITS_FOR_TRADE: Readonly<Record<keyof typeof ROOM, boolean>> = {
   word: false,
   // Only that a hand is at the wheel.
   choir: false,
+  // What is put up leaves the bag, what is taken or bought comes into it, and coins change hands.
+  stalls: true,
   // The rough tests of a development server carry nothing.
   playtest: false,
   placeTest: false,
@@ -336,8 +338,8 @@ export class Trades {
 
   // ------------------------------------------------------------ asking
 
-  /** Why this player may not trade now, whoever with. */
-  private async barred(seat: Seat): Promise<TradeProblem | undefined> {
+  /** Why this player may have nothing to do with other players' things now, today's limits aside. */
+  shutTo(seat: Seat): Extract<TradeProblem, 'shut' | 'limited' | 'level' | 'account'> | undefined {
     const { store, devTools } = this.room;
     const trader = this.traders.get(seat);
     if (!store || !seat.playerId || !trader || this.room.isOff('trading')) return 'shut';
@@ -345,6 +347,16 @@ export class Trades {
     if (seat.host.level < this.rules.level) return 'level';
     const isStandIn = devTools && seat.standIn;
     if (!isStandIn && Date.now() - trader.madeAt < this.rules.accountDays * DAY) return 'account';
+    return undefined;
+  }
+
+  /** Why this player may not trade now, whoever with. */
+  private async barred(seat: Seat): Promise<TradeProblem | undefined> {
+    const shut = this.shutTo(seat);
+    if (shut) return shut;
+    const { store } = this.room;
+    const trader = this.traders.get(seat);
+    if (!store || !seat.playerId || !trader) return 'shut';
     trader.past = await tradeHistory(store.db, seat.playerId);
     return tradesLeft(trader.past, Date.now(), this.rules).trades > 0 ? undefined : 'day';
   }
@@ -473,13 +485,12 @@ export class Trades {
     return trade.sides[0] === seat ? trade.sides[1] : trade.sides[0];
   }
 
-  /** Whether a player may give a thing, and the other can take it. */
-  private checkThing(seat: Seat, other: Seat, thing: TradeThing): TradeProblem | undefined {
-    const { bag } = seat;
+  /** Whether a thing is a player's to give: to another in a trade, or onto their stall. */
+  mayGive({ bag, hall }: Seat, thing: TradeThing): TradeProblem | undefined {
     switch (thing.kind) {
       case 'fish': {
         const fish = bag.fishOf(thing.id);
-        if (!fish) return seat.hall.holds(thing.id) ? 'placed' : 'unknown';
+        if (!fish) return hall.holds(thing.id) ? 'placed' : 'unknown';
         const { favourite, tradedAt } = fish;
         return mayTradeFish(
           { favourite, placed: false, ...(tradedAt !== undefined && { tradedAt }) },
@@ -492,24 +503,40 @@ export class Trades {
         // Only those a shop sells for coins, so nothing that was earned.
         if (!bobber || bobber.soldIn === null || bobber.price <= 0) return 'unknown';
         if (!bag.hasBobber(thing.id)) return 'unknown';
-        if (bag.gear.bobber === thing.id) return 'in use';
-        return other.bag.hasBobber(thing.id) ? 'owned' : undefined;
+        return bag.gear.bobber === thing.id ? 'in use' : undefined;
       }
       case 'bait': {
-        const { id, count } = thing;
-        if (!this.room.content.baits.some((bait) => bait.id === id)) return 'unknown';
-        if (bag.baitCount(id) < count) return 'unknown';
-        return other.bag.baitCount(id) + count > MOST_BAIT ? 'bait box' : undefined;
+        if (!this.room.content.baits.some(({ id }) => id === thing.id)) return 'unknown';
+        return bag.baitCount(thing.id) < thing.count ? 'unknown' : undefined;
       }
       case 'part': {
-        const { id, count } = thing;
-        const { parts, stock } = this.room.content;
         // Never a relic, nor what only a boss gives: those stand for something done.
-        if (!parts.some((part) => part.id === id && mayTrade(part))) return 'unknown';
-        if (bag.pouch.count(id) < count) return 'unknown';
-        return other.bag.pouch.count(id) + count > stock.most ? 'pouch' : undefined;
+        const { parts } = this.room.content;
+        if (!parts.some((part) => part.id === thing.id && mayTrade(part))) return 'unknown';
+        return bag.pouch.count(thing.id) < thing.count ? 'unknown' : undefined;
       }
     }
+  }
+
+  /** Why a player has no room for a thing. Fish are counted all together, in `fits`. */
+  private noRoomFor({ bag }: Seat, thing: TradeThing): TradeProblem | undefined {
+    switch (thing.kind) {
+      case 'fish':
+        return undefined;
+      case 'bobber':
+        return bag.hasBobber(thing.id) ? 'owned' : undefined;
+      case 'bait':
+        return bag.baitCount(thing.id) + thing.count > MOST_BAIT ? 'bait box' : undefined;
+      case 'part': {
+        const { most } = this.room.content.stock;
+        return bag.pouch.count(thing.id) + thing.count > most ? 'pouch' : undefined;
+      }
+    }
+  }
+
+  /** Whether a player may give a thing, and the other can take it. */
+  private checkThing(seat: Seat, other: Seat, thing: TradeThing): TradeProblem | undefined {
+    return this.mayGive(seat, thing) ?? this.noRoomFor(other, thing);
   }
 
   /** One press of one of the two, by the rules both the room and the page go by. */
@@ -566,7 +593,8 @@ export class Trades {
     return [of(0), of(1)];
   }
 
-  private worthOfThing(seat: Seat, thing: TradeThing): number {
+  /** What a thing counts as, whoever has it. */
+  worthOfThing(seat: Seat, thing: TradeThing): number {
     if (thing.kind === 'fish') {
       const fish = seat.bag.fishOf(thing.id);
       return fish ? seat.bag.worthOf(fish) : 0;

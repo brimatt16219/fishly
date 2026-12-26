@@ -220,6 +220,7 @@ export function stepCount(
     case 'net':
     case 'storm':
     case 'song':
+    case 'ring':
     case 'dive':
     case 'catch':
       return { have: Math.min(record.count, task.count), need: task.count };
@@ -270,6 +271,8 @@ export type QuestEvent =
       wet?: boolean;
       /** How many rains they have let back in at its temple. */
       rains?: number;
+      /** On how many evenings they have stood in the ring of Old Daylight. */
+      evenings?: number;
     }
   /** Seeing to one of the spots, standing at it. */
   | { type: 'used'; spot: string; time?: TimeOfDay; weather?: Weather; bell?: number }
@@ -288,6 +291,10 @@ export type QuestEvent =
   | { type: 'lampsLit' }
   /** A pour carried from the highest shelf of Swelter into its Basin by one hand alone, and how many jugs it was. */
   | { type: 'poured'; water: number }
+  /** The ring of Old Daylight breathed with the player in the thirteenth place, on so many evenings by now. */
+  | { type: 'breathed'; evenings: number }
+  /** Went beside the oldest beast of Old Daylight until it stood in the surf. */
+  | { type: 'walkedOut' }
   /** The song of the Sunken Choir changed while the player stood in this room. */
   | { type: 'songChanged'; room: string }
   /** Something done about the storm of the Stormcrown Isles, once. */
@@ -472,6 +479,15 @@ function taskAfter(
         : undefined;
     case 'pour':
       return event.type === 'poured' && event.water >= task.water ? 'done' : undefined;
+    case 'ring': {
+      if (!task.ever) return event.type === 'breathed' ? counted(1, task.count) : undefined;
+      if (event.type !== 'breathed' && event.type !== 'at') return undefined;
+      const { evenings = 0 } = event;
+      if (evenings >= task.count) return 'done';
+      return evenings > count ? { count: evenings, found } : undefined;
+    }
+    case 'walk':
+      return event.type === 'walkedOut' ? 'done' : undefined;
     case 'gather': {
       let left = found;
       for (const part of task.parts) {

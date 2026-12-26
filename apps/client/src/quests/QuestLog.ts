@@ -1,6 +1,7 @@
 import {
   ARCHES,
   CASES,
+  DAYLIGHT,
   FISH,
   type HiddenPlace,
   INSIDE_ROOMS,
@@ -162,6 +163,8 @@ export interface QuestLogOptions {
   lampAhead?: () => QuestTarget | undefined;
   /** Where a round by boat begins. */
   ringStart?: (course: SailCourse) => { x: number; z: number; reach: number } | undefined;
+  /** Where the oldest beast of Old Daylight is now. */
+  oldest?: () => { x: number; z: number; reach: number } | undefined;
   /** Where something about the storm of the Stormcrown Isles is to be done just now. */
   stormSpot?: (
     what: StormDeed,
@@ -639,6 +642,12 @@ export class QuestLog {
         const at = INSIDE_ROOMS.find(({ room }) => room.id === task.room)?.sea;
         return at && { x: at.x, z: at.z, reach: at.radius };
       }
+      case 'ring': {
+        const { x, z, halfX, halfZ } = DAYLIGHT.hollow;
+        return { x, z, reach: Math.min(halfX, halfZ) };
+      }
+      case 'walk':
+        return this.options.oldest?.();
       case 'storm':
         return this.options.stormSpot?.(task.what, from);
       case 'pour': {

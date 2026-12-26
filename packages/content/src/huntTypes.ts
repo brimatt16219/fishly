@@ -302,6 +302,23 @@ export type HuntThing =
       /** Of so many lines one has to be on the weaker side, and one always. */
       eachMore: number;
       near: number;
+    }
+  /**
+   * It is not landed but led: along its way, as far as its strength is gone, with a line on the
+   * side it is to turn to. That side changes on the way. With nobody there it swings out again.
+   */
+  | {
+      kind: 'leads';
+      /** Shares of its way at which it is to be turned to its other side. It never falls back behind one. */
+      turns: readonly number[];
+      /** Of so many lines one has to be on the side it is to turn to, and one always. */
+      eachMore: number;
+      /** Seconds without that until it swings out, and what share of its way it then loses in one. */
+      minds: number;
+      swings: number;
+      /** A boat with a lamp can be sent to that side, where it stands for one line, for so many seconds. */
+      boat: number;
+      near: number;
     };
 /**
  * How the guest behaves at a stop. `lid`: it shuts and lifts, and takes a hook only lifted.

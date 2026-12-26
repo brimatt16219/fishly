@@ -148,6 +148,7 @@ export const KILN: KilnRules = {
         'changeling-grub',
         'fern-moth',
         'nectar-drop',
+        'amber-fly',
         'thunder-shrimp',
         'old-joke',
         'raw-onion',

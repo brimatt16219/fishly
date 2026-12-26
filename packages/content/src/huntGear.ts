@@ -169,6 +169,15 @@ export const HUNT_BOBBERS: readonly Bobber[] = [
     earn: { by: 'hunt', hunt: 'bergback', landings: 3 },
     effect: { kind: 'glint', colors: [0xffffff, 0xc8ecff, 0x7fb8e0], rate: 0.9, burst: 9 },
   },
+  {
+    id: 'come-along',
+    name: 'Come Along',
+    description: 'A small lamp that goes ahead. Look round now and then.',
+    soldIn: null,
+    price: 0,
+    earn: { by: 'hunt', hunt: 'one-outside', landings: 3 },
+    effect: { kind: 'glint', colors: [0xfff4c8, 0xffcf70, 0x7fd0b8], rate: 0.9, burst: 9 },
+  },
 ];
 
 export const HUNT_DECOR: readonly Decor[] = [
@@ -234,6 +243,13 @@ export const HUNT_DECOR: readonly Decor[] = [
     kind: 'ornament',
     price: 0,
     earn: { by: 'hunt', hunt: 'bergback', landings: 7 },
+  },
+  {
+    id: 'room-for-one-more',
+    name: 'Room for One More',
+    kind: 'ornament',
+    price: 0,
+    earn: { by: 'hunt', hunt: 'one-outside', landings: 7 },
   },
   {
     id: 'own-pillow',

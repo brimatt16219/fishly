@@ -15,12 +15,15 @@ import {
   ledgeAfter,
   lightReach,
   nextStand,
+  onTheWalk,
   outOfLight,
   ownHour,
   perchAt,
   poseAt,
   readDaylightRequest,
   ringBreath,
+  shied,
+  walkTrail,
   wayBetween,
   wouldBow,
 } from './daylight.ts';
@@ -133,6 +136,65 @@ describe('the rounds of the twelve', () => {
     expect(way.at(-1)).toEqual(DAYLIGHT.nodes.fp);
     expect(way.length).toBeGreaterThan(3);
   });
+});
+
+describe('the walk of the oldest', () => {
+  const oldest = get(DAYLIGHT.oldest);
+  const walker = onTheWalk(DAYLIGHT, oldest);
+  const { walk } = DAYLIGHT;
+
+  it('parts from its round as it leaves the ring, and is back on it in the day, without a jump', () => {
+    const leaves = walk.round[0]?.until ?? 0;
+    const same = every(0.05).filter((hour) => hour >= walk.over && hour < leaves);
+    for (const hour of same)
+      expect(poseAt(DAYLIGHT, walker, hour)).toEqual(poseAt(DAYLIGHT, oldest, hour));
+    let last = poseAt(DAYLIGHT, walker, 23.99);
+    for (const hour of every(0.01)) {
+      const pose = poseAt(DAYLIGHT, walker, hour);
+      expect(Math.hypot(pose.x - last.x, pose.z - last.z)).toBeLessThan(1.2);
+      expect(Math.abs(pose.y - last.y)).toBeLessThan(0.25);
+      last = pose;
+    }
+  });
+
+  it('goes slowly by the roads into the sea, is there long before the light rises, and stays till dawn', () => {
+    const by = every(0.01).map((hour) => ({ hour, at: beastRound(DAYLIGHT, walker, hour) }));
+    const walks = by.filter(({ at }) => at.stand === walk.stand && at.walked !== undefined);
+    // A good two minutes beside it, and no more than four.
+    expect(walks.length * 0.01 * DAYLIGHT.hour).toBeGreaterThan(110);
+    expect(walks.length * 0.01 * DAYLIGHT.hour).toBeLessThan(240);
+    const stays = by.filter(({ at }) => at.stand === walk.stand && at.walked === undefined);
+    expect(stays.some(({ hour }) => hour === hours.dawn || Math.abs(hour - 6) < 0.02)).toBe(true);
+    const { x, z, y } = poseAt(DAYLIGHT, walker, 5);
+    expect(y).toBeLessThan(0);
+    // Farther out than the last grey sand, where it has always stopped.
+    expect(x).toBeGreaterThan(poseAt(DAYLIGHT, oldest, 5).x + 8);
+    expect(Object.values(SHAPE.land).some((part) => inside(part, ...home(x, z)))).toBe(false);
+  });
+
+  it('is only for the oldest, and leaves where it has trodden behind it', () => {
+    for (const beast of beasts.filter(({ id }) => id !== DAYLIGHT.oldest))
+      expect(onTheWalk(DAYLIGHT, beast)).toBe(beast);
+    expect(walkTrail(DAYLIGHT, oldest, 12)).toEqual([]);
+    const [half, whole] = [walkTrail(DAYLIGHT, oldest, 22.6), walkTrail(DAYLIGHT, oldest, 4)];
+    expect(half.length).toBeGreaterThan(2);
+    expect(whole.length).toBeGreaterThan(half.length);
+    const { x, z } = poseAt(DAYLIGHT, walker, 4);
+    expect(whole[0]?.[0]).toBeCloseTo(x);
+    expect(whole[0]?.[1]).toBeCloseTo(z);
+  });
+});
+
+it('turns its head away from somebody who ran at it, and back again', () => {
+  const chimney = get('beast-chimney');
+  const run: BeastRun = { lag: 0, mood: 'shies', hour: 12, since: 100 };
+  expect(shied(DAYLIGHT, run, 100)).toBe(0);
+  expect(shied(DAYLIGHT, run, 102)).toBe(1);
+  expect(shied(DAYLIGHT, run, 100 + lift.shies.seconds)).toBe(0);
+  expect(shied(DAYLIGHT, { ...run, mood: 'bows' }, 102)).toBe(0);
+  const [there, away] = [undefined, run].map((one) => perchAt(DAYLIGHT, chimney, one, 12, 102));
+  if (!there || !away) throw new Error('it has no head');
+  expect(Math.hypot(there.x - away.x, there.z - away.z)).toBeGreaterThan(2);
 });
 
 describe('the light', () => {

@@ -38,6 +38,7 @@ const LANDINGS: Readonly<Record<string, { x: number; z: number }>> = {
   'mistmere-fen': { x: -316 + 38, z: -236 + 32.6 },
   'emberjaw-caldera': { x: 548.3, z: -433.2 },
   swelter: { x: 492, z: -822.8 },
+  'old-daylight': { x: 600, z: 820 + 72 },
   lashings: { x: -676.6, z: 347.4 },
   'stormcrown-isles': { x: 1020, z: 335.6 },
   'sunken-choir': { x: -230, z: 805 },
@@ -259,8 +260,15 @@ describe('doors', () => {
     expect(wayThrough(doors, shelf, 'high-shelf', nothing)).toBeUndefined();
     const studio = { room: 'studio', x: 0, z: 0 };
     expect(wayThrough(doors, studio, 'scullery', nothing)?.door.id).toBe('studio-door');
-    for (const { room } of INSIDE_ROOMS) {
+    for (const { room, inside } of INSIDE_ROOMS) {
       const out = outOf(doors, room.id);
+      if (inside.of === 'swallow') {
+        // She swims about, so no door of hers leads to a fixed place: the room lets one out, from her porch.
+        expect(out, room.id).toBeUndefined();
+        const porch = wayThrough(doors, { room: room.id, x: 0, z: 0 }, 'swallow-porch', nothing);
+        expect(porch !== undefined || room.id === 'swallow-porch', room.id).toBe(true);
+        continue;
+      }
       expect(out && sea.fits(out.x, out.z), room.id).toBe(true);
       expect(wayThrough(doors, { room: room.id, x: 0, z: 0 }, undefined, nothing)).toBeDefined();
     }

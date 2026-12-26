@@ -157,6 +157,13 @@ describe('gear on the page', () => {
       'Landed without a fight, 40% of the time',
       'Fish come heavier',
       'Fish that wait for rain bite without it',
+      'Let go, and the bar stays there for 3 s',
+      'Each press takes it the other way than the last',
+      'The first slip of a fight costs nothing for 2 s',
+      'Turns 5% of plain fish Ambered, wherever you fish',
+      "25% of a fish's moves come 0.6 s late",
+      'Fish come heavier',
+      '50% of fish are Ambered at Old Daylight',
       'Fish out of their hour or season bite 100% more often',
       'Fish out of their hour or season bite 50% more often',
       'Lure +11 at dusk, night and dawn',
@@ -211,6 +218,7 @@ describe('gear on the page', () => {
     );
     expect(thingWords({ kind: 'charm', id: 'moth-jar' })).toBe('Moth Jar charm');
     expect(thingWords({ kind: 'boat', id: 'paper-ship' })).toBe('Paper Ship');
+    expect(thingWords({ kind: 'rod', id: 'same-old-stick-rod' })).toBe('Same Old Stick');
   });
 
   it('names the things quests give, and the quest each comes from', () => {

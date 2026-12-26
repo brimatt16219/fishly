@@ -88,6 +88,8 @@ describe('what gear gives, in words', () => {
     nap: 2,
     tow: { weather: ['wind', 'storm'], seconds: 2, start: 0.1 },
     stands: 0.5,
+    swaps: 3,
+    spares: 2,
     frost: { area: 'coral-steps', coat: 'reefgrown', seconds: 6, melts: 1.5, quick: 0.25 },
     keepsHole: true,
     chill: { seconds: 60, most: 5, each: { lure: 8, luck: 16 } },

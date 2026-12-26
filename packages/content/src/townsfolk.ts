@@ -3,6 +3,7 @@ import { CHOIR_FOLK } from './choirFolk.ts';
 import { CHOIR_TOWNSFOLK } from './choirTown.ts';
 import { CORAL_TOWNSFOLK } from './coralTown.ts';
 import { DAYLIGHT_FOLK } from './daylightFolk.ts';
+import { DAYLIGHT_MORE_FOLK } from './daylightTale.ts';
 import { FEN_TOWNSFOLK } from './fenTown.ts';
 import { FROST_FOLK } from './frostFolk.ts';
 import { FROST_TOWNSFOLK } from './frostTown.ts';
@@ -1180,6 +1181,7 @@ const PEOPLE: readonly Townsperson[] = [
   ...SWELTER_FOLK,
   ...SWELTER_MORE_FOLK,
   ...DAYLIGHT_FOLK,
+  ...DAYLIGHT_MORE_FOLK,
   ...EAR_FOLK,
   {
     id: 'bryony',

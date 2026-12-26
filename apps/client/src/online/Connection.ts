@@ -128,6 +128,8 @@ import {
   type Shown,
   type ShrineMessage,
   type ShrineRequest,
+  type StallMessage,
+  type StallRequest,
   type StormMessage,
   type StormRequest,
   type SwallowMessage,
@@ -372,6 +374,7 @@ export interface RoomEvents {
   course(message: CourseMessage): void;
   /** A stall of Raftmarket gave something, or did not. */
   swap(message: SwapMessage): void;
+  stalls(message: StallMessage): void;
   /** A door of an inside stays shut to this player. */
   door(message: DoorMessage): void;
   /** Cups on the stream of Coral Steps, everybody's, and how the player's own fares. */
@@ -574,6 +577,16 @@ export class Connection implements FishingLink {
     if (this.available) this.room?.send(ROOM.wardrobe, { type: 'buy', thing });
   }
 
+  /** Asks after the crates of looks. */
+  askCrates(): void {
+    if (this.available) this.room?.send(ROOM.wardrobe, { type: 'crates' });
+  }
+
+  /** Opens one. `opened`: how many the page showed the odds by. */
+  openCrate(crate: string, opened: number): void {
+    if (this.available) this.room?.send(ROOM.wardrobe, { type: 'open', crate, opened });
+  }
+
   /** Asks the room to sell, let go, mark or buy. It answers with a new bag. */
   askBag(request: BagRequest): void {
     if (this.available) this.room?.send(ROOM.bag, request);
@@ -742,6 +755,10 @@ export class Connection implements FishingLink {
   /** Undersold: reads the chalk, says the word, or buys something off a stall. */
   askMarket(request: MarketRequest): void {
     if (this.available) this.room?.send(ROOM.market, request);
+  }
+
+  askStall(request: StallRequest): void {
+    if (this.available) this.room?.send(ROOM.stalls, request);
   }
 
   askSwap(request: SwapRequest): void {
@@ -1063,6 +1080,7 @@ export class Connection implements FishingLink {
     on(ROOM.finds, (message: FindsMessage) => this.events.finds(message));
     on(ROOM.course, (message: CourseMessage) => this.events.course(message));
     on(ROOM.swap, (message: SwapMessage) => this.events.swap(message));
+    on(ROOM.stalls, (message: StallMessage) => this.events.stalls(message));
     on(ROOM.market, (message: MarketMessage) => this.events.market(message));
     on(ROOM.door, (message: DoorMessage) => this.events.door(message));
     on(ROOM.cups, (message: CupMessage) => this.events.cups(message));

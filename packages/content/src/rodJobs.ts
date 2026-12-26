@@ -113,6 +113,10 @@ export const ROD_JOBS: Readonly<Record<string, RodJobs>> = {
   'mooring-rod': [kilos(5_000), giants(3), at('stormcrown-isles', 40)],
   'weatherback-rod': [under(['wind', 'rain', 'storm'], 60), at('open-sea', 45), clean(50)],
   'crown-prong-rod': [at('stormcrown-isles', 70), under(['storm'], 25), coats(40)],
+  // ---- Old Daylight
+  'stand-still-rod': [any(130), at('old-daylight', 45), clean(50)],
+  'elder-rod': [clean(60), at('old-daylight', 45), rare(15)],
+  'amberline-rod': [at('old-daylight', 70), by(['dusk'], 25), coats(40)],
   'good-company-rod': [any(130), shoal(40), clean(50)],
   // ---- The Choir and the Godsdeep
   'spare-verse-rod': [clean(60), at('sunken-choir', 50), rare(15)],

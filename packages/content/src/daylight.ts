@@ -51,6 +51,8 @@ const STANDS: Readonly<Record<string, BeastStand>> = {
   // The rim: the bay, and the grey pool.
   bay: stand('by', 90, [50.4, 42.6], 'the bay'),
   rimPool: stand('rp', 180, [73, 17], 'the grey pool'),
+  // Out in the surf, where the oldest goes on one night in the tale, at its own pace.
+  surf: { ...stand('sf', 82, [57.2, 58], undefined, -0.7), pace: 0.72 },
   // The ledge, and where the two that fly come down.
   ledgeWest: stand('ha', 0, [-8.4, -32.4], DEEP, SHELF),
   ledgeEast: stand('hb', 0, [8.4, -32.4], DEEP, SHELF),
@@ -274,9 +276,24 @@ export const DAYLIGHT: DaylightRules = {
     lifts: 3.4,
     carries: 300,
     lowers: 3.2,
+    shies: { near: 2, runs: 2.6, seconds: 5 },
     places: 4,
     spare: 0.7,
     evening: [17.4, 21.2],
+  },
+  egg: onDaylight(-5.2, 25.4),
+  walk: {
+    round: [
+      { stand: 'ring', until: 21.6 },
+      { stand: 'surf', until: 6.4 },
+      { stand: 'southeast', until: 10.8 },
+      { stand: 'bay', until: 18.35 },
+    ],
+    stand: 'surf',
+    near: 11,
+    share: 0.6,
+    over: 9.5,
+    treads: 6,
   },
   roots: { ...onDaylight(-16.9, -40.6), reach: 2.4, to: onDaylight(-21.4, -36.6) },
   evenings: { ferns: 3, title: 13, titleId: 'thirteenth' },

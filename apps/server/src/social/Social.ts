@@ -24,7 +24,9 @@ export type Nudge =
   /** A page of theirs sits down, on this server or another: any older one makes way. */
   | { kind: 'taken'; turn: Turn }
   /** Fish of theirs, by their ids, came back from a guild's hall into their bag. */
-  | { kind: 'fish'; ids: string[] };
+  | { kind: 'fish'; ids: string[] }
+  /** Something of theirs was sold off their stall, and waits to be paid (`Stalls`). */
+  | { kind: 'sold' };
 
 /** When a page began to sit down, and a word of its own for two that did at the same moment. */
 export interface Turn {

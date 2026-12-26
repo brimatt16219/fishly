@@ -196,6 +196,41 @@ const SEEDS: Record<string, (me: Person, other: Person, guildId: string) => Prom
       { ...pair(me.playerId, low.playerId), askedBy: low.playerId },
     ]);
   },
+  stall_goods: async (me, other) => {
+    const stood = { kind: 'fish', contentId: 'dock-sprat', count: 1, price: 40, worth: 2 };
+    await db.insert(t.stallGoods).values([
+      { ...stood, id: randomUUID(), itemId: randomUUID(), fish: {}, sellerId: me.playerId },
+      // One that they caught, on somebody else's.
+      {
+        ...stood,
+        id: randomUUID(),
+        itemId: randomUUID(),
+        fish: {},
+        sellerId: other.playerId,
+        caughtBy: me.playerId,
+        tradedAt: NOW,
+      },
+    ]);
+  },
+  stall_sales: (me, other) =>
+    db.insert(t.stallSales).values(
+      [
+        [me, other],
+        [other, me],
+      ].map(([a, b]) => ({
+        id: randomUUID(),
+        sellerId: a?.playerId ?? '',
+        buyerId: b?.playerId ?? '',
+        kind: 'bait',
+        contentId: 'lugworm',
+        count: 5,
+        price: 40,
+        fee: 4,
+        worth: 15,
+      })),
+    ),
+  crates: ({ playerId }) =>
+    db.insert(t.crates).values({ playerId, crateId: 'quayside', opened: 2 }),
   trades: (me, other) =>
     db.insert(t.trades).values(
       [

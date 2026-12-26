@@ -264,6 +264,7 @@ export {
 export * from './choir.ts';
 export * from './comforts.ts';
 export { type BotHand, bestCourse, sailCourse } from './courseBot.ts';
+export * from './crates.ts';
 export {
   anHour,
   type CrewMessage,
@@ -839,6 +840,7 @@ export {
   HANDS_ON_SECONDS,
   heatOf,
   NO_HELP,
+  nextWay,
   pathStep,
   placeOf,
   type ReelHelp,
@@ -986,6 +988,7 @@ export {
   type SleeperState,
   sleeperAt,
 } from './sleeper.ts';
+export * from './stalls.ts';
 export {
   chestStock,
   type DropRoll,

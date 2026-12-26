@@ -2252,7 +2252,7 @@ None hurts, none has a clock, and the way out is always open. **Each rain that i
 
 ### Old Daylight
 
-Proposed (tasks 5.69.1 to 5.69.3): the prehistoric island at 600, 820. Every name is a placeholder.
+Proposed (tasks 5.69.1 to 5.69.5): the prehistoric island at 600, 820. Every name is a placeholder.
 
 **What it is.** When the old world went out, its last daylight lay down in a lake, and the great beasts round it to keep it warm. Everything of that world lasts exactly as far as the light reaches: within a line on the ground it is green, and past it all is ash and stone. The line lies about 50 m from the lake by day, comes in to its bank as the light sinks in the evening, and lies nearly 20 m further out until dawn after a night on which the ring was full. All of this is by the clock.
 
@@ -2270,6 +2270,18 @@ Proposed (tasks 5.69.1 to 5.69.3): the prehistoric island at 600, 820. Every nam
 **Being lifted.** Whoever stands still beside one that stands: it bows, waits ten seconds, and one climbs up (E). It takes four. Those with long necks hold one over the water by it, and one may fish from there while it stands; the horned and armoured carry one on their back; a flyer takes one up to the High Shelf. After five minutes, or before the evening, it puts everybody down on firm ground. Whoever asks is put down sooner. While it walks nobody casts. **This takes the calmer of the variants of the test 5.65.3:** a neck that stands still while one fishes from it. Its numbers are `lift` and `kinds` in `packages/content/src/daylight.ts`, until the owner has judged the test.
 
 **The evening,** from six to nine by the game's clock: the light sinks until only the edge of the lake shows, the ground shakes, and they come from all sides to a ring of twelve places. Then they breathe on it together, and it comes up again. **The thirteenth place** is a hollow in the south bank. Whoever stands in it for 14 seconds while they breathe has filled the ring: the light reaches further that night for everybody, and three dry hollows in the stone wood hold water. Each player's evenings are counted, without a streak: after three, a fern past the line stays green for them, and one more with each further evening up to twelve; after thirteen, the title Thirteenth.
+
+**Its tale, _The Thirteenth Place_** (from Hannibal Chayne). Whoever fills the ring asks whose place that was. In the last wall of the Honey Mine stands the one it belonged to, who had gone out to fetch those that came late, with a cold egg at her feet. The egg is laid beside the hollow and breathed on for three evenings. The oldest looks the other way at every ring: it wants to see whether there is still a world. With a lamp of the lake's light one walks beside it to the sea by night, and what it treads on turns green. Then the egg opens, and the twelve are thirteen again. It gives 70,000 coins, 60,000 XP and the rod Elder. Nobody in it is wicked. What a player has done stays to be seen by them alone: the egg, and then the small one that stands there.
+
+**Its people:** Honor Hush, who sweeps the ring; Osgood Brimley, who takes hats; Lavinia Shin, who has drawn one knee twelve hundred times; Gwendolen Down, nurse of eggs; Cornelius Setting, who sells amber and rods; and Her Greatness, a flyer as long as a hand. Their errands are _One Leg More_, _A Quieter Kettle_, _Three Hats_ and _And One More_.
+
+**The Honey Mine** is a door in the cliff behind the lake: a gallery, a pool of light that has nearly set, and the last wall. Six hidden places are about the island and in it.
+
+**Its rods** (section 7): **Stand Still** (850,000, level 130), whose bar stays where it is let go for 3 seconds, each press taking it the other way than the last; **Elder**, from the tale, which forgives the first slip of each fight: for two seconds nothing is lost; and **Amberline** (3,500,000, level 150, for half of the page and the deed _The Last Piece_), the twin of the Crown Prong: the same price and level, and nobody needs both. A quarter of what it hooks holds still for a moment, all of it comes heavier, and the island's own coat, Ambered, comes more often. The bait **Amber Fly** (38 coins) brings Ambered to 2 bites in a hundred.
+
+**What an hour is worth with them** (the stand-ins of `tools/balance/play.mjs`, nothing mastered): on Old Daylight Amberline brings 30,700 coins, the Crown Prong 11,130, the Slowfrost 10,290, Elder 6,180 and Stand Still 5,970. At Stormcrown the Crown Prong brings 33,720 and Amberline 10,600: each is best at home, and no older rod has lost anything. Half of what Amberline lands at home is Ambered, which sells for 7 times as much where the Crown Prong's Thunderlit sells for 8. Stand Still and Elder are rods for the hand and not for the purse.
+
+**By night** a road of gold lies on the sea towards the island, seen from up to 300 m off. A beast turns away from somebody who runs at it, and bows only once they stand still.
 
 ### Stormcrown Isles
 
@@ -2764,11 +2776,13 @@ One sharp takes 5.3 minutes, one careless 5.7, five steady and twenty mixed 5.4,
 | The Ash Flight       | The shore of Emberjaw Caldera   | 25                   | Rays of ash fly out of the giant and fall hissing along the shore. Each lies there glowing and cools: whoever hooks one has 25 seconds to land it on the usual reel, for a cold one is only ash. One for each player, and the rest for the others                                                                                                                     |
 | The Quarrel          | The open sea, to the east       | 45                   | Two great eels tied into one knot, each sure that the other is in the way. Each has a strength of its own, and both must be tired alike: let one fall behind, and the other feeds it. Scold them and neither says a word for eight seconds, in which every pull counts                                                                                                |
 | Bergback             | West of Frostspire Reach        | 105                  | It lay down one winter and has carried the ice ever since. Pulled at from one side it only goes round; it tires while lines or an anchor hold it from the other as well. An anchor thrown over its back counts as one line there, and comes off each time it rolls, every 26 seconds. Of four lines one has to be on the far side, so a crowd has to share itself out |
+| The One Outside      | Southeast of Old Daylight       | 150                  | It came too late for the lake and was too large for the bay. Nobody lands it: it is led in, and at each of four points it wants a line on the other side, or the boat with the lamp                                                                                                                                                                                   |
 
 - **When:** two rotas, one for the four near home and one for the eight of the large places, half a turn after the other (task 5.30). Each has one every 12 minutes, in an order that is shuffled for every round, so one near home comes about every 48 minutes and one far out about every 96. Nobody is told of one advised for more than 15 levels above theirs, unless they are near it. It is the same on every server. The news comes two minutes ahead, from level 3, and says where but never what. The notice board says when the next three come. A setting keeps the news to those near by, or switches it off.
 - **Three come by themselves (proposed, built 2026-12-24).** Old Douse and the Stairgoer are stirred up by fishing: 60 catches at Lanternquay and 80 at Coral Steps, 35 and 45 more for each further player there, and nothing is counted for 25 minutes after a visit. Only those within 130 and 170 m hear of them. Nobody's Ship comes with fog, at most once in 45 minutes, and waits until neither rota has news within 100 seconds. So the whole sea hears of ten great fish an hour as before, and of one more in fog.
 - **The first quests stay undisturbed.** Below level 3 Old Douse and the Stairgoer say nothing, ask nothing and take no press of the button. From level 3 a throw is for them only if the player faces them: beside them everybody fishes as ever. Old Douse keeps to one side of the old quay and leaves its end and other side free. The button goes to the nearer of a lamp and a person, and cheering gives way to people within reach.
 - **Three more come by themselves (proposed, built 2026-12-25, `packages/content/src/loudHunts.ts`).** The Ash Flight comes after the giant of Emberjaw has been sung to three times; the Quarrel out of 70 catches in the open sea, 40 more for each further player there; Bergback when the weather turns to wind. The last two rest for 45 minutes after a visit. A room test has each come by nothing but that.
+- **The One Outside (proposed, task 5.69.5, `packages/content/src/daylightHunt.ts`)** calls off the southeast of Old Daylight after every third full ring there. Nobody lands it: it is led in. It goes where a line pulls it, and at each of four turns it shakes every line off and wants one on the other side, or the boat with the lamp, which anybody can send; without one it strays, but never back past the last turn. Once it lies in the bay each helper lands a Leeling, one of the fish that swam in its lee. If nobody leads it, it goes out again and pays a third.
 - **Finding it:** a mark on the chart, an arrow at the helm, its light and its sound from far off. What it is called stands there only for players who have landed one.
 - **All but the Long Lantern, the House That Left, the Walking Light and the Odd Guest are pulled at together** on the bar of the boss fights, made gentler. Somebody who pulled long enough lands one, whatever they are doing when it ends, and even if their bag has filled up.
 - **Helpers** of those near home get 340 to 380 coins and 380 to 460 XP if it is landed (170 and 220 for Old Douse), and about a third of that if it gets away.
@@ -2810,6 +2824,7 @@ One sharp takes 5.3 minutes, one careless 5.7, five steady and twenty mixed 5.4,
 | The Ash Flight       | 0.5 / 0.6 / 0.6, a slow one lands 58% | 0.7 min, 63% landed | 0.7 min, 92% landed | none                                  |
 | The Quarrel          | all landed, 2.0 / 2.2 / 2.5           | 2.5 min             | 2.3 min             | none                                  |
 | Bergback             | all landed, 2.1                       | 2.1 min             | 2.1 min             | none                                  |
+| The One Outside      | all led in, 2.1 / 2.1 / 2.2           | 2.3 min             | 2.0 min             | none                                  |
 
 | Hunt                 | One sells for, with looks | Minutes of fishing | XP             | Minutes of XP |
 | -------------------- | ------------------------- | ------------------ | -------------- | ------------- |
@@ -2831,6 +2846,7 @@ One sharp takes 5.3 minutes, one careless 5.7, five steady and twenty mixed 5.4,
 | The Ash Flight       | 3,179                     | 10                 | 1,230 or 1,845 | 7             |
 | The Quarrel          | 2,757                     | 14                 | 1,980          | 14            |
 | Bergback             | 6,449                     | 13                 | 3,360          | 11            |
+| The One Outside      | 10,147                    | 15                 | 4,950          | 12            |
 
 The minutes of coins are against the target for the area; Lashings is measured by that of the far isles, and Swelter by that of Frostspire Reach. Stand-ins never look away, so the times are the least one needs. For the Hum Below and Nobody's Ship they are against what the Lamplighter Rod really makes at sea (3,713 coins an hour in `pnpm pacing open-sea`), because the sea's target is lower than any rod brings there.
 
@@ -3009,6 +3025,14 @@ There is no race for a single catch. Fisch ends many hunts on one catch, so most
 - The server performs each trade as one indivisible database operation and writes it to a permanent log. Once a day it looks for anything that cannot be, such as one fish with two owners.
 
 **Stalls with prices in coins (decided 2026-12-23,** against the earlier word that coins cannot be traded). A fee of 10% leaves the game with every sale. The owner was offered three more protections and chose the fee alone: a level of 30 with an account of seven days, a range of prices for each thing, and fish and looks only. So a stall is open from the level of trading, 20, sells what may be traded now, and shows what a thing usually goes for. Sales are in the ledger, the watch for scripts looks at them, and `pnpm switch trading off` shuts them all, since people who sell coins for money will try them. If they do harm, the three are the first things to add.
+
+**Built (task 5.58; what the owner had not decided is proposed).** Two rafts more at the front of Raftmarket carry four stalls. Whoever is in the sea has theirs on show there first, and the rest take turns; the window lists everybody's.
+
+- **Proposed:** six things on a stall, prices from 10 to 10,000,000 coins, 30 sales and 30 purchases a day, and the usual price is what at least five buyers paid in the last 30 days, or else what the thing counts as in a trade. From three times that the buyer is asked again, with the number.
+- **Proposed:** a thing hangs for 30 days. After that only its owner sees it, and takes it back. That works from anywhere, and also with every stall shut.
+- **Proposed:** a new trader's limit on what they give away in a day counts trades and stalls together, so a silly price is no way round it. After those first days only the owner's page stands against gifts of coins by price: it lists sales at ten times or a tenth of the worth, and pairs who deal together again and again.
+- The seller is paid as soon as they are in any sea, and told what was sold, to whom, and what they got.
+- Blocked players do not see each other's stalls. Whoever deletes their account takes their things along; coins not yet collected go with them.
 
 ### Accounts, chat and safety
 
@@ -3194,6 +3218,9 @@ Claude advised against the boosts, and says here why they are to be watched: the
 - Each item shows its real price. No premium currency, no random paid boxes, no paid seasonal pass.
 - A rotating selection keeps the shop fresh.
 - The shop opens at launch, not before. The cosmetics system is built earlier so the shop is only a storefront.
+- **Built (task 5.41):** the wardrobe holds every look, those that are no clothes too: what one leaves behind when walking, a glow about the rod and the water behind the boat. All can be tried on before they are bought. A glow or a wake chosen takes the place of the rod's or the boat's own.
+- **Crates of looks (built, task 5.109; values proposed).** The Quayside crate costs 2,500 coins and the Deep-water crate 20,000, with eight looks each and none that helps. Each look's chance stands under it, for this player and now. **What one has is out of the crate, so there are no doubles** and no second currency for them; the rest become likelier. The best is certain by the fifth. Every look in a crate can also be bought by itself for coins, for more. Never for money. Measured with `pnpm economy`: the best takes 4.8 crates on average, 0.5 hours of play at levels 15 to 35 for the first crate and 4.1 for the second; a whole crate 0.9 and 6.9 hours; one by one the looks cost 58,000 and 460,000 coins against 20,000 and 160,000.
+- **Crates by country (proposed, the most careful answer):** the public server sells none in Belgium and the Netherlands, nor where the country is not known. Which countries belong on the list is a question for the lawyer. The looks themselves can be bought there one by one.
 - Cosmetics earned in play stay more prestigious than bought ones: golden mastery items and boss trophies cannot be bought.
 
 ## 13. Look and feel
@@ -3378,6 +3405,7 @@ Few remain. None blocks the visual demo.
    - whether an open report about somebody may go with them, or has to be kept for a while, as when a child was approached;
    - whether the file may leave out reports about the player and what the watch found, and how they ask for those;
    - whether the id of a deleted player in old backups, for seven days, is in order, and what Resend keeps of the emails it sent.
+   - in which countries crates of looks for coins must stay shut, although coins are never sold (now Belgium and the Netherlands), and whether players of 13 to 17 may open them.
 2. **The name.** Whether "Fishly" is free to use as a game name and web address has not been checked.
 3. **Switching servers.** For now a sea is changed only by joining a friend, free and at most once in 10 seconds. Whether players may also pick a server freely is open.
 4. **Music direction.** Which style the licensed packs and commissioned tracks should follow.
