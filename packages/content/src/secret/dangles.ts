@@ -24,7 +24,7 @@ export const DANGLES_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['dripping-sea', 'wet-pond', 'askew-pond'],
     share: 1,
     prefers: { weather: ['wind', 'storm'], bait: ['eel-strip'] },
-    fight: { behaviours: ['darter', 'circler'], tempo: 0.58, stamina: 0.46 },
+    fight: { behaviours: ['darter', 'drifter'], tempo: 0.54, stamina: 0.46 },
   },
   parasole: {
     habitats: ['sunny-pond', 'first-pond', 'met-waters'],
