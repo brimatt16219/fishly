@@ -110,7 +110,7 @@ export class NowPanel extends ListPanel {
       case 'biting':
         return this.biting(facts);
       case 'helps':
-        return { body: this.helps(facts) };
+        return { body: this.helps(facts), lines: 5 };
       case 'everySea':
         return this.sea(facts);
     }
@@ -213,7 +213,7 @@ export class NowPanel extends ListPanel {
       ...drinks.map(({ name, words, left }) => ({
         key: name,
         name,
-        details: [words, `For another ${longWords(left)}`],
+        details: [`For another ${Math.max(1, Math.ceil(left / 60))} min`, words],
       })),
       ...(everySea?.good
         ? [
