@@ -150,8 +150,11 @@ export const WAITS_FOR_TRADE: Readonly<Record<keyof typeof ROOM, boolean>> = {
   ledges: false,
   // Nor in the Swallow, which asks it too: a boat sails out with everybody whose hands are free.
   swallow: false,
+  // Nor in the Half-Pint, which asks `isTrading` for itself.
+  halfPint: false,
   // The toll is a fish.
   late: true,
+  unlanded: true,
   // What lies behind a trick of the temple is paid.
   temple: true,
   scales: true,

@@ -14,6 +14,8 @@ export function catchLines(fish: CaughtFish): string[] {
     `${size}${formatWeight(fish.grams)}`,
     `Worth ${fish.value} ${fish.value === 1 ? 'coin' : 'coins'}   +${fish.xp} XP`,
   ];
+  // Out of the pool of the Unlanded, which weighs it after all.
+  if (fish.said) lines.push(`You said ${formatWeight(fish.said)}`);
   if (fish.quick) lines.push('Quick-reel, clean catch');
   else if (fish.clean) lines.push('Clean catch');
   return lines;

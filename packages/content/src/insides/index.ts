@@ -8,6 +8,7 @@ import { EMBER_INSIDES } from './emberInsides.ts';
 import { FEN_INSIDES } from './fenInsides.ts';
 import { FROST_INSIDES } from './frostInsides.ts';
 import { GODSDEEP_INSIDES, LEDGES } from './godsdeepInsides.ts';
+import { HALF_PINT_INSIDE } from './halfPintInside.ts';
 import { LARDER_INSIDE } from './larderInside.ts';
 import { LASH_INSIDES } from './lashInsides.ts';
 import { MOON_INSIDE } from './moonInside.ts';
@@ -19,6 +20,7 @@ import { SWALLOW_INSIDES } from './swallowInsides.ts';
 import { SWELTER_INSIDES } from './swelterInsides.ts';
 import { FLAT_INSIDE } from './tidyFlat.ts';
 import { UNDERSOLD_INSIDES } from './undersoldInsides.ts';
+import { UNLANDED_INSIDES } from './unlandedInsides.ts';
 
 /**
  * Every inside of the game, and where its rooms lie. No chart shows them and
@@ -46,6 +48,8 @@ export const INSIDES: readonly Inside[] = [
   MOON_INSIDE,
   FLAT_INSIDE,
   ...DAYLIGHT_INSIDES,
+  HALF_PINT_INSIDE,
+  ...UNLANDED_INSIDES,
   ...DANGLES_INSIDES,
 ];
 

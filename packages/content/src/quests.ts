@@ -9,12 +9,14 @@ import { FROST_PASSAGES, FROST_PUZZLES, FROST_QUESTS, FROST_REQUESTS } from './f
 import { GODSDEEP_ERRANDS } from './godsdeepErrands.ts';
 import { GODSDEEP_QUESTS } from './godsdeepTale.ts';
 import { GUEST_QUESTS } from './guestBerth.ts';
+import { HALF_PINT_QUESTS } from './halfPintFolk.ts';
 import { CUP_QUESTS } from './insides/coralTale.ts';
 import { EAR_QUESTS } from './insides/emberTale.ts';
 import { FEN_TALE } from './insides/fenTale.ts';
 import { LASH_TALES } from './insides/lashTale.ts';
 import { QUAY_QUESTS } from './insides/quayTale.ts';
 import { UNDERSOLD_QUESTS } from './insides/undersoldTale.ts';
+import { UNLANDED_QUESTS } from './insides/unlandedTale.ts';
 import { LATE_QUESTS } from './lateFolk.ts';
 import { STEPS } from './maps/coralSteps.ts';
 import { CLIFF, LAWN, SAND, TERRACE } from './maps/rows.ts';
@@ -545,6 +547,7 @@ export const QUESTS: readonly Quest[] = [
   ...CUP_QUESTS,
   ...QUAY_QUESTS,
   ...UNDERSOLD_QUESTS,
+  ...UNLANDED_QUESTS,
   // ------------------------------------------------------------ Mistmere Fen
   {
     id: 'the-second-bell',
@@ -1125,6 +1128,7 @@ export const QUESTS: readonly Quest[] = [
   ...DAYLIGHT_QUESTS,
   ...SEVEN_QUESTS,
   ...TOAD_QUESTS,
+  ...HALF_PINT_QUESTS,
   ...EAR_QUESTS,
   ...TRADE_QUESTS,
   ...NOTICING_QUESTS,

@@ -13,6 +13,7 @@ import { FROST_HIDDEN, FROST_PLACE_TITLES } from './frostQuests.ts';
 import { GODSDEEP_ERRAND_TITLES } from './godsdeepErrands.ts';
 import { GODSDEEP_HIDDEN } from './godsdeepFolk.ts';
 import { GODSDEEP_TITLES } from './godsdeepTale.ts';
+import { HALF_PINT_HIDDEN, HALF_PINT_TITLES } from './halfPintFolk.ts';
 import { HUNT_TITLES } from './huntGear.ts';
 import { CORAL_HIDDEN, CORAL_TITLES } from './insides/coralTale.ts';
 import { EAR_HIDDEN, EAR_TITLES } from './insides/emberTale.ts';
@@ -22,6 +23,7 @@ import { LASH_HIDDEN, LASH_TITLES } from './insides/lashTale.ts';
 import { QUAY_HIDDEN, QUAY_TITLES } from './insides/quayTale.ts';
 import { flatHidden } from './insides/tidyFlat.ts';
 import { UNDERSOLD_HIDDEN, UNDERSOLD_TITLES } from './insides/undersoldTale.ts';
+import { UNLANDED_HIDDEN, UNLANDED_TITLES } from './insides/unlandedTale.ts';
 import { LATE_HIDDEN, LATE_TITLES } from './lateFolk.ts';
 import { LEVEL_TITLES } from './levelTitles.ts';
 import { JAW } from './maps/emberjawCaldera.ts';
@@ -71,7 +73,9 @@ const at = (x: number, y: number, z: number, reach: number) => ({
 export const HIDDEN_PLACES: readonly HiddenPlace[] = [
   ...QUAY_HIDDEN,
   ...UNDERSOLD_HIDDEN,
+  ...UNLANDED_HIDDEN,
   ...SWALLOW_HIDDEN,
+  ...HALF_PINT_HIDDEN,
   ...CORAL_HIDDEN,
   ...ISLES_HIDDEN,
   {
@@ -210,7 +214,9 @@ export const TITLES: readonly Title[] = [
   { id: 'tenth-lamp', name: 'Lamp of Ten', earn: { by: 'quest', quest: 'a-step-down' } },
   ...QUAY_TITLES,
   ...UNDERSOLD_TITLES,
+  ...UNLANDED_TITLES,
   ...SWALLOW_TITLES,
+  ...HALF_PINT_TITLES,
   ...CORAL_TITLES,
   ...FEN_WITHIN_TITLES,
   ...CALDERA_TITLES,

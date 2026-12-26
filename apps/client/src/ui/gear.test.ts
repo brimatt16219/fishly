@@ -218,6 +218,7 @@ describe('gear on the page', () => {
     );
     expect(thingWords({ kind: 'charm', id: 'moth-jar' })).toBe('Moth Jar charm');
     expect(thingWords({ kind: 'boat', id: 'paper-ship' })).toBe('Paper Ship');
+    expect(thingWords({ kind: 'rod', id: 'same-old-stick-rod' })).toBe('Same Old Stick');
   });
 
   it('names the things quests give, and the quest each comes from', () => {

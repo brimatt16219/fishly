@@ -11,6 +11,7 @@ import { FROST_TOWNSFOLK } from './frostTown.ts';
 import { GODSDEEP_FOLK } from './godsdeepFolk.ts';
 import { GODSDEEP_TOWNSFOLK } from './godsdeepTown.ts';
 import { GUEST_FOLK } from './guestBerth.ts';
+import { HALF_PINT_FOLK } from './halfPintFolk.ts';
 import { INN_FOLK } from './innFolk.ts';
 import { CUP_FOLK } from './insides/coralTale.ts';
 import { EAR_FOLK } from './insides/emberTale.ts';
@@ -18,6 +19,7 @@ import { MOSS_FOLK } from './insides/fenTale.ts';
 import { LASH_WITHIN_FOLK } from './insides/lashTale.ts';
 import { QUAY_FOLK } from './insides/quayTale.ts';
 import { UNDERSOLD_FOLK } from './insides/undersoldTale.ts';
+import { UNLANDED_FOLK } from './insides/unlandedTale.ts';
 import { JAW_TOWNSFOLK } from './jawTown.ts';
 import { LATE_FOLK } from './lateFolk.ts';
 import { STEPS } from './maps/coralSteps.ts';
@@ -189,6 +191,10 @@ const PEOPLE: readonly Townsperson[] = [
       'When a fish runs, keep the bar over it and let it tire before you do.',
     ],
     says: [
+      {
+        when: { number: { of: 'lost', least: 1 } },
+        line: 'Got away, did it? A card came for me once. I burnt it. Two hands were left in the grate, held apart.',
+      },
       {
         when: { time: ['dawn'] },
         greet: 'Early. Good.',
@@ -901,7 +907,9 @@ const PEOPLE: readonly Townsperson[] = [
   ...MOSS_FOLK,
   ...QUAY_FOLK,
   ...UNDERSOLD_FOLK,
+  ...UNLANDED_FOLK,
   ...SWALLOW_FOLK,
+  ...HALF_PINT_FOLK,
   ...ISLES_FOLK,
   ...LOOKOUT_FOLK,
   {

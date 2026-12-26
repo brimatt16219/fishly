@@ -309,6 +309,8 @@ export function tiersOf(content: TierContent): Tiers {
       // Evenings in the ring of Old Daylight, one to a day of the game.
       case 'evenings':
         return { level: 140 };
+      // By then nearly everybody has lost a great fish (`pnpm unlanded`).
+      case 'unlanded':
       case 'stars':
         return { level: 40 };
       case 'swap':

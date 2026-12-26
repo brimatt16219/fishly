@@ -18,6 +18,7 @@ import { FROSTSPIRE_REACH_FISH } from './fish/frostspireReach.ts';
 import { GLASSWRACK_FISH } from './fish/glasswrack.ts';
 import { GODSDEEP_FISH } from './fish/godsdeep.ts';
 import { GREAT_FISH } from './fish/greatFish.ts';
+import { HALF_PINT_FISH } from './fish/halfPint.ts';
 import { KETTLE_ROCK_FISH } from './fish/kettleRock.ts';
 import { KITEHOOK_BLUFF_FISH } from './fish/kitehookBluff.ts';
 import { LANTERNQUAY_FISH } from './fish/lanternquay.ts';
@@ -57,6 +58,7 @@ import { SWELTER_CAVE_FISH } from './fish/swelterCave.ts';
 import { SWELTER_HUFF_FISH } from './fish/swelterHuff.ts';
 import { TOADSTOOLS_FISH } from './fish/toadstools.ts';
 import { UNDERSOLD_FISH } from './fish/undersold.ts';
+import { UNLANDED_FISH } from './fish/unlanded.ts';
 import { UNPAID_BILL_FISH } from './fish/unpaidBill.ts';
 import { WAYFARER_FISH } from './fish/wayfarers.ts';
 import { WEIGHHOUSE_FISH } from './fish/weighhouse.ts';
@@ -210,6 +212,9 @@ export { GUIDE } from './guide.ts';
 export { GUILDS } from './guilds.ts';
 export type * from './guildTypes.ts';
 export { GUILD_BOARDS, GUILD_JOINING, GUILD_RANKS } from './guildTypes.ts';
+export { HALF_PINT } from './halfPint.ts';
+export type * from './halfPintTypes.ts';
+export { PINT_PIECES } from './halfPintTypes.ts';
 export { HAZARDS } from './hazards.ts';
 export type * from './hazardTypes.ts';
 export { HAZARD_KINDS } from './hazardTypes.ts';
@@ -221,6 +226,7 @@ export { GREAT_PAGE, HUNTS } from './hunts.ts';
 export type * from './huntTypes.ts';
 export { FOXFIRE_WITHIN } from './insides/cuttings.ts';
 export { SLEEPERS } from './insides/godsdeepLater.ts';
+export { HALL_POOL } from './insides/halfPintInside.ts';
 export { INSIDE_ROOMS, INSIDES, inRoom } from './insides/index.ts';
 export { SPYGLASS } from './insides/quayTale.ts';
 export { SWALLOW_THINGS } from './insides/swallowInsides.ts';
@@ -542,6 +548,8 @@ export {
   WEATHERS,
 } from './types.ts';
 export { MARKET } from './undersold.ts';
+export { UNLANDED } from './unlanded.ts';
+export type * from './unlandedTypes.ts';
 export { UNPAID_BILL } from './unpaidBill.ts';
 export { VARIANTS } from './variants.ts';
 export type * from './wanderTypes.ts';
@@ -578,6 +586,8 @@ export const FISH: readonly FishSpecies[] = [
   ...LOW_HARBOUR_FISH,
   ...UNDERSOLD_FISH,
   ...SWALLOW_FISH,
+  ...HALF_PINT_FISH,
+  ...UNLANDED_FISH,
   ...ONE_ROOT_FISH,
   ...OPEN_SEA_FISH,
   ...POT_LUCK_FISH,

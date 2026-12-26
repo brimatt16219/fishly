@@ -249,8 +249,8 @@ export interface Inside {
   name: string;
   /** The place in the sea it belongs to, or whoever carries it about. */
   of: string;
-  /** No door of it leads out into the world: whoever is in it goes out by something of its own (`swallow.ts`). */
-  noWayOut?: 'swallow';
+  /** No door of it leads out into the world: whoever is in it goes out by something of its own (`swallow.ts`, `halfPint.ts`). */
+  noWayOut?: 'swallow' | 'half-pint';
   /** The models of all its rooms are in one file, `inside-<pack>`, sent for near its first door. */
   pack: string;
   /** From how near a door out in the world that file is sent for, in metres, if less far than usual: where every new player passes by. */

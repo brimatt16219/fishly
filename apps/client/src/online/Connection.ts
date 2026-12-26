@@ -105,6 +105,8 @@ import {
   type PeopleRequest,
   type PetMessage,
   type PetRequest,
+  type PintMessage,
+  type PintRequest,
   type PlaceMessage,
   type PlaceRequest,
   type PlaytestMessage,
@@ -146,6 +148,8 @@ import {
   type TradeRequest,
   type TrapMessage,
   type TrapRequest,
+  type UnlandedMessage,
+  type UnlandedRequest,
   type WardrobeAnswer,
   type WeekMessage,
   type WeekRequest,
@@ -466,7 +470,10 @@ export interface RoomEvents {
   /** The Draught and the Dormitory below the Godsdeep. */
   ledges(message: LedgeMessage): void;
   late(message: LateMessage): void;
+  /** The card, and what got away from this player: nobody else hears of it. */
+  unlanded(message: UnlandedMessage): void;
   swallow(message: SwallowMessage): void;
+  halfPint(message: PintMessage): void;
   /** The copper forks and the great jar of Lee Harbour. */
   jar(message: JarMessage): void;
   temple(message: TempleMessage): void;
@@ -690,8 +697,17 @@ export class Connection implements FishingLink {
     if (this.available) this.room?.send(ROOM.swallow, request);
   }
 
+  askHalfPint(request: PintRequest): void {
+    if (this.available) this.room?.send(ROOM.halfPint, request);
+  }
+
   askLate(request: LateRequest): void {
     if (this.available) this.room?.send(ROOM.late, request);
+  }
+
+  /** Picks up the card, or tells of a fish in the chair. */
+  askUnlanded(request: UnlandedRequest): void {
+    if (this.available) this.room?.send(ROOM.unlanded, request);
   }
 
   askLedges(request: LedgeRequest): void {
@@ -1058,7 +1074,9 @@ export class Connection implements FishingLink {
     on(ROOM.rope, (message: CourseMessage) => this.events.rope(message));
     on(ROOM.ledges, (message: LedgeMessage) => this.events.ledges(message));
     on(ROOM.late, (message: LateMessage) => this.events.late(message));
+    on(ROOM.unlanded, (message: UnlandedMessage) => this.events.unlanded(message));
     on(ROOM.swallow, (message: SwallowMessage) => this.events.swallow(message));
+    on(ROOM.halfPint, (message: PintMessage) => this.events.halfPint(message));
     on(ROOM.jar, (message: JarMessage) => this.events.jar(message));
     on(ROOM.daylight, (message: DaylightMessage) => this.events.daylight(message));
     on(ROOM.pour, (message: PourMessage) => this.events.pour(message));

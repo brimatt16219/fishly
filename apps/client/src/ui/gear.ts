@@ -217,6 +217,12 @@ export function earnWords(earn: Earn): string {
       return `Light the nine old lamps of Lanternquay within ${LAMP_ROUND.swift} seconds`;
     case 'evenings':
       return `Stand in the ring of Old Daylight on ${earn.count} evenings`;
+    case 'unlanded':
+      return earn.did === 'card'
+        ? 'Lose a great fish, and pick up the card'
+        : earn.did === 'told'
+          ? `Tell the Unlanded of ${earn.count} fish that got away`
+          : `Land ${earn.count === 1 ? 'a fish' : `${earn.count} fish`} there that got away before`;
     case 'rounds':
       return `Serve ${earn.count} whole rounds in the Unpaid Bill`;
     case 'places': {
@@ -324,10 +330,11 @@ export function thingWords(thing: Thing): string {
     ...AQUARIUM.decor,
     ...TRAPS.kinds,
     ...KEY_THINGS,
+    ...RODS,
   ];
   const name = list.find((entry) => entry.id === thing.id)?.name ?? thing.id;
-  // A boat's name says that it is one.
+  // A boat's or a rod's name says that it is one.
   if (thing.kind === 'decor') return `${name} for a tank`;
-  const isNamed = ['boat', 'trap', 'key'].includes(thing.kind);
+  const isNamed = ['boat', 'trap', 'key', 'rod'].includes(thing.kind);
   return isNamed ? name : `${name} ${thing.kind}`;
 }

@@ -57,6 +57,8 @@ export interface CaughtFish extends FishVariant {
   second?: CaughtFish;
   /** Who brought the second one, if it was the rod's helper. */
   helper?: string;
+  /** Out of the pool of the Unlanded: the grams its player had said that it weighed. */
+  said?: number;
   /** What its catcher calls out, by its number in `CALLS`, and the daft bait it came for, if one. */
   call?: number;
   daft?: DaftId;
@@ -324,8 +326,12 @@ export const ROOM = {
   ledges: 'ledges',
   /** Browser to room: a LateRequest, on the four late small places. Room to browser: a LateMessage (`late.ts`). */
   late: 'late',
+  /** Browser to room: an UnlandedRequest, the card or a telling. Room to browser: an UnlandedMessage (`unlanded.ts`). */
+  unlanded: 'unlanded',
   /** Browser to room: a SwallowRequest, in or beside the Swallow. Room to browser: a SwallowMessage (`swallow.ts`). */
   swallow: 'swallow',
+  /** Browser to room: a PintRequest, in or beside the Half-Pint. Room to browser: a PintMessage (`halfPint.ts`). */
+  halfPint: 'half-pint',
   /** The copper forks round the Stormcrown Isles, and the great jar. */
   jar: 'jar',
   /** Browser to room: a TempleRequest, in one of the rooms of the temple of Swelter. Room to browser: a TempleMessage. */
@@ -401,6 +407,12 @@ export interface ClockChange extends TowChoice, PlaceChoice {
     rested?: true;
     sneeze?: true;
   };
+  /**
+   * The Half-Pint, for this player: has them have `found` just these, and `go` lends her and stands
+   * them at an entry (`yard`, `south-buoy`) or puts them into a layer (`green`, `snow`), `at` a spot
+   * round its middle. `whales`: they come in so many seconds.
+   */
+  halfPint?: { found?: string[]; go?: string; at?: [number, number]; whales?: number };
   /** Has the water of so many jugs come down by every road into the Basin of Swelter, or with 0 fills the jugs again. */
   pour?: number;
   /** The Dangles: hangs one of its isles that rise at a height, 0 to 2, at once, or takes this player there. */
@@ -439,6 +451,8 @@ export interface ClockChange extends TowChoice, PlaceChoice {
    * moon, `door` lets one of the Toll Rock down, and `stir` tickles the Toe, rested or not.
    */
   late?: { day?: number; door?: string; stir?: true };
+  /** The Unlanded: this player loses this fish as if off the line, by its id, or has the card lie before them. */
+  unlanded?: { lose?: string; card?: true };
   /**
    * Raftmarket goes on by so many berths, or is about to cast off, for the whole room;
    * or this player is put on it, or before the first of the players' stalls there.

@@ -149,6 +149,8 @@ export function plural(name: string): string {
 
 /** So many of a fish, such as "6 Dock Sprats" or "a Tessera Dragonet". */
 export function someFish(count: number, name: string): string {
+  // A name with an article of its own has no need of another: the Small One.
+  if (count === 1 && name.startsWith('The ')) return name.replace(/^The/, 'the');
   return count === 1 ? `a${nBefore(name)} ${name}` : `${count} ${plural(name)}`;
 }
 

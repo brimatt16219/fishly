@@ -3,6 +3,7 @@ import { mistAt, mistsOf, placeAt } from '@fishly/shared';
 import { readWhereabouts, type Whereabouts } from '../db/whereabouts.ts';
 import type { Around } from './around.ts';
 import type { Afloat } from './Fleet.ts';
+import type { Dived } from './HalfPint.ts';
 import type { Seat } from './IslandRoom.ts';
 import type { Swallowed } from './Swallow.ts';
 
@@ -27,6 +28,10 @@ export interface ReturningRoom {
   swallowed(seat: Seat): Swallowed | undefined;
   /** Puts them back into her, with that boat if there is one. */
   swallow(seat: Seat, boat: Boat | undefined): void;
+  /** Under water in the Half-Pint, and where. */
+  dived(seat: Seat): Dived | undefined;
+  /** Sits them down in her again, there. Says whether it could. */
+  dive(seat: Seat, was: Dived): boolean;
   /** Whether a player can stand at a spot as things are: on ground that holds, in no room and in no lair. */
   holds(seat: Seat, spot: Spot): boolean;
   /** Where cold, storm or depth would have somebody wake who is not dressed for a spot. */
@@ -118,6 +123,7 @@ export class Returning {
     const spot = this.host.outside(seat) ?? (seat.onPast ? seat.firm : placed) ?? placed;
     const isBusy = this.torn.has(seat.id) || this.isBusy(seat);
     const swallowed = this.host.swallowed(seat);
+    const dived = isBusy ? undefined : this.host.dived(seat);
     const isSailor = boat !== undefined && aboard?.ownerId === seat.id;
     return {
       at,
@@ -128,6 +134,7 @@ export class Returning {
       ...(!aboard && !swallowed && { ashore: true }),
       ...(boat && { boat }),
       ...(swallowed && { swallowed }),
+      ...(dived && { dived }),
     };
   }
 
@@ -146,6 +153,8 @@ export class Returning {
       return true;
     }
     const afloat = was.boat && this.floatAgain(seat, was.boat);
+    const isSoon = now - was.at <= this.room.content.halfPint.keeps * 1000;
+    if (was.dived && isSoon && this.host.dive(seat, was.dived)) return true;
     if (was.on === 'boat' && afloat) {
       const { helm } = afloat.boat;
       seat.aboard = { ownerId: seat.id, on: { ...helm, facing: 0, at: performance.now() } };

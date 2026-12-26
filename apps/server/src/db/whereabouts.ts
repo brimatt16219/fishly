@@ -26,6 +26,8 @@ export interface Whereabouts {
   boat?: { id: string; x: number; z: number; facing: number };
   /** In the Swallow, with their boat in there by its kind, if it was (`room/Swallow.ts`). */
   swallowed?: { boat?: string };
+  /** Under water in the Half-Pint: the layer, round its middle, where she went down, and whose she is if not theirs. */
+  dived?: { layer: string; x: number; z: number; entry: string; host?: string };
 }
 
 const isNumber = (value: unknown): value is number =>
@@ -34,7 +36,7 @@ const isNumber = (value: unknown): value is number =>
 /** What the database has of it, if it still makes sense. */
 export function readWhereabouts(value: unknown): Whereabouts | undefined {
   if (typeof value !== 'object' || value === null) return undefined;
-  const { at, x, z, facing, on, ashore, boat, swallowed } = value as Record<string, unknown>;
+  const { at, x, z, facing, on, ashore, boat, swallowed, dived } = value as Record<string, unknown>;
   if (!isNumber(at) || !isNumber(x) || !isNumber(z) || !isNumber(facing)) return undefined;
   if (on !== 'foot' && on !== 'boat' && on !== 'none') return undefined;
   const lay = (boat ?? {}) as Record<string, unknown>;
@@ -48,7 +50,16 @@ export function readWhereabouts(value: unknown): Whereabouts | undefined {
     ...(ashore === true && { ashore }),
     ...(isBoat && { boat: lay as NonNullable<Whereabouts['boat']> }),
     ...(isSwallowed && { swallowed: typeof inHer === 'string' ? { boat: inHer } : {} }),
+    ...readDived(dived),
   };
+}
+
+function readDived(value: unknown): Pick<Whereabouts, 'dived'> {
+  const { layer, x, z, entry, host } = (value ?? {}) as Record<string, unknown>;
+  if (typeof layer !== 'string' || typeof entry !== 'string' || !isNumber(x) || !isNumber(z)) {
+    return {};
+  }
+  return { dived: { layer, x, z, entry, ...(typeof host === 'string' && { host }) } };
 }
 
 /** Keeps it, for the page that has the player: one small statement. */
