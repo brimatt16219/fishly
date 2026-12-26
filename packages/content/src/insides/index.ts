@@ -15,6 +15,8 @@ import { LASH_INSIDES } from './lashInsides.ts';
 import { MOON_INSIDE } from './moonInside.ts';
 import { NIGHT_INSIDES } from './nightInsides.ts';
 import { QUAY_INSIDES } from './quayInsides.ts';
+import { REST_OF_WINTER } from './restOfWinter.ts';
+import { SNAP_HOUSE } from './snapHouse.ts';
 import { INN_INSIDES } from './spareBlanket.ts';
 import { STORM_INSIDES } from './stormInsides.ts';
 import { SWALLOW_INSIDES } from './swallowInsides.ts';
@@ -22,6 +24,7 @@ import { SWELTER_INSIDES } from './swelterInsides.ts';
 import { FLAT_INSIDE } from './tidyFlat.ts';
 import { UNDERSOLD_INSIDES } from './undersoldInsides.ts';
 import { UNLANDED_INSIDES } from './unlandedInsides.ts';
+import { UPPER_CRUST } from './upperCrust.ts';
 
 /**
  * Every inside of the game, and where its rooms lie. No chart shows them and
@@ -53,6 +56,9 @@ export const INSIDES: readonly Inside[] = [
   ...UNLANDED_INSIDES,
   ...DANGLES_INSIDES,
   ...HALF_PINT_LOWER_INSIDES,
+  UPPER_CRUST,
+  REST_OF_WINTER,
+  SNAP_HOUSE,
 ];
 
 /** The first row of rooms lies here, past the sea and everything else that is off the chart. */

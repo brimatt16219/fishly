@@ -82,6 +82,8 @@ const THINGS: readonly Row[] = [
   ['landing-bell', 6.9, SAND, 19.9, -15],
   ['signpost', 1.6, SAND, 19.6, 30],
   ['orchard-spring', -14.5, 0.8, -14.5],
+  // The way down to Upper Crust (`insides/upperCrust.ts`).
+  ['crust-hole', -16.4, LAWN, -9.6, 0],
   // The keeper's end: the press, and what goes into it.
   ['cider-press', -12.4, LAWN, 9.2, 30],
   ['fruit-cart', -8.4, LAWN, 11.6, 62],
@@ -270,6 +272,7 @@ export const WINDFALL_ORCHARD: PlaceData = {
     'orchard-cottage': 0.94,
     'orchard-lantern': 0.4,
     'orchard-spring': 0.95,
+    'crust-hole': 0.9,
     'cider-press': 0.95,
     'supper-table': 0.95,
     'fruit-cart': 0.85,

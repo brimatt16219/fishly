@@ -42,6 +42,7 @@ export {
 export { FLATS, FLATS_PAN } from '../places/skyglassFlats.ts';
 export { CUT, CUT_AT, inCut, SLAGWATER_CUT } from '../places/slagwaterCut.ts';
 export { LAMP_HEIGHT } from '../places/snuffedLight.ts';
+export { KEEPSTONE, LOWERING_AT, SNAP_HUT, THE_LOWERING } from '../places/theLowering.ts';
 export { TOE } from '../places/theToe.ts';
 export {
   CAP_REST,

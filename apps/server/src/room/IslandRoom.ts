@@ -6,6 +6,7 @@ import {
   CREW_IDS,
   FESTIVAL_PAGE,
   GREAT_PAGE,
+  HEARTH,
   type HiddenPlace,
   type HuntPay,
   type MarketWare,
@@ -13,6 +14,7 @@ import {
   NIGHT,
   OUTLINE_IDS,
   type Place,
+  QUARRY,
   type RarityId,
   type Recipe,
   SEASONS,
@@ -282,6 +284,7 @@ import { HalfPint } from './HalfPint.ts';
 import { Hall } from './Hall.ts';
 import { floorOf, Halls, hallIn, type Indoors, type Inside, onSeaMap } from './Halls.ts';
 import { Hazards } from './Hazards.ts';
+import { Hearth } from './Hearth.ts';
 import { Homes } from './Homes.ts';
 import { type HuntHost, Hunts } from './Hunts.ts';
 import { Inns } from './Inns.ts';
@@ -317,6 +320,7 @@ import { Pets } from './Pets.ts';
 import { PLACE_TICK_MS, PlaceTests } from './PlaceTests.ts';
 import { PLAYTEST_TICK_MS, Playtest, TOWED_FASTER } from './Playtest.ts';
 import { Post } from './Post.ts';
+import { Quarry } from './Quarry.ts';
 import { Quarterholm } from './Quarterholm.ts';
 import { type Moved, Quests } from './Quests.ts';
 import { Reach } from './Reach.ts';
@@ -689,6 +693,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private lights = new Lights(islandSettings.content, newSeed);
   private readonly orchard = new Orchard(newSeed);
   private readonly caps = new Caps();
+  private readonly quarry = new Quarry();
+  private readonly hearth = new Hearth();
   private readonly moths = new Moths(newSeed);
   private readonly quarterholm = new Quarterholm(islandSettings.content.sea);
   private lamp = new SnuffedLight(islandSettings.content.isles, islandSettings.content.sea);
@@ -1323,6 +1329,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.endPast();
       this.shutCracks();
       this.breatheOut();
+      this.fillQuarry();
       this.reach.second(seconds());
       for (const seat of this.seats.values()) {
         this.passAtSea(seat, CLOCK_WRITE_MS / 1000);
@@ -1813,7 +1820,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         const breathed = this.bellows.water(own, { x, z }, this.state.hour);
         if (!breathed) return undefined;
         const capped = this.caps.water(breathed, from, seconds());
-        const crusted = this.slagwater.water(capped, { x, z }, this.state.hour);
+        const lowered = this.restWater(capped, x, z);
+        if (!lowered) return undefined;
+        const crusted = this.slagwater.water(lowered, { x, z }, this.state.hour);
         const iced = this.reach.water(
           this.seats.get(id),
           crusted,
@@ -2330,6 +2339,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       seat.bag.pouch.landed(drops);
       // A second fish off the same line counts for a guild like the first.
       const all = second ? [fish, second] : [fish];
+      if (change.water) this.lowerQuarry(change.water, all.length);
       if (rodId) seat.bag.landedOn(rodId, all);
       // A great fish out of a hunt is somebody's once a visit, which is written with it.
       const hunt = change.hunt && this.hunts.keep(seat, change.hunt);
@@ -2664,6 +2674,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     // Before anything that they were in the middle of is over, and their boat is put away.
     const whereabouts = seat && this.returning.left(seat);
     this.seats.delete(client.sessionId);
+    this.hearth.leave(client.sessionId);
     seat?.host.close();
     this.bosses.left(client.sessionId);
     this.shadows.left(client.sessionId, seconds());
@@ -2865,6 +2876,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       turtle: this.caves.turtle.ways,
       songs: this.choir.ways,
       level: this.dangles.level,
+      drained: this.quarry.dry(this.state.hour),
       ...(this.boss.opens(seat.id) && { awake: this.boss.boss.id }),
       reached: (quest, step) => hasReached(seat.quests.taken, quest, step),
       festival: this.festivals.id,
@@ -3564,7 +3576,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (!breathed || moving === null || !this.caves.turtle.isThere(breathed.habitat)) {
       return undefined;
     }
-    const plain = this.storm.water(this.jugs.water(breathed, x), x, z);
+    const lowered = this.restWater(breathed, x, z);
+    if (!lowered) return undefined;
+    const plain = this.storm.water(this.jugs.water(lowered, x), x, z);
     // Behind a door of the Toll Rock is water only for whoever has paid.
     const late = this.late.water(undefined, plain, { x, z });
     if (!late || late.shut !== undefined) return undefined;
@@ -3702,6 +3716,65 @@ export class IslandRoom extends Room<{ state: IslandState }> {
 
   // ------------------------------------------------------------ small places with a rule of their own
 
+  /** What the quarry of the Lowering and the pool in the Rest of Winter are at a spot now: nothing over dry stone or ice. */
+  private restWater<W extends { area: AreaId; habitat: string }>(
+    water: W,
+    x: number,
+    z: number,
+  ): W | undefined {
+    const lowered = this.quarry.water(water, { x, z }, this.state.hour);
+    return lowered && this.hearth.water(lowered, { z }, seconds());
+  }
+
+  /** Fish landed at the Lowering take a finger of its water with them, each of them, for everybody. */
+  private lowerQuarry(water: { area: AreaId; habitat: string }, count: number): void {
+    if (this.quarry.took(water, count, this.state.hour)) this.tellQuarry();
+  }
+
+  private tellQuarry(): void {
+    const { landed } = this.quarry;
+    for (const seat of this.seats.values()) this.tellMidway(seat, { type: 'quarry', landed });
+  }
+
+  /** Before dawn the water comes back, and sets down whoever is on a ledge at the head of its stair. */
+  private fillQuarry(): void {
+    if (this.quarry.tick(this.state.hour)) this.tellQuarry();
+    for (const seat of this.seats.values()) {
+      // Whoever has a fish on is left to land it: it is only up to their knees.
+      if (seat.aboard || seat.inside || seat.host.busy) continue;
+      const to = this.quarry.carries(seat.placed, this.state.hour);
+      if (!to) continue;
+      seat.host.pullIn(QUARRY.words.carried);
+      seat.placed = { ...seat.placed, ...to, at: performance.now() };
+      seat.firm = to;
+      this.showPlace(seat);
+      this.tellPlace(seat);
+    }
+  }
+
+  /** Wood from the pile, or into the stove, by whoever stands there. */
+  private tendHearth(seat: Seat, type: 'wood' | 'feed'): void {
+    const at = type === 'wood' ? HEARTH.pile : HEARTH.stove;
+    if (!this.stands(seat, at, at.reach + REACH_SLACK)) {
+      this.tellMidway(seat, { type: 'refused', problem: 'away' });
+      return;
+    }
+    if (type === 'wood') this.hearth.take(seat.id);
+    else {
+      const problem = this.hearth.feed(seat.id, seconds());
+      if (problem) {
+        this.tellMidway(seat, { type: 'refused', problem });
+        return;
+      }
+      const by = this.state.players.get(seat.id)?.name ?? '';
+      const hearth = this.hearth.now(seconds());
+      for (const one of this.seats.values()) {
+        this.tellMidway(one, { type: 'hearth', ...hearth, by });
+      }
+    }
+    this.tellMidway(seat, { type: 'wood', carries: this.hearth.carries(seat.id) });
+  }
+
   private midwayRequest(client: Client, raw: unknown): void {
     const seat = this.seats.get(client.sessionId);
     const request = readMidwayRequest(raw);
@@ -3712,6 +3785,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     }
     if (request.type === 'swing') {
       this.swingNet(seat, request.facing);
+      return;
+    }
+    if (request.type !== 'shake') {
+      this.tendHearth(seat, request.type);
       return;
     }
     const done = this.orchard.shake(request.tree, seat.placed, REACH_SLACK, seconds());
@@ -3788,6 +3865,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     }
     this.tellMidway(seat, { type: 'moths', moths: this.moths.all(seconds()) });
     this.tellMidway(seat, { type: 'caps', caps: this.caps.all(seconds()) });
+    this.tellMidway(seat, { type: 'quarry', landed: this.quarry.landed });
+    this.tellMidway(seat, { type: 'hearth', ...this.hearth.now(seconds()) });
     this.clients.getById(seat.id)?.send(ROOM.year, this.quarterholm.tell(seat.id, seconds()));
   }
 

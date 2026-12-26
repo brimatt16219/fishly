@@ -1,5 +1,6 @@
 import type { FruitId, MothId } from '@fishly/content';
 import type { CapMove } from './caps.ts';
+import type { HearthState } from './hearth.ts';
 import type { MothSeen } from './moths.ts';
 
 /** What the page and the room say to each other about the small places that have a rule of their own. */
@@ -9,13 +10,17 @@ export type MidwayRequest =
   /** Shakes the tree the player stands by. */
   | { type: 'shake'; tree: string }
   /** Swings the keeper's net, facing this way. */
-  | { type: 'swing'; facing: number };
+  | { type: 'swing'; facing: number }
+  /** Takes an armful from the woodpile of the Rest of Winter, or puts it into the stove. */
+  | { type: 'wood' }
+  | { type: 'feed' };
 
 /**
  * Why nothing came of it. `away`: too far off. `bare`: the tree has been
  * shaken, and has to bear again first. `net`: they have no net, and Eudora lends one.
+ * `empty`: they carry no wood. `full`: there is no room for it in the stove.
  */
-export type MidwayProblem = 'away' | 'bare' | 'net';
+export type MidwayProblem = 'away' | 'bare' | 'net' | 'empty' | 'full';
 
 /** From the room. */
 export type MidwayMessage =
@@ -23,6 +28,12 @@ export type MidwayMessage =
   | { type: 'fell'; tree: string; fruit: FruitId; ago: number; by?: string }
   /** These caps of Toadstools have turned round, or, on joining, are not at rest. */
   | { type: 'caps'; caps: CapMove[] }
+  /** So many fish have been landed at the Lowering since dawn: when that changes, and on joining. */
+  | { type: 'quarry'; landed: number }
+  /** The fire in the Rest of Winter: whenever somebody feeds it, and on joining. */
+  | ({ type: 'hearth'; by?: string } & HearthState)
+  /** The player has an armful of wood now, or has not. */
+  | { type: 'wood'; carries: boolean }
   /** Every moth in the wood: on joining. */
   | { type: 'moths'; moths: MothSeen[] }
   /** One has come, or those here before were startled and fly off to other lamps. */
@@ -45,5 +56,6 @@ export function readMidwayRequest(value: unknown): MidwayRequest | undefined {
   if (type === 'swing' && typeof facing === 'number' && Number.isFinite(facing)) {
     return { type, facing };
   }
+  if (type === 'wood' || type === 'feed') return { type };
   return undefined;
 }

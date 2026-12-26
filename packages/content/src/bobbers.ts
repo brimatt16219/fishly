@@ -318,6 +318,33 @@ export const BOBBERS: readonly Bobber[] = [
     effect: { kind: 'bubbles', colors: [0xc4fff0, 0x7dffd8, 0x8a5ccc], rate: 0.6, burst: 9 },
   },
   {
+    id: 'pat-of-butter',
+    name: 'Pat of Butter',
+    description:
+      'Real butter. It has been told that it may melt when it is finished, and not before.',
+    soldIn: null,
+    price: 0,
+    earn: { by: 'quest', quest: 'the-s-word' },
+  },
+  {
+    id: 'finger-gauge',
+    name: 'Finger Gauge',
+    description:
+      'A peg with marks on it, one to a finger. It goes down with whatever it stands in.',
+    soldIn: null,
+    price: 0,
+    earn: { by: 'quest', quest: 'a-finger-at-a-time' },
+  },
+  {
+    id: 'globe-of-snow',
+    name: 'Globe of Snow',
+    description: 'It is evening in there, and it snows whenever a fish has a look.',
+    soldIn: null,
+    price: 0,
+    earn: { by: 'quest', quest: 'keep-it-in' },
+    effect: { kind: 'glint', colors: [0xffffff, 0xc8dcff, 0x7c98e0], rate: 0.6, burst: 9 },
+  },
+  {
     id: 'little-keg',
     name: 'Little Keg',
     description: 'It holds one swallow of something. Nobody has got it open to ask.',

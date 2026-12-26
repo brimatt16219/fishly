@@ -263,6 +263,17 @@ export const FLIGHTS: readonly Flight[] = [
       [1, 1, -2],
     ],
   },
+  // Down over the ramp and the water, however low it stands, to where the hut's chimney comes up.
+  {
+    place: 'the-lowering',
+    line: 'Every fish takes a finger of it along',
+    seconds: 4.6,
+    stops: [
+      [8, 7, 9],
+      [2, 3, -2],
+      [-6, 2, -6],
+    ],
+  },
   { place: 'stopclock', line: 'It lay down for a minute', seconds: 3.4, stops: [[-1, 0.8, -1]] },
   { place: 'weighhouse', line: 'It wants no more and no less', seconds: 3.6, stops: [[0, 4, -3]] },
 

@@ -527,6 +527,7 @@ export {
   readAiling,
   readHazardRequest,
 } from './hazard.ts';
+export * from './hearth.ts';
 export { chestWithKey, type HoldRequest, holdWater } from './hold.ts';
 export * from './homes.ts';
 export { HuntBot } from './hunt/bot.ts';
@@ -637,6 +638,7 @@ export {
   unearnedParts,
   wardrobeDistance,
 } from './look.ts';
+export * from './lowering.ts';
 export { luckMultiplier, tierChances } from './luck.ts';
 export {
   halfOf,

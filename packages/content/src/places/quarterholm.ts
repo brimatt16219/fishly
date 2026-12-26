@@ -109,6 +109,8 @@ const THINGS: readonly Row[] = [
   ['snow-pine', -14.6, LAWN, -3.0, 0, 2],
   ['snow-pine', -3.0, LAWN, -14.0, 50, 2],
   ['snowman', -5.6, LAWN, -12.8, 40],
+  // The gap to the rest of it (`insides/restOfWinter.ts`).
+  ['snow-gap', -8.9, LAWN, -14.2, 0],
   ['ice-stool', -12.6, LAWN, -5.4, 20],
   ['fish-crate', -11.8, LAWN, -5.2, 25],
   ['fish-crate', -10.8, LAWN, -5.0, -10],
@@ -274,6 +276,7 @@ export const QUARTERHOLM: PlaceData = {
     pumpkins: 0.7,
     snowman: 0.5,
     'ice-tent': 0.85,
+    'snow-gap': 0.9,
     'ice-stool': 0.8,
     sledge: 0.9,
     'ice-rock': 0.7,
