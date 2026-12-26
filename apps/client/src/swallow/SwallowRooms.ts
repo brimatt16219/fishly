@@ -8,11 +8,11 @@ import { beatOf, STEPS } from './state';
 
 const PACK = 'inside-swallow';
 const { rooms: ROOMS } = SWALLOW;
-/** The strands of the curtain: so many, so far apart, hung so high, and drawn up so far while she is open. */
+/** The strands of the curtain: so many, so far apart, hung so high, and what is left of each while she is open. */
 const STRANDS = 17;
 const STRAND_APART = 0.74;
 const STRAND_TOP = 5.3;
-const STRAND_UP = 3.1;
+const STRAND_UP = 0.3;
 /** Ten past four, for each hand from straight up, in radians. The great one is the first. */
 const TEN_PAST_FOUR = [-Math.PI / 3, -(4 / 12 + 1 / 72) * Math.PI * 2] as const;
 /** The tiles of the gauge, about its own middle. */
@@ -149,8 +149,15 @@ export class SwallowRooms {
   }
 
   private curtain(into: THREE.Group): Piece[] {
-    const { x, z } = SWALLOW_THINGS.curtain;
-    return Array.from({ length: STRANDS }, (_, i) => {
+    const { curtain, opening } = SWALLOW_THINGS;
+    const { x, z } = curtain;
+    // Out past the curtain: the sky and the sea, or the dark.
+    const views = [0, 1].map((variant) =>
+      turned(this.models.spawn('swallow-opening', variant), opening.x, opening.y, opening.z),
+    );
+    into.add(...views);
+    const seen: Piece = { move: ({ isUnder }) => show(views, isUnder ? 1 : 0) };
+    const strands = Array.from({ length: STRANDS }, (_, i): Piece => {
       const aside = i - (STRANDS - 1) / 2;
       const strand = turned(
         this.models.spawn('swallow-curtain'),
@@ -159,17 +166,18 @@ export class SwallowRooms {
         z + Math.abs(aside) * 0.09,
       );
       into.add(strand);
-      let up = 0;
+      let long = 1;
       return {
         move: ({ isOpen }, step) => {
-          // Drawn up from the middle outward, a step at a time, and let down again.
-          const wanted = isOpen && Math.abs(aside) < 7 ? STRAND_UP : 0;
-          up += Math.sign(wanted - up) * Math.min(0.2, Math.abs(wanted - up));
-          strand.position.y = STRAND_TOP + up;
+          // Drawn up a step at a time, and let down again.
+          const wanted = isOpen && Math.abs(aside) < 7 ? STRAND_UP : 1;
+          long += Math.sign(wanted - long) * Math.min(0.05, Math.abs(wanted - long));
+          strand.scale.y = long;
           strand.rotation.x = Math.round(Math.sin(step / 7 + i * 0.8) * 2) * 0.02;
         },
       };
     });
+    return [seen, ...strands];
   }
 
   private lamp(into: THREE.Group): Piece {

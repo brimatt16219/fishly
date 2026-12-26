@@ -128875,7 +128875,7 @@
      "triangles": 1160,
      "min": [
       -10.777,
-      -1.08,
+      -1.0,
       -10.388
      ],
      "max": [
@@ -130349,22 +130349,22 @@
    "variants": [
     {
      "node": "swallow-stove__0",
-     "triangles": 336,
+     "triangles": 360,
      "min": [
       -0.609,
       0.0,
-      -0.762
+      -0.64
      ],
      "max": [
       0.609,
-      3.843,
+      4.1,
       0.66
      ],
      "lights": [
       [
        0.0,
        0.8,
-       0.9
+       0.64
       ]
      ],
      "feet": [
@@ -130824,10 +130824,10 @@
    "variants": [
     {
      "node": "swallow-lamp__0",
-     "triangles": 76,
+     "triangles": 116,
      "min": [
       -0.314,
-      -1.24,
+      -1.2,
       -0.314
      ],
      "max": [
@@ -131155,7 +131155,7 @@
   {
    "name": "swallow-clock",
    "group": "inside-swallow",
-   "sits": "ground",
+   "sits": "joint",
    "variants": [
     {
      "node": "swallow-clock__0",
@@ -131274,7 +131274,7 @@
   {
    "name": "swallow-heart",
    "group": "inside-swallow",
-   "sits": "ground",
+   "sits": "joint",
    "variants": [
     {
      "node": "swallow-heart__0",
@@ -131365,6 +131365,55 @@
       -0.0,
       0.36,
       0.125
+     ]
+    }
+   ]
+  },
+  {
+   "name": "swallow-opening",
+   "group": "inside-swallow",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "swallow-opening__0",
+     "triangles": 876,
+     "min": [
+      -5.205,
+      0.0,
+      -0.04
+     ],
+     "max": [
+      5.205,
+      4.42,
+      0.12
+     ],
+     "lights": [],
+     "feet": [
+      -5.205,
+      -0.04,
+      5.205,
+      0.12
+     ]
+    },
+    {
+     "node": "swallow-opening__1",
+     "triangles": 708,
+     "min": [
+      -5.205,
+      0.0,
+      -0.04
+     ],
+     "max": [
+      5.205,
+      4.42,
+      0.12
+     ],
+     "lights": [],
+     "feet": [
+      -5.205,
+      -0.04,
+      5.205,
+      0.12
      ]
     }
    ]
@@ -131628,23 +131677,23 @@
    "variants": [
     {
      "node": "townsfolk-thermidor-head__0",
-     "triangles": 268,
+     "triangles": 244,
      "min": [
-      -0.277,
+      -0.602,
       -0.047,
       -0.2
      ],
      "max": [
-      0.277,
-      0.643,
-      0.784
+      0.602,
+      0.682,
+      0.5
      ],
      "lights": [],
      "feet": [
-      -0.277,
+      -0.602,
       -0.2,
-      0.277,
-      0.784
+      0.602,
+      0.5
      ]
     }
    ]

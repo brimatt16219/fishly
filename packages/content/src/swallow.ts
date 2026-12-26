@@ -307,12 +307,14 @@ export const SWALLOW: SwallowRules = {
   hatch: { x: HATCH_X, z: HATCH_Z, reach: 2 },
   atHatch: { x: 0, z: 2.6, facing: 180 },
   rooms: { porch: PORCH, parlour: PARLOUR, belly: BELLY, heart: HEART, hatch: HATCH },
-  berths: [
-    { x: -7.1, z: -4.6 },
-    { x: -2.4, z: -5 },
-    { x: 2.4, z: -5 },
-    { x: 7.1, z: -4.6 },
-  ],
+  berths: (
+    [
+      [-7.1, -4.6],
+      [-2.4, -5],
+      [2.4, -5],
+      [7.1, -4.6],
+    ] as const
+  ).map(([x, z]) => inRoom(PORCH, x, z)),
   stands: {
     porch: stand(PORCH, 0, 2.6, 0),
     parlour: stand(PARLOUR, 0.4, 0.4, 20),

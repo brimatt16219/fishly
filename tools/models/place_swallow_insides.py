@@ -271,8 +271,9 @@ def stove(m, v):
     m.box(0.4, 0.28, 0.1).at(0, 0.56, 0.6).paint("emberGold").use("lamp")
     for x in (-0.07, 0.07):
         m.box(0.04, 0.3, 0.12).at(x, 0.55, 0.6).paint("iron")
-    for i, (x, y, z) in enumerate(((0, 1.3, 0), (0, 2.2, 0), (-0.3, 2.9, -0.3))):
-        m.cylinder(0.15, 0.95, 7).tilt(x=-20 if i == 2 else 0).at(x * 0.4, y, z).paint("iron" if i % 2 else "clothGrey")
+    for i in range(3):
+        m.cylinder(0.15, 0.95, 7).at(0, 1.3 + i * 0.9, 0).paint("iron" if i % 2 else "clothGrey")
+    m.lathe([(0.24, 3.96), (0.24, 4.1)], 7).paint("brass")
     m.lathe([(0.2, 1.36), (0.24, 1.5), (0.16, 1.62)], 8).at(0.18, 0, 0.12).paint("canvasBlue")
     m.box(0.16, 0.05, 0.05).at(0.42, 1.5, 0.12).paint("canvasBlue")
     m.light(0, 0.8, 0.64)
@@ -494,8 +495,10 @@ def chair(m, v):
 def lamp(m, v):
     """A hanging lamp about its hook, which leans as she turns. One of forty."""
     m.box(0.03, 0.75, 0.03).at(0, -0.75, 0).paint("iron")
-    m.lathe([(0.34, -1.05), (0.2, -0.85), (0.06, -0.75)], 8).paint("dyeMain")
-    m.ball(0.16, 1).at(0, -1.24, 0).paint("lampYellow").use("lamp")
+    m.lathe([(0.32, -1.08), (0.22, -0.84)], 8).paint("lampYellow").use("lamp")
+    m.lathe([(0.34, -1.14), (0.33, -1.06)], 8).paint("brass")
+    m.lathe([(0.23, -0.86), (0.06, -0.72)], 8).paint("brass")
+    m.ball(0.12, 1).at(0, -1.2, 0).paint("lampYellow").use("lamp")
     m.light(0, -1.2, 0)
 
 
@@ -619,3 +622,35 @@ def curtain(m, v):
     m.box(0.1, 4.2, 0.05).at(-0.08, -4.3, 0.1).paint("ivoryLight")
     for i in range(4):
         m.box(0.07, 0.3 + 0.12 * (i % 2), 0.05).at(-0.18 + i * 0.12, -5.0, 0.04).paint("boneOldShade")
+
+
+@thing("swallow-opening", 2, sits="joint")
+def opening(m, v):
+    """What is seen out through her mouth, against the wall behind the curtain: sky and sea, or the dark of the deep with a few lights in it."""
+    half, high = 5.2, 4.2
+    count = 13
+    for i in range(count):
+        x = (i - (count - 1) / 2) * (2 * half / count)
+        top = high * math.sqrt(max(0.05, 1 - (abs(x) / (half + 0.5)) ** 2.4))
+        wide = 2 * half / count + 0.01
+        m.box(wide, 0.32, 0.12).at(x, top - 0.1, 0.04).paint("crabPale")
+        m.box(wide, 0.24, 0.16).at(x, 0, 0.04).paint("crabPale")
+        if v == 0:
+            sea = min(top, 1.5)
+            m.box(wide, sea, 0.06).at(x, 0, 0).paint("poolTurquoise").use("lamp")
+            m.box(wide, 0.1, 0.03).at(x, sea - 0.1, 0.05).paint("cloudWhite").use("lamp")
+            if top > sea:
+                m.box(wide, top - sea, 0.06).at(x, sea, 0).paint("wisp").use("lamp")
+        else:
+            m.box(wide, top, 0.06).at(x, 0, 0).paint("inkDark")
+            m.box(wide, top * 0.45, 0.03).at(x, top * 0.55, 0.05).paint("inkStone")
+    if v == 0:
+        for x, y, w in ((-2.6, 2.5, 1.5), (-1.9, 2.8, 0.9), (1.7, 2.1, 1.7), (2.4, 2.4, 0.8)):
+            m.box(w, 0.22, 0.03).at(x, y, 0.05).paint("cloudWhite").use("lamp")
+        for x, y in ((-3, 0.6), (-0.6, 0.9), (1.4, 0.5), (3.2, 0.8)):
+            m.box(0.7, 0.08, 0.03).at(x, y, 0.05).paint("wisp").use("lamp")
+    else:
+        for x, y in ((-3.2, 1.2), (-1.4, 2.6), (0.6, 0.9), (1.5, 2.2), (3.1, 1.5)):
+            m.box(0.12, 0.12, 0.03).at(x, y, 0.07).paint("poolTurquoise").use("lamp")
+        m.box(1.4, 0.3, 0.03).at(-0.2, 1.7, 0.07).paint("inkLight")
+        m.box(0.3, 0.6, 0.03).at(-1.0, 1.55, 0.07).paint("inkLight")

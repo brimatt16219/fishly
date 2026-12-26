@@ -55,7 +55,7 @@ export interface SwallowRules extends CarrierRules {
   atHatch: { x: number; z: number; facing: number };
   /** The rooms, by their ids. */
   rooms: { porch: string; parlour: string; belly: string; heart: string; hatch: string };
-  /** Where boats lie behind the baleen, in the porch, with their bows at the quay. More than these go in her cheek. */
+  /** Where boats lie behind the baleen, on the sea's own map, with their bows at the quay. More than these go in her cheek. */
   berths: readonly { x: number; z: number }[];
   /** Where each room puts down whoever comes in by no door of it, on the sea's own map, with the way they face in degrees. */
   stands: Readonly<Record<'porch' | 'parlour' | 'hatch', { x: number; z: number; facing: number }>>;

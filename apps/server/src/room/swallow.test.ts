@@ -113,6 +113,9 @@ describe('into the Swallow and out again', () => {
     }
     expect(boatOf(owner)?.berth).toBe(0);
     expect(shownBoat(owner)?.x).toBeCloseTo(berths[0]?.x ?? 0);
+    // In the porch itself, and not somewhere on the sea.
+    const { x = 0, z = 0 } = shownBoat(owner) ?? {};
+    expect(inner(owner).insides.at(x, z)).toBe(rooms.porch);
     // Nobody sails it or sits in it there.
     expect(inner(owner).handleBoat(owner.seat, { type: 'board', ownerId: owner.id })).toBe('away');
 
