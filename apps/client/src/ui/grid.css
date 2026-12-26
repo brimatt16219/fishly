@@ -48,7 +48,7 @@
 }
 
 /* The search for a rod, with its order beside it. */
-.screen .filters > input[type="search"] {
+.screen .filters > input[type="text"] {
   min-width: 0;
   height: 40px;
   margin: 0;
