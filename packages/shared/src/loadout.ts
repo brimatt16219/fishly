@@ -118,6 +118,8 @@ export interface Deeds {
   evenings?: number;
   /** What they have done with the Unlanded: the card picked up, and how many fish were told and landed there. */
   unlanded?: UnlandedDeeds;
+  /** Whole minutes on a boat beside the travelling whales. */
+  pod?: number;
   /** How many Firsts they have (`firsts.ts`). */
   firsts?: number;
   /** To how many of the old houses of Mistmere Fen they have seen somebody home. */
@@ -242,6 +244,8 @@ export function earnProgress(
       return out(deeds.homes ?? 0, earn.count);
     case 'evenings':
       return out(deeds.evenings ?? 0, earn.count);
+    case 'pod':
+      return out(deeds.pod ?? 0, earn.minutes);
     case 'firsts':
       return out(deeds.firsts ?? 0, earn.count);
     case 'unlanded': {

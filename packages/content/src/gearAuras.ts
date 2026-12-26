@@ -1833,6 +1833,25 @@ export const BOAT_WAKES: Readonly<Record<string, readonly number[]>> = {
   'sailing-teapot': [0xfff4e0, 0xe0a868, 0xb07840],
   'four-poster': [0xffffff, 0xe0d8ff, 0xb0a4f0],
   'grand-piano': [0xffffff, 0x9a9ab0, 0x3a3a50],
+  // The twenty of `moreBoats.ts`: bath foam, roses, petals, embers, frost, notes, stars, tar, icing.
+  'rubber-duck': [0xffffff, 0xffeea0, 0xf6c84c],
+  'narrow-boat': [0xf4fbf6, 0xf4b0a8, 0x7ab07a],
+  'garden-shed': [0xf4fbf6, 0xc8e0a0, 0x7aa85c],
+  'dragon-prow': [0xfff4e0, 0xf08a6c, 0xa83c34],
+  carousel: [0xffffff, 0xffb8d0, 0xffd86c],
+  scallop: [0xffffff, 0xffd9e0, 0xf4a49c],
+  'lily-pad': [0xf4ffe0, 0xb8e87a, 0x4fa85c],
+  'fire-basket': [0xffe9c0, 0xffb347, 0xe0603c],
+  'ice-floe': [0xffffff, 0xcdeefa, 0x8fc4de],
+  'blown-umbrella': [0xe6f1f0, 0x9ab8c4, 0x5a6675],
+  'pipe-organ': [0xffffff, 0xffe08c, 0xb4c6e2],
+  'night-barge': [0xe6f6ff, 0x8a94e0, 0x3a4488],
+  'rib-boat': [0xf4ead0, 0xb89a78, 0x5a4438],
+  'lost-cloud': [0xffffff, 0xe0e9f9, 0xb4c5e8],
+  'big-mouth': [0xffffff, 0xffc89a, 0xf79a3e],
+  'sea-chest': [0xfff4c8, 0xf2cc62, 0xc08a30],
+  'little-niece': [0xffffff, 0xc6c4e8, 0x8a84c4],
+  'layer-cake': [0xffffff, 0xffd9e0, 0xff8fa8],
 };
 
 export const BOAT_AURAS: Readonly<Record<string, GearAura>> = {

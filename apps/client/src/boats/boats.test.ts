@@ -182,8 +182,10 @@ describe('the mist round Mistmere Fen', () => {
     at ? Math.hypot(at.x - mist.x, at.z - mist.z) : Number.NaN;
   const AHEAD = { ahead: 1, turn: 0 };
 
-  it('turns every boat round, from every side, and lets it go again outside', () => {
-    for (const { id } of BOATS) {
+  // A test for each: all of them in one are too many for a slow machine.
+  it.each(BOATS)(
+    'turns the $name round, from every side, and lets it go again outside',
+    ({ id }) => {
       for (let i = 0; i < 8; i++) {
         const { crew, turned, boat } = crewOf(id, from((i * Math.PI) / 4 + 0.45, 150));
         crew.placed({ ...boat.helm, facing: 0, aboard: 'me' });
@@ -199,8 +201,8 @@ describe('the mist round Mistmere Fen', () => {
         expect(heldFor).toBeLessThan(12);
         expect(farOut(crew.own?.at)).toBeGreaterThanOrEqual(mist.edge);
       }
-    }
-  });
+    },
+  );
 
   it('lets a boat with a light in, by the way through and no other', () => {
     const { crew, turned, boat } = crewOf('racing-cutter', from(-Math.PI / 2, 150), 'me', true);

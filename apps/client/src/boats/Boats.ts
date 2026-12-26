@@ -429,6 +429,18 @@ export class Boats {
     return false;
   }
 
+  /** Metres from a spot to the side of the nearest boat. */
+  roomAt(x: number, z: number): number {
+    let least = Number.POSITIVE_INFINITY;
+    for (const { boat, at, placed } of this.boats.values()) {
+      if (!placed) continue;
+      const spot = toBoat(at, x, z);
+      const [aside, along] = [Math.abs(spot.x) - boat.beam / 2, Math.abs(spot.z) - boat.length / 2];
+      least = Math.min(least, Math.hypot(Math.max(0, aside), Math.max(0, along)));
+    }
+    return least;
+  }
+
   /** The rail at a boat's stern, where a bird sits while it sails: puts it into `out` and gives the way the boat goes. */
   sternOf(ownerId: string, out: THREE.Vector3): number | undefined {
     const { boat } = this.boats.get(ownerId) ?? {};

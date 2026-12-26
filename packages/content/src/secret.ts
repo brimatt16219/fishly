@@ -130,6 +130,7 @@ import { OPEN_PALM_SECRETS } from './secret/openPalm.ts';
 import { OPEN_SEA_SECRETS } from './secret/openSea.ts';
 import { PASSER_ODDS } from './secret/passers.ts';
 import { PERSUASIONS } from './secret/persuasions.ts';
+import { POD_SECRETS } from './secret/pod.ts';
 import { POT_LUCK_SECRETS } from './secret/potLuck.ts';
 import { PUZZLE_ANSWERS } from './secret/puzzles.ts';
 import { QUARTERHOLM_SECRETS } from './secret/quarterholm.ts';
@@ -205,6 +206,7 @@ export type { Haunt, Kinds, PasserOdds } from './passerTypes.ts';
 export { BONE_SEED } from './secret/bones.ts';
 export { MOTH_ODDS } from './secret/moths.ts';
 export { GRAFTED } from './secret/orchard.ts';
+export { WAKE_WAIT } from './secret/pod.ts';
 export { ODD_DAY_WAIT } from './secret/quarterholm.ts';
 export { type Plenty, SEA_MARK_ODDS } from './secret/seaMarks.ts';
 export { NIGHT_SECRETS } from './secret/unquietNight.ts';
@@ -263,6 +265,7 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...OPEN_SEA_SECRETS,
   ...WAYFARER_SECRETS,
   ...STRAY_SECRETS,
+  ...POD_SECRETS,
   ...ONCE_SECRETS,
   ...FESTIVAL_SECRETS,
   ...POT_LUCK_SECRETS,

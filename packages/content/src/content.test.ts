@@ -5,6 +5,7 @@ import { FISH, GOOD_NIGHTS, GREAT_PAGE, PUZZLES, pageOf, RODS, SUNK_LAMPS } from
 import stair from './maps/coralSteps.json' with { type: 'json' };
 import footprints from './maps/footprints.json' with { type: 'json' };
 import { ISLETS } from './maps/islets.ts';
+import { MORE_BOATS } from './moreBoats.ts';
 import { CONTENT, type Content, validate } from './secret.ts';
 
 /** The shipped data with one thing changed, without touching the real lists. */
@@ -186,15 +187,45 @@ describe('boats', () => {
     return found;
   };
 
-  it('come in four fleets of three, the odd ones earned and the rest for coins', () => {
+  it('come in fleets: the odd ones earned, the rest for coins, and none for anything else', () => {
     // On top of them the crews of Lashings give a ship each. The Wall Watch, the Second Row and the Soft Soles have none.
-    const bought = CONTENT.boats.filter(({ earn }) => earn?.by !== 'crew');
-    expect(CONTENT.boats).toHaveLength(bought.length + CONTENT.crews.crews.length - 3);
-    for (const fleet of ['working', 'fast', 'deck', 'odd']) {
-      expect(bought.filter((entry) => entry.fleet === fleet)).toHaveLength(3);
-    }
-    expect(bought.filter((entry) => entry.fleet === 'joke')).toHaveLength(4);
+    const crews = CONTENT.boats.filter(({ earn }) => earn?.by === 'crew');
+    expect(crews).toHaveLength(CONTENT.crews.crews.length - 3);
+    const rest = CONTENT.boats.filter((entry) => !crews.includes(entry));
+    const sizes = ['working', 'fast', 'deck', 'odd', 'joke'].map(
+      (fleet) => rest.filter((entry) => entry.fleet === fleet).length,
+    );
+    expect(sizes).toEqual([5, 3, 7, 17, 4]);
     for (const entry of CONTENT.boats) expect(entry.soldIn === null).toBe(entry.fleet === 'odd');
+  });
+
+  it('are none of them worthless beside another that costs no more', () => {
+    const sold = CONTENT.boats.filter((entry) => entry.soldIn !== null && entry.fleet !== 'joke');
+    for (const one of sold) {
+      const better = sold.filter(
+        (other) =>
+          other !== one &&
+          other.price <= one.price &&
+          other.level <= one.level &&
+          other.speed >= one.speed &&
+          other.turn >= one.turn &&
+          other.gather <= one.gather &&
+          other.places >= one.places,
+      );
+      expect(better, one.id).toEqual([]);
+    }
+    // And none of the twenty is the fastest at its price, or as fast as the second best of all.
+    const old = sold.filter(({ id }) => !MORE_BOATS.some((entry) => entry.id === id));
+    for (const { id, speed, price, soldIn } of MORE_BOATS) {
+      const before = old.filter((other) => other.price <= price).map((other) => other.speed);
+      expect(speed, id).toBeLessThan(soldIn === null ? 9 : Math.max(...before));
+    }
+  });
+
+  it('are earned in many ways, none of them twice', () => {
+    const ways = MORE_BOATS.flatMap(({ earn }) => (earn ? [JSON.stringify(earn)] : []));
+    expect(ways).toHaveLength(14);
+    expect(new Set(ways).size).toBe(14);
   });
 
   it('refuses a joke boat that is better than the usual one of its price', () => {

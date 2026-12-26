@@ -64,6 +64,11 @@ export class Finds {
     this.wait = rollFindWait(content, seed());
   }
 
+  /** For the development tools: so many were dug up before. */
+  putChests(count: number): void {
+    this.dug = count;
+  }
+
   get chests(): number {
     return this.dug;
   }

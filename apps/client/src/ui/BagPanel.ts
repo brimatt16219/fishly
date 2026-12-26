@@ -191,6 +191,13 @@ const TAB_LOOKS: Record<BagTab, { name: string; picture: TabPicture }> = {
   boats: { name: 'Boats', picture: 'boats' },
   weather: { name: 'Weather gear', picture: 'weather' },
 };
+/** With more boats than this the bag puts them under headings, by how many people each carries. */
+const FEW_BOATS = 8;
+const BOAT_SIZES = [
+  { words: 'For one or two', least: 1, most: 2 },
+  { words: 'For three or four', least: 3, most: 4 },
+  { words: 'For a crew', least: 5, most: Number.POSITIVE_INFINITY },
+] as const;
 /** What the filter of the fish chooses from, in place of the cells. */
 type Filtering = 'rarity' | 'area' | 'order';
 /** And, among the rods, whose gift another borrows. */
@@ -1351,21 +1358,55 @@ export class BagPanel extends ListPanel {
     };
   }
 
-  /** The player's own boats first, then at a boatyard those for sale and those to earn. */
+  /** The player's own boats, the one that is out first; at a boatyard those for sale and to earn before them. */
   private boatRows(bag: BagView): (Row | HTMLElement)[] {
+    const row = (boat: Boat) => ofThing('boat', boat.id, this.boatRow(boat, bag));
+    const under = (words: string, boats: readonly Boat[]): (Row | HTMLElement)[] =>
+      boats.length > 0 ? [this.group(words), ...boats.map(row)] : [];
     const mine = BOATS.filter((boat) => bag.boats.includes(boat.id));
+    const out = this.options.boatOut();
     if (this.mode !== 'boatyard') {
-      return mine.length === 0
-        ? [this.text('You have no boat yet. Hattie sells them by the boat dock.')]
-        : mine.map((boat) => ofThing('boat', boat.id, this.boatRow(boat, bag)));
+      if (mine.length === 0) {
+        return [this.text('You have no boat yet. Hattie sells them by the boat dock.')];
+      }
+      // A few are seen at a glance. More of them stand by how many people they carry.
+      if (mine.length <= FEW_BOATS) {
+        return [...mine].sort((a, b) => Number(b.id === out) - Number(a.id === out)).map(row);
+      }
+      const home = mine.filter(({ id }) => id !== out);
+      return [
+        ...under(
+          'Out now',
+          mine.filter(({ id }) => id === out),
+        ),
+        ...BOAT_SIZES.flatMap(({ words, least, most }) =>
+          under(
+            words,
+            home.filter(({ places }) => places >= least && places <= most),
+          ),
+        ),
+      ];
     }
     const others = BOATS.filter((boat) => !bag.boats.includes(boat.id));
     const sold = others
       .filter((boat) => boat.soldIn !== null)
       .sort((a, b) => a.level - b.level || a.price - b.price);
-    return [...mine, ...sold, ...others.filter((boat) => boat.soldIn === null)].map((boat) =>
-      ofThing('boat', boat.id, this.boatRow(boat, bag)),
-    );
+    // What is nearest to being earned comes first.
+    const share = ({ earn }: Boat): number => {
+      if (!earn) return 0;
+      const { have, need } = this.soFar(earn);
+      return have / Math.max(1, need);
+    };
+    const toEarn = others
+      .filter((boat) => boat.soldIn === null)
+      .map((boat) => ({ boat, share: share(boat) }))
+      .sort((a, b) => b.share - a.share)
+      .map(({ boat }) => boat);
+    return [
+      ...under('For coins', sold),
+      ...under('To be earned', toEarn),
+      ...under(`Yours: ${mine.length} of ${BOATS.length}`, mine),
+    ];
   }
 
   private boatRow(boat: Boat, bag: BagView): Row {
