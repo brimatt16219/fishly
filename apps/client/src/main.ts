@@ -2038,7 +2038,7 @@ async function start(): Promise<void> {
         'WASD move  E use  Right-drag turns the view  Wheel zooms  Q straightens it',
         'Hold Space or the mouse to cast, press at the bite, hold to reel\nHold B to send the bird out, if one is with you',
         'R next rod  C new look  Shift+F next fish  Shift+G next variant',
-        '[ ] change hour  P pause time  hold T fast  (for everyone in the room)',
+        '[ ] change hour  Shift+P pause time  hold T fast  (for everyone in the room)',
         'Y weather  U season  V wind  (this page only)',
         'Shift+B glow  L light shafts  X reflections',
         '1 2 3 quality  0 auto',

@@ -8,8 +8,7 @@ body.in-photo > :not(#game, #photo, #picture, #fade, .only-heard) {
   inset: 0;
   touch-action: none;
 }
-#photo[hidden],
-#photo [hidden] {
+#photo[hidden] {
   display: none;
 }
 #photo .panel {
@@ -40,7 +39,7 @@ body.in-photo > :not(#game, #photo, #picture, #fade, .only-heard) {
 #photo .doing {
   gap: 6px;
 }
-#photo .poses {
+#photo .poses:not([hidden]) {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 4px;
@@ -58,6 +57,8 @@ body.in-photo > :not(#game, #photo, #picture, #fade, .only-heard) {
 }
 #photo .doing button {
   flex: 1 1 auto;
+  min-width: min-content;
+  padding: 0 4px;
 }
 #photo canvas {
   display: block;

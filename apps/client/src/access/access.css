@@ -30,12 +30,16 @@
   flex: none;
   image-rendering: pixelated;
 }
-/* On a phone the foot belongs to the thumbs: at the side, over all that stands there. */
+/* On a phone they stand right above the reel, two at the most, and never over it or the thumbs. */
 body.touch #sounds {
-  right: auto;
-  bottom: calc(430px + env(safe-area-inset-bottom));
-  left: calc(8px + env(safe-area-inset-left));
-  align-items: flex-start;
+  right: 8px;
+  bottom: calc(282px + env(safe-area-inset-bottom));
+  left: 8px;
+  align-items: center;
+  max-width: none;
+}
+body.touch #sounds p:nth-last-child(n + 3) {
+  display: none;
 }
 
 .only-heard {

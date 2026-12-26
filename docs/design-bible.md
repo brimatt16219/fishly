@@ -2814,7 +2814,7 @@ The minutes of coins are against the target for the area; Lashings is measured b
 - **The prize for the whole book (built, task 5.122; proposed):** whoever has every fish of every page, but for the great fish and the wayfarers, may take The Last Page (a gold frame with room for one more fish) for nothing, wear the gold laurel and be called Who Read It All. No rod, no luck and no coins. A new page asks for more before it can be earned; what was taken stays.
 - **Visiting:** any player on the server can walk in. Visitors can leave a sticker in a guest book. The hall shows the owner's title, rarest catch and book completion.
 - A fish in a tank cannot be traded or sold until it is taken out.
-- **Photo mode** works here and in the world: pause, frame, and save a picture.
+- **Photo mode** works here and in the world: pause, frame, and save a picture (section on photo mode under Interface; built with task 5.36).
 
 Why this fits: every fish has a reason to be kept, variants have somewhere to be seen, coins have somewhere to go, and the player's hundreds of hours become a place others can walk through.
 
@@ -3149,6 +3149,24 @@ Full detail is in `docs/rendering.md`.
 
 **Proposed (task 5.85), and built:** one switch, "Flashing and shaking", at the head of a group of its own in Settings, says what it calms: no flash, no shaking and no lightning, slow auras, and a bite mark that stays lit. Whoever has told their browser that they want less motion has it on from the start, until they choose otherwise.
 
+**Proposed (task 5.35): the game gone through as six people,** and what came of it. Tried in a browser, not yet with a real screen reader or a real phone.
+
+- _Cannot tell red from green._ Nothing had to change. Looked at through Chrome's filter for it: the reel bar is known by its bright ends and by the dark fish on it, a bite by the shape of its mark, tiers and marks on the chart by their shapes.
+- _Cannot hear._ Some of what the sea tells was told by sound alone: the stones and bowls of riddles, a hunt that snores, which side a thing comes from. **Built:** "Sounds in words", off at first: two or three short lines at the edge of the picture, with an arrow to the side a sound is on, also with the volume at nothing. The riddles that are heard have words too, but none has been played through by them.
+- _Keyboard only._ Windows left the keys on the page behind them, so that Escape did nothing in Settings; the camera could not be turned; Enter on a button also opened the chat. **Built:** a window takes the keys as it opens, Tab goes round inside it, arrows go from tab to tab and roll its page, and a page drawn again keeps the keys where they were. The arrow keys turn the view and bring it nearer, or walk, as Settings says. Settings has "The keys", a list of them all.
+- _A screen reader in the windows._ Buttons had their names. **Built:** windows say that they are dialogs, and notes, banners and the card of a catch are read out quietly as they come. Walking the world by ear is not promised.
+- _One hand._ Fishing takes one thumb, or the mouse alone. **Built:** the walking stick can stand on the right and the buttons on the left. Walking and steering while casting still take two thumbs.
+- _The largest text on a phone of 390 by 844._ Every window holds. The player's board takes more than half the height at the left; it stays, as the owner chose what is on it.
+
+**Left out, for the owner:** a slower fish or a wider bar for whoever cannot press fast enough. It would decide what is caught, so it would be a rule of the game and not a setting.
+
+### Photo mode
+
+**Proposed (task 5.36), and built:** `P`, or Photo beside the emotes. The interface and every name are gone; the frame is dragged, turned by 45 degrees or freely, and brought nearer within the usual limits, and never so far that the player leaves it, so it shows nobody what they could not see. Poses are the emotes one owns, and a button turns the player to the camera.
+
+- **"Hold still" stops the picture and not the sea.** To the room it is as if the page were in the background for a while. It is no way out of anything: a bite, a great fish or boss, cold, a storm, or being carried off shuts it at once, it cannot be opened in the middle of any of them, and after two minutes the picture moves again.
+- **The picture** is saved by the player's own browser, larger by a whole number, with a small "Fishly" in the corner that can be turned off, or goes to the phone's own share sheet. Nothing is uploaded, kept or counted. Names are never in it; other players' figures are.
+
 ### Controls
 
 |                                            | Desktop                                                                   | Phone (portrait)                                                                                                  |
@@ -3157,7 +3175,7 @@ Full detail is in `docs/rendering.md`.
 | Cast and reel                              | Mouse button or Space                                                     | One large button, lower right. With a fish on the line, a thumb anywhere on the screen works the reel             |
 | Hook                                       | The same, pressed once at the bite                                        | The same                                                                                                          |
 | Turn the view                              | Hold the right mouse button and drag                                      | One finger dragged over the picture, while no fish is on the line                                                 |
-| Zoom                                       | Mouse wheel                                                               | Two fingers, apart or together                                                                                    |
+| Zoom                                       | Mouse wheel, or the up and down arrows (left and right turn the view)     | Two fingers, apart or together                                                                                    |
 | Set it straight, at the nearest 45 degrees | Q, a press of the wheel, or the button that shows while it stands crooked | A small round button above the cast button                                                                        |
 | Use: talk, buy, open, board                | E, which also turns the page of a talk. Enter opens chat                  | The button that shows                                                                                             |
 | Reel bar                                   | Lower centre                                                              | Across the bottom, above the thumbs                                                                               |

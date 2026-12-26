@@ -88,7 +88,7 @@ export class EmoteTray {
     camera.setAttribute('role', 'menuitem');
     camera.title = 'Take a picture (P)';
     const words = document.createElement('span');
-    words.textContent = 'Picture';
+    words.textContent = 'Photo';
     camera.append(this.camera, words);
     camera.addEventListener('click', () => {
       this.close();

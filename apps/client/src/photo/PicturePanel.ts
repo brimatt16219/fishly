@@ -182,7 +182,7 @@ export class PicturePanel extends GameWindow {
     link.click();
     // The browser reads it after the press, and some take their time.
     window.setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
-    this.say(`Saved as ${file.name}, where your browser keeps what it downloads.`);
+    this.say('Saved with your downloads.');
   }
 
   private async share(): Promise<void> {
