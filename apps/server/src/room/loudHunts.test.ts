@@ -52,6 +52,7 @@ beforeAll(async () => {
       ...secrets,
       'the-quarrel': short('the-quarrel'),
       bergback: short('bergback'),
+      'one-outside': short('one-outside'),
     } as typeof secrets,
   };
   await pages.open();
@@ -255,6 +256,29 @@ describe('Bergback', () => {
     expect(shown(a)?.strength).toBe(1);
     await play(a, 'bergback', true, () => {});
     expect(over(a)).toMatchObject({ part: 'lands', hunt: 'bergback', landings: 1 });
+  }, 90_000);
+});
+
+describe('the One Outside', () => {
+  it('is led in by somebody alone, who sends the boat to its other side', async () => {
+    strong(a);
+    const way = wayOf(of('one-outside'));
+    const beside = (along: number) => {
+      const at = way.at(along);
+      a.stand(at.x - Math.cos(at.heading) * 8, at.z + Math.sin(at.heading) * 8);
+    };
+    beside(0);
+    a.room.send(ROOM.clock, { hunt: 'one-outside' });
+    await until(() => shown(a)?.mood === 'follows', 'it to come');
+    let last = 0;
+    await play(a, 'one-outside', true, (state) => {
+      // It comes along with whoever leads it.
+      if (state.along - last > 4) {
+        last = state.along;
+        beside(last);
+      }
+    });
+    expect(over(a)).toMatchObject({ part: 'lands', hunt: 'one-outside', landings: 1 });
   }, 90_000);
 });
 

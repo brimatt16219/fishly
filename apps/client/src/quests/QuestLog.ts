@@ -1,6 +1,7 @@
 import {
   ARCHES,
   CASES,
+  DAYLIGHT,
   FISH,
   type HiddenPlace,
   INSIDE_ROOMS,
@@ -14,7 +15,6 @@ import {
   type QuestSpot,
   type QuestStep,
   type QuestTask,
-  DAYLIGHT,
   RAIN_IDS,
   RARITIES,
   type RainId,

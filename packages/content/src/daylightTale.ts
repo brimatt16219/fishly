@@ -560,7 +560,7 @@ export const DAYLIGHT_QUESTS: readonly Quest[] = [
             },
             {
               id: 'felt',
-              ...onDaylight(-71.4, 50.6),
+              ...onDaylight(-69.9, 50.8),
               y: Y,
               turn: 140,
               tells: ['Felt. There is a name in it, and it is "Hat".'],

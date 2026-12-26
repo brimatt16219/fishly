@@ -90,6 +90,14 @@ export function hasRuleWork(at: AtHand): boolean {
       const far = sideOf(at.at, x, z) === 0 ? 1 : 0;
       return (taken[2 + far] ?? 0) === 0 && sinceWork > 1;
     }
+    case 'leads':
+      return (
+        (mood === 'follows' || mood === 'strays') &&
+        away <= thing.near &&
+        (taken[2] ?? 0) === 0 &&
+        (taken[0] ?? 0) < Math.max(1, count) &&
+        sinceWork > 1
+      );
     case 'lure': {
       if (away > thing.near) return false;
       if (mood === 'gapes') return sinceWork > thing.stays.again;
@@ -155,6 +163,27 @@ function flightWords({ hunt, mood, isDone, fought }: AtHand): string {
   }
   if (isDone) return 'One of them is yours. The rest are for the others.';
   return mood === 'falls' ? 'Here they come! Cast where one lies.' : 'Cast where one glows.';
+}
+
+/** Which way what is led is to be turned, who is there, and what to do about it. */
+function leadsWords(at: AtHand, isLight: boolean, canWork: boolean): string {
+  const { count, taken, mood } = at;
+  const [there = 0, beyond = 0, boat = 0, wanted = 0] = taken;
+  const side = wanted === 0 ? 'shore' : 'sea';
+  const isThere = at.at !== undefined && sideOf(at.at, at.x, at.z) === wanted;
+  if (there + beyond === 0) {
+    if (boat > 0) return 'The boat is there with its lamp. Throw your line!';
+    if (isLight) return 'Send the boat, and it has a light to go to.';
+    return isThere
+      ? 'You are on the right side. Throw your line!'
+      : `Go round to the ${side} side.`;
+  }
+  const short = count - there - boat;
+  if (short <= 0) return 'It follows you. Pull!';
+  const who = canWork ? 'Send the boat' : `${short} more`;
+  return mood === 'strays'
+    ? `It swings out! ${who} to the ${side} side!`
+    : `Now the other way. ${who} to the ${side} side!`;
 }
 
 /** The words under its name, for somebody with no line on it. */
@@ -231,6 +260,8 @@ export function ruleWords(at: AtHand, isLight: boolean, canWork: boolean): strin
       return quarrelWords(at, isLight, canWork);
     case 'sides':
       return sidesWords(at, isLight, canWork);
+    case 'leads':
+      return leadsWords(at, isLight, canWork);
     case 'lure':
       if (mood === 'under') return 'It took fright. It will come up farther on.';
       if (mood === 'shuts') return 'Its mouth is shut.';
@@ -272,6 +303,8 @@ export function workedWords(
       return good ? 'They stop, and look at you.' : 'They are not listening just now.';
     case 'sides':
       return good ? 'The anchor holds.' : 'It is rolling. The anchor slid off.';
+    case 'leads':
+      return 'The boat puts out with its lamp.';
     default:
       return undefined;
   }

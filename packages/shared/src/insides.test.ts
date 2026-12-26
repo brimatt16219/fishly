@@ -38,6 +38,7 @@ const LANDINGS: Readonly<Record<string, { x: number; z: number }>> = {
   'mistmere-fen': { x: -316 + 38, z: -236 + 32.6 },
   'emberjaw-caldera': { x: 548.3, z: -433.2 },
   swelter: { x: 492, z: -822.8 },
+  'old-daylight': { x: 600, z: 820 + 72 },
   lashings: { x: -676.6, z: 347.4 },
   'stormcrown-isles': { x: 1020, z: 335.6 },
   'sunken-choir': { x: -230, z: 805 },

@@ -79,3 +79,22 @@ describe('Bergback', () => {
     expect(ruleWords(berg({ count: 1, taken: [1, 0, 0, 0] }), false, true)).toContain('anchor');
   });
 });
+
+describe('the One Outside', () => {
+  const way = { x: 0, z: 0, heading: 0 };
+  const led = (more: Partial<AtHand>) =>
+    at('one-outside', { mood: 'follows', at: way, count: 1, ...more });
+
+  it('lets the boat be sent while nobody is on the side it is to turn to', () => {
+    expect(hasRuleWork(led({ taken: [0, 1, 0, 0] }))).toBe(true);
+    expect(hasRuleWork(led({ taken: [0, 1, 1, 0] }))).toBe(false);
+    expect(hasRuleWork(led({ taken: [1, 1, 0, 0] }))).toBe(false);
+  });
+
+  it('says which side that is, and whether one is there', () => {
+    expect(ruleWords(led({ x: -5, taken: [0, 0, 0, 0] }), false, true)).toContain('right side');
+    expect(ruleWords(led({ x: 5, taken: [0, 0, 0, 0] }), false, true)).toContain('shore');
+    expect(ruleWords(led({ taken: [0, 1, 0, 1] }), false, false)).toContain('sea');
+    expect(ruleWords(led({ taken: [1, 0, 0, 1] }), false, false)).toContain('follows you');
+  });
+});

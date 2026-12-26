@@ -94,6 +94,7 @@ const HIGH = LEVEL.shelf;
 export const MINE_DOOR: Corner = [27.4, -42.4];
 
 const ON_THE_LEDGE: readonly Row[] = [
+  ['day-mine-door', MINE_DOOR[0], Y, MINE_DOOR[1], 0],
   ['day-roots', -18.6, Y, -40.1, -39],
   ['day-nest', 15.4, HIGH, -55.6, 40, 1],
   ['day-nest', -17.6, HIGH, -57.2, 160, 1],

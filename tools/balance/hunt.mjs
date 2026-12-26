@@ -92,7 +92,7 @@ function placed(hunt, run, i, who, now) {
     const z = head.z + Math.cos(turn) * out;
     return { x, z, ready: now >= (run.sides?.get(i)?.from ?? 0) };
   }
-  if (hunt.thing.kind === 'strikes' || hunt.thing.kind === 'sides') {
+  if (['strikes', 'sides', 'leads'].includes(hunt.thing.kind)) {
     // In boats that lie still, and follow a little now and then.
     const out = 9 + (i % 3);
     return { x: at.x + Math.sin(angle) * out, z: at.z + Math.cos(angle) * out, ready: true };
@@ -163,6 +163,7 @@ function hasTurn(hunt, run, who, index) {
     const [far, hasOne] = side === 0 ? [right, onRight] : [left, onLeft];
     return far < Math.max(1, count) && !hasOne;
   }
+  if (thing.kind === 'leads') return taken[0] < Math.max(1, count) && !taken[2];
   // One of them lights a lamp in the dark, and nobody thinks of a second one.
   if (thing.kind === 'lamps') return i === 0 && run.mood === 'dark' && taken.length === 0;
   // The first few keep the ropes that are needed, each their own.

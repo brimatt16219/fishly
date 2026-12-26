@@ -178,7 +178,10 @@ export class DaylightShow {
       return;
     }
     if (message.type === 'lagged') {
-      this.events.say('Old Gable is out in the sea. You were too far behind. It waits another evening.', 7);
+      this.events.say(
+        'Old Gable is out in the sea. You were too far behind. It waits another evening.',
+        7,
+      );
       return;
     }
     if (message.type === 'evenings') {
@@ -260,7 +263,9 @@ export class DaylightShow {
     const { rules } = this;
     return Math.min(
       outOfLight(rules, x, z) - lightReach(rules, this.frame.hour, this.full),
-      ...[...rules.kept, ...this.trodden].map((spot) => Math.hypot(x - spot.x, z - spot.z) - spot.keeps),
+      ...[...rules.kept, ...this.trodden].map(
+        (spot) => Math.hypot(x - spot.x, z - spot.z) - spot.keeps,
+      ),
     );
   }
 
@@ -308,9 +313,7 @@ export class DaylightShow {
       ...rules.kept,
       ...own.map(([x, z]) => ({ x, z, keeps: FERN_KEEPS })),
       ...this.trodden,
-    ].sort(
-      (a, b) => away(a) - away(b),
-    );
+    ].sort((a, b) => away(a) - away(b));
     line.kept.forEach(({ value }, i) => {
       const spot = spots[i];
       if (spot) value.set(spot.x, spot.z, spot.keeps);

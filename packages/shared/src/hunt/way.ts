@@ -137,6 +137,8 @@ const AFLOAT: ReadonlySet<HuntMood> = new Set([
   'lumbers',
   'sways',
   'rolls',
+  'follows',
+  'strays',
   'lands',
 ]);
 export const liesAfloat = (mood: HuntMood): boolean => AFLOAT.has(mood);

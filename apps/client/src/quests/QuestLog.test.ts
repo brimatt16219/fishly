@@ -94,6 +94,7 @@ function page(kept: string | null = null, changes: Partial<QuestLogOptions> = {}
     standing: () => player,
     kept: { read: () => kept, write: (quest) => written.push(quest) },
     now: () => clock.here,
+    oldest: () => ({ x: 630, z: 860, reach: 11 }),
     stormSpot: () => ({ x: 1000, z: 350, reach: 2 }),
     ...changes,
   });

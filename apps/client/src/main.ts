@@ -168,6 +168,7 @@ import {
   mistsOf,
   type Noticed,
   type Nudged,
+  nextWay,
   openWays,
   outlineRule,
   type Pose,
@@ -209,7 +210,6 @@ import {
   weatherKind,
   winchOf,
   withinReach,
-  nextWay,
 } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import { Announcer } from './access/Announcer';
