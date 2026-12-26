@@ -14,7 +14,7 @@ const partsWith = (id: string, change: Partial<Part>): Partial<Content> => ({
 
 describe('parts and relics', () => {
   it('are five to an area: two plain, two of named fish and one rare', () => {
-    const found = CONTENT.parts.filter(({ from }) => from.by !== 'boss');
+    const found = CONTENT.parts.filter(({ from }) => from.by !== 'boss' && from.by !== 'seam');
     for (const area of new Set(found.map((part) => part.area))) {
       const here = CONTENT.parts.filter(
         (part) => part.area === area && part.from.by !== 'boss' && !part.junk,

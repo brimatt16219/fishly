@@ -314,6 +314,10 @@ export const AREAS: readonly Area[] = [
       { id: 'first-thaw', name: 'The First Thaw', baseXp: 32 },
       { id: 'black-pool', name: 'The Black Pool', baseXp: 32 },
       { id: 'under-lights', name: 'Under the Lights', baseXp: 32 },
+      { id: 'dull-pool', name: 'The Ringing Pool', baseXp: 30 },
+      { id: 'pool-by-violet', name: 'By Violet Light', baseXp: 30 },
+      { id: 'pool-by-amber', name: 'By Amber Light', baseXp: 30 },
+      { id: 'pool-by-green', name: 'By Green Light', baseXp: 30 },
     ],
   },
   {

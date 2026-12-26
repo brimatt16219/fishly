@@ -20,6 +20,7 @@ import { HUNT_TITLES } from './huntGear.ts';
 import { CORAL_HIDDEN, CORAL_TITLES } from './insides/coralTale.ts';
 import { EAR_HIDDEN, EAR_TITLES } from './insides/emberTale.ts';
 import { FEN_WITHIN_HIDDEN, FEN_WITHIN_TITLES } from './insides/fenTale.ts';
+import { GEODE_HIDDEN } from './insides/geodeFolk.ts';
 import { inRoom } from './insides/index.ts';
 import { LASH_HIDDEN, LASH_TITLES } from './insides/lashTale.ts';
 import { QUAY_HIDDEN, QUAY_TITLES } from './insides/quayTale.ts';
@@ -197,6 +198,7 @@ export const HIDDEN_PLACES: readonly HiddenPlace[] = [
   ...LOWERING_HIDDEN,
   ...CRUST_HIDDEN,
   ...WINTER_HIDDEN,
+  ...GEODE_HIDDEN,
   ...EAR_HIDDEN,
   ...CAVE_HIDDEN,
 ];

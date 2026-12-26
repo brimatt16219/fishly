@@ -2011,7 +2011,7 @@ async function start(): Promise<void> {
         splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
         ripple: (x, z) => ripple(x, z),
         say: (words, lasts) => say(words, lasts),
-        rest: (name, x, z) => sound.playAt(name, x, z),
+        rest: (name, x, z, note) => sound.playAt(name, x, z, note === undefined ? {} : { note }),
         ask: (request) => link.askMidway(request),
         stopFishing: () => loop.walk(),
       })
@@ -9106,7 +9106,7 @@ async function start(): Promise<void> {
       midwayHere = crew.aboard
         ? undefined
         : (midway.use(player.position.x, player.position.z) ??
-          small?.hearth.use(player.position.x, player.position.z));
+          small?.use(player.position.x, player.position.z));
       emberHere = crew.aboard
         ? undefined
         : (ember.use(player.position.x, player.position.z) ??

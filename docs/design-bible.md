@@ -2220,6 +2220,13 @@ Proposed (tasks 5.73.3 to 5.73.5). Every name is a placeholder. Each has six fis
 
 The database keeps nothing of the water or the fire: both begin anew when a room does.
 
+### Dullstone, and gems
+
+Proposed (task 5.73.6, and the first half of 5.80). Every name is a placeholder.
+
+- **Dullstone** (levels 105 to 150, an isle of its own at -360, -615). The least interesting rock in the sea, on the list of a Society for Plain Stones, with a crack in it. Inside it is violet from floor to roof, and rings. **Six crystals pass a light on:** whoever taps one sends a light to the crystal that it looks at, and so on to one of three points over the pool, and every crystal that it went by looks the other way afterwards. Marks on the floor show which way each looks now, so the way can be worked out beforehand. Violet, amber and green light are each a water of their own, for everybody. A light lasts 45 seconds for each crystal it came by, so the long way pays. Only whoever sent it may send another while it lies; anybody may once it is out, or once they have left. The database keeps nothing of it.
+- **Gems.** Plum Quartz, Honey Agate and Pond Beryl, chipped from seams in cave walls: three in Dullstone and one in each of four caves under the old islands. Each seam gives each player one a day, always of the same kind, without dice. It needs the hammer that the errand of Dullstone ends with. They make three ornaments and a bobber, sell for nothing better than other parts, and nothing that anybody needs is made of them.
+
 ### Swelter
 
 Proposed (task 5.66.1): the jungle island, the first step of four. Every name is a placeholder.

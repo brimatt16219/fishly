@@ -150,6 +150,17 @@ export const PLACES = [
     levels: [92, 115],
     waters: { 'first-thaw': {}, 'black-pool': { often: 2 }, 'under-lights': { often: 4 } },
   },
+  {
+    name: 'Dullstone',
+    area: 'far-isles',
+    levels: [105, 150],
+    waters: {
+      'dull-pool': {},
+      'pool-by-violet': { often: 3 },
+      'pool-by-amber': { often: 3 },
+      'pool-by-green': { often: 4 },
+    },
+  },
   { name: 'Lashings', area: 'lashings', levels: [5, 30], waters: { dregs: {} } },
   { name: 'Coral Steps', area: 'coral-steps', levels: [15, 35] },
   // Whoever runs after a cup is beside it for about two casts of three.

@@ -274,6 +274,7 @@ import { Daylight } from './Daylight.ts';
 import { Deep } from './Deep.ts';
 import { Dreams } from './Dreams.ts';
 import { Drinks } from './Drinks.ts';
+import { Dullstone } from './Dullstone.ts';
 import { Bed, Ember } from './Ember.ts';
 import { Festivals } from './Festivals.ts';
 import { Findings } from './Findings.ts';
@@ -813,6 +814,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     addDecor: (seat, id) => seat.hall.addDecor(id),
     shoalsChanged: () => this.showShoals(),
   });
+  private readonly dullstone = new Dullstone(this.around, {
+    now: seconds,
+    clock: () => Date.now() + this.dateShift,
+  });
   private readonly drinks = new Drinks(this.around);
   private readonly rodWorks = new RodWorks(this.around, seconds);
   private readonly tackle = new Tackle(this.around, {
@@ -1310,6 +1315,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.showSleeper();
       this.clearDocks();
       this.comforts.tick();
+      this.dullstone.tick();
       this.festivals.tick();
       this.daily.tick();
       this.drinks.tick();
@@ -2045,6 +2051,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.stopclock.arrived(seat, saved?.quests);
     this.weighhouse.arrived(seat, saved?.quests);
     this.comforts.arrived(seat, saved?.quests);
+    this.dullstone.arrived(seat, saved?.quests);
     this.festivals.arrived(seat, saved?.quests);
     this.daily.arrived(seat, saved?.quests);
     this.drinks.arrived(seat, saved?.quests);
@@ -2634,6 +2641,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.stopclock.greet(seat);
     this.weighhouse.greet(seat);
     this.comforts.greet(seat);
+    this.dullstone.greet(seat);
     this.festivals.greet(seat);
     this.daily.greet(seat);
     this.drinks.greet(seat);
@@ -2712,6 +2720,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.stopclock.left(seat);
       this.weighhouse.left(seat);
       this.comforts.left(seat);
+      this.dullstone.left(seat);
       this.festivals.left(seat);
       this.daily.left(seat);
       this.drinks.left(seat);
@@ -3719,14 +3728,14 @@ export class IslandRoom extends Room<{ state: IslandState }> {
 
   // ------------------------------------------------------------ small places with a rule of their own
 
-  /** What the quarry of the Lowering and the pool in the Rest of Winter are at a spot now: nothing over dry stone or ice. */
+  /** What the quarry of the Lowering and the pools of Dullstone and the Rest of Winter are at a spot now: nothing over dry stone or ice. */
   private restWater<W extends { area: AreaId; habitat: string }>(
     water: W,
     x: number,
     z: number,
   ): W | undefined {
     const lowered = this.quarry.water(water, { x, z }, this.state.hour);
-    return lowered && this.hearth.water(lowered, { z }, seconds());
+    return lowered && this.hearth.water(this.dullstone.water(lowered), { z }, seconds());
   }
 
   /** Fish landed at the Lowering take a finger of its water with them, each of them, for everybody. */
@@ -3791,6 +3800,14 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     }
     if (request.type === 'swing') {
       this.swingNet(seat, request.facing);
+      return;
+    }
+    if (request.type === 'tap') {
+      this.dullstone.tap(seat);
+      return;
+    }
+    if (request.type === 'chip') {
+      this.dullstone.chip(seat);
       return;
     }
     if (request.type !== 'shake') {
@@ -7182,6 +7199,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       castle,
       quarry,
       hearth,
+      geode,
+      seams,
       daily,
       oldFriends,
       late,
@@ -7288,6 +7307,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.hearth.force(hearth, seconds());
       this.tellHearth();
     }
+    if (typeof geode === 'string') this.dullstone.force(geode);
+    if (seams === true && seat) this.dullstone.refill(seat);
     if (seat) this.daily.force(seat, { daily: daily === true, oldFriends: oldFriends === true });
     if (typeof basin === 'number' && basin >= 0 && basin <= 600 && seat) {
       this.weighhouse.fill(seat, basin);

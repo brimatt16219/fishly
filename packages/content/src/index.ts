@@ -11,6 +11,7 @@ import { CORAL_STEPS_FISH } from './fish/coralSteps.ts';
 import { DANGLES_FISH } from './fish/dangles.ts';
 import { DAWDLER_FISH } from './fish/dawdler.ts';
 import { DRIZZLE_END_FISH } from './fish/drizzleEnd.ts';
+import { DULLSTONE_FISH } from './fish/dullstone.ts';
 import { EMBERJAW_CALDERA_FISH } from './fish/emberjawCaldera.ts';
 import { EMBERJAW_WITHIN_FISH } from './fish/emberjawWithin.ts';
 import { FESTIVAL_FISH } from './fish/festivals.ts';
@@ -205,6 +206,8 @@ export {
   type WeekNeed,
   type WeekRules,
 } from './gearTypes.ts';
+export { GEMS, type GemRules, type GemSeam } from './gems.ts';
+export { GEODE, type GeodeColour, type GeodeRules } from './geode.ts';
 export { BLOWN_BOBBERS, blownId, KILN } from './glasswrackKiln.ts';
 export { GODSDEEP } from './godsdeep.ts';
 export { LEDGE_RULES } from './godsdeepRooms.ts';
@@ -603,6 +606,7 @@ export const FISH: readonly FishSpecies[] = [
   ...SEVEN_ALONE_FISH,
   ...TOADSTOOLS_FISH,
   ...RESTS_FISH,
+  ...DULLSTONE_FISH,
   ...LATE_FISH,
   ...QUARTERHOLM_FISH,
   ...LASHINGS_FISH,

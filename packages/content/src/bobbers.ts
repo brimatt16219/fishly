@@ -336,6 +336,23 @@ export const BOBBERS: readonly Bobber[] = [
     earn: { by: 'quest', quest: 'a-finger-at-a-time' },
   },
   {
+    id: 'plain-pebble',
+    name: 'Plain Pebble',
+    description: 'Grey. It floats, which is remarkable, and which nobody is to remark on.',
+    soldIn: null,
+    price: 0,
+    earn: { by: 'quest', quest: 'nothing-to-remark' },
+  },
+  {
+    id: 'cut-stone',
+    name: 'Cut Stone',
+    description: 'Three gems in a ring of twine. The fish see themselves in it, and like it.',
+    soldIn: null,
+    price: 0,
+    earn: { by: 'made' },
+    effect: { kind: 'glint', colors: [0xe0b8ff, 0xffe08c, 0xa8f0c8], rate: 0.8, burst: 9 },
+  },
+  {
     id: 'globe-of-snow',
     name: 'Globe of Snow',
     description: 'It is evening in there, and it snows whenever a fish has a look.',

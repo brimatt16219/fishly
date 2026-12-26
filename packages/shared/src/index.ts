@@ -401,6 +401,7 @@ export {
   streakAfter,
   type Worn,
 } from './gear.ts';
+export * from './geode.ts';
 export { guestsAbroad, guestsIn, guestsOf, onceDue } from './guests.ts';
 export {
   GUIDE_FINISHED,

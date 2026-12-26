@@ -263,6 +263,17 @@ export const FLIGHTS: readonly Flight[] = [
       [1, 1, -2],
     ],
   },
+  // Once round the rock, which is the same on every side, and in at the crack.
+  {
+    place: 'dullstone',
+    line: 'A grey rock',
+    seconds: 4.4,
+    stops: [
+      [7, 6, 9],
+      [1, 3.4, 4],
+      [-0.6, 2, 1.4],
+    ],
+  },
   // Down over the ramp and the water, however low it stands, to where the hut's chimney comes up.
   {
     place: 'the-lowering',

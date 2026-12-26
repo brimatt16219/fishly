@@ -3,6 +3,7 @@ import { CLAMORNE_RECIPES } from './clamorneGear.ts';
 import { FEN_OPEN, FEN_RECIPES } from './fenGear.ts';
 import { FROST_RECIPES } from './frostGear.ts';
 import type { BenchRules, KeyThing, Recipe } from './gearTypes.ts';
+import { GEM_RECIPES } from './gemGear.ts';
 import { GODSDEEP_RECIPES } from './godsdeepGear.ts';
 import { GEAR_KEYS } from './hazards.ts';
 import { ORROWEN_RECIPES } from './orrowenGear.ts';
@@ -299,4 +300,5 @@ export const RECIPES: readonly Recipe[] = [
   ...CLAMORNE_RECIPES,
   ...STILL_RECIPES,
   ...GODSDEEP_RECIPES,
+  ...GEM_RECIPES,
 ];

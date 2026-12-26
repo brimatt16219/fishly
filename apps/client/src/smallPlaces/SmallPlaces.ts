@@ -4,6 +4,9 @@ import * as THREE from 'three/webgpu';
 import type { RestEffect } from '../audio/restRecipes';
 import type { SmallEffect } from '../audio/smallRecipes';
 import type { ModelLibrary } from '../models/ModelLibrary';
+import type { TrapUse } from '../traps/TrapDesk';
+import { GemShow } from './GemShow';
+import { GeodeShow } from './GeodeShow';
 import { HearthShow } from './HearthShow';
 import { MarkShow } from './MarkShow';
 import { QuarryShow } from './QuarryShow';
@@ -19,7 +22,7 @@ export interface SmallPlacesOptions {
   splash: (x: number, z: number, droplets: number, power: number) => void;
   ripple: (x: number, z: number) => void;
   say: (words: string, lasts?: number) => void;
-  rest: (name: RestEffect, x: number, z: number) => void;
+  rest: (name: RestEffect, x: number, z: number, note?: number) => void;
   ask: (request: MidwayRequest) => void;
   stopFishing: () => void;
 }
@@ -35,6 +38,8 @@ export class SmallPlaces {
   readonly marks: MarkShow;
   readonly quarry: QuarryShow;
   readonly hearth: HearthShow;
+  readonly geode: GeodeShow;
+  readonly gems: GemShow;
 
   constructor(options: SmallPlacesOptions) {
     this.group.name = 'small-places';
@@ -43,8 +48,10 @@ export class SmallPlaces {
     this.marks = new MarkShow(options);
     this.quarry = new QuarryShow(options);
     this.hearth = new HearthShow(options);
+    this.geode = new GeodeShow(options);
+    this.gems = new GemShow(options);
     this.group.add(this.seven.group, this.toads.group, this.marks.group);
-    this.group.add(this.quarry.group, this.hearth.group);
+    this.group.add(this.quarry.group, this.hearth.group, this.geode.group, this.gems.group);
   }
 
   /** What the room says of these places. False if it is about something else. */
@@ -53,6 +60,8 @@ export class SmallPlaces {
     else if (message.type === 'quarry') this.quarry.hear(message.landed);
     else if (message.type === 'hearth') this.hearth.hear(message, message.by);
     else if (message.type === 'wood') this.hearth.loaded(message.carries);
+    else if (message.type === 'geode') this.geode.hear(message);
+    else if (message.type === 'seams' || message.type === 'gem') this.gems.hear(message);
     else return false;
     return true;
   }
@@ -62,6 +71,7 @@ export class SmallPlaces {
     this.toads.clear();
     this.quarry.clear();
     this.hearth.clear();
+    this.geode.clear();
   }
 
   /** Whether a water of the map is there at a spot now, by the rules the room keeps. */
@@ -95,9 +105,14 @@ export class SmallPlaces {
     return undefined;
   }
 
+  /** What there is to do where the player stands. */
+  use(x: number, z: number): TrapUse | undefined {
+    return this.hearth.use(x, z) ?? this.geode.use(x, z) ?? this.gems.use(x, z);
+  }
+
   /** Where lamps burn that are not there for everybody. */
   get lamps(): readonly THREE.Vector3[] {
-    return [...this.seven.lamps, ...this.hearth.lamps];
+    return [...this.seven.lamps, ...this.hearth.lamps, ...this.geode.lamps];
   }
 
   /** How things stand with the player's quests, and which ways are open to them for good. */
@@ -123,5 +138,7 @@ export class SmallPlaces {
     this.marks.update(seconds, player, foggy);
     this.quarry.update(seconds, delta, hour, player);
     this.hearth.update(seconds, delta, player);
+    this.geode.update(seconds, player);
+    this.gems.update(player);
   }
 }

@@ -1,5 +1,6 @@
 import type { FruitId, MothId } from '@fishly/content';
 import type { CapMove } from './caps.ts';
+import type { GeodeRun } from './geode.ts';
 import type { HearthState } from './hearth.ts';
 import type { MothSeen } from './moths.ts';
 
@@ -13,14 +14,21 @@ export type MidwayRequest =
   | { type: 'swing'; facing: number }
   /** Takes an armful from the woodpile of the Rest of Winter, or puts it into the stove. */
   | { type: 'wood' }
-  | { type: 'feed' };
+  | { type: 'feed' }
+  /** Taps the crystal the player stands by, inside Dullstone. */
+  | { type: 'tap' }
+  /** Chips at the seam in a cave's wall that the player stands by. */
+  | { type: 'chip' };
 
 /**
  * Why nothing came of it. `away`: too far off. `bare`: the tree has been
  * shaken, and has to bear again first. `net`: they have no net, and Eudora lends one.
  * `empty`: they carry no wood. `full`: there is no room for it in the stove.
+ * `runs`: a light is still on its way through Dullstone. `lies`: somebody else fishes by one.
+ * `hammer`: they have none for gems. `chipped`: the seam has given its gem today.
  */
-export type MidwayProblem = 'away' | 'bare' | 'net' | 'empty' | 'full';
+export type MidwayProblem =
+  'away' | 'bare' | 'net' | 'empty' | 'full' | 'runs' | 'lies' | 'hammer' | 'chipped' | 'trading';
 
 /** From the room. */
 export type MidwayMessage =
@@ -34,6 +42,15 @@ export type MidwayMessage =
   | ({ type: 'hearth'; by?: string } & HearthState)
   /** The player has an armful of wood now, or has not. */
   | { type: 'wood'; carries: boolean }
+  /**
+   * How the crystals of Dullstone look now, and the light that was sent on its way so many
+   * seconds ago, if there is one: whenever somebody taps one, and on joining.
+   */
+  | { type: 'geode'; ways: number[]; run?: GeodeRun; ago?: number }
+  /** The seams that have given the player their gem today, by id. */
+  | { type: 'seams'; bare: string[] }
+  /** A gem is in the player's pouch, out of this seam. `first`: they never had one. */
+  | { type: 'gem'; seam: string; gem: string; first?: true }
   /** Every moth in the wood: on joining. */
   | { type: 'moths'; moths: MothSeen[] }
   /** One has come, or those here before were startled and fly off to other lamps. */
@@ -56,6 +73,6 @@ export function readMidwayRequest(value: unknown): MidwayRequest | undefined {
   if (type === 'swing' && typeof facing === 'number' && Number.isFinite(facing)) {
     return { type, facing };
   }
-  if (type === 'wood' || type === 'feed') return { type };
+  if (type === 'wood' || type === 'feed' || type === 'tap' || type === 'chip') return { type };
   return undefined;
 }

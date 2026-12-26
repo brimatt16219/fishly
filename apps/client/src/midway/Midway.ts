@@ -1,4 +1,4 @@
-import { HEARTH, MOTHS, ORCHARD, WINCHES } from '@fishly/content';
+import { GEMS, GEODE, HEARTH, MOTHS, ORCHARD, WINCHES } from '@fishly/content';
 import type { MidwayMessage, MidwayProblem, MidwayRequest, TrapView } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import type { MidwayEffect } from '../audio/midwayRecipes';
@@ -15,6 +15,11 @@ const PROBLEMS: Record<MidwayProblem, string> = {
   bare: 'It has nothing left. Give it a couple of minutes.',
   empty: 'You have no wood in your arms. There is a pile of it outside.',
   full: HEARTH.words.full,
+  runs: GEODE.words.busy,
+  lies: GEODE.words.others,
+  hammer: GEMS.words.hammer,
+  chipped: GEMS.words.bare,
+  trading: 'Finish the trade first.',
 };
 
 export interface MidwayOptions {

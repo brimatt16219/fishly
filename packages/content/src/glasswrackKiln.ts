@@ -44,7 +44,7 @@ export const KILN: KilnRules = {
     {
       id: 'drop',
       name: 'Drop',
-      parts: ['harbour-amber', 'dream-down', 'spirit-wax', 'warm-marrow'],
+      parts: ['harbour-amber', 'dream-down', 'spirit-wax', 'warm-marrow', 'honey-agate'],
       bubble: { y: 0.045, z: 0.24 },
     },
     {
@@ -83,7 +83,7 @@ export const KILN: KilnRules = {
     {
       id: 'star',
       name: 'Star',
-      parts: ['star-iron', 'drowned-silver', 'star-rime'],
+      parts: ['star-iron', 'drowned-silver', 'star-rime', 'plum-quartz', 'pond-beryl'],
       bubble: { y: 0.1, z: 0.18 },
     },
     {
