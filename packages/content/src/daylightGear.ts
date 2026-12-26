@@ -70,6 +70,6 @@ export const DAYLIGHT_BAITS: readonly Bait[] = [
     soldIn: 'old-daylight',
     price: 38,
     level: 130,
-    coat: { id: 'ambered', chance: 0.03 },
+    coat: { id: 'ambered', chance: 0.02 },
   },
 ];

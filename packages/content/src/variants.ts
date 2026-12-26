@@ -712,7 +712,7 @@ export const VARIANTS: VariantRules = {
       // It has set: clear honey over a dark fish, and small things in it that never landed.
       id: 'ambered',
       name: 'Ambered',
-      price: 5,
+      price: 7,
       look: {
         colors: { back: 0x8a4412, side: 0xe08c28, belly: 0xffd880, fin: 0xb8601c },
         blend: 0.88,

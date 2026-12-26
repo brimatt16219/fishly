@@ -151,20 +151,33 @@ export const CLOSE_HELD = 4102;
 export type LookAnswer =
   { ok: true } | { ok: false; problem: 'not-a-look' | 'body' | 'away' | 'unearned' };
 
-/** Buys something the wardrobe sells, by its id. */
-export interface WardrobeRequest {
-  type: 'buy';
-  thing: string;
-}
-export type WardrobeProblem = 'away' | 'coins' | 'owned' | 'unknown' | 'trading';
+export type WardrobeRequest =
+  /** Buys something the wardrobe sells, by its id. */
+  | { type: 'buy'; thing: string }
+  /** Asks after the crates of looks. */
+  | { type: 'crates' }
+  /** Opens one. `opened`: how many of its kind the page believes were opened before, by which it showed the odds. */
+  | { type: 'open'; crate: string; opened: number };
+/** `shut`: crates are not sold now, or not where the player is. `empty`: they have all that was in it. `changed`: the odds are others by now. */
+export type WardrobeProblem =
+  'away' | 'coins' | 'owned' | 'unknown' | 'trading' | 'shut' | 'empty' | 'changed';
 /** It is theirs, or why not. */
 export type WardrobeAnswer =
-  { type: 'bought'; thing: string } | { type: 'refused'; problem: WardrobeProblem };
+  | { type: 'bought'; thing: string }
+  /** Whether there are crates for this player, and how many of each they opened. */
+  | { type: 'crates'; sold: boolean; opened: Record<string, number> }
+  | { type: 'opened'; crate: string; thing: string; opened: number }
+  | { type: 'refused'; problem: WardrobeProblem };
 
 /** A request from a browser, or nothing if it is not one. */
 export function readWardrobeRequest(value: unknown): WardrobeRequest | undefined {
   if (typeof value !== 'object' || value === null) return undefined;
-  const { type, thing } = value as Record<string, unknown>;
+  const { type, thing, crate, opened } = value as Record<string, unknown>;
+  if (type === 'crates') return { type };
+  if (type === 'open') {
+    if (typeof crate !== 'string' || crate.length > 40) return undefined;
+    return Number.isSafeInteger(opened) ? { type, crate, opened: opened as number } : undefined;
+  }
   if (type !== 'buy' || typeof thing !== 'string' || thing.length > 40) return undefined;
   return { type, thing };
 }
@@ -323,6 +336,8 @@ export const ROOM = {
   scales: 'scales',
   /** Browser to room: a SwapRequest, at a stall of Raftmarket. Room to browser: a SwapMessage. */
   swap: 'swap',
+  /** Browser to room: a StallRequest, for the players' own stalls. Room to browser: a StallMessage. */
+  stalls: 'stalls',
   /** Browser to room: a MarketRequest, for Undersold and its word. Room to browser: a MarketMessage. */
   market: 'market',
   /** Room to browser: a YearMessage, for a player going round the seasons of Quarterholm. */
@@ -422,9 +437,9 @@ export interface ClockChange extends TowChoice, PlaceChoice {
   late?: { day?: number; door?: string; stir?: true };
   /**
    * Raftmarket goes on by so many berths, or is about to cast off, for the whole room;
-   * or this player is put on it.
+   * or this player is put on it, or before the first of the players' stalls there.
    */
-  raft?: number | 'leaves' | 'on';
+  raft?: number | 'leaves' | 'on' | 'stalls';
   /** Undersold: goes on to the next night, or has this player know the word of this one. */
   market?: 'next' | 'word';
   /** Lets the bell ring again at once. */

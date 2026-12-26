@@ -1,4 +1,5 @@
 import { FESTIVAL_LOOKS } from './festivalGear.ts';
+import { ROD_GLOW_STYLES, TRAIL_STYLES, WAKE_STYLES } from './lookTrails.ts';
 import type { LookCatalogue } from './types.ts';
 import { UNDERSOLD_LOOKS } from './undersoldGear.ts';
 
@@ -409,6 +410,9 @@ export const LOOKS: LookCatalogue = {
       { id: 'fishidea', name: 'Fishy idea', earn: buy('fishidea', 35_000) },
       { id: 'sock', name: 'Lost sock', earn: { by: 'lost', fish: 250 } },
     ],
+    trail: TRAIL_STYLES,
+    rodGlow: ROD_GLOW_STYLES,
+    wake: WAKE_STYLES,
   },
   swatches: {
     skin: [
@@ -468,6 +472,9 @@ export const LOOKS: LookCatalogue = {
     'lampColor',
     'over',
     'overColor',
+    'trail',
+    'rodGlow',
+    'wake',
   ],
   // Also what a character made before a part existed is given for it.
   starting: {
@@ -505,6 +512,9 @@ export const LOOKS: LookCatalogue = {
     lampColor: 0xd8a838,
     over: 'none',
     overColor: 0xb5483a,
+    trail: 'none',
+    rodGlow: 'none',
+    wake: 'none',
   },
   // Among the market stalls on the lane south of the old quay's green.
   wardrobes: [{ area: 'lanternquay', x: 7, z: -15.6 }],

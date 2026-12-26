@@ -1,4 +1,4 @@
-import type { Case, Given, ReportView } from '@fishly/shared/owner';
+import type { Case, Given, ReportView, SaleView } from '@fishly/shared/owner';
 import type { WhyReason } from '@fishly/shared/word';
 import { act, ask } from './ask';
 import { type About, decide, KIND_WORDS, stepWords, whyWords } from './decide';
@@ -398,6 +398,58 @@ export async function recordPage(shell: Shell): Promise<Part[]> {
     el('p', 'hint', 'Everything done on this page. Nothing here can be changed.'),
     list,
     more,
+  ];
+}
+
+/** What players sold each other that is worth a look: nothing is decided by it. */
+export async function salesPage(shell: Shell): Promise<Part[]> {
+  const { days, sales, coins, fee, odd, pairs } = await ask({ ask: 'sales' });
+  const who = ({ playerId, name }: SaleView['seller']): Part =>
+    playerId ? link(shell, playerId, name) : name;
+  const lines = (rows: Part[][], none: string): HTMLElement =>
+    el(
+      'section',
+      'card',
+      ...(rows.length > 0
+        ? rows.map((row) => el('div', 'line', ...row))
+        : [el('p', 'quiet', none)]),
+    );
+  return [
+    el(
+      'p',
+      'hint',
+      `Players’ stalls in the last ${days} days: ${plural(sales, 'sale', 'sales')} for ${number(coins)} coins, of which ${number(fee)} are gone from the game.`,
+    ),
+    el('h2', '', 'Prices far from what a thing counts as'),
+    el(
+      'p',
+      'hint',
+      'Much for little may be coins sold for real money, or one person with two accounts. Little for much may be a gift, or a mistake.',
+    ),
+    lines(
+      odd.map(({ at, seller, buyer, what, price, worth, why }) => [
+        el('span', 'hint', moment(at)),
+        who(buyer),
+        ' paid ',
+        who(seller),
+        el('b', '', ` ${number(price)} `),
+        `for ${what}, which counts as ${number(worth)}. `,
+        el('span', 'hint', why === 'dear' ? 'Far too much' : 'Far too little'),
+      ]),
+      'None.',
+    ),
+    el('h2', '', 'Two who deal with each other often'),
+    lines(
+      pairs.map(({ seller, buyer, sales, coins, beyond }) => [
+        who(buyer),
+        ' bought ',
+        plural(sales, 'thing', 'things'),
+        ' from ',
+        who(seller),
+        ` for ${number(coins)} coins, ${number(Math.abs(beyond))} ${beyond < 0 ? 'less' : 'more'} than they count as.`,
+      ]),
+      'None.',
+    ),
   ];
 }
 

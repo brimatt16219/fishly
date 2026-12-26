@@ -268,6 +268,34 @@ export const KEEPING: Readonly<Record<string, Keeping>> = {
         .where(or(eq(t.guestStickers.ownerId, playerId), eq(t.guestStickers.visitorId, playerId))),
     ),
   },
+  stall_goods: goes(
+    'What is on your stall',
+    t.stallGoods,
+    t.stallGoods.sellerId,
+    'sellerId',
+    'itemId',
+    'caughtBy',
+  ),
+  stall_sales: {
+    fate: 'stays',
+    title: 'What you bought and sold at stalls',
+    note: 'The other player keeps what they got, and the record of the sale stays without you in it.',
+    rows: ofPlayer(async (db, playerId) => {
+      const rows = await db
+        .select()
+        .from(t.stallSales)
+        .where(or(eq(t.stallSales.sellerId, playerId), eq(t.stallSales.buyerId, playerId)))
+        .orderBy(t.stallSales.soldAt);
+      return rows.map(({ sellerId, contentId, count, price, fee, soldAt }) => ({
+        at: soldAt,
+        ...(sellerId === playerId ? { sold: contentId } : { bought: contentId }),
+        count,
+        price,
+        ...(sellerId === playerId && { got: price - fee }),
+      }));
+    }),
+  },
+  crates: goes('Crates of looks you opened', t.crates, t.crates.playerId),
   trades: {
     fate: 'stays',
     title: 'Your trades',

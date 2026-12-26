@@ -1,4 +1,10 @@
-import { type AuraInk, GEAR_AURA_SHAPES, type GearAura, type GearAuraShape } from '@fishly/content';
+import {
+  type AuraInk,
+  GEAR_AURA_SHAPES,
+  type GearAura,
+  type GearAuraShape,
+  type Trail,
+} from '@fishly/content';
 import {
   float,
   instancedDynamicBufferAttribute,
@@ -22,6 +28,8 @@ export const MOST_MOTES = 420;
 const GLOW = 0.35;
 /** Metres before and behind the thing that what goes round it is drawn. */
 const APART = 0.45;
+/** The same for what lies on the ground: enough not to sink into it. */
+const GROUND_NEARER = 0.25;
 /** Pixels kept clear round the player's own bobber. */
 const CLEAR = 9;
 /** Pixels past the edge of the picture an aura is still drawn. */
@@ -77,6 +85,17 @@ const FLOURISH = {
   up: 26,
 };
 
+/** A picture that somebody left behind them on the ground. */
+interface Dropped {
+  trail: Trail;
+  at: THREE.Vector3;
+  began: number;
+  seed: number;
+  own: boolean;
+}
+/** The most of them at once, over everybody: the oldest makes room. */
+const MOST_DROPPED = 120;
+
 /**
  * How much of an aura is drawn, 0 to 1: less for each step of quality, farther off, and
  * with more of them about. `rank` counts from the nearest, at 0.
@@ -114,6 +133,7 @@ export class GearAuras {
   private readonly holders = new Set<Held>();
   private readonly near: Held[] = [];
   private readonly flourishes: Flourish[] = [];
+  private readonly dropped: Dropped[] = [];
   /** Per picture: which it is, and how much is left of it. */
   private readonly looks = new Float32Array(MOST_MOTES * 2);
   private readonly mains = new Float32Array(MOST_MOTES * 3);
@@ -228,6 +248,24 @@ export class GearAuras {
     });
   }
 
+  /** Leaves a picture of a trail where somebody walked (`trails.ts`). */
+  drop(trail: Trail, at: THREE.Vector3, own: boolean): void {
+    if (this.hushed) return;
+    // With less drawn, some of others' are left out, and never the player's own.
+    if (!own && scatter(this.seeds, 3, 5) > this.share) {
+      this.seeds++;
+      return;
+    }
+    if (this.dropped.length >= MOST_DROPPED) this.dropped.shift();
+    this.dropped.push({
+      trail,
+      at: at.clone(),
+      began: this.clock * AURA_CLOCK,
+      seed: this.seeds++,
+      own,
+    });
+  }
+
   /** Call every frame, after everyone has moved. `focus` is what the camera looks at. */
   update(delta: number, camera: THREE.Camera, pixelsPerMetre: number, focus: THREE.Vector3): void {
     this.clock += delta;
@@ -254,6 +292,7 @@ export class GearAuras {
       if (share > 0 && aura) this.drawHeld(holder, aura, share, step, pixelsPerMetre);
     });
     this.drawFlourishes(step, pixelsPerMetre);
+    this.drawDropped(step, pixelsPerMetre);
 
     this.mesh.count = this.count;
     this.mesh.visible = this.count > 0;
@@ -294,6 +333,26 @@ export class GearAuras {
         );
       });
     });
+  }
+
+  /** They fade by growing smaller, from one shape of theirs to the next, and never by dots. */
+  private drawDropped(step: number, pixelsPerMetre: number): void {
+    if (this.hushed) this.dropped.length = 0;
+    for (let i = this.dropped.length - 1; i >= 0; i--) {
+      const { trail, at, began, seed } = this.dropped[i] as Dropped;
+      const life = Math.max(0, step - began) / (trail.seconds * AURA_CLOCK);
+      if (life >= 1) {
+        this.dropped.splice(i, 1);
+        continue;
+      }
+      if (!this.isSeen(at, pixelsPerMetre)) continue;
+      const { shapes, inks, rise } = trail;
+      const shape = shapes[Math.floor(life * shapes.length)] ?? 'dot';
+      const ink = inks[seed % inks.length] ?? [0xffffff, 0xffffff];
+      // Just over the ground, and before nothing: whoever stands there covers it.
+      const up = 1 + Math.round(this.calm ? 0 : rise * life);
+      this.draw(at, 0, up, GROUND_NEARER, shape, ink, 1, pixelsPerMetre);
+    }
   }
 
   private drawFlourishes(step: number, pixelsPerMetre: number): void {

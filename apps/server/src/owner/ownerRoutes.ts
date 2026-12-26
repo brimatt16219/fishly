@@ -1,4 +1,5 @@
 import { matchMaker } from '@colyseus/core';
+import { STALLS } from '@fishly/content';
 import type { OwnerAnswers, OwnerAsk, OwnerDeed, OwnerProblem } from '@fishly/shared/owner';
 import type { Application, NextFunction, Request, Response } from 'express';
 import express from 'express';
@@ -21,6 +22,7 @@ import {
   wordNamed,
 } from '../db/moderation.ts';
 import type { SeatKey } from '../db/moving.ts';
+import { readOddSales } from '../db/oddSales.ts';
 import {
   findPlayers,
   flaggedNow,
@@ -226,6 +228,8 @@ export function addOwnerRoutes(app: Application, options: OwnerRouteOptions): vo
         return readNumbers(db, ask.days);
       case 'record':
         return readRecord(db, ask.before);
+      case 'sales':
+        return readOddSales(db, STALLS);
     }
   }
 

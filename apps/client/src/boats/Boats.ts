@@ -1,4 +1,4 @@
-import { BOAT_WAKES, BOATS, type Boat, RIDER_NECKS, TOWNSFOLK } from '@fishly/content';
+import { BOAT_WAKES, BOATS, type Boat, RIDER_NECKS, TOWNSFOLK, WAKES } from '@fishly/content';
 import {
   deckHeight,
   oneTurn,
@@ -49,6 +49,8 @@ export interface BoatsWorld {
   splash(x: number, z: number, droplets: number, power: number): void;
   /** Where what goes about the grander boats is drawn. */
   gearAuras?: GearAuras;
+  /** The look of the water behind a player's boat, if they have chosen one (`WAKES`). */
+  wakeOf?: (ownerId: string) => string | undefined;
 }
 
 /** Seconds a boat takes to come round to where it is tied up beside a carrier. */
@@ -513,7 +515,7 @@ export class Boats {
       afloat.carry(net?.id ?? '', net?.isTowed ?? false, this.world.models);
       afloat.wave(seconds);
       this.lay(afloat, delta, seconds);
-      this.leaveFoam(afloat, delta);
+      this.leaveFoam(ownerId, afloat, delta);
     }
     this.wake.update(delta, seconds);
   }
@@ -545,14 +547,14 @@ export class Boats {
   }
 
   /** White water thrown aside at the bow and churned up astern. */
-  private leaveFoam(afloat: Afloat, delta: number): void {
+  private leaveFoam(ownerId: string, afloat: Afloat, delta: number): void {
     const { boat, at, speed } = afloat;
     if (speed < 0.6) return;
     afloat.sinceFoam += speed * delta;
     if (afloat.sinceFoam < FOAM_EVERY) return;
     afloat.sinceFoam %= FOAM_EVERY;
     const hard = Math.min(1, speed / 9);
-    const colors = BOAT_WAKES[boat.id];
+    const colors = WAKES[this.world.wakeOf?.(ownerId) ?? ''] ?? BOAT_WAKES[boat.id];
     const cos = Math.cos(at.facing);
     const sin = Math.sin(at.facing);
     for (const side of [-1, 1]) {

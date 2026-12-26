@@ -323,7 +323,7 @@ const CONTENT_ID = /^[a-z0-9-]{1,40}$/;
 /** More of one bait or part than anybody can hold is no offer. */
 const MOST_OF_ONE = 999;
 
-function readThing(value: unknown): TradeThing | undefined {
+export function readThing(value: unknown): TradeThing | undefined {
   if (typeof value !== 'object' || value === null) return undefined;
   const { kind, id, count } = value as Record<string, unknown>;
   if (typeof id !== 'string') return undefined;

@@ -71,7 +71,7 @@ import type { RainClock } from './swelterTypes.ts';
 import type { Pose, Reply, Say, SomeFish } from './talkTypes.ts';
 import type { TempleRules } from './templeTypes.ts';
 import type { Follower, Inn, Knower, Walker } from './townTypes.ts';
-import type { RaftmarketRules, StopclockRules, WeighhouseRules } from './tradeTypes.ts';
+import type { RaftmarketRules, StallRules, StopclockRules, WeighhouseRules } from './tradeTypes.ts';
 import type { TravelRules } from './travellers.ts';
 import type { TrialTask } from './trialTypes.ts';
 import type { ArchesRules, DawdlerRules } from './wanderTypes.ts';
@@ -689,6 +689,8 @@ export type Earn =
   | { by: 'festival'; festival: string; thing: string }
   /** Bought at a wardrobe, for good. `thing` is its own id. Nothing gives it by itself. */
   | { by: 'wardrobe'; thing: string; price: number }
+  /** Out of a crate of looks (`crates.ts`), or bought at a wardrobe for its price. `thing` is its own id. */
+  | { by: 'crate'; crate: string; thing: string; price: number }
   /** Bought out of the hatch of Frostspire Reach that opens only in a blizzard (`frost.ts`). Nothing gives it by itself. */
   | { by: 'whiteout' }
   /** All of these fish caught, which belong together: `name` as in "the fish of the marrow". */
@@ -1542,6 +1544,8 @@ export interface Content {
   stopclock: StopclockRules;
   weighhouse: WeighhouseRules;
   raftmarket: RaftmarketRules;
+  stalls: StallRules;
+  crates: readonly Crate[];
   shrine: ShrineRules;
   enchants: readonly Enchant[];
   altar: AltarRules;
@@ -1584,8 +1588,17 @@ export const LOOK_STYLE_PARTS = [
   'costume',
   'lamp',
   'over',
+  'trail',
+  'rodGlow',
+  'wake',
 ] as const;
 export type LookStylePart = (typeof LOOK_STYLE_PARTS)[number];
+/** Those that are no clothes and have no model: what `lookTrails.ts` holds. */
+export const LOOK_EFFECT_PARTS = [
+  'trail',
+  'rodGlow',
+  'wake',
+] as const satisfies readonly LookStylePart[];
 /** Parts of a look that are a colour, picked from a row of swatches. */
 export const LOOK_COLOUR_PARTS = [
   'skin',
@@ -1628,6 +1641,19 @@ export interface LookStyle {
   showsHair?: true;
   /** A hat that is a mask over the whole head: no face, hair, beard, glasses or earrings are seen. The name over it always is. */
   whole?: true;
+}
+
+/** A crate of looks, sold for coins. All of it is shown before anybody pays (`crates.ts`). */
+export interface Crate {
+  id: string;
+  name: string;
+  tells: string;
+  price: number;
+  /** The best of it is certain by this crate at the latest. */
+  sure: number;
+  best: string;
+  /** What may be in it, by the `thing` of its `earn`, and how likely each is among the others. */
+  holds: readonly { thing: string; weight: number }[];
 }
 
 /** A spot on an island where players do something, and how near they must stand. */

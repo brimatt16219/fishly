@@ -28,6 +28,7 @@ import { CHOIR } from './choir.ts';
 import { CHOIR_ROUND } from './choirRound.ts';
 import { BEDS } from './cinderbloom.ts';
 import { COMFORTS } from './comforts.ts';
+import { CRATES } from './crates.ts';
 import { CUPS } from './cups.ts';
 import { DAILY } from './daily.ts';
 import { DAWDLER } from './dawdler.ts';
@@ -159,6 +160,7 @@ import { SHOPS } from './shops.ts';
 import { SHRINE } from './shrine.ts';
 import { CRUST } from './slagwaterCut.ts';
 import { SOCIAL } from './social.ts';
+import { STALLS } from './stalls.ts';
 import { STOPCLOCK } from './stopclock.ts';
 import { STORM } from './storm.ts';
 import { SWALLOW } from './swallow.ts';
@@ -397,6 +399,8 @@ export const CONTENT: Content = {
   stopclock: STOPCLOCK,
   weighhouse: WEIGHHOUSE,
   raftmarket: RAFTMARKET,
+  stalls: STALLS,
+  crates: CRATES,
   shrine: SHRINE,
   enchants: ENCHANTS,
   altar: ALTAR,

@@ -2276,9 +2276,9 @@ Proposed (tasks 5.69.1 to 5.69.5): the prehistoric island at 600, 820. Every nam
 
 **The Honey Mine** is a door in the cliff behind the lake: a gallery, a pool of light that has nearly set, and the last wall. Six hidden places are about the island and in it.
 
-**Its rods** (section 7): **Stand Still** (850,000, level 130), whose bar stays where it is let go for 3 seconds, each press taking it the other way than the last; **Elder**, from the tale, which forgives the first slip of each fight: for two seconds nothing is lost; and **Amberline** (3,500,000, level 150, for half of the page and the deed _The Last Piece_), the twin of the Crown Prong: the same price and level, and nobody needs both. A quarter of what it hooks holds still for a moment, all of it comes heavier, and the island's own coat, Ambered, comes more often. The bait **Amber Fly** (38 coins) brings Ambered to 3 bites in a hundred.
+**Its rods** (section 7): **Stand Still** (850,000, level 130), whose bar stays where it is let go for 3 seconds, each press taking it the other way than the last; **Elder**, from the tale, which forgives the first slip of each fight: for two seconds nothing is lost; and **Amberline** (3,500,000, level 150, for half of the page and the deed _The Last Piece_), the twin of the Crown Prong: the same price and level, and nobody needs both. A quarter of what it hooks holds still for a moment, all of it comes heavier, and the island's own coat, Ambered, comes more often. The bait **Amber Fly** (38 coins) brings Ambered to 2 bites in a hundred.
 
-**What an hour is worth with them** (the stand-ins of `tools/balance/play.mjs`, nothing mastered): on Old Daylight Amberline brings 16,000 coins, the Crown Prong 11,130, the Slowfrost 10,290, Elder 6,180 and Stand Still 5,970. At Stormcrown the Crown Prong brings 33,720 and Amberline 10,600: each is best at home, and no older rod has lost anything. Half of what Amberline lands at home is Ambered, which sells for 3 times as much where the Crown Prong's Thunderlit sells for 8. Stand Still and Elder are rods for the hand and not for the purse.
+**What an hour is worth with them** (the stand-ins of `tools/balance/play.mjs`, nothing mastered): on Old Daylight Amberline brings 30,700 coins, the Crown Prong 11,130, the Slowfrost 10,290, Elder 6,180 and Stand Still 5,970. At Stormcrown the Crown Prong brings 33,720 and Amberline 10,600: each is best at home, and no older rod has lost anything. Half of what Amberline lands at home is Ambered, which sells for 7 times as much where the Crown Prong's Thunderlit sells for 8. Stand Still and Elder are rods for the hand and not for the purse.
 
 **By night** a road of gold lies on the sea towards the island, seen from up to 300 m off. A beast turns away from somebody who runs at it, and bows only once they stand still.
 
@@ -3025,6 +3025,14 @@ There is no race for a single catch. Fisch ends many hunts on one catch, so most
 
 **Stalls with prices in coins (decided 2026-12-23,** against the earlier word that coins cannot be traded). A fee of 10% leaves the game with every sale. The owner was offered three more protections and chose the fee alone: a level of 30 with an account of seven days, a range of prices for each thing, and fish and looks only. So a stall is open from the level of trading, 20, sells what may be traded now, and shows what a thing usually goes for. Sales are in the ledger, the watch for scripts looks at them, and `pnpm switch trading off` shuts them all, since people who sell coins for money will try them. If they do harm, the three are the first things to add.
 
+**Built (task 5.58; what the owner had not decided is proposed).** Two rafts more at the front of Raftmarket carry four stalls. Whoever is in the sea has theirs on show there first, and the rest take turns; the window lists everybody's.
+
+- **Proposed:** six things on a stall, prices from 10 to 10,000,000 coins, 30 sales and 30 purchases a day, and the usual price is what at least five buyers paid in the last 30 days, or else what the thing counts as in a trade. From three times that the buyer is asked again, with the number.
+- **Proposed:** a thing hangs for 30 days. After that only its owner sees it, and takes it back. That works from anywhere, and also with every stall shut.
+- **Proposed:** a new trader's limit on what they give away in a day counts trades and stalls together, so a silly price is no way round it. After those first days only the owner's page stands against gifts of coins by price: it lists sales at ten times or a tenth of the worth, and pairs who deal together again and again.
+- The seller is paid as soon as they are in any sea, and told what was sold, to whom, and what they got.
+- Blocked players do not see each other's stalls. Whoever deletes their account takes their things along; coins not yet collected go with them.
+
 ### Accounts, chat and safety
 
 **Decided:** sign in first; 13 and over only; typed chat for every player.
@@ -3209,6 +3217,9 @@ Claude advised against the boosts, and says here why they are to be watched: the
 - Each item shows its real price. No premium currency, no random paid boxes, no paid seasonal pass.
 - A rotating selection keeps the shop fresh.
 - The shop opens at launch, not before. The cosmetics system is built earlier so the shop is only a storefront.
+- **Built (task 5.41):** the wardrobe holds every look, those that are no clothes too: what one leaves behind when walking, a glow about the rod and the water behind the boat. All can be tried on before they are bought. A glow or a wake chosen takes the place of the rod's or the boat's own.
+- **Crates of looks (built, task 5.109; values proposed).** The Quayside crate costs 2,500 coins and the Deep-water crate 20,000, with eight looks each and none that helps. Each look's chance stands under it, for this player and now. **What one has is out of the crate, so there are no doubles** and no second currency for them; the rest become likelier. The best is certain by the fifth. Every look in a crate can also be bought by itself for coins, for more. Never for money. Measured with `pnpm economy`: the best takes 4.8 crates on average, 0.5 hours of play at levels 15 to 35 for the first crate and 4.1 for the second; a whole crate 0.9 and 6.9 hours; one by one the looks cost 58,000 and 460,000 coins against 20,000 and 160,000.
+- **Crates by country (proposed, the most careful answer):** the public server sells none in Belgium and the Netherlands, nor where the country is not known. Which countries belong on the list is a question for the lawyer. The looks themselves can be bought there one by one.
 - Cosmetics earned in play stay more prestigious than bought ones: golden mastery items and boss trophies cannot be bought.
 
 ## 13. Look and feel
@@ -3393,6 +3404,7 @@ Few remain. None blocks the visual demo.
    - whether an open report about somebody may go with them, or has to be kept for a while, as when a child was approached;
    - whether the file may leave out reports about the player and what the watch found, and how they ask for those;
    - whether the id of a deleted player in old backups, for seven days, is in order, and what Resend keeps of the emails it sent.
+   - in which countries crates of looks for coins must stay shut, although coins are never sold (now Belgium and the Netherlands), and whether players of 13 to 17 may open them.
 2. **The name.** Whether "Fishly" is free to use as a game name and web address has not been checked.
 3. **Switching servers.** For now a sea is changed only by joining a friend, free and at most once in 10 seconds. Whether players may also pick a server freely is open.
 4. **Music direction.** Which style the licensed packs and commissioned tracks should follow.

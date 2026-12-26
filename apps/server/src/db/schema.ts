@@ -1033,6 +1033,95 @@ export const trades = pgTable(
   ],
 );
 
+/**
+ * What stands on players' own stalls. Such a thing is in nobody's bag: its row here is
+ * all there is of it, and goes as it is sold or taken back (`stalls.ts`).
+ */
+export const stallGoods = pgTable(
+  'stall_goods',
+  {
+    /** Made up by the room before it asks: sent twice, a thing is still put up once. */
+    id: uuid('id').primaryKey(),
+    sellerId: uuid('seller_id')
+      .notNull()
+      .references(() => players.id, { onDelete: 'cascade' }),
+    /** 'fish', 'bobber', 'bait' or 'part', and which. */
+    kind: text('kind').notNull(),
+    contentId: text('content_id').notNull(),
+    count: integer('count').notNull(),
+    /** For all of it, and what it counted as that day. */
+    price: bigint('price', { mode: 'number' }).notNull(),
+    worth: bigint('worth', { mode: 'number' }).notNull(),
+    /** For a fish: the id it keeps, what its row in `items` said, and whose it was. */
+    itemId: uuid('item_id').unique(),
+    fish: jsonb('fish'),
+    caughtBy: uuid('caught_by').references(() => players.id, { onDelete: 'set null' }),
+    tradedAt: when('traded_at'),
+    landedAt: when('landed_at'),
+    createdAt: created(),
+  },
+  (table) => [
+    index('stall_goods_seller').on(table.sellerId),
+    index('stall_goods_caught_by').on(table.caughtBy).where(sql`${table.caughtBy} is not null`),
+    index('stall_goods_newest').on(table.createdAt),
+    check('stall_goods_price', sql`${table.price} > 0 and ${table.count} > 0`),
+    check(
+      'stall_goods_fish',
+      sql`(${table.kind} = 'fish') = (${table.itemId} is not null and ${table.fish} is not null)`,
+    ),
+  ],
+);
+
+/**
+ * Everything that was sold off a stall, with the id it had there. As with trades it
+ * outlives the two players, so none of these are tied to a row. `paid_at` is empty until
+ * the seller's own room has given them the coins.
+ */
+export const stallSales = pgTable(
+  'stall_sales',
+  {
+    id: uuid('id').primaryKey(),
+    sellerId: uuid('seller_id').notNull(),
+    buyerId: uuid('buyer_id').notNull(),
+    kind: text('kind').notNull(),
+    contentId: text('content_id').notNull(),
+    count: integer('count').notNull(),
+    itemId: uuid('item_id'),
+    fish: jsonb('fish'),
+    price: bigint('price', { mode: 'number' }).notNull(),
+    /** What of it nobody got. */
+    fee: bigint('fee', { mode: 'number' }).notNull(),
+    worth: bigint('worth', { mode: 'number' }).notNull(),
+    soldAt: when('sold_at').notNull().defaultNow(),
+    paidAt: when('paid_at'),
+  },
+  (table) => [
+    index('stall_sales_seller').on(table.sellerId, table.soldAt),
+    index('stall_sales_buyer').on(table.buyerId, table.soldAt),
+    index('stall_sales_when').on(table.soldAt),
+    index('stall_sales_due').on(table.sellerId).where(sql`${table.paidAt} is null`),
+    index('stall_sales_item').on(table.itemId).where(sql`${table.itemId} is not null`),
+    check('stall_sales_two_players', sql`${table.sellerId} <> ${table.buyerId}`),
+    check('stall_sales_fee', sql`${table.fee} >= 0 and ${table.fee} <= ${table.price}`),
+  ],
+);
+
+/** How many crates of looks a player has opened, of each kind: by a certain one the best of it is sure. */
+export const crates = pgTable(
+  'crates',
+  {
+    playerId: uuid('player_id')
+      .notNull()
+      .references(() => players.id, { onDelete: 'cascade' }),
+    crateId: text('crate_id').notNull(),
+    opened: integer('opened').notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.playerId, table.crateId] }),
+    check('crates_opened', sql`${table.opened} > 0`),
+  ],
+);
+
 /** Guilds. The row of one that ended stays, for the months it stands in. */
 export const guilds = pgTable(
   'guilds',
