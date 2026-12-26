@@ -209,6 +209,7 @@ MODULES = (
     "place_half_pint_lower_inside",
     "late_rods",
     "firsts",
+    "finds",
     "furniture",
     "joke_boats",
     "pod",

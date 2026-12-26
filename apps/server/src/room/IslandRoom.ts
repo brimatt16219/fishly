@@ -277,6 +277,7 @@ import { Daily } from './Daily.ts';
 import { DANGLES_TICK_MS, Dangles } from './Dangles.ts';
 import { Daylight } from './Daylight.ts';
 import { Deep } from './Deep.ts';
+import { Digs } from './Digs.ts';
 import { Dreams } from './Dreams.ts';
 import { Drinks } from './Drinks.ts';
 import { Dullstone } from './Dullstone.ts';
@@ -312,6 +313,7 @@ import { Late } from './Late.ts';
 import { Ledges } from './Ledges.ts';
 import { Lights } from './Lights.ts';
 import { LongCold } from './LongCold.ts';
+import { LostButton } from './LostButton.ts';
 import { Moths } from './Moths.ts';
 import { markWater } from './marks.ts';
 import { acceptDeckMove, acceptMove, type Placed, readMove, SPAWN } from './movement.ts';
@@ -824,6 +826,11 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private readonly dullstone = new Dullstone(this.around, {
     now: seconds,
     clock: () => Date.now() + this.dateShift,
+  });
+  private readonly lostButton = new LostButton(this.around, { now: seconds, roll: Math.random });
+  private readonly digs = new Digs(this.around, {
+    clock: () => Date.now() + this.dateShift,
+    addDecor: (seat, id) => seat.hall.addDecor(id),
   });
   private readonly cloakroom = new Cloakroom(this.around, {
     now: seconds,
@@ -1344,6 +1351,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.clearDocks();
       this.comforts.tick();
       this.dullstone.tick();
+      this.lostButton.tick();
+      this.digs.tick();
       this.festivals.tick();
       this.daily.tick();
       this.drinks.tick();
@@ -2091,6 +2100,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.weighhouse.arrived(seat, saved?.quests);
     this.comforts.arrived(seat, saved?.quests);
     this.dullstone.arrived(seat, saved?.quests);
+    this.lostButton.arrived(seat, saved?.quests);
+    this.digs.arrived(seat, saved?.quests);
     this.cloakroom.arrived(seat, saved?.quests);
     this.festivals.arrived(seat, saved?.quests);
     this.daily.arrived(seat, saved?.quests);
@@ -2686,6 +2697,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.weighhouse.greet(seat);
     this.comforts.greet(seat);
     this.dullstone.greet(seat);
+    this.lostButton.greet(seat);
+    this.digs.greet(seat);
     this.cloakroom.greet(seat);
     this.festivals.greet(seat);
     this.daily.greet(seat);
@@ -2768,6 +2781,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.weighhouse.left(seat);
       this.comforts.left(seat);
       this.dullstone.left(seat);
+      this.lostButton.left(seat);
+      this.digs.left(seat);
       this.cloakroom.left(seat);
       this.festivals.left(seat);
       this.daily.left(seat);
@@ -3440,7 +3455,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   /**
    * What makes fish bite sooner at a spot: a shoal at sea, and in the Fen the
    * drifting light, and the bell while it rings, and the beam of the Snuffed
-   * Light, and the sigh of the giant of Emberjaw, and in some waters nothing at all. They never add up: the shortest wait counts.
+   * Light, and the sigh of the giant of Emberjaw, and a button of his anywhere, and in some waters nothing at all. They never add up: the shortest wait counts.
    */
   private soonerAt(
     x: number,
@@ -3460,6 +3475,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const lantern = this.reach.wait(area, now);
     const lamps = this.caves.wait(habitat);
     const jar = this.jar.wait(area, habitat);
+    const button = this.lostButton.wait();
     const sung = this.choir.wait(x, z);
     const answered = this.deep.wait(habitat, x, z, this.state.hour);
     const waits = [
@@ -3478,6 +3494,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       ...(quiet === undefined ? [] : [quiet]),
       ...(lamps === undefined ? [] : [lamps]),
       ...(jar === undefined ? [] : [jar]),
+      ...(button === undefined ? [] : [button]),
     ];
     return { ...(waits.length > 0 && { wait: Math.min(...waits) }), shoal, light };
   }
@@ -3860,6 +3877,14 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     }
     if (request.type === 'ring') {
       this.cloakroom.ring(seat);
+      return;
+    }
+    if (request.type === 'button') {
+      this.lostButton.pickUp(seat);
+      return;
+    }
+    if (request.type === 'dig' || request.type === 'lay') {
+      this.digs[request.type](seat);
       return;
     }
     if (request.type === 'chip') {
@@ -7279,6 +7304,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       hearth,
       geode,
       seams,
+      button,
+      bones,
       cloaks,
       daily,
       oldFriends,
@@ -7390,6 +7417,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     }
     if (typeof geode === 'string') this.dullstone.force(geode);
     if (seams === true && seat) this.dullstone.refill(seat);
+    if (typeof button === 'string') this.lostButton.force(button);
+    if (typeof bones === 'number' && seat) this.digs.force(seat, bones);
     if (typeof cloaks === 'number' && seat) this.cloakroom.force(seat, cloaks);
     if (seat) this.daily.force(seat, { daily: daily === true, oldFriends: oldFriends === true });
     if (typeof basin === 'number' && basin >= 0 && basin <= 600 && seat) {

@@ -6,6 +6,7 @@ import { DAYLIGHT_QUESTS } from './daylightTale.ts';
 import { DEEDS } from './deeds.ts';
 import { EXAMS } from './exams.ts';
 import { FAR_TOWN_ERRANDS } from './farTownErrands.ts';
+import { FIRST_BOTTLE } from './firstBottle.ts';
 import { FROST_PASSAGES, FROST_PUZZLES, FROST_QUESTS, FROST_REQUESTS } from './frostQuests.ts';
 import { GODSDEEP_ERRANDS } from './godsdeepErrands.ts';
 import { GODSDEEP_QUESTS } from './godsdeepTale.ts';
@@ -796,6 +797,7 @@ export const QUESTS: readonly Quest[] = [
     ],
   },
   ...FEN_TALE,
+  FIRST_BOTTLE,
   // ------------------------------------------------------ over every island
   {
     // The long riddle. It begins and ends where small lights go round by night,

@@ -94,6 +94,7 @@ describe('the workbench on the page', () => {
       'mistmere-fen',
       'far-isles',
       'frostspire-reach',
+      'old-daylight',
       'stormcrown-isles',
       'sunken-choir',
       'godsdeep',

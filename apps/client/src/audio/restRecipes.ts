@@ -1,6 +1,6 @@
 import type { EffectOptions, HissShape, Kit, ToneShape } from './recipes';
 
-/** The sounds of Upper Crust, the Lowering and the Rest of Winter. */
+/** The sounds of Upper Crust, the Lowering and the Rest of Winter, and of things found on land. */
 export const REST_EFFECTS = [
   'crustCreak',
   'dough',
@@ -16,6 +16,9 @@ export const REST_EFFECTS = [
   'crystalHum',
   'crystalRing',
   'chip',
+  'spade',
+  'boneUp',
+  'buttonUp',
 ] as const;
 export type RestEffect = (typeof REST_EFFECTS)[number];
 
@@ -189,6 +192,40 @@ export function restRecipes(tone: Tone, hiss: Hiss): Record<RestEffect, Recipe> 
         tone(kit, out, when + 0.46 + i * 0.09, { from, peak: 0.07, decay: 0.5 });
       }
       return tone(kit, out, when + 0.62, { from: 2637, peak: 0.05, decay: 0.7 });
+    },
+    // A spade into dust, twice. The nearer to a bone, the more it rings.
+    spade: (kit, out, when, { note = 0 }) => {
+      for (const after of [0, 0.24]) {
+        hiss(kit, out, when + after, {
+          filter: 'lowpass',
+          from: 1700,
+          to: 600,
+          peak: 0.26,
+          attack: 0.02,
+          decay: 0.13,
+        });
+      }
+      return tone(kit, out, when + 0.3, {
+        from: [170, 520, 1320][note] ?? 170,
+        peak: 0.05 + note * 0.03,
+        decay: 0.1 + note * 0.18,
+      });
+    },
+    // Dry knocks that climb: something hollow comes up.
+    boneUp: (kit, out, when) => {
+      let end = when;
+      for (const [i, from] of [392, 523, 659, 988].entries()) {
+        end = tone(kit, out, when + i * 0.11, { from, to: from * 0.96, peak: 0.16, decay: 0.12 });
+      }
+      return end;
+    },
+    // As wide as a table, and it spins once on its rim before it is lifted.
+    buttonUp: (kit, out, when) => {
+      snaps(kit, out, when, 900, 0.22, [0, 0.16, 0.28, 0.37, 0.43]);
+      for (const [i, from] of [392, 494, 587].entries()) {
+        tone(kit, out, when + 0.5 + i * 0.12, { from, peak: 0.09, decay: 0.7 });
+      }
+      return tone(kit, out, when + 0.86, { from: 784, peak: 0.09, decay: 1.1 });
     },
   };
 }

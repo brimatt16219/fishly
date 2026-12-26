@@ -77,6 +77,8 @@ export const KILN: KilnRules = {
         'weather-scale',
         'bell-shard',
         'rod-splinter',
+        'old-tooth',
+        'old-knuckle',
       ],
       bubble: { y: -0.02, z: 0.24 },
     },
@@ -89,7 +91,7 @@ export const KILN: KilnRules = {
     {
       id: 'fish',
       name: 'Fish',
-      parts: ['long-sinew', 'sea-oak', 'bone-splinter', 'bent-hook'],
+      parts: ['long-sinew', 'sea-oak', 'bone-splinter', 'bent-hook', 'old-rib'],
       bubble: { y: 0.05, z: 0.2 },
     },
   ],

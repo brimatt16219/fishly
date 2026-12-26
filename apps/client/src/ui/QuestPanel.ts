@@ -1,4 +1,5 @@
 import {
+  CRAB_HIDDEN,
   type Earn,
   FISH,
   HIDDEN_PLACES,
@@ -56,6 +57,8 @@ const TABS = [
 ] as const satisfies readonly TabLook<Tab>[];
 
 /** What to do or what is wanted: the line that stands out from the ones after it. */
+/** The crabs in hats have a list of their own under the hidden places. */
+const isCrab = (place: string): boolean => CRAB_HIDDEN.some(({ id }) => id === place);
 const lead = (words: string): Detail => ({ words, as: 'todo' });
 
 export interface QuestPanelOptions {
@@ -448,7 +451,7 @@ export class QuestPanel extends ListPanel {
     const { log, landed, progress, title: worn, wear } = this.options;
     const islands = SEA.places.filter(({ id }) => landed().includes(id));
     const rows = islands.flatMap(({ id, name }): (Row | HTMLElement)[] => {
-      const here = HIDDEN_PLACES.filter(({ island }) => island === id);
+      const here = HIDDEN_PLACES.filter((place) => place.island === id && !isCrab(place.id));
       if (here.length === 0) return [];
       const found = here.filter((place) => log.places.includes(place.id));
       return [
@@ -465,6 +468,22 @@ export class QuestPanel extends ListPanel {
       ];
     });
     if (rows.length === 0) return [this.text('None on the islands you have landed on.')];
+    // One in each large town: which of them one still lacks is seen at a glance.
+    const nodded = CRAB_HIDDEN.filter(({ id }) => log.places.includes(id));
+    rows.push(
+      this.group(`Crabs in hats: ${nodded.length} of ${CRAB_HIDDEN.length} nodded to`),
+      ...CRAB_HIDDEN.map(({ id, island, name, hint }): Row => {
+        const isFound = log.places.includes(id);
+        const town = SEA.places.find((place) => place.id === island)?.name ?? '';
+        const details = landed().includes(island) ? [hint] : ['Not landed there yet'];
+        return {
+          key: id,
+          name: isFound ? name : `Not found: ${town}`,
+          details: isFound ? [town] : details,
+          locked: !isFound,
+        };
+      }),
+    );
     // Of those for a level only the next is told of: there are many, and they come by themselves.
     const next = TITLES.find(
       ({ earn }) => earn.by === 'level' && earn.level > this.options.level(),

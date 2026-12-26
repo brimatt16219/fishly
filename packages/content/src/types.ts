@@ -720,6 +720,8 @@ export type Earn =
   | { by: 'stars'; pieces: number }
   /** So many of one's own old whispers met again in the Cloakroom (`cloakroom.ts`). */
   | { by: 'whispers'; count: number }
+  /** The old beast on the slab of Old Daylight laid out whole (`bones.ts`). */
+  | { by: 'laid' }
   /** A fish landed beside one cup on so many of the waters of its way (`cups.ts`). */
   | { by: 'cup'; waters: number }
   /** People of the past seen home in Mistmere Fen, to so many different houses (`homes.ts`). */
@@ -2401,7 +2403,7 @@ export interface QuestSpot {
  * - answer: as the step ends, the old houses in the water of Mistmere Fen say
  *   good night one after another.
  */
-export const QUEST_SIGHTS = ['lights', 'flare', 'answer'] as const;
+export const QUEST_SIGHTS = ['lights', 'flare', 'answer', 'bottle'] as const;
 export interface QuestSight {
   kind: (typeof QUEST_SIGHTS)[number];
   /** Its middle, which is up in the air. */

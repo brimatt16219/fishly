@@ -156,6 +156,7 @@ import { SWELTER_SECRETS } from './secret/swelter.ts';
 import { SWELTER_BASIN_SECRETS } from './secret/swelterBasin.ts';
 import { SWELTER_CAVE_SECRETS } from './secret/swelterCave.ts';
 import { SWELTER_HUFF_SECRETS } from './secret/swelterHuff.ts';
+import { TIDY_FLAT_SECRETS } from './secret/tidyFlat.ts';
 import { TOADSTOOLS_SECRETS } from './secret/toadstools.ts';
 import { UNDERSOLD_SECRETS } from './secret/undersold.ts';
 import { UNLANDED_SECRETS } from './secret/unlanded.ts';
@@ -202,6 +203,7 @@ export type {
 } from './bossTypes.ts';
 export type { HuntSecret } from './huntTypes.ts';
 export type { Haunt, Kinds, PasserOdds } from './passerTypes.ts';
+export { BONE_SEED } from './secret/bones.ts';
 export { MOTH_ODDS } from './secret/moths.ts';
 export { GRAFTED } from './secret/orchard.ts';
 export { WAKE_WAIT } from './secret/pod.ts';
@@ -276,6 +278,7 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...RESTS_SECRETS,
   ...DULLSTONE_SECRETS,
   ...CLOAKROOM_SECRETS,
+  ...TIDY_FLAT_SECRETS,
   ...LATE_SECRETS,
   ...PAINTBOX_SECRETS,
   ...QUARTERHOLM_SECRETS,

@@ -203,7 +203,7 @@ describe('the errands of the Caldera', () => {
   }, () => {
     // What lies in the Bellows is far off the map, and tested with it.
     const hidden = HIDDEN_PLACES.filter(({ island, z }) => island === AREA && z < 0);
-    expect(hidden).toHaveLength(5);
+    expect(hidden).toHaveLength(6);
     expect(hidden.map(({ id }) => id)).toContain('the-bellows');
     for (const { id, x, z, reach } of hidden) expect(comes(x, z, reach), id).toBe(true);
     const ways = hidden.flatMap(({ leads }) => leads ?? []);

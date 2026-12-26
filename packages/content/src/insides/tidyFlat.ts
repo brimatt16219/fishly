@@ -18,6 +18,7 @@ const FLOOR = shape.floor;
 
 /** What stands in it that others speak of, round the middle of the room. */
 export const HAT_STAND = { x: -3.9, z: 1.7 } as const;
+/** The stand by the wall. Its tray is let into the floor, and is a good deal deeper than a tray. */
 const DESK = { x: 3.7, z: -1.9 } as const;
 const CLOCKS = { x: -0.7, z: -2.9 } as const;
 
@@ -47,9 +48,19 @@ export const FLAT_INSIDE: Inside = {
         underfoot: 'grass',
         motes: [{ colors: [0xffffff, 0xd4d0e4, 0xa8a4b8], rise: -0.04, every: 2, shape: 'dot' }],
       },
+      // What drips off four umbrellas in eleven years. Something lives in it, and he has not noticed.
+      pools: [
+        {
+          area: 'near-isles',
+          habitat: 'drip-tray',
+          pool: 'tray',
+          glow: { rim: 0xa8a4b8, deep: 0x34304c, light: 0xd4d0e4 },
+          shines: [],
+        },
+      ],
       things: [
         ['flat-hat-stand', HAT_STAND.x, FLOOR, HAT_STAND.z, 0],
-        ['flat-umbrellas', -4.6, FLOOR, 0.2, 90],
+        ['flat-umbrellas', -4.86, FLOOR, 0.2, 90],
         ['flat-clocks', CLOCKS.x, FLOOR, CLOCKS.z, 0],
         ['flat-bed', -3.7, FLOOR, -1.9, 0],
         ['flat-desk', DESK.x, FLOOR, DESK.z, -90],

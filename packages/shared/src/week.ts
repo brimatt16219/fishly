@@ -305,8 +305,7 @@ export function scarcest(
   held: ReadonlyMap<string, number>,
 ): string | undefined {
   const plain = parts.filter(
-    ({ id, from }) =>
-      held.has(id) && from.by !== 'boss' && from.by !== 'seam' && from.every <= rare,
+    ({ id, from }) => held.has(id) && 'every' in from && from.every <= rare,
   );
   return plain.sort((a, b) => (held.get(a.id) ?? 0) - (held.get(b.id) ?? 0))[0]?.id;
 }

@@ -796,7 +796,10 @@ export class QuestLog {
   lights(now: { time: TimeOfDay; weather: Weather }): QuestSight[] {
     const waiting = this.heard
       ? this.options.quests.flatMap((quest) =>
-          quest.starts && holdsNow(quest.starts, now) && mayTake(quest, this.standing())
+          // A bottle lies where it lies: the page has it there itself.
+          quest.starts?.sight.kind === 'lights' &&
+          holdsNow(quest.starts, now) &&
+          mayTake(quest, this.standing())
             ? quest.starts.sight
             : [],
         )

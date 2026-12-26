@@ -352,6 +352,15 @@ export const BOBBERS: readonly Bobber[] = [
     earn: { by: 'quest', quest: 'nothing-to-remark' },
   },
   {
+    id: 'old-chewer',
+    name: 'Old Chewer',
+    description: 'Four teeth on a knuckle. It chews on the water, and has all day.',
+    soldIn: null,
+    price: 0,
+    earn: { by: 'made' },
+    effect: { kind: 'bubbles', colors: [0xfff6d8, 0xe8dcc0, 0x8a7a5c], rate: 0.7, burst: 8 },
+  },
+  {
     id: 'cut-stone',
     name: 'Cut Stone',
     description: 'Three gems in a ring of twine. The fish see themselves in it, and like it.',

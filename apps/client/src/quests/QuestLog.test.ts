@@ -161,7 +161,8 @@ describe('what the room has said of quests', () => {
     tell([]);
     const offered = () => log.offers().map(({ id }) => id);
     expect(offered()).toEqual(
-      QUESTS.filter(({ needs, exams }) => !needs && !exams).map(({ id }) => id),
+      // The letter in the first bottle is nobody's to offer: it begins where it lies.
+      QUESTS.filter(({ needs, exams, starts }) => !needs && !exams && !starts).map(({ id }) => id),
     );
     player.level = questOf('the-old-watchers').needs?.level ?? 0;
     expect(offered()).toContain('the-old-watchers');

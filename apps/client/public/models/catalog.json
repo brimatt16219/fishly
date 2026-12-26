@@ -166,6 +166,8 @@
   "half-pint": "half-pint.glb",
   "inside-half-pint": "inside-half-pint.glb",
   "inside-half-pint-lower": "inside-half-pint-lower.glb",
+  "finds": "finds.glb",
+  "bones": "bones.glb",
   "islet-pod": "islet-pod.glb"
  },
  "models": [
@@ -61660,10 +61662,10 @@
    "variants": [
     {
      "node": "inside-tidy-flat__0",
-     "triangles": 252,
+     "triangles": 356,
      "min": [
       -5.56,
-      0.37,
+      0.0,
       -3.76
      ],
      "max": [
@@ -151375,6 +151377,846 @@
       -0.345,
       0.12,
       1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "roof-crab",
+   "group": "finds",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "roof-crab__0",
+     "triangles": 316,
+     "min": [
+      -0.63,
+      0.067,
+      -0.33
+     ],
+     "max": [
+      0.63,
+      0.6,
+      0.66
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "roof-crab__1",
+     "triangles": 304,
+     "min": [
+      -0.63,
+      0.067,
+      -0.33
+     ],
+     "max": [
+      0.624,
+      0.86,
+      0.66
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "crab-hat",
+   "group": "finds",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "crab-hat__0",
+     "triangles": 88,
+     "min": [
+      -0.42,
+      0.0,
+      -0.414
+     ],
+     "max": [
+      0.395,
+      0.24,
+      0.414
+     ],
+     "lights": [],
+     "feet": [
+      -0.42,
+      -0.414,
+      0.395,
+      0.414
+     ]
+    },
+    {
+     "node": "crab-hat__1",
+     "triangles": 126,
+     "min": [
+      -0.3,
+      0.0,
+      -0.295
+     ],
+     "max": [
+      0.38,
+      0.33,
+      0.295
+     ],
+     "lights": [],
+     "feet": [
+      -0.3,
+      -0.295,
+      0.38,
+      0.295
+     ]
+    },
+    {
+     "node": "crab-hat__2",
+     "triangles": 80,
+     "min": [
+      -0.46,
+      0.0,
+      -0.453
+     ],
+     "max": [
+      0.432,
+      0.32,
+      0.453
+     ],
+     "lights": [],
+     "feet": [
+      -0.46,
+      -0.453,
+      0.432,
+      0.453
+     ]
+    },
+    {
+     "node": "crab-hat__3",
+     "triangles": 114,
+     "min": [
+      -0.26,
+      0.0,
+      -0.256
+     ],
+     "max": [
+      0.244,
+      0.42,
+      0.256
+     ],
+     "lights": [],
+     "feet": [
+      -0.26,
+      -0.256,
+      0.244,
+      0.256
+     ]
+    },
+    {
+     "node": "crab-hat__4",
+     "triangles": 120,
+     "min": [
+      -0.268,
+      0.0,
+      -0.268
+     ],
+     "max": [
+      0.268,
+      0.58,
+      0.268
+     ],
+     "lights": [],
+     "feet": [
+      -0.268,
+      -0.268,
+      0.268,
+      0.268
+     ]
+    },
+    {
+     "node": "crab-hat__5",
+     "triangles": 44,
+     "min": [
+      -0.3,
+      0.0,
+      -0.1
+     ],
+     "max": [
+      0.3,
+      0.42,
+      0.1
+     ],
+     "lights": [],
+     "feet": [
+      -0.3,
+      -0.1,
+      0.3,
+      0.1
+     ]
+    },
+    {
+     "node": "crab-hat__6",
+     "triangles": 88,
+     "min": [
+      -0.56,
+      0.0,
+      -0.56
+     ],
+     "max": [
+      0.56,
+      0.76,
+      0.56
+     ],
+     "lights": [],
+     "feet": [
+      -0.56,
+      -0.56,
+      0.56,
+      0.56
+     ]
+    },
+    {
+     "node": "crab-hat__7",
+     "triangles": 100,
+     "min": [
+      -0.37,
+      -0.026,
+      -0.518
+     ],
+     "max": [
+      0.37,
+      0.34,
+      0.37
+     ],
+     "lights": [],
+     "feet": [
+      -0.37,
+      -0.518,
+      0.37,
+      0.37
+     ]
+    },
+    {
+     "node": "crab-hat__8",
+     "triangles": 132,
+     "min": [
+      -0.33,
+      0.0,
+      -0.325
+     ],
+     "max": [
+      0.31,
+      0.48,
+      0.325
+     ],
+     "lights": [],
+     "feet": [
+      -0.33,
+      -0.325,
+      0.31,
+      0.325
+     ]
+    },
+    {
+     "node": "crab-hat__9",
+     "triangles": 156,
+     "min": [
+      -0.32,
+      0.0,
+      -0.315
+     ],
+     "max": [
+      0.301,
+      0.48,
+      0.32
+     ],
+     "lights": [],
+     "feet": [
+      -0.32,
+      -0.315,
+      0.301,
+      0.32
+     ]
+    },
+    {
+     "node": "crab-hat__10",
+     "triangles": 158,
+     "min": [
+      -0.304,
+      -0.04,
+      -0.305
+     ],
+     "max": [
+      0.304,
+      0.42,
+      0.295
+     ],
+     "lights": [],
+     "feet": [
+      -0.304,
+      -0.305,
+      0.304,
+      0.295
+     ]
+    },
+    {
+     "node": "crab-hat__11",
+     "triangles": 96,
+     "min": [
+      -0.38,
+      0.0,
+      -0.374
+     ],
+     "max": [
+      0.357,
+      0.47,
+      0.374
+     ],
+     "lights": [],
+     "feet": [
+      -0.38,
+      -0.374,
+      0.357,
+      0.374
+     ]
+    }
+   ]
+  },
+  {
+   "name": "decor-crab-in-a-hat",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "decor-crab-in-a-hat__0",
+     "triangles": 336,
+     "min": [
+      -0.69,
+      0.0,
+      -0.45
+     ],
+     "max": [
+      0.884,
+      1.469,
+      0.45
+     ],
+     "lights": [],
+     "feet": [
+      -0.69,
+      -0.45,
+      0.884,
+      0.45
+     ]
+    }
+   ]
+  },
+  {
+   "name": "sand-bottle",
+   "group": "finds",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "sand-bottle__0",
+     "triangles": 182,
+     "min": [
+      -0.52,
+      -0.115,
+      -0.512
+     ],
+     "max": [
+      0.489,
+      0.554,
+      0.512
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "buried-cup",
+   "group": "quests",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "buried-cup__0",
+     "triangles": 144,
+     "min": [
+      -0.55,
+      -0.048,
+      -0.542
+     ],
+     "max": [
+      0.517,
+      0.377,
+      0.542
+     ],
+     "lights": [],
+     "feet": [
+      -0.4,
+      -0.4,
+      0.4,
+      0.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lost-button",
+   "group": "finds",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "lost-button__0",
+     "triangles": 264,
+     "min": [
+      -0.599,
+      -0.002,
+      -0.523
+     ],
+     "max": [
+      0.599,
+      0.743,
+      0.913
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bone-pit",
+   "group": "islet-old-daylight",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bone-pit__0",
+     "triangles": 468,
+     "min": [
+      -3.834,
+      -0.105,
+      -3.27
+     ],
+     "max": [
+      3.143,
+      1.158,
+      2.991
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bone-hole",
+   "group": "bones",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bone-hole__0",
+     "triangles": 120,
+     "min": [
+      -0.56,
+      0.0,
+      -0.453
+     ],
+     "max": [
+      0.432,
+      0.15,
+      0.453
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "bone-hole__1",
+     "triangles": 144,
+     "min": [
+      -0.56,
+      0.0,
+      -0.453
+     ],
+     "max": [
+      0.432,
+      0.17,
+      0.453
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "bone-hole__2",
+     "triangles": 156,
+     "min": [
+      -0.56,
+      0.0,
+      -0.453
+     ],
+     "max": [
+      0.432,
+      0.17,
+      0.453
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "bone-hole__3",
+     "triangles": 132,
+     "min": [
+      -0.68,
+      0.0,
+      -0.571
+     ],
+     "max": [
+      0.545,
+      0.15,
+      0.571
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bone-slab",
+   "group": "islet-old-daylight",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bone-slab__0",
+     "triangles": 108,
+     "min": [
+      -1.45,
+      0.0,
+      -0.75
+     ],
+     "max": [
+      1.45,
+      0.55,
+      0.75
+     ],
+     "lights": [],
+     "feet": [
+      -1.45,
+      -0.75,
+      1.45,
+      0.75
+     ]
+    }
+   ]
+  },
+  {
+   "name": "old-beast",
+   "group": "bones",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "old-beast__0",
+     "triangles": 348,
+     "min": [
+      -0.5,
+      0.06,
+      -0.345
+     ],
+     "max": [
+      0.5,
+      0.62,
+      0.345
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "old-beast__1",
+     "triangles": 180,
+     "min": [
+      -0.616,
+      -0.026,
+      -0.53
+     ],
+     "max": [
+      -0.06,
+      0.5,
+      0.53
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "old-beast__2",
+     "triangles": 180,
+     "min": [
+      0.284,
+      -0.026,
+      -0.53
+     ],
+     "max": [
+      0.84,
+      0.5,
+      0.53
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "old-beast__3",
+     "triangles": 72,
+     "min": [
+      -1.28,
+      0.085,
+      -0.065
+     ],
+     "max": [
+      -0.53,
+      0.49,
+      0.065
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "old-beast__4",
+     "triangles": 60,
+     "min": [
+      0.495,
+      0.44,
+      -0.065
+     ],
+     "max": [
+      0.905,
+      0.99,
+      0.065
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "old-beast__5",
+     "triangles": 120,
+     "min": [
+      0.77,
+      0.89,
+      -0.161
+     ],
+     "max": [
+      1.29,
+      1.2,
+      0.161
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "decor-doorstep",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "decor-doorstep__0",
+     "triangles": 408,
+     "min": [
+      -0.85,
+      0.0,
+      -0.45
+     ],
+     "max": [
+      0.96,
+      0.67,
+      0.45
+     ],
+     "lights": [],
+     "feet": [
+      -0.85,
+      -0.45,
+      0.96,
+      0.45
+     ]
+    }
+   ]
+  },
+  {
+   "name": "decor-rib-arch",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "decor-rib-arch__0",
+     "triangles": 264,
+     "min": [
+      -0.75,
+      0.0,
+      -0.5
+     ],
+     "max": [
+      0.75,
+      1.36,
+      0.5
+     ],
+     "lights": [],
+     "feet": [
+      -0.75,
+      -0.5,
+      0.75,
+      0.5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "decor-knuckle-stack",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "decor-knuckle-stack__0",
+     "triangles": 322,
+     "min": [
+      -0.52,
+      0.0,
+      -0.512
+     ],
+     "max": [
+      0.489,
+      1.46,
+      0.512
+     ],
+     "lights": [],
+     "feet": [
+      -0.52,
+      -0.512,
+      0.489,
+      0.512
+     ]
+    }
+   ]
+  },
+  {
+   "name": "decor-tooth-lamp",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "decor-tooth-lamp__0",
+     "triangles": 184,
+     "min": [
+      -0.5,
+      0.0,
+      -0.492
+     ],
+     "max": [
+      0.47,
+      1.13,
+      0.492
+     ],
+     "lights": [],
+     "feet": [
+      -0.5,
+      -0.492,
+      0.47,
+      0.492
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bobber-old-chewer",
+   "group": "bobbers",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "bobber-old-chewer__0",
+     "triangles": 120,
+     "min": [
+      -0.17,
+      -0.12,
+      -0.17
+     ],
+     "max": [
+      0.17,
+      0.24,
+      0.17
+     ],
+     "lights": [],
+     "feet": [
+      -0.17,
+      -0.17,
+      0.17,
+      0.17
      ]
     }
    ]
