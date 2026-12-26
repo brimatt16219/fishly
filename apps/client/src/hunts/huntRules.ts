@@ -13,6 +13,8 @@ export interface AtHand {
   mood: HuntMood | '';
   /** Metres to its side, and seconds since the player last did its work, and since its mood began. */
   away: number;
+  /** Farther than the player's rod throws. */
+  isFar?: boolean;
   sinceWork: number;
   since: number;
   /** Where the player stands, and where its way begins. */
@@ -172,6 +174,7 @@ function leadsWords(at: AtHand, isLight: boolean, canWork: boolean): string {
   const side = wanted === 0 ? 'shore' : 'sea';
   const isThere = at.at !== undefined && sideOf(at.at, at.x, at.z) === wanted;
   if (there + beyond === 0) {
+    if (at.isFar && !isLight) return 'Too far for your line. Go after it!';
     if (boat > 0) return 'The boat is there with its lamp. Throw your line!';
     if (isLight) return 'Send the boat, and it has a light to go to.';
     return isThere

@@ -94,6 +94,7 @@ describe('the One Outside', () => {
   it('says which side that is, and whether one is there', () => {
     expect(ruleWords(led({ x: -5, taken: [0, 0, 0, 0] }), false, true)).toContain('right side');
     expect(ruleWords(led({ x: 5, taken: [0, 0, 0, 0] }), false, true)).toContain('shore');
+    expect(ruleWords(led({ x: -5, isFar: true, taken: [0, 0, 0, 0] }), false, true)).toContain('far');
     expect(ruleWords(led({ taken: [0, 1, 0, 1] }), false, false)).toContain('sea');
     expect(ruleWords(led({ taken: [1, 0, 0, 1] }), false, false)).toContain('follows you');
   });

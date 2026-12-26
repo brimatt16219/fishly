@@ -187,7 +187,7 @@ export const DAYLIGHT_MORE_FOLK: readonly Townsperson[] = [
     name: 'Her Greatness',
     role: 'Flyer, a hand long',
     area: 'lanternquay',
-    ...onDaylight(12.7, 49.3),
+    ...onDaylight(14.4, 46.8),
     y: Y,
     turn: 10,
     reach: 1.9,

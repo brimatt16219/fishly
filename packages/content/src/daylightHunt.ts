@@ -24,7 +24,7 @@ export const ONE_OUTSIDE: Hunt = {
   form: 'together',
   thing: {
     kind: 'leads',
-    turns: [0.28, 0.54, 0.8],
+    turns: [0.2, 0.4, 0.6, 0.8],
     eachMore: 5,
     minds: 4,
     swings: 0.012,

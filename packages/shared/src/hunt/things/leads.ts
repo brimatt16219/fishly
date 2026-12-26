@@ -19,7 +19,7 @@ export const wantedAfter = (behind: number): Side => (behind % 2 === 0 ? 0 : 1);
 /**
  * The One Outside: nobody lands it. As its strength goes, so it comes along its way, but only
  * while enough lines are on the side it is to turn to. That side changes at every point of the
- * shore. A boat with a lamp can be sent there and stands for one line. With nobody there it
+ * shore, where it shakes every line off. A boat with a lamp can be sent there and stands for one line. With nobody there it
  * swings out again, and never farther than to the last point.
  */
 export class Leads extends Thing<Rules> {
@@ -74,8 +74,10 @@ export class Leads extends Thing<Rules> {
       this.behind = behind;
       this.boatUntil = now;
       this.sent.clear();
-      // Nobody can be there already. It waits a little.
-      this.heldAt = now + rules.minds;
+      // It shakes off every line at a point, so nobody holds one from far behind it: they go
+      // along, and round to the other side. It waits for them a little.
+      run.pull?.begin(now);
+      this.heldAt = now + 2 * rules.minds;
     }
     if (this.isHeld) {
       this.heldAt = Math.max(this.heldAt, now);

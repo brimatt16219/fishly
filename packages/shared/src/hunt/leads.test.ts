@@ -48,8 +48,8 @@ describe('the One Outside', () => {
   it('is to be turned to the shore first, and to its other side at every point', () => {
     expect(wantedAfter(0)).toBe(0);
     expect(wantedAfter(1)).toBe(1);
-    const behind = [0, 0.27, 0.28, 0.6, 0.9].map((share) => turnsBehind(thing, share));
-    expect(behind).toEqual([0, 0, 1, 2, 3]);
+    const behind = [0, 0.19, 0.2, 0.5, 0.9].map((share) => turnsBehind(thing, share));
+    expect(behind).toEqual([0, 0, 1, 2, 4]);
     // The nearest shore lies on its left all along.
     const way = wayOf(HUNT);
     for (const along of [2, 20, 40]) expect(sideOf(way.at(along), 704, 857)).toBe(0);
@@ -90,11 +90,15 @@ describe('the One Outside', () => {
   it('swings out again when nobody is there, but never behind the last point', () => {
     const run = visit();
     beside(run, 'a', 0);
+    run.cast('a', run.time);
+    expect(run.pull?.has('a')).toBe(true);
     run.strength = 1 - first - 0.05;
     pass(run, 0.1);
+    // It has shaken the line off, which one would be holding from the wrong side and ever farther away.
+    expect(run.pull?.has('a')).toBe(false);
     // It has passed the first point, and wants to go the other way now.
     expect(run.thing.sight.taken[3]).toBe(1);
-    pass(run, thing.minds * 2 - 0.5);
+    pass(run, thing.minds * 3 - 0.5);
     expect(run.mood).toBe('follows');
     pass(run, 1);
     expect(run.mood).toBe('strays');
