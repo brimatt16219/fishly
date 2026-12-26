@@ -41,7 +41,7 @@ export const whenLost = (fish: LostView, now: number): string =>
   `${whereLost(fish, now)}, with ${SPLASHES[fish.splash - 1]}`;
 
 export const howLost = ({ how }: LostView): string =>
-  how === 'slipped' ? 'It slipped the hook.' : 'Nobody struck in time.';
+  how === 'slipped' ? 'It slipped.' : 'Not struck.';
 
 export const phrasesOf = ({ said }: Pick<LostView, 'said'>): string[] =>
   said.flatMap((id) => UNLANDED.phrases.filter((one) => one.id === id).map(({ words }) => words));

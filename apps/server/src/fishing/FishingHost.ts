@@ -418,6 +418,8 @@ export class FishingHost {
   private stowedAt: number | undefined;
   /** Milliseconds that the next bite comes later, for a fish let go. Owed until there is one. */
   private wary = 0;
+  /** From when on a fish at the hook has waited for its player as long as their page lets them strike. */
+  private struckBy = Number.POSITIVE_INFINITY;
   /** What bites next, for a tool of development. */
   private next: string | undefined;
 
@@ -512,6 +514,8 @@ export class FishingHost {
         if (this.endTrial('lost')) break;
         // Whoever drops a fish they were fighting has lost it, and what it took to hold it so far.
         if (this.stage === 'fighting') this.forget(this.fighting?.setup.hearts ? 1 : 0);
+        // The page brings the line in itself once the time to strike is over, before the room does.
+        if (this.stage === 'biting' && this.options.now() >= this.struckBy) this.gotAway('missed');
         this.letGo();
         this.reset();
         break;
@@ -742,6 +746,7 @@ export class FishingHost {
     // The player's window on their own screen, and time for the connection both ways.
     this.knocked = false;
     const waits = content.cast.hookSeconds * hooked.gear.hook * (hooked.water.hook ?? 1);
+    this.struckBy = this.bittenAt + waits * 1000;
     this.after((waits + content.rules.bite.lateSeconds) * 1000, () => {
       this.gotAway('missed');
       this.letGo();

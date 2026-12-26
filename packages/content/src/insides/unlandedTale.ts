@@ -127,6 +127,16 @@ export const UNLANDED_FOLK: readonly Townsperson[] = [
       'Every line that ever broke is on these shelves. Not one is labelled "Stilton". I have only looked in passing.',
       'If anybody asks, there is no other order, and it does not meet on Thursdays, in a cellar, with crackers.',
     ],
+    says: [
+      {
+        when: { number: { of: 'lost', least: 6 } },
+        line: 'You have lost {n}! Fish, was it? Yes. Mine too. What is the usual thing to say of one? Was it ripe?',
+      },
+      {
+        when: { done: 'a-very-thin-line', days: 1 },
+        line: 'Ninety grams, over the gate! A lovely weight, for a tasting. I mean to say, for a minnow.',
+      },
+    ],
   },
   {
     id: 'luce',

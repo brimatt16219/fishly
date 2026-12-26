@@ -132,6 +132,16 @@ describe('a fish that gets away', () => {
     expect(game.lost.map(({ how }) => how)).toEqual(['missed']);
   });
 
+  it('is told of when the page itself brings the line in, once the time to strike is over', () => {
+    const game = world(HARBOUR);
+    game.cast();
+    game.until('bite');
+    game.advance(CONTENT.cast.hookSeconds * 1000 + 40);
+    game.host.receive({ type: 'cancel' });
+    game.advance(60_000);
+    expect(game.lost.map(({ how }) => how)).toEqual(['missed']);
+  });
+
   it('is nobody’s loss when it is let go, or when the page goes away', () => {
     const ends = [
       (game: ReturnType<typeof world>) => game.host.receive({ type: 'cancel' }),
