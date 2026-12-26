@@ -740,7 +740,7 @@ Proposed (task 5.69.3). Twenty-two on one page. The deep of the lake is out of r
 | Inkwell Curl   | Uncommon  | The tar                           | Night, dawn              |
 | Never Hurried  | Rare      | The tar                           | Clear, fog               |
 | Latch Scorpion | Epic      | The tar                           | Dusk, night; wind, storm |
-| Tabletop       | Epic      | The tar                           | Day; clear, rain         |
+| Tabletop       | Epic      | The tar                           | Day; clear               |
 | Greenwake      | Common    | The hollows, after a full ring    | At any time              |
 | Uncurl         | Rare      | The hollows, after a full ring    | Spring, summer           |
 | Held Breath    | Epic      | The hollows, after a full ring    | Autumn, winter           |

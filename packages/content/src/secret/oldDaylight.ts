@@ -11,15 +11,15 @@ export const OLD_DAYLIGHT_SECRETS: Readonly<Record<string, FishSecret>> = {
   'pumice-dab': {
     habitats: ['rim-bay', 'rim-pools'],
     share: 1.1,
-    prefers: {},
+    prefers: { bait: ['lugworm'] },
     fight: { behaviours: ['sulker'], tempo: 0.3, stamina: 0.3 },
   },
   'stone-sprat': {
     habitats: ['rim-bay', 'rim-pools'],
     share: 1,
-    prefers: { time: ['day', 'dusk'] },
+    prefers: { time: ['day', 'dusk'], bait: ['shore-shrimp'] },
     even: ['time'],
-    fight: { behaviours: ['darter'], tempo: 0.5, stamina: 0.26 },
+    fight: { behaviours: ['darter'], tempo: 0.34, stamina: 0.24 },
   },
   'not-home-yet': {
     habitats: ['rim-bay', 'rim-pools'],
@@ -36,8 +36,8 @@ export const OLD_DAYLIGHT_SECRETS: Readonly<Record<string, FishSecret>> = {
   'buckler-fry': {
     habitats: ['fern-pools'],
     share: 1.2,
-    prefers: {},
-    fight: { behaviours: ['sulker', 'darter'], tempo: 0.42, stamina: 0.32 },
+    prefers: { bait: ['lugworm'] },
+    fight: { behaviours: ['sulker', 'darter'], tempo: 0.34, stamina: 0.28 },
   },
   quilltetch: {
     habitats: ['fern-pools'],
@@ -60,8 +60,8 @@ export const OLD_DAYLIGHT_SECRETS: Readonly<Record<string, FishSecret>> = {
   wicklight: {
     habitats: ['daylight-lake', 'daylight-deep'],
     share: 1.2,
-    prefers: {},
-    fight: { behaviours: ['darter'], tempo: 0.5, stamina: 0.28 },
+    prefers: { bait: ['glow-grub'] },
+    fight: { behaviours: ['darter'], tempo: 0.34, stamina: 0.24 },
   },
   noonday: {
     habitats: ['daylight-lake', 'daylight-deep'],
@@ -96,7 +96,7 @@ export const OLD_DAYLIGHT_SECRETS: Readonly<Record<string, FishSecret>> = {
   cobblet: {
     habitats: ['tar-pans'],
     share: 1.2,
-    prefers: {},
+    prefers: { bait: ['peeler-crab'] },
     fight: { behaviours: ['sulker'], tempo: 0.14, stamina: 0.24 },
   },
   'inkwell-curl': {
@@ -120,14 +120,14 @@ export const OLD_DAYLIGHT_SECRETS: Readonly<Record<string, FishSecret>> = {
   tabletop: {
     habitats: ['tar-pans'],
     share: 0.8,
-    prefers: { time: ['day'], weather: ['clear', 'rain'], bait: ['lugworm'] },
+    prefers: { time: ['day'], weather: ['clear'], bait: ['lugworm'] },
     fight: { behaviours: ['sulker', 'diver'], tempo: 0.2, stamina: 0.6 },
   },
   greenwake: {
     habitats: ['ring-hollows'],
     share: 1.2,
-    prefers: {},
-    fight: { behaviours: ['darter', 'drifter'], tempo: 0.5, stamina: 0.3 },
+    prefers: { bait: ['shore-shrimp'] },
+    fight: { behaviours: ['drifter'], tempo: 0.4, stamina: 0.3 },
   },
   uncurl: {
     habitats: ['ring-hollows'],

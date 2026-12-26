@@ -1,5 +1,4 @@
 import type { TownId } from '../postTypes.ts';
-import { TOWN_IDS } from '../postTypes.ts';
 import type { Row } from './rows.ts';
 
 /**
