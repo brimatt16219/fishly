@@ -62,8 +62,12 @@ afterAll(async () => {
   await shared?.close();
 }, 30_000);
 
+/** How many strangers a sea of this test lets in. */
+let strangersIn = 0;
+
 /** Two servers that let only so many strangers into one sea. */
 async function two(strangers: number): Promise<void> {
+  strangersIn = strangers;
   game = new ManyServers(url);
   await game.open();
   // Both at once, as the host starts them.
@@ -103,10 +107,19 @@ async function join(key: string, at?: OneServer, then = at): Promise<Page> {
   const page = new Page(key, room);
   pages.push(page);
   await until(() => (page.heard[ROOM.people]?.length ?? 0) > 0, `${key} to sit down`);
+  if (strangersIn === 1) await isKept(room.roomId);
   return page;
 }
 
 const roomsNow = () => database.db.select().from(serverRooms);
+/** A sea says that it is full of strangers a moment after the last sat down: until then the next may get in. */
+async function isKept(id: string): Promise<void> {
+  const ends = performance.now() + 10_000;
+  while (!(await roomsNow()).some((room) => room.roomId === id && room.private)) {
+    if (performance.now() > ends) throw new Error(`Room ${id} was never kept for friends`);
+    await new Promise((later) => setTimeout(later, 20));
+  }
+}
 const processOf = async (page: Page): Promise<string | undefined> =>
   (await roomsNow()).find(({ roomId }) => roomId === page.room.roomId)?.processId;
 
