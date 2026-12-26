@@ -7,9 +7,33 @@
   right: 16px;
   top: 50%;
   transform: translateY(-50%);
+  width: min(264px, calc(100vw - 24px));
+}
+#emotes .pages,
+#emotes .things {
   display: grid;
-  grid-template-columns: repeat(3, auto);
+  grid-template-columns: repeat(4, 1fr);
   gap: 4px;
+}
+#emotes .things {
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 4px;
+}
+#emotes .pages [aria-selected="true"] {
+  --light: #ffe69a;
+  --shade: #b88a34;
+  background-color: #e8c25a;
+  color: #10202b;
+}
+#emotes p {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 8px;
+  background-color: #1c2a3a;
+  color: #f4ead0;
+  font:
+    var(--text) / 1.2 Fishly,
+    monospace;
 }
 #emotes[hidden] {
   display: none;
@@ -272,4 +296,18 @@ body.touch #top .for-keys {
   height: 2px;
   margin: 6px 8px 6px 0;
   background-color: #ffd84a;
+}
+/* The towers of a castle of sand, side by side, to be looked at or built. */
+#together .towers {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 0;
+}
+#together .towers button {
+  padding: 4px;
+}
+#together .towers canvas {
+  display: block;
+  image-rendering: pixelated;
 }

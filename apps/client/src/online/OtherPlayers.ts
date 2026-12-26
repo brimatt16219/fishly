@@ -15,6 +15,7 @@ import {
 } from '@fishly/content';
 import {
   fishName,
+  glideIn,
   hangsAt,
   isNews,
   readAiling,
@@ -44,6 +45,7 @@ import { sparkColors } from '../fish/variant';
 import { wonderOf } from '../fish/wonder';
 import { bitePull, biteSplash, fightPull } from '../fishing/bobberMotion';
 import { formatWeight } from '../fishing/format';
+import { GLIDE_PATHS, Ride, type RideWorld } from '../glide/Ride';
 import { Breath } from '../hazard/Breath';
 import type { KiteRig } from '../kitehook/KiteRig';
 import type { PetKeeper } from '../pets/PetShow';
@@ -156,6 +158,8 @@ export interface OthersWorld {
   hides?: (aboard: string) => boolean;
   /** Where characters' faces, hair, hats and back items come from. */
   parts: PartLibrary;
+  /** What rides by glider are drawn with. */
+  rides?: () => RideWorld;
   /** A sound of their fishing at a spot; the bite's and catch's `size` is 1 to 3. */
   sound?: (
     name:
@@ -281,6 +285,7 @@ class Other {
   /** Where their body is: on a seat, not where they stood. */
   private readonly body = new THREE.Vector3();
   private readonly actor: Actor;
+  private ride: Ride | undefined;
   private placed = false;
   /** Whether ground was found under them last time. */
   private grounded = false;
@@ -383,6 +388,7 @@ class Other {
         this.character.setLook(look);
       }
     }
+    this.takeRide(view);
     const begun = this.actor.take(view.pose, view.poses);
     if (begun === 'clap' || begun === 'cheer' || begun === 'laugh') {
       const at = this.character.root.position;
@@ -398,6 +404,19 @@ class Other {
       if (view.line === 'bite') this.bite(view);
       else if (view.line === 'fight') this.character.startReel();
       else if (view.line === 'stowed') this.pullIn();
+    }
+  }
+
+  /** They set off by glider, or are down. Whoever is seen in the middle of it goes on from there. */
+  private takeRide({ pose, x, z }: PlayerView): void {
+    const path = GLIDE_PATHS.get(glideIn(pose) ?? '');
+    if (!path) this.ride?.over();
+    else if (!this.ride) {
+      const rides = this.world.rides?.();
+      const into = this.placed ? 0 : path.secondsAt(x, z);
+      if (rides) {
+        this.ride = new Ride(path, this.character, this.look?.glider ?? 'sheet', rides, into);
+      }
     }
   }
 
@@ -456,7 +475,13 @@ class Other {
     this.seconds = seconds;
     const root = this.character.root;
     let moved = 0;
-    if (this.glide.at(now, this.spot)) {
+    if (this.ride) {
+      this.ride.step(delta);
+      this.glide.at(now, this.spot);
+      Object.assign(this.last, { x: this.spot.x, z: this.spot.z });
+      this.placed = true;
+      if (this.ride.isOver) this.ride = undefined;
+    } else if (this.glide.at(now, this.spot)) {
       const { x, z, facing } = this.spot;
       if (this.placed && !this.landing) moved = Math.hypot(x - this.last.x, z - this.last.z);
       this.last.x = x;
@@ -536,14 +561,15 @@ class Other {
         held.left -= delta;
         // Held up over their head, side on to the camera, swaying a little.
         if (!held.raised) {
-          held.raised = new HeldFish(fish, this.world.auras);
+          held.raised = new HeldFish(fish, this.world.auras, held.shown.pose);
+          this.character.holdUp(held.shown.pose);
           // Their new level, as they hold up the fish that brought it.
           if (held.level !== undefined) {
             this.world.levelUp?.(root.position.x, root.position.y, root.position.z);
           }
           this.revealSpecial(held.shown);
         }
-        held.raised.update(this.character.bodyAt(this.body), right, seconds);
+        held.raised.update(this.character.bodyAt(this.body), right, seconds, root.rotation.y);
       } else {
         this.dropHeld();
       }
@@ -577,13 +603,14 @@ class Other {
     // A mask or a pie over the head never covers whose head it is.
     const name = Math.max(NAME_HEIGHT, this.character.overTop);
     at.y += this.held?.left !== undefined ? SHOWN_NAME_HEIGHT : name;
-    if (this.character.isSitting) at.y -= SITTING_LOWER;
+    if (this.character.isLow) at.y -= SITTING_LOWER;
     const up = this.held?.left === undefined ? undefined : this.held;
     return { at, held: up?.words ?? '', fishId: up?.shown.fishId };
   }
 
   dispose(): void {
     this.dropHeld();
+    this.ride?.end();
     this.world.gearAuras.letGo(this.rodAura);
     this.world.gearAuras.letGo(this.clothesAura);
     this.group.remove(this.character.root, this.line.object);
@@ -649,6 +676,7 @@ class Other {
 
   private dropHeld(): void {
     if (!this.held) return;
+    this.character.holdUp(undefined);
     if (this.held.raised) this.held.raised.dispose();
     else {
       this.group.remove(this.held.model.root);

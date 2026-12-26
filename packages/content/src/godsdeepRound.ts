@@ -26,6 +26,7 @@ export const ROPE_ROUND: RingRules = {
     'paddle-steamer': { fair: 166, swift: 144 },
     'old-galleon': { fair: 196, swift: 170 },
     'barrel-raft': { fair: 316, swift: 274 },
+    'bench-raft': { fair: 336, swift: 291 },
     bathtub: { fair: 256, swift: 222 },
     'paper-ship': { fair: 215, swift: 186 },
     'melon-slice': { fair: 154, swift: 133 },

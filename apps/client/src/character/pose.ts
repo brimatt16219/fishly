@@ -31,6 +31,12 @@ export const POSE_KEYS = [
   'legLKnee',
   'legRSwing',
   'legRKnee',
+  /** Both legs out to the side, and turned in about themselves, as when they are crossed. */
+  'legsOut',
+  'legsIn',
+  /** The whole body from its feet: forward (positive) or on its back, and to its right side. */
+  'tip',
+  'roll',
   /** Rod tipping up (positive) or down in the hand. */
   'rodTilt',
 ] as const;

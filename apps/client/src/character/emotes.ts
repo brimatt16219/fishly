@@ -1,4 +1,5 @@
 import { idlePose } from './animations';
+import { HANG, hangPose, MORE_EMOTES } from './moreEmotes';
 import { type Pose, poseOf } from './pose';
 
 /**
@@ -21,6 +22,7 @@ const rise = (t: number, from: number, to: number): number => smooth((t - from) 
 const within = (angle: number): number => Math.atan2(Math.sin(angle), Math.cos(angle));
 
 const EMOTES: Readonly<Record<string, (t: number) => Partial<Pose>>> = {
+  ...MORE_EMOTES,
   /** The left arm goes up and the hand swings three times. */
   wave: (t) => ({
     armLOut: 2.75 + Math.sin(t * 9) * 0.28,
@@ -280,11 +282,13 @@ const STATUE: Partial<Pose> = {
 };
 
 /** Whether there is a pose for an emote. */
-export const hasEmote = (id: string): boolean => id === STONE || Object.hasOwn(EMOTES, id);
+export const hasEmote = (id: string): boolean =>
+  id === STONE || id === HANG || Object.hasOwn(EMOTES, id);
 
-/** An emote `t` seconds after it began. The rod stays in the right hand unless the pose moves it. */
-export function emotePose(id: string, t: number): Pose {
+/** An emote `t` seconds after it began; `bank` is for the one of gliding. The rod stays in the right hand unless the pose moves it. */
+export function emotePose(id: string, t: number, bank = 0): Pose {
   if (id === STONE) return poseOf(STATUE);
+  if (id === HANG) return poseOf(hangPose(t, bank));
   const { armRSwing, armRElbow, armROut, rodTilt } = idlePose(t);
   return poseOf({ armRSwing, armRElbow, armROut, rodTilt, ...EMOTES[id]?.(t) });
 }

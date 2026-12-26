@@ -2,6 +2,7 @@ import type { HandMove } from '@fishly/content';
 import { type FishVariant, isSpecial } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import type { HeldAura, WorldAuras } from '../aura/WorldAuras';
+import { type Hold, holdOf } from '../character/holding';
 import type { FishModel } from './FishModel';
 import { type Moved, movedBy } from './handMoves';
 import { auraOf, shineAt } from './variant';
@@ -75,12 +76,16 @@ export class HeldFish {
   private readonly over: number;
   /** Its size, and what it does in the hand and since when. */
   private readonly scale: number;
+  private readonly hold: Hold | undefined;
   private move: { does: HandMove; since?: number } | undefined;
 
   constructor(
     readonly model: FishModel,
     private readonly auras: WorldAuras,
+    /** The way it is held (`SOCIAL.fishPoses`), if not as fish are. */
+    pose?: string,
   ) {
+    this.hold = holdOf(pose);
     const { variant, root, size, centre } = model;
     // It is held facing right, so its right side is the one that is seen.
     model.leanToward(-1);
@@ -89,7 +94,8 @@ export class HeldFish {
     root.rotation.order = 'YXZ';
     this.behind = -centre.z * root.scale.x;
     this.over = centre.y * root.scale.x;
-    this.height = Math.max(SHOWN_HEIGHT, OVER_HEAD + (size.y / 2) * root.scale.x);
+    const over = Math.max(SHOWN_HEIGHT, OVER_HEAD + (size.y / 2) * root.scale.x);
+    this.height = this.hold?.height ?? over + (this.hold?.over ?? 0);
     const aura = auraOf(variant, wonderOf(model.design.id)?.wonder);
     this.aura = aura && auras.add(aura, model.sideView(), root.scale.x);
   }
@@ -99,15 +105,18 @@ export class HeldFish {
     this.move = { does: move };
   }
 
-  /** `right` is the way to the right of the screen, along the ground. */
-  update(feet: THREE.Vector3, right: THREE.Vector3, seconds: number): void {
+  /** `right` is the way to the right of the screen, along the ground; `faces`, the way its catcher does. */
+  update(feet: THREE.Vector3, right: THREE.Vector3, seconds: number, faces = 0): void {
     const { root } = this.model;
     root.position.copy(feet);
-    root.position.y += this.height;
+    const { ahead, rocks, dips } = this.hold ?? { ahead: 0, rocks: 0.25, dips: 0 };
+    root.position.y += this.height + Math.sin(seconds * 2.4) * dips;
+    root.position.x += Math.sin(faces) * ahead;
+    root.position.z += Math.cos(faces) * ahead;
     this.aura?.at.copy(root.position);
     root.position.addScaledVector(right, this.behind);
     root.position.y -= this.over;
-    const facing = Math.atan2(right.x, right.z) + Math.sin(seconds * 2) * 0.25;
+    const facing = Math.atan2(right.x, right.z) + Math.sin(seconds * 2) * rocks;
     root.rotation.set(0, facing, 0);
     if (this.move) {
       this.move.since ??= seconds;

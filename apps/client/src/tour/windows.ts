@@ -11,6 +11,8 @@ import {
   FESTIVALS,
   FIRSTS,
   FISH,
+  GLIDER_STYLES,
+  GLIDES,
   HAGGLE,
   HALF_PINT,
   LATE,
@@ -27,6 +29,7 @@ import {
   SEA_MAP,
   SHOPS,
   SHRINE,
+  TOGETHER,
   TOWNSFOLK,
   WEATHER,
   WEIGHHOUSE,
@@ -40,6 +43,7 @@ import { WordPanel } from '../desk/WordPanel';
 import { TodayPanel } from '../festival/TodayPanel';
 import { SMALL } from '../fish/FishPortraits';
 import { KilnPanel } from '../glasswrack/KilnPanel';
+import { GlidePanel } from '../glide/GlidePanel';
 import { PintPanel } from '../halfPint/PintPanel';
 import { Furnish } from '../hall/Furnish';
 import { Bindings } from '../input/bindings';
@@ -55,6 +59,7 @@ import { SwapPanel } from '../raft/SwapPanel';
 import { OwnStallPanel } from '../stalls/OwnStallPanel';
 import { AlmanacPanel } from '../tackle/AlmanacPanel';
 import { TackleDesk } from '../tackle/TackleDesk';
+import { TogetherPanel } from '../together/TogetherPanel';
 import { TrapBook } from '../traps/TrapBook';
 import { AltarPanel } from '../ui/AltarPanel';
 import { BagPanel } from '../ui/BagPanel';
@@ -508,6 +513,30 @@ export function makeWindows(player: MadeUp): Opening[] {
     });
   };
 
+  const gliding = add(
+    new GlidePanel({
+      gliders: GLIDER_STYLES,
+      progress: () => (isFull ? { have: 1, need: 1 } : { have: 0, need: 300 }),
+      worn: () => 'sheet',
+      been: () => ({ courses: isFull ? ['fen'] : [], all: GLIDES.courses.length }),
+      picture: async () => undefined,
+      wear: nothing,
+      fly: nothing,
+    }),
+  );
+  const company = add(
+    new TogetherPanel({
+      rules: TOGETHER,
+      facts: () => ({
+        done: isFull ? ['rope', 'wave', 'bench', 'raft'] : [],
+        seconds: isFull ? 60 : 0,
+        best: isFull ? 128 : 0,
+      }),
+      names: { title: 'Room for Two', boat: 'Bench Raft', glider: 'Two hands' },
+      ask: nothing,
+    }),
+  );
+
   const now = add(
     new NowPanel({
       ask: nothing,
@@ -935,6 +964,21 @@ export function makeWindows(player: MadeUp): Opening[] {
       presses: ['Borrow'],
     },
     { name: 'now', open: () => now.open() },
+    {
+      name: 'glide',
+      open: () => {
+        const course = GLIDES.courses[isFull ? 4 : 0];
+        if (course) gliding.open(course);
+      },
+    },
+    { name: 'together', open: () => company.open('board') },
+    {
+      name: 'castle',
+      open: () => {
+        company.open('castle');
+        if (isFull) company.showPlan([1, 4, 2, 3, 4, 1], 600);
+      },
+    },
     { name: 'today', open: () => today.open() },
     { name: 'today-friend', open: () => today.open('friend', isFull ? 'friend-0' : undefined) },
     { name: 'today-festival', open: () => today.open('festival') },

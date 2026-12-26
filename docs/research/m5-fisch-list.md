@@ -422,7 +422,7 @@ Of those worth it, 50 are new (some stood in a reader's notes and did not reach 
 | Bars for breath, warmth, height, pressure, poison, decay | Each its own meter. | Oxygen, Temperature, Pressure, Poison, Decay | Planned | One rule instead of six (5.4) |
 | Climbing ladders and ropes | On walls. | Northern Expedition | Have | Stairs, ladders and lifts of insides |
 | Ropeways | Touch a post and glide. | Ziplining | Planned | As a way back in large places; to be named in 5.19 and 5.22 |
-| Gliders | Thirty, from any height. | Gliders | Missing, small loss | No height to jump from under our camera; and against "sailing only" |
+| Gliders | Thirty, from any height. | Gliders | Ours in 5.111, for looks | Seven fixed ways down inside one island each, so "sailing only" holds |
 | Portals, mirrors, shells that bring one home | To set points. | Conception Conch, Mystic Mirror, Magic Mirror | Ruled out by our own rules | No fast travel, decided again 2026-12-23 |
 | A whistle between known parts of a place | After its page is full. | Traveler's Whistle | Missing, small loss | Within one large place a short way back does it |
 | Bicycles and cars on land | From a market. | Items (Hyperbike) | Missing, small loss | Places are 25 to 60 seconds across. A silly one could be a toy of 5.49 |

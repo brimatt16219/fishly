@@ -41,6 +41,7 @@ import { FESTIVALS } from './festivals.ts';
 import { FLOTSAM } from './flotsam.ts';
 import { FROST } from './frost.ts';
 import { KILN } from './glasswrackKiln.ts';
+import { GLIDES } from './gliders.ts';
 import { GODSDEEP } from './godsdeep.ts';
 import { LEDGE_RULES } from './godsdeepRooms.ts';
 import { ROPE_ROUND } from './godsdeepRound.ts';
@@ -176,6 +177,7 @@ import { STOPCLOCK } from './stopclock.ts';
 import { STORM } from './storm.ts';
 import { SWALLOW } from './swallow.ts';
 import { TEMPLE } from './temple.ts';
+import { TOGETHER } from './together.ts';
 import { CAMPS, FOLLOWERS, INNS, KNOWERS, WALKERS } from './townLife.ts';
 import { TOWNS } from './towns.ts';
 import { TOWNSFOLK } from './townsfolk.ts';
@@ -396,6 +398,8 @@ export const CONTENT: Content = {
   insides: INSIDES,
   cups: CUPS,
   comforts: COMFORTS,
+  glides: GLIDES,
+  together: TOGETHER,
   daily: DAILY,
   festivals: FESTIVALS,
   festivalOdds: FESTIVAL_ODDS,

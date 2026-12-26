@@ -1,8 +1,11 @@
+import { MORE_PICTURES } from './moreEmotePictures';
+
 /**
  * The pictures of the emote tray, 15 by 15 pixels each: a small figure doing
  * what its button makes the character do.
  */
 export const EMOTE_PICTURES: Readonly<Record<string, readonly string[]>> = {
+  ...MORE_PICTURES,
   wave: [
     '............#.#',
     '............#.#',
