@@ -122,7 +122,9 @@ import {
   type MidwayMessage,
   type Move,
   madeAgain,
+  mistAt,
   mistKnows,
+  mistsOf,
   type NetMessage,
   type NetProblem,
   type NetRequest,
@@ -356,6 +358,7 @@ import { Trades } from './Trades.ts';
 import { type SavedTrap, Traps } from './Traps.ts';
 import { Undersold } from './Undersold.ts';
 import { Unlanded } from './Unlanded.ts';
+import { stuckLanding, Unstuck } from './Unstuck.ts';
 import { Wardrobe } from './Wardrobe.ts';
 import { Week } from './Week.ts';
 import { Weighhouse } from './Weighhouse.ts';
@@ -1512,6 +1515,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.onMessage(ROOM.scales, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
       if (seat) this.weighhouse.receive(seat, message);
+    });
+    this.onMessage(ROOM.stuck, (client) => {
+      const seat = this.seats.get(client.sessionId);
+      if (seat) this.unstuck.receive(seat);
     });
     this.onMessage(ROOM.comforts, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
@@ -3243,6 +3250,46 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.give(seat, this.earned(seat));
     this.sendBag(seat);
     return pay;
+  }
+
+  /** "I am stuck" (task 5.62): where somebody who says so is put. */
+  private readonly unstuck = new Unstuck(this.around, {
+    isTrading: (seat) => this.trades.isTrading(seat),
+    isFighting: (seat) =>
+      this.inFight(seat) ||
+      this.bosses.isHeld(seat.id) ||
+      this.ray.isHeld(seat.id) ||
+      this.ray.tows(seat.id),
+    isCarried: (seat) =>
+      this.swallow.outside(seat) !== undefined || this.halfPint.outside(seat) !== undefined,
+    toHallDoor: (seat) => {
+      if (!seat.inside) return false;
+      this.moveBetween(seat, seat.inside);
+      return true;
+    },
+    roomOf: (seat) => this.insides.roomOf(seat),
+    wayOut: (seat) => this.insides.openWayOut(seat),
+    landing: (seat) => this.stuckAt(seat),
+    put: (seat, spot) => {
+      delete seat.onPast;
+      seat.firm = { x: spot.x, z: spot.z };
+      this.putAshore(seat, spot);
+    },
+  });
+
+  /** The nearest landing that will have them. The start of the game is one that everybody knows. */
+  private stuckAt(seat: Seat): { x: number; z: number } {
+    const { sea } = islandSettings.content;
+    const mists = mistsOf(sea);
+    const placeOf = ({ x, z }: { x: number; z: number }) => placeAt(sea, x, z)?.id;
+    const here = placeOf(seat.placed);
+    const known = this.fleet.landings.filter((dock) => {
+      const place = placeOf(dock);
+      if (place !== undefined && !seat.visited.includes(place) && place !== here) return false;
+      if (this.hazards.wakesFrom(seat, dock, false)) return false;
+      return !mistAt(mists, dock) || place === here || hasLight(seat);
+    });
+    return stuckLanding(seat.placed, [SPAWN, ...known], placeOf) ?? SPAWN;
   }
 
   /** The great fish of the pillow at the top of Coral Steps, one after another. */
@@ -5266,7 +5313,17 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       return now;
     };
     const areaOf = new Map(content.fish.map(({ id, area }) => [id, area]));
+    const deeds = this.deeds(seat);
     const message: BookMessage = {
+      numbers: {
+        lost: deeds.lost ?? 0,
+        cleanRun: this.comforts.cleanRun(seat),
+        places: seat.visited.length,
+        quests: deeds.quests?.length ?? 0,
+        chests: deeds.chests ?? 0,
+        bossWins: seat.bosses.reduce((sum, { wins }) => sum + wins, 0),
+        firsts: deeds.firsts ?? 0,
+      },
       entries: [...seat.book.values()].map((record) =>
         bookEntry(content, record, nowIn(areaOf.get(record.fishId) ?? 'lanternquay')),
       ),

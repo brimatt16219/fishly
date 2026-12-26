@@ -13,6 +13,7 @@ import type { Effect } from '../audio/recipes';
 import { DIVE, type Ribbons } from '../effects/Ribbons';
 import type { Sparks } from '../effects/Sparks';
 import { AimMark } from '../fishing/AimMark';
+import { keyName } from '../input/bindings';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import type { Passers, SeenFish } from '../passers/Passers';
 import { BirdFigure, type Perch } from './BirdFigure';
@@ -437,7 +438,7 @@ export class BirdShow {
         options.say(
           options.isTouch()
             ? 'Hold the button with the bird: it flies out over the water.'
-            : 'Hold B: the bird flies out over the water.',
+            : `Hold ${keyName('KeyB')}: the bird flies out over the water.`,
           NOTE * 1.5,
         );
       }

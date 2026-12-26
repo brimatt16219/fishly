@@ -24,6 +24,7 @@ import {
 import {
   type BookEntry,
   type BookMessage,
+  type BookNumbers,
   type BossRecord,
   type DarkShapes,
   type FishVariant,
@@ -45,12 +46,16 @@ import { wonderOf } from '../fish/wonder';
 import { formatWeight } from '../fishing/format';
 import { huntLines, huntOfFish } from '../hunts/huntWords';
 import { areaPicture } from './areaPictures';
+import { numberRows, type RodsHeld, rodRows } from './bookPages';
 import type { Kept } from './GameWindow';
 import { type ListPage, ListPanel } from './ListPanel';
 import { carriedWords } from './pouchWords';
 import { rate } from './rarity';
 
 export interface BookPanelOptions {
+  /** The rods of the player, as the bag says them. */
+  rods?: () => RodsHeld;
+  rodPicture?: (id: string) => HTMLElement;
   /** Asks the room for the book again: the odds it shows are for now. */
   refresh: () => void;
   /** A still portrait of a species. */
@@ -307,11 +312,16 @@ export function entryLines(entry: BookEntry): string[] {
  * its own page. Everything shown comes from the room: the browser is sent
  * only the species the player has caught, and only what their mastery shows.
  */
+/** The tabs of the book that are about the player. */
+const RODS_PAGE = 'rods';
+const NUMBERS_PAGE = 'numbers';
+
 export class BookPanel extends ListPanel {
   private readonly options: BookPanelOptions;
   private book: Map<string, BookEntry> | undefined;
   /** What else each bait draws, by its shape alone. */
   dark: DarkShapes = {};
+  private numbers: BookNumbers | undefined;
   /** The title the room says the player wears. */
   private worn: string | undefined;
   /** The area whose page is open, or the boss. */
@@ -400,6 +410,7 @@ export class BookPanel extends ListPanel {
     this.book = new Map(message.entries.map((entry) => [entry.fishId, entry]));
     this.worn = message.title;
     this.dark = message.dark ?? {};
+    this.numbers = message.numbers;
     this.refresh();
   }
 
@@ -437,6 +448,8 @@ export class BookPanel extends ListPanel {
       [
         ...pages.map(({ id, name }) => ({ id: id as string, name, picture: areaPicture(id) })),
         { id: FIRSTS_PAGE, name: 'Firsts', picture: 'firsts' as const },
+        { id: RODS_PAGE, name: 'Rods', picture: 'rods' as const },
+        { id: NUMBERS_PAGE, name: 'Your numbers', picture: 'tallies' as const },
       ],
       this.area,
       (id) => {
@@ -454,8 +467,36 @@ export class BookPanel extends ListPanel {
           ? this.bossPage(boss)
           : this.area === FIRSTS_PAGE
             ? this.firstsPage()
-            : this.areaPage()),
+            : this.area === RODS_PAGE
+              ? this.rodsPage()
+              : this.area === NUMBERS_PAGE
+                ? this.numbersPage()
+                : this.areaPage()),
       tabs,
+    };
+  }
+
+  private rodsPage(): ListPage {
+    const held = this.options.rods?.() ?? { owned: [], landedWith: {} };
+    const { line, rows } = rodRows(
+      held,
+      UNTOLD,
+      (id) => this.options.rodPicture?.(id) ?? this.text(''),
+    );
+    return { title: 'Rods', of: 'Book', line, body: rows, foot: [this.closing()] };
+  }
+
+  private numbersPage(): ListPage {
+    const owned = this.options.rods?.().owned.length ?? 0;
+    const body = this.numbers
+      ? numberRows(this.records, this.numbers, owned)
+      : [this.text('Not counted yet.')];
+    return {
+      title: 'Your numbers',
+      of: 'Book',
+      line: 'Only you see these',
+      body,
+      foot: [this.closing()],
     };
   }
 

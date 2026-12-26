@@ -27,8 +27,12 @@ export type FirstLandingChoice = (typeof FIRST_LANDINGS)[number];
 export const SIGHTINGS = ['all', 'near', 'none'] as const;
 export type SightingChoice = (typeof SIGHTINGS)[number];
 
+/** How much of the light and sparks about other players is drawn. */
+export const OTHERS_SPARKS = ['all', 'few', 'none'] as const;
+export type OthersSparks = (typeof OTHERS_SPARKS)[number];
+
 /** The volume channels, each from 0 (silent) to `VOLUME_TOP`. */
-export const VOLUMES = ['master', 'effects', 'ambience'] as const;
+export const VOLUMES = ['master', 'effects', 'ambience', 'others'] as const;
 export type VolumeName = (typeof VOLUMES)[number];
 export const VOLUME_TOP = 10;
 
@@ -54,6 +58,10 @@ export interface Settings {
   master: number;
   effects: number;
   ambience: number;
+  /** How loud other players' fishing and antics are. */
+  others: number;
+  /** The lights and sparks about other players. */
+  sparks: OthersSparks;
 }
 
 export const DEFAULT_SETTINGS: Readonly<Settings> = {
@@ -70,6 +78,8 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = {
   master: 8,
   effects: 10,
   ambience: 8,
+  others: 10,
+  sparks: 'all',
 };
 
 function volumeOf(found: unknown, fallback: number): number {
@@ -118,6 +128,8 @@ export function readSettings(stored: string | null, wantsLessMotion = false): Se
     master: volumeOf(found.master, DEFAULT_SETTINGS.master),
     effects: volumeOf(found.effects, DEFAULT_SETTINGS.effects),
     ambience: volumeOf(found.ambience, DEFAULT_SETTINGS.ambience),
+    others: volumeOf(found.others, DEFAULT_SETTINGS.others),
+    sparks: OTHERS_SPARKS.find((much) => much === found.sparks) ?? DEFAULT_SETTINGS.sparks,
   };
 }
 

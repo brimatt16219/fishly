@@ -1,4 +1,5 @@
 import type { Earn, Emote } from '@fishly/content';
+import { bindings, keyName } from '../input/bindings';
 import { EMOTE_PICTURES, SMILE } from './emotePictures';
 import { CREAM, DARK, GOLD, NAVY, PALETTE } from './palette';
 import { blank, disc, fill, overlay, paint, type Sprite, stamp } from './pixelArt';
@@ -86,7 +87,9 @@ export class EmoteTray {
     const camera = document.createElement('button');
     camera.type = 'button';
     camera.setAttribute('role', 'menuitem');
-    camera.title = 'Take a picture (P)';
+    bindings.onChange(() => {
+      camera.title = `Take a picture (${keyName('KeyP')})`;
+    });
     const words = document.createElement('span');
     words.textContent = 'Photo';
     camera.append(this.camera, words);

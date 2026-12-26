@@ -270,6 +270,7 @@ export { JOBS } from './jobs.ts';
 export { KITE } from './kitehook.ts';
 export { LAMP_ROUND } from './lamps.ts';
 export type { LampRules, OldLamp } from './lampTypes.ts';
+export { LARDER } from './larder.ts';
 export { LATE } from './latePlaces.ts';
 export type * from './lateTypes.ts';
 export { POST } from './letters.ts';

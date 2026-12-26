@@ -1,5 +1,6 @@
 import { MARK_PICTURES, type MarkPicture, type SeaPlace, type SeaRules } from '@fishly/content';
 import type { ChartMark } from '@fishly/shared';
+import { bindings } from '../input/bindings';
 import { GameWindow, type Kept, spriteCanvas } from './GameWindow';
 import type { Sprite } from './pixelArt';
 import { metresAway } from './SeaMarks';
@@ -180,7 +181,7 @@ export class ChartPanel extends GameWindow {
     if (by) this.lookAt(this.moved((by[0] ?? 0) * metres, (by[1] ?? 0) * metres));
     else if (key === '+' || key === '=') this.zoom(1);
     else if (key === '-') this.zoom(-1);
-    else if (['Escape', 'm', 'M'].includes(key)) this.close();
+    else if (key === 'Escape' || bindings.meant(event.code) === 'KeyM') this.close();
     else return;
     event.preventDefault();
   }

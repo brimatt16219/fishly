@@ -1,3 +1,5 @@
+import { bindings } from './bindings';
+
 /** Whether a key presses the button of the page that Tab came to, and so means nothing to the game. */
 function isForButton({ code, target }: KeyboardEvent): boolean {
   if (code !== 'Enter' && code !== 'Space') return false;
@@ -15,7 +17,8 @@ export class Keys {
   constructor(target: Window = window) {
     target.addEventListener('keydown', (event) => {
       if (event.repeat || isForButton(event)) return;
-      const code = this.alias[event.code] ?? event.code;
+      const code = this.alias[event.code] ?? bindings.meant(event.code);
+      if (code === undefined) return;
       this.held.add(code);
       this.pressed.add(code);
     });
@@ -24,8 +27,7 @@ export class Keys {
     target.addEventListener(
       'keyup',
       ({ code }) => {
-        this.held.delete(code);
-        this.held.delete(this.alias[code] ?? code);
+        this.held.delete(this.alias[code] ?? bindings.meant(code) ?? code);
       },
       true,
     );

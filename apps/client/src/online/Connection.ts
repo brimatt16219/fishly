@@ -136,6 +136,7 @@ import {
   type StallRequest,
   type StormMessage,
   type StormRequest,
+  type StuckMessage,
   type SwallowMessage,
   type SwallowRequest,
   type SwapMessage,
@@ -403,6 +404,7 @@ export interface RoomEvents {
   /** How long the player's basin at the Weighhouse holds water. */
   scales(message: ScalesMessage): void;
   comforts(message: ComfortMessage): void;
+  stuck(message: StuckMessage): void;
   festival(message: FestivalMessage): void;
   daily(message: DailyMessage): void;
   drinks(message: DrinkMessage): void;
@@ -852,6 +854,11 @@ export class Connection implements FishingLink {
     if (this.available) this.room?.send(ROOM.drinks, request);
   }
 
+  /** "I am stuck": the room says where to, or why not. */
+  askStuck(): void {
+    if (this.available) this.room?.send(ROOM.stuck);
+  }
+
   askComforts(request: ComfortRequest): void {
     if (this.available) this.room?.send(ROOM.comforts, request);
   }
@@ -1123,6 +1130,7 @@ export class Connection implements FishingLink {
     on(ROOM.hands, (message: HandsMessage) => this.events.hands(message));
     on(ROOM.drinks, (message: DrinkMessage) => this.events.drinks(message));
     on(ROOM.comforts, (message: ComfortMessage) => this.events.comforts(message));
+    on(ROOM.stuck, (message: StuckMessage) => this.events.stuck(message));
     on(ROOM.festival, (message: FestivalMessage) => this.events.festival(message));
     on(ROOM.daily, (message: DailyMessage) => this.events.daily(message));
     on(ROOM.scales, (message: ScalesMessage) => this.events.scales(message));

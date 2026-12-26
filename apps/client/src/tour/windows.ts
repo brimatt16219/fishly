@@ -42,6 +42,7 @@ import { SMALL } from '../fish/FishPortraits';
 import { KilnPanel } from '../glasswrack/KilnPanel';
 import { PintPanel } from '../halfPint/PintPanel';
 import { Furnish } from '../hall/Furnish';
+import { Bindings } from '../input/bindings';
 import { CrewPanel } from '../lashings/CrewPanel';
 import { HagglePanel } from '../lashings/HagglePanel';
 import { MoonPanel, TollPanel } from '../late/panels';
@@ -67,6 +68,7 @@ import { GuildPanel } from '../ui/GuildPanel';
 import { GEAR_COLORS, gearIcon } from '../ui/gearIcons';
 import { HallPanel } from '../ui/HallPanel';
 import { HaulPanel } from '../ui/HaulPanel';
+import { KeysPanel } from '../ui/KeysPanel';
 import { ListPanel, pictureScale } from '../ui/ListPanel';
 import { LookMaker } from '../ui/LookMaker';
 import { NoticePanel } from '../ui/NoticePanel';
@@ -284,9 +286,30 @@ export function makeWindows(player: MadeUp): Opening[] {
       bosses: () => player.bosses,
       firsts: () => new Map(FIRSTS.map(({ id }, i) => [id, i % 3 === 0 ? 0 : 20_800 - i])),
       partsHeld: () => 12,
+      rods: () => ({
+        owned: RODS.filter((_, i) => i % 2 === 0).map(({ id }) => id),
+        landedWith: Object.fromEntries(
+          RODS.filter((_, i) => i % 4 === 0).map(({ id }) => [
+            id,
+            { landed: 21_800, special: 312, grams: 184_500, fishId: FISH[0]?.id ?? '' },
+          ]),
+        ),
+      }),
+      rodPicture: () => canvasOf(40, 40, 2),
     }),
   );
-  bookPanel.update({ entries: book } as Parameters<BookPanel['update']>[0]);
+  bookPanel.update({
+    entries: book,
+    numbers: {
+      lost: 12_345,
+      cleanRun: 207,
+      places: 61,
+      quests: 214,
+      chests: 88,
+      bossWins: 45,
+      firsts: 99,
+    },
+  } as unknown as Parameters<BookPanel['update']>[0]);
 
   const post = makePost(isFull, { level, coins: bag.coins, name: LONG_NAME, picture: fishPicture });
   const questPanel = add(
@@ -888,10 +911,12 @@ export function makeWindows(player: MadeUp): Opening[] {
       note: nothing,
       rules: nothing,
       keys: nothing,
+      stuck: nothing,
     }),
   );
   settings.setDoors(true);
   settings.setPrivacy({ ...privacy });
+  const keys = add(new KeysPanel(new Bindings(), () => keyWords('view')));
   const notice = add(new NoticePanel());
   notice.faceOf = () => canvasOf(32, 32, pictureScale());
   const note = add(new NotePanel({ send: () => true }));
@@ -924,7 +949,7 @@ export function makeWindows(player: MadeUp): Opening[] {
     { name: 'boatyard', open: () => bagPanel.open('boatyard') },
     { name: 'dock', open: () => bagPanel.open('dock') },
     { name: 'weather-stall', open: () => bagPanel.open('weather') },
-    { name: 'book', open: () => bookPanel.open() },
+    { name: 'book', open: () => bookPanel.open(), presses: ['Rods', 'Your numbers'] },
     { name: 'book-firsts', open: () => bookPanel.openFirsts() },
     { name: 'book-fish', open: () => bookPanel.open(longestFish?.id) },
     { name: 'quests', open: () => questPanel.open() },
@@ -1058,7 +1083,7 @@ export function makeWindows(player: MadeUp): Opening[] {
     },
     { name: 'settings', open: () => settings.open() },
     { name: 'picture', open: () => picture.open(samplePicture()), presses: ['Mark'] },
-    { name: 'keys', open: () => notice.open('The keys', keyWords('view')) },
+    { name: 'keys', open: () => keys.open() },
     {
       name: 'talk-long',
       open: () => notice.open(wordy?.name ?? '', wordy?.lines ?? [], wordy?.role),
