@@ -1,4 +1,5 @@
-import type { Content, Rod } from '@fishly/content';
+import type { Rod } from '@fishly/content';
+import type { Content } from '@fishly/content/secret';
 import { startFight } from './fight.ts';
 import { playWithoutSteering } from './reelBot.ts';
 import { canHook } from './weight.ts';
