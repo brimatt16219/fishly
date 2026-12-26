@@ -217,7 +217,7 @@ export const AREAS: readonly Area[] = [
   // Under the sea, from the Half-Pint (`halfPint.ts`): six fish and a water to every layer.
   {
     id: 'half-pint',
-    name: 'Under the Half-Pint',
+    name: 'Half-Pint',
     levels: null,
     baseXp: 34,
     habitats: [

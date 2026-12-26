@@ -32,8 +32,8 @@ def isle(m, v):
     """A low flat rock, swept, with plates of old iron let into it as a floor."""
     edge = outline(YARD["outer"])
     sea_floor(m, edge)
-    m.land(m.uneven(grow(edge, 0.8), 4, 0.35), 0.2, -1.9, 1.5).paint("deepStoneDark")
-    m.land(m.uneven(grow(edge, 0.3), 4, 0.2), 0.6, -0.4, 0.5).paint("deepStone")
+    m.land(m.uneven(grow(edge, 0.8), 4, 0.35), 0.2, -1.9, 1.5).paint("stormSlateDeep")
+    m.land(m.uneven(grow(edge, 0.3), 4, 0.2), 0.6, -0.4, 0.5).paint("stormSlateDark")
     m.land(edge, LAWN, 0.1, 0.35).paint("stormSlateLight")
     for i in range(-3, 4):
         for j in range(-3, 4):

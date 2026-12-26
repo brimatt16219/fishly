@@ -187,9 +187,9 @@ const SNOW: PintLayer = {
   things: [
     ['deep-bones', 40, 2, 30],
     ['deep-ear-stone', 8, -44, 0],
-    ['deep-grate', -36, 49, 0],
+    ['deep-grate', -36, 41.5, 0],
     ['deep-coins', -40, 44, 20],
-    ['deep-coins', -31, 45, 130],
+    ['deep-coins', -31, 46, 130],
     ['deep-coins', -46, 38, 70],
     ['deep-coins', -57, 27, 200],
     ['deep-post', -54, -17, 0],

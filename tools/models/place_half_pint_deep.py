@@ -55,8 +55,8 @@ def coral(m, v):
 
 @deep("deep-stone", 2)
 def stone(m, v):
-    m.rock(0.7 if v == 0 else 0.45, 0.25).scale(1.2, 0.7, 1).paint("deepStone")
-    m.rock(0.34, 0.25).at(0.6, 0, 0.3).paint("deepStoneDark")
+    m.rock(0.7 if v == 0 else 0.45, 0.25).scale(1.2, 0.7, 1).paint("fenStone")
+    m.rock(0.34, 0.25).at(0.6, 0, 0.3).paint("fenStoneWet")
 
 
 @deep("deep-chain")
@@ -100,19 +100,17 @@ def table(m, v):
     for i in range(4):
         x = -2.3 + i * 1.53
         for s in (-1, 1):
-            m.cylinder(0.24, 0.04, 9).at(x, 1.06, s * 0.62).paint("fishBlue")
-            m.cylinder(0.15, 0.05, 8).at(x, 1.07, s * 0.62).paint("porcelain")
-            m.box(0.1, 0.22, 0.1).at(x + 0.36, 1.06, s * 0.6).paint("spongeGlass")
+            m.cylinder(0.24, 0.05, 6).at(x, 1.06, s * 0.62).paint("fishBlue")
+            m.pyramid(0.14, 0.24, 0.14).at(x + 0.38, 1.06, s * 0.6).paint("spongeGlass")
             if (i, s) != (2, 1):
                 chair(m, x, s * 1.45, s)
     chair(m, 0.9, 2.3, 1, 34)
-    for x in (-1.55, 0, 1.55):
-        m.cylinder(0.16, 0.06, 8).at(x, 1.06, 0).paint("brass")
+    for x in (-1.55, 1.55):
         m.box(0.6, 0.06, 0.08).at(x, 1.36, 0).paint("brass")
         m.box(0.06, 0.4, 0.06).at(x, 1.06, 0).paint("brass")
         for k in (-0.26, 0, 0.26):
             m.box(0.09, 0.26, 0.09).at(x + k, 1.42, 0).paint("paintWhite")
-            m.cone(0.09, 0.24, 5).at(x + k, 1.7, 0).paint("sunGold").use("flame")
+            m.pyramid(0.16, 0.26, 0.16).at(x + k, 1.7, 0).paint("sunGold").use("flame")
     m.light(0, 1.9, 0)
     m.light(-2, 1.9, 0)
     m.light(2, 1.9, 0)
@@ -120,9 +118,8 @@ def table(m, v):
 
 def chair(m, x, z, s, turn=0):
     with m.group() as one:
-        m.box(0.56, 0.1, 0.5).at(0, 0.5, 0).paint("canvasRed")
         m.box(0.56, 0.8, 0.09).at(0, 0.55, s * 0.24).paint("wreckHullTop")
-        m.box(0.5, 0.5, 0.44).paint("wreckTar")
+        m.box(0.52, 0.56, 0.46).paint("canvasRed")
     one.turn(turn).at(x, 0, z)
 
 
@@ -160,7 +157,7 @@ def pipe(m, v):
     for x, y, r in ((-0.4, 1.0, 0.3), (0.3, 1.5, 0.22), (0.5, 0.7, 0.26), (-0.1, 1.9, 0.18)):
         m.ball(r, 1).at(x, y - r, 1.6).paint("cloudWhite")
     for x, z, r in ((-1.8, -1.0, 1.0), (1.8, -1.4, 1.1), (0, -3.4, 1.4)):
-        m.rock(r, 0.22).at(x, 0, z).paint("deepStone")
+        m.rock(r, 0.22).at(x, 0, z).paint("fenStone")
 
 
 @deep("deep-anchor")
@@ -252,27 +249,25 @@ def coins(m, v):
 
 @deep("deep-grate")
 def grate(m, v):
-    """A grate in a bank of snow and stone, with gold light behind the bars. It faces -z, towards the chain."""
-    with m.group() as g:
-        m.box(6.4, 3.2, 1.6).at(0, 0, -1.1).paint("inkStone")
-        m.box(3.6, 2.5, 0.2).at(0, 0.1, -0.3).paint("sunGold").use("lamp")
-        for k in range(6):
-            m.box(0.16, 2.7, 0.18).at(-1.5 + k * 0.6, 0, -0.1).paint("iron")
-        for y in (0.7, 1.8):
-            m.box(3.7, 0.16, 0.2).at(0, y, -0.08).paint("iron")
-        for s in (-1, 1):
-            m.box(0.6, 3.0, 0.7).at(s * 2.1, 0, -0.1).paint("tableStone")
-        m.box(5.2, 0.6, 0.9).at(0, 2.7, -0.1).paint("tableStone")
-        # Over it a small brass plate, and a bell push at the height of a crab.
-        m.box(1.0, 0.34, 0.08).at(0, 2.85, 0.38).paint("brass")
-        m.cylinder(0.08, 0.1, 7).tilt(x=90).at(2.1, 0.2, 0.28).paint("coralRed")
-        for x, z, r in ((-3.6, -0.6, 1.3), (3.6, -0.8, 1.4), (0, -2.4, 2.0)):
-            m.rock(r, 0.2).at(x, 0, z).paint("inkLight")
-            m.lathe([(r * 0.8, r * 0.7), (r * 0.4, r * 0.95)], 8).at(x, 0, z).paint("snow")
-        for k in range(9):
-            m.cylinder(0.2, 0.07, 8).at(-1.6 + (k * 53 % 33) / 10, 0.02 + (k % 2) * 0.05, 0.4 + (k * 31 % 13) / 10).paint(("crownGold", "crownGoldLight")[k % 2])
-    g.turn(180)
-    m.light(0, 1.4, -1)
+    """A grate in a bank of snow and stone, with gold light behind the bars."""
+    m.box(6.4, 3.2, 1.6).at(0, 0, -1.1).paint("inkStone")
+    m.box(3.6, 2.5, 0.2).at(0, 0.1, -0.3).paint("sunGold").use("lamp")
+    for k in range(6):
+        m.box(0.16, 2.7, 0.18).at(-1.5 + k * 0.6, 0, -0.1).paint("iron")
+    for y in (0.7, 1.8):
+        m.box(3.7, 0.16, 0.2).at(0, y, -0.08).paint("iron")
+    for s in (-1, 1):
+        m.box(0.6, 3.0, 0.7).at(s * 2.1, 0, -0.1).paint("tableStone")
+    m.box(5.2, 0.6, 0.9).at(0, 2.7, -0.1).paint("tableStone")
+    # Over it a small brass plate, and a bell push at the height of a crab.
+    m.box(1.0, 0.34, 0.08).at(0, 2.85, 0.38).paint("brass")
+    m.cylinder(0.08, 0.1, 7).tilt(x=90).at(2.1, 0.2, 0.28).paint("coralRed")
+    for x, z, r in ((-3.6, -0.6, 1.3), (3.6, -0.8, 1.4), (0, -2.4, 2.0)):
+        m.rock(r, 0.2).at(x, 0, z).paint("inkLight")
+        m.lathe([(r * 0.8, r * 0.7), (r * 0.4, r * 0.95)], 8).at(x, 0, z).paint("snow")
+    for k in range(6):
+        m.cylinder(0.2, 0.07, 6).at(-1.6 + (k * 53 % 33) / 10, 0.02 + (k % 2) * 0.05, 0.4 + (k * 31 % 13) / 10).paint(("crownGold", "crownGoldLight")[k % 2])
+    m.light(0, 1.4, 1)
 
 
 # --- What is found ---------------------------------------------------------------------------

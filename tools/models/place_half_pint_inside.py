@@ -39,7 +39,7 @@ hall.walls(drawers)
 
 
 def coin(m, x, y, z, k, r=0.17):
-    m.cylinder(r, 0.06, 8).tilt(x=(k * 41) % 50 - 25, z=(k * 67) % 50 - 25).at(x, y, z).paint(GOLD[k % 4])
+    m.cylinder(r, 0.06, 5).tilt(x=(k * 41) % 50 - 25, z=(k * 67) % 50 - 25).at(x, y, z).paint(GOLD[k % 4])
 
 
 @thing("hoard-heap", 2)
@@ -48,9 +48,9 @@ def heap(m, v):
     r, h = (2.0, 2.5) if v == 0 else (1.7, 1.7)
     m.lathe([(r, 0), (r * 0.82, h * 0.3), (r * 0.5, h * 0.66), (r * 0.18, h * 0.94), (0.05, h)], 11).paint("crownGoldDark")
     m.lathe([(r * 0.86, h * 0.26), (r * 0.6, h * 0.56), (r * 0.52, h * 0.6)], 11).paint("crownGold")
-    for k in range(26):
+    for k in range(17):
         a = k * 2.4
-        t = (k + 0.5) / 26
+        t = (k + 0.5) / 17
         coin(m, math.cos(a) * r * (1 - t) * 0.94, h * t * 0.96, math.sin(a) * r * (1 - t) * 0.94, k)
     if v:
         m.lathe([(0.2, 0), (0.06, 0.14), (0.06, 0.34), (0.3, 0.5), (0.34, 0.8)], 8).tilt(z=20).at(-0.5, h * 0.6, 0.6).paint("crownGoldPale")
