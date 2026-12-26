@@ -390,6 +390,7 @@ import { petPicture } from './pets/PetFigure';
 import { type PetKeeper, PetShow } from './pets/PetShow';
 import { calledPet } from './pets/petWords';
 import { PhotoMode } from './photo/PhotoMode';
+import { PodShow } from './pod/PodShow';
 import { PostSide } from './post/PostSide';
 import { waitingWords } from './post/words';
 import {
@@ -443,7 +444,7 @@ import { crownPlace } from './stormcrown/look';
 import { BELLS, CROWN, RingShow, ROPE, type Round } from './stormcrown/RingShow';
 import { StormShow } from './stormcrown/StormShow';
 import { SwallowDesk } from './swallow/SwallowDesk';
-import { SwallowShow } from './swallow/SwallowShow';
+import { type SwallowSeaWorld, SwallowShow } from './swallow/SwallowShow';
 import { newsLines } from './swallow/state';
 import { SWELTER_WATER, swelterPlace } from './swelter/look';
 import { SwelterShow } from './swelter/SwelterShow';
@@ -557,6 +558,8 @@ const STAMP_LANDS_MS = 330;
 /** Seconds the frame round a fish stays when the rod pulls at it, and with less flashing. */
 const STRUCK_SHOWN = 0.12;
 const STRUCK_SHOWN_LONG = 0.33;
+/** Metres round the middle of a great fish that whales keep out of. */
+const GREAT_FISH = 14;
 /** CSS pixels the level-up banner needs under the player panel before the catch card. */
 const BANNER_ROOM = 100;
 /** Seconds between the stand-in fish splashes that show off ripples. */
@@ -927,17 +930,31 @@ async function start(): Promise<void> {
       })
     : undefined;
   if (raft) scene.add(raft.group);
+  /** What the whales do to the sea about them. */
+  const whaleSea: SwallowSeaWorld = {
+    models,
+    ripple: (x, z) => ripple(x, z),
+    splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
+    foam: (x, z, from, to, life) => boats.wake.add(x, z, 0, 0, from, to, life),
+    playAt: (effect, x, z, options) => sound.playAt(effect, x, z, options),
+  };
   /** The whale with an inn in her, from outside. */
-  const swallow = world
-    ? new SwallowShow({
-        models,
-        ripple: (x, z) => ripple(x, z),
-        splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
-        foam: (x, z, from, to, life) => boats.wake.add(x, z, 0, 0, from, to, life),
-        playAt: (effect, x, z, options) => sound.playAt(effect, x, z, options),
+  const swallow = world ? new SwallowShow(whaleSea) : undefined;
+  if (swallow) scene.add(swallow.group);
+  /** The whales that travel, her nieces. */
+  const pod = world
+    ? new PodShow({
+        ...whaleSea,
+        say: (words) => say(words, HELM_NOTE_SECONDS),
+        room: (x, z) =>
+          Math.min(
+            boats.roomAt(x, z),
+            (dawdler?.away(x, z) ?? Number.POSITIVE_INFINITY) - DAWDLER.radius,
+            ...(hunts?.spots ?? []).map((at) => Math.hypot(at.x - x, at.z - z) - GREAT_FISH),
+          ),
       })
     : undefined;
-  if (swallow) scene.add(swallow.group);
+  if (pod) scene.add(pod.group);
   /** All of them, in the order the room counts them by (`hitchCode`). */
   const carriers = dawdler && raft && swallow ? ([dawdler, raft, swallow] as const) : [];
   /** Those with people on them. */
@@ -2149,7 +2166,7 @@ async function start(): Promise<void> {
       walker: { ...DAWDLER, at: () => (dawdler.isKnown ? dawdler.at : undefined) },
     }),
     visitors: () => hunts?.spots ?? [],
-    strays: () => strays.spots,
+    strays: () => [...strays.spots, ...(pod?.spots ?? [])],
     ...(raft && {
       rafts: { ...RAFTMARKET, at: () => (raft.isKnown ? raft.at : undefined) },
     }),
@@ -2705,6 +2722,7 @@ async function start(): Promise<void> {
         gearAuras,
         weather: weatherShow,
         strays,
+        pod,
         /** Shows a weather or season on this page alone; nothing goes back to the room's. */
         look: (weather?: Weather, season?: Season) => {
           lookAs.weather = weather;
@@ -2971,6 +2989,7 @@ async function start(): Promise<void> {
         child !== daylight?.group &&
         child !== raft?.group &&
         child !== swallow?.group &&
+        child !== pod?.group &&
         child !== inn?.rooms.group &&
         child !== seaShoals.group &&
         child !== passers.group &&
@@ -4207,6 +4226,7 @@ async function start(): Promise<void> {
     bargains: crewSide.bargains,
     unlanded: unlanded.deeds,
     firsts: firsts.has.size,
+    pod: pod?.minutes ?? 0,
   });
   /** A fish somebody asks for: its portrait, or its shape alone until one is in the book. */
   const fishPicture = (fishId: string, variant?: FishVariant): HTMLElement | undefined => {
@@ -6592,6 +6612,7 @@ async function start(): Promise<void> {
     ledges: (message) => ledges?.hear(message),
     late: (message) => late.hear(message),
     firsts: (message) => firsts.hear(message),
+    pod: (message) => pod?.hearMinutes(message),
     unlanded: (message) => {
       unlanded.hear(message);
       bagPanel.refresh();
@@ -8999,6 +9020,8 @@ async function start(): Promise<void> {
       pipeline.canvas,
     );
     swallow?.update(seconds, player.position, sky.dark > 0.5);
+    if (island) pod?.hear(island.pod, frameNow);
+    pod?.update(seconds, frameNow, player.position, crew.aboard !== undefined);
     inn?.update(seconds, player.position, inRoom);
     if (raft) {
       const on = carriedBy?.id === raft.id ? crew.aboard : undefined;
@@ -9786,6 +9809,7 @@ async function start(): Promise<void> {
                 ...(swallow
                   ? whaleAhead(swallow.away(atX, atZ), swallow.at, placesSeen.includes(SWALLOW.id))
                   : []),
+                ...(pod?.ahead(atX, atZ) ?? []),
                 ...(raft
                   ? raftsAhead(
                       raft.away(atX, atZ),

@@ -258,6 +258,11 @@ describe('the model files', () => {
             for (const value of [...version.min, ...version.max]) {
               expect(Math.abs(value)).toBeLessThanOrEqual(10);
             }
+          } else if (model.group === 'islet-pod') {
+            // A whale nine metres long, and what she breathes out.
+            for (const value of [...version.min, ...version.max]) {
+              expect(Math.abs(value)).toBeLessThanOrEqual(5);
+            }
           } else if (model.name === 'deep-whale-tail') {
             // The flukes of a whale ten metres long.
             for (const value of [...version.min, ...version.max]) {

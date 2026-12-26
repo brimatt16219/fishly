@@ -332,6 +332,8 @@ export const ROOM = {
   unlanded: 'unlanded',
   /** Room to browser only: a FirstsMessage, the page of Firsts and the pennants (`firsts.ts`). */
   firsts: 'firsts',
+  /** Room to browser only: a PodMessage, how long the player has kept the travelling whales company (`pod.ts`). */
+  pod: 'pod',
   /** Browser to room: a SwallowRequest, in or beside the Swallow. Room to browser: a SwallowMessage (`swallow.ts`). */
   swallow: 'swallow',
   /** Browser to room: a PintRequest, in or beside the Half-Pint. Room to browser: a PintMessage (`halfPint.ts`). */
@@ -399,6 +401,11 @@ export interface ClockChange extends TowChoice, PlaceChoice {
   at?: { x: number; z: number };
   /** Walks the Dawdler on to where its round comes nearest this player, or puts them on it. */
   dawdler?: true | 'on';
+  /**
+   * The travelling whales, for the whole room: the crossing that begins at the place `crossing` of
+   * the Swallow is `into` seconds old. For this player: `minutes` beside them, the last of them at once.
+   */
+  pod?: { crossing?: number; into?: number; minutes?: number };
   /**
    * The Swallow, for the whole room: she has just opened at the place `breath`, or shuts in
    * `left` seconds. For this player: `go` puts them into one of her rooms, and `sneeze` out

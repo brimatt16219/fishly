@@ -117,7 +117,7 @@ const PEOPLE: readonly Townsperson[] = [
       'Four berths behind the baleen. A fifth boat, she keeps in her cheek. It has never been scratched.',
       'The sign has a bird on it. I painted it before I understood what sort of swallow it was.',
       'While she is up, you sail out by the curtain here. While she is under, you will want my wife, and the pepper.',
-      'A whole pod of them travels past now and then. Her nieces, we think. They are the image of her round the eye.',
+      'On every full hour four of them lie beside her. Her nieces, we think. They are the image of her round the eye.',
     ],
     says: [
       {
@@ -243,9 +243,9 @@ const stand = (room: string, x: number, z: number, facing: number) => ({
  * every server and every page has her in the same spot. While she is up she carries
  * players as the Dawdler does; her rooms are in `insides/swallowInsides.ts`.
  *
- * Of the whales that travel (task 5.77) nothing is built yet: Norbert speaks of them,
- * and Odile of the Hum Below. Where they are to be tied in is said in
- * `apps/server/src/room/Swallow.ts`, in what is said over its `tick`.
+ * The whales that travel (`pod.ts`) lie beside her at two of her places in every hour of
+ * real time: Norbert speaks of them, and Odile of the Hum Below. Change `SWALLOW_SECONDS`
+ * and `POD.every` together, or they come when she is not there.
  */
 export const SWALLOW: SwallowRules = {
   id: 'swallow',

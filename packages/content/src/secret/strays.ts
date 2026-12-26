@@ -40,9 +40,10 @@ export const STRAY_SECRETS: Readonly<Record<string, FishSecret>> = {
   }),
 };
 
-/** The chance of one of them out of all casts under its weather. */
+/** The chance of one of them out of all casts under its weather, or behind the travelling whales (`pod.ts`). */
 export const STRAY_ODDS: Readonly<Partial<Record<RarityId, number>>> = {
   uncommon: 0.1,
   rare: 0.035,
   epic: 0.012,
+  legendary: 0.004,
 };

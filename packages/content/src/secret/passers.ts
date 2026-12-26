@@ -62,6 +62,7 @@ export const PASSER_ODDS: PasserOdds = {
     'on-the-way': 'It is no water but a page: a traveller has no outline that would give it away.',
     'under-a-stray':
       'It is no water but a page: what comes with a stray weather is seen by the weather.',
+    'in-the-wake': 'It is no water but a page: what comes along behind the whales is seen by them.',
     'bed-pool': 'One kind of fish lives in it.',
     'sootpoppy-pool': 'What comes to a flower comes once.',
     'wickbell-pool': 'What comes to a flower comes once.',

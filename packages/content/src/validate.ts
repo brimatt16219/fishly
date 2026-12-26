@@ -535,8 +535,9 @@ function checkEarn(entry: Entry, earn: Earn, content: Content): void {
       entry.whole('earn.coats', earn.coats, 1, content.variants.coats.length);
       break;
     case 'chests':
-      if (earn.chests !== content.flotsam.prize.chests) {
-        entry.fail('earn.chests must be the chest its prize is certain by.');
+      // Up to the chest that brings the prize of the flotsam the odds of it have the say.
+      if (!(earn.chests >= content.flotsam.prize.chests)) {
+        entry.fail('earn.chests must be the chest its prize is certain by, or a later one.');
       }
       break;
     case 'lost':
@@ -613,6 +614,9 @@ function checkEarn(entry: Entry, earn: Earn, content: Content): void {
       entry.whole('earn.count', earn.count, 1, content.homes.houses.length);
       break;
     case 'lamps':
+      break;
+    case 'pod':
+      entry.whole('earn.minutes', earn.minutes, 1, 200);
       break;
     case 'rounds':
     case 'evenings':

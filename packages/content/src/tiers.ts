@@ -311,6 +311,8 @@ export function tiersOf(content: TierContent): Tiers {
         return { level: 140 };
       // By then nearly everybody has lost a great fish (`pnpm unlanded`).
       case 'unlanded':
+      // They cross once an hour, far out, where the first boats seldom go.
+      case 'pod':
       case 'firsts':
       case 'stars':
         return { level: 40 };

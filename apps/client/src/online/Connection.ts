@@ -112,6 +112,7 @@ import {
   type PlaceRequest,
   type PlaytestMessage,
   type PlaytestRequest,
+  type PodMessage,
   type PostMessage,
   type PostRequest,
   type PourMessage,
@@ -316,6 +317,8 @@ export interface IslandView {
   dawdler: number;
   /** The real time in whole seconds, by which the stray weathers wander. */
   strays: number;
+  /** Seconds the travelling whales are into their clock. Written every few seconds. */
+  pod: number;
   /** Which stay at a berth Raftmarket is on, and the seconds left of it. Written every few seconds. */
   raft: number;
   raftLeft: number;
@@ -477,6 +480,7 @@ export interface RoomEvents {
   unlanded(message: UnlandedMessage): void;
   /** The page of Firsts, and the pennants on the water. */
   firsts(message: FirstsMessage): void;
+  pod(message: PodMessage): void;
   swallow(message: SwallowMessage): void;
   halfPint(message: PintMessage): void;
   /** The copper forks and the great jar of Lee Harbour. */
@@ -1081,6 +1085,7 @@ export class Connection implements FishingLink {
     on(ROOM.late, (message: LateMessage) => this.events.late(message));
     on(ROOM.unlanded, (message: UnlandedMessage) => this.events.unlanded(message));
     on(ROOM.firsts, (message: FirstsMessage) => this.events.firsts(message));
+    on(ROOM.pod, (message: PodMessage) => this.events.pod(message));
     on(ROOM.swallow, (message: SwallowMessage) => this.events.swallow(message));
     on(ROOM.halfPint, (message: PintMessage) => this.events.halfPint(message));
     on(ROOM.jar, (message: JarMessage) => this.events.jar(message));
