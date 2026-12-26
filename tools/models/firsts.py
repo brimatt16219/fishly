@@ -38,8 +38,8 @@ def bloom(m, kind):
     elif kind == 2:
         # Wickbell: a bell that hangs under the tip.
         stick(m, (1.56, 0.02), (1.56, -0.1), "steamGreen", 0.03)
-        plate(m, [(1.5, -0.08), (1.4, -0.36), (1.34, -0.42), (1.78, -0.42), (1.72, -0.36), (1.62, -0.08)], "emberRose", 0.24).use("flame")
-        plate(m, [(1.5, -0.4), (1.56, -0.56), (1.62, -0.4)], "emberWhite", 0.12).use("flame")
+        plate(m, [(1.5, -0.08), (1.4, -0.31), (1.34, -0.37), (1.78, -0.37), (1.72, -0.31), (1.62, -0.08)], "emberRose", 0.24).use("flame")
+        plate(m, [(1.5, -0.35), (1.56, -0.48), (1.62, -0.35)], "emberWhite", 0.12).use("flame")
     elif kind == 3:
         # Cinderposy: three small ones, one behind another.
         for i, z in enumerate((1.34, 1.52, 1.7)):
