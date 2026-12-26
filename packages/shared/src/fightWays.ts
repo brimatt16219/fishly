@@ -46,6 +46,12 @@ export interface WayTools {
 const HOME = { from: 0.36, to: 0.64 };
 const home = (place: number): number => Math.min(HOME.to, Math.max(HOME.from, place));
 
+/** The ways that are written here. The first eight are in `fishPath.ts`. */
+const LATER: ReadonlySet<string> = new Set([
+  ...['skater', 'froster', 'burrower', 'bolter', 'rider', 'pair', 'swaller', 'shoulderer'],
+  ...['doubler', 'listener', 'singer', 'bower', 'shier', 'slipper'],
+]);
+
 type Speeds = { speed: number; reach: number; pause: number };
 
 export class Ways {
@@ -97,6 +103,8 @@ export class Ways {
 
   /** The next move of one of the later ways, or nothing for the first eight. */
   move(behaviour: string, own: Speeds): Move | undefined {
+    // Before anything is drawn by lot: the first eight go exactly as they did before there were more.
+    if (!LATER.has(behaviour)) return undefined;
     const { rules, position, random, between, at, stepsFor, journey, away } = this.tools;
     const { speed, reach } = own;
     const { ways } = rules;

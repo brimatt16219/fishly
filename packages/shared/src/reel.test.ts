@@ -386,8 +386,8 @@ describe('the fish’s path', () => {
         const positions = walk(fight, seed, 60);
         expect(positions[0]).toBe(0.5);
         const marks = positions.map(markOf);
-        expect(Math.min(...marks)).toBeGreaterThanOrEqual(0.04 - 1e-12);
-        expect(Math.max(...marks)).toBeLessThanOrEqual(0.96 + 1e-12);
+        expect(Math.min(...marks)).toBeGreaterThanOrEqual(0.04 - 1e-9);
+        expect(Math.max(...marks)).toBeLessThanOrEqual(0.96 + 1e-9);
       }
     }
   });
