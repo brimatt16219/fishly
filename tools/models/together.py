@@ -36,7 +36,7 @@ def rope_end(m, v):
         m.cylinder(r, 0.1, 9).at(0.55, i * 0.09, 0.3).paint("rope" if i % 2 == 0 else "net")
 
 
-@model("beach-ball", "props")
+@model("beach-ball", "props", sits="free")
 def beach_ball(m, v):
     """Larger than life, as it has to be seen in the air. Its middle is its middle."""
     bands = (
