@@ -27,12 +27,12 @@ const DEEP: Outline = line(SHAPE.deep);
 /** The foot of the cliff comes down into the water: between these two nobody goes round it. */
 const FOOT: readonly Outline[] = [
   [
-    [-12, -28.4],
-    [-11, -20.6],
+    [-14, -33.2],
+    [-15.2, -18.2],
   ],
   [
-    [12, -28.4],
-    [11, -20.6],
+    [14, -33.2],
+    [15.2, -18.2],
   ],
 ];
 

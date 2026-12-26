@@ -288,6 +288,7 @@ export {
   writeCrewRecord,
 } from './crews.ts';
 export * from './cups.ts';
+export * from './daylight.ts';
 export {
   byTheWater,
   carriedOn,

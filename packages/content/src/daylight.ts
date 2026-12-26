@@ -2,6 +2,7 @@ import type { Beast, BeastKind, BeastStand, DaylightRules } from './daylightType
 import { onDaylight } from './places/oldDaylight/at.ts';
 import shape from './places/oldDaylight.json' with { type: 'json' };
 import type { Corner } from './types.ts';
+import { WORLD_RULES } from './world.ts';
 
 /**
  * What Old Daylight does (tasks 5.69.1 to 5.69.3): the last light of the old
@@ -16,12 +17,14 @@ const spot = ([x = 0, z = 0]: readonly number[]): Corner => {
   const at = onDaylight(x, z);
   return [at.x, at.z];
 };
+const { ground: GROUND, shelf: SHELF } = shape.levels;
 const stand = (
   at: keyof typeof shape.nodes,
   turn: number,
   down: Corner,
   over?: string,
-): BeastStand => ({ at, turn, down: spot(down), ...(over && { over }) });
+  y = GROUND,
+): BeastStand => ({ at, turn, y, down: spot(down), ...(over && { over }) });
 
 const DEEP = 'the deep of the lake';
 const FERNS = 'the pool in the ferns';
@@ -46,11 +49,11 @@ const STANDS: Readonly<Record<string, BeastStand>> = {
   lowPan: stand('tB', 75, [88.4, -17], 'the Pans'),
   highPan: stand('tC', 50, [82.4, -39], 'the Pans'),
   // The rim: the bay, and the grey pool.
-  bay: stand('by', 90, [54.6, 43.4], 'the bay'),
+  bay: stand('by', 90, [50.4, 42.6], 'the bay'),
   rimPool: stand('rp', 180, [73, 17], 'the grey pool'),
   // The ledge, and where the two that fly come down.
-  ledgeWest: stand('ha', 0, [-9.2, -35.4], DEEP),
-  ledgeEast: stand('hb', 0, [9.2, -35.4], DEEP),
+  ledgeWest: stand('ha', 0, [-8.4, -32.4], DEEP, SHELF),
+  ledgeEast: stand('hb', 0, [8.4, -32.4], DEEP, SHELF),
   spit: stand('k1', 215, [94, 26]),
   camp: stand('k2', 40, [-42, 60.4]),
   north: stand('k3', 190, [50, -57.4]),
@@ -208,6 +211,8 @@ export const DAYLIGHT: DaylightRules = {
   place: 'old-daylight',
   area: 'old-daylight',
   light: { ...light, ...onDaylight(light.x, light.z) },
+  ground: GROUND,
+  hour: WORLD_RULES.dayLengthSeconds / 24,
   // An hour is a minute: three of them in all.
   hours: { sinks: 18, down: 18.6, breathes: 19.6, rises: 20.4, up: 21, dawn: 6 },
   breath: 8,
@@ -257,6 +262,7 @@ export const DAYLIGHT: DaylightRules = {
   },
   stands: STANDS,
   beasts: BEASTS,
+  oldest: 'beast-gable',
   nodes: Object.fromEntries(Object.entries(shape.nodes).map(([id, at]) => [id, spot(at)])),
   roads: shape.roads,
   lift: {

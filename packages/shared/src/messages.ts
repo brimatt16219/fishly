@@ -287,6 +287,8 @@ export const ROOM = {
   frost: 'frost',
   /** Browser to room: a PourRequest, at a jug of Swelter. Room to browser: a PourMessage. */
   pour: 'pour',
+  /** Browser to room: a DaylightRequest, to a beast of Old Daylight. Room to browser: a DaylightMessage (`daylight.ts`). */
+  daylight: 'daylight',
   /** Browser to room: a StormRequest, on the Stormcrown Isles. Room to browser: a StormMessage. */
   storm: 'storm',
   /** Browser to room: a ChoirRequest. Room to browser: a ChoirMessage, of the whirlpools and the song. */

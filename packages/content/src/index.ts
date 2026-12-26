@@ -270,6 +270,7 @@ export { CREW_RULES } from './places/crews/crews.ts';
 export { HAGGLE } from './places/crews/haggle.ts';
 export { PARROT } from './places/crews/people.ts';
 export { LASHINGS_SHOW } from './places/lashings/show.ts';
+export { SHAPE as OLD_DAYLIGHT_SHAPE } from './places/oldDaylight/shape.ts';
 export {
   type IsleDisc,
   type NeckRules,

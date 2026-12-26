@@ -30,6 +30,8 @@ export interface BeastStand {
   /** A spot of the roads (`places/oldDaylight.json`), and the way it faces there, in degrees: 0 is towards +z. */
   at: string;
   turn: number;
+  /** How high the ground is there. */
+  y: number;
   /** Where those it carries get on and off, in the sea: firm ground beside its head or its flank. */
   down: Corner;
   /** What one fishes from there, for the words on the page. */
@@ -80,6 +82,10 @@ export interface DaylightRules {
   place: string;
   area: AreaId;
   light: LightRules;
+  /** How high its ground is, but for the High Shelf. */
+  ground: number;
+  /** Seconds of one hour of the game (`world.ts`). */
+  hour: number;
   hours: RingHours;
   /** Seconds of one breath, in and out. */
   breath: number;
@@ -90,6 +96,8 @@ export interface DaylightRules {
   kinds: Readonly<Record<BeastKindId, BeastKind>>;
   stands: Readonly<Record<string, BeastStand>>;
   beasts: readonly Beast[];
+  /** The one that has its back to the lake in the ring. */
+  oldest: string;
   /** The spots of the roads, in the sea, and the roads between them. */
   nodes: Readonly<Record<string, Corner>>;
   roads: readonly (readonly string[])[];

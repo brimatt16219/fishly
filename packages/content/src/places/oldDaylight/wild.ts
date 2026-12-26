@@ -191,7 +191,7 @@ const COLD = grown(
     count: 104,
     seed: 6970,
     half: 1.9,
-    avoid: [clear(94, 26, 3), clear(54.6, 43.4, 3)],
+    avoid: [clear(94, 26, 3), clear(50.4, 42.6, 3)],
     seeds: [
       { model: 'dawn-treefern', variant: 1, room: 2.4, often: 1.6 },
       { model: 'dawn-scale', variant: 1, room: 2, often: 1.4 },
