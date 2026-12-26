@@ -55,10 +55,7 @@
         "accounts_provider_subject": {
           "name": "accounts_provider_subject",
           "nullsNotDistinct": false,
-          "columns": [
-            "provider",
-            "subject"
-          ]
+          "columns": ["provider", "subject"]
         }
       },
       "policies": {},
@@ -95,12 +92,8 @@
           "name": "altar_drawn_player_id_players_id_fk",
           "tableFrom": "altar_drawn",
           "tableTo": "players",
-          "columnsFrom": [
-            "player_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["player_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -108,10 +101,7 @@
       "compositePrimaryKeys": {
         "altar_drawn_player_id_enchant_id_pk": {
           "name": "altar_drawn_player_id_enchant_id_pk",
-          "columns": [
-            "player_id",
-            "enchant_id"
-          ]
+          "columns": ["player_id", "enchant_id"]
         }
       },
       "uniqueConstraints": {},
@@ -226,12 +216,8 @@
           "name": "auth_account_user_id_auth_user_id_fk",
           "tableFrom": "auth_account",
           "tableTo": "auth_user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -319,12 +305,8 @@
           "name": "auth_session_user_id_auth_user_id_fk",
           "tableFrom": "auth_session",
           "tableTo": "auth_user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -334,9 +316,7 @@
         "auth_session_token_unique": {
           "name": "auth_session_token_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "token"
-          ]
+          "columns": ["token"]
         }
       },
       "policies": {},
@@ -399,9 +379,7 @@
         "auth_user_email_unique": {
           "name": "auth_user_email_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "email"
-          ]
+          "columns": ["email"]
         }
       },
       "policies": {},
@@ -504,12 +482,8 @@
           "name": "bait_player_id_players_id_fk",
           "tableFrom": "bait",
           "tableTo": "players",
-          "columnsFrom": [
-            "player_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["player_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -517,10 +491,7 @@
       "compositePrimaryKeys": {
         "bait_player_id_bait_id_pk": {
           "name": "bait_player_id_bait_id_pk",
-          "columns": [
-            "player_id",
-            "bait_id"
-          ]
+          "columns": ["player_id", "bait_id"]
         }
       },
       "uniqueConstraints": {},
@@ -573,10 +544,7 @@
       "compositePrimaryKeys": {
         "bars_hash_kind_pk": {
           "name": "bars_hash_kind_pk",
-          "columns": [
-            "hash",
-            "kind"
-          ]
+          "columns": ["hash", "kind"]
         }
       },
       "uniqueConstraints": {},
@@ -618,12 +586,8 @@
           "name": "beds_player_id_players_id_fk",
           "tableFrom": "beds",
           "tableTo": "players",
-          "columnsFrom": [
-            "player_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["player_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -671,12 +635,8 @@
           "name": "blocks_blocker_id_players_id_fk",
           "tableFrom": "blocks",
           "tableTo": "players",
-          "columnsFrom": [
-            "blocker_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["blocker_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -684,12 +644,8 @@
           "name": "blocks_blocked_id_players_id_fk",
           "tableFrom": "blocks",
           "tableTo": "players",
-          "columnsFrom": [
-            "blocked_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["blocked_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -699,10 +655,7 @@
         "blocks_pair": {
           "name": "blocks_pair",
           "nullsNotDistinct": false,
-          "columns": [
-            "blocker_id",
-            "blocked_id"
-          ]
+          "columns": ["blocker_id", "blocked_id"]
         }
       },
       "policies": {},
@@ -778,12 +731,8 @@
           "name": "book_standings_player_id_players_id_fk",
           "tableFrom": "book_standings",
           "tableTo": "players",
-          "columnsFrom": [
-            "player_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["player_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -850,12 +799,8 @@
           "name": "boss_records_player_id_players_id_fk",
           "tableFrom": "boss_records",
           "tableTo": "players",
-          "columnsFrom": [
-            "player_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["player_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -863,10 +808,7 @@
       "compositePrimaryKeys": {
         "boss_records_player_id_boss_id_pk": {
           "name": "boss_records_player_id_boss_id_pk",
-          "columns": [
-            "player_id",
-            "boss_id"
-          ]
+          "columns": ["player_id", "boss_id"]
         }
       },
       "uniqueConstraints": {},
@@ -908,12 +850,8 @@
           "name": "crates_player_id_players_id_fk",
           "tableFrom": "crates",
           "tableTo": "players",
-          "columnsFrom": [
-            "player_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["player_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -921,10 +859,7 @@
       "compositePrimaryKeys": {
         "crates_player_id_crate_id_pk": {
           "name": "crates_player_id_crate_id_pk",
-          "columns": [
-            "player_id",
-            "crate_id"
-          ]
+          "columns": ["player_id", "crate_id"]
         }
       },
       "uniqueConstraints": {},
@@ -1016,12 +951,8 @@
           "name": "day_catches_player_id_players_id_fk",
           "tableFrom": "day_catches",
           "tableTo": "players",
-          "columnsFrom": [
-            "player_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["player_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1029,10 +960,7 @@
       "compositePrimaryKeys": {
         "day_catches_day_player_id_pk": {
           "name": "day_catches_day_player_id_pk",
-          "columns": [
-            "day",
-            "player_id"
-          ]
+          "columns": ["day", "player_id"]
         }
       },
       "uniqueConstraints": {},
@@ -1213,12 +1141,8 @@
           "name": "friends_low_id_players_id_fk",
           "tableFrom": "friends",
           "tableTo": "players",
-          "columnsFrom": [
-            "low_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["low_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1226,12 +1150,8 @@
           "name": "friends_high_id_players_id_fk",
           "tableFrom": "friends",
           "tableTo": "players",
-          "columnsFrom": [
-            "high_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["high_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1241,10 +1161,7 @@
         "friends_pair": {
           "name": "friends_pair",
           "nullsNotDistinct": false,
-          "columns": [
-            "low_id",
-            "high_id"
-          ]
+          "columns": ["low_id", "high_id"]
         }
       },
       "policies": {},
@@ -1352,12 +1269,8 @@
           "name": "furniture_player_id_players_id_fk",
           "tableFrom": "furniture",
           "tableTo": "players",
-          "columnsFrom": [
-            "player_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["player_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1437,12 +1350,8 @@
           "name": "guest_stickers_owner_id_players_id_fk",
           "tableFrom": "guest_stickers",
           "tableTo": "players",
-          "columnsFrom": [
-            "owner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["owner_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1450,12 +1359,8 @@
           "name": "guest_stickers_visitor_id_players_id_fk",
           "tableFrom": "guest_stickers",
           "tableTo": "players",
-          "columnsFrom": [
-            "visitor_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["visitor_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1463,11 +1368,7 @@
       "compositePrimaryKeys": {
         "guest_stickers_owner_id_visitor_id_day_pk": {
           "name": "guest_stickers_owner_id_visitor_id_day_pk",
-          "columns": [
-            "owner_id",
-            "visitor_id",
-            "day"
-          ]
+          "columns": ["owner_id", "visitor_id", "day"]
         }
       },
       "uniqueConstraints": {},
@@ -1540,12 +1441,8 @@
           "name": "guild_asks_guild_id_guilds_id_fk",
           "tableFrom": "guild_asks",
           "tableTo": "guilds",
-          "columnsFrom": [
-            "guild_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["guild_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1553,12 +1450,8 @@
           "name": "guild_asks_player_id_players_id_fk",
           "tableFrom": "guild_asks",
           "tableTo": "players",
-          "columnsFrom": [
-            "player_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["player_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1566,12 +1459,8 @@
           "name": "guild_asks_by_id_players_id_fk",
           "tableFrom": "guild_asks",
           "tableTo": "players",
-          "columnsFrom": [
-            "by_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["by_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1581,11 +1470,7 @@
         "guild_asks_once": {
           "name": "guild_asks_once",
           "nullsNotDistinct": false,
-          "columns": [
-            "guild_id",
-            "player_id",
-            "kind"
-          ]
+          "columns": ["guild_id", "player_id", "kind"]
         }
       },
       "policies": {},
@@ -1628,12 +1513,8 @@
           "name": "guild_decor_guild_id_guilds_id_fk",
           "tableFrom": "guild_decor",
           "tableTo": "guilds",
-          "columnsFrom": [
-            "guild_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["guild_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1641,11 +1522,7 @@
       "compositePrimaryKeys": {
         "guild_decor_guild_id_kind_content_id_pk": {
           "name": "guild_decor_guild_id_kind_content_id_pk",
-          "columns": [
-            "guild_id",
-            "kind",
-            "content_id"
-          ]
+          "columns": ["guild_id", "kind", "content_id"]
         }
       },
       "uniqueConstraints": {},
@@ -1689,12 +1566,8 @@
           "name": "guild_gifts_player_id_players_id_fk",
           "tableFrom": "guild_gifts",
           "tableTo": "players",
-          "columnsFrom": [
-            "player_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["player_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1702,11 +1575,7 @@
       "compositePrimaryKeys": {
         "guild_gifts_player_id_month_gift_id_pk": {
           "name": "guild_gifts_player_id_month_gift_id_pk",
-          "columns": [
-            "player_id",
-            "month",
-            "gift_id"
-          ]
+          "columns": ["player_id", "month", "gift_id"]
         }
       },
       "uniqueConstraints": {},
@@ -1783,12 +1652,8 @@
           "name": "guild_members_player_id_players_id_fk",
           "tableFrom": "guild_members",
           "tableTo": "players",
-          "columnsFrom": [
-            "player_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["player_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1796,12 +1661,8 @@
           "name": "guild_members_guild_id_guilds_id_fk",
           "tableFrom": "guild_members",
           "tableTo": "guilds",
-          "columnsFrom": [
-            "guild_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["guild_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1898,12 +1759,8 @@
           "name": "guild_news_guild_id_guilds_id_fk",
           "tableFrom": "guild_news",
           "tableTo": "guilds",
-          "columnsFrom": [
-            "guild_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["guild_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1911,12 +1768,8 @@
           "name": "guild_news_player_id_players_id_fk",
           "tableFrom": "guild_news",
           "tableTo": "players",
-          "columnsFrom": [
-            "player_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["player_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -1969,12 +1822,8 @@
           "name": "guild_parts_guild_id_guilds_id_fk",
           "tableFrom": "guild_parts",
           "tableTo": "guilds",
-          "columnsFrom": [
-            "guild_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["guild_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -1982,12 +1831,8 @@
           "name": "guild_parts_player_id_players_id_fk",
           "tableFrom": "guild_parts",
           "tableTo": "players",
-          "columnsFrom": [
-            "player_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["player_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1995,11 +1840,7 @@
       "compositePrimaryKeys": {
         "guild_parts_guild_id_week_player_id_pk": {
           "name": "guild_parts_guild_id_week_player_id_pk",
-          "columns": [
-            "guild_id",
-            "week",
-            "player_id"
-          ]
+          "columns": ["guild_id", "week", "player_id"]
         }
       },
       "uniqueConstraints": {},
@@ -2072,12 +1913,8 @@
           "name": "guild_results_guild_id_guilds_id_fk",
           "tableFrom": "guild_results",
           "tableTo": "guilds",
-          "columnsFrom": [
-            "guild_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["guild_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -2085,22 +1922,14 @@
       "compositePrimaryKeys": {
         "guild_results_month_board_place_pk": {
           "name": "guild_results_month_board_place_pk",
-          "columns": [
-            "month",
-            "board",
-            "place"
-          ]
+          "columns": ["month", "board", "place"]
         }
       },
       "uniqueConstraints": {
         "guild_results_once": {
           "name": "guild_results_once",
           "nullsNotDistinct": false,
-          "columns": [
-            "month",
-            "board",
-            "guild_id"
-          ]
+          "columns": ["month", "board", "guild_id"]
         }
       },
       "policies": {},
@@ -2245,12 +2074,8 @@
           "name": "guild_scores_guild_id_guilds_id_fk",
           "tableFrom": "guild_scores",
           "tableTo": "guilds",
-          "columnsFrom": [
-            "guild_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["guild_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -2258,12 +2083,8 @@
           "name": "guild_scores_player_id_players_id_fk",
           "tableFrom": "guild_scores",
           "tableTo": "players",
-          "columnsFrom": [
-            "player_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["player_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2271,11 +2092,7 @@
       "compositePrimaryKeys": {
         "guild_scores_guild_id_month_player_id_pk": {
           "name": "guild_scores_guild_id_month_player_id_pk",
-          "columns": [
-            "guild_id",
-            "month",
-            "player_id"
-          ]
+          "columns": ["guild_id", "month", "player_id"]
         }
       },
       "uniqueConstraints": {},
@@ -2332,12 +2149,8 @@
           "name": "guild_tanks_guild_id_guilds_id_fk",
           "tableFrom": "guild_tanks",
           "tableTo": "guilds",
-          "columnsFrom": [
-            "guild_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["guild_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2345,10 +2158,7 @@
       "compositePrimaryKeys": {
         "guild_tanks_guild_id_tank_id_pk": {
           "name": "guild_tanks_guild_id_tank_id_pk",
-          "columns": [
-            "guild_id",
-            "tank_id"
-          ]
+          "columns": ["guild_id", "tank_id"]
         }
       },
       "uniqueConstraints": {},
@@ -2404,12 +2214,8 @@
           "name": "guild_weeks_guild_id_guilds_id_fk",
           "tableFrom": "guild_weeks",
           "tableTo": "guilds",
-          "columnsFrom": [
-            "guild_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["guild_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2417,10 +2223,7 @@
       "compositePrimaryKeys": {
         "guild_weeks_guild_id_week_pk": {
           "name": "guild_weeks_guild_id_week_pk",
-          "columns": [
-            "guild_id",
-            "week"
-          ]
+          "columns": ["guild_id", "week"]
         }
       },
       "uniqueConstraints": {},
@@ -2576,12 +2379,8 @@
           "name": "guilds_heir_id_players_id_fk",
           "tableFrom": "guilds",
           "tableTo": "players",
-          "columnsFrom": [
-            "heir_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["heir_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -2672,12 +2471,8 @@
           "name": "halls_player_id_players_id_fk",
           "tableFrom": "halls",
           "tableTo": "players",
-          "columnsFrom": [
-            "player_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["player_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2751,12 +2546,8 @@
           "name": "hunt_records_player_id_players_id_fk",
           "tableFrom": "hunt_records",
           "tableTo": "players",
-          "columnsFrom": [
-            "player_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["player_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -2764,10 +2555,7 @@
       "compositePrimaryKeys": {
         "hunt_records_player_id_hunt_id_pk": {
           "name": "hunt_records_player_id_hunt_id_pk",
-          "columns": [
-            "player_id",
-            "hunt_id"
-          ]
+          "columns": ["player_id", "hunt_id"]
         }
       },
       "uniqueConstraints": {},
@@ -2975,12 +2763,8 @@
           "name": "items_player_id_players_id_fk",
           "tableFrom": "items",
           "tableTo": "players",
-          "columnsFrom": [
-            "player_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["player_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -2988,12 +2772,8 @@
           "name": "items_caught_by_players_id_fk",
           "tableFrom": "items",
           "tableTo": "players",
-          "columnsFrom": [
-            "caught_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["caught_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -3001,12 +2781,8 @@
           "name": "items_guild_id_guilds_id_fk",
           "tableFrom": "items",
           "tableTo": "guilds",
-          "columnsFrom": [
-            "guild_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["guild_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -3104,12 +2880,8 @@
           "name": "jobs_player_id_players_id_fk",
           "tableFrom": "jobs",
           "tableTo": "players",
-          "columnsFrom": [
-            "player_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["player_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -3117,12 +2889,7 @@
       "compositePrimaryKeys": {
         "jobs_player_id_town_day_slot_pk": {
           "name": "jobs_player_id_town_day_slot_pk",
-          "columns": [
-            "player_id",
-            "town",
-            "day",
-            "slot"
-          ]
+          "columns": ["player_id", "town", "day", "slot"]
         }
       },
       "uniqueConstraints": {},
@@ -3218,12 +2985,8 @@
           "name": "ledger_player_id_players_id_fk",
           "tableFrom": "ledger",
           "tableTo": "players",
-          "columnsFrom": [
-            "player_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["player_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -3291,12 +3054,8 @@
           "name": "letter_reads_player_id_players_id_fk",
           "tableFrom": "letter_reads",
           "tableTo": "players",
-          "columnsFrom": [
-            "player_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["player_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -3304,12 +3063,8 @@
           "name": "letter_reads_letter_id_letters_id_fk",
           "tableFrom": "letter_reads",
           "tableTo": "letters",
-          "columnsFrom": [
-            "letter_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["letter_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -3317,10 +3072,7 @@
       "compositePrimaryKeys": {
         "letter_reads_player_id_letter_id_pk": {
           "name": "letter_reads_player_id_letter_id_pk",
-          "columns": [
-            "player_id",
-            "letter_id"
-          ]
+          "columns": ["player_id", "letter_id"]
         }
       },
       "uniqueConstraints": {},
@@ -3435,12 +3187,8 @@
           "name": "letters_player_id_players_id_fk",
           "tableFrom": "letters",
           "tableTo": "players",
-          "columnsFrom": [
-            "player_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["player_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -3450,9 +3198,7 @@
         "letters_key_unique": {
           "name": "letters_key_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "key"
-          ]
+          "columns": ["key"]
         }
       },
       "policies": {},
@@ -3576,12 +3322,8 @@
           "name": "lost_fish_player_id_players_id_fk",
           "tableFrom": "lost_fish",
           "tableTo": "players",
-          "columnsFrom": [
-            "player_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["player_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -3876,12 +3618,8 @@
           "name": "pets_player_id_players_id_fk",
           "tableFrom": "pets",
           "tableTo": "players",
-          "columnsFrom": [
-            "player_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["player_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -3889,10 +3627,7 @@
       "compositePrimaryKeys": {
         "pets_player_id_kind_id_pk": {
           "name": "pets_player_id_kind_id_pk",
-          "columns": [
-            "player_id",
-            "kind_id"
-          ]
+          "columns": ["player_id", "kind_id"]
         }
       },
       "uniqueConstraints": {},
@@ -4168,12 +3903,8 @@
           "name": "players_account_id_accounts_id_fk",
           "tableFrom": "players",
           "tableTo": "accounts",
-          "columnsFrom": [
-            "account_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["account_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -4183,9 +3914,7 @@
         "players_account_id_unique": {
           "name": "players_account_id_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "account_id"
-          ]
+          "columns": ["account_id"]
         }
       },
       "policies": {},
@@ -4258,12 +3987,8 @@
           "name": "quests_player_id_players_id_fk",
           "tableFrom": "quests",
           "tableTo": "players",
-          "columnsFrom": [
-            "player_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["player_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -4271,10 +3996,7 @@
       "compositePrimaryKeys": {
         "quests_player_id_quest_id_pk": {
           "name": "quests_player_id_quest_id_pk",
-          "columns": [
-            "player_id",
-            "quest_id"
-          ]
+          "columns": ["player_id", "quest_id"]
         }
       },
       "uniqueConstraints": {},
@@ -4400,12 +4122,8 @@
           "name": "reports_reporter_id_players_id_fk",
           "tableFrom": "reports",
           "tableTo": "players",
-          "columnsFrom": [
-            "reporter_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["reporter_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         },
@@ -4413,12 +4131,8 @@
           "name": "reports_reported_id_players_id_fk",
           "tableFrom": "reports",
           "tableTo": "players",
-          "columnsFrom": [
-            "reported_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["reported_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -4484,12 +4198,8 @@
           "name": "requests_player_id_players_id_fk",
           "tableFrom": "requests",
           "tableTo": "players",
-          "columnsFrom": [
-            "player_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["player_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -4497,10 +4207,7 @@
       "compositePrimaryKeys": {
         "requests_player_id_person_id_pk": {
           "name": "requests_player_id_person_id_pk",
-          "columns": [
-            "player_id",
-            "person_id"
-          ]
+          "columns": ["player_id", "person_id"]
         }
       },
       "uniqueConstraints": {},
@@ -4563,12 +4270,8 @@
           "name": "rod_catches_player_id_players_id_fk",
           "tableFrom": "rod_catches",
           "tableTo": "players",
-          "columnsFrom": [
-            "player_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["player_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -4576,10 +4279,7 @@
       "compositePrimaryKeys": {
         "rod_catches_player_id_rod_id_pk": {
           "name": "rod_catches_player_id_rod_id_pk",
-          "columns": [
-            "player_id",
-            "rod_id"
-          ]
+          "columns": ["player_id", "rod_id"]
         }
       },
       "uniqueConstraints": {},
@@ -4627,12 +4327,8 @@
           "name": "rod_enchants_player_id_players_id_fk",
           "tableFrom": "rod_enchants",
           "tableTo": "players",
-          "columnsFrom": [
-            "player_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["player_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -4640,11 +4336,7 @@
       "compositePrimaryKeys": {
         "rod_enchants_player_id_rod_id_slot_pk": {
           "name": "rod_enchants_player_id_rod_id_slot_pk",
-          "columns": [
-            "player_id",
-            "rod_id",
-            "slot"
-          ]
+          "columns": ["player_id", "rod_id", "slot"]
         }
       },
       "uniqueConstraints": {},
@@ -4746,12 +4438,8 @@
           "name": "sanctions_player_id_players_id_fk",
           "tableFrom": "sanctions",
           "tableTo": "players",
-          "columnsFrom": [
-            "player_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["player_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -4950,10 +4638,7 @@
       "compositePrimaryKeys": {
         "server_notes_key_field_pk": {
           "name": "server_notes_key_field_pk",
-          "columns": [
-            "key",
-            "field"
-          ]
+          "columns": ["key", "field"]
         }
       },
       "uniqueConstraints": {},
@@ -5258,12 +4943,8 @@
           "name": "species_progress_player_id_players_id_fk",
           "tableFrom": "species_progress",
           "tableTo": "players",
-          "columnsFrom": [
-            "player_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["player_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -5271,10 +4952,7 @@
       "compositePrimaryKeys": {
         "species_progress_player_id_fish_id_pk": {
           "name": "species_progress_player_id_fish_id_pk",
-          "columns": [
-            "player_id",
-            "fish_id"
-          ]
+          "columns": ["player_id", "fish_id"]
         }
       },
       "uniqueConstraints": {},
@@ -5419,12 +5097,8 @@
           "name": "stall_goods_seller_id_players_id_fk",
           "tableFrom": "stall_goods",
           "tableTo": "players",
-          "columnsFrom": [
-            "seller_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["seller_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -5432,12 +5106,8 @@
           "name": "stall_goods_caught_by_players_id_fk",
           "tableFrom": "stall_goods",
           "tableTo": "players",
-          "columnsFrom": [
-            "caught_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["caught_by"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -5447,9 +5117,7 @@
         "stall_goods_item_id_unique": {
           "name": "stall_goods_item_id_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "item_id"
-          ]
+          "columns": ["item_id"]
         }
       },
       "policies": {},
@@ -5707,12 +5375,8 @@
           "name": "stock_player_id_players_id_fk",
           "tableFrom": "stock",
           "tableTo": "players",
-          "columnsFrom": [
-            "player_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["player_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -5720,10 +5384,7 @@
       "compositePrimaryKeys": {
         "stock_player_id_content_id_pk": {
           "name": "stock_player_id_content_id_pk",
-          "columns": [
-            "player_id",
-            "content_id"
-          ]
+          "columns": ["player_id", "content_id"]
         }
       },
       "uniqueConstraints": {},
@@ -5815,12 +5476,8 @@
           "name": "stock_log_player_id_players_id_fk",
           "tableFrom": "stock_log",
           "tableTo": "players",
-          "columnsFrom": [
-            "player_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["player_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -5904,11 +5561,7 @@
       "compositePrimaryKeys": {
         "tallies_day_kind_about_pk": {
           "name": "tallies_day_kind_about_pk",
-          "columns": [
-            "day",
-            "kind",
-            "about"
-          ]
+          "columns": ["day", "kind", "about"]
         }
       },
       "uniqueConstraints": {},
@@ -5977,12 +5630,8 @@
           "name": "tanks_player_id_players_id_fk",
           "tableFrom": "tanks",
           "tableTo": "players",
-          "columnsFrom": [
-            "player_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["player_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -5990,10 +5639,7 @@
       "compositePrimaryKeys": {
         "tanks_player_id_tank_id_pk": {
           "name": "tanks_player_id_tank_id_pk",
-          "columns": [
-            "player_id",
-            "tank_id"
-          ]
+          "columns": ["player_id", "tank_id"]
         }
       },
       "uniqueConstraints": {},
@@ -6224,12 +5870,8 @@
           "name": "traps_player_id_players_id_fk",
           "tableFrom": "traps",
           "tableTo": "players",
-          "columnsFrom": [
-            "player_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["player_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -6237,10 +5879,7 @@
       "compositePrimaryKeys": {
         "traps_player_id_place_pk": {
           "name": "traps_player_id_place_pk",
-          "columns": [
-            "player_id",
-            "place"
-          ]
+          "columns": ["player_id", "place"]
         }
       },
       "uniqueConstraints": {},
@@ -6306,12 +5945,8 @@
           "name": "trophies_item_id_items_id_fk",
           "tableFrom": "trophies",
           "tableTo": "items",
-          "columnsFrom": [
-            "item_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["item_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -6415,12 +6050,8 @@
           "name": "watch_player_id_players_id_fk",
           "tableFrom": "watch",
           "tableTo": "players",
-          "columnsFrom": [
-            "player_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["player_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -6515,12 +6146,8 @@
           "name": "week_tasks_player_id_players_id_fk",
           "tableFrom": "week_tasks",
           "tableTo": "players",
-          "columnsFrom": [
-            "player_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["player_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -6528,11 +6155,7 @@
       "compositePrimaryKeys": {
         "week_tasks_player_id_week_slot_pk": {
           "name": "week_tasks_player_id_week_slot_pk",
-          "columns": [
-            "player_id",
-            "week",
-            "slot"
-          ]
+          "columns": ["player_id", "week", "slot"]
         }
       },
       "uniqueConstraints": {},
@@ -6601,12 +6224,8 @@
           "name": "weeks_player_id_players_id_fk",
           "tableFrom": "weeks",
           "tableTo": "players",
-          "columnsFrom": [
-            "player_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["player_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -6614,10 +6233,7 @@
       "compositePrimaryKeys": {
         "weeks_player_id_week_pk": {
           "name": "weeks_player_id_week_pk",
-          "columns": [
-            "player_id",
-            "week"
-          ]
+          "columns": ["player_id", "week"]
         }
       },
       "uniqueConstraints": {},
