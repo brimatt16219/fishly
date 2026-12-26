@@ -606,11 +606,14 @@ def heart_model(m, v):
     rows = ((0.25, 0.5), (0.9, 1.15), (1.7, 1.65), (2.5, 1.75), (3.1, 1.4), (3.45, 0.8))
     for (y0, r0), (y1, r1), colour in zip(rows, rows[1:], ("crabShell", "coralRed", "coralPink", "coralRed", "crabShell")):
         ring = lambda y, r: [(math.cos(i / 10 * math.tau) * r * k, y * (1 + (k - 1) * 0.6), math.sin(i / 10 * math.tau) * r * 0.72 * k) for i in range(10)]
-        m.loft([ring(y0, r0), ring(y1, r1)]).paint(colour)
+        piece = m.loft([ring(y0, r0), ring(y1, r1)]).paint(colour)
+        if colour == "coralPink":
+            piece.use("lamp")
     for s, r in ((-1, 0.85), (1, 0.72)):
         m.ball(r * k, 2).at(s * 0.72 * k, 2.55, 0).paint("coralRed")
+    m.light(0, 2.1, 1.6)
     # Soft bands that hold it to the wall.
-    for x, y, tilt in ((-1.5, 2.9, 40), (1.5, 2.9, -40), (-1.3, 0.9, 118), (1.3, 0.9, -118)):
+    for x, y, tilt in ((-1.5, 2.9, 40), (1.5, 2.9, -40)):
         m.cylinder(0.24, 2.0, 7, top=0.36).tilt(z=tilt, x=-24).at(x, y, -0.3).paint("giantLip")
     m.stands(2.8, 1.8)
 

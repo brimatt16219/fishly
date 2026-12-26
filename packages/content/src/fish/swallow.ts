@@ -18,7 +18,7 @@ export const SWALLOW_FISH: readonly FishSpecies[] = [
     rarity: 'common',
     hint: 'It comes off the washing. Nobody has checked the pockets.',
     weight: { min: 0.1, max: 0.9 },
-    pricePerKg: 31,
+    pricePerKg: 25,
     look: {
       length: 0.36,
       depth: 0.36,
@@ -46,7 +46,7 @@ export const SWALLOW_FISH: readonly FishSpecies[] = [
     rarity: 'common',
     hint: 'Only ever one. The other is always under something.',
     weight: { min: 0.3, max: 2 },
-    pricePerKg: 15,
+    pricePerKg: 12,
     look: {
       length: 0.46,
       depth: 0.44,
@@ -87,7 +87,7 @@ export const SWALLOW_FISH: readonly FishSpecies[] = [
     rarity: 'uncommon',
     hint: 'It uses the other door. Nobody has found the other door.',
     weight: { min: 0.8, max: 5 },
-    pricePerKg: 13,
+    pricePerKg: 11,
     look: {
       length: 1.2,
       depth: 0.09,
@@ -131,7 +131,7 @@ export const SWALLOW_FISH: readonly FishSpecies[] = [
     rarity: 'uncommon',
     hint: 'Under every vase there is one. Lift the vase.',
     weight: { min: 0.5, max: 4 },
-    pricePerKg: 17,
+    pricePerKg: 14,
     look: {
       length: 0.56,
       depth: 0.16,
@@ -160,7 +160,7 @@ export const SWALLOW_FISH: readonly FishSpecies[] = [
     rarity: 'rare',
     hint: 'It has been ten past four since it got here.',
     weight: { min: 2, max: 14 },
-    pricePerKg: 9.5,
+    pricePerKg: 7.8,
     look: {
       length: 0.72,
       depth: 0.66,
@@ -195,7 +195,7 @@ export const SWALLOW_FISH: readonly FishSpecies[] = [
     rarity: 'rare',
     hint: 'There were forty lamps. It says that there still are.',
     weight: { min: 1.5, max: 10 },
-    pricePerKg: 13,
+    pricePerKg: 11,
     look: {
       length: 0.6,
       depth: 0.8,
@@ -238,7 +238,7 @@ export const SWALLOW_FISH: readonly FishSpecies[] = [
     rarity: 'epic',
     hint: 'It opened indoors, and you know what that means.',
     weight: { min: 5, max: 34 },
-    pricePerKg: 15,
+    pricePerKg: 12,
     look: {
       length: 1.05,
       depth: 0.5,
@@ -279,7 +279,7 @@ export const SWALLOW_FISH: readonly FishSpecies[] = [
     rarity: 'legendary',
     hint: 'It took a room, in a wet hand, before there was an inn.',
     weight: { min: 30, max: 170 },
-    pricePerKg: 11.5,
+    pricePerKg: 9.4,
     look: {
       length: 1.7,
       depth: 0.46,

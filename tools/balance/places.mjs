@@ -138,6 +138,13 @@ export const PLACES = [
   },
   // Down there by night alone, and whoever is in may stay.
   { name: 'Undersold', area: 'undersold', levels: [20, 60], waters: { 'coin-pool': {} } },
+  // Inside a whale: her pool, and the water of the porch among the boats, which has the small ones only.
+  {
+    name: 'The Swallow',
+    area: 'the-swallow',
+    levels: [10, 45],
+    waters: { 'belly-pool': {}, 'berth-water': {} },
+  },
   // The caves under the old islands. The first takes a first rod only, from anybody; in the second one
   // goes from coral to coral, a few casts to each; the third has half of its lamps lit of an evening;
   // in the last everybody walks over to the other pool every three minutes.

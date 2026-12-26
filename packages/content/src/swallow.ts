@@ -245,7 +245,7 @@ const stand = (room: string, x: number, z: number, facing: number) => ({
  *
  * Of the whales that travel (task 5.77) nothing is built yet: Norbert speaks of them,
  * and Odile of the Hum Below. Where they are to be tied in is said in
- * `apps/server/src/room/Swallow.ts`, at `passing`.
+ * `apps/server/src/room/Swallow.ts`, in what is said over its `tick`.
  */
 export const SWALLOW: SwallowRules = {
   id: 'swallow',

@@ -8612,7 +8612,9 @@ async function start(): Promise<void> {
       }
       waterOver = over ?? waterOver;
       // A boat simply goes no farther there, which would seem a fault if nothing were said.
-      const isAtEdge = Math.hypot(player.position.x, player.position.z) > SEA.reach - 12;
+      // Whoever was just sneezed out of the Swallow is for a moment still drawn in her room, far past it.
+      const out = Math.hypot(player.position.x, player.position.z);
+      const isAtEdge = out > SEA.reach - 12 && out < SEA.reach + 100;
       if (isAtEdge && !wasAtEdge) say('Your chart ends here, and so does the sea. Turn about.');
       wasAtEdge = isAtEdge;
     }

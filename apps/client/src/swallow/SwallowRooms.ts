@@ -79,7 +79,7 @@ export class SwallowRooms {
     if (room === ROOMS.porch) {
       return {
         light: { color: 0x7fb4c8, strength: 0.55 },
-        soft: { above: 0x3f7a92, below: 0x5a3f58, strength: 1.05 },
+        soft: { above: 0x5a8ca0, below: 0x6a4f68, strength: 1.25 },
         lampsLit: 0.85,
       };
     }
