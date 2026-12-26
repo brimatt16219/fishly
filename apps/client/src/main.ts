@@ -685,6 +685,8 @@ const aloneFor = (fishId: string, variant: FishVariant): number =>
 const CLOCK_DRIFT = 0.05;
 /** How quickly the character's feet settle onto a step, per second. */
 const FOOTING_RATE = 14;
+/** How often the ground is looked for from the sky down, where a player was set down and none was there. */
+const TOP_EVERY = 0.25;
 /** The looks `G` steps the shown fish through in the demo: plain, each variant, and two together. */
 const DEMO_VARIANTS: readonly FishVariant[] = [
   {},
@@ -2009,6 +2011,9 @@ async function start(): Promise<void> {
         splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
         ripple: (x, z) => ripple(x, z),
         say: (words, lasts) => say(words, lasts),
+        rest: (name, x, z) => sound.playAt(name, x, z),
+        ask: (request) => link.askMidway(request),
+        stopFishing: () => loop.walk(),
       })
     : undefined;
   if (small) isles?.group.add(small.group);
@@ -3139,7 +3144,9 @@ async function start(): Promise<void> {
     if (small?.takesLetter(x, z)) return true;
     // Straight down out of the Half-Pint there is always some.
     if (pint?.lands) return true;
-    if (!works.isThere(walk?.waterAt(x, z)) || !late.isThere(walk?.waterAt(x, z))) return false;
+    const water = walk?.waterAt(x, z);
+    if (!works.isThere(water) || !late.isThere(water)) return false;
+    if (small?.isThere(water, x, z) === false) return false;
     const level = poolLevel(x, z);
     const ground = groundAt(x, z);
     if (level === undefined) return ground === undefined;
@@ -4539,6 +4546,7 @@ async function start(): Promise<void> {
       puzzles: questLog.solved(),
       songs: songWays(CHOIR, sky.hour),
       level: dangles?.level ?? [],
+      drained: small?.quarry.dry(sky.hour) ?? [],
       festival: festival.id,
     });
     return walk?.with(heldWays(CHOIR, open, songAt(CHOIR, sky.hour), bossShow?.crab.held));
@@ -6296,6 +6304,7 @@ async function start(): Promise<void> {
   };
   /** The room has put the player somewhere else, and their feet have yet to find the ground there. */
   let isSetDown = false;
+  let topDueAt = 0;
   /** How high the ground is, looked for from a dock's height and not from up on a deck. */
   const landHeight = (x: number, z: number): number =>
     footing?.heightAt(x, SHORE_HEIGHT, z) ??
@@ -6331,7 +6340,7 @@ async function start(): Promise<void> {
     birdChanged();
     crewSide.forget();
     midway.left();
-    small?.toads.clear();
+    small?.clear();
     ember.left();
     frost?.left();
     quarterholm.left();
@@ -6521,8 +6530,7 @@ async function start(): Promise<void> {
     trap: (message) => trapDesk.hearTrap(message),
     passers: (message) => passers.hear(message),
     midway: (message) => {
-      if (message.type === 'caps') small?.toads.hear(message.caps);
-      else midway.hear(message, player.position);
+      if (!small?.hear(message)) midway.hear(message, player.position);
     },
     ember: (message) => ember.hear(message),
     rods: (message) => rodDesk.hear(message),
@@ -8303,9 +8311,11 @@ async function start(): Promise<void> {
         : undefined;
     // Set down somewhere else, perhaps before that place is built: onto whatever is there.
     const top =
-      isSetDown && ashore && !inHall
+      isSetDown && ashore && !inHall && seconds >= topDueAt
         ? footing?.topAt(player.position.x, player.position.z)
         : undefined;
+    // Where there is none yet, it is looked for again in a while: the whole height of the world is dear.
+    if (isSetDown && seconds >= topDueAt) topDueAt = seconds + TOP_EVERY;
     if (top !== undefined) {
       player.position.y = top;
       isSetDown = false;
@@ -8768,6 +8778,8 @@ async function start(): Promise<void> {
     rideShow.update(delta, seconds, player.position, boats.sailing(link.id));
     small?.update(
       seconds,
+      delta,
+      sky.hour,
       player.position,
       weatherSeen() === 'fog' && timeOfDay(sky.hour) === 'night',
     );
@@ -9091,7 +9103,10 @@ async function start(): Promise<void> {
       boatLookedAt = seconds;
       boatHere = boatUse();
       trapsHere = trapDesk.use();
-      midwayHere = crew.aboard ? undefined : midway.use(player.position.x, player.position.z);
+      midwayHere = crew.aboard
+        ? undefined
+        : (midway.use(player.position.x, player.position.z) ??
+          small?.hearth.use(player.position.x, player.position.z));
       emberHere = crew.aboard
         ? undefined
         : (ember.use(player.position.x, player.position.z) ??

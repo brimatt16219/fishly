@@ -20,8 +20,10 @@ import { EAR_FOLK } from './insides/emberTale.ts';
 import { MOSS_FOLK } from './insides/fenTale.ts';
 import { LASH_WITHIN_FOLK } from './insides/lashTale.ts';
 import { QUAY_FOLK } from './insides/quayTale.ts';
+import { WINTER_FOLK } from './insides/restOfWinterFolk.ts';
 import { UNDERSOLD_FOLK } from './insides/undersoldTale.ts';
 import { UNLANDED_FOLK } from './insides/unlandedTale.ts';
+import { CRUST_FOLK } from './insides/upperCrustFolk.ts';
 import { JAW_TOWNSFOLK } from './jawTown.ts';
 import { LATE_FOLK } from './lateFolk.ts';
 import { STEPS } from './maps/coralSteps.ts';
@@ -33,6 +35,7 @@ import { EMBER_FOLK } from './places/emberFolk.ts';
 import { FAR_FOLK } from './places/farFolk.ts';
 import { LASHINGS_FOLK } from './places/lashingsFolk.ts';
 import { LOOKOUT_FOLK } from './places/lookout.ts';
+import { LOWERING_FOLK } from './places/loweringFolk.ts';
 import { ISLES_FOLK } from './places/midwayFolk.ts';
 import { NEAR_FOLK } from './places/nearFolk.ts';
 import { provingFolk } from './places/provingGround.ts';
@@ -1245,6 +1248,9 @@ const PEOPLE: readonly Townsperson[] = [
   ...SLAGWATER_FOLK,
   ...SEVEN_FOLK,
   ...TOAD_FOLK,
+  ...LOWERING_FOLK,
+  ...CRUST_FOLK,
+  ...WINTER_FOLK,
   ...TURTLE_FOLK,
   ...BELLOWS_FOLK,
   ...EMBER_FOLK,

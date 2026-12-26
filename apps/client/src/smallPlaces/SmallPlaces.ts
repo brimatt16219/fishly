@@ -1,9 +1,12 @@
-import { QUESTS } from '@fishly/content';
-import { type QuestRecord, stepOf } from '@fishly/shared';
+import { type AreaId, QUESTS } from '@fishly/content';
+import { type MidwayMessage, type MidwayRequest, type QuestRecord, stepOf } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
+import type { RestEffect } from '../audio/restRecipes';
 import type { SmallEffect } from '../audio/smallRecipes';
 import type { ModelLibrary } from '../models/ModelLibrary';
+import { HearthShow } from './HearthShow';
 import { MarkShow } from './MarkShow';
+import { QuarryShow } from './QuarryShow';
 import { SevenShow } from './SevenShow';
 import { ToadShow } from './ToadShow';
 
@@ -16,10 +19,13 @@ export interface SmallPlacesOptions {
   splash: (x: number, z: number, droplets: number, power: number) => void;
   ripple: (x: number, z: number) => void;
   say: (words: string, lasts?: number) => void;
+  rest: (name: RestEffect, x: number, z: number) => void;
+  ask: (request: MidwayRequest) => void;
+  stopFishing: () => void;
 }
 
 /**
- * What the small places of tasks 5.73.1, 5.73.2 and 5.73.7 have that nowhere
+ * What the small places of task 5.73 have that nowhere
  * else has, in one thing for the page to hold.
  */
 export class SmallPlaces {
@@ -27,13 +33,42 @@ export class SmallPlaces {
   readonly seven: SevenShow;
   readonly toads: ToadShow;
   readonly marks: MarkShow;
+  readonly quarry: QuarryShow;
+  readonly hearth: HearthShow;
 
   constructor(options: SmallPlacesOptions) {
     this.group.name = 'small-places';
     this.seven = new SevenShow(options);
     this.toads = new ToadShow(options);
     this.marks = new MarkShow(options);
+    this.quarry = new QuarryShow(options);
+    this.hearth = new HearthShow(options);
     this.group.add(this.seven.group, this.toads.group, this.marks.group);
+    this.group.add(this.quarry.group, this.hearth.group);
+  }
+
+  /** What the room says of these places. False if it is about something else. */
+  hear(message: MidwayMessage): boolean {
+    if (message.type === 'caps') this.toads.hear(message.caps);
+    else if (message.type === 'quarry') this.quarry.hear(message.landed);
+    else if (message.type === 'hearth') this.hearth.hear(message, message.by);
+    else if (message.type === 'wood') this.hearth.loaded(message.carries);
+    else return false;
+    return true;
+  }
+
+  /** The connection is gone, and with it what the room knew. */
+  clear(): void {
+    this.toads.clear();
+    this.quarry.clear();
+    this.hearth.clear();
+  }
+
+  /** Whether a water of the map is there at a spot now, by the rules the room keeps. */
+  isThere(water: { area: AreaId; habitat: string } | undefined, x: number, z: number): boolean {
+    if (!water) return true;
+    const left = this.quarry.water(water, { x, z });
+    return left !== undefined && this.hearth.water(left, { z }) !== undefined;
   }
 
   /** Where a letter in hand is meant for, when the player winds up to throw one its way. */
@@ -62,7 +97,7 @@ export class SmallPlaces {
 
   /** Where lamps burn that are not there for everybody. */
   get lamps(): readonly THREE.Vector3[] {
-    return this.seven.lamps;
+    return [...this.seven.lamps, ...this.hearth.lamps];
   }
 
   /** How things stand with the player's quests, and which ways are open to them for good. */
@@ -76,9 +111,17 @@ export class SmallPlaces {
   }
 
   /** `foggy`: it is night, and there is fog. */
-  update(seconds: number, player: THREE.Vector3, foggy: boolean): void {
+  update(
+    seconds: number,
+    delta: number,
+    hour: number,
+    player: THREE.Vector3,
+    foggy: boolean,
+  ): void {
     this.seven.update(seconds, player.x, player.z);
     this.toads.update(seconds, player);
     this.marks.update(seconds, player, foggy);
+    this.quarry.update(seconds, delta, hour, player);
+    this.hearth.update(seconds, delta, player);
   }
 }

@@ -127,6 +127,29 @@ export const PLACES = [
     waters: { 'cap-shade': { often: 1 }, 'half-light': { often: 1.5 }, 'toad-light': { often: 4 } },
   },
   // Water for the first rods. What the town has for the later ones is not built yet.
+  {
+    name: 'Upper Crust',
+    area: 'midway-isles',
+    levels: [10, 30],
+    waters: { marmalade: {} },
+  },
+  {
+    // As one goes through the water from dawn on.
+    name: 'The Lowering',
+    area: 'midway-isles',
+    levels: [30, 70],
+    waters: {
+      'brim-water': { often: 8 },
+      'ledge-water': { often: 15 },
+      'old-water': { often: 25 },
+    },
+  },
+  {
+    name: 'The Rest of Winter',
+    area: 'far-isles',
+    levels: [92, 115],
+    waters: { 'first-thaw': {}, 'black-pool': { often: 2 }, 'under-lights': { often: 4 } },
+  },
   { name: 'Lashings', area: 'lashings', levels: [5, 30], waters: { dregs: {} } },
   { name: 'Coral Steps', area: 'coral-steps', levels: [15, 35] },
   // Whoever runs after a cup is beside it for about two casts of three.

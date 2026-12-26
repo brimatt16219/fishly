@@ -1234,6 +1234,7 @@ Fisch's level 1,000 is estimated at hundreds of hours, so this is the same order
 | 3     | Lanternquay          | Driftwood   | 2,580  | 3,870  | 3,240               | 4,890            |
 | 3     | The Open Palm        | Driftwood   | 2,490  | 3,410  | 3,280               | 5,140            |
 | 10    | Drizzle End          | Lamplighter | 4,400  | 5,340  | 5,670               | 6,770            |
+| 10    | Upper Crust          | Lamplighter | 4,380  | 6,050  | 5,620               | 7,410            |
 | 10    | The Snuffed Light    | Lamplighter | 4,290  | 5,470  | 5,660               | 7,140            |
 | 10    | The open sea         | Lamplighter | 4,170  | 5,650  | 5,890               | 8,290            |
 | 10    | Lanternquay          | Lamplighter | 3,590  | 4,930  | 4,610               | 6,180            |
@@ -1244,6 +1245,7 @@ Fisch's level 1,000 is estimated at hundreds of hours, so this is the same order
 | 20    | Mothwick Wood        | Stairwright | 5,340  | 7,000  | 7,330               | 9,690            |
 | 20    | Seven Alone          | Stairwright | 5,260  | 7,350  | 7,010               | 9,650            |
 | 20    | Long Legs            | Stairwright | 5,050  | 6,400  | 6,930               | 8,940            |
+| 20    | Upper Crust          | Stairwright | 5,040  | 6,730  | 6,560               | 8,350            |
 | 20    | Drizzle End          | Stairwright | 5,040  | 6,050  | 6,570               | 7,670            |
 | 20    | The Snuffed Light    | Stairwright | 4,910  | 6,200  | 6,580               | 8,130            |
 | 20    | The open sea         | Stairwright | 4,760  | 6,440  | 6,820               | 9,320            |
@@ -1258,6 +1260,8 @@ Fisch's level 1,000 is estimated at hundreds of hours, so this is the same order
 | 30    | Mothwick Wood        | Reefheart   | 7,930  | 8,520  | 11,020              | 11,530           |
 | 30    | The open sea         | Reefheart   | 7,780  | 7,860  | 11,340              | 11,160           |
 | 30    | Seven Alone          | Reefheart   | 7,790  | 8,840  | 10,550              | 11,520           |
+| 30    | The Lowering         | Reefheart   | 7,820  | 8,660  | 11,130              | 11,900           |
+| 30    | Upper Crust          | Reefheart   | 7,580  | 7,920  | 10,040              | 9,990            |
 | 30    | Long Legs            | Reefheart   | 7,560  | 8,000  | 10,420              | 10,740           |
 | 30    | Quarterholm          | Reefheart   | 7,530  | 8,970  | 9,910               | 11,610           |
 | 30    | Raftmarket           | Reefheart   | 6,780  | 9,810  | 9,170               | 12,700           |
@@ -1272,6 +1276,7 @@ Fisch's level 1,000 is estimated at hundreds of hours, so this is the same order
 | 45    | Mistmere Fen         | Ferrypole   | 9,290  | 12,170 | 13,060              | 16,550           |
 | 45    | Stopclock            | Ferrypole   | 8,740  | 12,160 | 11,970              | 16,210           |
 | 45    | Quarterholm          | Ferrypole   | 8,410  | 11,090 | 10,860              | 13,860           |
+| 45    | The Lowering         | Ferrypole   | 8,330  | 10,190 | 11,970              | 14,000           |
 | 45    | The open sea         | Ferrypole   | 8,250  | 9,100  | 12,130              | 12,850           |
 | 45    | The Weighhouse       | Ferrypole   | 7,470  | 11,130 | 10,130              | 15,160           |
 | 45    | Raftmarket           | Ferrypole   | 6,990  | 11,370 | 9,530               | 14,780           |
@@ -1283,6 +1288,7 @@ Fisch's level 1,000 is estimated at hundreds of hours, so this is the same order
 | 60    | The Low Harbour      | Ferrypole   | 8,930  | 11,940 | 12,680              | 16,320           |
 | 60    | Stopclock            | Ferrypole   | 8,740  | 12,160 | 11,970              | 16,210           |
 | 60    | Quarterholm          | Ferrypole   | 8,410  | 11,090 | 10,860              | 13,860           |
+| 60    | The Lowering         | Ferrypole   | 8,330  | 10,190 | 11,970              | 14,000           |
 | 60    | The open sea         | Ferrypole   | 8,250  | 9,100  | 12,130              | 12,850           |
 | 60    | The Weighhouse       | Ferrypole   | 7,470  | 11,130 | 10,130              | 15,160           |
 | 60    | Raftmarket           | Ferrypole   | 6,990  | 11,370 | 9,530               | 14,780           |
@@ -2203,6 +2209,16 @@ Proposed (tasks 5.73.1, 5.73.2 and the marks of 5.73.7). Every name is a placeho
 - **Seven Alone.** Seven rocks of sand in a ring, a palm and a castaway to each. Each is sure to be the only one, and too polite to say otherwise. A letter goes from rock to rock by rod: a cast that comes down in the net beside the next rock delivers it, and the player turns towards the net by themselves as they wind up. Whoever has had a letter lays a plank back, so the way round opens with the post. After the seventh there is a raft in the middle, a table and strings of lights, and all seven stand round it. Planks and supper are each player's own and stay for good. From the first letter on the quest cannot be given up, as one may be standing behind a plank. The secret is behind the captain's leaves: a sound boat with seven seats.
 - **Toadstools.** A ring of eight caps over a bog that is lit from below, let by toads. Six of them go down by 10 cm every 4 seconds under whoever keeps still, 14 steps in all, and up again at 0.8 seconds a step while nobody does. One bog is three waters by how far down one is: the shade of the caps, the half-light from the fifth step, and down by the light from the twelfth, where bites come after 75% of the wait. The room keeps the caps, the same for everybody, and says only which has turned and when. The secret, a door, shows only from the lowest steps of one cap.
 - **The sea marks.** A post, a doorframe, a stone nose, a chain that goes up, a chair on a rock, six steps down, a signpost and a tap that has been left running. Within 14 m of one its fish is 14 times likelier beside the others of its rarity, that rarity at most 1.4 times likelier and never past its ceiling, and bites come after 85% of the wait. What is said of a mark hints at its fish and never names it. They are on no chart. On nights of fog somebody sits on the chair with a light, and is gone once a boat is within 11 m.
+
+### Upper Crust, the Lowering and the Rest of Winter
+
+Proposed (tasks 5.73.3 to 5.73.5). Every name is a placeholder. Each has six fish, two people and one errand, and one idea found nowhere else.
+
+- **Upper Crust** (levels 10 to 30, a way down from Windfall Orchard). Three warm rooms of crumb in a loaf as big as a hill, with windows of sugar and a pool of marmalade that is the light of all of it. Clementine Cobb bakes in it and will not have a certain word said; the errand is about that word. The secret is a soft spot in a wall. Its fish are on the page of the Midway Isles.
+- **The Lowering** (30 to 70, an isle of its own at 72, -656). A square quarry, full to the brim at dawn. **Every fish that anybody lands there lowers the water by one finger, for everybody.** After 8, 15 and 23 fingers a ledge comes out, after 31 the floor, and there are 32. One patient player alone is at the floor well within a day, and several are sooner. Between four and five in the morning it fills again, and whoever stands where it rises is set down at the head of the next stair, so that nobody is trapped. It is three waters, by how far it has gone down. The errand goes down it ledge by ledge, to what the masons found at the bottom. On the third ledge is the Snap House, with a hole in its floor to fish through; whoever has been in it can go in by a hatch on the rim from then on.
+- **The Rest of Winter** (92 to 115, behind Quarterholm's snowbank). A hollow where it has been the same evening since November: firs, a cabin, a frozen pool and lights over it. **The fire in the cabin thaws the pool, for everybody.** An armful of wood burns four minutes and the stove holds two and a half; three and a half minutes of fire take the pool from all ice to none, and eight without fire bring all of it back. Black water opens at about a third, and the water under the lights near the end. The secret is a small door with summer behind it.
+
+The database keeps nothing of the water or the fire: both begin anew when a room does.
 
 ### Swelter
 

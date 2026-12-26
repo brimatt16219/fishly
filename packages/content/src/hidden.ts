@@ -23,9 +23,11 @@ import { FEN_WITHIN_HIDDEN, FEN_WITHIN_TITLES } from './insides/fenTale.ts';
 import { inRoom } from './insides/index.ts';
 import { LASH_HIDDEN, LASH_TITLES } from './insides/lashTale.ts';
 import { QUAY_HIDDEN, QUAY_TITLES } from './insides/quayTale.ts';
+import { WINTER_HIDDEN } from './insides/restOfWinterFolk.ts';
 import { flatHidden } from './insides/tidyFlat.ts';
 import { UNDERSOLD_HIDDEN, UNDERSOLD_TITLES } from './insides/undersoldTale.ts';
 import { UNLANDED_HIDDEN, UNLANDED_TITLES } from './insides/unlandedTale.ts';
+import { CRUST_HIDDEN } from './insides/upperCrustFolk.ts';
 import { LATE_HIDDEN, LATE_TITLES } from './lateFolk.ts';
 import { LEVEL_TITLES } from './levelTitles.ts';
 import { JAW } from './maps/emberjawCaldera.ts';
@@ -37,6 +39,7 @@ import { EMBER_HIDDEN } from './places/emberQuests.ts';
 import { FAR_HIDDEN } from './places/farQuests.ts';
 import { LASHINGS_HIDDEN, LASHINGS_TITLES } from './places/lashingsQuests.ts';
 import { LOOKOUT_TITLES } from './places/lookout.ts';
+import { LOWERING_HIDDEN } from './places/loweringFolk.ts';
 import { ISLES_HIDDEN } from './places/midwayHidden.ts';
 import { NEAR_HIDDEN } from './places/nearQuests.ts';
 import { QUARTERHOLM_HIDDEN } from './places/quarterholmGives.ts';
@@ -191,6 +194,9 @@ export const HIDDEN_PLACES: readonly HiddenPlace[] = [
   ...DANGLES_HIDDEN,
   ...SEVEN_HIDDEN,
   ...TOAD_HIDDEN,
+  ...LOWERING_HIDDEN,
+  ...CRUST_HIDDEN,
+  ...WINTER_HIDDEN,
   ...EAR_HIDDEN,
   ...CAVE_HIDDEN,
 ];

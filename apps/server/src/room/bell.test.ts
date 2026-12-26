@@ -130,7 +130,7 @@ describe('the streets of the past', () => {
     // Seven Alone, the pools of the Sunken Choir, the bridges of the Dangles and the streets there are.
     const isOther = (id: string) =>
       ['fen-gate', CONTENT.breath.way, 'turtle-up'].includes(id) ||
-      /^(seven|song|bridge)-/.test(id);
+      /^(seven|song|bridge|quarry)-/.test(id);
     expect(BY_BELL).toEqual(SEA_MAP.ways?.map(({ id }) => id).filter((id) => !isOther(id)));
   });
 

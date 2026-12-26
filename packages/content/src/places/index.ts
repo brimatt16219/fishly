@@ -16,6 +16,7 @@ import { SKYGLASS_FLATS } from './skyglassFlats.ts';
 import { SLAGWATER_CUT } from './slagwaterCut.ts';
 import { SNUFFED_LIGHT } from './snuffedLight.ts';
 import { STOPCLOCK_PLACE } from './stopclock.ts';
+import { THE_LOWERING } from './theLowering.ts';
 import { THE_TOE } from './theToe.ts';
 import { TOADSTOOLS } from './toadstools.ts';
 import { TOLL_ROCK } from './tollRock.ts';
@@ -52,6 +53,7 @@ export const SMALL_PLACES: readonly PlaceData[] = [
   WEIGHHOUSE_PLACE,
   SEVEN_ALONE,
   TOADSTOOLS,
+  THE_LOWERING,
   TURNTURTLE,
   HUSH,
   MOON_BASIN,

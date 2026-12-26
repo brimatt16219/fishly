@@ -284,6 +284,11 @@ export const AREAS: readonly Area[] = [
       { id: 'cap-shade', name: 'Cap Shade' },
       { id: 'half-light', name: 'The Half-Light' },
       { id: 'toad-light', name: 'Down by the Light' },
+      { id: 'marmalade', name: 'The Marmalade', baseXp: 21 },
+      { id: 'brim-water', name: 'Up to the Brim', baseXp: 26 },
+      { id: 'ledge-water', name: 'Between the Ledges', baseXp: 26 },
+      { id: 'old-water', name: 'The Old Water', baseXp: 26 },
+      { id: 'snap-hole', name: 'The Hole in the Floor', baseXp: 26 },
     ],
   },
   {
@@ -306,6 +311,9 @@ export const AREAS: readonly Area[] = [
       { id: 'kite-shadow', name: 'A Wide Shadow' },
       { id: 'lamplit-hold', name: 'The Lamplit Hold' },
       { id: 'dark-hold', name: 'The Dark Hold' },
+      { id: 'first-thaw', name: 'The First Thaw', baseXp: 32 },
+      { id: 'black-pool', name: 'The Black Pool', baseXp: 32 },
+      { id: 'under-lights', name: 'Under the Lights', baseXp: 32 },
     ],
   },
   {

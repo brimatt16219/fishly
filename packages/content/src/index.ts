@@ -46,6 +46,7 @@ import { SCULLERY_FISH } from './fish/scullery.ts';
 import { SEVEN_ALONE_FISH } from './fish/sevenAlone.ts';
 import { SKYGLASS_FLATS_FISH } from './fish/skyglassFlats.ts';
 import { SLAGWATER_CUT_FISH } from './fish/slagwaterCut.ts';
+import { RESTS_FISH } from './fish/smallRests.ts';
 import { SNUFFED_LIGHT_FISH } from './fish/snuffedLight.ts';
 import { STOPCLOCK_FISH } from './fish/stopclock.ts';
 import { STORMCROWN_FISH } from './fish/stormcrown.ts';
@@ -219,6 +220,7 @@ export { PINT_PIECES } from './halfPintTypes.ts';
 export { HAZARDS } from './hazards.ts';
 export type * from './hazardTypes.ts';
 export { HAZARD_KINDS } from './hazardTypes.ts';
+export { HEARTH, type HearthRules } from './hearth.ts';
 export { HIDDEN_PLACES, TITLES } from './hidden.ts';
 export { HOLD_HATCH, HOLD_RULES } from './hold.ts';
 export { HOMES } from './homes.ts';
@@ -258,6 +260,7 @@ export { LEVEL_LINES, levelLine } from './levelLines.ts';
 export { LEVELS } from './levels.ts';
 export { LOOKS } from './looks.ts';
 export { ROD_GLOWS, TRAILS, type Trail, WAKES } from './lookTrails.ts';
+export { QUARRY, type QuarryLedge, type QuarryRules } from './lowering.ts';
 export { DYES, type Dye } from './maps/dyes.ts';
 export { BLOCKING, ISLAND_PATHS, LANTERNQUAY_MAP, SEA_MAP } from './maps/lanternquay.ts';
 export type * from './marketTypes.ts';
@@ -599,6 +602,7 @@ export const FISH: readonly FishSpecies[] = [
   ...MOTHWICK_WOOD_FISH,
   ...SEVEN_ALONE_FISH,
   ...TOADSTOOLS_FISH,
+  ...RESTS_FISH,
   ...LATE_FISH,
   ...QUARTERHOLM_FISH,
   ...LASHINGS_FISH,

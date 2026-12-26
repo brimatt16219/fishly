@@ -17,8 +17,10 @@ import { EAR_QUESTS } from './insides/emberTale.ts';
 import { FEN_TALE } from './insides/fenTale.ts';
 import { LASH_TALES } from './insides/lashTale.ts';
 import { QUAY_QUESTS } from './insides/quayTale.ts';
+import { WINTER_QUESTS } from './insides/restOfWinterFolk.ts';
 import { UNDERSOLD_QUESTS } from './insides/undersoldTale.ts';
 import { UNLANDED_QUESTS } from './insides/unlandedTale.ts';
+import { CRUST_QUESTS } from './insides/upperCrustFolk.ts';
 import { LATE_QUESTS } from './lateFolk.ts';
 import { STEPS } from './maps/coralSteps.ts';
 import { CLIFF, LAWN, SAND, TERRACE } from './maps/rows.ts';
@@ -31,6 +33,7 @@ import { EMBER_QUESTS } from './places/emberQuests.ts';
 import { FAR_QUESTS } from './places/farQuests.ts';
 import { LASHINGS_QUESTS } from './places/lashingsQuests.ts';
 import { LOOKOUT_QUESTS } from './places/lookout.ts';
+import { LOWERING_QUESTS } from './places/loweringFolk.ts';
 import { ISLES_QUESTS } from './places/midwayQuests.ts';
 import { NEAR_QUESTS } from './places/nearQuests.ts';
 import { QUARTERHOLM_QUESTS } from './places/quarterholmGives.ts';
@@ -1131,6 +1134,9 @@ export const QUESTS: readonly Quest[] = [
   ...DANGLES_QUESTS,
   ...SEVEN_QUESTS,
   ...TOAD_QUESTS,
+  ...LOWERING_QUESTS,
+  ...CRUST_QUESTS,
+  ...WINTER_QUESTS,
   ...HALF_PINT_QUESTS,
   ...HALF_PINT_LOWER_QUESTS,
   ...EAR_QUESTS,
