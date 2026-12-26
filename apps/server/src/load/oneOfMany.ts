@@ -1,5 +1,5 @@
-import { PlayerStore } from '../db/PlayerStore.ts';
 import { openPostgres } from '../db/database.ts';
+import { PlayerStore } from '../db/PlayerStore.ts';
 import { startGameServer } from '../gameServer.ts';
 import { islandSettings } from '../room/IslandRoom.ts';
 
@@ -21,7 +21,7 @@ const server = await startGameServer({
   store: new PlayerStore(database.db),
   fishSwim: false,
   publicAddress,
-  many: { listen: database.listen, version },
+  many: { listen: database.listen, version, address: '127.0.0.1' },
 });
 process.send?.({ port: server.port });
 

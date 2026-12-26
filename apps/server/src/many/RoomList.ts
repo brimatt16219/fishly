@@ -123,6 +123,7 @@ export class RoomList implements MatchMakerDriver {
 
   /** Forgets the rooms of a server that does not answer. */
   async cleanup(processId: string): Promise<void> {
+    if (processId !== this.roster.id) await this.roster.drop(processId);
     await this.db.delete(serverRooms).where(eq(serverRooms.processId, processId));
   }
 

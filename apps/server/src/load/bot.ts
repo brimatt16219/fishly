@@ -108,6 +108,9 @@ export class Bot {
   };
   /** Done once a bot with a boat is sailing it; at once for one that fishes. */
   afloat: Promise<void> = Promise.resolve();
+  /** Once its connection is closed for good, by whichever side. */
+  readonly over: Promise<void>;
+  private isOver: () => void = () => {};
   private room: Room | undefined;
   private loop: FishingLoop | undefined;
   private running = false;
@@ -117,12 +120,19 @@ export class Bot {
 
   constructor(options: BotOptions) {
     this.options = options;
+    this.over = new Promise((done) => {
+      this.isOver = done;
+    });
   }
 
   async start(): Promise<void> {
     const { endpoint, index, run } = this.options;
     const room = await this.join(endpoint, `load-${run}-${index}`);
     this.room = room;
+    room.onLeave(() => {
+      this.running = false;
+      this.isOver();
+    });
     const events: FishingEvents = {
       canLand: () => true,
       windUp: () => {},

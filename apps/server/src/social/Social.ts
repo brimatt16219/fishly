@@ -3,8 +3,10 @@ export interface Notes {
   setex(key: string, value: string, seconds: number): unknown;
   get(key: string): unknown;
   del(key: string): unknown;
-  subscribe(topic: string, run: (told: never) => void): unknown;
-  unsubscribe(topic: string, run: (told: never) => void): unknown;
+  // biome-ignore lint/suspicious/noExplicitAny: as Colyseus has it
+  subscribe(topic: string, run: (told: any) => void): unknown;
+  // biome-ignore lint/suspicious/noExplicitAny: as Colyseus has it
+  unsubscribe(topic: string, run: (told: any) => void): unknown;
   publish(topic: string, told: unknown): unknown;
   /** Deletes a note only if it still says this. In one process, reading and deleting are as good. */
   delIf?(key: string, value: string): Promise<void>;
@@ -94,9 +96,8 @@ export class Social {
   }
 
   private listen<T>(topic: string, run: (told: T) => void): () => void {
-    const hear = run as (told: never) => void;
-    this.notes.subscribe(topic, hear);
+    this.notes.subscribe(topic, run);
     // Always with the function: without it, everybody's in this process would stop.
-    return () => void this.notes.unsubscribe(topic, hear);
+    return () => void this.notes.unsubscribe(topic, run);
   }
 }

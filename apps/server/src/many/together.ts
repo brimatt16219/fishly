@@ -3,7 +3,7 @@ import type { Database, Listen } from '../db/database.ts';
 import { sayFault } from '../edge/faults.ts';
 import { countTogether } from '../social/everywhere.ts';
 import { RoomList } from './RoomList.ts';
-import { BEAT_MS, emptiest, type Load, Roster, type ServerRow } from './Roster.ts';
+import { BEAT_MS, type Load, Roster, type ServerRow } from './Roster.ts';
 import { SharedPresence } from './SharedPresence.ts';
 
 /** What is over is cleared away once in so many beats, and the others are tried. */
@@ -52,7 +52,7 @@ export class Together {
       presence: this.presence,
       driver: this.rooms,
       selectProcessIdToCreateRoom: async () =>
-        emptiest(await this.roster.open())?.id ?? matchMaker.processId,
+        (await this.roster.forNextRoom()) ?? matchMaker.processId,
     };
   }
 

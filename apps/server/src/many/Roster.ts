@@ -48,6 +48,11 @@ export class Roster {
     this.load = load;
   }
 
+  /** This server, once it is on the list. */
+  get id(): string | undefined {
+    return this.me?.id;
+  }
+
   /** Puts this server on the list, once it can take players. */
   async join(me: Me): Promise<void> {
     this.me = me;
@@ -108,6 +113,29 @@ export class Roster {
 
   async open(): Promise<ServerRow[]> {
     return openServers(await this.all());
+  }
+
+  /**
+   * Where the next room opens. Counted from the rooms as they stand and not from what each
+   * server last said of itself: when many come at once, two seconds are long ago.
+   */
+  async forNextRoom(): Promise<string | undefined> {
+    const open = await this.open();
+    const counts = await this.db
+      .select({
+        id: serverRooms.processId,
+        players: sql<number>`sum(${serverRooms.clients})::integer`,
+        rooms: sql<number>`count(*)::integer`,
+      })
+      .from(serverRooms)
+      .groupBy(serverRooms.processId);
+    const now = new Map(counts.map((one) => [one.id, one]));
+    return emptiest(open.map(({ id }) => now.get(id) ?? { id, players: 0, rooms: 0 }))?.id;
+  }
+
+  /** One that does not answer goes from the list at once. If it was only stuck, it puts itself back. */
+  async drop(id: string): Promise<void> {
+    await this.db.delete(servers).where(eq(servers.id, id));
   }
 
   async addressOf(id: string): Promise<string | undefined> {

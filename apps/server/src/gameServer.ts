@@ -81,7 +81,7 @@ export interface GameServer {
  *
  * With `many` this is one of several servers over the same database: `listen`
  * hears the database, `version` is the deploy it belongs to, and `address`
- * is where the others reach it, found by itself if it is left out.
+ * is where the others reach it, without the port, found by itself if it is left out.
  */
 export async function startGameServer(options: {
   port: number;
@@ -194,7 +194,7 @@ export async function startGameServer(options: {
     if (transport.server) {
       passOn(transport.server as HttpServer, matchMaker.processId, (id) => roster.addressOf(id));
     }
-    await together.join(many?.address ?? ownAddress(port));
+    await together.join(many?.address ? `${many.address}:${port}` : ownAddress(port));
   }
   const close = async (): Promise<void> => {
     await together?.leave();

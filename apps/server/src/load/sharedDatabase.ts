@@ -11,6 +11,8 @@ import type { PGlite } from '@electric-sql/pglite';
  */
 export interface SharedDatabase {
   url: string;
+  /** What it was asked so far, by all. */
+  readonly counts: { statements: number; notices: number };
   close(): Promise<void>;
 }
 
@@ -24,6 +26,7 @@ interface Line {
 }
 
 export async function shareDatabase(pg: PGlite): Promise<SharedDatabase> {
+  const counts = { statements: 0, notices: 0 };
   const lines = new Set<Line>();
   /** Who has the session, and what waits for it. */
   let owner: Line | undefined;
@@ -46,6 +49,7 @@ export async function shareDatabase(pg: PGlite): Promise<SharedDatabase> {
   /** Runs one message of a line, and hands out what comes back. */
   const run = async (line: Line, message: Buffer): Promise<void> => {
     await take(line);
+    if (message[0] === letter('E') || message[0] === letter('Q')) counts.statements++;
     const out = Buffer.from(await pg.execProtocolRaw(new Uint8Array(message)));
     const own: Buffer[] = [];
     let isIdle = false;
@@ -53,6 +57,7 @@ export async function shareDatabase(pg: PGlite): Promise<SharedDatabase> {
       const end = at + 1 + out.readInt32BE(at + 1);
       const part = out.subarray(at, end);
       if (part[0] === letter('A')) {
+        counts.notices++;
         for (const one of lines) if (one.hears) one.socket.write(part);
       } else own.push(part);
       if (part[0] === letter('Z')) isIdle = part[5] === letter('I');
@@ -71,7 +76,7 @@ export async function shareDatabase(pg: PGlite): Promise<SharedDatabase> {
     let isGone = false;
     let turn: Promise<void> = Promise.resolve();
     const read = async (): Promise<void> => {
-      while (!isGone && kept.length >= 8) {
+      while (!isGone && kept.length >= (isStarted ? 5 : 8)) {
         const from = isStarted ? 1 : 0;
         const size = from + kept.readInt32BE(from);
         if (kept.length < size) return;
@@ -117,6 +122,7 @@ export async function shareDatabase(pg: PGlite): Promise<SharedDatabase> {
   if (!address || typeof address === 'string') throw new Error('No port');
   return {
     url: `postgres://postgres@127.0.0.1:${address.port}/postgres`,
+    counts,
     close: async () => {
       for (const { socket } of lines) socket.destroy();
       await new Promise<void>((done) => server.close(() => done()));

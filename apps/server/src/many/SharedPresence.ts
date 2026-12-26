@@ -4,13 +4,11 @@ import { and, eq, gt, isNull, lt, or, type SQL, sql } from 'drizzle-orm';
 import type { Database, Listen } from '../db/database.ts';
 import { serverNotes } from '../db/schema.ts';
 import { sayFault } from '../edge/faults.ts';
+import type { Notes } from '../social/Social.ts';
 import { Wire } from './Wire.ts';
 
 // biome-ignore lint/suspicious/noExplicitAny: what is told is as different as the topics, as in Colyseus's own
 type Hear = (...told: any[]) => void;
-
-/** How long notes are gathered before they are written together, in milliseconds. */
-const GATHER_MS = 200;
 
 const isLive = or(isNull(serverNotes.until), gt(serverNotes.until, sql`now()`));
 const inSeconds = (seconds: number): SQL =>
@@ -22,13 +20,13 @@ const inSeconds = (seconds: number): SQL =>
  * `server_notes`. Only what Colyseus and this game ask of a presence is here;
  * the lists and sets, which neither uses, say so if they ever do.
  */
-export class SharedPresence implements Presence {
+export class SharedPresence implements Presence, Notes {
   private readonly db: Database;
   private readonly wire: Wire;
   private readonly ears = new EventEmitter();
   /** Notes with an end that wait to be written, by key. */
   private gathered = new Map<string, { value: string; seconds: number }>();
-  private gathering: NodeJS.Timeout | undefined;
+  private isGathering = false;
   /** What is being written, so that a later word about a note comes after it. */
   private writing: Promise<void> = Promise.resolve();
 
@@ -77,15 +75,19 @@ export class SharedPresence implements Presence {
   }
 
   // ------------------------------------------------------------ noting
-  /** Kept back for a moment: a room says for all its players at once that they are still there. */
+  /**
+   * Written at once, with whatever else is noted in the same breath or while the write before it
+   * is under way: a room says for all its players together that they are still there.
+   */
   setex(key: string, value: string, seconds: number): void {
     this.gathered.set(key, { value, seconds });
-    this.gathering ??= setTimeout(() => void this.flush(), GATHER_MS);
+    if (this.isGathering) return;
+    this.isGathering = true;
+    void this.writing.then(() => this.flush());
   }
 
   private flush(): Promise<void> {
-    clearTimeout(this.gathering);
-    this.gathering = undefined;
+    this.isGathering = false;
     // In one order always, so that two servers never wait for each other.
     const all = [...this.gathered].sort(([a], [b]) => (a < b ? -1 : 1));
     this.gathered = new Map();
