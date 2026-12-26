@@ -6,9 +6,9 @@ import type { Seat } from './IslandRoom.ts';
 
 const HOUR_MS = 60 * 60_000;
 
-/** Notes a player may send in an hour, whichever room of this server they are in. */
+/** Notes a player may send in an hour, whichever room they are in. */
 export const NOTES_AN_HOUR = 6;
-const sent = new Often(NOTES_AN_HOUR, HOUR_MS);
+const sent = new Often(NOTES_AN_HOUR, HOUR_MS).shared('notes');
 
 /** Where a player is, as a word: a place in the sea by its id, `sea`, `hall` or `grotto`. */
 export function whereIs(room: Pick<Around, 'content'>, { inside, placed }: Seat): string {

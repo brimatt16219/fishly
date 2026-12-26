@@ -35,6 +35,7 @@ import {
   Refused,
   tradeHistory,
 } from '../db/trade.ts';
+import { everywhere } from '../social/everywhere.ts';
 import type { Around } from './around.ts';
 import type { Handed } from './Bag.ts';
 import { sameIndoors } from './Halls.ts';
@@ -190,8 +191,14 @@ export const WAITS_FOR_TRADE: Readonly<Record<keyof typeof ROOM, boolean>> = {
   course: false,
 };
 
-/** Until when one player may not ask another to trade again, by both ids, in whichever room of this server. */
+/** Until when one player may not ask another to trade again, by both ids, in whichever room of the game. */
 const resting = new Map<string, number>();
+const restsElsewhere = everywhere('trades', (between, until) => resting.set(between, until));
+const rest = (between: string, seconds: number): void => {
+  const until = Date.now() + seconds * 1000;
+  resting.set(between, until);
+  restsElsewhere(between, until);
+};
 
 const keyOf = ({ kind, id }: { kind: string; id: string }): string => `${kind}:${id}`;
 
@@ -366,7 +373,7 @@ export class Trades {
     if (apart) return apart;
     if ((resting.get(between) ?? 0) > now) return 'asks';
     for (const [who, until] of resting) if (until <= now) resting.delete(who);
-    resting.set(between, now + this.rules.againSeconds * 1000);
+    rest(between, this.rules.againSeconds);
     const trade: Trade = {
       id: randomUUID(),
       sides: [seat, other],
@@ -393,7 +400,7 @@ export class Trades {
     const [asker] = trade.sides;
     if (!yes) {
       const between = `${asker.playerId}>${seat.playerId}`;
-      resting.set(between, Date.now() + this.rules.restSeconds * 1000);
+      rest(between, this.rules.restSeconds);
       return this.step(seat, { type: 'answer', yes });
     }
     // Everything that was asked at the ask, again: half a minute has passed.
