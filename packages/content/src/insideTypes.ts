@@ -59,6 +59,8 @@ export interface Opens {
   song?: Song | 'between';
   /** The nights on which no moon lies in the Moon Basin (`latePlaces.ts`). */
   moonless?: true;
+  /** The slab of the Upturned Glass, while somebody has it lifted (`placeTricks.ts`). */
+  slab?: true;
   /** To have stood in one fight with this boss, by its id, whether it was won or lost. */
   fought?: string;
 }

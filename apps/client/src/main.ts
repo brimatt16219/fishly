@@ -1812,6 +1812,7 @@ async function start(): Promise<void> {
           rods: ownRods(),
           songs: songWays(CHOIR, sky.hour),
           moonless: late.isMoonless,
+          slab: small?.glass.isUp === true,
           fought: bossShow?.records.map(({ boss }) => boss) ?? [],
         }),
         word: { ask: () => market?.ask() === true, said: () => market?.said() },

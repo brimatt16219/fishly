@@ -337,6 +337,7 @@ import { People, type Ticket } from './People.ts';
 import { casesOf, persuade } from './Persuading.ts';
 import { Pets } from './Pets.ts';
 import { PLACE_TICK_MS, PlaceTests } from './PlaceTests.ts';
+import { PlaceTricks } from './PlaceTricks.ts';
 import { PLAYTEST_TICK_MS, Playtest, TOWED_FASTER } from './Playtest.ts';
 import { Pod } from './Pod.ts';
 import { Post } from './Post.ts';
@@ -851,6 +852,11 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     now: seconds,
     clock: () => Date.now() + this.dateShift,
   });
+  /** The charged pool, the orchard gone wild, the sand that runs, and the slab for two. */
+  private readonly tricks = new PlaceTricks(this.around, {
+    now: seconds,
+    hour: () => this.state.hour,
+  });
   private readonly lostButton = new LostButton(this.around, { now: seconds, roll: Math.random });
   private readonly digs = new Digs(this.around, {
     clock: () => Date.now() + this.dateShift,
@@ -908,6 +914,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       return asked !== undefined && !asksMore(hazards, owns, { ...asked, kind: asked.against });
     },
     putAshore: (seat, spot) => this.putAshore(seat, spot),
+    struck: () => this.tricks.struck(),
     did: (seat, what) => this.quest(seat, { type: 'storm', what }),
   });
   /** The whirlpools of the Sunken Choir, and the song that moves its water. */
@@ -1409,6 +1416,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.clearDocks();
       this.comforts.tick();
       this.dullstone.tick();
+      this.tricks.tick();
       this.shore.tick();
       this.lostButton.tick();
       this.digs.tick();
@@ -2098,10 +2106,12 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         this.rodWorks.leave(id, rodId, leaves, spot);
         return true;
       },
-      owedCoat: () => {
+      owedCoat: (water) => {
         const owes = bosses.find(({ coated }) => coated > 0);
         const coat = content.bosses.find(({ id: one }) => one === owes?.boss)?.coat;
-        return owes && coat ? { coat, boss: owes.boss } : undefined;
+        if (owes && coat) return { coat, boss: owes.boss };
+        const charged = this.tricks.owedCoat(id, water);
+        return charged === undefined ? undefined : { coat: charged };
       },
       baitTaken: (baitId) => this.baitTaken(id, baitId),
       lost: (loss) => {
@@ -2182,6 +2192,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.weighhouse.arrived(seat, saved?.quests);
     this.comforts.arrived(seat, saved?.quests);
     this.dullstone.arrived(seat, saved?.quests);
+    this.tricks.arrived(seat, saved?.quests);
     this.shore.arrived(seat, saved?.quests);
     this.lostButton.arrived(seat, saved?.quests);
     this.digs.arrived(seat, saved?.quests);
@@ -2487,7 +2498,12 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       seat.bag.pouch.landed(drops);
       // A second fish off the same line counts for a guild like the first.
       const all = second ? [fish, second] : [fish];
-      if (change.water) this.lowerQuarry(change.water, all.length);
+      if (change.water) {
+        this.lowerQuarry(change.water, all.length);
+        const { owedBy: boss, told } = change;
+        const due = boss || told ? undefined : this.tricks.owedCoat(id, change.water);
+        this.tricks.landed(seat, change.water, due !== undefined && fish.coat === due);
+      }
       if (rodId) seat.bag.landedOn(rodId, all);
       // A great fish out of a hunt is somebody's once a visit, which is written with it.
       const hunt = change.hunt && this.hunts.keep(seat, change.hunt);
@@ -2785,6 +2801,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.weighhouse.greet(seat);
     this.comforts.greet(seat);
     this.dullstone.greet(seat);
+    this.tricks.greet(seat);
     this.shore.greet(seat);
     this.lostButton.greet(seat);
     this.digs.greet(seat);
@@ -2872,6 +2889,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.weighhouse.left(seat);
       this.comforts.left(seat);
       this.dullstone.left(seat);
+      this.tricks.left(seat);
       this.shore.left(seat);
       this.lostButton.left(seat);
       this.digs.left(seat);
@@ -3508,6 +3526,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         songs: this.choir.ways,
         fought: seat.bosses.map(({ boss }) => boss),
         moonless: this.late.isMoonless(),
+        slab: this.tricks.isUp,
       }),
       (door) => this.dangles.bars(door),
     );
@@ -3941,7 +3960,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     z: number,
   ): W | undefined {
     const lowered = this.quarry.water(water, { x, z }, this.state.hour);
-    return lowered && this.hearth.water(this.dullstone.water(lowered), { z }, seconds());
+    const lit = lowered && this.tricks.water(this.dullstone.water(lowered), { x, z });
+    return lit && this.hearth.water(lit, { z }, seconds());
   }
 
   /** Fish landed at the Lowering take a finger of its water with them, each of them, for everybody. */
@@ -4006,6 +4026,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     }
     if (request.type === 'swing') {
       this.swingNet(seat, request.facing);
+      return;
+    }
+    if (request.type === 'wheel') {
+      this.tricks.wheel(seat, request.on);
       return;
     }
     if (request.type === 'tap') {
@@ -7503,6 +7527,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       quarry,
       hearth,
       geode,
+      charge,
       seams,
       shore,
       button,
@@ -7619,6 +7644,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.tellHearth();
     }
     if (typeof geode === 'string') this.dullstone.force(geode);
+    if (typeof charge === 'number' && seat) this.tricks.force(seat, charge);
     if (seams === true && seat) this.dullstone.refill(seat);
     if (typeof shore === 'string' && seat) this.shore.force(seat, shore);
     if (typeof button === 'string') this.lostButton.force(button);

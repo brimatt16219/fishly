@@ -3,19 +3,23 @@ import { type MidwayMessage, type MidwayRequest, type QuestRecord, stepOf } from
 import * as THREE from 'three/webgpu';
 import type { RestEffect } from '../audio/restRecipes';
 import type { SmallEffect } from '../audio/smallRecipes';
+import type { WorksEffect } from '../audio/worksRecipes';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import type { TrapUse } from '../traps/TrapDesk';
 import { BerthShow } from './BerthShow';
+import { ChargeShow } from './ChargeShow';
 import { CloakShow } from './CloakShow';
 import { DigShow } from './DigShow';
 import { FindShow } from './FindShow';
 import { GemShow } from './GemShow';
 import { GeodeShow } from './GeodeShow';
+import { GlassShow } from './GlassShow';
 import { HearthShow } from './HearthShow';
 import { MarkShow } from './MarkShow';
 import { QuarryShow } from './QuarryShow';
 import { SevenShow } from './SevenShow';
 import { ToadShow } from './ToadShow';
+import { WildShow } from './WildShow';
 
 /** A letter is thrown towards its net from this near, if the player faces it at all: this far to either side, in radians. */
 const LETTER = { within: 10.5, aside: 1.2 } as const;
@@ -26,7 +30,7 @@ export interface SmallPlacesOptions {
   splash: (x: number, z: number, droplets: number, power: number) => void;
   ripple: (x: number, z: number) => void;
   say: (words: string, lasts?: number) => void;
-  rest: (name: RestEffect, x: number, z: number, note?: number) => void;
+  rest: (name: RestEffect | WorksEffect, x: number, z: number, note?: number) => void;
   ask: (request: MidwayRequest) => void;
   stopFishing: () => void;
   groundAt: (x: number, z: number) => number | undefined;
@@ -53,6 +57,9 @@ export class SmallPlaces {
   readonly berth: BerthShow;
   readonly finds: FindShow;
   readonly digs: DigShow;
+  readonly glass: GlassShow;
+  readonly charge: ChargeShow;
+  readonly wild: WildShow;
 
   constructor(options: SmallPlacesOptions) {
     this.group.name = 'small-places';
@@ -71,6 +78,10 @@ export class SmallPlaces {
     this.finds = new FindShow(options);
     this.digs = new DigShow(options);
     this.group.add(this.finds.group, this.digs.group);
+    this.glass = new GlassShow(options);
+    this.charge = new ChargeShow(options);
+    this.wild = new WildShow(options);
+    this.group.add(this.glass.group, this.charge.group, this.wild.group);
   }
 
   /** What the room says of these places. False if it is about something else. */
@@ -85,6 +96,8 @@ export class SmallPlaces {
     else if (message.type === 'button') this.finds.hear(message);
     else if (message.type === 'holes' || message.type === 'dug' || message.type === 'beast')
       this.digs.hear(message);
+    else if (message.type === 'slab') this.glass.hear(message);
+    else if (message.type === 'charge') this.charge.hear(message);
     else return false;
     return true;
   }
@@ -98,6 +111,8 @@ export class SmallPlaces {
     this.cloaks.clear();
     this.finds.clear();
     this.digs.clear();
+    this.glass.clear();
+    this.charge.clear();
   }
 
   /** Whether a water of the map is there at a spot now, by the rules the room keeps. */
@@ -139,7 +154,8 @@ export class SmallPlaces {
       this.gems.use(x, z) ??
       this.cloaks.use(x, z) ??
       this.finds.use(x, z) ??
-      this.digs.use(x, z)
+      this.digs.use(x, z) ??
+      this.glass.use(x, z)
     );
   }
 
@@ -183,5 +199,8 @@ export class SmallPlaces {
     this.berth.update(seconds, player, today);
     this.finds.update(seconds, player);
     this.digs.update(seconds, player);
+    this.glass.update(seconds, delta, hour, player);
+    this.charge.update(seconds, player);
+    this.wild.update(seconds, hour, player);
   }
 }

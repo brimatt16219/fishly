@@ -37,6 +37,8 @@ export interface StormWorld {
   /** Whether what they own holds in weather that asks for this gear: better gear does as well. */
   holds(seat: Seat, gear: string): boolean;
   putAshore(seat: Seat, spot: { x: number; z: number }): void;
+  /** Lightning has come down on the Kiln Isle, whoever stands there. */
+  struck?(): void;
   /** Somebody has done something that quests count. */
   did(seat: Seat, what: StormDeed): void;
 }
@@ -140,6 +142,7 @@ export class Storm {
   }
 
   private strike(now: StormNow): void {
+    this.world.struck?.();
     const tree = treeOf(this.rules, now);
     if (!tree) return;
     for (const seat of this.room.seats()) {

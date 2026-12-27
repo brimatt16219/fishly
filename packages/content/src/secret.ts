@@ -164,6 +164,7 @@ import { TOADSTOOLS_SECRETS } from './secret/toadstools.ts';
 import { UNDERSOLD_SECRETS } from './secret/undersold.ts';
 import { UNLANDED_SECRETS } from './secret/unlanded.ts';
 import { UNPAID_BILL_SECRETS } from './secret/unpaidBill.ts';
+import { UPTURNED_GLASS_SECRETS, WILD_STREAM_SECRETS } from './secret/upturnedGlass.ts';
 import { TRAVELLER_ODDS, WAYFARER_SECRETS } from './secret/wayfarers.ts';
 import { WEATHER_ODDS } from './secret/weather.ts';
 import { WEIGHHOUSE_SECRETS } from './secret/weighhouse.ts';
@@ -284,6 +285,8 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...TOADSTOOLS_SECRETS,
   ...RESTS_SECRETS,
   ...DULLSTONE_SECRETS,
+  ...UPTURNED_GLASS_SECRETS,
+  ...WILD_STREAM_SECRETS,
   ...CLOAKROOM_SECRETS,
   ...TIDY_FLAT_SECRETS,
   ...LATE_SECRETS,
