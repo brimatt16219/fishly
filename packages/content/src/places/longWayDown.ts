@@ -13,7 +13,7 @@ import outlines from './longWayDown.json' with { type: 'json' };
 import type { PlaceData } from './types.ts';
 
 /** Its middle in the sea. */
-export const LONG_WAY_AT = { x: 110, z: -420 } as const;
+export const LONG_WAY_AT = { x: 60, z: -376 } as const;
 export const LONG_WAY_SHAPE = { ...outlines, springY: 0.62 } as const;
 
 const land = outlines.land as unknown as readonly Corner[];
@@ -25,7 +25,7 @@ export const LONG_WAY_DOWN_PLACE: PlaceData = {
     name: 'The Long Way Down',
     note: 'A river begins here, and is longer than the isle.',
     ...LONG_WAY_AT,
-    radius: 31,
+    radius: 34,
   },
   area: 'near-isles',
   shore: [['isle-long-way-down', 0, 0, 0]],
