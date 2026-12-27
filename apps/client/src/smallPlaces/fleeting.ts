@@ -1,9 +1,12 @@
 import {
   type ActId,
+  BRUSHWORK,
   COPPERWOOD,
+  EVENING,
   FISH,
   FLEETING,
   type FleetingRules,
+  FORTS,
   INSIDE_ROOMS,
   OVERNIGHT_FISH,
 } from '@fishly/content';
@@ -109,6 +112,23 @@ export function actSpot(act: ActId, from: Spot): Spot & { reach: number } {
   if (act === 'guess' || act === 'struck') {
     return { x: COPPERWOOD.x, z: COPPERWOOD.z, reach: 24 };
   }
+  if (act === 'ring-hit') {
+    const away = (one: Spot): number => Math.hypot(one.x - from.x, one.z - from.z);
+    const [cannon = FORTS] = [...FORTS.cannons].sort((a, b) => away(a) - away(b));
+    return { x: cannon.x, z: cannon.z, reach: FORTS.reach };
+  }
+  if (act === 'bone' || act === 'beast') {
+    const away = (one: Spot): number => Math.hypot(one.x - from.x, one.z - from.z);
+    const all = act === 'bone' ? BRUSHWORK.squares : BRUSHWORK.slots;
+    const [one = BRUSHWORK] = [...all].sort((a, b) => away(a) - away(b));
+    return { x: one.x, z: one.z, reach: BRUSHWORK.reach };
+  }
+  if (act === 'part' || act === 'all-parts') {
+    const away = (one: Spot): number => Math.hypot(one.x - from.x, one.z - from.z);
+    const [stone = EVENING] = [...EVENING.stones].sort((a, b) => away(a) - away(b));
+    return { x: stone.x, z: stone.z, reach: EVENING.on };
+  }
+  if (act === 'tea') return { x: FORTS.x, z: FORTS.z, reach: 18 };
   if (act === 'plate') {
     const room = INSIDE_ROOMS.find((one) => one.room.id === doubtful.room)?.sea ?? { x: 0, z: 0 };
     const { x, z, reach } = doubtful.plate;

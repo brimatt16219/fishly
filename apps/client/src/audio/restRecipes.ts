@@ -25,6 +25,18 @@ export const REST_EFFECTS = [
   'combHum',
   'waxPress',
   'wickLit',
+  'cannonPop',
+  'ringHit',
+  'kettleSings',
+  'eveDrum',
+  'eveBass',
+  'eveStrum',
+  'eveTune',
+  'eveAnswer',
+  'eveShaker',
+  'eveBell',
+  'eveHum',
+  'brush',
 ] as const;
 export type RestEffect = (typeof REST_EFFECTS)[number];
 
@@ -54,6 +66,8 @@ export function restRecipes(tone: Tone, hiss: Hiss): Record<RestEffect, Recipe> 
     });
     return end;
   };
+  /** So many half tones over a note. */
+  const played = (root: number, note: number): number => root * 2 ** (note / 12);
   /** Something thick that lets a bubble go. */
   const blob = (kit: Kit, out: AudioNode, when: number, from: number, peak: number): number =>
     tone(kit, out, when, { from, to: from * 1.9, glide: 0.09, peak, attack: 0.02, decay: 0.1 });
@@ -77,6 +91,90 @@ export function restRecipes(tone: Tone, hiss: Hiss): Record<RestEffect, Recipe> 
       decay: 1.1,
     });
   return {
+    // A cork out of a barrel of water.
+    cannonPop: (kit, out, when) => {
+      hiss(kit, out, when, { filter: 'lowpass', from: 900, to: 200, peak: 0.2, decay: 0.14 });
+      return tone(kit, out, when, { from: 210, to: 70, glide: 0.12, peak: 0.22, decay: 0.16 });
+    },
+    // A hoop that is hit rings a little higher, the warmer the kettle is: `note` is how warm.
+    ringHit: (kit, out, when, { note = 0 }) => {
+      const from = 520 * 2 ** (note / 12);
+      tone(kit, out, when, { wave: 'triangle', from, peak: 0.12, decay: 0.3 });
+      return tone(kit, out, when + 0.09, { from: from * 1.5, peak: 0.09, decay: 0.4 });
+    },
+    kettleSings: (kit, out, when) => {
+      hiss(kit, out, when, {
+        filter: 'bandpass',
+        from: 2400,
+        q: 2,
+        peak: 0.06,
+        attack: 0.5,
+        decay: 1.3,
+      });
+      return tone(kit, out, when, {
+        from: 980,
+        to: 1560,
+        glide: 1.2,
+        peak: 0.08,
+        attack: 0.5,
+        decay: 0.9,
+      });
+    },
+    // A soft brush over chalk, there and back.
+    brush: (kit, out, when) => {
+      const { peak, decay } = { peak: 0.13, decay: 0.12 };
+      hiss(kit, out, when, { filter: 'bandpass', from: 2600, to: 3800, peak, attack: 0.05, decay });
+      return hiss(kit, out, when + 0.22, {
+        filter: 'bandpass',
+        from: 3600,
+        to: 2200,
+        peak,
+        attack: 0.05,
+        decay,
+      });
+    },
+    // The eight parts of Everybody's Evening. `note` is in half tones over the root, C.
+    eveDrum: (kit, out, when) => {
+      hiss(kit, out, when, { filter: 'lowpass', from: 700, to: 200, peak: 0.08, decay: 0.05 });
+      return tone(kit, out, when, { from: 118, to: 58, glide: 0.09, peak: 0.26, decay: 0.2 });
+    },
+    eveBass: (kit, out, when, { note = 0 }) =>
+      tone(kit, out, when, { wave: 'triangle', from: played(65.4, note), peak: 0.2, decay: 0.42 }),
+    eveStrum: (kit, out, when, { note = 0 }) => {
+      let end = when;
+      [0, 4, 7].forEach((up, i) => {
+        end = tone(kit, out, when + i * 0.018, {
+          wave: 'triangle',
+          from: played(130.8, note + up),
+          peak: 0.055,
+          decay: 0.3,
+        });
+      });
+      return end;
+    },
+    eveTune: (kit, out, when, { note = 0 }) =>
+      tone(kit, out, when, {
+        wave: 'sawtooth',
+        from: played(261.6, note),
+        peak: 0.045,
+        attack: 0.03,
+        decay: 0.42,
+      }),
+    eveAnswer: (kit, out, when, { note = 0 }) =>
+      tone(kit, out, when, { from: played(261.6, note), peak: 0.07, attack: 0.02, decay: 0.3 }),
+    eveShaker: (kit, out, when) =>
+      hiss(kit, out, when, { filter: 'highpass', from: 5200, peak: 0.05, decay: 0.06 }),
+    eveBell: (kit, out, when, { note = 0 }) => {
+      tone(kit, out, when, { from: played(261.6, note + 12), peak: 0.02, decay: 0.5 });
+      return tone(kit, out, when, { from: played(261.6, note), peak: 0.06, decay: 1 });
+    },
+    eveHum: (kit, out, when, { note = 0 }) =>
+      tone(kit, out, when, {
+        from: played(130.8, note),
+        peak: 0.09,
+        attack: 0.18,
+        decay: 1.5,
+      }),
     // A crust, cooling: it cracks here and there, very small.
     crustCreak: (kit, out, when) =>
       snaps(kit, out, when, 3100, 0.09, [0, 0.05, 0.16, 0.2, 0.34, 0.52]),

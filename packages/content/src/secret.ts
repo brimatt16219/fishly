@@ -95,6 +95,7 @@ import { SEA } from './sea.ts';
 import { BELLOWS_SECRETS } from './secret/bellows.ts';
 import { BIRD_ODDS } from './secret/bird.ts';
 import { BOSS_SECRETS } from './secret/bosses.ts';
+import { BRUSHWORK_SECRETS } from './secret/brushworkCove.ts';
 import { CANDLEMOUTH_SECRETS } from './secret/candlemouth.ts';
 import { CARRIED_SECRETS } from './secret/carried.ts';
 import { CINDERBLOOM_BEDS_SECRETS } from './secret/cinderbloomBeds.ts';
@@ -108,10 +109,12 @@ import { DULLSTONE_SECRETS } from './secret/dullstone.ts';
 import { EBB_STREET_SECRETS } from './secret/ebbStreet.ts';
 import { EMBERJAW_CALDERA_SECRETS } from './secret/emberjawCaldera.ts';
 import { EMBERJAW_WITHIN_SECRETS } from './secret/emberjawWithin.ts';
+import { EVENING_SECRETS } from './secret/everybodysEvening.ts';
 import { FESTIVAL_ODDS, FESTIVAL_SECRETS } from './secret/festivals.ts';
 import { FIGHT_RULES } from './secret/fight.ts';
 import { FLEETING_SECRETS } from './secret/fleeting.ts';
 import { FLOTSAM_ODDS } from './secret/flotsam.ts';
+import { FORT_SECRETS } from './secret/fortPretend.ts';
 import { FROST_ODDS } from './secret/frost.ts';
 import { FROSTSPIRE_REACH_SECRETS } from './secret/frostspireReach.ts';
 import { GLASSWRACK_SECRETS } from './secret/glasswrack.ts';
@@ -314,6 +317,9 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...UNMOVED_SECRETS,
   ...COPPERWOOD_SECRETS,
   ...LODESTONE_SECRETS,
+  ...FORT_SECRETS,
+  ...EVENING_SECRETS,
+  ...BRUSHWORK_SECRETS,
   ...WOOD_SECRETS,
   ...FLEETING_SECRETS,
   ...WILD_STREAM_SECRETS,

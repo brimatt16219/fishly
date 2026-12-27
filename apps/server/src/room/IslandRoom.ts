@@ -2,11 +2,14 @@ import { randomInt, randomUUID } from 'node:crypto';
 import { type AuthContext, type Client, Deferred, Room, ServerError } from '@colyseus/core';
 import {
   type AreaId,
+  BRUSHWORK,
   COPPERWOOD,
   type Corner,
   CREW_IDS,
   EBB,
+  EVENING,
   FESTIVAL_PAGE,
+  FORTS,
   GREAT_PAGE,
   HEARTH,
   type HiddenPlace,
@@ -287,6 +290,7 @@ import { BoatLift } from './BoatLift.ts';
 import { BoatPlay, PLAY_TICK_MS } from './BoatPlay.ts';
 import { Boss, type BossHost, type BossOutcome } from './Boss.ts';
 import { Bosses } from './Bosses.ts';
+import { Brushwork } from './Brushwork.ts';
 import { Candle } from './Candle.ts';
 import { Caps } from './Caps.ts';
 import type { Carrier } from './Carrier.ts';
@@ -310,12 +314,14 @@ import { Drinks } from './Drinks.ts';
 import { Dullstone } from './Dullstone.ts';
 import { Ebb } from './Ebb.ts';
 import { Bed, Ember } from './Ember.ts';
+import { Evening } from './Evening.ts';
 import { Festivals } from './Festivals.ts';
 import { Findings } from './Findings.ts';
 import { Finds, hourNow, type Taken } from './Finds.ts';
 import { FIRSTS_MS, Firsts } from './Firsts.ts';
 import { type Afloat, Fleet } from './Fleet.ts';
 import { Fleeting } from './Fleeting.ts';
+import { Forts } from './Forts.ts';
 import { Glides } from './Glides.ts';
 import { Grove } from './Grove.ts';
 import { Guilds, type Scoring } from './Guilds.ts';
@@ -941,6 +947,27 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     roll: Math.random,
     did: (seat, act) => this.quest(seat, { type: 'acted', act, count: 1 }),
   });
+  /** The bones of Brushwork Cove, and what swims there at night. */
+  private readonly brushwork = new Brushwork(this.around, {
+    hour: () => this.state.hour,
+    now: seconds,
+    roll: Math.random,
+    did: (seat, act) => this.quest(seat, { type: 'acted', act, count: 1 }),
+  });
+  /** Who plays at Everybody's Evening, and who has come to listen. */
+  private readonly evening = new Evening(this.around, {
+    hour: () => this.state.hour,
+    now: seconds,
+    roll: Math.random,
+    did: (seat, act) => this.quest(seat, { type: 'acted', act, count: 1 }),
+  });
+  /** The war over the kettle at Fort Pretend. */
+  private readonly forts = new Forts(this.around, {
+    now: seconds,
+    roll: Math.random,
+    after: (wait, then) => this.clock.setTimeout(then, wait * 1000),
+    did: (seat, act) => this.quest(seat, { type: 'acted', act, count: 1 }),
+  });
   /** The wood that everybody grows, and what the rain, the fog and a rainbow bring. */
   private readonly grove = new Grove(this.around, islandSettings.content.fleeting.wood, {
     now: () => Date.now(),
@@ -1557,6 +1584,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.clock.setInterval(() => this.moveShadows(), SHADOW_TICK_MS);
     this.reach = this.makeReach();
     this.clock.setInterval(() => this.reach.tick(seconds()), SHADOW_TICK_MS);
+    this.clock.setInterval(() => this.evening.tick(), SHADOW_TICK_MS);
     this.onMessage(ROOM.frost, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
       if (seat) this.reach.receive(seat, message, seconds());
@@ -1611,6 +1639,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.fillQuarry();
       this.ebb.tick();
       this.copper.tick();
+      this.forts.tick();
+      this.brushwork.tick();
       this.grove.tick();
       this.fleeting.tick();
       this.undertow.tick();
@@ -3121,6 +3151,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.tricks.left(seat);
       this.ebb.left(seat);
       this.copper.left(seat);
+      this.forts.left(seat);
+      this.evening.left(seat);
+      this.brushwork.left(seat);
       this.shore.left(seat);
       this.lostButton.left(seat);
       this.digs.left(seat);
@@ -4222,7 +4255,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const ebbed = this.ebb.water(seat, water, { x, z });
     const found = ebbed && this.unmoved.water(ebbed);
     const named = found && lodeWater(LODESTONE, this.copper.water(seat, found, { x, z }), { x, z });
-    const lowered = named && this.quarry.water(named, { x, z }, this.state.hour);
+    const fought =
+      named && this.brushwork.water(this.evening.water(this.forts.water(named, { x, z })), seat);
+    const lowered = fought && this.quarry.water(fought, { x, z }, this.state.hour);
     const fled = lowered && this.fleeting.water(lowered, { x, z });
     const there = fled && this.undertow.water(fled, { x, z }, seat);
     const lit = there && this.tricks.water(this.dullstone.water(there), { x, z });
@@ -4363,6 +4398,17 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       if (problem) this.tellMidway(seat, { type: 'refused', problem });
       return;
     }
+    if (request.type === 'brush' || request.type === 'lay-bone') {
+      const { brushwork } = this;
+      const problem = request.type === 'brush' ? brushwork.brush(seat) : brushwork.lay(seat);
+      if (problem) this.tellMidway(seat, { type: 'refused', problem });
+      return;
+    }
+    if (request.type === 'fire') {
+      const problem = this.forts.fire(seat, request.at);
+      if (problem) this.tellMidway(seat, { type: 'refused', problem });
+      return;
+    }
     if (request.type === 'chip') {
       this.dullstone.chip(seat);
       return;
@@ -4448,6 +4494,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.tellMidway(seat, { type: 'quarry', landed: this.quarry.landed });
     this.ebb.greet(seat);
     this.copper.greet(seat);
+    this.forts.greet(seat);
+    this.evening.greet(seat);
+    this.brushwork.greet(seat);
     this.grove.greet(seat);
     this.fleeting.greet(seat);
     this.undertow.greet(seat);
@@ -6713,6 +6762,11 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       isUndertowFleeting(islandSettings.content.undertow, habitat) ||
       habitat === COPPERWOOD.woken ||
       habitat === COPPERWOOD.called ||
+      habitat === FORTS.dazed ||
+      habitat === FORTS.truce ||
+      habitat === BRUSHWORK.right ||
+      habitat === BRUSHWORK.wrong ||
+      EVENING.crowds.slice(1).some((crowd) => crowd.habitat === habitat) ||
       this.daylight.isFleeting(habitat);
     const has: [WeekNeed, boolean][] = [
       ['boat', boat],
@@ -7936,6 +7990,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       doubtful,
       garden,
       copper,
+      forts,
+      bones16,
       hearth,
       geode,
       candle,
@@ -8171,6 +8227,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (seat && fish !== undefined) this.callFish(seat, fish);
     if (typeof hour === 'number' && Number.isFinite(hour)) this.state.hour = wrapHour(hour);
     if (typeof copper === 'number') this.copper.force(copper);
+    if (typeof forts === 'number') this.forts.force(forts);
+    if (bones16 === true) this.brushwork.force();
     // Old Daylight: the ring was full, so many evenings, or by the head of a beast by its name.
     if (daylight !== undefined) {
       const one = this.seats.get(client.sessionId);

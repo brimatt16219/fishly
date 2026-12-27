@@ -1,3 +1,4 @@
+import { BRUSHWORK_COVE } from './brushworkCove.ts';
 import { CANDLEMOUTH } from './candlemouth.ts';
 import { CINDERBLOOM_BEDS } from './cinderbloomBeds.ts';
 import { COPPERWOOD_PLACE } from './copperwood.ts';
@@ -5,6 +6,8 @@ import { THE_DANGLES } from './dangles/index.ts';
 import { DRIZZLE_END } from './drizzleEnd.ts';
 import { DULLSTONE } from './dullstone.ts';
 import { EBB_STREET } from './ebbStreet.ts';
+import { EVERYBODYS_EVENING } from './everybodysEvening.ts';
+import { FORT_PRETEND } from './fortPretend.ts';
 import { GLASSWRACK } from './glasswrack.ts';
 import { HALF_PINT_YARD } from './halfPintYard.ts';
 import { HUSH } from './hush.ts';
@@ -85,4 +88,7 @@ export const SMALL_PLACES: readonly PlaceData[] = [
   PLUGHOLE,
   COPPERWOOD_PLACE,
   LODESTONE_ROCK,
+  FORT_PRETEND,
+  EVERYBODYS_EVENING,
+  BRUSHWORK_COVE,
 ];

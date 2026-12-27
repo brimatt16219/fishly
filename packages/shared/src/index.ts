@@ -230,6 +230,7 @@ export {
   towOf,
 } from './boss/seaWay.ts';
 export { Stir } from './boss/stir.ts';
+export * from './brushwork.ts';
 export { type CallMoment, callKindOf, pickCall } from './calls.ts';
 export * from './candle.ts';
 export * from './caps.ts';
@@ -325,6 +326,7 @@ export {
   type EmberRequest,
   readEmberRequest,
 } from './ember.ts';
+export * from './evening.ts';
 export * from './festivals.ts';
 export { type Fight, startFight } from './fight.ts';
 export { isOnRime, RIME_CELLS, unseenAt, type WaySteps } from './fightCounts.ts';
@@ -381,6 +383,7 @@ export {
   rollFindWait,
   rollPrize,
 } from './flotsam.ts';
+export * from './forts.ts';
 export {
   broughtBy,
   type FrostMessage,
