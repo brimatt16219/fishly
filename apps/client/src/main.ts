@@ -576,8 +576,8 @@ const NOTE_SECONDS = 3;
 const GUIDE_SAYS_SECONDS = 6;
 /** How to steer takes longer to read. */
 const HELM_NOTE_SECONDS = 7;
-/** Under the bar while a fish that bites back has a piece of it. */
-const BITTEN = 'It bit the bar. Keep it inside, and the bar heals.';
+/** Under the bar while a fish that bites back has a piece of it. One line on a phone, or it covers the bar. */
+const BITTEN = 'Bitten! Keep it inside to heal the bar.';
 /** CSS pixels from the bottom of a phone's screen to over the helm's button. */
 const HELM_CLEARANCE = 364;
 /** What a great fish sounds like is heard from this far at most, in metres; farther off it comes from that side. */

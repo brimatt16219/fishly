@@ -237,10 +237,10 @@ export const FLEETING_QUESTS: readonly Quest[] = [
     no: 'Quite right. There is nothing to see. I sleep like a log, and so do they.',
     steps: [
       {
-        goal: 'Land 2 Thumbnips from the pond at night',
+        goal: 'Land a Thumbnip from the pond at night',
         waiting:
           'After nine, in summer, windfall or winter. They bite the bar. Keep them inside, and it heals.',
-        task: { by: 'catch', count: 2, area: 'midway-isles', fish: 'thumbnip' },
+        task: { by: 'catch', count: 1, area: 'midway-isles', fish: 'thumbnip' },
       },
       {
         goal: 'Take the hat back from whoever wears it',
