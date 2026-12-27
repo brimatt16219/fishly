@@ -113,6 +113,11 @@ export type MidwayMessage =
   /** How the tree sounds that the player has an ear to. */
   | { type: 'copper-heard'; tree: number; how: CopperHeard }
   /**
+   * Which stones of Everybody's Evening play, by their numbers, for whoever is there: those with
+   * a player on them, and those that townsfolk have taken. `now`: by the room's clock, in seconds.
+   */
+  | { type: 'evening'; now: number; mine: number[]; folk: number[] }
+  /**
    * How it stands at Fort Pretend, for whoever is there: as they come, and whenever it changes.
    * `now`: by the room's clock, in seconds. `dazed`: for each ring, where fish are dazed and
    * for how long yet. `tea`: for so many seconds yet. `hit`: a ball has just come down on a

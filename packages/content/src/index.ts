@@ -18,6 +18,7 @@ import { DULLSTONE_FISH } from './fish/dullstone.ts';
 import { EBB_STREET_FISH } from './fish/ebbStreet.ts';
 import { EMBERJAW_CALDERA_FISH } from './fish/emberjawCaldera.ts';
 import { EMBERJAW_WITHIN_FISH } from './fish/emberjawWithin.ts';
+import { EVENING_FISH } from './fish/everybodysEvening.ts';
 import { FESTIVAL_FISH } from './fish/festivals.ts';
 import { FLEETING_FISH } from './fish/fleeting.ts';
 import { FORT_FISH } from './fish/fortPretend.ts';
@@ -210,6 +211,7 @@ export { FLEETING } from './fleeting.ts';
 /** The fish of the Overnight Wood, by their ids: what its root takes back. */
 export const OVERNIGHT_FISH: readonly string[] = WOOD_FISH.map(({ id }) => id);
 export { COPPERWOOD, type CopperRules, type CopperTree } from './copper.ts';
+export { EVENING, type EveningRules, type EveningStone } from './evening.ts';
 export * from './fleetingTypes.ts';
 export { FLIGHT_ROOMS, FLIGHTS, flightOver } from './flights.ts';
 export { FLOTSAM } from './flotsam.ts';
@@ -715,6 +717,7 @@ export const FISH: readonly FishSpecies[] = [
   ...COPPERWOOD_FISH,
   ...LODESTONE_FISH,
   ...FORT_FISH,
+  ...EVENING_FISH,
   ...WOOD_FISH,
   ...FLEETING_FISH,
   ...WILD_STREAM_FISH,

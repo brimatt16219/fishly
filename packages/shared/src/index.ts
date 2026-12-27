@@ -325,6 +325,7 @@ export {
   type EmberRequest,
   readEmberRequest,
 } from './ember.ts';
+export * from './evening.ts';
 export * from './festivals.ts';
 export { type Fight, startFight } from './fight.ts';
 export { isOnRime, RIME_CELLS, unseenAt, type WaySteps } from './fightCounts.ts';

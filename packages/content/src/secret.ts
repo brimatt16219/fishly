@@ -108,6 +108,7 @@ import { DULLSTONE_SECRETS } from './secret/dullstone.ts';
 import { EBB_STREET_SECRETS } from './secret/ebbStreet.ts';
 import { EMBERJAW_CALDERA_SECRETS } from './secret/emberjawCaldera.ts';
 import { EMBERJAW_WITHIN_SECRETS } from './secret/emberjawWithin.ts';
+import { EVENING_SECRETS } from './secret/everybodysEvening.ts';
 import { FESTIVAL_ODDS, FESTIVAL_SECRETS } from './secret/festivals.ts';
 import { FIGHT_RULES } from './secret/fight.ts';
 import { FLEETING_SECRETS } from './secret/fleeting.ts';
@@ -309,6 +310,7 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...COPPERWOOD_SECRETS,
   ...LODESTONE_SECRETS,
   ...FORT_SECRETS,
+  ...EVENING_SECRETS,
   ...WOOD_SECRETS,
   ...FLEETING_SECRETS,
   ...WILD_STREAM_SECRETS,

@@ -310,6 +310,7 @@ import { Drinks } from './Drinks.ts';
 import { Dullstone } from './Dullstone.ts';
 import { Ebb } from './Ebb.ts';
 import { Bed, Ember } from './Ember.ts';
+import { Evening } from './Evening.ts';
 import { Festivals } from './Festivals.ts';
 import { Findings } from './Findings.ts';
 import { Finds, hourNow, type Taken } from './Finds.ts';
@@ -941,6 +942,13 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     roll: Math.random,
     did: (seat, act) => this.quest(seat, { type: 'acted', act, count: 1 }),
   });
+  /** Who plays at Everybody's Evening, and who has come to listen. */
+  private readonly evening = new Evening(this.around, {
+    hour: () => this.state.hour,
+    now: seconds,
+    roll: Math.random,
+    did: (seat, act) => this.quest(seat, { type: 'acted', act, count: 1 }),
+  });
   /** The war over the kettle at Fort Pretend. */
   private readonly forts = new Forts(this.around, {
     now: seconds,
@@ -1558,6 +1566,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.clock.setInterval(() => this.moveShadows(), SHADOW_TICK_MS);
     this.reach = this.makeReach();
     this.clock.setInterval(() => this.reach.tick(seconds()), SHADOW_TICK_MS);
+    this.clock.setInterval(() => this.evening.tick(), SHADOW_TICK_MS);
     this.onMessage(ROOM.frost, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
       if (seat) this.reach.receive(seat, message, seconds());
@@ -3123,6 +3132,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.ebb.left(seat);
       this.copper.left(seat);
       this.forts.left(seat);
+      this.evening.left(seat);
       this.shore.left(seat);
       this.lostButton.left(seat);
       this.digs.left(seat);
@@ -4213,7 +4223,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const ebbed = this.ebb.water(seat, water, { x, z });
     const found = ebbed && this.unmoved.water(ebbed);
     const named = found && lodeWater(LODESTONE, this.copper.water(seat, found, { x, z }), { x, z });
-    const fought = named && this.forts.water(named, { x, z });
+    const fought = named && this.evening.water(this.forts.water(named, { x, z }));
     const lowered = fought && this.quarry.water(fought, { x, z }, this.state.hour);
     const there = lowered && this.fleeting.water(lowered, { x, z });
     const lit = there && this.tricks.water(this.dullstone.water(there), { x, z });
@@ -4429,6 +4439,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.ebb.greet(seat);
     this.copper.greet(seat);
     this.forts.greet(seat);
+    this.evening.greet(seat);
     this.grove.greet(seat);
     this.fleeting.greet(seat);
     this.unmoved.greet(seat);

@@ -43,6 +43,7 @@ import { COPPERWOOD_HIDDEN } from './places/copperwoodFolk.ts';
 import { CREW_TITLES } from './places/crews/crews.ts';
 import { EBB_HIDDEN } from './places/ebbFolk.ts';
 import { EMBER_HIDDEN } from './places/emberQuests.ts';
+import { EVENING_HIDDEN } from './places/eveningFolk.ts';
 import { FAR_HIDDEN } from './places/farQuests.ts';
 import { FLEETING_HIDDEN, FLEETING_TITLES } from './places/fleetingFolk.ts';
 import { FORT_HIDDEN } from './places/fortFolk.ts';
@@ -213,6 +214,7 @@ export const HIDDEN_PLACES: readonly HiddenPlace[] = [
   ...COPPERWOOD_HIDDEN,
   ...LODESTONE_HIDDEN,
   ...FORT_HIDDEN,
+  ...EVENING_HIDDEN,
   ...FLEETING_HIDDEN,
   ...CRUST_HIDDEN,
   ...WINTER_HIDDEN,

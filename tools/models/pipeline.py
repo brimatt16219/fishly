@@ -205,6 +205,7 @@ MODULES = (
     "place_copperwood",
     "place_lodestone_rock",
     "place_fort_pretend",
+    "place_everybodys_evening",
     "inside_fleeting",
     "undersold",
     "undersold_folk",

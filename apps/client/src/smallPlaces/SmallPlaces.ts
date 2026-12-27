@@ -18,6 +18,7 @@ import { CloakShow } from './CloakShow';
 import { CopperShow } from './CopperShow';
 import { DigShow } from './DigShow';
 import { EbbShow } from './EbbShow';
+import { EveningShow } from './EveningShow';
 import { FindShow } from './FindShow';
 import { type FleetingOptions, FleetingShow } from './FleetingShow';
 import { FortShow } from './FortShow';
@@ -89,6 +90,7 @@ export class SmallPlaces {
   readonly copper: CopperShow;
   readonly lode: LodeShow;
   readonly forts: FortShow;
+  readonly evening: EveningShow;
   private readonly afloat: SmallPlacesOptions['afloat'];
 
   constructor(options: SmallPlacesOptions) {
@@ -120,7 +122,8 @@ export class SmallPlaces {
     this.lode = new LodeShow(options);
     this.afloat = options.afloat;
     this.forts = new FortShow(options);
-    this.group.add(this.copper.group, this.lode.group, this.forts.group);
+    this.evening = new EveningShow(options);
+    this.group.add(this.copper.group, this.lode.group, this.forts.group, this.evening.group);
   }
 
   /** What the room says of these places. False if it is about something else. */
@@ -141,6 +144,7 @@ export class SmallPlaces {
     else if (message.type === 'unmoved') this.unmoved.hear(message);
     else if (message.type === 'copper' || message.type === 'copper-heard')
       this.copper.hear(message);
+    else if (message.type === 'evening') this.evening.hear(message);
     else if (message.type === 'forts' || message.type === 'shot' || message.type === 'shot-missed')
       this.forts.hear(message);
     else return this.fleeting.hear(message);
@@ -163,6 +167,7 @@ export class SmallPlaces {
     this.fleeting.clear();
     this.copper.clear();
     this.forts.clear();
+    this.evening.clear();
   }
 
   /** Whether a water of the map is there at a spot now, by the rules the room keeps. */
@@ -278,5 +283,6 @@ export class SmallPlaces {
     this.copper.update(seconds, hour, player);
     this.lode.update(seconds, player, this.afloat());
     this.forts.update(seconds, player);
+    this.evening.update(seconds, hour, player);
   }
 }

@@ -236,6 +236,17 @@ export const PLACES = [
       'lantern-pool': { often: 3, open: { dawn: 0, day: 0, dusk: 0, night: 0.6 } },
     },
   },
+  // For somebody who comes at dusk and stays on a stone; by day alone there is one part.
+  {
+    name: "Everybody's Evening",
+    area: 'midway-isles',
+    levels: [1, 300],
+    waters: {
+      'some-listen': {},
+      'many-listen': { often: 2, open: { dawn: 0, day: 0, dusk: 0.3, night: 0.2 } },
+      'all-listen': { often: 3, open: { dawn: 0, day: 0, dusk: 0.5, night: 0.4 } },
+    },
+  },
   // For somebody who hits a ring about every other minute, and has tea once in five.
   {
     name: 'Fort Pretend',

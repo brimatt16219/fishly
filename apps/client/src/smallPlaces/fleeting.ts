@@ -1,6 +1,7 @@
 import {
   type ActId,
   COPPERWOOD,
+  EVENING,
   FISH,
   FLEETING,
   type FleetingRules,
@@ -114,6 +115,11 @@ export function actSpot(act: ActId, from: Spot): Spot & { reach: number } {
     const away = (one: Spot): number => Math.hypot(one.x - from.x, one.z - from.z);
     const [cannon = FORTS] = [...FORTS.cannons].sort((a, b) => away(a) - away(b));
     return { x: cannon.x, z: cannon.z, reach: FORTS.reach };
+  }
+  if (act === 'part' || act === 'all-parts') {
+    const away = (one: Spot): number => Math.hypot(one.x - from.x, one.z - from.z);
+    const [stone = EVENING] = [...EVENING.stones].sort((a, b) => away(a) - away(b));
+    return { x: stone.x, z: stone.z, reach: EVENING.on };
   }
   if (act === 'tea') return { x: FORTS.x, z: FORTS.z, reach: 18 };
   if (act === 'plate') {
