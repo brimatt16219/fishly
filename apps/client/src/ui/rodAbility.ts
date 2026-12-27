@@ -164,7 +164,7 @@ export function keptWords({ gives }: Pick<Rod, 'gives'>, kept: RodKept): string[
   const words: string[] = [];
   const last = FISH.find(({ id }) => id === kept.kinds?.at(-1))?.name;
   if (gives.refrain) words.push(last ? `Its tune now: ${last}` : 'It is waiting for a first verse');
-  if (gives.returns && last) words.push(`Got away last: ${last}. It may well be back`);
+  if (gives.returns && kept.kinds?.length) words.push('One got away. It may well be back');
   if (gives.encore) {
     const { every } = gives.encore;
     words.push(

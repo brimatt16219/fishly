@@ -37,6 +37,7 @@ import {
   isSeventh,
   keptAfterCatch,
   keptAfterLoss,
+  keptShown,
   type LandedIn,
   type Loadout,
   letGoOf,
@@ -1186,7 +1187,8 @@ export class FishingHost {
   showKept(): void {
     const { working: rod } = this;
     const { kept, send } = this.options;
-    if (kept && remembers(rod.gives)) send({ type: 'kept', rodId: rod.id, kept: kept(rod.id) });
+    if (!kept || !remembers(rod.gives)) return;
+    send({ type: 'kept', rodId: rod.id, kept: keptShown(kept(rod.id), rod.gives) });
   }
 
   /** Counts one landed fish in the book and the XP, and says all there is to say of it. */

@@ -922,6 +922,7 @@ export {
   isSeventh,
   keptAfterCatch,
   keptAfterLoss,
+  keptShown,
   type LeftView,
   nothingKept,
   RODS_RECORD,

@@ -145,6 +145,13 @@ export function chilled(
 
 export const turned = (kept: RodKept): RodKept => ({ ...kept, turns: 0 });
 
+/** Stands in for the kind of a fish that nobody has seen. */
+export const UNSEEN = '?';
+
+/** What a page may know of it: that something got away, but never what it was. */
+export const keptShown = (kept: RodKept, gives: GearGives = {}): RodKept =>
+  gives.returns && kept.kinds?.length ? { ...kept, kinds: [UNSEEN] } : kept;
+
 /** After one got away in the fight. Every heart it had is gone, or it would have gone on. */
 export function keptAfterLoss(kept: RodKept, gives: GearGives, spent = 0, fish?: string): RodKept {
   const falls = gives.falls ? Math.min(gives.falls.most, kept.falls + 1) : 0;

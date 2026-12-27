@@ -3,7 +3,7 @@ import { CONTENT } from '@fishly/content/secret';
 import { describe, expect, it } from 'vitest';
 import { type CatchConditions, catchTable } from './catch.ts';
 import { gearOf, isCold } from './gear.ts';
-import { keptAfterCatch, keptAfterLoss, remembers } from './rodKept.ts';
+import { keptAfterCatch, keptAfterLoss, keptShown, remembers } from './rodKept.ts';
 
 /** The instruments and the warm rods (task 5.64). */
 const rodOf = (id: string) => {
@@ -83,6 +83,13 @@ describe('what comes in again', () => {
     expect(gear('squeezebox-rod', false, lost).returns).toEqual({ fishId: 'pip', chance: 0.5 });
     const { kept } = keptAfterCatch(lost, gives, { clean: true, fish: 'pip' } as never);
     expect(gear('squeezebox-rod', false, kept).returns).toBeUndefined();
+  });
+
+  it('is never named to a page', () => {
+    const lost = keptAfterLoss(NOTHING_KEPT, gives, 0, 'pip');
+    expect(JSON.stringify(keptShown(lost, gives))).not.toContain('pip');
+    expect(keptShown(lost, gives).kinds).toHaveLength(1);
+    expect(keptShown(NOTHING_KEPT, gives)).toEqual(NOTHING_KEPT);
   });
 });
 
