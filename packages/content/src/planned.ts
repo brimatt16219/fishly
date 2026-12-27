@@ -240,6 +240,12 @@ export const SEA_MARKS: readonly Corner[] = [
   [360, 712],
   [960, -420],
   [-600, 860],
+  // Signs (task 5.55): each a while before a late area, on the way there from home.
+  [-46, -686],
+  [730, 298],
+  [378, -774],
+  [394, 850],
+  [-326, 498],
 ];
 export const SEA_MARK_RADIUS = 6;
 

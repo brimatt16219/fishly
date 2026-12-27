@@ -1,9 +1,10 @@
 /**
- * The sea marks (task 5.73.7): eight odd things that stand by themselves in the
+ * The sea marks (tasks 5.73.7 and 5.55): thirteen odd things that stand by themselves in the
  * open sea, each with one fish of the sea in plenty about it. A mark is a model
  * and no place: nobody lands on one, and no chart has it. Which fish it is
  * nobody is told (`src/secret/seaMarks.ts`), but what is said of a mark gives a
- * hint of it. Where they stand was planned in `planned.ts`.
+ * hint of it. Where they stand was planned in `planned.ts`. The last five are signs: each
+ * stands before a late area, and has come from there.
  */
 export interface SeaMark {
   id: string;
@@ -98,6 +99,48 @@ export const SEA_MARKS_RULES: SeaMarkRules = {
       x: -600,
       z: 860,
       turn: 45,
+    },
+    {
+      id: 'ice-hole',
+      name: 'A hole in the ice',
+      words:
+        'A round of ice, a hole in it, a stool, a line. It smells of snow from straight ahead.',
+      x: -46,
+      z: -686,
+      turn: 10,
+    },
+    {
+      id: 'weathercock',
+      name: 'A weathercock',
+      words:
+        'A weathercock, up to its knees in the sea. Whatever the wind does, it points the same way.',
+      x: 730,
+      z: 298,
+      turn: 0,
+    },
+    {
+      id: 'flowerpot',
+      name: 'A flowerpot',
+      words: 'A flowerpot, as big as a house, and a palm in it. The water about it is warm.',
+      x: 378,
+      z: -774,
+      turn: 30,
+    },
+    {
+      id: 'egg',
+      name: 'An egg',
+      words: 'An egg. It is taller than you are. Something in it turned over when you came near.',
+      x: 394,
+      z: 850,
+      turn: 0,
+    },
+    {
+      id: 'tuning-fork',
+      name: 'A tuning fork',
+      words: 'A tuning fork, humming. Far off, somebody finds the note, and holds it.',
+      x: -326,
+      z: 498,
+      turn: 20,
     },
   ],
   sitter: { mark: 'chair', shy: 11, gone: 42 },

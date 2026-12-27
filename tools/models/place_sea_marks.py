@@ -1,11 +1,12 @@
 """
-The sea marks (task 5.73.7): eight odd things that stand by themselves in the
+The sea marks (tasks 5.73.7 and 5.55): thirteen odd things that stand by themselves in the
 open sea, and somebody who sits on one of them on nights of fog. Each has its
 middle at the surface. Where they stand is packages/content/src/seaMarks.ts.
 """
 
 import math
 
+from insides import slab
 from kit import model
 
 GROUP = "islet-sea-marks"
@@ -218,3 +219,96 @@ def tap(m, v):
     m.box(0.1, 1.8, 0.06).at(0.08, -0.06, 1.62).paint("cloudWhite")
     _weed(m, 0.44, 5)
     m.stands(1.1, 2.6, 0, 0.4)
+
+# --- Signs: each stands a while before a late area, and has come from there (task 5.55) ----
+
+
+@mark("ice-hole")
+def ice_hole(m, v):
+    """A round of ice with a hole in it, a stool, a rod on a forked stick, and a flask that is still warm."""
+    hole = [(math.cos(i / 9 * math.tau) * 0.7, math.sin(i / 9 * math.tau) * 0.7 + 0.5) for i in range(9)]
+    for r, y, colour in ((3.4, 0.24, "iceSheet"), (3.0, 0.32, "snow")):
+        slab(m, m.uneven([(math.cos(i / 11 * math.tau) * r, math.sin(i / 11 * math.tau) * r) for i in range(11)], 9, 0.24), y, 0.9, [hole]).paint(colour)
+    m.cylinder(0.26, 0.5, 7).at(-0.4, 0.32, -1.3).paint("feltRed")
+    m.cylinder(0.3, 0.07, 7).at(-0.4, 0.8, -1.3).paint("plank")
+    for x in (-0.09, 0.09):
+        m.box(0.06, 0.6, 0.06).tilt(z=-14 if x > 0 else 14).at(0.5 + x, 0.32, -0.7).paint("trunk")
+    m.cylinder(0.035, 2.2, 5, 0.02).tilt(x=62).at(0.5, 0.75, -1.4).paint("bootLeatherLight")
+    m.box(0.02, 1.4, 0.02).at(0.5, 0.4, 0.5).paint("dustWhite")
+    m.cylinder(0.12, 0.34, 7).at(-1.2, 0.32, -0.9).paint("feltBlue")
+    m.cylinder(0.08, 0.1, 7).at(-1.2, 0.66, -0.9).paint("rockLight")
+    for x, z, r in ((1.9, -1.2, 0.5), (-1.9, 1.3, 0.42), (1.6, 1.6, 0.34)):
+        m.rock(r).at(x, 0.28, z).paint("snowShade")
+
+
+@mark("weathercock")
+def weathercock(m, v):
+    """A weathercock without its church: the last of a slate roof, a rod, an arrow, and a cock that looks one way only."""
+    m.lathe([(2.4, -1.4), (1.7, 0.1), (0.9, 1.3), (0.3, 2.1)], 4).paint("stormSlate")
+    m.cylinder(0.08, 2.4, 6).at(0, 1.9, 0).paint("iron")
+    m.ball(0.2).at(0, 2.6, 0).paint("copperGreen")
+    m.box(2.4, 0.09, 0.09).at(0, 3.3, 0).paint("wetCopper")
+    m.pyramid(0.5, 0.5, 0.12).tilt(z=-90).at(1.2, 3.34, 0).paint("wetCopper")
+    m.box(0.4, 0.34, 0.06).at(-1.2, 3.18, 0).paint("wetCopper")
+    # The cock, flat, as they are.
+    m.box(0.9, 0.5, 0.14).at(0, 3.62, 0).paint("copperGreen")
+    m.box(0.32, 0.62, 0.14).at(0.4, 3.9, 0).paint("copperGreen")
+    m.box(0.22, 0.1, 0.1).at(0.64, 4.28, 0).paint("sunGold")
+    for i in range(3):
+        m.box(0.12, 0.16, 0.12).at(0.28 + i * 0.12, 4.5, 0).paint("paintRed")
+    for i, h in enumerate((0.9, 1.1, 0.8)):
+        m.box(0.18, h, 0.12).tilt(z=26 + i * 16).at(-0.4 - i * 0.06, 3.8, 0).paint(("verdigris", "copperGreen", "bronzeDark")[i])
+    _weed(m, 1.7, 6, 0.0)
+
+
+@mark("flowerpot")
+def flowerpot(m, v):
+    """A flowerpot as big as a shed, a palm in it, and three flowers of the jungle that nobody planted."""
+    m.lathe([(2.0, -1.6), (2.5, 0.9), (2.5, 0.95)], 11).paint("rustStoneTop")
+    m.lathe([(2.75, 0.9), (2.8, 1.5), (2.4, 1.5), (2.4, 1.2)], 11).paint("rustStone")
+    m.cylinder(2.4, 0.1, 11).at(0, 1.2, 0).paint("peat")
+    for k, (x, z, r) in enumerate(((0, 0, 0.42), (0.2, 0.05, 0.36), (0.5, 0.1, 0.32), (0.9, 0.12, 0.28))):
+        m.cylinder(r, 1.1, 7, r * 0.8).at(x, 1.25 + k * 1.0, z).paint(("shoreTrunk", "shoreTrunkDark")[k % 2])
+    spans = ((0.12, 0, 0, 0.08), (0.42, 0.34, 1.1, 0.12), (0.3, 0.05, 2.0, 0.09), (0.02, -0.6, 2.6, 0.03))
+    for i in range(7):
+        with m.group() as leaf:
+            m.loft([[(-w, y, z), (w, y, z), (0, y + t, z)] for w, y, z, t in spans]).paint(("palmLeaf", "steamBright", "steamLime")[i % 3])
+        leaf.turn(i * 51.4).at(0.98, 5.2, 0.12)
+    for x, z, colour in ((-1.3, 0.9, "steamBloom"), (-0.9, -1.2, "jugLip"), (1.4, -1.0, "steamLime")):
+        m.box(0.08, 0.5, 0.08).at(x, 1.28, z).paint("steamGreen")
+        m.ball(0.24).at(x, 1.7, z).paint(colour)
+    _weed(m, 2.4, 5, 0.0)
+
+
+@mark("egg")
+def egg(m, v):
+    """An egg in a nest of driftwood, speckled, with one crack, and out of the crack a warm light."""
+    for i in range(13):
+        a = i / 13 * math.tau
+        with m.group() as stick:
+            m.box(2.4, 0.26, 0.28).paint(("dawnTrunk", "shoreTrunk", "dawnRustDark")[i % 3])
+        stick.turn(90 - math.degrees(a) + 14).at(math.cos(a) * 1.8, -0.1 + 0.22 * (i % 3), math.sin(a) * 1.8)
+    m.lathe([(0.7, 0.0), (1.35, 0.7), (1.5, 1.4), (1.25, 2.3), (0.72, 3.0), (0, 3.25)], 11).paint("boneOld")
+    for i in range(14):
+        a, y = i * 2.4, 0.7 + (i % 6) * 0.36
+        r = (1.32, 1.42, 1.42, 1.28, 1.14, 0.96)[i % 6]
+        m.box(0.3, 0.24, 0.12).turn(90 - math.degrees(a)).at(math.cos(a) * r, y, math.sin(a) * r).paint(("dawnRust", "dawnFrondDark")[i % 2])
+    for x, y, t in ((-0.1, 2.0, 30), (0.12, 1.72, -34), (-0.06, 1.46, 28)):
+        m.box(0.09, 0.4, 0.12).tilt(z=t).at(x, y, 1.36).paint("lantern").use("lamp")
+    m.light(0, 1.8, 1.8)
+
+
+@mark("tuning-fork")
+def tuning_fork(m, v):
+    """A tuning fork, handle down, as tall as a mast, with rings on the water that never quite stop."""
+    m.lathe([(0.5, -2.4), (0.42, 0.6), (0.3, 1.2), (0.34, 1.6)], 8).paint("choirGold")
+    m.box(1.7, 0.42, 0.42).at(0, 1.5, 0).paint("choirGold")
+    for x in (-0.66, 0.66):
+        m.box(0.36, 3.9, 0.4).at(x, 1.7, 0).paint("choirGoldPale")
+        m.box(0.4, 0.16, 0.44).at(x, 5.5, 0).paint("choirGold")
+    m.box(0.62, 0.3, 0.05).at(0, 1.56, 0.22).paint("choirWhite")
+    for r in (1.5, 2.5):
+        for i in range(12):
+            a = i / 12 * math.tau
+            m.box(r * 0.42, 0.05, 0.16).turn(90 - math.degrees(a)).at(math.cos(a) * r, 0.02, math.sin(a) * r).paint("choirFoam")
+    _weed(m, 0.5, 5, 0.1)

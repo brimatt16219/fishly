@@ -232,7 +232,6 @@ export {
 export { Stir } from './boss/stir.ts';
 export { type CallMoment, callKindOf, pickCall } from './calls.ts';
 export * from './candle.ts';
-export * from './fleeting.ts';
 export * from './caps.ts';
 export { castDistance, castLanding, castRulesWith, chargeAfter, isPerfectCast } from './cast.ts';
 export {
@@ -363,6 +362,7 @@ export {
   restOf,
   STRUCK,
 } from './fishPath.ts';
+export * from './fleeting.ts';
 export {
   burialAt,
   countFind,

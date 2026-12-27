@@ -200,7 +200,10 @@ export function fleetingWater<W extends { area: AreaId; habitat: string }>(
   if (water.area === wood.area && wood.ages.some(({ habitat }) => habitat === water.habitat)) {
     return { ...water, habitat: woodAge(wood, now.age).habitat };
   }
-  if (water.area === bright.area && bright.lights.some(({ habitat }) => habitat === water.habitat)) {
+  if (
+    water.area === bright.area &&
+    bright.lights.some(({ habitat }) => habitat === water.habitat)
+  ) {
     return { ...water, habitat: bright.lights[lightAt(bright, now.hour)]?.habitat ?? '' };
   }
   if (water.area !== bowls.area || water.habitat !== bowls.habitat) return water;

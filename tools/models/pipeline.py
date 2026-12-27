@@ -201,6 +201,8 @@ MODULES = (
     "place_late_isles",
     "place_late_insides",
     "place_sea_marks",
+    "place_overnight_wood",
+    "inside_fleeting",
     "undersold",
     "undersold_folk",
     "unlanded",
