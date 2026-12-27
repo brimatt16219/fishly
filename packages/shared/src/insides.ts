@@ -10,6 +10,7 @@ import type {
   RainId,
   Rod,
   TimeOfDay,
+  Weather,
 } from '@fishly/content';
 import type { SongWay } from './choir.ts';
 
@@ -51,6 +52,8 @@ export interface Done {
   wave?: boolean;
   /** Whether it is night and no moon lies in the Moon Basin (`late.ts`). */
   moonless?: boolean;
+  /** The weather, for the foot of the rainbow (`fleeting.ts`). */
+  weather?: Weather;
   /** Whether the slab of the Upturned Glass is up (`placeTricks.ts`). */
   slab?: boolean;
   /** What holds of the song of the Sunken Choir (`choir.ts`). */
@@ -82,6 +85,7 @@ export function hasDone(
     fought,
     moonless,
     slab,
+    weather,
   }: Opens,
   done: Done,
 ): boolean {
@@ -95,6 +99,7 @@ export function hasDone(
   if (wave && !done.wave) return false;
   if (moonless && !done.moonless) return false;
   if (slab && !done.slab) return false;
+  if (weather && !(done.weather && weather.includes(done.weather))) return false;
   if (song && !done.songs?.includes(song)) return false;
   if (fought && !done.fought?.includes(fought)) return false;
   if (rains?.some((rain) => !done.rains?.includes(rain))) return false;

@@ -108,7 +108,7 @@ export const FLEETING_FISH: readonly FishSpecies[] = [
       pelvic: 0.1,
       eye: 0.13,
       colors: { back: 0x2c4870, side: 0x5078a4, belly: 0xd0e4f4, fin: 0x3c5c88, eye: EYE },
-      pattern: { kind: 'bars', color: 0x9cc8e8, amount: 0.4 },
+      pattern: { kind: 'bars', color: 0x9cc8e8, amount: 4 },
     },
   },
   {
@@ -266,7 +266,7 @@ export const FLEETING_FISH: readonly FishSpecies[] = [
       pelvic: 0.08,
       eye: 0.18,
       colors: { back: 0x285c64, side: 0x4c949c, belly: 0xd4f0ec, fin: 0x34747c, eye: EYE },
-      pattern: { kind: 'bars', color: 0xe8f8f8, amount: 0.4 },
+      pattern: { kind: 'bars', color: 0xe8f8f8, amount: 4 },
     },
   },
   {
@@ -345,7 +345,7 @@ export const FLEETING_FISH: readonly FishSpecies[] = [
       pelvic: 0.1,
       eye: 0.15,
       colors: { back: 0xa81c2c, side: 0xe43c44, belly: 0xffc8b0, fin: 0xc02c38, eye: EYE },
-      pattern: { kind: 'bars', color: 0xff9860, amount: 0.4 },
+      pattern: { kind: 'bars', color: 0xff9860, amount: 4 },
     },
   },
   {
@@ -397,7 +397,7 @@ export const FLEETING_FISH: readonly FishSpecies[] = [
       pelvic: 0.1,
       eye: 0.13,
       colors: { back: 0x208858, side: 0x48c884, belly: 0xe0ffe0, fin: 0x30a068, eye: EYE },
-      pattern: { kind: 'bars', color: 0xf8f088, amount: 0.4 },
+      pattern: { kind: 'bars', color: 0xf8f088, amount: 4 },
     },
   },
   {

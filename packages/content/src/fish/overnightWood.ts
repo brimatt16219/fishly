@@ -56,7 +56,7 @@ export const WOOD_FISH: readonly FishSpecies[] = [
       pelvic: 0.1,
       eye: 0.13,
       colors: { back: 0x4c4c38, side: 0x7c7854, belly: 0xccc8a0, fin: 0x5c5c40, eye: EYE },
-      pattern: { kind: 'bars', color: 0x3c3828, amount: 0.5 },
+      pattern: { kind: 'bars', color: 0x3c3828, amount: 4 },
     },
   },
   {
@@ -212,7 +212,7 @@ export const WOOD_FISH: readonly FishSpecies[] = [
       pelvic: 0.1,
       eye: 0.15,
       colors: { back: 0x204c3c, side: 0x347458, belly: 0x9cc4a0, fin: 0x285c48, eye: EYE },
-      pattern: { kind: 'bars', color: 0x163428, amount: 0.6 },
+      pattern: { kind: 'bars', color: 0x163428, amount: 4 },
     },
   },
   {
@@ -238,7 +238,7 @@ export const WOOD_FISH: readonly FishSpecies[] = [
       pelvic: 0.1,
       eye: 0.15,
       colors: { back: 0xb88c28, side: 0xf0cc50, belly: 0xfff8d0, fin: 0xd8ac38, eye: EYE },
-      pattern: { kind: 'bars', color: 0x4c9450, amount: 0.4 },
+      pattern: { kind: 'bars', color: 0x4c9450, amount: 4 },
     },
   },
   {
@@ -264,7 +264,7 @@ export const WOOD_FISH: readonly FishSpecies[] = [
       pelvic: 0.1,
       eye: 0.13,
       colors: { back: 0x8c3c24, side: 0xcc6c34, belly: 0xf4d08c, fin: 0xa84c2c, eye: EYE },
-      pattern: { kind: 'bars', color: 0x742c1c, amount: 0.5 },
+      pattern: { kind: 'bars', color: 0x742c1c, amount: 4 },
     },
   },
   {

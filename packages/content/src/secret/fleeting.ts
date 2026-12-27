@@ -14,7 +14,7 @@ export const FLEETING_SECRETS: Readonly<Record<string, FishSecret>> = {
   'thimble-carp': {
     habitats: ['rain-bowl'],
     share: 1,
-    prefers: { bait: ['bread-crust'] },
+    prefers: { bait: ['lugworm'] },
     fight: { behaviours: ['sulker', 'darter'], tempo: 0.3, stamina: 0.3 },
   },
   gutterstar: {
@@ -74,7 +74,7 @@ export const FLEETING_SECRETS: Readonly<Record<string, FishSecret>> = {
   'nobodys-pike': {
     habitats: ['doubtful-water'],
     share: 1,
-    prefers: { time: ['dusk', 'night'], bait: ['silver-minnow'] },
+    prefers: { time: ['dusk', 'night'], bait: ['eel-strip'] },
     even: ['time'],
     fight: { behaviours: ['diver', 'darter', 'circler'], tempo: 0.6, stamina: 0.84 },
   },
@@ -94,7 +94,7 @@ export const FLEETING_SECRETS: Readonly<Record<string, FishSecret>> = {
   'greengage-minnow': {
     habitats: ['green-light'],
     share: 1,
-    prefers: { bait: ['bread-crust'] },
+    prefers: { bait: ['lugworm'] },
     fight: { behaviours: ['darter', 'sulker'], tempo: 0.34, stamina: 0.3 },
   },
   'plumb-middle': {
@@ -127,7 +127,7 @@ export const FLEETING_SECRETS: Readonly<Record<string, FishSecret>> = {
   crock: {
     habitats: ['warm-light', 'green-light', 'cold-light'],
     share: 1,
-    prefers: { time: ['day'], bait: ['silver-minnow'] },
+    prefers: { time: ['day'], bait: ['eel-strip'] },
     even: ['time'],
     fight: { behaviours: ['sulker', 'diver', 'circler'], tempo: 0.56, stamina: 0.88 },
   },
