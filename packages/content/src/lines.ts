@@ -113,7 +113,7 @@ export const NINEPENNY_LINE: LineRules = {
   hooks: [
     pot('blue', 'mine-blue', 25, inRoom('mine-blue', 5, 8), 1.9),
     pot('yellow', 'mine-yellow', 20, inRoom('mine-yellow', 0, -10.8), 1.9),
-    pot('red', 'mine-red', 30, inRoom('mine-red', 9.4, 4.2), 1.9),
+    pot('red', 'mine-red', 31, inRoom('mine-red', 9.4, 4.2), 1.9),
     pot('white', 'trestle-back', 18, mine(13.4, 1.6), 2.3),
   ],
   snatch: 1.9,

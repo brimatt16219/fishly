@@ -231,6 +231,8 @@ export function stepCount(
         have: task.spots.filter(({ id }) => record.found.includes(id)).length,
         need: task.spots.length,
       };
+    case 'snatch':
+      return { have: Math.min(record.found.length, task.count), need: task.count };
     default:
       return { have: 0, need: 1 };
   }
@@ -297,6 +299,8 @@ export type QuestEvent =
   | { type: 'walkedOut' }
   /** They had a cloud on the loose line of the Dangles, and it let down what it had. */
   | { type: 'letDown' }
+  /** Snatched something that hangs beside a line while the car went by (`line.ts`). */
+  | { type: 'snatched'; hook: string }
   /** The song of the Sunken Choir changed while the player stood in this room. */
   | { type: 'songChanged'; room: string }
   /** Something done about the storm of the Stormcrown Isles, once. */
@@ -492,6 +496,11 @@ function taskAfter(
       return event.type === 'walkedOut' ? 'done' : undefined;
     case 'cloud':
       return event.type === 'letDown' ? 'done' : undefined;
+    case 'snatch': {
+      if (event.type !== 'snatched' || found.includes(event.hook)) return undefined;
+      const now = [...found, event.hook];
+      return now.length >= task.count ? 'done' : { count, found: now };
+    }
     case 'gather': {
       let left = found;
       for (const part of task.parts) {

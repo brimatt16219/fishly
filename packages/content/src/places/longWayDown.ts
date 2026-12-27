@@ -25,7 +25,7 @@ export const LONG_WAY_DOWN_PLACE: PlaceData = {
     name: 'The Long Way Down',
     note: 'A river begins here, and is longer than the isle.',
     ...LONG_WAY_AT,
-    radius: 45,
+    radius: 43,
   },
   area: 'near-isles',
   shore: [['isle-long-way-down', 0, 0, 0]],

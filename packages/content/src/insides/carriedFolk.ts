@@ -179,6 +179,7 @@ export const CARRIED_QUESTS: readonly Quest[] = [
           by: 'visit',
           ...inRoom('river-broad', -8, 4),
           reach: 16,
+          afloat: true,
           reads: [
             'A mill, with nobody in it. On the door somebody chalks a line for each raft that goes by.',
             'There are a great many lines. There are none for rafts that come back.',
@@ -217,6 +218,7 @@ export const CARRIED_QUESTS: readonly Quest[] = [
           by: 'visit',
           ...inRoom('river-dark', 0, 0),
           reach: 14,
+          afloat: true,
           reads: ['"Who goes?" says something in the dark. And then, a little lower: "Again?"'],
         },
       },

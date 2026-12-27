@@ -648,6 +648,7 @@ export * from './late.ts';
 export * from './leaving.ts';
 export * from './ledges.ts';
 export { nextLight } from './light.ts';
+export * from './line.ts';
 export { type Liquid, liquidOf, mayCastInto, refusedHere, slagOf, WOULD_BURN } from './liquid.ts';
 export {
   baitKept,
@@ -661,6 +662,7 @@ export {
   type Loadout,
   loadoutStats,
 } from './loadout.ts';
+export * from './lock.ts';
 export {
   type CharacterLook,
   changedParts,

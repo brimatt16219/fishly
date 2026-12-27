@@ -87,7 +87,7 @@ export const PLANNED: readonly PlannedPlace[] = [
     radius: 28,
     levels: [15, 60],
   },
-  { id: 'long-way-down', name: 'The Long Way Down', x: 110, z: -420, radius: 45, levels: [20, 45] },
+  { id: 'long-way-down', name: 'The Long Way Down', x: 110, z: -420, radius: 43, levels: [20, 45] },
   { id: 'ebb-street', name: 'Ebb Street', x: 330, z: 510, radius: 36, levels: [30, 55] },
   { id: 'candlemouth', name: 'Candlemouth', x: -598, z: -74, radius: 45, levels: [35, 60] },
   { id: 'ninepenny-line', name: 'The Ninepenny Line', x: 60, z: 584, radius: 28, levels: [45, 75] },

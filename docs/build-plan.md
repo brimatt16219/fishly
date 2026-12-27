@@ -502,7 +502,7 @@ Where the studies leave a choice and the owner has said nothing, their recommend
 | Fort Pretend         | `fort-pretend`       | -70, -146                                                                                                 | 28              | 8 to 30           |
 | Everybody's Evening  | `everybodys-evening` | -5, 301                                                                                                   | 22              | 1 to 300          |
 | The Overnight Wood   | `overnight-wood`     | -459, -58                                                                                                 | 28              | 15 to 60          |
-| The Long Way Down    | `long-way-down`      | 110, -420                                                                                                 | 45              | 20 to 45          |
+| The Long Way Down    | `long-way-down`      | 110, -420                                                                                                 | 43              | 20 to 45          |
 | Ebb Street           | `ebb-street`         | 330, 510                                                                                                  | 36              | 30 to 55          |
 | Candlemouth          | `candlemouth`        | -598, -74                                                                                                 | 45              | 35 to 60          |
 | The Ninepenny Line   | `ninepenny-line`     | 60, 584                                                                                                   | 28              | 45 to 75          |
