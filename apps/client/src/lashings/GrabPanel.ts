@@ -126,8 +126,12 @@ export class GrabPanel extends ListPanel {
     this.tick();
   }
 
-  /** The room has the hand otherwise: it is worked out again from there. */
-  corrected(grips: readonly Grip[]): void {
+  /**
+   * The room has the hand otherwise: it is worked out again from there. A page that stood still
+   * as the haul began is behind by that, so it catches up, or all it says would come too late.
+   */
+  corrected(grips: readonly Grip[], step: number): void {
+    this.from = Math.min(this.from, performance.now() - (step / GRAB.tray.steps) * 1000);
     this.grips = [...grips];
     this.haul?.set(this.grips);
   }

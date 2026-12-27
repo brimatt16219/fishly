@@ -26,7 +26,7 @@ export const GRAB: GrabRules = {
     },
     {
       id: 'boot',
-      name: 'a boot, a left one',
+      name: 'a left boot',
       wide: 0.9,
       weight: 1,
       good: { by: 'pay', minutes: 0.05 },

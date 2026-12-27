@@ -139,8 +139,9 @@ export class Grab {
     else {
       const run = this.runs.get(seat.id)?.run;
       const { hand, held, step } = request;
-      if (run && !run.hear(hand, held, step, this.now())) {
-        this.tell(seat, { type: 'grips', grips: run.grips });
+      const now = this.now();
+      if (run && !run.hear(hand, held, step, now)) {
+        this.tell(seat, { type: 'grips', grips: run.grips, step: run.stepAt(now) });
       }
     }
     if (problem) this.tell(seat, { type: 'refused', problem });

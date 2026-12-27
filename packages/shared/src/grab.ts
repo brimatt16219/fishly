@@ -70,7 +70,8 @@ export class GrabRun {
     this.from = from;
   }
 
-  private stepAt(now: number): number {
+  /** The step that it is at now. */
+  stepAt(now: number): number {
     return Math.max(0, Math.round((now - this.from) * this.steps));
   }
 
@@ -345,8 +346,8 @@ export type GrabMessage =
   | ({ type: 'standing' } & GrabStanding)
   /** A tray comes up: its first step is `ready` seconds from now. */
   | ({ type: 'haul'; at: string; ready: number } & GrabDraw)
-  /** A word came too late: the hands as the room has them. */
-  | { type: 'grips'; grips: readonly Grip[] }
+  /** A word came too late: the hands as the room has them, and the step it is at itself. */
+  | { type: 'grips'; grips: readonly Grip[]; step: number }
   | {
       type: 'end';
       /** Whether it came up at all. */

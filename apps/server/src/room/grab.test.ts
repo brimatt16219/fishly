@@ -145,6 +145,25 @@ describe('the cranes', () => {
     expect(ask({ type: 'haul', at: 'small' })).toEqual({ type: 'refused', problem: 'busy' });
   });
 
+  it('tell a page that stood still where the tray is, so that it is behind only once', () => {
+    const { ask, grab, seat, said, clock } = world();
+    ask({ type: 'haul', at: 'small' });
+    const { steps } = RULES.tray;
+    // The page began three seconds late.
+    let behind = 3 * steps;
+    const from = clock.now + RULES.tray.ready;
+    const corrections = () => said.filter(({ type }) => type === 'grips');
+    for (let i = 1; i <= 6; i++) {
+      clock.now = from + 3 + i;
+      const step = Math.round((3 + i) * steps) - behind;
+      grab.receive(seat, { type: 'grip', hand: 0, held: i % 2 === 1, step });
+      const told = corrections().at(-1);
+      if (told?.type === 'grips' && i === 1) behind -= told.step - step;
+    }
+    expect(corrections()).toHaveLength(1);
+    expect(behind).toBe(0);
+  });
+
   it('let go of a tray whose player went away, and pay nothing', () => {
     const { ask, seat, grab, last, paid, clock } = world();
     ask({ type: 'haul', at: 'small' });

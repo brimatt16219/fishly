@@ -74,7 +74,7 @@ export class GrabSide {
     if (message.type === 'haul') {
       if (!this.panel.isOpen) this.options.ready();
       this.panel.begin(message);
-    } else if (message.type === 'grips') this.panel.corrected(message.grips);
+    } else if (message.type === 'grips') this.panel.corrected(message.grips, message.step);
     else if (message.type === 'end') {
       const isDug = message.kept.length === 1 && message.kept[0] === 'chest' && !this.panel.isOpen;
       if (message.kept.includes('chest')) {
