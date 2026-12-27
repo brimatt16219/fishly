@@ -92,7 +92,7 @@ describe('the Upright Fleet', () => {
 
 describe('what a water of theirs is', () => {
   const still = { decks: [0, 1, 2], isDressed: false };
-  const before = (ship: number) => {
+  const inFrontOf = (ship: number) => {
     const { capstan } = fleet.ships[ship] ?? { capstan: { x: 0, z: 0 } };
     return { x: capstan.x, z: capstan.z - 5 };
   };
@@ -100,13 +100,13 @@ describe('what a water of theirs is', () => {
     undertowWater(UNDERTOW, { area, habitat }, spot, { ...still, ...now }).habitat;
 
   it('is the deck that is at the water, or the flags', () => {
-    expect([0, 1, 2].map((ship) => cast('galley-window', before(ship)))).toEqual([
+    expect([0, 1, 2].map((ship) => cast('galley-window', inFrontOf(ship)))).toEqual([
       'galley-window',
       'cabin-window',
       'hold-window',
     ]);
-    expect(cast('galley-window', before(1), { isDressed: true })).toBe(fleet.dressed);
-    expect(cast(fleet.water, before(1), { isDressed: true })).toBe(fleet.water);
+    expect(cast('galley-window', inFrontOf(1), { isDressed: true })).toBe(fleet.dressed);
+    expect(cast(fleet.water, inFrontOf(1), { isDressed: true })).toBe(fleet.water);
   });
 
   it('is the voice that is loud for whoever casts', () => {
@@ -117,7 +117,7 @@ describe('what a water of theirs is', () => {
 
   it('leaves the water of others alone', () => {
     const other = { area: 'sunken-choir' as const, habitat: 'galley-window' };
-    expect(undertowWater(UNDERTOW, other, before(1), { ...still, isDressed: true })).toBe(other);
+    expect(undertowWater(UNDERTOW, other, inFrontOf(1), { ...still, isDressed: true })).toBe(other);
   });
 
   it('is waited at for less where somebody has done something for it', () => {
