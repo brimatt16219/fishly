@@ -6,6 +6,7 @@
  * that, and that the client never asks for `@fishly/content/secret`.
  */
 import { BELLOWS_FISH } from './fish/bellows.ts';
+import { CANDLEMOUTH_FISH } from './fish/candlemouth.ts';
 import { CINDERBLOOM_BEDS_FISH } from './fish/cinderbloomBeds.ts';
 import { CLOAKROOM_FISH } from './fish/cloakroom.ts';
 import { CORAL_STEPS_FISH } from './fish/coralSteps.ts';
@@ -134,6 +135,15 @@ export {
   type CallKind,
   type CallTier,
 } from './calls.ts';
+export {
+  type BoatGate,
+  CANDLE_LAMPS,
+  CANDLEMOUTH_RULES,
+  type CandleLamp,
+  type CandleLampId,
+  type CandleRules,
+  type GateSide,
+} from './candlemouth.ts';
 export { CAST_RULES } from './cast.ts';
 export { CAVES, FOXFIRE } from './caves.ts';
 export type * from './caveTypes.ts';
@@ -636,6 +646,7 @@ export const FISH: readonly FishSpecies[] = [
   ...TOADSTOOLS_FISH,
   ...RESTS_FISH,
   ...DULLSTONE_FISH,
+  ...CANDLEMOUTH_FISH,
   ...CLOAKROOM_FISH,
   ...TIDY_FLAT_FISH,
   ...LATE_FISH,

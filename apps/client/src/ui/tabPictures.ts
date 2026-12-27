@@ -1156,6 +1156,21 @@ export const TAB_PICTURES = {
     '..............',
     'bbb.bbbb.bbbb.',
   ],
+  // A flame over the arch that one sails in by.
+  candlemouth: [
+    '......y.......',
+    '.....yyy......',
+    '.....yyy......',
+    '......y.......',
+    '..nnnnnnnnn...',
+    '.nnnnnnnnnnn..',
+    '.nnn.....nnn..',
+    '.nn.......nn..',
+    '.nn...w...nn..',
+    '.nn..www..nn..',
+    'bnnb.www.bnnb.',
+    'bbbbbbbbbbbbb.',
+  ],
   'one-root': [
     '..nn..........',
     '..nnn.........',

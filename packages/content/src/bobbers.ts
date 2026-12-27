@@ -468,4 +468,13 @@ export const BOBBERS: readonly Bobber[] = [
   ...UNLANDED_BOBBERS,
   ...FESTIVAL_BOBBERS,
   ...HALF_PINT_LOWER_BOBBERS,
+  {
+    id: 'warm-cell',
+    name: 'Warm Cell',
+    description: 'It came off the wall by itself, whole. It has not cooled.',
+    soldIn: null,
+    price: 0,
+    earn: { by: 'quest', quest: 'a-warm-wall' },
+    effect: { kind: 'glint', colors: [0xffffff, 0xffe890, 0xf0a830], rate: 0.6, burst: 8 },
+  },
 ];

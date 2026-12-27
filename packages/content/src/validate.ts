@@ -1684,11 +1684,13 @@ function checkMaps({ maps, areas, traps, bird }: Content, problems: string[]): v
         );
       }
     }
+    // Only the halls that boats sail into lie at the height of the sea itself.
+    const lowest = map.basins?.length ? -0.001 : 0;
     for (const pool of map.pools ?? []) {
       if (!has(pool.area ?? map.area, pool.habitat)) {
         problems.push(`${name}: a pool's ${pool.habitat} is not a habitat of the area.`);
       }
-      if (pool.outline.length < 3 || !cornersFinite(pool.outline) || !(pool.y > 0)) {
+      if (pool.outline.length < 3 || !cornersFinite(pool.outline) || !(pool.y > lowest)) {
         problems.push(
           `${name}: a pool needs at least 3 corners, each two numbers, and a height above the sea.`,
         );
@@ -2145,6 +2147,9 @@ function checkBoats(content: Content, problems: string[]): void {
       entry.fail('it is better than every usual boat of its price.');
     }
     for (const dock of boatDocks) {
+      // Where only some boats get to, the others are not called.
+      const { length, beam } = dock.most ?? boat;
+      if (boat.length > length || boat.beam > beam) continue;
       const fits = dock.moorings.some((m) => boat.length <= m.length && boat.beam <= m.beam);
       if (!fits) entry.fail(`no mooring at the ${dock.name} is large enough for it.`);
     }

@@ -158,7 +158,9 @@ export class Returning {
     if (was.on === 'boat' && afloat) {
       const { helm } = afloat.boat;
       seat.aboard = { ownerId: seat.id, on: { ...helm, facing: 0, at: performance.now() } };
-      this.host.put(seat, was);
+      // What was written of one who sailed in a hall is where its door is, and not the boat.
+      const { x, z } = afloat.at;
+      this.host.put(seat, { x, z, facing: was.facing });
       return true;
     }
     const wakes = this.host.wakesFrom(seat, was, was.ashore !== true);

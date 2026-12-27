@@ -109,10 +109,11 @@ class Room:
             return True
         return any(within(o, x, z) for top, o in self.raised.values() if y is None or top > y)
 
-    def floor(self, paving, stub="ivoryShade", under="belowRock", rim=None, deep=0.7):
+    def floor(self, paving, stub="ivoryShade", under="belowRock", rim=None, deep=0.7, foot=None):
         """
         Registers the floor. `paving(m, room, outline, y, free)` lays its
-        surface; `rim` is the colour of the stone round a pool.
+        surface; `rim` is the colour of the stone round a pool, and `foot`
+        how far down raised floors go that stand in one.
         """
         room = self
 
@@ -122,7 +123,7 @@ class Room:
             slab(m, grow(room.shell, THICK), room.y - 0.03, 0.6, holes).paint(under)
             paving(m, room, room.shell, room.y, lambda x, z: not room.covered(x, z))
             for top, outline in sorted(room.raised.values()):
-                m.land(outline, top - 0.03, room.y - 0.1).paint(under)
+                m.land(outline, top - 0.03, room.y - 0.1 if foot is None else foot).paint(under)
                 paving(m, room, outline, top, lambda x, z, top=top: not room.covered(x, z, top))
             for top, outline in room.pools.values():
                 # The side of the basin, down past where its water is seen.
