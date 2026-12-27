@@ -78,6 +78,7 @@ import { bloomWaters, checkEmber } from './validateEmber.ts';
 import { checkFar } from './validateFar.ts';
 import { checkDaily, checkFestivals } from './validateFestivals.ts';
 import { checkFurniture } from './validateFurniture.ts';
+import { checkQuay } from './validateQuay.ts';
 import { checkGear, checkGives } from './validateGear.ts';
 import { checkGliders } from './validateGliders.ts';
 import { checkGodsdeep } from './validateGodsdeep.ts';
@@ -173,6 +174,7 @@ export function validate(content: Content): string[] {
   checkMarket(content, problems);
   checkUnlanded(content, problems);
   checkFurniture(content, problems);
+  checkQuay(content, problems);
   checkLamps(content, problems);
   checkSlagwater(content, problems);
   checkPour(content, problems);

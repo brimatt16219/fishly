@@ -8,6 +8,7 @@ import { FROST_DECOR } from './frostGear.ts';
 import { FURNITURE } from './furniture.ts';
 import { GEM_DECOR } from './gemGear.ts';
 import { GUILDS } from './guilds.ts';
+import { CHOICE_DECOR } from './hallGuests.ts';
 import { HUNT_DECOR } from './huntGear.ts';
 import shapeData from './maps/aquariumHall.json' with { type: 'json' };
 import { ORROWEN_DECOR } from './orrowenGear.ts';
@@ -475,6 +476,8 @@ export const AQUARIUM: AquariumRules = {
     // Bought at Undersold (`undersold.ts`), each once.
     ...UNDERSOLD_DECOR,
     ...FESTIVAL_DECOR,
+    // One of two after a quest, and the other for coins (`hallGuests.ts`).
+    ...CHOICE_DECOR,
     // For the first full Tide Table (`week.ts`).
     {
       id: 'sand-glass',

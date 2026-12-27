@@ -163,6 +163,7 @@ export { DAYLIGHT } from './daylight.ts';
 export type * from './daylightTypes.ts';
 export { DREAMS } from './dreams.ts';
 export type * from './dreamTypes.ts';
+export { DRAUGHTS, type DraughtsRules } from './draughts.ts';
 export { DRINKS, type Drink, drinkPrice, POURERS } from './drinks.ts';
 export type * from './emberTypes.ts';
 export { ENCHANTS } from './enchants.ts';
@@ -420,6 +421,14 @@ export { lookId, THING_KINDS, TIER_IDS, TIERS, type TieredKind, type TierId } fr
 export { tierOf, tierOfLook } from './tierTable.ts';
 export { CAPS, type CapRules, type SinkingCap } from './toadstools.ts';
 export { type CompanyRules, TOGETHER } from './together.ts';
+export { TOYS, type Toy, type ToyRules } from './toys.ts';
+export {
+  HALL_GUESTS,
+  type HallGuest,
+  type HallGuestTopic,
+  PRIZE_CHOICES,
+  type PrizeChoice,
+} from './hallGuests.ts';
 export { ONCE_GIFTS, TOPICS } from './topics.ts';
 export { CAMPS, FOLLOWERS, INNS, innOf, KNOWERS, WALKED_ROUND, WALKERS } from './townLife.ts';
 export { TOWNS } from './towns.ts';
