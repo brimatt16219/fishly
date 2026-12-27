@@ -503,7 +503,7 @@ Where the studies leave a choice and the owner has said nothing, their recommend
 | Everybody's Evening  | `everybodys-evening` | -5, 301                                                                                                   | 22              | 1 to 300          |
 | The Overnight Wood   | `overnight-wood`     | -459, -58                                                                                                 | 28              | 15 to 60          |
 | The Long Way Down    | `long-way-down`      | 110, -420                                                                                                 | 45              | 20 to 45          |
-| Ebb Street           | `ebb-street`         | 330, 440                                                                                                  | 36              | 30 to 55          |
+| Ebb Street           | `ebb-street`         | 330, 510                                                                                                  | 36              | 30 to 55          |
 | Candlemouth          | `candlemouth`        | -598, -74                                                                                                 | 45              | 35 to 60          |
 | The Tallow Line      | `tallow-line`        | 60, 584                                                                                                   | 28              | 45 to 75          |
 | The Lending Rocks    | `lending-rocks`      | 560, 200                                                                                                  | 22              | 45 to 300         |
