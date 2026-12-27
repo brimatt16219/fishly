@@ -85,7 +85,10 @@ export class DraughtsDesk {
     if (isNew && !last) {
       world.play('bell');
       // They may have shut the window while they waited.
-      if (!panel.isOpen && world.makeWay()) panel.open();
+      if (panel.isOpen) return;
+      if (world.makeWay()) panel.open();
+      // With a fish on the line the window stays shut.
+      else world.say(`${against} is at the draughts board, and plays you.`, 5);
       return;
     }
     if (last) world.play('pieceDown');
