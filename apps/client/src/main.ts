@@ -7429,6 +7429,8 @@ async function start(): Promise<void> {
   /** Whether the water a cast of this charge lands in has sunk, or takes only another rod: words that say so, or nothing. */
   const refusedThere = (charge: number): string | undefined => {
     const spot = landingFor(charge);
+    const near = small?.ebb.tooNear(player.position, spot);
+    if (near && !isOpenWater(spot.x, spot.z)) return near;
     const found = walk?.waterAt(spot.x, spot.z);
     const { rodId } = loop;
     if (!found || rodId === undefined) return undefined;

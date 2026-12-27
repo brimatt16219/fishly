@@ -51,6 +51,7 @@ export interface EbbRules {
     comes: string;
     carried: string;
     kept: string;
+    rim: string;
     filled: string;
   };
 }
@@ -90,6 +91,7 @@ export const EBB: EbbRules = {
     comes: 'The sea is coming in at the gate. It knows the way.',
     carried: 'The sea lifts you like a parcel, and sets you down at the head of the stairs.',
     kept: 'This tub has given you what it kept. The next tide leaves something new in it.',
+    rim: 'Too near. Take two steps back from the tub, and throw from there.',
     filled: 'Something has moved into every tub again.',
   },
 };

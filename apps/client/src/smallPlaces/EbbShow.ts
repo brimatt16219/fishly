@@ -14,6 +14,7 @@ import {
   ebbTimes,
   ebbWater,
   ebbWays,
+  isAtRim,
   isEbbDry,
 } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
@@ -157,6 +158,11 @@ export class EbbShow {
     const away = Math.hypot(EBB_AT.x + EBB_DIAL.x - x, EBB_AT.z + EBB_DIAL.z - z);
     if (away > DIAL_REACH) return undefined;
     return { label: 'Read the dial', away, use: () => this.options.say(this.reading, 6) };
+  }
+
+  /** What to say of a cast that came down on the stones, by somebody who stands against a tub. */
+  tooNear(by: { x: number; z: number }, lands: { x: number; z: number }): string | undefined {
+    return isEbbDry(EBB, this.hour) && isAtRim(EBB, by, lands) ? EBB.words.rim : undefined;
   }
 
   private get reading(): string {

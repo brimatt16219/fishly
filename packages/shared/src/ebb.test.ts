@@ -12,6 +12,7 @@ import {
   ebbWater,
   ebbWays,
   inEbb,
+  isAtRim,
   isEbbDry,
   tubAt,
 } from './ebb.ts';
@@ -92,6 +93,15 @@ describe('the tide of Ebb Street', () => {
     expect(now('kept-tub', 9, TUB)).toBe('kept-tub');
     expect(now('kept-tub', 9, TUB, [0])).toBeUndefined();
     expect(now('kept-tub', 9, TUB, [1, 2])).toBe('kept-tub');
+  });
+
+  it('knows who stands against a tub and throws past it', () => {
+    const [tub] = EBB.tubs;
+    if (!tub) throw new Error('No tub');
+    const { x, z } = tub;
+    expect(isAtRim(EBB, { x, z: z + 1.8 }, { x, z: z - 1.5 })).toBe(true);
+    expect(isAtRim(EBB, { x, z: z + 1.8 }, { x, z: z - 0.8 })).toBe(false);
+    expect(isAtRim(EBB, { x, z: z + 4 }, { x, z: z - 3 })).toBe(false);
   });
 
   it('has a tub on the map wherever it says so, within a cast of the street', () => {

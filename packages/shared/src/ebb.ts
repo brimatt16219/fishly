@@ -47,6 +47,16 @@ export function tubAt({ tubs, tubReach }: EbbRules, x: number, z: number): numbe
   return at < 0 ? undefined : at;
 }
 
+/** Whether somebody stands so near a tub that no cast comes down in it, and theirs has gone past. */
+export function isAtRim(
+  rules: EbbRules,
+  by: { x: number; z: number },
+  lands: { x: number; z: number },
+): boolean {
+  const near = { ...rules, tubReach: rules.tubReach * 2 };
+  return tubAt(near, by.x, by.z) !== undefined && tubAt(rules, lands.x, lands.z) === undefined;
+}
+
 /**
  * What the water of the street is at a spot now: nothing over dry stones or in a tub that
  * is empty for this player, and any other water as it was.
