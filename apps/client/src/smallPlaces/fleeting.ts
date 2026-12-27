@@ -18,7 +18,7 @@ const { wood, bowls, doubtful }: FleetingRules = FLEETING;
 /** How high one stands in the wood. */
 const LAWN = 0.95;
 /** The bottom of a rain bowl, over the ground it stands on. */
-const BOTTOM = 0.08;
+const BOTTOM = 0.24;
 
 const inTheSea = ({ x, z }: Spot): Spot => ({ x: WOOD_AT.x + x, z: WOOD_AT.z + z });
 
@@ -71,8 +71,9 @@ export function readBoard(stage: WoodStage, now: number, mine: number): string {
   const share = woodGrown(wood, stage, now);
   const left = Math.max(1, Math.ceil(stage.needs * (1 - share)));
   const hours = Math.max(1, Math.round((1 - share) * wood.lasts.most));
-  const yours = mine > 0 ? ` Of all the strokes ever made, ${mine} are yours.` : '';
-  return `${name}, by all of us. ${left} more strokes and it is ${next}, or ${hours} ${hours === 1 ? 'hour' : 'hours'} by itself.${yours}`;
+  const yours =
+    mine > 0 ? ` Of all the strokes ever made, ${mine} ${mine === 1 ? 'is' : 'are'} yours.` : '';
+  return `${name}, by all of us. ${left} more ${left === 1 ? 'stroke' : 'strokes'} and it is ${next}, or ${hours} ${hours === 1 ? 'hour' : 'hours'} by itself.${yours}`;
 }
 
 const rarityOf = (id: string) => FISH.find((fish) => fish.id === id)?.rarity;

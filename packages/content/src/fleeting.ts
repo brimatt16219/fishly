@@ -44,7 +44,7 @@ export const FLEETING: FleetingRules = {
         id: 'winter',
         name: 'Winter',
         habitat: 'pond-winter',
-        begins: 'The last leaf comes down, and snow after it. The pond has a rim of ice.',
+        begins: 'The last leaf comes down, and snow after it. Nothing moves but the fish.',
       },
     ],
     worth: { common: 1, uncommon: 2, rare: 4, epic: 8, legendary: 20 },
@@ -88,7 +88,7 @@ export const FLEETING: FleetingRules = {
     habitat: 'rain-bowl',
     bowls: [
       { id: 'knoll-bowl', place: 'tidelight-knoll', x: 193.8, z: -161.6, base: LAWN },
-      { id: 'orchard-bowl', place: 'windfall-orchard', x: 278, z: 84, base: LAWN },
+      { id: 'orchard-bowl', place: 'windfall-orchard', x: 271, z: 103, base: LAWN },
       { id: 'wood-bowl', place: 'mothwick-wood', x: -110, z: -353, base: LAWN },
     ],
     rim: 1.95,
@@ -175,7 +175,7 @@ export const FLEETING: FleetingRules = {
     room: 'brightfoot',
     area: 'midway-isles',
     weather: 'rainbow',
-    foot: { x: -16, z: -41 },
+    foot: { x: -17.5, z: -47 },
     turns: 2,
     lights: [
       {

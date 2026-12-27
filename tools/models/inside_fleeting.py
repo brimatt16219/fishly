@@ -232,7 +232,7 @@ def bright_bow(m, v):
             x, y = 7.0 + math.cos(a) * r, math.sin(a) * r
             nx, ny = math.cos(a) * 0.21, math.sin(a) * 0.21
             rings.append([(x - nx, y - ny, -0.22), (x + nx, y + ny, -0.22), (x + nx, y + ny, 0.22), (x - nx, y - ny, 0.22)])
-        m.loft(rings).at(-1.5, -0.3, -0.6).paint(colour).use("window")
+        m.loft(rings).at(-1.5, -0.3, -0.6).paint(colour).use("flame")
     for i in range(6):
         m.ball(0.55 + 0.12 * (i % 2)).at(-2.2 + i * 0.75, -0.25, 0.1 - 0.9 * (i % 2)).paint(("cloudWhite", "cloudBlue")[i % 2])
     m.stands(4.2, 1.4)

@@ -160,9 +160,9 @@ export const BRIGHTFOOT_INSIDE: Inside = {
       kind: 'lift',
       a: {
         ...bright.foot,
-        reach: 2,
+        reach: 2.4,
         label: 'Up the rainbow',
-        stand: { x: bright.foot.x, z: bright.foot.z + 1.9, facing: 0 },
+        stand: { x: bright.foot.x, z: bright.foot.z + 1.6, facing: 0 },
       },
       b: {
         room: 'brightfoot',

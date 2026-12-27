@@ -10272,6 +10272,7 @@ async function start(): Promise<void> {
             ? [
                 ...(bossShow?.ray.signs(atX, atZ) ?? []),
                 ...(hunts?.marks(atX, atZ, true) ?? []).map((one) => ({ ...one, first: true })),
+                ...(small?.fleeting.marks(atX, atZ) ?? []),
                 ...whirls.marks(atX, atZ),
                 ...(pint?.marks(atX, atZ) ?? []),
                 ...placesAhead(

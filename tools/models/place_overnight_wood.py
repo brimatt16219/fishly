@@ -240,10 +240,12 @@ def wood_litter(m, v):
 @model("rain-bowl", "kit-clutter")
 def rain_bowl(m, v):
     """A stone bowl older than whatever is round it, a groove worn in its lip, and a stopper on a chain."""
-    outer = [(1.55, -0.2), (1.72, 0.1), (1.95, 0.5), (1.95, 0.72)]
-    m.lathe(outer, 8).paint("ruinStone")
-    m.lathe([(1.95, 0.72), (1.95, 0.78), (1.6, 0.78), (1.6, 0.72)], 8).paint("ruinTop")
-    m.lathe([(1.6, 0.78), (1.5, 0.3), (0.9, 0.06), (0, 0.04)], 8).paint("fenStoneWet")
+    # One skin from its foot over the lip and down inside: a lathe that ends open is given a lid.
+    m.lathe([(1.55, -0.2), (1.72, 0.1), (1.95, 0.5), (1.95, 0.74), (1.6, 0.74), (1.46, 0.2), (0, 0.2)], 8).paint("ruinStone")
+    m.cylinder(1.46, 0.03, 8).at(0, 0.19, 0).paint("fenStoneWet")
+    for i in range(8):
+        a = i / 8 * math.tau
+        m.box(1.44, 0.08, 0.34).turn(90 - math.degrees(a)).at(math.cos(a) * 1.64, 0.7, math.sin(a) * 1.64).paint("ruinTop")
     for i in range(8):
         a = i / 8 * math.tau
         m.box(0.5, 0.12, 0.06).turn(90 - math.degrees(a)).at(math.cos(a) * 1.86, 0.44, math.sin(a) * 1.86).paint(("poolTurquoise", "ruinDark")[i % 2])

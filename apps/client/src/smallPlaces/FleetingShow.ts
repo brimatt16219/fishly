@@ -28,6 +28,8 @@ const DRAWN_WITHIN = SEEN_FAR + 34;
 const TOLD_WITHIN = 30;
 /** The house in the fog is spoken of from this far. */
 const SPOKEN_WITHIN = 70;
+/** Its window is made out through the fog from this far. */
+const SHINES_WITHIN = 320;
 const PIXEL = 1 / 16;
 /** The bands of the foot of the rainbow: how wide each is, and how high the three steps of it go, fainter and fainter. */
 const BAND = { wide: 0.42, deep: 0.5 } as const;
@@ -35,6 +37,11 @@ const STEPS = [
   { from: 0, to: 7, opacity: 0.62 },
   { from: 7, to: 13, opacity: 0.4 },
   { from: 13, to: 19, opacity: 0.2 },
+] as const;
+const WINDOW = [
+  { radius: 2.6, opacity: 0.16 },
+  { radius: 1.4, opacity: 0.3 },
+  { radius: 0.45, opacity: 1 },
 ] as const;
 const SEVEN = [0xe43c44, 0xf48c3c, 0xf8d850, 0x48c884, 0x4c8ce0, 0x4c54b8, 0x8c48c0] as const;
 
@@ -72,6 +79,25 @@ function sheet(outline: readonly (readonly [number, number])[], opacity: number)
   mesh.receiveShadow = true;
   mesh.renderOrder = 1;
   return { mesh, material };
+}
+
+/** The light of the window, in three flat steps. Fog does not hide it, so one can steer by it. */
+function windowInFog(): THREE.Group {
+  const light = new THREE.Group();
+  for (const { radius, opacity } of WINDOW) {
+    const material = new THREE.MeshBasicNodeMaterial({
+      color: PALETTE.windowLit,
+      transparent: true,
+      opacity,
+    });
+    material.depthWrite = false;
+    material.fog = false;
+    const mesh = new THREE.Mesh(new THREE.IcosahedronGeometry(radius, 2), material);
+    mesh.renderOrder = 3;
+    light.add(mesh);
+  }
+  light.position.set(-0.9, 2.6, 1.4);
+  return light;
 }
 
 /**
@@ -252,6 +278,14 @@ export class FleetingShow {
     });
   }
 
+  /** An arrow to the lit window for a boat's crew, since fog hides the house until one is nearly there. */
+  marks(x: number, z: number): { name: string; x: number; z: number; away: number }[] {
+    const { spot } = this;
+    if (!spot) return [];
+    const away = Math.hypot(spot.x - x, spot.z - z);
+    return away < SHINES_WITHIN ? [{ name: 'A lit window', ...spot, away }] : [];
+  }
+
   /** What there is to do where the player stands. */
   use(x: number, z: number): TrapUse | undefined {
     const { ask, say, spare, stopFishing } = this.options;
@@ -390,6 +424,7 @@ export class FleetingShow {
     }
     if (!this.seen) {
       this.seen = this.options.models.spawn('doubtful-seen');
+      this.seen.add(windowInFog());
       this.group.add(this.seen);
     }
     this.seen.visible = true;

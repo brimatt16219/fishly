@@ -149810,2618 +149810,6 @@
    ]
   },
   {
-   "name": "bit-teapot",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bit-teapot__0",
-     "triangles": 164,
-     "min": [
-      -0.358,
-      0.0,
-      -0.268
-     ],
-     "max": [
-      0.49,
-      0.45,
-      0.268
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bit-kettle",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bit-kettle__0",
-     "triangles": 112,
-     "min": [
-      -0.259,
-      0.0,
-      -0.259
-     ],
-     "max": [
-      0.439,
-      0.476,
-      0.259
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bit-mugs",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bit-mugs__0",
-     "triangles": 168,
-     "min": [
-      -0.1,
-      0.0,
-      -0.097
-     ],
-     "max": [
-      0.33,
-      0.415,
-      0.21
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bit-bottles",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bit-bottles__0",
-     "triangles": 176,
-     "min": [
-      -0.369,
-      0.0,
-      -0.08
-     ],
-     "max": [
-      0.369,
-      0.36,
-      0.11
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    },
-    {
-     "node": "bit-bottles__1",
-     "triangles": 178,
-     "min": [
-      -0.369,
-      0.0,
-      -0.126
-     ],
-     "max": [
-      0.64,
-      0.58,
-      0.166
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bit-jar",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bit-jar__0",
-     "triangles": 124,
-     "min": [
-      -0.185,
-      0.0,
-      -0.185
-     ],
-     "max": [
-      0.185,
-      0.48,
-      0.205
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    },
-    {
-     "node": "bit-jar__1",
-     "triangles": 120,
-     "min": [
-      -0.185,
-      0.0,
-      -0.185
-     ],
-     "max": [
-      0.185,
-      0.48,
-      0.255
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bit-bowls",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bit-bowls__0",
-     "triangles": 136,
-     "min": [
-      -0.185,
-      0.0,
-      -0.185
-     ],
-     "max": [
-      0.196,
-      0.35,
-      0.185
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bit-cauldron",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bit-cauldron__0",
-     "triangles": 208,
-     "min": [
-      -0.388,
-      0.0,
-      -0.388
-     ],
-     "max": [
-      0.388,
-      1.16,
-      0.388
-     ],
-     "lights": [],
-     "feet": [
-      -0.4,
-      -0.4,
-      0.4,
-      0.4
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bit-cake",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bit-cake__0",
-     "triangles": 152,
-     "min": [
-      -0.277,
-      0.0,
-      -0.277
-     ],
-     "max": [
-      0.277,
-      0.56,
-      0.277
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bit-cheese",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bit-cheese__0",
-     "triangles": 68,
-     "min": [
-      -0.317,
-      0.0,
-      -0.322
-     ],
-     "max": [
-      0.301,
-      0.66,
-      0.323
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bit-fish-plate",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bit-fish-plate__0",
-     "triangles": 110,
-     "min": [
-      -0.425,
-      0.0,
-      -0.285
-     ],
-     "max": [
-      0.399,
-      0.2,
-      0.285
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bit-keg",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bit-keg__0",
-     "triangles": 140,
-     "min": [
-      -0.296,
-      0.0,
-      -0.296
-     ],
-     "max": [
-      0.296,
-      0.655,
-      0.296
-     ],
-     "lights": [],
-     "feet": [
-      -0.3,
-      -0.3,
-      0.3,
-      0.3
-     ]
-    },
-    {
-     "node": "bit-keg__1",
-     "triangles": 188,
-     "min": [
-      -0.31,
-      0.0,
-      -0.32
-     ],
-     "max": [
-      0.31,
-      0.796,
-      0.46
-     ],
-     "lights": [],
-     "feet": [
-      -0.3,
-      -0.3,
-      0.3,
-      0.3
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bit-crate",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bit-crate__0",
-     "triangles": 48,
-     "min": [
-      -0.42,
-      0.0,
-      -0.42
-     ],
-     "max": [
-      0.42,
-      0.62,
-      0.425
-     ],
-     "lights": [],
-     "feet": [
-      -0.4,
-      -0.4,
-      0.4,
-      0.4
-     ]
-    },
-    {
-     "node": "bit-crate__1",
-     "triangles": 160,
-     "min": [
-      -0.42,
-      0.0,
-      -0.42
-     ],
-     "max": [
-      0.42,
-      0.81,
-      0.425
-     ],
-     "lights": [],
-     "feet": [
-      -0.4,
-      -0.4,
-      0.4,
-      0.4
-     ]
-    },
-    {
-     "node": "bit-crate__2",
-     "triangles": 72,
-     "min": [
-      -0.466,
-      0.0,
-      -0.42
-     ],
-     "max": [
-      0.42,
-      1.12,
-      0.446
-     ],
-     "lights": [],
-     "feet": [
-      -0.4,
-      -0.4,
-      0.4,
-      0.4
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bit-sack",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bit-sack__0",
-     "triangles": 102,
-     "min": [
-      -0.32,
-      0.0,
-      -0.312
-     ],
-     "max": [
-      0.288,
-      0.66,
-      0.312
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    },
-    {
-     "node": "bit-sack__1",
-     "triangles": 192,
-     "min": [
-      -0.32,
-      0.0,
-      -0.312
-     ],
-     "max": [
-      0.789,
-      0.66,
-      0.375
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bit-chest",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bit-chest__0",
-     "triangles": 140,
-     "min": [
-      -0.5,
-      0.0,
-      -0.32
-     ],
-     "max": [
-      0.5,
-      0.689,
-      0.335
-     ],
-     "lights": [],
-     "feet": [
-      -0.5,
-      -0.3,
-      0.5,
-      0.3
-     ]
-    },
-    {
-     "node": "bit-chest__1",
-     "triangles": 308,
-     "min": [
-      -0.5,
-      0.0,
-      -0.499
-     ],
-     "max": [
-      0.5,
-      1.055,
-      0.32
-     ],
-     "lights": [],
-     "feet": [
-      -0.5,
-      -0.3,
-      0.5,
-      0.3
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bit-basket",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bit-basket__0",
-     "triangles": 92,
-     "min": [
-      -0.312,
-      0.0,
-      -0.305
-     ],
-     "max": [
-      0.312,
-      0.574,
-      0.305
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    },
-    {
-     "node": "bit-basket__1",
-     "triangles": 172,
-     "min": [
-      -0.312,
-      0.0,
-      -0.305
-     ],
-     "max": [
-      0.312,
-      0.574,
-      0.305
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bit-bucket",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bit-bucket__0",
-     "triangles": 100,
-     "min": [
-      -0.235,
-      0.0,
-      -0.217
-     ],
-     "max": [
-      0.235,
-      0.526,
-      0.217
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    },
-    {
-     "node": "bit-bucket__1",
-     "triangles": 72,
-     "min": [
-      -0.236,
-      0.0,
-      -0.236
-     ],
-     "max": [
-      0.236,
-      0.375,
-      0.236
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bit-case",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bit-case__0",
-     "triangles": 88,
-     "min": [
-      -0.37,
-      0.0,
-      -0.13
-     ],
-     "max": [
-      0.37,
-      0.597,
-      0.14
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bit-hatbox",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bit-hatbox__0",
-     "triangles": 140,
-     "min": [
-      -0.29,
-      0.0,
-      -0.286
-     ],
-     "max": [
-      0.273,
-      0.56,
-      0.286
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bit-tub",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bit-tub__0",
-     "triangles": 214,
-     "min": [
-      -0.8,
-      0.0,
-      -0.443
-     ],
-     "max": [
-      0.752,
-      0.78,
-      0.443
-     ],
-     "lights": [],
-     "feet": [
-      -0.75,
-      -0.425,
-      0.75,
-      0.425
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bit-stool",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bit-stool__0",
-     "triangles": 64,
-     "min": [
-      -0.24,
-      -0.007,
-      -0.24
-     ],
-     "max": [
-      0.24,
-      0.52,
-      0.24
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bit-chair",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bit-chair__0",
-     "triangles": 96,
-     "min": [
-      -0.27,
-      0.0,
-      -0.322
-     ],
-     "max": [
-      0.27,
-      1.101,
-      0.27
-     ],
-     "lights": [],
-     "feet": [
-      -0.25,
-      -0.25,
-      0.25,
-      0.25
-     ]
-    },
-    {
-     "node": "bit-chair__1",
-     "triangles": 96,
-     "min": [
-      -0.27,
-      0.0,
-      -0.322
-     ],
-     "max": [
-      0.27,
-      1.101,
-      0.27
-     ],
-     "lights": [],
-     "feet": [
-      -0.25,
-      -0.25,
-      0.25,
-      0.25
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bit-table",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bit-table__0",
-     "triangles": 60,
-     "min": [
-      -0.65,
-      0.0,
-      -0.4
-     ],
-     "max": [
-      0.65,
-      0.79,
-      0.4
-     ],
-     "lights": [],
-     "feet": [
-      -0.65,
-      -0.4,
-      0.65,
-      0.4
-     ]
-    },
-    {
-     "node": "bit-table__1",
-     "triangles": 120,
-     "min": [
-      -0.65,
-      0.0,
-      -0.485
-     ],
-     "max": [
-      0.65,
-      0.81,
-      0.485
-     ],
-     "lights": [],
-     "feet": [
-      -0.65,
-      -0.4,
-      0.65,
-      0.4
-     ]
-    },
-    {
-     "node": "bit-table__2",
-     "triangles": 132,
-     "min": [
-      -0.8,
-      0.0,
-      -0.38
-     ],
-     "max": [
-      0.8,
-      0.86,
-      0.38
-     ],
-     "lights": [],
-     "feet": [
-      -0.65,
-      -0.4,
-      0.65,
-      0.4
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bit-bunk",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bit-bunk__0",
-     "triangles": 72,
-     "min": [
-      -0.95,
-      0.0,
-      -0.45
-     ],
-     "max": [
-      0.95,
-      0.8,
-      0.45
-     ],
-     "lights": [],
-     "feet": [
-      -0.95,
-      -0.45,
-      0.95,
-      0.45
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bit-rug",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bit-rug__0",
-     "triangles": 96,
-     "min": [
-      -1.08,
-      0.0,
-      -0.6
-     ],
-     "max": [
-      1.08,
-      0.066,
-      0.6
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    },
-    {
-     "node": "bit-rug__1",
-     "triangles": 144,
-     "min": [
-      -0.761,
-      0.0,
-      -0.8
-     ],
-     "max": [
-      0.761,
-      0.066,
-      0.8
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bit-cushions",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bit-cushions__0",
-     "triangles": 60,
-     "min": [
-      -0.325,
-      0.0,
-      -0.355
-     ],
-     "max": [
-      0.846,
-      0.33,
-      0.466
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bit-clock",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bit-clock__0",
-     "triangles": 120,
-     "min": [
-      -0.32,
-      0.0,
-      -0.21
-     ],
-     "max": [
-      0.32,
-      1.96,
-      0.215
-     ],
-     "lights": [],
-     "feet": [
-      -0.28,
-      -0.2,
-      0.28,
-      0.2
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bit-mirror",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bit-mirror__0",
-     "triangles": 60,
-     "min": [
-      -0.38,
-      0.0,
-      -0.22
-     ],
-     "max": [
-      0.43,
-      1.68,
-      0.15
-     ],
-     "lights": [],
-     "feet": [
-      -0.35,
-      -0.15,
-      0.35,
-      0.15
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bit-books",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bit-books__0",
-     "triangles": 72,
-     "min": [
-      -0.243,
-      0.0,
-      -0.21
-     ],
-     "max": [
-      0.243,
-      0.418,
-      0.21
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    },
-    {
-     "node": "bit-books__1",
-     "triangles": 180,
-     "min": [
-      -0.5,
-      0.0,
-      -0.19
-     ],
-     "max": [
-      0.5,
-      1.1,
-      0.16
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bit-coil",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bit-coil__0",
-     "triangles": 578,
-     "min": [
-      -0.4,
-      0.0,
-      -0.394
-     ],
-     "max": [
-      0.717,
-      0.31,
-      0.394
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bit-net-heap",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bit-net-heap__0",
-     "triangles": 156,
-     "min": [
-      -0.504,
-      0.0,
-      -0.355
-     ],
-     "max": [
-      0.704,
-      0.35,
-      0.467
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bit-float",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bit-float__0",
-     "triangles": 112,
-     "min": [
-      -0.323,
-      0.0,
-      -0.323
-     ],
-     "max": [
-      0.323,
-      0.692,
-      0.323
-     ],
-     "lights": [],
-     "feet": [
-      -0.275,
-      -0.275,
-      0.275,
-      0.275
-     ]
-    },
-    {
-     "node": "bit-float__1",
-     "triangles": 100,
-     "min": [
-      -0.254,
-      0.0,
-      -0.254
-     ],
-     "max": [
-      0.254,
-      1.25,
-      0.254
-     ],
-     "lights": [],
-     "feet": [
-      -0.275,
-      -0.275,
-      0.275,
-      0.275
-     ]
-    },
-    {
-     "node": "bit-float__2",
-     "triangles": 148,
-     "min": [
-      -0.323,
-      0.0,
-      -0.323
-     ],
-     "max": [
-      0.323,
-      0.692,
-      0.325
-     ],
-     "lights": [],
-     "feet": [
-      -0.275,
-      -0.275,
-      0.275,
-      0.275
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bit-oars",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bit-oars__0",
-     "triangles": 72,
-     "min": [
-      -0.195,
-      -0.012,
-      -0.178
-     ],
-     "max": [
-      0.195,
-      1.971,
-      0.335
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bit-lifebelt",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bit-lifebelt__0",
-     "triangles": 96,
-     "min": [
-      -0.45,
-      0.003,
-      -0.082
-     ],
-     "max": [
-      0.45,
-      0.877,
-      0.242
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    },
-    {
-     "node": "bit-lifebelt__1",
-     "triangles": 116,
-     "min": [
-      -0.45,
-      -0.0,
-      -0.45
-     ],
-     "max": [
-      0.45,
-      0.208,
-      0.45
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bit-lobster-pot",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bit-lobster-pot__0",
-     "triangles": 180,
-     "min": [
-      -0.4,
-      0.0,
-      -0.315
-     ],
-     "max": [
-      0.4,
-      0.505,
-      0.315
-     ],
-     "lights": [],
-     "feet": [
-      -0.4,
-      -0.3,
-      0.4,
-      0.3
-     ]
-    },
-    {
-     "node": "bit-lobster-pot__1",
-     "triangles": 216,
-     "min": [
-      -0.4,
-      0.0,
-      -0.315
-     ],
-     "max": [
-      0.4,
-      0.505,
-      0.315
-     ],
-     "lights": [],
-     "feet": [
-      -0.4,
-      -0.3,
-      0.4,
-      0.3
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bit-fish-line",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bit-fish-line__0",
-     "triangles": 108,
-     "min": [
-      -1.045,
-      0.0,
-      -0.06
-     ],
-     "max": [
-      1.045,
-      1.5,
-      0.06
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bit-washing",
-   "group": "kit-clutter",
-   "sits": "free",
-   "variants": [
-    {
-     "node": "bit-washing__0",
-     "triangles": 62,
-     "min": [
-      -1.503,
-      -0.9,
-      -0.03
-     ],
-     "max": [
-      1.503,
-      0.026,
-      0.13
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    },
-    {
-     "node": "bit-washing__1",
-     "triangles": 182,
-     "min": [
-      -1.503,
-      -0.54,
-      -0.03
-     ],
-     "max": [
-      1.503,
-      0.026,
-      0.025
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bit-boot",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bit-boot__0",
-     "triangles": 90,
-     "min": [
-      -0.217,
-      -0.01,
-      -0.297
-     ],
-     "max": [
-      0.193,
-      0.76,
-      0.28
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bit-legs",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bit-legs__0",
-     "triangles": 210,
-     "min": [
-      -0.273,
-      0.0,
-      -0.268
-     ],
-     "max": [
-      0.231,
-      1.102,
-      0.231
-     ],
-     "lights": [],
-     "feet": [
-      -0.25,
-      -0.25,
-      0.25,
-      0.25
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bit-cannonballs",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bit-cannonballs__0",
-     "triangles": 320,
-     "min": [
-      -0.373,
-      0.0,
-      -0.28
-     ],
-     "max": [
-      0.375,
-      0.66,
-      0.428
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bit-signpost",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bit-signpost__0",
-     "triangles": 74,
-     "min": [
-      -0.88,
-      0.0,
-      -0.11
-     ],
-     "max": [
-      0.88,
-      2.02,
-      0.135
-     ],
-     "lights": [],
-     "feet": [
-      -0.15,
-      -0.15,
-      0.15,
-      0.15
-     ]
-    },
-    {
-     "node": "bit-signpost__1",
-     "triangles": 46,
-     "min": [
-      -0.16,
-      0.0,
-      -0.11
-     ],
-     "max": [
-      0.16,
-      2.02,
-      0.155
-     ],
-     "lights": [],
-     "feet": [
-      -0.15,
-      -0.15,
-      0.15,
-      0.15
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bit-map",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bit-map__0",
-     "triangles": 176,
-     "min": [
-      -0.5,
-      -0.008,
-      -0.31
-     ],
-     "max": [
-      0.49,
-      0.14,
-      0.31
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bit-perch",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bit-perch__0",
-     "triangles": 120,
-     "min": [
-      -0.404,
-      0.0,
-      -0.222
-     ],
-     "max": [
-      0.404,
-      1.5,
-      0.222
-     ],
-     "lights": [],
-     "feet": [
-      -0.2,
-      -0.2,
-      0.2,
-      0.2
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bit-trophy",
-   "group": "kit-clutter",
-   "sits": "wall",
-   "variants": [
-    {
-     "node": "bit-trophy__0",
-     "triangles": 72,
-     "min": [
-      -0.6,
-      0.8,
-      -0.0
-     ],
-     "max": [
-      0.6,
-      1.7,
-      0.17
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bit-scales",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bit-scales__0",
-     "triangles": 128,
-     "min": [
-      -0.49,
-      0.0,
-      -0.146
-     ],
-     "max": [
-      0.475,
-      0.596,
-      0.146
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bit-globe",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bit-globe__0",
-     "triangles": 192,
-     "min": [
-      -0.312,
-      0.0,
-      -0.193
-     ],
-     "max": [
-      0.297,
-      0.692,
-      0.237
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bit-duck",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bit-duck__0",
-     "triangles": 170,
-     "min": [
-      -0.314,
-      0.0,
-      -0.165
-     ],
-     "max": [
-      0.723,
-      0.56,
-      0.165
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bit-horn",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bit-horn__0",
-     "triangles": 206,
-     "min": [
-      -0.329,
-      0.0,
-      -0.22
-     ],
-     "max": [
-      0.26,
-      1.063,
-      0.413
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bit-flag",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bit-flag__0",
-     "triangles": 78,
-     "min": [
-      -0.173,
-      0.0,
-      -0.2
-     ],
-     "max": [
-      1.4,
-      3.14,
-      0.2
-     ],
-     "lights": [],
-     "feet": [
-      -0.15,
-      -0.15,
-      0.15,
-      0.15
-     ]
-    },
-    {
-     "node": "bit-flag__1",
-     "triangles": 132,
-     "min": [
-      -0.173,
-      0.0,
-      -0.2
-     ],
-     "max": [
-      1.15,
-      3.14,
-      0.2
-     ],
-     "lights": [],
-     "feet": [
-      -0.15,
-      -0.15,
-      0.15,
-      0.15
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bit-pot-plant",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bit-pot-plant__0",
-     "triangles": 204,
-     "min": [
-      -0.25,
-      0.0,
-      -0.244
-     ],
-     "max": [
-      0.264,
-      0.78,
-      0.244
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    },
-    {
-     "node": "bit-pot-plant__1",
-     "triangles": 144,
-     "min": [
-      -0.25,
-      0.0,
-      -0.27
-     ],
-     "max": [
-      0.243,
-      1.2,
-      0.244
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    },
-    {
-     "node": "bit-pot-plant__2",
-     "triangles": 204,
-     "min": [
-      -0.25,
-      0.0,
-      -0.244
-     ],
-     "max": [
-      0.36,
-      1.04,
-      0.244
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bit-broom",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bit-broom__0",
-     "triangles": 44,
-     "min": [
-      -0.194,
-      -0.029,
-      -0.08
-     ],
-     "max": [
-      0.172,
-      1.584,
-      0.388
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bit-board",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bit-board__0",
-     "triangles": 144,
-     "min": [
-      -0.34,
-      -0.006,
-      -0.249
-     ],
-     "max": [
-      0.34,
-      0.984,
-      0.249
-     ],
-     "lights": [],
-     "feet": [
-      -0.35,
-      -0.2,
-      0.35,
-      0.2
-     ]
-    },
-    {
-     "node": "bit-board__1",
-     "triangles": 192,
-     "min": [
-      -0.34,
-      -0.006,
-      -0.263
-     ],
-     "max": [
-      0.34,
-      0.984,
-      0.263
-     ],
-     "lights": [],
-     "feet": [
-      -0.35,
-      -0.2,
-      0.35,
-      0.2
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bit-chess",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bit-chess__0",
-     "triangles": 248,
-     "min": [
-      -0.28,
-      0.0,
-      -0.28
-     ],
-     "max": [
-      0.28,
-      0.3,
-      0.28
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bit-spyglass",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bit-spyglass__0",
-     "triangles": 96,
-     "min": [
-      -0.272,
-      -0.007,
-      -0.454
-     ],
-     "max": [
-      0.292,
-      1.235,
-      0.429
-     ],
-     "lights": [],
-     "feet": [
-      -0.25,
-      -0.25,
-      0.25,
-      0.25
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bit-lamp-hand",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bit-lamp-hand__0",
-     "triangles": 110,
-     "min": [
-      -0.173,
-      0.0,
-      -0.2
-     ],
-     "max": [
-      0.173,
-      0.522,
-      0.2
-     ],
-     "lights": [
-      [
-       0.0,
-       0.19,
-       -0.0
-      ]
-     ],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bit-lamp-post",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bit-lamp-post__0",
-     "triangles": 106,
-     "min": [
-      -0.173,
-      0.0,
-      -0.24
-     ],
-     "max": [
-      0.788,
-      2.666,
-      0.24
-     ],
-     "lights": [
-      [
-       0.58,
-       2.05,
-       -0.0
-      ]
-     ],
-     "feet": [
-      -0.15,
-      -0.15,
-      0.15,
-      0.15
-     ]
-    },
-    {
-     "node": "bit-lamp-post__1",
-     "triangles": 164,
-     "min": [
-      -0.173,
-      -0.015,
-      -0.253
-     ],
-     "max": [
-      0.977,
-      2.807,
-      0.253
-     ],
-     "lights": [
-      [
-       0.756,
-       1.992,
-       -0.0
-      ]
-     ],
-     "feet": [
-      -0.15,
-      -0.15,
-      0.15,
-      0.15
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bit-lamp-hung",
-   "group": "kit-clutter",
-   "sits": "free",
-   "variants": [
-    {
-     "node": "bit-lamp-hung__0",
-     "triangles": 140,
-     "min": [
-      -0.222,
-      -0.98,
-      -0.222
-     ],
-     "max": [
-      0.222,
-      0.0,
-      0.222
-     ],
-     "lights": [
-      [
-       0.0,
-       -0.64,
-       -0.0
-      ]
-     ],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    },
-    {
-     "node": "bit-lamp-hung__1",
-     "triangles": 54,
-     "min": [
-      -0.191,
-      -0.82,
-      -0.22
-     ],
-     "max": [
-      0.191,
-      0.0,
-      0.22
-     ],
-     "lights": [
-      [
-       0.0,
-       -0.61,
-       -0.0
-      ]
-     ],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bit-lamp-candles",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bit-lamp-candles__0",
-     "triangles": 116,
-     "min": [
-      -0.222,
-      0.0,
-      -0.222
-     ],
-     "max": [
-      0.222,
-      0.47,
-      0.222
-     ],
-     "lights": [
-      [
-       0.0,
-       0.45,
-       -0.0
-      ]
-     ],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bit-lamp-jar",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bit-lamp-jar__0",
-     "triangles": 116,
-     "min": [
-      -0.171,
-      0.0,
-      -0.171
-     ],
-     "max": [
-      0.171,
-      0.43,
-      0.171
-     ],
-     "lights": [
-      [
-       0.0,
-       0.2,
-       -0.0
-      ]
-     ],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bit-lamp-bottle",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bit-lamp-bottle__0",
-     "triangles": 106,
-     "min": [
-      -0.12,
-      0.0,
-      -0.117
-     ],
-     "max": [
-      0.108,
-      0.68,
-      0.117
-     ],
-     "lights": [
-      [
-       0.0,
-       0.6,
-       -0.0
-      ]
-     ],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bit-lamp-brazier",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bit-lamp-brazier__0",
-     "triangles": 118,
-     "min": [
-      -0.314,
-      -0.01,
-      -0.314
-     ],
-     "max": [
-      0.314,
-      1.14,
-      0.314
-     ],
-     "lights": [
-      [
-       0.0,
-       0.95,
-       -0.0
-      ]
-     ],
-     "feet": [
-      -0.35,
-      -0.35,
-      0.35,
-      0.35
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bit-lamp-stern",
-   "group": "kit-clutter",
-   "sits": "wall",
-   "variants": [
-    {
-     "node": "bit-lamp-stern__0",
-     "triangles": 104,
-     "min": [
-      -0.251,
-      1.641,
-      0.009
-     ],
-     "max": [
-      0.251,
-      2.7,
-      0.74
-     ],
-     "lights": [
-      [
-       0.0,
-       2.24,
-       0.45
-      ]
-     ],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bit-lamp-tall",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bit-lamp-tall__0",
-     "triangles": 176,
-     "min": [
-      -0.323,
-      0.0,
-      -0.323
-     ],
-     "max": [
-      0.323,
-      1.74,
-      0.323
-     ],
-     "lights": [
-      [
-       0.0,
-       1.28,
-       -0.0
-      ]
-     ],
-     "feet": [
-      -0.2,
-      -0.2,
-      0.2,
-      0.2
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bit-lamp-fish",
-   "group": "kit-clutter",
-   "sits": "free",
-   "variants": [
-    {
-     "node": "bit-lamp-fish__0",
-     "triangles": 208,
-     "min": [
-      -0.54,
-      -0.818,
-      -0.149
-     ],
-     "max": [
-      0.68,
-      0.0,
-      0.165
-     ],
-     "lights": [
-      [
-       0.0,
-       -0.55,
-       -0.0
-      ]
-     ],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "stall-awning",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "stall-awning__0",
-     "triangles": 162,
-     "min": [
-      -1.35,
-      0.0,
-      -0.65
-     ],
-     "max": [
-      1.35,
-      2.55,
-      0.88
-     ],
-     "lights": [],
-     "feet": [
-      -1.2,
-      -0.45,
-      1.2,
-      0.45
-     ]
-    }
-   ]
-  },
-  {
-   "name": "stall-barrels",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "stall-barrels__0",
-     "triangles": 264,
-     "min": [
-      -1.3,
-      0.0,
-      -0.5
-     ],
-     "max": [
-      1.35,
-      2.5,
-      0.5
-     ],
-     "lights": [],
-     "feet": [
-      -1.2,
-      -0.4,
-      1.2,
-      0.4
-     ]
-    }
-   ]
-  },
-  {
-   "name": "stall-cart",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "stall-cart__0",
-     "triangles": 340,
-     "min": [
-      -1.0,
-      0.0,
-      -0.6
-     ],
-     "max": [
-      1.65,
-      2.25,
-      0.6
-     ],
-     "lights": [],
-     "feet": [
-      -1.0,
-      -0.5,
-      1.0,
-      0.5
-     ]
-    }
-   ]
-  },
-  {
-   "name": "stall-boat",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "stall-boat__0",
-     "triangles": 168,
-     "min": [
-      -1.2,
-      -0.005,
-      -0.95
-     ],
-     "max": [
-      1.2,
-      2.713,
-      0.6
-     ],
-     "lights": [],
-     "feet": [
-      -1.2,
-      -0.5,
-      1.2,
-      0.5
-     ]
-    }
-   ]
-  },
-  {
-   "name": "stall-rug",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "stall-rug__0",
-     "triangles": 140,
-     "min": [
-      -1.37,
-      -0.008,
-      -0.981
-     ],
-     "max": [
-      1.37,
-      0.135,
-      0.981
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "stall-shelves",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "stall-shelves__0",
-     "triangles": 120,
-     "min": [
-      -1.25,
-      0.0,
-      -0.467
-     ],
-     "max": [
-      1.25,
-      2.568,
-      0.37
-     ],
-     "lights": [],
-     "feet": [
-      -1.1,
-      -0.4,
-      1.1,
-      0.4
-     ]
-    }
-   ]
-  },
-  {
-   "name": "stall-umbrella",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "stall-umbrella__0",
-     "triangles": 202,
-     "min": [
-      -1.45,
-      0.0,
-      -1.45
-     ],
-     "max": [
-      1.45,
-      2.86,
-      1.45
-     ],
-     "lights": [],
-     "feet": [
-      -0.75,
-      -0.75,
-      0.75,
-      0.75
-     ]
-    }
-   ]
-  },
-  {
-   "name": "stall-kiosk",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "stall-kiosk__0",
-     "triangles": 170,
-     "min": [
-      -1.15,
-      0.0,
-      -0.85
-     ],
-     "max": [
-      1.15,
-      3.0,
-      1.36
-     ],
-     "lights": [
-      [
-       -0.55,
-       1.65,
-       -0.35
-      ]
-     ],
-     "feet": [
-      -1.0,
-      -0.7,
-      1.0,
-      0.7
-     ]
-    }
-   ]
-  },
-  {
    "name": "townsfolk-ottmar",
    "group": "townsfolk",
    "sits": "ground",
@@ -160170,34 +157558,6 @@
    ]
   },
   {
-   "name": "rain-bowl",
-   "group": "kit-clutter",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "rain-bowl__0",
-     "triangles": 370,
-     "min": [
-      -1.89,
-      -0.2,
-      -1.898
-     ],
-     "max": [
-      1.982,
-      0.95,
-      1.89
-     ],
-     "lights": [],
-     "feet": [
-      -1.7,
-      -1.7,
-      1.7,
-      1.7
-     ]
-    }
-   ]
-  },
-  {
    "name": "inside-doubtful-isle",
    "group": "inside-doubtful",
    "sits": "water",
@@ -160597,167 +157957,6 @@
       -9.207,
       10.582,
       9.207
-     ]
-    }
-   ]
-  },
-  {
-   "name": "inside-brightfoot-bow",
-   "group": "inside-brightfoot",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "inside-brightfoot-bow__0",
-     "triangles": 1412,
-     "min": [
-      -12.779,
-      0.54,
-      -11.566
-     ],
-     "max": [
-      12.414,
-      6.442,
-      11.151
-     ],
-     "lights": [],
-     "feet": [
-      -9.4,
-      -8.189,
-      9.4,
-      8.189
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bright-spool",
-   "group": "inside-brightfoot",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bright-spool__0",
-     "triangles": 528,
-     "min": [
-      -1.45,
-      -0.024,
-      -0.918
-     ],
-     "max": [
-      1.85,
-      2.218,
-      1.657
-     ],
-     "lights": [],
-     "feet": [
-      -1.3,
-      -0.75,
-      1.3,
-      0.75
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bright-bow",
-   "group": "inside-brightfoot",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bright-bow__0",
-     "triangles": 596,
-     "min": [
-      -2.692,
-      -0.3,
-      -1.37
-     ],
-     "max": [
-      6.892,
-      7.504,
-      0.568
-     ],
-     "lights": [],
-     "feet": [
-      -2.1,
-      -0.7,
-      2.1,
-      0.7
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bright-foot",
-   "group": "inside-brightfoot",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bright-foot__0",
-     "triangles": 256,
-     "min": [
-      -1.3,
-      0.0,
-      -1.323
-     ],
-     "max": [
-      1.3,
-      0.07,
-      1.323
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "bright-tuft",
-   "group": "inside-brightfoot",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "bright-tuft__0",
-     "triangles": 252,
-     "min": [
-      -0.617,
-      -0.004,
-      -0.517
-     ],
-     "max": [
-      0.792,
-      0.69,
-      0.937
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    },
-    {
-     "node": "bright-tuft__1",
-     "triangles": 252,
-     "min": [
-      -0.617,
-      -0.004,
-      -0.517
-     ],
-     "max": [
-      0.792,
-      0.83,
-      0.937
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
      ]
     }
    ]
@@ -162388,6 +159587,2807 @@
       -0.33,
       0.314,
       0.378
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bit-teapot",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bit-teapot__0",
+     "triangles": 164,
+     "min": [
+      -0.358,
+      0.0,
+      -0.268
+     ],
+     "max": [
+      0.49,
+      0.45,
+      0.268
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bit-kettle",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bit-kettle__0",
+     "triangles": 112,
+     "min": [
+      -0.259,
+      0.0,
+      -0.259
+     ],
+     "max": [
+      0.439,
+      0.476,
+      0.259
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bit-mugs",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bit-mugs__0",
+     "triangles": 168,
+     "min": [
+      -0.1,
+      0.0,
+      -0.097
+     ],
+     "max": [
+      0.33,
+      0.415,
+      0.21
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bit-bottles",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bit-bottles__0",
+     "triangles": 176,
+     "min": [
+      -0.369,
+      0.0,
+      -0.08
+     ],
+     "max": [
+      0.369,
+      0.36,
+      0.11
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "bit-bottles__1",
+     "triangles": 178,
+     "min": [
+      -0.369,
+      0.0,
+      -0.126
+     ],
+     "max": [
+      0.64,
+      0.58,
+      0.166
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bit-jar",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bit-jar__0",
+     "triangles": 124,
+     "min": [
+      -0.185,
+      0.0,
+      -0.185
+     ],
+     "max": [
+      0.185,
+      0.48,
+      0.205
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "bit-jar__1",
+     "triangles": 120,
+     "min": [
+      -0.185,
+      0.0,
+      -0.185
+     ],
+     "max": [
+      0.185,
+      0.48,
+      0.255
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bit-bowls",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bit-bowls__0",
+     "triangles": 136,
+     "min": [
+      -0.185,
+      0.0,
+      -0.185
+     ],
+     "max": [
+      0.196,
+      0.35,
+      0.185
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bit-cauldron",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bit-cauldron__0",
+     "triangles": 208,
+     "min": [
+      -0.388,
+      0.0,
+      -0.388
+     ],
+     "max": [
+      0.388,
+      1.16,
+      0.388
+     ],
+     "lights": [],
+     "feet": [
+      -0.4,
+      -0.4,
+      0.4,
+      0.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bit-cake",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bit-cake__0",
+     "triangles": 152,
+     "min": [
+      -0.277,
+      0.0,
+      -0.277
+     ],
+     "max": [
+      0.277,
+      0.56,
+      0.277
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bit-cheese",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bit-cheese__0",
+     "triangles": 68,
+     "min": [
+      -0.317,
+      0.0,
+      -0.322
+     ],
+     "max": [
+      0.301,
+      0.66,
+      0.323
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bit-fish-plate",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bit-fish-plate__0",
+     "triangles": 110,
+     "min": [
+      -0.425,
+      0.0,
+      -0.285
+     ],
+     "max": [
+      0.399,
+      0.2,
+      0.285
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bit-keg",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bit-keg__0",
+     "triangles": 140,
+     "min": [
+      -0.296,
+      0.0,
+      -0.296
+     ],
+     "max": [
+      0.296,
+      0.655,
+      0.296
+     ],
+     "lights": [],
+     "feet": [
+      -0.3,
+      -0.3,
+      0.3,
+      0.3
+     ]
+    },
+    {
+     "node": "bit-keg__1",
+     "triangles": 188,
+     "min": [
+      -0.31,
+      0.0,
+      -0.32
+     ],
+     "max": [
+      0.31,
+      0.796,
+      0.46
+     ],
+     "lights": [],
+     "feet": [
+      -0.3,
+      -0.3,
+      0.3,
+      0.3
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bit-crate",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bit-crate__0",
+     "triangles": 48,
+     "min": [
+      -0.42,
+      0.0,
+      -0.42
+     ],
+     "max": [
+      0.42,
+      0.62,
+      0.425
+     ],
+     "lights": [],
+     "feet": [
+      -0.4,
+      -0.4,
+      0.4,
+      0.4
+     ]
+    },
+    {
+     "node": "bit-crate__1",
+     "triangles": 160,
+     "min": [
+      -0.42,
+      0.0,
+      -0.42
+     ],
+     "max": [
+      0.42,
+      0.81,
+      0.425
+     ],
+     "lights": [],
+     "feet": [
+      -0.4,
+      -0.4,
+      0.4,
+      0.4
+     ]
+    },
+    {
+     "node": "bit-crate__2",
+     "triangles": 72,
+     "min": [
+      -0.466,
+      0.0,
+      -0.42
+     ],
+     "max": [
+      0.42,
+      1.12,
+      0.446
+     ],
+     "lights": [],
+     "feet": [
+      -0.4,
+      -0.4,
+      0.4,
+      0.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bit-sack",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bit-sack__0",
+     "triangles": 102,
+     "min": [
+      -0.32,
+      0.0,
+      -0.312
+     ],
+     "max": [
+      0.288,
+      0.66,
+      0.312
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "bit-sack__1",
+     "triangles": 192,
+     "min": [
+      -0.32,
+      0.0,
+      -0.312
+     ],
+     "max": [
+      0.789,
+      0.66,
+      0.375
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bit-chest",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bit-chest__0",
+     "triangles": 140,
+     "min": [
+      -0.5,
+      0.0,
+      -0.32
+     ],
+     "max": [
+      0.5,
+      0.689,
+      0.335
+     ],
+     "lights": [],
+     "feet": [
+      -0.5,
+      -0.3,
+      0.5,
+      0.3
+     ]
+    },
+    {
+     "node": "bit-chest__1",
+     "triangles": 308,
+     "min": [
+      -0.5,
+      0.0,
+      -0.499
+     ],
+     "max": [
+      0.5,
+      1.055,
+      0.32
+     ],
+     "lights": [],
+     "feet": [
+      -0.5,
+      -0.3,
+      0.5,
+      0.3
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bit-basket",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bit-basket__0",
+     "triangles": 92,
+     "min": [
+      -0.312,
+      0.0,
+      -0.305
+     ],
+     "max": [
+      0.312,
+      0.574,
+      0.305
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "bit-basket__1",
+     "triangles": 172,
+     "min": [
+      -0.312,
+      0.0,
+      -0.305
+     ],
+     "max": [
+      0.312,
+      0.574,
+      0.305
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bit-bucket",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bit-bucket__0",
+     "triangles": 100,
+     "min": [
+      -0.235,
+      0.0,
+      -0.217
+     ],
+     "max": [
+      0.235,
+      0.526,
+      0.217
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "bit-bucket__1",
+     "triangles": 72,
+     "min": [
+      -0.236,
+      0.0,
+      -0.236
+     ],
+     "max": [
+      0.236,
+      0.375,
+      0.236
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bit-case",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bit-case__0",
+     "triangles": 88,
+     "min": [
+      -0.37,
+      0.0,
+      -0.13
+     ],
+     "max": [
+      0.37,
+      0.597,
+      0.14
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bit-hatbox",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bit-hatbox__0",
+     "triangles": 140,
+     "min": [
+      -0.29,
+      0.0,
+      -0.286
+     ],
+     "max": [
+      0.273,
+      0.56,
+      0.286
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bit-tub",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bit-tub__0",
+     "triangles": 214,
+     "min": [
+      -0.8,
+      0.0,
+      -0.443
+     ],
+     "max": [
+      0.752,
+      0.78,
+      0.443
+     ],
+     "lights": [],
+     "feet": [
+      -0.75,
+      -0.425,
+      0.75,
+      0.425
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bit-stool",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bit-stool__0",
+     "triangles": 64,
+     "min": [
+      -0.24,
+      -0.007,
+      -0.24
+     ],
+     "max": [
+      0.24,
+      0.52,
+      0.24
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bit-chair",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bit-chair__0",
+     "triangles": 96,
+     "min": [
+      -0.27,
+      0.0,
+      -0.322
+     ],
+     "max": [
+      0.27,
+      1.101,
+      0.27
+     ],
+     "lights": [],
+     "feet": [
+      -0.25,
+      -0.25,
+      0.25,
+      0.25
+     ]
+    },
+    {
+     "node": "bit-chair__1",
+     "triangles": 96,
+     "min": [
+      -0.27,
+      0.0,
+      -0.322
+     ],
+     "max": [
+      0.27,
+      1.101,
+      0.27
+     ],
+     "lights": [],
+     "feet": [
+      -0.25,
+      -0.25,
+      0.25,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bit-table",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bit-table__0",
+     "triangles": 60,
+     "min": [
+      -0.65,
+      0.0,
+      -0.4
+     ],
+     "max": [
+      0.65,
+      0.79,
+      0.4
+     ],
+     "lights": [],
+     "feet": [
+      -0.65,
+      -0.4,
+      0.65,
+      0.4
+     ]
+    },
+    {
+     "node": "bit-table__1",
+     "triangles": 120,
+     "min": [
+      -0.65,
+      0.0,
+      -0.485
+     ],
+     "max": [
+      0.65,
+      0.81,
+      0.485
+     ],
+     "lights": [],
+     "feet": [
+      -0.65,
+      -0.4,
+      0.65,
+      0.4
+     ]
+    },
+    {
+     "node": "bit-table__2",
+     "triangles": 132,
+     "min": [
+      -0.8,
+      0.0,
+      -0.38
+     ],
+     "max": [
+      0.8,
+      0.86,
+      0.38
+     ],
+     "lights": [],
+     "feet": [
+      -0.65,
+      -0.4,
+      0.65,
+      0.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bit-bunk",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bit-bunk__0",
+     "triangles": 72,
+     "min": [
+      -0.95,
+      0.0,
+      -0.45
+     ],
+     "max": [
+      0.95,
+      0.8,
+      0.45
+     ],
+     "lights": [],
+     "feet": [
+      -0.95,
+      -0.45,
+      0.95,
+      0.45
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bit-rug",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bit-rug__0",
+     "triangles": 96,
+     "min": [
+      -1.08,
+      0.0,
+      -0.6
+     ],
+     "max": [
+      1.08,
+      0.066,
+      0.6
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "bit-rug__1",
+     "triangles": 144,
+     "min": [
+      -0.761,
+      0.0,
+      -0.8
+     ],
+     "max": [
+      0.761,
+      0.066,
+      0.8
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bit-cushions",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bit-cushions__0",
+     "triangles": 60,
+     "min": [
+      -0.325,
+      0.0,
+      -0.355
+     ],
+     "max": [
+      0.846,
+      0.33,
+      0.466
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bit-clock",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bit-clock__0",
+     "triangles": 120,
+     "min": [
+      -0.32,
+      0.0,
+      -0.21
+     ],
+     "max": [
+      0.32,
+      1.96,
+      0.215
+     ],
+     "lights": [],
+     "feet": [
+      -0.28,
+      -0.2,
+      0.28,
+      0.2
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bit-mirror",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bit-mirror__0",
+     "triangles": 60,
+     "min": [
+      -0.38,
+      0.0,
+      -0.22
+     ],
+     "max": [
+      0.43,
+      1.68,
+      0.15
+     ],
+     "lights": [],
+     "feet": [
+      -0.35,
+      -0.15,
+      0.35,
+      0.15
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bit-books",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bit-books__0",
+     "triangles": 72,
+     "min": [
+      -0.243,
+      0.0,
+      -0.21
+     ],
+     "max": [
+      0.243,
+      0.418,
+      0.21
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "bit-books__1",
+     "triangles": 180,
+     "min": [
+      -0.5,
+      0.0,
+      -0.19
+     ],
+     "max": [
+      0.5,
+      1.1,
+      0.16
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bit-coil",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bit-coil__0",
+     "triangles": 578,
+     "min": [
+      -0.4,
+      0.0,
+      -0.394
+     ],
+     "max": [
+      0.717,
+      0.31,
+      0.394
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bit-net-heap",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bit-net-heap__0",
+     "triangles": 156,
+     "min": [
+      -0.504,
+      0.0,
+      -0.355
+     ],
+     "max": [
+      0.704,
+      0.35,
+      0.467
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bit-float",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bit-float__0",
+     "triangles": 112,
+     "min": [
+      -0.323,
+      0.0,
+      -0.323
+     ],
+     "max": [
+      0.323,
+      0.692,
+      0.323
+     ],
+     "lights": [],
+     "feet": [
+      -0.275,
+      -0.275,
+      0.275,
+      0.275
+     ]
+    },
+    {
+     "node": "bit-float__1",
+     "triangles": 100,
+     "min": [
+      -0.254,
+      0.0,
+      -0.254
+     ],
+     "max": [
+      0.254,
+      1.25,
+      0.254
+     ],
+     "lights": [],
+     "feet": [
+      -0.275,
+      -0.275,
+      0.275,
+      0.275
+     ]
+    },
+    {
+     "node": "bit-float__2",
+     "triangles": 148,
+     "min": [
+      -0.323,
+      0.0,
+      -0.323
+     ],
+     "max": [
+      0.323,
+      0.692,
+      0.325
+     ],
+     "lights": [],
+     "feet": [
+      -0.275,
+      -0.275,
+      0.275,
+      0.275
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bit-oars",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bit-oars__0",
+     "triangles": 72,
+     "min": [
+      -0.195,
+      -0.012,
+      -0.178
+     ],
+     "max": [
+      0.195,
+      1.971,
+      0.335
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bit-lifebelt",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bit-lifebelt__0",
+     "triangles": 96,
+     "min": [
+      -0.45,
+      0.003,
+      -0.082
+     ],
+     "max": [
+      0.45,
+      0.877,
+      0.242
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "bit-lifebelt__1",
+     "triangles": 116,
+     "min": [
+      -0.45,
+      -0.0,
+      -0.45
+     ],
+     "max": [
+      0.45,
+      0.208,
+      0.45
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bit-lobster-pot",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bit-lobster-pot__0",
+     "triangles": 180,
+     "min": [
+      -0.4,
+      0.0,
+      -0.315
+     ],
+     "max": [
+      0.4,
+      0.505,
+      0.315
+     ],
+     "lights": [],
+     "feet": [
+      -0.4,
+      -0.3,
+      0.4,
+      0.3
+     ]
+    },
+    {
+     "node": "bit-lobster-pot__1",
+     "triangles": 216,
+     "min": [
+      -0.4,
+      0.0,
+      -0.315
+     ],
+     "max": [
+      0.4,
+      0.505,
+      0.315
+     ],
+     "lights": [],
+     "feet": [
+      -0.4,
+      -0.3,
+      0.4,
+      0.3
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bit-fish-line",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bit-fish-line__0",
+     "triangles": 108,
+     "min": [
+      -1.045,
+      0.0,
+      -0.06
+     ],
+     "max": [
+      1.045,
+      1.5,
+      0.06
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bit-washing",
+   "group": "kit-clutter",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "bit-washing__0",
+     "triangles": 62,
+     "min": [
+      -1.503,
+      -0.9,
+      -0.03
+     ],
+     "max": [
+      1.503,
+      0.026,
+      0.13
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "bit-washing__1",
+     "triangles": 182,
+     "min": [
+      -1.503,
+      -0.54,
+      -0.03
+     ],
+     "max": [
+      1.503,
+      0.026,
+      0.025
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bit-boot",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bit-boot__0",
+     "triangles": 90,
+     "min": [
+      -0.217,
+      -0.01,
+      -0.297
+     ],
+     "max": [
+      0.193,
+      0.76,
+      0.28
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bit-legs",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bit-legs__0",
+     "triangles": 210,
+     "min": [
+      -0.273,
+      0.0,
+      -0.268
+     ],
+     "max": [
+      0.231,
+      1.102,
+      0.231
+     ],
+     "lights": [],
+     "feet": [
+      -0.25,
+      -0.25,
+      0.25,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bit-cannonballs",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bit-cannonballs__0",
+     "triangles": 320,
+     "min": [
+      -0.373,
+      0.0,
+      -0.28
+     ],
+     "max": [
+      0.375,
+      0.66,
+      0.428
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bit-signpost",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bit-signpost__0",
+     "triangles": 74,
+     "min": [
+      -0.88,
+      0.0,
+      -0.11
+     ],
+     "max": [
+      0.88,
+      2.02,
+      0.135
+     ],
+     "lights": [],
+     "feet": [
+      -0.15,
+      -0.15,
+      0.15,
+      0.15
+     ]
+    },
+    {
+     "node": "bit-signpost__1",
+     "triangles": 46,
+     "min": [
+      -0.16,
+      0.0,
+      -0.11
+     ],
+     "max": [
+      0.16,
+      2.02,
+      0.155
+     ],
+     "lights": [],
+     "feet": [
+      -0.15,
+      -0.15,
+      0.15,
+      0.15
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bit-map",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bit-map__0",
+     "triangles": 176,
+     "min": [
+      -0.5,
+      -0.008,
+      -0.31
+     ],
+     "max": [
+      0.49,
+      0.14,
+      0.31
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bit-perch",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bit-perch__0",
+     "triangles": 120,
+     "min": [
+      -0.404,
+      0.0,
+      -0.222
+     ],
+     "max": [
+      0.404,
+      1.5,
+      0.222
+     ],
+     "lights": [],
+     "feet": [
+      -0.2,
+      -0.2,
+      0.2,
+      0.2
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bit-trophy",
+   "group": "kit-clutter",
+   "sits": "wall",
+   "variants": [
+    {
+     "node": "bit-trophy__0",
+     "triangles": 72,
+     "min": [
+      -0.6,
+      0.8,
+      -0.0
+     ],
+     "max": [
+      0.6,
+      1.7,
+      0.17
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bit-scales",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bit-scales__0",
+     "triangles": 128,
+     "min": [
+      -0.49,
+      0.0,
+      -0.146
+     ],
+     "max": [
+      0.475,
+      0.596,
+      0.146
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bit-globe",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bit-globe__0",
+     "triangles": 192,
+     "min": [
+      -0.312,
+      0.0,
+      -0.193
+     ],
+     "max": [
+      0.297,
+      0.692,
+      0.237
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bit-duck",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bit-duck__0",
+     "triangles": 170,
+     "min": [
+      -0.314,
+      0.0,
+      -0.165
+     ],
+     "max": [
+      0.723,
+      0.56,
+      0.165
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bit-horn",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bit-horn__0",
+     "triangles": 206,
+     "min": [
+      -0.329,
+      0.0,
+      -0.22
+     ],
+     "max": [
+      0.26,
+      1.063,
+      0.413
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bit-flag",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bit-flag__0",
+     "triangles": 78,
+     "min": [
+      -0.173,
+      0.0,
+      -0.2
+     ],
+     "max": [
+      1.4,
+      3.14,
+      0.2
+     ],
+     "lights": [],
+     "feet": [
+      -0.15,
+      -0.15,
+      0.15,
+      0.15
+     ]
+    },
+    {
+     "node": "bit-flag__1",
+     "triangles": 132,
+     "min": [
+      -0.173,
+      0.0,
+      -0.2
+     ],
+     "max": [
+      1.15,
+      3.14,
+      0.2
+     ],
+     "lights": [],
+     "feet": [
+      -0.15,
+      -0.15,
+      0.15,
+      0.15
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bit-pot-plant",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bit-pot-plant__0",
+     "triangles": 204,
+     "min": [
+      -0.25,
+      0.0,
+      -0.244
+     ],
+     "max": [
+      0.264,
+      0.78,
+      0.244
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "bit-pot-plant__1",
+     "triangles": 144,
+     "min": [
+      -0.25,
+      0.0,
+      -0.27
+     ],
+     "max": [
+      0.243,
+      1.2,
+      0.244
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "bit-pot-plant__2",
+     "triangles": 204,
+     "min": [
+      -0.25,
+      0.0,
+      -0.244
+     ],
+     "max": [
+      0.36,
+      1.04,
+      0.244
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bit-broom",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bit-broom__0",
+     "triangles": 44,
+     "min": [
+      -0.194,
+      -0.029,
+      -0.08
+     ],
+     "max": [
+      0.172,
+      1.584,
+      0.388
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bit-board",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bit-board__0",
+     "triangles": 144,
+     "min": [
+      -0.34,
+      -0.006,
+      -0.249
+     ],
+     "max": [
+      0.34,
+      0.984,
+      0.249
+     ],
+     "lights": [],
+     "feet": [
+      -0.35,
+      -0.2,
+      0.35,
+      0.2
+     ]
+    },
+    {
+     "node": "bit-board__1",
+     "triangles": 192,
+     "min": [
+      -0.34,
+      -0.006,
+      -0.263
+     ],
+     "max": [
+      0.34,
+      0.984,
+      0.263
+     ],
+     "lights": [],
+     "feet": [
+      -0.35,
+      -0.2,
+      0.35,
+      0.2
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bit-chess",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bit-chess__0",
+     "triangles": 248,
+     "min": [
+      -0.28,
+      0.0,
+      -0.28
+     ],
+     "max": [
+      0.28,
+      0.3,
+      0.28
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bit-spyglass",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bit-spyglass__0",
+     "triangles": 96,
+     "min": [
+      -0.272,
+      -0.007,
+      -0.454
+     ],
+     "max": [
+      0.292,
+      1.235,
+      0.429
+     ],
+     "lights": [],
+     "feet": [
+      -0.25,
+      -0.25,
+      0.25,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bit-lamp-hand",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bit-lamp-hand__0",
+     "triangles": 110,
+     "min": [
+      -0.173,
+      0.0,
+      -0.2
+     ],
+     "max": [
+      0.173,
+      0.522,
+      0.2
+     ],
+     "lights": [
+      [
+       0.0,
+       0.19,
+       -0.0
+      ]
+     ],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bit-lamp-post",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bit-lamp-post__0",
+     "triangles": 106,
+     "min": [
+      -0.173,
+      0.0,
+      -0.24
+     ],
+     "max": [
+      0.788,
+      2.666,
+      0.24
+     ],
+     "lights": [
+      [
+       0.58,
+       2.05,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -0.15,
+      -0.15,
+      0.15,
+      0.15
+     ]
+    },
+    {
+     "node": "bit-lamp-post__1",
+     "triangles": 164,
+     "min": [
+      -0.173,
+      -0.015,
+      -0.253
+     ],
+     "max": [
+      0.977,
+      2.807,
+      0.253
+     ],
+     "lights": [
+      [
+       0.756,
+       1.992,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -0.15,
+      -0.15,
+      0.15,
+      0.15
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bit-lamp-hung",
+   "group": "kit-clutter",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "bit-lamp-hung__0",
+     "triangles": 140,
+     "min": [
+      -0.222,
+      -0.98,
+      -0.222
+     ],
+     "max": [
+      0.222,
+      0.0,
+      0.222
+     ],
+     "lights": [
+      [
+       0.0,
+       -0.64,
+       -0.0
+      ]
+     ],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "bit-lamp-hung__1",
+     "triangles": 54,
+     "min": [
+      -0.191,
+      -0.82,
+      -0.22
+     ],
+     "max": [
+      0.191,
+      0.0,
+      0.22
+     ],
+     "lights": [
+      [
+       0.0,
+       -0.61,
+       -0.0
+      ]
+     ],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bit-lamp-candles",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bit-lamp-candles__0",
+     "triangles": 116,
+     "min": [
+      -0.222,
+      0.0,
+      -0.222
+     ],
+     "max": [
+      0.222,
+      0.47,
+      0.222
+     ],
+     "lights": [
+      [
+       0.0,
+       0.45,
+       -0.0
+      ]
+     ],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bit-lamp-jar",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bit-lamp-jar__0",
+     "triangles": 116,
+     "min": [
+      -0.171,
+      0.0,
+      -0.171
+     ],
+     "max": [
+      0.171,
+      0.43,
+      0.171
+     ],
+     "lights": [
+      [
+       0.0,
+       0.2,
+       -0.0
+      ]
+     ],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bit-lamp-bottle",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bit-lamp-bottle__0",
+     "triangles": 106,
+     "min": [
+      -0.12,
+      0.0,
+      -0.117
+     ],
+     "max": [
+      0.108,
+      0.68,
+      0.117
+     ],
+     "lights": [
+      [
+       0.0,
+       0.6,
+       -0.0
+      ]
+     ],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bit-lamp-brazier",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bit-lamp-brazier__0",
+     "triangles": 118,
+     "min": [
+      -0.314,
+      -0.01,
+      -0.314
+     ],
+     "max": [
+      0.314,
+      1.14,
+      0.314
+     ],
+     "lights": [
+      [
+       0.0,
+       0.95,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -0.35,
+      -0.35,
+      0.35,
+      0.35
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bit-lamp-stern",
+   "group": "kit-clutter",
+   "sits": "wall",
+   "variants": [
+    {
+     "node": "bit-lamp-stern__0",
+     "triangles": 104,
+     "min": [
+      -0.251,
+      1.641,
+      0.009
+     ],
+     "max": [
+      0.251,
+      2.7,
+      0.74
+     ],
+     "lights": [
+      [
+       0.0,
+       2.24,
+       0.45
+      ]
+     ],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bit-lamp-tall",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bit-lamp-tall__0",
+     "triangles": 176,
+     "min": [
+      -0.323,
+      0.0,
+      -0.323
+     ],
+     "max": [
+      0.323,
+      1.74,
+      0.323
+     ],
+     "lights": [
+      [
+       0.0,
+       1.28,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -0.2,
+      -0.2,
+      0.2,
+      0.2
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bit-lamp-fish",
+   "group": "kit-clutter",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "bit-lamp-fish__0",
+     "triangles": 208,
+     "min": [
+      -0.54,
+      -0.818,
+      -0.149
+     ],
+     "max": [
+      0.68,
+      0.0,
+      0.165
+     ],
+     "lights": [
+      [
+       0.0,
+       -0.55,
+       -0.0
+      ]
+     ],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "stall-awning",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "stall-awning__0",
+     "triangles": 162,
+     "min": [
+      -1.35,
+      0.0,
+      -0.65
+     ],
+     "max": [
+      1.35,
+      2.55,
+      0.88
+     ],
+     "lights": [],
+     "feet": [
+      -1.2,
+      -0.45,
+      1.2,
+      0.45
+     ]
+    }
+   ]
+  },
+  {
+   "name": "stall-barrels",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "stall-barrels__0",
+     "triangles": 264,
+     "min": [
+      -1.3,
+      0.0,
+      -0.5
+     ],
+     "max": [
+      1.35,
+      2.5,
+      0.5
+     ],
+     "lights": [],
+     "feet": [
+      -1.2,
+      -0.4,
+      1.2,
+      0.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "stall-cart",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "stall-cart__0",
+     "triangles": 340,
+     "min": [
+      -1.0,
+      0.0,
+      -0.6
+     ],
+     "max": [
+      1.65,
+      2.25,
+      0.6
+     ],
+     "lights": [],
+     "feet": [
+      -1.0,
+      -0.5,
+      1.0,
+      0.5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "stall-boat",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "stall-boat__0",
+     "triangles": 168,
+     "min": [
+      -1.2,
+      -0.005,
+      -0.95
+     ],
+     "max": [
+      1.2,
+      2.713,
+      0.6
+     ],
+     "lights": [],
+     "feet": [
+      -1.2,
+      -0.5,
+      1.2,
+      0.5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "stall-rug",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "stall-rug__0",
+     "triangles": 140,
+     "min": [
+      -1.37,
+      -0.008,
+      -0.981
+     ],
+     "max": [
+      1.37,
+      0.135,
+      0.981
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "stall-shelves",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "stall-shelves__0",
+     "triangles": 120,
+     "min": [
+      -1.25,
+      0.0,
+      -0.467
+     ],
+     "max": [
+      1.25,
+      2.568,
+      0.37
+     ],
+     "lights": [],
+     "feet": [
+      -1.1,
+      -0.4,
+      1.1,
+      0.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "stall-umbrella",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "stall-umbrella__0",
+     "triangles": 202,
+     "min": [
+      -1.45,
+      0.0,
+      -1.45
+     ],
+     "max": [
+      1.45,
+      2.86,
+      1.45
+     ],
+     "lights": [],
+     "feet": [
+      -0.75,
+      -0.75,
+      0.75,
+      0.75
+     ]
+    }
+   ]
+  },
+  {
+   "name": "stall-kiosk",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "stall-kiosk__0",
+     "triangles": 170,
+     "min": [
+      -1.15,
+      0.0,
+      -0.85
+     ],
+     "max": [
+      1.15,
+      3.0,
+      1.36
+     ],
+     "lights": [
+      [
+       -0.55,
+       1.65,
+       -0.35
+      ]
+     ],
+     "feet": [
+      -1.0,
+      -0.7,
+      1.0,
+      0.7
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rain-bowl",
+   "group": "kit-clutter",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "rain-bowl__0",
+     "triangles": 422,
+     "min": [
+      -1.89,
+      -0.2,
+      -1.898
+     ],
+     "max": [
+      1.982,
+      0.95,
+      1.89
+     ],
+     "lights": [],
+     "feet": [
+      -1.7,
+      -1.7,
+      1.7,
+      1.7
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-brightfoot-bow",
+   "group": "inside-brightfoot",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-brightfoot-bow__0",
+     "triangles": 1412,
+     "min": [
+      -12.779,
+      0.54,
+      -11.566
+     ],
+     "max": [
+      12.414,
+      6.442,
+      11.151
+     ],
+     "lights": [],
+     "feet": [
+      -9.4,
+      -8.189,
+      9.4,
+      8.189
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bright-spool",
+   "group": "inside-brightfoot",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bright-spool__0",
+     "triangles": 528,
+     "min": [
+      -1.45,
+      -0.024,
+      -0.918
+     ],
+     "max": [
+      1.85,
+      2.218,
+      1.657
+     ],
+     "lights": [],
+     "feet": [
+      -1.3,
+      -0.75,
+      1.3,
+      0.75
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bright-bow",
+   "group": "inside-brightfoot",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bright-bow__0",
+     "triangles": 596,
+     "min": [
+      -2.692,
+      -0.3,
+      -1.37
+     ],
+     "max": [
+      6.892,
+      7.504,
+      0.568
+     ],
+     "lights": [],
+     "feet": [
+      -2.1,
+      -0.7,
+      2.1,
+      0.7
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bright-foot",
+   "group": "inside-brightfoot",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bright-foot__0",
+     "triangles": 256,
+     "min": [
+      -1.3,
+      0.0,
+      -1.323
+     ],
+     "max": [
+      1.3,
+      0.07,
+      1.323
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bright-tuft",
+   "group": "inside-brightfoot",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bright-tuft__0",
+     "triangles": 252,
+     "min": [
+      -0.617,
+      -0.004,
+      -0.517
+     ],
+     "max": [
+      0.792,
+      0.69,
+      0.937
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "bright-tuft__1",
+     "triangles": 252,
+     "min": [
+      -0.617,
+      -0.004,
+      -0.517
+     ],
+     "max": [
+      0.792,
+      0.83,
+      0.937
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
      ]
     }
    ]
