@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { CALLS, NOTHING_KEPT, type RodKept } from '@fishly/content';
+import { AREAS, CALLS, NOTHING_KEPT, type RodKept } from '@fishly/content';
 import { CONTENT } from '@fishly/content/secret';
 import {
   type Loadout,
@@ -1424,5 +1424,47 @@ describe('a fish let go', () => {
     lost.advance(WARY + 1000);
     lost.host.receive({ type: 'done' });
     expect(nextWait(lost)).toBeLessThanOrEqual(wait + 10);
+  });
+});
+
+describe('a bobber that does not stay where it came down', () => {
+  /** Another water of the same area, with fish of its own. */
+  const other = AREAS.find(({ id }) => id === HARBOUR.area)?.habitats.find(
+    ({ id }) => id !== HARBOUR.habitat,
+  )?.id;
+  if (!other) throw new Error('Need a second water');
+
+  it('brings a fish of the water it has come to, after the same wait, and tells nobody', () => {
+    const slides = vi.fn(() => ({ spot: { x: 5, z: 5 }, habitat: other }));
+    const game = world(7, undefined, { slides });
+    game.cast();
+    expect(game.sent).toEqual([{ type: 'fishing', habitat: HARBOUR.habitat }]);
+    const { waitMs } = rolled(7).fish;
+    expect(slides).toHaveBeenCalledWith(
+      expect.objectContaining({ habitat: HARBOUR.habitat }),
+      expect.anything(),
+      waitMs / 1000,
+    );
+    game.advance(FLIGHT + waitMs);
+    game.host.receive({ type: 'hook' });
+    playFight(game, chase);
+    game.host.receive({ type: 'done' });
+    const result = game.last();
+    if (result.type !== 'result' || result.outcome !== 'landed') throw new Error('Not landed');
+    const { stats } = rolled(7);
+    const passed = rollCatch(CONTENT, { ...HARBOUR, habitat: other, rod: stats }, 7);
+    expect(result.fish.fishId).toBe(passed?.fishId);
+    expect(result.fish.fishId).not.toBe(rolled(7).fish.fishId);
+  });
+
+  it('changes nothing for one that stays in the water it is in', () => {
+    const slides = () => ({ spot: { x: 5, z: 5 }, habitat: HARBOUR.habitat });
+    const [still, moved] = [world(7), world(7, undefined, { slides })];
+    for (const game of [still, moved]) {
+      game.cast();
+      game.advance(FLIGHT + rolled(7).fish.waitMs);
+      game.host.receive({ type: 'hook' });
+    }
+    expect(moved.sent).toEqual(still.sent);
   });
 });

@@ -99,6 +99,7 @@ import { CANDLEMOUTH_SECRETS } from './secret/candlemouth.ts';
 import { CARRIED_SECRETS } from './secret/carried.ts';
 import { CINDERBLOOM_BEDS_SECRETS } from './secret/cinderbloomBeds.ts';
 import { CLOAKROOM_SECRETS } from './secret/cloakroom.ts';
+import { COPPERWOOD_SECRETS } from './secret/copperwood.ts';
 import { CORAL_STEPS_SECRETS } from './secret/coralSteps.ts';
 import { DANGLES_SECRETS } from './secret/dangles.ts';
 import { DAWDLER_SECRETS } from './secret/dawdler.ts';
@@ -127,6 +128,7 @@ import { LASHINGS_SECRETS } from './secret/lashings.ts';
 import { LATE_GIANT_SECRETS } from './secret/lateGiants.ts';
 import { LATE_SECRETS, PAINTBOX_SECRETS } from './secret/lateIsles.ts';
 import { DRIFTING_LIGHTS } from './secret/lights.ts';
+import { LODESTONE_SECRETS } from './secret/lodestoneRock.ts';
 import { LONG_LEGS_SECRETS } from './secret/longLegs.ts';
 import { LOW_HARBOUR_SECRETS } from './secret/lowHarbour.ts';
 import { LOW_HOLD_SECRETS } from './secret/lowHold.ts';
@@ -303,6 +305,8 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...UPTURNED_GLASS_SECRETS,
   ...EBB_STREET_SECRETS,
   ...UNMOVED_SECRETS,
+  ...COPPERWOOD_SECRETS,
+  ...LODESTONE_SECRETS,
   ...WOOD_SECRETS,
   ...FLEETING_SECRETS,
   ...WILD_STREAM_SECRETS,

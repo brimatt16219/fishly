@@ -236,6 +236,28 @@ export const PLACES = [
       'lantern-pool': { often: 3, open: { dawn: 0, day: 0, dusk: 0, night: 0.6 } },
     },
   },
+  // For somebody who says every other strike rightly and otherwise fishes in the pool that woke.
+  {
+    name: 'Copperwood',
+    area: 'far-isles',
+    levels: [130, 180],
+    waters: {
+      'copper-pool': {},
+      'woken-pool': { often: 2, open: { dawn: 0.38, day: 0.38, dusk: 0.38, night: 0.38 } },
+      'called-pool': { often: 4, open: { dawn: 0.5, day: 0.5, dusk: 0.5, night: 0.5 } },
+    },
+  },
+  {
+    name: 'Lodestone Rock',
+    area: 'far-isles',
+    levels: [105, 175],
+    waters: {
+      'sliding-water': {},
+      'among-nails': { often: 2 },
+      'anchor-side': { often: 2 },
+      'stone-foot': { often: 3 },
+    },
+  },
   {
     name: 'Dullstone',
     area: 'far-isles',

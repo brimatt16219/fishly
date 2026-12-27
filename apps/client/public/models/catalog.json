@@ -164,6 +164,8 @@
   "inside-moon": "inside-moon.glb",
   "islet-sea-marks": "islet-sea-marks.glb",
   "islet-overnight-wood": "islet-overnight-wood.glb",
+  "islet-copperwood": "islet-copperwood.glb",
+  "islet-lodestone-rock": "islet-lodestone-rock.glb",
   "inside-doubtful": "inside-doubtful.glb",
   "inside-brightfoot": "inside-brightfoot.glb",
   "inside-undersold": "inside-undersold.glb",
@@ -141571,6 +141573,837 @@
       -1.7,
       1.7,
       1.7
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-copperwood",
+   "group": "islet-copperwood",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-copperwood__0",
+     "triangles": 5108,
+     "min": [
+      -35.654,
+      -6.0,
+      -36.924
+     ],
+     "max": [
+      35.957,
+      1.686,
+      36.435
+     ],
+     "lights": [],
+     "feet": [
+      -35.654,
+      -36.924,
+      35.957,
+      36.435
+     ]
+    }
+   ]
+  },
+  {
+   "name": "copper-great",
+   "group": "islet-copperwood",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "copper-great__0",
+     "triangles": 536,
+     "min": [
+      -2.616,
+      -0.07,
+      -1.787
+     ],
+     "max": [
+      2.646,
+      6.84,
+      1.918
+     ],
+     "lights": [],
+     "feet": [
+      -1.129,
+      -1.265,
+      1.285,
+      1.245
+     ]
+    },
+    {
+     "node": "copper-great__1",
+     "triangles": 536,
+     "min": [
+      -2.63,
+      -0.07,
+      -1.798
+     ],
+     "max": [
+      2.649,
+      6.84,
+      1.949
+     ],
+     "lights": [],
+     "feet": [
+      -1.129,
+      -1.265,
+      1.285,
+      1.245
+     ]
+    }
+   ]
+  },
+  {
+   "name": "copper-tree",
+   "group": "islet-copperwood",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "copper-tree__0",
+     "triangles": 224,
+     "min": [
+      -1.232,
+      0.0,
+      -1.154
+     ],
+     "max": [
+      1.202,
+      2.644,
+      1.248
+     ],
+     "lights": [],
+     "feet": [
+      -0.36,
+      -0.351,
+      0.324,
+      0.351
+     ]
+    },
+    {
+     "node": "copper-tree__1",
+     "triangles": 252,
+     "min": [
+      -1.009,
+      0.0,
+      -0.983
+     ],
+     "max": [
+      1.266,
+      3.112,
+      1.05
+     ],
+     "lights": [],
+     "feet": [
+      -0.36,
+      -0.351,
+      0.324,
+      0.351
+     ]
+    },
+    {
+     "node": "copper-tree__2",
+     "triangles": 148,
+     "min": [
+      -0.327,
+      0.0,
+      -0.391
+     ],
+     "max": [
+      0.442,
+      1.88,
+      0.47
+     ],
+     "lights": [],
+     "feet": [
+      -0.327,
+      -0.391,
+      0.442,
+      0.47
+     ]
+    }
+   ]
+  },
+  {
+   "name": "copper-lamp",
+   "group": "islet-copperwood",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "copper-lamp__0",
+     "triangles": 92,
+     "min": [
+      -0.24,
+      0.0,
+      -0.234
+     ],
+     "max": [
+      0.636,
+      1.694,
+      0.234
+     ],
+     "lights": [
+      [
+       0.42,
+       1.2,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -0.24,
+      -0.234,
+      0.636,
+      0.234
+     ]
+    }
+   ]
+  },
+  {
+   "name": "copper-bench",
+   "group": "islet-copperwood",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "copper-bench__0",
+     "triangles": 396,
+     "min": [
+      -0.95,
+      0.0,
+      -0.592
+     ],
+     "max": [
+      0.95,
+      2.066,
+      0.406
+     ],
+     "lights": [],
+     "feet": [
+      -0.95,
+      -0.39,
+      0.95,
+      0.3
+     ]
+    }
+   ]
+  },
+  {
+   "name": "copper-shelter",
+   "group": "islet-copperwood",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "copper-shelter__0",
+     "triangles": 288,
+     "min": [
+      -1.74,
+      0.0,
+      -1.86
+     ],
+     "max": [
+      1.635,
+      3.18,
+      1.714
+     ],
+     "lights": [],
+     "feet": [
+      -1.115,
+      -1.86,
+      0.47,
+      1.105
+     ]
+    }
+   ]
+  },
+  {
+   "name": "copper-stump",
+   "group": "islet-copperwood",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "copper-stump__0",
+     "triangles": 176,
+     "min": [
+      -0.72,
+      0.0,
+      -0.709
+     ],
+     "max": [
+      0.72,
+      0.69,
+      0.709
+     ],
+     "lights": [],
+     "feet": [
+      -0.72,
+      -0.709,
+      0.72,
+      0.709
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-ottoline-pitch",
+   "group": "townsfolk",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-ottoline-pitch__0",
+     "triangles": 228,
+     "min": [
+      -0.39,
+      0.0,
+      -0.18
+     ],
+     "max": [
+      0.41,
+      1.72,
+      0.524
+     ],
+     "lights": [],
+     "feet": [
+      -0.39,
+      -0.18,
+      0.41,
+      0.446
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-ottoline-pitch-head",
+   "group": "townsfolk",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-ottoline-pitch-head__0",
+     "triangles": 172,
+     "min": [
+      -0.32,
+      0.02,
+      -0.25
+     ],
+     "max": [
+      0.32,
+      0.54,
+      0.23
+     ],
+     "lights": [],
+     "feet": [
+      -0.32,
+      -0.25,
+      0.32,
+      0.23
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-humphrey-stook",
+   "group": "townsfolk",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-humphrey-stook__0",
+     "triangles": 204,
+     "min": [
+      -0.43,
+      0.0,
+      -0.22
+     ],
+     "max": [
+      0.733,
+      2.063,
+      0.816
+     ],
+     "lights": [],
+     "feet": [
+      -0.43,
+      -0.22,
+      0.43,
+      0.384
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-humphrey-stook-head",
+   "group": "townsfolk",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-humphrey-stook-head__0",
+     "triangles": 184,
+     "min": [
+      -0.457,
+      0.02,
+      -0.54
+     ],
+     "max": [
+      0.457,
+      0.62,
+      0.42
+     ],
+     "lights": [],
+     "feet": [
+      -0.457,
+      -0.54,
+      0.457,
+      0.42
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-lodestone-rock",
+   "group": "islet-lodestone-rock",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-lodestone-rock__0",
+     "triangles": 2432,
+     "min": [
+      -27.635,
+      -6.0,
+      -27.159
+     ],
+     "max": [
+      27.398,
+      1.712,
+      27.097
+     ],
+     "lights": [],
+     "feet": [
+      -27.635,
+      -27.159,
+      27.398,
+      27.097
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lodestone",
+   "group": "islet-lodestone-rock",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "lodestone__0",
+     "triangles": 488,
+     "min": [
+      -2.165,
+      -1.2,
+      -1.7
+     ],
+     "max": [
+      2.257,
+      4.689,
+      2.239
+     ],
+     "lights": [],
+     "feet": [
+      -2.165,
+      -1.7,
+      2.189,
+      2.239
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lode-nails",
+   "group": "islet-lodestone-rock",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "lode-nails__0",
+     "triangles": 248,
+     "min": [
+      -1.445,
+      -0.42,
+      -0.729
+     ],
+     "max": [
+      1.093,
+      0.773,
+      1.526
+     ],
+     "lights": [],
+     "feet": [
+      -1.445,
+      -0.729,
+      1.093,
+      1.526
+     ]
+    },
+    {
+     "node": "lode-nails__1",
+     "triangles": 248,
+     "min": [
+      -1.279,
+      -0.42,
+      -0.785
+     ],
+     "max": [
+      1.078,
+      0.773,
+      1.526
+     ],
+     "lights": [],
+     "feet": [
+      -1.279,
+      -0.785,
+      1.078,
+      1.526
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lode-anchor",
+   "group": "islet-lodestone-rock",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "lode-anchor__0",
+     "triangles": 136,
+     "min": [
+      -1.124,
+      -0.421,
+      -0.838
+     ],
+     "max": [
+      0.95,
+      2.4,
+      1.403
+     ],
+     "lights": [],
+     "feet": [
+      -1.124,
+      -0.838,
+      0.95,
+      0.772
+     ]
+    },
+    {
+     "node": "lode-anchor__1",
+     "triangles": 136,
+     "min": [
+      -0.95,
+      -0.421,
+      -0.776
+     ],
+     "max": [
+      0.95,
+      2.4,
+      1.403
+     ],
+     "lights": [],
+     "feet": [
+      -0.95,
+      -0.776,
+      0.95,
+      0.772
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lode-spur",
+   "group": "islet-lodestone-rock",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "lode-spur__0",
+     "triangles": 256,
+     "min": [
+      -1.3,
+      0.0,
+      -0.8
+     ],
+     "max": [
+      1.75,
+      2.7,
+      1.15
+     ],
+     "lights": [],
+     "feet": [
+      -1.3,
+      -0.8,
+      1.75,
+      1.15
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lode-scrap",
+   "group": "islet-lodestone-rock",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "lode-scrap__0",
+     "triangles": 228,
+     "min": [
+      -1.19,
+      0.03,
+      -0.564
+     ],
+     "max": [
+      1.125,
+      1.185,
+      0.857
+     ],
+     "lights": [],
+     "feet": [
+      -1.19,
+      -0.564,
+      1.125,
+      0.857
+     ]
+    },
+    {
+     "node": "lode-scrap__1",
+     "triangles": 276,
+     "min": [
+      -1.176,
+      0.03,
+      -0.753
+     ],
+     "max": [
+      1.104,
+      1.297,
+      0.963
+     ],
+     "lights": [],
+     "feet": [
+      -1.176,
+      -0.753,
+      1.104,
+      0.963
+     ]
+    },
+    {
+     "node": "lode-scrap__2",
+     "triangles": 388,
+     "min": [
+      -1.258,
+      0.03,
+      -0.671
+     ],
+     "max": [
+      1.126,
+      0.944,
+      0.804
+     ],
+     "lights": [],
+     "feet": [
+      -1.258,
+      -0.671,
+      1.126,
+      0.804
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lode-table",
+   "group": "islet-lodestone-rock",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "lode-table__0",
+     "triangles": 512,
+     "min": [
+      -1.0,
+      0.0,
+      -0.5
+     ],
+     "max": [
+      1.0,
+      0.94,
+      0.5
+     ],
+     "lights": [],
+     "feet": [
+      -1.0,
+      -0.5,
+      1.0,
+      0.5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lode-cabin",
+   "group": "islet-lodestone-rock",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "lode-cabin__0",
+     "triangles": 308,
+     "min": [
+      -1.85,
+      0.0,
+      -1.45
+     ],
+     "max": [
+      1.85,
+      3.44,
+      1.98
+     ],
+     "lights": [],
+     "feet": [
+      -1.7,
+      -1.3,
+      1.7,
+      1.371
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lode-lamp",
+   "group": "islet-lodestone-rock",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "lode-lamp__0",
+     "triangles": 66,
+     "min": [
+      -0.27,
+      0.0,
+      -0.27
+     ],
+     "max": [
+      0.27,
+      1.98,
+      0.27
+     ],
+     "lights": [
+      [
+       0.0,
+       1.55,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -0.26,
+      -0.253,
+      0.234,
+      0.253
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-sir-tancred",
+   "group": "townsfolk",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-sir-tancred__0",
+     "triangles": 260,
+     "min": [
+      -0.527,
+      0.0,
+      -0.2
+     ],
+     "max": [
+      0.527,
+      1.782,
+      0.356
+     ],
+     "lights": [],
+     "feet": [
+      -0.527,
+      -0.2,
+      0.527,
+      0.356
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-sir-tancred-head",
+   "group": "townsfolk",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-sir-tancred-head__0",
+     "triangles": 144,
+     "min": [
+      -0.28,
+      0.0,
+      -0.28
+     ],
+     "max": [
+      0.28,
+      0.88,
+      0.315
+     ],
+     "lights": [],
+     "feet": [
+      -0.28,
+      -0.28,
+      0.28,
+      0.315
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-dorrit-hasp",
+   "group": "townsfolk",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-dorrit-hasp__0",
+     "triangles": 228,
+     "min": [
+      -0.41,
+      0.0,
+      -0.21
+     ],
+     "max": [
+      0.435,
+      1.26,
+      0.879
+     ],
+     "lights": [],
+     "feet": [
+      -0.41,
+      -0.21,
+      0.435,
+      0.879
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-dorrit-hasp-head",
+   "group": "townsfolk",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-dorrit-hasp-head__0",
+     "triangles": 168,
+     "min": [
+      -0.295,
+      0.02,
+      -0.25
+     ],
+     "max": [
+      0.295,
+      0.9,
+      0.23
+     ],
+     "lights": [],
+     "feet": [
+      -0.295,
+      -0.25,
+      0.295,
+      0.23
      ]
     }
    ]

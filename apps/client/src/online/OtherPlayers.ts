@@ -629,6 +629,11 @@ class Other {
     this.tag.remove();
   }
 
+  /** Takes a bobber along that floats and has no fish on, where it does not stay put. */
+  slideLine(move: (x: number, z: number) => { x: number; z: number }): void {
+    if (this.line.state === 'floating' && !this.line.taut) this.line.carry(move);
+  }
+
   /** Takes their line along with what carries them. */
   carryLine(move: (x: number, z: number) => { x: number; z: number }): void {
     this.line.carry(move);
@@ -757,6 +762,11 @@ export class OtherPlayers {
 
   get count(): number {
     return this.others.size;
+  }
+
+  /** Moves every bobber of theirs that floats and has no fish on. */
+  slideLines(move: (x: number, z: number) => { x: number; z: number }): void {
+    for (const one of this.others.values()) one.slideLine(move);
   }
 
   /** Where the bobbers of others lie now, for what lies round one to show it. */

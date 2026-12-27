@@ -113,6 +113,9 @@ export interface FleetingRules {
   bright: BrightRules;
 }
 
-/** What a player does at one of these places, for a step that asks for it. */
-export const ACTS = ['let-go', 'stopper', 'plate'] as const;
+/**
+ * What a player does at one of these places, for a step that asks for it. In Copperwood
+ * (`copper.ts`): put an ear to a tree, say rightly which is struck next, or stand by it as it is.
+ */
+export const ACTS = ['let-go', 'stopper', 'plate', 'listen', 'guess', 'struck'] as const;
 export type ActId = (typeof ACTS)[number];
