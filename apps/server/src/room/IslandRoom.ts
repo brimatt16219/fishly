@@ -7275,6 +7275,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     seat.aboard = { ownerId, on: { x: on.x, z: on.z, facing: 0, at: performance.now() } };
     this.showPlace(seat);
     this.tellPlace(seat);
+    // Whoever was aboard already is told where she lies now.
+    if (ownerId === seat.id) this.tellSail(seat);
   }
 
   private makePlaytest(): Playtest {

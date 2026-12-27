@@ -62,7 +62,7 @@ const drip = hall(
   'candle-drip',
   'The Drip',
   'drip',
-  { rim: 0xf0c890, deep: 0x4a2c20, light: 0xffe0a8 },
+  { rim: 0xf0c890, deep: 0x4a2c20, light: 0xb88058 },
   {
     rules: 0xe0c090,
     breaks: 0x4a78a8,
@@ -95,7 +95,7 @@ const stubs = hall(
   'candle-stubs',
   'The Stubs',
   'stubs',
-  { rim: 0xb0a4f0, deep: 0x241a48, light: 0xd8d0ff },
+  { rim: 0xb0a4f0, deep: 0x241a48, light: 0x7868b8 },
   {
     rules: 0x7468b0,
     breaks: 0xffc860,
@@ -127,7 +127,7 @@ const runs = hall(
   'candle-runs',
   'The Runs',
   'runs',
-  { rim: 0xa8e8c8, deep: 0x123c38, light: 0xd8ffe8 },
+  { rim: 0xa8e8c8, deep: 0x123c38, light: 0x58a48c },
   {
     rules: 0x68b098,
     breaks: 0xf08888,
@@ -159,7 +159,7 @@ const burn = hall(
   'candle-burn',
   'The Long Burn',
   'burn',
-  { rim: 0xf0a088, deep: 0x481820, light: 0xffd8c0 },
+  { rim: 0xf0a088, deep: 0x481820, light: 0xb06850 },
   {
     rules: 0xb85848,
     breaks: 0xfff4d8,
@@ -190,7 +190,7 @@ const comb = hall(
   'candle-comb',
   'The Comb',
   'comb',
-  { rim: 0xffd060, deep: 0x6a3808, light: 0xfff0b0 },
+  { rim: 0xffd060, deep: 0x6a3808, light: 0xd89838 },
   {
     rules: 0xe0a030,
     breaks: 0x583018,

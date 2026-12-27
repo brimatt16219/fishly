@@ -118,7 +118,7 @@ def _on_shell(room, x, z):
 
 def is_end(edge):
     """The far wall of a way out: what a boat goes into is dark."""
-    return max(abs(edge.x), abs(edge.z)) > 16.9 and edge.long > 4
+    return (abs(edge.x) > 20 or abs(edge.z) > 16.5) and edge.long > 4.5
 
 
 def wax_wall(key):
@@ -341,7 +341,7 @@ def candle_shelf(m, v):
     # Dips by the dozen, on the top.
     for i in range(11):
         m.cylinder(0.06, 0.3 + 0.08 * (i % 3), 6).at(-1.45 + i * 0.29, 1.9, 0.02).paint(("lampPaper", "ivoryLight", "blossom")[i % 3])
-    m.light(0, 1.6, 0.7)
+    m.light(0, 1.6, 0.36)
     m.stands(3.5, 0.9, z=-0.1)
 
 
@@ -444,7 +444,7 @@ def wax_plug(m, v):
     for x, y, r in ((0.2, 1.3, 0.7), (-1.1, 1.0, 0.4), (1.3, 1.9, 0.36)):
         m.cylinder(r, 0.1, 6).tilt(x=90).at(x, y, 0.36).paint("sunGold").use("flame")
         m.cylinder(r * 0.6, 0.14, 6).tilt(x=90).at(x, y, 0.36).paint("oddGold").use("flame")
-    m.light(0, 1.4, 1.0)
+    m.light(0, 1.4, 0.7)
     m.stands()
 
 
@@ -479,11 +479,11 @@ def wax_run(m, v):
 @candle("comb-cell", variants=2, sits="water")
 def comb_cell(m, v):
     """A cell that lies open in the water: 0 waits, 1 is warm. Boats go over it."""
-    m.lathe([(1.5, 0.02), (1.5, 0.12), (1.24, 0.12), (1.24, 0.02)], 6).paint("crownGoldLight" if v else "crownGoldDark")
+    m.lathe([(1.5, -0.06), (1.5, 0.12), (1.24, 0.12), (1.24, 0.02)], 6).paint("crownGoldLight" if v else "crownGoldDark")
     if v:
         m.lathe([(1.12, 0.03), (1.12, 0.07), (0.9, 0.07), (0.9, 0.03)], 6).paint("sunGold").use("flame")
         m.lathe([(0.6, 0.03), (0.6, 0.06), (0.44, 0.06), (0.44, 0.03)], 6).paint("oddGold").use("flame")
-        m.light(0, 0.6, 0)
+        m.light(0, 0.1, 0)
     m.stands()
 
 

@@ -9970,6 +9970,8 @@ async function start(): Promise<void> {
       !panelOpen &&
       !card.visible &&
       !hunts?.isReeling &&
+      // In the halls of Candlemouth one is aboard, and under a roof.
+      !insides?.at(player.position) &&
       loop.stage === 'idle';
     const { x: atX, z: atZ } = player.position;
     /** On foot there are arrows only to a great fish that is near, and none over the bar of a fight. */
