@@ -15,6 +15,7 @@ import type { PathHelp } from './fishPath.ts';
 import { baitKept, coatBoost, loadoutStats } from './loadout.ts';
 import type { LandedIn } from './quests.ts';
 import type { ReelHelp } from './reel.ts';
+import { pieceNow } from './rodKept.ts';
 
 /** Everything a cast is made with, fixed when the bobber goes out. */
 export interface Worn {
@@ -124,6 +125,8 @@ export interface Gear {
   helper: { every: number; who: string } | undefined;
   /** What the rod leaves in the water for everybody. */
   leaves: GearGives['leaves'];
+  /** Once for each fish: its line is spliced, and it may be taken up again. */
+  splice: GearGives['splice'];
   /** Times as long as a bite waits. */
   hook: number;
   /** What is left of all that depth costs a line that is let down. */
@@ -207,6 +210,10 @@ export function gearOf(worn: Worn, at: Moment): Gear {
   const all = [rod, ...enchants, ...charms, ...(bait ? [bait] : []), ...pet].flatMap(({ gives }) =>
     gives ? givesNow(gives, bait, kept?.meals, at.cold) : [],
   );
+  for (const { pieces } of [...all]) {
+    const now = pieces && pieceNow({ pieces }, kept);
+    if (now) all.push(now.gives);
+  }
   const stronger = times(all, (gives) => gives.bait?.stronger);
   const more: StatChange[] = [strongerBait(bait?.stats, stronger)];
   for (const gives of all) {
@@ -340,6 +347,7 @@ export function gearOf(worn: Worn, at: Moment): Gear {
     keepsHole: all.some((gives) => gives.keepsHole === true),
     helper: all.find((gives) => gives.helper)?.helper,
     leaves: all.find((gives) => gives.leaves)?.leaves,
+    splice: all.find((gives) => gives.splice)?.splice,
     hook: Math.max(1, ...all.map((gives) => gives.hook ?? 1)),
     plumb: Math.min(1, ...all.map((gives) => gives.plumb ?? 1)),
     // The bait's comes before the rod's: it is nearer to the fish.

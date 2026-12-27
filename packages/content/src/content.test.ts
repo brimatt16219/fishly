@@ -409,6 +409,7 @@ describe('bait, charms and bobbers', () => {
           'undelivered-morning',
           'what-they-asked-for',
           'quittance',
+          'reward-offered',
           'barefoot',
           'somebody-home',
           'ninth-wave',

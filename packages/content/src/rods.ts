@@ -7,6 +7,7 @@ import { DAYLIGHT_RODS } from './daylightGear.ts';
 import { FEN_OPEN, FEN_RODS } from './fenGear.ts';
 import { FROST_RODS } from './frostGear.ts';
 import { GODSDEEP_RODS } from './godsdeepGear.ts';
+import { LASHINGS_RODS } from './lashingsGear.ts';
 import { LATE_RODS } from './lateGear.ts';
 import { CUTTING_ROD } from './lovedFish.ts';
 import { ORROWEN_RODS } from './orrowenGear.ts';
@@ -325,6 +326,7 @@ export const RODS: readonly Rod[] = [
   ...CHOIR_RODS,
   ...GODSDEEP_RODS,
   ...SWELTER_RODS,
+  ...LASHINGS_RODS,
   CUTTING_ROD,
   ...DAYLIGHT_RODS,
   ...DANGLES_RODS,

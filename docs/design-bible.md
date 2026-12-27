@@ -817,7 +817,7 @@ Proposed (task 5.22). Twenty-three on one page, base XP 40. The Terraces are thr
 
 ### The fish of Lashings
 
-Proposed (task 5.67.1). Eight of the twenty the town is to have, all in the Dregs, which are water for a first rod: seven of them can be hooked with the Driftwood Rod, and the shark with the Lamplighter. Base XP is 22, as for the places without a band of levels. Each has moved into, put on or been mistaken for something that a ship lost. The other twelve come with their waters (task 5.67.5): the Drop, the bilge under the Cutaways and the window of the Unpaid Bill.
+Proposed (tasks 5.67.1 and 5.67.5). Nineteen, with the four of the Unpaid Bill beside them. The first eight are all in the Dregs, which are water for a first rod: seven of them can be hooked with the Driftwood Rod, and the shark with the Lamplighter. Base XP is 22, as for the places without a band of levels. Each has moved into, put on or been mistaken for something that a ship lost. The other eleven live where one looks down: eight in the Drop, under the hung ship, and three in the bilge under the hold.
 
 | Fish              | Rarity   |
 | ----------------- | -------- |
@@ -829,6 +829,20 @@ Proposed (task 5.67.1). Eight of the twenty the town is to have, all in the Dreg
 | Peg-Leg Crab      | Rare     |
 | Roundshot Puffer  | Rare     |
 | Blinker Shark     | Epic     |
+
+| Fish               | Rarity    | Water     |
+| ------------------ | --------- | --------- |
+| Lowlight Cod       | Common    | The Drop  |
+| Four of Soles      | Common    | The Drop  |
+| Two-Lump Crab      | Uncommon  | The Drop  |
+| Last Post Eel      | Uncommon  | The Drop  |
+| Gilt-Tooth Wrasse  | Rare      | The Drop  |
+| Figurehead Grouper | Epic      | The Drop  |
+| Good Holding       | Legendary | The Drop  |
+| Reward Offered     | Mythic    | The Drop  |
+| Grumbling Loach    | Common    | The bilge |
+| Tally Shrimp       | Uncommon  | The bilge |
+| After-You Leech    | Rare      | The bilge |
 
 ### The fish of the Midway Isles
 
@@ -2659,7 +2673,7 @@ What an hour brings (`pnpm places`, coins and XP, not mastered): at level 200 Hu
 
 ### Lashings
 
-Proposed (tasks 5.67.1, 5.67.3 and 5.116.3): the first of the four large places that are no great area, and the only one that is open from the first boat on. Every name is a placeholder. Its whole design is section 2.2 of `docs/research/m5-more-places.md`. What stands so far is the ground, the people, the first water and the three crews; hauling (5.67.2), the tavern, the hold and the tale (5.67.4) and most of its fish (5.67.5) are to come.
+Proposed (tasks 5.67.1, 5.67.3 and 5.116.3): the first of the four large places that are no great area, and the only one that is open from the first boat on. Every name is a placeholder. Its whole design is section 2.2 of `docs/research/m5-more-places.md`. All of it stands in a first version: the ground, the people, the waters, the three crews, hauling (5.67.2), the tavern, the hold and the tale (5.67.4) and the gear (5.67.5).
 
 **What it is.** A town of old pirates who hid everything so well that they have been looking for it ever since, on eleven wrecks tied in a ring, because none of them floats by herself. Where the twelfth should lie is a quay with a sign that points up. She kept sinking, so they hung her over the lagoon, and she drips.
 
@@ -2692,11 +2706,29 @@ A job pays what fishing would have brought in the time it takes away from it, in
 
 The design said 25, 35 and 35 jobs in 6, 15 and 25 hours. Jobs came out shorter than that, so there are more of them and fewer hours.
 
+**Hauling (built, task 5.67.2, Proposed).** What only this town has to do. Mercy Windlass lets anybody work the small grab, and whoever holds a rod of 1,500 kg the great one; any boat may let a grab down at four spots round the town, where the water rings. The grab takes hold of four to six things, and the tray they lie on is wound up by one hand: **winding brings it up and makes it swing, waiting calms it, and what slides off is lost.** What is still on it at the top is kept: scrap for coins and XP by what an hour of fishing brings that player, biscuit, a plain part, a teapot with a fish of the Drop in it, or the corner of a map. Whoever only winds keeps about a third.
+
+A corner is in every third haul or sooner, and certain after two without one, until all four are there. They are laid together on Captain Maybury's table: a touch takes one up, another turns it. The map has its cross on one of seven islands the player has been on, where one digs, or in open water, where the chest comes up on a tray from the boat. A chest holds what twelve minutes of fishing bring, three plain parts and 15 biscuits, and the grab finds no corners for 20 hours after one. Nothing of it is ever sold for money, and the room alone decides what is in it.
+
+The owner has not played the three trays of 5.65.3 yet. This one is the second of them, winding, as the nearest to what Fisch has a player do with a rod; `way` in `packages/content/src/grab.ts` changes it.
+
+**Its gear (task 5.67.5, Proposed).** Tully Splice sells it from a chalk mat, on the ship with no nails.
+
+| Rod         | How it is had                                                      | What only it does                                                                                                                                                         |
+| ----------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Long Splice | The end of the tale Owing                                          | Once for each fish, one that got away may be taken up again within 8 seconds, with the reel 15% fuller                                                                    |
+| Grabble     | 440,000 coins, level 84                                            | Holds 160 tonnes, and at the grabs all but corners and chests counts twice                                                                                                |
+| Jury Rig    | 800,000 coins, level 98, half the page, the deed Seven of Anything | Seven things tied together, each with a gift of its own; every fish hands on to the next. Barnacled for 20% of plain fish. The twin of the Hundredheat: nobody needs both |
+
+The Ship's Biscuit (8 coins, level 20) brings some luck, and half the bites leave it on the hook.
+
+An hour with the Jury Rig in Mistmere Fen, over all seven of its pieces, brings 18,100 coins and 16,600 XP beside the Hundredheat's 18,500 and 15,300. The Grabble and the Long Splice stay under the main rods of their levels, 10,300 and 7,500 coins there; the second try of the Long Splice is not in that number. No older rod changed.
+
 **Jethro Knockdown (task 5.116.3).** Three things lie on his barrow for eight hours, bait and crafting parts, each player's own. He looks into one's purse first: his price is 1.4 times what a thing is worth for an empty one and 2.2 times for a full one. One offers less, politely, cheekily or rudely; the lower, the more he gives way and the less he can bear, and one word too many has him cover the barrow until the next. Whoever turns to go is called back once, for less. The least he takes does not go by the purse, and his face says how near he is to the end. All of it is drawn once and saved, so coming back changes nothing, and nothing he sells can be sold on for coins. Paying what he asks costs 140 to 220% of the usual price; four polite offers bring it to 92% for a poor player and 143% for a rich one. Ten bargains earn his gold tooth as a bobber.
 
 **The Purser** is told at last, in a tale that Wren begins, and it turns out that he knew. He comes along on a shoulder to four places his captain liked, and after that for twenty minutes whenever he is asked, with remarks.
 
-**What an hour there is worth** (`pnpm places`): with a Lamplighter Rod 3,270 coins and 4,930 XP, 6% and 4% under the middle of its neighbours, with a Stairwright 18% and 9% under, for the Dregs alone. Hauling is meant to make up for that with better rods.
+**What an hour there is worth** (`pnpm places`): fishing alone, a sixth to a fifth under the middle of the places for the same levels. The grabs come on top of it, and what a haul brings follows the best water its player fishes in, not this one.
 
 ### The Ember Isles
 

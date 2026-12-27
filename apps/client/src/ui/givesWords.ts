@@ -171,6 +171,17 @@ const WORDS: Words = {
   falls: ({ start, most }) => [
     `Each fish lost in a row starts the next reel ${percent(start)} fuller, up to ${percent(start * most)}`,
   ],
+  pieces: (all) => [
+    `Tied together out of ${all.length} things. Each fish hands on to the next of them`,
+    ...all.map(({ name, gives }) => `${name}: ${givesWords(gives).join(', ')}`),
+  ],
+  hauls: (times) => [
+    `At the grabs of Lashings all but corners and chests counts ${times === 2 ? 'twice' : `${times} times`}`,
+  ],
+  splice: ({ seconds, start }) => [
+    `Once for each fish: lost it? Press within ${seconds} s and it is on again`,
+    `The reel then starts ${percent(start)} fuller`,
+  ],
   helper: ({ every, who }) => [`After ${every} clean catches ${who} brings you one more fish`],
   byBait: (gifts) => [
     'Each kind of bait brings out another gift',

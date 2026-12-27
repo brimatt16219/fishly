@@ -27,7 +27,7 @@ describe('gear put together', () => {
   it('changes nothing for a loadout with nothing new in it', () => {
     const plain = CONTENT.charms.filter(({ gives }) => !gives);
     const areas: AreaId[] = ['lanternquay', 'coral-steps', 'open-sea'];
-    const baits = CONTENT.baits.filter(({ gives }) => !gives?.reel);
+    const baits = CONTENT.baits.filter(({ gives }) => !gives?.reel && !gives?.bait);
     for (const rod of CONTENT.rods.filter(({ gives }) => !gives)) {
       for (const [i, bait] of [undefined, ...baits].entries()) {
         const charms = [0, 1, 2].flatMap((step) => plain[(i + step) % plain.length] ?? []);

@@ -49,6 +49,7 @@ import { GLIDES } from './gliders.ts';
 import { GODSDEEP } from './godsdeep.ts';
 import { LEDGE_RULES } from './godsdeepRooms.ts';
 import { ROPE_ROUND } from './godsdeepRound.ts';
+import { GRAB } from './grab.ts';
 import { GUESTS } from './guests.ts';
 import { GUIDE } from './guide.ts';
 import { GUILDS } from './guilds.ts';
@@ -121,6 +122,7 @@ import { FROST_ODDS } from './secret/frost.ts';
 import { FROSTSPIRE_REACH_SECRETS } from './secret/frostspireReach.ts';
 import { GLASSWRACK_SECRETS } from './secret/glasswrack.ts';
 import { GODSDEEP_SECRETS } from './secret/godsdeep.ts';
+import { GRAB_ODDS } from './secret/grab.ts';
 import { GREAT_FISH_SECRETS } from './secret/greatFish.ts';
 import { HALF_MADE_SECRETS } from './secret/halfMadeIsland.ts';
 import { HALF_PINT_SECRETS } from './secret/halfPint.ts';
@@ -131,7 +133,7 @@ import { KETTLE_ROCK_SECRETS } from './secret/kettleRock.ts';
 import { KITEHOOK_BLUFF_SECRETS } from './secret/kitehookBluff.ts';
 import { DRIFT_SECRETS } from './secret/lanternDrift.ts';
 import { LANTERNQUAY_SECRETS } from './secret/lanternquay.ts';
-import { LASHINGS_SECRETS } from './secret/lashings.ts';
+import { LASHINGS_BELOW_SECRETS, LASHINGS_SECRETS } from './secret/lashings.ts';
 import { LATE_GIANT_SECRETS } from './secret/lateGiants.ts';
 import { LATE_SECRETS, PAINTBOX_SECRETS } from './secret/lateIsles.ts';
 import { DRIFTING_LIGHTS } from './secret/lights.ts';
@@ -338,6 +340,7 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...PAINTBOX_SECRETS,
   ...QUARTERHOLM_SECRETS,
   ...LASHINGS_SECRETS,
+  ...LASHINGS_BELOW_SECRETS,
   ...UNPAID_BILL_SECRETS,
   ...WHISTLING_ARCHES_SECRETS,
   ...DAWDLER_SECRETS,
@@ -478,6 +481,8 @@ export const CONTENT: Content = {
   caves: CAVES,
   lamps: LAMP_ROUND,
   bill: UNPAID_BILL,
+  grab: GRAB,
+  grabOdds: GRAB_ODDS,
   cases: CASES,
   persuasions: PERSUASIONS,
   titles: TITLES,

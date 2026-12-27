@@ -68,6 +68,8 @@ import {
   type FrostRequest,
   type GlideMessage,
   type GlideRequest,
+  type GrabMessage,
+  type GrabRequest,
   type GuideMessage,
   type GuideRequest,
   type GuildMessage,
@@ -423,6 +425,8 @@ export interface RoomEvents {
   /** The lamplighter's round, for the player alone. */
   lamps(message: LampMessage): void;
   bill(message: BillMessage): void;
+  /** The cranes of Lashings, the maps and the chests. */
+  grab(message: GrabMessage): void;
   caves(message: CaveMessage): void;
   /** The crews of Lashings, Jethro's barrow and the Purser. */
   crews(message: CrewMessage): void;
@@ -811,6 +815,10 @@ export class Connection implements FishingLink {
 
   askBill(request: BillRequest): void {
     if (this.available) this.room?.send(ROOM.bill, request);
+  }
+
+  askGrab(request: GrabRequest): void {
+    if (this.available) this.room?.send(ROOM.grab, request);
   }
 
   askLamp(request: LampRequest): void {
@@ -1209,6 +1217,7 @@ export class Connection implements FishingLink {
     on(ROOM.within, (message: HomeMessage | DreamMessage) => this.events.within(message));
     on(ROOM.lamps, (message: LampMessage) => this.events.lamps(message));
     on(ROOM.bill, (message: BillMessage) => this.events.bill(message));
+    on(ROOM.grab, (message: GrabMessage) => this.events.grab(message));
     on(ROOM.caves, (message: CaveMessage) => this.events.caves(message));
     on(ROOM.crews, (message: CrewMessage) => this.events.crews(message));
     on(ROOM.hands, (message: HandsMessage) => this.events.hands(message));

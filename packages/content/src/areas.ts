@@ -536,13 +536,17 @@ export const AREAS: readonly Area[] = [
     ],
   },
   // The town of wrecks. It goes with one's rod: the Dregs are for the first one, and the Drop,
-  // the bilges and the tavern's window come with tasks 5.67.2 to 5.67.5.
+  // the lagoon in its middle, holds what wants a strong line.
   {
     id: 'lashings',
     name: 'Lashings',
     levels: null,
     baseXp: 22,
-    habitats: [{ id: 'dregs', name: 'The Dregs' }],
+    habitats: [
+      { id: 'dregs', name: 'The Dregs' },
+      { id: 'drop', name: 'The Drop' },
+      { id: 'bilge', name: 'The Bilge' },
+    ],
   },
   // Out of the window of the tavern that hangs over Lashings (`insides/lashInsides.ts`), on a very long line.
   {

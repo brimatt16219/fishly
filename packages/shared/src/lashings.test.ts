@@ -113,7 +113,7 @@ describe('the ring of Lashings', () => {
     for (const shop of SHOPS.merchants.filter(near)) expect(gets(shop, 0.6)).toBe(true);
     // What lies within it is on floors of its own (`insides.test.ts`).
     const hidden = HIDDEN_PLACES.filter((spot) => spot.island === place.id && near(spot));
-    expect(hidden).toHaveLength(5);
+    expect(hidden).toHaveLength(7);
     for (const spot of hidden) expect(gets(spot, spot.reach * 0.7), spot.id).toBe(true);
     const corks = QUESTS.find(({ id }) => id === 'three-corks')?.steps[0]?.task;
     if (corks?.by !== 'find') throw new Error('No corks');
@@ -127,23 +127,29 @@ describe('the ring of Lashings', () => {
 });
 
 describe('the water of Lashings', () => {
-  it('is the Dregs all round and within the ring', () => {
-    for (const [angle, out] of [
-      [45, 70],
-      [200, 90],
-      [45, 5],
-      [320, 100],
+  it('is the Dregs all round and the Drop within the ring', () => {
+    for (const [angle, out, habitat] of [
+      [45, 70, 'dregs'],
+      [200, 90, 'dregs'],
+      [45, 5, 'drop'],
+      [225, 12, 'drop'],
+      [320, 100, 'dregs'],
     ] as const) {
       const { x, z } = polar(angle, out);
       expect(walk.waterAt(x, z), `${angle}, ${out}`).toEqual({
         area: 'lashings',
-        habitat: 'dregs',
+        habitat,
       });
     }
   });
 
   it('has fish for the first rod: all but one of its kinds', () => {
-    const fish = FISH.filter(({ area }) => area === 'lashings');
+    const dregs = new Set(
+      Object.entries(CONTENT.secrets).flatMap(([id, { habitats }]) =>
+        habitats.includes('dregs') ? [id] : [],
+      ),
+    );
+    const fish = FISH.filter(({ area, id }) => area === 'lashings' && dregs.has(id));
     expect(fish).toHaveLength(8);
     const strength = (id: string) => CONTENT.rods.find((rod) => rod.id === id)?.stats.strength ?? 0;
     expect(fish.filter(({ weight }) => weight.min <= strength('driftwood-rod'))).toHaveLength(7);

@@ -38,6 +38,18 @@ const PICTURES: Readonly<Record<string, readonly string[]>> = {
     '..bbbbbb..',
     '...bbbb...',
   ],
+  'ships-biscuit': [
+    '..tttttt..',
+    '.tttnttttt',
+    'ttnttttntt',
+    'tttttttttt',
+    'tnttnttttn',
+    'ttttttttwk',
+    'tttnttnww.',
+    'nttttttww.',
+    '.nttttnt..',
+    '..nnnnn...',
+  ],
   // The late ones, for the levels 45 to 270.
   'hour-biscuit': [
     '..nnnnnn..',

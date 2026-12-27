@@ -118,7 +118,8 @@ export type ServerMessage =
   /** The player's XP changed by something other than a catch. */
   | { type: 'standing'; standing: Standing }
   /** `late`: the player's reel presses arrived too long after they were due. */
-  | { type: 'result'; outcome: 'escaped'; late?: true }
+  /** `splice`: seconds in which the same fish may be taken up again, on a rod whose line is spliced. */
+  | { type: 'result'; outcome: 'escaped'; late?: true; splice?: number }
   /** How the trial of a quest ended. What passing it brings comes with the quests. */
   | { type: 'trial'; quest: string; as: TrialEnd }
   | { type: 'equipped'; rodId: string }
@@ -289,6 +290,8 @@ export const ROOM = {
   lamps: 'lamps',
   /** Browser to room: a BillRequest, in the Unpaid Bill. Room to browser: a BillMessage. */
   bill: 'bill',
+  /** Browser to room: a GrabRequest, at the cranes of Lashings. Room to browser: a GrabMessage. */
+  grab: 'grab',
   /** Browser to room: a BellRequest. Room to browser: a BellMessage. */
   bell: 'bell',
   /** Browser to room: a ShrineRequest. Room to browser: a ShrineMessage. */
@@ -473,6 +476,8 @@ export interface ClockChange extends TowChoice, PlaceChoice {
   sweetNod?: true;
   /** Does all three small jobs of the rod in this player's hand. */
   rodJobs?: true;
+  /** Which corners of a map out of the Dregs the player has, and the mark that the map in hand leads to. */
+  grab?: { corners?: number[]; map?: string };
   /** Finishes the jobs in this player's hand, and leaves them a letter with something of everything. */
   jobs?: true;
   letter?: true;

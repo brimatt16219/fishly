@@ -1,7 +1,7 @@
 import type { Row } from '../../maps/rows.ts';
 import type { Corner } from '../../types.ts';
 import type { LargePlaceData, PlacePart, PlaceSound } from '../types.ts';
-import { LASHINGS_AT, LEVEL, onShip, polar, QUAY, SHAPE } from './at.ts';
+import { LASHINGS_AT, LEVEL, onShip, polar, QUAY, RING, SHAPE } from './at.ts';
 import { dregsAfloat, dregsLamps, dregsThings, dregsWalkways, dregsWalls } from './dregs.ts';
 import { DROP_LAMPS, quayAfloat, quayLamps, quayThings, quayWalkways } from './quay.ts';
 import { LAID, type WreckId, wallsOf, wreckAngle } from './ships.ts';
@@ -99,8 +99,12 @@ const gangwayWall: Corner[] = (
 ).map(([u, v]) => square.at(u, v));
 const walls: Corner[][] = [...IDS.flatMap(wallsOf), ...lookoutWalls, gangwayWall, ...dregsWalls];
 
-/** Its water out to where the chart has it end, for all of it is the Dregs' until the Drop has fish of its own. */
-const WATER: Corner[] = Array.from({ length: 24 }, (_, i) => polar(i * 15, 113));
+/** Its water out to where the chart has it end is the Dregs, but for the lagoon within the bows. */
+const round = (out: number): Corner[] => Array.from({ length: 24 }, (_, i) => polar(i * 15, out));
+const WATERS = [
+  { habitat: 'drop', outline: round(RING.bow + 1) },
+  { habitat: 'dregs', outline: round(113) },
+];
 
 const sounds: readonly (PlaceSound & { part: string })[] = [
   { part: 'berth', effect: 'hullGroan', x: 16, z: 22, every: { least: 9, most: 22 }, size: 1 },
@@ -157,7 +161,7 @@ const parts: PlacePart[] = PARTS.map(({ id, box, mud }) => ({
   afloat: cut(afloat, id),
   land: {},
   walls: walls.filter(([first]) => first && partAt(first[0], first[1]) === id),
-  waters: id === 'berth' ? [{ habitat: 'dregs', outline: WATER }] : [],
+  waters: id === 'berth' ? WATERS : [],
   sounds: sounds.filter(({ part }) => part === id).map(({ part: _, ...one }) => one),
   ...(id === 'berth' && {
     blocking: {

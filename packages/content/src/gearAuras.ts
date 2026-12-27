@@ -365,6 +365,102 @@ export const ROD_AURAS: Readonly<Record<string, GearAura>> = {
       ],
     },
   },
+  // What it has hold of drips, all the way up.
+  'grabble-rod': {
+    power: 2,
+    layers: [
+      {
+        motion: 'fall',
+        shapes: ['drop', 'drop', 'ripple'],
+        inks: [
+          [0x9fd8c8, WHITE],
+          [0x5a8a7a, 0x9fd8c8],
+        ],
+        count: 6,
+        from: 0.35,
+        to: 1,
+        reach: 16,
+        seconds: 1.6,
+      },
+      {
+        motion: 'ring',
+        shapes: ['coin', 'dot', 'bubble', 'dot'],
+        mixed: true,
+        inks: [
+          [0xf2c14e, 0xfff6d2],
+          [0xa9bcc8, WHITE],
+        ],
+        count: 4,
+        from: 0.92,
+        to: 0.92,
+        reach: 10,
+        tilt: 0.45,
+        seconds: 5,
+      },
+    ],
+    throws: { shapes: ['drop', 'coin'], inks: [[0x9fd8c8, WHITE]] },
+  },
+  // Two strands, one over the other.
+  'long-splice-rod': {
+    power: 1,
+    layers: [
+      {
+        motion: 'wind',
+        shapes: ['dot', 'pair', 'dot'],
+        inks: [
+          [0xf6e7a0, 0xc9a878],
+          [0xc9a878, 0xf6e7a0],
+        ],
+        count: 5,
+        from: 0.2,
+        to: 0.98,
+        reach: 4,
+        turns: 3,
+        seconds: 4.2,
+      },
+    ],
+  },
+  // Seven things go round it, each in its turn, and none of them a rod.
+  'jury-rig-rod': {
+    power: 3,
+    layers: [
+      {
+        motion: 'wind',
+        shapes: ['coin', 'bone', 'note', 'pane', 'letter', 'star', 'eye'],
+        mixed: true,
+        inks: [
+          [0xf2c14e, 0xfff6d2],
+          [0xf4ead0, 0xc9a878],
+          [0xc84c34, 0xffb0a0],
+          [0x4a8a80, 0xb0e8d8],
+        ],
+        count: 7,
+        from: 0.2,
+        to: 1,
+        reach: 7,
+        turns: 1.5,
+        seconds: 6,
+      },
+      {
+        motion: 'flash',
+        shapes: ['plus', 'star', 'plus'],
+        inks: [[0xfff6d2, 0xf2c14e]],
+        count: 3,
+        from: 0.4,
+        to: 1,
+        reach: 6,
+        seconds: 1.8,
+      },
+    ],
+    throws: {
+      shapes: ['coin', 'bone', 'note', 'star'],
+      inks: [
+        [0xf2c14e, 0xfff6d2],
+        [0xc84c34, 0xffb0a0],
+        [0x4a8a80, 0xb0e8d8],
+      ],
+    },
+  },
   // A hundred times into the fire, and into the sea after each: flames wind up it and turn to steam.
   'hundredheat-rod': {
     power: 3,

@@ -163,6 +163,7 @@ export const FIGHT_RULES: FightRules = {
     'first-light': { way: 'sweep', warns: 1, lasts: 3.4, gift: { seconds: 1.2, parts: 2 } },
     downpour: { way: 'wander', warns: 1, lasts: 3, fill: 1.5, current: -0.2 },
     'settling-up': { way: 'wander', warns: 1, lasts: 3, fill: 2, drain: 2 },
+    'fins-up': { way: 'still', warns: 1, lasts: 2.6, fill: 2, holds: 0.5 },
     'going-up': { way: 'sweep', warns: 1, lasts: 3, fill: 1.8, current: 0.16 },
     // Only to be got through.
     'cloud-over': { way: 'unseen', warns: 0.9, lasts: 2.4, drain: 0.5 },
