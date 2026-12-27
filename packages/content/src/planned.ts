@@ -62,7 +62,7 @@ export const PLANNED: readonly PlannedPlace[] = [
     levels: [1, 300],
   },
   { id: 'loose-floes', name: 'The Loose Floes', x: -340, z: -830, radius: 50, levels: [95, 135] },
-  { id: 'lodestone-rock', name: 'Lodestone Rock', x: 820, z: -560, radius: 22, levels: [105, 175] },
+  { id: 'lodestone-rock', name: 'Lodestone Rock', x: 820, z: -560, radius: 26, levels: [105, 175] },
   { id: 'copperwood', name: 'Copperwood', x: 820, z: -150, radius: 40, levels: [130, 180] },
   { id: 'toll-rock', name: 'The Toll Rock', x: -760, z: -330, radius: 24, levels: [150, 300] },
   { id: 'plughole', name: 'The Plughole', x: -640, z: 600, radius: 60, levels: [180, 260] },

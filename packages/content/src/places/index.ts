@@ -1,5 +1,6 @@
 import { CANDLEMOUTH } from './candlemouth.ts';
 import { CINDERBLOOM_BEDS } from './cinderbloomBeds.ts';
+import { COPPERWOOD_PLACE } from './copperwood.ts';
 import { THE_DANGLES } from './dangles/index.ts';
 import { DRIZZLE_END } from './drizzleEnd.ts';
 import { DULLSTONE } from './dullstone.ts';
@@ -9,6 +10,7 @@ import { HALF_PINT_YARD } from './halfPintYard.ts';
 import { HUSH } from './hush.ts';
 import { KETTLE_ROCK } from './kettleRock.ts';
 import { KITEHOOK_BLUFF } from './kitehookBluff.ts';
+import { LODESTONE_ROCK } from './lodestoneRock.ts';
 import { LONG_LEGS } from './longLegs.ts';
 import { LONG_WAY_DOWN_PLACE } from './longWayDown.ts';
 import { MOON_BASIN } from './moonBasin.ts';
@@ -79,4 +81,6 @@ export const SMALL_PLACES: readonly PlaceData[] = [
   NINEPENNY_LINE_PLACE,
   OVERLOCK,
   OVERNIGHT_WOOD,
+  COPPERWOOD_PLACE,
+  LODESTONE_ROCK,
 ];

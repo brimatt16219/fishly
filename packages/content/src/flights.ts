@@ -351,6 +351,28 @@ export const FLIGHTS: readonly Flight[] = [
       [2.1, 3, -7],
     ],
   },
+  // In over the copper crowns, past two of the great trees, and down to the bench.
+  {
+    place: 'copperwood',
+    line: 'Guess which',
+    seconds: 4.8,
+    stops: [
+      [15, 8, -4],
+      [-12, 6, -10],
+      [2, 2, 2],
+    ],
+  },
+  // Round the ring once, and in to the stone.
+  {
+    place: 'lodestone-rock',
+    line: 'Hold on to your buttons',
+    seconds: 4.8,
+    stops: [
+      [12, 6, -6],
+      [-11, 5, -7],
+      [0, 2, 2],
+    ],
+  },
   // Over the long water, and past the twelve to the one with the lantern.
   {
     place: 'the-unmoved',

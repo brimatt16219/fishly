@@ -15,6 +15,7 @@ import type { TrapUse } from '../traps/TrapDesk';
 import { BerthShow } from './BerthShow';
 import { ChargeShow } from './ChargeShow';
 import { CloakShow } from './CloakShow';
+import { CopperShow } from './CopperShow';
 import { DigShow } from './DigShow';
 import { EbbShow } from './EbbShow';
 import { FindShow } from './FindShow';
@@ -23,6 +24,7 @@ import { GemShow } from './GemShow';
 import { GeodeShow } from './GeodeShow';
 import { GlassShow } from './GlassShow';
 import { HearthShow } from './HearthShow';
+import { LodeShow } from './LodeShow';
 import { MarkShow } from './MarkShow';
 import { QuarryShow } from './QuarryShow';
 import { SevenShow } from './SevenShow';
@@ -47,6 +49,11 @@ export interface SmallPlacesOptions {
   lookers: () => Looker[];
   /** Which way the camera looks. */
   yaw: () => number;
+  /** Nothing is to flash, and thunder from so near, from 0 to 1. */
+  calm: () => boolean;
+  thunder: (near: number) => void;
+  /** Where bobbers float now, the player's own and others'. */
+  afloat: () => { x: number; z: number }[];
   /** So many of a part are in the player's pouch. */
   partsHeld: (id: string) => number;
   /** Talking to somebody who stands behind what is used, for the second button. */
@@ -78,6 +85,9 @@ export class SmallPlaces {
   readonly ebb: EbbShow;
   readonly unmoved: UnmovedShow;
   readonly fleeting: FleetingShow;
+  readonly copper: CopperShow;
+  readonly lode: LodeShow;
+  private readonly afloat: SmallPlacesOptions['afloat'];
 
   constructor(options: SmallPlacesOptions) {
     this.group.name = 'small-places';
@@ -104,6 +114,10 @@ export class SmallPlaces {
     this.unmoved = new UnmovedShow(options);
     this.fleeting = new FleetingShow({ ...options, ...options.fleeting });
     this.group.add(this.ebb.group, this.unmoved.group, this.fleeting.group);
+    this.copper = new CopperShow(options);
+    this.lode = new LodeShow(options);
+    this.afloat = options.afloat;
+    this.group.add(this.copper.group, this.lode.group);
   }
 
   /** What the room says of these places. False if it is about something else. */
@@ -122,6 +136,8 @@ export class SmallPlaces {
     else if (message.type === 'charge') this.charge.hear(message);
     else if (message.type === 'tubs') this.ebb.hear(message.taken);
     else if (message.type === 'unmoved') this.unmoved.hear(message);
+    else if (message.type === 'copper' || message.type === 'copper-heard')
+      this.copper.hear(message);
     else return this.fleeting.hear(message);
     return true;
   }
@@ -140,6 +156,7 @@ export class SmallPlaces {
     this.ebb.clear();
     this.unmoved.clear();
     this.fleeting.clear();
+    this.copper.clear();
   }
 
   /** Whether a water of the map is there at a spot now, by the rules the room keeps. */
@@ -192,6 +209,7 @@ export class SmallPlaces {
       this.digs.use(x, z) ??
       this.glass.use(x, z) ??
       this.ebb.use(x, z) ??
+      this.copper.use(x, z) ??
       this.fleeting.use(x, z)
     );
   }
@@ -205,6 +223,7 @@ export class SmallPlaces {
       ...this.cloaks.lamps,
       ...this.unmoved.lamps,
       ...this.fleeting.lamps,
+      ...this.copper.lamps,
     ];
   }
 
@@ -249,5 +268,7 @@ export class SmallPlaces {
     this.ebb.update(seconds, delta, hour, player);
     this.unmoved.update(seconds, delta, player);
     this.fleeting.update(seconds, hour, player);
+    this.copper.update(seconds, hour, player);
+    this.lode.update(seconds, player, this.afloat());
   }
 }

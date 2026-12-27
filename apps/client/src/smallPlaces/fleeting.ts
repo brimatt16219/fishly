@@ -1,5 +1,6 @@
 import {
   type ActId,
+  COPPERWOOD,
   FISH,
   FLEETING,
   type FleetingRules,
@@ -99,6 +100,15 @@ export function forThePlate(fish: readonly BagFish[]): string | undefined {
 /** Where a quest that asks for one of the three things to do there leads. */
 export function actSpot(act: ActId, from: Spot): Spot & { reach: number } {
   if (act === 'let-go') return wood.root;
+  if (act === 'listen') {
+    const away = (one: Spot): number => Math.hypot(one.x - from.x, one.z - from.z);
+    const [tree = COPPERWOOD] = [...COPPERWOOD.trees].sort((a, b) => away(a) - away(b));
+    return { x: tree.x, z: tree.z, reach: COPPERWOOD.reach };
+  }
+  // Which tree it is, is for the player to work out.
+  if (act === 'guess' || act === 'struck') {
+    return { x: COPPERWOOD.x, z: COPPERWOOD.z, reach: 24 };
+  }
   if (act === 'plate') {
     const room = INSIDE_ROOMS.find((one) => one.room.id === doubtful.room)?.sea ?? { x: 0, z: 0 };
     const { x, z, reach } = doubtful.plate;

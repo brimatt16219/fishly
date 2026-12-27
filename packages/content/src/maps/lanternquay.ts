@@ -25,6 +25,7 @@ export { CRYSTALS, POINTS } from '../insides/geode.ts';
 export { STOVE } from '../insides/restOfWinter.ts';
 export { BELLOWS, CHEST, inChest } from '../places/bellows.ts';
 export { CINDERBLOOM_AT, OWN_BED_AT } from '../places/cinderbloomBeds.ts';
+export { COPPERWOOD_AT, COPPERWOOD_PLACE } from '../places/copperwood.ts';
 export {
   EBB_AT,
   EBB_BELL,
@@ -40,6 +41,7 @@ export {
 export { GLASSWRACK_AT, KILN_AT } from '../places/glasswrack.ts';
 export { KETTLE } from '../places/kettleRock.ts';
 export { BLUFF, BLUFF_CLOUD, BLUFF_TOP, KITEHOOK_AT } from '../places/kitehookBluff.ts';
+export { LODESTONE_AT, LODESTONE_ROCK } from '../places/lodestoneRock.ts';
 export { LONG_LEGS } from '../places/longLegs.ts';
 export { HOLD } from '../places/lowHold.ts';
 export { MOON_PAN } from '../places/moonBasin.ts';
