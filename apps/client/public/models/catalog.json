@@ -151350,6 +151350,342 @@
    ]
   },
   {
+   "name": "tin-banjo-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "tin-banjo-rod__0",
+     "triangles": 328,
+     "min": [
+      -0.144,
+      -0.42,
+      -0.28
+     ],
+     "max": [
+      0.14,
+      0.29,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.144,
+      -0.28,
+      0.14,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "soup-drum-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "soup-drum-rod__0",
+     "triangles": 420,
+     "min": [
+      -0.22,
+      -0.5,
+      -0.28
+     ],
+     "max": [
+      0.22,
+      0.396,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.22,
+      -0.28,
+      0.22,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "squeezebox-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "squeezebox-rod__0",
+     "triangles": 392,
+     "min": [
+      -0.19,
+      -0.46,
+      -0.28
+     ],
+     "max": [
+      0.19,
+      0.15,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.19,
+      -0.28,
+      0.19,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bed-warmer-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "bed-warmer-rod__0",
+     "triangles": 448,
+     "min": [
+      -0.17,
+      -0.335,
+      -0.305
+     ],
+     "max": [
+      0.17,
+      0.47,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.17,
+      -0.305,
+      0.17,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "toasting-fork-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "toasting-fork-rod__0",
+     "triangles": 272,
+     "min": [
+      -0.085,
+      -0.42,
+      -0.28
+     ],
+     "max": [
+      0.085,
+      0.29,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.085,
+      -0.28,
+      0.085,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "stovepipe-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "stovepipe-rod__0",
+     "triangles": 312,
+     "min": [
+      -0.155,
+      -0.48,
+      -0.28
+     ],
+     "max": [
+      0.155,
+      0.345,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.155,
+      -0.28,
+      0.155,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hat-flyhat",
+   "group": "character",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "hat-flyhat__0",
+     "triangles": 150,
+     "min": [
+      -0.447,
+      0.39,
+      -0.47
+     ],
+     "max": [
+      0.447,
+      0.72,
+      0.47
+     ],
+     "lights": [],
+     "feet": [
+      -0.447,
+      -0.47,
+      0.447,
+      0.47
+     ]
+    }
+   ]
+  },
+  {
+   "name": "neck-hotbottle",
+   "group": "character",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "neck-hotbottle__0",
+     "triangles": 188,
+     "min": [
+      -0.199,
+      0.06,
+      0.183
+     ],
+     "max": [
+      0.199,
+      0.564,
+      0.295
+     ],
+     "lights": [],
+     "feet": [
+      -0.199,
+      0.183,
+      0.199,
+      0.295
+     ]
+    }
+   ]
+  },
+  {
+   "name": "neck-whistle",
+   "group": "character",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "neck-whistle__0",
+     "triangles": 148,
+     "min": [
+      -0.201,
+      0.24,
+      0.175
+     ],
+     "max": [
+      0.201,
+      0.564,
+      0.25
+     ],
+     "lights": [],
+     "feet": [
+      -0.201,
+      0.175,
+      0.201,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "back-brolly",
+   "group": "character",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "back-brolly__0",
+     "triangles": 132,
+     "min": [
+      -0.245,
+      -0.129,
+      -0.255
+     ],
+     "max": [
+      0.326,
+      0.685,
+      0.005
+     ],
+     "lights": [],
+     "feet": [
+      -0.245,
+      -0.255,
+      0.326,
+      0.005
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rod-rest",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "rod-rest__0",
+     "triangles": 400,
+     "min": [
+      -0.185,
+      0.0,
+      -0.67
+     ],
+     "max": [
+      0.654,
+      0.751,
+      0.145
+     ],
+     "lights": [],
+     "feet": [
+      -0.185,
+      -0.67,
+      0.654,
+      0.145
+     ]
+    }
+   ]
+  },
+  {
+   "name": "coat-pennant",
+   "group": "props",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "coat-pennant__0",
+     "triangles": 132,
+     "min": [
+      -0.065,
+      -0.06,
+      -1.015
+     ],
+     "max": [
+      0.065,
+      1.86,
+      0.051
+     ],
+     "lights": [],
+     "feet": [
+      -0.065,
+      -1.015,
+      0.065,
+      0.033
+     ]
+    }
+   ]
+  },
+  {
    "name": "pennant",
    "group": "props",
    "sits": "water",
