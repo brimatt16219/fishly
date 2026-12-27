@@ -8011,7 +8011,6 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.tellQuarry();
     }
     if (typeof garden === 'object' && garden !== null) this.unmoved.choose(garden);
-    if (typeof copper === 'number') this.copper.force(copper);
     if (typeof hearth === 'number') {
       this.hearth.force(hearth, seconds());
       this.tellHearth();
@@ -8125,6 +8124,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.bringToSea(this.seats.get(client.sessionId), shoal === true, find);
     if (seat && fish !== undefined) this.callFish(seat, fish);
     if (typeof hour === 'number' && Number.isFinite(hour)) this.state.hour = wrapHour(hour);
+    if (typeof copper === 'number') this.copper.force(copper);
     // Old Daylight: the ring was full, so many evenings, or by the head of a beast by its name.
     if (daylight !== undefined) {
       const one = this.seats.get(client.sessionId);

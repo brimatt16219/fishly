@@ -196,6 +196,8 @@ export class Copper {
 
   /** For looking at it: this tree is struck next, in place of whichever it was, which has its turn. */
   force(tree: number): void {
+    // The same word may have moved the clock.
+    this.tick();
     const last = this.today.length - 1;
     const swap = (day: number[], at: number): void => {
       const was = day[at];
