@@ -415,6 +415,7 @@ export {
   type Gear,
   gearOf,
   givesNow,
+  isCold,
   leavesOn,
   MOST_GEAR,
   type Moment,

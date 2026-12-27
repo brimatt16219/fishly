@@ -89,6 +89,7 @@ export function pipsOf(
   if (gives.helper) return { kind: 'gull', lit: kept.turns, of: gives.helper.every };
   if (gives.chord) return { kind: 'bell', lit: kept.turns, of: gives.chord.every };
   if (gives.seventh) return { kind: 'bell', lit: kept.turns, of: gives.seventh.every };
+  if (gives.encore) return { kind: 'bell', lit: kept.turns, of: gives.encore.every };
   if (gives.cup) return { kind: 'cup', lit: kept.meals, of: gives.cup.fish };
   // One that leaves something each time has nothing to count.
   if (gives.leaves && gives.leaves.every > 1)
@@ -161,6 +162,17 @@ export function keptWords({ gives }: Pick<Rod, 'gives'>, kept: RodKept): string[
   if (!gives) return [];
   const { hearts, falls, helper, leaves, grows, chill, sprouts, cup, chord } = gives;
   const words: string[] = [];
+  const last = FISH.find(({ id }) => id === kept.kinds?.at(-1))?.name;
+  if (gives.refrain) words.push(last ? `Its tune now: ${last}` : 'It is waiting for a first verse');
+  if (gives.returns && last) words.push(`Got away last: ${last}. It may well be back`);
+  if (gives.encore) {
+    const { every } = gives.encore;
+    words.push(
+      kept.turns >= every
+        ? 'The roll is done. The next bite comes at once'
+        : `Clean catches: ${kept.turns} of ${every}`,
+    );
+  }
   if (sprouts) words.push(`Leaves: ${leavesOn(sprouts, kept)} of ${sprouts.most}`);
   if (chord) {
     words.push(

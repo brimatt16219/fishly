@@ -113,6 +113,7 @@ import {
   type IsleMessage,
   insideOf,
   isAwake,
+  isCold,
   isEarned,
   isNews,
   isQuick,
@@ -281,7 +282,7 @@ import { Comforts } from './Comforts.ts';
 import { COUNT_MS, Counts } from './Counts.ts';
 import { Crews, crewDeeds } from './Crews.ts';
 import { Cups } from './Cups.ts';
-import { companyAt, watersNear } from './company.ts';
+import { bandAt, companyAt, watersNear } from './company.ts';
 import { Daily } from './Daily.ts';
 import { DANGLES_TICK_MS, Dangles } from './Dangles.ts';
 import { Daylight } from './Daylight.ts';
@@ -653,7 +654,7 @@ export interface Seat {
   dealing?: true;
   hallsOpen?: number;
   /** The water their last fish came out of and how it was caught, until its reveal. */
-  water?: LandedIn & { shoal: boolean; baited: boolean };
+  water?: LandedIn & { shoal: boolean; baited: boolean; bait?: string | undefined };
   /** The player's book, by fish id. */
   book: Map<string, BookRecord>;
   /** What the server notices of how they fish (task 3.19). */
@@ -2038,8 +2039,11 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           whole.wait = Math.min(whole.wait ?? 1, lying.wait);
           if (lying.coat) whole.gift = lying.coat;
         }
-        const merry = whole.hunt ? 1 : companyAt(this.seats.values(), id);
+        const cold = isCold(whole.area, this.state.season);
+        const merry = whole.hunt ? 1 : companyAt(this.seats.values(), id, cold);
         if (merry < 1) whole.wait = (whole.wait ?? 1) * merry;
+        const band = whole.hunt ? 1 : bandAt(this.seats.values(), id);
+        if (band > 1) whole.band = band;
         const kept = this.ledges.water(this.seats.get(id), whole);
         const blown = hunted ? kept : this.late.water(this.seats.get(id), kept, { x, z });
         if (!blown) return undefined;
@@ -7229,7 +7233,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
             this.bosses.caught(id, water.area, seconds());
             const keeps = seat.host.working.gives?.keepsHole === true;
             this.reach.landed(seat, water.area, seconds(), keeps);
-            this.hunts.caught(seat, water.area);
+            const { baits } = islandSettings.content;
+            const { calls } = baits.find((bait) => bait.id === water.bait) ?? {};
+            this.hunts.caught(seat, water.area, calls?.counts);
           }
           this.hunts.revealed(seat);
           const { landing } = seat;

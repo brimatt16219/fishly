@@ -1,13 +1,16 @@
 import type {
+  AreaId,
   Bait,
   BaitClass,
   Charm,
   GearGives,
   RodKept,
   RodStats,
+  Season,
   StatChange,
   WeatherKind,
 } from '@fishly/content';
+import { COLD } from '@fishly/content';
 import type { PathHelp } from './fishPath.ts';
 import { baitKept, coatBoost, loadoutStats } from './loadout.ts';
 import type { LandedIn } from './quests.ts';
@@ -39,12 +42,13 @@ export function baitClassOf({ coat, coats, stats }: Bait): BaitClass {
 }
 
 /** All that one piece gives with this bait on the hook and so many meals in it, its own first. */
-export function givesNow(gives: GearGives, bait?: Bait, meals = 0): GearGives[] {
+export function givesNow(gives: GearGives, bait?: Bait, meals = 0, cold = false): GearGives[] {
   const grown = gives.grows?.steps.filter((step) => step.meals <= meals) ?? [];
   const { cup } = gives;
   return [
     gives,
     ...(gives.byBait && bait ? [gives.byBait[baitClassOf(bait)]] : []),
+    ...(gives.inCold && cold ? [gives.inCold] : []),
     ...grown.map((step) => step.gives),
     ...(cup && meals >= cup.fish ? [{ heavier: cup.heavier }] : []),
   ];
@@ -56,9 +60,15 @@ export const leavesOn = (
   kept: RodKept | undefined,
 ): number => Math.min(most, kept?.kinds?.length ?? 0);
 
+/** Whether a water is a cold one: the Reach at any time, and everything in winter. */
+export const isCold = (area: AreaId, season?: Season): boolean =>
+  season === COLD.season || COLD.areas.includes(area);
+
 /** When and where, as far as gear cares. */
 export type Moment = Pick<LandedIn, 'area' | 'time'> & {
   sky: WeatherKind;
+  /** It is cold there, as a warm rod sees it (`isCold`). */
+  cold?: boolean;
   /** Clean catches in a row before this cast. */
   streak: number;
 };
@@ -92,6 +102,12 @@ export interface Gear {
   asked: number;
   /** Times a clean catch counts towards mastery. */
   mastery: number;
+  /** The kind landed last on the rod, and how many times as likely it is. */
+  refrain: { fishId: string; times: number } | undefined;
+  /** What the wait for this one bite is multiplied by: 1, but for an encore. */
+  encore: number;
+  /** The fish that got away last on the rod, and the chance that it takes this hook. */
+  returns: { fishId: string; chance: number } | undefined;
   company: GearGives['company'];
   waters: GearGives['waters'];
   outOfHours: number;
@@ -185,7 +201,7 @@ export function gearOf(worn: Worn, at: Moment): Gear {
   const { kept } = worn;
   const pet = worn.pet ? [{ gives: worn.pet }] : [];
   const all = [rod, ...enchants, ...charms, ...(bait ? [bait] : []), ...pet].flatMap(({ gives }) =>
-    gives ? givesNow(gives, bait, kept?.meals) : [],
+    gives ? givesNow(gives, bait, kept?.meals, at.cold) : [],
   );
   const stronger = times(all, (gives) => gives.bait?.stronger);
   const more: StatChange[] = [strongerBait(bait?.stats, stronger)];
@@ -241,6 +257,10 @@ export function gearOf(worn: Worn, at: Moment): Gear {
   const ends = all.find((gives) => gives.ends)?.ends;
   const frost = all.find((gives) => gives.frost?.area === at.area)?.frost;
   const shoals = all.flatMap(({ shoal }) => shoal ?? []);
+  const last = kept?.kinds?.at(-1);
+  const refrain = all.find((gives) => gives.refrain)?.refrain;
+  const returns = all.find((gives) => gives.returns)?.returns;
+  const encore = all.find((gives) => gives.encore)?.encore;
   const own = (from: OwnCoat['from'], coat: { id: string; chance: number } | undefined) =>
     coat ? [{ from, ...coat }] : [];
   const { shiny, blessed } = {
@@ -301,6 +321,9 @@ export function gearOf(worn: Worn, at: Moment): Gear {
     tinies: times(all, (gives) => gives.tinies),
     asked: times(all, (gives) => gives.asked),
     mastery: Math.max(1, ...all.map((gives) => gives.mastery ?? 1)),
+    refrain: refrain && last !== undefined ? { fishId: last, times: refrain } : undefined,
+    encore: encore && (kept?.turns ?? 0) >= encore.every ? encore.wait : 1,
+    returns: returns && last !== undefined ? { fishId: last, chance: returns } : undefined,
     company: all.find((gives) => gives.company)?.company,
     waters: all.find((gives) => gives.waters)?.waters,
     outOfHours: times(all, (gives) => gives.outOfHours),

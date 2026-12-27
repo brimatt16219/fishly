@@ -1784,4 +1784,109 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
       ),
     ],
   },
+  // A biscuit tin, and the pegs of its neck
+  'tin-banjo-rod': {
+    rim: 'r',
+    track: 'C',
+    rest: 'c',
+    fill: 'h',
+    grain: 'y',
+    weave: WEAVE.rungs,
+    mark: 'g',
+    fish: FISH.plain,
+    cap: art(
+      '..cc../.wccw./..cc../.wccw./..cc../..BB../.rrrr./rrhhrr/rhhhhr/rhgghr/rhhhhr/rrhhrr/.rrrr.',
+    ),
+    crest: [art('...rrr........./..rhhhr......../.rhgghrBBBBBBw./..rhhhr......w./...rrr.........')],
+  },
+  // A pot, and two spoons on it
+  'soup-drum-rod': {
+    rim: 'O',
+    track: 'N',
+    rest: 'e',
+    fill: 'y',
+    grain: 'h',
+    weave: WEAVE.dots,
+    mark: 'g',
+    fish: FISH.round,
+    cap: art('b....b/.b..b./..bb../.b..b./GGGGGG/OooooO/.oooo./.OOOO./.oooo./.oooo./..OO..'),
+    crest: [
+      art(
+        '..b.........b../...bb.....bb.../.....b...b...../..GGGGGGGGGGG../..OooooooooooO./...ooooooooo...',
+      ),
+      art(
+        '.bb.........bb./...bbb...bbb.../.............../..GGGGGGGGGGG../..OooooooooooO./...ooooooooo...',
+      ),
+    ],
+  },
+  // Pleats, and a button at each end
+  'squeezebox-rod': {
+    rim: 'V',
+    track: 'x',
+    rest: 'S',
+    fill: 'p',
+    grain: 'w',
+    weave: WEAVE.rungs,
+    mark: 'W',
+    fish: FISH.long,
+    cap: art(
+      'GqqqqG/qWqWqq/qqqqqq/GqqqqG/.PPPP./.pppp./.PPPP./.pppp./.PPPP./.pppp./GqqqqG/qWqWqq/GqqqqG',
+    ),
+    crest: [
+      art('qq...........qq/qWpPpPpPpPpPpWq/qqpPpPpPpPpPpqq/qWpPpPpPpPpPpWq/qq...........qq'),
+      art('...qq.....qq.../...qWpPpPpWq.../...qqpPpPpqq.../...qWpPpPpWq.../...qq.....qq...'),
+    ],
+  },
+  // A pan of coals
+  'bed-warmer-rod': {
+    rim: 'O',
+    track: 'Z',
+    rest: 'c',
+    fill: 'h',
+    grain: 'y',
+    weave: WEAVE.dots,
+    mark: 'g',
+    fish: FISH.round,
+    cap: art(
+      '.OOOO./OoooO./OoggoO/OggggO/OoggoO/.OoooO/.OOOO./..cc../..cc../..bb../..cc../..cc../..rr..',
+    ),
+    crest: [art('...........OOO./..........OogoO/rcccbcccbcOgggO/..........OogoO/...........OOO.')],
+  },
+  // A slice, with butter
+  'toasting-fork-rod': {
+    rim: 'A',
+    track: 'K',
+    rest: 'e',
+    fill: 'h',
+    grain: 'y',
+    weave: WEAVE.cloth,
+    mark: 'g',
+    fish: FISH.finned,
+    cap: art(
+      'A.AA.A/A.AA.A/BBBBBB/BhhhhB/BhgghB/BhgghB/BhhhhB/BBBBBB/..AA../..AA../..AA../..cc../..cc..',
+    ),
+    crest: [art('..........BBB../.........BhhhBA/cccAAAAAABhghBA/.........BhhhBA/..........BBB..')],
+  },
+  // A pipe with elbows, and what comes out of it
+  'stovepipe-rod': {
+    rim: 'e',
+    track: 'K',
+    rest: 'N',
+    fill: 'M',
+    grain: 'i',
+    weave: WEAVE.brick,
+    mark: 'y',
+    fish: FISH.plain,
+    cap: art(
+      '.eeee./eeeeee/..AA../..AA../.GGGG./..AA../..AA../.GGGG./.eeee./.eooe./.ogge./.eeee./.e..e.',
+    ),
+    crest: [
+      art(
+        '..........a..../.........a...../......eee....../.eeeeGeeeeGeeee/.eogoe........./.eeeee.........',
+      ),
+      art(
+        '........a....../.........a...../......eee....../.eeeeGeeeeGeeee/.egoge........./.eeeee.........',
+      ),
+    ],
+  },
 };

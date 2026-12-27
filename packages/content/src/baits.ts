@@ -1,3 +1,4 @@
+import { BAND_BAITS } from './bandGear.ts';
 import { DANGLES_BAITS } from './danglesGear.ts';
 import { DAYLIGHT_BAITS } from './daylightGear.ts';
 import { FROST_BAITS } from './frostGear.ts';
@@ -215,4 +216,5 @@ export const BAITS: readonly Bait[] = [
   ...STORM_BAITS,
   ...UNDERSOLD_BAITS,
   ...LATE_BAITS,
+  ...BAND_BAITS,
 ];

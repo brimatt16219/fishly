@@ -158,6 +158,7 @@ export const WARES: readonly WareStand[] = [
   ...rodShop('midway-isles', [
     rod('derrick-rod', 0.2, -0.95),
     bobber('little-keg', -0.5, 0.95, 1.2),
+    bait('treacle-toffee', 1, -0.8, 'bit-jar'),
   ]),
   ...rodShop('mistmere-fen', [
     rod('bogoak-rod', -2.1, -0.95, 8, 45),
@@ -180,6 +181,7 @@ export const WARES: readonly WareStand[] = [
     rod('sledge-runner-rod', -1, -1),
     rod('clearpane-rod', -0.2, -1.4),
     rod('pinhook-rod', -1.8, -1.2),
+    rod('bed-warmer-rod', -2.6, -1),
     bait('second-helping', 0.5, -1.4, 'bit-basket'),
     bobber('good-dog', 2.9, 1, -1.4),
   ]),
@@ -187,6 +189,8 @@ export const WARES: readonly WareStand[] = [
   ...rodShop('stormcrown-isles', [
     rod('mooring-rod', -1.7, -1.4, 8, 20),
     rod('good-company-rod', -2.4, -1.1, 8, 20),
+    rod('soup-drum-rod', 2.3, -1.1, 8, -20),
+    bait('dinner-gong', 3, -0.8, 'bit-basket'),
     bait('thunder-shrimp', 0.9, -1.5, 'bit-jar'),
     bait('long-noodle', 1.6, -1.3, 'bit-basket'),
   ]),
@@ -206,6 +210,7 @@ export const WARES: readonly WareStand[] = [
   ...rodShop('swelter', [
     rod('brolly-rod', -1.3, -1.7, 8, 20),
     rod('magpie-shelf-rod', -2, -1.4, 8, 20),
+    rod('tin-banjo-rod', -2.7, -1.1, 8, 20),
     bait('nectar-drop', 0.9, -1.5, 'bit-jar'),
   ]),
   ...rodShop('the-dangles', [

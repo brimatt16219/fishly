@@ -1,6 +1,7 @@
 import {
   AREAS,
   BAIT_CLASSES,
+  BAND,
   type BaitClass,
   type GearGives,
   type StatChange,
@@ -212,6 +213,25 @@ const WORDS: Words = {
   heads: (heads) => [
     'It takes a flower of Cinderbloom, and is another rod with each',
     ...heads.map(({ name, gives }) => `${name}: ${givesWords(gives).join(', ')}`),
+  ],
+  plays: () => [
+    `An instrument: XP +${percent(BAND.xp)} for each other one played within ${BAND.radius} m, up to ${percent(BAND.xp * BAND.most)}`,
+  ],
+  refrain: (times) => [
+    `The kind you landed last comes up to ${times} times as often, its peers less`,
+  ],
+  encore: ({ every, wait }) => [
+    `After ${every} clean catches the next bite takes ${percent(wait)} of the time`,
+  ],
+  returns: (chance) => [
+    `A fish that gets away takes your next hook there, ${percent(chance)} of the time`,
+  ],
+  inCold: (gives) => [
+    ...givesWords(gives).map((words) => `In the cold: ${words}`),
+    'It is cold in Frostspire Reach, and everywhere in winter',
+  ],
+  hearth: ({ wait, radius }) => [
+    `In the cold: bites come ${percent(1 - wait)} sooner for everybody within ${radius} m`,
   ],
   borrows: () => ['It does what any one of your other rods does. You choose which'],
   mastery: (times) => [

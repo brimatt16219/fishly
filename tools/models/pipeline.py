@@ -210,6 +210,7 @@ MODULES = (
     "place_half_pint_lower",
     "place_half_pint_lower_inside",
     "late_rods",
+    "band_rods",
     "firsts",
     "finds",
     "furniture",

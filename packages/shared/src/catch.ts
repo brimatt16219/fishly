@@ -58,6 +58,8 @@ export interface CatchConditions {
     xp?: number;
     tinies?: number;
     asked?: number;
+    /** One kind that is so many times as likely, beside the others of its rarity: a refrain. */
+    refrain?: { fishId: string; times: number } | undefined;
   };
   /** The outline of a fish that swims by, if the bobber came down beside one (`passers.ts`). */
   seen?: OutlineId;
@@ -186,6 +188,7 @@ export function catchTable(content: Content, conditions: CatchConditions): Catch
   makeRoom(content, local, parts, without);
   drawWithBait(content, conditions.bait, conditions.gear?.baitStronger ?? 1, local, parts);
   drawAsked(content, conditions, local, parts);
+  drawRefrain(content, conditions, local, parts);
   drawAsSeen(content, conditions, local, parts);
   drawPlenty(content, conditions.plenty, local, parts);
   drawHunters(content, conditions, local, parts);
@@ -415,6 +418,29 @@ function drawAsked(
   const times = gear?.asked ?? 1;
   if (times === 1 || asked.length === 0) return;
   raise(content, local, parts, ({ id }) => (asked.includes(id) ? times : 1));
+}
+
+/** Raises the part of the kind that a rod has just had, in place, for one that knows one tune. */
+function drawRefrain(
+  content: Content,
+  { gear }: CatchConditions,
+  local: readonly FishSpecies[],
+  parts: number[],
+): void {
+  const refrain = gear?.refrain;
+  if (!refrain) return;
+  const at = local.findIndex(({ id }) => id === refrain.fishId);
+  const same = local[at];
+  if (!same) return;
+  const of = (all: readonly number[]): number =>
+    all.reduce((sum, part, i) => (local[i]?.rarity === same.rarity ? sum + part : sum), 0);
+  const before = of(parts);
+  const raised = parts.map((part, i) => (i === at ? part * refrain.times : part));
+  // The rarity as a whole is no likelier for it.
+  const share = before / Math.max(of(raised), Number.MIN_VALUE);
+  local.forEach(({ rarity }, i) => {
+    if (rarity === same.rarity) parts[i] = (raised[i] ?? 0) * share;
+  });
 }
 
 /** Makes some fish so many times as likely, in place, each rarity never past its ceiling. */

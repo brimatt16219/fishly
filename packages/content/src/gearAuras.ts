@@ -1112,6 +1112,147 @@ export const ROD_AURAS: Readonly<Record<string, GearAura>> = {
       ],
     },
   },
+  'tin-banjo-rod': {
+    power: 1,
+    layers: [
+      {
+        motion: 'rise',
+        shapes: ['note', 'notes', 'dot'],
+        inks: [
+          [0xffe49c, WHITE],
+          [0xe0555c, 0xffe49c],
+        ],
+        count: 3,
+        from: 0.4,
+        to: 1,
+        reach: 14,
+        seconds: 2.6,
+      },
+    ],
+    throws: {
+      shapes: ['dot', 'plus'],
+      inks: [
+        [0xffe49c, WHITE],
+        [0xe0555c, 0xffe49c],
+      ],
+    },
+  },
+  'soup-drum-rod': {
+    power: 1,
+    layers: [
+      {
+        motion: 'rise',
+        shapes: ['note', 'notes', 'dot'],
+        inks: [
+          [0xf08a3c, WHITE],
+          [0x8fc4de, WHITE],
+        ],
+        count: 3,
+        from: 0.4,
+        to: 1,
+        reach: 16,
+        seconds: 1.8,
+      },
+    ],
+    throws: {
+      shapes: ['dot', 'plus'],
+      inks: [
+        [0xf08a3c, WHITE],
+        [0x8fc4de, WHITE],
+      ],
+    },
+  },
+  'squeezebox-rod': {
+    power: 2,
+    layers: [
+      {
+        motion: 'rise',
+        shapes: ['note', 'notes', 'note', 'dot'],
+        inks: [
+          [0xf7aebf, WHITE],
+          [0xb494f4, WHITE],
+        ],
+        count: 4,
+        from: 0.4,
+        to: 1,
+        reach: 18,
+        seconds: 3.4,
+      },
+    ],
+    throws: {
+      shapes: ['dot', 'plus'],
+      inks: [
+        [0xf7aebf, WHITE],
+        [0xb494f4, WHITE],
+      ],
+    },
+  },
+  'bed-warmer-rod': {
+    power: 1,
+    layers: [
+      {
+        motion: 'rise',
+        shapes: ['dot', 'dot', 'dot'],
+        inks: [
+          [0xf08a3c, 0xffe49c],
+          [0xffc890, WHITE],
+        ],
+        count: 4,
+        from: 0.7,
+        to: 1,
+        reach: 12,
+        seconds: 1.8,
+      },
+    ],
+    throws: {
+      shapes: ['dot', 'plus'],
+      inks: [
+        [0xf08a3c, 0xffe49c],
+        [0xffc890, WHITE],
+      ],
+    },
+  },
+  'toasting-fork-rod': {
+    power: 1,
+    layers: [
+      {
+        motion: 'rise',
+        shapes: ['dot', 'plus', 'dot'],
+        inks: [[0xffd27a, WHITE]],
+        count: 3,
+        from: 0.7,
+        to: 1,
+        reach: 12,
+        seconds: 2.2,
+      },
+    ],
+    throws: { shapes: ['dot', 'plus'], inks: [[0xffd27a, WHITE]] },
+  },
+  'stovepipe-rod': {
+    power: 1,
+    layers: [
+      {
+        motion: 'rise',
+        shapes: ['dot', 'dot', 'dot'],
+        inks: [
+          [0xa9bcc8, WHITE],
+          [0xf08a3c, 0xffe49c],
+        ],
+        count: 5,
+        from: 0.85,
+        to: 1,
+        reach: 20,
+        seconds: 2.8,
+      },
+    ],
+    throws: {
+      shapes: ['dot', 'plus'],
+      inks: [
+        [0xa9bcc8, WHITE],
+        [0xf08a3c, 0xffe49c],
+      ],
+    },
+  },
   'whole-chord-rod': {
     power: 2,
     layers: [

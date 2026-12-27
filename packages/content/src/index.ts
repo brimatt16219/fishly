@@ -81,6 +81,7 @@ export { ARCHES } from './arches.ts';
 export { AREAS } from './areas.ts';
 export { BAGS } from './bags.ts';
 export { BAITS } from './baits.ts';
+export { BAND, COLD } from './bandGear.ts';
 export { BELL } from './bell.ts';
 export { BELLOWS_HATCH, BREATH } from './bellows.ts';
 export type * from './bellowsTypes.ts';

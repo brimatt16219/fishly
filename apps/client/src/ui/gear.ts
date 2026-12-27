@@ -88,6 +88,12 @@ export function baitWords(bait: Bait): string {
     words.push(`Only the ${loves} wants it: in its own water, at any hour, as often as can be`);
   }
   if (bait.plain) words.push('Common fish are twice as likely, beside the others');
+  if (bait.calls) {
+    words.push(
+      `${percent(bait.calls.chance)} of casts have a great dark shape turn to them: more luck, and Giants`,
+      `Each catch counts ${bait.calls.counts === 2 ? 'twice' : `${bait.calls.counts} times`} towards calling a great fish`,
+    );
+  }
   words.push(...givesWords(bait.gives));
   if (bait.daft) words.push(DAFT_WORDS[bait.daft]);
   return words.join('. ');
