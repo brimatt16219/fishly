@@ -7,6 +7,10 @@ import type { EffectOptions, HissShape, Kit, ToneShape } from './recipes';
  * bell bent downwards, never a scream.
  */
 
+/** The seven heights of a note in a song, in hertz: five of an old scale, and two above. */
+const PITCHES = [293.7, 349.2, 392, 440, 523.3, 587.3, 659.3] as const;
+const pitchOf = (high: number): number => PITCHES[high] ?? PITCHES[0];
+
 export const BOSS_EFFECTS = [
   'bossCalled',
   'bossRises',
@@ -73,6 +77,9 @@ export const BOSS_EFFECTS = [
   'crabSings2',
   'crabSings3',
   'crabSings4',
+  'crabNote',
+  'crabEcho',
+  'crabOff',
   'crabJumps',
   'crabHome',
   'crabSighs',
@@ -376,6 +383,19 @@ export function bossRecipes(tone: Tone, hiss: Hiss): Record<BossEffect, Recipe> 
     crabSings2: (kit, out, when) => sung(kit, out, when, 392, 2),
     crabSings3: (kit, out, when) => sung(kit, out, when, 262, 3),
     crabSings4: (kit, out, when) => sung(kit, out, when, 165, 4),
+    // Its song: a struck bell that rings for as long as the note is held, and from afar as an echo.
+    crabNote: (kit, out, when, { note = 0, size = 0 }) => {
+      const pitch = pitchOf(note);
+      tone(kit, out, when, { from: pitch / 2, peak: 0.1, attack: 0.004, decay: 0.5 + size });
+      return glass(kit, out, when, pitch, 0.24) + size;
+    },
+    crabEcho: (kit, out, when, { note = 0 }) =>
+      tone(kit, out, when, { from: pitchOf(note), peak: 0.07, attack: 0.05, decay: 0.5 }),
+    // A hand laid on a bell.
+    crabOff: (kit, out, when) => {
+      hiss(kit, out, when, { filter: 'lowpass', from: 700, peak: 0.12, decay: 0.05 });
+      return tone(kit, out, when, { from: 139, to: 104, peak: 0.14, decay: 0.12 });
+    },
     crabJumps: (kit, out, when) => {
       steps(kit, out, when + 0.5, 6);
       return toll(kit, out, when, 110, 0.42, 2.8);

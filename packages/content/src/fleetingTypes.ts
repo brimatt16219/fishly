@@ -6,8 +6,45 @@ export interface WoodAge {
   name: string;
   /** Which water its pond is then. */
   habitat: string;
+  /** And which by night, in an age whose nights are wicked. */
+  wicked?: string;
   /** Said to everybody there as it begins. */
   begins: string;
+}
+
+/**
+ * A fish that bites back: outside the bar for a while it takes a piece out of it, and again
+ * after a while more. Kept inside for long enough, the bar is whole again.
+ */
+export interface BiteRules {
+  /** Seconds outside the bar until the first piece is gone, and from one to the next. */
+  after: number;
+  every: number;
+  /** How much of the whole bar is in a piece, and the most pieces that can be gone. */
+  piece: number;
+  most: number;
+  /** Seconds inside, without a slip, until it is whole. */
+  heals: number;
+}
+
+/** The nights of the wood from its summer on. */
+export interface WickedRules {
+  /** Hours of the clock. */
+  from: number;
+  until: number;
+  bites: BiteRules;
+  /** The one who takes hats: how near one has to come, how often he gets away first, and seconds until he takes another. */
+  thief: { reach: number; flees: number; every: number };
+  words: {
+    comes: string;
+    there: string;
+    goes: string;
+    pinched: string;
+    fled: string;
+    caught: string;
+    mine: string;
+    dropped: string;
+  };
 }
 
 /** What is given once: coins, XP and bait. */
@@ -38,6 +75,7 @@ export interface WoodRules {
   /** What a player gets, once each, as so much of theirs in all has gone into the wood. */
   thanks: readonly (FleetingGift & { at: number; says: string })[];
   words: { given: string; none: string; tended: string };
+  wicked: WickedRules;
 }
 
 export interface BowlRules {
@@ -123,6 +161,7 @@ export interface FleetingRules {
 export const ACTS = [
   'let-go',
   'stopper',
+  'hat',
   'plate',
   'listen',
   'guess',

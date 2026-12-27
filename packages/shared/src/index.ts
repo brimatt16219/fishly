@@ -162,12 +162,14 @@ export {
   whyNotSaw,
 } from './boss/iceFloor.ts';
 export {
+  copyLine,
   handsShut,
   type LineAttack,
   type LineSetup,
   type LineState,
   lineSetup,
   markFor,
+  playLine,
   startLine,
   stepLine,
   TRACK,
@@ -229,6 +231,7 @@ export {
   swumBy,
   towOf,
 } from './boss/seaWay.ts';
+export { isSung, type SongFate, type SongNote, type SongState } from './boss/song.ts';
 export { Stir } from './boss/stir.ts';
 export * from './brushwork.ts';
 export { type CallMoment, callKindOf, pickCall } from './calls.ts';
@@ -904,6 +907,7 @@ export {
   startReel,
   stepReel,
   untilBeat,
+  widthOf,
 } from './reel.ts';
 export * from './returning.ts';
 export {

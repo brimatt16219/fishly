@@ -104,6 +104,8 @@ export interface FishingEvents {
   perfect?: () => void;
   /** The rod in hand remembers something else now. */
   kept?: (kept: RodKept) => void;
+  /** The fish bit a piece out of the bar, or the bar is whole again. */
+  bitten?: (isGone: boolean) => void;
   /** A heart was spent, and the fish is still on. */
   saved?: (left: number) => void;
   /** The rod in hand or the player's standing changed. */
@@ -472,7 +474,7 @@ export class FishingLoop {
       const { beaten = false } = reel;
       reel.beaten = false;
       if (beaten) this.send({ type: 'beat', step: reel.state.step });
-      const { hearts, step } = reel.state;
+      const { hearts, step, bitten } = reel.state;
       const before = reel.sign;
       const given = reel.state.ways?.givenAt;
       reel.fish = placeOf(reel.state, fish);
@@ -482,6 +484,7 @@ export class FishingLoop {
         reel.struckAt = reel.state.step;
         this.events.struck?.(true);
       }
+      if (reel.state.bitten !== bitten) this.events.bitten?.(reel.state.bitten > bitten);
       if (reel.state.hearts < hearts) this.events.saved?.(reel.state.hearts);
       if (reel.sign.id !== 'none') this.events.sign?.(reel.sign, before);
       if (reel.state.ways && reel.state.ways.givenAt !== given) this.events.given?.();

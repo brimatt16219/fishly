@@ -229,6 +229,7 @@ import {
   type WardrobeProblem,
   WOULD_BURN,
   weatherKind,
+  widthOf,
   winchOf,
   withinReach,
 } from '@fishly/shared';
@@ -576,6 +577,8 @@ const NOTE_SECONDS = 3;
 const GUIDE_SAYS_SECONDS = 6;
 /** How to steer takes longer to read. */
 const HELM_NOTE_SECONDS = 7;
+/** Under the bar while a fish that bites back has a piece of it. One line on a phone, or it covers the bar. */
+const BITTEN = 'Bitten! Keep it inside to heal the bar.';
 /** CSS pixels from the bottom of a phone's screen to over the helm's button. */
 const HELM_CLEARANCE = 364;
 /** What a great fish sounds like is heard from this far at most, in metres; farther off it comes from that side. */
@@ -2256,7 +2259,7 @@ async function start(): Promise<void> {
     ripple: (x, z) => ripple(x, z),
     spark: (spark) => sparks.add(spark),
     playAt: (effect, x, z) => sound.playAt(effect, x, z),
-    play: (effect) => sound.play(effect),
+    play: (effect, options) => sound.play(effect, options),
     feel: () => feel,
     throwLine: (x, z) => {
       greatHook = bossHook;
@@ -2327,6 +2330,11 @@ async function start(): Promise<void> {
         fleeting: {
           weather: () => weatherSeen(),
           night: () => ({ day: late.day, moonless: late.isMoonless }),
+          noise: (name, x, z) => sound.playAt(name, x, z),
+          hat: {
+            worn: () => look.hat !== 'none',
+            hide: (off) => character.setLook(off ? { ...look, hat: 'none' } : look),
+          },
           spare: {
             wood: () => forTheWood(bagPanel.view?.fish ?? []),
             plate: () => forThePlate(bagPanel.view?.fish ?? []),
@@ -7950,6 +7958,10 @@ async function start(): Promise<void> {
         say('A perfect cast!', 1.6);
       },
       kept: () => bagPanel.refresh(),
+      bitten: (isGone) => {
+        if (isGone) sound.play('bite', { size: 1.6 });
+        else sound.play('stoneRight');
+      },
       saved: (left) => {
         sound.play('bite', { size: 2 });
         const more = left > 0 ? `${left} left` : 'the last one';
@@ -8145,13 +8157,18 @@ async function start(): Promise<void> {
   // The cast and reel input: the space bar, the on-screen button, or the mouse
   // on the picture. With a fish on, a thumb anywhere on the screen counts.
   const actionPointers = new Set<number>();
+  /** Whether one of them went down since the last frame, for a song: a quick tap may be over by then. */
+  let actionStruck = false;
   window.addEventListener('pointerdown', (event) => {
     const mouse =
       event.pointerType === 'mouse' && event.button === 0 && event.target === pipeline.canvas;
     const thumb =
       event.pointerType !== 'mouse' &&
       (loop.busy || bossShow?.isReeling === true || hunts?.isReeling === true);
-    if (mouse || thumb) actionPointers.add(event.pointerId);
+    if (mouse || thumb) {
+      actionPointers.add(event.pointerId);
+      actionStruck = true;
+    }
   });
   for (const type of ['pointerup', 'pointercancel'] as const) {
     window.addEventListener(type, (event) => actionPointers.delete(event.pointerId));
@@ -8441,7 +8458,11 @@ async function start(): Promise<void> {
       loop.stage === 'fighting' ||
       bossShow?.isReeling === true ||
       hunts?.isReeling === true;
-    const actionHeld = reelInput.update(down, tapped, reeling, settings.reeling);
+    // In a song each press counts by itself, so whoever reels by taps has it told apart in there.
+    const sings = bossShow?.isSinging === true;
+    const strikes = { tapped: tapped || actionStruck, tapsOnly: settings.reeling === 'toggle' };
+    actionStruck = false;
+    const actionHeld = reelInput.update(down, tapped, reeling, sings ? 'hold' : settings.reeling);
     // Nobody casts from a moving deck: the room would refuse it.
     const rocking =
       crew.aboard !== undefined && loop.stage === 'idle' && boats.underWay(crew.aboard.ownerId);
@@ -8520,7 +8541,8 @@ async function start(): Promise<void> {
     }
     lastProgress = progress ?? 0;
     const onBoss = bossShow?.picture() ?? hunts?.line.picture();
-    if (onBoss) reelSound = onBoss.inside ? 'fast' : 'slow';
+    // A song is heard by its notes.
+    if (onBoss) reelSound = onBoss.song ? 'off' : onBoss.inside ? 'fast' : 'slow';
     sound.reel(reelSound);
     // The next rod the player owns.
     if (import.meta.env.DEV && keys.wasPressed('Backquote')) {
@@ -8713,7 +8735,8 @@ async function start(): Promise<void> {
       hud.showReel(
         {
           bar: reel.state.bar,
-          barWidth: reel.setup.barWidth,
+          barWidth: widthOf(reel.state, reel.setup),
+          ...(reel.state.bitten > 0 && { whole: reel.setup.barWidth }),
           fish: reel.fish,
           progress: reel.state.progress,
           inside: reel.state.inside,
@@ -8735,7 +8758,8 @@ async function start(): Promise<void> {
         },
         seconds,
       );
-      hud.say(reel.sign && fightWords(reel.sign, reel.state, reel.setup), seconds);
+      const told = reel.sign && fightWords(reel.sign, reel.state, reel.setup);
+      hud.say(reel.state.bitten > 0 ? BITTEN : told, seconds);
     } else hud.hide();
 
     if (notice && seconds > noticeUntil) {
@@ -10184,6 +10208,7 @@ async function start(): Promise<void> {
             ? { id: crew.aboard.ownerId, atHelm: crew.atHelm }
             : undefined,
         holding: actionHeld,
+        strikes,
         gateOpen: openWays(SEA_MAP.ways, {
           bell: false,
           awake: bossShow.ithmere.opensGate,

@@ -243,7 +243,10 @@ describe('Clamorne in the Nave', () => {
 });
 
 describe('an echo on the bar', () => {
-  const setup: LineSetup = lineSetup(CLAMORNE.line, ROD, 0.5);
+  const [ithmere] = CONTENT.bosses;
+  if (!ithmere) throw new Error('No boss');
+  const rules = { ...ithmere.line, echo: { after: 2, push: 1.6 } };
+  const setup: LineSetup = lineSetup(rules, ROD, 0.5);
   const echo = [{ kind: 'echo', shown: 0, from: 200, until: 400, low: 0, high: TRACK }] as const;
 
   it('is what the hand did two seconds before, and is kept no longer than that', () => {
@@ -262,8 +265,6 @@ describe('an echo on the bar', () => {
   });
 
   it('changes nothing for a boss that has none', () => {
-    const [ithmere] = CONTENT.bosses;
-    if (!ithmere) throw new Error('No boss');
     const other = lineSetup(ithmere.line, ROD, 0.5);
     const line = startLine(other, 0);
     stepLine(line, other, 500, [], true);
