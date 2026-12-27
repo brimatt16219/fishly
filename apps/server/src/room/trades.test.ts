@@ -281,8 +281,12 @@ describe('a trade in the room', () => {
       expect(requests, `requests to try on ${channel}`).toBeDefined();
       for (const request of requests ?? []) {
         // A page that asks more often than the room allows is cut off, and there are many to ask.
-        await new Promise((resolve) => setTimeout(resolve, 20));
-        const answer = await a.ask<{ problem: string }>(ROOM[channel as 'bag'], request, 'refused');
+        await new Promise((resolve) => setTimeout(resolve, 25));
+        const answer = await a
+          .ask<{ problem: string }>(ROOM[channel as 'bag'], request, 'refused')
+          .catch((error: Error) => {
+            throw new Error(`${channel} ${JSON.stringify(request)}: ${error.message}`);
+          });
         expect(answer.problem, JSON.stringify(request)).toBe('trading');
       }
     }
