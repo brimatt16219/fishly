@@ -1,6 +1,6 @@
 import '../../../../packages/shared/src/proving.ts';
 
-import { BOAT_DOCKS, HAZARDS, INSIDE_ROOMS, ITHMERE, SEA, SHRINE } from '@fishly/content';
+import { BOAT_DOCKS, HAZARDS, INSIDE_ROOMS, INSIDE_ROOMS, ITHMERE, SEA, SHRINE } from '@fishly/content';
 import { type BoatMessage, type Move, outAlong, ROOM } from '@fishly/shared';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -117,6 +117,25 @@ describe('whoever comes back after a short while', () => {
     // Nobody was called: no bell, and it sails on at once.
     expect(back.last<BoatMessage>(ROOM.boat, 'called')).toBeUndefined();
     await back.leave();
+  });
+
+  it('is at the helm in a hall of Candlemouth, in the hall they lay in', async () => {
+    const page = await sailor('back-in-a-hall');
+    embark(page);
+    const hall = INSIDE_ROOMS.find(({ room }) => room.id === 'candle-runs')?.sea;
+    if (!hall) throw new Error('No hall');
+    const lay = { x: hall.x + 4, z: hall.z + 5 };
+    lieAt(page, lay, 0.5);
+    const back = await again(page);
+    expect(back.seat.aboard?.ownerId).toBe(back.id);
+    expect(back.server.state.boats.get(back.id)?.x).toBeCloseTo(lay.x, 1);
+    isAt(back, lay, 3);
+    // On foot in there they are before the small door, as with every room.
+    back.stand(hall.x + 15, hall.z);
+    delete back.seat.aboard;
+    const later = await again(back);
+    expect(Math.hypot(later.seat.placed.x + 594, later.seat.placed.z + 73)).toBeLessThan(4);
+    await later.leave();
   });
 
   it('finds their boat at the shore they stood on, in the next berth if another took it', async () => {
