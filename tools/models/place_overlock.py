@@ -114,7 +114,7 @@ def posts(m, v):
     # A lamp on each front post.
     for sx in (-1, 1):
         m.box(0.34, 0.42, 0.34).at(sx * x0, 2.6, z0 + 0.42).paint("lantern").use("lamp")
-        m.light(sx * x0, 2.7, z0 + 0.8)
+        m.light(sx * x0, 2.7, z0 + 0.55)
 
 
 @here("ol-tub", sits="water")
@@ -168,8 +168,8 @@ def windlass(m, v):
     m.cylinder(0.3, 1.2, 9).tilt(z=90).at(0.6, 1.1, 0).paint("woodPale")
     m.cylinder(0.38, 0.6, 9).tilt(z=90).at(0.3, 1.1, 0).paint("rope")
     with m.group() as wheel:
-        for i in range(4):
-            m.box(0.1, 2.0, 0.1).at(0, -1.0, 0).tilt(x=i * 45).paint("plank")
+        for i in range(8):
+            m.box(0.1, 0.95, 0.1).tilt(x=i * 45).paint("plank")
     wheel.at(1.0, 1.1, 0)
     m.lathe([(0.8, -0.06), (0.9, -0.06), (0.9, 0.06), (0.8, 0.06), (0.8, -0.06)], 12).tilt(z=90).at(1.0, 1.1, 0).paint("coralOrange")
     m.box(0.2, 2.0, 0.2).at(-1.2, 0, 0.7).paint("post")
@@ -206,7 +206,7 @@ def cottage(m, roof, door):
     m.box(0.07, 0.8, 0.1).at(0.8, 0.9, 1.35).paint("plankDark")
     m.box(1.1, 0.1, 0.24).at(0.8, 0.8, 1.42).paint("plankDark")
     m.box(0.44, 1.2, 0.44).at(1.1, 2.6, -0.4).paint("foundryBrick")
-    m.light(0.8, 1.3, 1.8)
+    m.light(0.8, 1.3, 1.5)
     m.stands(3.5, 2.8)
 
 

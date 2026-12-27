@@ -178,8 +178,8 @@ def stones(m, v):
         r = (0.62, 0.45, 0.34, 0.3, 0.24, 0.2)[i]
         a = i * 2.1 + v
         x, z = (0.75 * math.sin(a), 0.6 * math.cos(a)) if i else (0, 0)
-        m.rock(r, 0.12).scale(1.2, 0.75, 1).at(x, r * 0.4, z).paint(("rock", "rockLight", "rockDark")[(i + v) % 3])
-    m.box(0.34, 0.04, 0.26).turn(20).at(0.05, 0.68, 0).paint("mapleOrange")
+        m.rock(r, 0.12).scale(1.2, 0.75, 1).at(x, -0.08 * r, z).paint(("rock", "rockLight", "rockDark")[(i + v) % 3])
+    m.box(0.34, 0.04, 0.26).turn(20).at(0.05, 0.56, 0).paint("mapleOrange")
     m.stands(1.2, 1.0)
 
 
@@ -224,6 +224,6 @@ def mill(m, v):
             r = math.radians(a)
             m.box(1.34, 0.16, 0.7).tilt(z=a).at(-1.62 * math.sin(r), 1.62 * math.cos(r), 0).paint("plankDark")
         m.cylinder(0.24, 0.8, 8).tilt(x=90).at(0, 0, -0.4).paint("iron")
-    wheel.at(3.1, 1.2, 0.6)
-    m.box(1.6, 0.2, 0.2).at(2.6, 1.1, -0.2).paint("post")
+    wheel.at(3.1, 1.6, 0.6)
+    m.box(1.6, 0.2, 0.2).at(2.6, 1.5, -0.2).paint("post")
     m.stands(4.4, 3.2, 0, -1.2)

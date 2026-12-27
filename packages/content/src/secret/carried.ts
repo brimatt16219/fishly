@@ -8,19 +8,19 @@ export const CARRIED_SECRETS: Readonly<Record<string, FishSecret>> = {
   pebbledash: {
     habitats: ['the-trickle', 'the-chatter', 'short-dark'],
     share: 1,
-    prefers: {},
+    prefers: { bait: ['lugworm'] },
     fight: { behaviours: ['darter'], tempo: 0.3, stamina: 0.28 },
   },
   'idle-roach': {
     habitats: ['the-trickle', 'idle-reeds', 'the-broad', 'long-meadow'],
     share: 1,
-    prefers: {},
+    prefers: { bait: ['shore-shrimp'] },
     fight: { behaviours: ['drifter'], tempo: 0.32, stamina: 0.3 },
   },
   'half-salt': {
     habitats: ['the-brackish'],
     share: 1,
-    prefers: {},
+    prefers: { bait: ['peeler-crab'] },
     fight: { behaviours: ['darter'], tempo: 0.34, stamina: 0.3 },
   },
   reedhum: {
@@ -74,19 +74,19 @@ export const CARRIED_SECRETS: Readonly<Record<string, FishSecret>> = {
   'ticket-dab': {
     habitats: ['under-trestle', 'red-sump'],
     share: 1,
-    prefers: {},
+    prefers: { bait: ['lugworm'] },
     fight: { behaviours: ['sulker'], tempo: 0.32, stamina: 0.3 },
   },
   'inkwell-goby': {
     habitats: ['blue-sump'],
     share: 1,
-    prefers: {},
+    prefers: { bait: ['shore-shrimp'] },
     fight: { behaviours: ['sulker'], tempo: 0.34, stamina: 0.32 },
   },
   'mustard-loach': {
     habitats: ['yellow-sump'],
     share: 1,
-    prefers: {},
+    prefers: { bait: ['peeler-crab'] },
     fight: { behaviours: ['darter'], tempo: 0.36, stamina: 0.32 },
   },
   'sleeper-eel': {
@@ -134,13 +134,13 @@ export const CARRIED_SECRETS: Readonly<Record<string, FishSecret>> = {
   'shelf-minnow': {
     habitats: ['upper-lake'],
     share: 1,
-    prefers: {},
+    prefers: { bait: ['lugworm'] },
     fight: { behaviours: ['darter'], tempo: 0.36, stamina: 0.34 },
   },
   'mossback-chub': {
     habitats: ['upper-lake', 'lift-drip'],
     share: 1,
-    prefers: {},
+    prefers: { bait: ['shore-shrimp'] },
     fight: { behaviours: ['sulker'], tempo: 0.36, stamina: 0.38 },
   },
   'drip-catcher': {

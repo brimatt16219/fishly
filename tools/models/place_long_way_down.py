@@ -131,7 +131,7 @@ def hut(m, v):
         m.cylinder(0.1, 0.16, 6, top=0.13).at(0.55 + i * 0.3, 0.9, 1.46).paint("roof")
         m.ball(0.12).at(0.55 + i * 0.3, 1.16, 1.46).paint(colour)
     m.box(0.4, 0.9, 0.4).at(1.0, 2.7, -0.5).paint("rock")
-    m.light(0.85, 1.2, 1.8)
+    m.light(0.85, 1.2, 1.5)
     m.stands(3.5, 2.8)
 
 

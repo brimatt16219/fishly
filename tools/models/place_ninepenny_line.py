@@ -189,7 +189,7 @@ def car(m, v):
         m.box(0.1, 0.36, 3.1).at(side * 0.78, 0.44, 0).paint("clothGrey")
         m.box(0.16, 0.07, 3.2).at(side * 0.78, 0.8, 0).paint("ashLight")
         for z in (-0.95, 0.95):
-            m.cylinder(0.3, 0.12, 10).tilt(z=90).at(side * 0.56 + 0.06, 0.3, z).paint("iron")
+            m.cylinder(0.3, 0.12, 10).tilt(z=90).at(side * 0.56 + 0.06, 0.285, z).paint("iron")
             m.cylinder(0.12, 0.16, 6).tilt(z=90).at(side * 0.56 + 0.08, 0.3, z).paint("clothGrey")
     for z, h in ((1.56, 0.62), (-1.56, 0.46)):
         m.box(1.66, h, 0.12).at(0, 0.44, z).paint("clothGrey")
@@ -200,7 +200,7 @@ def car(m, v):
     m.cylinder(0.14, 0.1, 8).tilt(x=90).at(0, 1.3, 1.72).paint("lantern").use("lamp")
     m.box(0.07, 0.9, 0.07).tilt(x=-18).at(0.86, 0.6, 0.4).paint("iron")
     m.ball(0.1).at(0.86, 1.5, 0.12).paint("canvasRed")
-    m.light(0, 1.3, 2.4)
+    m.light(0, 1.3, 1.7)
 
 
 @model("nl-hook", "islet-lines", sits="ground")
@@ -255,7 +255,7 @@ def digging(key, room):
             x, z = path[i]
             if room.covered(x, z):
                 for side in (-0.6, 0.6):
-                    m.box(0.2, 1.9, 0.2).at(x, -1.35, z + side).paint("post")
+                    m.box(0.2, 1.55, 0.2).at(x, -1.0, z + side).paint("post")
                 m.box(0.24, 0.16, 1.7).at(x, 0.46, z).paint("plankDark")
 
     def face(m, long, high, edge):
@@ -293,7 +293,7 @@ def seam(m, v):
     """A heap of what they dug, with the light of it on its edges. 0 is blue, 1 yellow and 2 red."""
     _, dark, main, bright, light = STONE[("blue", "yellow", "red")[v]]
     for i, (x, z, r) in enumerate(((0, 0, 1.0), (1.1, 0.3, 0.7), (-0.9, 0.4, 0.75), (0.3, 0.9, 0.5), (-0.3, -0.8, 0.6))):
-        m.rock(r, 0.2).at(x, r * 0.35, z).paint((main, bright, dark, light, bright)[i])
+        m.rock(r, 0.2).at(x, -0.08 * r, z).paint((main, bright, dark, light, bright)[i])
     for i in range(4):
         m.box(0.2, 0.2, 0.2).turn(i * 33).tilt(z=20).at(-1.2 + i * 0.8, 0.05, 1.3 - 0.2 * (i % 2)).paint(light)
     m.stands(2.6, 2.0)
