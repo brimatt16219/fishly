@@ -476,6 +476,8 @@ export interface ClockChange extends TowChoice, PlaceChoice {
   sweetNod?: true;
   /** Does all three small jobs of the rod in this player's hand. */
   rodJobs?: true;
+  /** Which corners of a map out of the Dregs the player has, and the mark that the map in hand leads to. */
+  grab?: { corners?: number[]; map?: string };
   /** Finishes the jobs in this player's hand, and leaves them a letter with something of everything. */
   jobs?: true;
   letter?: true;

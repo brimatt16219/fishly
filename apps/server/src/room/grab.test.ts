@@ -52,7 +52,7 @@ function world(record: Partial<GrabRecord> = {}) {
       Math.hypot(placed.x - x, placed.z - z) <= reach,
     isHeld: () => false,
     isTrading: () => false,
-    isAtHelm: () => false,
+    isAtHelm: () => state.boat !== undefined,
   } as unknown as Around;
   let seed = 40;
   const grab = new Grab(around, () => clock.now, {
@@ -210,7 +210,7 @@ describe('a map', () => {
     const { haul, state, seat, ask, acts } = world({ map: seaMark.id });
     state.boat = { x: seaMark.x + 5, z: seaMark.z };
     seat.placed = { ...seat.placed, x: seaMark.x, z: seaMark.z };
-    expect(ask({ type: 'dig' })).toEqual({ type: 'refused', problem: 'nothing' });
+    expect(ask({ type: 'dig' })).toEqual({ type: 'refused', problem: 'busy' });
     expect(haul(FROM_BOAT).kept).toContain('chest');
     expect(acts).toEqual(['chest']);
     expect(ask({ type: 'haul', at: FROM_BOAT })).toEqual({ type: 'refused', problem: 'away' });

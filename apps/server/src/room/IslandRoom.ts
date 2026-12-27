@@ -8095,6 +8095,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       rains,
       sweetNod,
       rodJobs,
+      grab,
       raft,
       oddDay,
       hunt,
@@ -8248,6 +8249,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.temple.force(seat, rains as number);
     }
     if (rodJobs === true && seat) this.tackle.finish(seat);
+    if (grab && seat) this.grab.putIn(seat, grab);
     if (sweetNod === true && seat) this.hazards.give(seat, 'sweet-nod');
     // Any gear by its id for that visit, or the warmest suit there is.
     const lent =

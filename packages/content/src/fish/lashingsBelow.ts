@@ -21,7 +21,7 @@ export const LASHINGS_BELOW_FISH: readonly FishSpecies[] = [
     hint: 'Sits under a lamp all night and never turns a page.',
     fact: 'A cod feels its way along the bottom with the one whisker on its chin.',
     weight: { min: 0.8, max: 5 },
-    pricePerKg: 3.2,
+    pricePerKg: 3.8,
     look: {
       length: 0.52,
       depth: 0.28,
@@ -63,7 +63,7 @@ export const LASHINGS_BELOW_FISH: readonly FishSpecies[] = [
     hint: 'Lies face down until somebody calls.',
     fact: 'A young sole has an eye on each side. One of them walks over to the other.',
     weight: { min: 0.2, max: 1.6 },
-    pricePerKg: 10,
+    pricePerKg: 12,
     look: {
       length: 0.42,
       depth: 0.62,
@@ -105,7 +105,7 @@ export const LASHINGS_BELOW_FISH: readonly FishSpecies[] = [
     hint: 'Will let you have the bowl back when the sugar is gone.',
     fact: 'A hermit crab moves house as it grows, and queues for a better one.',
     weight: { min: 0.3, max: 1.9 },
-    pricePerKg: 21,
+    pricePerKg: 25,
     look: {
       length: 0.26,
       depth: 0.5,
@@ -149,7 +149,7 @@ export const LASHINGS_BELOW_FISH: readonly FishSpecies[] = [
     hint: 'It lives in a trumpet. It only knows the one tune.',
     fact: 'A moray backs into any hole that fits it, and looks out of the front door.',
     weight: { min: 0.6, max: 4 },
-    pricePerKg: 9.6,
+    pricePerKg: 11.5,
     look: {
       length: 0.72,
       depth: 0.16,
@@ -200,7 +200,7 @@ export const LASHINGS_BELOW_FISH: readonly FishSpecies[] = [
     hint: 'Smiles on one side only. That is where it paid.',
     fact: 'Some wrasse sleep in the sand, tucked in to the eyes.',
     weight: { min: 0.8, max: 5 },
-    pricePerKg: 28,
+    pricePerKg: 34,
     look: {
       length: 0.5,
       depth: 0.4,
@@ -234,7 +234,7 @@ export const LASHINGS_BELOW_FISH: readonly FishSpecies[] = [
     hint: 'She fell off a bow, and has not lowered her chin since.',
     fact: 'Most groupers begin as females, and some of them end as males.',
     weight: { min: 14, max: 60 },
-    pricePerKg: 7,
+    pricePerKg: 8.4,
     look: {
       length: 1.05,
       depth: 0.38,
@@ -360,7 +360,7 @@ export const LASHINGS_BELOW_FISH: readonly FishSpecies[] = [
     hint: 'It was here before the water, and liked it better then.',
     fact: 'Loaches gulp air when the water is poor, and let it go again with a sound.',
     weight: { min: 0.05, max: 0.4 },
-    pricePerKg: 38,
+    pricePerKg: 46,
     look: {
       length: 0.28,
       depth: 0.22,
@@ -402,7 +402,7 @@ export const LASHINGS_BELOW_FISH: readonly FishSpecies[] = [
     hint: 'Keeps the count of who came down here. You are on it now.',
     fact: 'Some shrimps clean the teeth of fish, and are never eaten for it.',
     weight: { min: 0.05, max: 0.3 },
-    pricePerKg: 130,
+    pricePerKg: 156,
     look: {
       length: 0.26,
       depth: 0.3,
@@ -452,7 +452,7 @@ export const LASHINGS_BELOW_FISH: readonly FishSpecies[] = [
     hint: 'It asks first. That is what makes it so hard to refuse.',
     fact: 'A leech has a sucker at each end, and walks like a hand measuring cloth.',
     weight: { min: 0.1, max: 0.9 },
-    pricePerKg: 165,
+    pricePerKg: 198,
     look: {
       length: 0.4,
       depth: 0.2,

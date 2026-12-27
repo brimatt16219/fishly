@@ -146,17 +146,20 @@ export class Grab {
     if (problem) this.tell(seat, { type: 'refused', problem });
   }
 
-  /** Whether a player's hands are free. */
-  private isFree(seat: Seat): boolean {
+  /** Whether a player's hands are free. Who hauls from a boat may stay at its helm. */
+  private isFree(seat: Seat, mayHelm = false): boolean {
     const line = this.room.player(seat.id)?.line ?? 'stowed';
     return (
-      line === 'stowed' && !seat.host.busy && !this.room.isHeld(seat) && !this.room.isAtHelm(seat)
+      line === 'stowed' &&
+      !seat.host.busy &&
+      !this.room.isHeld(seat) &&
+      (mayHelm || !this.room.isAtHelm(seat))
     );
   }
 
   private begin(seat: Seat, at: string): GrabProblem | undefined {
     if (this.room.isTrading(seat)) return 'trading';
-    if (this.runs.has(seat.id) || !this.isFree(seat)) return 'busy';
+    if (this.runs.has(seat.id) || !this.isFree(seat, at === FROM_BOAT)) return 'busy';
     const found = at === FROM_BOAT ? this.fromBoat(seat) : this.fromCrane(seat, at);
     if (typeof found === 'string') return found;
     const { ready } = this.rules.tray;
@@ -219,7 +222,7 @@ export class Grab {
         this.runs.delete(id);
         continue;
       }
-      if (!this.isFree(seat) || !this.isStillAt(seat, at)) {
+      if (!this.isFree(seat, at === FROM_BOAT) || !this.isStillAt(seat, at)) {
         this.runs.delete(id);
         this.tell(seat, { type: 'refused', problem: 'away' });
         continue;
@@ -295,6 +298,14 @@ export class Grab {
     if (!this.room.stands(seat, mark, this.rules.dig + REACH_SLACK)) return 'away';
     this.finish(seat, ['chest'], true);
     return undefined;
+  }
+
+  /** For looking at it in development: corners in hand, or a map. */
+  putIn(seat: Seat, { corners = [], map }: { corners?: number[]; map?: string }): void {
+    const { map: _, ...record } = this.recordOf(seat);
+    this.records.set(seat.id, { ...record, corners, chests: 0, ...(map !== undefined && { map }) });
+    this.events.keep(seat, this.saved(this.recordOf(seat)));
+    this.greet(seat);
   }
 
   private tell(seat: Seat, message: GrabMessage): void {

@@ -15,7 +15,7 @@ const CORNERS = ['north-west', 'north-east', 'south-west', 'south-east'];
 export function wonLines({ coins: paid, xp, bait, stock, fish, corner }: Ended): string[] {
   const inTeapots = fish.map((id) => FISH.find((one) => one.id === id)?.name ?? id);
   return [
-    ...(paid > 0 ? [`${coins(paid)} coins and ${coins(xp)} XP`] : []),
+    ...(paid > 0 ? [`${coins(paid)} and ${xp.toLocaleString('en-GB')} XP`] : []),
     ...Object.entries(bait).map(
       ([id, count]) => `${count} ${BAITS.find((one) => one.id === id)?.name ?? id}`,
     ),

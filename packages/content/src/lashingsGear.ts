@@ -77,7 +77,7 @@ export const LASHINGS_BAITS: readonly Bait[] = [
     name: "Ship's Biscuit",
     description: 'Every second bite leaves nothing on it but a tooth.',
     soldIn: 'lashings',
-    price: 30,
+    price: 8,
     level: 20,
     stats: { luck: 12 },
     draw: 60,
