@@ -20,7 +20,7 @@ export type CandleRequest =
   /** Presses their seal into the wall. */
   | { type: 'seal' };
 
-export type CandleProblem = 'away' | 'coins' | 'owned' | 'none' | 'fishing' | 'lit';
+export type CandleProblem = 'away' | 'trading' | 'coins' | 'owned' | 'none' | 'fishing' | 'lit';
 
 export type CandleMessage =
   /** The lamps a player has, and the one that hangs from their boat. */

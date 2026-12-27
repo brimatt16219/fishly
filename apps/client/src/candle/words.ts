@@ -3,6 +3,7 @@ import type { CandleProblem } from '@fishly/shared';
 import { blank, fill, type Sprite, stamp } from '../ui/pixelArt';
 
 export const CANDLE_PROBLEMS: Readonly<Record<CandleProblem, string>> = {
+  trading: 'Finish your trade first.',
   away: 'You are too far off for that.',
   coins: 'You do not have the coins.',
   owned: 'You have that one.',

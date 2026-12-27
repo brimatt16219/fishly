@@ -191,7 +191,7 @@ export class Candle {
     const lamp = this.rules.lamps.find((one) => one.id === id);
     const { shelf } = this.rules;
     if (!had || !lamp) return 'none';
-    if (this.room.isTrading(seat)) return 'away';
+    if (this.room.isTrading(seat)) return 'trading';
     if (!this.room.stands(seat, shelf, shelf.reach + SLACK)) return 'away';
     if (hasLamp(this.rules, had, id)) return 'owned';
     if (this.host.aboardOf(seat.id).some((one) => one.host.busy)) return 'fishing';
