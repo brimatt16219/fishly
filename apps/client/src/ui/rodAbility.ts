@@ -6,6 +6,7 @@ import {
   heatOf,
   isHungry,
   leavesOn,
+  pieceNow,
   type ReelSetup,
   type ReelState,
   rodGrowth,
@@ -13,7 +14,7 @@ import {
   untilBeat,
 } from '@fishly/shared';
 import { formatWeight } from '../fishing/format';
-import { statWords } from './givesWords';
+import { givesWords, statWords } from './givesWords';
 import { coins } from './ListPanel';
 import { BLUE, CREAM, DARK, GOLD, GREEN, LIFT, ORANGE, PINK } from './palette';
 import { blank, fill, overlay, type Sprite, stamp } from './pixelArt';
@@ -85,6 +86,10 @@ export function pipsOf(
   if (gives.chill) return { kind: 'flake', lit: kept.turns, of: gives.chill.most };
   if (gives.sprouts) {
     return { kind: 'leaf', lit: leavesOn(gives.sprouts, kept), of: gives.sprouts.most };
+  }
+  if (gives.pieces) {
+    const { length } = gives.pieces;
+    return { kind: 'bell', lit: (kept.turns % length) + 1, of: length };
   }
   if (gives.helper) return { kind: 'gull', lit: kept.turns, of: gives.helper.every };
   if (gives.chord) return { kind: 'bell', lit: kept.turns, of: gives.chord.every };
@@ -173,6 +178,8 @@ export function keptWords({ gives }: Pick<Rod, 'gives'>, kept: RodKept): string[
         : `Clean catches: ${kept.turns} of ${every}`,
     );
   }
+  const piece = pieceNow(gives, kept);
+  if (piece) words.push(`${piece.name}: ${givesWords(piece.gives).join(', ')}`);
   if (sprouts) words.push(`Leaves: ${leavesOn(sprouts, kept)} of ${sprouts.most}`);
   if (chord) {
     words.push(

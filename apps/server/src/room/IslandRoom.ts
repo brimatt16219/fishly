@@ -43,6 +43,7 @@ import {
   type AltarProblem,
   type AltarRequest,
   addToBook,
+  anHour,
   animalsComing,
   asksMore,
   type BagMessage,
@@ -96,6 +97,7 @@ import {
   fishFor,
   floorSpot,
   GROTTO_AT,
+  type GrabWon,
   type GuideEvent,
   type GuideMessage,
   glideFrom,
@@ -214,6 +216,7 @@ import {
   type TrapMessage,
   type TrapProblem,
   type TrapRequest,
+  teapotFish,
   timeOfDay,
   titleEarned,
   toBoat,
@@ -326,6 +329,7 @@ import { type Afloat, Fleet } from './Fleet.ts';
 import { Fleeting } from './Fleeting.ts';
 import { Forts } from './Forts.ts';
 import { Glides } from './Glides.ts';
+import { Grab, type GrabPaid } from './Grab.ts';
 import { Grove } from './Grove.ts';
 import { Guilds, type Scoring } from './Guilds.ts';
 import { HalfMade } from './HalfMade.ts';
@@ -1572,6 +1576,23 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     roomOf: (seat) => this.insides.roomOf(seat),
     whole: (seat, wage, record) => this.roundDone(seat, wage, record),
   });
+  /** The cranes of Lashings, the maps and the chests. */
+  private readonly grab = new Grab(this.around, seconds, {
+    seed: newSeed,
+    wall: () => Date.now() + this.dateShift,
+    hour: (seat) => {
+      const { week } = islandSettings.content;
+      return anHour(week, bandOf(this.weekPlayer(seat), week));
+    },
+    rod: ({ host: { rodInHand } }) => ({
+      strength: rodInHand.stats.strength,
+      hauls: rodInHand.gives?.hauls ?? 1,
+    }),
+    boatOf: ({ aboard }) => aboard && this.fleet.of(aboard.ownerId)?.at,
+    pay: (seat, record, won, stock, seed) => this.payGrab(seat, record, won, stock, seed),
+    keep: (seat, record) => this.write(seat, (store, who) => store.setQuest(who, record)),
+    did: (seat, act) => this.quest(seat, { type: 'acted', act, count: 1 }),
+  });
   /** The round of the crown of Stormcrown. A time from before counts for a quest taken since. */
   private readonly ring = new Ring(this.around, 'ring', (seat, mark, quest) =>
     this.quest(seat, { type: 'sailed', course: 'ring', ...(mark && { mark }) }, quest),
@@ -1668,6 +1689,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.state.night = this.market.night;
       this.lampRound.tick();
       this.bill.tick();
+      this.grab.tick();
       this.caves.tick();
       this.state.hooks = this.caves.hung;
       this.longCold.tick(CLOCK_WRITE_MS / 1000);
@@ -1976,6 +1998,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       const seat = this.seats.get(client.sessionId);
       if (seat) this.bill.receive(seat, message);
     });
+    this.onMessage(ROOM.grab, (client, message: unknown) => {
+      const seat = this.seats.get(client.sessionId);
+      if (seat) this.grab.receive(seat, message);
+    });
     this.onMessage(ROOM.crews, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
       if (seat) this.crews.receive(seat, message);
@@ -2194,7 +2220,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       content: islandSettings.content,
       send: (message: ServerMessage) => {
         if (message.type === 'missed') this.counts.missed();
-        if (message.type === 'result' && message.outcome === 'escaped') this.gotAway(id);
+        if (message.type === 'result' && message.outcome === 'escaped' && !message.splice) {
+          this.gotAway(id);
+        }
         this.clients.getById(id)?.send(ROOM.fishing, message);
       },
       later: (task, ms) => {
@@ -2500,6 +2528,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.dangles.greet(seat);
     this.lampRound.arrived(seat, saved?.quests);
     this.bill.arrived(seat, saved?.quests);
+    this.grab.arrived(seat, saved?.quests);
     this.daylight.arrived(seat, saved?.quests);
     this.pod.arrived(seat, saved?.quests);
     this.glides.arrived(seat, saved?.quests);
@@ -3127,6 +3156,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.market.greet(seat);
     this.lampRound.greet(seat);
     this.bill.greet(seat);
+    this.grab.greet(seat);
     this.daylight.greet(seat);
     this.pod.greet(seat);
     this.glides.greet(seat);
@@ -3232,6 +3262,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.ledges.gone(seat);
       this.lampRound.left(seat);
       this.bill.left(seat);
+      this.grab.left(seat);
       this.caves.leave(seat);
       this.choir.left(seat.id);
       this.dangles.left(seat.id);
@@ -7534,6 +7565,49 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     return paid.coins;
   }
 
+  /** What came up at the cranes of Lashings: the coins and things with the record, and then each fish. */
+  private payGrab(
+    seat: Seat,
+    record: QuestRecord,
+    won: GrabWon,
+    parts: Readonly<Record<string, number>>,
+    seed: number,
+  ): GrabPaid {
+    const { content } = islandSettings;
+    const { xp } = won;
+    const coins = seat.bag.paid({ coins: won.coins }).coins;
+    const bait = Object.entries(won.bait).flatMap(([id, count]) => {
+      const { bait: kept } = seat.bag.keep({ coins: 0, bait: { id, count } });
+      return kept.count > 0 ? [kept] : [];
+    });
+    const stock = seat.bag.pouch.add(parts);
+    const [first, ...others] = bait;
+    this.write(seat, (store, who) =>
+      store.setQuest(who, record, { counted: true, pay: { coins, xp, bait: first, stock } }),
+    );
+    // Whatever kinds of bait there are beside the first are paid one by one.
+    for (const one of others) {
+      this.write(seat, (store, who) => store.pay(who, { coins: 0, xp: 0, bait: one }, 'grab'));
+    }
+    seat.host.gainXp(xp);
+    const { hour, weather, season } = this.state;
+    const sky = { time: timeOfDay(hour), weather, season };
+    const fish = Array.from({ length: Math.min(won.fish, seat.bag.room) }, (_, i) =>
+      teapotFish(content, sky, streamSeed(seed, `teapot ${i}`)),
+    ).flatMap((one) => one ?? []);
+    for (const caught of seat.host.landOthers(fish)) {
+      const landed = this.keepFish(seat, caught, false);
+      this.write(seat, (store, who) => store.dived(who, landed, record));
+    }
+    this.afterHaul(seat);
+    return {
+      coins,
+      bait: Object.fromEntries(bait.map(({ id, count }) => [id, count])),
+      stock,
+      fish: fish.map(({ fishId }) => fishId),
+    };
+  }
+
   /** Something a player did, which may move their quests on. */
   private quest(seat: Seat, event: QuestEvent, only?: string): void {
     if (only === undefined) this.jobs.happened(seat, event);
@@ -8102,6 +8176,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       rains,
       sweetNod,
       rodJobs,
+      grab,
       raft,
       drift: lights,
       oddDay,
@@ -8261,6 +8336,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.temple.force(seat, rains as number);
     }
     if (rodJobs === true && seat) this.tackle.finish(seat);
+    if (grab && seat) this.grab.putIn(seat, grab);
     if (sweetNod === true && seat) this.hazards.give(seat, 'sweet-nod');
     // Any gear by its id for that visit, or the warmest suit there is.
     const lent =

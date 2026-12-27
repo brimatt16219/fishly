@@ -198,6 +198,24 @@ export interface GearGives {
     wait: number;
     coat?: { id: string; chance: number };
   };
+  /**
+   * It is made of so many pieces, and one of them does the work at a time: each fish landed on it
+   * hands on to the next, clean or not, and after the last the first comes round again.
+   */
+  pieces?: readonly RodPiece[];
+  /** What a grab brings up from the Dregs counts so many times, all but charts and chests (`grab.ts`). */
+  hauls?: number;
+  /**
+   * Once for each fish: if it gets away in the fight the line is spliced, and for so many `seconds`
+   * the same fish may be taken up again, with the reel so much fuller at the `start`.
+   */
+  splice?: { seconds: number; start: number };
+}
+
+/** One piece of a rod that is made of several. */
+export interface RodPiece {
+  name: string;
+  gives: Pick<GearGives, 'stats' | 'heavier' | 'xp' | 'coats' | 'giants' | 'second' | 'hook'>;
 }
 
 export const INSTRUMENTS = ['strings', 'drum', 'reeds', 'pipes'] as const;
@@ -226,7 +244,7 @@ export interface RodKept {
   falls: number;
   /** Fish it has eaten. For one that is a cup, since it was last empty. */
   meals: number;
-  /** Clean catches since the helper last came, or since it last left something in the water; or the voices of a chord. */
+  /** Clean catches since the helper last came, or since it last left something in the water; the voices of a chord, or the piece of a rod whose turn it is. */
   turns: number;
   /**
    * The last kinds of fish landed on it, none of them twice, by id: for one that sprouts, or has a

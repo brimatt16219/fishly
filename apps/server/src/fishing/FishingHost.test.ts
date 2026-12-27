@@ -1290,6 +1290,43 @@ describe('a rod with something of its own', () => {
     expect(one.kept().falls).toBe(0);
   });
 
+  it('is spliced once for each fish: the same one may be taken up again, with the reel fuller', () => {
+    const lost: string[] = [];
+    const one = holding('long-splice-rod', {}, { lost: ({ how }) => lost.push(how) });
+    const fights = () => one.game.sent.flatMap((told) => (told.type === 'fight' ? [told] : []));
+    const slip = () => one.game.host.receive({ type: 'input', step: 99_999, held: true } as never);
+    one.bite();
+    const drop = () => {
+      one.game.host.receive({ type: 'toggle', step: 99_999 } as never);
+      if (one.game.last()?.type !== 'result') slip();
+    };
+    drop();
+    expect(one.game.last()).toEqual({ type: 'result', outcome: 'escaped', splice: 8 });
+    expect(lost).toEqual([]);
+    one.game.advance(5_000);
+    one.game.host.receive({ type: 'hook' });
+    const [first, second] = fights();
+    expect(second?.setup.start).toBeCloseTo((first?.setup.start ?? 0) + 0.15);
+    expect(second?.path).toEqual(first?.path);
+    drop();
+    expect(one.game.last()).toEqual({ type: 'result', outcome: 'escaped' });
+    expect(lost).toEqual(['slipped']);
+    // Whoever does not take it up has lost it.
+    one.bite();
+    drop();
+    one.game.advance(9_500);
+    expect(one.game.last()).toEqual({ type: 'missed' });
+    expect(lost).toEqual(['slipped', 'slipped']);
+  });
+
+  it('hands on from piece to piece with each fish, clean or not', () => {
+    const one = holding('jury-rig-rod', { turns: 5 });
+    one.land();
+    expect(one.kept().turns).toBe(6);
+    one.land();
+    expect(one.kept().turns).toBe(0);
+  });
+
   it('takes presses on the beat with a rod that has one, and hears nothing of them with any other', () => {
     const one = holding('cradlerail-rod');
     one.bite();

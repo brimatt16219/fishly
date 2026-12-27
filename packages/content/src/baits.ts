@@ -2,6 +2,7 @@ import { BAND_BAITS } from './bandGear.ts';
 import { DANGLES_BAITS } from './danglesGear.ts';
 import { DAYLIGHT_BAITS } from './daylightGear.ts';
 import { FROST_BAITS } from './frostGear.ts';
+import { LASHINGS_BAITS } from './lashingsGear.ts';
 import { LATE_BAITS } from './lateGear.ts';
 import { LOVED_BAITS } from './lovedFish.ts';
 import { ODD_BAITS } from './oddBaits.ts';
@@ -211,6 +212,7 @@ export const BAITS: readonly Bait[] = [
   ...LOVED_BAITS,
   ...FROST_BAITS,
   ...SWELTER_BAITS,
+  ...LASHINGS_BAITS,
   ...DAYLIGHT_BAITS,
   ...DANGLES_BAITS,
   ...STORM_BAITS,

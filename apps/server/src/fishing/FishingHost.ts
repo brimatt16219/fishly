@@ -355,6 +355,8 @@ interface Hooked {
   gear: Gear;
   /** Where the bobber lies. None for a fish that never took one. */
   spot?: Spot;
+  /** Its line was spliced once, and is not again. */
+  spliced?: true;
 }
 
 interface Fighting {
@@ -1414,6 +1416,7 @@ export class FishingHost {
   private lose(late = false, spent = 0): void {
     if (this.endTrial(late ? 'late' : 'lost')) return;
     this.forget(spent);
+    if (!late && this.splice()) return;
     // The connection's fault is nobody's loss.
     if (!late) this.gotAway('slipped');
     this.letGo();
@@ -1423,6 +1426,36 @@ export class FishingHost {
         ? { type: 'result', outcome: 'escaped', late: true }
         : { type: 'result', outcome: 'escaped' },
     );
+  }
+
+  /**
+   * The line of a rod that is spliced: the fish that has just got away may be taken up again for a
+   * while, once. It is the same fish in the same mood, and the reel starts fuller. Not for a great
+   * one of a hunt or a shared fight, which are others' too.
+   */
+  private splice(): boolean {
+    const { hooked } = this;
+    const splice = hooked?.gear.splice;
+    if (!hooked || !splice || hooked.spliced || hooked.water.hunt || hooked.water.told) {
+      return false;
+    }
+    this.clearTimers();
+    const { gear } = hooked;
+    const start = (gear.reel.start ?? 0) + splice.start;
+    this.hooked = { ...hooked, spliced: true, gear: { ...gear, reel: { ...gear.reel, start } } };
+    this.fighting = undefined;
+    this.stage = 'biting';
+    this.bittenAt = this.options.now();
+    this.struckBy = this.bittenAt + splice.seconds * 1000;
+    this.options.send({ type: 'result', outcome: 'escaped', splice: splice.seconds });
+    const lateBy = this.options.content.rules.bite.lateSeconds;
+    this.after((splice.seconds + lateBy) * 1000, () => {
+      this.gotAway('slipped');
+      this.letGo();
+      this.reset();
+      this.options.send({ type: 'missed' });
+    });
+    return true;
   }
 
   private equip(rodId: string): void {

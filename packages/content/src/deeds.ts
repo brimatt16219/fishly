@@ -3,6 +3,7 @@ import { ROSE_DEED } from './choirTale.ts';
 import { SKYHOOK_DEED } from './danglesTale.ts';
 import { AMBERLINE_DEED } from './daylightTale.ts';
 import { NIGHT_DEED } from './godsdeepTale.ts';
+import { JURY_RIG_DEED } from './lashingsGear.ts';
 import { STEPS } from './maps/coralSteps.ts';
 import { JAW } from './maps/emberjawCaldera.ts';
 import { DECK, LAWN, SAND } from './maps/rows.ts';
@@ -737,6 +738,7 @@ export const DEEDS: readonly Quest[] = [
   ROSE_DEED,
   NIGHT_DEED,
   RAINSTICK_DEED,
+  JURY_RIG_DEED,
   AMBERLINE_DEED,
   SKYHOOK_DEED,
 ];

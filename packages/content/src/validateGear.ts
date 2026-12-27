@@ -52,6 +52,7 @@ const LIMITS = {
   shoal: [0.2, 0.6],
   stir: [1.1, 2],
   plumb: [0.3, 0.9],
+  hauls: [2, 2],
 } as const;
 const REEL_LIMITS = { fill: [0.5, 2], start: [0.01, 0.3], drain: [0.3, 1], slack: [1, 3] } as const;
 
@@ -62,6 +63,14 @@ export function checkGives(
   { variants, areas }: Pick<Content, 'variants' | 'areas'>,
 ): void {
   if (Object.keys(gives).length === 0) entry.fail('gives nothing.');
+  if (gives.splice) {
+    entry.range('gives.splice.seconds', gives.splice.seconds, 4, 12);
+    entry.range('gives.splice.start', gives.splice.start, 0.05, 0.3);
+  }
+  if (gives.pieces) {
+    entry.whole('gives.pieces', gives.pieces.length, 3, 7);
+    for (const piece of gives.pieces) checkGives(entry, piece.gives, { variants, areas });
+  }
   for (const [name, [least, most]] of Object.entries(LIMITS)) {
     const value = gives[name as keyof typeof LIMITS];
     if (value !== undefined) entry.range(`gives.${name}`, value, least, most);

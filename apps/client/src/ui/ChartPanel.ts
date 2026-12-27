@@ -106,6 +106,7 @@ export class ChartPanel extends GameWindow {
   private hidden: readonly string[] = [];
   private traps: readonly Trap[] = [];
   private dig: Spot | undefined;
+  private chest: { x: number; z: number } | undefined;
   private player: Standing | undefined;
   private step = 0;
   /** The middle of what is shown, in the sea, and the steps there are for a window of this size. */
@@ -204,6 +205,12 @@ export class ChartPanel extends GameWindow {
   /** Where the player's map says to dig, or nowhere without one. */
   setMap(map: { place: string; x: number; z: number } | null): void {
     this.dig = map ?? undefined;
+    this.shown = '';
+  }
+
+  /** Where the cross of a map out of the Dregs is. */
+  setChest(spot: { x: number; z: number } | undefined): void {
+    this.chest = spot;
     this.shown = '';
   }
 
@@ -332,6 +339,7 @@ export class ChartPanel extends GameWindow {
     if (lying && Math.hypot(lying.x - at.x, lying.z - at.z) > ABOARD) {
       marks.push(mark(lying, 'Your boat', 5, { sign: 'boat' }));
     }
+    if (this.chest) marks.push(mark(this.chest, 'Your map of four corners', 6, { sign: 'cross' }));
     if (this.dig) marks.push(mark(this.dig, 'Your map: dig here', 6, { sign: 'cross' }));
     const leads = quest?.();
     if (leads) marks.push(mark(leads, leads.words, 7, { sign: 'quest' }));

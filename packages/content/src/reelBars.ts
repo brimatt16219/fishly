@@ -1889,4 +1889,55 @@ export const REEL_BARS: Readonly<Record<string, ReelBar>> = {
       ),
     ],
   },
+
+  // ------------------------------------------------ Lashings: hooks, rope, and whatever was there
+  'grabble-rod': {
+    rim: 'A',
+    track: 'X',
+    rest: 'U',
+    fill: 't',
+    grain: 'F',
+    weave: WEAVE.rungs,
+    mark: 'g',
+    fish: FISH.long,
+    cap: art(
+      '...AA./..AaaA/..A..A/...AA./...AA./..eAAe/.eAaaA/.AaaaA/.AaaaA/.eAaaA/..eAAe/...AA./.A.AA./AA.AA./A..AA./AA.AA./.AAAA.',
+    ),
+    crest: [
+      art(
+        '.......A......./......AaA....../.......A......./..A..AAAAA..A../.AA.AA.A.AA.AA./..AAA..A..AAA..',
+      ),
+    ],
+  },
+  'long-splice-rod': {
+    rim: 'b',
+    track: 'C',
+    rest: 'c',
+    fill: 'y',
+    grain: 'h',
+    weave: WEAVE.slant,
+    mark: 'w',
+    fish: FISH.round,
+    cap: art(
+      '..bbb./.bBBbb/.bB.Bb/.bbBBb/..bbb./...bB./..bbB./..bBb./..Bbb./..rrr./..wrw./..rrr./..bbB./..bBb./..Bbb./..bbB./...b../..b.b.',
+    ),
+    crest: [art('....bbb.bbb..../...bB.Bbb.Bb.../bbbb..bBb..bbbb/...bB.Bbb.Bb.../....bbb.bbb....')],
+  },
+  'jury-rig-rod': {
+    rim: 'G',
+    track: 'K',
+    rest: 'S',
+    fill: 'h',
+    grain: 'y',
+    weave: WEAVE.planks,
+    mark: 'W',
+    fish: art('##....##./###..####/.########/###..####/##....##.'),
+    cap: art(
+      '...GG./..GgG./..GGG./..bbb./..rrr./..BBB./..BcB./..BBB./..www./..AaA./.AaaaA/..AaA./..www./..ccc./..cBc./..ccc./..rrr./..eee./..e.e.',
+    ),
+    crest: [
+      art('.g.....A....r../ggg...AaA..rrr./.g...AaaaA..r../bbbbbbbbbbbbbbb/.B.w.B.w.B.w.B.'),
+      art('g......A.....r./gg...AaA...rrr./g...AaaaA....r./bbbbbbbbbbbbbbb/.w.B.w.B.w.B.w.'),
+    ],
+  },
 };

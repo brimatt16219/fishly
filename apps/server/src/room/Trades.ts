@@ -126,6 +126,7 @@ export const WAITS_FOR_TRADE: Readonly<Record<keyof typeof ROOM, boolean>> = {
   within: true,
   lamps: true,
   bill: true,
+  grab: true,
   bell: false,
   // A lamp costs coins, and is refused while one trades.
   candle: true,

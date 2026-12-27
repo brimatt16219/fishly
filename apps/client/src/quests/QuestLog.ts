@@ -1,4 +1,5 @@
 import {
+  type ActId,
   ARCHES,
   CASES,
   DANGLES,
@@ -171,6 +172,8 @@ export interface QuestLogOptions {
   lampAhead?: () => QuestTarget | undefined;
   /** Where a round by boat begins. */
   ringStart?: (course: SailCourse) => { x: number; z: number; reach: number } | undefined;
+  /** Where something to do with the grabs and maps of Lashings is done. */
+  grab?: (act: ActId) => { x: number; z: number; reach: number } | undefined;
   /** Where the oldest beast of Old Daylight is now. */
   oldest?: () => { x: number; z: number; reach: number } | undefined;
   /** Where something about the storm of the Stormcrown Isles is to be done just now. */
@@ -672,7 +675,12 @@ export class QuestLog {
         return { x, z, reach: Math.min(halfX, halfZ) };
       }
       case 'act':
-        return buildSpot(task.act) ?? undertowSpot(task.act, from) ?? actSpot(task.act, from);
+        return (
+          this.options.grab?.(task.act) ??
+          buildSpot(task.act) ??
+          undertowSpot(task.act, from) ??
+          actSpot(task.act, from)
+        );
       case 'walk':
         return this.options.oldest?.();
       case 'snatch':

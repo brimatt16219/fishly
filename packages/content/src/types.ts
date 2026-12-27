@@ -48,6 +48,7 @@ import type {
 } from './gearTypes.ts';
 import type { GlideRules } from './gliders.ts';
 import type { DeepRules, LedgeRules } from './godsdeepTypes.ts';
+import type { GrabOdds, GrabRules } from './grabTypes.ts';
 import type { GuestRules } from './guests.ts';
 import type { GuildRules } from './guildTypes.ts';
 import type { HalfMadeRules } from './halfMadeTypes.ts';
@@ -101,6 +102,7 @@ export type * from './danglesTypes.ts';
 export type * from './daylightTypes.ts';
 export type * from './dreamTypes.ts';
 export type * from './frostTypes.ts';
+export type * from './grabTypes.ts';
 export type * from './homeTypes.ts';
 export type * from './insideTypes.ts';
 export type * from './lampTypes.ts';
@@ -234,6 +236,7 @@ export const OWN_MOVES = [
   'wing-dust',
   'new-moon',
   'settling-up',
+  'fins-up',
   'going-up',
 ] as const;
 export type OwnMoveId = (typeof OWN_MOVES)[number];
@@ -643,7 +646,7 @@ export interface Bait {
   /** An hour that fish believe it is while it is on the hook (`GearGives.lends`). */
   lends?: { time?: TimeOfDay; weather?: Weather };
   /** What gear gives besides its stats, of which a bait has only these. */
-  gives?: Pick<GearGives, 'xp' | 'heavier' | 'giants' | 'outOfHours' | 'reel'>;
+  gives?: Pick<GearGives, 'xp' | 'heavier' | 'giants' | 'outOfHours' | 'reel' | 'bait'>;
   /**
    * It calls what is great: with this chance a cast counts as beside a great dark shape, and each
    * fish landed on it counts so many times towards a hunt that catches bring on.
@@ -1601,6 +1604,9 @@ export interface Content {
   market: MarketRules;
   lamps: LampRules;
   bill: BillRules;
+  /** The cranes of Lashings, and what only the room knows of them. */
+  grab: GrabRules;
+  grabOdds: GrabOdds;
   /** What there is to be found out, and by the id of its quest what talks somebody round. */
   cases: readonly CaseRules[];
   persuasions: Readonly<Record<string, Persuasion>>;

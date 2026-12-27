@@ -349,6 +349,44 @@
   margin: 0;
 }
 
+/* ----------------------------------------------- the grab of Lashings, and its maps */
+#grab .list {
+  touch-action: none;
+}
+#grab .tray {
+  display: block;
+  margin: 0 auto;
+  image-rendering: pixelated;
+}
+#grab .winder {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#grab .winder.held {
+  background-color: #b8862a;
+}
+#map-table .map-board {
+  display: grid;
+  grid-template-columns: max-content max-content;
+  justify-content: center;
+  gap: 4px;
+}
+#map-table .map-place {
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  padding: 4px;
+  background-color: #1c2a3a;
+}
+#map-table .map-place.taken {
+  background-color: #ffd84a;
+}
+#map-table .map-place canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+
 /* ------------------------------------------- what somebody of a crew says of a job */
 #crew .asked {
   margin: 4px 8px 14px 0;

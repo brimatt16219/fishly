@@ -45,6 +45,7 @@ export const CATCH_RULES: CatchRules = {
       bogwrapped: { chance: 0.008, area: 'mistmere-fen' },
       quenched: { chance: 0.008, area: 'emberjaw-caldera' },
       rimeclad: { chance: 0.008, area: 'frostspire-reach' },
+      barnacled: { chance: 0.008, area: 'lashings' },
       pitcherlit: { chance: 0.008, area: 'swelter' },
       thundermarked: { chance: 0.003, area: 'stormcrown-isles' },
       choirglass: { chance: 0.003, area: 'sunken-choir' },

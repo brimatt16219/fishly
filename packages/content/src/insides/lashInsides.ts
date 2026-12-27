@@ -188,7 +188,7 @@ export const LASH_INSIDES: readonly Inside[] = [
         pools: [
           {
             area: 'lashings',
-            habitat: 'dregs',
+            habitat: 'bilge',
             pool: 'bilge',
             glow: { rim: 0xa8f4e4, deep: 0x1f5a5c, light: 0xe8fff8 },
             shines: [

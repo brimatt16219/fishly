@@ -175,6 +175,9 @@ export const ACTS = [
   'plug',
   'tune',
   'dress',
+  'haul',
+  'map',
+  'chest',
   'build',
   'set-light',
 ] as const;
