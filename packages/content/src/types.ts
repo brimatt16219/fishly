@@ -1481,6 +1481,8 @@ export interface Content {
   once: OnceRules;
   /** The chance of one that comes once with each cast in its area. */
   onceChance: number;
+  /** The chance of an animal of the sea with each cast into its water (`seaAnimals.ts`). */
+  seaAnimalChance: number;
   hold: HoldRules;
   crust: CrustRules;
   /** The jugs of Swelter, and the Basin they are poured into. */

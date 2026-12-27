@@ -10,6 +10,7 @@ import {
   LOOKS,
   ROD_AURAS,
   ROD_GLOWS,
+  seaAnimalOf,
   TITLES,
   VARIANTS,
 } from '@fishly/content';
@@ -135,6 +136,8 @@ const BEND_FIGHT = 0.3;
 export interface OthersWorld {
   ripple(x: number, z: number): void;
   splash(x: number, z: number, droplets: number, power: number): void;
+  /** An animal of the sea that had hold of their float comes up beside it. Takes the model over. */
+  letGo?(model: FishModel, at: THREE.Vector3, person: THREE.Vector3): void;
   /** Light bursting from a player who reached a new level; `x, y, z` is their feet. */
   levelUp?(x: number, y: number, z: number): void;
   /** The ground's height under a spot near `feet`, or nothing. */
@@ -443,10 +446,18 @@ class Other {
     const model = new FishModel(design, variantOf(shown), true);
     model.root.scale.setScalar(shownScale(model, 1, SMALLEST_SHOWN));
     model.root.rotation.order = 'YXZ';
+    if (seaAnimalOf(shown.fishId) && this.world.letGo) {
+      this.world.letGo(model, this.line.bobberPosition, this.character.root.position);
+      return;
+    }
     this.group.add(model.root);
     const size = shown.size === 'tiny' ? 'Tiny ' : shown.size === 'giant' ? 'Giant ' : '';
     const name = fishName(shown, { fish: FISH, variants: VARIANTS });
-    const caught = shown.catcher === undefined ? '' : `\nCaught by ${shown.catcher}`;
+    const caught = shown.net
+      ? `\nAnd the whole school, ${shown.net} in all`
+      : shown.catcher === undefined
+        ? ''
+        : `\nCaught by ${shown.catcher}`;
     this.held = { model, shown, words: `${size}${name}  ${formatWeight(shown.grams)}${caught}` };
     if (shown.level !== undefined) this.held.level = shown.level;
     // The line may already be in, if the room's word on it came first.

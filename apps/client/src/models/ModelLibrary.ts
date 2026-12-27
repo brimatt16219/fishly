@@ -141,6 +141,7 @@ const LATER_PACKS = [
   'festival',
   'pets',
   'gliders',
+  'shore',
 ];
 /** Milliseconds before a file that did not come is asked for again. */
 const RETRY_MS = 5000;

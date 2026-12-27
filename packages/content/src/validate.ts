@@ -315,8 +315,10 @@ function checkSpecies(species: FishSpecies, entry: Entry): void {
   entry.text('hint', species.hint, LONGEST_HINT);
 
   const { min, max } = species.weight;
+  // Only a wonder may be a giant: 120 tonnes, and about 200 when it comes up larger than its kind.
+  const most = isWonder(species.rarity) ? 120_000 : 5000;
   const weightSound =
-    entry.range('weight.min', min, 0.001, 5000) && entry.range('weight.max', max, 0.001, 5000);
+    entry.range('weight.min', min, 0.001, most) && entry.range('weight.max', max, 0.001, most);
   if (weightSound && min >= max) {
     entry.fail(`weight.min (${min} kg) must be below weight.max (${max} kg).`);
   }

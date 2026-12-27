@@ -44,7 +44,16 @@ export const KILN: KilnRules = {
     {
       id: 'drop',
       name: 'Drop',
-      parts: ['harbour-amber', 'dream-down', 'spirit-wax', 'warm-marrow', 'honey-agate'],
+      parts: [
+        'harbour-amber',
+        'dream-down',
+        'spirit-wax',
+        'warm-marrow',
+        'honey-agate',
+        'milk-pearl',
+        'dusk-pearl',
+        'rain-pearl',
+      ],
       bubble: { y: 0.045, z: 0.24 },
     },
     {
@@ -56,13 +65,13 @@ export const KILN: KilnRules = {
     {
       id: 'bottle',
       name: 'Bottle',
-      parts: ['lamp-glass', 'noon-glass', 'lamp-paper', 'old-ice'],
+      parts: ['lamp-glass', 'noon-glass', 'lamp-paper', 'old-ice', 'kelp-pearl', 'ink-pearl'],
       bubble: { y: 0.03, z: 0.23 },
     },
     {
       id: 'hourglass',
       name: 'Hourglass',
-      parts: ['stair-chip', 'mosaic-tile', 'odd-boot'],
+      parts: ['stair-chip', 'mosaic-tile', 'odd-boot', 'sand-pearl'],
       bubble: { y: 0, z: 0.22 },
     },
     {
@@ -85,7 +94,14 @@ export const KILN: KilnRules = {
     {
       id: 'star',
       name: 'Star',
-      parts: ['star-iron', 'drowned-silver', 'star-rime', 'plum-quartz', 'pond-beryl'],
+      parts: [
+        'star-iron',
+        'drowned-silver',
+        'star-rime',
+        'plum-quartz',
+        'pond-beryl',
+        'moon-pearl',
+      ],
       bubble: { y: 0.1, z: 0.18 },
     },
     {
