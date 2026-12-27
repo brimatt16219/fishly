@@ -16,8 +16,8 @@ def grabble_rod(m, v):
         ring_on(m, z, "brass", 0.095, 0.06)
     # The claws: each goes out, up and back in, and its point is bright.
     for side in (-1, 1):
-        bent(m, [(1.42, side * 0.03), (1.36, side * 0.24), (1.52, side * 0.4), (1.74, side * 0.38)], "iron", 0.062, 0.042, 5)
-        stick(m, (1.74, side * 0.38), (1.85, side * 0.24), "ice", 0.046, 0.02)
+        bent(m, [(1.42, side * 0.03), (1.36, side * 0.24), (1.5, side * 0.4), (1.68, side * 0.38)], "iron", 0.062, 0.042, 5)
+        stick(m, (1.68, side * 0.38), (1.78, side * 0.24), "ice", 0.046, 0.02)
         m.loft([
             [(side * 0.02, -0.05, 1.4), (side * 0.02, 0.05, 1.4), (side * 0.02, 0.0, 1.5)],
             [(side * 0.3, -0.04, 1.46), (side * 0.3, 0.04, 1.46), (side * 0.27, 0.0, 1.54)],
@@ -41,11 +41,16 @@ def long_splice_rod(m, v):
         stick(m, (z0 - 0.05, y0 - 0.022), (min(TIP, z1 + 0.07), y1 + 0.022), ("woodPale", "crate")[i % 2], 0.062 - i * 0.004, 0.05 - i * 0.004)
     for i, (z, y) in enumerate(at[1:-1]):
         for k in range(3):
-            ring_on(m, z - 0.045 + k * 0.045, ("canvasRed", "canvas", "canvasRed")[k], 0.088 - i * 0.005, 0.034)
+            ring_on(m, z - 0.045 + k * 0.045, ("canvasRed", "canvas", "canvasRed")[k], 0.088 - i * 0.005, 0.034, 5)
         # The two ends of the binding stand off, as they do.
-        stick(m, (z + 0.04, y), (z + 0.11, y + (0.15 if i % 2 else -0.15)), "canvas", 0.026)
+        stick(m, (z + 0.04, y), (z + 0.15, y + (0.25 if i % 2 else -0.25)), "canvas", 0.042)
+    # What is left of the line, in a coil that hangs from the second splice.
+    coil = around(0.98, -0.27, 0.17, 7)
+    for a, b in zip(coil, coil[1:] + coil[:1]):
+        stick(m, a, b, "canvas", 0.046)
+    stick(m, (0.98, -0.04), (0.98, -0.12), "canvasRed", 0.04)
     # An eye at the end, which is how one knows a splice.
-    for a, b in zip(around(1.72, 0.13, 0.085, 8), around(1.72, 0.13, 0.085, 8)[1:] + around(1.72, 0.13, 0.085, 8)[:1]):
+    for a, b in zip(around(1.66, 0.13, 0.085, 6), around(1.66, 0.13, 0.085, 6)[1:] + around(1.66, 0.13, 0.085, 6)[:1]):
         stick(m, a, b, "canvas", 0.034)
     grip(m, "canvas", 0.058)
     ring_on(m, 0.1, "canvasRed", 0.075, 0.05)
