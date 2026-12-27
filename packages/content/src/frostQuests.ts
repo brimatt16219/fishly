@@ -509,17 +509,18 @@ export const FROST_QUESTS: readonly Quest[] = [
         },
       },
       {
-        goal: 'Bring Ivar Combe a Footwarmer',
+        goal: 'Show Ivar Combe a Footwarmer',
         waiting: 'From a bed. In the mouth of the giant in the north-east, on the shore. It swims.',
         task: {
-          by: 'bring',
+          by: 'show',
           person: 'ivar',
-          fish: 'footwarmer',
-          count: 1,
+          wants: { fish: 'footwarmer' },
           lines: [
-            'That is disgraceful. It is still hot. Whoever does he think he is?',
-            'We shall let it go in the bath when I have the pattern. One more. The fire is the hard one.',
+            'That is disgraceful. It is still hot. Hold it up, I need both hands to draw.',
+            'I have the pattern. You keep the fish. I should only sit on it. One more. The fire is the hard one.',
           ],
+          wrong:
+            'I have felt it, and it is as cold as I am. It must be one that somebody has slept on.',
         },
       },
       {

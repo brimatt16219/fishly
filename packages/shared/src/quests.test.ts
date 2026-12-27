@@ -126,7 +126,6 @@ describe('giving a quest up', () => {
       'one-fish-short': 1,
       'something-loud': 1,
       'three-kettles': 1,
-      'three-warm-things': 2,
       // Its first letter has a plank laid, and one may be standing beyond it.
       'to-whom-it-may-concern': 1,
       'something-to-hold': 6,
@@ -186,7 +185,34 @@ describe('the steps of a quest', () => {
     const all = having(quest, [land(true), land(true), land(true)], some);
     expect(all).toMatchObject({ step: 1, count: 0, done: false });
     expect(having(quest, [{ type: 'told', person: 'nell' }], all)).toBe(all);
-    expect(having(quest, [{ type: 'told', person: 'bascombe' }], all).done).toBe(true);
+    // He was the end of it once. Whoever stood here then is asked for a bow, and loses nothing.
+    const told = having(quest, [{ type: 'told', person: 'bascombe' }], all);
+    expect(told).toMatchObject({ step: 2, done: false });
+    const bow = {
+      type: 'did',
+      emote: 'bow',
+      x: 2,
+      z: 14.8,
+      time: 'day',
+      weather: 'clear',
+    } as const;
+    const ends = having(quest, [bow, { type: 'told', person: 'bascombe' }], told);
+    expect(ends.done).toBe(true);
+  });
+
+  it('leaves the fish with the player where people only look at it', () => {
+    for (const [id, step, person, fishId] of [
+      ['out-of-blue', 0, 'tobias', 'tessera-dragonet'],
+      ['thirty-teeth', 1, 'posy', 'toothbrush-goby'],
+      ['three-warm-things', 1, 'ivar', 'footwarmer'],
+    ] as const) {
+      const quest = questOf(id);
+      const at = { ...newQuest(id), step };
+      const show = (fish: string): QuestEvent => ({ type: 'shown', person, fish: caught(fish) });
+      expect(having(quest, [show('dock-sprat')], at), id).toBe(at);
+      const after = having(quest, [show(fishId)], at);
+      expect(after.done || after.step === step + 1, id).toBe(true);
+    }
   });
 
   it('counts a fish as rare as asked or rarer, from the right waters', () => {

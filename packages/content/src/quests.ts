@@ -45,6 +45,7 @@ import { SEVEN_QUESTS } from './places/sevenFolk.ts';
 import { SLAGWATER_QUESTS } from './places/slagwaterFolk.ts';
 import { TOAD_QUESTS } from './places/toadFolk.ts';
 import { TRADE_QUESTS } from './places/tradeQuests.ts';
+import { withHints } from './questHints.ts';
 import { ROOM_BELOW, SEA } from './sea.ts';
 import { STORM_QUESTS } from './stormTale.ts';
 import { SWELTER_QUESTS } from './swelterFolk.ts';
@@ -82,7 +83,7 @@ const LET_IN = { quests: ['a-light-that-answers'] } as const;
  * asks for nothing that needs luck without an end. The coins are up to a few
  * times what fishing for as long would bring, and no more.
  */
-export const QUESTS: readonly Quest[] = [
+const ALL_QUESTS: readonly Quest[] = [
   ...ISLES_QUESTS,
   // ------------------------------------------------------------ Lanternquay
   {
@@ -171,7 +172,23 @@ export const QUESTS: readonly Quest[] = [
         task: {
           by: 'talk',
           person: 'bascombe',
-          lines: ['I heard about the last one. My father would have nodded, and he never nodded.'],
+          lines: [
+            'I heard about the last one. My father would have nodded, and he never nodded.',
+            'So do it properly. Bow to the water. It let you have all five.',
+          ],
+        },
+      },
+      {
+        goal: 'Bow to the water beside Old Bascombe',
+        waiting: 'Bow. You did not do it alone. There was a good deal of sea in it.',
+        task: { by: 'emote', emote: 'bow', x: 1, z: 14.8, reach: 5 },
+      },
+      {
+        goal: 'Tell Old Bascombe it is done',
+        task: {
+          by: 'talk',
+          person: 'bascombe',
+          lines: ['It saw. It never shows anything, but it saw. Here. I dug these for you.'],
         },
       },
     ],
@@ -243,7 +260,26 @@ export const QUESTS: readonly Quest[] = [
         task: {
           by: 'talk',
           person: 'gideon',
-          lines: ['There she is. My grandmother cut that handle. I will put a bell on it.'],
+          lines: [
+            'There she is. My grandmother cut that handle. I will put a bell on it.',
+            'Stand there a moment, and be a tree. I have lost my eye for how far off they are.',
+          ],
+        },
+      },
+      {
+        goal: 'Stand still by Gideon, as a tree would',
+        waiting: 'Trees do not fidget. Stand quite still, and let me look at you.',
+        task: { by: 'still', x: -10.6, z: -0.6, reach: 5, seconds: 8 },
+      },
+      {
+        goal: 'Ask Gideon how you were',
+        task: {
+          by: 'talk',
+          person: 'gideon',
+          lines: [
+            'Four paces. Thank you. You make a good tree. You swayed in the right places.',
+            'This is for your trouble. A real one I would have watered.',
+          ],
         },
       },
     ],
@@ -437,7 +473,25 @@ export const QUESTS: readonly Quest[] = [
         task: {
           by: 'talk',
           person: 'odalys',
-          lines: ['Did you say good night to them? No matter. I will say it from here.'],
+          lines: [
+            'Did you say good night to them? No matter. I will say it from here.',
+            'Come back when they have slept a night. One never knows with cuttings.',
+          ],
+        },
+      },
+      {
+        goal: 'Let the cuttings have a day and a night',
+        waiting: 'Not yet. They have not stopped being surprised.',
+        task: { by: 'wait', days: 1 },
+      },
+      {
+        goal: 'Ask Odalys whether they have taken',
+        task: {
+          by: 'talk',
+          person: 'odalys',
+          lines: [
+            'All three have taken! They are settled in, and already not speaking to one another.',
+          ],
         },
       },
     ],
@@ -451,18 +505,22 @@ export const QUESTS: readonly Quest[] = [
     needs: { level: 10, visited: 'coral-steps' },
     ask: [
       'I am out of blue again, and the one thing on this island bluer than the sea is a fish.',
-      'Bring me a Tessera Dragonet from the pools. I only want to look at it. I will put it back.',
+      'Show me a Tessera Dragonet from the pools. I only want to look at it. The fish is yours.',
     ],
     steps: [
       {
-        goal: 'Bring Tobias a Tessera Dragonet',
+        goal: 'Show Tobias a Tessera Dragonet',
         waiting: 'A Tessera Dragonet. The pools on the steps have them, and they like the day.',
         task: {
-          by: 'bring',
+          by: 'show',
           person: 'tobias',
-          fish: 'tessera-dragonet',
-          count: 1,
-          lines: ['Look at that. How is anyone supposed to mix that? Thank you. Sit still, fish.'],
+          wants: { fish: 'tessera-dragonet' },
+          lines: [
+            'Look at that. How is anyone supposed to mix that? A little higher. Sit still, fish.',
+            'There. I have it. No, I have its elbow. That will have to do. Keep it, keep it.',
+          ],
+          wrong:
+            'A good fish, and the wrong blue. That one I can see out of the window for nothing.',
         },
       },
     ],
@@ -1161,6 +1219,9 @@ export const QUESTS: readonly Quest[] = [
   ...RIDE_QUESTS,
   ...GUEST_QUESTS,
 ];
+
+/** Every quest, the older ones with their hints and answers (`questHints.ts`). */
+export const QUESTS: readonly Quest[] = ALL_QUESTS.map(withHints);
 
 /**
  * Things in the world to turn or strike. How each is solved is in

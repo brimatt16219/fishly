@@ -1,6 +1,7 @@
 import type {
   FishSpecies,
   HiddenPlace,
+  OnceGift,
   Puzzle,
   Quest,
   QuestTask,
@@ -18,11 +19,13 @@ import {
   drawnOrder,
   FACES,
   freshPuzzle,
+  GIVEN_RECORD,
   isFresh,
   isWithPerson,
   LONG_KNOWN,
   litPieces,
   mayGiveUp,
+  mayHaveGift,
   mayTake,
   newQuest,
   newRequest,
@@ -84,6 +87,8 @@ export class Quests {
   /** Whom the player has talked to, and on which day; and how many fish have got away. */
   private readonly met = new Map<string, number>();
   private lost = 0;
+  /** What people have given them that is given once, by id. */
+  private readonly gifts: string[] = [];
   /** The fish each person had last, by person. Kept only while the player is here. */
   private readonly brought = new Map<string, string>();
   /** Puzzles as they stand, once touched on this visit. A solved one is a step done. */
@@ -98,6 +103,7 @@ export class Quests {
     this.seed = seed;
     for (const record of saved?.quests ?? []) {
       if (record.quest === PLACES_RECORD) this.found.push(...record.found);
+      if (record.quest === GIVEN_RECORD) this.gifts.push(...record.found);
       if (record.quest === PEOPLE_RECORD) {
         for (const [person, day] of peopleMet(record.found)) this.met.set(person, day);
         this.lost = record.count;
@@ -155,6 +161,7 @@ export class Quests {
       now,
       met: this.metInWords(),
       lost: this.lost,
+      gifts: [...this.gifts],
     };
   }
 
@@ -174,6 +181,23 @@ export class Quests {
     if (this.met.get(person) === today) return undefined;
     this.met.set(person, today);
     return this.peopleRecord;
+  }
+
+  /**
+   * Somebody gives the player a thing that is given once. Gives the gift and the record
+   * to save, or nothing if it is not for them or they have had it. The record counts the
+   * gifts, so that the store refuses to pay for the same one twice.
+   */
+  give(
+    giftId: string,
+    standing: Omit<QuestStanding, 'records'>,
+  ): { gift: OnceGift; record: QuestRecord } | undefined {
+    const gift = this.content.onceGifts.find(({ id }) => id === giftId);
+    const records = [...this.records.values()];
+    if (!gift || !mayHaveGift(gift, { ...standing, records }, this.gifts)) return undefined;
+    this.gifts.push(gift.id);
+    const found = [...this.gifts];
+    return { gift, record: { ...newQuest(GIVEN_RECORD), count: found.length, found } };
   }
 
   /** How many fish got away from them so far. */

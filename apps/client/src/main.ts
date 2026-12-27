@@ -4306,7 +4306,11 @@ async function start(): Promise<void> {
         quests: done.size,
         level: shownLevel ?? 1,
         rods: bag?.rods.length ?? 0,
+        coins: bag?.coins ?? 0,
       },
+      title: bookPanel.title,
+      boat: boats.of(link.id ?? '')?.boat.id,
+      name: myName,
       huntsHere: heardOf.here,
       huntsOver: heardOf.over,
       letterWaits: post.waiting > 0,
@@ -4911,10 +4915,11 @@ async function start(): Promise<void> {
       case 'found':
         say(findingWords(message.found));
         break;
-      // The talk says these two itself, unless it was shut meanwhile.
+      // The talk says these itself, unless it was shut meanwhile.
+      case 'gift':
       case 'paid':
         sound.play('coin');
-        if (!noticePanel.isOpen) say(`You got ${prizeWords(message).join(', ')}.`);
+        if (!noticePanel.isOpen) say(`You got ${prizeWords({ xp: 0, ...message }).join(', ')}.`);
         break;
       case 'refused':
         pressAgainAt = 0;

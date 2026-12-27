@@ -180,6 +180,7 @@ import { STORM } from './storm.ts';
 import { SWALLOW } from './swallow.ts';
 import { TEMPLE } from './temple.ts';
 import { TOGETHER } from './together.ts';
+import { ONCE_GIFTS, TOPICS } from './topics.ts';
 import { CAMPS, FOLLOWERS, INNS, KNOWERS, WALKERS } from './townLife.ts';
 import { TOWNS } from './towns.ts';
 import { TOWNSFOLK } from './townsfolk.ts';
@@ -408,6 +409,8 @@ export const CONTENT: Content = {
   daily: DAILY,
   festivals: FESTIVALS,
   festivalOdds: FESTIVAL_ODDS,
+  topics: TOPICS,
+  onceGifts: ONCE_GIFTS,
   drinks: DRINKS,
   pourers: POURERS,
   homes: HOMES,
