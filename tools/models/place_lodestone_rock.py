@@ -40,8 +40,8 @@ def isle_lodestone_rock(m, v):
     slab(m, land, LAWN, 0.4, [grow(pool, 0.1)]).paint("stormSlateTop")
     slab(m, grow(pool, 0.5), LAWN + 0.04, 0.1, [pool]).paint("rustStone")
     slab(m, grow(pool, 0.2), LAWN + 0.08, 0.08, [grow(pool, -0.06)]).paint("stormSlateLight")
-    # Its bed goes down in rings, darker to the stone.
-    for by, y, colour in ((0.2, -1.0, "stormShallow"), (-2.2, -0.98, "stormSea"), (-5.0, -0.96, "stormSlateDeep"), (-7.6, -0.94, "blackSandDark")):
+    # Its bed goes in rings, darker to the stone. All of it lies above the sea, which would foam over it.
+    for by, y, colour in ((0.2, -0.8, "stormShallow"), (-2.2, -0.78, "stormSea"), (-5.0, -0.76, "stormSlateDeep"), (-7.6, -0.74, "blackSandDark")):
         slab(m, grow(pool, by), LAWN + y, 0.16).paint(colour)
     # Rust, washed off everything, in streaks towards the middle.
     for i in range(34):
