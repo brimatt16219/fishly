@@ -2,7 +2,7 @@
  * The three levels of the Ninepenny Line (task 5.17): a hall for each colour that was dug
  * there, with the pool that the pigment ran into and the rails over it. Nobody walks here:
  * a car carries whoever is in it from one to the next (`lines.ts`). Outlines and rails are
- * in `ninepennyInsides.json`, which Blender reads too (tools/models/place_ninepenny_insides.py).
+ * in `ninepennyInsides.json`, which Blender reads too (tools/models/place_ninepenny_line.py).
  */
 
 import type { Inside, InsideRoom, RoomLook, RoomShape } from '../insideTypes.ts';

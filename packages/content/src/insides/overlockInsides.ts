@@ -2,7 +2,7 @@
  * The lake on top of the Overlock (task 5.17), twelve metres over the sea and under the
  * open sky. Boats come up to it in the tub (`overlock.ts`), and whoever has none takes the
  * stair. Outlines are in `overlockInsides.json`, which Blender reads too
- * (tools/models/place_overlock_lake.py).
+ * (tools/models/place_overlock.py).
  */
 
 import type { Inside, RoomShape } from '../insideTypes.ts';
@@ -48,6 +48,7 @@ export const OVERLOCK_INSIDE: Inside = {
         },
       ],
       things: [
+        ['ol-below', 0, 0, 0, 0],
         ['ol-stairhead', 25, L, -5.4, 0],
         ['ol-upper-hut', 24.6, L, 13.6, -90],
         ['bit-lamp-post', 21.6, L, -2.6, 0, 0],

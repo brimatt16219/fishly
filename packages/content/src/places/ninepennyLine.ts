@@ -35,7 +35,7 @@ export const NINEPENNY_LINE_PLACE: PlaceData = {
   shore: [['isle-ninepenny-line', 0, 0, 0]],
   cliffs: [
     ['isle-ninepenny-line-rock', 0, 0, 0],
-    ['nl-rails', 0, 0, 0],
+    ['isle-ninepenny-line-rails', 0, 0, 0],
     ['nl-hook', 13.4, 0, 1.6, -90],
   ],
   walkways: [['dock-end', 0, 0, 22.4]],

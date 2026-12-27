@@ -42,7 +42,7 @@ const runOf = (page: Page, line: LineId): Run | undefined => {
   return inner(page).lines.lines.get(line)?.runs.get(car);
 };
 const heard = (page: Page): LineMessage[] => (page.heard[ROOM.line] ?? []) as LineMessage[];
-const refusal = (page: Page) => heard(page).findLast(({ type }) => type === 'refused');
+const refusal = (page: Page) => heard(page).filter(({ type }) => type === 'refused').at(-1);
 
 const board = async (page: Page, { id, board: at }: typeof NINEPENNY_LINE): Promise<Run> => {
   page.stand(at.x, at.z);

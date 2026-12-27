@@ -86,8 +86,8 @@ export const CARRIED_FOLK: readonly Townsperson[] = [
     ],
   },
   {
-    id: 'cyril-points',
-    name: 'Cyril Points',
+    id: 'bernard-points',
+    name: 'Bernard Points',
     role: 'Guard, driver and buffet',
     ...ground,
     ...ninepenny(-4.8, 16.6),
@@ -117,8 +117,8 @@ export const CARRIED_FOLK: readonly Townsperson[] = [
     ],
   },
   {
-    id: 'ottoline-reed',
-    name: 'Ottoline Reed',
+    id: 'winnow-reed',
+    name: 'Winnow Reed',
     role: 'Keeps the rafts',
     ...ground,
     ...longWay(0.6, -2.6),
@@ -154,7 +154,7 @@ export const CARRIED_QUESTS: readonly Quest[] = [
     id: RAFTS,
     name: 'Who Brings Them Up',
     kind: 'errand',
-    giver: 'ottoline-reed',
+    giver: 'winnow-reed',
     needs: { level: 15 },
     ask: [
       'Rafts go down. That is what the river is for. And in the morning they are back, all five, dripping.',
@@ -223,10 +223,10 @@ export const CARRIED_QUESTS: readonly Quest[] = [
         },
       },
       {
-        goal: 'Tell Ottoline who brings them up',
+        goal: 'Tell Winnow who brings them up',
         task: {
           by: 'talk',
-          person: 'ottoline-reed',
+          person: 'winnow-reed',
           lines: [
             'Salt? In my spring? Then where it ends is where it... And they only ever go DOWN.',
             'All the way down, and there they are at the top. Oh, that is clever. I would never have dared.',
@@ -241,7 +241,7 @@ export const CARRIED_QUESTS: readonly Quest[] = [
     id: POTS,
     name: 'Four Pots',
     kind: 'errand',
-    giver: 'cyril-points',
+    giver: 'bernard-points',
     needs: { level: 40 },
     ask: [
       'They dug every colour there is in here, and look at my cars. Grey. They sent it all away.',
@@ -291,11 +291,11 @@ export const CARRIED_QUESTS: readonly Quest[] = [
         task: { by: 'catch', count: 2, area: 'midway-isles', habitat: 'red-sump' },
       },
       {
-        goal: 'Bring Cyril 2 Inkwell Gobies',
+        goal: 'Bring Bernard 2 Inkwell Gobies',
         waiting: 'For the lettering. They leave a full stop wherever they sit. I am short of them.',
         task: {
           by: 'bring',
-          person: 'cyril-points',
+          person: 'bernard-points',
           fish: 'inkwell-goby',
           count: 2,
           lines: [
@@ -304,10 +304,10 @@ export const CARRIED_QUESTS: readonly Quest[] = [
         },
       },
       {
-        goal: 'Hear what Cyril has painted',
+        goal: 'Hear what Bernard has painted',
         task: {
           by: 'talk',
-          person: 'cyril-points',
+          person: 'bernard-points',
           lines: [
             'One blue wheel, one yellow, one red, and the lamp is white, so that they can see the rest.',
             'I had some over. I did the sign. It says FREE now. That took all of it, so it had better be true.',
