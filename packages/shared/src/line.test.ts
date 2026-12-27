@@ -76,7 +76,7 @@ describe('a line', () => {
     const trickle = river.indexOf('trickle');
     expect(river.forkBy({ leg: trickle, s: 2 })).toBeUndefined();
     expect(river.forkBy({ leg: trickle, s: river.long(trickle) - 3 })).toEqual([
-      'the Idle Reeds',
+      'the Reeds',
       'the Chatter',
     ]);
   });

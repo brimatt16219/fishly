@@ -2280,6 +2280,7 @@ Proposed (task 5.17). Every name and number is a placeholder.
 - **The Long Way Down** (15 to 45, an isle at 60, -376, on the page of the Near Isles). A river begins in a wood on a small isle and is much longer than the isle. One steps onto a raft and is carried down it in about three minutes, through six pieces of country. **At two places it parts, and the raft goes where its riders lean:** reeds or stones, then a hill with a dark in it or a meadow. It comes out of a gap in the rock on the same isle, twenty steps from where it began, so the way back is a short walk. The errand Who Brings Them Up asks how the rafts get back to the top.
 - **Nobody is stuck on a ride.** Whoever is carried can get off at any moment, and stands at the landing they set out from. A lost connection does the same. A car or raft goes on for whoever is still on it. A rider who is halfway up in somebody's boat when its owner leaves is set down on land.
 - **Saved** are only the errands, the fish and what was found.
+- **Measured** with `pnpm places` against the places of the same levels, coins and XP an hour: the Long Way Down -5% and +2% with the Stairwright Rod, the Ninepenny Line +4% and +8% with the Ferrypole Rod, the Overlock +9% and +10% with the Moonrake Rod and level with the others with the Cradlerail Rod. The seconds in which a car waits or the tub is on its way are not counted.
 
 ### Ebb Street and the Unmoved
 

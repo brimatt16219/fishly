@@ -1,9 +1,9 @@
 import {
   INSIDE_ROOMS,
+  OVERLOCK_RULES as LIFT,
   type LineId,
   LONG_WAY_DOWN,
   NINEPENNY_LINE,
-  OVERLOCK_RULES as LIFT,
 } from '@fishly/content';
 import { insideAt, type LineMessage, LineTrack, outOfLock, ROOM } from '@fishly/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -42,7 +42,10 @@ const runOf = (page: Page, line: LineId): Run | undefined => {
   return inner(page).lines.lines.get(line)?.runs.get(car);
 };
 const heard = (page: Page): LineMessage[] => (page.heard[ROOM.line] ?? []) as LineMessage[];
-const refusal = (page: Page) => heard(page).filter(({ type }) => type === 'refused').at(-1);
+const refusal = (page: Page) =>
+  heard(page)
+    .filter(({ type }) => type === 'refused')
+    .at(-1);
 
 const board = async (page: Page, { id, board: at }: typeof NINEPENNY_LINE): Promise<Run> => {
   page.stand(at.x, at.z);

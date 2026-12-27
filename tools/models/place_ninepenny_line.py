@@ -203,7 +203,7 @@ def car(m, v):
     m.light(0, 1.3, 1.7)
 
 
-@model("nl-hook", "islet-lines", sits="ground")
+@model("nl-hook", "islet-ninepenny-line", sits="ground")
 def hook(m, v):
     """A post with an arm out over the way. What hangs from it is `nl-pot`, which the page takes away once somebody has it."""
     m.box(0.18, 2.75, 0.18).paint("post")

@@ -156812,355 +156812,6 @@
    ]
   },
   {
-   "name": "isle-ninepenny-line",
-   "group": "islet-ninepenny-line",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "isle-ninepenny-line__0",
-     "triangles": 656,
-     "min": [
-      -22.402,
-      -6.0,
-      4.701
-     ],
-     "max": [
-      23.415,
-      1.03,
-      29.97
-     ],
-     "lights": [],
-     "feet": [
-      -22.402,
-      4.701,
-      23.415,
-      29.97
-     ]
-    }
-   ]
-  },
-  {
-   "name": "isle-ninepenny-line-rock",
-   "group": "islet-ninepenny-line",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "isle-ninepenny-line-rock__0",
-     "triangles": 1666,
-     "min": [
-      -18.392,
-      -6.5,
-      -18.42
-     ],
-     "max": [
-      18.47,
-      13.518,
-      18.995
-     ],
-     "lights": [],
-     "feet": [
-      -18.392,
-      -18.42,
-      18.47,
-      18.995
-     ]
-    }
-   ]
-  },
-  {
-   "name": "isle-ninepenny-line-rails",
-   "group": "islet-ninepenny-line",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "isle-ninepenny-line-rails__0",
-     "triangles": 2904,
-     "min": [
-      -13.331,
-      -3.317,
-      -9.576
-     ],
-     "max": [
-      13.366,
-      1.17,
-      12.969
-     ],
-     "lights": [],
-     "feet": [
-      -13.331,
-      -9.576,
-      13.366,
-      12.969
-     ]
-    }
-   ]
-  },
-  {
-   "name": "nl-booth",
-   "group": "islet-ninepenny-line",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "nl-booth__0",
-     "triangles": 204,
-     "min": [
-      -1.25,
-      0.0,
-      -1.1
-     ],
-     "max": [
-      1.25,
-      3.2,
-      1.1
-     ],
-     "lights": [],
-     "feet": [
-      -1.05,
-      -0.8,
-      1.05,
-      0.8
-     ]
-    }
-   ]
-  },
-  {
-   "name": "nl-sign",
-   "group": "islet-ninepenny-line",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "nl-sign__0",
-     "triangles": 120,
-     "min": [
-      -1.35,
-      0.0,
-      -0.07
-     ],
-     "max": [
-      1.35,
-      2.1,
-      0.195
-     ],
-     "lights": [],
-     "feet": [
-      -1.25,
-      -0.15,
-      1.25,
-      0.15
-     ]
-    }
-   ]
-  },
-  {
-   "name": "nl-bench",
-   "group": "islet-ninepenny-line",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "nl-bench__0",
-     "triangles": 108,
-     "min": [
-      -1.05,
-      0.0,
-      -0.393
-     ],
-     "max": [
-      1.05,
-      1.01,
-      0.25
-     ],
-     "lights": [],
-     "feet": [
-      -1.05,
-      -0.35,
-      1.05,
-      0.35
-     ]
-    }
-   ]
-  },
-  {
-   "name": "nl-pots",
-   "group": "islet-ninepenny-line",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "nl-pots__0",
-     "triangles": 252,
-     "min": [
-      -0.972,
-      0.0,
-      -0.52
-     ],
-     "max": [
-      0.96,
-      1.7,
-      0.52
-     ],
-     "lights": [],
-     "feet": [
-      -0.95,
-      -0.45,
-      0.95,
-      0.45
-     ]
-    }
-   ]
-  },
-  {
-   "name": "line-mine-car",
-   "group": "islet-lines",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "line-mine-car__0",
-     "triangles": 440,
-     "min": [
-      -0.88,
-      -0.0,
-      -1.65
-     ],
-     "max": [
-      0.949,
-      1.7,
-      1.82
-     ],
-     "lights": [
-      [
-       0.0,
-       1.3,
-       1.7
-      ]
-     ],
-     "feet": [
-      -0.88,
-      -1.65,
-      0.895,
-      1.82
-     ]
-    }
-   ]
-  },
-  {
-   "name": "nl-hook",
-   "group": "islet-lines",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "nl-hook__0",
-     "triangles": 60,
-     "min": [
-      -0.09,
-      0.0,
-      -0.13
-     ],
-     "max": [
-      0.09,
-      2.75,
-      1.42
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "nl-pot",
-   "group": "islet-lines",
-   "sits": "free",
-   "variants": [
-    {
-     "node": "nl-pot__0",
-     "triangles": 148,
-     "min": [
-      -0.27,
-      -0.62,
-      -0.266
-     ],
-     "max": [
-      0.267,
-      -0.01,
-      0.266
-     ],
-     "lights": [],
-     "feet": [
-      -0.27,
-      -0.266,
-      0.267,
-      0.266
-     ]
-    },
-    {
-     "node": "nl-pot__1",
-     "triangles": 148,
-     "min": [
-      -0.27,
-      -0.62,
-      -0.266
-     ],
-     "max": [
-      0.267,
-      -0.01,
-      0.266
-     ],
-     "lights": [],
-     "feet": [
-      -0.27,
-      -0.266,
-      0.267,
-      0.266
-     ]
-    },
-    {
-     "node": "nl-pot__2",
-     "triangles": 148,
-     "min": [
-      -0.27,
-      -0.62,
-      -0.266
-     ],
-     "max": [
-      0.267,
-      -0.01,
-      0.266
-     ],
-     "lights": [],
-     "feet": [
-      -0.27,
-      -0.266,
-      0.267,
-      0.266
-     ]
-    },
-    {
-     "node": "nl-pot__3",
-     "triangles": 148,
-     "min": [
-      -0.27,
-      -0.62,
-      -0.266
-     ],
-     "max": [
-      0.267,
-      -0.01,
-      0.266
-     ],
-     "lights": [],
-     "feet": [
-      -0.27,
-      -0.266,
-      0.267,
-      0.266
-     ]
-    }
-   ]
-  },
-  {
    "name": "inside-mine-blue",
    "group": "inside-ninepenny",
    "sits": "water",
@@ -158036,34 +157687,6 @@
       -1.7,
       1.4,
       1.7
-     ]
-    }
-   ]
-  },
-  {
-   "name": "line-log-raft",
-   "group": "islet-lines",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "line-log-raft__0",
-     "triangles": 516,
-     "min": [
-      -1.65,
-      -0.114,
-      -4.892
-     ],
-     "max": [
-      1.65,
-      1.882,
-      2.15
-     ],
-     "lights": [],
-     "feet": [
-      -1.65,
-      -2.528,
-      1.65,
-      2.15
      ]
     }
    ]
@@ -163525,6 +163148,383 @@
       -2.8,
       2.2,
       0.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-ninepenny-line",
+   "group": "islet-ninepenny-line",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-ninepenny-line__0",
+     "triangles": 656,
+     "min": [
+      -22.402,
+      -6.0,
+      4.701
+     ],
+     "max": [
+      23.415,
+      1.03,
+      29.97
+     ],
+     "lights": [],
+     "feet": [
+      -22.402,
+      4.701,
+      23.415,
+      29.97
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-ninepenny-line-rock",
+   "group": "islet-ninepenny-line",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-ninepenny-line-rock__0",
+     "triangles": 1666,
+     "min": [
+      -18.392,
+      -6.5,
+      -18.42
+     ],
+     "max": [
+      18.47,
+      13.518,
+      18.995
+     ],
+     "lights": [],
+     "feet": [
+      -18.392,
+      -18.42,
+      18.47,
+      18.995
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-ninepenny-line-rails",
+   "group": "islet-ninepenny-line",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-ninepenny-line-rails__0",
+     "triangles": 2904,
+     "min": [
+      -13.331,
+      -3.317,
+      -9.576
+     ],
+     "max": [
+      13.366,
+      1.17,
+      12.969
+     ],
+     "lights": [],
+     "feet": [
+      -13.331,
+      -9.576,
+      13.366,
+      12.969
+     ]
+    }
+   ]
+  },
+  {
+   "name": "nl-booth",
+   "group": "islet-ninepenny-line",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "nl-booth__0",
+     "triangles": 204,
+     "min": [
+      -1.25,
+      0.0,
+      -1.1
+     ],
+     "max": [
+      1.25,
+      3.2,
+      1.1
+     ],
+     "lights": [],
+     "feet": [
+      -1.05,
+      -0.8,
+      1.05,
+      0.8
+     ]
+    }
+   ]
+  },
+  {
+   "name": "nl-sign",
+   "group": "islet-ninepenny-line",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "nl-sign__0",
+     "triangles": 120,
+     "min": [
+      -1.35,
+      0.0,
+      -0.07
+     ],
+     "max": [
+      1.35,
+      2.1,
+      0.195
+     ],
+     "lights": [],
+     "feet": [
+      -1.25,
+      -0.15,
+      1.25,
+      0.15
+     ]
+    }
+   ]
+  },
+  {
+   "name": "nl-bench",
+   "group": "islet-ninepenny-line",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "nl-bench__0",
+     "triangles": 108,
+     "min": [
+      -1.05,
+      0.0,
+      -0.393
+     ],
+     "max": [
+      1.05,
+      1.01,
+      0.25
+     ],
+     "lights": [],
+     "feet": [
+      -1.05,
+      -0.35,
+      1.05,
+      0.35
+     ]
+    }
+   ]
+  },
+  {
+   "name": "nl-pots",
+   "group": "islet-ninepenny-line",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "nl-pots__0",
+     "triangles": 252,
+     "min": [
+      -0.972,
+      0.0,
+      -0.52
+     ],
+     "max": [
+      0.96,
+      1.7,
+      0.52
+     ],
+     "lights": [],
+     "feet": [
+      -0.95,
+      -0.45,
+      0.95,
+      0.45
+     ]
+    }
+   ]
+  },
+  {
+   "name": "line-mine-car",
+   "group": "islet-lines",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "line-mine-car__0",
+     "triangles": 440,
+     "min": [
+      -0.88,
+      -0.0,
+      -1.65
+     ],
+     "max": [
+      0.949,
+      1.7,
+      1.82
+     ],
+     "lights": [
+      [
+       0.0,
+       1.3,
+       1.7
+      ]
+     ],
+     "feet": [
+      -0.88,
+      -1.65,
+      0.895,
+      1.82
+     ]
+    }
+   ]
+  },
+  {
+   "name": "nl-hook",
+   "group": "islet-ninepenny-line",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "nl-hook__0",
+     "triangles": 60,
+     "min": [
+      -0.09,
+      0.0,
+      -0.13
+     ],
+     "max": [
+      0.09,
+      2.75,
+      1.42
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "nl-pot",
+   "group": "islet-lines",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "nl-pot__0",
+     "triangles": 148,
+     "min": [
+      -0.27,
+      -0.62,
+      -0.266
+     ],
+     "max": [
+      0.267,
+      -0.01,
+      0.266
+     ],
+     "lights": [],
+     "feet": [
+      -0.27,
+      -0.266,
+      0.267,
+      0.266
+     ]
+    },
+    {
+     "node": "nl-pot__1",
+     "triangles": 148,
+     "min": [
+      -0.27,
+      -0.62,
+      -0.266
+     ],
+     "max": [
+      0.267,
+      -0.01,
+      0.266
+     ],
+     "lights": [],
+     "feet": [
+      -0.27,
+      -0.266,
+      0.267,
+      0.266
+     ]
+    },
+    {
+     "node": "nl-pot__2",
+     "triangles": 148,
+     "min": [
+      -0.27,
+      -0.62,
+      -0.266
+     ],
+     "max": [
+      0.267,
+      -0.01,
+      0.266
+     ],
+     "lights": [],
+     "feet": [
+      -0.27,
+      -0.266,
+      0.267,
+      0.266
+     ]
+    },
+    {
+     "node": "nl-pot__3",
+     "triangles": 148,
+     "min": [
+      -0.27,
+      -0.62,
+      -0.266
+     ],
+     "max": [
+      0.267,
+      -0.01,
+      0.266
+     ],
+     "lights": [],
+     "feet": [
+      -0.27,
+      -0.266,
+      0.267,
+      0.266
+     ]
+    }
+   ]
+  },
+  {
+   "name": "line-log-raft",
+   "group": "islet-lines",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "line-log-raft__0",
+     "triangles": 516,
+     "min": [
+      -1.65,
+      -0.114,
+      -4.892
+     ],
+     "max": [
+      1.65,
+      1.882,
+      2.15
+     ],
+     "lights": [],
+     "feet": [
+      -1.65,
+      -2.528,
+      1.65,
+      2.15
      ]
     }
    ]
