@@ -50,7 +50,7 @@ def doubtful_isle(m, v):
         m.box(2.5, 0.12, 0.68).at(0, top - 0.12, 2.98 + i * 0.75).paint("woodPale" if i == 5 else ("plank", "plankDark")[i % 2])
     for x in (-1.25, 1.25):
         for z in (4.6, 7, 9.2):
-            m.cylinder(0.13, 2.9, 6).at(x, -1.9, z).paint("post")
+            m.cylinder(0.13, 2.6, 6).at(x, -1.6, z).paint("post")
 
 
 def _bank(m, long, edge):
@@ -232,7 +232,7 @@ def bright_bow(m, v):
             x, y = 7.0 + math.cos(a) * r, math.sin(a) * r
             nx, ny = math.cos(a) * 0.21, math.sin(a) * 0.21
             rings.append([(x - nx, y - ny, -0.22), (x + nx, y + ny, -0.22), (x + nx, y + ny, 0.22), (x - nx, y - ny, 0.22)])
-        m.loft(rings).at(-1.5, -0.15, -0.6).paint(colour).use("flame")
+        m.loft(rings).at(-1.5, -0.08, -0.6).paint(colour).use("flame")
     for i in range(6):
         m.ball(0.55 + 0.12 * (i % 2)).at(-2.2 + i * 0.75, -0.25, 0.1 - 0.9 * (i % 2)).paint(("cloudWhite", "cloudBlue")[i % 2])
     m.stands(4.2, 1.4)
