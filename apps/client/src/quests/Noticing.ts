@@ -1,5 +1,14 @@
-import { FISH, GUESTS, RARITIES, type Say, type Townsperson, TRAVELS } from '@fishly/content';
-import { inWords, type Known, type Noticed, type Spoken, whatToSay } from '@fishly/shared';
+import {
+  FISH,
+  GUESTS,
+  RARITIES,
+  type Say,
+  TOPICS,
+  type Topics,
+  type Townsperson,
+  TRAVELS,
+} from '@fishly/content';
+import { inWords, isTime, type Known, type Noticed, type Spoken, whatToSay } from '@fishly/shared';
 
 /** What somebody may say when the time is right, with the one line for after a quest and what they have heard of travellers and guests among them. */
 export function saysOf({ id, after, says = [] }: Townsperson): readonly Say[] {
@@ -64,6 +73,16 @@ export class Noticing {
       'line',
       ({ when, replies }) => (mayAsk || !replies) && (isKnown || when.met === 'first'),
     );
+  }
+
+  /** What they may be asked about now, if they are somebody to ask. */
+  topics({ id }: Townsperson): Topics | undefined {
+    const own = TOPICS.find(({ person }) => person === id);
+    if (!own) return undefined;
+    const now = this.options.now();
+    const known = this.options.known(id);
+    const topics = own.topics.filter(({ when }) => !when || isTime(when, now, known, this.facts));
+    return { ...own, topics };
   }
 
   /** Whether they have talked before. */

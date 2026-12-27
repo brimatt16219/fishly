@@ -88,6 +88,7 @@ import {
   ROOM_BELOW,
   type RodShop,
   SEA,
+  SEA_ANIMALS,
   SEA_MAP,
   type Season,
   SHOPS,
@@ -434,6 +435,8 @@ import { SeaScene } from './scene/SeaScene';
 import { SeaShoals } from './scene/SeaShoals';
 import { Townsfolk } from './scene/Townsfolk';
 import { coatOnStand, Wares } from './scene/Wares';
+import { LetGo } from './shore/LetGo';
+import { ShoreShow } from './shore/ShoreShow';
 import { DAY_LENGTH_SECONDS, formatHour, HOURS_PER_DAY } from './sky/dayCycle';
 import { createLampLevel, lightNearest } from './sky/lamps';
 import { Sky } from './sky/Sky';
@@ -1217,6 +1220,12 @@ async function start(): Promise<void> {
   if (planks) scene.add(planks.mesh);
   /** What flies about other players, as much of it as Settings allows. */
   const theirSparks = thinned(sparks, () => settings.sparks);
+  /** Animals of the sea that had hold of a float, the player's or somebody else's. */
+  const letGo = new LetGo({
+    splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
+    ripple: (x, z) => ripple(x, z),
+  });
+  scene.add(letGo.group);
   const others = new OtherPlayers(
     {
       parts: models,
@@ -1226,6 +1235,7 @@ async function start(): Promise<void> {
       sparks: theirSparks,
       ripple: (x, z) => ripple(x, z),
       splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
+      letGo: (model, at, person) => letGo.show(model, at, person),
       levelUp: (x, y, z) => levelUpBurst(theirSparks, x, y, z),
       special: (x, y, z, colors, big) => specialBurst(theirSparks, x, y, z, colors, big),
       called: (id, called, at) =>
@@ -2951,6 +2961,8 @@ async function start(): Promise<void> {
   let demoVariant = 0;
   /** The fish coming up on the line, if any. */
   let hooked: FishModel | undefined;
+  /** An animal of the sea that came up instead, and is on its way off already. */
+  let freed: FishModel | undefined;
   /** The fish on the catch card. */
   let shown: FishModel | undefined;
   /** The fish the player holds over their head, and when they put it away. */
@@ -4045,6 +4057,30 @@ async function start(): Promise<void> {
     },
   });
   document.body.append(trapDesk.panel.element);
+  /** Pearls out of clams, and a whole school in the net. */
+  const shore = new ShoreShow({
+    models,
+    say: (words, lasts) => say(words, lasts),
+    sound: (name, x, z) => (name === 'chip' ? sound.playAt(name, x, z, {}) : sound.play(name)),
+    splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
+    ripple: (x, z) => ripple(x, z),
+    ask: (request) => link.askShore(request),
+    stopFishing: () => loop.walk(),
+    near: (x, z, within) => passers.near(x, z, within),
+    isLava: (x, z) => isLava(x, z),
+    hasNet: () => (bagPanel.view?.nets.length ?? 0) > 0,
+    netted: (fish) => {
+      const [first, ...rest] = fish;
+      if (!first) return;
+      const heaviest = rest.reduce((a, b) => (b.grams > a.grams ? b : a), first);
+      const species = FISH.find(({ id }) => id === heaviest.fishId);
+      if (species) holdUp(new FishModel(designOf(species), variantOf(heaviest), true));
+      shutPanels();
+      trapDesk.panel.open(fish);
+      markLevel();
+    },
+  });
+  scene.add(shore.group);
   const shrinePanel = new ShrinePanel(SHRINE, WEATHER, (request) => link.askShrine(request));
   document.body.append(shrinePanel.element);
   const whisperPanel = new WhisperPanel({
@@ -4271,7 +4307,11 @@ async function start(): Promise<void> {
         quests: done.size,
         level: shownLevel ?? 1,
         rods: bag?.rods.length ?? 0,
+        coins: bag?.coins ?? 0,
       },
+      title: bookPanel.title,
+      boat: boats.of(link.id ?? '')?.boat.id,
+      name: myName,
       huntsHere: heardOf.here,
       huntsOver: heardOf.over,
       letterWaits: post.waiting > 0,
@@ -4876,10 +4916,11 @@ async function start(): Promise<void> {
       case 'found':
         say(findingWords(message.found));
         break;
-      // The talk says these two itself, unless it was shut meanwhile.
+      // The talk says these itself, unless it was shut meanwhile.
+      case 'gift':
       case 'paid':
         sound.play('coin');
-        if (!noticePanel.isOpen) say(`You got ${prizeWords(message).join(', ')}.`);
+        if (!noticePanel.isOpen) say(`You got ${prizeWords({ xp: 0, ...message }).join(', ')}.`);
         break;
       case 'refused':
         pressAgainAt = 0;
@@ -6407,6 +6448,7 @@ async function start(): Promise<void> {
   /** The boat's button is worked out a few times a second: it looks round the shore. */
   let boatHere: ReturnType<typeof boatUse>;
   let trapsHere: ReturnType<TrapDesk['use']>;
+  let shoreHere: ReturnType<ShoreShow['netUse']>;
   let midwayHere: ReturnType<Midway['use']>;
   let emberHere: ReturnType<EmberIsles['use']>;
   const trapRing = new AimMark();
@@ -6488,6 +6530,7 @@ async function start(): Promise<void> {
     seaFinds.clear();
     buoys.clear();
     trapDesk.left();
+    shore.left();
     birds.forget();
     petShow.forget();
     birdChanged();
@@ -6684,6 +6727,7 @@ async function start(): Promise<void> {
       holdLit = message.lit;
     },
     trap: (message) => trapDesk.hearTrap(message),
+    shore: (message) => shore.hear(message, player.position),
     passers: (message) => passers.hear(message),
     midway: (message) => {
       if (!small?.hear(message)) midway.hear(message, player.position);
@@ -7509,6 +7553,15 @@ async function start(): Promise<void> {
         const design = designOf(species);
         hooked = new FishModel(design, variantOf(fish), true);
         hooked.root.scale.setScalar(shownScale(hooked, 1, SMALLEST_SHOWN));
+        if (fish.letGo !== undefined) {
+          // It comes up by the float and swims off: nothing hangs from the line.
+          freed = hooked;
+          hooked = undefined;
+          letGo.show(freed, line.bobberPosition, player.position);
+          sound.play('landed');
+          bringLineIn(true);
+          return;
+        }
         // Nose up, hanging from the line. The order lets it twist about the line.
         hooked.root.rotation.order = 'YXZ';
         hooked.root.rotation.x = -Math.PI / 2;
@@ -7647,6 +7700,8 @@ async function start(): Promise<void> {
       questThings,
       benchPanel,
       traps: trapDesk,
+      shore,
+      letGo,
       birds,
       pets: petShow,
       petPanel,
@@ -7760,13 +7815,18 @@ async function start(): Promise<void> {
       return;
     }
     loop.lineBack();
-    if (!hooked) return;
+    const caught = hooked ?? freed;
+    if (!caught) return;
     sound.play('reveal');
     const fresh = landed;
-    const { design, variant } = hooked;
-    holdUp(hooked);
-    winding.begin(design.id, settings.lessFlashing);
+    const { design, variant } = caught;
+    if (hooked) {
+      holdUp(hooked);
+      winding.begin(design.id, settings.lessFlashing);
+    }
+    const looks = freed ? SEA_ANIMALS.alone : 0;
     hooked = undefined;
+    freed = undefined;
     landed = undefined;
     feel.freeze(0.07);
     if (!settings.lessFlashing) feel.shake(1, 0.15);
@@ -7796,7 +7856,7 @@ async function start(): Promise<void> {
     };
     // A special fish is seen over the player's head first: on a phone the card covers them.
     // So is the scene that a daft bait makes.
-    const alone = Math.max(aloneFor(design.id, variant), fresh?.daft ? DAFT_ALONE : 0);
+    const alone = Math.max(aloneFor(design.id, variant), fresh?.daft ? DAFT_ALONE : 0, looks);
     if (alone > 0) cardDue = { after: alone, reveal };
     else reveal();
   };
@@ -9123,6 +9183,8 @@ async function start(): Promise<void> {
     seaFinds.update(seconds, player.position.x, player.position.z);
     buoys.update(seconds, player.position.x, player.position.z);
     midway.update(seconds, drawnDelta, player.position);
+    shore.update(drawnDelta, player.position);
+    letGo.update(drawnDelta, seconds);
     ember.frame(drawnDelta, player.position);
     const own = link.id === undefined ? undefined : island?.players.get(link.id);
     hazardDesk.frame(
@@ -9288,6 +9350,10 @@ async function start(): Promise<void> {
       boatLookedAt = seconds;
       boatHere = boatUse();
       trapsHere = trapDesk.use();
+      const isSailing = crew.aboard !== undefined && boats.underWay(crew.aboard.ownerId);
+      shoreHere =
+        (crew.aboard ? undefined : shore.clamUse(player.position.x, player.position.z)) ??
+        (isSailing ? undefined : shore.netUse(player.position.x, player.position.z));
       midwayHere = crew.aboard
         ? undefined
         : (midway.use(player.position.x, player.position.z) ??
@@ -9356,7 +9422,7 @@ async function start(): Promise<void> {
     // The nearest of what the boat, the traps and the place have to offer.
     const elsewhere =
       usable && !inHall
-        ? [trapDesk.netUse(), boatHere, trapsHere, midwayHere, emberHere, huntHere]
+        ? [trapDesk.netUse(), boatHere, trapsHere, shoreHere, midwayHere, emberHere, huntHere]
         : // What wants only one hand of them is done with a line on it, too.
           [fightHere ?? (hunts?.isReeling && !panelOpen ? huntHere : undefined)];
     const petHere = usable

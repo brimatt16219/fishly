@@ -251,6 +251,7 @@ describe('a trade in the room', () => {
       festival: [{ type: 'build' }, { type: 'buy', ware: 'beach-ball' }],
       daily: [{ type: 'take' }, { type: 'treat', spot: 'cliff-bench' }],
       temple: [{ type: 'stone', at: 0 }],
+      shore: [{ type: 'clam' }, { type: 'school' }],
       market: [{ type: 'buy', stall: 'hooks', ware: 'nightjar-rod', count: 1, night: 0 }],
     };
     for (const [channel, waiting] of Object.entries(WAITS_FOR_TRADE)) {

@@ -1,6 +1,7 @@
 import { BONE_DECOR } from './boneGear.ts';
 import { CALDERA_DECOR } from './calderaGear.ts';
 import { CLAMORNE_DECOR } from './clamorneGear.ts';
+import { PEARL_DECOR } from './clams.ts';
 import { FEN_DECOR, FEN_OPEN } from './fenGear.ts';
 import { FESTIVAL_DECOR } from './festivalGear.ts';
 import { FROST_DECOR } from './frostGear.ts';
@@ -429,6 +430,7 @@ export const AQUARIUM: AquariumRules = {
     ...CLAMORNE_DECOR,
     ...STILL_DECOR,
     ...GEM_DECOR,
+    ...PEARL_DECOR,
     ...BONE_DECOR,
     { id: 'crab-in-a-hat', name: 'Crab in a Hat', kind: 'ornament', price: 0, earn: CRAB_EARN },
     // --- Trophies: one for each statue in each finish. Won by the best guilds of a month ---

@@ -1,6 +1,6 @@
 import { matchMaker } from '@colyseus/core';
 import { Client, type Room } from '@colyseus/sdk';
-import { LOOKS, QUESTS, type QuestTask, TOWNSFOLK, WORLD_RULES } from '@fishly/content';
+import { LOOKS, ONCE_GIFTS, QUESTS, type QuestTask, TOWNSFOLK, WORLD_RULES } from '@fishly/content';
 import { CONTENT } from '@fishly/content/secret';
 import {
   averageGrams,
@@ -338,6 +338,50 @@ describe.concurrent('quests in the room', () => {
     const lines = await database.db.select().from(ledger).where(eq(ledger.playerId, player.id));
     expect(lines).toHaveLength(1);
     await page.room.leave();
+  }, 60_000);
+
+  it('gives what is given once a single time, however often it is asked for', async () => {
+    const player = await store.devPlayer('quest-gift', 'driftwood-rod');
+    const [gift] = ONCE_GIFTS;
+    if (!gift?.gives.bait) throw new Error('No gift with bait');
+    const { id, person, gives } = gift;
+    const giver = TOWNSFOLK.people.find((one) => one.id === person);
+    if (!giver) throw new Error(`Nobody called ${person}`);
+    const by = spotNear(giver, 2);
+    const page = await join('quest-gift');
+    // Not from across the island, and not to somebody it is not for yet.
+    await page.ask({ type: 'gift', gift: id });
+    expect(page.all('refused').at(-1)?.problem).toBe('away');
+    await page.walkTo(by);
+    await page.ask({ type: 'gift', gift: id });
+    expect(page.all('refused').at(-1)?.problem).toBe('unknown');
+    await page.ask({ type: 'gift', gift: 'the-moon' });
+    expect(page.all('refused').at(-1)?.problem).toBe('unknown');
+    await page.room.leave();
+
+    const start = { ...newQuest('a-start'), count: 1 };
+    await store.setQuest(player.id, start, { pay: { coins: 0, xp: 20_000 } });
+    const had = await store.load(player.id);
+    const again = await join('quest-gift');
+    await again.walkTo(by);
+    for (let i = 0; i < 5; i++) again.room.send(ROOM.quest, { type: 'gift', gift: id });
+    await until(() => again.all('refused').length === 4);
+    expect(again.all('gift')).toEqual([{ type: 'gift', gift: id, ...gives }]);
+    await again.inside.saved();
+    await again.room.leave();
+
+    // Nor on another day.
+    const later = await join('quest-gift');
+    expect(later.all('quests').at(-1)?.gifts).toEqual([id]);
+    await later.walkTo(by);
+    await later.ask({ type: 'gift', gift: id });
+    expect(later.all('gift')).toEqual([]);
+    await later.inside.saved();
+    const saved = await store.load(player.id);
+    expect(saved.coins).toBe(had.coins + gives.coins);
+    const lines = await database.db.select().from(ledger).where(eq(ledger.playerId, player.id));
+    expect(lines.filter(({ reason }) => reason.includes('once-gifts'))).toHaveLength(1);
+    await later.room.leave();
   }, 60_000);
 
   it('turns a puzzle only for those asked to, and never tells the answer', async () => {

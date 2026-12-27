@@ -423,6 +423,7 @@ export {
   type Worn,
 } from './gear.ts';
 export * from './geode.ts';
+export { GIVEN_RECORD, mayHaveGift } from './gifts.ts';
 export * from './glide.ts';
 export { guestsAbroad, guestsIn, guestsOf, onceDue } from './guests.ts';
 export {
@@ -970,6 +971,7 @@ export {
 export {
   hangsLevel,
   heaviestForStone,
+  isGreat,
   leanOf,
   levelBetween,
   mayLay,
@@ -994,6 +996,7 @@ export {
   temptedBy,
 } from './shadows.ts';
 export { rollShoal, type Shoal, shoalAt } from './shoals.ts';
+export * from './shore.ts';
 export {
   lightAt,
   MOST_OFFERED,

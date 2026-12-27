@@ -378,6 +378,12 @@ says: [
 
 **Replies.** A line may have two or three `replies`, each `{ say, answer }`: a kind one, a rude one, a tired one. They are words and nothing else: no answer costs anything or shuts a door. `off` is called after whoever walks away without one. A question waits until there is no quest to talk of. An offer may have `replies` too, with `no` for "Not now" and `off` for walking away, and so may a `talk` step.
 
+**A name, a title, a purse, a boat.** `when` knows `name` (its length from `least` to `most`; `{name}` in the line is the name), `title` (an id, or `'any'`), `boat` (the one a player has out) and `number` of `coins`. Lines for people who are in the game already go into `src/noticed.ts`. Never remark on what somebody's name means or on being poor: tease the harbour book or the purse.
+
+**Topics, and what is given once,** are in `src/topics.ts`. One to four questions a person, at most 34 letters, with one or two lines to an answer; at least one can always be asked. A gift needs a level, a place seen or a quest done, is worth at most 150 coins, and keeps its `id` for good: whoever has had it is known by it.
+
+**Three hints** for a step stand in `src/questHints.ts`, by quest and step: which way, then a landmark, then plainly where. They are for steps the giver is not the end of. Check each against the map, and never put a secret in one that the quest itself keeps.
+
 **Each kind of step** (`task`), all decided by the room:
 
 | `by`                           | What the player does                                                                                                                                                        |

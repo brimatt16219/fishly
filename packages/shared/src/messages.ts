@@ -53,6 +53,8 @@ export interface CaughtFish extends FishVariant {
   gold?: number;
   /** Parts and relics that came up beside it, by id. */
   found?: string[];
+  /** An animal of the sea, let go again (`seaAnimals.ts`): the coins that it left beside the float. It is in no bag. */
+  letGo?: number;
   /** A second fish that the gear brought up with it. */
   second?: CaughtFish;
   /** Who brought the second one, if it was the rod's helper. */
@@ -328,6 +330,8 @@ export const ROOM = {
   rope: 'rope',
   /** Browser to room: a LedgeRequest, below the Godsdeep. Room to browser: a LedgeMessage (`ledges.ts`). */
   ledges: 'ledges',
+  /** Browser to room: a ShoreRequest, to a clam or a school of fish. Room to browser: a ShoreMessage (`shore.ts`). */
+  shore: 'shore',
   /** Browser to room: a LateRequest, on the four late small places. Room to browser: a LateMessage (`late.ts`). */
   late: 'late',
   /** Browser to room: an UnlandedRequest, the card or a telling. Room to browser: an UnlandedMessage (`unlanded.ts`). */
@@ -480,6 +484,8 @@ export interface ClockChange extends TowChoice, PlaceChoice {
   charge?: number;
   /** So many whispers hang in the Cloakroom for the player, though no rod of theirs wore them. Nothing is saved until one is met. */
   cloaks?: number;
+  /** `full`: every clam has a pearl for the player again. `sure`: the next is the best. `dry`: so is their net. `school`: one swims up. */
+  shore?: 'full' | 'sure' | 'dry' | 'school';
   /** Every seam of gems has one for the player again. */
   seams?: true;
   /** The giant's button lies at this spot now, by its id (`lostButton.ts`), and helps nobody yet. */
@@ -568,6 +574,8 @@ export interface Shown extends FishVariant {
   seconds?: number;
   /** The way they hold it up then (`SOCIAL.fishPoses`), if not as fish are held. */
   pose?: string;
+  /** It is a whole school in the net, of so many. */
+  net?: number;
   /** Who caught it, if it was somebody else. */
   catcher?: string;
   /** What they call out over it, and the daft bait it came for. Never to somebody who has blocked them. */

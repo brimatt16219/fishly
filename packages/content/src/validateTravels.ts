@@ -2,9 +2,11 @@ import { Entry, repeated, show } from './entry.ts';
 import { GUEST_NAMES } from './guests.ts';
 import { POD } from './pod.ts';
 import { isWonder } from './rarities.ts';
+import { seaAnimalOf } from './seaAnimals.ts';
 import { STRAYS } from './strays.ts';
 import { TRAVEL_PAGE } from './travellers.ts';
 import type { Content } from './types.ts';
+import { checkShore } from './validateShore.ts';
 
 /** Longest line in a talk, as `validate.ts` holds every other line to. */
 const LONGEST_LINE = 110;
@@ -14,6 +16,7 @@ const DAYS = 7;
 export function checkTravels(content: Content, problems: string[]): void {
   checkGuests(content, problems);
   checkOnce(content, problems);
+  checkShore(content, problems);
   checkHands(content, problems);
   const { fish, areas, travels, travellerOdds, townsfolk, hunters, passers } = content;
   const list = new Entry('The travellers', problems);
@@ -46,6 +49,7 @@ export function checkTravels(content: Content, problems: string[]): void {
   }
   for (const { id, area } of fish) {
     if (strays.includes(id) || content.once.fish.some((one) => one.fish === id)) continue;
+    if (seaAnimalOf(id)) continue;
     if (area === TRAVEL_PAGE && !travels.travellers.some((one) => one.fish === id)) {
       list.fail(`${show(id)} is on their page and goes nowhere.`);
     }

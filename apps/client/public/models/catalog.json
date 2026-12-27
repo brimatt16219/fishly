@@ -171,7 +171,8 @@
   "finds": "finds.glb",
   "bones": "bones.glb",
   "islet-pod": "islet-pod.glb",
-  "gliders": "gliders.glb"
+  "gliders": "gliders.glb",
+  "shore": "shore.glb"
  },
  "models": [
   {
@@ -155321,6 +155322,223 @@
       -0.314,
       0.314,
       0.314
+     ]
+    }
+   ]
+  },
+  {
+   "name": "clam-bed",
+   "group": "shore",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "clam-bed__0",
+     "triangles": 552,
+     "min": [
+      -0.759,
+      -0.22,
+      -0.616
+     ],
+     "max": [
+      0.797,
+      0.72,
+      0.6
+     ],
+     "lights": [],
+     "feet": [
+      -0.65,
+      -0.5,
+      0.65,
+      0.5
+     ]
+    },
+    {
+     "node": "clam-bed__1",
+     "triangles": 460,
+     "min": [
+      -0.759,
+      -0.22,
+      -0.57
+     ],
+     "max": [
+      0.759,
+      0.562,
+      0.6
+     ],
+     "lights": [],
+     "feet": [
+      -0.65,
+      -0.5,
+      0.65,
+      0.5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "clam-lid",
+   "group": "shore",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "clam-lid__0",
+     "triangles": 320,
+     "min": [
+      -0.779,
+      -0.03,
+      -0.0
+     ],
+     "max": [
+      0.779,
+      0.408,
+      1.12
+     ],
+     "lights": [],
+     "feet": [
+      -0.779,
+      -0.0,
+      0.779,
+      1.12
+     ]
+    }
+   ]
+  },
+  {
+   "name": "net-thrown",
+   "group": "shore",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "net-thrown__0",
+     "triangles": 576,
+     "min": [
+      -2.085,
+      -0.04,
+      -2.085
+     ],
+     "max": [
+      2.085,
+      0.4,
+      2.085
+     ],
+     "lights": [],
+     "feet": [
+      -2.085,
+      -2.085,
+      2.085,
+      2.085
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bobber-tide-lantern",
+   "group": "bobbers",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "bobber-tide-lantern__0",
+     "triangles": 414,
+     "min": [
+      -0.218,
+      -0.14,
+      -0.214
+     ],
+     "max": [
+      0.218,
+      0.44,
+      0.215
+     ],
+     "lights": [],
+     "feet": [
+      -0.218,
+      -0.214,
+      0.218,
+      0.215
+     ]
+    }
+   ]
+  },
+  {
+   "name": "decor-yawning-row",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "decor-yawning-row__0",
+     "triangles": 508,
+     "min": [
+      -0.7,
+      -0.06,
+      -0.302
+     ],
+     "max": [
+      0.81,
+      0.677,
+      0.288
+     ],
+     "lights": [],
+     "feet": [
+      -0.7,
+      -0.302,
+      0.81,
+      0.288
+     ]
+    }
+   ]
+  },
+  {
+   "name": "decor-night-shell",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "decor-night-shell__0",
+     "triangles": 442,
+     "min": [
+      -0.53,
+      0.0,
+      -0.394
+     ],
+     "max": [
+      0.53,
+      0.936,
+      0.394
+     ],
+     "lights": [],
+     "feet": [
+      -0.53,
+      -0.394,
+      0.53,
+      0.394
+     ]
+    }
+   ]
+  },
+  {
+   "name": "decor-evening-string",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "decor-evening-string__0",
+     "triangles": 496,
+     "min": [
+      -0.734,
+      -0.05,
+      -0.204
+     ],
+     "max": [
+      0.774,
+      1.08,
+      0.185
+     ],
+     "lights": [],
+     "feet": [
+      -0.734,
+      -0.204,
+      0.774,
+      0.185
      ]
     }
    ]

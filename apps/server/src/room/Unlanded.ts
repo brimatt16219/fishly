@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { UnlandedRules } from '@fishly/content';
+import { seaAnimalOf, type UnlandedRules } from '@fishly/content';
 import {
   type Catch,
   type ClockChange,
@@ -140,9 +140,14 @@ export class Unlanded {
     }
     // What nobody believes in cannot be lost either.
     if (water.area === rules.area || !isGreatLoss(rules, fish.rarity)) return;
-    // Everybody has a part in a great fish of a hunt, and what comes once in a life comes again by itself.
+    // Everybody has a part in a great fish of a hunt, what comes once in a life comes again by itself,
+    // and an animal that swam off was never anybody's.
     const { once } = this.room.content;
-    if (water.hunt || once.fish.some((one) => one.fish === fish.fishId)) {
+    if (
+      water.hunt ||
+      seaAnimalOf(fish.fishId) ||
+      once.fish.some((one) => one.fish === fish.fishId)
+    ) {
       this.oweCard(seat);
       return;
     }

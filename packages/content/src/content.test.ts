@@ -418,6 +418,10 @@ describe('bait, charms and bobbers', () => {
           'the-absent-moon',
           'first-of-all',
           'titbit',
+          'the-great-low',
+          'the-whole-rest',
+          'the-counterpane',
+          'what-was-quiet',
         ])
           fish(content, mythic).rarity = 'legendary';
         at(content.charms, 'moth-jar').earn = { by: 'rarity', rarity: 'mythic' };

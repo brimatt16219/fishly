@@ -9,7 +9,7 @@ import type {
   TimeOfDay,
   Weather,
 } from '@fishly/content';
-import { NOTHING_KEPT } from '@fishly/content';
+import { NOTHING_KEPT, seaAnimalOf } from '@fishly/content';
 import type { Content, Plenty } from '@fishly/content/secret';
 import {
   biteRarity,
@@ -38,6 +38,7 @@ import {
   keptAfterLoss,
   type LandedIn,
   type Loadout,
+  letGoOf,
   levelAt,
   MOST_GEAR,
   masterySale,
@@ -1018,7 +1019,9 @@ export class FishingHost {
     const { helped, turn } = own ? this.remember(hooked, clean, spent) : NOT_REMEMBERED;
     // Read before the fish is counted. A second one comes only if both fit the bag.
     // One that comes once in a life comes alone.
-    const single = content.once.fish.some((one) => one.fish === fish.fishId);
+    // So does an animal of the sea, which wears nothing, has nothing with it and is let go again.
+    const isAnimal = seaAnimalOf(fish.fishId) !== undefined;
+    const single = isAnimal || content.once.fish.some((one) => one.fish === fish.fishId);
     const hasRoom = !water.lone && !single && (bagRoom?.() ?? Number.POSITIVE_INFINITY) > 1;
     const second = hasRoom
       ? (rollSecond(
@@ -1032,20 +1035,21 @@ export class FishingHost {
       : undefined;
     if (helped && second) turn();
     // One fish is owed for a win, so a second on the line wears its own.
-    const owed = water.told ? undefined : this.options.owedCoat?.(water);
+    const owed = water.told || isAnimal ? undefined : this.options.owedCoat?.(water);
     // Without a fight there is nothing to hold it by: frost takes it now and then by itself.
     const freezes =
       !water.told &&
+      !isAnimal &&
       gear.frost !== undefined &&
       (frosted || (quick && stream(seed, 'quick frost')() < gear.frost.quick));
     const iced = freezes ? gear.frost?.coat : undefined;
-    const first = this.count(hooked, fish, seed, clean, quick, owed?.coat, iced);
+    const first = letGoOf(this.count(hooked, fish, seed, clean, quick, owed?.coat, iced));
     const other =
       second && this.count(hooked, second, streamSeed(seed, 'second fish'), clean, quick);
     if (own) this.run = streakAfter(this.run, clean, worn);
     const { area, habitat, time, weather } = water;
     const at = { fishId: fish.fishId, area, level: levelBefore, partTimes: gear.parts };
-    const drops = since && !water.told ? rollDrops(content, at, since(), seed) : [];
+    const drops = since && !water.told && !isAnimal ? rollDrops(content, at, since(), seed) : [];
     const found = drops.flatMap((drop) => (drop.found ? drop.id : []));
     const gold =
       slagOf(content.rules, water.liquid ?? 'water', seed) ||
@@ -1152,7 +1156,7 @@ export class FishingHost {
     const { content } = this.options;
     const sinceShiny = this.sinceShiny.get(fish.fishId) ?? 0;
     // What had got away comes back as plain as it was: a coat would pay for having lost it.
-    const plain = water.told !== undefined;
+    const plain = water.told !== undefined || seaAnimalOf(fish.fishId) !== undefined;
     const rolled = plain
       ? {}
       : rollVariant(

@@ -172,6 +172,8 @@ describe('what moves a job on', () => {
 
   it('adds up kilograms with the grams left over, XP and coins', () => {
     expect(countOf('kilos', [landed(), landed(), landed(), landed(), landed()])).toBe(3);
+    // One giant would be the whole of it.
+    expect(countOf('kilos', [landed({ fishId: 'the-counterpane' })])).toBe(0);
     expect(countOf('xp', [landed(), landed()])).toBe(80);
     expect(
       countOf('sell', [
