@@ -204,6 +204,9 @@ export const WAITS_FOR_TRADE: Readonly<Record<keyof typeof ROOM, boolean>> = {
   pod: false,
   glide: false,
   together: false,
+  // Clothes and sails take nothing from the bag, and nothing comes in by itself meanwhile.
+  kit: false,
+  play: false,
 };
 
 /** Until when one player may not ask another to trade again, by both ids, in whichever room of the game. */

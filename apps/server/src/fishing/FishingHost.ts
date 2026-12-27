@@ -265,6 +265,8 @@ export interface HostOptions {
   loadout?: () => Loadout;
   /** What the animal gives that goes along with them. Without this, nothing. */
   pet?: () => GearGives | undefined;
+  /** What their clothes give, seen or not. */
+  clothes?: () => readonly GearGives[];
   /** What the altar put on a rod, the first slot first. Without this, nothing. */
   enchants?: (rodId: string) => readonly { gives: GearGives }[];
   /** Fish landed since the last of each part and relic. Without this, none come up. */
@@ -1297,11 +1299,13 @@ export class FishingHost {
   private worn(): Worn {
     const { loadout, enchants } = this.options;
     const pet = this.options.pet?.();
+    const clothes = this.options.clothes?.() ?? [];
     const { working } = this;
     const { rings } = working.gives ?? {};
     const caught = (id: string): boolean => this.caught.has(id);
     return {
       ...(pet && { pet }),
+      ...(clothes.length > 0 && { clothes }),
       ...(rings && { rings: ringsOn(rings, this.options.content.fish, caught) }),
       rod: borrowing(headed(this.rod, this.options.head?.()), working),
       enchants: enchants?.(this.rod.id) ?? [],

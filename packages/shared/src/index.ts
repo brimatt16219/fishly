@@ -101,6 +101,7 @@ export {
   type BoatRequest,
   readBoatRequest,
 } from './boat.ts';
+export * from './boatPlay.ts';
 export * from './bones.ts';
 export {
   addToBook,
@@ -628,6 +629,7 @@ export {
 export * from './jar.ts';
 export * from './jobs.ts';
 export { blow, glassOf, heartOf, type KilnLoad, kilnPrice, shapeOf } from './kiln.ts';
+export * from './kit.ts';
 export {
   bandAt,
   fliesFrom,

@@ -66,6 +66,8 @@ export const PlayerState = schema(
     /** The animal that goes along with them, and those that lie about on their boat, as `petText` writes them, or empty. */
     pet: t.string().default(''),
     pets: t.string().default(''),
+    /** The second rod they have propped up at the water (`readProp`), or empty. */
+    propped: t.string().default(''),
     /** The colour a coral of the Borrowed Light has lent their bobber, or empty. */
     lent: t.string().default(''),
     /** Who sits on their shoulder besides: the Purser of Lashings, by his id, or empty. */
@@ -98,6 +100,10 @@ export const BoatState = schema(
     letIn: t.boolean().default(false),
     /** Tied up beside the Dawdler or Raftmarket (`hitchCode`), or 0. It goes where that goes. */
     hitch: t.uint8().default(0),
+    /** The coat of a fish that its sails or its pennant wear, or empty. */
+    sail: t.string().default(''),
+    /** Grows by one, and round again, each time it does what it alone does (`boatActs.ts`). */
+    acts: t.uint8().default(0),
     /** Whom its owner takes along for a quest (`Rides.ts`): a townsperson's id, or nobody. */
     rider: t.string().default(''),
   },

@@ -79,6 +79,7 @@ export { ALTAR, RELICS } from './altar.ts';
 export { AQUARIUM } from './aquarium.ts';
 export { ARCHES } from './arches.ts';
 export { AREAS } from './areas.ts';
+export { ASIDE } from './aside.ts';
 export { BAGS } from './bags.ts';
 export { BAITS } from './baits.ts';
 export { BAND, COLD } from './bandGear.ts';
@@ -88,6 +89,7 @@ export type * from './bellowsTypes.ts';
 export { BERTH_VISITORS, VISITOR_BOAT } from './berthVisitors.ts';
 export { BIRD } from './bird.ts';
 export type * from './birdTypes.ts';
+export * from './boatActs.ts';
 export { BOAT_DOCKS, BOATS } from './boats.ts';
 export { BOBBERS } from './bobbers.ts';
 export {
@@ -149,6 +151,13 @@ export type * from './choirTypes.ts';
 export { SONGS, VOICES } from './choirTypes.ts';
 export { BEDS } from './cinderbloom.ts';
 export { CLOAKROOM, type CloakroomRules } from './cloakroom.ts';
+export {
+  CLOTHES,
+  CLOTHES_POWERS,
+  type ClothesPower,
+  checkClothes,
+  powerKey,
+} from './clothesPowers.ts';
 export { COMFORTS } from './comforts.ts';
 export type * from './comfortTypes.ts';
 export { CRATES } from './crates.ts';

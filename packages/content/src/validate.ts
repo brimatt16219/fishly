@@ -1,3 +1,4 @@
+import { checkClothes } from './clothesPowers.ts';
 import { checkCrates } from './crates.ts';
 import { DRAWABLE, Entry, ID, MOST_COLOR, repeated, show } from './entry.ts';
 import { FESTIVAL_PAGE } from './festivals.ts';
@@ -188,6 +189,7 @@ export function validate(content: Content): string[] {
   checkBosses(content, problems);
   checkHunts(content, problems);
   checkGear(content, problems);
+  checkClothes(content, problems);
   checkTravels(content, problems);
   checkAltarAndWeek(content, problems);
   for (const { id, needs } of content.recipes) {
