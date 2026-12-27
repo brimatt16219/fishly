@@ -341,11 +341,16 @@ def unmoved_eye(m, v):
     rows = ("..xxxxx..", ".x.....x.", "x..ooo..x", "x..ooo..x", ".x.....x.", "..xxxxx..")
     size = 0.085
     for j, row in enumerate(rows):
-        for i, mark in enumerate(row):
-            x, y = (i - 4) * size, (len(rows) / 2 - j) * size
-            if mark != "." or (0 < j < 5 and "x" in row[:i] and "x" in row[i + 1:]):
-                colour = {"x": "inkIndigo", "o": "paintBlue", ".": "moonWhite"}[mark]
-                m.box(size, size, 0.05).at(x, y, 0).paint(colour).use("window")
+        # Each run of one colour is one piece.
+        i = 0
+        while i < len(row):
+            run = len(row[i:]) - len(row[i:].lstrip(row[i]))
+            is_white = row[i] == "." and 0 < i and i + run < len(row)
+            if row[i] != "." or is_white:
+                colour = {"x": "inkIndigo", "o": "paintBlue", ".": "moonWhite"}[row[i]]
+                x, y = (i + run / 2 - 4.5) * size, (len(rows) / 2 - j) * size
+                m.box(run * size, size, 0.05).at(x, y, 0).paint(colour).use("window")
+            i += run
 
 
 # --- Its people --------------------------------------------------------------------------

@@ -41,10 +41,10 @@ def _wall(m, a, b, fixed, along, face, gaps):
     tall = (RIM - FLOOR) / rows
     tones = (("fenStoneWet", "weedDark", "fenStoneWet"), ("fenStoneWet", "fenStone", "weedDark"), ("fenStone", "ruinStone", "fenStone"), ("ruinStone", "ruinTop", "ruinStone"))
     for row in range(rows):
-        u = a - (0.7 if row % 2 else 0)
+        u = a - (1.1 if row % 2 else 0)
         while u < b - 0.05:
-            start, end = max(a, u), min(b, u + 2.4)
-            u += 2.4
+            start, end = max(a, u), min(b, u + 3.2)
+            u += 3.2
             mid = (start + end) / 2
             if end - start < 0.2 or any(abs(mid - g) < 1.1 for g in gaps):
                 continue
@@ -127,12 +127,12 @@ def isle_ebb_street(m, v):
                 if 10.2 < x < 15.2 and -7.9 < zz < -3.1:
                     continue
                 m.box(1.8, 0.09, d / 2 - 0.08).at(x, FLOOR - 0.06, zz).paint(colours[m.rng.randrange(3)])
-    for i in range(26):
+    for i in range(21):
         for k in range(4):
-            x, z = x0 + 0.62 + i * 1.23, -2.83 + k * 1.65
+            x, z = x0 + 0.77 + i * 1.52, -2.83 + k * 1.65
             if (x < -10.9 or x > 10.9) and abs(z - 1) < 1.5:
                 continue
-            m.box(1.14, 0.06, 1.52).at(x + (0.3 if k % 2 else 0), FLOOR - 0.06, z).paint(m.pick(("stormSlate", "stormSlateLight", "fenStone", "stormSlate")))
+            m.box(1.43, 0.06, 1.52).at(x + (0.3 if k % 2 else 0), FLOOR - 0.06, z).paint(m.pick(("stormSlate", "stormSlateLight", "fenStone", "stormSlate")))
     # Two rails of a tram, green, with sand in them.
     for z in (-1.5, -0.4):
         m.box(21, 0.04, 0.09).at(0, FLOOR - 0.01, z).paint("verdigris")
