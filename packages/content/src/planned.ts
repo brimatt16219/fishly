@@ -87,10 +87,10 @@ export const PLANNED: readonly PlannedPlace[] = [
     radius: 28,
     levels: [15, 60],
   },
-  { id: 'long-way-down', name: 'The Long Way Down', x: 110, z: -420, radius: 45, levels: [20, 45] },
+  { id: 'long-way-down', name: 'The Long Way Down', x: 60, z: -376, radius: 34, levels: [20, 45] },
   { id: 'ebb-street', name: 'Ebb Street', x: 330, z: 510, radius: 36, levels: [30, 55] },
   { id: 'candlemouth', name: 'Candlemouth', x: -598, z: -74, radius: 45, levels: [35, 60] },
-  { id: 'tallow-line', name: 'The Tallow Line', x: 60, z: 584, radius: 28, levels: [45, 75] },
+  { id: 'ninepenny-line', name: 'The Ninepenny Line', x: 60, z: 584, radius: 28, levels: [45, 75] },
   { id: 'lending-rocks', name: 'The Lending Rocks', x: 560, z: 200, radius: 22, levels: [45, 300] },
   { id: 'the-unmoved', name: 'The Unmoved', x: -230, z: -520, radius: 32, levels: [100, 140] },
   { id: 'brushwork-cove', name: 'Brushwork Cove', x: -500, z: 400, radius: 30, levels: [55, 90] },
@@ -240,6 +240,12 @@ export const SEA_MARKS: readonly Corner[] = [
   [360, 712],
   [960, -420],
   [-600, 860],
+  // Signs (task 5.55): each a while before a late area, on the way there from home.
+  [-40, -680],
+  [930, -126],
+  [378, -774],
+  [394, 850],
+  [-344, 480],
 ];
 export const SEA_MARK_RADIUS = 6;
 

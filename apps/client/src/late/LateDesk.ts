@@ -98,6 +98,11 @@ export class LateDesk {
     );
   }
 
+  /** The day by its number, as the room counts it. */
+  get day(): number {
+    return this.state.day;
+  }
+
   /** Whether it is the night without a moon, for the round door. */
   get isMoonless(): boolean {
     return moonlessNow(this.options.rules, this.state);

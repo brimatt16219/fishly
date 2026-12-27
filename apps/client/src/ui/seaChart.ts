@@ -484,6 +484,16 @@ const SIGNS = {
     'kwwwvvk..',
     '.kkkkk...',
   ],
+  /** Doubtful Isle: a roof and one lit window, with fog about its feet. */
+  doubtful: [
+    '....k....',
+    '..kkkkk..',
+    '.kkkkkkk.',
+    '..kggkk..',
+    '..kggkk..',
+    'ww.kkk.ww',
+    '.wwwwwww.',
+  ],
   /** The Dawdler, its head to the right. */
   walker: ['..k.k.kk.', '.kvvvkrk.', 'kvnnvvggk', 'kvnnvvggk', '.kvvvkrk.', '..k.k.kk.'],
   /** The four stray weathers: a small cloud each, with what it brings under it. */

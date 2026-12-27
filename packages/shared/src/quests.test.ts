@@ -130,6 +130,8 @@ describe('giving a quest up', () => {
       'to-whom-it-may-concern': 1,
       'something-to-hold': 6,
       'a-warm-wall': 4,
+      'four-pots': 4,
+      halfway: 4,
       // A lamp that may be lit on any evening, and a lantern that the mist knows.
       'a-can-of-oil': 2,
       'a-light-that-answers': 2,

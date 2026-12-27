@@ -2270,6 +2270,18 @@ Proposed (tasks 5.13 and 5.73.8). Every name is a placeholder.
 - **Ways in and out.** Without a boat one goes in by a small blue door and from ledge to ledge by crawls. Whoever leaves the game aboard in a hall comes back there at the helm; whoever stood on a ledge comes back before the door. A landing in the Drip calls a boat that fits.
 - **The errand** pays 1,200 coins, 1,500 XP, 15 Glow Grubs and a bobber, the Warm Cell.
 
+### Three places that carry one about
+
+Proposed (task 5.17). Every name and number is a placeholder.
+
+- **The Overlock** (levels 75 to 110, an isle of its own at 672, -120, on the page of the Far Isles). A green shelf in the sea with a lake on it. **A wooden tub on four ropes lifts a player's own boat to the lake, with whoever is aboard:** one puts the bow into it, and it takes 17 seconds up or down. It has one boat at a time and comes for whoever waits at the other end; nobody pays, and any of the boats fits. One fishes on the lake from the deck, and looks over the brink at the sea twelve metres below. While somebody aboard has a fish on, the tub waits. A stair inside the rock is for those without a boat. Whose boat goes away from under them up there stands on the ledge by the lake.
+- **Its people** are Patience and Constance Sill, twins, one at each end of the ropes. Each says that it is the other who does the work. The errand Halfway takes one up, to the fish of the lake, and to the post on which both have marked where halfway is.
+- **The Ninepenny Line** (40 to 75, a rock at 60, 584, on the page of the Midway Isles). Paint was dug here, a colour to a level. **A small railway goes round and through it:** out on a trestle over the sea, through the Blue, the Yellow and the Red Level, and back. A car takes four, leaves nine seconds after the first has got in, and is back in about two minutes. It stands still by itself while somebody aboard has a fish on, and anybody may pull the brake for a minute, so one can fish in each level. **In passing one may snatch a pot of paint from a hook,** one in each level and one outside; it counts only from a moving car. The errand Four Pots is about them: Bernard Points paints one wheel of each car in each colour.
+- **The Long Way Down** (15 to 45, an isle at 60, -376, on the page of the Near Isles). A river begins in a wood on a small isle and is much longer than the isle. One steps onto a raft and is carried down it in about three minutes, through six pieces of country. **At two places it parts, and the raft goes where its riders lean:** reeds or stones, then a hill with a dark in it or a meadow. It comes out of a gap in the rock on the same isle, twenty steps from where it began, so the way back is a short walk. The errand Who Brings Them Up asks how the rafts get back to the top.
+- **Nobody is stuck on a ride.** Whoever is carried can get off at any moment, and stands at the landing they set out from. A lost connection does the same. A car or raft goes on for whoever is still on it. A rider who is halfway up in somebody's boat when its owner leaves is set down on land.
+- **Saved** are only the errands, the fish and what was found.
+- **Measured** with `pnpm places` against the places of the same levels, coins and XP an hour: the Long Way Down -5% and +2% with the Stairwright Rod, the Ninepenny Line +4% and +8% with the Ferrypole Rod, the Overlock +9% and +10% with the Moonrake Rod and level with the others with the Cradlerail Rod. The seconds in which a car waits or the tub is on its way are not counted.
+
 ### Ebb Street and the Unmoved
 
 Proposed (task 5.15). That there is a street which is there only while the tide is out, and a garden whose statues move only while nobody looks, was decided by the owner; every name and number here is a placeholder.
@@ -2282,6 +2294,19 @@ Proposed (task 5.15). That there is a street which is there only while the tide 
 - **Its people:** Rosamund Box, the gardener, who is certain that nothing moves, and Edgar Nodd, the night watchman, who has seen nothing for thirty years by looking away. Two errands: to go with the lantern, and to stand still by an empty plinth. Two things to find.
 - **Saved** are only the errands and what was found. The tubs and the night are the room's, and begin anew with it.
 - **Measured** with `pnpm places` against the places of the same levels, coins and XP an hour: Ebb Street -8% and +4% with the Reefheart Rod, -6% and 0% with the Ferrypole Rod; the Unmoved +11% and +14% with the Hundredheat Rod, +3% and +11% with the Slowfrost Rod.
+
+### What is not always there
+
+Proposed (tasks 5.14 and 5.55). That there is an isle that comes and goes, a wood that everybody grows and places that weather opens was decided by the owner; every name and number here is a placeholder. All of them say when they come: by the hour, the weather, a board or an arrow. **Nobody loses anything because one went,** and a fish on the line may be landed first.
+
+- **The Overnight Wood** (an isle at -459, -58, on the page of the Midway Isles). Seven trees round one pond. It is seed, spring, summer, windfall, winter, and seed again, and its pond has other fish in each age. **Its own fish, let go at the root, make it grow:** 9 XP a stroke, one stroke for a Common and more for rarer ones. It is one wood for every server. An age lasts an hour at least and thirty at most, for it also grows by itself, and the next one needs more after a quick one, so that many players do not run through a year in an evening. The board says how many strokes or hours are left and how many were one's own. Thanks at 10, 40 and 120 strokes.
+- **Doubtful Isle.** On nights of fog, and on nights without a moon, from 18 to 6, at a spot that changes by the day. Fog hides the house but not its window, an arrow points to it within 320 m, and the chart shows it. Who sails within 10 m is in; who sails out of its water is back in the sea. Nobody is ever at home. **A fish left on the plate one night is answered on another,** with a line and a small gift. An hour before it goes the kettle is heard; then boats are carried out with everybody aboard, and whoever has no boat walks out by the gate to Drizzle End.
+- **Rain bowls,** three old stone bowls, at Tidelight Knoll, Windfall Orchard and Mothwick Wood. Half an hour of rain fills one, and it is dry three hours after. **Whoever puts the stopper in keeps it full eight hours for everybody.**
+- **Brightfoot.** While there is a rainbow it stands on the beach behind the houses of Lanternquay, said to everybody, and one goes up it. The pool there is warm, green or cold light by turns, two hours each, with fish for each. When the rainbow fades everybody is set down on the beach.
+- **Something odd before each late area:** five more sea marks, each with its one likely fish: a hole in the ice (Frostspire Reach), a weathercock (Stormcrown), a tuning fork (the Sunken Choir), an egg and a flowerpot.
+- **Its people:** Hollis Tally, Fenella Gage, Nan Loomey and Orrin Skein, with one errand each.
+- **Saved** are what one gave to the wood, the state of one's plate, errands and finds; the age of the wood is a table with nothing of a player in it. The bowls are the room's.
+- **Measured** with `pnpm places` against the places of the same levels, coins and XP an hour: with the Reefheart Rod the Overnight Wood -3% and +1%, Doubtful Isle +25% and +26%, Brightfoot +12% and +30%; the rain bowls +8% and 0% with the Lamplighter Rod. The two that are seldom there are richer on purpose.
 
 ### Dullstone, and gems
 

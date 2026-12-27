@@ -1,6 +1,7 @@
 import type { FruitId, MothId } from '@fishly/content';
 import type { Hole, Near } from './bones.ts';
 import type { CapMove } from './caps.ts';
+import type { Bowl, PlateState, WoodStage } from './fleeting.ts';
 import type { GeodeRun } from './geode.ts';
 import type { HearthState } from './hearth.ts';
 import type { MothSeen } from './moths.ts';
@@ -30,7 +31,13 @@ export type MidwayRequest =
   /** Lays the next piece of the old beast on the slab there. */
   | { type: 'lay' }
   /** Takes hold of the wheel by the slab that the player stands by, or lets go of it. */
-  | { type: 'wheel'; on: boolean };
+  | { type: 'wheel'; on: boolean }
+  /** Lets every fish of the Overnight Wood that is not too rare for it go, at its root. */
+  | { type: 'let-go' }
+  /** Puts the stopper into the rain bowl that the player stands by. */
+  | { type: 'stopper' }
+  /** Reads the answer on the plate of Doubtful Isle, or leaves a fish on it. */
+  | { type: 'plate' };
 
 /**
  * Why nothing came of it. `away`: too far off. `bare`: the tree has been
@@ -40,6 +47,7 @@ export type MidwayRequest =
  * `pegs`: nothing of theirs hangs in the Cloakroom. `swims`: it is in the pool already.
  * `emptied`: the pit has given its bone today. `hole`: there is a hole here already. `few`: they
  * have not the bones for the next piece. `whole`: the beast is all there.
+ * `dry`: there is no water in the bowl. `stopped`: its stopper is in. `spare`: they have no fish for it.
  * `hammer`: they have none for gems. `chipped`: the seam has given its gem today.
  */
 export type MidwayProblem =
@@ -58,7 +66,10 @@ export type MidwayProblem =
   | 'whole'
   | 'trading'
   | 'pegs'
-  | 'swims';
+  | 'swims'
+  | 'dry'
+  | 'stopped'
+  | 'spare';
 
 /** From the room. */
 export type MidwayMessage =
@@ -133,6 +144,21 @@ export type MidwayMessage =
    * nothing on joining. `worn`: their fish has taken all of it.
    */
   | { type: 'charge'; charge: number; by?: 'fish' | 'strike' | 'worn' }
+  /** How the Overnight Wood stands, over every sea: whenever that changes, and on joining. `now`: by the room's clock. */
+  | { type: 'grove'; stage: WoodStage; now: number }
+  /** So many of the player's fish have gone back into the wood, what they were worth, and `mine`, that in all. */
+  | { type: 'given'; fish: number; points: number; mine: number; thanks?: number }
+  /** How full the rain bowls are, and which are stopped up: whenever that is to be seen, and on joining. */
+  | { type: 'bowls'; bowls: Bowl[] }
+  /** The boat that the player is on has gone into the fog, or out of it; the isle will go, or has gone. */
+  | { type: 'doubtful'; did: 'in' | 'out' | 'warns' | 'gone' }
+  /** The rainbow is over, and has set the player down where it stood. */
+  | { type: 'faded' }
+  /**
+   * How the plate of Doubtful Isle stands for the player. `took`: the answer, by its number, that
+   * they have just read. `laid`: the fish they have just left there.
+   */
+  | { type: 'plate'; state: PlateState; took?: number; laid?: string }
   | { type: 'refused'; problem: MidwayProblem };
 
 const ID = /^[a-z0-9-]{1,40}$/;
@@ -149,5 +175,6 @@ export function readMidwayRequest(value: unknown): MidwayRequest | undefined {
   if (type === 'wood' || type === 'feed' || type === 'tap' || type === 'chip' || type === 'ring')
     return { type };
   if (type === 'button' || type === 'dig' || type === 'lay') return { type };
+  if (type === 'let-go' || type === 'stopper' || type === 'plate') return { type };
   return undefined;
 }

@@ -334,6 +334,7 @@ const SEEDS: Record<string, (me: Person, other: Person, guildId: string) => Prom
       .insert(t.notes)
       .values({ text: 'The pier is dark', place: 'sea', x: 1, z: 1, level: 3, device: 'phone' }),
   tallies: () => db.insert(t.tallies).values({ day: '2026-12-01', kind: 'visit', count: 1 }),
+  wood_stages: () => db.insert(t.woodStages).values({ n: 1, given: 4, needs: 30 }),
   sea_goals: () => db.insert(t.seaGoals).values({ week: 1, count: 1, helpers: 1, needs: 300 }),
   error_reports: async () => {},
   switches: async () => {},

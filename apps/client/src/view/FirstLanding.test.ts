@@ -188,6 +188,8 @@ const HIGHEST: Readonly<Record<string, number>> = {
   swelter: 22,
   'stormcrown-isles': 21,
   'sunken-choir': 24,
+  // Over the lake, which lies twelve metres up.
+  overlock: 14,
 };
 
 describe('the flights of the game', () => {

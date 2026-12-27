@@ -18,6 +18,7 @@ import { CloakShow } from './CloakShow';
 import { DigShow } from './DigShow';
 import { EbbShow } from './EbbShow';
 import { FindShow } from './FindShow';
+import { type FleetingOptions, FleetingShow } from './FleetingShow';
 import { GemShow } from './GemShow';
 import { GeodeShow } from './GeodeShow';
 import { GlassShow } from './GlassShow';
@@ -50,6 +51,8 @@ export interface SmallPlacesOptions {
   partsHeld: (id: string) => number;
   /** Talking to somebody who stands behind what is used, for the second button. */
   talkTo: (person: string) => TrapUse['also'];
+  /** What the places that come and go ask of the page. */
+  fleeting: Pick<FleetingOptions, 'spare' | 'weather' | 'night'>;
 }
 
 /**
@@ -74,6 +77,7 @@ export class SmallPlaces {
   readonly wild: WildShow;
   readonly ebb: EbbShow;
   readonly unmoved: UnmovedShow;
+  readonly fleeting: FleetingShow;
 
   constructor(options: SmallPlacesOptions) {
     this.group.name = 'small-places';
@@ -98,7 +102,8 @@ export class SmallPlaces {
     this.group.add(this.glass.group, this.charge.group, this.wild.group);
     this.ebb = new EbbShow(options);
     this.unmoved = new UnmovedShow(options);
-    this.group.add(this.ebb.group, this.unmoved.group);
+    this.fleeting = new FleetingShow({ ...options, ...options.fleeting });
+    this.group.add(this.ebb.group, this.unmoved.group, this.fleeting.group);
   }
 
   /** What the room says of these places. False if it is about something else. */
@@ -117,7 +122,7 @@ export class SmallPlaces {
     else if (message.type === 'charge') this.charge.hear(message);
     else if (message.type === 'tubs') this.ebb.hear(message.taken);
     else if (message.type === 'unmoved') this.unmoved.hear(message);
-    else return false;
+    else return this.fleeting.hear(message);
     return true;
   }
 
@@ -134,6 +139,7 @@ export class SmallPlaces {
     this.charge.clear();
     this.ebb.clear();
     this.unmoved.clear();
+    this.fleeting.clear();
   }
 
   /** Whether a water of the map is there at a spot now, by the rules the room keeps. */
@@ -141,7 +147,8 @@ export class SmallPlaces {
     if (!water) return true;
     const ebbed = this.ebb.water(water, { x, z });
     const found = ebbed && this.unmoved.water(ebbed);
-    const left = found && this.quarry.water(found, { x, z });
+    const there = found && this.fleeting.water(found, { x, z });
+    const left = there && this.quarry.water(there, { x, z });
     return left !== undefined && this.hearth.water(left, { z }) !== undefined;
   }
 
@@ -184,7 +191,8 @@ export class SmallPlaces {
       this.finds.use(x, z) ??
       this.digs.use(x, z) ??
       this.glass.use(x, z) ??
-      this.ebb.use(x, z)
+      this.ebb.use(x, z) ??
+      this.fleeting.use(x, z)
     );
   }
 
@@ -196,6 +204,7 @@ export class SmallPlaces {
       ...this.geode.lamps,
       ...this.cloaks.lamps,
       ...this.unmoved.lamps,
+      ...this.fleeting.lamps,
     ];
   }
 
@@ -239,5 +248,6 @@ export class SmallPlaces {
     this.wild.update(seconds, hour, player);
     this.ebb.update(seconds, delta, hour, player);
     this.unmoved.update(seconds, delta, player);
+    this.fleeting.update(seconds, hour, player);
   }
 }

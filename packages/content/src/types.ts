@@ -28,6 +28,7 @@ import type { Drink } from './drinks.ts';
 import type { BedRules, Blown, KilnRules, KiteRules } from './emberTypes.ts';
 import type { HoldRules, ShadowOdds, ShadowRules } from './farTypes.ts';
 import type { Festival, YearDay } from './festivalTypes.ts';
+import type { ActId, FleetingRules } from './fleetingTypes.ts';
 import type { FrostOdds, FrostRules } from './frostTypes.ts';
 import type { FurnitureRules } from './furnitureTypes.ts';
 import type {
@@ -58,10 +59,12 @@ import type { Inside } from './insideTypes.ts';
 import type { JarRules } from './jar.ts';
 import type { LampRules } from './lampTypes.ts';
 import type { LateRules } from './lateTypes.ts';
+import type { LineRules } from './lineTypes.ts';
 import type { Dye } from './maps/dyes.ts';
 import type { MarketRules } from './marketTypes.ts';
 import type { OnceRules } from './onceFish.ts';
 import type { FruitId } from './orchard.ts';
+import type { LockRules } from './overlock.ts';
 import type { HunterRules, OutlineId, PasserOdds, PasserRules } from './passerTypes.ts';
 import type { CaseRules, PersuadeRound, Persuasion } from './persuadeTypes.ts';
 import type { PetRules } from './petTypes.ts';
@@ -1516,6 +1519,11 @@ export interface Content {
   /** The inn in a whale, her road and what is done in her. */
   swallow: SwallowRules;
   candle: CandleRules;
+  /** The lift of the Overlock, and what carries one along a way of its own. */
+  lock: LockRules;
+  lines: readonly LineRules[];
+  /** The wood that everybody grows, and what comes with rain, fog and a rainbow. */
+  fleeting: FleetingRules;
   /** The boat that dives, her parts, and the layers of the deep. */
   halfPint: HalfPintRules;
   /** The Unlanded, and what its members lost. */
@@ -2588,6 +2596,10 @@ export type QuestTask =
   | { by: 'walk' }
   /** Hang something on the loose line of the Dangles, leave the nibbles be and pull at the bite (`dangles.ts`). */
   | { by: 'cloud' }
+  /** Snatch so many things that hang beside a line, each of them once, while the car goes by (`lines.ts`). */
+  | { by: 'snatch'; count: number }
+  /** Let fish go in the Overnight Wood, stop up a rain bowl, or fill the plate of Doubtful Isle (`fleeting.ts`). */
+  | { by: 'act'; act: ActId; count: number }
   /**
    * On the Stormcrown Isles (`storm.ts`), so many times: ring the bell with the seventh
    * wave, stand through one where it comes over, pick up the splinter of a strike, or

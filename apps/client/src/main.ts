@@ -65,6 +65,7 @@ import {
   LATE,
   LEDGE_RULES,
   LEVELS,
+  LINES,
   LONG_BEAM_QUEST,
   LOOKS,
   MARKET,
@@ -72,6 +73,7 @@ import {
   type MistRules,
   NOTICES,
   ORROWEN,
+  OVERLOCK_RULES,
   PARROT,
   PASSAGES,
   PASSERS,
@@ -172,6 +174,7 @@ import {
   isSpecial,
   isSunk,
   isWornOpenly,
+  LINE_DARK_SECONDS,
   type LookAnswer,
   lampHolds,
   ledgesHold,
@@ -393,6 +396,8 @@ import { CrewSide } from './lashings/CrewSide';
 import { LashShow } from './lashings/LashShow';
 import { LASHINGS_WATER, lashingsPlace } from './lashings/look';
 import { LateDesk } from './late/LateDesk';
+import { LineShow } from './lines/LineShow';
+import { LockShow } from './lines/LockShow';
 import { lastWords, MarketDesk, wareModel } from './market/MarketDesk';
 import { lookPartOf } from './market/words';
 import { Midway } from './midway/Midway';
@@ -455,6 +460,7 @@ import { DAY_LENGTH_SECONDS, formatHour, HOURS_PER_DAY } from './sky/dayCycle';
 import { createLampLevel, lightNearest } from './sky/lamps';
 import { Sky } from './sky/Sky';
 import { Skyglass } from './skyglass/Skyglass';
+import { forThePlate, forTheWood } from './smallPlaces/fleeting';
 import { smallPlace } from './smallPlaces/look';
 import { SmallPlaces } from './smallPlaces/SmallPlaces';
 import { Actor, seatIn } from './social/Actor';
@@ -1052,6 +1058,26 @@ async function start(): Promise<void> {
     document.body.append(pint.window.element, pint.window.over, pint.panel.element, pint.button);
   }
 
+  /** The cars of the Ninepenny Line and the rafts of the Long Way Down. */
+  const lineShow = world
+    ? new LineShow({
+        rules: LINES,
+        models,
+        ask: (request) => link.askLine(request),
+        say: (words, lasts) => say(words, lasts),
+        play: (effect) =>
+          sound.play(
+            ({ snatch: 'pickUp', brake: 'ironGroan', board: 'plankDown' } as const)[effect],
+          ),
+        stopFishing: () => loop.walk(),
+        darken: () => {
+          fade.classList.add('dark');
+          wakesAt = seconds + LINE_DARK_SECONDS;
+        },
+      })
+    : undefined;
+  if (lineShow) scene.add(lineShow.group);
+
   /** Every boat on the water. */
   const boats = new Boats(
     {
@@ -1063,9 +1089,26 @@ async function start(): Promise<void> {
       acted: (boat, at) => kit.acted(boat.id, boat.beam, at),
     },
     // Those that carry players and no boats come after those that boats are tied to.
-    [...carriers, ...(daylight?.beasts ?? []), ...(pint?.hulls ?? [])],
+    [...carriers, ...(daylight?.beasts ?? []), ...(pint?.hulls ?? []), ...(lineShow?.backs ?? [])],
   );
   scene.add(boats.group);
+
+  /** The lift of the Overlock. */
+  const lockShow = world
+    ? new LockShow({
+        rules: OVERLOCK_RULES,
+        models,
+        say: (words, lasts) => say(words, lasts),
+        play: (effect) => sound.play(effect === 'bell' ? 'bell' : 'ropeCreak'),
+        darken: () => {
+          fade.classList.add('dark');
+          wakesAt = seconds + THROUGH_SECONDS;
+        },
+        boat: (ownerId) => boats.of(ownerId),
+        sink: (ownerId, metres) => boats.sink(ownerId, metres),
+      })
+    : undefined;
+  if (lockShow) scene.add(lockShow.group);
 
   /** Gulls and splashes over the shoals of the open sea, where the room has them. */
   const seaShoals = new SeaShoals({
@@ -1929,6 +1972,7 @@ async function start(): Promise<void> {
           songs: songWays(CHOIR, sky.hour),
           moonless: late.isMoonless,
           slab: small?.glass.isUp === true,
+          weather: weatherSeen(),
           fought: bossShow?.records.map(({ boss }) => boss) ?? [],
         }),
         word: { ask: () => market?.ask() === true, said: () => market?.said() },
@@ -2245,6 +2289,14 @@ async function start(): Promise<void> {
         ask: (request) => link.askMidway(request),
         stopFishing: () => loop.walk(),
         talkTo: (person) => talkToKeeper(person),
+        fleeting: {
+          weather: () => weatherSeen(),
+          night: () => ({ day: late.day, moonless: late.isMoonless }),
+          spare: {
+            wood: () => forTheWood(bagPanel.view?.fish ?? []),
+            plate: () => forThePlate(bagPanel.view?.fish ?? []),
+          },
+        },
         groundAt: (x, z): number | undefined => footing?.landAt(x, z),
         partsHeld: (id) => bagPanel.view?.pouch[id] ?? 0,
         yaw: () => rig.yawAngle,
@@ -2406,7 +2458,14 @@ async function start(): Promise<void> {
       walker: { ...DAWDLER, at: () => (dawdler.isKnown ? dawdler.at : undefined) },
     }),
     visitors: () => hunts?.spots ?? [],
-    strays: () => [...strays.spots, ...(pod?.spots ?? [])],
+    strays: () => {
+      const isle = small?.fleeting.spot;
+      return [
+        ...strays.spots,
+        ...(pod?.spots ?? []),
+        ...(isle ? [{ ...isle, name: 'A window, lit', sign: 'doubtful' as const }] : []),
+      ];
+    },
     ...(raft && {
       rafts: { ...RAFTMARKET, at: () => (raft.isKnown ? raft.at : undefined) },
     }),
@@ -3251,6 +3310,8 @@ async function start(): Promise<void> {
         child !== passers.group &&
         // A bobber falls through the light of a lamp, and lies on a warm cell.
         child !== candle?.group &&
+        child !== lineShow?.group &&
+        child !== lockShow?.group &&
         child !== seaFinds.group &&
         // Mist, light and the village as it was: a bobber falls through all of it.
         child !== driftingLight.group &&
@@ -3312,7 +3373,8 @@ async function start(): Promise<void> {
       writeStored(TURNED_STORE, 'yes');
     },
     walkSpeed: WALK_SPEED,
-    tiedAt: (ownerId) => boats.tiedAt(ownerId),
+    tiedAt: (ownerId) =>
+      boats.tiedAt(ownerId) ?? lockShow?.heldAt(ownerId, performance.now() / 1000),
     keepOff: (boat, at) =>
       [...carriers, ...(hunts ? [hunts] : [])].reduce<Pose | undefined>(
         (there, one) => one.keepOff(boat, there ?? at) ?? there,
@@ -4849,6 +4911,13 @@ async function start(): Promise<void> {
       const { x, z } = gate;
       return { x, z, reach: 3, top: OVER_PLACE, place: placeAt(SEA, x, z)?.id };
     }
+    // Along a river or down a mine one is carried: it leads to where one gets on.
+    const landing = lineShow?.wayTo(player.position, target);
+    if (landing) {
+      const { x, z, reach } = landing;
+      const top = (footing?.landAt(x, z) ?? player.position.y) + OVER_PLACE;
+      return { x, z, reach, top, place: placeAt(SEA, x, z)?.id };
+    }
     // On another floor, it leads to the door that goes there.
     const door = insides?.wayTo(player.position, target);
     if (door) {
@@ -5638,7 +5707,12 @@ async function start(): Promise<void> {
     const { x, z } = player.position;
     const floor = insideOf(x, z);
     if (!floor)
-      return pint?.outside ?? inn?.outside({ x, z }) ?? insides?.outside({ x, z }) ?? { x, z };
+      return (
+        pint?.outside ??
+        inn?.outside({ x, z }) ??
+        lineShow?.outside({ x, z }) ??
+        insides?.outside({ x, z }) ?? { x, z }
+      );
     const ways = {
       grotto: ALTAR.way,
       hold: HOLD_RULES.out,
@@ -6607,6 +6681,11 @@ async function start(): Promise<void> {
     const inPint = pint?.use();
     if (inPint) return { ...inPint, places: [] };
     if (pint?.isIn) return undefined;
+    if (aboard && lineShow?.carries(aboard.ownerId)) {
+      const ride = lineShow.use(aboard.ownerId);
+      return ride && { ...ride, places: [], away: 0 };
+    }
+    if (lockShow?.holds(aboard?.ownerId)) return undefined;
     const under = carrierUnder(aboard?.ownerId);
     if (under && aboard) return carrierUse(under.rules, aboard);
     if (aboard && daylight?.under(aboard.ownerId)) {
@@ -6753,6 +6832,8 @@ async function start(): Promise<void> {
     midway.left();
     small?.clear();
     candle?.clear();
+    lineShow?.clear();
+    lockShow?.clear();
     ember.left();
     frost?.left();
     quarterholm.left();
@@ -6950,6 +7031,8 @@ async function start(): Promise<void> {
     shore: (message) => shore.hear(message, player.position),
     passers: (message) => passers.hear(message),
     candle: (message) => candle?.hear(message),
+    line: (message) => lineShow?.hear(message, performance.now() / 1000),
+    lock: (message) => lockShow?.hear(message, performance.now() / 1000),
     midway: (message) => {
       if (!small?.hear(message)) midway.hear(message, player.position);
     },
@@ -7088,7 +7171,13 @@ async function start(): Promise<void> {
       }
       if (was !== move.aboard) {
         // Into her and out of her it is dark: nobody jumps down a mile of water.
-        if (!pint?.hides(was) && !pint?.hides(move.aboard)) hop.start(player.position);
+        // Nor from a level of the mine to the platform.
+        const isFar =
+          !move.aboard && Math.hypot(player.position.x - move.x, player.position.z - move.z) > 60;
+        if (isFar) {
+          fade.classList.add('dark');
+          wakesAt = seconds + STEP_SECONDS;
+        } else if (!pint?.hides(was) && !pint?.hides(move.aboard)) hop.start(player.position);
         boats.cutAway(move.aboard);
         strideLeft = 0;
         moveSent.x = Number.NaN;
@@ -7429,7 +7518,8 @@ async function start(): Promise<void> {
   /** Whether the water a cast of this charge lands in has sunk, or takes only another rod: words that say so, or nothing. */
   const refusedThere = (charge: number): string | undefined => {
     const spot = landingFor(charge);
-    const near = small?.ebb.tooNear(player.position, spot);
+    const near =
+      small?.ebb.tooNear(player.position, spot) ?? small?.fleeting.tooNear(player.position, spot);
     if (near && !isOpenWater(spot.x, spot.z)) return near;
     const found = walk?.waterAt(spot.x, spot.z);
     const { rodId } = loop;
@@ -8581,6 +8671,13 @@ async function start(): Promise<void> {
       others.carryLines((ownerId) => boats.carrierOf(ownerId)?.id === one.id, takeAlong);
     }
 
+    lineShow?.walk(delta, performance.now() / 1000, crew.aboard?.ownerId);
+    for (const one of lineShow?.backs ?? []) {
+      if (!one.told) continue;
+      if (carriedBy?.id === one.id) line.carry(one.takes);
+      others.carryLines((ownerId) => ownerId === one.id, one.takes);
+    }
+
     // --- Walking ---
     /** A line on something great keeps their feet where they are. */
     const isTied = bossShow?.isHeld || hunts?.isHeld;
@@ -8601,7 +8698,7 @@ async function start(): Promise<void> {
     } else if (crew.aboard) {
       // Behind the Weatherback the wheel answers with a line out.
       const hands = bossShow?.ray.steers || (character.action === 'free' && !isTied);
-      const free = wantsToMove && hands && !hop.going;
+      const free = wantsToMove && hands && !hop.going && !lockShow?.holds(crew.aboard.ownerId);
       moved = crew.step(
         delta,
         free
@@ -8661,7 +8758,12 @@ async function start(): Promise<void> {
       if (!deepShown) showIndoors(within);
       showDeep();
     }
-    boats.update(delta, seconds, frameNow, crew.own);
+    lockShow?.update(performance.now() / 1000, player.position);
+    lineShow?.update(seconds, player.position);
+    // In the lift it lies where the tub has it.
+    const ownId = crew.aboard?.ownerId === link.id ? link.id : undefined;
+    const lifted = ownId && lockShow?.heldAt(ownId, performance.now() / 1000);
+    boats.update(delta, seconds, frameNow, lifted ? { id: ownId, at: lifted } : crew.own);
     if (crew.aboard) {
       const { ownerId, x, z } = crew.aboard;
       const way = boats.deckAt(ownerId, x, z, crew.aboard.facing, player.position);
@@ -8670,7 +8772,9 @@ async function start(): Promise<void> {
       const { boat } = boats.of(ownerId) ?? {};
       if (boat) {
         // High up on one of the great beasts, the picture goes up with them.
-        const deck = daylight?.under(ownerId) ? player.position.y : boats.deckOver(boat, x, z);
+        const isHigh =
+          daylight?.under(ownerId) || lineShow?.carries(ownerId) || lockShow?.holds(ownerId);
+        const deck = isHigh ? player.position.y : boats.deckOver(boat, x, z);
         deckFocus += (deck - deckFocus) * Math.min(1, delta * FOOTING_RATE);
       }
     } else if (hop.going) {
@@ -9599,7 +9703,8 @@ async function start(): Promise<void> {
         ? crew.atHelm
           ? kit.use(player.position)
           : undefined
-        : (ember.use(player.position.x, player.position.z) ??
+        : (lineShow?.boardUse(player.position.x, player.position.z) ??
+          ember.use(player.position.x, player.position.z) ??
           frost?.use(player.position.x, player.position.z, facing) ??
           swelter?.use(player.position.x, player.position.z) ??
           daylight?.use(player.position.x, player.position.z) ??
@@ -9790,10 +9895,14 @@ async function start(): Promise<void> {
     const beyond = insides?.wanted(player.position);
     const innWants = inn?.wanted;
     const candleWants = candle?.wanted(player.position.x, player.position.z);
+    const lineWants = lineShow?.wanted(player.position.x, player.position.z);
+    const lockWants = lockShow?.wanted(player.position.x, player.position.z);
     for (const pack of [
       ...(beyond?.packs ?? []),
       ...(innWants?.packs ?? []),
       ...(candleWants?.packs ?? []),
+      ...(lineWants?.packs ?? []),
+      ...(lockWants?.packs ?? []),
       ...(pint?.packs ?? []),
     ])
       models.fetch(pack);
@@ -9805,6 +9914,8 @@ async function start(): Promise<void> {
             ...beyond.rooms.near,
             ...(innWants?.near ?? []),
             ...(candleWants?.near ?? []),
+            ...(lineWants?.near ?? []),
+            ...(lockWants?.near ?? []),
             ...(pint?.near ?? []),
           ],
         },
@@ -10254,6 +10365,7 @@ async function start(): Promise<void> {
             ? [
                 ...(bossShow?.ray.signs(atX, atZ) ?? []),
                 ...(hunts?.marks(atX, atZ, true) ?? []).map((one) => ({ ...one, first: true })),
+                ...(small?.fleeting.marks(atX, atZ) ?? []),
                 ...whirls.marks(atX, atZ),
                 ...(pint?.marks(atX, atZ) ?? []),
                 ...placesAhead(

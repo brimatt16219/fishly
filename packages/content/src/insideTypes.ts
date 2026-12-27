@@ -5,7 +5,7 @@ import type { Fall } from './maps/coralSteps.ts';
 import type { Pool } from './maps/islets.ts';
 import type { Row } from './maps/rows.ts';
 import type { RainId } from './templeTypes.ts';
-import type { AreaId, Corner, HiddenPlace, SeaPlace, TimeOfDay, Way } from './types.ts';
+import type { AreaId, Corner, HiddenPlace, SeaPlace, TimeOfDay, Way, Weather } from './types.ts';
 
 /**
  * What lies indoors, as data: caves, cellars, halls and homes. An inside is a
@@ -59,6 +59,8 @@ export interface Opens {
   song?: Song | 'between';
   /** The nights on which no moon lies in the Moon Basin (`latePlaces.ts`). */
   moonless?: true;
+  /** Only in one of these weathers, as at the foot of the rainbow (`fleeting.ts`). */
+  weather?: readonly Weather[];
   /** The slab of the Upturned Glass, while somebody has it lifted (`placeTricks.ts`). */
   slab?: true;
   /** To have stood in one fight with this boss, by its id, whether it was won or lost. */
@@ -256,8 +258,8 @@ export interface Inside {
   name: string;
   /** The place in the sea it belongs to, or whoever carries it about. */
   of: string;
-  /** No door of it leads out into the world: whoever is in it goes out by something of its own (`swallow.ts`, `halfPint.ts`). */
-  noWayOut?: 'swallow' | 'half-pint';
+  /** No door of it leads out into the world: whoever is in it goes out by something of its own (`swallow.ts`, `halfPint.ts`, `lines.ts`). */
+  noWayOut?: 'swallow' | 'half-pint' | 'line';
   /** The models of all its rooms are in one file, `inside-<pack>`, sent for near its first door. */
   pack: string;
   /** From how near a door out in the world that file is sent for, in metres, if less far than usual: where every new player passes by. */

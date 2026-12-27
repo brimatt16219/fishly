@@ -313,6 +313,10 @@ export const ROOM = {
   week: 'week',
   /** Browser to room: a CandleRequest, in Candlemouth. Room to browser: a CandleMessage (`candle.ts`). */
   candle: 'candle',
+  /** Browser to room: a LineRequest, on the Ninepenny Line or the Long Way Down. Room to browser: a LineMessage (`line.ts`). */
+  line: 'line',
+  /** Room to browser only: a LockMessage, of the lift of the Overlock (`lock.ts`). */
+  lock: 'lock',
   /** Browser to room: a MidwayRequest. Room to browser: a MidwayMessage. */
   midway: 'midway',
   /** Browser to room: an IsleRequest, for something on one of the small places, or an AnvilRequest on Emberjaw. Room to browser: an IsleMessage. */
@@ -495,8 +499,16 @@ export interface ClockChange extends TowChoice, PlaceChoice {
   hearth?: number;
   /** Lays a light of this colour on the pool of Dullstone. */
   geode?: 'violet' | 'amber' | 'green';
+  /** The Overnight Wood is in this age, counted from 0, and so much of the way to the next (0 to 1). It stays in this server from then on. */
+  grove?: number | [number, number];
+  /** Every rain bowl is this full, from 0 to 1. */
+  bowls?: number;
+  /** Lays the player's boat, which has to be out, a little before Doubtful Isle ('sail'), or has their plate there answered ('answer'). */
+  doubtful?: 'sail' | 'answer';
   /** Every lamp of Candlemouth is the player's, and this one hangs; or all the stubs are lit. */
   candle?: string;
+  /** Puts the player on a car or raft just before a leg, by the id of that leg, or so many metres along: 'river-broad:20'. */
+  line?: string;
   /** So many points of 40 are in the player's pool on the Kiln Isle. */
   charge?: number;
   /** So many whispers hang in the Cloakroom for the player, though no rod of theirs wore them. Nothing is saved until one is met. */

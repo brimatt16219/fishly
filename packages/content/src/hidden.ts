@@ -19,6 +19,7 @@ import { HALF_PINT_HIDDEN, HALF_PINT_TITLES } from './halfPintFolk.ts';
 import { HALF_PINT_LOWER_HIDDEN, HALF_PINT_LOWER_TITLES } from './halfPintLowerFolk.ts';
 import { HUNT_TITLES } from './huntGear.ts';
 import { CANDLE_HIDDEN } from './insides/candleFolk.ts';
+import { CARRIED_HIDDEN } from './insides/carriedFolk.ts';
 import { CLOAKROOM_HIDDEN } from './insides/cloakroomFolk.ts';
 import { CORAL_HIDDEN, CORAL_TITLES } from './insides/coralTale.ts';
 import { EAR_HIDDEN, EAR_TITLES } from './insides/emberTale.ts';
@@ -42,6 +43,7 @@ import { CREW_TITLES } from './places/crews/crews.ts';
 import { EBB_HIDDEN } from './places/ebbFolk.ts';
 import { EMBER_HIDDEN } from './places/emberQuests.ts';
 import { FAR_HIDDEN } from './places/farQuests.ts';
+import { FLEETING_HIDDEN, FLEETING_TITLES } from './places/fleetingFolk.ts';
 import { GLASS_HIDDEN } from './places/glassFolk.ts';
 import { LASHINGS_HIDDEN, LASHINGS_TITLES } from './places/lashingsQuests.ts';
 import { LOOKOUT_TITLES } from './places/lookout.ts';
@@ -205,12 +207,14 @@ export const HIDDEN_PLACES: readonly HiddenPlace[] = [
   ...LOWERING_HIDDEN,
   ...EBB_HIDDEN,
   ...UNMOVED_HIDDEN,
+  ...FLEETING_HIDDEN,
   ...CRUST_HIDDEN,
   ...WINTER_HIDDEN,
   ...GEODE_HIDDEN,
   ...GLASS_HIDDEN,
   ...CLOAKROOM_HIDDEN,
   ...CANDLE_HIDDEN,
+  ...CARRIED_HIDDEN,
   ...CRAB_HIDDEN,
   ...EAR_HIDDEN,
   ...CAVE_HIDDEN,
@@ -240,9 +244,11 @@ export const TITLES: readonly Title[] = [
   ...QUAY_TITLES,
   ...UNDERSOLD_TITLES,
   ...UNLANDED_TITLES,
+  ...FLEETING_TITLES,
   ...FIRST_TITLES,
   ...SWALLOW_TITLES,
   ...HALF_PINT_TITLES,
+  ...FLEETING_TITLES,
   ...HALF_PINT_LOWER_TITLES,
   ...CORAL_TITLES,
   ...FEN_WITHIN_TITLES,

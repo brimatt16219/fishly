@@ -1,5 +1,6 @@
 import {
   CUPS,
+  FLEETING,
   HALF_PINT,
   HIDDEN_PLACES,
   INSIDE_ROOMS,
@@ -54,6 +55,7 @@ const LANDINGS: Readonly<Record<string, { x: number; z: number }>> = {
   dullstone: { x: -360, z: -615 + 15.6 },
   'ebb-street': { x: 330, z: 510 + 25.2 },
   'upturned-glass': { x: 640, z: 420 + 17.3 },
+  overlock: { x: 672 + 8, z: -120 + 13 },
   'tidelight-knoll': { x: 188 + 5.4, z: -166 + 9.4 },
 };
 const nothing: Done = { records: [], places: [] };
@@ -113,7 +115,7 @@ describe('the rooms of every inside', () => {
     });
   });
 
-  for (const { room, sea: place } of INSIDE_ROOMS) {
+  for (const { inside, room, sea: place } of INSIDE_ROOMS) {
     describe(room.id, () => {
       const here = doors.filter((one) => one.room === room.id);
       // Nobody walks into a night: they fall asleep, and lie on its bank.
@@ -128,27 +130,34 @@ describe('the rooms of every inside', () => {
         : // One comes to the banker's hall in the Half-Pint, and climbs out of its pool.
           hall
           ? [{ room: room.id, x: hall.x, z: hall.z }]
-          : doors.filter((one) => one.to.room === room.id).map(({ to }) => to);
+          : // One sails to Doubtful Isle, and steps ashore on its jetty.
+            room.id === FLEETING.doubtful.room
+            ? [{ room: room.id, x: place.x, z: place.z + 7 }]
+            : doors.filter((one) => one.to.room === room.id).map(({ to }) => to);
 
-      it('has somewhere to stand by each of its doors, and a way from any to any other', () => {
-        expect(stands.length).toBeGreaterThan(0);
-        for (const stand of stands) {
-          expect(sea.fits(stand.x, stand.z)).toBe(true);
-          expect(insideAt(INSIDE_ROOMS, stand.x, stand.z)?.room.id).toBe(room.id);
-          for (const one of here) {
-            // To within its reach, which is all that its button or its threshold asks.
-            const spot = [0, 0.2, 0.4, 0.6, 0.8, 1]
-              .flatMap((share) =>
-                Array.from({ length: 12 }, (_, i) => ({
-                  x: one.x + Math.sin((i / 6) * Math.PI) * one.reach * share * 0.95,
-                  z: one.z + Math.cos((i / 6) * Math.PI) * one.reach * share * 0.95,
-                })),
-              )
-              .find(({ x, z }) => sea.fits(x, z) && sea.route(stand, { x, z }, 0.25, FAR));
-            expect(spot, `${one.door.id} from ${stand.x}, ${stand.z}`).toBeDefined();
+      // Whoever is on a line is carried through its rooms, and gets off out of doors.
+      it.skipIf(inside.noWayOut === 'line')(
+        'has somewhere to stand by each of its doors, and a way from any to any other',
+        () => {
+          expect(stands.length).toBeGreaterThan(0);
+          for (const stand of stands) {
+            expect(sea.fits(stand.x, stand.z)).toBe(true);
+            expect(insideAt(INSIDE_ROOMS, stand.x, stand.z)?.room.id).toBe(room.id);
+            for (const one of here) {
+              // To within its reach, which is all that its button or its threshold asks.
+              const spot = [0, 0.2, 0.4, 0.6, 0.8, 1]
+                .flatMap((share) =>
+                  Array.from({ length: 12 }, (_, i) => ({
+                    x: one.x + Math.sin((i / 6) * Math.PI) * one.reach * share * 0.95,
+                    z: one.z + Math.cos((i / 6) * Math.PI) * one.reach * share * 0.95,
+                  })),
+                )
+                .find(({ x, z }) => sea.fits(x, z) && sea.route(stand, { x, z }, 0.25, FAR));
+              expect(spot, `${one.door.id} from ${stand.x}, ${stand.z}`).toBeDefined();
+            }
           }
-        }
-      });
+        },
+      );
 
       it('lets nobody walk out of it, into its water or off its shelves', () => {
         const { shell } = room.shape;
@@ -160,7 +169,9 @@ describe('the rooms of every inside', () => {
           const [from] = stands;
           if (!from) continue;
           // What the bell drains is walked on while it rings, and not before.
-          const goal = { x: place.x + mx, z: place.z + mz };
+          // In the middle of the water of Doubtful Isle is the isle.
+          const aside = room.id === FLEETING.doubtful.room ? 20 : 0;
+          const goal = { x: place.x + mx, z: place.z + mz + aside };
           expect(shut.route(from, goal, 0.25, FAR)).toBeUndefined();
           if (!drains && !song) expect(sea.route(from, goal, 0.25, FAR)).toBeUndefined();
         }
@@ -174,7 +185,10 @@ describe('the rooms of every inside', () => {
             .map((sum) => sum / outline.length) as [number, number];
           expect(shut.waterAt(place.x + x, place.z + z)).toMatchObject({ area, habitat });
         }
-        expect(sea.waterAt(place.x + place.radius + 3, place.z)).toBeUndefined();
+        // A river goes on past the two ends of its room, so that it does not stop in the picture.
+        const beyond = place.radius + 3;
+        const [bx, bz] = inside.noWayOut === 'line' ? [0, beyond] : [beyond, 0];
+        expect(sea.waterAt(place.x + bx, place.z + bz)).toBeUndefined();
       });
 
       it('is lit so that the way on is seen, and has everybody and everything within reach', () => {
@@ -278,7 +292,7 @@ describe('doors', () => {
     expect(wayThrough(doors, studio, 'scullery', nothing)?.door.id).toBe('studio-door');
     for (const { room, inside } of INSIDE_ROOMS) {
       const out = outOf(doors, room.id);
-      if (HALF_PINT.halls.some((hall) => hall.room === room.id)) {
+      if (inside.noWayOut === 'line' || HALF_PINT.halls.some((hall) => hall.room === room.id)) {
         // The way out is the boat one came in.
         expect(out, room.id).toBeUndefined();
         continue;

@@ -94,6 +94,11 @@ export class Late {
     for (const seat of this.room.seats()) this.tell(seat, { type: 'day', day });
   }
 
+  /** The day by its number, which goes on at noon. */
+  get today(): number {
+    return this.day;
+  }
+
   isMoonless(): boolean {
     return isMoonless(this.rules, this.day, this.world.hour());
   }

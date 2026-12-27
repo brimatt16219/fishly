@@ -1512,6 +1512,15 @@ export const seaGoals = pgTable('sea_goals', {
   reachedAt: when('reached_at'),
 });
 
+/** The ages of the Overnight Wood, which all players grow together (`woodStages.ts`). The last is the one it is in. */
+export const woodStages = pgTable('wood_stages', {
+  /** Counted from the first there ever was. */
+  n: integer('n').primaryKey(),
+  given: integer('given').notNull().default(0),
+  needs: integer('needs').notNull(),
+  beganAt: when('began_at').notNull().defaultNow(),
+});
+
 /** The heaviest fish a player landed on a day, for the board by the fish stall. Gone after two days. */
 export const dayCatches = pgTable(
   'day_catches',

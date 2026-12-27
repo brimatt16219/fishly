@@ -464,6 +464,7 @@ export const KEEPING: Readonly<Record<string, Keeping>> = {
 
   // ------------------------------------------------------------ about nobody
   notes: nobody('Notes to us, which do not say who sent them'),
+  wood_stages: nobody('How far the wood has grown, which everybody grows together'),
   sea_goals: nobody('The goal of all seas, counted over everybody together'),
   tallies: nobody('Counts of what happens in the game over everybody together'),
   error_reports: nobody('Error reports'),
