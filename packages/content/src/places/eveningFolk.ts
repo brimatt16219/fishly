@@ -96,6 +96,16 @@ export const EVENING_FOLK: readonly Townsperson[] = [
       'I left my last band. We could not agree. I wanted to play louder than I did.',
       'Here for ten days. Somebody else plays the drum here. I stood on the red stone and I CRIED.',
     ],
+    says: [
+      {
+        when: { time: ['night'] },
+        line: 'At night I play with my socks over the cymbals. One has neighbours, even on a pier.',
+      },
+      {
+        when: { weather: ['wind'] },
+        line: 'In a wind I need not blow the horn at all. I only turn round slowly.',
+      },
+    ],
   },
   {
     id: 'bertrand-pause',
@@ -109,6 +119,13 @@ export const EVENING_FOLK: readonly Townsperson[] = [
       'Anybody can play the notes. I play what is between them. Without me it would all happen at once.',
       'They paid me for a whole evening once. I was magnificent. Nobody noticed. That is the point of it.',
     ],
+    says: [
+      {
+        when: { time: ['day'] },
+        line: 'By day there is nothing between nothing. I am on holiday, strictly speaking.',
+      },
+      { when: { weather: ['fog'] }, line: '... The fog is a colleague.' },
+    ],
   },
   {
     id: 'mungo-reed',
@@ -121,6 +138,16 @@ export const EVENING_FOLK: readonly Townsperson[] = [
       'A comb and a bit of paper. My whole family had only the one comb. Our hair was dreadful, but the evenings!',
       'I played before a queen. She was in front of me in a queue. She turned round, too.',
       'I leave at the end of the month. I always do. It makes the first of the month so sad, and so good.',
+    ],
+    says: [
+      {
+        when: { weather: ['rain'] },
+        line: 'Damp paper gives you a lower note. A whole wet summer once, and I was the bass.',
+      },
+      {
+        when: { time: ['dusk'] },
+        line: 'Hear that? The third lamp hums before it is lit. I take my note from it.',
+      },
     ],
   },
 ];

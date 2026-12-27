@@ -12,7 +12,7 @@ import shape from './everybodysEvening.json' with { type: 'json' };
 import type { PlaceData } from './types.ts';
 
 /** Its middle in the sea. */
-export const EVENING_AT = { x: -5, z: 301 } as const;
+export const EVENING_AT = { x: -2, z: 304 } as const;
 export const EVENING_SHAPE = shape;
 
 const pier = shape.pier as unknown as readonly Corner[];

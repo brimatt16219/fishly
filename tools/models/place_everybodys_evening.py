@@ -57,7 +57,10 @@ def isle_everybodys_evening(m, v):
         x, z = 11.1 * math.sin(a), 11.1 * math.cos(a)
         m.cylinder(0.24, 4.2, 7).at(x, -3.4, z).paint("post")
         m.cylinder(0.29, 0.6, 7).at(x, -0.35, z).paint("weedDark")
-        if abs(x) > 2 or z < 0:
+        if z < -9:
+            # Backstage: two more posts, and nothing to hold on to.
+            m.cylinder(0.24, 4.2, 7).at(x, -3.4, -14.2).paint("post")
+        elif abs(x) > 2 or z < 0:
             m.cylinder(0.13, 0.42, 7).at(x, LAWN, z).paint("paintWhite" if i % 2 else "paintRed")
 
 

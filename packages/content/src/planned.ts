@@ -74,8 +74,8 @@ export const PLANNED: readonly PlannedPlace[] = [
   {
     id: 'everybodys-evening',
     name: "Everybody's Evening",
-    x: -5,
-    z: 301,
+    x: -2,
+    z: 304,
     radius: 22,
     levels: [1, 300],
   },

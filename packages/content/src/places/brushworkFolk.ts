@@ -64,6 +64,16 @@ export const BRUSHWORK_FOLK: readonly Townsperson[] = [
       quest: THINK,
       line: 'Yours waved at me! I think. It was the leg, or the neck. One of them waved.',
     },
+    says: [
+      {
+        when: { time: ['night'] },
+        line: 'I am allowed to stay up. It is for SCIENCE. Look, look, it is coming round!',
+      },
+      {
+        when: { weather: ['rain'] },
+        line: 'When it rains the chalk goes to porridge. I have made a tooth out of it. Do not tell Uncle.',
+      },
+    ],
   },
 ];
 

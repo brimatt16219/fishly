@@ -10,7 +10,7 @@ export const EVENING_SECRETS: Readonly<Record<string, FishSecret>> = {
   'toe-tapper': {
     habitats: [...QUIET, ...SOME, ...MANY, ...ALL],
     share: 1,
-    prefers: {},
+    prefers: { bait: ['shore-shrimp'] },
     fight: { behaviours: ['darter'], tempo: 0.34, stamina: 0.26 },
   },
   'humming-smelt': {

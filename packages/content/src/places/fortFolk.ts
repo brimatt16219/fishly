@@ -105,6 +105,10 @@ export const FORT_FOLK: readonly Townsperson[] = [
         when: { time: ['dusk'] },
         line: 'Nearly bedtime. Watch: I shall say it aloud, and both forts will go perfectly quiet.',
       },
+      {
+        when: { weather: ['rain'] },
+        line: 'Rain! They think that the sky has joined the other side. Both of them think so.',
+      },
     ],
   },
 ];

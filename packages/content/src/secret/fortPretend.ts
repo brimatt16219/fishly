@@ -9,7 +9,7 @@ export const FORT_SECRETS: Readonly<Record<string, FishSecret>> = {
   corkshot: {
     habitats: [...STRAIT, ...DAZED, ...TRUCE],
     share: 1,
-    prefers: {},
+    prefers: { bait: ['lugworm'] },
     fight: { behaviours: ['darter'], tempo: 0.28, stamina: 0.22 },
   },
   'folded-herring': {
@@ -33,7 +33,7 @@ export const FORT_SECRETS: Readonly<Record<string, FishSecret>> = {
   'still-going-round': {
     habitats: DAZED,
     share: 1,
-    prefers: { weather: ['wind', 'rain'], bait: ['glow-grub'] },
+    prefers: { weather: ['rain', 'storm'], bait: ['glow-grub'] },
     fight: { behaviours: ['circler'], tempo: 0.46, stamina: 0.44 },
   },
   'biscuit-envoy': {
@@ -45,7 +45,7 @@ export const FORT_SECRETS: Readonly<Record<string, FishSecret>> = {
   'white-pillowcase': {
     habitats: [...DAZED, ...TRUCE],
     share: 1,
-    prefers: { weather: ['wind', 'clear'], bait: ['shore-shrimp'] },
+    prefers: { weather: ['clear', 'wind'], bait: ['shore-shrimp'] },
     fight: { behaviours: ['darter', 'circler'], tempo: 0.5, stamina: 0.62 },
   },
   'early-bedtime': {

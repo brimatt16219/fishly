@@ -165499,622 +165499,6 @@
    ]
   },
   {
-   "name": "isle-everybodys-evening",
-   "group": "islet-everybodys-evening",
-   "sits": "water",
-   "variants": [
-    {
-     "node": "isle-everybodys-evening__0",
-     "triangles": 2600,
-     "min": [
-      -20.03,
-      -6.0,
-      -19.917
-     ],
-     "max": [
-      19.987,
-      1.37,
-      19.201
-     ],
-     "lights": [],
-     "feet": [
-      -20.03,
-      -19.917,
-      19.987,
-      19.201
-     ]
-    }
-   ]
-  },
-  {
-   "name": "evening-stone",
-   "group": "islet-everybodys-evening",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "evening-stone__0",
-     "triangles": 144,
-     "min": [
-      -0.994,
-      0.0,
-      -1.02
-     ],
-     "max": [
-      0.994,
-      0.13,
-      1.02
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    },
-    {
-     "node": "evening-stone__1",
-     "triangles": 156,
-     "min": [
-      -0.994,
-      0.0,
-      -1.02
-     ],
-     "max": [
-      0.994,
-      0.13,
-      1.02
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    },
-    {
-     "node": "evening-stone__2",
-     "triangles": 168,
-     "min": [
-      -0.994,
-      0.0,
-      -1.02
-     ],
-     "max": [
-      0.994,
-      0.13,
-      1.02
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    },
-    {
-     "node": "evening-stone__3",
-     "triangles": 180,
-     "min": [
-      -0.994,
-      0.0,
-      -1.02
-     ],
-     "max": [
-      0.994,
-      0.13,
-      1.02
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    },
-    {
-     "node": "evening-stone__4",
-     "triangles": 192,
-     "min": [
-      -0.994,
-      0.0,
-      -1.02
-     ],
-     "max": [
-      0.994,
-      0.13,
-      1.02
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    },
-    {
-     "node": "evening-stone__5",
-     "triangles": 204,
-     "min": [
-      -0.994,
-      0.0,
-      -1.02
-     ],
-     "max": [
-      0.994,
-      0.13,
-      1.02
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    },
-    {
-     "node": "evening-stone__6",
-     "triangles": 216,
-     "min": [
-      -0.994,
-      0.0,
-      -1.02
-     ],
-     "max": [
-      0.994,
-      0.13,
-      1.02
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    },
-    {
-     "node": "evening-stone__7",
-     "triangles": 228,
-     "min": [
-      -0.994,
-      0.0,
-      -1.02
-     ],
-     "max": [
-      0.994,
-      0.13,
-      1.02
-     ],
-     "lights": [],
-     "feet": [
-      0.0,
-      0.0,
-      0.0,
-      0.0
-     ]
-    }
-   ]
-  },
-  {
-   "name": "evening-stage",
-   "group": "islet-everybodys-evening",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "evening-stage__0",
-     "triangles": 508,
-     "min": [
-      -3.2,
-      0.0,
-      -1.5
-     ],
-     "max": [
-      3.2,
-      3.384,
-      1.57
-     ],
-     "lights": [],
-     "feet": [
-      -3.2,
-      -1.9,
-      3.2,
-      1.5
-     ]
-    }
-   ]
-  },
-  {
-   "name": "evening-stove",
-   "group": "islet-everybodys-evening",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "evening-stove__0",
-     "triangles": 332,
-     "min": [
-      -0.86,
-      0.0,
-      -0.573
-     ],
-     "max": [
-      0.86,
-      3.14,
-      0.56
-     ],
-     "lights": [],
-     "feet": [
-      -0.95,
-      -0.55,
-      0.95,
-      0.55
-     ]
-    }
-   ]
-  },
-  {
-   "name": "evening-table",
-   "group": "islet-everybodys-evening",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "evening-table__0",
-     "triangles": 256,
-     "min": [
-      -0.871,
-      0.0,
-      -1.135
-     ],
-     "max": [
-      1.316,
-      1.2,
-      1.187
-     ],
-     "lights": [],
-     "feet": [
-      -0.6,
-      -0.6,
-      0.6,
-      0.6
-     ]
-    }
-   ]
-  },
-  {
-   "name": "evening-bench",
-   "group": "islet-everybodys-evening",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "evening-bench__0",
-     "triangles": 108,
-     "min": [
-      -1.2,
-      0.0,
-      -0.366
-     ],
-     "max": [
-      1.2,
-      0.96,
-      0.265
-     ],
-     "lights": [],
-     "feet": [
-      -1.2,
-      -0.3,
-      1.2,
-      0.3
-     ]
-    }
-   ]
-  },
-  {
-   "name": "evening-mast",
-   "group": "islet-everybodys-evening",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "evening-mast__0",
-     "triangles": 200,
-     "min": [
-      -0.806,
-      0.0,
-      -0.234
-     ],
-     "max": [
-      0.806,
-      3.76,
-      0.234
-     ],
-     "lights": [],
-     "feet": [
-      -0.2,
-      -0.2,
-      0.2,
-      0.2
-     ]
-    }
-   ]
-  },
-  {
-   "name": "evening-lamp",
-   "group": "islet-everybodys-evening",
-   "sits": "free",
-   "variants": [
-    {
-     "node": "evening-lamp__0",
-     "triangles": 56,
-     "min": [
-      -0.268,
-      2.1,
-      0.065
-     ],
-     "max": [
-      0.268,
-      3.04,
-      0.575
-     ],
-     "lights": [
-      [
-       0.0,
-       2.4,
-       0.32
-      ]
-     ]
-    }
-   ]
-  },
-  {
-   "name": "evening-head",
-   "group": "islet-everybodys-evening",
-   "sits": "free",
-   "variants": [
-    {
-     "node": "evening-head__0",
-     "triangles": 116,
-     "min": [
-      -0.347,
-      -0.3,
-      -0.271
-     ],
-     "max": [
-      0.347,
-      0.659,
-      0.582
-     ],
-     "lights": [],
-     "feet": [
-      -0.347,
-      -0.271,
-      0.347,
-      0.582
-     ]
-    },
-    {
-     "node": "evening-head__1",
-     "triangles": 116,
-     "min": [
-      -0.347,
-      -0.3,
-      -0.271
-     ],
-     "max": [
-      0.347,
-      0.659,
-      0.582
-     ],
-     "lights": [],
-     "feet": [
-      -0.347,
-      -0.271,
-      0.347,
-      0.582
-     ]
-    },
-    {
-     "node": "evening-head__2",
-     "triangles": 116,
-     "min": [
-      -0.347,
-      -0.3,
-      -0.271
-     ],
-     "max": [
-      0.347,
-      0.659,
-      0.582
-     ],
-     "lights": [],
-     "feet": [
-      -0.347,
-      -0.271,
-      0.347,
-      0.582
-     ]
-    }
-   ]
-  },
-  {
-   "name": "evening-player",
-   "group": "islet-everybodys-evening",
-   "sits": "free",
-   "variants": [
-    {
-     "node": "evening-player__0",
-     "triangles": 312,
-     "min": [
-      -0.4,
-      0.0,
-      -0.315
-     ],
-     "max": [
-      0.4,
-      1.92,
-      0.92
-     ],
-     "lights": [],
-     "feet": [
-      -0.4,
-      -0.21,
-      0.4,
-      0.92
-     ]
-    },
-    {
-     "node": "evening-player__1",
-     "triangles": 252,
-     "min": [
-      -0.4,
-      0.0,
-      -0.25
-     ],
-     "max": [
-      0.4,
-      1.8,
-      0.55
-     ],
-     "lights": [],
-     "feet": [
-      -0.4,
-      -0.21,
-      0.4,
-      0.55
-     ]
-    },
-    {
-     "node": "evening-player__2",
-     "triangles": 340,
-     "min": [
-      -0.407,
-      0.0,
-      -0.315
-     ],
-     "max": [
-      0.407,
-      1.92,
-      0.562
-     ],
-     "lights": [],
-     "feet": [
-      -0.407,
-      -0.25,
-      0.407,
-      0.562
-     ]
-    },
-    {
-     "node": "evening-player__3",
-     "triangles": 252,
-     "min": [
-      -1.08,
-      0.0,
-      -0.25
-     ],
-     "max": [
-      0.4,
-      1.8,
-      0.55
-     ],
-     "lights": [],
-     "feet": [
-      -1.08,
-      -0.21,
-      0.4,
-      0.55
-     ]
-    },
-    {
-     "node": "evening-player__4",
-     "triangles": 372,
-     "min": [
-      -0.4,
-      0.0,
-      -0.315
-     ],
-     "max": [
-      0.4,
-      1.92,
-      0.8
-     ],
-     "lights": [],
-     "feet": [
-      -0.4,
-      -0.21,
-      0.4,
-      0.8
-     ]
-    },
-    {
-     "node": "evening-player__5",
-     "triangles": 216,
-     "min": [
-      -0.4,
-      0.0,
-      -0.25
-     ],
-     "max": [
-      0.4,
-      1.8,
-      0.376
-     ],
-     "lights": [],
-     "feet": [
-      -0.4,
-      -0.25,
-      0.4,
-      0.376
-     ]
-    },
-    {
-     "node": "evening-player__6",
-     "triangles": 324,
-     "min": [
-      -0.4,
-      0.0,
-      -0.315
-     ],
-     "max": [
-      0.4,
-      1.92,
-      0.548
-     ],
-     "lights": [],
-     "feet": [
-      -0.4,
-      -0.21,
-      0.4,
-      0.548
-     ]
-    },
-    {
-     "node": "evening-player__7",
-     "triangles": 236,
-     "min": [
-      -0.4,
-      0.0,
-      -0.25
-     ],
-     "max": [
-      0.4,
-      1.8,
-      0.86
-     ],
-     "lights": [],
-     "feet": [
-      -0.4,
-      -0.21,
-      0.4,
-      0.515
-     ]
-    }
-   ]
-  },
-  {
    "name": "townsfolk-augusta-skillet",
    "group": "townsfolk",
    "sits": "ground",
@@ -168356,6 +167740,622 @@
       -0.46,
       0.437,
       0.46
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-everybodys-evening",
+   "group": "islet-everybodys-evening",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-everybodys-evening__0",
+     "triangles": 2608,
+     "min": [
+      -19.597,
+      -6.0,
+      -24.202
+     ],
+     "max": [
+      19.987,
+      1.37,
+      19.158
+     ],
+     "lights": [],
+     "feet": [
+      -19.597,
+      -24.202,
+      19.987,
+      19.158
+     ]
+    }
+   ]
+  },
+  {
+   "name": "evening-stone",
+   "group": "islet-everybodys-evening",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "evening-stone__0",
+     "triangles": 144,
+     "min": [
+      -0.994,
+      0.0,
+      -1.02
+     ],
+     "max": [
+      0.994,
+      0.13,
+      1.02
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "evening-stone__1",
+     "triangles": 156,
+     "min": [
+      -0.994,
+      0.0,
+      -1.02
+     ],
+     "max": [
+      0.994,
+      0.13,
+      1.02
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "evening-stone__2",
+     "triangles": 168,
+     "min": [
+      -0.994,
+      0.0,
+      -1.02
+     ],
+     "max": [
+      0.994,
+      0.13,
+      1.02
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "evening-stone__3",
+     "triangles": 180,
+     "min": [
+      -0.994,
+      0.0,
+      -1.02
+     ],
+     "max": [
+      0.994,
+      0.13,
+      1.02
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "evening-stone__4",
+     "triangles": 192,
+     "min": [
+      -0.994,
+      0.0,
+      -1.02
+     ],
+     "max": [
+      0.994,
+      0.13,
+      1.02
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "evening-stone__5",
+     "triangles": 204,
+     "min": [
+      -0.994,
+      0.0,
+      -1.02
+     ],
+     "max": [
+      0.994,
+      0.13,
+      1.02
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "evening-stone__6",
+     "triangles": 216,
+     "min": [
+      -0.994,
+      0.0,
+      -1.02
+     ],
+     "max": [
+      0.994,
+      0.13,
+      1.02
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "evening-stone__7",
+     "triangles": 228,
+     "min": [
+      -0.994,
+      0.0,
+      -1.02
+     ],
+     "max": [
+      0.994,
+      0.13,
+      1.02
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "evening-stage",
+   "group": "islet-everybodys-evening",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "evening-stage__0",
+     "triangles": 508,
+     "min": [
+      -3.2,
+      0.0,
+      -1.5
+     ],
+     "max": [
+      3.2,
+      3.384,
+      1.57
+     ],
+     "lights": [],
+     "feet": [
+      -3.2,
+      -1.9,
+      3.2,
+      1.5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "evening-stove",
+   "group": "islet-everybodys-evening",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "evening-stove__0",
+     "triangles": 332,
+     "min": [
+      -0.86,
+      0.0,
+      -0.573
+     ],
+     "max": [
+      0.86,
+      3.14,
+      0.56
+     ],
+     "lights": [],
+     "feet": [
+      -0.95,
+      -0.55,
+      0.95,
+      0.55
+     ]
+    }
+   ]
+  },
+  {
+   "name": "evening-table",
+   "group": "islet-everybodys-evening",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "evening-table__0",
+     "triangles": 256,
+     "min": [
+      -0.871,
+      0.0,
+      -1.135
+     ],
+     "max": [
+      1.316,
+      1.2,
+      1.187
+     ],
+     "lights": [],
+     "feet": [
+      -0.6,
+      -0.6,
+      0.6,
+      0.6
+     ]
+    }
+   ]
+  },
+  {
+   "name": "evening-bench",
+   "group": "islet-everybodys-evening",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "evening-bench__0",
+     "triangles": 108,
+     "min": [
+      -1.2,
+      0.0,
+      -0.366
+     ],
+     "max": [
+      1.2,
+      0.96,
+      0.265
+     ],
+     "lights": [],
+     "feet": [
+      -1.2,
+      -0.3,
+      1.2,
+      0.3
+     ]
+    }
+   ]
+  },
+  {
+   "name": "evening-mast",
+   "group": "islet-everybodys-evening",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "evening-mast__0",
+     "triangles": 200,
+     "min": [
+      -0.806,
+      0.0,
+      -0.234
+     ],
+     "max": [
+      0.806,
+      3.76,
+      0.234
+     ],
+     "lights": [],
+     "feet": [
+      -0.2,
+      -0.2,
+      0.2,
+      0.2
+     ]
+    }
+   ]
+  },
+  {
+   "name": "evening-lamp",
+   "group": "islet-everybodys-evening",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "evening-lamp__0",
+     "triangles": 56,
+     "min": [
+      -0.268,
+      2.1,
+      0.065
+     ],
+     "max": [
+      0.268,
+      3.04,
+      0.575
+     ],
+     "lights": [
+      [
+       0.0,
+       2.4,
+       0.32
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "evening-head",
+   "group": "islet-everybodys-evening",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "evening-head__0",
+     "triangles": 116,
+     "min": [
+      -0.347,
+      -0.3,
+      -0.271
+     ],
+     "max": [
+      0.347,
+      0.659,
+      0.582
+     ],
+     "lights": [],
+     "feet": [
+      -0.347,
+      -0.271,
+      0.347,
+      0.582
+     ]
+    },
+    {
+     "node": "evening-head__1",
+     "triangles": 116,
+     "min": [
+      -0.347,
+      -0.3,
+      -0.271
+     ],
+     "max": [
+      0.347,
+      0.659,
+      0.582
+     ],
+     "lights": [],
+     "feet": [
+      -0.347,
+      -0.271,
+      0.347,
+      0.582
+     ]
+    },
+    {
+     "node": "evening-head__2",
+     "triangles": 116,
+     "min": [
+      -0.347,
+      -0.3,
+      -0.271
+     ],
+     "max": [
+      0.347,
+      0.659,
+      0.582
+     ],
+     "lights": [],
+     "feet": [
+      -0.347,
+      -0.271,
+      0.347,
+      0.582
+     ]
+    }
+   ]
+  },
+  {
+   "name": "evening-player",
+   "group": "islet-everybodys-evening",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "evening-player__0",
+     "triangles": 312,
+     "min": [
+      -0.4,
+      0.0,
+      -0.315
+     ],
+     "max": [
+      0.4,
+      1.92,
+      0.92
+     ],
+     "lights": [],
+     "feet": [
+      -0.4,
+      -0.21,
+      0.4,
+      0.92
+     ]
+    },
+    {
+     "node": "evening-player__1",
+     "triangles": 252,
+     "min": [
+      -0.4,
+      0.0,
+      -0.25
+     ],
+     "max": [
+      0.4,
+      1.8,
+      0.55
+     ],
+     "lights": [],
+     "feet": [
+      -0.4,
+      -0.21,
+      0.4,
+      0.55
+     ]
+    },
+    {
+     "node": "evening-player__2",
+     "triangles": 340,
+     "min": [
+      -0.407,
+      0.0,
+      -0.315
+     ],
+     "max": [
+      0.407,
+      1.92,
+      0.562
+     ],
+     "lights": [],
+     "feet": [
+      -0.407,
+      -0.25,
+      0.407,
+      0.562
+     ]
+    },
+    {
+     "node": "evening-player__3",
+     "triangles": 252,
+     "min": [
+      -1.08,
+      0.0,
+      -0.25
+     ],
+     "max": [
+      0.4,
+      1.8,
+      0.55
+     ],
+     "lights": [],
+     "feet": [
+      -1.08,
+      -0.21,
+      0.4,
+      0.55
+     ]
+    },
+    {
+     "node": "evening-player__4",
+     "triangles": 372,
+     "min": [
+      -0.4,
+      0.0,
+      -0.315
+     ],
+     "max": [
+      0.4,
+      1.92,
+      0.8
+     ],
+     "lights": [],
+     "feet": [
+      -0.4,
+      -0.21,
+      0.4,
+      0.8
+     ]
+    },
+    {
+     "node": "evening-player__5",
+     "triangles": 216,
+     "min": [
+      -0.4,
+      0.0,
+      -0.25
+     ],
+     "max": [
+      0.4,
+      1.8,
+      0.376
+     ],
+     "lights": [],
+     "feet": [
+      -0.4,
+      -0.25,
+      0.4,
+      0.376
+     ]
+    },
+    {
+     "node": "evening-player__6",
+     "triangles": 324,
+     "min": [
+      -0.4,
+      0.0,
+      -0.315
+     ],
+     "max": [
+      0.4,
+      1.92,
+      0.548
+     ],
+     "lights": [],
+     "feet": [
+      -0.4,
+      -0.21,
+      0.4,
+      0.548
+     ]
+    },
+    {
+     "node": "evening-player__7",
+     "triangles": 236,
+     "min": [
+      -0.4,
+      0.0,
+      -0.25
+     ],
+     "max": [
+      0.4,
+      1.8,
+      0.86
+     ],
+     "lights": [],
+     "feet": [
+      -0.4,
+      -0.21,
+      0.4,
+      0.515
      ]
     }
    ]

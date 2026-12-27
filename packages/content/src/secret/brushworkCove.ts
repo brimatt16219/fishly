@@ -12,7 +12,7 @@ export const BRUSHWORK_SECRETS: Readonly<Record<string, FishSecret>> = {
   'chalk-dab': {
     habitats: [...COVE, ...RIGHT, ...WRONG],
     share: 1,
-    prefers: {},
+    prefers: { bait: ['shore-shrimp'] },
     fight: { behaviours: ['sulker'], tempo: 0.36, stamina: 0.34 },
   },
   'dustpan-goby': {
@@ -48,7 +48,7 @@ export const BRUSHWORK_SECRETS: Readonly<Record<string, FishSecret>> = {
   'missing-link': {
     habitats: [...RIGHT, ...WRONG],
     share: 1,
-    prefers: { weather: ['fog', 'rain'], bait: ['glow-grub'] },
+    prefers: { weather: ['rain', 'fog'], bait: ['glow-grub'] },
     fight: { behaviours: ['sulker', 'circler'], tempo: 0.54, stamina: 0.76 },
   },
   'last-of-the-first': {

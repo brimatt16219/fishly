@@ -109,7 +109,7 @@ export function restRecipes(tone: Tone, hiss: Hiss): Record<RestEffect, Recipe> 
         q: 2,
         peak: 0.06,
         attack: 0.5,
-        decay: 1.4,
+        decay: 1.3,
       });
       return tone(kit, out, when, {
         from: 980,
