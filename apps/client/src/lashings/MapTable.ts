@@ -18,6 +18,21 @@ export interface Lying {
 export const liesRight = (table: readonly (Lying | undefined)[]): boolean =>
   table.every((one, i) => one?.corner === i && one.turns === 0);
 
+/** With the corner of one place a quarter further round. */
+export const turned = (
+  table: readonly (Lying | undefined)[],
+  place: number,
+): (Lying | undefined)[] =>
+  table.map((one, i) => (one && i === place ? { ...one, turns: (one.turns + 1) % 4 } : one));
+
+/** With what lies in two places changed over. */
+export const swapped = (
+  table: readonly (Lying | undefined)[],
+  from: number,
+  to: number,
+): (Lying | undefined)[] =>
+  table.map((one, i) => (i === from ? table[to] : i === to ? table[from] : one));
+
 /** How the corners lie as they fall on the table: never right already. */
 export function scatter(
   corners: readonly number[],
@@ -138,14 +153,12 @@ export class MapTable extends ListPanel {
       this.inHand = place;
       this.options.play('page');
     } else if (inHand === place) {
-      const lying = this.table[place];
-      if (lying) this.table[place] = { ...lying, turns: (lying.turns + 1) % 4 };
+      this.table = turned(this.table, place);
       this.options.play('stoneTurn');
     } else {
-      const moved = this.table[inHand];
-      this.table[inHand] = this.table[place];
-      this.table[place] = moved;
-      this.inHand = place;
+      // Laid there, it is out of the hand, so that another can be taken up and turned.
+      this.table = swapped(this.table, inHand, place);
+      this.inHand = undefined;
       this.options.play('page');
     }
     if (liesRight(this.table)) {
@@ -175,8 +188,7 @@ export class MapTable extends ListPanel {
     const hasGold = this.gold.corners.length > 0 || this.gold.laid;
     return {
       title: 'The map table',
-      body: [board],
-      ...(this.isGold ? this.goldWords() : this.plainWords()),
+      ...(this.isGold ? this.goldWords(board) : { body: [board], ...this.plainWords() }),
       foot: [...(hasGold ? [other] : []), this.closing()],
     };
   }
@@ -206,22 +218,31 @@ export class MapTable extends ListPanel {
   }
 
   /** One clue at a time: a touch on a gap reads the next. */
-  private goldWords(): Pick<ListPage, 'line' | 'hint'> {
+  private goldWords(board: HTMLElement): Pick<ListPage, 'line' | 'hint' | 'body'> {
+    const body = [board];
     const { corners, laid } = this.gold;
     const count = ENOUGH.corners.length;
     const missing = missingCorners(corners);
     const next = missing[this.clue % Math.max(1, missing.length)];
-    if (laid) return { line: 'To Enough', hint: 'The haze is on your chart. Show it the map.' };
+    if (laid)
+      return { body, line: 'To Enough', hint: 'The haze is on your chart. Show it the map.' };
     if (!next) {
       const hint =
         'Touch a corner to take it up, and again to turn it. Touch another place to lay it there.';
-      return { line: 'All five corners', hint };
+      return { body, line: 'All five corners', hint };
     }
-    const isMore = missing.length > 1 ? ' Touch a gap for another clue.' : '';
     return {
+      body: [this.clueText(next.clue), board],
       line: `${corners.length} of ${count} corners, in gold`,
-      hint: `${next.clue}${isMore}`,
+      hint: missing.length > 1 ? 'Touch a gap for another clue.' : '',
     };
+  }
+
+  /** Above the board, where a phone shows it whole, and as tall for a short clue as for a long one. */
+  private clueText(clue: string): HTMLElement {
+    const text = this.text(clue);
+    text.classList.add('map-clue');
+    return text;
   }
 
   private placeOf(lying: Lying | undefined, place: number): HTMLButtonElement {

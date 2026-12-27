@@ -96,8 +96,6 @@ export class Enough {
       corners: [...corners],
       laid,
       weighed: share ? doneToday(share, this.today) : 0,
-      // The chair says something of itself only to whoever may find what is under it.
-      ...(seat.host.level >= this.rules.level && { looks: true as const }),
     });
   }
 

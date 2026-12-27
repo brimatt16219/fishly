@@ -310,9 +310,9 @@ export type MidwayMessage =
   | { type: 'ribbon'; work: string }
   /**
    * How the player stands with the map in five corners (`enough.ts`): those they have, whether it
-   * is laid, and what they put on the scales of Enough today. `looks`: they may look under chairs.
+   * is laid, and what they put on the scales of Enough today.
    */
-  | { type: 'gold'; corners: string[]; laid: boolean; weighed: number; looks?: true }
+  | { type: 'gold'; corners: string[]; laid: boolean; weighed: number }
   | { type: 'gold-corner'; corner: string }
   | { type: 'gold-laid' }
   /** The haze took their boat in, let it out or turned it round. `guest`: the map is somebody else's. */

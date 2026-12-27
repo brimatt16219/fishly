@@ -2339,6 +2339,7 @@ async function start(): Promise<void> {
           isSitting: () => character.isSitting,
         },
         enough: {
+          level: () => shownLevel ?? 1,
           pan: () => forTheScales(bagPanel.view?.fish ?? []),
           mapped: (gold) => grabSide.table.setGold(gold),
           unlaid: () => grabSide.table.refused(),

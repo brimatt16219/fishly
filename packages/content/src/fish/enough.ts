@@ -24,7 +24,7 @@ export const ENOUGH_FISH: readonly FishSpecies[] = [
     hint: 'On its island they throw it back without looking.',
     fact: 'One gram of gold can be drawn out into a thread two kilometres long.',
     weight: { min: 0.4, max: 2.6 },
-    pricePerKg: 8.7,
+    pricePerKg: 6.1,
     look: {
       length: 0.44,
       depth: 0.4,
@@ -51,7 +51,7 @@ export const ENOUGH_FISH: readonly FishSpecies[] = [
     hint: 'Stamped behind the gill, very small.',
     fact: 'Eighteen parts in twenty-four are gold in what is sold as eighteen carat.',
     weight: { min: 1.2, max: 7 },
-    pricePerKg: 6.8,
+    pricePerKg: 4.8,
     look: {
       length: 0.62,
       depth: 0.44,
@@ -79,7 +79,7 @@ export const ENOUGH_FISH: readonly FishSpecies[] = [
     hint: 'It jingles. Nobody turns round.',
     fact: 'A puffer fills itself with water, and swims badly until it lets it out again.',
     weight: { min: 3, max: 17 },
-    pricePerKg: 16,
+    pricePerKg: 11.2,
     look: {
       length: 0.56,
       depth: 0.76,
@@ -108,7 +108,7 @@ export const ENOUGH_FISH: readonly FishSpecies[] = [
     hint: 'Neither too large nor too small, and cross about it.',
     fact: 'A pike lies still for hours, and is at full speed within its own length.',
     weight: { min: 13, max: 66 },
-    pricePerKg: 10.6,
+    pricePerKg: 7.4,
     look: {
       length: 1.02,
       depth: 0.2,
@@ -136,7 +136,7 @@ export const ENOUGH_FISH: readonly FishSpecies[] = [
     hint: 'It is so very sorry to be so splendid.',
     fact: 'The sunfish is the heaviest of all fish with bones, and eats mostly jelly.',
     weight: { min: 170, max: 590 },
-    pricePerKg: 3.7,
+    pricePerKg: 2.6,
     look: {
       length: 0.8,
       depth: 0.86,
@@ -164,7 +164,7 @@ export const ENOUGH_FISH: readonly FishSpecies[] = [
     hint: 'It is grey. After an hour on Enough, that is a great deal.',
     fact: 'Most sea fish are dark above and pale below, to be missed from either side.',
     weight: { min: 0.3, max: 2 },
-    pricePerKg: 11.4,
+    pricePerKg: 8,
     look: {
       length: 0.4,
       depth: 0.28,
@@ -191,7 +191,7 @@ export const ENOUGH_FISH: readonly FishSpecies[] = [
     hint: 'It has been thinking about something since Tuesday.',
     fact: 'A tench lies on the bottom all winter and hardly moves, or eats, until spring.',
     weight: { min: 1, max: 6 },
-    pricePerKg: 8,
+    pricePerKg: 5.6,
     look: {
       length: 0.56,
       depth: 0.36,
@@ -219,7 +219,7 @@ export const ENOUGH_FISH: readonly FishSpecies[] = [
     hint: 'People have come a long way to say so.',
     fact: 'The cod has a small beard on its chin, and tastes with it.',
     weight: { min: 3, max: 17 },
-    pricePerKg: 16,
+    pricePerKg: 11.2,
     look: {
       length: 0.72,
       depth: 0.26,
@@ -247,7 +247,7 @@ export const ENOUGH_FISH: readonly FishSpecies[] = [
     hint: 'Flat, hard to face, and mostly found by stepping on it.',
     fact: 'A plaice is born with an eye on each side. One wanders over to the other.',
     weight: { min: 13, max: 66 },
-    pricePerKg: 10.6,
+    pricePerKg: 7.4,
     look: {
       length: 0.76,
       depth: 0.62,
@@ -275,7 +275,7 @@ export const ENOUGH_FISH: readonly FishSpecies[] = [
     hint: 'A small grey fish. There is no other, and it does not mind.',
     fact: 'A herring can live for twenty years, and is hardly ever alone in all of them.',
     weight: { min: 2, max: 8 },
-    pricePerKg: 280,
+    pricePerKg: 196,
     look: {
       length: 0.38,
       depth: 0.27,

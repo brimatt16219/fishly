@@ -33,12 +33,27 @@ export interface EnoughOptions {
   say: (words: string, lasts?: number) => void;
   ask: (request: MidwayRequest) => void;
   stopFishing: () => void;
+  level: () => number;
   /** The fish that would go on the scales. */
   pan: () => OnThePan | undefined;
   /** How the player stands with the map in five corners is news. */
   mapped: (standing: GoldStanding) => void;
   /** The room would not do something with it. */
   unlaid: () => void;
+}
+
+/** The rolls of the haze, each of one flat colour, and seen through. */
+function inHaze(bank: THREE.Object3D): THREE.Object3D {
+  const material = new THREE.MeshBasicNodeMaterial({
+    ...{ vertexColors: true, transparent: true, opacity: 0.4, depthWrite: false },
+  });
+  bank.traverse((part) => {
+    if (!(part instanceof THREE.Mesh)) return;
+    part.material = material;
+    part.castShadow = false;
+    part.renderOrder = 3;
+  });
+  return bank;
 }
 
 /**
@@ -48,7 +63,6 @@ export interface EnoughOptions {
 export class EnoughShow {
   readonly group = new THREE.Group();
   private gold: GoldStanding = { corners: [], laid: false };
-  private looks = false;
   private weighed = 0;
   private bank: THREE.Object3D | undefined;
   /** Each crab in its two pictures. */
@@ -66,7 +80,6 @@ export class EnoughShow {
     switch (message.type) {
       case 'gold':
         this.gold = { corners: message.corners, laid: message.laid };
-        this.looks = message.looks === true;
         this.weighed = message.weighed;
         mapped(this.gold);
         return true;
@@ -100,7 +113,6 @@ export class EnoughShow {
 
   clear(): void {
     this.gold = { corners: [], laid: false };
-    this.looks = false;
     this.weighed = 0;
   }
 
@@ -116,17 +128,23 @@ export class EnoughShow {
     return away < IN_VIEW ? [] : [{ name: 'The haze', x: haze.x, z: haze.z, away }];
   }
 
+  /** The chair says something of itself only to whoever may find what is under it. */
+  private get looks(): boolean {
+    return this.options.level() >= ENOUGH.level && !this.gold.laid;
+  }
+
   /** What there is to do where the player stands. */
   use(x: number, z: number): TrapUse | undefined {
     const { ask, say, stopFishing, pan } = this.options;
-    const corner = this.looks && !this.gold.laid ? goldUnder(ENOUGH, { x, z }) : undefined;
+    const corner = this.looks ? goldUnder(ENOUGH, { x, z }) : undefined;
     if (corner?.from.by === 'look' && !this.gold.corners.includes(corner.id)) {
       const { from } = corner;
       const look = (): void => {
         stopFishing();
         ask({ type: 'gold-look' });
       };
-      return { label: from.label, away: Math.hypot(from.x - x, from.z - z), use: look };
+      // Before all else that a chair is good for, until it is found.
+      return { label: from.label, away: 0, use: look };
     }
     const away = Math.hypot(SCALES_AT.x - x, SCALES_AT.z - z);
     if (away > scales.reach) return undefined;
@@ -148,7 +166,7 @@ export class EnoughShow {
 
   /** How it all stands, for tests and for looking at it. */
   get state() {
-    return { ...this.gold, looks: this.looks, weighed: this.weighed };
+    return { ...this.gold, weighed: this.weighed };
   }
 
   update(seconds: number, player: THREE.Vector3): void {
@@ -163,7 +181,7 @@ export class EnoughShow {
     const away = Math.hypot(haze.x - this.at.x, haze.z - this.at.z);
     const isNear = away < DRAWN_WITHIN;
     if (isNear && !this.bank && models.ready('enough-haze')) {
-      this.bank = models.spawn('enough-haze');
+      this.bank = inHaze(models.spawn('enough-haze'));
       this.group.add(this.bank);
     }
     if (this.bank) {
