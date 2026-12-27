@@ -51,6 +51,9 @@ const BOARDS = { x: 0, z: 14, half: 2.6 } as const;
  * the cast, as shadows on the salt (`shadows.ts`): whoever runs sends them off,
  * and whoever puts a bobber down softly ahead of one has it.
  */
+/** The one chair there. A corner of the map to Enough is folded under a leg of it (`enough.ts`). */
+export const FLATS_CHAIR = { x: -14.2, z: -14.8 } as const;
+
 export const SKYGLASS_FLATS: PlaceData = {
   sea: {
     id: 'skyglass-flats',
@@ -100,7 +103,7 @@ export const SKYGLASS_FLATS: PlaceData = {
     ['salt-wader', 10.4, 0, 18.9, 110, 1],
     ['salt-wader', -17.6, 0, 1.4, 60, 1],
     // At the far side, facing nothing at all.
-    ['sky-chair', -14.2, 0, -14.8, 225],
+    ['sky-chair', FLATS_CHAIR.x, 0, FLATS_CHAIR.z, 225],
   ],
   afloat: [
     ['rock', -37.6, -0.3, 11, 0, 1, 1.6],

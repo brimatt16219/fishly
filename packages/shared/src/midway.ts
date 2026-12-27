@@ -3,6 +3,7 @@ import type { Hole, Near } from './bones.ts';
 import type { CapMove } from './caps.ts';
 import type { CopperHeard } from './copper.ts';
 import type { DriftLights } from './drift.ts';
+import type { HazeDid } from './enough.ts';
 import type { Bowl, PlateState, WoodStage } from './fleeting.ts';
 import type { FortHit } from './forts.ts';
 import type { GeodeRun } from './geode.ts';
@@ -45,6 +46,11 @@ export type MidwayRequest =
   | { type: 'plate' }
   /** Lays something down for what everybody builds: `station` is where, and `item` the fish for the pot. */
   | { type: 'build'; station: string; item?: string }
+  /** Looks under the chair of Skyglass Flats, or lays the five corners of the gold map on the table of Lashings. */
+  | { type: 'gold-look' }
+  | { type: 'gold-lay' }
+  /** Lays this fish on the scales of Enough. */
+  | { type: 'weigh'; item: string }
   /** Sets a light down beside the raft of the Lantern Drift. */
   | { type: 'set-light' }
   /** Pulls the plug by its chain, or goes on down the drain where it was. */
@@ -302,6 +308,17 @@ export type MidwayMessage =
     }
   /** The player has cut the ribbon of a finished work. */
   | { type: 'ribbon'; work: string }
+  /**
+   * How the player stands with the map in five corners (`enough.ts`): those they have, whether it
+   * is laid, and what they put on the scales of Enough today. `looks`: they may look under chairs.
+   */
+  | { type: 'gold'; corners: string[]; laid: boolean; weighed: number; looks?: true }
+  | { type: 'gold-corner'; corner: string }
+  | { type: 'gold-laid' }
+  /** The haze took their boat in, let it out or turned it round. `guest`: the map is somebody else's. */
+  | { type: 'haze'; did: HazeDid; guest?: true }
+  /** Something plain went down on the scales. `drawer`: the pan is full, and so much bait was in it. */
+  | { type: 'weighed'; today: number; xp: number; drawer?: number }
   /** The lights of the Lantern Drift, for whoever is near: on coming there, and when they change. */
   | ({ type: 'drift' } & DriftLights)
   /** It is day, and the player was put into their boat or on a dock. */
@@ -334,7 +351,10 @@ export function readMidwayRequest(value: unknown): MidwayRequest | undefined {
     const struck = NOTES.find((one) => one === note);
     return struck && { type, note: struck };
   }
-  if (type === 'set-light') return { type };
+  if (type === 'set-light' || type === 'gold-look' || type === 'gold-lay') return { type };
+  if (type === 'weigh') {
+    return typeof item === 'string' && ID.test(item) ? { type, item } : undefined;
+  }
   if (type === 'let-go' || type === 'stopper' || type === 'plate') return { type };
   if (type === 'listen' || type === 'guess' || type === 'brush' || type === 'lay-bone')
     return { type };
