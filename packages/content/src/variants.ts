@@ -727,6 +727,30 @@ export const VARIANTS: VariantRules = {
       },
     },
     {
+      // It has lain under Lashings for a hundred years and has tenants: tar, chalk, and a little brass.
+      id: 'barnacled',
+      name: 'Barnacled',
+      price: 3,
+      look: {
+        colors: { back: 0x2c3a3c, side: 0x5a7068, belly: 0xc8c0a8, fin: 0x8a4a34 },
+        blend: 0.86,
+        mark: 0xf0e8d0,
+        patches: { colors: [0xf4ecd8, 0xa8a088], amount: 0.42, where: 'all' },
+        sparks: [0xfffbe8, 0xd8c890, 0x5a8a80],
+        aura: [
+          { kind: 'shade', colors: [0x9ab0a4, 0x5a7068, 0x2c3a3c] },
+          { kind: 'orbit', colors: [0xf4ecd8, 0xd8a038], shape: 'dot', count: 6 },
+          {
+            kind: 'motes',
+            colors: [0xffffff, 0xc8e0d8, 0x7aa498],
+            shape: 'bubble',
+            count: 7,
+            drift: 'up',
+          },
+        ],
+      },
+    },
+    {
       // Filled to the lip with lit water: lime outside, crimson at the rim, and a lamp of mint within.
       id: 'pitcherlit',
       name: 'Pitcherlit',

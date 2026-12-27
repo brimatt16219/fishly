@@ -1,4 +1,4 @@
-import { type GearGives, NOTHING_KEPT, type RodKept } from '@fishly/content';
+import { type GearGives, NOTHING_KEPT, type RodKept, type RodPiece } from '@fishly/content';
 
 /**
  * What a rod remembers of its player from one catch to the next (task 5.92): hearts
@@ -52,6 +52,7 @@ export const remembers = ({
   refrain,
   encore,
   returns,
+  pieces,
 }: GearGives = {}): boolean =>
   [
     hearts,
@@ -67,11 +68,18 @@ export const remembers = ({
     refrain,
     encore,
     returns,
+    pieces,
   ].some((one) => one !== undefined);
 
 /** Clean catches it takes for what a rod's count is of: a helper, or something left in the water. */
 export const turnsNeeded = ({ helper, leaves }: GearGives): number | undefined =>
   helper?.every ?? leaves?.every;
+
+/** The piece of a rod whose turn it is, if it is made of several. */
+export const pieceNow = (
+  { pieces }: GearGives,
+  kept: Pick<RodKept, 'turns'> | undefined,
+): RodPiece | undefined => pieces?.[(kept?.turns ?? 0) % pieces.length];
 
 /** Whether the fish that is landed now is the one that a rod has counted up to, and so a clean catch. */
 export const isSeventh = ({ seventh }: GearGives, kept: RodKept): boolean =>
@@ -97,6 +105,11 @@ export function keptAfterCatch(
   // This one counts whatever is landed, and begins again after its last.
   if (gives.seventh) {
     const turns = isSeventh(gives, kept) ? 0 : kept.turns + 1;
+    return { kept: { ...kept, hearts: saved, falls: 0, turns }, due: false };
+  }
+  // Whatever is landed hands on to the next piece.
+  if (gives.pieces) {
+    const turns = (kept.turns + 1) % gives.pieces.length;
     return { kept: { ...kept, hearts: saved, falls: 0, turns }, due: false };
   }
   // The fish that comes after the last voice has the whole chord, and it begins anew.

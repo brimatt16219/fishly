@@ -174,6 +174,7 @@ export const KILN: KilnRules = {
         'old-joke',
         'raw-onion',
         'hour-biscuit',
+        'ships-biscuit',
       ],
     },
     {

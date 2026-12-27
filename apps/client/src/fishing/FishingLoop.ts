@@ -145,6 +145,8 @@ export class FishingLoop {
   tell: Tell | undefined;
   /** How rare the fish is, for as long, if the bite said so. */
   told: RarityId | undefined;
+  /** Seconds in which a fish that got away may be taken up again, on a line that is spliced. */
+  private spliced: number | undefined;
   /** The fight, while there is one. */
   reel: Reel | undefined;
   /** The quest whose trial the fight is, if it is one: no line is out then. */
@@ -333,6 +335,7 @@ export class FishingLoop {
         if (this.stage === 'waiting' || this.stage === 'flying') {
           this.tell = message.tell;
           this.told = message.rarity;
+          this.spliced = undefined;
           this.enter('bite');
           this.events.bite(message.tell, message.rarity);
           if (message.back) this.events.note(KNOWN_PULL);
@@ -378,6 +381,12 @@ export class FishingLoop {
           this.enter('returning');
           this.events.standing(undefined, message.standing);
           this.events.land(message.fish, message.standing);
+        } else if (message.splice) {
+          // The fish is off, and the line is whole again: it waits for the hand once more.
+          this.spliced = message.splice;
+          this.enter('bite');
+          if (this.tell) this.events.bite(this.tell, this.told);
+          this.events.note('The line parts, and is spliced. Take it up again!');
         } else {
           this.events.escaped?.();
           this.events.note(
@@ -400,7 +409,7 @@ export class FishingLoop {
   }
 
   private get hookSeconds(): number {
-    return this.rules.hookSeconds * (this.events.hookOf?.() ?? 1);
+    return this.spliced ?? this.rules.hookSeconds * (this.events.hookOf?.() ?? 1);
   }
 
   update(deltaSeconds: number): void {

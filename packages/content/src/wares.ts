@@ -213,6 +213,10 @@ export const WARES: readonly WareStand[] = [
     rod('tin-banjo-rod', -2.7, -1.1, 8, 20),
     bait('nectar-drop', 0.9, -1.5, 'bit-jar'),
   ]),
+  ...rodShop('lashings', [
+    rod('grabble-rod', 1.5, 0.2, 8, 20),
+    bait('ships-biscuit', 0.4, 1.3, 'bit-jar'),
+  ]),
   ...rodShop('the-dangles', [
     rod('counterweight-rod', -1.7, -0.42, 8, 65),
     bait('cloudberry', -0.3, -1.9, 'bit-basket'),

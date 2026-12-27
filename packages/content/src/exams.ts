@@ -338,6 +338,33 @@ export const EXAMS: readonly Quest[] = [
     pays: [12_000, 12_000],
   }),
   exam({
+    rod: 'jury-rig-rod',
+    id: 'jury-rig',
+    name: 'It Has Not Come Undone',
+    giver: 'tully',
+    ask: [
+      'It is still in one piece. In seven. I look at it every time you go by, and I say nothing.',
+      'I want to see it work. All of it, one after another, and none of them letting go of the next.',
+    ],
+    first: { goal: 'Land 7 fish on it at Lashings', count: 7, area: 'lashings' },
+    second: { goal: 'Land 3 fish cleanly on the Jury Rig', count: 3, clean: true },
+    waiting: 'Seven, so that each has had its turn. The spare leg sulks if it is left out.',
+    goal: 'Keep still each time it creaks',
+    trial: {
+      rule: { by: 'still', seconds: 1.6, within: 0.1 },
+      lands: 20,
+      path: BETWEEN_DRUMS,
+      says: [
+        'When it creaks, keep still and let it think. Then go after it again. That is all there is to rope.',
+      ],
+      lost: 'There. Something let go. Only a little. No, do not say what you would mend it with.',
+      lines: [
+        'Seven of them, and not one looked down. I have put a gold whipping on the end. Now it is an end.',
+      ],
+    },
+    pays: [12_000, 12_000],
+  }),
+  exam({
     rod: 'rainstick-rod',
     id: 'rainstick',
     name: 'Nobody Shaking It',

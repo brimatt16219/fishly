@@ -143,6 +143,15 @@ export const SHOPS: ShopRules = {
       wares: 'swelter',
       bags: false,
     },
+    // Tully Splice's chalk mat, on the ship of Lashings that has no nails.
+    {
+      area: 'lanternquay',
+      ...inSea(onShip(wreckAngle('rope')).at(1.4, 0.2)),
+      reach: 1.7,
+      name: "Tully's rail",
+      wares: 'lashings',
+      bags: false,
+    },
     // Before Cornelius Setting's jars, at the edge of the camp of Old Daylight.
     {
       area: 'lanternquay',

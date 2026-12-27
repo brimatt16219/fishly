@@ -33,6 +33,7 @@ import { KETTLE_ROCK_FISH } from './fish/kettleRock.ts';
 import { KITEHOOK_BLUFF_FISH } from './fish/kitehookBluff.ts';
 import { LANTERNQUAY_FISH } from './fish/lanternquay.ts';
 import { LASHINGS_FISH } from './fish/lashings.ts';
+import { LASHINGS_BELOW_FISH } from './fish/lashingsBelow.ts';
 import { LATE_GIANTS } from './fish/lateGiants.ts';
 import { LATE_FISH } from './fish/lateIsles.ts';
 import { LODESTONE_FISH } from './fish/lodestoneRock.ts';
@@ -260,6 +261,7 @@ export {
   type Relic,
   type RodHead,
   type RodKept,
+  type RodPiece,
   type StockRules,
   type TrapKind,
   type TrapRules,
@@ -282,6 +284,7 @@ export { GODSDEEP } from './godsdeep.ts';
 export { LEDGE_RULES } from './godsdeepRooms.ts';
 export { ROPE_ROUND } from './godsdeepRound.ts';
 export type * from './godsdeepTypes.ts';
+export { GRAB } from './grab.ts';
 export { GUIDE } from './guide.ts';
 export { GUILDS } from './guilds.ts';
 export type * from './guildTypes.ts';
@@ -557,6 +560,12 @@ export type {
   GatherPart,
   GearEffect,
   GearEffectKind,
+  GrabCrane,
+  GrabGood,
+  GrabMark,
+  GrabOdds,
+  GrabRules,
+  GrabThing,
   GuideDoneBy,
   GuideMarker,
   GuideRules,
@@ -737,6 +746,7 @@ export const FISH: readonly FishSpecies[] = [
   ...FLEET_FISH,
   ...QUARTERHOLM_FISH,
   ...LASHINGS_FISH,
+  ...LASHINGS_BELOW_FISH,
   ...UNPAID_BILL_FISH,
   ...WHISTLING_ARCHES_FISH,
   ...DAWDLER_FISH,

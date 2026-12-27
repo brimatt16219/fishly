@@ -759,7 +759,7 @@ export const LASH_TALES: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 13_013, xp: 11_000 },
+    prize: { coins: 13_013, xp: 11_000, rod: 'long-splice-rod' },
     leaves: [
       {
         id: 'captains-supper',

@@ -436,6 +436,7 @@ export {
 export * from './geode.ts';
 export { GIVEN_RECORD, mayHaveGift } from './gifts.ts';
 export * from './glide.ts';
+export * from './grab.ts';
 export { guestsAbroad, guestsIn, guestsOf, onceDue } from './guests.ts';
 export {
   GUIDE_FINISHED,

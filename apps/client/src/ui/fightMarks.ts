@@ -369,6 +369,7 @@ const OWN_WORDS: Partial<Record<SignId, readonly [string, string]>> = {
   heaving: ['The deep heaves', 'The swell carries you to it'],
   'wing-dust': ['It spreads its wings', 'Dust on the line: the bar is slow'],
   'new-moon': ['It wanes', 'Dark. It is not far'],
+  'fins-up': ['It puts both fins up', 'Stay close, and it comes quietly'],
   'settling-up': ['It opens its ledger', 'Everything counts double now'],
   'going-up': ['Something above wants it', 'It rises to the right: lean left'],
 };
