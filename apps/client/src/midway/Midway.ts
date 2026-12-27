@@ -9,6 +9,7 @@ import {
   HEARTH,
   MOTHS,
   ORCHARD,
+  UNDERTOW,
   WINCHES,
 } from '@fishly/content';
 import type { MidwayMessage, MidwayProblem, MidwayRequest, TrapView } from '@fishly/shared';
@@ -36,6 +37,7 @@ const PROBLEMS: Record<MidwayProblem, string> = {
   hums: 'It is on its way already. Say the next one after this.',
   settles: BRUSHWORK.words.rests,
   lone: BRUSHWORK.words.lone,
+  fished: BRUSHWORK.words.fished,
   tea: FORTS.words.shut,
   chipped: GEMS.words.bare,
   emptied: BONES.words.empty,
@@ -45,6 +47,12 @@ const PROBLEMS: Record<MidwayProblem, string> = {
   pegs: CLOAKROOM.words.none,
   swims: CLOAKROOM.words.out,
   trading: 'Finish the trade first.',
+  short: UNDERTOW.plug.words.short,
+  pulled: 'The plug is out already. The last stair is dry.',
+  suit: UNDERTOW.plug.words.suit,
+  busy: 'Land your fish first.',
+  landing: UNDERTOW.fleet.words.others,
+  dressed: 'They hang level. Leave them so.',
 };
 
 export interface MidwayOptions {

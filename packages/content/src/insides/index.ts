@@ -22,6 +22,7 @@ import { MOON_INSIDE } from './moonInside.ts';
 import { NIGHT_INSIDES } from './nightInsides.ts';
 import { NINEPENNY_INSIDE } from './ninepennyInsides.ts';
 import { OVERLOCK_INSIDE } from './overlockInsides.ts';
+import { PLUGHOLE_INSIDE } from './plugholeInsides.ts';
 import { QUAY_INSIDES } from './quayInsides.ts';
 import { REST_OF_WINTER } from './restOfWinter.ts';
 import { SLACK_TIDE } from './slackTide.ts';
@@ -78,6 +79,7 @@ export const INSIDES: readonly Inside[] = [
   OVERLOCK_INSIDE,
   DOUBTFUL_INSIDE,
   BRIGHTFOOT_INSIDE,
+  PLUGHOLE_INSIDE,
 ];
 
 /** The first row of rooms lies here, past the sea and everything else that is off the chart. */

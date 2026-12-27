@@ -91,8 +91,8 @@ export const EVENING_FISH: readonly FishSpecies[] = [
     },
   },
   {
-    id: 'page-turner',
-    name: 'Page-Turner',
+    id: 'dog-eared-dab',
+    name: 'Dog-Eared Dab',
     area: 'midway-isles',
     rarity: 'uncommon',
     hint: 'Waits for the nod. Turns two at once. Looks elsewhere.',

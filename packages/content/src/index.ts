@@ -53,10 +53,12 @@ import { OPEN_SEA_FISH } from './fish/openSea.ts';
 import { OVERLOCK_FISH } from './fish/overlock.ts';
 import { WOOD_FISH } from './fish/overnightWood.ts';
 import { PAINTBOX_FISH } from './fish/paintbox.ts';
+import { PLUGHOLE_FISH } from './fish/plughole.ts';
 import { POD_FISH } from './fish/pod.ts';
 import { POT_LUCK_FISH } from './fish/potLuck.ts';
 import { QUARTERHOLM_FISH } from './fish/quarterholm.ts';
 import { RAFTMARKET_FISH } from './fish/raftmarket.ts';
+import { REHEARSAL_FISH } from './fish/rehearsal.ts';
 import { ROOM_BELOW_FISH } from './fish/roomBelow.ts';
 import { SCULLERY_FISH } from './fish/scullery.ts';
 import { SEA_ANIMAL_FISH } from './fish/seaAnimals.ts';
@@ -81,6 +83,7 @@ import { TOADSTOOLS_FISH } from './fish/toadstools.ts';
 import { UNDERSOLD_FISH } from './fish/undersold.ts';
 import { UNLANDED_FISH } from './fish/unlanded.ts';
 import { UNPAID_BILL_FISH } from './fish/unpaidBill.ts';
+import { FLEET_FISH } from './fish/uprightFleet.ts';
 import { UPTURNED_GLASS_FISH, WILD_STREAM_FISH } from './fish/upturnedGlass.ts';
 import { WAYFARER_FISH } from './fish/wayfarers.ts';
 import { WEIGHHOUSE_FISH } from './fish/weighhouse.ts';
@@ -656,6 +659,8 @@ export {
   WEATHERS,
 } from './types.ts';
 export { MARKET } from './undersold.ts';
+export { UNDERTOW } from './undertow.ts';
+export * from './undertowTypes.ts';
 export { UNLANDED } from './unlanded.ts';
 export type * from './unlandedTypes.ts';
 export { type GardenHedge, type GardenPlan, UNMOVED, type UnmovedRules } from './unmoved.ts';
@@ -727,6 +732,9 @@ export const FISH: readonly FishSpecies[] = [
   ...CLOAKROOM_FISH,
   ...TIDY_FLAT_FISH,
   ...LATE_FISH,
+  ...PLUGHOLE_FISH,
+  ...REHEARSAL_FISH,
+  ...FLEET_FISH,
   ...QUARTERHOLM_FISH,
   ...LASHINGS_FISH,
   ...UNPAID_BILL_FISH,

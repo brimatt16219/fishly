@@ -36,8 +36,12 @@ export interface BrushRules {
   /** How many animals there were, and the bones of the table as each day begins: one for each slot. */
   kinds: number;
   first: readonly number[];
-  /** Hours in which it swims, and the seconds it is under while it is laid anew. */
-  swims: { from: number; to: number; dives: number };
+  /**
+   * Hours in which it swims, and the seconds it is under while it is laid anew: so many after
+   * the last bone, and never more than `most`. `stays`: for so long after it came up nobody lays
+   * it anew while somebody else fishes there.
+   */
+  swims: { from: number; to: number; dives: number; most: number; stays: number };
   way: { x: number; z: number; wide: number; long: number; seconds: number };
   quiet: string;
   right: string;
@@ -50,6 +54,7 @@ export interface BrushRules {
     none: string;
     rests: string;
     lone: string;
+    fished: string;
     up: string;
     right: string;
     wrong: string;
@@ -80,7 +85,7 @@ export const BRUSHWORK: BrushRules = {
   kinds: 4,
   // As the scholar has it himself, and he is not sure.
   first: [0, 1, 2, 3],
-  swims: { from: 19.5, to: 29, dives: 4 },
+  swims: { from: 19.5, to: 29, dives: 4, most: 20, stays: 60 },
   way: { ...at(swims), wide: swims.wide, long: swims.long, seconds: 26 },
   quiet: 'chalk-cove',
   right: 'right-beast',
@@ -96,6 +101,7 @@ export const BRUSHWORK: BrushRules = {
     none: 'A bone, but there is one like it already. He puts it with its friends.',
     rests: 'This square has just been emptied. The chalk is still settling.',
     lone: 'There is no other bone for this place yet. Brush for one.',
+    fished: 'Somebody is fishing for what swims with it. Give them a moment.',
     up: 'Something swims in the cove that has not swum for a very long time:',
     right: 'And it is right! Every bone of it is its own.',
     wrong: 'It never was, until tonight. It seems very happy about it.',

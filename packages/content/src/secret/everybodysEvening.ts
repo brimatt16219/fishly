@@ -25,7 +25,7 @@ export const EVENING_SECRETS: Readonly<Record<string, FishSecret>> = {
     prefers: { time: ['day', 'dusk'], bait: ['shore-shrimp'] },
     fight: { behaviours: ['sulker'], tempo: 0.38, stamina: 0.36 },
   },
-  'page-turner': {
+  'dog-eared-dab': {
     habitats: [...SOME, ...MANY, ...ALL],
     share: 1,
     prefers: { weather: ['clear', 'wind'], bait: ['lugworm'] },

@@ -32,6 +32,7 @@ import { MarkShow } from './MarkShow';
 import { QuarryShow } from './QuarryShow';
 import { SevenShow } from './SevenShow';
 import { ToadShow } from './ToadShow';
+import { UndertowShow } from './UndertowShow';
 import { UnmovedShow } from './UnmovedShow';
 import { WildShow } from './WildShow';
 
@@ -88,6 +89,7 @@ export class SmallPlaces {
   readonly ebb: EbbShow;
   readonly unmoved: UnmovedShow;
   readonly fleeting: FleetingShow;
+  readonly undertow: UndertowShow;
   readonly copper: CopperShow;
   readonly lode: LodeShow;
   readonly forts: FortShow;
@@ -120,6 +122,8 @@ export class SmallPlaces {
     this.unmoved = new UnmovedShow(options);
     this.fleeting = new FleetingShow({ ...options, ...options.fleeting });
     this.group.add(this.ebb.group, this.unmoved.group, this.fleeting.group);
+    this.undertow = new UndertowShow(options);
+    this.group.add(this.undertow.group);
     this.copper = new CopperShow(options);
     this.lode = new LodeShow(options);
     this.afloat = options.afloat;
@@ -152,7 +156,7 @@ export class SmallPlaces {
     else if (message.type === 'evening') this.evening.hear(message);
     else if (message.type === 'forts' || message.type === 'shot' || message.type === 'shot-missed')
       this.forts.hear(message);
-    else return this.fleeting.hear(message);
+    else return this.fleeting.hear(message) || this.undertow.hear(message);
     return true;
   }
 
@@ -170,6 +174,7 @@ export class SmallPlaces {
     this.ebb.clear();
     this.unmoved.clear();
     this.fleeting.clear();
+    this.undertow.clear();
     this.copper.clear();
     this.forts.clear();
     this.evening.clear();
@@ -229,7 +234,8 @@ export class SmallPlaces {
       this.copper.use(x, z) ??
       this.forts.use(x, z) ??
       this.brushwork.use(x, z) ??
-      this.fleeting.use(x, z)
+      this.fleeting.use(x, z) ??
+      this.undertow.use(x, z)
     );
   }
 
@@ -287,6 +293,7 @@ export class SmallPlaces {
     this.ebb.update(seconds, delta, hour, player);
     this.unmoved.update(seconds, delta, player);
     this.fleeting.update(seconds, hour, player);
+    this.undertow.update(seconds, delta, player);
     this.copper.update(seconds, hour, player);
     this.lode.update(seconds, player, this.afloat());
     this.forts.update(seconds, player);

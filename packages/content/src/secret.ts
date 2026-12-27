@@ -148,12 +148,14 @@ import { OPEN_SEA_SECRETS } from './secret/openSea.ts';
 import { WOOD_SECRETS } from './secret/overnightWood.ts';
 import { PASSER_ODDS } from './secret/passers.ts';
 import { PERSUASIONS } from './secret/persuasions.ts';
+import { PLUGHOLE_SECRETS } from './secret/plughole.ts';
 import { POD_SECRETS } from './secret/pod.ts';
 import { POT_LUCK_SECRETS } from './secret/potLuck.ts';
 import { PUZZLE_ANSWERS } from './secret/puzzles.ts';
 import { QUARTERHOLM_SECRETS } from './secret/quarterholm.ts';
 import { QUICK_WATERS } from './secret/quickWaters.ts';
 import { RAFTMARKET_SECRETS } from './secret/raftmarket.ts';
+import { REHEARSAL_SECRETS } from './secret/rehearsal.ts';
 import { RIDDLES } from './secret/riddles.ts';
 import { ROOM_BELOW_SECRETS } from './secret/roomBelow.ts';
 import { CATCH_RULES } from './secret/rules.ts';
@@ -181,6 +183,7 @@ import { TOADSTOOLS_SECRETS } from './secret/toadstools.ts';
 import { UNDERSOLD_SECRETS } from './secret/undersold.ts';
 import { UNLANDED_SECRETS } from './secret/unlanded.ts';
 import { UNPAID_BILL_SECRETS } from './secret/unpaidBill.ts';
+import { FLEET_SECRETS } from './secret/uprightFleet.ts';
 import { UPTURNED_GLASS_SECRETS, WILD_STREAM_SECRETS } from './secret/upturnedGlass.ts';
 import { TRAVELLER_ODDS, WAYFARER_SECRETS } from './secret/wayfarers.ts';
 import { WEATHER_ODDS } from './secret/weather.ts';
@@ -207,6 +210,10 @@ import { NETS, TRAPS } from './traps.ts';
 import { TRAVELS } from './travellers.ts';
 import type { Content, FishSecret } from './types.ts';
 import { MARKET } from './undersold.ts';
+import { UNDERTOW } from './undertow.ts';
+
+export { WALL_TUNE } from './secret/undertow.ts';
+
 import { UNLANDED } from './unlanded.ts';
 import { UNPAID_BILL } from './unpaidBill.ts';
 import { VARIANTS } from './variants.ts';
@@ -319,6 +326,9 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...CLOAKROOM_SECRETS,
   ...TIDY_FLAT_SECRETS,
   ...LATE_SECRETS,
+  ...PLUGHOLE_SECRETS,
+  ...REHEARSAL_SECRETS,
+  ...FLEET_SECRETS,
   ...PAINTBOX_SECRETS,
   ...QUARTERHOLM_SECRETS,
   ...LASHINGS_SECRETS,
@@ -410,6 +420,7 @@ export const CONTENT: Content = {
   lock: OVERLOCK_RULES,
   lines: LINES,
   fleeting: FLEETING,
+  undertow: UNDERTOW,
   halfPint: HALF_PINT,
   unlanded: UNLANDED,
   jar: JAR,

@@ -65,6 +65,7 @@ import { TOWN_ERRANDS } from './townErrands.ts';
 import { TALE_PUZZLES, TOWN_TALES } from './townTales.ts';
 import { TRIALS } from './trials.ts';
 import type { Passage, Puzzle, Quest, RequestRules } from './types.ts';
+import { UNDERTOW_QUESTS } from './undertowFolk.ts';
 
 // ------------------------------------------------------------ Mistmere Fen
 const fen = SEA.places.find(({ id }) => id === 'mistmere-fen') ?? { x: 0, z: 0 };
@@ -1217,6 +1218,7 @@ const ALL_QUESTS: readonly Quest[] = [
   ...EVENING_QUESTS,
   ...BRUSHWORK_QUESTS,
   ...FLEETING_QUESTS,
+  ...UNDERTOW_QUESTS,
   ...CRUST_QUESTS,
   ...WINTER_QUESTS,
   ...GEODE_QUESTS,

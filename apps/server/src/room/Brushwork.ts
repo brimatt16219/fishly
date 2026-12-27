@@ -41,6 +41,9 @@ export class Brushwork {
   /** What swims now, and when the next one comes up. */
   private beast: readonly number[] | undefined;
   private upAt: number | undefined;
+  /** When it last went under to be laid anew, and when it last came up. */
+  private downAt = 0;
+  private cameUp = 0;
   private wasNight = false;
   /** Who has brushed in each square since it last gave a bone. */
   private readonly hands: Set<string>[];
@@ -100,6 +103,7 @@ export class Brushwork {
     if (this.upAt !== undefined && now >= this.upAt) {
       this.upAt = undefined;
       this.beast = [...this.state.laid];
+      this.cameUp = now;
       isNew = true;
       for (const seat of this.near()) this.host.did(seat, 'beast');
     }
@@ -145,15 +149,24 @@ export class Brushwork {
     return undefined;
   }
 
+  private isFishedBeside(seat: Seat): boolean {
+    return this.near().some((one) => one !== seat && one.host.busy);
+  }
+
   lay(seat: Seat): MidwayProblem | undefined {
     const { rules, state } = this;
     const slot = slotAt(rules, seat.placed, SLACK);
     if (seat.inside || slot === undefined) return 'away';
+    const now = this.host.now();
+    const { dives, most, stays } = rules.swims;
+    // Nobody can keep it from somebody who is fishing by it, laying it anew again and again.
+    if (this.beast && now < this.cameUp + stays && this.isFishedBeside(seat)) return 'fished';
     if (!layNext(rules, state, slot)) return 'lone';
     // By night it dives, and comes up as it lies now.
     if (this.wasNight) {
+      if (this.beast) this.downAt = now;
       this.beast = undefined;
-      this.upAt = this.host.now() + rules.swims.dives;
+      this.upAt = Math.min(now + dives, this.downAt + most);
     }
     this.tellAll();
     return undefined;

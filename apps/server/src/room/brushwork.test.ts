@@ -13,7 +13,11 @@ function room() {
   const said: { id: string; message: MidwayMessage }[] = [];
   const did: string[] = [];
   const seat = (id: string) =>
-    ({ id, placed: { x: BRUSHWORK.x, z: BRUSHWORK.z + 12 } }) as unknown as Seat;
+    ({
+      id,
+      placed: { x: BRUSHWORK.x, z: BRUSHWORK.z + 12 },
+      host: { busy: false },
+    }) as unknown as Seat;
   const [a, b] = [seat('a'), seat('b')];
   const cove = new Brushwork(
     {
@@ -85,6 +89,35 @@ describe('Brushwork Cove in the room', () => {
     wait(swims.dives);
     expect(last().beast).toEqual([1, 1, 1, 1]);
     expect(cove.water(quiet).habitat).toBe('right-beast');
+  });
+
+  it('leaves it swimming for a while to somebody else who fishes there', () => {
+    const { cove, a, b, goes, wait, last, time } = room();
+    time.hour = 21;
+    wait(1);
+    cove.force();
+    Object.assign(b, { host: { busy: true } });
+    goes(a, slots[0]);
+    expect(cove.lay(a)).toBe('fished');
+    expect(last().beast).toEqual(first);
+    wait(swims.stays);
+    expect(cove.lay(a)).toBeUndefined();
+    expect(last().beast).toBeUndefined();
+  });
+
+  it('is not held under by somebody who lays it again and again', () => {
+    const { cove, a, goes, wait, last, time } = room();
+    time.hour = 21;
+    wait(1);
+    cove.force();
+    goes(a, slots[0]);
+    for (let i = 0; i <= swims.most; i++) {
+      expect(cove.lay(a)).toBeUndefined();
+      if (i < swims.most) expect(last().beast).toBeUndefined();
+      wait(1);
+      if (last().beast) break;
+    }
+    expect(last().beast).toBeDefined();
   });
 
   it('lies mixed again in the morning', () => {

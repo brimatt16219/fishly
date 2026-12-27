@@ -4,6 +4,7 @@ import type { PlaceChoice } from './placetest/messages.ts';
 import type { TowChoice } from './playtest/messages.ts';
 import type { ReelSetup } from './reel.ts';
 import type { TrialEnd } from './trialRule.ts';
+import type { Voice } from './undertow.ts';
 import type { FishVariant } from './variants.ts';
 import type { FishSize } from './weight.ts';
 
@@ -509,6 +510,11 @@ export interface ClockChange extends TowChoice, PlaceChoice {
   grove?: number | [number, number];
   /** Every rain bowl is this full, from 0 to 1. */
   bowls?: number;
+  /**
+   * So many links of the Plughole's chain are up; its plug is out for so many seconds; this voice
+   * of the Rehearsal is loud for the player; or these decks of the Upright Fleet are at the water.
+   */
+  undertow?: { links?: number; out?: number; voice?: Voice; decks?: number[] };
   /** Lays the player's boat, which has to be out, a little before Doubtful Isle ('sail'), or has their plate there answered ('answer'). */
   doubtful?: 'sail' | 'answer';
   /** Every lamp of Candlemouth is the player's, and this one hangs; or all the stubs are lit. */

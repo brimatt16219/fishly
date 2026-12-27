@@ -156,6 +156,7 @@ export function checkOpens(entry: Entry, opens: Opens, content: Content): void {
     fought,
     moonless,
     slab,
+    plug,
     weather,
   } = opens;
   if (
@@ -181,6 +182,7 @@ export function checkOpens(entry: Entry, opens: Opens, content: Content): void {
     !song &&
     !moonless &&
     !slab &&
+    !plug &&
     !weather?.length &&
     fought === undefined &&
     !ranks &&
@@ -245,7 +247,12 @@ function checkRoom({ areas, ...content }: Content, room: InsideRoom, problems: s
     if (!waters.includes(habitat)) entry.fail(`${show(habitat)} is not a water of ${area}.`);
     const water = shape.pools?.[pool];
     if (!water) entry.fail(`it has no outline of its pool ${show(pool)}.`);
-    else if (!water.drains && !water.song && !shape.isles && water.y >= shape.floor)
+    else if (
+      !water.drains &&
+      !water.song &&
+      !shape.isles &&
+      water.y >= (shape.raised?.[water.behind ?? '']?.y ?? shape.floor)
+    )
       entry.fail('its water stands over its floor.');
     for (const [name, color] of Object.entries(glow)) entry.color(`glow.${name}`, color);
     // The water is the lamp: brighter at its rim than anything round it.

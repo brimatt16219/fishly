@@ -21,6 +21,7 @@ export const RIDDLES: RiddleWords = {
     'day+night': 'at noon and at midnight, and never in between',
     'dawn+dusk+night': 'at any hour but a respectable one',
     'dawn+day+dusk': 'for as long as it can see its own tail',
+    'dawn+day+night': "at every hour but the lamplighter's",
   },
   weather: {
     clear: 'under an empty sky',
@@ -33,6 +34,7 @@ export const RIDDLES: RiddleWords = {
     stars: 'while the sky is losing stars',
     aurora: 'when the sky hangs out its curtains',
     'clear+wind': 'on a good day for washing',
+    'clear+rain': 'in sun or in a shower',
     'clear+fog': 'when nothing stirs',
     'wind+storm': 'when hats come off',
     'fog+storm': 'when nobody can see their own hand, or keep it still',
