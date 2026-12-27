@@ -206,6 +206,9 @@ export const WAITS_FOR_TRADE: Readonly<Record<keyof typeof ROOM, boolean>> = {
   pod: false,
   glide: false,
   together: false,
+  // Clothes and sails take nothing from the bag, and nothing comes in by itself meanwhile.
+  kit: false,
+  play: false,
   toys: true,
   draughts: false,
 };

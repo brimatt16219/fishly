@@ -1,3 +1,4 @@
+import { BAND_RODS, WARM_RODS } from './bandGear.ts';
 import { CALDERA_RODS } from './calderaGear.ts';
 import { CHOIR_RODS } from './choirGear.ts';
 import { CLAMORNE_RODS } from './clamorneGear.ts';
@@ -159,6 +160,7 @@ export const RODS: readonly Rod[] = [
     price: 55_000,
     level: 34,
     stats: { lure: 72, luck: 70, control: 14, calm: 12, strength: 300 },
+    gives: { plays: 'pipes' },
     effect: { kind: 'glint', colors: [0xf4f0c0, 0x9ad8a0], rate: 1.4, burst: 9 },
   },
   {
@@ -251,7 +253,7 @@ export const RODS: readonly Rod[] = [
     worth: 12_000,
     level: 15,
     stats: { lure: 28, luck: 34, control: 12, calm: 14, strength: 1_500 },
-    gives: { when: { weather: ['wind', 'storm'], stats: { lure: 22, luck: 45 } } },
+    gives: { when: { weather: ['wind', 'storm'], stats: { lure: 22, luck: 45 } }, plays: 'pipes' },
     effect: { kind: 'glint', colors: [0xffffff, 0xf6d04d, 0x5fa08c], rate: 0.7, burst: 6 },
   },
   // Perpetua's, for her letter (`post-from-the-dawdler`): in no hurry, and no more is the fish.
@@ -355,6 +357,8 @@ export const RODS: readonly Rod[] = [
   LONG_THAW,
   // Between the late places, one job each.
   ...LATE_RODS,
+  ...BAND_RODS,
+  ...WARM_RODS,
   // For passing the trials at the reel of the old towns.
   ...TRIAL_RODS,
 ];

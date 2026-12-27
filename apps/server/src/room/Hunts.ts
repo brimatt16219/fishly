@@ -185,9 +185,9 @@ export class Hunts {
 
   // -------------------------------------------------------------- what brings one
 
-  /** A fish was landed in some area's waters. */
-  caught(seat: Seat, area: string): void {
-    this.calls.caught(this.keyOf(seat), area, Date.now());
+  /** A fish was landed in some area's waters, on a bait for which it counts so many times. */
+  caught(seat: Seat, area: string, counts = 1): void {
+    this.calls.caught(this.keyOf(seat), area, Date.now(), counts);
   }
 
   /** Something was done that may bring one, such as a lullaby sung to its end. */

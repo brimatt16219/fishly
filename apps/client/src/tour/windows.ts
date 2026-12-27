@@ -2,6 +2,7 @@ import {
   AQUARIUM,
   BAITS,
   BIRD,
+  BOATS,
   BOBBERS,
   CANDLEMOUTH_RULES,
   CHARMS,
@@ -36,6 +37,7 @@ import {
   TOPICS,
   TOWNSFOLK,
   TOYS,
+  VARIANTS,
   WEATHER,
   WEIGHHOUSE,
 } from '@fishly/content';
@@ -54,6 +56,7 @@ import { GlidePanel } from '../glide/GlidePanel';
 import { PintPanel } from '../halfPint/PintPanel';
 import { Furnish } from '../hall/Furnish';
 import { Bindings } from '../input/bindings';
+import { KitPanel } from '../kit/KitPanel';
 import { CrewPanel } from '../lashings/CrewPanel';
 import { HagglePanel } from '../lashings/HagglePanel';
 import { MoonPanel, TollPanel } from '../late/panels';
@@ -265,6 +268,7 @@ export function makeWindows(player: MadeUp): Opening[] {
         isBig ? oval(128, 80) : oval(SMALL.shown.width, SMALL.shown.height),
       rod: () => oval(40, 40),
       bobber: () => oval(24, 24),
+      kit: { words: () => 'Clothes that help: 2 of 2. A second rod, and sails', open: nothing },
       traps,
       askTrap: nothing,
       askNet: nothing,
@@ -533,6 +537,33 @@ export function makeWindows(player: MadeUp): Opening[] {
       fly: nothing,
     }),
   );
+  const kit = add(
+    new KitPanel({
+      facts: () => ({
+        level: isFull ? 60 : 1,
+        on: isFull ? ['hat:lantern', 'neck:hotbottle'] : [],
+        isShown: ({ part }) => part === 'hat',
+        rods: isFull ? RODS.map(({ id }) => id) : ['driftwood-rod'],
+        inHand: 'driftwood-rod',
+        prop: isFull ? { rodId: 'soup-drum-rod', caught: 128 } : undefined,
+        animal: isFull ? { name: LONG_NAME } : undefined,
+        isAwake: false,
+        boats: isFull ? BOATS.map(({ id }) => id) : [],
+        sails: isFull
+          ? { known: VARIANTS.coats.slice(0, 12).map(({ id }) => id), worn: 'galaxy' }
+          : { known: [], worn: '' },
+        coats: isFull ? VARIANTS.coats.slice(10, 16).map(({ id }) => id) : [],
+        races: isFull ? { sailed: 1204, won: 1001 } : { sailed: 0, won: 0 },
+      }),
+      progress: () => (isFull ? { have: 1, need: 1 } : { have: 0, need: 25 }),
+      clothes: async () => undefined,
+      rod: () => undefined,
+      boat: () => undefined,
+      power: nothing,
+      prop: nothing,
+      coat: nothing,
+    }),
+  );
   const company = add(
     new TogetherPanel({
       rules: TOGETHER,
@@ -581,6 +612,7 @@ export function makeWindows(player: MadeUp): Opening[] {
       picture: fishPicture,
       facts: () => ({
         ...{ time: 'dusk', weather: 'storm', season: 'autumn', level, at: { x: 0, z: 0 } },
+        clothes: isFull ? [{ name: 'Lantern hat', words: 'Lure +5 at dusk and night' }] : [],
         drinks: DRINKS.slice(0, isFull ? 3 : 0).map(({ name, words }) => ({
           name,
           words,
@@ -1016,6 +1048,7 @@ export function makeWindows(player: MadeUp): Opening[] {
         if (course) gliding.open(course);
       },
     },
+    { name: 'kit', open: () => kit.open('clothes') },
     { name: 'together', open: () => company.open('board') },
     { name: 'toys', open: () => toys.open('box') },
     { name: 'toy shop', open: () => toys.open('shop') },

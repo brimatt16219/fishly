@@ -1,4 +1,5 @@
 import { ALTAR_LANTERN } from './altar.ts';
+import { BAND_RECIPES } from './bandGear.ts';
 import { BONE_RECIPES } from './boneGear.ts';
 import { CLAMORNE_RECIPES } from './clamorneGear.ts';
 import { PEARL_RECIPES } from './clams.ts';
@@ -298,6 +299,7 @@ export const RECIPES: readonly Recipe[] = [
   ...(FEN_OPEN ? FEN_RECIPES : []),
   ...FROST_RECIPES,
   ...ORROWEN_RECIPES,
+  ...BAND_RECIPES,
   ...WEATHERBACK_RECIPES,
   ...CLAMORNE_RECIPES,
   ...STILL_RECIPES,

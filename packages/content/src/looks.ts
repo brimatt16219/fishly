@@ -114,6 +114,11 @@ export const LOOKS: LookCatalogue = {
         earn: { by: 'hunt', hunt: 'night-watch-2', landings: 1 },
       },
       { id: 'flowers', name: 'Flowers', showsHair: true },
+      {
+        id: 'flyhat',
+        name: 'Fly hat',
+        earn: { by: 'mastery', tier: 2, species: 5 },
+      },
       { id: 'lantern', name: 'Lantern hat', earn: { by: 'catches', catches: 100 } },
       {
         id: 'nightlight',
@@ -280,6 +285,16 @@ export const LOOKS: LookCatalogue = {
       { id: 'beads', name: 'Beads' },
       { id: 'shells', name: 'Shells' },
       { id: 'pendant', name: 'Pendant' },
+      {
+        id: 'hotbottle',
+        name: 'Hot bottle',
+        earn: { by: 'page', area: 'frostspire-reach', share: 0.5 },
+      },
+      {
+        id: 'whistle',
+        name: 'Tin whistle',
+        earn: { by: 'page', area: 'sunken-choir', share: 0.5 },
+      },
       { id: 'medal', name: 'Medal', earn: { by: 'catches', catches: 1000 } },
       ...UNDERSOLD_LOOKS.neck,
     ],
@@ -372,6 +387,11 @@ export const LOOKS: LookCatalogue = {
       { id: 'rays', name: 'Ray wings', earn: { by: 'rarity', rarity: 'mythic' } },
       { id: 'musterlamp', name: 'Muster lamp', earn: { by: 'guild', thing: 'musterlamp' } },
       { id: 'crestcape', name: 'Crest cape', earn: { by: 'guild', thing: 'crestcape' } },
+      {
+        id: 'brolly',
+        name: 'Umbrella',
+        earn: { by: 'page', area: 'stormcrown-isles', share: 0.5 },
+      },
       { id: 'chart', name: 'Rolled chart', earn: { by: 'cards', cards: 6 } },
       { id: 'tide', name: 'Tide mane', earn: { by: 'boss', boss: 'ithmere', wins: 1 } },
       {

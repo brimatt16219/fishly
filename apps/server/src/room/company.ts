@@ -1,3 +1,4 @@
+import { BAND } from '@fishly/content';
 import type { WalkMap } from '@fishly/shared';
 import type { Seat } from './IslandRoom.ts';
 
@@ -12,7 +13,7 @@ type Angler = Pick<Seat, 'id' | 'placed' | 'inside'> & {
  * be anybody's within its reach, their own among them, and it counts those beside the player
  * whose lines are out: nobody is company who only stands there. Two such rods are as one.
  */
-export function companyAt(seats: Iterable<Angler>, id: string): number {
+export function companyAt(seats: Iterable<Angler>, id: string, cold = false): number {
   const all = [...seats];
   const me = all.find((seat) => seat.id === id);
   if (!me || me.inside) return 1;
@@ -26,7 +27,30 @@ export function companyAt(seats: Iterable<Angler>, id: string): number {
     );
     return Math.min(company.most, others.length) * company.each;
   });
-  return 1 - Math.max(0, ...sooner);
+  // Coals in a pan: whoever fishes near them in the cold, whether the pan is theirs or not.
+  const warm = cold
+    ? all.flatMap(({ host, ...seat }) => {
+        const hearth = host.working.gives?.hearth;
+        return hearth && near({ host, ...seat }, hearth.radius) ? [1 - hearth.wait] : [];
+      })
+    : [];
+  return 1 - Math.max(0, ...sooner, ...warm);
+}
+
+/** What XP is multiplied by for a player of an instrument, by who plays along with a line out. */
+export function bandAt(seats: Iterable<Angler>, id: string): number {
+  const all = [...seats];
+  const me = all.find((seat) => seat.id === id);
+  if (!me?.host.working.gives?.plays || me.inside) return 1;
+  const others = all.filter(
+    ({ id: other, host, inside, placed }) =>
+      other !== id &&
+      !inside &&
+      !host.idle &&
+      host.working.gives?.plays !== undefined &&
+      Math.hypot(placed.x - me.placed.x, placed.z - me.placed.z) <= BAND.radius,
+  );
+  return 1 + Math.min(BAND.most, others.length) * BAND.xp;
 }
 
 /** How far apart the spots are that are tried, in metres, and in how many directions. */

@@ -49,6 +49,7 @@ export const SWELTER_RODS: readonly Rod[] = [
     coat: { id: 'pitcherlit', chance: 0.12 },
     // At home it does what its twin does in the cold. Everywhere else it lends its rain.
     gives: {
+      plays: 'drum',
       lends: { weather: 'rain' },
       frost: {
         area: 'swelter',

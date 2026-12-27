@@ -4,6 +4,7 @@ import {
   ARCHES,
   AREAS,
   type AreaId,
+  ASIDE,
   BAGS,
   BAITS,
   BELL,
@@ -24,6 +25,7 @@ import {
   CHARMS,
   CHOIR,
   type CharacterLook,
+  CLOTHES,
   COMFORTS,
   CREW_RULES,
   CRUST,
@@ -169,6 +171,7 @@ import {
   isQuick,
   isSpecial,
   isSunk,
+  isWornOpenly,
   type LookAnswer,
   lampHolds,
   ledgesHold,
@@ -192,6 +195,7 @@ import {
   placeAt,
   placeIsOpen,
   placeSky,
+  powerOf,
   type QuestMessage,
   type QuestProblem,
   type QuestRequest,
@@ -201,6 +205,7 @@ import {
   SeaMap,
   type Shown,
   type Standing,
+  sail,
   seatNear,
   seatsOfPiece,
   sleeperAt,
@@ -379,6 +384,8 @@ import { InsideShow } from './insides/InsideShow';
 import { LampShow } from './insides/LampShow';
 import { HoldShow, inHold } from './isles/Hold';
 import { IslesShow } from './isles/IslesShow';
+import { KitDesk } from './kit/KitDesk';
+import { PropRods } from './kit/PropRods';
 import { KiteCast } from './kitehook/KiteCast';
 import { KiteRig, watchKitesFrom } from './kitehook/KiteRig';
 import { BillShow } from './lashings/BillShow';
@@ -1053,6 +1060,7 @@ async function start(): Promise<void> {
       splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
       gearAuras,
       wakeOf: (ownerId) => (ownerId === link.id ? look.wake : others.wakeOf(ownerId)),
+      acted: (boat, at) => kit.acted(boat.id, boat.beam, at),
     },
     // Those that carry players and no boats come after those that boats are tied to.
     [...carriers, ...(daylight?.beasts ?? []), ...(pint?.hulls ?? [])],
@@ -1609,6 +1617,54 @@ async function start(): Promise<void> {
       return true;
     },
   });
+  /** Clothes that help, what comes in by itself, and what boats have of their own. */
+  const kit = new KitDesk({
+    sparks,
+    me: () => link.id ?? '',
+    ask: (request) => link.askKit(request),
+    play: (request) => link.askPlay(request),
+    say: (words) => say(words),
+    brought: (words) => cameUp(words),
+    sound: (effect, options) => sound.play(effect, options),
+    soundAt: (effect, x, z, options) => sound.playAt(effect, x, z, options),
+    announce: (heading, title, lines) => banner.announce(heading, title, lines),
+    animal: () => {
+      const own = petShow.pets.find((one) => one.along);
+      return own?.name || (own && petKind(PETS, own.kind)?.name) || 'Your animal';
+    },
+    panel: {
+      progress: (earn) =>
+        earnProgress(earn, { fish: FISH, book: BOOK }, bookPanel.records, deeds()),
+      clothes: async (part, style) =>
+        isEffect(part) ? undefined : lookPortraits.get(part, { ...look, [part]: style }),
+      rod: (id) => pictureOf(rodPicture(id), ROD_PICTURE),
+      boat: (id) => pictureOf(boatPortraits.get(id), BOAT_PICTURE),
+    },
+    facts: () => {
+      const bag = bagPanel.view;
+      const own = petShow.pets.find((one) => one.along);
+      return {
+        level: shownLevel ?? 1,
+        isShown: (power) => isWornOpenly(power, look),
+        rods: bag?.rods ?? [],
+        inHand: loop.rodId,
+        animal: own && { name: own.name || (petKind(PETS, own.kind)?.name ?? '') },
+        isAwake: seconds - landedAt < ASIDE.awake,
+        boats: bag?.boats ?? [],
+        coats: [...new Set((bag?.fish ?? []).flatMap(({ coat }) => coat ?? []))],
+      };
+    },
+  });
+  /** When the player last landed a fish by hand, in page seconds. */
+  let landedAt = Number.NEGATIVE_INFINITY;
+  document.body.append(kit.panel.element);
+  const propRods = new PropRods({
+    models,
+    bobbers,
+    flightSeconds: CAST_RULES.flightSeconds,
+    ground: (x, z) => footing?.topAt(x, z),
+  });
+  if (world) scene.add(propRods.group);
   const together = new TogetherShow({
     rules: TOGETHER,
     models,
@@ -1779,6 +1835,12 @@ async function start(): Promise<void> {
         visited: landedOn,
         shoal: shoal && { away: shoal.away, wind: windTo({ x, z }, shoal) },
         drinks: drinks.on,
+        clothes: kit.on.flatMap((key) => {
+          const power = powerOf(key);
+          const style =
+            power && LOOKS.styles[power.part].find(({ id }) => id === power.style)?.name;
+          return power && style ? [{ name: style, words: givesWords(power.gives).join('. ') }] : [];
+        }),
         star: comforts.starOn,
         washed: comforts.washedOn,
         run: comforts.run,
@@ -2876,6 +2938,8 @@ async function start(): Promise<void> {
   if (import.meta.env.DEV) {
     Object.assign(window, {
       fishly: {
+        kit,
+        boats,
         tackle,
         player,
         comforts,
@@ -3257,7 +3321,10 @@ async function start(): Promise<void> {
     drawn: (boat, at, steer, lasts, sea) =>
       playtest?.sails(boat, at, steer, lasts, sea) ??
       whirls.sails(boat, at, steer, lasts, sea) ??
-      bossShow?.ray.sails(boat, at, lasts, sea),
+      bossShow?.ray.sails(boat, at, lasts, sea) ??
+      (kit.gust > 0
+        ? sail({ ...boat, speed: boat.speed + kit.gust }, at, steer, lasts, sea)
+        : undefined),
   });
   /** The whirlpools by the Spire of the Sunken Choir, and the way down in one. */
   const whirls = new WhirlShow(CHOIR.whirl, {
@@ -3692,6 +3759,14 @@ async function start(): Promise<void> {
       return winch && freeHooks(WINCHES, winch, trapBook.all);
     },
     trap: (id) => trapPortraits.get(id),
+    kit: {
+      words: () =>
+        `Clothes that help: ${kit.on.length} of ${CLOTHES.slots}. A second rod, and sails`,
+      open: () => {
+        bagPanel.close();
+        kit.panel.open();
+      },
+    },
     pets: {
       view: () => {
         const own = petShow.pets.find((one) => one.along);
@@ -5286,6 +5361,7 @@ async function start(): Promise<void> {
       unlanded.telling,
       nowPanel,
       glides.panel,
+      kit.panel,
       together.panel,
       toys.panel,
       draughts.panel,
@@ -5337,6 +5413,7 @@ async function start(): Promise<void> {
       unlanded.telling,
       nowPanel,
       glides.panel,
+      kit.panel,
       together.panel,
       toys.panel,
       draughts.panel,
@@ -6604,6 +6681,16 @@ async function start(): Promise<void> {
     else changeHelm();
   });
   document.body.append(helmPrompt);
+  /** At the helm: what this boat does and no other. */
+  const actPrompt = document.createElement('button');
+  actPrompt.id = 'act';
+  actPrompt.type = 'button';
+  actPrompt.hidden = true;
+  bindings.onChange(() => {
+    actPrompt.dataset.key = keyName('KeyC');
+  });
+  actPrompt.addEventListener('click', () => kit.act());
+  document.body.append(actPrompt);
   let placeHere: Pick<Use, 'label' | 'use' | 'also'> | undefined;
   const placePrompt = document.createElement('button');
   placePrompt.id = 'place';
@@ -6671,6 +6758,8 @@ async function start(): Promise<void> {
     quarterholm.left();
     bell.forget();
     arches?.left();
+    kit.forget();
+    propRods.clear();
     ring?.left();
     bells?.left();
     rope?.left();
@@ -6950,6 +7039,8 @@ async function start(): Promise<void> {
     toys: (message) => toys.hear(message),
     draughts: (message) => draughts.hear(message),
     glide: (message) => glides.hear(message),
+    kit: (message) => kit.hear(message),
+    play: (message) => kit.hearPlay(message),
     together: (message) => together.hear(message),
     stuck: (message) => {
       if (message.type === 'moved') {
@@ -7684,6 +7775,7 @@ async function start(): Promise<void> {
           return;
         }
         landed = fish;
+        landedAt = seconds;
         const design = designOf(species);
         hooked = new FishModel(design, variantOf(fish), true);
         hooked.root.scale.setScalar(shownScale(hooked, 1, SMALLEST_SHOWN));
@@ -8698,7 +8790,7 @@ async function start(): Promise<void> {
 
     // --- Look ---
     // Development: a new look at random, for stand-ins. Signed-in players change at the wardrobe.
-    if (keys.wasPressed('KeyC') && !signedIn && !dressing) {
+    if (keys.wasPressed('KeyC') && !signedIn && !dressing && !crew.atHelm) {
       look = randomLook(lookRandom);
       character.setLook(look);
       link.setLook(look);
@@ -9373,6 +9465,8 @@ async function start(): Promise<void> {
     ring?.update(seconds, player.position, helmed);
     bells?.update(seconds, player.position, helmed);
     rope?.update(seconds, player.position, helmed);
+    kit.update(seconds, sailed?.at);
+    if (island) propRods.update(drawnDelta, seconds, player.position, island.players.entries());
     arches?.update(
       seconds,
       player.position,
@@ -9500,7 +9594,9 @@ async function start(): Promise<void> {
           candle?.use(player.position.x, player.position.z, false) ??
           small?.use(player.position.x, player.position.z));
       emberHere = crew.aboard
-        ? undefined
+        ? crew.atHelm
+          ? kit.use(player.position)
+          : undefined
         : (ember.use(player.position.x, player.position.z) ??
           frost?.use(player.position.x, player.position.z, facing) ??
           swelter?.use(player.position.x, player.position.z) ??
@@ -9612,6 +9708,13 @@ async function start(): Promise<void> {
     if (!helmPrompt.hidden && helmPrompt.textContent !== helmLabel) {
       helmPrompt.textContent = helmLabel;
     }
+    const act =
+      helmHere && crew.atHelm && !also
+        ? kit.actOf(boats.of(crew.aboard?.ownerId ?? '')?.boat.id)
+        : undefined;
+    actPrompt.hidden = act === undefined || helmPrompt.hidden;
+    if (act !== undefined && actPrompt.textContent !== act) actPrompt.textContent = act;
+    if (keys.wasPressed('KeyC') && act !== undefined) kit.act();
     if (keys.wasPressed('KeyH')) {
       if (also) also.use();
       else if (helmHere) changeHelm();
@@ -10024,6 +10127,7 @@ async function start(): Promise<void> {
     // And before that, a run through the arches: it is over in half a minute.
     const running =
       (glass.on ? 'Turn the glass, or press to step back' : undefined) ??
+      kit.goal ??
       arches?.goal ??
       ring?.goal ??
       bells?.goal ??
@@ -10086,7 +10190,8 @@ async function start(): Promise<void> {
     const friendInSight = toFriend !== undefined && !panelOpen && !card.visible;
     if (glass.on || homes?.seeks || pint?.isIn) pointed = false;
     guideBar.update(
-      arches?.next ??
+      kit.next ??
+        arches?.next ??
         ring?.next ??
         bells?.next ??
         rope?.next ??

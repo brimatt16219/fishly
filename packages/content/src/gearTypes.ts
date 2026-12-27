@@ -171,6 +171,18 @@ export interface GearGives {
    * place of a gift of its own (`headed` in packages/shared).
    */
   heads?: readonly RodHead[];
+  /** It is an instrument, and so its player is in the band of others who play one near them (`BAND`). */
+  plays?: Instrument;
+  /** The kind that was landed on it last is so many times as likely, beside the others of its rarity. */
+  refrain?: number;
+  /** After every so many clean catches the next bite takes only `wait` times as long. */
+  encore?: { every: number; wait: number };
+  /** The chance that a fish which got away in the fight takes the very next hook that comes into its water. */
+  returns?: number;
+  /** What it gives besides, in the cold (`COLD`). */
+  inCold?: Pick<GearGives, 'stats' | 'reel' | 'bait'>;
+  /** In the cold, what it multiplies the wait by for everybody who fishes so near to it, its player too. */
+  hearth?: { wait: number; radius: number };
   /** A clean catch counts so many times towards the mastery of its species. */
   mastery?: number;
   /** Fed so many plain `fish` it is full, and the next catch comes `heavier`. Then it is empty again. */
@@ -187,6 +199,9 @@ export interface GearGives {
     coat?: { id: string; chance: number };
   };
 }
+
+export const INSTRUMENTS = ['strings', 'drum', 'reeds', 'pipes'] as const;
+export type Instrument = (typeof INSTRUMENTS)[number];
 
 /** A flower that sits on a rod. It is its player's once they have landed the fish that comes to it. */
 export interface RodHead {
@@ -213,7 +228,10 @@ export interface RodKept {
   meals: number;
   /** Clean catches since the helper last came, or since it last left something in the water; or the voices of a chord. */
   turns: number;
-  /** The last kinds of fish landed on it, none of them twice, by id. Only for one that sprouts. */
+  /**
+   * The last kinds of fish landed on it, none of them twice, by id: for one that sprouts, or has a
+   * refrain. For one whose fish return it is the last that got away.
+   */
   kinds?: readonly string[];
 }
 export const NOTHING_KEPT: RodKept = { hearts: 0, falls: 0, meals: 0, turns: 0 };
